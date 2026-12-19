@@ -1,0 +1,37 @@
+# UiMemCard: the memory card screens (load/save programs, prompts, input); one, inside shellInfo (ShellInfo +0x19ec0).
+instances 425b80 1f0 1
+0 uint32_t state the screen's state (1..4 error screens); no u_ uses seen
+a uint16_t step0Index program entry 0's member-function-pointer index (-1 plain function); loadGlobalData
+c uint32_t step0Func program entry 0's function (selectPort check); loadGlobalData
+12 uint16_t step1Index program entry 1's index; loadGlobalData
+14 uint32_t step1Func program entry 1's function; loadGlobalData
+a8 uint32_t selection the selection / current program step; loop
+ac uint32_t flags flags (|= 3, |= 0xf); loop
+b0 uint32_t saveSize the save's size (-1 unknown); calcCurSaveSize, checkSizeOnAllCards
+b4 uint32_t cardRoom the card's room; checkSizeOnAllCards
+bc uint32_t selectionValue the selection's current value (from +0x80 + 4*selection); loop
+c0 uint32_t stepCounter handler answer kept / -1; loadGlobalData counts it up as a wait
+c8 uint32_t result set on success; loop returns +0xc8 > 0
+e8 uint32_t delay delay before the next step's handler (set 2); loop
+f0 uint32_t askedOnce question asked once / selection restore flag; prep, checkSizeOnAllCards clear
+f4 uint32_t firstLoadDone loadGlobalData's first-time flag
+100 uint32_t loadingGame set by loadGame (loading game data vs settings); loadGlobalData title
+104 uint32_t started set by initialStartup / loadGame
+10c uint32_t needsPrep set when idle; cleared as a screen program starts (initialStartup etc.)
+114 uint32_t interruptState interrupt state; textSize scales the layout by it
+118 uint32_t cardsScanned cards already scanned / room read; checkSizeOnAllCards
+11c uint32_t lineHeight text line height (textSize: 0x1b - n*13.5, less 8/(n+1) with lines)
+120 uint32_t done screen finished/backed out (loop, handleInput triangle); cleared by prep
+124 uint32_t unlockPrompt unlock question mode (UNLOCK_PROMPT lines); set by save overlays when shell unlockPending
+128 uint32_t textX text x (textSize: 0x140)
+12c uint32_t textY text y (textSize: 0xaa - n*85)
+130 uint32_t inputBlocked handleInput does nothing while set; cleared by loop
+138 int32_t heldUp acts as up_btn in handleInput
+13c int32_t heldDown acts as down_btn in handleInput
+140 int32_t backPressed triangle/back (handleInput); cleared by prep, cardPulledOutScreen
+144 uint32_t selectPressed X pressed / answer given (handleInput sets, question screens read)
+168 uint8_t promptText first byte of the button prompt text (char[0x80], setButtonPrompt strcpy; 0 = empty)
+188 uint32_t promptText20 bytes 0x20..0x23 of the prompt text (loop copies 0x26 bytes of 0x4f0ce8)
+18c uint8_t promptText24 byte 0x24 of the prompt text (loop copy)
+18d uint8_t promptText25 byte 0x25 of the prompt text (loop copy, the terminator)
+1e8 uint32_t promptWithBack prompt has the BACK button (set by loop, cleared by setButtonPrompt; showButtonPrompt pov 0x50)

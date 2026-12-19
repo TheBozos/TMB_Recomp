@@ -59,7 +59,33 @@ namespace tmb::decomp::records
         uint32_t dpadUpHistory30;                // +0xac d-pad up (inputGetInput 0x10) history frame 30 (1 pressed, 0 not); array +0x34, stride 4, 60 frames, indexed by historyFrame
         uint32_t dpadUpHistory31;                // +0xb0 d-pad up (inputGetInput 0x10) history frame 31 (1 pressed, 0 not); array +0x34, stride 4, 60 frames, indexed by historyFrame
         uint32_t dpadUpHistory32;                // +0xb4 d-pad up (inputGetInput 0x10) history frame 32 (1 pressed, 0 not); array +0x34, stride 4, 60 frames, indexed by historyFrame
-        uint8_t pad0[0x6c];
+        uint32_t u_b8;                           // +0xb8
+        uint32_t u_bc;                           // +0xbc
+        uint32_t u_c0;                           // +0xc0
+        uint32_t u_c4;                           // +0xc4
+        uint32_t u_c8;                           // +0xc8
+        uint32_t u_cc;                           // +0xcc
+        uint32_t u_d0;                           // +0xd0
+        uint32_t u_d4;                           // +0xd4
+        uint32_t u_d8;                           // +0xd8
+        uint32_t u_dc;                           // +0xdc
+        uint32_t u_e0;                           // +0xe0
+        uint32_t u_e4;                           // +0xe4
+        uint32_t u_e8;                           // +0xe8
+        uint32_t u_ec;                           // +0xec
+        uint32_t u_f0;                           // +0xf0
+        uint32_t u_f4;                           // +0xf4
+        uint32_t u_f8;                           // +0xf8
+        uint32_t u_fc;                           // +0xfc
+        uint32_t u_100;                          // +0x100
+        uint32_t u_104;                          // +0x104
+        uint32_t u_108;                          // +0x108
+        uint32_t u_10c;                          // +0x10c
+        uint32_t u_110;                          // +0x110
+        uint32_t u_114;                          // +0x114
+        uint32_t u_118;                          // +0x118
+        uint32_t u_11c;                          // +0x11c
+        uint32_t u_120;                          // +0x120
         uint32_t dpadDownHistory0;               // +0x124 d-pad down (0x40) history frame 0 (1 pressed, 0 not); array +0x124, stride 4, 60 frames, indexed by historyFrame
         uint32_t dpadDownHistory1;               // +0x128 d-pad down (0x40) history frame 1 (1 pressed, 0 not); array +0x124, stride 4, 60 frames, indexed by historyFrame
         uint32_t dpadDownHistory2;               // +0x12c d-pad down (0x40) history frame 2 (1 pressed, 0 not); array +0x124, stride 4, 60 frames, indexed by historyFrame
@@ -93,7 +119,33 @@ namespace tmb::decomp::records
         uint32_t dpadDownHistory30;              // +0x19c d-pad down (0x40) history frame 30 (1 pressed, 0 not); array +0x124, stride 4, 60 frames, indexed by historyFrame
         uint32_t dpadDownHistory31;              // +0x1a0 d-pad down (0x40) history frame 31 (1 pressed, 0 not); array +0x124, stride 4, 60 frames, indexed by historyFrame
         uint32_t dpadDownHistory32;              // +0x1a4 d-pad down (0x40) history frame 32 (1 pressed, 0 not); array +0x124, stride 4, 60 frames, indexed by historyFrame
-        uint8_t pad1[0x6c];
+        uint32_t u_1a8;                          // +0x1a8
+        uint32_t u_1ac;                          // +0x1ac
+        uint32_t u_1b0;                          // +0x1b0
+        uint32_t u_1b4;                          // +0x1b4
+        uint32_t u_1b8;                          // +0x1b8
+        uint32_t u_1bc;                          // +0x1bc
+        uint32_t u_1c0;                          // +0x1c0
+        uint32_t u_1c4;                          // +0x1c4
+        uint32_t u_1c8;                          // +0x1c8
+        uint32_t u_1cc;                          // +0x1cc
+        uint32_t u_1d0;                          // +0x1d0
+        uint32_t u_1d4;                          // +0x1d4
+        uint32_t u_1d8;                          // +0x1d8
+        uint32_t u_1dc;                          // +0x1dc
+        uint32_t u_1e0;                          // +0x1e0
+        uint32_t u_1e4;                          // +0x1e4
+        uint32_t u_1e8;                          // +0x1e8
+        uint32_t u_1ec;                          // +0x1ec
+        uint32_t u_1f0;                          // +0x1f0
+        uint32_t u_1f4;                          // +0x1f4
+        uint32_t u_1f8;                          // +0x1f8
+        uint32_t u_1fc;                          // +0x1fc
+        uint32_t u_200;                          // +0x200
+        uint32_t u_204;                          // +0x204
+        uint32_t u_208;                          // +0x208
+        uint32_t u_20c;                          // +0x20c
+        uint32_t u_210;                          // +0x210
         uint32_t dpadLeftHistory0;               // +0x214 d-pad left (0x80) history frame 0 (1 pressed, 0 not); array +0x214, stride 4, 60 frames, indexed by historyFrame
         uint32_t dpadLeftHistory1;               // +0x218 d-pad left (0x80) history frame 1 (1 pressed, 0 not); array +0x214, stride 4, 60 frames, indexed by historyFrame
         uint32_t dpadLeftHistory2;               // +0x21c d-pad left (0x80) history frame 2 (1 pressed, 0 not); array +0x214, stride 4, 60 frames, indexed by historyFrame
@@ -142,7 +194,17 @@ namespace tmb::decomp::records
         uint32_t dpadLeftHistory45;              // +0x2c8 d-pad left (0x80) history frame 45 (1 pressed, 0 not); array +0x214, stride 4, 60 frames, indexed by historyFrame
         uint32_t dpadLeftHistory46;              // +0x2cc d-pad left (0x80) history frame 46 (1 pressed, 0 not); array +0x214, stride 4, 60 frames, indexed by historyFrame
         uint32_t dpadLeftHistory47;              // +0x2d0 d-pad left (0x80) history frame 47 (1 pressed, 0 not); array +0x214, stride 4, 60 frames, indexed by historyFrame
-        uint8_t pad2[0x2c];
+        uint32_t u_2d4;                          // +0x2d4
+        uint32_t u_2d8;                          // +0x2d8
+        uint32_t u_2dc;                          // +0x2dc
+        uint32_t u_2e0;                          // +0x2e0
+        uint32_t u_2e4;                          // +0x2e4
+        uint32_t u_2e8;                          // +0x2e8
+        uint32_t u_2ec;                          // +0x2ec
+        uint32_t u_2f0;                          // +0x2f0
+        uint32_t u_2f4;                          // +0x2f4
+        uint32_t u_2f8;                          // +0x2f8
+        uint32_t u_2fc;                          // +0x2fc
         uint32_t dpadLeftHistory59;              // +0x300 d-pad left (0x80) history frame 59 (1 pressed, 0 not); array +0x214, stride 4, 60 frames, indexed by historyFrame
         uint32_t dpadRightHistory0;              // +0x304 d-pad right (0x20) history frame 0 (1 pressed, 0 not); array +0x304, stride 4, 60 frames, indexed by historyFrame
         uint32_t dpadRightHistory1;              // +0x308 d-pad right (0x20) history frame 1 (1 pressed, 0 not); array +0x304, stride 4, 60 frames, indexed by historyFrame
@@ -193,7 +255,17 @@ namespace tmb::decomp::records
         uint32_t dpadRightHistory46;             // +0x3bc d-pad right (0x20) history frame 46 (1 pressed, 0 not); array +0x304, stride 4, 60 frames, indexed by historyFrame
         uint32_t dpadRightHistory47;             // +0x3c0 d-pad right (0x20) history frame 47 (1 pressed, 0 not); array +0x304, stride 4, 60 frames, indexed by historyFrame
         uint32_t dpadRightHistory48;             // +0x3c4 d-pad right (0x20) history frame 48 (1 pressed, 0 not); array +0x304, stride 4, 60 frames, indexed by historyFrame
-        uint8_t pad3[0x2c];
+        uint32_t u_3c8;                          // +0x3c8
+        uint32_t u_3cc;                          // +0x3cc
+        uint32_t u_3d0;                          // +0x3d0
+        uint32_t u_3d4;                          // +0x3d4
+        uint32_t u_3d8;                          // +0x3d8
+        uint32_t u_3dc;                          // +0x3dc
+        uint32_t u_3e0;                          // +0x3e0
+        uint32_t u_3e4;                          // +0x3e4
+        uint32_t u_3e8;                          // +0x3e8
+        uint32_t u_3ec;                          // +0x3ec
+        uint32_t u_3f0;                          // +0x3f0
         uint32_t stickUpHistory0;                // +0x3f4 left stick Y (inputFixAnalogValue 3) below -126 history frame 0 (1 pressed, 0 not); array +0x3f4, stride 4, 60 frames, indexed by historyFrame
         uint32_t stickUpHistory1;                // +0x3f8 left stick Y (inputFixAnalogValue 3) below -126 history frame 1 (1 pressed, 0 not); array +0x3f4, stride 4, 60 frames, indexed by historyFrame
         uint32_t stickUpHistory2;                // +0x3fc left stick Y (inputFixAnalogValue 3) below -126 history frame 2 (1 pressed, 0 not); array +0x3f4, stride 4, 60 frames, indexed by historyFrame
@@ -227,7 +299,33 @@ namespace tmb::decomp::records
         uint32_t stickUpHistory30;               // +0x46c left stick Y (inputFixAnalogValue 3) below -126 history frame 30 (1 pressed, 0 not); array +0x3f4, stride 4, 60 frames, indexed by historyFrame
         uint32_t stickUpHistory31;               // +0x470 left stick Y (inputFixAnalogValue 3) below -126 history frame 31 (1 pressed, 0 not); array +0x3f4, stride 4, 60 frames, indexed by historyFrame
         uint32_t stickUpHistory32;               // +0x474 left stick Y (inputFixAnalogValue 3) below -126 history frame 32 (1 pressed, 0 not); array +0x3f4, stride 4, 60 frames, indexed by historyFrame
-        uint8_t pad4[0x6c];
+        uint32_t u_478;                          // +0x478
+        uint32_t u_47c;                          // +0x47c
+        uint32_t u_480;                          // +0x480
+        uint32_t u_484;                          // +0x484
+        uint32_t u_488;                          // +0x488
+        uint32_t u_48c;                          // +0x48c
+        uint32_t u_490;                          // +0x490
+        uint32_t u_494;                          // +0x494
+        uint32_t u_498;                          // +0x498
+        uint32_t u_49c;                          // +0x49c
+        uint32_t u_4a0;                          // +0x4a0
+        uint32_t u_4a4;                          // +0x4a4
+        uint32_t u_4a8;                          // +0x4a8
+        uint32_t u_4ac;                          // +0x4ac
+        uint32_t u_4b0;                          // +0x4b0
+        uint32_t u_4b4;                          // +0x4b4
+        uint32_t u_4b8;                          // +0x4b8
+        uint32_t u_4bc;                          // +0x4bc
+        uint32_t u_4c0;                          // +0x4c0
+        uint32_t u_4c4;                          // +0x4c4
+        uint32_t u_4c8;                          // +0x4c8
+        uint32_t u_4cc;                          // +0x4cc
+        uint32_t u_4d0;                          // +0x4d0
+        uint32_t u_4d4;                          // +0x4d4
+        uint32_t u_4d8;                          // +0x4d8
+        uint32_t u_4dc;                          // +0x4dc
+        uint32_t u_4e0;                          // +0x4e0
         uint32_t stickDownHistory0;              // +0x4e4 left stick Y above 126 history frame 0 (1 pressed, 0 not); array +0x4e4, stride 4, 60 frames, indexed by historyFrame
         uint32_t stickDownHistory1;              // +0x4e8 left stick Y above 126 history frame 1 (1 pressed, 0 not); array +0x4e4, stride 4, 60 frames, indexed by historyFrame
         uint32_t stickDownHistory2;              // +0x4ec left stick Y above 126 history frame 2 (1 pressed, 0 not); array +0x4e4, stride 4, 60 frames, indexed by historyFrame
@@ -261,7 +359,33 @@ namespace tmb::decomp::records
         uint32_t stickDownHistory30;             // +0x55c left stick Y above 126 history frame 30 (1 pressed, 0 not); array +0x4e4, stride 4, 60 frames, indexed by historyFrame
         uint32_t stickDownHistory31;             // +0x560 left stick Y above 126 history frame 31 (1 pressed, 0 not); array +0x4e4, stride 4, 60 frames, indexed by historyFrame
         uint32_t stickDownHistory32;             // +0x564 left stick Y above 126 history frame 32 (1 pressed, 0 not); array +0x4e4, stride 4, 60 frames, indexed by historyFrame
-        uint8_t pad5[0x6c];
+        uint32_t u_568;                          // +0x568
+        uint32_t u_56c;                          // +0x56c
+        uint32_t u_570;                          // +0x570
+        uint32_t u_574;                          // +0x574
+        uint32_t u_578;                          // +0x578
+        uint32_t u_57c;                          // +0x57c
+        uint32_t u_580;                          // +0x580
+        uint32_t u_584;                          // +0x584
+        uint32_t u_588;                          // +0x588
+        uint32_t u_58c;                          // +0x58c
+        uint32_t u_590;                          // +0x590
+        uint32_t u_594;                          // +0x594
+        uint32_t u_598;                          // +0x598
+        uint32_t u_59c;                          // +0x59c
+        uint32_t u_5a0;                          // +0x5a0
+        uint32_t u_5a4;                          // +0x5a4
+        uint32_t u_5a8;                          // +0x5a8
+        uint32_t u_5ac;                          // +0x5ac
+        uint32_t u_5b0;                          // +0x5b0
+        uint32_t u_5b4;                          // +0x5b4
+        uint32_t u_5b8;                          // +0x5b8
+        uint32_t u_5bc;                          // +0x5bc
+        uint32_t u_5c0;                          // +0x5c0
+        uint32_t u_5c4;                          // +0x5c4
+        uint32_t u_5c8;                          // +0x5c8
+        uint32_t u_5cc;                          // +0x5cc
+        uint32_t u_5d0;                          // +0x5d0
         uint32_t stickLeftHistory0;              // +0x5d4 left stick X (inputFixAnalogValue 2) below -126 history frame 0 (1 pressed, 0 not); array +0x5d4, stride 4, 60 frames, indexed by historyFrame
         uint32_t stickLeftHistory1;              // +0x5d8 left stick X (inputFixAnalogValue 2) below -126 history frame 1 (1 pressed, 0 not); array +0x5d4, stride 4, 60 frames, indexed by historyFrame
         uint32_t stickLeftHistory2;              // +0x5dc left stick X (inputFixAnalogValue 2) below -126 history frame 2 (1 pressed, 0 not); array +0x5d4, stride 4, 60 frames, indexed by historyFrame
@@ -301,7 +425,27 @@ namespace tmb::decomp::records
         uint32_t stickLeftHistory36;             // +0x664 left stick X (inputFixAnalogValue 2) below -126 history frame 36 (1 pressed, 0 not); array +0x5d4, stride 4, 60 frames, indexed by historyFrame
         uint32_t stickLeftHistory37;             // +0x668 left stick X (inputFixAnalogValue 2) below -126 history frame 37 (1 pressed, 0 not); array +0x5d4, stride 4, 60 frames, indexed by historyFrame
         uint32_t stickLeftHistory38;             // +0x66c left stick X (inputFixAnalogValue 2) below -126 history frame 38 (1 pressed, 0 not); array +0x5d4, stride 4, 60 frames, indexed by historyFrame
-        uint8_t pad6[0x54];
+        uint32_t u_670;                          // +0x670
+        uint32_t u_674;                          // +0x674
+        uint32_t u_678;                          // +0x678
+        uint32_t u_67c;                          // +0x67c
+        uint32_t u_680;                          // +0x680
+        uint32_t u_684;                          // +0x684
+        uint32_t u_688;                          // +0x688
+        uint32_t u_68c;                          // +0x68c
+        uint32_t u_690;                          // +0x690
+        uint32_t u_694;                          // +0x694
+        uint32_t u_698;                          // +0x698
+        uint32_t u_69c;                          // +0x69c
+        uint32_t u_6a0;                          // +0x6a0
+        uint32_t u_6a4;                          // +0x6a4
+        uint32_t u_6a8;                          // +0x6a8
+        uint32_t u_6ac;                          // +0x6ac
+        uint32_t u_6b0;                          // +0x6b0
+        uint32_t u_6b4;                          // +0x6b4
+        uint32_t u_6b8;                          // +0x6b8
+        uint32_t u_6bc;                          // +0x6bc
+        uint32_t u_6c0;                          // +0x6c0
         uint32_t stickRightHistory0;             // +0x6c4 left stick X above 126 history frame 0 (1 pressed, 0 not); array +0x6c4, stride 4, 60 frames, indexed by historyFrame
         uint32_t stickRightHistory1;             // +0x6c8 left stick X above 126 history frame 1 (1 pressed, 0 not); array +0x6c4, stride 4, 60 frames, indexed by historyFrame
         uint32_t stickRightHistory2;             // +0x6cc left stick X above 126 history frame 2 (1 pressed, 0 not); array +0x6c4, stride 4, 60 frames, indexed by historyFrame
@@ -335,7 +479,15 @@ namespace tmb::decomp::records
         uint32_t stickRightHistory30;            // +0x73c left stick X above 126 history frame 30 (1 pressed, 0 not); array +0x6c4, stride 4, 60 frames, indexed by historyFrame
         uint32_t stickRightHistory31;            // +0x740 left stick X above 126 history frame 31 (1 pressed, 0 not); array +0x6c4, stride 4, 60 frames, indexed by historyFrame
         uint32_t stickRightHistory32;            // +0x744 left stick X above 126 history frame 32 (1 pressed, 0 not); array +0x6c4, stride 4, 60 frames, indexed by historyFrame
-        uint8_t pad7[0x24];
+        uint32_t u_748;                          // +0x748
+        uint32_t u_74c;                          // +0x74c
+        uint32_t u_750;                          // +0x750
+        uint32_t u_754;                          // +0x754
+        uint32_t u_758;                          // +0x758
+        uint32_t u_75c;                          // +0x75c
+        uint32_t u_760;                          // +0x760
+        uint32_t u_764;                          // +0x764
+        uint32_t u_768;                          // +0x768
         uint32_t stickRightHistory42;            // +0x76c left stick X above 126 history frame 42 (1 pressed, 0 not); array +0x6c4, stride 4, 60 frames, indexed by historyFrame
         uint32_t stickRightHistory43;            // +0x770 left stick X above 126 history frame 43 (1 pressed, 0 not); array +0x6c4, stride 4, 60 frames, indexed by historyFrame
         uint32_t stickRightHistory44;            // +0x774 left stick X above 126 history frame 44 (1 pressed, 0 not); array +0x6c4, stride 4, 60 frames, indexed by historyFrame
@@ -359,14 +511,14 @@ namespace tmb::decomp::records
         int32_t turboReleaseTime;                // +0x7bc frame time since turbo was released (playerTimeButtonReleased)
         int32_t brakePressTime;                  // +0x7c0 playerCheckForBrakeDoubleTap: frame time the brake button has been held
         int32_t brakeReleaseTime;                // +0x7c4 frame time since brake was released
-        uint8_t pad8[0x10];
+        uint8_t pad0[0x10];
         int8_t turboTapped;                      // +0x7d8 a short turbo press seen (under 20), awaiting release
         int8_t turboDoubleTap;                   // +0x7d9 turbo tapped and released within 20: the next press is a double tap (returned)
         uint8_t turboDoubleTapUsed;              // +0x7da set when the double tap is acted on; a pending one clears turboDoubleTap and itself on release
         int8_t brakeTapped;                      // +0x7db a short brake press seen, awaiting release
         int8_t brakeDoubleTap;                   // +0x7dc brake tapped and released quickly: double tap (reverse)
         uint8_t brakeDoubleTapUsed;              // +0x7dd set when the brake double tap is acted on; a pending one clears brakeDoubleTap on release
-        uint8_t pad9[0x6];
+        uint8_t pad1[0x6];
     };
 #pragma pack(pop)
     static_assert(sizeof(Combo) == 0x7e4);
@@ -416,6 +568,33 @@ namespace tmb::decomp::records
     static_assert(offsetof(Combo, dpadUpHistory30) == 0xac);
     static_assert(offsetof(Combo, dpadUpHistory31) == 0xb0);
     static_assert(offsetof(Combo, dpadUpHistory32) == 0xb4);
+    static_assert(offsetof(Combo, u_b8) == 0xb8);
+    static_assert(offsetof(Combo, u_bc) == 0xbc);
+    static_assert(offsetof(Combo, u_c0) == 0xc0);
+    static_assert(offsetof(Combo, u_c4) == 0xc4);
+    static_assert(offsetof(Combo, u_c8) == 0xc8);
+    static_assert(offsetof(Combo, u_cc) == 0xcc);
+    static_assert(offsetof(Combo, u_d0) == 0xd0);
+    static_assert(offsetof(Combo, u_d4) == 0xd4);
+    static_assert(offsetof(Combo, u_d8) == 0xd8);
+    static_assert(offsetof(Combo, u_dc) == 0xdc);
+    static_assert(offsetof(Combo, u_e0) == 0xe0);
+    static_assert(offsetof(Combo, u_e4) == 0xe4);
+    static_assert(offsetof(Combo, u_e8) == 0xe8);
+    static_assert(offsetof(Combo, u_ec) == 0xec);
+    static_assert(offsetof(Combo, u_f0) == 0xf0);
+    static_assert(offsetof(Combo, u_f4) == 0xf4);
+    static_assert(offsetof(Combo, u_f8) == 0xf8);
+    static_assert(offsetof(Combo, u_fc) == 0xfc);
+    static_assert(offsetof(Combo, u_100) == 0x100);
+    static_assert(offsetof(Combo, u_104) == 0x104);
+    static_assert(offsetof(Combo, u_108) == 0x108);
+    static_assert(offsetof(Combo, u_10c) == 0x10c);
+    static_assert(offsetof(Combo, u_110) == 0x110);
+    static_assert(offsetof(Combo, u_114) == 0x114);
+    static_assert(offsetof(Combo, u_118) == 0x118);
+    static_assert(offsetof(Combo, u_11c) == 0x11c);
+    static_assert(offsetof(Combo, u_120) == 0x120);
     static_assert(offsetof(Combo, dpadDownHistory0) == 0x124);
     static_assert(offsetof(Combo, dpadDownHistory1) == 0x128);
     static_assert(offsetof(Combo, dpadDownHistory2) == 0x12c);
@@ -449,6 +628,33 @@ namespace tmb::decomp::records
     static_assert(offsetof(Combo, dpadDownHistory30) == 0x19c);
     static_assert(offsetof(Combo, dpadDownHistory31) == 0x1a0);
     static_assert(offsetof(Combo, dpadDownHistory32) == 0x1a4);
+    static_assert(offsetof(Combo, u_1a8) == 0x1a8);
+    static_assert(offsetof(Combo, u_1ac) == 0x1ac);
+    static_assert(offsetof(Combo, u_1b0) == 0x1b0);
+    static_assert(offsetof(Combo, u_1b4) == 0x1b4);
+    static_assert(offsetof(Combo, u_1b8) == 0x1b8);
+    static_assert(offsetof(Combo, u_1bc) == 0x1bc);
+    static_assert(offsetof(Combo, u_1c0) == 0x1c0);
+    static_assert(offsetof(Combo, u_1c4) == 0x1c4);
+    static_assert(offsetof(Combo, u_1c8) == 0x1c8);
+    static_assert(offsetof(Combo, u_1cc) == 0x1cc);
+    static_assert(offsetof(Combo, u_1d0) == 0x1d0);
+    static_assert(offsetof(Combo, u_1d4) == 0x1d4);
+    static_assert(offsetof(Combo, u_1d8) == 0x1d8);
+    static_assert(offsetof(Combo, u_1dc) == 0x1dc);
+    static_assert(offsetof(Combo, u_1e0) == 0x1e0);
+    static_assert(offsetof(Combo, u_1e4) == 0x1e4);
+    static_assert(offsetof(Combo, u_1e8) == 0x1e8);
+    static_assert(offsetof(Combo, u_1ec) == 0x1ec);
+    static_assert(offsetof(Combo, u_1f0) == 0x1f0);
+    static_assert(offsetof(Combo, u_1f4) == 0x1f4);
+    static_assert(offsetof(Combo, u_1f8) == 0x1f8);
+    static_assert(offsetof(Combo, u_1fc) == 0x1fc);
+    static_assert(offsetof(Combo, u_200) == 0x200);
+    static_assert(offsetof(Combo, u_204) == 0x204);
+    static_assert(offsetof(Combo, u_208) == 0x208);
+    static_assert(offsetof(Combo, u_20c) == 0x20c);
+    static_assert(offsetof(Combo, u_210) == 0x210);
     static_assert(offsetof(Combo, dpadLeftHistory0) == 0x214);
     static_assert(offsetof(Combo, dpadLeftHistory1) == 0x218);
     static_assert(offsetof(Combo, dpadLeftHistory2) == 0x21c);
@@ -497,6 +703,17 @@ namespace tmb::decomp::records
     static_assert(offsetof(Combo, dpadLeftHistory45) == 0x2c8);
     static_assert(offsetof(Combo, dpadLeftHistory46) == 0x2cc);
     static_assert(offsetof(Combo, dpadLeftHistory47) == 0x2d0);
+    static_assert(offsetof(Combo, u_2d4) == 0x2d4);
+    static_assert(offsetof(Combo, u_2d8) == 0x2d8);
+    static_assert(offsetof(Combo, u_2dc) == 0x2dc);
+    static_assert(offsetof(Combo, u_2e0) == 0x2e0);
+    static_assert(offsetof(Combo, u_2e4) == 0x2e4);
+    static_assert(offsetof(Combo, u_2e8) == 0x2e8);
+    static_assert(offsetof(Combo, u_2ec) == 0x2ec);
+    static_assert(offsetof(Combo, u_2f0) == 0x2f0);
+    static_assert(offsetof(Combo, u_2f4) == 0x2f4);
+    static_assert(offsetof(Combo, u_2f8) == 0x2f8);
+    static_assert(offsetof(Combo, u_2fc) == 0x2fc);
     static_assert(offsetof(Combo, dpadLeftHistory59) == 0x300);
     static_assert(offsetof(Combo, dpadRightHistory0) == 0x304);
     static_assert(offsetof(Combo, dpadRightHistory1) == 0x308);
@@ -547,6 +764,17 @@ namespace tmb::decomp::records
     static_assert(offsetof(Combo, dpadRightHistory46) == 0x3bc);
     static_assert(offsetof(Combo, dpadRightHistory47) == 0x3c0);
     static_assert(offsetof(Combo, dpadRightHistory48) == 0x3c4);
+    static_assert(offsetof(Combo, u_3c8) == 0x3c8);
+    static_assert(offsetof(Combo, u_3cc) == 0x3cc);
+    static_assert(offsetof(Combo, u_3d0) == 0x3d0);
+    static_assert(offsetof(Combo, u_3d4) == 0x3d4);
+    static_assert(offsetof(Combo, u_3d8) == 0x3d8);
+    static_assert(offsetof(Combo, u_3dc) == 0x3dc);
+    static_assert(offsetof(Combo, u_3e0) == 0x3e0);
+    static_assert(offsetof(Combo, u_3e4) == 0x3e4);
+    static_assert(offsetof(Combo, u_3e8) == 0x3e8);
+    static_assert(offsetof(Combo, u_3ec) == 0x3ec);
+    static_assert(offsetof(Combo, u_3f0) == 0x3f0);
     static_assert(offsetof(Combo, stickUpHistory0) == 0x3f4);
     static_assert(offsetof(Combo, stickUpHistory1) == 0x3f8);
     static_assert(offsetof(Combo, stickUpHistory2) == 0x3fc);
@@ -580,6 +808,33 @@ namespace tmb::decomp::records
     static_assert(offsetof(Combo, stickUpHistory30) == 0x46c);
     static_assert(offsetof(Combo, stickUpHistory31) == 0x470);
     static_assert(offsetof(Combo, stickUpHistory32) == 0x474);
+    static_assert(offsetof(Combo, u_478) == 0x478);
+    static_assert(offsetof(Combo, u_47c) == 0x47c);
+    static_assert(offsetof(Combo, u_480) == 0x480);
+    static_assert(offsetof(Combo, u_484) == 0x484);
+    static_assert(offsetof(Combo, u_488) == 0x488);
+    static_assert(offsetof(Combo, u_48c) == 0x48c);
+    static_assert(offsetof(Combo, u_490) == 0x490);
+    static_assert(offsetof(Combo, u_494) == 0x494);
+    static_assert(offsetof(Combo, u_498) == 0x498);
+    static_assert(offsetof(Combo, u_49c) == 0x49c);
+    static_assert(offsetof(Combo, u_4a0) == 0x4a0);
+    static_assert(offsetof(Combo, u_4a4) == 0x4a4);
+    static_assert(offsetof(Combo, u_4a8) == 0x4a8);
+    static_assert(offsetof(Combo, u_4ac) == 0x4ac);
+    static_assert(offsetof(Combo, u_4b0) == 0x4b0);
+    static_assert(offsetof(Combo, u_4b4) == 0x4b4);
+    static_assert(offsetof(Combo, u_4b8) == 0x4b8);
+    static_assert(offsetof(Combo, u_4bc) == 0x4bc);
+    static_assert(offsetof(Combo, u_4c0) == 0x4c0);
+    static_assert(offsetof(Combo, u_4c4) == 0x4c4);
+    static_assert(offsetof(Combo, u_4c8) == 0x4c8);
+    static_assert(offsetof(Combo, u_4cc) == 0x4cc);
+    static_assert(offsetof(Combo, u_4d0) == 0x4d0);
+    static_assert(offsetof(Combo, u_4d4) == 0x4d4);
+    static_assert(offsetof(Combo, u_4d8) == 0x4d8);
+    static_assert(offsetof(Combo, u_4dc) == 0x4dc);
+    static_assert(offsetof(Combo, u_4e0) == 0x4e0);
     static_assert(offsetof(Combo, stickDownHistory0) == 0x4e4);
     static_assert(offsetof(Combo, stickDownHistory1) == 0x4e8);
     static_assert(offsetof(Combo, stickDownHistory2) == 0x4ec);
@@ -613,6 +868,33 @@ namespace tmb::decomp::records
     static_assert(offsetof(Combo, stickDownHistory30) == 0x55c);
     static_assert(offsetof(Combo, stickDownHistory31) == 0x560);
     static_assert(offsetof(Combo, stickDownHistory32) == 0x564);
+    static_assert(offsetof(Combo, u_568) == 0x568);
+    static_assert(offsetof(Combo, u_56c) == 0x56c);
+    static_assert(offsetof(Combo, u_570) == 0x570);
+    static_assert(offsetof(Combo, u_574) == 0x574);
+    static_assert(offsetof(Combo, u_578) == 0x578);
+    static_assert(offsetof(Combo, u_57c) == 0x57c);
+    static_assert(offsetof(Combo, u_580) == 0x580);
+    static_assert(offsetof(Combo, u_584) == 0x584);
+    static_assert(offsetof(Combo, u_588) == 0x588);
+    static_assert(offsetof(Combo, u_58c) == 0x58c);
+    static_assert(offsetof(Combo, u_590) == 0x590);
+    static_assert(offsetof(Combo, u_594) == 0x594);
+    static_assert(offsetof(Combo, u_598) == 0x598);
+    static_assert(offsetof(Combo, u_59c) == 0x59c);
+    static_assert(offsetof(Combo, u_5a0) == 0x5a0);
+    static_assert(offsetof(Combo, u_5a4) == 0x5a4);
+    static_assert(offsetof(Combo, u_5a8) == 0x5a8);
+    static_assert(offsetof(Combo, u_5ac) == 0x5ac);
+    static_assert(offsetof(Combo, u_5b0) == 0x5b0);
+    static_assert(offsetof(Combo, u_5b4) == 0x5b4);
+    static_assert(offsetof(Combo, u_5b8) == 0x5b8);
+    static_assert(offsetof(Combo, u_5bc) == 0x5bc);
+    static_assert(offsetof(Combo, u_5c0) == 0x5c0);
+    static_assert(offsetof(Combo, u_5c4) == 0x5c4);
+    static_assert(offsetof(Combo, u_5c8) == 0x5c8);
+    static_assert(offsetof(Combo, u_5cc) == 0x5cc);
+    static_assert(offsetof(Combo, u_5d0) == 0x5d0);
     static_assert(offsetof(Combo, stickLeftHistory0) == 0x5d4);
     static_assert(offsetof(Combo, stickLeftHistory1) == 0x5d8);
     static_assert(offsetof(Combo, stickLeftHistory2) == 0x5dc);
@@ -652,6 +934,27 @@ namespace tmb::decomp::records
     static_assert(offsetof(Combo, stickLeftHistory36) == 0x664);
     static_assert(offsetof(Combo, stickLeftHistory37) == 0x668);
     static_assert(offsetof(Combo, stickLeftHistory38) == 0x66c);
+    static_assert(offsetof(Combo, u_670) == 0x670);
+    static_assert(offsetof(Combo, u_674) == 0x674);
+    static_assert(offsetof(Combo, u_678) == 0x678);
+    static_assert(offsetof(Combo, u_67c) == 0x67c);
+    static_assert(offsetof(Combo, u_680) == 0x680);
+    static_assert(offsetof(Combo, u_684) == 0x684);
+    static_assert(offsetof(Combo, u_688) == 0x688);
+    static_assert(offsetof(Combo, u_68c) == 0x68c);
+    static_assert(offsetof(Combo, u_690) == 0x690);
+    static_assert(offsetof(Combo, u_694) == 0x694);
+    static_assert(offsetof(Combo, u_698) == 0x698);
+    static_assert(offsetof(Combo, u_69c) == 0x69c);
+    static_assert(offsetof(Combo, u_6a0) == 0x6a0);
+    static_assert(offsetof(Combo, u_6a4) == 0x6a4);
+    static_assert(offsetof(Combo, u_6a8) == 0x6a8);
+    static_assert(offsetof(Combo, u_6ac) == 0x6ac);
+    static_assert(offsetof(Combo, u_6b0) == 0x6b0);
+    static_assert(offsetof(Combo, u_6b4) == 0x6b4);
+    static_assert(offsetof(Combo, u_6b8) == 0x6b8);
+    static_assert(offsetof(Combo, u_6bc) == 0x6bc);
+    static_assert(offsetof(Combo, u_6c0) == 0x6c0);
     static_assert(offsetof(Combo, stickRightHistory0) == 0x6c4);
     static_assert(offsetof(Combo, stickRightHistory1) == 0x6c8);
     static_assert(offsetof(Combo, stickRightHistory2) == 0x6cc);
@@ -685,6 +988,15 @@ namespace tmb::decomp::records
     static_assert(offsetof(Combo, stickRightHistory30) == 0x73c);
     static_assert(offsetof(Combo, stickRightHistory31) == 0x740);
     static_assert(offsetof(Combo, stickRightHistory32) == 0x744);
+    static_assert(offsetof(Combo, u_748) == 0x748);
+    static_assert(offsetof(Combo, u_74c) == 0x74c);
+    static_assert(offsetof(Combo, u_750) == 0x750);
+    static_assert(offsetof(Combo, u_754) == 0x754);
+    static_assert(offsetof(Combo, u_758) == 0x758);
+    static_assert(offsetof(Combo, u_75c) == 0x75c);
+    static_assert(offsetof(Combo, u_760) == 0x760);
+    static_assert(offsetof(Combo, u_764) == 0x764);
+    static_assert(offsetof(Combo, u_768) == 0x768);
     static_assert(offsetof(Combo, stickRightHistory42) == 0x76c);
     static_assert(offsetof(Combo, stickRightHistory43) == 0x770);
     static_assert(offsetof(Combo, stickRightHistory44) == 0x774);

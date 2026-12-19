@@ -1,6 +1,8 @@
 // TMB decompilation: sound, the straight-line routines (first written by tools/tmb_decomp_simple.py from the
 // lifted ones: reads and writes by name, the registers the original leaves at the end).
 #include "symbols.h"
+#include "records/ShellSound.h"
+using tmb::decomp::records::ShellSound;
 #include "records/AnimChannelValue.h"
 #include "records/AnimRecord.h"
 #include "records/animCharInstance.h"
@@ -1771,7 +1773,7 @@ TMB_ROUTINE(0x179580, "initShellSound__10ShellSound", calls, none)
         [[fallthrough]];
     }
     case kCounted:
-        call.write<uint32_t>(call.reg(s0) + 0x14, call.reg(v0));
+        as<ShellSound>(call.reg(s0) - 0xc)->musicOn = call.reg(v0);
         if (call.callGuest(8, soundJ_kTimerGetFieldCount, kCountedAgain))
             return;
         [[fallthrough]];
@@ -43057,7 +43059,7 @@ aiWeaponLoaded:
     call.leave(a0, call.reg(a0) + 1);
     call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x1db4));
     call.write<uint32_t>(call.reg(s4), call.reg(v1));
-    call.leave(v0, call.read<uint32_t>(call.reg(s3) + 0xc));
+    call.leave(v0, as<ShellInfo>(call.reg(s3) - 0x1a35c)->numAiCars);
     call.leave(v0, call.reg(v0) + 1);
     call.write<uint32_t>(call.reg(s3) + 0xc, call.reg(v0));
     sdata->gWhichMicroSection = call.reg(a0);

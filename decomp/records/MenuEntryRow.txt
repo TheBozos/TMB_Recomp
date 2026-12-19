@@ -1,0 +1,16 @@
+# MenuEntryRow: one menu's item entries, shellInfo.entries[menu].item[item].
+# The items the routines use:
+#   [0][1] clutterBCs: menu 0 item 1 entry's cs (+0x20 of item entry at 0x1fc0): film clutter node B; uiFilmClutter, LoadingBarBackground
+#   [0][8] clutterACs: menu 0 item 8 entry's cs (entry 0x2110): film clutter / loading node A
+#   [3][7] carStatsCs: menu 3 item 7 entry's cs (entry 0x2c20): stats node, z by screen; uicarStatsUpdate
+#   [4][1] statBarControlCs: menu 4 item 1 entry's cs (entry 0x2ec0): control bar node; uicarStatsUpdate
+#   [4][2] statBarSpeedCs: menu 4 item 2 entry's cs (entry 0x2ef0): speed bar node
+#   [4][3] statBarArmorCs: menu 4 item 3 entry's cs (entry 0x2f20): armor bar node
+#   [4][4] statBarSpecialCs: menu 4 item 4 entry's cs (entry 0x2f50): special bar node
+#   [90][1] loadingItem1Cs: menu 90 item 1 entry's cs (entry 0x17140); uiInitScreens sets its z 0
+#   [90][2] loadBarCCs: menu 90 item 2 entry's cs (entry 0x17170): loading node C (slides z -20/frame); LoadingBarBackground
+#   [90][3] loadingItem3Cs: menu 90 item 3 entry's cs (entry 0x171a0); uiInitScreens sets its z 3000.0f
+#   [90][5] loadingItem5Cs: menu 90 item 5 entry's cs (entry 0x17200); uiInitScreens sets its z 0
+#   [90][6] loadBarBCs: menu 90 item 6 entry's cs (entry 0x17230): loading node B (slides z +10/frame); LoadingBarBackground
+instances 40dc50 3c0 101
+member 0 MenuItemEntry 20 item

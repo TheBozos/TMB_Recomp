@@ -1,0 +1,74 @@
+# MenuSwitchRow: one menu's item switches (hier switch nodes, by item), shellInfo.switches[menu].item[item].
+# The items the routines use:
+#   [0][1] titleFilmClutterSwitch: menu 0 item 1 hier switch node (menuItemNodes[0][1]); uiFilmClutter sets a random frame 0..0x27
+#   [0][2] titleOnePlayerSwitch: menu 0 item 2 switch: title choice 2 (to screen 1, one-player modes); uiTitle_Main, uiInitScreens
+#   [0][3] titleMultiPlayerSwitch: menu 0 item 3 switch: title choice 3 (to screen 2, needs pad 1); uiTitle_Main
+#   [0][4] titleOptionsSwitch: menu 0 item 4 switch: title choice 4 (to screen 0xa, options sliders); uiTitle_Main
+#   [0][5] titleChoice5Switch: menu 0 item 5 switch: title choice 5 (to screen 0xb, sets the poster switches); uiTitle_Main
+#   [0][7] titleItem7Switch: menu 0 item 7 switch; set 1 by uiInitScreens and by LoadingBarBackground leaving screen 9
+#   [0][9] titleChoice9Switch: menu 0 item 9 switch: title choice 9 (to screen 9, movie 0x70); uiTitle_Main
+#   [1][1] modes1PUpArrowSwitch: menu 1 item 1: one-player modes up-arrow switch (uiGameModes_1P)
+#   [1][2] modes1PChoice2Switch: menu 1 item 2: one-player mode choice 2 (game type +0x235c = 1); also read as screen-indexed choice slot
+#   [1][3] modes1PChoice3Switch: menu 1 item 3: one-player mode choice 3 (game type 2)
+#   [1][4] modes1PChoice4Switch: menu 1 item 4: one-player mode choice 4 (game type 3)
+#   [2][1] modesMPCursorSwitch: menu 2 item 1: multiplayer modes cursor switch (uiGameModes_MP, off)
+#   [2][2] modesMPDeathMatchSwitch: menu 2 item 2: MP mode 2 highlight (to deathmatch options, screen 0x16); screen-indexed choice slot in uiInitScreens
+#   [2][3] modesMPChoice3Switch: menu 2 item 3: MP mode 3 highlight (play kind 4, to car select)
+#   [2][4] modesMPChoice4Switch: menu 2 item 4: MP mode 4 highlight (play kind 7, last man, to level select)
+#   [3][1] carSelPlayerSwitch: menu 3 item 1: car select's picking-player indicator (set 0..3 by player); uiCarSel
+#   [3][2] carSelLevelSwitch: menu 3 item 2: the current screen's item 2 set to currentLevel in uiCarSel (screen-indexed, census saw screen 3)
+#   [3][3] carSelCarSwitch: menu 3 item 3: the car shown (currentCar, 0x10 for a flagged/locked car); uiCarSel, uiInitScreens
+#   [3][4] carSelRightArrowSwitch: menu 3 item 4: arrow blink (arrowFlashState, reset with rightArrowFlashEnable); uiCarSel
+#   [3][6] carSelInfoSwitch: menu 3 item 6: car info picture (0x10 or currentCar by carInfo); uicarStatsUpdate
+#   [3][7] carSelStatsSwitch: menu 3 item 7: stats panel switch (1 in uicarStatsUpdate, 0 on init/leave)
+#   [3][9] carSelItem9Switch: menu 3 item 9 switch; switched off (0) each frame in uiCarSel's arrows path
+#   [4][1] statBarControlSwitch: menu 4 item 1: control stat bar (currentBarCnt[0]); uicarStatsUpdate
+#   [4][2] statBarSpeedSwitch: menu 4 item 2: speed stat bar (currentBarCnt[1])
+#   [4][3] statBarArmorSwitch: menu 4 item 3: armor stat bar (currentBarCnt[2])
+#   [4][4] statBarSpecialSwitch: menu 4 item 4: special stat bar (currentBarCnt[3])
+#   [5][1] lvlSelItem1Switch: menu 5 item 1 switch; 0 on init, 2 leaving screen 5 (LoadingBarBackground)
+#   [5][2] lvlSelLevelSwitch: menu 5 item 2: level shown (currentLevel); uiLvlSel, uiCarSel; init 7 or 0 by player count
+#   [5][3] lvlSelRightArrowSwitch: menu 5 item 3: arrow blink (arrowFlashState / rightArrowFlashEnable); uiLvlSel
+#   [5][4] lvlSelItem4Switch: menu 5 item 4 switch; set 0 in uiLvlSel and uiInitScreens
+#   [6][1] menu6Item1Switch: menu 6 item 1 switch (one of six shared switches set 2 by loading/uiAiSel, 0 on init)
+#   [6][2] menu6Item2Switch: menu 6 item 2 switch (as item 1)
+#   [6][3] menu6Item3Switch: menu 6 item 3 switch (as item 1)
+#   [6][4] menu6Item4Switch: menu 6 item 4 switch (as item 1)
+#   [6][5] menu6Item5Switch: menu 6 item 5 switch; uicarStatsUpdate: carInfo 0 -> flag ? 2 : 0, carInfo 1 -> 2
+#   [6][6] menu6Item6Switch: menu 6 item 6 switch; uicarStatsUpdate: carInfo 0 -> 2, carInfo 1 -> 0; init 2
+#   [7][1] aiSelItem1Switch: menu 7 item 1 switch; set 1 or 2 by game mode (uiGameModes_1P, uiLvlSel, uiAiSel)
+#   [7][3] aiSelCarSwitch: menu 7 item 3: opponent car shown (currentCar; screen-indexed item 3); uiAiSel
+#   [7][4] aiSelArrowSwitch: menu 7 item 4: arrow blink (arrowFlashState); uiAiSel
+#   [7][6] aiSelCountSwitch: menu 7 item 6: set to the opponent count (uiAiSel), 0xb on init / mode 4
+#   [7][7] aiSelCount2Switch: menu 7 item 7 (group 8 folded): also set to the opponent count in uiAiSel
+#   [7][8] aiSelChosen0Switch: menu 7 item 8: chosen AI slot 0 (chosenAI[0]); uiAiSel
+#   [7][9] aiSelChosen1Switch: menu 7 item 9: chosenAI[1]
+#   [7][10] aiSelChosen2Switch: menu 7 item 10: chosenAI[2]
+#   [7][11] aiSelChosen3Switch: menu 7 item 11: chosenAI[3]
+#   [7][12] aiSelChosen4Switch: menu 7 item 12: chosenAI[4]
+#   [7][13] aiSelChosen5Switch: menu 7 item 13: chosenAI[5]
+#   [7][14] aiSelChosen6Switch: menu 7 item 14: chosenAI[6]
+#   [7][15] aiSelChosen7Switch: menu 7 item 15: chosenAI[7]
+#   [7][16] aiSelChosen8Switch: menu 7 item 16: chosenAI[8]
+#   [7][17] aiSelChosen9Switch: menu 7 item 17: chosenAI[9]
+#   [10][1] optionsItem1Switch: menu 10 (options) item 1 switch; 0 on init, 3 on leaving screen 0xa
+#   [10][2] optionsSlider1Switch: menu 10 item 2 switch (blankSliders turns it off); screen-indexed choice slot in uiInitScreens
+#   [10][3] optionsSlider2Switch: menu 10 item 3 switch (blankSliders turns it off)
+#   [10][4] optionsSlider3Switch: menu 10 item 4 switch (blankSliders off when keep is 0)
+#   [10][5] optionsFrame1Switch: menu 10 item 5 switch (option frames shell + 0x338.. per uiOptions); 0 init, 1 leaving
+#   [10][6] optionsFrame2Switch: menu 10 item 6 switch (option frame)
+#   [10][7] optionsFrame3Switch: menu 10 item 7 switch (option frame)
+#   [22][1] dmOptionsUpArrowSwitch: menu 22 item 1: deathmatch options up-arrow switch; uiMP_DeathMatch_Options
+#   [22][2] dmOptionsFocusSwitch: menu 22 item 2: focus switch (whichDeathMatchmodeFocus)
+#   [22][3] dmOptionsBestOfSwitch: menu 22 item 3: twoP_BestOf_Number (+8 when focused)
+#   [22][4] dmOptionsKills3PSwitch: menu 22 item 4: killsToCompleteNum_3P
+#   [22][5] dmOptionsLives3PSwitch: menu 22 item 5: livesPerTeamNum_3P
+#   [22][6] dmOptionsKills4PSwitch: menu 22 item 6: killsToCompleteNum_4P
+#   [22][7] dmOptionsLives4PSwitch: menu 22 item 7: livesPerTeamNum_4P
+#   [30][1] poster1Switch: menu 30 item 1: poster switch = +0x1a220[currentPoster] (2 for posters 10..12); uiInitScreens, uiTitle_Main
+#   [30][2] poster2Switch: menu 30 item 2: = +0x1a258[currentPoster] (2 for posters 9..12)
+#   [30][3] poster3Switch: menu 30 item 3: = +0x1a290[currentPoster]
+#   [31][2] screen31LevelSwitch: menu 31 item 2: current screen's item 2 set to currentLevel in uiCarSel (screen-indexed; census saw screen 0x1f)
+#   [90][6] loadingModeSwitch: menu 90 item 6: LoadingBarBackground sets it to game type (+0x235c) ? 1 : 2
+instances 40bcc0 50 101
+array 0 uint32_t item 20

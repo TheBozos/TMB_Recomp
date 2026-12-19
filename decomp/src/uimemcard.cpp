@@ -157,8 +157,8 @@ TMB_ROUTINE(0x19edd0, "prep__9UiMemCard", calls, none)
         call.move(s1, a0);
         call.leave(s0, memo_kCard);
         const uint32_t shell = sdata->shell;
-        as<ShellInfo>(call.reg(s1) - 0x19ec0)->memCardDone = 0;
-        as<ShellInfo>(call.reg(s1) - 0x19ec0)->memCardBackPressed = std::bit_cast<int32_t>(static_cast<uint32_t>(0));
+        as<ShellInfo>(call.reg(s1) - 0x19ec0)->memCardUi[0].done = 0;
+        as<ShellInfo>(call.reg(s1) - 0x19ec0)->memCardUi[0].backPressed = std::bit_cast<int32_t>(static_cast<uint32_t>(0));
         call.leave(a0, shell + memo_kCard);
         if (call.callGuest(8, memo_kTwistedPrep, kPrepped))
             return;
@@ -175,7 +175,7 @@ TMB_ROUTINE(0x19edd0, "prep__9UiMemCard", calls, none)
     default:
         return;
     }
-    as<ShellInfo>(call.reg(s1) - 0x19ec0)->memUiAskedOnce = 0;
+    as<ShellInfo>(call.reg(s1) - 0x19ec0)->memCardUi[0].askedOnce = 0;
     call.move(a0, s1);
     call.close64(0x30, {{ra, 0x20}, {s1, 0x10}, {s0, 0}});
     call.jumpGuest(memo_kCalcCurSaveSize);
@@ -322,7 +322,7 @@ TMB_ROUTINE(0x19e388, "reset__9UiMemCardb", calls, none)
         call.leave(s0, call.reg(s1) + 0x8);
         if (!full)
             goto done;
-        as<ShellInfo>(call.reg(s1) - 0x19ec0)->memCardUnlockPrompt = 0;
+        as<ShellInfo>(call.reg(s1) - 0x19ec0)->memCardUi[0].unlockPrompt = 0;
         call.leave(s1, 9);
         call.move(a0, s0);
         break;
@@ -382,7 +382,7 @@ TMB_ROUTINE(0x19f408, "calcCurSaveSize__9UiMemCard", calls, none)
         call.move(s0, a0);
         call.leave(s1, memo_kCard);
         const uint32_t shell = sdata->shell;
-        as<ShellInfo>(call.reg(s0) - 0x19ec0)->memUiSaveSize = 0;
+        as<ShellInfo>(call.reg(s0) - 0x19ec0)->memCardUi[0].saveSize = 0;
         call.leave(a0, shell + memo_kCard);
         if (call.callGuest(8, memo_kTwistedDirExists, kDirectory))
             return;
@@ -2207,12 +2207,12 @@ TMB_ROUTINE(0x19e808, "initialStartup__9UiMemCard", calls, none)
     {
         call.open64(0x20, {{s0, 0}, {ra, 0x10}});
         call.move(s0, a0);
-        const uint32_t pending = as<ShellInfo>(call.reg(s0) - 0x19ec0)->memUiNeedsPrep;
+        const uint32_t pending = as<ShellInfo>(call.reg(s0) - 0x19ec0)->memCardUi[0].needsPrep;
         call.leave(v0, 1);
         if (pending == 0)
             goto loop;
-        as<ShellInfo>(call.reg(s0) - 0x19ec0)->memUiNeedsPrep = 0;
-        as<ShellInfo>(call.reg(s0) - 0x19ec0)->memUiStarted = 1;
+        as<ShellInfo>(call.reg(s0) - 0x19ec0)->memCardUi[0].needsPrep = 0;
+        as<ShellInfo>(call.reg(s0) - 0x19ec0)->memCardUi[0].started = 1;
         if (call.callGuest(8, memo_kPrep, kPrepared))
             return;
         [[fallthrough]];
@@ -2223,7 +2223,7 @@ TMB_ROUTINE(0x19e808, "initialStartup__9UiMemCard", calls, none)
     case kClearing:
         if (draf_uimemcardClearSteps(call, zero, kClearing))
             return;
-        as<ShellInfo>(call.reg(s0) - 0x19ec0)->memUiCardsScanned = 0;
+        as<ShellInfo>(call.reg(s0) - 0x19ec0)->memCardUi[0].cardsScanned = 0;
         draf_uimemcardStep(call, 0, draf_uimemcardCheckSizeOnAllCards, v0, a2, v1);
         draf_uimemcardStep(call, 1, draf_uimemcardLoadGlobalData, v1, a2, v0);
         break;
@@ -3196,8 +3196,8 @@ TMB_ROUTINE(0x19e490, "loop__9UiMemCard", calls, none)
     call.leave(v1, 1);
     call.move(s0, a0);
     call.leave(a0, 0xffffffff);
-    as<ShellInfo>(call.reg(s0) - 0x19ec0)->memUiFlags = 0;
-    as<ShellInfo>(call.reg(s0) - 0x19ec0)->memCardInputBlocked = 0;
+    as<ShellInfo>(call.reg(s0) - 0x19ec0)->memCardUi[0].flags = 0;
+    as<ShellInfo>(call.reg(s0) - 0x19ec0)->memCardUi[0].inputBlocked = 0;
     call.leave(t0, call.reg(v0) + 0xce8);
     call.leave64(a1, tmb::decomp::lifted::ldl(call, (call.reg(t0) + 7), call.reg64(a1)));
     call.leave64(a1, tmb::decomp::lifted::ldr(call, call.reg(t0), call.reg64(a1)));
@@ -3220,18 +3220,18 @@ TMB_ROUTINE(0x19e490, "loop__9UiMemCard", calls, none)
     tmb::decomp::lifted::sdr(call, (call.reg(s0) + 0x180), call.reg64(a1));
     tmb::decomp::lifted::swl(call, (call.reg(s0) + 0x18b), call.reg64(a2));
     tmb::decomp::lifted::swr(call, (call.reg(s0) + 0x188), call.reg64(a2));
-    as<ShellInfo>(call.reg(s0) - 0x19ec0)->memCardPromptText24 = call.reg(a3);
+    as<ShellInfo>(call.reg(s0) - 0x19ec0)->memCardUi[0].promptText24 = call.reg(a3);
     call.leave64(a1, static_cast<uint64_t>(static_cast<int8_t>(call.read<uint8_t>(call.reg(t0) + 0x25))));
-    as<ShellInfo>(call.reg(s0) - 0x19ec0)->memCardPromptText25 = call.reg(a1);
-    as<ShellInfo>(call.reg(s0) - 0x19ec0)->memCardPromptWithBack = call.reg(v1);
-    call.leave(v0, as<ShellInfo>(call.reg(s0) - 0x19ec0)->memUiSaveSize);
+    as<ShellInfo>(call.reg(s0) - 0x19ec0)->memCardUi[0].promptText25 = call.reg(a1);
+    as<ShellInfo>(call.reg(s0) - 0x19ec0)->memCardUi[0].promptWithBack = call.reg(v1);
+    call.leave(v0, as<ShellInfo>(call.reg(s0) - 0x19ec0)->memCardUi[0].saveSize);
     call.leave(a1, sdata->shell);
     if (call.reg64(v0) == call.reg64(a0))
         goto sizeUnknown;
     call.leave(v0, 0x10000);
     call.leave64(v0, call.reg64(v0) | 0x9e48ull);
     call.leave(v0, call.reg(a1) + call.reg(v0));
-    call.leave(v1, as<ShellInfo>(call.reg(v0) - 0x19e48)->memCardChanged);
+    call.leave(v1, as<ShellInfo>(call.reg(v0) - 0x19e48)->memoryCard[0].changed);
     call.leave(v0, 0x10000);
     if (call.reg64(v1) == 0)
         goto sized;
@@ -3242,11 +3242,11 @@ sizeUnknown:
     call.leave64(v0, call.reg64(v0) | 0x9e48ull);
 cardChanged:
     call.leave(v0, call.reg(a1) + call.reg(v0));
-    call.leave(v1, as<ShellInfo>(call.reg(v0) - 0x19e48)->memCardChanged);
+    call.leave(v1, as<ShellInfo>(call.reg(v0) - 0x19e48)->memoryCard[0].changed);
     call.leave(v0, 0x10000);
     if (call.reg64(v1) == 0)
         goto resize;
-    call.leave(v0, as<ShellInfo>(call.reg(s0) - 0x19ec0)->memUiAskedOnce);
+    call.leave(v0, as<ShellInfo>(call.reg(s0) - 0x19ec0)->memCardUi[0].askedOnce);
     {
         const bool c = call.reg64(v0) == 0;
         call.leave(v0, 0x10000);
@@ -3271,7 +3271,7 @@ resize:
     call.move(a0, s0);
     call.leave64(v0, call.reg64(v0) | 0x9e48ull);
     call.leave(v0, call.reg(a1) + call.reg(v0));
-    as<ShellInfo>(call.reg(v0) - 0x19e48)->memCardChanged = 0;
+    as<ShellInfo>(call.reg(v0) - 0x19e48)->memoryCard[0].changed = 0;
     if (call.callGuest(8, kCalcCurSaveSize, kSized)) return;
 sized:
     call.leave(v1, call.read<uint32_t>(call.reg(s0)));
@@ -3312,7 +3312,7 @@ errorShown:
 notUnknownCard:
     if (call.reg64(v1) != call.reg64(v0))
     {
-        call.leave(v0, as<ShellInfo>(call.reg(s0) - 0x19ec0)->memUiDelay);
+        call.leave(v0, as<ShellInfo>(call.reg(s0) - 0x19ec0)->memCardUi[0].delay);
         goto delay;
     }
     call.move(a0, s0);
@@ -3326,14 +3326,14 @@ delay:
         if (c)
             goto handler;
     }
-    call.leave(v1, as<ShellInfo>(call.reg(s0) - 0x19ec0)->memUiFlags);
-    as<ShellInfo>(call.reg(s0) - 0x19ec0)->memUiDelay = call.reg(v0);
+    call.leave(v1, as<ShellInfo>(call.reg(s0) - 0x19ec0)->memCardUi[0].flags);
+    as<ShellInfo>(call.reg(s0) - 0x19ec0)->memCardUi[0].delay = call.reg(v0);
     call.leave64(v1, call.reg64(v1) | 0xfull);
-    as<ShellInfo>(call.reg(s0) - 0x19ec0)->memCardPromptText = 0;
-    as<ShellInfo>(call.reg(s0) - 0x19ec0)->memUiFlags = call.reg(v1);
+    as<ShellInfo>(call.reg(s0) - 0x19ec0)->memCardUi[0].promptText = 0;
+    as<ShellInfo>(call.reg(s0) - 0x19ec0)->memCardUi[0].flags = call.reg(v1);
     goto prompt;
 handler:
-    call.leave(v1, as<ShellInfo>(call.reg(s0) - 0x19ec0)->memUiSelection);
+    call.leave(v1, as<ShellInfo>(call.reg(s0) - 0x19ec0)->memCardUi[0].selection);
     call.leave(v1, call.reg(v1) << 3);
     call.leave(v0, call.reg(s0) + call.reg(v1));
     call.leave64(a0, static_cast<uint64_t>(static_cast<int16_t>(call.read<uint16_t>(call.reg(v0) + 8))));
@@ -3351,15 +3351,15 @@ handled:
         if (c)
             goto prompt;
     }
-    call.leave(v1, as<ShellInfo>(call.reg(s0) - 0x19ec0)->memUiSelection);
-    as<ShellInfo>(call.reg(s0) - 0x19ec0)->memUiStepCounter = call.reg(v0);
+    call.leave(v1, as<ShellInfo>(call.reg(s0) - 0x19ec0)->memCardUi[0].selection);
+    as<ShellInfo>(call.reg(s0) - 0x19ec0)->memCardUi[0].stepCounter = call.reg(v0);
     call.leave(v1, call.reg(v1) + 1);
-    as<ShellInfo>(call.reg(s0) - 0x19ec0)->memUiDelay = call.reg(s1);
+    as<ShellInfo>(call.reg(s0) - 0x19ec0)->memCardUi[0].delay = call.reg(s1);
     call.leave(v0, call.reg(v1) << 2);
-    as<ShellInfo>(call.reg(s0) - 0x19ec0)->memUiSelection = call.reg(v1);
+    as<ShellInfo>(call.reg(s0) - 0x19ec0)->memCardUi[0].selection = call.reg(v1);
     call.leave(v0, call.reg(s0) + call.reg(v0));
     call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x80));
-    as<ShellInfo>(call.reg(s0) - 0x19ec0)->memUiSelectionValue = call.reg(v1);
+    as<ShellInfo>(call.reg(s0) - 0x19ec0)->memCardUi[0].selectionValue = call.reg(v1);
 prompt:
     call.move(a0, s0);
     if (call.callGuest(8, kShowButtonPrompt, kPrompted)) return;
@@ -3367,7 +3367,7 @@ prompted:
     call.move(a0, s0);
     if (call.callGuest(8, kHandleInput, kInputHandled)) return;
 inputHandled:
-    call.leave(v0, as<ShellInfo>(call.reg(s0) - 0x19ec0)->memUiSelection);
+    call.leave(v0, as<ShellInfo>(call.reg(s0) - 0x19ec0)->memCardUi[0].selection);
     call.leave(v0, call.reg(v0) << 3);
     call.leave(v0, call.reg(s0) + call.reg(v0));
     call.leave64(v1, static_cast<uint64_t>(static_cast<int16_t>(call.read<uint16_t>(call.reg(v0) + 0xa))));
@@ -3378,11 +3378,11 @@ inputHandled:
     }
     call.leave(v0, 1);
     call.move(a0, s0);
-    as<ShellInfo>(call.reg(s0) - 0x19ec0)->memCardDone = call.reg(v0);
+    as<ShellInfo>(call.reg(s0) - 0x19ec0)->memCardUi[0].done = call.reg(v0);
     call.leave(a1, 1);
     if (call.callGuest(8, kReset, kReset2)) return;
 reset2:
-    call.leave(v0, as<ShellInfo>(call.reg(s0) - 0x19ec0)->memUiResult);
+    call.leave(v0, as<ShellInfo>(call.reg(s0) - 0x19ec0)->memCardUi[0].result);
     call.leave(v0, 0 < call.reg64(v0));
 done:
     return finish();
@@ -3460,7 +3460,7 @@ TMB_ROUTINE(0x19f118, "textSize__9UiMemCardbbb", calls, none)
     call.leave64(s0, 0 | 0xff80ull);
     call.leave64(s0, call.reg64(s0) << 46);
     f[20] = call.read<uint32_t>(0x4f95d4); // 1.35f
-    call.leave(a0, as<ShellInfo>(call.reg(s1) - 0x19ec0)->memUiInterruptState);
+    call.leave(a0, as<ShellInfo>(call.reg(s1) - 0x19ec0)->memCardUi[0].interruptState);
     if (call.callGuest(8, kLitodp, kHeightN)) return;
 heightN:
     call.move(a0, v0);
@@ -3478,9 +3478,9 @@ height:
     call.leave(v1, 0x1b);
     call.leave(a1, 0x140);
     call.leave(v1, call.reg(v1) - call.reg(v0));
-    call.leave(a0, as<ShellInfo>(call.reg(s1) - 0x19ec0)->memUiInterruptState);
-    as<ShellInfo>(call.reg(s1) - 0x19ec0)->memCardLineHeight = call.reg(v1);
-    as<ShellInfo>(call.reg(s1) - 0x19ec0)->memCardTextX = call.reg(a1);
+    call.leave(a0, as<ShellInfo>(call.reg(s1) - 0x19ec0)->memCardUi[0].interruptState);
+    as<ShellInfo>(call.reg(s1) - 0x19ec0)->memCardUi[0].lineHeight = call.reg(v1);
+    as<ShellInfo>(call.reg(s1) - 0x19ec0)->memCardUi[0].textX = call.reg(a1);
     if (call.callGuest(8, kLitodp, kYN)) return;
 yN:
     call.move(a0, v0);
@@ -3495,10 +3495,10 @@ yScaled:
     call.move(a0, v0);
     if (call.callGuest(8, kDptoli, kY)) return;
 y:
-    call.leave(s2, as<ShellInfo>(call.reg(s1) - 0x19ec0)->memUiInterruptState);
+    call.leave(s2, as<ShellInfo>(call.reg(s1) - 0x19ec0)->memCardUi[0].interruptState);
     call.leave(v1, 0xaa);
     call.leave(v1, call.reg(v1) - call.reg(v0));
-    as<ShellInfo>(call.reg(s1) - 0x19ec0)->memCardTextY = call.reg(v1);
+    as<ShellInfo>(call.reg(s1) - 0x19ec0)->memCardUi[0].textY = call.reg(v1);
     call.move(a0, s2);
     if (call.callGuest(8, kLitodp, kSizeN)) return;
 sizeN:
@@ -5839,14 +5839,14 @@ TMB_ROUTINE(0x1a1318, "checkSizeOnAllCards__9UiMemCard", calls, none)
     call.leave(s6, 0xffffffff);
     call.leave(s5, 0);
     call.write<uint32_t>(call.sp(), 0);
-    as<ShellInfo>(call.reg(s2) - 0x19ec0)->memUiAskedOnce = 0;
-    as<ShellInfo>(call.reg(s2) - 0x19ec0)->memCardPromptText = 0;
+    as<ShellInfo>(call.reg(s2) - 0x19ec0)->memCardUi[0].askedOnce = 0;
+    as<ShellInfo>(call.reg(s2) - 0x19ec0)->memCardUi[0].promptText = 0;
     call.write<uint32_t>(call.sp() + 4, 0);
     if (call.callGuest(8, kInputIsMtapConnected, kMtapChecked)) return;
 mtapChecked:
     call.write<uint32_t>(call.sp() + 8, 0);
     call.leave(v1, 5);
-    call.leave(a0, as<ShellInfo>(call.reg(s2) - 0x19ec0)->memUiCardsScanned);
+    call.leave(a0, as<ShellInfo>(call.reg(s2) - 0x19ec0)->memCardUi[0].cardsScanned);
     if (call.reg64(v0) != 0)
         call.leave64(s7, call.reg64(v1));
     if (call.reg64(a0) != 0)
@@ -5855,7 +5855,7 @@ mtapChecked:
     if (call.callGuest(8, kInputUpdate, kInputUpdated)) return;
 inputUpdated:
     call.leave(v0, 1);
-    as<ShellInfo>(call.reg(s2) - 0x19ec0)->memUiCardsScanned = call.reg(v0);
+    as<ShellInfo>(call.reg(s2) - 0x19ec0)->memCardUi[0].cardsScanned = call.reg(v0);
     if (call.reg64(s7) == 0)
         goto scanned;
     call.leave(s4, 0x10000);
@@ -5971,8 +5971,8 @@ globalSlotNamed:
     call.leave(v0, 1);
     goto done;
 noGlobal:
-    call.leave(v0, as<ShellInfo>(call.reg(s2) - 0x19ec0)->memUiCardRoom);
-    call.leave(a0, as<ShellInfo>(call.reg(s2) - 0x19ec0)->memUiSaveSize);
+    call.leave(v0, as<ShellInfo>(call.reg(s2) - 0x19ec0)->memCardUi[0].cardRoom);
+    call.leave(a0, as<ShellInfo>(call.reg(s2) - 0x19ec0)->memCardUi[0].saveSize);
     call.leave(v1, call.read<uint32_t>(call.sp()));
     call.leave(v0, call.reg(v0) - call.reg(a0));
     call.leave(v1, static_cast<int64_t>(call.reg64(v1)) < static_cast<int64_t>(call.reg64(v0)));
@@ -6908,7 +6908,7 @@ TMB_ROUTINE(0x1a0bd8, "loadGlobalData__9UiMemCard", calls, none)
     call.leave(v0, 0x4f0000);
     call.leave(v1, 0x4f0000);
     call.move(s2, a0);
-    call.leave64(a1, static_cast<uint64_t>(static_cast<int16_t>(as<ShellInfo>(call.reg(s2) - 0x19ec0)->memUiStep1Index)));
+    call.leave64(a1, static_cast<uint64_t>(static_cast<int16_t>(as<ShellInfo>(call.reg(s2) - 0x19ec0)->memCardUi[0].step1Index)));
     call.leave(t0, call.reg(v0) + 0x1040);
     call.leave64(a0, tmb::decomp::lifted::ldl(call, (call.reg(t0) + 7), call.reg64(a0)));
     call.leave64(a0, tmb::decomp::lifted::ldr(call, call.reg(t0), call.reg64(a0)));
@@ -6942,16 +6942,16 @@ TMB_ROUTINE(0x1a0bd8, "loadGlobalData__9UiMemCard", calls, none)
     if (call.reg64(a1) != call.reg64(v0))
         goto notSettingsFirst;
     call.leave(v0, 0x1a0000);
-    call.leave(v1, as<ShellInfo>(call.reg(s2) - 0x19ec0)->memUiStep1Func);
+    call.leave(v1, as<ShellInfo>(call.reg(s2) - 0x19ec0)->memCardUi[0].step1Func);
     call.leave(v0, call.reg(v0) + 0xbd8);
     call.leave(s0, 0x500000);
     if (call.reg64(v1) != call.reg64(v0))
         goto notSettingsFirst2;
-    call.leave64(v0, static_cast<uint64_t>(static_cast<int16_t>(as<ShellInfo>(call.reg(s2) - 0x19ec0)->memUiStep0Index)));
+    call.leave64(v0, static_cast<uint64_t>(static_cast<int16_t>(as<ShellInfo>(call.reg(s2) - 0x19ec0)->memCardUi[0].step0Index)));
     call.leave(s1, call.reg(s2) + 0x148);
     if (call.reg64(v0) != call.reg64(a1))
         goto nameLines;
-    call.leave(v1, as<ShellInfo>(call.reg(s2) - 0x19ec0)->memUiStep0Func);
+    call.leave(v1, as<ShellInfo>(call.reg(s2) - 0x19ec0)->memCardUi[0].step0Func);
     call.leave(v0, 0x1a0000);
     call.leave(v0, call.reg(v0) + 0x19f0);
     call.leave64(v1, call.reg64(v1) ^ call.reg64(v0));
@@ -6972,9 +6972,9 @@ loadingNamed:
     call.move(a2, s1);
     if (call.callGuest(8, kSprintf, kMissingNamed)) return;
 missingNamed:
-    call.leave(v1, as<ShellInfo>(call.reg(s2) - 0x19ec0)->memUiLoadingGame);
+    call.leave(v1, as<ShellInfo>(call.reg(s2) - 0x19ec0)->memCardUi[0].loadingGame);
     call.leave(v0, 0);
-    as<ShellInfo>(call.reg(s2) - 0x19ec0)->memCardPromptText = 0;
+    as<ShellInfo>(call.reg(s2) - 0x19ec0)->memCardUi[0].promptText = 0;
     if (call.reg64(v1) == 0)
         goto title;
     call.leave64(v0, call.reg64(s3) ^ 0x1ull);
@@ -6997,10 +6997,10 @@ checked:
     call.leave(v1, 0x10000);
     call.leave64(v1, call.reg64(v1) | 0x9e48ull);
     call.leave(v1, call.reg(v0) + call.reg(v1));
-    call.leave(a0, as<ShellInfo>(call.reg(v1) - 0x19e48)->memCardChanged);
+    call.leave(a0, as<ShellInfo>(call.reg(v1) - 0x19e48)->memoryCard[0].changed);
     if (call.reg64(a0) == 0)
     {
-        call.leave(v0, as<ShellInfo>(call.reg(s2) - 0x19ec0)->memUiFirstLoadDone);
+        call.leave(v0, as<ShellInfo>(call.reg(s2) - 0x19ec0)->memCardUi[0].firstLoadDone);
         goto firstTime;
     }
 notReady:
@@ -7015,7 +7015,7 @@ firstTime:
     }
     sdata->noSettingsFound_978 = 0;
     call.leave(s0, 1);
-    as<ShellInfo>(call.reg(s2) - 0x19ec0)->memUiFirstLoadDone = call.reg(s0);
+    as<ShellInfo>(call.reg(s2) - 0x19ec0)->memCardUi[0].firstLoadDone = call.reg(s0);
     call.move(a0, v1);
     if (call.callGuest(8, kDoesGlobalDataExist, kGlobalChecked)) return;
 globalChecked:

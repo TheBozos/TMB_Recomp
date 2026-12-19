@@ -1,0 +1,7 @@
+# SoundManager: the sound banks (shell/game banks loaded, vehicle and weapon banks); one, inside shellInfo (ShellInfo +0x1a0b0).
+instances 425d70 94 1
+0 uint32_t shellBanksLoaded shell banks loaded (loadShellSoundBanks 1, unloadShellSoundBanks 0)
+4 uint32_t gameBanksLoaded game (RT) banks loaded (loadRTSoundBanks 1, unloadRTSoundBanks 0)
+8 uint32_t vehicleBankCount count of vehicle ids listed at +0x10 (loaded vehicle banks)
+c uint32_t aiWeaponBankCount count of AI weapon ids listed at +0x50
+90 uint32_t vagStreamingOpen VAG streaming initialised (snd_InitVAGStreamingEx / snd_CloseVAGStreaming)

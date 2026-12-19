@@ -1,0 +1,12 @@
+# ShellSound: the front end's sounds (effect handles, engine loop, music); one, inside shellInfo (ShellInfo +0x1a144).
+instances 425e04 28 1
+0 uint32_t sfxHandle0 first handle of the three-part effect (sound 8)
+4 uint32_t sfxHandle1 second handle (sound 10, pitch rises)
+8 uint32_t sfxHandle2 third handle (sound 9, fades out)
+c uint32_t engineLoopHandle front-end car engine loop handle
+10 uint32_t musicHandle shell music handle (gShellMusicBank sound 0)
+14 uint32_t sfxStartField field count when the effect started
+18 uint32_t sfxStopField field count when the effect stopped (fade timer)
+1c uint32_t soundOn shell sound active (initShellSound 1, stopShellMusic 0)
+20 uint32_t musicOn shell music wanted (startShellMusic 1, stopShellMusic 0)
+24 uint32_t engineCar car id whose engine loop plays (-1 none)

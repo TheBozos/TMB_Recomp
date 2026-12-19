@@ -3637,7 +3637,7 @@ TMB_ROUTINE(0x13b880, "updateCounters__3Hud", calls, none)
 nByVehicle:
     call.leave(v0, call.reg(a1) << 2);
     call.leave(v0, call.reg(a0) + call.reg(v0));
-    call.leave(v0, as<ShellInfo>(call.reg(v0) - 0x18000)->playerLives0);
+    call.leave(v0, as<ShellInfo>(call.reg(v0) - 0x18000)->playerLives[0]);
 compareN:
     call.leave(t1, as<Hud>(call.reg(s0))->lastLives);
     call.leave(v0, static_cast<int64_t>(call.reg64(t1)) < static_cast<int64_t>(call.reg64(v0)));
@@ -3659,7 +3659,7 @@ compareN:
 nUpByVehicle:
     call.leave(v0, call.reg(a2) << 2);
     call.leave(v0, call.reg(a1) + call.reg(v0));
-    call.leave(v0, as<ShellInfo>(call.reg(v0) - 0x18000)->playerLives0);
+    call.leave(v0, as<ShellInfo>(call.reg(v0) - 0x18000)->playerLives[0]);
 nUp:
     call.leave(a0, 2);
     call.leave(a0, call.reg(a0) - call.reg(v0));
@@ -3698,7 +3698,7 @@ checkNDown:
 nDownByVehicle:
     call.leave(v0, call.reg(a3) << 2);
     call.leave(v0, call.reg(a1) + call.reg(v0));
-    call.leave(v0, as<ShellInfo>(call.reg(v0) - 0x18000)->playerLives0);
+    call.leave(v0, as<ShellInfo>(call.reg(v0) - 0x18000)->playerLives[0]);
 compareNDown:
     call.leave(v0, static_cast<int64_t>(call.reg64(v0)) < static_cast<int64_t>(call.reg64(t1)));
     {
@@ -3719,7 +3719,7 @@ compareNDown:
 nDownTargetByVehicle:
     call.leave(v0, call.reg(a2) << 2);
     call.leave(v0, call.reg(a1) + call.reg(v0));
-    call.leave(v0, as<ShellInfo>(call.reg(v0) - 0x18000)->playerLives0);
+    call.leave(v0, as<ShellInfo>(call.reg(v0) - 0x18000)->playerLives[0]);
 nDown:
     call.leave(a0, 2);
     call.leave(a0, call.reg(a0) - call.reg(v0));
@@ -3777,7 +3777,7 @@ keepN:
 keepNByVehicle:
     call.leave(v0, call.reg(v1) << 2);
     call.leave(v0, call.reg(a1) + call.reg(v0));
-    call.leave(v1, as<ShellInfo>(call.reg(v0) - 0x18000)->playerLives0);
+    call.leave(v1, as<ShellInfo>(call.reg(v0) - 0x18000)->playerLives[0]);
 storeN:
     call.leave(v0, 0x10000);
     as<Hud>(call.reg(s0))->lastLives = call.reg(v1);

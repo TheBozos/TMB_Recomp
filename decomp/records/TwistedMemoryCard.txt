@@ -1,0 +1,11 @@
+# TwistedMemoryCard: the memory card driver (sceMc calls, the open file); one, inside shellInfo (ShellInfo +0x19e48).
+instances 425b08 78 1
+0 uint32_t result sceMcSync result; no uses seen
+4 uint32_t fileOpen a file is open; no uses seen
+8 uint32_t fd open file descriptor; no uses seen
+3c uint32_t sizeAdjust added to the size read back; no uses seen
+40 uint32_t changed set by setSlot / getCardInfo on -1/-2 (card changed); UiMemCard::loop clears
+44 uint32_t port port (setSlot); no uses seen
+48 uint32_t slot slot (setSlot); no uses seen
+4c uint8_t dirName first byte of the directory name; no uses seen
+6c int32_t initWanted initialize wanted (ctor 1, prep clears); no uses seen

@@ -4,6 +4,12 @@
 #pragma once
 
 #include "tmb/decomp/guest.h"
+#include "MenuEntryRow.h"
+#include "MenuSwitchRow.h"
+#include "ShellSound.h"
+#include "SoundManager.h"
+#include "TwistedMemoryCard.h"
+#include "UiMemCard.h"
 
 #include <cstddef>
 #include <cstdint>
@@ -13,370 +19,43 @@ namespace tmb::decomp::records
 #pragma pack(push, 1)
     struct ShellInfo
     {
-        uint8_t pad0[0x4];
-        uint32_t titleFilmClutterSwitch;         // +0x4 menu 0 item 1 hier switch node (menuItemNodes[0][1]); uiFilmClutter sets a random frame 0..0x27
-        uint32_t titleOnePlayerSwitch;           // +0x8 menu 0 item 2 switch: title choice 2 (to screen 1, one-player modes); uiTitle_Main, uiInitScreens
-        uint32_t titleMultiPlayerSwitch;         // +0xc menu 0 item 3 switch: title choice 3 (to screen 2, needs pad 1); uiTitle_Main
-        uint32_t titleOptionsSwitch;             // +0x10 menu 0 item 4 switch: title choice 4 (to screen 0xa, options sliders); uiTitle_Main
-        uint32_t titleChoice5Switch;             // +0x14 menu 0 item 5 switch: title choice 5 (to screen 0xb, sets the poster switches); uiTitle_Main
-        uint8_t pad1[0x4];
-        uint32_t titleItem7Switch;               // +0x1c menu 0 item 7 switch; set 1 by uiInitScreens and by LoadingBarBackground leaving screen 9
-        uint8_t pad2[0x4];
-        uint32_t titleChoice9Switch;             // +0x24 menu 0 item 9 switch: title choice 9 (to screen 9, movie 0x70); uiTitle_Main
-        uint8_t pad3[0x2c];
-        uint32_t modes1PUpArrowSwitch;           // +0x54 menu 1 item 1: one-player modes up-arrow switch (uiGameModes_1P)
-        uint32_t modes1PChoice2Switch;           // +0x58 menu 1 item 2: one-player mode choice 2 (game type +0x235c = 1); also read as screen-indexed choice slot
-        uint32_t modes1PChoice3Switch;           // +0x5c menu 1 item 3: one-player mode choice 3 (game type 2)
-        uint32_t modes1PChoice4Switch;           // +0x60 menu 1 item 4: one-player mode choice 4 (game type 3)
-        uint8_t pad4[0x40];
-        uint32_t modesMPCursorSwitch;            // +0xa4 menu 2 item 1: multiplayer modes cursor switch (uiGameModes_MP, off)
-        uint32_t modesMPDeathMatchSwitch;        // +0xa8 menu 2 item 2: MP mode 2 highlight (to deathmatch options, screen 0x16); screen-indexed choice slot in uiInitScreens
-        uint32_t modesMPChoice3Switch;           // +0xac menu 2 item 3: MP mode 3 highlight (play kind 4, to car select)
-        uint32_t modesMPChoice4Switch;           // +0xb0 menu 2 item 4: MP mode 4 highlight (play kind 7, last man, to level select)
-        uint8_t pad5[0x40];
-        uint32_t carSelPlayerSwitch;             // +0xf4 menu 3 item 1: car select's picking-player indicator (set 0..3 by player); uiCarSel
-        uint32_t carSelLevelSwitch;              // +0xf8 menu 3 item 2: the current screen's item 2 set to currentLevel in uiCarSel (screen-indexed, census saw screen 3)
-        uint32_t carSelCarSwitch;                // +0xfc menu 3 item 3: the car shown (currentCar, 0x10 for a flagged/locked car); uiCarSel, uiInitScreens
-        uint32_t carSelRightArrowSwitch;         // +0x100 menu 3 item 4: arrow blink (arrowFlashState, reset with rightArrowFlashEnable); uiCarSel
-        uint8_t pad6[0x4];
-        uint32_t carSelInfoSwitch;               // +0x108 menu 3 item 6: car info picture (0x10 or currentCar by carInfo); uicarStatsUpdate
-        uint32_t carSelStatsSwitch;              // +0x10c menu 3 item 7: stats panel switch (1 in uicarStatsUpdate, 0 on init/leave)
-        uint8_t pad7[0x4];
-        uint32_t carSelItem9Switch;              // +0x114 menu 3 item 9 switch; switched off (0) each frame in uiCarSel's arrows path
-        uint8_t pad8[0x2c];
-        uint32_t statBarControlSwitch;           // +0x144 menu 4 item 1: control stat bar (currentBarCnt[0]); uicarStatsUpdate
-        uint32_t statBarSpeedSwitch;             // +0x148 menu 4 item 2: speed stat bar (currentBarCnt[1])
-        uint32_t statBarArmorSwitch;             // +0x14c menu 4 item 3: armor stat bar (currentBarCnt[2])
-        uint32_t statBarSpecialSwitch;           // +0x150 menu 4 item 4: special stat bar (currentBarCnt[3])
-        uint8_t pad9[0x40];
-        uint32_t lvlSelItem1Switch;              // +0x194 menu 5 item 1 switch; 0 on init, 2 leaving screen 5 (LoadingBarBackground)
-        uint32_t lvlSelLevelSwitch;              // +0x198 menu 5 item 2: level shown (currentLevel); uiLvlSel, uiCarSel; init 7 or 0 by player count
-        uint32_t lvlSelRightArrowSwitch;         // +0x19c menu 5 item 3: arrow blink (arrowFlashState / rightArrowFlashEnable); uiLvlSel
-        uint32_t lvlSelItem4Switch;              // +0x1a0 menu 5 item 4 switch; set 0 in uiLvlSel and uiInitScreens
-        uint8_t pad10[0x40];
-        uint32_t menu6Item1Switch;               // +0x1e4 menu 6 item 1 switch (one of six shared switches set 2 by loading/uiAiSel, 0 on init)
-        uint32_t menu6Item2Switch;               // +0x1e8 menu 6 item 2 switch (as item 1)
-        uint32_t menu6Item3Switch;               // +0x1ec menu 6 item 3 switch (as item 1)
-        uint32_t menu6Item4Switch;               // +0x1f0 menu 6 item 4 switch (as item 1)
-        uint32_t menu6Item5Switch;               // +0x1f4 menu 6 item 5 switch; uicarStatsUpdate: carInfo 0 -> flag ? 2 : 0, carInfo 1 -> 2
-        uint32_t menu6Item6Switch;               // +0x1f8 menu 6 item 6 switch; uicarStatsUpdate: carInfo 0 -> 2, carInfo 1 -> 0; init 2
-        uint8_t pad11[0x38];
-        uint32_t aiSelItem1Switch;               // +0x234 menu 7 item 1 switch; set 1 or 2 by game mode (uiGameModes_1P, uiLvlSel, uiAiSel)
-        uint8_t pad12[0x4];
-        uint32_t aiSelCarSwitch;                 // +0x23c menu 7 item 3: opponent car shown (currentCar; screen-indexed item 3); uiAiSel
-        uint32_t aiSelArrowSwitch;               // +0x240 menu 7 item 4: arrow blink (arrowFlashState); uiAiSel
-        uint8_t pad13[0x4];
-        uint32_t aiSelCountSwitch;               // +0x248 menu 7 item 6: set to the opponent count (uiAiSel), 0xb on init / mode 4
-        uint32_t aiSelCount2Switch;              // +0x24c menu 7 item 7 (group 8 folded): also set to the opponent count in uiAiSel
-        uint32_t aiSelChosen0Switch;             // +0x250 menu 7 item 8: chosen AI slot 0 (chosenAI[0]); uiAiSel
-        uint32_t aiSelChosen1Switch;             // +0x254 menu 7 item 9: chosenAI[1]
-        uint32_t aiSelChosen2Switch;             // +0x258 menu 7 item 10: chosenAI[2]
-        uint32_t aiSelChosen3Switch;             // +0x25c menu 7 item 11: chosenAI[3]
-        uint32_t aiSelChosen4Switch;             // +0x260 menu 7 item 12: chosenAI[4]
-        uint32_t aiSelChosen5Switch;             // +0x264 menu 7 item 13: chosenAI[5]
-        uint32_t aiSelChosen6Switch;             // +0x268 menu 7 item 14: chosenAI[6]
-        uint32_t aiSelChosen7Switch;             // +0x26c menu 7 item 15: chosenAI[7]
-        uint32_t aiSelChosen8Switch;             // +0x270 menu 7 item 16: chosenAI[8]
-        uint32_t aiSelChosen9Switch;             // +0x274 menu 7 item 17: chosenAI[9]
-        uint8_t pad14[0xac];
-        uint32_t optionsItem1Switch;             // +0x324 menu 10 (options) item 1 switch; 0 on init, 3 on leaving screen 0xa
-        uint32_t optionsSlider1Switch;           // +0x328 menu 10 item 2 switch (blankSliders turns it off); screen-indexed choice slot in uiInitScreens
-        uint32_t optionsSlider2Switch;           // +0x32c menu 10 item 3 switch (blankSliders turns it off)
-        uint32_t optionsSlider3Switch;           // +0x330 menu 10 item 4 switch (blankSliders off when keep is 0)
-        uint32_t optionsFrame1Switch;            // +0x334 menu 10 item 5 switch (option frames shell + 0x338.. per uiOptions); 0 init, 1 leaving
-        uint32_t optionsFrame2Switch;            // +0x338 menu 10 item 6 switch (option frame)
-        uint32_t optionsFrame3Switch;            // +0x33c menu 10 item 7 switch (option frame)
-        uint8_t pad15[0x3a4];
-        uint32_t dmOptionsUpArrowSwitch;         // +0x6e4 menu 22 item 1: deathmatch options up-arrow switch; uiMP_DeathMatch_Options
-        uint32_t dmOptionsFocusSwitch;           // +0x6e8 menu 22 item 2: focus switch (whichDeathMatchmodeFocus)
-        uint32_t dmOptionsBestOfSwitch;          // +0x6ec menu 22 item 3: twoP_BestOf_Number (+8 when focused)
-        uint32_t dmOptionsKills3PSwitch;         // +0x6f0 menu 22 item 4: killsToCompleteNum_3P
-        uint32_t dmOptionsLives3PSwitch;         // +0x6f4 menu 22 item 5: livesPerTeamNum_3P
-        uint32_t dmOptionsKills4PSwitch;         // +0x6f8 menu 22 item 6: killsToCompleteNum_4P
-        uint32_t dmOptionsLives4PSwitch;         // +0x6fc menu 22 item 7: livesPerTeamNum_4P
-        uint8_t pad16[0x264];
-        uint32_t poster1Switch;                  // +0x964 menu 30 item 1: poster switch = +0x1a220[currentPoster] (2 for posters 10..12); uiInitScreens, uiTitle_Main
-        uint32_t poster2Switch;                  // +0x968 menu 30 item 2: = +0x1a258[currentPoster] (2 for posters 9..12)
-        uint32_t poster3Switch;                  // +0x96c menu 30 item 3: = +0x1a290[currentPoster]
-        uint8_t pad17[0x48];
-        uint32_t screen31LevelSwitch;            // +0x9b8 menu 31 item 2: current screen's item 2 set to currentLevel in uiCarSel (screen-indexed; census saw screen 0x1f)
-        uint8_t pad18[0x127c];
-        uint32_t loadingModeSwitch;              // +0x1c38 menu 90 item 6: LoadingBarBackground sets it to game type (+0x235c) ? 1 : 2
-        uint8_t pad19[0x3a4];
-        uint32_t clutterBCs;                     // +0x1fe0 menu 0 item 1 entry's cs (+0x20 of item entry at 0x1fc0): film clutter node B; uiFilmClutter, LoadingBarBackground
-        uint8_t pad20[0x14c];
-        uint32_t clutterACs;                     // +0x2130 menu 0 item 8 entry's cs (entry 0x2110): film clutter / loading node A
-        uint8_t pad21[0x2c];
-        uint32_t u_2160;                         // +0x2160
-        uint8_t pad22[0xadc];
-        uint32_t carStatsCs;                     // +0x2c40 menu 3 item 7 entry's cs (entry 0x2c20): stats node, z by screen; uicarStatsUpdate
-        uint8_t pad23[0x29c];
-        uint32_t statBarControlCs;               // +0x2ee0 menu 4 item 1 entry's cs (entry 0x2ec0): control bar node; uicarStatsUpdate
-        uint8_t pad24[0x2c];
-        uint32_t statBarSpeedCs;                 // +0x2f10 menu 4 item 2 entry's cs (entry 0x2ef0): speed bar node
-        uint8_t pad25[0x2c];
-        uint32_t statBarArmorCs;                 // +0x2f40 menu 4 item 3 entry's cs (entry 0x2f20): armor bar node
-        uint8_t pad26[0x2c];
-        uint32_t statBarSpecialCs;               // +0x2f70 menu 4 item 4 entry's cs (entry 0x2f50): special bar node
-        uint8_t pad27[0x6ec];
-        int32_t u_3660;                          // +0x3660
-        uint8_t pad28[0x2c];
-        int32_t u_3690;                          // +0x3690
-        uint8_t pad29[0x2c];
-        int32_t u_36c0;                          // +0x36c0
-        uint8_t pad30[0x2c];
-        int32_t u_36f0;                          // +0x36f0
-        uint8_t pad31[0x2c];
-        int32_t u_3720;                          // +0x3720
-        uint8_t pad32[0x2c];
-        int32_t u_3750;                          // +0x3750
-        uint8_t pad33[0x13a0c];
-        uint32_t loadingItem1Cs;                 // +0x17160 menu 90 item 1 entry's cs (entry 0x17140); uiInitScreens sets its z 0
-        uint8_t pad34[0x2c];
-        uint32_t loadBarCCs;                     // +0x17190 menu 90 item 2 entry's cs (entry 0x17170): loading node C (slides z -20/frame); LoadingBarBackground
-        uint8_t pad35[0x2c];
-        uint32_t loadingItem3Cs;                 // +0x171c0 menu 90 item 3 entry's cs (entry 0x171a0); uiInitScreens sets its z 3000.0f
-        uint8_t pad36[0x5c];
-        uint32_t loadingItem5Cs;                 // +0x17220 menu 90 item 5 entry's cs (entry 0x17200); uiInitScreens sets its z 0
-        uint8_t pad37[0x2c];
-        uint32_t loadBarBCs;                     // +0x17250 menu 90 item 6 entry's cs (entry 0x17230): loading node B (slides z +10/frame); LoadingBarBackground
-        uint8_t pad38[0x2990];
-        uint32_t titleChoice;                    // +0x19be4 menuChoice[0]: title menu's selected item (2,3,4,5,9); init 2
-        uint32_t modes1PChoice;                  // +0x19be8 menuChoice[1]: one-player modes choice (2..4); init 2
-        uint32_t modesMPChoice;                  // +0x19bec menuChoice[2]: multiplayer modes choice (2..4); init 2
-        uint32_t carSelChoice;                   // +0x19bf0 menuChoice[3]: car select screen's choice; init 3
-        uint8_t pad39[0x1ac];
+        MenuSwitchRow switches[101];             // +0x0
+        MenuEntryRow entries[101];               // +0x1f90
+        uint8_t pad0[0x194];
+        uint32_t menuChoice[101];                // +0x19be4
+        uint8_t pad1[0x28];
         uint32_t menuItemTotal;                  // +0x19da0 items added over all menus (AddEpNode counts up; InitMenuItemsBefore clears)
-        uint32_t playerCar0;                     // +0x19da4 player 0's car id (multiples of 0x20; characterNum = id/32 - 1); main sets 0x20
-        uint32_t playerCar1;                     // +0x19da8 player 1's car id; main 0x40
-        uint32_t playerCar2;                     // +0x19dac player 2's car id; main 0x60
-        uint32_t playerCar3;                     // +0x19db0 player 3's car id; main 0xa0
-        uint32_t aiCar0;                         // +0x19db4 AI car id 0 (RandomlySelectAI / SelectAICars fill); main 0x40
-        uint32_t aiCar1;                         // +0x19db8 AI car id 1; main 0x60
-        uint32_t aiCar2;                         // +0x19dbc AI car id 2; main 0x80
-        uint32_t aiCar3;                         // +0x19dc0 AI car id 3; main 0xa0
-        uint32_t aiCar4;                         // +0x19dc4 AI car id 4; main 0xc0
-        uint8_t pad40[0x14];
-        uint32_t aiCountLevel0;                  // +0x19ddc opponent count for level 0 (table +0x19ddc + level*4, SelectAICars / uiAiSel); ctor 8
-        uint32_t aiCountLevel1;                  // +0x19de0 opponent count, level 1; ctor 7
-        uint32_t aiCountLevel2;                  // +0x19de4 opponent count, level 2; ctor 7
-        uint32_t aiCountLevel3;                  // +0x19de8 opponent count, level 3; ctor 8
-        uint32_t aiCountLevel4;                  // +0x19dec opponent count, level 4; ctor 8
-        uint32_t aiCountLevel5;                  // +0x19df0 opponent count, level 5; ctor 7
-        uint32_t aiCountLevel6;                  // +0x19df4 opponent count, level 6; ctor 8
-        uint32_t aiCountLevel7;                  // +0x19df8 opponent count, level 7; ctor 8
-        uint32_t aiCountLevel8;                  // +0x19dfc opponent count, level 8; ctor 8
-        uint32_t aiCountLevel9;                  // +0x19e00 opponent count, level 9; ctor 8
-        uint32_t aiCountLevel10;                 // +0x19e04 opponent count, level 10; ctor 8
-        uint32_t aiCountLevel11;                 // +0x19e08 opponent count, level 11; ctor 8
-        uint32_t aiCountLevel12;                 // +0x19e0c opponent count, level 12; ctor 8
-        uint32_t aiCountLevel13;                 // +0x19e10 opponent count, level 13; ctor 8
-        uint32_t aiCountLevel14;                 // +0x19e14 opponent count, level 14; ctor 6
-        uint32_t aiCountLevel15;                 // +0x19e18 opponent count, level 15; ctor 6
-        uint32_t aiCountLevel16;                 // +0x19e1c opponent count, level 16; ctor 6
-        uint32_t aiCountLevel17;                 // +0x19e20 opponent count, level 17; ctor 6
-        uint32_t aiCountLevel18;                 // +0x19e24 opponent count, level 18; ctor 6
-        uint32_t aiCountLevel19;                 // +0x19e28 opponent count, level 19; ctor 8
-        uint32_t aiCountLevel20;                 // +0x19e2c opponent count, level 20; ctor 6
-        uint8_t pad41[0x4];
+        uint32_t playerCar[4];                   // +0x19da4
+        uint32_t aiCar[10];                      // +0x19db4
+        uint32_t aiCountByLevel[21];             // +0x19ddc
+        uint8_t pad2[0x4];
         uint32_t enduranceAiIndex;               // +0x19e34 endurance: up one per kill, wraps 0 from 8; picks the next AI car (+0x19db4 + n*4); EvaluateEnduranceStatus
         uint32_t enduranceKills;                 // +0x19e38 endurance kill count (capped 0xffff; waves 10/15 unlock); HUD "KILLS:%d"
         uint32_t enduranceBest;                  // +0x19e3c endurance record compared by UiMemCard::saveEndurance; loaded from the global save
-        int32_t lastManRounds0;                  // +0x19e40 last-man-standing rounds counted for player 0; EvaluateMultiPlayerLastManStatus
-        uint32_t lastManRounds1;                 // +0x19e44 last-man-standing rounds counted for player 1
-        uint32_t memCardResult;                  // +0x19e48 TwistedMemoryCard (at 0x19e48) +0x0: sceMcSync result; no uses seen
-        uint32_t memCardFileOpen;                // +0x19e4c TwistedMemoryCard +0x4: a file is open; no uses seen
-        uint32_t memCardFd;                      // +0x19e50 TwistedMemoryCard +0x8: open file descriptor; no uses seen
-        uint8_t pad42[0x30];
-        uint32_t memCardSizeAdjust;              // +0x19e84 TwistedMemoryCard +0x3c: added to the size read back; no uses seen
-        uint32_t memCardChanged;                 // +0x19e88 TwistedMemoryCard +0x40: set by setSlot / getCardInfo on -1/-2 (card changed); UiMemCard::loop clears
-        uint32_t memCardPort;                    // +0x19e8c TwistedMemoryCard +0x44: port (setSlot); no uses seen
-        uint32_t memCardSlot;                    // +0x19e90 TwistedMemoryCard +0x48: slot (setSlot); no uses seen
-        uint8_t memCardDirName;                  // +0x19e94 TwistedMemoryCard +0x4c: first byte of the directory name; no uses seen
-        uint8_t pad43[0x1f];
-        int32_t memCardInitWanted;               // +0x19eb4 TwistedMemoryCard +0x6c: initialize wanted (ctor 1, prep clears); no uses seen
-        uint32_t u_19eb8;                        // +0x19eb8
-        uint32_t u_19ebc;                        // +0x19ebc
-        uint32_t memUiState;                     // +0x19ec0 UiMemCard (at 0x19ec0) +0x0: the screen's state (1..4 error screens); no u_ uses seen
-        uint8_t pad44[0x6];
-        uint16_t memUiStep0Index;                // +0x19eca UiMemCard +0xa: program entry 0's member-function-pointer index (-1 plain function); loadGlobalData
-        uint32_t memUiStep0Func;                 // +0x19ecc UiMemCard +0xc: program entry 0's function (selectPort check); loadGlobalData
-        uint8_t pad45[0x2];
-        uint16_t memUiStep1Index;                // +0x19ed2 UiMemCard +0x12: program entry 1's index; loadGlobalData
-        uint32_t memUiStep1Func;                 // +0x19ed4 UiMemCard +0x14: program entry 1's function; loadGlobalData
-        uint8_t pad46[0x90];
-        uint32_t memUiSelection;                 // +0x19f68 UiMemCard +0xa8: the selection / current program step; loop
-        uint32_t memUiFlags;                     // +0x19f6c UiMemCard +0xac: flags (|= 3, |= 0xf); loop
-        uint32_t memUiSaveSize;                  // +0x19f70 UiMemCard +0xb0: the save's size (-1 unknown); calcCurSaveSize, checkSizeOnAllCards
-        uint32_t memUiCardRoom;                  // +0x19f74 UiMemCard +0xb4: the card's room; checkSizeOnAllCards
-        uint8_t pad47[0x4];
-        uint32_t memUiSelectionValue;            // +0x19f7c UiMemCard +0xbc: the selection's current value (from +0x80 + 4*selection); loop
-        uint32_t memUiStepCounter;               // +0x19f80 UiMemCard +0xc0: handler answer kept / -1; loadGlobalData counts it up as a wait
-        uint8_t pad48[0x4];
-        uint32_t memUiResult;                    // +0x19f88 UiMemCard +0xc8: set on success; loop returns +0xc8 > 0
-        uint8_t pad49[0x1c];
-        uint32_t memUiDelay;                     // +0x19fa8 UiMemCard +0xe8: delay before the next step's handler (set 2); loop
-        uint8_t pad50[0x4];
-        uint32_t memUiAskedOnce;                 // +0x19fb0 UiMemCard +0xf0: question asked once / selection restore flag; prep, checkSizeOnAllCards clear
-        uint32_t memUiFirstLoadDone;             // +0x19fb4 UiMemCard +0xf4: loadGlobalData's first-time flag
-        uint8_t pad51[0x8];
-        uint32_t memUiLoadingGame;               // +0x19fc0 UiMemCard +0x100: set by loadGame (loading game data vs settings); loadGlobalData title
-        uint32_t memUiStarted;                   // +0x19fc4 UiMemCard +0x104: set by initialStartup / loadGame
-        uint8_t pad52[0x4];
-        uint32_t memUiNeedsPrep;                 // +0x19fcc UiMemCard +0x10c: set when idle; cleared as a screen program starts (initialStartup etc.)
-        uint8_t pad53[0x4];
-        uint32_t memUiInterruptState;            // +0x19fd4 UiMemCard +0x114: interrupt state; textSize scales the layout by it
-        uint32_t memUiCardsScanned;              // +0x19fd8 UiMemCard +0x118: cards already scanned / room read; checkSizeOnAllCards
-        uint32_t memCardLineHeight;              // +0x19fdc UiMemCard (embedded at 0x19ec0) +0x11c: text line height (textSize: 0x1b - n*13.5, less 8/(n+1) with lines)
-        uint32_t memCardDone;                    // +0x19fe0 UiMemCard (embedded at 0x19ec0) +0x120: screen finished/backed out (loop, handleInput triangle); cleared by prep
-        uint32_t memCardUnlockPrompt;            // +0x19fe4 UiMemCard (embedded at 0x19ec0) +0x124: unlock question mode (UNLOCK_PROMPT lines); set by save overlays when shell unlockPending
-        uint32_t memCardTextX;                   // +0x19fe8 UiMemCard (embedded at 0x19ec0) +0x128: text x (textSize: 0x140)
-        uint32_t memCardTextY;                   // +0x19fec UiMemCard (embedded at 0x19ec0) +0x12c: text y (textSize: 0xaa - n*85)
-        uint32_t memCardInputBlocked;            // +0x19ff0 UiMemCard (embedded at 0x19ec0) +0x130: handleInput does nothing while set; cleared by loop
-        uint8_t pad54[0x4];
-        int32_t memCardHeldUp;                   // +0x19ff8 UiMemCard (embedded at 0x19ec0) +0x138: acts as up_btn in handleInput
-        int32_t memCardHeldDown;                 // +0x19ffc UiMemCard (embedded at 0x19ec0) +0x13c: acts as down_btn in handleInput
-        int32_t memCardBackPressed;              // +0x1a000 UiMemCard (embedded at 0x19ec0) +0x140: triangle/back (handleInput); cleared by prep, cardPulledOutScreen
-        uint32_t memCardSelectPressed;           // +0x1a004 UiMemCard (embedded at 0x19ec0) +0x144: X pressed / answer given (handleInput sets, question screens read)
-        uint8_t pad55[0x20];
-        uint8_t memCardPromptText;               // +0x1a028 UiMemCard (embedded at 0x19ec0) +0x168: first byte of the button prompt text (char[0x80], setButtonPrompt strcpy; 0 = empty)
-        uint8_t pad56[0x1f];
-        uint32_t memCardPromptText20;            // +0x1a048 UiMemCard (embedded at 0x19ec0) +0x188: bytes 0x20..0x23 of the prompt text (loop copies 0x26 bytes of 0x4f0ce8)
-        uint8_t memCardPromptText24;             // +0x1a04c UiMemCard (embedded at 0x19ec0) +0x18c: byte 0x24 of the prompt text (loop copy)
-        uint8_t memCardPromptText25;             // +0x1a04d UiMemCard (embedded at 0x19ec0) +0x18d: byte 0x25 of the prompt text (loop copy, the terminator)
-        uint8_t pad57[0x5a];
-        uint32_t memCardPromptWithBack;          // +0x1a0a8 UiMemCard (embedded at 0x19ec0) +0x1e8: prompt has the BACK button (set by loop, cleared by setButtonPrompt; showButtonPrompt pov 0x50)
-        uint8_t pad58[0x4];
-        uint32_t soundShellBanksLoaded;          // +0x1a0b0 SoundManager (embedded at 0x1a0b0) +0x0: shell banks loaded (loadShellSoundBanks 1, unloadShellSoundBanks 0)
-        uint32_t soundGameBanksLoaded;           // +0x1a0b4 SoundManager (embedded at 0x1a0b0) +0x4: game (RT) banks loaded (loadRTSoundBanks 1, unloadRTSoundBanks 0)
-        uint32_t soundVehicleBankCount;          // +0x1a0b8 SoundManager (embedded at 0x1a0b0) +0x8: count of vehicle ids listed at +0x10 (loaded vehicle banks)
-        uint32_t soundAiWeaponBankCount;         // +0x1a0bc SoundManager (embedded at 0x1a0b0) +0xc: count of AI weapon ids listed at +0x50
-        uint8_t pad59[0x80];
-        uint32_t soundVagStreamingOpen;          // +0x1a140 SoundManager (embedded at 0x1a0b0) +0x90: VAG streaming initialised (snd_InitVAGStreamingEx / snd_CloseVAGStreaming)
-        uint32_t shellSfxHandle0;                // +0x1a144 ShellSound (embedded at 0x1a144) +0x0: first handle of the three-part effect (sound 8)
-        uint32_t shellSfxHandle1;                // +0x1a148 ShellSound (embedded at 0x1a144) +0x4: second handle (sound 10, pitch rises)
-        uint32_t shellSfxHandle2;                // +0x1a14c ShellSound (embedded at 0x1a144) +0x8: third handle (sound 9, fades out)
-        uint32_t shellEngineLoopHandle;          // +0x1a150 ShellSound (embedded at 0x1a144) +0xc: front-end car engine loop handle
-        uint32_t shellMusicHandle;               // +0x1a154 ShellSound (embedded at 0x1a144) +0x10: shell music handle (gShellMusicBank sound 0)
-        uint32_t shellSfxStartField;             // +0x1a158 ShellSound (embedded at 0x1a144) +0x14: field count when the effect started
-        uint32_t shellSfxStopField;              // +0x1a15c ShellSound (embedded at 0x1a144) +0x18: field count when the effect stopped (fade timer)
-        uint32_t shellSoundOn;                   // +0x1a160 ShellSound (embedded at 0x1a144) +0x1c: shell sound active (initShellSound 1, stopShellMusic 0)
-        uint32_t shellMusicOn;                   // +0x1a164 ShellSound (embedded at 0x1a144) +0x20: shell music wanted (startShellMusic 1, stopShellMusic 0)
-        uint32_t shellEngineCar;                 // +0x1a168 ShellSound (embedded at 0x1a144) +0x24: car id whose engine loop plays (-1 none)
+        int32_t lastManRounds[2];                // +0x19e40
+        TwistedMemoryCard memoryCard[1];         // +0x19e48
+        UiMemCard memCardUi[1];                  // +0x19ec0
+        SoundManager soundManager[1];            // +0x1a0b0
+        ShellSound shellSound[1];                // +0x1a144
         uint32_t sfxVolume;                      // +0x1a16c sound effects volume (default 0x370; uiSFXVolume, saved 12 bits; SoundManager::initSound)
         uint32_t musicVolume;                    // +0x1a170 music volume (default 0x400; uiMusicVolume, saved 12 bits)
         uint32_t brightness;                     // +0x1a174 (float) brightness/ambient factor (default 1.0f; uiBrightnessFactor, viewSetAmbientFactor, saved as float)
-        uint32_t vibration0;                     // +0x1a178 controller 0 vibration on (uiVibrator[0], default 1, saved bit 27)
-        uint32_t vibration1;                     // +0x1a17c controller 1 vibration on (uiVibrator[1], default 1, saved bit 28)
-        uint32_t vibration2;                     // +0x1a180 controller 2 vibration on (uiVibrator[2], default 1, saved bit 29)
-        uint32_t vibration3;                     // +0x1a184 controller 3 vibration on (uiVibrator[3], default 1, saved bit 30)
+        uint32_t vibration[4];                   // +0x1a178
         uint32_t unlockPending;                  // +0x1a188 an unlock just earned, to be saved (wonLevelOverlay/uiPlayEndMovie set; saves then memCardUnlockPrompt); cleared by saveGlobalData
-        uint32_t carLocked0;                     // +0x1a18c car slot 0 locked (1) - parallels carSelectId0; RandomlySelectAI strikes locked ids; saved as unlock bits
-        uint32_t carLocked1;                     // +0x1a190 car slot 1 locked (1) - parallels carSelectId1; RandomlySelectAI strikes locked ids; saved as unlock bits
-        uint32_t carLocked2;                     // +0x1a194 car slot 2 locked (1) - parallels carSelectId2; RandomlySelectAI strikes locked ids; saved as unlock bits
-        uint32_t carLocked3;                     // +0x1a198 car slot 3 locked (1) - parallels carSelectId3; RandomlySelectAI strikes locked ids; saved as unlock bits
-        uint32_t carLocked4;                     // +0x1a19c car slot 4 locked (1) - parallels carSelectId4; RandomlySelectAI strikes locked ids; saved as unlock bits
-        uint32_t carLocked5;                     // +0x1a1a0 car slot 5 locked (1) - parallels carSelectId5; RandomlySelectAI strikes locked ids; saved as unlock bits
-        uint32_t carLocked6;                     // +0x1a1a4 car slot 6 locked (1) - parallels carSelectId6; RandomlySelectAI strikes locked ids; saved as unlock bits
-        uint32_t carLocked7;                     // +0x1a1a8 car slot 7 locked (1) - parallels carSelectId7; RandomlySelectAI strikes locked ids; saved as unlock bits
-        uint32_t carLocked8;                     // +0x1a1ac car slot 8 locked (1) - parallels carSelectId8; RandomlySelectAI strikes locked ids; saved as unlock bits
-        uint32_t carLocked9;                     // +0x1a1b0 car slot 9 locked (1) - parallels carSelectId9; RandomlySelectAI strikes locked ids; saved as unlock bits
-        uint32_t carLocked10;                    // +0x1a1b4 car slot 10 locked (1) - parallels carSelectId10; RandomlySelectAI strikes locked ids; saved as unlock bits
-        uint32_t carLocked11;                    // +0x1a1b8 car slot 11 locked (1) - parallels carSelectId11; RandomlySelectAI strikes locked ids; saved as unlock bits
-        uint32_t carLocked12;                    // +0x1a1bc car slot 12 locked (1) - parallels carSelectId12; RandomlySelectAI strikes locked ids; saved as unlock bits
-        uint32_t carLocked13;                    // +0x1a1c0 car slot 13 locked (1) - parallels carSelectId13; RandomlySelectAI strikes locked ids; saved as unlock bits
-        uint32_t carLocked14;                    // +0x1a1c4 car slot 14 locked (1) - parallels carSelectId14; RandomlySelectAI strikes locked ids; saved as unlock bits
-        uint32_t carLocked15;                    // +0x1a1c8 car slot 15 locked (1) - parallels carSelectId15; RandomlySelectAI strikes locked ids; saved as unlock bits
-        uint32_t levelLocked0;                   // +0x1a1cc level 0 locked (1) - level menus skip it; god-mode combo clears all 21; saved bit 37
-        uint32_t levelLocked1;                   // +0x1a1d0 level 1 locked (1) - level menus skip it; god-mode combo clears all 21; saved bit 38
-        uint32_t levelLocked2;                   // +0x1a1d4 level 2 locked (1) - level menus skip it; god-mode combo clears all 21; saved bit 39
-        uint32_t levelLocked3;                   // +0x1a1d8 level 3 locked (1) - level menus skip it; god-mode combo clears all 21; saved bit 40
-        uint32_t levelLocked4;                   // +0x1a1dc level 4 locked (1) - level menus skip it; god-mode combo clears all 21; saved bit 41
-        uint32_t levelLocked5;                   // +0x1a1e0 level 5 locked (1) - level menus skip it; god-mode combo clears all 21; saved bit 42
-        uint32_t levelLocked6;                   // +0x1a1e4 level 6 locked (1) - level menus skip it; god-mode combo clears all 21; saved bit 43
-        uint32_t levelLocked7;                   // +0x1a1e8 level 7 locked (1) - level menus skip it; god-mode combo clears all 21; saved bit 44
-        uint32_t levelLocked8;                   // +0x1a1ec level 8 locked (1) - level menus skip it; god-mode combo clears all 21; saved bit 45
-        uint32_t levelLocked9;                   // +0x1a1f0 level 9 locked (1) - level menus skip it; god-mode combo clears all 21; saved bit 46
-        uint32_t levelLocked10;                  // +0x1a1f4 level 10 locked (1) - level menus skip it; god-mode combo clears all 21; saved bit 47
-        uint32_t levelLocked11;                  // +0x1a1f8 level 11 locked (1) - level menus skip it; god-mode combo clears all 21; saved bit 48
-        uint32_t levelLocked12;                  // +0x1a1fc level 12 locked (1) - level menus skip it; god-mode combo clears all 21; saved bit 49
-        uint32_t levelLocked13;                  // +0x1a200 level 13 locked (1) - level menus skip it; god-mode combo clears all 21; saved bit 50
-        uint32_t levelLocked14;                  // +0x1a204 level 14 locked (1) - level menus skip it; god-mode combo clears all 21; saved bit 51
-        uint32_t levelLocked15;                  // +0x1a208 level 15 locked (1) - level menus skip it; god-mode combo clears all 21; saved bit 52
-        uint32_t levelLocked16;                  // +0x1a20c level 16 locked (1) - level menus skip it; god-mode combo clears all 21; saved bit 53
-        uint32_t levelLocked17;                  // +0x1a210 level 17 locked (1) - level menus skip it; god-mode combo clears all 21; saved bit 54
-        uint32_t levelLocked18;                  // +0x1a214 level 18 locked (1) - level menus skip it; god-mode combo clears all 21; saved bit 55
-        uint32_t levelLocked19;                  // +0x1a218 level 19 locked (1) - level menus skip it; god-mode combo clears all 21; saved bit 56
-        uint32_t levelLocked20;                  // +0x1a21c level 20 locked (1) - level menus skip it; god-mode combo clears all 21; saved bit 57
-        uint32_t storyMovie1State0;              // +0x1a220 character 0 story movie 1 ("x..a"): 0 open, 1 locked, 2 none; saved byte +0x14
-        uint32_t storyMovie1State1;              // +0x1a224 character 1 story movie 1 ("x..a"): 0 open, 1 locked, 2 none; saved byte +0x14
-        uint32_t storyMovie1State2;              // +0x1a228 character 2 story movie 1 ("x..a"): 0 open, 1 locked, 2 none; saved byte +0x14
-        uint32_t storyMovie1State3;              // +0x1a22c character 3 story movie 1 ("x..a"): 0 open, 1 locked, 2 none; saved byte +0x14
-        uint32_t storyMovie1State4;              // +0x1a230 character 4 story movie 1 ("x..a"): 0 open, 1 locked, 2 none; saved byte +0x14
-        uint32_t storyMovie1State5;              // +0x1a234 character 5 story movie 1 ("x..a"): 0 open, 1 locked, 2 none; saved byte +0x14
-        uint32_t storyMovie1State6;              // +0x1a238 character 6 story movie 1 ("x..a"): 0 open, 1 locked, 2 none; saved byte +0x14
-        uint32_t storyMovie1State7;              // +0x1a23c character 7 story movie 1 ("x..a"): 0 open, 1 locked, 2 none; saved byte +0x14
-        uint32_t storyMovie1State8;              // +0x1a240 character 8 story movie 1 ("x..a"): 0 open, 1 locked, 2 none; saved byte +0x14
-        uint32_t storyMovie1State9;              // +0x1a244 character 9 story movie 1 ("x..a"): 0 open, 1 locked, 2 none; saved byte +0x14
-        uint32_t storyMovie1State10;             // +0x1a248 character 10 story movie 1 ("x..a"): 0 open, 1 locked, 2 none; saved byte +0x14
-        uint32_t storyMovie1State11;             // +0x1a24c character 11 story movie 1 ("x..a"): 0 open, 1 locked, 2 none; saved byte +0x14
-        uint32_t storyMovie1State12;             // +0x1a250 character 12 story movie 1 ("x..a"): 0 open, 1 locked, 2 none; saved byte +0x14
-        uint32_t storyMovie1State13;             // +0x1a254 character 13 story movie 1 ("x..a"): 0 open, 1 locked, 2 none; saved byte +0x14
-        uint32_t storyMovie2State0;              // +0x1a258 character 0 story movie 2 ("x..b"): 0 open, 1 locked, 2 none; saved byte +0x24
-        uint32_t storyMovie2State1;              // +0x1a25c character 1 story movie 2 ("x..b"): 0 open, 1 locked, 2 none; saved byte +0x24
-        uint32_t storyMovie2State2;              // +0x1a260 character 2 story movie 2 ("x..b"): 0 open, 1 locked, 2 none; saved byte +0x24
-        uint32_t storyMovie2State3;              // +0x1a264 character 3 story movie 2 ("x..b"): 0 open, 1 locked, 2 none; saved byte +0x24
-        uint32_t storyMovie2State4;              // +0x1a268 character 4 story movie 2 ("x..b"): 0 open, 1 locked, 2 none; saved byte +0x24
-        uint32_t storyMovie2State5;              // +0x1a26c character 5 story movie 2 ("x..b"): 0 open, 1 locked, 2 none; saved byte +0x24
-        uint32_t storyMovie2State6;              // +0x1a270 character 6 story movie 2 ("x..b"): 0 open, 1 locked, 2 none; saved byte +0x24
-        uint32_t storyMovie2State7;              // +0x1a274 character 7 story movie 2 ("x..b"): 0 open, 1 locked, 2 none; saved byte +0x24
-        uint32_t storyMovie2State8;              // +0x1a278 character 8 story movie 2 ("x..b"): 0 open, 1 locked, 2 none; saved byte +0x24
-        uint32_t storyMovie2State9;              // +0x1a27c character 9 story movie 2 ("x..b"): 0 open, 1 locked, 2 none; saved byte +0x24
-        uint32_t storyMovie2State10;             // +0x1a280 character 10 story movie 2 ("x..b"): 0 open, 1 locked, 2 none; saved byte +0x24
-        uint32_t storyMovie2State11;             // +0x1a284 character 11 story movie 2 ("x..b"): 0 open, 1 locked, 2 none; saved byte +0x24
-        uint32_t storyMovie2State12;             // +0x1a288 character 12 story movie 2 ("x..b"): 0 open, 1 locked, 2 none; saved byte +0x24
-        uint32_t storyMovie2State13;             // +0x1a28c character 13 story movie 2 ("x..b"): 0 open, 1 locked, 2 none; saved byte +0x24
-        uint32_t storyMovie3State0;              // +0x1a290 character 0 story movie 3 ("x..c"): 0 open, 1 locked, 2 none; saved byte +0x34 (ending: sum==1 unlocks Minion)
-        uint32_t storyMovie3State1;              // +0x1a294 character 1 story movie 3 ("x..c"): 0 open, 1 locked, 2 none; saved byte +0x34
-        uint32_t storyMovie3State2;              // +0x1a298 character 2 story movie 3 ("x..c"): 0 open, 1 locked, 2 none; saved byte +0x34
-        uint32_t storyMovie3State3;              // +0x1a29c character 3 story movie 3 ("x..c"): 0 open, 1 locked, 2 none; saved byte +0x34
-        uint32_t storyMovie3State4;              // +0x1a2a0 character 4 story movie 3 ("x..c"): 0 open, 1 locked, 2 none; saved byte +0x34
-        uint32_t storyMovie3State5;              // +0x1a2a4 character 5 story movie 3 ("x..c"): 0 open, 1 locked, 2 none; saved byte +0x34
-        uint32_t storyMovie3State6;              // +0x1a2a8 character 6 story movie 3 ("x..c"): 0 open, 1 locked, 2 none; saved byte +0x34
-        uint32_t storyMovie3State7;              // +0x1a2ac character 7 story movie 3 ("x..c"): 0 open, 1 locked, 2 none; saved byte +0x34
-        uint32_t storyMovie3State8;              // +0x1a2b0 character 8 story movie 3 ("x..c"): 0 open, 1 locked, 2 none; saved byte +0x34
-        uint32_t storyMovie3State9;              // +0x1a2b4 character 9 story movie 3 ("x..c"): 0 open, 1 locked, 2 none; saved byte +0x34
-        uint32_t storyMovie3State10;             // +0x1a2b8 character 10 story movie 3 ("x..c"): 0 open, 1 locked, 2 none; saved byte +0x34
-        uint32_t storyMovie3State11;             // +0x1a2bc character 11 story movie 3 ("x..c"): 0 open, 1 locked, 2 none; saved byte +0x34
-        uint32_t storyMovie3State12;             // +0x1a2c0 character 12 story movie 3 ("x..c"): 0 open, 1 locked, 2 none; saved byte +0x34
-        uint32_t storyMovie3State13;             // +0x1a2c4 character 13 story movie 3 ("x..c"): 0 open, 1 locked, 2 none; saved byte +0x34
-        uint32_t carSelectId0;                   // +0x1a2c8 car id of select slot 0 (default 0x100; getCarSelNumFromID)
-        uint32_t carSelectId1;                   // +0x1a2cc car id of select slot 1 (default 0xe0; getCarSelNumFromID)
-        uint32_t carSelectId2;                   // +0x1a2d0 car id of select slot 2 (default 0x60; getCarSelNumFromID)
-        uint32_t carSelectId3;                   // +0x1a2d4 car id of select slot 3 (default 0x140; getCarSelNumFromID)
-        uint32_t carSelectId4;                   // +0x1a2d8 car id of select slot 4 (default 0x20; getCarSelNumFromID)
-        uint32_t carSelectId5;                   // +0x1a2dc car id of select slot 5 (default 0xa0; getCarSelNumFromID)
-        uint32_t carSelectId6;                   // +0x1a2e0 car id of select slot 6 (default 0x80; getCarSelNumFromID)
-        uint32_t carSelectId7;                   // +0x1a2e4 car id of select slot 7 (default 0x1a0; getCarSelNumFromID)
-        uint32_t carSelectId8;                   // +0x1a2e8 car id of select slot 8 (default 0x120; getCarSelNumFromID)
-        uint32_t carSelectId9;                   // +0x1a2ec car id of select slot 9 (default 0x40; getCarSelNumFromID)
-        uint32_t carSelectId10;                  // +0x1a2f0 car id of select slot 10 (default 0x160; getCarSelNumFromID)
-        uint32_t carSelectId11;                  // +0x1a2f4 car id of select slot 11 (default 0x180; getCarSelNumFromID)
-        uint32_t carSelectId12;                  // +0x1a2f8 car id of select slot 12 (default 0x1c0; getCarSelNumFromID)
-        uint32_t carSelectId13;                  // +0x1a2fc car id of select slot 13 (default 0xc0; getCarSelNumFromID)
-        uint32_t carSelectId14;                  // +0x1a300 car id of select slot 14 (default 0x1e0; getCarSelNumFromID)
-        uint32_t carSelectId15;                  // +0x1a304 car id of select slot 15 (default 0x200; getCarSelNumFromID)
+        uint32_t carLocked[16];                  // +0x1a18c
+        uint32_t levelLocked[21];                // +0x1a1cc
+        uint32_t storyMovie1State[14];           // +0x1a220
+        uint32_t storyMovie2State[14];           // +0x1a258
+        uint32_t storyMovie3State[14];           // +0x1a290
+        uint32_t carSelectId[16];                // +0x1a2c8
         uint32_t storyBeaten;                    // +0x1a308 set on winning the final level (0x14) in story; uiMain opens screen 0x6c; credits clear it
         uint32_t fourPlayerDmMode;               // +0x1a30c which4PDM_mode: 0 kills, 1 lives/teams (team colours in Hud radar when set)
         uint32_t killsToWin;                     // +0x1a310 killsToCompleteNum_3P/_4P (default 3)
         uint32_t livesPerTeam;                   // +0x1a314 livesPerTeamNum_3P/_4P minus 1 (default 3)
         uint32_t u_1a318;                        // +0x1a318
         uint32_t u_1a31c;                        // +0x1a31c
-        uint32_t playerTeam0;                    // +0x1a320 player 0 team (teamName0; Hud: 0 = teammate colour)
-        uint32_t playerTeam1;                    // +0x1a324 player 1 team (teamName1; Hud: 0 = teammate colour)
-        uint32_t playerTeam2;                    // +0x1a328 player 2 team (teamName2; Hud: 0 = teammate colour)
-        uint32_t playerTeam3;                    // +0x1a32c player 3 team (teamName3; Hud: 0 = teammate colour)
-        uint8_t pad60[0x20];
+        uint32_t playerTeam[4];                  // +0x1a320
+        uint8_t pad3[0x20];
         uint32_t u_1a350;                        // +0x1a350
         uint32_t level;                          // +0x1a354 the level/arena number (game + 0x1b3db0; levelName index)
         uint32_t previousLevel;                  // +0x1a358 level remembered by EvaluateGameStatus (UnloadRTSoundBanks argument)
@@ -384,9 +63,8 @@ namespace tmb::decomp::records
         uint32_t numPlayers;                     // +0x1a360 human players (game + 0x1b3db8)
         uint32_t backFromGame;                   // +0x1a364 returning to the front end from a game (uiMain keeps the chosen mode); set by wonLevelOverlay
         uint32_t numAiCars;                      // +0x1a368 AI car count (ids at 0x19db4; game + 0x1b3dc0; default 5)
-        uint8_t pad61[0x4];
-        uint32_t playerLives0;                   // +0x1a370 lives left, player 0 (array 0x1a370 + 4*i; 0x1a378 shared in play kind 4)
-        uint8_t pad62[0xc];
+        uint8_t pad4[0x4];
+        uint32_t playerLives[4];                 // +0x1a370
         uint32_t gameRunning;                    // +0x1a380 game frame loop runs while set (main); cleared to leave a game
         uint32_t stayInGame;                     // +0x1a384 main goes back to the game loop while set, else to the front end
         uint32_t u_1a388;                        // +0x1a388
@@ -397,313 +75,43 @@ namespace tmb::decomp::records
         uint32_t nextChooserRule;                // +0x1a39c who picks the next level after a battle: 0 survivor, 1 random other, 2 random, 3 rotate
         uint32_t u_1a3a0;                        // +0x1a3a0
         uint32_t roundWinner;                    // +0x1a3a4 round winner / next level chooser (-1 both); its pad picks the next level
-        uint8_t pad63[0x8];
+        uint8_t pad5[0x8];
     };
 #pragma pack(pop)
     static_assert(sizeof(ShellInfo) == 0x1a3b0);
-    static_assert(offsetof(ShellInfo, titleFilmClutterSwitch) == 0x4);
-    static_assert(offsetof(ShellInfo, titleOnePlayerSwitch) == 0x8);
-    static_assert(offsetof(ShellInfo, titleMultiPlayerSwitch) == 0xc);
-    static_assert(offsetof(ShellInfo, titleOptionsSwitch) == 0x10);
-    static_assert(offsetof(ShellInfo, titleChoice5Switch) == 0x14);
-    static_assert(offsetof(ShellInfo, titleItem7Switch) == 0x1c);
-    static_assert(offsetof(ShellInfo, titleChoice9Switch) == 0x24);
-    static_assert(offsetof(ShellInfo, modes1PUpArrowSwitch) == 0x54);
-    static_assert(offsetof(ShellInfo, modes1PChoice2Switch) == 0x58);
-    static_assert(offsetof(ShellInfo, modes1PChoice3Switch) == 0x5c);
-    static_assert(offsetof(ShellInfo, modes1PChoice4Switch) == 0x60);
-    static_assert(offsetof(ShellInfo, modesMPCursorSwitch) == 0xa4);
-    static_assert(offsetof(ShellInfo, modesMPDeathMatchSwitch) == 0xa8);
-    static_assert(offsetof(ShellInfo, modesMPChoice3Switch) == 0xac);
-    static_assert(offsetof(ShellInfo, modesMPChoice4Switch) == 0xb0);
-    static_assert(offsetof(ShellInfo, carSelPlayerSwitch) == 0xf4);
-    static_assert(offsetof(ShellInfo, carSelLevelSwitch) == 0xf8);
-    static_assert(offsetof(ShellInfo, carSelCarSwitch) == 0xfc);
-    static_assert(offsetof(ShellInfo, carSelRightArrowSwitch) == 0x100);
-    static_assert(offsetof(ShellInfo, carSelInfoSwitch) == 0x108);
-    static_assert(offsetof(ShellInfo, carSelStatsSwitch) == 0x10c);
-    static_assert(offsetof(ShellInfo, carSelItem9Switch) == 0x114);
-    static_assert(offsetof(ShellInfo, statBarControlSwitch) == 0x144);
-    static_assert(offsetof(ShellInfo, statBarSpeedSwitch) == 0x148);
-    static_assert(offsetof(ShellInfo, statBarArmorSwitch) == 0x14c);
-    static_assert(offsetof(ShellInfo, statBarSpecialSwitch) == 0x150);
-    static_assert(offsetof(ShellInfo, lvlSelItem1Switch) == 0x194);
-    static_assert(offsetof(ShellInfo, lvlSelLevelSwitch) == 0x198);
-    static_assert(offsetof(ShellInfo, lvlSelRightArrowSwitch) == 0x19c);
-    static_assert(offsetof(ShellInfo, lvlSelItem4Switch) == 0x1a0);
-    static_assert(offsetof(ShellInfo, menu6Item1Switch) == 0x1e4);
-    static_assert(offsetof(ShellInfo, menu6Item2Switch) == 0x1e8);
-    static_assert(offsetof(ShellInfo, menu6Item3Switch) == 0x1ec);
-    static_assert(offsetof(ShellInfo, menu6Item4Switch) == 0x1f0);
-    static_assert(offsetof(ShellInfo, menu6Item5Switch) == 0x1f4);
-    static_assert(offsetof(ShellInfo, menu6Item6Switch) == 0x1f8);
-    static_assert(offsetof(ShellInfo, aiSelItem1Switch) == 0x234);
-    static_assert(offsetof(ShellInfo, aiSelCarSwitch) == 0x23c);
-    static_assert(offsetof(ShellInfo, aiSelArrowSwitch) == 0x240);
-    static_assert(offsetof(ShellInfo, aiSelCountSwitch) == 0x248);
-    static_assert(offsetof(ShellInfo, aiSelCount2Switch) == 0x24c);
-    static_assert(offsetof(ShellInfo, aiSelChosen0Switch) == 0x250);
-    static_assert(offsetof(ShellInfo, aiSelChosen1Switch) == 0x254);
-    static_assert(offsetof(ShellInfo, aiSelChosen2Switch) == 0x258);
-    static_assert(offsetof(ShellInfo, aiSelChosen3Switch) == 0x25c);
-    static_assert(offsetof(ShellInfo, aiSelChosen4Switch) == 0x260);
-    static_assert(offsetof(ShellInfo, aiSelChosen5Switch) == 0x264);
-    static_assert(offsetof(ShellInfo, aiSelChosen6Switch) == 0x268);
-    static_assert(offsetof(ShellInfo, aiSelChosen7Switch) == 0x26c);
-    static_assert(offsetof(ShellInfo, aiSelChosen8Switch) == 0x270);
-    static_assert(offsetof(ShellInfo, aiSelChosen9Switch) == 0x274);
-    static_assert(offsetof(ShellInfo, optionsItem1Switch) == 0x324);
-    static_assert(offsetof(ShellInfo, optionsSlider1Switch) == 0x328);
-    static_assert(offsetof(ShellInfo, optionsSlider2Switch) == 0x32c);
-    static_assert(offsetof(ShellInfo, optionsSlider3Switch) == 0x330);
-    static_assert(offsetof(ShellInfo, optionsFrame1Switch) == 0x334);
-    static_assert(offsetof(ShellInfo, optionsFrame2Switch) == 0x338);
-    static_assert(offsetof(ShellInfo, optionsFrame3Switch) == 0x33c);
-    static_assert(offsetof(ShellInfo, dmOptionsUpArrowSwitch) == 0x6e4);
-    static_assert(offsetof(ShellInfo, dmOptionsFocusSwitch) == 0x6e8);
-    static_assert(offsetof(ShellInfo, dmOptionsBestOfSwitch) == 0x6ec);
-    static_assert(offsetof(ShellInfo, dmOptionsKills3PSwitch) == 0x6f0);
-    static_assert(offsetof(ShellInfo, dmOptionsLives3PSwitch) == 0x6f4);
-    static_assert(offsetof(ShellInfo, dmOptionsKills4PSwitch) == 0x6f8);
-    static_assert(offsetof(ShellInfo, dmOptionsLives4PSwitch) == 0x6fc);
-    static_assert(offsetof(ShellInfo, poster1Switch) == 0x964);
-    static_assert(offsetof(ShellInfo, poster2Switch) == 0x968);
-    static_assert(offsetof(ShellInfo, poster3Switch) == 0x96c);
-    static_assert(offsetof(ShellInfo, screen31LevelSwitch) == 0x9b8);
-    static_assert(offsetof(ShellInfo, loadingModeSwitch) == 0x1c38);
-    static_assert(offsetof(ShellInfo, clutterBCs) == 0x1fe0);
-    static_assert(offsetof(ShellInfo, clutterACs) == 0x2130);
-    static_assert(offsetof(ShellInfo, u_2160) == 0x2160);
-    static_assert(offsetof(ShellInfo, carStatsCs) == 0x2c40);
-    static_assert(offsetof(ShellInfo, statBarControlCs) == 0x2ee0);
-    static_assert(offsetof(ShellInfo, statBarSpeedCs) == 0x2f10);
-    static_assert(offsetof(ShellInfo, statBarArmorCs) == 0x2f40);
-    static_assert(offsetof(ShellInfo, statBarSpecialCs) == 0x2f70);
-    static_assert(offsetof(ShellInfo, u_3660) == 0x3660);
-    static_assert(offsetof(ShellInfo, u_3690) == 0x3690);
-    static_assert(offsetof(ShellInfo, u_36c0) == 0x36c0);
-    static_assert(offsetof(ShellInfo, u_36f0) == 0x36f0);
-    static_assert(offsetof(ShellInfo, u_3720) == 0x3720);
-    static_assert(offsetof(ShellInfo, u_3750) == 0x3750);
-    static_assert(offsetof(ShellInfo, loadingItem1Cs) == 0x17160);
-    static_assert(offsetof(ShellInfo, loadBarCCs) == 0x17190);
-    static_assert(offsetof(ShellInfo, loadingItem3Cs) == 0x171c0);
-    static_assert(offsetof(ShellInfo, loadingItem5Cs) == 0x17220);
-    static_assert(offsetof(ShellInfo, loadBarBCs) == 0x17250);
-    static_assert(offsetof(ShellInfo, titleChoice) == 0x19be4);
-    static_assert(offsetof(ShellInfo, modes1PChoice) == 0x19be8);
-    static_assert(offsetof(ShellInfo, modesMPChoice) == 0x19bec);
-    static_assert(offsetof(ShellInfo, carSelChoice) == 0x19bf0);
+    static_assert(offsetof(ShellInfo, switches) == 0x0);
+    static_assert(offsetof(ShellInfo, entries) == 0x1f90);
+    static_assert(offsetof(ShellInfo, menuChoice) == 0x19be4);
     static_assert(offsetof(ShellInfo, menuItemTotal) == 0x19da0);
-    static_assert(offsetof(ShellInfo, playerCar0) == 0x19da4);
-    static_assert(offsetof(ShellInfo, playerCar1) == 0x19da8);
-    static_assert(offsetof(ShellInfo, playerCar2) == 0x19dac);
-    static_assert(offsetof(ShellInfo, playerCar3) == 0x19db0);
-    static_assert(offsetof(ShellInfo, aiCar0) == 0x19db4);
-    static_assert(offsetof(ShellInfo, aiCar1) == 0x19db8);
-    static_assert(offsetof(ShellInfo, aiCar2) == 0x19dbc);
-    static_assert(offsetof(ShellInfo, aiCar3) == 0x19dc0);
-    static_assert(offsetof(ShellInfo, aiCar4) == 0x19dc4);
-    static_assert(offsetof(ShellInfo, aiCountLevel0) == 0x19ddc);
-    static_assert(offsetof(ShellInfo, aiCountLevel1) == 0x19de0);
-    static_assert(offsetof(ShellInfo, aiCountLevel2) == 0x19de4);
-    static_assert(offsetof(ShellInfo, aiCountLevel3) == 0x19de8);
-    static_assert(offsetof(ShellInfo, aiCountLevel4) == 0x19dec);
-    static_assert(offsetof(ShellInfo, aiCountLevel5) == 0x19df0);
-    static_assert(offsetof(ShellInfo, aiCountLevel6) == 0x19df4);
-    static_assert(offsetof(ShellInfo, aiCountLevel7) == 0x19df8);
-    static_assert(offsetof(ShellInfo, aiCountLevel8) == 0x19dfc);
-    static_assert(offsetof(ShellInfo, aiCountLevel9) == 0x19e00);
-    static_assert(offsetof(ShellInfo, aiCountLevel10) == 0x19e04);
-    static_assert(offsetof(ShellInfo, aiCountLevel11) == 0x19e08);
-    static_assert(offsetof(ShellInfo, aiCountLevel12) == 0x19e0c);
-    static_assert(offsetof(ShellInfo, aiCountLevel13) == 0x19e10);
-    static_assert(offsetof(ShellInfo, aiCountLevel14) == 0x19e14);
-    static_assert(offsetof(ShellInfo, aiCountLevel15) == 0x19e18);
-    static_assert(offsetof(ShellInfo, aiCountLevel16) == 0x19e1c);
-    static_assert(offsetof(ShellInfo, aiCountLevel17) == 0x19e20);
-    static_assert(offsetof(ShellInfo, aiCountLevel18) == 0x19e24);
-    static_assert(offsetof(ShellInfo, aiCountLevel19) == 0x19e28);
-    static_assert(offsetof(ShellInfo, aiCountLevel20) == 0x19e2c);
+    static_assert(offsetof(ShellInfo, playerCar) == 0x19da4);
+    static_assert(offsetof(ShellInfo, aiCar) == 0x19db4);
+    static_assert(offsetof(ShellInfo, aiCountByLevel) == 0x19ddc);
     static_assert(offsetof(ShellInfo, enduranceAiIndex) == 0x19e34);
     static_assert(offsetof(ShellInfo, enduranceKills) == 0x19e38);
     static_assert(offsetof(ShellInfo, enduranceBest) == 0x19e3c);
-    static_assert(offsetof(ShellInfo, lastManRounds0) == 0x19e40);
-    static_assert(offsetof(ShellInfo, lastManRounds1) == 0x19e44);
-    static_assert(offsetof(ShellInfo, memCardResult) == 0x19e48);
-    static_assert(offsetof(ShellInfo, memCardFileOpen) == 0x19e4c);
-    static_assert(offsetof(ShellInfo, memCardFd) == 0x19e50);
-    static_assert(offsetof(ShellInfo, memCardSizeAdjust) == 0x19e84);
-    static_assert(offsetof(ShellInfo, memCardChanged) == 0x19e88);
-    static_assert(offsetof(ShellInfo, memCardPort) == 0x19e8c);
-    static_assert(offsetof(ShellInfo, memCardSlot) == 0x19e90);
-    static_assert(offsetof(ShellInfo, memCardDirName) == 0x19e94);
-    static_assert(offsetof(ShellInfo, memCardInitWanted) == 0x19eb4);
-    static_assert(offsetof(ShellInfo, u_19eb8) == 0x19eb8);
-    static_assert(offsetof(ShellInfo, u_19ebc) == 0x19ebc);
-    static_assert(offsetof(ShellInfo, memUiState) == 0x19ec0);
-    static_assert(offsetof(ShellInfo, memUiStep0Index) == 0x19eca);
-    static_assert(offsetof(ShellInfo, memUiStep0Func) == 0x19ecc);
-    static_assert(offsetof(ShellInfo, memUiStep1Index) == 0x19ed2);
-    static_assert(offsetof(ShellInfo, memUiStep1Func) == 0x19ed4);
-    static_assert(offsetof(ShellInfo, memUiSelection) == 0x19f68);
-    static_assert(offsetof(ShellInfo, memUiFlags) == 0x19f6c);
-    static_assert(offsetof(ShellInfo, memUiSaveSize) == 0x19f70);
-    static_assert(offsetof(ShellInfo, memUiCardRoom) == 0x19f74);
-    static_assert(offsetof(ShellInfo, memUiSelectionValue) == 0x19f7c);
-    static_assert(offsetof(ShellInfo, memUiStepCounter) == 0x19f80);
-    static_assert(offsetof(ShellInfo, memUiResult) == 0x19f88);
-    static_assert(offsetof(ShellInfo, memUiDelay) == 0x19fa8);
-    static_assert(offsetof(ShellInfo, memUiAskedOnce) == 0x19fb0);
-    static_assert(offsetof(ShellInfo, memUiFirstLoadDone) == 0x19fb4);
-    static_assert(offsetof(ShellInfo, memUiLoadingGame) == 0x19fc0);
-    static_assert(offsetof(ShellInfo, memUiStarted) == 0x19fc4);
-    static_assert(offsetof(ShellInfo, memUiNeedsPrep) == 0x19fcc);
-    static_assert(offsetof(ShellInfo, memUiInterruptState) == 0x19fd4);
-    static_assert(offsetof(ShellInfo, memUiCardsScanned) == 0x19fd8);
-    static_assert(offsetof(ShellInfo, memCardLineHeight) == 0x19fdc);
-    static_assert(offsetof(ShellInfo, memCardDone) == 0x19fe0);
-    static_assert(offsetof(ShellInfo, memCardUnlockPrompt) == 0x19fe4);
-    static_assert(offsetof(ShellInfo, memCardTextX) == 0x19fe8);
-    static_assert(offsetof(ShellInfo, memCardTextY) == 0x19fec);
-    static_assert(offsetof(ShellInfo, memCardInputBlocked) == 0x19ff0);
-    static_assert(offsetof(ShellInfo, memCardHeldUp) == 0x19ff8);
-    static_assert(offsetof(ShellInfo, memCardHeldDown) == 0x19ffc);
-    static_assert(offsetof(ShellInfo, memCardBackPressed) == 0x1a000);
-    static_assert(offsetof(ShellInfo, memCardSelectPressed) == 0x1a004);
-    static_assert(offsetof(ShellInfo, memCardPromptText) == 0x1a028);
-    static_assert(offsetof(ShellInfo, memCardPromptText20) == 0x1a048);
-    static_assert(offsetof(ShellInfo, memCardPromptText24) == 0x1a04c);
-    static_assert(offsetof(ShellInfo, memCardPromptText25) == 0x1a04d);
-    static_assert(offsetof(ShellInfo, memCardPromptWithBack) == 0x1a0a8);
-    static_assert(offsetof(ShellInfo, soundShellBanksLoaded) == 0x1a0b0);
-    static_assert(offsetof(ShellInfo, soundGameBanksLoaded) == 0x1a0b4);
-    static_assert(offsetof(ShellInfo, soundVehicleBankCount) == 0x1a0b8);
-    static_assert(offsetof(ShellInfo, soundAiWeaponBankCount) == 0x1a0bc);
-    static_assert(offsetof(ShellInfo, soundVagStreamingOpen) == 0x1a140);
-    static_assert(offsetof(ShellInfo, shellSfxHandle0) == 0x1a144);
-    static_assert(offsetof(ShellInfo, shellSfxHandle1) == 0x1a148);
-    static_assert(offsetof(ShellInfo, shellSfxHandle2) == 0x1a14c);
-    static_assert(offsetof(ShellInfo, shellEngineLoopHandle) == 0x1a150);
-    static_assert(offsetof(ShellInfo, shellMusicHandle) == 0x1a154);
-    static_assert(offsetof(ShellInfo, shellSfxStartField) == 0x1a158);
-    static_assert(offsetof(ShellInfo, shellSfxStopField) == 0x1a15c);
-    static_assert(offsetof(ShellInfo, shellSoundOn) == 0x1a160);
-    static_assert(offsetof(ShellInfo, shellMusicOn) == 0x1a164);
-    static_assert(offsetof(ShellInfo, shellEngineCar) == 0x1a168);
+    static_assert(offsetof(ShellInfo, lastManRounds) == 0x19e40);
+    static_assert(offsetof(ShellInfo, memoryCard) == 0x19e48);
+    static_assert(offsetof(ShellInfo, memCardUi) == 0x19ec0);
+    static_assert(offsetof(ShellInfo, soundManager) == 0x1a0b0);
+    static_assert(offsetof(ShellInfo, shellSound) == 0x1a144);
     static_assert(offsetof(ShellInfo, sfxVolume) == 0x1a16c);
     static_assert(offsetof(ShellInfo, musicVolume) == 0x1a170);
     static_assert(offsetof(ShellInfo, brightness) == 0x1a174);
-    static_assert(offsetof(ShellInfo, vibration0) == 0x1a178);
-    static_assert(offsetof(ShellInfo, vibration1) == 0x1a17c);
-    static_assert(offsetof(ShellInfo, vibration2) == 0x1a180);
-    static_assert(offsetof(ShellInfo, vibration3) == 0x1a184);
+    static_assert(offsetof(ShellInfo, vibration) == 0x1a178);
     static_assert(offsetof(ShellInfo, unlockPending) == 0x1a188);
-    static_assert(offsetof(ShellInfo, carLocked0) == 0x1a18c);
-    static_assert(offsetof(ShellInfo, carLocked1) == 0x1a190);
-    static_assert(offsetof(ShellInfo, carLocked2) == 0x1a194);
-    static_assert(offsetof(ShellInfo, carLocked3) == 0x1a198);
-    static_assert(offsetof(ShellInfo, carLocked4) == 0x1a19c);
-    static_assert(offsetof(ShellInfo, carLocked5) == 0x1a1a0);
-    static_assert(offsetof(ShellInfo, carLocked6) == 0x1a1a4);
-    static_assert(offsetof(ShellInfo, carLocked7) == 0x1a1a8);
-    static_assert(offsetof(ShellInfo, carLocked8) == 0x1a1ac);
-    static_assert(offsetof(ShellInfo, carLocked9) == 0x1a1b0);
-    static_assert(offsetof(ShellInfo, carLocked10) == 0x1a1b4);
-    static_assert(offsetof(ShellInfo, carLocked11) == 0x1a1b8);
-    static_assert(offsetof(ShellInfo, carLocked12) == 0x1a1bc);
-    static_assert(offsetof(ShellInfo, carLocked13) == 0x1a1c0);
-    static_assert(offsetof(ShellInfo, carLocked14) == 0x1a1c4);
-    static_assert(offsetof(ShellInfo, carLocked15) == 0x1a1c8);
-    static_assert(offsetof(ShellInfo, levelLocked0) == 0x1a1cc);
-    static_assert(offsetof(ShellInfo, levelLocked1) == 0x1a1d0);
-    static_assert(offsetof(ShellInfo, levelLocked2) == 0x1a1d4);
-    static_assert(offsetof(ShellInfo, levelLocked3) == 0x1a1d8);
-    static_assert(offsetof(ShellInfo, levelLocked4) == 0x1a1dc);
-    static_assert(offsetof(ShellInfo, levelLocked5) == 0x1a1e0);
-    static_assert(offsetof(ShellInfo, levelLocked6) == 0x1a1e4);
-    static_assert(offsetof(ShellInfo, levelLocked7) == 0x1a1e8);
-    static_assert(offsetof(ShellInfo, levelLocked8) == 0x1a1ec);
-    static_assert(offsetof(ShellInfo, levelLocked9) == 0x1a1f0);
-    static_assert(offsetof(ShellInfo, levelLocked10) == 0x1a1f4);
-    static_assert(offsetof(ShellInfo, levelLocked11) == 0x1a1f8);
-    static_assert(offsetof(ShellInfo, levelLocked12) == 0x1a1fc);
-    static_assert(offsetof(ShellInfo, levelLocked13) == 0x1a200);
-    static_assert(offsetof(ShellInfo, levelLocked14) == 0x1a204);
-    static_assert(offsetof(ShellInfo, levelLocked15) == 0x1a208);
-    static_assert(offsetof(ShellInfo, levelLocked16) == 0x1a20c);
-    static_assert(offsetof(ShellInfo, levelLocked17) == 0x1a210);
-    static_assert(offsetof(ShellInfo, levelLocked18) == 0x1a214);
-    static_assert(offsetof(ShellInfo, levelLocked19) == 0x1a218);
-    static_assert(offsetof(ShellInfo, levelLocked20) == 0x1a21c);
-    static_assert(offsetof(ShellInfo, storyMovie1State0) == 0x1a220);
-    static_assert(offsetof(ShellInfo, storyMovie1State1) == 0x1a224);
-    static_assert(offsetof(ShellInfo, storyMovie1State2) == 0x1a228);
-    static_assert(offsetof(ShellInfo, storyMovie1State3) == 0x1a22c);
-    static_assert(offsetof(ShellInfo, storyMovie1State4) == 0x1a230);
-    static_assert(offsetof(ShellInfo, storyMovie1State5) == 0x1a234);
-    static_assert(offsetof(ShellInfo, storyMovie1State6) == 0x1a238);
-    static_assert(offsetof(ShellInfo, storyMovie1State7) == 0x1a23c);
-    static_assert(offsetof(ShellInfo, storyMovie1State8) == 0x1a240);
-    static_assert(offsetof(ShellInfo, storyMovie1State9) == 0x1a244);
-    static_assert(offsetof(ShellInfo, storyMovie1State10) == 0x1a248);
-    static_assert(offsetof(ShellInfo, storyMovie1State11) == 0x1a24c);
-    static_assert(offsetof(ShellInfo, storyMovie1State12) == 0x1a250);
-    static_assert(offsetof(ShellInfo, storyMovie1State13) == 0x1a254);
-    static_assert(offsetof(ShellInfo, storyMovie2State0) == 0x1a258);
-    static_assert(offsetof(ShellInfo, storyMovie2State1) == 0x1a25c);
-    static_assert(offsetof(ShellInfo, storyMovie2State2) == 0x1a260);
-    static_assert(offsetof(ShellInfo, storyMovie2State3) == 0x1a264);
-    static_assert(offsetof(ShellInfo, storyMovie2State4) == 0x1a268);
-    static_assert(offsetof(ShellInfo, storyMovie2State5) == 0x1a26c);
-    static_assert(offsetof(ShellInfo, storyMovie2State6) == 0x1a270);
-    static_assert(offsetof(ShellInfo, storyMovie2State7) == 0x1a274);
-    static_assert(offsetof(ShellInfo, storyMovie2State8) == 0x1a278);
-    static_assert(offsetof(ShellInfo, storyMovie2State9) == 0x1a27c);
-    static_assert(offsetof(ShellInfo, storyMovie2State10) == 0x1a280);
-    static_assert(offsetof(ShellInfo, storyMovie2State11) == 0x1a284);
-    static_assert(offsetof(ShellInfo, storyMovie2State12) == 0x1a288);
-    static_assert(offsetof(ShellInfo, storyMovie2State13) == 0x1a28c);
-    static_assert(offsetof(ShellInfo, storyMovie3State0) == 0x1a290);
-    static_assert(offsetof(ShellInfo, storyMovie3State1) == 0x1a294);
-    static_assert(offsetof(ShellInfo, storyMovie3State2) == 0x1a298);
-    static_assert(offsetof(ShellInfo, storyMovie3State3) == 0x1a29c);
-    static_assert(offsetof(ShellInfo, storyMovie3State4) == 0x1a2a0);
-    static_assert(offsetof(ShellInfo, storyMovie3State5) == 0x1a2a4);
-    static_assert(offsetof(ShellInfo, storyMovie3State6) == 0x1a2a8);
-    static_assert(offsetof(ShellInfo, storyMovie3State7) == 0x1a2ac);
-    static_assert(offsetof(ShellInfo, storyMovie3State8) == 0x1a2b0);
-    static_assert(offsetof(ShellInfo, storyMovie3State9) == 0x1a2b4);
-    static_assert(offsetof(ShellInfo, storyMovie3State10) == 0x1a2b8);
-    static_assert(offsetof(ShellInfo, storyMovie3State11) == 0x1a2bc);
-    static_assert(offsetof(ShellInfo, storyMovie3State12) == 0x1a2c0);
-    static_assert(offsetof(ShellInfo, storyMovie3State13) == 0x1a2c4);
-    static_assert(offsetof(ShellInfo, carSelectId0) == 0x1a2c8);
-    static_assert(offsetof(ShellInfo, carSelectId1) == 0x1a2cc);
-    static_assert(offsetof(ShellInfo, carSelectId2) == 0x1a2d0);
-    static_assert(offsetof(ShellInfo, carSelectId3) == 0x1a2d4);
-    static_assert(offsetof(ShellInfo, carSelectId4) == 0x1a2d8);
-    static_assert(offsetof(ShellInfo, carSelectId5) == 0x1a2dc);
-    static_assert(offsetof(ShellInfo, carSelectId6) == 0x1a2e0);
-    static_assert(offsetof(ShellInfo, carSelectId7) == 0x1a2e4);
-    static_assert(offsetof(ShellInfo, carSelectId8) == 0x1a2e8);
-    static_assert(offsetof(ShellInfo, carSelectId9) == 0x1a2ec);
-    static_assert(offsetof(ShellInfo, carSelectId10) == 0x1a2f0);
-    static_assert(offsetof(ShellInfo, carSelectId11) == 0x1a2f4);
-    static_assert(offsetof(ShellInfo, carSelectId12) == 0x1a2f8);
-    static_assert(offsetof(ShellInfo, carSelectId13) == 0x1a2fc);
-    static_assert(offsetof(ShellInfo, carSelectId14) == 0x1a300);
-    static_assert(offsetof(ShellInfo, carSelectId15) == 0x1a304);
+    static_assert(offsetof(ShellInfo, carLocked) == 0x1a18c);
+    static_assert(offsetof(ShellInfo, levelLocked) == 0x1a1cc);
+    static_assert(offsetof(ShellInfo, storyMovie1State) == 0x1a220);
+    static_assert(offsetof(ShellInfo, storyMovie2State) == 0x1a258);
+    static_assert(offsetof(ShellInfo, storyMovie3State) == 0x1a290);
+    static_assert(offsetof(ShellInfo, carSelectId) == 0x1a2c8);
     static_assert(offsetof(ShellInfo, storyBeaten) == 0x1a308);
     static_assert(offsetof(ShellInfo, fourPlayerDmMode) == 0x1a30c);
     static_assert(offsetof(ShellInfo, killsToWin) == 0x1a310);
     static_assert(offsetof(ShellInfo, livesPerTeam) == 0x1a314);
     static_assert(offsetof(ShellInfo, u_1a318) == 0x1a318);
     static_assert(offsetof(ShellInfo, u_1a31c) == 0x1a31c);
-    static_assert(offsetof(ShellInfo, playerTeam0) == 0x1a320);
-    static_assert(offsetof(ShellInfo, playerTeam1) == 0x1a324);
-    static_assert(offsetof(ShellInfo, playerTeam2) == 0x1a328);
-    static_assert(offsetof(ShellInfo, playerTeam3) == 0x1a32c);
+    static_assert(offsetof(ShellInfo, playerTeam) == 0x1a320);
     static_assert(offsetof(ShellInfo, u_1a350) == 0x1a350);
     static_assert(offsetof(ShellInfo, level) == 0x1a354);
     static_assert(offsetof(ShellInfo, previousLevel) == 0x1a358);
@@ -711,7 +119,7 @@ namespace tmb::decomp::records
     static_assert(offsetof(ShellInfo, numPlayers) == 0x1a360);
     static_assert(offsetof(ShellInfo, backFromGame) == 0x1a364);
     static_assert(offsetof(ShellInfo, numAiCars) == 0x1a368);
-    static_assert(offsetof(ShellInfo, playerLives0) == 0x1a370);
+    static_assert(offsetof(ShellInfo, playerLives) == 0x1a370);
     static_assert(offsetof(ShellInfo, gameRunning) == 0x1a380);
     static_assert(offsetof(ShellInfo, stayInGame) == 0x1a384);
     static_assert(offsetof(ShellInfo, u_1a388) == 0x1a388);

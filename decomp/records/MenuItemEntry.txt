@@ -1,0 +1,3 @@
+# MenuItemEntry: a menu item's entry (0x30 bytes): its node's cs at +0x20.
+instances 40dc50 30 2020
+20 uint32_t cs the item node's cs (its z set by the screens)

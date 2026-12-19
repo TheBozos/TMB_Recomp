@@ -67,7 +67,9 @@ namespace tmb::decomp::records
         uint32_t weapon29YawLimit;               // +0xd8 yaw tolerance for weapon 29 (default 0.139626) vs |+0x24|; table +0x64[w], stride 4, 35 entries (aiInitWeaponPreferences, aiLineUpShot, aiCheckForGoodShot, aiGetWeapRangeInfo)
         uint32_t weapon30YawLimit;               // +0xdc yaw tolerance for weapon 30 (default 0.139626) vs |+0x24|; table +0x64[w], stride 4, 35 entries (aiInitWeaponPreferences, aiLineUpShot, aiCheckForGoodShot, aiGetWeapRangeInfo)
         uint32_t weapon31YawLimit;               // +0xe0 yaw tolerance for weapon 31 (default 0.139626) vs |+0x24|; table +0x64[w], stride 4, 35 entries (aiInitWeaponPreferences, aiLineUpShot, aiCheckForGoodShot, aiGetWeapRangeInfo)
-        uint8_t pad2[0xc];
+        uint32_t u_e4;                           // +0xe4
+        uint32_t u_e8;                           // +0xe8
+        uint32_t u_ec;                           // +0xec
         uint32_t weapon0PitchLimit;              // +0xf0 pitch tolerance for weapon 0 (default 0.523599) vs |+0x2c|; table +0xf0[w], stride 4, 35 entries (aiLineUpShot, aiCheckForGoodShot)
         uint32_t weapon1PitchLimit;              // +0xf4 AI record 1 (+0xf4): per-weapon pitch tolerance table +0xf0[w], entry 1 (aiLineUpShot, aiCheckForGoodShot)
         uint32_t weapon2PitchLimit;              // +0xf8 pitch tolerance for weapon 2 (default 0.523599) vs |+0x2c|; table +0xf0[w], stride 4, 35 entries (aiLineUpShot, aiCheckForGoodShot)
@@ -100,7 +102,9 @@ namespace tmb::decomp::records
         uint32_t weapon29PitchLimit;             // +0x164 pitch tolerance for weapon 29 (default 0.523599) vs |+0x2c|; table +0xf0[w], stride 4, 35 entries (aiLineUpShot, aiCheckForGoodShot)
         uint32_t weapon30PitchLimit;             // +0x168 pitch tolerance for weapon 30 (default 0.523599) vs |+0x2c|; table +0xf0[w], stride 4, 35 entries (aiLineUpShot, aiCheckForGoodShot)
         uint32_t weapon31PitchLimit;             // +0x16c pitch tolerance for weapon 31 (default 0.523599) vs |+0x2c|; table +0xf0[w], stride 4, 35 entries (aiLineUpShot, aiCheckForGoodShot)
-        uint8_t pad3[0xc];
+        uint32_t u_170;                          // +0x170
+        uint32_t u_174;                          // +0x174
+        uint32_t u_178;                          // +0x178
         uint32_t weapon0MaxRange;                // +0x17c max range for weapon 0 (default 1000) vs +0x20; table +0x17c[w], stride 4, 35 entries (aiInWeaponRange, aiLineUpShot, aiGetLineOfSight, aiTurnAndShoot)
         float weapon1MaxRange;                   // +0x180 max range for weapon 1 (default 1000) vs +0x20; table +0x17c[w], stride 4, 35 entries (aiInWeaponRange, aiLineUpShot, aiGetLineOfSight, aiTurnAndShoot)
         uint32_t weapon2MaxRange;                // +0x184 default 1000; max range for weapon 2 (default 1000) vs +0x20; table +0x17c[w], stride 4, 35 entries (aiInWeaponRange, aiLineUpShot, aiGetLineOfSight, aiTurnAndShoot)
@@ -133,7 +137,9 @@ namespace tmb::decomp::records
         uint32_t weapon29MaxRange;               // +0x1f0 max range for weapon 29 (default 1000) vs +0x20; table +0x17c[w], stride 4, 35 entries (aiInWeaponRange, aiLineUpShot, aiGetLineOfSight, aiTurnAndShoot)
         uint32_t weapon30MaxRange;               // +0x1f4 max range for weapon 30 (default 1000) vs +0x20; table +0x17c[w], stride 4, 35 entries (aiInWeaponRange, aiLineUpShot, aiGetLineOfSight, aiTurnAndShoot)
         uint32_t weapon31MaxRange;               // +0x1f8 max range for weapon 31 (default 1000) vs +0x20; table +0x17c[w], stride 4, 35 entries (aiInWeaponRange, aiLineUpShot, aiGetLineOfSight, aiTurnAndShoot)
-        uint8_t pad4[0xc];
+        uint32_t u_1fc;                          // +0x1fc
+        uint32_t u_200;                          // +0x200
+        uint32_t u_204;                          // +0x204
         uint32_t weapon0MinRange;                // +0x208 min range for weapon 0 (default 0): closer may drop the shot (aiFireWeapon); aiDriveToAttackRange keeps +40 (at least 70); table +0x208[w], stride 4, 35 entries
         uint32_t weapon1MinRange;                // +0x20c min range for weapon 1 (default 0): closer may drop the shot (aiFireWeapon); aiDriveToAttackRange keeps +40 (at least 70); table +0x208[w], stride 4, 35 entries
         uint32_t weapon2MinRange;                // +0x210 min range for weapon 2 (default 0): closer may drop the shot (aiFireWeapon); aiDriveToAttackRange keeps +40 (at least 70); table +0x208[w], stride 4, 35 entries
@@ -166,7 +172,9 @@ namespace tmb::decomp::records
         uint32_t weapon29MinRange;               // +0x27c min range for weapon 29 (default 0): closer may drop the shot (aiFireWeapon); aiDriveToAttackRange keeps +40 (at least 70); table +0x208[w], stride 4, 35 entries
         uint32_t weapon30MinRange;               // +0x280 min range for weapon 30 (default 0): closer may drop the shot (aiFireWeapon); aiDriveToAttackRange keeps +40 (at least 70); table +0x208[w], stride 4, 35 entries
         uint32_t weapon31MinRange;               // +0x284 min range for weapon 31 (default 0): closer may drop the shot (aiFireWeapon); aiDriveToAttackRange keeps +40 (at least 70); table +0x208[w], stride 4, 35 entries
-        uint8_t pad5[0xc];
+        uint32_t u_288;                          // +0x288
+        uint32_t u_28c;                          // +0x28c
+        uint32_t u_290;                          // +0x290
         uint32_t weapon0Worth;                   // +0x294 worth of weapon 0 ammo (damage as float; default 0) for pickup hunting (aiUpdatePickupGameMode); table +0x294[w], stride 4, 35 entries
         uint32_t weapon1Worth;                   // +0x298 HOMING_MISSILE_DAMAGE; worth of weapon 1 ammo (damage as float; default 0) for pickup hunting (aiUpdatePickupGameMode); table +0x294[w], stride 4, 35 entries
         uint32_t weapon2Worth;                   // +0x29c FIRE_MISSILE_DAMAGE; worth of weapon 2 ammo (damage as float; default 0) for pickup hunting (aiUpdatePickupGameMode); table +0x294[w], stride 4, 35 entries
@@ -199,7 +207,9 @@ namespace tmb::decomp::records
         uint32_t weapon29Worth;                  // +0x308 worth of weapon 29 ammo (damage as float; default 0) for pickup hunting (aiUpdatePickupGameMode); table +0x294[w], stride 4, 35 entries
         uint32_t weapon30Worth;                  // +0x30c worth of weapon 30 ammo (damage as float; default 0) for pickup hunting (aiUpdatePickupGameMode); table +0x294[w], stride 4, 35 entries
         uint32_t weapon31Worth;                  // +0x310 worth of weapon 31 ammo (damage as float; default 0) for pickup hunting (aiUpdatePickupGameMode); table +0x294[w], stride 4, 35 entries
-        uint8_t pad6[0xc];
+        uint32_t u_314;                          // +0x314
+        uint32_t u_318;                          // +0x318
+        uint32_t u_31c;                          // +0x31c
         uint32_t fwdWeaponWeight0;               // +0x320 forward weapon preference weight +0x320[0]; table stride 4, 35 entries (aiInitWeaponPreferences, aiIsGoodWeaponChoice, aiPickForwardWeapon, aiInitWeapons ammo)
         uint32_t fwdWeaponWeight1;               // +0x324 AI record 0 (+0x324): forward weapon preference weight +0x320[1] (aiInitWeaponPreferences, aiIsGoodWeaponChoice)
         uint32_t fwdWeaponWeight2;               // +0x328 AI record 0 (+0x328): forward weapon preference weight +0x320[2] (aiInitWeaponPreferences, aiIsGoodWeaponChoice)
@@ -232,7 +242,9 @@ namespace tmb::decomp::records
         uint32_t fwdWeaponWeight29;              // +0x394 forward weapon preference weight +0x320[29]; table stride 4, 35 entries (aiInitWeaponPreferences, aiIsGoodWeaponChoice, aiPickForwardWeapon, aiInitWeapons ammo)
         uint32_t fwdWeaponWeight30;              // +0x398 forward weapon preference weight +0x320[30]; table stride 4, 35 entries (aiInitWeaponPreferences, aiIsGoodWeaponChoice, aiPickForwardWeapon, aiInitWeapons ammo)
         uint32_t fwdWeaponWeight31;              // +0x39c forward weapon preference weight +0x320[31]; table stride 4, 35 entries (aiInitWeaponPreferences, aiIsGoodWeaponChoice, aiPickForwardWeapon, aiInitWeapons ammo)
-        uint8_t pad7[0xc];
+        uint32_t u_3a0;                          // +0x3a0
+        uint32_t u_3a4;                          // +0x3a4
+        uint32_t u_3a8;                          // +0x3a8
         uint32_t rearWeaponWeight0;              // +0x3ac rear weapon preference weight +0x3ac[0]; table stride 4, 12 entries (aiInitWeaponPreferences, aiPickRearWeapon)
         uint32_t rearWeaponWeight1;              // +0x3b0 AI record 1 (+0x3b0): rear weapon preference weight +0x3ac[1] (aiInitWeaponPreferences, rear pick)
         uint32_t rearWeaponWeight2;              // +0x3b4 AI record 0 (+0x3b4): rear weapon preference weight +0x3ac[2] (aiInitWeaponPreferences, rear pick)
@@ -245,7 +257,7 @@ namespace tmb::decomp::records
         uint32_t rearWeaponWeight9;              // +0x3d0 AI record 0 (+0x3d0): rear weapon preference weight +0x3ac[9] (aiInitWeaponPreferences, rear pick)
         uint32_t rearWeaponWeight10;             // +0x3d4 AI record 0 (+0x3d4): rear weapon preference weight +0x3ac[10] (aiInitWeaponPreferences, rear pick)
         uint32_t rearWeaponWeight11;             // +0x3d8 AI record 0 (+0x3d8): rear weapon preference weight +0x3ac[11] (aiInitWeaponPreferences, rear pick)
-        uint8_t pad8[0x4];
+        uint8_t pad2[0x4];
         uint32_t turboMinSpeed;                  // +0x3e0 top speed * 0.25 (0.95 / 0.01 by game +0x1a6654) (aiSetAggressiveness); speed over it sets +0x5c0 (aiUpdateDrivingMode)
         uint32_t minSideOffset;                  // +0x3e4 AI record 2 (+0x3e4): default 1; side offset +0x3ec pushed out to +-this (aiInitDynamics)
         uint32_t maxSideOffset;                  // +0x3e8 AI record 1 (+0x3e8): default 5; side offset +0x3ec = mathfRandf(-this, this) (aiInitDynamics)
@@ -258,21 +270,21 @@ namespace tmb::decomp::records
         uint32_t aggression;                     // +0x404 level / 100 (aiSetAggressiveness); look-at angle and skill-attack chance (aiIsPlayerLookingAtAIEnoughForAIToShoot, aiCheckSkillAttack)
         uint32_t sniperChance;                   // +0x408 AI record 0 (+0x408): default 0; above mathfRandf(0,1) tries gameGetNewSniperPoint (gamePickCruiseZone)
         uint32_t lastDrivingMode;                // +0x40c driving mode seen last frame; a change resets the mode clocks (aiUpdateDrivingMode, gameInitAIToCruiseZones)
-        uint8_t pad9[0x4];
+        uint8_t pad3[0x4];
         uint32_t attackState;                    // +0x414 attack state (aiSetAttackState; 0..8 steps in aiUpdateAttack; aiTurnAndShoot under 6)
         uint32_t fireMode;                       // +0x418 AI record 1 (+0x418): fire/aim state (aiFireRearWeapon sets 3..7, aiUpdateAttack sets 1; aiFireWeapon "still aiming")
         uint32_t cruiseZone;                     // +0x41c AI record 1 (+0x41c): current cruise zone (gameInitAIToCruiseZones, gamePickCruiseZone; -1 none; slot index at InitTypeOfVehicles)
         uint32_t u_420;                          // +0x420
         uint32_t facedByTargetTime;              // +0x424 counts up while +0x59c is set, else 0 (aiUpdateCarToPlayerInfo); bait mode ends past 300; zeroed on hunt/cruise
         uint32_t notFacedTime;                   // +0x428 counts up while +0x59c is 0 unless close and facing (aiUpdateCarToPlayerInfo); old bait past 600; zeroed in aiStartTurnToNewCruisePoint
-        uint8_t pad10[0x4];
+        uint8_t pad4[0x4];
         uint32_t timeSinceHit;                   // +0x430 AI record 1 (+0x430): zeroed on a hit (takeHit); +0x34 decays once over 900 (aiUpdateCarToPlayerInfo)
         uint32_t baitWaitClock;                  // +0x434 old bait mode wait clock: first-pass flag then counts to 1800 (aiUpdateBaitModeOld; aiUpdateHuntMode, driverSetDrivingMode clear)
         uint32_t snipeTime;                      // +0x438 AI record 1 (+0x438): snipe / T-stop time counter (aiPerformSnipe, aiPerformTStop); cleared at snipe point
-        uint8_t pad11[0x8];
+        uint8_t pad5[0x8];
         uint32_t shotClock;                      // +0x444 AI record 2 (+0x444): turn-and-shoot shot clock, counts down by frame time (aiTurnAndShoot, aiCheckSpecialWeaponFiring)
         uint32_t shotsLeft;                      // +0x448 AI record 2 (+0x448): turn-and-shoot shot count (aiTurnAndShoot; zeroed after a turn)
-        uint8_t pad12[0xc];
+        uint8_t pad6[0xc];
         uint32_t turnShootClock;                 // +0x458 counts up by frame time (aiUpdateCarToPlayerInfo), zeroed when a turn-and-shoot ends (aiTurnAndShoot), seeded mathfRand(0, +0x588) from level 61 (aiSetAggressiveness); no reader seen
         uint32_t modeClock;                      // +0x45c AI record 1 (+0x45c): time in the driving mode, reset on mode change; vs +0x60 (aiUpdateCruiseMode, gameCheckNewAIToHuntPlayer)
         uint32_t cruiseClock;                    // +0x460 cruise mode clock, advances by frame time (aiUpdateCruiseMode)
@@ -298,7 +310,7 @@ namespace tmb::decomp::records
         uint32_t unseenTime;                     // +0x4b0 time without line of sight to the target, halved on a clear LOS (aiToPlayerLOSCheck); under 10 = in sight (aiGetLineOfSight, aiUpdateAttack)
         uint32_t huntPriorityRank;               // +0x4b4 place in the AI order sorted by +0x3fc (gameInitFirstFrame, gameUpdateAIFlags); zones looked at = 2 * it (gamePickCruiseZone)
         uint32_t fwdShotTotal;                   // +0x4b8 forward shots total, starts 1 (aiInitWeapons, aiFireWeapon); aiGoodToPick total for forward weapons
-        uint8_t pad13[0x4];
+        uint8_t pad7[0x4];
         uint32_t fwdShotCount1;                  // +0x4c0 shots with forward weapon 1 (aiInitWeapons clears, aiFireWeapon +1); table +0x4bc[w], stride 4, w 1..8
         uint32_t fwdShotCount2;                  // +0x4c4 shots with forward weapon 2 (aiInitWeapons clears, aiFireWeapon +1); table +0x4bc[w], stride 4, w 1..8
         uint32_t fwdShotCount3;                  // +0x4c8 shots with forward weapon 3 (aiInitWeapons clears, aiFireWeapon +1); table +0x4bc[w], stride 4, w 1..8
@@ -307,16 +319,16 @@ namespace tmb::decomp::records
         uint32_t fwdShotCount6;                  // +0x4d4 shots with forward weapon 6 (aiInitWeapons clears, aiFireWeapon +1); table +0x4bc[w], stride 4, w 1..8
         uint32_t fwdShotCount7;                  // +0x4d8 shots with forward weapon 7 (aiInitWeapons clears, aiFireWeapon +1); table +0x4bc[w], stride 4, w 1..8
         uint32_t fwdShotCount8;                  // +0x4dc shots with forward weapon 8 (aiInitWeapons clears, aiFireWeapon +1); table +0x4bc[w], stride 4, w 1..8
-        uint8_t pad14[0x68];
+        uint8_t pad8[0x68];
         uint32_t rearShotTotal;                  // +0x548 rear shots total, starts 1 (aiInitWeapons, aiFireRearWeapon); aiGoodToPick total for rear weapons
-        uint8_t pad15[0x4];
+        uint8_t pad9[0x4];
         uint32_t rearShotCount1;                 // +0x550 shots with rear weapon 1 (aiFireRearWeapon +1); table +0x54c[w], stride 4, w 1..11
         uint32_t rearShotCount2;                 // +0x554 shots with rear weapon 2 (aiFireRearWeapon +1); table +0x54c[w], stride 4, w 1..11
-        uint8_t pad16[0x8];
+        uint8_t pad10[0x8];
         uint32_t rearShotCount5;                 // +0x560 shots with rear weapon 5 (aiFireRearWeapon +1); table +0x54c[w], stride 4, w 1..11
-        uint8_t pad17[0x14];
+        uint8_t pad11[0x14];
         uint32_t rearShotCount11;                // +0x578 shots with rear weapon 11 (aiFireRearWeapon +1); table +0x54c[w], stride 4, w 1..11
-        uint8_t pad18[0x4];
+        uint8_t pad12[0x4];
         uint32_t frozenJumpInterval;             // +0x580 AI record 0 (+0x580): default 600; frozen car presses jump after this (aiUpdateFrozenInput)
         int32_t toggleSettleDelay;               // +0x584 60 - level * 0.6 (aiSetAggressiveness); wait after toggling to a weapon (aiDelayAfterTogglingToWeapon)
         uint32_t u_588;                          // +0x588
@@ -328,11 +340,11 @@ namespace tmb::decomp::records
         uint32_t targetAhead;                    // +0x5a0 target within 35 deg of heading (|+0x24|) with LOS (aiToPlayerLOSCheck); +0x5a4 latches it
         uint32_t targetSeenAhead;                // +0x5a4 AI record 4 (+0x5a4): target in sight within 35 deg of heading (aiToPlayerLOSCheck); gates gun use (aiPickBestWeaponToFireNow, aiCheckMachineGuns)
         uint32_t beadChecked;                    // +0x5a8 bead-on-hunt LOS / slope check done (aiCheckForBeadOnHuntCs); cleared when +0x42c runs out (aiUpdateAttack)
-        uint8_t pad19[0x4];
+        uint8_t pad13[0x4];
         uint32_t ramming;                        // +0x5b0 ram in progress (aiUpdateAttack starts it; aiTurnCorner clears; aiCheckSpeed, aiTurnAndShoot, aiUpdateHuntMode)
         uint32_t pickupSeen;                     // +0x5b4 aiCheckForPickup result: pickup worth heading for (aiMoveBetweenPoints)
         uint32_t targetRammable;                 // +0x5b8 target mass (+0x408) under +0x3f0 (aiTurnCorner; set on a ram start); aiDriveToAttackRange, aiPerformBeadOnHuntCs
-        uint8_t pad20[0x4];
+        uint8_t pad14[0x4];
         uint32_t useTurbo;                       // +0x5c0 speed above +0x3e0 with conditions (aiUpdateDrivingMode); aiCheckSpeed presses turbo (+0x58b) by it
         uint32_t pickupChecked;                  // +0x5c4 aiCheckForPickup ran for this leg (set there, cleared in aiTurn; aiMoveBetweenPoints)
         uint32_t u_5c8;                          // +0x5c8
@@ -342,21 +354,21 @@ namespace tmb::decomp::records
         uint32_t u_5d8;                          // +0x5d8
         uint32_t u_5dc;                          // +0x5dc
         uint32_t u_5e0;                          // +0x5e0
-        uint8_t pad21[0x4];
+        uint8_t pad15[0x4];
         uint32_t u_5e8;                          // +0x5e8
         uint32_t u_5ec;                          // +0x5ec
-        uint8_t pad22[0x4];
+        uint8_t pad16[0x4];
         uint32_t lookingForPickups;              // +0x5f4 AI record 1 (+0x5f4): pickup hunting (aiCheckForPickup, aiUpdateDrivingMode runs aiUpdatePickupGameMode); zeroed on new hunt
         uint32_t aimClosing;                     // +0x5f8 |+0x24| smaller than last frame (aiUpdateCarToPlayerInfo); aiCheckForGoodShot, aiCheckSpecialWeaponFiring, aiCheckSkillAttack
         uint32_t losCheckThisFrame;              // +0x5fc this AI's round-robin LOS turn (gameUpdateAIFlags sets from +0x1b4030); gates aiToPlayerLOSCheck, aiMoveBetweenPoints
-        uint8_t pad23[0x4];
+        uint8_t pad17[0x4];
         uint32_t specialAttackActive;            // +0x604 AI record 2 (+0x604): two-stage special attack in progress (aiMoveBetweenPoints, aiCheckSpecialWeaponFiring clears)
         uint32_t fireRearNow;                    // +0x608 good rear shot lined up (aiLineUpShot); aiFireWeapon fires the rear weapon
         uint32_t mayRam;                         // +0x60c AI record 2 (+0x60c): may ram the target (aiUpdateAttack sets/clears; aiCheckForGoodShot)
         uint32_t rearWeapon1Ok;                  // +0x610 AI record 1 (+0x610): lets weapon 1 be used for rear firing (aiOkToUseWeaponForRearFiring); per character
         uint32_t firedSinceNear;                 // +0x614 fired while the target was near (+0x594) (aiFireWeapon); cleared as +0x594 turns on; blocks shots (aiCheckForGoodShot, aiLineUpShot)
         uint32_t sniping;                        // +0x618 at a sniper point (gamePickCruiseZone sets); aiUpdateDrivingMode runs aiUpdateSnipeMode; cleared on giving up
-        uint8_t pad24[0x4];
+        uint8_t pad18[0x4];
     };
 #pragma pack(pop)
     static_assert(sizeof(AiRecord) == 0x620);
@@ -412,6 +424,9 @@ namespace tmb::decomp::records
     static_assert(offsetof(AiRecord, weapon29YawLimit) == 0xd8);
     static_assert(offsetof(AiRecord, weapon30YawLimit) == 0xdc);
     static_assert(offsetof(AiRecord, weapon31YawLimit) == 0xe0);
+    static_assert(offsetof(AiRecord, u_e4) == 0xe4);
+    static_assert(offsetof(AiRecord, u_e8) == 0xe8);
+    static_assert(offsetof(AiRecord, u_ec) == 0xec);
     static_assert(offsetof(AiRecord, weapon0PitchLimit) == 0xf0);
     static_assert(offsetof(AiRecord, weapon1PitchLimit) == 0xf4);
     static_assert(offsetof(AiRecord, weapon2PitchLimit) == 0xf8);
@@ -444,6 +459,9 @@ namespace tmb::decomp::records
     static_assert(offsetof(AiRecord, weapon29PitchLimit) == 0x164);
     static_assert(offsetof(AiRecord, weapon30PitchLimit) == 0x168);
     static_assert(offsetof(AiRecord, weapon31PitchLimit) == 0x16c);
+    static_assert(offsetof(AiRecord, u_170) == 0x170);
+    static_assert(offsetof(AiRecord, u_174) == 0x174);
+    static_assert(offsetof(AiRecord, u_178) == 0x178);
     static_assert(offsetof(AiRecord, weapon0MaxRange) == 0x17c);
     static_assert(offsetof(AiRecord, weapon1MaxRange) == 0x180);
     static_assert(offsetof(AiRecord, weapon2MaxRange) == 0x184);
@@ -476,6 +494,9 @@ namespace tmb::decomp::records
     static_assert(offsetof(AiRecord, weapon29MaxRange) == 0x1f0);
     static_assert(offsetof(AiRecord, weapon30MaxRange) == 0x1f4);
     static_assert(offsetof(AiRecord, weapon31MaxRange) == 0x1f8);
+    static_assert(offsetof(AiRecord, u_1fc) == 0x1fc);
+    static_assert(offsetof(AiRecord, u_200) == 0x200);
+    static_assert(offsetof(AiRecord, u_204) == 0x204);
     static_assert(offsetof(AiRecord, weapon0MinRange) == 0x208);
     static_assert(offsetof(AiRecord, weapon1MinRange) == 0x20c);
     static_assert(offsetof(AiRecord, weapon2MinRange) == 0x210);
@@ -508,6 +529,9 @@ namespace tmb::decomp::records
     static_assert(offsetof(AiRecord, weapon29MinRange) == 0x27c);
     static_assert(offsetof(AiRecord, weapon30MinRange) == 0x280);
     static_assert(offsetof(AiRecord, weapon31MinRange) == 0x284);
+    static_assert(offsetof(AiRecord, u_288) == 0x288);
+    static_assert(offsetof(AiRecord, u_28c) == 0x28c);
+    static_assert(offsetof(AiRecord, u_290) == 0x290);
     static_assert(offsetof(AiRecord, weapon0Worth) == 0x294);
     static_assert(offsetof(AiRecord, weapon1Worth) == 0x298);
     static_assert(offsetof(AiRecord, weapon2Worth) == 0x29c);
@@ -540,6 +564,9 @@ namespace tmb::decomp::records
     static_assert(offsetof(AiRecord, weapon29Worth) == 0x308);
     static_assert(offsetof(AiRecord, weapon30Worth) == 0x30c);
     static_assert(offsetof(AiRecord, weapon31Worth) == 0x310);
+    static_assert(offsetof(AiRecord, u_314) == 0x314);
+    static_assert(offsetof(AiRecord, u_318) == 0x318);
+    static_assert(offsetof(AiRecord, u_31c) == 0x31c);
     static_assert(offsetof(AiRecord, fwdWeaponWeight0) == 0x320);
     static_assert(offsetof(AiRecord, fwdWeaponWeight1) == 0x324);
     static_assert(offsetof(AiRecord, fwdWeaponWeight2) == 0x328);
@@ -572,6 +599,9 @@ namespace tmb::decomp::records
     static_assert(offsetof(AiRecord, fwdWeaponWeight29) == 0x394);
     static_assert(offsetof(AiRecord, fwdWeaponWeight30) == 0x398);
     static_assert(offsetof(AiRecord, fwdWeaponWeight31) == 0x39c);
+    static_assert(offsetof(AiRecord, u_3a0) == 0x3a0);
+    static_assert(offsetof(AiRecord, u_3a4) == 0x3a4);
+    static_assert(offsetof(AiRecord, u_3a8) == 0x3a8);
     static_assert(offsetof(AiRecord, rearWeaponWeight0) == 0x3ac);
     static_assert(offsetof(AiRecord, rearWeaponWeight1) == 0x3b0);
     static_assert(offsetof(AiRecord, rearWeaponWeight2) == 0x3b4);

@@ -1,6 +1,8 @@
 // TMB decompilation: tod, the straight-line routines (first written by tools/tmb_decomp_simple.py from the
 // lifted ones: reads and writes by name, the registers the original leaves at the end).
 #include "symbols.h"
+#include "records/ResetObj.h"
+using tmb::decomp::records::ResetObj;
 #include "records/GameData.h"
 using tmb::decomp::records::GameData;
 #include "records/HierHeadRef.h"
@@ -1517,45 +1519,45 @@ next14:
     call.write<uint32_t>(call.sp(), call.reg(t8));
     as<GameData>(call.reg(a3) - 0x29c170)->todInfo[6] = f[1];
     call.leave(a3, call.read<uint32_t>(call.sp() + 0x20));
-    f[0] = call.read<uint32_t>(call.reg(fp) + 0x1c);
+    f[0] = as<ResetObj>(call.reg(fp) - 0x118)->todSlots[0].fogRed;
     as<GameData>(call.reg(a3) - 0x29c170)->todInfo[7] = f[0];
-    f[1] = call.read<uint32_t>(call.reg(fp) + 0x20);
+    f[1] = as<ResetObj>(call.reg(fp) - 0x118)->todSlots[0].fogGreen;
     as<GameData>(call.reg(t1) - 0x29c170)->todInfo[8] = f[1];
-    f[0] = call.read<uint32_t>(call.reg(fp) + 0x24);
+    f[0] = as<ResetObj>(call.reg(fp) - 0x118)->todSlots[0].fogBlue;
     as<GameData>(call.reg(t2) - 0x29c170)->todInfo[9] = f[0];
-    f[1] = call.read<uint32_t>(call.reg(fp) + 0x28);
+    f[1] = as<ResetObj>(call.reg(fp) - 0x118)->todSlots[0].bgRed;
     as<GameData>(call.reg(t3) - 0x29c170)->todInfo[10] = f[1];
-    f[0] = call.read<uint32_t>(call.reg(fp) + 0x2c);
+    f[0] = as<ResetObj>(call.reg(fp) - 0x118)->todSlots[0].bgGreen;
     as<GameData>(call.reg(v1) - 0x29c170)->todInfo[11] = f[0];
-    f[1] = call.read<uint32_t>(call.reg(fp) + 0x30);
+    f[1] = as<ResetObj>(call.reg(fp) - 0x118)->todSlots[0].bgBlue;
     as<GameData>(call.reg(t4) - 0x29c170)->todInfo[12] = f[1];
-    f[0] = call.read<uint32_t>(call.reg(fp) + 0x34);
+    f[0] = as<ResetObj>(call.reg(fp) - 0x118)->todSlots[0].dirHeading;
     as<GameData>(call.reg(t5) - 0x29c170)->todInfo[13] = f[0];
-    f[1] = call.read<uint32_t>(call.reg(fp) + 0x38);
+    f[1] = as<ResetObj>(call.reg(fp) - 0x118)->todSlots[0].dirPitch;
     as<GameData>(call.reg(t6) - 0x29c170)->todInfo[14] = f[1];
-    f[0] = call.read<uint32_t>(call.reg(fp) + 0x3c);
+    f[0] = as<ResetObj>(call.reg(fp) - 0x118)->todSlots[0].dirRed;
     as<GameData>(call.reg(t7) - 0x29c170)->todInfo[15] = f[0];
-    f[1] = call.read<uint32_t>(call.reg(fp) + 0x40);
+    f[1] = as<ResetObj>(call.reg(fp) - 0x118)->todSlots[0].dirGreen;
     as<GameData>(call.reg(s0) - 0x29c170)->todInfo[16] = f[1];
-    f[0] = call.read<uint32_t>(call.reg(fp) + 0x44);
+    f[0] = as<ResetObj>(call.reg(fp) - 0x118)->todSlots[0].dirBlue;
     as<GameData>(call.reg(a0) - 0x29c170)->todInfo[17] = f[0];
     f[1] = call.read<uint32_t>(call.reg(fp) + 0x48);
     call.leave(v1, call.read<uint32_t>(call.reg(fp) + 0x5c));
     as<GameData>(call.reg(s1) - 0x29c170)->todInfo[18] = f[1];
     as<GameData>(call.reg(v0) - 0x29c170)->todInfo[23] = call.reg(v1);
-    f[0] = call.read<uint32_t>(call.reg(fp) + 0x4c);
+    f[0] = as<ResetObj>(call.reg(fp) - 0x118)->todSlots[0].backRed;
     as<GameData>(call.reg(s2) - 0x29c170)->todInfo[19] = f[0];
-    f[1] = call.read<uint32_t>(call.reg(fp) + 0x50);
+    f[1] = as<ResetObj>(call.reg(fp) - 0x118)->todSlots[0].backGreen;
     as<GameData>(call.reg(s3) - 0x29c170)->todInfo[20] = f[1];
-    f[0] = call.read<uint32_t>(call.reg(fp) + 0x54);
+    f[0] = as<ResetObj>(call.reg(fp) - 0x118)->todSlots[0].backBlue;
     as<GameData>(call.reg(s4) - 0x29c170)->todInfo[21] = f[0];
-    f[1] = call.read<uint32_t>(call.reg(fp) + 0x58);
+    f[1] = as<ResetObj>(call.reg(fp) - 0x11c)->todSlots[0].skyMod0;
     as<GameData>(call.reg(s5) - 0x29c170)->todInfo[22] = f[1];
-    f[0] = call.read<uint32_t>(call.reg(fp) + 0x60);
+    f[0] = as<ResetObj>(call.reg(fp) - 0x118)->todSlots[0].skyMod1;
     as<GameData>(call.reg(a1) - 0x29c170)->todInfo[24] = f[0];
-    f[1] = call.read<uint32_t>(call.reg(fp) + 0x64);
+    f[1] = as<ResetObj>(call.reg(fp) - 0x118)->todSlots[0].skyMod2;
     as<GameData>(call.reg(s6) - 0x29c170)->todInfo[25] = f[1];
-    f[0] = call.read<uint32_t>(call.reg(fp) + 0x68);
+    f[0] = as<ResetObj>(call.reg(fp) - 0x118)->todSlots[0].skyMod3;
     as<GameData>(call.reg(s7) - 0x29c170)->todInfo[26] = f[0];
     f[1] = call.read<uint32_t>(call.reg(fp) + 0x6c);
     call.leave(t1, call.read<uint32_t>(call.sp() + 4));
@@ -1566,7 +1568,7 @@ next14:
     f[1] = call.read<uint32_t>(call.reg(fp) + 0x74);
     as<GameData>(call.reg(a2) - 0x29c170)->todInfo[29] = f[1];
     call.leave(v0, call.read<uint32_t>(call.sp() + 0xc));
-    f[0] = call.read<uint32_t>(call.reg(fp) + 0x78);
+    f[0] = as<ResetObj>(call.reg(fp) - 0x118)->todSlots[0].skyMod7;
     as<GameData>(call.reg(v0) - 0x29c170)->todInfo[30] = f[0];
     f[1] = call.read<uint32_t>(call.reg(fp) + 0x7c);
     call.leave(a1, call.read<uint32_t>(call.sp() + 0x10));

@@ -1,6 +1,10 @@
 // TMB decompilation: rigidbody, the straight-line routines (first written by tools/tmb_decomp_simple.py from the
 // lifted ones: reads and writes by name, the registers the original leaves at the end).
 #include "symbols.h"
+#include "records/CorpseStrategy_s_corpsePool.h"
+#include <bit>
+using tmb::decomp::as;
+using tmb::decomp::records::CorpseStrategy_s_corpsePool;
 #include "tmb/decomp/ps2float.h"
 #include "tmb/decomp/routine.h"
 #include "bozo/recomp.h"
@@ -72,7 +76,7 @@ TMB_ROUTINE(0x1ed608, "applyWorldImpulse__9RigidBodyR8_fvector", calls, none)
         if (call.callGuest(8, kAddVector, kAdded))
             return;
     }
-    call.ctx->fu[12] = call.read<uint32_t>(call.reg(s0));
+    call.ctx->fu[12] = as<CorpseStrategy_s_corpsePool>(call.reg(s0))->corpses[0].invMass;
     call.move(a1, s1);
     call.leave(a0, call.reg(s0) + 0xb0);
     call.close64(0x30, {{ra, 0x20}, {s1, 0x10}, {s0, 0}});
@@ -225,7 +229,7 @@ namespace
         f[0] = 0x3f800000u;
         f[0] = bozo::fdiv(ctx, f[0], f[20]);
         f[20] = call.read<uint32_t>(call.sp() + 0x20);
-        call.write<uint32_t>(call.reg(s0), f[0]);
+        as<CorpseStrategy_s_corpsePool>(call.reg(s0))->corpses[0].invMass = f[0];
         call.close64(0x30, {{ra, 0x10}, {s0, 0}});
     }
 }
@@ -391,7 +395,7 @@ TMB_ROUTINE(0x1ed088, "deltaTrans__9RigidBodyR8_fvector", calls, none)
         call.move(s1, a1);
         call.move(s0, a0);
         call.move(a2, s1);
-        call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x30) + 0x10);
+        call.leave(a0, as<CorpseStrategy_s_corpsePool>(call.reg(s0))->corpses[0].frame + 0x10);
         call.move(a1, a0);
         if (call.callGuest(8, kRigidbodyAddVector, kFrameMoved))
             return;
@@ -857,9 +861,9 @@ TMB_ROUTINE(0x1edf78, "computeAuxiliarys__9RigidBody", calls, none)
         call.move(s0, a0);
         call.leave(a0, call.reg(s0) + 0xb0);
         call.leave(a1, call.reg(s0) + 0x50);
-        call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x30));
+        call.leave(v0, as<CorpseStrategy_s_corpsePool>(call.reg(s0))->corpses[0].frame);
         call.leave(s2, call.reg(s0) + 0x70);
-        f[12] = call.read<uint32_t>(call.reg(s0));
+        f[12] = as<CorpseStrategy_s_corpsePool>(call.reg(s0))->corpses[0].invMass;
         call.leave(s3, call.reg(s0) + 0x60);
         call.leave(s1, call.reg(v0) + 0x20);
         call.leave(s4, call.reg(s0) + 0xc0);
@@ -950,12 +954,12 @@ TMB_ROUTINE(0x1ee050, "computeX__9RigidBody", calls, none)
         call.move(s0, a0);
         call.leave(s1, call.reg(s0) + 0x40);
         call.leave(a1, call.reg(s0) + 0x10);
-        call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x30) + 0x20);
+        call.leave(a0, as<CorpseStrategy_s_corpsePool>(call.reg(s0))->corpses[0].frame + 0x20);
         call.move(a2, s1);
         if (call.callGuest(8, kRigidbodyMulTransVec, kTurned))
             return;
     }
-    call.leave(a2, call.read<uint32_t>(call.reg(s0) + 0x30) + 0x10);
+    call.leave(a2, as<CorpseStrategy_s_corpsePool>(call.reg(s0))->corpses[0].frame + 0x10);
     call.move(a0, s1);
     call.move(a1, a0);
     call.close64(0x30, {{ra, 0x20}, {s1, 0x10}, {s0, 0}});
@@ -1136,7 +1140,7 @@ afterMathfDotProduct1:
     call.leave(at, 0x3f800000); // 1.0f
     f[20] = call.reg(at);
     call.move(a0, s2);
-    f[21] = call.read<uint32_t>(call.reg(s3));
+    f[21] = as<CorpseStrategy_s_corpsePool>(call.reg(s3))->corpses[0].invMass;
     call.move(a1, sp);
     f[20] = bozo::fadd(ctx, f[22], f[20]);
     call.move(a2, s4);
@@ -1252,7 +1256,7 @@ TMB_ROUTINE(0x1ede08, "resolveForces__9RigidBodyf", calls, none)
     call.move(s0, a0);
     f[20] = f[12];
     call.leave(a1, call.reg(s0) + 0xb0);
-    call.leave(s2, call.read<uint32_t>(call.reg(s0) + 0x30));
+    call.leave(s2, as<CorpseStrategy_s_corpsePool>(call.reg(s0))->corpses[0].frame);
     call.move(a0, sp);
     call.leave(s5, call.reg(s0) + 0x40);
     call.leave(s2, call.reg(s2) + 0x20);
@@ -1325,14 +1329,14 @@ afterMathfAddVector3:
     call.move(a0, s0);
     if (call.callGuest(8, kComputeAuxiliarys, kAfterComputeAuxiliarys)) return;
 afterComputeAuxiliarys:
-    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x30));
+    call.leave(a0, as<CorpseStrategy_s_corpsePool>(call.reg(s0))->corpses[0].frame);
     call.leave(s1, call.sp() + 0x70);
     call.leave(a1, call.reg(s0) + 0x10);
     call.move(a2, s1);
     call.leave(a0, call.reg(a0) + 0x20);
     if (call.callGuest(8, kTransform1da298, kAfterTransform)) return;
 afterTransform:
-    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x30));
+    call.leave(a0, as<CorpseStrategy_s_corpsePool>(call.reg(s0))->corpses[0].frame);
     call.move(a1, s5);
     call.move(a2, s1);
     call.leave(a0, call.reg(a0) + 0x10);
@@ -1478,7 +1482,7 @@ afterMathfDotProduct1:
     call.leave(at, 0x3f800000); // 1.0f
     f[26] = call.reg(at);
     call.leave(s3, call.sp() + 0x20);
-    f[21] = call.read<uint32_t>(call.reg(s4));
+    f[21] = as<CorpseStrategy_s_corpsePool>(call.reg(s4))->corpses[0].invMass;
     call.leave(v0, call.reg(s4) + 0x70);
     f[20] = bozo::fadd(ctx, f[20], f[26]);
     call.move(a0, s3);
@@ -1566,7 +1570,7 @@ afterMathfScaleVector3:
 friction:
     f[20] = bozo::fadd(ctx, f[13], f[23]);
     call.leave(s1, call.sp() + 0x40);
-    f[21] = call.read<uint32_t>(call.reg(s4));
+    f[21] = as<CorpseStrategy_s_corpsePool>(call.reg(s4))->corpses[0].invMass;
     call.move(a0, s1);
     call.move(a1, sp);
     call.move(a2, s2);

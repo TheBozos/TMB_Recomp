@@ -1,6 +1,8 @@
 // TMB decompilation: ieGs, the straight-line routines (first written by tools/tmb_decomp_simple.py from the
 // lifted ones: reads and writes by name, the registers the original leaves at the end).
 #include "symbols.h"
+#include "records/GameData.h"
+using tmb::decomp::records::GameData;
 #include "records/ViewDb.h"
 #include "records/ViewDefRec.h"
 #include <bit>
@@ -225,7 +227,7 @@ afterSceGsSetDefDispEnv1:
     call.leave64(a1, call.reg64(a1) << 28);
     call.leave64(a2, call.reg64(a2) | call.reg64(v1));
     call.leave64(v0, call.reg64(v0) | call.reg64(a1));
-    call.write<uint64_t>(call.reg(s0) + 0x30, call.reg64(a0));
+    as<GameData>(call.reg(s0) - 0x2ab620)->viewDb[1].lowDword = call.reg64(a0);
     call.move(a1, s3);
     call.write<uint64_t>(call.reg(s0) + 0x28, call.reg64(v0));
     call.leave(a0, call.reg(s0) + 0x90);
@@ -371,7 +373,7 @@ afterSceGsSetDefDispEnv2:
     call.leave(t0, 2);
     call.leave64(a2, call.reg64(a2) | call.reg64(v1));
     call.leave64(a3, call.reg64(a3) | call.reg64(t0));
-    call.write<uint64_t>(call.reg(s0) + 0x70, call.reg64(a2));
+    as<GameData>(call.reg(s0) - 0x2ab638)->viewDb[6].highDword = call.reg64(a2);
     call.leave(t0, 0x8000);
     call.leave64(t0, call.reg64(t0) << 28);
     call.write<uint64_t>(call.reg(s0) + 0x40, call.reg64(a3));
@@ -438,7 +440,7 @@ tags2:
     call.leave64(v0, call.reg64(v0) | call.reg64(t0));
     call.leave(a2, 0xffffffff);
     call.leave64(a2, call.reg64(a2) >> 4);
-    call.write<uint64_t>(call.reg(s0) + 0x1f8, call.reg64(v1));
+    as<GameData>(call.reg(s0) - 0x2ab638)->viewDb[31].lowDword = call.reg64(v1);
     call.leave64(v0, call.reg64(v0) & call.reg64(a2));
     call.leave(a3, 0x8000);
     call.leave64(a3, call.reg64(a3) << 45);
@@ -516,10 +518,10 @@ TMB_ROUTINE(0x1d6708, "ieGsPutDispEnv__24IncognitoEntertainmentGSPQ224IncognitoE
     call.leave64(a1, call.reg64(a1) | 0xe0ull);
     if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1d6754))
         tmb::decomp::lifted::st<uint64_t>(call, call.reg(t1), call.reg64(v1));
-    call.leave64(v0, call.read<uint64_t>(call.reg(t2) + 8));
+    call.leave64(v0, as<GameData>(call.reg(t2) - 0x2ab650)->viewDb[1].highDword);
     if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1d675c))
         tmb::decomp::lifted::st<uint64_t>(call, call.reg(t0), call.reg64(v0));
-    call.leave64(v1, call.read<uint64_t>(call.reg(t2) + 0x10));
+    call.leave64(v1, as<GameData>(call.reg(t2) - 0x2ab650)->viewDb[2].lowDword);
     if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1d6764))
         tmb::decomp::lifted::st<uint64_t>(call, call.reg(a3), call.reg64(v1));
     call.leave64(v0, call.read<uint64_t>(call.reg(t2) + 0x18));

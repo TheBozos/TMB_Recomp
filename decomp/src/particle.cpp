@@ -8971,7 +8971,7 @@ TMB_ROUTINE(0x1e22f0, "electricArcPacketBuild__FP13_ParticleTypebPUi", calls, no
     call.leave(a3, 0x680000);
     call.write<uint32_t>(call.reg(t7), call.reg(t2));
     call.leave(a3, call.reg(a3) + 0x79c0); // TEX0
-    call.write<uint32_t>(call.reg(t7) + 0xc, call.reg(a0));
+    as<Fx>(call.reg(t7) - 0x40)->packet[4].w = call.reg(a0);
     call.move(s0, a1);
     call.write<uint32_t>(call.reg(t7) + 4, 0);
     call.leave(t2, 6);
@@ -9129,7 +9129,7 @@ row:
     f[0] = call.read<uint32_t>(call.reg(a2) + 4);
     call.leave64(v0, call.reg64(v0) | call.reg64(v1));
     call.leave(t7, call.reg(a1) + 0x14);
-    call.write<uint32_t>(call.reg(a1) + 0x14, call.reg(v0));
+    as<Fx>(call.reg(a1) - 0x88)->packet[9].w = call.reg(v0);
     call.write<uint32_t>(call.reg(a1) + 4, f[0]);
     call.write<uint32_t>(call.reg(a1) + 0x10, call.reg(a0));
     f[0] = call.read<uint32_t>(call.reg(a2) + 8);
@@ -9140,7 +9140,7 @@ pairData:
     call.leave(at, 0x3f800000); // 1.0f
     f[0] = call.reg(at);
     f[1] = bozo::fdiv(ctx, f[2], f[3]);
-    call.write<uint32_t>(call.reg(t7) + 0x14, f[2]);
+    as<Fx>(call.reg(t7) - 0x90)->packet[10].y = f[2];
     call.leave(v1, 0);
     f[0] = bozo::fdiv(ctx, f[0], f[3]);
     call.write<uint32_t>(call.reg(t7) + 0x1c, f[3]);
@@ -12507,7 +12507,7 @@ flareLoop:
     call.leave(v1, call.read<uint8_t>(call.reg(a3)));
     f[0] = call.reg(v1);
     f[0] = bozo::ps2f::fromInt(f[0]);
-    call.write<uint32_t>(call.reg(cursor) + 0x120, f[0]);
+    as<Fx>(call.reg(cursor) + 0x7c)->packet[10].y = f[0];
     call.leave(v0, call.read<uint8_t>(call.reg(t0)));
     f[0] = call.reg(v0);
     f[0] = bozo::ps2f::fromInt(f[0]);

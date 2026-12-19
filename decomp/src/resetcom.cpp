@@ -420,7 +420,7 @@ paraLights:
     f[12] = as<ResetObj>(call.reg(s5) - 0x84)->paraLightRed[0];
 nextLight:
     call.move(a0, s4);
-    f[13] = call.read<uint32_t>(call.reg(s0));
+    f[13] = as<ResetObj>(call.reg(s0) - 0xb4)->paraLightPitch[0];
     call.leave(s4, call.reg(s4) + 1);
     f[14] = call.read<uint32_t>(call.reg(s1));
     call.leave(s0, call.reg(s0) + 4);

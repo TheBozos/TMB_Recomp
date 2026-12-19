@@ -11222,7 +11222,7 @@ blinks:
     call.leave(s3, 0xd);
     as<Hud>(call.reg(s1))->qwCount = call.reg(v0);
 blink:
-    call.leave(v0, call.read<uint32_t>(call.reg(s0)));
+    call.leave(v0, as<Hud>(call.reg(s0) - 0x7a0)->radarBlinks[5].startField);
     if (call.reg64(v0) != call.reg64(s4))
     {
         call.leave(s2, call.reg(s2) + 8);

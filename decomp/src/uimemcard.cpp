@@ -2173,7 +2173,7 @@ namespace
         };
         for (;;)
         {
-            call.write<uint32_t>(call.reg(v0), call.reg(value));
+            as<UiMemCard>(call.reg(v0) - 0x80)->stepSelection[0] = call.reg(value);
             call.leave(a0, call.reg(a0) - 1);
             call.write<uint32_t>(call.reg(v1), 0);
             call.leave(v0, call.reg(v0) + 4);

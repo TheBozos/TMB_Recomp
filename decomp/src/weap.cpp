@@ -9177,8 +9177,8 @@ firstBounce:
     call.leave(v0, 0x4f0000);
     call.leave(s0, call.sp() + 0x30);
     call.leave(v1, call.reg(v0) + 0x1aa0);
-    call.leave64(a1, call.read<uint64_t>(call.reg(v0) + 0x1aa0));
-    call.leave64(a2, call.read<uint64_t>(call.reg(v1) + 8));
+    call.leave64(a1, as<GameConst>(call.reg(v0) - 0xb880)->trailColourLo);
+    call.leave64(a2, as<GameConst>(call.reg(v1) - 0xd320)->trailColourHi);
     call.move(a0, s0);
     call.write<uint64_t>(call.sp() + 0x20, call.reg64(a1));
     call.write<uint64_t>(call.sp() + 0x28, call.reg64(a2));
@@ -9257,10 +9257,10 @@ clocked:
         goto restore;
     call.leave(v0, 0x4f0000);
     as<Weapon>(call.reg(s2))->ricoClock = 0;
-    call.leave64(a2, call.read<uint64_t>(call.reg(v0) + 0x1aa0));
+    call.leave64(a2, as<GameConst>(call.reg(v0) - 0xb880)->trailColourLo);
     call.leave(v1, call.reg(v0) + 0x1aa0);
     call.leave(v0, 2);
-    call.leave64(a3, call.read<uint64_t>(call.reg(v1) + 8));
+    call.leave64(a3, as<GameConst>(call.reg(v1) - 0xd320)->trailColourHi);
     as<Weapon>(call.reg(s2))->kindState = call.reg(v0);
     call.leave(s0, call.sp() + 0x30);
     call.write<uint64_t>(call.sp() + 0x20, call.reg64(a2));
@@ -12807,8 +12807,8 @@ ageRaised:
     call.leave(v0, 0x4f0000);
     call.leave(s0, call.sp() + 0x70);
     call.leave(v1, call.reg(v0) + 0x1aa0);
-    call.leave64(a1, call.read<uint64_t>(call.reg(v0) + 0x1aa0));
-    call.leave64(a2, call.read<uint64_t>(call.reg(v1) + 8));
+    call.leave64(a1, as<GameConst>(call.reg(v0) - 0xb880)->trailColourLo);
+    call.leave64(a2, as<GameConst>(call.reg(v1) - 0xd320)->trailColourHi);
     call.move(a0, s0);
     call.write<uint64_t>(call.sp() + 0x60, call.reg64(a1));
     call.write<uint64_t>(call.sp() + 0x68, call.reg64(a2));
@@ -16504,8 +16504,8 @@ ricoNode:
     call.leave(v0, 0x4f0000);
     call.leave(s0, call.sp() + 0x20);
     call.leave(v1, call.reg(v0) + 0x1aa0);
-    call.leave64(a1, call.read<uint64_t>(call.reg(v0) + 0x1aa0));
-    call.leave64(a2, call.read<uint64_t>(call.reg(v1) + 8));
+    call.leave64(a1, as<GameConst>(call.reg(v0) - 0xb880)->trailColourLo);
+    call.leave64(a2, as<GameConst>(call.reg(v1) - 0xd320)->trailColourHi);
     call.move(a0, s0);
     call.write<uint64_t>(call.sp() + 0x10, call.reg64(a1));
     call.write<uint64_t>(call.sp() + 0x18, call.reg64(a2));

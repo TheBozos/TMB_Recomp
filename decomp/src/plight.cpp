@@ -1041,10 +1041,10 @@ fourthDirectional:
     f[1] = call.read<uint32_t>(call.reg(s0) + 0x20);
     f[2] = call.read<uint32_t>(call.reg(s0) + 0x24);
     f[3] = call.read<uint32_t>(call.reg(s0) + 0x28);
-    call.write<uint32_t>(call.reg(s3) + 0xac, f[0]);
-    call.write<uint32_t>(call.reg(s3) + 0x7c, f[1]);
-    call.write<uint32_t>(call.reg(s3) + 0x8c, f[2]);
-    call.write<uint32_t>(call.reg(s3) + 0x9c, f[3]);
+    as<GameData>(call.reg(s3) - 0x295550)->plightOut[43] = f[0];
+    as<GameData>(call.reg(s3) - 0x295550)->plightOut[31] = f[1];
+    as<GameData>(call.reg(s3) - 0x295550)->plightOut[35] = f[2];
+    as<GameData>(call.reg(s3) - 0x295550)->plightOut[39] = f[3];
 directionalDone:
     call.leave(v1, 1);
     sdata->plightRender = call.reg(v1);
@@ -1108,10 +1108,10 @@ fourthSpot:
     f[1] = call.read<uint32_t>(call.reg(s0) + 0x20);
     f[2] = call.read<uint32_t>(call.reg(s0) + 0x24);
     f[3] = call.read<uint32_t>(call.reg(s0) + 0x28);
-    call.write<uint32_t>(call.reg(s3) + 0xac, f[0]);
-    call.write<uint32_t>(call.reg(s3) + 0x7c, f[1]);
-    call.write<uint32_t>(call.reg(s3) + 0x8c, f[2]);
-    call.write<uint32_t>(call.reg(s3) + 0x9c, f[3]);
+    as<GameData>(call.reg(s3) - 0x295550)->plightOut[43] = f[0];
+    as<GameData>(call.reg(s3) - 0x295550)->plightOut[31] = f[1];
+    as<GameData>(call.reg(s3) - 0x295550)->plightOut[35] = f[2];
+    as<GameData>(call.reg(s3) - 0x295550)->plightOut[39] = f[3];
 spotDone:
     call.leave(v0, 1);
     sdata->plightRender = call.reg(v0);

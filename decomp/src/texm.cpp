@@ -1454,18 +1454,18 @@ clearDupMap:
         call.leave(v1, as<TexRecord>(call.reg(s1))->key);
         goto firstHeader;
     }
-    call.leave(v0, call.read<uint32_t>(call.reg(s2) + 0x18e0));
+    call.leave(v0, as<GameData>(call.reg(s2) - 0x29b300)->texmDupMap[0]);
     // texmDupMap;
     call.move(a0, s0);
     call.leave(a1, call.read<uint32_t>(call.reg(v0) + 4));
     if (call.callGuest(8, kDupMapErase, kAfterDupMapErase)) return;
 afterDupMapErase:
-    call.leave(v0, call.read<uint32_t>(call.reg(s2) + 0x18e0));
-    call.write<uint32_t>(call.reg(s0) + 4, 0);
+    call.leave(v0, as<GameData>(call.reg(s2) - 0x29b300)->texmDupMap[0]);
+    as<GameData>(call.reg(s0) - 0x29cbe0)->texmDupMap[1] = 0;
     call.write<uint32_t>(call.reg(v0) + 8, call.reg(v0));
-    call.leave(v1, call.read<uint32_t>(call.reg(s2) + 0x18e0));
+    call.leave(v1, as<GameData>(call.reg(s2) - 0x29b300)->texmDupMap[0]);
     call.write<uint32_t>(call.reg(v1) + 4, 0);
-    call.leave(v0, call.read<uint32_t>(call.reg(s2) + 0x18e0));
+    call.leave(v0, as<GameData>(call.reg(s2) - 0x29b300)->texmDupMap[0]);
     call.write<uint32_t>(call.reg(v0) + 0xc, call.reg(v0));
     call.leave(v1, as<TexRecord>(call.reg(s1))->key);
 firstHeader:

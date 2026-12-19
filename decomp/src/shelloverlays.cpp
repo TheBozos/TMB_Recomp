@@ -6,6 +6,7 @@
 using tmb::decomp::sdata;
 #include "tmb/decomp/ps2float.h"
 #include "tmb/decomp/routine.h"
+#include "records/TheGame.h"
 #include "records/ShellOverlay.h"
 #include "records/Vehicle.h"
 #include "records/UiMemCard.h"
@@ -15,6 +16,7 @@ using tmb::decomp::sdata;
 namespace sym = tmb::decomp::symbols;
 namespace ps2 = tmb::decomp::ps2;
 using tmb::decomp::Call;
+using tmb::decomp::records::TheGame;
 using tmb::decomp::records::ShellOverlay;
 using tmb::decomp::as;
 using tmb::decomp::records::Vehicle;
@@ -1242,7 +1244,7 @@ TMB_ROUTINE(0x167418, "wonChallengeLevelOverlay__Fv", calls, none)
         call.leave(a1, sdata->game);
         call.leave(a0, 3);
         call.leave(v0, call.reg(a1) + 0x1b0000);
-        call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x3db0));
+        call.leave(v1, as<TheGame>(call.reg(v0) - 0x1b0000)->level);
         if (call.reg64(v1) != call.reg64(a0))
         {
             call.move(a0, a1);
@@ -1580,7 +1582,7 @@ TMB_ROUTINE(0x166590, "lostLevelOverlay__Fv", calls, none)
     const auto mode = [&] {
         call.leave(a0, sdata->game);
         call.leave(v0, call.reg(a0) + 0x1b0000);
-        return call.read<uint32_t>(call.reg(v0) + 0x3db0);
+        return as<TheGame>(call.reg(v0) - 0x1b0000)->level;
     };
     switch (call.from)
     {
@@ -1706,7 +1708,7 @@ TMB_ROUTINE(0x166590, "lostLevelOverlay__Fv", calls, none)
             call.leave(a1, sdata->game);
             call.leave(v0, call.reg(a1) + 0x1b0000);
             call.leave(a0, 3);
-            call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x3db0));
+            call.leave(v1, as<TheGame>(call.reg(v0) - 0x1b0000)->level);
             const bool other = call.reg64(v1) != call.reg64(a0);
             call.move(a0, a1);
             if (other)
@@ -1897,7 +1899,7 @@ TMB_ROUTINE(0x1661c0, "wonLastManStandingLevelOverlay__Fv", calls, none)
         call.write<uint32_t>(call.reg(v1) + 0x1da8, call.reg(a1));
         call.write<uint32_t>(call.reg(v1) + 0x1e44, 0);
         call.write<uint32_t>(call.reg(v1) + 0x1da4, call.reg(a1));
-        call.leave(v0, call.read<uint32_t>(call.reg(a0) + 0x3db4));
+        call.leave(v0, as<TheGame>(call.reg(a0) - 0x1b0000)->vehicleCount);
         call.leave(v0, static_cast<int64_t>(call.reg64(s2)) < static_cast<int64_t>(call.reg64(v0)) ? 1 : 0);
         call.leave(s1, 0);
         if (call.reg64(v0) == 0)
@@ -1962,7 +1964,7 @@ gameCleaned:
         call.leave(a1, sdata->game);
         call.leave(v0, call.reg(a1) + 0x1b0000);
         call.leave(a0, 3);
-        call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x3db0));
+        call.leave(v1, as<TheGame>(call.reg(v0) - 0x1b0000)->level);
         const bool other = call.reg64(v1) != call.reg64(a0);
         call.move(a0, a1);
         if (other)

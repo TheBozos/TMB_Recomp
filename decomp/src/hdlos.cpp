@@ -386,7 +386,7 @@ objectsTested:
     call.write<uint64_t>(call.reg(a1) + 0x28, call.reg64(v1));
     call.leave64(a0, as<GameBss>(call.reg(a2) - 0x53888)->hdClosestResult_54f880[7]);
     call.write<uint64_t>(call.reg(a1) + 0x30, call.reg64(a0));
-    call.leave64(v1, call.read<uint64_t>(call.reg(a2) + 0x38));
+    call.leave64(v1, as<GameBss>(call.reg(a2) - 0x53880)->hdClosestResult_54f880[7]);
     call.write<uint64_t>(call.reg(a1) + 0x38, call.reg64(v1));
     goto done;
 anyHit:
@@ -575,7 +575,7 @@ delta:
         goto xFlat;
     call.leave(v1, sdata->hdPrevPt_4fbed0);
     f[0] = std::bit_cast<uint32_t>(as<HierCollisionGrid>(call.reg(v0))->minX);
-    f[2] = call.read<uint32_t>(call.reg(v1));
+    f[2] = std::bit_cast<uint32_t>(as<FVector>(call.reg(v1))->x);
     f[1] = std::bit_cast<uint32_t>(as<HierCollisionGrid>(call.reg(v0))->maxX);
     f[0] = bozo::fsub(ctx, f[0], f[2]);
     f[1] = bozo::fsub(ctx, f[1], f[2]);
@@ -593,7 +593,7 @@ xBackward:
     goto clipY;
 xFlat:
     call.leave(v1, sdata->hdPrevPt_4fbed0);
-    f[1] = call.read<uint32_t>(call.reg(v1));
+    f[1] = std::bit_cast<uint32_t>(as<FVector>(call.reg(v1))->x);
     f[0] = std::bit_cast<uint32_t>(as<HierCollisionGrid>(call.reg(v0))->minX);
     bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0x60));
@@ -718,7 +718,7 @@ columnEdge:
     f[1] = std::bit_cast<uint32_t>(as<HierCollisionGrid>(call.reg(v0))->cellSize);
     f[3] = std::bit_cast<uint32_t>(as<HierCollisionGrid>(call.reg(v0))->minX);
     f[0] = bozo::fmul(ctx, f[0], f[1]);
-    f[2] = call.read<uint32_t>(call.reg(v1));
+    f[2] = std::bit_cast<uint32_t>(as<FVector>(call.reg(v1))->x);
     f[1] = call.read<uint32_t>(call.sp());
     f[0] = bozo::fadd(ctx, f[0], f[3]);
     f[0] = bozo::fsub(ctx, f[0], f[2]);
@@ -751,7 +751,7 @@ rowEdge:
     f[4] = std::bit_cast<uint32_t>(as<HierCollisionGrid>(call.reg(v0))->cellSize);
     f[2] = std::bit_cast<uint32_t>(as<HierCollisionGrid>(call.reg(v0))->minY);
     f[0] = bozo::fmul(ctx, f[0], f[4]);
-    f[3] = call.read<uint32_t>(call.reg(v1) + 4);
+    f[3] = std::bit_cast<uint32_t>(as<FVector>(call.reg(v1))->y);
     f[6] = call.read<uint32_t>(call.sp() + 4);
     f[0] = bozo::fadd(ctx, f[0], f[2]);
     f[1] = f[6] & 0x7FFFFFFFu;
@@ -1535,7 +1535,7 @@ lastNode:
     call.leave(a3, 0x550000);
     call.leave64(a1, as<GameBss>(call.reg(a2) - 0x538c0)->hdStack_54f8c0[5]);
     call.leave(a3, call.reg(a3) - 0x740);
-    call.leave64(a0, call.read<uint64_t>(call.reg(a3) + 0x28));
+    call.leave64(a0, as<GameBss>(call.reg(a3) - 0x538c0)->hdStack_54f8c0[5]);
     call.leave(v0, 0xffffc000);
     call.leave64(v0, call.reg64(v0) << 16);
     call.leave64(v0, call.reg64(v0) | 0xffffull);
@@ -1557,7 +1557,7 @@ lastNode:
     call.leave(s0, call.reg(s0) + 8);
     call.leave64(a0, call.reg64(a0) | call.reg64(a1));
     call.leave(t0, 1);
-    call.write<uint64_t>(call.reg(a3) + 0x28, call.reg64(a0));
+    as<GameBss>(call.reg(a3) - 0x538c0)->hdStack_54f8c0[5] = call.reg64(a0);
     call.leave(a1, sdata->hdMatIdx_4fbee4);
     call.leave(a3, call.reg(a2) + 0x10);
     call.leave(a0, as<HierGridCell>(call.reg(s6))->nodes);
@@ -1636,7 +1636,7 @@ list:
 cellList:
     call.leave(v0, sdata->colGrid);
     call.leave(v1, call.reg(a0) << 2);
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x1c));
+    call.leave(a0, as<HierCollisionGrid>(call.reg(v0))->csCells);
     call.leave(v1, call.reg(v1) + call.reg(a0));
     call.leave(s5, call.read<uint32_t>(call.reg(v1)));
 walkList:
@@ -1704,7 +1704,7 @@ objectEndMoved:
     call.move(a2, fp);
     if (call.callGuest(8, kMathfMulVec, kObjectEndTurned)) return;
 objectEndTurned:
-    call.leave64(v0, call.read<uint64_t>(call.reg(s7) + 0x28));
+    call.leave64(v0, as<GameBss>(call.reg(s7) - 0x538c0)->hdStack_54f8c0[5]);
     call.leave(v1, 0xffffc000);
     call.leave64(v1, call.reg64(v1) << 16);
     call.leave64(v1, call.reg64(v1) | 0xffffull);
@@ -1720,7 +1720,7 @@ objectEndTurned:
     sdata->hdStackIdx_4fbee0 = 0;
     call.leave64(v0, call.reg64(v0) & call.reg64(a1));
     call.move(a0, s3);
-    call.write<uint64_t>(call.reg(s7) + 0x28, call.reg64(v0));
+    as<GameBss>(call.reg(s7) - 0x538c0)->hdStack_54f8c0[5] = call.reg64(v0);
     call.leave(a1, 0);
     call.move(a2, s6);
     call.move(a3, fp);
@@ -2423,7 +2423,7 @@ bspDone:
     call.leave64(v0, as<Camera>(call.reg(a0) - 0xe60)->los[0].result30);
     as<GameBss>(call.reg(a1) - 0x53888)->hdClosestResult_54f880[7] = call.reg64(v0);
     call.leave64(v1, as<Camera>(call.reg(a0) - 0xe60)->los[0].result38);
-    call.write<uint64_t>(call.reg(a1) + 0x38, call.reg64(v1));
+    as<GameBss>(call.reg(a1) - 0x53880)->hdClosestResult_54f880[7] = call.reg64(v1);
     call.leave(v0, sdata->losFirstHit);
 checkFirstHit:
     call.leave(a0, call.reg(s5) + 0x1e40);
@@ -2446,7 +2446,7 @@ firstHit:
     call.leave64(v0, as<Camera>(call.reg(a0) - 0xe60)->los[0].result30);
     as<GameBss>(call.reg(a1) - 0x53888)->hdClosestResult_54f880[7] = call.reg64(v0);
     call.leave64(v1, as<Camera>(call.reg(a0) - 0xe60)->los[0].result38);
-    call.write<uint64_t>(call.reg(a1) + 0x38, call.reg64(v1));
+    as<GameBss>(call.reg(a1) - 0x53880)->hdClosestResult_54f880[7] = call.reg64(v1);
     goto pop;
 case1d1b60:
     call.leave(t0, std::bit_cast<uint32_t>(as<animtransform>(call.reg(s1))->angle2));
@@ -2922,7 +2922,7 @@ TMB_ROUTINE(0x1d2178, "hdAnimTransNode__FP14_animtransformPP9_hierhead", calls, 
     call.move(s5, a1);
     call.leave(s0, 0);
     call.move(a1, s1);
-    call.leave(v0, call.read<uint32_t>(call.reg(v1) + 0x30));
+    call.leave(v0, as<GameBss>(call.reg(v1) - 0x55e40)->hdCurStack_551e40[0].animInst);
     call.leave(v1, call.reg(v0) + 4);
     call.move(a0, v0);
     if (call.reg64(v0) != 0)
@@ -2953,7 +2953,7 @@ checkWeight:
     if (call.reg64(s0) == 0)
         goto noValues;
     call.leave(v1, as<animtransform>(call.reg(s1))->matrixIndex);
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x30));
+    call.leave(a0, as<GameBss>(call.reg(v0) - 0x55e40)->hdCurStack_551e40[0].animInst);
     call.leave(v1, call.reg(v1) << 6);
     call.leave(a1, as<animtransform>(call.reg(s1))->animated);
     call.leave(v0, as<animCharInstance>(call.reg(a0))->matrices);

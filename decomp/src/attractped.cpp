@@ -2185,7 +2185,7 @@ identified:
         goto nextPed;
     }
     call.leave(v0, as<Pedestrian>(call.reg(s4))->cs);
-    call.leave64(v1, call.read<uint8_t>(call.reg(v0) + 0xe));
+    call.leave64(v1, as<HierCsPool>(call.reg(v0))->viewBits);
     if (call.reg64(v1) != 0)
     {
         call.leave64(v0, call.read<uint8_t>(call.reg(s5)));

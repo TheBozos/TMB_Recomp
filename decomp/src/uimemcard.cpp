@@ -9,6 +9,8 @@ using tmb::decomp::records::ShellInfo;
 #include <bit>
 using tmb::decomp::sdata;
 #include "tmb/decomp/routine.h"
+#include "records/GameData.h"
+#include "records/GameConst.h"
 #include "records/McStatus.h"
 #include "tmb/decomp/lifted.h"
 #include "bozo/recomp.h"
@@ -17,6 +19,8 @@ using tmb::decomp::sdata;
 
 namespace sym = tmb::decomp::symbols;
 using tmb::decomp::Call;
+using tmb::decomp::records::GameData;
+using tmb::decomp::records::GameConst;
 using tmb::decomp::records::McStatus;
 
 // UiMemCard: the memory card screens. Fields these routines use (offsets in the object): +0x0 the screen's state,
@@ -3219,13 +3223,13 @@ TMB_ROUTINE(0x19e490, "loop__9UiMemCard", calls, none)
     call.leave64(a1, tmb::decomp::lifted::ldr(call, (call.reg(t0) + 0x18), call.reg64(a1)));
     call.leave64(a2, tmb::decomp::lifted::lwl(call, (call.reg(t0) + 0x23), call.reg64(a2)));
     call.leave64(a2, tmb::decomp::lifted::lwr(call, (call.reg(t0) + 0x20), call.reg64(a2)));
-    call.leave64(a3, static_cast<uint64_t>(static_cast<int8_t>(call.read<uint8_t>(call.reg(t0) + 0x24))));
+    call.leave64(a3, static_cast<uint64_t>(static_cast<int8_t>(as<GameConst>(call.reg(t0) - 0xc568)->selectBackPrompt[36])));
     tmb::decomp::lifted::sdl(call, (call.reg(s0) + 0x187), call.reg64(a1));
     tmb::decomp::lifted::sdr(call, (call.reg(s0) + 0x180), call.reg64(a1));
     tmb::decomp::lifted::swl(call, (call.reg(s0) + 0x18b), call.reg64(a2));
     tmb::decomp::lifted::swr(call, (call.reg(s0) + 0x188), call.reg64(a2));
     as<ShellInfo>(call.reg(s0) - 0x19ec0)->memCardUi[0].promptText24 = call.reg(a3);
-    call.leave64(a1, static_cast<uint64_t>(static_cast<int8_t>(call.read<uint8_t>(call.reg(t0) + 0x25))));
+    call.leave64(a1, static_cast<uint64_t>(static_cast<int8_t>(as<GameConst>(call.reg(t0) - 0xc568)->selectBackPrompt[37])));
     as<ShellInfo>(call.reg(s0) - 0x19ec0)->memCardUi[0].promptText25 = call.reg(a1);
     as<ShellInfo>(call.reg(s0) - 0x19ec0)->memCardUi[0].promptWithBack = call.reg(v1);
     call.leave(v0, as<ShellInfo>(call.reg(s0) - 0x19ec0)->memCardUi[0].saveSize);
@@ -3492,7 +3496,7 @@ yN:
     if (call.callGuest(8, kDpmul, kYHalf)) return;
 yHalf:
     call.leave(at, 0x4f0000); // 7.255e-39f
-    call.leave64(a1, call.read<uint64_t>(call.reg(at) + 0xdb8));
+    call.leave64(a1, as<GameConst>(call.reg(at) - 0xb880)->dblTextSize170);
     call.move(a0, v0);
     if (call.callGuest(8, kDpmul, kYScaled)) return;
 yScaled:
@@ -6405,24 +6409,24 @@ checked:
     call.leave64(t1, call.reg64(t1) | 0xffffull);
     call.leave64(t1, call.reg64(t1) << 16);
     call.leave64(t1, call.reg64(t1) | 0xffffull);
-    call.leave64(a1, call.read<uint32_t>(call.reg(v1) + 0x6b60));
+    call.leave64(a1, as<GameData>(call.reg(v1) - 0x24b300)->uiControls[0]);
     // uiControls;
     call.leave(t2, 0xfffff9ff);
     call.leave64(t2, call.reg64(t2) << 16);
     call.leave64(t2, call.reg64(t2) | 0xffffull);
     call.leave64(t2, call.reg64(t2) << 16);
     call.leave64(t2, call.reg64(t2) | 0xffffull);
-    call.leave64(v1, call.read<uint32_t>(call.reg(a2) + 4));
+    call.leave64(v1, as<GameData>(call.reg(a2) - 0x251e60)->uiControls[1]);
     call.leave64(v0, call.reg64(v0) & call.reg64(a3));
     call.leave64(a1, call.reg64(a1) & 0x3ull);
-    call.leave64(a0, call.read<uint32_t>(call.reg(a2) + 8));
+    call.leave64(a0, as<GameData>(call.reg(a2) - 0x251e60)->uiControls[2]);
     call.leave64(v0, call.reg64(v0) | call.reg64(a1));
     call.leave64(v1, call.reg64(v1) & 0x3ull);
     call.leave64(v0, call.reg64(v0) & call.reg64(t1));
     call.leave64(v1, call.reg64(v1) << 39);
     call.leave64(v0, call.reg64(v0) | call.reg64(v1));
     call.leave64(a0, call.reg64(a0) & 0x3ull);
-    call.leave64(v1, call.read<uint32_t>(call.reg(a2) + 0xc));
+    call.leave64(v1, as<GameData>(call.reg(a2) - 0x251e60)->uiControls[3]);
     call.leave64(v0, call.reg64(v0) & call.reg64(t2));
     call.leave64(a0, call.reg64(a0) << 41);
     call.leave(t3, 0xffffe7ff);
@@ -6918,7 +6922,7 @@ TMB_ROUTINE(0x1a0bd8, "loadGlobalData__9UiMemCard", calls, none)
     call.leave64(a0, tmb::decomp::lifted::ldr(call, call.reg(t0), call.reg64(a0)));
     call.leave64(a2, tmb::decomp::lifted::ldl(call, (call.reg(t0) + 0xf), call.reg64(a2)));
     call.leave64(a2, tmb::decomp::lifted::ldr(call, (call.reg(t0) + 8), call.reg64(a2)));
-    call.leave(a3, call.read<uint32_t>(call.reg(t0) + 0x10));
+    call.leave(a3, as<GameConst>(call.reg(t0) - 0xc8c0)->noCardLines[4]);
     tmb::decomp::lifted::sdl(call, (call.sp() + 7), call.reg64(a0));
     tmb::decomp::lifted::sdr(call, call.sp(), call.reg64(a0));
     tmb::decomp::lifted::sdl(call, (call.sp() + 0xf), call.reg64(a2));
@@ -6929,7 +6933,7 @@ TMB_ROUTINE(0x1a0bd8, "loadGlobalData__9UiMemCard", calls, none)
     call.leave64(v0, tmb::decomp::lifted::ldr(call, call.reg(t0), call.reg64(v0)));
     call.leave64(a2, tmb::decomp::lifted::ldl(call, (call.reg(t0) + 0xf), call.reg64(a2)));
     call.leave64(a2, tmb::decomp::lifted::ldr(call, (call.reg(t0) + 8), call.reg64(a2)));
-    call.leave(a3, call.read<uint32_t>(call.reg(t0) + 0x10));
+    call.leave(a3, as<GameConst>(call.reg(t0) - 0xc950)->noSettingsLines[4]);
     tmb::decomp::lifted::sdl(call, (call.sp() + 0x27), call.reg64(v0));
     tmb::decomp::lifted::sdr(call, (call.sp() + 0x20), call.reg64(v0));
     tmb::decomp::lifted::sdl(call, (call.sp() + 0x2f), call.reg64(a2));

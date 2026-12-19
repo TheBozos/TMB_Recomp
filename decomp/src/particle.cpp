@@ -5246,7 +5246,7 @@ smoke:
     as<Fx>(call.reg(s0))->windX = std::bit_cast<float>(static_cast<uint32_t>(f[1]));
     f[2] = as<GameData>(call.reg(t1) - 0x2909f0)->smokeWind[1];
     as<Fx>(call.reg(s0))->windY = std::bit_cast<float>(static_cast<uint32_t>(f[2]));
-    f[0] = call.read<uint32_t>(call.reg(t0) + 0x6158);
+    f[0] = as<GameData>(call.reg(t0) - 0x28b300)->fieldInfo[161].copyHighLow;
     // FieldInfo+0xa18;
     f[0] = bozo::fmul(ctx, f[0], f[3]);
     as<Fx>(call.reg(s0))->windZ = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
@@ -7373,7 +7373,7 @@ setUp:
     call.leave(v0, 0x680000);
     call.leave(a0, 0xffff0000);
     call.leave(effect, call.reg(a1) + call.reg(v1));
-    call.leave(a2, call.read<uint32_t>(call.reg(v0) + 0x79a8)); // maxParticles+0x18
+    call.leave(a2, as<GameBss>(call.reg(v0) - 0x184000)->maxParticles[6]); // maxParticles+0x18
     call.leave(v1, call.read<uint32_t>(call.sp() + 0x64));
     call.leave64(a0, call.reg64(a0) | 0xfff0ull);
     call.leave(a1, call.reg(effect) + 0xc);

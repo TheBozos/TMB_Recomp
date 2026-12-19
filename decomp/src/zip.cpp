@@ -1684,7 +1684,7 @@ TMB_ROUTINE(0x1ffef8, "zipInflateBlockStored__Fv", calls, none)
     call.open64(0x90, {{s0, 0}, {s3, 0x30}, {s1, 0x10}, {s6, 0x60}, {s4, 0x40}, {ra, 0x80}, {s7, 0x70}, {s5, 0x50}, {s2, 0x20}});
     call.leave(v0, 0x4f0000);
     call.leave(s0, sdata->G_bitCount);
-    call.leave(v1, call.read<uint16_t>((call.reg(v0) + 0x3826))); // mask_bits+0x6
+    call.leave(v1, as<GameConst>(call.reg(v0) - 0xb880)->mask_bits[3]); // mask_bits+0x6
     call.leave64(s3, call.reg64(s0) & call.reg64(v1));
     call.leave64(s1, sdata->G_bitBucket);
     call.leave(s0, call.reg(s0) - call.reg(s3));

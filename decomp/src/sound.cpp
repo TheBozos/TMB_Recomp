@@ -3487,7 +3487,7 @@ TMB_ROUTINE(0x17e568, "playElevatorStoppedSound__13ElevatorSoundP8_fvector", cal
         call.leave(v0, 0x18000);
         call.leave(a1, 7);
         call.leave(a0, call.reg(a0) + 0x18000);
-        call.leave(v1, call.read<uint32_t>(call.reg(a0) + 0x2354));
+        call.leave(v1, as<ShellInfo>(call.reg(a0) - 0x18000)->level);
         if (call.reg64(v1) != 7)
             break;
         call.leave(a1, 2);

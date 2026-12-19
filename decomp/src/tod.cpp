@@ -1738,7 +1738,7 @@ afterPlightUpdateParaLights1:
     if (call.callGuest(8, kTodSetSkyObjects, kAfterTodSetSkyObjects1)) return;
 afterTodSetSkyObjects1:
     call.leave(a1, 0);
-    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x1480));
+    call.leave(a0, as<GameData>(call.reg(s0) - 0x29b300)->todSky[0]);
     call.leave(s0, call.reg(s0) + 0x1480);
     if (call.callGuest(8, kViewSetSkyNode, kAfterViewSetSkyNode1)) return;
 afterViewSetSkyNode1:
@@ -1746,7 +1746,7 @@ afterViewSetSkyNode1:
     call.leave(a1, 1);
     if (call.callGuest(8, kViewSetSkyNode, kAfterViewSetSkyNode2)) return;
 afterViewSetSkyNode2:
-    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x1c0));
+    call.leave(v0, as<GameData>(call.reg(s0) - 0x29c780)->todSky[112]);
     f[12] = f[20];
     if (call.reg64(v0) == 0)
         goto afterTodSetSkyObjects2;
@@ -2463,7 +2463,7 @@ clearSkies:
     call.leave(v1, call.reg(v0) + 0x1480);
     call.move(s1, v1);
     call.leave(s0, call.reg(v1) + 0x460);
-    call.leave(a0, call.read<uint32_t>(call.reg(v1)));
+    call.leave(a0, as<GameData>(call.reg(v1) - 0x29c780)->todSky[0]);
 clearSky:
     call.leave(v1, call.reg(v1) + 0x70);
     if (call.reg64(a0) == 0)

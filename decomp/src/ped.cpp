@@ -2385,7 +2385,7 @@ accessory:
     call.leave(v0, 0x240000);
     call.leave(a2, call.reg(v0) + 0x7090);
     // a2: CorpseStrategy::s_accessoryPool (0x247090)
-    call.leave(v1, call.read<uint8_t>((call.reg(a2) + 0x1e1e)));
+    call.leave(v1, as<GameData>(call.reg(a2) - 0x12390)->corpseStrategy_s_accessoryPool[0].usedCount);
     call.leave64(a0, call.reg64(v1) & 0xffull);
     call.leave(v0, call.reg64(a0) < 0x1eull);
     {
@@ -2395,7 +2395,7 @@ accessory:
             goto noAccessory;
     }
     call.leave(a0, call.reg(a2) + call.reg(a0));
-    call.write<uint8_t>(call.reg(a2) + 0x1e1e, call.reg(v0));
+    as<GameData>(call.reg(a2) - 0x12390)->corpseStrategy_s_accessoryPool[0].usedCount = call.reg(v0);
     call.leave(v1, call.read<uint8_t>((call.reg(a0) + 0x1e00)));
     call.leave(v1, call.reg(v1) << 8);
     call.leave(v0, call.reg(v1) + call.reg(a2));

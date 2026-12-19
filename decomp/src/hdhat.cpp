@@ -793,9 +793,9 @@ TMB_ROUTINE(0x1cee88, "hdColGrid__Fv", calls, none)
     call.leave(v0, call.reg(a0) - 0x5990); // hdClosestResult
     call.write<uint32_t>(call.sp() + 0xb0, f[20]);
     call.leave(v1, sdata->hdEndPt_4fbeb8);
-    call.write<uint8_t>(call.reg(v0) + 0x30, 0);
+    as<GameBss>(call.reg(v0) - 0x3e670)->hdClosestResult[0].hit = 0;
     call.leave(v0, sdata->colGrid);
-    f[1] = call.read<uint32_t>(call.reg(v1));
+    f[1] = std::bit_cast<uint32_t>(as<FVector>(call.reg(v1))->x);
     f[0] = std::bit_cast<uint32_t>(as<HierCollisionGrid>(call.reg(v0))->minX);
     bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0xa0));
@@ -806,7 +806,7 @@ TMB_ROUTINE(0x1cee88, "hdColGrid__Fv", calls, none)
     call.leave64(fp, call.read<uint64_t>(call.sp() + 0x90));
     if (bozo::fcond(ctx))
         goto outY;
-    f[1] = call.read<uint32_t>(call.reg(v1) + 4);
+    f[1] = std::bit_cast<uint32_t>(as<FVector>(call.reg(v1))->y);
     f[2] = std::bit_cast<uint32_t>(as<HierCollisionGrid>(call.reg(v0))->minY);
     bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[2]));
     if (bozo::fcond(ctx))
@@ -825,7 +825,7 @@ rowFound:
     f[20] = f[0];
     call.leave(v0, sdata->hdEndPt_4fbeb8);
     f[1] = std::bit_cast<uint32_t>(as<HierCollisionGrid>(call.reg(v1))->minX);
-    f[12] = call.read<uint32_t>(call.reg(v0));
+    f[12] = std::bit_cast<uint32_t>(as<FVector>(call.reg(v0))->x);
     f[0] = std::bit_cast<uint32_t>(as<HierCollisionGrid>(call.reg(v1))->cellSize);
     f[12] = bozo::fsub(ctx, f[12], f[1]);
     f[12] = bozo::fdiv(ctx, f[12], f[0]);
@@ -1177,14 +1177,14 @@ traversed:
     if (call.reg64(v0) == 0)
         goto nextItem;
     call.leave(a1, call.reg(v1) - 0x5990);
-    call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(call.read<uint8_t>(call.reg(a1) + 0x30))));
+    call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(as<GameBss>(call.reg(a1) - 0x3e670)->hdClosestResult[0].hit)));
     if (call.reg64(v0) == 0)
     {
         call.leave64(v0, call.read<uint64_t>(call.reg(a0)));
         goto keepHit;
     }
     f[1] = call.read<uint32_t>(call.reg(a0) + 8);
-    f[0] = call.read<uint32_t>(call.reg(a1) + 8);
+    f[0] = as<GameBss>(call.reg(a1) - 0x3e670)->hdClosestResult[0].pointZ;
     bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
     if (!bozo::fcond(ctx))
     {

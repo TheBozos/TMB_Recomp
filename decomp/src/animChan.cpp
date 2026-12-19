@@ -3123,7 +3123,7 @@ TMB_ROUTINE(0x1bf7f8, "animationDoBlend__FP17_animCharInstanceiif", calls, none)
     call.move(s0, a2);
     f[20] = f[12];
     call.leave(a0, as<animCharInstance>(call.reg(s5))->animTable);
-    call.leave(a3, call.read<uint32_t>(call.reg(s3) + 4));
+    call.leave(a3, as<GameData>(call.reg(s3) - 0x2559a0)->blendStack[1]);
     call.leave(v1, call.read<uint16_t>((call.reg(a0) + 2)));
     call.leave(a0, as<animCharInstance>(call.reg(s5))->controlNodes);
     call.move(v0, v1);
@@ -3142,7 +3142,7 @@ TMB_ROUTINE(0x1bf7f8, "animationDoBlend__FP17_animCharInstanceiif", calls, none)
     as<animControlNode>(call.reg(s6))->outMatrices = call.reg(t0);
     call.leave(v0, call.reg(v0) + 4);
     call.leave64(v0, call.reg64(v0) & call.reg64(s2));
-    call.write<uint32_t>(call.reg(s3) + 4, call.reg(v0));
+    as<GameData>(call.reg(s3) - 0x2559a0)->blendStack[1] = call.reg(v0);
     as<animControlNode>(call.reg(s6))->running = call.reg(s1);
     as<animControlNode>(call.reg(s6))->loop = call.reg(s1);
     as<animControlNode>(call.reg(s6))->outDirty = call.reg(v1);
@@ -3152,7 +3152,7 @@ fromEvaluated:
     call.leave64(s0, bozo::mult(ctx->hi, ctx->lo, call.reg(s0), call.reg(s4)));
     call.move(a1, s5);
     call.leave(a0, as<animCharInstance>(call.reg(s5))->animTable);
-    call.leave(a2, call.read<uint32_t>(call.reg(s3) + 4));
+    call.leave(a2, as<GameData>(call.reg(s3) - 0x2559a0)->blendStack[1]);
     call.leave(v0, call.read<uint16_t>((call.reg(a0) + 2)));
     call.leave(a0, as<animCharInstance>(call.reg(s5))->controlNodes);
     call.move(v1, v0);
@@ -3170,7 +3170,7 @@ fromEvaluated:
     call.move(a0, s0);
     call.leave(v1, call.reg(v1) + 4);
     call.leave64(v1, call.reg64(v1) & call.reg64(s2));
-    call.write<uint32_t>(call.reg(s3) + 4, call.reg(v1));
+    as<GameData>(call.reg(s3) - 0x2559a0)->blendStack[1] = call.reg(v1);
     as<animControlNode>(call.reg(s0))->loop = call.reg(s1);
     as<animControlNode>(call.reg(s0))->running = call.reg(s1);
     as<animControlNode>(call.reg(s0))->outDirty = call.reg(v0);
@@ -3235,7 +3235,7 @@ channel:
 done:
     call.leave(v1, call.reg(s7) - 0x5960);
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0x80));
-    call.leave(v0, call.read<uint32_t>(call.reg(v1) + 8));
+    call.leave(v0, as<GameData>(call.reg(v1) - 0x2559a0)->blendStack[2]);
     call.leave64(s7, call.read<uint64_t>(call.sp() + 0x70));
     call.leave(v0, call.reg(v0) + 4);
     call.leave64(s6, call.read<uint64_t>(call.sp() + 0x60));
@@ -3246,7 +3246,7 @@ done:
     call.leave64(s1, call.read<uint64_t>(call.sp() + 0x10));
     call.leave64(s0, call.read<uint64_t>(call.sp()));
     f[20] = call.read<uint32_t>(call.sp() + 0x90);
-    call.write<uint32_t>(call.reg(v1) + 4, call.reg(v0));
+    as<GameData>(call.reg(v1) - 0x2559a0)->blendStack[1] = call.reg(v0);
     call.leave(sp, call.sp() + 0xa0);
     return;
 }

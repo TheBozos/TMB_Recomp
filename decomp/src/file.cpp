@@ -1861,15 +1861,15 @@ TMB_ROUTINE(0x1c28a0, "fileAddNgpFile__FPci", leaf, none)
     }
     call.leave(v0, 0x4a0000);
     call.leave(a2, call.reg(v0) - 0xbf0); // fileStatus
-    call.leave(v0, call.read<uint8_t>((call.reg(a2) + 0x74)));
+    call.leave(v0, std::bit_cast<uint8_t>(as<GameData>(call.reg(a2) - 0x26a710)->fileStatus[29].lowByte));
     call.leave(a3, call.reg(a2) + 0x3c);
     call.leave(v1, call.reg(v0) << 24);
     call.leave(v0, call.reg(v0) + 1);
     call.leave(v1, static_cast<uint32_t>(static_cast<int32_t>(call.reg(v1)) >> 22));
-    call.write<uint8_t>(call.reg(a2) + 0x74, call.reg(v0));
+    as<GameData>(call.reg(a2) - 0x26a710)->fileStatus[29].lowByte = std::bit_cast<int8_t>(static_cast<uint8_t>(call.reg(v0)));
     call.leave(v1, call.reg(v1) + call.reg(a3));
     as<FileStatus>(call.reg(v1))->offset = call.reg(a0);
-    call.leave64(a0, static_cast<uint64_t>(static_cast<int8_t>(call.read<uint8_t>(call.reg(a2) + 0x74))));
+    call.leave64(a0, static_cast<uint64_t>(static_cast<int8_t>(std::bit_cast<uint8_t>(as<GameData>(call.reg(a2) - 0x26a710)->fileStatus[29].lowByte))));
     call.leave(v1, call.reg(a0) - 0x1);
     call.leave(v1, call.reg(v1) << 2);
     call.leave(a0, call.reg(a0) << 2);
@@ -1878,7 +1878,7 @@ TMB_ROUTINE(0x1c28a0, "fileAddNgpFile__FPci", leaf, none)
     call.leave(v0, as<FileStatus>(call.reg(v1))->offset);
     call.leave(v0, call.reg(v0) + call.reg(a1));
     as<FileStatus>(call.reg(a0))->offset = call.reg(v0);
-    call.leave64(v1, static_cast<uint64_t>(static_cast<int8_t>(call.read<uint8_t>(call.reg(a2) + 0x74))));
+    call.leave64(v1, static_cast<uint64_t>(static_cast<int8_t>(std::bit_cast<uint8_t>(as<GameData>(call.reg(a2) - 0x26a710)->fileStatus[29].lowByte))));
     call.leave(v1, call.reg(v1) << 2);
     call.leave(v1, call.reg(v1) + call.reg(a3));
     call.leave(a1, as<FileStatus>(call.reg(v1))->offset);
@@ -1891,7 +1891,7 @@ TMB_ROUTINE(0x1c28a0, "fileAddNgpFile__FPci", leaf, none)
     call.leave(v0, static_cast<uint32_t>(static_cast<int32_t>(call.reg(v0)) >> 24));
     call.leave(v0, call.reg(a1) + call.reg(v0));
     as<FileStatus>(call.reg(v1))->offset = call.reg(v0);
-    call.leave64(v1, static_cast<uint64_t>(static_cast<int8_t>(call.read<uint8_t>(call.reg(a2) + 0x74))));
+    call.leave64(v1, static_cast<uint64_t>(static_cast<int8_t>(std::bit_cast<uint8_t>(as<GameData>(call.reg(a2) - 0x26a710)->fileStatus[29].lowByte))));
     call.leave(v1, call.reg(v1) << 2);
     call.leave(v1, call.reg(v1) + call.reg(a3));
     call.leave(v0, as<FileStatus>(call.reg(v1))->offset);
@@ -1931,7 +1931,7 @@ TMB_ROUTINE(0x1c2b18, "fileOnlyNgpFile__FPci", leaf, none)
     call.leave64(a1, call.reg64(v1) & 0x7full);
     call.leave(v0, 1);
     as<FileStatus>(call.reg(a2) + 0x3c)->offset = call.reg(a0);
-    call.write<uint8_t>(call.reg(a2) + 0x74, call.reg(v0));
+    as<GameData>(call.reg(a2) - 0x26a710)->fileStatus[29].lowByte = std::bit_cast<int8_t>(static_cast<uint8_t>(call.reg(v0)));
     as<FileStatus>(call.reg(a2) + 0x40)->offset = call.reg(v1);
     if (call.reg64(a1) == 0)
         goto done;
@@ -1973,14 +1973,14 @@ TMB_ROUTINE(0x1c2940, "fileAddTexFile__FPci", leaf, none)
     }
     call.leave(v1, 0x4a0000);
     call.leave(a2, call.reg(v1) - 0xbf0); // fileStatus
-    call.leave(v0, call.read<uint8_t>((call.reg(a2) + 0x38)));
+    call.leave(v0, std::bit_cast<uint8_t>(as<GameData>(call.reg(a2) - 0x26a710)->fileStatus[14].lowByte));
     call.leave(v1, call.reg(v0) << 24);
     call.leave(v0, call.reg(v0) + 1);
     call.leave(v1, static_cast<uint32_t>(static_cast<int32_t>(call.reg(v1)) >> 22));
-    call.write<uint8_t>(call.reg(a2) + 0x38, call.reg(v0));
+    as<GameData>(call.reg(a2) - 0x26a710)->fileStatus[14].lowByte = std::bit_cast<int8_t>(static_cast<uint8_t>(call.reg(v0)));
     call.leave(v1, call.reg(v1) + call.reg(a2));
     as<FileStatus>(call.reg(v1))->offset = call.reg(a0);
-    call.leave64(a0, static_cast<uint64_t>(static_cast<int8_t>(call.read<uint8_t>(call.reg(a2) + 0x38))));
+    call.leave64(a0, static_cast<uint64_t>(static_cast<int8_t>(std::bit_cast<uint8_t>(as<GameData>(call.reg(a2) - 0x26a710)->fileStatus[14].lowByte))));
     call.leave(v1, call.reg(a0) - 0x1);
     call.leave(v1, call.reg(v1) << 2);
     call.leave(a0, call.reg(a0) << 2);
@@ -1989,7 +1989,7 @@ TMB_ROUTINE(0x1c2940, "fileAddTexFile__FPci", leaf, none)
     call.leave(v0, as<FileStatus>(call.reg(v1))->offset);
     call.leave(v0, call.reg(v0) + call.reg(a1));
     as<FileStatus>(call.reg(a0))->offset = call.reg(v0);
-    call.leave64(v1, static_cast<uint64_t>(static_cast<int8_t>(call.read<uint8_t>(call.reg(a2) + 0x38))));
+    call.leave64(v1, static_cast<uint64_t>(static_cast<int8_t>(std::bit_cast<uint8_t>(as<GameData>(call.reg(a2) - 0x26a710)->fileStatus[14].lowByte))));
     call.leave(v1, call.reg(v1) << 2);
     call.leave(v1, call.reg(v1) + call.reg(a2));
     call.leave(a1, as<FileStatus>(call.reg(v1))->offset);
@@ -2002,7 +2002,7 @@ TMB_ROUTINE(0x1c2940, "fileAddTexFile__FPci", leaf, none)
     call.leave(v0, static_cast<uint32_t>(static_cast<int32_t>(call.reg(v0)) >> 24));
     call.leave(v0, call.reg(a1) + call.reg(v0));
     as<FileStatus>(call.reg(v1))->offset = call.reg(v0);
-    call.leave64(v1, static_cast<uint64_t>(static_cast<int8_t>(call.read<uint8_t>(call.reg(a2) + 0x38))));
+    call.leave64(v1, static_cast<uint64_t>(static_cast<int8_t>(std::bit_cast<uint8_t>(as<GameData>(call.reg(a2) - 0x26a710)->fileStatus[14].lowByte))));
     call.leave(v1, call.reg(v1) << 2);
     call.leave(v1, call.reg(v1) + call.reg(a2));
     call.leave(v0, as<FileStatus>(call.reg(v1))->offset);
@@ -2042,7 +2042,7 @@ TMB_ROUTINE(0x1c2b60, "fileOnlyTexFile__FPci", leaf, none)
     call.write<uint32_t>(call.reg(v1) - 0xbf0, call.reg(a0)); // fileStatus
     call.leave(v0, 1);
     call.leave64(a2, call.reg64(a1) & 0x7full);
-    call.write<uint8_t>(call.reg(a3) + 0x38, call.reg(v0));
+    as<GameData>(call.reg(a3) - 0x26a710)->fileStatus[14].lowByte = std::bit_cast<int8_t>(static_cast<uint8_t>(call.reg(v0)));
     as<FileStatus>(call.reg(a3) + 0x4)->offset = call.reg(a1);
     if (call.reg64(a2) == 0)
         goto done;
@@ -2084,15 +2084,15 @@ TMB_ROUTINE(0x1c29d8, "fileAddResFile__FPci", leaf, none)
     }
     call.leave(v0, 0x4a0000);
     call.leave(a2, call.reg(v0) - 0xbf0); // fileStatus
-    call.leave(v0, call.read<uint8_t>((call.reg(a2) + 0xb0)));
+    call.leave(v0, std::bit_cast<uint8_t>(as<GameData>(call.reg(a2) - 0x26a710)->fileStatus[44].lowByte));
     call.leave(a3, call.reg(a2) + 0x78);
     call.leave(v1, call.reg(v0) << 24);
     call.leave(v0, call.reg(v0) + 1);
     call.leave(v1, static_cast<uint32_t>(static_cast<int32_t>(call.reg(v1)) >> 22));
-    call.write<uint8_t>(call.reg(a2) + 0xb0, call.reg(v0));
+    as<GameData>(call.reg(a2) - 0x26a710)->fileStatus[44].lowByte = std::bit_cast<int8_t>(static_cast<uint8_t>(call.reg(v0)));
     call.leave(v1, call.reg(v1) + call.reg(a3));
     as<FileStatus>(call.reg(v1))->offset = call.reg(a0);
-    call.leave64(a0, static_cast<uint64_t>(static_cast<int8_t>(call.read<uint8_t>(call.reg(a2) + 0xb0))));
+    call.leave64(a0, static_cast<uint64_t>(static_cast<int8_t>(std::bit_cast<uint8_t>(as<GameData>(call.reg(a2) - 0x26a710)->fileStatus[44].lowByte))));
     call.leave(v1, call.reg(a0) - 0x1);
     call.leave(v1, call.reg(v1) << 2);
     call.leave(a0, call.reg(a0) << 2);
@@ -2101,7 +2101,7 @@ TMB_ROUTINE(0x1c29d8, "fileAddResFile__FPci", leaf, none)
     call.leave(v0, as<FileStatus>(call.reg(v1))->offset);
     call.leave(v0, call.reg(v0) + call.reg(a1));
     as<FileStatus>(call.reg(a0))->offset = call.reg(v0);
-    call.leave64(v1, static_cast<uint64_t>(static_cast<int8_t>(call.read<uint8_t>(call.reg(a2) + 0xb0))));
+    call.leave64(v1, static_cast<uint64_t>(static_cast<int8_t>(std::bit_cast<uint8_t>(as<GameData>(call.reg(a2) - 0x26a710)->fileStatus[44].lowByte))));
     call.leave(v1, call.reg(v1) << 2);
     call.leave(v1, call.reg(v1) + call.reg(a3));
     call.leave(a1, as<FileStatus>(call.reg(v1))->offset);
@@ -2114,7 +2114,7 @@ TMB_ROUTINE(0x1c29d8, "fileAddResFile__FPci", leaf, none)
     call.leave(v0, static_cast<uint32_t>(static_cast<int32_t>(call.reg(v0)) >> 24));
     call.leave(v0, call.reg(a1) + call.reg(v0));
     as<FileStatus>(call.reg(v1))->offset = call.reg(v0);
-    call.leave64(v1, static_cast<uint64_t>(static_cast<int8_t>(call.read<uint8_t>(call.reg(a2) + 0xb0))));
+    call.leave64(v1, static_cast<uint64_t>(static_cast<int8_t>(std::bit_cast<uint8_t>(as<GameData>(call.reg(a2) - 0x26a710)->fileStatus[44].lowByte))));
     call.leave(v1, call.reg(v1) << 2);
     call.leave(v1, call.reg(v1) + call.reg(a3));
     call.leave(v0, as<FileStatus>(call.reg(v1))->offset);
@@ -2154,7 +2154,7 @@ TMB_ROUTINE(0x1c2ba8, "fileOnlyResFile__FPci", leaf, none)
     call.leave64(a1, call.reg64(v1) & 0x7full);
     call.leave(v0, 1);
     as<FileStatus>(call.reg(a2) + 0x78)->offset = call.reg(a0);
-    call.write<uint8_t>(call.reg(a2) + 0xb0, call.reg(v0));
+    as<GameData>(call.reg(a2) - 0x26a710)->fileStatus[44].lowByte = std::bit_cast<int8_t>(static_cast<uint8_t>(call.reg(v0)));
     as<FileStatus>(call.reg(a2) + 0x7c)->offset = call.reg(v1);
     if (call.reg64(a1) == 0)
         goto done;

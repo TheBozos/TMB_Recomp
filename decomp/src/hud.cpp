@@ -1909,7 +1909,7 @@ edgeAngle:
     if (!bozo::fcond(ctx))
         goto angleWrapped;
     call.leave(at, 0x4e0000);
-    call.leave64(s0, call.read<uint64_t>(call.reg(at) + 0x6eb8));
+    call.leave64(s0, as<GameConst>(call.reg(at) + 0x4780)->dblAngleBound314);
     f[12] = f[21];
     if (call.callGuest(8, kFptodp, kWrapToDouble)) return;
 wrapToDouble:
@@ -1934,7 +1934,7 @@ angleWrapped:
     if (call.callGuest(8, kFptodp, kAngleToDouble1)) return;
 angleToDouble1:
     call.leave(at, 0x4e0000);
-    call.leave64(a1, call.read<uint64_t>(call.reg(at) + 0x6ec0));
+    call.leave64(a1, as<GameConst>(call.reg(at) + 0x4780)->dblAngleBound2355);
     call.move(a0, v0);
     if (call.callGuest(8, kDpcmp, kComparedUpTo2355)) return;
 comparedUpTo2355:
@@ -1947,7 +1947,7 @@ notArrow9a4:
     if (call.callGuest(8, kFptodp, kAngleToDouble2)) return;
 angleToDouble2:
     call.leave(at, 0x4e0000);
-    call.leave64(a1, call.read<uint64_t>(call.reg(at) + 0x6ec8));
+    call.leave64(a1, as<GameConst>(call.reg(at) + 0x4780)->dblAngleBound2355b);
     call.move(a0, v0);
     if (call.callGuest(8, kDpcmp, kComparedOver2355)) return;
 comparedOver2355:
@@ -1957,7 +1957,7 @@ comparedOver2355:
     if (call.callGuest(8, kFptodp, kAngleToDouble3)) return;
 angleToDouble3:
     call.leave(at, 0x4e0000);
-    call.leave64(a1, call.read<uint64_t>(call.reg(at) + 0x6ed0));
+    call.leave64(a1, as<GameConst>(call.reg(at) + 0x4780)->dblAngleBound3925);
     call.move(a0, v0);
     if (call.callGuest(8, kDpcmp, kComparedUpTo3925)) return;
 comparedUpTo3925:
@@ -1970,7 +1970,7 @@ notArrow9a0:
     if (call.callGuest(8, kFptodp, kAngleToDouble4)) return;
 angleToDouble4:
     call.leave(at, 0x4e0000);
-    call.leave64(a1, call.read<uint64_t>(call.reg(at) + 0x6ed8));
+    call.leave64(a1, as<GameConst>(call.reg(at) + 0x4780)->dblAngleBound3925b);
     call.move(a0, v0);
     if (call.callGuest(8, kDpcmp, kComparedOver3925)) return;
 comparedOver3925:
@@ -1983,7 +1983,7 @@ comparedOver3925:
     if (call.callGuest(8, kFptodp, kAngleToDouble5)) return;
 angleToDouble5:
     call.leave(at, 0x4e0000);
-    call.leave64(a1, call.read<uint64_t>(call.reg(at) + 0x6ee0));
+    call.leave64(a1, as<GameConst>(call.reg(at) + 0x4780)->dblAngleBound5495);
     call.move(a0, v0);
     if (call.callGuest(8, kDpcmp, kComparedUpTo5495)) return;
 comparedUpTo5495:
@@ -3676,7 +3676,7 @@ nUp:
     if (call.callGuest(8, kLitodp, kNUpDouble)) return;
 nUpDouble:
     call.leave(at, 0x4e0000);
-    call.leave64(a1, call.read<uint64_t>(call.reg(at) + 0x6d90));
+    call.leave64(a1, as<GameConst>(call.reg(at) + 0x4780)->dblDialStepA);
     call.move(a0, v0);
     if (call.callGuest(8, kDpmul, kNUpScaled)) return;
 nUpScaled:
@@ -3736,7 +3736,7 @@ nDown:
     if (call.callGuest(8, kLitodp, kNDownDouble)) return;
 nDownDouble:
     call.leave(at, 0x4e0000);
-    call.leave64(a1, call.read<uint64_t>(call.reg(at) + 0x6d98));
+    call.leave64(a1, as<GameConst>(call.reg(at) + 0x4780)->dblDialStepB);
     call.move(a0, v0);
     if (call.callGuest(8, kDpmul, kNDownScaled)) return;
 nDownScaled:
@@ -3755,7 +3755,7 @@ stepN:
      if (call.callGuest(8, kFptodp, kNStepDouble)) return;
 nStepDouble:
     call.leave(at, 0x4e0000);
-    call.leave64(a1, call.read<uint64_t>(call.reg(at) + 0x6da0));
+    call.leave64(a1, as<GameConst>(call.reg(at) + 0x4780)->dblCounter001);
     call.move(a0, v0);
     if (call.callGuest(8, kDpadd, kNStepAdded)) return;
 nStepAdded:
@@ -4143,7 +4143,7 @@ foursNotFromEights:
     if (call.callGuest(8, kLitodp, kFoursUpDouble)) return;
 foursUpDouble:
     call.leave(at, 0x4e0000);
-    call.leave64(a1, call.read<uint64_t>(call.reg(at) + 0x6e00));
+    call.leave64(a1, as<GameConst>(call.reg(at) + 0x4780)->dblDialStepC);
     call.move(a0, v0);
     if (call.callGuest(8, kDpmul, kFoursUpScaled)) return;
 foursUpScaled:
@@ -6188,8 +6188,8 @@ gotView:
     call.leave(v1, call.reg(v0) + 0x6ef0); // kOffsetA
     call.leave64(a2, as<GameConst>(call.reg(v0) + 0x4770)->laserOffsetBXY);
     call.leave64(a3, as<GameConst>(call.reg(v1) - 0x2780)->laserOffsetBZW);
-    call.leave64(v0, call.read<uint64_t>(call.reg(a0) + 0x6f00));
-    call.leave64(v1, call.read<uint64_t>(call.reg(a1) + 8));
+    call.leave64(v0, as<GameConst>(call.reg(a0) + 0x4780)->laserOffsetBXY);
+    call.leave64(v1, as<GameConst>(call.reg(a1) - 0x2780)->laserOffsetBZW);
     call.leave(t0, as<Hud>(call.reg(s4))->vehicle);
     call.write<uint64_t>(call.sp() + 0x70, call.reg64(a2));
     call.write<uint64_t>(call.sp() + 0x78, call.reg64(a3));
@@ -11087,17 +11087,17 @@ blipAlpha:
      if (call.callGuest(8, kFptodp, kAfterFptodp)) return;
 afterFptodp:
     call.leave(at, 0x4e0000);
-    call.leave64(a0, call.read<uint64_t>(call.reg(at) + 0x6e70));
+    call.leave64(a0, as<GameConst>(call.reg(at) + 0x4780)->dblRadar2000);
     call.move(a1, v0);
     if (call.callGuest(8, kDpsub, kAfterDpsub)) return;
 afterDpsub:
     call.leave(at, 0x4e0000);
-    call.leave64(a1, call.read<uint64_t>(call.reg(at) + 0x6e78));
+    call.leave64(a1, as<GameConst>(call.reg(at) + 0x4780)->dblRadar1400);
     call.move(a0, v0);
     if (call.callGuest(8, kDpdiv, kAfterDpdiv)) return;
 afterDpdiv:
     call.leave(at, 0x4e0000);
-    call.leave64(a1, call.read<uint64_t>(call.reg(at) + 0x6e80));
+    call.leave64(a1, as<GameConst>(call.reg(at) + 0x4780)->dblRadar198);
     call.move(a0, v0);
     if (call.callGuest(8, kDpmul, kAfterDpmul)) return;
 afterDpmul:

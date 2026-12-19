@@ -3,6 +3,7 @@
 #include "smalldata.h"
 using tmb::decomp::sdata;
 #include "tmb/decomp/routine.h"
+#include "records/TheGame.h"
 #include "records/HdResult.h"
 #include "records/FinalBoss.h"
 #include "records/Vehicle.h"
@@ -14,6 +15,7 @@ using tmb::decomp::sdata;
 
 namespace sym = tmb::decomp::symbols;
 using tmb::decomp::Call;
+using tmb::decomp::records::TheGame;
 using tmb::decomp::records::HdResult;
 using tmb::decomp::records::FinalBoss;
 using tmb::decomp::as;
@@ -186,7 +188,7 @@ TMB_ROUTINE(0x1117c0, "GetClosestPlayer__9FinalBoss", calls, none)
         call.move(s1, a0);
         call.leave(s2, 0);
         f[0] = call.read<uint32_t>(kFar);
-        call.leave(s3, call.read<uint32_t>(call.reg(v0) + 0x3db8));
+        call.leave(s3, as<TheGame>(call.reg(v0) - 0x1b0000)->playerCount);
         as<FinalBoss>(call.reg(s1))->closestPlayerDistance = f[0];
         if (static_cast<int32_t>(call.reg(s3)) <= 0)
             return finish();

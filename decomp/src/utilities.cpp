@@ -11,12 +11,14 @@ using tmb::decomp::records::LoadbarBuf;
 using tmb::decomp::sdata;
 #include "tmb/decomp/ps2float.h"
 #include "tmb/decomp/routine.h"
+#include "records/GameData.h"
 #include "tmb/decomp/lifted.h"
 #include "bozo/recomp.h"
 
 namespace sym = tmb::decomp::symbols;
 namespace ps2 = tmb::decomp::ps2;
 using tmb::decomp::Call;
+using tmb::decomp::records::GameData;
 
 // getLoadbarPacket()
 TMB_ROUTINE(0x1fc520, "getLoadbarPacket__Fv", leaf, v0)
@@ -1097,32 +1099,32 @@ tag:
         goto noFrame;
     call.leave(v1, call.reg(t4) + 0x10);
     call.leave(v0, 0x80);
-    call.write<uint32_t>(call.reg(v1) + 0xc, call.reg(v0));
+    as<GameData>(call.reg(v1) - 0x2aa140)->loadbarBuf[0].colorA = call.reg(v0);
     call.leave(t1, 0x13);
-    call.write<uint32_t>(call.reg(t4) + 0x10, call.reg(t1));
+    as<GameData>(call.reg(t4) - 0x2aa130)->loadbarBuf[0].colorR = call.reg(t1);
     call.leave(t3, 0x10);
     call.leave(t2, 6);
-    call.write<uint32_t>(call.reg(v1) + 8, call.reg(t3));
-    call.write<uint32_t>(call.reg(v1) + 4, call.reg(t2));
+    as<GameData>(call.reg(v1) - 0x2aa140)->loadbarBuf[0].colorB = call.reg(t3);
+    as<GameData>(call.reg(v1) - 0x2aa140)->loadbarBuf[0].colorG = call.reg(t2);
     call.leave(a3, call.reg(t4) + 0x20);
     call.leave(a1, call.reg(t7) + call.reg(s2));
-    call.write<uint32_t>(call.reg(a3) + 0xc, 0);
+    as<GameData>(call.reg(a3) - 0x2aa150)->loadbarBuf[0].barWidth = 0;
     call.leave(t0, 0xff0000);
     call.leave(a2, call.reg(t8) + call.reg(s1));
     call.leave(a1, call.reg(a1) << 4);
     call.leave(a0, call.reg(t4) + 0x30);
-    call.write<uint32_t>(call.reg(t4) + 0x30, call.reg(a1));
+    as<GameData>(call.reg(t4) - 0x2aa130)->loadbarBuf[0].corner1X = call.reg(a1);
     call.leave64(t0, call.reg64(t0) | 0xffffull);
     call.leave(a2, call.reg(a2) << 4);
-    call.write<uint32_t>(call.reg(a0) + 8, call.reg(t0));
-    call.write<uint32_t>(call.reg(a0) + 4, call.reg(a2));
+    as<GameData>(call.reg(a0) - 0x2aa160)->loadbarBuf[0].corner1Z = call.reg(t0);
+    as<GameData>(call.reg(a0) - 0x2aa160)->loadbarBuf[0].corner1Y = call.reg(a2);
     call.leave(t6, call.reg(t7) << 4);
-    call.write<uint32_t>(call.reg(a0) + 0xc, 0);
+    as<GameData>(call.reg(a0) - 0x2aa160)->loadbarBuf[0].corner1W = 0;
     call.leave(t5, call.reg(t8) << 4);
-    call.write<uint32_t>(call.reg(t4) + 0x20, call.reg(t6));
+    as<GameData>(call.reg(t4) - 0x2aa130)->loadbarBuf[0].corner0X = call.reg(t6);
     call.leave(s0, 4);
-    call.write<uint32_t>(call.reg(a3) + 4, call.reg(t5));
-    call.write<uint32_t>(call.reg(a3) + 8, call.reg(t0));
+    as<GameData>(call.reg(a3) - 0x2aa150)->loadbarBuf[0].corner0Y = call.reg(t5);
+    as<GameData>(call.reg(a3) - 0x2aa150)->loadbarBuf[0].corner0Z = call.reg(t0);
     goto bar;
 noFrame:
     call.leave(t6, call.reg(t7) << 4);

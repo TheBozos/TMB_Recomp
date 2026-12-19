@@ -9,12 +9,14 @@ using tmb::decomp::records::AttractPed;
 using tmb::decomp::as;
 using tmb::decomp::records::TheGame;
 #include "tmb/decomp/routine.h"
+#include "records/GameData.h"
 #include "bozo/recomp.h"
 
 #include <cstdint>
 
 namespace sym = tmb::decomp::symbols;
 using tmb::decomp::Call;
+using tmb::decomp::records::GameData;
 
 // _GLOBAL_$D$gShipHasDocked: the static destructor of gErrantLoopManager, a tail jump to
 // ErrantLoopManager::~ErrantLoopManager(&gErrantLoopManager, 2).
@@ -413,7 +415,7 @@ nextAccessorySlot:
         if (call.checkpoint(32, kNextAccessorySlot)) return;
         goto nextAccessorySlot;
     }
-    call.write<uint8_t>(call.reg(s4) + 0x1e1e, 0);
+    as<GameData>(call.reg(s4) - 0x12390)->corpseStrategy_s_accessoryPool[0].usedCount = 0;
     call.leave(v0, 0x5f);
     call.leave(v1, 0xffffffff);
 emptyLoop:

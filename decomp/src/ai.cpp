@@ -650,7 +650,7 @@ TMB_ROUTINE(0x1057f8, "aiUsingNonLOSWeapon__7Vehicle", leaf, v0)
         {
             call.leave(a0, 4);
             call.leave(v0, call.reg(v0) + 0x1b0000);
-            call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x3db0));
+            call.leave(v1, as<TheGame>(call.reg(v0) - 0x1b0000)->level);
             call.leave(a2, 1);
             bool check = call.reg64(v1) == 4;
             if (!check)
@@ -1599,7 +1599,7 @@ TMB_ROUTINE(0x106908, "aiUpdateBaitMode__7Vehicle", calls, none)
         call.leave(v1, 0x1a4);
         call.leave(a0, call.reg(a0) + 0x1b0000);
         call.leave(a2, 0x4ec);
-        call.leave(v0, call.read<uint32_t>(call.reg(a0) + 0x3db0));
+        call.leave(v0, as<TheGame>(call.reg(a0) - 0x1b0000)->level);
         call.leave(a1, call.read<uint32_t>(driver + 0x228));
         call.leave64(v0, call.reg64(v0) ^ 4);
         if (call.reg64(v0) == 0)

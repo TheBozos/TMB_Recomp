@@ -18,6 +18,7 @@ using tmb::decomp::records::terrainnode;
 using tmb::decomp::sdata;
 #include "tmb/decomp/ps2float.h"
 #include "tmb/decomp/routine.h"
+#include "records/GameData.h"
 #include "records/HdResult.h"
 #include "records/ColorUnionType.h"
 #include "records/BspResult.h"
@@ -27,6 +28,7 @@ using tmb::decomp::sdata;
 namespace sym = tmb::decomp::symbols;
 namespace ps2 = tmb::decomp::ps2;
 using tmb::decomp::Call;
+using tmb::decomp::records::GameData;
 using tmb::decomp::records::HdResult;
 using tmb::decomp::records::ColorUnionType;
 using tmb::decomp::records::BspResult;
@@ -729,7 +731,7 @@ TMB_ROUTINE(0x1f0b50, "terrainGetHATsmoothBilinear__Fv", calls, none)
     f[2] = bozo::fsub(ctx, f[2], f[6]);
     f[9] = call.read<uint32_t>(sym::gridPos + 8);
     f[1] = bozo::fsub(ctx, f[1], f[4]);
-    f[7] = call.read<uint32_t>(call.reg(v0) + 0x28);
+    f[7] = std::bit_cast<uint32_t>(as<terraincontext>(call.reg(v0))->scaleZ);
     f[0] = bozo::ps2f::fromInt(call.reg(a0));
     sdata->isChaikin = 0;
     f[2] = bozo::fmul(ctx, f[2], f[8]);
@@ -4897,8 +4899,8 @@ TMB_ROUTINE(0x1f0550, "terrainGetMaterial__FP8_fvectorT0P10_bspresultP14ColorUni
     f[4] = as<Limits>(call.reg(a0) - 0x8)->nodes[0].maxY;
     f[1] = bozo::fsub(ctx, f[1], f[2]);
     f[0] = as<Limits>(call.reg(s3) - 0x8)->nodes[0].maxY;
-    f[2] = call.read<uint32_t>(call.reg(a0) + 8);
-    f[3] = call.read<uint32_t>(call.reg(a0) + 0xc);
+    f[2] = as<GameData>(call.reg(a0) - 0x299590)->limits[0].nodes[0].minY;
+    f[3] = as<GameData>(call.reg(a0) - 0x299590)->limits[0].nodes[0].maxY;
     f[1] = bozo::fmul(ctx, f[1], f[4]);
     f[0] = bozo::fsub(ctx, f[0], f[2]);
     f[2] = bozo::ps2f::toInt(f[1]);
@@ -5623,16 +5625,16 @@ turned:
     f[21] = 0;
     call.leave(s1, sdata->collisionContext);
     f[1] = call.read<uint32_t>(call.reg(s0) - 0x5c70);
-    f[0] = call.read<uint32_t>(call.reg(s1) + 0x4c);
+    f[0] = std::bit_cast<uint32_t>(as<terraincontext>(call.reg(s1))->invTransX);
     f[2] = call.read<uint32_t>(call.reg(s4) + 4);
     f[20] = bozo::fadd(ctx, f[1], f[0]);
     call.write<uint32_t>(call.reg(s0) - 0x5c70, f[20]);
     bozo::fcompare(ctx, bozo::ps2f::lt(f[20], f[21]));
-    f[0] = call.read<uint32_t>(call.reg(s1) + 0x5c);
+    f[0] = std::bit_cast<uint32_t>(as<terraincontext>(call.reg(s1))->invTransY);
     f[2] = bozo::fadd(ctx, f[2], f[0]);
     call.write<uint32_t>(call.reg(s4) + 4, f[2]);
     f[0] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s3))->z);
-    f[1] = call.read<uint32_t>(call.reg(s1) + 0x2c);
+    f[1] = std::bit_cast<uint32_t>(as<terraincontext>(call.reg(s1))->transZ);
     f[0] = bozo::fsub(ctx, f[0], f[1]);
     call.write<uint32_t>(call.reg(s4) + 8, f[0]);
     if (bozo::fcond(ctx))
@@ -5667,7 +5669,7 @@ turned:
 cellOffset:
     call.leave64(v0, call.reg64(v0) << 32);
     call.leave64(v0, static_cast<uint64_t>(static_cast<int64_t>(call.reg64(v0)) >> 32));
-    call.leave(v1, call.read<uint32_t>(call.reg(s1) + 0x80));
+    call.leave(v1, as<terraincontext>(call.reg(s1))->cells);
     call.leave(v0, call.reg(v0) + call.reg(s0));
     call.leave(v0, call.reg(v0) << 3);
     call.leave(t0, call.reg(v1) + call.reg(v0));
@@ -5707,7 +5709,7 @@ cellOffset:
     call.write<uint32_t>(call.sp(), f[3]);
     call.write<uint32_t>(call.sp() + 4, f[1]);
     call.leave(v0, call.read<uint16_t>((call.reg(t0) + 2)));
-    call.leave(v1, call.read<uint32_t>(call.reg(s1) + 0x88));
+    call.leave(v1, as<terraincontext>(call.reg(s1))->bspList);
     call.leave(v0, call.reg(v0) << 2);
     call.leave(v0, call.reg(v0) + call.reg(v1));
     call.leave(a0, call.read<uint32_t>(call.reg(v0)));
@@ -5743,7 +5745,7 @@ heightCell:
     call.leave(a1, call.read<uint16_t>(call.reg(t0)));
     call.move(a2, a0);
     call.leave(a0, call.reg(a0) - call.reg(a1));
-    f[5] = call.read<uint32_t>(call.reg(s1) + 0x28);
+    f[5] = std::bit_cast<uint32_t>(as<terraincontext>(call.reg(s1))->scaleZ);
     call.leave(v0, call.reg(v0) << 3);
     f[0] = call.reg(a0);
     f[0] = bozo::ps2f::fromInt(f[0]);
@@ -5764,7 +5766,7 @@ lowerTriangle:
     }
     call.leave(a2, call.read<uint16_t>(call.reg(t0)));
     call.leave(v0, call.reg(v0) << 3);
-    f[6] = call.read<uint32_t>(call.reg(s1) + 0x28);
+    f[6] = std::bit_cast<uint32_t>(as<terraincontext>(call.reg(s1))->scaleZ);
     call.leave(v0, call.reg(v0) + call.reg(t0));
     call.move(v1, a2);
     call.leave(a1, call.read<uint16_t>(call.reg(v0)));
@@ -5803,7 +5805,7 @@ splitSum:
     call.leave(a3, call.read<uint16_t>((call.reg(t0) + 8)));
     f[3] = bozo::fsub(ctx, f[3], f[8]);
     call.leave(v0, call.reg(v0) << 3);
-    f[6] = call.read<uint32_t>(call.reg(s1) + 0x28);
+    f[6] = std::bit_cast<uint32_t>(as<terraincontext>(call.reg(s1))->scaleZ);
     call.leave(v0, call.reg(v0) + call.reg(t0));
     f[5] = call.read<uint32_t>(call.reg(s4) + 8);
     call.leave(v1, call.read<uint16_t>((call.reg(v0) + 8)));
@@ -5840,7 +5842,7 @@ nearTriangle:
     call.leave(a0, call.read<uint16_t>((call.reg(t0) + 8)));
     call.move(a2, a1);
     call.leave(v0, call.reg(v0) << 3);
-    f[5] = call.read<uint32_t>(call.reg(s1) + 0x28);
+    f[5] = std::bit_cast<uint32_t>(as<terraincontext>(call.reg(s1))->scaleZ);
     call.leave(a0, call.reg(a0) - call.reg(a1));
     call.leave(v0, call.reg(v0) + call.reg(t0));
     f[0] = call.reg(a0);
@@ -6220,7 +6222,7 @@ highest:
     call.leave(v0, 1);
     if (call.reg64(a0) != call.reg64(v0))
     {
-        f[0] = call.read<uint32_t>(call.reg(v1) + 4);
+        f[0] = as<GameData>(call.reg(v1) - 0x299590)->limits[0].nodes[0].maxX;
         goto widenMaxX;
     }
     call.write<uint32_t>(call.reg(s4) - 0x1d70, f[21]);
@@ -6240,7 +6242,7 @@ widenMaxX:
         call.leave(v1, call.reg(s4) - 0x1d70);
         goto widenMinY;
     }
-    call.write<uint32_t>(call.reg(v1) + 4, f[20]);
+    as<GameData>(call.reg(v1) - 0x299590)->limits[0].nodes[0].maxX = f[20];
 readMinY:
     call.leave(v1, call.reg(s4) - 0x1d70);
 widenMinY:
@@ -6257,7 +6259,7 @@ widenMinY:
         call.leave(v1, call.reg(s4) - 0x1d70);
         goto widenMaxY;
     }
-    call.write<uint32_t>(call.reg(v1) + 8, f[23]);
+    as<GameData>(call.reg(v1) - 0x299590)->limits[0].nodes[0].minY = f[23];
 readMaxY:
     call.leave(v1, call.reg(s4) - 0x1d70);
 widenMaxY:
@@ -6274,7 +6276,7 @@ widenMaxY:
         call.leave(v1, call.reg(s4) - 0x1d70);
         goto widenMinZ;
     }
-    call.write<uint32_t>(call.reg(v1) + 0xc, f[22]);
+    as<GameData>(call.reg(v1) - 0x299590)->limits[0].nodes[0].maxY = f[22];
 readMinZ:
     call.leave(v1, call.reg(s4) - 0x1d70);
 widenMinZ:
@@ -6291,7 +6293,7 @@ widenMinZ:
         call.leave(v1, call.reg(s4) - 0x1d70);
         goto widenMaxZ;
     }
-    call.write<uint32_t>(call.reg(v1) + 0x10, f[24]);
+    as<GameData>(call.reg(v1) - 0x299590)->limits[0].nodes[0].minZ = f[24];
 readMaxZ:
     call.leave(v1, call.reg(s4) - 0x1d70);
 widenMaxZ:
@@ -8854,7 +8856,7 @@ node:
 fromTurned:
     call.leave(v0, sdata->collisionContext);
     f[2] = call.read<uint32_t>(call.sp());
-    f[0] = call.read<uint32_t>(call.reg(v0) + 0x4c);
+    f[0] = std::bit_cast<uint32_t>(as<terraincontext>(call.reg(v0))->invTransX);
     call.leave(a0, call.reg(v0) + 0x40);
     f[1] = call.read<uint32_t>(call.sp() + 4);
     f[2] = bozo::fadd(ctx, f[2], f[0]);
@@ -8862,10 +8864,10 @@ fromTurned:
     call.leave(a1, call.read<uint32_t>(call.sp() + 0x16c));
     call.leave(a2, call.read<uint32_t>(call.sp() + 0x1c8));
     call.write<uint32_t>(call.sp(), f[2]);
-    f[0] = call.read<uint32_t>(call.reg(v0) + 0x5c);
+    f[0] = std::bit_cast<uint32_t>(as<terraincontext>(call.reg(v0))->invTransY);
     f[1] = bozo::fadd(ctx, f[1], f[0]);
     call.write<uint32_t>(call.sp() + 4, f[1]);
-    f[0] = call.read<uint32_t>(call.reg(v0) + 0x6c);
+    f[0] = std::bit_cast<uint32_t>(as<terraincontext>(call.reg(v0))->invTransZ);
     f[3] = bozo::fadd(ctx, f[3], f[0]);
     call.write<uint32_t>(call.sp() + 8, f[3]);
     if (call.callGuest(8, kMulVec, kToTurned)) return;
@@ -8873,17 +8875,17 @@ toTurned:
     call.leave(v0, sdata->collisionContext);
     call.move(a2, sp);
     f[2] = call.read<uint32_t>(call.sp() + 0x10);
-    f[0] = call.read<uint32_t>(call.reg(v0) + 0x4c);
+    f[0] = std::bit_cast<uint32_t>(as<terraincontext>(call.reg(v0))->invTransX);
     f[1] = call.read<uint32_t>(call.sp() + 0x14);
     f[2] = bozo::fadd(ctx, f[2], f[0]);
     f[3] = call.read<uint32_t>(call.sp() + 0x18);
     call.leave(a0, call.read<uint32_t>(call.sp() + 0x1cc));
     call.leave(a1, call.read<uint32_t>(call.sp() + 0x1c8));
     call.write<uint32_t>(call.sp() + 0x10, f[2]);
-    f[0] = call.read<uint32_t>(call.reg(v0) + 0x5c);
+    f[0] = std::bit_cast<uint32_t>(as<terraincontext>(call.reg(v0))->invTransY);
     f[1] = bozo::fadd(ctx, f[1], f[0]);
     call.write<uint32_t>(call.sp() + 0x14, f[1]);
-    f[0] = call.read<uint32_t>(call.reg(v0) + 0x6c);
+    f[0] = std::bit_cast<uint32_t>(as<terraincontext>(call.reg(v0))->invTransZ);
     f[3] = bozo::fadd(ctx, f[3], f[0]);
     call.write<uint32_t>(call.sp() + 0x18, f[3]);
     if (call.callGuest(8, kMathfSubVector, kDelta)) return;
@@ -8930,7 +8932,7 @@ cell:
     call.leave(t1, f[1]);
     f[4] = call.read<uint32_t>(call.sp() + 0x190);
     f[4] = bozo::ps2f::fromInt(f[4]);
-    call.leave(a1, call.read<uint32_t>(call.reg(a3) + 0x80));
+    call.leave(a1, as<terraincontext>(call.reg(a3))->cells);
     call.move(a0, v0);
     call.write<uint32_t>(call.sp() + 0x44, f[0]);
     call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(v1), call.reg(v0)));
@@ -8981,7 +8983,7 @@ corner11:
     call.leave(v1, call.read<uint16_t>((call.reg(a3) + 0x90)));
     f[0] = bozo::ps2f::toInt(f[2]);
     call.leave(a2, f[0]);
-    call.leave(a0, call.read<uint32_t>(call.reg(a3) + 0x80));
+    call.leave(a0, as<terraincontext>(call.reg(a3))->cells);
     call.write<uint32_t>(call.sp() + 0x50, f[4]);
     call.write<uint32_t>(call.sp() + 0x80, f[4]);
     call.leave64(a1, bozo::mult(ctx->hi, ctx->lo, call.reg(a2), call.reg(v1)));
@@ -9011,7 +9013,7 @@ maxH11:
     f[1] = f[0];
     call.leave(v0, call.read<uint16_t>((call.reg(a3) + 0x90)));
 corner01:
-    call.leave(a0, call.read<uint32_t>(call.reg(a3) + 0x80));
+    call.leave(a0, as<terraincontext>(call.reg(a3))->cells);
     call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(a2), call.reg(v0)));
     call.write<uint32_t>(call.sp() + 0x60, f[5]);
     call.write<uint32_t>(call.sp() + 0x64, f[2]);
@@ -9039,7 +9041,7 @@ cellKind:
     call.leave(v1, call.read<uint16_t>((call.reg(a3) + 0x90)));
     f[1] = bozo::ps2f::toInt(f[0]);
     call.leave(v0, f[1]);
-    call.leave(a1, call.read<uint32_t>(call.reg(a3) + 0x80));
+    call.leave(a1, as<terraincontext>(call.reg(a3))->cells);
     f[1] = call.read<uint32_t>(call.sp() + 0x30);
     call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(v0), call.reg(v1)));
     f[0] = bozo::ps2f::toInt(f[1]);
@@ -9072,7 +9074,7 @@ cellKind:
     call.write<uint32_t>(call.sp() + 0x114, f[1]);
     call.write<uint32_t>(call.sp() + 0x118, f[2]);
     call.leave(v0, call.read<uint16_t>((call.reg(s4) + 2)));
-    call.leave(v1, call.read<uint32_t>(call.reg(a3) + 0x88));
+    call.leave(v1, as<terraincontext>(call.reg(a3))->bspList);
     call.leave(v0, call.reg(v0) << 2);
     call.leave(v0, call.reg(v0) + call.reg(v1));
     call.leave(a0, call.read<uint32_t>(call.reg(v0)));
@@ -9571,17 +9573,17 @@ nearer:
 firstTurned:
     call.leave(v0, sdata->collisionContext);
     f[1] = call.read<uint32_t>(call.sp() + 0x110);
-    f[0] = call.read<uint32_t>(call.reg(v0) + 0xc);
+    f[0] = std::bit_cast<uint32_t>(as<terraincontext>(call.reg(v0))->transX);
     f[2] = call.read<uint32_t>(call.sp() + 0x114);
     f[1] = bozo::fadd(ctx, f[1], f[0]);
     f[3] = call.read<uint32_t>(call.sp() + 0x118);
     call.leave(a0, call.read<uint32_t>(call.sp() + 0x170));
     call.leave(a1, call.read<uint32_t>(call.sp() + 0x1c0));
     call.write<uint32_t>(call.sp() + 0x110, f[1]);
-    f[0] = call.read<uint32_t>(call.reg(v0) + 0x1c);
+    f[0] = std::bit_cast<uint32_t>(as<terraincontext>(call.reg(v0))->transY);
     f[2] = bozo::fadd(ctx, f[2], f[0]);
     call.write<uint32_t>(call.sp() + 0x114, f[2]);
-    f[0] = call.read<uint32_t>(call.reg(v0) + 0x2c);
+    f[0] = std::bit_cast<uint32_t>(as<terraincontext>(call.reg(v0))->transZ);
     f[3] = bozo::fadd(ctx, f[3], f[0]);
     call.write<uint32_t>(call.sp() + 0x118, f[3]);
     if (call.callGuest(8, kMathfCopyVector, kFirstPoint)) return;
@@ -9589,15 +9591,15 @@ firstPoint:
     call.leave(v0, sdata->collisionContext);
     call.move(a0, fp);
     call.move(a1, fp);
-    f[0] = call.read<uint32_t>(call.reg(v0) + 0x28);
+    f[0] = std::bit_cast<uint32_t>(as<terraincontext>(call.reg(v0))->scaleZ);
     f[0] = f[0] ^ 0x80000000;
     f[0] = bozo::fmul(ctx, f[0], f[23]);
     call.write<uint32_t>(call.sp() + 0xa0, f[0]);
-    f[1] = call.read<uint32_t>(call.reg(v0) + 0x28);
+    f[1] = std::bit_cast<uint32_t>(as<terraincontext>(call.reg(v0))->scaleZ);
     f[1] = f[1] ^ 0x80000000;
     f[1] = bozo::fmul(ctx, f[1], f[24]);
     call.write<uint32_t>(call.sp() + 0xa4, f[1]);
-    f[0] = call.read<uint32_t>(call.reg(v0));
+    f[0] = std::bit_cast<uint32_t>(as<terraincontext>(call.reg(v0))->m00);
     call.write<uint32_t>(call.sp() + 0xa8, f[0]);
     if (call.callGuest(8, kMathfNormalize, kFirstNormalized)) return;
 firstNormalized:
@@ -9620,17 +9622,17 @@ useSecond:
 secondTurned:
     call.leave(v0, sdata->collisionContext);
     f[1] = call.read<uint32_t>(call.sp() + 0x110);
-    f[0] = call.read<uint32_t>(call.reg(v0) + 0xc);
+    f[0] = std::bit_cast<uint32_t>(as<terraincontext>(call.reg(v0))->transX);
     f[2] = call.read<uint32_t>(call.sp() + 0x114);
     f[1] = bozo::fadd(ctx, f[1], f[0]);
     f[3] = call.read<uint32_t>(call.sp() + 0x118);
     call.leave(a0, call.read<uint32_t>(call.sp() + 0x170));
     call.leave(a1, call.read<uint32_t>(call.sp() + 0x1c0));
     call.write<uint32_t>(call.sp() + 0x110, f[1]);
-    f[0] = call.read<uint32_t>(call.reg(v0) + 0x1c);
+    f[0] = std::bit_cast<uint32_t>(as<terraincontext>(call.reg(v0))->transY);
     f[2] = bozo::fadd(ctx, f[2], f[0]);
     call.write<uint32_t>(call.sp() + 0x114, f[2]);
-    f[0] = call.read<uint32_t>(call.reg(v0) + 0x2c);
+    f[0] = std::bit_cast<uint32_t>(as<terraincontext>(call.reg(v0))->transZ);
     f[3] = bozo::fadd(ctx, f[3], f[0]);
     call.write<uint32_t>(call.sp() + 0x118, f[3]);
     if (call.callGuest(8, kMathfCopyVector, kSecondPoint)) return;
@@ -9638,15 +9640,15 @@ secondPoint:
     call.leave(v0, sdata->collisionContext);
     call.move(a0, s6);
     call.move(a1, s6);
-    f[0] = call.read<uint32_t>(call.reg(v0) + 0x28);
+    f[0] = std::bit_cast<uint32_t>(as<terraincontext>(call.reg(v0))->scaleZ);
     f[0] = f[0] ^ 0x80000000;
     f[0] = bozo::fmul(ctx, f[0], f[25]);
     call.write<uint32_t>(call.sp() + 0xc0, f[0]);
-    f[1] = call.read<uint32_t>(call.reg(v0) + 0x28);
+    f[1] = std::bit_cast<uint32_t>(as<terraincontext>(call.reg(v0))->scaleZ);
     f[1] = f[1] ^ 0x80000000;
     f[1] = bozo::fmul(ctx, f[1], f[22]);
     call.write<uint32_t>(call.sp() + 0xc4, f[1]);
-    f[0] = call.read<uint32_t>(call.reg(v0));
+    f[0] = std::bit_cast<uint32_t>(as<terraincontext>(call.reg(v0))->m00);
     call.write<uint32_t>(call.sp() + 0xc8, f[0]);
     if (call.callGuest(8, kMathfNormalize, kSecondNormalized)) return;
 secondNormalized:

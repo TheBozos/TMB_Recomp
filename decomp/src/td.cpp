@@ -17,12 +17,14 @@ using tmb::decomp::records::hierhead;
 #include <bit>
 using tmb::decomp::sdata;
 #include "tmb/decomp/routine.h"
+#include "records/GameBss.h"
 #include "records/hierlod.h"
 #include "records/animtransform.h"
 #include "bozo/recomp.h"
 
 namespace sym = tmb::decomp::symbols;
 using tmb::decomp::Call;
+using tmb::decomp::records::GameBss;
 using tmb::decomp::records::hierlod;
 using tmb::decomp::records::animtransform;
 
@@ -291,12 +293,12 @@ TMB_ROUTINE(0x1eef40, "tdLodNode__FP8_hierlodPP9_hierhead", calls, none)
     f[4] = std::bit_cast<uint32_t>(as<hierlod>(call.reg(a3))->centerX);
     f[3] = std::bit_cast<uint32_t>(as<hierlod>(call.reg(a3))->centerY);
     call.leave(sp, call.sp() - 0x10);
-    f[1] = call.read<uint32_t>(call.reg(v1) + 4);
+    f[1] = std::bit_cast<uint32_t>(as<GameBss>(call.reg(v1) - 0x24c4c0)->tdCurStack[0].pointY);
     call.leave(a2, 0);
     f[2] = call.read<uint32_t>(call.reg(v0) - 0x7b40);
     // tdCurStack;
     f[1] = bozo::fsub(ctx, f[1], f[3]);
-    f[0] = call.read<uint32_t>(call.reg(v1) + 8);
+    f[0] = std::bit_cast<uint32_t>(as<GameBss>(call.reg(v1) - 0x24c4c0)->tdCurStack[0].pointZ);
     f[2] = bozo::fsub(ctx, f[2], f[4]);
     call.leave(t0, as<hierlod>(call.reg(a3))->levelCount);
     f[4] = std::bit_cast<uint32_t>(as<hierlod>(call.reg(a3))->centerZ);

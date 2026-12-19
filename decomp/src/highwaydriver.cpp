@@ -3,6 +3,7 @@
 #include "symbols.h"
 #include "tmb/decomp/ps2float.h"
 #include "tmb/decomp/routine.h"
+#include "records/Waypoint.h"
 #include "records/HighwayDriver.h"
 #include "records/Highway.h"
 #include "records/Vehicle.h"
@@ -11,6 +12,7 @@
 namespace sym = tmb::decomp::symbols;
 namespace ps2 = tmb::decomp::ps2;
 using tmb::decomp::Call;
+using tmb::decomp::records::Waypoint;
 using tmb::decomp::records::HighwayDriver;
 using tmb::decomp::records::Highway;
 using tmb::decomp::as;
@@ -829,12 +831,12 @@ indexed:
     }
 row:
     call.leave(a3, as<HighwayDriver>(call.reg(s1))->highway);
-    call.leave(v0, call.read<uint32_t>(call.reg(a3) + 0x2448));
+    call.leave(v0, as<Highway>(call.reg(a3))->roadblockCount);
     call.leave64(a1, ctx->lo);
     call.move(t0, a3);
     if (static_cast<int64_t>(call.reg64(v0)) <= 0)
         goto noExits;
-    call.leave(v1, call.read<uint32_t>(call.reg(a3) + 0x244c));
+    call.leave(v1, as<Highway>(call.reg(a3))->roadblocks[0]);
     call.leave(v0, static_cast<int64_t>(call.reg64(a1)) < static_cast<int64_t>(call.reg64(v1)));
     call.leave(s3, call.sp() + 0xc);
     if (call.reg64(v0) == 0)
@@ -843,7 +845,7 @@ row:
     call.leave(v0, static_cast<int64_t>(call.reg64(a1)) < static_cast<int64_t>(call.reg64(v0)));
     if (call.reg64(v0) != 0)
     {
-        call.leave(v0, call.read<uint32_t>(call.reg(t0) + 0x2448));
+        call.leave(v0, as<Highway>(call.reg(t0))->roadblockCount);
         goto nextExit;
     }
     call.leave(v0, call.reg(v1) - 0x1);
@@ -855,7 +857,7 @@ row:
     as<HighwayDriver>(call.reg(s1))->state = 0;
     goto byState;
 exitRow:
-    call.leave(v0, call.read<uint32_t>(call.reg(t0) + 0x2448));
+    call.leave(v0, as<Highway>(call.reg(t0))->roadblockCount);
 nextExit:
     call.leave(a2, call.reg(a2) + 1);
     call.leave(v0, static_cast<int64_t>(call.reg64(a2)) < static_cast<int64_t>(call.reg64(v0)));
@@ -877,7 +879,7 @@ nextExit:
     call.leave(v0, static_cast<int64_t>(call.reg64(a1)) < static_cast<int64_t>(call.reg64(v0)));
     if (call.reg64(v0) != 0)
     {
-        call.leave(v0, call.read<uint32_t>(call.reg(t0) + 0x2448));
+        call.leave(v0, as<Highway>(call.reg(t0))->roadblockCount);
         if (call.checkpoint(32, kNextExit)) return;
         goto nextExit;
     }
@@ -938,7 +940,7 @@ changeClear:
     }
     call.leave(v0, as<HighwayDriver>(call.reg(s1))->highway);
     call.leave(a1, as<HighwayDriver>(call.reg(s1))->vehicle);
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x2440));
+    call.leave(a0, as<Highway>(call.reg(v0))->lanes);
     call.leave(v1, as<HighwayDriver>(call.reg(s1))->dodgeSide);
     f[1] = call.read<uint32_t>(call.reg(a1) + 0x2c4);
     call.leave(a0, call.reg(a0) << 4);
@@ -1072,7 +1074,7 @@ leftClear:
     }
     call.leave(v0, as<HighwayDriver>(call.reg(s1))->highway);
     call.leave(a0, as<HighwayDriver>(call.reg(s1))->waypoint);
-    call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x2440));
+    call.leave(v1, as<Highway>(call.reg(v0))->lanes);
     call.leave(a0, call.reg(a0) - 0x10);
     goto target;
 tryRight:
@@ -1086,7 +1088,7 @@ rightClear:
         goto checkEntering;
     call.leave(v0, as<HighwayDriver>(call.reg(s1))->highway);
     call.leave(a0, as<HighwayDriver>(call.reg(s1))->waypoint);
-    call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x2440));
+    call.leave(v1, as<Highway>(call.reg(v0))->lanes);
     call.leave(a0, call.reg(a0) + 0x10);
 target:
     call.leave(v1, call.reg(v1) << 4);
@@ -1326,8 +1328,8 @@ rowIndexed:
     }
 rows:
     call.leave(a2, as<HighwayDriver>(call.reg(s4))->highway);
-    call.leave(a1, call.read<uint32_t>(call.reg(a2) + 0x2440));
-    call.leave(v1, call.read<uint32_t>(call.reg(a2) + 0x2444));
+    call.leave(a1, as<Highway>(call.reg(a2))->lanes);
+    call.leave(v1, as<Highway>(call.reg(a2))->waypointCount);
     call.leave64(v0, ctx->lo);
     bozo::div(ctx->hi, ctx->lo, call.reg(v1), call.reg(a1));
     call.leave(s2, call.reg(v0) - call.reg(s2));
@@ -1361,7 +1363,7 @@ row:
     call.leave(s2, call.reg(s2) + 1);
     if (call.reg64(v0) != 0)
         goto notClear;
-    call.leave(v0, call.read<uint32_t>(call.reg(a1) + 0x2440));
+    call.leave(v0, as<Highway>(call.reg(a1))->lanes);
     call.leave(v1, static_cast<int64_t>(call.reg64(s3)) < static_cast<int64_t>(call.reg64(s2)));
     call.leave(v0, call.reg(v0) << 4);
     call.leave(a0, call.reg(a0) + call.reg(v0));
@@ -1468,7 +1470,7 @@ row:
     goto done;
 scan:
     call.leave(s2, call.reg(s1) - call.reg(s3));
-    call.leave(v0, call.read<uint32_t>(call.reg(v1) + 0x2440));
+    call.leave(v0, as<Highway>(call.reg(v1))->lanes);
     call.leave64(a1, bozo::mult(ctx->hi, ctx->lo, call.reg(a0), call.reg(v0)));
     call.leave(v0, call.reg(a1) + call.reg(s3));
     call.leave(v0, call.reg(v0) << 4);
@@ -1692,7 +1694,7 @@ TMB_ROUTINE(0x13a678, "getClosestVehicleInLane__13HighwayDriverRf", calls, none)
     call.leave(v0, as<HighwayDriver>(call.reg(a0))->waypoint);
     call.leave(t0, 0);
     call.leave(a2, as<HighwayDriver>(call.reg(a0))->cs);
-    call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0xc));
+    call.leave(v1, as<Waypoint>(call.reg(v0))->occupants);
     f[7] = call.read<uint32_t>(call.reg(a2) + 0x30);
     f[5] = call.read<uint32_t>(0x4f8128); // 999999.0f
     f[6] = call.read<uint32_t>(call.reg(a2) + 0x34);
@@ -1879,7 +1881,7 @@ rows:
     call.leave(v1, call.reg(v0) + 1);
     call.leave(a1, call.reg(v0) - 0x1);
     call.leave(v0, static_cast<int64_t>(call.reg64(v1)) < static_cast<int64_t>(call.reg64(a1)));
-    call.leave(t1, call.read<uint32_t>(call.reg(a3) + 0x2440));
+    call.leave(t1, as<Highway>(call.reg(a3))->lanes);
     if (call.reg64(v0) != 0)
         goto noRows;
     call.leave(t3, as<HighwayDriver>(call.reg(s1))->waypoint);
@@ -1901,7 +1903,7 @@ row:
         call.move(a1, a2);
         goto rowCounted;
     }
-    call.leave(v0, call.read<uint32_t>(call.reg(a3) + 0x2440));
+    call.leave(v0, as<Highway>(call.reg(a3))->lanes);
 lane:
     call.leave(v1, as<HighwayDriver>(call.reg(s1))->cs);
     call.leave64(t4, bozo::mult(ctx->hi, ctx->lo, call.reg(a1), call.reg(v0)));
@@ -1942,7 +1944,7 @@ laneCounted:
     }
     if (call.reg64(v0) != 0)
     {
-        call.leave(v0, call.read<uint32_t>(call.reg(a3) + 0x2440));
+        call.leave(v0, as<Highway>(call.reg(a3))->lanes);
         if (call.checkpoint(32, kLane)) return;
         goto lane;
     }

@@ -16,12 +16,14 @@ using tmb::decomp::records::TheGame;
 #include "smalldata.h"
 using tmb::decomp::sdata;
 #include "tmb/decomp/routine.h"
+#include "records/GameConst.h"
 #include "records/Vehicle.h"
 #include "tmb/decomp/lifted.h"
 #include "bozo/recomp.h"
 
 namespace sym = tmb::decomp::symbols;
 using tmb::decomp::Call;
+using tmb::decomp::records::GameConst;
 using tmb::decomp::records::Vehicle;
 
 // Shell::GetLevelName()
@@ -1440,7 +1442,7 @@ TMB_ROUTINE(0x162c28, "formatMovieFilename__5ShellPcPCcT2T2", calls, none)
     call.leave(t1, call.reg(v0) - 0x7f30);
     call.leave64(v1, tmb::decomp::lifted::ldl(call, (call.reg(t1) + 7), call.reg64(v1)));
     call.leave64(v1, tmb::decomp::lifted::ldr(call, call.reg(t1), call.reg64(v1)));
-    call.leave64(a3, static_cast<uint64_t>(static_cast<int8_t>(call.read<uint8_t>(call.reg(t1) + 8))));
+    call.leave64(a3, static_cast<uint64_t>(static_cast<int8_t>(as<GameConst>(call.reg(t1) - 0x3950)->movieFilenameFormat[8])));
     tmb::decomp::lifted::sdl(call, (call.sp() + 7), call.reg64(v1));
     tmb::decomp::lifted::sdr(call, call.sp(), call.reg64(v1));
     call.write<uint8_t>(call.sp() + 8, call.reg(a3));
@@ -4157,7 +4159,7 @@ TMB_ROUTINE(0x15ebc0, "RandomlySelectAI__5Shelliii", calls, none)
     tmb::decomp::lifted::sdr(call, (call.sp() + 0x28), call.reg64(a2));
     call.leave64(v1, tmb::decomp::lifted::ldl(call, (call.reg(t0) + 0x37), call.reg64(v1)));
     call.leave64(v1, tmb::decomp::lifted::ldr(call, (call.reg(t0) + 0x30), call.reg64(v1)));
-    call.leave(a0, call.read<uint32_t>(call.reg(t0) + 0x38));
+    call.leave(a0, as<GameConst>(call.reg(t0) - 0x3360)->aiCarIds[14]);
     tmb::decomp::lifted::sdl(call, (call.sp() + 0x37), call.reg64(v1));
     tmb::decomp::lifted::sdr(call, (call.sp() + 0x30), call.reg64(v1));
     call.write<uint32_t>(call.sp() + 0x38, call.reg(a0));

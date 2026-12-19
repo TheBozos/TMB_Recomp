@@ -19,6 +19,7 @@ using tmb::decomp::records::Vehicle;
 using tmb::decomp::sdata;
 #include "tmb/decomp/ps2float.h"
 #include "tmb/decomp/routine.h"
+#include "records/GameConst.h"
 #include "records/Pickups.h"
 #include "records/FVector.h"
 #include "tmb/decomp/lifted.h"
@@ -27,6 +28,7 @@ using tmb::decomp::sdata;
 namespace sym = tmb::decomp::symbols;
 namespace ps2 = tmb::decomp::ps2;
 using tmb::decomp::Call;
+using tmb::decomp::records::GameConst;
 using tmb::decomp::records::Pickups;
 using tmb::decomp::records::FVector;
 
@@ -2850,8 +2852,8 @@ TMB_ROUTINE(0x1553e0, "CreatePickup__7PickupsiP8_fvector", calls, none)
     call.move(s3, a1);
     call.move(s2, a2);
     call.move(s1, a0);
-    call.leave64(a1, call.read<uint64_t>(call.reg(v0) + 0x7640));
-    call.leave64(a3, call.read<uint64_t>(call.reg(v1) + 8));
+    call.leave64(a1, as<GameConst>(call.reg(v0) + 0x4780)->pickupAnglesXY);
+    call.leave64(a3, as<GameConst>(call.reg(v1) - 0x2ec0)->pickupAnglesZW);
     call.leave(v0, call.reg64(s3) < 0x11ull);
     call.write<uint64_t>(call.sp(), call.reg64(a1));
     call.write<uint64_t>(call.sp() + 8, call.reg64(a3));

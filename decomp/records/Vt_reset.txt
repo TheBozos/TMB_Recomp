@@ -1,0 +1,3 @@
+# Vt_reset: the game's _vt$5reset (0x20 bytes each); its fields from the census.
+size 20
+starts 4e78d8

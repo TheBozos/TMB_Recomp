@@ -1,6 +1,12 @@
 // TMB decompilation: junkyard, the straight-line routines (first written by tools/tmb_decomp_simple.py from the
 // lifted ones: reads and writes by name, the registers the original leaves at the end).
 #include "symbols.h"
+#include "records/GameData.h"
+#include "records/HierCsPool.h"
+#include "records/TunnelDoor.h"
+using tmb::decomp::records::GameData;
+using tmb::decomp::records::HierCsPool;
+using tmb::decomp::records::TunnelDoor;
 #include "records/hierhead.h"
 #include "records/hierobject.h"
 using tmb::decomp::records::hierhead;
@@ -382,9 +388,9 @@ afterHierCsAddToCsList:
     call.leave(a0, as<TheGame>(call.reg(v0) - 0x1b0000)->junkyardCs);
     call.leave(at, 0x42800000); // 64.0f
     f[14] = call.reg(at);
-    call.write<uint32_t>(call.reg(a0), call.reg(s1));
+    as<HierCsPool>(call.reg(a0))->u_0 = call.reg(s1);
     call.leave(v1, as<TheGame>(call.reg(v0) - 0x1b0000)->junkyardCs);
-    call.write<uint8_t>(call.reg(v1) + 0xc, call.reg(s2));
+    as<HierCsPool>(call.reg(v1))->u_c = call.reg(s2);
     call.leave(v0, sdata->game);
     call.leave(v0, call.reg(v0) + call.reg(s0));
     call.leave(a0, as<TheGame>(call.reg(v0) - 0x1b0000)->junkyardCs);
@@ -533,10 +539,10 @@ interpolate:
     call.leave(a3, 0x240000);
     call.leave(t0, 0x240000);
     call.leave(t1, 0x240000);
-    f[10] = call.read<uint32_t>(call.reg(t6));
-    f[9] = call.read<uint32_t>(call.reg(t7));
+    f[10] = as<GameData>(call.reg(t6) - 0x7eb4)->fogRedTable[1];
+    f[9] = as<GameData>(call.reg(t7) - 0x7f54)->fogGreenTable[1];
     call.leave(a2, call.reg(v1) + call.reg(a2));
-    f[8] = call.read<uint32_t>(call.reg(s0));
+    f[8] = as<GameData>(call.reg(s0) - 0x7ff4)->fogBlueTable[1];
     call.leave(a1, call.reg(v1) + call.reg(a1));
     call.leave(a3, call.reg(a3) - 0x3a90);
     // fogBurnSky0;
@@ -544,8 +550,8 @@ interpolate:
     // fogBurnSky1;
     call.leave(t1, call.reg(t1) - 0x3950);
     // fogBurnSky2;
-    f[23] = call.read<uint32_t>(call.reg(a2));
-    f[24] = call.read<uint32_t>(call.reg(a1));
+    f[23] = as<GameData>(call.reg(a2) - 0x7eb0)->fogRedTable[0];
+    f[24] = as<GameData>(call.reg(a1) - 0x7f50)->fogGreenTable[0];
     call.leave(t6, call.reg(v0) + call.reg(a3));
     call.leave(t7, call.reg(v0) + call.reg(t0));
     call.leave(s0, call.reg(v0) + call.reg(t1));
@@ -559,16 +565,16 @@ interpolate:
     call.leave(a2, 0x240000);
     call.leave(a1, 0x240000);
     call.leave(t5, 0x240000);
-    f[21] = call.read<uint32_t>(call.reg(a0));
+    f[21] = as<GameData>(call.reg(a0) - 0x7ff0)->fogBlueTable[0];
     call.leave(t2, call.reg(t2) - 0x38b0);
     // fogBurnSky3;
-    f[11] = call.read<uint32_t>(call.reg(a3));
+    f[11] = as<GameData>(call.reg(a3) - 0x7870)->fogBurnSky0[0];
     call.leave(t3, call.reg(t3) - 0x3810);
     // fogBurnSky4;
-    f[16] = call.read<uint32_t>(call.reg(t0));
+    f[16] = as<GameData>(call.reg(t0) - 0x7910)->fogBurnSky1[0];
     call.leave(t4, call.reg(t4) - 0x3770);
     // fogBurnSky5;
-    f[17] = call.read<uint32_t>(call.reg(t1));
+    f[17] = as<GameData>(call.reg(t1) - 0x79b0)->fogBurnSky2[0];
     call.leave(a2, call.reg(a2) - 0x3630);
     // minFogRangeTable;
     call.leave(a1, call.reg(a1) - 0x3590);
@@ -593,39 +599,39 @@ interpolate:
     call.leave(t4, call.reg(v1) + call.reg(t4));
     call.leave(t5, call.reg(v1) + call.reg(t5));
     f[0] = bozo::fmul(ctx, f[1], f[0]);
-    f[27] = call.read<uint32_t>(call.reg(a2));
+    f[27] = as<GameData>(call.reg(a2) - 0x7cd0)->minFogRangeTable[0];
     call.leave(v0, call.reg(v0) + call.reg(a0));
-    f[26] = call.read<uint32_t>(call.reg(a1));
+    f[26] = as<GameData>(call.reg(a1) - 0x7d70)->maxFogRangeTable[0];
     call.leave(v1, call.reg(v1) + call.reg(a0));
-    f[18] = call.read<uint32_t>(call.reg(t2));
+    f[18] = as<GameData>(call.reg(t2) - 0x7a50)->fogBurnSky3[0];
     f[10] = bozo::fsub(ctx, f[10], f[23]);
-    f[19] = call.read<uint32_t>(call.reg(t3));
+    f[19] = as<GameData>(call.reg(t3) - 0x7af0)->fogBurnSky4[0];
     f[9] = bozo::fsub(ctx, f[9], f[24]);
-    f[20] = call.read<uint32_t>(call.reg(t4));
+    f[20] = as<GameData>(call.reg(t4) - 0x7b90)->fogBurnSky5[0];
     f[8] = bozo::fsub(ctx, f[8], f[21]);
-    f[25] = call.read<uint32_t>(call.reg(t5));
+    f[25] = as<GameData>(call.reg(t5) - 0x7e10)->minRangeValTable[0];
     f[10] = bozo::fmul(ctx, f[0], f[10]);
-    f[7] = call.read<uint32_t>(call.reg(t6));
+    f[7] = as<GameData>(call.reg(t6) - 0x7874)->fogBurnSky0[1];
     f[9] = bozo::fmul(ctx, f[0], f[9]);
-    f[3] = call.read<uint32_t>(call.reg(t7));
+    f[3] = as<GameData>(call.reg(t7) - 0x7914)->fogBurnSky1[1];
     f[8] = bozo::fmul(ctx, f[0], f[8]);
-    f[4] = call.read<uint32_t>(call.reg(s0));
+    f[4] = as<GameData>(call.reg(s0) - 0x79b4)->fogBurnSky2[1];
     f[7] = bozo::fsub(ctx, f[7], f[11]);
-    f[5] = call.read<uint32_t>(call.reg(s1));
+    f[5] = as<GameData>(call.reg(s1) - 0x7a54)->fogBurnSky3[1];
     f[3] = bozo::fsub(ctx, f[3], f[16]);
-    f[6] = call.read<uint32_t>(call.reg(s2));
+    f[6] = as<GameData>(call.reg(s2) - 0x7af4)->fogBurnSky4[1];
     f[4] = bozo::fsub(ctx, f[4], f[17]);
-    f[2] = call.read<uint32_t>(call.reg(s3));
+    f[2] = as<GameData>(call.reg(s3) - 0x7b94)->fogBurnSky5[1];
     f[5] = bozo::fsub(ctx, f[5], f[18]);
-    f[12] = call.read<uint32_t>(call.reg(a3));
+    f[12] = as<GameData>(call.reg(a3) - 0x7cd4)->minFogRangeTable[1];
     f[6] = bozo::fsub(ctx, f[6], f[19]);
-    f[13] = call.read<uint32_t>(call.reg(t0));
+    f[13] = as<GameData>(call.reg(t0) - 0x7d74)->maxFogRangeTable[1];
     f[2] = bozo::fsub(ctx, f[2], f[20]);
-    f[14] = call.read<uint32_t>(call.reg(t1));
+    f[14] = as<GameData>(call.reg(t1) - 0x7e14)->minRangeValTable[1];
     f[12] = bozo::fsub(ctx, f[12], f[27]);
-    f[1] = call.read<uint32_t>(call.reg(v0));
+    f[1] = as<GameData>(call.reg(v0) - 0x7c34)->rainfallTable[1];
     f[13] = bozo::fsub(ctx, f[13], f[26]);
-    f[22] = call.read<uint32_t>(call.reg(v1));
+    f[22] = as<GameData>(call.reg(v1) - 0x7c30)->rainfallTable[0];
     f[14] = bozo::fsub(ctx, f[14], f[25]);
     f[7] = bozo::fmul(ctx, f[0], f[7]);
     call.leave(at, 0x45610000); // 3600.0f
@@ -677,7 +683,7 @@ afterParticleRainSetPrecipitation:
         goto noSkyObjects;
     call.leave(a3, 0x240000);
 skyObject:
-    call.leave(a0, call.read<uint32_t>(call.reg(a2)));
+    call.leave(a0, as<GameData>(call.reg(a2) - 0x80c0)->skyObjects[0]);
     call.leave(a1, call.reg(a1) - 0x1);
     call.leave(a2, call.reg(a2) + 4);
     call.leave64(v0, as<hierobject>(call.reg(a0))->word);
@@ -781,7 +787,7 @@ TMB_ROUTINE(0x1446d0, "JunkyardTunnelDoorUpdate__Fv", calls, none)
     call.leave(s1, 0x240000);
     call.leave(v0, call.reg(s1) - 0x3160);
     // tunnelDoor;
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x18));
+    call.leave(a0, as<TunnelDoor>(call.reg(v0) + 0x18)->u_0);
     call.leave(v1, call.reg64(a0) < 0x5ull);
     call.leave(v0, 0x4e0000);
     if (call.reg64(v1) == 0)
@@ -811,7 +817,7 @@ afterAnimationGetHandle1:
     if (call.callGuest(8, kAnimationGetHandle, kAfterAnimationGetHandle2)) return;
 afterAnimationGetHandle2:
     call.leave(v0, 1);
-    call.write<uint32_t>(call.reg(s0) + 0x18, call.reg(v0));
+    as<TunnelDoor>(call.reg(s0) + 0x18)->u_0 = call.reg(v0);
     goto afterPlayTunnelDoorCloseSound;
 closed:
     call.leave(s0, call.reg(s1) - 0x3160);
@@ -877,7 +883,7 @@ afterAnimationIsRunning2:
 afterPlayTunnelDoorCloseSound:
     call.leave(v0, call.reg(s1) - 0x3160);
 clearRequests:
-    call.write<uint16_t>(call.reg(v0) + 0x1e, 0);
+    as<TunnelDoor>(call.reg(v0) + 0x1c)->u_0Half2 = 0;
     call.write<uint16_t>(call.reg(v0) + 0x1c, 0);
     return finish();
 }

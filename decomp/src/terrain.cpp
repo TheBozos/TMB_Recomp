@@ -2,6 +2,8 @@
 // lifted ones: reads and writes by name, the registers the original leaves at the end) and the box tests written by
 // hand.
 #include "symbols.h"
+#include "records/Limits.h"
+using tmb::decomp::records::Limits;
 #include "records/Vehicle.h"
 using tmb::decomp::records::Vehicle;
 #include "records/TerrainCell.h"
@@ -4884,9 +4886,9 @@ TMB_ROUTINE(0x1f0550, "terrainGetMaterial__FP8_fvectorT0P10_bspresultP14ColorUni
     // limits;
     call.leave(a0, call.reg(v0) - 0x1d70);
     // limits;
-    f[4] = call.read<uint32_t>(call.reg(a0) + 4);
+    f[4] = as<Limits>(call.reg(a0) - 0x8)->u_c;
     f[1] = bozo::fsub(ctx, f[1], f[2]);
-    f[0] = call.read<uint32_t>(call.reg(s3) + 4);
+    f[0] = as<Limits>(call.reg(s3) - 0x8)->u_c;
     f[2] = call.read<uint32_t>(call.reg(a0) + 8);
     f[3] = call.read<uint32_t>(call.reg(a0) + 0xc);
     f[1] = bozo::fmul(ctx, f[1], f[4]);
@@ -6193,11 +6195,11 @@ highest:
     call.leave(v1, call.reg(s4) - 0x1d70);
     call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(a0), call.reg(v0)));
     call.leave(v0, call.reg(v0) + call.reg(v1));
-    call.write<uint32_t>(call.reg(v0), f[21]);
-    call.write<uint32_t>(call.reg(v0) + 4, f[20]);
-    call.write<uint32_t>(call.reg(v0) + 8, f[23]);
-    call.write<uint32_t>(call.reg(v0) + 0xc, f[22]);
-    call.write<uint32_t>(call.reg(v0) + 0x10, f[24]);
+    as<Limits>(call.reg(v0) - 0x68)->u_68 = f[21];
+    as<Limits>(call.reg(v0) - 0x68)->u_6c = f[20];
+    as<Limits>(call.reg(v0) - 0x68)->u_70 = f[23];
+    as<Limits>(call.reg(v0) - 0x68)->u_74 = f[22];
+    as<Limits>(call.reg(v0) - 0x68)->u_78 = f[24];
     call.write<uint32_t>(call.reg(v0) + 0x14, f[1]);
     call.write<uint32_t>(call.reg(v0) + 0x18, call.reg(s2));
     f[0] = call.read<uint32_t>(call.reg(s4) - 0x1d70);
@@ -6597,7 +6599,7 @@ bspNormal:
     call.leave(v1, call.read<uint8_t>((call.sp() + 0x13e)));
     call.move(a1, s3);
     call.write<uint8_t>(call.reg(s7) + 0x30, call.reg(a0));
-    call.write<uint8_t>(call.reg(s7) + 0x32, call.reg(v0));
+    as<Limits>(call.reg(s7) - 0x81)->u_b0Byte3 = call.reg(v0);
     call.move(a0, s7);
     call.write<uint8_t>(call.reg(s7) + 0x33, call.reg(v1));
     if (call.callGuest(8, kMathfCopyVector, kResPoint)) return;

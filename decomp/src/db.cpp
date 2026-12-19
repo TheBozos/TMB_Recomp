@@ -1,5 +1,7 @@
 // TMB decompilation: db. Written by hand from the lifted routines; the rest stays lifted.
 #include "symbols.h"
+#include "records/HierCsPool.h"
+using tmb::decomp::records::HierCsPool;
 #include "records/HierHeadRef.h"
 #include "records/NgpFile.h"
 #include "records/hierhead.h"
@@ -47,7 +49,7 @@ TMB_ROUTINE(0x11ffb8, "dbGetCSForModel__FP9_hierhead", calls, none)
         if (call.reg64(s0) == 0)
             break;
         call.move(a1, s1);
-        call.write<uint8_t>(call.reg(s0) + 0xc, 1);
+        as<HierCsPool>(call.reg(s0))->u_c = 1;
         call.move(a0, s0);
         if (call.callGuest(8, kHierSetCsEpNode, kNodeSet))
             return;

@@ -1,6 +1,12 @@
 // TMB decompilation: hud, the straight-line routines (first written by tools/tmb_decomp_simple.py from the
 // lifted ones: reads and writes by name, the registers the original leaves at the end).
 #include "symbols.h"
+#include "records/GameBss.h"
+#include "records/GameConst.h"
+#include "records/HierCsPool.h"
+using tmb::decomp::records::GameBss;
+using tmb::decomp::records::GameConst;
+using tmb::decomp::records::HierCsPool;
 #include "records/Launcher.h"
 using tmb::decomp::records::Launcher;
 #include "records/Vu1ObjData.h"
@@ -1807,10 +1813,10 @@ TMB_ROUTINE(0x1402a0, "AddRadarSignal__3HudiP8_fvector9_bliptypef", calls, none)
         goto printed;
     call.leave(v1, as<Hud>(call.reg(s1))->vehicle);
     call.leave(v0, as<Vehicle>(call.reg(v1))->vehicleKind);
-    f[4] = call.read<uint32_t>(call.reg(s2));
+    f[4] = as<Vehicle>(call.reg(s2) - 0x1d4)->positionWord4;
     if (call.reg64(s5) != call.reg64(v0))
         goto otherVehicle;
-    f[0] = call.read<uint32_t>(call.reg(v1) + 0x1d0);
+    f[0] = as<Vehicle>(call.reg(v1) - 0x4)->positionWord4;
     bozo::fcompare(ctx, bozo::ps2f::eq(f[0], f[4]));
     f[3] = call.read<uint32_t>(call.reg(s2) + 4);
     if (!bozo::fcond(ctx))
@@ -1823,7 +1829,7 @@ TMB_ROUTINE(0x1402a0, "AddRadarSignal__3HudiP8_fvector9_bliptypef", calls, none)
     f[1] = call.read<uint32_t>(call.reg(v1) + 0x1d0);
     goto relative;
 otherVehicle:
-    f[3] = call.read<uint32_t>(call.reg(s2) + 4);
+    f[3] = as<Vehicle>(call.reg(s2) - 0x1cc)->positionWord;
 relativeFromY:
     f[1] = call.read<uint32_t>(call.reg(v1) + 0x1d0);
 relative:
@@ -2605,7 +2611,7 @@ icon5Not11:
         call.leave(v1, call.read<uint32_t>(call.reg(t3) + 0x980));
         goto showIcon2;
     }
-    call.leave(v1, call.read<uint32_t>(call.reg(t3) + 0x97c));
+    call.leave(v1, as<Hud>(call.reg(t3) + 0x20)->weaponIcon[0]);
 showIcon2:
     call.leave(v0, 2);
     call.write<uint8_t>(call.reg(v1) + 8, call.reg(v0));
@@ -6178,8 +6184,8 @@ gotView:
     call.leave(v0, 0x4e0000);
     call.leave(a1, call.reg(a0) + 0x6f00); // kOffsetB
     call.leave(v1, call.reg(v0) + 0x6ef0); // kOffsetA
-    call.leave64(a2, call.read<uint64_t>(call.reg(v0) + 0x6ef0));
-    call.leave64(a3, call.read<uint64_t>(call.reg(v1) + 8));
+    call.leave64(a2, as<GameConst>(call.reg(v0) + 0x4770)->u_2780);
+    call.leave64(a3, as<GameConst>(call.reg(v1) - 0x2780)->u_2788);
     call.leave64(v0, call.read<uint64_t>(call.reg(a0) + 0x6f00));
     call.leave64(v1, call.read<uint64_t>(call.reg(a1) + 8));
     call.leave(t0, as<Hud>(call.reg(s4))->vehicle);
@@ -6209,7 +6215,7 @@ startSet:
     call.move(a0, s3);
     call.leave(v1, as<Vehicle>(call.reg(v0))->cs);
     f[0] = as<Vehicle>(call.reg(v0))->turretAngleX;
-    f[1] = call.read<uint32_t>(call.reg(v1) + 0x60);
+    f[1] = as<HierCsPool>(call.reg(v1) - 0x8)->u_60Word8;
     f[0] = bozo::fadd(ctx, f[0], f[1]);
     call.write<uint32_t>(call.sp() + 0x20, f[0]);
     f[0] = call.read<uint32_t>(call.reg(v1) + 0x64);
@@ -8260,7 +8266,7 @@ afterViewIsRearView:
         goto place;
     call.leave(a1, 0x240000);
     call.leave(v0, call.read<uint32_t>(call.reg(v1) - 0x3aa8));
-    call.write<uint8_t>(call.reg(v0) + 0xc, 0);
+    as<HierCsPool>(call.reg(v0))->u_c = 0;
     call.leave(v1, call.read<uint32_t>(call.reg(a1) - 0x3ab8)); // hudRadarCS
     call.write<uint8_t>(call.reg(v1) + 0xc, 0);
     if (static_cast<int64_t>(call.reg64(players)) <= 0)
@@ -9220,11 +9226,11 @@ started:
     call.leave(a2, 0x42);
     call.leave(a3, 0x30000);
     call.leave(t0, 0x47);
-    call.write<uint64_t>(call.reg(s0) + 0x10, call.reg64(v0));
+    as<GameBss>(call.reg(s0) - 0x638)->packetBuf[3] = call.reg64(v0);
     call.move(a0, view);
-    call.write<uint64_t>(call.reg(s0) + 0x18, call.reg64(v1));
-    call.write<uint64_t>(call.reg(s0) + 0x20, call.reg64(a1));
-    call.write<uint64_t>(call.reg(s0) + 0x28, call.reg64(a2));
+    as<GameBss>(call.reg(s0) - 0x640)->packetBuf[5] = call.reg64(v1);
+    as<GameBss>(call.reg(s0) - 0x640)->packetBuf[6] = call.reg64(a1);
+    as<GameBss>(call.reg(s0) - 0x640)->packetBuf[7] = call.reg64(a2);
     call.write<uint64_t>(call.reg(s0) + 0x30, call.reg64(a3));
     call.write<uint64_t>(call.reg(s0) + 0x38, call.reg64(t0));
     if (call.callGuest(8, kViewIsRearViewSmall, kSmallRearKnown2)) return;
@@ -11013,7 +11019,7 @@ blipVisible:
         goto nextBlip;
     call.leave(a0, as<Hud>(call.reg(s1))->vehicle);
     f[1] = call.read<uint32_t>(call.reg(s0) + 0x1d0);
-    f[0] = call.read<uint32_t>(call.reg(a0) + 0x1d0);
+    f[0] = as<Vehicle>(call.reg(a0) - 0x8)->positionWord8;
     call.leave(v0, as<Vehicle>(call.reg(s0))->vehicleKind);
     f[0] = bozo::fsub(ctx, f[0], f[1]);
     call.write<uint32_t>(call.sp() + 0x10, f[0]);
@@ -11458,7 +11464,7 @@ barOffscreenTest:
     }
     call.leave(a1, as<Hud>(call.reg(s1))->vehicle);
     f[1] = call.read<uint32_t>(call.reg(s0) + 0x1d0);
-    f[0] = call.read<uint32_t>(call.reg(a1) + 0x1d0);
+    f[0] = as<Vehicle>(call.reg(a1) - 0x8)->positionWord8;
     call.leave(a2, as<Vehicle>(call.reg(s0))->vehicleKind);
     f[0] = bozo::fsub(ctx, f[0], f[1]);
     call.write<uint32_t>(call.sp() + 0x10, f[0]);

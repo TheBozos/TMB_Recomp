@@ -31,28 +31,112 @@ namespace tmb::decomp::records
         uint32_t prevOrientationR2Y;             // +0x34 (float) last frame orientation matrix at +0x10 (tireUpdateCarRotation copies +0xd0 here; tireCalcLastRotChange)
         uint32_t prevOrientationR2Z;             // +0x38 (float) last frame orientation matrix at +0x10 (tireUpdateCarRotation copies +0xd0 here; tireCalcLastRotChange)
         uint8_t pad3[0x94];
-        uint8_t orientationRight[16];            // +0xd0 orientation matrix +0xd0 row 0 (vehicleUpdatePosition, mathfMulVec)
-        uint8_t orientationForward[16];          // +0xe0 orientation row 1, the facing (collisComputeReflection, vehicleInitRollOver)
-        uint8_t orientationUp[16];               // +0xf0 orientation row 2, up (+0xf8 < 0 upside down in vehicleUpdateRoll)
-        uint8_t orientationRow3[16];             // +0x100 orientation row 3 (vehicleUpdatePosition stores 4 quads)
+        union
+        {
+            uint8_t orientationRight[16];        // +0xd0 orientation matrix +0xd0 row 0 (vehicleUpdatePosition, mathfMulVec)
+            struct
+            {
+                uint32_t orientationRightWord;   // +0xd0 its bytes +0..+3 read alone
+                uint32_t orientationRightWord4;  // +0xd4 its bytes +4..+7 read alone
+                uint32_t orientationRightWord8;  // +0xd8 its bytes +8..+11 read alone
+                uint32_t orientationRightWord12; // +0xdc its bytes +12..+15 read alone
+            };
+        };
+        union
+        {
+            uint8_t orientationForward[16];      // +0xe0 orientation row 1, the facing (collisComputeReflection, vehicleInitRollOver)
+            struct
+            {
+                uint32_t orientationForwardWord; // +0xe0 its bytes +0..+3 read alone
+                uint32_t orientationForwardWord4; // +0xe4 its bytes +4..+7 read alone
+                uint32_t orientationForwardWord8; // +0xe8 its bytes +8..+11 read alone
+                uint32_t orientationForwardWord12; // +0xec its bytes +12..+15 read alone
+            };
+        };
+        union
+        {
+            uint8_t orientationUp[16];           // +0xf0 orientation row 2, up (+0xf8 < 0 upside down in vehicleUpdateRoll)
+            struct
+            {
+                uint32_t orientationUpWord;      // +0xf0 its bytes +0..+3 read alone
+                uint32_t orientationUpWord4;     // +0xf4 its bytes +4..+7 read alone
+                uint32_t orientationUpWord8;     // +0xf8 its bytes +8..+11 read alone
+                uint32_t orientationUpWord12;    // +0xfc its bytes +12..+15 read alone
+            };
+        };
+        union
+        {
+            uint8_t orientationRow3[16];         // +0x100 orientation row 3 (vehicleUpdatePosition stores 4 quads)
+            struct
+            {
+                uint32_t orientationRow3Word;    // +0x100 its bytes +0..+3 read alone
+                uint32_t orientationRow3Word4;   // +0x104 its bytes +4..+7 read alone
+                uint32_t orientationRow3Word8;   // +0x108 its bytes +8..+11 read alone
+                uint32_t orientationRow3Word12;  // +0x10c its bytes +12..+15 read alone
+            };
+        };
         uint8_t pad4[0x80];
         uint8_t driveRight[16];                  // +0x190 drive matrix +0x190 row 0 (vehicleUpdatePosition, drift)
-        uint8_t driveForward[16];                // +0x1a0 drive matrix row 1, direction of travel (mathfRotationFromVector -> +0x220, DispatchHit dir)
+        union
+        {
+            uint8_t driveForward[16];            // +0x1a0 drive matrix row 1, direction of travel (mathfRotationFromVector -> +0x220, DispatchHit dir)
+            struct
+            {
+                uint32_t driveForwardWord;       // +0x1a0 its bytes +0..+3 read alone
+                uint32_t driveForwardWord4;      // +0x1a4 its bytes +4..+7 read alone
+                uint32_t driveForwardWord8;      // +0x1a8 its bytes +8..+11 read alone
+            };
+        };
         uint8_t driveUp[16];                     // +0x1b0 drive matrix row 2
         uint8_t driveRow3[16];                   // +0x1c0 drive matrix row 3
-        uint8_t position[16];                    // +0x1d0 world position (x +0x1d0, y +0x1d4, z +0x1d8)
+        union
+        {
+            uint8_t position[16];                // +0x1d0 world position (x +0x1d0, y +0x1d4, z +0x1d8)
+            struct
+            {
+                uint32_t positionWord;           // +0x1d0 its bytes +0..+3 read alone
+                uint32_t positionWord4;          // +0x1d4 its bytes +4..+7 read alone
+                uint32_t positionWord8;          // +0x1d8 its bytes +8..+11 read alone
+            };
+        };
         uint32_t velocityX;                      // +0x1e0 (float) travel this frame = position - last position (vehicleUpdatePosition)
         uint32_t velocityY;                      // +0x1e4 (float) travel y
         uint32_t velocityZ;                      // +0x1e8 (float) travel z (tireUpdateCarHeight eases +0x1ed0 toward it)
         uint8_t pad5[0x4];
-        uint8_t angularStep[16];                 // +0x1f0 per-frame rotation: x pitch rate, +0x1f4 roll rate, +0x1f8 yaw rate (vehicleUpdateTurn/Pitch)
+        union
+        {
+            uint8_t angularStep[16];             // +0x1f0 per-frame rotation: x pitch rate, +0x1f4 roll rate, +0x1f8 yaw rate (vehicleUpdateTurn/Pitch)
+            struct
+            {
+                uint32_t angularStepWord;        // +0x1f0 its bytes +0..+3 read alone
+                uint32_t angularStepWord4;       // +0x1f4 its bytes +4..+7 read alone
+                uint32_t angularStepWord8;       // +0x1f8 its bytes +8..+11 read alone
+            };
+        };
         uint8_t pad6[0x10];
         uint32_t rollRateX;                      // +0x210 (float) roll-over spin rate x, copied from +0x1f0 in vehicleInitRollOver (vehicleUpdateRollingCar)
         uint32_t rollRateY;                      // +0x214 (float) roll-over spin rate y
         uint32_t rollRateZ;                      // +0x218 (float) roll-over spin rate z
         uint8_t pad7[0x4];
-        uint8_t driveAngles[16];                 // +0x220 drive angles (RPH) for the drive matrix +0x190
-        uint8_t turnStepAngles[16];              // +0x230 summed angular step of the frame (vehicleUpdatePosition, drift turn)
+        union
+        {
+            uint8_t driveAngles[16];             // +0x220 drive angles (RPH) for the drive matrix +0x190
+            struct
+            {
+                uint32_t driveAnglesWord;        // +0x220 its bytes +0..+3 read alone
+                uint32_t driveAnglesWord4;       // +0x224 its bytes +4..+7 read alone
+                uint32_t driveAnglesWord8;       // +0x228 its bytes +8..+11 read alone
+            };
+        };
+        union
+        {
+            uint8_t turnStepAngles[16];          // +0x230 summed angular step of the frame (vehicleUpdatePosition, drift turn)
+            struct
+            {
+                uint8_t vpad0[0x8];
+                uint32_t turnStepAnglesWord8;    // +0x238 its bytes +8..+11 read alone
+            };
+        };
         uint8_t pad8[0x10];
         uint8_t lastPosition[16];                // +0x250 position before the move (vehicleUpdatePosition)
         uint32_t testPositionX;                  // +0x260 (float) collision test position (hdCsTest), copied from +0x1d0
@@ -176,15 +260,51 @@ namespace tmb::decomp::records
         uint8_t dead;                            // +0x475 dead (vehicleBlowUpCar, vehicleResetStrength)
         uint8_t blowUpPending;                   // +0x476 pending blow-up (vehicleUpdate)
         uint8_t inWater;                         // +0x477 died in water: splash (vehicleUpdateDeathSequence)
-        uint64_t flags478;                       // +0x478 bytes: +0x478 death done, +0x479 POV toggle, +0x47a stick steer, +0x47b brake double tap, +0x47c reversing, +0x47d drift starting, +0x47e jumping, +0x47f can jump
-        uint16_t caughtInTrap;                   // +0x480 held by a clapper (Clappers::ClapperUpdate); blocks combos and collision reaction
+        union
+        {
+            uint64_t flags478;                   // +0x478 bytes: +0x478 death done, +0x479 POV toggle, +0x47a stick steer, +0x47b brake double tap, +0x47c reversing, +0x47d drift starting, +0x47e jumping, +0x47f can jump
+            struct
+            {
+                uint8_t flags478Byte;            // +0x478 its bytes +0..+0 read alone
+                uint8_t flags478Byte1;           // +0x479 its bytes +1..+1 read alone
+                uint8_t flags478Byte2;           // +0x47a its bytes +2..+2 read alone
+                uint8_t flags478Byte3;           // +0x47b its bytes +3..+3 read alone
+                uint8_t flags478Byte4;           // +0x47c its bytes +4..+4 read alone
+                uint8_t flags478Byte5;           // +0x47d its bytes +5..+5 read alone
+                uint8_t flags478Byte6;           // +0x47e its bytes +6..+6 read alone
+                uint8_t flags478Byte7;           // +0x47f its bytes +7..+7 read alone
+            };
+        };
+        union
+        {
+            uint16_t caughtInTrap;               // +0x480 held by a clapper (Clappers::ClapperUpdate); blocks combos and collision reaction
+            struct
+            {
+                int8_t caughtInTrapByte;         // +0x480 its bytes +0..+0 read alone
+                uint8_t caughtInTrapByte1;       // +0x481 its bytes +1..+1 read alone
+            };
+        };
         uint8_t skidMarkLaid;                    // +0x482 a skid mark laid last frame (skidmarkUpdateVehicleSkidmarks)
         uint8_t frozen;                          // +0x483 frozen (vehicleUpdateAnimations, vehicleUpdateFrozenPlayer)
         int8_t shieldUp;                         // +0x484 shield up (vehicleUpdateShields)
         int8_t onFire;                           // +0x485 burning (SetCarOnFire, vehicleUpdateFires)
         uint8_t pad22[0x1];
         uint8_t cloaked;                         // +0x487 cloaked (vehicleUpdateCloaking)
-        uint64_t flags488;                       // +0x488 bytes: +0x489/+0x48a/+0x48c/+0x48d/+0x48e cheat toggles (combos; 0x489 god mode), +0x48b vulnerable, +0x48f peeling out
+        union
+        {
+            uint64_t flags488;                   // +0x488 bytes: +0x489/+0x48a/+0x48c/+0x48d/+0x48e cheat toggles (combos; 0x489 god mode), +0x48b vulnerable, +0x48f peeling out
+            struct
+            {
+                uint8_t vpad1[0x1];
+                uint8_t flags488Byte1;           // +0x489 its bytes +1..+1 read alone
+                uint8_t flags488Byte2;           // +0x48a its bytes +2..+2 read alone
+                uint8_t flags488Byte3;           // +0x48b its bytes +3..+3 read alone
+                uint8_t flags488Byte4;           // +0x48c its bytes +4..+4 read alone
+                uint8_t flags488Byte5;           // +0x48d its bytes +5..+5 read alone
+                uint8_t flags488Byte6;           // +0x48e its bytes +6..+6 read alone
+                uint8_t flags488Byte7;           // +0x48f its bytes +7..+7 read alone
+            };
+        };
         uint8_t rolledOver;                      // +0x490 rolling over (vehicleInitRollOver, vehicleUpdateRoll)
         uint8_t steering;                        // +0x491 a steering byte set (vehicleUpdateTurn)
         uint8_t counterSteer;                    // +0x492 steering against the drift vector (vehicleUpdateTurn)
@@ -218,8 +338,36 @@ namespace tmb::decomp::records
         uint8_t padMask1;                        // +0x585 pad flag: button 0x1; set means no steering input (playerUpdateInputs)
         uint8_t driftButton;                     // +0x586 drift / powerslide (button 0x4000 or USB; vehicleUpdateTurn)
         uint8_t pitchBoost;                      // +0x587 full pitch input, doubles the pitch rate (vehicleUpdatePitch)
-        uint64_t padDrive;                       // +0x588 bytes: +0x588 accelerate, +0x589 peel/traction, +0x58a reverse, +0x58b turbo, +0x58c brake, +0x58d steer left, +0x58e steer right, +0x58f pitch up
-        uint64_t padButtons;                     // +0x590 bytes: +0x590 pitch down, +0x591 button 0x400, +0x592 0x800, +0x593 0x100, +0x594 0x200, +0x595 0x1000, +0x596/+0x597 last frame +0x584/+0x585
+        union
+        {
+            uint64_t padDrive;                   // +0x588 bytes: +0x588 accelerate, +0x589 peel/traction, +0x58a reverse, +0x58b turbo, +0x58c brake, +0x58d steer left, +0x58e steer right, +0x58f pitch up
+            struct
+            {
+                uint8_t padDriveByte;            // +0x588 its bytes +0..+0 read alone
+                uint8_t padDriveByte1;           // +0x589 its bytes +1..+1 read alone
+                uint8_t padDriveByte2;           // +0x58a its bytes +2..+2 read alone
+                uint8_t padDriveByte3;           // +0x58b its bytes +3..+3 read alone
+                uint8_t padDriveByte4;           // +0x58c its bytes +4..+4 read alone
+                uint8_t padDriveByte5;           // +0x58d its bytes +5..+5 read alone
+                uint8_t padDriveByte6;           // +0x58e its bytes +6..+6 read alone
+                uint8_t padDriveByte7;           // +0x58f its bytes +7..+7 read alone
+            };
+        };
+        union
+        {
+            uint64_t padButtons;                 // +0x590 bytes: +0x590 pitch down, +0x591 button 0x400, +0x592 0x800, +0x593 0x100, +0x594 0x200, +0x595 0x1000, +0x596/+0x597 last frame +0x584/+0x585
+            struct
+            {
+                uint8_t padButtonsByte;          // +0x590 its bytes +0..+0 read alone
+                uint8_t padButtonsByte1;         // +0x591 its bytes +1..+1 read alone
+                uint8_t padButtonsByte2;         // +0x592 its bytes +2..+2 read alone
+                uint8_t padButtonsByte3;         // +0x593 its bytes +3..+3 read alone
+                uint8_t padButtonsByte4;         // +0x594 its bytes +4..+4 read alone
+                int8_t padButtonsByte5;          // +0x595 its bytes +5..+5 read alone
+                uint8_t padButtonsByte6;         // +0x596 its bytes +6..+6 read alone
+                uint8_t padButtonsByte7;         // +0x597 its bytes +7..+7 read alone
+            };
+        };
         uint8_t prevDriftButton;                 // +0x598 last frame +0x586 (vehicleSaveAndClearPadFlags copies +0x584.. to +0x596)
         uint8_t prevPitchBoost;                  // +0x599 last frame +0x587 (vehicleSaveAndClearPadFlags copies +0x584.. to +0x596)
         uint8_t prevAccelerate;                  // +0x59a last frame +0x588 (vehicleSaveAndClearPadFlags copies +0x584.. to +0x596)
@@ -461,7 +609,14 @@ namespace tmb::decomp::records
         uint32_t playerIndex;                    // +0x20b4 player index (player records, shadow slot, sound pan)
         uint32_t carSlot;                        // +0x20b8 slot in the game vehicle list (SetAICar, gameInitCamera)
         uint32_t hasCamera;                      // +0x20bc a view follows this car (sounds heard, camera)
-        uint32_t viewIndex;                      // +0x20c0 view/player slot for messages, TogglePOV, fog
+        union
+        {
+            uint32_t viewIndex;                  // +0x20c0 view/player slot for messages, TogglePOV, fog
+            struct
+            {
+                uint8_t viewIndexByte;           // +0x20c0 its bytes +0..+0 read alone
+            };
+        };
         uint8_t pad70[0x4];
         uint32_t frameTime;                      // +0x20c8 fields this frame (timerGetFieldsLastFrame), timers step by it
         uint32_t prevFrameTime;                  // +0x20cc previous frameTime (vehicleUpdate)
@@ -526,7 +681,14 @@ namespace tmb::decomp::records
         uint32_t machineGunOverheated;           // +0x2228 launcher +0xe8; 1 while overheated (FireMachineGun, Hud::updateMachineGunOverheat)
         uint32_t machineGunBarrelPaused;         // +0x222c launcher +0xec; barrel animation paused once (FireMachineGun)
         uint32_t muzzleToggle;                   // +0x2230 launcher +0xf0; alternates left/right muzzle (InitWeapon, UpdateEnvWeapon turret)
-        uint32_t megaGunsCheat;                  // +0x2234 launcher +0xf4; cheat code word (Save/RestorePlayerCodes, combos): MG damage doubled, homing
+        union
+        {
+            uint32_t megaGunsCheat;              // +0x2234 launcher +0xf4; cheat code word (Save/RestorePlayerCodes, combos): MG damage doubled, homing
+            struct
+            {
+                uint8_t megaGunsCheatByte;       // +0x2234 its bytes +0..+0 read alone
+            };
+        };
         uint32_t weaponVariant[35];              // +0x2238
         uint32_t weaponAmmo[9];                  // +0x22c4
         uint8_t pad76[0x68];
@@ -787,23 +949,52 @@ namespace tmb::decomp::records
     static_assert(offsetof(Vehicle, prevOrientationR2Y) == 0x34);
     static_assert(offsetof(Vehicle, prevOrientationR2Z) == 0x38);
     static_assert(offsetof(Vehicle, orientationRight) == 0xd0);
+    static_assert(offsetof(Vehicle, orientationRightWord) == 0xd0);
+    static_assert(offsetof(Vehicle, orientationRightWord4) == 0xd4);
+    static_assert(offsetof(Vehicle, orientationRightWord8) == 0xd8);
+    static_assert(offsetof(Vehicle, orientationRightWord12) == 0xdc);
     static_assert(offsetof(Vehicle, orientationForward) == 0xe0);
+    static_assert(offsetof(Vehicle, orientationForwardWord) == 0xe0);
+    static_assert(offsetof(Vehicle, orientationForwardWord4) == 0xe4);
+    static_assert(offsetof(Vehicle, orientationForwardWord8) == 0xe8);
+    static_assert(offsetof(Vehicle, orientationForwardWord12) == 0xec);
     static_assert(offsetof(Vehicle, orientationUp) == 0xf0);
+    static_assert(offsetof(Vehicle, orientationUpWord) == 0xf0);
+    static_assert(offsetof(Vehicle, orientationUpWord4) == 0xf4);
+    static_assert(offsetof(Vehicle, orientationUpWord8) == 0xf8);
+    static_assert(offsetof(Vehicle, orientationUpWord12) == 0xfc);
     static_assert(offsetof(Vehicle, orientationRow3) == 0x100);
+    static_assert(offsetof(Vehicle, orientationRow3Word) == 0x100);
+    static_assert(offsetof(Vehicle, orientationRow3Word4) == 0x104);
+    static_assert(offsetof(Vehicle, orientationRow3Word8) == 0x108);
+    static_assert(offsetof(Vehicle, orientationRow3Word12) == 0x10c);
     static_assert(offsetof(Vehicle, driveRight) == 0x190);
     static_assert(offsetof(Vehicle, driveForward) == 0x1a0);
+    static_assert(offsetof(Vehicle, driveForwardWord) == 0x1a0);
+    static_assert(offsetof(Vehicle, driveForwardWord4) == 0x1a4);
+    static_assert(offsetof(Vehicle, driveForwardWord8) == 0x1a8);
     static_assert(offsetof(Vehicle, driveUp) == 0x1b0);
     static_assert(offsetof(Vehicle, driveRow3) == 0x1c0);
     static_assert(offsetof(Vehicle, position) == 0x1d0);
+    static_assert(offsetof(Vehicle, positionWord) == 0x1d0);
+    static_assert(offsetof(Vehicle, positionWord4) == 0x1d4);
+    static_assert(offsetof(Vehicle, positionWord8) == 0x1d8);
     static_assert(offsetof(Vehicle, velocityX) == 0x1e0);
     static_assert(offsetof(Vehicle, velocityY) == 0x1e4);
     static_assert(offsetof(Vehicle, velocityZ) == 0x1e8);
     static_assert(offsetof(Vehicle, angularStep) == 0x1f0);
+    static_assert(offsetof(Vehicle, angularStepWord) == 0x1f0);
+    static_assert(offsetof(Vehicle, angularStepWord4) == 0x1f4);
+    static_assert(offsetof(Vehicle, angularStepWord8) == 0x1f8);
     static_assert(offsetof(Vehicle, rollRateX) == 0x210);
     static_assert(offsetof(Vehicle, rollRateY) == 0x214);
     static_assert(offsetof(Vehicle, rollRateZ) == 0x218);
     static_assert(offsetof(Vehicle, driveAngles) == 0x220);
+    static_assert(offsetof(Vehicle, driveAnglesWord) == 0x220);
+    static_assert(offsetof(Vehicle, driveAnglesWord4) == 0x224);
+    static_assert(offsetof(Vehicle, driveAnglesWord8) == 0x228);
     static_assert(offsetof(Vehicle, turnStepAngles) == 0x230);
+    static_assert(offsetof(Vehicle, turnStepAnglesWord8) == 0x238);
     static_assert(offsetof(Vehicle, lastPosition) == 0x250);
     static_assert(offsetof(Vehicle, testPositionX) == 0x260);
     static_assert(offsetof(Vehicle, testPositionY) == 0x264);
@@ -914,13 +1105,30 @@ namespace tmb::decomp::records
     static_assert(offsetof(Vehicle, blowUpPending) == 0x476);
     static_assert(offsetof(Vehicle, inWater) == 0x477);
     static_assert(offsetof(Vehicle, flags478) == 0x478);
+    static_assert(offsetof(Vehicle, flags478Byte) == 0x478);
+    static_assert(offsetof(Vehicle, flags478Byte1) == 0x479);
+    static_assert(offsetof(Vehicle, flags478Byte2) == 0x47a);
+    static_assert(offsetof(Vehicle, flags478Byte3) == 0x47b);
+    static_assert(offsetof(Vehicle, flags478Byte4) == 0x47c);
+    static_assert(offsetof(Vehicle, flags478Byte5) == 0x47d);
+    static_assert(offsetof(Vehicle, flags478Byte6) == 0x47e);
+    static_assert(offsetof(Vehicle, flags478Byte7) == 0x47f);
     static_assert(offsetof(Vehicle, caughtInTrap) == 0x480);
+    static_assert(offsetof(Vehicle, caughtInTrapByte) == 0x480);
+    static_assert(offsetof(Vehicle, caughtInTrapByte1) == 0x481);
     static_assert(offsetof(Vehicle, skidMarkLaid) == 0x482);
     static_assert(offsetof(Vehicle, frozen) == 0x483);
     static_assert(offsetof(Vehicle, shieldUp) == 0x484);
     static_assert(offsetof(Vehicle, onFire) == 0x485);
     static_assert(offsetof(Vehicle, cloaked) == 0x487);
     static_assert(offsetof(Vehicle, flags488) == 0x488);
+    static_assert(offsetof(Vehicle, flags488Byte1) == 0x489);
+    static_assert(offsetof(Vehicle, flags488Byte2) == 0x48a);
+    static_assert(offsetof(Vehicle, flags488Byte3) == 0x48b);
+    static_assert(offsetof(Vehicle, flags488Byte4) == 0x48c);
+    static_assert(offsetof(Vehicle, flags488Byte5) == 0x48d);
+    static_assert(offsetof(Vehicle, flags488Byte6) == 0x48e);
+    static_assert(offsetof(Vehicle, flags488Byte7) == 0x48f);
     static_assert(offsetof(Vehicle, rolledOver) == 0x490);
     static_assert(offsetof(Vehicle, steering) == 0x491);
     static_assert(offsetof(Vehicle, counterSteer) == 0x492);
@@ -953,7 +1161,23 @@ namespace tmb::decomp::records
     static_assert(offsetof(Vehicle, driftButton) == 0x586);
     static_assert(offsetof(Vehicle, pitchBoost) == 0x587);
     static_assert(offsetof(Vehicle, padDrive) == 0x588);
+    static_assert(offsetof(Vehicle, padDriveByte) == 0x588);
+    static_assert(offsetof(Vehicle, padDriveByte1) == 0x589);
+    static_assert(offsetof(Vehicle, padDriveByte2) == 0x58a);
+    static_assert(offsetof(Vehicle, padDriveByte3) == 0x58b);
+    static_assert(offsetof(Vehicle, padDriveByte4) == 0x58c);
+    static_assert(offsetof(Vehicle, padDriveByte5) == 0x58d);
+    static_assert(offsetof(Vehicle, padDriveByte6) == 0x58e);
+    static_assert(offsetof(Vehicle, padDriveByte7) == 0x58f);
     static_assert(offsetof(Vehicle, padButtons) == 0x590);
+    static_assert(offsetof(Vehicle, padButtonsByte) == 0x590);
+    static_assert(offsetof(Vehicle, padButtonsByte1) == 0x591);
+    static_assert(offsetof(Vehicle, padButtonsByte2) == 0x592);
+    static_assert(offsetof(Vehicle, padButtonsByte3) == 0x593);
+    static_assert(offsetof(Vehicle, padButtonsByte4) == 0x594);
+    static_assert(offsetof(Vehicle, padButtonsByte5) == 0x595);
+    static_assert(offsetof(Vehicle, padButtonsByte6) == 0x596);
+    static_assert(offsetof(Vehicle, padButtonsByte7) == 0x597);
     static_assert(offsetof(Vehicle, prevDriftButton) == 0x598);
     static_assert(offsetof(Vehicle, prevPitchBoost) == 0x599);
     static_assert(offsetof(Vehicle, prevAccelerate) == 0x59a);
@@ -1151,6 +1375,7 @@ namespace tmb::decomp::records
     static_assert(offsetof(Vehicle, carSlot) == 0x20b8);
     static_assert(offsetof(Vehicle, hasCamera) == 0x20bc);
     static_assert(offsetof(Vehicle, viewIndex) == 0x20c0);
+    static_assert(offsetof(Vehicle, viewIndexByte) == 0x20c0);
     static_assert(offsetof(Vehicle, frameTime) == 0x20c8);
     static_assert(offsetof(Vehicle, prevFrameTime) == 0x20cc);
     static_assert(offsetof(Vehicle, idleTime) == 0x20d0);
@@ -1210,6 +1435,7 @@ namespace tmb::decomp::records
     static_assert(offsetof(Vehicle, machineGunBarrelPaused) == 0x222c);
     static_assert(offsetof(Vehicle, muzzleToggle) == 0x2230);
     static_assert(offsetof(Vehicle, megaGunsCheat) == 0x2234);
+    static_assert(offsetof(Vehicle, megaGunsCheatByte) == 0x2234);
     static_assert(offsetof(Vehicle, weaponVariant) == 0x2238);
     static_assert(offsetof(Vehicle, weaponAmmo) == 0x22c4);
     static_assert(offsetof(Vehicle, launcherDisabled) == 0x2350);

@@ -1,6 +1,8 @@
 // TMB decompilation: driver, the straight-line routines (first written by tools/tmb_decomp_simple.py from the
 // lifted ones: reads and writes by name, the registers the original leaves at the end).
 #include "symbols.h"
+#include "records/HierCsPool.h"
+using tmb::decomp::records::HierCsPool;
 #include "records/AiRecord.h"
 using tmb::decomp::records::AiRecord;
 #include "records/TheGame.h"
@@ -196,8 +198,8 @@ TMB_ROUTINE(0x128420, "driverSmoothlyTurn__6Driverf", calls, none)
         const uint32_t driver = call.reg(s0);
         call.leave(v1, call.read<uint32_t>(driver + 0xb0));
         call.leave(v0, call.read<uint32_t>(driver + 0x174));
-        f[0] = call.read<uint32_t>(call.reg(v1) + 0x1f8);
-        f[1] = call.read<uint32_t>(call.reg(v0) + 0x68);
+        f[0] = as<Vehicle>(call.reg(v1))->angularStepWord8;
+        f[1] = as<HierCsPool>(call.reg(v0))->u_60Word8;
         f[0] = bozo::fmul(ctx, f[0], f[2]);
         f[1] = bozo::fadd(ctx, f[1], f[0]);
         f[12] = bozo::fsub(ctx, f[12], f[1]);
@@ -256,7 +258,7 @@ TMB_ROUTINE(0x128420, "driverSmoothlyTurn__6Driverf", calls, none)
         call.leave(v0, call.read<uint32_t>(driver + 0xb0));
         as<Vehicle>(call.reg(v0))->driftButton = 1;
         call.leave(v1, call.read<uint32_t>(driver + 0xb0));
-        call.write<uint8_t>(call.reg(v1) + 0x47a, 1);
+        as<Vehicle>(call.reg(v1))->flags478Byte2 = 1;
     }
     call.close64(0x30, {{ra, 0x20}, {s0, 0x10}});
 }
@@ -842,7 +844,7 @@ TMB_ROUTINE(0x1269d8, "driverGetNextPoint__6Driveri", calls, none)
         call.leave(v0, call.read<uint32_t>(driver + 0x174));
         call.leave(a0, call.sp());
         f[0] = call.read<uint32_t>(driver + 0x5c);
-        f[1] = call.read<uint32_t>(call.reg(v0) + 0x68);
+        f[1] = as<HierCsPool>(call.reg(v0))->u_60Word8;
         f[0] = bozo::fsub(ctx, f[0], f[1]);
         call.write<uint32_t>(call.sp(), f[0]);
         if (call.callGuest(8, kBoundFAngle, kBounded))
@@ -995,7 +997,7 @@ TMB_ROUTINE(0x128320, "driverIsVehicleDoneTurning__6Driver", calls, none)
     call.leave(v0, as<Driver>(call.reg(s0))->vehicleCs);
     call.move(a0, sp);
     f[0] = as<Driver>(call.reg(s0))->headingToTarget;
-    f[1] = call.read<uint32_t>(call.reg(v0) + 0x68);
+    f[1] = as<HierCsPool>(call.reg(v0))->u_60Word8;
     f[0] = bozo::fsub(ctx, f[0], f[1]);
     call.write<uint32_t>(call.sp(), f[0]);
     if (call.callGuest(8, kBoundFAngle, kAfterBoundFAngle))
@@ -1003,7 +1005,7 @@ TMB_ROUTINE(0x128320, "driverIsVehicleDoneTurning__6Driver", calls, none)
 afterBoundFAngle:
     call.leave(v0, as<Driver>(call.reg(s0))->vehicle);
     f[3] = as<Driver>(call.reg(s0))->distToTarget;
-    f[0] = call.read<uint32_t>(call.reg(v0) + 0x1f8);
+    f[0] = as<Vehicle>(call.reg(v0))->angularStepWord8;
     call.leave(at, 0x42c80000); // 100.0f
     f[4] = call.reg(at);
     f[0] = f[0] & 0x7FFFFFFFu;
@@ -2009,9 +2011,9 @@ TMB_ROUTINE(0x125cd8, "driverInitTurnInfo__6Driver", calls, none)
     f[21] = 0;
     call.leave(v1, as<Driver>(call.reg(s0))->vehicle);
     f[20] = f[21];
-    call.write<uint8_t>(call.reg(v1) + 0x58e, call.reg(v0));
+    as<Vehicle>(call.reg(v1))->padDriveByte6 = call.reg(v0);
     f[23] = f[20];
-    call.write<uint32_t>(call.reg(v1) + 0x1f8, f[21]);
+    as<Vehicle>(call.reg(v1))->angularStepWord8 = f[21];
     f[22] = f[20];
     as<Driver>(call.reg(s0))->turnForward7 = f[20];
     as<Driver>(call.reg(s0))->turnForward15 = f[20];
@@ -2098,7 +2100,7 @@ loop2:
         return;
 afterVehicleUpdateTurn:
     call.leave(v0, as<Driver>(call.reg(s0))->vehicle);
-    f[0] = call.read<uint32_t>(call.reg(v0) + 0x1f8);
+    f[0] = as<Vehicle>(call.reg(v0))->angularStepWord8;
     f[21] = bozo::fadd(ctx, f[21], f[0]);
     f[12] = f[21];
     if (call.callGuest(8, kSinf, kAfterSinf))
@@ -2130,7 +2132,7 @@ afterCosf:
     as<Driver>(call.reg(s0))->turnForward90 = f[22];
     as<Driver>(call.reg(s0))->turnSide90 = f[20];
     call.leave(v0, as<Driver>(call.reg(s0))->vehicle);
-    call.write<uint32_t>(call.reg(v0) + 0x1f8, f[2]);
+    as<Vehicle>(call.reg(v0))->angularStepWord8 = f[2];
     as<Driver>(call.reg(s0))->stoppingDist = f[2];
     f[1] = as<Vehicle>(call.reg(v0))->turboTopSpeed;
     bozo::fcompare(ctx, bozo::ps2f::lt(f[2], f[1]));
@@ -2377,7 +2379,7 @@ L_12648c:
 L_1264b8:
     call.leave(v0, as<Driver>(call.reg(s0))->vehicleCs);
     f[0] = call.read<uint32_t>(call.reg(s1) + 0x8);
-    f[1] = call.read<uint32_t>(call.reg(v0) + 0x18);
+    f[1] = as<HierCsPool>(call.reg(v0))->u_10Word8;
     bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
     if (bozo::fcond(ctx))
     {
@@ -2930,7 +2932,7 @@ afterAiLineDrive:
 L_1262a4:
     call.write<uint32_t>(call.reg(s0) + 0x250, call.reg(v0));
 L_1262a8:
-    f[0] = call.read<uint32_t>(call.reg(a2) + 0x1f8);
+    f[0] = as<Vehicle>(call.reg(a2))->angularStepWord8;
     f[1] = as<Driver>(call.reg(s0))->turnedAngle;
     f[0] = f[0] & 0x7FFFFFFFu;
     f[1] = bozo::fadd(ctx, f[1], f[0]);
@@ -4136,7 +4138,7 @@ L_127f8c:
     if (call.reg64(s0) != call.reg64(a0))
         goto L_127fa0;
     call.leave(v0, as<Vehicle>(call.reg(a0))->cs);
-    f[20] = call.read<uint32_t>(call.reg(v0) + 0x68);
+    f[20] = as<HierCsPool>(call.reg(v0))->u_60Word8;
     goto L_127ffc;
 L_127fa0:
     call.leave(a1, call.reg(s0) + 0x1d0);
@@ -4517,7 +4519,7 @@ L_127798:
 L_1277c8:
     call.move(a0, sp);
     f[0] = as<Driver>(call.reg(s0))->nextLegHeading;
-    f[1] = call.read<uint32_t>(call.reg(v0) + 0x68);
+    f[1] = as<HierCsPool>(call.reg(v0))->u_60Word8;
     f[0] = bozo::fsub(ctx, f[0], f[1]);
     call.write<uint32_t>(call.sp(), f[0]);
     if (call.callGuest(8, kBoundFAngle, kAfterBoundFAngle))

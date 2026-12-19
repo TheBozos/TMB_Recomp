@@ -1,6 +1,8 @@
 // TMB decompilation: charanim, the straight-line routines (first written by tools/tmb_decomp_simple.py from the
 // lifted ones: reads and writes by name, the registers the original leaves at the end).
 #include "symbols.h"
+#include "records/GameData.h"
+using tmb::decomp::records::GameData;
 #include "records/Skeleton.h"
 #include "records/animCharInstance.h"
 #include "records/animationOutputBlock.h"
@@ -430,7 +432,7 @@ afterMathfAddVector1:
     call.leave(v0, call.read<uint32_t>(call.sp() + 0xd0));
     call.move(a1, s0);
     call.leave(a0, 0x4e0000);
-    call.leave64(s0, static_cast<uint64_t>(static_cast<int16_t>(call.read<uint16_t>(call.reg(v0) + 4))));
+    call.leave64(s0, static_cast<uint64_t>(static_cast<int16_t>(as<GameData>(call.reg(v0) - 0x2ad0b0)->skelNodeStack[2])));
     call.leave(v1, call.reg(a0) + 0x15b0);
     // animMatStack;
     call.move(a0, s2);
@@ -509,7 +511,7 @@ afterMathfMulMatrix7:
 translateNode:
     call.leave(v0, call.read<uint32_t>(call.sp() + 0xd0));
     call.move(a0, sp);
-    call.leave64(s0, static_cast<uint64_t>(static_cast<int16_t>(call.read<uint16_t>(call.reg(v0) + 4))));
+    call.leave64(s0, static_cast<uint64_t>(static_cast<int16_t>(as<GameData>(call.reg(v0) - 0x2ad0b0)->skelNodeStack[2])));
     if (call.callGuest(8, kMathfUnitMatrix, kAfterMathfUnitMatrix2)) return;
 afterMathfUnitMatrix2:
     call.leave(a0, call.read<uint32_t>(call.sp() + 0xd8));
@@ -560,7 +562,7 @@ multiplyNode:
     call.leave(v1, call.reg(a0) + 0x15b0);
     // animMatStack;
     call.leave(a1, call.reg(s1) + 0x10);
-    call.leave64(s0, static_cast<uint64_t>(static_cast<int16_t>(call.read<uint16_t>(call.reg(v0) + 4))));
+    call.leave64(s0, static_cast<uint64_t>(static_cast<int16_t>(as<GameData>(call.reg(v0) - 0x2ad0b0)->skelNodeStack[2])));
     call.move(a0, s2);
     call.leave(a2, call.reg(s0) << 6);
     call.leave(a2, call.reg(a2) + call.reg(v1));

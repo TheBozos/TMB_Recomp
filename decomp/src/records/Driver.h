@@ -113,7 +113,14 @@ namespace tmb::decomp::records
         uint32_t holdFire;                       // +0x294 "hold fire" by vehicle kind / game balance (aiUpdateAttack); also gates shortcuts (aiMoveBetweenPoints, driverGetPointInFrontOfVehicle)
         uint32_t losBothSidesBlocked;            // +0x298 side probes point opposite ways; a random side picked into +0x29c (driverCheckDrivingLOS, aiHuntUsingLOS)
         uint8_t pad8[0x8];
-        uint32_t turnRight;                      // +0x2a4 turn direction, flipped when a turn stalls (driverIsVehicleDoneTurning); byte -> right press in aiUpdateInputs
+        union
+        {
+            uint32_t turnRight;                  // +0x2a4 turn direction, flipped when a turn stalls (driverIsVehicleDoneTurning); byte -> right press in aiUpdateInputs
+            struct
+            {
+                uint8_t turnRightByte;           // +0x2a4 its bytes +0..+0 read alone
+            };
+        };
         uint32_t usingLaneOffset;                // +0x2a8 1 when targetPos is the lane offset, 0 when it leads the target (driverGetOffsetFromPoint)
         uint32_t huntLeadPos;                    // +0x2ac hunt toward targetLeadPos instead of targetPos, per character (aiInitDynamics; driverGetHuntNextPoint)
         uint32_t planePointPending;              // +0x2b0 point taken by driverGetNewPointThisSideOfPlane, cleared when reached (driverUpdate)
@@ -213,6 +220,7 @@ namespace tmb::decomp::records
     static_assert(offsetof(Driver, holdFire) == 0x294);
     static_assert(offsetof(Driver, losBothSidesBlocked) == 0x298);
     static_assert(offsetof(Driver, turnRight) == 0x2a4);
+    static_assert(offsetof(Driver, turnRightByte) == 0x2a4);
     static_assert(offsetof(Driver, usingLaneOffset) == 0x2a8);
     static_assert(offsetof(Driver, huntLeadPos) == 0x2ac);
     static_assert(offsetof(Driver, planePointPending) == 0x2b0);

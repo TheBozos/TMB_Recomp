@@ -917,7 +917,7 @@ checkGrounded:
         goto airborne;
     }
     f[0] = as<Vehicle>(call.reg(s0) - 0x1a90)->tires[0].positionZ;
-    f[1] = call.read<uint32_t>(call.reg(s0) + 0x90);
+    f[1] = as<Vehicle>(call.reg(s0) - 0x1a90)->tires[0].u_90;
     f[2] = as<Vehicle>(call.reg(s1))->suspTravelMax;
     f[13] = bozo::fsub(ctx, f[1], f[0]);
     f[0] = f[2] ^ 0x80000000;
@@ -952,7 +952,7 @@ bounceEased:
     as<Vehicle>(call.reg(s0) - 0x1a90)->tires[0].bounce = f[0];
     goto nextTire;
 airborne:
-    f[0] = call.read<uint32_t>(call.reg(s0) + 0x70);
+    f[0] = as<Vehicle>(call.reg(s0) - 0x1a90)->tires[0].u_70;
     f[13] = bozo::fsub(ctx, f[1], f[0]);
     bozo::fcompare(ctx, bozo::ps2f::lt(f[13], f[21]));
     if (!bozo::fcond(ctx))
@@ -1248,7 +1248,7 @@ TMB_ROUTINE(0x188180, "suspCheckTireRotation__7Vehicle", calls, none)
         call.leave(v0, call.read<uint8_t>((call.reg(s1) + 0x588)));
         goto L1882d0;
     }
-    call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(call.read<uint8_t>(call.reg(s1) + 0x48f))));
+    call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(as<Vehicle>(call.reg(s1))->flags488Byte7)));
     call.leave64(v1, static_cast<uint64_t>(static_cast<int8_t>(as<Vehicle>(call.reg(s1))->rolledOver)));
     call.leave(s5, 0 < call.reg64(v0));
     if (call.reg64(v1) == 0)
@@ -1256,7 +1256,7 @@ TMB_ROUTINE(0x188180, "suspCheckTireRotation__7Vehicle", calls, none)
     call.leave(v0, call.read<uint8_t>((call.reg(s1) + 0x588)));
     if (call.reg64(v0) == 0)
     {
-        call.leave(v0, call.read<uint8_t>((call.reg(s1) + 0x58a)));
+        call.leave(v0, as<Vehicle>(call.reg(s1))->padDriveByte2);
         goto L188214;
     }
     f[20] = call.read<uint32_t>(0x4f9320); // 0.001f
@@ -1275,7 +1275,7 @@ steerEased1:
 L188214:
     if (call.reg64(v0) == 0)
     {
-        call.leave(v0, call.read<uint8_t>((call.reg(s1) + 0x58c)));
+        call.leave(v0, as<Vehicle>(call.reg(s1))->padDriveByte4);
         goto L188250;
     }
     f[20] = call.read<uint32_t>(0x4f932c); // 0.001f
@@ -1368,7 +1368,7 @@ steerEased5:
     as<Vehicle>(call.reg(s1))->wheelSteer = f[0];
     goto L1883ac;
 L188344:
-    call.leave(v0, call.read<uint8_t>((call.reg(s1) + 0x58c)));
+    call.leave(v0, as<Vehicle>(call.reg(s1))->padDriveByte4);
     f[12] = as<Vehicle>(call.reg(s1))->wheelSteer;
     if (call.reg64(v0) == 0)
         goto L188384;
@@ -1601,10 +1601,10 @@ copiedTo1ec4:
     f[0] = as<Vehicle>(call.reg(s1))->speed;
     goto L188634;
 L1885f8:
-    call.leave(v0, call.read<uint8_t>((call.reg(s1) + 0x58e)));
+    call.leave(v0, as<Vehicle>(call.reg(s1))->padDriveByte6);
     if (call.reg64(v0) == 0)
     {
-        call.leave(v0, call.read<uint8_t>((call.reg(s1) + 0x58d)));
+        call.leave(v0, as<Vehicle>(call.reg(s1))->padDriveByte5);
         goto L188610;
     }
     f[13] = call.read<uint32_t>(0x4f938c); // -0.261799f

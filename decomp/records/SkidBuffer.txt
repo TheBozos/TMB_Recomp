@@ -1,0 +1,7 @@
+# SkidBuffer: the game's skidBuffer (0x3e800 bytes each); its fields from the census.
+size 3e800
+starts 446810
+view 0 uint32_t u_0Word its bytes +0..+3 read alone
+view 4 uint32_t u_0Word4 its bytes +4..+7 read alone
+view 80 uint64_t u_80Dword its bytes +0..+7 read alone
+view 88 uint64_t u_80Dword8 its bytes +8..+15 read alone

@@ -1,6 +1,10 @@
 // TMB decompilation: zip, the straight-line routines (first written by tools/tmb_decomp_simple.py from the
 // lifted ones: reads and writes by name, the registers the original leaves at the end).
 #include "symbols.h"
+#include "records/GameConst.h"
+#include "records/HierObjPkt.h"
+using tmb::decomp::records::GameConst;
+using tmb::decomp::records::HierObjPkt;
 #include "records/huft.h"
 using tmb::decomp::as;
 using tmb::decomp::records::huft;
@@ -84,7 +88,7 @@ eightBytes:
     call.leave(t0, call.read<uint8_t>((call.reg(t4) + 3)));
     call.leave(v0, call.reg(v0) + call.reg(t7));
     call.leave(t1, call.read<uint8_t>((call.reg(t4) + 4)));
-    call.leave64(v1, call.read<uint64_t>(call.reg(v0)));
+    call.leave64(v1, as<GameConst>(call.reg(v0) - 0xf218)->crc_32_tab[0]);
     call.leave(t5, call.reg(t5) + 8);
     call.leave(t2, call.read<uint8_t>((call.reg(t4) + 5)));
     call.leave64(t6, call.reg64(t6) + 0xfffffffffffffff8ull);
@@ -100,7 +104,7 @@ eightBytes:
     call.leave(v0, call.reg(v0) << 3);
     call.leave(a1, static_cast<int64_t>(call.reg64(t6)) < 8);
     call.leave(v0, call.reg(v0) + call.reg(t7));
-    call.leave64(v1, call.read<uint64_t>(call.reg(v0)));
+    call.leave64(v1, as<GameConst>(call.reg(v0) - 0xf218)->crc_32_tab[0]);
     call.leave64(a0, call.reg64(v1) ^ call.reg64(a0));
     call.leave64(v0, call.reg64(a0) << 32);
     call.leave64(v0, static_cast<uint64_t>(static_cast<int64_t>(call.reg64(v0)) >> 32));
@@ -109,7 +113,7 @@ eightBytes:
     call.leave64(v0, call.reg64(v0) & 0xffull);
     call.leave(v0, call.reg(v0) << 3);
     call.leave(v0, call.reg(v0) + call.reg(t7));
-    call.leave64(v1, call.read<uint64_t>(call.reg(v0)));
+    call.leave64(v1, as<GameConst>(call.reg(v0) - 0xf218)->crc_32_tab[0]);
     call.leave64(a0, call.reg64(v1) ^ call.reg64(a0));
     call.leave64(v0, call.reg64(a0) << 32);
     call.leave64(v0, static_cast<uint64_t>(static_cast<int64_t>(call.reg64(v0)) >> 32));
@@ -118,7 +122,7 @@ eightBytes:
     call.leave64(v0, call.reg64(v0) & 0xffull);
     call.leave(v0, call.reg(v0) << 3);
     call.leave(v0, call.reg(v0) + call.reg(t7));
-    call.leave64(v1, call.read<uint64_t>(call.reg(v0)));
+    call.leave64(v1, as<GameConst>(call.reg(v0) - 0xf218)->crc_32_tab[0]);
     call.leave64(a0, call.reg64(v1) ^ call.reg64(a0));
     call.leave64(v0, call.reg64(a0) << 32);
     call.leave64(v0, static_cast<uint64_t>(static_cast<int64_t>(call.reg64(v0)) >> 32));
@@ -127,7 +131,7 @@ eightBytes:
     call.leave64(v0, call.reg64(v0) & 0xffull);
     call.leave(v0, call.reg(v0) << 3);
     call.leave(v0, call.reg(v0) + call.reg(t7));
-    call.leave64(v1, call.read<uint64_t>(call.reg(v0)));
+    call.leave64(v1, as<GameConst>(call.reg(v0) - 0xf218)->crc_32_tab[0]);
     call.leave64(a0, call.reg64(v1) ^ call.reg64(a0));
     call.leave64(v0, call.reg64(a0) << 32);
     call.leave64(v0, static_cast<uint64_t>(static_cast<int64_t>(call.reg64(v0)) >> 32));
@@ -136,7 +140,7 @@ eightBytes:
     call.leave64(v0, call.reg64(v0) & 0xffull);
     call.leave(v0, call.reg(v0) << 3);
     call.leave(v0, call.reg(v0) + call.reg(t7));
-    call.leave64(v1, call.read<uint64_t>(call.reg(v0)));
+    call.leave64(v1, as<GameConst>(call.reg(v0) - 0xf218)->crc_32_tab[0]);
     call.leave64(a0, call.reg64(v1) ^ call.reg64(a0));
     call.leave64(v0, call.reg64(a0) << 32);
     call.leave64(v0, static_cast<uint64_t>(static_cast<int64_t>(call.reg64(v0)) >> 32));
@@ -145,7 +149,7 @@ eightBytes:
     call.leave64(v0, call.reg64(v0) & 0xffull);
     call.leave(v0, call.reg(v0) << 3);
     call.leave(v0, call.reg(v0) + call.reg(t7));
-    call.leave64(v1, call.read<uint64_t>(call.reg(v0)));
+    call.leave64(v1, as<GameConst>(call.reg(v0) - 0xf218)->crc_32_tab[0]);
     call.leave64(a0, call.reg64(v1) ^ call.reg64(a0));
     call.leave64(v0, call.reg64(a0) << 32);
     call.leave64(v0, static_cast<uint64_t>(static_cast<int64_t>(call.reg64(v0)) >> 32));
@@ -154,7 +158,7 @@ eightBytes:
     call.leave64(v0, call.reg64(v0) & 0xffull);
     call.leave(v0, call.reg(v0) << 3);
     call.leave(v0, call.reg(v0) + call.reg(t7));
-    call.leave64(v1, call.read<uint64_t>(call.reg(v0)));
+    call.leave64(v1, as<GameConst>(call.reg(v0) - 0xf218)->crc_32_tab[0]);
     call.leave64(a0, call.reg64(v1) ^ call.reg64(a0));
     if (call.reg64(a1) == 0)
     {
@@ -269,7 +273,7 @@ TMB_ROUTINE(0x1ff1b0, "zipCheckHeader__FPUi", calls, none)
 afterHierGetBigBufAddr:
     call.move(t0, v0);
     call.leave(v0, 0x4030000);
-    call.leave(a1, call.read<uint32_t>(call.reg(t0)));
+    call.leave(a1, as<HierObjPkt>(call.reg(t0))->u_0);
     call.leave64(v0, call.reg64(v0) | 0x4549ull);
     sdata->zipFileBuf = call.reg(t0);
     if (call.reg64(a1) == call.reg64(v0))
@@ -284,13 +288,13 @@ signatureOk:
     call.leave(v1, call.reg(t0) + 0x12);
     call.leave(a3, call.reg(t0) + 0x16);
     sdata->zipFileBuf = call.reg(v1);
-    call.leave(a2, call.read<uint16_t>((call.reg(t0) + 0x1a)));
-    call.leave(a1, call.read<uint8_t>((call.reg(v1) + 1)));
-    call.leave(a0, call.read<uint8_t>((call.reg(v1) + 3)));
+    call.leave(a2, as<HierObjPkt>(call.reg(t0))->u_10Half10);
+    call.leave(a1, as<HierObjPkt>(call.reg(v1) - 0x12)->u_10Byte3);
+    call.leave(a0, as<HierObjPkt>(call.reg(v1) - 0x12)->u_10Byte5);
     call.leave(a2, call.reg(t0) + call.reg(a2));
-    call.leave(v0, call.read<uint8_t>((call.reg(v1) + 2)));
+    call.leave(v0, as<HierObjPkt>(call.reg(v1) - 0x12)->u_10Byte4);
     call.leave(a1, call.reg(a1) << 8);
-    call.leave(v1, call.read<uint8_t>((call.reg(t0) + 0x12)));
+    call.leave(v1, as<HierObjPkt>(call.reg(t0))->u_10Byte2);
     call.leave(a0, call.reg(a0) << 24);
     call.leave(v0, call.reg(v0) << 16);
     sdata->zipFileBuf = call.reg(a3);
@@ -299,11 +303,11 @@ signatureOk:
     call.leave(v1, call.reg(v1) + call.reg(v0));
     call.leave(a2, call.reg(a2) + 0x1e);
     call.write<uint32_t>(call.reg(s0), call.reg(v1));
-    call.leave(a1, call.read<uint8_t>((call.reg(a3) + 1)));
-    call.leave(a0, call.read<uint8_t>((call.reg(a3) + 3)));
-    call.leave(v0, call.read<uint8_t>((call.reg(a3) + 2)));
+    call.leave(a1, as<HierObjPkt>(call.reg(a3) - 0x16)->u_10Byte7);
+    call.leave(a0, as<HierObjPkt>(call.reg(a3) - 0x16)->u_10Byte9);
+    call.leave(v0, as<HierObjPkt>(call.reg(a3) - 0x16)->u_10Byte8);
     call.leave(a1, call.reg(a1) << 8);
-    call.leave(v1, call.read<uint8_t>((call.reg(t0) + 0x16)));
+    call.leave(v1, as<HierObjPkt>(call.reg(t0))->u_10Byte6);
     call.leave(a0, call.reg(a0) << 24);
     call.leave(v0, call.reg(v0) << 16);
     sdata->zipFileBuf = call.reg(a2);
@@ -434,8 +438,8 @@ TMB_ROUTINE(0x1ff278, "zipInflateCodes__FP4huftT0ii", calls, none)
     call.leave(a2, call.reg(a2) + call.reg(v0));
     call.leave(v1, call.reg(v1) + call.reg(v0));
     call.write<uint32_t>(call.sp(), call.reg(a0));
-    call.leave(a2, call.read<uint16_t>(call.reg(a2)));
-    call.leave(v1, call.read<uint16_t>(call.reg(v1)));
+    call.leave(a2, as<GameConst>(call.reg(a2) - 0xf0b0)->mask_bits[8]);
+    call.leave(v1, as<GameConst>(call.reg(v1) - 0xf0ac)->mask_bits[6]);
     call.write<uint32_t>(call.sp() + 0x10, call.reg(a2));
     call.write<uint32_t>(call.sp() + 0x14, call.reg(v1));
     call.write<uint32_t>(call.sp() + 4, call.reg(a1));
@@ -517,7 +521,7 @@ resume1ff3ac:
 resume1ff3b4:
     call.leave64(v0, call.reg64(s3) << 32);
     call.leave64(v0, static_cast<uint64_t>(static_cast<int64_t>(call.reg64(v0)) >> 32));
-    call.leave(a0, call.read<uint16_t>(call.reg(v1)));
+    call.leave(a0, as<GameConst>(call.reg(v1) - 0xf0a2)->mask_bits[1]);
     call.leave(a1, as<huft>(call.reg(s4))->v);
     call.leave64(v0, call.reg64(v0) & call.reg64(a0));
     call.leave(v0, call.reg(v0) << 3);
@@ -591,7 +595,7 @@ resume1ff470:
     call.leave(a1, call.read<uint16_t>((call.reg(s4) + 4)));
     call.leave(v1, call.reg(s1) + call.reg(a3));
     call.leave(s2, call.reg(s2) - call.reg(s0));
-    call.leave(a0, call.read<uint16_t>(call.reg(v1)));
+    call.leave(a0, as<GameConst>(call.reg(v1) - 0xf0a0)->mask_bits[0]);
     call.leave64(s3, call.reg64(s3) >> (call.reg(s0) & 63u));
     call.leave64(v0, call.reg64(v0) & call.reg64(a0));
     call.leave(a0, call.read<uint32_t>(call.sp() + 0xc));
@@ -669,7 +673,7 @@ resume1ff55c:
 resume1ff564:
     call.leave64(v0, call.reg64(s3) << 32);
     call.leave64(v0, static_cast<uint64_t>(static_cast<int64_t>(call.reg64(v0)) >> 32));
-    call.leave(a0, call.read<uint16_t>(call.reg(v1)));
+    call.leave(a0, as<GameConst>(call.reg(v1) - 0xf0a2)->mask_bits[1]);
     call.leave(a1, as<huft>(call.reg(s4))->v);
     call.leave64(v0, call.reg64(v0) & call.reg64(a0));
     call.leave(v0, call.reg(v0) << 3);
@@ -717,7 +721,7 @@ resume1ff5e0:
     call.leave(s4, 0x70000);
     call.leave(v1, call.reg(s1) + call.reg(v0));
     call.leave(a0, call.reg(s5) - call.reg(a0));
-    call.leave(a1, call.read<uint16_t>(call.reg(v1)));
+    call.leave(a1, as<GameConst>(call.reg(v1) - 0xf0a0)->mask_bits[0]);
     call.leave64(v0, call.reg64(s3) << 32);
     call.leave64(v0, static_cast<uint64_t>(static_cast<int64_t>(call.reg64(v0)) >> 32));
     call.leave(s2, call.reg(s2) - call.reg(s0));
@@ -2166,7 +2170,7 @@ resume2002cc:
     call.leave(v0, call.reg(s7) + 0x3820); // mask_bits
     call.leave(s0, call.reg(s0) - 0x5);
 resume2002d8:
-    call.leave(v1, call.read<uint16_t>((call.reg(v0) + 0xa)));
+    call.leave(v1, as<GameConst>(call.reg(v0) - 0xf0a0)->mask_bits[5]);
     call.leave(a0, call.reg64(s0) < 0x5ull);
     call.leave64(v1, call.reg64(s1) & call.reg64(v1));
     call.leave64(v1, call.reg64(v1) + 0x101ull);
@@ -2200,7 +2204,7 @@ resume20032c:
     call.leave(v0, call.reg(s7) + 0x3820); // mask_bits
     call.leave(s0, call.reg(s0) - 0x5);
 resume200338:
-    call.leave(v1, call.read<uint16_t>((call.reg(v0) + 0xa)));
+    call.leave(v1, as<GameConst>(call.reg(v0) - 0xf0a0)->mask_bits[5]);
     call.leave(a0, call.reg64(s0) < 0x4ull);
     call.leave64(v1, call.reg64(s1) & call.reg64(v1));
     call.leave64(v1, call.reg64(v1) + 0x1ull);
@@ -2226,7 +2230,7 @@ afterZipGetChar3:
 resume200384:
     call.leave(v1, call.reg(s7) + 0x3820);
     call.leave(s0, call.reg(s0) - 0x4);
-    call.leave(v0, call.read<uint16_t>((call.reg(v1) + 8)));
+    call.leave(v0, as<GameConst>(call.reg(v1) - 0xf0a0)->mask_bits[4]);
     call.leave64(v0, call.reg64(s1) & call.reg64(v0));
     call.leave64(v0, call.reg64(v0) + 0x4ull);
     call.leave64(s4, call.reg64(v0) << 32);
@@ -2285,7 +2289,7 @@ resume200428:
     call.leave(v0, call.reg(s2) + call.reg(v0));
     call.leave64(a1, call.reg64(a1) << 32);
     call.leave64(a1, static_cast<uint64_t>(static_cast<int64_t>(call.reg64(a1)) >> 32));
-    call.leave(v1, call.read<uint32_t>(call.reg(v0)));
+    call.leave(v1, as<GameConst>(call.reg(v0) - 0xf0c8)->c_border[0]);
     call.move(a2, s3);
     call.leave64(s1, call.reg64(s1) >> 3);
     call.leave(s0, call.reg(s0) - 0x3);
@@ -2321,7 +2325,7 @@ loop200488:
     call.leave(v0, call.reg(s6) + 0x3848);
     call.leave(v1, call.reg(v1) + call.reg(v0));
     call.leave(a2, call.reg(a2) + 1);
-    call.leave(v0, call.read<uint32_t>(call.reg(v1)));
+    call.leave(v0, as<GameConst>(call.reg(v1) - 0xf0fc)->c_border[13]);
     call.leave(a0, call.reg64(a2) < 0x13ull);
     call.leave(v0, call.reg(v0) << 2);
     call.leave(v1, call.sp() + call.reg(v0));
@@ -2373,7 +2377,7 @@ resume200518:
     call.leave(v0, call.reg(a0) << 1);
     call.leave(v0, call.reg(v0) + call.reg(v1));
     call.leave(s6, 0);
-    call.leave(v0, call.read<uint16_t>(call.reg(v0)));
+    call.leave(v0, as<GameConst>(call.reg(v0) - 0xf0aa)->mask_bits[5]);
     call.leave(s2, 0);
     call.leave(s4, call.reg64(s6) < call.reg64(s5));
     call.write<uint32_t>(call.sp() + 0x500, call.reg(v0));
@@ -2461,7 +2465,7 @@ afterZipGetChar6:
 resume20060c:
     call.leave(s0, call.reg(s0) - 0x2);
     call.leave(v0, call.reg(v0) + 0x3820); // mask_bits
-    call.leave(v1, call.read<uint16_t>((call.reg(v0) + 4)));
+    call.leave(v1, as<GameConst>(call.reg(v0) - 0xf0a0)->mask_bits[2]);
     call.leave64(v1, call.reg64(s1) & call.reg64(v1));
     call.leave64(v1, call.reg64(v1) + 0x3ull);
     call.leave64(a2, call.reg64(v1) << 32);
@@ -2519,7 +2523,7 @@ afterZipGetChar7:
 resume2006ac:
     call.leave(s0, call.reg(s0) - 0x3);
     call.leave(a0, call.reg(a0) + 0x3820);
-    call.leave(v1, call.read<uint16_t>((call.reg(a0) + 6)));
+    call.leave(v1, as<GameConst>(call.reg(a0) - 0xf0a0)->mask_bits[3]);
     call.leave64(v1, call.reg64(s1) & call.reg64(v1));
     call.leave64(v1, call.reg64(v1) + 0x3ull);
     call.leave64(a2, call.reg64(v1) << 32);
@@ -2569,7 +2573,7 @@ resume200734:
     }
     call.leave(s0, call.reg(s0) - 0x7);
     call.leave(v0, call.reg(v0) + 0x3820); // mask_bits
-    call.leave(v1, call.read<uint16_t>((call.reg(v0) + 0xe)));
+    call.leave(v1, as<GameConst>(call.reg(v0) - 0xf0a0)->mask_bits[7]);
     call.leave64(v1, call.reg64(s1) & call.reg64(v1));
     call.leave64(v1, call.reg64(v1) + 0xbull);
     call.leave64(a2, call.reg64(v1) << 32);
@@ -2775,7 +2779,7 @@ haveBits:
 takeLastBit:
     call.leave64(v0, call.reg64(s1) << 32);
     call.leave64(v0, static_cast<uint64_t>(static_cast<int64_t>(call.reg64(v0)) >> 32));
-    call.leave(a0, call.read<uint16_t>((call.reg(v1) + 2)));
+    call.leave(a0, as<GameConst>(call.reg(v1) - 0xf0a0)->mask_bits[1]);
     call.leave(s0, call.reg(s0) - 0x1);
     call.leave64(s1, call.reg64(s1) >> 1);
     call.leave(v1, call.reg64(s0) < 0x2ull);
@@ -2800,7 +2804,7 @@ haveType:
     call.leave(v0, call.reg(s3) + 0x3820);
     call.leave64(a0, call.reg64(s1) << 30);
     call.leave64(a0, static_cast<uint64_t>(static_cast<int64_t>(call.reg64(a0)) >> 32));
-    call.leave(a1, call.read<uint16_t>((call.reg(v0) + 4)));
+    call.leave(a1, as<GameConst>(call.reg(v0) - 0xf0a0)->mask_bits[2]);
     call.leave64(v1, call.reg64(s1) << 32);
     call.leave64(v1, static_cast<uint64_t>(static_cast<int64_t>(call.reg64(v1)) >> 32));
     call.leave(s0, call.reg(s0) - 0x2);

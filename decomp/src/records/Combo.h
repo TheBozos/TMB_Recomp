@@ -19,7 +19,14 @@ namespace tmb::decomp::records
         uint32_t secretCodeReleased;             // +0xc set once every button is released; the next press is taken as a code digit (which clears it)
         uint32_t secretCodeDigits;               // +0x10 digits entered into secretCode (ClearSecretCode at 4)
         uint32_t secretCodeTime;                 // +0x14 frame time since the last digit; ClearSecretCode past 30
-        int32_t secretCode;                      // +0x18 up to 4 digit bytes (up 1, down 2, left 3, right 4, triangle 5, circle 6, x 7, square 8, select 13); matched against the known codes with L1+L2+R1+R2 held
+        union
+        {
+            int32_t secretCode;                  // +0x18 up to 4 digit bytes (up 1, down 2, left 3, right 4, triangle 5, circle 6, x 7, square 8, select 13); matched against the known codes with L1+L2+R1+R2 held
+            struct
+            {
+                uint8_t secretCodeByte;          // +0x18 its bytes +0..+0 read alone
+            };
+        };
         uint32_t historyFrame;                   // +0x1c current frame index 0..59 into the eight input histories; advanced each Update
         uint32_t dropMineCharge;                 // +0x20 frame time added while the drop-mine / gas-can sequence is held; past DROP_MINE_CHARGE_UP code 4 drops a double mine; kept by ClearCombo when the code is 4
         uint32_t unlockCodeArmed;                // +0x24 set by secret code 0x7010701 (vehicleCheckForCombos); then, framesSinceInit past 600, code 0x6030603 clears the shell unlock tables (god-mode sound); cleared past 1200 frames and by Init
@@ -197,6 +204,7 @@ namespace tmb::decomp::records
     static_assert(offsetof(Combo, secretCodeDigits) == 0x10);
     static_assert(offsetof(Combo, secretCodeTime) == 0x14);
     static_assert(offsetof(Combo, secretCode) == 0x18);
+    static_assert(offsetof(Combo, secretCodeByte) == 0x18);
     static_assert(offsetof(Combo, historyFrame) == 0x1c);
     static_assert(offsetof(Combo, dropMineCharge) == 0x20);
     static_assert(offsetof(Combo, unlockCodeArmed) == 0x24);

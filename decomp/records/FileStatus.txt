@@ -1,0 +1,9 @@
+# FileStatus: the game's fileStatus (0x4 bytes each); its fields from the census.
+size 4
+starts 49f410 49f414 49f418 49f41c 49f420 49f424 49f428 49f42c 49f430 49f434 49f438 49f43c 49f440 49f444 49f448 49f44c 49f450 49f454 49f458 49f45c 49f460 49f464 49f468 49f46c 49f470 49f474 49f478 49f47c 49f480 49f484 49f488 49f48c 49f490 49f494 49f498 49f49c 49f4a0 49f4a4 49f4a8 49f4ac 49f4b0 49f4b4 49f4b8 49f4bc 49f4c0 49f4c4 49f4c8 49f4cc 49f4d0 49f4d4 49f4d8 49f4dc 49f4e0 49f4e4 49f4e8 49f4ec 49f4f0 49f4f4 49f4f8 49f4fc 49f500 49f504 49f508 49f50c 49f510 49f514 49f518 49f51c 49f520 49f524 49f528 49f52c 49f530 49f534 49f538 49f53c 49f540 49f544 49f548 49f54c 49f550 49f554 49f558 49f55c 49f560 49f564 49f568 49f56c 49f570 49f574 49f578 49f57c 49f580 49f584 49f588 49f58c 49f590
+view 0 int8_t u_0Byte its bytes +0..+0 read alone
+view 0 uint16_t u_0Half its bytes +0..+1 read alone
+view 1 uint8_t u_0Byte1 its bytes +1..+1 read alone
+view 2 uint8_t u_0Byte2 its bytes +2..+2 read alone
+view 2 uint16_t u_0Half2 its bytes +2..+3 read alone
+view 3 uint8_t u_0Byte3 its bytes +3..+3 read alone

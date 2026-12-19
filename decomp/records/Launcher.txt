@@ -140,3 +140,4 @@ b0 uint32_t animRequestPending set by RequestAnimation; UpdateLauncher counts +0
 array f8 uint32_t weaponVariant 35
 array 184 uint32_t weaponAmmo 9
 array 630 uint32_t weaponNode 35
+view f4 uint8_t megaGunsCheatByte its bytes +0..+0 read alone

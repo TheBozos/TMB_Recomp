@@ -1,5 +1,9 @@
 // TMB decompilation: dbs. Written by hand from the lifted routines; the rest stays lifted.
 #include "symbols.h"
+#include "records/GameConst.h"
+#include "records/GameData.h"
+using tmb::decomp::records::GameConst;
+using tmb::decomp::records::GameData;
 #include "records/GsTexWord.h"
 #include "records/HierHeadRef.h"
 #include "records/HierLink.h"
@@ -231,8 +235,8 @@ afterGetNextNgpLoadAddr1:
     call.leave(v0, 0x4f0000);
     call.leave(a1, 0);
     call.leave(t1, call.reg(v0) + 0x2060);
-    call.leave64(v1, static_cast<uint64_t>(static_cast<int8_t>(call.read<uint8_t>(call.reg(t1)))));
-    call.leave64(a3, static_cast<uint64_t>(static_cast<int8_t>(call.read<uint8_t>(call.reg(t1) + 1))));
+    call.leave64(v1, static_cast<uint64_t>(static_cast<int8_t>(as<GameConst>(call.reg(t1) - 0xd8e0)->u_d8e0)));
+    call.leave64(a3, static_cast<uint64_t>(static_cast<int8_t>(as<GameConst>(call.reg(t1) - 0xd8e0)->u_d8e1)));
     call.write<uint8_t>(call.sp(), call.reg(v1));
     call.write<uint8_t>(call.sp() + 1, call.reg(a3));
     call.leave(a2, 0x16);
@@ -652,7 +656,7 @@ afterGetMaxTexId:
     as<NgpTexNode>(call.reg(s0))->texId = call.reg(v1);
     if (call.callGuest(8, kFind, kAfterFind)) return;
 afterFind:
-    call.leave(v0, call.read<uint32_t>(call.reg(fp) + 0x18e0));
+    call.leave(v0, as<GameData>(call.reg(fp) - 0x29b300)->texmDupMap[0]);
     call.write<uint32_t>(call.reg(s7), call.reg(v0));
     call.leave(v0, 0x10000);
     call.leave64(v0, call.reg64(v0) | 0x60ull);

@@ -1,0 +1,3 @@
+# AttractPed_s_behaviorInit: the game's _10AttractPed$s_behaviorInit (0x28 bytes each); its fields from the census.
+size 28
+starts 235048

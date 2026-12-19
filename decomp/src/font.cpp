@@ -1,6 +1,10 @@
 // TMB decompilation: font, the straight-line routines (first written by tools/tmb_decomp_simple.py from the
 // lifted ones: reads and writes by name, the registers the original leaves at the end).
 #include "symbols.h"
+#include "records/FontInfo.h"
+#include <bit>
+using tmb::decomp::as;
+using tmb::decomp::records::FontInfo;
 #include "smalldata.h"
 using tmb::decomp::sdata;
 #include "tmb/decomp/routine.h"
@@ -459,7 +463,7 @@ TMB_ROUTINE(0x1c4568, "fontSpritePrintCentered__FiPc", calls, none)
         call.leave(s0, sym::fontInfo + (call.reg(s1) << 5));
         call.move(s2, a1);
         call.leave(v0, 1);
-        call.write<uint32_t>(call.reg(s0) + 0x1c, 1);
+        as<FontInfo>(call.reg(s0))->u_1c = 1;
         if (call.callGuest(8, kStringWidth, kMeasured))
             return;
     }
@@ -722,7 +726,7 @@ TMB_ROUTINE(0x1c47d8, "fontSpritePrint__FiPc", calls, none)
     call.move(v0, a1);
     if (call.reg64(v0) == 0)
     {
-        call.write<uint32_t>(call.reg(s0) + 0x1c, 0);
+        as<FontInfo>(call.reg(s0))->u_1c = 0;
         goto done;
     }
 nextChar:
@@ -744,24 +748,24 @@ nextChar:
         return;
     }
 space:
-    call.leave(v1, call.read<uint16_t>((call.reg(s0) + 0x10)));
+    call.leave(v1, as<FontInfo>(call.reg(s0))->u_10);
     call.leave(s1, call.reg(s1) + 1);
-    call.leave(v0, call.read<uint16_t>((call.reg(s0) + 0xe)));
+    call.leave(v0, std::bit_cast<uint16_t>(as<FontInfo>(call.reg(s0))->u_e));
     call.leave(v1, call.reg(v1) + call.reg(v0));
-    call.write<uint16_t>(call.reg(s0) + 0x10, call.reg(v1));
+    as<FontInfo>(call.reg(s0))->u_10 = call.reg(v1);
     goto next;
 backspace:
     call.leave(v1, call.read<uint16_t>((call.reg(s0) + 0x10)));
     call.leave(s1, call.reg(s1) + 1);
-    call.leave(v0, call.read<uint16_t>((call.reg(s0) + 0xe)));
+    call.leave(v0, std::bit_cast<uint16_t>(as<FontInfo>(call.reg(s0) + 0x2)->u_c));
     goto setX;
 newline:
-    call.leave(v0, call.read<uint16_t>((call.reg(s0) + 0x12)));
-    call.leave(v1, call.read<uint16_t>((call.reg(s0) + 0xc)));
+    call.leave(v0, as<FontInfo>(call.reg(s0))->u_12);
+    call.leave(v1, std::bit_cast<uint16_t>(as<FontInfo>(call.reg(s0))->u_c));
     call.leave(v0, call.reg(v0) + call.reg(v1));
-    call.write<uint16_t>(call.reg(s0) + 0x12, call.reg(v0));
+    as<FontInfo>(call.reg(s0))->u_12 = call.reg(v0);
 carriageReturn:
-    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x1c));
+    call.leave(v0, as<FontInfo>(call.reg(s0))->u_1c);
     call.move(a0, s2);
     if (call.reg64(v0) == 0)
         goto toMargin;
@@ -769,11 +773,11 @@ carriageReturn:
     call.move(a1, s1);
     if (call.callGuest(8, kFontStringWidth, kAfterFontStringWidth)) return;
 afterFontStringWidth:
-    call.leave(v1, call.read<uint16_t>((call.reg(s0) + 0x14)));
+    call.leave(v1, as<FontInfo>(call.reg(s0))->u_14);
     call.leave(v0, static_cast<uint32_t>(static_cast<int32_t>(call.reg(v0)) >> 1));
 setX:
     call.leave(v1, call.reg(v1) - call.reg(v0));
-    call.write<uint16_t>(call.reg(s0) + 0x10, call.reg(v1));
+    as<FontInfo>(call.reg(s0))->u_10 = call.reg(v1);
     goto next;
 toMargin:
     call.leave(v0, call.read<uint16_t>((call.reg(s0) + 0x14)));
@@ -805,7 +809,7 @@ next:
         if (call.checkpoint(32, kNextChar)) return;
         goto nextChar;
     }
-    call.write<uint32_t>(call.reg(s0) + 0x1c, 0);
+    as<FontInfo>(call.reg(s0))->u_1c = 0;
 done:
     return finish();
 }
@@ -828,11 +832,11 @@ TMB_ROUTINE(0x1c44a8, "fontSpritePrintXY__FiiiPc", calls, none)
     call.leave(t0, call.reg(a1) << 4);
     call.leave(v1, call.reg(v1) + call.reg(v0));
     call.leave(a2, call.reg(a2) << 4);
-    call.write<uint16_t>(call.reg(v1) + 0x10, call.reg(t0));
+    as<FontInfo>(call.reg(v1))->u_10 = call.reg(t0);
     call.move(a1, a3);
-    call.write<uint16_t>(call.reg(v1) + 0x12, call.reg(a2));
-    call.write<uint32_t>(call.reg(v1) + 0x1c, 0);
-    call.write<uint16_t>(call.reg(v1) + 0x14, call.reg(t0));
+    as<FontInfo>(call.reg(v1))->u_12 = call.reg(a2);
+    as<FontInfo>(call.reg(v1))->u_1c = 0;
+    as<FontInfo>(call.reg(v1))->u_14 = call.reg(t0);
     call.jumpGuest(kFontSpritePrint);
     return;
 }
@@ -871,7 +875,7 @@ TMB_ROUTINE(0x1c44d8, "fontSpritePrintCenteredXY__FiiiPc", calls, none)
     call.move(s0, a1);
     call.leave(v0, 1);
     call.move(s2, a2);
-    call.write<uint32_t>(call.reg(s1) + 0x1c, call.reg(v0));
+    as<FontInfo>(call.reg(s1))->u_1c = call.reg(v0);
     call.move(a1, s4);
     if (call.callGuest(8, kFontStringWidth, kMeasured)) return;
 measured:
@@ -879,11 +883,11 @@ measured:
     call.leave(v0, static_cast<uint32_t>(static_cast<int32_t>(call.reg(v0)) >> 1));
     call.leave(v0, call.reg(s0) - call.reg(v0));
     call.leave(s2, call.reg(s2) << 4);
-    call.write<uint16_t>(call.reg(s1) + 0x14, call.reg(s0));
+    as<FontInfo>(call.reg(s1))->u_14 = call.reg(s0);
     call.move(a0, s3);
-    call.write<uint16_t>(call.reg(s1) + 0x12, call.reg(s2));
+    as<FontInfo>(call.reg(s1))->u_12 = call.reg(s2);
     call.move(a1, s4);
-    call.write<uint16_t>(call.reg(s1) + 0x10, call.reg(v0));
+    as<FontInfo>(call.reg(s1))->u_10 = call.reg(v0);
     finish();
     call.jumpGuest(kFontSpritePrint);
     return;
@@ -937,35 +941,35 @@ TMB_ROUTINE(0x1c3e48, "fontInit__F10_vramAddrs", calls, none)
     call.leave(s5, 0x1400);
     call.leave(s4, 0xf0);
     call.leave(s3, 0xc0);
-    call.write<uint16_t>(call.reg(s0) + 0x4540, call.reg(s1)); // fontInfo
+    as<FontInfo>(call.reg(s0) + 0x4540)->u_0 = call.reg(s1); // fontInfo
     call.move(s2, a0);
     call.leave(s0, call.reg(s0) + 0x4540); // fontInfo
     sdata->fontFirstFrame = call.reg(v0);
     call.leave(a0, 0);
-    call.write<uint16_t>(call.reg(s0) + 2, call.reg(s1));
-    call.write<uint16_t>(call.reg(s0) + 4, call.reg(s3));
-    call.write<uint16_t>(call.reg(s0) + 6, call.reg(s4));
-    call.write<uint16_t>(call.reg(s0) + 0x16, call.reg(s5));
-    call.write<uint16_t>(call.reg(s0) + 0x10, 0);
-    call.write<uint16_t>(call.reg(s0) + 0x12, 0);
-    call.write<uint16_t>(call.reg(s0) + 0x14, 0);
-    call.write<uint32_t>(call.reg(s0) + 0x1c, 0);
+    as<FontInfo>(call.reg(s0))->u_2 = call.reg(s1);
+    as<FontInfo>(call.reg(s0))->u_4 = call.reg(s3);
+    as<FontInfo>(call.reg(s0))->u_6 = call.reg(s4);
+    as<FontInfo>(call.reg(s0))->u_16 = call.reg(s5);
+    as<FontInfo>(call.reg(s0))->u_10 = 0;
+    as<FontInfo>(call.reg(s0))->u_12 = 0;
+    as<FontInfo>(call.reg(s0))->u_14 = 0;
+    as<FontInfo>(call.reg(s0))->u_1c = 0;
     if (call.callGuest(8, kFontSetDefaultColor, kFont0Colored)) return;
 font0Colored:
     call.leave(s0, call.reg(s0) + 0x20);
     call.leave(a0, 0);
     if (call.callGuest(8, kFontSetDefaultSize, kFont0Sized)) return;
 font0Sized:
-    call.write<uint16_t>(call.reg(s0) + 2, call.reg(s1));
+    as<FontInfo>(call.reg(s0))->u_2 = call.reg(s1);
     call.leave(a0, 1);
-    call.write<uint16_t>(call.reg(s0) + 4, call.reg(s3));
-    call.write<uint16_t>(call.reg(s0) + 6, call.reg(s4));
-    call.write<uint16_t>(call.reg(s0) + 0x16, call.reg(s5));
-    call.write<uint16_t>(call.reg(s0), call.reg(s1));
-    call.write<uint32_t>(call.reg(s0) + 0x1c, 0);
-    call.write<uint16_t>(call.reg(s0) + 0x10, 0);
-    call.write<uint16_t>(call.reg(s0) + 0x12, 0);
-    call.write<uint16_t>(call.reg(s0) + 0x14, 0);
+    as<FontInfo>(call.reg(s0))->u_4 = call.reg(s3);
+    as<FontInfo>(call.reg(s0))->u_6 = call.reg(s4);
+    as<FontInfo>(call.reg(s0))->u_16 = call.reg(s5);
+    as<FontInfo>(call.reg(s0))->u_0 = call.reg(s1);
+    as<FontInfo>(call.reg(s0))->u_1c = 0;
+    as<FontInfo>(call.reg(s0))->u_10 = 0;
+    as<FontInfo>(call.reg(s0))->u_12 = 0;
+    as<FontInfo>(call.reg(s0))->u_14 = 0;
     if (call.callGuest(8, kFontSetDefaultColor, kFont1Colored)) return;
 font1Colored:
     call.leave(a0, 1);

@@ -1,0 +1,5 @@
+# HdClosestResult: the game's hdClosestResult (0x40 bytes each); its fields from the census.
+size 40
+starts 53a670
+view 8 uint32_t u_8Word its bytes +0..+3 read alone
+view 30 uint8_t u_30Byte its bytes +0..+0 read alone

@@ -1,0 +1,5 @@
+# TunnelDoor: the game's tunnelDoor (0x4 bytes each); its fields from the census.
+size 4
+starts 23cea0 23cea4 23cea8 23ceac 23ceb0 23ceb4 23ceb8 23cebc
+view 0 uint16_t u_0Half its bytes +0..+1 read alone
+view 2 uint16_t u_0Half2 its bytes +2..+3 read alone

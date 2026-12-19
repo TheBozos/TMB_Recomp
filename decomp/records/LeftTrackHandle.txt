@@ -1,0 +1,3 @@
+# LeftTrackHandle: the game's leftTrackHandle (0x4 bytes each); its fields from the census.
+size 4
+starts 4fe310 4fe314 4fe318 4fe31c 4fe320 4fe324 4fe328 4fe32c 4fe330 4fe334 4fe338 4fe33c 4fe340 4fe344 4fe348 4fe34c 4fe350 4fe354 4fe358 4fe35c 4fe360 4fe364 4fe368 4fe36c 4fe370 4fe374 4fe378 4fe37c 4fe380 4fe384

@@ -2,6 +2,8 @@
 // from the lifted ones: reads and writes by name, the registers the original leaves at the end) and the sphere test
 // written by hand.
 #include "symbols.h"
+#include "records/TdCurStack.h"
+using tmb::decomp::records::TdCurStack;
 #include "records/FVector.h"
 #include "records/hiercollisiontrigger.h"
 #include "records/hiergroup.h"
@@ -748,10 +750,10 @@ afterTdSphereTest:
     call.leave(v1, call.reg(v1) >> 18);
     if (call.reg64(v0) == 0)
         goto sphereChildren;
-    call.write<uint16_t>(call.reg(s1) + 0x1a, call.reg(v1));
+    as<TdCurStack>(call.reg(s1))->u_1a = std::bit_cast<int16_t>(static_cast<uint16_t>(call.reg(v1)));
     call.leave(v0, as<hiergroup>(call.reg(s0))->word);
     call.leave(v0, call.reg(v0) >> 7);
-    call.write<uint8_t>(call.reg(s1) + 0x1e, call.reg(v0));
+    as<TdCurStack>(call.reg(s1))->u_1e = std::bit_cast<int8_t>(static_cast<uint8_t>(call.reg(v0)));
 sphereChildren:
     call.leave(v1, call.read<uint16_t>((call.reg(s0) + 8)));
     call.leave(v0, as<hiergroup>(call.reg(s0))->firstChild);
@@ -764,7 +766,7 @@ sphereChildren:
     }
     call.move(a1, s1);
     call.leave(a0, call.reg(s0) + 0x24);
-    call.leave(a3, call.read<uint32_t>(call.reg(a1) + 0x20));
+    call.leave(a3, std::bit_cast<uint32_t>(as<TdCurStack>(call.reg(a1))->u_20));
     if (call.callGuest(8, kTdPush, kAfterTdPush1)) return;
 afterTdPush1:
     call.leave(s0, call.read<uint32_t>(call.sp()));

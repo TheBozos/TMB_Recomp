@@ -1,6 +1,8 @@
 // TMB decompilation: vobuf, the straight-line routines (first written by tools/tmb_decomp_simple.py from the
 // lifted ones: reads and writes by name, the registers the original leaves at the end).
 #include "symbols.h"
+#include "records/GameData.h"
+using tmb::decomp::records::GameData;
 #include "records/VoTag.h"
 #include <bit>
 using tmb::decomp::as;
@@ -117,12 +119,12 @@ TMB_ROUTINE(0x1fed98, "voBufCreate__FP5VoBufP6VoDataP5VoTagi", calls, none)
     default:
         return;
     }
-    call.write<uint32_t>(call.reg(a0) + 0xc, 0);
-    call.write<uint32_t>(call.reg(a0), call.reg(a1));
+    as<GameData>(call.reg(a0) - 0x28fd18)->voBuf[3] = 0;
+    as<GameData>(call.reg(a0) - 0x28fd18)->voBuf[0] = call.reg(a1);
     call.leave(a1, 0);
-    call.write<uint32_t>(call.reg(a0) + 8, 0);
-    call.write<uint32_t>(call.reg(a0) + 4, call.reg(a2));
-    call.write<uint32_t>(call.reg(a0) + 0x10, call.reg(a3));
+    as<GameData>(call.reg(a0) - 0x28fd18)->voBuf[2] = 0;
+    as<GameData>(call.reg(a0) - 0x28fd18)->voBuf[1] = call.reg(a2);
+    as<GameData>(call.reg(a0) - 0x28fd18)->voBuf[4] = call.reg(a3);
     if (static_cast<int64_t>(call.reg64(a3)) <= 0)
         goto done;
 clearTag:
@@ -173,7 +175,7 @@ TMB_ROUTINE(0x1fee18, "voBufIncCount__FP5VoBuf", calls, none)
     }
     call.move(a1, a0);
     call.leave(v1, 0x10000);
-    call.leave(a2, call.read<uint32_t>(call.reg(a1) + 4));
+    call.leave(a2, as<GameData>(call.reg(a1) - 0x28fd18)->voBuf[1]);
 disableInterrupts:
     ctx->pc = 0x1fee28;
     bozo_set_interrupts(call.ram, call.ctx, call.rt, false);
@@ -185,17 +187,17 @@ disableInterrupts:
         if (call.checkpoint(32, kDisableInterrupts)) return;
         goto disableInterrupts;
     }
-    call.leave(v1, call.read<uint32_t>(call.reg(a1) + 8));
+    call.leave(v1, as<GameData>(call.reg(a1) - 0x28fd18)->voBuf[2]);
     call.leave(v0, 0x80000);
     call.leave64(v0, call.reg64(v0) | 0x5740ull);
     call.leave(a0, 2);
     call.leave64(a3, bozo::mult(ctx->hi, ctx->lo, call.reg(v1), call.reg(v0)));
     call.leave(v1, call.reg(a3) + call.reg(a2));
     as<VoTag>(call.reg(v1))->status = call.reg(a0);
-    call.leave(v0, call.read<uint32_t>(call.reg(a1) + 0xc));
-    call.leave(a0, call.read<uint32_t>(call.reg(a1) + 0x10));
+    call.leave(v0, as<GameData>(call.reg(a1) - 0x28fd18)->voBuf[3]);
+    call.leave(a0, as<GameData>(call.reg(a1) - 0x28fd18)->voBuf[4]);
     call.leave(v0, call.reg(v0) + 1);
-    call.write<uint32_t>(call.reg(a1) + 0xc, call.reg(v0));
+    as<GameData>(call.reg(a1) - 0x28fd18)->voBuf[3] = call.reg(v0);
     if (call.reg64(a0) == 0)
     {
         ctx->pc = 0x1fee74;
@@ -203,11 +205,11 @@ disableInterrupts:
         goto advance;
     }
 advance:
-    call.leave(v0, call.read<uint32_t>(call.reg(a1) + 8));
+    call.leave(v0, as<GameData>(call.reg(a1) - 0x28fd18)->voBuf[2]);
     call.leave(v0, call.reg(v0) + 1);
     bozo::div(ctx->hi, ctx->lo, call.reg(v0), call.reg(a0));
     call.leave64(v1, ctx->hi);
-    call.write<uint32_t>(call.reg(a1) + 8, call.reg(v1));
+    as<GameData>(call.reg(a1) - 0x28fd18)->voBuf[2] = call.reg(v1);
     ctx->pc = 0x1fee8c;
     bozo_set_interrupts(call.ram, call.ctx, call.rt, true);
     return;

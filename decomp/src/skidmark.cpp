@@ -1,6 +1,16 @@
 // TMB decompilation: skidmark, the tire marks. Written by hand from the lifted routines; the rest of the file stays
 // lifted.
 #include "symbols.h"
+#include "records/Fx.h"
+#include "records/GameData.h"
+#include "records/HierCsPool.h"
+#include "records/SkidBuffer.h"
+#include "records/SkidCS.h"
+using tmb::decomp::records::Fx;
+using tmb::decomp::records::GameData;
+using tmb::decomp::records::HierCsPool;
+using tmb::decomp::records::SkidBuffer;
+using tmb::decomp::records::SkidCS;
 #include "records/TheGame.h"
 using tmb::decomp::records::TheGame;
 #include "records/Vehicle.h"
@@ -165,7 +175,7 @@ csReady:
     call.leave(v0, call.reg(v0) + 0x6810);
     // skidBuffer;
     call.move(a0, s1);
-    call.write<uint32_t>(call.reg(s5) + 0x6770, call.reg(v0));
+    as<SkidCS>(call.reg(s5) + 0x6770)->u_0 = call.reg(v0);
     finish();
     call.jumpGuest(kHierCsAddToCsList);
     return;
@@ -385,7 +395,7 @@ cleared:
         goto out;
     }
     call.leave(v0, as<Vehicle>(call.reg(s1))->cs);
-    call.leave(v1, call.read<uint8_t>((call.reg(v0) + 0xe)));
+    call.leave(v1, as<HierCsPool>(call.reg(v0))->u_e);
     call.leave(s0, call.reg(s1) + 0x1c70);
     if (call.reg64(v1) == 0)
         goto notDrawn;
@@ -399,7 +409,7 @@ cleared:
     call.leave(fp, 3);
     call.leave(s4, call.sp() + 8);
 sprayTire:
-    call.write<uint32_t>(call.reg(s4), 0);
+    as<Vehicle>(call.reg(s4) - 0x1d18)->tires[2].sprayFx = 0;
     call.leave64(v1, static_cast<uint64_t>(static_cast<int16_t>(as<Vehicle>(call.reg(s0) - 0x1c70)->tires[2].material)));
     call.leave64(v0, static_cast<uint64_t>(static_cast<int16_t>(as<Vehicle>(call.reg(s0) - 0x1c70)->tires[2].sprayMaterial)));
     call.leave(a0, as<Vehicle>(call.reg(s0) - 0x1c70)->tires[2].material);
@@ -538,7 +548,7 @@ haveParticle:
     f[0] = call.read<uint32_t>(0x4f8edc); // 0.1f
 sizeX:
     f[0] = bozo::fmul(ctx, f[1], f[0]);
-    call.write<uint32_t>(call.reg(a0) + 0x2d78, f[0]);
+    as<Fx>(call.reg(a0))->u_2d78 = f[0];
     call.leave(v0, call.reg(v1) << 16);
     call.leave(v0, static_cast<uint32_t>(static_cast<int32_t>(call.reg(v0)) >> 16));
     f[0] = call.read<uint32_t>(0x4f8ee0); // 0.3f
@@ -548,7 +558,7 @@ sizeX:
     f[0] = call.read<uint32_t>(0x4f8ee4); // 0.4f
 sizeY:
     f[0] = bozo::fmul(ctx, f[1], f[0]);
-    call.write<uint32_t>(call.reg(a0) + 0x2d7c, f[0]);
+    as<Fx>(call.reg(a0))->u_2d7c = f[0];
     call.leave(s3, call.reg(s3) + 1);
 nextSprayTire:
     call.leave(s4, call.reg(s4) + 4);
@@ -560,14 +570,14 @@ nextSprayTire:
         goto sprayTire;
     }
     call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(as<Vehicle>(call.reg(s1))->drifting)));
-    call.leave(v1, call.read<uint8_t>((call.reg(s1) + 0x47c)));
+    call.leave(v1, as<Vehicle>(call.reg(s1))->flags478Byte4);
     if (call.reg64(v0) != 0)
         goto flagged;
-    call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(call.read<uint8_t>(call.reg(s1) + 0x47c))));
+    call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(as<Vehicle>(call.reg(s1))->flags478Byte4)));
     call.leave(s4, 0);
     if (call.reg64(v0) != 0)
         goto checkBrake;
-    call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(call.read<uint8_t>(call.reg(s1) + 0x48f))));
+    call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(as<Vehicle>(call.reg(s1))->flags488Byte7)));
     if (call.reg64(v0) == 0)
         goto splashes;
      goto checkBrake;
@@ -577,7 +587,7 @@ checkBrake:
     call.leave(v0, 1);
     if (call.reg64(v1) != 0)
         goto rearMode;
-    call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(call.read<uint8_t>(call.reg(s1) + 0x48f))));
+    call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(as<Vehicle>(call.reg(s1))->flags488Byte7)));
     {
         const bool c = call.reg64(v0) == 0;
         call.leave(v0, 1);
@@ -633,7 +643,7 @@ materialChecked:
     call.leave(s2, call.reg(v0) + 0x6540);
     // smc2fx;
     call.leave(v1, call.reg(v1) + call.reg(s2));
-    call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(call.read<uint8_t>(call.reg(v1)))));
+    call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(as<GameData>(call.reg(v1) - 0x211841)->smc2fx[1])));
     call.move(a0, s6);
     if (call.reg64(v0) == 0)
         goto addMarks;
@@ -664,7 +674,7 @@ mud0Killed:
     call.leave(at, 0x3f800000); // 1.0f
     f[12] = call.reg(at);
     call.leave(a1, call.reg(a0) + 0x20);
-    call.leave64(a2, static_cast<uint64_t>(static_cast<int8_t>(call.read<uint8_t>(call.reg(v0)))));
+    call.leave64(a2, static_cast<uint64_t>(static_cast<int8_t>(as<GameData>(call.reg(v0) - 0x211841)->smc2fx[1])));
     f[13] = 0;
     call.leave(a0, call.reg(a0) + 0x10);
     call.leave(t1, 0);
@@ -696,7 +706,7 @@ mud1Killed:
     call.leave(at, 0x3f800000); // 1.0f
     f[12] = call.reg(at);
     call.leave(a1, call.reg(a0) + 0x20);
-    call.leave64(a2, static_cast<uint64_t>(static_cast<int8_t>(call.read<uint8_t>(call.reg(v0)))));
+    call.leave64(a2, static_cast<uint64_t>(static_cast<int8_t>(as<GameData>(call.reg(v0) - 0x211841)->smc2fx[1])));
     f[13] = 0;
     call.leave(a0, call.reg(a0) + 0x10);
     call.leave(t1, 0);
@@ -836,7 +846,7 @@ splashTire:
     f[12] = call.reg(at);
     call.move(a3, s6);
     call.leave(a1, call.reg(a0) + 0x20);
-    call.leave(t0, call.read<uint32_t>(call.reg(s2)));
+    call.leave(t0, as<GameData>(call.reg(s2) - 0x211a60)->splashMatForTire_801[0]);
     f[13] = 0;
     call.leave(a0, call.reg(a0) + 0x10);
     call.leave(t1, 0);
@@ -1315,7 +1325,7 @@ fillMark:
     call.leave(a0, 0x180000);
     call.leave(a0, call.reg(a1) + call.reg(a0));
     call.leave(a2, 0x180000);
-    f[0] = call.read<uint32_t>(call.reg(v1) + 0x68);
+    f[0] = as<HierCsPool>(call.reg(v1))->u_60Word8;
     call.leave(v0, call.reg(a0) + call.reg(s4));
     call.move(a0, v0);
     call.leave64(a2, call.reg64(a2) | 0x8000ull);
@@ -1334,11 +1344,11 @@ fillMark:
     call.write<uint32_t>(call.reg(a1) + 0x45b8, 0);
     call.leave(v0, call.reg(v0) << 2);
     call.leave(a0, call.reg(v1) + call.reg(v0));
-    call.leave(a1, call.read<uint8_t>((call.reg(a0) + 1)));
+    call.leave(a1, as<GameData>(call.reg(a0) - 0x211864)->smcSkidColors[5]);
     call.move(a3, a0);
     call.leave(v0, call.reg(v0) + call.reg(v1));
-    call.leave(a0, call.read<uint8_t>((call.reg(a3) + 2)));
-    call.leave(v1, call.read<uint8_t>(call.reg(v0)));
+    call.leave(a0, as<GameData>(call.reg(a3) - 0x211864)->smcSkidColors[6]);
+    call.leave(v1, as<GameData>(call.reg(v0) - 0x211864)->smcSkidColors[4]);
     call.leave(a1, call.reg(a1) << 8);
     call.leave(a0, call.reg(a0) << 16);
     call.leave64(v1, call.reg64(v1) | call.reg64(a1));
@@ -1523,10 +1533,10 @@ measured:
     call.leave(a0, call.reg(a0) << 2);
     call.leave(v1, call.reg(a1) + 0x5088);
     call.leave(v0, call.reg(a1) + call.reg(a0));
-    f[0] = call.read<uint32_t>(call.reg(a2) + 0x68);
+    f[0] = as<HierCsPool>(call.reg(a2))->u_60Word8;
     f[2] = call.read<uint32_t>(call.reg(v0) + 0x3918);
     call.leave(v1, call.reg(v1) + call.reg(a0));
-    f[1] = call.read<uint32_t>(call.reg(v1));
+    f[1] = as<HierCsPool>(call.reg(v1) - 0x60)->u_60Word;
     f[0] = bozo::fsub(ctx, f[0], f[2]);
     f[3] = call.read<uint32_t>(0x4f8ef4); // 0.10472f
     f[0] = f[0] & 0x7FFFFFFFu;
@@ -1536,7 +1546,7 @@ measured:
     if (!bozo::fcond(ctx))
         goto checkStretch;
     call.move(v1, v0);
-    f[1] = call.read<uint32_t>(call.reg(a2) + 0x60);
+    f[1] = as<HierCsPool>(call.reg(a2))->u_60Word;
     f[2] = call.read<uint32_t>(call.reg(v1) + 0x67f8);
     call.leave(v0, call.reg(a1) + 0x7f68);
     call.leave(v0, call.reg(v0) + call.reg(a0));
@@ -1820,12 +1830,12 @@ storeAngles:
     call.leave(v1, as<Vehicle>(call.reg(s2) - 0x1a90)->tires[0].skidMark);
     call.leave(v0, sdata->game);
     call.leave(v1, call.reg(v1) << 2);
-    f[1] = call.read<uint32_t>(call.reg(a2) + 0x68);
+    f[1] = as<HierCsPool>(call.reg(a2))->u_60Word8;
     call.leave(v0, call.reg(v0) + call.reg(a1));
     call.leave(a0, call.reg(v0) + call.reg(v1));
     call.write<uint32_t>(call.reg(a0) + 0x3918, f[1]);
     call.move(v0, a0);
-    f[0] = call.read<uint32_t>(call.reg(a2) + 0x60);
+    f[0] = as<HierCsPool>(call.reg(a2))->u_60Word;
     call.write<uint32_t>(call.reg(v0) + 0x67f8, f[0]);
     call.move(v0, s5);
 done:
@@ -1975,18 +1985,18 @@ matrixRow:
     call.leave(a1, call.reg(v1) + 0x6810); // skidBuffer
     call.leave(t3, 2);
     call.leave(v1, 0x42);
-    call.write<uint64_t>(call.reg(a1) + 0x80, call.reg64(v0));
-    call.write<uint64_t>(call.reg(a1) + 0x88, call.reg64(v1));
+    as<SkidBuffer>(call.reg(a1))->u_80Dword = call.reg64(v0);
+    as<SkidBuffer>(call.reg(a1))->u_80Dword8 = call.reg64(v1);
     call.leave(s5, call.reg(a1) + 0x90);
     call.leave(v1, 0x440000);
     call.move(a0, s5);
-    call.write<uint32_t>(call.reg(v1) + 0x6810, 0); // skidBuffer
+    as<SkidBuffer>(call.reg(v1) + 0x6810)->u_0Word = 0; // skidBuffer
     call.leave(v0, 0x20000);
-    call.write<uint32_t>(call.reg(a1) + 4, call.reg(s5));
+    as<SkidBuffer>(call.reg(a1))->u_0Word4 = call.reg(s5);
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
-    call.write<uint32_t>(call.reg(a0) + 4, 0);
+    as<SkidBuffer>(call.reg(a0) - 0x90)->u_94 = 0;
     call.leave(v0, call.reg(s6) + call.reg(v0));
-    call.write<uint32_t>(call.reg(a0), 0);
+    as<SkidBuffer>(call.reg(a0) - 0x90)->u_90 = 0;
     call.leave(s4, as<TheGame>(call.reg(v0) - 0x18b570)->skidMarksUsedHead);
     call.move(t9, s4);
     if (static_cast<int64_t>(call.reg64(s2)) <= 0)
@@ -2161,7 +2171,7 @@ color:
     call.leave(v1, call.reg(s0) - call.reg(v1));
     call.leave(a0, call.reg(a0) + call.reg(s1));
     call.leave(v0, call.reg(v1) >> 31);
-    call.leave(a1, call.read<uint8_t>(call.reg(a0)));
+    call.leave(a1, as<GameData>(call.reg(a0) - 0x211867)->smcSkidColors[7]);
     call.leave(v1, call.reg(v1) + call.reg(v0));
     call.leave(t1, call.reg(t1) + 4);
     call.leave(v1, static_cast<uint32_t>(static_cast<int32_t>(call.reg(v1)) >> 1));
@@ -2276,7 +2286,7 @@ ret:
     call.leave(a1, 0x440000);
     call.leave(v1, call.reg(a1) + 0x6810); // skidBuffer
     call.leave64(v0, call.reg64(v0) | call.reg64(a0));
-    call.write<uint32_t>(call.reg(v1) + 0x90, call.reg(v0));
+    as<SkidBuffer>(call.reg(v1))->u_90 = call.reg(v0);
 done:
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0xc0));
 restore:

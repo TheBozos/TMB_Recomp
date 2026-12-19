@@ -1,0 +1,3 @@
+# GrimHandlebar: the game's grimHandlebar (0x4 bytes each); its fields from the census.
+size 4
+starts 4fc440 4fc444 4fc448 4fc44c 4fc450 4fc454 4fc458 4fc45c 4fc460 4fc464 4fc468 4fc46c 4fc470 4fc474 4fc478 4fc47c 4fc480 4fc484 4fc488 4fc48c 4fc490 4fc494 4fc498 4fc49c 4fc4a0 4fc4a4 4fc4a8 4fc4ac 4fc4b0 4fc4b4

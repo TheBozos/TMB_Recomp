@@ -1,6 +1,9 @@
 // TMB decompilation: plight, the straight-line routines (first written by tools/tmb_decomp_simple.py from the
 // lifted ones: reads and writes by name, the registers the original leaves at the end).
 #include "symbols.h"
+#include "records/GameData.h"
+using tmb::decomp::as;
+using tmb::decomp::records::GameData;
 #include "smalldata.h"
 #include <bit>
 using tmb::decomp::sdata;
@@ -377,7 +380,7 @@ namespace
                 call.leave(v0, 1);
             call.leave(at, light.beam);
             f[12] = light.beam;
-            call.write<uint32_t>(call.reg(s0) + 0x38, light.flagged ? 1u : 0u);
+            as<GameData>(call.reg(s0) - 0x294cd0)->pLights[14] = light.flagged ? 1u : 0u;
             call.move(a0, s0);
             if (call.callGuest(8, drw_kPlightSetBeamAngle, light.aimed))
                 return;
@@ -666,7 +669,7 @@ TMB_ROUTINE(0x1eb240, "plightSetBeamAngle__FP11_pointlightf", calls, none)
             return;
         [[fallthrough]];
     case kCos:
-        call.write<uint32_t>(call.reg(s0) + 0x1c, f[0]);
+        as<GameData>(call.reg(s0) - 0x294cd0)->pLights[7] = f[0];
         break;
     default:
         return;
@@ -1247,7 +1250,7 @@ dayLight:
     call.leave(a3, call.reg(a0) - 0x5e50);
     // paraLightB;
     call.leave(v0, 0x4d0000);
-    f[1] = call.read<uint32_t>(call.reg(a3) + 8);
+    f[1] = as<GameData>(call.reg(a3) - 0x2954b0)->paraLightB[2];
     call.leave(v1, 0x4d0000);
     f[3] = call.read<uint32_t>(call.reg(v0) - 0x5e70);
     // paraLightR;
@@ -1255,14 +1258,14 @@ dayLight:
     // paraLightR;
     call.leave(a2, call.reg(v1) - 0x5e60);
     // paraLightG;
-    f[6] = call.read<uint32_t>(call.reg(a1) + 8);
-    f[8] = call.read<uint32_t>(call.reg(a2) + 8);
+    f[6] = as<GameData>(call.reg(a1) - 0x295490)->paraLightR[2];
+    f[8] = as<GameData>(call.reg(a2) - 0x2954a0)->paraLightG[2];
     f[1] = bozo::fmul(ctx, f[1], f[0]);
-    f[2] = call.read<uint32_t>(call.reg(a1) + 4);
+    f[2] = as<GameData>(call.reg(a1) - 0x295490)->paraLightR[1];
     f[3] = bozo::fmul(ctx, f[3], f[0]);
-    f[4] = call.read<uint32_t>(call.reg(a2) + 4);
+    f[4] = as<GameData>(call.reg(a2) - 0x2954a0)->paraLightG[1];
     f[6] = bozo::fmul(ctx, f[6], f[0]);
-    f[5] = call.read<uint32_t>(call.reg(a3) + 4);
+    f[5] = as<GameData>(call.reg(a3) - 0x2954b0)->paraLightB[1];
     f[2] = bozo::fmul(ctx, f[2], f[0]);
     f[7] = call.read<uint32_t>(call.reg(v1) - 0x5e60);
     // paraLightG;
@@ -1317,9 +1320,9 @@ afterTodActive2:
     goto angles;
 dayAngles:
     call.leave(v0, call.reg(s1) + call.reg(s7));
-    f[0] = call.read<uint32_t>(call.reg(s4));
+    f[0] = as<GameData>(call.reg(s4) - 0x2954d0)->paraLightP[0];
 angles:
-    f[1] = call.read<uint32_t>(call.reg(v0));
+    f[1] = as<GameData>(call.reg(v0) - 0x2954c0)->paraLightH[0];
     f[0] = bozo::fmul(ctx, f[0], f[22]);
     call.write<uint32_t>(call.sp() + 4, 0);
     f[1] = bozo::fmul(ctx, f[1], f[22]);
@@ -1340,7 +1343,7 @@ afterSinf1:
 afterCosf1:
     f[20] = bozo::fmul(ctx, f[20], f[0]);
     f[12] = call.read<uint32_t>(call.sp() + 8);
-    call.write<uint32_t>(call.reg(s2), f[20]);
+    as<GameData>(call.reg(s2) - 0x295450)->paraL[0] = f[20];
     if (call.callGuest(8, kCosf, kAfterCosf2)) return;
 afterCosf2:
     f[12] = call.read<uint32_t>(call.sp());
@@ -1349,10 +1352,10 @@ afterCosf2:
 afterCosf3:
     f[20] = bozo::fmul(ctx, f[20], f[0]);
     f[12] = call.read<uint32_t>(call.sp());
-    call.write<uint32_t>(call.reg(s0), f[20]);
+    as<GameData>(call.reg(s0) - 0x295460)->paraL[4] = f[20];
     if (call.callGuest(8, kSinf, kAfterSinf2)) return;
 afterSinf2:
-    call.write<uint32_t>(call.reg(s2) + 0x20, f[0]);
+    as<GameData>(call.reg(s2) - 0x295450)->paraL[8] = f[0];
     call.leave(v0, call.reg(s6) + 0xc);
     call.leave(s2, call.reg(s2) + 4);
     call.leave(v0, static_cast<int64_t>(call.reg64(s2)) < static_cast<int64_t>(call.reg64(v0)));
@@ -1468,29 +1471,29 @@ haveEye:
     call.leave(a1, 0);
     call.leave(a3, call.reg(t1) - 0x5dd0); // closestLights
 distanceLoop:
-    call.leave(v0, call.read<uint32_t>(call.reg(v1) + 0x30));
+    call.leave(v0, as<GameData>(call.reg(v1) - 0x294cd0)->pLights[12]);
     call.write<uint32_t>(call.reg(a3), call.reg(t2));
     call.write<uint32_t>(call.reg(t0), 0);
     if (call.reg64(v0) == 0)
         goto off;
-    call.leave(v0, call.read<uint32_t>(call.reg(v1) + 0x34));
+    call.leave(v0, as<GameData>(call.reg(v1) - 0x294cd0)->pLights[13]);
     if (call.reg64(v0) == 0)
     {
         call.write<uint32_t>(call.reg(a0), f[4]);
         goto nextLight;
     }
-    f[0] = call.read<uint32_t>(call.reg(v1));
-    f[2] = call.read<uint32_t>(call.reg(a2));
-    f[1] = call.read<uint32_t>(call.reg(v1) + 4);
+    f[0] = as<GameData>(call.reg(v1) - 0x294cd0)->pLights[0];
+    f[2] = as<GameData>(call.reg(a2) - 0x26c540)->worldCtx[8];
+    f[1] = as<GameData>(call.reg(v1) - 0x294cd0)->pLights[1];
     f[2] = bozo::fadd(ctx, f[2], f[0]);
-    f[3] = call.read<uint32_t>(call.reg(v1) + 8);
+    f[3] = as<GameData>(call.reg(v1) - 0x294cd0)->pLights[2];
     call.write<uint32_t>(call.sp(), f[2]);
     f[2] = bozo::fmul(ctx, f[2], f[2]);
-    f[0] = call.read<uint32_t>(call.reg(a2) + 4);
+    f[0] = as<GameData>(call.reg(a2) - 0x26c540)->worldCtx[9];
     f[0] = bozo::fadd(ctx, f[0], f[1]);
     call.write<uint32_t>(call.sp() + 4, f[0]);
     f[0] = bozo::fmul(ctx, f[0], f[0]);
-    f[1] = call.read<uint32_t>(call.reg(a2) + 8);
+    f[1] = as<GameData>(call.reg(a2) - 0x26c540)->worldCtx[10];
     f[1] = bozo::fadd(ctx, f[1], f[3]);
     f[2] = bozo::fadd(ctx, f[2], f[0]);
     f[0] = bozo::fadd(ctx, f[1], f[1]);
@@ -1500,7 +1503,7 @@ distanceLoop:
     call.write<uint32_t>(call.reg(a0), f[2]);
     if (!bozo::fcond(ctx))
         goto nextLight;
-    call.leave(v0, call.read<uint32_t>(call.reg(v1) + 0x38));
+    call.leave(v0, as<GameData>(call.reg(v1) - 0x294cd0)->pLights[14]);
     f[20] = f[2];
     call.write<uint32_t>(call.reg(t1) - 0x5dd0, call.reg(a1));
     call.leave(omniMask, 0 < call.reg64(v0));
@@ -1569,7 +1572,7 @@ compared:
         call.leave(light, call.reg(light) + 1);
         goto nextCandidate;
     }
-    call.write<uint32_t>(call.reg(slotEntry), call.reg(light));
+    as<GameData>(call.reg(slotEntry) - 0x295534)->closestLights[1] = call.reg(light);
     f[20] = f[0];
     call.leave(light, call.reg(light) + 1);
 nextCandidate:
@@ -1580,14 +1583,14 @@ nextCandidate:
     call.leave(v1, 0x4d0000);
     call.leave(v1, call.reg(v1) - 0x5dd0); // closestLights
     call.leave(v0, call.reg(s4) + call.reg(v1));
-    call.leave(v0, call.read<uint32_t>(call.reg(v0)));
+    call.leave(v0, as<GameData>(call.reg(v0) - 0x295534)->closestLights[1]);
     call.leave(a0, 0x4d0000);
     if (static_cast<int64_t>(call.reg64(v0)) < 0)
         goto nextSlot;
     call.leave(v0, call.reg(v0) << 6);
     call.leave(a0, call.reg(a0) - 0x6630);
     call.leave(v0, call.reg(v0) + call.reg(a0));
-    call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x38));
+    call.leave(v1, as<GameData>(call.reg(v0) - 0x294cd0)->pLights[14]);
     {
         const bool c = call.reg64(v1) == 0;
         call.leave(v1, 1);
@@ -1605,7 +1608,7 @@ slotTaken:
     call.leave(a0, call.reg(a0) - 0x5dd0); // closestLights
     call.leave(count, call.reg(count) + 1);
     call.leave(v1, call.reg(s4) + call.reg(a0));
-    call.leave(v0, call.read<uint32_t>(call.reg(v1)));
+    call.leave(v0, as<GameData>(call.reg(v1) - 0x295534)->closestLights[1]);
     call.leave(a0, 1);
     call.leave(v1, call.read<uint32_t>(call.sp() + 0x114));
     call.leave(v0, call.reg(v0) << 2);
@@ -1637,7 +1640,7 @@ nextSlot:
     call.leave(t0, call.reg(v1) - 0x5dd0); // closestLights
     call.move(a3, count);
 uploadLoop:
-    call.leave(v1, call.read<uint32_t>(call.reg(t0)));
+    call.leave(v1, as<GameData>(call.reg(t0) - 0x295530)->closestLights[0]);
     {
         const bool c = static_cast<int64_t>(call.reg64(v1)) < 0;
         call.leave(v1, call.reg(v1) << 6);

@@ -1,0 +1,7 @@
+# Limits: the game's limits (0x600 bytes each); its fields from the census.
+size 600
+starts 4ce290
+view a4 uint32_t u_a0Word4 its bytes +4..+7 read alone
+view b0 uint8_t u_b0Byte its bytes +0..+0 read alone
+view b2 uint8_t u_b0Byte2 its bytes +2..+2 read alone
+view b3 uint8_t u_b0Byte3 its bytes +3..+3 read alone

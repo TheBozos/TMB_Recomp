@@ -1,6 +1,8 @@
 // TMB decompilation: tod, the straight-line routines (first written by tools/tmb_decomp_simple.py from the
 // lifted ones: reads and writes by name, the registers the original leaves at the end).
 #include "symbols.h"
+#include "records/GameData.h"
+using tmb::decomp::records::GameData;
 #include "records/HierHeadRef.h"
 #include "records/hiergroup.h"
 #include "records/hierhead.h"
@@ -323,7 +325,7 @@ TMB_ROUTINE(0x1f8698, "__12CTODLinkList", calls, v0)
             return;
     cleared:
         call.leave(s1, call.reg(s1) + 0x14);
-        call.write<uint32_t>(call.reg(s2), call.reg(s4));
+        as<GameData>(call.reg(s2) - 0x29c08c)->todLink[7] = call.reg(s4);
         call.leave(s3, call.reg(s3) - 1);
         call.leave(s2, call.reg(s2) + 0x14);
         call.leave(s4, call.reg(s4) + 0x80);
@@ -602,7 +604,7 @@ TMB_ROUTINE(0x1f8468, "todSetSkyEntry__FP9_hierhead", calls, none)
         call.move(t3, t4);
         call.leave(a2, 0);
         call.leave(v0, call.reg(v0) + call.reg(v1));
-        call.write<uint32_t>(call.reg(v0), sky);
+        as<GameData>(call.reg(v0) - 0x29c780)->todSky[0] = sky;
         if (call.reg64(a1) == 0)
             return counted();
         call.leave(t1, sky + 0x20);
@@ -747,7 +749,7 @@ TMB_ROUTINE(0x1f6c60, "todInit__Fv", calls, none)
     sdata->todAddFrame = 0;
     sdata->todDeleteFrame = 0;
 clearSky:
-    call.write<uint32_t>(call.reg(v0), 0);
+    as<GameData>(call.reg(v0) - 0x29c780)->todSky[0] = 0;
     call.leave(s2, call.reg(s2) - 0x1);
     call.leave(v0, call.reg(v0) - 0x70);
     if (static_cast<int64_t>(call.reg64(s2)) >= 0)
@@ -790,65 +792,65 @@ afterTodCalculateValue1:
     call.leave(s4, call.reg(s1) + 4);
     call.leave(v0, call.reg(s0) + call.reg(s4));
     call.move(a0, s2);
-    call.write<uint32_t>(call.reg(v0), f[0]);
+    as<GameData>(call.reg(v0) - 0x29c174)->todInfo[1] = f[0];
     f[12] = f[23];
     f[13] = f[25];
     if (call.callGuest(8, kTodCalculateValue, kAfterTodCalculateValue2)) return;
 afterTodCalculateValue2:
     call.leave(v0, call.reg(s1) + call.reg(s0));
     call.move(a0, s2);
-    call.write<uint32_t>(call.reg(v0) + 8, f[0]);
+    as<GameData>(call.reg(v0) - 0x29c170)->todInfo[2] = f[0];
     f[12] = f[23];
     f[13] = f[25];
     if (call.callGuest(8, kTodCalculateValue, kAfterTodCalculateValue3)) return;
 afterTodCalculateValue3:
     call.leave(v1, call.reg(s1) + call.reg(s0));
     f[1] = call.read<uint32_t>(0x4fa848); // 3000.0f
-    call.write<uint32_t>(call.reg(v1) + 0xc, f[0]);
+    as<GameData>(call.reg(v1) - 0x29c170)->todInfo[3] = f[0];
     call.move(v0, v1);
-    call.write<uint32_t>(call.reg(v0) + 0x10, f[1]);
+    as<GameData>(call.reg(v0) - 0x29c170)->todInfo[4] = f[1];
     call.move(a1, v0);
     call.leave(at, 0x437f0000); // 255.0f
     f[0] = call.reg(at);
     call.move(a0, s2);
-    call.write<uint32_t>(call.reg(v1) + 0x14, f[29]);
+    as<GameData>(call.reg(v1) - 0x29c170)->todInfo[5] = f[29];
     f[12] = f[20];
-    call.write<uint32_t>(call.reg(v0) + 0x18, f[0]);
+    as<GameData>(call.reg(v0) - 0x29c170)->todInfo[6] = f[0];
     f[13] = f[27];
-    call.write<uint32_t>(call.reg(a1) + 0x1c, f[29]);
+    as<GameData>(call.reg(a1) - 0x29c170)->todInfo[7] = f[29];
     if (call.callGuest(8, kTodCalculateValue, kAfterTodCalculateValue4)) return;
 afterTodCalculateValue4:
     call.leave(v0, call.reg(s1) + call.reg(s0));
     call.move(a0, s2);
-    call.write<uint32_t>(call.reg(v0) + 0x20, f[0]);
+    as<GameData>(call.reg(v0) - 0x29c170)->todInfo[8] = f[0];
     f[12] = f[20];
     f[13] = f[27];
     if (call.callGuest(8, kTodCalculateValue, kAfterTodCalculateValue5)) return;
 afterTodCalculateValue5:
     call.leave(v0, call.reg(s1) + call.reg(s0));
     call.move(a0, s2);
-    call.write<uint32_t>(call.reg(v0) + 0x24, f[0]);
+    as<GameData>(call.reg(v0) - 0x29c170)->todInfo[9] = f[0];
     f[12] = f[20];
     f[13] = f[27];
     if (call.callGuest(8, kTodCalculateValue, kAfterTodCalculateValue6)) return;
 afterTodCalculateValue6:
     call.leave(v0, call.reg(s1) + call.reg(s0));
     call.move(a0, s2);
-    call.write<uint32_t>(call.reg(v0) + 0x28, f[0]);
+    as<GameData>(call.reg(v0) - 0x29c170)->todInfo[10] = f[0];
     f[12] = f[20];
     f[13] = f[24];
     if (call.callGuest(8, kTodCalculateValue, kAfterTodCalculateValue7)) return;
 afterTodCalculateValue7:
     call.leave(v0, call.reg(s1) + call.reg(s0));
     call.move(a0, s2);
-    call.write<uint32_t>(call.reg(v0) + 0x2c, f[0]);
+    as<GameData>(call.reg(v0) - 0x29c170)->todInfo[11] = f[0];
     f[12] = f[20];
     f[13] = f[24];
     if (call.callGuest(8, kTodCalculateValue, kAfterTodCalculateValue8)) return;
 afterTodCalculateValue8:
     call.leave(v0, call.reg(s1) + call.reg(s0));
     call.move(a0, s2);
-    call.write<uint32_t>(call.reg(v0) + 0x30, f[0]);
+    as<GameData>(call.reg(v0) - 0x29c170)->todInfo[12] = f[0];
     f[12] = f[20];
     f[13] = f[24];
     if (call.callGuest(8, kTodCalculateValue, kAfterTodCalculateValue9)) return;
@@ -856,45 +858,45 @@ afterTodCalculateValue9:
     call.leave(v0, call.reg(s1) + call.reg(s0));
     call.move(a0, s2);
     call.move(v1, v0);
-    call.write<uint32_t>(call.reg(v0) + 0x34, f[0]);
-    call.write<uint32_t>(call.reg(v1) + 0x38, 0);
+    as<GameData>(call.reg(v0) - 0x29c170)->todInfo[13] = f[0];
+    as<GameData>(call.reg(v1) - 0x29c170)->todInfo[14] = 0;
     f[12] = f[22];
     f[13] = f[22];
     if (call.callGuest(8, kTodCalculateValue, kAfterTodCalculateValue10)) return;
 afterTodCalculateValue10:
     call.leave(v0, call.reg(s1) + call.reg(s0));
     call.move(a0, s2);
-    call.write<uint32_t>(call.reg(v0) + 0x40, f[0]);
+    as<GameData>(call.reg(v0) - 0x29c170)->todInfo[16] = f[0];
     f[12] = f[22];
     f[13] = f[28];
     if (call.callGuest(8, kTodCalculateValue, kAfterTodCalculateValue11)) return;
 afterTodCalculateValue11:
     call.leave(v0, call.reg(s1) + call.reg(s0));
     call.move(a0, s2);
-    call.write<uint32_t>(call.reg(v0) + 0x44, f[0]);
+    as<GameData>(call.reg(v0) - 0x29c170)->todInfo[17] = f[0];
     f[12] = f[22];
     f[13] = f[28];
     call.leave(s2, call.reg(s2) + 1);
     if (call.callGuest(8, kTodCalculateValue, kAfterTodCalculateValue12)) return;
 afterTodCalculateValue12:
     call.leave(v0, call.reg(s1) + call.reg(s0));
-    call.write<uint32_t>(call.reg(v0) + 0x48, f[0]);
+    as<GameData>(call.reg(v0) - 0x29c170)->todInfo[18] = f[0];
     call.move(v1, v0);
-    call.write<uint32_t>(call.reg(v1) + 0x4c, f[20]);
+    as<GameData>(call.reg(v1) - 0x29c170)->todInfo[19] = f[20];
     call.move(a0, v0);
-    call.write<uint32_t>(call.reg(a0) + 0x50, f[26]);
+    as<GameData>(call.reg(a0) - 0x29c170)->todInfo[20] = f[26];
     call.move(s0, v0);
-    call.write<uint32_t>(call.reg(v0) + 0x54, f[26]);
-    call.write<uint32_t>(call.reg(v1) + 0x58, f[26]);
-    call.write<uint32_t>(call.reg(a0) + 0x60, 0);
-    call.write<uint32_t>(call.reg(v0) + 0x64, f[21]);
-    call.write<uint32_t>(call.reg(v1) + 0x68, f[21]);
-    call.write<uint32_t>(call.reg(a0) + 0x6c, f[21]);
-    call.write<uint32_t>(call.reg(v0) + 0x70, f[21]);
-    call.write<uint32_t>(call.reg(v1) + 0x74, f[21]);
+    as<GameData>(call.reg(v0) - 0x29c170)->todInfo[21] = f[26];
+    as<GameData>(call.reg(v1) - 0x29c170)->todInfo[22] = f[26];
+    as<GameData>(call.reg(a0) - 0x29c170)->todInfo[24] = 0;
+    as<GameData>(call.reg(v0) - 0x29c170)->todInfo[25] = f[21];
+    as<GameData>(call.reg(v1) - 0x29c170)->todInfo[26] = f[21];
+    as<GameData>(call.reg(a0) - 0x29c170)->todInfo[27] = f[21];
+    as<GameData>(call.reg(v0) - 0x29c170)->todInfo[28] = f[21];
+    as<GameData>(call.reg(v1) - 0x29c170)->todInfo[29] = f[21];
     call.leave(v0, static_cast<int64_t>(call.reg64(s2)) < 12);
-    call.write<uint32_t>(call.reg(s0) + 0x78, f[21]);
-    call.write<uint32_t>(call.reg(s3), f[21]);
+    as<GameData>(call.reg(s0) - 0x29c170)->todInfo[30] = f[21];
+    as<GameData>(call.reg(s3) - 0x29c1ec)->todInfo[31] = f[21];
     call.leave(s3, call.reg(s3) + 0x80);
     if (call.reg64(v0) != 0)
     {
@@ -936,43 +938,43 @@ afterTodCalculateValue12:
     f[13] = call.reg(at);
     call.leave(at, 0x43160000); // 150.0f
     f[14] = call.reg(at);
-    call.write<uint32_t>(call.reg(v1) + 0xe70, 0);
+    as<GameData>(call.reg(v1) - 0x29b300)->todInfo[0] = 0;
     // todInfo;
     call.leave(at, 0x43340000); // 180.0f
     f[15] = call.reg(at);
-    call.write<uint32_t>(call.reg(v0) + 0x200, f[0]);
-    call.write<uint32_t>(call.reg(v0) + 0x280, f[23]);
-    call.write<uint32_t>(call.reg(v0) + 0x300, f[1]);
-    call.write<uint32_t>(call.reg(v0) + 0x500, f[20]);
-    call.write<uint32_t>(call.reg(v0) + 0x23c, f[25]);
-    call.write<uint32_t>(call.reg(v0) + 0x33c, f[24]);
-    call.write<uint32_t>(call.reg(v0) + 0x80, f[8]);
-    call.write<uint32_t>(call.reg(v0) + 0x100, f[7]);
-    call.write<uint32_t>(call.reg(v0) + 0x180, f[5]);
-    call.write<uint32_t>(call.reg(v0) + 0x380, f[2]);
-    call.write<uint32_t>(call.reg(v0) + 0x400, f[3]);
-    call.write<uint32_t>(call.reg(v0) + 0x480, f[4]);
-    call.write<uint32_t>(call.reg(v0) + 0x580, f[6]);
-    call.write<uint32_t>(call.reg(v0) + 0x25c, call.reg(a1));
-    call.write<uint32_t>(call.reg(v0) + 0x55c, call.reg(a2));
-    call.write<uint32_t>(call.reg(v0) + 0x5dc, call.reg(a0));
-    call.write<uint32_t>(call.reg(v0) + 0x3c, f[9]);
-    call.write<uint32_t>(call.reg(v0) + 0xbc, f[10]);
-    call.write<uint32_t>(call.reg(v0) + 0x13c, f[11]);
-    call.write<uint32_t>(call.reg(v0) + 0x2bc, f[12]);
-    call.write<uint32_t>(call.reg(v0) + 0x3bc, f[13]);
-    call.write<uint32_t>(call.reg(v0) + 0x43c, f[14]);
-    call.write<uint32_t>(call.reg(v0) + 0x5c, call.reg(a0));
-    call.write<uint32_t>(call.reg(v0) + 0xdc, call.reg(a0));
-    call.write<uint32_t>(call.reg(v0) + 0x15c, call.reg(a0));
-    call.write<uint32_t>(call.reg(v0) + 0x1dc, call.reg(a1));
-    call.write<uint32_t>(call.reg(v0) + 0x2dc, 0);
-    call.write<uint32_t>(call.reg(v0) + 0x35c, 0);
-    call.write<uint32_t>(call.reg(v0) + 0x3dc, 0);
-    call.write<uint32_t>(call.reg(v0) + 0x45c, 0);
-    call.write<uint32_t>(call.reg(v0) + 0x4dc, call.reg(a2));
-    call.write<uint32_t>(call.reg(v0) + 0x1bc, 0);
-    call.write<uint32_t>(call.reg(v0) + 0x4bc, f[15]);
+    as<GameData>(call.reg(v0) - 0x29c170)->todInfo[128] = f[0];
+    as<GameData>(call.reg(v0) - 0x29c170)->todInfo[160] = f[23];
+    as<GameData>(call.reg(v0) - 0x29c170)->todInfo[192] = f[1];
+    as<GameData>(call.reg(v0) - 0x29c170)->todInfo[320] = f[20];
+    as<GameData>(call.reg(v0) - 0x29c170)->todInfo[143] = f[25];
+    as<GameData>(call.reg(v0) - 0x29c170)->todInfo[207] = f[24];
+    as<GameData>(call.reg(v0) - 0x29c170)->todInfo[32] = f[8];
+    as<GameData>(call.reg(v0) - 0x29c170)->todInfo[64] = f[7];
+    as<GameData>(call.reg(v0) - 0x29c170)->todInfo[96] = f[5];
+    as<GameData>(call.reg(v0) - 0x29c170)->todInfo[224] = f[2];
+    as<GameData>(call.reg(v0) - 0x29c170)->todInfo[256] = f[3];
+    as<GameData>(call.reg(v0) - 0x29c170)->todInfo[288] = f[4];
+    as<GameData>(call.reg(v0) - 0x29c170)->todInfo[352] = f[6];
+    as<GameData>(call.reg(v0) - 0x29c170)->todInfo[151] = call.reg(a1);
+    as<GameData>(call.reg(v0) - 0x29c170)->todInfo[343] = call.reg(a2);
+    as<GameData>(call.reg(v0) - 0x29c170)->todInfo[375] = call.reg(a0);
+    as<GameData>(call.reg(v0) - 0x29c170)->todInfo[15] = f[9];
+    as<GameData>(call.reg(v0) - 0x29c170)->todInfo[47] = f[10];
+    as<GameData>(call.reg(v0) - 0x29c170)->todInfo[79] = f[11];
+    as<GameData>(call.reg(v0) - 0x29c170)->todInfo[175] = f[12];
+    as<GameData>(call.reg(v0) - 0x29c170)->todInfo[239] = f[13];
+    as<GameData>(call.reg(v0) - 0x29c170)->todInfo[271] = f[14];
+    as<GameData>(call.reg(v0) - 0x29c170)->todInfo[23] = call.reg(a0);
+    as<GameData>(call.reg(v0) - 0x29c170)->todInfo[55] = call.reg(a0);
+    as<GameData>(call.reg(v0) - 0x29c170)->todInfo[87] = call.reg(a0);
+    as<GameData>(call.reg(v0) - 0x29c170)->todInfo[119] = call.reg(a1);
+    as<GameData>(call.reg(v0) - 0x29c170)->todInfo[183] = 0;
+    as<GameData>(call.reg(v0) - 0x29c170)->todInfo[215] = 0;
+    as<GameData>(call.reg(v0) - 0x29c170)->todInfo[247] = 0;
+    as<GameData>(call.reg(v0) - 0x29c170)->todInfo[279] = 0;
+    as<GameData>(call.reg(v0) - 0x29c170)->todInfo[311] = call.reg(a2);
+    as<GameData>(call.reg(v0) - 0x29c170)->todInfo[111] = 0;
+    as<GameData>(call.reg(v0) - 0x29c170)->todInfo[303] = f[15];
     call.leave(at, 0x43520000); // 210.0f
     f[1] = call.reg(at);
     call.leave(at, 0x43700000); // 240.0f
@@ -993,8 +995,8 @@ afterTodCalculateValue12:
     f[22] = call.read<uint32_t>(call.sp() + 0x70);
     f[21] = call.read<uint32_t>(call.sp() + 0x68);
     f[20] = call.read<uint32_t>(call.sp() + 0x60);
-    call.write<uint32_t>(call.reg(v0) + 0x5bc, f[0]);
-    call.write<uint32_t>(call.reg(v0) + 0x53c, f[1]);
+    as<GameData>(call.reg(v0) - 0x29c170)->todInfo[367] = f[0];
+    as<GameData>(call.reg(v0) - 0x29c170)->todInfo[335] = f[1];
     call.leave(sp, call.sp() + 0xb0);
     return;
 }
@@ -1474,7 +1476,7 @@ next14:
     call.leave(v1, call.reg(t9) + call.reg(v0));
     call.move(t1, v1);
     call.move(a0, v1);
-    call.write<uint32_t>(call.reg(a3), f[0]);
+    as<GameData>(call.reg(a3) - 0x29c174)->todInfo[1] = f[0];
     call.move(a1, v1);
     call.move(t8, v1);
     call.move(a2, v1);
@@ -1482,7 +1484,7 @@ next14:
     call.leave(t0, call.reg(t0) + 1);
     call.write<uint32_t>(call.sp() + 0x20, call.reg(t1));
     call.move(a3, v1);
-    call.write<uint32_t>(call.reg(v1) + 8, f[0]);
+    as<GameData>(call.reg(v1) - 0x29c170)->todInfo[2] = f[0];
     call.move(t2, v1);
     call.move(t3, v1);
     call.move(t4, v1);
@@ -1490,7 +1492,7 @@ next14:
     call.move(t5, v1);
     call.move(t6, v1);
     call.move(t7, v1);
-    call.write<uint32_t>(call.reg(a0) + 0xc, f[0]);
+    as<GameData>(call.reg(a0) - 0x29c170)->todInfo[3] = f[0];
     call.move(s0, v1);
     call.move(s1, v1);
     call.move(s2, v1);
@@ -1498,14 +1500,14 @@ next14:
     call.move(s3, v1);
     call.move(s4, v1);
     call.move(s5, v1);
-    call.write<uint32_t>(call.reg(a1) + 0x10, f[0]);
+    as<GameData>(call.reg(a1) - 0x29c170)->todInfo[4] = f[0];
     call.move(s6, v1);
     call.move(v0, v1);
     call.move(s7, v1);
     f[0] = call.read<uint32_t>(call.reg(fp) + 0x14);
     call.write<uint32_t>(call.sp() + 4, call.reg(t8));
     call.write<uint32_t>(call.sp() + 8, call.reg(t8));
-    call.write<uint32_t>(call.reg(a2) + 0x14, f[0]);
+    as<GameData>(call.reg(a2) - 0x29c170)->todInfo[5] = f[0];
     call.write<uint32_t>(call.sp() + 0xc, call.reg(t8));
     call.leave(t8, call.read<uint32_t>(call.sp() + 0x14));
     f[1] = call.read<uint32_t>(call.reg(fp) + 0x18);
@@ -1513,63 +1515,63 @@ next14:
     call.write<uint32_t>(call.sp() + 0x14, call.reg(t8));
     call.leave(t8, static_cast<int64_t>(call.reg64(t0)) < 12);
     call.write<uint32_t>(call.sp(), call.reg(t8));
-    call.write<uint32_t>(call.reg(a3) + 0x18, f[1]);
+    as<GameData>(call.reg(a3) - 0x29c170)->todInfo[6] = f[1];
     call.leave(a3, call.read<uint32_t>(call.sp() + 0x20));
     f[0] = call.read<uint32_t>(call.reg(fp) + 0x1c);
-    call.write<uint32_t>(call.reg(a3) + 0x1c, f[0]);
+    as<GameData>(call.reg(a3) - 0x29c170)->todInfo[7] = f[0];
     f[1] = call.read<uint32_t>(call.reg(fp) + 0x20);
-    call.write<uint32_t>(call.reg(t1) + 0x20, f[1]);
+    as<GameData>(call.reg(t1) - 0x29c170)->todInfo[8] = f[1];
     f[0] = call.read<uint32_t>(call.reg(fp) + 0x24);
-    call.write<uint32_t>(call.reg(t2) + 0x24, f[0]);
+    as<GameData>(call.reg(t2) - 0x29c170)->todInfo[9] = f[0];
     f[1] = call.read<uint32_t>(call.reg(fp) + 0x28);
-    call.write<uint32_t>(call.reg(t3) + 0x28, f[1]);
+    as<GameData>(call.reg(t3) - 0x29c170)->todInfo[10] = f[1];
     f[0] = call.read<uint32_t>(call.reg(fp) + 0x2c);
-    call.write<uint32_t>(call.reg(v1) + 0x2c, f[0]);
+    as<GameData>(call.reg(v1) - 0x29c170)->todInfo[11] = f[0];
     f[1] = call.read<uint32_t>(call.reg(fp) + 0x30);
-    call.write<uint32_t>(call.reg(t4) + 0x30, f[1]);
+    as<GameData>(call.reg(t4) - 0x29c170)->todInfo[12] = f[1];
     f[0] = call.read<uint32_t>(call.reg(fp) + 0x34);
-    call.write<uint32_t>(call.reg(t5) + 0x34, f[0]);
+    as<GameData>(call.reg(t5) - 0x29c170)->todInfo[13] = f[0];
     f[1] = call.read<uint32_t>(call.reg(fp) + 0x38);
-    call.write<uint32_t>(call.reg(t6) + 0x38, f[1]);
+    as<GameData>(call.reg(t6) - 0x29c170)->todInfo[14] = f[1];
     f[0] = call.read<uint32_t>(call.reg(fp) + 0x3c);
-    call.write<uint32_t>(call.reg(t7) + 0x3c, f[0]);
+    as<GameData>(call.reg(t7) - 0x29c170)->todInfo[15] = f[0];
     f[1] = call.read<uint32_t>(call.reg(fp) + 0x40);
-    call.write<uint32_t>(call.reg(s0) + 0x40, f[1]);
+    as<GameData>(call.reg(s0) - 0x29c170)->todInfo[16] = f[1];
     f[0] = call.read<uint32_t>(call.reg(fp) + 0x44);
-    call.write<uint32_t>(call.reg(a0) + 0x44, f[0]);
+    as<GameData>(call.reg(a0) - 0x29c170)->todInfo[17] = f[0];
     f[1] = call.read<uint32_t>(call.reg(fp) + 0x48);
     call.leave(v1, call.read<uint32_t>(call.reg(fp) + 0x5c));
-    call.write<uint32_t>(call.reg(s1) + 0x48, f[1]);
-    call.write<uint32_t>(call.reg(v0) + 0x5c, call.reg(v1));
+    as<GameData>(call.reg(s1) - 0x29c170)->todInfo[18] = f[1];
+    as<GameData>(call.reg(v0) - 0x29c170)->todInfo[23] = call.reg(v1);
     f[0] = call.read<uint32_t>(call.reg(fp) + 0x4c);
-    call.write<uint32_t>(call.reg(s2) + 0x4c, f[0]);
+    as<GameData>(call.reg(s2) - 0x29c170)->todInfo[19] = f[0];
     f[1] = call.read<uint32_t>(call.reg(fp) + 0x50);
-    call.write<uint32_t>(call.reg(s3) + 0x50, f[1]);
+    as<GameData>(call.reg(s3) - 0x29c170)->todInfo[20] = f[1];
     f[0] = call.read<uint32_t>(call.reg(fp) + 0x54);
-    call.write<uint32_t>(call.reg(s4) + 0x54, f[0]);
+    as<GameData>(call.reg(s4) - 0x29c170)->todInfo[21] = f[0];
     f[1] = call.read<uint32_t>(call.reg(fp) + 0x58);
-    call.write<uint32_t>(call.reg(s5) + 0x58, f[1]);
+    as<GameData>(call.reg(s5) - 0x29c170)->todInfo[22] = f[1];
     f[0] = call.read<uint32_t>(call.reg(fp) + 0x60);
-    call.write<uint32_t>(call.reg(a1) + 0x60, f[0]);
+    as<GameData>(call.reg(a1) - 0x29c170)->todInfo[24] = f[0];
     f[1] = call.read<uint32_t>(call.reg(fp) + 0x64);
-    call.write<uint32_t>(call.reg(s6) + 0x64, f[1]);
+    as<GameData>(call.reg(s6) - 0x29c170)->todInfo[25] = f[1];
     f[0] = call.read<uint32_t>(call.reg(fp) + 0x68);
-    call.write<uint32_t>(call.reg(s7) + 0x68, f[0]);
+    as<GameData>(call.reg(s7) - 0x29c170)->todInfo[26] = f[0];
     f[1] = call.read<uint32_t>(call.reg(fp) + 0x6c);
     call.leave(t1, call.read<uint32_t>(call.sp() + 4));
-    call.write<uint32_t>(call.reg(t1) + 0x6c, f[1]);
+    as<GameData>(call.reg(t1) - 0x29c170)->todInfo[27] = f[1];
     f[0] = call.read<uint32_t>(call.reg(fp) + 0x70);
     call.leave(t8, call.read<uint32_t>(call.sp() + 8));
-    call.write<uint32_t>(call.reg(t8) + 0x70, f[0]);
+    as<GameData>(call.reg(t8) - 0x29c170)->todInfo[28] = f[0];
     f[1] = call.read<uint32_t>(call.reg(fp) + 0x74);
-    call.write<uint32_t>(call.reg(a2) + 0x74, f[1]);
+    as<GameData>(call.reg(a2) - 0x29c170)->todInfo[29] = f[1];
     call.leave(v0, call.read<uint32_t>(call.sp() + 0xc));
     f[0] = call.read<uint32_t>(call.reg(fp) + 0x78);
-    call.write<uint32_t>(call.reg(v0) + 0x78, f[0]);
+    as<GameData>(call.reg(v0) - 0x29c170)->todInfo[30] = f[0];
     f[1] = call.read<uint32_t>(call.reg(fp) + 0x7c);
     call.leave(a1, call.read<uint32_t>(call.sp() + 0x10));
     call.leave(fp, call.reg(fp) + 0x80);
-    call.write<uint32_t>(call.reg(a1), f[1]);
+    as<GameData>(call.reg(a1) - 0x29c1ec)->todInfo[31] = f[1];
     call.leave(a1, call.read<uint32_t>(call.sp() + 0x10));
     call.leave(a3, call.read<uint32_t>(call.sp()));
     call.leave(a1, call.reg(a1) + 0x80);

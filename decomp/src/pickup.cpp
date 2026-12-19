@@ -1,6 +1,8 @@
 // TMB decompilation: pickup, the straight-line routines (first written by tools/tmb_decomp_simple.py from the
 // lifted ones: reads and writes by name, the registers the original leaves at the end).
 #include "symbols.h"
+#include "records/HierCsPool.h"
+using tmb::decomp::records::HierCsPool;
 #include "records/Launcher.h"
 #include "records/ShellInfo.h"
 using tmb::decomp::records::Launcher;
@@ -522,7 +524,7 @@ entry:
     f[14] = f[20];
     call.leave(v0, call.reg(s1) + call.reg(v0) + 0x44);
     call.leave(a0, call.read<uint32_t>(call.reg(v0) + 8));
-    call.write<uint32_t>(call.reg(v0) + 4, 0);
+    as<HierCsPool>(call.reg(v0) + 0x4)->u_0 = 0;
     call.write<uint8_t>(call.reg(a0) + 0xc, 0);
     call.leave(v1, call.read<uint32_t>(call.reg(v0) + 8));
     call.leave(a0, call.reg(v1) + 0x10);
@@ -737,7 +739,7 @@ drawn:
     }
     call.leave(v0, call.reg(v0) << 2);
     call.leave(v1, call.sp() + call.reg(v0));
-    call.leave(v0, call.read<uint32_t>(call.reg(v1)));
+    call.leave(v0, as<HierCsPool>(call.reg(v1))->u_0);
     call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(v0), call.reg(a1)));
     call.leave(v1, call.reg(s1) + call.reg(a0));
     call.leave(a1, call.read<uint32_t>(call.reg(v1) + 0x4c));
@@ -2911,13 +2913,13 @@ place:
     call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(v1), call.reg(v0)));
     call.leave(v0, call.reg(v0) + 0x44);
     call.leave(s0, call.reg(s1) + call.reg(v0));
-    call.write<uint32_t>(call.reg(s0) + 4, call.reg(s3));
+    as<HierCsPool>(call.reg(s0) - 0xc)->u_10Word = call.reg(s3);
     call.leave(a1, as<TheGame>(call.reg(s1) - 0x19be40)->pickupCount);
     if (call.callGuest(8, kAddPickupsByTypeEntry, kAdded)) return;
 added:
     f[0] = call.read<uint32_t>(call.reg(s2));
     call.leave(v0, call.read<uint32_t>(call.reg(s0) + 8));
-    call.write<uint32_t>(call.reg(v0) + 0x10, f[0]);
+    as<HierCsPool>(call.reg(v0) - 0x8)->u_10Word8 = f[0];
     f[1] = call.read<uint32_t>(call.reg(s2) + 4);
     call.write<uint32_t>(call.reg(v0) + 0x14, f[1]);
     f[0] = call.read<uint32_t>(call.reg(s2) + 8);

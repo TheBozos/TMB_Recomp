@@ -1,0 +1,9 @@
+# DmaScanMsk_999: the game's dmaScanMsk.999 (0x30 bytes each); its fields from the census.
+size 30
+starts 4fe450
+view 0 uint32_t u_0Word its bytes +0..+3 read alone
+view 10 uint32_t u_10Word its bytes +0..+3 read alone
+view 14 uint32_t u_10Word4 its bytes +4..+7 read alone
+view 18 uint64_t u_10Dword8 its bytes +8..+15 read alone
+view 20 uint8_t u_20Byte its bytes +0..+0 read alone
+view 28 uint64_t u_20Dword8 its bytes +8..+15 read alone

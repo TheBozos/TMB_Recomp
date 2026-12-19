@@ -1,6 +1,8 @@
 // TMB decompilation: healthstand, the straight-line routines (first written by tools/tmb_decomp_simple.py from the
 // lifted ones: reads and writes by name, the registers the original leaves at the end).
 #include "symbols.h"
+#include "records/HealthStand.h"
+using tmb::decomp::records::HealthStand;
 #include "records/hierhead.h"
 using tmb::decomp::records::hierhead;
 #include "records/TheGame.h"
@@ -917,7 +919,7 @@ TMB_ROUTINE(0x136e18, "healthStandsUpdate__Fv", calls, none)
     if (static_cast<int64_t>(call.reg64(s4)) <= 0)
         goto done;
 nextStand:
-    call.leave(v1, call.read<uint32_t>(call.reg(s1) + 0x68));
+    call.leave(v1, as<HealthStand>(call.reg(s1) + 0x60)->u_8);
     call.leave(v0, 1);
     {
         const bool c = call.reg64(v1) != call.reg64(v0);
@@ -925,7 +927,7 @@ nextStand:
         if (c)
             goto checkFading;
     }
-    call.leave(v0, call.read<uint32_t>(call.reg(s1) + 0x64));
+    call.leave(v0, as<HealthStand>(call.reg(s1) + 0x60)->u_4);
     {
         const bool c = call.reg64(v0) != 0;
         call.leave(v0, call.reg(v0) - 0x1);
@@ -936,7 +938,7 @@ nextStand:
     call.leave(v0, 7);
     call.leave(a1, 0x41c60000);
     call.leave64(a1, call.reg64(a1) | 0x4e6dull);
-    call.write<uint32_t>(call.reg(s1) + 0x60, call.reg(v0));
+    as<HealthStand>(call.reg(s1) + 0x60)->u_0 = call.reg(v0);
     if (call.callGuest(8, kMuldi3, kAfterMuldi31)) return;
 afterMuldi31:
     call.leave64(v0, call.reg64(v0) + 0x3039ull);
@@ -948,7 +950,7 @@ afterMuldi31:
     sdata->germ = call.reg64(v0);
     call.leave64(v1, call.reg64(v1) << 32);
     call.leave64(v1, static_cast<uint64_t>(static_cast<int64_t>(call.reg64(v1)) >> 32));
-    call.write<uint32_t>(call.reg(s1) + 0x64, call.reg(v1));
+    as<HealthStand>(call.reg(s1) + 0x60)->u_4 = call.reg(v1);
     if (call.callGuest(8, kMuldi3, kAfterMuldi32)) return;
 afterMuldi32:
     call.leave64(v0, call.reg64(v0) + 0x3039ull);
@@ -957,7 +959,7 @@ afterMuldi32:
     call.leave64(v1, call.reg64(v0) << 32);
     call.leave64(v1, static_cast<uint64_t>(static_cast<int64_t>(call.reg64(v1)) >> 32));
     call.move(a0, v0);
-    call.write<uint32_t>(call.reg(s1) + 0x40, call.reg(v1));
+    as<HealthStand>(call.reg(s1) + 0x40)->u_0 = call.reg(v1);
     sdata->germ = call.reg64(v0);
     if (call.callGuest(8, kMuldi3, kAfterMuldi33)) return;
 afterMuldi33:
@@ -969,7 +971,7 @@ afterMuldi33:
     call.leave64(v1, call.reg64(v1) & 0x3ull);
     sdata->germ = call.reg64(v0);
     call.leave64(s0, call.reg64(v1) & 0xffffull);
-    call.write<uint16_t>(call.reg(s1) + 0x6c, call.reg(s0));
+    as<HealthStand>(call.reg(s1) + 0x60)->u_c = call.reg(s0);
     if (call.callGuest(8, kMuldi3, kAfterMuldi34)) return;
 afterMuldi34:
     call.leave64(v0, call.reg64(v0) + 0x3039ull);
@@ -977,18 +979,18 @@ afterMuldi34:
     sdata->germ = call.reg64(v0);
     call.leave64(v1, call.reg64(v1) & 0x3ull);
     call.leave64(v1, call.reg64(v1) & 0xffffull);
-    call.write<uint16_t>(call.reg(s1) + 0x6e, call.reg(v1));
+    as<HealthStand>(call.reg(s1) + 0x60)->u_e = call.reg(v1);
     if (call.reg64(v1) != call.reg64(s0))
         goto checkArc;
     call.leave(v0, call.reg(s0) + 1);
     call.leave64(v0, call.reg64(v0) & 0x3ull);
-    call.write<uint16_t>(call.reg(s1) + 0x6e, call.reg(v0));
+    as<HealthStand>(call.reg(s1) + 0x60)->u_e = call.reg(v0);
     goto checkArc;
 countDown:
-    call.write<uint32_t>(call.reg(s1) + 0x64, call.reg(v0));
+    as<HealthStand>(call.reg(s1) + 0x60)->u_4 = call.reg(v0);
 checkArc:
-    call.leave(t0, call.read<uint32_t>(call.reg(s1) + 0x64));
-    call.leave(v0, call.read<uint32_t>(call.reg(s1) + 0x60));
+    call.leave(t0, as<HealthStand>(call.reg(s1) + 0x60)->u_4);
+    call.leave(v0, as<HealthStand>(call.reg(s1) + 0x60)->u_0);
     call.leave(v0, call.reg64(v0) < call.reg64(t0));
     if (call.reg64(v0) != 0)
     {
@@ -1006,9 +1008,9 @@ checkArc:
         goto next;
     }
     call.leave(a1, 0x13);
-    call.leave(v1, call.read<uint16_t>((call.reg(s1) + 0x6c)));
+    call.leave(v1, as<HealthStand>(call.reg(s1) + 0x60)->u_c);
     call.leave64(a1, bozo::mult(ctx->hi, ctx->lo, call.reg(t0), call.reg(a1)));
-    call.leave(v0, call.read<uint16_t>((call.reg(s1) + 0x6e)));
+    call.leave(v0, as<HealthStand>(call.reg(s1) + 0x60)->u_e);
     call.leave(a2, 0x85000000);
     call.leave(a0, 0x800000);
     call.leave64(a0, call.reg64(a0) | 0x4060ull);
@@ -1045,16 +1047,16 @@ arc:
     f[14] = call.read<uint32_t>(0x4f7fa4); // 0.0001f
     call.leave(t0, 1);
     f[15] = bozo::fsub(ctx, f[0], f[15]);
-    call.leave(t1, call.read<uint32_t>(call.reg(s1) + 0x40));
+    call.leave(t1, as<HealthStand>(call.reg(s1) + 0x40)->u_0);
     call.leave(t2, 1);
     if (call.callGuest(8, kParticleElectricArc, kAfterParticleElectricArc1)) return;
 afterParticleElectricArc1:
-    call.leave(v1, call.read<uint32_t>(call.reg(s1) + 0x64));
-    call.leave(v0, call.read<uint32_t>(call.reg(s1) + 0x60));
+    call.leave(v1, as<HealthStand>(call.reg(s1) + 0x60)->u_4);
+    call.leave(v0, as<HealthStand>(call.reg(s1) + 0x60)->u_0);
     call.leave(s3, call.reg(s3) + 1);
     if (call.reg64(v1) != call.reg64(v0))
         goto nextAfterSound;
-    call.leave(a0, call.read<uint16_t>((call.reg(s1) + 0x6c)));
+    call.leave(a0, as<HealthStand>(call.reg(s1) + 0x60)->u_c);
     call.leave(s2, call.reg(s1) + 0x70);
     call.leave(a0, call.reg(a0) << 4);
     call.leave(a0, call.reg(s1) + call.reg(a0));

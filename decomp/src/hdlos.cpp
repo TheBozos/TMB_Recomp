@@ -1,6 +1,12 @@
 // TMB decompilation: hdlos, the line-of-sight queries against the world's hierarchy (their own stack, hdCurStack
 // and results beside hdhat's). Written by hand from the lifted routines; the traversal stays lifted.
 #include "symbols.h"
+#include "records/GameBss.h"
+#include "records/HdCurStack.h"
+#include "records/Vehicle.h"
+using tmb::decomp::records::GameBss;
+using tmb::decomp::records::HdCurStack;
+using tmb::decomp::records::Vehicle;
 #include "records/CameraLos.h"
 using tmb::decomp::records::CameraLos;
 #include "records/AnimChannelArray.h"
@@ -366,17 +372,17 @@ objectsTested:
     call.leave(v0, 0);
     call.leave(a1, sdata->hdResult_4fbedc);
     call.write<uint64_t>(call.reg(a1), call.reg64(a0));
-    call.leave64(v1, call.read<uint64_t>(call.reg(a2) + 8));
+    call.leave64(v1, as<GameBss>(call.reg(a2) - 0x53888)->hdClosestResult_54f880[2]);
     call.write<uint64_t>(call.reg(a1) + 8, call.reg64(v1));
-    call.leave64(a0, call.read<uint64_t>(call.reg(a2) + 0x10));
+    call.leave64(a0, as<GameBss>(call.reg(a2) - 0x53888)->hdClosestResult_54f880[3]);
     call.write<uint64_t>(call.reg(a1) + 0x10, call.reg64(a0));
-    call.leave64(v1, call.read<uint64_t>(call.reg(a2) + 0x18));
+    call.leave64(v1, as<GameBss>(call.reg(a2) - 0x53888)->hdClosestResult_54f880[4]);
     call.write<uint64_t>(call.reg(a1) + 0x18, call.reg64(v1));
-    call.leave64(a0, call.read<uint64_t>(call.reg(a2) + 0x20));
+    call.leave64(a0, as<GameBss>(call.reg(a2) - 0x53888)->hdClosestResult_54f880[5]);
     call.write<uint64_t>(call.reg(a1) + 0x20, call.reg64(a0));
-    call.leave64(v1, call.read<uint64_t>(call.reg(a2) + 0x28));
+    call.leave64(v1, as<GameBss>(call.reg(a2) - 0x53888)->hdClosestResult_54f880[6]);
     call.write<uint64_t>(call.reg(a1) + 0x28, call.reg64(v1));
-    call.leave64(a0, call.read<uint64_t>(call.reg(a2) + 0x30));
+    call.leave64(a0, as<GameBss>(call.reg(a2) - 0x53888)->hdClosestResult_54f880[7]);
     call.write<uint64_t>(call.reg(a1) + 0x30, call.reg64(a0));
     call.leave64(v1, call.read<uint64_t>(call.reg(a2) + 0x38));
     call.write<uint64_t>(call.reg(a1) + 0x38, call.reg64(v1));
@@ -402,17 +408,17 @@ takeObject:
     call.leave64(v1, call.read<uint64_t>(call.reg(v1) - 0x780));
     call.leave(a0, sdata->hdResult_4fbedc);
     as<CameraLos>(call.reg(a0))->result00 = call.reg64(v1);
-    call.leave64(v0, call.read<uint64_t>(call.reg(a1) + 8));
+    call.leave64(v0, as<GameBss>(call.reg(a1) - 0x53888)->hdClosestResult_54f880[2]);
     as<Camera>(call.reg(a0) - 0xe60)->los[0].result08 = call.reg64(v0);
-    call.leave64(v1, call.read<uint64_t>(call.reg(a1) + 0x10));
+    call.leave64(v1, as<GameBss>(call.reg(a1) - 0x53888)->hdClosestResult_54f880[3]);
     as<Camera>(call.reg(a0) - 0xe60)->los[0].result10 = call.reg64(v1);
-    call.leave64(v0, call.read<uint64_t>(call.reg(a1) + 0x18));
+    call.leave64(v0, as<GameBss>(call.reg(a1) - 0x53888)->hdClosestResult_54f880[4]);
     as<Camera>(call.reg(a0) - 0xe60)->los[0].result18 = call.reg64(v0);
-    call.leave64(v1, call.read<uint64_t>(call.reg(a1) + 0x20));
+    call.leave64(v1, as<GameBss>(call.reg(a1) - 0x53888)->hdClosestResult_54f880[5]);
     as<Camera>(call.reg(a0) - 0xe60)->los[0].result20 = call.reg64(v1);
-    call.leave64(v0, call.read<uint64_t>(call.reg(a1) + 0x28));
+    call.leave64(v0, as<GameBss>(call.reg(a1) - 0x53888)->hdClosestResult_54f880[6]);
     as<Camera>(call.reg(a0) - 0xe60)->los[0].result28 = call.reg64(v0);
-    call.leave64(v1, call.read<uint64_t>(call.reg(a1) + 0x30));
+    call.leave64(v1, as<GameBss>(call.reg(a1) - 0x53888)->hdClosestResult_54f880[7]);
     as<Camera>(call.reg(a0) - 0xe60)->los[0].result30 = call.reg64(v1);
     call.leave64(v0, call.read<uint64_t>(call.reg(a1) + 0x38));
     as<Camera>(call.reg(a0) - 0xe60)->los[0].result38 = call.reg64(v0);
@@ -448,9 +454,9 @@ distance:
     call.move(s0, v1);
     if (call.reg64(v0) == 0)
         goto answer;
-    f[0] = call.read<uint32_t>(call.reg(s2));
+    f[0] = as<Vehicle>(call.reg(s2) - 0x1d4)->positionWord4;
     f[2] = call.read<uint32_t>(call.reg(v1));
-    f[1] = call.read<uint32_t>(call.reg(s2) + 4);
+    f[1] = as<Vehicle>(call.reg(s2) - 0x1d4)->positionWord8;
     f[2] = bozo::fsub(ctx, f[2], f[0]);
     f[3] = call.read<uint32_t>(call.reg(s2) + 8);
     f[2] = bozo::fmul(ctx, f[2], f[2]);
@@ -1255,7 +1261,7 @@ case1d0d4c:
     f[3] = call.read<uint32_t>(call.reg(s7) + 0x1e40);
     call.leave(s2, as<HierNodeList>(call.reg(v0))->nodes);
     call.leave(s3, call.reg(s7) + 0x1e40);
-    f[4] = call.read<uint32_t>(call.reg(s3) + 4);
+    f[4] = as<HdCurStack>(call.reg(s3) - 0x10)->u_10Word4;
     call.leave(s0, call.sp() + 0x50);
     f[0] = std::bit_cast<uint32_t>(as<hierrotate>(call.reg(s2))->translationX);
     call.move(a0, s0);
@@ -1263,7 +1269,7 @@ case1d0d4c:
     call.move(a1, s3);
     f[3] = bozo::fsub(ctx, f[3], f[0]);
     f[2] = call.read<uint32_t>(call.reg(s3) + 0x10);
-    f[5] = call.read<uint32_t>(call.reg(s3) + 0x14);
+    f[5] = as<HdCurStack>(call.reg(s3) - 0x4)->u_10Word8;
     call.leave(s5, call.reg(s2) + 0x10);
     f[6] = call.read<uint32_t>(call.reg(s3) + 0x18);
     call.leave(s1, call.reg(s3) + 0x10);
@@ -1525,7 +1531,7 @@ lastNode:
     }
     call.leave(a2, call.reg(s7) + 0x1e40);
     call.leave(a3, 0x550000);
-    call.leave64(a1, call.read<uint64_t>(call.reg(a2) + 0x28));
+    call.leave64(a1, as<GameBss>(call.reg(a2) - 0x538c0)->hdStack_54f8c0[5]);
     call.leave(a3, call.reg(a3) - 0x740);
     call.leave64(a0, call.read<uint64_t>(call.reg(a3) + 0x28));
     call.leave(v0, 0xffffc000);
@@ -2403,17 +2409,17 @@ bspDone:
     call.leave64(v0, as<CameraLos>(call.reg(a0))->result00);
     call.write<uint64_t>(call.reg(v1) - 0x780, call.reg64(v0));
     call.leave64(v1, as<Camera>(call.reg(a0) - 0xe60)->los[0].result08);
-    call.write<uint64_t>(call.reg(a1) + 8, call.reg64(v1));
+    as<GameBss>(call.reg(a1) - 0x53888)->hdClosestResult_54f880[2] = call.reg64(v1);
     call.leave64(v0, as<Camera>(call.reg(a0) - 0xe60)->los[0].result10);
-    call.write<uint64_t>(call.reg(a1) + 0x10, call.reg64(v0));
+    as<GameBss>(call.reg(a1) - 0x53888)->hdClosestResult_54f880[3] = call.reg64(v0);
     call.leave64(v1, as<Camera>(call.reg(a0) - 0xe60)->los[0].result18);
-    call.write<uint64_t>(call.reg(a1) + 0x18, call.reg64(v1));
+    as<GameBss>(call.reg(a1) - 0x53888)->hdClosestResult_54f880[4] = call.reg64(v1);
     call.leave64(v0, as<Camera>(call.reg(a0) - 0xe60)->los[0].result20);
-    call.write<uint64_t>(call.reg(a1) + 0x20, call.reg64(v0));
+    as<GameBss>(call.reg(a1) - 0x53888)->hdClosestResult_54f880[5] = call.reg64(v0);
     call.leave64(v1, as<Camera>(call.reg(a0) - 0xe60)->los[0].result28);
-    call.write<uint64_t>(call.reg(a1) + 0x28, call.reg64(v1));
+    as<GameBss>(call.reg(a1) - 0x53888)->hdClosestResult_54f880[6] = call.reg64(v1);
     call.leave64(v0, as<Camera>(call.reg(a0) - 0xe60)->los[0].result30);
-    call.write<uint64_t>(call.reg(a1) + 0x30, call.reg64(v0));
+    as<GameBss>(call.reg(a1) - 0x53888)->hdClosestResult_54f880[7] = call.reg64(v0);
     call.leave64(v1, as<Camera>(call.reg(a0) - 0xe60)->los[0].result38);
     call.write<uint64_t>(call.reg(a1) + 0x38, call.reg64(v1));
     call.leave(v0, sdata->losFirstHit);
@@ -2426,17 +2432,17 @@ firstHit:
     call.leave64(v0, as<CameraLos>(call.reg(a0))->result00);
     call.write<uint64_t>(call.reg(v1) - 0x780, call.reg64(v0));
     call.leave64(v1, as<Camera>(call.reg(a0) - 0xe60)->los[0].result08);
-    call.write<uint64_t>(call.reg(a1) + 8, call.reg64(v1));
+    as<GameBss>(call.reg(a1) - 0x53888)->hdClosestResult_54f880[2] = call.reg64(v1);
     call.leave64(v0, as<Camera>(call.reg(a0) - 0xe60)->los[0].result10);
-    call.write<uint64_t>(call.reg(a1) + 0x10, call.reg64(v0));
+    as<GameBss>(call.reg(a1) - 0x53888)->hdClosestResult_54f880[3] = call.reg64(v0);
     call.leave64(v1, as<Camera>(call.reg(a0) - 0xe60)->los[0].result18);
-    call.write<uint64_t>(call.reg(a1) + 0x18, call.reg64(v1));
+    as<GameBss>(call.reg(a1) - 0x53888)->hdClosestResult_54f880[4] = call.reg64(v1);
     call.leave64(v0, as<Camera>(call.reg(a0) - 0xe60)->los[0].result20);
-    call.write<uint64_t>(call.reg(a1) + 0x20, call.reg64(v0));
+    as<GameBss>(call.reg(a1) - 0x53888)->hdClosestResult_54f880[5] = call.reg64(v0);
     call.leave64(v1, as<Camera>(call.reg(a0) - 0xe60)->los[0].result28);
-    call.write<uint64_t>(call.reg(a1) + 0x28, call.reg64(v1));
+    as<GameBss>(call.reg(a1) - 0x53888)->hdClosestResult_54f880[6] = call.reg64(v1);
     call.leave64(v0, as<Camera>(call.reg(a0) - 0xe60)->los[0].result30);
-    call.write<uint64_t>(call.reg(a1) + 0x30, call.reg64(v0));
+    as<GameBss>(call.reg(a1) - 0x53888)->hdClosestResult_54f880[7] = call.reg64(v0);
     call.leave64(v1, as<Camera>(call.reg(a0) - 0xe60)->los[0].result38);
     call.write<uint64_t>(call.reg(a1) + 0x38, call.reg64(v1));
     goto pop;
@@ -2739,7 +2745,7 @@ checkStart:
     if (call.callGuest(8, kMathfDotProduct, kEndClipped)) return;
 endClipped:
     f[0] = bozo::fdiv(ctx, f[20], f[0]);
-    f[4] = call.read<uint32_t>(call.reg(s2) + 4);
+    f[4] = as<GameBss>(call.reg(s2) - 0x5386c)->hdRayDir_54f870[0];
     f[1] = call.read<uint32_t>(call.reg(s2) + 8);
     f[3] = call.read<uint32_t>(call.reg(s3) - 0x790);
     f[5] = call.read<uint32_t>(call.sp() + 0x10);
@@ -2767,7 +2773,7 @@ checkEnd:
     if (call.callGuest(8, kMathfDotProduct, kStartClipped)) return;
 startClipped:
     f[0] = bozo::fdiv(ctx, f[21], f[0]);
-    f[4] = call.read<uint32_t>(call.reg(s2) + 4);
+    f[4] = as<GameBss>(call.reg(s2) - 0x5386c)->hdRayDir_54f870[0];
     f[1] = call.read<uint32_t>(call.reg(s2) + 8);
     f[3] = call.read<uint32_t>(call.reg(s3) - 0x790);
     f[5] = call.read<uint32_t>(call.sp());
@@ -3445,13 +3451,13 @@ normalTurned:
 slope:
     f[20] = bozo::fdiv(ctx, f[20], f[0]);
     f[2] = call.read<uint32_t>(call.reg(s2) + 8);
-    f[3] = call.read<uint32_t>(call.reg(s2) + 4);
+    f[3] = as<GameBss>(call.reg(s2) - 0x5386c)->hdRayDir_54f870[0];
     call.leave(s1, call.sp() + 0x10);
     f[5] = call.read<uint32_t>(call.reg(s4) - 0x790);
     call.move(a0, s1);
-    f[1] = call.read<uint32_t>(call.reg(s6) + 4);
+    f[1] = as<HdCurStack>(call.reg(s6) - 0x4)->u_8;
     call.move(a1, sp);
-    f[0] = call.read<uint32_t>(call.reg(s6) + 8);
+    f[0] = as<HdCurStack>(call.reg(s6) + 0x8)->u_0;
     call.move(a2, s6);
     f[4] = call.read<uint32_t>(call.reg(s5) + 0x1e40);
     f[20] = f[20] ^ 0x80000000;

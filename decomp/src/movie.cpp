@@ -1,6 +1,12 @@
 // TMB decompilation: movie, the straight-line routines (first written by tools/tmb_decomp_simple.py from the
 // lifted ones: reads and writes by name, the registers the original leaves at the end).
 #include "symbols.h"
+#include "records/GameData.h"
+#include "records/Infile.h"
+#include "records/VideoDec.h"
+using tmb::decomp::records::GameData;
+using tmb::decomp::records::Infile;
+using tmb::decomp::records::VideoDec;
 #include "records/ReadBuf.h"
 using tmb::decomp::as;
 using tmb::decomp::records::ReadBuf;
@@ -244,7 +250,7 @@ TMB_ROUTINE(0x1deda0, "playMpegMovieWithDB__FPcbi", calls, none)
         [[fallthrough]];
     case kInitialized:
     {
-        const uint32_t rest = call.read<uint32_t>(call.reg(s0) + 0x4b20); // infile
+        const uint32_t rest = as<Infile>(call.reg(s0) + 0x4b20)->u_0; // infile
         call.leave(v0, rest);
         call.leave(a0, 1);
         sdata->isStarted = 0;
@@ -257,7 +263,7 @@ TMB_ROUTINE(0x1deda0, "playMpegMovieWithDB__FPcbi", calls, none)
     }
         [[fallthrough]];
     case kUpdated:
-        call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x4b20));
+        call.leave(v0, as<Infile>(call.reg(s0) + 0x4b20)->u_0);
         call.leave(v1, 1);
         call.close64(0x30, {{ra, 0x20}, {s1, 0x10}, {s0, 0}});
         sdata->movieRequested = call.reg(v1);
@@ -1138,13 +1144,13 @@ afterDeleteThread2:
 afterDisableDmac:
     call.leave(a0, 2);
     call.leave(s0, call.reg(s0) + 0x4a30); // &videoDec
-    call.leave(a1, call.read<uint32_t>(call.reg(s0) + 0xb0));
+    call.leave(a1, as<VideoDec>(call.reg(s0))->u_b0);
     if (call.callGuest(8, kRemoveDmacHandler, kAfterRemoveDmacHandler)) return;
 afterRemoveDmacHandler:
     call.leave(a0, 2);
     if (call.callGuest(8, kDisableIntc, kAfterDisableIntc)) return;
 afterDisableIntc:
-    call.leave(a1, call.read<uint32_t>(call.reg(s0) + 0xb4));
+    call.leave(a1, as<VideoDec>(call.reg(s0))->u_b4);
     call.leave(a0, 2);
     if (call.callGuest(8, kRemoveIntcHandler, kAfterRemoveIntcHandler)) return;
 afterRemoveIntcHandler:
@@ -1312,13 +1318,13 @@ voBufMade:
     call.leave(gpValue, 0x500000);
     call.leave(gpValue, call.reg(gpValue) - 0x1190); // o_gp
     call.leave(a2, 0x800);
-    call.write<uint32_t>(call.reg(v0) + 4, call.reg(v1));
+    as<GameData>(call.reg(v0) - 0x28fea0)->th_param01[1] = call.reg(v1);
     call.move(a0, v0);
-    call.write<uint32_t>(call.reg(v0) + 8, call.reg(a1));
-    call.write<uint32_t>(call.reg(v0) + 0xc, call.reg(a2));
-    call.write<uint32_t>(call.reg(v0) + 0x14, call.reg(priority));
-    call.write<uint32_t>(call.reg(v0) + 0x10, call.reg(gpValue));
-    call.write<uint32_t>(call.reg(v0) + 0x20, 0);
+    as<GameData>(call.reg(v0) - 0x28fea0)->th_param01[2] = call.reg(a1);
+    as<GameData>(call.reg(v0) - 0x28fea0)->th_param01[3] = call.reg(a2);
+    as<GameData>(call.reg(v0) - 0x28fea0)->th_param01[5] = call.reg(priority);
+    as<GameData>(call.reg(v0) - 0x28fea0)->th_param01[4] = call.reg(gpValue);
+    as<GameData>(call.reg(v0) - 0x28fea0)->th_param01[8] = 0;
     if (call.callGuest(8, kCreateThread, kDefaultThreadMade)) return;
 defaultThreadMade:
     call.leave(a1, 0);
@@ -1333,13 +1339,13 @@ defaultThreadStarted:
     call.leave(v0, 0x200000);
     call.leave(a1, 0x4000);
     call.leave(v0, call.reg(v0) - 0x1718);
-    call.write<uint32_t>(call.reg(v1) + 8, call.reg(a0));
-    call.write<uint32_t>(call.reg(v1) + 4, call.reg(v0));
+    as<GameData>(call.reg(v1) - 0x28fed0)->th_param02[2] = call.reg(a0);
+    as<GameData>(call.reg(v1) - 0x28fed0)->th_param02[1] = call.reg(v0);
     call.move(a0, v1);
-    call.write<uint32_t>(call.reg(v1) + 0xc, call.reg(a1));
-    call.write<uint32_t>(call.reg(v1) + 0x14, call.reg(priority));
-    call.write<uint32_t>(call.reg(v1) + 0x10, call.reg(gpValue));
-    call.write<uint32_t>(call.reg(v1) + 0x20, 0);
+    as<GameData>(call.reg(v1) - 0x28fed0)->th_param02[3] = call.reg(a1);
+    as<GameData>(call.reg(v1) - 0x28fed0)->th_param02[5] = call.reg(priority);
+    as<GameData>(call.reg(v1) - 0x28fed0)->th_param02[4] = call.reg(gpValue);
+    as<GameData>(call.reg(v1) - 0x28fed0)->th_param02[8] = 0;
     if (call.callGuest(8, kCreateThread, kDecoderThreadMade)) return;
 decoderThreadMade:
     call.move(a1, videoDecP);
@@ -1365,7 +1371,7 @@ handlers:
     call.leave(a2, 0);
     if (call.callGuest(8, kAddIntcHandler, kVblankHandlerAdded)) return;
 vblankHandlerAdded:
-    call.write<uint32_t>(call.reg(videoDecP) + 0xb4, call.reg(v0));
+    as<VideoDec>(call.reg(videoDecP))->u_b4 = call.reg(v0);
     call.leave(a0, 2);
     if (call.callGuest(8, kEnableIntc, kVblankEnabled)) return;
 vblankEnabled:
@@ -1375,7 +1381,7 @@ vblankEnabled:
     call.leave(a2, 0);
     if (call.callGuest(8, kAddDmacHandler, kDmacHandlerAdded)) return;
 dmacHandlerAdded:
-    call.write<uint32_t>(call.reg(videoDecP) + 0xb0, call.reg(v0));
+    as<VideoDec>(call.reg(videoDecP))->u_b0 = call.reg(v0);
     call.leave(a0, 2);
     finish();
     call.tailGuest(0x224160); // EnableDmac(2)

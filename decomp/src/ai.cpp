@@ -1,6 +1,8 @@
 // TMB decompilation: ai, the straight-line routines (first written by tools/tmb_decomp_simple.py from the
 // lifted ones: reads and writes by name, the registers the original leaves at the end).
 #include "symbols.h"
+#include "records/GameConst.h"
+using tmb::decomp::records::GameConst;
 #include "records/Launcher.h"
 using tmb::decomp::records::Launcher;
 #include "records/hierhead.h"
@@ -8045,7 +8047,7 @@ byBits:
         if (c)
             goto checkRightBits;
     }
-    f[0] = call.read<uint32_t>(call.reg(a1) + 0x68);
+    f[0] = as<GameConst>(call.reg(a1) - 0x12928)->EXCEPTION_TABLE_4f6e14[191];
 turnLeft:
     f[1] = call.read<uint32_t>(0x4f7110); // 0.174533f
     f[0] = bozo::fadd(ctx, f[0], f[1]);
@@ -8068,7 +8070,7 @@ checkRightBits:
     if (call.reg64(v1) != call.reg64(v0))
         goto pickProbes;
 readHeadingRight:
-    f[0] = call.read<uint32_t>(call.reg(a1) + 0x68);
+    f[0] = as<GameConst>(call.reg(a1) - 0x1292c)->EXCEPTION_TABLE_4f6e14[192];
 turnRight:
     f[1] = call.read<uint32_t>(0x4f7114); // 0.174533f
     f[0] = bozo::fsub(ctx, f[0], f[1]);
@@ -9015,9 +9017,9 @@ checkOnLine:
     call.leave(v0, 1);
     if (!bozo::fcond(ctx))
         goto readTurnRate;
-    call.write<uint8_t>(call.reg(s0) + 0x58d, 0);
+    as<Vehicle>(call.reg(s0) - 0x1)->padDriveByte6 = 0;
     call.write<uint8_t>(call.reg(s0) + 0x58c, call.reg(v0));
-    call.write<uint8_t>(call.reg(s0) + 0x58e, 0);
+    as<Vehicle>(call.reg(s0) + 0x3)->padDriveByte3 = 0;
     call.write<uint8_t>(call.reg(s0) + 0x588, 0);
     call.write<uint8_t>(call.reg(s0) + 0x58b, 0);
 readTurnRate:
@@ -9718,7 +9720,7 @@ speedUp:
     if (!bozo::fcond(ctx))
         goto speedUpOnly;
     call.write<uint8_t>(call.reg(s0) + 0x47a, call.reg(v0));
-    call.write<uint8_t>(call.reg(s0) + 0x58c, call.reg(v0));
+    as<Vehicle>(call.reg(s0))->padDriveByte4 = call.reg(v0);
     as<Vehicle>(call.reg(s0))->driftButton = call.reg(v0);
     goto checkWeaponRange;
 speedUpOnly:
@@ -12904,7 +12906,7 @@ flags:
         goto startFlags;
     }
     call.write<uint8_t>(call.reg(s0) + 0x58e, 0);
-    call.write<uint8_t>(call.reg(s0) + 0x58d, 0);
+    as<Vehicle>(call.reg(s0) + 0x2)->padDriveByte3 = 0;
     call.write<uint8_t>(call.reg(s0) + 0x588, 0);
     call.write<uint8_t>(call.reg(s0) + 0x58b, 0);
     goto flagsCleared;
@@ -12916,11 +12918,11 @@ startFlags:
     call.leave(a1, 1);
     call.leave(v1, call.read<uint8_t>((call.reg(a0) + 0x2a4)));
     as<Vehicle>(call.reg(s0))->driftButton = call.reg(a1);
-    call.write<uint8_t>(call.reg(s0) + 0x58e, call.reg(v1));
+    as<Vehicle>(call.reg(s0) + 0x2)->padDriveByte4 = call.reg(v1);
     call.leave(v0, as<Driver>(call.reg(a0))->turnRight);
-    call.write<uint8_t>(call.reg(s0) + 0x58c, call.reg(a1));
+    as<Vehicle>(call.reg(s0) + 0x1)->padDriveByte3 = call.reg(a1);
     call.leave64(v0, call.reg64(v0) ^ 0x1ull);
-    call.write<uint8_t>(call.reg(s0) + 0x588, 0);
+    as<Vehicle>(call.reg(s0) - 0x3)->padDriveByte3 = 0;
     call.write<uint8_t>(call.reg(s0) + 0x58d, call.reg(v0));
     call.write<uint8_t>(call.reg(s0) + 0x58b, 0);
     goto countdown;

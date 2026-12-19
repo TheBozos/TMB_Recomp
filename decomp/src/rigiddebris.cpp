@@ -1,6 +1,10 @@
 // TMB decompilation: rigiddebris, the straight-line routines (first written by tools/tmb_decomp_simple.py from the
 // lifted ones: reads and writes by name, the registers the original leaves at the end).
 #include "symbols.h"
+#include "records/GameData.h"
+#include <bit>
+using tmb::decomp::as;
+using tmb::decomp::records::GameData;
 #include "smalldata.h"
 using tmb::decomp::sdata;
 #include "tmb/decomp/ps2float.h"
@@ -303,7 +307,7 @@ TMB_ROUTINE(0x15a3a0, "updateAll__11RigidDebris", calls, none)
         next = false;
         if (call.reg(s1) == 0)
             break;
-        call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x8));
+        call.leave(v0, as<GameData>(call.reg(s0) - 0x187d0)->rigidDebris_rigidDebris[454]);
         if (call.checkpoint(32, kLoop))
             return;
     }

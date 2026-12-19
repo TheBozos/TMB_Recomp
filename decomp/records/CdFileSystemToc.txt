@@ -1,0 +1,3 @@
+# CdFileSystemToc: the game's cdFileSystemToc (0x8000 bytes each); its fields from the census.
+size 8000
+starts 496c00

@@ -1,6 +1,10 @@
 // TMB decompilation: camera, the straight-line routines (first written by tools/tmb_decomp_simple.py from the
 // lifted ones: reads and writes by name, the registers the original leaves at the end).
 #include "symbols.h"
+#include "records/CameraLos.h"
+#include "records/HierCsPool.h"
+using tmb::decomp::records::CameraLos;
+using tmb::decomp::records::HierCsPool;
 #include "records/Camera.h"
 #include "records/CameraView.h"
 using tmb::decomp::records::CameraView;
@@ -172,7 +176,7 @@ TMB_ROUTINE(0x1150d0, "cameraIsValidLOSResult__6CameraiP9_hdResult", leaf, v0)
     {
         v0 = 2, v1 = 3, a0 = 4, a2 = 6
     };
-    const uint32_t material = call.read<uint16_t>(call.reg(a2) + 0x2e);
+    const uint32_t material = as<CameraLos>(call.reg(a2))->result28Half6;
     const bool invalid = material - 0x2719u < 2 || material == 0x2776 || material == 0x2775 || material == 0x271b;
     call.leave(v1, material);
     call.leave(a0, invalid ? 0 : 1);
@@ -894,7 +898,7 @@ rooted:
     call.leave(v1, call.reg(s4) + call.reg(s7));
     as<Camera>(call.reg(s0) - 0x42e0)->chaseRange[0] = f[0];
     call.leave(v0, as<Camera>(call.reg(v1))->cs[0]);
-    call.write<uint32_t>(call.reg(v0) + 0x64, f[20]);
+    as<HierCsPool>(call.reg(v0))->u_60Word4 = f[20];
 copyOffsets:
     call.leave(v0, call.reg(s2) - 0x1);
     call.leave(v0, call.reg64(v0) < 0x4ull);
@@ -2286,7 +2290,7 @@ chaseModes:
     call.move(a0, s0);
     f[12] = f[20];
     f[13] = f[20];
-    f[14] = call.read<uint32_t>(call.reg(v0) + 0x68);
+    f[14] = as<HierCsPool>(call.reg(v0))->u_60Word8;
     call.leave(s7, call.reg(s7) + 0x10);
     call.write<uint32_t>(call.sp() + 0x108, call.reg(a1));
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector1)) return;
@@ -2495,7 +2499,7 @@ chase:
     f[13] = f[23];
     call.leave(v0, as<Vehicle>(call.reg(v1))->cs);
     call.write<uint32_t>(call.sp() + 0xe4, call.reg(a0));
-    f[14] = call.read<uint32_t>(call.reg(v0) + 0x68);
+    f[14] = as<HierCsPool>(call.reg(v0))->u_60Word8;
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector4)) return;
 afterMathfSetFVector4:
     call.leave(v0, call.reg(self) + call.reg(fp));
@@ -2712,7 +2716,7 @@ afterMathfCopyVector8:
         if (c)
             goto lookSpeedFromPoints;
     }
-    f[0] = call.read<uint32_t>(call.reg(v1) + 0x1f8);
+    f[0] = as<Vehicle>(call.reg(v1))->angularStepWord8;
     f[2] = as<Camera>(call.reg(v0))->transSmoother[0];
     f[0] = f[0] & 0x7FFFFFFFu;
     f[1] = as<Vehicle>(call.reg(v1))->yawRate;
@@ -3140,7 +3144,7 @@ afterMathfAddVector10:
     call.leave(v0, call.read<uint32_t>(call.sp() + 0xd4));
     call.leave(v1, 0x60);
     f[1] = as<Vehicle>(call.reg(v0))->bodyRearY;
-    f[0] = call.read<uint32_t>(call.reg(v0) + 0xe8);
+    f[0] = as<Vehicle>(call.reg(v0))->orientationForwardWord8;
     f[3] = f[1] & 0x7FFFFFFFu;
     call.leave(v0, as<Vehicle>(call.reg(v0))->vehicleKind);
     f[0] = f[0] & 0x7FFFFFFFu;
@@ -3168,7 +3172,7 @@ lift:
     f[0] = bozo::fmul(ctx, f[3], f[0]);
     f[3] = bozo::fsub(ctx, f[3], f[0]);
     f[1] = bozo::fadd(ctx, f[1], f[3]);
-    call.write<uint32_t>(call.reg(s7) + 0x18, f[1]);
+    as<HierCsPool>(call.reg(s7))->u_10Word8 = f[1];
     goto ground;
 noLosTests:
     call.leave(v0, call.reg(s7) + 0x10);
@@ -3293,7 +3297,7 @@ lookVector:
     call.leave(a1, call.read<uint32_t>(call.sp() + 0xf0));
     call.leave(a2, call.reg(v0) + 0x41a0);
     call.leave(a2, call.reg(self) + call.reg(a2));
-    call.write<uint32_t>(call.reg(s7) + 0x18, f[0]);
+    as<HierCsPool>(call.reg(s7))->u_10Word8 = f[0];
     if (call.callGuest(8, kMathfSubVector, kAfterMathfSubVector5)) return;
 afterMathfSubVector5:
     call.leave(v1, call.read<uint32_t>(call.sp() + 0xd4));
@@ -3320,7 +3324,7 @@ afterMathfSubVector5:
     call.leave(v0, as<Vehicle>(call.reg(a0))->cs);
     f[12] = as<Camera>(call.reg(s0) - 0x4330)->pitch[0];
     f[15] = call.read<uint32_t>(0x4f772c); // 0.001f
-    f[13] = call.read<uint32_t>(call.reg(v0) + 0x60);
+    f[13] = as<HierCsPool>(call.reg(v0))->u_60Word;
     if (call.callGuest(8, kSmoothEasyIn, kAfterSmoothEasyIn15)) return;
 afterSmoothEasyIn15:
     f[1] = f[0];
@@ -3387,9 +3391,9 @@ afterMathfRotationFromVector:
     f[1] = call.read<uint32_t>(call.sp() + 0x58);
     call.leave(a1, call.reg(s7) + 0x60);
     call.leave(a0, call.read<uint32_t>(call.sp() + 0x108));
-    call.write<uint32_t>(call.reg(s7) + 0x68, f[1]);
+    as<HierCsPool>(call.reg(s7))->u_60Word8 = f[1];
     f[0] = call.read<uint32_t>(call.sp() + 0x50);
-    call.write<uint32_t>(call.reg(s7) + 0x60, f[0]);
+    as<HierCsPool>(call.reg(s7))->u_60Word = f[0];
     if (call.callGuest(8, kMathfRotMatrixRPH, kCopyViewMatrix)) return;
 copyViewMatrix:
     call.leave(a1, call.read<uint32_t>(call.sp() + 0xd0));

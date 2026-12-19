@@ -1,6 +1,16 @@
 // TMB decompilation: attractped, the straight-line routines (first written by tools/tmb_decomp_simple.py from the
 // lifted ones: reads and writes by name, the registers the original leaves at the end).
 #include "symbols.h"
+#include "records/AttractPed_s_behaviorInit.h"
+#include "records/HierCsPool.h"
+#include "records/PedPimp_s_ped.h"
+#include "records/Pedestrian_s_animConfig.h"
+#include "records/Vt_AttractPed.h"
+using tmb::decomp::records::AttractPed_s_behaviorInit;
+using tmb::decomp::records::HierCsPool;
+using tmb::decomp::records::PedPimp_s_ped;
+using tmb::decomp::records::Pedestrian_s_animConfig;
+using tmb::decomp::records::Vt_AttractPed;
 #include "records/hierswitch.h"
 using tmb::decomp::records::hierswitch;
 #include "records/TheGame.h"
@@ -201,7 +211,7 @@ TMB_ROUTINE(0x10cde8, "getClosestVehicle__10AttractPedPf", calls, v0)
         call.leave(s1, call.read<uint32_t>(game + 0x1b3db8));
         call.leave(a2, as<AttractPed>(call.reg(a0))->pedestrian);
         call.leave(a0, 0x500000);
-        call.leave(s3, call.read<uint32_t>(call.reg(a2) + 4));
+        call.leave(s3, as<PedPimp_s_ped>(call.reg(a2) + 0x4)->u_0);
         f[20] = call.read<uint32_t>(kFarthest);
         if (call.reg64(s1) == 0)
             goto done;
@@ -425,7 +435,7 @@ TMB_ROUTINE(0x10caf8, "isTargetInFOV__10AttractPedP3_csP8_fvectorf", calls, v0)
     if (call.callGuest(8, kHeadingToTarget, kHeading))
         return;
 heading:
-    f[13] = call.read<uint32_t>(call.reg(s0) + 0x68);
+    f[13] = as<HierCsPool>(call.reg(s0))->u_60Word8;
     call.move(a0, s1);
     f[12] = f[0];
     if (call.callGuest(8, kRelativeHeading, kRelative))
@@ -869,8 +879,8 @@ decided:
     }
     {
         call.leave(v0, as<AttractPed>(call.reg(s0))->pedestrian);
-        call.leave(v1, call.read<uint32_t>(call.reg(v0) + 4));
-        const bool clear = call.read<uint8_t>(call.reg(v1) + 0xe) == 0;
+        call.leave(v1, as<PedPimp_s_ped>(call.reg(v0) + 0x4)->u_0);
+        const bool clear = as<HierCsPool>(call.reg(v1))->u_e == 0;
         call.move(a0, s0);
         if (clear)
             goto kill;
@@ -926,10 +936,10 @@ dead:
         as<AttractPed>(call.reg(s0))->currentPoint = 0;
     }
     call.leave(v0, as<AttractPed>(call.reg(s0))->pedestrian);
-    call.leave(v1, call.read<uint32_t>(call.reg(v0) + 4));
+    call.leave(v1, as<PedPimp_s_ped>(call.reg(v0) + 0x4)->u_0);
     call.close64(kFrame, {{ra, 0x10}, {s0, 0}});
-    call.write<uint8_t>(call.reg(v1) + 0xd, 0);
-    call.write<uint8_t>(call.reg(v1) + 0xc, 0);
+    as<HierCsPool>(call.reg(v1))->u_d = 0;
+    as<HierCsPool>(call.reg(v1))->u_c = 0;
 }
 TMB_RESUMES(0x10d220, 0x10d244u);
 TMB_WAITS(0x10d220);
@@ -1085,7 +1095,7 @@ zeroed:
         as<AttractPed>(call.reg(s0))->currentPoint = 0;
         call.leave(v1, call.reg(t0) + sym::AttractPed_s_behaviorInit);
         as<AttractPed>(call.reg(s0))->nextPoint = 0;
-        call.leave(a1, static_cast<uint32_t>(static_cast<int32_t>(call.read<int16_t>(call.reg(v1) + 2))));
+        call.leave(a1, static_cast<uint32_t>(static_cast<int32_t>(as<AttractPed_s_behaviorInit>(call.reg(v1) - 0x8)->u_a)));
         call.leave(v0, sym::AttractPed_s_behaviorInit + call.reg(t0));
         const bool isVirtual = static_cast<int64_t>(call.reg64(a1)) > 0;
         if (isVirtual)
@@ -1099,9 +1109,9 @@ zeroed:
             call.leave(v1, static_cast<uint32_t>(call.reg64(s4) >> 32));
         }
         else
-            call.leave(v1, call.read<uint32_t>(call.reg(v0) + 4));
+            call.leave(v1, as<AttractPed_s_behaviorInit>(call.reg(v0) - 0x8)->u_c);
         call.leave(v0, call.reg(t0) + sym::AttractPed_s_behaviorInit);
-        call.leave(t0, static_cast<uint32_t>(static_cast<int32_t>(call.read<int16_t>(call.reg(v0)))));
+        call.leave(t0, static_cast<uint32_t>(static_cast<int32_t>(as<AttractPed_s_behaviorInit>(call.reg(v0) - 0x8)->u_8)));
         if (isVirtual)
             call.leave(v0, static_cast<uint32_t>(static_cast<int32_t>(static_cast<int16_t>(call.reg(s4)))) + call.reg(t0));
         else
@@ -1317,15 +1327,15 @@ ped:
     if (call.callGuest(8, kGetPedPointer, kGotPed))
         return;
 gotPed:
-    call.leave(a1, call.read<uint32_t>(call.reg(v0) + 0x88));
+    call.leave(a1, as<PedPimp_s_ped>(call.reg(v0) + 0x88)->u_0);
     if (call.reg64(a1) == 0)
     {
         call.leave(s0, call.reg(s0) - 1);
         goto counted;
     }
     call.leave(v0, as<AttractPed>(call.reg(a1))->vtable);
-    call.leave(a0, static_cast<uint32_t>(static_cast<int32_t>(call.read<int16_t>(call.reg(v0) + 8))));
-    call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0xc));
+    call.leave(a0, static_cast<uint32_t>(static_cast<int32_t>(as<Vt_AttractPed>(call.reg(v0))->u_8)));
+    call.leave(v1, as<Vt_AttractPed>(call.reg(v0))->u_c);
     call.leave(a0, call.reg(a1) + call.reg(a0));
     if (call.callGuest(8, call.reg(v1), kUpdated))
         return;
@@ -1869,7 +1879,7 @@ allocated:
             return;
     }
 initialised:
-    call.write<uint32_t>(call.reg(s1) + 0x88, call.reg(s0));
+    as<PedPimp_s_ped>(call.reg(s1) + 0x88)->u_0 = call.reg(s0);
     call.move(a0, s1);
     if (call.callGuest(8, kGetPedIndex, kIndexed))
         return;
@@ -2029,7 +2039,7 @@ ped:
         return;
 pointed:
     call.move(s1, v0);
-    call.leave(s0, call.read<uint32_t>(call.reg(s1) + 0x88));
+    call.leave(s0, as<PedPimp_s_ped>(call.reg(s1) + 0x88)->u_0);
     call.move(a0, s0);
     if (call.callGuest(8, kShutdown, kShut))
         return;
@@ -2514,7 +2524,7 @@ gotId:
     call.leave(v1, as<AttractPed>(call.reg(s1))->pedestrian);
     call.leave(s0, call.reg(s0) + call.reg(a0));
     call.leave(a1, call.reg64(a2) < 0x5ull);
-    call.leave(s2, call.read<uint32_t>(call.reg(v1) + 4));
+    call.leave(s2, as<PedPimp_s_ped>(call.reg(v1) + 0x4)->u_0);
     call.leave(s0, call.reg(v0) + call.reg(s0));
     if (call.reg64(a1) == 0)
         goto done;
@@ -2559,7 +2569,7 @@ bigDirection:
     f[0] = bozo::fadd(ctx, f[0], f[0]);
 face:
     f[13] = call.read<uint32_t>(0x4f72dc); // 0.7853f
-    f[12] = call.read<uint32_t>(call.reg(s2) + 0x68);
+    f[12] = as<HierCsPool>(call.reg(s2))->u_60Word8;
     f[14] = call.read<uint32_t>(0x4f72e0); // 0.03f
     f[15] = call.read<uint32_t>(0x4f72e4); // 0.0001f
     f[13] = bozo::fmul(ctx, f[0], f[13]);
@@ -2567,7 +2577,7 @@ face:
 facing:
     call.leave(a0, call.reg(s2) + 0x20);
     f[12] = f[0];
-    call.write<uint32_t>(call.reg(s2) + 0x68, f[0]);
+    as<HierCsPool>(call.reg(s2))->u_60Word8 = f[0];
     if (call.callGuest(8, kMathfRotMatrixH, kFacingRotated)) return;
 facingRotated:
     call.leave(v0, as<AttractPed>(call.reg(s1))->stateFrames);
@@ -2601,7 +2611,7 @@ walk:
     if (call.callGuest(8, kGetHeadingToTarget, kHeading)) return;
 heading:
     f[20] = f[0];
-    f[12] = call.read<uint32_t>(call.reg(s2) + 0x68);
+    f[12] = as<HierCsPool>(call.reg(s2))->u_60Word8;
     call.move(a0, s1);
     f[13] = f[20];
     if (call.callGuest(8, kGetRelativeHeading, kOffBy)) return;
@@ -2613,12 +2623,12 @@ offBy:
     if (!bozo::fcond(ctx))
         goto notSlight;
     f[14] = call.read<uint32_t>(0x4f72ec); // 0.03f
-    f[12] = call.read<uint32_t>(call.reg(s2) + 0x68);
+    f[12] = as<HierCsPool>(call.reg(s2))->u_60Word8;
     goto turn;
 notSlight:
     f[0] = call.read<uint32_t>(0x4f72f0); // 0.785398f
     bozo::fcompare(ctx, bozo::ps2f::lt(f[21], f[0]));
-    f[12] = call.read<uint32_t>(call.reg(s2) + 0x68);
+    f[12] = as<HierCsPool>(call.reg(s2))->u_60Word8;
     if (!bozo::fcond(ctx))
         goto wide;
     f[14] = call.read<uint32_t>(0x4f72f4); // 0.05f
@@ -2630,8 +2640,8 @@ turn:
     f[15] = call.read<uint32_t>(0x4f72fc); // 0.0001f
      if (call.callGuest(8, kSmoothEasyInAngleTC, kTurned)) return;
 turned:
-    call.write<uint32_t>(call.reg(s2) + 0x68, f[0]);
-    f[12] = call.read<uint32_t>(call.reg(s2) + 0x68);
+    as<HierCsPool>(call.reg(s2))->u_60Word8 = f[0];
+    f[12] = as<HierCsPool>(call.reg(s2))->u_60Word8;
     call.leave(a0, call.reg(s2) + 0x20);
     if (call.callGuest(8, kMathfRotMatrixH, kRotated)) return;
 rotated:
@@ -2640,13 +2650,13 @@ rotated:
     f[0] = call.read<uint32_t>(call.reg(s0));
     if (!bozo::fcond(ctx))
         goto offCourse;
-    f[13] = call.read<uint32_t>(call.reg(s0) + 8);
+    f[13] = as<Pedestrian_s_animConfig>(call.reg(s0))->u_8;
     f[12] = as<AttractPed>(call.reg(s1))->speed;
     f[14] = call.read<uint32_t>(0x4f7304); // 0.3f
     f[13] = bozo::fmul(ctx, f[13], f[0]);
     goto ease;
 offCourse:
-    f[13] = call.read<uint32_t>(call.reg(s0) + 4);
+    f[13] = as<Pedestrian_s_animConfig>(call.reg(s0))->u_0Word4;
     f[12] = as<AttractPed>(call.reg(s1))->speed;
     f[13] = bozo::fmul(ctx, f[13], f[0]);
     f[14] = call.read<uint32_t>(0x4f7308); // 0.01f
@@ -2758,7 +2768,7 @@ TMB_ROUTINE(0x10b9e0, "runnerUpdateState__10AttractPed", calls, none)
     call.move(s0, a0);
     call.write<uint32_t>(call.sp() + 0x60, f[20]);
     call.leave(v0, as<AttractPed>(call.reg(s0))->pedestrian);
-    call.leave(s1, call.read<uint32_t>(call.reg(v0) + 4));
+    call.leave(s1, as<PedPimp_s_ped>(call.reg(v0) + 0x4)->u_0);
     if (call.callGuest(8, kGetClosestVehicle, kClosest)) return;
 closest:
     call.move(s2, v0);
@@ -4193,7 +4203,7 @@ TMB_ROUTINE(0x10cbf0, "updateTrans__10AttractPed", calls, none)
     call.move(s2, a0);
     call.write<uint32_t>(call.sp() + 0x70, f[20]);
     call.leave(v0, as<AttractPed>(call.reg(s2))->pedestrian);
-    call.leave(s3, call.read<uint32_t>(call.reg(v0) + 4));
+    call.leave(s3, as<PedPimp_s_ped>(call.reg(v0) + 0x4)->u_0);
     if (call.callGuest(8, kTimerGetUpdateRate, kRate)) return;
 rate:
     call.leave(v1, 0x3c);
@@ -4205,7 +4215,7 @@ rate:
     }
 divide:
     bozo::div(ctx->hi, ctx->lo, call.reg(v1), call.reg(v0));
-    call.leave(v0, call.read<uint8_t>((call.reg(s3) + 0xe)));
+    call.leave(v0, as<HierCsPool>(call.reg(s3))->u_e);
     call.leave64(v1, ctx->lo);
     f[21] = call.reg(v1);
     f[21] = bozo::ps2f::fromInt(f[21]);
@@ -4233,19 +4243,19 @@ transformed:
     call.move(a2, s0);
     if (call.callGuest(8, kMathfAddVector, kMoved)) return;
 moved:
-    f[0] = call.read<uint32_t>(call.reg(s3) + 0x18);
+    f[0] = as<HierCsPool>(call.reg(s3))->u_10Word8;
     call.move(a0, s1);
     call.move(a1, s0);
     call.leave(a2, 0);
     f[0] = bozo::fadd(ctx, f[0], f[20]);
-    call.write<uint32_t>(call.reg(s3) + 0x18, f[0]);
+    as<HierCsPool>(call.reg(s3))->u_10Word8 = f[0];
     if (call.callGuest(8, kHdHatTest, kGround)) return;
 ground:
     f[1] = bozo::fsub(ctx, f[0], f[20]);
     call.leave(v0, as<AttractPed>(call.reg(s2))->groundTracked);
-    f[0] = call.read<uint32_t>(call.reg(s3) + 0x18);
+    f[0] = as<HierCsPool>(call.reg(s3))->u_10Word8;
     f[0] = bozo::fsub(ctx, f[0], f[20]);
-    call.write<uint32_t>(call.reg(s3) + 0x18, f[0]);
+    as<HierCsPool>(call.reg(s3))->u_10Word8 = f[0];
     if (call.reg64(v0) == 0)
         goto onGround;
     f[0] = 0;
@@ -4265,17 +4275,17 @@ ground:
     goto setHeight;
 settle:
     f[14] = call.read<uint32_t>(0x4f73ac); // 0.1f
-    f[12] = call.read<uint32_t>(call.reg(s3) + 0x18);
+    f[12] = as<HierCsPool>(call.reg(s3))->u_10Word8;
     f[15] = call.read<uint32_t>(0x4f73b0); // 0.001f
     f[13] = bozo::fsub(ctx, f[12], f[1]);
     if (call.callGuest(8, kSmoothEasyInTC, kLanded)) return;
 landed:
-    call.write<uint32_t>(call.reg(s3) + 0x18, f[0]);
+    as<HierCsPool>(call.reg(s3))->u_10Word8 = f[0];
     goto animate;
 onGround:
     f[0] = bozo::fsub(ctx, f[0], f[1]);
 setHeight:
-    call.write<uint32_t>(call.reg(s3) + 0x18, f[0]);
+    as<HierCsPool>(call.reg(s3))->u_10Word8 = f[0];
 animate:
     call.leave(v0, as<AttractPed>(call.reg(s2))->state);
     call.leave(s1, call.reg(s2) + 0x80);
@@ -4822,7 +4832,7 @@ up:
     call.leave(v0, as<AttractPed>(call.reg(s2))->pedestrian);
     call.leave(a2, 1);
     as<AttractPed>(call.reg(s2))->down = 0;
-    call.leave(v1, call.read<uint32_t>(call.reg(v0) + 8));
+    call.leave(v1, as<PedPimp_s_ped>(call.reg(v0) + 0x8)->u_0);
     as<AttractPed>(call.reg(s2))->deathTimer = std::bit_cast<int32_t>(static_cast<uint32_t>(0));
     as<AttractPed>(call.reg(s2))->stateFrames = 0;
     if (call.reg64(v1) == 0)
@@ -4830,11 +4840,11 @@ up:
     as<hierswitch>(call.reg(v1))->selected = call.reg(a2);
     call.leave(v0, as<AttractPed>(call.reg(s2))->pedestrian);
 noCorpse:
-    call.leave(s1, call.read<uint32_t>(call.reg(v0) + 4));
+    call.leave(s1, as<PedPimp_s_ped>(call.reg(v0) + 0x4)->u_0);
     call.move(a0, s2);
     call.leave(a1, 0);
-    call.write<uint8_t>(call.reg(s1) + 0xd, call.reg(a2));
-    call.write<uint8_t>(call.reg(s1) + 0xc, call.reg(a2));
+    as<HierCsPool>(call.reg(s1))->u_d = call.reg(a2);
+    as<HierCsPool>(call.reg(s1))->u_c = call.reg(a2);
     if (call.callGuest(8, kSetState, kStood)) return;
 stood:
     call.leave(v0, as<AttractPed>(call.reg(s2))->state);
@@ -4858,7 +4868,7 @@ gotId:
     f[14] = f[20];
     call.leave(v0, call.reg(v0) + call.reg(s0));
     f[0] = call.read<uint32_t>(call.reg(v0));
-    f[13] = call.read<uint32_t>(call.reg(v0) + 4);
+    f[13] = as<Pedestrian_s_animConfig>(call.reg(v0))->u_0Word4;
     f[13] = bozo::fmul(ctx, f[13], f[0]);
     if (call.callGuest(8, kSetVector, kVelocity)) return;
 velocity:
@@ -4874,7 +4884,7 @@ nodeCleared:
     f[14] = f[12];
     if (call.callGuest(8, kSetVector, kCleared)) return;
 cleared:
-    f[12] = call.read<uint32_t>(call.reg(s1) + 0x68);
+    f[12] = as<HierCsPool>(call.reg(s1))->u_60Word8;
     call.leave(a0, call.reg(s1) + 0x20);
     if (call.callGuest(8, kMathfRotMatrixH, kRotated)) return;
 rotated:

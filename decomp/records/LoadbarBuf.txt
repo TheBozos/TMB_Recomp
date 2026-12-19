@@ -1,0 +1,4 @@
+# LoadbarBuf: the game's loadbarBuf (0x140 bytes each); its fields from the census.
+size 140
+starts 4dee30
+view c uint32_t u_8Word4 its bytes +4..+7 read alone

@@ -1,6 +1,8 @@
 // TMB decompilation: attracti, the straight-line routines (first written by tools/tmb_decomp_simple.py from the
 // lifted ones: reads and writes by name, the registers the original leaves at the end).
 #include "symbols.h"
+#include "records/GameConst.h"
+using tmb::decomp::records::GameConst;
 #include "records/TheGame.h"
 #include <bit>
 using tmb::decomp::as;
@@ -1524,7 +1526,7 @@ setIndex:
     call.leave(v1, call.reg(a0) << 2);
     call.leave(v0, call.reg(v0) + 0x4b10);
     call.leave(v1, call.reg(v1) + call.reg(v0));
-    call.leave(a0, call.read<uint32_t>(call.reg(v1)));
+    call.leave(a0, as<GameConst>(call.reg(v1) - 0x394)->u_394);
     {
         const uint32_t target = call.reg(a0);
         switch (target) { case 0x10a754: goto level0; case 0x10a8b8: goto level1; case 0x10a9fc: goto done; case 0x10a8dc: goto level3; case 0x10a928: goto level5; case 0x10a9d8: goto level6; default: break; }

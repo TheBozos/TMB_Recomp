@@ -1,6 +1,8 @@
 // TMB decompilation: vehicle, the straight-line routines (first written by tools/tmb_decomp_simple.py from the
 // lifted ones: reads and writes by name, the registers the original leaves at the end).
 #include "symbols.h"
+#include "records/GameConst.h"
+using tmb::decomp::records::GameConst;
 #include "records/Camera.h"
 #include "records/DestructNode.h"
 #include "records/hierswitch.h"
@@ -3940,7 +3942,7 @@ frameMade:
     call.leave(a2, call.sp() + 0x40);
     if (call.callGuest(8, kTransform, kHitTurned)) return;
 hitTurned:
-    f[0] = call.read<uint32_t>(call.reg(s1) + 0xd8);
+    f[0] = as<GameConst>(call.reg(s1) - 0x15960)->EXCEPTION_TABLE_4f6e14[3305];
     f[1] = call.read<uint32_t>(0x4fa1b8); // 0.707f
     f[0] = f[0] & 0x7FFFFFFFu;
     bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
@@ -6603,7 +6605,7 @@ absBoost:
     f[2] = as<Vehicle>(call.reg(s0))->absSpeed;
     if (call.reg64(v0) != 0)
         goto smallBoost;
-    f[0] = call.read<uint32_t>(call.reg(s0) + 0x420);
+    f[0] = as<GameConst>(call.reg(s0) - 0x15434)->EXCEPTION_TABLE_4f6e14[3184];
     goto boosted;
 smallBoost:
     f[0] = call.read<uint32_t>(0x4f9fd4); // 0.195556f
@@ -6685,7 +6687,7 @@ rightUsb:
     call.leave(at, 0x3f000000); // 0.5f
     f[21] = call.reg(at);
 rightTarget:
-    f[12] = call.read<uint32_t>(call.reg(s0) + 0x1f8);
+    f[12] = as<GameConst>(call.reg(s0) - 0x15678)->EXCEPTION_TABLE_4f6e14[3191];
 easeRight:
     f[13] = f[20];
     f[15] = call.read<uint32_t>(0x4f9ff0); // 0.0001f
@@ -6791,7 +6793,7 @@ slowCentre:
 easeToZero:
     f[20] = 0;
     f[14] = f[21];
-    f[12] = call.read<uint32_t>(call.reg(s0) + 0x1f8);
+    f[12] = as<GameConst>(call.reg(s0) - 0x15694)->EXCEPTION_TABLE_4f6e14[3198];
     f[15] = call.read<uint32_t>(0x4fa00c); // 0.001f
     f[13] = f[20];
     if (call.callGuest(8, kSmoothEasyIn, kCentred)) return;
@@ -7080,7 +7082,7 @@ mode7:
     f[0] = call.reg(at);
      goto lastBound;
 mode8:
-    f[1] = call.read<uint32_t>(call.reg(a1) + 0x1d0);
+    f[1] = as<GameConst>(call.reg(a1) - 0x15800)->EXCEPTION_TABLE_4f6e14[3279];
     f[0] = call.read<uint32_t>(0x4fa150); // 1500.0f
     bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
     if (!bozo::fcond(ctx))
@@ -9073,7 +9075,7 @@ timerDone:
         f[1] = as<Vehicle>(call.reg(s0))->absSpeed;
         goto bySpeed;
     }
-    f[0] = call.read<uint32_t>(call.reg(s0) + 0x1f8);
+    f[0] = as<Vehicle>(call.reg(s0) + 0x4)->angularStepWord4;
     f[2] = call.read<uint32_t>(call.reg(s0) + 0x1f4);
     f[0] = f[0] & 0x7FFFFFFFu;
     f[1] = call.read<uint32_t>(0x4fa1f4); // 0.1f
@@ -9335,7 +9337,7 @@ checkDown:
         call.leave(v0, call.read<uint8_t>((call.reg(s0) + 0x58e)));
         goto checkUp;
     }
-    f[1] = call.read<uint32_t>(call.reg(s0) + 0x1f4);
+    f[1] = as<GameConst>(call.reg(s0) - 0x158ac)->EXCEPTION_TABLE_4f6e14[3331];
     f[0] = call.read<uint32_t>(0x4fa220); // -0.174533f
     bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
     if (!bozo::fcond(ctx))
@@ -11152,7 +11154,7 @@ stuckTurboBurnt:
     call.jumpGuest(kPlayUniversalEmptySound);
     return;
 clearControls:
-    call.write<uint8_t>(call.reg(s0) + 0x588, 0);
+    as<Vehicle>(call.reg(s0) - 0x4)->padDriveByte4 = 0;
     call.write<uint8_t>(call.reg(s0) + 0x58c, 0);
     goto readSlip;
 readGrip:
@@ -11193,7 +11195,7 @@ slopeFactor:
     bozo::fcompare(ctx, bozo::ps2f::eq(f[6], f[23]));
     if (bozo::fcond(ctx))
         goto flat;
-    f[2] = call.read<uint32_t>(call.reg(s0) + 0xe8);
+    f[2] = as<GameConst>(call.reg(s0) - 0x15708)->EXCEPTION_TABLE_4f6e14[3159];
     f[0] = call.read<uint32_t>(0x4f9f70); // 0.707f
     bozo::fcompare(ctx, bozo::ps2f::lt(f[2], f[0]));
     if (!bozo::fcond(ctx))
@@ -11252,7 +11254,7 @@ slopePull:
     f[24] = f[2];
     if (bozo::fcond(ctx))
         goto readTurbo;
-    f[0] = call.read<uint32_t>(call.reg(s0) + 0xe8);
+    f[0] = as<GameConst>(call.reg(s0) - 0x1571c)->EXCEPTION_TABLE_4f6e14[3164];
     f[1] = call.read<uint32_t>(0x4f9f84); // 2.68889f
     f[0] = bozo::fmul(ctx, f[0], f[1]);
     f[0] = bozo::fadd(ctx, f[0], f[0]);
@@ -11342,7 +11344,7 @@ checkAccel:
         if (c)
             goto accelOff;
     }
-    call.write<uint8_t>(call.reg(s0) + 0x48f, call.reg(v0));
+    as<Vehicle>(call.reg(s0))->flags488Byte7 = call.reg(v0);
     goto checkPullBack;
 accelOff:
     call.write<uint8_t>(call.reg(s0) + 0x48f, 0);
@@ -11615,7 +11617,7 @@ belowTop:
     bozo::fcompare(ctx, bozo::ps2f::eq(f[0], f[2]));
     if (bozo::fcond(ctx))
         goto brakeFlat;
-    f[0] = call.read<uint32_t>(call.reg(s0) + 0xe8);
+    f[0] = as<GameConst>(call.reg(s0) - 0x15748)->EXCEPTION_TABLE_4f6e14[3175];
     f[1] = call.read<uint32_t>(0x4f9fb0); // 0.6f
     bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
     f[20] = f[2];

@@ -1,0 +1,3 @@
+# CorpseStrategy_s_accessoryPool: the game's _14CorpseStrategy$s_accessoryPool (0x1e20 bytes each); its fields from the census.
+size 1e20
+starts 247090

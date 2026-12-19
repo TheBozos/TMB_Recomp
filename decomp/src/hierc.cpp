@@ -1,6 +1,12 @@
 // TMB decompilation: hierc, the straight-line routines (first written by tools/tmb_decomp_simple.py from the
 // lifted ones: reads and writes by name, the registers the original leaves at the end).
 #include "symbols.h"
+#include "records/GameData.h"
+#include "records/HierAlpList.h"
+#include "records/HierCsPool.h"
+using tmb::decomp::records::GameData;
+using tmb::decomp::records::HierAlpList;
+using tmb::decomp::records::HierCsPool;
 #include "records/HierLight.h"
 #include "records/HierParticleEmitter.h"
 #include "records/animCharInstance.h"
@@ -475,10 +481,10 @@ TMB_ROUTINE(0x1d4c88, "hierInit__Fv", calls, none)
     sdata->hierClipRange = f[1];
     sdata->hierKlod = f[0];
 clearCtx:
-    call.write<uint32_t>(call.reg(v1) + 4, 0);
-    call.write<uint32_t>(call.reg(v1) + 8, 0);
-    call.write<uint32_t>(call.reg(v1) + 0xc, 0);
-    call.write<uint32_t>(call.reg(v1), 0);
+    as<GameData>(call.reg(v1) - 0x26c520)->worldCtx[1] = 0;
+    as<GameData>(call.reg(v1) - 0x26c520)->worldCtx[2] = 0;
+    as<GameData>(call.reg(v1) - 0x26c520)->worldCtx[3] = 0;
+    as<GameData>(call.reg(v1) - 0x26c520)->worldCtx[0] = 0;
     call.leave(v1, call.reg(v1) + 0xf0);
     call.leave(v0, static_cast<int32_t>(call.reg(v1)) < static_cast<int32_t>(call.reg(a0)));
     if (call.reg64(v0) != 0)
@@ -491,7 +497,7 @@ clearCtx:
     call.leave(v0, sym::FxToKill + 0x7c);
     call.leave(v1, 0x1f);
 clearFx:
-    call.write<uint32_t>(call.reg(v0), call.reg(a0));
+    as<GameData>(call.reg(v0) - 0x28bcf8)->fxToKill[0] = call.reg(a0);
     call.leave(v1, call.reg(v1) - 1);
     call.leave(v0, call.reg(v0) - 4);
     if (static_cast<int64_t>(call.reg64(v1)) >= 0)
@@ -1859,18 +1865,18 @@ afterGetMat:
     call.leave(segmentEnd, call.sp() + 0x50);
     call.leave(v1, sdata->gCameraVehicle);
     call.move(a0, v0);
-    f[1] = call.read<uint32_t>(call.reg(a3) + 0x20);
+    f[1] = as<GameData>(call.reg(a3) - 0x26c520)->worldCtx[8];
     call.move(a1, segmentEnd);
-    f[0] = call.read<uint32_t>(call.reg(v1));
+    f[0] = as<GameData>(call.reg(v1) - 0x28fc00)->cameraVehiclePos[0];
     call.leave(a2, call.sp() + 0x60);
     f[1] = bozo::fadd(ctx, f[1], f[0]);
     call.write<uint32_t>(call.sp() + 0x50, f[1]);
-    f[1] = call.read<uint32_t>(call.reg(v1) + 4);
-    f[0] = call.read<uint32_t>(call.reg(a3) + 0x24);
+    f[1] = as<GameData>(call.reg(v1) - 0x28fc00)->cameraVehiclePos[1];
+    f[0] = as<GameData>(call.reg(a3) - 0x26c520)->worldCtx[9];
     f[0] = bozo::fadd(ctx, f[0], f[1]);
     call.write<uint32_t>(call.sp() + 0x54, f[0]);
-    f[1] = call.read<uint32_t>(call.reg(a3) + 0x28);
-    f[0] = call.read<uint32_t>(call.reg(v1) + 8);
+    f[1] = as<GameData>(call.reg(a3) - 0x26c520)->worldCtx[10];
+    f[0] = as<GameData>(call.reg(v1) - 0x28fc00)->cameraVehiclePos[2];
     f[1] = bozo::fadd(ctx, f[1], f[0]);
     call.write<uint32_t>(call.sp() + 0x58, f[1]);
     if (call.callGuest(8, kMathfMulVec, kAfterMulVec)) return;
@@ -2227,13 +2233,13 @@ afterPlightIsActive2:
     /* no caches, no pipeline to drain */
     /* no caches, no pipeline to drain */
     call.leave(a0, sdata->world);
-    call.leave(v1, call.read<uint32_t>(call.reg(a0) + 4));
+    call.leave(v1, as<GameData>(call.reg(a0) - 0x26c610)->worldCtx[61]);
     if (call.reg64(v1) == 0)
     {
-        call.leave(v1, call.read<uint32_t>(call.reg(a0) + 8));
+        call.leave(v1, as<GameData>(call.reg(a0) - 0x26c610)->worldCtx[62]);
         goto tree2;
     }
-    call.leave(v0, call.read<uint32_t>(call.reg(v1)));
+    call.leave(v0, as<HierCsPool>(call.reg(v1))->u_0);
     if (call.reg64(v0) == 0)
     {
         call.leave(v1, call.read<uint32_t>(call.reg(a0) + 8));
@@ -2241,26 +2247,26 @@ afterPlightIsActive2:
     }
     call.leave(at, 0x70000000); // the scratchpad
     call.write<uint32_t>(call.reg(at) + 0x38, call.reg(v1));
-    call.leave(a0, call.read<uint32_t>(call.reg(a0) + 4));
+    call.leave(a0, as<GameData>(call.reg(a0) - 0x26c610)->worldCtx[61]);
     if (call.callGuest(8, kHierCsUpdateAsm, kAfterTree1Update)) return;
 afterTree1Update:
     call.leave(v0, sdata->world);
     call.move(a1, view);
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 4));
+    call.leave(a0, as<GameData>(call.reg(v0) - 0x26c610)->worldCtx[61]);
     if (call.callGuest(8, kHierTraverseAsm, kAfterTree1)) return;
 afterTree1:
     call.leave(a0, sdata->world);
-    call.leave(v1, call.read<uint32_t>(call.reg(a0) + 8));
+    call.leave(v1, as<GameData>(call.reg(a0) - 0x26c610)->worldCtx[62]);
 tree2:
     if (call.reg64(v1) == 0)
     {
-        call.leave(v1, call.read<uint32_t>(call.reg(a0) + 0xc));
+        call.leave(v1, as<GameData>(call.reg(a0) - 0x26c610)->worldCtx[63]);
         goto tree3;
     }
-    call.leave(v0, call.read<uint32_t>(call.reg(v1)));
+    call.leave(v0, as<HierCsPool>(call.reg(v1))->u_0);
     if (call.reg64(v0) == 0)
     {
-        call.leave(v1, call.read<uint32_t>(call.reg(a0) + 0xc));
+        call.leave(v1, as<GameData>(call.reg(a0) - 0x26c610)->worldCtx[63]);
         goto tree3;
     }
     call.leave(at, 0x70000000); // the scratchpad
@@ -2278,13 +2284,13 @@ afterTree2:
 tree3:
     if (call.reg64(v1) == 0)
     {
-        call.leave(v0, call.read<uint32_t>(call.reg(a0)));
+        call.leave(v0, as<GameData>(call.reg(a0) - 0x26c610)->worldCtx[60]);
         goto root;
     }
-    call.leave(v0, call.read<uint32_t>(call.reg(v1)));
+    call.leave(v0, as<HierCsPool>(call.reg(v1))->u_0);
     if (call.reg64(v0) == 0)
     {
-        call.leave(v0, call.read<uint32_t>(call.reg(a0)));
+        call.leave(v0, as<GameData>(call.reg(a0) - 0x26c610)->worldCtx[60]);
         goto root;
     }
     call.leave(at, 0x70000000); // the scratchpad
@@ -2322,7 +2328,7 @@ afterHierCsGetList:
     f[20] = call.reg(at);
     call.leave(v0, call.reg(v0) << (call.reg(view) & 31u));
     call.leave64(s2, ~(0 | call.reg64(v0)));
-    call.leave(v0, call.read<uint8_t>((call.reg(s0) + 0xc)));
+    call.leave(v0, as<HierCsPool>(call.reg(s0))->u_c);
 nextCsObject:
     if (call.reg64(v0) == 0)
     {
@@ -2395,7 +2401,7 @@ nextAlphaEntry:
     call.leave(v0, call.reg(t0) + 0xa78);
     call.move(s3, a2);
     call.leave(v0, call.reg(a2) + call.reg(v0));
-    call.leave(v1, call.read<uint32_t>(call.reg(v0)));
+    call.leave(v1, as<HierAlpList>(call.reg(v0))->u_0);
     call.leave(a0, call.read<uint16_t>((call.reg(v1) + 0x5a)));
     call.leave(s0, 0);
     if (call.reg64(a0) == 0)
@@ -2406,7 +2412,7 @@ nextTexture:
     call.leave(a1, call.reg(s0) << 4);
     call.leave(v0, call.reg(t0) + call.reg(a2));
     call.leave(a3, call.reg(a2) + call.reg(t0));
-    call.leave(v1, call.read<uint32_t>(call.reg(v0) + 8));
+    call.leave(v1, as<HierAlpList>(call.reg(v0))->u_8);
     call.leave(a0, call.read<uint16_t>((call.reg(a3) + 0xc)));
     call.leave(v1, call.reg(v1) + call.reg(a1));
     call.write<uint32_t>(call.sp() + 8, call.reg(v1));
@@ -2424,11 +2430,11 @@ afterOverrideTexture:
     goto textureDone;
 objectTexture:
     call.leave(a1, 0x30);
-    call.leave(a3, call.read<uint32_t>(call.reg(a3)));
+    call.leave(a3, as<HierAlpList>(call.reg(a3))->u_0);
     call.leave64(a1, bozo::mult(ctx->hi, ctx->lo, call.reg(s0), call.reg(a1)));
     call.leave(v0, call.reg(t0) + call.reg(a2));
     call.leave(v1, call.reg(s0) << 1);
-    call.leave(t0, call.read<uint32_t>(call.reg(v0) + 4));
+    call.leave(t0, as<HierAlpList>(call.reg(v0))->u_4);
     call.leave(a3, call.reg(a3) + call.reg(v1));
     call.move(a2, sp);
     call.leave(a0, call.read<uint16_t>((call.reg(a3) + 0x50)));
@@ -2441,7 +2447,7 @@ textureDone:
     call.leave(v0, call.reg(t0) + 0xa78);
     call.leave(s0, call.reg(s0) + 1);
     call.leave(v0, call.reg(a2) + call.reg(v0));
-    call.leave(a0, call.read<uint32_t>(call.reg(v0)));
+    call.leave(a0, as<HierAlpList>(call.reg(v0))->u_0);
     call.leave(v1, call.read<uint16_t>((call.reg(a0) + 0x5a)));
     call.leave(v1, static_cast<int64_t>(call.reg64(s0)) < static_cast<int64_t>(call.reg64(v1)));
     call.leave(t0, call.reg(t0) + 0xa78);
@@ -4160,13 +4166,13 @@ lightFlag:
     /* no caches, no pipeline to drain */
     /* no caches, no pipeline to drain */
     call.leave(a0, sdata->world);
-    call.leave(a1, call.read<uint32_t>(call.reg(a0) + 4));
+    call.leave(a1, as<GameData>(call.reg(a0) - 0x26c520)->worldCtx[1]);
     if (call.reg64(a1) == 0)
     {
-        call.leave(a1, call.read<uint32_t>(call.reg(a0) + 8));
+        call.leave(a1, as<GameData>(call.reg(a0) - 0x26c520)->worldCtx[2]);
         goto tree2;
     }
-    call.leave(v0, call.read<uint32_t>(call.reg(a1)));
+    call.leave(v0, as<HierCsPool>(call.reg(a1))->u_0);
     if (call.reg64(v0) == 0)
     {
         call.leave(a1, call.read<uint32_t>(call.reg(a0) + 8));
@@ -4174,26 +4180,26 @@ lightFlag:
     }
     call.leave(at, 0x70000000); // 1.58456e+29f
     call.write<uint32_t>(call.reg(at) + 0x38, call.reg(a1));
-    call.leave(a0, call.read<uint32_t>(call.reg(a0) + 4));
+    call.leave(a0, as<GameData>(call.reg(a0) - 0x26c520)->worldCtx[1]);
     if (call.callGuest(8, kHierCsUpdateAsm, kTree1Updated)) return;
 tree1Updated:
     call.leave(v0, sdata->world);
     call.move(a1, s4);
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 4));
+    call.leave(a0, as<GameData>(call.reg(v0) - 0x26c520)->worldCtx[1]);
     if (call.callGuest(8, kHierTraverseAsm, kTree1Drawn)) return;
 tree1Drawn:
     call.leave(a0, sdata->world);
-    call.leave(a1, call.read<uint32_t>(call.reg(a0) + 8));
+    call.leave(a1, as<GameData>(call.reg(a0) - 0x26c520)->worldCtx[2]);
 tree2:
     if (call.reg64(a1) == 0)
     {
-        call.leave(a1, call.read<uint32_t>(call.reg(a0) + 0xc));
+        call.leave(a1, as<GameData>(call.reg(a0) - 0x26c520)->worldCtx[3]);
         goto tree3;
     }
-    call.leave(v0, call.read<uint32_t>(call.reg(a1)));
+    call.leave(v0, as<HierCsPool>(call.reg(a1))->u_0);
     if (call.reg64(v0) == 0)
     {
-        call.leave(a1, call.read<uint32_t>(call.reg(a0) + 0xc));
+        call.leave(a1, as<GameData>(call.reg(a0) - 0x26c520)->worldCtx[3]);
         goto tree3;
     }
     call.leave(at, 0x70000000); // 1.58456e+29f
@@ -4211,13 +4217,13 @@ tree2Drawn:
 tree3:
     if (call.reg64(a1) == 0)
     {
-        call.leave(v0, call.read<uint32_t>(call.reg(a0)));
+        call.leave(v0, as<GameData>(call.reg(a0) - 0x26c520)->worldCtx[0]);
         goto root;
     }
-    call.leave(v0, call.read<uint32_t>(call.reg(a1)));
+    call.leave(v0, as<HierCsPool>(call.reg(a1))->u_0);
     if (call.reg64(v0) == 0)
     {
-        call.leave(v0, call.read<uint32_t>(call.reg(a0)));
+        call.leave(v0, as<GameData>(call.reg(a0) - 0x26c520)->worldCtx[0]);
         goto root;
     }
     call.leave(at, 0x70000000); // 1.58456e+29f
@@ -4255,17 +4261,17 @@ gotList:
     f[20] = call.reg(at);
     call.leave(v0, call.reg(v0) << (call.reg(s4) & 31u));
     call.leave64(s1, ~(0 | call.reg64(v0)));
-    call.leave(v0, call.read<uint8_t>((call.reg(s0) + 0xc)));
+    call.leave(v0, as<HierCsPool>(call.reg(s0))->u_c);
 node:
     if (call.reg64(v0) == 0)
     {
-        call.leave(s0, call.read<uint32_t>(call.reg(s0) + 0x90));
+        call.leave(s0, as<HierCsPool>(call.reg(s0))->u_90);
         goto nextNode;
     }
     call.leave(v0, call.read<uint32_t>(call.reg(s0)));
     if (call.reg64(v0) == 0)
     {
-        call.leave(s0, call.read<uint32_t>(call.reg(s0) + 0x90));
+        call.leave(s0, as<HierCsPool>(call.reg(s0))->u_90);
         goto nextNode;
     }
     call.move(a0, s0);
@@ -4328,7 +4334,7 @@ bin:
     call.leave(v0, call.reg(a3) + 0xa78);
     call.move(s2, a2);
     call.leave(v0, call.reg(a2) + call.reg(v0));
-    call.leave(v1, call.read<uint32_t>(call.reg(v0)));
+    call.leave(v1, as<HierAlpList>(call.reg(v0))->u_0);
     call.leave(a0, call.read<uint16_t>((call.reg(v1) + 0x5a)));
     call.leave(s0, 0);
     if (call.reg64(a0) == 0)
@@ -4339,7 +4345,7 @@ texture:
     call.leave(a1, call.reg(s0) << 4);
     call.leave(v0, call.reg(t0) + call.reg(a2));
     call.leave(a3, call.reg(a2) + call.reg(t0));
-    call.leave(v1, call.read<uint32_t>(call.reg(v0) + 8));
+    call.leave(v1, as<HierAlpList>(call.reg(v0))->u_8);
     call.leave(a0, call.read<uint16_t>((call.reg(a3) + 0xc)));
     call.leave(v1, call.reg(v1) + call.reg(a1));
     call.write<uint32_t>(call.sp() + 8, call.reg(v1));
@@ -4357,11 +4363,11 @@ gotTexture:
     goto nextTexture;
 textureById:
     call.leave(a1, 0x30);
-    call.leave(a3, call.read<uint32_t>(call.reg(a3)));
+    call.leave(a3, as<HierAlpList>(call.reg(a3))->u_0);
     call.leave64(a1, bozo::mult(ctx->hi, ctx->lo, call.reg(s0), call.reg(a1)));
     call.leave(v0, call.reg(t0) + call.reg(a2));
     call.leave(v1, call.reg(s0) << 1);
-    call.leave(t0, call.read<uint32_t>(call.reg(v0) + 4));
+    call.leave(t0, as<HierAlpList>(call.reg(v0))->u_4);
     call.leave(a3, call.reg(a3) + call.reg(v1));
     call.move(a2, sp);
     call.leave(a0, call.read<uint16_t>((call.reg(a3) + 0x50)));
@@ -4374,7 +4380,7 @@ nextTexture:
     call.leave(v0, call.reg(a3) + 0xa78);
     call.leave(s0, call.reg(s0) + 1);
     call.leave(v0, call.reg(a2) + call.reg(v0));
-    call.leave(a0, call.read<uint32_t>(call.reg(v0)));
+    call.leave(a0, as<HierAlpList>(call.reg(v0))->u_0);
     call.leave(v1, call.read<uint16_t>((call.reg(a0) + 0x5a)));
     call.leave(v1, static_cast<int64_t>(call.reg64(s0)) < static_cast<int64_t>(call.reg64(v1)));
     call.leave(t0, call.reg(a3) + 0xa78);
@@ -4421,12 +4427,12 @@ kick:
     call.leave(a2, call.read<uint32_t>(call.reg(a2) + 0x30c));
     call.leave(v1, 0x70000000);
     call.leave(v1, call.read<uint32_t>(call.reg(v1) + 0x314));
-    call.write<uint32_t>(call.reg(s5) + 0x9e0, call.reg(t0));
-    call.write<uint32_t>(call.reg(v0) + 0x14, call.reg(v1));
-    call.write<uint32_t>(call.reg(v0) + 4, call.reg(t1));
-    call.write<uint32_t>(call.reg(v0) + 8, call.reg(a1));
-    call.write<uint32_t>(call.reg(v0) + 0xc, call.reg(a2));
-    call.write<uint32_t>(call.reg(v0) + 0x10, call.reg(a3));
+    as<GameData>(call.reg(s5) - 0x28b300)->dmaVu1[0] = call.reg(t0);
+    as<GameData>(call.reg(v0) - 0x28bce0)->dmaVu1[5] = call.reg(v1);
+    as<GameData>(call.reg(v0) - 0x28bce0)->dmaVu1[1] = call.reg(t1);
+    as<GameData>(call.reg(v0) - 0x28bce0)->dmaVu1[2] = call.reg(a1);
+    as<GameData>(call.reg(v0) - 0x28bce0)->dmaVu1[3] = call.reg(a2);
+    as<GameData>(call.reg(v0) - 0x28bce0)->dmaVu1[4] = call.reg(a3);
     if (call.callGuest(8, kFlushCache, kKickFlushed)) return;
 kickFlushed:
      if (call.callGuest(8, kHierCheckVifComplete, kVifChecked)) return;

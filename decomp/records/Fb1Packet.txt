@@ -1,0 +1,4 @@
+# Fb1Packet: the game's fb1Packet (0x140 bytes each); its fields from the census.
+size 140
+starts 4feea0 4fefe0 4ff120 4ff260
+view 0 uint32_t u_0Word its bytes +0..+3 read alone

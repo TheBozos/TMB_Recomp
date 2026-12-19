@@ -1,6 +1,10 @@
 // TMB decompilation: interact, the straight-line routines (first written by tools/tmb_decomp_simple.py from the
 // lifted ones: reads and writes by name, the registers the original leaves at the end).
 #include "symbols.h"
+#include "records/GameData.h"
+#include "records/PedPimp_s_ped.h"
+using tmb::decomp::records::GameData;
+using tmb::decomp::records::PedPimp_s_ped;
 #include "records/Vehicle.h"
 #include <bit>
 using tmb::decomp::as;
@@ -84,7 +88,7 @@ TMB_ROUTINE(0x142d08, "Init__12Interactives", calls, none)
             return;
     }
     call.leave(v0, 1);
-    call.write<uint32_t>(call.reg(a0) + 0x4000, 1);
+    as<GameData>(call.reg(a0) - 0x1f1a20)->shellInteractives[4096] = 1;
 }
 TMB_RESUMES(0x142d08, 0x142d18u);
 
@@ -182,7 +186,7 @@ afterIsInteractiveAVehicle1:
     call.leave(a1, sdata->game);
     call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(v0), call.reg(v1)));
     call.leave(v0, call.reg(a1) + call.reg(v0));
-    call.leave64(v1, static_cast<uint64_t>(static_cast<int8_t>(call.read<uint8_t>(call.reg(v0) + 0x48d))));
+    call.leave64(v1, static_cast<uint64_t>(static_cast<int8_t>(as<Vehicle>(call.reg(v0))->flags488Byte5)));
     call.leave(v0, 0x150000);
     if (call.reg64(v1) == 0)
         goto checkIndex;
@@ -197,7 +201,7 @@ checkIndex:
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0x70));
     if (static_cast<int64_t>(call.reg64(s1)) <= 0)
         goto done;
-    call.leave(v0, call.read<uint32_t>(call.reg(s4) + 0x4000));
+    call.leave(v0, as<GameData>(call.reg(s4) - 0x1f1a20)->shellInteractives[4096]);
     call.leave(v0, static_cast<int64_t>(call.reg64(s1)) < static_cast<int64_t>(call.reg64(v0)));
     {
         const bool c = call.reg64(v0) == 0;
@@ -206,9 +210,9 @@ checkIndex:
             goto done;
     }
     call.leave(v1, call.reg(s4) + call.reg(v0));
-    call.leave(a0, call.read<uint32_t>(call.reg(v1) + 0x2000));
+    call.leave(a0, as<GameData>(call.reg(v1) - 0x1f1b78)->shellInteractives[2134]);
     call.move(v0, v1);
-    call.leave(s1, call.read<uint32_t>(call.reg(v0)));
+    call.leave(s1, as<GameData>(call.reg(v0) - 0x1f1b78)->shellInteractives[86]);
     call.leave(v1, call.reg(a0) - 0x1);
     call.leave(v0, call.reg64(v1) < 0xcull);
     {
@@ -246,7 +250,7 @@ afterFodderTakeHit:
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0x70));
     goto done;
 virtualHit:
-    call.leave(t0, call.read<uint32_t>(call.reg(s1) + 0x88));
+    call.leave(t0, as<PedPimp_s_ped>(call.reg(s1) + 0x88)->u_0);
     call.move(a1, s3);
     if (call.reg64(t0) == 0)
         goto afterFinalBossTakeHit;

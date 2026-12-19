@@ -126,3 +126,4 @@ array 534 uint8_t blipShown 8
 array 5e4 uint32_t blipType 8
 array 95c uint32_t weaponIcon 10
 member 8e4 WeaponRow 10 weaponRows
+view 7fc uint8_t weaponListModeByte its bytes +0..+0 read alone

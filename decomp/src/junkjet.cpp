@@ -1,6 +1,8 @@
 // TMB decompilation: junkjet, the straight-line routines (first written by tools/tmb_decomp_simple.py from the
 // lifted ones: reads and writes by name, the registers the original leaves at the end).
 #include "symbols.h"
+#include "records/HierCsPool.h"
+using tmb::decomp::records::HierCsPool;
 #include "records/hierhead.h"
 using tmb::decomp::records::hierhead;
 #include "records/TheGame.h"
@@ -214,10 +216,10 @@ afterMathfRotMatrixRPH:
     call.move(a2, s0);
     call.leave(a0, std::bit_cast<uint32_t>(as<TheGame>(call.reg(s0) - 0x1aa810)->jetNode));
     call.leave(a1, 6);
-    call.write<uint8_t>(call.reg(v1) + 0xc, call.reg(s1));
-    call.write<uint32_t>(call.reg(v1), call.reg(a0));
+    as<HierCsPool>(call.reg(v1))->u_c = call.reg(s1);
+    as<HierCsPool>(call.reg(v1))->u_0 = call.reg(a0);
     call.leave(v0, as<TheGame>(call.reg(s0) - 0x1aa810)->jetCs);
-    call.write<uint8_t>(call.reg(v0) + 0xd, call.reg(s1));
+    as<HierCsPool>(call.reg(v0))->u_d = call.reg(s1);
     call.leave(a3, as<TheGame>(call.reg(s0) - 0x1aa810)->jetCs);
     call.leave(a0, sdata->interactives);
     call.leave(a3, call.reg(a3) + 0x10);
@@ -227,7 +229,7 @@ afterAdd:
     call.leave(a1, 0xfffc0000);
     call.leave64(a1, call.reg64(a1) | 0x7full);
     call.leave64(v0, call.reg64(v0) & 0x7ffull);
-    call.leave(a2, call.read<uint32_t>(call.reg(v1)));
+    call.leave(a2, as<HierCsPool>(call.reg(v1))->u_0);
     call.leave(v0, call.reg(v0) << 7);
     call.leave(a0, sdata->game);
     call.leave(v1, as<hierhead>(call.reg(a2))->word);
@@ -334,7 +336,7 @@ TMB_ROUTINE(0x143310, "UpdateJet__7JunkJet", calls, none)
     if (call.reg64(v0) != 0)
         goto done;
     call.leave(a1, as<TheGame>(call.reg(s0) - 0x1aa810)->jetCs);
-    call.leave(v0, call.read<uint32_t>(call.reg(a1)));
+    call.leave(v0, as<HierCsPool>(call.reg(a1))->u_0);
     call.leave64(s1, call.read<uint64_t>(call.sp() + 0x30));
     if (call.reg64(v0) == 0)
         goto doneNoCs;
@@ -353,11 +355,11 @@ afterUpdateJetSound1:
 afterUpdateDeath:
      goto afterUpdateJetSound2;
 fly:
-    f[3] = call.read<uint32_t>(call.reg(a1) + 0x14);
+    f[3] = as<HierCsPool>(call.reg(a1))->u_10Word4;
     call.leave(v0, call.reg(v0) << 4);
     f[20] = 0;
     call.leave(v0, call.reg(s0) + call.reg(v0));
-    f[2] = call.read<uint32_t>(call.reg(a1) + 0x10);
+    f[2] = as<HierCsPool>(call.reg(a1))->u_10Word;
     f[0] = call.read<uint32_t>(call.reg(v0) + 0x84);
     f[1] = call.read<uint32_t>(call.reg(v0) + 0x80);
     f[13] = bozo::fsub(ctx, f[0], f[3]);
@@ -376,7 +378,7 @@ afterBoundFAngle1:
     call.leave(v0, as<TheGame>(call.reg(s0) - 0x1aa810)->jetCs);
     call.leave(a0, call.sp() + 0x14);
     f[0] = call.read<uint32_t>(call.sp() + 0x10);
-    f[1] = call.read<uint32_t>(call.reg(v0) + 0x68);
+    f[1] = as<HierCsPool>(call.reg(v0))->u_60Word8;
     f[0] = bozo::fsub(ctx, f[0], f[1]);
     call.write<uint32_t>(call.sp() + 0x14, f[0]);
     if (call.callGuest(8, kBoundFAngle, kAfterBoundFAngle2)) return;
@@ -385,15 +387,15 @@ afterBoundFAngle2:
     f[13] = call.read<uint32_t>(call.sp() + 0x10);
     f[14] = call.read<uint32_t>(0x4f823c); // 0.005f
     f[15] = call.read<uint32_t>(0x4f8240); // 0.001f
-    f[12] = call.read<uint32_t>(call.reg(v0) + 0x68);
+    f[12] = as<HierCsPool>(call.reg(v0))->u_60Word8;
     if (call.callGuest(8, kSmoothEasyInAngle, kAfterSmoothEasyInAngle)) return;
 afterSmoothEasyInAngle:
     call.leave(v0, as<TheGame>(call.reg(s0) - 0x1aa810)->jetCs);
     f[1] = call.read<uint32_t>(0x4f8244); // 0.174533f
-    call.write<uint32_t>(call.reg(v0) + 0x68, f[0]);
+    as<HierCsPool>(call.reg(v0))->u_60Word8 = f[0];
     f[0] = call.read<uint32_t>(call.sp() + 0x14);
     bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
-    f[12] = call.read<uint32_t>(call.reg(v0) + 0x64);
+    f[12] = as<HierCsPool>(call.reg(v0))->u_60Word4;
     if (!bozo::fcond(ctx))
         goto levelOut;
     f[13] = call.read<uint32_t>(0x4f8248); // 0.523599f
@@ -406,7 +408,7 @@ roll:
      if (call.callGuest(8, kSmoothEasyIn, kAfterSmoothEasyIn1)) return;
 afterSmoothEasyIn1:
     call.leave(a0, as<TheGame>(call.reg(s0) - 0x1aa810)->jetCs);
-    call.write<uint32_t>(call.reg(a0) + 0x64, f[0]);
+    as<HierCsPool>(call.reg(a0))->u_60Word4 = f[0];
     call.leave(a1, call.reg(a0) + 0x60);
     call.leave(a0, call.reg(a0) + 0x20);
     if (call.callGuest(8, kMathfRotMatrixRPH, kAfterMathfRotMatrixRPH1)) return;

@@ -1,6 +1,12 @@
 // TMB decompilation: videodec, the straight-line routines (first written by tools/tmb_decomp_simple.py from the
 // lifted ones: reads and writes by name, the registers the original leaves at the end).
 #include "symbols.h"
+#include "records/GameData.h"
+#include "records/VideoDec.h"
+#include <bit>
+using tmb::decomp::as;
+using tmb::decomp::records::GameData;
+using tmb::decomp::records::VideoDec;
 #include "tmb/decomp/routine.h"
 #include "tmb/decomp/lifted.h"
 #include "bozo/recomp.h"
@@ -448,7 +454,7 @@ afterVideoDecEndPut:
     call.leave(a0, call.reg(s0) + 0x48);
     if (call.callGuest(8, kViBufFlush, kAfterViBufFlush)) return;
 afterViBufFlush:
-    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0xa8));
+    call.leave(v0, std::bit_cast<uint32_t>(as<VideoDec>(call.reg(s0))->u_a8));
     {
         const bool c = call.reg64(v0) != 0;
         call.leave(v0, 1);
@@ -456,7 +462,7 @@ afterViBufFlush:
             goto finish;
     }
     call.leave(v0, 2);
-    call.write<uint32_t>(call.reg(s0) + 0xa8, call.reg(v0));
+    as<VideoDec>(call.reg(s0))->u_a8 = std::bit_cast<int32_t>(static_cast<uint32_t>(call.reg(v0)));
     call.leave(v0, 1);
 finish:
     return finish();
@@ -555,7 +561,7 @@ afterVoBufReset:
     if (call.callGuest(8, kDecBs0, kAfterDecBs0)) return;
 afterDecBs0:
 waitEmpty:
-    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0xc));
+    call.leave(v0, as<GameData>(call.reg(s0) - 0x28fd18)->voBuf[3]);
     if (call.reg64(v0) != 0)
     {
         if (call.checkpoint(32, kWaitEmpty)) return;
@@ -664,16 +670,16 @@ afterSceMpegGetPicture:
 afterErrMessage:
     call.leave(v1, call.read<uint32_t>(call.sp() + 0x10));
 gotPicture:
-    call.leave(v0, call.read<uint32_t>(call.reg(v1) + 8));
+    call.leave(v0, as<VideoDec>(call.reg(v1))->u_8);
     {
         const bool c = call.reg64(v0) != 0;
         call.leave(v0, 0x4c0000);
         if (c)
             goto pictureDone;
     }
-    call.leave(s2, call.read<uint32_t>(call.reg(v1) + 4));
+    call.leave(s2, as<VideoDec>(call.reg(v1))->u_4);
     call.leave(a1, 0x4c0000);
-    call.leave(s0, call.read<uint32_t>(call.reg(v1)));
+    call.leave(s0, as<VideoDec>(call.reg(v1))->u_0);
     call.leave(v0, 0x280);
     call.leave(v1, 0x1c0);
     call.leave(a1, call.reg(a1) + 0x4a18); // voBuf
@@ -681,7 +687,7 @@ gotPicture:
     call.leave(v0, call.reg(v0) - call.reg(s0));
     call.leave(s7, static_cast<uint32_t>(static_cast<int32_t>(call.reg(v1)) >> 2));
     call.leave(fp, static_cast<uint32_t>(static_cast<int32_t>(call.reg(s2)) >> 1));
-    call.leave(v1, call.read<uint32_t>(call.reg(a1) + 0x10));
+    call.leave(v1, as<GameData>(call.reg(a1) - 0x28fd18)->voBuf[4]);
     call.leave(s5, static_cast<uint32_t>(static_cast<int32_t>(call.reg(v0)) >> 1));
     call.leave(s1, 0);
     if (static_cast<int64_t>(call.reg64(v1)) <= 0)
@@ -694,8 +700,8 @@ nextTagPair:
     call.leave(v0, 0x4c0000);
     call.leave(v1, 0x4c0000);
     call.leave(v0, call.reg(v0) + 0x4a18); // voBuf
-    call.leave(a2, call.read<uint32_t>(call.reg(v1) + 0x4a18)); // voBuf
-    call.leave(a1, call.read<uint32_t>(call.reg(v0) + 4));
+    call.leave(a2, as<GameData>(call.reg(v1) - 0x28b300)->voBuf[0]); // voBuf
+    call.leave(a1, as<GameData>(call.reg(v0) - 0x28fd18)->voBuf[1]);
     call.leave(a0, 0x4c0000);
     call.leave(a0, call.reg(a0) + 0x4ae8); // display
     call.leave(a2, call.reg(a2) + call.reg(s6));
@@ -714,8 +720,8 @@ afterSetTopTags:
     call.leave(v0, 0x4c0000);
     call.leave(v1, 0x4c0000);
     call.leave(v0, call.reg(v0) + 0x4a18); // voBuf
-    call.leave(a2, call.read<uint32_t>(call.reg(v1) + 0x4a18)); // voBuf
-    call.leave(a1, call.read<uint32_t>(call.reg(v0) + 4));
+    call.leave(a2, as<GameData>(call.reg(v1) - 0x28b300)->voBuf[0]); // voBuf
+    call.leave(a1, as<GameData>(call.reg(v0) - 0x28fd18)->voBuf[1]);
     call.leave(a0, 0x4c0000);
     call.leave(a0, call.reg(a0) + 0x4ae8); // display
     call.leave(a2, call.reg(a2) + call.reg(s6));
@@ -734,7 +740,7 @@ afterSetBottomTags:
     call.leave(v0, 0x110000);
     call.leave(a1, call.reg(a1) + 0x4a18); // voBuf
     call.leave(v1, 0x80000);
-    call.leave(a0, call.read<uint32_t>(call.reg(a1) + 0x10));
+    call.leave(a0, as<GameData>(call.reg(a1) - 0x28fd18)->voBuf[4]);
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave64(v1, call.reg64(v1) | 0x5740ull);
     call.leave(s6, call.reg(s6) + call.reg(v0));

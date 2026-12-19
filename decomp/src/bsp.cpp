@@ -1,6 +1,8 @@
 // TMB decompilation: bsp, the binary space partition trees the collision code walks. Written by hand from the lifted
 // routines; the rest of the file (bspVecTestIn's recursion, the plane tests) stays lifted.
 #include "symbols.h"
+#include "records/HdCurStack.h"
+using tmb::decomp::records::HdCurStack;
 #include "records/hierbsp.h"
 #include <bit>
 using tmb::decomp::as;
@@ -342,14 +344,14 @@ wholeTraced:
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0x60));
     goto epilogue;
 crossing:
-    f[5] = call.read<uint32_t>(call.reg(s2));
-    f[4] = call.read<uint32_t>(call.reg(s2) + 8);
-    f[2] = call.read<uint32_t>(call.reg(to));
+    f[5] = as<HdCurStack>(call.reg(s2))->u_0;
+    f[4] = as<HdCurStack>(call.reg(s2))->u_8;
+    f[2] = as<HdCurStack>(call.reg(to) - 0x10)->u_10Word;
     f[0] = bozo::fdiv(ctx, f[3], f[0]);
-    f[1] = call.read<uint32_t>(call.reg(to) + 8);
-    f[6] = call.read<uint32_t>(call.reg(s2) + 4);
+    f[1] = as<HdCurStack>(call.reg(to) - 0x10)->u_10Word8;
+    f[6] = as<HdCurStack>(call.reg(s2))->u_4;
     f[2] = bozo::fsub(ctx, f[2], f[5]);
-    f[3] = call.read<uint32_t>(call.reg(to) + 4);
+    f[3] = as<HdCurStack>(call.reg(to) - 0x10)->u_10Word4;
     f[1] = bozo::fsub(ctx, f[1], f[4]);
     f[3] = bozo::fsub(ctx, f[3], f[6]);
     f[2] = bozo::fmul(ctx, f[0], f[2]);

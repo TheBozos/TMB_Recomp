@@ -38,7 +38,16 @@ namespace tmb::decomp::records
         uint32_t pointDistSq;                    // +0x7c squared distance to the current point (float; behaviour updates, under 49 picks a neighbour)
         uint8_t stateAnim[5];                    // +0x80
         uint8_t pad4[0x3];
-        uint64_t behaviorUpdate;                 // +0x88 GCC 2 pointer to member: delta +0x88, virtual index +0x8a, function/vtable offset +0x8c (behaviorUpdate)
+        union
+        {
+            uint64_t behaviorUpdate;             // +0x88 GCC 2 pointer to member: delta +0x88, virtual index +0x8a, function/vtable offset +0x8c (behaviorUpdate)
+            struct
+            {
+                int16_t behaviorUpdateHalf;      // +0x88 its bytes +0..+1 read alone
+                int16_t behaviorUpdateHalf2;     // +0x8a its bytes +2..+3 read alone
+                uint32_t behaviorUpdateWord4;    // +0x8c its bytes +4..+7 read alone
+            };
+        };
     };
 #pragma pack(pop)
     static_assert(sizeof(AttractPed) == 0x90);
@@ -63,4 +72,7 @@ namespace tmb::decomp::records
     static_assert(offsetof(AttractPed, pointDistSq) == 0x7c);
     static_assert(offsetof(AttractPed, stateAnim) == 0x80);
     static_assert(offsetof(AttractPed, behaviorUpdate) == 0x88);
+    static_assert(offsetof(AttractPed, behaviorUpdateHalf) == 0x88);
+    static_assert(offsetof(AttractPed, behaviorUpdateHalf2) == 0x8a);
+    static_assert(offsetof(AttractPed, behaviorUpdateWord4) == 0x8c);
 }

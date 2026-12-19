@@ -40,3 +40,4 @@ array 3f4 uint32_t stickUpHistory 33
 array 4e4 uint32_t stickDownHistory 33
 array 5d4 uint32_t stickLeftHistory 39
 array 6c4 uint32_t stickRightHistory 60
+view 18 uint8_t secretCodeByte its bytes +0..+0 read alone

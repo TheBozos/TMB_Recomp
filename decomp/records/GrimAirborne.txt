@@ -1,0 +1,3 @@
+# GrimAirborne: the game's grimAirborne (0x4 bytes each); its fields from the census.
+size 4
+starts 4fc4b8 4fc4bc 4fc4c0 4fc4c4 4fc4c8 4fc4cc 4fc4d0 4fc4d4 4fc4d8 4fc4dc 4fc4e0 4fc4e4 4fc4e8 4fc4ec 4fc4f0 4fc4f4 4fc4f8 4fc4fc 4fc500 4fc504 4fc508 4fc50c 4fc510 4fc514 4fc518 4fc51c 4fc520 4fc524 4fc528 4fc52c

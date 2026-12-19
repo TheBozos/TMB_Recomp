@@ -1,6 +1,8 @@
 // TMB decompilation: rt, the straight-line routines (first written by tools/tmb_decomp_simple.py from the
 // lifted ones: reads and writes by name, the registers the original leaves at the end).
 #include "symbols.h"
+#include "records/GameData.h"
+using tmb::decomp::records::GameData;
 #include "records/TheGame.h"
 using tmb::decomp::records::TheGame;
 using tmb::decomp::records::Camera;
@@ -301,7 +303,7 @@ afterInit:
     call.leave(v0, sdata->game);
     call.leave(v1, 0x1b0000);
     call.leave(a0, 0x250000);
-    call.write<uint32_t>(call.reg(a0) + 0x5b10, 0); // gRtReturn
+    as<GameData>(call.reg(a0) - 0x1b300)->gRtReturn[0] = 0; // gRtReturn
     call.leave(v0, call.reg(v0) + call.reg(v1));
     call.leave(a0, 0);
     as<TheGame>(call.reg(v0) - 0x1b0000)->returningToShell = 0;
@@ -760,7 +762,7 @@ afterRtTimeToReturnToShell2:
         goto nextFrame;
     }
     call.leave(v0, call.reg(v1) + 0x5b10);
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 8));
+    call.leave(a0, as<GameData>(call.reg(v0) - 0x20e10)->gRtReturn[2]);
     call.leave(v1, 2);
     call.leave(v0, 6);
     if (call.reg64(a0) == call.reg64(v1))
@@ -784,7 +786,7 @@ leave:
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0xa0));
     call.leave(v1, call.reg(a0) + 0x5b10);
     call.leave64(fp, call.read<uint64_t>(call.sp() + 0x90));
-    call.leave(v0, call.read<uint32_t>(call.reg(v1) + 8));
+    call.leave(v0, as<GameData>(call.reg(v1) - 0x20e10)->gRtReturn[2]);
     call.leave64(s7, call.read<uint64_t>(call.sp() + 0x80));
     call.leave64(s6, call.read<uint64_t>(call.sp() + 0x70));
     call.leave64(s5, call.read<uint64_t>(call.sp() + 0x60));
@@ -793,7 +795,7 @@ leave:
     call.leave64(s2, call.read<uint64_t>(call.sp() + 0x30));
     call.leave64(s1, call.read<uint64_t>(call.sp() + 0x20));
     call.leave64(s0, call.read<uint64_t>(call.sp() + 0x10));
-    call.write<uint32_t>(call.reg(a0) + 0x5b10, 0); // gRtReturn
+    as<GameData>(call.reg(a0) - 0x1b300)->gRtReturn[0] = 0; // gRtReturn
     call.leave(sp, call.sp() + 0xb0);
     return;
 }
@@ -890,7 +892,7 @@ released:
     call.leave(v1, call.reg(s3) + 0x5b00);
     call.leave(v0, call.reg(s1) << 2);
     call.leave(v0, call.reg(v0) + call.reg(v1));
-    call.write<uint32_t>(call.reg(v0), 0);
+    as<GameData>(call.reg(v0) - 0x20e00)->pauseSelect[0] = 0;
 reloadGame:
     call.leave(a0, sdata->game);
 playerDone:
@@ -980,7 +982,7 @@ TMB_ROUTINE(0x15bb80, "rtTimeToReturnToShell__Fi", calls, none)
     }
     call.leave(v1, 0x250000);
     call.leave(sp, call.sp() - 0x40);
-    call.leave(v0, call.read<uint32_t>(call.reg(v1) + 0x5b10)); // gRtReturn
+    call.leave(v0, as<GameData>(call.reg(v1) - 0x1b300)->gRtReturn[0]); // gRtReturn
     call.leave(a1, call.reg(v1) + 0x5b10); // gRtReturn
     call.write<uint64_t>(call.sp() + 0x30, call.reg64(ra));
     call.write<uint64_t>(call.sp() + 0x20, call.reg64(s2));
@@ -988,12 +990,12 @@ TMB_ROUTINE(0x15bb80, "rtTimeToReturnToShell__Fi", calls, none)
     call.write<uint64_t>(call.sp(), call.reg64(s0));
     if (call.reg64(v0) == 0)
         goto return0;
-    call.leave(v0, call.read<uint32_t>(call.reg(a1) + 4));
+    call.leave(v0, as<GameData>(call.reg(a1) - 0x20e10)->gRtReturn[1]);
     if (call.reg64(a0) == 0)
         goto checkDelay;
     call.leave(v0, call.reg(v0) - 0x1);
-    call.write<uint32_t>(call.reg(a1) + 4, call.reg(v0));
-    call.leave(v0, call.read<uint32_t>(call.reg(a1) + 4));
+    as<GameData>(call.reg(a1) - 0x20e10)->gRtReturn[1] = call.reg(v0);
+    call.leave(v0, as<GameData>(call.reg(a1) - 0x20e10)->gRtReturn[1]);
 checkDelay:
     {
         const bool c = static_cast<int64_t>(call.reg64(v0)) >= 0;

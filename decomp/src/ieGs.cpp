@@ -1,6 +1,12 @@
 // TMB decompilation: ieGs, the straight-line routines (first written by tools/tmb_decomp_simple.py from the
 // lifted ones: reads and writes by name, the registers the original leaves at the end).
 #include "symbols.h"
+#include "records/ViewDb.h"
+#include "records/ViewDefRec.h"
+#include <bit>
+using tmb::decomp::as;
+using tmb::decomp::records::ViewDb;
+using tmb::decomp::records::ViewDefRec;
 #include "smalldata.h"
 using tmb::decomp::sdata;
 #include "tmb/decomp/routine.h"
@@ -143,7 +149,7 @@ TMB_ROUTINE(0x1d61e8, "ieGsSetDefDBuffDc__24IncognitoEntertainmentGSPQ224Incogni
     call.leave(s2, static_cast<uint32_t>(static_cast<int32_t>(call.reg(a3)) >> 16));
     call.move(s1, a2);
     call.leave(s4, static_cast<uint32_t>(static_cast<int32_t>(call.reg(t0)) >> 16));
-    call.leave(a2, call.read<uint16_t>((call.reg(s1) + 0xa)));
+    call.leave(a2, as<ViewDefRec>(call.reg(s1) + 0x8)->u_0Half2);
     call.leave(v0, call.reg64(a2) < 0x105ull);
     call.move(s0, a0);
     if (call.reg64(v0) != 0)
@@ -164,7 +170,7 @@ sized:
     call.leave(t2, call.sp() + 0x24);
     if (call.callGuest(8, kCalcFrameBufferPositions, kAfterCalcFrameBufferPositions)) return;
 afterCalcFrameBufferPositions:
-    call.leave(a2, call.read<uint16_t>((call.reg(s1) + 0xa)));
+    call.leave(a2, as<ViewDefRec>(call.reg(s1) + 0x8)->u_0Half2);
 firstBuffer:
     call.leave(a3, call.reg(a2) << 16);
     call.move(a0, s0);
@@ -178,7 +184,7 @@ firstBuffer:
 afterSceGsSetDefDispEnv1:
     call.leave64(a0, call.read<uint64_t>(call.reg(s0) + 0x18));
     call.leave(v0, 0x80);
-    call.write<uint8_t>(call.reg(s0) + 1, call.reg(v0));
+    as<ViewDb>(call.reg(s0))->u_0Byte1 = call.reg(v0);
     call.leave(a2, 0xff800000);
     call.leave64(a2, call.reg64(a2) | 0xfffull);
     call.leave64(a2, call.reg64(a2) << 16);
@@ -190,7 +196,7 @@ afterSceGsSetDefDispEnv1:
     call.leave64(a1, static_cast<uint64_t>(static_cast<int16_t>(call.read<uint16_t>(call.sp() + 0x20))));
     call.leave64(v0, call.reg64(v0) & 0x7ffull);
     call.leave(v0, call.reg(v0) - 0x1);
-    call.leave(v1, call.read<uint32_t>(call.reg(s0) + 0x18));
+    call.leave(v1, as<ViewDb>(call.reg(s0) + 0x10)->u_0Word8);
     call.leave64(a1, call.reg64(a1) & 0x1ffull);
     call.leave64(v0, call.reg64(v0) & 0x7ffull);
     call.leave64(a3, call.reg64(a3) & call.reg64(s5));
@@ -227,13 +233,13 @@ afterSceGsSetDefDispEnv1:
     call.move(t0, s2);
     call.write<uint64_t>(call.reg(s0) + 0x10, call.reg64(a3));
     call.move(t1, s4);
-    call.leave64(a2, static_cast<uint64_t>(static_cast<int16_t>(call.read<uint16_t>(call.reg(s1) + 8))));
-    call.leave64(a3, static_cast<uint64_t>(static_cast<int16_t>(call.read<uint16_t>(call.reg(s1) + 0xa))));
+    call.leave64(a2, static_cast<uint64_t>(static_cast<int16_t>(as<ViewDefRec>(call.reg(s1) + 0x6)->u_0Half2)));
+    call.leave64(a3, static_cast<uint64_t>(static_cast<int16_t>(as<ViewDefRec>(call.reg(s1) + 0x8)->u_0Half2)));
     if (call.callGuest(8, kSceGsSetDefDrawEnv, kAfterSceGsSetDefDrawEnv1)) return;
 afterSceGsSetDefDrawEnv1:
     call.leave64(a2, static_cast<uint64_t>(static_cast<int16_t>(call.read<uint16_t>(call.reg(s1) + 8))));
     call.leave(a0, call.reg(s0) + 0x110);
-    call.leave64(a3, static_cast<uint64_t>(static_cast<int16_t>(call.read<uint16_t>(call.reg(s1) + 0xa))));
+    call.leave64(a3, static_cast<uint64_t>(static_cast<int16_t>(as<ViewDefRec>(call.reg(s1) + 0x8)->u_0Half2)));
     call.move(a1, s3);
     call.move(t0, s2);
     call.move(t1, s4);
@@ -296,7 +302,7 @@ tags1:
     call.leave(t2, 0);
     call.leave(t0, call.read<uint16_t>((call.reg(s1) + 4)));
     call.leave(t3, 0);
-    call.leave(t1, call.read<uint16_t>((call.reg(s1) + 6)));
+    call.leave(t1, as<ViewDefRec>(call.reg(s1) + 0x4)->u_0Half2);
     call.leave(a2, call.read<uint16_t>((call.reg(s1) + 0x18)));
     call.leave(v0, call.reg(t0) >> 1);
     call.leave(a3, call.read<uint16_t>((call.reg(s1) + 0x1c)));
@@ -318,7 +324,7 @@ tags1:
 afterSceGsSetDefClear1:
     call.leave64(a2, static_cast<uint64_t>(static_cast<int16_t>(call.read<uint16_t>(call.reg(s1) + 8))));
     call.leave(a0, call.reg(s0) + 0x40);
-    call.leave64(a3, static_cast<uint64_t>(static_cast<int16_t>(call.read<uint16_t>(call.reg(s1) + 0xa))));
+    call.leave64(a3, static_cast<uint64_t>(static_cast<int16_t>(as<ViewDefRec>(call.reg(s1) + 0x8)->u_0Half2)));
     call.move(a1, s3);
     call.leave(t0, 0);
     call.leave(t1, 0);
@@ -326,7 +332,7 @@ afterSceGsSetDefClear1:
 afterSceGsSetDefDispEnv2:
     call.leave64(a2, call.read<uint64_t>(call.reg(s0) + 0x58));
     call.leave(t0, 0x80);
-    call.write<uint8_t>(call.reg(s0) + 0x41, call.reg(t0));
+    as<ViewDb>(call.reg(s0) + 0x40)->u_0Byte1 = call.reg(t0);
     call.leave(a3, 0xff800000);
     call.leave64(a3, call.reg64(a3) | 0xfffull);
     call.leave64(a3, call.reg64(a3) << 16);
@@ -353,7 +359,7 @@ afterSceGsSetDefDispEnv2:
     call.leave64(a2, call.reg64(a2) | call.reg64(v0));
     call.leave64(a3, call.read<uint64_t>(call.reg(s0) + 0x40));
     call.leave64(v0, call.reg64(t2) & call.reg64(t0));
-    call.leave(v1, call.read<uint32_t>(call.reg(s0) + 0x58));
+    call.leave(v1, as<ViewDb>(call.reg(s0) + 0x50)->u_0Word8);
     call.leave(t0, 0xfffff000);
     call.write<uint64_t>(call.reg(s0) + 0x50, call.reg64(t2));
     call.leave64(a2, call.reg64(a2) & call.reg64(t0));
@@ -375,13 +381,13 @@ afterSceGsSetDefDispEnv2:
     call.move(a1, s3);
     call.move(t0, s2);
     call.move(t1, s4);
-    call.leave64(a2, static_cast<uint64_t>(static_cast<int16_t>(call.read<uint16_t>(call.reg(s1) + 8))));
-    call.leave64(a3, static_cast<uint64_t>(static_cast<int16_t>(call.read<uint16_t>(call.reg(s1) + 0xa))));
+    call.leave64(a2, static_cast<uint64_t>(static_cast<int16_t>(as<ViewDefRec>(call.reg(s1) + 0x6)->u_0Half2)));
+    call.leave64(a3, static_cast<uint64_t>(static_cast<int16_t>(as<ViewDefRec>(call.reg(s1) + 0x8)->u_0Half2)));
     if (call.callGuest(8, kSceGsSetDefDrawEnv, kAfterSceGsSetDefDrawEnv2)) return;
 afterSceGsSetDefDrawEnv2:
     call.leave64(a2, static_cast<uint64_t>(static_cast<int16_t>(call.read<uint16_t>(call.reg(s1) + 8))));
     call.move(a1, s3);
-    call.leave64(a3, static_cast<uint64_t>(static_cast<int16_t>(call.read<uint16_t>(call.reg(s1) + 0xa))));
+    call.leave64(a3, static_cast<uint64_t>(static_cast<int16_t>(as<ViewDefRec>(call.reg(s1) + 0x8)->u_0Half2)));
     call.move(t1, s4);
     call.leave(a0, call.reg(s0) + 0x280);
     call.move(t0, s2);
@@ -443,7 +449,7 @@ tags2:
     call.write<uint32_t>(call.sp() + 0x10, 0);
     call.leave(t3, 0);
     call.leave(t0, call.read<uint16_t>((call.reg(s1) + 4)));
-    call.leave(t1, call.read<uint16_t>((call.reg(s1) + 6)));
+    call.leave(t1, as<ViewDefRec>(call.reg(s1) + 0x4)->u_0Half2);
     call.leave(a3, call.read<uint16_t>((call.reg(s1) + 0x1c)));
     call.leave(v1, call.reg(t0) >> 1);
     call.leave(a2, call.read<uint16_t>((call.reg(s1) + 0x18)));
@@ -687,7 +693,7 @@ afterViewGetDef:
     call.leave(v0, call.read<uint16_t>((call.reg(s3) + 4)));
     call.leave(v1, call.read<uint16_t>((call.reg(s3) + 0x18)));
     call.leave(v0, call.reg(v0) >> 1);
-    call.leave(a0, call.read<uint16_t>((call.reg(s3) + 6)));
+    call.leave(a0, as<ViewDefRec>(call.reg(s3) + 0x4)->u_0Half2);
     call.leave(v1, call.reg(v1) - call.reg(v0));
     call.leave(v1, call.reg(v1) << 4);
     call.leave(a0, call.reg(a0) >> 1);
@@ -708,16 +714,16 @@ view1Or2:
     call.leave(a1, 0x800);
     call.leave(a0, call.read<uint16_t>((call.reg(s3) + 0x18)));
     call.leave(v1, call.reg(v1) >> 1);
-    call.leave(v0, call.read<uint16_t>((call.reg(s3) + 0xa)));
+    call.leave(v0, as<ViewDefRec>(call.reg(s3) + 0x8)->u_0Half2);
     call.leave(a0, call.reg(a0) - call.reg(v1));
     call.leave(a0, call.reg(a0) << 4);
     call.leave(v0, call.reg(v0) >> 1);
-    call.write<uint16_t>(call.reg(s0) + 0x20, call.reg(a0));
+    as<ViewDb>(call.reg(s0) + 0x20)->u_0Half = call.reg(a0);
     call.leave(a1, call.reg(a1) - call.reg(v0));
     call.leave(a1, call.reg(a1) << 4);
-    call.write<uint16_t>(call.reg(s4) + 0x20, call.reg(a0));
-    call.write<uint16_t>(call.reg(s0) + 0x24, call.reg(a1));
-    call.write<uint16_t>(call.reg(s4) + 0x24, call.reg(a1));
+    as<ViewDb>(call.reg(s4) + 0x20)->u_0Half = call.reg(a0);
+    as<ViewDb>(call.reg(s0) + 0x20)->u_0Half4 = call.reg(a1);
+    as<ViewDb>(call.reg(s4) + 0x20)->u_0Half4 = call.reg(a1);
     goto halfLine;
 manyViews:
     if (call.reg64(s5) != 0)
@@ -725,17 +731,17 @@ manyViews:
     call.leave(v0, call.read<uint16_t>((call.reg(s3) + 4)));
     call.leave(v1, call.read<uint16_t>((call.reg(s3) + 0x18)));
     call.leave(v0, call.reg(v0) >> 1);
-    call.leave(a0, call.read<uint16_t>((call.reg(s3) + 6)));
+    call.leave(a0, as<ViewDefRec>(call.reg(s3) + 0x4)->u_0Half2);
     call.leave(v1, call.reg(v1) - call.reg(v0));
     call.leave(v1, call.reg(v1) << 4);
     call.leave(a0, call.reg(a0) >> 1);
-    call.write<uint16_t>(call.reg(s0) + 0x20, call.reg(v1));
-    call.write<uint16_t>(call.reg(s4) + 0x20, call.reg(v1));
+    as<ViewDb>(call.reg(s0) + 0x20)->u_0Half = call.reg(v1);
+    as<ViewDb>(call.reg(s4) + 0x20)->u_0Half = call.reg(v1);
     call.leave(v0, call.read<uint16_t>((call.reg(s3) + 0x1c)));
     call.leave(v0, call.reg(v0) - call.reg(a0));
     call.leave(v0, call.reg(v0) << 4);
-    call.write<uint16_t>(call.reg(s0) + 0x24, call.reg(v0));
-    call.write<uint16_t>(call.reg(s4) + 0x24, call.reg(v0));
+    as<ViewDb>(call.reg(s0) + 0x20)->u_0Half4 = call.reg(v0);
+    as<ViewDb>(call.reg(s4) + 0x20)->u_0Half4 = call.reg(v0);
 rearView:
     call.move(a0, s5);
     if (call.callGuest(8, kViewIsRearViewLarge, kAfterViewIsRearViewLarge)) return;
@@ -748,33 +754,33 @@ afterViewIsRearViewLarge:
 centreX:
     call.leave(v0, call.read<uint16_t>((call.reg(s3) + 8)));
     call.leave(v1, 0x800);
-    call.leave(a0, call.read<uint16_t>((call.reg(s3) + 6)));
+    call.leave(a0, as<ViewDefRec>(call.reg(s3) + 0x4)->u_0Half2);
     call.leave(v0, call.reg(v0) >> 1);
     call.leave(v1, call.reg(v1) - call.reg(v0));
     call.leave(a0, call.reg(a0) >> 1);
     call.leave(v1, call.reg(v1) << 4);
 storeXY:
-    call.write<uint16_t>(call.reg(s0) + 0x20, call.reg(v1));
-    call.write<uint16_t>(call.reg(s4) + 0x20, call.reg(v1));
+    as<ViewDb>(call.reg(s0) + 0x20)->u_0Half = call.reg(v1);
+    as<ViewDb>(call.reg(s4) + 0x20)->u_0Half = call.reg(v1);
     call.leave(v0, call.read<uint16_t>((call.reg(s3) + 0x1c)));
     call.leave(v0, call.reg(v0) - call.reg(a0));
     call.leave(v0, call.reg(v0) << 4);
-    call.write<uint16_t>(call.reg(s0) + 0x24, call.reg(v0));
-    call.write<uint16_t>(call.reg(s4) + 0x24, call.reg(v0));
+    as<ViewDb>(call.reg(s0) + 0x20)->u_0Half4 = call.reg(v0);
+    as<ViewDb>(call.reg(s4) + 0x20)->u_0Half4 = call.reg(v0);
     goto halfLine;
 centreXY:
     call.leave(v1, 0x800);
-    call.leave(a0, call.read<uint16_t>((call.reg(s3) + 0xa)));
+    call.leave(a0, as<ViewDefRec>(call.reg(s3) + 0x8)->u_0Half2);
     call.leave(v0, call.reg(v0) >> 1);
     call.leave(v0, call.reg(v1) - call.reg(v0));
     call.leave(a0, call.reg(a0) >> 1);
     call.leave(v0, call.reg(v0) << 4);
     call.leave(v1, call.reg(v1) - call.reg(a0));
-    call.write<uint16_t>(call.reg(s0) + 0x20, call.reg(v0));
+    as<ViewDb>(call.reg(s0) + 0x20)->u_0Half = call.reg(v0);
     call.leave(v1, call.reg(v1) << 4);
-    call.write<uint16_t>(call.reg(s4) + 0x20, call.reg(v0));
-    call.write<uint16_t>(call.reg(s0) + 0x24, call.reg(v1));
-    call.write<uint16_t>(call.reg(s4) + 0x24, call.reg(v1));
+    as<ViewDb>(call.reg(s4) + 0x20)->u_0Half = call.reg(v0);
+    as<ViewDb>(call.reg(s0) + 0x20)->u_0Half4 = call.reg(v1);
+    as<ViewDb>(call.reg(s4) + 0x20)->u_0Half4 = call.reg(v1);
 halfLine:
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0x70));
     if (call.reg64(s6) == 0)
@@ -785,12 +791,12 @@ afterTimerGetUpdateRate:
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0x70));
     if (call.reg64(v0) != call.reg64(v1))
         goto finish;
-    call.leave(v0, call.read<uint16_t>((call.reg(s4) + 0x24)));
+    call.leave(v0, as<ViewDb>(call.reg(s4) + 0x20)->u_0Half4);
     call.leave(v0, call.reg(v0) + 8);
-    call.write<uint16_t>(call.reg(s4) + 0x24, call.reg(v0));
-    call.leave(v1, call.read<uint16_t>((call.reg(s0) + 0x24)));
+    as<ViewDb>(call.reg(s4) + 0x20)->u_0Half4 = call.reg(v0);
+    call.leave(v1, as<ViewDb>(call.reg(s0) + 0x20)->u_0Half4);
     call.leave(v1, call.reg(v1) + 8);
-    call.write<uint16_t>(call.reg(s0) + 0x24, call.reg(v1));
+    as<ViewDb>(call.reg(s0) + 0x20)->u_0Half4 = call.reg(v1);
 finish:
     call.close64(0x80, {{s6, 0x60}, {s5, 0x50}, {s4, 0x40}, {s3, 0x30}, {s2, 0x20}, {s1, 0x10}, {s0, 0}});
     return;

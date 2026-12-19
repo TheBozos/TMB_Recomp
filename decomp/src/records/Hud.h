@@ -568,7 +568,14 @@ namespace tmb::decomp::records
         uint8_t pad15[0x4];
         uint32_t hudSoundStartField;             // +0x7f4 HudSound +0x10: timerGetFieldCount at initHudSound
         uint8_t pad16[0x4];
-        uint32_t weaponListMode;                 // +0x7fc 1 = weapon list, else icons; toggled by toggleWeaponDisplay, frame of element +0x8e0
+        union
+        {
+            uint32_t weaponListMode;             // +0x7fc 1 = weapon list, else icons; toggled by toggleWeaponDisplay, frame of element +0x8e0
+            struct
+            {
+                uint8_t weaponListModeByte;      // +0x7fc its bytes +0..+0 read alone
+            };
+        };
         uint32_t radarScreenX;                   // +0x800 radar origin on screen x (updateHUDPosition projection), used by BuildRadarStuff
         uint32_t radarScreenY;                   // +0x804 radar origin on screen y
         uint8_t pad17[0x8];
@@ -1179,6 +1186,7 @@ namespace tmb::decomp::records
     static_assert(offsetof(Hud, hudSoundSkillCycleHandle) == 0x7ec);
     static_assert(offsetof(Hud, hudSoundStartField) == 0x7f4);
     static_assert(offsetof(Hud, weaponListMode) == 0x7fc);
+    static_assert(offsetof(Hud, weaponListModeByte) == 0x7fc);
     static_assert(offsetof(Hud, radarScreenX) == 0x800);
     static_assert(offsetof(Hud, radarScreenY) == 0x804);
     static_assert(offsetof(Hud, radarOffsetX) == 0x810);

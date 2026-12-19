@@ -1,0 +1,8 @@
+# HdCurStack: the game's hdCurStack (0x40 bytes each); its fields from the census.
+size 40
+starts 512730 527a00 53cc30 551e40
+view 10 uint32_t u_10Word its bytes +0..+3 read alone
+view 14 uint32_t u_10Word4 its bytes +4..+7 read alone
+view 18 uint32_t u_10Word8 its bytes +8..+11 read alone
+view 28 uint16_t u_28Half its bytes +0..+1 read alone
+view 2c uint32_t u_28Word4 its bytes +4..+7 read alone

@@ -1,6 +1,12 @@
 // TMB decompilation: weap, the straight-line routines (first written by tools/tmb_decomp_simple.py from the
 // lifted ones: reads and writes by name, the registers the original leaves at the end).
 #include "symbols.h"
+#include "records/Fx.h"
+#include "records/GameConst.h"
+#include "records/HierCsPool.h"
+using tmb::decomp::records::Fx;
+using tmb::decomp::records::GameConst;
+using tmb::decomp::records::HierCsPool;
 #include "records/Launcher.h"
 using tmb::decomp::records::Launcher;
 #include "records/hierhead.h"
@@ -3406,18 +3412,18 @@ afterMathfNormalize:
     if (call.callGuest(8, kMathfMatrixFromNormal, kAfterMathfMatrixFromNormal))
         return;
 afterMathfMatrixFromNormal:
-    f[3] = call.read<uint32_t>(call.reg(s5) + 0x2d20);
+    f[3] = as<Fx>(call.reg(s5) - 0x10)->u_2d30;
     call.move(a1, s7);
     f[2] = call.read<uint32_t>(call.reg(s5) + 0x2d30);
     call.move(a0, s3);
-    call.write<uint32_t>(call.reg(s5) + 0x2d30, f[3]);
+    as<Fx>(call.reg(s5) + 0x8)->u_2d28 = f[3];
     f[3] = call.read<uint32_t>(call.reg(s5) + 0x2d24);
-    f[1] = call.read<uint32_t>(call.reg(s5) + 0x2d34);
+    f[1] = as<Fx>(call.reg(s5) + 0xc)->u_2d28;
     call.write<uint32_t>(call.reg(s5) + 0x2d34, f[3]);
     f[3] = call.read<uint32_t>(call.reg(s5) + 0x2d28);
     f[0] = call.read<uint32_t>(call.reg(s5) + 0x2d38);
-    call.write<uint32_t>(call.reg(s5) + 0x2d20, f[2]);
-    call.write<uint32_t>(call.reg(s5) + 0x2d24, f[1]);
+    as<Fx>(call.reg(s5) - 0x8)->u_2d28 = f[2];
+    as<Fx>(call.reg(s5) - 0x14)->u_2d38 = f[1];
     call.write<uint32_t>(call.reg(s5) + 0x2d28, f[0]);
     call.write<uint32_t>(call.reg(s5) + 0x2d38, f[3]);
     if (call.callGuest(8, kMathfCopyVector, kAfterMathfCopyVector))
@@ -3912,7 +3918,7 @@ L_1b2518:
     if (call.callGuest(8, kSmoothEasyInAngle, kAfterSmoothEasyInAngle))
         return;
 afterSmoothEasyInAngle:
-    f[12] = call.read<uint32_t>(call.reg(s0) + 0xa8);
+    f[12] = as<GameConst>(call.reg(s0) - 0x15b4c)->EXCEPTION_TABLE_4f6e14[3416];
     f[14] = f[20];
     f[13] = call.read<uint32_t>(call.reg(s0) + 0x58);
     f[15] = f[21];
@@ -6152,7 +6158,7 @@ moved:
     call.leave(v0, as<Weapon>(call.reg(s0))->model);
     call.move(a1, sp);
     call.leave(a2, 0);
-    f[0] = call.read<uint32_t>(call.reg(v0) + 0x18);
+    f[0] = as<GameConst>(call.reg(v0) - 0x15d04)->EXCEPTION_TABLE_4f6e14[3490];
     call.leave(a0, call.reg(v0) + 0x10);
     f[0] = bozo::fadd(ctx, f[0], f[20]);
     call.write<uint32_t>(call.reg(v0) + 0x18, f[0]);
@@ -6249,7 +6255,7 @@ high:
         call.write<uint32_t>(call.reg(s0) + 0x98, f[1]);
         goto fallen;
     }
-    f[0] = call.read<uint32_t>(call.reg(s0) + 0x98);
+    f[0] = as<GameConst>(call.reg(s0) - 0x15c90)->EXCEPTION_TABLE_4f6e14[3493];
 fall:
     f[1] = call.read<uint32_t>(0x4fa4a8); // 0.03f
     f[0] = bozo::fsub(ctx, f[0], f[1]);
@@ -6774,7 +6780,7 @@ hitTested:
         goto age;
     }
     call.leave(v0, as<Weapon>(call.reg(s1))->model);
-    f[14] = call.read<uint32_t>(call.reg(v0) + 0x18);
+    f[14] = as<HierCsPool>(call.reg(v0) + 0x4)->u_10Word4;
     f[12] = call.read<uint32_t>(call.reg(v0) + 0x10);
     f[13] = call.read<uint32_t>(call.reg(v0) + 0x14);
     if (call.callGuest(8, kPlightSetPosition, kLit)) return;
@@ -8392,7 +8398,7 @@ easePitchKind:
         goto easeModelPitch;
     f[12] = call.read<uint32_t>(call.reg(s0) + 0xc0);
     f[15] = call.read<uint32_t>(0x4fa348); // 0.0001f
-    f[14] = call.read<uint32_t>(call.reg(s0) + 0x60);
+    f[14] = as<GameConst>(call.reg(s0) - 0x15b6c)->EXCEPTION_TABLE_4f6e14[3406];
     if (call.callGuest(8, kSmoothEasyInAngleTC, kOwnPitchEased)) return;
 ownPitchEased:
     call.write<uint32_t>(call.reg(s0) + 0xc0, f[0]);
@@ -9048,7 +9054,7 @@ moved:
     call.leave(v0, as<Weapon>(call.reg(s2))->model);
     call.move(a1, sp);
     call.leave(a2, 0);
-    f[0] = call.read<uint32_t>(call.reg(v0) + 0x18);
+    f[0] = as<GameConst>(call.reg(v0) - 0x15c4c)->EXCEPTION_TABLE_4f6e14[3444];
     call.leave(a0, call.reg(v0) + 0x10);
     f[0] = bozo::fadd(ctx, f[0], f[20]);
     call.write<uint32_t>(call.reg(v0) + 0x18, f[0]);
@@ -9632,7 +9638,7 @@ easePitchKind:
         goto easeModelPitch;
     f[12] = call.read<uint32_t>(call.reg(s0) + 0xc0);
     f[15] = call.read<uint32_t>(0x4fa310); // 0.0001f
-    f[14] = call.read<uint32_t>(call.reg(s0) + 0x60);
+    f[14] = as<GameConst>(call.reg(s0) - 0x15b34)->EXCEPTION_TABLE_4f6e14[3392];
     if (call.callGuest(8, kSmoothEasyInAngleTC, kOwnPitchEased)) return;
 ownPitchEased:
     call.write<uint32_t>(call.reg(s0) + 0xc0, f[0]);
@@ -9701,9 +9707,9 @@ noTarget:
         goto restore;
     call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x130));
 spinModel:
-    f[1] = call.read<uint32_t>(call.reg(v0) + 0x60);
+    f[1] = as<HierCsPool>(call.reg(v0) - 0x4)->u_60Word4;
     call.leave(a0, call.reg(v0) + 0x60);
-    f[2] = call.read<uint32_t>(call.reg(v0) + 0x64);
+    f[2] = as<HierCsPool>(call.reg(v0) - 0x4)->u_60Word8;
     f[1] = bozo::fadd(ctx, f[1], f[3]);
     f[3] = call.read<uint32_t>(call.reg(v0) + 0x68);
     call.write<uint32_t>(call.reg(v0) + 0x60, f[1]);
@@ -10296,7 +10302,7 @@ leadDistance:
     f[1] = call.read<uint32_t>(call.reg(a0) + 0xe0);
     f[4] = as<Vehicle>(call.reg(a0))->speed;
     f[0] = bozo::fdiv(ctx, f[0], f[3]);
-    f[2] = call.read<uint32_t>(call.reg(a0) + 0x1d0);
+    f[2] = as<Vehicle>(call.reg(a0) + 0xec)->orientationForwardWord4;
     f[1] = bozo::fmul(ctx, f[1], f[4]);
     call.leave(v0, as<Weapon>(call.reg(s0))->warningShot);
     f[0] = bozo::fmul(ctx, f[0], f[5]);
@@ -10304,13 +10310,13 @@ leadDistance:
     f[2] = bozo::fadd(ctx, f[2], f[1]);
     call.write<uint32_t>(call.sp() + 0x10, f[2]);
     f[3] = as<Vehicle>(call.reg(a0))->speed;
-    f[1] = call.read<uint32_t>(call.reg(a0) + 0xe4);
+    f[1] = as<Vehicle>(call.reg(a0) - 0xf4)->positionWord8;
     f[2] = call.read<uint32_t>(call.reg(a0) + 0x1d4);
     f[1] = bozo::fmul(ctx, f[1], f[3]);
     f[1] = bozo::fmul(ctx, f[1], f[0]);
     f[2] = bozo::fadd(ctx, f[2], f[1]);
     call.write<uint32_t>(call.sp() + 0x14, f[2]);
-    f[1] = call.read<uint32_t>(call.reg(a0) + 0xe8);
+    f[1] = as<Vehicle>(call.reg(a0) - 0xf0)->positionWord8;
     f[3] = as<Vehicle>(call.reg(a0))->speed;
     f[2] = call.read<uint32_t>(call.reg(a0) + 0x1d8);
     f[1] = bozo::fmul(ctx, f[1], f[3]);
@@ -10530,7 +10536,7 @@ easePitchKind:
         goto easeModelPitch;
     f[12] = call.read<uint32_t>(call.reg(s0) + 0xc0);
     f[15] = call.read<uint32_t>(0x4fa330); // 0.0001f
-    f[14] = call.read<uint32_t>(call.reg(s0) + 0x60);
+    f[14] = as<GameConst>(call.reg(s0) - 0x15b54)->EXCEPTION_TABLE_4f6e14[3400];
     if (call.callGuest(8, kSmoothEasyInAngleTC, kOwnPitchEased)) return;
 ownPitchEased:
     call.write<uint32_t>(call.reg(s0) + 0xc0, f[0]);
@@ -10870,7 +10876,7 @@ notSkillSat:
     call.leave(at, 0x41200000); // 10.0f
     f[21] = call.reg(at);
     call.leave(a2, 0);
-    f[0] = call.read<uint32_t>(call.reg(v0) + 0x18);
+    f[0] = as<GameConst>(call.reg(v0) - 0x15be4)->EXCEPTION_TABLE_4f6e14[3418];
     call.leave(a0, call.reg(v0) + 0x10);
     f[0] = bozo::fadd(ctx, f[0], f[21]);
     call.write<uint32_t>(call.reg(v0) + 0x18, f[0]);
@@ -12735,9 +12741,9 @@ bounce:
     f[1] = call.read<uint32_t>(call.sp() + 0x20);
     call.leave(v0, as<Weapon>(call.reg(s1))->model);
     f[2] = call.read<uint32_t>(0x4fa4ec); // 0.707f
-    call.write<uint32_t>(call.reg(v0) + 0x10, f[1]);
+    as<HierCsPool>(call.reg(v0) - 0x4)->u_10Word4 = f[1];
     f[0] = call.read<uint32_t>(call.sp() + 0x24);
-    call.write<uint32_t>(call.reg(v0) + 0x14, f[0]);
+    as<HierCsPool>(call.reg(v0) - 0x4)->u_10Word8 = f[0];
     f[1] = call.read<uint32_t>(call.sp() + 0x28);
     call.write<uint32_t>(call.reg(v0) + 0x18, f[1]);
     f[0] = call.read<uint32_t>(call.sp() + 0x38);
@@ -15799,7 +15805,7 @@ halPointMid:
     if (!bozo::fcond(ctx))
         goto halPointFar;
     f[1] = call.read<uint32_t>(0x4fa590); // 0.174533f
-    f[0] = call.read<uint32_t>(call.reg(s1) + 0xc0);
+    f[0] = as<GameConst>(call.reg(s1) - 0x15d58)->EXCEPTION_TABLE_4f6e14[3553];
     goto halPitch;
 halPointFar:
     f[1] = call.read<uint32_t>(0x4fa594); // 0.218166f
@@ -16043,9 +16049,9 @@ rockSpeedFloat:
     call.leave(v0, call.reg(v0) << 2);
     call.leave(v1, call.sp() + call.reg(v0));
     f[13] = 0;
-    f[0] = call.read<uint32_t>(call.reg(v1) + 0x10);
+    f[0] = as<GameConst>(call.reg(v1) - 0x15e24)->EXCEPTION_TABLE_4f6e14[3560];
     f[14] = call.read<uint32_t>(call.reg(a1) + 0x68);
-    f[12] = call.read<uint32_t>(call.reg(a1) + 0x60);
+    f[12] = as<GameConst>(call.reg(a1) - 0x15dd8)->EXCEPTION_TABLE_4f6e14[3561];
     f[14] = bozo::fsub(ctx, f[14], f[0]);
     if (call.callGuest(8, kMathfSetFVector, kRockThrowAngles)) return;
 rockThrowAngles:

@@ -1,5 +1,9 @@
 // TMB decompilation: hiertrav. Written by hand from the lifted routines; the rest stays lifted.
 #include "symbols.h"
+#include "records/HierAlpList.h"
+#include "records/TexInfo.h"
+using tmb::decomp::records::HierAlpList;
+using tmb::decomp::records::TexInfo;
 #include "records/HierChildList.h"
 #include "records/animtransform.h"
 #include "records/hiergroup.h"
@@ -468,7 +472,7 @@ alphaList:
     call.leave(t1, call.reg(t1) << 4);
     call.leave(gp, call.reg(s0) + 0x290);
     call.leave(t1, call.reg(t1) + call.reg(v0));
-    call.write<uint32_t>(call.reg(t1) + 8, call.sp());
+    as<HierAlpList>(call.reg(t1))->u_8 = call.sp();
 objectFlags:
     call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x58));
     call.leave(t1, 1);
@@ -633,7 +637,7 @@ textureLoop:
     call.leave(t6, call.reg(t6) - 0x1);
     call.leave(a0, call.reg(a0) + call.reg(a3));
     tmb::decomp::lifted::st128(call, call.reg(t1), &call.ctx->r[t0]);
-    call.leave(t2, call.read<uint32_t>(call.reg(a0) + 4));
+    call.leave(t2, as<TexInfo>(call.reg(a0))->u_4);
     call.leave(t1, call.reg(t1) + 0x10);
     call.leave(t7, call.reg(t7) + 2);
     call.leave(t2, call.reg(t2) >> 25);
@@ -677,12 +681,12 @@ afterPktAddVu1ObjAsm2:
     call.leave(t1, 0x4c0000);
     call.leave(t1, call.reg(t1) + 0xa78); // hierAlpList
     call.leave(t0, call.reg(t0) + call.reg(t1));
-    call.write<uint32_t>(call.reg(t0), call.reg(s5));
+    as<HierAlpList>(call.reg(t0))->u_0 = call.reg(s5);
     call.move(a1, sp);
     call.leave(s6, call.reg(s6) + 1);
-    call.write<uint32_t>(call.reg(t0) + 0xc, 0);
+    as<HierAlpList>(call.reg(t0))->u_c = 0;
     call.write<uint32_t>(call.reg(s0) + 0x68, call.reg(s6));
-    call.write<uint32_t>(call.reg(t0) + 4, call.reg(v0));
+    as<HierAlpList>(call.reg(t0))->u_4 = call.reg(v0);
     if (call.callGuest(8, kPktLinkAlphaObjAsm, kAfterPktLinkAlphaObjAsm)) return;
 afterPktLinkAlphaObjAsm:
     call.leave(t0, call.read<uint32_t>(call.reg(s0) + 0x2b4));

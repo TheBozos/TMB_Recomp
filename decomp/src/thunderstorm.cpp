@@ -1,6 +1,13 @@
 // TMB decompilation: thunderstorm, the straight-line routines (first written by tools/tmb_decomp_simple.py from the
 // lifted ones: reads and writes by name, the registers the original leaves at the end).
 #include "symbols.h"
+#include "records/Fx.h"
+#include "records/GameBss.h"
+#include "records/GameData.h"
+using tmb::decomp::as;
+using tmb::decomp::records::Fx;
+using tmb::decomp::records::GameBss;
+using tmb::decomp::records::GameData;
 #include "smalldata.h"
 #include <bit>
 using tmb::decomp::sdata;
@@ -243,7 +250,7 @@ afterTimerGetFieldsLastFrame:
     if (static_cast<int64_t>(call.reg64(v1)) > 0)
         goto afterTerminateCloudSound;
     call.leave(s0, 0x500000);
-    call.leave(a1, call.read<uint32_t>(call.reg(s5) + 0x2d60));
+    call.leave(a1, as<Fx>(call.reg(s5))->u_2d60);
     call.leave(s0, call.reg(s0) - 0x1bc0);
     // lightningEnd_806;
     call.move(a0, s0);
@@ -257,11 +264,11 @@ afterMathfCopyVector:
     call.move(a0, s1);
     if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector1)) return;
 afterMathfAddVector1:
-    f[0] = call.read<uint32_t>(call.reg(s1) + 8);
+    f[0] = as<GameBss>(call.reg(s1) - 0x2430)->lightningStart_805[2];
     call.leave(at, 0x42c80000); // 100.0f
     f[1] = call.reg(at);
     f[0] = bozo::fadd(ctx, f[0], f[1]);
-    call.write<uint32_t>(call.reg(s1) + 8, f[0]);
+    as<GameBss>(call.reg(s1) - 0x2430)->lightningStart_805[2] = f[0];
     if (call.callGuest(8, kRand21d228, kAfterRandDelay)) return;
 afterRandDelay:
     call.leave64(v0, call.reg64(v0) & 0xffull);
@@ -292,7 +299,7 @@ afterRandHue:
     call.leave(a0, 0x1b0000);
     call.leave(v0, call.reg(v0) + call.reg(s0));
     call.leave64(a0, call.reg64(a0) | 0x3804ull);
-    call.leave(v1, call.read<uint32_t>(call.reg(v0)));
+    call.leave(v1, as<GameData>(call.reg(v0) - 0x2514d0)->hue_804[0]);
     call.leave(a0, call.reg(a1) + call.reg(a0));
     sdata->LightningStrikeColor = call.reg(v1);
     if (call.callGuest(8, kTerminateCloudSound, kAfterTerminateCloudSound)) return;
@@ -467,10 +474,10 @@ afterRandFlicker:
     call.leave(v1, static_cast<uint32_t>(static_cast<int32_t>(call.reg(v1)) >> 3));
     call.leave64(v1, call.reg64(v1) & 0x60ull);
     call.leave(v1, call.reg(v1) + 0x80);
-    call.write<uint32_t>(call.reg(s5) + 0x2e50, call.reg(v1));
+    as<Fx>(call.reg(s5))->u_2e50 = call.reg(v1);
     goto bob;
 setGlow:
-    call.write<uint32_t>(call.reg(s5) + 0x2e50, call.reg(v0));
+    as<Fx>(call.reg(s5))->u_2e50 = call.reg(v0);
 bob:
     call.leave(a0, sdata->shapeCount);
     call.leave64(v0, call.reg64(a0) & 0x600ull);
@@ -522,10 +529,10 @@ cosine:
 afterCosf:
     call.leave(at, 0x42700000); // 60.0f
     f[2] = call.reg(at);
-    f[1] = call.read<uint32_t>(call.reg(s0) + 8);
+    f[1] = as<GameData>(call.reg(s0) - 0x400)->cloudPosDeath2[2];
     f[0] = bozo::fmul(ctx, f[0], f[2]);
     f[1] = bozo::fsub(ctx, f[1], f[0]);
-    call.write<uint32_t>(call.reg(s1) + 8, f[1]);
+    as<GameData>(call.reg(s1) - 0x2514e0)->smoothCloudPos[2] = f[1];
 done:
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0xa0));
     call.leave64(s6, call.read<uint64_t>(call.sp() + 0x90));

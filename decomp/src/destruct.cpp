@@ -1,6 +1,10 @@
 // TMB decompilation: destruct, the straight-line routines (first written by tools/tmb_decomp_simple.py from the
 // lifted ones: reads and writes by name, the registers the original leaves at the end).
 #include "symbols.h"
+#include "records/GameBss.h"
+#include "records/GameData.h"
+using tmb::decomp::records::GameBss;
+using tmb::decomp::records::GameData;
 #include "records/DestructNode.h"
 #include "records/DestructStage.h"
 #include "records/hierhead.h"
@@ -140,8 +144,8 @@ TMB_ROUTINE(0x1254e8, "init__9CarUnlockfffii", calls, none)
     else if (call.from != kSet)
         return;
     call.leave(s1, call.reg64(s1) == 0);
-    call.write<uint32_t>(call.reg(s0), 0);
-    call.write<uint32_t>(call.reg(s0) + 0x20, call.reg(s1));
+    as<GameBss>(call.reg(s0) - 0x1f30)->s_junkCarUnlock[0] = 0;
+    as<GameBss>(call.reg(s0) - 0x1f30)->s_junkCarUnlock[8] = call.reg(s1);
     call.close64(0x30, {{ra, 0x20}, {s1, 0x10}, {s0, 0}});
 }
 TMB_RESUMES(0x1254e8, 0x125510u);
@@ -502,7 +506,7 @@ TMB_ROUTINE(0x125028, "GenericTakeHit__12DestructibleP8_fvectoriiii", calls, non
     call.leave(fp, 0);
     call.move(s3, a0);
     call.move(s1, a2);
-    call.leave(s2, call.read<uint32_t>(call.reg(s3) + 0x10));
+    call.leave(s2, as<GameData>(call.reg(s3) - 0x1f6e40)->shellDestructibles[1284]);
     call.leave(a0, sdata->game);
     call.leave(s4, call.read<uint16_t>((call.reg(s2) + 0xa)));
     call.write<uint32_t>(call.sp() + 0x18, call.reg(a1));
@@ -769,24 +773,24 @@ effectId:
     call.leave(t1, call.read<uint16_t>((call.reg(s0) + 6)));
 effect:
     call.leave(v0, 0xffffffff);
-    call.leave(s1, call.read<uint32_t>(call.reg(s3) + 4));
+    call.leave(s1, as<GameData>(call.reg(s3) - 0x1f6e40)->shellDestructibles[1281]);
     call.move(a0, s3);
     call.leave(s0, call.read<uint8_t>((call.reg(s2) + 8)));
     call.leave(t2, call.read<uint32_t>(call.sp() + 0x28));
-    call.write<uint32_t>(call.reg(s3) + 4, call.reg(v0));
+    as<GameData>(call.reg(s3) - 0x1f6e40)->shellDestructibles[1281] = call.reg(v0);
     call.leave(a1, call.read<uint32_t>(call.sp() + 0x18));
     call.leave(a2, call.read<uint32_t>(call.sp() + 0x20));
     call.leave(a3, call.read<uint32_t>(call.sp() + 0x1c));
     if (call.callGuest(8, kDoEffect, kAfterDoEffect)) return;
 afterDoEffect:
-    call.write<uint32_t>(call.reg(s3) + 4, call.reg(s1));
+    as<GameData>(call.reg(s3) - 0x1f6e40)->shellDestructibles[1281] = call.reg(s1);
     as<DestructNode>(call.reg(s2))->stage = call.reg(s0);
     goto partDone;
 notReached:
     call.leave(v0, static_cast<int64_t>(call.reg64(s0)) < static_cast<int64_t>(call.reg64(a1)));
     if (call.reg64(v0) == 0)
     {
-        call.leave(v0, call.read<uint32_t>(call.reg(s3) + 4));
+        call.leave(v0, as<GameData>(call.reg(s3) - 0x1f6e40)->shellDestructibles[1281]);
         goto checkHealth;
     }
     as<DestructNode>(call.reg(s2))->stage = call.reg(s0);
@@ -870,7 +874,7 @@ TMB_ROUTINE(0x125530, "update__9CarUnlock", calls, none)
     call.open64(0x30, {{s0, 0}, {ra, 0x10}});
     call.move(s0, a0);
     call.write<uint32_t>(call.sp() + 0x20, f[20]);
-    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0xc));
+    call.leave(v0, as<GameBss>(call.reg(s0) - 0x1f30)->s_junkCarUnlock[3]);
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0x10));
     if (call.reg64(v0) == 0)
         goto done;
@@ -1067,7 +1071,7 @@ TMB_ROUTINE(0x1212d0, "AddDestruct__13DestructiblesiP9_hierheadP8_fvectorPA3_f",
     call.move(s4, a2);
     call.move(s2, a3);
     call.leave(s1, call.reg(s6) + call.reg(v0));
-    call.leave(a0, call.read<uint32_t>(call.reg(s1) + 0x3d54));
+    call.leave(a0, as<GameData>(call.reg(s1) - 0x20da40)->shellDestructibles[28501]);
     call.leave(v0, static_cast<int64_t>(call.reg64(a0)) < 1500);
     call.move(s0, a1);
     if (call.reg64(v0) == 0)
@@ -1092,7 +1096,7 @@ checkIgnored:
     call.leave(v0, call.reg(s6) + call.reg(v0));
     call.leave(a0, sdata->interactives);
     call.move(a2, v0);
-    call.write<uint32_t>(call.reg(v0) + 0x10, call.reg(s4));
+    as<GameData>(call.reg(v0) - 0x1f5a40)->shellDestructibles[4] = call.reg(s4);
     call.leave(a3, call.reg(a2) + 0x20);
     call.leave(s3, 0x10000);
     if (call.callGuest(8, kInteractivesAdd, kAfterInteractivesAdd)) return;
@@ -1109,23 +1113,23 @@ afterInteractivesAdd:
     as<hierhead>(call.reg(s4))->word = call.reg(a2);
     call.move(a0, sp);
     call.leave(a2, call.reg(a2) >> 7);
-    call.leave(v1, call.read<uint32_t>(call.reg(s1) + 0x3d54));
+    call.leave(v1, as<GameData>(call.reg(s1) - 0x20da40)->shellDestructibles[28501]);
     call.leave64(a2, call.reg64(a2) & 0x7ffull);
     f[1] = call.read<uint32_t>(call.reg(s2));
     call.leave(v1, call.reg(v1) << 6);
     call.leave(v1, call.reg(s6) + call.reg(v1));
-    call.write<uint32_t>(call.reg(v1) + 0x18, call.reg(a2));
-    call.leave(v0, call.read<uint32_t>(call.reg(s1) + 0x3d54));
+    as<GameData>(call.reg(v1) - 0x1f5a40)->shellDestructibles[6] = call.reg(a2);
+    call.leave(v0, as<GameData>(call.reg(s1) - 0x20da40)->shellDestructibles[28501]);
     call.leave(v0, call.reg(v0) << 6);
     call.leave(v0, call.reg(s6) + call.reg(v0));
-    call.write<uint32_t>(call.reg(v0) + 0x20, f[1]);
+    as<GameData>(call.reg(v0) - 0x1f5a40)->shellDestructibles[8] = f[1];
     f[0] = call.read<uint32_t>(call.reg(s2) + 4);
-    call.write<uint32_t>(call.reg(v0) + 0x24, f[0]);
+    as<GameData>(call.reg(v0) - 0x1f5a40)->shellDestructibles[9] = f[0];
     f[1] = call.read<uint32_t>(call.reg(s2) + 8);
-    call.write<uint32_t>(call.reg(v0) + 0x28, f[1]);
+    as<GameData>(call.reg(v0) - 0x1f5a40)->shellDestructibles[10] = f[1];
     if (call.callGuest(8, kMathfTransposeMatrix, kAfterMathfTransposeMatrix)) return;
 afterMathfTransposeMatrix:
-    call.leave(a1, call.read<uint32_t>(call.reg(s1) + 0x3d54));
+    call.leave(a1, as<GameData>(call.reg(s1) - 0x20da40)->shellDestructibles[28501]);
     call.move(a0, sp);
     call.leave(a1, call.reg(a1) << 6);
     call.leave(a1, call.reg(s6) + call.reg(a1));
@@ -2002,14 +2006,14 @@ storeHealth:
     call.leave(a0, 0x1f);
     call.leave64(v1, call.reg64(v1) | 0x8000ull);
     call.leave(a1, call.reg(s6) + call.reg(v1));
-    call.leave(v0, call.read<uint32_t>(call.reg(a1) + 0x3d54));
+    call.leave(v0, as<GameData>(call.reg(a1) - 0x20da40)->shellDestructibles[28501]);
     call.leave(v0, call.reg(v0) << 6);
     call.leave(v0, call.reg(s6) + call.reg(v0));
-    call.write<uint32_t>(call.reg(v0) + 4, call.reg(s1));
-    call.leave(v1, call.read<uint32_t>(call.reg(a1) + 0x3d54));
+    as<GameData>(call.reg(v0) - 0x1f5a40)->shellDestructibles[1] = call.reg(s1);
+    call.leave(v1, as<GameData>(call.reg(a1) - 0x20da40)->shellDestructibles[28501]);
     call.leave(v1, call.reg(v1) << 6);
     call.leave(v1, call.reg(s6) + call.reg(v1));
-    call.write<uint32_t>(call.reg(v1) + 8, call.reg(s1));
+    as<GameData>(call.reg(v1) - 0x1f5a40)->shellDestructibles[2] = call.reg(s1);
     call.leave(v0, as<hierhead>(call.reg(s4))->word);
     call.leave64(v0, call.reg64(v0) & 0x3full);
     if (call.reg64(v0) == call.reg64(a0))
@@ -2018,9 +2022,9 @@ storeHealth:
         goto count;
     }
 count:
-    call.leave(v0, call.read<uint32_t>(call.reg(a1) + 0x3d54));
+    call.leave(v0, as<GameData>(call.reg(a1) - 0x20da40)->shellDestructibles[28501]);
     call.leave(v0, call.reg(v0) + 1);
-    call.write<uint32_t>(call.reg(a1) + 0x3d54, call.reg(v0));
+    as<GameData>(call.reg(a1) - 0x20da40)->shellDestructibles[28501] = call.reg(v0);
 done:
     return finish();
 }
@@ -3477,7 +3481,7 @@ afterParticleCreateFx1:
     call.write<uint32_t>(call.reg(s7) + 0x18, 0);
     goto effectPart159;
 effectPart40:
-    call.leave(v0, call.read<uint32_t>(call.reg(s1) + 4));
+    call.leave(v0, as<GameData>(call.reg(s1) - 0x1f6e40)->shellDestructibles[1281]);
     if (static_cast<int64_t>(call.reg64(v0)) > 0)
     {
         call.write<uint32_t>(call.reg(s7) + 0x18, 0);

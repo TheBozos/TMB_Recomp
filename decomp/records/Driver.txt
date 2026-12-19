@@ -92,3 +92,4 @@ b8 uint32_t attractorPoints AttractorPoints * (word +0 the 0x20-byte point list)
 2b0 uint32_t planePointPending point taken by driverGetNewPointThisSideOfPlane, cleared when reached (driverUpdate)
 # losProbeOffset[4] at +0x178: (float) side offset of LOS probe 0 from body width: -0.5w - 3 (driverInit; indexed by losProbeIndex in driverCheckDrivingLOS)
 array 178 uint32_t losProbeOffset 4
+view 2a4 uint8_t turnRightByte its bytes +0..+0 read alone

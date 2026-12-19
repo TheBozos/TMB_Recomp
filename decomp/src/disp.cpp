@@ -2,6 +2,8 @@
 // words (written by hand), and the straight-line routines (first written by tools/tmb_decomp_simple.py from the
 // lifted ones: reads and writes by name, the registers the original leaves at the end).
 #include "symbols.h"
+#include "records/VideoDec.h"
+using tmb::decomp::records::VideoDec;
 #include "records/GifAdQword.h"
 #include "records/GifTag.h"
 using tmb::decomp::as;
@@ -538,7 +540,7 @@ checkPlayed:
     call.leave(a2, 0x4c0000);
     call.leave(v1, 0x170);
     call.leave(v0, call.reg(a2) + 0x4a30); // videoDec
-    call.leave(v0, call.read<uint32_t>(call.reg(v0) + 4));
+    call.leave(v0, as<VideoDec>(call.reg(v0))->u_4);
     {
         const bool c = call.reg64(v0) != call.reg64(v1);
         call.leave64(v0, call.reg64(v0) ^ 0x1b0ull);
@@ -575,9 +577,9 @@ write:
     call.leave(v1, sdata->chan1);
     call.leave(a0, call.reg(a2) + 0x4a30);
     call.leave64(v0, call.reg64(v0) << 1);
-    call.leave(t0, call.read<uint32_t>(call.reg(a0) + 4));
+    call.leave(t0, as<VideoDec>(call.reg(a0))->u_4);
     call.leave64(v1, call.reg64(v1) | call.reg64(v0));
-    call.leave(a2, call.read<uint32_t>(call.reg(a2) + 0x4a30));
+    call.leave(a2, as<VideoDec>(call.reg(a2) + 0x4a30)->u_0);
     call.leave64(v1, call.reg64(v1) | call.reg64(a1));
     call.leave(v0, 0x12000000);
     if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1c1804))

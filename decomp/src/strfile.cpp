@@ -43,6 +43,12 @@ TMB_ROUTINE(0x1eeafc, "sysZeroQBuf", calls, none)
 }
 // (drafts/ba) the symbols this block uses: the file did not include them yet.
 #include "symbols.h"
+#include "records/GameConst.h"
+#include "records/Infile.h"
+#include <bit>
+using tmb::decomp::as;
+using tmb::decomp::records::GameConst;
+using tmb::decomp::records::Infile;
 #include "smalldata.h"
 using tmb::decomp::sdata;
 namespace sym = tmb::decomp::symbols;
@@ -148,7 +154,7 @@ notSlash:
     call.leave(a1, call.reg(a3) + call.reg(s0));
     call.leave(v1, call.reg(t1) + call.reg(v1));
     call.leave(s0, call.reg(s0) + 1);
-    call.leave(v0, call.read<uint8_t>(call.reg(v1)));
+    call.leave(v0, as<GameConst>(call.reg(v1) - 0x11abf)->ctype[47]);
     call.leave64(v0, call.reg64(v0) & 0x2ull);
     if (call.reg64(v0) == 0)
         call.leave64(a0, call.reg64(t1));
@@ -206,7 +212,7 @@ afterSceSifAllocIopHeap:
     call.leave(a2, call.reg(v0) + 0xf);
     call.leave(a0, 0x50);
     call.leave(a2, call.reg(a2) >> 4);
-    call.write<uint32_t>(call.reg(s1) + 0x24, call.reg(v0));
+    as<Infile>(call.reg(s1))->u_24 = call.reg(v0);
     call.leave(a1, 5);
     call.leave(a2, call.reg(a2) << 4);
     if (call.callGuest(8, kSceCdStInit, kAfterSceCdStInit)) return;
@@ -217,7 +223,7 @@ afterSceCdStInit:
 afterFileCdSearchFile:
     if (call.reg64(v0) != 0)
     {
-        call.leave(v0, call.read<uint32_t>(call.reg(s1) + 8));
+        call.leave(v0, as<Infile>(call.reg(s1))->u_8);
         goto found;
     }
     call.leave(a0, 0x4f0000);
@@ -229,8 +235,8 @@ afterPrintf:
     goto finish;
 found:
     call.leave(a1, call.sp() + 0x240);
-    call.leave(a0, call.read<uint32_t>(call.reg(s1) + 4));
-    call.write<uint32_t>(call.reg(s1), call.reg(v0));
+    call.leave(a0, as<Infile>(call.reg(s1))->u_4);
+    as<Infile>(call.reg(s1))->u_0 = call.reg(v0);
     call.write<uint8_t>(call.sp() + 0x240, 0);
     call.write<uint8_t>(call.sp() + 0x241, 0);
     call.write<uint8_t>(call.sp() + 0x242, 0);
@@ -270,7 +276,7 @@ TMB_ROUTINE(0x1eea80, "strFileClose__FP7StrFile", calls, none)
     call.move(s0, a0);
     if (call.callGuest(8, kSceCdStStop, kAfterSceCdStStop)) return;
 afterSceCdStStop:
-    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x24));
+    call.leave(a0, as<Infile>(call.reg(s0))->u_24);
     if (call.callGuest(8, kSceSifFreeIopHeap, kAfterSceSifFreeIopHeap)) return;
 afterSceSifFreeIopHeap:
     call.leave(v0, 1);

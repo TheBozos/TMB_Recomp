@@ -1,6 +1,14 @@
 // TMB decompilation: ui, the straight-line routines (first written by tools/tmb_decomp_simple.py from the
 // lifted ones: reads and writes by name, the registers the original leaves at the end).
 #include "symbols.h"
+#include "records/DmaScanMsk_999.h"
+#include "records/GameConst.h"
+#include "records/GameData.h"
+#include "records/HierCsPool.h"
+using tmb::decomp::records::DmaScanMsk_999;
+using tmb::decomp::records::GameConst;
+using tmb::decomp::records::GameData;
+using tmb::decomp::records::HierCsPool;
 #include "records/MenuSwitchRow.h"
 using tmb::decomp::records::MenuSwitchRow;
 #include "records/ShellInfo.h"
@@ -394,9 +402,9 @@ TMB_ROUTINE(0x19e2d8, "uiSetPov__Fib", calls, none)
     call.leave(a0, sym::pov_z + offset);
     call.leave(a1, sym::pov_y);
     call.leave(v0, sym::pov_y + offset);
-    f[12] = call.read<uint32_t>(call.reg(v1));
-    f[14] = call.read<uint32_t>(call.reg(a0));
-    f[13] = call.read<uint32_t>(call.reg(v0));
+    f[12] = as<GameData>(call.reg(v1) - 0x2515ac)->pov_x[29];
+    f[14] = as<GameData>(call.reg(a0) - 0x25191c)->pov_z[29];
+    f[13] = as<GameData>(call.reg(v0) - 0x251764)->pov_y[29];
     call.jumpGuest(kSetPov);
 }
 
@@ -1548,7 +1556,7 @@ TMB_ROUTINE(0x199d58, "uiFadeCSAlpha__Fiiii", calls, none)
     {
         call.leave(v0, sym::screenFading);
         call.leave(v1, (call.reg(t2) << 2) + sym::screenFading);
-        call.write<uint32_t>(call.reg(v1), 0);
+        as<GameData>(call.reg(v1) - 0x251a60)->screenFading[0] = 0;
     };
     if (call.from == kClear)
         return clearFading();
@@ -1588,7 +1596,7 @@ TMB_ROUTINE(0x199d58, "uiFadeCSAlpha__Fiiii", calls, none)
     if (mode == 2)
     {
         call.leave(v0, call.read<uint32_t>(item + 0x20));
-        call.write<uint8_t>(call.reg(v0) + 0xb, 0);
+        as<HierCsPool>(call.reg(v0))->u_b = 0;
     }
     else if (mode == 3)
     {
@@ -1616,15 +1624,15 @@ TMB_ROUTINE(0x199d58, "uiFadeCSAlpha__Fiiii", calls, none)
     else if (mode == 1)
     {
         call.leave(v0, call.read<uint32_t>(item + 0x20));
-        call.leave(v1, call.read<uint8_t>(call.reg(v0) + 0xb) + call.reg(a1));
-        call.write<uint8_t>(call.reg(v0) + 0xb, static_cast<uint8_t>(call.reg(v1)));
+        call.leave(v1, as<HierCsPool>(call.reg(v0))->u_b + call.reg(a1));
+        as<HierCsPool>(call.reg(v0))->u_b = static_cast<uint8_t>(call.reg(v1));
         call.leave(a0, call.read<uint32_t>(item + 0x20));
-        call.leave(v1, call.read<uint8_t>(call.reg(a0) + 0xb));
+        call.leave(v1, as<HierCsPool>(call.reg(a0))->u_b);
         call.leave(v0, 0x80 - call.reg(v1));
         const bool under = static_cast<int64_t>(call.reg64(a1)) < static_cast<int64_t>(call.reg64(v0));
         call.leave(v0, 0x80 < static_cast<int64_t>(call.reg64(v1)));
         if (!under || call.reg64(v0) != 0)
-            call.write<uint8_t>(call.reg(a0) + 0xb, 0x80);
+            as<HierCsPool>(call.reg(a0))->u_b = 0x80;
         else
         {
             call.leave(v0, 1);
@@ -1644,7 +1652,7 @@ TMB_ROUTINE(0x199d58, "uiFadeCSAlpha__Fiiii", calls, none)
     if (mode == 2)
     {
         call.leave(v0, call.read<uint32_t>(item + 0x20));
-        call.leave(v1, call.read<uint8_t>(call.reg(v0) + 0xb));
+        call.leave(v1, as<HierCsPool>(call.reg(v0))->u_b);
         if (call.reg64(v1) == call.reg64(t4))
             return clearFading();
     }
@@ -1665,7 +1673,7 @@ TMB_ROUTINE(0x199d58, "uiFadeCSAlpha__Fiiii", calls, none)
     if (mode == 1)
     {
         call.leave(v0, call.read<uint32_t>(item + 0x20));
-        call.leave(v1, call.read<uint8_t>(call.reg(v0) + 0xb));
+        call.leave(v1, as<HierCsPool>(call.reg(v0))->u_b);
         call.leave(v0, 0x480000);
         if (call.reg64(v1) == call.reg64(t3))
         {
@@ -1678,7 +1686,7 @@ TMB_ROUTINE(0x199d58, "uiFadeCSAlpha__Fiiii", calls, none)
     call.leave(v0, sym::screenFading);
     call.leave(a0, 1);
     call.leave(v1, call.reg(v1) + sym::screenFading);
-    call.write<uint32_t>(call.reg(v1), 1);
+    as<GameData>(call.reg(v1) - 0x251a60)->screenFading[0] = 1;
 }
 TMB_RESUMES(0x199d58, 0x199e8cu);
 
@@ -1952,25 +1960,25 @@ TMB_ROUTINE(0x1934e0, "setLoadedOptionsSettings__Fv", calls, none)
             return;
         [[fallthrough]];
     case kMusicSet:
-        call.leave(a1, call.read<uint32_t>(call.reg(s2) + 0x6b60));
+        call.leave(a1, as<GameData>(call.reg(s2) - 0x24b300)->uiControls[0]);
         call.leave(a0, 0);
         if (call.callGuest(8, drai_kAlternateButtons, kButtons0))
             return;
         [[fallthrough]];
     case kButtons0:
-        call.leave(a1, call.read<uint32_t>(call.reg(s0) + 4));
+        call.leave(a1, as<GameData>(call.reg(s0) - 0x251e60)->uiControls[1]);
         call.leave(a0, 1);
         if (call.callGuest(8, drai_kAlternateButtons, kButtons1))
             return;
         [[fallthrough]];
     case kButtons1:
-        call.leave(a1, call.read<uint32_t>(call.reg(s0) + 8));
+        call.leave(a1, as<GameData>(call.reg(s0) - 0x251e60)->uiControls[2]);
         call.leave(a0, 2);
         if (call.callGuest(8, drai_kAlternateButtons, kButtons2))
             return;
         [[fallthrough]];
     case kButtons2:
-        call.leave(a1, call.read<uint32_t>(call.reg(s0) + 12));
+        call.leave(a1, as<GameData>(call.reg(s0) - 0x251e60)->uiControls[3]);
         call.leave(a0, 3);
         if (call.callGuest(8, drai_kAlternateButtons, kButtons3))
             return;
@@ -1984,21 +1992,21 @@ TMB_ROUTINE(0x1934e0, "setLoadedOptionsSettings__Fv", calls, none)
             return;
         [[fallthrough]];
     case kVibrate0:
-        call.leave(a1, call.read<uint32_t>(call.reg(s1) + 4));
+        call.leave(a1, as<GameData>(call.reg(s1) - 0x251e70)->uiVibrator[1]);
         call.leave(a0, 1);
         call.leave(a1, call.reg64(a1) != 0);
         if (call.callGuest(8, drai_kPlayerActuator, kVibrate1))
             return;
         [[fallthrough]];
     case kVibrate1:
-        call.leave(a1, call.read<uint32_t>(call.reg(s1) + 8));
+        call.leave(a1, as<GameData>(call.reg(s1) - 0x251e70)->uiVibrator[2]);
         call.leave(a0, 2);
         call.leave(a1, call.reg64(a1) != 0);
         if (call.callGuest(8, drai_kPlayerActuator, kVibrate2))
             return;
         [[fallthrough]];
     case kVibrate2:
-        call.leave(a1, call.read<uint32_t>(call.reg(s1) + 12));
+        call.leave(a1, as<GameData>(call.reg(s1) - 0x251e70)->uiVibrator[3]);
         call.leave(a0, 3);
         call.leave(a1, call.reg64(a1) != 0);
         if (call.callGuest(8, drai_kPlayerActuator, kVibrate3))
@@ -3368,8 +3376,8 @@ loading:
     f[0] = bozo::fadd(ctx, f[4], f[0]);
     call.leave(v0, as<ShellInfo>(call.reg(s1) - 0x1fc0)->entries[0].item[1].cs);
     f[1] = bozo::fadd(ctx, f[4], f[1]);
-    call.write<uint32_t>(call.reg(v0) + 0x10, f[0]);
-    call.write<uint32_t>(call.reg(v0) + 0x18, f[1]);
+    as<HierCsPool>(call.reg(v0))->u_10Word = f[0];
+    as<HierCsPool>(call.reg(v0))->u_10Word8 = f[1];
     goto done;
 byScreen:
     call.move(a0, v1);
@@ -3377,12 +3385,12 @@ byScreen:
         goto notScreen0;
     call.leave(v0, as<ShellInfo>(call.reg(s0) - 0x2110)->entries[0].item[8].cs);
     call.leave(v1, as<ShellInfo>(call.reg(s1) - 0x1fc0)->entries[0].item[1].cs);
-    call.write<uint32_t>(call.reg(v0) + 0x10, 0);
-    call.write<uint32_t>(call.reg(v0) + 0x18, 0);
-    f[0] = call.read<uint32_t>(call.reg(v0) + 0x10);
+    as<HierCsPool>(call.reg(v0))->u_10Word = 0;
+    as<HierCsPool>(call.reg(v0))->u_10Word8 = 0;
+    f[0] = as<HierCsPool>(call.reg(v0))->u_10Word;
     f[0] = bozo::fadd(ctx, f[4], f[0]);
-    call.write<uint32_t>(call.reg(v1) + 0x18, f[0]);
-    call.write<uint32_t>(call.reg(v1) + 0x10, f[0]);
+    as<HierCsPool>(call.reg(v1))->u_10Word8 = f[0];
+    as<HierCsPool>(call.reg(v1))->u_10Word = f[0];
     goto done;
 notScreen0:
     call.leave(v0, 1);
@@ -3499,10 +3507,10 @@ corner:
     f[3] = bozo::fadd(ctx, f[4], f[2]);
     f[1] = bozo::fadd(ctx, f[4], f[0]);
     call.leave(v0, as<ShellInfo>(call.reg(s1) - 0x1fc0)->entries[0].item[1].cs);
-    call.write<uint32_t>(call.reg(v1) + 0x18, f[0]);
-    call.write<uint32_t>(call.reg(v1) + 0x10, f[2]);
-    call.write<uint32_t>(call.reg(v0) + 0x18, f[1]);
-    call.write<uint32_t>(call.reg(v0) + 0x10, f[3]);
+    as<HierCsPool>(call.reg(v1))->u_10Word8 = f[0];
+    as<HierCsPool>(call.reg(v1))->u_10Word = f[2];
+    as<HierCsPool>(call.reg(v0))->u_10Word8 = f[1];
+    as<HierCsPool>(call.reg(v0))->u_10Word = f[3];
     goto done;
 notScreen7:
     {
@@ -3547,10 +3555,10 @@ side:
     f[2] = bozo::fadd(ctx, f[4], f[1]);
     f[0] = bozo::fadd(ctx, f[4], f[0]);
     call.leave(v0, as<ShellInfo>(call.reg(s1) - 0x1fc0)->entries[0].item[1].cs);
-    call.write<uint32_t>(call.reg(v1) + 0x18, 0);
-    call.write<uint32_t>(call.reg(v1) + 0x10, f[1]);
-    call.write<uint32_t>(call.reg(v0) + 0x18, f[0]);
-    call.write<uint32_t>(call.reg(v0) + 0x10, f[2]);
+    as<HierCsPool>(call.reg(v1))->u_10Word8 = 0;
+    as<HierCsPool>(call.reg(v1))->u_10Word = f[1];
+    as<HierCsPool>(call.reg(v0))->u_10Word8 = f[0];
+    as<HierCsPool>(call.reg(v0))->u_10Word = f[2];
 done:
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0x30));
 restore:
@@ -3722,7 +3730,7 @@ print:
     call.leave64(v0, tmb::decomp::lifted::ldr(call, (call.reg(t2) + 0x18), call.reg64(v0)));
     call.leave64(t0, tmb::decomp::lifted::ldl(call, (call.reg(t2) + 0x27), call.reg64(t0)));
     call.leave64(t0, tmb::decomp::lifted::ldr(call, (call.reg(t2) + 0x20), call.reg64(t0)));
-    call.leave(t1, call.read<uint32_t>(call.reg(t2) + 0x28));
+    call.leave(t1, as<GameConst>(call.reg(t2) - 0x7ee0)->u_7f08);
     tmb::decomp::lifted::sdl(call, (call.sp() + 0x1f), call.reg64(v0));
     tmb::decomp::lifted::sdr(call, (call.sp() + 0x18), call.reg64(v0));
     tmb::decomp::lifted::sdl(call, (call.sp() + 0x27), call.reg64(t0));
@@ -4131,21 +4139,21 @@ TMB_ROUTINE(0x18f868, "uiInitScreens__FP3_cs", calls, none)
     call.leave(a1, call.reg(t2) + call.reg(a1));
     call.leave(a3, as<ShellInfo>(call.reg(v1) - 0x17140)->entries[90].item[1].cs);
     call.leave(v0, 0x10000);
-    call.write<uint32_t>(call.reg(a2) + 0x18, f[0]);
+    as<HierCsPool>(call.reg(a2))->u_10Word8 = f[0];
     call.leave64(v0, call.reg64(v0) | 0x7170ull);
     call.leave(v1, 0x10000);
     call.leave(a2, as<ShellInfo>(call.reg(a1) - 0x17200)->entries[90].item[5].cs);
     call.leave(v0, call.reg(t2) + call.reg(v0));
     call.leave64(v1, call.reg64(v1) | 0x7230ull);
-    call.write<uint32_t>(call.reg(a3) + 0x18, 0);
+    as<HierCsPool>(call.reg(a3))->u_10Word8 = 0;
     call.leave(v1, call.reg(t2) + call.reg(v1));
     call.leave(a1, as<ShellInfo>(call.reg(v0) - 0x17170)->entries[90].item[2].cs);
     call.leave(t0, 0x480000);
-    call.write<uint32_t>(call.reg(a2) + 0x18, 0);
+    as<HierCsPool>(call.reg(a2))->u_10Word8 = 0;
     call.leave(a3, 0x480000);
     call.leave(t1, as<ShellInfo>(call.reg(v1) - 0x17230)->entries[90].item[6].cs);
     call.leave(a2, 0x480000);
-    call.write<uint32_t>(call.reg(a1) + 0x18, 0);
+    as<HierCsPool>(call.reg(a1))->u_10Word8 = 0;
     call.leave(v1, call.reg(t0) + 0x6238); // pov_x
     f[0] = call.read<uint32_t>(0x4f94c8); // -509.0f
     call.leave(a1, call.reg(a3) + 0x63f0); // pov_y
@@ -4154,90 +4162,90 @@ TMB_ROUTINE(0x18f868, "uiInitScreens__FP3_cs", calls, none)
     call.leave(v0, call.reg(a2) + 0x65a8); // pov_z
     f[8] = call.read<uint32_t>(0x4f94cc); // 321.0f
     call.leave(s3, 0x10000);
-    call.write<uint32_t>(call.reg(t1) + 0x18, 0);
+    as<HierCsPool>(call.reg(t1))->u_10Word8 = 0;
     call.leave(s4, 0);
     f[3] = call.read<uint32_t>(0x4f94d0); // 1321.0f
     call.leave64(s3, call.reg64(s3) | 0x8000ull);
     f[2] = call.read<uint32_t>(0x4f94d4); // 2321.0f
     call.leave(s5, 0x50);
     f[1] = call.read<uint32_t>(0x4f94d8); // 3321.0f
-    call.write<uint32_t>(call.reg(t0) + 0x6238, f[8]); // pov_x[0]
-    call.write<uint32_t>(call.reg(a3) + 0x63f0, f[0]); // pov_y[0]
-    call.write<uint32_t>(call.reg(a2) + 0x65a8, f[4]); // pov_z[0]
-    call.write<uint32_t>(call.reg(v1) + 0x14, f[1]);
-    call.write<uint32_t>(call.reg(v1) + 0x1c, f[2]);
-    call.write<uint32_t>(call.reg(v1) + 4, f[3]);
-    call.write<uint32_t>(call.reg(a1) + 4, f[0]);
-    call.write<uint32_t>(call.reg(v0) + 4, f[4]);
-    call.write<uint32_t>(call.reg(v1) + 8, f[3]);
+    as<GameData>(call.reg(t0) - 0x24b300)->pov_x[0] = f[8]; // pov_x[0]
+    as<GameData>(call.reg(a3) - 0x24b300)->pov_y[0] = f[0]; // pov_y[0]
+    as<GameData>(call.reg(a2) - 0x24b300)->pov_z[0] = f[4]; // pov_z[0]
+    as<GameData>(call.reg(v1) - 0x251538)->pov_x[5] = f[1];
+    as<GameData>(call.reg(v1) - 0x251538)->pov_x[7] = f[2];
+    as<GameData>(call.reg(v1) - 0x251538)->pov_x[1] = f[3];
+    as<GameData>(call.reg(a1) - 0x2516f0)->pov_y[1] = f[0];
+    as<GameData>(call.reg(v0) - 0x2518a8)->pov_z[1] = f[4];
+    as<GameData>(call.reg(v1) - 0x251538)->pov_x[2] = f[3];
     call.leave(at, 0xc4990000); // -1224.0f
     f[11] = call.reg(at);
-    call.write<uint32_t>(call.reg(a1) + 8, f[0]);
-    call.write<uint32_t>(call.reg(v0) + 8, f[11]);
-    call.write<uint32_t>(call.reg(v1) + 0xc, f[2]);
-    call.write<uint32_t>(call.reg(a1) + 0xc, f[0]);
-    call.write<uint32_t>(call.reg(v0) + 0xc, f[4]);
-    call.write<uint32_t>(call.reg(v1) + 0x10, f[2]);
-    call.write<uint32_t>(call.reg(a1) + 0x10, f[0]);
-    call.write<uint32_t>(call.reg(v0) + 0x10, f[4]);
-    call.write<uint32_t>(call.reg(a1) + 0x14, f[0]);
-    call.write<uint32_t>(call.reg(v0) + 0x14, f[4]);
-    call.write<uint32_t>(call.reg(v1) + 0x18, f[3]);
+    as<GameData>(call.reg(a1) - 0x2516f0)->pov_y[2] = f[0];
+    as<GameData>(call.reg(v0) - 0x2518a8)->pov_z[2] = f[11];
+    as<GameData>(call.reg(v1) - 0x251538)->pov_x[3] = f[2];
+    as<GameData>(call.reg(a1) - 0x2516f0)->pov_y[3] = f[0];
+    as<GameData>(call.reg(v0) - 0x2518a8)->pov_z[3] = f[4];
+    as<GameData>(call.reg(v1) - 0x251538)->pov_x[4] = f[2];
+    as<GameData>(call.reg(a1) - 0x2516f0)->pov_y[4] = f[0];
+    as<GameData>(call.reg(v0) - 0x2518a8)->pov_z[4] = f[4];
+    as<GameData>(call.reg(a1) - 0x2516f0)->pov_y[5] = f[0];
+    as<GameData>(call.reg(v0) - 0x2518a8)->pov_z[5] = f[4];
+    as<GameData>(call.reg(v1) - 0x251538)->pov_x[6] = f[3];
     call.leave(at, 0xc50b0000); // -2224.0f
     f[9] = call.reg(at);
-    call.write<uint32_t>(call.reg(a1) + 0x18, f[0]);
-    call.write<uint32_t>(call.reg(v0) + 0x18, f[9]);
+    as<GameData>(call.reg(a1) - 0x2516f0)->pov_y[6] = f[0];
+    as<GameData>(call.reg(v0) - 0x2518a8)->pov_z[6] = f[9];
     f[13] = call.read<uint32_t>(0x4f94dc); // 4321.0f
-    call.write<uint32_t>(call.reg(a1) + 0x1c, f[0]);
-    call.write<uint32_t>(call.reg(v1) + 0x16c, f[13]);
+    as<GameData>(call.reg(a1) - 0x2516f0)->pov_y[7] = f[0];
+    as<GameData>(call.reg(v1) - 0x251538)->pov_x[91] = f[13];
     call.leave(at, 0xc4d20000); // -1680.0f
     f[1] = call.reg(at);
-    call.write<uint32_t>(call.reg(a1) + 0x16c, f[0]);
+    as<GameData>(call.reg(a1) - 0x2516f0)->pov_y[91] = f[0];
     call.leave(at, 0xc3ff0000); // -510.0f
     f[2] = call.reg(at);
-    call.write<uint32_t>(call.reg(v1) + 0x20, f[1]);
+    as<GameData>(call.reg(v1) - 0x251538)->pov_x[8] = f[1];
     call.leave(at, 0xc33e0000); // -190.0f
     f[5] = call.reg(at);
-    call.write<uint32_t>(call.reg(a1) + 0x20, f[2]);
-    call.write<uint32_t>(call.reg(v0) + 0x20, f[5]);
+    as<GameData>(call.reg(a1) - 0x2516f0)->pov_y[8] = f[2];
+    as<GameData>(call.reg(v0) - 0x2518a8)->pov_z[8] = f[5];
     f[12] = call.read<uint32_t>(0x4f94e0); // -3224.0f
     f[6] = call.read<uint32_t>(0x4f94e4); // -5224.0f
     call.leave(at, 0x447a0000); // 1000.0f
     f[7] = call.reg(at);
-    call.write<uint32_t>(call.reg(v1) + 0x2c, f[8]);
-    call.write<uint32_t>(call.reg(v0) + 0x58, f[9]);
-    call.write<uint32_t>(call.reg(v0) + 0x48, f[6]);
-    call.write<uint32_t>(call.reg(v0) + 0x74, f[7]);
-    call.write<uint32_t>(call.reg(v0) + 0x168, f[4]);
-    call.write<uint32_t>(call.reg(v0) + 0x140, f[12]);
+    as<GameData>(call.reg(v1) - 0x251538)->pov_x[11] = f[8];
+    as<GameData>(call.reg(v0) - 0x2518a8)->pov_z[22] = f[9];
+    as<GameData>(call.reg(v0) - 0x2518a8)->pov_z[18] = f[6];
+    as<GameData>(call.reg(v0) - 0x2518a8)->pov_z[29] = f[7];
+    as<GameData>(call.reg(v0) - 0x2518a8)->pov_z[90] = f[4];
+    as<GameData>(call.reg(v0) - 0x2518a8)->pov_z[80] = f[12];
     call.leave(at, 0xc5840000); // -4224.0f
     f[10] = call.reg(at);
-    call.write<uint32_t>(call.reg(v1) + 0x144, f[3]);
-    call.write<uint32_t>(call.reg(v0) + 0x144, f[10]);
-    call.write<uint32_t>(call.reg(v0) + 0x1c, f[11]);
-    call.write<uint32_t>(call.reg(v1) + 0x24, f[8]);
-    call.write<uint32_t>(call.reg(a1) + 0x24, f[0]);
-    call.write<uint32_t>(call.reg(v0) + 0x24, f[9]);
-    call.write<uint32_t>(call.reg(v1) + 0x28, f[8]);
-    call.write<uint32_t>(call.reg(a1) + 0x28, f[0]);
-    call.write<uint32_t>(call.reg(v0) + 0x28, f[11]);
-    call.write<uint32_t>(call.reg(a1) + 0x2c, f[0]);
-    call.write<uint32_t>(call.reg(v0) + 0x2c, f[12]);
-    call.write<uint32_t>(call.reg(v1) + 0x58, f[3]);
-    call.write<uint32_t>(call.reg(a1) + 0x58, f[0]);
-    call.write<uint32_t>(call.reg(v1) + 0x48, f[3]);
-    call.write<uint32_t>(call.reg(a1) + 0x48, f[0]);
-    call.write<uint32_t>(call.reg(v1) + 0x74, 0);
-    call.write<uint32_t>(call.reg(a1) + 0x74, 0);
-    call.write<uint32_t>(call.reg(v1) + 0x168, f[13]);
-    call.write<uint32_t>(call.reg(a1) + 0x168, f[0]);
-    call.write<uint32_t>(call.reg(v1) + 0x140, f[3]);
-    call.write<uint32_t>(call.reg(a1) + 0x140, f[0]);
-    call.write<uint32_t>(call.reg(a1) + 0x144, f[0]);
-    call.write<uint32_t>(call.reg(v0) + 0x16c, f[11]);
-    call.write<uint32_t>(call.reg(a0) + 0x68, 0);
-    call.write<uint32_t>(call.reg(a0) + 0x60, 0);
-    call.write<uint32_t>(call.reg(a0) + 0x64, 0);
+    as<GameData>(call.reg(v1) - 0x251538)->pov_x[81] = f[3];
+    as<GameData>(call.reg(v0) - 0x2518a8)->pov_z[81] = f[10];
+    as<GameData>(call.reg(v0) - 0x2518a8)->pov_z[7] = f[11];
+    as<GameData>(call.reg(v1) - 0x251538)->pov_x[9] = f[8];
+    as<GameData>(call.reg(a1) - 0x2516f0)->pov_y[9] = f[0];
+    as<GameData>(call.reg(v0) - 0x2518a8)->pov_z[9] = f[9];
+    as<GameData>(call.reg(v1) - 0x251538)->pov_x[10] = f[8];
+    as<GameData>(call.reg(a1) - 0x2516f0)->pov_y[10] = f[0];
+    as<GameData>(call.reg(v0) - 0x2518a8)->pov_z[10] = f[11];
+    as<GameData>(call.reg(a1) - 0x2516f0)->pov_y[11] = f[0];
+    as<GameData>(call.reg(v0) - 0x2518a8)->pov_z[11] = f[12];
+    as<GameData>(call.reg(v1) - 0x251538)->pov_x[22] = f[3];
+    as<GameData>(call.reg(a1) - 0x2516f0)->pov_y[22] = f[0];
+    as<GameData>(call.reg(v1) - 0x251538)->pov_x[18] = f[3];
+    as<GameData>(call.reg(a1) - 0x2516f0)->pov_y[18] = f[0];
+    as<GameData>(call.reg(v1) - 0x251538)->pov_x[29] = 0;
+    as<GameData>(call.reg(a1) - 0x2516f0)->pov_y[29] = 0;
+    as<GameData>(call.reg(v1) - 0x251538)->pov_x[90] = f[13];
+    as<GameData>(call.reg(a1) - 0x2516f0)->pov_y[90] = f[0];
+    as<GameData>(call.reg(v1) - 0x251538)->pov_x[80] = f[3];
+    as<GameData>(call.reg(a1) - 0x2516f0)->pov_y[80] = f[0];
+    as<GameData>(call.reg(a1) - 0x2516f0)->pov_y[81] = f[0];
+    as<GameData>(call.reg(v0) - 0x2518a8)->pov_z[91] = f[11];
+    as<HierCsPool>(call.reg(a0))->u_60Word8 = 0;
+    as<HierCsPool>(call.reg(a0))->u_60Word = 0;
+    as<HierCsPool>(call.reg(a0))->u_60Word4 = 0;
     call.leave(s2, call.reg(s4) << 2);
 screen:
     call.leave(v0, call.reg(t2) + call.reg(s3));
@@ -6929,16 +6937,16 @@ barSwitch6:
     call.leave(v0, as<ShellInfo>(call.reg(s0) - 0x2110)->entries[0].item[8].cs);
     call.leave(a2, 3);
     call.leave(v1, as<ShellInfo>(call.reg(s1) - 0x17230)->entries[90].item[6].cs);
-    f[0] = call.read<uint32_t>(call.reg(v0) + 0x10);
+    f[0] = as<HierCsPool>(call.reg(v0))->u_10Word;
     call.leave(a0, as<ShellInfo>(call.reg(s2) - 0x17170)->entries[90].item[2].cs);
-    call.write<uint32_t>(call.reg(v1) + 0x10, f[0]);
+    as<HierCsPool>(call.reg(v1))->u_10Word = f[0];
     call.leave(a1, sdata->LoadBarScreenCount);
-    f[0] = call.read<uint32_t>(call.reg(v0) + 0x18);
-    call.write<uint32_t>(call.reg(v1) + 0x18, f[0]);
-    f[1] = call.read<uint32_t>(call.reg(v0) + 0x10);
-    call.write<uint32_t>(call.reg(a0) + 0x10, f[1]);
-    f[0] = call.read<uint32_t>(call.reg(v0) + 0x18);
-    call.write<uint32_t>(call.reg(a0) + 0x18, f[0]);
+    f[0] = as<HierCsPool>(call.reg(v0))->u_10Word8;
+    as<HierCsPool>(call.reg(v1))->u_10Word8 = f[0];
+    f[1] = as<HierCsPool>(call.reg(v0))->u_10Word;
+    as<HierCsPool>(call.reg(a0))->u_10Word = f[1];
+    f[0] = as<HierCsPool>(call.reg(v0))->u_10Word8;
+    as<HierCsPool>(call.reg(a0))->u_10Word8 = f[0];
     if (call.reg64(a1) != call.reg64(a2))
         goto done;
     call.leave(v0, sdata->shell);
@@ -6960,10 +6968,10 @@ slide:
     call.leave(v1, as<ShellInfo>(call.reg(s0) - 0x2110)->entries[0].item[8].cs);
     call.leave(at, 0x43480000); // 200.0f
     f[2] = call.reg(at);
-    f[0] = call.read<uint32_t>(call.reg(v1) + 0x18);
+    f[0] = as<HierCsPool>(call.reg(v1))->u_10Word8;
     call.leave(v0, as<ShellInfo>(call.reg(s1) - 0x17230)->entries[90].item[6].cs);
     f[0] = bozo::fadd(ctx, f[0], f[2]);
-    f[1] = call.read<uint32_t>(call.reg(v0) + 0x18);
+    f[1] = as<HierCsPool>(call.reg(v0))->u_10Word8;
     bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
     if (!bozo::fcond(ctx))
     {
@@ -6973,8 +6981,8 @@ slide:
     call.leave(at, 0x41200000); // 10.0f
     f[0] = call.reg(at);
     f[0] = bozo::fadd(ctx, f[1], f[0]);
-    call.write<uint32_t>(call.reg(v0) + 0x18, f[0]);
-    f[1] = call.read<uint32_t>(call.reg(v1) + 0x18);
+    as<HierCsPool>(call.reg(v0))->u_10Word8 = f[0];
+    f[1] = as<HierCsPool>(call.reg(v1))->u_10Word8;
     f[1] = bozo::fadd(ctx, f[1], f[2]);
     bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
     if (bozo::fcond(ctx))
@@ -6986,12 +6994,12 @@ slideC:
     call.leave(v0, as<ShellInfo>(call.reg(s2) - 0x17170)->entries[90].item[2].cs);
     call.leave(at, 0x41a00000); // 20.0f
     f[0] = call.reg(at);
-    f[1] = call.read<uint32_t>(call.reg(v0) + 0x18);
+    f[1] = as<HierCsPool>(call.reg(v0))->u_10Word8;
     call.leave(at, 0x43c80000); // 400.0f
     f[2] = call.reg(at);
     f[1] = bozo::fsub(ctx, f[1], f[0]);
-    call.write<uint32_t>(call.reg(v0) + 0x18, f[1]);
-    f[0] = call.read<uint32_t>(call.reg(v1) + 0x18);
+    as<HierCsPool>(call.reg(v0))->u_10Word8 = f[1];
+    f[0] = as<HierCsPool>(call.reg(v1))->u_10Word8;
     f[0] = bozo::fsub(ctx, f[0], f[2]);
     bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
     if (bozo::fcond(ctx))
@@ -7005,8 +7013,8 @@ slid:
     call.leave(at, 0x447a0000); // 1000.0f
     f[0] = call.reg(at);
     call.leave(v0, as<ShellInfo>(call.reg(v1))->entries[0].item[1].cs);
-    call.write<uint32_t>(call.reg(v0) + 0x18, f[0]);
-    call.write<uint32_t>(call.reg(v0) + 0x10, 0);
+    as<HierCsPool>(call.reg(v0))->u_10Word8 = f[0];
+    as<HierCsPool>(call.reg(v0))->u_10Word = 0;
     goto slideSwitches;
 cSet:
     call.leave(v1, sdata->shell);
@@ -7048,10 +7056,10 @@ finished:
     call.leave(v0, as<ShellInfo>(call.reg(s0) - 0x2110)->entries[0].item[8].cs);
     call.leave(at, 0x43480000); // 200.0f
     f[2] = call.reg(at);
-    f[0] = call.read<uint32_t>(call.reg(v0) + 0x18);
+    f[0] = as<HierCsPool>(call.reg(v0))->u_10Word8;
     call.leave(v1, as<ShellInfo>(call.reg(s1) - 0x17230)->entries[90].item[6].cs);
     f[0] = bozo::fadd(ctx, f[0], f[2]);
-    f[1] = call.read<uint32_t>(call.reg(v1) + 0x18);
+    f[1] = as<HierCsPool>(call.reg(v1))->u_10Word8;
     bozo::fcompare(ctx, bozo::ps2f::eq(f[1], f[0]));
     call.leave(v1, sdata->shell);
     if (!bozo::fcond(ctx))
@@ -7063,8 +7071,8 @@ finished:
     call.leave(v0, as<ShellInfo>(call.reg(v1))->entries[0].item[1].cs);
     call.leave(a1, 0xc0);
     sdata->LoadBarScreenCount = 0;
-    call.write<uint32_t>(call.reg(v0) + 0x18, f[0]);
-    call.write<uint32_t>(call.reg(v0) + 0x10, 0);
+    as<HierCsPool>(call.reg(v0))->u_10Word8 = f[0];
+    as<HierCsPool>(call.reg(v0))->u_10Word = 0;
     sdata->fogBackgroundColorIsSlaved = call.reg(s0);
     if (call.callGuest(8, kFontSetCharWidth, kCharWidthSet)) return;
 charWidthSet:
@@ -7200,7 +7208,7 @@ TMB_ROUTINE(0x1900f8, "uiTitle_Main__Fv", calls, none)
     f[0] = call.reg(at);
     call.leave(v0, 0x480000);
     call.leave(s1, 1);
-    call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x6760));
+    call.leave(v1, as<GameData>(call.reg(v0) - 0x24b300)->screenFading[0]);
     // screenFading;
     sdata->ambFadeRate = f[0];
     sdata->gPlaySFXSample = 0;
@@ -7394,7 +7402,7 @@ notSixDown:
             goto stepChoice;
     }
     call.leave(v0, 5);
-    call.write<uint32_t>(call.reg(v1), call.reg(v0));
+    as<ShellInfo>(call.reg(v1) - 0x19be4)->menuChoice[0] = call.reg(v0);
     goto showChoice;
 stepChoice:
     call.leave64(v0, call.reg64(v0) | 0x9be4ull);
@@ -9714,7 +9722,7 @@ statsShown:
     }
 statsDepth0:
     call.leave(v0, as<ShellInfo>(call.reg(a0) - 0x2c20)->entries[3].item[7].cs);
-    call.write<uint32_t>(call.reg(v0) + 0x18, 0);
+    as<HierCsPool>(call.reg(v0))->u_10Word8 = 0;
     goto statsPlaced;
 statsNotFront:
     call.leave(a1, sdata->carInfo);
@@ -9723,7 +9731,7 @@ statsNotFront:
     call.leave(v0, as<ShellInfo>(call.reg(a0) - 0x2c20)->entries[3].item[7].cs);
     call.leave(at, 0xc47a0000); // -1000.0f
     f[0] = call.reg(at);
-    call.write<uint32_t>(call.reg(v0) + 0x18, f[0]);
+    as<HierCsPool>(call.reg(v0))->u_10Word8 = f[0];
 statsPlaced:
     call.leave(a1, sdata->carInfo);
 checkCarInfo:
@@ -9839,10 +9847,10 @@ barTables:
     call.leave(t7, 2);
     call.leave(t6, 3);
 bar:
-    call.leave(a0, call.read<uint32_t>(call.reg(t1) + 0x6998));
+    call.leave(a0, as<GameData>(call.reg(t1) - 0x24b300)->currentBarCnt[0]);
     if (call.reg64(a3) != 0)
         goto notBar0;
-    call.leave(a1, call.read<uint32_t>(call.reg(t4)));
+    call.leave(a1, as<GameConst>(call.reg(t4) - 0xc450)->controlVal[0]);
     call.leave(v0, static_cast<int64_t>(call.reg64(a0)) < static_cast<int64_t>(call.reg64(a1)));
     {
         const bool c = call.reg64(v0) == 0;
@@ -9850,7 +9858,7 @@ bar:
         if (c)
             goto bar0Down;
     }
-    call.write<uint32_t>(call.reg(t2) + 0x6998, call.reg(v0));
+    as<GameData>(call.reg(t2) - 0x24b300)->currentBarCnt[0] = call.reg(v0);
     goto nextBar;
 bar0Down:
     call.leave(v0, static_cast<int64_t>(call.reg64(a1)) < static_cast<int64_t>(call.reg64(a0)));
@@ -9860,14 +9868,14 @@ bar0Down:
         if (c)
             goto nextBar;
     }
-    call.write<uint32_t>(call.reg(t2) + 0x6998, call.reg(v0));
+    as<GameData>(call.reg(t2) - 0x24b300)->currentBarCnt[0] = call.reg(v0);
     goto nextBar;
 notBar0:
     call.leave(a2, call.reg(t1) + 0x6998);
     if (call.reg64(a3) != call.reg64(s0))
         goto notBar1;
-    call.leave(a1, call.read<uint32_t>(call.reg(t3)));
-    call.leave(a0, call.read<uint32_t>(call.reg(a2) + 4));
+    call.leave(a1, as<GameConst>(call.reg(t3) - 0xc490)->speedVal[0]);
+    call.leave(a0, as<GameData>(call.reg(a2) - 0x251c98)->currentBarCnt[1]);
     call.leave(v0, static_cast<int64_t>(call.reg64(a0)) < static_cast<int64_t>(call.reg64(a1)));
     {
         const bool c = call.reg64(v0) == 0;
@@ -9875,7 +9883,7 @@ notBar0:
         if (c)
             goto bar1Down;
     }
-    call.write<uint32_t>(call.reg(a2) + 4, call.reg(v0));
+    as<GameData>(call.reg(a2) - 0x251c98)->currentBarCnt[1] = call.reg(v0);
     goto nextBar;
 bar1Down:
     call.leave(v0, static_cast<int64_t>(call.reg64(a1)) < static_cast<int64_t>(call.reg64(a0)));
@@ -9885,13 +9893,13 @@ bar1Down:
         if (c)
             goto nextBar;
     }
-    call.write<uint32_t>(call.reg(a2) + 4, call.reg(v0));
+    as<GameData>(call.reg(a2) - 0x251c98)->currentBarCnt[1] = call.reg(v0);
     goto nextBar;
 notBar1:
     if (call.reg64(a3) != call.reg64(t7))
         goto notBar2;
-    call.leave(a1, call.read<uint32_t>(call.reg(v1)));
-    call.leave(a0, call.read<uint32_t>(call.reg(a2) + 8));
+    call.leave(a1, as<GameConst>(call.reg(v1) - 0xc4d0)->armorVal[0]);
+    call.leave(a0, as<GameData>(call.reg(a2) - 0x251c98)->currentBarCnt[2]);
     call.leave(v0, static_cast<int64_t>(call.reg64(a0)) < static_cast<int64_t>(call.reg64(a1)));
     {
         const bool c = call.reg64(v0) == 0;
@@ -9899,7 +9907,7 @@ notBar1:
         if (c)
             goto bar2Down;
     }
-    call.write<uint32_t>(call.reg(a2) + 8, call.reg(v0));
+    as<GameData>(call.reg(a2) - 0x251c98)->currentBarCnt[2] = call.reg(v0);
     goto nextBar;
 bar2Down:
     call.leave(v0, static_cast<int64_t>(call.reg64(a1)) < static_cast<int64_t>(call.reg64(a0)));
@@ -9909,7 +9917,7 @@ bar2Down:
         if (c)
             goto nextBar;
     }
-    call.write<uint32_t>(call.reg(a2) + 8, call.reg(v0));
+    as<GameData>(call.reg(a2) - 0x251c98)->currentBarCnt[2] = call.reg(v0);
     goto nextBar;
 notBar2:
     if (call.reg64(a3) != call.reg64(t6))
@@ -9918,8 +9926,8 @@ notBar2:
         goto barTest;
     }
     call.leave(a2, call.reg(t1) + 0x6998);
-    call.leave(a1, call.read<uint32_t>(call.reg(t5)));
-    call.leave(a0, call.read<uint32_t>(call.reg(a2) + 0xc));
+    call.leave(a1, as<GameConst>(call.reg(t5) - 0xc510)->specialVal[0]);
+    call.leave(a0, as<GameData>(call.reg(a2) - 0x251c98)->currentBarCnt[3]);
     call.leave(v0, static_cast<int64_t>(call.reg64(a0)) < static_cast<int64_t>(call.reg64(a1)));
     {
         const bool c = call.reg64(v0) != 0;
@@ -9935,12 +9943,12 @@ notBar2:
             goto nextBar;
     }
 storeBar3:
-    call.write<uint32_t>(call.reg(a2) + 0xc, call.reg(v0));
+    as<GameData>(call.reg(a2) - 0x251c98)->currentBarCnt[3] = call.reg(v0);
 nextBar:
     call.leave(a3, call.reg(a3) + 1);
 barTest:
     call.leave(v0, static_cast<int64_t>(call.reg64(a3)) < 4);
-    call.leave(a1, call.read<uint32_t>(call.reg(t2) + 0x6998));
+    call.leave(a1, as<GameData>(call.reg(t2) - 0x24b300)->currentBarCnt[0]);
     if (call.reg64(v0) != 0)
     {
         if (call.checkpoint(32, kBar)) return;
@@ -9952,19 +9960,19 @@ barTest:
     if (call.callGuest(8, kHierSetSwitch, kBar0Shown)) return;
 bar0Shown:
     call.leave(v0, sdata->shell);
-    call.leave(a1, call.read<uint32_t>(call.reg(s0) + 4));
+    call.leave(a1, as<GameData>(call.reg(s0) - 0x251c98)->currentBarCnt[1]);
     call.leave(a0, as<ShellInfo>(call.reg(v0))->switches[4].item[2]);
     call.leave(s2, call.reg(v0) + 0x2ef0);
     if (call.callGuest(8, kHierSetSwitch, kBar1Shown)) return;
 bar1Shown:
     call.leave(v0, sdata->shell);
-    call.leave(a1, call.read<uint32_t>(call.reg(s0) + 8));
+    call.leave(a1, as<GameData>(call.reg(s0) - 0x251c98)->currentBarCnt[2]);
     call.leave(a0, as<ShellInfo>(call.reg(v0))->switches[4].item[3]);
     call.leave(s1, call.reg(v0) + 0x2f20);
     if (call.callGuest(8, kHierSetSwitch, kBar2Shown)) return;
 bar2Shown:
     call.leave(v0, sdata->shell);
-    call.leave(a1, call.read<uint32_t>(call.reg(s0) + 0xc));
+    call.leave(a1, as<GameData>(call.reg(s0) - 0x251c98)->currentBarCnt[3]);
     call.leave(a0, as<ShellInfo>(call.reg(v0))->switches[4].item[4]);
     call.leave(s0, call.reg(v0) + 0x2f50);
     if (call.callGuest(8, kHierSetSwitch, kBar3Shown)) return;
@@ -9994,12 +10002,12 @@ barsDepth0:
     call.leave(v0, as<ShellInfo>(call.reg(s3) - 0x2ec0)->entries[4].item[1].cs);
 barsSetDepth0:
     call.leave(v1, as<ShellInfo>(call.reg(s2) - 0x2ef0)->entries[4].item[2].cs);
-    call.write<uint32_t>(call.reg(v0) + 0x18, 0);
+    as<HierCsPool>(call.reg(v0))->u_10Word8 = 0;
     call.leave(a0, as<ShellInfo>(call.reg(s1) - 0x2f20)->entries[4].item[3].cs);
-    call.write<uint32_t>(call.reg(v1) + 0x18, 0);
+    as<HierCsPool>(call.reg(v1))->u_10Word8 = 0;
     call.leave(v0, as<ShellInfo>(call.reg(s0) - 0x2f50)->entries[4].item[4].cs);
-    call.write<uint32_t>(call.reg(a0) + 0x18, 0);
-    call.write<uint32_t>(call.reg(v0) + 0x18, 0);
+    as<HierCsPool>(call.reg(a0))->u_10Word8 = 0;
+    as<HierCsPool>(call.reg(v0))->u_10Word8 = 0;
     goto done;
 barsNotFront:
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0x40));
@@ -10009,12 +10017,12 @@ barsNotFront:
     f[0] = call.reg(at);
     call.leave(v0, as<ShellInfo>(call.reg(s3) - 0x2ec0)->entries[4].item[1].cs);
     call.leave(v1, as<ShellInfo>(call.reg(s2) - 0x2ef0)->entries[4].item[2].cs);
-    call.write<uint32_t>(call.reg(v0) + 0x18, f[0]);
+    as<HierCsPool>(call.reg(v0))->u_10Word8 = f[0];
     call.leave(a0, as<ShellInfo>(call.reg(s1) - 0x2f20)->entries[4].item[3].cs);
-    call.write<uint32_t>(call.reg(v1) + 0x18, f[0]);
+    as<HierCsPool>(call.reg(v1))->u_10Word8 = f[0];
     call.leave(v0, as<ShellInfo>(call.reg(s0) - 0x2f50)->entries[4].item[4].cs);
-    call.write<uint32_t>(call.reg(a0) + 0x18, f[0]);
-    call.write<uint32_t>(call.reg(v0) + 0x18, f[0]);
+    as<HierCsPool>(call.reg(a0))->u_10Word8 = f[0];
+    as<HierCsPool>(call.reg(v0))->u_10Word8 = f[0];
 done:
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0x40));
 restore:
@@ -10950,7 +10958,7 @@ TMB_ROUTINE(0x19c240, "initUINonPersistantGlobalVars__Fv", calls, none)
     sdata->fadeDelayCnt = 0;
     sdata->changeMovieBuffered = 0;
 clearFading:
-    call.write<uint32_t>(call.reg(v0), 0);
+    as<GameData>(call.reg(v0) - 0x251a60)->screenFading[0] = 0;
     call.leave(t1, call.reg(t1) - 0x1);
     call.leave(v0, call.reg(v0) - 0x4);
     if (static_cast<int64_t>(call.reg64(t1)) >= 0)
@@ -11012,7 +11020,7 @@ clearFading:
     sdata->jitterLength = 0;
     sdata->zWander = 0;
 clearChosenCars:
-    call.write<uint32_t>(call.reg(v0), 0);
+    as<GameData>(call.reg(v0) - 0x251c18)->chosenCars[0] = 0;
     call.leave(t1, call.reg(t1) - 0x1);
     call.leave(v0, call.reg(v0) - 0x4);
     if (static_cast<int64_t>(call.reg64(t1)) >= 0)
@@ -11025,7 +11033,7 @@ clearChosenCars:
     call.leave(v0, call.reg(v0) + 0x6960); // chosenAI
     call.leave(v0, call.reg(v0) + 0x24);
 clearChosenAI:
-    call.write<uint32_t>(call.reg(v0), 0);
+    as<GameData>(call.reg(v0) - 0x251c60)->chosenAI[0] = 0;
     call.leave(t1, call.reg(t1) - 0x1);
     call.leave(v0, call.reg(v0) - 0x4);
     if (static_cast<int64_t>(call.reg64(t1)) >= 0)
@@ -11041,7 +11049,7 @@ clearChosenAI:
     call.leave(v1, 0xffffffff);
     call.leave(t1, 3);
 clearPlayerCar:
-    call.write<uint32_t>(call.reg(v0), call.reg(v1));
+    as<GameData>(call.reg(v0) - 0x251c88)->playerCar[0] = call.reg(v1);
     call.leave(t1, call.reg(t1) - 0x1);
     call.leave(v0, call.reg(v0) - 0x4);
     if (static_cast<int64_t>(call.reg64(t1)) >= 0)
@@ -11050,12 +11058,12 @@ clearPlayerCar:
         goto clearPlayerCar;
     }
     call.leave(v0, call.reg(t2) + 0x6998);
-    call.write<uint32_t>(call.reg(t2) + 0x6998, 0);
+    as<GameData>(call.reg(t2) - 0x24b300)->currentBarCnt[0] = 0;
     call.leave(v1, 0x10000);
-    call.write<uint32_t>(call.reg(v0) + 0xc, 0);
-    call.write<uint32_t>(call.reg(v0) + 4, 0);
+    as<GameData>(call.reg(v0) - 0x251c98)->currentBarCnt[3] = 0;
+    as<GameData>(call.reg(v0) - 0x251c98)->currentBarCnt[1] = 0;
     call.leave64(v1, call.reg64(v1) | 0x8000ull);
-    call.write<uint32_t>(call.reg(v0) + 8, 0);
+    as<GameData>(call.reg(v0) - 0x251c98)->currentBarCnt[2] = 0;
     call.leave(v1, call.reg(s0) + call.reg(v1));
     sdata->currentCar = 0;
     call.leave(v0, as<ShellInfo>(call.reg(v1) - 0x18000)->numPlayers);
@@ -11070,118 +11078,118 @@ clearPlayerCar:
 levelChosen:
     call.leave(t7, 1);
     call.leave(v0, call.reg(t3) + 0x69a8);
-    call.write<uint32_t>(call.reg(t3) + 0x69a8, call.reg(t7));
+    as<GameData>(call.reg(t3) - 0x24b300)->oneP_Challenge_Levels[0] = call.reg(t7);
     call.leave(v1, call.reg(t4) + 0x6a00);
-    call.write<uint32_t>(call.reg(v0) + 0x50, 0);
+    as<GameData>(call.reg(v0) - 0x251ca8)->oneP_Challenge_Levels[20] = 0;
     call.leave(a0, call.reg(s2) + 0x6a58);
-    call.write<uint32_t>(call.reg(t4) + 0x6a00, 0);
+    as<GameData>(call.reg(t4) - 0x24b300)->oneP_Endurance_Levels[0] = 0;
     call.leave(a1, call.reg(s1) + 0x6ab0);
     sdata->levelLoadCounter = 0;
     call.leave(a2, call.reg(s3) + 0x6b08);
     call.leave(at, 0x44700000); // 960.0f
     f[0] = call.reg(at);
     call.leave(t0, 0xc);
-    call.write<uint32_t>(call.reg(v0) + 4, call.reg(t7));
+    as<GameData>(call.reg(v0) - 0x251ca8)->oneP_Challenge_Levels[1] = call.reg(t7);
     call.leave(a3, 0x10000);
-    call.write<uint32_t>(call.reg(v0) + 8, call.reg(t7));
+    as<GameData>(call.reg(v0) - 0x251ca8)->oneP_Challenge_Levels[2] = call.reg(t7);
     call.leave(t6, 2);
-    call.write<uint32_t>(call.reg(v0) + 0xc, call.reg(t7));
+    as<GameData>(call.reg(v0) - 0x251ca8)->oneP_Challenge_Levels[3] = call.reg(t7);
     call.leave(t5, 3);
-    call.write<uint32_t>(call.reg(v0) + 0x10, call.reg(t7));
+    as<GameData>(call.reg(v0) - 0x251ca8)->oneP_Challenge_Levels[4] = call.reg(t7);
     call.leave(t4, 4);
-    call.write<uint32_t>(call.reg(v0) + 0x14, call.reg(t7));
+    as<GameData>(call.reg(v0) - 0x251ca8)->oneP_Challenge_Levels[5] = call.reg(t7);
     call.leave(t3, 5);
-    call.write<uint32_t>(call.reg(v0) + 0x18, call.reg(t7));
+    as<GameData>(call.reg(v0) - 0x251ca8)->oneP_Challenge_Levels[6] = call.reg(t7);
     call.leave(t2, 6);
-    call.write<uint32_t>(call.reg(v0) + 0x1c, 0);
+    as<GameData>(call.reg(v0) - 0x251ca8)->oneP_Challenge_Levels[7] = 0;
     call.leave(t1, 8);
-    call.write<uint32_t>(call.reg(v0) + 0x20, call.reg(t7));
+    as<GameData>(call.reg(v0) - 0x251ca8)->oneP_Challenge_Levels[8] = call.reg(t7);
     call.leave64(a3, call.reg64(a3) | 0x8000ull);
-    call.write<uint32_t>(call.reg(v0) + 0x24, 0);
+    as<GameData>(call.reg(v0) - 0x251ca8)->oneP_Challenge_Levels[9] = 0;
     call.leave(a3, call.reg(s0) + call.reg(a3));
-    call.write<uint32_t>(call.reg(v0) + 0x28, 0);
-    call.write<uint32_t>(call.reg(v0) + 0x2c, 0);
-    call.write<uint32_t>(call.reg(v0) + 0x30, call.reg(t7));
-    call.write<uint32_t>(call.reg(v0) + 0x34, 0);
-    call.write<uint32_t>(call.reg(v0) + 0x38, call.reg(t7));
-    call.write<uint32_t>(call.reg(v0) + 0x40, 0);
-    call.write<uint32_t>(call.reg(v0) + 0x44, 0);
-    call.write<uint32_t>(call.reg(v0) + 0x48, 0);
-    call.write<uint32_t>(call.reg(v0) + 0x4c, 0);
+    as<GameData>(call.reg(v0) - 0x251ca8)->oneP_Challenge_Levels[10] = 0;
+    as<GameData>(call.reg(v0) - 0x251ca8)->oneP_Challenge_Levels[11] = 0;
+    as<GameData>(call.reg(v0) - 0x251ca8)->oneP_Challenge_Levels[12] = call.reg(t7);
+    as<GameData>(call.reg(v0) - 0x251ca8)->oneP_Challenge_Levels[13] = 0;
+    as<GameData>(call.reg(v0) - 0x251ca8)->oneP_Challenge_Levels[14] = call.reg(t7);
+    as<GameData>(call.reg(v0) - 0x251ca8)->oneP_Challenge_Levels[16] = 0;
+    as<GameData>(call.reg(v0) - 0x251ca8)->oneP_Challenge_Levels[17] = 0;
+    as<GameData>(call.reg(v0) - 0x251ca8)->oneP_Challenge_Levels[18] = 0;
+    as<GameData>(call.reg(v0) - 0x251ca8)->oneP_Challenge_Levels[19] = 0;
     sdata->blurbX = f[0];
     sdata->goLoadLevel = 0;
-    call.write<uint32_t>(call.reg(v1) + 4, call.reg(t7));
-    call.write<uint32_t>(call.reg(v1) + 8, call.reg(t7));
-    call.write<uint32_t>(call.reg(v1) + 0xc, 0);
-    call.write<uint32_t>(call.reg(v1) + 0x10, call.reg(t7));
-    call.write<uint32_t>(call.reg(v1) + 0x14, call.reg(t7));
-    call.write<uint32_t>(call.reg(v1) + 0x18, 0);
-    call.write<uint32_t>(call.reg(v1) + 0x1c, 0);
-    call.write<uint32_t>(call.reg(v1) + 0x20, call.reg(t7));
-    call.write<uint32_t>(call.reg(v1) + 0x24, 0);
-    call.write<uint32_t>(call.reg(v1) + 0x28, 0);
-    call.write<uint32_t>(call.reg(v1) + 0x50, 0);
-    call.write<uint32_t>(call.reg(s2) + 0x6a58, call.reg(t7));
-    call.write<uint32_t>(call.reg(a0) + 0x50, call.reg(t7));
-    call.write<uint32_t>(call.reg(s1) + 0x6ab0, 0);
-    call.write<uint32_t>(call.reg(v1) + 0x2c, 0);
-    call.write<uint32_t>(call.reg(v1) + 0x30, call.reg(t7));
-    call.write<uint32_t>(call.reg(v1) + 0x34, 0);
-    call.write<uint32_t>(call.reg(v1) + 0x38, call.reg(t7));
-    call.write<uint32_t>(call.reg(v1) + 0x40, 0);
-    call.write<uint32_t>(call.reg(v1) + 0x44, 0);
-    call.write<uint32_t>(call.reg(v1) + 0x48, 0);
-    call.write<uint32_t>(call.reg(v1) + 0x4c, 0);
-    call.write<uint32_t>(call.reg(a0) + 4, call.reg(t7));
-    call.write<uint32_t>(call.reg(a0) + 8, call.reg(t7));
-    call.write<uint32_t>(call.reg(a0) + 0xc, call.reg(t7));
-    call.write<uint32_t>(call.reg(a0) + 0x10, 0);
-    call.write<uint32_t>(call.reg(a0) + 0x14, call.reg(t7));
-    call.write<uint32_t>(call.reg(a0) + 0x18, call.reg(t7));
-    call.write<uint32_t>(call.reg(a0) + 0x1c, call.reg(t7));
-    call.write<uint32_t>(call.reg(a0) + 0x20, call.reg(t7));
-    call.write<uint32_t>(call.reg(a0) + 0x24, call.reg(t7));
-    call.write<uint32_t>(call.reg(a0) + 0x28, call.reg(t7));
-    call.write<uint32_t>(call.reg(a0) + 0x2c, call.reg(t7));
-    call.write<uint32_t>(call.reg(a0) + 0x30, call.reg(t7));
-    call.write<uint32_t>(call.reg(a0) + 0x34, call.reg(t7));
-    call.write<uint32_t>(call.reg(a0) + 0x38, call.reg(t7));
-    call.write<uint32_t>(call.reg(a0) + 0x3c, call.reg(t7));
-    call.write<uint32_t>(call.reg(a0) + 0x40, call.reg(t7));
-    call.write<uint32_t>(call.reg(a0) + 0x44, call.reg(t7));
-    call.write<uint32_t>(call.reg(a0) + 0x48, call.reg(t7));
-    call.write<uint32_t>(call.reg(a0) + 0x4c, 0);
-    call.write<uint32_t>(call.reg(a1) + 4, 0);
-    call.write<uint32_t>(call.reg(a1) + 8, 0);
-    call.write<uint32_t>(call.reg(a1) + 0xc, 0);
-    call.write<uint32_t>(call.reg(a2) + 0x20, call.reg(t0));
-    call.write<uint32_t>(call.reg(a1) + 0x50, call.reg(t7));
-    call.write<uint32_t>(call.reg(s3) + 0x6b08, 0);
-    call.write<uint32_t>(call.reg(a2) + 8, call.reg(t6));
-    call.write<uint32_t>(call.reg(a2) + 0xc, call.reg(t5));
-    call.write<uint32_t>(call.reg(a2) + 0x10, call.reg(t4));
-    call.write<uint32_t>(call.reg(a2) + 0x14, call.reg(t3));
-    call.write<uint32_t>(call.reg(a2) + 0x18, call.reg(t2));
-    call.write<uint32_t>(call.reg(a2) + 0x1c, call.reg(t1));
-    call.write<uint32_t>(call.reg(a1) + 0x10, 0);
-    call.write<uint32_t>(call.reg(a1) + 0x14, 0);
-    call.write<uint32_t>(call.reg(a1) + 0x18, 0);
-    call.write<uint32_t>(call.reg(a1) + 0x1c, call.reg(t7));
-    call.write<uint32_t>(call.reg(a1) + 0x20, call.reg(t7));
-    call.write<uint32_t>(call.reg(a1) + 0x24, call.reg(t7));
-    call.write<uint32_t>(call.reg(a1) + 0x28, call.reg(t7));
-    call.write<uint32_t>(call.reg(a1) + 0x2c, call.reg(t7));
-    call.write<uint32_t>(call.reg(a1) + 0x30, call.reg(t7));
-    call.write<uint32_t>(call.reg(a1) + 0x34, 0);
-    call.write<uint32_t>(call.reg(a1) + 0x38, call.reg(t7));
-    call.write<uint32_t>(call.reg(a1) + 0x3c, call.reg(t7));
-    call.write<uint32_t>(call.reg(a1) + 0x40, call.reg(t7));
-    call.write<uint32_t>(call.reg(a1) + 0x44, 0);
-    call.write<uint32_t>(call.reg(a1) + 0x48, 0);
-    call.write<uint32_t>(call.reg(a1) + 0x4c, 0);
+    as<GameData>(call.reg(v1) - 0x251d00)->oneP_Endurance_Levels[1] = call.reg(t7);
+    as<GameData>(call.reg(v1) - 0x251d00)->oneP_Endurance_Levels[2] = call.reg(t7);
+    as<GameData>(call.reg(v1) - 0x251d00)->oneP_Endurance_Levels[3] = 0;
+    as<GameData>(call.reg(v1) - 0x251d00)->oneP_Endurance_Levels[4] = call.reg(t7);
+    as<GameData>(call.reg(v1) - 0x251d00)->oneP_Endurance_Levels[5] = call.reg(t7);
+    as<GameData>(call.reg(v1) - 0x251d00)->oneP_Endurance_Levels[6] = 0;
+    as<GameData>(call.reg(v1) - 0x251d00)->oneP_Endurance_Levels[7] = 0;
+    as<GameData>(call.reg(v1) - 0x251d00)->oneP_Endurance_Levels[8] = call.reg(t7);
+    as<GameData>(call.reg(v1) - 0x251d00)->oneP_Endurance_Levels[9] = 0;
+    as<GameData>(call.reg(v1) - 0x251d00)->oneP_Endurance_Levels[10] = 0;
+    as<GameData>(call.reg(v1) - 0x251d00)->oneP_Endurance_Levels[20] = 0;
+    as<GameData>(call.reg(s2) - 0x24b300)->twoP_Levels[0] = call.reg(t7);
+    as<GameData>(call.reg(a0) - 0x251d58)->twoP_Levels[20] = call.reg(t7);
+    as<GameData>(call.reg(s1) - 0x24b300)->fourP_Levels[0] = 0;
+    as<GameData>(call.reg(v1) - 0x251d00)->oneP_Endurance_Levels[11] = 0;
+    as<GameData>(call.reg(v1) - 0x251d00)->oneP_Endurance_Levels[12] = call.reg(t7);
+    as<GameData>(call.reg(v1) - 0x251d00)->oneP_Endurance_Levels[13] = 0;
+    as<GameData>(call.reg(v1) - 0x251d00)->oneP_Endurance_Levels[14] = call.reg(t7);
+    as<GameData>(call.reg(v1) - 0x251d00)->oneP_Endurance_Levels[16] = 0;
+    as<GameData>(call.reg(v1) - 0x251d00)->oneP_Endurance_Levels[17] = 0;
+    as<GameData>(call.reg(v1) - 0x251d00)->oneP_Endurance_Levels[18] = 0;
+    as<GameData>(call.reg(v1) - 0x251d00)->oneP_Endurance_Levels[19] = 0;
+    as<GameData>(call.reg(a0) - 0x251d58)->twoP_Levels[1] = call.reg(t7);
+    as<GameData>(call.reg(a0) - 0x251d58)->twoP_Levels[2] = call.reg(t7);
+    as<GameData>(call.reg(a0) - 0x251d58)->twoP_Levels[3] = call.reg(t7);
+    as<GameData>(call.reg(a0) - 0x251d58)->twoP_Levels[4] = 0;
+    as<GameData>(call.reg(a0) - 0x251d58)->twoP_Levels[5] = call.reg(t7);
+    as<GameData>(call.reg(a0) - 0x251d58)->twoP_Levels[6] = call.reg(t7);
+    as<GameData>(call.reg(a0) - 0x251d58)->twoP_Levels[7] = call.reg(t7);
+    as<GameData>(call.reg(a0) - 0x251d58)->twoP_Levels[8] = call.reg(t7);
+    as<GameData>(call.reg(a0) - 0x251d58)->twoP_Levels[9] = call.reg(t7);
+    as<GameData>(call.reg(a0) - 0x251d58)->twoP_Levels[10] = call.reg(t7);
+    as<GameData>(call.reg(a0) - 0x251d58)->twoP_Levels[11] = call.reg(t7);
+    as<GameData>(call.reg(a0) - 0x251d58)->twoP_Levels[12] = call.reg(t7);
+    as<GameData>(call.reg(a0) - 0x251d58)->twoP_Levels[13] = call.reg(t7);
+    as<GameData>(call.reg(a0) - 0x251d58)->twoP_Levels[14] = call.reg(t7);
+    as<GameData>(call.reg(a0) - 0x251d58)->twoP_Levels[15] = call.reg(t7);
+    as<GameData>(call.reg(a0) - 0x251d58)->twoP_Levels[16] = call.reg(t7);
+    as<GameData>(call.reg(a0) - 0x251d58)->twoP_Levels[17] = call.reg(t7);
+    as<GameData>(call.reg(a0) - 0x251d58)->twoP_Levels[18] = call.reg(t7);
+    as<GameData>(call.reg(a0) - 0x251d58)->twoP_Levels[19] = 0;
+    as<GameData>(call.reg(a1) - 0x251db0)->fourP_Levels[1] = 0;
+    as<GameData>(call.reg(a1) - 0x251db0)->fourP_Levels[2] = 0;
+    as<GameData>(call.reg(a1) - 0x251db0)->fourP_Levels[3] = 0;
+    as<GameData>(call.reg(a2) - 0x251e08)->attract_Levels[8] = call.reg(t0);
+    as<GameData>(call.reg(a1) - 0x251db0)->fourP_Levels[20] = call.reg(t7);
+    as<GameData>(call.reg(s3) - 0x24b300)->attract_Levels[0] = 0;
+    as<GameData>(call.reg(a2) - 0x251e08)->attract_Levels[2] = call.reg(t6);
+    as<GameData>(call.reg(a2) - 0x251e08)->attract_Levels[3] = call.reg(t5);
+    as<GameData>(call.reg(a2) - 0x251e08)->attract_Levels[4] = call.reg(t4);
+    as<GameData>(call.reg(a2) - 0x251e08)->attract_Levels[5] = call.reg(t3);
+    as<GameData>(call.reg(a2) - 0x251e08)->attract_Levels[6] = call.reg(t2);
+    as<GameData>(call.reg(a2) - 0x251e08)->attract_Levels[7] = call.reg(t1);
+    as<GameData>(call.reg(a1) - 0x251db0)->fourP_Levels[4] = 0;
+    as<GameData>(call.reg(a1) - 0x251db0)->fourP_Levels[5] = 0;
+    as<GameData>(call.reg(a1) - 0x251db0)->fourP_Levels[6] = 0;
+    as<GameData>(call.reg(a1) - 0x251db0)->fourP_Levels[7] = call.reg(t7);
+    as<GameData>(call.reg(a1) - 0x251db0)->fourP_Levels[8] = call.reg(t7);
+    as<GameData>(call.reg(a1) - 0x251db0)->fourP_Levels[9] = call.reg(t7);
+    as<GameData>(call.reg(a1) - 0x251db0)->fourP_Levels[10] = call.reg(t7);
+    as<GameData>(call.reg(a1) - 0x251db0)->fourP_Levels[11] = call.reg(t7);
+    as<GameData>(call.reg(a1) - 0x251db0)->fourP_Levels[12] = call.reg(t7);
+    as<GameData>(call.reg(a1) - 0x251db0)->fourP_Levels[13] = 0;
+    as<GameData>(call.reg(a1) - 0x251db0)->fourP_Levels[14] = call.reg(t7);
+    as<GameData>(call.reg(a1) - 0x251db0)->fourP_Levels[15] = call.reg(t7);
+    as<GameData>(call.reg(a1) - 0x251db0)->fourP_Levels[16] = call.reg(t7);
+    as<GameData>(call.reg(a1) - 0x251db0)->fourP_Levels[17] = 0;
+    as<GameData>(call.reg(a1) - 0x251db0)->fourP_Levels[18] = 0;
+    as<GameData>(call.reg(a1) - 0x251db0)->fourP_Levels[19] = 0;
     call.leave(at, 0x3f800000); // 1.0f
     f[0] = call.reg(at);
-    call.write<uint32_t>(call.reg(a2) + 4, call.reg(t7));
+    as<GameData>(call.reg(a2) - 0x251e08)->attract_Levels[1] = call.reg(t7);
     call.leave(v0, as<ShellInfo>(call.reg(a3) - 0x18000)->twoPlayerBestOf);
     sdata->blurb_easePercent = f[0];
     sdata->HDMP_easePercent = f[0];
@@ -11283,29 +11291,29 @@ optionsInitialised:
     call.leave(a2, call.reg(s7) + 0x6b80);
     call.leave(t4, sdata->uiAmbient);
     call.leave(s3, 0xffffffff);
-    call.leave(s2, call.read<uint32_t>(call.reg(v1) + 4));
+    call.leave(s2, as<GameData>(call.reg(v1) - 0x251e70)->uiVibrator[1]);
     call.leave(s5, 2);
-    call.leave(s1, call.read<uint32_t>(call.reg(v1) + 8));
+    call.leave(s1, as<GameData>(call.reg(v1) - 0x251e70)->uiVibrator[2]);
     call.leave(a0, 0);
-    call.leave(t5, call.read<uint32_t>(call.reg(s4) + 0x6b60));
+    call.leave(t5, as<GameData>(call.reg(s4) - 0x24b300)->uiControls[0]);
     call.leave(a1, 0xc0);
-    call.leave(s0, call.read<uint32_t>(call.reg(v0) + 4));
+    call.leave(s0, as<GameData>(call.reg(v0) - 0x251e60)->uiControls[1]);
     call.leave(s4, 4);
-    call.leave(t7, call.read<uint32_t>(call.reg(v0) + 0xc));
-    call.leave(t6, call.read<uint32_t>(call.reg(v0) + 8));
+    call.leave(t7, as<GameData>(call.reg(v0) - 0x251e60)->uiControls[3]);
+    call.leave(t6, as<GameData>(call.reg(v0) - 0x251e60)->uiControls[2]);
     sdata->uiMono_restore = call.reg(t1);
     sdata->uiSFXVolume_restore = call.reg(t2);
     sdata->uiMusicVolume_restore = call.reg(t3);
     sdata->uiAmbient_restore = call.reg(t4);
     call.leave(t0, sdata->uiDifficulty);
-    call.write<uint32_t>(call.reg(v1) + 4, call.reg(s2));
-    call.write<uint32_t>(call.reg(v1) + 8, call.reg(s1));
-    call.write<uint32_t>(call.reg(s7) + 0x6b80, call.reg(t5));
-    call.write<uint32_t>(call.reg(a2) + 4, call.reg(s0));
+    as<GameData>(call.reg(v1) - 0x251e70)->uiVibrator[1] = call.reg(s2);
+    as<GameData>(call.reg(v1) - 0x251e70)->uiVibrator[2] = call.reg(s1);
+    as<GameData>(call.reg(s7) - 0x24b300)->uiControls_restore[0] = call.reg(t5);
+    as<GameData>(call.reg(a2) - 0x251e80)->uiControls_restore[1] = call.reg(s0);
     sdata->uiWhichPad = call.reg(s3);
-    call.write<uint32_t>(call.reg(a2) + 0xc, call.reg(t7));
+    as<GameData>(call.reg(a2) - 0x251e80)->uiControls_restore[3] = call.reg(t7);
     sdata->uiDifficulty_restore = call.reg(t0);
-    call.write<uint32_t>(call.reg(a2) + 8, call.reg(t6));
+    as<GameData>(call.reg(a2) - 0x251e80)->uiControls_restore[2] = call.reg(t6);
     sdata->displayResetValues = 0;
     sdata->uiCheckPads = 0;
     sdata->left_btn = 0;
@@ -14263,9 +14271,9 @@ afterTimerGetFieldCount1:
     call.leave(v1, 0x480000);
     call.leave(a0, 0x480000);
     call.leave(a1, 0x480000);
-    f[12] = call.read<uint32_t>(call.reg(v1) + 0x62ac); // pov_x+0x74
-    f[13] = call.read<uint32_t>(call.reg(a0) + 0x6464); // pov_y+0x74
-    f[14] = call.read<uint32_t>(call.reg(a1) + 0x661c); // pov_z+0x74
+    f[12] = as<GameData>(call.reg(v1) - 0x24b300)->pov_x[29]; // pov_x+0x74
+    f[13] = as<GameData>(call.reg(a0) - 0x24b300)->pov_y[29]; // pov_y+0x74
+    f[14] = as<GameData>(call.reg(a1) - 0x24b300)->pov_z[29]; // pov_z+0x74
     sdata->movieStartTime = call.reg(v0);
     if (call.callGuest(8, kSetPov, kAfterSetPov1)) return;
 afterSetPov1:
@@ -14340,15 +14348,15 @@ afterSceGsSyncPath2:
     call.leave(a1, 0xe);
     call.leave(v0, 0x480000);
     call.write<uint32_t>(call.reg(packetPage) - 0x1bb0, call.reg(a0));
-    call.write<uint32_t>(call.reg(v0) + 0x6760, call.reg(s0)); // screenFading
+    as<GameData>(call.reg(v0) - 0x24b300)->screenFading[0] = call.reg(s0); // screenFading
     call.leave(a2, 0x10000000);
     call.leave(a3, 0x8001);
     call.leave(t0, 0x22);
-    call.write<uint64_t>(call.reg(v1) + 0x18, call.reg64(a1));
-    call.write<uint32_t>(call.reg(v1) + 0x14, call.reg(a2));
-    call.write<uint32_t>(call.reg(v1) + 0x10, call.reg(a3));
-    call.write<uint64_t>(call.reg(v1) + 0x28, call.reg64(t0));
-    call.write<uint8_t>(call.reg(v1) + 0x20, call.reg(parity));
+    as<DmaScanMsk_999>(call.reg(v1))->u_10Dword8 = call.reg64(a1);
+    as<DmaScanMsk_999>(call.reg(v1))->u_10Word4 = call.reg(a2);
+    as<DmaScanMsk_999>(call.reg(v1))->u_10Word = call.reg(a3);
+    as<DmaScanMsk_999>(call.reg(v1))->u_20Dword8 = call.reg64(t0);
+    as<DmaScanMsk_999>(call.reg(v1))->u_20Byte = call.reg(parity);
     if (call.callGuest(8, kTimerGetFieldCount, kAfterTimerGetFieldCount2)) return;
 afterTimerGetFieldCount2:
     call.leave(v1, sdata->exitUi);
@@ -14570,9 +14578,9 @@ transition:
     call.leave(v0, 0x480000);
     call.leave(v1, 0x480000);
     call.leave(a0, 0x480000);
-    f[12] = call.read<uint32_t>(call.reg(v0) + 0x62ac); // pov_x+0x74
-    f[13] = call.read<uint32_t>(call.reg(v1) + 0x6464); // pov_y+0x74
-    f[14] = call.read<uint32_t>(call.reg(a0) + 0x661c);
+    f[12] = as<GameData>(call.reg(v0) - 0x24b300)->pov_x[29]; // pov_x+0x74
+    f[13] = as<GameData>(call.reg(v1) - 0x24b300)->pov_y[29]; // pov_y+0x74
+    f[14] = as<GameData>(call.reg(a0) - 0x24b300)->pov_z[29];
     if (call.callGuest(8, kSetPov, kAfterSetPov3)) return;
 afterSetPov3:
     call.leave(a0, sdata->oldScreen);
@@ -14650,9 +14658,9 @@ afterUiTitleMain:
     call.leave(v1, call.reg(v0) + call.reg(v1));
     call.leave(a1, call.reg(a1) + 0x63f0); // pov_y
     call.leave(v0, call.reg(v0) + call.reg(a1));
-    f[12] = call.read<uint32_t>(call.reg(v1));
-    f[13] = call.read<uint32_t>(call.reg(v0));
-    f[14] = call.read<uint32_t>(call.reg(a0));
+    f[12] = as<GameData>(call.reg(v1) - 0x251538)->pov_x[0];
+    f[13] = as<GameData>(call.reg(v0) - 0x2516f0)->pov_y[0];
+    f[14] = as<GameData>(call.reg(a0) - 0x2518a8)->pov_z[0];
     if (call.callGuest(8, kSetPov, kAfterSetPov4)) return;
 afterSetPov4:
     call.leave(v0, sdata->shell);
@@ -14679,9 +14687,9 @@ afterUiGameModes1P:
     call.leave(v1, call.reg(v0) + call.reg(v1));
     call.leave(a1, call.reg(a1) + 0x63f0); // pov_y
     call.leave(v0, call.reg(v0) + call.reg(a1));
-    f[12] = call.read<uint32_t>(call.reg(v1));
-    f[13] = call.read<uint32_t>(call.reg(v0));
-    f[14] = call.read<uint32_t>(call.reg(a0));
+    f[12] = as<GameData>(call.reg(v1) - 0x25153c)->pov_x[1];
+    f[13] = as<GameData>(call.reg(v0) - 0x2516f4)->pov_y[1];
+    f[14] = as<GameData>(call.reg(a0) - 0x2518ac)->pov_z[1];
     if (call.callGuest(8, kSetPov, kAfterSetPov5)) return;
 afterSetPov5:
     call.leave(v0, 1);
@@ -14701,9 +14709,9 @@ afterUiGameModesMP:
     call.leave(v1, call.reg(v0) + call.reg(v1));
     call.leave(a1, call.reg(a1) + 0x63f0); // pov_y
     call.leave(v0, call.reg(v0) + call.reg(a1));
-    f[12] = call.read<uint32_t>(call.reg(v1));
-    f[13] = call.read<uint32_t>(call.reg(v0));
-    f[14] = call.read<uint32_t>(call.reg(a0));
+    f[12] = as<GameData>(call.reg(v1) - 0x251540)->pov_x[2];
+    f[13] = as<GameData>(call.reg(v0) - 0x2516f8)->pov_y[2];
+    f[14] = as<GameData>(call.reg(a0) - 0x2518b0)->pov_z[2];
     if (call.callGuest(8, kSetPov, kAfterSetPov6)) return;
 afterSetPov6:
     call.leave(v0, 2);
@@ -14723,9 +14731,9 @@ afterUiMPDeathMatchOptions:
     call.leave(v1, call.reg(v0) + call.reg(v1));
     call.leave(a1, call.reg(a1) + 0x63f0); // pov_y
     call.leave(v0, call.reg(v0) + call.reg(a1));
-    f[12] = call.read<uint32_t>(call.reg(v1));
-    f[13] = call.read<uint32_t>(call.reg(v0));
-    f[14] = call.read<uint32_t>(call.reg(a0));
+    f[12] = as<GameData>(call.reg(v1) - 0x251590)->pov_x[22];
+    f[13] = as<GameData>(call.reg(v0) - 0x251748)->pov_y[22];
+    f[14] = as<GameData>(call.reg(a0) - 0x251900)->pov_z[22];
     if (call.callGuest(8, kSetPov, kAfterSetPov7)) return;
 afterSetPov7:
     call.leave(v0, 0x16);
@@ -14759,9 +14767,9 @@ afterUiCarSel1:
     call.leave(v0, 0x480000);
     call.leave(v1, 0x480000);
     call.leave(a0, 0x480000);
-    f[12] = call.read<uint32_t>(call.reg(v0) + 0x6244); // pov_x+0xc
-    f[13] = call.read<uint32_t>(call.reg(v1) + 0x63fc); // pov_y+0xc
-    f[14] = call.read<uint32_t>(call.reg(a0) + 0x65b4);
+    f[12] = as<GameData>(call.reg(v0) - 0x24b300)->pov_x[3]; // pov_x+0xc
+    f[13] = as<GameData>(call.reg(v1) - 0x24b300)->pov_y[3]; // pov_y+0xc
+    f[14] = as<GameData>(call.reg(a0) - 0x24b300)->pov_z[3];
     if (call.callGuest(8, kSetPov, kAfterSetPov9)) return;
 afterSetPov9:
     call.leave(v0, 3);
@@ -14773,9 +14781,9 @@ afterUiCarSel2:
     call.leave(v0, 0x480000);
     call.leave(v1, 0x480000);
     call.leave(a0, 0x480000);
-    f[12] = call.read<uint32_t>(call.reg(v0) + 0x6244); // pov_x+0xc
-    f[13] = call.read<uint32_t>(call.reg(v1) + 0x63fc); // pov_y+0xc
-    f[14] = call.read<uint32_t>(call.reg(a0) + 0x65b4);
+    f[12] = as<GameData>(call.reg(v0) - 0x24b300)->pov_x[3]; // pov_x+0xc
+    f[13] = as<GameData>(call.reg(v1) - 0x24b300)->pov_y[3]; // pov_y+0xc
+    f[14] = as<GameData>(call.reg(a0) - 0x24b300)->pov_z[3];
     if (call.callGuest(8, kSetPov, kAfterSetPov10)) return;
 afterSetPov10:
     call.leave(v0, 4);
@@ -14787,9 +14795,9 @@ afterUiCarSel3:
     call.leave(v0, 0x480000);
     call.leave(v1, 0x480000);
     call.leave(a0, 0x480000);
-    f[12] = call.read<uint32_t>(call.reg(v0) + 0x6244); // pov_x+0xc
-    f[13] = call.read<uint32_t>(call.reg(v1) + 0x63fc); // pov_y+0xc
-    f[14] = call.read<uint32_t>(call.reg(a0) + 0x65b4);
+    f[12] = as<GameData>(call.reg(v0) - 0x24b300)->pov_x[3]; // pov_x+0xc
+    f[13] = as<GameData>(call.reg(v1) - 0x24b300)->pov_y[3]; // pov_y+0xc
+    f[14] = as<GameData>(call.reg(a0) - 0x24b300)->pov_z[3];
     if (call.callGuest(8, kSetPov, kAfterSetPov11)) return;
 afterSetPov11:
     call.leave(v0, 0x1e);
@@ -14801,9 +14809,9 @@ afterUiCarSel4:
     call.leave(v0, 0x480000);
     call.leave(v1, 0x480000);
     call.leave(a0, 0x480000);
-    f[12] = call.read<uint32_t>(call.reg(v0) + 0x6244); // pov_x+0xc
-    f[13] = call.read<uint32_t>(call.reg(v1) + 0x63fc); // pov_y+0xc
-    f[14] = call.read<uint32_t>(call.reg(a0) + 0x65b4);
+    f[12] = as<GameData>(call.reg(v0) - 0x24b300)->pov_x[3]; // pov_x+0xc
+    f[13] = as<GameData>(call.reg(v1) - 0x24b300)->pov_y[3]; // pov_y+0xc
+    f[14] = as<GameData>(call.reg(a0) - 0x24b300)->pov_z[3];
     if (call.callGuest(8, kSetPov, kAfterSetPov12)) return;
 afterSetPov12:
     call.leave(v0, 0x1f);
@@ -14831,9 +14839,9 @@ afterUiAiSel:
     call.leave(v1, call.reg(v0) + call.reg(v1));
     call.leave(a1, call.reg(a1) + 0x63f0); // pov_y
     call.leave(v0, call.reg(v0) + call.reg(a1));
-    f[12] = call.read<uint32_t>(call.reg(v1));
-    f[13] = call.read<uint32_t>(call.reg(v0));
-    f[14] = call.read<uint32_t>(call.reg(a0));
+    f[12] = as<GameData>(call.reg(v1) - 0x251554)->pov_x[7];
+    f[13] = as<GameData>(call.reg(v0) - 0x25170c)->pov_y[7];
+    f[14] = as<GameData>(call.reg(a0) - 0x2518c4)->pov_z[7];
     if (call.callGuest(8, kSetPov, kAfterSetPov13)) return;
 afterSetPov13:
     call.leave(v0, 7);
@@ -15022,7 +15030,7 @@ draw:
     call.leave(s0, call.reg(packetPage) - 0x1bb0);
     if (call.callGuest(8, kViewGetDb, kAfterViewGetDb2)) return;
 afterViewGetDb2:
-    call.write<uint8_t>(call.reg(s0) + 0x20, call.reg(parity));
+    as<DmaScanMsk_999>(call.reg(s0))->u_20Byte = call.reg(parity);
     call.move(s1, v0);
     call.leave(a0, 0);
     if (call.callGuest(8, kFlushCache, kAfterFlushCache2)) return;
@@ -17621,7 +17629,7 @@ afterTerminateShellCarsEngineSound1:
     call.leave(v0, 2);
     as<ShellInfo>(call.reg(a0) - 0x18000)->playerCar[0] = call.reg(a2);
     call.leave(a3, as<ShellInfo>(call.reg(t0) - 0x18000)->gameMode);
-    call.write<uint32_t>(call.reg(v1), call.reg(t1));
+    as<GameData>(call.reg(v1) - 0x251c88)->playerCar[0] = call.reg(t1);
     if (call.reg64(a3) != call.reg64(v0))
         goto pickReadCurrentCar;
     call.leave(v0, 0xe);
@@ -17643,7 +17651,7 @@ pickWriteXBtnInterruptedMovie:
     call.leave(a0, 1);
     call.leave(v0, call.reg(v0) << 2);
     call.leave(v0, call.reg(v0) + call.reg(v1));
-    call.write<uint32_t>(call.reg(v0), call.reg(a0));
+    as<GameData>(call.reg(v0) - 0x251c18)->chosenCars[0] = call.reg(a0);
     call.leave(s0, 0x10000);
 pickWriteXBtnInterruptedMovie2:
     call.leave(v1, 0xffffffff);
@@ -18646,9 +18654,9 @@ afterTimerGetFieldCount3:
     call.leave(v1, call.reg(v0) + call.reg(v1));
     call.leave(a1, call.reg(a1) + 0x63f0); // pov_y
     call.leave(v0, call.reg(v0) + call.reg(a1));
-    f[12] = call.read<uint32_t>(call.reg(v1));
-    f[13] = call.read<uint32_t>(call.reg(v0));
-    f[14] = call.read<uint32_t>(call.reg(a0));
+    f[12] = as<GameData>(call.reg(v1) - 0x25154c)->pov_x[5];
+    f[13] = as<GameData>(call.reg(v0) - 0x251704)->pov_y[5];
+    f[14] = as<GameData>(call.reg(a0) - 0x2518bc)->pov_z[5];
     if (call.callGuest(8, kSetPov, kAfterSetPov)) return;
 afterSetPov:
     call.leave(a2, sdata->shell);
@@ -19212,7 +19220,7 @@ stepWriteCurrentLevel5:
     call.leave(v1, call.reg(a1) << 2);
     call.leave(a0, call.reg(v0) + 0x69a8); // OneP_Challenge_Levels
     call.leave(v1, call.reg(v1) + call.reg(a0));
-    call.leave(v0, call.read<uint32_t>(call.reg(v1)));
+    call.leave(v0, as<GameData>(call.reg(v1) - 0x251cac)->oneP_Challenge_Levels[1]);
     {
         const bool c = call.reg64(v0) != 0;
         call.leave(v0, call.reg(a1) + 0x46);
@@ -19360,7 +19368,7 @@ stepTest7:
     call.leave(v0, call.reg(a1) << 2);
     call.leave(a0, call.reg(a3) + 0x6ab0); // FourP_Levels
     call.leave(v0, call.reg(v0) + call.reg(a0));
-    call.leave(v1, call.read<uint32_t>(call.reg(v0)));
+    call.leave(v1, as<GameData>(call.reg(v0) - 0x251dd0)->fourP_Levels[8]);
     call.leave(v0, call.reg(a1) + 0x46);
     if (call.reg64(v1) != 0)
         goto stepWriteNextMovie9;
@@ -19714,7 +19722,7 @@ afterHierSetSwitch9:
     sdata->nextScreen = call.reg(a0);
     call.leave(v1, call.reg(v1) + call.reg(v0));
     sdata->firstLSMovieHasPlayed = 0;
-    call.leave(v0, call.read<uint32_t>(call.reg(v1)));
+    call.leave(v0, as<GameData>(call.reg(v1) - 0x251c88)->playerCar[0]);
     sdata->currentCar = 0;
     if (call.reg64(v0) != 0)
         goto pickReadCurrentCar;
@@ -20616,7 +20624,7 @@ loadToHierSetSwitch:
     call.leave(v0, call.reg(v0) + 0x6960); // chosenAI
     call.leave(a0, as<MenuSwitchRow>(call.reg(a1) + 0x208)->item[10]);
     call.leave(a2, call.reg(a2) + call.reg(v0));
-    call.leave(a1, call.read<uint32_t>(call.reg(a2)));
+    call.leave(a1, as<GameData>(call.reg(a2) - 0x251c68)->chosenAI[2]);
     if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch14)) return;
 afterHierSetSwitch14:
     call.leave(v0, sdata->displayWhichAIName);
@@ -20716,47 +20724,47 @@ arrows:
     if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch15)) return;
 afterHierSetSwitch15:
     call.leave(v0, sdata->shell);
-    call.leave(a1, call.read<uint32_t>(call.reg(s0) + 4));
+    call.leave(a1, as<GameData>(call.reg(s0) - 0x251c60)->chosenAI[1]);
     call.leave(a0, as<ShellInfo>(call.reg(v0))->switches[7].item[9]);
     if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch16)) return;
 afterHierSetSwitch16:
     call.leave(v0, sdata->shell);
-    call.leave(a1, call.read<uint32_t>(call.reg(s0) + 8));
+    call.leave(a1, as<GameData>(call.reg(s0) - 0x251c60)->chosenAI[2]);
     call.leave(a0, as<ShellInfo>(call.reg(v0))->switches[7].item[10]);
     if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch17)) return;
 afterHierSetSwitch17:
     call.leave(v0, sdata->shell);
-    call.leave(a1, call.read<uint32_t>(call.reg(s0) + 0xc));
+    call.leave(a1, as<GameData>(call.reg(s0) - 0x251c60)->chosenAI[3]);
     call.leave(a0, as<ShellInfo>(call.reg(v0))->switches[7].item[11]);
     if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch18)) return;
 afterHierSetSwitch18:
     call.leave(v0, sdata->shell);
-    call.leave(a1, call.read<uint32_t>(call.reg(s0) + 0x10));
+    call.leave(a1, as<GameData>(call.reg(s0) - 0x251c60)->chosenAI[4]);
     call.leave(a0, as<ShellInfo>(call.reg(v0))->switches[7].item[12]);
     if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch19)) return;
 afterHierSetSwitch19:
     call.leave(v0, sdata->shell);
-    call.leave(a1, call.read<uint32_t>(call.reg(s0) + 0x14));
+    call.leave(a1, as<GameData>(call.reg(s0) - 0x251c60)->chosenAI[5]);
     call.leave(a0, as<ShellInfo>(call.reg(v0))->switches[7].item[13]);
     if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch20)) return;
 afterHierSetSwitch20:
     call.leave(v0, sdata->shell);
-    call.leave(a1, call.read<uint32_t>(call.reg(s0) + 0x18));
+    call.leave(a1, as<GameData>(call.reg(s0) - 0x251c60)->chosenAI[6]);
     call.leave(a0, as<ShellInfo>(call.reg(v0))->switches[7].item[14]);
     if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch21)) return;
 afterHierSetSwitch21:
     call.leave(v0, sdata->shell);
-    call.leave(a1, call.read<uint32_t>(call.reg(s0) + 0x1c));
+    call.leave(a1, as<GameData>(call.reg(s0) - 0x251c60)->chosenAI[7]);
     call.leave(a0, as<ShellInfo>(call.reg(v0))->switches[7].item[15]);
     if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch22)) return;
 afterHierSetSwitch22:
     call.leave(v0, sdata->shell);
-    call.leave(a1, call.read<uint32_t>(call.reg(s0) + 0x20));
+    call.leave(a1, as<GameData>(call.reg(s0) - 0x251c60)->chosenAI[8]);
     call.leave(a0, as<ShellInfo>(call.reg(v0))->switches[7].item[16]);
     if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch23)) return;
 afterHierSetSwitch23:
     call.leave(v0, sdata->shell);
-    call.leave(a1, call.read<uint32_t>(call.reg(s0) + 0x24));
+    call.leave(a1, as<GameData>(call.reg(s0) - 0x251c60)->chosenAI[9]);
     call.leave(a0, as<ShellInfo>(call.reg(v0))->switches[7].item[17]);
     if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch24)) return;
 afterHierSetSwitch24:
@@ -20809,7 +20817,7 @@ arrowsReadDisplayRandomChoices:
     call.leave(t1, 0x480000);
     call.leave(v0, call.reg(t1) + 0x6918); // chosenCars
     call.leave(v0, call.reg(a0) + call.reg(v0));
-    call.leave(v1, call.read<uint32_t>(call.reg(v0)));
+    call.leave(v1, as<GameData>(call.reg(v0) - 0x251c1c)->chosenCars[1]);
     if (call.reg64(v1) != call.reg64(a3))
     {
         call.leave(a0, as<ShellInfo>(call.reg(a2))->switches[7].item[3]);
@@ -21222,7 +21230,7 @@ afterTerminateShellCarsEngineSound1:
     call.leave(a0, call.reg(a1) << 2);
     sdata->warningMsgNum = 0;
     call.leave(a3, call.reg(a0) + call.reg(v1));
-    call.leave(v0, call.read<uint32_t>(call.reg(a3)));
+    call.leave(v0, as<GameData>(call.reg(a3) - 0x251c1c)->chosenCars[1]);
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0x70));
     if (call.reg64(v0) != 0)
         goto backFinish2;
@@ -21240,8 +21248,8 @@ afterTerminateShellCarsEngineSound1:
     call.leave(v1, call.reg(v1) + call.reg(a0));
     call.leave(a2, call.reg(a2) + call.reg(v0));
     call.leave(a0, as<MenuSwitchRow>(call.reg(a2) + 0x210)->item[8]);
-    call.write<uint32_t>(call.reg(v1), call.reg(a1));
-    call.write<uint32_t>(call.reg(a3), call.reg(s2));
+    as<GameData>(call.reg(v1) - 0x251c60)->chosenAI[0] = call.reg(a1);
+    as<GameData>(call.reg(a3) - 0x251c1c)->chosenCars[1] = call.reg(s2);
     if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch34)) return;
 afterHierSetSwitch34:
     call.leave(v0, sdata->AItoChoose);
@@ -21358,7 +21366,7 @@ pickStep5:
     call.leave(a0, call.reg(a1) << 2);
 pickStep6:
     call.leave(v0, call.reg(a0) + call.reg(s2));
-    call.leave(v1, call.read<uint32_t>(call.reg(v0)));
+    call.leave(v1, as<GameData>(call.reg(v0) - 0x251c20)->chosenCars[2]);
     if (call.reg64(v1) == call.reg64(a3))
     {
         if (call.checkpoint(32, kLoopPickTest)) return;
@@ -21714,7 +21722,7 @@ loopRandomStep:
     call.leave(v0, call.reg(s0) + 0x6960); // chosenAI
     call.leave(v0, call.reg(a1) + call.reg(v0));
     call.leave(v1, 0x10000);
-    call.leave(a0, call.read<uint32_t>(call.reg(v0)));
+    call.leave(a0, as<GameData>(call.reg(v0) - 0x251c60)->chosenAI[0]);
     call.leave64(v1, call.reg64(v1) | 0x8000ull);
     call.leave(v1, call.reg(t0) + call.reg(v1));
     call.leave(a3, call.reg(a3) + 1);
@@ -21769,7 +21777,7 @@ loopRandomToGetCarSelNumFromID:
     call.move(a0, v0);
     if (call.callGuest(8, kGetCarSelNumFromID, kAfterGetCarSelNumFromID)) return;
 afterGetCarSelNumFromID:
-    call.write<uint32_t>(call.reg(s3), call.reg(v0));
+    as<GameData>(call.reg(s3) - 0x251c60)->chosenAI[0] = call.reg(v0);
     call.leave(t0, sdata->shell);
     call.leave(s1, call.reg(s1) + 1);
 randomStep:

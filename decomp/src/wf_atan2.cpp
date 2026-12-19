@@ -3,6 +3,10 @@
 // SVID; errno straight under POSIX). y, x and the result live in the saved f20, f21 and f22 (a stop resumes from them).
 // Written by hand from the lifted routine.
 #include "symbols.h"
+#include "records/GameData.h"
+#include <bit>
+using tmb::decomp::as;
+using tmb::decomp::records::GameData;
 #include "tmb/decomp/routine.h"
 #include "bozo/recomp.h"
 
@@ -143,7 +147,7 @@ TMB_ROUTINE(0x213ca0, "atan2f", calls, f0)
         [[fallthrough]];
     case kErrnoEdom:
         call.leave(v1, kEdom);
-        call.write<uint32_t>(call.reg(v0), kEdom);
+        as<GameData>(call.reg(v0) - 0x2af2b0)->impure_data[0] = kEdom;
         call.leave(v0, call.read<uint32_t>(frame() + kErr));
     errSet:
         if (call.reg64(v0) == 0)

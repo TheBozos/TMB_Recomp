@@ -220,6 +220,21 @@ def layout(cls, s, sites, src):
             ty = declared[off]
         fields[off] = (ty, 'u_%x' % off, '')
         taken.append((off, off + n))
+    # Narrower (or other-width) readings inside a field: views (a word's bytes, a doubleword's words).
+    have = {(o, SIZES[t]) for o, t, _, _ in s['views']}
+    for off in sorted(seen):
+        for n in sorted(seen[off]):
+            if n not in UNSIGNED or (off in fields and size_of(fields[off][0]) == n) or (off, n) in have:
+                continue
+            inside = [(fo, f) for fo, f in fields.items() if f[0] in SIZES and fo <= off and off + n <= fo + SIZES[f[0]]]
+            if len(inside) != 1:
+                continue
+            fo, (ft, fname, _) = inside[0]
+            ty = types[(off, n)].most_common(1)[0][0] if types[(off, n)] else UNSIGNED[n]
+            name = '%s%s%s' % (fname, {1: 'Byte', 2: 'Half', 4: 'Word', 8: 'Dword'}[n], off - fo if off != fo else '')
+            s['views'].append((off, ty, name, 'its bytes +%d..+%d read alone' % (off - fo, off - fo + n - 1)))
+            s.setdefault('new_views', []).append(s['views'][-1])
+            have.add((off, n))
     return dict(sorted(fields.items()))
 
 
@@ -321,9 +336,15 @@ def rewrites(cls, s, fields, sites, src):
         elif not all(instance(s, b) and instance(s, b)[1] == 0 for b in bases):
             continue
         if off is not None:
-            if off not in fields or SIZES.get(ty) != site['size']:
+            if SIZES.get(ty) != site['size']:
                 continue
-            ft, name, _ = fields[off]
+            if off in fields and size_of(fields[off][0]) == site['size']:
+                ft, name, _ = fields[off]
+            else:
+                v = [x for x in s['views'] if x[0] == off and SIZES[x[1]] == site['size']]
+                if not v:
+                    continue
+                _, ft, name, _ = v[0]
         elif SIZES.get(ty) != site['size']:
             continue
         if ft.startswith('uint8_t[') or SIZES.get(ft) != SIZES[ty]:
@@ -401,6 +422,10 @@ def apply(paths):
         cls = os.path.splitext(os.path.basename(spec_path))[0]
         s = spec(spec_path)
         fields = layout(cls, s, sites, src)
+        if s.get('new_views'):  # kept in the spec: their accesses, once typed, no longer reach the census
+            with open(spec_path, 'a', encoding='utf-8') as out:
+                for o, t, n, note in s['new_views']:
+                    out.write('view %x %s %s %s\n' % (o, t, n, note))
         LAYOUTS[cls] = (s, fields)
         os.makedirs(os.path.join('decomp', 'src', 'records'), exist_ok=True)
         open(os.path.join('decomp', 'src', 'records', cls + '.h'), 'w', encoding='utf-8', newline='\n').write(

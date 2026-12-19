@@ -1,6 +1,20 @@
 // TMB decompilation: ped, the straight-line routines (first written by tools/tmb_decomp_simple.py from the
 // lifted ones: reads and writes by name, the registers the original leaves at the end).
 #include "symbols.h"
+#include "records/CorpseStrategy_s_accessoryPool.h"
+#include "records/CorpseStrategy_s_corpsePool.h"
+#include "records/GameConst.h"
+#include "records/GameData.h"
+#include "records/HierCsPool.h"
+#include "records/PedPimp_s_ped.h"
+#include "records/Pedestrian_s_animConfig.h"
+using tmb::decomp::records::CorpseStrategy_s_accessoryPool;
+using tmb::decomp::records::CorpseStrategy_s_corpsePool;
+using tmb::decomp::records::GameConst;
+using tmb::decomp::records::GameData;
+using tmb::decomp::records::HierCsPool;
+using tmb::decomp::records::PedPimp_s_ped;
+using tmb::decomp::records::Pedestrian_s_animConfig;
 #include "records/PedAnimConfigEntry.h"
 #include "records/PedAnimConfigFile.h"
 #include "records/hierhead.h"
@@ -285,7 +299,7 @@ TMB_ROUTINE(0x1524e0, "snapToGround__10Pedestrian", calls, none)
         call.leave(a1, call.sp());
         call.move(s0, a0);
         call.leave(a2, 0);
-        const uint32_t cs = call.read<uint32_t>(call.reg(s0) + 0x4);
+        const uint32_t cs = as<PedPimp_s_ped>(call.reg(s0) + 0x4)->u_0;
         call.leave(v0, cs);
         f[0] = call.read<uint32_t>(cs + 0x18);
         call.leave(a0, cs + 0x10);
@@ -296,7 +310,7 @@ TMB_ROUTINE(0x1524e0, "snapToGround__10Pedestrian", calls, none)
     }
     else if (call.from != kTested)
         return;
-    const uint32_t cs = call.read<uint32_t>(call.reg(s0) + 0x4);
+    const uint32_t cs = as<PedPimp_s_ped>(call.reg(s0) + 0x4)->u_0;
     call.leave(v0, cs);
     f[1] = call.read<uint32_t>(cs + 0x18);
     f[1] = bozo::fsub(ctx, f[1], f[0]);
@@ -521,7 +535,7 @@ TMB_ROUTINE(0x152e10, "init__14CorpseStrategy", calls, none)
         call.leave(a0, accessories);
         call.leave(v0, corpses + 0x8000);
         call.leave(v1, 0x1d);
-        call.write<uint8_t>(call.reg(v0) + 0x125e, 0);
+        as<CorpseStrategy_s_corpsePool>(call.reg(v0) - 0x8000)->u_925e = 0;
         call.leave(v0, accessories + 0x1e1d);
         [[fallthrough]];
     case kAccessoryLoop:
@@ -537,7 +551,7 @@ TMB_ROUTINE(0x152e10, "init__14CorpseStrategy", calls, none)
                 return;
         }
         call.close64(0x30, {{ra, 0x20}, {s1, 0x10}, {s0, 0}});
-        call.write<uint8_t>(call.reg(a0) + 0x1e1e, 0);
+        as<CorpseStrategy_s_accessoryPool>(call.reg(a0))->u_1e1e = 0;
         break;
     default:
         return;
@@ -718,7 +732,7 @@ TMB_ROUTINE(0x1533f0, "init__7PedPimp", calls, none)
         // v0 the byte, v1 the bytes left after it.
         for (;;)
         {
-            call.write<uint8_t>(call.reg(v0), 0);
+            as<GameData>(call.reg(v0) - 0x17730)->pedPimp_s_numFreePedsByType[0] = 0;
             call.leave(v1, call.reg(v1) - 1);
             call.leave(v0, call.reg(v0) - 1);
             if (static_cast<int32_t>(call.reg(v1)) < 0)
@@ -736,7 +750,7 @@ TMB_ROUTINE(0x1533f0, "init__7PedPimp", calls, none)
         // v0 the ped's word +0x24, v1 the peds left after it.
         for (;;)
         {
-            call.write<uint32_t>(call.reg(v0), 0);
+            as<PedPimp_s_ped>(call.reg(v0))->u_0 = 0;
             call.leave(v1, call.reg(v1) - 1);
             call.leave(v0, call.reg(v0) - 0x8c);
             if (static_cast<int32_t>(call.reg(v1)) < 0)
@@ -799,9 +813,9 @@ TMB_ROUTINE(0x1535c8, "freePed__7PedPimpP10Pedestrian", calls, none)
         call.leave(v1, call.read<uint32_t>(ped + 0x4));
         call.leave(s0, static_cast<uint32_t>(static_cast<int32_t>(call.reg(v0) - 3000) >> 3));
         call.move(a0, s1);
-        call.write<uint8_t>(call.reg(v1) + 0xc, 0);
+        as<HierCsPool>(call.reg(v1))->u_c = 0;
         call.leave(v0, call.read<uint32_t>(ped + 0x4));
-        call.write<uint8_t>(call.reg(v0) + 0xd, 0);
+        as<HierCsPool>(call.reg(v0))->u_d = 0;
         if (call.callGuest(8, kGetPedIndex, kIndexGot))
             return;
         [[fallthrough]];
@@ -817,7 +831,7 @@ TMB_ROUTINE(0x1535c8, "freePed__7PedPimpP10Pedestrian", calls, none)
         call.leave(a0, count + 1);
         call.leave(a1, sym::PedPimp_s_freePedsByType);
         call.write<uint8_t>(counter, static_cast<uint8_t>(count + 1));
-        call.write<uint8_t>(call.reg(v1), static_cast<uint8_t>(call.reg(v0)));
+        as<GameData>(call.reg(v1) - 0x17630)->pedPimp_s_freePedsByType[0] = static_cast<uint8_t>(call.reg(v0));
         call.close64(0x30, {{ra, 0x20}, {s1, 0x10}, {s0, 0}});
         break;
     }
@@ -993,13 +1007,13 @@ TMB_ROUTINE(0x1523c0, "init__10PedestrianP9_hierhead", calls, none)
     }
     case kCreated:
         call.move(a0, v0);
-        call.write<uint32_t>(call.reg(s1) + 0x4, call.reg(v0));
+        as<PedPimp_s_ped>(call.reg(s1) + 0x4)->u_0 = call.reg(v0);
         if (call.callGuest(8, kAddToCsList, kListed))
             return;
         [[fallthrough]];
     case kListed:
     {
-        const uint32_t cs = call.read<uint32_t>(call.reg(s1) + 0x4);
+        const uint32_t cs = as<PedPimp_s_ped>(call.reg(s1) + 0x4)->u_0;
         call.leave(v0, cs);
         call.write<uint32_t>(cs, call.reg(s3));
         from = kLoop;
@@ -1044,7 +1058,7 @@ TMB_ROUTINE(0x1523c0, "init__10PedestrianP9_hierhead", calls, none)
                 return;
             from = kLoop;
         }
-        const uint32_t cs = call.read<uint32_t>(call.reg(s1) + 0x4);
+        const uint32_t cs = as<PedPimp_s_ped>(call.reg(s1) + 0x4)->u_0;
         call.move(a2, s1);
         call.leave(a0, sdata->interactives);
         call.leave(a1, 3);
@@ -1551,8 +1565,8 @@ rowLoop:
         // The entry copied: 8 bytes then 4 (the original's ldl/ldr, lwl/lwr, sdl/sdr, swl/swr).
         call.leave64(v1, as<PedAnimConfigEntry>(call.reg(t0))->lo);
         call.leave(t6, as<PedAnimConfigEntry>(call.reg(t0))->hi);
-        call.write<uint64_t>(call.reg(v0), call.reg64(v1));
-        call.write<uint32_t>(call.reg(v0) + 8, call.reg(t6));
+        as<Pedestrian_s_animConfig>(call.reg(v0))->u_0 = call.reg64(v1);
+        as<Pedestrian_s_animConfig>(call.reg(v0))->u_8 = call.reg(t6);
         call.leave(t0, call.reg(t0) + 0xc);
         if (call.reg(a0) != 0)
         {
@@ -1666,13 +1680,13 @@ TMB_ROUTINE(0x152758, "update__Q214CorpseStrategy6Corpse", calls, none)
     call.leave(v0, 0x4e0000);
     call.leave(v1, call.reg(v0) + 0x73f0);
     call.move(s0, a0);
-    call.leave64(a0, call.read<uint64_t>(call.reg(v0) + 0x73f0));
+    call.leave64(a0, as<GameConst>(call.reg(v0) + 0x4780)->u_2c70);
     call.leave(s7, 0);
     call.leave(v0, call.reg(s0) + 0xf0);
     call.leave(s6, 0);
     call.write<uint32_t>(call.sp() + 0x2e0, f[20]);
     call.write<uint32_t>(call.sp() + 0x230, call.reg(v0));
-    call.leave64(a1, call.read<uint64_t>(call.reg(v1) + 8));
+    call.leave64(a1, as<GameConst>(call.reg(v1) - 0x2c70)->u_2c78);
     call.leave(v0, call.reg(s0) + 0x100);
     call.leave(s3, call.read<uint32_t>(call.reg(s0) + 0x30));
     call.write<uint64_t>(call.sp(), call.reg64(a0));
@@ -1810,10 +1824,10 @@ fieldsCompared:
         if (c)
             goto nextHitCount;
     }
-    f[0] = call.read<uint32_t>(call.reg(s0) + 0xb0);
-    f[2] = call.read<uint32_t>(call.reg(v0) + 4);
+    f[0] = as<CorpseStrategy_s_corpsePool>(call.reg(s0) - 0x4e0)->u_590;
+    f[2] = as<CorpseStrategy_s_corpsePool>(call.reg(v0) - 0x590)->u_594;
     f[0] = bozo::fmul(ctx, f[0], f[0]);
-    f[1] = call.read<uint32_t>(call.reg(v0) + 8);
+    f[1] = as<CorpseStrategy_s_corpsePool>(call.reg(v0) - 0x590)->u_598;
     f[2] = bozo::fmul(ctx, f[2], f[2]);
     call.leave(at, 0x41c00000); // 24.0f
     f[3] = call.reg(at);
@@ -1828,7 +1842,7 @@ fieldsCompared:
     }
      if (call.callGuest(8, kTimerGetFieldCount, kImpactStamped)) return;
 impactStamped:
-    call.write<uint32_t>(call.reg(s0) + 0x4d4, call.reg(v0));
+    as<CorpseStrategy_s_corpsePool>(call.reg(s0) - 0x4e0)->u_9b4 = call.reg(v0);
     call.move(a0, s5);
     if (call.callGuest(8, kPlayPedImpactSound, kNextHitCount)) return;
 nextHitCount:
@@ -1897,13 +1911,13 @@ velocityDamped:
     bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[3]));
     if (!bozo::fcond(ctx))
     {
-        f[2] = call.read<uint32_t>(call.reg(s3) + 0x38);
+        f[2] = as<HierCsPool>(call.reg(s3))->u_30Word8;
         goto righting;
     }
     call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x4d0));
     call.leave(v0, call.reg(v0) + 1);
     call.write<uint32_t>(call.reg(s0) + 0x4d0, call.reg(v0));
-    f[2] = call.read<uint32_t>(call.reg(s3) + 0x38);
+    f[2] = as<HierCsPool>(call.reg(s3))->u_30Word8;
 righting:
     call.leave(s1, call.sp() + 0x220);
     f[3] = 0;
@@ -1949,7 +1963,7 @@ positionCopied:
     call.move(a1, fp);
     if (call.callGuest(8, kMathfCopyMatrix, kMatrixCopied)) return;
 matrixCopied:
-    call.leave(v1, call.read<uint32_t>(call.reg(s3)));
+    call.leave(v1, as<HierCsPool>(call.reg(s3))->u_0);
     call.leave(a0, 0xfffc0000);
     call.leave(a1, 0x31400000);
     call.leave(v0, as<hierhead>(call.reg(v1))->word);
@@ -2132,7 +2146,7 @@ TMB_ROUTINE(0x152ee8, "takeHit__14CorpseStrategyP8_fvectorii", calls, none)
     call.write<uint32_t>(call.sp() + 0xb0, f[20]);
     call.leave(v1, call.read<uint32_t>(call.reg(s2) + 4));
     call.leave(a0, as<TheGame>(call.reg(v0) - 0x150560)->hitInfoByWeapon);
-    call.leave(s5, call.read<uint32_t>(call.reg(v1) + 4));
+    call.leave(s5, as<PedPimp_s_ped>(call.reg(v1) + 0x4)->u_0);
     if (call.reg64(a0) != 0)
         goto noCar;
     call.move(a0, a2);
@@ -2188,7 +2202,7 @@ positionCopied:
 raised:
     f[1] = call.read<uint32_t>(call.sp() + 0x18);
     call.leave(a1, 0xfffc0000);
-    call.leave(v1, call.read<uint32_t>(call.reg(s5)));
+    call.leave(v1, as<HierCsPool>(call.reg(s5))->u_0);
     call.leave(a0, 0x2f200000);
     f[1] = bozo::fadd(ctx, f[1], f[0]);
     call.write<uint32_t>(call.sp() + 0x18, f[1]);
@@ -2274,9 +2288,9 @@ raisePush:
     call.write<uint32_t>(call.sp() + 8, f[0]);
     if (call.callGuest(8, kMathfNormalize, kPushNormalized)) return;
 pushNormalized:
-    call.write<uint8_t>(call.reg(s5) + 0xd, 0);
+    as<HierCsPool>(call.reg(s5))->u_d = 0;
     call.leave(a0, call.read<uint32_t>(call.reg(s2) + 4));
-    call.leave(v0, call.read<uint32_t>(call.reg(a0) + 8));
+    call.leave(v0, as<PedPimp_s_ped>(call.reg(a0) + 0x8)->u_0);
     if (call.reg64(v0) == 0)
         goto animate;
     as<hierswitch>(call.reg(v0))->selected = 0;
@@ -2302,7 +2316,7 @@ dbId:
     // v1: Pedestrian::s_animConfig (0x23d270) + the entry
     call.move(a0, s0);
     call.leave(v1, call.reg(v1) + call.reg(v0));
-    f[12] = call.read<uint32_t>(call.reg(v1) + 0x44);
+    f[12] = as<Pedestrian_s_animConfig>(call.reg(v1) + 0x3c)->u_8;
     if (call.callGuest(8, kAnimationSetSpeed, kSpeedSet)) return;
 speedSet:
     call.leave(v0, 0x240000);
@@ -2310,7 +2324,7 @@ speedSet:
     call.leave(a2, call.reg(v0) - 0x21d0);
     // a2: CorpseStrategy::s_corpsePool (0x23de30)
     call.leave(a1, call.reg(a2) + call.reg(v1));
-    call.leave(v1, call.read<uint8_t>((call.reg(a1) + 0x125e)));
+    call.leave(v1, as<CorpseStrategy_s_corpsePool>(call.reg(a1) - 0x8000)->u_925e);
     call.leave64(a0, call.reg64(v1) & 0xffull);
     call.leave(v0, call.reg64(a0) < 0x1eull);
     {
@@ -2320,7 +2334,7 @@ speedSet:
             goto noCorpse;
     }
     call.leave(a0, call.reg(a1) + call.reg(a0));
-    call.write<uint8_t>(call.reg(a1) + 0x125e, call.reg(v0));
+    as<CorpseStrategy_s_corpsePool>(call.reg(a1) - 0x8000)->u_925e = call.reg(v0);
     call.leave(v1, 0x4e0);
     call.leave(v0, call.read<uint8_t>((call.reg(a0) + 0x1240)));
     call.leave64(a1, bozo::mult(ctx->hi, ctx->lo, call.reg(v0), call.reg(v1)));
@@ -2346,7 +2360,7 @@ corpseInit:
     if (call.callGuest(8, kCorpseTakeHit, kCorpseHit)) return;
 corpseHit:
     call.leave(v0, call.read<uint32_t>(call.reg(s2) + 4));
-    call.leave(v0, call.read<uint32_t>(call.reg(v0) + 0xc));
+    call.leave(v0, as<PedPimp_s_ped>(call.reg(v0) + 0xc)->u_0);
     call.leave(a1, 0);
     if (call.reg64(v0) == 0)
         goto accessoryCheck;

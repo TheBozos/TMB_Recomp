@@ -49,7 +49,14 @@ namespace tmb::decomp::records
         uint32_t machineGunOverheated;           // +0xe8 launcher +0xe8; 1 while overheated (FireMachineGun, Hud::updateMachineGunOverheat)
         uint32_t machineGunBarrelPaused;         // +0xec launcher +0xec; barrel animation paused once (FireMachineGun)
         uint32_t muzzleToggle;                   // +0xf0 launcher +0xf0; alternates left/right muzzle (InitWeapon, UpdateEnvWeapon turret)
-        uint32_t megaGunsCheat;                  // +0xf4 launcher +0xf4; cheat code word (Save/RestorePlayerCodes, combos): MG damage doubled, homing
+        union
+        {
+            uint32_t megaGunsCheat;              // +0xf4 launcher +0xf4; cheat code word (Save/RestorePlayerCodes, combos): MG damage doubled, homing
+            struct
+            {
+                uint8_t megaGunsCheatByte;       // +0xf4 its bytes +0..+0 read alone
+            };
+        };
         uint32_t weaponVariant[35];              // +0xf8
         uint32_t weaponAmmo[9];                  // +0x184
         uint8_t pad2[0x68];
@@ -221,6 +228,7 @@ namespace tmb::decomp::records
     static_assert(offsetof(Launcher, machineGunBarrelPaused) == 0xec);
     static_assert(offsetof(Launcher, muzzleToggle) == 0xf0);
     static_assert(offsetof(Launcher, megaGunsCheat) == 0xf4);
+    static_assert(offsetof(Launcher, megaGunsCheatByte) == 0xf4);
     static_assert(offsetof(Launcher, weaponVariant) == 0xf8);
     static_assert(offsetof(Launcher, weaponAmmo) == 0x184);
     static_assert(offsetof(Launcher, disabled) == 0x210);

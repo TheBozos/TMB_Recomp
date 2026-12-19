@@ -1,6 +1,12 @@
 // TMB decompilation: utilities, the straight-line routines (first written by tools/tmb_decomp_simple.py from the
 // lifted ones: reads and writes by name, the registers the original leaves at the end).
 #include "symbols.h"
+#include "records/GameBss.h"
+#include "records/LoadbarBuf.h"
+#include <bit>
+using tmb::decomp::as;
+using tmb::decomp::records::GameBss;
+using tmb::decomp::records::LoadbarBuf;
 #include "smalldata.h"
 using tmb::decomp::sdata;
 #include "tmb/decomp/ps2float.h"
@@ -113,7 +119,7 @@ clearRow:
     call.leave(v1, call.reg(t4) + 1);
     call.leave(v0, call.reg(v0) + 0x4c);
 clearWeight:
-    call.write<uint32_t>(call.reg(v0), 0);
+    as<GameBss>(call.reg(v0) - 0x24c7f8)->partWeight[0] = 0;
     call.leave(a0, call.reg(a0) - 0x1);
     call.leave(v0, call.reg(v0) - 0x4);
     if (static_cast<int64_t>(call.reg64(a0)) >= 0)
@@ -172,7 +178,7 @@ fillSection0:
     call.leave(v0, call.reg(v0) + call.reg(a0));
     call.leave(v1, static_cast<int64_t>(call.reg64(t4)) < static_cast<int64_t>(call.reg64(s0)));
     f[0] = bozo::fdiv(ctx, f[0], f[1]);
-    call.write<uint32_t>(call.reg(v0), f[0]);
+    as<GameBss>(call.reg(v0) - 0x24c7fc)->partWeight[1] = f[0];
     if (call.reg64(v1) != 0)
     {
         if (call.checkpoint(32, kFillSection0)) return;
@@ -205,30 +211,30 @@ section2:
     f[1] = call.read<uint32_t>(0x4fa864); // 0.95f
     call.leave(v0, 2);
     call.leave(t5, call.reg(s4) - 0x7808);
-    call.write<uint32_t>(call.reg(t0) + 4, call.reg(v0));
+    as<GameBss>(call.reg(t0) - 0x24c988)->numSections[1] = call.reg(v0);
     call.leave(t1, static_cast<uint32_t>(static_cast<int32_t>(call.reg(s3)) >> 10));
-    call.write<uint32_t>(call.reg(t5) + 0x50, f[1]);
+    as<GameBss>(call.reg(t5) - 0x24c7f8)->partWeight[20] = f[1];
     f[0] = call.reg(t1);
     f[0] = bozo::ps2f::fromInt(f[0]);
     f[2] = call.read<uint32_t>(0x4fa868); // 0.05f
     call.leave(t2, call.reg(fp) - 0x7820);
     call.leave64(v1, 0 | 0xea60ull);
     call.leave(t4, 0);
-    call.write<uint32_t>(call.reg(t5) + 0x54, f[2]);
+    as<GameBss>(call.reg(t5) - 0x24c7f8)->partWeight[21] = f[2];
     call.leave64(a3, ctx->lo);
     bozo::div(ctx->hi, ctx->lo, call.reg(a0), call.reg(a1));
     call.leave64(t3, ctx->lo1);
-    call.write<uint32_t>(call.reg(t2) + 4, call.reg(t3));
-    call.write<uint32_t>(call.reg(t0) + 8, call.reg(s5));
+    as<GameBss>(call.reg(t2) - 0x24c7e0)->portionWeight[1] = call.reg(t3);
+    as<GameBss>(call.reg(t0) - 0x24c988)->numSections[2] = call.reg(s5);
     call.leave64(a0, ctx->lo);
     call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(s0), call.reg(a2)));
     call.leave(a3, call.reg(a3) + call.reg(a0));
-    call.write<uint32_t>(call.reg(t2) + 8, call.reg(a3));
+    as<GameBss>(call.reg(t2) - 0x24c7e0)->portionWeight[2] = call.reg(a3);
     call.leave(a2, call.reg(v0) + call.reg(t1));
     f[1] = call.reg(a2);
     f[1] = bozo::ps2f::fromInt(f[1]);
     f[0] = bozo::fdiv(ctx, f[0], f[1]);
-    call.write<uint32_t>(call.reg(t5) + 0xa0, f[0]);
+    as<GameBss>(call.reg(t5) - 0x24c7f8)->partWeight[40] = f[0];
     if (static_cast<int64_t>(call.reg64(s0)) <= 0)
         goto section3;
     call.leave(at, 0x43480000); // 200.0f
@@ -236,7 +242,7 @@ section2:
     call.leave(v1, call.reg(t5) + 0xa4);
     f[0] = bozo::fdiv(ctx, f[0], f[1]);
 fillSection2:
-    call.write<uint32_t>(call.reg(v1), f[0]);
+    as<GameBss>(call.reg(v1) - 0x24c89c)->partWeight[41] = f[0];
     call.leave(t4, call.reg(t4) + 1);
     call.leave(v1, call.reg(v1) + 4);
     call.leave(v0, static_cast<int64_t>(call.reg64(t4)) < static_cast<int64_t>(call.reg64(s0)));
@@ -253,8 +259,8 @@ section3:
     call.leave(t4, 0);
     call.leave(v0, call.reg(v1) + call.reg(s0));
     call.leave(v1, call.reg(fp) - 0x7820);
-    call.write<uint32_t>(call.reg(v1) + 0xc, call.reg(v0));
-    call.write<uint32_t>(call.reg(a0) + 0xc, call.reg(s6));
+    as<GameBss>(call.reg(v1) - 0x24c7e0)->portionWeight[3] = call.reg(v0);
+    as<GameBss>(call.reg(a0) - 0x24c988)->numSections[3] = call.reg(s6);
     if (static_cast<int64_t>(call.reg64(s6)) <= 0)
         goto section4;
     f[2] = call.reg(s0);
@@ -283,7 +289,7 @@ storeSection3:
     f[1] = bozo::fmul(ctx, f[2], f[1]);
     call.leave(v0, call.reg(v0) + call.reg(v1));
     f[0] = bozo::fdiv(ctx, f[0], f[1]);
-    call.write<uint32_t>(call.reg(v0) + 0xf0, f[0]);
+    as<GameBss>(call.reg(v0) - 0x24c7f8)->partWeight[60] = f[0];
     call.leave(t4, call.reg(t4) + 1);
     call.leave(v0, static_cast<int64_t>(call.reg64(t4)) < static_cast<int64_t>(call.reg64(s6)));
     {
@@ -302,8 +308,8 @@ section4:
     call.leave(v1, call.reg(s6) + 0x19);
     call.leave(a1, call.read<uint32_t>(call.sp()));
     call.leave(t4, 0);
-    call.write<uint32_t>(call.reg(v0) + 0x10, call.reg(v1));
-    call.write<uint32_t>(call.reg(a0) + 0x10, call.reg(a1));
+    as<GameBss>(call.reg(v0) - 0x24c7e0)->portionWeight[4] = call.reg(v1);
+    as<GameBss>(call.reg(a0) - 0x24c988)->numSections[4] = call.reg(a1);
     if (static_cast<int64_t>(call.reg64(a1)) <= 0)
         goto total;
     call.leave(v0, 0x750000);
@@ -318,7 +324,7 @@ fillSection4:
     call.leave(t4, call.reg(t4) + 1);
     call.leave(v0, static_cast<int64_t>(call.reg64(t4)) < static_cast<int64_t>(call.reg64(a1)));
     f[0] = bozo::fdiv(ctx, f[1], f[0]);
-    call.write<uint32_t>(call.reg(v1), f[0]);
+    as<GameBss>(call.reg(v1) - 0x24c938)->partWeight[80] = f[0];
     call.leave(v1, call.reg(v1) + 4);
     if (call.reg64(v0) != 0)
     {
@@ -333,7 +339,7 @@ total:
     call.leave(v1, 0);
     call.leave(t4, 5);
 sumWeights:
-    call.leave(v0, call.read<uint32_t>(call.reg(a0)));
+    call.leave(v0, as<GameBss>(call.reg(a0) - 0x24c7e0)->portionWeight[0]);
     call.leave(t4, call.reg(t4) - 0x1);
     call.leave(a0, call.reg(a0) + 4);
     call.leave(v1, call.reg(v1) + call.reg(v0));
@@ -420,7 +426,7 @@ portion:
     call.leave(v0, call.reg(t3) - 0x7820); // portionWeight
     call.leave(v1, call.reg(v1) + call.reg(v0));
     call.leave(a1, call.reg(a1) + 1);
-    call.leave(v0, call.read<uint32_t>(call.reg(v1)));
+    call.leave(v0, as<GameBss>(call.reg(v1) - 0x24c7e0)->portionWeight[0]);
     call.leave(a0, static_cast<int64_t>(call.reg64(a1)) < static_cast<int64_t>(call.reg64(t0)));
     call.leave(t2, call.reg(t2) + call.reg(v0));
     if (call.reg64(a0) != 0)
@@ -444,7 +450,7 @@ parts:
     call.move(a1, a3);
     call.leave(v1, call.reg(v1) + call.reg(v0));
 part:
-    f[0] = call.read<uint32_t>(call.reg(v1));
+    f[0] = as<GameBss>(call.reg(v1) - 0x24c938)->partWeight[80];
     call.leave(a1, call.reg(a1) - 0x1);
     call.leave(v1, call.reg(v1) + 4);
     f[2] = bozo::fadd(ctx, f[2], f[0]);
@@ -469,7 +475,7 @@ divided:
     call.leave(v0, call.reg(t0) << 2);
     call.leave(v0, call.reg(v0) + call.reg(a0));
     call.leave(v1, call.reg(v1) + call.reg(a1));
-    f[1] = call.read<uint32_t>(call.reg(v0));
+    f[1] = as<GameBss>(call.reg(v0) - 0x24c7e4)->portionWeight[1];
     f[1] = bozo::ps2f::fromInt(f[1]);
     call.leave(v1, call.reg(v1) + call.reg(a2));
     f[0] = call.read<uint32_t>(call.reg(v1));
@@ -1085,7 +1091,7 @@ tag:
     call.leave(v1, kSpriteRegs);
     call.write<uint64_t>(call.reg(s4) - 0x11d0, call.reg64(v0)); // loadbarBuf
     call.leave(t8, call.reg(a2) - call.reg(a0));
-    call.write<uint64_t>(call.reg(t4) + 8, call.reg64(v1));
+    as<LoadbarBuf>(call.reg(t4))->u_8 = call.reg64(v1);
     call.leave(s0, 1);
     if (call.reg64(t9) == 0)
         goto noFrame;
@@ -1135,21 +1141,21 @@ bar:
     call.leave(a1, 0xff0000);
     call.leave(s0, call.reg(s0) + 1);
     call.leave(v0, call.reg(v0) >> 10);
-    call.write<uint32_t>(call.reg(v1) + 0xc, call.reg(a2));
-    call.write<uint32_t>(call.reg(v1), call.reg(a3));
+    as<LoadbarBuf>(call.reg(v1) - 0x10)->u_1c = call.reg(a2);
+    as<LoadbarBuf>(call.reg(v1) - 0x10)->u_10 = call.reg(a3);
     call.leave(a0, call.reg(a0) + call.reg(t4));
-    call.write<uint32_t>(call.reg(v1) + 4, call.reg(t0));
+    as<LoadbarBuf>(call.reg(v1) - 0x10)->u_14 = call.reg(t0);
     call.leave(t3, call.reg(s0) << 4);
-    call.write<uint32_t>(call.reg(v1) + 8, call.reg(t1));
+    as<LoadbarBuf>(call.reg(v1) - 0x10)->u_18 = call.reg(t1);
     call.leave(v0, call.reg(t7) + call.reg(v0));
     call.leave64(a1, call.reg64(a1) | 0xffffull);
     call.leave(t2, call.reg(t3) + call.reg(t4));
-    call.write<uint32_t>(call.reg(a0) + 0xc, call.reg(s2));
+    as<LoadbarBuf>(call.reg(a0) - 0x20)->u_2c = call.reg(s2);
     call.leave(v0, call.reg(v0) << 4);
-    call.write<uint32_t>(call.reg(a0), call.reg(t6));
-    call.write<uint32_t>(call.reg(a0) + 4, call.reg(t5));
-    call.write<uint32_t>(call.reg(a0) + 8, call.reg(a1));
-    call.write<uint32_t>(call.reg(t2), call.reg(v0));
+    as<LoadbarBuf>(call.reg(a0) - 0x20)->u_20 = call.reg(t6);
+    as<LoadbarBuf>(call.reg(a0) - 0x20)->u_24 = call.reg(t5);
+    as<LoadbarBuf>(call.reg(a0) - 0x20)->u_28 = call.reg(a1);
+    as<LoadbarBuf>(call.reg(t2) - 0x30)->u_30 = call.reg(v0);
     if (call.reg64(t9) == 0)
         goto halfHeight;
     call.leave(v0, call.reg(t8) + call.reg(s1));
@@ -1161,13 +1167,13 @@ barEnd:
     call.leave(a0, call.reg(v0) << 4);
     call.leave(s1, call.reg(s4) - 0x11d0); // loadbarBuf
     call.leave(v0, 0xff0000);
-    call.write<uint32_t>(call.reg(t2) + 4, call.reg(a0));
+    as<LoadbarBuf>(call.reg(t2) - 0x30)->u_34 = call.reg(a0);
     call.leave(v1, call.reg(t3) + call.reg(s1));
     call.leave64(v0, call.reg64(v0) | 0xffffull);
-    call.write<uint32_t>(call.reg(v1) + 0xc, 0);
-    call.write<uint32_t>(call.reg(v1) + 8, call.reg(v0));
+    as<LoadbarBuf>(call.reg(v1) - 0x30)->u_3c = 0;
+    as<LoadbarBuf>(call.reg(v1) - 0x30)->u_38 = call.reg(v0);
     call.leave(s0, call.reg(s0) + 1);
-    call.write<uint32_t>(call.reg(s1) + 0xc, call.reg(s0));
+    as<LoadbarBuf>(call.reg(s1))->u_8Word4 = call.reg(s0);
     call.leave(a0, 0);
     if (call.callGuest(8, kFlushCache, kFlushed)) return;
 flushed:

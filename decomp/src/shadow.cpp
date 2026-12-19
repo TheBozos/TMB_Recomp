@@ -1,5 +1,9 @@
 // TMB decompilation: shadow. Written by hand from the lifted routines; the rest stays lifted.
 #include "symbols.h"
+#include "records/GameData.h"
+#include "records/HierCsPool.h"
+using tmb::decomp::records::GameData;
+using tmb::decomp::records::HierCsPool;
 #include "records/ObjVuData.h"
 #include "records/PackedVec3.h"
 #include "records/hiergroup.h"
@@ -92,8 +96,8 @@ TMB_ROUTINE(0x15e598, "shadow2ndOnOff__7Vehiclei", leaf, none)
     const auto set = [&](uint32_t table) {
         call.leave(v1, table);
         call.leave(v0, (call.read<uint32_t>(self + 0x20a4) << 2) + table);
-        call.leave(a0, call.read<uint32_t>(call.reg(v0)));
-        call.write<uint8_t>(call.reg(a0) + 0xc, static_cast<uint8_t>(call.reg(a1)));
+        call.leave(a0, as<GameData>(call.reg(v0) - 0x22dd8)->shadowRocky[0]);
+        as<HierCsPool>(call.reg(a0))->u_c = static_cast<uint8_t>(call.reg(a1));
     };
     call.leave(v1, call.read<uint32_t>(self + 0x20a8));
     if (call.reg(v1) == kRocky)
@@ -169,7 +173,7 @@ nextQuad:
     }
     call.leave(v0, as<Vehicle>(call.reg(a2))->shadowCs);
     call.leave(a0, 1);
-    call.leave(a1, call.read<uint32_t>(call.reg(v0)));
+    call.leave(a1, as<HierCsPool>(call.reg(v0))->u_0);
     call.leave(v1, as<hierhead>(call.reg(a1))->word);
     call.leave64(v1, call.reg64(v1) & 0x3full);
     {
@@ -246,7 +250,7 @@ afterDbGetCSForModel:
     call.leave(a2, as<hiergroup>(call.reg(s1))->firstChild);
     call.leave(a3, call.reg(a1) << 2);
     call.leave(v1, call.reg(a3) + call.reg(v1));
-    call.write<uint32_t>(call.reg(v1), call.reg(v0));
+    as<GameData>(call.reg(v1) - 0x22dd8)->shadowRocky[0] = call.reg(v0);
     call.leave(v0, as<hierhead>(call.reg(a2))->word);
     call.leave64(v0, call.reg64(v0) & 0x3full);
     if (call.reg64(v0) != 0)
@@ -263,7 +267,7 @@ afterDbGetCSForModel:
     call.leave(v1, 0x250000);
     call.leave(v1, call.reg(v1) + 0x61b0);
     // shadow2ndCopy;
-    call.write<uint32_t>(call.reg(v0), call.reg(a2));
+    as<GameData>(call.reg(v0) - 0x22db0)->shadowRockyObj[0] = call.reg(a2);
     call.leave(a1, as<hierobject>(call.reg(a2))->vuData);
     call.leave(a2, 0x13);
     call.leave(a0, call.reg(a0) + call.reg(v1));
@@ -284,13 +288,13 @@ show:
     call.leave(v0, call.reg(a1) << 2);
     call.leave(v0, call.reg(v0) + call.reg(s0));
     call.leave(a1, 1);
-    call.leave(a0, call.read<uint32_t>(call.reg(v0)));
+    call.leave(a0, as<GameData>(call.reg(v0) - 0x22dd8)->shadowRocky[0]);
     if (call.callGuest(8, kHierSetCsDrawMe, kAfterHierSetCsDrawMe)) return;
 afterHierSetCsDrawMe:
     call.leave(v0, as<Vehicle>(call.reg(s2))->carId);
     call.leave(v0, call.reg(v0) << 2);
     call.leave(v0, call.reg(v0) + call.reg(s0));
-    call.leave(a0, call.read<uint32_t>(call.reg(v0)));
+    call.leave(a0, as<GameData>(call.reg(v0) - 0x22dd8)->shadowRocky[0]);
     call.leave(a0, call.reg(a0) + 0x20);
     if (call.callGuest(8, kMathfUnitMatrix, kAfterMathfUnitMatrix)) return;
 afterMathfUnitMatrix:
@@ -514,9 +518,9 @@ checkMinion:
     // shadow2ndMinionCopy;
 secondShadow:
     call.leave(s5, call.sp() + 0x10);
-    call.leave(s1, call.read<uint32_t>(call.reg(a0)));
+    call.leave(s1, as<GameData>(call.reg(a0) - 0x22dd8)->shadowRocky[0]);
     call.leave(s2, call.reg(a3) + call.reg(v1));
-    call.leave(s6, call.read<uint32_t>(call.reg(v0)));
+    call.leave(s6, as<GameData>(call.reg(v0) - 0x22db0)->shadowRockyObj[0]);
     call.leave(a2, call.reg(a2) + 0x10);
     call.move(a0, s5);
     call.leave(a1, call.reg(s0) + 0xd0);
@@ -569,13 +573,13 @@ place:
     if (call.reg64(s1) == 0)
         goto noCs;
     call.leave(a1, as<Vehicle>(call.reg(s0))->cs);
-    call.leave(v0, call.read<uint8_t>((call.reg(a1) + 0xe)));
+    call.leave(v0, as<HierCsPool>(call.reg(a1))->u_e);
     if (call.reg64(v0) != 0)
     {
         call.leave(v1, as<Vehicle>(call.reg(s0))->state);
         goto checkPlayer;
     }
-    call.leave(v0, call.read<uint8_t>((call.reg(s1) + 0xe)));
+    call.leave(v0, as<HierCsPool>(call.reg(s1))->u_e);
     if (call.reg64(v0) == 0)
     {
         call.leave64(fp, call.read<uint64_t>(call.sp() + 0x100));
@@ -646,20 +650,20 @@ vertices:
     call.leave(s7, call.sp() + 0x50);
     call.leave(s4, call.sp() + 0x60);
 nextVertex:
-    f[1] = call.read<uint32_t>(call.reg(s2));
+    f[1] = as<GameData>(call.reg(s2) - 0x20fc4)->shadowVpCopy[5];
     call.move(a0, s5);
     call.move(a1, s7);
     call.move(a2, s4);
     call.write<uint32_t>(call.sp() + 0x50, f[1]);
-    f[0] = call.read<uint32_t>(call.reg(s2) + 4);
+    f[0] = as<GameData>(call.reg(s2) - 0x20fc4)->shadowVpCopy[6];
     call.write<uint32_t>(call.sp() + 0x54, f[0]);
-    f[1] = call.read<uint32_t>(call.reg(s2) + 8);
+    f[1] = as<GameData>(call.reg(s2) - 0x20fc4)->shadowVpCopy[7];
     call.write<uint32_t>(call.sp() + 0x58, f[1]);
     if (call.callGuest(8, kTransform1da298, kAfterTransform)) return;
 afterTransform:
-    f[3] = call.read<uint32_t>(call.reg(s0) + 0x1d0);
-    f[4] = call.read<uint32_t>(call.reg(s0) + 0x1d4);
-    f[5] = call.read<uint32_t>(call.reg(s0) + 0x1d8);
+    f[3] = as<Vehicle>(call.reg(s0))->positionWord;
+    f[4] = as<Vehicle>(call.reg(s0))->positionWord4;
+    f[5] = as<Vehicle>(call.reg(s0))->positionWord8;
     f[0] = call.read<uint32_t>(call.sp() + 0x60);
     f[1] = call.read<uint32_t>(call.sp() + 0x64);
     f[2] = call.read<uint32_t>(call.sp() + 0x68);
@@ -715,11 +719,11 @@ storeVertex:
         goto nextVertex;
     }
 setCenter:
-    f[0] = call.read<uint32_t>(call.reg(s0) + 0x1d0);
+    f[0] = as<Vehicle>(call.reg(s0))->positionWord;
     as<hierobject>(call.reg(s6))->posX = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
-    f[1] = call.read<uint32_t>(call.reg(s0) + 0x1d4);
+    f[1] = as<Vehicle>(call.reg(s0))->positionWord4;
     as<hierobject>(call.reg(s6))->posY = std::bit_cast<float>(static_cast<uint32_t>(f[1]));
-    f[0] = call.read<uint32_t>(call.reg(s0) + 0x1d8);
+    f[0] = as<Vehicle>(call.reg(s0))->positionWord8;
     as<hierobject>(call.reg(s6))->posZ = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
     goto done;
 otherCarRecord:
@@ -740,10 +744,10 @@ afterMathfCopyMatrix:
 afterHdHatTest3:
     call.leave(at, 0x3f000000); // 0.5f
     f[2] = call.reg(at);
-    f[1] = call.read<uint32_t>(call.reg(s1) + 0x18);
+    f[1] = as<HierCsPool>(call.reg(s1))->u_10Word8;
     f[0] = bozo::fsub(ctx, f[0], f[2]);
     f[1] = bozo::fsub(ctx, f[1], f[0]);
-    call.write<uint32_t>(call.reg(s1) + 0x18, f[1]);
+    as<HierCsPool>(call.reg(s1))->u_10Word8 = f[1];
 done:
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0x110));
 noCs:

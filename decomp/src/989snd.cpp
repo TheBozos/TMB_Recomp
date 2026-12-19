@@ -1,6 +1,12 @@
 // TMB decompilation: 989snd, the straight-line routines (first written by tools/tmb_decomp_simple.py from the
 // lifted ones: reads and writes by name, the registers the original leaves at the end).
 #include "symbols.h"
+#include "records/GameBss.h"
+#include "records/GameData.h"
+#include <bit>
+using tmb::decomp::as;
+using tmb::decomp::records::GameBss;
+using tmb::decomp::records::GameData;
 #include "tmb/decomp/ps2float.h"
 #include "tmb/decomp/routine.h"
 #include "bozo/recomp.h"
@@ -999,7 +1005,7 @@ TMB_ROUTINE(0x1bc578, "snd_InitVAGStreamingEx", calls, none)
     call.move(s3, a2);
     call.move(s2, a1);
     call.move(s1, a0);
-    call.leave(v0, call.read<uint32_t>(call.reg(s4) + 0x6fc8)); // gStreamingInited
+    call.leave(v0, as<GameData>(call.reg(s4) - 0x24b300)->gStreamingInited); // gStreamingInited
     call.leave(s0, 1);
     if (call.reg(v0) == 1)
         goto done;
@@ -1007,7 +1013,7 @@ TMB_ROUTINE(0x1bc578, "snd_InitVAGStreamingEx", calls, none)
     if (call.callGuest(8, drac_kStreamSafeCdSync, kSynced))
         return;
 synced:
-    call.write<uint32_t>(call.reg(s4) + 0x6fc8, call.reg(s0)); // gStreamingInited
+    as<GameData>(call.reg(s4) - 0x24b300)->gStreamingInited = call.reg(s0); // gStreamingInited
     call.write<uint32_t>(call.sp(), call.reg(s1));
     call.write<uint32_t>(call.sp() + 4, call.reg(s2));
     call.write<uint32_t>(call.sp() + 8, call.reg(s3));
@@ -1661,24 +1667,24 @@ TMB_ROUTINE(0x1baca0, "snd_StartSoundSystem", calls, none)
     // gSndCommandReturnDef2;
     call.leave(t2, call.reg(t4) + 0x6ff0);
     // gReturnValuesPtr;
-    call.write<uint32_t>(call.reg(a0) + 0x6fe0, call.reg(v0));
+    as<GameData>(call.reg(a0) - 0x24b300)->gSndCommandBuffePtr[0] = call.reg(v0);
     // gSndCommandBuffePtr;
     call.leave(t3, call.reg(t5) + 0x6fe8);
     // gSndCommandReturnDefPtr;
     call.leave(v1, call.reg(s5) - 0x7e00);
     // gSndCommandBuffer2;
     call.leave(s0, 0x500000);
-    call.write<uint32_t>(call.reg(t4) + 0x6ff0, call.reg(a1));
+    as<GameData>(call.reg(t4) - 0x24b300)->gReturnValuesPtr[0] = call.reg(a1);
     // gReturnValuesPtr;
     call.leave(a0, 0);
-    call.write<uint32_t>(call.reg(t5) + 0x6fe8, call.reg(a3));
+    as<GameData>(call.reg(t5) - 0x24b300)->gSndCommandReturnDefPtr[0] = call.reg(a3);
     // gSndCommandReturnDefPtr;
     call.leave(s3, call.reg(s0) - 0x1690);
     // gSLClientData;
-    call.write<uint32_t>(call.reg(t1) + 4, call.reg(v1));
-    call.write<uint32_t>(call.reg(t2) + 4, call.reg(a2));
+    as<GameData>(call.reg(t1) - 0x2522e0)->gSndCommandBuffePtr[1] = call.reg(v1);
+    as<GameData>(call.reg(t2) - 0x2522f0)->gReturnValuesPtr[1] = call.reg(a2);
     call.leave(s2, 0x4f0000);
-    call.write<uint32_t>(call.reg(t3) + 4, call.reg(t0));
+    as<GameData>(call.reg(t3) - 0x2522e8)->gSndCommandReturnDefPtr[1] = call.reg(t0);
     call.leave(s1, 0x4f0000);
     if (call.callGuest(8, kLib225d80, kRpcReady)) return;
 rpcReady:
@@ -1711,7 +1717,7 @@ delay:
         if (call.checkpoint(32, kDelay)) return;
         goto delay;
     }
-    call.leave(v0, call.read<uint32_t>(call.reg(s3) + 0x24));
+    call.leave(v0, as<GameBss>(call.reg(s3) - 0x2970)->gSLClientData[9]);
     call.leave(a1, 0x120000);
     if (call.reg64(v0) == 0)
     {
@@ -1726,7 +1732,7 @@ sreg8Set:
     call.leave(a1, 0);
     if (call.callGuest(8, kSetSreg225668, kSreg9Set)) return;
 sreg9Set:
-    call.write<uint32_t>(call.reg(s4) + 0x71c0, 0);
+    as<GameData>(call.reg(s4) - 0x24b300)->gSndCommandBuffer1[0] = 0;
     call.leave(a0, 0);
     call.write<uint32_t>(call.reg(s5) - 0x7e00, 0);
     call.leave(a1, 0);
@@ -1783,7 +1789,7 @@ TMB_ROUTINE(0x1bae00, "snd_FlushSoundCommands", calls, none)
     }
     call.open64(0x70, {{s4, 0x40}, {ra, 0x60}, {s5, 0x50}, {s3, 0x30}, {s2, 0x20}, {s1, 0x10}});
     call.leave(s4, 0x480000);
-    call.leave(v0, call.read<uint32_t>(call.reg(s4) + 0x6fc0));
+    call.leave(v0, as<GameData>(call.reg(s4) - 0x24b300)->gCommBusy);
     // gCommBusy;
     call.write<uint64_t>(call.sp(), call.reg64(s0));
     if (call.reg64(v0) == 0)
@@ -1793,7 +1799,7 @@ returnsChecked:
     call.leave(s1, 0x480000);
     if (call.reg64(v0) == 0)
         goto idle;
-    call.leave(v0, call.read<uint32_t>(call.reg(s1) + 0x6fd8));
+    call.leave(v0, as<GameData>(call.reg(s1) - 0x24b300)->gLoadingFromFS);
     call.leave(s0, 0x480000);
     if (call.reg64(v0) == 0)
         goto commands;
@@ -1816,7 +1822,7 @@ loadCallbackDone:
 commands:
     call.leave(v1, 0x480000);
     call.leave(s3, 0x480000);
-    call.leave(v0, call.read<uint32_t>(call.reg(v1) + 0x6ff8));
+    call.leave(v0, as<GameData>(call.reg(v1) - 0x24b300)->gCommandFillBuffer);
     // gCommandFillBuffer;
     call.leave(a0, call.reg(s3) + 0x6fe0);
     // gSndCommandBuffePtr;
@@ -1824,7 +1830,7 @@ commands:
     call.leave(v0, 0 < call.reg64(v0));
     call.leave(s1, call.reg(v0) << 2);
     call.leave(a0, call.reg(s1) + call.reg(a0));
-    call.leave(v0, call.read<uint32_t>(call.reg(a0)));
+    call.leave(v0, as<GameData>(call.reg(a0) - 0x2522e0)->gSndCommandBuffePtr[0]);
     call.leave(v1, call.read<uint32_t>(call.reg(v0)));
     call.leave(s0, 0);
     if (static_cast<int64_t>(call.reg64(v1)) <= 0)
@@ -1837,7 +1843,7 @@ command:
     call.move(t0, s1);
     call.leave(v0, call.reg(t0) + call.reg(v0));
     call.leave(a0, call.reg(s0) << 4);
-    call.leave(v1, call.read<uint32_t>(call.reg(v0)));
+    call.leave(v1, as<GameData>(call.reg(v0) - 0x2522e8)->gSndCommandReturnDefPtr[0]);
     call.leave(a0, call.reg(a0) + call.reg(v1));
     call.leave(a3, call.read<uint32_t>(call.reg(a0)));
     call.leave(v0, 0x480000);
@@ -1847,7 +1853,7 @@ command:
     call.leave(v0, call.reg(v0) + 0x6ff0);
     call.leave64(a1, call.read<uint64_t>(call.reg(a0) + 8));
     call.leave(v0, call.reg(t0) + call.reg(v0));
-    call.leave(v1, call.read<uint32_t>(call.reg(v0)));
+    call.leave(v1, as<GameData>(call.reg(v0) - 0x2522f0)->gReturnValuesPtr[0]);
     call.leave(a2, call.reg(a2) + call.reg(v1));
     {
         const uint32_t target = call.reg(a3);
@@ -1858,7 +1864,7 @@ commandCallbackDone:
     call.leave(v0, call.reg(s3) + 0x6fe0);
     call.leave(s0, call.reg(s0) + 1);
     call.leave(v0, call.reg(s1) + call.reg(v0));
-    call.leave(a0, call.read<uint32_t>(call.reg(v0)));
+    call.leave(a0, as<GameData>(call.reg(v0) - 0x2522e0)->gSndCommandBuffePtr[0]);
     call.leave(v1, call.read<uint32_t>(call.reg(a0)));
     call.leave(v1, static_cast<int64_t>(call.reg64(s0)) < static_cast<int64_t>(call.reg64(v1)));
     call.leave(v0, call.reg(s2) + 0x6fe8);
@@ -1867,21 +1873,21 @@ commandCallbackDone:
         if (call.checkpoint(32, kCommand)) return;
         goto command;
     }
-    call.leave(v0, call.read<uint32_t>(call.reg(s4) + 0x6fc0));
+    call.leave(v0, as<GameData>(call.reg(s4) - 0x24b300)->gCommBusy);
     goto checkSend;
 idle:
     call.leave(s5, 0x480000);
 checkBusy:
-    call.leave(v0, call.read<uint32_t>(call.reg(s4) + 0x6fc0));
+    call.leave(v0, as<GameData>(call.reg(s4) - 0x24b300)->gCommBusy);
 checkSend:
     {
         const bool c = call.reg64(v0) != 0;
-        call.leave(v0, call.read<uint32_t>(call.reg(s5) + 0x6fd0));
+        call.leave(v0, as<GameData>(call.reg(s5) - 0x24b300)->gSSRead);
         if (c)
             goto checkStream;
     }
     call.leave(s0, 0x480000);
-    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x7014));
+    call.leave(v0, as<GameData>(call.reg(s0) - 0x24b300)->gLoadAwaits);
     // gLoadAwaits;
     call.leave(a0, 0x480000);
     if (call.reg64(v0) == 0)
@@ -1892,27 +1898,27 @@ loadSent:
     goto batchSent;
 sendBatch:
     call.leave(v1, 0x480000);
-    call.leave(v0, call.read<uint32_t>(call.reg(a0) + 0x6ff8));
+    call.leave(v0, as<GameData>(call.reg(a0) - 0x24b300)->gCommandFillBuffer);
     call.leave(v1, call.reg(v1) + 0x6fe0);
     // gSndCommandBuffePtr;
     call.leave(v0, call.reg(v0) << 2);
     call.leave(v0, call.reg(v0) + call.reg(v1));
-    call.leave(a0, call.read<uint32_t>(call.reg(v0)));
+    call.leave(a0, as<GameData>(call.reg(v0) - 0x2522e0)->gSndCommandBuffePtr[0]);
     call.leave(v1, call.read<uint32_t>(call.reg(a0)));
     call.leave(v0, 0x480000);
     if (call.reg64(v1) == 0)
         goto batchSent;
-    call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x6ffc));
-    call.leave(v0, call.read<uint32_t>(call.reg(s5) + 0x6fd0));
+    call.leave(v1, as<GameData>(call.reg(v0) - 0x24b300)->gCaching);
+    call.leave(v0, as<GameData>(call.reg(s5) - 0x24b300)->gSSRead);
     if (call.reg64(v1) != 0)
         goto checkStream;
      if (call.callGuest(8, kSndSendCurrentBatch, kBatchSent)) return;
 batchSent:
-    call.leave(v0, call.read<uint32_t>(call.reg(s5) + 0x6fd0));
+    call.leave(v0, as<GameData>(call.reg(s5) - 0x24b300)->gSSRead);
 checkStream:
     {
         const bool c = call.reg64(v0) == 0;
-        call.leave(v0, call.read<uint32_t>(call.reg(s4) + 0x6fc0));
+        call.leave(v0, as<GameData>(call.reg(s4) - 0x24b300)->gCommBusy);
         if (c)
             goto done;
     }
@@ -2413,7 +2419,7 @@ TMB_ROUTINE(0x1bc188, "snd_SendIOPCommandNoWait", calls, none)
     call.move(s7, a0);
     call.move(s6, a3);
     call.leave(s5, 0);
-    call.leave(v0, call.read<uint32_t>(call.reg(s4) + 0x6ffc));
+    call.leave(v0, as<GameData>(call.reg(s4) - 0x24b300)->gCaching);
     // gCaching;
     call.move(s3, a1);
     call.write<uint32_t>(call.sp() + 0x10, call.reg(a2));
@@ -2421,7 +2427,7 @@ TMB_ROUTINE(0x1bc188, "snd_SendIOPCommandNoWait", calls, none)
     if (call.reg64(v0) != 0)
         goto queueCaching;
     call.leave(v0, 0x480000);
-    call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x6fc0));
+    call.leave(v1, as<GameData>(call.reg(v0) - 0x24b300)->gCommBusy);
     // gCommBusy;
     call.leave(s2, 0x480000);
     if (call.reg64(v1) != 0)
@@ -2429,7 +2435,7 @@ TMB_ROUTINE(0x1bc188, "snd_SendIOPCommandNoWait", calls, none)
     call.leave(s1, 0x480000);
     if (call.reg64(s3) != 0)
         goto queueArgs;
-    call.leave(v0, call.read<uint32_t>(call.reg(s2) + 0x6ff8));
+    call.leave(v0, as<GameData>(call.reg(s2) - 0x24b300)->gCommandFillBuffer);
     if (call.reg64(s6) != 0)
         goto queue;
     call.leave(s1, 0x480000);
@@ -2464,13 +2470,13 @@ queueCaching:
 queueBusy:
     call.leave(s1, 0x480000);
 queueArgs:
-    call.leave(v0, call.read<uint32_t>(call.reg(s2) + 0x6ff8));
+    call.leave(v0, as<GameData>(call.reg(s2) - 0x24b300)->gCommandFillBuffer);
 queue:
     call.leave(a0, call.reg(s1) + 0x6fe0);
     call.leave(a1, 0x80);
     call.leave(v0, call.reg(v0) << 2);
     call.leave(v0, call.reg(v0) + call.reg(a0));
-    call.leave(v1, call.read<uint32_t>(call.reg(v0)));
+    call.leave(v1, as<GameData>(call.reg(v0) - 0x2522e0)->gSndCommandBuffePtr[0]);
     call.leave(a0, call.read<uint32_t>(call.reg(v1)));
     call.leave(s0, 0);
     if (call.reg64(a0) != call.reg64(a1))
@@ -2533,11 +2539,11 @@ continuePrinted:
         goto fill;
     call.write<uint32_t>(call.reg(s4) + 0x6ffc, call.reg(v0));
 fill:
-    call.leave(v1, call.read<uint32_t>(call.reg(s2) + 0x6ff8));
+    call.leave(v1, as<GameData>(call.reg(s2) - 0x24b300)->gCommandFillBuffer);
     call.leave(v0, call.reg(s1) + 0x6fe0);
     call.leave(v1, call.reg(v1) << 2);
     call.leave(v1, call.reg(v1) + call.reg(v0));
-    call.leave(a0, call.read<uint32_t>(call.reg(v1)));
+    call.leave(a0, as<GameData>(call.reg(v1) - 0x2522e0)->gSndCommandBuffePtr[0]);
     call.leave(v0, call.read<uint32_t>(call.reg(a0)));
     call.leave(v0, call.reg(v0) << 5);
     call.leave(v0, call.reg(v0) + 4);
@@ -2559,7 +2565,7 @@ copyArg:
         goto copyArg;
     }
 returnDef:
-    call.leave(v1, call.read<uint32_t>(call.reg(s2) + 0x6ff8));
+    call.leave(v1, as<GameData>(call.reg(s2) - 0x24b300)->gCommandFillBuffer);
     call.leave(v0, call.reg(s1) + 0x6fe0);
     call.leave(a1, call.reg(fp) + 0x6fe8);
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0xb0));
@@ -2567,9 +2573,9 @@ returnDef:
     call.leave64(fp, call.read<uint64_t>(call.sp() + 0xa0));
     call.leave(v0, call.reg(v1) + call.reg(v0));
     call.leave64(s7, call.read<uint64_t>(call.sp() + 0x90));
-    call.leave(a0, call.read<uint32_t>(call.reg(v0)));
+    call.leave(a0, as<GameData>(call.reg(v0) - 0x2522e0)->gSndCommandBuffePtr[0]);
     call.leave(v1, call.reg(v1) + call.reg(a1));
-    call.leave(a1, call.read<uint32_t>(call.reg(v1)));
+    call.leave(a1, as<GameData>(call.reg(v1) - 0x2522e8)->gSndCommandReturnDefPtr[0]);
     call.leave(v0, call.read<uint32_t>(call.reg(a0)));
     call.leave64(v1, call.read<uint64_t>(call.sp() + 0x18));
     call.leave(v0, call.reg(v0) << 4);
@@ -2642,7 +2648,7 @@ TMB_ROUTINE(0x1bc448, "snd_SendCurrentBatch", calls, none)
     }
     call.open64(0x70, {{s2, 0x30}, {s4, 0x50}, {s3, 0x40}, {s1, 0x20}, {s0, 0x10}, {ra, 0x60}});
     call.leave(s2, 0x480000);
-    call.leave(v0, call.read<uint32_t>(call.reg(s2) + 0x6ff8));
+    call.leave(v0, as<GameData>(call.reg(s2) - 0x24b300)->gCommandFillBuffer);
     // gCommandFillBuffer;
     call.leave(s4, 0x480000);
     call.leave(v1, call.reg(s4) + 0x6fe0);
@@ -2652,9 +2658,9 @@ TMB_ROUTINE(0x1bc448, "snd_SendCurrentBatch", calls, none)
     call.leave(s3, 0x480000);
     call.leave(a0, call.reg(s3) + 0x6ff0);
     // gReturnValuesPtr;
-    call.leave(a2, call.read<uint32_t>(call.reg(v1)));
+    call.leave(a2, as<GameData>(call.reg(v1) - 0x2522e0)->gSndCommandBuffePtr[0]);
     call.leave(v0, call.reg(v0) + call.reg(a0));
-    call.leave(a0, call.read<uint32_t>(call.reg(v0)));
+    call.leave(a0, as<GameData>(call.reg(v0) - 0x2522f0)->gReturnValuesPtr[0]);
     call.leave(a1, call.read<uint32_t>(call.reg(a2)));
     if (call.callGuest(8, kSndPrepareReturnBuffer, kPrepared)) return;
 prepared:
@@ -2679,7 +2685,7 @@ rpcChecked:
         if (call.checkpoint(32, kCollision)) return;
         goto collision;
     }
-    call.leave(v0, call.read<uint32_t>(call.reg(s2) + 0x6ff8));
+    call.leave(v0, as<GameData>(call.reg(s2) - 0x24b300)->gCommandFillBuffer);
     call.leave(s0, call.reg(s4) + 0x6fe0);
     call.leave(a2, call.reg(s3) + 0x6ff0);
     call.move(a0, s1);
@@ -2687,9 +2693,9 @@ rpcChecked:
     call.leave(a1, 0x4a);
     call.leave(v1, call.reg(v0) + call.reg(s0));
     call.leave(t3, 0);
-    call.leave(a3, call.read<uint32_t>(call.reg(v1)));
+    call.leave(a3, as<GameData>(call.reg(v1) - 0x2522e0)->gSndCommandBuffePtr[0]);
     call.leave(v0, call.reg(v0) + call.reg(a2));
-    call.leave(t1, call.read<uint32_t>(call.reg(v0)));
+    call.leave(t1, as<GameData>(call.reg(v0) - 0x2522f0)->gReturnValuesPtr[0]);
     call.leave(a2, 1);
     call.leave(t0, call.read<uint32_t>(call.reg(a3)));
     call.write<uint32_t>(call.sp(), 0);
@@ -2699,13 +2705,13 @@ rpcChecked:
     call.leave64(t0, call.reg64(t0) | 0x4ull);
     if (call.callGuest(8, kCallRpc, kSent)) return;
 sent:
-    call.leave(v1, call.read<uint32_t>(call.reg(s2) + 0x6ff8));
+    call.leave(v1, as<GameData>(call.reg(s2) - 0x24b300)->gCommandFillBuffer);
     call.leave64(v1, call.reg64(v1) ^ 0x1ull);
     call.leave(v1, 0 < call.reg64(v1));
     call.leave(v0, call.reg(v1) << 2);
-    call.write<uint32_t>(call.reg(s2) + 0x6ff8, call.reg(v1));
+    as<GameData>(call.reg(s2) - 0x24b300)->gCommandFillBuffer = call.reg(v1);
     call.leave(v0, call.reg(v0) + call.reg(s0));
-    call.leave(v1, call.read<uint32_t>(call.reg(v0)));
+    call.leave(v1, as<GameData>(call.reg(v0) - 0x2522e0)->gSndCommandBuffePtr[0]);
     call.write<uint32_t>(call.reg(v1), 0);
     return finish();
 }
@@ -2840,7 +2846,7 @@ TMB_ROUTINE(0x1bca70, "snd_StreamSafeCdSync", calls, none)
     }
     call.open64(0x30, {{s0, 0}, {ra, 0x20}});
     call.leave(v1, 0x480000);
-    call.leave(v0, call.read<uint32_t>(call.reg(v1) + 0x6fc8));
+    call.leave(v0, as<GameData>(call.reg(v1) - 0x24b300)->gStreamingInited);
     // gStreamingInited;
     call.move(s0, a0);
     call.write<uint64_t>(call.sp() + 0x10, call.reg64(s1));
@@ -2857,7 +2863,7 @@ streaming:
 polled:
     call.leave(v0, call.reg64(v0) < 0x1ull);
     call.leave(v1, 1);
-    call.write<uint32_t>(call.reg(s1) + 0x6fd4, call.reg(v0));
+    as<GameData>(call.reg(s1) - 0x24b300)->gSSReadDone = call.reg(v0);
     if (call.reg64(v0) == call.reg64(v1))
         goto finished;
     if (call.reg64(s0) != call.reg64(v1))
@@ -2981,13 +2987,13 @@ copyArg:
     call.leave(a1, call.read<uint32_t>(call.reg(a0)));
     call.leave(v0, call.reg(v0) + call.reg(v1));
     call.leave(v1, static_cast<int64_t>(call.reg64(a3)) < static_cast<int64_t>(call.reg64(s0)));
-    call.write<uint32_t>(call.reg(v0), call.reg(a1));
+    as<GameData>(call.reg(v0) - 0x252380)->gSyncSendBuffer[0] = call.reg(a1);
     if (call.reg64(v1) != 0)
     {
         if (call.checkpoint(32, kCopyArg)) return;
         goto copyArg;
     }
-    call.leave(v0, call.read<uint32_t>(call.reg(s1) + 0x6fc0)); // gCommBusy
+    call.leave(v0, as<GameData>(call.reg(s1) - 0x24b300)->gCommBusy); // gCommBusy
     goto busy;
 noArgs:
     call.leave(s1, 0x480000);
@@ -3002,7 +3008,7 @@ busyFlushed:
     call.leave(a0, 0);
     if (call.callGuest(8, kFlushCache, kBusyCheck)) return;
 busyCheck:
-    call.leave(v0, call.read<uint32_t>(call.reg(s1) + 0x6fc0));
+    call.leave(v0, as<GameData>(call.reg(s1) - 0x24b300)->gCommBusy);
 busy:
     call.leave(a0, call.reg(s4) + 0x7040);
     if (call.reg64(v0) != 0)
@@ -3063,7 +3069,7 @@ waitReturns:
 returnsChecked:
     {
         const bool c = call.reg64(v0) == 0;
-        call.leave(v0, call.read<uint32_t>(call.reg(s5) + 0x6ff8));
+        call.leave(v0, as<GameData>(call.reg(s5) - 0x24b300)->gCommandFillBuffer);
         if (c)
         {
             if (call.checkpoint(32, kWaitReturns)) return;
@@ -3073,9 +3079,9 @@ returnsChecked:
     call.leave(a0, call.reg(s6) + 0x6fe0);
     call.leave(v1, call.reg(s4) + 0x7040);
     call.leave(v0, call.reg(v0) << 2);
-    call.leave(s0, call.read<uint32_t>(call.reg(v1) + 4));
+    call.leave(s0, as<GameData>(call.reg(v1) - 0x252340)->gSyncBuffer[1]);
     call.leave(v0, call.reg(v0) + call.reg(a0));
-    call.leave(v1, call.read<uint32_t>(call.reg(v0)));
+    call.leave(v1, as<GameData>(call.reg(v0) - 0x2522e0)->gSndCommandBuffePtr[0]);
     call.leave(a0, call.read<uint32_t>(call.reg(v1)));
     call.leave(v0, 0x480000);
     if (call.reg64(a0) == 0)

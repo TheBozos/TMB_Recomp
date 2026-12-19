@@ -22,3 +22,6 @@ instances 3fdef0 90 96
 88 uint64_t behaviorUpdate GCC 2 pointer to member: delta +0x88, virtual index +0x8a, function/vtable offset +0x8c (behaviorUpdate)
 # stateAnim[5] at +0x80: animation of state 0 (behaviour inits; setState, getAnimForState index this + 0x80 + state)
 array 80 uint8_t stateAnim 5
+view 88 int16_t behaviorUpdateHalf its bytes +0..+1 read alone
+view 8a int16_t behaviorUpdateHalf2 its bytes +2..+3 read alone
+view 8c uint32_t behaviorUpdateWord4 its bytes +4..+7 read alone

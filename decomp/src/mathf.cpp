@@ -2,6 +2,10 @@
 // from the lifted ones: reads and writes by name, the registers the original leaves at the end) and the matrix loops
 // (written by hand: their state stays in the registers the original keeps it in, since a stop resumes there).
 #include "symbols.h"
+#include "records/GameConst.h"
+#include "records/GameData.h"
+using tmb::decomp::records::GameConst;
+using tmb::decomp::records::GameData;
 #include "records/Matrix4.h"
 #include <bit>
 using tmb::decomp::as;
@@ -402,7 +406,7 @@ row:
     call.leave(v1, call.arg(1) + call.reg(v1));
     call.leave(a2, 3);
 column:
-    call.ctx->fu[0] = call.read<uint32_t>(call.reg(v1));
+    call.ctx->fu[0] = as<GameData>(call.reg(v1) - 0x2ab530)->worldToScreenMat[0];
     call.leave(a2, call.reg(a2) - 1);
     call.leave(v1, call.reg(v1) + 16);
     call.write<uint32_t>(call.reg(v0), call.ctx->fu[0]);
@@ -3014,7 +3018,7 @@ TMB_ROUTINE(0x1dbef0, "mathfMatrixFromNormal__FPA3_fP8_fvector", calls, none)
     else
         return;
     const uint32_t m = call.reg(s0), n = call.reg(s1);
-    f[0] = call.read<uint32_t>(call.reg(28) + 0xffffb804u); // 0x4fa674
+    f[0] = as<GameConst>(call.reg(28) + 0xfffe5910)->EXCEPTION_TABLE_4f6e14[3608]; // 0x4fa674
     bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[3]));
     if (bozo::fcond(ctx))
     {
@@ -3564,8 +3568,8 @@ projectionUnit:
     call.leave(at, 0x3f800000); // 1.0f
     f[2] = call.reg(at);
     f[25] = bozo::fmul(ctx, f[25], f[0]);
-    call.write<uint32_t>(call.reg(s0) + 0x3c, 0);
-    call.write<uint32_t>(call.reg(s0) + 0x38, f[2]);
+    as<GameData>(call.reg(s0) - 0x2ab130)->viewClipMats[15] = 0;
+    as<GameData>(call.reg(s0) - 0x2ab130)->viewClipMats[14] = f[2];
     f[0] = bozo::fadd(ctx, f[31], f[31]);
     f[24] = bozo::fdiv(ctx, f[24], f[1]);
     call.move(a0, s1);
@@ -3575,30 +3579,30 @@ projectionUnit:
     f[0] = bozo::fdiv(ctx, f[26], f[0]);
     f[20] = bozo::fmul(ctx, f[20], f[1]);
     f[23] = bozo::fdiv(ctx, f[23], f[27]);
-    call.write<uint32_t>(call.reg(s0) + 0x28, f[24]);
+    as<GameData>(call.reg(s0) - 0x2ab130)->viewClipMats[10] = f[24];
     f[31] = bozo::fdiv(ctx, f[20], f[27]);
-    call.write<uint32_t>(call.reg(s0) + 0x2c, f[25]);
-    call.write<uint32_t>(call.reg(s0) + 0x14, f[0]);
-    call.write<uint32_t>(call.reg(s0), f[0]);
+    as<GameData>(call.reg(s0) - 0x2ab130)->viewClipMats[11] = f[25];
+    as<GameData>(call.reg(s0) - 0x2ab130)->viewClipMats[5] = f[0];
+    as<GameData>(call.reg(s0) - 0x2ab130)->viewClipMats[0] = f[0];
     if (call.callGuest(8, kMathfUnitMatrix, kClipUnit)) return;
 clipUnit:
     f[23] = bozo::fadd(ctx, f[23], f[23]);
     call.leave(at, 0x3f800000); // 1.0f
     f[2] = call.reg(at);
     f[0] = bozo::fadd(ctx, f[31], f[31]);
-    call.write<uint32_t>(call.reg(s1) + 0x28, f[24]);
-    call.write<uint32_t>(call.reg(s1) + 0x2c, f[25]);
-    call.write<uint32_t>(call.reg(s1) + 0x38, f[2]);
+    as<GameData>(call.reg(s1) - 0x2ab230)->viewFovMats[10] = f[24];
+    as<GameData>(call.reg(s1) - 0x2ab230)->viewFovMats[11] = f[25];
+    as<GameData>(call.reg(s1) - 0x2ab230)->viewFovMats[14] = f[2];
     f[0] = bozo::fdiv(ctx, f[26], f[0]);
-    call.write<uint32_t>(call.reg(s1) + 0x3c, 0);
+    as<GameData>(call.reg(s1) - 0x2ab230)->viewFovMats[15] = 0;
     f[26] = bozo::fdiv(ctx, f[26], f[23]);
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0xd0));
     call.leave64(s3, call.read<uint64_t>(call.sp() + 0xc0));
     call.leave64(s2, call.read<uint64_t>(call.sp() + 0xb0));
     call.leave64(s0, call.read<uint64_t>(call.sp() + 0x90));
     f[31] = call.read<uint32_t>(call.sp() + 0x138);
-    call.write<uint32_t>(call.reg(s1), f[0]);
-    call.write<uint32_t>(call.reg(s1) + 0x14, f[26]);
+    as<GameData>(call.reg(s1) - 0x2ab230)->viewFovMats[0] = f[0];
+    as<GameData>(call.reg(s1) - 0x2ab230)->viewFovMats[5] = f[26];
     call.leave64(s1, call.read<uint64_t>(call.sp() + 0xa0));
     f[30] = call.read<uint32_t>(call.sp() + 0x130);
     f[29] = call.read<uint32_t>(call.sp() + 0x128);

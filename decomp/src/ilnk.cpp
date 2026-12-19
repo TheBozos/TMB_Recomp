@@ -1,6 +1,10 @@
 // TMB decompilation: ilnk, the straight-line routines (first written by tools/tmb_decomp_simple.py from the
 // lifted ones: reads and writes by name, the registers the original leaves at the end).
 #include "symbols.h"
+#include "records/GameBss.h"
+#include <bit>
+using tmb::decomp::as;
+using tmb::decomp::records::GameBss;
 #include "tmb/decomp/ps2float.h"
 #include "tmb/decomp/routine.h"
 #include "bozo/recomp.h"
@@ -234,11 +238,11 @@ TMB_ROUTINE(0x1d6aa8, "ilnkListFill__FP9_ilnklistiPib", calls, none)
 nextNode:
     call.leave(v1, call.reg(t0) - 0x1);
     call.leave(v0, call.reg(t0) + 1);
-    call.write<uint32_t>(call.reg(a0) + 8, call.reg(v1));
+    as<GameBss>(call.reg(a0) - 0x246f80)->fxList[2] = call.reg(v1);
     call.move(t0, v0);
-    call.write<uint32_t>(call.reg(a0), call.reg(a3));
+    as<GameBss>(call.reg(a0) - 0x246f80)->fxList[0] = call.reg(a3);
     call.leave(v1, static_cast<int64_t>(call.reg64(t0)) < static_cast<int64_t>(call.reg64(a1)));
-    call.write<uint32_t>(call.reg(a0) + 4, call.reg(v0));
+    as<GameBss>(call.reg(a0) - 0x246f80)->fxList[1] = call.reg(v0);
     call.leave(a0, call.reg(a0) + 0xc);
     if (call.reg64(v1) != 0)
     {
@@ -248,9 +252,9 @@ nextNode:
 lastNode:
     call.leave(v1, call.reg(t0) - 0x1);
     call.leave(v0, 0xffffffff);
-    call.write<uint32_t>(call.reg(a0) + 4, call.reg(v0));
-    call.write<uint32_t>(call.reg(a0), call.reg(a3));
-    call.write<uint32_t>(call.reg(a0) + 8, call.reg(v1));
+    as<GameBss>(call.reg(a0) - 0x247274)->fxList[190] = call.reg(v0);
+    as<GameBss>(call.reg(a0) - 0x247274)->fxList[189] = call.reg(a3);
+    as<GameBss>(call.reg(a0) - 0x247274)->fxList[191] = call.reg(v1);
     call.write<uint32_t>(call.reg(a2), call.reg(t0));
     return;
 }

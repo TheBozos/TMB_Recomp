@@ -1,0 +1,3 @@
+# GSndCommandReturnDef1: the game's gSndCommandReturnDef1 (0x800 bytes each); its fields from the census.
+size 800
+starts 489208

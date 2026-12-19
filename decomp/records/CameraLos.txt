@@ -8,3 +8,11 @@ instances 3a4a80 c80 4
 28 uint64_t result28 Camera +0xe88: view 0 LOS result buffer (+0xe60), hdResult doubleword +0x28 (hdLosTest copies, hdTraverse)
 30 uint64_t result30 Camera +0xe90: view 0 LOS result buffer (+0xe60), hdResult doubleword +0x30 (hdLosTest copies, hdTraverse)
 38 uint64_t result38 Camera +0xe98: view 0 LOS result buffer (+0xe60), hdResult doubleword +0x38 (hdLosTest copies, hdTraverse)
+view 0 uint32_t result00Word its bytes +0..+3 read alone
+view 4 uint32_t result00Word4 its bytes +4..+7 read alone
+view 8 uint32_t result08Word its bytes +0..+3 read alone
+view 24 uint32_t result20Word4 its bytes +4..+7 read alone
+view 2c uint16_t result28Half4 its bytes +4..+5 read alone
+view 2e uint16_t result28Half6 its bytes +6..+7 read alone
+view 30 uint8_t result30Byte its bytes +0..+0 read alone
+view 33 uint8_t result30Byte3 its bytes +3..+3 read alone

@@ -1,0 +1,6 @@
+# TdCurStack: the game's tdCurStack (0x30 bytes each); its fields from the census.
+size 30
+starts 7484c0
+view 0 float u_0Word its bytes +0..+3 read alone
+view 4 float u_0Word4 its bytes +4..+7 read alone
+view 8 float u_0Word8 its bytes +8..+11 read alone

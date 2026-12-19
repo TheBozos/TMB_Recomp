@@ -42,7 +42,7 @@ namespace tmb::decomp::records
         uint8_t tmpVec_801[64];                  // +0x200
         uint8_t args[324];                       // +0x240
         uint8_t g_oddOrEvenFrame[12];            // +0x384
-        uint8_t scale[16];                       // +0x390
+        uint32_t scale[4];                       // +0x390
         uint8_t hitDir[16];                      // +0x3a0
         uint8_t listFxHandles[64];               // +0x3b0
         uint8_t listCLUTstates[64];              // +0x3f0
@@ -354,7 +354,7 @@ namespace tmb::decomp::records
         uint8_t pad3[0x4];
         uint8_t ti14CorpseStrategy[12];          // +0x255a20
         uint8_t pad4[0x4];
-        uint8_t ti5reset[12];                    // +0x255a30
+        uint32_t ti5reset[3];                    // +0x255a30
         uint8_t pad5[0x4];
         uint8_t ti13bad_exception[12];           // +0x255a40
         uint8_t pad6[0x4];

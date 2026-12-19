@@ -1,6 +1,7 @@
 // TMB decompilation: drawc. Written by hand from the lifted routines; the rest stays lifted.
 #include "symbols.h"
 #include "tmb/decomp/routine.h"
+#include "records/GameData.h"
 #include "bozo/recomp.h"
 #include "tmb/decomp/lifted.h"
 
@@ -8,6 +9,8 @@
 
 namespace sym = tmb::decomp::symbols;
 using tmb::decomp::Call;
+using tmb::decomp::as;
+using tmb::decomp::records::GameData;
 
 // drawc: the VU0 side of the line and point drawing. A VU0 microprogram (started by vcallms) transforms a vertex
 // while the EE stores the previous one's results into the GS packet; each vcallms goes through the port's
@@ -429,6 +432,7 @@ unit:
     call.leave(a0, 0);
     if (call.callGuest(8, kViewGetWeTrans, kHaveTrans)) return;
 haveTrans:
+    // type: v0 FVector
     f[1] = call.read<uint32_t>(call.reg(v0));
     call.move(a0, s1);
     call.leave(at, 0x3f800000); // 1.0f
@@ -452,7 +456,7 @@ firstPoint:
     call.leaveCopy(a0, 0);
     tmb::decomp::lifted::st128(call, call.reg(s3), &call.ctx->r[a0]);
     call.leave64(v1, call.reg64(v1) | call.reg64(v0));
-    call.write<uint32_t>(call.reg(s3), call.reg(v1));
+    as<GameData>(call.reg(s3) - 0x259200)->drawGifBuf[0] = call.reg(v1);
     call.move(a0, last);
     call.move(s3, fp);
     tmb::decomp::lifted::ld128(call, call.reg(s7), &call.ctx->r[v0]);
@@ -642,6 +646,7 @@ unit:
     call.leave(a0, 0);
     if (call.callGuest(8, kViewGetWeTrans, kHaveTrans)) return;
 haveTrans:
+    // type: v0 FVector
     f[0] = call.read<uint32_t>(call.reg(v0));
     call.leave(at, 0x3f800000); // 1.0f
     f[2] = call.reg(at);
@@ -670,7 +675,7 @@ firstLine:
     tmb::decomp::lifted::st128(call, call.reg(s1), &call.ctx->r[v1]);
     call.leave64(v0, call.reg64(twoN) | call.reg64(v0));
     call.move(a0, last);
-    call.write<uint32_t>(call.reg(s1), call.reg(v0));
+    as<GameData>(call.reg(s1) - 0x25d200)->drawGifLineBuf[0] = call.reg(v0);
     call.move(s1, s6);
     tmb::decomp::lifted::ld128(call, call.reg(s5), &call.ctx->r[v0]);
     call.leave(a1, call.reg(s1) + 0x10);

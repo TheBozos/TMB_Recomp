@@ -3,6 +3,7 @@
 #include "smalldata.h"
 using tmb::decomp::sdata;
 #include "tmb/decomp/routine.h"
+#include "records/GameData.h"
 #include "records/LoopTank.h"
 #include "records/FVector.h"
 #include "bozo/recomp.h"
@@ -12,6 +13,7 @@ using tmb::decomp::sdata;
 
 namespace sym = tmb::decomp::symbols;
 using tmb::decomp::Call;
+using tmb::decomp::records::GameData;
 using tmb::decomp::records::LoopTank;
 using tmb::decomp::as;
 using tmb::decomp::records::FVector;
@@ -99,6 +101,7 @@ afterCsCreate:
     if (call.callGuest(8, kHierCsAddToCsList, kAfterHierCsAddToCsList)) return;
 afterHierCsAddToCsList:
     call.leave(v0, as<LoopTank>(call.reg(s2))->cs);
+    // type: v0 HierCsPool
     call.leave(a1, 0xb);
     call.leave(v1, as<LoopTank>(call.reg(s2))->hier);
     call.move(a2, s2);
@@ -108,10 +111,12 @@ afterHierCsAddToCsList:
     if (call.callGuest(8, kAdd, kAfterAdd)) return;
 afterAdd:
     call.leave(v1, as<LoopTank>(call.reg(s2))->cs);
+    // type: v1 HierCsPool
     call.leave(a0, 0xfffc0000);
     call.leave64(v0, call.reg64(v0) & 0x7ffull);
     call.leave64(a0, call.reg64(a0) | 0x7full);
     call.leave(a1, call.read<uint32_t>(call.reg(v1)));
+    // type: a1 hierhead
     call.leave(v0, call.reg(v0) << 7);
     call.leave(v1, call.read<uint32_t>(call.reg(a1)));
     call.leave64(v1, call.reg64(v1) & call.reg64(a0));
@@ -173,6 +178,7 @@ afterMathfSetFVector6:
     if (call.callGuest(8, kMathfRotMatrixRPH, kAfterMathfRotMatrixRPH)) return;
 afterMathfRotMatrixRPH:
     call.leave(v0, as<LoopTank>(call.reg(s2))->cs);
+    // type: v0 HierCsPool
     call.leave(v1, 1);
     call.leave(at, 0x41f00000); // 30.0f
     f[12] = call.reg(at);
@@ -181,9 +187,12 @@ afterMathfRotMatrixRPH:
     call.leave(at, 0x3f800000); // 1.0f
     f[13] = call.reg(at);
     call.leave(v0, as<LoopTank>(call.reg(s2))->cs);
+    // type: v0 HierCsPool
     call.write<uint8_t>(call.reg(v0) + 0xd, call.reg(v1));
     call.leave(a1, as<LoopTank>(call.reg(s2))->cs);
+    // type: a1 HierCsPool
     call.leave(v1, call.read<uint32_t>(call.reg(a1)));
+    // type: v1 hierhead
     call.leave(v0, call.read<uint32_t>(call.reg(v1)));
     as<LoopTank>(call.reg(s1) - 0x90)->body[0].frame = call.reg(a1);
     call.leave(v0, call.reg(v0) >> 7);
@@ -341,6 +350,7 @@ TMB_ROUTINE(0x1517a8, "update__8LoopTank", calls, none)
     if (call.reg64(v0) != 0)
         goto done;
     call.leave(v0, as<LoopTank>(call.reg(s2))->cs);
+    // type: v0 HierCsPool
     call.leave(v1, call.read<uint32_t>(call.reg(v0)));
     call.leave64(fp, call.read<uint64_t>(call.sp() + 0x230));
     if (call.reg64(v1) == 0)
@@ -697,9 +707,11 @@ nextSegment:
         goto segment;
     }
     call.leave(v1, as<LoopTank>(call.reg(s2))->cs);
+    // type: v1 HierCsPool
     call.leave(t0, 0);
     call.leave(a0, as<LoopTank>(call.reg(s2))->lightStep);
     call.leave(v0, call.read<uint32_t>(call.reg(v1)));
+    // type: v0 hierhead
     call.leave(a0, call.reg(a0) << 4);
     call.leave(a2, call.read<uint32_t>(call.sp() + 0x1ac));
     call.leave(a3, call.read<uint32_t>(call.reg(v0)));
@@ -738,6 +750,7 @@ afterIsInteractiveAVehicle:
     call.leave(a1, 3);
     call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(a0), call.reg(v1)));
     call.leave(v0, call.reg(v0) + call.reg(a0));
+    // type: v0 Vehicle
     call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x580));
     call.leave(v0, 0x4e0000);
     if (call.reg64(v1) != call.reg64(a1))
@@ -759,6 +772,7 @@ hit:
     call.leave(a0, sdata->game);
     if (call.callGuest(8, kInitTakeHitInfo, kAfterInitTakeHitInfo)) return;
 afterInitTakeHitInfo:
+    // type: v0 TheGame 0x150560
     call.leave(v1, as<LoopTank>(call.reg(s2))->lightStep);
     call.move(a1, s7);
     call.leave(t0, call.read<uint16_t>((call.sp() + 0x17c)));
@@ -908,9 +922,9 @@ afterApplyWorldImpulse2:
     call.write<uint32_t>(call.reg(v0) - 0x2da0, f[1]);
     // m_forcedVel;
     f[0] = as<LoopTank>(call.reg(s1) - 0x140)->body[0].velocityY;
-    call.write<uint32_t>(call.reg(v1) + 4, f[0]);
+    as<GameData>(call.reg(v1) - 0x8560)->m_forcedVel[1] = f[0];
     f[1] = as<LoopTank>(call.reg(s1) - 0x140)->body[0].velocityZ;
-    call.write<uint32_t>(call.reg(v1) + 8, f[1]);
+    as<GameData>(call.reg(v1) - 0x8560)->m_forcedVel[2] = f[1];
     return finish();
 }
 TMB_RESUMES(0x151e18, 0x151e68u, 0x151e88u, 0x151e98u, 0x151ec8u, 0x151ef0u);
@@ -961,6 +975,7 @@ TMB_ROUTINE(0x151f28, "killBall__8LoopTank", calls, none)
     call.write<uint32_t>(call.sp() + 0x30, f[20]);
     as<LoopTank>(call.reg(s1))->rolling = 0;
     call.leave(v0, as<LoopTank>(call.reg(s1))->cs);
+    // type: v0 HierCsPool
     f[20] = 0;
     call.write<uint8_t>(call.reg(v0) + 0xc, 0);
     f[13] = f[20];
@@ -1113,6 +1128,7 @@ afterIsInteractiveAVehicle1:
     call.leave(a1, 1);
     call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(v1), call.reg(a0)));
     call.leave(v0, call.reg(v0) + call.reg(v1));
+    // type: v0 Vehicle
     call.leave(v0, call.read<uint32_t>(call.reg(v0) + 0x580));
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0x60));
     if (call.reg64(v0) != call.reg64(a1))
@@ -1187,6 +1203,7 @@ afterIsInteractiveAVehicle2:
     call.leave(v0, 0x150000);
     call.leave64(v0, call.reg64(v0) | 0x560ull);
     call.leave(v0, call.reg(a1) + call.reg(v0));
+    // type: v0 TheGame 0x150560
     call.leave(v1, call.read<uint32_t>(call.reg(v0) + 8));
     call.leave(a0, sdata->interactives);
     if (call.reg64(v1) != 0)
@@ -1195,6 +1212,7 @@ afterIsInteractiveAVehicle2:
     call.leave(a0, 0x2d00);
     call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(v0), call.reg(a0)));
     call.leave(v0, call.reg(v1) + call.reg(a1));
+    // type: v0 Vehicle
     call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x580));
     call.leave(v1, call.reg(v1) - 0x1);
     call.leave(v1, call.reg64(v1) < 0x2ull);

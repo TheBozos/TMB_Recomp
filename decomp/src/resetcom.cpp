@@ -255,6 +255,7 @@ TMB_ROUTINE(0x1ec920, "write__8resetcomPc", calls, none)
     call.leave(at, 0x40000000); // 2.0f
     f[1] = call.reg(at);
     call.move(s2, a1);
+    // type: s2 ResetObj
     call.leave(a1, call.reg(s2) + 0xc);
     call.move(s0, a0);
     f[0] = call.read<uint32_t>(0x4fa7a8); // 1.2631e+09f
@@ -263,6 +264,7 @@ TMB_ROUTINE(0x1ec920, "write__8resetcomPc", calls, none)
     call.write<uint32_t>(call.reg(s2) + 4, f[1]);
     call.write<uint32_t>(call.reg(s2), f[0]);
     call.leave(v1, as<ResetCom>(call.reg(s0))->vtable);
+    // type: v1 Vt_reset
     call.write<uint32_t>(call.reg(s2) + 8, f[2]);
     as<ResetCom>(call.reg(s0))->version = f[1];
     call.leave(v0, call.read<uint32_t>(call.reg(v1) + 0xc));
@@ -478,6 +480,7 @@ copyHoser:
     }
      if (call.callGuest(8, kHoserGetHoserInfo, kAfterHoserGetHoserInfo2)) return;
 afterHoserGetHoserInfo2:
+    // type: v0 HoserInfo
     call.leave(v1, call.read<uint32_t>(call.reg(v0) + 4));
     call.leave(a1, 0x1750);
     if (call.reg64(v1) != 0)
@@ -575,6 +578,7 @@ TMB_ROUTINE(0x1ecbb0, "read__8resetcomPc", calls, none)
     if (!bozo::fcond(ctx))
         goto isVersion2;
     call.leave(v1, as<ResetCom>(call.reg(s1))->vtable);
+    // type: v1 Vt_reset
     call.leave64(a0, static_cast<uint64_t>(static_cast<int16_t>(call.read<uint16_t>(call.reg(v1) + 0x18))));
     call.leave(v0, call.read<uint32_t>(call.reg(v1) + 0x1c));
     {
@@ -583,6 +587,7 @@ TMB_ROUTINE(0x1ecbb0, "read__8resetcomPc", calls, none)
         if (call.callGuest(8, target, 0x1ecc4c)) return;
     }
 afterOldStyleRead:
+    // type: s2 ResetObj
     f[12] = call.read<uint32_t>(call.reg(s2) + 4);
     goto report;
 below1:

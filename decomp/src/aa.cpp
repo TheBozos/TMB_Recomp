@@ -119,6 +119,9 @@ TMB_ROUTINE(0x1bd330, "setEnlarge__12MotionBlurAAfi", calls, none)
     call.leave(s0, static_cast<uint32_t>(static_cast<int32_t>(call.reg(s0)) >> 16));
     if (call.callGuest(8, kViewGetDef, kAfterViewGetDef)) return;
 afterViewGetDef:
+    // type: s2 MotionBlurPacket
+    // type: s1 MotionBlurPacket
+    // type: v0 ViewportDef
     call.leave(v1, call.read<uint16_t>((call.reg(v0) + 0xc)));
     call.leave(a1, 0 - call.reg(s0));
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0x30));
@@ -345,6 +348,7 @@ viewLoop:
     call.leave(packet0, call.reg(packet0) + call.reg(v0));
     if (call.callGuest(8, kViewGetDef, kHaveDef)) return;
 haveDef:
+    // type: v0 ViewportDef
     call.leave(a0, as<ViewDefRec>(call.reg(v0) + 0x8)->highHalf);
     call.leaveCopy(a2, 0);
     call.leave(a1, call.read<uint16_t>((call.reg(v0) + 8)));
@@ -424,16 +428,19 @@ haveDef:
     call.leave(a0, 0x80);
     as<Fb1Packet>(call.reg(packet0) + 0x28)->test = call.reg64(t7);
     call.leave(a1, call.reg(packet0) + 0xa0);
+    // type: a1 MotionBlurPacket 0xa0
     as<Fb1Packet>(call.reg(packet1))->tex0Reg = call.reg64(a3);
     call.leave(v1, call.reg(packet1) + 0xa0);
     as<Fb1Packet>(call.reg(packet1))->tex1 = call.reg64(t0);
     call.leave(s4, call.reg(packet1) + 0xc0);
     as<Fb1Packet>(call.reg(packet1))->tex1Reg = call.reg64(t2);
     call.leave(t0, call.reg(packet0) + 0xc0);
+    // type: t0 MotionBlurPacket 0xc0
     as<Fb1Packet>(call.reg(packet1))->test = 0;
     call.leave(a3, 0x2710);
     as<Fb1Packet>(call.reg(packet0) - 0x30)->pabe = 0;
     call.leave(s5, call.reg(packet0) + 0xe0);
+    // type: s5 MotionBlurPacket 0xe0
     as<Fb1Packet>(call.reg(packet1))->testReg = call.reg64(t6);
     call.leave(t2, call.reg(packet1) + 0xe0);
     as<Fb1Packet>(call.reg(packet1))->alpha = call.reg64(t1);

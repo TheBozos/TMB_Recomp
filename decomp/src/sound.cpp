@@ -51,6 +51,7 @@ using tmb::decomp::records::Vehicle;
 #include "smalldata.h"
 using tmb::decomp::sdata;
 #include "tmb/decomp/routine.h"
+#include "records/GameData.h"
 #include "records/WreckingBallSound.h"
 #include "records/WeaponSound.h"
 #include "records/TransformerSound.h"
@@ -86,6 +87,7 @@ using tmb::decomp::sdata;
 
 namespace sym = tmb::decomp::symbols;
 using tmb::decomp::Call;
+using tmb::decomp::records::GameData;
 using tmb::decomp::records::WreckingBallSound;
 using tmb::decomp::records::WeaponSound;
 using tmb::decomp::records::TransformerSound;
@@ -3448,7 +3450,7 @@ TMB_ROUTINE(0x17d788, "playGasCanDropDetonationSound__FP8_fvector", calls, none)
         [[fallthrough]];
     case kFirst:
         call.leave(a1, 0x49);
-        if (soundK_play(call, 0, call.read<uint32_t>(call.reg(s0) + 0x60d0), kSecond))
+        if (soundK_play(call, 0, as<GameData>(call.reg(s0) - 0x24b300)->gGeneralBank[0], kSecond))
             return;
         break;
     case kSecond:
@@ -5553,7 +5555,7 @@ TMB_ROUTINE(0x1860b0, "playExpodyLightPoleSound__FP8_fvector", calls, none)
             return;
         [[fallthrough]];
     case kSecond:
-        drab_mixedArgs(call, call.read<uint32_t>(call.reg(s1) + 0x60d0), 0x44);
+        drab_mixedArgs(call, as<GameData>(call.reg(s1) - 0x24b300)->gGeneralBank[0], 0x44);
         if (call.callGuest(8, drab_kPlayA, kThird))
             return;
         break;
@@ -8287,7 +8289,7 @@ play:
     if (static_cast<int64_t>(call.reg64(a2)) <= 0)
         goto played;
     call.leave(a3, call.read<uint32_t>(call.sp() + 4));
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x60e0));
+    call.leave(a0, as<GameData>(call.reg(v0) - 0x24b300)->gGeneralBank[4]);
     call.leave(a1, 0x18);
     call.leave(t0, 0);
     call.leave(t1, 0);
@@ -8701,7 +8703,7 @@ mix:
 mixed:
     call.leave(v0, 0x480000);
     call.leave(a2, call.read<uint32_t>(call.sp() + 0x10));
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x60d0));
+    call.leave(a0, as<GameData>(call.reg(v0) - 0x24b300)->gGeneralBank[0]);
     // gGeneralBank;
     call.leave(a1, 0x41);
     call.leave(a3, call.read<uint32_t>(call.sp() + 0x14));
@@ -8978,7 +8980,7 @@ above1a90:
 general:
     call.leave(v0, 0x480000);
     call.leave(a3, call.read<uint32_t>(call.sp() + 4));
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x60e0));
+    call.leave(a0, as<GameData>(call.reg(v0) - 0x24b300)->gGeneralBank[4]);
     // gGeneralBank+0x10;
     call.leave(a1, 0x17);
     goto play;
@@ -9401,7 +9403,7 @@ startPanned:
     call.leave(t3, call.reg(s2) + 0x24);
     as<LauncherSound>(call.reg(s2))->overchargeLoop = call.reg(v0);
     call.leave(t2, 0x180000);
-    call.leave(a0, call.read<uint32_t>(call.reg(v1) + 0x6130));
+    call.leave(a0, as<GameData>(call.reg(v1) - 0x24b300)->gSpWeaponBanks[0]);
     // gSpWeaponBanks;
     call.leave(t2, call.reg(t2) + 0x69d0);
     call.leave(a1, 0xa);
@@ -9422,7 +9424,7 @@ notStart:
     if (call.callGuest(8, kCalcCheapDualMonoMixPan, kEndPanned)) return;
 endPanned:
     call.leave(v1, 0x480000);
-    call.leave(a0, call.read<uint32_t>(call.reg(v1) + 0x6130));
+    call.leave(a0, as<GameData>(call.reg(v1) - 0x24b300)->gSpWeaponBanks[0]);
     // gSpWeaponBanks;
     call.move(a3, v0);
     call.leave(a1, 0xc);
@@ -9666,7 +9668,7 @@ skidKind:
     if (call.callGuest(8, kMathfRand, kAfterMathfRand)) return;
 afterMathfRand:
     call.leave(t2, 0x180000);
-    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x10));
+    call.leave(a0, as<GameData>(call.reg(s0) - 0x2513d0)->gGeneralBank[4]);
     call.leave(a1, call.reg(v0) + 1);
     call.move(a2, s2);
     call.move(a3, s3);
@@ -9784,7 +9786,7 @@ afterCalcDualMonoMixVolPan:
     as<LauncherSound>(call.reg(s2))->shockwaveA0 = call.reg(s1);
     call.leave(s0, 0x180000);
     call.leave(s0, call.reg(s0) + 0x69d0);
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x6164));
+    call.leave(a0, as<GameData>(call.reg(v0) - 0x24b300)->gSpWeaponBanks[13]);
     // gSpWeaponBanks+0x34;
     call.leave(a2, call.read<uint32_t>(call.sp()));
     call.leave(a1, 7);
@@ -9798,7 +9800,7 @@ firstWaveStarted:
     call.leave(v0, 0x480000);
     as<LauncherSound>(call.reg(s2))->shockwaveA1 = call.reg(s1);
     call.move(t2, s0);
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x60d0));
+    call.leave(a0, as<GameData>(call.reg(v0) - 0x24b300)->gGeneralBank[0]);
     // gGeneralBank;
     call.leave(a1, 0x4c);
     call.leave(a2, call.read<uint32_t>(call.sp()));
@@ -9822,7 +9824,7 @@ secondPair:
     as<LauncherSound>(call.reg(s2))->shockwaveB0 = call.reg(s1);
     call.leave(s0, 0x180000);
     call.leave(s0, call.reg(s0) + 0x69d0);
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x6164));
+    call.leave(a0, as<GameData>(call.reg(v0) - 0x24b300)->gSpWeaponBanks[13]);
     // gSpWeaponBanks+0x34;
     call.leave(a2, call.read<uint32_t>(call.sp()));
     call.leave(a1, 7);
@@ -9836,7 +9838,7 @@ secondWaveStarted:
     call.leave(v0, 0x480000);
     as<LauncherSound>(call.reg(s2))->shockwaveB1 = call.reg(s1);
     call.move(t2, s0);
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x60d0));
+    call.leave(a0, as<GameData>(call.reg(v0) - 0x24b300)->gGeneralBank[0]);
     // gGeneralBank;
     call.leave(a1, 0x4c);
     call.leave(a2, call.read<uint32_t>(call.sp()));
@@ -10895,7 +10897,7 @@ afterCalcDualMonoMixVolPan:
     if (call.reg64(s0) != 0)
         goto kindZero;
     call.leave(a3, call.read<uint32_t>(call.sp() + 4));
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x60d4));
+    call.leave(a0, as<GameData>(call.reg(v0) - 0x24b300)->gGeneralBank[1]);
     call.leave(a1, 4);
     call.leave(a2, 0x400);
     call.leave(t0, 0);
@@ -10915,7 +10917,7 @@ kindZero:
     call.leave(a3, call.read<uint32_t>(call.sp() + 4));
     call.leave(v0, call.reg(s2) + 0x60d0);
     call.leave(a2, call.read<uint32_t>(call.sp()));
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 4));
+    call.leave(a0, as<GameData>(call.reg(v0) - 0x2513d0)->gGeneralBank[1]);
     call.leave(a1, 1);
     call.leave(t0, 0);
     call.leave(t1, 0);
@@ -10927,7 +10929,7 @@ otherShot:
     call.leave(a3, call.read<uint32_t>(call.sp() + 4));
     call.leave(v0, call.reg(s2) + 0x60d0);
     call.leave(a2, call.read<uint32_t>(call.sp()));
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 4));
+    call.leave(a0, as<GameData>(call.reg(v0) - 0x2513d0)->gGeneralBank[1]);
     call.leave(a1, 0);
     call.leave(t0, 0);
     call.leave(t1, 0);
@@ -10970,7 +10972,7 @@ soundRolled:
     call.leave(a1, 0x7fff);
     if (call.callGuest(8, kMathfRand, kPitchRolled)) return;
 pitchRolled:
-    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 4));
+    call.leave(a0, as<GameData>(call.reg(s0) - 0x2513d0)->gGeneralBank[1]);
     call.move(a1, s1);
     call.move(a2, s2);
     call.move(a3, s3);
@@ -11993,7 +11995,7 @@ afterCalcDualMonoMixVolPan:
     call.leave(v0, 0xffff0000);
     call.leave(a3, call.read<uint32_t>(call.sp() + 4));
     call.leave64(v0, call.reg64(v0) | 0xffffull);
-    call.leave(a0, call.read<uint32_t>(call.reg(v1) + 0x60d8));
+    call.leave(a0, as<GameData>(call.reg(v1) - 0x24b300)->gGeneralBank[2]);
     call.leave(t2, 0x180000);
     as<HealthStandSound>(call.reg(s0))->chargeLoop = call.reg(v0);
     call.leave(t2, call.reg(t2) + 0x69d0);
@@ -12037,7 +12039,7 @@ pitched:
     call.leave64(v0, call.reg64(v0) | 0xffffull);
     call.leave(t2, 0x180000);
     call.leave(a2, call.read<uint32_t>(call.sp()));
-    call.leave(a0, call.read<uint32_t>(call.reg(v1) + 0x60d8));
+    call.leave(a0, as<GameData>(call.reg(v1) - 0x24b300)->gGeneralBank[2]);
     call.leave(t2, call.reg(t2) + 0x69d0);
     as<HealthStandSound>(call.reg(s0))->humLoop = call.reg(v0);
     call.leave(t3, call.reg(s0) + 4);
@@ -16711,7 +16713,7 @@ firstEnded:
     call.leave64(v0, call.reg64(v0) | 0xffffull);
     call.leave(t2, 0x180000);
     call.leave(a2, call.read<uint32_t>(call.sp()));
-    call.leave(a0, call.read<uint32_t>(call.reg(v1) + 0x6134));
+    call.leave(a0, as<GameData>(call.reg(v1) - 0x24b300)->gSpWeaponBanks[1]);
     call.leave(t2, call.reg(t2) + 0x69d0);
     as<LauncherSound>(call.reg(s0))->derbyArcLoop = call.reg(v0);
     call.leave(a1, 7);
@@ -16754,7 +16756,7 @@ secondEnded:
     call.leave64(v0, call.reg64(v0) | 0xffffull);
     call.leave(t2, 0x180000);
     call.leave(a2, call.read<uint32_t>(call.sp()));
-    call.leave(a0, call.read<uint32_t>(call.reg(v1) + 0x6134));
+    call.leave(a0, as<GameData>(call.reg(v1) - 0x24b300)->gSpWeaponBanks[1]);
     call.leave(t2, call.reg(t2) + 0x69d0);
     as<LauncherSound>(call.reg(s0))->derbyLoop = call.reg(v0);
     call.leave(a1, 4);
@@ -16801,7 +16803,7 @@ extra:
     call.leave64(v0, call.reg64(v0) | 0xffffull);
     call.leave(t2, 0x180000);
     call.leave(a2, call.read<uint32_t>(call.sp()));
-    call.leave(a0, call.read<uint32_t>(call.reg(v1) + 0x6134));
+    call.leave(a0, as<GameData>(call.reg(v1) - 0x24b300)->gSpWeaponBanks[1]);
     call.leave(t2, call.reg(t2) + 0x69d0);
     as<LauncherSound>(call.reg(s0))->derbySpecialArcLoop = call.reg(v0);
     call.leave(t3, call.reg(s0) + 0x74);
@@ -16816,7 +16818,7 @@ extraFirst:
     call.leave64(v0, call.reg64(v0) | 0xffffull);
     call.leave(t2, 0x180000);
     call.leave(a2, call.read<uint32_t>(call.sp()));
-    call.leave(a0, call.read<uint32_t>(call.reg(v1) + 0x6134));
+    call.leave(a0, as<GameData>(call.reg(v1) - 0x24b300)->gSpWeaponBanks[1]);
     call.leave(t2, call.reg(t2) + 0x69d0);
     as<LauncherSound>(call.reg(s0))->derbySpecialLoop = call.reg(v0);
     call.leave(t3, call.reg(s0) + 0x70);
@@ -17493,7 +17495,7 @@ laterNow:
 laterMixed:
     call.leave(v0, 0x480000);
     call.leave(a2, call.read<uint32_t>(call.sp() + 0x10));
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x60d0));
+    call.leave(a0, as<GameData>(call.reg(v0) - 0x24b300)->gGeneralBank[0]);
     // gGeneralBank;
     call.leave(a1, 0x41);
     call.leave(a3, call.read<uint32_t>(call.sp() + 0x14));
@@ -17603,7 +17605,7 @@ firstMixed:
     call.leave(t2, 0x180000);
     call.leave(a3, call.read<uint32_t>(call.sp() + 0x14));
     call.leave(t2, call.reg(t2) + 0x69d0);
-    call.leave(a0, call.read<uint32_t>(call.reg(v1) + 0x60d0));
+    call.leave(a0, as<GameData>(call.reg(v1) - 0x24b300)->gGeneralBank[0]);
     call.leave(a1, 0x4a);
     as<BuildingFallingSound>(call.reg(s0))->building0LoopA = call.reg(v0);
     call.leave(t0, 0);
@@ -17731,7 +17733,7 @@ secondMixed:
     call.leave(t2, 0x180000);
     call.leave(a3, call.read<uint32_t>(call.sp() + 0x14));
     call.leave(t2, call.reg(t2) + 0x69d0);
-    call.leave(a0, call.read<uint32_t>(call.reg(v1) + 0x60d0));
+    call.leave(a0, as<GameData>(call.reg(v1) - 0x24b300)->gGeneralBank[0]);
     call.leave(a1, 0x4a);
     as<BuildingFallingSound>(call.reg(s0))->building1LoopA = call.reg(v0);
     call.leave(t0, 0);
@@ -20239,7 +20241,7 @@ taxiMixed:
     if (static_cast<int64_t>(call.reg64(a2)) <= 0)
         goto taxiPlayed;
     call.leave(a3, call.read<uint32_t>(call.sp() + 4));
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x6154));
+    call.leave(a0, as<GameData>(call.reg(v0) - 0x24b300)->gSpWeaponBanks[9]);
     call.leave(a1, 9);
     call.leave(t0, 0);
     call.leave(t1, 0);
@@ -21075,7 +21077,7 @@ ricochetPicked:
     call.leave(a1, 0x7fff);
     if (call.callGuest(8, kMathfRand, kRicochetPitched)) return;
 ricochetPitched:
-    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 4));
+    call.leave(a0, as<GameData>(call.reg(s0) - 0x2513d0)->gGeneralBank[1]);
     call.move(a1, s1);
     call.move(a2, s2);
     call.move(a3, s3);
@@ -21102,7 +21104,7 @@ vehicleHitRolled:
     call.leave(a1, 0x7fff);
     if (call.callGuest(8, kMathfRand, kVehicleHit8Pitched)) return;
 vehicleHit8Pitched:
-    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 4));
+    call.leave(a0, as<GameData>(call.reg(s0) - 0x2513d0)->gGeneralBank[1]);
     call.move(a2, s2);
     call.move(a3, s1);
     call.move(t1, v0);
@@ -21158,7 +21160,7 @@ sound6:
     call.leave(a1, 0x7fff);
     if (call.callGuest(8, kMathfRand, kSound6Pitched)) return;
 sound6Pitched:
-    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 4));
+    call.leave(a0, as<GameData>(call.reg(s0) - 0x2513d0)->gGeneralBank[1]);
     call.move(a2, s2);
     call.move(a3, s1);
     call.move(t1, v0);
@@ -21174,7 +21176,7 @@ sound5:
     call.leave(a1, 0x7fff);
     if (call.callGuest(8, kMathfRand, kSound5Pitched)) return;
 sound5Pitched:
-    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 4));
+    call.leave(a0, as<GameData>(call.reg(s0) - 0x2513d0)->gGeneralBank[1]);
     call.move(a2, s2);
     call.move(a3, s1);
     call.move(t1, v0);
@@ -21190,7 +21192,7 @@ sound7:
     call.leave(a1, 0x7fff);
     if (call.callGuest(8, kMathfRand, kSound7Pitched)) return;
 sound7Pitched:
-    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 4));
+    call.leave(a0, as<GameData>(call.reg(s0) - 0x2513d0)->gGeneralBank[1]);
     call.move(a2, s2);
     call.move(a3, s1);
     call.move(t1, v0);
@@ -21206,7 +21208,7 @@ sound8:
     call.leave(a1, 0x7fff);
     if (call.callGuest(8, kMathfRand, kSound8Pitched)) return;
 sound8Pitched:
-    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 4));
+    call.leave(a0, as<GameData>(call.reg(s0) - 0x2513d0)->gGeneralBank[1]);
     call.move(a2, s2);
     call.move(a3, s1);
     call.move(t1, v0);
@@ -21222,7 +21224,7 @@ sound10:
     call.leave(a1, 0x7fff);
     if (call.callGuest(8, kMathfRand, kSound10Pitched)) return;
 sound10Pitched:
-    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 4));
+    call.leave(a0, as<GameData>(call.reg(s0) - 0x2513d0)->gGeneralBank[1]);
     call.move(a2, s2);
     call.move(a3, s1);
     call.move(t1, v0);
@@ -21259,7 +21261,7 @@ otherKind:
     call.leave(a1, 0x7fff);
     if (call.callGuest(8, kMathfRand, kOtherPitched)) return;
 otherPitched:
-    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 4));
+    call.leave(a0, as<GameData>(call.reg(s0) - 0x2513d0)->gGeneralBank[1]);
     call.move(a2, s2);
     call.move(a3, s1);
     call.move(t1, v0);
@@ -21481,7 +21483,7 @@ notStarting:
         goto checkLevel3;
     call.leave(v0, 0x480000);
     call.leave(v1, 0x1337);
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x6170));
+    call.leave(a0, as<GameData>(call.reg(v0) - 0x24b300)->gCurrentId1[0]);
     // gCurrentId1;
     call.leave(v0, 0x133d);
     if (call.reg64(a0) == call.reg64(v1))
@@ -22132,7 +22134,7 @@ absoluteSpeed:
     call.leave(v0, 0x480000);
     call.move(a2, s1);
     call.move(a3, s2);
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x60d8));
+    call.leave(a0, as<GameData>(call.reg(v0) - 0x24b300)->gGeneralBank[2]);
     // gGeneralBank+0x8;
     call.leave(a1, 8);
     call.leave(t0, 0);
@@ -22182,7 +22184,7 @@ playScrape:
     call.leave(a1, 0x7fff);
     if (call.callGuest(8, kMathfRand, kScrapePitched)) return;
 scrapePitched:
-    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x10));
+    call.leave(a0, as<GameData>(call.reg(s0) - 0x2513d0)->gGeneralBank[4]);
     call.move(a2, s1);
     call.move(a3, s2);
     call.move(t1, v0);
@@ -22207,7 +22209,7 @@ notFlag58b:
     call.leave(a1, 0x7fff);
     if (call.callGuest(8, kMathfRand, kStatePitched)) return;
 statePitched:
-    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x10));
+    call.leave(a0, as<GameData>(call.reg(s0) - 0x2513d0)->gGeneralBank[4]);
     call.move(a2, s1);
     call.move(a3, s2);
     call.move(t1, v0);
@@ -22230,7 +22232,7 @@ compareThreshold:
     call.leave(a1, 0x7fff);
     if (call.callGuest(8, kMathfRand, kHardPitched)) return;
 hardPitched:
-    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x10));
+    call.leave(a0, as<GameData>(call.reg(s0) - 0x2513d0)->gGeneralBank[4]);
     call.move(a2, s1);
     call.move(a3, s2);
     call.move(t1, v0);
@@ -22270,7 +22272,7 @@ belowThreshold:
     call.leave(a1, 0x7fff);
     if (call.callGuest(8, kMathfRand, kHeavyPitched)) return;
 heavyPitched:
-    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x10));
+    call.leave(a0, as<GameData>(call.reg(s0) - 0x2513d0)->gGeneralBank[4]);
     call.move(a2, s1);
     call.move(a3, s2);
     call.move(t1, v0);
@@ -22320,7 +22322,7 @@ midVolumeToInt:
     call.leave(a1, 0x7fff);
     if (call.callGuest(8, kMathfRand, kMidPitched)) return;
 midPitched:
-    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x10));
+    call.leave(a0, as<GameData>(call.reg(s0) - 0x2513d0)->gGeneralBank[4]);
     call.move(a2, s1);
     call.move(a3, s2);
     call.move(t1, v0);
@@ -22362,7 +22364,7 @@ playSoft:
     call.leave(a1, 0x7fff);
     if (call.callGuest(8, kMathfRand, kSoftPitched)) return;
 softPitched:
-    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x10));
+    call.leave(a0, as<GameData>(call.reg(s0) - 0x2513d0)->gGeneralBank[4]);
     call.move(a2, s1);
     call.move(a3, s2);
     call.move(t1, v0);
@@ -22705,7 +22707,7 @@ semiStamped:
     as<VehicleSound>(call.reg(s0))->soundSemiHitStamp = call.reg(v0);
     call.move(a2, s1);
     call.move(a3, s2);
-    call.leave(a0, call.read<uint32_t>(call.reg(v1) + 0x6144));
+    call.leave(a0, as<GameData>(call.reg(v1) - 0x24b300)->gSpWeaponBanks[5]);
     // gSpWeaponBanks+0x14;
     call.leave(a1, 5);
     call.leave(t0, 0);
@@ -22723,7 +22725,7 @@ collisionPan:
 contact25:
     call.leave(v0, 0x480000);
     call.move(a2, s1);
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x60e0));
+    call.leave(a0, as<GameData>(call.reg(v0) - 0x24b300)->gGeneralBank[4]);
     // gGeneralBank+0x10;
     call.move(a3, s2);
     call.leave(a1, 0x1b);
@@ -22972,7 +22974,7 @@ moto:
     call.leave(t2, 0x180000);
     call.write<uint32_t>(call.reg(t3), call.reg(v0));
     call.move(t1, t0);
-    call.leave(a0, call.read<uint32_t>(call.reg(v1) + 0x60ec));
+    call.leave(a0, as<GameData>(call.reg(v1) - 0x24b300)->gGeneralBank[7]);
     // gGeneralBank+0x1c;
     call.leave(t2, call.reg(t2) + 0x69d0);
     call.leave(a1, 5);
@@ -23010,7 +23012,7 @@ spectre:
     call.leave(t2, 0x180000);
     call.write<uint32_t>(call.reg(t3), call.reg(v0));
     call.move(t1, t0);
-    call.leave(a0, call.read<uint32_t>(call.reg(v1) + 0x60ec));
+    call.leave(a0, as<GameData>(call.reg(v1) - 0x24b300)->gGeneralBank[7]);
     // gGeneralBank+0x1c;
     call.leave(t2, call.reg(t2) + 0x69d0);
     call.leave(a1, 8);
@@ -23036,7 +23038,7 @@ sweet:
     call.leave(t2, 0x180000);
     call.write<uint32_t>(call.reg(t3), call.reg(v0));
     call.move(t1, t0);
-    call.leave(a0, call.read<uint32_t>(call.reg(v1) + 0x60ec));
+    call.leave(a0, as<GameData>(call.reg(v1) - 0x24b300)->gGeneralBank[7]);
     // gGeneralBank+0x1c;
     call.leave(t2, call.reg(t2) + 0x69d0);
     call.leave(a1, 0xa);
@@ -23050,7 +23052,7 @@ taxi:
     call.leave(t2, 0x180000);
     as<VehicleSound>(call.reg(t3) - 0x44)->soundEngineLoop = call.reg(v0);
     call.move(t1, t0);
-    call.leave(a0, call.read<uint32_t>(call.reg(v1) + 0x60ec));
+    call.leave(a0, as<GameData>(call.reg(v1) - 0x24b300)->gGeneralBank[7]);
     // gGeneralBank+0x1c;
     call.leave(t2, call.reg(t2) + 0x69d0);
     call.leave(a1, 0xc);
@@ -23064,7 +23066,7 @@ tow:
     call.leave(t2, 0x180000);
     call.write<uint32_t>(call.reg(t3), call.reg(v0));
     call.move(t1, t0);
-    call.leave(a0, call.read<uint32_t>(call.reg(v1) + 0x60ec));
+    call.leave(a0, as<GameData>(call.reg(v1) - 0x24b300)->gGeneralBank[7]);
     // gGeneralBank+0x1c;
     call.leave(t2, call.reg(t2) + 0x69d0);
     call.leave(a1, 0xd);
@@ -23078,7 +23080,7 @@ tank:
     call.leave(t2, 0x180000);
     as<VehicleSound>(call.reg(t3) - 0x44)->soundEngineLoop = call.reg(v0);
     call.move(t1, t0);
-    call.leave(a0, call.read<uint32_t>(call.reg(v1) + 0x60ec));
+    call.leave(a0, as<GameData>(call.reg(v1) - 0x24b300)->gGeneralBank[7]);
     // gGeneralBank+0x1c;
     call.leave(t2, call.reg(t2) + 0x69d0);
     call.leave(a1, 0xb);
@@ -23092,7 +23094,7 @@ dump:
     call.leave(t2, 0x180000);
     as<VehicleSound>(call.reg(t3) - 0x44)->soundEngineLoop = call.reg(v0);
     call.move(t1, t0);
-    call.leave(a0, call.read<uint32_t>(call.reg(v1) + 0x60ec));
+    call.leave(a0, as<GameData>(call.reg(v1) - 0x24b300)->gGeneralBank[7]);
     // gGeneralBank+0x1c;
     call.leave(t2, call.reg(t2) + 0x69d0);
     call.leave(a1, 3);
@@ -23118,7 +23120,7 @@ minion:
     call.leave(t2, 0x180000);
     call.write<uint32_t>(call.reg(t3), call.reg(v0));
     call.move(t1, t0);
-    call.leave(a0, call.read<uint32_t>(call.reg(v1) + 0x60ec));
+    call.leave(a0, as<GameData>(call.reg(v1) - 0x24b300)->gGeneralBank[7]);
     // gGeneralBank+0x1c;
     call.leave(t2, call.reg(t2) + 0x69d0);
     call.leave(a1, 0xe);
@@ -23396,7 +23398,7 @@ moto:
     call.leave(t2, 0x180000);
     as<VehicleSound>(call.reg(a1) - 0x4c)->soundRevLoop = call.reg(v0);
     call.move(t3, a1);
-    call.leave(a0, call.read<uint32_t>(call.reg(v1) + 0x60fc));
+    call.leave(a0, as<GameData>(call.reg(v1) - 0x24b300)->gVehicleBanks[3]);
     // gVehicleBanks+0xc;
     call.leave(t2, call.reg(t2) + 0x69d0);
     call.leave(a1, 3);
@@ -23443,7 +23445,7 @@ spectre:
     call.leave(t2, 0x180000);
     call.write<uint32_t>(call.reg(a1), call.reg(v0));
     call.move(t3, a1);
-    call.leave(a0, call.read<uint32_t>(call.reg(v1) + 0x6108));
+    call.leave(a0, as<GameData>(call.reg(v1) - 0x24b300)->gVehicleBanks[6]);
     // gVehicleBanks+0x18;
     call.leave(t2, call.reg(t2) + 0x69d0);
     call.leave(a1, 3);
@@ -23475,7 +23477,7 @@ sweet:
     call.leave(t2, 0x180000);
     call.write<uint32_t>(call.reg(a1), call.reg(v0));
     call.move(t3, a1);
-    call.leave(a0, call.read<uint32_t>(call.reg(v1) + 0x6110));
+    call.leave(a0, as<GameData>(call.reg(v1) - 0x24b300)->gVehicleBanks[8]);
     // gVehicleBanks+0x20;
     call.leave(t2, call.reg(t2) + 0x69d0);
     call.leave(a1, 3);
@@ -23492,7 +23494,7 @@ taxi:
     call.leave(t2, 0x180000);
     call.write<uint32_t>(call.reg(a1), call.reg(v0));
     call.move(t3, a1);
-    call.leave(a0, call.read<uint32_t>(call.reg(v1) + 0x6114));
+    call.leave(a0, as<GameData>(call.reg(v1) - 0x24b300)->gVehicleBanks[9]);
     // gVehicleBanks+0x24;
     call.leave(t2, call.reg(t2) + 0x69d0);
     call.leave(a1, 3);
@@ -23509,7 +23511,7 @@ tow:
     call.leave(t2, 0x180000);
     as<VehicleSound>(call.reg(a1) - 0x4c)->soundRevLoop = call.reg(v0);
     call.move(t3, a1);
-    call.leave(a0, call.read<uint32_t>(call.reg(v1) + 0x6118));
+    call.leave(a0, as<GameData>(call.reg(v1) - 0x24b300)->gVehicleBanks[10]);
     // gVehicleBanks+0x28;
     call.leave(t2, call.reg(t2) + 0x69d0);
     call.leave(a1, 3);
@@ -23526,7 +23528,7 @@ tank:
     call.leave(t2, 0x180000);
     call.write<uint32_t>(call.reg(a1), call.reg(v0));
     call.move(t3, a1);
-    call.leave(a0, call.read<uint32_t>(call.reg(v1) + 0x611c));
+    call.leave(a0, as<GameData>(call.reg(v1) - 0x24b300)->gVehicleBanks[11]);
     // gVehicleBanks+0x2c;
     call.leave(t2, call.reg(t2) + 0x69d0);
     call.leave(a1, 3);
@@ -23543,7 +23545,7 @@ dump:
     call.leave(t2, 0x180000);
     call.write<uint32_t>(call.reg(a1), call.reg(v0));
     call.move(t3, a1);
-    call.leave(a0, call.read<uint32_t>(call.reg(v1) + 0x6120));
+    call.leave(a0, as<GameData>(call.reg(v1) - 0x24b300)->gVehicleBanks[12]);
     // gVehicleBanks+0x30;
     call.leave(t2, call.reg(t2) + 0x69d0);
     call.leave(a1, 3);
@@ -24101,7 +24103,7 @@ craneCue790:
 craneCue14:
     call.leave(v0, 0x480000);
     call.leave(a3, call.read<uint32_t>(call.sp() + 4));
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x60dc));
+    call.leave(a0, as<GameData>(call.reg(v0) - 0x24b300)->gGeneralBank[3]);
     // gGeneralBank+0xc;
     call.leave(a1, 0xe);
     call.leave(a2, call.read<uint32_t>(call.sp()));
@@ -24119,7 +24121,7 @@ craneCue802:
             goto craneCueDone;
     }
     call.leave(a3, call.read<uint32_t>(call.sp() + 4));
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x60dc));
+    call.leave(a0, as<GameData>(call.reg(v0) - 0x24b300)->gGeneralBank[3]);
     call.leave(a1, 9);
     call.leave(a2, call.read<uint32_t>(call.sp()));
     call.leave(t0, 0);
@@ -24181,7 +24183,7 @@ craneLateLoop:
     call.leave(a3, call.read<uint32_t>(call.sp() + 4));
     call.leave64(v0, call.reg64(v0) | 0xffffull);
     call.leave(t2, 0x180000);
-    call.leave(a0, call.read<uint32_t>(call.reg(v1) + 0x60dc));
+    call.leave(a0, as<GameData>(call.reg(v1) - 0x24b300)->gGeneralBank[3]);
     as<CarRevealSound>(call.reg(s1))->handle = call.reg(v0);
     call.leave(t2, call.reg(t2) + 0x69d0);
     goto startLoopSound8;
@@ -24234,7 +24236,7 @@ secretRunningChecked:
     }
     call.leave(v0, 0x480000);
     call.leave(a3, call.read<uint32_t>(call.sp() + 4));
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x60dc));
+    call.leave(a0, as<GameData>(call.reg(v0) - 0x24b300)->gGeneralBank[3]);
     // gGeneralBank+0xc;
     call.leave(a1, 9);
     call.leave(a2, call.read<uint32_t>(call.sp()));
@@ -24321,7 +24323,7 @@ revealRunningChecked:
     }
     call.leave(v0, 0x480000);
     call.leave(a3, call.read<uint32_t>(call.sp() + 4));
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x60dc));
+    call.leave(a0, as<GameData>(call.reg(v0) - 0x24b300)->gGeneralBank[3]);
     // gGeneralBank+0xc;
     call.leave(a1, 9);
     call.leave(a2, call.read<uint32_t>(call.sp()));
@@ -24341,7 +24343,7 @@ startGeneralLoop:
     call.leave64(v0, call.reg64(v0) | 0xffffull);
     call.leave(t2, 0x180000);
     call.leave(a2, call.read<uint32_t>(call.sp()));
-    call.leave(a0, call.read<uint32_t>(call.reg(v1) + 0x60dc));
+    call.leave(a0, as<GameData>(call.reg(v1) - 0x24b300)->gGeneralBank[3]);
     // gGeneralBank+0xc;
     call.leave(t2, call.reg(t2) + 0x69d0);
     as<CarRevealSound>(call.reg(s1))->handle = call.reg(v0);
@@ -25403,7 +25405,7 @@ loopMixed:
     call.leave64(v0, call.reg64(v0) | 0xffffull);
     call.leave(t2, 0x180000);
     call.leave(a2, call.read<uint32_t>(call.sp()));
-    call.leave(a0, call.read<uint32_t>(call.reg(v1) + 0x6140));
+    call.leave(a0, as<GameData>(call.reg(v1) - 0x24b300)->gSpWeaponBanks[4]);
     call.leave(t2, call.reg(t2) + 0x69d0);
     as<Launcher>(call.reg(s1) - 0x6e0)->soundGunLoop = call.reg(v0);
     call.leave(a1, 7);
@@ -25586,7 +25588,7 @@ chargePanned:
     call.leave(v0, 0xffff0000);
     call.leave64(v0, call.reg64(v0) | 0xffffull);
     call.leave(a2, call.read<uint32_t>(call.sp()));
-    call.leave(a0, call.read<uint32_t>(call.reg(v1) + 0x60d4));
+    call.leave(a0, as<GameData>(call.reg(v1) - 0x24b300)->gGeneralBank[1]);
     // gGeneralBank+0x4;
     call.leave(t2, 0x180000);
     as<LauncherSound>(call.reg(s1))->reticleLoop = call.reg(v0);
@@ -25661,7 +25663,7 @@ chargedCompare:
     call.leave(v1, 0x480000);
     call.leave64(v0, call.reg64(v0) | 0xffffull);
     call.leave(t2, 0x180000);
-    call.leave(a0, call.read<uint32_t>(call.reg(v1) + 0x60e4));
+    call.leave(a0, as<GameData>(call.reg(v1) - 0x24b300)->gGeneralBank[5]);
     // gGeneralBank+0x14;
     call.leave(t2, call.reg(t2) + 0x69d0);
     as<LauncherSound>(call.reg(s1))->insideLoop = call.reg(v0);
@@ -26991,7 +26993,7 @@ weapon25:
 picked25:
     call.leave(v1, 0x480000);
     call.leave(a3, call.read<uint32_t>(call.sp() + 4));
-    call.leave(a0, call.read<uint32_t>(call.reg(v1) + 0x60d0));
+    call.leave(a0, as<GameData>(call.reg(v1) - 0x24b300)->gGeneralBank[0]);
     // gGeneralBank;
     call.leave(a1, call.reg(v0) + 0x18);
     call.leave(a2, call.read<uint32_t>(call.sp()));
@@ -27004,7 +27006,7 @@ weapon11:
 picked11:
     call.leave(v1, 0x480000);
     call.leave(a3, call.read<uint32_t>(call.sp() + 4));
-    call.leave(a0, call.read<uint32_t>(call.reg(v1) + 0x60d0));
+    call.leave(a0, as<GameData>(call.reg(v1) - 0x24b300)->gGeneralBank[0]);
     // gGeneralBank;
     call.leave(a1, call.reg(v0) + 0x18);
     call.leave(a2, call.read<uint32_t>(call.sp()));
@@ -27017,7 +27019,7 @@ weapon12:
 picked12:
     call.leave(v1, 0x480000);
     call.leave(a3, call.read<uint32_t>(call.sp() + 4));
-    call.leave(a0, call.read<uint32_t>(call.reg(v1) + 0x60d0));
+    call.leave(a0, as<GameData>(call.reg(v1) - 0x24b300)->gGeneralBank[0]);
     // gGeneralBank;
     call.leave(a1, call.reg(v0) + 0x18);
     call.leave(a2, call.read<uint32_t>(call.sp()));
@@ -27030,7 +27032,7 @@ weapon13:
 picked13:
     call.leave(v1, 0x480000);
     call.leave(a3, call.read<uint32_t>(call.sp() + 4));
-    call.leave(a0, call.read<uint32_t>(call.reg(v1) + 0x60d0));
+    call.leave(a0, as<GameData>(call.reg(v1) - 0x24b300)->gGeneralBank[0]);
     // gGeneralBank;
     call.leave(a1, call.reg(v0) + 0x18);
     call.leave(a2, call.read<uint32_t>(call.sp()));
@@ -27039,7 +27041,7 @@ picked13:
 weapon14:
     call.leave(v0, 0x480000);
     call.leave(a3, call.read<uint32_t>(call.sp() + 4));
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x60e4));
+    call.leave(a0, as<GameData>(call.reg(v0) - 0x24b300)->gGeneralBank[5]);
     // gGeneralBank+0x14;
     call.leave(a1, 2);
     call.leave(t0, 0);
@@ -27051,7 +27053,7 @@ weapon15:
 picked15:
     call.leave(v1, 0x480000);
     call.leave(a3, call.read<uint32_t>(call.sp() + 4));
-    call.leave(a0, call.read<uint32_t>(call.reg(v1) + 0x60d0));
+    call.leave(a0, as<GameData>(call.reg(v1) - 0x24b300)->gGeneralBank[0]);
     // gGeneralBank;
     call.leave(a1, call.reg(v0) + 0x18);
     call.leave(a2, call.read<uint32_t>(call.sp()));
@@ -27064,7 +27066,7 @@ weapon23:
 picked23:
     call.leave(v1, 0x480000);
     call.leave(a3, call.read<uint32_t>(call.sp() + 4));
-    call.leave(a0, call.read<uint32_t>(call.reg(v1) + 0x60d0));
+    call.leave(a0, as<GameData>(call.reg(v1) - 0x24b300)->gGeneralBank[0]);
     // gGeneralBank;
     call.leave(a1, call.reg(v0) + 0x2a);
     call.leave(a2, call.read<uint32_t>(call.sp()));
@@ -27077,7 +27079,7 @@ weapon17:
 picked17:
     call.leave(v1, 0x480000);
     call.leave(a3, call.read<uint32_t>(call.sp() + 4));
-    call.leave(a0, call.read<uint32_t>(call.reg(v1) + 0x60d0));
+    call.leave(a0, as<GameData>(call.reg(v1) - 0x24b300)->gGeneralBank[0]);
     // gGeneralBank;
     call.leave(a1, call.reg(v0) + 0x18);
     call.leave(a2, call.read<uint32_t>(call.sp()));
@@ -27090,7 +27092,7 @@ weapon21:
 picked21:
     call.leave(v1, 0x480000);
     call.leave(a3, call.read<uint32_t>(call.sp() + 4));
-    call.leave(a0, call.read<uint32_t>(call.reg(v1) + 0x60d0));
+    call.leave(a0, as<GameData>(call.reg(v1) - 0x24b300)->gGeneralBank[0]);
     // gGeneralBank;
     call.leave(a1, call.reg(v0) + 0x2a);
     call.leave(a2, call.read<uint32_t>(call.sp()));
@@ -27103,7 +27105,7 @@ weapon24:
 picked24:
     call.leave(v1, 0x480000);
     call.leave(a3, call.read<uint32_t>(call.sp() + 4));
-    call.leave(a0, call.read<uint32_t>(call.reg(v1) + 0x60d0));
+    call.leave(a0, as<GameData>(call.reg(v1) - 0x24b300)->gGeneralBank[0]);
     // gGeneralBank;
     call.leave(a1, call.reg(v0) + 0x18);
     call.leave(a2, call.read<uint32_t>(call.sp()));
@@ -27117,7 +27119,7 @@ picked26:
     call.leave(s0, 0x480000);
     call.leave(a3, call.read<uint32_t>(call.sp() + 4));
     call.leave(a1, call.reg(v0) + 3);
-    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x60d0));
+    call.leave(a0, as<GameData>(call.reg(s0) - 0x24b300)->gGeneralBank[0]);
     // gGeneralBank;
     call.leave(t0, 0);
     call.leave(a2, call.read<uint32_t>(call.sp()));
@@ -27151,7 +27153,7 @@ weapon28To30:
 picked28:
     call.leave(v1, 0x480000);
     call.leave(a3, call.read<uint32_t>(call.sp() + 4));
-    call.leave(a0, call.read<uint32_t>(call.reg(v1) + 0x60d0));
+    call.leave(a0, as<GameData>(call.reg(v1) - 0x24b300)->gGeneralBank[0]);
     // gGeneralBank;
     call.leave(a1, call.reg(v0) + 0x2a);
     call.leave(a2, call.read<uint32_t>(call.sp()));
@@ -27373,7 +27375,7 @@ weapon2:
     call.leave(t2, 0x180000);
     call.leave(a3, call.read<uint32_t>(call.sp() + 4));
     call.leave(t2, call.reg(t2) + 0x69d0);
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x60d4));
+    call.leave(a0, as<GameData>(call.reg(v0) - 0x24b300)->gGeneralBank[1]);
     // gGeneralBank+0x4;
     call.move(t3, s2);
     call.leave(a1, 0xd);
@@ -27383,7 +27385,7 @@ weapon3:
     call.leave(t2, 0x180000);
     call.leave(a3, call.read<uint32_t>(call.sp() + 4));
     call.leave(t2, call.reg(t2) + 0x69d0);
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x60d4));
+    call.leave(a0, as<GameData>(call.reg(v0) - 0x24b300)->gGeneralBank[1]);
     // gGeneralBank+0x4;
     call.move(t3, s2);
     call.leave(a1, 0xf);
@@ -27398,7 +27400,7 @@ weapon7:
     call.leave(t2, 0x180000);
     call.leave(a3, call.read<uint32_t>(call.sp() + 4));
     call.leave(t2, call.reg(t2) + 0x69d0);
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x60d4));
+    call.leave(a0, as<GameData>(call.reg(v0) - 0x24b300)->gGeneralBank[1]);
     // gGeneralBank+0x4;
     call.move(t3, s2);
     call.leave(a1, 0x12);
@@ -27408,7 +27410,7 @@ weapon6:
     call.leave(t2, 0x180000);
     call.leave(a3, call.read<uint32_t>(call.sp() + 4));
     call.leave(t2, call.reg(t2) + 0x69d0);
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x60d4));
+    call.leave(a0, as<GameData>(call.reg(v0) - 0x24b300)->gGeneralBank[1]);
     // gGeneralBank+0x4;
     call.move(t3, s2);
     call.leave(a1, 0x14);
@@ -27437,7 +27439,7 @@ weapon11Stamped:
     call.leave(t2, 0x180000);
     call.leave(v1, call.read<uint32_t>(call.sp()));
     call.leave(t2, call.reg(t2) + 0x69d0);
-    call.leave(a0, call.read<uint32_t>(call.reg(a1) + 0x60d4));
+    call.leave(a0, as<GameData>(call.reg(a1) - 0x24b300)->gGeneralBank[1]);
     // gGeneralBank+0x4;
     call.move(a3, v0);
     as<Weapon>(call.reg(s3) - 0x13c)->sndSkillShotPlaying = call.reg(s0);
@@ -27469,7 +27471,7 @@ weapon12Stamped:
     call.leave(a3, call.read<uint32_t>(call.sp() + 4));
     call.leave(t2, 0x180000);
     call.leave(a2, call.read<uint32_t>(call.sp()));
-    call.leave(a0, call.read<uint32_t>(call.reg(v1) + 0x60d4));
+    call.leave(a0, as<GameData>(call.reg(v1) - 0x24b300)->gGeneralBank[1]);
     // gGeneralBank+0x4;
     call.leave(t2, call.reg(t2) + 0x69d0);
     as<Vehicle>(call.reg(s1))->launcherSoundSkillStamp = call.reg(v0);
@@ -27494,7 +27496,7 @@ weapon13:
     call.leave(v0, 0x480000);
     call.leave(a3, call.read<uint32_t>(call.sp() + 4));
     call.leave(t2, call.reg(t2) + 0x69d0);
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x60d4));
+    call.leave(a0, as<GameData>(call.reg(v0) - 0x24b300)->gGeneralBank[1]);
     // gGeneralBank+0x4;
     call.move(t3, s2);
     call.leave(a1, 0x28);
@@ -27524,7 +27526,7 @@ weapon13LevelVehicle:
     call.leave(t2, 0x180000);
     call.leave(a3, call.read<uint32_t>(call.sp() + 4));
     call.leave(t2, call.reg(t2) + 0x69d0);
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x60d4));
+    call.leave(a0, as<GameData>(call.reg(v0) - 0x24b300)->gGeneralBank[1]);
     call.move(t3, s2);
     call.leave(a1, 0x27);
     goto play;
@@ -27545,7 +27547,7 @@ weapon13NoVehicle:
     call.leave(t2, 0x180000);
     call.leave(a3, call.read<uint32_t>(call.sp() + 4));
     call.leave(t2, call.reg(t2) + 0x69d0);
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x60d4));
+    call.leave(a0, as<GameData>(call.reg(v0) - 0x24b300)->gGeneralBank[1]);
     // gGeneralBank+0x4;
     call.move(t3, s2);
     call.leave(a1, 0x16);
@@ -27555,7 +27557,7 @@ weapon25:
     call.leave(t2, 0x180000);
     call.leave(a3, call.read<uint32_t>(call.sp() + 4));
     call.leave(t2, call.reg(t2) + 0x69d0);
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x6138));
+    call.leave(a0, as<GameData>(call.reg(v0) - 0x24b300)->gSpWeaponBanks[2]);
     goto playSound0;
     // gSpWeaponBanks+0x8;
 weapon14:
@@ -27563,7 +27565,7 @@ weapon14:
     call.leave(t2, 0x180000);
     call.leave(a3, call.read<uint32_t>(call.sp() + 4));
     call.leave(t2, call.reg(t2) + 0x69d0);
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x60e4));
+    call.leave(a0, as<GameData>(call.reg(v0) - 0x24b300)->gGeneralBank[5]);
     goto playSound0;
     // gGeneralBank+0x14;
 weapon17:
@@ -27621,7 +27623,7 @@ weapon17Below4:
 weapon17Play:
     call.leave(v0, 0x480000);
     call.leave(a3, call.read<uint32_t>(call.sp() + 4));
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x6130));
+    call.leave(a0, as<GameData>(call.reg(v0) - 0x24b300)->gSpWeaponBanks[0]);
     // gSpWeaponBanks;
     call.leave(t2, 0x180000);
     call.leave(a2, call.read<uint32_t>(call.sp()));
@@ -27641,7 +27643,7 @@ weapon21:
     call.move(s1, s2);
     call.leave(a3, call.read<uint32_t>(call.sp() + 4));
     call.leave(a1, 4);
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x6148));
+    call.leave(a0, as<GameData>(call.reg(v0) - 0x24b300)->gSpWeaponBanks[6]);
     // gSpWeaponBanks+0x18;
     call.leave(t0, 0);
     call.leave(t1, 0);
@@ -27651,7 +27653,7 @@ weapon21:
 weapon21FirstPlayed:
     call.leave(v0, 0x480000);
     call.leave(a3, call.read<uint32_t>(call.sp() + 4));
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x60d4));
+    call.leave(a0, as<GameData>(call.reg(v0) - 0x24b300)->gGeneralBank[1]);
     // gGeneralBank+0x4;
     call.move(t2, s0);
     call.leave(a2, call.read<uint32_t>(call.sp()));
@@ -27663,7 +27665,7 @@ weapon31:
     call.leave(t2, 0x180000);
     call.leave(a3, call.read<uint32_t>(call.sp() + 4));
     call.leave(t2, call.reg(t2) + 0x69d0);
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x6168));
+    call.leave(a0, as<GameData>(call.reg(v0) - 0x24b300)->gSpWeaponBanks[14]);
     // gSpWeaponBanks+0x38;
 playSound0:
     call.move(t3, s2);
@@ -27680,7 +27682,7 @@ weapon20:
     call.leave(t2, 0x180000);
     call.leave(a3, call.read<uint32_t>(call.sp() + 4));
     call.leave(t2, call.reg(t2) + 0x69d0);
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x60d4));
+    call.leave(a0, as<GameData>(call.reg(v0) - 0x24b300)->gGeneralBank[1]);
     // gGeneralBank+0x4;
     call.move(t3, s2);
     call.leave(a1, 0x26);
@@ -28029,7 +28031,7 @@ whine:
     call.leave(t2, call.reg(t2) + 0x69d0);
     call.leave(a3, call.read<uint32_t>(call.reg(fp) + 0x14));
     call.leave(a1, 0xe);
-    call.leave(a0, call.read<uint32_t>(call.reg(v1) + 0x60d4));
+    call.leave(a0, as<GameData>(call.reg(v1) - 0x24b300)->gGeneralBank[1]);
     // gGeneralBank+0x4;
     call.leave(t1, 0);
     as<JetSound>(call.reg(s0))->gunLoop = call.reg(v0);
@@ -28065,7 +28067,7 @@ roar:
     call.leave(t2, call.reg(t2) + 0x69d0);
     call.leave(a3, call.read<uint32_t>(call.reg(fp) + 0x14));
     call.leave(a1, 0x48);
-    call.leave(a0, call.read<uint32_t>(call.reg(v1) + 0x60d0));
+    call.leave(a0, as<GameData>(call.reg(v1) - 0x24b300)->gGeneralBank[0]);
     // gGeneralBank;
     call.leave(t0, 0);
     as<JetSound>(call.reg(s0))->fireLoop = call.reg(v0);
@@ -28147,7 +28149,7 @@ flybyMixed:
         goto flybyPlaying;
     as<JetSound>(call.reg(s0))->flybyPlayed = call.reg(s1);
     call.leave(v0, 0xffff0000);
-    call.leave(a0, call.read<uint32_t>(call.reg(v1) + 0x60d4));
+    call.leave(a0, as<GameData>(call.reg(v1) - 0x24b300)->gGeneralBank[1]);
     call.leave64(v0, call.reg64(v0) | 0xffffull);
     call.leave(a2, call.read<uint32_t>(call.reg(fp) + 0x10));
     call.leave(a3, call.read<uint32_t>(call.reg(fp) + 0x14));
@@ -28974,7 +28976,7 @@ above0x1c0:
     goto restore;
 charger:
     call.leave(s1, 0x480000);
-    call.leave(v0, call.read<uint32_t>(call.reg(s1) + 0x6130));
+    call.leave(v0, as<GameData>(call.reg(s1) - 0x24b300)->gSpWeaponBanks[0]);
     // gSpWeaponBanks;
     {
         const bool c = call.reg64(v0) != 0;
@@ -29002,14 +29004,14 @@ chargerSearched:
     call.leave(a1, 0);
     if (call.callGuest(8, kSndBankLoadByLoc, kChargerLoaded)) return;
 chargerLoaded:
-    call.write<uint32_t>(call.reg(s1) + 0x6130, call.reg(v0));
+    as<GameData>(call.reg(s1) - 0x24b300)->gSpWeaponBanks[0] = call.reg(v0);
     call.leave(a0, 1);
     goto loaded;
 taxi:
     call.leave(s1, 0x480000);
     call.leave(v0, call.reg(s1) + 0x6130);
     // gSpWeaponBanks;
-    call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x24));
+    call.leave(v1, as<GameData>(call.reg(v0) - 0x251430)->gSpWeaponBanks[9]);
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0x40));
     if (call.reg64(v1) != 0)
         goto returnA0;
@@ -29035,13 +29037,13 @@ taxiSearched:
 taxiLoaded:
     call.leave(v1, call.reg(s1) + 0x6130);
     call.leave(a0, 1);
-    call.write<uint32_t>(call.reg(v1) + 0x24, call.reg(v0));
+    as<GameData>(call.reg(v1) - 0x251430)->gSpWeaponBanks[9] = call.reg(v0);
     goto loaded;
 suv:
     call.leave(s1, 0x480000);
     call.leave(v0, call.reg(s1) + 0x6130);
     // gSpWeaponBanks;
-    call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x1c));
+    call.leave(v1, as<GameData>(call.reg(v0) - 0x251430)->gSpWeaponBanks[7]);
     call.move(v0, a0);
     if (call.reg64(v1) != 0)
         goto restore;
@@ -29067,13 +29069,13 @@ suvSearched:
 suvLoaded:
     call.leave(v1, call.reg(s1) + 0x6130);
     call.leave(a0, 1);
-    call.write<uint32_t>(call.reg(v1) + 0x1c, call.reg(v0));
+    as<GameData>(call.reg(v1) - 0x251430)->gSpWeaponBanks[7] = call.reg(v0);
     goto loaded;
 spectre:
     call.leave(s1, 0x480000);
     call.leave(v0, call.reg(s1) + 0x6130);
     // gSpWeaponBanks;
-    call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x18));
+    call.leave(v1, as<GameData>(call.reg(v0) - 0x251430)->gSpWeaponBanks[6]);
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0x40));
     if (call.reg64(v1) != 0)
         goto returnA0;
@@ -29099,13 +29101,13 @@ spectreSearched:
 spectreLoaded:
     call.leave(v1, call.reg(s1) + 0x6130);
     call.leave(a0, 1);
-    call.write<uint32_t>(call.reg(v1) + 0x18, call.reg(v0));
+    as<GameData>(call.reg(v1) - 0x251430)->gSpWeaponBanks[6] = call.reg(v0);
     goto loaded;
 derby:
     call.leave(s1, 0x480000);
     call.leave(v0, call.reg(s1) + 0x6130);
     // gSpWeaponBanks;
-    call.leave(v1, call.read<uint32_t>(call.reg(v0) + 4));
+    call.leave(v1, as<GameData>(call.reg(v0) - 0x251430)->gSpWeaponBanks[1]);
     call.move(v0, a0);
     if (call.reg64(v1) != 0)
         goto restore;
@@ -29131,13 +29133,13 @@ derbySearched:
 derbyLoaded:
     call.leave(v1, call.reg(s1) + 0x6130);
     call.leave(a0, 1);
-    call.write<uint32_t>(call.reg(v1) + 4, call.reg(v0));
+    as<GameData>(call.reg(v1) - 0x251430)->gSpWeaponBanks[1] = call.reg(v0);
     goto loaded;
 sweetTooth:
     call.leave(s1, 0x480000);
     call.leave(v0, call.reg(s1) + 0x6130);
     // gSpWeaponBanks;
-    call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x20));
+    call.leave(v1, as<GameData>(call.reg(v0) - 0x251430)->gSpWeaponBanks[8]);
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0x40));
     if (call.reg64(v1) != 0)
         goto returnA0;
@@ -29163,13 +29165,13 @@ sweetToothSearched:
 sweetToothLoaded:
     call.leave(v1, call.reg(s1) + 0x6130);
     call.leave(a0, 1);
-    call.write<uint32_t>(call.reg(v1) + 0x20, call.reg(v0));
+    as<GameData>(call.reg(v1) - 0x251430)->gSpWeaponBanks[8] = call.reg(v0);
     goto loaded;
 preacherAI:
     call.leave(s1, 0x480000);
     call.leave(v0, call.reg(s1) + 0x6130);
     // gSpWeaponBanks;
-    call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x10));
+    call.leave(v1, as<GameData>(call.reg(v0) - 0x251430)->gSpWeaponBanks[4]);
     call.move(v0, a0);
     if (call.reg64(v1) != 0)
         goto restore;
@@ -29195,13 +29197,13 @@ preacherAISearched:
 preacherAILoaded:
     call.leave(v1, call.reg(s1) + 0x6130);
     call.leave(a0, 1);
-    call.write<uint32_t>(call.reg(v1) + 0x10, call.reg(v0));
+    as<GameData>(call.reg(v1) - 0x251430)->gSpWeaponBanks[4] = call.reg(v0);
     goto loaded;
 tow:
     call.leave(s1, 0x480000);
     call.leave(v0, call.reg(s1) + 0x6130);
     // gSpWeaponBanks;
-    call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x28));
+    call.leave(v1, as<GameData>(call.reg(v0) - 0x251430)->gSpWeaponBanks[10]);
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0x40));
     if (call.reg64(v1) != 0)
         goto returnA0;
@@ -29227,13 +29229,13 @@ towSearched:
 towLoaded:
     call.leave(v1, call.reg(s1) + 0x6130);
     call.leave(a0, 1);
-    call.write<uint32_t>(call.reg(v1) + 0x28, call.reg(v0));
+    as<GameData>(call.reg(v1) - 0x251430)->gSpWeaponBanks[10] = call.reg(v0);
     goto loaded;
 hearse:
     call.leave(s1, 0x480000);
     call.leave(v0, call.reg(s1) + 0x6130);
     // gSpWeaponBanks;
-    call.leave(v1, call.read<uint32_t>(call.reg(v0) + 8));
+    call.leave(v1, as<GameData>(call.reg(v0) - 0x251430)->gSpWeaponBanks[2]);
     call.move(v0, a0);
     if (call.reg64(v1) != 0)
         goto restore;
@@ -29259,13 +29261,13 @@ hearseSearched:
 hearseLoaded:
     call.leave(v1, call.reg(s1) + 0x6130);
     call.leave(a0, 1);
-    call.write<uint32_t>(call.reg(v1) + 8, call.reg(v0));
+    as<GameData>(call.reg(v1) - 0x251430)->gSpWeaponBanks[2] = call.reg(v0);
     goto loaded;
 moto:
     call.leave(s1, 0x480000);
     call.leave(v0, call.reg(s1) + 0x6130);
     // gSpWeaponBanks;
-    call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0xc));
+    call.leave(v1, as<GameData>(call.reg(v0) - 0x251430)->gSpWeaponBanks[3]);
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0x40));
     if (call.reg64(v1) != 0)
         goto returnA0;
@@ -29291,13 +29293,13 @@ motoSearched:
 motoLoaded:
     call.leave(v1, call.reg(s1) + 0x6130);
     call.leave(a0, 1);
-    call.write<uint32_t>(call.reg(v1) + 0xc, call.reg(v0));
+    as<GameData>(call.reg(v1) - 0x251430)->gSpWeaponBanks[3] = call.reg(v0);
     goto loaded;
 axel:
     call.leave(s1, 0x480000);
     call.leave(v0, call.reg(s1) + 0x6130);
     // gSpWeaponBanks;
-    call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x34));
+    call.leave(v1, as<GameData>(call.reg(v0) - 0x251430)->gSpWeaponBanks[13]);
     call.move(v0, a0);
     if (call.reg64(v1) != 0)
         goto restore;
@@ -29323,13 +29325,13 @@ axelSearched:
 axelLoaded:
     call.leave(v1, call.reg(s1) + 0x6130);
     call.leave(a0, 1);
-    call.write<uint32_t>(call.reg(v1) + 0x34, call.reg(v0));
+    as<GameData>(call.reg(v1) - 0x251430)->gSpWeaponBanks[13] = call.reg(v0);
     goto loaded;
 tank:
     call.leave(s1, 0x480000);
     call.leave(v0, call.reg(s1) + 0x6130);
     // gSpWeaponBanks;
-    call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x2c));
+    call.leave(v1, as<GameData>(call.reg(v0) - 0x251430)->gSpWeaponBanks[11]);
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0x40));
     if (call.reg64(v1) != 0)
         goto returnA0;
@@ -29355,13 +29357,13 @@ tankSearched:
 tankLoaded:
     call.leave(v1, call.reg(s1) + 0x6130);
     call.leave(a0, 1);
-    call.write<uint32_t>(call.reg(v1) + 0x2c, call.reg(v0));
+    as<GameData>(call.reg(v1) - 0x251430)->gSpWeaponBanks[11] = call.reg(v0);
     goto loaded;
 semi:
     call.leave(s1, 0x480000);
     call.leave(v0, call.reg(s1) + 0x6130);
     // gSpWeaponBanks;
-    call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x14));
+    call.leave(v1, as<GameData>(call.reg(v0) - 0x251430)->gSpWeaponBanks[5]);
     call.move(v0, a0);
     if (call.reg64(v1) != 0)
         goto restore;
@@ -29387,13 +29389,13 @@ semiSearched:
 semiLoaded:
     call.leave(v1, call.reg(s1) + 0x6130);
     call.leave(a0, 1);
-    call.write<uint32_t>(call.reg(v1) + 0x14, call.reg(v0));
+    as<GameData>(call.reg(v1) - 0x251430)->gSpWeaponBanks[5] = call.reg(v0);
     goto loaded;
 dump:
     call.leave(s1, 0x480000);
     call.leave(v0, call.reg(s1) + 0x6130);
     // gSpWeaponBanks;
-    call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x30));
+    call.leave(v1, as<GameData>(call.reg(v0) - 0x251430)->gSpWeaponBanks[12]);
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0x40));
     if (call.reg64(v1) != 0)
         goto returnA0;
@@ -29419,13 +29421,13 @@ dumpSearched:
 dumpLoaded:
     call.leave(v1, call.reg(s1) + 0x6130);
     call.leave(a0, 1);
-    call.write<uint32_t>(call.reg(v1) + 0x30, call.reg(v0));
+    as<GameData>(call.reg(v1) - 0x251430)->gSpWeaponBanks[12] = call.reg(v0);
     goto loaded;
 minion:
     call.leave(s1, 0x480000);
     call.leave(v0, call.reg(s1) + 0x6130);
     // gSpWeaponBanks;
-    call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x38));
+    call.leave(v1, as<GameData>(call.reg(v0) - 0x251430)->gSpWeaponBanks[14]);
     call.move(v0, a0);
     if (call.reg64(v1) != 0)
         goto restore;
@@ -29451,7 +29453,7 @@ minionSearched:
 minionLoaded:
     call.leave(v1, call.reg(s1) + 0x6130);
     call.leave(a0, 1);
-    call.write<uint32_t>(call.reg(v1) + 0x38, call.reg(v0));
+    as<GameData>(call.reg(v1) - 0x251430)->gSpWeaponBanks[14] = call.reg(v0);
 loaded:
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0x40));
 returnA0:
@@ -32339,7 +32341,7 @@ launchStamped:
     call.leave(a3, call.read<uint32_t>(call.sp() + 4));
     call.leave(a2, call.read<uint32_t>(call.sp()));
     call.leave(a1, 5);
-    call.leave(a0, call.read<uint32_t>(call.reg(v1) + 0x6140));
+    call.leave(a0, as<GameData>(call.reg(v1) - 0x24b300)->gSpWeaponBanks[4]);
     // gSpWeaponBanks+0x10;
     call.leave(t0, 0);
     as<ProjectileSound>(call.reg(s3))->launchStamp = call.reg(v0);
@@ -32367,7 +32369,7 @@ launchGapCompared:
     call.leave(v0, 0x480000);
     as<ProjectileSound>(call.reg(s3))->secondLaunchPending = 0;
     call.leave(a1, 6);
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x6140));
+    call.leave(a0, as<GameData>(call.reg(v0) - 0x24b300)->gSpWeaponBanks[4]);
     // gSpWeaponBanks+0x10;
     call.leave(t0, 0);
     call.leave(a2, call.read<uint32_t>(call.sp()));
@@ -32404,7 +32406,7 @@ type2:
     call.leave(v0, 0xffff0000);
     call.leave(a3, call.read<uint32_t>(call.sp() + 4));
     call.leave64(v0, call.reg64(v0) | 0xffffull);
-    call.leave(a0, call.read<uint32_t>(call.reg(v1) + 0x60d4));
+    call.leave(a0, as<GameData>(call.reg(v1) - 0x24b300)->gGeneralBank[1]);
     call.leave(t2, 0x180000);
     as<Weapon>(call.reg(s3) - 0x13c)->sndLoopHandle = call.reg(v0);
     call.leave(t2, call.reg(t2) + 0x69d0);
@@ -32425,7 +32427,7 @@ type3:
     call.leave(v0, 0xffff0000);
     call.leave(a3, call.read<uint32_t>(call.sp() + 4));
     call.leave64(v0, call.reg64(v0) | 0xffffull);
-    call.leave(a0, call.read<uint32_t>(call.reg(v1) + 0x60d4));
+    call.leave(a0, as<GameData>(call.reg(v1) - 0x24b300)->gGeneralBank[1]);
     call.leave(t2, 0x180000);
     as<Weapon>(call.reg(s3) - 0x13c)->sndLoopHandle = call.reg(v0);
     call.leave(t2, call.reg(t2) + 0x69d0);
@@ -32458,7 +32460,7 @@ type7:
     call.leave(a3, call.read<uint32_t>(call.sp() + 4));
     call.leave64(v0, call.reg64(v0) | 0xffffull);
     call.leave(t2, 0x180000);
-    call.leave(a0, call.read<uint32_t>(call.reg(v1) + 0x60d4));
+    call.leave(a0, as<GameData>(call.reg(v1) - 0x24b300)->gGeneralBank[1]);
     // gGeneralBank+0x4;
     as<Weapon>(call.reg(s3) - 0x13c)->sndLoopHandle = call.reg(v0);
     call.leave(t2, call.reg(t2) + 0x69d0);
@@ -32534,7 +32536,7 @@ type6:
     call.leave(v0, 0xffff0000);
     call.leave(a3, call.read<uint32_t>(call.sp() + 4));
     call.leave64(v0, call.reg64(v0) | 0xffffull);
-    call.leave(a0, call.read<uint32_t>(call.reg(v1) + 0x60d4));
+    call.leave(a0, as<GameData>(call.reg(v1) - 0x24b300)->gGeneralBank[1]);
     call.leave(t2, 0x180000);
     as<Weapon>(call.reg(s3) - 0x13c)->sndLoopHandle = call.reg(v0);
     call.leave(t2, call.reg(t2) + 0x69d0);
@@ -32549,7 +32551,7 @@ typeE:
     call.leave(v0, 0xffff0000);
     call.leave(a3, call.read<uint32_t>(call.sp() + 4));
     call.leave64(v0, call.reg64(v0) | 0xffffull);
-    call.leave(a0, call.read<uint32_t>(call.reg(v1) + 0x60e4));
+    call.leave(a0, as<GameData>(call.reg(v1) - 0x24b300)->gGeneralBank[5]);
     call.leave(t2, 0x180000);
     as<ProjectileSound>(call.reg(s3))->loopHandle = call.reg(v0);
     call.leave(t2, call.reg(t2) + 0x69d0);
@@ -32564,7 +32566,7 @@ type11:
     call.leave(v0, 0xffff0000);
     call.leave(a3, call.read<uint32_t>(call.sp() + 4));
     call.leave64(v0, call.reg64(v0) | 0xffffull);
-    call.leave(a0, call.read<uint32_t>(call.reg(v1) + 0x60d4));
+    call.leave(a0, as<GameData>(call.reg(v1) - 0x24b300)->gGeneralBank[1]);
     call.leave(t2, 0x180000);
     as<ProjectileSound>(call.reg(s3))->loopHandle = call.reg(v0);
     call.leave(t2, call.reg(t2) + 0x69d0);
@@ -32582,7 +32584,7 @@ type17:
     call.leave(v0, 0xffff0000);
     call.leave(a3, call.read<uint32_t>(call.sp() + 4));
     call.leave64(v0, call.reg64(v0) | 0xffffull);
-    call.leave(a0, call.read<uint32_t>(call.reg(v1) + 0x6140));
+    call.leave(a0, as<GameData>(call.reg(v1) - 0x24b300)->gSpWeaponBanks[4]);
     call.leave(t2, 0x180000);
     as<Weapon>(call.reg(s3) - 0x13c)->sndLoopHandle = call.reg(v0);
     call.leave(t2, call.reg(t2) + 0x69d0);
@@ -32613,7 +32615,7 @@ type18:
     call.leave(v0, 0xffff0000);
     call.leave(a3, call.read<uint32_t>(call.sp() + 4));
     call.leave64(v0, call.reg64(v0) | 0xffffull);
-    call.leave(a0, call.read<uint32_t>(call.reg(v1) + 0x6158));
+    call.leave(a0, as<GameData>(call.reg(v1) - 0x24b300)->gSpWeaponBanks[10]);
     call.leave(t2, 0x180000);
     as<ProjectileSound>(call.reg(s3))->loopHandle = call.reg(v0);
     call.leave(t2, call.reg(t2) + 0x69d0);
@@ -32628,7 +32630,7 @@ type12:
     call.leave(v0, 0xffff0000);
     call.leave(a3, call.read<uint32_t>(call.sp() + 4));
     call.leave64(v0, call.reg64(v0) | 0xffffull);
-    call.leave(a0, call.read<uint32_t>(call.reg(v1) + 0x6154));
+    call.leave(a0, as<GameData>(call.reg(v1) - 0x24b300)->gSpWeaponBanks[9]);
     call.leave(t2, 0x180000);
     as<Weapon>(call.reg(s3) - 0x13c)->sndLoopHandle = call.reg(v0);
     call.leave(t2, call.reg(t2) + 0x69d0);
@@ -32643,7 +32645,7 @@ type19:
     call.leave(v0, 0xffff0000);
     call.leave(a3, call.read<uint32_t>(call.sp() + 4));
     call.leave64(v0, call.reg64(v0) | 0xffffull);
-    call.leave(a0, call.read<uint32_t>(call.reg(v1) + 0x6138));
+    call.leave(a0, as<GameData>(call.reg(v1) - 0x24b300)->gSpWeaponBanks[2]);
     call.leave(t2, 0x180000);
     as<ProjectileSound>(call.reg(s3))->loopHandle = call.reg(v0);
     call.leave(t2, call.reg(t2) + 0x69d0);
@@ -32662,7 +32664,7 @@ type1a:
     call.leave(s0, 0x180000);
     call.leave(s0, call.reg(s0) + 0x69d0);
     as<ProjectileSound>(call.reg(s3))->loopHandle = call.reg(s1);
-    call.leave(a0, call.read<uint32_t>(call.reg(s2) + 0xc));
+    call.leave(a0, as<GameData>(call.reg(s2) - 0x251430)->gSpWeaponBanks[3]);
     call.leave(a1, 5);
     call.leave(t0, 0);
     call.leave(t1, 0);
@@ -32674,7 +32676,7 @@ type1aFirstStarted:
     call.move(t2, s0);
     as<ProjectileSound>(call.reg(s3))->grimLoop = call.reg(s1);
     call.leave(a1, 6);
-    call.leave(a0, call.read<uint32_t>(call.reg(s2) + 0xc));
+    call.leave(a0, as<GameData>(call.reg(s2) - 0x251430)->gSpWeaponBanks[3]);
     call.leave(t0, 0);
     call.leave(a2, call.read<uint32_t>(call.sp()));
     call.leave(t1, 0);
@@ -32729,7 +32731,7 @@ type4Panned:
     call.leave(v1, 0xffff0000);
     call.leave(a1, 0x480000);
     call.leave64(v1, call.reg64(v1) | 0xffffull);
-    call.leave(a0, call.read<uint32_t>(call.reg(a1) + 0x60e4));
+    call.leave(a0, as<GameData>(call.reg(a1) - 0x24b300)->gGeneralBank[5]);
     // gGeneralBank+0x14;
     as<ProjectileSound>(call.reg(s3))->loopHandle = call.reg(v1);
     call.leave(t2, 0x180000);
@@ -32795,7 +32797,7 @@ mineBigPlay:
     call.leave64(v0, call.reg64(v0) | 0xffffull);
     call.leave(a2, call.read<uint32_t>(call.sp()));
     call.leave(t2, 0x180000);
-    call.leave(a0, call.read<uint32_t>(call.reg(v1) + 0x60e4));
+    call.leave(a0, as<GameData>(call.reg(v1) - 0x24b300)->gGeneralBank[5]);
     // gGeneralBank+0x14;
     call.leave(t2, call.reg(t2) + 0x69d0);
     as<ProjectileSound>(call.reg(s3))->loopHandle = call.reg(v0);
@@ -32827,7 +32829,7 @@ mineSmallPlay:
     call.leave64(v0, call.reg64(v0) | 0xffffull);
     call.leave(a2, call.read<uint32_t>(call.sp()));
     call.leave(t2, 0x180000);
-    call.leave(a0, call.read<uint32_t>(call.reg(v1) + 0x60e4));
+    call.leave(a0, as<GameData>(call.reg(v1) - 0x24b300)->gGeneralBank[5]);
     // gGeneralBank+0x14;
     call.leave(t2, call.reg(t2) + 0x69d0);
     as<Weapon>(call.reg(s3) - 0x13c)->sndLoopHandle = call.reg(v0);
@@ -32842,7 +32844,7 @@ type15:
     call.leave(v0, 0xffff0000);
     call.leave(a3, call.read<uint32_t>(call.sp() + 4));
     call.leave64(v0, call.reg64(v0) | 0xffffull);
-    call.leave(a0, call.read<uint32_t>(call.reg(v1) + 0x6148));
+    call.leave(a0, as<GameData>(call.reg(v1) - 0x24b300)->gSpWeaponBanks[6]);
     call.leave(t2, 0x180000);
     as<ProjectileSound>(call.reg(s3))->loopHandle = call.reg(v0);
     call.leave(t2, call.reg(t2) + 0x69d0);
@@ -32951,7 +32953,7 @@ heightMixed:
     call.leave64(v0, call.reg64(v0) | 0xffffull);
     call.leave(a2, call.read<uint32_t>(call.sp()));
     call.leave(t2, 0x180000);
-    call.leave(a0, call.read<uint32_t>(call.reg(v1) + 0x60d4));
+    call.leave(a0, as<GameData>(call.reg(v1) - 0x24b300)->gGeneralBank[1]);
     // gGeneralBank+0x4;
     call.leave(t2, call.reg(t2) + 0x69d0);
     as<ProjectileSound>(call.reg(s3))->heightLoop = call.reg(v0);
@@ -33179,31 +33181,31 @@ TMB_ROUTINE(0x17fbe8, "unloadRTSoundBanks__12SoundManageri", calls, none)
     call.leave(s0, call.reg(s5) + 0x60d0);
     // gGeneralBank;
     as<SoundManager>(call.reg(s2))->gameBanksLoaded = 0;
-    call.leave(a0, call.read<uint32_t>(call.reg(s5) + 0x60d0));
+    call.leave(a0, as<GameData>(call.reg(s5) - 0x24b300)->gGeneralBank[0]);
     if (call.callGuest(8, kSndUnloadBank, kGeneral0Unloaded)) return;
 general0Unloaded:
-    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 4));
-    call.write<uint32_t>(call.reg(s5) + 0x60d0, 0);
+    call.leave(a0, as<GameData>(call.reg(s0) - 0x2513d0)->gGeneralBank[1]);
+    as<GameData>(call.reg(s5) - 0x24b300)->gGeneralBank[0] = 0;
     if (call.callGuest(8, kSndUnloadBank, kGeneral1Unloaded)) return;
 general1Unloaded:
-    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 8));
-    call.write<uint32_t>(call.reg(s0) + 4, 0);
+    call.leave(a0, as<GameData>(call.reg(s0) - 0x2513d0)->gGeneralBank[2]);
+    as<GameData>(call.reg(s0) - 0x2513d0)->gGeneralBank[1] = 0;
     if (call.callGuest(8, kSndUnloadBank, kGeneral2Unloaded)) return;
 general2Unloaded:
-    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0xc));
-    call.write<uint32_t>(call.reg(s0) + 8, 0);
+    call.leave(a0, as<GameData>(call.reg(s0) - 0x2513d0)->gGeneralBank[3]);
+    as<GameData>(call.reg(s0) - 0x2513d0)->gGeneralBank[2] = 0;
     if (call.callGuest(8, kSndUnloadBank, kGeneral3Unloaded)) return;
 general3Unloaded:
-    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x10));
-    call.write<uint32_t>(call.reg(s0) + 0xc, 0);
+    call.leave(a0, as<GameData>(call.reg(s0) - 0x2513d0)->gGeneralBank[4]);
+    as<GameData>(call.reg(s0) - 0x2513d0)->gGeneralBank[3] = 0;
     if (call.callGuest(8, kSndUnloadBank, kGeneral4Unloaded)) return;
 general4Unloaded:
-    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x14));
-    call.write<uint32_t>(call.reg(s0) + 0x10, 0);
+    call.leave(a0, as<GameData>(call.reg(s0) - 0x2513d0)->gGeneralBank[5]);
+    as<GameData>(call.reg(s0) - 0x2513d0)->gGeneralBank[4] = 0;
     if (call.callGuest(8, kSndUnloadBank, kGeneral5Unloaded)) return;
 general5Unloaded:
     call.leave(v0, 0x14);
-    call.write<uint32_t>(call.reg(s0) + 0x14, 0);
+    as<GameData>(call.reg(s0) - 0x2513d0)->gGeneralBank[5] = 0;
     if (call.reg64(s6) != call.reg64(v0))
         goto unloadGeneral7;
     call.leave(a1, sdata->game);
@@ -33227,10 +33229,10 @@ general5Unloaded:
         goto vehicleCount;
     }
 unloadGeneral7:
-    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x1c));
+    call.leave(a0, as<GameData>(call.reg(s0) - 0x2513d0)->gGeneralBank[7]);
     if (call.callGuest(8, kSndUnloadBank, kGeneral7Unloaded)) return;
 general7Unloaded:
-    call.write<uint32_t>(call.reg(s0) + 0x1c, 0);
+    as<GameData>(call.reg(s0) - 0x2513d0)->gGeneralBank[7] = 0;
 vehicles:
     call.leave(a1, as<SoundManager>(call.reg(s2))->vehicleBankCount);
 vehicleCount:
@@ -33410,17 +33412,17 @@ vehicleCharger:
     call.leave(s0, 0x480000);
     if (call.callGuest(8, kSndUnloadBank, kChargerBankUnloaded)) return;
 chargerBankUnloaded:
-    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x6130));
+    call.leave(a0, as<GameData>(call.reg(s0) - 0x24b300)->gSpWeaponBanks[0]);
     call.write<uint32_t>(call.reg(s1) + 0x60f0, 0);
     if (call.callGuest(8, kSndUnloadBank, kChargerWeaponUnloaded)) return;
 chargerWeaponUnloaded:
-    call.write<uint32_t>(call.reg(s0) + 0x6130, 0);
+    as<GameData>(call.reg(s0) - 0x24b300)->gSpWeaponBanks[0] = 0;
     goto vehicleUnloaded;
 vehicleTaxi:
     call.leave(v0, 0x480000);
     call.leave(s1, call.reg(v0) + 0x60f0);
     // gVehicleBanks;
-    call.leave(a0, call.read<uint32_t>(call.reg(s1) + 0x24));
+    call.leave(a0, as<GameData>(call.reg(s1) - 0x2513f0)->gVehicleBanks[9]);
     if (call.reg64(a0) == 0)
     {
         call.leave(s3, call.reg(s3) + 1);
@@ -33429,12 +33431,12 @@ vehicleTaxi:
     call.leave(s0, 0x480000);
     if (call.callGuest(8, kSndUnloadBank, kTaxiBankUnloaded)) return;
 taxiBankUnloaded:
-    call.write<uint32_t>(call.reg(s1) + 0x24, 0);
+    as<GameData>(call.reg(s1) - 0x2513f0)->gVehicleBanks[9] = 0;
     call.leave(s0, call.reg(s0) + 0x6130);
-    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x24));
+    call.leave(a0, as<GameData>(call.reg(s0) - 0x251430)->gSpWeaponBanks[9]);
     if (call.callGuest(8, kSndUnloadBank, kTaxiWeaponUnloaded)) return;
 taxiWeaponUnloaded:
-    call.write<uint32_t>(call.reg(s0) + 0x24, 0);
+    as<GameData>(call.reg(s0) - 0x251430)->gSpWeaponBanks[9] = 0;
     goto vehicleUnloaded;
 vehicleSuv:
     call.leave(s1, call.reg(v0) + 0x60f0);
@@ -33449,16 +33451,16 @@ vehicleSuv:
 suvBankUnloaded:
     call.write<uint32_t>(call.reg(s1) + 0x1c, 0);
     call.leave(s0, call.reg(s0) + 0x6130);
-    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x1c));
+    call.leave(a0, as<GameData>(call.reg(s0) - 0x251430)->gSpWeaponBanks[7]);
     if (call.callGuest(8, kSndUnloadBank, kSuvWeaponUnloaded)) return;
 suvWeaponUnloaded:
-    call.write<uint32_t>(call.reg(s0) + 0x1c, 0);
+    as<GameData>(call.reg(s0) - 0x251430)->gSpWeaponBanks[7] = 0;
     goto vehicleUnloaded;
 vehicleSpectre:
     call.leave(v0, 0x480000);
     call.leave(s1, call.reg(v0) + 0x60f0);
     // gVehicleBanks;
-    call.leave(a0, call.read<uint32_t>(call.reg(s1) + 0x18));
+    call.leave(a0, as<GameData>(call.reg(s1) - 0x2513f0)->gVehicleBanks[6]);
     if (call.reg64(a0) == 0)
     {
         call.leave(s3, call.reg(s3) + 1);
@@ -33467,12 +33469,12 @@ vehicleSpectre:
     call.leave(s0, 0x480000);
     if (call.callGuest(8, kSndUnloadBank, kSpectreBankUnloaded)) return;
 spectreBankUnloaded:
-    call.write<uint32_t>(call.reg(s1) + 0x18, 0);
+    as<GameData>(call.reg(s1) - 0x2513f0)->gVehicleBanks[6] = 0;
     call.leave(s0, call.reg(s0) + 0x6130);
-    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x18));
+    call.leave(a0, as<GameData>(call.reg(s0) - 0x251430)->gSpWeaponBanks[6]);
     if (call.callGuest(8, kSndUnloadBank, kSpectreWeaponUnloaded)) return;
 spectreWeaponUnloaded:
-    call.write<uint32_t>(call.reg(s0) + 0x18, 0);
+    as<GameData>(call.reg(s0) - 0x251430)->gSpWeaponBanks[6] = 0;
     goto vehicleUnloaded;
 vehicleDerby:
     call.leave(s1, call.reg(v0) + 0x60f0);
@@ -33487,16 +33489,16 @@ vehicleDerby:
 derbyBankUnloaded:
     call.write<uint32_t>(call.reg(s1) + 4, 0);
     call.leave(s0, call.reg(s0) + 0x6130);
-    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 4));
+    call.leave(a0, as<GameData>(call.reg(s0) - 0x251430)->gSpWeaponBanks[1]);
     if (call.callGuest(8, kSndUnloadBank, kDerbyWeaponUnloaded)) return;
 derbyWeaponUnloaded:
-    call.write<uint32_t>(call.reg(s0) + 4, 0);
+    as<GameData>(call.reg(s0) - 0x251430)->gSpWeaponBanks[1] = 0;
     goto vehicleUnloaded;
 vehicleSweetTooth:
     call.leave(v0, 0x480000);
     call.leave(s1, call.reg(v0) + 0x60f0);
     // gVehicleBanks;
-    call.leave(a0, call.read<uint32_t>(call.reg(s1) + 0x20));
+    call.leave(a0, as<GameData>(call.reg(s1) - 0x2513f0)->gVehicleBanks[8]);
     if (call.reg64(a0) == 0)
     {
         call.leave(s3, call.reg(s3) + 1);
@@ -33505,12 +33507,12 @@ vehicleSweetTooth:
     call.leave(s0, 0x480000);
     if (call.callGuest(8, kSndUnloadBank, kSweetToothBankUnloaded)) return;
 sweetToothBankUnloaded:
-    call.write<uint32_t>(call.reg(s1) + 0x20, 0);
+    as<GameData>(call.reg(s1) - 0x2513f0)->gVehicleBanks[8] = 0;
     call.leave(s0, call.reg(s0) + 0x6130);
-    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x20));
+    call.leave(a0, as<GameData>(call.reg(s0) - 0x251430)->gSpWeaponBanks[8]);
     if (call.callGuest(8, kSndUnloadBank, kSweetToothWeaponUnloaded)) return;
 sweetToothWeaponUnloaded:
-    call.write<uint32_t>(call.reg(s0) + 0x20, 0);
+    as<GameData>(call.reg(s0) - 0x251430)->gSpWeaponBanks[8] = 0;
     goto vehicleUnloaded;
 vehiclePreacher:
     call.leave(s1, call.reg(v0) + 0x60f0);
@@ -33525,16 +33527,16 @@ vehiclePreacher:
 preacherBankUnloaded:
     call.write<uint32_t>(call.reg(s1) + 0x10, 0);
     call.leave(s0, call.reg(s0) + 0x6130);
-    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x10));
+    call.leave(a0, as<GameData>(call.reg(s0) - 0x251430)->gSpWeaponBanks[4]);
     if (call.callGuest(8, kSndUnloadBank, kPreacherWeaponUnloaded)) return;
 preacherWeaponUnloaded:
-    call.write<uint32_t>(call.reg(s0) + 0x10, 0);
+    as<GameData>(call.reg(s0) - 0x251430)->gSpWeaponBanks[4] = 0;
     goto vehicleUnloaded;
 vehicleTow:
     call.leave(v0, 0x480000);
     call.leave(s1, call.reg(v0) + 0x60f0);
     // gVehicleBanks;
-    call.leave(a0, call.read<uint32_t>(call.reg(s1) + 0x28));
+    call.leave(a0, as<GameData>(call.reg(s1) - 0x2513f0)->gVehicleBanks[10]);
     if (call.reg64(a0) == 0)
     {
         call.leave(s3, call.reg(s3) + 1);
@@ -33543,12 +33545,12 @@ vehicleTow:
     call.leave(s0, 0x480000);
     if (call.callGuest(8, kSndUnloadBank, kTowBankUnloaded)) return;
 towBankUnloaded:
-    call.write<uint32_t>(call.reg(s1) + 0x28, 0);
+    as<GameData>(call.reg(s1) - 0x2513f0)->gVehicleBanks[10] = 0;
     call.leave(s0, call.reg(s0) + 0x6130);
-    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x28));
+    call.leave(a0, as<GameData>(call.reg(s0) - 0x251430)->gSpWeaponBanks[10]);
     if (call.callGuest(8, kSndUnloadBank, kTowWeaponUnloaded)) return;
 towWeaponUnloaded:
-    call.write<uint32_t>(call.reg(s0) + 0x28, 0);
+    as<GameData>(call.reg(s0) - 0x251430)->gSpWeaponBanks[10] = 0;
     goto vehicleUnloaded;
 vehicleHearse:
     call.leave(s1, call.reg(v0) + 0x60f0);
@@ -33563,16 +33565,16 @@ vehicleHearse:
 hearseBankUnloaded:
     call.write<uint32_t>(call.reg(s1) + 8, 0);
     call.leave(s0, call.reg(s0) + 0x6130);
-    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 8));
+    call.leave(a0, as<GameData>(call.reg(s0) - 0x251430)->gSpWeaponBanks[2]);
     if (call.callGuest(8, kSndUnloadBank, kHearseWeaponUnloaded)) return;
 hearseWeaponUnloaded:
-    call.write<uint32_t>(call.reg(s0) + 8, 0);
+    as<GameData>(call.reg(s0) - 0x251430)->gSpWeaponBanks[2] = 0;
     goto vehicleUnloaded;
 vehicleMoto:
     call.leave(v0, 0x480000);
     call.leave(s1, call.reg(v0) + 0x60f0);
     // gVehicleBanks;
-    call.leave(a0, call.read<uint32_t>(call.reg(s1) + 0xc));
+    call.leave(a0, as<GameData>(call.reg(s1) - 0x2513f0)->gVehicleBanks[3]);
     if (call.reg64(a0) == 0)
     {
         call.leave(s3, call.reg(s3) + 1);
@@ -33581,12 +33583,12 @@ vehicleMoto:
     call.leave(s0, 0x480000);
     if (call.callGuest(8, kSndUnloadBank, kMotoBankUnloaded)) return;
 motoBankUnloaded:
-    call.write<uint32_t>(call.reg(s1) + 0xc, 0);
+    as<GameData>(call.reg(s1) - 0x2513f0)->gVehicleBanks[3] = 0;
     call.leave(s0, call.reg(s0) + 0x6130);
-    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0xc));
+    call.leave(a0, as<GameData>(call.reg(s0) - 0x251430)->gSpWeaponBanks[3]);
     if (call.callGuest(8, kSndUnloadBank, kMotoWeaponUnloaded)) return;
 motoWeaponUnloaded:
-    call.write<uint32_t>(call.reg(s0) + 0xc, 0);
+    as<GameData>(call.reg(s0) - 0x251430)->gSpWeaponBanks[3] = 0;
     goto vehicleUnloaded;
 vehicleAxel:
     call.leave(s1, call.reg(v0) + 0x60f0);
@@ -33601,16 +33603,16 @@ vehicleAxel:
 axelBankUnloaded:
     call.write<uint32_t>(call.reg(s1) + 0x34, 0);
     call.leave(s0, call.reg(s0) + 0x6130);
-    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x34));
+    call.leave(a0, as<GameData>(call.reg(s0) - 0x251430)->gSpWeaponBanks[13]);
     if (call.callGuest(8, kSndUnloadBank, kAxelWeaponUnloaded)) return;
 axelWeaponUnloaded:
-    call.write<uint32_t>(call.reg(s0) + 0x34, 0);
+    as<GameData>(call.reg(s0) - 0x251430)->gSpWeaponBanks[13] = 0;
     goto vehicleUnloaded;
 vehicleTank:
     call.leave(v0, 0x480000);
     call.leave(s1, call.reg(v0) + 0x60f0);
     // gVehicleBanks;
-    call.leave(a0, call.read<uint32_t>(call.reg(s1) + 0x2c));
+    call.leave(a0, as<GameData>(call.reg(s1) - 0x2513f0)->gVehicleBanks[11]);
     if (call.reg64(a0) == 0)
     {
         call.leave(s3, call.reg(s3) + 1);
@@ -33619,12 +33621,12 @@ vehicleTank:
     call.leave(s0, 0x480000);
     if (call.callGuest(8, kSndUnloadBank, kTankBankUnloaded)) return;
 tankBankUnloaded:
-    call.write<uint32_t>(call.reg(s1) + 0x2c, 0);
+    as<GameData>(call.reg(s1) - 0x2513f0)->gVehicleBanks[11] = 0;
     call.leave(s0, call.reg(s0) + 0x6130);
-    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x2c));
+    call.leave(a0, as<GameData>(call.reg(s0) - 0x251430)->gSpWeaponBanks[11]);
     if (call.callGuest(8, kSndUnloadBank, kTankWeaponUnloaded)) return;
 tankWeaponUnloaded:
-    call.write<uint32_t>(call.reg(s0) + 0x2c, 0);
+    as<GameData>(call.reg(s0) - 0x251430)->gSpWeaponBanks[11] = 0;
     goto vehicleUnloaded;
 vehicleSemi:
     call.leave(s1, call.reg(v0) + 0x60f0);
@@ -33639,16 +33641,16 @@ vehicleSemi:
 semiBankUnloaded:
     call.write<uint32_t>(call.reg(s1) + 0x14, 0);
     call.leave(s0, call.reg(s0) + 0x6130);
-    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x14));
+    call.leave(a0, as<GameData>(call.reg(s0) - 0x251430)->gSpWeaponBanks[5]);
     if (call.callGuest(8, kSndUnloadBank, kSemiWeaponUnloaded)) return;
 semiWeaponUnloaded:
-    call.write<uint32_t>(call.reg(s0) + 0x14, 0);
+    as<GameData>(call.reg(s0) - 0x251430)->gSpWeaponBanks[5] = 0;
     goto vehicleUnloaded;
 vehicleDump:
     call.leave(v0, 0x480000);
     call.leave(s1, call.reg(v0) + 0x60f0);
     // gVehicleBanks;
-    call.leave(a0, call.read<uint32_t>(call.reg(s1) + 0x30));
+    call.leave(a0, as<GameData>(call.reg(s1) - 0x2513f0)->gVehicleBanks[12]);
     if (call.reg64(a0) == 0)
     {
         call.leave(s3, call.reg(s3) + 1);
@@ -33657,12 +33659,12 @@ vehicleDump:
     call.leave(s0, 0x480000);
     if (call.callGuest(8, kSndUnloadBank, kDumpBankUnloaded)) return;
 dumpBankUnloaded:
-    call.write<uint32_t>(call.reg(s1) + 0x30, 0);
+    as<GameData>(call.reg(s1) - 0x2513f0)->gVehicleBanks[12] = 0;
     call.leave(s0, call.reg(s0) + 0x6130);
-    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x30));
+    call.leave(a0, as<GameData>(call.reg(s0) - 0x251430)->gSpWeaponBanks[12]);
     if (call.callGuest(8, kSndUnloadBank, kDumpWeaponUnloaded)) return;
 dumpWeaponUnloaded:
-    call.write<uint32_t>(call.reg(s0) + 0x30, 0);
+    as<GameData>(call.reg(s0) - 0x251430)->gSpWeaponBanks[12] = 0;
     goto vehicleUnloaded;
 vehicleMinion:
     call.leave(s1, call.reg(v0) + 0x60f0);
@@ -33677,10 +33679,10 @@ vehicleMinion:
 minionBankUnloaded:
     call.write<uint32_t>(call.reg(s1) + 0x38, 0);
     call.leave(s0, call.reg(s0) + 0x6130);
-    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x38));
+    call.leave(a0, as<GameData>(call.reg(s0) - 0x251430)->gSpWeaponBanks[14]);
     if (call.callGuest(8, kSndUnloadBank, kMinionWeaponUnloaded)) return;
 minionWeaponUnloaded:
-    call.write<uint32_t>(call.reg(s0) + 0x38, 0);
+    as<GameData>(call.reg(s0) - 0x251430)->gSpWeaponBanks[14] = 0;
 vehicleUnloaded:
     call.leave(a1, as<SoundManager>(call.reg(s2))->vehicleBankCount);
     call.leave(s3, call.reg(s3) + 1);
@@ -33881,7 +33883,7 @@ weaponTaxi:
     call.leave(v0, 0x480000);
     call.leave(s0, call.reg(v0) + 0x6130);
     // gSpWeaponBanks;
-    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x24));
+    call.leave(a0, as<GameData>(call.reg(s0) - 0x251430)->gSpWeaponBanks[9]);
     if (call.reg64(a0) == 0)
     {
         call.leave(s1, call.reg(s1) + 1);
@@ -33889,7 +33891,7 @@ weaponTaxi:
     }
      if (call.callGuest(8, kSndUnloadBank, kAiTaxiWeaponUnloaded)) return;
 aiTaxiWeaponUnloaded:
-    call.write<uint32_t>(call.reg(s0) + 0x24, 0);
+    as<GameData>(call.reg(s0) - 0x251430)->gSpWeaponBanks[9] = 0;
     goto weaponUnloaded;
 weaponSuv:
     call.leave(s0, call.reg(v0) + 0x6130);
@@ -33907,7 +33909,7 @@ weaponSpectre:
     call.leave(v0, 0x480000);
     call.leave(s0, call.reg(v0) + 0x6130);
     // gSpWeaponBanks;
-    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x18));
+    call.leave(a0, as<GameData>(call.reg(s0) - 0x251430)->gSpWeaponBanks[6]);
     if (call.reg64(a0) == 0)
     {
         call.leave(s1, call.reg(s1) + 1);
@@ -33915,7 +33917,7 @@ weaponSpectre:
     }
      if (call.callGuest(8, kSndUnloadBank, kAiSpectreWeaponUnloaded)) return;
 aiSpectreWeaponUnloaded:
-    call.write<uint32_t>(call.reg(s0) + 0x18, 0);
+    as<GameData>(call.reg(s0) - 0x251430)->gSpWeaponBanks[6] = 0;
     goto weaponUnloaded;
 weaponDerby:
     call.leave(s0, call.reg(v0) + 0x6130);
@@ -33933,7 +33935,7 @@ weaponSweetTooth:
     call.leave(v0, 0x480000);
     call.leave(s0, call.reg(v0) + 0x6130);
     // gSpWeaponBanks;
-    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x20));
+    call.leave(a0, as<GameData>(call.reg(s0) - 0x251430)->gSpWeaponBanks[8]);
     if (call.reg64(a0) == 0)
     {
         call.leave(s1, call.reg(s1) + 1);
@@ -33941,7 +33943,7 @@ weaponSweetTooth:
     }
      if (call.callGuest(8, kSndUnloadBank, kAiSweetToothWeaponUnloaded)) return;
 aiSweetToothWeaponUnloaded:
-    call.write<uint32_t>(call.reg(s0) + 0x20, 0);
+    as<GameData>(call.reg(s0) - 0x251430)->gSpWeaponBanks[8] = 0;
     goto weaponUnloaded;
 weaponPreacher:
     call.leave(s0, call.reg(v0) + 0x6130);
@@ -33959,7 +33961,7 @@ weaponTow:
     call.leave(v0, 0x480000);
     call.leave(s0, call.reg(v0) + 0x6130);
     // gSpWeaponBanks;
-    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x28));
+    call.leave(a0, as<GameData>(call.reg(s0) - 0x251430)->gSpWeaponBanks[10]);
     if (call.reg64(a0) == 0)
     {
         call.leave(s1, call.reg(s1) + 1);
@@ -33967,7 +33969,7 @@ weaponTow:
     }
      if (call.callGuest(8, kSndUnloadBank, kAiTowWeaponUnloaded)) return;
 aiTowWeaponUnloaded:
-    call.write<uint32_t>(call.reg(s0) + 0x28, 0);
+    as<GameData>(call.reg(s0) - 0x251430)->gSpWeaponBanks[10] = 0;
     goto weaponUnloaded;
 weaponHearse:
     call.leave(s0, call.reg(v0) + 0x6130);
@@ -33985,7 +33987,7 @@ weaponMoto:
     call.leave(v0, 0x480000);
     call.leave(s0, call.reg(v0) + 0x6130);
     // gSpWeaponBanks;
-    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0xc));
+    call.leave(a0, as<GameData>(call.reg(s0) - 0x251430)->gSpWeaponBanks[3]);
     if (call.reg64(a0) == 0)
     {
         call.leave(s1, call.reg(s1) + 1);
@@ -33993,7 +33995,7 @@ weaponMoto:
     }
      if (call.callGuest(8, kSndUnloadBank, kAiMotoWeaponUnloaded)) return;
 aiMotoWeaponUnloaded:
-    call.write<uint32_t>(call.reg(s0) + 0xc, 0);
+    as<GameData>(call.reg(s0) - 0x251430)->gSpWeaponBanks[3] = 0;
     goto weaponUnloaded;
 weaponAxel:
     call.leave(s0, call.reg(v0) + 0x6130);
@@ -34011,7 +34013,7 @@ weaponTank:
     call.leave(v0, 0x480000);
     call.leave(s0, call.reg(v0) + 0x6130);
     // gSpWeaponBanks;
-    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x2c));
+    call.leave(a0, as<GameData>(call.reg(s0) - 0x251430)->gSpWeaponBanks[11]);
     if (call.reg64(a0) == 0)
     {
         call.leave(s1, call.reg(s1) + 1);
@@ -34019,7 +34021,7 @@ weaponTank:
     }
      if (call.callGuest(8, kSndUnloadBank, kAiTankWeaponUnloaded)) return;
 aiTankWeaponUnloaded:
-    call.write<uint32_t>(call.reg(s0) + 0x2c, 0);
+    as<GameData>(call.reg(s0) - 0x251430)->gSpWeaponBanks[11] = 0;
     goto weaponUnloaded;
 weaponSemi:
     call.leave(s0, call.reg(v0) + 0x6130);
@@ -34037,7 +34039,7 @@ weaponDump:
     call.leave(v0, 0x480000);
     call.leave(s0, call.reg(v0) + 0x6130);
     // gSpWeaponBanks;
-    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x30));
+    call.leave(a0, as<GameData>(call.reg(s0) - 0x251430)->gSpWeaponBanks[12]);
     if (call.reg64(a0) == 0)
     {
         call.leave(s1, call.reg(s1) + 1);
@@ -34045,7 +34047,7 @@ weaponDump:
     }
      if (call.callGuest(8, kSndUnloadBank, kAiDumpWeaponUnloaded)) return;
 aiDumpWeaponUnloaded:
-    call.write<uint32_t>(call.reg(s0) + 0x30, 0);
+    as<GameData>(call.reg(s0) - 0x251430)->gSpWeaponBanks[12] = 0;
     goto weaponUnloaded;
 weaponMinion:
     call.leave(s0, call.reg(v0) + 0x6130);
@@ -34111,14 +34113,14 @@ prisonLevelBankUnloaded:
     sdata->gLevelBank = 0;
     if (call.callGuest(8, kSndUnloadBank, kPrisonLevel2BankUnloaded)) return;
 prisonLevel2BankUnloaded:
-    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x18));
+    call.leave(a0, as<GameData>(call.reg(s0) - 0x2513d0)->gGeneralBank[6]);
     sdata->gPrisonLevel2Bank = 0;
     goto unloadGeneral6;
 level14:
     call.leave(s0, 0x480000);
     call.leave(v0, call.reg(s0) + 0x60f0);
     // gVehicleBanks;
-    call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x38));
+    call.leave(v1, as<GameData>(call.reg(v0) - 0x2513f0)->gVehicleBanks[14]);
     call.leave(a1, sdata->game);
     if (call.reg64(v1) == 0)
         goto minionSlotEmpty;
@@ -34143,10 +34145,10 @@ checkMode1:
         goto levelBankOnly;
 unloadMinion:
     call.leave(s0, call.reg(s0) + 0x60f0);
-    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x38));
+    call.leave(a0, as<GameData>(call.reg(s0) - 0x2513f0)->gVehicleBanks[14]);
     if (call.callGuest(8, kSndUnloadBank, kLevel14MinionUnloaded)) return;
 level14MinionUnloaded:
-    call.write<uint32_t>(call.reg(s0) + 0x38, 0);
+    as<GameData>(call.reg(s0) - 0x2513f0)->gVehicleBanks[14] = 0;
 levelBankOnly:
     call.leave(a0, sdata->gLevelBank);
     if (call.callGuest(8, kSndUnloadBank, kLevelBankUnloaded)) return;
@@ -34183,7 +34185,7 @@ unloadLevelBank:
     call.leave(s0, call.reg(s5) + 0x60d0);
     if (call.callGuest(8, kSndUnloadBank, kLevelBankUnloaded2)) return;
 levelBankUnloaded2:
-    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x18));
+    call.leave(a0, as<GameData>(call.reg(s0) - 0x2513d0)->gGeneralBank[6]);
     sdata->gLevelBank = 0;
 unloadGeneral6:
      if (call.callGuest(8, kSndUnloadBank, kGeneral6Unloaded)) return;
@@ -35027,7 +35029,7 @@ moveSound:
     if (call.callGuest(8, kMathfRand, kMovePitchRolled)) return;
 movePitchRolled:
     call.leave(t2, 0x180000);
-    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x10));
+    call.leave(a0, as<GameData>(call.reg(s0) - 0x2513d0)->gGeneralBank[4]);
     call.leave(a1, as<VehicleSound>(call.reg(s3))->soundRollOverSound);
     call.move(a2, s2);
     call.move(a3, s1);
@@ -35365,7 +35367,7 @@ kind20:
     call.leave(v0, 0x480000);
     call.leave(t2, 0x180000);
     call.move(t3, a1);
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x60f0));
+    call.leave(a0, as<GameData>(call.reg(v0) - 0x24b300)->gVehicleBanks[0]);
     // gVehicleBanks;
     call.leave(t2, call.reg(t2) + 0x69d0);
     call.leave(a1, 0);
@@ -35386,7 +35388,7 @@ kind20Range1:
     call.leave(v0, 0x480000);
     call.leave(t2, 0x180000);
     call.move(t3, a1);
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x60f0));
+    call.leave(a0, as<GameData>(call.reg(v0) - 0x24b300)->gVehicleBanks[0]);
     // gVehicleBanks;
     call.leave(t2, call.reg(t2) + 0x69d0);
     call.leave(a1, 1);
@@ -35408,7 +35410,7 @@ kind20Range2:
     }
     call.leave(t2, 0x180000);
     call.move(t3, a1);
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x60f0));
+    call.leave(a0, as<GameData>(call.reg(v0) - 0x24b300)->gVehicleBanks[0]);
     call.leave(t2, call.reg(t2) + 0x69d0);
     call.leave(a1, 2);
     call.leave(a2, 0x400);
@@ -35426,7 +35428,7 @@ kinda0:
     call.leave(v0, 0x480000);
     call.leave(t2, 0x180000);
     call.move(t3, a1);
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x60f4));
+    call.leave(a0, as<GameData>(call.reg(v0) - 0x24b300)->gVehicleBanks[1]);
     // gVehicleBanks+0x4;
     call.leave(t2, call.reg(t2) + 0x69d0);
     call.leave(a1, 0);
@@ -35447,7 +35449,7 @@ kinda0Range1:
     call.leave(v0, 0x480000);
     call.leave(t2, 0x180000);
     call.move(t3, a1);
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x60f4));
+    call.leave(a0, as<GameData>(call.reg(v0) - 0x24b300)->gVehicleBanks[1]);
     // gVehicleBanks+0x4;
     call.leave(t2, call.reg(t2) + 0x69d0);
     call.leave(a1, 1);
@@ -35469,7 +35471,7 @@ kinda0Range2:
     }
     call.leave(t2, 0x180000);
     call.move(t3, a1);
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x60f4));
+    call.leave(a0, as<GameData>(call.reg(v0) - 0x24b300)->gVehicleBanks[1]);
     call.leave(t2, call.reg(t2) + 0x69d0);
     call.leave(a1, 2);
     call.leave(a2, 0x400);
@@ -35487,7 +35489,7 @@ kind120:
     call.leave(v0, 0x480000);
     call.leave(t2, 0x180000);
     call.move(t3, a1);
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x60f8));
+    call.leave(a0, as<GameData>(call.reg(v0) - 0x24b300)->gVehicleBanks[2]);
     // gVehicleBanks+0x8;
     call.leave(t2, call.reg(t2) + 0x69d0);
     call.leave(a1, 0);
@@ -35508,7 +35510,7 @@ kind120Range1:
     call.leave(v0, 0x480000);
     call.leave(t2, 0x180000);
     call.move(t3, a1);
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x60f8));
+    call.leave(a0, as<GameData>(call.reg(v0) - 0x24b300)->gVehicleBanks[2]);
     // gVehicleBanks+0x8;
     call.leave(t2, call.reg(t2) + 0x69d0);
     call.leave(a1, 1);
@@ -35530,7 +35532,7 @@ kind120Range2:
     }
     call.leave(t2, 0x180000);
     call.move(t3, a1);
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x60f8));
+    call.leave(a0, as<GameData>(call.reg(v0) - 0x24b300)->gVehicleBanks[2]);
     call.leave(t2, call.reg(t2) + 0x69d0);
     call.leave(a1, 2);
     call.leave(a2, 0x400);
@@ -35548,7 +35550,7 @@ kind140:
     call.leave(v0, 0x480000);
     call.leave(t2, 0x180000);
     call.move(t3, a1);
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x60fc));
+    call.leave(a0, as<GameData>(call.reg(v0) - 0x24b300)->gVehicleBanks[3]);
     // gVehicleBanks+0xc;
     call.leave(t2, call.reg(t2) + 0x69d0);
     call.leave(a1, 0);
@@ -35569,7 +35571,7 @@ kind140Range1:
     call.leave(v0, 0x480000);
     call.leave(t2, 0x180000);
     call.move(t3, a1);
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x60fc));
+    call.leave(a0, as<GameData>(call.reg(v0) - 0x24b300)->gVehicleBanks[3]);
     // gVehicleBanks+0xc;
     call.leave(t2, call.reg(t2) + 0x69d0);
     call.leave(a1, 1);
@@ -35591,7 +35593,7 @@ kind140Range2:
     }
     call.leave(t2, 0x180000);
     call.move(t3, a1);
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x60fc));
+    call.leave(a0, as<GameData>(call.reg(v0) - 0x24b300)->gVehicleBanks[3]);
     call.leave(t2, call.reg(t2) + 0x69d0);
     call.leave(a1, 2);
     call.leave(a2, 0x400);
@@ -35609,7 +35611,7 @@ kinde0:
     call.leave(v0, 0x480000);
     call.leave(t2, 0x180000);
     call.move(t3, a1);
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x6100));
+    call.leave(a0, as<GameData>(call.reg(v0) - 0x24b300)->gVehicleBanks[4]);
     // gVehicleBanks+0x10;
     call.leave(t2, call.reg(t2) + 0x69d0);
     call.leave(a1, 0);
@@ -35630,7 +35632,7 @@ kinde0Range1:
     call.leave(v0, 0x480000);
     call.leave(t2, 0x180000);
     call.move(t3, a1);
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x6100));
+    call.leave(a0, as<GameData>(call.reg(v0) - 0x24b300)->gVehicleBanks[4]);
     // gVehicleBanks+0x10;
     call.leave(t2, call.reg(t2) + 0x69d0);
     call.leave(a1, 1);
@@ -35652,7 +35654,7 @@ kinde0Range2:
     }
     call.leave(t2, 0x180000);
     call.move(t3, a1);
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x6100));
+    call.leave(a0, as<GameData>(call.reg(v0) - 0x24b300)->gVehicleBanks[4]);
     call.leave(t2, call.reg(t2) + 0x69d0);
     call.leave(a1, 2);
     call.leave(a2, 0x400);
@@ -35670,7 +35672,7 @@ kind1a0:
     call.leave(v0, 0x480000);
     call.leave(t2, 0x180000);
     call.move(t3, a1);
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x6104));
+    call.leave(a0, as<GameData>(call.reg(v0) - 0x24b300)->gVehicleBanks[5]);
     // gVehicleBanks+0x14;
     call.leave(t2, call.reg(t2) + 0x69d0);
     call.leave(a1, 0);
@@ -35691,7 +35693,7 @@ kind1a0Range1:
     call.leave(v0, 0x480000);
     call.leave(t2, 0x180000);
     call.move(t3, a1);
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x6104));
+    call.leave(a0, as<GameData>(call.reg(v0) - 0x24b300)->gVehicleBanks[5]);
     // gVehicleBanks+0x14;
     call.leave(t2, call.reg(t2) + 0x69d0);
     call.leave(a1, 1);
@@ -35713,7 +35715,7 @@ kind1a0Range2:
     }
     call.leave(t2, 0x180000);
     call.move(t3, a1);
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x6104));
+    call.leave(a0, as<GameData>(call.reg(v0) - 0x24b300)->gVehicleBanks[5]);
     call.leave(t2, call.reg(t2) + 0x69d0);
     call.leave(a1, 2);
     call.leave(a2, 0x400);
@@ -35731,7 +35733,7 @@ kind80:
     call.leave(v0, 0x480000);
     call.leave(t2, 0x180000);
     call.move(t3, a1);
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x6108));
+    call.leave(a0, as<GameData>(call.reg(v0) - 0x24b300)->gVehicleBanks[6]);
     // gVehicleBanks+0x18;
     call.leave(t2, call.reg(t2) + 0x69d0);
     call.leave(a1, 0);
@@ -35752,7 +35754,7 @@ kind80Range1:
     call.leave(v0, 0x480000);
     call.leave(t2, 0x180000);
     call.move(t3, a1);
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x6108));
+    call.leave(a0, as<GameData>(call.reg(v0) - 0x24b300)->gVehicleBanks[6]);
     // gVehicleBanks+0x18;
     call.leave(t2, call.reg(t2) + 0x69d0);
     call.leave(a1, 1);
@@ -35774,7 +35776,7 @@ kind80Range2:
     }
     call.leave(t2, 0x180000);
     call.move(t3, a1);
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x6108));
+    call.leave(a0, as<GameData>(call.reg(v0) - 0x24b300)->gVehicleBanks[6]);
     call.leave(t2, call.reg(t2) + 0x69d0);
     call.leave(a1, 2);
     call.leave(a2, 0x400);
@@ -35792,7 +35794,7 @@ kind60:
     call.leave(v0, 0x480000);
     call.leave(t2, 0x180000);
     call.move(t3, a1);
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x610c));
+    call.leave(a0, as<GameData>(call.reg(v0) - 0x24b300)->gVehicleBanks[7]);
     // gVehicleBanks+0x1c;
     call.leave(t2, call.reg(t2) + 0x69d0);
     call.leave(a1, 0);
@@ -35813,7 +35815,7 @@ kind60Range1:
     call.leave(v0, 0x480000);
     call.leave(t2, 0x180000);
     call.move(t3, a1);
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x610c));
+    call.leave(a0, as<GameData>(call.reg(v0) - 0x24b300)->gVehicleBanks[7]);
     // gVehicleBanks+0x1c;
     call.leave(t2, call.reg(t2) + 0x69d0);
     call.leave(a1, 1);
@@ -35835,7 +35837,7 @@ kind60Range2:
     }
     call.leave(t2, 0x180000);
     call.move(t3, a1);
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x610c));
+    call.leave(a0, as<GameData>(call.reg(v0) - 0x24b300)->gVehicleBanks[7]);
     call.leave(t2, call.reg(t2) + 0x69d0);
     call.leave(a1, 2);
     call.leave(a2, 0x400);
@@ -35853,7 +35855,7 @@ kindc0:
     call.leave(v0, 0x480000);
     call.leave(t2, 0x180000);
     call.move(t3, a1);
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x6110));
+    call.leave(a0, as<GameData>(call.reg(v0) - 0x24b300)->gVehicleBanks[8]);
     // gVehicleBanks+0x20;
     call.leave(t2, call.reg(t2) + 0x69d0);
     call.leave(a1, 0);
@@ -35874,7 +35876,7 @@ kindc0Range1:
     call.leave(v0, 0x480000);
     call.leave(t2, 0x180000);
     call.move(t3, a1);
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x6110));
+    call.leave(a0, as<GameData>(call.reg(v0) - 0x24b300)->gVehicleBanks[8]);
     // gVehicleBanks+0x20;
     call.leave(t2, call.reg(t2) + 0x69d0);
     call.leave(a1, 1);
@@ -35896,7 +35898,7 @@ kindc0Range2:
     }
     call.leave(t2, 0x180000);
     call.move(t3, a1);
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x6110));
+    call.leave(a0, as<GameData>(call.reg(v0) - 0x24b300)->gVehicleBanks[8]);
     call.leave(t2, call.reg(t2) + 0x69d0);
     call.leave(a1, 2);
     call.leave(a2, 0x400);
@@ -35914,7 +35916,7 @@ kind40:
     call.leave(v0, 0x480000);
     call.leave(t2, 0x180000);
     call.move(t3, a1);
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x6114));
+    call.leave(a0, as<GameData>(call.reg(v0) - 0x24b300)->gVehicleBanks[9]);
     // gVehicleBanks+0x24;
     call.leave(t2, call.reg(t2) + 0x69d0);
     call.leave(a1, 0);
@@ -35935,7 +35937,7 @@ kind40Range1:
     call.leave(v0, 0x480000);
     call.leave(t2, 0x180000);
     call.move(t3, a1);
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x6114));
+    call.leave(a0, as<GameData>(call.reg(v0) - 0x24b300)->gVehicleBanks[9]);
     // gVehicleBanks+0x24;
     call.leave(t2, call.reg(t2) + 0x69d0);
     call.leave(a1, 1);
@@ -35957,7 +35959,7 @@ kind40Range2:
     }
     call.leave(t2, 0x180000);
     call.move(t3, a1);
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x6114));
+    call.leave(a0, as<GameData>(call.reg(v0) - 0x24b300)->gVehicleBanks[9]);
     call.leave(t2, call.reg(t2) + 0x69d0);
     call.leave(a1, 2);
     call.leave(a2, 0x400);
@@ -35975,7 +35977,7 @@ kind100:
     call.leave(v0, 0x480000);
     call.leave(t2, 0x180000);
     call.move(t3, a1);
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x6118));
+    call.leave(a0, as<GameData>(call.reg(v0) - 0x24b300)->gVehicleBanks[10]);
     // gVehicleBanks+0x28;
     call.leave(t2, call.reg(t2) + 0x69d0);
     call.leave(a1, 0);
@@ -35996,7 +35998,7 @@ kind100Range1:
     call.leave(v0, 0x480000);
     call.leave(t2, 0x180000);
     call.move(t3, a1);
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x6118));
+    call.leave(a0, as<GameData>(call.reg(v0) - 0x24b300)->gVehicleBanks[10]);
     // gVehicleBanks+0x28;
     call.leave(t2, call.reg(t2) + 0x69d0);
     call.leave(a1, 1);
@@ -36018,7 +36020,7 @@ kind100Range2:
     }
     call.leave(t2, 0x180000);
     call.move(t3, a1);
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x6118));
+    call.leave(a0, as<GameData>(call.reg(v0) - 0x24b300)->gVehicleBanks[10]);
     call.leave(t2, call.reg(t2) + 0x69d0);
     call.leave(a1, 2);
     call.leave(a2, 0x400);
@@ -36036,7 +36038,7 @@ kind180:
     call.leave(v0, 0x480000);
     call.leave(t2, 0x180000);
     call.move(t3, a1);
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x611c));
+    call.leave(a0, as<GameData>(call.reg(v0) - 0x24b300)->gVehicleBanks[11]);
     // gVehicleBanks+0x2c;
     call.leave(t2, call.reg(t2) + 0x69d0);
     call.leave(a1, 0);
@@ -36057,7 +36059,7 @@ kind180Range1:
     call.leave(v0, 0x480000);
     call.leave(t2, 0x180000);
     call.move(t3, a1);
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x611c));
+    call.leave(a0, as<GameData>(call.reg(v0) - 0x24b300)->gVehicleBanks[11]);
     // gVehicleBanks+0x2c;
     call.leave(t2, call.reg(t2) + 0x69d0);
     call.leave(a1, 1);
@@ -36079,7 +36081,7 @@ kind180Range2:
     }
     call.leave(t2, 0x180000);
     call.move(t3, a1);
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x611c));
+    call.leave(a0, as<GameData>(call.reg(v0) - 0x24b300)->gVehicleBanks[11]);
     call.leave(t2, call.reg(t2) + 0x69d0);
     call.leave(a1, 2);
     call.leave(a2, 0x400);
@@ -36097,7 +36099,7 @@ kind1c0:
     call.leave(v0, 0x480000);
     call.leave(t2, 0x180000);
     call.move(t3, a1);
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x6120));
+    call.leave(a0, as<GameData>(call.reg(v0) - 0x24b300)->gVehicleBanks[12]);
     // gVehicleBanks+0x30;
     call.leave(t2, call.reg(t2) + 0x69d0);
     call.leave(a1, 0);
@@ -36118,7 +36120,7 @@ kind1c0Range1:
     call.leave(v0, 0x480000);
     call.leave(t2, 0x180000);
     call.move(t3, a1);
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x6120));
+    call.leave(a0, as<GameData>(call.reg(v0) - 0x24b300)->gVehicleBanks[12]);
     // gVehicleBanks+0x30;
     call.leave(t2, call.reg(t2) + 0x69d0);
     call.leave(a1, 1);
@@ -36140,7 +36142,7 @@ kind1c0Range2:
     }
     call.leave(t2, 0x180000);
     call.move(t3, a1);
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x6120));
+    call.leave(a0, as<GameData>(call.reg(v0) - 0x24b300)->gVehicleBanks[12]);
     call.leave(t2, call.reg(t2) + 0x69d0);
     call.leave(a1, 2);
     call.leave(a2, 0x400);
@@ -36158,7 +36160,7 @@ kind160:
     call.leave(v0, 0x480000);
     call.leave(t2, 0x180000);
     call.move(t3, a1);
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x6124));
+    call.leave(a0, as<GameData>(call.reg(v0) - 0x24b300)->gVehicleBanks[13]);
     // gVehicleBanks+0x34;
     call.leave(t2, call.reg(t2) + 0x69d0);
     call.leave(a1, 0);
@@ -36179,7 +36181,7 @@ kind160Range1:
     call.leave(v0, 0x480000);
     call.leave(t2, 0x180000);
     call.move(t3, a1);
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x6124));
+    call.leave(a0, as<GameData>(call.reg(v0) - 0x24b300)->gVehicleBanks[13]);
     // gVehicleBanks+0x34;
     call.leave(t2, call.reg(t2) + 0x69d0);
     call.leave(a1, 1);
@@ -36201,7 +36203,7 @@ kind160Range2:
     }
     call.leave(t2, 0x180000);
     call.move(t3, a1);
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x6124));
+    call.leave(a0, as<GameData>(call.reg(v0) - 0x24b300)->gVehicleBanks[13]);
     call.leave(t2, call.reg(t2) + 0x69d0);
     call.leave(a1, 2);
     call.leave(a2, 0x400);
@@ -36219,7 +36221,7 @@ kind1e0:
     call.leave(v0, 0x480000);
     call.leave(t2, 0x180000);
     call.move(t3, a1);
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x6128));
+    call.leave(a0, as<GameData>(call.reg(v0) - 0x24b300)->gVehicleBanks[14]);
     // gVehicleBanks+0x38;
     call.leave(t2, call.reg(t2) + 0x69d0);
     call.leave(a1, 0);
@@ -36240,7 +36242,7 @@ kind1e0Range1:
     call.leave(v0, 0x480000);
     call.leave(t2, 0x180000);
     call.move(t3, a1);
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x6128));
+    call.leave(a0, as<GameData>(call.reg(v0) - 0x24b300)->gVehicleBanks[14]);
     // gVehicleBanks+0x38;
     call.leave(t2, call.reg(t2) + 0x69d0);
     call.leave(a1, 1);
@@ -36262,7 +36264,7 @@ kind1e0Range2:
     }
     call.leave(t2, 0x180000);
     call.move(t3, a1);
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x6128));
+    call.leave(a0, as<GameData>(call.reg(v0) - 0x24b300)->gVehicleBanks[14]);
     call.leave(t2, call.reg(t2) + 0x69d0);
     call.leave(a1, 2);
     call.leave(a2, 0x400);
@@ -37670,7 +37672,7 @@ above0x1c0:
     goto restore;
 charger:
     call.leave(s2, 0x480000);
-    call.leave(v0, call.read<uint32_t>(call.reg(s2) + 0x60f0));
+    call.leave(v0, as<GameData>(call.reg(s2) - 0x24b300)->gVehicleBanks[0]);
     // gVehicleBanks;
     {
         const bool c = call.reg64(v0) != 0;
@@ -37701,7 +37703,7 @@ chargerBankSearched:
     call.leave(s0, 0x4f0000);
     if (call.callGuest(8, kSndBankLoadByLoc, kChargerBankLoaded)) return;
 chargerBankLoaded:
-    call.write<uint32_t>(call.reg(s2) + 0x60f0, call.reg(v0));
+    as<GameData>(call.reg(s2) - 0x24b300)->gVehicleBanks[0] = call.reg(v0);
     goto chargerWeaponLooking;
 retryChargerWeapon:
     call.leave(a0, call.reg(s0) - 0x68f0);
@@ -37720,14 +37722,14 @@ chargerWeaponSearched:
     call.leave(a1, 0);
     if (call.callGuest(8, kSndBankLoadByLoc, kChargerWeaponLoaded)) return;
 chargerWeaponLoaded:
-    call.write<uint32_t>(call.reg(s3) + 0x6130, call.reg(v0));
+    as<GameData>(call.reg(s3) - 0x24b300)->gSpWeaponBanks[0] = call.reg(v0);
     call.leave(a0, 1);
     goto loaded;
 taxi:
     call.leave(s2, 0x480000);
     call.leave(v0, call.reg(s2) + 0x60f0);
     // gVehicleBanks;
-    call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x24));
+    call.leave(v1, as<GameData>(call.reg(v0) - 0x2513f0)->gVehicleBanks[9]);
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0x60));
     if (call.reg64(v1) != 0)
         goto returnA0;
@@ -37755,7 +37757,7 @@ taxiBankSearched:
     if (call.callGuest(8, kSndBankLoadByLoc, kTaxiBankLoaded)) return;
 taxiBankLoaded:
     call.leave(v1, call.reg(s2) + 0x60f0);
-    call.write<uint32_t>(call.reg(v1) + 0x24, call.reg(v0));
+    as<GameData>(call.reg(v1) - 0x2513f0)->gVehicleBanks[9] = call.reg(v0);
     goto taxiWeaponLooking;
 retryTaxiWeapon:
     call.leave(a0, call.reg(s0) - 0x6890);
@@ -37776,13 +37778,13 @@ taxiWeaponSearched:
 taxiWeaponLoaded:
     call.leave(v1, call.reg(s3) + 0x6130);
     call.leave(a0, 1);
-    call.write<uint32_t>(call.reg(v1) + 0x24, call.reg(v0));
+    as<GameData>(call.reg(v1) - 0x251430)->gSpWeaponBanks[9] = call.reg(v0);
     goto loaded;
 suv:
     call.leave(s2, 0x480000);
     call.leave(v0, call.reg(s2) + 0x60f0);
     // gVehicleBanks;
-    call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x1c));
+    call.leave(v1, as<GameData>(call.reg(v0) - 0x2513f0)->gVehicleBanks[7]);
     call.move(v0, a0);
     if (call.reg64(v1) != 0)
         goto restore;
@@ -37810,7 +37812,7 @@ suvBankSearched:
     if (call.callGuest(8, kSndBankLoadByLoc, kSuvBankLoaded)) return;
 suvBankLoaded:
     call.leave(v1, call.reg(s2) + 0x60f0);
-    call.write<uint32_t>(call.reg(v1) + 0x1c, call.reg(v0));
+    as<GameData>(call.reg(v1) - 0x2513f0)->gVehicleBanks[7] = call.reg(v0);
     goto suvWeaponLooking;
 retrySuvWeapon:
     call.leave(a0, call.reg(s0) - 0x6838);
@@ -37831,13 +37833,13 @@ suvWeaponSearched:
 suvWeaponLoaded:
     call.leave(v1, call.reg(s3) + 0x6130);
     call.leave(a0, 1);
-    call.write<uint32_t>(call.reg(v1) + 0x1c, call.reg(v0));
+    as<GameData>(call.reg(v1) - 0x251430)->gSpWeaponBanks[7] = call.reg(v0);
     goto loaded;
 spectre:
     call.leave(s2, 0x480000);
     call.leave(v0, call.reg(s2) + 0x60f0);
     // gVehicleBanks;
-    call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x18));
+    call.leave(v1, as<GameData>(call.reg(v0) - 0x2513f0)->gVehicleBanks[6]);
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0x60));
     if (call.reg64(v1) != 0)
         goto returnA0;
@@ -37865,7 +37867,7 @@ spectreBankSearched:
     if (call.callGuest(8, kSndBankLoadByLoc, kSpectreBankLoaded)) return;
 spectreBankLoaded:
     call.leave(v1, call.reg(s2) + 0x60f0);
-    call.write<uint32_t>(call.reg(v1) + 0x18, call.reg(v0));
+    as<GameData>(call.reg(v1) - 0x2513f0)->gVehicleBanks[6] = call.reg(v0);
     goto spectreWeaponLooking;
 retrySpectreWeapon:
     call.leave(a0, call.reg(s0) - 0x67d0);
@@ -37886,13 +37888,13 @@ spectreWeaponSearched:
 spectreWeaponLoaded:
     call.leave(v1, call.reg(s3) + 0x6130);
     call.leave(a0, 1);
-    call.write<uint32_t>(call.reg(v1) + 0x18, call.reg(v0));
+    as<GameData>(call.reg(v1) - 0x251430)->gSpWeaponBanks[6] = call.reg(v0);
     goto loaded;
 derby:
     call.leave(s2, 0x480000);
     call.leave(v0, call.reg(s2) + 0x60f0);
     // gVehicleBanks;
-    call.leave(v1, call.read<uint32_t>(call.reg(v0) + 4));
+    call.leave(v1, as<GameData>(call.reg(v0) - 0x2513f0)->gVehicleBanks[1]);
     call.move(v0, a0);
     if (call.reg64(v1) != 0)
         goto restore;
@@ -37920,7 +37922,7 @@ derbyBankSearched:
     if (call.callGuest(8, kSndBankLoadByLoc, kDerbyBankLoaded)) return;
 derbyBankLoaded:
     call.leave(v1, call.reg(s2) + 0x60f0);
-    call.write<uint32_t>(call.reg(v1) + 4, call.reg(v0));
+    as<GameData>(call.reg(v1) - 0x2513f0)->gVehicleBanks[1] = call.reg(v0);
     goto derbyWeaponLooking;
 retryDerbyWeapon:
     call.leave(a0, call.reg(s0) - 0x6768);
@@ -37941,13 +37943,13 @@ derbyWeaponSearched:
 derbyWeaponLoaded:
     call.leave(v1, call.reg(s3) + 0x6130);
     call.leave(a0, 1);
-    call.write<uint32_t>(call.reg(v1) + 4, call.reg(v0));
+    as<GameData>(call.reg(v1) - 0x251430)->gSpWeaponBanks[1] = call.reg(v0);
     goto loaded;
 sweetTooth:
     call.leave(s2, 0x480000);
     call.leave(v0, call.reg(s2) + 0x60f0);
     // gVehicleBanks;
-    call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x20));
+    call.leave(v1, as<GameData>(call.reg(v0) - 0x2513f0)->gVehicleBanks[8]);
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0x60));
     if (call.reg64(v1) != 0)
         goto returnA0;
@@ -37975,7 +37977,7 @@ sweetToothBankSearched:
     if (call.callGuest(8, kSndBankLoadByLoc, kSweetToothBankLoaded)) return;
 sweetToothBankLoaded:
     call.leave(v1, call.reg(s2) + 0x60f0);
-    call.write<uint32_t>(call.reg(v1) + 0x20, call.reg(v0));
+    as<GameData>(call.reg(v1) - 0x2513f0)->gVehicleBanks[8] = call.reg(v0);
     goto sweetToothWeaponLooking;
 retrySweetToothWeapon:
     call.leave(a0, call.reg(s0) - 0x6700);
@@ -37996,13 +37998,13 @@ sweetToothWeaponSearched:
 sweetToothWeaponLoaded:
     call.leave(v1, call.reg(s3) + 0x6130);
     call.leave(a0, 1);
-    call.write<uint32_t>(call.reg(v1) + 0x20, call.reg(v0));
+    as<GameData>(call.reg(v1) - 0x251430)->gSpWeaponBanks[8] = call.reg(v0);
     goto loaded;
 preacher:
     call.leave(s2, 0x480000);
     call.leave(v0, call.reg(s2) + 0x60f0);
     // gVehicleBanks;
-    call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x10));
+    call.leave(v1, as<GameData>(call.reg(v0) - 0x2513f0)->gVehicleBanks[4]);
     call.move(v0, a0);
     if (call.reg64(v1) != 0)
         goto restore;
@@ -38030,7 +38032,7 @@ preacherBankSearched:
     if (call.callGuest(8, kSndBankLoadByLoc, kPreacherBankLoaded)) return;
 preacherBankLoaded:
     call.leave(v1, call.reg(s2) + 0x60f0);
-    call.write<uint32_t>(call.reg(v1) + 0x10, call.reg(v0));
+    as<GameData>(call.reg(v1) - 0x2513f0)->gVehicleBanks[4] = call.reg(v0);
     goto preacherWeaponLooking;
 retryPreacherWeapon:
     call.leave(a0, call.reg(s0) - 0x6690);
@@ -38051,13 +38053,13 @@ preacherWeaponSearched:
 preacherWeaponLoaded:
     call.leave(v1, call.reg(s3) + 0x6130);
     call.leave(a0, 1);
-    call.write<uint32_t>(call.reg(v1) + 0x10, call.reg(v0));
+    as<GameData>(call.reg(v1) - 0x251430)->gSpWeaponBanks[4] = call.reg(v0);
     goto loaded;
 tow:
     call.leave(s2, 0x480000);
     call.leave(v0, call.reg(s2) + 0x60f0);
     // gVehicleBanks;
-    call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x28));
+    call.leave(v1, as<GameData>(call.reg(v0) - 0x2513f0)->gVehicleBanks[10]);
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0x60));
     if (call.reg64(v1) != 0)
         goto returnA0;
@@ -38085,7 +38087,7 @@ towBankSearched:
     if (call.callGuest(8, kSndBankLoadByLoc, kTowBankLoaded)) return;
 towBankLoaded:
     call.leave(v1, call.reg(s2) + 0x60f0);
-    call.write<uint32_t>(call.reg(v1) + 0x28, call.reg(v0));
+    as<GameData>(call.reg(v1) - 0x2513f0)->gVehicleBanks[10] = call.reg(v0);
     goto towWeaponLooking;
 retryTowWeapon:
     call.leave(a0, call.reg(s0) - 0x6648);
@@ -38106,13 +38108,13 @@ towWeaponSearched:
 towWeaponLoaded:
     call.leave(v1, call.reg(s3) + 0x6130);
     call.leave(a0, 1);
-    call.write<uint32_t>(call.reg(v1) + 0x28, call.reg(v0));
+    as<GameData>(call.reg(v1) - 0x251430)->gSpWeaponBanks[10] = call.reg(v0);
     goto loaded;
 hearse:
     call.leave(s2, 0x480000);
     call.leave(v0, call.reg(s2) + 0x60f0);
     // gVehicleBanks;
-    call.leave(v1, call.read<uint32_t>(call.reg(v0) + 8));
+    call.leave(v1, as<GameData>(call.reg(v0) - 0x2513f0)->gVehicleBanks[2]);
     call.move(v0, a0);
     if (call.reg64(v1) != 0)
         goto restore;
@@ -38140,7 +38142,7 @@ hearseBankSearched:
     if (call.callGuest(8, kSndBankLoadByLoc, kHearseBankLoaded)) return;
 hearseBankLoaded:
     call.leave(v1, call.reg(s2) + 0x60f0);
-    call.write<uint32_t>(call.reg(v1) + 8, call.reg(v0));
+    as<GameData>(call.reg(v1) - 0x2513f0)->gVehicleBanks[2] = call.reg(v0);
     goto hearseWeaponLooking;
 retryHearseWeapon:
     call.leave(a0, call.reg(s0) - 0x65e8);
@@ -38161,13 +38163,13 @@ hearseWeaponSearched:
 hearseWeaponLoaded:
     call.leave(v1, call.reg(s3) + 0x6130);
     call.leave(a0, 1);
-    call.write<uint32_t>(call.reg(v1) + 8, call.reg(v0));
+    as<GameData>(call.reg(v1) - 0x251430)->gSpWeaponBanks[2] = call.reg(v0);
     goto loaded;
 moto:
     call.leave(s2, 0x480000);
     call.leave(v0, call.reg(s2) + 0x60f0);
     // gVehicleBanks;
-    call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0xc));
+    call.leave(v1, as<GameData>(call.reg(v0) - 0x2513f0)->gVehicleBanks[3]);
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0x60));
     if (call.reg64(v1) != 0)
         goto returnA0;
@@ -38195,7 +38197,7 @@ motoBankSearched:
     if (call.callGuest(8, kSndBankLoadByLoc, kMotoBankLoaded)) return;
 motoBankLoaded:
     call.leave(v1, call.reg(s2) + 0x60f0);
-    call.write<uint32_t>(call.reg(v1) + 0xc, call.reg(v0));
+    as<GameData>(call.reg(v1) - 0x2513f0)->gVehicleBanks[3] = call.reg(v0);
     goto motoWeaponLooking;
 retryMotoWeapon:
     call.leave(a0, call.reg(s0) - 0x6588);
@@ -38216,13 +38218,13 @@ motoWeaponSearched:
 motoWeaponLoaded:
     call.leave(v1, call.reg(s3) + 0x6130);
     call.leave(a0, 1);
-    call.write<uint32_t>(call.reg(v1) + 0xc, call.reg(v0));
+    as<GameData>(call.reg(v1) - 0x251430)->gSpWeaponBanks[3] = call.reg(v0);
     goto loaded;
 axel:
     call.leave(s2, 0x480000);
     call.leave(v0, call.reg(s2) + 0x60f0);
     // gVehicleBanks;
-    call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x34));
+    call.leave(v1, as<GameData>(call.reg(v0) - 0x2513f0)->gVehicleBanks[13]);
     call.move(v0, a0);
     if (call.reg64(v1) != 0)
         goto restore;
@@ -38250,7 +38252,7 @@ axelBankSearched:
     if (call.callGuest(8, kSndBankLoadByLoc, kAxelBankLoaded)) return;
 axelBankLoaded:
     call.leave(v1, call.reg(s2) + 0x60f0);
-    call.write<uint32_t>(call.reg(v1) + 0x34, call.reg(v0));
+    as<GameData>(call.reg(v1) - 0x2513f0)->gVehicleBanks[13] = call.reg(v0);
     goto axelWeaponLooking;
 retryAxelWeapon:
     call.leave(a0, call.reg(s0) - 0x6530);
@@ -38271,13 +38273,13 @@ axelWeaponSearched:
 axelWeaponLoaded:
     call.leave(v1, call.reg(s3) + 0x6130);
     call.leave(a0, 1);
-    call.write<uint32_t>(call.reg(v1) + 0x34, call.reg(v0));
+    as<GameData>(call.reg(v1) - 0x251430)->gSpWeaponBanks[13] = call.reg(v0);
     goto loaded;
 tank:
     call.leave(s2, 0x480000);
     call.leave(v0, call.reg(s2) + 0x60f0);
     // gVehicleBanks;
-    call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x2c));
+    call.leave(v1, as<GameData>(call.reg(v0) - 0x2513f0)->gVehicleBanks[11]);
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0x60));
     if (call.reg64(v1) != 0)
         goto returnA0;
@@ -38305,7 +38307,7 @@ tankBankSearched:
     if (call.callGuest(8, kSndBankLoadByLoc, kTankBankLoaded)) return;
 tankBankLoaded:
     call.leave(v1, call.reg(s2) + 0x60f0);
-    call.write<uint32_t>(call.reg(v1) + 0x2c, call.reg(v0));
+    as<GameData>(call.reg(v1) - 0x2513f0)->gVehicleBanks[11] = call.reg(v0);
     goto tankWeaponLooking;
 retryTankWeapon:
     call.leave(a0, call.reg(s0) - 0x64d8);
@@ -38326,13 +38328,13 @@ tankWeaponSearched:
 tankWeaponLoaded:
     call.leave(v1, call.reg(s3) + 0x6130);
     call.leave(a0, 1);
-    call.write<uint32_t>(call.reg(v1) + 0x2c, call.reg(v0));
+    as<GameData>(call.reg(v1) - 0x251430)->gSpWeaponBanks[11] = call.reg(v0);
     goto loaded;
 semi:
     call.leave(s2, 0x480000);
     call.leave(v0, call.reg(s2) + 0x60f0);
     // gVehicleBanks;
-    call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x14));
+    call.leave(v1, as<GameData>(call.reg(v0) - 0x2513f0)->gVehicleBanks[5]);
     call.move(v0, a0);
     if (call.reg64(v1) != 0)
         goto restore;
@@ -38360,7 +38362,7 @@ semiBankSearched:
     if (call.callGuest(8, kSndBankLoadByLoc, kSemiBankLoaded)) return;
 semiBankLoaded:
     call.leave(v1, call.reg(s2) + 0x60f0);
-    call.write<uint32_t>(call.reg(v1) + 0x14, call.reg(v0));
+    as<GameData>(call.reg(v1) - 0x2513f0)->gVehicleBanks[5] = call.reg(v0);
     goto semiWeaponLooking;
 retrySemiWeapon:
     call.leave(a0, call.reg(s0) - 0x6480);
@@ -38381,13 +38383,13 @@ semiWeaponSearched:
 semiWeaponLoaded:
     call.leave(v1, call.reg(s3) + 0x6130);
     call.leave(a0, 1);
-    call.write<uint32_t>(call.reg(v1) + 0x14, call.reg(v0));
+    as<GameData>(call.reg(v1) - 0x251430)->gSpWeaponBanks[5] = call.reg(v0);
     goto loaded;
 dump:
     call.leave(s2, 0x480000);
     call.leave(v0, call.reg(s2) + 0x60f0);
     // gVehicleBanks;
-    call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x30));
+    call.leave(v1, as<GameData>(call.reg(v0) - 0x2513f0)->gVehicleBanks[12]);
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0x60));
     if (call.reg64(v1) != 0)
         goto returnA0;
@@ -38415,7 +38417,7 @@ dumpBankSearched:
     if (call.callGuest(8, kSndBankLoadByLoc, kDumpBankLoaded)) return;
 dumpBankLoaded:
     call.leave(v1, call.reg(s2) + 0x60f0);
-    call.write<uint32_t>(call.reg(v1) + 0x30, call.reg(v0));
+    as<GameData>(call.reg(v1) - 0x2513f0)->gVehicleBanks[12] = call.reg(v0);
     goto dumpWeaponLooking;
 retryDumpWeapon:
     call.leave(a0, call.reg(s0) - 0x6428);
@@ -38436,13 +38438,13 @@ dumpWeaponSearched:
 dumpWeaponLoaded:
     call.leave(v1, call.reg(s3) + 0x6130);
     call.leave(a0, 1);
-    call.write<uint32_t>(call.reg(v1) + 0x30, call.reg(v0));
+    as<GameData>(call.reg(v1) - 0x251430)->gSpWeaponBanks[12] = call.reg(v0);
     goto loaded;
 minion:
     call.leave(s2, 0x480000);
     call.leave(v0, call.reg(s2) + 0x60f0);
     // gVehicleBanks;
-    call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x38));
+    call.leave(v1, as<GameData>(call.reg(v0) - 0x2513f0)->gVehicleBanks[14]);
     call.move(v0, a0);
     if (call.reg64(v1) != 0)
         goto restore;
@@ -38470,7 +38472,7 @@ minionBankSearched:
     if (call.callGuest(8, kSndBankLoadByLoc, kMinionBankLoaded)) return;
 minionBankLoaded:
     call.leave(v1, call.reg(s2) + 0x60f0);
-    call.write<uint32_t>(call.reg(v1) + 0x38, call.reg(v0));
+    as<GameData>(call.reg(v1) - 0x2513f0)->gVehicleBanks[14] = call.reg(v0);
     goto minionWeaponLooking;
 retryMinionWeapon:
     call.leave(a0, call.reg(s0) - 0x63f8);
@@ -38491,7 +38493,7 @@ minionWeaponSearched:
 minionWeaponLoaded:
     call.leave(v1, call.reg(s3) + 0x6130);
     call.leave(a0, 1);
-    call.write<uint32_t>(call.reg(v1) + 0x38, call.reg(v0));
+    as<GameData>(call.reg(v1) - 0x251430)->gSpWeaponBanks[14] = call.reg(v0);
 loaded:
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0x60));
 returnA0:
@@ -39422,7 +39424,7 @@ doorChecked:
         goto doorHeard;
     as<PrisonLevelSound>(call.reg(s0))->secretDoorMoving = 0;
     call.leave(v0, 0x480000);
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x60dc));
+    call.leave(a0, as<GameData>(call.reg(v0) - 0x24b300)->gGeneralBank[3]);
     // gGeneralBank+0xc;
     call.leave(a1, 0xd);
     call.leave(a2, call.read<uint32_t>(call.reg(fp) + 0x10));
@@ -39447,7 +39449,7 @@ doorHeard:
     call.leave(t2, 0x180000);
     call.leave(a3, call.read<uint32_t>(call.reg(fp) + 0x14));
     call.leave(t2, call.reg(t2) + 0x69d0);
-    call.leave(a0, call.read<uint32_t>(call.reg(v1) + 0x60dc));
+    call.leave(a0, as<GameData>(call.reg(v1) - 0x24b300)->gGeneralBank[3]);
     call.leave(a1, 0xc);
     as<PrisonLevelSound>(call.reg(s0))->secretDoorLoop = call.reg(v0);
     call.leave(t0, 0);
@@ -41325,7 +41327,7 @@ sfxLevel3:
     if (call.reg64(v1) != call.reg64(a1))
         goto sfxBe0Evaluated;
     call.leave(v1, 0x1337);
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x6170));
+    call.leave(a0, as<GameData>(call.reg(v0) - 0x24b300)->gCurrentId1[0]);
     call.leave(v0, 0x133d);
     if (call.reg64(a0) == call.reg64(v1))
         goto sfxBe0State;
@@ -42721,7 +42723,7 @@ explosLoaded:
     call.leave(at, 0x3f800000); // 1.0f
     f[12] = call.reg(at);
     call.leave(v1, call.reg(v1) + 1);
-    call.write<uint32_t>(call.reg(s5) + 0x60d0, call.reg(v0));
+    as<GameData>(call.reg(s5) - 0x24b300)->gGeneralBank[0] = call.reg(v0);
     sdata->gWhichMicroSection = call.reg(v1);
     if (call.callGuest(8, kInformProgressBar, kExplosCounted)) return;
 explosCounted:
@@ -42751,7 +42753,7 @@ genWeapnLoaded:
     call.leave(at, 0x3f800000); // 1.0f
     f[12] = call.reg(at);
     call.leave(v1, call.reg(v1) + 1);
-    call.write<uint32_t>(call.reg(a0) + 4, call.reg(v0));
+    as<GameData>(call.reg(a0) - 0x2513d0)->gGeneralBank[1] = call.reg(v0);
     sdata->gWhichMicroSection = call.reg(v1);
     if (call.callGuest(8, kInformProgressBar, kGenWeapnCounted)) return;
 genWeapnCounted:
@@ -42781,7 +42783,7 @@ pickupsLoaded:
     call.leave(at, 0x3f800000); // 1.0f
     f[12] = call.reg(at);
     call.leave(v1, call.reg(v1) + 1);
-    call.write<uint32_t>(call.reg(a0) + 8, call.reg(v0));
+    as<GameData>(call.reg(a0) - 0x2513d0)->gGeneralBank[2] = call.reg(v0);
     sdata->gWhichMicroSection = call.reg(v1);
     if (call.callGuest(8, kInformProgressBar, kPickupsCounted)) return;
 pickupsCounted:
@@ -42811,7 +42813,7 @@ srvoclnkLoaded:
     call.leave(at, 0x3f800000); // 1.0f
     f[12] = call.reg(at);
     call.leave(v1, call.reg(v1) + 1);
-    call.write<uint32_t>(call.reg(a0) + 0xc, call.reg(v0));
+    as<GameData>(call.reg(a0) - 0x2513d0)->gGeneralBank[3] = call.reg(v0);
     sdata->gWhichMicroSection = call.reg(v1);
     if (call.callGuest(8, kInformProgressBar, kSrvoclnkCounted)) return;
 srvoclnkCounted:
@@ -42841,7 +42843,7 @@ genVehicLoaded:
     call.leave(at, 0x3f800000); // 1.0f
     f[12] = call.reg(at);
     call.leave(v1, call.reg(v1) + 1);
-    call.write<uint32_t>(call.reg(a0) + 0x10, call.reg(v0));
+    as<GameData>(call.reg(a0) - 0x2513d0)->gGeneralBank[4] = call.reg(v0);
     sdata->gWhichMicroSection = call.reg(v1);
     if (call.callGuest(8, kInformProgressBar, kGenVehicCounted)) return;
 genVehicCounted:
@@ -42870,7 +42872,7 @@ energyLoaded:
     call.leave(at, 0x3f800000); // 1.0f
     f[12] = call.reg(at);
     call.leave(v1, call.reg(v1) + 1);
-    call.write<uint32_t>(call.reg(a0) + 0x14, call.reg(v0));
+    as<GameData>(call.reg(a0) - 0x2513d0)->gGeneralBank[5] = call.reg(v0);
     sdata->gWhichMicroSection = call.reg(v1);
     if (call.callGuest(8, kInformProgressBar, kEnergyCounted)) return;
 energyCounted:
@@ -42931,7 +42933,7 @@ genEngsLoaded:
     call.leave(at, 0x3f800000); // 1.0f
     f[12] = call.reg(at);
     call.leave(v1, call.reg(v1) + 1);
-    call.write<uint32_t>(call.reg(a0) + 0x1c, call.reg(v0));
+    as<GameData>(call.reg(a0) - 0x2513d0)->gGeneralBank[7] = call.reg(v0);
     sdata->gWhichMicroSection = call.reg(v1);
     if (call.callGuest(8, kInformProgressBar, kGenEngsCounted)) return;
 genEngsCounted:
@@ -43261,7 +43263,7 @@ suburbsPedsLoaded:
     call.leave(at, 0x3f800000); // 1.0f
     f[12] = call.reg(at);
     call.leave(v1, call.reg(v1) + 1);
-    call.write<uint32_t>(call.reg(a0) + 0x18, call.reg(v0));
+    as<GameData>(call.reg(a0) - 0x2513d0)->gGeneralBank[6] = call.reg(v0);
     goto levelLoaded;
 levelJunkyard:
     call.leave(s2, 0x4f0000);
@@ -43319,7 +43321,7 @@ junkyardPedsLoaded:
     call.leave(at, 0x3f800000); // 1.0f
     f[12] = call.reg(at);
     call.leave(v1, call.reg(v1) + 1);
-    call.write<uint32_t>(call.reg(a0) + 0x18, call.reg(v0));
+    as<GameData>(call.reg(a0) - 0x2513d0)->gGeneralBank[6] = call.reg(v0);
     goto levelLoaded;
 levelFreeway:
     call.leave(s2, 0x4f0000);
@@ -43377,7 +43379,7 @@ freewayPedsLoaded:
     call.leave(at, 0x3f800000); // 1.0f
     f[12] = call.reg(at);
     call.leave(v1, call.reg(v1) + 1);
-    call.write<uint32_t>(call.reg(a0) + 0x18, call.reg(v0));
+    as<GameData>(call.reg(a0) - 0x2513d0)->gGeneralBank[6] = call.reg(v0);
     goto levelLoaded;
 levelPrison:
     call.leave(s2, 0x4f0000);
@@ -43465,7 +43467,7 @@ prisonPedsLoaded:
     call.leave(at, 0x3f800000); // 1.0f
     f[12] = call.reg(at);
     call.leave(v1, call.reg(v1) + 1);
-    call.write<uint32_t>(call.reg(a0) + 0x18, call.reg(v0));
+    as<GameData>(call.reg(a0) - 0x2513d0)->gGeneralBank[6] = call.reg(v0);
     goto levelLoaded;
 levelMiniIsle:
     call.leave(s2, 0x4f0000);
@@ -43523,7 +43525,7 @@ miniIslePedsLoaded:
     call.leave(at, 0x3f800000); // 1.0f
     f[12] = call.reg(at);
     call.leave(v1, call.reg(v1) + 1);
-    call.write<uint32_t>(call.reg(a0) + 0x18, call.reg(v0));
+    as<GameData>(call.reg(a0) - 0x2513d0)->gGeneralBank[6] = call.reg(v0);
     goto levelLoaded;
 levelMiniShip:
     call.leave(s2, 0x4f0000);
@@ -43581,7 +43583,7 @@ miniShipPedsLoaded:
     call.leave(at, 0x3f800000); // 1.0f
     f[12] = call.reg(at);
     call.leave(v1, call.reg(v1) + 1);
-    call.write<uint32_t>(call.reg(a0) + 0x18, call.reg(v0));
+    as<GameData>(call.reg(a0) - 0x2513d0)->gGeneralBank[6] = call.reg(v0);
     goto levelLoaded;
 levelRooftops:
     call.leave(s0, 0x4f0000);
@@ -43658,7 +43660,7 @@ cityPedsLoaded:
     call.leave(at, 0x3f800000); // 1.0f
     f[12] = call.reg(at);
     call.leave(v1, call.reg(v1) + 1);
-    call.write<uint32_t>(call.reg(a0) + 0x18, call.reg(v0));
+    as<GameData>(call.reg(a0) - 0x2513d0)->gGeneralBank[6] = call.reg(v0);
     goto levelLoaded;
 levelFwayLoop:
     call.leave(s0, 0x4f0000);
@@ -43830,13 +43832,13 @@ death6PedsLoaded:
     call.leave(at, 0x3f800000); // 1.0f
     f[12] = call.reg(at);
     call.leave(v1, call.reg(v1) + 1);
-    call.write<uint32_t>(call.reg(a0) + 0x18, call.reg(v0));
+    as<GameData>(call.reg(a0) - 0x2513d0)->gGeneralBank[6] = call.reg(v0);
     goto levelLoaded;
 levelStadium:
     call.leave(s1, 0x480000);
     call.leave(v0, call.reg(s1) + 0x60f0);
     // gVehicleBanks;
-    call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x38));
+    call.leave(v1, as<GameData>(call.reg(v0) - 0x2513f0)->gVehicleBanks[14]);
     call.leave(s2, 0x4f0000);
     if (call.reg64(v1) != 0)
         goto stadium;
@@ -43879,7 +43881,7 @@ minionLoaded:
     call.leave(at, 0x3f800000); // 1.0f
     f[12] = call.reg(at);
     call.leave(v1, call.reg(v1) + 1);
-    call.write<uint32_t>(call.reg(a0) + 0x38, call.reg(v0));
+    as<GameData>(call.reg(a0) - 0x2513f0)->gVehicleBanks[14] = call.reg(v0);
     sdata->gWhichMicroSection = call.reg(v1);
     if (call.callGuest(8, kInformProgressBar, kMinionCounted)) return;
 minionCounted:
@@ -44023,7 +44025,7 @@ roofBossPedsLoaded:
     call.leave(at, 0x3f800000); // 1.0f
     f[12] = call.reg(at);
     call.leave(v1, call.reg(v1) + 1);
-    call.write<uint32_t>(call.reg(a0) + 0x18, call.reg(v0));
+    as<GameData>(call.reg(a0) - 0x2513d0)->gGeneralBank[6] = call.reg(v0);
     sdata->gWhichMicroSection = call.reg(v1);
     if (call.callGuest(8, kInformProgressBar, kRoofBossPedsCounted)) return;
 roofBossPedsCounted:
@@ -46483,7 +46485,7 @@ preacherDelay:
     call.leave(a1, 9);
     if (call.callGuest(8, kMathfRand, kPreacherSoundPicked)) return;
 preacherSoundPicked:
-    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x10));
+    call.leave(a0, as<GameData>(call.reg(s0) - 0x251430)->gSpWeaponBanks[4]);
     call.leave(a1, call.reg(v0) + 8);
     call.move(a2, s6);
     call.move(a3, s4);
@@ -46512,7 +46514,7 @@ frameSoundPicked:
     call.leave(a1, 0x7fff);
     if (call.callGuest(8, kMathfRand, kFrameParamPicked)) return;
 frameParamPicked:
-    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x10));
+    call.leave(a0, as<GameData>(call.reg(s0) - 0x251430)->gSpWeaponBanks[4]);
     call.move(a1, s1);
     call.move(t1, v0);
     call.move(a2, s6);
@@ -46546,7 +46548,7 @@ field410Compared:
 loop50Stamped:
     call.leave(a1, 0x480000);
     call.leave(v1, 0xffff0000);
-    call.leave(a0, call.read<uint32_t>(call.reg(a1) + 0x60e0));
+    call.leave(a0, as<GameData>(call.reg(a1) - 0x24b300)->gGeneralBank[4]);
     // gGeneralBank+0x10;
     call.leave64(v1, call.reg64(v1) | 0xffffull);
     call.leave(t2, 0x180000);
@@ -46588,7 +46590,7 @@ loop54:
 loop54Stamped:
     call.leave(a1, 0x480000);
     call.leave(v1, 0xffff0000);
-    call.leave(a0, call.read<uint32_t>(call.reg(a1) + 0x60e0));
+    call.leave(a0, as<GameData>(call.reg(a1) - 0x24b300)->gGeneralBank[4]);
     // gGeneralBank+0x10;
     call.leave64(v1, call.reg64(v1) | 0xffffull);
     call.leave(t2, 0x180000);
@@ -46654,7 +46656,7 @@ loop58:
 loop58Stamped:
     call.leave(a1, 0x480000);
     call.leave(v1, 0xffff0000);
-    call.leave(a0, call.read<uint32_t>(call.reg(a1) + 0x60e0));
+    call.leave(a0, as<GameData>(call.reg(a1) - 0x24b300)->gGeneralBank[4]);
     // gGeneralBank+0x10;
     call.leave64(v1, call.reg64(v1) | 0xffffull);
     call.leave(t2, 0x180000);
@@ -46935,7 +46937,7 @@ idleLoopPlay:
     call.leave(v0, 0xffff0000);
     call.leave64(v0, call.reg64(v0) | 0xffffull);
     call.leave(t2, 0x180000);
-    call.leave(a0, call.read<uint32_t>(call.reg(v1) + 0x60e0));
+    call.leave(a0, as<GameData>(call.reg(v1) - 0x24b300)->gGeneralBank[4]);
     call.move(a2, s0);
     as<VehicleSound>(call.reg(s2))->soundSurfaceLoop9 = call.reg(v0);
     call.leave(t2, call.reg(t2) + 0x69d0);
@@ -47029,7 +47031,7 @@ idleRandomSoundPicked:
     call.leave(a1, 0x7fff);
     if (call.callGuest(8, kMathfRand, kIdleRandomParamPicked)) return;
 idleRandomParamPicked:
-    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x10));
+    call.leave(a0, as<GameData>(call.reg(s0) - 0x2513d0)->gGeneralBank[4]);
     call.move(a1, s1);
     call.move(a3, s3);
     call.move(t1, v0);
@@ -47480,7 +47482,7 @@ stateEntryPrevious:
             goto stateEntryDone;
     }
     call.leave(a1, 8);
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x60e0));
+    call.leave(a0, as<GameData>(call.reg(v0) - 0x24b300)->gGeneralBank[4]);
     call.move(a2, s6);
     call.move(a3, s4);
     call.leave(t0, 0);
@@ -47568,7 +47570,7 @@ loop68Play:
         goto loop68Playing;
     call.leave(v0, 0xffff0000);
     call.leave64(v0, call.reg64(v0) | 0xffffull);
-    call.leave(a0, call.read<uint32_t>(call.reg(v1) + 0x60e0));
+    call.leave(a0, as<GameData>(call.reg(v1) - 0x24b300)->gGeneralBank[4]);
     call.leave(t2, 0x180000);
     as<VehicleSound>(call.reg(s2))->soundSurfaceLoop4 = call.reg(v0);
     call.leave(t2, call.reg(t2) + 0x69d0);
@@ -47913,7 +47915,7 @@ airTimeCompared:
     call.leave(s0, call.reg(s1) + 0x60d0);
     if (call.callGuest(8, kMathfRand, kLandParam)) return;
 landParam:
-    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x10));
+    call.leave(a0, as<GameData>(call.reg(s0) - 0x2513d0)->gGeneralBank[4]);
     call.move(t1, v0);
     call.leave(a1, 0xc);
     call.move(a2, s6);
@@ -47968,7 +47970,7 @@ landSpeed:
             goto landStatePlayed;
     }
     call.leave(a1, 8);
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x10));
+    call.leave(a0, as<GameData>(call.reg(v0) - 0x2513d0)->gGeneralBank[4]);
     call.move(a2, s6);
     call.move(a3, s4);
     call.leave(t0, 0);
@@ -47985,7 +47987,7 @@ landFlag80:
     call.leave(s0, call.reg(s1) + 0x60d0);
     if (call.callGuest(8, kMathfRand, kFlag80Param)) return;
 flag80Param:
-    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x10));
+    call.leave(a0, as<GameData>(call.reg(s0) - 0x2513d0)->gGeneralBank[4]);
     call.move(t1, v0);
     call.leave(a1, 0xd);
     call.move(a2, s6);
@@ -48094,7 +48096,7 @@ movePlay:
     call.leave(a1, 0x7fff);
     if (call.callGuest(8, kMathfRand, kMoveParam)) return;
 moveParam:
-    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x10));
+    call.leave(a0, as<GameData>(call.reg(s0) - 0x2513d0)->gGeneralBank[4]);
     call.leave(t2, 0x180000);
     call.leave(a1, as<VehicleSound>(call.reg(s2))->soundRollOverSound);
     call.move(a2, s6);

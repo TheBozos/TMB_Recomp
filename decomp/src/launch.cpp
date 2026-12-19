@@ -19546,14 +19546,14 @@ towTruck:
     call.move(a2, s3);
     call.leave(a1, 0x18);
     call.leave(a3, 0);
-    call.leave64(v0, call.read<uint64_t>(call.reg(t2) + 8));
+    call.leave64(v0, as<GameData>(call.reg(t2) - 0x8380)->towTruckSpecialPos[1]);
     call.write<uint64_t>(call.reg(s2) + 0x628, call.reg64(v0));
     call.leave64(v1, call.read<uint64_t>(call.reg(t1) - 0x2f70));
     // towTruckSpecialBasePos;
-    call.leave64(v0, call.read<uint64_t>(call.reg(t3) + 8));
+    call.leave64(v0, as<GameData>(call.reg(t3) - 0x8390)->towTruckSpecialBasePos[1]);
     call.write<uint64_t>(call.reg(t0) - 0x2f80, call.reg64(v1));
     // towTruckSpecialPos;
-    call.write<uint64_t>(call.reg(t2) + 8, call.reg64(v0));
+    as<GameData>(call.reg(t2) - 0x8380)->towTruckSpecialPos[1] = call.reg64(v0);
     call.leave(t0, as<Launcher>(call.reg(s2))->towHook);
     call.leave(t1, as<Vehicle>(call.reg(s3))->cs);
     call.leave(t2, as<Vehicle>(call.reg(a2))->ownerId);

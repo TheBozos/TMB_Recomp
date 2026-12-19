@@ -24266,10 +24266,10 @@ afterPlayShellSFXSound10:
     call.leave(a3, 0x480000);
     call.leave(t6, as<GameData>(call.reg(v1) - 0x251e80)->uiControls_restore[2]);
     call.leave(a1, call.reg(a3) + 0x6b70); // uiVibrator
-    call.leave(s0, call.read<uint32_t>(call.reg(a0) + 0xc));
+    call.leave(s0, as<GameData>(call.reg(a0) - 0x251e90)->uiVibrator_restore[3]);
     call.leave(a2, 0x480000);
-    call.leave(t7, call.read<uint32_t>(call.reg(a0) + 4));
-    call.leave(v1, call.read<uint32_t>(call.reg(a0) + 8));
+    call.leave(t7, as<GameData>(call.reg(a0) - 0x251e90)->uiVibrator_restore[1]);
+    call.leave(v1, as<GameData>(call.reg(a0) - 0x251e90)->uiVibrator_restore[2]);
     call.leave(s3, as<GameData>(call.reg(v0) - 0x24b300)->uiControls_restore[0]); // uiControls_restore
     call.leave(t1, sdata->uiMono_restore);
     call.leave(v0, call.reg(a2) + 0x6b60); // uiControls
@@ -24744,16 +24744,16 @@ afterTimerGetFieldCount4:
     call.leave(a1, call.reg(a3) + 0x6b80); // uiControls_restore
     call.leave(v1, as<GameData>(call.reg(a0) - 0x251e70)->uiVibrator[2]);
     call.leave(t7, as<GameData>(call.reg(s3) - 0x24b300)->uiControls[0]);
-    call.write<uint32_t>(call.reg(t0) + 0x6b90, call.reg(t2)); // uiVibrator_restore
-    call.write<uint32_t>(call.reg(a2) + 0xc, call.reg(t1));
+    as<GameData>(call.reg(t0) - 0x24b300)->uiVibrator_restore[0] = call.reg(t2); // uiVibrator_restore
+    as<GameData>(call.reg(a2) - 0x251e90)->uiVibrator_restore[3] = call.reg(t1);
     as<GameData>(call.reg(a3) - 0x24b300)->uiControls_restore[0] = call.reg(t7); // uiControls_restore
     sdata->delayStartTime = call.reg(v0);
     sdata->still_processing_x_controls = call.reg(s0);
     as<GameData>(call.reg(a1) - 0x251e80)->uiControls_restore[3] = call.reg(t6);
     as<GameData>(call.reg(a1) - 0x251e80)->uiControls_restore[1] = call.reg(t3);
     as<GameData>(call.reg(a1) - 0x251e80)->uiControls_restore[2] = call.reg(t4);
-    call.write<uint32_t>(call.reg(a2) + 4, call.reg(t5));
-    call.write<uint32_t>(call.reg(a2) + 8, call.reg(v1));
+    as<GameData>(call.reg(a2) - 0x251e90)->uiVibrator_restore[1] = call.reg(t5);
+    as<GameData>(call.reg(a2) - 0x251e90)->uiVibrator_restore[2] = call.reg(v1);
     goto restoreRa;
 controlsReadTriangleBtn:
     call.leave(v0, sdata->triangle_btn);
@@ -24775,13 +24775,13 @@ controlsReadTriangleBtn:
     call.leave(a2, call.reg(a2) + call.reg(s0));
     call.leave(a1, sdata->shell);
     call.leave(s1, 1);
-    call.leave(a3, call.read<uint32_t>(call.reg(t1) + 0x6b90)); // uiVibrator_restore
+    call.leave(a3, as<GameData>(call.reg(t1) - 0x24b300)->uiVibrator_restore[0]); // uiVibrator_restore
     as<GameData>(call.reg(s0) - 0x251e60)->uiControls[1] = call.reg(v1);
     as<GameData>(call.reg(s0) - 0x251e60)->uiControls[2] = call.reg(a0);
     call.leave(v1, call.reg(s6) + 0x6b70);
-    call.leave(t0, call.read<uint32_t>(call.reg(v0) + 0xc));
-    call.leave(t1, call.read<uint32_t>(call.reg(v0) + 4));
-    call.leave(t2, call.read<uint32_t>(call.reg(v0) + 8));
+    call.leave(t0, as<GameData>(call.reg(v0) - 0x251e90)->uiVibrator_restore[3]);
+    call.leave(t1, as<GameData>(call.reg(v0) - 0x251e90)->uiVibrator_restore[1]);
+    call.leave(t2, as<GameData>(call.reg(v0) - 0x251e90)->uiVibrator_restore[2]);
     call.leave(a0, as<ShellInfo>(call.reg(a1))->switches[10].item[1]);
     as<GameData>(call.reg(s6) - 0x24b300)->uiVibrator[0] = call.reg(a3);
     call.leave(a1, call.read<uint32_t>(call.reg(a2)));

@@ -450,6 +450,7 @@ checkIdle:
     call.leave(at, 0xbf800000); // -1.0f
     f[12] = call.reg(at);
     call.leave(v0, as<FreewayTrainCar>(call.reg(s0))->hier);
+    // type: v0 HierCsPool
     call.write<uint8_t>(call.reg(v0) + 0xc, call.reg(v1));
     call.leave(a1, as<FreewayTrainCar>(call.reg(s0))->node);
     call.leave(a1, call.reg(a1) + 0x20);
@@ -521,6 +522,7 @@ afterHierCsAddToCsList:
     call.leave(a1, as<FreewayTrainCar>(call.reg(s0))->hier);
     call.leave(v1, as<FreewayTrainCar>(call.reg(s0))->node);
 haveHier:
+    // type: a1 HierCsPool
     call.leave(a0, call.reg(s0) + 0x10);
     f[12] = 0;
     call.leave(v0, call.read<uint32_t>(call.reg(v1) + 0xcc));
@@ -531,6 +533,7 @@ haveHier:
     call.write<uint8_t>(call.reg(a1) + 0xc, 0);
     call.write<uint32_t>(call.reg(a1), call.reg(v1));
     call.leave(v0, as<FreewayTrainCar>(call.reg(s0))->hier);
+    // type: v0 HierCsPool
     call.write<uint8_t>(call.reg(v0) + 0xd, 0);
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector)) return;
 afterMathfSetFVector:
@@ -594,6 +597,7 @@ TMB_ROUTINE(0x12e788, "finishExplosion__15FreewayTrainCarP8_fvectorb", calls, no
     call.move(s0, a2);
     f[20] = 0;
     call.leave(v0, as<FreewayTrainCar>(call.reg(s2))->hier);
+    // type: v0 HierCsPool
     as<FreewayTrainCar>(call.reg(s2))->state = call.reg(v1);
     f[12] = f[20];
     call.write<uint8_t>(call.reg(v0) + 0xc, 0);

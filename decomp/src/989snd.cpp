@@ -1811,7 +1811,7 @@ returnsChecked:
     call.leave(a0, as<GameData>(call.reg(v0) - 0x24b300)->gSyncBuffer[1]);
     {
         const uint32_t target = call.reg(a2);
-        call.leave64(a1, call.read<uint64_t>(call.reg(v1) + 0x7008));
+        call.leave64(a1, as<GameData>(call.reg(v1) - 0x24b300)->gLoadUserData[0]);
         if (call.callGuest(8, target, kLoadCallbackDone)) return;
     }
 loadCallbackDone:
@@ -2014,7 +2014,7 @@ TMB_ROUTINE(0x1bb0e8, "snd_BankLoad", calls, none)
     call.open64(0x90, {{s3, 0x40}, {s2, 0x30}, {s0, 0x10}, {ra, 0x80}, {s6, 0x70}, {s5, 0x60}, {s4, 0x50}});
     call.move(s3, a0);
     call.leave(s2, 0x480000);
-    call.write<uint32_t>(call.reg(s2) + 0x70c0, call.reg(a1));
+    as<GameData>(call.reg(s2) - 0x24b300)->gSyncStringBuffer[0] = call.reg(a1);
     // gSyncStringBuffer;
     call.leave(a0, call.reg(s2) + 0x70c0);
     // gSyncStringBuffer;
@@ -2272,7 +2272,7 @@ TMB_ROUTINE(0x1bb448, "snd_MMDLoad", calls, none)
     call.open64(0x70, {{s4, 0x50}, {s1, 0x20}, {s3, 0x40}, {s0, 0x10}, {ra, 0x60}, {s2, 0x30}});
     call.move(s4, a0);
     call.leave(s1, 0x480000);
-    call.write<uint32_t>(call.reg(s1) + 0x70c0, call.reg(a1));
+    as<GameData>(call.reg(s1) - 0x24b300)->gSyncStringBuffer[0] = call.reg(a1);
     // gSyncStringBuffer;
     call.leave(a0, call.reg(s1) + 0x70c0);
     // gSyncStringBuffer;

@@ -5,10 +5,13 @@
 #include <bit>
 using tmb::decomp::sdata;
 #include "tmb/decomp/routine.h"
+#include "records/GameBss.h"
 #include "tmb/decomp/lifted.h"
 
 namespace sym = tmb::decomp::symbols;
 using tmb::decomp::Call;
+using tmb::decomp::as;
+using tmb::decomp::records::GameBss;
 
 // forceFieldInitBefore()
 TMB_ROUTINE(0x12ce70, "forceFieldInitBefore__Fv", leaf, none)
@@ -105,10 +108,10 @@ afterMulVec:
     f[2] = call.read<uint32_t>(call.reg(s1) - 0x3c60); // hitDir.x
     f[1] = call.read<uint32_t>(call.reg(v0) - 0x3c70); // scale
     call.leave(v1, call.reg(v0) - 0x3c70); // scale
-    f[4] = call.read<uint32_t>(call.reg(v1) + 8);
+    f[4] = as<GameBss>(call.reg(v1) - 0x390)->scale[2];
     call.move(a0, dir);
     f[2] = bozo::fdiv(ctx, f[2], f[1]);
-    f[3] = call.read<uint32_t>(call.reg(v1) + 4);
+    f[3] = as<GameBss>(call.reg(v1) - 0x390)->scale[1];
     f[0] = call.read<uint32_t>(call.reg(dir) + 4);
     call.move(a1, dir);
     f[1] = call.read<uint32_t>(call.reg(dir) + 8);
@@ -116,6 +119,7 @@ afterMulVec:
     call.write<uint32_t>(call.sp(), 0);
     f[1] = bozo::fdiv(ctx, f[1], f[4]);
     call.leave(v0, call.read<uint32_t>(sym::bossShieldModelScale));
+    // type: v0 hierscale
     call.write<uint32_t>(call.reg(s1) - 0x3c60, f[2]);
     call.write<uint32_t>(call.reg(dir) + 4, f[0]);
     call.write<uint32_t>(call.reg(dir) + 8, f[1]);
@@ -217,6 +221,7 @@ TMB_ROUTINE(0x12ce88, "forceFieldCreate__FPA3_A3_fP8_fvectorifffff", calls, none
     call.leave64(v1, call.reg64(v1) | 0x8000ull);
     call.write<uint32_t>(call.sp() + 0x50, f[24]);
     call.leave(v0, call.reg(v0) + call.reg(v1));
+    // type: v0 ShellInfo 0x18000
     call.write<uint32_t>(call.sp() + 0x48, f[23]);
     call.move(s0, a0);
     call.write<uint32_t>(call.sp() + 0x40, f[22]);
@@ -270,10 +275,10 @@ checkBoss:
     // scale;
     call.write<uint32_t>(call.reg(v0) - 0x3c70, f[21]);
     // scale;
-    call.write<uint32_t>(call.reg(v1) + 8, f[20]);
+    as<GameBss>(call.reg(v1) - 0x390)->scale[2] = f[20];
     call.leave(v0, 2);
     sdata->pos = call.reg(s1);
-    call.write<uint32_t>(call.reg(v1) + 4, f[22]);
+    as<GameBss>(call.reg(v1) - 0x390)->scale[1] = f[22];
     sdata->isHit = 0;
     sdata->hitMemory = 0;
     f[0] = call.read<uint32_t>(0x4f7e98); // 0.1f
@@ -309,14 +314,17 @@ resetClut:
         goto resetClut;
     }
 shield:
+    // type: a3 Vehicle
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0x20));
     if (call.reg64(a3) == 0)
         goto done;
     call.leave(v0, call.read<uint32_t>(call.reg(a3) + 0x204c));
+    // type: v0 hierswitch
     sdata->bossShieldModelSwitch = call.reg(v0);
     if (call.reg64(v0) == 0)
         goto noShield;
     call.leave(v0, call.read<uint32_t>(call.reg(v0) + 0xc));
+    // type: v0 hierscale
     call.write<uint32_t>(call.reg(v0) + 0x18, f[23]);
     call.write<uint32_t>(call.reg(v0) + 0x14, f[24]);
     call.write<uint32_t>(sym::bossShieldModelScale, call.reg(v0));
@@ -504,6 +512,7 @@ TMB_ROUTINE(0x12d1c0, "forceFieldUpdate__Fv", calls, none)
     if (call.reg64(a2) == 0)
         goto restore;
     call.leave(v0, call.read<uint32_t>(sym::bossShieldModelScale));
+    // type: v0 hierscale
     call.leave(a0, call.sp() + 0x10);
     call.leave(a1, sdata->mat);
     call.leave(v0, call.reg(v0) + 0x10);
@@ -597,11 +606,11 @@ afterSinY:
     f[3] = call.reg(at);
     call.leave(v0, call.reg(s2) - 0x3c70); // scale
     f[20] = bozo::fmul(ctx, f[1], f[20]);
-    f[4] = call.read<uint32_t>(call.reg(v0) + 4);
+    f[4] = as<GameBss>(call.reg(v0) - 0x390)->scale[1];
     f[2] = f[2] ^ 0x80000000;
     f[5] = call.read<uint32_t>(call.reg(s2) - 0x3c70);
     f[0] = bozo::fmul(ctx, f[1], f[0]);
-    f[6] = call.read<uint32_t>(call.reg(v0) + 8);
+    f[6] = as<GameBss>(call.reg(v0) - 0x390)->scale[2];
     f[20] = bozo::fadd(ctx, f[20], f[3]);
     f[1] = bozo::fmul(ctx, f[1], f[2]);
     f[0] = bozo::fadd(ctx, f[0], f[3]);
@@ -642,10 +651,12 @@ byBoss:
     if (call.reg64(v0) != call.reg64(s0))
         goto otherBoss;
     call.leave(v1, sdata->bossShieldModelSwitch);
+    // type: v1 hierswitch
     call.leave(s3, 5);
     call.write<uint8_t>(call.reg(v1) + 8, 0);
     f[1] = call.read<uint32_t>(call.sp() + 0x20);
     call.leave(v0, call.read<uint32_t>(sym::bossShieldModelScale));
+    // type: v0 hierscale
     call.leave(v1, sdata->state);
     call.write<uint32_t>(call.reg(v0) + 0x20, f[1]);
     f[0] = call.read<uint32_t>(call.sp() + 0x24);
@@ -702,7 +713,7 @@ afterRandState:
 state2or3:
     call.leave(v0, call.reg(s2) - 0x3c70);
     f[1] = call.read<uint32_t>(call.sp() + 0x24);
-    f[0] = call.read<uint32_t>(call.reg(v0) + 4);
+    f[0] = as<GameBss>(call.reg(v0) - 0x390)->scale[1];
     sdata->interval_926 = 0;
     bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
     sdata->modCount_925 = 0;
@@ -808,6 +819,7 @@ clutMod800:
     goto setClutMod;
 state7:
     call.leave(v0, sdata->bossShieldModelSwitch);
+    // type: v0 hierswitch
     call.leave(v1, call.reg64(a1) < 0x1f41ull);
     call.leave64(v1, call.reg64(v1) ^ 0x1ull);
     call.leave(a0, call.reg64(a1) < 0xfa1ull);
@@ -822,6 +834,7 @@ state7NoClut:
     goto clearClutMod;
 otherState:
     call.leave(v0, sdata->bossShieldModelSwitch);
+    // type: v0 hierswitch
     call.leave(clut, 0);
     call.write<uint8_t>(call.reg(v0) + 8, call.reg(s0));
 clearClutMod:
@@ -829,6 +842,7 @@ clearClutMod:
     goto arcs;
 otherBoss:
     call.leave(v1, sdata->bossShieldModelSwitch);
+    // type: v1 hierswitch
     sdata->clutMod_924 = 0;
     call.leave(v0, 2);
     call.write<uint8_t>(call.reg(v1) + 8, call.reg(s0));
@@ -844,6 +858,7 @@ otherBoss:
             goto otherBossState;
     }
     call.leave(v0, sdata->bossShieldModelSwitch);
+    // type: v0 hierswitch
     if (call.reg64(v1) == 0)
         goto arcs;
     call.write<uint8_t>(call.reg(v0) + 8, 0);
@@ -852,6 +867,7 @@ otherBossState:
     {
         const bool c = call.reg64(v1) == call.reg64(v0);
         call.leave(v0, sdata->bossShieldModelSwitch);
+        // type: v0 hierswitch
         if (c)
             goto otherBossState7;
     }
@@ -861,6 +877,7 @@ otherBossState2:
     f[0] = call.read<uint32_t>(call.sp() + 0x20);
     call.leave(s3, 1);
     call.leave(v1, call.read<uint32_t>(sym::bossShieldModelScale));
+    // type: v1 hierscale
     call.leave(v0, sdata->theCLUT);
     call.write<uint32_t>(call.reg(v1) + 0x20, f[0]);
     call.leave(clut, call.reg(v0) + 0x400);
@@ -869,6 +886,7 @@ otherBossState2:
     f[1] = call.read<uint32_t>(call.sp() + 0x28);
     call.write<uint32_t>(call.reg(v1) + 0x28, f[1]);
     call.leave(v0, sdata->bossShieldModelSwitch);
+    // type: v0 hierswitch
     call.write<uint8_t>(call.reg(v0) + 8, 0);
 hitClut:
     call.leave(v1, sdata->hitMemory);

@@ -398,6 +398,7 @@ TMB_ROUTINE(0x157a60, "prisonInitBefore__6Prison", calls, none)
             return;
     }
     const uint32_t prison = call.reg(v0);
+    // type: a3 PrisonLevelSound
     f[0] = call.read<uint32_t>(kFourThirds);
     f[12] = call.read<uint32_t>(kUnlockX);
     call.leave(a0, sym::s_prisonCarUnlock);
@@ -806,6 +807,7 @@ waved:
     if (call.callGuest(8, kSmoothEasyIn, kEased))
         return;
 eased:
+    // type: s0 Prison
     call.write<uint32_t>(call.reg(s0) + 0xfc, f[0]);
     island = call.read<uint32_t>(call.reg(s0));
     call.leave(v0, island);
@@ -1787,6 +1789,7 @@ aiSet:
     }
 aiCounted:
     call.leave(v0, call.reg(a1) + 0x1b0000);
+    // type: v0 TheGame 0x1b0000
     call.write<uint32_t>(call.reg(v0) + 0x3dc0, call.reg(s1));
     goto switch8;
 enable:
@@ -1814,6 +1817,7 @@ enabled:
     call.leave(a1, sdata->game);
     call.leave(v1, call.reg(a1) + call.reg(s0));
 enableNext:
+    // type: v1 TheGame 0x1b0000
     call.leave(s1, call.reg(s1) + 1);
     call.leave(v0, call.read<uint32_t>(call.reg(v1) + 0x3dc0));
     call.leave(v0, static_cast<int64_t>(call.reg64(s1)) < static_cast<int64_t>(call.reg64(v0)) ? 1 : 0);
@@ -2409,40 +2413,48 @@ TMB_ROUTINE(0x158a00, "prisonUpdateTransitionPoints__6Prison", calls, none)
     call.leave(v0, call.reg(a3) + call.reg(v0));
     call.leave(a2, 4);
     call.leave(t8, call.reg(v0) + 0x260);
+    // type: t8 AttractPoint
     call.leave(a1, 0x5d);
     call.write<uint8_t>(call.reg(t8) + 0x1e, call.reg(a0));
     call.leave(a3, 0x1c);
     call.write<uint16_t>(call.reg(t8) + 0x14, call.reg(v1));
     call.leave(t0, 5);
     call.leave(t8, call.reg(v0) + 0x280);
+    // type: t8 AttractPoint
     call.leave(t3, 0x1f);
     call.write<uint8_t>(call.reg(t8) + 0x1e, call.reg(a2));
     call.leave(t2, 0x5a);
     call.write<uint16_t>(call.reg(t8) + 0x16, call.reg(a1));
     call.leave(v1, 0x150000);
     call.leave(t8, call.reg(v0) + 0x600);
+    // type: t8 AttractPoint
     call.leave64(v1, call.reg64(v1) | 0xba50ull);
     call.write<uint8_t>(call.reg(t8) + 0x1e, call.reg(a2));
     call.leave(t1, 0x5f);
     call.write<uint16_t>(call.reg(t8) + 0x16, call.reg(a3));
     call.leave(a1, 0x17);
     call.leave(t8, call.reg(v0) + 0x620);
+    // type: t8 AttractPoint
     call.leave(a2, 0x31);
     call.write<uint8_t>(call.reg(t8) + 0x1e, call.reg(t0));
     call.leave(a3, 0x30);
     call.write<uint16_t>(call.reg(t8) + 0x18, call.reg(t3));
     call.leave(t8, call.reg(v0) + 0xdc0);
+    // type: t8 AttractPoint
     call.write<uint8_t>(call.reg(t8) + 0x1e, call.reg(a0));
     call.write<uint16_t>(call.reg(t8) + 0x14, call.reg(t2));
     call.leave(t8, call.reg(v0) + 0xe20);
+    // type: t8 AttractPoint
     call.write<uint8_t>(call.reg(t8) + 0x1e, call.reg(a0));
     call.write<uint16_t>(call.reg(t8) + 0x14, call.reg(t1));
     call.leave(v0, sdata->game);
     call.leave(v0, call.reg(v0) + call.reg(v1));
     call.leave(t0, call.reg(v0) + 0x4650);
+    // type: t0 AttractGroup
     call.write<uint8_t>(call.reg(t0) + 0x18a, call.reg(a2));
     call.write<uint8_t>(call.reg(t0) + 0x189, call.reg(a1));
     call.leave(t0, call.reg(v0) + 0x47e0);
+    // type: t0 AttractGroup
     call.write<uint8_t>(call.reg(t0) + 0x18a, call.reg(a3));
     call.write<uint8_t>(call.reg(t0) + 0x189, call.reg(a1));
     goto done;
@@ -2459,95 +2471,119 @@ notOne:
     call.leave(v0, call.reg(a3) + call.reg(v0));
     call.leave(t1, 4);
     call.leave(t8, call.reg(v0) + 0x2a0);
+    // type: t8 AttractPoint
     call.leave(t6, 0x4e);
     call.write<uint8_t>(call.reg(t8) + 0x1e, call.reg(a1));
     call.leave(t4, 0x4f);
     call.write<uint16_t>(call.reg(t8) + 0x18, call.reg(v1));
     call.leave(a0, 6);
     call.leave(t8, call.reg(v0) + 0x2c0);
+    // type: t8 AttractPoint
     call.leave(a2, 0x50);
     call.write<uint8_t>(call.reg(t8) + 0x1e, call.reg(t1));
     call.leave(t5, 0x4d);
     call.write<uint16_t>(call.reg(t8) + 0x16, call.reg(t6));
     call.leave(t0, 0x150000);
     call.leave(t8, call.reg(v0) + 0x660);
+    // type: t8 AttractPoint
     call.leave64(t0, call.reg64(t0) | 0xba50ull);
     call.write<uint8_t>(call.reg(t8) + 0x1e, call.reg(a0));
     call.leave(s2, 0x1b);
     call.write<uint16_t>(call.reg(t8) + 0x1a, call.reg(t4));
     call.leave(s0, 0x1d);
     call.leave(t8, call.reg(v0) + 0x680);
+    // type: t8 AttractPoint
     call.leave(t2, 0x11);
     call.write<uint8_t>(call.reg(t8) + 0x1e, call.reg(a1));
     call.leave(t7, 0x35);
     call.write<uint16_t>(call.reg(t8) + 0x18, call.reg(a2));
     call.leave(a0, 0x1a);
     call.leave(t8, call.reg(v0) + 0x6a0);
+    // type: t8 AttractPoint
     call.leave(v1, 0x1e);
     call.write<uint8_t>(call.reg(t8) + 0x1e, call.reg(t1));
     call.leave(a3, 0x1c);
     call.write<uint16_t>(call.reg(t8) + 0x16, call.reg(t5));
     call.leave(t3, 0x1f);
     call.leave(t8, call.reg(v0) + 0xf00);
+    // type: t8 AttractPoint
     call.leave(s1, 0x12);
     call.write<uint8_t>(call.reg(t8) + 0x1e, call.reg(a1));
     call.write<uint16_t>(call.reg(t8) + 0x16, call.reg(t5));
     call.write<uint16_t>(call.reg(t8) + 0x18, call.reg(a2));
     call.leave(t8, call.reg(v0) + 0xf80);
+    // type: t8 AttractPoint
     call.write<uint8_t>(call.reg(t8) + 0x1e, call.reg(a1));
     call.write<uint16_t>(call.reg(t8) + 0x16, call.reg(t6));
     call.write<uint16_t>(call.reg(t8) + 0x18, call.reg(t4));
     call.leave(t8, call.reg(v0) + 0x1040);
+    // type: t8 AttractPoint
     call.write<uint8_t>(call.reg(t8) + 0x1e, call.reg(t1));
     call.write<uint16_t>(call.reg(t8) + 0x16, call.reg(a2));
     call.leave(t8, call.reg(v0) + 0x2400);
+    // type: t8 AttractPoint
     call.write<uint8_t>(call.reg(t8) + 0x1e, call.reg(t1));
     call.write<uint16_t>(call.reg(t8) + 0x16, call.reg(t4));
     call.leave(v0, sdata->game);
     call.leave(v0, call.reg(v0) + call.reg(t0));
     call.leave(t0, call.reg(v0) + 0x23f0);
+    // type: t0 AttractGroup
     call.write<uint8_t>(call.reg(t0) + 0x18a, call.reg(s0));
     call.write<uint8_t>(call.reg(t0) + 0x189, call.reg(s2));
     call.leave(t0, call.reg(v0) + 0x3840);
+    // type: t0 AttractGroup
     call.write<uint8_t>(call.reg(t0) + 0x18b, call.reg(t7));
     call.write<uint8_t>(call.reg(t0) + 0x18a, call.reg(t2));
     call.leave(t0, call.reg(v0) + 0x39d0);
+    // type: t0 AttractGroup
     call.write<uint8_t>(call.reg(t0) + 0x18b, call.reg(t2));
     call.write<uint8_t>(call.reg(t0) + 0x18a, call.reg(a0));
     call.leave(t0, call.reg(v0) + 0x3b60);
+    // type: t0 AttractGroup
     call.write<uint8_t>(call.reg(t0) + 0x18b, call.reg(t2));
     call.write<uint8_t>(call.reg(t0) + 0x18a, call.reg(a0));
     call.leave(t0, call.reg(v0) + 0x3cf0);
+    // type: t0 AttractGroup
     call.write<uint8_t>(call.reg(t0) + 0x18b, call.reg(a3));
     call.write<uint8_t>(call.reg(t0) + 0x18a, call.reg(v1));
     call.leave(t0, call.reg(v0) + 0x3e80);
+    // type: t0 AttractGroup
     call.write<uint8_t>(call.reg(t0) + 0x18b, call.reg(a0));
     call.write<uint8_t>(call.reg(t0) + 0x18a, call.reg(a3));
     call.leave(t0, call.reg(v0) + 0x4010);
+    // type: t0 AttractGroup
     call.write<uint8_t>(call.reg(t0) + 0x18a, call.reg(a3));
     call.write<uint8_t>(call.reg(t0) + 0x18b, call.reg(a0));
     call.leave(t0, call.reg(v0) + 0x41a0);
+    // type: t0 AttractGroup
     call.write<uint8_t>(call.reg(t0) + 0x18b, call.reg(a0));
     call.write<uint8_t>(call.reg(t0) + 0x18a, call.reg(a3));
     call.leave(t0, call.reg(v0) + 0x4330);
+    // type: t0 AttractGroup
     call.write<uint8_t>(call.reg(t0) + 0x18b, call.reg(t3));
     call.write<uint8_t>(call.reg(t0) + 0x18a, call.reg(v1));
     call.leave(t0, call.reg(v0) + 0x44c0);
+    // type: t0 AttractGroup
     call.write<uint8_t>(call.reg(t0) + 0x18b, call.reg(t3));
     call.write<uint8_t>(call.reg(t0) + 0x18a, call.reg(v1));
     call.leave(t0, call.reg(v0) + 0x4650);
+    // type: t0 AttractGroup
     call.write<uint8_t>(call.reg(t0) + 0x18b, call.reg(v1));
     call.write<uint8_t>(call.reg(t0) + 0x18a, call.reg(s1));
     call.leave(t0, call.reg(v0) + 0x47e0);
+    // type: t0 AttractGroup
     call.write<uint8_t>(call.reg(t0) + 0x18a, call.reg(s1));
     call.write<uint8_t>(call.reg(t0) + 0x18b, call.reg(v1));
     call.leave(t0, call.reg(v0) + 0x4970);
+    // type: t0 AttractGroup
     call.write<uint8_t>(call.reg(t0) + 0x18b, call.reg(t3));
     call.write<uint8_t>(call.reg(t0) + 0x18a, call.reg(v1));
     call.leave(t0, call.reg(v0) + 0x4b00);
+    // type: t0 AttractGroup
     call.write<uint8_t>(call.reg(t0) + 0x18b, call.reg(t3));
     call.write<uint8_t>(call.reg(t0) + 0x18a, call.reg(v1));
     call.leave(t0, call.reg(v0) + 0x4c90);
+    // type: t0 AttractGroup
     call.write<uint8_t>(call.reg(t0) + 0x18b, call.reg(t3));
     call.write<uint8_t>(call.reg(t0) + 0x18a, call.reg(v1));
     goto done;
@@ -2558,12 +2594,14 @@ open:
     call.leave(v0, call.reg(a3) + call.reg(v0));
     call.leave(v1, 0x150000);
     call.leave(t8, call.reg(v0) + 0x2e0);
+    // type: t8 AttractPoint
     call.leave(s2, call.reg(v0) + 0x5c0);
     call.write<uint8_t>(call.reg(t8) + 0x1e, call.reg(a2));
     call.leave(s0, call.reg(v0) + 0x5a0);
     call.write<uint16_t>(call.reg(t8) + 0x12, call.reg(a0));
     call.leave(a1, 0x7e);
     call.leave(t8, call.reg(v0) + 0x300);
+    // type: t8 AttractPoint
     call.leave64(v1, call.reg64(v1) | 0xba50ull);
     call.write<uint8_t>(call.reg(t8) + 0x1e, call.reg(a2));
     call.leave(t1, 0x1c);
@@ -2594,6 +2632,7 @@ node30:
         goto node30;
     }
     call.move(t0, a1);
+    // type: t0 AttractGroup
     call.leave(t1, 0x20);
     call.leave(a0, call.reg(t0) + 0xb0);
     call.leave(v1, call.reg(t0) + 0x60);
@@ -2612,6 +2651,7 @@ node31:
         goto node31;
     }
     call.move(t0, a3);
+    // type: t0 AttractGroup
     call.leave(v1, 0x23);
     call.leave(v0, 0x24);
     call.leave(a0, 0x22);
@@ -2638,6 +2678,7 @@ node31:
     call.write<uint16_t>(call.reg(t0) + 0x66, call.reg(v0));
     call.write<uint16_t>(call.reg(t0) + 0x86, call.reg(v0));
     call.move(t0, t2);
+    // type: t0 AttractGroup
     call.write<uint16_t>(call.reg(t0) + 0x8a, call.reg(a1));
     call.write<uint16_t>(call.reg(t0) + 0x40, call.reg(a1));
     call.write<uint16_t>(call.reg(t0) + 0x54, call.reg(a1));
@@ -2655,6 +2696,7 @@ node31:
     call.write<uint8_t>(call.reg(t0) + 0xd2, call.reg(v1));
     call.write<uint8_t>(call.reg(t0) + 0xe2, call.reg(v1));
     call.move(t0, t3);
+    // type: t0 AttractGroup
     call.write<uint16_t>(call.reg(t0) + 0x42, call.reg(a2));
     call.leave(a1, call.reg(t0) + 0xb0);
     call.write<uint8_t>(call.reg(t0) + 0xc1, call.reg(v1));
@@ -2686,6 +2728,7 @@ node34:
         goto node34;
     }
     call.move(t0, t6);
+    // type: t0 AttractGroup
     call.leave(v0, 0x26);
     call.leave(v1, 0x22);
     call.leave(a0, 0x2c);
@@ -2723,13 +2766,16 @@ node35:
         goto node35;
     }
     call.move(t8, s0);
+    // type: t8 AttractPoint
     call.leave(v0, 4);
     call.leave(v1, 0x26);
     call.write<uint8_t>(call.reg(t8) + 0x1e, call.reg(v0));
     call.write<uint16_t>(call.reg(t8) + 0x16, call.reg(v1));
     call.leave(a0, 0x25);
     call.move(t8, s2);
+    // type: t8 AttractPoint
     call.move(t0, t7);
+    // type: t0 AttractGroup
     call.write<uint16_t>(call.reg(t8) + 0x16, call.reg(a0));
     call.leave(a1, call.reg(t0) + 0xb0);
     call.write<uint8_t>(call.reg(t8) + 0x1e, call.reg(v0));
@@ -2750,6 +2796,7 @@ node43:
         goto node43;
     }
     call.move(t0, s1);
+    // type: t0 AttractGroup
     call.leave(t1, 0x20);
     call.leave(a0, call.reg(t0) + 0xb0);
     call.leave(v1, call.reg(t0) + 0x60);

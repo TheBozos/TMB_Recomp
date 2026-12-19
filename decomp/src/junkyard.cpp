@@ -1062,7 +1062,7 @@ afterMathfRand2:
 afterMathfRand3:
     f[1] = call.reg(v0);
     f[1] = bozo::ps2f::fromInt(f[1]);
-    f[0] = call.read<uint32_t>(call.reg(s0) + 4);
+    f[0] = as<GameData>(call.reg(s0) - 0x8090)->pos_810[1];
     call.leave(a0, 0xffffff9c);
     call.leave(a1, 0x64);
     f[0] = bozo::fadd(ctx, f[0], f[1]);
@@ -1071,7 +1071,7 @@ afterMathfRand3:
 afterMathfRand4:
     f[1] = call.reg(v0);
     f[1] = bozo::ps2f::fromInt(f[1]);
-    f[0] = call.read<uint32_t>(call.reg(s0) + 8);
+    f[0] = as<GameData>(call.reg(s0) - 0x8090)->pos_810[2];
     call.leave(at, 0x40a00000); // 5.0f
     f[12] = call.reg(at);
     call.leave(at, 0x41400000); // 12.0f
@@ -1121,7 +1121,7 @@ afterMathfRand6:
 afterMathfRand7:
     f[1] = call.reg(v0);
     f[1] = bozo::ps2f::fromInt(f[1]);
-    f[0] = call.read<uint32_t>(call.reg(s0) + 4);
+    f[0] = as<GameData>(call.reg(s0) - 0x80a0)->pizzaBoxPos_811[1];
     call.leave(a0, 0xffffffce);
     call.leave(a1, 0x32);
     f[0] = bozo::fadd(ctx, f[0], f[1]);
@@ -1130,7 +1130,7 @@ afterMathfRand7:
 afterMathfRand8:
     f[1] = call.reg(v0);
     f[1] = bozo::ps2f::fromInt(f[1]);
-    f[0] = call.read<uint32_t>(call.reg(s0) + 8);
+    f[0] = as<GameData>(call.reg(s0) - 0x80a0)->pizzaBoxPos_811[2];
     call.leave(at, 0x40a00000); // 5.0f
     f[12] = call.reg(at);
     call.leave(at, 0x41400000); // 12.0f

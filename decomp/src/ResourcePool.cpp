@@ -337,6 +337,7 @@ nextGroup:
     call.leave(a0, call.reg(v0) + 0x78);
     call.leave(v1, 9);
 nextTriple:
+    // type: v0 Pedestrian_s_animConfig
     as<Pedestrian_s_animConfig>(call.reg(v0) - 0x4)->turnScale = f[1];
     call.leave(v1, call.reg(v1) - 0x1);
     call.write<uint32_t>(call.reg(v0) + 4, f[0]);
@@ -388,6 +389,7 @@ nextCorpseSlot:
     call.leave(v1, call.reg(s3) + call.reg(v1));
     call.leave(s4, call.reg(v0) + 0x7090);
     // CorpseStrategy_s_accessoryPool;
+    // type: v1 CorpseStrategy_s_corpsePool 0x8000
     call.write<uint8_t>(call.reg(v1) + 0x125e, 0);
     call.leave(s3, call.reg(s4) + 0x1e00);
     call.move(s1, s4);
@@ -511,6 +513,7 @@ afterGameBody:
     as<TheGame>(call.reg(a0) - 0x19e2d0)->pedGroupCount = 0;
     call.leave(v0, call.reg(a0) + 0x10);
 nextEntry:
+    // type: v0 TheGame 0x19e2e0
     call.write<uint8_t>(call.reg(v0), 0);
     call.leave(v1, call.reg(v1) - 0x1);
     call.write<uint8_t>(call.reg(v0) + 1, 0);
@@ -559,6 +562,7 @@ nextPedSlot:
     call.leave(a0, 2);
     call.leave(a1, 0xffffffff);
 nextStrategy:
+    // type: v1 BurnMan
     call.write<uint32_t>(call.reg(v1) + 4, call.reg(v0));
     call.leave(a0, call.reg(a0) - 0x1);
     call.leave(v1, call.reg(v1) + 0x50);

@@ -9,6 +9,7 @@ using tmb::decomp::records::Vehicle;
 #include "smalldata.h"
 using tmb::decomp::sdata;
 #include "tmb/decomp/routine.h"
+#include "records/GameBss.h"
 #include "bozo/recomp.h"
 #include "tmb/decomp/lifted.h"
 
@@ -16,6 +17,7 @@ using tmb::decomp::sdata;
 
 namespace sym = tmb::decomp::symbols;
 using tmb::decomp::Call;
+using tmb::decomp::records::GameBss;
 
 // reset::reset(CREATOR_KEY creator): resetcom::resetcom(this, creator), then the vtable pointer (+0x4094) = _vt$5reset.
 // Returns this.
@@ -114,7 +116,9 @@ nextPlayer:
     call.leave(v1, call.reg(s5) << 2);
     call.leave(v0, call.reg(v0) + call.reg(s6));
     call.leave(v0, call.reg(v0) + call.reg(v1));
+    // type: v0 TheGame 0x1b0000
     call.leave(v0, call.read<uint32_t>(call.reg(v0) + 0x28b0));
+    // type: v0 Vehicle
     call.leave(a1, call.reg(v0) + 0xd0);
     if (call.reg64(v0) == 0)
         goto noVehicle;
@@ -164,10 +168,12 @@ afterSave:
     call.leave64(a0, call.reg64(a0) | 0x4e30ull);
     call.leave(t3, call.reg(s4) + call.reg(s2));
     call.leave(v0, call.reg(a2) + call.reg(v0));
+    // type: v0 TheGame 0x1b0000
     f[0] = call.read<uint32_t>(call.reg(v0) + 0x3d7c);
     call.leave(s2, call.reg(s2) + 0x18);
     call.leave(a3, call.reg(s4) + call.reg(s2));
     call.leave(a0, call.reg(a2) + call.reg(a0));
+    // type: a0 HighwayDirector
     call.write<uint32_t>(call.reg(a3) + 8, f[0]);
     call.leave(s2, call.reg(s2) + 0xc);
     call.leave(t0, call.reg(s4) + call.reg(s2));
@@ -184,6 +190,7 @@ afterSave:
     call.leave(v0, 0x7d2);
     call.write<uint32_t>(call.reg(t3), call.reg(t1));
     call.leave(a2, call.reg(a2) + call.reg(v1));
+    // type: a2 HighwayDirector
     call.write<uint32_t>(call.reg(a1) + 8, f[0]);
     call.leave(t2, 0xc);
     call.write<uint32_t>(call.reg(a3), call.reg(v0));
@@ -321,7 +328,9 @@ nextPlayer:
     call.leave(v1, call.reg(s2) << 2);
     call.leave(v0, call.reg(v0) + call.reg(s3));
     call.leave(v0, call.reg(v0) + call.reg(v1));
+    // type: v0 TheGame 0x1b0000
     call.leave(v0, call.read<uint32_t>(call.reg(v0) + 0x28b0));
+    // type: v0 Vehicle
     call.leave(a0, call.reg(v0) + 0xd0);
     if (call.reg64(v0) == 0)
         goto afterMathfCopyMatrixNotAligned;
@@ -590,7 +599,9 @@ v10Player:
     call.leave(v1, call.reg(s3) << 2);
     call.leave(v0, call.reg(v0) + call.reg(s5));
     call.leave(v0, call.reg(v0) + call.reg(v1));
+    // type: v0 TheGame 0x1b0000
     call.leave(v0, call.read<uint32_t>(call.reg(v0) + 0x28b0));
+    // type: v0 Vehicle
     call.leave(a0, call.reg(v0) + 0xd0);
     if (call.reg64(v0) == 0)
         goto afterMathfCopyMatrixNotAligned1;
@@ -717,7 +728,9 @@ v11Player:
     call.leave(v1, call.reg(s3) << 2);
     call.leave(v0, call.reg(v0) + call.reg(s5));
     call.leave(v0, call.reg(v0) + call.reg(v1));
+    // type: v0 TheGame 0x1b0000
     call.leave(v0, call.read<uint32_t>(call.reg(v0) + 0x28b0));
+    // type: v0 Vehicle
     call.leave(a0, call.reg(v0) + 0xd0);
     if (call.reg64(v0) == 0)
         goto afterMathfCopyMatrixNotAligned2;
@@ -851,7 +864,9 @@ v12Player:
     call.leave(v1, call.reg(s3) << 2);
     call.leave(v0, call.reg(v0) + call.reg(s6));
     call.leave(v0, call.reg(v0) + call.reg(v1));
+    // type: v0 TheGame 0x1b0000
     call.leave(v0, call.read<uint32_t>(call.reg(v0) + 0x28b0));
+    // type: v0 Vehicle
     call.leave(a0, call.reg(v0) + 0xd0);
     if (call.reg64(v0) == 0)
         goto afterMathfCopyMatrixNotAligned3;
@@ -985,7 +1000,9 @@ v13Player:
     call.leave(v1, call.reg(s3) << 2);
     call.leave(v0, call.reg(v0) + call.reg(s6));
     call.leave(v0, call.reg(v0) + call.reg(v1));
+    // type: v0 TheGame 0x1b0000
     call.leave(v0, call.read<uint32_t>(call.reg(v0) + 0x28b0));
+    // type: v0 Vehicle
     call.leave(a0, call.reg(v0) + 0xd0);
     if (call.reg64(v0) == 0)
         goto afterMathfCopyMatrixNotAligned4;
@@ -1119,7 +1136,9 @@ v14Player:
     call.leave(v1, call.reg(s3) << 2);
     call.leave(v0, call.reg(v0) + call.reg(s6));
     call.leave(v0, call.reg(v0) + call.reg(v1));
+    // type: v0 TheGame 0x1b0000
     call.leave(v0, call.read<uint32_t>(call.reg(v0) + 0x28b0));
+    // type: v0 Vehicle
     call.leave(a0, call.reg(v0) + 0xd0);
     if (call.reg64(v0) == 0)
         goto afterMathfCopyMatrixNotAligned5;
@@ -1275,7 +1294,7 @@ TMB_ROUTINE(0x15ca20, "__tf5reset", calls, none)
     }
     call.open64(0x20, {{s0, 0}});
     call.leave(v1, 0x750000);
-    call.leave(v0, call.read<uint32_t>(call.reg(v1) + 0x1a30)); // o__ti5reset
+    call.leave(v0, as<GameBss>(call.reg(v1) - 0x254000)->ti5reset[0]); // o__ti5reset
     call.leave(s0, call.reg(v1) + 0x1a30); // o__ti5reset
     call.write<uint64_t>(call.sp() + 0x10, call.reg64(ra));
     if (call.reg64(v0) != 0)

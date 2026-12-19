@@ -19,6 +19,7 @@ using tmb::decomp::records::Vehicle;
 using tmb::decomp::sdata;
 #include "tmb/decomp/ps2float.h"
 #include "tmb/decomp/routine.h"
+#include "records/GameData.h"
 #include "records/GameConst.h"
 #include "records/Pickups.h"
 #include "records/FVector.h"
@@ -28,6 +29,7 @@ using tmb::decomp::sdata;
 namespace sym = tmb::decomp::symbols;
 namespace ps2 = tmb::decomp::ps2;
 using tmb::decomp::Call;
+using tmb::decomp::records::GameData;
 using tmb::decomp::records::GameConst;
 using tmb::decomp::records::Pickups;
 using tmb::decomp::records::FVector;
@@ -122,6 +124,7 @@ TMB_ROUTINE(0x1559e8, "ChangePickupsByTypeEntry__7Pickupsii", calls, none)
         call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(a1), 0xc));
         call.leave(a3, 0);
         call.leave(v1, call.reg(v0) + self);
+        // type: v1 PickupSlot -0x44
         call.leave(v0, call.read<uint32_t>(call.reg(v1) + 0x48));
         call.leave(t0, call.reg(v0) << 2);
         call.leave(v0, call.reg(t1) + call.reg(t0));
@@ -199,6 +202,7 @@ TMB_ROUTINE(0x1558b0, "RemovePickupsByTypeEntry__7Pickupsi", calls, none)
         call.move(t5, t3);
         call.leave(a3, 0);
         call.leave(v0, call.reg(v1) + self);
+        // type: v0 PickupSlot -0x44
         call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x48));
         call.leave(t4, call.reg(v1) << 2);
         call.leave(v0, call.reg(t3) + call.reg(t4));
@@ -304,6 +308,7 @@ TMB_ROUTINE(0x155a68, "ChangePickupType__7Pickupsii", calls, none)
         call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(s1), 0xc));
         call.leave(a1, call.read<uint32_t>(call.reg(v1)));
         call.leave(v0, self + call.reg(v0) + 0x44);
+        // type: v0 PickupSlot
         call.leave(a0, call.read<uint32_t>(call.reg(v0) + 8));
         call.write<uint32_t>(call.reg(v0) + 4, type);
         if (call.callGuest(8, kSetCsEpNode, kNoded))
@@ -344,6 +349,8 @@ TMB_ROUTINE(0x156440, "ResetAllPickups__7Pickups", calls, none)
         return;
     for (;;)
     {
+        // type: a0 PickupSlot
+        // type: v1 PickupSlot 0x8
         call.leave(v0, call.read<uint32_t>(call.reg(a1)));
         if (call.reg64(v0) != 0)
         {
@@ -351,6 +358,7 @@ TMB_ROUTINE(0x156440, "ResetAllPickups__7Pickups", calls, none)
             if (call.reg64(v0) == 0)
             {
                 call.leave(v0, call.read<uint32_t>(call.reg(v1)));
+                // type: v0 HierCsPool
                 call.write<uint8_t>(call.reg(v0) + 0xc, static_cast<uint8_t>(call.reg(a3)));
             }
         }
@@ -443,9 +451,12 @@ entry:
     call.leave(a2, 0x10);
     call.leave(a1, call.reg(v1) + call.reg(t6));
     call.leave(a0, call.reg(t1) + call.reg(v0));
+    // type: a0 PickupSlot
     call.leave(v1, call.reg(t3) + call.reg(v0));
+    // type: v1 PickupSlot 0x4
     call.write<uint32_t>(call.reg(a0), 0);
     call.leave(v0, call.reg(t2) + call.reg(v0));
+    // type: v0 PickupSlot 0x8
     call.write<uint32_t>(call.reg(v1), 0);
     call.write<uint32_t>(call.reg(v0), 0);
     call.leave(a1, call.reg(a1) + 0x40);
@@ -530,9 +541,11 @@ entry:
     f[14] = f[20];
     call.leave(v0, call.reg(s1) + call.reg(v0) + 0x44);
     call.leave(a0, call.read<uint32_t>(call.reg(v0) + 8));
+    // type: a0 HierCsPool
     as<HierCsPool>(call.reg(v0) + 0x4)->epNode = 0;
     call.write<uint8_t>(call.reg(a0) + 0xc, 0);
     call.leave(v1, call.read<uint32_t>(call.reg(v0) + 8));
+    // type: v1 HierCsPool
     call.leave(a0, call.reg(v1) + 0x10);
     call.write<uint32_t>(call.reg(v1), 0);
     if (call.callGuest(8, kSetFVector, kCleared))
@@ -700,7 +713,9 @@ entry:
     call.leave(a2, call.read<uint32_t>(call.reg(v0)));
     call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(a2), call.reg(a0)));
     call.leave(a0, call.reg(v0) + call.reg(t0));
+    // type: a0 PickupSlot 0x8
     call.leave(v0, call.read<uint32_t>(call.reg(a0)));
+    // type: v0 HierCsPool
     call.leave(v1, call.read<uint8_t>(call.reg(v0) + 0xc));
     {
         const bool shown = call.reg64(v1) != 0;
@@ -748,7 +763,9 @@ drawn:
     call.leave(v0, as<HierCsPool>(call.reg(v1))->epNode);
     call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(v0), call.reg(a1)));
     call.leave(v1, call.reg(s1) + call.reg(a0));
+    // type: v1 PickupSlot -0x44
     call.leave(a1, call.read<uint32_t>(call.reg(v1) + 0x4c));
+    // type: a1 HierCsPool
     call.leave(v0, call.read<uint32_t>(call.reg(a1)));
     {
         const bool none = call.reg64(v0) == 0;
@@ -810,6 +827,8 @@ TMB_ROUTINE(0x1564d0, "hidePickupsOutsideOfBoat__7Pickupsb", calls, none)
         call.leave(s0, self + 0x4c);
     }
 next:
+    // type: s0 PickupSlot 0x8
+    // type: s1 PickupSlot
     call.leave(a1, call.read<uint32_t>(call.reg(s0)));
     {
         const bool none = call.reg64(a1) == 0;
@@ -837,7 +856,9 @@ found:
             goto advance;
         }
     }
+    // type: s1 PickupSlot
     call.leave(v0, call.read<uint32_t>(call.reg(s0)));
+    // type: v0 HierCsPool
     call.write<uint8_t>(call.reg(v0) + 0xc, static_cast<uint8_t>(call.reg(s2)));
     call.write<uint32_t>(call.reg(s1), call.reg(s3));
 skip:
@@ -1068,13 +1089,16 @@ csSlot:
     }
      if (call.callGuest(8, kCsCreate, kCsMade)) return;
 csMade:
+    // type: s0 PickupSlot 0x8
     call.write<uint32_t>(call.reg(s0), call.reg(v0));
     if (call.reg64(v0) == 0)
         goto nextCs;
     call.move(a0, v0);
     if (call.callGuest(8, kHierCsAddToCsList, kCsListed)) return;
 csListed:
+    // type: s0 PickupSlot 0x8
     call.leave(v0, call.read<uint32_t>(call.reg(s0)));
+    // type: v0 HierCsPool
     call.write<uint8_t>(call.reg(v0) + 0xd, call.reg(s4));
 nextCs:
     call.leave(s0, call.reg(s0) + 0xc);
@@ -1082,6 +1106,7 @@ checkCs:
     call.leave(v0, static_cast<int64_t>(call.reg64(s0)) < static_cast<int64_t>(call.reg64(s3)));
     if (call.reg64(v0) != 0)
     {
+        // type: s0 PickupSlot 0x8
         call.leave(v0, call.read<uint32_t>(call.reg(s0)));
         if (call.checkpoint(32, kCsSlot)) return;
         goto csSlot;
@@ -1175,17 +1200,18 @@ level1Fill2:
     call.leave(v0, 0x32);
     call.write<uint32_t>(call.reg(s2) - 0x3818, call.reg(a1));
     call.leave(v1, 0x4b);
-    call.write<uint32_t>(call.reg(t0) + 0x24, call.reg(v0));
+    as<GameData>(call.reg(t0) - 0x17aa0)->MIN_REGEN_COUNT[9] = call.reg(v0);
     call.leave(a2, 0x41);
-    call.write<uint32_t>(call.reg(t1) + 0x24, call.reg(v1));
+    as<GameData>(call.reg(t1) - 0x17ae8)->MAX_REGEN_COUNT[9] = call.reg(v1);
     call.leave(a3, 0x5a);
-    call.write<uint32_t>(call.reg(t0) + 0x20, call.reg(a2));
-    call.write<uint32_t>(call.reg(t1) + 0x20, call.reg(a3));
+    as<GameData>(call.reg(t0) - 0x17aa0)->MIN_REGEN_COUNT[8] = call.reg(a2);
+    as<GameData>(call.reg(t1) - 0x17ae8)->MAX_REGEN_COUNT[8] = call.reg(a3);
     goto adjustForMode;
 level0:
     call.leave(v0, 0x1b0000);
     call.leave(a0, 1);
     call.leave(v0, call.reg(t2) + call.reg(v0));
+    // type: v0 TheGame 0x1b0000
     call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x3db8));
     call.leave(a3, 0);
     if (call.reg64(v1) != call.reg64(a0))
@@ -1240,6 +1266,7 @@ level3:
     call.leave(v0, 0x1b0000);
     call.leave(v1, 2);
     call.leave(v0, call.reg(t2) + call.reg(v0));
+    // type: v0 TheGame 0x1b0000
     call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x3db8));
     call.leave(v0, static_cast<int64_t>(call.reg64(a0)) < 3);
     if (call.reg64(a0) == call.reg64(v1))
@@ -1329,6 +1356,7 @@ level2:
     call.leave(v0, 0x1b0000);
     call.leave(a0, 1);
     call.leave(v0, call.reg(t2) + call.reg(v0));
+    // type: v0 TheGame 0x1b0000
     call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x3db8));
     call.leave(a3, 0);
     if (call.reg64(v1) != call.reg64(a0))
@@ -1359,9 +1387,9 @@ level2B:
     call.write<uint32_t>(call.reg(s1) - 0x3860, call.reg(v1));
     call.leave(v0, 0x4b);
     call.leave(a2, 0x5f);
-    call.write<uint32_t>(call.reg(a1) + 0x20, call.reg(v0));
+    as<GameData>(call.reg(a1) - 0x17aa0)->MIN_REGEN_COUNT[8] = call.reg(v0);
     call.leave(a0, call.reg(s2) - 0x3818);
-    call.write<uint32_t>(call.reg(a0) + 0x20, call.reg(a2));
+    as<GameData>(call.reg(a0) - 0x17ae8)->MAX_REGEN_COUNT[8] = call.reg(a2);
     call.write<uint32_t>(call.reg(s2) - 0x3818, call.reg(a2));
     goto adjustForMode;
 level2Fill2:
@@ -1392,6 +1420,7 @@ level6:
     call.leave(v0, 0x1b0000);
     call.leave(v1, 2);
     call.leave(v0, call.reg(t2) + call.reg(v0));
+    // type: v0 TheGame 0x1b0000
     call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x3db8));
     call.leave(v0, static_cast<int64_t>(call.reg64(a0)) < 3);
     if (call.reg64(a0) == call.reg64(v1))
@@ -1485,6 +1514,7 @@ level5:
     call.leave(v0, 0x1b0000);
     call.leave(a0, 1);
     call.leave(v0, call.reg(t2) + call.reg(v0));
+    // type: v0 TheGame 0x1b0000
     call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x3db8));
     call.leave(a3, 0);
     if (call.reg64(v1) != call.reg64(a0))
@@ -1511,10 +1541,10 @@ level5Fill1:
     }
     call.leave(a0, 0x4b);
     call.leave(v0, call.reg(s1) - 0x3860);
-    call.write<uint32_t>(call.reg(v0) + 0x20, call.reg(a0));
+    as<GameData>(call.reg(v0) - 0x17aa0)->MIN_REGEN_COUNT[8] = call.reg(a0);
     call.leave(a1, 0x78);
     call.leave(v1, call.reg(s2) - 0x3818);
-    call.write<uint32_t>(call.reg(v1) + 0x20, call.reg(a1));
+    as<GameData>(call.reg(v1) - 0x17ae8)->MAX_REGEN_COUNT[8] = call.reg(a1);
     call.write<uint32_t>(call.reg(s1) - 0x3860, call.reg(a0));
     call.write<uint32_t>(call.reg(s2) - 0x3818, call.reg(a1));
     goto adjustForMode;
@@ -1549,6 +1579,7 @@ level4:
     call.leave(v0, 0x1b0000);
     call.leave(v1, 2);
     call.leave(v0, call.reg(t2) + call.reg(v0));
+    // type: v0 TheGame 0x1b0000
     call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x3db8));
     call.leave(v0, static_cast<int64_t>(call.reg64(a0)) < 3);
     if (call.reg64(a0) == call.reg64(v1))
@@ -1641,6 +1672,7 @@ level4Fill3:
 level7:
     call.leave(v0, 0x1b0000);
     call.leave(v0, call.reg(t2) + call.reg(v0));
+    // type: v0 TheGame 0x1b0000
     call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x3db8));
     call.leave(v1, static_cast<int64_t>(call.reg64(a0)) < 4);
     call.leave(v0, static_cast<int64_t>(call.reg64(a0)) < 2);
@@ -1823,6 +1855,7 @@ level8Fill3:
 level9:
     call.leave(v0, 0x1b0000);
     call.leave(v0, call.reg(t2) + call.reg(v0));
+    // type: v0 TheGame 0x1b0000
     call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x3db8));
     call.leave(v1, static_cast<int64_t>(call.reg64(a0)) < 4);
     call.leave(v0, static_cast<int64_t>(call.reg64(a0)) < 2);
@@ -1910,6 +1943,7 @@ level9Fill3:
 level10:
     call.leave(v0, 0x1b0000);
     call.leave(v0, call.reg(t2) + call.reg(v0));
+    // type: v0 TheGame 0x1b0000
     call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x3db8));
     call.leave(v1, static_cast<int64_t>(call.reg64(a0)) < 4);
     call.leave(v0, static_cast<int64_t>(call.reg64(a0)) < 2);
@@ -1994,6 +2028,7 @@ level11:
     call.leave(v0, 0x1b0000);
     call.leave(v1, 2);
     call.leave(v0, call.reg(t2) + call.reg(v0));
+    // type: v0 TheGame 0x1b0000
     call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x3db8));
     call.leave(v0, static_cast<int64_t>(call.reg64(a0)) < 3);
     if (call.reg64(a0) == call.reg64(v1))
@@ -2087,6 +2122,7 @@ level12:
     call.leave(v0, 0x1b0000);
     call.leave(v1, 2);
     call.leave(v0, call.reg(t2) + call.reg(v0));
+    // type: v0 TheGame 0x1b0000
     call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x3db8));
     call.leave(v0, static_cast<int64_t>(call.reg64(a0)) < 3);
     if (call.reg64(a0) == call.reg64(v1))
@@ -2188,6 +2224,7 @@ level12Fill3:
 level14:
     call.leave(v0, 0x1b0000);
     call.leave(v0, call.reg(t2) + call.reg(v0));
+    // type: v0 TheGame 0x1b0000
     call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x3db8));
     call.leave(v1, static_cast<int64_t>(call.reg64(a0)) < 4);
     call.leave(v0, static_cast<int64_t>(call.reg64(a0)) < 2);
@@ -2278,6 +2315,7 @@ level20:
     call.leave(v0, 0x1b0000);
     call.leave(v1, 2);
     call.leave(v0, call.reg(t2) + call.reg(v0));
+    // type: v0 TheGame 0x1b0000
     call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x3db8));
     call.leave(v0, static_cast<int64_t>(call.reg64(a0)) < 3);
     if (call.reg64(a0) == call.reg64(v1))
@@ -2314,6 +2352,7 @@ level20Fill1:
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(v1, 0x3e);
     call.leave(v0, call.reg(t2) + call.reg(v0));
+    // type: v0 TheGame 0x1a8000
     call.write<uint32_t>(call.reg(s2) - 0x3818, call.reg(a0));
     call.leave(a1, call.read<uint32_t>(call.reg(v0) + 0x6650));
 setSlot0Mode1:
@@ -2325,8 +2364,8 @@ setSlot0Mode1:
         goto adjustForMode;
     call.leave(v0, 0x14);
     call.leave(v1, 0x28);
-    call.write<uint32_t>(call.reg(a3) + 0x20, call.reg(v0));
-    call.write<uint32_t>(call.reg(a0) + 0x20, call.reg(v1));
+    as<GameData>(call.reg(a3) - 0x17aa0)->MIN_REGEN_COUNT[8] = call.reg(v0);
+    as<GameData>(call.reg(a0) - 0x17ae8)->MAX_REGEN_COUNT[8] = call.reg(v1);
     goto adjustForMode;
 level20B:
     call.leave(v1, 0x250000);
@@ -2353,7 +2392,7 @@ level20Fill2:
     call.leave(a2, 0x6e);
     call.write<uint32_t>(call.reg(s2) - 0x3818, call.reg(v0));
     call.leave(a0, call.reg(s1) - 0x3860);
-    call.write<uint32_t>(call.reg(a0) + 0x20, call.reg(a2));
+    as<GameData>(call.reg(a0) - 0x17aa0)->MIN_REGEN_COUNT[8] = call.reg(a2);
     call.leave(a1, call.reg(s2) - 0x3818);
     call.leave(v1, 0x91);
     goto storeSlot8Max;
@@ -2386,6 +2425,7 @@ level20Fill3:
 level15:
     call.leave(v0, 0x1b0000);
     call.leave(v0, call.reg(t2) + call.reg(v0));
+    // type: v0 TheGame 0x1b0000
     call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x3db8));
     call.leave(v1, static_cast<int64_t>(call.reg64(a0)) < 4);
     call.leave(v0, static_cast<int64_t>(call.reg64(a0)) < 2);
@@ -2475,6 +2515,7 @@ level15Fill3:
 level16:
     call.leave(v0, 0x1b0000);
     call.leave(v0, call.reg(t2) + call.reg(v0));
+    // type: v0 TheGame 0x1b0000
     call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x3db8));
     call.leave(v1, static_cast<int64_t>(call.reg64(a0)) < 4);
     call.leave(v0, static_cast<int64_t>(call.reg64(a0)) < 2);
@@ -2534,7 +2575,7 @@ level16Fill2:
     call.leave(a2, 0x28);
     call.write<uint32_t>(call.reg(s2) - 0x3818, call.reg(v0));
     call.leave(a0, call.reg(s1) - 0x3860);
-    call.write<uint32_t>(call.reg(a0) + 0x20, call.reg(a2));
+    as<GameData>(call.reg(a0) - 0x17aa0)->MIN_REGEN_COUNT[8] = call.reg(a2);
     call.leave(a1, call.reg(s2) - 0x3818);
     call.leave(v1, 0x32);
 storeSlot8Max:
@@ -2571,6 +2612,7 @@ level18:
     call.leave(v0, 0x1b0000);
     call.leave(a0, 1);
     call.leave(v0, call.reg(t2) + call.reg(v0));
+    // type: v0 TheGame 0x1b0000
     call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x3db8));
     call.leave(a3, 0);
     if (call.reg64(v1) != call.reg64(a0))
@@ -2620,8 +2662,8 @@ level18Fill2:
     }
     call.leave(v0, 0x50);
     call.leave(v1, 0x78);
-    call.write<uint32_t>(call.reg(t0) + 0x20, call.reg(v0));
-    call.write<uint32_t>(call.reg(t1) + 0x20, call.reg(v1));
+    as<GameData>(call.reg(t0) - 0x17aa0)->MIN_REGEN_COUNT[8] = call.reg(v0);
+    as<GameData>(call.reg(t1) - 0x17ae8)->MAX_REGEN_COUNT[8] = call.reg(v1);
     goto adjustForMode;
 level13:
     call.leave(v1, 0x250000);
@@ -3021,10 +3063,13 @@ removed:
     call.leave64(s0, bozo::mult(ctx->hi, ctx->lo, call.reg(s0), call.reg(v0)));
     call.leave(s0, call.reg(s0) + 0x44);
     call.leave(s0, call.reg(s2) + call.reg(s0));
+    // type: s0 PickupSlot
     call.leave(v0, call.read<uint32_t>(call.reg(s0) + 8));
+    // type: v0 HierCsPool
     call.write<uint8_t>(call.reg(v0) + 0xc, 0);
     call.leave(v1, as<Pickups>(call.reg(s2))->slotCount);
     call.leave(s4, call.read<uint32_t>(call.reg(s0) + 8));
+    // type: s4 HierCsPool
     call.leave(v0, call.reg(v1) - 0x1);
     call.leave(v0, static_cast<int64_t>(call.reg64(s1)) < static_cast<int64_t>(call.reg64(v0)));
     call.write<uint32_t>(call.reg(s4), 0);
@@ -3042,6 +3087,7 @@ changed:
     call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(s1), call.reg(v0)));
     call.move(s1, s0);
     call.leave(v0, call.reg(v1) + call.reg(s2));
+    // type: v0 PickupSlot -0x44
     call.leave64(a0, tmb::decomp::lifted::ldl(call, (call.reg(v0) + 0x57), call.reg64(a0)));
     call.leave64(a0, tmb::decomp::lifted::ldr(call, (call.reg(v0) + 0x50), call.reg64(a0)));
     call.leave(a1, call.read<uint32_t>(call.reg(v0) + 0x58));
@@ -3067,6 +3113,7 @@ storeCs:
     call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(v1), call.reg(v0)));
     as<Pickups>(call.reg(s2))->slotCount = call.reg(v1);
     call.leave(v0, call.reg(a0) + call.reg(s3));
+    // type: v0 PickupSlot 0x8
     call.write<uint32_t>(call.reg(v0), call.reg(s4));
     return finish();
 }
@@ -3516,6 +3563,7 @@ pickSpecial:
     call.leave(v1, 1);
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(v0, call.reg(a1) + call.reg(v0));
+    // type: v0 TheGame 0x1a8000
     call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x6650));
     call.leave(v0, 4);
     if (call.reg64(a0) == call.reg64(v1))
@@ -3623,6 +3671,7 @@ kindRepair:
         if (c)
             goto repair;
     }
+    // type: s0 Pickups
     call.write<uint32_t>(call.reg(s0) + 0x217c, 0);
     goto taken;
 repair:
@@ -3643,6 +3692,7 @@ kindUnlock10:
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(a1, 1);
     call.leave(v1, call.reg(v1) + call.reg(v0));
+    // type: v1 TheGame 0x1a8000
     call.leave(v1, call.read<uint32_t>(call.reg(v1) + 0x6650));
     call.leave(v0, 4);
     if (call.reg64(v1) == call.reg64(a1))
@@ -3662,6 +3712,7 @@ unlock10:
     call.leave(v0, 0x10000);
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(v1, call.reg(v1) + call.reg(v0));
+    // type: v1 ShellInfo 0x18000
     call.write<uint32_t>(call.reg(v1) + 0x2188, call.reg(a0));
     call.write<uint32_t>(call.reg(v1) + 0x221c, 0);
     goto taken;
@@ -3671,6 +3722,7 @@ kindUnlock11:
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(a1, 1);
     call.leave(v1, call.reg(v1) + call.reg(v0));
+    // type: v1 TheGame 0x1a8000
     call.leave(v1, call.read<uint32_t>(call.reg(v1) + 0x6650));
     call.leave(v0, 4);
     if (call.reg64(v1) == call.reg64(a1))
@@ -3690,6 +3742,7 @@ unlock11:
     call.leave(v0, 0x10000);
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(v1, call.reg(v1) + call.reg(v0));
+    // type: v1 ShellInfo 0x18000
     call.write<uint32_t>(call.reg(v1) + 0x2188, call.reg(a0));
     call.write<uint32_t>(call.reg(v1) + 0x21dc, 0);
     call.write<uint32_t>(call.reg(v1) + 0x2200, 0);
@@ -3700,6 +3753,7 @@ kindUnlock12:
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(a1, 1);
     call.leave(v1, call.reg(v1) + call.reg(v0));
+    // type: v1 TheGame 0x1a8000
     call.leave(v1, call.read<uint32_t>(call.reg(v1) + 0x6650));
     call.leave(v0, 4);
     if (call.reg64(v1) == call.reg64(a1))
@@ -3719,6 +3773,7 @@ unlock12:
     call.leave(v0, 0x10000);
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(v1, call.reg(v1) + call.reg(v0));
+    // type: v1 ShellInfo 0x18000
     call.write<uint32_t>(call.reg(v1) + 0x2188, call.reg(a0));
     call.write<uint32_t>(call.reg(v1) + 0x21f8, 0);
     goto taken;
@@ -3728,6 +3783,7 @@ kindUnlock13:
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(a1, 1);
     call.leave(v1, call.reg(v1) + call.reg(v0));
+    // type: v1 TheGame 0x1a8000
     call.leave(v1, call.read<uint32_t>(call.reg(v1) + 0x6650));
     call.leave(v0, 4);
     if (call.reg64(v1) == call.reg64(a1))
@@ -3747,6 +3803,7 @@ unlock13:
     call.leave(v0, 0x10000);
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(v1, call.reg(v1) + call.reg(v0));
+    // type: v1 ShellInfo 0x18000
     call.write<uint32_t>(call.reg(v1) + 0x2188, call.reg(a0));
     call.write<uint32_t>(call.reg(v1) + 0x21e8, 0);
     goto taken;
@@ -3756,6 +3813,7 @@ kindUnlock14:
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(a1, 1);
     call.leave(v1, call.reg(v1) + call.reg(v0));
+    // type: v1 TheGame 0x1a8000
     call.leave(v1, call.read<uint32_t>(call.reg(v1) + 0x6650));
     call.leave(v0, 4);
     if (call.reg64(v1) == call.reg64(a1))
@@ -3775,6 +3833,7 @@ unlock14:
     call.leave(v0, 0x10000);
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(v1, call.reg(v1) + call.reg(v0));
+    // type: v1 ShellInfo 0x18000
     call.write<uint32_t>(call.reg(v1) + 0x2188, call.reg(a0));
     call.write<uint32_t>(call.reg(v1) + 0x21f0, 0);
     goto taken;
@@ -3784,6 +3843,7 @@ kindUnlock15:
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(a1, 1);
     call.leave(v1, call.reg(v1) + call.reg(v0));
+    // type: v1 TheGame 0x1a8000
     call.leave(v1, call.read<uint32_t>(call.reg(v1) + 0x6650));
     call.leave(v0, 4);
     if (call.reg64(v1) == call.reg64(a1))
@@ -3803,6 +3863,7 @@ unlock15:
     call.leave(v0, 0x10000);
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(v1, call.reg(v1) + call.reg(v0));
+    // type: v1 ShellInfo 0x18000
     call.write<uint32_t>(call.reg(v1) + 0x2188, call.reg(a0));
     call.write<uint32_t>(call.reg(v1) + 0x21d8, 0);
     goto taken;
@@ -3812,6 +3873,7 @@ kindUnlock16:
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(a1, 1);
     call.leave(v1, call.reg(v1) + call.reg(v0));
+    // type: v1 TheGame 0x1a8000
     call.leave(v1, call.read<uint32_t>(call.reg(v1) + 0x6650));
     call.leave(v0, 4);
     if (call.reg64(v1) == call.reg64(a1))
@@ -3831,6 +3893,7 @@ unlock16:
     call.leave(v0, 0x10000);
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(v1, call.reg(v1) + call.reg(v0));
+    // type: v1 ShellInfo 0x18000
     call.write<uint32_t>(call.reg(v1) + 0x2188, call.reg(a0));
     call.write<uint32_t>(call.reg(v1) + 0x2204, 0);
 taken:
@@ -3907,6 +3970,7 @@ TMB_ROUTINE(0x1562c0, "GetClosestPickup__7PickupsP8_fvectori", calls, none)
     if (static_cast<int64_t>(call.reg64(v1)) <= 0)
         goto result;
 slot:
+    // type: s1 PickupSlot
     call.leave(a1, call.read<uint32_t>(call.reg(s1) + 8));
     call.leave(v0, call.read<uint8_t>((call.reg(a1) + 0xc)));
     call.leave(a1, call.reg(a1) + 0x10);
@@ -3951,7 +4015,9 @@ kindSlot:
     call.leave(s1, call.read<uint32_t>(call.reg(v0)));
     call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(s1), call.reg(v1)));
     call.leave(v1, call.reg(v0) + call.reg(s3));
+    // type: v1 PickupSlot 0x8
     call.leave(v1, call.read<uint32_t>(call.reg(v1)));
+    // type: v1 HierCsPool
     call.leave(v0, call.read<uint8_t>((call.reg(v1) + 0xc)));
     call.leave(a1, call.reg(v1) + 0x10);
     if (call.reg64(v0) == 0)
@@ -3990,6 +4056,7 @@ result:
 found:
     call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(s7), call.reg(v1)));
     call.leave(v1, call.reg(v0) + call.reg(s2));
+    // type: v1 PickupSlot -0x44
     call.leave(v0, call.read<uint32_t>(call.reg(v1) + 0x4c));
 done:
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0x90));

@@ -49,7 +49,7 @@ namespace tmb::decomp::records
         uint8_t dbFilenames[704];                // +0x88
         AttractPed_s_behaviorInit attractPed_s_behaviorInit[1]; // +0x348
         uint8_t frontGun[16];                    // +0x370
-        uint8_t missileLauncher[16];             // +0x380
+        uint32_t missileLauncher[4];             // +0x380
         uint8_t ricoLauncher[16];                // +0x390
         uint8_t hoodCamMat[64];                  // +0x3a0
         uint8_t thisPOVcanBeMotionBlurred[28];   // +0x3e0
@@ -62,7 +62,7 @@ namespace tmb::decomp::records
         uint8_t repercussion[32];                // +0x580
         uint8_t s_craneDustPos[16];              // +0x5a0
         uint8_t s_bridgeChunkPos[96];            // +0x5b0
-        uint8_t dustMinMax_927[24];              // +0x610
+        uint32_t dustMinMax_927[6];              // +0x610
         uint8_t pad2[0x8];
         uint8_t g_carDestRotates[80];            // +0x630
         uint8_t g_explodeWait[20];               // +0x680
@@ -100,8 +100,8 @@ namespace tmb::decomp::records
         uint32_t fogRedTable[40];                // +0x7eb0
         uint32_t fogGreenTable[40];              // +0x7f50
         uint32_t fogBlueTable[40];               // +0x7ff0
-        uint8_t pos_810[16];                     // +0x8090
-        uint8_t pizzaBoxPos_811[16];             // +0x80a0
+        uint32_t pos_810[4];                     // +0x8090
+        uint32_t pizzaBoxPos_811[4];             // +0x80a0
         uint8_t dustPos_812[16];                 // +0x80b0
         uint32_t skyObjects[50];                 // +0x80c0
         uint8_t rainSound[24];                   // +0x8188
@@ -116,8 +116,8 @@ namespace tmb::decomp::records
         uint8_t chargerLaunchPos[128];           // +0x82e0
         uint8_t towTruckOriginToRot[16];         // +0x8360
         uint8_t towTruckRotToTip[16];            // +0x8370
-        uint8_t towTruckSpecialPos[16];          // +0x8380
-        uint8_t towTruckSpecialBasePos[16];      // +0x8390
+        uint64_t towTruckSpecialPos[2];          // +0x8380
+        uint64_t towTruckSpecialBasePos[2];      // +0x8390
         uint8_t towTruckCable[16];               // +0x83a0
         uint8_t rockFrontLaunchPos[160];         // +0x83b0
         uint8_t rockBackLaunchPos[160];          // +0x8450
@@ -129,7 +129,7 @@ namespace tmb::decomp::records
         uint8_t pad12[0x8];
         uint8_t gunTurretLeft_1040[16];          // +0x8540
         uint8_t gunTurretRight_1041[16];         // +0x8550
-        uint8_t m_forcedVel[16];                 // +0x8560
+        uint32_t m_forcedVel[4];                 // +0x8560
         Pedestrian_s_animConfig pedestrian_s_animConfig[250]; // +0x8570
         uint8_t pad13[0x8];
         CorpseStrategy_s_corpsePool corpseStrategy_s_corpsePool[1]; // +0x9130
@@ -144,9 +144,9 @@ namespace tmb::decomp::records
         uint8_t pad16[0x4];
         uint8_t PICKUP_WEAPON_MAPPING[68];       // +0x17a58
         uint8_t pad17[0x4];
-        uint8_t MIN_REGEN_COUNT[68];             // +0x17aa0
+        uint32_t MIN_REGEN_COUNT[17];            // +0x17aa0
         uint8_t pad18[0x4];
-        uint8_t MAX_REGEN_COUNT[68];             // +0x17ae8
+        uint32_t MAX_REGEN_COUNT[17];            // +0x17ae8
         uint8_t pad19[0x4];
         uint8_t dbFilenames_24c830[704];         // +0x17b30
         uint8_t unitMat[64];                     // +0x17df0
@@ -164,8 +164,8 @@ namespace tmb::decomp::records
         uint8_t s_chairShockOffsets[12];         // +0x18040
         uint8_t pad22[0x4];
         uint8_t unitMat_24cd50[64];              // +0x18050
-        uint8_t portWave_24cd90[16];             // +0x18090
-        uint8_t starbWave_24cda0[16];            // +0x180a0
+        uint32_t portWave_24cd90[4];             // +0x18090
+        uint32_t starbWave_24cda0[4];            // +0x180a0
         uint8_t shipLevelSound[12];              // +0x180b0
         uint8_t pad23[0x4];
         uint32_t rigidDebris_rigidDebris[9040];  // +0x180c0
@@ -199,7 +199,7 @@ namespace tmb::decomp::records
         uint32_t shellDestructibles[28504];      // +0x1f5a40
         uint8_t carNames[68];                    // +0x2117a0
         uint8_t pad28[0x4];
-        uint8_t mapMenu2LevelNum[76];            // +0x2117e8
+        uint32_t mapMenu2LevelNum[19];           // +0x2117e8
         uint8_t pad29[0xc];
         uint8_t smc2fx[32];                      // +0x211840
         uint8_t smcSkidColors[128];              // +0x211860
@@ -229,10 +229,10 @@ namespace tmb::decomp::records
         uint8_t gRockLoaderWeapArtic[272];       // +0x2510a0
         uint8_t gAxleWeapArtic[272];             // +0x2511b0
         uint8_t gMinionWeapArtic[272];           // +0x2512c0
-        uint8_t gGeneralBank[32];                // +0x2513d0
-        uint8_t gVehicleBanks[64];               // +0x2513f0
-        uint8_t gSpWeaponBanks[64];              // +0x251430
-        uint8_t gCurrentId1[16];                 // +0x251470
+        uint32_t gGeneralBank[8];                // +0x2513d0
+        uint32_t gVehicleBanks[16];              // +0x2513f0
+        uint32_t gSpWeaponBanks[16];             // +0x251430
+        uint32_t gCurrentId1[4];                 // +0x251470
         uint8_t cloudPos[16];                    // +0x251480
         uint8_t upDir[64];                       // +0x251490
         uint32_t hue_804[4];                     // +0x2514d0
@@ -258,9 +258,9 @@ namespace tmb::decomp::records
         uint32_t uiControls[4];                  // +0x251e60
         uint32_t uiVibrator[4];                  // +0x251e70
         uint32_t uiControls_restore[4];          // +0x251e80
-        uint8_t uiVibrator_restore[16];          // +0x251e90
+        uint32_t uiVibrator_restore[4];          // +0x251e90
         uint8_t ERROR_PROMPT_958[24];            // +0x251ea0
-        uint8_t PROMPT_982[24];                  // +0x251eb8
+        uint32_t PROMPT_982[6];                  // +0x251eb8
         uint8_t NOCARD_PROMPT_983[28];           // +0x251ed0
         uint8_t pad33[0x4];
         uint8_t SLOTS_984[28];                   // +0x251ef0
@@ -300,13 +300,13 @@ namespace tmb::decomp::records
         uint32_t gCaching;                       // +0x2522fc
         uint32_t gLoadCB;                        // +0x252300
         uint8_t pad41[0x4];
-        uint8_t gLoadUserData[8];                // +0x252308
+        uint64_t gLoadUserData[1];               // +0x252308
         uint32_t gLoadCommand;                   // +0x252310
         uint32_t gLoadAwaits;                    // +0x252314
         uint8_t pad42[0x28];
         uint32_t gSyncBuffer[16];                // +0x252340
         uint32_t gSyncSendBuffer[16];            // +0x252380
-        uint8_t gSyncStringBuffer[256];          // +0x2523c0
+        uint32_t gSyncStringBuffer[64];          // +0x2523c0
         uint32_t gSndCommandBuffer1[1025];       // +0x2524c0
         uint8_t pad43[0x3c];
         uint32_t gSndCommandBuffer2[1025];       // +0x253500
@@ -321,8 +321,8 @@ namespace tmb::decomp::records
         uint32_t blendStack[6];                  // +0x2559a0
         uint8_t pad47[0x8];
         uint32_t dbsStack[3600];                 // +0x2559c0
-        uint8_t drawGifBuf[16384];               // +0x259200
-        uint8_t drawGifLineBuf[16384];           // +0x25d200
+        uint32_t drawGifBuf[4096];               // +0x259200
+        uint32_t drawGifLineBuf[4096];           // +0x25d200
         uint8_t drawPts[800];                    // +0x261200
         uint8_t drawColors[800];                 // +0x261520
         uint8_t drawGifTag[16];                  // +0x261840
@@ -394,11 +394,11 @@ namespace tmb::decomp::records
         uint8_t pad58[0x4];
         uint32_t paraLightP[3];                  // +0x2954d0
         uint8_t pad59[0x4];
-        uint8_t paraTODLightR[12];               // +0x2954e0
+        uint32_t paraTODLightR[3];               // +0x2954e0
         uint8_t pad60[0x4];
-        uint8_t paraTODLightG[12];               // +0x2954f0
+        uint32_t paraTODLightG[3];               // +0x2954f0
         uint8_t pad61[0x4];
-        uint8_t paraTODLightB[12];               // +0x295500
+        uint32_t paraTODLightB[3];               // +0x295500
         uint8_t pad62[0x4];
         uint8_t paraTODLightH[12];               // +0x295510
         uint8_t pad63[0x4];
@@ -415,7 +415,7 @@ namespace tmb::decomp::records
         uint8_t colorMAGENTA[16];                // +0x295660
         uint8_t colorYELLOW[16];                 // +0x295670
         uint8_t endVecKirk[16];                  // +0x295680
-        uint8_t gridPos[16];                     // +0x295690
+        uint32_t gridPos[4];                     // +0x295690
         uint8_t bspRes[48];                      // +0x2956a0
         uint8_t dummyContext[160];               // +0x2956d0
         uint8_t gridpost[12800];                 // +0x295770
@@ -471,7 +471,7 @@ namespace tmb::decomp::records
         uint8_t ps2_libinfo_4e1fc8[16];          // +0x2ad2c8
         uint32_t mcRunCmdNo;                     // +0x2ad2d8
         uint8_t pad70[0x4];
-        uint8_t strmap[160];                     // +0x2ad2e0
+        uint64_t strmap[20];                     // +0x2ad2e0
         uint8_t eS_DSM_trick_mode_add_copy_CRC_39[16]; // +0x2ad380
         uint8_t ps2_libinfo_4e2090[16];          // +0x2ad390
         uint32_t buffbase;                       // +0x2ad3a0

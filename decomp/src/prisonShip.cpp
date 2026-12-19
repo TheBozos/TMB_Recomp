@@ -5,10 +5,13 @@
 #include <bit>
 using tmb::decomp::sdata;
 #include "tmb/decomp/routine.h"
+#include "records/GameData.h"
 #include "bozo/recomp.h"
 
 namespace sym = tmb::decomp::symbols;
 using tmb::decomp::Call;
+using tmb::decomp::as;
+using tmb::decomp::records::GameData;
 
 // prisonShipInitBefore()
 TMB_ROUTINE(0x159948, "prisonShipInitBefore__Fv", leaf, none)
@@ -238,19 +241,19 @@ waves:
     f[1] = bozo::fadd(ctx, f[7], f[1]);
     call.leave(a0, call.reg(a1) - 0x3270);
     // portWave_24cd90;
-    call.write<uint32_t>(call.reg(v0) + 8, f[0]);
+    as<GameData>(call.reg(v0) - 0x180a0)->starbWave_24cda0[2] = f[0];
     f[4] = bozo::fsub(ctx, f[4], f[7]);
     f[5] = bozo::fsub(ctx, f[5], f[3]);
     call.leave(at, 0x442f0000); // 700.0f
     f[6] = call.reg(at);
     call.write<uint32_t>(call.reg(a1) - 0x3270, f[1]);
     // portWave_24cd90;
-    call.write<uint32_t>(call.reg(a0) + 8, f[0]);
+    as<GameData>(call.reg(a0) - 0x18090)->portWave_24cd90[2] = f[0];
     bozo::fcompare(ctx, bozo::ps2f::lt(f[6], f[4]));
     call.write<uint32_t>(call.reg(v1) - 0x3260, f[4]);
     // starbWave_24cda0;
-    call.write<uint32_t>(call.reg(v0) + 4, f[5]);
-    call.write<uint32_t>(call.reg(a0) + 4, f[5]);
+    as<GameData>(call.reg(v0) - 0x180a0)->starbWave_24cda0[1] = f[5];
+    as<GameData>(call.reg(a0) - 0x18090)->portWave_24cd90[1] = f[5];
     f[0] = 0;
     call.leave(v1, sdata->starbPartic);
     if (bozo::fcond(ctx))

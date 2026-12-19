@@ -102,6 +102,7 @@ TMB_ROUTINE(0x139740, "removeOccupant__Q27Highway8WaypointP7Vehicle", calls, non
     for (;;)
     {
         call.leave(v1, call.read<uint32_t>(call.reg(a0)));
+        // type: v1 Vehicle
         call.leave(v0, call.read<uint32_t>(call.reg(v1) + 0x2014));
         if (call.reg64(v1) == call.reg64(a1))
         {
@@ -138,6 +139,7 @@ TMB_ROUTINE(0x139778, "getNumOccupants__Q27Highway8Waypoint", calls, none)
         return;
     for (;;)
     {
+        // type: v1 Vehicle
         call.leave(v1, call.read<uint32_t>(call.reg(v1) + 0x2014));
         call.leave(v0, call.reg(v0) + 1);
         if (call.reg(v1) == 0)
@@ -275,6 +277,7 @@ TMB_ROUTINE(0x139890, "setRoadblock__7Highwayi", calls, none)
     {
         const uint32_t self = call.reg(s0);
         call.leave(v0, self + (call.read<uint32_t>(self + 0x2448) << 2));
+        // type: v0 Highway
         call.write<uint32_t>(call.reg(v0) + 0x244c, call.reg(s1));
         call.leave(v1, call.read<uint32_t>(self + 0x2448) + 1);
         call.write<uint32_t>(self + 0x2448, call.reg(v1));

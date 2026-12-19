@@ -11,7 +11,7 @@ array 1d0 uint8_t axleState 48
 array 200 uint8_t tmpVec_801 64
 array 240 uint8_t args 324
 array 384 uint8_t g_oddOrEvenFrame 12
-array 390 uint8_t scale 16
+array 390 uint32_t scale 4
 array 3a0 uint8_t hitDir 16
 array 3b0 uint8_t listFxHandles 64
 array 3f0 uint8_t listCLUTstates 64
@@ -318,7 +318,7 @@ array 255980 uint8_t rdata_751980 104
 array 2559e8 uint8_t userarea 40
 array 255a10 uint8_t ti10AttractPed 12
 array 255a20 uint8_t ti14CorpseStrategy 12
-array 255a30 uint8_t ti5reset 12
+array 255a30 uint32_t ti5reset 3
 array 255a40 uint8_t ti13bad_exception 12
 array 255a50 uint8_t ti9bad_alloc 12
 array 255a60 uint8_t ti10bad_typeid 12

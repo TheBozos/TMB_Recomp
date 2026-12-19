@@ -3,6 +3,7 @@
 #include "smalldata.h"
 using tmb::decomp::sdata;
 #include "tmb/decomp/routine.h"
+#include "records/GameData.h"
 #include "records/TheGame.h"
 #include "records/HdResult.h"
 #include "records/FinalBoss.h"
@@ -15,6 +16,7 @@ using tmb::decomp::sdata;
 
 namespace sym = tmb::decomp::symbols;
 using tmb::decomp::Call;
+using tmb::decomp::records::GameData;
 using tmb::decomp::records::TheGame;
 using tmb::decomp::records::HdResult;
 using tmb::decomp::records::FinalBoss;
@@ -3219,10 +3221,10 @@ afterMathfRand3:
     }
     call.leave(s0, call.sp() + 0x10);
     call.leave(v1, call.reg(v0) + 0x5080);
-    f[12] = call.read<uint32_t>(call.reg(v0) + 0x5080);
-    f[14] = call.read<uint32_t>(call.reg(v1) + 8);
+    f[12] = as<GameData>(call.reg(v0) + 0x4d00)->missileLauncher[0];
+    f[14] = as<GameData>(call.reg(v1) - 0x380)->missileLauncher[2];
     call.move(a0, s0);
-    f[13] = call.read<uint32_t>(call.reg(v1) + 4);
+    f[13] = as<GameData>(call.reg(v1) - 0x380)->missileLauncher[1];
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector1)) return;
 afterMathfSetFVector1:
     call.leave(a0, as<FinalBoss>(call.reg(s1))->cs);
@@ -3642,10 +3644,10 @@ afterMathfRand6:
     }
     call.leave(s0, call.sp() + 0x10);
     call.leave(v1, call.reg(v0) + 0x5080);
-    f[12] = call.read<uint32_t>(call.reg(v0) + 0x5080);
-    f[14] = call.read<uint32_t>(call.reg(v1) + 8);
+    f[12] = as<GameData>(call.reg(v0) + 0x4d00)->missileLauncher[0];
+    f[14] = as<GameData>(call.reg(v1) - 0x380)->missileLauncher[2];
     call.move(a0, s0);
-    f[13] = call.read<uint32_t>(call.reg(v1) + 4);
+    f[13] = as<GameData>(call.reg(v1) - 0x380)->missileLauncher[1];
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector3)) return;
 afterMathfSetFVector3:
     call.leave(a0, as<FinalBoss>(call.reg(s1))->cs);
@@ -3722,10 +3724,10 @@ afterMathfRand8:
     }
     call.leave(s0, call.sp() + 0x10);
     call.leave(v1, call.reg(v0) + 0x5080);
-    f[12] = call.read<uint32_t>(call.reg(v0) + 0x5080);
-    f[14] = call.read<uint32_t>(call.reg(v1) + 8);
+    f[12] = as<GameData>(call.reg(v0) + 0x4d00)->missileLauncher[0];
+    f[14] = as<GameData>(call.reg(v1) - 0x380)->missileLauncher[2];
     call.move(a0, s0);
-    f[13] = call.read<uint32_t>(call.reg(v1) + 4);
+    f[13] = as<GameData>(call.reg(v1) - 0x380)->missileLauncher[1];
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector5)) return;
 afterMathfSetFVector5:
     call.leave(a0, as<FinalBoss>(call.reg(s1))->cs);
@@ -4141,10 +4143,10 @@ afterMathfRand13:
     }
     call.leave(s0, call.sp() + 0x10);
     call.leave(v1, call.reg(v0) + 0x5080);
-    f[12] = call.read<uint32_t>(call.reg(v0) + 0x5080);
-    f[14] = call.read<uint32_t>(call.reg(v1) + 8);
+    f[12] = as<GameData>(call.reg(v0) + 0x4d00)->missileLauncher[0];
+    f[14] = as<GameData>(call.reg(v1) - 0x380)->missileLauncher[2];
     call.move(a0, s0);
-    f[13] = call.read<uint32_t>(call.reg(v1) + 4);
+    f[13] = as<GameData>(call.reg(v1) - 0x380)->missileLauncher[1];
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector7)) return;
 afterMathfSetFVector7:
     call.leave(a0, as<FinalBoss>(call.reg(s1))->cs);
@@ -4210,10 +4212,10 @@ afterMathfRand15:
     }
     call.leave(s0, call.sp() + 0x10);
     call.leave(v1, call.reg(v0) + 0x5080);
-    f[12] = call.read<uint32_t>(call.reg(v0) + 0x5080);
-    f[14] = call.read<uint32_t>(call.reg(v1) + 8);
+    f[12] = as<GameData>(call.reg(v0) + 0x4d00)->missileLauncher[0];
+    f[14] = as<GameData>(call.reg(v1) - 0x380)->missileLauncher[2];
     call.move(a0, s0);
-    f[13] = call.read<uint32_t>(call.reg(v1) + 4);
+    f[13] = as<GameData>(call.reg(v1) - 0x380)->missileLauncher[1];
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector9)) return;
 afterMathfSetFVector9:
     call.leave(a0, as<FinalBoss>(call.reg(s1))->cs);
@@ -4500,10 +4502,10 @@ afterMathfRand18:
     }
     call.leave(s0, call.sp() + 0x10);
     call.leave(v1, call.reg(v0) + 0x5080);
-    f[12] = call.read<uint32_t>(call.reg(v0) + 0x5080);
-    f[14] = call.read<uint32_t>(call.reg(v1) + 8);
+    f[12] = as<GameData>(call.reg(v0) + 0x4d00)->missileLauncher[0];
+    f[14] = as<GameData>(call.reg(v1) - 0x380)->missileLauncher[2];
     call.move(a0, s0);
-    f[13] = call.read<uint32_t>(call.reg(v1) + 4);
+    f[13] = as<GameData>(call.reg(v1) - 0x380)->missileLauncher[1];
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector11)) return;
 afterMathfSetFVector11:
     call.leave(a0, as<FinalBoss>(call.reg(s1))->cs);
@@ -4574,10 +4576,10 @@ afterMathfRand20:
     }
     call.leave(s0, call.sp() + 0x10);
     call.leave(v1, call.reg(v0) + 0x5080);
-    f[12] = call.read<uint32_t>(call.reg(v0) + 0x5080);
-    f[14] = call.read<uint32_t>(call.reg(v1) + 8);
+    f[12] = as<GameData>(call.reg(v0) + 0x4d00)->missileLauncher[0];
+    f[14] = as<GameData>(call.reg(v1) - 0x380)->missileLauncher[2];
     call.move(a0, s0);
-    f[13] = call.read<uint32_t>(call.reg(v1) + 4);
+    f[13] = as<GameData>(call.reg(v1) - 0x380)->missileLauncher[1];
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector13)) return;
 afterMathfSetFVector13:
     call.leave(a0, as<FinalBoss>(call.reg(s1))->cs);

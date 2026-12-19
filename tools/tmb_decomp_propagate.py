@@ -40,6 +40,7 @@ TARGETS = set()
 
 
 OBJECTS = set()
+RAW = []  # (file, line, routine, text) of the accesses no fact types
 FIXED = []  # (start, end, record, element size) of the fixed-address records
 STATIC = {  # static members whose comments do not say so
     'takeHit__11RigidDebrisP12DestructiblefP8_fvectorP10TakeHitDat',
@@ -55,6 +56,7 @@ POINTEE = {  # (record, field path) -> the record its pointer points at; ('sdata
     ('sdata', 'hdResult_4fbe88'): 'HdResult', ('sdata', 'hdResult_4fbe58'): 'HdResult',
     ('sdata', 'hdCsTestPts_4fbe78'): 'HdCsTestPts',
 }
+TYPE_NOTE = re.compile(r'//\s*type: (\w+) (\w+)(?: ([-+]?0x[0-9a-f]+))?')
 CONSTLOAD = re.compile(r'call\.leave\((\w+), (0x[0-9a-f]+)u?\);')
 SDLOAD = re.compile(r'call\.leave\((\w+), sdata->(\w+)\);')
 LOAD = re.compile(r'call\.leave\((\w+), as<(\w+)>\(call\.reg\(\w+\)(?:\s*[-+]\s*0x[0-9a-f]+)?\)->([\w\[\]\.]+)\);')
@@ -203,7 +205,8 @@ def main():
     skipped = collections.Counter()
     # facts only from object records: a fixed-address record (statics, windows) says where one run's pointer was,
     # not what the register holds (a cursor into a table types as whichever entry it was at)
-    OBJECTS.update(c for c, (sp, _) in LAYOUTS.items() if not sp.get('start') and 'starts' not in sp)
+    # (window records, the statics among them, and starts records); instance records type element pointers
+    OBJECTS.update(c for c, (sp, _) in LAYOUTS.items() if not sp['window'] and 'starts' not in sp)
     FIXED[:] = sorted(((sp['start'], sp['start'] + max(sp['count'], 1) * sp['size'], c, sp['size'])
                        for c, (sp, _) in LAYOUTS.items() if sp.get('start') and 'starts' not in sp),
                       key=lambda r: r[1] - r[0])  # innermost first
@@ -326,6 +329,12 @@ def main():
                         if r in at[i] and t in OBJECTS:
                             root, d = find((r, at[i][r]))
                             facts[root].add((t, k - d))
+                    for m in TYPE_NOTE.finditer(l):  # a reader's fact: '// type: <reg> <Record> [k]' (reg = base + k)
+                        r, t = m[1], m[2]
+                        k = int(m[3], 16) * (-1 if m[3].startswith('-') else 1) if m[3] else 0
+                        if r in at[i] and t in LAYOUTS:
+                            root, d = find((r, at[i][r]))
+                            facts[root].add((t, k - d))
                     for m in CONSTLOAD.finditer(l):  # a known address: the record that holds it, exactly
                         if m[1] in at[i] and m[1] != 'zero':
                             root, d = find((m[1], at[i][m[1]] + 1))
@@ -371,10 +380,12 @@ def main():
                         if hold:
                             f = {(hold[0], value - hold[1] - d)}
                     if not f:
+                        RAW.append((path, i + 1, lines[a].split('"')[1], lines[i].strip()))
                         skipped['no fact'] += 1
                         continue
                     best = outermost(f)
                     if not best:
+                        RAW.append((path, i + 1, lines[a].split('"')[1], lines[i].strip() + '  // facts: ' + ' '.join('%s%+#x' % fk for fk in sorted(f))))
                         skipped['conflicting facts'] += 1
                         continue
                     cls, k = best
@@ -470,6 +481,11 @@ def main():
     run()
     print('typed', sum(total.values()), dict(total.most_common(20)))
     print('left raw', dict(skipped))
+    if '--raw' in sys.argv:  # what is left, by file and routine: for readers to add '// type:' facts
+        out = sys.argv[sys.argv.index('--raw') + 1]
+        with open(out, 'w', encoding='utf-8') as fh:
+            for path, line, routine, text in RAW:
+                fh.write('%s:%d %s | %s\n' % (os.path.basename(path), line, routine, text))
     if '--gaps' in sys.argv:  # the accesses no field takes, by record: what the next layouts must cover
         out = sys.argv[sys.argv.index('--gaps') + 1]
         with open(out, 'w', encoding='utf-8') as fh:

@@ -1225,7 +1225,7 @@ afterTodActive1:
     f[0] = call.reg(at);
     call.leave(a3, call.reg(a0) - 0x5e00);
     call.leave(v0, 0x4d0000);
-    f[1] = call.read<uint32_t>(call.reg(a3) + 8);
+    f[1] = as<GameData>(call.reg(a3) - 0x295500)->paraTODLightB[2];
     call.leave(v1, 0x4d0000);
     f[3] = call.read<uint32_t>(call.reg(v0) - 0x5e20);
     // paraTODLightR;
@@ -1233,14 +1233,14 @@ afterTodActive1:
     // paraTODLightR;
     call.leave(a2, call.reg(v1) - 0x5e10);
     // paraTODLightG;
-    f[6] = call.read<uint32_t>(call.reg(a1) + 8);
-    f[8] = call.read<uint32_t>(call.reg(a2) + 8);
+    f[6] = as<GameData>(call.reg(a1) - 0x2954e0)->paraTODLightR[2];
+    f[8] = as<GameData>(call.reg(a2) - 0x2954f0)->paraTODLightG[2];
     f[1] = bozo::fmul(ctx, f[1], f[0]);
-    f[2] = call.read<uint32_t>(call.reg(a1) + 4);
+    f[2] = as<GameData>(call.reg(a1) - 0x2954e0)->paraTODLightR[1];
     f[3] = bozo::fmul(ctx, f[3], f[0]);
-    f[4] = call.read<uint32_t>(call.reg(a2) + 4);
+    f[4] = as<GameData>(call.reg(a2) - 0x2954f0)->paraTODLightG[1];
     f[6] = bozo::fmul(ctx, f[6], f[0]);
-    f[5] = call.read<uint32_t>(call.reg(a3) + 4);
+    f[5] = as<GameData>(call.reg(a3) - 0x295500)->paraTODLightB[1];
     f[2] = bozo::fmul(ctx, f[2], f[0]);
     f[7] = call.read<uint32_t>(call.reg(v1) - 0x5e10);
     // paraTODLightG;

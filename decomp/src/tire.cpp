@@ -576,6 +576,7 @@ rotationMade:
     if (call.callGuest(8, kBoundFAngle, kXBounded)) return;
 xBounded:
     call.leave(v0, as<Vehicle>(call.reg(s1))->cs);
+    // type: v0 HierCsPool
     call.move(a0, sp);
     f[1] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s0))->z);
     f[0] = call.read<uint32_t>(call.reg(v0) + 0x68);
@@ -594,6 +595,7 @@ cosine:
 sine:
     f[1] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s0))->x);
     call.leave(v0, as<Vehicle>(call.reg(s1))->cs);
+    // type: v0 HierCsPool
     f[1] = bozo::fmul(ctx, f[1], f[0]);
     as<FVector>(call.reg(s0))->y = std::bit_cast<float>(static_cast<uint32_t>(f[1]));
     f[0] = call.read<uint32_t>(call.reg(v0) + 0x68);
@@ -1028,6 +1030,7 @@ TMB_ROUTINE(0x18b570, "tireUpdateRotationFromPlane__7VehiclePA3_fP8_fvector", ca
     }
     call.open64(0x60, {{s0, 0x10}, {s3, 0x40}, {s2, 0x30}, {s1, 0x20}, {ra, 0x50}});
     call.move(s0, a1);
+    // type: s0 Matrix4
     call.move(s3, a0);
     call.leave(s2, call.reg(s0) + 0x20);
     call.move(a1, a2);
@@ -1974,6 +1977,7 @@ hatTested:
     f[20] = f[0];
     f[1] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s0) + 0x30)->z);
     call.leave(v0, call.reg(v0) + call.reg(v1));
+    // type: v0 TheGame 0x1b0000
     f[0] = call.read<uint32_t>(call.reg(v0) + 0x3d78);
     f[0] = bozo::fsub(ctx, f[1], f[0]);
     bozo::fcompare(ctx, bozo::ps2f::eq(f[20], f[0]));
@@ -2010,15 +2014,18 @@ defaultReported:
     call.leave(s5, call.reg(s5) + 1);
     goto L18a510;
 L189e44:
+    // type: s0 Tire
     call.write<uint32_t>(call.reg(s0) + 0x38, f[0]);
     goto L18a50c;
 L189e4c:
+    // type: s0 Tire
     f[0] = call.read<uint32_t>(call.reg(s0) + 0x70);
     as<Vehicle>(call.reg(s3))->tireFrameFlag = call.reg(s7);
     f[0] = bozo::fadd(ctx, f[0], f[26]);
     call.write<uint32_t>(call.reg(s0) + 0x38, f[0]);
     goto L18a50c;
 L189e60:
+    // type: a1 HitResult
     call.leave(v0, call.reg(v1) - 0x1388);
     call.leave(v0, call.reg64(v0) < 0x5aull);
     if (call.reg64(v0) != 0)

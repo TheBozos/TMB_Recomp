@@ -244,6 +244,7 @@ groups:
     if (call.callGuest(8, kPrintf, kGroupsTrimmed)) return;
 groupsTrimmed:
     call.leave(v1, 0x14);
+    // type: s1 TheGame 0x19e2d0
     call.write<uint8_t>(call.reg(s1), call.reg(v1));
 groupCount:
     call.leave(groupsLeft, as<TheGame>(call.reg(s1) - 0x19e2d0)->pedGroupCount);
@@ -266,6 +267,7 @@ groupLoop:
     if (call.callGuest(8, kPrintf, kPointsTrimmed)) return;
 pointsTrimmed:
     call.leave(v1, 0x30);
+    // type: s1 TheGame 0x19e2e0
     call.write<uint8_t>(call.reg(s1), call.reg(v1));
 spawnCount:
     call.leave(v1, as<PedPointFileGroup>(call.reg(s2) - 0x1)->spawnCount);
@@ -281,6 +283,7 @@ spawnCount:
     if (call.callGuest(8, kPrintf, kSpawnTrimmed)) return;
 spawnTrimmed:
     call.leave(v1, 0x12);
+    // type: s1 TheGame 0x19e2e0
     call.write<uint8_t>(call.reg(s1) + 1, call.reg(v1));
 copyGroup:
     call.leave64(v0, tmb::decomp::lifted::ldl(call, (call.reg(s2) + 7), call.reg64(v0)));
@@ -316,6 +319,7 @@ pointsCopied:
         call.leave(v1, as<TheGame>(call.reg(s1) - 0x19e2e0)->pedGroup0SpawnCount);
         goto spawnCopy;
     }
+    // type: s1 TheGame 0x19e2e0
     call.leave(s3, call.read<uint8_t>((call.reg(s1) + 1)));
     call.leave(s0, call.reg(s1) + 0x630);
     if (call.reg64(s3) == 0)

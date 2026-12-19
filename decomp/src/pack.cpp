@@ -1,12 +1,15 @@
 // TMB decompilation: pack. Written by hand from the lifted routines; the rest stays lifted.
 #include "symbols.h"
 #include "tmb/decomp/routine.h"
+#include "records/GameData.h"
 #include "bozo/recomp.h"
 
 #include <cstdint>
 
 namespace sym = tmb::decomp::symbols;
 using tmb::decomp::Call;
+using tmb::decomp::as;
+using tmb::decomp::records::GameData;
 
 // uint64 _type2id(int type, uint64 id): for a stream type under 10, the type's base id (o_strmap, 0x10 bytes a
 // type: the id +0, the type's mask +8) or'ed with the id shifted into place: by 24 when the mask is 0xffff000000, by
@@ -195,7 +198,7 @@ TMB_ROUTINE(0x207968, "_id2type", calls, none)
     call.leave64(t8, call.reg64(t8) << 24);
     call.leave64(t7, 0 | 0xc000ull);
     call.leave64(t7, call.reg64(t7) << 24);
-    call.leave64(a3, call.read<uint64_t>(call.reg(v1) + 8));
+    call.leave64(a3, as<GameData>(call.reg(v1) - 0x2ad2e0)->strmap[1]);
 nextEntry:
     call.leave(v0, call.reg64(t3) < call.reg64(a3));
     if (call.reg64(a3) == call.reg64(t3))

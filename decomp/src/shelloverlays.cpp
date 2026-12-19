@@ -6,6 +6,7 @@
 using tmb::decomp::sdata;
 #include "tmb/decomp/ps2float.h"
 #include "tmb/decomp/routine.h"
+#include "records/GameData.h"
 #include "records/TheGame.h"
 #include "records/ShellOverlay.h"
 #include "records/Vehicle.h"
@@ -16,6 +17,7 @@ using tmb::decomp::sdata;
 namespace sym = tmb::decomp::symbols;
 namespace ps2 = tmb::decomp::ps2;
 using tmb::decomp::Call;
+using tmb::decomp::records::GameData;
 using tmb::decomp::records::TheGame;
 using tmb::decomp::records::ShellOverlay;
 using tmb::decomp::as;
@@ -4213,7 +4215,7 @@ TMB_ROUTINE(0x165ae8, "selectNext34PlayLevel__FP13_shellOverlay", calls, none)
     call.leave(a1, 0x4f0000);
     call.leave(v1, sdata->shell);
     call.move(s2, a0);
-    call.leave(v0, call.read<uint32_t>(call.reg(a3) + 0x14));
+    call.leave(v0, as<GameData>(call.reg(a3) - 0x2117e8)->mapMenu2LevelNum[5]);
     call.leave(a0, 1);
     call.leave(v1, call.reg(v1) + call.reg(s0));
     call.leave(a2, call.reg(v1) + 0x21cc);
@@ -4245,52 +4247,52 @@ TMB_ROUTINE(0x165ae8, "selectNext34PlayLevel__FP13_shellOverlay", calls, none)
     call.leave(v1, call.read<uint32_t>(call.reg(v0)));
     if (call.reg64(v1) != call.reg64(a0))
     {
-        call.leave(v0, call.read<uint32_t>(call.reg(a3) + 0x18));
+        call.leave(v0, as<GameData>(call.reg(a3) - 0x2117e8)->mapMenu2LevelNum[6]);
         goto toItem6;
     }
     call.leave(v0, 0x4f0000);
     call.leave(v0, call.reg(v0) - 0x7aa0);
     call.write<uint32_t>(call.sp() + 0x14, call.reg(v0));
-    call.leave(v0, call.read<uint32_t>(call.reg(a3) + 0x18));
+    call.leave(v0, as<GameData>(call.reg(a3) - 0x2117e8)->mapMenu2LevelNum[6]);
 toItem6:
     call.leave(v0, call.reg(v0) << 2);
     call.leave(v0, call.reg(a2) + call.reg(v0));
     call.leave(v1, call.read<uint32_t>(call.reg(v0)));
     if (call.reg64(v1) != call.reg64(a0))
     {
-        call.leave(v0, call.read<uint32_t>(call.reg(a3) + 0x1c));
+        call.leave(v0, as<GameData>(call.reg(a3) - 0x2117e8)->mapMenu2LevelNum[7]);
         goto toItem7;
     }
     call.leave(v0, 0x4f0000);
     call.leave(v0, call.reg(v0) - 0x7a88);
     call.write<uint32_t>(call.sp() + 0x18, call.reg(v0));
-    call.leave(v0, call.read<uint32_t>(call.reg(a3) + 0x1c));
+    call.leave(v0, as<GameData>(call.reg(a3) - 0x2117e8)->mapMenu2LevelNum[7]);
 toItem7:
     call.leave(v0, call.reg(v0) << 2);
     call.leave(v0, call.reg(a2) + call.reg(v0));
     call.leave(v1, call.read<uint32_t>(call.reg(v0)));
     if (call.reg64(v1) != call.reg64(a0))
     {
-        call.leave(v0, call.read<uint32_t>(call.reg(a3) + 0x20));
+        call.leave(v0, as<GameData>(call.reg(a3) - 0x2117e8)->mapMenu2LevelNum[8]);
         goto toItem8;
     }
     call.leave(v0, 0x4f0000);
     call.leave(v0, call.reg(v0) - 0x7a70);
     call.write<uint32_t>(call.sp() + 0x1c, call.reg(v0));
-    call.leave(v0, call.read<uint32_t>(call.reg(a3) + 0x20));
+    call.leave(v0, as<GameData>(call.reg(a3) - 0x2117e8)->mapMenu2LevelNum[8]);
 toItem8:
     call.leave(v0, call.reg(v0) << 2);
     call.leave(v0, call.reg(a2) + call.reg(v0));
     call.leave(v1, call.read<uint32_t>(call.reg(v0)));
     if (call.reg64(v1) != call.reg64(a0))
     {
-        call.leave(v0, call.read<uint32_t>(call.reg(a3) + 0x24));
+        call.leave(v0, as<GameData>(call.reg(a3) - 0x2117e8)->mapMenu2LevelNum[9]);
         goto toItem9;
     }
     call.leave(v0, 0x4f0000);
     call.leave(v0, call.reg(v0) - 0x7a60);
     call.write<uint32_t>(call.sp() + 0x20, call.reg(v0));
-    call.leave(v0, call.read<uint32_t>(call.reg(a3) + 0x24));
+    call.leave(v0, as<GameData>(call.reg(a3) - 0x2117e8)->mapMenu2LevelNum[9]);
 toItem9:
     call.leave(v0, call.reg(v0) << 2);
     call.leave(v0, call.reg(a2) + call.reg(v0));

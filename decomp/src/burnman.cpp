@@ -423,6 +423,7 @@ afterAllocPedDbId:
     if (call.callGuest(8, kCorpseStrategyInit, kCorpseReady)) return;
 corpseReady:
     call.leave(v0, as<BurnMan>(call.reg(s2))->ped);
+    // type: v0 Pedestrian
     call.leave(s3, call.read<uint32_t>(call.reg(v0) + 4));
     call.write<uint32_t>(call.reg(v0) + 0x88, call.reg(s0));
     if (call.reg64(s3) == 0)
@@ -1096,6 +1097,7 @@ TMB_ROUTINE(0x112cb8, "UpdateTippingOver__7BurnManP8_fvector", calls, none)
     call.open64(0xb0, {{s3, 0x80}, {s2, 0x70}, {ra, 0xa0}, {s4, 0x90}, {s1, 0x60}, {s0, 0x50}});
     call.move(s2, a0);
     call.leave(v0, as<BurnMan>(call.reg(s2))->ped);
+    // type: v0 Pedestrian
     call.leave(s1, call.read<uint32_t>(call.reg(v0) + 4));
     call.move(s3, a1);
     if (call.reg64(s1) == 0)

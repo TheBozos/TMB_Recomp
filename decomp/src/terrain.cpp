@@ -4980,18 +4980,18 @@ turned:
     call.leave(s2, sdata->collisionContext);
     f[0] = call.read<uint32_t>(call.reg(fp) - 0x5c70);
     f[1] = std::bit_cast<uint32_t>(as<terraincontext>(call.reg(s2))->invTransX);
-    f[2] = call.read<uint32_t>(call.reg(s4) + 4);
+    f[2] = as<GameData>(call.reg(s4) - 0x295690)->gridPos[1];
     f[20] = bozo::fadd(ctx, f[0], f[1]);
     f[3] = 0;
     call.write<uint32_t>(call.reg(fp) - 0x5c70, f[20]);
     bozo::fcompare(ctx, bozo::ps2f::lt(f[20], f[3]));
     f[0] = std::bit_cast<uint32_t>(as<terraincontext>(call.reg(s2))->invTransY);
     f[2] = bozo::fadd(ctx, f[2], f[0]);
-    call.write<uint32_t>(call.reg(s4) + 4, f[2]);
+    as<GameData>(call.reg(s4) - 0x295690)->gridPos[1] = f[2];
     f[0] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s3))->z);
     f[1] = std::bit_cast<uint32_t>(as<terraincontext>(call.reg(s2))->transZ);
     f[0] = bozo::fsub(ctx, f[0], f[1]);
-    call.write<uint32_t>(call.reg(s4) + 8, f[0]);
+    as<GameData>(call.reg(s4) - 0x295690)->gridPos[2] = f[0];
     if (bozo::fcond(ctx))
         goto outsideMap;
     bozo::fcompare(ctx, bozo::ps2f::lt(f[2], f[3]));
@@ -5034,7 +5034,7 @@ cellOffset:
     f[1] = bozo::ps2f::fromInt(f[1]);
     f[2] = call.reg(s0);
     f[2] = bozo::ps2f::fromInt(f[2]);
-    f[0] = call.read<uint32_t>(call.reg(s4) + 4);
+    f[0] = as<GameData>(call.reg(s4) - 0x295690)->gridPos[1];
     call.leave(v1, as<terraincontext>(call.reg(s2))->cells);
     call.leave(v0, call.reg(v0) + call.reg(s1));
     call.leave(v0, call.reg(v0) << 3);
@@ -5626,17 +5626,17 @@ turned:
     call.leave(s1, sdata->collisionContext);
     f[1] = call.read<uint32_t>(call.reg(s0) - 0x5c70);
     f[0] = std::bit_cast<uint32_t>(as<terraincontext>(call.reg(s1))->invTransX);
-    f[2] = call.read<uint32_t>(call.reg(s4) + 4);
+    f[2] = as<GameData>(call.reg(s4) - 0x295690)->gridPos[1];
     f[20] = bozo::fadd(ctx, f[1], f[0]);
     call.write<uint32_t>(call.reg(s0) - 0x5c70, f[20]);
     bozo::fcompare(ctx, bozo::ps2f::lt(f[20], f[21]));
     f[0] = std::bit_cast<uint32_t>(as<terraincontext>(call.reg(s1))->invTransY);
     f[2] = bozo::fadd(ctx, f[2], f[0]);
-    call.write<uint32_t>(call.reg(s4) + 4, f[2]);
+    as<GameData>(call.reg(s4) - 0x295690)->gridPos[1] = f[2];
     f[0] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s3))->z);
     f[1] = std::bit_cast<uint32_t>(as<terraincontext>(call.reg(s1))->transZ);
     f[0] = bozo::fsub(ctx, f[0], f[1]);
-    call.write<uint32_t>(call.reg(s4) + 8, f[0]);
+    as<GameData>(call.reg(s4) - 0x295690)->gridPos[2] = f[0];
     if (bozo::fcond(ctx))
         goto readCount;
     bozo::fcompare(ctx, bozo::ps2f::lt(f[2], f[21]));
@@ -5680,7 +5680,7 @@ cellOffset:
         goto none;
     f[0] = call.reg(s0);
     f[0] = bozo::ps2f::fromInt(f[0]);
-    f[2] = call.read<uint32_t>(call.reg(s4) + 4);
+    f[2] = as<GameData>(call.reg(s4) - 0x295690)->gridPos[1];
     f[1] = call.reg(s2);
     f[1] = bozo::ps2f::fromInt(f[1]);
     call.leave(v0, call.read<uint16_t>((call.reg(t0) + 6)));
@@ -5750,7 +5750,7 @@ heightCell:
     f[0] = call.reg(a0);
     f[0] = bozo::ps2f::fromInt(f[0]);
     call.leave(v0, call.reg(v0) + call.reg(t0));
-    f[4] = call.read<uint32_t>(call.reg(s4) + 8);
+    f[4] = as<GameData>(call.reg(s4) - 0x295690)->gridPos[2];
     call.leave(v1, call.read<uint16_t>((call.reg(v0) + 8)));
     f[3] = bozo::fmul(ctx, f[0], f[7]);
     call.move(v0, a1);
@@ -5774,7 +5774,7 @@ lowerTriangle:
     f[0] = bozo::ps2f::fromInt(f[0]);
     call.leave(a0, call.read<uint16_t>((call.reg(v0) + 8)));
     call.move(v1, a1);
-    f[5] = call.read<uint32_t>(call.reg(s4) + 8);
+    f[5] = as<GameData>(call.reg(s4) - 0x295690)->gridPos[2];
     call.leave(a0, call.reg(a0) - call.reg(a1));
     call.leave(v1, call.reg(v1) - call.reg(a2));
     f[1] = call.reg(a0);
@@ -5807,7 +5807,7 @@ splitSum:
     call.leave(v0, call.reg(v0) << 3);
     f[6] = std::bit_cast<uint32_t>(as<terraincontext>(call.reg(s1))->scaleZ);
     call.leave(v0, call.reg(v0) + call.reg(t0));
-    f[5] = call.read<uint32_t>(call.reg(s4) + 8);
+    f[5] = as<GameData>(call.reg(s4) - 0x295690)->gridPos[2];
     call.leave(v1, call.read<uint16_t>((call.reg(v0) + 8)));
     call.leave(a1, call.read<uint16_t>(call.reg(v0)));
     call.move(a0, v1);
@@ -5848,7 +5848,7 @@ nearTriangle:
     f[0] = call.reg(a0);
     f[0] = bozo::ps2f::fromInt(f[0]);
     call.leave(v1, call.read<uint16_t>(call.reg(v0)));
-    f[4] = call.read<uint32_t>(call.reg(s4) + 8);
+    f[4] = as<GameData>(call.reg(s4) - 0x295690)->gridPos[2];
     call.move(v0, a1);
     call.leave(v1, call.reg(v1) - call.reg(a2));
     f[3] = bozo::fmul(ctx, f[0], f[7]);

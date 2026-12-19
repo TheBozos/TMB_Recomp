@@ -10,7 +10,7 @@ array 68 uint8_t DTOR_LIST 32
 array 88 uint8_t dbFilenames 704
 member 348 AttractPed_s_behaviorInit 1 attractPed_s_behaviorInit
 array 370 uint8_t frontGun 16
-array 380 uint8_t missileLauncher 16
+array 380 uint32_t missileLauncher 4
 array 390 uint8_t ricoLauncher 16
 array 3a0 uint8_t hoodCamMat 64
 array 3e0 uint8_t thisPOVcanBeMotionBlurred 28
@@ -22,7 +22,7 @@ array 4e4 uint8_t FRAME_BEGIN 156
 array 580 uint8_t repercussion 32
 array 5a0 uint8_t s_craneDustPos 16
 array 5b0 uint8_t s_bridgeChunkPos 96
-array 610 uint8_t dustMinMax_927 24
+array 610 uint32_t dustMinMax_927 6
 array 630 uint8_t g_carDestRotates 80
 array 680 uint8_t g_explodeWait 20
 array 698 uint8_t g_endWait 20
@@ -50,8 +50,8 @@ array 7e10 uint32_t minRangeValTable 40
 array 7eb0 uint32_t fogRedTable 40
 array 7f50 uint32_t fogGreenTable 40
 array 7ff0 uint32_t fogBlueTable 40
-array 8090 uint8_t pos_810 16
-array 80a0 uint8_t pizzaBoxPos_811 16
+array 8090 uint32_t pos_810 4
+array 80a0 uint32_t pizzaBoxPos_811 4
 array 80b0 uint8_t dustPos_812 16
 array 80c0 uint32_t skyObjects 50
 array 8188 uint8_t rainSound 24
@@ -66,8 +66,8 @@ array 82d0 uint8_t hearseRotToGunTip 16
 array 82e0 uint8_t chargerLaunchPos 128
 array 8360 uint8_t towTruckOriginToRot 16
 array 8370 uint8_t towTruckRotToTip 16
-array 8380 uint8_t towTruckSpecialPos 16
-array 8390 uint8_t towTruckSpecialBasePos 16
+array 8380 uint64_t towTruckSpecialPos 2
+array 8390 uint64_t towTruckSpecialBasePos 2
 array 83a0 uint8_t towTruckCable 16
 array 83b0 uint8_t rockFrontLaunchPos 160
 array 8450 uint8_t rockBackLaunchPos 160
@@ -77,7 +77,7 @@ array 8510 uint8_t deltaPitch_1008 12
 array 8520 uint8_t deltaHeading_1009 24
 array 8540 uint8_t gunTurretLeft_1040 16
 array 8550 uint8_t gunTurretRight_1041 16
-array 8560 uint8_t m_forcedVel 16
+array 8560 uint32_t m_forcedVel 4
 member 8570 Pedestrian_s_animConfig 250 pedestrian_s_animConfig
 member 9130 CorpseStrategy_s_corpsePool 1 corpseStrategy_s_corpsePool
 member 12390 CorpseStrategy_s_accessoryPool 1 corpseStrategy_s_accessoryPool
@@ -87,8 +87,8 @@ array 17730 uint8_t pedPimp_s_numFreePedsByType 25
 array 17750 uint8_t dbFilenames_24c450 704
 array 17a10 uint8_t PICKUP_COUNT 68
 array 17a58 uint8_t PICKUP_WEAPON_MAPPING 68
-array 17aa0 uint8_t MIN_REGEN_COUNT 68
-array 17ae8 uint8_t MAX_REGEN_COUNT 68
+array 17aa0 uint32_t MIN_REGEN_COUNT 17
+array 17ae8 uint32_t MAX_REGEN_COUNT 17
 array 17b30 uint8_t dbFilenames_24c830 704
 array 17df0 uint8_t unitMat 64
 array 17e30 uint8_t portWave 16
@@ -102,8 +102,8 @@ array 17f70 uint8_t s_craneDustPointsCenter 128
 array 17ff0 uint8_t s_chairShockPoints 80
 array 18040 uint8_t s_chairShockOffsets 12
 array 18050 uint8_t unitMat_24cd50 64
-array 18090 uint8_t portWave_24cd90 16
-array 180a0 uint8_t starbWave_24cda0 16
+array 18090 uint32_t portWave_24cd90 4
+array 180a0 uint32_t starbWave_24cda0 4
 array 180b0 uint8_t shipLevelSound 12
 array 180c0 uint32_t rigidDebris_rigidDebris 9040
 array 20e00 uint32_t pauseSelect 4
@@ -129,7 +129,7 @@ array 1f1980 uint8_t texEnv 160
 array 1f1a20 uint32_t shellInteractives 4101
 array 1f5a40 uint32_t shellDestructibles 28504
 array 2117a0 uint8_t carNames 68
-array 2117e8 uint8_t mapMenu2LevelNum 76
+array 2117e8 uint32_t mapMenu2LevelNum 19
 array 211840 uint8_t smc2fx 32
 array 211860 uint8_t smcSkidColors 128
 array 2118e0 uint8_t upAndBackLeft_795 64
@@ -157,10 +157,10 @@ array 250f90 uint8_t gTankCarWeapArtic 272
 array 2510a0 uint8_t gRockLoaderWeapArtic 272
 array 2511b0 uint8_t gAxleWeapArtic 272
 array 2512c0 uint8_t gMinionWeapArtic 272
-array 2513d0 uint8_t gGeneralBank 32
-array 2513f0 uint8_t gVehicleBanks 64
-array 251430 uint8_t gSpWeaponBanks 64
-array 251470 uint8_t gCurrentId1 16
+array 2513d0 uint32_t gGeneralBank 8
+array 2513f0 uint32_t gVehicleBanks 16
+array 251430 uint32_t gSpWeaponBanks 16
+array 251470 uint32_t gCurrentId1 4
 array 251480 uint8_t cloudPos 16
 array 251490 uint8_t upDir 64
 array 2514d0 uint32_t hue_804 4
@@ -184,9 +184,9 @@ array 251e08 uint32_t attract_Levels 22
 array 251e60 uint32_t uiControls 4
 array 251e70 uint32_t uiVibrator 4
 array 251e80 uint32_t uiControls_restore 4
-array 251e90 uint8_t uiVibrator_restore 16
+array 251e90 uint32_t uiVibrator_restore 4
 array 251ea0 uint8_t ERROR_PROMPT_958 24
-array 251eb8 uint8_t PROMPT_982 24
+array 251eb8 uint32_t PROMPT_982 6
 array 251ed0 uint8_t NOCARD_PROMPT_983 28
 array 251ef0 uint8_t SLOTS_984 28
 array 251f10 uint8_t UNFORMATTED_PROMPT_991 16
@@ -217,12 +217,12 @@ array 2522f0 uint32_t gReturnValuesPtr 2
 2522f8 uint32_t gCommandFillBuffer
 2522fc uint32_t gCaching
 252300 uint32_t gLoadCB
-array 252308 uint8_t gLoadUserData 8
+array 252308 uint64_t gLoadUserData 1
 252310 uint32_t gLoadCommand
 252314 uint32_t gLoadAwaits
 array 252340 uint32_t gSyncBuffer 16
 array 252380 uint32_t gSyncSendBuffer 16
-array 2523c0 uint8_t gSyncStringBuffer 256
+array 2523c0 uint32_t gSyncStringBuffer 64
 array 2524c0 uint32_t gSndCommandBuffer1 1025
 array 253500 uint32_t gSndCommandBuffer2 1025
 member 254508 GSndCommandReturnDef1 1 gSndCommandReturnDef1
@@ -232,8 +232,8 @@ array 255780 uint32_t gActualReturnValues2 132
 array 255990 uint32_t stat_enabled 4
 array 2559a0 uint32_t blendStack 6
 array 2559c0 uint32_t dbsStack 3600
-array 259200 uint8_t drawGifBuf 16384
-array 25d200 uint8_t drawGifLineBuf 16384
+array 259200 uint32_t drawGifBuf 4096
+array 25d200 uint32_t drawGifLineBuf 4096
 array 261200 uint8_t drawPts 800
 array 261520 uint8_t drawColors 800
 array 261840 uint8_t drawGifTag 16
@@ -293,9 +293,9 @@ array 2954a0 uint32_t paraLightG 3
 array 2954b0 uint32_t paraLightB 3
 array 2954c0 uint32_t paraLightH 3
 array 2954d0 uint32_t paraLightP 3
-array 2954e0 uint8_t paraTODLightR 12
-array 2954f0 uint8_t paraTODLightG 12
-array 295500 uint8_t paraTODLightB 12
+array 2954e0 uint32_t paraTODLightR 3
+array 2954f0 uint32_t paraTODLightG 3
+array 295500 uint32_t paraTODLightB 3
 array 295510 uint8_t paraTODLightH 12
 array 295520 uint8_t paraTODLightP 12
 array 295530 uint32_t closestLights 8
@@ -309,7 +309,7 @@ array 295650 uint8_t colorCYAN 16
 array 295660 uint8_t colorMAGENTA 16
 array 295670 uint8_t colorYELLOW 16
 array 295680 uint8_t endVecKirk 16
-array 295690 uint8_t gridPos 16
+array 295690 uint32_t gridPos 4
 array 2956a0 uint8_t bspRes 48
 array 2956d0 uint8_t dummyContext 160
 array 295770 uint8_t gridpost 12800
@@ -359,7 +359,7 @@ array 2ad2a8 uint8_t reqStateStr 12
 array 2ad2b8 uint8_t ps2_libinfo_4e1fb8 16
 array 2ad2c8 uint8_t ps2_libinfo_4e1fc8 16
 2ad2d8 uint32_t mcRunCmdNo
-array 2ad2e0 uint8_t strmap 160
+array 2ad2e0 uint64_t strmap 20
 array 2ad380 uint8_t eS_DSM_trick_mode_add_copy_CRC_39 16
 array 2ad390 uint8_t ps2_libinfo_4e2090 16
 2ad3a0 uint32_t buffbase

@@ -3,6 +3,7 @@
 #include "smalldata.h"
 using tmb::decomp::sdata;
 #include "tmb/decomp/routine.h"
+#include "records/GameData.h"
 #include "records/Freeway.h"
 #include "records/FVector.h"
 #include "tmb/decomp/lifted.h"
@@ -13,6 +14,7 @@ using tmb::decomp::sdata;
 
 namespace sym = tmb::decomp::symbols;
 using tmb::decomp::Call;
+using tmb::decomp::records::GameData;
 using tmb::decomp::records::Freeway;
 using tmb::decomp::as;
 using tmb::decomp::records::FVector;
@@ -553,7 +555,7 @@ TMB_ROUTINE(0x12df20, "bridgeDust__7Freewayb", calls, none)
     call.leave(s0, call.reg(s3) + 0x5310);
     // dustMinMax_927;
 nextPuff:
-    f[12] = call.read<uint32_t>(call.reg(s3) + 0x5310);
+    f[12] = as<GameData>(call.reg(s3) + 0x4d00)->dustMinMax_927[0];
     f[13] = call.read<uint32_t>(call.reg(s0) + 4);
     call.leave(s1, call.reg(s1) + 1);
     if (call.callGuest(8, kMathfRandf, kAfterMathfRandf1)) return;

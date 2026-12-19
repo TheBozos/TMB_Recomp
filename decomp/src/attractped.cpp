@@ -1,6 +1,8 @@
 // TMB decompilation: attractped, the straight-line routines (first written by tools/tmb_decomp_simple.py from the
 // lifted ones: reads and writes by name, the registers the original leaves at the end).
 #include "symbols.h"
+#include "records/hierswitch.h"
+using tmb::decomp::records::hierswitch;
 #include "records/TheGame.h"
 using tmb::decomp::records::TheGame;
 using tmb::decomp::records::Camera;
@@ -4825,7 +4827,7 @@ up:
     as<AttractPed>(call.reg(s2))->stateFrames = 0;
     if (call.reg64(v1) == 0)
         goto noCorpse;
-    call.write<uint8_t>(call.reg(v1) + 8, call.reg(a2));
+    as<hierswitch>(call.reg(v1))->selected = call.reg(a2);
     call.leave(v0, as<AttractPed>(call.reg(s2))->pedestrian);
 noCorpse:
     call.leave(s1, call.read<uint32_t>(call.reg(v0) + 4));

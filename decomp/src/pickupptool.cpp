@@ -1,5 +1,7 @@
 // TMB decompilation: pickupptool. Written by hand from the lifted routines; the rest stays lifted.
 #include "symbols.h"
+#include "records/PickupPointFile.h"
+using tmb::decomp::records::PickupPointFile;
 #include "records/TheGame.h"
 #include <bit>
 using tmb::decomp::as;
@@ -72,7 +74,7 @@ afterName:
 afterRead:
     call.leave(v0, 0x8150000);
     call.leave(a1, 0x900000);
-    call.leave(a1, call.read<uint32_t>(call.reg(a1)));
+    call.leave(a1, as<PickupPointFile>(call.reg(a1))->version);
     call.leave64(v0, call.reg64(v0) | 0x2000ull);
     call.leave(a0, 0x4e0000);
     if (call.reg64(a1) == call.reg64(v0))
@@ -87,7 +89,7 @@ afterReport:
 readPoints:
     call.leave(s0, 0x900000);
     call.leave(s3, 0x900000);
-    call.leave(s3, call.read<uint32_t>(call.reg(s3) + 4));
+    call.leave(s3, as<PickupPointFile>(call.reg(s3))->count);
     call.leave64(s0, call.reg64(s0) | 0x8ull);
     call.leave(s1, 0);
     if (static_cast<int64_t>(call.reg64(s3)) <= 0)

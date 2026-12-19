@@ -1,0 +1,8 @@
+# hiertranslate: a heap record (the disc's data, reached through pointers): its accesses typed by hand (tools/tmb_decomp_records.py typed). Size: as far as its fields reach.
+instances 0 20 0
+0 uint32_t word node word (type 3); translation at +0x10 subtracted from the point
+8 uint32_t childCount children pushed by hierTraverseAsm translateNode (0 pops)
+10 float x translation x added to the dbs position
+14 float y translation y
+18 float z translation z
+1c uint32_t firstChild first child hierhead* (hdTraverse sibling slot); others pushed from +0x20

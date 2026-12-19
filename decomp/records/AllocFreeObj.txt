@@ -1,0 +1,3 @@
+# AllocFreeObj: a heap record (the disc's data, reached through pointers): its accesses typed by hand (tools/tmb_decomp_records.py typed). Size: as far as its fields reach.
+instances 0 4 0
+0 uint32_t next SGI __default_alloc_template free-list link; invented name

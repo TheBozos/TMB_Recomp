@@ -1,0 +1,6 @@
+# GifTag: a heap record (the disc's data, reached through pointers): its accesses typed by hand (tools/tmb_decomp_records.py typed). Size: as far as its fields reach.
+instances 0 10 0
+0 uint32_t nloopEop GIF tag word 0: NLOOP, EOP; invented name
+4 uint32_t prePrimFlgNreg GIF tag word 1: PRE, PRIM, FLG, NREG
+8 uint32_t regsLo register list low
+c uint32_t regsHi register list high

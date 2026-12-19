@@ -1,0 +1,4 @@
+# huft: a heap record (the disc's data, reached through pointers): its accesses typed by hand (tools/tmb_decomp_records.py typed). Size: as far as its fields reach.
+instances 0 8 0
+0 uint8_t e extra bits / operation (inflate.c)
+4 uint32_t v v.n / v.t: base value or next table (link of malloc'd blocks)

@@ -1,0 +1,4 @@
+# HierGridCell: a heap record (the disc's data, reached through pointers): its accesses typed by hand (tools/tmb_decomp_records.py typed). Size: as far as its fields reach.
+instances 0 8 0
+0 uint32_t next next entry of the cell's chain (invented name: a grid cell's chain link)
+4 uint32_t nodes the HierNodeList (static hierarchy) of this entry

@@ -1,6 +1,14 @@
 // TMB decompilation: ped, the straight-line routines (first written by tools/tmb_decomp_simple.py from the
 // lifted ones: reads and writes by name, the registers the original leaves at the end).
 #include "symbols.h"
+#include "records/PedAnimConfigEntry.h"
+#include "records/PedAnimConfigFile.h"
+#include "records/hierhead.h"
+#include "records/hierswitch.h"
+using tmb::decomp::records::PedAnimConfigEntry;
+using tmb::decomp::records::PedAnimConfigFile;
+using tmb::decomp::records::hierhead;
+using tmb::decomp::records::hierswitch;
 #include "records/TheGame.h"
 using tmb::decomp::records::TheGame;
 #include "records/Vehicle.h"
@@ -33,7 +41,7 @@ TMB_ROUTINE(0x10e0b8, "getDbId__10Pedestrian", leaf, v0)
 {
     const int32_t value = call.read<int32_t>(call.arg(0) + 0x4u);
     const int32_t value2 = call.read<int32_t>(value);
-    const int32_t value3 = call.read<int32_t>(value2);
+    const int32_t value3 = std::bit_cast<int32_t>(as<hierhead>(value2)->word);
     call.ret((static_cast<uint32_t>(value3) >> 18));
 
     // The registers the original leaves.
@@ -242,7 +250,7 @@ TMB_ROUTINE(0x152498, "addAttachment__10PedestrianP9_hierhead", calls, none)
     const uint32_t node = call.reg(a1);
     call.move(a2, a1);
     call.leave(v1, 1);
-    const uint32_t type = (call.read<uint32_t>(node) >> 18) & 7;
+    const uint32_t type = (as<hierhead>(node)->word >> 18) & 7;
     call.leave(a1, type);
     call.leave(v0, 2);
     if (type == 1)
@@ -1011,7 +1019,7 @@ TMB_ROUTINE(0x1523c0, "init__10PedestrianP9_hierhead", calls, none)
         {
             if (from == kLoop)
             {
-                const uint32_t word = call.read<uint32_t>(call.reg(s3));
+                const uint32_t word = as<hierhead>(call.reg(s3))->word;
                 call.move(a0, s0);
                 call.move(a3, s2);
                 call.leave(a2, (word >> 7) & 0x7ff);
@@ -1047,10 +1055,10 @@ TMB_ROUTINE(0x1523c0, "init__10PedestrianP9_hierhead", calls, none)
     const uint32_t node = call.reg(s3);
     call.leave(v1, 0xfffc007fu);
     call.leave(v0, call.reg(v0) & 0x7ff);
-    const uint32_t word = (call.read<uint32_t>(node) & 0xfffc007fu) | (call.reg(v0) << 7);
+    const uint32_t word = (as<hierhead>(node)->word & 0xfffc007fu) | (call.reg(v0) << 7);
     call.leave(v0, call.reg(v0) << 7);
     call.leave(a0, word);
-    call.write<uint32_t>(node, word);
+    as<hierhead>(node)->word = word;
     call.close64(0x50, {{ra, 0x40}, {s3, 0x30}, {s2, 0x20}, {s1, 0x10}, {s0, 0}});
 }
 TMB_RESUMES(0x1523c0, 0x1523f8u, 0x152404u, 0x152410u, 0x152430u, 0x152438u, 0x15245cu);
@@ -1187,7 +1195,7 @@ TMB_ROUTINE(0x153470, "addPedEpNode__7PedPimpP9_hierhead", calls, none)
     {
         call.open64(0x30, {{ra, 0x20}, {s1, 0x10}, {s0, 0}});
         call.move(a2, a0);
-        const uint32_t word = call.read<uint32_t>(call.reg(a2));
+        const uint32_t word = as<hierhead>(call.reg(a2))->word;
         call.leave(t0, word);
         call.leave(v0, (word >> 18) & 7);
         call.leave(v1, kPedSize);
@@ -1205,7 +1213,7 @@ TMB_ROUTINE(0x153470, "addPedEpNode__7PedPimpP9_hierhead", calls, none)
             call.leave(v1, cs);
             const uint32_t pedNode = call.read<uint32_t>(cs);
             call.leave(a0, pedNode);
-            call.leave(v0, call.read<uint32_t>(pedNode) >> 18);
+            call.leave(v0, as<hierhead>(pedNode)->word >> 18);
             if (call.reg64(v0) == 0xbc8)
             {
                 call.leave(v0, word & 0xfffc0000u);
@@ -1491,7 +1499,7 @@ read:
         }
     }
     {
-        const uint32_t version = call.read<uint32_t>(kBuffer);
+        const uint32_t version = as<PedAnimConfigFile>(kBuffer)->version;
         call.leave(a2, version);
         call.leave(v0, kVersion);
         call.leave(a0, 0x4e0000);
@@ -1506,8 +1514,8 @@ read:
     }
     {
         const uint64_t keep = 0xffffffffffffff00ull;
-        const uint8_t rows = call.read<uint8_t>(kBuffer + 4);
-        const uint8_t columns = call.read<uint8_t>(kBuffer + 5);
+        const uint8_t rows = as<PedAnimConfigFile>(kBuffer)->rows;
+        const uint8_t columns = as<PedAnimConfigFile>(kBuffer)->columns;
         call.leave(v1, keep);
         call.leave64(s0, (call.reg64(s0) & keep) | rows);
         call.leave64(s1, (call.reg64(s1) & keep) | columns);
@@ -1541,8 +1549,8 @@ rowLoop:
         call.leave(a0, static_cast<int64_t>(call.reg64(a1)) < static_cast<int64_t>(call.reg64(t1)) ? 1 : 0);
         call.leave(v0, call.reg(v0) + call.reg(v1) + call.reg(t4));
         // The entry copied: 8 bytes then 4 (the original's ldl/ldr, lwl/lwr, sdl/sdr, swl/swr).
-        call.leave64(v1, call.read<uint64_t>(call.reg(t0)));
-        call.leave(t6, call.read<uint32_t>(call.reg(t0) + 8));
+        call.leave64(v1, as<PedAnimConfigEntry>(call.reg(t0))->lo);
+        call.leave(t6, as<PedAnimConfigEntry>(call.reg(t0))->hi);
         call.write<uint64_t>(call.reg(v0), call.reg64(v1));
         call.write<uint32_t>(call.reg(v0) + 8, call.reg(t6));
         call.leave(t0, call.reg(t0) + 0xc);
@@ -1944,7 +1952,7 @@ matrixCopied:
     call.leave(v1, call.read<uint32_t>(call.reg(s3)));
     call.leave(a0, 0xfffc0000);
     call.leave(a1, 0x31400000);
-    call.leave(v0, call.read<uint32_t>(call.reg(v1)));
+    call.leave(v0, as<hierhead>(call.reg(v1))->word);
     call.leave64(v0, call.reg64(v0) & call.reg64(a0));
     if (call.reg64(v0) != call.reg64(a1))
         goto reparent;
@@ -2184,7 +2192,7 @@ raised:
     call.leave(a0, 0x2f200000);
     f[1] = bozo::fadd(ctx, f[1], f[0]);
     call.write<uint32_t>(call.sp() + 0x18, f[1]);
-    call.leave(v0, call.read<uint32_t>(call.reg(v1)));
+    call.leave(v0, as<hierhead>(call.reg(v1))->word);
     call.leave64(v0, call.reg64(v0) & call.reg64(a1));
     if (call.reg64(v0) != call.reg64(a0))
     {
@@ -2271,7 +2279,7 @@ pushNormalized:
     call.leave(v0, call.read<uint32_t>(call.reg(a0) + 8));
     if (call.reg64(v0) == 0)
         goto animate;
-    call.write<uint8_t>(call.reg(v0) + 8, 0);
+    as<hierswitch>(call.reg(v0))->selected = 0;
     call.leave(a0, call.read<uint32_t>(call.reg(s2) + 4));
 animate:
     call.leave(at, 0x43000000); // 128.0f

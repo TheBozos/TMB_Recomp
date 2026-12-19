@@ -1,5 +1,11 @@
 // TMB decompilation: db. Written by hand from the lifted routines; the rest stays lifted.
 #include "symbols.h"
+#include "records/HierHeadRef.h"
+#include "records/NgpFile.h"
+#include "records/hierhead.h"
+using tmb::decomp::records::HierHeadRef;
+using tmb::decomp::records::NgpFile;
+using tmb::decomp::records::hierhead;
 #include "records/TheGame.h"
 #include <bit>
 using tmb::decomp::as;
@@ -122,7 +128,7 @@ afterGetNgpAddr:
     call.move(a1, s6);
     if (call.callGuest(8, kDbsRelocateViaPtrListFile, kAfterDbsRelocateViaPtrListFile)) return;
 afterDbsRelocateViaPtrListFile:
-    call.leave(t0, call.read<uint32_t>(call.reg(s1)));
+    call.leave(t0, as<NgpFile>(call.reg(s1))->rootCount);
     call.leave(s2, call.reg(s1) + 4);
     if (static_cast<int64_t>(call.reg64(t0)) <= 0)
         goto noNodes;
@@ -132,15 +138,15 @@ nextGlobal:
     call.leave(v1, 7);
     call.leave(v0, call.reg(s2) + call.reg(v0));
     call.leave(s0, call.reg(s0) + 1);
-    call.leave(a0, call.read<uint32_t>(call.reg(v0)));
-    call.leave(v0, call.read<uint32_t>(call.reg(a0)));
+    call.leave(a0, as<HierHeadRef>(call.reg(v0))->head);
+    call.leave(v0, as<hierhead>(call.reg(a0))->word);
     call.leave64(v0, call.reg64(v0) & 0x3full);
     call.move(a1, s3);
     if (call.reg64(v0) != call.reg64(v1))
         goto globalDone;
      if (call.callGuest(8, kAnimationSetGlobal, kAfterAnimationSetGlobal)) return;
 afterAnimationSetGlobal:
-    call.leave(t0, call.read<uint32_t>(call.reg(s1)));
+    call.leave(t0, as<NgpFile>(call.reg(s1))->rootCount);
 globalDone:
     call.leave(v0, static_cast<int64_t>(call.reg64(s0)) < static_cast<int64_t>(call.reg64(t0)));
     {
@@ -171,11 +177,11 @@ nextNode:
     call.leave(v0, call.reg(s2) + call.reg(a0));
     call.leave(a0, call.reg(a0) + 4);
     call.leave(s0, call.reg(s0) + 1);
-    call.leave(a3, call.read<uint32_t>(call.reg(v0)));
+    call.leave(a3, as<HierHeadRef>(call.reg(v0))->head);
     call.leave(a0, call.reg(s1) + call.reg(a0));
     call.write<uint32_t>(call.sp() + 8, 0);
     call.leave(a1, call.reg(s5) - 0x598);
-    call.leave(v0, call.read<uint32_t>(call.reg(a3)));
+    call.leave(v0, as<hierhead>(call.reg(a3))->word);
     call.leave(v1, 7);
     call.leave64(v0, call.reg64(v0) & 0x3full);
     call.move(a2, sp);
@@ -190,12 +196,12 @@ nextNode:
     call.leave(a1, as<TheGame>(call.reg(v0) - 0x1b0000)->vehicleAnimInstance);
     if (call.callGuest(8, kAnimationSetInstance, kAfterAnimationSetInstance)) return;
 afterAnimationSetInstance:
-    call.leave(t0, call.read<uint32_t>(call.reg(s1)));
+    call.leave(t0, as<NgpFile>(call.reg(s1))->rootCount);
     goto nodeDone;
 traverse:
      if (call.callGuest(8, kDbsTraverse, kAfterDbsTraverse)) return;
 afterDbsTraverse:
-    call.leave(t0, call.read<uint32_t>(call.reg(s1)));
+    call.leave(t0, as<NgpFile>(call.reg(s1))->rootCount);
 nodeDone:
     call.leave(v0, static_cast<int64_t>(call.reg64(s0)) < static_cast<int64_t>(call.reg64(t0)));
     call.leave(a0, call.reg(s0) << 2);
@@ -308,7 +314,7 @@ TMB_ROUTINE(0x11fa68, "dbProcInteractive__FP9_hierheadP8_fvectorPA3_f", calls, n
     call.move(t0, a2);
     call.move(a3, a1);
     call.move(s0, a0);
-    call.leave(a0, call.read<uint32_t>(call.reg(s0)));
+    call.leave(a0, as<hierhead>(call.reg(s0))->word);
     call.leave(a2, call.reg(a0) >> 18);
     call.move(t1, a0);
     if (call.reg64(a2) != 0)
@@ -351,7 +357,7 @@ checkId13:
     call.leave(v0, 4);
     if (call.reg64(a1) != call.reg64(v0))
     {
-        call.leave(v0, call.read<uint32_t>(call.reg(s0)));
+        call.leave(v0, as<hierhead>(call.reg(s0))->word);
         goto keepNode;
     }
 playerCar:
@@ -677,12 +683,12 @@ check0x1edd:
     call.leave(a0, 0xffffffc0);
     call.leave(v1, call.reg(v1) + call.reg(v0));
     as<TheGame>(call.reg(v1) - 0x180000)->skidMarksNode = call.reg(s0);
-    call.leave(v0, call.read<uint32_t>(call.reg(s0)));
+    call.leave(v0, as<hierhead>(call.reg(s0))->word);
 maskOpcode:
     call.leave64(v0, call.reg64(v0) & call.reg64(a0));
 setOpcode9:
     call.leave64(v0, call.reg64(v0) | 0x9ull);
-    call.write<uint32_t>(call.reg(s0), call.reg(v0));
+    as<hierhead>(call.reg(s0))->word = call.reg(v0);
     goto afterPrisonShipParseNode;
 checkHud:
     call.leave(v0, static_cast<int64_t>(call.reg64(a2)) < 9000);

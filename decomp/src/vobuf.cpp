@@ -1,6 +1,10 @@
 // TMB decompilation: vobuf, the straight-line routines (first written by tools/tmb_decomp_simple.py from the
 // lifted ones: reads and writes by name, the registers the original leaves at the end).
 #include "symbols.h"
+#include "records/VoTag.h"
+#include <bit>
+using tmb::decomp::as;
+using tmb::decomp::records::VoTag;
 #include "tmb/decomp/routine.h"
 #include "bozo/recomp.h"
 
@@ -128,7 +132,7 @@ clearTag:
     call.leave(a1, call.reg(a1) + 1);
     call.leave(v0, call.reg(v1) + call.reg(a2));
     call.leave(v1, static_cast<int64_t>(call.reg64(a1)) < static_cast<int64_t>(call.reg64(a3)));
-    call.write<uint32_t>(call.reg(v0), 0);
+    as<VoTag>(call.reg(v0))->status = 0;
     if (call.reg64(v1) != 0)
     {
         if (call.checkpoint(32, kClearTag)) return;
@@ -187,7 +191,7 @@ disableInterrupts:
     call.leave(a0, 2);
     call.leave64(a3, bozo::mult(ctx->hi, ctx->lo, call.reg(v1), call.reg(v0)));
     call.leave(v1, call.reg(a3) + call.reg(a2));
-    call.write<uint32_t>(call.reg(v1), call.reg(a0));
+    as<VoTag>(call.reg(v1))->status = call.reg(a0);
     call.leave(v0, call.read<uint32_t>(call.reg(a1) + 0xc));
     call.leave(a0, call.read<uint32_t>(call.reg(a1) + 0x10));
     call.leave(v0, call.reg(v0) + 1);

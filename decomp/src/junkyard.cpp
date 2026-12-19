@@ -1,6 +1,10 @@
 // TMB decompilation: junkyard, the straight-line routines (first written by tools/tmb_decomp_simple.py from the
 // lifted ones: reads and writes by name, the registers the original leaves at the end).
 #include "symbols.h"
+#include "records/hierhead.h"
+#include "records/hierobject.h"
+using tmb::decomp::records::hierhead;
+using tmb::decomp::records::hierobject;
 #include "records/TheGame.h"
 using tmb::decomp::as;
 using tmb::decomp::records::TheGame;
@@ -305,7 +309,7 @@ TMB_ROUTINE(0x144140, "JunkyardInit__FP9_hierheadP8_fvector", calls, none)
     }
     call.open64(0x40, {{s1, 0x10}, {ra, 0x30}, {s2, 0x20}, {s0, 0}});
     call.move(s1, a0);
-    call.leave(a2, call.read<uint32_t>(call.reg(s1)));
+    call.leave(a2, as<hierhead>(call.reg(s1))->word);
     call.leave(a1, call.reg(a2) >> 18);
     call.leave(v1, call.reg(a1) - 0x2713);
     call.leave(v0, call.reg64(v1) < 0x12ull);
@@ -676,7 +680,7 @@ skyObject:
     call.leave(a0, call.read<uint32_t>(call.reg(a2)));
     call.leave(a1, call.reg(a1) - 0x1);
     call.leave(a2, call.reg(a2) + 4);
-    call.leave64(v0, call.read<uint64_t>(call.reg(a0)));
+    call.leave64(v0, as<hierobject>(call.reg(a0))->word);
     call.leave64(v0, call.reg64(v0) << 25);
     call.leave64(v0, static_cast<uint64_t>(static_cast<int64_t>(call.reg64(v0)) >> 32));
     call.leave64(v0, call.reg64(v0) & 0x7ffull);

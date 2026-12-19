@@ -1,0 +1,12 @@
+# animCharInstance: a heap record (the disc's data, reached through pointers): its accesses typed by hand (tools/tmb_decomp_records.py typed). Size: as far as its fields reach.
+instances 0 2c 0
+0 uint32_t flags bits 18..31 the kind, bits 7..17 the sub id / instance (animationGetHandle, animationSetInstance)
+4 uint32_t channelValues float array of the channel values (also a type 25 hierarchy node: hdCurStack +0x30 points at it)
+8 uint32_t dirtyBits uint8_t* a bit per output channel (animationCheckDirty / ClearDirty)
+c uint32_t matrices array of 0x40-byte matrices indexed by animtransform +0xc4
+10 uint32_t controlNodes animControlNode array, 0x3c bytes each by animation index
+14 uint32_t skins skin matrix pointer table by set (skeletonTraverse)
+18 uint32_t matrixList list of DMA addresses indexed by hierobject +0x68 (pktAddVu1ObjAsm)
+20 uint32_t animTable AnimTable* (counts and the animation pointers)
+24 uint32_t activeTree root of the active blend tree (animControlNode or AnimTransitionNode, typed hierhead)
+28 uint32_t childCount as a type 25 node: number of children pushed from +0x2c

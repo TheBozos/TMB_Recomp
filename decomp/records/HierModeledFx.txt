@@ -1,0 +1,4 @@
+# HierModeledFx: a heap record (the disc's data, reached through pointers): its accesses typed by hand (tools/tmb_decomp_records.py typed). Size: as far as its fields reach.
+instances 0 60 0
+0 uint64_t word node word doubleword (id bits 18..31 to hierRegisterLocator); opcode 22; invented name
+58 uint64_t flags bit 47 enables the fx, bit 48 set once created

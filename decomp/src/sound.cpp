@@ -1,6 +1,16 @@
 // TMB decompilation: sound, the straight-line routines (first written by tools/tmb_decomp_simple.py from the
 // lifted ones: reads and writes by name, the registers the original leaves at the end).
 #include "symbols.h"
+#include "records/AnimChannelValue.h"
+#include "records/AnimRecord.h"
+#include "records/animCharInstance.h"
+#include "records/animtransform.h"
+#include "records/hierhead.h"
+using tmb::decomp::records::AnimChannelValue;
+using tmb::decomp::records::AnimRecord;
+using tmb::decomp::records::animCharInstance;
+using tmb::decomp::records::animtransform;
+using tmb::decomp::records::hierhead;
 #include "records/ShellInfo.h"
 using tmb::decomp::records::ShellInfo;
 #include "records/Camera.h"
@@ -5135,7 +5145,7 @@ TMB_ROUTINE(0x16a7a8, "playAnimationSound__14AnimationSoundii", calls, none)
         const uint32_t vehicle = call.read<uint32_t>(self + 0x4c);
         call.leave(v1, vehicle);
         uint32_t *f = call.ctx->fu;
-        f[0] = call.read<uint32_t>(frame);
+        f[0] = std::bit_cast<uint32_t>(as<AnimChannelValue>(frame)->value);
         f[1] = bozo::ps2f::toInt(f[0]);
         call.write<uint32_t>(self + 0x4, f[1]);
         call.leave(a0, call.read<uint32_t>(vehicle + drab_kVehicleSide));
@@ -15252,11 +15262,11 @@ eligible:
     call.leave(a2, 1);
     if (call.reg64(v0) == 0)
         goto done;
-    call.leave(a1, call.read<uint32_t>(call.reg(v0) + 4));
+    call.leave(a1, as<AnimRecord>(call.reg(v0))->transform);
     call.leave(a0, call.read<uint32_t>(call.sp()));
     call.leave(a3, 0x100);
-    call.leave64(v0, static_cast<uint64_t>(static_cast<int16_t>(call.read<uint16_t>(call.reg(a1) + 0x12))));
-    call.leave(v1, call.read<uint32_t>(call.reg(a0) + 4));
+    call.leave64(v0, static_cast<uint64_t>(static_cast<int16_t>(std::bit_cast<uint16_t>(as<animtransform>(call.reg(a1))->angleChannel0))));
+    call.leave(v1, as<animCharInstance>(call.reg(a0))->channelValues);
     call.leave(v0, call.reg(v0) << 2);
     as<Launcher>(call.reg(t0) - 0x770)->animSoundActive = call.reg(a2);
     call.leave(v1, call.reg(v1) + call.reg(v0));
@@ -20232,7 +20242,7 @@ runningChecked:
     }
     call.leave(v0, as<Launcher>(call.reg(s0) - 0x770)->animSoundFramePtr);
     call.leave(v1, as<Launcher>(call.reg(s0) - 0x770)->animSoundFrame);
-    f[0] = call.read<uint32_t>(call.reg(v0));
+    f[0] = std::bit_cast<uint32_t>(as<AnimChannelValue>(call.reg(v0))->value);
     f[1] = bozo::ps2f::toInt(f[0]);
     call.leave(a0, f[1]);
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0x40));
@@ -22383,7 +22393,7 @@ checkVolume:
         goto contacts;
     call.leave(v1, call.read<uint32_t>(call.reg(v1)));
     call.leave(a0, 0xfffc0000);
-    call.leave(v0, call.read<uint32_t>(call.reg(v1)));
+    call.leave(v0, as<hierhead>(call.reg(v1))->word);
     call.leave64(v0, call.reg64(v0) & call.reg64(a0));
     if (call.reg64(v0) != call.reg64(a1))
     {
@@ -22416,7 +22426,7 @@ checkSecondSurface:
     call.leave(a1, 0xfffc0000);
     call.leave(a2, 0x7800000);
     call.leave(v1, call.read<uint32_t>(call.reg(a0)));
-    call.leave(v0, call.read<uint32_t>(call.reg(v1)));
+    call.leave(v0, as<hierhead>(call.reg(v1))->word);
     call.leave64(v0, call.reg64(v0) & call.reg64(a1));
     call.leave(a1, 0x19);
     if (call.reg64(v0) != call.reg64(a2))
@@ -47625,7 +47635,7 @@ collisionRecent:
     call.leave(a0, 0x7800000);
     if (call.reg64(v0) == 0)
         goto fenceLevel;
-    call.leave(v0, call.read<uint32_t>(call.reg(v0)));
+    call.leave(v0, as<hierhead>(call.reg(v0))->word);
     call.leave(v1, 0xfffc0000);
     call.leave64(v0, call.reg64(v0) & call.reg64(v1));
     if (call.reg64(v0) != call.reg64(a0))

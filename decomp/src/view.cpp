@@ -1,6 +1,9 @@
 // TMB decompilation: view.c's accessors (the split-screen views: one per player, up to four).
 #include "globals.h"
 #include "symbols.h"
+#include "records/hierhead.h"
+using tmb::decomp::as;
+using tmb::decomp::records::hierhead;
 #include "smalldata.h"
 #include <bit>
 using tmb::decomp::sdata;
@@ -1838,7 +1841,7 @@ checkThird:
      if (call.callGuest(8, kCsCreate, kThirdCs)) return;
 thirdCs:
     call.write<uint32_t>(call.reg(s0) + 0xc, call.reg(v0));
-    call.leave(v1, call.read<uint32_t>(call.reg(s1)));
+    call.leave(v1, as<hierhead>(call.reg(s1))->word);
 classify:
     call.leave(a0, 0x30000);
     call.leave64(a0, call.reg64(a0) | 0xff80ull);
@@ -1850,7 +1853,7 @@ classify:
     call.leave(v1, call.read<uint32_t>(call.reg(s0) + 8));
     call.write<uint32_t>(call.reg(v0), call.reg(s1));
     call.write<uint32_t>(call.reg(v1), 0);
-    call.leave(v1, call.read<uint32_t>(call.reg(s1)));
+    call.leave(v1, as<hierhead>(call.reg(s1))->word);
     call.leave64(v1, call.reg64(v1) & call.reg64(a0));
 checkSpecial:
     call.leave(v0, 0x200);

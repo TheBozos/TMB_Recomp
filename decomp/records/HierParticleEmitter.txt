@@ -1,0 +1,19 @@
+# HierParticleEmitter: a heap record (the disc's data, reached through pointers): its accesses typed by hand (tools/tmb_decomp_records.py typed). Size: as far as its fields reach.
+instances 0 60 0
+4 uint32_t particleType particle type passed to particleInitFx
+8 float scale particleInitFx scale (1.0 when 0)
+c float speed when > 0: fx +0x2d78 = it * 0.0244 / 2, +0x2d7c = it * 0.0244
+20 float spread fx +0x2da0 = it / 2 when > 0
+24 float heading direction angle (sinf/cosf for the z vector)
+28 float pitch direction elevation (sinf/cosf)
+2c float rate fx +0x2d88 = it / 60 when > 0 (not for type 7)
+34 uint32_t count16 halfword to fx +0x2d74 when set
+38 float fxD8c fx +0x2d8c when > 0
+3c uint32_t colorCycle fx +0x2e2a (halfword) and the colour step divisor when set
+40 float fxDc4 fx +0x2dc4 = it * -0.00889 when not 0
+44 float fxDcc fx +0x2dcc when > 0
+48 uint32_t fxDec fx +0x2dec = it, +0x2e08 = 1 / it
+4c float fxE20 fx +0x2e20 when > 0
+50 float fxE24 fx +0x2e24 when not 0
+54 uint32_t fxE28 halfword to fx +0x2e28 when set
+58 uint64_t flags bit 32 follow the matrix, bit 36 fx made, bit 47/48 modeled fx made / registered (dbsTraverse)

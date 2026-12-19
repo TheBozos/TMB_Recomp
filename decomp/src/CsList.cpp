@@ -4,6 +4,10 @@
 // Written by hand from the lifted routines. The registers that cross a stop (the loops' checkpoints, the calls) are
 // kept where the original keeps them: a stop resumes at a label (TMB_RESUMES) from the guest's registers alone.
 #include "tmb/decomp/routine.h"
+#include "records/CsList.h"
+#include <bit>
+using tmb::decomp::as;
+using tmb::decomp::records::CsList;
 
 #include <cstdint>
 
@@ -99,10 +103,10 @@ TMB_ROUTINE(0x201dd8, "pushCsFront__6CsListP3_cs", calls, none)
             return;
     }
     const uint32_t list = call.reg(s1), node = call.reg(v0);
-    const uint32_t head = call.read<uint32_t>(list);
+    const uint32_t head = as<CsList>(list)->head;
     call.write<uint32_t>(node + kCs, call.reg(s0));
     call.write<uint32_t>(node + kNext, head);
-    call.write<uint32_t>(list, node);
+    as<CsList>(list)->head = node;
 
     call.leave(v1, head);
     call.close64(0x30, {{ra, 0x20}, {s1, 0x10}, {s0, 0}});
@@ -142,7 +146,7 @@ TMB_ROUTINE(0x201e18, "removeCs__6CsListP3_cs", calls, none)
     {
         call.open64(0x30, {{ra, 0x20}, {s1, 0x10}, {s0, 0}});
         call.move(v1, a0); // this
-        const uint32_t head = call.read<uint32_t>(call.reg(v1));
+        const uint32_t head = as<CsList>(call.reg(v1))->head;
         call.leave(a0, head);
         if (head == 0)
             return finish();

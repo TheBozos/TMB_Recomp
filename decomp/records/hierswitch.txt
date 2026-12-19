@@ -1,0 +1,7 @@
+# hierswitch: a heap record (the disc's data, reached through pointers): its accesses typed by hand (tools/tmb_decomp_records.py typed). Size: as far as its fields reach.
+instances 0 14 0
+0 uint32_t word node word (type 6); +8 u8 the chosen child, +0xb u8 the child count
+8 uint8_t selected the shown child (hierSetSwitch writes it; hierTraverseAsm indexes the children with it)
+b uint8_t childCount hierSetSwitch only accepts n below it
+c uint32_t child child hierhead* table, indexed by the +8 byte (base is node + 4 * choice)
+10 uint32_t child1 second slot of a type-6 switch; attachAddTurbo reads it as the flame record

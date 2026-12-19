@@ -1,5 +1,11 @@
 // TMB decompilation: LightVolume. Written by hand from the lifted routines; the rest stays lifted.
 #include "symbols.h"
+#include "records/TexRecord.h"
+#include "records/hierlightvolume.h"
+#include <bit>
+using tmb::decomp::as;
+using tmb::decomp::records::TexRecord;
+using tmb::decomp::records::hierlightvolume;
 #include "tmb/decomp/routine.h"
 #include "bozo/recomp.h"
 
@@ -201,11 +207,11 @@ TMB_ROUTINE(0x1d9c30, "setColor__FP16_hierlightvolumeP8_fvectorP14ColorUnionType
     call.write<uint32_t>(call.sp() + 0xc0, f[22]);
     call.write<uint32_t>(call.sp() + 0xb8, f[21]);
     call.write<uint32_t>(call.sp() + 0xb0, f[20]);
-    call.leave(v0, call.read<uint32_t>(call.reg(s2) + 4));
+    call.leave(v0, as<hierlightvolume>(call.reg(s2))->texture);
     call.leave(v0, call.reg(v0) << 4);
     call.leave(v0, call.reg(v0) + call.reg(v1));
     call.leave(a3, call.read<uint32_t>(call.reg(v0)));
-    call.leave64(v0, call.read<uint64_t>(call.reg(a3) + 8));
+    call.leave64(v0, as<TexRecord>(call.reg(a3))->format);
     call.leave(s4, call.reg(a3) + 0x80);
     call.leave64(v1, call.reg64(v0) >> 44);
     call.leave64(v0, call.reg64(v0) >> 40);
@@ -215,13 +221,13 @@ TMB_ROUTINE(0x1d9c30, "setColor__FP16_hierlightvolumeP8_fvectorP14ColorUnionType
     call.leave(s1, call.reg(t0) << (call.reg(v0) & 31u));
     if (call.callGuest(8, kTransform1da298, kAfterTransform)) return;
 afterTransform:
-    f[3] = call.read<uint32_t>(call.reg(s2) + 0x40);
+    f[3] = std::bit_cast<uint32_t>(as<hierlightvolume>(call.reg(s2))->offsetU);
     f[5] = call.reg(s1);
     f[5] = bozo::ps2f::fromInt(f[5]);
     f[2] = call.read<uint32_t>(call.sp());
     f[4] = call.reg(s0);
     f[4] = bozo::ps2f::fromInt(f[4]);
-    f[0] = call.read<uint32_t>(call.reg(s2) + 0x44);
+    f[0] = std::bit_cast<uint32_t>(as<hierlightvolume>(call.reg(s2))->offsetV);
     f[1] = call.read<uint32_t>(call.sp() + 4);
     f[2] = bozo::fadd(ctx, f[2], f[3]);
     call.leave(at, 0x3f000000); // 0.5f
@@ -284,7 +290,7 @@ wrapped:
     call.leave64(v0, ctx->hi);
     call.leave64(v1, ctx->hi1);
     call.write<uint32_t>(call.sp() + 0x20, call.reg(v0));
-    call.leave(a1, call.read<uint32_t>(call.reg(s2) + 8));
+    call.leave(a1, as<hierlightvolume>(call.reg(s2))->noTexels);
     call.write<uint32_t>(call.sp() + 0x24, call.reg(v1));
 readTexel:
     call.leave64(a0, call.reg64(a2) & 0x2ull);

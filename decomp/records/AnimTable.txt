@@ -1,0 +1,5 @@
+# AnimTable: a heap record (the disc's data, reached through pointers): its accesses typed by hand (tools/tmb_decomp_records.py typed). Size: as far as its fields reach.
+instances 0 c 0
+0 uint16_t count number of animations
+2 uint16_t channelCount output channel count (blend buffers in animationProcessActiveTree)
+8 uint32_t animations animation* array, count entries

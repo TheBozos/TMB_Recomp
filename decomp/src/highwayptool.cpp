@@ -1,5 +1,9 @@
 // TMB decompilation: highwayptool. Written by hand from the lifted routines; the rest stays lifted.
 #include "symbols.h"
+#include "records/HighwayPointFile.h"
+#include "records/HighwayPointFileWay.h"
+using tmb::decomp::records::HighwayPointFile;
+using tmb::decomp::records::HighwayPointFileWay;
 #include "records/TheGame.h"
 #include <bit>
 using tmb::decomp::as;
@@ -112,7 +116,7 @@ afterReportMissing:
     goto finished;
 checkVersion:
     call.leave(a1, 0x900000);
-    call.leave(a1, call.read<uint32_t>(call.reg(a1)));
+    call.leave(a1, as<HighwayPointFile>(call.reg(a1))->version);
     call.leave64(v0, call.reg64(v0) | 0x2000ull);
     call.leave(s2, 0x900000);
     if (call.reg64(a1) == call.reg64(v0))
@@ -148,7 +152,7 @@ afterReportVersion:
     goto finished;
 readWays:
     call.leave(s5, 0x900000);
-    call.leave(s5, call.read<uint32_t>(call.reg(s5) + 4));
+    call.leave(s5, as<HighwayPointFile>(call.reg(s5))->wayCount);
     call.leave64(s2, call.reg64(s2) | 0x8ull);
     call.leave(s3, 0);
     if (static_cast<int64_t>(call.reg64(s5)) <= 0)
@@ -157,14 +161,14 @@ readWays:
     call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(s3), call.reg(s6)));
 nextWay:
     call.leave(v1, call.reg(v0) + call.reg(s4));
-    call.leave(v0, call.read<uint32_t>(call.reg(s2)));
+    call.leave(v0, as<HighwayPointFileWay>(call.reg(s2))->pointCount);
     call.move(s1, v1);
     call.leave(s2, call.reg(s2) + 4);
     call.move(a0, s1);
     call.write<uint32_t>(call.reg(v1) + 0x2444, call.reg(v0));
     call.leave(s0, call.reg(v0) << 4);
     call.move(a2, s0);
-    call.leave(v0, call.read<uint32_t>(call.reg(s2)));
+    call.leave(v0, as<HighwayPointFileWay>(call.reg(s2) - 0x4)->word);
     call.leave(s2, call.reg(s2) + 4);
     call.move(a1, s2);
     call.write<uint32_t>(call.reg(v1) + 0x2440, call.reg(v0));

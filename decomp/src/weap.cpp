@@ -1,6 +1,8 @@
 // TMB decompilation: weap, the straight-line routines (first written by tools/tmb_decomp_simple.py from the
 // lifted ones: reads and writes by name, the registers the original leaves at the end).
 #include "symbols.h"
+#include "records/hierhead.h"
+using tmb::decomp::records::hierhead;
 #include "records/TheGame.h"
 using tmb::decomp::records::TheGame;
 #include "records/Weapon.h"
@@ -4573,7 +4575,7 @@ at4c:
     as<TheGame>(call.reg(a3) - 0x190c20)->tracerNode = call.reg(a2);
     return;
 shockWaveTable:
-    call.leave(v0, call.read<uint32_t>(call.reg(a2)));
+    call.leave(v0, as<hierhead>(call.reg(a2))->word);
     call.leave(v1, 0x480000);
     call.leave(v1, call.reg(v1) + 0x6f40);
     // axleShockWaveScale;

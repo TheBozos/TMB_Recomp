@@ -1,0 +1,4 @@
+# PedPointFileGroup: a heap record (the disc's data, reached through pointers): its accesses typed by hand (tools/tmb_decomp_records.py typed). Size: as far as its fields reach.
+instances 0 4 0
+0 uint8_t pointCount group's point count (at most 0x30), cursor from 0x900005
+1 uint8_t spawnCount group's spawn point count (at most 0x12)

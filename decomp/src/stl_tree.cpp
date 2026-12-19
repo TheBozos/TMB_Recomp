@@ -1,6 +1,12 @@
 // TMB decompilation: stl_tree, SGI STL's red-black tree (the map<unsigned short, unsigned short> the game keeps).
 // Written by hand from the lifted routines; the rest of the file stays lifted.
 #include "tmb/decomp/routine.h"
+#include "records/NgpTexNode.h"
+#include "records/RbTreeNode.h"
+#include <bit>
+using tmb::decomp::as;
+using tmb::decomp::records::NgpTexNode;
+using tmb::decomp::records::RbTreeNode;
 
 #include <cstdint>
 
@@ -23,29 +29,29 @@ TMB_ROUTINE(0x1c12a0, "find__t8_Rb_tree5ZUsZt4pair2ZCUsZUsZt10_Select1st1Zt4pair
     {
         call.leave(a1, call.read<uint32_t>(call.arg(1)));
         call.leave(sp, call.sp() - 0x20);
-        call.leave(v1, call.read<uint32_t>(call.reg(a1) + 4));
+        call.leave(v1, as<RbTreeNode>(call.reg(a1))->parent);
         call.move(a3, a1);
         if (call.reg64(v1) == 0)
             goto done;
-        call.leave(t0, call.read<uint16_t>(key));
-        call.leave(v0, call.read<uint16_t>(call.reg(v1) + 0x10));
+        call.leave(t0, as<NgpTexNode>(key)->texId);
+        call.leave(v0, as<RbTreeNode>(call.reg(v1))->key);
     }
     for (;;)
     {
         if (call.reg64(v0) < call.reg64(t0))
         {
             call.leave(v0, 1);
-            call.leave(v1, call.read<uint32_t>(call.reg(v1) + 0xc));
+            call.leave(v1, as<RbTreeNode>(call.reg(v1))->right);
         }
         else
         {
             call.leave(v0, 0);
             call.move(a3, v1);
-            call.leave(v1, call.read<uint32_t>(call.reg(a3) + 8));
+            call.leave(v1, as<RbTreeNode>(call.reg(a3))->left);
         }
         if (call.reg64(v1) == 0)
             break;
-        call.leave(v0, call.read<uint16_t>(call.reg(v1) + 0x10));
+        call.leave(v0, as<RbTreeNode>(call.reg(v1))->key);
         if (call.checkpoint(32, kDown))
             return;
     }
@@ -56,8 +62,8 @@ done:
         call.write<uint32_t>(call.arg(0), call.reg(a1));
     else
     {
-        call.leave(v0, call.read<uint16_t>(key));
-        call.leave(v1, call.read<uint16_t>(call.reg(a3) + 0x10));
+        call.leave(v0, as<NgpTexNode>(key)->texId);
+        call.leave(v1, as<RbTreeNode>(call.reg(a3))->key);
         const bool below = call.reg64(v0) < call.reg64(v1);
         call.leave(v0, below);
         call.write<uint32_t>(call.arg(0), call.reg(below ? a1 : a3));

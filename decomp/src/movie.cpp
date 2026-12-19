@@ -1,6 +1,9 @@
 // TMB decompilation: movie, the straight-line routines (first written by tools/tmb_decomp_simple.py from the
 // lifted ones: reads and writes by name, the registers the original leaves at the end).
 #include "symbols.h"
+#include "records/ReadBuf.h"
+using tmb::decomp::as;
+using tmb::decomp::records::ReadBuf;
 #include "smalldata.h"
 #include <bit>
 using tmb::decomp::sdata;
@@ -556,7 +559,7 @@ afterReadBufBeginGet:
     call.leave(a0, call.reg(s2) + 0x4a30);
     call.move(a3, v0);
     call.leave(v0, call.reg(v0) + call.reg(v1));
-    call.leave(t0, call.read<uint32_t>(call.reg(v0) + 8));
+    call.leave(t0, std::bit_cast<uint32_t>(as<ReadBuf>(call.reg(v0) - 0x50000)->size));
     if (call.callGuest(8, kDemux207b68, kAfterDemux)) return;
 afterDemux:
     call.move(s0, v0);

@@ -1,5 +1,41 @@
 // TMB decompilation: hd. Written by hand from the lifted routines; the rest stays lifted.
 #include "symbols.h"
+#include "records/AnimChannelArray.h"
+#include "records/CsList.h"
+#include "records/HierColPlane.h"
+#include "records/HierCollisionGrid.h"
+#include "records/HierGridCell.h"
+#include "records/HierNodeList.h"
+#include "records/HierTableSwitch.h"
+#include "records/animCharInstance.h"
+#include "records/animtransform.h"
+#include "records/hierbspnode.h"
+#include "records/hiercollisionvolume.h"
+#include "records/hiergroup.h"
+#include "records/hierhead.h"
+#include "records/hierlod.h"
+#include "records/hierrotate.h"
+#include "records/hierswitch.h"
+#include "records/hiertranslate.h"
+#include <bit>
+using tmb::decomp::as;
+using tmb::decomp::records::AnimChannelArray;
+using tmb::decomp::records::CsList;
+using tmb::decomp::records::HierColPlane;
+using tmb::decomp::records::HierCollisionGrid;
+using tmb::decomp::records::HierGridCell;
+using tmb::decomp::records::HierNodeList;
+using tmb::decomp::records::HierTableSwitch;
+using tmb::decomp::records::animCharInstance;
+using tmb::decomp::records::animtransform;
+using tmb::decomp::records::hierbspnode;
+using tmb::decomp::records::hiercollisionvolume;
+using tmb::decomp::records::hiergroup;
+using tmb::decomp::records::hierhead;
+using tmb::decomp::records::hierlod;
+using tmb::decomp::records::hierrotate;
+using tmb::decomp::records::hierswitch;
+using tmb::decomp::records::hiertranslate;
 #include "smalldata.h"
 using tmb::decomp::sdata;
 #include "tmb/decomp/routine.h"
@@ -212,7 +248,7 @@ TMB_ROUTINE(0x1c4ca8, "hdCsTest__FP12_hdCsTestPtsP8_fvectorPA3_A3_fP9_hdResult",
         call.leave(v1, node);
         call.leave(a3, cs + 0x10);
         call.leave(s0, 1);
-        const uint32_t id = drv_hdNodeId(call.read<uint32_t>(node));
+        const uint32_t id = drv_hdNodeId(as<hierhead>(node)->word);
         call.move(a1, a3);
         sdata->hdPrevMat_4fbe54 = call.arg(2);
         call.leave(a0, sym::hdRayDir_510100);
@@ -635,25 +671,25 @@ test:
     {
         // f1 the corner's x; v0 colGrid.
         const uint32_t grid = call.reg(v0);
-        f[0] = call.read<uint32_t>(grid + 0xc);
+        f[0] = std::bit_cast<uint32_t>(as<HierCollisionGrid>(grid)->minX);
         bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
         if (bozo::fcond(ctx))
             goto finish;
-        f[0] = call.read<uint32_t>(grid + 0x14);
+        f[0] = std::bit_cast<uint32_t>(as<HierCollisionGrid>(grid)->maxX);
         bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
         f[1] = call.read<uint32_t>(call.sp() + 0x4);
         if (bozo::fcond(ctx))
             goto finish;
-        f[2] = call.read<uint32_t>(grid + 0x10);
+        f[2] = std::bit_cast<uint32_t>(as<HierCollisionGrid>(grid)->minY);
         bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[2]));
         if (bozo::fcond(ctx))
             goto finish;
-        f[0] = call.read<uint32_t>(grid + 0x18);
+        f[0] = std::bit_cast<uint32_t>(as<HierCollisionGrid>(grid)->maxY);
         bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
         if (bozo::fcond(ctx))
             goto finish;
         f[0] = bozo::fsub(ctx, f[1], f[2]);
-        f[12] = call.read<uint32_t>(grid + 0x8);
+        f[12] = std::bit_cast<uint32_t>(as<HierCollisionGrid>(grid)->cellSize);
         f[12] = bozo::fdiv(ctx, f[0], f[12]);
         if (call.callGuest(8, kFloorf, kRowFloor))
             return;
@@ -664,8 +700,8 @@ rowFloor:
         call.leave(v0, grid);
         f[20] = f[0];
         f[12] = call.read<uint32_t>(call.sp());
-        f[0] = call.read<uint32_t>(grid + 0xc);
-        f[1] = call.read<uint32_t>(grid + 0x8);
+        f[0] = std::bit_cast<uint32_t>(as<HierCollisionGrid>(grid)->minX);
+        f[1] = std::bit_cast<uint32_t>(as<HierCollisionGrid>(grid)->cellSize);
         f[12] = bozo::fsub(ctx, f[12], f[0]);
         f[12] = bozo::fdiv(ctx, f[12], f[1]);
         if (call.callGuest(8, kFloorf, kColumnFloor))
@@ -676,7 +712,7 @@ columnFloor:
         const uint32_t grid = sdata->colGrid;
         call.leave(v0, grid);
         call.leave(a1, call.read<uint32_t>(call.reg(s3)));
-        const uint32_t columns = static_cast<uint32_t>(static_cast<int32_t>(call.read<int16_t>(grid + 0x4)));
+        const uint32_t columns = static_cast<uint32_t>(static_cast<int32_t>(as<HierCollisionGrid>(grid)->rowLength));
         call.leave(v1, columns);
         f[1] = bozo::ps2f::fromInt(columns);
         f[20] = bozo::fmul(ctx, f[20], f[1]);
@@ -1226,7 +1262,7 @@ gridCs:
         call.leave(a0, 2);
         const uint32_t node = call.read<uint32_t>(call.read<uint32_t>(call.reg(v1)));
         call.leave(v0, node);
-        call.leave(v1, call.read<uint32_t>(node) & 0x3f);
+        call.leave(v1, as<hierhead>(node)->word & 0x3f);
         if (call.reg64(v1) == 2)
         {
             f[12] = call.read<uint32_t>(node + 0x1c);
@@ -1237,7 +1273,7 @@ gridCs:
         call.leave(s4, call.sp() + 0x10);
         if (call.reg64(v1) != call.reg64(a1))
             goto cellsCall;
-        f[12] = call.read<uint32_t>(node + 0x1c);
+        f[12] = std::bit_cast<uint32_t>(as<hiergroup>(node)->radius);
         goto cellsCall;
     }
 cellsAt:
@@ -1277,9 +1313,9 @@ cell:
         call.leave(v1, call.reg(s4) + call.reg(v1));
         call.leave(a2, sdata->csSphereTest);
         call.leave(v0, call.read<uint32_t>(call.reg(v1)));
-        call.leave(a0, call.read<uint32_t>(call.reg(a1) + 0x1c));
+        call.leave(a0, as<HierCollisionGrid>(call.reg(a1))->csCells);
         call.leave(v0, (call.reg(v0) << 2) + call.reg(a0));
-        call.leave(s1, call.read<uint32_t>(call.reg(v0)));
+        call.leave(s1, as<CsList>(call.reg(v0))->head);
         if (call.reg64(a2) != 0)
         {
             call.leave(v0, 1);
@@ -1316,7 +1352,7 @@ cellCs:
         call.leave(v1, sdata->hdIgnoreInteractive_4fbe60);
         if (call.reg64(v0) == 0)
             goto cellSkip;
-        call.leave(v0, drv_hdNodeId(call.read<uint32_t>(call.reg(v0))));
+        call.leave(v0, drv_hdNodeId(as<hierhead>(call.reg(v0))->word));
         const bool ignored = call.reg64(v0) == call.reg64(v1);
         call.leave(v1, sdata->hdTraceId_4fb854);
         if (ignored)
@@ -1548,7 +1584,7 @@ TMB_ROUTINE(0x1c5470, "hdColGrid__Fv", calls, none)
     call.leave(a0, 2);
     call.leave(v0, call.read<uint32_t>(call.reg(v1)));
     call.leave(a1, call.read<uint32_t>(call.reg(v0)));
-    call.leave(v1, call.read<uint32_t>(call.reg(a1)));
+    call.leave(v1, as<hierhead>(call.reg(a1))->word);
     call.leave64(v1, call.reg64(v1) & 0x3full);
     call.leave(v0, 1);
     if (call.reg64(v1) == call.reg64(a0))
@@ -1561,7 +1597,7 @@ TMB_ROUTINE(0x1c5470, "hdColGrid__Fv", calls, none)
         goto corner1;
     }
 radiusFromNode:
-    f[21] = call.read<uint32_t>(call.reg(a1) + 0x1c);
+    f[21] = std::bit_cast<uint32_t>(as<hierlod>(call.reg(a1))->radius);
     f[22] = f[21] ^ 0x80000000;
 corner1:
     call.leave(s0, call.sp() + 0x10);
@@ -1580,25 +1616,25 @@ corner1Set:
 corner1Moved:
     call.leave(v0, sdata->colGrid);
     f[1] = call.read<uint32_t>(call.sp() + 0x10);
-    f[0] = call.read<uint32_t>(call.reg(v0) + 0xc);
+    f[0] = std::bit_cast<uint32_t>(as<HierCollisionGrid>(call.reg(v0))->minX);
     bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
     if (!bozo::fcond(ctx))
         goto corner2;
-    f[0] = call.read<uint32_t>(call.reg(v0) + 0x14);
+    f[0] = std::bit_cast<uint32_t>(as<HierCollisionGrid>(call.reg(v0))->maxX);
     bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
     f[1] = call.read<uint32_t>(call.sp() + 0x14);
     if (!bozo::fcond(ctx))
         goto corner2;
-    f[2] = call.read<uint32_t>(call.reg(v0) + 0x10);
+    f[2] = std::bit_cast<uint32_t>(as<HierCollisionGrid>(call.reg(v0))->minY);
     bozo::fcompare(ctx, bozo::ps2f::lt(f[2], f[1]));
     if (!bozo::fcond(ctx))
         goto corner2;
-    f[0] = call.read<uint32_t>(call.reg(v0) + 0x18);
+    f[0] = std::bit_cast<uint32_t>(as<HierCollisionGrid>(call.reg(v0))->maxY);
     bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
     if (!bozo::fcond(ctx))
         goto corner2;
     f[0] = bozo::fsub(ctx, f[1], f[2]);
-    f[12] = call.read<uint32_t>(call.reg(v0) + 8);
+    f[12] = std::bit_cast<uint32_t>(as<HierCollisionGrid>(call.reg(v0))->cellSize);
     call.leave(v0, 1);
     call.write<uint32_t>(call.sp() + 0x30, call.reg(v0));
     f[12] = bozo::fdiv(ctx, f[0], f[12]);
@@ -1607,14 +1643,14 @@ corner1Row:
     call.leave(v0, sdata->colGrid);
     f[20] = f[0];
     f[12] = call.read<uint32_t>(call.sp() + 0x10);
-    f[0] = call.read<uint32_t>(call.reg(v0) + 0xc);
-    f[1] = call.read<uint32_t>(call.reg(v0) + 8);
+    f[0] = std::bit_cast<uint32_t>(as<HierCollisionGrid>(call.reg(v0))->minX);
+    f[1] = std::bit_cast<uint32_t>(as<HierCollisionGrid>(call.reg(v0))->cellSize);
     f[12] = bozo::fsub(ctx, f[12], f[0]);
     f[12] = bozo::fdiv(ctx, f[12], f[1]);
     if (call.callGuest(8, kFloorf, kCorner1Column)) return;
 corner1Column:
     call.leave(v0, sdata->colGrid);
-    call.leave64(v1, static_cast<uint64_t>(static_cast<int16_t>(call.read<uint16_t>(call.reg(v0) + 4))));
+    call.leave64(v1, static_cast<uint64_t>(static_cast<int16_t>(std::bit_cast<uint16_t>(as<HierCollisionGrid>(call.reg(v0))->rowLength))));
     f[1] = call.reg(v1);
     f[1] = bozo::ps2f::fromInt(f[1]);
     f[20] = bozo::fmul(ctx, f[20], f[1]);
@@ -1637,40 +1673,40 @@ corner2Set:
 corner2Moved:
     call.leave(v0, sdata->colGrid);
     f[1] = call.read<uint32_t>(call.sp() + 0x10);
-    f[0] = call.read<uint32_t>(call.reg(v0) + 0xc);
+    f[0] = std::bit_cast<uint32_t>(as<HierCollisionGrid>(call.reg(v0))->minX);
     bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
     if (!bozo::fcond(ctx))
         goto corner3;
-    f[0] = call.read<uint32_t>(call.reg(v0) + 0x14);
+    f[0] = std::bit_cast<uint32_t>(as<HierCollisionGrid>(call.reg(v0))->maxX);
     bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
     f[1] = call.read<uint32_t>(call.sp() + 0x14);
     if (!bozo::fcond(ctx))
         goto corner3;
-    f[2] = call.read<uint32_t>(call.reg(v0) + 0x10);
+    f[2] = std::bit_cast<uint32_t>(as<HierCollisionGrid>(call.reg(v0))->minY);
     bozo::fcompare(ctx, bozo::ps2f::lt(f[2], f[1]));
     if (!bozo::fcond(ctx))
         goto corner3;
-    f[0] = call.read<uint32_t>(call.reg(v0) + 0x18);
+    f[0] = std::bit_cast<uint32_t>(as<HierCollisionGrid>(call.reg(v0))->maxY);
     bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
     if (!bozo::fcond(ctx))
         goto corner3;
     f[0] = bozo::fsub(ctx, f[1], f[2]);
-    f[12] = call.read<uint32_t>(call.reg(v0) + 8);
+    f[12] = std::bit_cast<uint32_t>(as<HierCollisionGrid>(call.reg(v0))->cellSize);
     f[12] = bozo::fdiv(ctx, f[0], f[12]);
     if (call.callGuest(8, kFloorf, kCorner2Row)) return;
 corner2Row:
     call.leave(v0, sdata->colGrid);
     f[20] = f[0];
     f[12] = call.read<uint32_t>(call.sp() + 0x10);
-    f[0] = call.read<uint32_t>(call.reg(v0) + 0xc);
-    f[1] = call.read<uint32_t>(call.reg(v0) + 8);
+    f[0] = std::bit_cast<uint32_t>(as<HierCollisionGrid>(call.reg(v0))->minX);
+    f[1] = std::bit_cast<uint32_t>(as<HierCollisionGrid>(call.reg(v0))->cellSize);
     f[12] = bozo::fsub(ctx, f[12], f[0]);
     f[12] = bozo::fdiv(ctx, f[12], f[1]);
     if (call.callGuest(8, kFloorf, kCorner2Column)) return;
 corner2Column:
     call.leave(v1, sdata->colGrid);
     call.leave(a0, call.read<uint32_t>(call.sp()));
-    call.leave64(v0, static_cast<uint64_t>(static_cast<int16_t>(call.read<uint16_t>(call.reg(v1) + 4))));
+    call.leave64(v0, static_cast<uint64_t>(static_cast<int16_t>(std::bit_cast<uint16_t>(as<HierCollisionGrid>(call.reg(v1))->rowLength))));
     f[1] = call.reg(v0);
     f[1] = bozo::ps2f::fromInt(f[1]);
     f[20] = bozo::fmul(ctx, f[20], f[1]);
@@ -1702,41 +1738,41 @@ corner3Set:
 corner3Moved:
     call.leave(v0, sdata->colGrid);
     f[1] = call.read<uint32_t>(call.sp() + 0x10);
-    f[0] = call.read<uint32_t>(call.reg(v0) + 0xc);
+    f[0] = std::bit_cast<uint32_t>(as<HierCollisionGrid>(call.reg(v0))->minX);
     bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
     f[12] = f[22];
     if (!bozo::fcond(ctx))
         goto corner4;
-    f[0] = call.read<uint32_t>(call.reg(v0) + 0x14);
+    f[0] = std::bit_cast<uint32_t>(as<HierCollisionGrid>(call.reg(v0))->maxX);
     bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
     f[1] = call.read<uint32_t>(call.sp() + 0x14);
     if (!bozo::fcond(ctx))
         goto corner4;
-    f[2] = call.read<uint32_t>(call.reg(v0) + 0x10);
+    f[2] = std::bit_cast<uint32_t>(as<HierCollisionGrid>(call.reg(v0))->minY);
     bozo::fcompare(ctx, bozo::ps2f::lt(f[2], f[1]));
     if (!bozo::fcond(ctx))
         goto corner4;
-    f[0] = call.read<uint32_t>(call.reg(v0) + 0x18);
+    f[0] = std::bit_cast<uint32_t>(as<HierCollisionGrid>(call.reg(v0))->maxY);
     bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
     if (!bozo::fcond(ctx))
         goto corner4;
     f[0] = bozo::fsub(ctx, f[1], f[2]);
-    f[12] = call.read<uint32_t>(call.reg(v0) + 8);
+    f[12] = std::bit_cast<uint32_t>(as<HierCollisionGrid>(call.reg(v0))->cellSize);
     f[12] = bozo::fdiv(ctx, f[0], f[12]);
     if (call.callGuest(8, kFloorf, kCorner3Row)) return;
 corner3Row:
     call.leave(v0, sdata->colGrid);
     f[20] = f[0];
     f[12] = call.read<uint32_t>(call.sp() + 0x10);
-    f[0] = call.read<uint32_t>(call.reg(v0) + 0xc);
-    f[1] = call.read<uint32_t>(call.reg(v0) + 8);
+    f[0] = std::bit_cast<uint32_t>(as<HierCollisionGrid>(call.reg(v0))->minX);
+    f[1] = std::bit_cast<uint32_t>(as<HierCollisionGrid>(call.reg(v0))->cellSize);
     f[12] = bozo::fsub(ctx, f[12], f[0]);
     f[12] = bozo::fdiv(ctx, f[12], f[1]);
     if (call.callGuest(8, kFloorf, kCorner3Column)) return;
 corner3Column:
     call.leave(v1, sdata->colGrid);
     call.leave(a0, call.read<uint32_t>(call.sp()));
-    call.leave64(v0, static_cast<uint64_t>(static_cast<int16_t>(call.read<uint16_t>(call.reg(v1) + 4))));
+    call.leave64(v0, static_cast<uint64_t>(static_cast<int16_t>(std::bit_cast<uint16_t>(as<HierCollisionGrid>(call.reg(v1))->rowLength))));
     f[1] = call.reg(v0);
     f[1] = bozo::ps2f::fromInt(f[1]);
     f[20] = bozo::fmul(ctx, f[20], f[1]);
@@ -1772,41 +1808,41 @@ corner4Set:
 corner4Moved:
     call.leave(a2, sdata->colGrid);
     f[1] = call.read<uint32_t>(call.sp() + 0x10);
-    f[0] = call.read<uint32_t>(call.reg(a2) + 0xc);
+    f[0] = std::bit_cast<uint32_t>(as<HierCollisionGrid>(call.reg(a2))->minX);
     bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
     call.leave(v0, call.read<uint32_t>(call.sp() + 0x30));
     if (!bozo::fcond(ctx))
         goto cellsCounted;
-    f[0] = call.read<uint32_t>(call.reg(a2) + 0x14);
+    f[0] = std::bit_cast<uint32_t>(as<HierCollisionGrid>(call.reg(a2))->maxX);
     bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
     f[1] = call.read<uint32_t>(call.sp() + 0x14);
     if (!bozo::fcond(ctx))
         goto cellsCounted;
-    f[2] = call.read<uint32_t>(call.reg(a2) + 0x10);
+    f[2] = std::bit_cast<uint32_t>(as<HierCollisionGrid>(call.reg(a2))->minY);
     bozo::fcompare(ctx, bozo::ps2f::lt(f[2], f[1]));
     if (!bozo::fcond(ctx))
         goto cellsCounted;
-    f[0] = call.read<uint32_t>(call.reg(a2) + 0x18);
+    f[0] = std::bit_cast<uint32_t>(as<HierCollisionGrid>(call.reg(a2))->maxY);
     bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
     if (!bozo::fcond(ctx))
         goto cellsCounted;
     f[0] = bozo::fsub(ctx, f[1], f[2]);
-    f[12] = call.read<uint32_t>(call.reg(a2) + 8);
+    f[12] = std::bit_cast<uint32_t>(as<HierCollisionGrid>(call.reg(a2))->cellSize);
     f[12] = bozo::fdiv(ctx, f[0], f[12]);
     if (call.callGuest(8, kFloorf, kCorner4Row)) return;
 corner4Row:
     call.leave(v0, sdata->colGrid);
     f[20] = f[0];
     f[12] = call.read<uint32_t>(call.sp() + 0x10);
-    f[0] = call.read<uint32_t>(call.reg(v0) + 0xc);
-    f[1] = call.read<uint32_t>(call.reg(v0) + 8);
+    f[0] = std::bit_cast<uint32_t>(as<HierCollisionGrid>(call.reg(v0))->minX);
+    f[1] = std::bit_cast<uint32_t>(as<HierCollisionGrid>(call.reg(v0))->cellSize);
     f[12] = bozo::fsub(ctx, f[12], f[0]);
     f[12] = bozo::fdiv(ctx, f[12], f[1]);
     if (call.callGuest(8, kFloorf, kCorner4Column)) return;
 corner4Column:
     call.leave(a2, sdata->colGrid);
     call.leave(v1, call.read<uint32_t>(call.sp()));
-    call.leave64(v0, static_cast<uint64_t>(static_cast<int16_t>(call.read<uint16_t>(call.reg(a2) + 4))));
+    call.leave64(v0, static_cast<uint64_t>(static_cast<int16_t>(std::bit_cast<uint16_t>(as<HierCollisionGrid>(call.reg(a2))->rowLength))));
     f[1] = call.reg(v0);
     f[1] = bozo::ps2f::fromInt(f[1]);
     f[20] = bozo::fmul(ctx, f[20], f[1]);
@@ -1836,12 +1872,12 @@ singlePoint:
     call.leave(v1, sdata->hdTestPt_4fbe4c);
     call.leave(v0, sdata->colGrid);
     f[1] = call.read<uint32_t>(call.reg(v1));
-    f[0] = call.read<uint32_t>(call.reg(v0) + 0xc);
+    f[0] = std::bit_cast<uint32_t>(as<HierCollisionGrid>(call.reg(v0))->minX);
     bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0xd0));
     if (bozo::fcond(ctx))
         goto doneKeepRa;
-    f[0] = call.read<uint32_t>(call.reg(v0) + 0x14);
+    f[0] = std::bit_cast<uint32_t>(as<HierCollisionGrid>(call.reg(v0))->maxX);
     bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
     if (bozo::fcond(ctx))
     {
@@ -1849,14 +1885,14 @@ singlePoint:
         goto doneKeepFp;
     }
     f[1] = call.read<uint32_t>(call.reg(v1) + 4);
-    f[2] = call.read<uint32_t>(call.reg(v0) + 0x10);
+    f[2] = std::bit_cast<uint32_t>(as<HierCollisionGrid>(call.reg(v0))->minY);
     bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[2]));
     if (bozo::fcond(ctx))
     {
         call.leave64(fp, call.read<uint64_t>(call.sp() + 0xc0));
         goto doneKeepFp;
     }
-    f[0] = call.read<uint32_t>(call.reg(v0) + 0x18);
+    f[0] = std::bit_cast<uint32_t>(as<HierCollisionGrid>(call.reg(v0))->maxY);
     bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
     if (bozo::fcond(ctx))
     {
@@ -1864,7 +1900,7 @@ singlePoint:
         goto doneKeepFp;
     }
     f[0] = bozo::fsub(ctx, f[1], f[2]);
-    f[12] = call.read<uint32_t>(call.reg(v0) + 8);
+    f[12] = std::bit_cast<uint32_t>(as<HierCollisionGrid>(call.reg(v0))->cellSize);
     call.leave(t0, 1);
     call.write<uint32_t>(call.sp() + 0x30, call.reg(t0));
     f[12] = bozo::fdiv(ctx, f[0], f[12]);
@@ -1873,15 +1909,15 @@ pointRow:
     call.leave(v1, sdata->colGrid);
     f[20] = f[0];
     call.leave(v0, sdata->hdTestPt_4fbe4c);
-    f[1] = call.read<uint32_t>(call.reg(v1) + 0xc);
+    f[1] = std::bit_cast<uint32_t>(as<HierCollisionGrid>(call.reg(v1))->minX);
     f[12] = call.read<uint32_t>(call.reg(v0));
-    f[0] = call.read<uint32_t>(call.reg(v1) + 8);
+    f[0] = std::bit_cast<uint32_t>(as<HierCollisionGrid>(call.reg(v1))->cellSize);
     f[12] = bozo::fsub(ctx, f[12], f[1]);
     f[12] = bozo::fdiv(ctx, f[12], f[0]);
     if (call.callGuest(8, kFloorf, kPointColumn)) return;
 pointColumn:
     call.leave(a2, sdata->colGrid);
-    call.leave64(v0, static_cast<uint64_t>(static_cast<int16_t>(call.read<uint16_t>(call.reg(a2) + 4))));
+    call.leave64(v0, static_cast<uint64_t>(static_cast<int16_t>(std::bit_cast<uint16_t>(as<HierCollisionGrid>(call.reg(a2))->rowLength))));
     f[1] = call.reg(v0);
     f[1] = bozo::ps2f::fromInt(f[1]);
     f[20] = bozo::fmul(ctx, f[20], f[1]);
@@ -1903,7 +1939,7 @@ cellEntry:
     call.leave(a1, call.read<uint32_t>(call.reg(v1)));
     call.leave(v0, call.reg(a1) << 2);
     call.leave(v0, call.reg(a2) + call.reg(v0));
-    call.leave(s6, call.read<uint32_t>(call.reg(v0) + 0x20));
+    call.leave(s6, as<HierCollisionGrid>(call.reg(v0))->cells);
     call.leave(s7, 0x510000);
     if (call.reg64(s6) == 0)
         goto emptyCell;
@@ -1938,16 +1974,16 @@ stackReset:
     call.leave(a0, call.reg(s0) + 0x10);
     if (call.callGuest(8, kMathfCopyVector, kPointSet)) return;
 pointSet:
-    call.leave(a2, call.read<uint32_t>(call.reg(s6) + 4));
+    call.leave(a2, as<HierGridCell>(call.reg(s6))->nodes);
     call.leave(v1, 1);
     call.leave(a0, sdata->hdTraceId_4fb854);
-    call.leave(v0, call.read<uint32_t>(call.reg(a2)));
+    call.leave(v0, as<HierNodeList>(call.reg(a2))->traceId);
     sdata->tracingGrid_4fbe74 = call.reg(v1);
     if (call.reg64(v0) == call.reg64(a0))
         goto traversed;
-    call.leave(v0, call.read<uint32_t>(call.reg(a2) + 4));
+    call.leave(v0, as<HierNodeList>(call.reg(a2))->count);
     call.leave(fp, 0);
-    call.write<uint32_t>(call.reg(a2), call.reg(a0));
+    as<HierNodeList>(call.reg(a2))->traceId = call.reg(a0);
     call.leave(v0, call.reg(v0) - 0x1);
     call.leave(s3, 0);
     if (static_cast<int64_t>(call.reg64(v0)) <= 0)
@@ -1955,8 +1991,8 @@ pointSet:
     call.leave(a1, call.reg(s3) << 2);
 node:
     call.leave(v1, call.reg(a2) + call.reg(a1));
-    call.leave(a0, call.read<uint32_t>(call.reg(v1) + 8));
-    call.leave(v0, call.read<uint32_t>(call.reg(a0)));
+    call.leave(a0, as<HierNodeList>(call.reg(v1))->nodes);
+    call.leave(v0, as<hierhead>(call.reg(a0))->word);
     call.leave64(v0, call.reg64(v0) & 0x3full);
     call.leave(a0, call.reg(v0) - 0x1);
     call.leave(v1, call.reg64(a0) < 0x1full);
@@ -1975,7 +2011,7 @@ node:
     }
 type1:
     call.leave(v1, call.reg(a2) + call.reg(a1));
-    call.leave(s0, call.read<uint32_t>(call.reg(v1) + 8));
+    call.leave(s0, as<HierNodeList>(call.reg(v1))->nodes);
     call.leave(v0, call.read<uint16_t>((call.reg(s0) + 0xa)));
     call.leave64(v0, call.reg64(v0) & 0x4ull);
     {
@@ -1984,7 +2020,7 @@ type1:
         if (c)
             goto sphereTested;
     }
-    call.leave(v0, call.read<uint32_t>(call.reg(s0)));
+    call.leave(v0, as<hiergroup>(call.reg(s0))->word);
     call.leave(v1, 0xfffc0000);
     call.leave(a0, 0x2c0000);
     call.leave64(v0, call.reg64(v0) & call.reg64(v1));
@@ -1994,18 +2030,18 @@ type1:
     call.leave(v0, 0);
     goto sphereTested;
 sphereTest:
-    f[12] = call.read<uint32_t>(call.reg(s0) + 0x1c);
-    f[13] = call.read<uint32_t>(call.reg(s0) + 0xc);
+    f[12] = std::bit_cast<uint32_t>(as<hiergroup>(call.reg(s0))->radius);
+    f[13] = std::bit_cast<uint32_t>(as<hiergroup>(call.reg(s0))->radiusSq);
     call.leave(a1, call.reg(a1) + 0x2740);
     call.leave(a0, call.reg(s0) + 0x10);
     if (call.callGuest(8, kHdSphereTest, kSphereTested)) return;
 sphereTested:
     if (call.reg64(v0) == 0)
     {
-        call.leave(a2, call.read<uint32_t>(call.reg(s6) + 4));
+        call.leave(a2, as<HierGridCell>(call.reg(s6))->nodes);
         goto type1Miss;
     }
-    call.leave(v1, call.read<uint32_t>(call.reg(s0)));
+    call.leave(v1, as<hiergroup>(call.reg(s0))->word);
     call.leave(v0, 0xfffc0000);
     call.leave64(v0, call.reg64(v1) & call.reg64(v0));
     call.leave(a1, call.reg(s7) + 0x2730);
@@ -2022,7 +2058,7 @@ sphereTested:
     call.leave64(v0, call.reg64(v0) & call.reg64(a0));
     call.leave64(v0, call.reg64(v0) | call.reg64(v1));
     call.write<uint64_t>(call.reg(a1) + 0x28, call.reg64(v0));
-    call.leave(v1, call.read<uint32_t>(call.reg(s0)));
+    call.leave(v1, as<hiergroup>(call.reg(s0))->word);
 type1Field2:
     call.leave(v0, 0x30000);
     call.leave64(v0, call.reg64(v0) | 0xff80ull);
@@ -2050,13 +2086,13 @@ type1Children:
     goto nextNode;
 type1Miss:
     call.leave(fp, 1);
-    call.leave(s3, call.read<uint32_t>(call.reg(a2) + 4));
+    call.leave(s3, as<HierNodeList>(call.reg(a2))->count);
     goto nextNode;
 type3:
     call.leave(v1, call.reg(a2) + call.reg(a1));
     call.leave(v0, 0xfffc0000);
-    call.leave(a2, call.read<uint32_t>(call.reg(v1) + 8));
-    call.leave(v1, call.read<uint32_t>(call.reg(a2)));
+    call.leave(a2, as<HierNodeList>(call.reg(v1))->nodes);
+    call.leave(v1, as<hiertranslate>(call.reg(a2))->word);
     call.leave64(v0, call.reg64(v1) & call.reg64(v0));
     call.leave(a1, call.reg(s7) + 0x2730);
     if (call.reg64(v0) == 0)
@@ -2109,11 +2145,11 @@ type3Leaf:
 type4:
     call.leave(v0, call.reg(a2) + call.reg(a1));
     call.leave(s4, call.reg(s7) + 0x2730);
-    call.leave(s2, call.read<uint32_t>(call.reg(v0) + 8));
+    call.leave(s2, as<HierNodeList>(call.reg(v0))->nodes);
     call.leave(s1, call.sp() + 0x20);
     f[3] = call.read<uint32_t>(call.reg(s4) + 0x10);
     call.leave(s0, call.reg(s4) + 0x10);
-    f[0] = call.read<uint32_t>(call.reg(s2) + 0x40);
+    f[0] = std::bit_cast<uint32_t>(as<hierrotate>(call.reg(s2))->translationX);
     call.move(a0, s1);
     f[1] = call.read<uint32_t>(call.reg(s4) + 0x14);
     call.move(a1, s0);
@@ -2121,10 +2157,10 @@ type4:
     f[2] = call.read<uint32_t>(call.reg(s4) + 0x18);
     call.leave(s5, call.reg(s2) + 0x10);
     call.write<uint32_t>(call.reg(s4) + 0x10, f[3]);
-    f[0] = call.read<uint32_t>(call.reg(s2) + 0x44);
+    f[0] = std::bit_cast<uint32_t>(as<hierrotate>(call.reg(s2))->translationY);
     f[1] = bozo::fsub(ctx, f[1], f[0]);
     call.write<uint32_t>(call.reg(s4) + 0x14, f[1]);
-    f[0] = call.read<uint32_t>(call.reg(s2) + 0x48);
+    f[0] = std::bit_cast<uint32_t>(as<hierrotate>(call.reg(s2))->translationZ);
     f[2] = bozo::fsub(ctx, f[2], f[0]);
     call.write<uint32_t>(call.reg(s4) + 0x18, f[2]);
     if (call.callGuest(8, kMathfCopyVector, kTransformCopied)) return;
@@ -2149,7 +2185,7 @@ transformApplied:
     sdata->hdMatIdx_4fbe6c = call.reg(v1);
     if (call.callGuest(8, kMathfMulMatrix3x3, kMatrixPushed)) return;
 matrixPushed:
-    call.leave64(v1, call.read<uint64_t>(call.reg(s2)));
+    call.leave64(v1, as<hierrotate>(call.reg(s2))->headWords);
     call.leave64(v0, 0 | 0xfffcull);
     call.leave64(v0, call.reg64(v0) << 16);
     call.leave64(v0, call.reg64(v1) & call.reg64(v0));
@@ -2200,8 +2236,8 @@ type4Children:
 type6:
     call.leave(v1, call.reg(a2) + call.reg(a1));
     call.leave(v0, 0xfffc0000);
-    call.leave(a3, call.read<uint32_t>(call.reg(v1) + 8));
-    call.leave(v1, call.read<uint32_t>(call.reg(a3)));
+    call.leave(a3, as<HierNodeList>(call.reg(v1))->nodes);
+    call.leave(v1, as<hierswitch>(call.reg(a3))->word);
     call.leave64(v0, call.reg64(v1) & call.reg64(v0));
     call.leave(a1, call.reg(s7) + 0x2730);
     if (call.reg64(v0) == 0)
@@ -2217,7 +2253,7 @@ type6:
     call.leave64(v0, call.reg64(v0) & call.reg64(a0));
     call.leave64(v0, call.reg64(v0) | call.reg64(v1));
     call.write<uint64_t>(call.reg(a1) + 0x28, call.reg64(v0));
-    call.leave(v1, call.read<uint32_t>(call.reg(a3)));
+    call.leave(v1, as<hierswitch>(call.reg(a3))->word);
 type6Field2:
     call.leave(v0, 0x30000);
     call.leave64(v0, call.reg64(v0) | 0xff80ull);
@@ -2237,19 +2273,19 @@ type6Field2:
 type6Next:
     call.leave(v1, call.read<uint8_t>((call.reg(a3) + 8)));
     call.leave(s0, call.reg(s3) + 1);
-    call.leave(a2, call.read<uint32_t>(call.reg(s6) + 4));
+    call.leave(a2, as<HierGridCell>(call.reg(s6))->nodes);
     call.leave(a0, call.reg(s0) << 2);
     call.leave(v1, call.reg(v1) << 2);
     call.leave(v1, call.reg(a3) + call.reg(v1));
     call.leave(a0, call.reg(a2) + call.reg(a0));
-    call.leave(a1, call.read<uint32_t>(call.reg(v1) + 0xc));
-    call.leave(v0, call.read<uint32_t>(call.reg(a0) + 8));
+    call.leave(a1, as<hierswitch>(call.reg(v1))->child);
+    call.leave(v0, as<HierNodeList>(call.reg(a0))->nodes);
     if (call.reg64(a1) == call.reg64(v0))
     {
-        call.leave(v0, call.read<uint32_t>(call.reg(a2) + 4));
+        call.leave(v0, as<HierNodeList>(call.reg(a2))->count);
         goto nextAdvance;
     }
-    call.leave(s3, call.read<uint32_t>(call.reg(a2) + 4));
+    call.leave(s3, as<HierNodeList>(call.reg(a2))->count);
     call.leave(fp, 1);
     goto nextNode;
 type31:
@@ -2311,11 +2347,11 @@ type31Next:
 type17:
     call.leave(v0, call.reg(a2) + call.reg(a1));
     call.leave(a1, call.reg(a1) + 8);
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 8));
+    call.leave(a0, as<HierNodeList>(call.reg(v0))->nodes);
     call.leave(a1, call.reg(a2) + call.reg(a1));
     if (call.callGuest(8, kHdAnimTransNode, kAnimDone)) return;
 animDone:
-    call.leave(a2, call.read<uint32_t>(call.reg(s6) + 4));
+    call.leave(a2, as<HierGridCell>(call.reg(s6))->nodes);
     if (call.reg64(v0) != 0)
         goto nextNode;
     call.leave(fp, 1);
@@ -2324,21 +2360,21 @@ animDone:
 type25:
     call.leave(v0, call.reg(a2) + call.reg(a1));
     call.leave(a0, call.reg(s7) + 0x2730);
-    call.leave(v1, call.read<uint32_t>(call.reg(v0) + 8));
+    call.leave(v1, as<HierNodeList>(call.reg(v0))->nodes);
     call.leave(s0, call.reg(s3) + 1);
     call.write<uint32_t>(call.reg(a0) + 0x30, call.reg(v1));
     goto nextCount;
 type9:
-    call.leave(s3, call.read<uint32_t>(call.reg(a2) + 4));
+    call.leave(s3, as<HierNodeList>(call.reg(a2))->count);
     call.leave(fp, 1);
     goto nextNode;
 nextReload:
-    call.leave(a2, call.read<uint32_t>(call.reg(s6) + 4));
+    call.leave(a2, as<HierGridCell>(call.reg(s6))->nodes);
     goto nextCount;
 nextNode:
     call.leave(s0, call.reg(s3) + 1);
 nextCount:
-    call.leave(v0, call.read<uint32_t>(call.reg(a2) + 4));
+    call.leave(v0, as<HierNodeList>(call.reg(a2))->count);
 nextAdvance:
     call.move(s3, s0);
     call.leave(v0, call.reg(v0) - 0x1);
@@ -2352,7 +2388,7 @@ nextAdvance:
 nodesDone:
     if (call.reg64(fp) != 0)
     {
-        call.leave(s6, call.read<uint32_t>(call.reg(s6)));
+        call.leave(s6, as<HierGridCell>(call.reg(s6))->next);
         goto nextGridEntry;
     }
     call.leave(a2, call.reg(s7) + 0x2730);
@@ -2384,20 +2420,20 @@ nodesDone:
     call.leave(s0, call.reg(s3) << 2);
     call.leave(s0, call.reg(s0) + 8);
     call.leave(a1, sdata->hdMatIdx_4fbe6c);
-    call.leave(a0, call.read<uint32_t>(call.reg(s6) + 4));
+    call.leave(a0, as<HierGridCell>(call.reg(s6))->nodes);
     call.leave(a2, call.reg(a2) + 0x10);
     call.leave(a3, 1);
     sdata->hdStackIdx_4fbe68 = 0;
     call.leave(a0, call.reg(a0) + call.reg(s0));
     if (call.callGuest(8, kHdPush, kRestPushed)) return;
 restPushed:
-    call.leave(a0, call.read<uint32_t>(call.reg(s6) + 4));
+    call.leave(a0, as<HierGridCell>(call.reg(s6))->nodes);
     sdata->csTraverse_4fb860 = 0;
     call.leave(a0, call.reg(a0) + call.reg(s0));
     sdata->tracingGrid_4fbe74 = 0;
     if (call.callGuest(8, kHdTraverse, kTraversed)) return;
 traversed:
-    call.leave(s6, call.read<uint32_t>(call.reg(s6)));
+    call.leave(s6, as<HierGridCell>(call.reg(s6))->next);
 nextGridEntry:
     call.leave(s0, call.reg(s7) + 0x2730);
     if (call.reg64(s6) != 0)
@@ -2539,7 +2575,7 @@ TMB_ROUTINE(0x1c60e8, "hdTraverse__FPP9_hierhead", calls, none)
 sibling:
     call.leave(s1, call.read<uint32_t>(call.sp() + 0x10));
 node:
-    call.leave(v0, call.read<uint32_t>(call.reg(s1)));
+    call.leave(v0, as<hierhead>(call.reg(s1))->word);
     call.leave64(v0, call.reg64(v0) & 0x3full);
     call.leave(v1, call.reg64(v0) < 0x20ull);
     call.move(s0, s1);
@@ -2576,20 +2612,20 @@ type1:
         if (c)
             goto sphereTested;
     }
-    call.leave(v0, call.read<uint32_t>(call.reg(s1)));
+    call.leave(v0, as<hiergroup>(call.reg(s1))->word);
     call.leave(v1, 0xfffc0000);
     call.leave(a0, 0x2c0000);
     call.leave64(v0, call.reg64(v0) & call.reg64(v1));
     if (call.reg64(v0) != call.reg64(a0))
     {
-        f[12] = call.read<uint32_t>(call.reg(s1) + 0x1c);
+        f[12] = std::bit_cast<uint32_t>(as<hiergroup>(call.reg(s1))->radius);
         goto type1Sphere;
     }
     call.leave(v0, 0);
     goto sphereTested;
 type1Sphere:
     call.leave(a0, call.reg(s1) + 0x10);
-    f[13] = call.read<uint32_t>(call.reg(s1) + 0xc);
+    f[13] = std::bit_cast<uint32_t>(as<hiergroup>(call.reg(s1))->radiusSq);
     call.leave(a1, call.reg(s7) + 0x2740);
     if (call.callGuest(8, kHdSphereTest, kSphereTested)) return;
 sphereTested:
@@ -2598,8 +2634,8 @@ sphereTested:
         goto pop;
     call.leave(a0, call.read<uint16_t>((call.reg(s1) + 8)));
     call.leave(v1, 0xfffc0000);
-    call.leave(a2, call.read<uint32_t>(call.reg(s1)));
-    call.leave(v0, call.read<uint32_t>(call.reg(s1) + 0x20));
+    call.leave(a2, as<hiergroup>(call.reg(s1))->word);
+    call.leave(v0, as<hiergroup>(call.reg(s1))->firstChild);
     call.leave(a3, call.reg(a0) - 0x1);
     call.leave64(v1, call.reg64(a2) & call.reg64(v1));
     call.write<uint32_t>(call.sp() + 0x10, call.reg(v0));
@@ -2617,7 +2653,7 @@ sphereTested:
     call.leave64(v0, call.reg64(v0) & call.reg64(a0));
     call.leave64(v0, call.reg64(v0) | call.reg64(v1));
     call.write<uint64_t>(call.reg(a1) + 0x28, call.reg64(v0));
-    call.leave(a2, call.read<uint32_t>(call.reg(s1)));
+    call.leave(a2, as<hiergroup>(call.reg(s1))->word);
 type1Field2:
     call.leave(v0, 0x30000);
     call.leave64(v0, call.reg64(v0) | 0xff80ull);
@@ -2668,12 +2704,12 @@ type3:
     call.move(a1, s0);
     if (call.callGuest(8, kMathfSubVector, kOffsetDone)) return;
 offsetDone:
-    call.leave(v0, call.read<uint32_t>(call.reg(s1) + 0x1c));
+    call.leave(v0, as<hiertranslate>(call.reg(s1))->firstChild);
     call.leave(v1, 0xfffc0000);
     call.leave(a0, call.read<uint16_t>((call.reg(s1) + 8)));
     call.write<uint32_t>(call.sp() + 0x10, call.reg(v0));
     call.leave(a3, call.reg(a0) - 0x1);
-    call.leave(a0, call.read<uint32_t>(call.reg(s1)));
+    call.leave(a0, as<hiertranslate>(call.reg(s1))->word);
     call.leave64(v1, call.reg64(a0) & call.reg64(v1));
     call.leave(a1, call.reg(s0) - 0x10);
     if (call.reg64(v1) == 0)
@@ -2724,7 +2760,7 @@ offsetChildren:
     goto node;
 type4:
     call.leave(s2, call.reg(s5) + 0x2730);
-    f[0] = call.read<uint32_t>(call.reg(s0) + 0x40);
+    f[0] = std::bit_cast<uint32_t>(as<hierrotate>(call.reg(s0))->translationX);
     f[1] = call.read<uint32_t>(call.reg(s2) + 0x10);
     call.leave(s4, call.reg(s2) + 0x10);
     f[2] = call.read<uint32_t>(call.reg(s2) + 0x14);
@@ -2734,10 +2770,10 @@ type4:
     call.move(a1, s4);
     call.leave(s3, call.reg(s0) + 0x10);
     call.write<uint32_t>(call.reg(s2) + 0x10, f[1]);
-    f[0] = call.read<uint32_t>(call.reg(s0) + 0x44);
+    f[0] = std::bit_cast<uint32_t>(as<hierrotate>(call.reg(s0))->translationY);
     f[2] = bozo::fsub(ctx, f[2], f[0]);
     call.write<uint32_t>(call.reg(s2) + 0x14, f[2]);
-    f[0] = call.read<uint32_t>(call.reg(s0) + 0x48);
+    f[0] = std::bit_cast<uint32_t>(as<hierrotate>(call.reg(s0))->translationZ);
     f[3] = bozo::fsub(ctx, f[3], f[0]);
     call.write<uint32_t>(call.reg(s2) + 0x18, f[3]);
     if (call.callGuest(8, kMathfCopyVector, kTransformCopied)) return;
@@ -2762,14 +2798,14 @@ transformApplied:
     sdata->hdMatIdx_4fbe6c = call.reg(v1);
     if (call.callGuest(8, kMathfMulMatrix3x3, kMatrixPushed)) return;
 matrixPushed:
-    call.leave(a1, call.read<uint32_t>(call.reg(s1) + 0x50));
+    call.leave(a1, as<hierrotate>(call.reg(s1))->firstChild);
     call.leave64(v0, 0 | 0xfffcull);
     call.leave64(v0, call.reg64(v0) << 16);
     call.leave(a0, call.read<uint16_t>((call.reg(s1) + 8)));
     call.leave(v1, call.read<uint16_t>(sym::hdMatIdx_4fbe6c));
     call.write<uint32_t>(call.sp() + 0x10, call.reg(a1));
     call.write<uint16_t>(call.reg(s2) + 0x28, call.reg(v1));
-    call.leave64(v1, call.read<uint64_t>(call.reg(s1)));
+    call.leave64(v1, as<hierrotate>(call.reg(s1))->headWords);
     call.leave64(v0, call.reg64(v1) & call.reg64(v0));
     call.leave(a3, call.reg(a0) - 0x1);
     if (call.reg64(v0) == 0)
@@ -2823,7 +2859,7 @@ childrenPushed:
     if (call.checkpoint(32, kNode)) return;
     goto node;
 type6:
-    call.leave(v1, call.read<uint32_t>(call.reg(s0)));
+    call.leave(v1, as<hierswitch>(call.reg(s0))->word);
     call.leave(v0, 0xfffc0000);
     call.leave64(v0, call.reg64(v1) & call.reg64(v0));
     call.leave(a1, call.reg(s5) + 0x2730);
@@ -2840,7 +2876,7 @@ type6:
     call.leave64(v0, call.reg64(v0) & call.reg64(a0));
     call.leave64(v0, call.reg64(v0) | call.reg64(v1));
     call.write<uint64_t>(call.reg(a1) + 0x28, call.reg64(v0));
-    call.leave(v1, call.read<uint32_t>(call.reg(s1)));
+    call.leave(v1, as<hierswitch>(call.reg(s1))->word);
 type6Field2:
     call.leave(v0, 0x30000);
     call.leave64(v0, call.reg64(v0) | 0xff80ull);
@@ -2861,12 +2897,12 @@ type6Next:
     call.leave(v0, call.read<uint8_t>((call.reg(s1) + 8)));
     call.leave(v0, call.reg(v0) << 2);
     call.leave(v0, call.reg(s1) + call.reg(v0));
-    call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0xc));
+    call.leave(v1, as<hierswitch>(call.reg(v0))->child);
     call.write<uint32_t>(call.sp() + 0x10, call.reg(v1));
     if (call.checkpoint(32, kSibling)) return;
     goto sibling;
 type31:
-    call.leave(v1, call.read<uint32_t>(call.reg(s0)));
+    call.leave(v1, as<HierTableSwitch>(call.reg(s0))->word);
     call.leave(v0, 0xfffc0000);
     call.leave64(v0, call.reg64(v1) & call.reg64(v0));
     call.leave(a1, call.reg(s5) + 0x2730);
@@ -2905,7 +2941,7 @@ type31Next:
     call.leave(v1, 0x14);
     call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(v0), call.reg(v1)));
     call.leave(v0, call.reg(a0) + call.reg(s1));
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0xc));
+    call.leave(a0, as<HierTableSwitch>(call.reg(v0))->child);
     call.write<uint32_t>(call.sp() + 0x10, call.reg(a0));
     if (call.checkpoint(32, kSibling)) return;
     goto sibling;
@@ -2984,7 +3020,7 @@ bspDone:
     call.leave(a0, call.reg(s5) + 0x2730);
     goto pop;
 type25:
-    call.leave(a3, call.read<uint32_t>(call.reg(s0) + 0x28));
+    call.leave(a3, as<animCharInstance>(call.reg(s0))->childCount);
     call.leave(a2, call.reg(s5) + 0x2730);
     if (call.reg64(a3) == 0)
         goto popNext;
@@ -3257,14 +3293,14 @@ TMB_ROUTINE(0x1c6ad0, "hdColNode__FP20_hiercollisionvolume", calls, none)
     call.move(s7, a0);
     call.leave(s0, 0xfffc0000);
     call.write<uint32_t>(call.sp() + 0xf0, f[20]);
-    call.leave(v0, call.read<uint32_t>(call.reg(s7)));
+    call.leave(v0, as<hiercollisionvolume>(call.reg(s7))->word);
     call.leave64(v0, call.reg64(v0) & call.reg64(s0));
     call.leave(s4, 0x510000);
     if (call.reg64(v0) == call.reg64(v1))
         goto done;
-    f[12] = call.read<uint32_t>(call.reg(s7) + 0x1c);
+    f[12] = std::bit_cast<uint32_t>(as<hiercollisionvolume>(call.reg(s7))->radius);
     call.leave(s1, call.reg(s4) + 0x2740);
-    f[13] = call.read<uint32_t>(call.reg(s7) + 0xc);
+    f[13] = std::bit_cast<uint32_t>(as<hiercollisionvolume>(call.reg(s7))->radiusSq);
     call.leave(a0, call.reg(s7) + 0x10);
     call.move(a1, s1);
     if (call.callGuest(8, kHdSphereTest, kSphereTested)) return;
@@ -3455,7 +3491,7 @@ prevReady:
 prevPlaced:
     call.leave(fp, 1);
 planes:
-    call.leave(v0, call.read<uint32_t>(call.reg(s7) + 8));
+    call.leave(v0, as<hiercollisionvolume>(call.reg(s7))->planeCount);
     sdata->hdBothInCollision_4fbe64 = call.reg(fp);
     call.leave(s2, 0);
     if (static_cast<int64_t>(call.reg64(v0)) <= 0)
@@ -3471,7 +3507,7 @@ plane:
     call.move(a0, s0);
     if (call.callGuest(8, kMathfDotProduct, kPointDot)) return;
 pointDot:
-    f[1] = call.read<uint32_t>(call.reg(s0) + 0xc);
+    f[1] = std::bit_cast<uint32_t>(as<HierColPlane>(call.reg(s0))->distance);
     call.leave(v1, 0x510000);
     call.leave(v0, call.reg(v1) + 0x130);
     // hdTestPtDot;
@@ -3485,7 +3521,7 @@ pointDot:
     call.move(a1, s3);
     if (call.callGuest(8, kMathfDotProduct, kPrevDot)) return;
 prevDot:
-    f[1] = call.read<uint32_t>(call.reg(s0) + 0xc);
+    f[1] = std::bit_cast<uint32_t>(as<HierColPlane>(call.reg(s0))->distance);
     call.leave(v1, 0x510000);
     call.leave(v1, call.reg(v1) + 0x170);
     // hdPrevPtDot;
@@ -3497,7 +3533,7 @@ prevDot:
         goto nextPlane;
     sdata->hdBothInCollision_4fbe64 = 0;
 nextPlane:
-    call.leave(v0, call.read<uint32_t>(call.reg(s7) + 8));
+    call.leave(v0, as<hiercollisionvolume>(call.reg(s7))->planeCount);
     call.leave(s2, call.reg(s2) + 1);
     call.leave(v0, static_cast<int64_t>(call.reg64(s2)) < static_cast<int64_t>(call.reg64(v0)));
     {
@@ -3598,7 +3634,7 @@ singleLocalStep:
     call.move(a0, s3);
     if (call.callGuest(8, kMathfAddVector, kSinglePrev)) return;
 singlePrev:
-    call.leave(v0, call.read<uint32_t>(call.reg(s7) + 8));
+    call.leave(v0, as<hiercollisionvolume>(call.reg(s7))->planeCount);
     sdata->hdBothInCollision_4fbe64 = call.reg(fp);
     if (static_cast<int64_t>(call.reg64(v0)) <= 0)
         goto singleDone;
@@ -3612,7 +3648,7 @@ singlePlane:
     call.move(a0, s0);
     if (call.callGuest(8, kMathfDotProduct, kSinglePointDot)) return;
 singlePointDot:
-    f[1] = call.read<uint32_t>(call.reg(s0) + 0xc);
+    f[1] = std::bit_cast<uint32_t>(as<HierColPlane>(call.reg(s0))->distance);
     call.leave(v1, 0x510000);
     call.leave(v0, call.reg(v1) + 0x130);
     // hdTestPtDot;
@@ -3630,7 +3666,7 @@ checkPrev:
     call.move(a1, s3);
     if (call.callGuest(8, kMathfDotProduct, kSinglePrevDot)) return;
 singlePrevDot:
-    f[1] = call.read<uint32_t>(call.reg(s0) + 0xc);
+    f[1] = std::bit_cast<uint32_t>(as<HierColPlane>(call.reg(s0))->distance);
     call.leave(v0, 0x510000);
     call.leave(v0, call.reg(v0) + 0x170);
     // hdPrevPtDot;
@@ -3642,7 +3678,7 @@ singlePrevDot:
         goto nextSinglePlane;
     sdata->hdBothInCollision_4fbe64 = 0;
 nextSinglePlane:
-    call.leave(v0, call.read<uint32_t>(call.reg(s7) + 8));
+    call.leave(v0, as<hiercollisionvolume>(call.reg(s7))->planeCount);
     call.leave(s2, call.reg(s2) + 1);
     call.leave(v0, static_cast<int64_t>(call.reg64(s2)) < static_cast<int64_t>(call.reg64(v0)));
     {
@@ -3691,7 +3727,7 @@ sphereOnly:
         goto doneKeepRa;
     call.leave(v0, 1);
     call.write<uint8_t>(call.reg(v1) + 0x30, call.reg(v0));
-    call.leave(v1, call.read<uint32_t>(call.reg(s7)));
+    call.leave(v1, as<hiercollisionvolume>(call.reg(s7))->word);
     call.leave64(v0, call.reg64(v1) & call.reg64(s0));
     call.leave(a0, sdata->hdResult_4fbe58);
     if (call.reg64(v0) == 0)
@@ -3817,7 +3853,7 @@ TMB_ROUTINE(0x1c73a0, "hdAnimTransNode__FP14_animtransformPP9_hierhead", calls, 
         call.leave64(s0, call.reg64(v1));
     if (call.callGuest(8, kAnimationCheckDirty, kChecked)) return;
 checked:
-    call.leave64(a0, static_cast<uint64_t>(static_cast<int16_t>(call.read<uint16_t>(call.reg(s1) + 0x10))));
+    call.leave64(a0, static_cast<uint64_t>(static_cast<int16_t>(std::bit_cast<uint16_t>(as<animtransform>(call.reg(s1))->weightChannel))));
     call.leave(v0, 0xffffffff);
     if (call.reg64(a0) != call.reg64(v0))
     {
@@ -3844,11 +3880,11 @@ checkWeight:
     call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x30));
     call.leave(v1, call.reg(v1) << 6);
     call.leave(a1, call.read<uint16_t>((call.reg(s1) + 0xc0)));
-    call.leave(v0, call.read<uint32_t>(call.reg(a0) + 0xc));
+    call.leave(v0, as<animCharInstance>(call.reg(a0))->matrices);
     call.leave(s2, call.reg(v0) + call.reg(v1));
     if (call.reg64(a1) == 0)
         goto unanimated;
-    call.leave64(v1, static_cast<uint64_t>(static_cast<int16_t>(call.read<uint16_t>(call.reg(s1) + 0x12))));
+    call.leave64(v1, static_cast<uint64_t>(static_cast<int16_t>(std::bit_cast<uint16_t>(as<animtransform>(call.reg(s1))->angleChannel0))));
     {
         const bool c = static_cast<int64_t>(call.reg64(v1)) < 0;
         call.leave(v1, call.reg(v1) << 2);
@@ -3860,32 +3896,32 @@ checkWeight:
     f[0] = call.read<uint32_t>(call.reg(v1));
     call.write<uint32_t>(call.reg(s1) + 0x20, f[0]);
 angle0Ready:
-    f[0] = call.read<uint32_t>(call.reg(s1) + 0x20);
-    call.leave64(v1, static_cast<uint64_t>(static_cast<int16_t>(call.read<uint16_t>(call.reg(s1) + 0x14))));
+    f[0] = std::bit_cast<uint32_t>(as<animtransform>(call.reg(s1))->angle0);
+    call.leave64(v1, static_cast<uint64_t>(static_cast<int16_t>(std::bit_cast<uint16_t>(as<animtransform>(call.reg(s1))->angleChannel1))));
     f[0] = f[0] ^ 0x80000000;
     call.write<uint32_t>(call.sp() + 0x10, f[0]);
     if (static_cast<int64_t>(call.reg64(v1)) < 0)
         goto angle1Ready;
-    call.leave(v0, call.read<uint32_t>(call.reg(s0)));
+    call.leave(v0, as<animCharInstance>(call.reg(s0) - 0x4)->channelValues);
     call.leave(v1, call.reg(v1) << 2);
     call.leave(v1, call.reg(v1) + call.reg(v0));
-    f[0] = call.read<uint32_t>(call.reg(v1));
-    call.write<uint32_t>(call.reg(s1) + 0x24, f[0]);
+    f[0] = std::bit_cast<uint32_t>(as<AnimChannelArray>(call.reg(v1))->value);
+    as<animtransform>(call.reg(s1))->angle1 = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
 angle1Ready:
-    f[0] = call.read<uint32_t>(call.reg(s1) + 0x24);
-    call.leave64(v1, static_cast<uint64_t>(static_cast<int16_t>(call.read<uint16_t>(call.reg(s1) + 0x16))));
+    f[0] = std::bit_cast<uint32_t>(as<animtransform>(call.reg(s1))->angle1);
+    call.leave64(v1, static_cast<uint64_t>(static_cast<int16_t>(std::bit_cast<uint16_t>(as<animtransform>(call.reg(s1))->angleChannel2))));
     f[0] = f[0] ^ 0x80000000;
     call.write<uint32_t>(call.sp() + 0x14, f[0]);
     if (static_cast<int64_t>(call.reg64(v1)) < 0)
         goto angle2Ready;
-    call.leave(v0, call.read<uint32_t>(call.reg(s0)));
+    call.leave(v0, as<animCharInstance>(call.reg(s0) - 0x4)->channelValues);
     call.leave(v1, call.reg(v1) << 2);
     call.leave(v1, call.reg(v1) + call.reg(v0));
-    f[0] = call.read<uint32_t>(call.reg(v1));
-    call.write<uint32_t>(call.reg(s1) + 0x28, f[0]);
+    f[0] = std::bit_cast<uint32_t>(as<AnimChannelArray>(call.reg(v1))->value);
+    as<animtransform>(call.reg(s1))->angle2 = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
 angle2Ready:
-    f[0] = call.read<uint32_t>(call.reg(s1) + 0x28);
-    call.leave64(v1, static_cast<uint64_t>(static_cast<int16_t>(call.read<uint16_t>(call.reg(s1) + 0x18))));
+    f[0] = std::bit_cast<uint32_t>(as<animtransform>(call.reg(s1))->angle2);
+    call.leave64(v1, static_cast<uint64_t>(static_cast<int16_t>(std::bit_cast<uint16_t>(as<animtransform>(call.reg(s1))->moveChannel0))));
     f[0] = f[0] ^ 0x80000000;
     call.write<uint32_t>(call.sp() + 0x18, f[0]);
     if (static_cast<int64_t>(call.reg64(v1)) < 0)
@@ -3896,7 +3932,7 @@ angle2Ready:
     f[0] = call.read<uint32_t>(call.reg(v1));
     call.write<uint32_t>(call.reg(s1) + 0x30, f[0]);
 move0Ready:
-    call.leave64(v1, static_cast<uint64_t>(static_cast<int16_t>(call.read<uint16_t>(call.reg(s1) + 0x1a))));
+    call.leave64(v1, static_cast<uint64_t>(static_cast<int16_t>(std::bit_cast<uint16_t>(as<animtransform>(call.reg(s1))->moveChannel1))));
     {
         const bool c = static_cast<int64_t>(call.reg64(v1)) < 0;
         call.leave(v1, call.reg(v1) << 2);
@@ -3908,23 +3944,23 @@ move0Ready:
     f[0] = call.read<uint32_t>(call.reg(v1));
     call.write<uint32_t>(call.reg(s1) + 0x34, f[0]);
 move1Ready:
-    call.leave64(v1, static_cast<uint64_t>(static_cast<int16_t>(call.read<uint16_t>(call.reg(s1) + 0x1c))));
+    call.leave64(v1, static_cast<uint64_t>(static_cast<int16_t>(std::bit_cast<uint16_t>(as<animtransform>(call.reg(s1))->moveChannel2))));
     {
         const bool c = static_cast<int64_t>(call.reg64(v1)) < 0;
         call.leave(v1, call.reg(v1) << 2);
         if (c)
             goto buildMatrix;
     }
-    call.leave(v0, call.read<uint32_t>(call.reg(s0)));
+    call.leave(v0, as<animCharInstance>(call.reg(s0) - 0x4)->channelValues);
     call.leave(v1, call.reg(v1) + call.reg(v0));
-    f[0] = call.read<uint32_t>(call.reg(v1));
-    call.write<uint32_t>(call.reg(s1) + 0x38, f[0]);
+    f[0] = std::bit_cast<uint32_t>(as<AnimChannelArray>(call.reg(v1))->value);
+    as<animtransform>(call.reg(s1))->translationZ = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
 buildMatrix:
     call.move(a0, s2);
     call.leave(a1, call.sp() + 0x10);
     if (call.callGuest(8, kMathfRotMatrixPRH, kRotated)) return;
 rotated:
-    call.leave64(v1, call.read<uint64_t>(call.reg(s1) + 0xc0));
+    call.leave64(v1, as<animtransform>(call.reg(s1))->flags);
     call.leave(v0, 0x10000);
     call.leave64(v0, call.reg64(v1) & call.reg64(v0));
     {
@@ -4034,7 +4070,7 @@ matrixPushed:
     call.write<uint16_t>(call.reg(s3) + 0x28, call.reg(v0));
     goto childrenPushed;
 pushChildren:
-    call.leave(v0, call.read<uint32_t>(call.reg(s1) + 0xcc));
+    call.leave(v0, as<animtransform>(call.reg(s1))->firstChild);
     call.leave64(v1, 0 | 0xfffcull);
     call.leave64(v1, call.reg64(v1) << 16);
     call.leave(a0, call.read<uint32_t>(call.reg(s1) + 4));
@@ -4042,7 +4078,7 @@ pushChildren:
     call.leave(a3, call.reg(a0) - 0x1);
     call.leave(v0, call.read<uint16_t>(sym::hdMatIdx_4fbe6c));
     call.write<uint16_t>(call.reg(s3) + 0x28, call.reg(v0));
-    call.leave64(a0, call.read<uint64_t>(call.reg(s1)));
+    call.leave64(a0, as<animtransform>(call.reg(s1))->headWords);
     call.leave64(v1, call.reg64(a0) & call.reg64(v1));
     if (call.reg64(v1) == 0)
         goto field2;
@@ -4202,7 +4238,7 @@ TMB_ROUTINE(0x1c7758, "hdBspNode__FP12_hierbspnode", calls, none)
     call.leave(v1, 0x2c0000);
     call.leave(s5, 0xfffc0000);
     call.write<uint32_t>(call.sp() + 0x90, call.reg(a0));
-    call.leave(v0, call.read<uint32_t>(call.reg(a0)));
+    call.leave(v0, as<hierbspnode>(call.reg(a0))->word);
     call.leave64(v0, call.reg64(v0) & call.reg64(s5));
     {
         const bool c = call.reg64(v0) == call.reg64(v1);
@@ -4418,7 +4454,7 @@ bspTest:
 resultCleared:
     call.leave(a2, call.read<uint32_t>(call.sp() + 0x90));
     call.move(a1, sp);
-    call.leave(a0, call.read<uint32_t>(call.reg(a2) + 0xc));
+    call.leave(a0, as<hierbspnode>(call.reg(a2))->tree);
     call.move(a2, s4);
     if (call.callGuest(8, kBspVecTest, kTested)) return;
 tested:
@@ -4496,7 +4532,7 @@ mirrorCleared:
     call.leave(v1, call.read<uint32_t>(call.sp() + 0x90));
     call.move(a1, sp);
     call.move(a2, s4);
-    call.leave(a0, call.read<uint32_t>(call.reg(v1) + 0xc));
+    call.leave(a0, as<hierbspnode>(call.reg(v1))->tree);
     if (call.callGuest(8, kBspVecTest, kMirrorTested)) return;
 mirrorTested:
     call.leave64(v0, static_cast<uint64_t>(static_cast<int16_t>(call.read<uint16_t>(call.sp() + 0x68))));
@@ -4578,7 +4614,7 @@ hitWorldOffset:
 hitPoint:
     call.leave(a2, call.read<uint32_t>(call.sp() + 0x90));
     call.leave(v0, 0xfffc0000);
-    call.leave(v1, call.read<uint32_t>(call.reg(a2)));
+    call.leave(v1, as<hierbspnode>(call.reg(a2))->word);
     call.leave64(v0, call.reg64(v1) & call.reg64(v0));
     {
         const bool c = call.reg64(v0) == 0;
@@ -4678,7 +4714,7 @@ rayDir:
 rayCleared:
     call.leave(a2, call.read<uint32_t>(call.sp() + 0x90));
     call.move(a1, sp);
-    call.leave(a0, call.read<uint32_t>(call.reg(a2) + 0xc));
+    call.leave(a0, as<hierbspnode>(call.reg(a2))->tree);
     call.move(a2, s2);
     if (call.callGuest(8, kBspVecTest, kRayTested)) return;
 rayTested:
@@ -4743,7 +4779,7 @@ rayWorldOffset:
     if (call.callGuest(8, kMathfAddVector, kRayHitPoint)) return;
 rayHitPoint:
     call.leave(v0, call.read<uint32_t>(call.sp() + 0x90));
-    call.leave(v1, call.read<uint32_t>(call.reg(v0)));
+    call.leave(v1, as<hierbspnode>(call.reg(v0))->word);
     call.leave64(v0, call.reg64(v1) & call.reg64(s5));
     call.leave(a1, sdata->hdResult_4fbe58);
     if (call.reg64(v0) == 0)
@@ -4848,11 +4884,11 @@ singleResult:
     call.leave(v0, 1);
     call.write<uint8_t>(call.reg(v1) + 0x34, call.reg(v0));
 pickPlane:
-    call.leave64(t2, static_cast<uint64_t>(static_cast<int8_t>(call.read<uint8_t>(call.reg(s3) + 7))));
+    call.leave64(t2, static_cast<uint64_t>(static_cast<int8_t>(std::bit_cast<uint8_t>(as<hiercollisionvolume>(call.reg(s3))->pushPlane))));
     call.leave(t1, sdata->csTest);
     if (static_cast<int64_t>(call.reg64(t2)) >= 0)
         goto givenPlane;
-    call.leave(a3, call.read<uint32_t>(call.reg(s3) + 8));
+    call.leave(a3, as<hiercollisionvolume>(call.reg(s3))->planeCount);
     call.leave(a1, 1);
     call.leave(v0, call.reg64(a1) < call.reg64(a3));
     call.leave(t2, 0);
@@ -4987,12 +5023,12 @@ singleNormal:
 normalSingle:
     call.leave(v0, call.reg(fp) + 0x130);
 pushOut:
-    f[6] = call.read<uint32_t>(call.reg(s0) + 8);
+    f[6] = std::bit_cast<uint32_t>(as<HierColPlane>(call.reg(s0))->normalZ);
     call.leave(v0, call.reg(s2) + call.reg(v0));
-    f[5] = call.read<uint32_t>(call.reg(s0));
+    f[5] = std::bit_cast<uint32_t>(as<HierColPlane>(call.reg(s0))->normalX);
     f[1] = call.read<uint32_t>(call.reg(v0));
     call.move(a2, s6);
-    f[4] = call.read<uint32_t>(call.reg(s0) + 4);
+    f[4] = std::bit_cast<uint32_t>(as<HierColPlane>(call.reg(s0))->normalY);
     call.move(a0, s5);
     f[1] = f[1] ^ 0x80000000;
     f[2] = call.read<uint32_t>(call.reg(s6));
@@ -5040,7 +5076,7 @@ offsetSingle:
 pointSingle:
     call.leave(v0, sdata->csTest);
 fields:
-    call.leave(v1, call.read<uint32_t>(call.reg(s3)));
+    call.leave(v1, as<hiercollisionvolume>(call.reg(s3))->word);
     if (call.reg64(v0) == 0)
         goto fieldsSingle;
     call.leave(v0, 0xfffc0000);
@@ -5205,7 +5241,7 @@ direction:
     call.move(a1, sp);
     if (call.callGuest(8, kMathfNormalize, kDirectionNormalized)) return;
 directionNormalized:
-    call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(call.read<uint8_t>(call.reg(s4) + 7))));
+    call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(std::bit_cast<uint8_t>(as<hiercollisionvolume>(call.reg(s4))->pushPlane))));
     call.move(s5, v0);
     if (static_cast<int64_t>(call.reg64(v0)) < 0)
         goto searchPlanes;
@@ -5241,7 +5277,7 @@ directionNormalized:
     call.write<uint32_t>(call.reg(v0) + 8, f[1]);
     goto markHit;
 searchPlanes:
-    call.leave(v1, call.read<uint32_t>(call.reg(s4) + 8));
+    call.leave(v1, as<hiercollisionvolume>(call.reg(s4))->planeCount);
     call.leave(s6, 0);
     call.leave(at, 0x4d800000); // 2.68435e+08f
     f[22] = call.reg(at);
@@ -5279,7 +5315,7 @@ facing:
     bozo::fcompare(ctx, bozo::ps2f::lt(f[3], f[2]));
     if (bozo::fcond(ctx))
     {
-        call.leave(v1, call.read<uint32_t>(call.reg(s4) + 8));
+        call.leave(v1, as<hiercollisionvolume>(call.reg(s4))->planeCount);
         goto nextPlaneCount;
     }
     f[0] = call.read<uint32_t>(call.sp());
@@ -5329,7 +5365,7 @@ toPoint:
     if (call.callGuest(8, kMathfDotProduct, kToPointLength)) return;
 toPointLength:
     bozo::fcompare(ctx, bozo::ps2f::lt(f[21], f[20]));
-    call.leave(v1, call.read<uint32_t>(call.reg(s4) + 8));
+    call.leave(v1, as<hiercollisionvolume>(call.reg(s4))->planeCount);
     if (bozo::fcond(ctx))
         goto nextPlaneCount;
     bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[22]));
@@ -5475,7 +5511,7 @@ offsetSingle:
 pointSingle:
     call.leave(v0, sdata->csTest);
 fields:
-    call.leave(v1, call.read<uint32_t>(call.reg(s4)));
+    call.leave(v1, as<hiercollisionvolume>(call.reg(s4))->word);
     if (call.reg64(v0) == 0)
         goto fieldsSingle;
     call.leave(v0, 0xfffc0000);
@@ -5641,7 +5677,7 @@ TMB_ROUTINE(0x1c89e8, "hdReparentCsGrid__FP3_cs", calls, none)
     tmb::decomp::lifted::sdl(call, (call.sp() + 0x1f), call.reg64(a1));
     tmb::decomp::lifted::sdr(call, (call.sp() + 0x18), call.reg64(a1));
     call.leave(v1, 2);
-    call.leave(v0, call.read<uint32_t>(call.reg(a0)));
+    call.leave(v0, as<hierhead>(call.reg(a0))->word);
     call.leave64(a1, call.reg64(v0) & 0x3full);
     call.leave(s6, 0);
     if (call.reg64(a1) == call.reg64(v1))
@@ -5656,11 +5692,11 @@ TMB_ROUTINE(0x1c89e8, "hdReparentCsGrid__FP3_cs", calls, none)
             goto checkSize;
     }
 radiusFromNode:
-    f[12] = call.read<uint32_t>(call.reg(a0) + 0x1c);
+    f[12] = std::bit_cast<uint32_t>(as<hierlod>(call.reg(a0))->radius);
     call.leave(v0, sdata->colGrid);
 checkSize:
     f[1] = bozo::fadd(ctx, f[12], f[12]);
-    f[0] = call.read<uint32_t>(call.reg(v0) + 8);
+    f[0] = std::bit_cast<uint32_t>(as<HierCollisionGrid>(call.reg(v0))->cellSize);
     bozo::fcompare(ctx, bozo::ps2f::le(f[0], f[1]));
     call.leave(s2, 0xffffffff);
     if (!bozo::fcond(ctx))
@@ -5759,7 +5795,7 @@ oldChecked:
     call.leave(v1, sdata->colGrid);
     call.leave(a0, call.read<uint32_t>(call.reg(s0)));
     call.move(a1, s3);
-    call.leave(v0, call.read<uint32_t>(call.reg(v1) + 0x1c));
+    call.leave(v0, as<HierCollisionGrid>(call.reg(v1))->csCells);
     call.leave(a0, call.reg(a0) << 2);
     call.leave(a0, call.reg(v0) + call.reg(a0));
     if (call.callGuest(8, kRemoveCs, kLeftOldCell)) return;
@@ -5801,12 +5837,12 @@ addCell:
     call.leave(a1, sdata->colGrid);
     if (call.reg64(a0) == call.reg64(s7))
         goto nextAdd;
-    f[1] = call.read<uint32_t>(call.reg(a1) + 0x14);
-    f[3] = call.read<uint32_t>(call.reg(a1) + 0xc);
-    f[0] = call.read<uint32_t>(call.reg(a1) + 0x18);
-    f[4] = call.read<uint32_t>(call.reg(a1) + 0x10);
+    f[1] = std::bit_cast<uint32_t>(as<HierCollisionGrid>(call.reg(a1))->maxX);
+    f[3] = std::bit_cast<uint32_t>(as<HierCollisionGrid>(call.reg(a1))->minX);
+    f[0] = std::bit_cast<uint32_t>(as<HierCollisionGrid>(call.reg(a1))->maxY);
+    f[4] = std::bit_cast<uint32_t>(as<HierCollisionGrid>(call.reg(a1))->minY);
     f[1] = bozo::fsub(ctx, f[1], f[3]);
-    f[2] = call.read<uint32_t>(call.reg(a1) + 8);
+    f[2] = std::bit_cast<uint32_t>(as<HierCollisionGrid>(call.reg(a1))->cellSize);
     f[0] = bozo::fsub(ctx, f[0], f[4]);
     f[1] = bozo::fdiv(ctx, f[1], f[2]);
     f[0] = bozo::fdiv(ctx, f[0], f[2]);
@@ -5822,7 +5858,7 @@ addCell:
     call.leave(v0, static_cast<int64_t>(call.reg64(a0)) < static_cast<int64_t>(call.reg64(v0)));
     if (call.reg64(v0) != 0)
     {
-        call.leave(v0, call.read<uint32_t>(call.reg(a1) + 0x1c));
+        call.leave(v0, as<HierCollisionGrid>(call.reg(a1))->csCells);
         goto joinCell;
     }
 outsideGrid:
@@ -5959,7 +5995,7 @@ TMB_ROUTINE(0x1c6710, "hdSphereTest__FP8_fvectorffT0", leaf, none)
     call.leave(a0, 2);
     call.leave(v0, call.read<uint32_t>(call.reg(v1)));
     call.leave(a1, call.read<uint32_t>(call.reg(v0)));
-    call.leave(v1, call.read<uint32_t>(call.reg(a1)));
+    call.leave(v1, as<hierhead>(call.reg(a1))->word);
     call.leave64(v1, call.reg64(v1) & 0x3full); // the test point's type
     call.leave(v0, 1);
     if (call.reg64(v1) == call.reg64(a0))
@@ -5967,7 +6003,7 @@ TMB_ROUTINE(0x1c6710, "hdSphereTest__FP8_fvectorffT0", leaf, none)
     if (call.reg64(v1) != call.reg64(v0))
         goto wideRadius;
 ownRadius:
-    f[0] = call.read<uint32_t>(call.reg(a1) + 0x1c);
+    f[0] = std::bit_cast<uint32_t>(as<hierlod>(call.reg(a1))->radius);
     call.leave(at, 0x41200000); // 10.0f
     f[1] = call.reg(at);
     f[0] = bozo::fadd(ctx, f[0], f[12]);
@@ -6090,7 +6126,7 @@ TMB_ROUTINE(0x1c69a0, "hdLodNode__FP8_hierlodPP9_hierhead", calls, none)
     call.leave(levelOffset, call.reg(a0) << 4);
 nextLevel:
     call.leave(v0, call.reg(v1) + call.reg(levelOffset));
-    f[0] = call.read<uint32_t>(call.reg(v0));
+    f[0] = std::bit_cast<uint32_t>(as<hierlod>(call.reg(v0) - 0x24)->levelRangeSq);
     bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
     if (!bozo::fcond(ctx))
     {
@@ -6099,7 +6135,7 @@ nextLevel:
     }
     call.leave(v1, call.read<uint32_t>(call.reg(next)));
     call.leave(v0, 0xfffc0000);
-    call.leave(a1, call.read<uint32_t>(call.reg(v1)));
+    call.leave(a1, as<hierhead>(call.reg(v1))->word);
     call.leave64(v0, call.reg64(a1) & call.reg64(v0));
     call.leave(a0, 0x510000);
     if (call.reg64(v0) == 0)
@@ -6118,7 +6154,7 @@ nextLevel:
     call.write<uint64_t>(call.reg(a0) + 0x28, call.reg64(v0));
     call.leave(v1, call.read<uint32_t>(call.reg(next)));
 noHighBits:
-    call.leave(v1, call.read<uint32_t>(call.reg(v1)));
+    call.leave(v1, as<hierhead>(call.reg(v1))->word);
     call.leave(v0, 0x30000);
     call.leave64(v0, call.reg64(v0) | 0xff80ull);
     call.leave64(v0, call.reg64(v1) & call.reg64(v0));
@@ -6138,7 +6174,7 @@ noHighBits:
 takeLevel:
     call.leave(a0, call.reg(node) + call.reg(levelOffset));
     call.leave(v0, 1);
-    call.leave(v1, call.read<uint32_t>(call.reg(a0) + 0x28));
+    call.leave(v1, as<hierlod>(call.reg(a0))->levelHead);
     call.write<uint32_t>(call.reg(next), call.reg(v1));
     goto end;
 skipLevel:

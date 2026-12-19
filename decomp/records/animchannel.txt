@@ -1,0 +1,6 @@
+# animchannel: a heap record (the disc's data, reached through pointers): its accesses typed by hand (tools/tmb_decomp_records.py typed). Size: as far as its fields reach.
+instances 0 1c 0
+0 int16_t keyCount key count (low halfword); read as a word for the after-end mode in bits 20..23 (+2 bits 0..3 the before-start mode)
+4 uint16_t outputIndex index into the output block's values
+8 float firstKeyTime keys from +8, animkey 0x14 bytes each
+18 float firstKeyValue key 0's value (+8 + 0x10); read at +0x18 + 0x14 * n for key n

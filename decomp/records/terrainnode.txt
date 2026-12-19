@@ -1,0 +1,8 @@
+# terrainnode: a heap record (the disc's data, reached through pointers): its accesses typed by hand (tools/tmb_decomp_records.py typed). Size: as far as its fields reach.
+instances 0 c0 0
+4 uint32_t childCount children count (dbsTraverse opcode 13)
+1c float transX terraincontext matrix translation x (context = node + 0x10)
+2c float transY translation y
+3c float transZ translation z
+90 uint32_t cells height cells (TerrainCell, 8 bytes each) = terraincontext +0x80
+bc uint32_t firstChild first child pointer (array from +0xbc, cursor +0xc0; count +4)

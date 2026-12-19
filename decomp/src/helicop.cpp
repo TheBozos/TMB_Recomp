@@ -1,5 +1,7 @@
 // TMB decompilation: helicop, the helicopter. Written by hand from the lifted routines; the rest stays lifted.
 #include "symbols.h"
+#include "records/hierhead.h"
+using tmb::decomp::records::hierhead;
 #include "records/TheGame.h"
 using tmb::decomp::records::TheGame;
 #include "records/Helicopter.h"
@@ -404,7 +406,7 @@ TMB_ROUTINE(0x138178, "AddHeliEpNode__11HelicoptersP9_hierhead", calls, none)
         return;
     }
     {
-        const uint32_t word = call.read<uint32_t>(call.reg(a1));
+        const uint32_t word = as<hierhead>(call.reg(a1))->word;
         call.leave(a2, word);
         const uint32_t type = word & 0xfffc0000u;
         call.leave(v1, type);
@@ -1633,9 +1635,9 @@ added:
         call.leave(v0, (call.reg(v0) & 0x7ff) << 7);
         call.leave(a2, call.read<uint32_t>(object));
         call.leave(a0, sdata->game);
-        const uint32_t word = (call.read<uint32_t>(call.reg(a2)) & 0xfffc007fu) | call.reg(v0);
+        const uint32_t word = (as<hierhead>(call.reg(a2))->word & 0xfffc007fu) | call.reg(v0);
         call.leave(v1, word);
-        call.write<uint32_t>(call.reg(a2), word);
+        as<hierhead>(call.reg(a2))->word = word;
         call.leave(a1, as<Helicopter>(call.reg(s1))->model + 0x10);
         if (call.callGuest(8, kFodderLock, kLocked))
             return;
@@ -1645,7 +1647,7 @@ locked:
         const uint32_t heli = call.reg(s1);
         call.leave(v1, call.read<uint32_t>(call.reg(s0)));
         call.leave(a0, 0x271e);
-        call.leave(v0, call.read<uint32_t>(call.reg(v1)));
+        call.leave(v0, as<hierhead>(call.reg(v1))->word);
         const uint32_t type = call.reg(v0) >> 18;
         call.leave(v1, type);
         call.leave(v0, 0x271f);

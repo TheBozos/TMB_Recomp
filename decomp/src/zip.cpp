@@ -1,6 +1,9 @@
 // TMB decompilation: zip, the straight-line routines (first written by tools/tmb_decomp_simple.py from the
 // lifted ones: reads and writes by name, the registers the original leaves at the end).
 #include "symbols.h"
+#include "records/huft.h"
+using tmb::decomp::as;
+using tmb::decomp::records::huft;
 #include "smalldata.h"
 #include <bit>
 using tmb::decomp::sdata;
@@ -469,7 +472,7 @@ resume1ff328:
     call.leave64(v0, call.reg64(v0) & call.reg64(a3));
     call.leave(v0, call.reg(v0) << 3);
     call.leave(s4, call.reg(v1) + call.reg(v0));
-    call.leave(s0, call.read<uint8_t>(call.reg(s4)));
+    call.leave(s0, as<huft>(call.reg(s4))->e);
     call.leave(v0, call.reg64(s0) < 0x11ull);
     if (call.reg64(v0) != 0)
     {
@@ -515,11 +518,11 @@ resume1ff3b4:
     call.leave64(v0, call.reg64(s3) << 32);
     call.leave64(v0, static_cast<uint64_t>(static_cast<int64_t>(call.reg64(v0)) >> 32));
     call.leave(a0, call.read<uint16_t>(call.reg(v1)));
-    call.leave(a1, call.read<uint32_t>(call.reg(s4) + 4));
+    call.leave(a1, as<huft>(call.reg(s4))->v);
     call.leave64(v0, call.reg64(v0) & call.reg64(a0));
     call.leave(v0, call.reg(v0) << 3);
     call.leave(s4, call.reg(a1) + call.reg(v0));
-    call.leave(s0, call.read<uint8_t>(call.reg(s4)));
+    call.leave(s0, as<huft>(call.reg(s4))->e);
     call.leave(v0, call.reg64(s0) < 0x11ull);
     if (call.reg64(v0) == 0)
     {
@@ -618,7 +621,7 @@ resume1ff4d0:
     call.leave64(v0, call.reg64(v0) & call.reg64(v1));
     call.leave(v0, call.reg(v0) << 3);
     call.leave(s4, call.reg(a0) + call.reg(v0));
-    call.leave(s0, call.read<uint8_t>(call.reg(s4)));
+    call.leave(s0, as<huft>(call.reg(s4))->e);
     call.leave(v0, call.reg64(s0) < 0x11ull);
     if (call.reg64(v0) != 0)
     {
@@ -667,11 +670,11 @@ resume1ff564:
     call.leave64(v0, call.reg64(s3) << 32);
     call.leave64(v0, static_cast<uint64_t>(static_cast<int64_t>(call.reg64(v0)) >> 32));
     call.leave(a0, call.read<uint16_t>(call.reg(v1)));
-    call.leave(a1, call.read<uint32_t>(call.reg(s4) + 4));
+    call.leave(a1, as<huft>(call.reg(s4))->v);
     call.leave64(v0, call.reg64(v0) & call.reg64(a0));
     call.leave(v0, call.reg(v0) << 3);
     call.leave(s4, call.reg(a1) + call.reg(v0));
-    call.leave(s0, call.read<uint8_t>(call.reg(s4)));
+    call.leave(s0, as<huft>(call.reg(s4))->e);
     call.leave(v0, call.reg64(s0) < 0x11ull);
     if (call.reg64(v0) == 0)
     {
@@ -841,7 +844,7 @@ TMB_ROUTINE(0x1ff728, "zipFreeHuffmanTable__FP4huft", calls, none)
     call.leave(s0, call.reg(s0) - 0x8);
 nextBlock:
     call.move(a0, s0);
-    call.leave(s0, call.read<uint32_t>(call.reg(s0) + 4));
+    call.leave(s0, as<huft>(call.reg(s0))->v);
     if (call.callGuest(8, kFree, kAfterFree)) return;
 afterFree:
     {
@@ -1413,7 +1416,7 @@ resume1ffc54:
     call.leave(v0, call.reg(t0) + 8);
     call.leave(a2, call.sp() + 0xb0);
     call.write<uint32_t>(call.reg(v1), call.reg(v0));
-    call.write<uint32_t>(call.reg(t0) + 4, 0);
+    as<huft>(call.reg(t0))->v = 0;
     call.leave(v1, call.reg(a2) + call.reg(s1));
     call.leave(t0, call.reg(t0) + 4);
     call.write<uint32_t>(call.sp() + 0x5cc, call.reg(t0));

@@ -1,0 +1,4 @@
+# TexFileEntry: a heap record (the disc's data, reached through pointers): its accesses typed by hand (tools/tmb_decomp_records.py typed). Size: as far as its fields reach.
+instances 0 10 0
+8 uint32_t bytes block i's bytes; base is texfile + 8*i so the fields sit at +8/+0xc; invented name
+c uint32_t size block i's size

@@ -1,6 +1,25 @@
 // TMB decompilation: hierc, the straight-line routines (first written by tools/tmb_decomp_simple.py from the
 // lifted ones: reads and writes by name, the registers the original leaves at the end).
 #include "symbols.h"
+#include "records/HierLight.h"
+#include "records/HierParticleEmitter.h"
+#include "records/animCharInstance.h"
+#include "records/animationOutputBlock.h"
+#include "records/animtransform.h"
+#include "records/hierctrl.h"
+#include "records/hiergroup.h"
+#include "records/hierscale.h"
+#include "records/hierswitch.h"
+using tmb::decomp::as;
+using tmb::decomp::records::HierLight;
+using tmb::decomp::records::HierParticleEmitter;
+using tmb::decomp::records::animCharInstance;
+using tmb::decomp::records::animationOutputBlock;
+using tmb::decomp::records::animtransform;
+using tmb::decomp::records::hierctrl;
+using tmb::decomp::records::hiergroup;
+using tmb::decomp::records::hierscale;
+using tmb::decomp::records::hierswitch;
 #include "smalldata.h"
 #include <bit>
 using tmb::decomp::sdata;
@@ -83,14 +102,14 @@ TMB_ROUTINE(0x1d4ff8, "hierSetSwitch__FP11_hierswitchi", leaf, none)
     call.leave(3, 6); // v1
     if (call.reg64(4) == 0)
         return;
-    call.leave(2, call.read<uint32_t>(sw) & 0x3f);
+    call.leave(2, as<hierswitch>(sw)->word & 0x3f);
     if (call.reg(2) != 6)
         return;
-    const uint8_t children = call.read<uint8_t>(sw + 0xb);
+    const uint8_t children = as<hierswitch>(sw)->childCount;
     const bool inRange = static_cast<int64_t>(call.reg64(5)) < children;
     call.leave(2, inRange);
     if (inRange)
-        call.write<uint8_t>(sw + 8, static_cast<uint8_t>(call.arg(1)));
+        as<hierswitch>(sw)->selected = static_cast<uint8_t>(call.arg(1));
 }
 
 // hierRegisterLocator(unsigned int, int)
@@ -549,7 +568,7 @@ gotTrans:
         return;
 added:
     call.move(a0, s0);
-    call.leave(a1, (call.read<uint32_t>(call.reg(s3)) >> 7) & 0x7ff);
+    call.leave(a1, (as<hiergroup>(call.reg(s3))->word >> 7) & 0x7ff);
     if (call.callGuest(8, kSetBurningMan, kDone))
         return;
 done:
@@ -1021,7 +1040,7 @@ TMB_ROUTINE(0x1d4498, "hierParticleNode", calls, none)
         call.leave64(s4, kMade);
         call.move(s3, a1);
         call.move(s1, a0);
-        call.leave64(v1, call.read<uint64_t>(call.reg(s1) + 0x58));
+        call.leave64(v1, as<HierParticleEmitter>(call.reg(s1))->flags);
         call.leave64(v0, call.reg64(v1) & call.reg64(s4));
         call.move(s2, a2);
         if (call.reg64(v0) == 0)
@@ -1135,7 +1154,7 @@ TMB_ROUTINE(0x1d4210, "hierLightNode", calls, none)
         call.leave64(v1, kLight);
         call.move(s3, a2);
         call.move(s1, a0);
-        call.leave64(v0, call.read<uint64_t>(call.reg(s1)) & kLight);
+        call.leave64(v0, as<HierLight>(call.reg(s1))->flags & kLight);
         call.move(s2, a1);
         if (call.reg64(v0) != kLight)
             return close();
@@ -1182,7 +1201,7 @@ TMB_ROUTINE(0x1d4210, "hierLightNode", calls, none)
         [[fallthrough]];
     case kDirection:
     {
-        const uint64_t flags = call.read<uint64_t>(call.reg(s1));
+        const uint64_t flags = as<HierLight>(call.reg(s1))->flags;
         call.leave64(v1, flags);
         call.leave64(v0, flags & kNoFacing);
         call.leave(a0, sdata->lensFlareListPtr);
@@ -1215,7 +1234,7 @@ TMB_ROUTINE(0x1d4210, "hierLightNode", calls, none)
         f[0] ^= 0x80000000u;
         call.leave(a0, sdata->lensFlareListPtr);
         call.write<uint32_t>(call.reg(a0) + 0x18, f[0]);
-        f[0] = call.read<uint32_t>(call.reg(s1) + 0x3c);
+        f[0] = std::bit_cast<uint32_t>(as<HierLight>(call.reg(s1))->facingBias);
         call.write<uint32_t>(call.reg(a0) + 0x1c, f[0]);
         break;
     default:
@@ -1224,14 +1243,14 @@ TMB_ROUTINE(0x1d4210, "hierLightNode", calls, none)
     // The rest of the flare.
     const uint32_t node = call.reg(s1), flare = call.reg(a0);
     call.write<uint32_t>(flare + 0x10, 0);
-    f[0] = call.read<uint32_t>(node + 0x30);
+    f[0] = std::bit_cast<uint32_t>(as<HierLight>(node)->colorR);
     call.write<uint32_t>(flare + 0x20, f[0]);
-    f[1] = call.read<uint32_t>(node + 0x34);
+    f[1] = std::bit_cast<uint32_t>(as<HierLight>(node)->colorG);
     call.write<uint32_t>(flare + 0x24, f[1]);
-    f[0] = call.read<uint32_t>(node + 0x38);
+    f[0] = std::bit_cast<uint32_t>(as<HierLight>(node)->colorB);
     call.write<uint32_t>(flare + 0x28, f[0]);
-    const uint64_t flags = call.read<uint64_t>(node);
-    f[0] = call.read<uint32_t>(node + 8);
+    const uint64_t flags = as<HierLight>(node)->flags;
+    f[0] = std::bit_cast<uint32_t>(as<HierLight>(node)->flareSize);
     call.leave64(v0, static_cast<uint64_t>(static_cast<int64_t>(flags << 25) >> 32) & 0x7ff);
     call.write<uint32_t>(flare + 0x2c, f[0]);
     call.write<uint32_t>(flare + 0xc, call.reg(v0));
@@ -1293,11 +1312,11 @@ TMB_ROUTINE(0x1d3ec8, "hierAnimTransNode", calls, v0)
     case kChecked:
     {
         const uint32_t node = call.reg(s1);
-        call.leave(a0, static_cast<uint32_t>(static_cast<int16_t>(call.read<uint16_t>(node + 0x10))));
+        call.leave(a0, static_cast<uint32_t>(static_cast<int16_t>(std::bit_cast<uint16_t>(as<animtransform>(node)->weightChannel))));
         call.leave(v0, 0xffffffff);
         if (call.reg64(a0) != call.reg64(v0))
         {
-            call.leave(v1, call.read<uint32_t>(call.reg(s0)));
+            call.leave(v1, as<animationOutputBlock>(call.reg(s0))->values);
             call.leave(v0, (call.reg(a0) << 2) + call.reg(v1));
             f[1] = call.read<uint32_t>(call.reg(v0));
         }
@@ -1315,7 +1334,7 @@ TMB_ROUTINE(0x1d3ec8, "hierAnimTransNode", calls, v0)
             return close();
         }
         call.leave(v0, call.read<uint32_t>(node + 0xc4) << 6);
-        call.leave(a0, call.read<uint32_t>(call.reg(s2) + 0xc));
+        call.leave(a0, as<animCharInstance>(call.reg(s2))->matrices);
         call.leave(v1, call.read<uint16_t>(node + 0xc0));
         call.leave(s2, call.reg(a0) + call.reg(v0));
         if (call.reg64(v1) == 0)
@@ -1330,16 +1349,16 @@ TMB_ROUTINE(0x1d3ec8, "hierAnimTransNode", calls, v0)
             call.leave(v1, static_cast<uint32_t>(index) << 2);
             if (index < 0)
                 continue;
-            call.leave(v0, call.read<uint32_t>(call.reg(s0)));
+            call.leave(v0, as<animationOutputBlock>(call.reg(s0))->values);
             call.leave(v1, call.reg(v1) + call.reg(v0));
             f[0] = call.read<uint32_t>(call.reg(v1));
             call.write<uint32_t>(node + k.value, f[0]);
         }
-        f[2] = call.read<uint32_t>(node + 0x20);
+        f[2] = std::bit_cast<uint32_t>(as<animtransform>(node)->angle0);
         call.move(a0, s2);
-        f[1] = call.read<uint32_t>(node + 0x24);
+        f[1] = std::bit_cast<uint32_t>(as<animtransform>(node)->angle1);
         call.move(a1, sp);
-        f[0] = call.read<uint32_t>(node + 0x28);
+        f[0] = std::bit_cast<uint32_t>(as<animtransform>(node)->angle2);
         f[2] ^= 0x80000000u;
         f[1] ^= 0x80000000u;
         f[0] ^= 0x80000000u;
@@ -1352,7 +1371,7 @@ TMB_ROUTINE(0x1d3ec8, "hierAnimTransNode", calls, v0)
     }
     case kRotated:
     {
-        const uint64_t flags = call.read<uint64_t>(call.reg(s1) + 0xc0);
+        const uint64_t flags = as<animtransform>(call.reg(s1))->flags;
         call.leave64(v1, flags);
         call.leave(s0, call.sp() + 0x10);
         if (flags & kPreMultiply)
@@ -1868,7 +1887,7 @@ afterMulVec:
     call.move(a1, point);
     f[2] = call.read<uint32_t>(call.sp() + 0x68);
     f[1] = bozo::fadd(ctx, f[1], f[4]);
-    call.leave(a0, call.read<uint32_t>(call.reg(v0)));
+    call.leave(a0, as<hierctrl>(call.reg(v0) - 0x10)->bspTrees);
     call.leave(a3, call.sp() + 0x20);
     f[0] = bozo::fadd(ctx, f[0], f[2]);
     call.write<uint32_t>(call.sp() + 0x50, f[3]);
@@ -1890,7 +1909,7 @@ afterBspVecTest:
 pointTest:
     call.move(a1, point);
     call.leave(v0, call.reg(trees) + call.reg(v0));
-    call.leave(a0, call.read<uint32_t>(call.reg(v0)));
+    call.leave(a0, as<hierctrl>(call.reg(v0) - 0x10)->bspTrees);
     if (call.callGuest(8, kBspPointTest, kAfterBspPointTest)) return;
 afterBspPointTest:
     call.leave64(v0, call.reg64(v0) ^ 0x200ull);
@@ -1915,10 +1934,10 @@ pick:
         call.leave(a0, call.read<uint32_t>(call.reg(node) + 8));
         goto setNext;
     }
-    call.leave(a0, call.read<uint32_t>(call.reg(node) + 4));
+    call.leave(a0, as<hierctrl>(call.reg(node))->passNext);
     goto setNext;
 failed:
-    call.leave(a0, call.read<uint32_t>(call.reg(node) + 8));
+    call.leave(a0, as<hierctrl>(call.reg(node))->failNext);
 setNext:
     if (call.reg64(a0) != 0)
     {
@@ -2697,26 +2716,26 @@ TMB_ROUTINE(0x1d45c8, "hierScaleNode", calls, none)
     if (call.callGuest(8, kMathfUnitMatrix, kUnit)) return;
 unit:
     call.leave(nextDepth, call.reg(depth) + 1);
-    f[2] = call.read<uint32_t>(call.reg(node) + 0x20);
+    f[2] = std::bit_cast<uint32_t>(as<hierscale>(call.reg(node))->scaleX);
     call.leave(s0, call.sp() + 0x40);
-    f[1] = call.read<uint32_t>(call.reg(node) + 0x24);
+    f[1] = std::bit_cast<uint32_t>(as<hierscale>(call.reg(node))->scaleY);
     call.move(a0, s0);
-    f[0] = call.read<uint32_t>(call.reg(node) + 0x28);
+    f[0] = std::bit_cast<uint32_t>(as<hierscale>(call.reg(node))->scaleZ);
     call.write<uint32_t>(call.sp(), f[2]);
     call.write<uint32_t>(call.sp() + 0x14, f[1]);
     call.write<uint32_t>(call.sp() + 0x28, f[0]);
     if (call.callGuest(8, kVu0GetEoAsm, kHaveEo)) return;
 haveEo:
-    f[8] = call.read<uint32_t>(call.reg(node) + 0x20);
+    f[8] = std::bit_cast<uint32_t>(as<hierscale>(call.reg(node))->scaleX);
     call.move(a0, s0);
-    f[6] = call.read<uint32_t>(call.reg(node) + 0x24);
-    f[7] = call.read<uint32_t>(call.reg(node) + 0x28);
+    f[6] = std::bit_cast<uint32_t>(as<hierscale>(call.reg(node))->scaleY);
+    f[7] = std::bit_cast<uint32_t>(as<hierscale>(call.reg(node))->scaleZ);
     f[8] = bozo::fdiv(ctx, f[20], f[8]);
     f[6] = bozo::fdiv(ctx, f[20], f[6]);
-    f[3] = call.read<uint32_t>(call.reg(node) + 0x10);
+    f[3] = std::bit_cast<uint32_t>(as<hierscale>(call.reg(node))->offsetX);
     f[7] = bozo::fdiv(ctx, f[20], f[7]);
-    f[4] = call.read<uint32_t>(call.reg(node) + 0x14);
-    f[5] = call.read<uint32_t>(call.reg(node) + 0x18);
+    f[4] = std::bit_cast<uint32_t>(as<hierscale>(call.reg(node))->offsetY);
+    f[5] = std::bit_cast<uint32_t>(as<hierscale>(call.reg(node))->offsetZ);
     f[2] = call.read<uint32_t>(call.sp() + 0x40);
     f[0] = call.read<uint32_t>(call.sp() + 0x44);
     f[1] = call.read<uint32_t>(call.sp() + 0x48);
@@ -2744,7 +2763,7 @@ modelScaled:
     call.move(a1, nextDepth);
     if (call.callGuest(8, kHierPutMatStackAsm, kModelStored)) return;
 modelStored:
-    call.leave(v0, call.read<uint32_t>(call.reg(node) + 0xc));
+    call.leave(v0, as<hierscale>(call.reg(node))->keepViews);
     if (call.reg64(v0) == 0)
         goto scaleViews;
     call.move(a0, depth);
@@ -2801,10 +2820,10 @@ fov1Normalised:
     call.move(a1, nextDepth);
     if (call.callGuest(8, kHierPutFov1MatAsm, kFov1Stored)) return;
 fov1Stored:
-    f[0] = call.read<uint32_t>(call.reg(node) + 0x28);
+    f[0] = std::bit_cast<uint32_t>(as<hierscale>(call.reg(node))->scaleZ);
     call.move(a0, depth);
-    f[1] = call.read<uint32_t>(call.reg(node) + 0x20);
-    f[2] = call.read<uint32_t>(call.reg(node) + 0x24);
+    f[1] = std::bit_cast<uint32_t>(as<hierscale>(call.reg(node))->scaleX);
+    f[2] = std::bit_cast<uint32_t>(as<hierscale>(call.reg(node))->scaleY);
     f[0] = bozo::fdiv(ctx, f[20], f[0]);
     f[1] = bozo::fdiv(ctx, f[20], f[1]);
     f[2] = bozo::fdiv(ctx, f[20], f[2]);

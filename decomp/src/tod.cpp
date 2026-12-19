@@ -1,6 +1,11 @@
 // TMB decompilation: tod, the straight-line routines (first written by tools/tmb_decomp_simple.py from the
 // lifted ones: reads and writes by name, the registers the original leaves at the end).
 #include "symbols.h"
+#include "records/HierHeadRef.h"
+#include "records/hierhead.h"
+using tmb::decomp::as;
+using tmb::decomp::records::HierHeadRef;
+using tmb::decomp::records::hierhead;
 #include "smalldata.h"
 #include <bit>
 using tmb::decomp::sdata;
@@ -584,7 +589,7 @@ TMB_ROUTINE(0x1f8468, "todSetSkyEntry__FP9_hierhead", calls, none)
         if (!room)
             return checkFound();
         const uint32_t sky = call.reg(a0);
-        call.leave(a1, call.read<uint32_t>(sky));
+        call.leave(a1, as<hierhead>(sky)->word);
         call.leave(v0, call.reg(a1) & 0x3f);
         if (call.reg64(v0) != call.reg64(v1))
             return checkFound();
@@ -607,9 +612,9 @@ TMB_ROUTINE(0x1f8468, "todSetSkyEntry__FP9_hierhead", calls, none)
     for (;;)
     {
         call.leave(v0, call.reg(t1) + call.reg(v0));
-        const uint32_t child = call.read<uint32_t>(call.reg(v0));
+        const uint32_t child = as<HierHeadRef>(call.reg(v0))->head;
         call.leave(a1, child);
-        call.leave(v1, call.read<uint32_t>(child) & 0x3f);
+        call.leave(v1, as<hierhead>(child)->word & 0x3f);
         if (call.reg64(v1) == 0)
         {
             const bool first = static_cast<int32_t>(call.reg(a2)) < 3;

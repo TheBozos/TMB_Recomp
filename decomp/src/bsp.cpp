@@ -1,6 +1,10 @@
 // TMB decompilation: bsp, the binary space partition trees the collision code walks. Written by hand from the lifted
 // routines; the rest of the file (bspVecTestIn's recursion, the plane tests) stays lifted.
 #include "symbols.h"
+#include "records/hierbsp.h"
+#include <bit>
+using tmb::decomp::as;
+using tmb::decomp::records::hierbsp;
 #include "smalldata.h"
 using tmb::decomp::sdata;
 #include "tmb/decomp/routine.h"
@@ -306,10 +310,10 @@ pickSide:
         goto backSide;
     }
     call.leave(v0, call.read<uint16_t>((call.reg(node) + 0xc)));
-    call.leave(a0, call.read<uint32_t>(call.reg(node)));
+    call.leave(a0, as<hierbsp>(call.reg(node))->front);
     goto sameSide;
 backSide:
-    call.leave(a0, call.read<uint32_t>(call.reg(node) + 4));
+    call.leave(a0, as<hierbsp>(call.reg(node))->back);
 sameSide:
     f[1] = bozo::fmul(ctx, f[3], f[2]);
     f[0] = 0;
@@ -386,10 +390,10 @@ nearTraced:
         goto farIsFront;
     }
     call.leave(v0, call.read<uint16_t>((call.reg(node) + 0xe)));
-    call.leave(a0, call.read<uint32_t>(call.reg(node) + 4));
+    call.leave(a0, as<hierbsp>(call.reg(node))->back);
     goto farSide;
 farIsFront:
-    call.leave(a0, call.read<uint32_t>(call.reg(node)));
+    call.leave(a0, as<hierbsp>(call.reg(node))->front);
 farSide:
     call.leave(s2, call.read<uint16_t>((call.reg(result) + 0x2e)));
     if (call.reg64(a0) != 0)
@@ -437,14 +441,14 @@ hit:
     call.leave64(v0, call.read<uint64_t>(call.sp() + 0x18));
     call.write<uint16_t>(call.reg(result) + 0x2c, call.reg(s2));
     call.write<uint64_t>(call.reg(result) + 8, call.reg64(v0));
-    f[0] = call.read<uint32_t>(call.reg(node) + 0x10);
-    call.leave(a0, call.read<uint32_t>(call.reg(node) + 8));
+    f[0] = std::bit_cast<uint32_t>(as<hierbsp>(call.reg(node))->planeX);
+    call.leave(a0, as<hierbsp>(call.reg(node))->pointTree);
     call.write<uint32_t>(call.reg(result) + 0x10, f[0]);
-    f[1] = call.read<uint32_t>(call.reg(node) + 0x14);
+    f[1] = std::bit_cast<uint32_t>(as<hierbsp>(call.reg(node))->planeY);
     call.write<uint32_t>(call.reg(result) + 0x14, f[1]);
-    f[0] = call.read<uint32_t>(call.reg(node) + 0x18);
+    f[0] = std::bit_cast<uint32_t>(as<hierbsp>(call.reg(node))->planeZ);
     call.write<uint32_t>(call.reg(result) + 0x18, f[0]);
-    f[1] = call.read<uint32_t>(call.reg(node) + 0x1c);
+    f[1] = std::bit_cast<uint32_t>(as<hierbsp>(call.reg(node))->planeD);
     call.write<uint32_t>(call.reg(result) + 0x20, f[1]);
     f[0] = call.read<uint32_t>(call.sp() + 4);
     call.write<uint32_t>(call.reg(result) + 0x24, f[0]);

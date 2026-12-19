@@ -1,6 +1,8 @@
 // TMB decompilation: pickup, the straight-line routines (first written by tools/tmb_decomp_simple.py from the
 // lifted ones: reads and writes by name, the registers the original leaves at the end).
 #include "symbols.h"
+#include "records/hierhead.h"
+using tmb::decomp::records::hierhead;
 #include "records/TheGame.h"
 using tmb::decomp::records::TheGame;
 #include "records/Vehicle.h"
@@ -58,7 +60,7 @@ TMB_ROUTINE(0x1559a0, "AddPickupsByTypeEntry__7Pickupsi", leaf, v0)
 TMB_ROUTINE(0x156498, "pickupGetPickupsWeaponType__7PickupsP3_cs", leaf, v0)
 {
     const int32_t value = call.read<int32_t>(call.arg(1));
-    const int32_t value2 = call.read<int32_t>(value);
+    const int32_t value2 = std::bit_cast<int32_t>(as<hierhead>(value)->word);
     const bool isLess = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int32_t>((static_cast<uint32_t>(value2) >> 18) - 0x1388u))) < 0x12ull;
     if (static_cast<int32_t>(static_cast<uint32_t>(isLess)) == 0)
     {
@@ -3287,7 +3289,7 @@ take:
     call.leave(v1, call.reg(v1) - 0x38a8);
     // PICKUP_WEAPON_MAPPING;
     call.leave(a1, sdata->hitPickups);
-    call.leave(v0, call.read<uint32_t>(call.reg(a0)));
+    call.leave(v0, as<hierhead>(call.reg(a0))->word);
     call.leave(v0, call.reg(v0) >> 18);
     call.leave(s7, call.reg(v0) - 0x1388);
     call.leave(s2, call.reg(s7) << 2);

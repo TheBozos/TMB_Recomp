@@ -1,6 +1,10 @@
 // TMB decompilation: game, the straight-line routines (first written by tools/tmb_decomp_simple.py from the
 // lifted ones: reads and writes by name, the registers the original leaves at the end).
 #include "symbols.h"
+#include "records/hiercollisiontrigger.h"
+#include "records/hierhead.h"
+using tmb::decomp::records::hiercollisiontrigger;
+using tmb::decomp::records::hierhead;
 #include "records/ShellInfo.h"
 using tmb::decomp::records::ShellInfo;
 #include "records/AiRecord.h"
@@ -2748,7 +2752,7 @@ TMB_ROUTINE(0x130bc0, "VehicleParse__7TheGameP9_hierhead", calls, none)
         call.leave(v0, 0x200);
         call.move(s7, a0);
         call.move(s5, a1);
-        call.leave(v1, call.read<uint32_t>(call.reg(s5)));
+        call.leave(v1, as<hierhead>(call.reg(s5))->word);
         call.leave(s1, call.reg(v1) >> 18);
         const bool boss = call.reg64(s1) == call.reg64(v0);
         call.leave(s6, 0);
@@ -2876,24 +2880,24 @@ namespace
         call.leave(t0, call.read<uint32_t>(call.reg(s3)));
         call.leave(v1, 0x3ffff);
         call.leave(a2, call.reg(s2) << 18);
-        call.leave(v0, call.read<uint32_t>(call.reg(t0)));
+        call.leave(v0, as<hierhead>(call.reg(t0))->word);
         call.leave64(a3, 0xfffffffffffc007full);
         call.move(a0, s3);
         call.leave64(v0, call.reg64(v0) & call.reg64(v1));
         call.leave(a1, a1Value);
         call.leave64(v0, call.reg64(v0) | call.reg64(a2));
-        call.write<uint32_t>(call.reg(t0), call.reg(v0));
+        as<hierhead>(call.reg(t0))->word = call.reg(v0);
         call.leave(v1, as<TheGame>(call.reg(base) - 0x1b0000)->vehicleCount);
         call.leave(t0, call.read<uint32_t>(call.reg(s3)));
         call.leave(v1, call.reg(v1) << 2);
         call.leave(v1, call.reg(s4) + call.reg(v1));
-        call.leave(a2, call.read<uint32_t>(call.reg(t0)));
+        call.leave(a2, as<hierhead>(call.reg(t0))->word);
         call.leave(v0, call.read<uint32_t>(call.reg(v1)));
         call.leave64(a2, call.reg64(a2) & call.reg64(a3));
         call.leave64(v0, call.reg64(v0) & 0x7ff);
         call.leave(v0, call.reg(v0) << 7);
         call.leave64(a2, call.reg64(a2) | call.reg64(v0));
-        call.write<uint32_t>(call.reg(t0), call.reg(a2));
+        as<hierhead>(call.reg(t0))->word = call.reg(a2);
     }
 }
 
@@ -8262,11 +8266,11 @@ nodeFlags:
     }
     call.leave(s0, call.sp() + call.reg(s4));
     call.leave(a0, call.read<uint32_t>(call.reg(s0)));
-    call.leave(v0, call.read<uint32_t>(call.reg(a0) + 4));
+    call.leave(v0, as<hiercollisiontrigger>(call.reg(a0))->flags);
     call.leave64(v0, call.reg64(v0) & 0x4ull);
     if (call.reg64(v0) == 0)
     {
-        call.leave(v0, call.read<uint32_t>(call.reg(a0) + 4));
+        call.leave(v0, as<hiercollisiontrigger>(call.reg(a0))->flags);
         goto checkRain;
     }
     call.leave(a0, call.read<uint32_t>(call.reg(s1) + 0x20c0));
@@ -8298,7 +8302,7 @@ checkPlayerFlag:
             goto volumes;
     }
     call.leave(a0, call.read<uint32_t>(call.reg(v0)));
-    call.leave(v1, call.read<uint32_t>(call.reg(a0) + 4));
+    call.leave(v1, as<hiercollisiontrigger>(call.reg(a0))->flags);
     call.leave64(v1, call.reg64(v1) & 0x1ull);
     {
         const bool c = call.reg64(v1) == 0;
@@ -8314,7 +8318,7 @@ volumes:
     call.move(a1, s4);
     call.leave(v0, call.sp() + call.reg(a1));
     call.leave(v1, call.read<uint32_t>(call.reg(v0)));
-    call.leave(a0, call.read<uint32_t>(call.reg(v1) + 0xc));
+    call.leave(a0, as<hiercollisiontrigger>(call.reg(v1))->volumeCount);
     call.leave(s3, 0);
     if (static_cast<int64_t>(call.reg64(a0)) <= 0)
         goto noVolumes;
@@ -8325,8 +8329,8 @@ volume:
     call.leave(v0, call.read<uint32_t>(call.reg(s0)));
     call.leave(a0, 0x1b);
     call.leave(v0, call.reg(v0) + call.reg(s2));
-    call.leave(a1, call.read<uint32_t>(call.reg(v0) + 0x10));
-    call.leave(v1, call.read<uint32_t>(call.reg(a1)));
+    call.leave(a1, as<hiercollisiontrigger>(call.reg(v0))->volumes);
+    call.leave(v1, as<hierhead>(call.reg(a1))->word);
     call.leave64(v1, call.reg64(v1) & 0x3full);
     call.leave(v0, call.reg64(v1) < 0x1cull);
     if (call.reg64(v1) == call.reg64(a0))
@@ -8481,7 +8485,7 @@ nextVolume:
     call.leave(s3, call.reg(s3) + 1);
     call.leave(v0, call.sp() + call.reg(a1));
     call.leave(a0, call.read<uint32_t>(call.reg(v0)));
-    call.leave(v1, call.read<uint32_t>(call.reg(a0) + 0xc));
+    call.leave(v1, as<hiercollisiontrigger>(call.reg(a0))->volumeCount);
     call.leave(v1, static_cast<int64_t>(call.reg64(s3)) < static_cast<int64_t>(call.reg64(v1)));
     call.leave(s0, call.sp() + call.reg(a1));
     if (call.reg64(v1) != 0)

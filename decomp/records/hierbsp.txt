@@ -1,0 +1,9 @@
+# hierbsp: a heap record (the disc's data, reached through pointers): its accesses typed by hand (tools/tmb_decomp_records.py typed). Size: as far as its fields reach.
+instances 0 20 0
+0 uint32_t front front child _hierbsp* (0: leaf, contents +0xc)
+4 uint32_t back back child _hierbsp* (0: leaf, contents +0xe)
+8 uint32_t pointTree _hierbsp* for bspPointTest at the crossing
+10 float planeX plane normal x
+14 float planeY plane normal y
+18 float planeZ plane normal z
+1c float planeD plane distance

@@ -1,6 +1,8 @@
 // TMB decompilation: healthstand, the straight-line routines (first written by tools/tmb_decomp_simple.py from the
 // lifted ones: reads and writes by name, the registers the original leaves at the end).
 #include "symbols.h"
+#include "records/hierhead.h"
+using tmb::decomp::records::hierhead;
 #include "records/TheGame.h"
 using tmb::decomp::as;
 using tmb::decomp::records::TheGame;
@@ -331,7 +333,7 @@ TMB_ROUTINE(0x1372d0, "addStand__12HealthStandsP9_hierheadP8_fvectorPA3_f", call
         call.open64(0x60, {{s4, 0x40}, {s3, 0x30}, {ra, 0x50}, {s2, 0x20}, {s1, 0x10}, {s0, 0}});
         call.move(s4, a3);
         call.move(s3, a1);
-        const uint32_t index = (call.read<uint32_t>(call.reg(s3)) >> 7) & 0x7ff;
+        const uint32_t index = (as<hierhead>(call.reg(s3))->word >> 7) & 0x7ff;
         call.leave(v0, index);
         call.leave(v1, index < 4);
         call.move(a1, a2);
@@ -365,8 +367,8 @@ TMB_ROUTINE(0x1372d0, "addStand__12HealthStandsP9_hierheadP8_fvectorPA3_f", call
             return;
         [[fallthrough]];
     case kPrimed:
-        call.leave(v0, call.read<uint32_t>(call.reg(s3)) & 0x7f);
-        call.write<uint32_t>(call.reg(s3), call.reg(v0));
+        call.leave(v0, as<hierhead>(call.reg(s3))->word & 0x7f);
+        as<hierhead>(call.reg(s3))->word = call.reg(v0);
         [[fallthrough]];
     case kEnd:
         finish();

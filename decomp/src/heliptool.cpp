@@ -1,5 +1,9 @@
 // TMB decompilation: heliptool. Written by hand from the lifted routines; the rest stays lifted.
 #include "symbols.h"
+#include "records/HeliPointFile.h"
+#include "records/HeliPointGrid.h"
+using tmb::decomp::records::HeliPointFile;
+using tmb::decomp::records::HeliPointGrid;
 #include "records/TheGame.h"
 using tmb::decomp::records::TheGame;
 #include "records/Helicopter.h"
@@ -98,7 +102,7 @@ checkVersion:
     call.leave64(v1, call.reg64(v1) | 0x9c20ull);
     call.leave(a0, 0x1020000);
     call.leave(a1, 0x900000);
-    call.leave(a1, call.read<uint32_t>(call.reg(a1)));
+    call.leave(a1, as<HeliPointFile>(call.reg(a1))->version);
     call.leave64(a0, call.reg64(a0) | 0x2001ull);
     call.leave(s4, call.reg(v0) + call.reg(v1));
     if (call.reg64(a1) == call.reg64(a0))
@@ -129,10 +133,10 @@ readPoints:
     call.move(a2, v0);
     if (call.callGuest(8, kMemcpy21d008, kAfterCopyPoints)) return;
 afterCopyPoints:
-    call.leave(s1, call.read<uint8_t>(call.reg(s0)));
+    call.leave(s1, as<HeliPointGrid>(call.reg(s0))->width);
     call.move(a0, s5);
     call.leave(s0, call.reg(s0) + 1);
-    call.leave(s2, call.read<uint8_t>(call.reg(s0)));
+    call.leave(s2, as<HeliPointGrid>(call.reg(s0) - 0x1)->height);
     call.move(a2, s1);
     call.leave(s0, call.reg(s0) + 1);
     call.move(a1, s0);

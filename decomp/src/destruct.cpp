@@ -1,6 +1,12 @@
 // TMB decompilation: destruct, the straight-line routines (first written by tools/tmb_decomp_simple.py from the
 // lifted ones: reads and writes by name, the registers the original leaves at the end).
 #include "symbols.h"
+#include "records/DestructNode.h"
+#include "records/DestructStage.h"
+#include "records/hierhead.h"
+using tmb::decomp::records::DestructNode;
+using tmb::decomp::records::DestructStage;
+using tmb::decomp::records::hierhead;
 #include "records/TheGame.h"
 using tmb::decomp::records::TheGame;
 #include "records/Vehicle.h"
@@ -721,11 +727,11 @@ checkFound:
     call.leave(a0, 0x14);
     if (call.reg64(v0) == 0)
         goto notReached;
-    call.write<uint8_t>(call.reg(s2) + 8, call.reg(s0));
+    as<DestructNode>(call.reg(s2))->stage = call.reg(s0);
     call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(s0), call.reg(a0)));
     call.leave(v1, call.reg(v1) + 0xc);
     call.leave(s0, call.reg(s2) + call.reg(v1));
-    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 8));
+    call.leave(v0, as<DestructStage>(call.reg(s0))->flags);
     call.leave64(v0, call.reg64(v0) & 0x2ull);
     call.move(a0, sp);
     if (call.reg64(v0) == 0)
@@ -742,13 +748,13 @@ afterAnimationGetHandle:
     call.leave(a1, 0);
     if (call.callGuest(8, kAnimationStart, kAfterAnimationStart)) return;
 afterAnimationStart:
-    call.leave(t0, call.read<uint32_t>(call.reg(s0) + 0x10));
+    call.leave(t0, as<DestructStage>(call.reg(s0))->node);
     if (call.reg64(t0) == 0)
     {
         call.leave(t0, 0);
         goto effectId;
     }
-    call.leave(v0, call.read<uint32_t>(call.reg(t0)));
+    call.leave(v0, as<hierhead>(call.reg(t0))->word);
     call.leave(v1, 0xfffc0000);
     call.leave64(v0, call.reg64(v0) & call.reg64(v1));
     call.leave(v1, 0x68280000);
@@ -774,7 +780,7 @@ effect:
     if (call.callGuest(8, kDoEffect, kAfterDoEffect)) return;
 afterDoEffect:
     call.write<uint32_t>(call.reg(s3) + 4, call.reg(s1));
-    call.write<uint8_t>(call.reg(s2) + 8, call.reg(s0));
+    as<DestructNode>(call.reg(s2))->stage = call.reg(s0);
     goto partDone;
 notReached:
     call.leave(v0, static_cast<int64_t>(call.reg64(s0)) < static_cast<int64_t>(call.reg64(a1)));
@@ -783,7 +789,7 @@ notReached:
         call.leave(v0, call.read<uint32_t>(call.reg(s3) + 4));
         goto checkHealth;
     }
-    call.write<uint8_t>(call.reg(s2) + 8, call.reg(s0));
+    as<DestructNode>(call.reg(s2))->stage = call.reg(s0);
     goto partDone;
 checkHealth:
     call.leave(a0, call.read<uint32_t>(call.sp() + 0x24));
@@ -791,12 +797,12 @@ checkHealth:
         goto partDone;
     call.write<uint32_t>(call.reg(a0) + 0x18, call.reg(s7));
 partDone:
-    call.leave(v0, call.read<uint32_t>(call.reg(s2) + 4));
+    call.leave(v0, as<DestructNode>(call.reg(s2))->nextPart);
     call.write<uint32_t>(call.sp() + 0x28, 0);
     if (call.reg64(v0) == 0)
         goto lastPart;
     call.move(s2, v0);
-    call.leave(v0, call.read<uint32_t>(call.reg(s2)));
+    call.leave(v0, as<DestructNode>(call.reg(s2))->word);
     call.leave64(v0, call.reg64(v0) & 0x3full);
     call.leave64(v0, call.reg64(v0) ^ 0x1full);
     if (call.reg64(v0) != 0)
@@ -1066,7 +1072,7 @@ TMB_ROUTINE(0x1212d0, "AddDestruct__13DestructiblesiP9_hierheadP8_fvectorPA3_f",
     call.move(s0, a1);
     if (call.reg64(v0) == 0)
         goto done;
-    call.leave(v0, call.read<uint32_t>(call.reg(s4)));
+    call.leave(v0, as<hierhead>(call.reg(s4))->word);
     call.leave(v1, 0x1f);
     call.leave64(v0, call.reg64(v0) & 0x3full);
     if (call.reg64(v0) == call.reg64(v1))
@@ -1092,7 +1098,7 @@ checkIgnored:
     if (call.callGuest(8, kInteractivesAdd, kAfterInteractivesAdd)) return;
 afterInteractivesAdd:
     call.leave64(s3, call.reg64(s3) | 0x8000ull);
-    call.leave(a2, call.read<uint32_t>(call.reg(s4)));
+    call.leave(a2, as<hierhead>(call.reg(s4))->word);
     call.leave(v1, 0xfffc0000);
     call.leave64(v1, call.reg64(v1) | 0x7full);
     call.leave64(v0, call.reg64(v0) & 0x7ffull);
@@ -1100,7 +1106,7 @@ afterInteractivesAdd:
     call.leave(v0, call.reg(v0) << 7);
     call.leave64(a2, call.reg64(a2) | call.reg64(v0));
     call.move(a1, s5);
-    call.write<uint32_t>(call.reg(s4), call.reg(a2));
+    as<hierhead>(call.reg(s4))->word = call.reg(a2);
     call.move(a0, sp);
     call.leave(a2, call.reg(a2) >> 7);
     call.leave(v1, call.read<uint32_t>(call.reg(s1) + 0x3d54));
@@ -2004,11 +2010,11 @@ storeHealth:
     call.leave(v1, call.reg(v1) << 6);
     call.leave(v1, call.reg(s6) + call.reg(v1));
     call.write<uint32_t>(call.reg(v1) + 8, call.reg(s1));
-    call.leave(v0, call.read<uint32_t>(call.reg(s4)));
+    call.leave(v0, as<hierhead>(call.reg(s4))->word);
     call.leave64(v0, call.reg64(v0) & 0x3full);
     if (call.reg64(v0) == call.reg64(a0))
     {
-        call.write<uint16_t>(call.reg(s4) + 0xa, call.reg(s1));
+        as<DestructNode>(call.reg(s4))->damagePerStage = call.reg(s1);
         goto count;
     }
 count:

@@ -1,6 +1,8 @@
 // TMB decompilation: ai, the straight-line routines (first written by tools/tmb_decomp_simple.py from the
 // lifted ones: reads and writes by name, the registers the original leaves at the end).
 #include "symbols.h"
+#include "records/hierhead.h"
+using tmb::decomp::records::hierhead;
 #include "records/AiRecord.h"
 #include "records/TheGame.h"
 using tmb::decomp::records::TheGame;
@@ -2416,7 +2418,7 @@ TMB_ROUTINE(0x103f88, "aiNeedThisPickup__7VehicleP3_cs", calls, none)
     {
         call.leave64(a0, 0xfffffffffffc0000ull);
         call.leave(a1, 0x4e400000);
-        call.leave(v0, call.read<uint32_t>(call.reg(v1)));
+        call.leave(v0, as<hierhead>(call.reg(v1))->word);
         call.leave64(v0, call.reg64(v0) & call.reg64(a0));
         if (call.reg64(v0) == call.reg64(a1))
         {

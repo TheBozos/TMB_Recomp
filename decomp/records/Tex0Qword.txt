@@ -1,0 +1,4 @@
+# Tex0Qword: a heap record (the disc's data, reached through pointers): its accesses typed by hand (tools/tmb_decomp_records.py typed). Size: as far as its fields reach.
+instances 0 28 0
+0 uint32_t tex0 TEX0 low word in the VU1 packet; halfword 0 its base pointer; invented name
+20 uint64_t mipTbp MIPTBP1 doubleword of mip bases

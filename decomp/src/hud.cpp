@@ -1,6 +1,12 @@
 // TMB decompilation: hud, the straight-line routines (first written by tools/tmb_decomp_simple.py from the
 // lifted ones: reads and writes by name, the registers the original leaves at the end).
 #include "symbols.h"
+#include "records/Vu1ObjData.h"
+#include "records/hierhead.h"
+#include "records/hierswitch.h"
+using tmb::decomp::records::Vu1ObjData;
+using tmb::decomp::records::hierhead;
+using tmb::decomp::records::hierswitch;
 #include "records/ShellInfo.h"
 using tmb::decomp::records::ShellInfo;
 #include "records/TheGame.h"
@@ -37,13 +43,13 @@ TMB_ROUTINE(0x13d8e8, "InitForReplay__3Hud", leaf, v0)
 TMB_ROUTINE(0x140278, "ResetDBElements__3Hud", leaf, v0)
 {
     const int32_t value = call.read<int32_t>(call.arg(0) + 0x99cu);
-    call.write<int8_t>(value + 0x8u, 1);
+    as<hierswitch>(value)->selected = std::bit_cast<uint8_t>(static_cast<int8_t>(1));
     const int32_t value2 = call.read<int32_t>(call.arg(0) + 0x9a0u);
-    call.write<int8_t>(value2 + 0x8u, 1);
+    as<hierswitch>(value2)->selected = std::bit_cast<uint8_t>(static_cast<int8_t>(1));
     const int32_t value3 = call.read<int32_t>(call.arg(0) + 0x9a4u);
-    call.write<int8_t>(value3 + 0x8u, 1);
+    as<hierswitch>(value3)->selected = std::bit_cast<uint8_t>(static_cast<int8_t>(1));
     const int32_t value4 = call.read<int32_t>(call.arg(0) + 0x9a8u);
-    call.write<int8_t>(value4 + 0x8u, 1);
+    as<hierswitch>(value4)->selected = std::bit_cast<uint8_t>(static_cast<int8_t>(1));
     call.ret(value3);
 
     // The registers the original leaves.
@@ -272,8 +278,8 @@ TMB_ROUTINE(0x13c088, "updateEnergyAndTurbo__3Hud", calls, none)
         call.leave(v0, vector);
         f[0] = bozo::fsub(ctx, f[0], f[1]);
         f[1] = bozo::fsub(ctx, f[2], f[0]);
-        call.write<uint32_t>(vector + 0x18, f[1]);
-        call.write<uint32_t>(vector, f[1]);
+        as<Vu1ObjData>(vector - 0x20)->barX1 = std::bit_cast<float>(static_cast<uint32_t>(f[1]));
+        as<Vu1ObjData>(vector - 0x20)->barX0 = std::bit_cast<float>(static_cast<uint32_t>(f[1]));
     };
     switch (call.from)
     {
@@ -415,7 +421,7 @@ TMB_ROUTINE(0x13c4d0, "updateMachineGunOverheat__3Hud", calls, none)
         if (static_cast<int64_t>(call.reg64(v0)) <= 0)
         {
             call.leave(v0, as<Hud>(call.reg(s1))->overheatElement);
-            call.write<uint8_t>(call.reg(v0) + 8, 0);
+            as<hierswitch>(call.reg(v0))->selected = 0;
             return finish();
         }
         if (call.callGuest(8, kGetCurTics, kNow))
@@ -1156,8 +1162,8 @@ L_13c21c:
     bozo::fcompare(ctx, bozo::ps2f::lt(f[2], f[20]));
     call.leave(v0, call.reg(v0) + 0x20);
     f[1] = bozo::fsub(ctx, f[1], f[0]);
-    call.write<uint32_t>(call.reg(v0) + 0x20, f[1]);
-    call.write<uint32_t>(call.reg(v0) + 0x8, f[1]);
+    as<Vu1ObjData>(call.reg(v0) - 0x20)->healthBarX1 = std::bit_cast<float>(static_cast<uint32_t>(f[1]));
+    as<Vu1ObjData>(call.reg(v0) - 0x20)->healthBarX0 = std::bit_cast<float>(static_cast<uint32_t>(f[1]));
     if (!bozo::fcond(ctx))
         goto L_13c268;
     call.leave(v0, as<Hud>(call.reg(s0))->healthBar);
@@ -1305,8 +1311,8 @@ L_13c3e4:
     bozo::fcompare(ctx, bozo::ps2f::lt(f[2], f[20]));
     call.leave(v0, call.reg(v0) + 0x20);
     f[1] = bozo::fsub(ctx, f[1], f[0]);
-    call.write<uint32_t>(call.reg(v0) + 0x18, f[1]);
-    call.write<uint32_t>(call.reg(v0), f[1]);
+    as<Vu1ObjData>(call.reg(v0) - 0x20)->barX1 = std::bit_cast<float>(static_cast<uint32_t>(f[1]));
+    as<Vu1ObjData>(call.reg(v0) - 0x20)->barX0 = std::bit_cast<float>(static_cast<uint32_t>(f[1]));
     if (!bozo::fcond(ctx))
         goto L_13c430;
     call.leave(v0, as<Hud>(call.reg(s0))->enemyHealthBar);
@@ -1976,7 +1982,7 @@ comparedUpTo5495:
     }
     call.leave(v0, std::bit_cast<uint32_t>(as<Hud>(call.reg(s1))->radarArrowLeft));
 showArrow:
-    call.write<uint8_t>(call.reg(v0) + 8, 0);
+    as<hierswitch>(call.reg(v0))->selected = 0;
     call.leave(a2, as<Hud>(call.reg(s1))->blipCount);
 placed:
     call.leave(v0, 2);
@@ -2225,7 +2231,7 @@ TMB_ROUTINE(0x13c5f0, "updateWeaponDisplay__3Hud", calls, none)
     call.leave(a0, as<Hud>(call.reg(t3))->weaponDisplay);
     call.leave(v0, call.read<uint8_t>((call.reg(t3) + 0x7fc)));
     call.leave(t4, as<Vehicle>(call.reg(v1))->launcherWeapon);
-    call.write<uint8_t>(call.reg(a0) + 8, call.reg(v0));
+    as<hierswitch>(call.reg(a0))->selected = call.reg(v0);
     call.leave(v1, as<Hud>(call.reg(t3))->weaponListMode);
     if (call.reg64(v1) != call.reg64(a1))
     {
@@ -2507,16 +2513,16 @@ hideIcon:
     call.leave(v0, call.read<uint32_t>(call.reg(t0)));
     call.leave(t1, call.reg(t1) - 0x1);
     call.leave(t0, call.reg(t0) + 4);
-    call.write<uint8_t>(call.reg(v0) + 8, 0);
+    as<hierswitch>(call.reg(v0))->selected = 0;
     if (static_cast<int64_t>(call.reg64(t1)) >= 0)
     {
         if (call.checkpoint(32, kHideIcon)) return;
         goto hideIcon;
     }
     call.leave(v0, as<Hud>(call.reg(t3))->weaponIconTens);
-    call.write<uint8_t>(call.reg(v0) + 8, 0);
+    as<hierswitch>(call.reg(v0))->selected = 0;
     call.leave(v1, as<Hud>(call.reg(t3))->weaponIconOnes);
-    call.write<uint8_t>(call.reg(v1) + 8, 0);
+    as<hierswitch>(call.reg(v1))->selected = 0;
     if (call.reg64(t4) == 0)
         goto findNext;
     call.move(a0, a1);
@@ -2528,9 +2534,9 @@ hideIcon:
     if (call.reg64(v1) != 0)
         goto checkWeapon5;
     call.leave(v0, as<Hud>(call.reg(t3))->weaponIconTens);
-    call.write<uint8_t>(call.reg(v0) + 8, call.reg(t2));
+    as<hierswitch>(call.reg(v0))->selected = call.reg(t2);
     call.leave(v1, as<Hud>(call.reg(t3))->weaponIconOnes);
-    call.write<uint8_t>(call.reg(v1) + 8, call.reg(a2));
+    as<hierswitch>(call.reg(v1))->selected = call.reg(a2);
     call.leave(v0, 4);
 checkWeapon5:
     {
@@ -2604,7 +2610,7 @@ showPlainIcon:
     call.leave(a0, 2);
     call.leave(v0, call.reg(t5) + call.reg(v0));
     call.leave(v1, call.read<uint32_t>(call.reg(v0)));
-    call.write<uint8_t>(call.reg(v1) + 8, call.reg(a0));
+    as<hierswitch>(call.reg(v1))->selected = call.reg(a0);
 findNext:
     call.move(a0, a1);
 wrapNext:
@@ -2730,7 +2736,7 @@ showPreviousPlain:
     call.leave(a0, 1);
     call.leave(v0, call.reg(t5) + call.reg(v0));
     call.leave(v1, call.read<uint32_t>(call.reg(v0)));
-    call.write<uint8_t>(call.reg(v1) + 8, call.reg(a0));
+    as<hierswitch>(call.reg(v1))->selected = call.reg(a0);
 previousShown:
     call.leave(a2, as<Hud>(call.reg(t3))->vehicle);
 nextCount:
@@ -2782,7 +2788,7 @@ showNextPlain:
     call.leave(v0, call.reg(v0) << 2);
     call.leave(v0, call.reg(t5) + call.reg(v0));
     call.leave(v1, call.read<uint32_t>(call.reg(v0)));
-    call.write<uint8_t>(call.reg(v1) + 8, call.reg(a0));
+    as<hierswitch>(call.reg(v1))->selected = call.reg(a0);
 done:
     call.leave64(s5, call.read<uint64_t>(call.sp() + 0x50));
 doneSkip:
@@ -4084,11 +4090,11 @@ notEights:
         if (c)
             goto ones;
     }
-    call.write<uint8_t>(call.reg(v0) + 8, 0);
+    as<hierswitch>(call.reg(v0))->selected = 0;
     call.leave(v1, as<Hud>(call.reg(s0))->enemiesCounter4to7);
-    call.write<uint8_t>(call.reg(v1) + 8, call.reg(s1));
+    as<hierswitch>(call.reg(v1))->selected = call.reg(s1);
     call.leave(v0, as<Hud>(call.reg(s0))->enemiesCounter8to9);
-    call.write<uint8_t>(call.reg(v0) + 8, 0);
+    as<hierswitch>(call.reg(v0))->selected = 0;
     call.leave(a0, as<Hud>(call.reg(s0))->lastEnemiesLeft);
     call.leave(v0, static_cast<int64_t>(call.reg64(a0)) < 8);
     {
@@ -5050,7 +5056,7 @@ element2018:
     call.write<uint32_t>(call.reg(v1) + 0x46c8, call.reg(s1));
     goto done;
 healthBar:
-    call.leave(v0, call.read<uint32_t>(call.reg(s1)));
+    call.leave(v0, as<hierhead>(call.reg(s1))->word);
     call.leave(v1, 6);
     call.leave64(v0, call.reg64(v0) & 0x3full);
     call.leave(a0, 0xa00);
@@ -5078,9 +5084,9 @@ healthNotKind6:
     call.leave(v0, call.reg(v0) + call.reg(a1));
     call.leave(v0, call.reg(v0) + call.reg(v1));
     as<Hud>(call.reg(v0) + 0x3e50)->healthBar = call.reg(s1);
-    f[0] = call.read<uint32_t>(call.reg(a0) + 8);
+    f[0] = std::bit_cast<uint32_t>(as<Vu1ObjData>(call.reg(a0) - 0x20)->healthBarX0);
     as<Hud>(call.reg(v0) + 0x3e50)->healthBarPos = f[0];
-    f[1] = call.read<uint32_t>(call.reg(a0) + 0x14);
+    f[1] = std::bit_cast<uint32_t>(as<Vu1ObjData>(call.reg(a0) - 0x20)->healthBarLeftX);
     f[0] = bozo::fsub(ctx, f[0], f[1]);
     as<Hud>(call.reg(v0) + 0x3e50)->healthBarLength = f[0];
     goto done;
@@ -5090,7 +5096,7 @@ healthWrong:
     call.tailGuest(0x21d1c8);
     return;
 turboBar:
-    call.leave(v0, call.read<uint32_t>(call.reg(s1)));
+    call.leave(v0, as<hierhead>(call.reg(s1))->word);
     call.leave(v1, 6);
     call.leave64(v0, call.reg64(v0) & 0x3full);
     call.leave(a0, 0xa00);
@@ -5118,9 +5124,9 @@ turboNotKind6:
     call.leave(v0, call.reg(v0) + call.reg(a1));
     call.leave(v0, call.reg(v0) + call.reg(v1));
     as<Hud>(call.reg(v0) + 0x3e50)->turboBar = call.reg(s1);
-    f[0] = call.read<uint32_t>(call.reg(a0));
+    f[0] = std::bit_cast<uint32_t>(as<Vu1ObjData>(call.reg(a0) - 0x20)->barX0);
     as<Hud>(call.reg(v0) + 0x3e50)->turboBarRight = f[0];
-    f[1] = call.read<uint32_t>(call.reg(a0) + 0xc);
+    f[1] = std::bit_cast<uint32_t>(as<Vu1ObjData>(call.reg(a0) - 0x20)->barLeftX);
     f[0] = bozo::fsub(ctx, f[0], f[1]);
     as<Hud>(call.reg(v0) + 0x3e50)->turboBarWidth = f[0];
     goto done;
@@ -5130,7 +5136,7 @@ turboWrong:
     call.tailGuest(0x21d1c8);
     return;
 energyBar:
-    call.leave(v0, call.read<uint32_t>(call.reg(s1)));
+    call.leave(v0, as<hierhead>(call.reg(s1))->word);
     call.leave(v1, 6);
     call.leave64(v0, call.reg64(v0) & 0x3full);
     call.leave(a0, 0xa00);
@@ -5158,9 +5164,9 @@ energyNotKind6:
     call.leave(v0, call.reg(v0) + call.reg(a1));
     call.leave(v0, call.reg(v0) + call.reg(v1));
     as<Hud>(call.reg(v0) + 0x3e50)->energyBar = call.reg(s1);
-    f[0] = call.read<uint32_t>(call.reg(a0));
+    f[0] = std::bit_cast<uint32_t>(as<Vu1ObjData>(call.reg(a0) - 0x20)->barX0);
     as<Hud>(call.reg(v0) + 0x3e50)->energyBarRight = f[0];
-    f[1] = call.read<uint32_t>(call.reg(a0) + 0xc);
+    f[1] = std::bit_cast<uint32_t>(as<Vu1ObjData>(call.reg(a0) - 0x20)->barLeftX);
     f[0] = bozo::fsub(ctx, f[0], f[1]);
     as<Hud>(call.reg(v0) + 0x3e50)->energyBarWidth = f[0];
     goto done;
@@ -5170,7 +5176,7 @@ energyWrong:
     call.tailGuest(0x21d1c8);
     return;
 enemyHealthBar:
-    call.leave(v0, call.read<uint32_t>(call.reg(s1)));
+    call.leave(v0, as<hierhead>(call.reg(s1))->word);
     call.leave(v1, 6);
     call.leave64(v0, call.reg64(v0) & 0x3full);
     call.leave(a0, 0xa00);
@@ -5198,9 +5204,9 @@ enemyNotKind6:
     call.leave(v0, call.reg(v0) + call.reg(a1));
     call.leave(v0, call.reg(v0) + call.reg(v1));
     as<Hud>(call.reg(v0) + 0x3e50)->enemyHealthBar = call.reg(s1);
-    f[0] = call.read<uint32_t>(call.reg(a0));
+    f[0] = std::bit_cast<uint32_t>(as<Vu1ObjData>(call.reg(a0) - 0x20)->barX0);
     as<Hud>(call.reg(v0) + 0x3e50)->enemyHealthBarPos = f[0];
-    f[1] = call.read<uint32_t>(call.reg(a0) + 0xc);
+    f[1] = std::bit_cast<uint32_t>(as<Vu1ObjData>(call.reg(a0) - 0x20)->barLeftX);
     f[0] = bozo::fsub(ctx, f[0], f[1]);
     as<Hud>(call.reg(v0) + 0x3e50)->enemyHealthBarLength = f[0];
     goto done;

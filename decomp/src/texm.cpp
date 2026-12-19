@@ -1,6 +1,17 @@
 // TMB decompilation: texm, the straight-line routines (first written by tools/tmb_decomp_simple.py from the
 // lifted ones: reads and writes by name, the registers the original leaves at the end).
 #include "symbols.h"
+#include "records/AllocFreeObj.h"
+#include "records/RbTreeNode.h"
+#include "records/TexFileEntry.h"
+#include "records/TexRecord.h"
+#include "records/texfile.h"
+using tmb::decomp::as;
+using tmb::decomp::records::AllocFreeObj;
+using tmb::decomp::records::RbTreeNode;
+using tmb::decomp::records::TexFileEntry;
+using tmb::decomp::records::TexRecord;
+using tmb::decomp::records::texfile;
 #include "smalldata.h"
 #include <bit>
 using tmb::decomp::sdata;
@@ -112,7 +123,7 @@ TMB_ROUTINE(0x1fa360, "texmResCheckForData__FPc", leaf, v0)
     constexpr uint64_t kMask = 0xff00ull << 32;
     const uint32_t offset = call.read<uint32_t>(call.arg(0) + 0x4) << 4;
     const uint32_t record = call.arg(0) + offset;
-    const uint64_t bits = call.read<uint64_t>(record + 0x8) & kMask;
+    const uint64_t bits = as<TexRecord>(record)->format & kMask;
     call.ret(bits != 0 ? 1 : 0);
 
     // The registers the original leaves.
@@ -247,7 +258,7 @@ TMB_ROUTINE(0x1f9f08, "texmMatchingBlkSizeInFirstFile__FUiP8_texfile", calls, v0
     {
         // v0 the block's offset (a2 * 8).
         call.leave(v0, call.reg(a1) + call.reg(v0));
-        call.leave(v1, call.read<uint32_t>(call.reg(v0)));
+        call.leave(v1, as<TexFileEntry>(call.reg(v0) - 0xc)->size);
         if (call.reg64(v1) == call.reg64(a0))
         {
             call.move(v0, a2);
@@ -574,7 +585,7 @@ bookmark:
         return;
 firstRecord:
     call.move(s6, v0);
-    call.leave(v0, call.read<uint32_t>(call.reg(s6) + 0x4) << 4);
+    call.leave(v0, as<texfile>(call.reg(s6))->recordOffset << 4);
     call.leave(t1, call.reg(s0) + 0xffffedb0u); // texAllBins
     call.leave(fp, sym::texBinE);
     sdata->texBins = call.reg(t1);
@@ -585,7 +596,7 @@ record:
     {
         // s4 the record.
         call.leave64(v1, 0x8000ull << 24);
-        const uint64_t flagged = call.read<uint64_t>(call.reg(s4) + 0x8) & (0x8000ull << 24);
+        const uint64_t flagged = as<TexRecord>(call.reg(s4))->format & (0x8000ull << 24);
         call.leave64(v0, flagged);
         if (flagged != 0)
         {
@@ -596,7 +607,7 @@ record:
         call.leave(s1, 0);
         if (call.reg64(v0) == 0)
             goto count;
-        call.leave(v0, call.read<uint32_t>(call.reg(s6)));
+        call.leave(v0, as<texfile>(call.reg(s6))->count);
         call.write<uint32_t>(call.sp(), 0);
         if (static_cast<int64_t>(call.reg64(v0)) <= 0)
             goto laidOut;
@@ -675,7 +686,7 @@ binDone:
     {
         call.move(s1, s5);
         call.write<uint32_t>(call.reg(v1), call.reg(s0));
-        call.leave(v0, call.read<uint32_t>(call.reg(s6)));
+        call.leave(v0, as<texfile>(call.reg(s6))->count);
         const bool more = static_cast<int64_t>(call.reg64(s1)) < static_cast<int64_t>(call.reg64(v0));
         call.leave(v0, more);
         call.move(a2, t1);
@@ -706,7 +717,7 @@ count:
     }
 counted:
     {
-        const uint64_t d = call.read<uint64_t>(call.reg(s4) + 0x8);
+        const uint64_t d = as<TexRecord>(call.reg(s4))->format;
         call.leave(v0, 1);
         call.leave(a0, call.read<uint16_t>(call.reg(s4) + 0x8));
         call.move(t1, s4);
@@ -720,12 +731,12 @@ counted:
             return;
     }
 setUp:
-    call.leave(v0, call.read<uint32_t>(call.reg(s4)));
+    call.leave(v0, as<TexRecord>(call.reg(s4))->length);
 nextRecord:
     {
         // v0 the record's first word.
         call.move(v1, s4);
-        call.leave(a0, call.read<uint32_t>(call.reg(v1)));
+        call.leave(a0, as<TexRecord>(call.reg(v1))->length);
         call.leave(v0, (call.reg(v0) >> 2) << 4);
         call.leave(s4, call.reg(s4) + call.reg(v0));
         if (call.reg64(a0) != 0)
@@ -946,7 +957,7 @@ notResident:
     call.leave(upload, call.reg(upload) + 0x20);
     if (call.callGuest(8, kTexmFindVramSpace, kFound)) return;
 found:
-    call.leave64(a1, call.read<uint64_t>(call.reg(upload) + 0x10));
+    call.leave64(a1, as<TexRecord>(call.reg(upload) - 0x20)->bitbltbuf);
     call.leave64(v1, call.reg64(v0) & 0x3fffull);
     call.leave(a0, 0xffffc000);
     call.leave64(a0, call.reg64(a0) << 16);
@@ -958,7 +969,7 @@ found:
     sdata->nextVramAddr = call.reg(v0);
     call.leave64(a1, call.reg64(a1) | call.reg64(v1));
     call.leave(a2, 0xffffc000);
-    call.write<uint64_t>(call.reg(upload) + 0x10, call.reg64(a1));
+    as<TexRecord>(call.reg(upload) - 0x20)->bitbltbuf = call.reg64(a1);
     call.leave64(v0, call.reg64(v0) & 0x3fffull);
     call.move(a0, pkt);
     call.leave(v1, call.read<uint32_t>(call.reg(info) + 4));
@@ -1082,7 +1093,7 @@ nextLevel:
     call.leave(upload, call.reg(upload) + 0x20);
     if (call.callGuest(8, kTexmFindVramSpace, kFound)) return;
 found:
-    call.leave64(a1, call.read<uint64_t>(call.reg(upload) + 0x10));
+    call.leave64(a1, as<TexRecord>(call.reg(upload) - 0x20)->bitbltbuf);
     call.leave64(a0, call.reg64(v0) & 0x3fffull);
     call.leave(v1, 0xffffc000);
     call.leave64(v1, call.reg64(v1) << 16);
@@ -1094,7 +1105,7 @@ found:
     sdata->nextVramAddr = call.reg(v0);
     call.leave64(a1, call.reg64(a1) | call.reg64(a0));
     call.leave(a2, 0xffffc000);
-    call.write<uint64_t>(call.reg(upload) + 0x10, call.reg64(a1));
+    as<TexRecord>(call.reg(upload) - 0x20)->bitbltbuf = call.reg64(a1);
     call.leave64(v0, call.reg64(v0) & 0x3fffull);
     call.leave(a3, 0x80000000);
     call.leave(v1, call.read<uint32_t>(call.reg(info) + 4));
@@ -1283,7 +1294,7 @@ fillBins:
     call.leave(a0, 0);
     if (call.callGuest(8, kGetTexAddr, kAfterGetTexAddr)) return;
 afterGetTexAddr:
-    call.leave(v1, call.read<uint32_t>(call.reg(s4) + 4));
+    call.leave(v1, as<texfile>(call.reg(s4))->recordOffset);
     call.leave(a0, sdata->o__tmp_0_579);
     call.leave(v1, call.reg(v1) << 4);
     sdata->texFile01_576 = call.reg(v0);
@@ -1306,7 +1317,7 @@ afterAllocRefill:
     call.move(a2, v0);
     goto initMap;
 freeNode:
-    call.leave(v0, call.read<uint32_t>(call.reg(v1)));
+    call.leave(v0, as<AllocFreeObj>(call.reg(v1))->next);
     call.move(a2, v1);
     call.write<uint32_t>(call.reg(a0) + 8, call.reg(v0));
 initMap:
@@ -1315,13 +1326,13 @@ initMap:
     call.write<uint32_t>(call.reg(s0), call.reg(a2));
     call.leave(a1, 2);
     call.write<uint8_t>(call.reg(s0) + 8, call.reg(v0));
-    call.write<uint32_t>(call.reg(a2) + 4, 0);
+    as<RbTreeNode>(call.reg(a2))->parent = 0;
     call.write<uint32_t>(call.reg(s0) + 4, 0);
     call.leave(v1, call.read<uint32_t>(call.reg(s0)));
-    call.write<uint32_t>(call.reg(a2), 0);
-    call.write<uint32_t>(call.reg(v1) + 8, call.reg(v1));
+    as<RbTreeNode>(call.reg(a2))->color = 0;
+    as<RbTreeNode>(call.reg(v1))->left = call.reg(v1);
     call.leave(v0, call.read<uint32_t>(call.reg(s0)));
-    call.write<uint32_t>(call.reg(v0) + 0xc, call.reg(v0));
+    as<RbTreeNode>(call.reg(v0))->right = call.reg(v0);
     if (call.callGuest(8, kMapAllocator, kAfterMapAllocator)) return;
 afterMapAllocator:
     call.leave(v0, 1);
@@ -1333,7 +1344,7 @@ afterAtexit:
     call.leave(v0, sdata->texFile01_576);
     if (call.reg64(s4) == call.reg64(v0))
         goto headers;
-    call.leave(v0, call.read<uint32_t>(call.reg(s4)));
+    call.leave(v0, as<texfile>(call.reg(s4))->count);
     call.leave(s3, 0);
     if (call.reg64(v0) == 0)
         goto headers;
@@ -1343,7 +1354,7 @@ afterAtexit:
 nextBlock:
     call.leave(a1, sdata->texFile01_576);
     call.leave(s0, call.reg(s6) + call.reg(s2));
-    call.leave(a0, call.read<uint32_t>(call.reg(s0)));
+    call.leave(a0, as<TexFileEntry>(call.reg(s0) - 0xc)->size);
     if (call.callGuest(8, kTexmMatchingBlkSizeInFirstFile, kAfterTexmMatchingBlkSizeInFirstFile)) return;
 afterTexmMatchingBlkSizeInFirstFile:
     call.move(a2, v0);
@@ -1355,21 +1366,21 @@ afterTexmMatchingBlkSizeInFirstFile:
             goto sharedBlock;
     }
     call.leave(a0, sdata->texFile01_576);
-    call.leave(a2, call.read<uint32_t>(call.reg(s0)));
+    call.leave(a2, as<TexFileEntry>(call.reg(s0) - 0xc)->size);
     call.leave(a1, call.sp() + call.reg(v0));
-    call.leave(v1, call.read<uint32_t>(call.reg(a0)));
+    call.leave(v1, as<texfile>(call.reg(a0))->count);
     call.leave(a3, call.reg(s5) + call.reg(s2));
     call.write<uint32_t>(call.reg(a1), call.reg(v1));
-    call.leave(v0, call.read<uint32_t>(call.reg(a0)));
+    call.leave(v0, as<texfile>(call.reg(a0))->count);
     call.leave(v0, call.reg(v0) << 3);
     call.leave(v0, call.reg(a0) + call.reg(v0));
-    call.write<uint32_t>(call.reg(v0) + 0xc, call.reg(a2));
-    call.leave(v1, call.read<uint32_t>(call.reg(a0)));
-    call.leave(a1, call.read<uint32_t>(call.reg(a3)));
+    as<TexFileEntry>(call.reg(v0))->size = call.reg(a2);
+    call.leave(v1, as<texfile>(call.reg(a0))->count);
+    call.leave(a1, as<TexFileEntry>(call.reg(a3) - 0x8)->bytes);
     call.leave(v1, call.reg(v1) << 3);
     call.leave(v1, call.reg(a0) + call.reg(v1));
-    call.write<uint32_t>(call.reg(v1) + 8, call.reg(a1));
-    call.leave(v0, call.read<uint32_t>(call.reg(a0)));
+    as<TexFileEntry>(call.reg(v1))->bytes = call.reg(a1);
+    call.leave(v0, as<texfile>(call.reg(a0))->count);
     call.leave(v0, call.reg(v0) + 1);
     goto storeBlock;
 sharedBlock:
@@ -1380,12 +1391,12 @@ sharedBlock:
     call.leave(a0, call.reg(a0) + 8);
     call.leave(a0, call.reg(a0) + call.reg(a1));
     call.leave(v1, call.reg(s5) + call.reg(s2));
-    call.leave(a1, call.read<uint32_t>(call.reg(v1)));
-    call.leave(v0, call.read<uint32_t>(call.reg(a0)));
+    call.leave(a1, as<TexFileEntry>(call.reg(v1) - 0x8)->bytes);
+    call.leave(v0, as<TexFileEntry>(call.reg(a0) - 0x8)->bytes);
     call.leave(v0, call.reg(v0) + call.reg(a1));
 storeBlock:
-    call.write<uint32_t>(call.reg(a0), call.reg(v0));
-    call.leave(v0, call.read<uint32_t>(call.reg(s4)));
+    as<TexFileEntry>(call.reg(a0) - 0x8)->bytes = call.reg(v0);
+    call.leave(v0, as<texfile>(call.reg(s4))->count);
     call.leave(s3, call.reg(s3) + 1);
     call.leave(v0, call.reg64(s3) < call.reg64(v0));
     call.leave(s2, call.reg(s3) << 3);
@@ -1411,16 +1422,16 @@ afterGetIdxOfAddr:
             goto clearDupMap;
     }
     call.move(a0, s0);
-    call.leave(a1, call.read<uint32_t>(call.reg(v0) + 4));
+    call.leave(a1, as<RbTreeNode>(call.reg(v0))->parent);
     if (call.callGuest(8, kMapErase, kAfterMapErase)) return;
 afterMapErase:
     call.leave(v0, call.read<uint32_t>(call.reg(s7) - 0x7870));
     call.write<uint32_t>(call.reg(s0) + 4, 0);
-    call.write<uint32_t>(call.reg(v0) + 8, call.reg(v0));
+    as<RbTreeNode>(call.reg(v0))->left = call.reg(v0);
     call.leave(v1, call.read<uint32_t>(call.reg(s7) - 0x7870));
-    call.write<uint32_t>(call.reg(v1) + 4, 0);
+    as<RbTreeNode>(call.reg(v1))->parent = 0;
     call.leave(v0, call.read<uint32_t>(call.reg(s7) - 0x7870));
-    call.write<uint32_t>(call.reg(v0) + 0xc, call.reg(v0));
+    as<RbTreeNode>(call.reg(v0))->right = call.reg(v0);
 clearDupMap:
     call.leave(s2, 0x4d0000);
     call.leave(s0, call.reg(s2) + 0x18e0);
@@ -1428,7 +1439,7 @@ clearDupMap:
     call.leave(v0, call.read<uint32_t>(call.reg(s0) + 4));
     if (call.reg64(v0) == 0)
     {
-        call.leave(v1, call.read<uint32_t>(call.reg(s1) + 4));
+        call.leave(v1, as<TexRecord>(call.reg(s1))->key);
         goto firstHeader;
     }
     call.leave(v0, call.read<uint32_t>(call.reg(s2) + 0x18e0));
@@ -1467,14 +1478,14 @@ afterGetMaxTexId1:
     call.move(a0, s3);
     if (call.callGuest(8, kSetMaxTexId, kAfterSetMaxTexId1)) return;
 afterSetMaxTexId1:
-    call.leave(v0, call.read<uint32_t>(call.reg(s1)));
+    call.leave(v0, as<TexRecord>(call.reg(s1))->length);
     call.leave(v0, call.reg(v0) >> 2);
     call.leave(v0, call.reg(v0) << 4);
     call.leave(s1, call.reg(s1) + call.reg(v0));
-    call.leave(v1, call.read<uint32_t>(call.reg(s1)));
+    call.leave(v1, as<TexRecord>(call.reg(s1))->length);
     if (call.reg64(v1) != 0)
     {
-        call.leave(v1, call.read<uint32_t>(call.reg(s1) + 4));
+        call.leave(v1, as<TexRecord>(call.reg(s1))->key);
         if (call.checkpoint(32, kFirstHeader)) return;
         goto firstHeader;
     }
@@ -1486,7 +1497,7 @@ laterFile:
     call.leave(v0, call.reg(s1) - call.reg(v1));
     call.leave(v0, static_cast<uint32_t>(static_cast<int32_t>(call.reg(v0)) >> 4));
     call.leave(v0, call.reg(v0) << 2);
-    call.write<uint32_t>(call.reg(v1), call.reg(v0));
+    as<TexRecord>(call.reg(v1))->length = call.reg(v0);
 laterHeader:
     call.move(a0, s0);
     if (call.callGuest(8, kGetMaxTexId, kAfterGetMaxTexId2)) return;
@@ -1507,7 +1518,7 @@ afterGetMaxTexId3:
 afterSetMaxTexId2:
     call.leave(v1, call.read<uint16_t>((call.reg(s1) + 8)));
 insertHeader:
-    call.leave(v0, call.read<uint32_t>(call.reg(s1) + 4));
+    call.leave(v0, as<TexRecord>(call.reg(s1))->key);
     call.leave(a0, call.sp() + 0x40);
     call.write<uint16_t>(call.sp() + 0x54, call.reg(v1));
     call.leave(a1, call.reg(s7) - 0x7870);
@@ -1520,7 +1531,7 @@ afterMapInsertUnique2:
     call.leave(v0, call.read<uint32_t>(call.sp() + 0x44));
     if (call.reg64(v0) != 0)
     {
-        call.leave64(a0, call.read<uint64_t>(call.reg(s1) + 8));
+        call.leave64(a0, as<TexRecord>(call.reg(s1))->format);
         goto rebase;
     }
     call.leave(a3, call.read<uint16_t>((call.reg(s1) + 8)));
@@ -1538,11 +1549,11 @@ afterDupMapInsertUnique:
     call.leave(v0, call.read<uint32_t>(call.sp() + 0x40));
     call.leave(v1, call.read<uint16_t>((call.reg(v0) + 0x14)));
     call.write<uint16_t>(call.reg(s1) + 8, call.reg(v1));
-    call.leave64(a0, call.read<uint64_t>(call.reg(s1) + 8));
+    call.leave64(a0, as<TexRecord>(call.reg(s1))->format);
 rebase:
     call.leave(v1, 0xffffffff);
     call.leave64(v1, call.reg64(v1) >> 5);
-    call.leave(a1, call.read<uint32_t>(call.reg(s1)));
+    call.leave(a1, as<TexRecord>(call.reg(s1))->length);
     call.move(a2, s1);
     call.leave64(v0, call.reg64(a0) >> 59);
     call.leave64(a0, call.reg64(a0) & call.reg64(v1));
@@ -1553,8 +1564,8 @@ rebase:
     call.leave(a1, call.reg(a1) << 4);
     call.leave64(v0, call.reg64(v0) << 59);
     call.leave64(a0, call.reg64(a0) | call.reg64(v0));
-    call.write<uint64_t>(call.reg(s1) + 8, call.reg64(a0));
-    call.leave(v0, call.read<uint32_t>(call.reg(a2)));
+    as<TexRecord>(call.reg(s1))->format = call.reg64(a0);
+    call.leave(v0, as<TexRecord>(call.reg(a2))->length);
     call.leave(s1, call.reg(s1) + call.reg(a1));
     if (call.reg64(v0) != 0)
     {
@@ -1663,7 +1674,7 @@ TMB_ROUTINE(0x1fa388, "texmResRelocate__FPc10_vramAddrs", calls, none)
     call.open64(0x90, {{s3, 0x30}, {s1, 0x10}, {s0, 0}, {ra, 0x80}, {s7, 0x70}, {s6, 0x60}, {s5, 0x50}, {s4, 0x40}, {s2, 0x20}});
     call.move(v1, a0);
     call.move(s3, a1);
-    call.leave(v0, call.read<uint32_t>(call.reg(v1) + 4));
+    call.leave(v0, as<texfile>(call.reg(v1))->recordOffset);
     call.leave(v0, call.reg(v0) << 4);
     call.leave(s0, call.reg(v1) + call.reg(v0));
     if (call.callGuest(8, kGetIdxOfResAddr, kAfterGetIdxOfResAddr)) return;
@@ -1693,7 +1704,7 @@ afterSetMaxTexId1:
     call.leave(s2, 0x40);
     call.leave(s3, static_cast<uint32_t>(static_cast<int32_t>(call.reg(v0)) >> 6));
 firstHeader:
-    call.leave64(v0, call.read<uint64_t>(call.reg(s0) + 8));
+    call.leave64(v0, as<TexRecord>(call.reg(s0))->format);
     call.leave64(v1, 0 | 0xfc00ull);
     call.leave64(v1, call.reg64(v1) << 22);
     call.leave64(a0, 0 | 0xd800ull);
@@ -1724,7 +1735,7 @@ afterGetMaxResAddr1:
     call.move(a0, s1);
     if (call.callGuest(8, kSetMaxResAddr, kAfterSetMaxResAddr2)) return;
 afterSetMaxResAddr2:
-    call.leave64(a1, call.read<uint64_t>(call.reg(s0) + 8));
+    call.leave64(a1, as<TexRecord>(call.reg(s0))->format);
     call.leave(v1, 0x3f);
     call.move(a0, s1);
     call.leave64(v0, call.reg64(a1) >> 40);
@@ -1762,7 +1773,7 @@ afterGetMaxTexAddr1:
     call.move(a0, s1);
     if (call.callGuest(8, kSetMaxTexAddr, kAfterSetMaxTexAddr2)) return;
 afterSetMaxTexAddr2:
-    call.leave64(v0, call.read<uint64_t>(call.reg(s0) + 8));
+    call.leave64(v0, as<TexRecord>(call.reg(s0))->format);
     call.leave64(v1, call.reg64(v0) >> 40);
     call.leave64(v0, call.reg64(v0) >> 44);
     call.leave64(v1, call.reg64(v1) & 0xfull);
@@ -1795,9 +1806,9 @@ afterGetMaxTexId1:
     call.move(a0, s1);
     if (call.callGuest(8, kSetMaxTexId, kAfterSetMaxTexId2)) return;
 afterSetMaxTexId2:
-    call.leave(v0, call.read<uint32_t>(call.reg(s0)));
+    call.leave(v0, as<TexRecord>(call.reg(s0))->length);
     call.move(v1, s0);
-    call.leave(v1, call.read<uint32_t>(call.reg(v1)));
+    call.leave(v1, as<TexRecord>(call.reg(v1))->length);
     call.leave(v0, call.reg(v0) >> 2);
     call.leave(v0, call.reg(v0) << 4);
     call.leave(s0, call.reg(s0) + call.reg(v0));
@@ -1828,11 +1839,11 @@ laterFile:
     call.leave(s4, static_cast<uint32_t>(static_cast<int32_t>(call.reg(v1)) >> 6));
     call.leave(v0, call.reg(v0) << 2);
     call.leave(s2, call.reg(s1) - 0x1);
-    call.write<uint32_t>(call.reg(a1), call.reg(v0));
+    as<TexRecord>(call.reg(a1))->length = call.reg(v0);
     call.leave(s6, 1);
     call.leave(s5, 0x40);
 laterHeader:
-    call.leave64(v0, call.read<uint64_t>(call.reg(s0) + 8));
+    call.leave64(v0, as<TexRecord>(call.reg(s0))->format);
     call.leave64(v1, 0 | 0xfc00ull);
     call.leave64(v1, call.reg64(v1) << 22);
     call.leave64(a0, 0 | 0xd800ull);
@@ -1942,7 +1953,7 @@ afterGetMaxTexAddr4:
     call.move(a0, s1);
     if (call.callGuest(8, kSetMaxTexAddr, kAfterSetMaxTexAddr4)) return;
 afterSetMaxTexAddr4:
-    call.leave64(v0, call.read<uint64_t>(call.reg(s0) + 8));
+    call.leave64(v0, as<TexRecord>(call.reg(s0))->format);
     call.leave64(v1, call.reg64(v0) >> 40);
     call.leave64(v0, call.reg64(v0) >> 44);
     call.leave64(v1, call.reg64(v1) & 0xfull);
@@ -1964,10 +1975,10 @@ afterGetMaxTexAddr5:
     call.leave(v1, call.reg(v1) + call.reg(v0));
     sdata->nextFileVramAddr_721 = call.reg(v1);
 laterNext:
-    call.leave(v0, call.read<uint32_t>(call.reg(s0)));
+    call.leave(v0, as<TexRecord>(call.reg(s0))->length);
 nextHeader:
     call.move(v1, s0);
-    call.leave(v1, call.read<uint32_t>(call.reg(v1)));
+    call.leave(v1, as<TexRecord>(call.reg(v1))->length);
     call.leave(v0, call.reg(v0) >> 2);
     call.leave(v0, call.reg(v0) << 4);
     call.leave(s0, call.reg(s0) + call.reg(v0));
@@ -2095,7 +2106,7 @@ clearBins:
 afterGetTexAddr:
     call.leave(s2, 0);
     call.move(s3, v0);
-    call.leave(v0, call.read<uint32_t>(call.reg(s3)));
+    call.leave(v0, as<texfile>(call.reg(s3))->count);
     tmb::decomp::lifted::ld128(call, (call.sp() + 0x90), &call.ctx->r[t0]);
     if (call.reg64(v0) == 0)
         goto sumStart;
@@ -2106,7 +2117,7 @@ countTexture:
     call.leave(a2, call.read<uint32_t>(call.sp() + 0x84));
     call.leave(s0, call.reg(s5) + call.reg(s1));
     call.move(a0, sp);
-    call.leave(a1, call.read<uint32_t>(call.reg(s0)));
+    call.leave(a1, as<TexFileEntry>(call.reg(s0) - 0xc)->size);
     tmb::decomp::lifted::st128(call, (call.sp() + 0x90), &call.ctx->r[t0]);
     if (call.callGuest(8, kTexmAlreadyGotBin, kAfterTexmAlreadyGotBin)) return;
 afterTexmAlreadyGotBin:
@@ -2125,19 +2136,19 @@ afterTexmAlreadyGotBin:
 newSize:
     call.leave(a1, call.read<uint32_t>(call.sp() + 0x88));
     call.leave(v0, call.reg(s7) << 3);
-    call.leave(a0, call.read<uint32_t>(call.reg(s0)));
+    call.leave(a0, as<TexFileEntry>(call.reg(s0) - 0xc)->size);
     call.leave(a2, call.reg(v0) + call.reg(s6));
     call.leave(v1, call.reg(a1) + call.reg(v0));
     call.leave(s7, call.reg(s7) + 1);
     call.write<uint32_t>(call.reg(v1), call.reg(a0));
     call.leave(a1, call.reg(s4) + call.reg(s1));
     call.leave(a0, call.sp() + call.reg(v0));
-    call.leave(v0, call.read<uint32_t>(call.reg(s0)));
+    call.leave(v0, as<TexFileEntry>(call.reg(s0) - 0xc)->size);
     call.write<uint32_t>(call.reg(a2) + 4, call.reg(v0));
-    call.leave(v1, call.read<uint32_t>(call.reg(a1)));
+    call.leave(v1, as<TexFileEntry>(call.reg(a1) - 0x8)->bytes);
     call.write<uint32_t>(call.reg(a0), call.reg(v1));
 nextTexture:
-    call.leave(v0, call.read<uint32_t>(call.reg(s3)));
+    call.leave(v0, as<texfile>(call.reg(s3))->count);
     call.leave(s2, call.reg(s2) + 1);
     call.leave(v0, call.reg64(s2) < call.reg64(v0));
     call.leave(s1, call.reg(s2) << 3);
@@ -2633,7 +2644,7 @@ wide:
         call.leave64(v1, call.reg64(a1));
     call.leave(s0, static_cast<uint32_t>(static_cast<int32_t>(call.reg(v1)) >> 6));
 upload:
-    call.leave64(v0, call.read<uint64_t>(call.reg(s1) + 8));
+    call.leave64(v0, as<TexRecord>(call.reg(s1))->format);
     call.leave(v1, 0x8000);
     call.leave64(v1, call.reg64(v1) << 23);
     call.leave64(v0, call.reg64(v0) & call.reg64(v1));
@@ -2786,11 +2797,11 @@ cleared:
     call.leave(a0, 0);
     if (call.callGuest(8, kGetResAddr, kGotRes)) return;
 gotRes:
-    call.leave(v1, call.read<uint32_t>(call.reg(v0) + 4));
+    call.leave(v1, as<texfile>(call.reg(v0))->recordOffset);
     call.leave(v1, call.reg(v1) << 4);
     call.leave(s0, call.reg(s0) + call.reg(v1));
 record:
-    call.leave64(a1, call.read<uint64_t>(call.reg(s0) + 8));
+    call.leave64(a1, as<TexRecord>(call.reg(s0))->format);
     call.leave64(v0, call.reg64(a1) >> 40);
     call.leave64(v0, call.reg64(v0) & 0xfull);
     call.leave(a0, call.reg(s3) << (call.reg(v0) & 31u));
@@ -2828,7 +2839,7 @@ imageSet:
     call.leave(a0, 0);
     if (call.callGuest(8, kFlushCache, kFlushed)) return;
 flushed:
-    call.leave64(v0, call.read<uint64_t>(call.reg(s0) + 8));
+    call.leave64(v0, as<TexRecord>(call.reg(s0))->format);
     call.leave(v1, 0xfc00);
     call.leave64(v1, call.reg64(v1) << 22);
     call.leave64(v0, call.reg64(v0) & call.reg64(v1));
@@ -2857,7 +2868,7 @@ uploaded:
     call.leave(a1, 0);
     if (call.callGuest(8, kSceGsSyncPath, kUploadDone)) return;
 uploadDone:
-    call.leave64(v1, call.read<uint64_t>(call.reg(s0) + 8));
+    call.leave64(v1, as<TexRecord>(call.reg(s0))->format);
     call.leave(a0, 0xfc00);
     call.leave64(a0, call.reg64(a0) << 22);
     call.leave64(v0, call.reg64(v1) & call.reg64(a0));
@@ -2959,9 +2970,9 @@ size:
     sdata->nextVramAddr = call.reg(v0);
     sdata->startVramAddr = call.reg(v0);
 nextRecord:
-    call.leave(v0, call.read<uint32_t>(call.reg(s0)));
+    call.leave(v0, as<TexRecord>(call.reg(s0))->length);
     call.move(v1, s0);
-    call.leave(a0, call.read<uint32_t>(call.reg(v1)));
+    call.leave(a0, as<TexRecord>(call.reg(v1))->length);
     call.leave(v0, call.reg(v0) >> 2);
     call.leave(v0, call.reg(v0) << 4);
     call.leave(s0, call.reg(s0) + call.reg(v0));

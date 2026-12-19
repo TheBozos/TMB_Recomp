@@ -1,5 +1,7 @@
 // TMB decompilation: susp. Written by hand from the lifted routines; the rest stays lifted.
 #include "symbols.h"
+#include "records/hierrotate.h"
+using tmb::decomp::records::hierrotate;
 #include "records/Combo.h"
 using tmb::decomp::records::Combo;
 #include "records/Vehicle.h"
@@ -1143,7 +1145,7 @@ setNode:
 storeNode:
     f[1] = call.read<uint32_t>(call.reg(s0) + 0x64);
     f[0] = bozo::fadd(ctx, f[0], f[1]);
-    call.write<uint32_t>(call.reg(v1) + 0x48, f[0]);
+    as<hierrotate>(call.reg(v1))->translationZ = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
 nextNodeTire:
     call.leave(s0, call.reg(s0) + 0xf0);
     call.leave(s3, call.reg(s3) - 0x1);

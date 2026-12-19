@@ -1,0 +1,15 @@
+# animControlNode: a heap record (the disc's data, reached through pointers): its accesses typed by hand (tools/tmb_decomp_records.py typed). Size: as far as its fields reach.
+instances 0 34 0
+0 uint32_t flags type 0x21; bits 18..31 and 7..17 copied from the animation's word by animationInitialize
+4 uint32_t animation the animation* it plays
+8 uint32_t outValues output block values (the instance's +4 or a blend buffer)
+c uint32_t outDirty output block dirty bits
+10 uint32_t outMatrices the instance's matrices (+0xc)
+14 uint32_t startField field count the time is measured from (timerGetFieldCount); while paused, the fields elapsed
+18 float baseTime time at startField
+1c float rate playback speed (negative = reverse)
+20 float playTime animationCalculatePlayTime result
+24 uint32_t pausedFields fields elapsed when paused (0 when started)
+28 uint8_t running non-zero while playing
+29 uint8_t loop loops at the ends (animationLoop)
+30 uint32_t keyCursors uint16_t* current keyframe per channel

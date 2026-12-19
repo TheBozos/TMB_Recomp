@@ -1,0 +1,4 @@
+# HighwayPointFileWay: a heap record (the disc's data, reached through pointers): its accesses typed by hand (tools/tmb_decomp_records.py typed). Size: as far as its fields reach.
+instances 0 8 0
+0 uint32_t pointCount point count (to highway +0x2444); 16-byte points follow the record's two words
+4 uint32_t word word to highway +0x2440

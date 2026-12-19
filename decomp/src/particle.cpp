@@ -2,6 +2,18 @@
 // lifted ones: reads and writes by name, the registers the original leaves at the end) and the packet builders
 // written by hand.
 #include "symbols.h"
+#include "records/HierLight.h"
+#include "records/HierParticleEmitter.h"
+#include "records/ParticleColor.h"
+#include "records/hiergroup.h"
+#include "records/hierobject.h"
+#include <bit>
+using tmb::decomp::as;
+using tmb::decomp::records::HierLight;
+using tmb::decomp::records::HierParticleEmitter;
+using tmb::decomp::records::ParticleColor;
+using tmb::decomp::records::hiergroup;
+using tmb::decomp::records::hierobject;
 #include "smalldata.h"
 using tmb::decomp::sdata;
 #include "tmb/decomp/ps2float.h"
@@ -236,7 +248,7 @@ TMB_ROUTINE(0x1e07e8, "loadColors__FPUiP13_ParticleTypePUsii", calls, none)
         }
         call.leave64(v1, 0xffffffff80808080ull);
         if (call.reg64(t4) != 0)
-            call.leave(v1, call.read<uint32_t>(call.reg(t3)));
+            call.leave(v1, as<ParticleColor>(call.reg(t3))->rgba);
         call.move(v0, t0);
         if (call.reg64(t0) == 0)
             return;
@@ -625,13 +637,13 @@ TMB_ROUTINE(0x1dfba0, "particleLensFlareAddToDeBounceList__FP9HierLight", leaf, 
                        kKeep = 0xfffffffffffc007full;
     call.move(a1, a0);
     const uint32_t light = call.reg(a1);
-    const uint64_t word = call.read<uint64_t>(light);
+    const uint64_t word = as<HierLight>(light)->flags;
     call.leave64(a0, word);
     call.leave64(v1, kListed);
     if ((word & kTest) != kListed)
     {
         call.leave64(v0, word | kIndexBits);
-        call.write<uint64_t>(light, word | kIndexBits);
+        as<HierLight>(light)->flags = word | kIndexBits;
         return;
     }
     const uint32_t count = sdata->numLightDeBounce;
@@ -1472,18 +1484,18 @@ TMB_ROUTINE(0x1dfa68, "particleParseTexture__FiP9_hierhead", calls, none)
     const uint32_t head = call.arg(1), index = call.arg(0);
     call.move(t2, a0);
     call.leave(a0, static_cast<int64_t>(call.reg64(t2)) < kColourMap);
-    call.leave(v1, call.read<uint32_t>(head));
-    call.leave(t1, call.read<uint32_t>(head + 0x20));
+    call.leave(v1, as<hiergroup>(head)->word);
+    call.leave(t1, as<hiergroup>(head)->firstChild);
     call.leave64(v0, (call.reg64(v1) & ~0x3full) | 9);
     call.leave(t0, (call.reg(v1) >> 7) & 0x7ff);
-    call.write<uint32_t>(head, call.reg(v0));
+    as<hiergroup>(head)->word = call.reg(v0);
     if (call.reg64(a0) == 0)
     {
         call.leave(v0, kColourMap);
         if (call.reg64(t2) != call.reg64(v0) || call.reg64(t0) != 0)
             return finish();
         call.leave(a1, sym::colorSequenceMap);
-        call.leave(a0, call.read<uint16_t>(call.reg(t1) + 0x50));
+        call.leave(a0, std::bit_cast<uint16_t>(as<hierobject>(call.reg(t1))->textureIds));
         if (call.callGuest(8, kDmaTagAddress, kTagged))
             return;
         call.leave(v0, sdata->colorSequenceMap + 0x70);
@@ -1494,11 +1506,11 @@ TMB_ROUTINE(0x1dfa68, "particleParseTexture__FiP9_hierhead", calls, none)
     call.leave(t4, slot);
     call.leave(a1, slot << 3);
     call.leave(t3, kTex0 + (slot << 3));
-    call.leave(a2, call.read<uint16_t>(record + 0x50));
-    call.write<uint32_t>(call.reg(t3), call.read<uint32_t>(record + 0x70));
+    call.leave(a2, std::bit_cast<uint16_t>(as<hierobject>(record)->textureIds));
+    call.write<uint32_t>(call.reg(t3), as<hierobject>(record)->tex0Lo);
     call.leave(v0, (slot << 1) + kTexId);
     call.leave(a0, kTex0 + (slot << 3));
-    call.leave(a3, call.read<uint32_t>(record + 0x74));
+    call.leave(a3, as<hierobject>(record)->tex0Hi);
     call.write<uint16_t>(call.reg(v0), static_cast<uint16_t>(call.reg(a2)));
     call.write<uint32_t>(call.reg(a0) + 4, call.reg(a3));
     call.leave(t1, index << 3);
@@ -4715,14 +4727,14 @@ TMB_ROUTINE(0x1e6980, "particleCreateModeledFx__FP8_fvectorP19HierParticleEmitte
     call.write<uint32_t>(call.sp() + 0x80, f[20]);
     call.move(s2, a1);
     f[20] = 0;
-    f[0] = call.read<uint32_t>(call.reg(s2) + 8);
+    f[0] = std::bit_cast<uint32_t>(as<HierParticleEmitter>(call.reg(s2))->scale);
     bozo::fcompare(ctx, bozo::ps2f::eq(f[0], f[20]));
     call.move(s5, a0);
     if (bozo::fcond(ctx))
         goto initFx;
     f[12] = f[0];
 initFx:
-    call.leave(a0, call.read<uint32_t>(call.reg(s2) + 4));
+    call.leave(a0, as<HierParticleEmitter>(call.reg(s2))->particleType);
     if (call.callGuest(8, kParticleInitFx, kSlotTaken)) return;
 slotTaken:
     call.move(s4, v0);
@@ -4743,7 +4755,7 @@ slotTaken:
     call.write<uint32_t>(call.reg(v1), call.reg(s2));
 listFull:
     call.leave(v1, 0x2e80);
-    f[0] = call.read<uint32_t>(call.reg(s2) + 0x38);
+    f[0] = std::bit_cast<uint32_t>(as<HierParticleEmitter>(call.reg(s2))->fxD8c);
     call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(s4), call.reg(v1)));
     call.leave(v0, 0x680000);
     call.leave(v0, call.reg(v0) + 0x7f00);
@@ -4756,7 +4768,7 @@ listFull:
         goto lifeSet;
     call.write<uint32_t>(call.reg(s1) + 0x2d8c, f[0]);
 lifeSet:
-    call.leave(v0, call.read<uint32_t>(call.reg(s2) + 0x3c));
+    call.leave(v0, as<HierParticleEmitter>(call.reg(s2))->colorCycle);
     call.leave(a1, 0xfe);
     if (call.reg64(v0) == 0)
         goto spin;
@@ -4809,12 +4821,12 @@ rateDivide:
 setRate:
     call.write<uint32_t>(call.reg(s1) + 0x2e34, call.reg(v0));
 spin:
-    f[12] = call.read<uint32_t>(call.reg(s2) + 0x40);
+    f[12] = std::bit_cast<uint32_t>(as<HierParticleEmitter>(call.reg(s2))->fxDc4);
     f[20] = 0;
     bozo::fcompare(ctx, bozo::ps2f::eq(f[12], f[20]));
     if (bozo::fcond(ctx))
     {
-        f[0] = call.read<uint32_t>(call.reg(s2) + 0x44);
+        f[0] = std::bit_cast<uint32_t>(as<HierParticleEmitter>(call.reg(s2))->fxDcc);
         goto readE44;
     }
      if (call.callGuest(8, kFptodp, kSpinDouble)) return;
@@ -4837,10 +4849,10 @@ readE44:
         goto readE48;
     }
 readE48:
-    call.leave(v0, call.read<uint32_t>(call.reg(s2) + 0x48));
+    call.leave(v0, as<HierParticleEmitter>(call.reg(s2))->fxDec);
     if (call.reg64(v0) == 0)
     {
-        f[0] = call.read<uint32_t>(call.reg(s2) + 0x4c);
+        f[0] = std::bit_cast<uint32_t>(as<HierParticleEmitter>(call.reg(s2))->fxE20);
         goto checkE4c;
     }
     call.write<uint32_t>(call.reg(s1) + 0x2dec, call.reg(v0));
@@ -4866,7 +4878,7 @@ checkE4c:
         goto checkE50;
     }
 checkE50:
-    f[0] = call.read<uint32_t>(call.reg(s2) + 0x50);
+    f[0] = std::bit_cast<uint32_t>(as<HierParticleEmitter>(call.reg(s2))->fxE24);
     bozo::fcompare(ctx, bozo::ps2f::eq(f[0], f[1]));
     if (!bozo::fcond(ctx))
     {
@@ -4874,10 +4886,10 @@ checkE50:
         goto checkE54;
     }
 checkE54:
-    call.leave(v0, call.read<uint32_t>(call.reg(s2) + 0x54));
+    call.leave(v0, as<HierParticleEmitter>(call.reg(s2))->fxE28);
     if (call.reg64(v0) == 0)
     {
-        call.leave(v0, call.read<uint32_t>(call.reg(s2) + 0x34));
+        call.leave(v0, as<HierParticleEmitter>(call.reg(s2))->count16);
         goto checkE34;
     }
     call.leave(v0, call.read<uint16_t>((call.reg(s2) + 0x54)));
@@ -4916,7 +4928,7 @@ noLife:
     call.leave64(v1, call.reg64(v1) & call.reg64(v0));
     call.write<uint32_t>(call.reg(s1) + 0x2d70, call.reg(v1));
 sizes:
-    f[0] = call.read<uint32_t>(call.reg(s2) + 0xc);
+    f[0] = std::bit_cast<uint32_t>(as<HierParticleEmitter>(call.reg(s2))->speed);
     f[3] = 0;
     bozo::fcompare(ctx, bozo::ps2f::lt(f[3], f[0]));
     if (!bozo::fcond(ctx))
@@ -4930,10 +4942,10 @@ sizes:
     f[0] = bozo::fmul(ctx, f[0], f[2]);
     f[0] = bozo::fmul(ctx, f[0], f[1]);
     call.write<uint32_t>(call.reg(s1) + 0x2d78, f[0]);
-    f[1] = call.read<uint32_t>(call.reg(s2) + 0xc);
+    f[1] = std::bit_cast<uint32_t>(as<HierParticleEmitter>(call.reg(s2))->speed);
     f[1] = bozo::fmul(ctx, f[1], f[2]);
     call.write<uint32_t>(call.reg(s1) + 0x2d7c, f[1]);
-    f[1] = call.read<uint32_t>(call.reg(s2) + 0x20);
+    f[1] = std::bit_cast<uint32_t>(as<HierParticleEmitter>(call.reg(s2))->spread);
 checkE20:
     bozo::fcompare(ctx, bozo::ps2f::lt(f[3], f[1]));
     if (!bozo::fcond(ctx))
@@ -4945,7 +4957,7 @@ checkE20:
     f[0] = call.reg(at);
     f[0] = bozo::fmul(ctx, f[1], f[0]);
     call.write<uint32_t>(call.reg(s1) + 0x2da0, f[0]);
-    f[1] = call.read<uint32_t>(call.reg(s2) + 0x2c);
+    f[1] = std::bit_cast<uint32_t>(as<HierParticleEmitter>(call.reg(s2))->rate);
 checkE2c:
     bozo::fcompare(ctx, bozo::ps2f::lt(f[3], f[1]));
     call.leave(v0, 7);
@@ -4961,7 +4973,7 @@ checkE2c:
     f[0] = bozo::fmul(ctx, f[1], f[0]);
     call.write<uint32_t>(call.reg(s1) + 0x2d88, f[0]);
 readE58:
-    call.leave64(v0, call.read<uint64_t>(call.reg(s2) + 0x58));
+    call.leave64(v0, as<HierParticleEmitter>(call.reg(s2))->flags);
 checkE58:
     call.leave64(v1, 0 | 0x8000ull);
     call.leave64(v1, call.reg64(v1) << 17);
@@ -4993,21 +5005,21 @@ startAtPos:
     call.leave64(v0, call.reg64(v0) | 0x20ull);
 orient:
     call.write<uint32_t>(call.reg(s1) + 0x2d70, call.reg(v0));
-    f[12] = call.read<uint32_t>(call.reg(s2) + 0x28);
+    f[12] = std::bit_cast<uint32_t>(as<HierParticleEmitter>(call.reg(s2))->pitch);
     call.leave(s0, call.reg(s1) + 0x2d10);
     call.write<uint32_t>(call.reg(s1) + 0x2d80, call.reg(s3));
     if (call.callGuest(8, kSinf, kSinE28)) return;
 sinE28:
-    f[12] = call.read<uint32_t>(call.reg(s2) + 0x28);
+    f[12] = std::bit_cast<uint32_t>(as<HierParticleEmitter>(call.reg(s2))->pitch);
     call.write<uint32_t>(call.sp() + 8, f[0]);
     if (call.callGuest(8, kCosf, kCosE28)) return;
 cosE28:
-    f[12] = call.read<uint32_t>(call.reg(s2) + 0x24);
+    f[12] = std::bit_cast<uint32_t>(as<HierParticleEmitter>(call.reg(s2))->heading);
     f[20] = f[0];
     if (call.callGuest(8, kSinf, kSinE24)) return;
 sinE24:
     f[0] = bozo::fmul(ctx, f[20], f[0]);
-    f[12] = call.read<uint32_t>(call.reg(s2) + 0x24);
+    f[12] = std::bit_cast<uint32_t>(as<HierParticleEmitter>(call.reg(s2))->heading);
     call.write<uint32_t>(call.sp(), f[0]);
     if (call.callGuest(8, kCosf, kCosE24)) return;
 cosE24:
@@ -5017,7 +5029,7 @@ cosE24:
     call.write<uint32_t>(call.sp() + 4, f[20]);
     if (call.callGuest(8, kUtilGenerateMatrixFromZvector, kMatrixMade)) return;
 matrixMade:
-    f[1] = call.read<uint32_t>(call.reg(s2) + 8);
+    f[1] = std::bit_cast<uint32_t>(as<HierParticleEmitter>(call.reg(s2))->scale);
     f[0] = 0;
     bozo::fcompare(ctx, bozo::ps2f::eq(f[1], f[0]));
     call.leave(at, 0x3f800000); // 1.0f

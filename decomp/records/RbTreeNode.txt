@@ -1,0 +1,7 @@
+# RbTreeNode: a heap record (the disc's data, reached through pointers): its accesses typed by hand (tools/tmb_decomp_records.py typed). Size: as far as its fields reach.
+instances 0 14 0
+0 uint32_t color node colour (header: written 0 on init)
+4 uint32_t parent parent; in the header node: the root
+8 uint32_t left left child; header: leftmost (self when empty)
+c uint32_t right right child; header: rightmost (self when empty)
+10 uint16_t key key of map<unsigned short, unsigned short> (value at +0x12)

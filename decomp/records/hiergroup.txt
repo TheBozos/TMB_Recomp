@@ -1,0 +1,8 @@
+# hiergroup: a heap record (the disc's data, reached through pointers): its accesses typed by hand (tools/tmb_decomp_records.py typed). Size: as far as its fields reach.
+instances 0 24 0
+0 uint32_t word node word (type 1); top bits 0x2c0000 (0x380000 in hdcar) mean pass without a sphere test
+4 uint32_t boundsWord non-zero replaces the traversal's bounds word (s4)
+8 uint32_t childInfo low 16 bits the child count, bit 16 the cull test, bit 18 always visible
+c float radiusSq second sphere value passed to hdSphereTest / hdHatSphereTestAsm (dummyGroup gets 100 = 10^2)
+1c float radius bounding sphere radius (centre +0x10); also the cs root's radius for the grid corners
+20 uint32_t firstChild first child hierhead*; the rest pushed from +0x24, count u16 +8

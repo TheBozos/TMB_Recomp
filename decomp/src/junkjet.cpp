@@ -1,6 +1,8 @@
 // TMB decompilation: junkjet, the straight-line routines (first written by tools/tmb_decomp_simple.py from the
 // lifted ones: reads and writes by name, the registers the original leaves at the end).
 #include "symbols.h"
+#include "records/hierhead.h"
+using tmb::decomp::records::hierhead;
 #include "records/TheGame.h"
 #include <bit>
 using tmb::decomp::as;
@@ -228,10 +230,10 @@ afterAdd:
     call.leave(a2, call.read<uint32_t>(call.reg(v1)));
     call.leave(v0, call.reg(v0) << 7);
     call.leave(a0, sdata->game);
-    call.leave(v1, call.read<uint32_t>(call.reg(a2)));
+    call.leave(v1, as<hierhead>(call.reg(a2))->word);
     call.leave64(v1, call.reg64(v1) & call.reg64(a1));
     call.leave64(v1, call.reg64(v1) | call.reg64(v0));
-    call.write<uint32_t>(call.reg(a2), call.reg(v1));
+    as<hierhead>(call.reg(a2))->word = call.reg(v1);
     call.leave(a1, as<TheGame>(call.reg(s0) - 0x1aa810)->jetCs);
     call.leave(a1, call.reg(a1) + 0x10);
     if (call.callGuest(8, kRegisterFodderLock, kAfterRegisterFodderLock)) return;

@@ -1,5 +1,9 @@
 // TMB decompilation: texa. Written by hand from the lifted routines; the rest stays lifted.
 #include "symbols.h"
+#include "records/Tex0Qword.h"
+#include <bit>
+using tmb::decomp::as;
+using tmb::decomp::records::Tex0Qword;
 #include "tmb/decomp/routine.h"
 #include "bozo/recomp.h"
 #include "tmb/decomp/lifted.h"
@@ -86,7 +90,7 @@ TMB_ROUTINE(0x1fb9f0, "texmActivateTextureAsm", calls, none)
     default:
         return;
     }
-    call.leave(t5, call.read<uint32_t>(call.reg(a1)));
+    call.leave(t5, as<Tex0Qword>(call.reg(a1))->tex0);
     if (call.reg64(a0) == 0)
         goto displayBuffer;
     call.leave(t2, 0x3f00000);
@@ -247,7 +251,7 @@ mipNext:
     call.move(v0, t1);
     {
         const uint32_t target = call.reg(ra);
-        call.write<uint64_t>(call.reg(a1) + 0x20, call.reg64(v0));
+        as<Tex0Qword>(call.reg(a1))->mipTbp = call.reg64(v0);
         if (innerDepth)
         {
             switch (target)

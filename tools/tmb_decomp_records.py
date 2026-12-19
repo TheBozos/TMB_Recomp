@@ -382,6 +382,10 @@ def apply(paths):
                 continue
             edits[f][(line, col)] = (cls, e)
             total[cls] += 1
+    write_edits(edits, total)
+
+
+def write_edits(edits, total):
     for f, es in edits.items():  # a site inside another's call (two records'): the inner one only
         for (line, col), (cls, (a, b, _)) in list(es.items()):
             if any(l2 == line and a <= a2 and b2 <= b and (a2, b2) != (a, b) for (l2, _), (_, (a2, b2, _)) in es.items()):
@@ -397,7 +401,8 @@ def apply(paths):
             classes.add(cls)
         text = '\n'.join(lines)
         for i, t in enumerate(lines):
-            if t.rstrip('\r') == '#include "symbols.h"':
+            if t.rstrip('\r') == '#include "symbols.h"' or (
+                    t.rstrip('\r') == '#include "tmb/decomp/routine.h"' and '#include "symbols.h"' not in text):
                 cr = '\r' if t.endswith('\r') else ''
                 add = ['#include "records/%s.h"' % c for c in sorted(classes) if '"records/%s.h"' % c not in text]
                 add += [c for c in ['#include <bit>', 'using tmb::decomp::as;'] if c not in text]
@@ -459,6 +464,108 @@ def rename(cls, names, paths):
     print('%s: %d fields named, %d accesses renamed' % (cls, len(renames), n))
 
 
+TYPED_BASE = re.compile(r'\((call\.reg\(\w+\)|[a-z_]\w*)(?:\s*\+\s*(0x[0-9a-f]+|\d+)u?)?\)?\s*[,)]')
+
+
+def typed(types_paths, fields_paths, paths):
+    """Records the census cannot place (the heap's: reached through pointers): each access site's type given by hand
+    (`<file> <line> <col> <Type>[+0x<k>]`), the types' fields (`<Type> <offset> <type> <name> <comment>`). Writes
+    decomp/records/<Type>.txt (no instances) and its header, and rewrites the sites to as<Type>(base - k)->field."""
+    sites = census(paths)
+    src = Source()
+    given = {}
+    for p in types_paths:
+        for line in open(p, encoding='utf-8'):
+            w = line.split()
+            if len(w) < 4 or w[3] == '?' or w[0].startswith('#'):
+                continue
+            m = re.fullmatch(r'([A-Za-z_]\w*)(?:\+(0x[0-9a-fA-F]+))?', w[3])
+            if m:
+                given[(os.path.basename(w[0]), int(w[1]), int(w[2]))] = (m[1], int(m[2], 16) if m[2] else 0)
+    declared = collections.defaultdict(dict)
+    for p in fields_paths:
+        for line in open(p, encoding='utf-8'):
+            w = line.split(None, 4)
+            if len(w) < 4 or w[0].startswith('#') or not re.fullmatch(r'(0x)?[0-9a-fA-F]+', w[1]) or w[2] not in SIZES:
+                continue
+            off = int(w[1], 16)
+            if off not in declared[w[0]] and re.fullmatch(r'[A-Za-z_]\w*', w[3]):
+                declared[w[0]][off] = (w[2], w[3], w[4].strip() if len(w) > 4 else '')
+    existing = {os.path.splitext(os.path.basename(x))[0] for x in glob.glob(os.path.join('decomp', 'records', '*.txt'))}
+    for cls, fs in declared.items():
+        if cls in existing and 'heap record' not in open(os.path.join('decomp', 'records', cls + '.txt'), encoding='utf-8').read():
+            continue  # a record of its own already: its fields stand
+        taken, keep = [], {}
+        for off, (t, name, note) in sorted(fs.items(), key=lambda kv: (-SIZES[kv[1][0]], kv[0])):
+            if any(a < off + SIZES[t] and off < b for a, b in taken) or name in {v[1] for v in keep.values()}:
+                continue
+            keep[off] = (t, name, note)
+            taken.append((off, off + SIZES[t]))
+        size = max(o + SIZES[t] for o, (t, _, _) in keep.items())
+        size = (size + 3) & ~3
+        with open(os.path.join('decomp', 'records', cls + '.txt'), 'w', encoding='utf-8') as out:
+            out.write('# %s: a heap record (the disc\'s data, reached through pointers): its accesses typed by hand '
+                      '(tools/tmb_decomp_records.py typed). Size: as far as its fields reach.\n' % cls)
+            out.write('instances 0 %x 0\n' % size)
+            for off, (t, name, note) in sorted(keep.items()):
+                out.write('%x %s %s %s\n' % (off, t, name, note))
+    for spec_path in sorted(glob.glob(os.path.join('decomp', 'records', '*.txt'))):
+        cls = os.path.splitext(os.path.basename(spec_path))[0]
+        sp = spec(spec_path)
+        fields = layout(cls, sp, {}, src)
+        LAYOUTS[cls] = (sp, fields)
+        open(os.path.join('decomp', 'src', 'records', cls + '.h'), 'w', encoding='utf-8', newline='\n').write(
+            header(cls, sp, fields))
+    edits = collections.defaultdict(dict)
+    total = collections.Counter()
+    skipped = collections.Counter()
+    for (f, line, col, rw), site in sites.items():
+        key = (os.path.basename(f), line, col)
+        if key not in given:
+            continue
+        cls, k = given[key]
+        if cls not in LAYOUTS:
+            skipped['no record'] += 1
+            continue
+        text = src.text(f)[line - 1]
+        m = TYPED.search(text[:col - 1])
+        rest = text[col - 1:]
+        lead = 0
+        if rest.startswith('(call, '):  # ld<T>(call, base) / sd<T>(call, base, value)
+            lead = len('(call, ') - 1
+            rest = '(' + rest[lead + 1:]
+        a = TYPED_BASE.match(rest)
+        if not m or not a or (lead and (m[1] or m[2]) not in ('ld', 'st')):
+            skipped['form'] += 1
+            continue
+        ty = m[3]
+        off = (int(a[2], 0) if a[2] else 0) + k
+        r = resolve(cls, off)
+        if not r or SIZES.get(ty) != site['size'] or SIZES.get(r[2]) != SIZES.get(ty):
+            skipped['field'] += 1
+            continue
+        name, _, ft = r
+        close = end_of_call(text, col - 1)
+        begin = m.start()
+        while begin >= 2 and text[begin - 2:begin] == '::':  # a qualified name: tmb::decomp::lifted::ld
+            q = re.search(r'[A-Za-z_]\w*$', text[:begin - 2])
+            if not q:
+                break
+            begin = q.start()
+        base = a[1] if not k else '%s - 0x%x' % (a[1], k)
+        target = 'as<%s>(%s)->%s' % (cls, base, name)
+        if (m[1] or m[2]) in ('read', 'ld'):
+            new = target if ty == ft else 'std::bit_cast<%s>(%s)' % (ty, target)
+        else:
+            value = split_args(text[col:close])[-1].strip()
+            new = '%s = %s' % (target, value) if ty == ft else \
+                '%s = std::bit_cast<%s>(static_cast<%s>(%s))' % (target, ft, ty, value)
+        edits[f][(line, col)] = (cls, (begin, close + 1, new))
+        total[cls] += 1
+    write_edits(edits, total)
+    print('skipped', dict(skipped))
+
+
 if __name__ == '__main__':
     if sys.argv[1] == 'fields':
         fields(sys.argv[2], sys.argv[3:])
@@ -466,3 +573,5 @@ if __name__ == '__main__':
         apply(sys.argv[2:])
     elif sys.argv[1] == 'rename':  # rename <Class> <names.txt>,... <census.txt>...
         rename(sys.argv[2], sys.argv[3].split(','), sys.argv[4:])
+    elif sys.argv[1] == 'typed':  # typed <types.txt>,... <fields.txt>,... <census.txt>...
+        typed(sys.argv[2].split(','), sys.argv[3].split(','), sys.argv[4:])

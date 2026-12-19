@@ -2,6 +2,15 @@
 // from the lifted ones: reads and writes by name, the registers the original leaves at the end) and the sphere test
 // written by hand.
 #include "symbols.h"
+#include "records/FVector.h"
+#include "records/hiercollisiontrigger.h"
+#include "records/hiergroup.h"
+#include "records/hierhead.h"
+using tmb::decomp::as;
+using tmb::decomp::records::FVector;
+using tmb::decomp::records::hiercollisiontrigger;
+using tmb::decomp::records::hiergroup;
+using tmb::decomp::records::hierhead;
 #include "smalldata.h"
 #include <bit>
 using tmb::decomp::sdata;
@@ -30,11 +39,11 @@ TMB_ROUTINE(0x1eeed8, "tdSphereTest__FP8_fvectorffT0", leaf, v0)
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
     const uint32_t a = call.arg(0), b = call.arg(1), local = call.sp() - 0x10;
-    f[4] = call.read<uint32_t>(a + 4);
+    f[4] = std::bit_cast<uint32_t>(as<FVector>(a)->y);
     f[3] = bozo::fsub(ctx, call.read<uint32_t>(b + 4), f[4]);
-    f[1] = call.read<uint32_t>(a);
+    f[1] = std::bit_cast<uint32_t>(as<FVector>(a)->x);
     f[2] = bozo::fsub(ctx, call.read<uint32_t>(b), f[1]);
-    f[5] = call.read<uint32_t>(a + 8);
+    f[5] = std::bit_cast<uint32_t>(as<FVector>(a)->z);
     f[0] = bozo::fsub(ctx, call.read<uint32_t>(b + 8), f[5]);
     call.write<uint32_t>(local + 4, f[3]);
     call.write<uint32_t>(local, f[2]);
@@ -158,7 +167,7 @@ TMB_ROUTINE(0x1eeff0, "tdColTriggerNode__FP21_hiercollisiontriggerP8_fvectorP9_t
         call.open64(0x30, {{s1, 0x10}, {s0, 0}, {ra, 0x20}});
         call.move(s1, a2);
         call.move(s0, a0);
-        call.leave(a0, call.read<uint32_t>(call.reg(s0) + 8));
+        call.leave(a0, as<hiercollisiontrigger>(call.reg(s0))->tree);
         if (call.callGuest(8, kPointTest, kTested)) // bspPointTest
             return;
     }
@@ -173,12 +182,12 @@ TMB_ROUTINE(0x1eeff0, "tdColTriggerNode__FP21_hiercollisiontriggerP8_fvectorP9_t
         call.leave(a1, count);
         call.leave(a2, entry);
         call.write<uint32_t>(entry, trigger);
-        const uint32_t word = call.read<uint32_t>(trigger);
+        const uint32_t word = as<hiercollisiontrigger>(trigger)->word;
         call.leave(v1, word >> 18);
         if ((word & 0xfffc0000u) != 0)
         {
             call.write<uint16_t>(entry + 4, static_cast<uint16_t>(word >> 18));
-            const uint32_t kind = (call.read<uint32_t>(trigger) >> 7) & 0x7ff;
+            const uint32_t kind = (as<hiercollisiontrigger>(trigger)->word >> 7) & 0x7ff;
             call.write<uint16_t>(entry + 6, static_cast<uint16_t>(kind));
         }
         else
@@ -698,7 +707,7 @@ TMB_ROUTINE(0x1eec98, "tdTraverse__FP8_fvectorP9_tdResult", calls, none)
 nextFromSp:
     call.leave(s0, call.read<uint32_t>(call.sp()));
 nextNode:
-    call.leave(v0, call.read<uint32_t>(call.reg(s0)));
+    call.leave(v0, as<hierhead>(call.reg(s0))->word);
     call.leave64(v0, call.reg64(v0) & 0x3full);
     call.leave(v0, call.reg(v0) - 0x1);
     call.leave(v1, call.reg64(v0) < 0x19ull);
@@ -724,8 +733,8 @@ sphereGroup:
     call.leave(s1, call.reg(s2) - 0x7b40);
     if (call.reg64(v0) == 0)
         goto afterTdPush3;
-    f[12] = call.read<uint32_t>(call.reg(s0) + 0x1c);
-    f[13] = call.read<uint32_t>(call.reg(s0) + 0xc);
+    f[12] = std::bit_cast<uint32_t>(as<hiergroup>(call.reg(s0))->radius);
+    f[13] = std::bit_cast<uint32_t>(as<hiergroup>(call.reg(s0))->radiusSq);
     call.leave(a0, call.reg(s0) + 0x10);
     call.move(a1, s1);
     if (call.callGuest(8, kTdSphereTest, kAfterTdSphereTest)) return;
@@ -733,19 +742,19 @@ afterTdSphereTest:
     call.leave(a0, call.reg(s2) - 0x7b40);
     if (call.reg64(v0) == 0)
         goto pop;
-    call.leave(v1, call.read<uint32_t>(call.reg(s0)));
+    call.leave(v1, as<hiergroup>(call.reg(s0))->word);
     call.leave(v0, 0xfffc0000);
     call.leave64(v0, call.reg64(v1) & call.reg64(v0));
     call.leave(v1, call.reg(v1) >> 18);
     if (call.reg64(v0) == 0)
         goto sphereChildren;
     call.write<uint16_t>(call.reg(s1) + 0x1a, call.reg(v1));
-    call.leave(v0, call.read<uint32_t>(call.reg(s0)));
+    call.leave(v0, as<hiergroup>(call.reg(s0))->word);
     call.leave(v0, call.reg(v0) >> 7);
     call.write<uint8_t>(call.reg(s1) + 0x1e, call.reg(v0));
 sphereChildren:
     call.leave(v1, call.read<uint16_t>((call.reg(s0) + 8)));
-    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x20));
+    call.leave(v0, as<hiergroup>(call.reg(s0))->firstChild);
     call.leave(a2, call.reg(v1) - 0x1);
     call.write<uint32_t>(call.sp(), call.reg(v0));
     if (call.reg64(a2) == 0)

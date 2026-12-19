@@ -1,0 +1,20 @@
+# hierrotate: a heap record (the disc's data, reached through pointers): its accesses typed by hand (tools/tmb_decomp_records.py typed). Size: as far as its fields reach.
+instances 0 54 0
+0 uint64_t headWords node word (+0) and +4 read as one doubleword for the id fields (type 4)
+8 uint32_t childCount children of a matrix node (0 pops)
+10 float m00 matrix row 0 (rows at +0x10, +0x20, +0x30; VU0 micro 0x670); attachAddTurbo copies the rows
+14 float m01 matrix row 0
+18 float m02 matrix row 0
+1c float m03 matrix row 0
+20 float m10 matrix row 1 (negated by attachAddTurbo)
+24 float m11 matrix row 1
+28 float m12 matrix row 1
+2c float m13 matrix row 1
+30 float m20 matrix row 2
+34 float m21 matrix row 2
+38 float m22 matrix row 2
+3c float m23 matrix row 2
+40 float translationX translation subtracted from the point before MulVec by the 3x3 matrix at +0x10
+44 float translationY translation y
+48 float translationZ translation z
+50 uint32_t firstChild first child hierhead*; others pushed from +0x54

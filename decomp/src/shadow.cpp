@@ -1,5 +1,15 @@
 // TMB decompilation: shadow. Written by hand from the lifted routines; the rest stays lifted.
 #include "symbols.h"
+#include "records/ObjVuData.h"
+#include "records/PackedVec3.h"
+#include "records/hiergroup.h"
+#include "records/hierhead.h"
+#include "records/hierobject.h"
+using tmb::decomp::records::ObjVuData;
+using tmb::decomp::records::PackedVec3;
+using tmb::decomp::records::hiergroup;
+using tmb::decomp::records::hierhead;
+using tmb::decomp::records::hierobject;
 #include "records/TheGame.h"
 using tmb::decomp::records::TheGame;
 #include "records/Vehicle.h"
@@ -62,9 +72,9 @@ TMB_ROUTINE(0x15e320, "shadowRestoreVp__7Vehicle", calls, none)
     }
     const uint32_t shadow = as<Vehicle>(call.reg(a2))->shadowNode;
     call.leave(v0, shadow);
-    call.write<uint32_t>(shadow + 0x18, 0);
-    call.write<uint32_t>(shadow + 0x10, 0);
-    call.write<uint32_t>(shadow + 0x14, 0);
+    as<hierobject>(shadow)->posZ = std::bit_cast<float>(static_cast<uint32_t>(0));
+    as<hierobject>(shadow)->posX = std::bit_cast<float>(static_cast<uint32_t>(0));
+    as<hierobject>(shadow)->posY = std::bit_cast<float>(static_cast<uint32_t>(0));
 }
 TMB_RESUMES(0x15e320, 0x15e350u);
 
@@ -160,7 +170,7 @@ nextQuad:
     call.leave(v0, as<Vehicle>(call.reg(a2))->shadowCs);
     call.leave(a0, 1);
     call.leave(a1, call.read<uint32_t>(call.reg(v0)));
-    call.leave(v1, call.read<uint32_t>(call.reg(a1)));
+    call.leave(v1, as<hierhead>(call.reg(a1))->word);
     call.leave64(v1, call.reg64(v1) & 0x3full);
     {
         const bool c = call.reg64(v1) == call.reg64(a0);
@@ -221,7 +231,7 @@ TMB_ROUTINE(0x15e388, "shadowRockLoader2nd__7VehicleP9_hierhead", calls, none)
     call.open64(0x40, {{s2, 0x20}, {s1, 0x10}, {ra, 0x30}, {s0, 0}});
     call.leave(v1, 1);
     call.move(s1, a1);
-    call.leave(v0, call.read<uint32_t>(call.reg(s1)));
+    call.leave(v0, as<hierhead>(call.reg(s1))->word);
     call.leave64(v0, call.reg64(v0) & 0x3full);
     call.move(s2, a0);
     if (call.reg64(v0) != call.reg64(v1))
@@ -233,11 +243,11 @@ afterDbGetCSForModel:
     call.leave(s0, 0x250000);
     call.leave(v1, call.reg(s0) + 0x7ad8);
     // shadowRocky;
-    call.leave(a2, call.read<uint32_t>(call.reg(s1) + 0x20));
+    call.leave(a2, as<hiergroup>(call.reg(s1))->firstChild);
     call.leave(a3, call.reg(a1) << 2);
     call.leave(v1, call.reg(a3) + call.reg(v1));
     call.write<uint32_t>(call.reg(v1), call.reg(v0));
-    call.leave(v0, call.read<uint32_t>(call.reg(a2)));
+    call.leave(v0, as<hierhead>(call.reg(a2))->word);
     call.leave64(v0, call.reg64(v0) & 0x3full);
     if (call.reg64(v0) != 0)
     {
@@ -606,7 +616,7 @@ checkPlayer:
     call.leave(v1, as<Vehicle>(call.reg(s0))->steepContact);
     call.write<uint32_t>(call.sp() + 0x70, call.reg(a0));
     call.leave(s1, call.reg(v0) + 0x14);
-    call.leave(fp, call.read<uint32_t>(call.reg(v0) + 0xc));
+    call.leave(fp, as<ObjVuData>(call.reg(v0))->vertexCount);
     if (call.reg64(v1) != 0)
         goto vertices;
     call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(as<Vehicle>(call.reg(s0))->rolledOver)));
@@ -693,11 +703,11 @@ storeVertex:
     f[0] = bozo::fsub(ctx, f[0], f[21]);
     call.leave(v0, call.reg64(s3) < call.reg64(fp));
     call.write<uint32_t>(call.sp() + 0x68, f[0]);
-    call.write<uint32_t>(call.reg(s1), f[1]);
+    as<PackedVec3>(call.reg(s1))->x = std::bit_cast<float>(static_cast<uint32_t>(f[1]));
     f[0] = call.read<uint32_t>(call.sp() + 0x64);
-    call.write<uint32_t>(call.reg(s1) + 4, f[0]);
+    as<PackedVec3>(call.reg(s1))->y = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
     f[1] = call.read<uint32_t>(call.sp() + 0x68);
-    call.write<uint32_t>(call.reg(s1) + 8, f[1]);
+    as<PackedVec3>(call.reg(s1))->z = std::bit_cast<float>(static_cast<uint32_t>(f[1]));
     call.leave(s1, call.reg(s1) + 0xc);
     if (call.reg64(v0) != 0)
     {
@@ -706,11 +716,11 @@ storeVertex:
     }
 setCenter:
     f[0] = call.read<uint32_t>(call.reg(s0) + 0x1d0);
-    call.write<uint32_t>(call.reg(s6) + 0x10, f[0]);
+    as<hierobject>(call.reg(s6))->posX = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
     f[1] = call.read<uint32_t>(call.reg(s0) + 0x1d4);
-    call.write<uint32_t>(call.reg(s6) + 0x14, f[1]);
+    as<hierobject>(call.reg(s6))->posY = std::bit_cast<float>(static_cast<uint32_t>(f[1]));
     f[0] = call.read<uint32_t>(call.reg(s0) + 0x1d8);
-    call.write<uint32_t>(call.reg(s6) + 0x18, f[0]);
+    as<hierobject>(call.reg(s6))->posZ = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
     goto done;
 otherCarRecord:
     call.leave(a1, call.reg(a1) + 0x10);

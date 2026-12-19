@@ -1,0 +1,19 @@
+# animtransform: a heap record (the disc's data, reached through pointers): its accesses typed by hand (tools/tmb_decomp_records.py typed). Size: as far as its fields reach.
+instances 0 d0 0
+0 uint64_t headWords node word (+0) and +4 as one doubleword for the id fields (type 17)
+8 uint32_t boundsWord non-zero replaces the traversal's bounds word
+10 int16_t weightChannel channel holding the weight; -1 = weight 1.0
+12 int16_t angleChannel0 channel for angle +0x20 (negative: none)
+14 int16_t angleChannel1 channel for angle +0x24
+16 int16_t angleChannel2 channel for angle +0x28
+18 int16_t moveChannel0 channel for translation +0x30
+1a int16_t moveChannel1 channel for translation +0x34
+1c int16_t moveChannel2 channel for translation +0x38
+20 float angle0 rotation angle refreshed from its channel, negated into mathfRotMatrixPRH
+24 float angle1 rotation angle 1
+28 float angle2 rotation angle 2
+30 float translationX translation refreshed from its channel, added to the matrix row 3
+34 float translationY translation y
+38 float translationZ translation z
+c0 uint64_t flags u16 +0xc0 animated flag; doubleword bits 16/17 select pre (+0x40) / post (+0x80) matrices
+cc uint32_t firstChild first child hierhead*, stored to *next

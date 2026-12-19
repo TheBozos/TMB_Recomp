@@ -1,5 +1,13 @@
 // TMB decompilation: attach. Written by hand from the lifted routines; the rest stays lifted.
 #include "symbols.h"
+#include "records/hiergroup.h"
+#include "records/hierhead.h"
+#include "records/hierrotate.h"
+#include "records/hierswitch.h"
+using tmb::decomp::records::hiergroup;
+using tmb::decomp::records::hierhead;
+using tmb::decomp::records::hierrotate;
+using tmb::decomp::records::hierswitch;
 #include "records/Vehicle.h"
 #include <bit>
 using tmb::decomp::as;
@@ -32,7 +40,7 @@ TMB_ROUTINE(0x108778, "attachAddTire__7VehicleiP9_hierhead", calls, none)
     };
     call.move(v1, a0);
     const uint32_t self = call.reg(v1);
-    const uint32_t word = call.read<uint32_t>(call.reg(a2));
+    const uint32_t word = as<hierhead>(call.reg(a2))->word;
     call.leave(a3, word);
     call.move(a0, a1);
     call.leave(v0, kRotateOpcode);
@@ -54,7 +62,7 @@ TMB_ROUTINE(0x108778, "attachAddTire__7VehicleiP9_hierhead", calls, none)
     if ((word & kFlags) == 0)
     {
         call.leave(v0, kTireSize);
-        const uint32_t f0 = call.read<uint32_t>(node + 0x48);
+        const uint32_t f0 = std::bit_cast<uint32_t>(as<hierrotate>(node)->translationZ);
         call.ctx->fu[0] = f0;
         call.leave64(a0, bozo::mult(call.ctx->hi, call.ctx->lo, call.reg(a1), kTireSize));
         call.leave(v0, call.reg(a0) + self);
@@ -99,7 +107,7 @@ TMB_ROUTINE(0x108908, "attachAddFodderParts__7VehicleiP9_hierhead", calls, none)
     call.leave(v0, 0xa);
     if (part == 9)
     {
-        const uint32_t flags = call.read<uint32_t>(node) & kFlags;
+        const uint32_t flags = as<hierhead>(node)->word & kFlags;
         call.leave(v1, flags);
         call.leave(v0, 0x80);
         if (flags == 0)
@@ -223,7 +231,7 @@ TMB_ROUTINE(0x108808, "attachAddShadow__7VehicleP9_hierhead", calls, none)
     call.open64(0x30, {{s1, 0x10}, {s0, 0}, {ra, 0x20}});
     call.leave(v0, 1);
     call.move(s1, a1);
-    call.leave(v1, call.read<uint32_t>(call.reg(s1)));
+    call.leave(v1, as<hierhead>(call.reg(s1))->word);
     call.leave64(a1, call.reg64(v1) & 0x3full);
     call.move(s0, a0);
     if (call.reg64(a1) == call.reg64(v0))
@@ -281,9 +289,9 @@ plainShadow:
     call.move(a0, s1);
     if (call.callGuest(8, kDbGetCSForModel, kAfterDbGetCSForModel)) return;
 afterDbGetCSForModel:
-    call.leave(a0, call.read<uint32_t>(call.reg(s1) + 0x20));
+    call.leave(a0, as<hiergroup>(call.reg(s1))->firstChild);
     as<Vehicle>(call.reg(s0))->shadowCs = call.reg(v0);
-    call.leave(v0, call.read<uint32_t>(call.reg(a0)));
+    call.leave(v0, as<hierhead>(call.reg(a0))->word);
     call.leave64(v0, call.reg64(v0) & 0x3full);
     if (call.reg64(v0) != 0)
     {
@@ -342,12 +350,12 @@ TMB_ROUTINE(0x108998, "attachAddTurbo__7VehicleP9_hierhead", calls, none)
     call.move(s1, a0);
     call.leave(v1, call.reg(s1) + 0x203c);
     call.leave(a0, as<Vehicle>(call.reg(s1))->turboSwitch0);
-    call.leave(a3, call.read<uint32_t>(call.reg(a1) + 0x10));
+    call.leave(a3, as<hierswitch>(call.reg(a1))->child1);
     call.leave(s0, 0 < call.reg64(a0));
     call.leave(v0, call.reg(s0) << 2);
     call.leave(v1, call.reg(v1) + call.reg(v0));
     call.write<uint32_t>(call.reg(v1), call.reg(a1));
-    call.leave(v0, call.read<uint32_t>(call.reg(a3)));
+    call.leave(v0, as<hierhead>(call.reg(a3))->word);
     call.leave64(a1, call.reg64(v0) & 0x3full);
     call.leave(v0, 4);
     if (call.reg64(a1) != call.reg64(a2))
@@ -371,36 +379,36 @@ checkOpcode4:
     call.leave(v1, call.reg(s1) + call.reg(v1));
     tmb::decomp::lifted::ld128(call, call.reg(a1), &call.ctx->r[v0]);
     tmb::decomp::lifted::st128(call, call.reg(v1), &call.ctx->r[v0]);
-    f[1] = call.read<uint32_t>(call.reg(a3) + 0x10);
+    f[1] = std::bit_cast<uint32_t>(as<hierrotate>(call.reg(a3))->m00);
     call.leave(a0, call.reg(s0) << 6);
     call.leave(a0, call.reg(s1) + call.reg(a0));
     call.leave(at, 0x3f800000); // 1.0f
     f[3] = call.reg(at);
     call.write<uint32_t>(call.reg(a0) + 0x2c50, f[1]);
-    f[0] = call.read<uint32_t>(call.reg(a3) + 0x14);
+    f[0] = std::bit_cast<uint32_t>(as<hierrotate>(call.reg(a3))->m01);
     call.write<uint32_t>(call.reg(a0) + 0x2c54, f[0]);
-    f[1] = call.read<uint32_t>(call.reg(a3) + 0x18);
+    f[1] = std::bit_cast<uint32_t>(as<hierrotate>(call.reg(a3))->m02);
     call.write<uint32_t>(call.reg(a0) + 0x2c58, f[1]);
-    f[0] = call.read<uint32_t>(call.reg(a3) + 0x1c);
+    f[0] = std::bit_cast<uint32_t>(as<hierrotate>(call.reg(a3))->m03);
     call.write<uint32_t>(call.reg(a0) + 0x2c5c, f[0]);
-    f[1] = call.read<uint32_t>(call.reg(a3) + 0x30);
+    f[1] = std::bit_cast<uint32_t>(as<hierrotate>(call.reg(a3))->m20);
     call.write<uint32_t>(call.reg(a0) + 0x2c60, f[1]);
-    f[0] = call.read<uint32_t>(call.reg(a3) + 0x34);
+    f[0] = std::bit_cast<uint32_t>(as<hierrotate>(call.reg(a3))->m21);
     call.write<uint32_t>(call.reg(a0) + 0x2c64, f[0]);
-    f[1] = call.read<uint32_t>(call.reg(a3) + 0x38);
+    f[1] = std::bit_cast<uint32_t>(as<hierrotate>(call.reg(a3))->m22);
     call.write<uint32_t>(call.reg(a0) + 0x2c68, f[1]);
-    f[2] = call.read<uint32_t>(call.reg(a3) + 0x3c);
+    f[2] = std::bit_cast<uint32_t>(as<hierrotate>(call.reg(a3))->m23);
     call.write<uint32_t>(call.reg(a0) + 0x2c6c, f[2]);
-    f[0] = call.read<uint32_t>(call.reg(a3) + 0x20);
+    f[0] = std::bit_cast<uint32_t>(as<hierrotate>(call.reg(a3))->m10);
     f[0] = f[0] ^ 0x80000000;
     call.write<uint32_t>(call.reg(a0) + 0x2c70, f[0]);
-    f[1] = call.read<uint32_t>(call.reg(a3) + 0x24);
+    f[1] = std::bit_cast<uint32_t>(as<hierrotate>(call.reg(a3))->m11);
     f[1] = f[1] ^ 0x80000000;
     call.write<uint32_t>(call.reg(a0) + 0x2c74, f[1]);
-    f[0] = call.read<uint32_t>(call.reg(a3) + 0x28);
+    f[0] = std::bit_cast<uint32_t>(as<hierrotate>(call.reg(a3))->m12);
     f[0] = f[0] ^ 0x80000000;
     call.write<uint32_t>(call.reg(a0) + 0x2c78, f[0]);
-    f[1] = call.read<uint32_t>(call.reg(a3) + 0x2c);
+    f[1] = std::bit_cast<uint32_t>(as<hierrotate>(call.reg(a3))->m13);
     call.write<uint32_t>(call.reg(a0) + 0x2c8c, f[3]);
     f[1] = f[1] ^ 0x80000000;
     call.write<uint32_t>(call.reg(a0) + 0x2c80, 0);
@@ -487,7 +495,7 @@ checkKind7:
         if (c)
             goto checkFodder;
     }
-    call.leave(a0, call.read<uint32_t>(call.reg(a2)));
+    call.leave(a0, as<hierhead>(call.reg(a2))->word);
     call.leave(v1, 6);
     call.leave64(v0, call.reg64(a0) & 0x3full);
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0x10));
@@ -516,7 +524,7 @@ checkKind17:
         if (c)
             goto checkKind18;
     }
-    call.leave(v0, call.read<uint32_t>(call.reg(a2)));
+    call.leave(v0, as<hierhead>(call.reg(a2))->word);
     call.leave(v1, 0x30000);
     call.leave64(v1, call.reg64(v1) | 0xffbfull);
     call.leave(a0, 0x1f);
@@ -646,7 +654,7 @@ checkKind13:
         if (c)
             goto checkTurbo;
     }
-    call.leave(v0, call.read<uint32_t>(call.reg(a2)));
+    call.leave(v0, as<hierhead>(call.reg(a2))->word);
     call.leave(v1, 6);
     call.leave64(v0, call.reg64(v0) & 0x3full);
     if (call.reg64(v0) == call.reg64(v1))
@@ -675,7 +683,7 @@ checkKind15:
         if (c)
             goto checkKind25;
     }
-    call.leave(v0, call.read<uint32_t>(call.reg(a2)));
+    call.leave(v0, as<hierhead>(call.reg(a2))->word);
     call.leave(v1, 0x30000);
     call.leave64(v1, call.reg64(v1) | 0xff80ull);
     call.leave(a0, 0x80);
@@ -694,7 +702,7 @@ checkKind25:
         if (c)
             goto checkKind26;
     }
-    call.leave(v0, call.read<uint32_t>(call.reg(a2)));
+    call.leave(v0, as<hierhead>(call.reg(a2))->word);
     call.leave(v1, 0x30000);
     call.leave64(v1, call.reg64(v1) | 0xff80ull);
     call.leave(a0, 0x80);
@@ -708,9 +716,9 @@ checkKind25:
 clearFlagBits:
     call.leave(v1, 0xfffc0000);
     call.leave64(v1, call.reg64(v1) | 0x7full);
-    call.leave(v0, call.read<uint32_t>(call.reg(a2)));
+    call.leave(v0, as<hierhead>(call.reg(a2))->word);
     call.leave64(v0, call.reg64(v0) & call.reg64(v1));
-    call.write<uint32_t>(call.reg(a2), call.reg(v0));
+    as<hierhead>(call.reg(a2))->word = call.reg(v0);
     goto done;
 checkKind26:
     {

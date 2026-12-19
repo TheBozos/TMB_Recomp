@@ -1,0 +1,4 @@
+# PedAnimConfigEntry: a heap record (the disc's data, reached through pointers): its accesses typed by hand (tools/tmb_decomp_records.py typed). Size: as far as its fields reach.
+instances 0 c 0
+0 uint64_t lo first 8 bytes copied to Pedestrian::s_animConfig[row][col]
+8 uint32_t hi last 4 bytes copied

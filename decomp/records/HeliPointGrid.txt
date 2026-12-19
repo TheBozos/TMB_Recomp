@@ -1,0 +1,4 @@
+# HeliPointGrid: a heap record (the disc's data, reached through pointers): its accesses typed by hand (tools/tmb_decomp_records.py typed). Size: as far as its fields reach.
+instances 0 4 0
+0 uint8_t width grid width, after the 48-byte points (0x900005 + 48 n)
+1 uint8_t height grid height; w * h bytes follow

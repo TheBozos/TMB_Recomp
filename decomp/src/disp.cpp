@@ -2,6 +2,11 @@
 // words (written by hand), and the straight-line routines (first written by tools/tmb_decomp_simple.py from the
 // lifted ones: reads and writes by name, the registers the original leaves at the end).
 #include "symbols.h"
+#include "records/GifAdQword.h"
+#include "records/GifTag.h"
+using tmb::decomp::as;
+using tmb::decomp::records::GifAdQword;
+using tmb::decomp::records::GifTag;
 #include "smalldata.h"
 #include <bit>
 using tmb::decomp::sdata;
@@ -72,10 +77,10 @@ TMB_ROUTINE(0x1c1630, "setGIFtag__FPUiUlUiUiUiUiUiUi", leaf, v0)
     const uint32_t pre = call.reg(t1) << 14, eop = call.reg(t2) << 15;
     const uint64_t first = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int32_t>(eop))) | call.reg64(t3);
     const uint32_t second = pre | nreg | flg | prim;
-    call.write<uint32_t>(tag, static_cast<uint32_t>(first));
-    call.write<uint32_t>(tag + 4, second);
-    call.write<uint32_t>(tag + 8, static_cast<uint32_t>(regs));
-    call.write<uint32_t>(tag + 0xc, static_cast<uint32_t>(regs >> 32));
+    as<GifTag>(tag)->nloopEop = static_cast<uint32_t>(first);
+    as<GifTag>(tag)->prePrimFlgNreg = second;
+    as<GifTag>(tag)->regsLo = static_cast<uint32_t>(regs);
+    as<GifTag>(tag)->regsHi = static_cast<uint32_t>(regs >> 32);
     call.ret(tag + 16);
     call.leave(t1, second);
     call.leave(a2, nreg);
@@ -92,10 +97,10 @@ TMB_ROUTINE(0x1c1688, "setGIFad__FPUiUiUl", leaf, v0)
 {
     const uint32_t tag = call.arg(0);
     const uint64_t data = call.reg64(a2);
-    call.write<uint32_t>(tag + 8, call.arg(1));
-    call.write<uint32_t>(tag + 0xc, 0);
-    call.write<uint32_t>(tag, static_cast<uint32_t>(data));
-    call.write<uint32_t>(tag + 4, static_cast<uint32_t>(data >> 32));
+    as<GifAdQword>(tag)->reg = call.arg(1);
+    as<GifAdQword>(tag)->pad = 0;
+    as<GifAdQword>(tag)->dataLo = static_cast<uint32_t>(data);
+    as<GifAdQword>(tag)->dataHi = static_cast<uint32_t>(data >> 32);
     call.ret(tag + 16);
     call.leave64(a2, static_cast<uint64_t>(static_cast<int64_t>(data) >> 32));
 }

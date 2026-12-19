@@ -1,5 +1,9 @@
 // TMB decompilation: pedptool. Written by hand from the lifted routines; the rest stays lifted.
 #include "symbols.h"
+#include "records/PedPointFile.h"
+#include "records/PedPointFileGroup.h"
+using tmb::decomp::records::PedPointFile;
+using tmb::decomp::records::PedPointFileGroup;
 #include "records/TheGame.h"
 #include <bit>
 using tmb::decomp::as;
@@ -165,7 +169,7 @@ missingReported:
     goto epilogue;
 checkVersion:
     call.leave(version, 0x900000);
-    call.leave(version, call.read<uint32_t>(call.reg(version)));
+    call.leave(version, as<PedPointFile>(call.reg(version))->version);
     call.leave64(v0, call.reg64(v0) | 0x2000ull);
     {
         const bool c = call.reg64(version) == call.reg64(v0);
@@ -246,7 +250,7 @@ groupCount:
         goto done;
     call.leave(s7, 0x4e0000);
     call.leave(s6, 0x4e0000);
-    call.leave(v1, call.read<uint8_t>(call.reg(s2)));
+    call.leave(v1, as<PedPointFileGroup>(call.reg(s2))->pointCount);
 groupLoop:
     call.leave(s2, call.reg(s2) + 1);
     call.move(v0, v1);
@@ -262,7 +266,7 @@ pointsTrimmed:
     call.leave(v1, 0x30);
     call.write<uint8_t>(call.reg(s1), call.reg(v1));
 spawnCount:
-    call.leave(v1, call.read<uint8_t>(call.reg(s2)));
+    call.leave(v1, as<PedPointFileGroup>(call.reg(s2) - 0x1)->spawnCount);
     call.leave(s2, call.reg(s2) + 1);
     call.move(v0, v1);
     call.leave(v0, call.reg64(v0) < 0x13ull);

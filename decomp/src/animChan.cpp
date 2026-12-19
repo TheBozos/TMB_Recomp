@@ -2,6 +2,30 @@
 // tools/tmb_decomp_simple.py from the lifted ones: reads and writes by name, the registers the original leaves at the
 // end) and the keyframe search written by hand.
 #include "symbols.h"
+#include "records/AnimTable.h"
+#include "records/AnimTransitionNode.h"
+#include "records/animCharInstance.h"
+#include "records/animControlNode.h"
+#include "records/animation.h"
+#include "records/animationOutputBlock.h"
+#include "records/animchannel.h"
+#include "records/animkey.h"
+#include "records/animmgr.h"
+#include "records/animtransform.h"
+#include "records/hierhead.h"
+#include <bit>
+using tmb::decomp::as;
+using tmb::decomp::records::AnimTable;
+using tmb::decomp::records::AnimTransitionNode;
+using tmb::decomp::records::animCharInstance;
+using tmb::decomp::records::animControlNode;
+using tmb::decomp::records::animation;
+using tmb::decomp::records::animationOutputBlock;
+using tmb::decomp::records::animchannel;
+using tmb::decomp::records::animkey;
+using tmb::decomp::records::animmgr;
+using tmb::decomp::records::animtransform;
+using tmb::decomp::records::hierhead;
 #include "smalldata.h"
 using tmb::decomp::sdata;
 #include "tmb/decomp/ps2float.h"
@@ -23,9 +47,9 @@ TMB_ROUTINE(0x1bdc18, "animationSetChain__FR11_animHandleT0", leaf, none)
 TMB_ROUTINE(0x1beb48, "evaluateBetweenKeyframes__FP8_animkeyf", leaf, f0)
 {
     const uint32_t key = call.arg(0);
-    const float dt = ps2::sub(call.farg(0), call.read<float>(key));
-    const float a = call.read<float>(key + 0x4u), b = call.read<float>(key + 0x8u);
-    const float c = call.read<float>(key + 0xcu), d = call.read<float>(key + 0x10u);
+    const float dt = ps2::sub(call.farg(0), as<animkey>(key)->time);
+    const float a = as<animkey>(key)->a, b = as<animkey>(key)->b;
+    const float c = as<animkey>(key)->c, d = as<animkey>(key)->d;
     const float ab = ps2::add(ps2::mul(dt, a), b);
     const float abc = ps2::add(ps2::mul(dt, ab), c);
     const float cubic = ps2::mul(dt, abc);
@@ -53,9 +77,9 @@ TMB_ROUTINE(0x1bdde8, "animationCalculatePlayTime__FR11_animHandle", leaf, v0)
     else
     {
         const int32_t value2 = call.read<int32_t>(call.arg(0) + 0x4u);
-        const float value3 = call.read<float>(value2 + 0x1cu);
+        const float value3 = as<animControlNode>(value2)->rate;
         const bool isSet = ps2::equal(value3, ps2::value(0x0u));
-        const int32_t value4 = call.read<int32_t>(value2 + 0x4u);
+        const int32_t value4 = std::bit_cast<int32_t>(as<animControlNode>(value2)->animation);
         if (isSet)
         {
             call.ret(value4);
@@ -68,9 +92,9 @@ TMB_ROUTINE(0x1bdde8, "animationCalculatePlayTime__FR11_animHandle", leaf, v0)
         }
         else
         {
-            const float value5 = call.read<float>(value4 + 0x4u);
+            const float value5 = as<animation>(value4)->startTime;
             const float f2 = ps2::abs(value3);
-            const float value6 = call.read<float>(value4 + 0x8u);
+            const float value6 = as<animation>(value4)->endTime;
             const float f1 = ps2::sub(value6, value5);
             const float f0 = ps2::div(f1, f2);
             call.ret(value4);
@@ -96,7 +120,7 @@ TMB_ROUTINE(0x1be2c0, "animationLoop__FR11_animHandleb", leaf, v0)
     else
     {
         const int32_t value2 = call.read<int32_t>(call.arg(0) + 0x4u);
-        call.write<int8_t>(value2 + 0x29u, static_cast<int8_t>(call.arg(1)));
+        as<animControlNode>(value2)->loop = std::bit_cast<uint8_t>(static_cast<int8_t>(static_cast<int8_t>(call.arg(1))));
         call.ret(value2);
     }
 }
@@ -112,7 +136,7 @@ TMB_ROUTINE(0x1be5f0, "animationGetDirection__FR11_animHandle", leaf, v0)
     else
     {
         const int32_t value2 = call.read<int32_t>(call.arg(0) + 0x4u);
-        const float value3 = call.read<float>(value2 + 0x1cu);
+        const float value3 = as<animControlNode>(value2)->rate;
         const bool isSet = ps2::less(value3, ps2::value(0x0u));
         if (isSet)
         {
@@ -180,7 +204,7 @@ TMB_ROUTINE(0x1be660, "animationIsRunning__FR11_animHandle", leaf, v0)
     else
     {
         const int32_t value2 = call.read<int32_t>(call.arg(0) + 0x4u);
-        const uint8_t value3 = call.read<uint8_t>(value2 + 0x28u);
+        const uint8_t value3 = as<animControlNode>(value2)->running;
         const bool isLess = static_cast<uint64_t>(0ll) < static_cast<uint64_t>(static_cast<int64_t>(static_cast<int32_t>(static_cast<uint32_t>(value3))));
         call.ret(static_cast<uint32_t>(isLess));
 
@@ -334,7 +358,7 @@ TMB_ROUTINE(0x1bea20, "findCurrentKeyframe__FP12_animchannelffPUs", calls, v0)
     const auto keyTime = [&](int offset, uint32_t index, uint32_t keys) {
         call.leave(offset, static_cast<uint32_t>(bozo::mult(ctx->hi, ctx->lo, index, call.reg(a3))));
         call.leave(v0, call.reg(offset) + keys);
-        f[0] = call.read<uint32_t>(call.reg(v0));
+        f[0] = std::bit_cast<uint32_t>(as<animkey>(call.reg(v0))->time);
     };
     const auto compare = [&](bool c) {
         bozo::fcompare(ctx, c);
@@ -416,7 +440,7 @@ bisect:
     {
         call.leave(a0, static_cast<uint32_t>(bozo::mult(ctx->hi, ctx->lo, call.reg(v1), call.reg(a3))));
         call.leave(v0, call.reg(a0) + call.reg(t3));
-        f[0] = call.read<uint32_t>(call.reg(v0));
+        f[0] = std::bit_cast<uint32_t>(as<animkey>(call.reg(v0))->time);
         const bool after = compare(bozo::ps2f::lt(f[12], f[0]));
         call.move(a0, v1);
         if (!after)
@@ -462,12 +486,12 @@ TMB_ROUTINE(0x1bdd58, "animationGetCurrentTime__FR11_animHandle", calls, f0)
         if (call.reg64(v0) == 0)
             return call.close64(0x20, {{ra, 0x10}, {s0, 0}});
         call.leave(v1, call.read<uint32_t>(call.reg(s0) + 4));
-        call.leave(v0, call.read<uint8_t>(call.reg(v1) + 0x28));
+        call.leave(v0, as<animControlNode>(call.reg(v1))->running);
         if (call.reg64(v0) == 0)
         {
             // Stopped: the fields counted when it stopped.
-            f[0] = call.read<uint32_t>(call.reg(v1) + 0x1c);
-            f[1] = bozo::ps2f::fromInt(call.read<uint32_t>(call.reg(v1) + 0x14));
+            f[0] = std::bit_cast<uint32_t>(as<animControlNode>(call.reg(v1))->rate);
+            f[1] = bozo::ps2f::fromInt(as<animControlNode>(call.reg(v1))->startField);
             goto time;
         }
         if (call.callGuest(8, kTimerGetFieldCount, kCounted))
@@ -478,16 +502,16 @@ TMB_ROUTINE(0x1bdd58, "animationGetCurrentTime__FR11_animHandle", calls, f0)
         call.leave(v1, animation);
         call.move(a0, v0);
         const int32_t now = static_cast<int32_t>(call.reg(a0));
-        const bool early = now < call.read<int32_t>(animation + 0x14);
+        const bool early = now < std::bit_cast<int32_t>(as<animControlNode>(animation)->startField);
         if (early)
             call.write<int32_t>(animation + 0x14, now);
-        call.leave(v0, static_cast<uint32_t>(now) - call.read<uint32_t>(animation + 0x14));
+        call.leave(v0, static_cast<uint32_t>(now) - as<animControlNode>(animation)->startField);
         f[0] = bozo::ps2f::fromInt(call.reg(v0));
-        f[1] = call.read<uint32_t>(animation + 0x1c);
+        f[1] = std::bit_cast<uint32_t>(as<animControlNode>(animation)->rate);
     }
 time:
     f[1] = bozo::fmul(ctx, f[1], f[0]);
-    f[0] = bozo::fadd(ctx, f[1], call.read<uint32_t>(call.reg(v1) + 0x18));
+    f[0] = bozo::fadd(ctx, f[1], std::bit_cast<uint32_t>(as<animControlNode>(call.reg(v1))->baseTime));
     call.close64(0x20, {{ra, 0x10}, {s0, 0}});
 }
 TMB_RESUMES(0x1bdd58, 0x1bdd90u);
@@ -519,7 +543,7 @@ TMB_ROUTINE(0x1be768, "animationCheckDirty__FP17_animCharInstanceP14_animtransfo
         }
         call.leave(a0, static_cast<uint32_t>(number >> 3));
         call.leave(a1, static_cast<uint32_t>(number & 7));
-        call.leave(v1, call.read<uint32_t>(instance + 8) + static_cast<uint32_t>(number >> 3));
+        call.leave(v1, as<animCharInstance>(instance)->dirtyBits + static_cast<uint32_t>(number >> 3));
         const uint32_t bits = call.read<uint8_t>(call.reg(v1)) >> (number & 7);
         call.leave(v0, first ? bits : bits & 1); // the first's mask goes straight into a3
         return bits & 1;
@@ -534,9 +558,9 @@ TMB_ROUTINE(0x1be768, "animationCheckDirty__FP17_animCharInstanceP14_animtransfo
         call.leave(v1, flag);
         if (dirty != 0)
         {
-            const uint64_t flags = call.read<uint64_t>(transform + 0xc0) | flag;
+            const uint64_t flags = as<animtransform>(transform)->flags | flag;
             call.leave64(v0, flags);
-            call.write<uint64_t>(transform + 0xc0, flags);
+            as<animtransform>(transform)->flags = flags;
         }
     };
     group(0x12, 2);
@@ -569,7 +593,7 @@ TMB_ROUTINE(0x1be8c0, "animationClearDirty__FP17_animCharInstanceP14_animtransfo
         }
         call.leave(v0, static_cast<uint32_t>(number >> 3));
         call.leave(a1, static_cast<uint32_t>(number & 7));
-        const uint32_t byte = call.read<uint32_t>(instance + 8) + static_cast<uint32_t>(number >> 3);
+        const uint32_t byte = as<animCharInstance>(instance)->dirtyBits + static_cast<uint32_t>(number >> 3);
         call.leave(a0, byte);
         call.leave64(v1, ~static_cast<uint64_t>(static_cast<int64_t>(static_cast<int32_t>(1u << (number & 7)))));
         call.leave64(v0, call.read<uint8_t>(byte) & call.reg64(v1));
@@ -646,20 +670,20 @@ TMB_ROUTINE(0x1be2e0, "animationSetSpeed__FR11_animHandlef", calls, none)
         const uint32_t anim = call.read<uint32_t>(call.reg(s0) + 4);
         call.leave(a0, anim);
         call.move(v1, v0);
-        call.leave(v0, call.read<uint8_t>(anim + 0x28));
+        call.leave(v0, as<animControlNode>(anim)->running);
         call.move(a1, a0);
-        call.write<uint32_t>(anim + 0x18, f[20]);
-        call.write<uint32_t>(anim + 0x14, call.reg64(v0) != 0 ? call.reg(v1) : 0);
-        f[0] = call.read<uint32_t>(anim + 0x1c);
+        as<animControlNode>(anim)->baseTime = std::bit_cast<float>(static_cast<uint32_t>(f[20]));
+        as<animControlNode>(anim)->startField = call.reg64(v0) != 0 ? call.reg(v1) : 0;
+        f[0] = std::bit_cast<uint32_t>(as<animControlNode>(anim)->rate);
         f[1] = 0;
         bozo::fcompare(ctx, bozo::ps2f::eq(f[0], f[1]));
         if (bozo::fcond(ctx))
-            call.write<uint32_t>(anim + 0x1c, f[21]);
+            as<animControlNode>(anim)->rate = std::bit_cast<float>(static_cast<uint32_t>(f[21]));
         else
         {
             bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
             f[0] = bozo::fcond(ctx) ? f[22] : f[22] ^ 0x80000000u;
-            call.write<uint32_t>(anim + 0x1c, f[0]);
+            as<animControlNode>(anim)->rate = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
         }
         break;
     }
@@ -794,7 +818,7 @@ TMB_ROUTINE(0x1bfc50, "animationSetInstance__FP8_animmgri", calls, none)
     if (call.from != kAnimation)
     {
         call.move(a3, a0);
-        call.leave(v0, call.read<uint32_t>(call.reg(a3) + 4));
+        call.leave(v0, as<animmgr>(call.reg(a3))->count);
         call.leave(a2, 0);
         if (call.reg64(v0) == 0)
             return;
@@ -805,13 +829,13 @@ TMB_ROUTINE(0x1bfc50, "animationSetInstance__FP8_animmgri", calls, none)
 animation:
     {
         call.leave(v0, call.reg(t0) + call.reg(v0));
-        call.leave(a0, call.read<uint32_t>(call.reg(v0)));
+        call.leave(a0, as<animmgr>(call.reg(v0) - 0x8)->instances);
         call.leave(a1, call.reg(t1) << 7);
         call.leave(a2, call.reg(a2) + 1);
-        const uint32_t word = call.read<uint32_t>(call.reg(a0));
+        const uint32_t word = as<animCharInstance>(call.reg(a0))->flags;
         call.leave(v0, (word & 0xfffc007fu) | call.reg(a1));
-        call.write<uint32_t>(call.reg(a0), call.reg(v0));
-        call.leave(v1, call.read<uint32_t>(call.reg(a3) + 4));
+        as<animCharInstance>(call.reg(a0))->flags = call.reg(v0);
+        call.leave(v1, as<animmgr>(call.reg(a3))->count);
         const bool more = call.reg64(a2) < call.reg64(v1); // sltu
         call.leave(v1, more ? 1 : 0);
         call.leave(v0, call.reg(a2) << 2);
@@ -944,7 +968,7 @@ TMB_ROUTINE(0x1bfbe8, "animationManager__FP8_animmgr", calls, none)
         call.open64(0x40, {{s2, 0x20}, {s1, 0x10}, {s0, 0}, {ra, 0x30}});
         call.move(s2, a0);
         call.leave(s1, 0);
-        call.leave(v1, call.read<uint32_t>(call.reg(s2) + 4));
+        call.leave(v1, as<animmgr>(call.reg(s2))->count);
         call.leave(s0, call.reg(s2) + 8);
         if (call.reg64(v1) == 0)
             goto done;
@@ -957,15 +981,15 @@ TMB_ROUTINE(0x1bfbe8, "animationManager__FP8_animmgr", calls, none)
         return;
     }
 animation:
-    call.leave(a1, call.read<uint32_t>(call.reg(s0)));
-    call.leave(a0, call.read<uint32_t>(call.reg(a1) + 0x24));
+    call.leave(a1, as<animmgr>(call.reg(s0) - 0x8)->instances);
+    call.leave(a0, as<animCharInstance>(call.reg(a1))->activeTree);
     call.leave(s1, call.reg(s1) + 1);
     if (call.reg64(a0) == 0)
         goto next;
     if (call.callGuest(8, kUpdateActiveTree, kUpdated))
         return;
 updated:
-    call.leave(v1, call.read<uint32_t>(call.reg(s2) + 4));
+    call.leave(v1, as<animmgr>(call.reg(s2))->count);
 next:
     {
         const bool more = call.reg64(s1) < call.reg64(v1);
@@ -1004,18 +1028,18 @@ TMB_ROUTINE(0x1bf728, "animationAddToActiveTree__FR11_animHandle", calls, none)
         call.leave(s0, call.read<uint32_t>(call.reg(s1)));
         if (call.reg64(s0) == 0)
             return call.close64(0x40, {{s1, 0x20}, {s0, 0x10}});
-        call.leave(a1, call.read<uint32_t>(call.reg(s0) + 0x24));
+        call.leave(a1, as<animCharInstance>(call.reg(s0))->activeTree);
         call.leave(v1, 0x21);
         if (call.reg64(a1) != 0)
         {
-            call.leave(v0, call.read<uint32_t>(call.reg(a1)) & 0x3f);
+            call.leave(v0, as<hierhead>(call.reg(a1))->word & 0x3f);
             if (call.reg(v0) == 0x21)
             {
                 const uint32_t sp_ = call.sp();
-                call.leave(v1, call.read<uint32_t>(call.reg(a1) + 4));
+                call.leave(v1, as<animControlNode>(call.reg(a1))->animation);
                 call.move(a0, sp);
                 call.write<uint32_t>(sp_, call.reg(s0));
-                call.leave(v0, call.read<uint16_t>(call.reg(v1) + 0x10));
+                call.leave(v0, as<animation>(call.reg(v1))->index);
                 call.write<uint32_t>(sp_ + 4, call.reg(a1));
                 call.write<uint16_t>(sp_ + 8, static_cast<uint16_t>(call.reg(v0)));
                 if (call.callGuest(8, kPause, kPaused))
@@ -1026,7 +1050,7 @@ TMB_ROUTINE(0x1bf728, "animationAddToActiveTree__FR11_animHandle", calls, none)
     else if (call.from != kPaused)
         return;
     call.leave(v0, call.read<uint32_t>(call.reg(s1) + 4));
-    call.write<uint32_t>(call.reg(s0) + 0x24, call.reg(v0));
+    as<animCharInstance>(call.reg(s0))->activeTree = call.reg(v0);
     call.close64(0x40, {{ra, 0x30}, {s1, 0x20}, {s0, 0x10}});
 }
 TMB_RESUMES(0x1bf728, 0x1bf780u);
@@ -1055,7 +1079,7 @@ TMB_ROUTINE(0x1be190, "animationPause__FR11_animHandle", calls, none)
         if (call.reg64(v0) == 0)
             break;
         call.leave(v0, call.read<uint32_t>(call.reg(s1) + 4));
-        call.leave(v1, call.read<uint8_t>(call.reg(v0) + 0x28));
+        call.leave(v1, as<animControlNode>(call.reg(v0))->running);
         if (call.reg64(v1) == 0)
             break;
         if (call.callGuest(8, kFieldCount, kCounted))
@@ -1065,8 +1089,8 @@ TMB_ROUTINE(0x1be190, "animationPause__FR11_animHandle", calls, none)
         call.leave(v1, call.read<uint32_t>(call.reg(s1) + 4));
         call.move(s0, v0);
         call.move(a0, s1);
-        call.leave(v0, call.reg(s0) - call.read<uint32_t>(call.reg(v1) + 0x14));
-        call.write<uint32_t>(call.reg(v1) + 0x14, call.reg(v0));
+        call.leave(v0, call.reg(s0) - as<animControlNode>(call.reg(v1))->startField);
+        as<animControlNode>(call.reg(v1))->startField = call.reg(v0);
         if (call.callGuest(8, kPlayTime, kTimed))
             return;
         [[fallthrough]];
@@ -1074,11 +1098,11 @@ TMB_ROUTINE(0x1be190, "animationPause__FR11_animHandle", calls, none)
     {
         const uint32_t anim = call.read<uint32_t>(call.reg(s1) + 4);
         call.leave(v0, anim);
-        call.leave(v1, call.read<uint32_t>(anim + 0x14));
-        call.write<uint32_t>(anim + 0x20, call.ctx->fu[0]);
+        call.leave(v1, as<animControlNode>(anim)->startField);
+        as<animControlNode>(anim)->playTime = std::bit_cast<float>(static_cast<uint32_t>(call.ctx->fu[0]));
         call.leave(s0, call.reg(s0) - call.reg(v1));
-        call.write<uint8_t>(anim + 0x28, 0);
-        call.write<uint32_t>(anim + 0x24, call.reg(s0));
+        as<animControlNode>(anim)->running = 0;
+        as<animControlNode>(anim)->pausedFields = call.reg(s0);
         break;
     }
     default:
@@ -1114,10 +1138,10 @@ TMB_ROUTINE(0x1be210, "animationResume__FR11_animHandle", calls, none)
         if (call.reg64(a0) == 0)
             return close();
         call.leave(v0, call.read<uint32_t>(call.reg(s0) + 4));
-        call.leave(v1, call.read<uint8_t>(call.reg(v0) + 0x28));
+        call.leave(v1, as<animControlNode>(call.reg(v0))->running);
         if (call.reg64(v1) != 0)
         {
-            call.leave(v0, call.read<uint32_t>(call.reg(a0) + 0x24));
+            call.leave(v0, as<animCharInstance>(call.reg(a0))->activeTree);
             goto active;
         }
         if (call.callGuest(8, kFieldCount, kCounted))
@@ -1126,19 +1150,19 @@ TMB_ROUTINE(0x1be210, "animationResume__FR11_animHandle", calls, none)
     case kCounted:
         call.leave(a1, call.read<uint32_t>(call.reg(s0) + 4));
         call.move(a0, s0);
-        call.leave(v1, call.read<uint32_t>(call.reg(a1) + 0x14));
+        call.leave(v1, as<animControlNode>(call.reg(a1))->startField);
         call.leave(v0, call.reg(v0) - call.reg(v1));
-        call.write<uint32_t>(call.reg(a1) + 0x14, call.reg(v0));
+        as<animControlNode>(call.reg(a1))->startField = call.reg(v0);
         if (call.callGuest(8, kPlayTime, kTimed))
             return;
         [[fallthrough]];
     case kTimed:
         call.leave(v1, call.read<uint32_t>(call.reg(s0) + 4));
         call.leave(v0, 1);
-        call.write<uint8_t>(call.reg(v1) + 0x28, 1);
-        call.write<uint32_t>(call.reg(v1) + 0x20, call.ctx->fu[0]);
+        as<animControlNode>(call.reg(v1))->running = 1;
+        as<animControlNode>(call.reg(v1))->playTime = std::bit_cast<float>(static_cast<uint32_t>(call.ctx->fu[0]));
         call.leave(a0, call.read<uint32_t>(call.reg(s0)));
-        call.leave(v0, call.read<uint32_t>(call.reg(a0) + 0x24));
+        call.leave(v0, as<animCharInstance>(call.reg(a0))->activeTree);
     active:
         if (call.reg64(v0) != 0)
             return close();
@@ -1199,15 +1223,15 @@ TMB_ROUTINE(0x1be078, "animationSetToPercent__FR11_animHandlef", calls, none)
             return close();
         const uint32_t index = static_cast<uint32_t>(static_cast<int16_t>(call.read<uint16_t>(call.reg(s1) + 8)));
         call.leave(v1, index << 2);
-        call.leave(v0, call.read<uint32_t>(call.reg(v0) + 0x20) + call.reg(v1));
-        call.leave(s0, call.read<uint32_t>(call.reg(v0) + 8));
+        call.leave(v0, as<animCharInstance>(call.reg(v0))->animTable + call.reg(v1));
+        call.leave(s0, as<AnimTable>(call.reg(v0))->animations);
         if (call.callGuest(8, kResume, kResumed))
             return;
         [[fallthrough]];
     }
     case kResumed:
-        f[0] = call.read<uint32_t>(call.reg(s0) + 4);
-        f[20] = call.read<uint32_t>(call.reg(s0) + 8);
+        f[0] = std::bit_cast<uint32_t>(as<animation>(call.reg(s0))->startTime);
+        f[20] = std::bit_cast<uint32_t>(as<animation>(call.reg(s0))->endTime);
         f[20] = bozo::fsub(ctx, f[20], f[0]);
         f[20] = bozo::fmul(ctx, f[20], f[21]);
         f[20] = bozo::fadd(ctx, f[20], f[0]);
@@ -1218,8 +1242,8 @@ TMB_ROUTINE(0x1be078, "animationSetToPercent__FR11_animHandlef", calls, none)
         call.leave(v1, call.read<uint32_t>(call.reg(s1) + 4));
         call.move(a0, s0);
         call.leave(a1, call.read<uint32_t>(call.reg(s1)));
-        call.write<uint32_t>(call.reg(v1) + 0x18, f[20]);
-        call.write<uint32_t>(call.reg(v1) + 0x14, call.reg(v0));
+        as<animControlNode>(call.reg(v1))->baseTime = std::bit_cast<float>(static_cast<uint32_t>(f[20]));
+        as<animControlNode>(call.reg(v1))->startField = call.reg(v0);
         if (call.callGuest(8, kUpdate, kUpdated))
             return;
         [[fallthrough]];
@@ -1260,8 +1284,8 @@ namespace
                 return close();
             const uint32_t index = static_cast<uint32_t>(static_cast<int16_t>(call.read<uint16_t>(call.reg(s0) + 8)));
             call.leave(v0, index << 2);
-            call.leave(v1, call.read<uint32_t>(call.reg(v1) + 0x20) + call.reg(v0));
-            call.leave(s1, call.read<uint32_t>(call.reg(v1) + 8));
+            call.leave(v1, as<animCharInstance>(call.reg(v1))->animTable + call.reg(v0));
+            call.leave(s1, as<AnimTable>(call.reg(v1))->animations);
             if (call.reg64(a1) != 0)
             {
                 // At once: animationSetToFrame(handle, key time), jumped to.
@@ -1271,21 +1295,21 @@ namespace
                 return;
             }
             call.leave(v1, call.read<uint32_t>(call.reg(s0) + 4));
-            call.leave(v0, call.read<uint8_t>(call.reg(v1) + 0x28));
+            call.leave(v0, as<animControlNode>(call.reg(v1))->running);
             if (call.reg64(v0) == 0)
-                call.write<uint32_t>(call.reg(v1) + 0x14, 0);
+                as<animControlNode>(call.reg(v1))->startField = 0;
             else
             {
                 if (call.callGuest(8, kFieldCount, counted))
                     return;
                 call.leave(v1, call.read<uint32_t>(call.reg(s0) + 4));
-                call.write<uint32_t>(call.reg(v1) + 0x14, call.reg(v0));
+                as<animControlNode>(call.reg(v1))->startField = call.reg(v0);
             }
         }
         else if (call.from == counted)
         {
             call.leave(v1, call.read<uint32_t>(call.reg(s0) + 4));
-            call.write<uint32_t>(call.reg(v1) + 0x14, call.reg(v0));
+            as<animControlNode>(call.reg(v1))->startField = call.reg(v0);
         }
         if (call.from != timed)
         {
@@ -1293,13 +1317,13 @@ namespace
                 return;
             f[0] = call.read<uint32_t>(call.reg(s1) + key);
             call.move(a0, s0);
-            call.write<uint32_t>(call.reg(v1) + 0x18, f[0]);
+            as<animControlNode>(call.reg(v1))->baseTime = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
             if (call.callGuest(8, kPlayTime, timed))
                 return;
         }
         call.leave(v0, call.read<uint32_t>(call.reg(s0) + 4));
-        call.write<uint32_t>(call.reg(v0) + 0x20, f[0]);
-        call.write<uint32_t>(call.reg(v0) + 0x24, 0);
+        as<animControlNode>(call.reg(v0))->playTime = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
+        as<animControlNode>(call.reg(v0))->pausedFields = 0;
         close();
     }
 }
@@ -1344,10 +1368,10 @@ TMB_ROUTINE(0x1bf058, "animationUpdateActiveTree__FP9_hierheadP17_animCharInstan
     // The instance's three words to the node at `to`.
     const auto copy = [&](uint32_t to) {
         const uint32_t instance = call.reg(s1), node = call.reg(s0);
-        call.leave(a2, call.read<uint32_t>(instance + 4));
+        call.leave(a2, as<animCharInstance>(instance)->channelValues);
         call.move(a0, s0);
-        call.leave(v1, call.read<uint32_t>(instance + 8));
-        call.leave(v0, call.read<uint32_t>(instance + 0xc));
+        call.leave(v1, as<animCharInstance>(instance)->dirtyBits);
+        call.leave(v0, as<animCharInstance>(instance)->matrices);
         call.write<uint32_t>(node + to, call.reg(a2));
         call.write<uint32_t>(node + to + 4, call.reg(v1));
         call.write<uint32_t>(node + to + 8, call.reg(v0));
@@ -1358,7 +1382,7 @@ TMB_ROUTINE(0x1bf058, "animationUpdateActiveTree__FP9_hierheadP17_animCharInstan
         call.open64(0x40, {{s1, 0x20}, {s0, 0x10}, {ra, 0x30}});
         call.leave(v1, 0x21);
         call.move(s0, a0);
-        call.leave(v0, call.read<uint32_t>(call.reg(s0)));
+        call.leave(v0, as<hierhead>(call.reg(s0))->word);
         call.leave64(a0, call.reg64(v0) & 0x3f);
         call.move(s1, a1);
         if (call.reg(a0) == 0x21)
@@ -1384,13 +1408,13 @@ TMB_ROUTINE(0x1bf058, "animationUpdateActiveTree__FP9_hierheadP17_animCharInstan
         return;
     }
 processed21:
-    call.leave(v0, call.read<uint8_t>(call.reg(s0) + 0x28));
+    call.leave(v0, as<animControlNode>(call.reg(s0))->running);
     if (call.reg64(v0) == 0)
     {
         const uint32_t sp = call.sp();
-        call.leave(v0, call.read<uint32_t>(call.reg(s0) + 4));
+        call.leave(v0, as<animControlNode>(call.reg(s0))->animation);
         call.write<uint32_t>(sp, call.reg(s1));
-        call.leave(v1, call.read<uint16_t>(call.reg(v0) + 0x10));
+        call.leave(v1, as<animation>(call.reg(v0))->index);
         call.write<uint32_t>(sp + 4, call.reg(s0));
         call.write<uint16_t>(sp + 8, static_cast<uint16_t>(call.reg(v1)));
     }
@@ -1446,8 +1470,8 @@ namespace
                 return close();
             const uint32_t index = static_cast<uint32_t>(static_cast<int16_t>(call.read<uint16_t>(call.reg(s0) + 8)));
             call.leave(v1, index << 2);
-            call.leave(v0, call.read<uint32_t>(call.reg(v0) + 0x20) + call.reg(v1));
-            call.leave(s1, call.read<uint32_t>(call.reg(v0) + 8));
+            call.leave(v0, as<animCharInstance>(call.reg(v0))->animTable + call.reg(v1));
+            call.leave(s1, as<AnimTable>(call.reg(v0))->animations);
             if (call.callGuest(8, kAddToActiveTree, added))
                 return;
         }
@@ -1543,8 +1567,8 @@ TMB_ROUTINE(0x1bdf90, "animationSetToFrame__FR11_animHandlef", calls, none)
             return close();
         const uint32_t index = static_cast<uint32_t>(static_cast<int16_t>(call.read<uint16_t>(call.reg(s0) + 8)));
         call.leave(v1, index << 2);
-        call.leave(v0, call.read<uint32_t>(call.reg(v0) + 0x20) + call.reg(v1));
-        call.leave(s1, call.read<uint32_t>(call.reg(v0) + 8));
+        call.leave(v0, as<animCharInstance>(call.reg(v0))->animTable + call.reg(v1));
+        call.leave(s1, as<AnimTable>(call.reg(v0))->animations);
         if (call.callGuest(8, kResume, kResumed))
             return;
         [[fallthrough]];
@@ -1556,19 +1580,19 @@ TMB_ROUTINE(0x1bdf90, "animationSetToFrame__FR11_animHandlef", calls, none)
     case kCounted:
     {
         const uint32_t record = call.reg(s1);
-        f[0] = call.read<uint32_t>(record + 8);
+        f[0] = std::bit_cast<uint32_t>(as<animation>(record)->endTime);
         const uint32_t anim = call.read<uint32_t>(call.reg(s0) + 4);
         call.leave(v1, anim);
         bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[20]));
         const bool past = bozo::fcond(ctx);
-        call.write<uint32_t>(anim + 0x14, call.reg(v0));
+        as<animControlNode>(anim)->startField = call.reg(v0);
         if (past)
             call.write<uint32_t>(anim + 0x18, f[0]); // the last key
         else
         {
-            f[0] = call.read<uint32_t>(record + 4);
+            f[0] = std::bit_cast<uint32_t>(as<animation>(record)->startTime);
             bozo::fcompare(ctx, bozo::ps2f::lt(f[20], f[0]));
-            call.write<uint32_t>(anim + 0x18, bozo::fcond(ctx) ? f[0] : f[20]);
+            as<animControlNode>(anim)->baseTime = std::bit_cast<float>(static_cast<uint32_t>(bozo::fcond(ctx) ? f[0] : f[20]));
         }
         call.leave(a1, call.read<uint32_t>(call.reg(s0)));
         call.move(a0, s1);
@@ -1622,13 +1646,13 @@ TMB_ROUTINE(0x1be508, "animationSetDirection__FR11_animHandleb", calls, none)
     const uint32_t anim = call.read<uint32_t>(call.reg(s0) + 4);
     call.leave(a0, anim);
     call.move(a1, v0);
-    call.leave(v0, call.read<uint32_t>(anim + 0x14));
+    call.leave(v0, as<animControlNode>(anim)->startField);
     call.leave(v0, static_cast<int64_t>(call.reg64(a1)) < static_cast<int64_t>(call.reg64(v0)) ? 1 : 0);
     call.move(a2, a0);
     if (call.reg64(v0) != 0)
         call.write<uint32_t>(anim + 0x14, call.reg(a1));
     // The fields elapsed as an unsigned number: halved (the low bit kept) and doubled back past 2^31.
-    const uint32_t elapsed = call.reg(a1) - call.read<uint32_t>(anim + 0x14);
+    const uint32_t elapsed = call.reg(a1) - as<animControlNode>(anim)->startField;
     call.leave(v0, elapsed);
     call.leave(v1, elapsed >> 1);
     if (static_cast<int32_t>(elapsed) < 0)
@@ -1639,8 +1663,8 @@ TMB_ROUTINE(0x1be508, "animationSetDirection__FR11_animHandleb", calls, none)
     }
     else
         f[0] = bozo::ps2f::fromInt(elapsed);
-    f[2] = call.read<uint32_t>(anim + 0x1c);
-    f[1] = call.read<uint32_t>(anim + 0x18);
+    f[2] = std::bit_cast<uint32_t>(as<animControlNode>(anim)->rate);
+    f[1] = std::bit_cast<uint32_t>(as<animControlNode>(anim)->baseTime);
     f[0] = bozo::fmul(ctx, f[0], f[2]);
     f[1] = bozo::fadd(ctx, f[0], f[1]);
     f[0] = 0;
@@ -1648,9 +1672,9 @@ TMB_ROUTINE(0x1be508, "animationSetDirection__FR11_animHandleb", calls, none)
     if (bozo::fcond(ctx))
     {
         f[0] = f[2] ^ 0x80000000u;
-        call.write<uint32_t>(anim + 0x18, f[1]);
-        call.write<uint32_t>(anim + 0x14, call.reg(a1));
-        call.write<uint32_t>(anim + 0x1c, f[0]);
+        as<animControlNode>(anim)->baseTime = std::bit_cast<float>(static_cast<uint32_t>(f[1]));
+        as<animControlNode>(anim)->startField = call.reg(a1);
+        as<animControlNode>(anim)->rate = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
     }
     close();
 }
@@ -1692,56 +1716,56 @@ TMB_ROUTINE(0x1bfd18, "animationInitialize__FP10_animationP17_animCharInstancei"
         call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(a2), call.reg(v0)));
         call.move(t1, a1);
         call.move(s1, a0);
-        call.write<uint16_t>(call.reg(s1) + 0x10, static_cast<uint16_t>(call.reg(a2)));
+        as<animation>(call.reg(s1))->index = static_cast<uint16_t>(call.reg(a2));
         call.leave(a0, 0x3ffff);
-        call.leave(v1, call.read<uint32_t>(call.reg(t1) + 0x10));
+        call.leave(v1, as<animCharInstance>(call.reg(t1))->controlNodes);
         call.leave(a2, 0x3ff80);
         call.leave64(a1, 0xfffffffffffc007full);
         call.leave(s0, call.reg(v1) + call.reg(v0));
         const uint32_t record = call.reg(s0);
-        call.leave(t0, call.read<uint32_t>(record + 4));
-        call.leave64(v1, call.reg64(a0) & bozo::sx32(call.read<uint32_t>(record)));
-        call.leave(a3, call.read<uint8_t>(record + 0x28));
-        call.leave(v0, call.read<uint32_t>(call.reg(t0)) & 0xfffc0000u);
+        call.leave(t0, as<animControlNode>(record)->animation);
+        call.leave64(v1, call.reg64(a0) & bozo::sx32(as<animControlNode>(record)->flags));
+        call.leave(a3, as<animControlNode>(record)->running);
+        call.leave(v0, as<animation>(call.reg(t0))->flags & 0xfffc0000u);
         call.leave64(v1, call.reg64(v1) | call.reg64(v0));
-        call.write<uint32_t>(record, call.reg(v1));
+        as<animControlNode>(record)->flags = call.reg(v1);
         call.leave64(v1, call.reg64(v1) & call.reg64(a1));
-        call.leave64(v0, bozo::sx32(call.read<uint32_t>(call.reg(t0))) & call.reg64(a2));
+        call.leave64(v0, bozo::sx32(as<animation>(call.reg(t0))->flags) & call.reg64(a2));
         call.leave64(v1, call.reg64(v1) | call.reg64(v0));
-        call.write<uint32_t>(record, call.reg(v1));
+        as<animControlNode>(record)->flags = call.reg(v1);
         if (call.reg64(a3) == 0)
         {
             // Not running: the start 0.
-            call.leave(v0, call.read<uint16_t>(call.reg(t0) + 0x10));
+            call.leave(v0, as<animation>(call.reg(t0))->index);
             call.move(a0, sp);
-            f[0] = call.read<uint32_t>(call.reg(s1) + 4);
-            call.write<uint32_t>(record + 0x14, 0);
+            f[0] = std::bit_cast<uint32_t>(as<animation>(call.reg(s1))->startTime);
+            as<animControlNode>(record)->startField = 0;
             call.write<uint32_t>(call.sp(), call.reg(t1));
             call.write<uint16_t>(call.sp() + 8, static_cast<uint16_t>(call.reg(v0)));
-            call.write<uint32_t>(record + 0x18, f[0]);
+            as<animControlNode>(record)->baseTime = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
             call.write<uint32_t>(call.sp() + 4, record);
             if (call.callGuest(8, kPlayTime, kStoppedTimed))
                 return;
             goto stoppedTimed;
         }
-        call.leave(v0, call.read<uint16_t>(call.reg(t0) + 0x10));
+        call.leave(v0, as<animation>(call.reg(t0))->index);
         handle();
         if (call.callGuest(8, kFieldCount, kCounted))
             return;
         [[fallthrough]];
     }
     case kCounted:
-        f[0] = call.read<uint32_t>(call.reg(s1) + 4);
+        f[0] = std::bit_cast<uint32_t>(as<animation>(call.reg(s1))->startTime);
         call.move(a0, sp);
-        call.write<uint32_t>(call.reg(s0) + 0x14, call.reg(v0));
-        call.write<uint32_t>(call.reg(s0) + 0x18, f[0]);
+        as<animControlNode>(call.reg(s0))->startField = call.reg(v0);
+        as<animControlNode>(call.reg(s0))->baseTime = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
         if (call.callGuest(8, kPlayTime, kTimed))
             return;
         [[fallthrough]];
     case kTimed:
-        call.write<uint32_t>(call.reg(s0) + 0x24, 0);
+        as<animControlNode>(call.reg(s0))->pausedFields = 0;
         call.move(a0, sp);
-        call.write<uint32_t>(call.reg(s0) + 0x20, f[0]);
+        as<animControlNode>(call.reg(s0))->playTime = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
         if (call.callGuest(8, kAddToActiveTree, kAdded))
             return;
         [[fallthrough]];
@@ -1753,8 +1777,8 @@ TMB_ROUTINE(0x1bfd18, "animationInitialize__FP10_animationP17_animCharInstancei"
         return;
     }
 stoppedTimed:
-    call.write<uint32_t>(call.reg(s0) + 0x20, f[0]);
-    call.write<uint32_t>(call.reg(s0) + 0x24, 0);
+    as<animControlNode>(call.reg(s0))->playTime = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
+    as<animControlNode>(call.reg(s0))->pausedFields = 0;
     close();
 }
 TMB_RESUMES(0x1bfd18, 0x1bfdacu, 0x1bfdc0u, 0x1bfdd0u, 0x1bfdfcu);
@@ -1810,9 +1834,9 @@ TMB_ROUTINE(0x1bd530, "animationTransitionInto__FR11_animHandlefi", calls, none)
         goto done;
     call.leave64(v0, static_cast<uint64_t>(static_cast<int16_t>(call.read<uint16_t>(call.reg(s1) + 8))));
     call.leave(v1, 0x3c);
-    call.leave(a1, call.read<uint32_t>(call.reg(a0) + 0x10));
+    call.leave(a1, as<animCharInstance>(call.reg(a0))->controlNodes);
     call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(v0), call.reg(v1)));
-    call.leave(a0, call.read<uint32_t>(call.reg(a0) + 0x24));
+    call.leave(a0, as<animCharInstance>(call.reg(a0))->activeTree);
     call.leave(s2, call.reg(a1) + call.reg(v0));
     if (call.reg64(a0) == 0)
         goto start;
@@ -1821,11 +1845,11 @@ TMB_ROUTINE(0x1bd530, "animationTransitionInto__FR11_animHandlefi", calls, none)
 allocated:
     call.move(s0, v0);
     call.leave(v1, 0xffffffc0);
-    call.leave(v0, call.read<uint32_t>(call.reg(s0)));
+    call.leave(v0, as<AnimTransitionNode>(call.reg(s0))->flags);
     call.leave(s4, call.read<uint32_t>(call.reg(s1)));
     call.leave64(v0, call.reg64(v0) & call.reg64(v1));
     call.leave64(v0, call.reg64(v0) | 0x22ull);
-    call.write<uint32_t>(call.reg(s0), call.reg(v0));
+    as<AnimTransitionNode>(call.reg(s0))->flags = call.reg(v0);
     if (call.reg64(s3) == 0)
         goto paused;
     call.move(a0, s1);
@@ -1843,14 +1867,14 @@ paused:
 resumed:
     call.leave(a2, call.read<uint32_t>(call.reg(s1)));
     call.leave(v1, 0x21);
-    call.leave(a0, call.read<uint32_t>(call.reg(a2) + 0x24));
-    call.leave(v0, call.read<uint32_t>(call.reg(a0)));
+    call.leave(a0, as<animCharInstance>(call.reg(a2))->activeTree);
+    call.leave(v0, as<hierhead>(call.reg(a0))->word);
     call.leave64(a1, call.reg64(v0) & 0x3full);
     call.leave(v0, 0x22);
     if (call.reg64(a1) != call.reg64(v1))
         goto checkTransition;
     call.leave(v0, 1);
-    call.write<uint8_t>(call.reg(a0) + 0x28, call.reg(v0));
+    as<animControlNode>(call.reg(a0))->running = call.reg(v0);
     call.leave(a2, call.read<uint32_t>(call.reg(s1)));
     goto loadOld;
 checkTransition:
@@ -1863,42 +1887,42 @@ checkTransition:
     call.write<uint32_t>(call.reg(a0) + 0x10, call.reg(s0));
     call.write<uint16_t>(call.reg(a0) + 0x1e, call.reg(v0));
 loadOld:
-    call.leave(v0, call.read<uint32_t>(call.reg(a2) + 0x24));
+    call.leave(v0, as<animCharInstance>(call.reg(a2))->activeTree);
 fillNode:
     call.leave(a0, 0x30000);
-    call.write<uint32_t>(call.reg(s0) + 0x18, call.reg(s2));
+    as<AnimTransitionNode>(call.reg(s0))->toNode = call.reg(s2);
     call.leave64(a0, call.reg64(a0) | 0xffffull);
-    call.write<uint32_t>(call.reg(s0) + 0x14, call.reg(v0));
+    as<AnimTransitionNode>(call.reg(s0))->fromNode = call.reg(v0);
     call.leave(a2, 0x30000);
-    call.leave(v0, call.read<uint32_t>(call.reg(s0)));
+    call.leave(v0, as<AnimTransitionNode>(call.reg(s0))->flags);
     call.leave(a1, 0xfffc0000);
-    call.leave(v1, call.read<uint32_t>(call.reg(s2)));
+    call.leave(v1, as<animControlNode>(call.reg(s2))->flags);
     call.leave64(a2, call.reg64(a2) | 0xff80ull);
     call.leave64(v0, call.reg64(v0) & call.reg64(a0));
     call.leave64(a1, call.reg64(a1) | 0x7full);
     call.leave(v1, call.reg(v1) >> 18);
     call.leave(v1, call.reg(v1) << 18);
     call.leave64(v0, call.reg64(v0) | call.reg64(v1));
-    call.write<uint32_t>(call.reg(s0), call.reg(v0));
+    as<AnimTransitionNode>(call.reg(s0))->flags = call.reg(v0);
     call.leave64(v0, call.reg64(v0) & call.reg64(a1));
-    call.leave(v1, call.read<uint32_t>(call.reg(s2)));
-    call.write<uint32_t>(call.reg(s0) + 0x24, f[20]);
+    call.leave(v1, as<animControlNode>(call.reg(s2))->flags);
+    as<AnimTransitionNode>(call.reg(s0))->duration = std::bit_cast<float>(static_cast<uint32_t>(f[20]));
     call.leave64(v1, call.reg64(v1) & call.reg64(a2));
-    call.write<uint32_t>(call.reg(s0) + 0x20, 0);
+    as<AnimTransitionNode>(call.reg(s0))->weight = std::bit_cast<float>(static_cast<uint32_t>(0));
     call.leave64(v0, call.reg64(v0) | call.reg64(v1));
-    call.write<uint32_t>(call.reg(s0), call.reg(v0));
+    as<AnimTransitionNode>(call.reg(s0))->flags = call.reg(v0);
     if (call.callGuest(8, kTimerGetCurTics, kTimed)) return;
 timed:
     f[0] = call.reg(v0);
     f[0] = bozo::ps2f::fromInt(f[0]);
-    call.write<uint8_t>(call.reg(s0) + 0x1d, 0);
+    as<AnimTransitionNode>(call.reg(s0))->flag1d = 0;
     call.leave(v0, 1);
-    call.write<uint32_t>(call.reg(s0) + 0x34, 0);
-    call.write<uint8_t>(call.reg(s0) + 0x1c, call.reg(v0));
-    call.write<uint32_t>(call.reg(s4) + 0x24, call.reg(s0));
-    call.write<uint32_t>(call.reg(s0) + 0x30, f[0]);
-    call.write<uint32_t>(call.reg(s0) + 0x2c, f[0]);
-    call.write<uint32_t>(call.reg(s0) + 0x10, 0);
+    as<AnimTransitionNode>(call.reg(s0))->startPercent = std::bit_cast<float>(static_cast<uint32_t>(0));
+    as<AnimTransitionNode>(call.reg(s0))->blending = call.reg(v0);
+    as<animCharInstance>(call.reg(s4))->activeTree = call.reg(s0);
+    as<AnimTransitionNode>(call.reg(s0))->createTics = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
+    as<AnimTransitionNode>(call.reg(s0))->startTics = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
+    as<AnimTransitionNode>(call.reg(s0))->parent = 0;
     sdata->okToBlend = 0;
     goto done;
 start:
@@ -2450,13 +2474,13 @@ file:
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0x60));
     if (call.reg64(v0) == 0)
         goto done;
-    call.leave(t1, call.read<uint32_t>(call.reg(v0) + 4));
+    call.leave(t1, as<animmgr>(call.reg(v0))->count);
     call.leave(t2, call.reg(v0) + 8);
     if (call.reg64(t1) == 0)
         goto nextFile;
 set:
-    call.leave(a2, call.read<uint32_t>(call.reg(t2)));
-    call.leave(v1, call.read<uint32_t>(call.reg(a2)));
+    call.leave(a2, as<animmgr>(call.reg(t2) - 0x8)->instances);
+    call.leave(v1, as<animCharInstance>(call.reg(a2))->flags);
     call.leave(v0, call.reg(v1) >> 18);
     if (call.reg64(v0) != call.reg64(s4))
     {
@@ -2470,8 +2494,8 @@ set:
         call.leave(t1, call.reg(t1) - 0x1);
         goto nextSet;
     }
-    call.leave(v1, call.read<uint32_t>(call.reg(a2) + 0x20));
-    call.leave(v0, call.read<uint16_t>(call.reg(v1)));
+    call.leave(v1, as<animCharInstance>(call.reg(a2))->animTable);
+    call.leave(v0, as<AnimTable>(call.reg(v1))->count);
     call.leave(a0, 0);
     if (call.reg64(v0) == 0)
         goto nextSetCounted;
@@ -2479,15 +2503,15 @@ set:
     call.leave(t0, 0);
     call.leave(a1, call.reg(a3) + 8);
 entry:
-    call.leave(v1, call.read<uint32_t>(call.reg(a1)));
-    call.leave(v0, call.read<uint32_t>(call.reg(v1)));
+    call.leave(v1, as<AnimTable>(call.reg(a1) - 0x8)->animations);
+    call.leave(v0, as<animation>(call.reg(v1))->flags);
     call.leave(v0, call.reg(v0) >> 18);
     if (call.reg64(v0) != call.reg64(s1))
     {
-        call.leave(v0, call.read<uint16_t>(call.reg(a3)));
+        call.leave(v0, as<AnimTable>(call.reg(a3))->count);
         goto nextEntry;
     }
-    call.leave(v0, call.read<uint32_t>(call.reg(a2) + 0x10));
+    call.leave(v0, as<animCharInstance>(call.reg(a2))->controlNodes);
     call.write<uint16_t>(call.reg(s0) + 8, call.reg(a0));
     call.leave(v0, call.reg(v0) + call.reg(t0));
     call.write<uint32_t>(call.reg(s0), call.reg(a2));
@@ -2631,8 +2655,8 @@ TMB_ROUTINE(0x1beb80, "animationChannelEvaluate__FP12_animchannelfPUsP21_animati
     call.write<uint32_t>(call.sp() + 0x78, f[21]);
     f[21] = f[12];
     call.write<uint32_t>(call.sp() + 0x70, f[20]);
-    f[20] = call.read<uint32_t>(call.reg(s0) + 8);
-    call.leave64(a0, static_cast<uint64_t>(static_cast<int16_t>(call.read<uint16_t>(call.reg(s0)))));
+    f[20] = std::bit_cast<uint32_t>(as<animchannel>(call.reg(s0))->firstKeyTime);
+    call.leave64(a0, static_cast<uint64_t>(static_cast<int16_t>(std::bit_cast<uint16_t>(as<animchannel>(call.reg(s0))->keyCount))));
     f[24] = 0;
     call.leave(s1, call.reg(a0) - 0x1);
     call.leave(v1, call.read<uint16_t>(call.reg(s3)));
@@ -2640,7 +2664,7 @@ TMB_ROUTINE(0x1beb80, "animationChannelEvaluate__FP12_animchannelfPUsP21_animati
     f[23] = f[24];
     call.leave(v1, static_cast<int64_t>(call.reg64(v1)) < static_cast<int64_t>(call.reg64(s1)));
     call.leave(v0, call.reg(s2) + call.reg(v0));
-    f[0] = call.read<uint32_t>(call.reg(v0));
+    f[0] = std::bit_cast<uint32_t>(as<animkey>(call.reg(v0))->time);
     f[22] = bozo::fsub(ctx, f[0], f[20]);
     if (call.reg64(v1) != 0)
         goto checkBefore;
@@ -2667,7 +2691,7 @@ checkBefore:
         return;
     }
 beforeHold:
-    f[23] = call.read<uint32_t>(call.reg(s0) + 0x18);
+    f[23] = std::bit_cast<uint32_t>(as<animchannel>(call.reg(s0))->firstKeyValue);
     call.leave(s4, 0);
     goto evaluate;
 beforeLinear:
@@ -2754,7 +2778,7 @@ afterHold:
     call.leave(s4, 0);
     call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(s1), call.reg(v0)));
     call.leave(v0, call.reg(v1) + call.reg(s0));
-    f[23] = call.read<uint32_t>(call.reg(v0) + 0x18);
+    f[23] = std::bit_cast<uint32_t>(as<animchannel>(call.reg(v0))->firstKeyValue);
     goto evaluate;
 afterLinear:
     call.leave(v0, 0x14);
@@ -2775,12 +2799,12 @@ afterCycleCount:
     if (call.callGuest(8, kFloatdisf, kAfterCycleFloat)) return;
 afterCycleFloat:
     call.leave(v0, 0x14);
-    f[3] = call.read<uint32_t>(call.reg(s0) + 0x18);
+    f[3] = std::bit_cast<uint32_t>(as<animchannel>(call.reg(s0))->firstKeyValue);
     call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(s1), call.reg(v0)));
     f[2] = bozo::fmul(ctx, f[0], f[22]);
     f[21] = bozo::fsub(ctx, f[21], f[2]);
     call.leave(v0, call.reg(v1) + call.reg(s0));
-    f[1] = call.read<uint32_t>(call.reg(v0) + 0x18);
+    f[1] = std::bit_cast<uint32_t>(as<animchannel>(call.reg(v0))->firstKeyValue);
 cycleOffset:
     f[1] = bozo::fsub(ctx, f[1], f[3]);
     f[24] = bozo::fmul(ctx, f[1], f[0]);
@@ -2847,7 +2871,7 @@ evaluated:
     f[23] = bozo::fadd(ctx, f[0], f[24]);
 store:
     call.leave(a1, call.read<uint16_t>((call.reg(s0) + 4)));
-    call.leave(v0, call.read<uint32_t>(call.reg(s5)));
+    call.leave(v0, as<animationOutputBlock>(call.reg(s5))->values);
     call.leave(v1, call.reg(a1) << 2);
     call.leave(v1, call.reg(v1) + call.reg(v0));
     f[0] = call.read<uint32_t>(call.reg(v1));
@@ -2855,7 +2879,7 @@ store:
     call.write<uint32_t>(call.reg(v1), f[23]);
     if (bozo::fcond(ctx))
         goto done;
-    call.leave(a0, call.read<uint32_t>(call.reg(s5) + 4));
+    call.leave(a0, as<animationOutputBlock>(call.reg(s5))->dirty);
     call.leave(v0, static_cast<uint32_t>(static_cast<int32_t>(call.reg(a1)) >> 3));
     call.leave64(a1, call.reg64(a1) & 0x7ull);
     call.leave(v1, 1);
@@ -2930,7 +2954,7 @@ TMB_ROUTINE(0x1beee0, "animationUpdateFromControlNode__FP16_animControlNodeP17_a
     call.move(s2, a0);
     call.write<uint32_t>(call.sp() + 0x70, f[20]);
     call.leave(v0, call.read<uint8_t>((call.reg(s2) + 0x28)));
-    call.leave(s3, call.read<uint32_t>(call.reg(s2) + 4));
+    call.leave(s3, as<animControlNode>(call.reg(s2))->animation);
     if (call.reg64(v0) == 0)
         goto done;
     call.leave(v0, call.read<uint16_t>((call.reg(s3) + 0x10)));
@@ -2941,15 +2965,15 @@ TMB_ROUTINE(0x1beee0, "animationUpdateFromControlNode__FP16_animControlNodeP17_a
     call.write<uint32_t>(call.sp() + 4, call.reg(s2));
     if (call.callGuest(8, kAnimationGetCurrentTime, kTimeRead)) return;
 timeRead:
-    f[1] = call.read<uint32_t>(call.reg(s3) + 8);
+    f[1] = std::bit_cast<uint32_t>(as<animation>(call.reg(s3))->endTime);
     f[20] = f[0];
     bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[20]));
     if (!bozo::fcond(ctx))
     {
-        f[0] = call.read<uint32_t>(call.reg(s3) + 4);
+        f[0] = std::bit_cast<uint32_t>(as<animation>(call.reg(s3))->startTime);
         goto checkStart;
     }
-    f[1] = call.read<uint32_t>(call.reg(s2) + 0x1c);
+    f[1] = std::bit_cast<uint32_t>(as<animControlNode>(call.reg(s2))->rate);
     f[0] = 0;
     bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
     if (!bozo::fcond(ctx))
@@ -2961,7 +2985,7 @@ timeRead:
     call.move(a0, sp);
     if (call.reg64(v0) != 0)
         goto rewind;
-    call.write<uint8_t>(call.reg(s2) + 0x28, 0);
+    as<animControlNode>(call.reg(s2))->running = 0;
     call.leave(a1, 0);
     if (call.callGuest(8, kAnimationSetToEnd, kStoppedAtEnd)) return;
 stoppedAtEnd:
@@ -2973,7 +2997,7 @@ checkStart:
         call.leave(v0, call.read<uint16_t>((call.reg(s3) + 0xc)));
         goto channelCount;
     }
-    f[1] = call.read<uint32_t>(call.reg(s2) + 0x1c);
+    f[1] = std::bit_cast<uint32_t>(as<animControlNode>(call.reg(s2))->rate);
     f[0] = 0;
     bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
     if (!bozo::fcond(ctx))
@@ -2985,7 +3009,7 @@ checkStart:
     call.move(a0, sp);
     if (call.reg64(v0) != 0)
         goto windToEnd;
-    call.write<uint8_t>(call.reg(s2) + 0x28, 0);
+    as<animControlNode>(call.reg(s2))->running = 0;
 rewind:
     call.leave(a1, 0);
     if (call.callGuest(8, kAnimationSetToBeginning, kRewound)) return;
@@ -3012,10 +3036,10 @@ channelCount:
     call.leave(s1, call.reg(s3) + 0x18);
     call.leave(v0, call.reg(s0) << 2);
 channel:
-    call.leave(v1, call.read<uint32_t>(call.reg(s2) + 0x30));
+    call.leave(v1, as<animControlNode>(call.reg(s2))->keyCursors);
     call.leave(v0, call.reg(s1) + call.reg(v0));
     call.leave(a1, call.reg(s0) << 1);
-    call.leave(a0, call.read<uint32_t>(call.reg(v0)));
+    call.leave(a0, as<animation>(call.reg(v0) - 0x18)->channels);
     call.leave(a1, call.reg(v1) + call.reg(a1));
     f[12] = f[20];
     call.move(a2, s4);
@@ -3258,7 +3282,7 @@ TMB_ROUTINE(0x1bfa18, "animationUpdate__FP10_animationP17_animCharInstance", cal
     call.move(s2, a0);
     call.write<uint32_t>(call.sp() + 0x60, f[20]);
     call.leave(v0, call.read<uint16_t>((call.reg(s2) + 0x10)));
-    call.leave(a0, call.read<uint32_t>(call.reg(a1) + 0x10));
+    call.leave(a0, as<animCharInstance>(call.reg(a1))->controlNodes);
     call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(v0), call.reg(v1)));
     call.leave(s1, call.reg(a0) + call.reg(v0));
     call.leave(v1, call.read<uint8_t>((call.reg(s1) + 0x28)));
@@ -3268,7 +3292,7 @@ TMB_ROUTINE(0x1bfa18, "animationUpdate__FP10_animationP17_animCharInstance", cal
     call.leave(s4, call.reg(a1) + 4);
     if (call.callGuest(8, kTimerGetFieldCount, kCounted)) return;
 counted:
-    call.leave(v1, call.read<uint32_t>(call.reg(s1) + 0x14));
+    call.leave(v1, as<animControlNode>(call.reg(s1))->startField);
     call.move(a0, v0);
     call.leave(v0, static_cast<int64_t>(call.reg64(a0)) < static_cast<int64_t>(call.reg64(v1)));
     {
@@ -3286,7 +3310,7 @@ elapsed:
         goto elapsedUnsigned;
     f[0] = call.reg(v0);
     f[0] = bozo::ps2f::fromInt(f[0]);
-    f[2] = call.read<uint32_t>(call.reg(s1) + 0x1c);
+    f[2] = std::bit_cast<uint32_t>(as<animControlNode>(call.reg(s1))->rate);
     goto time;
 elapsedUnsigned:
     call.leave64(v0, call.reg64(v0) & 0x1ull);
@@ -3296,14 +3320,14 @@ elapsedUnsigned:
     f[0] = bozo::fadd(ctx, f[0], f[0]);
     f[2] = call.read<uint32_t>(call.reg(s1) + 0x1c);
 time:
-    f[1] = call.read<uint32_t>(call.reg(s1) + 0x18);
+    f[1] = std::bit_cast<uint32_t>(as<animControlNode>(call.reg(s1))->baseTime);
     f[0] = bozo::fmul(ctx, f[0], f[2]);
-    f[12] = call.read<uint32_t>(call.reg(s2) + 8);
+    f[12] = std::bit_cast<uint32_t>(as<animation>(call.reg(s2))->endTime);
     f[20] = bozo::fadd(ctx, f[0], f[1]);
     bozo::fcompare(ctx, bozo::ps2f::lt(f[12], f[20]));
     if (!bozo::fcond(ctx))
     {
-        f[1] = call.read<uint32_t>(call.reg(s2) + 4);
+        f[1] = std::bit_cast<uint32_t>(as<animation>(call.reg(s2))->startTime);
         goto checkStart;
     }
     f[0] = 0;
@@ -3370,10 +3394,10 @@ channelCount:
     call.leave(s3, call.reg(s2) + 0x18);
     call.leave(v0, call.reg(s0) << 2);
 channel:
-    call.leave(v1, call.read<uint32_t>(call.reg(s1) + 0x30));
+    call.leave(v1, as<animControlNode>(call.reg(s1))->keyCursors);
     call.leave(v0, call.reg(s3) + call.reg(v0));
     call.leave(a1, call.reg(s0) << 1);
-    call.leave(a0, call.read<uint32_t>(call.reg(v0)));
+    call.leave(a0, as<animation>(call.reg(v0) - 0x18)->channels);
     call.leave(a1, call.reg(v1) + call.reg(a1));
     f[12] = f[20];
     call.move(a2, s4);
@@ -3440,7 +3464,7 @@ TMB_ROUTINE(0x1bfe50, "animationSetGlobal__FP9_hierheadi", calls, none)
     call.leave(a1, call.reg(a1) << 2);
     call.leave(v1, call.reg(a1) + call.reg(a3));
     call.write<uint32_t>(call.reg(v1), call.reg(a0));
-    call.leave(v0, call.read<uint32_t>(call.reg(a0) + 4));
+    call.leave(v0, as<animmgr>(call.reg(a0))->count);
     call.leave(a2, 0);
     if (call.reg64(v0) == 0)
         goto done;
@@ -3454,10 +3478,10 @@ set:
     call.move(s4, fp);
     call.leave(v0, call.read<uint32_t>(call.reg(v1)));
     call.leave(v0, call.reg(v0) + call.reg(s3));
-    call.leave(v1, call.read<uint32_t>(call.reg(v0) + 8));
-    call.leave(a0, call.read<uint32_t>(call.reg(v1) + 0x20));
-    call.write<uint32_t>(call.reg(v1) + 0x24, 0);
-    call.leave(v0, call.read<uint16_t>(call.reg(a0)));
+    call.leave(v1, as<animmgr>(call.reg(v0))->instances);
+    call.leave(a0, as<animCharInstance>(call.reg(v1))->animTable);
+    as<animCharInstance>(call.reg(v1))->activeTree = 0;
+    call.leave(v0, as<AnimTable>(call.reg(a0))->count);
     call.leave(s2, 0);
     if (call.reg64(v0) == 0)
         goto noEntries;
@@ -3470,17 +3494,17 @@ entry:
     call.move(s1, s3);
     call.leave(s2, call.reg(s2) + 1);
     call.leave(v0, call.reg(v0) + call.reg(s3));
-    call.leave(a1, call.read<uint32_t>(call.reg(v0) + 8));
-    call.leave(v0, call.read<uint32_t>(call.reg(a1) + 0x20));
+    call.leave(a1, as<animmgr>(call.reg(v0))->instances);
+    call.leave(v0, as<animCharInstance>(call.reg(a1))->animTable);
     call.leave(v0, call.reg(v0) + call.reg(v1));
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 8));
+    call.leave(a0, as<AnimTable>(call.reg(v0))->animations);
     if (call.callGuest(8, kAnimationInitialize, kInitialized)) return;
 initialized:
     call.leave(v0, call.read<uint32_t>(call.reg(s0)));
     call.leave(v0, call.reg(v0) + call.reg(s1));
-    call.leave(v1, call.read<uint32_t>(call.reg(v0) + 8));
-    call.leave(a0, call.read<uint32_t>(call.reg(v1) + 0x20));
-    call.leave(v0, call.read<uint16_t>(call.reg(a0)));
+    call.leave(v1, as<animmgr>(call.reg(v0))->instances);
+    call.leave(a0, as<animCharInstance>(call.reg(v1))->animTable);
+    call.leave(v0, as<AnimTable>(call.reg(a0))->count);
     call.leave(v0, call.reg64(s2) < call.reg64(v0));
     call.leave(s0, call.reg(s4) + call.reg(s7));
     if (call.reg64(v0) != 0)
@@ -3495,7 +3519,7 @@ noEntries:
     call.leave(v1, call.read<uint32_t>(call.reg(s6)));
 nextSet:
     call.move(a2, s5);
-    call.leave(v0, call.read<uint32_t>(call.reg(v1) + 4));
+    call.leave(v0, as<animmgr>(call.reg(v1))->count);
     call.leave(v0, call.reg64(a2) < call.reg64(v0));
     call.leave(v1, call.read<uint32_t>(call.sp()));
     if (call.reg64(v0) != 0)
@@ -3642,7 +3666,7 @@ TMB_ROUTINE(0x1bf108, "animationProcessActiveTree__FP9_hierheadP17_animCharInsta
     call.write<uint64_t>(call.sp() + 0x50, call.reg64(blendPage));
     call.write<uint32_t>(call.sp() + 0x88, f[21]);
     call.write<uint32_t>(call.sp() + 0x80, f[20]);
-    call.leave(v0, call.read<uint32_t>(call.reg(node)));
+    call.leave(v0, as<hierhead>(call.reg(node))->word);
     call.leave64(s0, call.reg64(v0) & 0x3full);
     call.move(inst, a1);
     if (call.reg64(s0) == call.reg64(s5))
@@ -3666,9 +3690,9 @@ blendNode:
 haveNow:
     f[20] = call.reg(v0);
     f[20] = bozo::ps2f::fromInt(f[20]);
-    f[0] = call.read<uint32_t>(call.reg(node) + 0x2c);
+    f[0] = std::bit_cast<uint32_t>(as<AnimTransitionNode>(call.reg(node))->startTics);
     call.leave(v1, call.reg(blendPage) - 0x5960);
-    f[2] = call.read<uint32_t>(call.reg(node) + 0x30);
+    f[2] = std::bit_cast<uint32_t>(as<AnimTransitionNode>(call.reg(node))->createTics);
     call.leave(v0, call.read<uint32_t>(call.reg(v1) + 4));
     f[0] = bozo::fsub(ctx, f[20], f[0]);
     call.leave(a1, call.read<uint32_t>(call.reg(v1) + 8));
@@ -3685,7 +3709,7 @@ haveNow:
     call.write<uint32_t>(call.reg(node) + 0x2c, f[20]);
     call.leave(s3, 1);
 checkPercent:
-    f[1] = call.read<uint32_t>(call.reg(node) + 0x34);
+    f[1] = std::bit_cast<uint32_t>(as<AnimTransitionNode>(call.reg(node))->startPercent);
     f[0] = 0;
     bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
     if (!bozo::fcond(ctx))
@@ -3730,37 +3754,37 @@ blending:
     call.leave(a3, call.reg(blendPage) - 0x5960);
     if (call.reg64(s3) != 0)
         goto popLink;
-    f[0] = call.read<uint32_t>(call.reg(node) + 0x24);
+    f[0] = std::bit_cast<uint32_t>(as<AnimTransitionNode>(call.reg(node))->duration);
     call.leave(s5, 0);
     bozo::fcompare(ctx, bozo::ps2f::le(f[21], f[0]));
     call.leave(s3, 0);
     if (!bozo::fcond(ctx))
         goto finished;
-    call.leave(s0, call.read<uint32_t>(call.reg(node) + 0x14));
+    call.leave(s0, as<AnimTransitionNode>(call.reg(node))->fromNode);
     call.leave(v1, 0x21);
-    call.leave(v0, call.read<uint32_t>(call.reg(s0)));
+    call.leave(v0, as<hierhead>(call.reg(s0))->word);
     call.leave64(a0, call.reg64(v0) & 0x3full);
     call.leave(v0, 0x22);
     if (call.reg64(a0) != call.reg64(v1))
         goto fromNotControl;
-    call.leave(a1, call.read<uint32_t>(call.reg(inst) + 0x20));
+    call.leave(a1, as<animCharInstance>(call.reg(inst))->animTable);
     call.leave(t1, call.reg(blendPage) - 0x5960);
     call.leave(a3, call.read<uint32_t>(call.reg(t1) + 4));
     call.leave(t0, 0xfffffffc);
     call.leave(v0, call.read<uint16_t>((call.reg(a1) + 2)));
     call.move(a0, sp);
-    call.leave(a1, call.read<uint32_t>(call.reg(s0) + 4));
+    call.leave(a1, as<animControlNode>(call.reg(s0))->animation);
     call.leave(s5, call.reg(s0) + 8);
     call.move(v1, v0);
-    call.write<uint32_t>(call.reg(s0) + 8, call.reg(a3));
+    as<animControlNode>(call.reg(s0))->outValues = call.reg(a3);
     call.leave(v0, call.reg(v0) << 2);
     call.leave(a2, call.read<uint16_t>((call.reg(a1) + 0x10)));
     call.leave64(v0, call.reg64(v0) & 0xffffull);
-    call.leave(a1, call.read<uint32_t>(call.reg(inst) + 0xc));
+    call.leave(a1, as<animCharInstance>(call.reg(inst))->matrices);
     call.leave(v0, call.reg(a3) + call.reg(v0));
     call.leave(v1, call.reg(v1) >> 3);
     call.leave(v0, call.reg(v0) + 3);
-    call.write<uint32_t>(call.reg(s0) + 0x10, call.reg(a1));
+    as<animControlNode>(call.reg(s0))->outMatrices = call.reg(a1);
     call.leave64(v0, call.reg64(v0) & call.reg64(t0));
     call.write<uint16_t>(call.sp() + 8, call.reg(a2));
     call.leave(v1, call.reg(v1) + call.reg(v0));
@@ -3768,11 +3792,11 @@ blending:
     call.leave(v1, call.reg(v1) + 4);
     call.leave64(v1, call.reg64(v1) & call.reg64(t0));
     call.write<uint32_t>(call.reg(t1) + 4, call.reg(v1));
-    call.write<uint32_t>(call.reg(s0) + 0xc, call.reg(v0));
+    as<animControlNode>(call.reg(s0))->outDirty = call.reg(v0);
     call.write<uint32_t>(call.sp() + 4, call.reg(s0));
     if (call.callGuest(8, kAnimationResume, kFromResumed)) return;
 fromResumed:
-    call.leave(s0, call.read<uint32_t>(call.reg(node) + 0x18));
+    call.leave(s0, as<AnimTransitionNode>(call.reg(node))->toNode);
     goto toChild;
 fromNotControl:
     if (call.reg64(a0) != call.reg64(v0))
@@ -3804,29 +3828,29 @@ fromNotControl:
     call.leave(s0, call.read<uint32_t>(call.reg(node) + 0x18));
 toChild:
     call.leave(v1, 0x21);
-    call.leave(v0, call.read<uint32_t>(call.reg(s0)));
+    call.leave(v0, as<hierhead>(call.reg(s0))->word);
     call.leave64(a0, call.reg64(v0) & 0x3full);
     call.leave(v0, 0x22);
     if (call.reg64(a0) != call.reg64(v1))
         goto toNotControl;
-    call.leave(a1, call.read<uint32_t>(call.reg(inst) + 0x20));
+    call.leave(a1, as<animCharInstance>(call.reg(inst))->animTable);
     call.leave(t1, call.reg(blendPage) - 0x5960);
     call.leave(a3, call.read<uint32_t>(call.reg(t1) + 4));
     call.leave(t0, 0xfffffffc);
     call.leave(v0, call.read<uint16_t>((call.reg(a1) + 2)));
     call.move(a0, sp);
-    call.leave(a1, call.read<uint32_t>(call.reg(s0) + 4));
+    call.leave(a1, as<animControlNode>(call.reg(s0))->animation);
     call.leave(s3, call.reg(s0) + 8);
     call.move(v1, v0);
-    call.write<uint32_t>(call.reg(s0) + 8, call.reg(a3));
+    as<animControlNode>(call.reg(s0))->outValues = call.reg(a3);
     call.leave(v0, call.reg(v0) << 2);
     call.leave(a2, call.read<uint16_t>((call.reg(a1) + 0x10)));
     call.leave64(v0, call.reg64(v0) & 0xffffull);
-    call.leave(a1, call.read<uint32_t>(call.reg(inst) + 0xc));
+    call.leave(a1, as<animCharInstance>(call.reg(inst))->matrices);
     call.leave(v0, call.reg(a3) + call.reg(v0));
     call.leave(v1, call.reg(v1) >> 3);
     call.leave(v0, call.reg(v0) + 3);
-    call.write<uint32_t>(call.reg(s0) + 0x10, call.reg(a1));
+    as<animControlNode>(call.reg(s0))->outMatrices = call.reg(a1);
     call.leave64(v0, call.reg64(v0) & call.reg64(t0));
     call.write<uint16_t>(call.sp() + 8, call.reg(a2));
     call.leave(v1, call.reg(v1) + call.reg(v0));
@@ -3834,11 +3858,11 @@ toChild:
     call.leave(v1, call.reg(v1) + 4);
     call.leave64(v1, call.reg64(v1) & call.reg64(t0));
     call.write<uint32_t>(call.reg(t1) + 4, call.reg(v1));
-    call.write<uint32_t>(call.reg(s0) + 0xc, call.reg(v0));
+    as<animControlNode>(call.reg(s0))->outDirty = call.reg(v0);
     call.write<uint32_t>(call.sp() + 4, call.reg(s0));
     if (call.callGuest(8, kAnimationResume, kToResumed)) return;
 toResumed:
-    call.leave(a0, call.read<uint32_t>(call.reg(node) + 0x14));
+    call.leave(a0, as<AnimTransitionNode>(call.reg(node))->fromNode);
     goto recurse;
 toNotControl:
     if (call.reg64(a0) != call.reg64(v0))
@@ -3874,21 +3898,21 @@ recurse:
     if (call.callGuest(8, kAnimationProcessActiveTree, kFromDone)) return;
     if (BOZO_UNLIKELY(ctx->outcall)) { bozo_leave(call.ram, call.ctx, call.rt, 0x1bf468); if (ctx->leaving) { return; } }
 fromDone:
-    call.leave(a0, call.read<uint32_t>(call.reg(node) + 0x18));
+    call.leave(a0, as<AnimTransitionNode>(call.reg(node))->toNode);
     call.move(a1, inst);
     recursed = true;
     if (call.callGuest(8, kAnimationProcessActiveTree, kToDone)) return;
     if (BOZO_UNLIKELY(ctx->outcall)) { bozo_leave(call.ram, call.ctx, call.rt, 0x1bf474); if (ctx->leaving) { return; } }
 toDone:
-    f[0] = call.read<uint32_t>(call.reg(node) + 0x24);
+    f[0] = std::bit_cast<uint32_t>(as<AnimTransitionNode>(call.reg(node))->duration);
     call.leave(a3, 0);
     call.leave(at, 0x3f800000); // 1.0f
     f[3] = call.reg(at);
     f[0] = bozo::fdiv(ctx, f[21], f[0]);
-    call.leave(v1, call.read<uint32_t>(call.reg(inst) + 0x20));
+    call.leave(v1, as<animCharInstance>(call.reg(inst))->animTable);
     call.leave(v0, call.read<uint16_t>((call.reg(v1) + 2)));
     f[0] = bozo::fsub(ctx, f[3], f[0]);
-    call.write<uint32_t>(call.reg(node) + 0x20, f[0]);
+    as<AnimTransitionNode>(call.reg(node))->weight = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
     if (call.reg64(v0) == 0)
         goto popBlend;
     f[4] = f[3];
@@ -3902,19 +3926,19 @@ channelLoop:
     call.leave(a1, call.reg(a3) << 2);
     if (call.reg64(s3) == 0)
         goto channelSkipped;
-    f[2] = call.read<uint32_t>(call.reg(node) + 0x20);
-    call.leave(v1, call.read<uint32_t>(call.reg(s5)));
+    f[2] = std::bit_cast<uint32_t>(as<AnimTransitionNode>(call.reg(node))->weight);
+    call.leave(v1, as<animationOutputBlock>(call.reg(s5))->values);
     call.leave(a2, static_cast<uint32_t>(static_cast<int32_t>(call.reg(a3)) >> 3));
-    call.leave(v0, call.read<uint32_t>(call.reg(s3)));
+    call.leave(v0, as<animationOutputBlock>(call.reg(s3))->values);
     f[3] = bozo::fsub(ctx, f[4], f[2]);
     call.leave(v1, call.reg(a1) + call.reg(v1));
-    call.leave(a0, call.read<uint32_t>(call.reg(node) + 4));
+    call.leave(a0, as<AnimTransitionNode>(call.reg(node))->outValues);
     call.leave(v0, call.reg(a1) + call.reg(v0));
     f[0] = call.read<uint32_t>(call.reg(v1));
     f[1] = call.read<uint32_t>(call.reg(v0));
     call.leave(a1, call.reg(a1) + call.reg(a0));
     f[0] = bozo::fmul(ctx, f[0], f[2]);
-    call.leave(a0, call.read<uint32_t>(call.reg(node) + 8));
+    call.leave(a0, as<AnimTransitionNode>(call.reg(node))->outDirty);
     f[1] = bozo::fmul(ctx, f[1], f[3]);
     call.leave64(v1, call.reg64(a3) & 0x7ull);
     call.leave(a0, call.reg(a0) + call.reg(a2));
@@ -3924,7 +3948,7 @@ channelLoop:
     call.leave(v0, call.read<uint8_t>(call.reg(a0)));
     call.leave64(v0, call.reg64(v0) | call.reg64(v1));
     call.write<uint8_t>(call.reg(a0), call.reg(v0));
-    call.leave(v1, call.read<uint32_t>(call.reg(inst) + 0x20));
+    call.leave(v1, as<animCharInstance>(call.reg(inst))->animTable);
 channelSkipped:
     call.leave(v0, call.read<uint16_t>((call.reg(v1) + 2)));
 nextChannel:
@@ -3938,20 +3962,20 @@ popBlend:
     call.write<uint32_t>(call.reg(v1) + 4, call.reg(v0));
     goto popFrame;
 finished:
-    call.leave(v1, call.read<uint32_t>(call.reg(node) + 0x10));
-    call.write<uint8_t>(call.reg(node) + 0x1c, 0);
+    call.leave(v1, as<AnimTransitionNode>(call.reg(node))->parent);
+    as<AnimTransitionNode>(call.reg(node))->blending = 0;
     if (call.reg64(v1) == 0)
         goto instanceTakesTo;
     call.leave(v0, call.read<uint32_t>(call.reg(node) + 0x18));
     call.write<uint32_t>(call.reg(v1) + 0x14, call.reg(v0));
     goto pauseFrom;
 instanceTakesTo:
-    call.leave(v0, call.read<uint32_t>(call.reg(node) + 0x18));
-    call.write<uint32_t>(call.reg(inst) + 0x24, call.reg(v0));
+    call.leave(v0, as<AnimTransitionNode>(call.reg(node))->toNode);
+    as<animCharInstance>(call.reg(inst))->activeTree = call.reg(v0);
 pauseFrom:
-    call.leave(a1, call.read<uint32_t>(call.reg(node) + 0x14));
+    call.leave(a1, as<AnimTransitionNode>(call.reg(node))->fromNode);
     call.leave(v1, 0x22);
-    call.leave(v0, call.read<uint32_t>(call.reg(a1)));
+    call.leave(v0, as<hierhead>(call.reg(a1))->word);
     call.leave64(a0, call.reg64(v0) & 0x3full);
     call.leave(v0, 0x21);
     if (call.reg64(a0) == call.reg64(v1))
@@ -3964,37 +3988,37 @@ pauseFrom:
     call.write<uint32_t>(call.sp(), call.reg(inst));
     call.move(v0, a1);
     call.move(a0, sp);
-    call.leave(a1, call.read<uint32_t>(call.reg(v0) + 4));
+    call.leave(a1, as<animControlNode>(call.reg(v0))->animation);
     call.write<uint32_t>(call.sp() + 4, call.reg(v0));
     call.leave(v1, call.read<uint16_t>((call.reg(a1) + 0x10)));
     call.write<uint16_t>(call.sp() + 8, call.reg(v1));
     if (call.callGuest(8, kAnimationPause, kFromPaused)) return;
 fromPaused:
-    call.leave(t2, call.read<uint32_t>(call.reg(node) + 0x18));
+    call.leave(t2, as<AnimTransitionNode>(call.reg(node))->toNode);
 finishTo:
     call.leave(v1, 0x21);
-    call.leave(v0, call.read<uint32_t>(call.reg(t2)));
+    call.leave(v0, as<hierhead>(call.reg(t2))->word);
     call.leave64(a0, call.reg64(v0) & 0x3full);
     call.leave(v0, 0x22);
     if (call.reg64(a0) != call.reg64(v1))
         goto finishToNotControl;
-    call.leave(a1, call.read<uint32_t>(call.reg(inst) + 0x20));
+    call.leave(a1, as<animCharInstance>(call.reg(inst))->animTable);
     call.leave(t1, call.reg(blendPage) - 0x5960);
     call.leave(a3, call.read<uint32_t>(call.reg(t1) + 4));
     call.leave(t0, 0xfffffffc);
     call.leave(v0, call.read<uint16_t>((call.reg(a1) + 2)));
     call.move(a0, sp);
-    call.leave(a1, call.read<uint32_t>(call.reg(t2) + 4));
+    call.leave(a1, as<animControlNode>(call.reg(t2))->animation);
     call.move(v1, v0);
-    call.write<uint32_t>(call.reg(t2) + 8, call.reg(a3));
+    as<animControlNode>(call.reg(t2))->outValues = call.reg(a3);
     call.leave(v0, call.reg(v0) << 2);
     call.leave(a2, call.read<uint16_t>((call.reg(a1) + 0x10)));
     call.leave64(v0, call.reg64(v0) & 0xffffull);
-    call.leave(a1, call.read<uint32_t>(call.reg(inst) + 0xc));
+    call.leave(a1, as<animCharInstance>(call.reg(inst))->matrices);
     call.leave(v0, call.reg(a3) + call.reg(v0));
     call.leave(v1, call.reg(v1) >> 3);
     call.leave(v0, call.reg(v0) + 3);
-    call.write<uint32_t>(call.reg(t2) + 0x10, call.reg(a1));
+    as<animControlNode>(call.reg(t2))->outMatrices = call.reg(a1);
     call.leave64(v0, call.reg64(v0) & call.reg64(t0));
     call.write<uint16_t>(call.sp() + 8, call.reg(a2));
     call.leave(v1, call.reg(v1) + call.reg(v0));
@@ -4002,11 +4026,11 @@ finishTo:
     call.leave(v1, call.reg(v1) + 4);
     call.leave64(v1, call.reg64(v1) & call.reg64(t0));
     call.write<uint32_t>(call.reg(t1) + 4, call.reg(v1));
-    call.write<uint32_t>(call.reg(t2) + 0xc, call.reg(v0));
+    as<animControlNode>(call.reg(t2))->outDirty = call.reg(v0);
     call.write<uint32_t>(call.sp() + 4, call.reg(t2));
     if (call.callGuest(8, kAnimationResume, kFinishToResumed)) return;
 finishToResumed:
-    call.leave(a0, call.read<uint32_t>(call.reg(node) + 0x18));
+    call.leave(a0, as<AnimTransitionNode>(call.reg(node))->toNode);
     goto finishRecurse;
 finishToNotControl:
     if (call.reg64(a0) != call.reg64(v0))
@@ -4041,7 +4065,7 @@ finishRecurse:
     if (call.callGuest(8, kAnimationProcessActiveTree, kFinishDone)) return;
     if (BOZO_UNLIKELY(ctx->outcall)) { bozo_leave(call.ram, call.ctx, call.rt, 0x1bf68c); if (ctx->leaving) { return; } }
 finishDone:
-    call.leave(v1, call.read<uint32_t>(call.reg(inst) + 0x20));
+    call.leave(v1, as<animCharInstance>(call.reg(inst))->animTable);
     call.leave(v0, call.read<uint16_t>((call.reg(v1) + 2)));
     if (call.reg64(v0) == 0)
     {

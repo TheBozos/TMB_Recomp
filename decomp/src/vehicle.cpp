@@ -1,6 +1,10 @@
 // TMB decompilation: vehicle, the straight-line routines (first written by tools/tmb_decomp_simple.py from the
 // lifted ones: reads and writes by name, the registers the original leaves at the end).
 #include "symbols.h"
+#include "records/DestructNode.h"
+#include "records/hierswitch.h"
+using tmb::decomp::records::DestructNode;
+using tmb::decomp::records::hierswitch;
 #include "records/Launcher.h"
 using tmb::decomp::records::Launcher;
 #include "records/AiRecord.h"
@@ -1735,7 +1739,7 @@ switchOn:
         call.leave(v1, call.read<uint8_t>(call.reg(s0) + 0x58b));
         goto next;
     }
-    call.leave(v0, call.read<uint8_t>(call.reg(a0) + 8));
+    call.leave(v0, as<hierswitch>(call.reg(a0))->selected);
     if (call.reg64(v0) != 0)
     {
         call.leave(v1, call.read<uint8_t>(call.reg(s0) + 0x58b));
@@ -1753,7 +1757,7 @@ switchOff:
         call.leave(v1, call.read<uint8_t>(call.reg(s0) + 0x58b));
         goto next;
     }
-    call.leave(v0, call.read<uint8_t>(call.reg(a0) + 8));
+    call.leave(v0, as<hierswitch>(call.reg(a0))->selected);
     call.leave(a1, 0);
     if (call.reg64(v0) == 0)
         goto switched;
@@ -2379,7 +2383,7 @@ effect:
     call.leave(a0, call.read<uint32_t>(call.reg(s2)));
     if (call.reg64(a0) != 0)
     {
-        call.leave(v0, call.read<uint8_t>(call.reg(a0) + 8));
+        call.leave(v0, as<hierswitch>(call.reg(a0))->selected);
         if (call.reg64(v0) != 0)
         {
             call.leave(a1, 0);
@@ -17695,7 +17699,7 @@ L1a7f34:
     f[0] = bozo::ps2f::toInt(f[1]);
     call.leave(v1, f[0]);
     call.leave(v0, call.read<uint32_t>(call.reg(v0) + 0x10));
-    call.write<uint16_t>(call.reg(v0) + 0xa, call.reg(v1));
+    as<DestructNode>(call.reg(v0))->damagePerStage = call.reg(v1);
 L1a7f5c:
     call.leave(v0, as<Vehicle>(call.reg(s1))->destructible1);
     if (call.reg64(v0) == 0)

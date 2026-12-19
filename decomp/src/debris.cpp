@@ -1,5 +1,13 @@
 // TMB decompilation: debris. Written by hand from the lifted routines; the rest stays lifted.
 #include "symbols.h"
+#include "records/hiergroup.h"
+#include "records/hierhead.h"
+#include "records/hierrotate.h"
+#include "records/hiertranslate.h"
+using tmb::decomp::records::hiergroup;
+using tmb::decomp::records::hierhead;
+using tmb::decomp::records::hierrotate;
+using tmb::decomp::records::hiertranslate;
 #include "records/TheGame.h"
 #include <bit>
 using tmb::decomp::as;
@@ -847,7 +855,7 @@ TMB_ROUTINE(0x120480, "BlowDebris__11DebrisStuffP9_hierheadP8_fvectorT2fT2ffif",
     call.write<uint32_t>(call.sp() + 0xc0, call.reg(t1));
     if (call.reg64(a1) == 0)
         goto noHier;
-    call.leave(v0, call.read<uint32_t>(call.reg(a1)));
+    call.leave(v0, as<hiergroup>(call.reg(a1))->word);
     call.leave(v1, 9);
     call.leave64(v0, call.reg64(v0) & 0x3full);
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0x170));
@@ -939,7 +947,7 @@ groundMode:
     call.leave(v1, 0xb20);
     call.leave(a1, call.read<uint32_t>(call.sp() + 0xb0));
     call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(a0), call.reg(v1)));
-    call.leave(v0, call.read<uint32_t>(call.reg(a1)));
+    call.leave(v0, as<hiergroup>(call.reg(a1))->word);
     call.leave(v0, call.reg(v0) >> 7);
     call.leave(v1, call.reg(a0) + call.reg(s7));
     call.leave64(v0, call.reg64(v0) & 0x7ffull);
@@ -965,11 +973,11 @@ nextNode:
     call.leave(v1, call.reg(v1) << 2);
     call.write<uint32_t>(call.sp() + 0xd0, call.reg(v1));
     call.leave(v0, call.reg(a1) + call.reg(v1));
-    call.leave(s4, call.read<uint32_t>(call.reg(v0)));
+    call.leave(s4, as<hiergroup>(call.reg(v0) - 0x20)->firstChild);
     call.leave(v0, call.read<uint32_t>(call.sp() + 0xc8));
     if (call.reg64(s4) == 0)
         goto nodeDone;
-    call.leave(a0, call.read<uint32_t>(call.reg(s4)));
+    call.leave(a0, as<hierhead>(call.reg(s4))->word);
     call.leave(v0, call.reg(a0) >> 18);
     call.leave(a2, call.reg(v0) - 0x1c20);
     call.leave(v1, call.reg64(a2) < 0xc8ull);
@@ -1027,7 +1035,7 @@ checkOpcode:
     call.leave(v1, call.read<uint32_t>(call.sp() + 0xd0));
     call.leave(fp, call.reg(v0) << 4);
     call.leave(a0, call.read<uint32_t>(call.sp() + 0xdc));
-    call.leave(a1, call.read<uint32_t>(call.reg(s4) + 0x1c));
+    call.leave(a1, as<hiertranslate>(call.reg(s4))->firstChild);
     call.leave(s0, call.reg(v1) + call.reg(s1));
     f[21] = call.read<uint32_t>(0x4f7958); // 0.05f
     call.leave(s0, call.reg(a0) + call.reg(s0));
@@ -1116,7 +1124,7 @@ checkOpcode4:
     call.write<uint32_t>(call.sp() + 0xdc, call.reg(a0));
     call.leave(v0, call.read<uint32_t>(call.sp() + 0xc8));
     call.leave(s3, call.reg(s4) + 0x10);
-    call.leave(a1, call.read<uint32_t>(call.reg(s4) + 0x50));
+    call.leave(a1, as<hierrotate>(call.reg(s4))->firstChild);
     call.leave(fp, call.reg(v0) << 4);
     f[20] = call.read<uint32_t>(0x4f7968); // 0.05f
     call.leave(s1, call.reg(v1) + call.reg(s2));
@@ -1131,11 +1139,11 @@ afterHierSetCsEpNode2:
     call.leave(s6, call.sp() + 0x30);
     call.write<uint8_t>(call.reg(v1) + 0xc, call.reg(v0));
     call.move(a0, s6);
-    f[0] = call.read<uint32_t>(call.reg(s4) + 0x40);
+    f[0] = std::bit_cast<uint32_t>(as<hierrotate>(call.reg(s4))->translationX);
     call.write<uint32_t>(call.sp() + 0x10, f[0]);
-    f[1] = call.read<uint32_t>(call.reg(s4) + 0x44);
+    f[1] = std::bit_cast<uint32_t>(as<hierrotate>(call.reg(s4))->translationY);
     call.write<uint32_t>(call.sp() + 0x14, f[1]);
-    f[0] = call.read<uint32_t>(call.reg(s4) + 0x48);
+    f[0] = std::bit_cast<uint32_t>(as<hierrotate>(call.reg(s4))->translationZ);
     call.write<uint32_t>(call.sp() + 0x18, f[0]);
     if (call.callGuest(8, kMathfRotMatrixRPH, kAfterMathfRotMatrixRPH3)) return;
 afterMathfRotMatrixRPH3:

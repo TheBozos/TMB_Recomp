@@ -2,6 +2,10 @@
 // from the lifted ones: reads and writes by name, the registers the original leaves at the end) and the matrix loops
 // (written by hand: their state stays in the registers the original keeps it in, since a stop resumes there).
 #include "symbols.h"
+#include "records/Matrix4.h"
+#include <bit>
+using tmb::decomp::as;
+using tmb::decomp::records::Matrix4;
 #include "tmb/decomp/ps2float.h"
 #include "tmb/decomp/routine.h"
 #include "tmb/decomp/lifted.h"
@@ -882,7 +886,7 @@ TMB_ROUTINE(0x1db370, "mathfRotMatrixPRH__FPA3_fP8_fvector", calls, none)
             return;
         const uint32_t m = call.reg(17);
         f[1] = f[21] ^ 0x80000000u;
-        call.write<uint32_t>(m + 0x8, f[20]);
+        as<Matrix4>(m)->m02 = std::bit_cast<float>(static_cast<uint32_t>(f[20]));
         f[7] = f[22] ^ 0x80000000u;
         call.leave(v1, m + 0x30);
         f[6] = bozo::fmul(ctx, f[21], f[20]);
@@ -904,18 +908,18 @@ TMB_ROUTINE(0x1db370, "mathfRotMatrixPRH__FPA3_fP8_fvector", calls, none)
         f[7] = bozo::fmul(ctx, f[7], f[0]);
         f[2] = bozo::fadd(ctx, f[2], f[3]);
         f[20] = bozo::fadd(ctx, f[20], f[4]);
-        call.write<uint32_t>(m + 0x28, f[21]);
+        as<Matrix4>(m)->m22 = std::bit_cast<float>(static_cast<uint32_t>(f[21]));
         f[1] = bozo::fadd(ctx, f[1], f[22]);
-        call.write<uint32_t>(m + 0x18, f[7]);
+        as<Matrix4>(m)->m12 = std::bit_cast<float>(static_cast<uint32_t>(f[7]));
         f[6] = bozo::fadd(ctx, f[6], f[8]);
-        call.write<uint32_t>(m + 0x10, f[2]);
+        as<Matrix4>(m)->m10 = std::bit_cast<float>(static_cast<uint32_t>(f[2]));
         f[5] = bozo::fmul(ctx, f[5], f[23]);
-        call.write<uint32_t>(m + 0x14, f[20]);
+        as<Matrix4>(m)->m11 = std::bit_cast<float>(static_cast<uint32_t>(f[20]));
         f[0] = bozo::fmul(ctx, f[0], f[24]);
-        call.write<uint32_t>(m + 0x20, f[1]);
-        call.write<uint32_t>(m + 0x24, f[6]);
-        call.write<uint32_t>(m + 0x4, f[5]);
-        call.write<uint32_t>(m, f[0]);
+        as<Matrix4>(m)->m20 = std::bit_cast<float>(static_cast<uint32_t>(f[1]));
+        as<Matrix4>(m)->m21 = std::bit_cast<float>(static_cast<uint32_t>(f[6]));
+        as<Matrix4>(m)->m01 = std::bit_cast<float>(static_cast<uint32_t>(f[5]));
+        as<Matrix4>(m)->m00 = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
     }
     if (rotationClear(call, kClear))
         rotationClose(call);

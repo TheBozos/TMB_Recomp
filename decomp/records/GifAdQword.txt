@@ -1,0 +1,6 @@
+# GifAdQword: a heap record (the disc's data, reached through pointers): its accesses typed by hand (tools/tmb_decomp_records.py typed). Size: as far as its fields reach.
+instances 0 10 0
+0 uint32_t dataLo A+D data low; invented name
+4 uint32_t dataHi A+D data high
+8 uint32_t reg GS register address
+c uint32_t pad zero

@@ -1,0 +1,16 @@
+# AnimTransitionNode: a heap record (the disc's data, reached through pointers): its accesses typed by hand (tools/tmb_decomp_records.py typed). Size: as far as its fields reach.
+instances 0 38 0
+0 uint32_t flags type 0x22 (0x38 bytes, __builtin_new in animationTransitionInto); ids copied from the target
+4 uint32_t outValues output block values (set from the instance or a blend buffer)
+8 uint32_t outDirty output block dirty bits
+c uint32_t outMatrices the instance's matrices
+10 uint32_t parent enclosing transition node (takes the to child when done), else 0
+14 uint32_t fromNode the blended-out child (old active node)
+18 uint32_t toNode the blended-in child (the target animControlNode)
+1c uint8_t blending 1 while blending, 0 when finished
+1d uint8_t flag1d cleared at creation
+20 float weight from-child weight, 1 - t / duration
+24 float duration blend length (t units: tics / 576)
+2c float startTics blend start (timerGetCurTics as float; restarted on wrap or percent)
+30 float createTics creation time (timerGetCurTics as float)
+34 float startPercent from child's percent the blend waits for (0 at creation)

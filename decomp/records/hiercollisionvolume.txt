@@ -1,0 +1,8 @@
+# hiercollisionvolume: a heap record (the disc's data, reached through pointers): its accesses typed by hand (tools/tmb_decomp_records.py typed). Size: as far as its fields reach.
+instances 0 40 0
+0 uint32_t word node word (type 10); top bits 0x2c0000 skip the volume; bits 18..31 / 7..17 go to the hit result +0x2e/+0x2c
+7 int8_t pushPlane the plane to push out through or report (hdPunt / hdRayTest / hdLineResult / hdLosResult); negative: search
+8 uint32_t planeCount number of 16-byte planes from +0x30 (mask u16 +4, kind u8 +6)
+c float radiusSq bounding sphere's squared radius (hdSphereTest minDist2, hdLineSphereTest radius2, hdhat sphere test)
+1c float radius bounding sphere radius (centre +0x10)
+3c float planeDistance plane i's distance (planes[i] +0xc; base is vol + 16 i) in hdLineResult / hdLosResult / hdhat hdColNode

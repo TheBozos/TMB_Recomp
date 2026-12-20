@@ -48,7 +48,9 @@ namespace tmb::decomp::records
         uint8_t pad9[0x2d8];
         uint32_t light;                          // +0x9e0 the boss light (InitBossAfter: pointing down, its +0x34 = 1); follows the cs (UpdateBoss)
         FinalBossSound bossSound[1];             // +0x9e4
-        uint8_t pad10[0x34];
+        uint8_t pad10[0x24];
+        uint32_t carUnlockNode;                  // +0xa20 ep id 13 node (dbProcInteractive): kept hidden (opcode 9) in modes 1 and 4 unless a player has chosen car 0x180 / 0x1c0 / 0x40; InitForReplay, InitBeforeDbLoad clears it
+        uint8_t pad11[0xc];
     };
 #pragma pack(pop)
     static_assert(sizeof(FinalBoss) == 0xa30);
@@ -74,4 +76,5 @@ namespace tmb::decomp::records
     static_assert(offsetof(FinalBoss, helicopterSound) == 0x700);
     static_assert(offsetof(FinalBoss, light) == 0x9e0);
     static_assert(offsetof(FinalBoss, bossSound) == 0x9e4);
+    static_assert(offsetof(FinalBoss, carUnlockNode) == 0xa20);
 }

@@ -3,7 +3,7 @@ instances 4e4780 16118 1
 window
 member 438 Vt_AttractPed 1 vt_AttractPed
 array b18 uint32_t s_trainsStartEnd 4
-array b28 uint8_t s_bridgeChunkTimes 24
+array b28 uint32_t s_bridgeChunkTimes 6
 member 2c90 Vt_CorpseStrategy 1 vt_CorpseStrategy
 member 2f30 UnlockLevelPair 7 s_unlockLevelMap
 array 3060 uint8_t s_electricCharX 12

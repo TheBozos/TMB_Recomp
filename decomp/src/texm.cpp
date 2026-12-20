@@ -1308,7 +1308,7 @@ TMB_ROUTINE(0x1f9f60, "texmRelocate__FPc", calls, none)
     call.leave(s7, 0x750000);
     call.leave(a0, 0x10);
 fillBins:
-    call.write<uint32_t>(call.reg(v0), call.reg(a0));
+    element<&GameData::t24__default_alloc_template2b0i0__S_free_list>(call.reg(v0)) = call.reg(a0);
     call.leave(v1, call.reg(v1) - 0x1);
     call.leave(v0, call.reg(v0) - 0x4);
     if (static_cast<int64_t>(call.reg64(v1)) >= 0)
@@ -2200,7 +2200,7 @@ sumWanted:
     call.leave(v0, call.sp() + call.reg(v1));
     call.leave(a1, call.read<uint32_t>(call.reg(v0)));
     call.leave(v1, call.reg64(s1) < call.reg64(s7));
-    call.leave(v0, call.read<uint32_t>(call.reg(a0)));
+    call.leave(v0, element<&GameData::texAllBins>(call.reg(a0)));
     call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(a1), call.reg(v0)));
     call.leave(t0, call.reg(a0) + call.reg(t0));
     if (call.reg64(v1) != 0)

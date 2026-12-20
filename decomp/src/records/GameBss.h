@@ -59,8 +59,8 @@ namespace tmb::decomp::records
         uint32_t s_junkCarUnlock[12];            // +0x1f30
         uint8_t oldDerbyMat_1057[256];           // +0x1f60
         uint8_t oldDerbyTrans_1058[64];          // +0x2060
-        uint8_t tweakMinRegenCount[72];          // +0x20a0
-        uint8_t tweakMaxRegenCount[72];          // +0x20e8
+        uint32_t tweakMinRegenCount[18];         // +0x20a0
+        uint32_t tweakMaxRegenCount[18];         // +0x20e8
         uint8_t s_prisonCarUnlock[48];           // +0x2130
         uint8_t handle[32];                      // +0x2160
         uint8_t packetBuf_912[80];               // +0x2180

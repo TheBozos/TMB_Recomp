@@ -55,6 +55,7 @@ using tmb::decomp::sdata;
 #include "records/HdResult.h"
 #include "records/HdClosestResult.h"
 #include "records/FVector.h"
+#include "records/Camera.h"
 #include "bozo/recomp.h"
 
 #include <cstddef>
@@ -475,9 +476,9 @@ distance:
     call.move(s0, v1);
     if (call.reg64(v0) == 0)
         goto answer;
-    f[0] = as<Vehicle>(call.reg(s2) - 0x1d4)->positionWord4;
+    f[0] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s2))->x);
     f[2] = as<HdResult>(call.reg(v1))->pointX;
-    f[1] = as<Vehicle>(call.reg(s2) - 0x1d4)->positionWord8;
+    f[1] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s2))->y);
     f[2] = bozo::fsub(ctx, f[2], f[0]);
     f[3] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s2))->z);
     f[2] = bozo::fmul(ctx, f[2], f[2]);

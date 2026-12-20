@@ -33,6 +33,8 @@ using tmb::decomp::sdata;
 #include "records/Pedestrian.h"
 #include "records/PedWorldManager.h"
 #include "records/PedAttractPoint.h"
+#include "records/BurnMan.h"
+#include "records/Camera.h"
 #include "bozo/recomp.h"
 
 namespace sym = tmb::decomp::symbols;
@@ -47,6 +49,7 @@ using tmb::decomp::element;
 using tmb::decomp::records::Pedestrian;
 using tmb::decomp::records::PedWorldManager;
 using tmb::decomp::records::PedAttractPoint;
+using tmb::decomp::records::BurnMan;
 
 // getPt__10AttractPedi
 TMB_ROUTINE(0x10de68, "getPt__10AttractPedi", leaf, v0)
@@ -4512,7 +4515,7 @@ burnCheck:
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(v0, call.reg(a1) + call.reg(v0));
     // type: v0 TheGame 0x1a8000
-    call.leave(v1, fieldAt<&TheGame::burnMan0Active>(call.reg(v0) + 0x2ce0));
+    call.leave(v1, fieldAt<&BurnMan::active>(call.reg(v0) + 0x2ce0));
     if (call.reg64(v1) == 0)
         goto burn;
      goto toHit;
@@ -4534,7 +4537,7 @@ modeTwo:
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(v0, call.reg(a1) + call.reg(v0));
     // type: v0 TheGame 0x1a8000
-    call.leave(a0, fieldAt<&TheGame::burnMan0Active>(call.reg(v0) + 0x2ce0));
+    call.leave(a0, fieldAt<&BurnMan::active>(call.reg(v0) + 0x2ce0));
     call.leave(s1, call.reg(a1) + call.reg(v1));
     if (call.reg64(a0) != 0)
         goto toHit;

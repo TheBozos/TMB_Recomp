@@ -24,6 +24,18 @@ namespace tmb::decomp::frames
         };
         uint8_t pad0[0x50];
     };
+    // RegenPickup__7Pickupsi
+    struct PickupsRegenPickupFrame
+    {
+        uint32_t hidden[105];                    // +0x0 the indices of the slots not shown (drawMe clear), gathered for the random pick
+        uint8_t pad0[0xc];
+        uint64_t savedS0;                        // +0x1b0
+        uint8_t pad1[0x8];
+        uint64_t savedS1;                        // +0x1c0
+        uint8_t pad2[0x8];
+        uint64_t savedRa;                        // +0x1d0
+        uint8_t pad3[0x8];
+    };
     // TakeHit__7PickupsP7VehicleP3_csb
     struct PickupsTakeHitFrame
     {
@@ -81,6 +93,11 @@ namespace tmb::decomp::frames
     static_assert(offsetof(PickupsCreatePickupFrame, anglesXY) == 0x0);
     static_assert(offsetof(PickupsCreatePickupFrame, anglesZW) == 0x8);
     static_assert(offsetof(PickupsCreatePickupFrame, heading) == 0x8);
+    static_assert(sizeof(PickupsRegenPickupFrame) == 0x1e0);
+    static_assert(offsetof(PickupsRegenPickupFrame, hidden) == 0x0);
+    static_assert(offsetof(PickupsRegenPickupFrame, savedS0) == 0x1b0);
+    static_assert(offsetof(PickupsRegenPickupFrame, savedS1) == 0x1c0);
+    static_assert(offsetof(PickupsRegenPickupFrame, savedRa) == 0x1d0);
     static_assert(sizeof(PickupsTakeHitFrame) == 0xb0);
     static_assert(offsetof(PickupsTakeHitFrame, taken) == 0x0);
     static_assert(offsetof(PickupsTakeHitFrame, savedS0) == 0x10);

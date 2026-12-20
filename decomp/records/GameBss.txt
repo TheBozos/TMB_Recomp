@@ -27,8 +27,8 @@ array 630 uint64_t packetBuf 800
 array 1f30 uint32_t s_junkCarUnlock 12
 array 1f60 uint8_t oldDerbyMat_1057 256
 array 2060 uint8_t oldDerbyTrans_1058 64
-array 20a0 uint8_t tweakMinRegenCount 72
-array 20e8 uint8_t tweakMaxRegenCount 72
+array 20a0 uint32_t tweakMinRegenCount 18
+array 20e8 uint32_t tweakMaxRegenCount 18
 array 2130 uint8_t s_prisonCarUnlock 48
 array 2160 uint8_t handle 32
 array 2180 uint8_t packetBuf_912 80

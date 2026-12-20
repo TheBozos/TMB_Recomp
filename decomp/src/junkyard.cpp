@@ -22,6 +22,7 @@ using tmb::decomp::sdata;
 #include "records/GameConst.h"
 #include "frames/junkyard.h"
 #include "records/FVector.h"
+#include "records/JunkJet.h"
 #include "bozo/recomp.h"
 
 namespace sym = tmb::decomp::symbols;
@@ -32,6 +33,7 @@ using tmb::decomp::fieldAt;
 using tmb::decomp::element;
 using namespace tmb::decomp::frames;
 using tmb::decomp::records::FVector;
+using tmb::decomp::records::JunkJet;
 
 // JunkyardAddToSkyList(_hierhead *)
 TMB_ROUTINE(0x144098, "JunkyardAddToSkyList__FP9_hierhead", leaf, v0)
@@ -193,10 +195,10 @@ TMB_ROUTINE(0x1440e8, "JunkyardInitBefore__Fv", calls, none)
     call.leave64(a1, 0);
     element<&GameData::tunnelDoor>(sym::tunnelDoor + 0x1c).closeRequest = 0;
     call.leave64(a2, 0);
-    fieldAt<&TheGame::pizzaHatFrame>(state + 0x2944) = 0;
+    fieldAt<&JunkJet::pizzaHatFrame>(state + 0x2944) = 0;
     element<&GameData::tunnelDoor>(sym::tunnelDoor + 0x1c).openRequest = 0;
-    fieldAt<&TheGame::pizzaManRecord>(state + 0x2948) = 0;
-    fieldAt<&TheGame::pizzaHatActive>(state + 0x2940) = 0;
+    fieldAt<&JunkJet::pizzaManRecord>(state + 0x2948) = 0;
+    fieldAt<&JunkJet::pizzaHatActive>(state + 0x2940) = 0;
     call.jumpGuest(kCarUnlockInit);
 }
 
@@ -1022,14 +1024,14 @@ TMB_ROUTINE(0x144800, "JunkyardPizzaBoyUpdate__Fv", calls, none)
     as<JunkyardPizzaBoyUpdateFrame>(call.sp())->savedF22 = f[22];
     as<JunkyardPizzaBoyUpdateFrame>(call.sp())->savedF21 = f[21];
     as<JunkyardPizzaBoyUpdateFrame>(call.sp())->savedF20 = f[20];
-    call.leave(v0, fieldAt<&TheGame::pizzaHatActive>(call.reg(a0) + 0x2940));
-    call.leave(s3, fieldAt<&TheGame::pizzaManRecord>(call.reg(a0) + 0x2948));
+    call.leave(v0, fieldAt<&JunkJet::pizzaHatActive>(call.reg(a0) + 0x2940));
+    call.leave(s3, fieldAt<&JunkJet::pizzaManRecord>(call.reg(a0) + 0x2948));
     if (call.reg64(v0) == 0)
         goto doneIdle;
-    call.leave(v0, fieldAt<&TheGame::pizzaHatFrame>(call.reg(a0) + 0x2944));
+    call.leave(v0, fieldAt<&JunkJet::pizzaHatFrame>(call.reg(a0) + 0x2944));
     call.leave(v1, 0x177);
     call.leave(v0, call.reg(v0) + 1);
-    fieldAt<&TheGame::pizzaHatFrame>(call.reg(a0) + 0x2944) = call.reg(v0);
+    fieldAt<&JunkJet::pizzaHatFrame>(call.reg(a0) + 0x2944) = call.reg(v0);
     if (call.reg64(v0) != call.reg64(v1))
         goto checkFrame;
      if (call.callGuest(8, kPlayPizzaManHatSound, kAfterPlayPizzaManHatSound)) return;
@@ -1038,7 +1040,7 @@ afterPlayPizzaManHatSound:
 checkFrame:
     call.leave(v0, call.reg(a1) + call.reg(s2));
     // type: v0 TheGame 0x1a8000
-    call.leave(a0, fieldAt<&TheGame::pizzaHatFrame>(call.reg(v0) + 0x2944));
+    call.leave(a0, fieldAt<&JunkJet::pizzaHatFrame>(call.reg(v0) + 0x2944));
     call.leave(v1, static_cast<int64_t>(call.reg64(a0)) < 240);
     call.leave(v0, 0xf0);
     if (call.reg64(v1) == 0)
@@ -1411,8 +1413,8 @@ afterCheckCarsInPizzaHat:
     call.leave(v0, sdata->game);
     call.leave(v0, call.reg(v0) + call.reg(s2));
     // type: v0 TheGame 0x1a8000
-    fieldAt<&TheGame::pizzaHatFrame>(call.reg(v0) + 0x2944) = 0;
-    fieldAt<&TheGame::pizzaHatActive>(call.reg(v0) + 0x2940) = 0;
+    fieldAt<&JunkJet::pizzaHatFrame>(call.reg(v0) + 0x2944) = 0;
+    fieldAt<&JunkJet::pizzaHatActive>(call.reg(v0) + 0x2940) = 0;
 doneIdle:
     call.leave64(ra, as<JunkyardPizzaBoyUpdateFrame>(call.sp())->savedRa);
 done:

@@ -22,3 +22,4 @@ member 100 BossWaypoint 9 waypoints
 member 700 HelicopterSound 1 helicopterSound
 9e0 uint32_t light the boss light (InitBossAfter: pointing down, its +0x34 = 1); follows the cs (UpdateBoss)
 member 9e4 FinalBossSound 1 bossSound
+a20 uint32_t carUnlockNode ep id 13 node (dbProcInteractive): kept hidden (opcode 9) in modes 1 and 4 unless a player has chosen car 0x180 / 0x1c0 / 0x40; InitForReplay, InitBeforeDbLoad clears it

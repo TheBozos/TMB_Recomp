@@ -8847,7 +8847,7 @@ reticleGot:
     call.leave(v0, as<Vehicle>(call.reg(v0) - 0x1a4c)->objectHit);
     call.move(a0, s0);
     call.leave(a2, 0);
-    call.leave(a1, call.read<uint32_t>(call.reg(v0)));
+    call.leave(a1, as<Launcher>(call.reg(v0) - 0x380)->taxiForceFire);
     call.leave(a3, 0);
     call.leave(a1, call.reg(a1) >> 18);
     if (call.callGuest(8, kAnimationGetHandle, kReticleHandle)) return;
@@ -13556,9 +13556,9 @@ arena5:
     call.leave(v0, call.reg(a3) + call.reg(v0));
     // type: v0 TheGame 0x1a8000
     call.leave(a0, as<Vehicle>(call.reg(s5))->state);
-    call.write<uint32_t>(call.reg(v0) + 0x25e4, f[0]);
-    call.write<uint32_t>(call.reg(v0) + 0x2568, call.reg(v1));
-    call.write<uint32_t>(call.reg(v0) + 0x27ec, call.reg(s5));
+    element<&TheGame::envHeli>(call.reg(v0) + 0x2560).turnRate = f[0];
+    element<&TheGame::envHeli>(call.reg(v0) + 0x2560).state = call.reg(v1);
+    element<&TheGame::envHeli>(call.reg(v0) + 0x2560).game = call.reg(s5);
     if (call.reg64(a0) != call.reg64(v1))
         goto fired;
     call.move(a0, t0);

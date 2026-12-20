@@ -6269,10 +6269,11 @@ fieldCopy:
     call.leave64(v1, as<FieldInfo>(call.reg(a2))->copyHigh);
     call.leave64(t0, as<FieldInfo>(call.reg(a2) + 0x10)->copyLow);
     call.leave64(t1, as<FieldInfo>(call.reg(a2) + 0x10)->copyHigh);
-    as<Fx>(call.reg(a0) - 0x2e00)->lightRates = call.reg64(v0);
-    call.write<uint64_t>(call.reg(a0) + 8, call.reg64(v1));
-    call.write<uint64_t>(call.reg(a0) + 0x10, call.reg64(t0));
-    call.write<uint64_t>(call.reg(a0) + 0x18, call.reg64(t1));
+    // The type's FieldInfo record (0x50 bytes) into Fx +0x2dc0 (motion0..motion48), 32 bytes a step: a0 the cursor.
+    call.write<uint64_t>(call.reg(a0), call.reg64(v0)); // block copy
+    call.write<uint64_t>(call.reg(a0) + 8, call.reg64(v1)); // block copy
+    call.write<uint64_t>(call.reg(a0) + 0x10, call.reg64(t0)); // block copy
+    call.write<uint64_t>(call.reg(a0) + 0x18, call.reg64(t1)); // block copy
     call.leave(a2, call.reg(a2) + 0x20);
     call.leave(a0, call.reg(a0) + 0x20);
     if (call.reg64(a2) != call.reg64(a1))
@@ -9231,7 +9232,7 @@ color:
     call.leave(v0, call.read<uint32_t>(call.reg(a2)));
     call.leave(t3, call.reg(t3) + 1);
     call.leave(a2, call.reg(a2) + 4);
-    call.write<uint32_t>(call.reg(t7), call.reg(v0));
+    element<&GameBss::rainShelterCount>(call.reg(t7)) = call.reg(v0);
     call.leave(v0, as<Fx>(call.reg(t8))->colorCount);
     call.leave(v0, call.reg64(t3) < call.reg64(v0));
     call.leave(t7, call.reg(t7) + 4);
@@ -9248,7 +9249,7 @@ colorsDone:
     if (call.reg64(s0) != 0)
         call.leave64(v1, call.reg64(v0));
     call.move(a0, t7);
-    call.write<uint32_t>(call.reg(a0), call.reg(v1));
+    as<Fx>(call.reg(a0) - 0xc)->packet[0].w = call.reg(v1);
     call.leave(a1, 0x40000);
     call.leave(v0, 0x503e0000);
     call.leave(t7, call.reg(t7) + 4);
@@ -9256,10 +9257,10 @@ colorsDone:
     call.leave64(v0, call.reg64(v0) | 0x4000ull);
     call.leave(v1, as<Fx>(call.reg(t8))->colorCount);
     call.leave64(a1, call.reg64(a1) | 0x2412ull);
-    call.write<uint32_t>(call.reg(t7) + 4, call.reg(v0));
+    as<Fx>(call.reg(t7) - 0x10)->packet[1].y = call.reg(v0);
     as<Fx>(call.reg(t7) - 0x2e70)->count = call.reg(v1);
-    call.write<uint32_t>(call.reg(t7) + 8, call.reg(a1));
-    call.write<uint32_t>(call.reg(t7) + 0xc, call.reg(a0));
+    as<Fx>(call.reg(t7) - 0x14)->packet[1].w = call.reg(a1);
+    as<Fx>(call.reg(t7) - 0x10)->packet[1].w = call.reg(a0);
     call.leave(v0, as<Fx>(call.reg(t8))->colorCount);
     call.leave(v0, call.reg(v0) - 0x1);
     call.leave(v1, call.reg(v0) >> 1);
@@ -9299,7 +9300,7 @@ arcData:
     f[0] = bozo::fdiv(ctx, f[0], f[3]);
     as<Fx>(call.reg(t7) - 0x14)->packet[2].w = f[0];
     f[1] = as<Fx>(call.reg(t8))->centerX;
-    call.write<uint32_t>(call.reg(t7) + 0x20, f[1]);
+    as<Fx>(call.reg(t7) - 0x14)->packet[3].y = f[1];
     f[0] = as<Fx>(call.reg(t8))->centerY;
     as<Fx>(call.reg(t7) - 0x10)->packet[3].y = f[0];
     f[1] = as<Fx>(call.reg(t8))->centerZ;
@@ -9307,10 +9308,10 @@ arcData:
     f[0] = as<Fx>(call.reg(t8))->radius;
     as<Fx>(call.reg(t7) - 0x8)->packet[3].y = f[0];
 row:
-    f[0] = call.read<uint32_t>(call.reg(v0));
+    f[0] = element<&GameConst::EXCEPTION_TABLE_4f6e14>(call.reg(v0));
     call.leave(v1, call.reg(v1) - 0x1);
     as<Fx>(call.reg(a1) - 0x54)->packet[5].y = f[0];
-    f[1] = call.read<uint32_t>(call.reg(v0) + 4);
+    f[1] = element<&GameConst::EXCEPTION_TABLE_4f6e14>(call.reg(v0) + 0x4);
     as<Fx>(call.reg(a1) - 0x58)->packet[5].w = f[1];
     f[0] = element<&GameConst::EXCEPTION_TABLE_4f6e14>(call.reg(v0) + 0x8);
     call.write<uint32_t>(call.reg(a1) + 0xc, 0);
@@ -9327,11 +9328,11 @@ row:
     call.leave(v0, call.reg(v0) + 0x10e0);
     call.leave(at, 0x3f800000); // 1.0f
     f[1] = call.reg(at);
-    call.write<uint32_t>(call.reg(a1), f[0]);
+    as<Fx>(call.reg(a1) - 0xcc)->packet[12].w = f[0];
     call.leave(v0, call.reg(v0) >> 3);
     call.leave(v1, 0x14000000);
     call.leave(a0, 0x13000000);
-    f[0] = call.read<uint32_t>(call.reg(a2) + 4);
+    f[0] = element<&GameConst::EXCEPTION_TABLE_4f6e14>(call.reg(a2) + 0x4);
     call.leave64(v0, call.reg64(v0) | call.reg64(v1));
     call.leave(t7, call.reg(a1) + 0x14);
     as<Fx>(call.reg(a1) - 0x88)->packet[9].w = call.reg(v0);
@@ -9364,9 +9365,9 @@ end:
     call.leave(v0, call.reg(t7) - call.reg(t9));
     call.leave(v1, 0x60000000);
     call.leave(v0, static_cast<uint32_t>(static_cast<int32_t>(call.reg(v0)) >> 4));
-    call.write<uint32_t>(call.reg(t7) + 4, 0);
+    as<Fx>(call.reg(t7) - 0x120)->packet[18].y = 0;
     call.leave64(v0, call.reg64(v0) | call.reg64(v1));
-    call.write<uint32_t>(call.reg(t7) + 8, 0);
+    as<Fx>(call.reg(t7) - 0x124)->packet[18].w = 0;
     as<Fx>(call.reg(t7) - 0x120)->packet[18].w = 0;
     call.leave64(s0, as<ElectricArcPacketBuildFrame>(call.sp())->savedS0);
     as<Fx>(call.reg(t9))->packet[0].x = call.reg(v0);
@@ -11214,9 +11215,9 @@ batchDivided:
         goto batchTag;
     call.leave(v0, 0x50bb0000);
 batchTag:
-    call.write<uint32_t>(call.reg(cursor), call.reg(s1));
+    as<Fx>(call.reg(cursor) - 0x1024)->packet[258].y = call.reg(s1);
     call.leave64(v0, call.reg64(v0) | 0x4000ull);
-    call.write<uint32_t>(call.reg(cursor) + 8, call.reg(fp));
+    as<Fx>(call.reg(cursor) - 0x1024)->packet[258].w = call.reg(fp);
     as<Fx>(call.reg(cursor) - 0x2e60)->velocities = call.reg(v0);
     call.write<uint32_t>(call.reg(cursor) + 0xc, 0);
     call.leave(v0, call.reg(t7) + 1);
@@ -11227,7 +11228,7 @@ batchTag:
     call.leave64(a0, call.reg64(a0) | 0x105ull);
     call.leave64(v0, call.reg64(v0) | call.reg64(v1));
     call.leave(cursor, call.reg(cursor) + 0x10);
-    call.write<uint32_t>(call.reg(cursor), call.reg(a0));
+    as<Fx>(call.reg(cursor) - 0x103c)->packet[259].w = call.reg(a0);
     call.leave64(v0, call.reg64(v0) | call.reg64(s0));
     call.leave64(v0, call.reg64(v0) | 0x4000ull);
     call.leave(cursor, call.reg(cursor) + 4);
@@ -11301,7 +11302,7 @@ batchEnd:
     call.write<uint32_t>(call.reg(cursor), call.reg(v1));
     call.move(s2, t5);
     call.leave(cursor, call.reg(cursor) + 4);
-    call.write<uint32_t>(call.reg(cursor), call.reg(a0));
+    as<Fx>(call.reg(cursor) - 0x10d4)->packet[269].y = call.reg(a0);
     call.leave(cursor, call.reg(cursor) + 4);
     call.move(a0, cursor);
     call.leave(cursor, call.reg(cursor) + 4);
@@ -11757,7 +11758,7 @@ defaultColor:
     call.leave64(v1, call.reg64(v1) | 0x8080ull);
 oneColor:
     call.leave(v0, 0xff0000);
-    call.write<uint32_t>(call.reg(cursor), call.reg(v1));
+    as<Fx>(call.reg(cursor) - 0x2e64)->velocities = call.reg(v1);
     call.leave64(v0, call.reg64(v0) | 0xffffull);
     call.leave(cursor, call.reg(cursor) + 4);
     call.leave64(v1, call.reg64(v1) & call.reg64(v0));

@@ -4,6 +4,12 @@ frame CreatePickup__7PickupsiP8_fvector PickupsCreatePickupFrame 60
 8 uint64_t anglesZW the template's last two
 8 uint32_t heading the random heading (float), over anglesZW's low word
 
+frame RegenPickup__7Pickupsi PickupsRegenPickupFrame 1e0
+0 uint32_t[105] hidden the indices of the slots not shown (drawMe clear), gathered for the random pick
+1b0 uint64_t savedS0
+1c0 uint64_t savedS1
+1d0 uint64_t savedRa
+
 frame TakeHit__7PickupsP7VehicleP3_csb PickupsTakeHitFrame b0
 0 uint32_t taken 1 until the pickup is refused
 10 uint64_t savedS0

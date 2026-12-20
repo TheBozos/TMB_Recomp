@@ -302,7 +302,7 @@ TMB_ROUTINE(0x1203f0, "Update__11DebrisStuff", calls, none)
         call.leave(at, k15);
         f[21] = k15;
         f[20] = f[0];
-        call.leave(v0, fieldAt<&TheGame::debris0Active>(call.reg(s0)));
+        call.leave(v0, fieldAt<&Debris::inUse>(call.reg(s0)));
         break;
     case kRecord:
         break;
@@ -319,7 +319,7 @@ record:
     }
     bozo::fcompare(call.ctx, bozo::ps2f::lt(f[21], f[20]));
     if (bozo::fcond(call.ctx))
-        fieldAt<&TheGame::debris1GroundMode>(call.reg(s0) + 0x8) = call.reg(s2);
+        fieldAt<&Debris::groundMode>(call.reg(s0) + 0x8) = call.reg(s2);
     call.move(a0, s0);
     if (call.callGuest(8, kDebrisUpdate, kUpdated))
         return;
@@ -896,7 +896,7 @@ TMB_ROUTINE(0x120480, "BlowDebris__11DebrisStuffP9_hierheadP8_fvectorT2fT2ffif",
     call.leave64(ra, as<DebrisStuffBlowDebrisFrame>(call.sp())->savedRa);
     if (call.reg64(v0) == call.reg64(v1))
         goto done;
-    call.leave(v0, fieldAt<&TheGame::debris0Active>(call.reg(s7)));
+    call.leave(v0, fieldAt<&Debris::inUse>(call.reg(s7)));
     as<DebrisStuffBlowDebrisFrame>(call.sp())->debrisIndex = 0;
     if (call.reg64(v0) == 0)
         goto firstFree;
@@ -912,7 +912,7 @@ findFree:
     call.leave(v0, 0xb20);
     call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(v1), call.reg(v0)));
     call.leave(v0, call.reg(v1) + call.reg(s7));
-    call.leave(v1, fieldAt<&TheGame::debris1Active>(call.reg(v0)));
+    call.leave(v1, fieldAt<&Debris::inUse>(call.reg(v0)));
     {
         const bool c = call.reg64(v1) != 0;
         call.leave(v1, as<DebrisStuffBlowDebrisFrame>(call.sp())->debrisIndex);

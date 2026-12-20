@@ -93,6 +93,12 @@ using tmb::decomp::sdata;
 #include "records/AnimationSound.h"
 #include "records/HouseSound.h"
 #include "records/FVector.h"
+#include "records/Blimp.h"
+#include "records/FinalBoss.h"
+#include "records/FreewayTrainCar.h"
+#include "records/JunkJet.h"
+#include "records/LoopTank.h"
+#include "records/Prison.h"
 #include "tmb/decomp/lifted.h"
 #include "bozo/recomp.h"
 
@@ -141,6 +147,12 @@ using tmb::decomp::records::BuildingFallingSound;
 using tmb::decomp::records::BlimpSound;
 using tmb::decomp::records::AnimationSound;
 using tmb::decomp::records::FVector;
+using tmb::decomp::records::Blimp;
+using tmb::decomp::records::FinalBoss;
+using tmb::decomp::records::FreewayTrainCar;
+using tmb::decomp::records::JunkJet;
+using tmb::decomp::records::LoopTank;
+using tmb::decomp::records::Prison;
 
 // FinalBossSound::initFinalBossSound()
 TMB_ROUTINE(0x171c10, "initFinalBossSound__14FinalBossSound", leaf, v0)
@@ -14061,7 +14073,7 @@ fansOn:
     call.leave(a0, 1);
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(v0, call.reg(t0) + call.reg(v0));
-    call.leave(v1, fieldAt<&TheGame::jetDead>(call.reg(v0) + 0x281c));
+    call.leave(v1, fieldAt<&JunkJet::dead>(call.reg(v0) + 0x281c));
     call.move(s0, t3);
     if (call.reg64(v1) != call.reg64(a0))
         goto done;
@@ -21675,7 +21687,7 @@ checkKind5:
     call.leave64(v1, call.reg64(v1) | 0x2ee0ull);
     call.leave(v0, call.reg(v0) + call.reg(v1));
     // type: v0 TheGame 0x162ee0
-    call.leave(a0, fieldAt<&TheGame::sfxKind5Stage>(call.reg(v0) + 0xf8));
+    call.leave(a0, fieldAt<&Prison::state>(call.reg(v0) + 0xf8));
     call.leave(a0, static_cast<int64_t>(call.reg64(a0)) < 3);
     call.leave(v0, 0x10000);
     if (call.reg64(a0) == 0)
@@ -21711,7 +21723,7 @@ checkLevel3:
     f[1] = call.reg(at);
     call.leave(a0, call.reg(a0) + call.reg(v0));
     // type: a0 TheGame 0x162ee0
-    call.leave(v1, fieldAt<&TheGame::sfxLevel3Object>(call.reg(a0)));
+    call.leave(v1, fieldAt<&Prison::islandNode>(call.reg(a0)));
     f[0] = call.read<uint32_t>(call.reg(v1) + 0x14);
     bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
     call.leave(v0, 6);
@@ -22082,7 +22094,7 @@ checkFinal:
     f[1] = call.reg(at);
     call.leave(v1, call.reg(v1) + call.reg(v0));
     // type: v1 TheGame 0x1a8000
-    f[0] = fieldAt<&TheGame::finalBossDistance>(call.reg(v1) + 0x3504);
+    f[0] = fieldAt<&FinalBoss::closestPlayerDistance>(call.reg(v1) + 0x3504);
     bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
     call.move(a0, s3);
     if (!bozo::fcond(ctx))
@@ -22161,7 +22173,7 @@ checkRoar:
     f[1] = call.read<uint32_t>(0x4f8f68); // 650.0f
     call.leave(v1, call.reg(v1) + call.reg(v0));
     // type: v1 TheGame 0x1a8000
-    f[0] = fieldAt<&TheGame::finalBossDistance>(call.reg(v1) + 0x3504);
+    f[0] = fieldAt<&FinalBoss::closestPlayerDistance>(call.reg(v1) + 0x3504);
     bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
     call.leave(v0, 7);
     if (!bozo::fcond(ctx))
@@ -25286,7 +25298,7 @@ l2Crane:
     call.leave(a0, call.reg(s1) + 0x3e0);
     call.leave(v0, call.reg(v0) + call.reg(s0));
     // type: v0 TheGame 0x163070
-    call.leave(a1, fieldAt<&TheGame::level2Train1Stopped>(call.reg(v0) + 0xb4));
+    call.leave(a1, fieldAt<&FreewayTrainCar::state>(call.reg(v0) + 0xb4));
     call.leave(a1, call.reg64(a1) < 0x1ull);
     if (call.callGuest(8, kUpdateTrainSound, kL2Train1)) return;
 l2Train1:
@@ -25294,7 +25306,7 @@ l2Train1:
     call.leave(a0, call.reg(s1) + 0x3e8);
     call.leave(v0, call.reg(v0) + call.reg(s0));
     // type: v0 TheGame 0x163070
-    call.leave(a1, fieldAt<&TheGame::level2Train2Stopped>(call.reg(v0) + 0x234));
+    call.leave(a1, fieldAt<&FreewayTrainCar::state>(call.reg(v0) + 0x234));
     call.leave(a1, call.reg64(a1) < 0x1ull);
     if (call.callGuest(8, kUpdateTrainSound, kL2Train2)) return;
 l2Train2:
@@ -25416,8 +25428,8 @@ level6:
     call.leave(a0, call.reg(s1) + 0x414);
     call.leave(v0, call.reg(v0) + call.reg(v1));
     // type: v0 TheGame 0x1633e0
-    call.leave(a2, fieldAt<&TheGame::loopLevelSoundObject>(call.reg(v0) + 0x80));
-    call.leave(a1, fieldAt<&TheGame::loopLevelSoundArg>(call.reg(v0) + 0x8));
+    call.leave(a2, fieldAt<&LoopTank::cs>(call.reg(v0) + 0x80));
+    call.leave(a1, fieldAt<&LoopTank::dead>(call.reg(v0) + 0x8));
     call.leave(a2, call.reg(a2) + 0x10);
     finish();
     call.jumpGuest(kUpdateLoopLevelSound);
@@ -28074,7 +28086,7 @@ flagsCleared:
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(v0, call.reg(t0) + call.reg(v0));
     // type: v0 TheGame 0x1a8000
-    call.leave(v1, fieldAt<&TheGame::jetDead>(call.reg(v0) + 0x281c));
+    call.leave(v1, fieldAt<&JunkJet::dead>(call.reg(v0) + 0x281c));
     call.leave(v0, 1);
     if (call.reg64(v1) != 0)
         goto done;
@@ -28172,7 +28184,7 @@ mixDone:
     call.leave(a2, call.reg(s0) + 0x1c);
     if (call.callGuest(8, kFindApproachingSpeed, kApproachFound)) return;
 approachFound:
-    call.leave(v0, fieldAt<&TheGame::jetSoundEngineHandle>(call.reg(s0) + 0x8));
+    call.leave(v0, fieldAt<&JunkJet::jetSoundEngineHandle>(call.reg(s0) + 0x8));
     if (call.reg64(v0) == 0)
     {
         call.write<uint32_t>(call.reg(fp) + 0x18, 0);
@@ -28190,19 +28202,19 @@ dopplerFound:
     call.leave(v0, static_cast<int64_t>(call.reg64(v0)) < 301);
     f[1] = bozo::ps2f::toInt(f[0]);
     call.leave(s2, f[1]);
-    call.leave(v1, fieldAt<&TheGame::jetSoundEngineHandle>(call.reg(s0) + 0x8));
+    call.leave(v1, fieldAt<&JunkJet::jetSoundEngineHandle>(call.reg(s0) + 0x8));
     if (call.reg64(v0) != 0)
         goto engine;
-    f[0] = fieldAt<&TheGame::jetSoundPitch>(call.reg(s0) + 0x24);
+    f[0] = fieldAt<&JunkJet::jetSoundPitch>(call.reg(s0) + 0x24);
     f[1] = bozo::ps2f::toInt(f[0]);
     call.leave(s2, f[1]);
 engine:
     call.leave(t2, 0x180000);
     if (call.reg64(v1) != 0)
         goto enginePlaying;
-    f[0] = fieldAt<&TheGame::jetSoundVolume>(call.reg(s0) + 0x20);
+    f[0] = fieldAt<&JunkJet::jetSoundVolume>(call.reg(s0) + 0x20);
     call.leave(v0, 0xffff0000);
-    f[1] = fieldAt<&TheGame::jetSoundPitch>(call.reg(s0) + 0x24);
+    f[1] = fieldAt<&JunkJet::jetSoundPitch>(call.reg(s0) + 0x24);
     call.leave64(v0, call.reg64(v0) | 0xffffull);
     f[2] = bozo::ps2f::toInt(f[0]);
     call.leave(a2, f[2]);
@@ -28211,13 +28223,13 @@ engine:
     call.leave(a3, call.read<uint32_t>(call.reg(fp) + 0x14));
     call.leave(a0, sdata->gLevelBank);
     call.leave(t2, call.reg(t2) + 0x69d0);
-    fieldAt<&TheGame::jetSoundEngineHandle>(call.reg(s0) + 0x8) = call.reg(v0);
+    fieldAt<&JunkJet::jetSoundEngineHandle>(call.reg(s0) + 0x8) = call.reg(v0);
     call.leave(a1, 5);
     call.leave(t1, 0);
     call.leave(t3, call.reg(s0) + 8);
     if (call.callGuest(8, kSndPlaySoundVolPanPMPBCB, kEngineStarted)) return;
 engineStarted:
-    call.leave(v0, fieldAt<&TheGame::jetSoundCrashing>(call.reg(s0) + 0x14));
+    call.leave(v0, fieldAt<&JunkJet::soundCrashing>(call.reg(s0) + 0x14));
     goto whine;
 enginePlaying:
     call.leave(v0, 0xffff0000);
@@ -28236,36 +28248,36 @@ enginePlaying:
     f[13] = call.read<uint32_t>(call.reg(fp) + 0x10);
     f[13] = bozo::ps2f::fromInt(f[13]);
     f[20] = call.read<uint32_t>(0x4f9028); // 0.0001f
-    f[12] = fieldAt<&TheGame::jetSoundVolume>(call.reg(s0) + 0x20);
+    f[12] = fieldAt<&JunkJet::jetSoundVolume>(call.reg(s0) + 0x20);
     f[14] = f[21];
     f[15] = f[20];
     if (call.callGuest(8, kSmoothEasyInTC, kVolumeEased)) return;
 volumeEased:
     f[13] = call.reg(s2);
     f[13] = bozo::ps2f::fromInt(f[13]);
-    f[12] = fieldAt<&TheGame::jetSoundPitch>(call.reg(s0) + 0x24);
-    fieldAt<&TheGame::jetSoundVolume>(call.reg(s0) + 0x20) = f[0];
+    f[12] = fieldAt<&JunkJet::jetSoundPitch>(call.reg(s0) + 0x24);
+    fieldAt<&JunkJet::jetSoundVolume>(call.reg(s0) + 0x20) = f[0];
     f[14] = f[21];
     f[15] = f[20];
     if (call.callGuest(8, kSmoothEasyInTC, kPitchEased)) return;
 pitchEased:
-    f[1] = fieldAt<&TheGame::jetSoundVolume>(call.reg(s0) + 0x20);
+    f[1] = fieldAt<&JunkJet::jetSoundVolume>(call.reg(s0) + 0x20);
     f[2] = bozo::ps2f::toInt(f[0]);
     call.leave(t0, f[2]);
     call.leave(a3, call.read<uint32_t>(call.reg(fp) + 0x14));
     call.leave(a1, 0xd);
     f[2] = bozo::ps2f::toInt(f[1]);
     call.leave(a2, f[2]);
-    call.leave(a0, fieldAt<&TheGame::jetSoundEngineHandle>(call.reg(s0) + 0x8));
-    fieldAt<&TheGame::jetSoundPitch>(call.reg(s0) + 0x24) = f[0];
+    call.leave(a0, fieldAt<&JunkJet::jetSoundEngineHandle>(call.reg(s0) + 0x8));
+    fieldAt<&JunkJet::jetSoundPitch>(call.reg(s0) + 0x24) = f[0];
     call.leave(t1, 0);
     if (call.callGuest(8, kSndSetSoundParamsA, kEngineUpdated)) return;
 engineUpdated:
-    call.leave(v0, fieldAt<&TheGame::jetSoundCrashing>(call.reg(s0) + 0x14));
+    call.leave(v0, fieldAt<&JunkJet::soundCrashing>(call.reg(s0) + 0x14));
 whine:
     if (call.reg64(v0) == 0)
     {
-        call.leave(v0, fieldAt<&TheGame::jetSound48Enabled>(call.reg(s0) + 0x18));
+        call.leave(v0, fieldAt<&JunkJet::soundShotDown>(call.reg(s0) + 0x18));
         goto roar;
     }
     call.leave(a0, as<JetSound>(call.reg(s0))->gunLoop);
@@ -28304,7 +28316,7 @@ whineUpdated:
 roar:
     if (call.reg64(v0) == 0)
     {
-        call.leave(s1, fieldAt<&TheGame::jetSoundCrashing>(call.reg(s0) + 0x14));
+        call.leave(s1, fieldAt<&JunkJet::soundCrashing>(call.reg(s0) + 0x14));
         goto flyby;
     }
     call.leave(a0, as<JetSound>(call.reg(s0))->fireLoop);
@@ -28338,7 +28350,7 @@ roarUpdated:
     call.leave(s1, as<JetSound>(call.reg(s0))->gunOn);
     goto flyby;
 silent:
-    f[1] = fieldAt<&TheGame::jetSoundVolume>(call.reg(s0) + 0x20);
+    f[1] = fieldAt<&JunkJet::jetSoundVolume>(call.reg(s0) + 0x20);
     call.leave(at, 0x41a00000); // 20.0f
     f[0] = call.reg(at);
     bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
@@ -28346,18 +28358,18 @@ silent:
     if (!bozo::fcond(ctx))
         goto endLoops;
     f[1] = bozo::fsub(ctx, f[1], f[0]);
-    f[0] = fieldAt<&TheGame::jetSoundPitch>(call.reg(s0) + 0x24);
+    f[0] = fieldAt<&JunkJet::jetSoundPitch>(call.reg(s0) + 0x24);
     call.leave(a1, 0xd);
-    call.leave(a0, fieldAt<&TheGame::jetSoundEngineHandle>(call.reg(s0) + 0x8));
+    call.leave(a0, fieldAt<&JunkJet::jetSoundEngineHandle>(call.reg(s0) + 0x8));
     call.leave(t1, 0);
     f[2] = bozo::ps2f::toInt(f[0]);
     call.leave(t0, f[2]);
     f[0] = bozo::ps2f::toInt(f[1]);
     call.leave(a2, f[0]);
-    fieldAt<&TheGame::jetSoundVolume>(call.reg(s0) + 0x20) = f[1];
+    fieldAt<&JunkJet::jetSoundVolume>(call.reg(s0) + 0x20) = f[1];
     if (call.callGuest(8, kSndSetSoundParamsA, kEngineFaded)) return;
 engineFaded:
-    call.leave(s1, fieldAt<&TheGame::jetSoundCrashing>(call.reg(s0) + 0x14));
+    call.leave(s1, fieldAt<&JunkJet::soundCrashing>(call.reg(s0) + 0x14));
     goto flyby;
 endLoops:
     call.leave(a0, call.reg(s0) + 8);
@@ -28369,7 +28381,7 @@ whineEnded:
     call.leave(a0, call.reg(s0) + 4);
     if (call.callGuest(8, kTerminateLoop, kRoarEnded)) return;
 roarEnded:
-    call.leave(s1, fieldAt<&TheGame::jetSoundCrashing>(call.reg(s0) + 0x14));
+    call.leave(s1, fieldAt<&JunkJet::soundCrashing>(call.reg(s0) + 0x14));
 flyby:
     call.leave(v0, 1);
     call.move(a3, s4);
@@ -39102,7 +39114,7 @@ request:
     call.leave(v0, call.reg(t1) + call.reg(v0));
     // type: v0 TheGame 0x1a8000
     call.leave(a3, call.reg(fp) + 0x10);
-    call.leave(a0, fieldAt<&TheGame::prisonSoundWord>(call.reg(v0) + 0x2b40));
+    call.leave(a0, fieldAt<&Blimp::cs>(call.reg(v0) + 0x2b40));
     call.leave(t0, call.reg(fp) + 0x14);
     call.leave(t1, 0);
     call.leave(a0, call.reg(a0) + 0x10);
@@ -39118,7 +39130,7 @@ requestNear:
     call.leave(v0, call.reg(t1) + call.reg(v0));
     // type: v0 TheGame 0x1a8000
     call.leave(a3, call.reg(fp) + 0x10);
-    call.leave(a0, fieldAt<&TheGame::prisonSoundWord>(call.reg(v0) + 0x2b40));
+    call.leave(a0, fieldAt<&Blimp::cs>(call.reg(v0) + 0x2b40));
     call.leave(t0, call.reg(fp) + 0x14);
     call.leave(t1, 0);
     call.leave(a0, call.reg(a0) + 0x10);
@@ -39655,7 +39667,7 @@ secondToFloat:
     call.leave(t1, 0);
     if (call.callGuest(8, kCalcDualMonoMixVolPan, kSecondMixed)) return;
 secondMixed:
-    call.leave(a2, call.read<uint32_t>(call.reg(fp) + 0x10));
+    call.leave(a2, as<WindSound>(call.reg(fp) + 0x4)->longDirection);
     if (static_cast<int64_t>(call.reg64(a2)) <= 0)
         goto secondEndPlayed;
     call.leave(a0, as<PrisonLevelSound>(call.reg(s0))->stageLoopB);

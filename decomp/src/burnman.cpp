@@ -18,6 +18,7 @@ using tmb::decomp::sdata;
 #include "records/BurnMan.h"
 #include "records/AttractorPoints.h"
 #include "records/FVector.h"
+#include "records/CorpseStrategy.h"
 #include "bozo/recomp.h"
 
 #include <cstddef>
@@ -31,6 +32,7 @@ using tmb::decomp::records::Pedestrian;
 using tmb::decomp::records::BurnMan;
 using tmb::decomp::records::AttractorPoints;
 using tmb::decomp::records::FVector;
+using tmb::decomp::records::CorpseStrategy;
 
 // void BurnMan::CheckCollisions(void): does nothing.
 TMB_ROUTINE(0x112cb0, "CheckCollisions__7BurnMan", leaf, none)
@@ -200,12 +202,12 @@ TMB_ROUTINE(0x112378, "Spawn__7BurnManP7Vehicle", calls, none)
     call.leave(s1, 1);
     call.leave(a2, 0);
     as<BurnManSpawnFrame>(call.sp())->savedF20 = f[20];
-    fieldAt<&TheGame::burnMan0Fields>(call.reg(s5) + 0x48) = 0;
+    fieldAt<&BurnMan::fields>(call.reg(s5) + 0x48) = 0;
     call.leave(a0, as<Vehicle>(call.reg(v0))->cs);
-    fieldAt<&TheGame::burnMan0Active>(call.reg(s5)) = call.reg(s1);
-    fieldAt<&TheGame::burnMan0TipSpeed>(call.reg(s5) + 0x40) = 0;
+    fieldAt<&BurnMan::active>(call.reg(s5)) = call.reg(s1);
+    fieldAt<&BurnMan::tipSpeed>(call.reg(s5) + 0x40) = 0;
     call.leave(a0, call.reg(a0) + 0x10);
-    fieldAt<&TheGame::burnMan0Vehicle>(call.reg(s5) + 0x34) = call.reg(v0);
+    fieldAt<&BurnMan::vehicle>(call.reg(s5) + 0x34) = call.reg(v0);
     if (call.callGuest(8, kHdHatTest, kAfterHdHatTest)) return;
 afterHdHatTest:
     f[21] = f[0];
@@ -218,7 +220,7 @@ afterHdHatTest:
     call.leave(a0, 0xbc8);
     if (call.callGuest(8, kAllocPedDbId, kAfterAllocPedDbId)) return;
 afterAllocPedDbId:
-    fieldAt<&TheGame::burnMan0Ped>(call.reg(s5) + 0x30) = call.reg(v0);
+    fieldAt<&BurnMan::ped>(call.reg(s5) + 0x30) = call.reg(v0);
     if (call.reg64(v0) == 0)
         goto afterRequestScream;
     call.leave(s0, call.reg(s5) + 4);
@@ -226,7 +228,7 @@ afterAllocPedDbId:
     call.move(a0, s0);
     if (call.callGuest(8, kCorpseStrategyInit, kCorpseReady)) return;
 corpseReady:
-    call.leave(v0, fieldAt<&TheGame::burnMan0Ped>(call.reg(s5) + 0x30));
+    call.leave(v0, fieldAt<&BurnMan::ped>(call.reg(s5) + 0x30));
     call.leave(s6, as<PedPimp_s_ped>(call.reg(v0) + 0x4)->word);
     as<PedPimp_s_ped>(call.reg(v0) + 0x88)->word = call.reg(s0);
     if (call.reg64(s6) == 0)
@@ -248,14 +250,14 @@ afterHierSetCsDrawMe:
     if (call.callGuest(8, kParticleCreateFx, kAfterParticleCreateFx)) return;
 afterParticleCreateFx:
     call.leave(s3, call.reg(s5) + 0x20);
-    call.leave(v1, fieldAt<&TheGame::burnMan0Vehicle>(call.reg(s5) + 0x34));
+    call.leave(v1, fieldAt<&BurnMan::vehicle>(call.reg(s5) + 0x34));
     call.move(a0, s4);
     as<HierCsPool>(call.reg(s6))->pitch = f[20];
     call.leave(a1, call.reg(s6) + 0x60);
     call.leave(a2, as<Vehicle>(call.reg(v1))->cs);
     call.leave(s2, call.reg(s6) + 0x10);
     as<HierCsPool>(call.reg(s6))->roll = f[20];
-    fieldAt<&TheGame::burnMan0Fx>(call.reg(s5) + 0x1c) = call.reg(v0);
+    fieldAt<&BurnMan::fireFx>(call.reg(s5) + 0x1c) = call.reg(v0);
     f[0] = as<HierCsPool>(call.reg(a2))->yaw;
     as<HierCsPool>(call.reg(s6))->yaw = f[0];
     if (call.callGuest(8, kMathfRotMatrixRPH, kAfterMathfRotMatrixRPH)) return;
@@ -263,7 +265,7 @@ afterMathfRotMatrixRPH:
     call.leave(s0, sdata->game);
     call.leave(v0, 0x150000);
     call.leave64(v0, call.reg64(v0) | 0x5290ull);
-    call.leave(a1, fieldAt<&TheGame::burnMan0Vehicle>(call.reg(s5) + 0x34));
+    call.leave(a1, fieldAt<&BurnMan::vehicle>(call.reg(s5) + 0x34));
     call.leave(s0, call.reg(s0) + call.reg(v0));
     call.leave(a1, call.reg(a1) + 0x1d0);
     call.move(a0, s0);
@@ -271,12 +273,12 @@ afterMathfRotMatrixRPH:
 afterAttractGetClosestPoint:
     call.leave(v1, fieldAt<&TheGame::attractPoints>(call.reg(s0)));
     call.leave(a1, call.reg(v0) << 5);
-    fieldAt<&TheGame::burnMan0TargetPoint>(call.reg(s5) + 0x4c) = call.reg(v0);
+    fieldAt<&BurnMan::attractPoint>(call.reg(s5) + 0x4c) = call.reg(v0);
     call.move(a0, s3);
     call.leave(a1, call.reg(v1) + call.reg(a1));
     if (call.callGuest(8, kMathfCopyVector, kAfterMathfCopyVector)) return;
 afterMathfCopyVector:
-    call.leave(a1, fieldAt<&TheGame::burnMan0Vehicle>(call.reg(s5) + 0x34));
+    call.leave(a1, fieldAt<&BurnMan::vehicle>(call.reg(s5) + 0x34));
     call.move(a2, s3);
     call.move(a0, s1);
     call.leave(a1, call.reg(a1) + 0x1d0);
@@ -288,9 +290,9 @@ afterMathfRotationFromPointToPoint:
     as<HierCsPool>(call.reg(s6))->yaw = f[0];
     if (call.callGuest(8, kMathfRandf, kAfterMathfRandf)) return;
 afterMathfRandf:
-    fieldAt<&TheGame::burnMan0TurnRate>(call.reg(s5) + 0x3c) = f[0];
+    fieldAt<&BurnMan::turnRate>(call.reg(s5) + 0x3c) = f[0];
     call.move(a0, s4);
-    call.leave(v0, fieldAt<&TheGame::burnMan0Vehicle>(call.reg(s5) + 0x34));
+    call.leave(v0, fieldAt<&BurnMan::vehicle>(call.reg(s5) + 0x34));
     call.move(a1, s1);
     call.leave(at, 0x3f000000); // 0.5f
     f[1] = call.reg(at);
@@ -303,7 +305,7 @@ afterMathfRandf:
     as<BurnManSpawnFrame>(call.sp())->offsetX = f[0];
     if (call.callGuest(8, kMathfMulTransVec, kOffsetRotated)) return;
 offsetRotated:
-    call.leave(v0, fieldAt<&TheGame::burnMan0Vehicle>(call.reg(s5) + 0x34));
+    call.leave(v0, fieldAt<&BurnMan::vehicle>(call.reg(s5) + 0x34));
     call.move(a0, s2);
     call.move(a1, s2);
     call.leave(a2, as<Vehicle>(call.reg(v0))->cs);
@@ -314,23 +316,23 @@ afterMathfAddVector:
     if (call.callGuest(8, kHdReparentCsGrid, kAfterHdReparentCsGrid)) return;
 afterHdReparentCsGrid:
     f[0] = as<HierCsPool>(call.reg(s6))->positionZ;
-    call.leave(a0, fieldAt<&TheGame::burnMan0Ped>(call.reg(s5) + 0x30));
+    call.leave(a0, fieldAt<&BurnMan::ped>(call.reg(s5) + 0x30));
     f[0] = bozo::fsub(ctx, f[0], f[21]);
     f[1] = call.read<uint32_t>(0x4f7644); // 0.4f
     call.leave(at, 0x3fc00000); // 1.5f
     f[12] = call.reg(at);
     call.leave(a0, call.reg(a0) + 0x34);
     as<HierCsPool>(call.reg(s6))->positionZ = f[0];
-    fieldAt<&TheGame::burnMan0FallTime>(call.reg(s5) + 0x38) = f[20];
-    fieldAt<&TheGame::burnMan0Speed>(call.reg(s5) + 0x44) = f[1];
+    fieldAt<&BurnMan::fallTime>(call.reg(s5) + 0x38) = f[20];
+    fieldAt<&BurnMan::speed>(call.reg(s5) + 0x44) = f[1];
     if (call.callGuest(8, kAnimationSetSpeed, kAfterAnimationSetSpeed)) return;
 afterAnimationSetSpeed:
-    call.leave(a0, fieldAt<&TheGame::burnMan0Ped>(call.reg(s5) + 0x30));
+    call.leave(a0, fieldAt<&BurnMan::ped>(call.reg(s5) + 0x30));
     call.leave(a1, 1);
     call.leave(a0, call.reg(a0) + 0x34);
     if (call.callGuest(8, kAnimationStart, kAfterAnimationStart)) return;
 afterAnimationStart:
-    call.leave(v0, fieldAt<&TheGame::burnMan0Vehicle>(call.reg(s5) + 0x34));
+    call.leave(v0, fieldAt<&BurnMan::vehicle>(call.reg(s5) + 0x34));
     call.leave(a0, 0x1b0000);
     call.leave(v1, sdata->game);
     call.leave64(a0, call.reg64(a0) | 0x2a50ull);
@@ -560,39 +562,39 @@ TMB_ROUTINE(0x112750, "Update__7BurnMan", calls, none)
     as<BurnManUpdateFrame>(call.sp())->savedS1 = call.reg64(s1);
     if (call.callGuest(8, kTimerGetFieldsLastFrame, kCounted)) return;
 counted:
-    call.leave(v1, fieldAt<&TheGame::burnMan0Fields>(call.reg(s0) + 0x48));
+    call.leave(v1, fieldAt<&BurnMan::fields>(call.reg(s0) + 0x48));
     call.leave(v1, call.reg(v1) + call.reg(v0));
     call.leave(v0, static_cast<int64_t>(call.reg64(v1)) < 1200);
-    fieldAt<&TheGame::burnMan0Fields>(call.reg(s0) + 0x48) = call.reg(v1);
+    fieldAt<&BurnMan::fields>(call.reg(s0) + 0x48) = call.reg(v1);
     if (call.reg64(v0) == 0)
         goto expired;
-    call.leave(v0, fieldAt<&TheGame::burnMan0Ped>(call.reg(s0) + 0x30));
+    call.leave(v0, fieldAt<&BurnMan::ped>(call.reg(s0) + 0x30));
     call.leave(s1, call.reg(s0) + 4);
     if (call.reg64(v0) == 0)
         goto noPed;
-    call.leave(a0, fieldAt<&TheGame::burnMan0Corpse>(call.reg(s1) + 0x8));
+    call.leave(a0, fieldAt<&CorpseStrategy::corpse>(call.reg(s1) + 0x8));
     if (call.reg64(a0) == 0)
         goto move;
      if (call.callGuest(8, kCorpseIsResting, kRestChecked)) return;
 restChecked:
     if (call.reg64(v0) == 0)
         goto corpseUpdate;
-    fieldAt<&TheGame::burnMan0Active>(call.reg(s0)) = 0;
+    fieldAt<&BurnMan::active>(call.reg(s0)) = 0;
     goto moved;
 corpseUpdate:
     call.move(a0, s1);
     if (call.callGuest(8, kCorpseUpdate, kCorpseUpdated)) return;
 corpseUpdated:
-    call.leave(v1, fieldAt<&TheGame::burnMan0Ped>(call.reg(s0) + 0x30));
+    call.leave(v1, fieldAt<&BurnMan::ped>(call.reg(s0) + 0x30));
     goto scream;
 move:
     call.move(a0, s0);
     if (call.callGuest(8, kMove, kMoved)) return;
 moved:
-    call.leave(v1, fieldAt<&TheGame::burnMan0Ped>(call.reg(s0) + 0x30));
+    call.leave(v1, fieldAt<&BurnMan::ped>(call.reg(s0) + 0x30));
 scream:
     call.leave(a0, 0x1b0000);
-    call.leave(a3, fieldAt<&TheGame::burnMan0Vehicle>(call.reg(s0) + 0x34));
+    call.leave(a3, fieldAt<&BurnMan::vehicle>(call.reg(s0) + 0x34));
     call.leave64(a0, call.reg64(a0) | 0x2a50ull);
     call.leave(a2, as<PedPimp_s_ped>(call.reg(v1) + 0x4)->word);
     call.leave(v0, sdata->game);
@@ -601,7 +603,7 @@ scream:
     call.leave(a0, call.reg(v0) + call.reg(a0));
     if (call.callGuest(8, kUpdateScream, kScreamUpdated)) return;
 screamUpdated:
-    call.leave(v0, fieldAt<&TheGame::burnMan0Active>(call.reg(s0)));
+    call.leave(v0, fieldAt<&BurnMan::active>(call.reg(s0)));
     goto checkDone;
 noPed:
     f[1] = call.reg(v1);
@@ -716,7 +718,7 @@ TMB_ROUTINE(0x112870, "Move__7BurnMan", calls, none)
     call.open64(0xa0, {{s2, 0x40}, {ra, 0x80}, {s5, 0x70}, {s4, 0x60}, {s3, 0x50}, {s1, 0x30}, {s0, 0x20}});
     call.move(s2, a0);
     as<BurnManMoveFrame>(call.sp())->savedF20 = f[20];
-    call.leave(v0, fieldAt<&TheGame::burnMan0Ped>(call.reg(s2) + 0x30));
+    call.leave(v0, fieldAt<&BurnMan::ped>(call.reg(s2) + 0x30));
     call.leave(s3, as<PedPimp_s_ped>(call.reg(v0) + 0x4)->word);
     call.leave(s5, call.reg(s3) + 0x10);
     if (call.reg64(s3) == 0)
@@ -795,9 +797,9 @@ frames3:
     f[5] = bozo::fadd(ctx, f[5], f[0]);
     as<HierCsPool>(call.reg(s3))->positionZ = f[5];
 checkSpeed:
-    call.leave(v0, fieldAt<&TheGame::burnMan0Fields>(call.reg(s2) + 0x48));
+    call.leave(v0, fieldAt<&BurnMan::fields>(call.reg(s2) + 0x48));
     call.leave(v0, static_cast<int64_t>(call.reg64(v0)) < 601);
-    f[12] = fieldAt<&TheGame::burnMan0Speed>(call.reg(s2) + 0x44);
+    f[12] = fieldAt<&BurnMan::speed>(call.reg(s2) + 0x44);
     if (call.reg64(v0) != 0)
         goto step;
     f[20] = 0;
@@ -935,7 +937,7 @@ TMB_ROUTINE(0x112ad8, "UpdateHeading__7BurnMan", calls, none)
     }
     call.open64(0x80, {{s2, 0x40}, {ra, 0x70}, {s4, 0x60}, {s3, 0x50}, {s1, 0x30}, {s0, 0x20}});
     call.move(s2, a0);
-    call.leave(v0, fieldAt<&TheGame::burnMan0Ped>(call.reg(s2) + 0x30));
+    call.leave(v0, fieldAt<&BurnMan::ped>(call.reg(s2) + 0x30));
     call.leave(s0, as<PedPimp_s_ped>(call.reg(v0) + 0x4)->word);
     call.leave(v0, sdata->game);
     if (call.reg64(s0) == 0)
@@ -962,18 +964,18 @@ measured:
         call.move(a1, s3);
         goto steer;
     }
-    call.leave(a1, fieldAt<&TheGame::burnMan0TargetPoint>(call.reg(s2) + 0x4c));
+    call.leave(a1, fieldAt<&BurnMan::attractPoint>(call.reg(s2) + 0x4c));
     call.move(a0, s4);
     if (call.callGuest(8, kAttractGetRandomTransPoint, kNewPoint)) return;
 newPoint:
     call.leave(v1, fieldAt<&TheGame::attractPoints>(call.reg(s4)));
     call.leave(a1, call.reg(v0) << 5);
-    fieldAt<&TheGame::burnMan0TargetPoint>(call.reg(s2) + 0x4c) = call.reg(v0);
+    fieldAt<&BurnMan::attractPoint>(call.reg(s2) + 0x4c) = call.reg(v0);
     call.move(a0, s1);
     call.leave(a1, call.reg(v1) + call.reg(a1));
     if (call.callGuest(8, kMathfCopyVector, kTargetCopied)) return;
 targetCopied:
-    call.leave(a1, fieldAt<&TheGame::burnMan0Vehicle>(call.reg(s2) + 0x34));
+    call.leave(a1, fieldAt<&BurnMan::vehicle>(call.reg(s2) + 0x34));
     call.move(a2, s1);
     call.move(a0, sp);
     call.leave(a1, call.reg(a1) + 0x1d0);
@@ -1012,7 +1014,7 @@ newRate:
     f[1] = as<BurnManUpdateHeadingFrame>(call.sp())->angle;
     f[0] = 0;
     bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
-    fieldAt<&TheGame::burnMan0TurnRate>(call.reg(s2) + 0x3c) = f[2];
+    fieldAt<&BurnMan::turnRate>(call.reg(s2) + 0x3c) = f[2];
     goto checkSign;
 steer:
     call.move(a2, s1);
@@ -1030,7 +1032,7 @@ angleBounded:
     f[1] = call.read<uint32_t>(0x4f7670); // 0.610865f
     f[0] = f[3] & 0x7FFFFFFFu;
     bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
-    f[2] = fieldAt<&TheGame::burnMan0TurnRate>(call.reg(s2) + 0x3c);
+    f[2] = fieldAt<&BurnMan::turnRate>(call.reg(s2) + 0x3c);
     if (!bozo::fcond(ctx))
         goto apply;
     f[1] = 0;
@@ -1043,7 +1045,7 @@ checkSign:
         goto applyLoaded;
     }
     f[0] = f[2] ^ 0x80000000;
-    fieldAt<&TheGame::burnMan0TurnRate>(call.reg(s2) + 0x3c) = f[0];
+    fieldAt<&BurnMan::turnRate>(call.reg(s2) + 0x3c) = f[0];
     f[2] = f[0];
 apply:
     f[0] = as<HierCsPool>(call.reg(s0))->yaw;

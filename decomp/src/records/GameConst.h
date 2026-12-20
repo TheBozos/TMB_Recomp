@@ -51,7 +51,7 @@ namespace tmb::decomp::records
         uint32_t updateFerrisWheelJumps[5];      // +0x9a0
         uint8_t pad13[0x164];
         uint32_t s_trainsStartEnd[4];            // +0xb18
-        uint8_t s_bridgeChunkTimes[24];          // +0xb28
+        uint32_t s_bridgeChunkTimes[6];          // +0xb28
         uint8_t pad14[0x20];
         uint32_t initBeforeDbLoadJumps[9];       // +0xb60
         uint8_t pad15[0xc];

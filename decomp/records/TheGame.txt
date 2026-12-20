@@ -26,19 +26,6 @@ member 1b3bb0 CarRevealSound 1 carRevealSound
 1554dc uint32_t attractNumStartPoints AttractorPoints +0x24c: number of start points
 1554e0 uint32_t attractNumGroups AttractorPoints +0x250: number of groups
 162bf0 uint32_t attractGroupCount AttractPointGroups +0x71a0: number of groups (attractInitAfterDbLoad)
-162e40 uint32_t clapperAnim1 Clappers (at +0x162e00) +0x40: first animation handle (12 bytes), first word
-162e4c uint32_t clapperAnim2 Clappers +0x4c: second animation handle, first word
-162e58 uint32_t clapperStage Clappers +0x58: stage 0..6 (ClapperCheck)
-162e5c uint32_t clapperSide1X (float) Clappers +0x5c: first side point x (ClapperHit distance)
-162e60 uint32_t clapperSide1Y (float) Clappers +0x60: first side point y
-162e64 uint32_t clapperSide2X (float) Clappers +0x64: second side point x
-162e68 uint32_t clapperSide2Y (float) Clappers +0x68: second side point y
-162e6c uint32_t clapperTimer Clappers +0x6c: stage timer in fields
-162e70 uint32_t clapperHitId1 Clappers +0x70: first side's hit id
-162e74 uint32_t clapperHitId2 Clappers +0x74: second side's hit id
-162e78 uint32_t clapperSide1Pressed Clappers +0x78: first side pressed (ClapperHit, ClapperClearHits)
-162e7c uint32_t clapperSide2Pressed Clappers +0x7c: second side pressed
-162e80 uint32_t clapperClosed Clappers +0x80: closed (ClapperHit, ClapperClearHits)
 162eb0 uint32_t smasherAnim1 Smashers (at +0x162e90) +0x20: first animation handle (12 bytes), first word
 162ebc uint32_t smasherAnim2 Smashers +0x2c: second animation handle, first word
 162ec8 uint32_t smasherState Smashers +0x38: state 0..6 (SmasherCheck)
@@ -86,13 +73,6 @@ member 1b3bb0 CarRevealSound 1 carRevealSound
 19bbf8 uint32_t specialMarkerNode Weapons +0xafd8: node of the HUD's special marker cs (Hud::InitAfterDbLoad)
 19bc2c uint32_t reticleShape3Node Weapons +0xb00c: model of the third reticle shapes (InitWeaponsAfter)
 19bc50 uint32_t spectreLockOnNode Weapons +0xb030: node of the HUD's spectre lock-on cs (Hud::InitAfterDbLoad)
-19be8c uint32_t pickupSlot0Cs Pickups (at +0x19be40) +0x4c: slot 0's cs (slots 12 bytes from +0x44)
-19df98 uint32_t pickupCount Pickups +0x2158: pickups placed (CreatePickup, KillPickups)
-19e0c0 uint32_t healthStandCount HealthStands (at +0x19e0c0) +0: stand count (healthStandsUpdate)
-19e0c4 uint32_t healthStandRechargeSeconds HealthStands +4: 20; a stand's delay +8 = this * 60 (cleanup)
-19e0cc uint32_t healthStandCharges HealthStands +0xc: charges by difficulty (InitAfterDbLoad), read by update
-19e0d0 uint32_t healthStand0State HealthStands stand 0 (0x80 bytes each from +0x10, 4) +0: state
-19e0d4 uint32_t healthStand0Index stand 0 +4: its index (addStand; -1 none)
 19e2d0 uint8_t pedGroupCount PedWorld/PedWorldManager (at +0x19e2d0) +0: number of ped groups
 19e2e0 uint8_t pedGroup0PointCount ped group 0 (0x670 bytes each from +0x10, 20) +0: point count
 19e2e1 uint8_t pedGroup0SpawnCount ped group 0 +1: spawn count (readPointsFromDisk, activateGroup)
@@ -105,46 +85,10 @@ member 1b3bb0 CarRevealSound 1 carRevealSound
 1a9c20 uint32_t helisActive Helicopters (at +0x1a9c20) +0: set by InitHelisBefore, checked by UpdateHelis
 1a9c33 uint8_t heliPointCount Helicopters +0x13: point count (HeliPTool::loadPoints)
 1aa550 uint32_t heliCount Helicopters +0x930: helicopter count (AddHeliEpNode, InitHelisAfter)
-1aa7f8 int32_t envHeliDebrisNode EnvHeli (at +0x1aa560) +0x298: node blown as debris when it dies (AddEpNode)
-1aa814 uint32_t jetCrashing JunkJet (at +0x1aa810) +4: crashing
-1aa818 uint32_t jetShotDown JunkJet +8: shot down, crashes at the loop's end
-1aa81c uint32_t jetDead JunkJet +0xc: dead (also gates FanSound/JetSound)
-1aa820 uint32_t jetRollSpeed (float) JunkJet +0x10: roll speed
-1aa834 uint32_t jetSpeed (float) JunkJet +0x24: forward speed (velocity +0x20's y), eased toward 6.1
-1aa880 uint32_t jetCs JunkJet +0x70: the jet's cs
-1aa884 uint32_t jetWaypoint JunkJet +0x74: current waypoint (1..5, 6 crashing)
-1aa900 int32_t jetNode JunkJet +0xf0: hierarchy node (ep id 10003)
-1aa904 int32_t jetCrashSwitchNode JunkJet +0xf4: switch node set on the crash (ep id 10004)
-1aa908 int32_t jetDebrisNode JunkJet +0xf8: node blown as debris on the crash (ep id 10005)
-1aa914 uint32_t jetSoundCrashHandle JetSound (JunkJet +0x104) +0: crash site sound handle (sound 0x21)
-1aa918 uint32_t jetSoundHandle48 JetSound +4: sound 0x48 loop handle
-1aa91c uint32_t jetSoundEngineHandle JetSound +8: engine loop handle
-1aa920 uint32_t jetSoundHandleE JetSound +0xc: sound 0xe loop handle
-1aa924 uint32_t jetSoundCrashStarted JetSound +0x10: crash sound started
-1aa928 uint32_t jetSoundCrashing JetSound +0x14: set when the jet starts crashing
-1aa934 uint32_t jetSoundVolume (float) JetSound +0x20: volume (1024.0f at init)
-1aa938 uint32_t jetSoundPitch (float) JetSound +0x24: pitch
-1aa940 uint32_t pizzaHatActive junkyard pizza man hat sequence running (JunkyardPizzaBoyUpdate)
-1aa944 uint32_t pizzaHatFrame junkyard pizza hat sequence frame
-1aa948 uint32_t pizzaManRecord junkyard pizza man's record
-1aace0 uint32_t burnMan0Active BurnMan 0 (0x50 bytes each, 3) +0: active
-1aacec uint32_t burnMan0Corpse BurnMan 0 +0xc: the corpse strategy's (+4) +8, its corpse
-1aacfc uint32_t burnMan0Fx BurnMan 0 +0x1c: flame fx
-1aad10 uint32_t burnMan0Ped BurnMan 0 +0x30: pedestrian
-1aad14 uint32_t burnMan0Vehicle BurnMan 0 +0x34: vehicle that set him on fire
-1aad18 uint32_t burnMan0FallTime BurnMan 0 +0x38: fall time
-1aad1c uint32_t burnMan0TurnRate (float) BurnMan 0 +0x3c: heading turn rate
-1aad20 uint32_t burnMan0TipSpeed BurnMan 0 +0x40: tipping-over speed
-1aad24 uint32_t burnMan0Speed (float) BurnMan 0 +0x44: run speed (0.4f)
-1aad28 uint32_t burnMan0Fields BurnMan 0 +0x48: fields since spawn (done past 1200)
-1aad2c uint32_t burnMan0TargetPoint BurnMan 0 +0x4c: target attractor point index
 1ab410 uint32_t fleeSpotCount flee spots +0x640: spots in use
 1ae650 uint32_t gameMode game mode (aiInit, dbProcInteractive, CleanUpVehicles...)
 1ae654 uint32_t difficulty difficulty 0..2 (uiDifficulty; AI aggressiveness, health stand charges)
 1ae668 uint32_t mono mono sound (uiMono)
-1ae670 uint32_t debris0Active DebrisStuff (at +0x1ae670): Debris 0 (0xb20 bytes each, 5) +0 in use
-1af190 uint32_t debris1Active Debris 1 +0: in use
-1af198 uint32_t debris1GroundMode Debris 1 +8: ground mode (2 on slow frames, DebrisStuff::Update)
 1b1e10 uint32_t timberDebris0Active TimberDebrisPool (at +0x1b1e10): record 0 (0x110 bytes each, 10) +0 active
 1b28e8 uint32_t firstFodderCar first fodder (traffic) car (InitializeFodderCars)
 1b2a3c uint32_t junkyardCs junkyard: cs made for node 0x2717 sub 0 (JunkyardInit)
@@ -197,23 +141,13 @@ array 162ad0 uint32_t groupIndirection 72 AttractPointGroups +0x7080: the group 
 162ec4 uint32_t smasherAnim2Word2 Smashers +0x34: second animation handle's third word (copied with it to updateSmasherSound)
 190c48 uint32_t kind10Node Weapons +0x28: node of weapon kind 0xa (ep id 0xfb9; AddWeaponEpNode)
 array 19bbe8 uint32_t specialAimNode 4 Weapons +0xafc8: per player, the node of the HUD's special aim cs (ep ids 0xfce..0xfd1; AddWeaponEpNode; Hud::InitAfterDbLoad +0x2fc8[player])
-array 19df9c uint32_t pickupRegenTimer 10 Pickups +0x215c: regen timer counters, one per pickup type (UpdatePickups counts them up, past +0x2228 regenerate; TakeHit clears the health one, [8])
-19e0b0 uint32_t pickupsWord2270 Pickups +0x2270: cleared by InitPickupsBefore with pickupCount; no reader seen
-19e0c8 uint32_t healthStandsActive HealthStands +8: 1 outside game mode 3 (InitAfterDbLoad)
 19e500 uint64_t pedPointFlags a ped point's doubleword +0x10 (group 0's point here): masked with 0x8000007c0 equal to 0x80 is a turning point, bits 32..34 its direction (AttractPed::runnerUpdate)
 19e926 uint8_t pedSpawnPedType a spawn's ped type byte (spawns 3 bytes each from group +0x630: point, ped type, behaviour; this one group 0 spawn 7) (PedWorldManager::activateGroup)
-1aa824 uint32_t jetHalf14 (float) JunkJet +0x14: 0.5 at InitJetAfter; no reader seen
-1aa92c uint32_t jetSound48Enabled JetSound +0x18: plays and updates gGeneralBank[0] sound 0x48 at +0x4 (updateJetSound)
 member 1aadd0 FleeSpot 50 fleeSpots
-1abe40 uint32_t carUnlockNode ep id 13 node (dbProcInteractive): kept hidden (opcode 9) in modes 1 and 4 unless a player has chosen car 0x180 / 0x1c0 / 0x40; InitForReplay, InitBeforeDbLoad clears it
 member 1b3b20 FireSound 4 fireSounds
 1b4030 uint32_t aiLosCheckValue given to the round-robin AI car's losCheckThisFrame (gameUpdateAIFlags); set at InitBeforeDbLoad
 155bc4 uint16_t killBallWord14 the kill-ball block (+0x155bb0) +0x14 halfword, set by DoEffect after killBall
 155bce uint8_t killBallState the kill-ball block (+0x155bb0) +0x1e byte, 3 after killBall (DoEffect)
-163070 uint32_t levelEffectWord3070 the +0x163070 block +0: read by DoEffect (effectPart192)
-16307c uint32_t levelEffectWordC the +0x163070 block +0xc: read by DoEffect (vehicle hits, effectPart192)
-163080 uint32_t levelEffectWord10 the +0x163070 block +0x10: read by DoEffect (effectPart160)
-163560 uint32_t levelEffectWord3560 the +0x1633e0 block +0x180: read by DoEffect (effectPart112)
 1aa954 uint32_t levelChainDone2954 level block (+0x1a8000) +0x2954: set means the effect is done (DoEffect clears TakeHitDat blocked and skips)
 1aa958 uint32_t levelChainDone2958 level block +0x2958: checked like +0x2954 (DoEffect effectPart130)
 1aa964 uint32_t levelChainHit2964 level block +0x2964: written by DoEffect for id 0x178f (s3)
@@ -230,21 +164,8 @@ member 1b3b20 FireSound 4 fireSounds
 1aa9c4 uint32_t levelAnimStarted29c4 level block +0x29c4: set once animation 0x28a5 started (DoEffect skips when set)
 1aa9c8 uint32_t levelAnimWord29c8 level block +0x29c8: 0 when animation 0x28a5 starts
 1aa9cc uint32_t levelAnimIndex29cc level block +0x29cc: the effect id - 0x17a6 when animation 0x28a5 starts
-1aaa04 uint32_t levelChainHit2a04 level block +0x2a04: written by DoEffect after BlowDebris (s2)
-1aaa90 uint32_t levelDebrisNode2a90 level block +0x2a90: node passed to BlowDebris (+0x10, +0x60) by DoEffect
-1aaab8 uint32_t levelChainDone2ab8 level block +0x2ab8: checked by DoEffect (effectPart140)
-1aaabc uint32_t levelChainHit2abc level block +0x2abc: written by DoEffect (s2), read in the DispatchHit chain
-1aaac0 uint32_t levelChainHit2ac0 level block +0x2ac0: written by DoEffect (s2), read in the DispatchHit chain
-1aaac4 uint32_t levelChainHit2ac4 level block +0x2ac4: written by DoEffect (s2), read in the DispatchHit chain
-1aaac8 uint32_t levelNodeId2ac8 level block +0x2ac8: a node id (AddDestruct), passed on with DispatchHit
-1aaacc uint32_t levelNodeId2acc level block +0x2acc: a node id (AddDestruct), passed on with DispatchHit
-1aaad0 uint32_t levelNodeId2ad0 level block +0x2ad0: a node id (AddDestruct), passed on with DispatchHit
-1aaad4 uint32_t levelNodeId2ad4 level block +0x2ad4: a node id (AddDestruct)
-1aab04 uint32_t levelDebrisNode2b04 level block +0x2b04: node passed to BlowDebris / particle fx / DispatchHit by DoEffect
-1aab08 uint32_t levelNode2b08 level block +0x2b08: the node (_hierhead *) of +0x2ad4's id, AddDestruct
 1b3a50 uint32_t levelEffectWord3a50 +0x1b0000 block +0x3a50: cleared by DoEffect (effectPart53)
 1b3a70 uint32_t levelEffectWord3a70 +0x1b0000 block +0x3a70: cleared by DoEffect after a destructible sound
-1aab14 uint32_t prisonGatesStarted set to 1 when the prison's gates start opening (prisonUpdateDrawBridgeClosed)
 1b4018 uint32_t sniperPoint8 the sniper point table's ninth word (+0x1b3ff8.., level 0 fills nine; gameSniperPointsInit)
 1aa9d0 uint32_t suburbBlastNode the debris node the blast blows (node id 0x28a6's +0x10, SuburbInit; BlowDebris in SuburbUpdate)
 1b3de4 uint32_t aiCameraIndex the AI (index into the +0x1b28c0 list) the camera follows, stepped by ToggleAITheCameraFollows
@@ -260,19 +181,7 @@ member 1b3b20 FireSound 4 fireSounds
 1aa9ec uint32_t rooftop2Active rooftop 2 burning (as rooftop0Active)
 1aa9f0 uint32_t rooftop2State rooftop 2 state word (cleared by RoofTopInitForReplay)
 1aa9f4 uint32_t rooftop2Fields rooftop 2 fields burning (as rooftop0Fields)
-162ee0 uint32_t sfxLevel3Object level 3 object pointer: updateSFXStreamingSound reads (*this)->+0x14 as a float (kind 6 streams quiet under 1020.0)
-162fd8 uint32_t sfxKind5Stage a stage counter: updateSFXStreamingSound kind 5 streams go quiet while it is under 3
-163124 uint32_t level2Train1Stopped level 2 (+0x163070 block +0xb4): train sound +0x3e0 runs while 0 (updateLevelObjectSound)
-1632a4 uint32_t level2Train2Stopped level 2 (+0x163070 block +0x234): train sound +0x3e8 runs while 0 (updateLevelObjectSound)
-1633e8 uint32_t loopLevelSoundArg level 6 (+0x1633e0 block +0x8): passed to the loop level sound (updateLevelObjectSound)
-163460 uint32_t loopLevelSoundObject level 6 (+0x1633e0 block +0x80): a pointer; +0x10 passed to the loop level sound (updateLevelObjectSound)
 1aa94c uint32_t transformerOn level block +0x294c: the transformer hums while set (updateTransformerSound)
-1aab40 uint32_t prisonSoundWord level block +0x2b40: read by updatePrisonLevelSound
-1ab504 uint32_t finalBossDistance (float) level block +0x3504: the final boss's distance (updateBossSound: under 800 the +0xc loop, under 650 sound 0xb)
-1ab430 uint32_t finalBossStage the FinalBoss's (at +0x1ab420) +0x10, its state (boss.cpp: 2 at InitBossBefore); the HUD's radar/health bar and updateClosestEnemyInfo test it against 3 (hud.cpp)
-1ab438 uint32_t finalBossMaxHealth (int32_t) the FinalBoss's +0x18, its starting health (InitBossBefore); updateHealthBar / BuildHealthBar divide by it
-1ab43c uint32_t finalBossHealth (int32_t) the FinalBoss's +0x1c, its health (TakeHit; RegenBoss 3); the enemy health bar's fraction (updateHealthBar, BuildHealthBar)
-1ab500 uint32_t finalBossCs the FinalBoss's +0xe0, its cs (InitBossAfter); the HUD reads its position (+0x10) for the radar blip and tests it for the boss's health bar
 array 1b28b0 uint32_t playerVehicles 4  # the human players' cars, by player (Shell::InitPlayers; read through player * 4)
 array 1b28c0 uint32_t aiVehicles 10  # the AI car list (SetAICar; aiListCount entries): Blimp::UpdateDeath, weapon routines
 member 1b28ec SavedPlayerCodes 4 savedPlayers  # per-player saved cheat state (Save/RestorePlayerCodes, UiMemCard::selectGame)
@@ -289,6 +198,23 @@ array 18ae48 uint32_t skidMarkMaterial 1500  # SkidMarks +0x278d8 per mark: the 
 array 18c5b8 uint32_t skidMarkAge 1500  # SkidMarks +0x29048 per mark: its age in fields (skidmarkUpdate frees it past 480; draw fades by it)
 array 18dd34 uint32_t skidMarkForward 1500  # SkidMarks +0x2a7c4 per mark: 1 when laid moving forward (the sign of the speed; skidmarkStretchOldSkidMark)
 array 18f4a4 uint32_t skidMarkAged 1500  # SkidMarks +0x2bf34 per mark: set once the mark is old (no more stretching; skidmarkAddSkidMark clears it)
-163074 uint32_t levelEffectWord4 the +0x163070 block +4: DoEffect (effectPart177) sets the block's +0 to 1, then writes timerGetFieldCount() here
 1b3ba0 uint32_t trainNode10309 the hierhead * FreewayTrain::addNode keeps for a node of id 256 (word bits 7..17) added under kind 10309, instead of a car slot's +0x5c
 1b3ba8 uint32_t trainNode10310 the hierhead * FreewayTrain::addNode keeps for a node of id 256 added under kind 10310
+member 1aab10 Blimp 1 blimp
+member 1aace0 BurnMan 3 burnMans
+member 162e00 Clappers 1 clappers
+member 1ae670 Debris 5 debris
+member 1aaab0 DriveIn 1 driveIn
+member 162c00 Elevator 1 elevator
+member 1aa560 EnvHeli 1 envHeli
+member 1aaa00 FerrisWheel 1 ferrisWheel
+member 1ab420 FinalBoss 1 finalBoss
+member 163070 Freeway 1 freeway
+member 1aabc0 GasTank 2 gasTanks
+member 19e0c0 HealthStands 1 healthStands
+member 15057c Highway 1 highway
+member 154e30 HighwayDirector 1 highwayDirector
+member 1aa810 JunkJet 1 junkJet
+member 1633e0 LoopTank 1 loopTank
+member 19be40 Pickups 1 pickups
+member 162ee0 Prison 1 prison

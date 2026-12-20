@@ -1538,7 +1538,7 @@ rearRotated:
         goto placeRear;
     f[0] = call.read<uint32_t>(call.reg(s0) + 0x20);
     f[1] = as<HierCsPool>(call.reg(s0) + 0x10)->positionY;
-    f[2] = call.read<uint32_t>(call.reg(s0) + 0x28);
+    f[2] = as<HierCsPool>(call.reg(s0) + 0x10)->positionZ;
     f[0] = f[0] ^ 0x80000000;
     f[1] = f[1] ^ 0x80000000;
     f[2] = f[2] ^ 0x80000000;
@@ -1631,7 +1631,7 @@ haveTrans:
     call.move(a0, s0);
     f[2] = as<HierCsPool>(call.reg(v0) - 0x10)->positionY;
     call.move(a1, s2);
-    f[0] = call.read<uint32_t>(call.reg(s5) + 0x10);
+    f[0] = as<HierCsPool>(call.reg(s5))->positionX;
     call.move(a2, s1);
     f[3] = as<HierCsPool>(call.reg(s6))->positionX;
     f[0] = bozo::fmul(ctx, f[0], f[1]);
@@ -1642,7 +1642,7 @@ haveTrans:
     f[1] = bozo::fmul(ctx, f[1], f[4]);
     f[2] = as<HierCsPool>(call.reg(s6) - 0x14)->positionZ;
     f[0] = bozo::fadd(ctx, f[0], f[3]);
-    f[6] = call.read<uint32_t>(call.reg(s6) + 0x14);
+    f[6] = as<HierCsPool>(call.reg(s6))->positionY;
     f[7] = as<HierCsPool>(call.reg(s6) + 0x14)->positionX;
     f[8] = as<HierCsPool>(call.reg(s6) + 0x20)->positionY;
     f[0] = bozo::fadd(ctx, f[0], f[1]);

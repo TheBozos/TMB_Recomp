@@ -18,9 +18,24 @@ namespace tmb::decomp::records
         uint32_t crashing;                       // +0x4 set when the crash dive runs (TakeHit facing the crash point, or the loop's end when shot down); UpdateJet then runs UpdateDeath
         uint32_t shotDown;                       // +0x8 hit away from the crash point: crashes at the loop's end (TakeHit, UpdateJet)
         uint32_t dead;                           // +0xc set when it hits the ground (UpdateDeath); nothing updates then
-        float rollSpeed;                         // +0x10 the crash dive's roll speed: 0 at InitJetAfter, eased toward 0.02618 and added to the cs roll (+0x64) each frame (UpdateDeath)
-        uint8_t pad1[0x10];
-        float velocityY;                         // +0x24 the velocity's (+0x20, (0, 4.4, 0) at InitJetAfter) y: the forward speed, eased toward 10 above z 50 in the crash dive (UpdateDeath)
+        union
+        {
+            float rollSpeed;                     // +0x10 the crash dive's roll speed: 0 at InitJetAfter, eased toward 0.02618 and added to the cs roll (+0x64) each frame (UpdateDeath)
+            struct
+            {
+                uint32_t jetRollSpeed;           // +0x10 (float) JunkJet +0x10: roll speed
+            };
+        };
+        uint32_t jetHalf14;                      // +0x14 (float) JunkJet +0x14: 0.5 at InitJetAfter; no reader seen
+        uint8_t pad1[0xc];
+        union
+        {
+            float velocityY;                     // +0x24 the velocity's (+0x20, (0, 4.4, 0) at InitJetAfter) y: the forward speed, eased toward 10 above z 50 in the crash dive (UpdateDeath)
+            struct
+            {
+                uint32_t jetSpeed;               // +0x24 (float) JunkJet +0x24: forward speed (velocity +0x20's y), eased toward 6.1
+            };
+        };
         uint8_t pad2[0x48];
         uint32_t cs;                             // +0x70 its cs record (InitJetAfter); position +0x10, matrix +0x20, rotation +0x60
         uint32_t waypoint;                       // +0x74 the loop waypoint flown to (1 at InitJetAfter; +0x80 + 0x10 * n); 6 once the crash starts (UpdateJet)
@@ -30,22 +45,56 @@ namespace tmb::decomp::records
         uint32_t crashPointY;                    // +0xe4 (float) its y
         float crashPointZ;                       // +0xe8 (float) the crash point's z (-60; InitJetAfter): the dive angle's target height (UpdateDeath)
         uint8_t pad4[0x4];
-        uint32_t node;                           // +0xf0 the jet's hierarchy node (AddEpNode id 10003; TheGame's jetNode +0x1aa900)
-        uint32_t crashSwitch;                    // +0xf4 the hierswitch node set to 1 at the crash (hierSetSwitch(+0xf4, 1), UpdateDeath)
-        uint32_t debrisNode;                     // +0xf8 the debris passed to blowDebris at the crash (UpdateDeath)
+        union
+        {
+            uint32_t node;                       // +0xf0 the jet's hierarchy node (AddEpNode id 10003; TheGame's jetNode +0x1aa900)
+            struct
+            {
+                int32_t jetNode;                 // +0xf0 JunkJet +0xf0: hierarchy node (ep id 10003)
+            };
+        };
+        union
+        {
+            uint32_t crashSwitch;                // +0xf4 the hierswitch node set to 1 at the crash (hierSetSwitch(+0xf4, 1), UpdateDeath)
+            struct
+            {
+                int32_t jetCrashSwitchNode;      // +0xf4 JunkJet +0xf4: switch node set on the crash (ep id 10004)
+            };
+        };
+        union
+        {
+            uint32_t debrisNode;                 // +0xf8 the debris passed to blowDebris at the crash (UpdateDeath)
+            struct
+            {
+                int32_t jetDebrisNode;           // +0xf8 JunkJet +0xf8: node blown as debris on the crash (ep id 10005)
+            };
+        };
         uint32_t smokeFx0;                       // +0xfc smoke fx handle (0x36) started by TakeHit; killed and -1 at the crash (UpdateDeath)
         uint32_t smokeFx1;                       // +0x100 smoke fx handle (0x37) started by TakeHit; killed and -1 at the crash
-        uint8_t pad5[0x14];
+        uint32_t jetSoundCrashHandle;            // +0x104 JetSound (JunkJet +0x104) +0: crash site sound handle (sound 0x21)
+        uint32_t jetSoundHandle48;               // +0x108 JetSound +4: sound 0x48 loop handle
+        uint32_t jetSoundEngineHandle;           // +0x10c JetSound +8: engine loop handle
+        uint32_t jetSoundHandleE;                // +0x110 JetSound +0xc: sound 0xe loop handle
+        uint32_t jetSoundCrashStarted;           // +0x114 JetSound +0x10: crash sound started
         uint32_t soundCrashing;                  // +0x118 the jet sound's (+0x104) +0x14: set to 1 when the crash starts (UpdateJet)
         uint32_t soundShotDown;                  // +0x11c the jet sound's (+0x104) +0x18: set with shotDown (TakeHit)
-        uint8_t pad6[0x1c];
+        uint8_t pad5[0x4];
+        uint32_t jetSoundVolume;                 // +0x124 (float) JetSound +0x20: volume (1024.0f at init)
+        uint32_t jetSoundPitch;                  // +0x128 (float) JetSound +0x24: pitch
+        uint8_t pad6[0x4];
+        uint32_t pizzaHatActive;                 // +0x130 junkyard pizza man hat sequence running (JunkyardPizzaBoyUpdate)
+        uint32_t pizzaHatFrame;                  // +0x134 junkyard pizza hat sequence frame
+        uint32_t pizzaManRecord;                 // +0x138 junkyard pizza man's record
     };
 #pragma pack(pop)
     static_assert(sizeof(JunkJet) == 0x13c);
     static_assert(offsetof(JunkJet, crashing) == 0x4);
     static_assert(offsetof(JunkJet, shotDown) == 0x8);
     static_assert(offsetof(JunkJet, dead) == 0xc);
+    static_assert(offsetof(JunkJet, jetRollSpeed) == 0x10);
     static_assert(offsetof(JunkJet, rollSpeed) == 0x10);
+    static_assert(offsetof(JunkJet, jetHalf14) == 0x14);
+    static_assert(offsetof(JunkJet, jetSpeed) == 0x24);
     static_assert(offsetof(JunkJet, velocityY) == 0x24);
     static_assert(offsetof(JunkJet, cs) == 0x70);
     static_assert(offsetof(JunkJet, waypoint) == 0x74);
@@ -53,11 +102,24 @@ namespace tmb::decomp::records
     static_assert(offsetof(JunkJet, crashPointX) == 0xe0);
     static_assert(offsetof(JunkJet, crashPointY) == 0xe4);
     static_assert(offsetof(JunkJet, crashPointZ) == 0xe8);
+    static_assert(offsetof(JunkJet, jetNode) == 0xf0);
     static_assert(offsetof(JunkJet, node) == 0xf0);
     static_assert(offsetof(JunkJet, crashSwitch) == 0xf4);
+    static_assert(offsetof(JunkJet, jetCrashSwitchNode) == 0xf4);
     static_assert(offsetof(JunkJet, debrisNode) == 0xf8);
+    static_assert(offsetof(JunkJet, jetDebrisNode) == 0xf8);
     static_assert(offsetof(JunkJet, smokeFx0) == 0xfc);
     static_assert(offsetof(JunkJet, smokeFx1) == 0x100);
+    static_assert(offsetof(JunkJet, jetSoundCrashHandle) == 0x104);
+    static_assert(offsetof(JunkJet, jetSoundHandle48) == 0x108);
+    static_assert(offsetof(JunkJet, jetSoundEngineHandle) == 0x10c);
+    static_assert(offsetof(JunkJet, jetSoundHandleE) == 0x110);
+    static_assert(offsetof(JunkJet, jetSoundCrashStarted) == 0x114);
     static_assert(offsetof(JunkJet, soundCrashing) == 0x118);
     static_assert(offsetof(JunkJet, soundShotDown) == 0x11c);
+    static_assert(offsetof(JunkJet, jetSoundVolume) == 0x124);
+    static_assert(offsetof(JunkJet, jetSoundPitch) == 0x128);
+    static_assert(offsetof(JunkJet, pizzaHatActive) == 0x130);
+    static_assert(offsetof(JunkJet, pizzaHatFrame) == 0x134);
+    static_assert(offsetof(JunkJet, pizzaManRecord) == 0x138);
 }

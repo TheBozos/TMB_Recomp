@@ -22,6 +22,7 @@ using tmb::decomp::sdata;
 #include "records/HealthStands.h"
 #include "records/Vehicle.h"
 #include "records/FVector.h"
+#include "records/Camera.h"
 #include "bozo/recomp.h"
 
 namespace sym = tmb::decomp::symbols;
@@ -134,7 +135,7 @@ TMB_ROUTINE(0x137210, "InitBeforeDbLoad__12HealthStands", calls, none)
         if (call.checkpoint(32, kLoop))
             return;
     }
-    fieldAt<&TheGame::healthStandCount>(call.reg(s2)) = 0;
+    fieldAt<&HealthStands::healthStandCount>(call.reg(s2)) = 0;
     call.close64(0x40, {{ra, 0x30}, {s2, 0x20}, {s1, 0x10}, {s0, 0}});
     sdata->numHealthStands = 0;
 }
@@ -283,7 +284,7 @@ TMB_ROUTINE(0x137b30, "cleanup__12HealthStands", calls, none)
         call.leave(s2, 4);
         call.move(s1, a0);
         call.leave(s0, call.reg(s1) + 0x10);
-        call.leave(a0, fieldAt<&TheGame::healthStandRechargeSeconds>(call.reg(s1) + 0x4));
+        call.leave(a0, fieldAt<&HealthStands::inertSeconds>(call.reg(s1) + 0x4));
         part = 0;
         break;
     case kLoop: part = 0; break;
@@ -383,7 +384,7 @@ TMB_ROUTINE(0x1372d0, "addStand__12HealthStandsP9_hierheadP8_fvectorPA3_f", call
             return;
         [[fallthrough]];
     case kInited:
-        fieldAt<&TheGame::healthStand0Index>(call.reg(s0) + 0x4) = call.reg(v0);
+        fieldAt<&HealthStandSlot::id>(call.reg(s0) + 0x4) = call.reg(v0);
         call.move(a0, v0);
         if (call.callGuest(8, kSetPrimed, kPrimed))
             return;
@@ -720,11 +721,11 @@ modeA:
     call.leave(v0, 0x1a0000);
     call.leave(v1, 0x14);
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
-    fieldAt<&TheGame::healthStandRechargeSeconds>(call.reg(a2) + 0x4) = call.reg(v1);
+    fieldAt<&HealthStands::inertSeconds>(call.reg(a2) + 0x4) = call.reg(v1);
     call.leave(v0, call.reg(a3) + call.reg(v0));
     call.leave(a0, 1);
     call.leave(v1, fieldAt<&TheGame::difficulty>(call.reg(v0) + 0x6654));
-    fieldAt<&TheGame::healthStandsActive>(call.reg(a2) + 0x8) = call.reg(a0);
+    fieldAt<&HealthStands::fireSeconds>(call.reg(a2) + 0x8) = call.reg(a0);
     if (call.reg64(v1) == call.reg64(a0))
         goto onePlayerA;
     call.leave(v0, static_cast<int64_t>(call.reg64(v1)) < 2);
@@ -751,7 +752,7 @@ noPlayersA:
     goto primeA;
 onePlayerA:
     call.leave(v0, 2);
-    fieldAt<&TheGame::healthStandCharges>(call.reg(a2) + 0xc) = call.reg(v0);
+    fieldAt<&HealthStands::charges>(call.reg(a2) + 0xc) = call.reg(v0);
     goto primeA;
 twoPlayersA:
     // type: a2 HealthStands
@@ -1047,7 +1048,7 @@ checkArc:
     call.leave(v1, 0x190000);
     call.leave64(v1, call.reg64(v1) | 0x8000ull);
     call.leave(v0, call.reg(v0) + call.reg(v1));
-    call.leave(a0, fieldAt<&TheGame::healthStandCount>(call.reg(v0) + 0x60c0));
+    call.leave(a0, fieldAt<&HealthStands::healthStandCount>(call.reg(v0) + 0x60c0));
     if (call.reg64(a0) != 0)
     {
         call.leave(s3, call.reg(s3) + 1);
@@ -1360,7 +1361,7 @@ primed:
     call.leave(s6, call.reg(s1) + 0x50);
     if (call.reg64(v0) == call.reg64(v1))
         goto otherState;
-    call.leave(v0, fieldAt<&TheGame::healthStandCharges>(call.reg(fp) + 0xc));
+    call.leave(v0, fieldAt<&HealthStands::charges>(call.reg(fp) + 0xc));
     call.leave(s3, sdata->game);
     if (call.reg64(v0) == 0)
         goto noCharges;
@@ -1402,7 +1403,7 @@ afterAddRadarSignal1:
             goto signalPrimed;
         }
     }
-    call.leave(a2, fieldAt<&TheGame::healthStand0State>(call.reg(s1)));
+    call.leave(a2, fieldAt<&HealthStandSlot::state>(call.reg(s1)));
     goto sound;
 inert:
     call.leave(v0, call.read<uint32_t>(call.reg(s1) + 8));

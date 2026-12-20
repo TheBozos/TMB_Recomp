@@ -39,6 +39,7 @@ using tmb::decomp::sdata;
 #include "records/Weapon.h"
 #include "records/RadarBlink.h"
 #include "records/FVector.h"
+#include "records/FinalBoss.h"
 #include "tmb/decomp/lifted.h"
 #include "bozo/recomp.h"
 
@@ -55,6 +56,7 @@ using tmb::decomp::records::WeaponRow;
 using tmb::decomp::records::Weapon;
 using tmb::decomp::records::RadarBlink;
 using tmb::decomp::records::FVector;
+using tmb::decomp::records::FinalBoss;
 
 // Hud::InitForReplay()
 TMB_ROUTINE(0x13d8e8, "InitForReplay__3Hud", leaf, v0)
@@ -777,7 +779,7 @@ L_140174:
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(v0, call.reg(a1) + call.reg(v0));
     // type: v0 TheGame 0x1a8000
-    call.leave(v1, fieldAt<&TheGame::finalBossStage>(call.reg(v0) + 0x3430));
+    call.leave(v1, fieldAt<&FinalBoss::phase>(call.reg(v0) + 0x3430));
     call.leave64(v1, call.reg64(v1) ^ 0x3ull);
     if (call.reg64(v1) == 0)
         call.leave64(s2, call.reg64(a0));
@@ -1309,7 +1311,7 @@ L_13c318:
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(a0, call.reg(a2) + call.reg(v0));
     // type: a0 TheGame 0x1a8000
-    call.leave(v1, fieldAt<&TheGame::finalBossCs>(call.reg(a0) + 0x3500));
+    call.leave(v1, fieldAt<&FinalBoss::cs>(call.reg(a0) + 0x3500));
     call.leave(v0, 0x200);
     if (call.reg64(v1) == 0)
         goto L_13c3ac;
@@ -1319,9 +1321,9 @@ L_13c318:
         f[0] = as<Vehicle>(call.reg(a1))->maxHealth;
         goto L_13c3b0;
     }
-    f[1] = fieldAt<&TheGame::finalBossMaxHealth>(call.reg(a0) + 0x3438);
+    f[1] = fieldAt<&FinalBoss::initialHealth>(call.reg(a0) + 0x3438);
     f[1] = bozo::ps2f::fromInt(f[1]);
-    f[0] = fieldAt<&TheGame::finalBossHealth>(call.reg(a0) + 0x343c);
+    f[0] = fieldAt<&FinalBoss::health>(call.reg(a0) + 0x343c);
     f[0] = bozo::ps2f::fromInt(f[0]);
     f[20] = bozo::fdiv(ctx, f[0], f[1]);
     goto L_13c3b4;
@@ -1851,7 +1853,7 @@ TMB_ROUTINE(0x1402a0, "AddRadarSignal__3HudiP8_fvector9_bliptypef", calls, none)
         goto printed;
     call.leave(v1, as<Hud>(call.reg(s1))->vehicle);
     call.leave(v0, as<Vehicle>(call.reg(v1))->vehicleKind);
-    f[4] = as<Vehicle>(call.reg(s2) - 0x1d4)->positionWord4;
+    f[4] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s2))->x);
     if (call.reg64(s5) != call.reg64(v0))
         // type: v1 Vehicle
         goto otherVehicle;
@@ -2503,7 +2505,7 @@ colourSelected:
     // type: v0 WeaponRow 8
     call.leave(v1, as<WeaponRow>(call.reg(v0))->name);
     call.leave(v1, call.reg(v1) + call.reg(a0));
-    call.leave(a0, call.read<uint32_t>(call.reg(v1) + 0xc));
+    call.leave(a0, as<Hud>(call.reg(v1) - 0x978)->weaponIconTens);
     // type: a0 hierobject
     as<hierobject>(call.reg(a0))->colorScale = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
     as<hierobject>(call.reg(a0))->colorR = std::bit_cast<float>(static_cast<uint32_t>(f[2]));
@@ -7423,7 +7425,7 @@ TMB_ROUTINE(0x141af0, "BuildHealthBar__3HudP6QwDataiiiiP7Vehicle", calls, none)
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(a2, call.reg(t3) + call.reg(v0));
     // type: a2 TheGame 0x1a8000
-    call.leave(v1, fieldAt<&TheGame::finalBossCs>(call.reg(a2) + 0x3500));
+    call.leave(v1, fieldAt<&FinalBoss::cs>(call.reg(a2) + 0x3500));
     call.leave(v0, kSpecialKind);
     if (call.reg64(v1) == 0)
         goto health;
@@ -7434,9 +7436,9 @@ TMB_ROUTINE(0x141af0, "BuildHealthBar__3HudP6QwDataiiiiP7Vehicle", calls, none)
         if (c)
             goto healthLength;
     }
-    call.leave(a0, fieldAt<&TheGame::finalBossHealth>(call.reg(a2) + 0x343c));
+    call.leave(a0, fieldAt<&FinalBoss::health>(call.reg(a2) + 0x343c));
     call.leave(a1, call.reg(s5) - 0x4);
-    call.leave(v0, fieldAt<&TheGame::finalBossMaxHealth>(call.reg(a2) + 0x3438));
+    call.leave(v0, fieldAt<&FinalBoss::initialHealth>(call.reg(a2) + 0x3438));
     call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(a1), call.reg(a0)));
     call.leave(a2, 0);
     f[1] = call.reg(a0);
@@ -10855,7 +10857,7 @@ blip:
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(v0, call.reg(a1) + call.reg(v0));
     // type: v0 TheGame 0x1a8000
-    call.leave(v1, fieldAt<&TheGame::finalBossStage>(call.reg(v0) + 0x3430));
+    call.leave(v1, fieldAt<&FinalBoss::phase>(call.reg(v0) + 0x3430));
     if (call.reg64(v1) != call.reg64(a0))
     {
         call.leave(fp, call.reg(s3) + 1);
@@ -11045,7 +11047,7 @@ blipPosition:
     call.leave64(v1, call.reg64(v1) | 0x8000ull);
     call.leave(v0, call.reg(v0) + call.reg(v1));
     // type: v0 TheGame 0x1a8000
-    call.leave(a1, fieldAt<&TheGame::finalBossCs>(call.reg(v0) + 0x3500));
+    call.leave(a1, fieldAt<&FinalBoss::cs>(call.reg(v0) + 0x3500));
     call.leave(a1, call.reg(a1) + 0x10);
     if (call.callGuest(8, kMathfCopyVector, kAfterMathfCopyVector1)) return;
 afterMathfCopyVector1:
@@ -11467,7 +11469,7 @@ bar:
     }
     call.leave(v0, call.reg(a1) + call.reg(s2));
     // type: v0 TheGame 0x1a8000
-    call.leave(v1, fieldAt<&TheGame::finalBossStage>(call.reg(v0) + 0x3430));
+    call.leave(v1, fieldAt<&FinalBoss::phase>(call.reg(v0) + 0x3430));
     call.leave(a1, 3);
     if (call.reg64(v1) != call.reg64(a1))
     {
@@ -11492,7 +11494,7 @@ afterGetIdColor2:
     call.leave(v0, sdata->game);
     call.leave(v0, call.reg(v0) + call.reg(s2));
     // type: v0 TheGame 0x1a8000
-    call.leave(a1, fieldAt<&TheGame::finalBossCs>(call.reg(v0) + 0x3500));
+    call.leave(a1, fieldAt<&FinalBoss::cs>(call.reg(v0) + 0x3500));
     call.move(a0, s7);
     call.leave(a1, call.reg(a1) + 0x10);
     if (call.callGuest(8, kMathfCopyVector, kAfterMathfCopyVector3)) return;
@@ -11676,7 +11678,7 @@ barTeamTest:
     call.leave(v0, call.reg(v1) + call.reg(s2));
 barTeam:
     // type: v0 TheGame 0x1a8000
-    call.leave(v1, fieldAt<&TheGame::finalBossStage>(call.reg(v0) + 0x3430));
+    call.leave(v1, fieldAt<&FinalBoss::phase>(call.reg(v0) + 0x3430));
     call.leave(v0, 3);
     if (call.reg64(v1) == call.reg64(v0))
         goto barNoDistance;
@@ -11844,7 +11846,7 @@ barHiddenTeam:
     call.leave(v0, call.reg(v1) + call.reg(s2));
 barHiddenTeamTest:
     // type: v0 TheGame 0x1a8000
-    call.leave(v1, fieldAt<&TheGame::finalBossStage>(call.reg(v0) + 0x3430));
+    call.leave(v1, fieldAt<&FinalBoss::phase>(call.reg(v0) + 0x3430));
     call.leave(v0, 3);
     {
         const bool c = call.reg64(v1) == call.reg64(v0);

@@ -39,6 +39,7 @@ using tmb::decomp::sdata;
 #include "records/HierFogVolume.h"
 #include "records/BurnMan.h"
 #include "records/HierCsPool.h"
+#include "records/FinalBoss.h"
 #include "bozo/recomp.h"
 
 namespace sym = tmb::decomp::symbols;
@@ -58,6 +59,7 @@ using tmb::decomp::records::AttractGroup;
 using tmb::decomp::records::HierFogVolume;
 using tmb::decomp::records::BurnMan;
 using tmb::decomp::records::HierCsPool;
+using tmb::decomp::records::FinalBoss;
 
 // GetCameraMaxHeight__7TheGameP8_fvector
 TMB_ROUTINE(0x131a00, "GetCameraMaxHeight__7TheGameP8_fvector", leaf, f0)
@@ -282,7 +284,7 @@ void gameSpawnInFreeBurnMan(const Call &call, int self, int index, int stride, u
         call.leave64(v1, bozo::mult(call.ctx->hi, call.ctx->lo, call.reg(index), call.reg(stride)));
         call.leave(v0, call.reg(v1) + call.reg(self));
         call.leave(v0, call.reg(v0) + call.reg(a0));
-        call.leave(v1, fieldAt<&TheGame::burnMan0Active>(call.reg(v0)));
+        call.leave(v1, fieldAt<&BurnMan::active>(call.reg(v0)));
         if (call.reg64(v1) == 0)
             break;
         call.leave(index, call.reg(index) + 1);
@@ -317,7 +319,7 @@ void gameEachBurnMan(const Call &call, uint32_t method, uint32_t next, uint32_t 
     call.leave(s0, call.arg(0) + kBurnMen);
 look:
     // type: s0 TheGame 0x1aace0
-    call.leave(v0, fieldAt<&TheGame::burnMan0Active>(call.reg(s0)));
+    call.leave(v0, fieldAt<&BurnMan::active>(call.reg(s0)));
     if (call.reg64(v0) != 0)
     {
         call.move(a0, s0);
@@ -4288,7 +4290,7 @@ word:
     call.leave(v0, call.read<uint32_t>(call.reg(a1) - 0x24));
     call.leave(a2, call.reg(a2) - 0x1);
     fieldAt<&TheGame::playerCruiseGroup0>(call.reg(a0) + 0x8c) = call.reg(v0);
-    call.leave(v1, call.read<uint32_t>(call.reg(a1)));
+    call.leave(v1, fieldAt<&TheGame::playerCount>(call.reg(a1)));
     call.leave(a1, call.reg(a1) + 4);
     call.write<uint32_t>(call.reg(a0), call.reg(v1));
     call.leave(a0, call.reg(a0) + 4);
@@ -8051,7 +8053,7 @@ checkWord:
     call.leave64(a0, call.reg64(a0) | 0x8000ull);
     call.leave(v0, call.reg(s3) + call.reg(a0));
     // type: v0 TheGame 0x1a8000
-    call.leave(v1, fieldAt<&TheGame::carUnlockNode>(call.reg(v0) + 0x3e40));
+    call.leave(v1, fieldAt<&FinalBoss::carUnlockNode>(call.reg(v0) + 0x3e40));
     call.leave(v0, sdata->game);
     if (call.reg64(v1) == 0)
         goto restoreCodes;
@@ -8186,7 +8188,7 @@ setWordBase:
     call.leave64(v1, call.reg64(v1) | 0x8000ull);
     call.leave(v1, call.reg(s3) + call.reg(v1));
     // type: v1 TheGame 0x1a8000
-    call.leave(a0, fieldAt<&TheGame::carUnlockNode>(call.reg(v1) + 0x3e40));
+    call.leave(a0, fieldAt<&FinalBoss::carUnlockNode>(call.reg(v1) + 0x3e40));
     // type: a0 hierhead
     call.leave(v0, as<hierhead>(call.reg(a0))->word);
     call.leave64(v0, call.reg64(v0) & call.reg64(a1));
@@ -8745,7 +8747,7 @@ weightFloat:
     call.leave64(a0, call.reg64(a0) | 0x2a50ull);
     call.leave(v0, call.reg(v0) + call.reg(s2));
     call.leave(a2, call.read<uint16_t>((call.reg(s0) + 4)));
-    call.leave(a3, fieldAt<&ShellInfo::gameMode>(call.reg(v0) + 0x10));
+    call.leave(a3, as<hiercollisiontrigger>(call.reg(v0))->volumes); // volumes[i]: v0 = the trigger + 4 i
     // type: a3 HierReverbVolume
     f[12] = f[0];
     call.leave(a1, as<Vehicle>(call.reg(s1))->viewIndex);
@@ -9632,7 +9634,7 @@ TMB_ROUTINE(0x12eaa8, "InitBeforeDbLoad__7TheGame", calls, none)
     call.leave(s3, 1);
     fieldAt<&TheGame::returningToShell>(call.reg(s0) + 0x4028) = 0;
     call.leave(v0, fieldAt<&TheGame::difficulty>(call.reg(s2) + 0x6654));
-    fieldAt<&TheGame::carUnlockNode>(call.reg(s2) + 0x3e40) = 0;
+    fieldAt<&FinalBoss::carUnlockNode>(call.reg(s2) + 0x3e40) = 0;
     call.leave(v0, call.reg64(v0) < 0x3ull);
     fieldAt<&TheGame::levelLoading>(call.reg(s0) + 0x3ff4) = call.reg(s3);
     if (call.reg64(v0) != 0)

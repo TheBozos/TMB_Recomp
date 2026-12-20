@@ -10322,7 +10322,7 @@ frozen:
     call.leave(a1, 1);
     if (call.callGuest(8, kHierSetSwitch, kOtherSwitched)) return;
 otherSwitched:
-    call.leave(a1, call.read<uint32_t>(call.reg(s0) + 0x20a8));
+    call.leave(a1, as<Weapon>(call.reg(s0) + 0x1f78)->model);
     call.move(a0, s1);
     call.leave(a2, call.read<uint32_t>(call.reg(s0) + 0x20a4));
     call.leave(a3, 1);

@@ -416,9 +416,9 @@ haveDef:
     call.leave(v1, call.reg(v1) >> 6);
     call.write<uint64_t>(call.reg(packet0) + 0x30, call.reg64(t0));
     call.leave64(v1, call.reg64(v1) & 0x3full);
-    call.write<uint64_t>(call.reg(packet0) + 0x38, call.reg64(t2));
+    as<Fb1Packet>(call.reg(packet0) + 0x10)->tex0Reg = call.reg64(t2);
     call.leave64(v1, call.reg64(v1) << 14);
-    call.write<uint64_t>(call.reg(packet0) + 0x48, call.reg64(t6));
+    as<Fb1Packet>(call.reg(packet0) + 0x18)->tex1 = call.reg64(t6);
     call.leave64(a2, call.reg64(a2) | call.reg64(v1));
     call.leave(t7, 0x3b);
     call.leave64(a2, call.reg64(a2) | call.reg64(t3));
@@ -428,7 +428,7 @@ haveDef:
     as<Fb1Packet>(call.reg(packet0) + 0x18)->tex1Reg = call.reg64(t1);
     call.leave(a2, 0x50000);
     call.leave64(a2, call.reg64(a2) | 0x3531ull);
-    call.write<uint64_t>(call.reg(packet0) + 0x58, call.reg64(s2));
+    as<Fb1Packet>(call.reg(packet0) + 0x8)->alpha = call.reg64(s2);
     call.leave(t3, 0x50ab0000);
     call.leave64(t3, call.reg64(t3) | 0x4000ull);
     call.leave64(t3, call.reg64(t3) << 32);
@@ -483,7 +483,7 @@ haveDef:
     call.leave(a0, as<ViewDefRec>(call.reg(v0) + 0xc)->highHalf);
     call.leave(a0, call.reg(a0) << 4);
     call.leave(a0, call.reg(s6) + call.reg(a0));
-    call.write<uint32_t>(call.reg(packet0) + 0xb4, call.reg(a0));
+    as<Fb1Packet>(call.reg(packet0) - 0x14)->xyz0Z = call.reg(a0);
     call.leave(a1, as<ViewportDef>(call.reg(v0))->offsetX);
     call.leave(a1, call.reg(a1) << 4);
     call.leave(a1, call.reg(s6) + call.reg(a1));

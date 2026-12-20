@@ -440,6 +440,10 @@ def locals_pass(lines, a, b, at, find, facts, constof, emit, path, routine):
         l = lines[i]
         for m in ACCESS.finditer(l):
             s = LSITE.match(l[m.end():])
+            if s:  # the whole first argument, not its start ('((arg + k1) + k2)' is no arg + k1)
+                a0_ = split_args(l[m.end() + 1:end_of_call(l, m.end())])[0]
+                if s.end() != len(a0_) + 2:
+                    s = None
             if m[3] in SIZES and (not s or (s[4] and (s[4], None) and scope(s[4], i) and
                                             (scope(s[4], i)[0], scope(s[4], i)[1]) in lidx)):
                 close = end_of_call(l, m.end())
@@ -587,7 +591,12 @@ def main():
 
             def emit(i, col, target, ft, cls):  # the raw access at (i, col) becomes target (of type ft), same address
                 l = lines[i]
+                if '// block copy' in l:  # a raw copy of a whole block (a cursor over several fields): left raw
+                    return
                 m = ACCESS.match(l, col)
+                if not m or (col and (l[col - 1].isalnum() or l[col - 1] in '_.') and not m[1]):
+                    print('WARN not an access at %s:%d col %d: %s' % (path, i + 1, col, l.strip()[:100]))
+                    return  # the column no longer points at an access (the line changed): leave it
                 ty = m[3]
                 open_ = m.end()
                 close = end_of_call(l, open_)

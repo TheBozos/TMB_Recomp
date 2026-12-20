@@ -38,6 +38,7 @@ using tmb::decomp::sdata;
 #include "records/TakeHitDat.h"
 #include "records/HierCsPool.h"
 #include "records/FVector.h"
+#include "records/FinalBoss.h"
 #include "tmb/decomp/lifted.h"
 #include "bozo/recomp.h"
 
@@ -57,6 +58,7 @@ using tmb::decomp::records::MenuEntryRow;
 using tmb::decomp::records::TakeHitDat;
 using tmb::decomp::records::HierCsPool;
 using tmb::decomp::records::FVector;
+using tmb::decomp::records::FinalBoss;
 
 // Vehicle::vehicleDecrementTurbo()
 TMB_ROUTINE(0x1aaa58, "vehicleDecrementTurbo__7Vehicle", leaf, v0)
@@ -7757,15 +7759,15 @@ debrisBlown:
     call.leave(a1, 3);
     call.leave(v1, call.reg(v0) + call.reg(v1));
     // type: v1 TheGame 0x1a8000
-    call.leave(a0, call.read<uint32_t>(call.reg(v1) + 0x345c));
+    call.leave(a0, element<&TheGame::finalBoss>(call.reg(v1) + 0x3420).shieldHits);
     if (call.reg64(a0) != call.reg64(a1))
     {
-        call.leave(v0, fieldAt<&TheGame::finalBossStage>(call.reg(v1) + 0x3430));
+        call.leave(v0, fieldAt<&FinalBoss::phase>(call.reg(v1) + 0x3430));
         goto checkRevive;
     }
     call.leave(a0, as<Vehicle>(call.reg(s1))->cs);
     call.leave(v0, 1);
-    fieldAt<&TheGame::finalBossStage>(call.reg(v1) + 0x3430) = call.reg(a1);
+    fieldAt<&FinalBoss::phase>(call.reg(v1) + 0x3430) = call.reg(a1);
     call.leave(a2, 0);
     call.leave(at, 0x3f800000); // 1.0f
     f[12] = call.reg(at);

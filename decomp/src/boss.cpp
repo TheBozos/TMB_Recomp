@@ -592,7 +592,7 @@ TMB_ROUTINE(0x111a70, "TakeHit__9FinalBossP8_fvectorii", calls, none)
         kReturned = 0x111c30,
         kToForceField = 1 // not a label: where the force field takes the hit
     };
-    constexpr uint32_t kStrafingSpeed = 0x4f7630, kForceField = 0x150560;
+    constexpr uint32_t kStrafingSpeed = 0x4f7630, kHitInfo = 0x150560;
     constexpr uint32_t kSpecial = 0x29a, kSpecial2 = 0x3e8;
     uint32_t *f = call.ctx->fu;
     const auto finish = [&] { call.close64(0x50, {{ra, 0x40}, {s3, 0x30}, {s2, 0x20}, {s1, 0x10}, {s0, 0}}); };
@@ -651,7 +651,7 @@ TMB_ROUTINE(0x111a70, "TakeHit__9FinalBossP8_fvectorii", calls, none)
             if (!counts)
             {
                 // Any other hit on the shield.
-                call.leave(v1, kForceField);
+                call.leave(v1, kHitInfo);
                 call.leave(v0, call.reg(v0) + call.reg(v1));
                 // type: v0 TheGame 0x150560
                 call.leave(a0, fieldAt<&TheGame::hitInfoFrom>(call.reg(v0)));
@@ -787,7 +787,7 @@ TMB_ROUTINE(0x111a70, "TakeHit__9FinalBossP8_fvectorii", calls, none)
         return;
     }
     // kToForceField: the force field (game + 0x150560, v1 game) takes the hit.
-    call.leave(v0, kForceField);
+    call.leave(v0, kHitInfo);
     call.leave(v0, call.reg(v1) + call.reg(v0));
     // type: v0 TheGame 0x150560
     call.leave(a0, fieldAt<&TheGame::hitInfoFrom>(call.reg(v0)));

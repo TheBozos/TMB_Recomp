@@ -501,11 +501,11 @@ TMB_ROUTINE(0x1cebe8, "hdAddPt__Ffffi", calls, none)
             call.leave(a0, 1);
             call.leave(v1, call.read<uint32_t>(index));
             call.leave(v0, call.reg(v0) + call.reg(v1));
-            as<Vehicle>(call.reg(v0) - 0x79a)->pointSkidPlate[26] = 1;
+            as<HdCsTestPts>(call.reg(v0) - 0x1a)->pointFlagged[26] = 1;
         }
         call.leave(v0, call.read<uint32_t>(index));
         call.leave(v1, call.read<uint32_t>(points) + call.reg(v0));
-        as<Vehicle>(call.reg(v1) - 0x799)->pointActive[25] = 0;
+        as<HdCsTestPts>(call.reg(v1) - 0x19)->pointActive[25] = 0;
         const uint32_t next = call.read<uint32_t>(index) + 1;
         call.leave(v1, next);
         const bool room = static_cast<int32_t>(next) < 50;
@@ -770,7 +770,7 @@ TMB_ROUTINE(0x1ce588, "hdBothOut__FP8_fvectorT0iP9_hierhead", calls, none)
         call.leave(v0, sdata->hdCsTestPts_4fbe78);
         call.move(a1, s0);
         call.leave64(a2, call.reg64(29));
-        call.leave(a0, as<Vehicle>(call.reg(v0) - 0x780)->testModel + 0x20);
+        call.leave(a0, as<HdCsTestPts>(call.reg(v0))->cs + 0x20);
         if (call.callGuest(8, kTransform, kFirstTurned))
             return;
         [[fallthrough]];
@@ -785,7 +785,7 @@ TMB_ROUTINE(0x1ce588, "hdBothOut__FP8_fvectorT0iP9_hierhead", calls, none)
         call.leave(v0, sdata->hdCsTestPts_4fbe78);
         call.move(a1, s0);
         call.leave(a2, call.sp() + offsetof(HdBothOutFrame, secondTurned));
-        call.leave(a0, as<Vehicle>(call.reg(v0) - 0x780)->testModel + 0x20);
+        call.leave(a0, as<HdCsTestPts>(call.reg(v0))->cs + 0x20);
         if (call.callGuest(8, kTransform, kSecondTurned))
             return;
         [[fallthrough]];
@@ -1066,7 +1066,7 @@ TMB_ROUTINE(0x1ce738, "hdStartOut__FP8_fvectorT0i", calls, none)
         call.leave(v0, sdata->hdCsTestPts_4fbe78);
         call.move(a1, s0);
         call.leave64(a2, call.reg64(29));
-        call.leave(a0, as<Vehicle>(call.reg(v0) - 0x780)->testModel + 0x20);
+        call.leave(a0, as<HdCsTestPts>(call.reg(v0))->cs + 0x20);
         if (call.callGuest(8, kTransform, kTurned))
             return;
         from = kTurned;
@@ -1290,7 +1290,7 @@ TMB_ROUTINE(0x1ce958, "hdEndOut__FP8_fvectorT0iP9_hierhead", calls, none)
         call.leave(v0, sdata->hdCsTestPts_4fbe78);
         call.move(a1, s0);
         call.leave64(a2, call.reg64(29));
-        call.leave(a0, as<Vehicle>(call.reg(v0) - 0x780)->testModel + 0x20);
+        call.leave(a0, as<HdCsTestPts>(call.reg(v0))->cs + 0x20);
         if (call.callGuest(8, kTransform, kTurned))
             return;
         from = kTurned;
@@ -1966,7 +1966,7 @@ TMB_ROUTINE(0x1cce58, "hdTerrainCheckPt__Fi", calls, none)
     call.leave(a1, sdata->hdCsTestPts_4fbe78);
     call.move(s1, a0);
     call.leave(v0, call.reg(a1) + call.reg(s1));
-    call.leave64(v1, static_cast<uint64_t>(static_cast<int8_t>(as<Vehicle>(call.reg(v0) - 0x78f)->pointActive[15])));
+    call.leave64(v1, static_cast<uint64_t>(static_cast<int8_t>(as<HdCsTestPts>(call.reg(v0) - 0xf)->pointActive[15])));
     call.leave64(ra, as<HdTerrainCheckPtFrame>(call.sp())->savedRa);
     if (call.reg64(v1) != 0)
         goto skip;
@@ -1978,7 +1978,7 @@ TMB_ROUTINE(0x1cce58, "hdTerrainCheckPt__Fi", calls, none)
     call.move(s2, s5);
     if (call.reg64(v1) != 0)
         goto skip;
-    call.leave(a0, as<Vehicle>(call.reg(a1) - 0x780)->testModel);
+    call.leave(a0, as<HdCsTestPts>(call.reg(a1))->cs);
     call.leave(s0, call.reg(s1) << 4);
     call.leave(s0, call.reg(s0) + 0x70);
     call.move(a2, sp);
@@ -2068,7 +2068,7 @@ clear:
 cleared:
     call.leave(v0, sdata->hdCsTestPts_4fbe78);
     call.leave(v0, call.reg(v0) + call.reg(s1));
-    call.leave64(v1, static_cast<uint64_t>(static_cast<int8_t>(as<Vehicle>(call.reg(v0) - 0x78f)->pointSkidPlate[15])));
+    call.leave64(v1, static_cast<uint64_t>(static_cast<int8_t>(as<HdCsTestPts>(call.reg(v0) - 0xf)->pointFlagged[15])));
     call.leave(a1, sdata->hdResult_4fbe88);
     if (call.reg64(v1) == 0)
         goto quick;
@@ -2657,12 +2657,12 @@ resultCleared:
 testPoint:
     call.leave(v0, sdata->hdCsTestPts_4fbe78);
     call.leave(v0, call.reg(v0) + call.reg(s0));
-    as<Vehicle>(call.reg(v0) - 0x799)->pointActive[25] = call.reg(a0);
+    as<HdCsTestPts>(call.reg(v0) - 0x19)->pointActive[25] = call.reg(a0);
     call.leave(v1, sdata->hdCsTestPts_4fbe78);
     call.leave(v1, call.reg(v1) + call.reg(s0));
     call.leave(s0, call.reg(s0) + 1);
     call.leave(v0, static_cast<int64_t>(call.reg64(s0)) < 50);
-    as<Vehicle>(call.reg(v1) - 0x799)->pointSkidPlate[25] = 0;
+    as<HdCsTestPts>(call.reg(v1) - 0x19)->pointFlagged[25] = 0;
     if (call.reg64(v0) != 0)
     {
         if (call.checkpoint(32, kTestPoint)) return;
@@ -2703,7 +2703,7 @@ listCs:
         goto listAdvance;
     }
     // type: a1 HierCsPool
-    call.leave(v0, as<Vehicle>(call.reg(a1) - 0x780)->testModel);
+    call.leave(v0, as<HdCsTestPts>(call.reg(a1))->cs);
     // type: v0 hierhead
     call.leave(v1, sdata->hdIgnoreInteractive_4fbe90);
     if (call.reg64(v0) == 0)
@@ -2777,7 +2777,7 @@ listAdvance:
 grid:
     call.leave(v1, sdata->hdCsTestPts_4fbe78);
     call.leave(a0, 2);
-    call.leave(v0, as<Vehicle>(call.reg(v1) - 0x780)->testModel);
+    call.leave(v0, as<HdCsTestPts>(call.reg(v1))->cs);
     call.leave(v0, as<HierCsPool>(call.reg(v0))->epNode);
     call.leave(v1, as<hierhead>(call.reg(v0))->word);
     call.leave64(v1, call.reg64(v1) & 0x3full);
@@ -3053,7 +3053,7 @@ TMB_ROUTINE(0x1cdeb8, "hdBspNodeCheckPt__FiP12_hierbspnode", calls, none)
     call.leave(v0, call.reg(a2) + call.reg(s0));
     sdata->hdCsPtIndex = call.reg(s0);
     as<HdBspNodeCheckPtFrame>(call.sp())->node = call.reg(a1);
-    call.leave64(v1, static_cast<uint64_t>(static_cast<int8_t>(as<Vehicle>(call.reg(v0) - 0x78f)->pointActive[15])));
+    call.leave64(v1, static_cast<uint64_t>(static_cast<int8_t>(as<HdCsTestPts>(call.reg(v0) - 0xf)->pointActive[15])));
     call.leave64(ra, as<HdBspNodeCheckPtFrame>(call.sp())->savedRa);
     if (call.reg64(v1) != 0)
         goto skip;
@@ -3066,7 +3066,7 @@ TMB_ROUTINE(0x1cdeb8, "hdBspNodeCheckPt__FiP12_hierbspnode", calls, none)
     if (call.reg64(v1) != 0)
         goto skip;
     call.leave(v0, call.reg(s0) << 4);
-    call.leave(a0, as<Vehicle>(call.reg(a2) - 0x780)->testModel);
+    call.leave(a0, as<HdCsTestPts>(call.reg(a2))->cs);
     call.leave(s4, call.reg(v0) + 0x70);
     call.leave(s3, call.sp() + offsetof(HdBspNodeCheckPtFrame, mirrorX));
     call.leave(a1, call.reg(a2) + call.reg(s4));
@@ -3106,7 +3106,7 @@ endInNode:
 endOffset:
     call.leave(a1, sdata->hdCsTestPts_4fbe78);
     call.leave(v0, call.reg(a1) + call.reg(s0));
-    call.leave64(v1, static_cast<uint64_t>(static_cast<int8_t>(as<Vehicle>(call.reg(v0) - 0x78f)->pointSkidPlate[15])));
+    call.leave64(v1, static_cast<uint64_t>(static_cast<int8_t>(as<HdCsTestPts>(call.reg(v0) - 0xf)->pointFlagged[15])));
     f[0] = as<HdBspNodeCheckPtFrame>(call.sp())->endZ;
     if (call.reg64(v1) == 0)
         goto fromStart;
@@ -3631,7 +3631,7 @@ TMB_ROUTINE(0x1cb690, "hdColNodeCheckPt__FiP20_hiercollisionvolume", calls, none
     call.leave(v0, call.reg(a2) + call.reg(s1));
     as<HdColNodeCheckPtFrame>(call.sp())->savedF20 = f[20];
     sdata->hdCsPtIndex = call.reg(s1);
-    call.leave64(v1, static_cast<uint64_t>(static_cast<int8_t>(as<Vehicle>(call.reg(v0) - 0x78f)->pointActive[15])));
+    call.leave64(v1, static_cast<uint64_t>(static_cast<int8_t>(as<HdCsTestPts>(call.reg(v0) - 0xf)->pointActive[15])));
     call.move(vol, a1);
     if (call.reg64(v1) != 0)
         goto afterHdRayTest;
@@ -3643,7 +3643,7 @@ TMB_ROUTINE(0x1cb690, "hdColNodeCheckPt__FiP20_hiercollisionvolume", calls, none
     call.leave64(ra, as<HdColNodeCheckPtFrame>(call.sp())->savedRa);
     if (call.reg64(a0) != 0)
         goto restore;
-    call.leave(v1, as<Vehicle>(call.reg(a2) - 0x780)->testModel);
+    call.leave(v1, as<HdCsTestPts>(call.reg(a2))->cs);
     call.leave(v0, call.reg(s1) << 4);
     call.leave(startPt, call.reg(v0) + 0x70);
     call.leave(v1, call.reg(v1) + 0x20);
@@ -3700,7 +3700,7 @@ afterEndToNode:
         tmb::decomp::lifted::st128(call, call.reg(endPt), &vf[13]);
     call.leave(a0, sdata->hdCsTestPts_4fbe78);
     call.leave(v0, call.reg(a0) + call.reg(s1));
-    call.leave64(v1, static_cast<uint64_t>(static_cast<int8_t>(as<Vehicle>(call.reg(v0) - 0x78f)->pointSkidPlate[15])));
+    call.leave64(v1, static_cast<uint64_t>(static_cast<int8_t>(as<HdCsTestPts>(call.reg(v0) - 0xf)->pointFlagged[15])));
     f[0] = as<HdColNodeCheckPtFrame>(call.sp())->endZ;
     if (call.reg64(v1) == 0)
         goto startPoint;
@@ -4104,7 +4104,7 @@ afterNormalDotDir:
     call.leave(s1, call.sp() + offsetof(HdRayTest2Frame, crossingOffset));
     f[0] = bozo::fmul(ctx, f[0], f[3]);
     f[1] = bozo::fadd(ctx, f[1], f[0]);
-    call.write<uint32_t>(call.reg(s0), f[1]);
+    as<Vehicle>(call.reg(s0) - 0x1174)->hitResults[25].depth = f[1];
     f[0] = as<HdRayTest2Frame>(call.sp())->dirY;
     f[1] = call.read<uint32_t>(call.reg(start) + 4);
     f[0] = bozo::fmul(ctx, f[0], f[3]);
@@ -4507,7 +4507,7 @@ nextCorner:
         call.leave(point, call.reg(point) + 1);
         goto cornerDone;
     }
-    call.leave(a0, as<Vehicle>(call.reg(a3) - 0x780)->testModel);
+    call.leave(a0, as<HdCsTestPts>(call.reg(a3))->cs);
     call.leave(a1, call.reg(point) << 4);
     call.leave(a1, call.reg(a1) + 0x70);
     call.leave(a2, call.sp() + offsetof(HdColNode2Frame, carPoint));
@@ -4695,7 +4695,7 @@ edge0:
     call.leave(a0, call.reg(a3) + 0xc0);
     tmb::decomp::lifted::ld128(call, call.reg(a0), &call.ctx->r[v0]);
     tmb::decomp::lifted::st128(call, call.reg(s4), &call.ctx->r[v0]);
-    call.leave(v0, as<Vehicle>(call.reg(a3) - 0x780)->testModel);
+    call.leave(v0, as<HdCsTestPts>(call.reg(a3))->cs);
     goto edgeEnds;
 edge1:
     call.leave(v1, call.reg(a3) + 0xd0);
@@ -4704,7 +4704,7 @@ edge1:
     call.leave(a0, call.reg(a3) + 0xc0);
     tmb::decomp::lifted::ld128(call, call.reg(a0), &call.ctx->r[v0]);
     tmb::decomp::lifted::st128(call, call.reg(s4), &call.ctx->r[v0]);
-    call.leave(v0, as<Vehicle>(call.reg(a3) - 0x780)->testModel);
+    call.leave(v0, as<HdCsTestPts>(call.reg(a3))->cs);
     goto edgeEnds;
 edge2:
     call.leave(v1, call.reg(a3) + 0xe0);
@@ -4713,7 +4713,7 @@ edge2:
     call.leave(a0, call.reg(a3) + 0xd0);
     tmb::decomp::lifted::ld128(call, call.reg(a0), &call.ctx->r[v0]);
     tmb::decomp::lifted::st128(call, call.reg(s4), &call.ctx->r[v0]);
-    call.leave(v0, as<Vehicle>(call.reg(a3) - 0x780)->testModel);
+    call.leave(v0, as<HdCsTestPts>(call.reg(a3))->cs);
     goto edgeEnds;
 edge3:
     call.leave(v1, call.reg(a3) + 0xe0);
@@ -4722,7 +4722,7 @@ edge3:
     call.leave(a0, call.reg(a3) + 0xb0);
     tmb::decomp::lifted::ld128(call, call.reg(a0), &call.ctx->r[v0]);
     tmb::decomp::lifted::st128(call, call.reg(s4), &call.ctx->r[v0]);
-    call.leave(v0, as<Vehicle>(call.reg(a3) - 0x780)->testModel);
+    call.leave(v0, as<HdCsTestPts>(call.reg(a3))->cs);
     goto edgeEnds;
 edge4:
     call.leave(v1, call.reg(a3) + 0xf0);
@@ -4732,7 +4732,7 @@ edge4:
     tmb::decomp::lifted::ld128(call, call.reg(a0), &call.ctx->r[v0]);
     tmb::decomp::lifted::st128(call, call.reg(s4), &call.ctx->r[v0]);
 edgeOther:
-    call.leave(v0, as<Vehicle>(call.reg(a3) - 0x780)->testModel);
+    call.leave(v0, as<HdCsTestPts>(call.reg(a3))->cs);
 edgeEnds:
     call.leave(v1, as<HdColNode2Frame>(call.sp())->edgeEndPtr);
     call.leave(v0, call.reg(v0) + 0x20);
@@ -4791,7 +4791,7 @@ afterEndToNode:
     tmb::decomp::lifted::st128(call, call.reg(v1), &call.ctx->r[v0]);
     call.leave(a0, sdata->hdCsTestPts_4fbe78);
     call.leave(v1, as<HdColNode2Frame>(call.sp())->edgeEndPtr);
-    call.leave(v0, as<Vehicle>(call.reg(a0) - 0x780)->testModel);
+    call.leave(v0, as<HdCsTestPts>(call.reg(a0))->cs);
     call.leave(v0, call.reg(v0) + 0x20);
     if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1cb4d8))
         tmb::decomp::lifted::ld128(call, call.reg(v0), &vf[11]);
@@ -5223,7 +5223,7 @@ tire:
             goto nextTire;
     }
     call.move(v0, a1);
-    call.leave(a0, as<Vehicle>(call.reg(a3) - 0x780)->testModel);
+    call.leave(a0, as<HdCsTestPts>(call.reg(a3))->cs);
     call.leave(a1, call.reg(v0) << 4);
     call.move(a2, s7);
     call.leave(a1, call.reg(a1) + 0x70);
@@ -5580,7 +5580,7 @@ secondEnd:
 segmentEnds:
     call.leave(a3, sdata->hdCsTestPts_4fbe78);
 segmentTurn:
-    call.leave(a0, as<Vehicle>(call.reg(a3) - 0x780)->testModel);
+    call.leave(a0, as<HdCsTestPts>(call.reg(a3))->cs);
     call.leave(v0, 0x520000);
     call.leave(v1, 0x520000);
     call.leave(a1, as<HdBspNode2Frame>(call.sp())->segmentEnds);
@@ -5619,7 +5619,7 @@ endKept:
     call.leave(v0, sdata->hdCsTestPts_4fbe78);
     call.move(a1, sp);
     call.leave(a2, as<HdBspNode2Frame>(call.sp())->worldPoint);
-    call.leave(a0, as<Vehicle>(call.reg(v0) - 0x780)->testModel);
+    call.leave(a0, as<HdCsTestPts>(call.reg(v0))->cs);
     call.leave(a0, call.reg(a0) + 0x20);
     if (call.callGuest(8, kTransformPoint, kStartTurned)) return;
 startTurned:
@@ -6277,7 +6277,7 @@ translationMaterial:
     if (call.reg64(v0) == 0)
         goto translationChildren;
     call.leave(v0, call.reg(a0) >> 7);
-    call.leave64(v1, call.read<uint64_t>(call.reg(a1) + 0x28));
+    call.leave64(v1, as<HdCurStack>(call.reg(a1))->nodeFields);
     call.leave64(v0, call.reg64(v0) & 0x7ffull);
     call.leave(a0, 0xf8000000);
     call.leave64(a0, call.reg64(a0) | 0xffffull);
@@ -6798,7 +6798,7 @@ TMB_ROUTINE(0x1c9bf8, "hdColGrid__Fv", calls, none)
     call.leave(a1, 2);
     call.leave(a0, sdata->hdCsTestPts_4fbe78);
     call.leave(v1, sdata->hdTraceId_4fb86c);
-    call.leave(v0, as<Vehicle>(call.reg(a0) - 0x780)->testModel);
+    call.leave(v0, as<HdCsTestPts>(call.reg(a0))->cs);
     call.leave(v1, call.reg(v1) + 1);
     call.leave(a0, as<HierCsPool>(call.reg(v0))->epNode);
     sdata->hdTraceId_4fb86c = call.reg(v1);
@@ -6828,7 +6828,7 @@ corner1:
     call.leave(v0, sdata->hdCsTestPts_4fbe78);
     call.move(a0, s0);
     call.move(a2, s0);
-    call.leave(a1, as<Vehicle>(call.reg(v0) - 0x780)->testModel);
+    call.leave(a1, as<HdCsTestPts>(call.reg(v0))->cs);
     call.leave(a1, call.reg(a1) + 0x10);
     if (call.callGuest(8, kMathfAddVector, kCorner1Placed)) return;
 corner1Placed:
@@ -6887,7 +6887,7 @@ corner2:
     call.leave(v0, sdata->hdCsTestPts_4fbe78);
     call.move(a0, s0);
     call.move(a2, s0);
-    call.leave(a1, as<Vehicle>(call.reg(v0) - 0x780)->testModel);
+    call.leave(a1, as<HdCsTestPts>(call.reg(v0))->cs);
     call.leave(a1, call.reg(a1) + 0x10);
     if (call.callGuest(8, kMathfAddVector, kCorner2Placed)) return;
 corner2Placed:
@@ -6950,7 +6950,7 @@ corner3:
     call.leave(v0, sdata->hdCsTestPts_4fbe78);
     call.move(a0, s0);
     call.move(a2, s0);
-    call.leave(a1, as<Vehicle>(call.reg(v0) - 0x780)->testModel);
+    call.leave(a1, as<HdCsTestPts>(call.reg(v0))->cs);
     call.leave(a1, call.reg(a1) + 0x10);
     if (call.callGuest(8, kMathfAddVector, kCorner3Placed)) return;
 corner3Placed:
@@ -7024,7 +7024,7 @@ corner4:
     call.leave(v0, sdata->hdCsTestPts_4fbe78);
     call.move(a0, s0);
     call.move(a2, a0);
-    call.leave(a1, as<Vehicle>(call.reg(v0) - 0x780)->testModel);
+    call.leave(a1, as<HdCsTestPts>(call.reg(v0))->cs);
     call.leave(a1, call.reg(a1) + 0x10);
     if (call.callGuest(8, kMathfAddVector, kCorner4Placed)) return;
 corner4Placed:
@@ -7874,7 +7874,7 @@ TMB_ROUTINE(0x1c8db0, "hdCarTest__FP12_hdCsTestPtsP8_fvectorPA3_A3_fP9_hdResult"
     as<HdCarTestFrame>(call.sp())->savedF21 = f[21];
     as<HdCarTestFrame>(call.sp())->savedF20 = f[20];
     as<HdCarTestFrame>(call.sp())->pts = call.reg(a0);
-    call.leave(t0, as<Vehicle>(call.reg(a0) - 0x780)->testModel);
+    call.leave(t0, as<HdCsTestPts>(call.reg(a0))->cs);
     call.leave(v0, as<HierCsPool>(call.reg(t0))->epNode);
     call.move(t2, a3);
     if (call.reg64(v0) != 0)
@@ -8658,7 +8658,7 @@ starsPrinted:
 noWireFrame:
     call.leave(a0, 0xfffc0000);
     call.leave(a1, 0x800000);
-    call.leave(a2, as<Vehicle>(call.reg(v0) - 0x780)->testModel);
+    call.leave(a2, as<HdCsTestPts>(call.reg(v0))->cs);
     // type: a2 HierCsPool
     call.leave(v1, as<HierCsPool>(call.reg(a2))->epNode);
     call.leave(v0, as<hierhead>(call.reg(v1))->word);
@@ -8874,7 +8874,7 @@ TMB_ROUTINE(0x1cc7a0, "hdTerrain__Fv", calls, none)
 nextPoint:
     call.leave(v1, sdata->hdCsTestPts_4fbe78);
     call.leave(a0, sdata->hdEndPt_4fbe7c);
-    call.leave(v0, as<Vehicle>(call.reg(v1) - 0x780)->testModel);
+    call.leave(v0, as<HdCsTestPts>(call.reg(v1))->cs);
     call.leave(v1, call.reg(v1) + call.reg(s1));
     call.leave(v0, call.reg(v0) + 0x20);
     if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1cc814))
@@ -9076,7 +9076,7 @@ afterEdge4End:
 placeEdge:
     call.leave(s1, call.reg(s7) + 0x53b0);
     call.leave(a0, sdata->hdEndPt_4fbe7c);
-    call.leave(v1, as<Vehicle>(call.reg(v0) - 0x780)->testModel);
+    call.leave(v1, as<HdCsTestPts>(call.reg(v0))->cs);
     call.leave(v1, call.reg(v1) + 0x20);
     if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1cca40))
         tmb::decomp::lifted::ld128(call, call.reg(v1), &vf[11]);

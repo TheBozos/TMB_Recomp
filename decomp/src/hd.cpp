@@ -2357,7 +2357,7 @@ type31:
     if (call.reg64(v0) == 0)
         goto type31Field2;
     call.leave(v1, call.reg(v1) >> 18);
-    call.leave64(v0, call.read<uint64_t>(call.reg(a1) + 0x28));
+    call.leave64(v0, as<HdCurStack>(call.reg(a1))->nodeFields);
     call.leave(a0, 0xffffc000);
     call.leave64(a0, call.reg64(a0) << 16);
     call.leave64(a0, call.reg64(a0) | 0xffffull);

@@ -22,6 +22,7 @@ using tmb::decomp::sdata;
 #include "records/MenuEntryRow.h"
 #include "records/GameConst.h"
 #include "records/Vehicle.h"
+#include "records/FinalBoss.h"
 #include "tmb/decomp/lifted.h"
 #include "bozo/recomp.h"
 
@@ -35,6 +36,7 @@ using tmb::decomp::element;
 using tmb::decomp::records::MenuEntryRow;
 using tmb::decomp::records::GameConst;
 using tmb::decomp::records::Vehicle;
+using tmb::decomp::records::FinalBoss;
 
 // Shell::GetLevelName()
 TMB_ROUTINE(0x162d68, "GetLevelName__5Shell", leaf, v0)
@@ -2778,7 +2780,7 @@ TMB_ROUTINE(0x15feb0, "EvaluateOnePlayerStoryStatus__5Shelli", calls, none)
     call.leave64(v1, call.reg64(v1) | 0x8000ull);
     call.leave(v0, call.reg(v0) + call.reg(v1));
     // type: v0 TheGame 0x1a8000
-    call.leave(a0, fieldAt<&TheGame::finalBossHealth>(call.reg(v0) + 0x343c));
+    call.leave(a0, fieldAt<&FinalBoss::health>(call.reg(v0) + 0x343c));
     call.leave(a0, int64_t{0} < static_cast<int64_t>(call.reg64(a0)));
     if (call.reg64(a0) == 0)
         call.leave64(a1, 0);
@@ -3051,7 +3053,7 @@ TMB_ROUTINE(0x160248, "EvaluateTwoPlayerCoopStatus__5Shelli", calls, none)
     call.leave64(v1, call.reg64(v1) | 0x8000ull);
     call.leave(v0, call.reg(v0) + call.reg(v1));
     // type: v0 TheGame 0x1a8000
-    call.leave(a0, fieldAt<&TheGame::finalBossHealth>(call.reg(v0) + 0x343c));
+    call.leave(a0, fieldAt<&FinalBoss::health>(call.reg(v0) + 0x343c));
     call.leave(a0, int64_t{0} < static_cast<int64_t>(call.reg64(a0)));
     if (call.reg64(a0) == 0)
         call.leave64(a1, 0);

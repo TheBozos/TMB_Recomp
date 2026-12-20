@@ -14,7 +14,7 @@ namespace tmb::decomp::records
 #pragma pack(push, 1)
     struct HealthStands
     {
-        uint8_t pad0[0x4];
+        uint32_t healthStandCount;               // +0x0 HealthStands (at +0x19e0c0) +0: stand count (healthStandsUpdate)
         uint32_t inertSeconds;                   // +0x4 seconds a used stand stays inert, 20 (InitAfterDbLoad; cleanup/update: timer = this * 60)
         uint32_t fireSeconds;                    // +0x8 seconds a stand heals for, 1 (InitAfterDbLoad; handleTrigger: frames = this * 60)
         uint32_t charges;                        // +0xc heals left for all the stands, by the player count (InitAfterDbLoad); 0 spent
@@ -22,6 +22,7 @@ namespace tmb::decomp::records
     };
 #pragma pack(pop)
     static_assert(sizeof(HealthStands) == 0x210);
+    static_assert(offsetof(HealthStands, healthStandCount) == 0x0);
     static_assert(offsetof(HealthStands, inertSeconds) == 0x4);
     static_assert(offsetof(HealthStands, fireSeconds) == 0x8);
     static_assert(offsetof(HealthStands, charges) == 0xc);

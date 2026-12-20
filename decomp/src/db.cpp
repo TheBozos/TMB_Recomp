@@ -17,6 +17,7 @@ using tmb::decomp::sdata;
 #include "tmb/decomp/routine.h"
 #include "frames/db.h"
 #include "records/ShellInfo.h"
+#include "records/FinalBoss.h"
 #include "bozo/recomp.h"
 
 #include <cstdint>
@@ -27,6 +28,7 @@ using tmb::decomp::element;
 using tmb::decomp::fieldAt;
 using namespace tmb::decomp::frames;
 using tmb::decomp::records::ShellInfo;
+using tmb::decomp::records::FinalBoss;
 
 // _cs *dbGetCSForModel(_hierhead *model): csCreate(); when it gives one, its byte +0xc = 1,
 // hierSetCsEpNode(cs, model) and hierCsAddToCsList(cs). Returns the cs (or 0). s0 the cs, s1 the model.
@@ -359,7 +361,7 @@ checkId13:
     call.leave(a1, fieldAt<&TheGame::gameMode>(call.reg(v0) + 0x6650));
     call.leave(a0, 1);
     call.leave(a3, fieldAt<&TheGame::level>(call.reg(v1) + 0x3db0));
-    fieldAt<&TheGame::carUnlockNode>(call.reg(v0) + 0x3e40) = call.reg(s0);
+    fieldAt<&FinalBoss::carUnlockNode>(call.reg(v0) + 0x3e40) = call.reg(s0);
     if (call.reg64(a1) == call.reg64(a0))
         goto playerCar;
     call.leave(v0, 4);
@@ -830,7 +832,7 @@ check0x297c:
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(v1, call.reg(v1) + call.reg(v0));
     // type: v1 TheGame 0x1a8000
-    call.write<uint32_t>(call.reg(v1) + 0x2b00, call.reg(s0));
+    element<&TheGame::driveIn>(call.reg(v1) + 0x2ab0).switchNode = call.reg(s0);
     goto done;
 checkPrisonShip:
     call.leave(v0, 0x2a30);

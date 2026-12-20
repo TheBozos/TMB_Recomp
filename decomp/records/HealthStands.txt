@@ -4,3 +4,4 @@ instances 0 210 0
 8 uint32_t fireSeconds seconds a stand heals for, 1 (InitAfterDbLoad; handleTrigger: frames = this * 60)
 c uint32_t charges heals left for all the stands, by the player count (InitAfterDbLoad); 0 spent
 member 10 HealthStandSlot 4 stands  # the four stands, 0x80 bytes each
+0 uint32_t healthStandCount HealthStands (at +0x19e0c0) +0: stand count (healthStandsUpdate)

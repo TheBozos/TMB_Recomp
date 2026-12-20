@@ -21,6 +21,8 @@ using tmb::decomp::sdata;
 #include "records/ElectrocutionPeds.h"
 #include "records/hierswitch.h"
 #include "records/HierCsPool.h"
+#include "records/Blimp.h"
+#include "records/HealthStands.h"
 #include "bozo/recomp.h"
 
 namespace sym = tmb::decomp::symbols;
@@ -45,6 +47,8 @@ using tmb::decomp::records::ElectrocutionPeds;
 using tmb::decomp::as;
 using tmb::decomp::records::hierswitch;
 using tmb::decomp::records::HierCsPool;
+using tmb::decomp::records::Blimp;
+using tmb::decomp::records::HealthStands;
 
 // ElectrocutionPeds::startShocking()
 TMB_ROUTINE(0x1592c8, "startShocking__17ElectrocutionPeds", leaf, v0)
@@ -1075,7 +1079,7 @@ moved:
         call.leave(a1, 2);
         call.leave(v1, 1);
         // type: a0 TheGame 0x1a8000
-        fieldAt<&TheGame::prisonGatesStarted>(call.reg(a0) + 0x2b14) = 1;
+        fieldAt<&Blimp::active>(call.reg(a0) + 0x2b14) = 1;
         as<Prison>(call.reg(s0))->state = 2;
     }
     // The first switch (+0xc).
@@ -1440,11 +1444,11 @@ gatesUpDone:
         call.leave(a2, game);
         const uint32_t base = game + 0x198000;
         call.leave(v0, base);
-        call.leave(v1, fieldAt<&TheGame::healthStandCount>(base + 0x60c0));
+        call.leave(v1, fieldAt<&HealthStands::healthStandCount>(base + 0x60c0));
         call.leave(a0, 0x190000);
         if (call.reg(v1) == 0)
             goto stateDone;
-        fieldAt<&TheGame::healthStandCount>(base + 0x60c0) = 0;
+        fieldAt<&HealthStands::healthStandCount>(base + 0x60c0) = 0;
         call.leave(a1, 1);
         call.leave(a0, game + 0x19be40);
         if (call.callGuest(8, kHidePickups, kHidden))
@@ -2154,7 +2158,7 @@ soundInit:
     call.leave(a0, 1);
     call.leave(v1, call.reg(v1) + call.reg(v0));
     // type: v1 TheGame 0x198000
-    fieldAt<&TheGame::healthStandCount>(call.reg(v1) + 0x60c0) = call.reg(a0);
+    fieldAt<&HealthStands::healthStandCount>(call.reg(v1) + 0x60c0) = call.reg(a0);
     return finish();
 }
 TMB_RESUMES(0x157c58, 0x157ca4u, 0x157cb8u, 0x157cccu, 0x157ce0u, 0x157cf4u, 0x157d08u, 0x157d1cu, 0x157d30u, 0x157d4cu, 0x157d64u, 0x157d80u, 0x157d98u, 0x157dacu, 0x157dc8u, 0x157df0u, 0x157e0cu, 0x157e14u, 0x157e1cu, 0x157e34u, 0x157e3cu);

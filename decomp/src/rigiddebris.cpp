@@ -1926,6 +1926,7 @@ TMB_ROUTINE(0x15ab30, "configCylinder__11RigidDebrisfffP8_fvector", calls, none)
     {
         kMathfAddVector = 0x1daef0, kMathfSetFVector = 0x1dc008, kRigidBodyInitCylindrical = 0x1ed1b0, kRigidBodyReset = 0x1ed320, kDpmul = 0x218018, kDptofp = 0x2187e8, kFptodp = 0x219b38, kAfterRigidBodyInitCylindrical = 0x15aba8, kAfterRigidBodyReset = 0x15abb4, kAfterFptodp = 0x15abd8, kAfterDpmul = 0x15abec, kAfterDptofp = 0x15abf4, kAfterMathfSetFVector1 = 0x15ac10, kAfterMathfSetFVector2 = 0x15ac24, kAfterMathfSetFVector3 = 0x15ac3c, kAfterMathfSetFVector4 = 0x15ac54, kAfterMathfSetFVector5 = 0x15ac6c, kAfterMathfSetFVector6 = 0x15ac84, kAfterMathfSetFVector7 = 0x15ac9c, kAfterMathfSetFVector8 = 0x15acb4, kAfterMathfAddVector = 0x15acdc, kOffsetPoint = 0x15acc8, kClearFlag = 0x15ad00
     };
+    uint32_t rigidDebrisSaved = call.reg(s2); // what s2 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
     switch (call.from)
@@ -2000,6 +2001,7 @@ TMB_ROUTINE(0x15ab30, "configCylinder__11RigidDebrisfffP8_fvector", calls, none)
         call.leave(s0, s0Value);
         call.leave(s1, s1Value);
         call.leave64(s2, rigidDebris);
+        rigidDebrisSaved = call.reg(s2);
         call.leave64(s3, a1Value);
     }
     if (call.callGuest(8, kRigidBodyInitCylindrical, kAfterRigidBodyInitCylindrical)) return;
@@ -2011,10 +2013,10 @@ afterRigidBodyReset:
     {
         const uint64_t s1Value2 = call.reg64(s1);
         f[0] = 0x3f000000u;
-        as<RigidDebris>(call.reg(s2))->pointCount = 8u;
+        as<RigidDebris>(rigidDebrisSaved)->pointCount = 8u;
         f[12] = f[25];
         f[23] = bozo::fmul(ctx, f[23], f[0]);
-        const uint32_t s1Value3 = call.reg(s2) + 0x1f0;
+        const uint32_t s1Value3 = rigidDebrisSaved + 0x1f0;
         call.leave(at, 0x3f000000);
         call.leave(v0, 8);
         call.leave64(s0, s1Value2);
@@ -2049,49 +2051,49 @@ afterMathfSetFVector1:
     f[14] = f[22];
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector2)) return;
 afterMathfSetFVector2:
-    call.leave(s1, call.reg(s2) + 0x200);
+    call.leave(s1, rigidDebrisSaved + 0x200);
     call.move(a0, s1);
     f[12] = f[20];
     f[13] = f[20];
     f[14] = f[22];
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector3)) return;
 afterMathfSetFVector3:
-    call.leave(s1, call.reg(s2) + 0x210);
+    call.leave(s1, rigidDebrisSaved + 0x210);
     call.move(a0, s1);
     f[12] = f[21];
     f[13] = f[20];
     f[14] = f[22];
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector4)) return;
 afterMathfSetFVector4:
-    call.leave(s1, call.reg(s2) + 0x220);
+    call.leave(s1, rigidDebrisSaved + 0x220);
     call.move(a0, s1);
     f[12] = f[26];
     f[13] = f[24];
     f[14] = f[23];
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector5)) return;
 afterMathfSetFVector5:
-    call.leave(s1, call.reg(s2) + 0x230);
+    call.leave(s1, rigidDebrisSaved + 0x230);
     call.move(a0, s1);
     f[13] = f[26];
     f[12] = f[24];
     f[14] = f[23];
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector6)) return;
 afterMathfSetFVector6:
-    call.leave(s1, call.reg(s2) + 0x240);
+    call.leave(s1, rigidDebrisSaved + 0x240);
     call.move(a0, s1);
     f[12] = f[25];
     f[13] = f[24];
     f[14] = f[23];
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector7)) return;
 afterMathfSetFVector7:
-    call.leave(s1, call.reg(s2) + 0x250);
+    call.leave(s1, rigidDebrisSaved + 0x250);
     call.move(a0, s1);
     f[12] = f[24];
     f[13] = f[25];
     f[14] = f[23];
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector8)) return;
 afterMathfSetFVector8:
-    call.leave(v0, as<RigidDebris>(call.reg(s2))->pointCount);
+    call.leave(v0, as<RigidDebris>(rigidDebrisSaved)->pointCount);
     if (call.reg64(s3) == 0)
         goto clearFlags;
     call.move(s1, s0);
@@ -2111,14 +2113,14 @@ afterMathfAddVector:
         if (call.checkpoint(32, kOffsetPoint)) return;
         goto offsetPoint;
     }
-    call.leave(v0, as<RigidDebris>(call.reg(s2))->pointCount);
+    call.leave(v0, as<RigidDebris>(rigidDebrisSaved)->pointCount);
 clearFlags:
     call.leave(a0, 0);
     if (static_cast<int64_t>(call.reg64(v0)) <= 0)
         goto done;
     {
-        const uint32_t a2Value = call.reg(s2) + 0x178;
-        const uint32_t a1Value2 = call.reg(s2) + 0x1aa;
+        const uint32_t a2Value = rigidDebrisSaved + 0x178;
+        const uint32_t a1Value2 = rigidDebrisSaved + 0x1aa;
         // type: a2Value RigidDebris 0x178
         // type: a1Value2 RigidDebris 0x1aa
         const uint32_t v0Value2 = a2Value + call.reg(a0);
@@ -2132,7 +2134,7 @@ clearFlag:
         call.write<uint8_t>(call.reg(v0), 0);
         a0Value2 = call.reg(a0) + 1;
         element<&RigidDebris::contactFlags>(v1Value) = 0;
-        const uint32_t pointCount = as<RigidDebris>(call.reg(s2))->pointCount;
+        const uint32_t pointCount = as<RigidDebris>(rigidDebrisSaved)->pointCount;
         v0Value3 = static_cast<int64_t>(wide(a0Value2)) < static_cast<int64_t>(wide(pointCount));
         call.leave(v1, v1Value);
         call.leave(a0, a0Value2);

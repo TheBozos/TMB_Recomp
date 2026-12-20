@@ -2591,6 +2591,7 @@ TMB_ROUTINE(0x18d9c8, "update__15HighwayDirectorP7Vehicle", calls, none)
     {
         kGetVehicleSegment = 0x18d920, kNotifyOfOncoming = 0x18e1d0, kGetSegmentDensityMask = 0x18e4b8, kPopulateSegment = 0x18e648, kSpawn = 0x18e768, kPruneAllVehicles = 0x18e7e8, kPruneSegment = 0x18e890, kMathfRandf = 0x1dc1d0, kSegment = 0x18da0c, kPrunedBehind = 0x18da98, kPrunedAhead = 0x18dad8, kNotified = 0x18daf8, kMasked = 0x18db3c, kPopulated = 0x18db7c, kCredited = 0x18db94, kSpawned = 0x18dc60, kPruneBehind = 0x18da90, kPruneAhead = 0x18dad0, kMask = 0x18db28, kNextLane = 0x18dbf8, kCreditKept = 0x18dbf0, kCreditSpent = 0x18dbe8
     };
+    uint32_t self = call.reg(s1); // what s1 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
     switch (call.from)
@@ -2631,6 +2632,7 @@ TMB_ROUTINE(0x18d9c8, "update__15HighwayDirectorP7Vehicle", calls, none)
     call.open64(0xb0, {{fp, 0x80}, {s1, 0x10}, {s7, 0x70}, {s5, 0x50}, {s4, 0x40}, {ra, 0x90}, {s6, 0x60}, {s3, 0x30}, {s2, 0x20}, {s0, 0}});
     call.move(fp, a1);
     call.move(s1, a0);
+    self = call.reg(s1);
     call.leave(s7, 0);
     as<HighwayDirectorUpdateFrame>(call.sp())->savedF21 = f[21];
     as<HighwayDirectorUpdateFrame>(call.sp())->savedF20 = f[20];
@@ -2638,7 +2640,7 @@ TMB_ROUTINE(0x18d9c8, "update__15HighwayDirectorP7Vehicle", calls, none)
 segment:
     {
         v0Value = call.reg64(v0);
-        const uint32_t numSegments = as<HighwayDirector>(call.reg(s1))->numSegments;
+        const uint32_t numSegments = as<HighwayDirector>(self)->numSegments;
         a1Value = static_cast<uint32_t>(v0Value) + 1;
         a0Value = static_cast<uint32_t>(v0Value) - 0x1;
         v1Value = static_cast<int64_t>(v0Value) < 1;
@@ -2702,7 +2704,7 @@ prunedBehind:
         if (call.checkpoint(32, kPruneBehind)) return;
         goto pruneBehind;
     }
-    call.leave(a2, as<HighwayDirector>(call.reg(s1))->numSegments);
+    call.leave(a2, as<HighwayDirector>(self)->numSegments);
     goto ahead;
 noneBehind:
     call.leave(s3, call.reg(s4) + 2);
@@ -2725,7 +2727,7 @@ pruneAhead:
 prunedAhead:
     {
         const uint32_t s0Value2 = call.reg(s0) + 1;
-        const uint32_t numSegments2 = as<HighwayDirector>(call.reg(s1))->numSegments;
+        const uint32_t numSegments2 = as<HighwayDirector>(self)->numSegments;
         v0Value5 = static_cast<int64_t>(wide(s0Value2)) < static_cast<int64_t>(wide(numSegments2));
         call.leave(v0, v0Value5);
         call.leave(a1, s0Value2);
@@ -2742,7 +2744,7 @@ notify:
     if (call.callGuest(8, kNotifyOfOncoming, kNotified)) return;
 notified:
     {
-        const uint32_t numSegments3 = as<HighwayDirector>(call.reg(s1))->numSegments;
+        const uint32_t numSegments3 = as<HighwayDirector>(self)->numSegments;
         f[20] = 0x3f000000u;
         const uint32_t v0Value6 = numSegments3 - 0x1;
         v0Value7 = static_cast<int64_t>(call.reg64(s5)) < static_cast<int64_t>(wide(v0Value6));
@@ -2758,7 +2760,7 @@ masks:
     call.move(s0, s7);
     if (call.reg64(s6) != 0)
         goto segmentChanged;
-    f[12] = as<HighwayDirector>(call.reg(s1))->density;
+    f[12] = as<HighwayDirector>(self)->density;
 mask:
     call.move(a1, s0);
     call.move(a0, s1);
@@ -2770,12 +2772,12 @@ masked:
     call.leave(v0, static_cast<int64_t>(call.reg64(s5)) < static_cast<int64_t>(call.reg64(s0)));
     if (call.reg64(v0) == 0)
     {
-        f[12] = as<HighwayDirector>(call.reg(s1))->density;
+        f[12] = as<HighwayDirector>(self)->density;
         if (call.checkpoint(32, kMask)) return;
         goto mask;
     }
 segmentChanged:
-    call.leave(v0, as<HighwayDirector>(call.reg(s1))->carSpawns[0].segment);
+    call.leave(v0, as<HighwayDirector>(self)->carSpawns[0].segment);
     {
         const bool c = call.reg64(s4) == call.reg64(v0);
         call.leave(v0, call.reg(s4) - call.reg(v0));
@@ -2785,11 +2787,11 @@ segmentChanged:
     call.leave(a1, call.reg(s4) + call.reg(v0));
     if (static_cast<int64_t>(call.reg64(a1)) < 0)
     {
-        as<HighwayDirector>(call.reg(s1))->carSpawns[0].spawnClock = 0;
+        as<HighwayDirector>(self)->carSpawns[0].spawnClock = 0;
         goto newSegment;
     }
     {
-        const uint32_t numSegments4 = as<HighwayDirector>(call.reg(s1))->numSegments;
+        const uint32_t numSegments4 = as<HighwayDirector>(self)->numSegments;
         v0Value8 = static_cast<int64_t>(call.reg64(a1)) < static_cast<int64_t>(wide(numSegments4));
         const uint64_t s3Value2 = call.reg64(s3);
         call.leave(v0, v0Value8);
@@ -2800,18 +2802,18 @@ segmentChanged:
     call.move(a0, s1);
     if (call.callGuest(8, kPopulateSegment, kPopulated)) return;
 populated:
-    as<HighwayDirector>(call.reg(s1))->carSpawns[0].spawnClock = 0;
+    as<HighwayDirector>(self)->carSpawns[0].spawnClock = 0;
 newSegment:
-    as<HighwayDirector>(call.reg(s1))->carSpawns[0].segment = call.reg(s4);
+    as<HighwayDirector>(self)->carSpawns[0].segment = call.reg(s4);
     call.leave(at, 0x3f800000); // 1.0f
     f[13] = 0x3f800000u;
-    f[12] = as<HighwayDirector>(call.reg(s1))->carSpawns[0].spawnClock;
+    f[12] = as<HighwayDirector>(self)->carSpawns[0].spawnClock;
     if (call.callGuest(8, kMathfRandf, kCredited)) return;
 credited:
-    as<HighwayDirector>(call.reg(s1))->carSpawns[0].spawnCredit = f[0];
+    as<HighwayDirector>(self)->carSpawns[0].spawnCredit = f[0];
     goto done;
 sameSegment:
-    f[1] = as<HighwayDirector>(call.reg(s1))->carSpawns[0].spawnClock;
+    f[1] = as<HighwayDirector>(self)->carSpawns[0].spawnClock;
     if (static_cast<int64_t>(call.reg64(s7)) <= 0)
         goto tick;
     call.leave(at, 0x42680000); // 58.0f
@@ -2820,8 +2822,8 @@ sameSegment:
     call.leave(s2, 0);
     if (!bozo::fcond(ctx))
         goto tick;
-    call.leave(v0, as<HighwayDirector>(call.reg(s1))->rowsPerSegment);
-    call.leave(a0, as<HighwayDirector>(call.reg(s1))->highway);
+    call.leave(v0, as<HighwayDirector>(self)->rowsPerSegment);
+    call.leave(a0, as<HighwayDirector>(self)->highway);
     call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(s7), call.reg(v0)));
     {
         f[21] = 0x3f800000u;
@@ -2839,10 +2841,10 @@ sameSegment:
     }
     goto lane;
 creditSpent:
-    call.leave(a0, as<HighwayDirector>(call.reg(s1))->highway);
+    call.leave(a0, as<HighwayDirector>(self)->highway);
     f[0] = bozo::fsub(ctx, f[0], f[20]);
 creditKept:
-    as<HighwayDirector>(call.reg(s1))->carSpawns[0].spawnCredit = f[0];
+    as<HighwayDirector>(self)->carSpawns[0].spawnCredit = f[0];
     call.leave(s2, call.reg(s2) + 1);
 nextLane:
     call.leave(s0, call.reg(s0) + 0x10);
@@ -2865,11 +2867,11 @@ lane:
         if (call.checkpoint(32, kNextLane)) return;
         goto nextLane;
     }
-    f[0] = as<HighwayDirector>(call.reg(s1))->carSpawns[0].spawnCredit;
-    f[1] = as<HighwayDirector>(call.reg(s1))->density;
+    f[0] = as<HighwayDirector>(self)->carSpawns[0].spawnCredit;
+    f[1] = as<HighwayDirector>(self)->density;
     call.leave(v0, as<Waypoint>(call.reg(s0))->occupants);
     f[0] = bozo::fadd(ctx, f[0], f[1]);
-    as<HighwayDirector>(call.reg(s1))->carSpawns[0].spawnCredit = f[0];
+    as<HighwayDirector>(self)->carSpawns[0].spawnCredit = f[0];
     if (call.reg64(v0) == 0)
         goto credit;
     f[0] = bozo::fsub(ctx, f[0], f[21]);
@@ -2891,18 +2893,18 @@ credit:
 spawned:
     if (call.reg64(v0) != 0)
     {
-        f[0] = as<HighwayDirector>(call.reg(s1))->carSpawns[0].spawnCredit;
+        f[0] = as<HighwayDirector>(self)->carSpawns[0].spawnCredit;
         if (call.checkpoint(32, kCreditSpent)) return;
         goto creditSpent;
     }
 clockReset:
-    as<HighwayDirector>(call.reg(s1))->carSpawns[0].spawnClock = 0;
+    as<HighwayDirector>(self)->carSpawns[0].spawnClock = 0;
     goto done;
 tick:
     call.leave(at, 0x3f800000); // 1.0f
     f[0] = 0x3f800000u;
     f[0] = bozo::fadd(ctx, f[1], f[0]);
-    as<HighwayDirector>(call.reg(s1))->carSpawns[0].spawnClock = f[0];
+    as<HighwayDirector>(self)->carSpawns[0].spawnClock = f[0];
 done:
     call.leave64(ra, as<HighwayDirectorUpdateFrame>(call.sp())->savedRa);
     call.leave64(fp, as<HighwayDirectorUpdateFrame>(call.sp())->savedFp);
@@ -2965,6 +2967,7 @@ TMB_ROUTINE(0x18dcc0, "update__15HighwayDirectorP7VehicleT1", calls, none)
     {
         kGetVehicleSegment = 0x18d920, kNotifyOfOncoming = 0x18e1d0, kGetSegmentDensityMask = 0x18e4b8, kPopulateSegment = 0x18e648, kSpawn = 0x18e768, kPruneAllVehicles = 0x18e7e8, kPruneSegment = 0x18e890, kMathfRandf = 0x1dc1d0, kMemset = 0x21d0b8, kSegment = 0x18dd04, kSegment2 = 0x18dd14, kPrunedAll = 0x18dd70, kPrunedBehind = 0x18ddb0, kPrunedBetween = 0x18de08, kPrunedAhead = 0x18de38, kNotified = 0x18de58, kNotified2 = 0x18de68, kMasksCleared = 0x18de78, kMasked = 0x18def0, kPopulated = 0x18dfe4, kCredited = 0x18e01c, kSpawned = 0x18e12c, kPruneBehind = 0x18dda8, kPruneBetween = 0x18de00, kPruneAhead = 0x18de30, kMask = 0x18ded8, kCarMask = 0x18de80, kLane = 0x18e0c0, kCar = 0x18df70
     };
+    uint32_t self = call.reg(s3); // what s3 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
     switch (call.from)
@@ -3017,6 +3020,7 @@ TMB_ROUTINE(0x18dcc0, "update__15HighwayDirectorP7VehicleT1", calls, none)
     call.open64(0xe0, {{s6, 0x90}, {s3, 0x60}, {s7, 0xa0}, {ra, 0xc0}, {fp, 0xb0}, {s5, 0x80}, {s4, 0x70}, {s2, 0x50}, {s1, 0x40}, {s0, 0x30}});
     call.move(s6, a1);
     call.move(s3, a0);
+    self = call.reg(s3);
     call.move(s7, a2);
     as<HighwayDirectorUpdate2Frame>(call.sp())->savedF21 = f[21];
     as<HighwayDirectorUpdate2Frame>(call.sp())->savedF20 = f[20];
@@ -3051,7 +3055,7 @@ checkFirst:
         goto checkSecond;
     }
     {
-        const uint32_t numSegments = as<HighwayDirector>(call.reg(s3))->numSegments;
+        const uint32_t numSegments = as<HighwayDirector>(self)->numSegments;
         v0Value3 = static_cast<int64_t>(wide(numSegments)) < static_cast<int64_t>(call.reg64(a0));
         const uint32_t car2Segment = as<HighwayDirectorUpdate2Frame>(call.sp())->car2Segment;
         call.leave(v0, v0Value3);
@@ -3063,7 +3067,7 @@ checkSecond:
     if (static_cast<int64_t>(call.reg64(a0)) < 0)
         goto offHighway;
     {
-        const uint32_t numSegments2 = as<HighwayDirector>(call.reg(s3))->numSegments;
+        const uint32_t numSegments2 = as<HighwayDirector>(self)->numSegments;
         v0Value4 = static_cast<int64_t>(wide(numSegments2)) < static_cast<int64_t>(call.reg64(a0));
         const uint32_t s1Value = call.reg(a1) - 0x2;
         call.leave(v0, v0Value4);
@@ -3086,8 +3090,8 @@ prune:
     {
         const uint32_t s5Value = call.reg(v1) + 2;
         const uint32_t s2Value = call.reg(v1) - 0x2;
-        const uint32_t lastSegmentBase4 = call.reg(s3) + 0xc;
-        const uint32_t clockBase3 = call.reg(s3) + 0x10;
+        const uint32_t lastSegmentBase4 = self + 0xc;
+        const uint32_t clockBase3 = self + 0x10;
         as<HighwayDirectorUpdate2Frame>(call.sp())->lastSegmentBase = lastSegmentBase4;
         const uint32_t s4Value = call.reg(a1) + 2;
         as<HighwayDirectorUpdate2Frame>(call.sp())->clockBase = clockBase3;
@@ -3122,8 +3126,8 @@ prunedBehind:
 noneBehind:
     {
         const uint32_t s4Value2 = call.reg(a1) + 2;
-        const uint32_t clockBase2 = call.reg(s3) + 0x10;
-        const uint32_t lastSegmentBase3 = call.reg(s3) + 0xc;
+        const uint32_t clockBase2 = self + 0x10;
+        const uint32_t lastSegmentBase3 = self + 0xc;
         as<HighwayDirectorUpdate2Frame>(call.sp())->clockBase = clockBase2;
         as<HighwayDirectorUpdate2Frame>(call.sp())->lastSegmentBase = lastSegmentBase3;
         const uint32_t s5Value2 = call.reg(v1) + 2;
@@ -3140,7 +3144,7 @@ between:
     call.leave(v0, static_cast<int64_t>(call.reg64(s0)) < static_cast<int64_t>(call.reg64(s2)));
     if (call.reg64(v0) == 0)
     {
-        call.leave(v0, as<HighwayDirector>(call.reg(s3))->numSegments);
+        call.leave(v0, as<HighwayDirector>(self)->numSegments);
         goto ahead;
     }
     call.move(a1, s0);
@@ -3160,7 +3164,7 @@ prunedBetween:
         if (call.checkpoint(32, kPruneBetween)) return;
         goto pruneBetween;
     }
-    call.leave(v0, as<HighwayDirector>(call.reg(s3))->numSegments);
+    call.leave(v0, as<HighwayDirector>(self)->numSegments);
 ahead:
     {
         const uint64_t s5Value3 = call.reg64(s5);
@@ -3179,7 +3183,7 @@ pruneAhead:
 prunedAhead:
     {
         const uint32_t s0Value4 = call.reg(s0) + 1;
-        const uint32_t numSegments3 = as<HighwayDirector>(call.reg(s3))->numSegments;
+        const uint32_t numSegments3 = as<HighwayDirector>(self)->numSegments;
         v0Value10 = static_cast<int64_t>(wide(s0Value4)) < static_cast<int64_t>(wide(numSegments3));
         call.leave(v0, v0Value10);
         call.leave(a1, s0Value4);
@@ -3211,7 +3215,7 @@ masksCleared:
     }
 carMask:
     {
-        const uint32_t numSegments4 = as<HighwayDirector>(call.reg(s3))->numSegments;
+        const uint32_t numSegments4 = as<HighwayDirector>(self)->numSegments;
         const uint32_t v0Value11 = call.sp() + call.reg(s4);
         f[20] = 0x3f000000u;
         const uint32_t a0Value = call.read<uint32_t>(v0Value11);
@@ -3249,7 +3253,7 @@ masks:
     if (wide(v0Value13) != 0)
         goto noMask;
 mask:
-    f[12] = as<HighwayDirector>(call.reg(s3))->density;
+    f[12] = as<HighwayDirector>(self)->density;
     call.move(a1, s0);
     call.move(a0, s3);
     call.leave(s0, call.reg(s0) + 1);
@@ -3311,7 +3315,7 @@ secondAhead:
     }
 cars:
     {
-        const uint32_t creditBase2 = call.reg(s3) + 0x14;
+        const uint32_t creditBase2 = self + 0x14;
         f[21] = 0x3f800000u;
         as<HighwayDirectorUpdate2Frame>(call.sp())->creditBase = creditBase2;
         const uint32_t lastSegmentBase = as<HighwayDirectorUpdate2Frame>(call.sp())->lastSegmentBase;
@@ -3348,7 +3352,7 @@ car:
     if (static_cast<int64_t>(wide(a1Value3)) < 0)
         goto newSegment;
     {
-        const uint32_t numSegments5 = as<HighwayDirector>(call.reg(s3))->numSegments;
+        const uint32_t numSegments5 = as<HighwayDirector>(self)->numSegments;
         v0Value19 = static_cast<int64_t>(call.reg64(a1)) < static_cast<int64_t>(wide(numSegments5));
     }
     {
@@ -3463,8 +3467,8 @@ spawnCheck:
     call.leave(s2, 0);
     if (!bozo::fcond(ctx))
         goto tick;
-    call.leave(v0, as<HighwayDirector>(call.reg(s3))->rowsPerSegment);
-    call.leave(a2, as<HighwayDirector>(call.reg(s3))->highway);
+    call.leave(v0, as<HighwayDirector>(self)->rowsPerSegment);
+    call.leave(a2, as<HighwayDirector>(self)->highway);
     call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(a0), call.reg(v0)));
     // type: a2 Highway
     call.leave(v1, as<Highway>(call.reg(a2))->lanes);
@@ -3494,7 +3498,7 @@ lane:
         goto nextLane;
     }
     call.leave(v0, as<HighwayDirectorUpdate2Frame>(call.sp())->creditBase);
-    f[0] = as<HighwayDirector>(call.reg(s3))->density;
+    f[0] = as<HighwayDirector>(self)->density;
     ctx->lo = call.reg64(v0);
     call.leave64(s0, bozo::madd(ctx->hi, ctx->lo, call.reg(s5), call.reg(s7)));
     call.leave(v0, as<Waypoint>(call.reg(s1))->occupants);
@@ -3523,7 +3527,7 @@ spawned:
         goto clockReset;
     // type: s0 HighwayCarSpawn 0x8
     f[0] = as<HighwayCarSpawn>(call.reg(s0) - 0x8)->spawnCredit;
-    call.leave(a2, as<HighwayDirector>(call.reg(s3))->highway);
+    call.leave(a2, as<HighwayDirector>(self)->highway);
     f[0] = bozo::fsub(ctx, f[0], f[20]);
     as<HighwayCarSpawn>(call.reg(s0) - 0x8)->spawnCredit = f[0];
 nextLaneLoaded:

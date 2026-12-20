@@ -159,6 +159,7 @@ TMB_ROUTINE(0x142d98, "DispatchHit__12InteractivesP8_fvectoriii", calls, none)
     {
         kBlimpTakeHit = 0x10ed38, kFinalBossTakeHit = 0x111a70, kDestructibleTakeHit = 0x121bd0, kEnvHeliTakeHit = 0x12a020, kFodderTakeHit = 0x12ba78, kIsInteractiveAVehicle = 0x133e00, kGasTankTakeHit = 0x136378, kHelicopterTakeHit = 0x1390c0, kJunkJetTakeHit = 0x143588, kLoopTankTakeHit = 0x152058, kVehicleTakeHit = 0x1ad208, kAfterIsInteractiveAVehicle1 = 0x142dd8, kAfterVehicleTakeHit = 0x142e78, kAfterFodderTakeHit = 0x142e94, kAfterIsInteractiveAVehicle2 = 0x142edc, kAfterHelicopterTakeHit = 0x142f18, kAfterIsInteractiveAVehicle3 = 0x142f30, kAfterEnvHeliTakeHit = 0x142f6c, kAfterIsInteractiveAVehicle4 = 0x142f84, kAfterJunkJetTakeHit = 0x142fc0, kAfterIsInteractiveAVehicle5 = 0x142fd8, kAfterBlimpTakeHit = 0x143014, kAfterDestructibleTakeHit = 0x143030, kAfterIsInteractiveAVehicle6 = 0x143048, kAfterGasTankTakeHit = 0x143084, kAfterIsInteractiveAVehicle7 = 0x14309c, kAfterLoopTankTakeHit = 0x1430b4, kAfterFinalBossTakeHit = 0x1430d0, kAfterVirtualHit = 0x142ec4
     };
+    uint32_t self = call.reg(s4); // what s4 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
     switch (call.from)
@@ -206,6 +207,7 @@ TMB_ROUTINE(0x142d98, "DispatchHit__12InteractivesP8_fvectoriii", calls, none)
     }
     call.open64(0x80, {{s4, 0x60}, {s3, 0x50}, {s2, 0x40}, {s0, 0x20}, {s1, 0x30}, {ra, 0x70}});
     call.move(s4, a0);
+    self = call.reg(s4);
     call.move(s3, a1);
     call.move(s2, a2);
     call.move(s0, a3);
@@ -249,7 +251,7 @@ checkIndex:
     if (static_cast<int64_t>(call.reg64(s1)) <= 0)
         goto done;
     {
-        const uint32_t shellInteractives = element<&GameData::shellInteractives>(call.reg(s4) + 0x4000);
+        const uint32_t shellInteractives = element<&GameData::shellInteractives>(self + 0x4000);
         v0Value4 = static_cast<int64_t>(call.reg64(s1)) < static_cast<int64_t>(wide(shellInteractives));
     }
     {
@@ -259,7 +261,7 @@ checkIndex:
             goto done;
     }
     {
-        const uint32_t v1Value2 = call.reg(s4) + call.reg(v0);
+        const uint32_t v1Value2 = self + call.reg(v0);
         const uint32_t shellInteractives2 = element<&GameData::shellInteractives>(v1Value2 + 0x2000);
         const uint32_t shellInteractives3 = element<&GameData::shellInteractives>(v1Value2);
         const uint32_t v1Value3 = shellInteractives2 - 0x1;

@@ -732,6 +732,7 @@ TMB_ROUTINE(0x137c58, "Update__5CableP10Helicopter", calls, none)
         kChanged = 0x137d54,
     };
     constexpr uint32_t kOffset = 0x4e56c0; // the cable's offset from the helicopter, 16 bytes
+    uint32_t helicopter2Saved = call.reg(s0); // what s0 holds (a resume re-enters here)
     uint32_t self = call.reg(s1); // what s1 holds (a resume re-enters here)
     auto *ctx = call.ctx;
     const auto cs = [&] { return call.read<uint32_t>(as<Helicopter>(self - 0xe8)->cablePickupRecord + 8); };
@@ -764,6 +765,7 @@ TMB_ROUTINE(0x137c58, "Update__5CableP10Helicopter", calls, none)
             call.leave(a0, drawMe);
             call.leave64(a2, offsetHigh);
             call.leave64(s0, helicopter2);
+            helicopter2Saved = call.reg(s0);
         }
         if (wide(drawMe) == 0)
         {
@@ -772,7 +774,7 @@ TMB_ROUTINE(0x137c58, "Update__5CableP10Helicopter", calls, none)
             call.close64(0x40, {{ra, 0x30}, {s1, 0x20}, {s0, 0x10}});
             return;
         }
-        call.leave(a0, as<Helicopter>(call.reg(s0))->model + 0x20);
+        call.leave(a0, as<Helicopter>(helicopter2Saved)->model + 0x20);
         call.leave(a1, call.sp());
         call.leave(a2, call.sp());
         if (call.callGuest(8, kMulTransVec, kTransformed))
@@ -784,7 +786,7 @@ TMB_ROUTINE(0x137c58, "Update__5CableP10Helicopter", calls, none)
             const uint32_t pickupSlot2 = as<Helicopter>(self - 0xe8)->cablePickupRecord;
             // type: pickupSlot2 PickupSlot
             const uint32_t a2Value2 = call.sp();
-            const uint32_t a1Value2 = as<Helicopter>(call.reg(s0))->model + 0x10;
+            const uint32_t a1Value2 = as<Helicopter>(helicopter2Saved)->model + 0x10;
             const uint32_t a0Value2 = as<PickupSlot>(pickupSlot2)->cs + 0x10;
             call.leave(v0, pickupSlot2);
             call.leave(a0, a0Value2);
@@ -802,7 +804,7 @@ TMB_ROUTINE(0x137c58, "Update__5CableP10Helicopter", calls, none)
         [[fallthrough]];
     case kReparented:
     {
-        const uint32_t heli = call.reg(s0);
+        const uint32_t heli = helicopter2Saved;
         const int32_t frames = std::bit_cast<int32_t>(as<Helicopter>(heli)->attackTimer);
         call.leave(v1, frames < 301 ? 1 : 0);
         call.leave(v0, frames + 1);
@@ -1985,6 +1987,7 @@ TMB_ROUTINE(0x1382a0, "Update__10Helicopter", calls, none)
     {
         kUpdatePart = 0x137c58, kFigureOutState = 0x1387a8, kUpdateRot = 0x138828, kUpdateTrans = 0x138980, kGetClosestPlayer = 0x138eb8, kGetNextAttractPt = 0x138fa0, kRegen = 0x139390, kGetHeading = 0x1394f8, kUpdateHelicopterSound = 0x178848, kBoundFAngle = 0x1bffc8, kMathfRotMatrixRPH = 0x1db230, kMathfManhatDist2D = 0x1dbbf0, kMathfRotationFromPointToPoint = 0x1dbd58, kSmoothEasyInTC = 0x1ee778, kSmoothEasyInAngleTC = 0x1ee828, kTimerGetUpdateRate = 0x1f6a40, kRated = 0x1382c0, kTargeted = 0x1382f4, kStated = 0x1382fc, kHeading = 0x13835c, kHeadingBounded = 0x138378, kTurnRateEased = 0x138398, kYawEased = 0x1383b4, kRotated = 0x1383c8, kMoved = 0x1383d0, kPointDistance = 0x1383e0, kNextPoint = 0x138408, kPitchEasedNear = 0x138478, kPitchEasedFar = 0x1384d0, kPitchEasedTurning = 0x138508, kPitchEasedCruise = 0x138528, kSpeedEased = 0x138550, kXEased = 0x13858c, kYEased = 0x1385a8, kFacing = 0x1385f0, kErrorBounded = 0x138624, kAttackTurnRateEased = 0x138670, kAttackYawEased = 0x13868c, kAttackPitchEased = 0x1386a8, kAttackRotated = 0x1386bc, kAttackPitchOnly = 0x1386dc, kAttackMatrix = 0x1386f0, kAttackMoved = 0x138720, kLeaveMoved = 0x138730, kRegenerated = 0x138758, kPartUpdated = 0x138774, kSounded = 0x13878c
     };
+    uint32_t self = call.reg(s0); // what s0 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
     [[maybe_unused]] uint8_t *const rdram = call.ram;
@@ -2061,6 +2064,7 @@ TMB_ROUTINE(0x1382a0, "Update__10Helicopter", calls, none)
     call.open64(0x60, {{s0, 0x20}, {ra, 0x40}, {s1, 0x30}});
     as<HelicopterUpdateFrame>(call.sp())->savedF21 = f[21];
     call.move(s0, a0);
+    self = call.reg(s0);
     as<HelicopterUpdateFrame>(call.sp())->savedF20 = f[20];
     if (call.callGuest(8, kTimerGetUpdateRate, kRated)) return;
 rated:
@@ -2073,7 +2077,7 @@ rated:
     }
 divide:
     bozo::div(ctx->hi, ctx->lo, call.reg(v1), call.reg(v0));
-    call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(as<Helicopter>(call.reg(s0))->kind)));
+    call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(as<Helicopter>(self)->kind)));
     call.leave64(v1, ctx->lo);
     f[21] = call.reg(v1);
     f[21] = bozo::ps2f::fromInt(f[21]);
@@ -2085,12 +2089,12 @@ targeted:
     call.move(a0, s0);
     if (call.callGuest(8, kFigureOutState, kStated)) return;
 stated:
-    call.leave(v0, as<Helicopter>(call.reg(s0))->currentPoint);
+    call.leave(v0, as<Helicopter>(self)->currentPoint);
     call.leave(a0, 0x30);
-    call.leave(v1, as<Helicopter>(call.reg(s0))->points);
+    call.leave(v1, as<Helicopter>(self)->points);
     call.leave(a1, 1);
     call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(v0), 0x30u));
-    call.leave64(a3, static_cast<uint64_t>(static_cast<int8_t>(as<Helicopter>(call.reg(s0))->state)));
+    call.leave64(a3, static_cast<uint64_t>(static_cast<int8_t>(as<Helicopter>(self)->state)));
     call.leave(s1, call.reg(v1) + call.reg(v0));
     if (call.reg64(a3) == 1ull)
         goto attack;
@@ -2103,15 +2107,15 @@ stated:
     }
     if (call.reg64(a3) == 0)
     {
-        call.leave(a1, as<Helicopter>(call.reg(s0))->model);
+        call.leave(a1, as<Helicopter>(self)->model);
         goto followPoints;
     }
-    call.leave64(v1, static_cast<uint64_t>(static_cast<int8_t>(as<Helicopter>(call.reg(s0))->kind)));
+    call.leave64(v1, static_cast<uint64_t>(static_cast<int8_t>(as<Helicopter>(self)->kind)));
     goto kindCheckLoaded;
 stateAbove1:
     if (call.reg64(a3) == call.reg64(v0))
         goto leave;
-    call.leave64(v1, static_cast<uint64_t>(static_cast<int8_t>(as<Helicopter>(call.reg(s0))->kind)));
+    call.leave64(v1, static_cast<uint64_t>(static_cast<int8_t>(as<Helicopter>(self)->kind)));
     goto kindCheckLoaded;
 followPoints:
     call.move(a0, s0);
@@ -2121,7 +2125,7 @@ followPoints:
     if (call.callGuest(8, kGetHeading, kHeading)) return;
 heading:
     {
-        const uint32_t model = as<Helicopter>(call.reg(s0))->model;
+        const uint32_t model = as<Helicopter>(self)->model;
         f[20] = f[0];
         const uint32_t a0Value = call.sp() + offsetof(HelicopterUpdateFrame, headingError);
         f[0] = as<HierCsPool>(model)->yaw;
@@ -2134,23 +2138,23 @@ heading:
 headingBounded:
     f[0] = as<HelicopterUpdateFrame>(call.sp())->headingError;
     f[15] = f[21];
-    f[12] = as<Helicopter>(call.reg(s0))->turnRate;
+    f[12] = as<Helicopter>(self)->turnRate;
     f[0] = f[0] & 0x7FFFFFFFu;
     f[13] = call.read<uint32_t>(0x4f7fb4); // 0.03f
     f[14] = call.read<uint32_t>(0x4f7fb8); // 0.008f
     as<HelicopterUpdateFrame>(call.sp())->headingError = f[0];
     if (call.callGuest(8, kSmoothEasyInTC, kTurnRateEased)) return;
 turnRateEased:
-    call.leave(v0, as<Helicopter>(call.reg(s0))->model);
+    call.leave(v0, as<Helicopter>(self)->model);
     f[14] = f[0];
-    as<Helicopter>(call.reg(s0))->turnRate = f[0];
+    as<Helicopter>(self)->turnRate = f[0];
     f[13] = f[20];
     f[15] = f[21];
     f[12] = as<HierCsPool>(call.reg(v0))->yaw;
     if (call.callGuest(8, kSmoothEasyInAngleTC, kYawEased)) return;
 yawEased:
     {
-        const uint32_t model2 = as<Helicopter>(call.reg(s0))->model;
+        const uint32_t model2 = as<Helicopter>(self)->model;
         f[12] = f[20];
         const uint64_t s0Value = call.reg64(s0);
         as<HierCsPool>(model2)->yaw = f[0];
@@ -2163,7 +2167,7 @@ rotated:
     if (call.callGuest(8, kUpdateTrans, kMoved)) return;
 moved:
     {
-        const uint32_t model3 = as<Helicopter>(call.reg(s0))->model;
+        const uint32_t model3 = as<Helicopter>(self)->model;
         const uint64_t s1Value = call.reg64(s1);
         const uint32_t a0Value2 = model3 + 0x10;
         call.leave(a0, a0Value2);
@@ -2180,7 +2184,7 @@ pointDistance:
     call.move(a0, s0);
     if (call.callGuest(8, kGetNextAttractPt, kNextPoint)) return;
 nextPoint:
-    as<Helicopter>(call.reg(s0))->turnRate = f[21];
+    as<Helicopter>(self)->turnRate = f[21];
     goto checkError;
 notAtPoint:
     call.leave(at, 0x437a0000); // 250.0f
@@ -2193,13 +2197,13 @@ notAtPoint:
     bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
     if (!bozo::fcond(ctx))
     {
-        call.leave(v0, as<Helicopter>(call.reg(s0))->model);
+        call.leave(v0, as<Helicopter>(self)->model);
         goto pitchForward;
     }
-    call.leave(v0, as<Helicopter>(call.reg(s0))->tooLow);
+    call.leave(v0, as<Helicopter>(self)->tooLow);
     {
         const bool c = call.reg64(v0) != 0;
-        call.leave(v0, as<Helicopter>(call.reg(s0))->model);
+        call.leave(v0, as<Helicopter>(self)->model);
         if (c)
             goto pitchForward;
     }
@@ -2217,9 +2221,9 @@ easePitchNear:
      if (call.callGuest(8, kSmoothEasyInTC, kPitchEasedNear)) return;
 pitchEasedNear:
     {
-        const uint32_t model4 = as<Helicopter>(call.reg(s0))->model;
+        const uint32_t model4 = as<Helicopter>(self)->model;
         as<HierCsPool>(model4)->pitch = f[0];
-        tooLow = as<Helicopter>(call.reg(s0))->tooLow;
+        tooLow = as<Helicopter>(self)->tooLow;
         f[1] = as<HelicopterUpdateFrame>(call.sp())->headingError;
         call.leave(v0, tooLow);
     }
@@ -2228,17 +2232,17 @@ pitchEasedNear:
     f[13] = call.read<uint32_t>(0x4f7fd4); // 1.22222f
     f[14] = call.read<uint32_t>(0x4f7fd8); // 0.02f
     f[15] = call.read<uint32_t>(0x4f7fdc); // 0.0001f
-    f[12] = as<Helicopter>(call.reg(s0))->speed;
+    f[12] = as<Helicopter>(self)->speed;
     goto easeSpeed;
 far:
     f[0] = call.read<uint32_t>(0x4f7fe0); // 0.523599f
     bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
-    call.leave(v0, as<Helicopter>(call.reg(s0))->tooLow);
+    call.leave(v0, as<Helicopter>(self)->tooLow);
     if (!bozo::fcond(ctx))
         goto smallError;
     {
         const bool c = call.reg64(v0) != 0;
-        call.leave(v0, as<Helicopter>(call.reg(s0))->model);
+        call.leave(v0, as<Helicopter>(self)->model);
         if (c)
             goto pitchBack;
     }
@@ -2248,17 +2252,17 @@ far:
     f[12] = as<HierCsPool>(call.reg(v0))->pitch;
     if (call.callGuest(8, kSmoothEasyInTC, kPitchEasedFar)) return;
 pitchEasedFar:
-    call.leave(v0, as<Helicopter>(call.reg(s0))->model);
+    call.leave(v0, as<Helicopter>(self)->model);
     f[15] = f[21];
     f[13] = call.read<uint32_t>(0x4f7fec); // 1.22222f
     as<HierCsPool>(call.reg(v0))->pitch = f[0];
     f[14] = call.read<uint32_t>(0x4f7ff0); // 0.02f
-    f[12] = as<Helicopter>(call.reg(s0))->speed;
+    f[12] = as<Helicopter>(self)->speed;
     goto easeSpeed;
 smallError:
     {
         const bool c = call.reg64(v0) == 0;
-        call.leave(v0, as<Helicopter>(call.reg(s0))->model);
+        call.leave(v0, as<Helicopter>(self)->model);
         if (c)
             goto cruise;
     }
@@ -2269,7 +2273,7 @@ pitchBack:
     f[12] = as<HierCsPool>(call.reg(v0))->pitch;
     if (call.callGuest(8, kSmoothEasyInTC, kPitchEasedTurning)) return;
 pitchEasedTurning:
-    call.leave(v0, as<Helicopter>(call.reg(s0))->model);
+    call.leave(v0, as<Helicopter>(self)->model);
     as<HierCsPool>(call.reg(v0))->pitch = f[0];
     goto checkError;
 cruise:
@@ -2279,18 +2283,18 @@ cruise:
     f[12] = as<HierCsPool>(call.reg(v0))->pitch;
     if (call.callGuest(8, kSmoothEasyInTC, kPitchEasedCruise)) return;
 pitchEasedCruise:
-    call.leave(v0, as<Helicopter>(call.reg(s0))->model);
+    call.leave(v0, as<Helicopter>(self)->model);
     f[15] = f[21];
     f[1] = call.read<uint32_t>(0x4f8004); // 0.0244444f
     as<HierCsPool>(call.reg(v0))->pitch = f[0];
     f[14] = call.read<uint32_t>(0x4f8008); // 0.005f
-    f[13] = as<Helicopter>(call.reg(s0))->topSpeed;
-    f[12] = as<Helicopter>(call.reg(s0))->speed;
+    f[13] = as<Helicopter>(self)->topSpeed;
+    f[12] = as<Helicopter>(self)->speed;
     f[13] = bozo::fmul(ctx, f[13], f[1]);
 easeSpeed:
      if (call.callGuest(8, kSmoothEasyInTC, kSpeedEased)) return;
 speedEased:
-    as<Helicopter>(call.reg(s0))->speed = f[0];
+    as<Helicopter>(self)->speed = f[0];
 checkError:
     f[1] = as<HelicopterUpdateFrame>(call.sp())->headingError;
 checkErrorLoaded:
@@ -2298,49 +2302,49 @@ checkErrorLoaded:
     bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
     if (!bozo::fcond(ctx))
     {
-        call.leave64(v1, static_cast<uint64_t>(static_cast<int8_t>(as<Helicopter>(call.reg(s0))->kind)));
+        call.leave64(v1, static_cast<uint64_t>(static_cast<int8_t>(as<Helicopter>(self)->kind)));
         goto kindCheck;
     }
-    call.leave(v0, as<Helicopter>(call.reg(s0))->model);
+    call.leave(v0, as<Helicopter>(self)->model);
     f[20] = call.read<uint32_t>(0x4f8010); // 0.005f
     f[21] = call.read<uint32_t>(0x4f8014); // 0.001f
     f[12] = as<HierCsPool>(call.reg(v0))->positionX;
     f[14] = f[20];
-    f[13] = as<Helicopter>(call.reg(s0))->pathPointX;
+    f[13] = as<Helicopter>(self)->pathPointX;
     f[15] = f[21];
     if (call.callGuest(8, kSmoothEasyInTC, kXEased)) return;
 xEased:
-    call.leave(v0, as<Helicopter>(call.reg(s0))->model);
+    call.leave(v0, as<Helicopter>(self)->model);
     f[14] = f[20];
     f[15] = f[21];
     as<HierCsPool>(call.reg(v0))->positionX = f[0];
     f[12] = as<HierCsPool>(call.reg(v0))->positionY;
-    f[13] = as<Helicopter>(call.reg(s0))->pathPointY;
+    f[13] = as<Helicopter>(self)->pathPointY;
     if (call.callGuest(8, kSmoothEasyInTC, kYEased)) return;
 yEased:
-    call.leave(v0, as<Helicopter>(call.reg(s0))->model);
+    call.leave(v0, as<Helicopter>(self)->model);
     as<HierCsPool>(call.reg(v0))->positionY = f[0];
     goto regenerated;
 attack:
     {
-        const uint32_t attackTimer = as<Helicopter>(call.reg(s0))->attackTimer;
+        const uint32_t attackTimer = as<Helicopter>(self)->attackTimer;
         const uint32_t attackTimer2 = attackTimer + 1;
         v1Value = static_cast<int64_t>(wide(attackTimer2)) < 301;
-        as<Helicopter>(call.reg(s0))->attackTimer = attackTimer2;
+        as<Helicopter>(self)->attackTimer = attackTimer2;
         call.leave(v0, attackTimer2);
         call.leave(v1, v1Value);
     }
     if (wide(v1Value) != 0)
         goto face;
     f[0] = call.read<uint32_t>(0x4f8018); // 0.0001f
-    as<Helicopter>(call.reg(s0))->attackCooldown = call.reg(a3);
-    as<Helicopter>(call.reg(s0))->turnRate = f[0];
-    as<Helicopter>(call.reg(s0))->attackTimer = 0;
+    as<Helicopter>(self)->attackCooldown = call.reg(a3);
+    as<Helicopter>(self)->turnRate = f[0];
+    as<Helicopter>(self)->attackTimer = 0;
 face:
     {
-        const uint32_t model5 = as<Helicopter>(call.reg(s0))->model;
+        const uint32_t model5 = as<Helicopter>(self)->model;
         const uint64_t a0Value3 = call.reg64(sp);
-        const uint32_t targetPlayer = as<Helicopter>(call.reg(s0))->targetPlayer;
+        const uint32_t targetPlayer = as<Helicopter>(self)->targetPlayer;
         const uint32_t a1Value = model5 + 0x10;
         const uint32_t a2Value = targetPlayer + 0x1d0;
         call.leave64(a0, a0Value3);
@@ -2359,7 +2363,7 @@ facing:
     }
 pitchClamped:
     {
-        const uint32_t model6 = as<Helicopter>(call.reg(s0))->model;
+        const uint32_t model6 = as<Helicopter>(self)->model;
         const uint32_t a0Value4 = call.sp() + offsetof(HelicopterUpdateFrame, headingError);
         f[1] = as<HelicopterUpdateFrame>(call.sp())->facingYaw;
         f[0] = as<HierCsPool>(model6)->yaw;
@@ -2377,31 +2381,31 @@ errorBounded:
     as<HelicopterUpdateFrame>(call.sp())->headingError = f[0];
     if (bozo::fcond(ctx))
         goto turn;
-    f[1] = as<Helicopter>(call.reg(s0))->speed;
+    f[1] = as<Helicopter>(self)->speed;
     f[0] = call.read<uint32_t>(0x4f8024); // 0.366667f
     bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
     if (!bozo::fcond(ctx))
     {
-        call.leave(v0, as<Helicopter>(call.reg(s0))->model);
+        call.leave(v0, as<Helicopter>(self)->model);
         goto pitchOnly;
     }
 turn:
     f[20] = call.read<uint32_t>(0x4f8028); // 0.0001f
-    f[12] = as<Helicopter>(call.reg(s0))->turnRate;
+    f[12] = as<Helicopter>(self)->turnRate;
     f[13] = call.read<uint32_t>(0x4f802c); // 0.02f
     f[14] = call.read<uint32_t>(0x4f8030); // 0.003f
     f[15] = f[20];
     if (call.callGuest(8, kSmoothEasyInTC, kAttackTurnRateEased)) return;
 attackTurnRateEased:
-    as<Helicopter>(call.reg(s0))->turnRate = f[0];
+    as<Helicopter>(self)->turnRate = f[0];
     f[14] = f[0];
-    call.leave(v0, as<Helicopter>(call.reg(s0))->model);
+    call.leave(v0, as<Helicopter>(self)->model);
     f[15] = f[20];
     f[13] = as<HelicopterUpdateFrame>(call.sp())->facingYaw;
     f[12] = as<HierCsPool>(call.reg(v0))->yaw;
     if (call.callGuest(8, kSmoothEasyInAngleTC, kAttackYawEased)) return;
 attackYawEased:
-    call.leave(v0, as<Helicopter>(call.reg(s0))->model);
+    call.leave(v0, as<Helicopter>(self)->model);
     f[15] = f[20];
     f[14] = call.read<uint32_t>(0x4f8034); // 0.01f
     as<HierCsPool>(call.reg(v0))->yaw = f[0];
@@ -2410,7 +2414,7 @@ attackYawEased:
     if (call.callGuest(8, kSmoothEasyInAngleTC, kAttackPitchEased)) return;
 attackPitchEased:
     {
-        const uint32_t model7 = as<Helicopter>(call.reg(s0))->model;
+        const uint32_t model7 = as<Helicopter>(self)->model;
         const uint64_t s0Value2 = call.reg64(s0);
         as<HierCsPool>(model7)->pitch = f[0];
         f[12] = as<HelicopterUpdateFrame>(call.sp())->facingYaw;
@@ -2423,14 +2427,14 @@ attackRotated:
 pitchOnly:
     // type: v0 HierCsPool
     f[15] = call.read<uint32_t>(0x4f8038); // 0.0001f
-    as<Helicopter>(call.reg(s0))->turnRate = f[15];
+    as<Helicopter>(self)->turnRate = f[15];
     f[13] = call.read<uint32_t>(0x4f803c); // 0.0872665f
     f[14] = call.read<uint32_t>(0x4f8040); // 0.01f
     f[12] = as<HierCsPool>(call.reg(v0))->pitch;
     if (call.callGuest(8, kSmoothEasyInAngleTC, kAttackPitchOnly)) return;
 attackPitchOnly:
     {
-        const uint32_t hierCsPool = as<Helicopter>(call.reg(s0))->model;
+        const uint32_t hierCsPool = as<Helicopter>(self)->model;
         // type: hierCsPool HierCsPool
         as<HierCsPool>(hierCsPool)->pitch = f[0];
         const uint32_t a1Value2 = hierCsPool + 0x60;
@@ -2441,27 +2445,27 @@ attackPitchOnly:
     if (call.callGuest(8, kMathfRotMatrixRPH, kAttackMatrix)) return;
 attackMatrix:
     f[0] = call.read<uint32_t>(0x4f8044); // 0.015f
-    f[1] = as<Helicopter>(call.reg(s0))->speed;
+    f[1] = as<Helicopter>(self)->speed;
     f[0] = bozo::fmul(ctx, f[21], f[0]);
     f[2] = call.read<uint32_t>(0x4f8048); // 0.05f
     f[1] = bozo::fsub(ctx, f[1], f[0]);
     bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[2]));
-    as<Helicopter>(call.reg(s0))->speed = f[1];
+    as<Helicopter>(self)->speed = f[1];
     if (!bozo::fcond(ctx))
         goto slowed;
-    as<Helicopter>(call.reg(s0))->speed = f[2];
+    as<Helicopter>(self)->speed = f[2];
 slowed:
     call.move(a0, s0);
     if (call.callGuest(8, kUpdateTrans, kAttackMoved)) return;
 attackMoved:
-    call.leave64(v1, static_cast<uint64_t>(static_cast<int8_t>(as<Helicopter>(call.reg(s0))->kind)));
+    call.leave64(v1, static_cast<uint64_t>(static_cast<int8_t>(as<Helicopter>(self)->kind)));
     goto kindCheck;
 leave:
     call.move(a0, s0);
     if (call.callGuest(8, kUpdateTrans, kLeaveMoved)) return;
 leaveMoved:
     {
-        const uint32_t model8 = as<Helicopter>(call.reg(s0))->model;
+        const uint32_t model8 = as<Helicopter>(self)->model;
         f[1] = 0x44960000u;
         f[0] = as<HierCsPool>(model8)->positionZ;
         call.leave(at, 0x44960000);
@@ -2470,28 +2474,28 @@ leaveMoved:
     bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
     if (!bozo::fcond(ctx))
     {
-        call.leave64(v1, static_cast<uint64_t>(static_cast<int8_t>(as<Helicopter>(call.reg(s0))->kind)));
+        call.leave64(v1, static_cast<uint64_t>(static_cast<int8_t>(as<Helicopter>(self)->kind)));
         goto kindCheck;
     }
     call.move(a0, s0);
     if (call.callGuest(8, kRegen, kRegenerated)) return;
 regenerated:
-    call.leave64(v1, static_cast<uint64_t>(static_cast<int8_t>(as<Helicopter>(call.reg(s0))->kind)));
+    call.leave64(v1, static_cast<uint64_t>(static_cast<int8_t>(as<Helicopter>(self)->kind)));
 kindCheck:
     call.leave(v0, 2);
 kindCheckLoaded:
     if (call.reg64(v1) != call.reg64(v0))
     {
-        call.leave(a1, as<Helicopter>(call.reg(s0))->model);
+        call.leave(a1, as<Helicopter>(self)->model);
         goto sound;
     }
-    call.leave(a0, call.reg(s0) + 0xe8);
+    call.leave(a0, self + 0xe8);
     call.move(a1, s0);
     if (call.callGuest(8, kUpdatePart, kPartUpdated)) return;
 partUpdated:
-    call.leave(a1, as<Helicopter>(call.reg(s0))->model);
+    call.leave(a1, as<Helicopter>(self)->model);
 sound:
-    call.leave(a0, call.reg(s0) + 0xf4);
+    call.leave(a0, self + 0xf4);
     call.leave(a2, 0);
     call.leave(a3, 0);
     call.leave(a1, call.reg(a1) + 0x10);
@@ -2536,6 +2540,7 @@ TMB_ROUTINE(0x138980, "UpdateTrans__10Helicopter", calls, none)
     {
         kDrawInit = 0x1c1b20, kHdReparentCsGrid = 0x1c89e8, kHdHatTest = 0x1cec90, kMathfDotProduct = 0x1da710, kMathfAddVector = 0x1daef0, kMathfSubVector = 0x1daf28, kMathfScaleVector = 0x1daf60, kMathfRandf = 0x1dc1d0, kSmoothEasyInTC = 0x1ee778, kTerrainDrawLine = 0x1f4d60, kTimerGetUpdateRate = 0x1f6a40, kRated = 0x1389c0, kOffset = 0x138a04, kProgress = 0x138a10, kAheadScaled = 0x138a98, kAhead = 0x138ab0, kGround = 0x138ac0, kClimbRateEased = 0x138bf8, kClimbed = 0x138c14, kSlowed = 0x138c54, kDescentRateEased = 0x138c90, kLevelRateEased = 0x138cb0, kHeightEased = 0x138cd0, kVelocity = 0x138d30, kVelocityScaled = 0x138d40, kMoved = 0x138d54, kReparented = 0x138d5c, kOffset2 = 0x138d7c, kProgress2 = 0x138d88, kDrawReady = 0x138de8, kJitterX = 0x138e28, kJitterY = 0x138e44, kJitterZ = 0x138e5c, kLineDrawn = 0x138e78, kLine = 0x138e18
     };
+    uint32_t self = call.reg(s1); // what s1 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
     [[maybe_unused]] uint8_t *const rdram = call.ram;
@@ -2605,6 +2610,7 @@ TMB_ROUTINE(0x138980, "UpdateTrans__10Helicopter", calls, none)
         as<HelicopterUpdateTransFrame>(call.sp())->savedS4 = call.reg64(s4);
         call.leave(s0, 0x30);
         call.leave64(s1, a0Value);
+        self = call.reg(s1);
         call.leave(s3, s3Value);
     }
     if (call.callGuest(8, kTimerGetUpdateRate, kRated)) return;
@@ -2619,10 +2625,10 @@ rated:
 divide:
     bozo::div(ctx->hi, ctx->lo, call.reg(v1), call.reg(v0));
     {
-        previousPoint = as<Helicopter>(call.reg(s1))->previousPoint;
-        const uint32_t model = as<Helicopter>(call.reg(s1))->model;
+        previousPoint = as<Helicopter>(self)->previousPoint;
+        const uint32_t model = as<Helicopter>(self)->model;
         const uint32_t s2Value = call.sp() + offsetof(HelicopterUpdateTransFrame, pointOffset);
-        points = as<Helicopter>(call.reg(s1))->points;
+        points = as<Helicopter>(self)->points;
         const uint32_t a1Value = model + 0x10;
         call.leave(v0, points);
         call.leave(a0, s2Value);
@@ -2641,16 +2647,16 @@ offset:
     call.move(a1, s2);
     if (call.callGuest(8, kMathfDotProduct, kProgress)) return;
 progress:
-    f[1] = as<Helicopter>(call.reg(s1))->segmentLength;
+    f[1] = as<Helicopter>(self)->segmentLength;
     call.move(a0, sp);
-    call.leave(v1, as<Helicopter>(call.reg(s1))->previousPoint);
+    call.leave(v1, as<Helicopter>(self)->previousPoint);
     f[6] = bozo::fdiv(ctx, f[0], f[1]);
-    call.leave(v0, as<Helicopter>(call.reg(s1))->currentPoint);
-    f[12] = as<Helicopter>(call.reg(s1))->speed;
+    call.leave(v0, as<Helicopter>(self)->currentPoint);
+    f[12] = as<Helicopter>(self)->speed;
     call.leave64(a2, bozo::mult(ctx->hi, ctx->lo, call.reg(v1), call.reg(s0)));
     call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(v0), call.reg(s0)));
     {
-        const uint32_t heliPoint = as<Helicopter>(call.reg(s1))->points;
+        const uint32_t heliPoint = as<Helicopter>(self)->points;
         // type: heliPoint HeliPoint
         f[12] = bozo::fmul(ctx, f[12], f[22]);
         f[2] = 0x3f800000u;
@@ -2669,7 +2675,7 @@ progress:
         f[4] = as<HeliPoint>(heliPoint4)->z;
         f[3] = bozo::fmul(ctx, f[6], f[3]);
         f[1] = bozo::fmul(ctx, f[6], f[1]);
-        const uint32_t model2 = as<Helicopter>(call.reg(s1))->model;
+        const uint32_t model2 = as<Helicopter>(self)->model;
         f[2] = bozo::fmul(ctx, f[2], f[4]);
         f[12] = bozo::fadd(ctx, f[12], f[5]);
         const uint32_t a1Value2 = model2 + 0x30;
@@ -2683,7 +2689,7 @@ progress:
     if (call.callGuest(8, kMathfScaleVector, kAheadScaled)) return;
 aheadScaled:
     {
-        const uint32_t model3 = as<Helicopter>(call.reg(s1))->model;
+        const uint32_t model3 = as<Helicopter>(self)->model;
         const uint64_t a0Value2 = call.reg64(sp);
         as<HelicopterUpdateTransFrame>(call.sp())->aheadZ = 0;
         const uint64_t a1Value3 = call.reg64(sp);
@@ -2700,13 +2706,13 @@ ahead:
     if (call.callGuest(8, kHdHatTest, kGround)) return;
 ground:
     f[4] = f[0];
-    call.leave64(v1, static_cast<uint64_t>(static_cast<int8_t>(as<Helicopter>(call.reg(s1))->kind)));
+    call.leave64(v1, static_cast<uint64_t>(static_cast<int8_t>(as<Helicopter>(self)->kind)));
     call.leave(v0, 2);
-    as<Helicopter>(call.reg(s1))->groundHeight = f[4];
+    as<Helicopter>(self)->groundHeight = f[4];
     if (call.reg64(v1) != 2ull)
         goto notKind2;
-    call.leave(v1, as<Helicopter>(call.reg(s1))->model);
-    f[0] = as<Helicopter>(call.reg(s1))->minAltitude;
+    call.leave(v1, as<Helicopter>(self)->model);
+    f[0] = as<Helicopter>(self)->minAltitude;
     f[1] = as<HierCsPool>(call.reg(v1))->positionZ;
     f[2] = bozo::fadd(ctx, f[21], f[0]);
     f[1] = bozo::fsub(ctx, f[1], f[4]);
@@ -2718,25 +2724,25 @@ ground:
     f[13] = f[0];
 kindHeight:
     f[21] = f[13];
-    call.leave(a0, as<Helicopter>(call.reg(s1))->state);
+    call.leave(a0, as<Helicopter>(self)->state);
     goto byState;
 notKind2:
-    call.leave64(v1, static_cast<uint64_t>(static_cast<int8_t>(as<Helicopter>(call.reg(s1))->state)));
+    call.leave64(v1, static_cast<uint64_t>(static_cast<int8_t>(as<Helicopter>(self)->state)));
     call.leave(v0, 1);
-    call.leave(a0, as<Helicopter>(call.reg(s1))->state);
+    call.leave(a0, as<Helicopter>(self)->state);
     if (call.reg64(v1) != 1ull)
         goto otherState;
-    call.leave(v1, as<Helicopter>(call.reg(s1))->model);
-    f[1] = as<Helicopter>(call.reg(s1))->attackAltitude;
+    call.leave(v1, as<Helicopter>(self)->model);
+    f[1] = as<Helicopter>(self)->attackAltitude;
     f[0] = as<HierCsPool>(call.reg(v1))->positionZ;
     f[0] = bozo::fsub(ctx, f[0], f[4]);
     f[21] = bozo::fadd(ctx, f[0], f[1]);
     goto byState;
 otherState:
-    call.leave(v1, as<Helicopter>(call.reg(s1))->model);
-    f[0] = as<Helicopter>(call.reg(s1))->minAltitude;
+    call.leave(v1, as<Helicopter>(self)->model);
+    f[0] = as<Helicopter>(self)->minAltitude;
     f[1] = as<HierCsPool>(call.reg(v1))->positionZ;
-    f[2] = as<Helicopter>(call.reg(s1))->cruiseAltitude;
+    f[2] = as<Helicopter>(self)->cruiseAltitude;
     f[0] = bozo::fadd(ctx, f[21], f[0]);
     f[1] = bozo::fsub(ctx, f[1], f[4]);
     f[1] = bozo::fadd(ctx, f[1], f[2]);
@@ -2756,8 +2762,8 @@ byState:
     }
     if (wide(v0Value2) != 1ull)
         goto notAttacking;
-    call.leave(v0, as<Helicopter>(call.reg(s1))->targetPlayer);
-    f[1] = as<Helicopter>(call.reg(s1))->attackAltitude;
+    call.leave(v0, as<Helicopter>(self)->targetPlayer);
+    f[1] = as<Helicopter>(self)->attackAltitude;
     f[0] = as<Vehicle>(call.reg(v0))->positionWord8;
     f[13] = bozo::fadd(ctx, f[0], f[1]);
     bozo::fcompare(ctx, bozo::ps2f::lt(f[20], f[13]));
@@ -2780,7 +2786,7 @@ followTarget:
 notAttacking:
     if (call.reg64(v0) != 0)
     {
-        f[0] = as<Helicopter>(call.reg(s1))->climbRate;
+        f[0] = as<Helicopter>(self)->climbRate;
         goto rise;
     }
     f[0] = as<HierCsPool>(call.reg(v1))->positionZ;
@@ -2791,22 +2797,22 @@ notAttacking:
         goto below;
     }
     f[20] = call.read<uint32_t>(0x4f8090); // 0.001f
-    f[12] = as<Helicopter>(call.reg(s1))->climbRate;
+    f[12] = as<Helicopter>(self)->climbRate;
     f[13] = 0;
     f[14] = call.read<uint32_t>(0x4f8094); // 0.1f
     f[15] = f[20];
     if (call.callGuest(8, kSmoothEasyInTC, kClimbRateEased)) return;
 climbRateEased:
-    as<Helicopter>(call.reg(s1))->climbRate = f[0];
+    as<Helicopter>(self)->climbRate = f[0];
     f[13] = f[21];
-    call.leave(v0, as<Helicopter>(call.reg(s1))->model);
+    call.leave(v0, as<Helicopter>(self)->model);
     f[15] = f[20];
     f[14] = call.read<uint32_t>(0x4f8098); // 0.01f
     f[12] = as<HierCsPool>(call.reg(v0))->positionZ;
     if (call.callGuest(8, kSmoothEasyInTC, kClimbed)) return;
 climbed:
-    call.leave(v1, as<Helicopter>(call.reg(s1))->model);
-    as<Helicopter>(call.reg(s1))->tooLow = 0;
+    call.leave(v1, as<Helicopter>(self)->model);
+    as<Helicopter>(self)->tooLow = 0;
     as<HierCsPool>(call.reg(v1))->positionZ = f[0];
     goto climb;
 below:
@@ -2815,18 +2821,18 @@ below:
     bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
     if (!bozo::fcond(ctx))
     {
-        as<Helicopter>(call.reg(s1))->tooLow = 0;
+        as<Helicopter>(self)->tooLow = 0;
         goto descend;
     }
     f[13] = call.read<uint32_t>(0x4f809c); // 0.244444f
     f[14] = call.read<uint32_t>(0x4f80a0); // 0.03f
     f[15] = call.read<uint32_t>(0x4f80a4); // 0.001f
-    f[12] = as<Helicopter>(call.reg(s1))->speed;
+    f[12] = as<Helicopter>(self)->speed;
     if (call.callGuest(8, kSmoothEasyInTC, kSlowed)) return;
 slowed:
-    as<Helicopter>(call.reg(s1))->speed = f[0];
-    as<Helicopter>(call.reg(s1))->tooLow = call.reg(s0);
-    call.leave(v1, as<Helicopter>(call.reg(s1))->model);
+    as<Helicopter>(self)->speed = f[0];
+    as<Helicopter>(self)->tooLow = call.reg(s0);
+    call.leave(v1, as<Helicopter>(self)->model);
 descend:
     f[0] = as<HierCsPool>(call.reg(v1))->positionZ;
     call.leave(at, 0x3f400000); // 0.75f
@@ -2835,16 +2841,16 @@ descend:
     bozo::fcompare(ctx, bozo::ps2f::lt(f[13], f[0]));
     if (!bozo::fcond(ctx))
     {
-        f[12] = as<Helicopter>(call.reg(s1))->climbRate;
+        f[12] = as<Helicopter>(self)->climbRate;
         goto level;
     }
     f[14] = call.read<uint32_t>(0x4f80a8); // 0.01f
     f[15] = call.read<uint32_t>(0x4f80ac); // 0.001f
-    f[12] = as<Helicopter>(call.reg(s1))->climbRate;
+    f[12] = as<Helicopter>(self)->climbRate;
     if (call.callGuest(8, kSmoothEasyInTC, kDescentRateEased)) return;
 descentRateEased:
-    as<Helicopter>(call.reg(s1))->climbRate = f[0];
-    call.leave(v1, as<Helicopter>(call.reg(s1))->model);
+    as<Helicopter>(self)->climbRate = f[0];
+    call.leave(v1, as<Helicopter>(self)->model);
     goto climb;
 level:
     f[20] = call.read<uint32_t>(0x4f80b0); // 0.001f
@@ -2853,22 +2859,22 @@ level:
     f[15] = f[20];
     if (call.callGuest(8, kSmoothEasyInTC, kLevelRateEased)) return;
 levelRateEased:
-    as<Helicopter>(call.reg(s1))->climbRate = f[0];
+    as<Helicopter>(self)->climbRate = f[0];
     f[13] = f[21];
-    call.leave(v0, as<Helicopter>(call.reg(s1))->model);
+    call.leave(v0, as<Helicopter>(self)->model);
     f[15] = f[20];
     f[14] = call.read<uint32_t>(0x4f80b8); // 0.03f
     f[12] = as<HierCsPool>(call.reg(v0))->positionZ;
 easeHeight:
      if (call.callGuest(8, kSmoothEasyInTC, kHeightEased)) return;
 heightEased:
-    call.leave(v1, as<Helicopter>(call.reg(s1))->model);
+    call.leave(v1, as<Helicopter>(self)->model);
     as<HierCsPool>(call.reg(v1))->positionZ = f[0];
     goto climb;
 rise:
     f[1] = call.read<uint32_t>(0x4f80bc); // 0.03f
     f[0] = bozo::fadd(ctx, f[0], f[1]);
-    as<Helicopter>(call.reg(s1))->climbRate = f[0];
+    as<Helicopter>(self)->climbRate = f[0];
 climb:
     call.leave(v0, sdata->o__tmp_0_817);
     if (call.reg64(v0) != 0)
@@ -2876,7 +2882,7 @@ climb:
         f[0] = as<HierCsPool>(call.reg(v1))->positionZ;
         goto move;
     }
-    f[0] = as<Helicopter>(call.reg(s1))->topSpeed;
+    f[0] = as<Helicopter>(self)->topSpeed;
     call.leave(v0, 1);
     f[1] = call.read<uint32_t>(0x4f80c0); // 0.0244444f
     sdata->o__tmp_0_817 = 1u;
@@ -2885,12 +2891,12 @@ climb:
     f[0] = as<HierCsPool>(call.reg(v1))->positionZ;
 move:
     call.move(a0, sp);
-    f[1] = as<Helicopter>(call.reg(s1))->climbRate;
-    call.leave(a1, call.reg(s1) + 0x60);
+    f[1] = as<Helicopter>(self)->climbRate;
+    call.leave(a1, self + 0x60);
     call.leave(s0, 0x30);
     f[0] = bozo::fadd(ctx, f[0], f[1]);
     as<HierCsPool>(call.reg(v1))->positionZ = f[0];
-    f[12] = as<Helicopter>(call.reg(s1))->speed;
+    f[12] = as<Helicopter>(self)->speed;
     if (call.callGuest(8, kMathfScaleVector, kVelocity)) return;
 velocity:
     f[12] = f[22];
@@ -2899,7 +2905,7 @@ velocity:
     if (call.callGuest(8, kMathfScaleVector, kVelocityScaled)) return;
 velocityScaled:
     {
-        const uint32_t model4 = as<Helicopter>(call.reg(s1))->model;
+        const uint32_t model4 = as<Helicopter>(self)->model;
         const uint64_t a2Value2 = call.reg64(sp);
         const uint32_t a0Value3 = model4 + 0x10;
         call.leave(a0, a0Value3);
@@ -2908,15 +2914,15 @@ velocityScaled:
     }
     if (call.callGuest(8, kMathfAddVector, kMoved)) return;
 moved:
-    call.leave(a0, as<Helicopter>(call.reg(s1))->model);
+    call.leave(a0, as<Helicopter>(self)->model);
     if (call.callGuest(8, kHdReparentCsGrid, kReparented)) return;
 reparented:
-    call.leave(a2, as<Helicopter>(call.reg(s1))->previousPoint);
+    call.leave(a2, as<Helicopter>(self)->previousPoint);
     call.move(a0, s2);
-    call.leave(a1, as<Helicopter>(call.reg(s1))->model);
+    call.leave(a1, as<Helicopter>(self)->model);
     call.leave64(a2, bozo::mult(ctx->hi, ctx->lo, call.reg(a2), call.reg(s0)));
     {
-        const uint32_t points2 = as<Helicopter>(call.reg(s1))->points;
+        const uint32_t points2 = as<Helicopter>(self)->points;
         const uint32_t a1Value4 = call.reg(a1) + 0x10;
         const uint32_t a2Value3 = points2 + call.reg(a2);
         call.leave(v0, points2);
@@ -2929,16 +2935,16 @@ offset2:
     call.move(a1, s2);
     if (call.callGuest(8, kMathfDotProduct, kProgress2)) return;
 progress2:
-    call.leave(v0, as<Helicopter>(call.reg(s1))->previousPoint);
+    call.leave(v0, as<Helicopter>(self)->previousPoint);
     f[6] = f[0];
-    call.leave(v1, as<Helicopter>(call.reg(s1))->points);
+    call.leave(v1, as<Helicopter>(self)->points);
     // type: v1 HeliPoint
     call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(v0), call.reg(s0)));
     {
-        f[1] = as<Helicopter>(call.reg(s1))->segmentDirX;
-        f[2] = as<Helicopter>(call.reg(s1))->segmentDirY;
+        f[1] = as<Helicopter>(self)->segmentDirX;
+        f[2] = as<Helicopter>(self)->segmentDirY;
         f[1] = bozo::fmul(ctx, f[6], f[1]);
-        f[3] = as<Helicopter>(call.reg(s1))->segmentDirZ;
+        f[3] = as<Helicopter>(self)->segmentDirZ;
         f[2] = bozo::fmul(ctx, f[6], f[2]);
         locatorEnable = sdata->locatorEnable;
         const uint32_t heliPoint3 = call.reg(v0) + call.reg(v1);
@@ -2946,19 +2952,19 @@ progress2:
         f[3] = bozo::fmul(ctx, f[6], f[3]);
         f[0] = as<HeliPoint>(heliPoint3)->x;
         f[0] = bozo::fadd(ctx, f[0], f[1]);
-        as<Helicopter>(call.reg(s1))->pathPointX = f[0];
+        as<Helicopter>(self)->pathPointX = f[0];
         f[1] = as<HeliPoint>(heliPoint3)->y;
         f[1] = bozo::fadd(ctx, f[1], f[2]);
-        as<Helicopter>(call.reg(s1))->pathPointY = f[1];
+        as<Helicopter>(self)->pathPointY = f[1];
         f[0] = as<HeliPoint>(heliPoint3)->z;
         f[0] = bozo::fadd(ctx, f[0], f[3]);
-        as<Helicopter>(call.reg(s1))->pathPointZ = f[0];
+        as<Helicopter>(self)->pathPointZ = f[0];
         call.leave(v0, heliPoint3);
         call.leave(a0, locatorEnable);
     }
     if (wide(locatorEnable) == 0)
         goto done;
-    call.leave(s2, call.reg(s1) + 0xc0);
+    call.leave(s2, self + 0xc0);
     if (call.callGuest(8, kDrawInit, kDrawReady)) return;
 drawReady:
     {
@@ -2984,21 +2990,21 @@ line:
     if (call.callGuest(8, kMathfRandf, kJitterX)) return;
 jitterX:
     call.leave(s0, call.reg(s0) - 0x1);
-    f[1] = as<Helicopter>(call.reg(s1))->pathPointX;
+    f[1] = as<Helicopter>(self)->pathPointX;
     f[12] = f[21];
     f[13] = f[20];
     f[1] = bozo::fadd(ctx, f[1], f[0]);
     as<HelicopterUpdateTransFrame>(call.sp())->lineEndX = f[1];
     if (call.callGuest(8, kMathfRandf, kJitterY)) return;
 jitterY:
-    f[1] = as<Helicopter>(call.reg(s1))->pathPointY;
+    f[1] = as<Helicopter>(self)->pathPointY;
     f[12] = f[21];
     f[13] = f[20];
     f[1] = bozo::fadd(ctx, f[1], f[0]);
     as<HelicopterUpdateTransFrame>(call.sp())->lineEndY = f[1];
     if (call.callGuest(8, kMathfRandf, kJitterZ)) return;
 jitterZ:
-    f[1] = as<Helicopter>(call.reg(s1))->pathPointZ;
+    f[1] = as<Helicopter>(self)->pathPointZ;
     call.move(a0, s2);
     call.move(a1, s6);
     call.move(a2, s5);

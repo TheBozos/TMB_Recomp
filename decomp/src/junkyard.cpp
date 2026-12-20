@@ -309,6 +309,7 @@ TMB_ROUTINE(0x144140, "JunkyardInit__FP9_hierheadP8_fvector", calls, none)
     {
         kAddHeliEpNode = 0x138178, kAddEpNode = 0x143c00, kJunkyardAddToSkyList = 0x144098, kCsCreate = 0x1d4e58, kHierCsAddToCsList = 0x1d4eb8, kMathfRotMatrixRPH = 0x1db230, kMathfSetFVector = 0x1dc008, kAfterCsCreate = 0x144214, kAfterHierCsAddToCsList = 0x144228, kAfterMathfSetFVector1 = 0x144264, kAfterMathfSetFVector2 = 0x144284, kCase1441b4 = 0x1441b4, kCase1442dc = 0x1442dc, kCase1441e0 = 0x1441e0, kCase144188 = 0x144188, kCase1442c0 = 0x1442c0
     };
+    uint32_t hierhead2Saved = call.reg(s1); // what s1 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
     const auto finish = [&] { call.close64(0x40, {{s1, 0x10}, {ra, 0x30}, {s2, 0x20}, {s0, 0}}); };
@@ -348,6 +349,7 @@ TMB_ROUTINE(0x144140, "JunkyardInit__FP9_hierheadP8_fvector", calls, none)
         call.leave(a1, a1Value);
         call.leave(a2, word);
         call.leave64(s1, hierhead2);
+        hierhead2Saved = call.reg(s1);
     }
     {
         const bool c = wide(v0Value) == 0;
@@ -440,7 +442,7 @@ afterHierCsAddToCsList:
         f[13] = call.read<uint32_t>(0x4f82a4); // 888.3f
         const uint32_t junkyardCs = fieldAt<&TheGame::junkyardCs>(v0Value5 + 0x2a3c);
         f[14] = 0x42800000u;
-        as<HierCsPool>(junkyardCs)->epNode = call.reg(s1);
+        as<HierCsPool>(junkyardCs)->epNode = hierhead2Saved;
         const uint32_t junkyardCs2 = fieldAt<&TheGame::junkyardCs>(v0Value5 + 0x2a3c);
         as<HierCsPool>(junkyardCs2)->drawMe = call.reg(s2);
         const uint32_t game5 = sdata->game;
@@ -483,7 +485,7 @@ afterMathfSetFVector2:
 keepNode:
     {
         const uint32_t v0Value9 = call.reg(v0) + 0x1b0000u;
-        fieldAt<&TheGame::junkyardNode2>(v0Value9 + 0x2a40) = call.reg(s1);
+        fieldAt<&TheGame::junkyardNode2>(v0Value9 + 0x2a40) = hierhead2Saved;
         call.leave(v0, v0Value9);
         call.leave(v1, 0x1b0000);
     }

@@ -345,6 +345,7 @@ TMB_ROUTINE(0x128a78, "Init__8Elevator", calls, none)
     {
         kInitElevatorSound = 0x17ddb8, kAnimationGetHandle = 0x1bdc20, kMathfSetFVector = 0x1dc008, kAfterAnimationGetHandle1 = 0x128b88, kAfterAnimationGetHandle2 = 0x128b9c, kAfterAnimationGetHandle3 = 0x128bb0, kAfterAnimationGetHandle4 = 0x128bc4, kAfterMathfSetFVector1 = 0x128bd8, kAfterMathfSetFVector2 = 0x128bec, kAfterMathfSetFVector3 = 0x128c00, kAfterAnimationGetHandle5 = 0x128c24, kAfterAnimationGetHandle6 = 0x128c38, kAfterMathfSetFVector4 = 0x128c4c, kAfterAnimationGetHandle7 = 0x128c64, kAfterAnimationGetHandle8 = 0x128c78, kAfterAnimationGetHandle9 = 0x128c8c, kAfterAnimationGetHandle10 = 0x128ca0, kAfterMathfSetFVector5 = 0x128cb4, kAfterMathfSetFVector6 = 0x128cc8, kNextElevator = 0x128b18
     };
+    uint32_t self = call.reg(s1); // what s1 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
     switch (call.from)
@@ -417,6 +418,7 @@ TMB_ROUTINE(0x128a78, "Init__8Elevator", calls, none)
         call.leave(at, 0x42be0000);
         call.leave(s0, s0Value);
         call.leave64(s1, a0Value);
+        self = call.reg(s1);
         call.leave(s2, 2);
         call.leave(s3, 1);
         call.leave(s4, s4Value);
@@ -495,19 +497,19 @@ afterAnimationGetHandle4:
     f[14] = f[20];
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector1)) return;
 afterMathfSetFVector1:
-    call.leave(a0, call.reg(s1) + 0x10);
+    call.leave(a0, self + 0x10);
     f[12] = f[24];
     f[13] = f[22];
     f[14] = f[20];
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector2)) return;
 afterMathfSetFVector2:
-    call.leave(a0, call.reg(s1) + 0x20);
+    call.leave(a0, self + 0x20);
     f[12] = f[21];
     f[13] = f[23];
     f[14] = f[20];
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector3)) return;
 afterMathfSetFVector3:
-    call.leave(a0, call.reg(s1) + 0x30);
+    call.leave(a0, self + 0x30);
     f[12] = f[21];
     f[13] = f[22];
     goto lastPoint;
@@ -566,7 +568,7 @@ afterMathfSetFVector5:
     f[12] = call.read<uint32_t>(0x4f7cec); // 393.969f
     f[13] = call.read<uint32_t>(0x4f7cf0); // -730.656f
     f[14] = call.read<uint32_t>(0x4f7cf4); // -6.131f
-    call.leave(a0, call.reg(s1) + 0x10);
+    call.leave(a0, self + 0x10);
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector6)) return;
 afterMathfSetFVector6:
     as<AnimHandle>(call.reg(s7))->charInstance = 0;

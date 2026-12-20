@@ -186,6 +186,7 @@ TMB_ROUTINE(0x125758, "InitDriveInAfter__7DriveIn", calls, none)
     {
         kHdReparentCsGrid = 0x1c89e8, kCsCreate = 0x1d4e58, kHierCsAddToCsList = 0x1d4eb8, kHierSetSwitch = 0x1d4ff8, kMathfRotMatrixRPH = 0x1db230, kMathfSetFVector = 0x1dc008, kAfterMathfSetFVector1 = 0x125798, kAfterMathfSetFVector2 = 0x1257ac, kAfterCsCreate = 0x1257c0, kAfterHierCsAddToCsList = 0x1257d0, kAfterMathfSetFVector3 = 0x1257ec, kAfterMathfSetFVector4 = 0x125804, kAfterMathfRotMatrixRPH = 0x125814, kAfterHdReparentCsGrid = 0x125838, kAfterHierSetSwitch = 0x12584c
     };
+    uint32_t driveInSaved = call.reg(s0); // what s0 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
     switch (call.from)
@@ -229,27 +230,28 @@ TMB_ROUTINE(0x125758, "InitDriveInAfter__7DriveIn", calls, none)
         as<DriveIn>(static_cast<uint32_t>(driveIn))->legHit2 = 0;
         call.leave(a0, a0Value2);
         call.leave64(s0, driveIn);
+        driveInSaved = call.reg(s0);
     }
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector1)) return;
 afterMathfSetFVector1:
-    call.leave(a0, call.reg(s0) + 0x40);
+    call.leave(a0, driveInSaved + 0x40);
     f[12] = f[20];
     f[13] = f[20];
     f[14] = f[20];
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector2)) return;
 afterMathfSetFVector2:
-    call.leave(a0, as<DriveIn>(call.reg(s0))->cs);
+    call.leave(a0, as<DriveIn>(driveInSaved)->cs);
     if (call.reg64(a0) != 0)
         goto haveCs;
      if (call.callGuest(8, kCsCreate, kAfterCsCreate)) return;
 afterCsCreate:
-    as<DriveIn>(call.reg(s0))->cs = call.reg(v0);
+    as<DriveIn>(driveInSaved)->cs = call.reg(v0);
     if (call.reg64(v0) == 0)
         goto afterHierSetSwitch;
     call.move(a0, v0);
     if (call.callGuest(8, kHierCsAddToCsList, kAfterHierCsAddToCsList)) return;
 afterHierCsAddToCsList:
-    call.leave(a0, as<DriveIn>(call.reg(s0))->cs);
+    call.leave(a0, as<DriveIn>(driveInSaved)->cs);
 haveCs:
     {
         f[12] = 0x42c00000u;
@@ -262,7 +264,7 @@ haveCs:
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector3)) return;
 afterMathfSetFVector3:
     {
-        const uint32_t cs = as<DriveIn>(call.reg(s0))->cs;
+        const uint32_t cs = as<DriveIn>(driveInSaved)->cs;
         f[12] = f[20];
         f[13] = f[12];
         f[14] = f[12];
@@ -272,7 +274,7 @@ afterMathfSetFVector3:
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector4)) return;
 afterMathfSetFVector4:
     {
-        const uint32_t cs2 = as<DriveIn>(call.reg(s0))->cs;
+        const uint32_t cs2 = as<DriveIn>(driveInSaved)->cs;
         const uint32_t a1Value = cs2 + 0x60;
         const uint32_t a0Value5 = cs2 + 0x20;
         call.leave(a0, a0Value5);
@@ -281,15 +283,15 @@ afterMathfSetFVector4:
     if (call.callGuest(8, kMathfRotMatrixRPH, kAfterMathfRotMatrixRPH)) return;
 afterMathfRotMatrixRPH:
     {
-        const uint32_t hierCsPool = as<DriveIn>(call.reg(s0))->cs;
+        const uint32_t hierCsPool = as<DriveIn>(driveInSaved)->cs;
         // type: hierCsPool HierCsPool
-        const uint32_t hier = as<DriveIn>(call.reg(s0))->hier;
+        const uint32_t hier = as<DriveIn>(driveInSaved)->hier;
         as<HierCsPool>(hierCsPool)->drawMe = 1u;
         as<HierCsPool>(hierCsPool)->epNode = hier;
-        const uint32_t hierCsPool2 = as<DriveIn>(call.reg(s0))->cs;
+        const uint32_t hierCsPool2 = as<DriveIn>(driveInSaved)->cs;
         // type: hierCsPool2 HierCsPool
         as<HierCsPool>(hierCsPool2)->collideMe = 1u;
-        const uint32_t cs3 = as<DriveIn>(call.reg(s0))->cs;
+        const uint32_t cs3 = as<DriveIn>(driveInSaved)->cs;
         call.leave(v0, hierCsPool2);
         call.leave(v1, hier);
         call.leave(a0, cs3);
@@ -297,7 +299,7 @@ afterMathfRotMatrixRPH:
     }
     if (call.callGuest(8, kHdReparentCsGrid, kAfterHdReparentCsGrid)) return;
 afterHdReparentCsGrid:
-    call.leave(a0, as<DriveIn>(call.reg(s0))->switchNode);
+    call.leave(a0, as<DriveIn>(driveInSaved)->switchNode);
     call.leave64(ra, as<DriveInInitDriveInAfterFrame>(call.sp())->savedRa);
     if (call.reg64(a0) == 0)
         goto done;
@@ -333,6 +335,7 @@ TMB_ROUTINE(0x125940, "UpdateFalling__7DriveIn", calls, none)
     {
         kDispatchHit = 0x142d98, kBoundFAngle = 0x1bffc8, kMathfAddVector = 0x1daef0, kMathfRotMatrixRPH = 0x1db230, kMathfSetFVector = 0x1dc008, kMathfRandf = 0x1dc1d0, kMathfRand = 0x1dc248, kParticleCreateFx = 0x1e6610, kSmoothEasyIn = 0x1ee1c8, kMemset21d0b8 = 0x21d0b8, kAfterClear = 0x125970, kAfterSmoothEasyIn1 = 0x12598c, kAfterSmoothEasyIn2 = 0x1259a4, kAfterMathfAddVector = 0x1259bc, kAfterBoundFAngle1 = 0x1259c8, kAfterBoundFAngle2 = 0x1259d4, kAfterBoundFAngle3 = 0x1259e0, kAfterMathfRotMatrixRPH = 0x1259f0, kAfterMathfRand = 0x125a3c, kAfterMathfRandf1 = 0x125a60, kAfterMathfRandf2 = 0x125a80, kAfterMathfRandf3 = 0x125aa8, kAfterParticleCreateFx = 0x125ac0, kAfterMathfSetFVector = 0x125af0, kAfterDispatchHit1 = 0x125b1c, kAfterDispatchHit2 = 0x125b40, kAfterDispatchHit3 = 0x125b60, kAfterDispatchHit4 = 0x125b78
     };
+    uint32_t self = call.reg(s0); // what s0 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
     switch (call.from)
@@ -389,29 +392,30 @@ TMB_ROUTINE(0x125940, "UpdateFalling__7DriveIn", calls, none)
         call.leave(a1, 0);
         call.leave(a2, 0x10);
         call.leave64(s0, a0Value);
+        self = call.reg(s0);
         call.leave(s1, s1Value);
     }
     if (call.callGuest(8, kMemset21d0b8, kAfterClear)) return;
 afterClear:
     f[20] = call.read<uint32_t>(0x4f7bf4); // 0.01f
     f[21] = call.read<uint32_t>(0x4f7bf8); // 0.0001f
-    f[12] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s0) + 0x30)->x);
+    f[12] = std::bit_cast<uint32_t>(as<FVector>(self + 0x30)->x);
     f[14] = f[20];
-    f[13] = as<DriveIn>(call.reg(s0))->targetSpinX;
+    f[13] = as<DriveIn>(self)->targetSpinX;
     f[15] = f[21];
     if (call.callGuest(8, kSmoothEasyIn, kAfterSmoothEasyIn1)) return;
 afterSmoothEasyIn1:
-    f[12] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s0) + 0x30)->y);
+    f[12] = std::bit_cast<uint32_t>(as<FVector>(self + 0x30)->y);
     f[14] = f[20];
-    f[13] = as<DriveIn>(call.reg(s0))->targetSpinY;
+    f[13] = as<DriveIn>(self)->targetSpinY;
     f[15] = f[21];
-    as<FVector>(call.reg(s0) + 0x30)->x = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
+    as<FVector>(self + 0x30)->x = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
     if (call.callGuest(8, kSmoothEasyIn, kAfterSmoothEasyIn2)) return;
 afterSmoothEasyIn2:
     {
-        const uint32_t cs = as<DriveIn>(call.reg(s0))->cs;
+        const uint32_t cs = as<DriveIn>(self)->cs;
         const uint64_t s1Value2 = call.reg64(s1);
-        as<FVector>(call.reg(s0) + 0x30)->y = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
+        as<FVector>(self + 0x30)->y = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
         const uint32_t a0Value3 = cs + 0x60;
         call.leave(a0, a0Value3);
         call.leave(a1, a0Value3);
@@ -420,28 +424,28 @@ afterSmoothEasyIn2:
     if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector)) return;
 afterMathfAddVector:
     {
-        const uint32_t cs2 = as<DriveIn>(call.reg(s0))->cs;
+        const uint32_t cs2 = as<DriveIn>(self)->cs;
         const uint32_t a0Value4 = cs2 + 0x60;
         call.leave(a0, a0Value4);
     }
     if (call.callGuest(8, kBoundFAngle, kAfterBoundFAngle1)) return;
 afterBoundFAngle1:
     {
-        const uint32_t cs3 = as<DriveIn>(call.reg(s0))->cs;
+        const uint32_t cs3 = as<DriveIn>(self)->cs;
         const uint32_t a0Value5 = cs3 + 0x64;
         call.leave(a0, a0Value5);
     }
     if (call.callGuest(8, kBoundFAngle, kAfterBoundFAngle2)) return;
 afterBoundFAngle2:
     {
-        const uint32_t cs4 = as<DriveIn>(call.reg(s0))->cs;
+        const uint32_t cs4 = as<DriveIn>(self)->cs;
         const uint32_t a0Value6 = cs4 + 0x68;
         call.leave(a0, a0Value6);
     }
     if (call.callGuest(8, kBoundFAngle, kAfterBoundFAngle3)) return;
 afterBoundFAngle3:
     {
-        const uint32_t cs5 = as<DriveIn>(call.reg(s0))->cs;
+        const uint32_t cs5 = as<DriveIn>(self)->cs;
         const uint32_t a1Value = cs5 + 0x60;
         const uint32_t a0Value7 = cs5 + 0x20;
         call.leave(a0, a0Value7);
@@ -450,7 +454,7 @@ afterBoundFAngle3:
     if (call.callGuest(8, kMathfRotMatrixRPH, kAfterMathfRotMatrixRPH)) return;
 afterMathfRotMatrixRPH:
     {
-        hierCsPool = as<DriveIn>(call.reg(s0))->cs;
+        hierCsPool = as<DriveIn>(self)->cs;
         // type: hierCsPool HierCsPool
         f[0] = 0x41880000u;
         f[1] = as<HierCsPool>(hierCsPool)->positionZ;
@@ -478,7 +482,7 @@ checkTilt:
 afterMathfRand:
     if (call.reg64(v0) != 0)
     {
-        call.leave(v0, as<DriveIn>(call.reg(s0))->cs);
+        call.leave(v0, as<DriveIn>(self)->cs);
         goto checkDown;
     }
     {
@@ -517,7 +521,7 @@ afterMathfRandf3:
     call.leave(a2, 0);
     if (call.callGuest(8, kParticleCreateFx, kAfterParticleCreateFx)) return;
 afterParticleCreateFx:
-    call.leave(v0, as<DriveIn>(call.reg(s0))->cs);
+    call.leave(v0, as<DriveIn>(self)->cs);
 checkDown:
     f[1] = as<HierCsPool>(call.reg(v0))->pitch;
     // type: v0 HierCsPool
@@ -532,9 +536,9 @@ checkDown:
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector)) return;
 afterMathfSetFVector:
     {
-        legHit0 = as<DriveIn>(call.reg(s0))->legHit0;
-        as<DriveIn>(call.reg(s0))->fallen = 1u;
-        as<DriveIn>(call.reg(s0))->falling = 0;
+        legHit0 = as<DriveIn>(self)->legHit0;
+        as<DriveIn>(self)->fallen = 1u;
+        as<DriveIn>(self)->falling = 0;
         call.leave(v0, 1);
         call.leave(v1, legHit0);
     }
@@ -542,31 +546,31 @@ afterMathfSetFVector:
         goto afterDispatchHit1;
     call.leave(a0, sdata->interactives);
     call.move(a1, sp);
-    call.leave(t0, as<DriveIn>(call.reg(s0))->legId0);
+    call.leave(t0, as<DriveIn>(self)->legId0);
     call.leave(a2, 0x64);
     call.leave(a3, 0);
     if (call.callGuest(8, kDispatchHit, kAfterDispatchHit1)) return;
 afterDispatchHit1:
-    call.leave(v0, as<DriveIn>(call.reg(s0))->legHit1);
+    call.leave(v0, as<DriveIn>(self)->legHit1);
     if (call.reg64(v0) != 0)
     {
-        call.leave(v0, as<DriveIn>(call.reg(s0))->legHit2);
+        call.leave(v0, as<DriveIn>(self)->legHit2);
         goto checkLeg3;
     }
     call.leave(a0, sdata->interactives);
     call.move(a1, sp);
-    call.leave(t0, as<DriveIn>(call.reg(s0))->legId1);
+    call.leave(t0, as<DriveIn>(self)->legId1);
     call.leave(a2, 0x64);
     call.leave(a3, 0);
     if (call.callGuest(8, kDispatchHit, kAfterDispatchHit2)) return;
 afterDispatchHit2:
-    call.leave(v0, as<DriveIn>(call.reg(s0))->legHit2);
+    call.leave(v0, as<DriveIn>(self)->legHit2);
 checkLeg3:
     call.leave(a0, sdata->interactives);
     if (call.reg64(v0) != 0)
         goto leg4;
     call.move(a1, sp);
-    call.leave(t0, as<DriveIn>(call.reg(s0))->legId2);
+    call.leave(t0, as<DriveIn>(self)->legId2);
     call.leave(a2, 0x64);
     call.leave(a3, 0);
     if (call.callGuest(8, kDispatchHit, kAfterDispatchHit3)) return;
@@ -574,12 +578,12 @@ afterDispatchHit3:
     call.leave(a0, sdata->interactives);
 leg4:
     call.move(a1, sp);
-    call.leave(t0, as<DriveIn>(call.reg(s0))->baseId);
+    call.leave(t0, as<DriveIn>(self)->baseId);
     call.leave(a2, 0x64);
     call.leave(a3, 0);
     if (call.callGuest(8, kDispatchHit, kAfterDispatchHit4)) return;
 afterDispatchHit4:
-    call.leave(v0, as<DriveIn>(call.reg(s0))->cs);
+    call.leave(v0, as<DriveIn>(self)->cs);
     // type: v0 HierCsPool
     as<HierCsPool>(call.reg(v0))->drawMe = 0;
 done:

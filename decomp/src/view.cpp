@@ -1509,6 +1509,7 @@ TMB_ROUTINE(0x1fccb8, "viewUpdate__Fi", calls, none)
     {
         kHierSetCameraVehiclePos = 0x1d5028, kMathfTransposeMatrix = 0x1da918, kMathfRotMatrixRPH = 0x1db230, kVu0MulMatrixTP3x3 = 0x1dcc68, kVu0MulMatrix4x4 = 0x1dcd50, kTodUpdate = 0x1f7088, kTodActive = 0x1f7c00, kTodSetTimeActive = 0x1f7c08, kTodGetCurrentTOD = 0x1f83f8, kTodGetAmbient = 0x1f8448, kViewGetTrans = 0x1fd1b0, kViewSetVUPacketMat = 0x1fd638, kViewApplySwap = 0x1fd8e8, kRearRotated = 0x1fcd68, kRearPlaced = 0x1fcdd0, kSwapped = 0x1fcdf0, kCtxMatrix1 = 0x1fce30, kCtxMatrix2 = 0x1fce44, kWorldToScreen = 0x1fce68, kClip = 0x1fce8c, kFov = 0x1fceb0, kTransposed = 0x1fcebc, kHaveTrans = 0x1fcec4, kPacketSet = 0x1fcfb4, kTodChecked = 0x1fd074, kTodTimeChecked = 0x1fd084, kHaveTod = 0x1fd094, kHaveTodAmbient = 0x1fd0a8
     };
+    uint32_t viewCurViewSaved = call.reg(fp); // what fp holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
     switch (call.from)
@@ -1559,6 +1560,7 @@ TMB_ROUTINE(0x1fccb8, "viewUpdate__Fi", calls, none)
         call.leave(a0, 0xf0);
         call.leave(s7, s7Value);
         call.leave64(fp, viewCurView);
+        viewCurViewSaved = call.reg(fp);
     }
     call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, static_cast<uint32_t>(viewCurView), 0xf0u));
     {
@@ -1640,7 +1642,7 @@ notRear:
 swap:
     call.move(a1, s2);
     call.move(a0, s4);
-    call.leave(s3, call.reg(fp) << 6);
+    call.leave(s3, viewCurViewSaved << 6);
     if (call.callGuest(8, kViewApplySwap, kSwapped)) return;
 swapped:
     {
@@ -1785,7 +1787,7 @@ haveTrans:
     if (call.callGuest(8, kViewSetVUPacketMat, kPacketSet)) return;
 packetSet:
     {
-        const uint32_t a1Value7 = call.reg(fp) << 2;
+        const uint32_t a1Value7 = viewCurViewSaved << 2;
         // s_viewAmbientVolBlend;
         f[0] = 0x3f800000u;
         const uint32_t s0Value2 = a1Value7 + sym::s_viewAmbientVolBlend.address;
@@ -2048,6 +2050,7 @@ TMB_ROUTINE(0x1fd428, "viewSetSkyTrans__FP8_fvectori", calls, none)
     {
         kViewGameIsInRearViewMode = 0x1fdbb0, kRear1 = 0x1fd480, kRear2 = 0x1fd4e4, kRear3 = 0x1fd548
     };
+    uint32_t fvector = call.reg(s0); // what s0 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
     switch (call.from)
@@ -2074,16 +2077,17 @@ TMB_ROUTINE(0x1fd428, "viewSetSkyTrans__FP8_fvectori", calls, none)
         const uint64_t a0Value = call.reg64(a0);
         call.leave(v0, worldCtx2);
         call.leave64(s0, a0Value);
+        fvector = call.reg(s0);
         call.leave(s2, sym::worldCtx.address);
         call.leave(s3, 0x4a0000);
     }
     if (wide(worldCtx2) == 0)
         goto second;
-    f[0] = as<HierCsPool>(call.reg(s0) - 0x10)->positionX;
+    f[0] = as<HierCsPool>(fvector - 0x10)->positionX;
     as<HierCsPool>(call.reg(v0))->positionX = f[0];
-    f[1] = as<HierCsPool>(call.reg(s0) - 0x10)->positionY;
+    f[1] = as<HierCsPool>(fvector - 0x10)->positionY;
     as<HierCsPool>(call.reg(v0))->positionY = f[1];
-    f[0] = as<HierCsPool>(call.reg(s0) - 0x10)->positionZ;
+    f[0] = as<HierCsPool>(fvector - 0x10)->positionZ;
     as<HierCsPool>(call.reg(v0))->positionZ = f[0];
     if (call.callGuest(8, kViewGameIsInRearViewMode, kRear1)) return;
 rear1:
@@ -2098,12 +2102,12 @@ rear1:
         call.leave(s2, call.reg(s3) + 0x1220);
         goto secondBase;
     }
-    f[0] = as<HierCsPool>(call.reg(s0) - 0x10)->positionX;
+    f[0] = as<HierCsPool>(fvector - 0x10)->positionX;
     call.leave(v0, element<&GameData::worldCtx>(call.reg(s2) + 0xf4));
     as<HierCsPool>(call.reg(v0))->positionX = f[0];
-    f[1] = as<HierCsPool>(call.reg(s0) - 0x10)->positionY;
+    f[1] = as<HierCsPool>(fvector - 0x10)->positionY;
     as<HierCsPool>(call.reg(v0))->positionY = f[1];
-    f[0] = as<HierCsPool>(call.reg(s0) - 0x10)->positionZ;
+    f[0] = as<HierCsPool>(fvector - 0x10)->positionZ;
     as<HierCsPool>(call.reg(v0))->positionZ = f[0];
 second:
     call.leave(v0, 0xf0);
@@ -2121,11 +2125,11 @@ secondBase:
         call.leave(v0, 0xf0);
         goto third;
     }
-    f[0] = as<HierCsPool>(call.reg(s0) - 0x10)->positionX;
+    f[0] = as<HierCsPool>(fvector - 0x10)->positionX;
     as<HierCsPool>(call.reg(v0))->positionX = f[0];
-    f[1] = as<HierCsPool>(call.reg(s0) - 0x10)->positionY;
+    f[1] = as<HierCsPool>(fvector - 0x10)->positionY;
     as<HierCsPool>(call.reg(v0))->positionY = f[1];
-    f[0] = as<HierCsPool>(call.reg(s0) - 0x10)->positionZ;
+    f[0] = as<HierCsPool>(fvector - 0x10)->positionZ;
     as<HierCsPool>(call.reg(v0))->positionZ = f[0];
     if (call.callGuest(8, kViewGameIsInRearViewMode, kRear2)) return;
 rear2:
@@ -2141,12 +2145,12 @@ rear2:
         goto thirdBase;
     }
     {
-        f[0] = as<HierCsPool>(call.reg(s0) - 0x10)->positionX;
+        f[0] = as<HierCsPool>(fvector - 0x10)->positionX;
         const uint32_t worldCtx4 = element<&GameData::worldCtx>(call.reg(s2) + 0xf8);
         as<HierCsPool>(worldCtx4)->positionX = f[0];
-        f[1] = as<HierCsPool>(call.reg(s0) - 0x10)->positionY;
+        f[1] = as<HierCsPool>(fvector - 0x10)->positionY;
         as<HierCsPool>(worldCtx4)->positionY = f[1];
-        f[0] = as<HierCsPool>(call.reg(s0) - 0x10)->positionZ;
+        f[0] = as<HierCsPool>(fvector - 0x10)->positionZ;
         as<HierCsPool>(worldCtx4)->positionZ = f[0];
         call.leave(v0, 0xf0);
     }
@@ -2163,11 +2167,11 @@ thirdBase:
     }
     if (wide(worldCtx5) == 0)
         goto noThird;
-    f[0] = as<HierCsPool>(call.reg(s0) - 0x10)->positionX;
+    f[0] = as<HierCsPool>(fvector - 0x10)->positionX;
     as<HierCsPool>(call.reg(v0))->positionX = f[0];
-    f[1] = as<HierCsPool>(call.reg(s0) - 0x10)->positionY;
+    f[1] = as<HierCsPool>(fvector - 0x10)->positionY;
     as<HierCsPool>(call.reg(v0))->positionY = f[1];
-    f[0] = as<HierCsPool>(call.reg(s0) - 0x10)->positionZ;
+    f[0] = as<HierCsPool>(fvector - 0x10)->positionZ;
     as<HierCsPool>(call.reg(v0))->positionZ = f[0];
     if (call.callGuest(8, kViewGameIsInRearViewMode, kRear3)) return;
 rear3:
@@ -2178,12 +2182,12 @@ rear3:
     if (call.reg64(s1) != 0)
         goto done;
     {
-        f[0] = as<HierCsPool>(call.reg(s0) - 0x10)->positionX;
+        f[0] = as<HierCsPool>(fvector - 0x10)->positionX;
         const uint32_t worldCtx6 = element<&GameData::worldCtx>(call.reg(s2) + 0xfc);
         as<HierCsPool>(worldCtx6)->positionX = f[0];
-        f[1] = as<HierCsPool>(call.reg(s0) - 0x10)->positionY;
+        f[1] = as<HierCsPool>(fvector - 0x10)->positionY;
         as<HierCsPool>(worldCtx6)->positionY = f[1];
-        f[0] = as<HierCsPool>(call.reg(s0) - 0x10)->positionZ;
+        f[0] = as<HierCsPool>(fvector - 0x10)->positionZ;
         as<HierCsPool>(worldCtx6)->positionZ = f[0];
         const uint64_t savedRa2 = as<ViewSetSkyTransFrame>(call.sp())->savedRa;
         call.leave(v0, worldCtx6);
@@ -2216,6 +2220,7 @@ TMB_ROUTINE(0x1fdc90, "viewSetRearViewPos__FP3_csif", calls, none)
     {
         kMathfMulTransVec = 0x1da298, kMathfRotMatrixPH = 0x1db180, kMemset = 0x21d0b8, kCleared = 0x1fdcc0, kRotated = 0x1fdd2c, kTurned = 0x1fdd3c
     };
+    uint32_t hierCsPool = call.reg(s1); // what s1 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
     switch (call.from)
@@ -2234,6 +2239,7 @@ TMB_ROUTINE(0x1fdc90, "viewSetRearViewPos__FP3_csif", calls, none)
     call.open64(0xb0, {{s1, 0x80}, {s0, 0x70}, {ra, 0x90}});
     call.leave(a2, 0x10);
     call.move(s1, a0);
+    hierCsPool = call.reg(s1);
     call.move(s0, a1);
     as<ViewSetRearViewPosFrame>(call.sp())->savedF20 = f[20];
     f[20] = f[12];
@@ -2265,9 +2271,9 @@ cleared:
 configNormal:
     as<ViewSetRearViewPosFrame>(call.sp())->offsetY = f[0];
 rotate:
-    f[0] = as<HierCsPool>(call.reg(s1))->pitch;
+    f[0] = as<HierCsPool>(hierCsPool)->pitch;
     call.leave(s0, call.sp() + offsetof(ViewSetRearViewPosFrame, rotMatrix));
-    f[1] = as<HierCsPool>(call.reg(s1))->yaw;
+    f[1] = as<HierCsPool>(hierCsPool)->yaw;
     call.move(a0, s0);
     as<ViewSetRearViewPosFrame>(call.sp())->anglePitch = f[0];
     call.leave(a1, call.sp() + offsetof(ViewSetRearViewPosFrame, anglePitch));
@@ -2281,7 +2287,7 @@ rotated:
     if (call.callGuest(8, kMathfMulTransVec, kTurned)) return;
 turned:
     {
-        f[1] = as<HierCsPool>(call.reg(s1))->positionX;
+        f[1] = as<HierCsPool>(hierCsPool)->positionX;
         f[0] = as<ViewSetRearViewPosFrame>(call.sp())->turnedX;
         // rearViewPos;
         f[2] = as<ViewSetRearViewPosFrame>(call.sp())->turnedY;
@@ -2290,18 +2296,18 @@ turned:
         // rearViewRot;
         call.write<uint32_t>(0x4e0000u - 0x2f0, f[1]);
         // rearViewPos;
-        f[0] = as<HierCsPool>(call.reg(s1))->positionY;
+        f[0] = as<HierCsPool>(hierCsPool)->positionY;
         f[0] = bozo::fadd(ctx, f[0], f[2]);
         element<&GameData::rearViewPos>(sym::rearViewPos.address + 0x4) = f[0];
-        f[1] = as<HierCsPool>(call.reg(s1))->positionZ;
+        f[1] = as<HierCsPool>(hierCsPool)->positionZ;
         f[1] = bozo::fadd(ctx, f[1], f[3]);
         element<&GameData::rearViewPos>(sym::rearViewPos.address + 0x8) = f[1];
-        f[0] = as<HierCsPool>(call.reg(s1))->pitch;
+        f[0] = as<HierCsPool>(hierCsPool)->pitch;
         call.write<uint32_t>(0x4e0000u - 0x2e0, f[0]);
         // rearViewRot;
-        f[1] = as<HierCsPool>(call.reg(s1))->roll;
+        f[1] = as<HierCsPool>(hierCsPool)->roll;
         element<&GameData::rearViewRot>(sym::rearViewRot.address + 0x4) = f[1];
-        f[0] = as<HierCsPool>(call.reg(s1))->yaw;
+        f[0] = as<HierCsPool>(hierCsPool)->yaw;
         element<&GameData::rearViewRot>(sym::rearViewRot.address + 0x8) = f[0];
         const uint64_t savedRa = as<ViewSetRearViewPosFrame>(call.sp())->savedRa;
         call.leave(v0, 0x4e0000);

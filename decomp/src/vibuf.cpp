@@ -220,6 +220,7 @@ TMB_ROUTINE(0x202580, "viBufCreate__FP5ViBufPUI80T1iP9TimeStampi", calls, none)
     {
         kViBufReset = 0x2025f8, kCreateSema = 0x2235a0, kAfterCreateSema = 0x2025d4, kAfterViBufReset = 0x2025e0
     };
+    uint32_t videoDecSaved = call.reg(s0); // what s0 holds (a resume re-enters here)
     switch (call.from)
     {
     case 0:
@@ -255,14 +256,15 @@ TMB_ROUTINE(0x202580, "viBufCreate__FP5ViBufPUI80T1iP9TimeStampi", calls, none)
         call.leave64(a0, a0Value2);
         call.leave64(a2, bufTag);
         call.leave64(s0, videoDec);
+        videoDecSaved = call.reg(s0);
     }
     if (call.callGuest(8, kCreateSema, kAfterCreateSema)) return;
 afterCreateSema:
-    as<VideoDec>(call.reg(s0) - 0x48)->sema = call.reg(v0);
+    as<VideoDec>(videoDecSaved - 0x48)->sema = call.reg(v0);
     call.move(a0, s0);
     if (call.callGuest(8, kViBufReset, kAfterViBufReset)) return;
 afterViBufReset:
-    as<VideoDec>(call.reg(s0) - 0x48)->totalBytes = 0;
+    as<VideoDec>(videoDecSaved - 0x48)->totalBytes = 0;
     call.leave(v0, 1);
     call.leave64(ra, as<ViBufCreateFrame>(call.sp())->savedRa);
     call.leave64(s0, as<ViBufCreateFrame>(call.sp())->savedS0);

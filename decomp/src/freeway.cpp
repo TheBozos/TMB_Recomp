@@ -449,6 +449,7 @@ TMB_ROUTINE(0x12d950, "updateCraneAnim__7Freeway", calls, none)
     {
         kParticleCreateFx = 0x1e6610, kPlightSetPosition = 0x1eb180, kPlightSetRange = 0x1eb2d8, kPlightCreateWeapLight = 0x1eb990, kTimerGetFieldCount = 0x1f6a48, kAfterTimerGetFieldCount = 0x12d978, kAfterPlightCreateWeapLight = 0x12d9a4, kAfterPlightSetPosition = 0x12d9d0, kAfterPlightSetRange1 = 0x12d9e0, kAfterParticleCreateFx = 0x12d9fc, kAfterPlightSetRange2 = 0x12da1c
     };
+    uint32_t freewaySaved = call.reg(s1); // what s1 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
     switch (call.from)
@@ -477,6 +478,7 @@ TMB_ROUTINE(0x12d950, "updateCraneAnim__7Freeway", calls, none)
         const uint64_t savedRa = as<FreewayUpdateCraneAnimFrame>(call.sp())->savedRa;
         call.leave(v0, craneRunning);
         call.leave64(s1, freeway);
+        freewaySaved = call.reg(s1);
         call.leave64(ra, savedRa);
     }
     if (wide(craneRunning) == 0)
@@ -485,7 +487,7 @@ TMB_ROUTINE(0x12d950, "updateCraneAnim__7Freeway", calls, none)
 afterTimerGetFieldCount:
     {
         v0Value = call.reg64(v0);
-        startFieldCount = as<Freeway>(call.reg(s1))->startFieldCount;
+        startFieldCount = as<Freeway>(freewaySaved)->startFieldCount;
         v0Value2 = static_cast<uint32_t>(v0Value) - 0x316;
         call.leave64(v1, v0Value);
         call.leave(a0, startFieldCount);
@@ -514,7 +516,7 @@ afterPlightCreateWeapLight:
         const uint64_t v0Value3 = call.reg64(v0);
         f[13] = std::bit_cast<uint32_t>(as<FVector>(sym::s_craneDustPos.address)->y);
         f[14] = bozo::fadd(ctx, f[14], f[0]);
-        as<Freeway>(call.reg(s1))->craneLight = call.reg(v0);
+        as<Freeway>(freewaySaved)->craneLight = call.reg(v0);
         call.leave(at, 0x42480000);
         call.leave(v1, 0x230000);
         call.leave64(a0, v0Value3);
@@ -524,7 +526,7 @@ afterPlightCreateWeapLight:
 afterPlightSetPosition:
     {
         f[12] = 0x43af0000u;
-        const uint32_t craneLight = as<Freeway>(call.reg(s1))->craneLight;
+        const uint32_t craneLight = as<Freeway>(freewaySaved)->craneLight;
         call.leave(at, 0x43af0000);
         call.leave(a0, craneLight);
     }
@@ -542,14 +544,14 @@ afterPlightSetRange1:
     if (call.callGuest(8, kParticleCreateFx, kAfterParticleCreateFx)) return;
 afterParticleCreateFx:
     call.leave(v1, 1);
-    as<Freeway>(call.reg(s1))->craneDustDone = 1u;
+    as<Freeway>(freewaySaved)->craneDustDone = 1u;
     goto afterPlightSetRange2;
 checkWiden:
     call.leave64(ra, as<FreewayUpdateCraneAnimFrame>(call.sp())->savedRa);
     if (call.reg64(a0) != call.reg64(v0))
         goto done;
     f[12] = call.read<uint32_t>(0x4f7eb8); // 550.0f
-    call.leave(a0, as<Freeway>(call.reg(s1))->craneLight);
+    call.leave(a0, as<Freeway>(freewaySaved)->craneLight);
     if (call.callGuest(8, kPlightSetRange, kAfterPlightSetRange2)) return;
 afterPlightSetRange2:
     call.leave64(ra, as<FreewayUpdateCraneAnimFrame>(call.sp())->savedRa);

@@ -226,6 +226,8 @@ TMB_ROUTINE(0x169f18, "smasherCheckForEscapedCars__8Smashers", calls, none)
     {
         kReattachCamera = 0x115b28, kInitTakeHitInfo = 0x133dc0, kDispatchHit = 0x142d98, kMathfDist2 = 0x1db9d8, kMathfSetFVector = 0x1dc008, kAfterMathfSetFVector = 0x169f80, kAfterMathfDist2 = 0x169f8c, kAfterInitTakeHitInfo = 0x169fb8, kAfterDispatchHit = 0x169fd8, kAfterReattachCamera = 0x169ff0, kNextCar = 0x169f50
     };
+    uint32_t vehicleSaved = call.reg(s0); // what s0 holds (a resume re-enters here)
+    uint32_t self = call.reg(s3); // what s3 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
     switch (call.from)
@@ -255,6 +257,7 @@ TMB_ROUTINE(0x169f18, "smasherCheckForEscapedCars__8Smashers", calls, none)
         f[20] = 0x42d20000u;
         call.leave(s1, s1Value);
         call.leave64(s3, a0Value);
+        self = call.reg(s3);
         call.leave(s4, 3);
     }
 nextCar:
@@ -270,6 +273,7 @@ nextCar:
         call.leave(at, 0x42280000);
         call.leave64(a0, a0Value2);
         call.leave(s0, vehicle);
+        vehicleSaved = call.reg(s0);
         call.leave(s2, s2Value);
         call.leave(s4, s4Value);
     }
@@ -286,35 +290,35 @@ afterMathfDist2:
     if (!bozo::fcond(ctx))
         goto carDone;
     {
-        const uint32_t framesSinceHit_17c0 = as<Vehicle>(call.reg(s0))->framesSinceHit_17c0;
+        const uint32_t framesSinceHit_17c0 = as<Vehicle>(vehicleSaved)->framesSinceHit_17c0;
         v0Value = static_cast<int64_t>(wide(framesSinceHit_17c0)) < 21;
         call.leave(v0, v0Value);
     }
     if (wide(v0Value) != 0)
         goto carDone;
-    as<Vehicle>(call.reg(s0))->caughtInTrapByte1 = 0;
+    as<Vehicle>(vehicleSaved)->caughtInTrapByte1 = 0;
     call.leave(a0, sdata->game);
     if (call.callGuest(8, kInitTakeHitInfo, kAfterInitTakeHitInfo)) return;
 afterInitTakeHitInfo:
     // type: s0 Vehicle
     // type: v0 TakeHitDat
     call.leave(a0, sdata->interactives);
-    call.leave(a1, call.reg(s0) + 0x1a0);
-    call.leave(a3, as<Smashers>(call.reg(s3))->hitId);
+    call.leave(a1, vehicleSaved + 0x1a0);
+    call.leave(a3, as<Smashers>(self)->hitId);
     call.leave(a2, 2);
-    call.leave(t0, as<Vehicle>(call.reg(s0))->ownerId);
+    call.leave(t0, as<Vehicle>(vehicleSaved)->ownerId);
     as<TakeHitDat>(call.reg(v0))->point = call.reg(s2);
     as<TakeHitDat>(call.reg(v0))->special = 0;
     if (call.callGuest(8, kDispatchHit, kAfterDispatchHit)) return;
 afterDispatchHit:
     // type: s0 Vehicle
-    call.leave(v0, as<Vehicle>(call.reg(s0))->hasCamera);
+    call.leave(v0, as<Vehicle>(vehicleSaved)->hasCamera);
     if (call.reg64(v0) == 0)
     {
         element<&Smashers::caughtCars>(call.reg(s1)) = 0;
         goto carDone;
     }
-    call.leave(a1, as<Vehicle>(call.reg(s0))->viewIndex);
+    call.leave(a1, as<Vehicle>(vehicleSaved)->viewIndex);
     call.leave(a0, sdata->game);
     if (call.callGuest(8, kReattachCamera, kAfterReattachCamera)) return;
 afterReattachCamera:
@@ -361,6 +365,7 @@ TMB_ROUTINE(0x169d48, "SmasherHit__8SmashersP7Vehicle", calls, none)
     {
         kDetachCamera = 0x115b38, kInitTakeHitInfo = 0x133dc0, kDispatchHit = 0x142d98, kVehicleStunCar = 0x1af4b8, kAnimationIsRunning = 0x1be660, kTransform1da298 = 0x1da298, kMathfAddVector = 0x1daef0, kAfterVehicleStunCar = 0x169d80, kAfterAnimationIsRunning = 0x169d98, kAfterInitTakeHitInfo = 0x169ddc, kAfterDispatchHit = 0x169e04, kAfterTransform = 0x169ed0, kAfterMathfAddVector = 0x169ee0, kAfterDetachCamera = 0x169efc, kCheckSlot = 0x169e14, kTakeSlot = 0x169dc8, kFindFree = 0x169e48
     };
+    uint32_t smashersSaved = call.reg(s1); // what s1 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
     switch (call.from)
@@ -399,6 +404,7 @@ TMB_ROUTINE(0x169d48, "SmasherHit__8SmashersP7Vehicle", calls, none)
         const uint64_t a1Value = call.reg64(a1);
         call.leave(v0, v0Value2);
         call.leave64(s1, smashers);
+        smashersSaved = call.reg(s1);
         call.leave64(s2, a1Value);
     }
     if (wide(v0Value2) == 0)
@@ -408,27 +414,27 @@ TMB_ROUTINE(0x169d48, "SmasherHit__8SmashersP7Vehicle", calls, none)
     if (call.callGuest(8, kVehicleStunCar, kAfterVehicleStunCar)) return;
 afterVehicleStunCar:
     {
-        const uint32_t state2 = as<Smashers>(call.reg(s1))->state;
+        const uint32_t state2 = as<Smashers>(smashersSaved)->state;
         v0Value3 = static_cast<int64_t>(wide(state2)) < 4;
         call.leave(v0, v0Value3);
     }
     if (wide(v0Value3) == 0)
     {
-        call.leave(v0, as<Smashers>(call.reg(s1))->caughtCars[0]);
+        call.leave(v0, as<Smashers>(smashersSaved)->caughtCars[0]);
         goto findCar;
     }
-    call.leave(a0, call.reg(s1) + 0x20);
+    call.leave(a0, smashersSaved + 0x20);
     if (call.callGuest(8, kAnimationIsRunning, kAfterAnimationIsRunning)) return;
 afterAnimationIsRunning:
     if (call.reg64(v0) != 0)
     {
-        call.leave(v0, as<Smashers>(call.reg(s1))->caughtCars[0]);
+        call.leave(v0, as<Smashers>(smashersSaved)->caughtCars[0]);
         goto findCar;
     }
     {
-        as<Smashers>(call.reg(s1))->state = 4u;
-        as<Smashers>(call.reg(s1))->timer = 0x78u;
-        const uint32_t caughtCars = as<Smashers>(call.reg(s1))->caughtCars[0];
+        as<Smashers>(smashersSaved)->state = 4u;
+        as<Smashers>(smashersSaved)->timer = 0x78u;
+        const uint32_t caughtCars = as<Smashers>(smashersSaved)->caughtCars[0];
         call.leave(v0, caughtCars);
         call.leave(v1, 0x78);
     }
@@ -456,7 +462,7 @@ afterInitTakeHitInfo:
         const uint32_t interactives = sdata->interactives;
         const uint32_t point = vehicle + 0x1d0;
         const uint32_t ownerId = as<Vehicle>(vehicle)->ownerId;
-        const uint32_t hitId = as<Smashers>(call.reg(s1))->hitId;
+        const uint32_t hitId = as<Smashers>(smashersSaved)->hitId;
         const uint32_t a1Value2 = vehicle + 0x1a0;
         as<TakeHitDat>(call.reg(v0))->point = point;
         as<TakeHitDat>(call.reg(v0))->special = 0;
@@ -482,7 +488,7 @@ checkSlot:
             goto found;
     }
     {
-        const uint32_t v0Value4 = call.reg(s1) + call.reg(v0);
+        const uint32_t v0Value4 = smashersSaved + call.reg(v0);
         caughtCars2 = element<&Smashers::caughtCars>(v0Value4 + 0x10);
         call.leave(v0, v0Value4);
         call.leave(v1, caughtCars2);
@@ -500,7 +506,7 @@ found:
         call.leave(v0, as<Vehicle>(call.reg(s2))->hasCamera);
         goto checkCamera;
     }
-    call.leave(s0, call.reg(s1) + 0x10);
+    call.leave(s0, smashersSaved + 0x10);
     call.leave(a0, 0);
     call.move(v1, s0);
 findFree:
@@ -527,7 +533,7 @@ checkCamera:
     {
         const uint32_t viewIndex = as<Vehicle>(call.reg(s2))->viewIndex;
         const uint32_t a0Value2 = viewIndex << 2;
-        const uint32_t v1Value2 = call.reg(s1) + a0Value2;
+        const uint32_t v1Value2 = smashersSaved + a0Value2;
         cameraCars = element<&Smashers::cameraCars>(v1Value2);
         call.leave(v0, cameraCars);
         call.leave(v1, v1Value2);
@@ -573,7 +579,7 @@ afterMathfAddVector:
         const uint64_t s0Value2 = call.reg64(s0);
         const uint32_t game3 = sdata->game;
         const uint32_t v0Value6 = a1Value4 << 2;
-        const uint32_t v0Value7 = call.reg(s1) + v0Value6;
+        const uint32_t v0Value7 = smashersSaved + v0Value6;
         element<&Smashers::cameraCars>(v0Value7) = call.reg(s2);
         call.leave(v0, v0Value7);
         call.leave(a0, game3);

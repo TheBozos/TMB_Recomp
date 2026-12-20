@@ -1777,6 +1777,8 @@ TMB_ROUTINE(0x152758, "update__Q214CorpseStrategy6Corpse", calls, none)
     {
         kPlayPedImpactSound = 0x17e5e8, kSetState = 0x184ca8, kHdCsTest = 0x1c4ca8, kHdReparentCsGrid = 0x1c89e8, kMathfScaleVector = 0x1daf60, kMathfCopyVector = 0x1daf88, kMathfCopyMatrix = 0x1daff8, kMathfSetFVector = 0x1dc008, kDeltaTrans = 0x1ed088, kClearForces = 0x1ed380, kApplyWorldForce = 0x1ed3d0, kResolveCollision = 0x1ed9c8, kResolveForces = 0x1ede08, kTimerGetUpdateRate = 0x1f6a40, kTimerGetFieldCount = 0x1f6a48, kDpcmp = 0x218540, kLitodp = 0x218590, kGravityApplied = 0x1527cc, kRate = 0x1527d4, kResolved = 0x1527f4, kCleared = 0x1527fc, kTested = 0x152818, kPushCleared = 0x152834, kPushScaled = 0x15288c, kHitResolved = 0x152908, kImpactClock = 0x15292c, kFieldsAsDouble = 0x152938, kFieldsCompared = 0x152948, kImpactStamped = 0x152990, kNextHitCount = 0x15299c, kSpinDamped = 0x152a08, kAfterSpin = 0x152a18, kPushed = 0x152a28, kVelocityDamped = 0x152a38, kRightingScaled = 0x152ac8, kRighted = 0x152ad4, kPositionCopied = 0x152af8, kMatrixCopied = 0x152b04, kSoundClock = 0x152b28, kSoundStarted = 0x152ba0, kSoundStamped = 0x152bac, kReparented = 0x152bf4, kHit = 0x152848
     };
+    uint32_t corpseSlotSaved = call.reg(s0); // what s0 holds (a resume re-enters here)
+    uint32_t frameSaved = call.reg(s3); // what s3 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
     switch (call.from)
@@ -1857,7 +1859,9 @@ TMB_ROUTINE(0x152758, "update__Q214CorpseStrategy6Corpse", calls, none)
         call.leave64(a0, corpseSlot);
         call.leave64(a1, a1Value);
         call.leave64(s0, corpseSlot);
+        corpseSlotSaved = call.reg(s0);
         call.leave(s3, frame);
+        frameSaved = call.reg(s3);
         call.leave(s6, 0);
         call.leave(s7, 0);
     }
@@ -1882,7 +1886,7 @@ cleared:
     call.leave(v0, call.sp() + offsetof(UpdateFrame, hitResults));
     call.leave(a1, as<UpdateFrame>(call.sp())->positionPtr);
     call.leave(a2, as<UpdateFrame>(call.sp())->matrixPtr);
-    call.leave(a0, call.reg(s0) + 0x140);
+    call.leave(a0, corpseSlotSaved + 0x140);
     call.move(a3, v0);
     call.move(s2, v0);
     if (call.callGuest(8, kHdCsTest, kTested)) return;
@@ -1898,12 +1902,12 @@ tested:
     }
     if (call.callGuest(8, kMathfSetFVector, kPushCleared)) return;
 pushCleared:
-    call.leave(a0, as<CorpseSlot>(call.reg(s0))->testPointCount);
-    call.leave(s5, call.reg(s3) + 0x10);
+    call.leave(a0, as<CorpseSlot>(corpseSlotSaved)->testPointCount);
+    call.leave(s5, frameSaved + 0x10);
     if (static_cast<int64_t>(call.reg64(a0)) <= 0)
         goto noHits;
-    call.leave(s4, call.reg(s0) + 0xc0);
-    call.leave(fp, call.reg(s3) + 0x20);
+    call.leave(s4, corpseSlotSaved + 0xc0);
+    call.leave(fp, frameSaved + 0x20);
 hit:
     call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(call.read<uint8_t>(call.reg(s2) + 0x30))));
     call.leave(v1, call.read<uint8_t>((call.reg(s2) + 0x30)));
@@ -1971,19 +1975,19 @@ hitResolved:
 impact:
     if (call.reg64(v1) == 0)
     {
-        call.leave(a0, as<CorpseSlot>(call.reg(s0))->testPointCount);
+        call.leave(a0, as<CorpseSlot>(corpseSlotSaved)->testPointCount);
         goto nextHit;
     }
     call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(call.read<uint8_t>(call.reg(s2) + 0x31))));
     if (call.reg64(v0) == 0)
     {
-        call.leave(a0, as<CorpseSlot>(call.reg(s0))->testPointCount);
+        call.leave(a0, as<CorpseSlot>(corpseSlotSaved)->testPointCount);
         goto nextHit;
     }
      if (call.callGuest(8, kTimerGetFieldCount, kImpactClock)) return;
 impactClock:
     {
-        const uint32_t lastImpactField = as<CorpseSlot>(call.reg(s0))->lastImpactField;
+        const uint32_t lastImpactField = as<CorpseSlot>(corpseSlotSaved)->lastImpactField;
         const uint32_t a0Value2 = call.reg(v0) - lastImpactField;
         call.leave(a0, a0Value2);
     }
@@ -2000,11 +2004,11 @@ fieldsAsDouble:
 fieldsCompared:
     {
         const bool c = static_cast<int64_t>(call.reg64(v0)) <= 0;
-        call.leave(v0, call.reg(s0) + 0xb0);
+        call.leave(v0, corpseSlotSaved + 0xb0);
         if (c)
             goto nextHitCount;
     }
-    f[0] = as<CorpseStrategy_s_corpsePool>(call.reg(s0) - 0x4e0)->corpses[1].velocityX;
+    f[0] = as<CorpseStrategy_s_corpsePool>(corpseSlotSaved - 0x4e0)->corpses[1].velocityX;
     f[2] = as<CorpseStrategy_s_corpsePool>(call.reg(v0) - 0x590)->corpses[1].velocityY;
     f[0] = bozo::fmul(ctx, f[0], f[0]);
     f[1] = as<CorpseStrategy_s_corpsePool>(call.reg(v0) - 0x590)->corpses[1].velocityZ;
@@ -2017,16 +2021,16 @@ fieldsCompared:
     bozo::fcompare(ctx, bozo::ps2f::lt(f[3], f[0]));
     if (!bozo::fcond(ctx))
     {
-        call.leave(a0, as<CorpseSlot>(call.reg(s0))->testPointCount);
+        call.leave(a0, as<CorpseSlot>(corpseSlotSaved)->testPointCount);
         goto nextHit;
     }
      if (call.callGuest(8, kTimerGetFieldCount, kImpactStamped)) return;
 impactStamped:
-    as<CorpseStrategy_s_corpsePool>(call.reg(s0) - 0x4e0)->corpses[1].lastImpactField = call.reg(v0);
+    as<CorpseStrategy_s_corpsePool>(corpseSlotSaved - 0x4e0)->corpses[1].lastImpactField = call.reg(v0);
     call.move(a0, s5);
     if (call.callGuest(8, kPlayPedImpactSound, kNextHitCount)) return;
 nextHitCount:
-    call.leave(a0, as<CorpseSlot>(call.reg(s0))->testPointCount);
+    call.leave(a0, as<CorpseSlot>(corpseSlotSaved)->testPointCount);
 nextHit:
     call.leave(s7, call.reg(s7) + 1);
 nextHitCounted:
@@ -2037,12 +2041,12 @@ nextHitCounted:
         if (call.checkpoint(32, kHit)) return;
         goto hit;
     }
-    f[0] = std::bit_cast<uint32_t>(as<CorpseSlot>(call.reg(s0))->spinX);
+    f[0] = std::bit_cast<uint32_t>(as<CorpseSlot>(corpseSlotSaved)->spinX);
     goto spin;
 noHits:
-    call.leave(s4, call.reg(s0) + 0xc0);
-    call.leave(fp, call.reg(s3) + 0x20);
-    f[0] = std::bit_cast<uint32_t>(as<CorpseSlot>(call.reg(s0))->spinX);
+    call.leave(s4, corpseSlotSaved + 0xc0);
+    call.leave(fp, frameSaved + 0x20);
+    f[0] = std::bit_cast<uint32_t>(as<CorpseSlot>(corpseSlotSaved)->spinX);
 spin:
     f[2] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s4))->y);
     f[0] = bozo::fmul(ctx, f[0], f[0]);
@@ -2062,7 +2066,7 @@ spin:
     f[12] = f[20];
     if (call.callGuest(8, kMathfScaleVector, kSpinDamped)) return;
 spinDamped:
-    call.leave(a0, call.reg(s0) + 0x60);
+    call.leave(a0, corpseSlotSaved + 0x60);
     f[12] = f[20];
     call.move(a1, a0);
     if (call.callGuest(8, kMathfScaleVector, kAfterSpin)) return;
@@ -2073,13 +2077,13 @@ afterSpin:
     call.move(a0, s0);
     if (call.callGuest(8, kDeltaTrans, kPushed)) return;
 pushed:
-    call.leave(a0, call.reg(s0) + 0x50);
+    call.leave(a0, corpseSlotSaved + 0x50);
     f[12] = call.read<uint32_t>(0x4f8d04); // 0.65f
     call.move(a1, a0);
     if (call.callGuest(8, kMathfScaleVector, kVelocityDamped)) return;
 velocityDamped:
-    call.leave(v0, call.reg(s0) + 0xb0);
-    f[0] = as<CorpseSlot>(call.reg(s0))->velocityX;
+    call.leave(v0, corpseSlotSaved + 0xb0);
+    f[0] = as<CorpseSlot>(corpseSlotSaved)->velocityX;
     f[2] = as<CorpseSlot>(call.reg(v0) - 0xb0)->velocityY;
     f[0] = bozo::fmul(ctx, f[0], f[0]);
     f[1] = as<CorpseSlot>(call.reg(v0) - 0xb0)->velocityZ;
@@ -2091,14 +2095,14 @@ velocityDamped:
     bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[3]));
     if (!bozo::fcond(ctx))
     {
-        f[2] = as<HierCsPool>(call.reg(s3))->m12;
+        f[2] = as<HierCsPool>(frameSaved)->m12;
         goto righting;
     }
     {
-        const uint32_t restTicks = std::bit_cast<uint32_t>(as<CorpseSlot>(call.reg(s0))->restTicks);
+        const uint32_t restTicks = std::bit_cast<uint32_t>(as<CorpseSlot>(corpseSlotSaved)->restTicks);
         const uint32_t v0Value5 = restTicks + 1;
-        as<CorpseSlot>(call.reg(s0))->restTicks = std::bit_cast<int32_t>(static_cast<uint32_t>(v0Value5));
-        f[2] = as<HierCsPool>(call.reg(s3))->m12;
+        as<CorpseSlot>(corpseSlotSaved)->restTicks = std::bit_cast<int32_t>(static_cast<uint32_t>(v0Value5));
+        f[2] = as<HierCsPool>(frameSaved)->m12;
         call.leave(v0, v0Value5);
     }
 righting:
@@ -2114,7 +2118,7 @@ righting:
     {
         f[12] = bozo::fsub(ctx, f[0], f[1]);
         f[0] = 0x43fa0000u;
-        const uint32_t a1Value4 = call.reg(s3) + 0x30;
+        const uint32_t a1Value4 = frameSaved + 0x30;
         call.leave(at, 0x43fa0000);
         call.leave(a1, a1Value4);
     }
@@ -2134,14 +2138,14 @@ righted:
     call.leave(a0, as<UpdateFrame>(call.sp())->positionPtr);
     goto copyBack;
 unresolved:
-    call.leave(v0, std::bit_cast<uint32_t>(as<CorpseSlot>(call.reg(s0))->restTicks));
+    call.leave(v0, std::bit_cast<uint32_t>(as<CorpseSlot>(corpseSlotSaved)->restTicks));
     {
         const bool c = static_cast<int64_t>(call.reg64(v0)) <= 0;
         call.leave(v0, call.reg(v0) - 0x1);
         if (c)
             goto countedDown;
     }
-    as<CorpseSlot>(call.reg(s0))->restTicks = std::bit_cast<int32_t>(static_cast<uint32_t>(call.reg(v0)));
+    as<CorpseSlot>(corpseSlotSaved)->restTicks = std::bit_cast<int32_t>(static_cast<uint32_t>(call.reg(v0)));
 countedDown:
     call.leave(a0, as<UpdateFrame>(call.sp())->positionPtr);
 copyBack:
@@ -2153,7 +2157,7 @@ positionCopied:
     if (call.callGuest(8, kMathfCopyMatrix, kMatrixCopied)) return;
 matrixCopied:
     {
-        const uint32_t epNode = as<HierCsPool>(call.reg(s3))->epNode;
+        const uint32_t epNode = as<HierCsPool>(frameSaved)->epNode;
         const uint32_t word = as<hierhead>(epNode)->word;
         v0Value6 = wide(word) & 0xfffffffffffc0000ull;
         call.leave64(v0, v0Value6);
@@ -2180,16 +2184,16 @@ soundClock:
     }
     if (wide(v0Value8) != 0)
     {
-        call.leave(v0, as<CorpseSlot>(call.reg(s0))->screaming);
+        call.leave(v0, as<CorpseSlot>(corpseSlotSaved)->screaming);
         goto soundFollow;
     }
-    f[1] = as<HierCsPool>(call.reg(s3))->positionZ;
+    f[1] = as<HierCsPool>(frameSaved)->positionZ;
     call.leave(at, 0x43000000); // 128.0f
     f[0] = 0x43000000u;
     bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
     if (!bozo::fcond(ctx))
     {
-        call.leave(v0, as<CorpseSlot>(call.reg(s0))->screaming);
+        call.leave(v0, as<CorpseSlot>(corpseSlotSaved)->screaming);
         goto soundFollow;
     }
     f[0] = 0;
@@ -2198,7 +2202,7 @@ soundClock:
     if (!bozo::fcond(ctx))
         goto soundOn;
     {
-        const uint64_t positionXY = as<HierCsPool>(call.reg(s3))->positionXY;
+        const uint64_t positionXY = as<HierCsPool>(frameSaved)->positionXY;
         const uint64_t v0Value9 = call.reg64(v0) | 0x2ff0ull;
         const uint32_t streamingSound = call.reg(a2) + static_cast<uint32_t>(v0Value9);
         as<StreamingSound>(streamingSound)->positionXY = positionXY;
@@ -2212,7 +2216,7 @@ soundClock:
     if (call.callGuest(8, kSetState, kSoundStarted)) return;
 soundStarted:
     call.leave(v0, 1);
-    as<CorpseSlot>(call.reg(s0))->screaming = 1u;
+    as<CorpseSlot>(corpseSlotSaved)->screaming = 1u;
     if (call.callGuest(8, kTimerGetFieldCount, kSoundStamped)) return;
 soundStamped:
     {
@@ -2224,7 +2228,7 @@ soundStamped:
         call.leave(a2, game2);
     }
 soundOn:
-    call.leave(v0, as<CorpseSlot>(call.reg(s0))->screaming);
+    call.leave(v0, as<CorpseSlot>(corpseSlotSaved)->screaming);
 soundFollow:
     {
         const bool c = call.reg64(v0) == 0;
@@ -2233,7 +2237,7 @@ soundFollow:
             goto reparent;
     }
     {
-        const uint64_t positionXY2 = as<HierCsPool>(call.reg(s3))->positionXY;
+        const uint64_t positionXY2 = as<HierCsPool>(frameSaved)->positionXY;
         const uint64_t v0Value11 = call.reg64(v0) | 0x2ff0ull;
         const uint32_t v0Value12 = call.reg(a2) + static_cast<uint32_t>(v0Value11);
         // type: v0Value12 TheGame 0x1b2ff0
@@ -2248,7 +2252,7 @@ soundFollow:
     }
     if (wide(a0Value3) != 4ull)
         goto reparent;
-    as<CorpseSlot>(call.reg(s0))->screaming = 0;
+    as<CorpseSlot>(corpseSlotSaved)->screaming = 0;
 reparent:
     call.move(a0, s3);
     if (call.callGuest(8, kHdReparentCsGrid, kReparented)) return;
@@ -2309,6 +2313,8 @@ TMB_ROUTINE(0x152ee8, "takeHit__14CorpseStrategyP8_fvectorii", calls, none)
     {
         kGetDbId = 0x10e0b8, kIsInteractiveAVehicle = 0x133e00, kCorpseInitFn = 0x152538, kCorpseTakeHit = 0x1526e8, kAccessoryInitFn = 0x152c38, kAccessoryTakeHit = 0x152d28, kPlayPedImpactSound = 0x17e5e8, kSoundPlayPickupSound = 0x186920, kVehicleRestoreHealth = 0x1ae0c8, kAnimationTransitionInto = 0x1bd530, kAnimationSetSpeed = 0x1be2e0, kMathfNormalize = 0x1da778, kMathfScaleVector = 0x1daf60, kMathfCopyVector = 0x1daf88, kMathfRandf = 0x1dc1d0, kTimerGetFieldCount = 0x1f6a48, kFoundCar = 0x152f44, kPushReversed = 0x152f88, kPushCopied = 0x152f98, kPositionCopied = 0x152fc8, kRaised = 0x152fdc, kMercyHealed = 0x15306c, kMercySound = 0x153078, kNoCarPush = 0x15308c, kNoCarPosition = 0x1530a4, kNoCarRaised = 0x1530b8, kPushNormalized = 0x1530e0, kAnimated = 0x153110, kDbId = 0x153120, kSpeedSet = 0x153148, kCorpseInit = 0x1531ac, kCorpseHit = 0x1531c0, kAccessoryInit = 0x153230, kAccessoryPoint = 0x153240, kAccessoryStrength = 0x153264, kAccessoryHit = 0x153278, kStamped = 0x153280, kDone = 0x153290
     };
+    uint32_t corpseStrategySaved = call.reg(s2); // what s2 holds (a resume re-enters here)
+    uint32_t wordSaved = call.reg(s5); // what s5 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
     switch (call.from)
@@ -2381,7 +2387,9 @@ TMB_ROUTINE(0x152ee8, "takeHit__14CorpseStrategyP8_fvectorii", calls, none)
         call.leave(a2, game);
         call.leave64(s0, a1Value);
         call.leave64(s2, corpseStrategy);
+        corpseStrategySaved = call.reg(s2);
         call.leave(s5, word);
+        wordSaved = call.reg(s5);
     }
     if (wide(hitInfoByWeapon) != 0)
         goto noCar;
@@ -2429,7 +2437,7 @@ pushCopied:
     }
 position:
     call.leave(s3, call.sp() + offsetof(CorpseStrategyTakeHitFrame, position));
-    call.leave(s4, call.reg(s5) + 0x10);
+    call.leave(s4, wordSaved + 0x10);
     call.move(a0, s3);
     call.move(a1, s4);
     if (call.callGuest(8, kMathfCopyVector, kPositionCopied)) return;
@@ -2441,7 +2449,7 @@ positionCopied:
 raised:
     {
         f[1] = as<CorpseStrategyTakeHitFrame>(call.sp())->positionZ;
-        const uint32_t epNode = as<HierCsPool>(call.reg(s5))->epNode;
+        const uint32_t epNode = as<HierCsPool>(wordSaved)->epNode;
         f[1] = bozo::fadd(ctx, f[1], f[0]);
         as<CorpseStrategyTakeHitFrame>(call.sp())->positionZ = f[1];
         const uint32_t word2 = as<hierhead>(epNode)->word;
@@ -2469,7 +2477,7 @@ raised:
         f[0] = as<CorpseStrategyTakeHitFrame>(call.sp())->pushZ;
         goto raisePush;
     }
-    call.leave(v0, as<CorpseStrategy>(call.reg(s2))->mercyState);
+    call.leave(v0, as<CorpseStrategy>(corpseStrategySaved)->mercyState);
     if (call.reg64(v0) != 0)
     {
         f[0] = as<CorpseStrategyTakeHitFrame>(call.sp())->pushZ;
@@ -2501,7 +2509,7 @@ raised:
 mercy:
     f[12] = call.read<uint32_t>(0x4f8d18); // 0.1f
     call.move(a0, s1);
-    as<CorpseStrategy>(call.reg(s2))->mercyState = call.reg(a1);
+    as<CorpseStrategy>(corpseStrategySaved)->mercyState = call.reg(a1);
     if (call.callGuest(8, kVehicleRestoreHealth, kMercyHealed)) return;
 mercyHealed:
     call.move(a0, s1);
@@ -2515,7 +2523,7 @@ noCar:
     call.move(a0, sp);
     if (call.callGuest(8, kMathfNormalize, kNoCarPush)) return;
 noCarPush:
-    call.leave(s4, call.reg(s5) + 0x10);
+    call.leave(s4, wordSaved + 0x10);
     call.leave(s3, call.sp() + offsetof(CorpseStrategyTakeHitFrame, position));
     call.move(a1, s4);
     f[20] = call.read<uint32_t>(0x4f8d1c); // 1.2f
@@ -2541,8 +2549,8 @@ raisePush:
     if (call.callGuest(8, kMathfNormalize, kPushNormalized)) return;
 pushNormalized:
     {
-        as<HierCsPool>(call.reg(s5))->collideMe = 0;
-        const uint32_t ped2 = as<CorpseStrategy>(call.reg(s2))->ped;
+        as<HierCsPool>(wordSaved)->collideMe = 0;
+        const uint32_t ped2 = as<CorpseStrategy>(corpseStrategySaved)->ped;
         word3 = as<PedPimp_s_ped>(ped2 + 0x8)->word;
         call.leave(v0, word3);
         call.leave(a0, ped2);
@@ -2550,7 +2558,7 @@ pushNormalized:
     if (wide(word3) == 0)
         goto animate;
     as<hierswitch>(call.reg(v0))->selected = 0;
-    call.leave(a0, as<CorpseStrategy>(call.reg(s2))->ped);
+    call.leave(a0, as<CorpseStrategy>(corpseStrategySaved)->ped);
 animate:
     {
         f[12] = 0x43000000u;
@@ -2562,7 +2570,7 @@ animate:
     if (call.callGuest(8, kAnimationTransitionInto, kAnimated)) return;
 animated:
     {
-        const uint32_t ped3 = as<CorpseStrategy>(call.reg(s2))->ped;
+        const uint32_t ped3 = as<CorpseStrategy>(corpseStrategySaved)->ped;
         const uint32_t s0Value = ped3 + 0x4c;
         call.leave(a0, ped3);
         call.leave(s0, s0Value);
@@ -2621,7 +2629,7 @@ speedSet:
 noCorpse:
     call.leave(a0, 0);
 corpseTaken:
-    as<CorpseStrategy>(call.reg(s2))->corpse = call.reg(a0);
+    as<CorpseStrategy>(corpseStrategySaved)->corpse = call.reg(a0);
     if (call.reg64(a0) == 0)
         goto done;
     {
@@ -2633,14 +2641,14 @@ corpseTaken:
     }
     if (call.callGuest(8, kCorpseInitFn, kCorpseInit)) return;
 corpseInit:
-    call.leave(a0, as<CorpseStrategy>(call.reg(s2))->corpse);
+    call.leave(a0, as<CorpseStrategy>(corpseStrategySaved)->corpse);
     call.move(a1, s3);
     call.move(a2, sp);
     f[12] = f[20];
     if (call.callGuest(8, kCorpseTakeHit, kCorpseHit)) return;
 corpseHit:
     {
-        const uint32_t hierswitch2 = as<CorpseStrategy>(call.reg(s2))->ped;
+        const uint32_t hierswitch2 = as<CorpseStrategy>(corpseStrategySaved)->ped;
         hierswitch3 = as<PedPimp_s_ped>(hierswitch2 + 0xc)->word;
         // type: hierswitch3 hierswitch
         call.leave(v0, hierswitch3);
@@ -2689,8 +2697,8 @@ noAccessory:
     call.leave(v0, 0);
 accessoryTaken:
     call.move(a0, v0);
-    call.leave(a3, call.reg(s5) + 0x20);
-    as<CorpseStrategy>(call.reg(s2))->accessory = call.reg(v0);
+    call.leave(a3, wordSaved + 0x20);
+    as<CorpseStrategy>(corpseStrategySaved)->accessory = call.reg(v0);
     call.move(a2, s4);
     if (call.callGuest(8, kAccessoryInitFn, kAccessoryInit)) return;
 accessoryInit:
@@ -2711,7 +2719,7 @@ accessoryPoint:
     if (call.callGuest(8, kMathfRandf, kAccessoryStrength)) return;
 accessoryStrength:
     f[12] = bozo::fmul(ctx, f[20], f[0]);
-    call.leave(a0, as<CorpseStrategy>(call.reg(s2))->accessory);
+    call.leave(a0, as<CorpseStrategy>(corpseStrategySaved)->accessory);
     call.move(a1, s0);
     call.move(a2, sp);
     if (call.callGuest(8, kAccessoryTakeHit, kAccessoryHit)) return;
@@ -2719,7 +2727,7 @@ accessoryHit:
      if (call.callGuest(8, kTimerGetFieldCount, kStamped)) return;
 stamped:
     {
-        const uint32_t corpse = as<CorpseStrategy>(call.reg(s2))->corpse;
+        const uint32_t corpse = as<CorpseStrategy>(corpseStrategySaved)->corpse;
         const uint64_t s4Value = call.reg64(s4);
         as<CorpseSlot>(corpse)->lastImpactField = call.reg(v0);
         call.leave(v1, corpse);

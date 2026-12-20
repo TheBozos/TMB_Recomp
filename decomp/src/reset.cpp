@@ -84,6 +84,7 @@ TMB_ROUTINE(0x15bdc8, "writeKeys__5resetPc", calls, none)
     {
         kCsColorSave = 0x1c0170, kMathfCopyMatrixNotAligned = 0x1dafa8, kMathfUnitMatrix = 0x1db098, kResetcomWriteKeys = 0x1ec790, kAfterWriteKeys = 0x15bdfc, kAfterMathfCopyMatrixNotAligned = 0x15be64, kAfterMathfUnitMatrix = 0x15be80, kAfterSave = 0x15beb8, kNextPlayer = 0x15be28, kNoVehicle = 0x15be6c, kPlayerDone = 0x15be84
     };
+    uint32_t resetObj4Saved = call.reg(s3); // what s3 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
     const auto finish = [&] { call.close64(0x80, {{s4, 0x40}, {s6, 0x60}, {s5, 0x50}, {s3, 0x30}, {s2, 0x20}, {s1, 0x10}, {s0, 0}, {ra, 0x70}}); };
@@ -128,6 +129,7 @@ afterWriteKeys:
         call.leave(s1, s1Value);
         call.leave64(s2, v0Value);
         call.leave(s3, resetObj4);
+        resetObj4Saved = call.reg(s3);
     }
 nextPlayer:
     {
@@ -174,7 +176,7 @@ playerDone:
         goto nextPlayer;
     }
     {
-        const uint32_t playersKeySize = as<ResetObj>(call.reg(s3) - 0xb14)->playersKeySize;
+        const uint32_t playersKeySize = as<ResetObj>(resetObj4Saved - 0xb14)->playersKeySize;
         const uint32_t s2Value = call.reg(s2) + playersKeySize;
         const uint32_t resetObj3 = call.reg(s4) + s2Value;
         // type: resetObj3 ResetObj 0x10a4

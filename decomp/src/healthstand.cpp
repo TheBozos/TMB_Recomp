@@ -1486,6 +1486,7 @@ TMB_ROUTINE(0x1375f8, "update__12HealthStands", calls, none)
     {
         kVehicleTakeHit = 0x125430, kHealthStandSetInert = 0x136d40, kHealthStandSetPrimed = 0x136d60, kHealthStandsUpdate = 0x136e18, kAddRadarSignal = 0x1402a0, kUpdateHealthStandSound = 0x185da8, kVehicleRestoreHealth = 0x1ae0c8, kSmoothEasyIn = 0x1ee1c8, kCeilf = 0x2137d8, kDpadd = 0x217f58, kDpdiv = 0x2182c0, kLitodp = 0x218590, kDptofp = 0x2187e8, kFptodp = 0x219b38, kMemset21d0b8 = 0x21d0b8, kAfterAddRadarSignal1 = 0x13770c, kAfterFptodp = 0x137764, kAfterLitodp = 0x137778, kAfterDpdiv = 0x137788, kAfterDpadd = 0x137794, kAfterDptofp = 0x13779c, kAfterAddRadarSignal2 = 0x1377f0, kAfterHealthStandSetPrimed = 0x137848, kAfterClear = 0x137888, kAfterCeilf = 0x1378a4, kAfterVehicleTakeHit = 0x1378cc, kAfterVehicleRestoreHealth = 0x1378f8, kAfterHealthStandSetInert = 0x13791c, kAfterSmoothEasyIn1 = 0x13794c, kAfterSmoothEasyIn2 = 0x137968, kAfterUpdateHealthStandSound = 0x1379a8, kAfterHealthStandsUpdate = 0x1379b8, kSignalPrimed = 0x1376e0, kSignalInert = 0x1377c8, kNextStand = 0x137660
     };
+    uint32_t self = call.reg(fp); // what fp holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
     switch (call.from)
@@ -1538,6 +1539,7 @@ TMB_ROUTINE(0x1375f8, "update__12HealthStands", calls, none)
     call.open64(0xe0, {{fp, 0xa0}, {ra, 0xb0}, {s7, 0x90}, {s6, 0x80}, {s5, 0x70}, {s4, 0x60}, {s3, 0x50}, {s2, 0x40}, {s1, 0x30}, {s0, 0x20}});
     call.leave(v0, sdata->normalLevelOrPrisonShipDocked);
     call.move(fp, a0);
+    self = call.reg(fp);
     as<HealthStandsUpdate2Frame>(call.sp())->savedF22 = f[22];
     as<HealthStandsUpdate2Frame>(call.sp())->savedF21 = f[21];
     as<HealthStandsUpdate2Frame>(call.sp())->savedF20 = f[20];
@@ -1546,7 +1548,7 @@ TMB_ROUTINE(0x1375f8, "update__12HealthStands", calls, none)
     {
         f[22] = call.read<uint32_t>(0x4f7fa8); // 0.05f
         as<HealthStandsUpdate2Frame>(call.sp())->playerBase = 0x1a0000u;
-        const uint32_t s1Value = call.reg(fp) + 0x10;
+        const uint32_t s1Value = self + 0x10;
         const uint64_t playerBase = 0x1a0000ull | 0xbe50ull;
         f[21] = call.read<uint32_t>(0x4f7fac); // 0.01f
         as<HealthStandsUpdate2Frame>(call.sp())->playerBase = static_cast<uint32_t>(playerBase);
@@ -1584,7 +1586,7 @@ primed:
     call.leave(s6, call.reg(s1) + 0x50);
     if (call.reg64(v0) == 0xffffffffffffffffull)
         goto otherState;
-    call.leave(v0, fieldAt<&HealthStands::charges>(call.reg(fp) + 0xc));
+    call.leave(v0, fieldAt<&HealthStands::charges>(self + 0xc));
     call.leave(s3, sdata->game);
     if (call.reg64(v0) == 0)
         goto noCharges;
@@ -1650,7 +1652,7 @@ inert:
     }
     if (wide(v1Value2) == 0xffffffffffffffffull)
         goto inertNoCharges;
-    call.leave(v0, as<HealthStands>(call.reg(fp))->charges);
+    call.leave(v0, as<HealthStands>(self)->charges);
     call.leave(s6, call.reg(s1) + 0x50);
     if (call.reg64(v0) == 0)
         goto inertNoCharges;
@@ -1659,7 +1661,7 @@ inert:
     call.leave(s3, 0);
     if (call.callGuest(8, kFptodp, kAfterFptodp)) return;
 afterFptodp:
-    call.leave(a0, as<HealthStands>(call.reg(fp))->inertSeconds);
+    call.leave(a0, as<HealthStands>(self)->inertSeconds);
     call.leave(v1, 0x3c);
     call.move(s0, v0);
     call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(a0), 0x3cu));
@@ -1745,7 +1747,7 @@ checkCountdown:
         call.leave(a2, call.read<uint32_t>(call.reg(s1)));
         goto sound;
     }
-    call.leave(v0, as<HealthStands>(call.reg(fp))->charges);
+    call.leave(v0, as<HealthStands>(self)->charges);
     call.write<uint32_t>(call.reg(s1), 0);
     if (call.reg64(v0) == 0)
         goto readState;
@@ -1831,7 +1833,7 @@ afterVehicleTakeHit:
     if (call.callGuest(8, kVehicleRestoreHealth, kAfterVehicleRestoreHealth)) return;
 afterVehicleRestoreHealth:
     {
-        inertSeconds = as<HealthStands>(call.reg(fp))->inertSeconds;
+        inertSeconds = as<HealthStands>(self)->inertSeconds;
         call.write<uint32_t>(call.reg(s1), 1u);
         call.write<uint32_t>(call.reg(s1) + 0xc, 0);
         call.leave(v0, inertSeconds);

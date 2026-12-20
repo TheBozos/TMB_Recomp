@@ -137,6 +137,7 @@ TMB_ROUTINE(0x1ec790, "writeKeys__8resetcomPc", calls, none)
     {
         kFogGetFogParms = 0x1c3bb0, kPlightGetParaLight = 0x1ebe50, kViewGetTOD = 0x1fd160, kViewGetBgColor = 0x1fdb38, kViewGetAmbient = 0x1fdf60, kAfterViewGetBgColor = 0x1ec7e8, kAfterViewGetAmbient = 0x1ec80c, kAfterFogGetFogParms = 0x1ec848, kAfterPlightGetParaLight = 0x1ec894, kAfterViewGetTOD = 0x1ec8e8, kNextLight = 0x1ec878
     };
+    uint32_t resetKey4Saved = call.reg(s7); // what s7 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
     const auto finish = [&] { call.close64(0xa0, {{s7, 0x70}, {s1, 0x10}, {fp, 0x80}, {s6, 0x60}, {s5, 0x50}, {s4, 0x40}, {s3, 0x30}, {s2, 0x20}, {s0, 0}, {ra, 0x90}}); };
@@ -176,14 +177,15 @@ TMB_ROUTINE(0x1ec790, "writeKeys__8resetcomPc", calls, none)
         call.leave(a3, a3Value);
         call.leave(s1, 0x18);
         call.leave64(s7, resetKey4);
+        resetKey4Saved = call.reg(s7);
         call.leave(fp, 0);
     }
     if (call.callGuest(8, kViewGetBgColor, kAfterViewGetBgColor)) return;
 afterViewGetBgColor:
     // type: s7 ResetKey
     {
-        const uint32_t size = as<ResetKey>(call.reg(s7))->size;
-        const uint32_t resetKey = call.reg(s7) + size;
+        const uint32_t size = as<ResetKey>(resetKey4Saved)->size;
+        const uint32_t resetKey = resetKey4Saved + size;
         // type: resetKey ResetKey
         as<ResetKey>(resetKey)->size = call.reg(s1);
         const uint32_t a0Value2 = resetKey + 8;
@@ -203,7 +205,7 @@ afterViewGetAmbient:
     {
         const uint32_t size2 = as<ResetKey>(call.reg(s0))->size;
         const uint32_t s6Value = call.reg(s6) + size2;
-        const uint32_t resetKey2 = call.reg(s7) + s6Value;
+        const uint32_t resetKey2 = resetKey4Saved + s6Value;
         // type: resetKey2 ResetKey
         as<ResetKey>(resetKey2)->size = 0x40u;
         const uint32_t a0Value3 = resetKey2 + 8;
@@ -232,7 +234,7 @@ afterFogGetFogParms:
     {
         const uint32_t size3 = as<ResetKey>(call.reg(s0))->size;
         const uint32_t s6Value2 = call.reg(s6) + size3;
-        const uint32_t resetKey3 = call.reg(s7) + s6Value2;
+        const uint32_t resetKey3 = resetKey4Saved + s6Value2;
         // type: resetKey3 ResetKey
         as<ResetKey>(resetKey3)->type = 5u;
         const uint32_t s5Value = resetKey3 + 0x38;
@@ -286,7 +288,7 @@ afterPlightGetParaLight:
         const uint32_t size4 = as<ResetKey>(call.reg(s0))->size;
         f[0] = call.read<uint32_t>(0x4fa7a4); // 1.4f
         const uint32_t s6Value3 = call.reg(s6) + size4;
-        const uint32_t resetObj = call.reg(s7) + s6Value3;
+        const uint32_t resetObj = resetKey4Saved + s6Value3;
         // type: resetObj ResetObj 0x100
         as<ResetObj>(resetObj - 0x100)->todKeySize = 0xa14u;
         const uint32_t a0Value4 = resetObj + 0xc;

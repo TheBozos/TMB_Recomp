@@ -594,6 +594,7 @@ TMB_ROUTINE(0x1cec90, "hdHatTest__FP8_fvectorT0P14ColorUnionType", calls, none)
     {
         kHdColGrid = 0x1cee88, kMathfCopyVector = 0x1daf88, kMathfSetFVector = 0x1dc008, kTerrainGetHAT = 0x1efa38, kMemset = 0x21d0b8, kEndSet = 0x1cecd0, kTerrainResultCleared = 0x1ced10, kTerrainTested = 0x1ced28, kTerrainNormal = 0x1ced50, kResultCleared = 0x1ced90, kClosestCleared = 0x1ceda8, kObjectsTested = 0x1cedb0, kTerrainNormalAbove = 0x1cedf8, kTerrainNormalOnly = 0x1cee10, kObjectNormal = 0x1cee30, kDefaultNormal = 0x1cee5c
     };
+    uint32_t hdStartPt_4fbeb = call.reg(s2); // what s2 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
     switch (call.from)
@@ -641,6 +642,7 @@ TMB_ROUTINE(0x1cec90, "hdHatTest__FP8_fvectorT0P14ColorUnionType", calls, none)
         call.leave64(s0, a2Value);
         call.leave64(s1, a1Value);
         call.leave64(s2, hdStartPt_4fbeb4);
+        hdStartPt_4fbeb = call.reg(s2);
     }
     if (call.callGuest(8, kMathfCopyVector, kEndSet)) return;
 endSet:
@@ -680,7 +682,7 @@ terrainTested:
     f[0] = as<HdHatTestFrame>(call.sp())->terrainHeight;
     if (call.reg64(v1) == 0)
         goto noTerrain;
-    f[1] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s2))->z);
+    f[1] = std::bit_cast<uint32_t>(as<FVector>(hdStartPt_4fbeb)->z);
     f[20] = f[0];
     f[22] = bozo::fsub(ctx, f[1], f[0]);
     if (call.reg64(s1) == 0)
@@ -723,7 +725,7 @@ objectsTested:
     if (call.reg64(v1) == 0)
         goto choose;
     f[21] = call.read<uint32_t>(call.reg(s0) + 8);
-    f[0] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s2))->z);
+    f[0] = std::bit_cast<uint32_t>(as<FVector>(hdStartPt_4fbeb)->z);
     f[23] = bozo::fsub(ctx, f[0], f[21]);
 choose:
     if (call.reg64(v0) == 0)
@@ -753,7 +755,7 @@ terrainNormalOnly:
 noTerrainHit:
     if (call.reg64(v1) == 0)
     {
-        f[1] = as<HierCsPool>(call.reg(s2) - 0x10)->positionZ;
+        f[1] = as<HierCsPool>(hdStartPt_4fbeb - 0x10)->positionZ;
         goto useDefault;
     }
 useObject:
@@ -2070,6 +2072,7 @@ TMB_ROUTINE(0x1cfb10, "hdColNode__FP20_hiercollisionvolume", calls, none)
     {
         kHdHatSphereTestAsm = 0x1cf7c0, kMathfMulTransVec = 0x1da298, kMathfDotProduct = 0x1da710, kMathfAddVector = 0x1daef0, kMathfSubVector = 0x1daf28, kMathfCopyVector = 0x1daf88, kDpsub = 0x217fb0, kDpcmp = 0x218540, kFptodp = 0x219b38, kSphereTested = 0x1cfb74, kStartCopied = 0x1cfb88, kEndCopied = 0x1cfb9c, kStartDistance = 0x1cfbbc, kEndDistance = 0x1cfbd0, kEndClipped = 0x1cfc2c, kStartClipped = 0x1cfc5c, kHitDistance = 0x1cfcec, kNormalTurned = 0x1cfd18, kSlope = 0x1cfd28, kSlopeDouble = 0x1cfd34, kSignChecked = 0x1cfd44, kNegated = 0x1cfd54, kSizeChecked = 0x1cfd68, kOffsetFound = 0x1cfdc8, kOffsetTurned = 0x1cfde8, kHitPlaced = 0x1cfdf8, kPlane = 0x1cfbb0
     };
+    uint32_t hiercollisionvolume2Saved = call.reg(s3); // what s3 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
     switch (call.from)
@@ -2130,6 +2133,7 @@ TMB_ROUTINE(0x1cfb10, "hdColNode__FP20_hiercollisionvolume", calls, none)
         call.leave(a2, (sym::hdCurStack_53cc30.address + 0x10));
         call.leave(s0, sym::hdCurStack_53cc30.address);
         call.leave64(s3, hiercollisionvolume2);
+        hiercollisionvolume2Saved = call.reg(s3);
         call.leave(s4, (sym::hdCurStack_53cc30.address + 0x10));
         call.leave(s5, 0);
         call.leave(s6, 0x540000);
@@ -2149,12 +2153,12 @@ startCopied:
     call.move(a0, s1);
     if (call.callGuest(8, kMathfCopyVector, kEndCopied)) return;
 endCopied:
-    call.leave(v0, as<hiercollisionvolume>(call.reg(s3))->planeCount);
+    call.leave(v0, as<hiercollisionvolume>(hiercollisionvolume2Saved)->planeCount);
     call.leave(s4, 0x4a0000);
     if (static_cast<int64_t>(call.reg64(v0)) <= 0)
         goto hit;
     f[22] = f[23];
-    call.leave(s0, call.reg(s3) + 0x30);
+    call.leave(s0, hiercollisionvolume2Saved + 0x30);
 plane:
     call.move(a0, s0);
     call.move(a1, sp);
@@ -2183,7 +2187,7 @@ checkStart:
     bozo::fcompare(ctx, bozo::ps2f::lt(f[20], f[22]));
     if (bozo::fcond(ctx))
     {
-        call.leave(v0, as<hiercollisionvolume>(call.reg(s3))->planeCount);
+        call.leave(v0, as<hiercollisionvolume>(hiercollisionvolume2Saved)->planeCount);
         goto next;
     }
     bozo::fcompare(ctx, bozo::ps2f::lt(f[21], f[22]));
@@ -2202,7 +2206,7 @@ checkEnd:
     bozo::fcompare(ctx, bozo::ps2f::lt(f[20], f[22]));
     if (!bozo::fcond(ctx))
     {
-        call.leave(v0, as<hiercollisionvolume>(call.reg(s3))->planeCount);
+        call.leave(v0, as<hiercollisionvolume>(hiercollisionvolume2Saved)->planeCount);
         goto next;
     }
     call.leave(a1, call.reg(s4) - 0xa10);
@@ -2211,7 +2215,7 @@ startClipped:
     {
         f[0] = bozo::fdiv(ctx, f[21], f[0]);
         f[1] = as<HdColNode3Frame>(call.sp())->startZ;
-        const uint32_t planeMask = as<hiercollisionvolume>(call.reg(s3))->planeMask;
+        const uint32_t planeMask = as<hiercollisionvolume>(hiercollisionvolume2Saved)->planeMask;
         const uint32_t v0Value = static_cast<uint32_t>(static_cast<int32_t>(planeMask) >> (call.reg(s2) & 31u));
         const uint64_t v0Value2 = wide(v0Value) ^ 0x1ull;
         v0Value3 = v0Value2 & 0x1ull;
@@ -2225,13 +2229,13 @@ startClipped:
     bozo::fcompare(ctx, bozo::ps2f::lt(f[23], f[21]));
     if (!bozo::fcond(ctx))
     {
-        call.leave(v0, as<hiercollisionvolume>(call.reg(s3))->planeCount);
+        call.leave(v0, as<hiercollisionvolume>(hiercollisionvolume2Saved)->planeCount);
         goto next;
     }
     f[23] = f[21];
     call.move(s5, s2);
 nextLoad:
-    call.leave(v0, as<hiercollisionvolume>(call.reg(s3))->planeCount);
+    call.leave(v0, as<hiercollisionvolume>(hiercollisionvolume2Saved)->planeCount);
 next:
     {
         const uint32_t s2Value = call.reg(s2) + 1;
@@ -2252,7 +2256,7 @@ hit:
         const uint32_t s2Value2 = call.reg(s6) - 0x33d0;
         // type: hdResult_4fbebc HdResult
         as<HdResult>(hdResult_4fbebc)->hit = 1u;
-        pushPlane = static_cast<uint64_t>(static_cast<int8_t>(std::bit_cast<uint8_t>(as<hiercollisionvolume>(call.reg(s3))->pushPlane)));
+        pushPlane = static_cast<uint64_t>(static_cast<int8_t>(std::bit_cast<uint8_t>(as<hiercollisionvolume>(hiercollisionvolume2Saved)->pushPlane)));
         v0Value5 = static_cast<int64_t>(pushPlane) < 0;
         call.leave(v0, v0Value5);
         call.leave64(v1, pushPlane);
@@ -2266,7 +2270,7 @@ hit:
     {
         const uint32_t s1Value = call.reg(s5) << 4;
         const uint32_t s0Value2 = s1Value + 0x30;
-        const uint32_t s0Value3 = call.reg(s3) + s0Value2;
+        const uint32_t s0Value3 = hiercollisionvolume2Saved + s0Value2;
         call.leave(a1, s0Value3);
         call.leave(s0, s0Value3);
         call.leave(s1, s1Value);
@@ -2276,7 +2280,7 @@ hitDistance:
     // type: s2 HdCurStack
     {
         const uint32_t matrixIndex = as<HdCurStack>(call.reg(s2))->matrixIndex;
-        const uint32_t hiercollisionvolume3 = call.reg(s3) + call.reg(s1);
+        const uint32_t hiercollisionvolume3 = hiercollisionvolume2Saved + call.reg(s1);
         f[1] = std::bit_cast<uint32_t>(as<hiercollisionvolume>(hiercollisionvolume3)->planeDistance);
         const uint32_t v0Value6 = call.reg(s7) - 0x3390;
         const uint32_t hdResult_4fbebc2 = sdata->hdResult_4fbebc;

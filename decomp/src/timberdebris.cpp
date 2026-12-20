@@ -492,6 +492,7 @@ TMB_ROUTINE(0x189650, "BlowDebris__16TimberDebrisPoolP12DestructiblefP8_fvectorP
     {
         kInit = 0x1897b8, kDeactivate = 0x189c08, kMathfNormalize = 0x1da778, kMathfScaleVector = 0x1daf60, kResolveCollision = 0x1edc98, kAfterDeactivate = 0x1896c4, kAfterInit = 0x1896d8, kAfterMathfNormalize = 0x1896ec, kAfterMathfScaleVector = 0x189748, kAfterResolveCollision = 0x189768, kNextPiece = 0x1896a0
     };
+    uint32_t takeHitDat = call.reg(s3); // what s3 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
     switch (call.from)
@@ -521,6 +522,7 @@ TMB_ROUTINE(0x189650, "BlowDebris__16TimberDebrisPoolP12DestructiblefP8_fvectorP
     call.move(s2, a1);
     call.move(s1, a2);
     call.move(s3, a3);
+    takeHitDat = call.reg(s3);
     if (!bozo::fcond(ctx))
         goto findFree;
     f[20] = call.read<uint32_t>(0x4f93e0); // 0.1f
@@ -561,7 +563,7 @@ take:
     call.move(a0, s0);
     if (call.callGuest(8, kInit, kAfterInit)) return;
 afterInit:
-    call.leave(v0, as<TakeHitDat>(call.reg(s3))->contact);
+    call.leave(v0, as<TakeHitDat>(takeHitDat)->contact);
     call.move(a0, s1);
     if (call.reg64(v0) != 0)
         goto hitForce;
@@ -599,7 +601,7 @@ kick:
     }
     if (call.callGuest(8, kMathfScaleVector, kAfterMathfScaleVector)) return;
 afterMathfScaleVector:
-    call.leave(a2, as<TakeHitDat>(call.reg(s3))->point);
+    call.leave(a2, as<TakeHitDat>(takeHitDat)->point);
     call.leave(a0, call.reg(s0) + 0x10);
     f[12] = 0;
     call.move(a3, s1);
@@ -642,6 +644,7 @@ TMB_ROUTINE(0x189948, "Update__12TimberDebris", calls, none)
     {
         kPlayLightPoleBounceSound = 0x186190, kTestHAT = 0x1898c0, kDeactivate = 0x189c08, kMathfDotProduct = 0x1da710, kMathfAddVector = 0x1daef0, kMathfSubVector = 0x1daf28, kMathfScaleVector = 0x1daf60, kMathfSetFVector = 0x1dc008, kDeltaTrans = 0x1ed088, kClearForces = 0x1ed380, kApplyWorldForce = 0x1ed3d0, kResolveCollision = 0x1ed9c8, kResolveForces = 0x1ede08, kTimerGetUpdateRate = 0x1f6a40, kAfterApplyWorldForce = 0x1899a8, kAfterTimerGetUpdateRate = 0x1899b4, kAfterResolveForces = 0x1899d4, kAfterClearForces = 0x1899dc, kAfterMathfDotProduct = 0x1899ec, kAfterMathfScaleVector1 = 0x189a08, kAfterMathfSubVector = 0x189a18, kAfterTestHAT1 = 0x189a30, kAfterResolveCollision1 = 0x189a60, kAfterMathfScaleVector2 = 0x189a7c, kAfterMathfAddVector = 0x189a90, kAfterTestHAT2 = 0x189aa0, kAfterDeactivate = 0x189ad4, kAfterResolveCollision2 = 0x189b0c, kAfterMathfScaleVector3 = 0x189b1c, kAfterPlayLightPoleBounceSound = 0x189b78, kAfterMathfSetFVector = 0x189ba0, kAfterDeltaTrans = 0x189bac
     };
+    uint32_t timberDebrisSaved = call.reg(s1); // what s1 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
     switch (call.from)
@@ -696,6 +699,7 @@ TMB_ROUTINE(0x189948, "Update__12TimberDebris", calls, none)
         v0Value = static_cast<int64_t>(wide(state)) < 20;
         call.leave(v1, state);
         call.leave64(s1, timberDebris);
+        timberDebrisSaved = call.reg(s1);
     }
     {
         const bool c = wide(v0Value) == 0;
@@ -704,12 +708,12 @@ TMB_ROUTINE(0x189948, "Update__12TimberDebris", calls, none)
             goto resting;
     }
     {
-        const uint32_t s4Value = call.reg(s1) + 0x10;
+        const uint32_t s4Value = timberDebrisSaved + 0x10;
         const uint64_t gravityXY = call.read<uint64_t>(call.reg(v0) - 0x52c0);
         const uint32_t v1Value = call.reg(v0) - 0x52c0;
         const uint64_t gravityZW = call.read<uint64_t>(v1Value + 8);
         as<TimberDebrisUpdateFrame>(call.sp())->gravityXY = gravityXY;
-        const uint32_t s3Value = call.reg(s1) + 0x70;
+        const uint32_t s3Value = timberDebrisSaved + 0x70;
         const uint64_t a1Value2 = call.reg64(sp);
         as<TimberDebrisUpdateFrame>(call.sp())->gravityZW = gravityZW;
         call.leave(v1, v1Value);
@@ -739,7 +743,7 @@ afterResolveForces:
     if (call.callGuest(8, kClearForces, kAfterClearForces)) return;
 afterClearForces:
     {
-        const uint32_t cs = as<TimberDebris>(call.reg(s1))->cs;
+        const uint32_t cs = as<TimberDebris>(timberDebrisSaved)->cs;
         const uint64_t s3Value2 = call.reg64(s3);
         const uint32_t a0Value2 = cs + 0x40;
         call.leave(a0, a0Value2);
@@ -750,7 +754,7 @@ afterMathfDotProduct:
     {
         f[12] = call.read<uint32_t>(0x4f93ec); // 0.02f
         const uint32_t s0Value = call.sp() + offsetof(TimberDebrisUpdateFrame, upVelocity);
-        const uint32_t cs2 = as<TimberDebris>(call.reg(s1))->cs;
+        const uint32_t cs2 = as<TimberDebris>(timberDebrisSaved)->cs;
         f[12] = bozo::fmul(ctx, f[0], f[12]);
         const uint32_t a1Value3 = cs2 + 0x40;
         call.leave(a0, s0Value);
@@ -765,7 +769,7 @@ afterMathfScaleVector1:
     if (call.callGuest(8, kMathfSubVector, kAfterMathfSubVector)) return;
 afterMathfSubVector:
     {
-        const uint32_t cs3 = as<TimberDebris>(call.reg(s1))->cs;
+        const uint32_t cs3 = as<TimberDebris>(timberDebrisSaved)->cs;
         const uint32_t s2Value = call.sp() + offsetof(TimberDebrisUpdateFrame, groundNormal);
         const uint64_t s1Value = call.reg64(s1);
         const uint32_t a1Value4 = cs3 + 0x10;
@@ -782,7 +786,7 @@ afterTestHAT1:
     if (!bozo::fcond(ctx))
         goto afterResolveCollision1;
     {
-        const uint32_t cs4 = as<TimberDebris>(call.reg(s1))->cs;
+        const uint32_t cs4 = as<TimberDebris>(timberDebrisSaved)->cs;
         f[13] = call.read<uint32_t>(0x4f93f0); // 0.7f
         const uint64_t s2Value2 = call.reg64(s2);
         f[14] = call.read<uint32_t>(0x4f93f4); // 0.65f
@@ -794,7 +798,7 @@ afterTestHAT1:
     if (call.callGuest(8, kResolveCollision, kAfterResolveCollision1)) return;
 afterResolveCollision1:
     {
-        const uint32_t cs5 = as<TimberDebris>(call.reg(s1))->cs;
+        const uint32_t cs5 = as<TimberDebris>(timberDebrisSaved)->cs;
         const uint32_t s0Value2 = call.sp() + offsetof(TimberDebrisUpdateFrame, abovePoint);
         f[12] = 0x41c80000u;
         const uint32_t a1Value6 = cs5 + 0x40;
@@ -806,7 +810,7 @@ afterResolveCollision1:
     if (call.callGuest(8, kMathfScaleVector, kAfterMathfScaleVector2)) return;
 afterMathfScaleVector2:
     {
-        const uint32_t cs6 = as<TimberDebris>(call.reg(s1))->cs;
+        const uint32_t cs6 = as<TimberDebris>(timberDebrisSaved)->cs;
         const uint64_t s0Value3 = call.reg64(s0);
         const uint64_t s0Value4 = call.reg64(s0);
         const uint32_t a2Value2 = cs6 + 0x10;
@@ -825,7 +829,7 @@ afterTestHAT2:
     if (!bozo::fcond(ctx))
         goto afterPlayLightPoleBounceSound;
     {
-        const uint32_t hierswitch2 = as<TimberDebris>(call.reg(s1))->hier;
+        const uint32_t hierswitch2 = as<TimberDebris>(timberDebrisSaved)->hier;
         // type: hierswitch2 hierswitch
         const uint32_t hierhead2 = as<hierswitch>(hierswitch2)->children[1];
         // type: hierhead2 hierhead
@@ -870,8 +874,8 @@ afterResolveCollision2:
     call.move(a1, a0);
     if (call.callGuest(8, kMathfScaleVector, kAfterMathfScaleVector3)) return;
 afterMathfScaleVector3:
-    call.leave(v0, call.reg(s1) + 0xc0);
-    f[1] = as<TimberDebris>(call.reg(s1))->body[0].velocityX;
+    call.leave(v0, timberDebrisSaved + 0xc0);
+    f[1] = as<TimberDebris>(timberDebrisSaved)->body[0].velocityX;
     f[2] = as<TimberDebris>(call.reg(v0) - 0xc0)->body[0].velocityY;
     f[1] = bozo::fmul(ctx, f[1], f[1]);
     f[0] = as<TimberDebris>(call.reg(v0) - 0xc0)->body[0].velocityZ;
@@ -883,19 +887,19 @@ afterMathfScaleVector3:
     bozo::fcompare(ctx, bozo::ps2f::lt(f[12], f[3]));
     if (!bozo::fcond(ctx))
     {
-        call.leave(v1, as<TimberDebris>(call.reg(s1))->sourceType);
+        call.leave(v1, as<TimberDebris>(timberDebrisSaved)->sourceType);
         goto checkPole;
     }
     {
-        const uint32_t state2 = as<TimberDebris>(call.reg(s1))->state;
+        const uint32_t state2 = as<TimberDebris>(timberDebrisSaved)->state;
         const uint32_t state3 = state2 + 1;
-        as<TimberDebris>(call.reg(s1))->state = state3;
-        const uint32_t sourceType = as<TimberDebris>(call.reg(s1))->sourceType;
+        as<TimberDebris>(timberDebrisSaved)->state = state3;
+        const uint32_t sourceType = as<TimberDebris>(timberDebrisSaved)->sourceType;
         call.leave(v1, sourceType);
     }
 checkPole:
     call.leave(v0, 0x1775);
-    call.leave(a0, call.reg(s1) + 0x104);
+    call.leave(a0, timberDebrisSaved + 0x104);
     if (call.reg64(v1) != 0x1775ull)
         goto afterPlayLightPoleBounceSound;
     call.move(a1, s0);
@@ -919,7 +923,7 @@ afterDeltaTrans:
     goto done;
 resting:
     {
-        const uint32_t hierCsPool = as<TimberDebris>(call.reg(s1))->cs;
+        const uint32_t hierCsPool = as<TimberDebris>(timberDebrisSaved)->cs;
         // type: hierCsPool HierCsPool
         viewBits = as<HierCsPool>(hierCsPool)->viewBits;
         const uint64_t savedRa = as<TimberDebrisUpdateFrame>(call.sp())->savedRa;
@@ -932,13 +936,13 @@ resting:
     {
         const uint32_t state4 = call.reg(v1) + 1;
         v1Value2 = static_cast<int64_t>(wide(state4)) < 81;
-        as<TimberDebris>(call.reg(s1))->state = state4;
+        as<TimberDebris>(timberDebrisSaved)->state = state4;
         call.leave(v0, state4);
         call.leave(v1, v1Value2);
     }
     if (wide(v1Value2) != 0)
         goto done;
-    as<TimberDebris>(call.reg(s1))->state = 0;
+    as<TimberDebris>(timberDebrisSaved)->state = 0;
     // type: a0 HierCsPool
     as<HierCsPool>(call.reg(a0))->drawMe = 0;
 aboveGround:

@@ -3327,6 +3327,7 @@ TMB_ROUTINE(0x1dab78, "mathfMatricesToRotAxis__FP8_fvectorPA3_fT1", calls, none)
     {
         kMathfCrossProduct = 0x1da6a8, kMathfDotProduct = 0x1da710, kMathfNormalize = 0x1da778, kMathfAddVector = 0x1daef0, kMathfSubVector = 0x1daf28, kMathfScaleVector = 0x1daf60, kAtanf = 0x213530, kSqrtf = 0x2142d0, kAxisCrossed = 0x1dad00, kAxisNormalized = 0x1dad0c, kDotDone = 0x1dad18, kProjected = 0x1dad2c, kRowsAdded = 0x1dad40, kMidpoint = 0x1dad54, kFromMidpoint1 = 0x1dad68, kFromMidpoint2 = 0x1dad7c, kSideCrossed = 0x1dade8, kSideAdded = 0x1dadf8, kRooted = 0x1dae6c, kAngleDone = 0x1dae74, kComponent = 0x1dabd0, kRow = 0x1dabb8, kRowLength = 0x1dac10
     };
+    uint32_t fvector = call.reg(s4); // what s4 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
     switch (call.from)
@@ -3379,6 +3380,7 @@ TMB_ROUTINE(0x1dab78, "mathfMatricesToRotAxis__FP8_fvectorPA3_fT1", calls, none)
         call.leave(s1, 0);
         call.leave64(s2, a1Value);
         call.leave64(s4, a0Value);
+        fvector = call.reg(s4);
         call.leave64(s5, a2Value);
     }
 row:
@@ -3477,10 +3479,10 @@ checkSmall:
         goto rotate;
     call.leave(at, 0x3f800000); // 1.0f
     f[0] = 0x3f800000u;
-    as<FVector>(call.reg(s4))->w = std::bit_cast<float>(static_cast<uint32_t>(0));
-    as<FVector>(call.reg(s4))->z = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
-    as<FVector>(call.reg(s4))->x = std::bit_cast<float>(static_cast<uint32_t>(0));
-    as<FVector>(call.reg(s4))->y = std::bit_cast<float>(static_cast<uint32_t>(0));
+    as<FVector>(fvector)->w = std::bit_cast<float>(static_cast<uint32_t>(0));
+    as<FVector>(fvector)->z = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
+    as<FVector>(fvector)->x = std::bit_cast<float>(static_cast<uint32_t>(0));
+    as<FVector>(fvector)->y = std::bit_cast<float>(static_cast<uint32_t>(0));
     goto done;
 rotate:
     {
@@ -3558,7 +3560,7 @@ fromMidpoint2:
     if (!bozo::fcond(ctx))
         goto notHalfTurn;
     f[0] = call.read<uint32_t>(0x4fa658); // 3.14159f
-    as<FVector>(call.reg(s4))->w = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
+    as<FVector>(fvector)->w = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
     goto done;
 notHalfTurn:
     call.leave(s0, call.sp() + offsetof(MathfMatricesToRotAxisFrame, sideX));
@@ -3585,15 +3587,15 @@ sideAdded:
     f[12] = bozo::fdiv(ctx, f[21], f[20]);
     if (!bozo::fcond(ctx))
         goto angle;
-    f[0] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s4))->x);
-    f[1] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s4))->y);
-    f[2] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s4))->z);
+    f[0] = std::bit_cast<uint32_t>(as<FVector>(fvector)->x);
+    f[1] = std::bit_cast<uint32_t>(as<FVector>(fvector)->y);
+    f[2] = std::bit_cast<uint32_t>(as<FVector>(fvector)->z);
     f[0] = f[0] ^ 0x80000000;
     f[1] = f[1] ^ 0x80000000;
     f[2] = f[2] ^ 0x80000000;
-    as<FVector>(call.reg(s4))->x = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
-    as<FVector>(call.reg(s4))->y = std::bit_cast<float>(static_cast<uint32_t>(f[1]));
-    as<FVector>(call.reg(s4))->z = std::bit_cast<float>(static_cast<uint32_t>(f[2]));
+    as<FVector>(fvector)->x = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
+    as<FVector>(fvector)->y = std::bit_cast<float>(static_cast<uint32_t>(f[1]));
+    as<FVector>(fvector)->z = std::bit_cast<float>(static_cast<uint32_t>(f[2]));
 angle:
     f[0] = bozo::fsqrt(ctx, f[12]);
     bozo::fcompare(ctx, bozo::ps2f::eq(f[0], f[0]));
@@ -3605,7 +3607,7 @@ rooted:
     if (call.callGuest(8, kAtanf, kAngleDone)) return;
 angleDone:
     f[0] = bozo::fadd(ctx, f[0], f[0]);
-    as<FVector>(call.reg(s4))->w = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
+    as<FVector>(fvector)->w = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
 done:
     call.leave64(ra, as<MathfMatricesToRotAxisFrame>(call.sp())->savedRa);
     call.leave64(s5, as<MathfMatricesToRotAxisFrame>(call.sp())->savedS5);

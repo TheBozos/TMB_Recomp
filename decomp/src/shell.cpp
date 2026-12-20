@@ -2173,6 +2173,7 @@ TMB_ROUTINE(0x15f680, "EvaluateGameStatus__5Shelli", calls, none)
     {
         kEvaluateEnduranceStatus = 0x15f860, kEvaluateMultiPlayerLastManStatus = 0x15fb20, kEvaluateOnePlayerStoryStatus = 0x15feb0, kEvaluateOnePlayerChallengeStatus = 0x160100, kEvaluateTwoPlayerCoopStatus = 0x160248, kEvaluateMultiPlayerBattleStatus = 0x160610, kEvaluate34PlayerBattleStatus = 0x160a18, kDisplayDialog = 0x163500, kSndStopAllSounds = 0x1bb9f0, kInputSetInputMode = 0x1d8548, kInputOff = 0x15f6a0, kDialog0 = 0x15f6c4, kDialog10 = 0x15f6e0, kSilenced = 0x15f714, kStory = 0x15f7b8, kChallenge = 0x15f7cc, kEndurance = 0x15f7e0, kCoop = 0x15f7f4, kBattle34 = 0x15f820, kBattle = 0x15f830, kEvaluated = 0x15f844
     };
+    uint32_t self = call.reg(s0); // what s0 holds (a resume re-enters here)
     switch (call.from)
     {
     case 0:
@@ -2204,13 +2205,14 @@ TMB_ROUTINE(0x15f680, "EvaluateGameStatus__5Shelli", calls, none)
     }
     call.open64(0x30, {{s0, 0}, {s1, 0x10}, {ra, 0x20}});
     call.move(s0, a0);
+    self = call.reg(s0);
     call.move(s1, a1);
     call.leave(a0, 0);
     if (call.callGuest(8, kInputSetInputMode, kInputOff)) return;
 inputOff:
     {
         const uint64_t v0Value = 0x10000ull | 0x8000ull;
-        const uint32_t a1Value = call.reg(s0) + static_cast<uint32_t>(v0Value);
+        const uint32_t a1Value = self + static_cast<uint32_t>(v0Value);
         const uint32_t level = fieldAt<&ShellInfo::level>(a1Value + 0x2354);
         fieldAt<&ShellInfo::previousLevel>(a1Value + 0x2358) = level;
         call.leave64(v0, v0Value);
@@ -2265,7 +2267,7 @@ kindZero:
 silenced:
     {
         const uint64_t v0Value3 = 0x10000ull | 0x8000ull;
-        const uint32_t v0Value4 = call.reg(s0) + static_cast<uint32_t>(v0Value3);
+        const uint32_t v0Value4 = self + static_cast<uint32_t>(v0Value3);
         // type: v0Value4 ShellInfo 0x18000
         const uint32_t level2 = fieldAt<&ShellInfo::level>(v0Value4 + 0x2354);
         v1Value3 = wide(level2) < 0x5ull;
@@ -2308,7 +2310,7 @@ mode4:
 setMode:
     {
         const uint64_t v0Value6 = call.reg64(v0) | 0x8000ull;
-        const uint32_t v0Value7 = call.reg(s0) + static_cast<uint32_t>(v0Value6);
+        const uint32_t v0Value7 = self + static_cast<uint32_t>(v0Value6);
         // type: v0Value7 ShellInfo 0x18000
         fieldAt<&ShellInfo::level>(v0Value7 + 0x2354) = call.reg(v1);
         call.leave(v0, v0Value7);
@@ -2317,14 +2319,14 @@ setMode:
 mode0:
     {
         const uint64_t v0Value8 = 0x10000ull | 0x8000ull;
-        const uint32_t v0Value9 = call.reg(s0) + static_cast<uint32_t>(v0Value8);
+        const uint32_t v0Value9 = self + static_cast<uint32_t>(v0Value8);
         // type: v0Value9 ShellInfo 0x18000
         fieldAt<&ShellInfo::level>(v0Value9 + 0x2354) = 0;
     }
 clearFlags:
     {
         const uint64_t v0Value10 = 0x10000ull | 0x8000ull;
-        const uint32_t v0Value11 = call.reg(s0) + static_cast<uint32_t>(v0Value10);
+        const uint32_t v0Value11 = self + static_cast<uint32_t>(v0Value10);
         // type: v0Value11 ShellInfo 0x18000
         fieldAt<&ShellInfo::stayInGame>(v0Value11 + 0x2384) = 0;
         // type: v0Value11 ShellInfo 0x18000
@@ -3200,6 +3202,7 @@ TMB_ROUTINE(0x15feb0, "EvaluateOnePlayerStoryStatus__5Shelli", calls, none)
     {
         kSetCameraPOV = 0x113180, kPlayerInit = 0x1566f8, kDisplayDialog = 0x163500, kSndStopAllSounds = 0x1bb9f0, kLostCamera = 0x15ff44, kRestarted = 0x15ff7c, kWonCamera = 0x15ffe4, kWonDialog = 0x160008, kModeDialog = 0x160048, kFinal = 0x1600a4
     };
+    uint32_t self = call.reg(s1); // what s1 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
     const auto finish = [&] { call.close64(0x30, {{s1, 0x10}, {s0, 0}, {ra, 0x20}}); };
@@ -3235,6 +3238,7 @@ TMB_ROUTINE(0x15feb0, "EvaluateOnePlayerStoryStatus__5Shelli", calls, none)
         call.leave64(a0, a1Value);
         call.leave(s0, s0Value);
         call.leave64(s1, a0Value);
+        self = call.reg(s1);
     }
     if (wide(level) != 0x14ull)
         goto checkLoss;
@@ -3314,7 +3318,7 @@ lives:
 restarted:
     {
         const uint64_t v0Value5 = 0x10000ull | 0x8000ull;
-        const uint32_t v0Value6 = call.reg(s1) + static_cast<uint32_t>(v0Value5);
+        const uint32_t v0Value6 = self + static_cast<uint32_t>(v0Value5);
         // type: v0Value6 ShellInfo 0x18000
         fieldAt<&ShellInfo::gameRunning>(v0Value6 + 0x2380) = 1u;
         call.leave(v0, v0Value6);
@@ -3351,7 +3355,7 @@ wonCamera:
 toWonDialog:
     {
         const uint64_t v0Value8 = call.reg64(v0) | 0x8000ull;
-        const uint32_t s0Value2 = call.reg(s1) + static_cast<uint32_t>(v0Value8);
+        const uint32_t s0Value2 = self + static_cast<uint32_t>(v0Value8);
         // type: s0Value2 ShellInfo 0x18000
         level2 = fieldAt<&ShellInfo::level>(s0Value2 + 0x2354);
         const uint32_t v0Value9 = wide(level2) < 0x15ull;
@@ -3397,7 +3401,7 @@ byMode:
 mode1:
     {
         const uint64_t v0Value12 = 0x10000ull | 0x8000ull;
-        const uint32_t v0Value13 = call.reg(s1) + static_cast<uint32_t>(v0Value12);
+        const uint32_t v0Value13 = self + static_cast<uint32_t>(v0Value12);
         // type: v0Value13 ShellInfo 0x18000
         fieldAt<&ShellInfo::storyBeaten>(v0Value13 + 0x2308) = 0;
         call.leave(v0, v0Value13);
@@ -3426,7 +3430,7 @@ toMode14:
 setMode:
     {
         const uint64_t v0Value14 = call.reg64(v0) | 0x8000ull;
-        const uint32_t v0Value15 = call.reg(s1) + static_cast<uint32_t>(v0Value14);
+        const uint32_t v0Value15 = self + static_cast<uint32_t>(v0Value14);
         // type: v0Value15 ShellInfo 0x18000
         fieldAt<&ShellInfo::level>(v0Value15 + 0x2354) = call.reg(v1);
         call.leave(v0, v0Value15);
@@ -3435,7 +3439,7 @@ setMode:
 mode14:
     {
         const uint64_t v0Value16 = 0x10000ull | 0x8000ull;
-        const uint32_t v0Value17 = call.reg(s1) + static_cast<uint32_t>(v0Value16);
+        const uint32_t v0Value17 = self + static_cast<uint32_t>(v0Value16);
         // type: v0Value17 ShellInfo 0x18000
         fieldAt<&ShellInfo::storyBeaten>(v0Value17 + 0x2308) = 1u;
         call.leave(v0, v0Value17);
@@ -3447,7 +3451,7 @@ final:
 checkFinal:
     {
         const uint64_t v0Value18 = call.reg64(v0) | 0x8000ull;
-        const uint32_t v0Value19 = call.reg(s1) + static_cast<uint32_t>(v0Value18);
+        const uint32_t v0Value19 = self + static_cast<uint32_t>(v0Value18);
         // type: v0Value19 ShellInfo 0x18000
         storyBeaten = fieldAt<&ShellInfo::storyBeaten>(v0Value19 + 0x2308);
         const uint64_t savedRa = as<ShellEvaluateOnePlayerStoryStatusFrame>(call.sp())->savedRa;
@@ -3471,7 +3475,7 @@ notWon:
         goto done;
     {
         const uint64_t v0Value20 = 0x10000ull | 0x8000ull;
-        const uint32_t v0Value21 = call.reg(s1) + static_cast<uint32_t>(v0Value20);
+        const uint32_t v0Value21 = self + static_cast<uint32_t>(v0Value20);
         // type: v0Value21 ShellInfo 0x18000
         fieldAt<&ShellInfo::stayInGame>(v0Value21 + 0x2384) = 0;
         // type: v0Value21 ShellInfo 0x18000
@@ -3526,6 +3530,7 @@ TMB_ROUTINE(0x160248, "EvaluateTwoPlayerCoopStatus__5Shelli", calls, none)
     {
         kSetCameraPOV = 0x113180, kPlayerInit = 0x1566f8, kDisplayDialog = 0x163500, kSndStopAllSounds = 0x1bb9f0, kFirstCamera = 0x160310, kFirstRestarted = 0x160340, kFirstOverCamera0 = 0x160384, kFirstOverCamera1 = 0x1603a4, kFirstOver = 0x1603bc, kSecondCamera = 0x16042c, kSecondRestarted = 0x16045c, kSecondOverCamera0 = 0x16049c, kSecondOverCamera1 = 0x1604bc, kWonDialog = 0x160514, kModeDialog = 0x160554, kFinal = 0x1605b0
     };
+    uint32_t self = call.reg(s1); // what s1 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
     const auto finish = [&] { call.close64(0x40, {{s1, 0x10}, {s0, 0}, {ra, 0x30}, {s2, 0x20}}); };
@@ -3573,6 +3578,7 @@ TMB_ROUTINE(0x160248, "EvaluateTwoPlayerCoopStatus__5Shelli", calls, none)
         call.leave64(a0, a1Value);
         call.leave(s0, s0Value);
         call.leave64(s1, a0Value);
+        self = call.reg(s1);
     }
     if (wide(level) != 0x14ull)
         goto checkLoss;
@@ -3665,7 +3671,7 @@ firstRestarted:
     {
         const uint64_t v0Value5 = 0x10000ull | 0x8000ull;
         const uint32_t game = sdata->game;
-        const uint32_t v0Value6 = call.reg(s1) + static_cast<uint32_t>(v0Value5);
+        const uint32_t v0Value6 = self + static_cast<uint32_t>(v0Value5);
         // type: v0Value6 ShellInfo 0x18000
         fieldAt<&ShellInfo::gameRunning>(v0Value6 + 0x2380) = 1u;
         call.leave(v0, v0Value6);
@@ -3716,7 +3722,7 @@ firstOverCamera1:
 firstOverDialog:
     {
         const uint64_t v0Value8 = call.reg64(v0) | 0x8000ull;
-        const uint32_t v0Value9 = call.reg(s1) + static_cast<uint32_t>(v0Value8);
+        const uint32_t v0Value9 = self + static_cast<uint32_t>(v0Value8);
         // type: v0Value9 ShellInfo 0x18000
         element<&ShellInfo::playerLives>(v0Value9 + 0x2370) = 0;
         call.leave(v0, v0Value9);
@@ -3746,7 +3752,7 @@ second:
     {
         const uint64_t v0Value10 = call.reg64(v0) | 0x8000ull;
         const uint64_t v1Value5 = 0x140000ull | 0xc0d0ull;
-        const uint32_t s0Value3 = call.reg(s1) + static_cast<uint32_t>(v0Value10);
+        const uint32_t s0Value3 = self + static_cast<uint32_t>(v0Value10);
         const uint32_t a2Value2 = call.reg(a1) + static_cast<uint32_t>(v1Value5);
         // type: s0Value3 ShellInfo 0x18000
         const uint32_t playerLives3 = element<&ShellInfo::playerLives>(s0Value3 + 0x2378);
@@ -3793,7 +3799,7 @@ secondLives:
 secondRestarted:
     {
         const uint64_t v0Value13 = 0x10000ull | 0x8000ull;
-        const uint32_t v0Value14 = call.reg(s1) + static_cast<uint32_t>(v0Value13);
+        const uint32_t v0Value14 = self + static_cast<uint32_t>(v0Value13);
         // type: v0Value14 ShellInfo 0x18000
         fieldAt<&ShellInfo::gameRunning>(v0Value14 + 0x2380) = 1u;
         call.leave(v0, v0Value14);
@@ -3843,7 +3849,7 @@ secondOverCamera1:
 secondOverDialog:
     {
         const uint64_t v0Value16 = call.reg64(v0) | 0x8000ull;
-        const uint32_t v0Value17 = call.reg(s1) + static_cast<uint32_t>(v0Value16);
+        const uint32_t v0Value17 = self + static_cast<uint32_t>(v0Value16);
         // type: v0Value17 ShellInfo 0x18000
         element<&ShellInfo::playerLives>(v0Value17 + 0x2374) = 0;
         call.leave(v0, v0Value17);
@@ -3858,7 +3864,7 @@ notLoss:
         goto notWon;
     {
         const uint64_t v0Value18 = 0x10000ull | 0x8000ull;
-        const uint32_t s0Value5 = call.reg(s1) + static_cast<uint32_t>(v0Value18);
+        const uint32_t s0Value5 = self + static_cast<uint32_t>(v0Value18);
         // type: s0Value5 ShellInfo 0x18000
         level2 = fieldAt<&ShellInfo::level>(s0Value5 + 0x2354);
         const uint32_t v0Value19 = wide(level2) < 0x15ull;
@@ -3904,7 +3910,7 @@ byMode:
 mode1:
     {
         const uint64_t v0Value22 = 0x10000ull | 0x8000ull;
-        const uint32_t v0Value23 = call.reg(s1) + static_cast<uint32_t>(v0Value22);
+        const uint32_t v0Value23 = self + static_cast<uint32_t>(v0Value22);
         // type: v0Value23 ShellInfo 0x18000
         fieldAt<&ShellInfo::storyBeaten>(v0Value23 + 0x2308) = 0;
         call.leave(v0, v0Value23);
@@ -3933,7 +3939,7 @@ toMode14:
 setMode:
     {
         const uint64_t v0Value24 = call.reg64(v0) | 0x8000ull;
-        const uint32_t v0Value25 = call.reg(s1) + static_cast<uint32_t>(v0Value24);
+        const uint32_t v0Value25 = self + static_cast<uint32_t>(v0Value24);
         // type: v0Value25 ShellInfo 0x18000
         fieldAt<&ShellInfo::level>(v0Value25 + 0x2354) = call.reg(v1);
         call.leave(v0, v0Value25);
@@ -3942,7 +3948,7 @@ setMode:
 mode14:
     {
         const uint64_t v0Value26 = 0x10000ull | 0x8000ull;
-        const uint32_t v0Value27 = call.reg(s1) + static_cast<uint32_t>(v0Value26);
+        const uint32_t v0Value27 = self + static_cast<uint32_t>(v0Value26);
         // type: v0Value27 ShellInfo 0x18000
         fieldAt<&ShellInfo::storyBeaten>(v0Value27 + 0x2308) = 1u;
         call.leave(v0, v0Value27);
@@ -3954,7 +3960,7 @@ final:
 checkFinal:
     {
         const uint64_t v0Value28 = call.reg64(v0) | 0x8000ull;
-        const uint32_t v0Value29 = call.reg(s1) + static_cast<uint32_t>(v0Value28);
+        const uint32_t v0Value29 = self + static_cast<uint32_t>(v0Value28);
         // type: v0Value29 ShellInfo 0x18000
         storyBeaten = fieldAt<&ShellInfo::storyBeaten>(v0Value29 + 0x2308);
         const uint64_t savedRa = as<ShellEvaluateTwoPlayerCoopStatusFrame>(call.sp())->savedRa;
@@ -3978,7 +3984,7 @@ notWon:
         goto done;
     {
         const uint64_t v0Value30 = 0x10000ull | 0x8000ull;
-        const uint32_t v0Value31 = call.reg(s1) + static_cast<uint32_t>(v0Value30);
+        const uint32_t v0Value31 = self + static_cast<uint32_t>(v0Value30);
         // type: v0Value31 ShellInfo 0x18000
         fieldAt<&ShellInfo::stayInGame>(v0Value31 + 0x2384) = 0;
         // type: v0Value31 ShellInfo 0x18000
@@ -4035,6 +4041,7 @@ TMB_ROUTINE(0x160610, "EvaluateMultiPlayerBattleStatus__5Shelli", calls, none)
     {
         kSetCameraPOV = 0x113180, kDisplayDialog = 0x163500, kMathfRand = 0x1dc248, kCameraReset = 0x1607e0, kRoundDialog = 0x160884, kDrawnOther = 0x1608e4, kDrawn = 0x160918, kNextDialog = 0x160944, kDrawDialog = 0x1609c4, kSave = 0x160678, kPlayer = 0x160708, kDrawOther = 0x1608d8, kRestore = 0x160978
     };
+    uint32_t self = call.reg(s4); // what s4 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
     [[maybe_unused]] uint8_t *const rdram = call.ram;
@@ -4084,6 +4091,7 @@ TMB_ROUTINE(0x160610, "EvaluateMultiPlayerBattleStatus__5Shelli", calls, none)
         call.leave64(t4, a1Value);
         call.leave(s0, 0);
         call.leave64(s4, a0Value);
+        self = call.reg(s4);
         call.leave(s7, 0);
     }
     if (static_cast<int64_t>(wide(numPlayers)) <= 0)
@@ -4095,7 +4103,7 @@ save:
         const uint32_t v0Value3 = call.reg(s0) << 2;
         const uint64_t a1Value2 = call.reg64(a1) | 0x8000ull;
         const uint32_t t0Value = call.sp() + v0Value3;
-        const uint32_t v1Value = call.reg(s4) + static_cast<uint32_t>(a1Value2);
+        const uint32_t v1Value = self + static_cast<uint32_t>(a1Value2);
         // type: v1Value ShellInfo 0x18000
         const uint32_t a3Value = call.reg(t1) + v0Value3;
         const uint32_t a0Value2 = v1Value + v0Value3;
@@ -4144,9 +4152,9 @@ saved:
         const uint64_t s3Value = 0x10000ull | 0x8000ull;
         const uint64_t v0Value7 = 0x10000ull | 0xa330ull;
         f[20] = 0;
-        const uint32_t fpValue = call.reg(s4) + static_cast<uint32_t>(s3Value);
+        const uint32_t fpValue = self + static_cast<uint32_t>(s3Value);
         // type: fpValue ShellInfo 0x18000
-        const uint32_t s1Value = call.reg(s4) + static_cast<uint32_t>(v0Value7);
+        const uint32_t s1Value = self + static_cast<uint32_t>(v0Value7);
         // type: s1Value ShellInfo 0x1a330
         call.leave(s1, s1Value);
         call.leave(s2, 0);
@@ -4170,7 +4178,7 @@ player:
     call.leave(v1, call.reg(v0) + game);
     f[0] = as<Vehicle>(call.reg(v1))->health;
     bozo::fcompare(ctx, bozo::ps2f::le(f[0], f[20]));
-    call.leave(v1, call.reg(s4) + call.reg(s3));
+    call.leave(v1, self + call.reg(s3));
     // type: v1 ShellInfo 0x18000
     if (!bozo::fcond(ctx))
         goto alive;
@@ -4280,7 +4288,7 @@ counted:
     }
     {
         const uint64_t v0Value16 = call.reg64(v0) | 0x8000ull;
-        const uint32_t v0Value17 = call.reg(s4) + static_cast<uint32_t>(v0Value16);
+        const uint32_t v0Value17 = self + static_cast<uint32_t>(v0Value16);
         // type: v0Value17 ShellInfo 0x18000
         twoPlayerBestOf = fieldAt<&ShellInfo::twoPlayerBestOf>(v0Value17 + 0x2398);
         call.leave(v0, 5);
@@ -4303,7 +4311,7 @@ notThree:
 checkWin:
     {
         const uint64_t v0Value18 = 0x10000ull | 0x8000ull;
-        const uint32_t a0Value4 = call.reg(s4) + static_cast<uint32_t>(v0Value18);
+        const uint32_t a0Value4 = self + static_cast<uint32_t>(v0Value18);
         // type: a0Value4 ShellInfo 0x18000
         twoPlayerBestOf2 = fieldAt<&ShellInfo::twoPlayerBestOf>(a0Value4 + 0x2398);
         call.leave(v0, 0x10000);
@@ -4340,7 +4348,7 @@ roundDialog:
 nextLevel:
     {
         const uint64_t v0Value21 = call.reg64(v0) | 0x8000ull;
-        s0Value3 = call.reg(s4) + static_cast<uint32_t>(v0Value21);
+        s0Value3 = self + static_cast<uint32_t>(v0Value21);
         // type: s0Value3 ShellInfo 0x18000
         nextChooserRule = fieldAt<&ShellInfo::nextChooserRule>(s0Value3 + 0x239c);
         call.leave64(v0, v0Value21);
@@ -4395,7 +4403,7 @@ drawnOther:
     }
     {
         const uint64_t v0Value22 = 0x10000ull | 0x8000ull;
-        const uint32_t v0Value23 = call.reg(s4) + static_cast<uint32_t>(v0Value22);
+        const uint32_t v0Value23 = self + static_cast<uint32_t>(v0Value22);
         // type: v0Value23 ShellInfo 0x18000
         fieldAt<&ShellInfo::roundWinner>(v0Value23 + 0x23a4) = call.reg(a1);
         call.leave(v0, v0Value23);
@@ -4454,7 +4462,7 @@ restore:
         const uint32_t v0Value26 = call.sp() + call.reg(v1);
         const uint64_t a1Value6 = 0x10000ull | 0x8000ull;
         const uint32_t playerScore5 = call.read<uint32_t>(v0Value26);
-        const uint32_t a0Value5 = call.reg(s4) + static_cast<uint32_t>(a1Value6);
+        const uint32_t a0Value5 = self + static_cast<uint32_t>(a1Value6);
         // type: a0Value5 ShellInfo 0x18000
         const uint32_t v0Value27 = a0Value5 + call.reg(v1);
         const uint32_t a3Value2 = call.reg(t1) + call.reg(v1);
@@ -4492,7 +4500,7 @@ notDeath:
         goto done;
     {
         const uint64_t v0Value29 = 0x10000ull | 0x8000ull;
-        const uint32_t v0Value30 = call.reg(s4) + static_cast<uint32_t>(v0Value29);
+        const uint32_t v0Value30 = self + static_cast<uint32_t>(v0Value29);
         // type: v0Value30 ShellInfo 0x18000
         fieldAt<&ShellInfo::stayInGame>(v0Value30 + 0x2384) = 0;
         // type: v0Value30 ShellInfo 0x18000
@@ -7713,6 +7721,7 @@ TMB_ROUTINE(0x162040, "LoadCarsDB__5Shell", calls, none)
     {
         kDbInitDb = 0x11f8e8, kFormatFilename = 0x162978, kGetVramAddr = 0x162d00, kFileReadf = 0x1c21d0, kGetNextNgpLoadAddr = 0x1c25c0, kFileAddNgpFile = 0x1c28a0, kFileAddName = 0x1c2a78, kFileTrimPath = 0x1c35c0, kPrintf = 0x21d1c8, kRoundPCarNamed = 0x162110, kRoundCarNamed = 0x162130, kRoundAddr = 0x162138, kRoundRead = 0x162144, kRoundAddAddr = 0x16214c, kRoundAdded = 0x162158, kRoundTrimmed = 0x162160, kRoundNamed = 0x162168, kRoundNext = 0x162184, kPlayerPCarNamed = 0x162248, kPlayerACarNamed = 0x162268, kPlayerCarNamed = 0x162288, kPlayerAddr = 0x162290, kPlayerRead = 0x16229c, kPlayerAddAddr = 0x1622a4, kPlayerAdded = 0x1622b0, kPlayerTrimmed = 0x1622b8, kPlayerNamed = 0x1622c0, kPlayerNext = 0x1622dc, kAICarNamed = 0x1623a4, kAIAddr = 0x1623ac, kAIRead = 0x1623b8, kAIAddAddr = 0x1623c0, kAIAdded = 0x1623cc, kAITrimmed = 0x1623d4, kAINamed = 0x1623dc, kAIUnknown = 0x1623f8, kVram = 0x162498, kInitialised = 0x1624a4, kRoundCar = 0x1620d8, kRound = 0x1620c0, kPlayer = 0x1621f0, kAI = 0x162378
     };
+    uint32_t self = call.reg(s3); // what s3 holds (a resume re-enters here)
     switch (call.from)
     {
     case 0:
@@ -7789,6 +7798,7 @@ TMB_ROUTINE(0x162040, "LoadCarsDB__5Shell", calls, none)
     call.open64(0xe0, {{s3, 0x70}, {ra, 0xd0}, {fp, 0xc0}, {s7, 0xb0}, {s6, 0xa0}, {s5, 0x90}, {s4, 0x80}, {s2, 0x60}, {s1, 0x50}});
     call.leave(v0, sdata->commandLinePageCars);
     call.move(s3, a0);
+    self = call.reg(s3);
     as<ShellLoadCarsDBFrame>(call.sp())->savedS0 = call.reg64(s0);
     if (call.reg64(v0) == 0)
         goto nodeMask;
@@ -7810,7 +7820,7 @@ TMB_ROUTINE(0x162040, "LoadCarsDB__5Shell", calls, none)
     {
         const uint64_t s2Value = 0x10000ull | 0x8000ull;
         // carName;
-        const uint32_t v1Value = call.reg(s3) + static_cast<uint32_t>(s2Value);
+        const uint32_t v1Value = self + static_cast<uint32_t>(s2Value);
         const uint32_t s5Value = v1Value + 0x1db4;
         // type: s5Value ShellInfo 0x19db4
         const uint32_t v1Value2 = call.reg(a3) + static_cast<uint32_t>(s2Value);
@@ -7937,7 +7947,7 @@ players:
     {
         const uint64_t v0Value7 = 0x10000ull | 0x9da4ull;
         // carName;
-        const uint32_t s2Value2 = call.reg(s3) + static_cast<uint32_t>(v0Value7);
+        const uint32_t s2Value2 = self + static_cast<uint32_t>(v0Value7);
         const uint64_t s4Value = 0x10000ull | 0x8000ull;
         call.leave(v1, 0x420000);
         call.leave(s2, s2Value2);
@@ -8109,7 +8119,7 @@ ai:
     {
         const uint64_t v0Value18 = 0x10000ull | 0x9db4ull;
         // carName;
-        const uint32_t s2Value4 = call.reg(s3) + static_cast<uint32_t>(v0Value18);
+        const uint32_t s2Value4 = self + static_cast<uint32_t>(v0Value18);
         call.leave(v1, 0x420000);
         call.leave(s2, s2Value4);
         call.leave(s5, 0x4e0000);
@@ -8179,7 +8189,7 @@ nextAI:
 nodeMask:
     {
         const uint64_t v0Value21 = 0x10000ull | 0x8000ull;
-        const uint32_t v0Value22 = call.reg(s3) + static_cast<uint32_t>(v0Value21);
+        const uint32_t v0Value22 = self + static_cast<uint32_t>(v0Value21);
         const uint32_t gameMode3 = fieldAt<&ShellInfo::gameMode>(v0Value22 + 0x235c);
         const uint32_t v1Value5 = gameMode3 - 0x1;
         v0Value23 = wide(v1Value5) < 0x8ull;
@@ -8213,7 +8223,7 @@ mask40:
 byPlayers:
     {
         const uint64_t v0Value25 = 0x10000ull | 0x8000ull;
-        const uint32_t v0Value26 = call.reg(s3) + static_cast<uint32_t>(v0Value25);
+        const uint32_t v0Value26 = self + static_cast<uint32_t>(v0Value25);
         const uint32_t numPlayers3 = fieldAt<&ShellInfo::numPlayers>(v0Value26 + 0x2360);
         v1Value8 = static_cast<int64_t>(wide(numPlayers3)) < 3;
         call.leave(v0, 0x20);

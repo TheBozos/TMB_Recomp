@@ -1936,6 +1936,7 @@ TMB_ROUTINE(0x1d7ba0, "inputLgConvertPositionData__FiP13lgDevPosition", calls, n
     {
         kTimerGetFieldsLastFrame = 0x1f6a50, kHeldTimed = 0x1d7f18, kReleaseTimed = 0x1d7ff0
     };
+    uint32_t lgDevPosition2Saved = call.reg(s2); // what s2 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
     const auto finish = [&] { call.close64(0x60, {{s4, 0x40}, {s1, 0x10}, {s3, 0x30}, {s2, 0x20}, {s0, 0}, {ra, 0x50}}); };
@@ -1972,6 +1973,7 @@ TMB_ROUTINE(0x1d7ba0, "inputLgConvertPositionData__FiP13lgDevPosition", calls, n
         call.leave(s0, s0Value);
         call.leave64(s1, a0Value);
         call.leave64(s2, lgDevPosition2);
+        lgDevPosition2Saved = call.reg(s2);
         call.leave(s3, s3Value);
         call.leave(s4, 0x670000);
     }
@@ -2320,7 +2322,7 @@ test40000:
         call.leave64(s0, call.reg64(s0) | 0x2000ull);
         goto hat;
     }
-    call.leave(a1, as<LgDevPosition>(call.reg(s2))->hat);
+    call.leave(a1, as<LgDevPosition>(lgDevPosition2Saved)->hat);
     goto hatAt;
 plainButtons:
     call.leave64(v0, call.reg64(a2) & 0x10ull);
@@ -2534,7 +2536,7 @@ clearHeld:
         call.leave(v1, v1Value9);
     }
 hat:
-    call.leave(a1, as<LgDevPosition>(call.reg(s2))->hat);
+    call.leave(a1, as<LgDevPosition>(lgDevPosition2Saved)->hat);
 hatAt:
     call.leave(v0, call.reg64(a1) < 0x2ull);
     if (call.reg64(v0) != 0)

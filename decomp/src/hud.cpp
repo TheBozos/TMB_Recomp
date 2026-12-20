@@ -1268,6 +1268,7 @@ TMB_ROUTINE(0x13c1a8, "updateHealthBar__3Hud", calls, none)
         kAfterTimerGetFieldCount2 = 0x13c2e8, kAfterPlayLowHealthBeepSound = 0x13c304,
         kAfterHierSetSwitch3 = 0x13c314, kAfterHierSetSwitch4 = 0x13c3c0
     };
+    uint32_t hudSaved = call.reg(s0); // what s0 holds (a resume re-enters here)
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
     switch (call.from)
@@ -1297,41 +1298,42 @@ TMB_ROUTINE(0x13c1a8, "updateHealthBar__3Hud", calls, none)
         healthBar = as<Hud>(static_cast<uint32_t>(hud))->healthBar;
         call.leave(v0, healthBar);
         call.leave64(s0, hud);
+        hudSaved = call.reg(s0);
     }
     if (wide(healthBar) == 0)
     {
         call.leave(v0, as<Hud>(static_cast<uint32_t>(hud))->enemyHealthBar);
         goto L_13c318;
     }
-    call.leave(v0, as<Hud>(call.reg(s0))->vehicle);
+    call.leave(v0, as<Hud>(hudSaved)->vehicle);
     f[21] = 0;
     f[0] = as<Vehicle>(call.reg(v0))->health;
     bozo::fcompare(ctx, bozo::ps2f::lt(f[21], f[0]));
-    call.leave(a0, as<Hud>(call.reg(s0))->healthBarSwitch);
+    call.leave(a0, as<Hud>(hudSaved)->healthBarSwitch);
     if (!bozo::fcond(ctx))
         goto L_13c30c;
     call.leave(a1, 0);
     if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch))
         return;
 afterHierSetSwitch:
-    call.leave(v0, as<Hud>(call.reg(s0))->vehicle);
+    call.leave(v0, as<Hud>(hudSaved)->vehicle);
     f[1] = as<Vehicle>(call.reg(v0))->maxHealth;
     f[0] = as<Vehicle>(call.reg(v0))->health;
     f[20] = bozo::fdiv(ctx, f[0], f[1]);
     bozo::fcompare(ctx, bozo::ps2f::lt(f[21], f[20]));
     if (!bozo::fcond(ctx))
     {
-        f[0] = as<Hud>(call.reg(s0))->healthBarLength;
+        f[0] = as<Hud>(hudSaved)->healthBarLength;
         goto L_13c21c;
     }
     f[0] = call.read<uint32_t>(0x4f8144); // 0.01f
     f[20] = bozo::fadd(ctx, f[20], f[0]);
-    f[0] = as<Hud>(call.reg(s0))->healthBarLength;
+    f[0] = as<Hud>(hudSaved)->healthBarLength;
 L_13c21c:
     {
-        f[1] = as<Hud>(call.reg(s0))->healthBarPos;
+        f[1] = as<Hud>(hudSaved)->healthBarPos;
         f[3] = bozo::fmul(ctx, f[20], f[0]);
-        const uint32_t healthBar2 = as<Hud>(call.reg(s0))->healthBar;
+        const uint32_t healthBar2 = as<Hud>(hudSaved)->healthBar;
         f[2] = 0x3f000000u;
         vuData = as<hierobject>(healthBar2)->vuData;
         f[0] = bozo::fsub(ctx, f[0], f[3]);
@@ -1345,7 +1347,7 @@ L_13c21c:
     as<Vu1ObjData>(call.reg(v0) - 0x20)->healthBarX0 = std::bit_cast<float>(static_cast<uint32_t>(f[1]));
     if (!bozo::fcond(ctx))
         goto L_13c268;
-    call.leave(v0, as<Hud>(call.reg(s0))->healthBar);
+    call.leave(v0, as<Hud>(hudSaved)->healthBar);
     f[0] = call.read<uint32_t>(0x4f8148); // 0.7f
     as<hierobject>(call.reg(v0))->colorB = std::bit_cast<float>(static_cast<uint32_t>(f[21]));
     as<hierobject>(call.reg(v0))->colorG = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
@@ -1355,7 +1357,7 @@ L_13c268:
     call.leave(at, 0x3e800000); // 0.25f
     f[0] = 0x3e800000u;
     bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[20]));
-    call.leave(v0, as<Hud>(call.reg(s0))->healthBar);
+    call.leave(v0, as<Hud>(hudSaved)->healthBar);
     if (!bozo::fcond(ctx))
         goto L_13c298;
     f[0] = call.read<uint32_t>(0x4f814c); // 0.7f
@@ -1382,12 +1384,12 @@ afterTimerGetFieldCount:
     }
     if (wide(v0Value2) == 0)
         goto L_13c2e0;
-    call.leave(a0, as<Hud>(call.reg(s0))->healthBarSwitch);
+    call.leave(a0, as<Hud>(hudSaved)->healthBarSwitch);
     call.leave(a1, 1);
     if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch2))
         return;
 afterHierSetSwitch2:
-    call.leave(v0, as<Hud>(call.reg(s0))->enemyHealthBar);
+    call.leave(v0, as<Hud>(hudSaved)->enemyHealthBar);
     goto L_13c318;
 L_13c2e0:
     if (call.callGuest(8, kTimerGetFieldCount, kAfterTimerGetFieldCount2))
@@ -1397,27 +1399,27 @@ afterTimerGetFieldCount2:
     call.leave(v1, 0x20);
     if (call.reg64(v0) != 0x20ull)
     {
-        call.leave(v0, as<Hud>(call.reg(s0))->enemyHealthBar);
+        call.leave(v0, as<Hud>(hudSaved)->enemyHealthBar);
         goto L_13c318;
     }
-    call.leave(a1, as<Hud>(call.reg(s0))->vehicle);
-    call.leave(a0, call.reg(s0) + 0x7e4);
+    call.leave(a1, as<Hud>(hudSaved)->vehicle);
+    call.leave(a0, hudSaved + 0x7e4);
     if (call.callGuest(8, kPlayLowHealthBeepSound, kAfterPlayLowHealthBeepSound))
         return;
 afterPlayLowHealthBeepSound:
-    call.leave(v0, as<Hud>(call.reg(s0))->enemyHealthBar);
+    call.leave(v0, as<Hud>(hudSaved)->enemyHealthBar);
     goto L_13c318;
 L_13c30c:
     call.leave(a1, 1);
     if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch3))
         return;
 afterHierSetSwitch3:
-    call.leave(v0, as<Hud>(call.reg(s0))->enemyHealthBar);
+    call.leave(v0, as<Hud>(hudSaved)->enemyHealthBar);
 L_13c318:
     call.leave64(ra, as<HudUpdateHealthBarFrame>(call.sp())->savedRa);
     if (call.reg64(v0) == 0)
         goto L_13c4b8;
-    call.leave(v1, as<Hud>(call.reg(s0))->closestEnemy);
+    call.leave(v1, as<Hud>(hudSaved)->closestEnemy);
     call.leave(v0, 0x2d00);
     if (static_cast<int64_t>(call.reg64(v1)) < 0)
         goto L_13c494;
@@ -1426,7 +1428,7 @@ L_13c318:
     call.leave(a1, call.reg(a2) + call.reg(v0));
     if (call.reg64(a1) == 0)
     {
-        call.leave(a0, as<Hud>(call.reg(s0))->enemyHealthBarSwitch);
+        call.leave(a0, as<Hud>(hudSaved)->enemyHealthBarSwitch);
         goto L_13c478;
     }
     f[3] = as<Vehicle>(call.reg(a1))->health;
@@ -1475,7 +1477,7 @@ L_13c3ac:
 L_13c3b0:
     f[20] = bozo::fdiv(ctx, f[3], f[0]);
 L_13c3b4:
-    call.leave(a0, as<Hud>(call.reg(s0))->enemyHealthBarSwitch);
+    call.leave(a0, as<Hud>(hudSaved)->enemyHealthBarSwitch);
     call.leave(a1, 0);
     if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch4))
         return;
@@ -1484,17 +1486,17 @@ afterHierSetSwitch4:
     bozo::fcompare(ctx, bozo::ps2f::lt(f[4], f[20]));
     if (!bozo::fcond(ctx))
     {
-        f[0] = as<Hud>(call.reg(s0))->enemyHealthBarLength;
+        f[0] = as<Hud>(hudSaved)->enemyHealthBarLength;
         goto L_13c3e4;
     }
     f[0] = call.read<uint32_t>(0x4f8158); // 0.01f
     f[20] = bozo::fadd(ctx, f[20], f[0]);
-    f[0] = as<Hud>(call.reg(s0))->enemyHealthBarLength;
+    f[0] = as<Hud>(hudSaved)->enemyHealthBarLength;
 L_13c3e4:
     {
-        f[1] = as<Hud>(call.reg(s0))->enemyHealthBarPos;
+        f[1] = as<Hud>(hudSaved)->enemyHealthBarPos;
         f[3] = bozo::fmul(ctx, f[20], f[0]);
-        const uint32_t enemyHealthBar = as<Hud>(call.reg(s0))->enemyHealthBar;
+        const uint32_t enemyHealthBar = as<Hud>(hudSaved)->enemyHealthBar;
         f[2] = 0x3f000000u;
         vuData2 = as<hierobject>(enemyHealthBar)->vuData;
         f[0] = bozo::fsub(ctx, f[0], f[3]);
@@ -1508,7 +1510,7 @@ L_13c3e4:
     as<Vu1ObjData>(call.reg(v0) - 0x20)->barX0 = std::bit_cast<float>(static_cast<uint32_t>(f[1]));
     if (!bozo::fcond(ctx))
         goto L_13c430;
-    call.leave(v0, as<Hud>(call.reg(s0))->enemyHealthBar);
+    call.leave(v0, as<Hud>(hudSaved)->enemyHealthBar);
     f[0] = call.read<uint32_t>(0x4f815c); // 0.7f
     as<hierobject>(call.reg(v0))->colorB = std::bit_cast<float>(static_cast<uint32_t>(f[4]));
     as<hierobject>(call.reg(v0))->colorG = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
@@ -1518,7 +1520,7 @@ L_13c430:
     call.leave(at, 0x3e800000); // 0.25f
     f[0] = 0x3e800000u;
     bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[20]));
-    call.leave(v0, as<Hud>(call.reg(s0))->enemyHealthBar);
+    call.leave(v0, as<Hud>(hudSaved)->enemyHealthBar);
     if (!bozo::fcond(ctx))
         goto L_13c460;
     f[0] = call.read<uint32_t>(0x4f8160); // 0.7f
@@ -1535,7 +1537,7 @@ L_13c460:
     as<hierobject>(call.reg(v0))->colorG = std::bit_cast<float>(static_cast<uint32_t>(f[4]));
     goto L_13c4b4;
 L_13c474:
-    call.leave(a0, as<Hud>(call.reg(s0))->enemyHealthBarSwitch);
+    call.leave(a0, as<Hud>(hudSaved)->enemyHealthBarSwitch);
 L_13c478:
     call.leave(a1, 1);
     call.leave64(ra, as<HudUpdateHealthBarFrame>(call.sp())->savedRa);
@@ -1546,7 +1548,7 @@ L_13c478:
     call.jumpGuest(kHierSetSwitch);
     return;
 L_13c494:
-    call.leave(a0, as<Hud>(call.reg(s0))->enemyHealthBarSwitch);
+    call.leave(a0, as<Hud>(hudSaved)->enemyHealthBarSwitch);
     call.leave(a1, 1);
     call.leave64(ra, as<HudUpdateHealthBarFrame>(call.sp())->savedRa);
     call.leave64(s0, as<HudUpdateHealthBarFrame>(call.sp())->savedS0);
@@ -1987,6 +1989,8 @@ TMB_ROUTINE(0x1402a0, "AddRadarSignal__3HudiP8_fvector9_bliptypef", calls, none)
     {
         kGetBlipColor = 0x140808, kTransform = 0x1da1e8, kCosf = 0x2138b0, kSinf = 0x213aa0, kAtan2f = 0x213ca0, kSqrtf = 0x2142d0, kDpadd = 0x217f58, kDpcmp = 0x218540, kDptofp = 0x2187e8, kFptodp = 0x219b38, kPrint = 0x21d1c8, kTransformed = 0x14037c, kSqrtDone = 0x1403c8, kEdgeAngle = 0x140448, kWrapToDouble = 0x140474, kWrapAdded = 0x140480, kWrapAddedTwice = 0x14048c, kWrapped = 0x140494, kAngleToDouble1 = 0x1404b4, kComparedUpTo2355 = 0x1404c4, kAngleToDouble2 = 0x1404dc, kComparedOver2355 = 0x1404ec, kAngleToDouble3 = 0x1404fc, kComparedUpTo3925 = 0x14050c, kAngleToDouble4 = 0x140524, kComparedOver3925 = 0x140534, kAngleToDouble5 = 0x140544, kComparedUpTo5495 = 0x140554, kRimAngle = 0x1405a0, kRimSin = 0x1405b0, kRimCos = 0x1405bc, kColoured = 0x1406b8, kPrinted = 0x1407d0
     };
+    uint32_t hudSaved = call.reg(s1); // what s1 holds (a resume re-enters here)
+    uint32_t fvector = call.reg(s2); // what s2 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
     switch (call.from)
@@ -2058,16 +2062,18 @@ TMB_ROUTINE(0x1402a0, "AddRadarSignal__3HudiP8_fvector9_bliptypef", calls, none)
         f[23] = f[12];
         call.leave(v0, active);
         call.leave64(s1, hud);
+        hudSaved = call.reg(s1);
         call.leave64(s2, a2Value);
+        fvector = call.reg(s2);
         call.leave64(s4, a3Value);
         call.leave64(s5, a1Value);
     }
     if (wide(active) == 0)
         goto printed;
     {
-        const uint32_t vehicle = as<Hud>(call.reg(s1))->vehicle;
+        const uint32_t vehicle = as<Hud>(hudSaved)->vehicle;
         vehicleKind = as<Vehicle>(vehicle)->vehicleKind;
-        f[4] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s2))->x);
+        f[4] = std::bit_cast<uint32_t>(as<FVector>(fvector)->x);
         call.leave(v0, vehicleKind);
         call.leave(v1, vehicle);
     }
@@ -2076,7 +2082,7 @@ TMB_ROUTINE(0x1402a0, "AddRadarSignal__3HudiP8_fvector9_bliptypef", calls, none)
         goto otherVehicle;
     f[0] = as<Vehicle>(call.reg(v1))->positionWord;
     bozo::fcompare(ctx, bozo::ps2f::eq(f[0], f[4]));
-    f[3] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s2))->y);
+    f[3] = std::bit_cast<uint32_t>(as<FVector>(fvector)->y);
     if (!bozo::fcond(ctx))
         goto relativeFromY;
     f[0] = as<Vehicle>(call.reg(v1))->positionWord4;
@@ -2087,17 +2093,17 @@ TMB_ROUTINE(0x1402a0, "AddRadarSignal__3HudiP8_fvector9_bliptypef", calls, none)
     f[1] = as<Vehicle>(call.reg(v1))->positionWord;
     goto relative;
 otherVehicle:
-    f[3] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s2))->y);
+    f[3] = std::bit_cast<uint32_t>(as<FVector>(fvector)->y);
 relativeFromY:
     // type: v1 Vehicle
     f[1] = as<Vehicle>(call.reg(v1))->positionWord;
 relative:
     call.leave(a0, call.reg(v1) + 0xd0);
-    f[2] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s2))->z);
+    f[2] = std::bit_cast<uint32_t>(as<FVector>(fvector)->z);
     call.move(a1, sp);
     f[1] = bozo::fsub(ctx, f[4], f[1]);
     call.leave(a2, call.sp() + offsetof(HudAddRadarSignalFrame, radarX));
-    call.leave(s3, call.reg(s1) + 0x534);
+    call.leave(s3, hudSaved + 0x534);
     as<HudAddRadarSignalFrame>(call.sp())->offsetX = f[1];
     f[0] = as<Vehicle>(call.reg(v1))->positionWord4;
     f[0] = bozo::fsub(ctx, f[3], f[0]);
@@ -2111,15 +2117,15 @@ transformed:
         f[1] = as<HudAddRadarSignalFrame>(call.sp())->radarX;
         f[0] = as<HudAddRadarSignalFrame>(call.sp())->radarY;
         f[1] = bozo::fmul(ctx, f[1], f[1]);
-        const uint32_t blipCount = as<Hud>(call.reg(s1))->blipCount;
+        const uint32_t blipCount = as<Hud>(hudSaved)->blipCount;
         f[0] = bozo::fmul(ctx, f[0], f[0]);
         const uint32_t v0Value = call.reg(s3) + blipCount;
         element<&Hud::blipShown>(v0Value) = 1u;
         f[12] = bozo::fadd(ctx, f[1], f[0]);
-        const uint32_t blipCount2 = as<Hud>(call.reg(s1))->blipCount;
+        const uint32_t blipCount2 = as<Hud>(hudSaved)->blipCount;
         f[20] = bozo::fsqrt(ctx, f[12]);
         const uint32_t v0Value2 = blipCount2 << 2;
-        hud9 = call.reg(s1) + v0Value2;
+        hud9 = hudSaved + v0Value2;
         call.leave(v0, hud9);
         call.leave(v1, 1);
         call.leave(a2, blipCount2);
@@ -2130,7 +2136,7 @@ transformed:
         goto haveDist;
      if (call.callGuest(8, kSqrtf, kSqrtDone)) return;
 sqrtDone:
-    call.leave(a2, as<Hud>(call.reg(s1))->blipCount);
+    call.leave(a2, as<Hud>(hudSaved)->blipCount);
     f[20] = f[0];
 haveDist:
     call.leave(at, 0x447a0000); // 1000.0f
@@ -2208,7 +2214,7 @@ angleToDouble1:
 comparedUpTo2355:
     if (static_cast<int64_t>(call.reg64(v0)) > 0)
         goto notArrow9a4;
-    call.leave(v0, std::bit_cast<uint32_t>(as<Hud>(call.reg(s1))->radarArrowRight));
+    call.leave(v0, std::bit_cast<uint32_t>(as<Hud>(hudSaved)->radarArrowRight));
     goto showArrow;
 notArrow9a4:
     f[12] = f[21];
@@ -2239,7 +2245,7 @@ angleToDouble3:
 comparedUpTo3925:
     if (static_cast<int64_t>(call.reg64(v0)) > 0)
         goto notArrow9a0;
-    call.leave(v0, std::bit_cast<uint32_t>(as<Hud>(call.reg(s1))->radarArrowBehind));
+    call.leave(v0, std::bit_cast<uint32_t>(as<Hud>(hudSaved)->radarArrowBehind));
     goto showArrow;
 notArrow9a0:
     f[12] = f[21];
@@ -2256,7 +2262,7 @@ angleToDouble4:
 comparedOver3925:
     if (static_cast<int64_t>(call.reg64(v0)) <= 0)
     {
-        call.leave(v0, std::bit_cast<uint32_t>(as<Hud>(call.reg(s1))->radarArrowAhead));
+        call.leave(v0, std::bit_cast<uint32_t>(as<Hud>(hudSaved)->radarArrowAhead));
         goto showArrow;
     }
     f[12] = f[21];
@@ -2273,13 +2279,13 @@ angleToDouble5:
 comparedUpTo5495:
     if (static_cast<int64_t>(call.reg64(v0)) > 0)
     {
-        call.leave(v0, std::bit_cast<uint32_t>(as<Hud>(call.reg(s1))->radarArrowAhead));
+        call.leave(v0, std::bit_cast<uint32_t>(as<Hud>(hudSaved)->radarArrowAhead));
         goto showArrow;
     }
-    call.leave(v0, std::bit_cast<uint32_t>(as<Hud>(call.reg(s1))->radarArrowLeft));
+    call.leave(v0, std::bit_cast<uint32_t>(as<Hud>(hudSaved)->radarArrowLeft));
 showArrow:
     as<hierswitch>(call.reg(v0))->selected = 0;
-    call.leave(a2, as<Hud>(call.reg(s1))->blipCount);
+    call.leave(a2, as<Hud>(hudSaved)->blipCount);
 placed:
     call.leave(v0, 2);
 checkRim:
@@ -2313,7 +2319,7 @@ rimCos:
     {
         f[0] = bozo::fmul(ctx, f[0], f[22]);
         f[1] = 0x3f000000u;
-        const uint32_t blipCount3 = as<Hud>(call.reg(s1))->blipCount;
+        const uint32_t blipCount3 = as<Hud>(hudSaved)->blipCount;
         f[20] = bozo::fmul(ctx, f[20], f[1]);
         f[0] = f[0] ^ 0x80000000;
         as<HudAddRadarSignalFrame>(call.sp())->radarY = f[20];
@@ -2323,18 +2329,18 @@ rimCos:
     }
     goto readX;
 notOnRim:
-    call.leave(a2, as<Hud>(call.reg(s1))->blipCount);
+    call.leave(a2, as<Hud>(hudSaved)->blipCount);
 readX:
     f[1] = as<HudAddRadarSignalFrame>(call.sp())->radarX;
 store:
     {
         const uint32_t v0Value9 = call.reg(a2) << 2;
-        const uint32_t vehicle2 = as<Hud>(call.reg(s1))->vehicle;
-        const uint32_t hud3 = call.reg(s1) + v0Value9;
+        const uint32_t vehicle2 = as<Hud>(hudSaved)->vehicle;
+        const uint32_t hud3 = hudSaved + v0Value9;
         f[5] = 0x41700000u;
         // type: vehicle2 Vehicle
         f[0] = as<Vehicle>(vehicle2)->positionWord8;
-        f[3] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s2))->z);
+        f[3] = std::bit_cast<uint32_t>(as<FVector>(fvector)->z);
         f[1] = bozo::fmul(ctx, f[1], f[5]);
         f[2] = as<HudAddRadarSignalFrame>(call.sp())->radarY;
         f[0] = bozo::fsub(ctx, f[0], f[3]);
@@ -2343,7 +2349,7 @@ store:
         as<Hud>(hud3)->blipX[0] = f[3];
         f[2] = bozo::fmul(ctx, f[2], f[5]);
         f[0] = f[0] & 0x7FFFFFFFu;
-        blipCount4 = as<Hud>(call.reg(s1))->blipCount;
+        blipCount4 = as<Hud>(hudSaved)->blipCount;
         call.leave(at, 0x42480000);
         call.leave(v0, blipCount4);
         call.leave(v1, vehicle2);
@@ -2351,30 +2357,30 @@ store:
     bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[4]));
     {
         const uint32_t v0Value11 = blipCount4 << 2;
-        const uint32_t hud4 = call.reg(s1) + v0Value11;
+        const uint32_t hud4 = hudSaved + v0Value11;
         f[0] = bozo::ps2f::toInt(f[2]);
         as<Hud>(hud4)->blipY[0] = f[0];
         call.leave(v0, hud4);
     }
     if (!bozo::fcond(ctx))
     {
-        call.leave(v1, as<Hud>(call.reg(s1))->blipCount);
+        call.leave(v1, as<Hud>(hudSaved)->blipCount);
         goto blink;
     }
-    call.leave(a2, as<Hud>(call.reg(s1))->blipCount);
+    call.leave(a2, as<Hud>(hudSaved)->blipCount);
     goto colour;
 blink:
     {
-        const uint32_t a3Value2 = call.reg(s1) + 0x4d0;
+        const uint32_t a3Value2 = hudSaved + 0x4d0;
         const uint32_t v1Value2 = a3Value2 + call.reg(v1);
         const uint32_t blipBlinkCounter = element<&Hud::blipBlinkCounter>(v1Value2);
         const uint32_t blipBlinkCounter3 = blipBlinkCounter + 1;
         element<&Hud::blipBlinkCounter>(v1Value2) = blipBlinkCounter3;
-        const uint32_t blipCount5 = as<Hud>(call.reg(s1))->blipCount;
+        const uint32_t blipCount5 = as<Hud>(hudSaved)->blipCount;
         const uint32_t v1Value3 = a3Value2 + blipCount5;
         const uint64_t blipBlinkCounter2 = static_cast<uint64_t>(static_cast<int8_t>(element<&Hud::blipBlinkCounter>(v1Value3)));
         v0Value14 = static_cast<int64_t>(blipBlinkCounter2) < 16;
-        const uint32_t a1Value2 = call.reg(s1) + 0x46c;
+        const uint32_t a1Value2 = hudSaved + 0x46c;
         call.leave(v0, v0Value14);
         call.leave(v1, v1Value3);
         call.leave(a1, a1Value2);
@@ -2388,10 +2394,10 @@ blink:
         const uint32_t blipBlinkOn = as<Hud>(hud5 - 0x46d)->blipBlinkOn[1];
         const uint64_t blipBlinkOn3 = wide(blipBlinkOn) ^ 0x1ull;
         as<Hud>(hud5 - 0x46d)->blipBlinkOn[1] = static_cast<uint32_t>(blipBlinkOn3);
-        const uint32_t blipCount6 = as<Hud>(call.reg(s1))->blipCount;
+        const uint32_t blipCount6 = as<Hud>(hudSaved)->blipCount;
         const uint32_t hud2 = call.reg(a3) + blipCount6;
         as<Hud>(hud2 - 0x4d1)->blipBlinkCounter[1] = 0;
-        const uint32_t blipCount7 = as<Hud>(call.reg(s1))->blipCount;
+        const uint32_t blipCount7 = as<Hud>(hudSaved)->blipCount;
         call.leave(a0, hud2);
         call.leave(a2, blipCount7);
     }
@@ -2417,20 +2423,20 @@ coloured:
 hide:
     {
         element<&Hud::blipShown>(call.reg(v1)) = 0;
-        const uint32_t blipCount8 = as<Hud>(call.reg(s1))->blipCount;
-        const uint32_t hud6 = call.reg(s1) + blipCount8;
+        const uint32_t blipCount8 = as<Hud>(hudSaved)->blipCount;
+        const uint32_t hud6 = hudSaved + blipCount8;
         as<Hud>(hud6)->blipRed[0] = 0;
-        const uint32_t blipCount9 = as<Hud>(call.reg(s1))->blipCount;
-        const uint32_t hud11 = call.reg(s1) + blipCount9;
+        const uint32_t blipCount9 = as<Hud>(hudSaved)->blipCount;
+        const uint32_t hud11 = hudSaved + blipCount9;
         as<Hud>(hud11)->blipGreen[0] = 0;
-        const uint32_t blipCount10 = as<Hud>(call.reg(s1))->blipCount;
-        const uint32_t hud7 = call.reg(s1) + blipCount10;
+        const uint32_t blipCount10 = as<Hud>(hudSaved)->blipCount;
+        const uint32_t hud7 = hudSaved + blipCount10;
         as<Hud>(hud7)->blipBlue[0] = 0;
         call.leave(v0, 2);
         call.leave(v1, hud11);
     }
 checkFade:
-    call.leave(a2, as<Hud>(call.reg(s1))->blipCount);
+    call.leave(a2, as<Hud>(hudSaved)->blipCount);
     if (call.reg64(s4) != call.reg64(v0))
         goto next;
     {
@@ -2445,21 +2451,21 @@ checkFade:
     call.leave(at, 0x3f800000); // 1.0f
     f[0] = 0x3f800000u;
     bozo::fcompare(ctx, bozo::ps2f::lt(f[23], f[0]));
-    call.leave(a0, call.reg(s1) + 0x340);
+    call.leave(a0, hudSaved + 0x340);
     if (!bozo::fcond(ctx))
         goto storeCount;
     {
-        const uint32_t a1Value3 = call.reg(s1) + 0x3a4;
+        const uint32_t a1Value3 = hudSaved + 0x3a4;
         const uint32_t a0Value3 = call.reg(a0) + call.reg(a2);
         const uint32_t blipRed = element<&Hud::blipRed>(a0Value3);
-        const uint32_t a2Value2 = call.reg(s1) + 0x408;
+        const uint32_t a2Value2 = hudSaved + 0x408;
         f[0] = blipRed;
         f[0] = bozo::ps2f::fromInt(f[0]);
         f[0] = bozo::fmul(ctx, f[0], f[23]);
         f[1] = bozo::ps2f::toInt(f[0]);
         const uint32_t blipRed2 = f[1];
         element<&Hud::blipRed>(a0Value3) = blipRed2;
-        const uint32_t blipCount11 = as<Hud>(call.reg(s1))->blipCount;
+        const uint32_t blipCount11 = as<Hud>(hudSaved)->blipCount;
         const uint32_t a1Value4 = a1Value3 + blipCount11;
         const uint32_t blipGreen = element<&Hud::blipGreen>(a1Value4);
         f[0] = blipGreen;
@@ -2468,7 +2474,7 @@ checkFade:
         f[1] = bozo::ps2f::toInt(f[0]);
         const uint32_t blipGreen2 = f[1];
         element<&Hud::blipGreen>(a1Value4) = blipGreen2;
-        const uint32_t blipCount12 = as<Hud>(call.reg(s1))->blipCount;
+        const uint32_t blipCount12 = as<Hud>(hudSaved)->blipCount;
         const uint32_t a2Value3 = a2Value2 + blipCount12;
         const uint32_t blipBlue = element<&Hud::blipBlue>(a2Value3);
         f[0] = blipBlue;
@@ -2477,7 +2483,7 @@ checkFade:
         f[1] = bozo::ps2f::toInt(f[0]);
         const uint32_t blipBlue2 = f[1];
         element<&Hud::blipBlue>(a2Value3) = blipBlue2;
-        const uint32_t blipCount13 = as<Hud>(call.reg(s1))->blipCount;
+        const uint32_t blipCount13 = as<Hud>(hudSaved)->blipCount;
         call.leave(a0, a0Value3);
         call.leave(a1, a1Value4);
         call.leave(a2, blipCount13);
@@ -2486,11 +2492,11 @@ next:
     call.leave(v0, call.reg(a2) + 1);
 storeCount:
     call.leave(v1, static_cast<int64_t>(call.reg64(v0)) < 100);
-    as<Hud>(call.reg(s1))->blipCount = call.reg(v0);
+    as<Hud>(hudSaved)->blipCount = call.reg(v0);
     if (call.reg64(v1) != 0)
         goto printed;
     {
-        as<Hud>(call.reg(s1))->blipCount = 0x63u;
+        as<Hud>(hudSaved)->blipCount = 0x63u;
         call.leave(v0, 0x63);
         call.leave(a0, 0x4e6e88u);
     }

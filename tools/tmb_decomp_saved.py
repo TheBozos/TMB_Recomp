@@ -67,7 +67,9 @@ def process(path, stats):
             wpat = re.compile(r'\bcall\.(?:leave|leave64|move|leaveQuad|leaveCopy)\((?:%s),' % toks)
             if re.search(r'^\s*uint32_t \w+ = call\.reg\((?:%s)\); // what' % toks, body, re.M):
                 continue  # mirrored already
-            ws = [k for k in range(o + 1, b) if wpat.search(code[k])]
+            restore = re.compile(r'\bcall\.leave(?:64)?\((?:%s),\s*as<\w+>\(call\.sp\(\)\)->saved\w*\);' % toks)
+            rs = [k for k in range(o + 1, b) if restore.search(code[k])]
+            ws = [k for k in range(o + 1, b) if wpat.search(code[k]) and k not in rs]
             if not ws:
                 continue
             w = ws[0]
@@ -98,6 +100,17 @@ def process(path, stats):
                             break
                         e2 += 1
                     spans.append((q, e2, lm[1]))
+            for k in rs:
+                j = k + 1
+                while j < b:
+                    t = code[j].strip()
+                    if re.match(r'^return\b|^call\.jump\w*\(|^call\.close', t):
+                        break
+                    if re.match(r'^\w+:$|^case\b|^default:', t) or reads0.search(t) or wpat.search(t) or \
+                            any(re.search(r'\b%s\s*\(' % re.escape(n), t) for n in lambdas):
+                        ok = False
+                        break
+                    j += 1
             for k in range(o + 1, b):
                 if not re.search(r'\bcall\.close(?:64)?\(', code[k]):
                     continue
@@ -186,7 +199,8 @@ def process(path, stats):
                 cands.append(camel(fm[1]))
             if not many and re.fullmatch(r'[A-Za-z_]\w*', wexpr) and not re.fullmatch(r'(?:[a-z]\d|fp|s8)Value\d*', wexpr) \
                     and wexpr not in REGNO:
-                cands.append(wexpr + 'Saved')
+                base_ = re.sub(r'\d+$', '', wexpr)
+                cands += [base_, wexpr + 'Saved'] if base_ != wexpr else [wexpr + 'Saved']
             # a copy of an argument: its class from the mangled name
             src = wexpr
             dm = re.search(r'\bconst uint64_t %s = call\.reg64\((\w+)\);' % re.escape(wexpr), body) \
@@ -226,7 +240,7 @@ def process(path, stats):
             k = o + 1
             while k < b:
                 t = lines[k].split('//')[0].strip()
-                if not t:
+                if not t or re.match(r'^(?:uint32_t|uint64_t) \w+;$|^const uint32_t \w+ = call\.arg\(\d\);$', t):
                     k += 1
                     continue
                 if re.match(r'^(?:enum\b|static\s+constexpr|constexpr|using\b)', t):

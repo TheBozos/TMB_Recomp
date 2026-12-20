@@ -47,6 +47,8 @@ TMB_ROUTINE(0x139580, "loadPoints__9HeliPTool", calls, none)
     {
         kRegen = 0x139390, kFormatFilename = 0x162b48, kGetLevelName = 0x162d68, kReadFile1c21d0 = 0x1c21d0, kMemcpy21d008 = 0x21d008, kPrintf21d1c8 = 0x21d1c8, kAfterGetLevelName = 0x1395b0, kAfterFormatFilename = 0x1395c8, kAfterRead = 0x1395d4, kAfterReportMissing = 0x1395ec, kAfterReportVersion = 0x139628, kAfterCopyPoints = 0x139670, kAfterCopyRow = 0x139690, kAfterCopyGrid = 0x1396a4, kAfterRegen = 0x1396dc, kNextHeli = 0x1396b0
     };
+    uint32_t widthSaved = call.reg(s1); // what s1 holds (a resume re-enters here)
+    uint32_t heightSaved = call.reg(s2); // what s2 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
     switch (call.from)
@@ -171,12 +173,14 @@ afterCopyPoints:
         call.leave(a2, width);
         call.leave(s0, s0Value4);
         call.leave(s1, width);
+        widthSaved = call.reg(s1);
         call.leave(s2, height);
+        heightSaved = call.reg(s2);
     }
     if (call.callGuest(8, kMemcpy21d008, kAfterCopyRow)) return;
 afterCopyRow:
-    bozo::mult(ctx->hi, ctx->lo, call.reg(s1), call.reg(s2));
-    call.leave(a1, call.reg(s0) + call.reg(s1));
+    bozo::mult(ctx->hi, ctx->lo, widthSaved, heightSaved);
+    call.leave(a1, call.reg(s0) + widthSaved);
     call.leave64(a2, ctx->lo);
     call.leave(a0, call.reg(s4) + 7);
     if (call.callGuest(8, kMemcpy21d008, kAfterCopyGrid)) return;

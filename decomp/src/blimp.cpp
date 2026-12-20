@@ -80,6 +80,7 @@ TMB_ROUTINE(0x10ed38, "TakeHit__5BlimpP8_fvectorii", calls, none)
     {
         kIsInteractiveAVehicle = 0x133e00, kParticleCreateFxMatrix = 0x1e67d0, kAfterIsInteractiveAVehicle = 0x10ed60, kAfterFlame1 = 0x10edd0, kAfterFlame2 = 0x10edf8
     };
+    uint32_t self = call.reg(s0); // what s0 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
     switch (call.from)
@@ -99,6 +100,7 @@ TMB_ROUTINE(0x10ed38, "TakeHit__5BlimpP8_fvectorii", calls, none)
     call.move(a1, a3);
     call.move(a2, sp);
     call.move(s0, a0);
+    self = call.reg(s0);
     call.leave(a0, sdata->game);
     as<BlimpTakeHitFrame>(call.sp())->savedF21 = f[21];
     as<BlimpTakeHitFrame>(call.sp())->savedF20 = f[20];
@@ -123,16 +125,16 @@ afterIsInteractiveAVehicle:
     if (wide(state) != 1ull)
         goto done;
 counted:
-    call.leave(v0, as<Blimp>(call.reg(s0))->dying);
+    call.leave(v0, as<Blimp>(self)->dying);
     call.leave64(ra, as<BlimpTakeHitFrame>(call.sp())->savedRa);
     if (call.reg64(v0) != 0)
         goto done;
     {
-        const uint32_t cs = as<Blimp>(call.reg(s0))->cs;
+        const uint32_t cs = as<Blimp>(self)->cs;
         f[21] = 0x41200000u;
         f[20] = 0;
         const uint32_t a1Value = cs + 0x20;
-        as<Blimp>(call.reg(s0))->dying = 1u;
+        as<Blimp>(self)->dying = 1u;
         const uint32_t a0Value = cs + 0x10;
         f[12] = f[21];
         f[13] = f[20];
@@ -148,7 +150,7 @@ counted:
     if (call.callGuest(8, kParticleCreateFxMatrix, kAfterFlame1)) return;
 afterFlame1:
     {
-        const uint32_t cs2 = as<Blimp>(call.reg(s0))->cs;
+        const uint32_t cs2 = as<Blimp>(self)->cs;
         f[12] = f[21];
         f[13] = f[20];
         const uint32_t a1Value2 = cs2 + 0x20;
@@ -162,7 +164,7 @@ afterFlame1:
     }
     if (call.callGuest(8, kParticleCreateFxMatrix, kAfterFlame2)) return;
 afterFlame2:
-    as<Blimp>(call.reg(s0))->flameFx = call.reg(v0);
+    as<Blimp>(self)->flameFx = call.reg(v0);
     call.leave64(ra, as<BlimpTakeHitFrame>(call.sp())->savedRa);
 done:
     call.leave64(s0, as<BlimpTakeHitFrame>(call.sp())->savedS0);
@@ -190,6 +192,7 @@ TMB_ROUTINE(0x10e8e0, "InitBlimpAfter__5Blimp", calls, none)
     {
         kRegisterFodderLock = 0x133eb0, kAdd = 0x142d40, kInitBlimpSound = 0x178f30, kCsCreate = 0x1d4e58, kHierCsAddToCsList = 0x1d4eb8, kMathfRotMatrixRPH = 0x1db230, kMathfSetFVector = 0x1dc008, kAfterMathfSetFVector1 = 0x10e93c, kAfterMathfSetFVector2 = 0x10e958, kAfterMathfSetFVector3 = 0x10e970, kAfterMathfSetFVector4 = 0x10e98c, kAfterMathfSetFVector5 = 0x10e9a0, kAfterMathfSetFVector6 = 0x10e9b4, kAfterMathfSetFVector7 = 0x10e9c8, kAfterCsCreate = 0x10e9dc, kAfterHierCsAddToCsList = 0x10e9ec, kAfterMathfSetFVector8 = 0x10ea04, kAfterMathfSetFVector9 = 0x10ea1c, kAfterMathfRotMatrixRPH = 0x10ea2c, kAfterAdd = 0x10ea5c, kAfterRegisterFodderLock = 0x10ea94
     };
+    uint32_t blimpSaved = call.reg(s0); // what s0 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
     switch (call.from)
@@ -248,6 +251,7 @@ TMB_ROUTINE(0x10e8e0, "InitBlimpAfter__5Blimp", calls, none)
         call.leave(at, 0x43af0000);
         call.leave(a0, a0Value2);
         call.leave64(s0, blimp);
+        blimpSaved = call.reg(s0);
         call.leave(s1, 1);
     }
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector1)) return;
@@ -255,7 +259,7 @@ afterMathfSetFVector1:
     {
         f[24] = call.read<uint32_t>(0x4f73dc); // -5166.0f
         f[13] = 0x3f800000u;
-        const uint32_t a0Value3 = call.reg(s0) + 0x20;
+        const uint32_t a0Value3 = blimpSaved + 0x20;
         f[12] = f[22];
         f[14] = f[22];
         call.leave(at, 0x3f800000);
@@ -264,7 +268,7 @@ afterMathfSetFVector1:
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector2)) return;
 afterMathfSetFVector2:
     f[21] = call.read<uint32_t>(0x4f73e0); // 3700.0f
-    call.leave(a0, call.reg(s0) + 0x40);
+    call.leave(a0, blimpSaved + 0x40);
     f[12] = f[24];
     f[13] = f[22];
     f[14] = f[23];
@@ -273,7 +277,7 @@ afterMathfSetFVector3:
     {
         f[20] = call.read<uint32_t>(0x4f73e4); // 1547.0f
         f[12] = 0xc4ac0000u;
-        const uint32_t a0Value4 = call.reg(s0) + 0x50;
+        const uint32_t a0Value4 = blimpSaved + 0x50;
         f[13] = f[21];
         f[14] = f[23];
         call.leave(at, 0xc4ac0000u);
@@ -282,36 +286,36 @@ afterMathfSetFVector3:
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector4)) return;
 afterMathfSetFVector4:
     f[12] = call.read<uint32_t>(0x4f73e8); // -1470.0f
-    call.leave(a0, call.reg(s0) + 0x60);
+    call.leave(a0, blimpSaved + 0x60);
     f[13] = f[20];
     f[14] = f[23];
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector5)) return;
 afterMathfSetFVector5:
     f[12] = call.read<uint32_t>(0x4f73ec); // 1377.0f
     f[13] = f[20];
-    call.leave(a0, call.reg(s0) + 0x70);
+    call.leave(a0, blimpSaved + 0x70);
     f[14] = f[23];
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector6)) return;
 afterMathfSetFVector6:
     f[12] = call.read<uint32_t>(0x4f73f0); // 1282.0f
     f[13] = f[21];
-    call.leave(a0, call.reg(s0) + 0x80);
+    call.leave(a0, blimpSaved + 0x80);
     f[14] = f[23];
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector7)) return;
 afterMathfSetFVector7:
-    call.leave(a0, as<Blimp>(call.reg(s0))->cs);
+    call.leave(a0, as<Blimp>(blimpSaved)->cs);
     f[12] = f[24];
     if (call.reg64(a0) != 0)
         goto haveCs;
      if (call.callGuest(8, kCsCreate, kAfterCsCreate)) return;
 afterCsCreate:
-    as<Blimp>(call.reg(s0))->cs = call.reg(v0);
+    as<Blimp>(blimpSaved)->cs = call.reg(v0);
     if (call.reg64(v0) == 0)
         goto noCs;
     call.move(a0, v0);
     if (call.callGuest(8, kHierCsAddToCsList, kAfterHierCsAddToCsList)) return;
 afterHierCsAddToCsList:
-    call.leave(a0, as<Blimp>(call.reg(s0))->cs);
+    call.leave(a0, as<Blimp>(blimpSaved)->cs);
     f[12] = f[24];
 haveCs:
     f[14] = f[23];
@@ -320,7 +324,7 @@ haveCs:
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector8)) return;
 afterMathfSetFVector8:
     {
-        const uint32_t cs = as<Blimp>(call.reg(s0))->cs;
+        const uint32_t cs = as<Blimp>(blimpSaved)->cs;
         f[12] = f[22];
         f[13] = f[12];
         f[14] = f[12];
@@ -330,7 +334,7 @@ afterMathfSetFVector8:
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector9)) return;
 afterMathfSetFVector9:
     {
-        const uint32_t cs2 = as<Blimp>(call.reg(s0))->cs;
+        const uint32_t cs2 = as<Blimp>(blimpSaved)->cs;
         const uint32_t a1Value = cs2 + 0x60;
         const uint32_t a0Value6 = cs2 + 0x20;
         call.leave(a0, a0Value6);
@@ -339,16 +343,16 @@ afterMathfSetFVector9:
     if (call.callGuest(8, kMathfRotMatrixRPH, kAfterMathfRotMatrixRPH)) return;
 afterMathfRotMatrixRPH:
     {
-        const uint32_t cs3 = as<Blimp>(call.reg(s0))->cs;
+        const uint32_t cs3 = as<Blimp>(blimpSaved)->cs;
         const uint64_t s0Value = call.reg64(s0);
-        const uint32_t hier = as<Blimp>(call.reg(s0))->hier;
+        const uint32_t hier = as<Blimp>(blimpSaved)->hier;
         // type: cs3 HierCsPool
         as<HierCsPool>(cs3)->drawMe = call.reg(s1);
         as<HierCsPool>(cs3)->epNode = hier;
-        const uint32_t hierCsPool = as<Blimp>(call.reg(s0))->cs;
+        const uint32_t hierCsPool = as<Blimp>(blimpSaved)->cs;
         // type: hierCsPool HierCsPool
         as<HierCsPool>(hierCsPool)->collideMe = call.reg(s1);
-        const uint32_t cs4 = as<Blimp>(call.reg(s0))->cs;
+        const uint32_t cs4 = as<Blimp>(blimpSaved)->cs;
         const uint32_t interactives = sdata->interactives;
         const uint32_t a3Value = cs4 + 0x10;
         call.leave(v0, hierCsPool);
@@ -361,7 +365,7 @@ afterMathfRotMatrixRPH:
     if (call.callGuest(8, kAdd, kAfterAdd)) return;
 afterAdd:
     {
-        const uint32_t cs5 = as<Blimp>(call.reg(s0))->cs;
+        const uint32_t cs5 = as<Blimp>(blimpSaved)->cs;
         const uint64_t a1Value2 = 0xfffffffffffc0000ull | 0x7full;
         const uint64_t v0Value = call.reg64(v0) & 0x7ffull;
         // type: cs5 HierCsPool
@@ -372,7 +376,7 @@ afterAdd:
         const uint64_t v1Value = wide(word) & a1Value2;
         const uint64_t word2 = v1Value | wide(v0Value2);
         as<hierhead>(epNode)->word = static_cast<uint32_t>(word2);
-        const uint32_t cs6 = as<Blimp>(call.reg(s0))->cs;
+        const uint32_t cs6 = as<Blimp>(blimpSaved)->cs;
         const uint32_t a1Value3 = cs6 + 0x10;
         call.leave(v0, v0Value2);
         call.leave64(v1, word2);
@@ -382,7 +386,7 @@ afterAdd:
     }
     if (call.callGuest(8, kRegisterFodderLock, kAfterRegisterFodderLock)) return;
 afterRegisterFodderLock:
-    call.leave(a0, call.reg(s0) + 0x9c);
+    call.leave(a0, blimpSaved + 0x9c);
     call.leave64(ra, as<BlimpInitBlimpAfterFrame>(call.sp())->savedRa);
     call.leave64(s1, as<BlimpInitBlimpAfterFrame>(call.sp())->savedS1);
     call.leave64(s0, as<BlimpInitBlimpAfterFrame>(call.sp())->savedS0);
@@ -724,6 +728,7 @@ TMB_ROUTINE(0x10ee18, "UpdateDeath__5Blimp", calls, none)
     {
         kPlayBlimpExplosion = 0x1859c8, kSetCarOnFire = 0x1b0560, kHdHatTest = 0x1cec90, kTransform1da298 = 0x1da298, kMathfAddVector = 0x1daef0, kMathfCopyVector = 0x1daf88, kMathfRotMatrixRPH = 0x1db230, kMathfManhatDist2D = 0x1dbbf0, kMathfSetFVector = 0x1dc008, kMathfRandf = 0x1dc1d0, kMathfRand = 0x1dc248, kParticleCreateFx = 0x1e6610, kParticleKillFx = 0x1e70b0, kSmoothEasyIn = 0x1ee1c8, kRand21d228 = 0x21d228, kAfterHdHatTest = 0x10ee5c, kAfterSmoothEasyIn = 0x10ee8c, kAfterMathfRotMatrixRPH = 0x10eecc, kAfterTransform1 = 0x10eee0, kAfterMathfAddVector1 = 0x10eef4, kAfterMathfRand = 0x10ef18, kAfterRand = 0x10ef28, kAfterMathfRandf1 = 0x10ef70, kAfterMathfRandf2 = 0x10ef88, kAfterTransform2 = 0x10efa0, kAfterMathfAddVector2 = 0x10efb4, kAfterMathfRandf3 = 0x10efcc, kAfterParticleCreateFx1 = 0x10efe4, kAfterPlayBlimpExplosion = 0x10effc, kAfterMathfManhatDist2D1 = 0x10f040, kAfterSetCarOnFire1 = 0x10f058, kAfterMathfManhatDist2D2 = 0x10f0a8, kAfterSetCarOnFire2 = 0x10f0c0, kAfterParticleCreateFx2 = 0x10f0fc, kAfterParticleKillFx = 0x10f104, kAfterMathfSetFVector1 = 0x10f12c, kAfterMathfSetFVector2 = 0x10f144, kAfterMathfSetFVector3 = 0x10f15c, kAfterMathfCopyVector = 0x10f16c, kNextCar = 0x10f020, kNextCar2 = 0x10f088
     };
+    uint32_t blimpSaved = call.reg(s2); // what s2 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
     switch (call.from)
@@ -799,6 +804,7 @@ TMB_ROUTINE(0x10ee18, "UpdateDeath__5Blimp", calls, none)
         call.leave(a1, 0);
         call.leave(a2, 0);
         call.leave64(s2, blimp);
+        blimpSaved = call.reg(s2);
     }
     if (call.callGuest(8, kHdHatTest, kAfterHdHatTest)) return;
 afterHdHatTest:
@@ -811,11 +817,11 @@ afterHdHatTest:
     f[13] = call.read<uint32_t>(0x4f741c); // 0.1f
     f[14] = call.read<uint32_t>(0x4f7420); // 0.03f
     f[15] = call.read<uint32_t>(0x4f7424); // 0.001f
-    f[12] = as<Blimp>(call.reg(s2))->speed;
+    f[12] = as<Blimp>(blimpSaved)->speed;
     if (call.callGuest(8, kSmoothEasyIn, kAfterSmoothEasyIn)) return;
 afterSmoothEasyIn:
-    call.leave(a0, as<Blimp>(call.reg(s2))->cs);
-    as<Blimp>(call.reg(s2))->speed = f[0];
+    call.leave(a0, as<Blimp>(blimpSaved)->cs);
+    as<Blimp>(blimpSaved)->speed = f[0];
     f[1] = call.read<uint32_t>(0x4f7428); // 0.002f
     // type: a0 HierCsPool
     f[0] = as<HierCsPool>(call.reg(a0))->pitch;
@@ -838,8 +844,8 @@ pitched:
     if (call.callGuest(8, kMathfRotMatrixRPH, kAfterMathfRotMatrixRPH)) return;
 afterMathfRotMatrixRPH:
     {
-        const uint32_t cs2 = as<Blimp>(call.reg(s2))->cs;
-        const uint32_t a1Value2 = call.reg(s2) + 0x20;
+        const uint32_t cs2 = as<Blimp>(blimpSaved)->cs;
+        const uint32_t a1Value2 = blimpSaved + 0x20;
         const uint64_t s0Value = call.reg64(s0);
         const uint32_t a0Value4 = cs2 + 0x20;
         call.leave(a0, a0Value4);
@@ -849,7 +855,7 @@ afterMathfRotMatrixRPH:
     if (call.callGuest(8, kTransform1da298, kAfterTransform1)) return;
 afterTransform1:
     {
-        const uint32_t cs3 = as<Blimp>(call.reg(s2))->cs;
+        const uint32_t cs3 = as<Blimp>(blimpSaved)->cs;
         const uint64_t s0Value2 = call.reg64(s0);
         const uint32_t a0Value5 = cs3 + 0x10;
         call.leave(a0, a0Value5);
@@ -859,7 +865,7 @@ afterTransform1:
     if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector1)) return;
 afterMathfAddVector1:
     {
-        const uint32_t cs4 = as<Blimp>(call.reg(s2))->cs;
+        const uint32_t cs4 = as<Blimp>(blimpSaved)->cs;
         f[1] = 0x3f000000u;
         // type: cs4 HierCsPool
         f[0] = as<HierCsPool>(cs4)->positionZ;
@@ -910,7 +916,7 @@ afterMathfRandf1:
     if (call.callGuest(8, kMathfRandf, kAfterMathfRandf2)) return;
 afterMathfRandf2:
     {
-        const uint32_t cs5 = as<Blimp>(call.reg(s2))->cs;
+        const uint32_t cs5 = as<Blimp>(blimpSaved)->cs;
         const uint64_t s0Value4 = call.reg64(s0);
         as<FVector>(call.reg(s0))->z = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
         const uint64_t s0Value5 = call.reg64(s0);
@@ -922,7 +928,7 @@ afterMathfRandf2:
     if (call.callGuest(8, kTransform1da298, kAfterTransform2)) return;
 afterTransform2:
     {
-        const uint32_t cs6 = as<Blimp>(call.reg(s2))->cs;
+        const uint32_t cs6 = as<Blimp>(blimpSaved)->cs;
         const uint64_t s0Value6 = call.reg64(s0);
         const uint64_t s0Value7 = call.reg64(s0);
         const uint32_t a1Value3 = cs6 + 0x10;
@@ -977,7 +983,7 @@ burnCars:
 nextCar:
     {
         const uint32_t v0Value5 = call.reg(v1) + call.reg(s4);
-        const uint32_t cs7 = as<Blimp>(call.reg(s2))->cs;
+        const uint32_t cs7 = as<Blimp>(blimpSaved)->cs;
         const uint32_t v1Value = call.reg(s1) << 2;
         const uint32_t v0Value6 = v0Value5 + v1Value;
         const uint32_t a0Value9 = cs7 + 0x10;
@@ -1029,7 +1035,7 @@ burnCars2:
 nextCar2:
     {
         const uint32_t v0Value8 = call.reg(v1) + call.reg(s4);
-        const uint32_t cs8 = as<Blimp>(call.reg(s2))->cs;
+        const uint32_t cs8 = as<Blimp>(blimpSaved)->cs;
         const uint32_t v1Value2 = call.reg(s1) << 2;
         const uint32_t v0Value9 = v0Value8 + v1Value2;
         const uint32_t a0Value10 = cs8 + 0x10;
@@ -1067,7 +1073,7 @@ car2Done:
 landed:
     {
         f[20] = 0;
-        const uint32_t cs9 = as<Blimp>(call.reg(s2))->cs;
+        const uint32_t cs9 = as<Blimp>(blimpSaved)->cs;
         f[12] = 0x41f00000u;
         f[13] = f[20];
         const uint32_t a0Value11 = cs9 + 0x10;
@@ -1078,16 +1084,16 @@ landed:
     }
     if (call.callGuest(8, kParticleCreateFx, kAfterParticleCreateFx2)) return;
 afterParticleCreateFx2:
-    call.leave(a0, as<Blimp>(call.reg(s2))->flameFx);
+    call.leave(a0, as<Blimp>(blimpSaved)->flameFx);
     if (call.callGuest(8, kParticleKillFx, kAfterParticleKillFx)) return;
 afterParticleKillFx:
     {
-        as<Blimp>(call.reg(s2))->dying = 0;
-        as<Blimp>(call.reg(s2))->deathFrames = 0;
-        const uint32_t a0Value12 = call.reg(s2) + 0x10;
-        as<Blimp>(call.reg(s2))->pathPoint = call.reg(s0);
+        as<Blimp>(blimpSaved)->dying = 0;
+        as<Blimp>(blimpSaved)->deathFrames = 0;
+        const uint32_t a0Value12 = blimpSaved + 0x10;
+        as<Blimp>(blimpSaved)->pathPoint = call.reg(s0);
         f[12] = f[20];
-        as<Blimp>(call.reg(s2))->flameFx = 0xffffffffu;
+        as<Blimp>(blimpSaved)->flameFx = 0xffffffffu;
         f[13] = f[20];
         f[14] = f[20];
         call.leave(v0, 0xffffffffu);
@@ -1097,7 +1103,7 @@ afterParticleKillFx:
 afterMathfSetFVector1:
     {
         f[13] = 0x3f800000u;
-        const uint32_t a0Value13 = call.reg(s2) + 0x20;
+        const uint32_t a0Value13 = blimpSaved + 0x20;
         f[12] = f[20];
         f[14] = f[20];
         call.leave(at, 0x3f800000);
@@ -1106,7 +1112,7 @@ afterMathfSetFVector1:
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector2)) return;
 afterMathfSetFVector2:
     {
-        const uint32_t cs10 = as<Blimp>(call.reg(s2))->cs;
+        const uint32_t cs10 = as<Blimp>(blimpSaved)->cs;
         f[12] = f[20];
         f[13] = f[12];
         f[14] = f[12];
@@ -1116,15 +1122,15 @@ afterMathfSetFVector2:
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector3)) return;
 afterMathfSetFVector3:
     {
-        const uint32_t cs11 = as<Blimp>(call.reg(s2))->cs;
-        const uint32_t a1Value6 = call.reg(s2) + 0x40;
+        const uint32_t cs11 = as<Blimp>(blimpSaved)->cs;
+        const uint32_t a1Value6 = blimpSaved + 0x40;
         const uint32_t a0Value15 = cs11 + 0x10;
         call.leave(a0, a0Value15);
         call.leave(a1, a1Value6);
     }
     if (call.callGuest(8, kMathfCopyVector, kAfterMathfCopyVector)) return;
 afterMathfCopyVector:
-    call.leave(v0, as<Blimp>(call.reg(s2))->cs);
+    call.leave(v0, as<Blimp>(blimpSaved)->cs);
     // type: v0 HierCsPool
     as<HierCsPool>(call.reg(v0))->drawMe = call.reg(s0);
 done:

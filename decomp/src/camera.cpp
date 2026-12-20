@@ -579,6 +579,7 @@ TMB_ROUTINE(0x112e50, "Init__6Camera", calls, none)
     {
         kSetCameraPOV = 0x113180, kSetEnable = 0x1bd318, kMathfSetFVector = 0x1dc008, kViewGetViewCs = 0x1fd238, kHaveCs = 0x112f00, kPovSet = 0x112f58, kVectorCleared = 0x112fb8, kBlurOff = 0x113008, kView = 0x112ef8
     };
+    uint32_t self = call.reg(s2); // what s2 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
     switch (call.from)
@@ -605,36 +606,37 @@ TMB_ROUTINE(0x112e50, "Init__6Camera", calls, none)
         viewCount = fieldAt<&Camera::viewCount>(static_cast<uint32_t>(a0Value) + 0x43e0);
         call.leave(v0, viewCount);
         call.leave64(s2, a0Value);
+        self = call.reg(s2);
         call.leave(s3, 0);
     }
     if (static_cast<int64_t>(wide(viewCount)) <= 0)
         goto done;
     {
-        const uint32_t csArray = call.reg(s2) + 0x42a0;
-        const uint32_t csFollowedArray2 = call.reg(s2) + 0x42b0;
+        const uint32_t csArray = self + 0x42a0;
+        const uint32_t csFollowedArray2 = self + 0x42b0;
         as<CameraInitFrame>(call.sp())->csArray = csArray;
-        const uint32_t vehicleArray2 = call.reg(s2) + 0x42c0;
+        const uint32_t vehicleArray2 = self + 0x42c0;
         as<CameraInitFrame>(call.sp())->csFollowedArray = csFollowedArray2;
-        const uint32_t transSmootherArray2 = call.reg(s2) + 0x4310;
-        const uint32_t collisionXArray2 = call.reg(s2) + 0x4380;
-        const uint32_t collisionAArray2 = call.reg(s2) + 0x43e4;
+        const uint32_t transSmootherArray2 = self + 0x4310;
+        const uint32_t collisionXArray2 = self + 0x4380;
+        const uint32_t collisionAArray2 = self + 0x43e4;
         as<CameraInitFrame>(call.sp())->vehicleArray = vehicleArray2;
-        const uint32_t fpValue = call.reg(s2) + 0x4350;
+        const uint32_t fpValue = self + 0x4350;
         as<CameraInitFrame>(call.sp())->transSmootherArray = transSmootherArray2;
-        const uint32_t collisionBArray2 = call.reg(s2) + 0x43f4;
+        const uint32_t collisionBArray2 = self + 0x43f4;
         as<CameraInitFrame>(call.sp())->collisionXArray = collisionXArray2;
-        const uint32_t resetArray2 = call.reg(s2) + 0x4404;
+        const uint32_t resetArray2 = self + 0x4404;
         as<CameraInitFrame>(call.sp())->collisionAArray = collisionAArray2;
-        const uint32_t pitchArray2 = call.reg(s2) + 0x4330;
-        const uint32_t pitchZoomArray2 = call.reg(s2) + 0x43b0;
+        const uint32_t pitchArray2 = self + 0x4330;
+        const uint32_t pitchZoomArray2 = self + 0x43b0;
         as<CameraInitFrame>(call.sp())->collisionBArray = collisionBArray2;
         as<CameraInitFrame>(call.sp())->resetArray = resetArray2;
-        const uint32_t s7Value = call.reg(s2) + 0x4390;
+        const uint32_t s7Value = self + 0x4390;
         as<CameraInitFrame>(call.sp())->pitchArray = pitchArray2;
-        const uint32_t s6Value = call.reg(s2) + 0x43a0;
+        const uint32_t s6Value = self + 0x43a0;
         as<CameraInitFrame>(call.sp())->pitchZoomArray = pitchZoomArray2;
-        const uint32_t s5Value = call.reg(s2) + 0x4434;
-        const uint32_t s4Value = call.reg(s2) + 0x4464;
+        const uint32_t s5Value = self + 0x4434;
+        const uint32_t s4Value = self + 0x4464;
         const uint64_t s3Value = call.reg64(s3);
         call.leave(v0, pitchArray2);
         call.leave(v1, pitchZoomArray2);
@@ -655,9 +657,9 @@ haveCs:
     call.leave(a1, as<CameraInitFrame>(call.sp())->csArray);
     call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(s3), 0x390u));
     {
-        const uint32_t a3Value = call.reg(s2) + call.reg(s0);
+        const uint32_t a3Value = self + call.reg(s0);
         f[20] = 0;
-        const uint32_t cameraView = call.reg(v1) + call.reg(s2);
+        const uint32_t cameraView = call.reg(v1) + self;
         const uint32_t v1Value4 = call.reg(a1) + call.reg(s0);
         const uint32_t csFollowedArray = as<CameraInitFrame>(call.sp())->csFollowedArray;
         element<&Camera::cs>(v1Value4) = call.reg(v0);
@@ -692,7 +694,7 @@ povSet:
         const uint32_t a0Value6 = a0Value5 + 0x4260;
         f[14] = f[20];
         const uint32_t transSmootherArray = as<CameraInitFrame>(call.sp())->transSmootherArray;
-        const uint32_t a0Value7 = call.reg(s2) + a0Value6;
+        const uint32_t a0Value7 = self + a0Value6;
         const uint32_t v0Value5 = transSmootherArray + call.reg(s0);
         const uint32_t collisionBArray = as<CameraInitFrame>(call.sp())->collisionBArray;
         element<&Camera::transSmoother>(v0Value5) = f[0];
@@ -740,7 +742,7 @@ vectorCleared:
     if (call.callGuest(8, kSetEnable, kBlurOff)) return;
 blurOff:
     {
-        const uint32_t viewCount2 = fieldAt<&Camera::viewCount>(call.reg(s2) + 0x43e0);
+        const uint32_t viewCount2 = fieldAt<&Camera::viewCount>(self + 0x43e0);
         v0Value9 = static_cast<int64_t>(call.reg64(s3)) < static_cast<int64_t>(wide(viewCount2));
         call.leave(v0, v0Value9);
     }

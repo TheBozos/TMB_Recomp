@@ -2354,6 +2354,7 @@ TMB_ROUTINE(0x158228, "prisonUpdateInnerDoorsClosed__6Prison", calls, none)
     {
         kSetAICar = 0x131360, kPrisonUpdateTransitionPoints = 0x158a00, kAnimationStart = 0x1bde30, kInputGetInput = 0x1d8770, kTimerGetFieldsLastFrame = 0x1f6a50, kClocked = 0x158244, kButton1000 = 0x15825c, kButton2000 = 0x15826c, kButton8000 = 0x15827c, kButton100 = 0x15828c, kButton400 = 0x15829c, kButton800 = 0x1582ac, kButton200 = 0x1582c0, kCheatChecked = 0x1582d4, kMainDoorStarted = 0x158368, kDoorStarted = 0x15837c, kCar2Set = 0x1583cc, kCar3Set = 0x1583ec, kDoor = 0x158370
     };
+    uint32_t self = call.reg(s2); // what s2 holds (a resume re-enters here)
     switch (call.from)
     {
     case 0:
@@ -2391,13 +2392,14 @@ TMB_ROUTINE(0x158228, "prisonUpdateInnerDoorsClosed__6Prison", calls, none)
     }
     call.open64(0x40, {{s2, 0x20}, {ra, 0x30}, {s1, 0x10}});
     call.move(s2, a0);
+    self = call.reg(s2);
     as<PrisonPrisonUpdateInnerDoorsClosedFrame>(call.sp())->savedS0 = call.reg64(s0);
     if (call.callGuest(8, kTimerGetFieldsLastFrame, kClocked)) return;
 clocked:
     {
-        const uint32_t innerDoorClock = as<Prison>(call.reg(s2))->innerDoorClock;
+        const uint32_t innerDoorClock = as<Prison>(self)->innerDoorClock;
         const uint32_t innerDoorClock3 = innerDoorClock + call.reg(v0);
-        as<Prison>(call.reg(s2))->innerDoorClock = innerDoorClock3;
+        as<Prison>(self)->innerDoorClock = innerDoorClock3;
         call.leave(v1, innerDoorClock3);
         call.leave(a0, 0x4000);
         call.leave(a1, 1);
@@ -2451,7 +2453,7 @@ cheatChecked:
     call.leave(v1, sdata->game);
     if (call.reg64(v0) != 0)
         goto mode;
-    as<Prison>(call.reg(s2))->innerDoorClock = 0xe10u;
+    as<Prison>(self)->innerDoorClock = 0xe10u;
 readGame:
     call.leave(v1, sdata->game);
 mode:
@@ -2465,11 +2467,11 @@ mode:
     }
     if (wide(gameMode) == 0)
     {
-        call.leave(v0, as<Prison>(call.reg(s2))->firstDoorAnim[0].charInstance);
+        call.leave(v0, as<Prison>(self)->firstDoorAnim[0].charInstance);
         goto openMain;
     }
     {
-        const uint32_t innerDoorClock2 = as<Prison>(call.reg(s2))->innerDoorClock;
+        const uint32_t innerDoorClock2 = as<Prison>(self)->innerDoorClock;
         v0Value3 = static_cast<int64_t>(wide(innerDoorClock2)) < 3601;
     }
     {
@@ -2494,7 +2496,7 @@ mode:
     call.leave(v0, 2);
     if (call.reg64(a0) == 2ull)
     {
-        call.leave(v0, as<Prison>(call.reg(s2))->firstDoorAnim[0].charInstance);
+        call.leave(v0, as<Prison>(self)->firstDoorAnim[0].charInstance);
         goto openMain;
     }
     // type: v1 TheGame 0x1b0000
@@ -2518,15 +2520,15 @@ modeRange:
     if (wide(v0Value5) == 0)
         goto stayClosed;
 open:
-    call.leave(v0, as<Prison>(call.reg(s2))->firstDoorAnim[0].charInstance);
+    call.leave(v0, as<Prison>(self)->firstDoorAnim[0].charInstance);
 openMain:
-    call.leave(a0, call.reg(s2) + 0x14);
+    call.leave(a0, self + 0x14);
     if (call.reg64(v0) == 0)
         goto mainDoorStarted;
     call.leave(a1, 1);
     if (call.callGuest(8, kAnimationStart, kMainDoorStarted)) return;
 mainDoorStarted:
-    call.leave(s0, call.reg(s2) + 0x80);
+    call.leave(s0, self + 0x80);
     call.leave(s1, 5);
 door:
     call.move(a0, s0);
@@ -2544,7 +2546,7 @@ doorStarted:
         const uint32_t game = sdata->game;
         const uint64_t v0Value6 = 0x1a0000ull | 0x8000ull;
         const uint32_t v0Value7 = game + static_cast<uint32_t>(v0Value6);
-        as<Prison>(call.reg(s2))->state = 1u;
+        as<Prison>(self)->state = 1u;
         // type: v0Value7 TheGame 0x1a8000
         gameMode2 = fieldAt<&TheGame::gameMode>(v0Value7 + 0x6650);
         call.leave(v0, v0Value7);
@@ -3190,6 +3192,7 @@ TMB_ROUTINE(0x1592f0, "update__17ElectrocutionPeds", calls, none)
     {
         kStartShocking = 0x1592c8, kAnimationStart = 0x1bde30, kAnimationLoop = 0x1be2c0, kAnimationSetSpeed = 0x1be2e0, kMathfRandf = 0x1dc1d0, kMathfRand = 0x1dc248, kParticleCreateFx = 0x1e6610, kParticleElectricArc = 0x1e74c0, kPlightDestroy = 0x1eb130, kPlightSetPosition = 0x1eb180, kPlightSetRange = 0x1eb2d8, kPlightCreateWeapLight = 0x1eb990, kNoSymbol21d228 = 0x21d228, kRestarted = 0x15933c, kSparkHeight = 0x159398, kWarmupSpark = 0x1593bc, kLightMade = 0x1593fc, kLightPlaced = 0x159414, kPedStarted = 0x159438, kPedLooped = 0x159444, kPedSpeed = 0x159458, kPedSpeedSet = 0x159464, kBoltRoll = 0x1594bc, kFromPoint = 0x1594dc, kArcColourCount = 0x15956c, kArcWidth = 0x159584, kArcValue = 0x15958c, kArcMade = 0x1595c8, kSparkRoll = 0x1595f8, kSparkMade = 0x159624, kJoltStarted = 0x15965c, kJoltOnce = 0x159668, kJoltSpeed = 0x159680, kNextChair = 0x15968c, kRangeSet = 0x15971c, kLightDestroyed = 0x15976c, kDone = 0x15977c, kPed = 0x159420, kChair = 0x1594a8
     };
+    uint32_t self = call.reg(s2); // what s2 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
     [[maybe_unused]] uint8_t *const rdram = call.ram;
@@ -3256,18 +3259,19 @@ TMB_ROUTINE(0x1592f0, "update__17ElectrocutionPeds", calls, none)
     call.open64(0xe0, {{s2, 0x50}, {ra, 0xc0}, {fp, 0xb0}, {s7, 0xa0}, {s6, 0x90}, {s5, 0x80}, {s4, 0x70}, {s3, 0x60}, {s1, 0x40}, {s0, 0x30}});
     call.leave(v0, sdata->s_restartShock);
     call.move(s2, a0);
+    self = call.reg(s2);
     as<ElectrocutionPedsUpdateFrame>(call.sp())->savedF21 = f[21];
     as<ElectrocutionPedsUpdateFrame>(call.sp())->savedF20 = f[20];
     if (call.reg64(v0) == 0)
         goto timer;
-    as<ElectrocutionPeds>(call.reg(s2))->state = 0;
+    as<ElectrocutionPeds>(self)->state = 0;
     sdata->s_restartShock = 0;
     if (call.callGuest(8, kStartShocking, kRestarted)) return;
 restarted:
     sdata->sparkLight_844 = 0;
 timer:
-    call.leave(a0, as<ElectrocutionPeds>(call.reg(s2))->state);
-    call.leave(v1, as<ElectrocutionPeds>(call.reg(s2))->timer);
+    call.leave(a0, as<ElectrocutionPeds>(self)->state);
+    call.leave(v1, as<ElectrocutionPeds>(self)->timer);
     if (call.reg64(a0) != 0)
         goto running;
     call.leave(v0, static_cast<int64_t>(call.reg64(v1)) < 601);
@@ -3287,8 +3291,8 @@ warmupCheck:
         f[1] = call.read<uint32_t>(0x4f8da0); // 2.37f
         const uint32_t timer3 = call.reg(v1) - 0x1;
         f[0] = call.read<uint32_t>(0x4f8da4); // 1427.6f
-        as<ElectrocutionPeds>(call.reg(s2))->state = call.reg(v0);
-        as<ElectrocutionPeds>(call.reg(s2))->timer = timer3;
+        as<ElectrocutionPeds>(self)->state = call.reg(v0);
+        as<ElectrocutionPeds>(self)->timer = timer3;
         f[12] = 0xc0000000u;
         f[13] = 0x40000000u;
         as<ElectrocutionPedsUpdateFrame>(call.sp())->pointX = f[1];
@@ -3314,12 +3318,12 @@ shocking:
     call.leave(s4, 2);
     if (static_cast<int64_t>(call.reg64(v1)) <= 0)
         goto ended;
-    call.leave(s5, call.reg(s2) + 0x18);
+    call.leave(s5, self + 0x18);
     // type: s5 ElectrocutionPeds 0x18
     if (call.reg64(a0) == call.reg64(s4))
         goto frame;
     {
-        const uint32_t pedestrian = as<ElectrocutionPeds>(call.reg(s2))->peds[0];
+        const uint32_t pedestrian = as<ElectrocutionPeds>(self)->peds[0];
         // type: pedestrian Pedestrian
         f[12] = 0x43480000u;
         const uint64_t electrocutionPeds = call.reg64(s2);
@@ -3340,10 +3344,10 @@ lightMade:
     call.move(a0, v0);
     f[12] = as<HierCsPool>(call.reg(s0))->positionX;
     f[13] = as<HierCsPool>(call.reg(s0))->positionY;
-    as<ElectrocutionPeds>(call.reg(s2))->light = call.reg(v0);
+    as<ElectrocutionPeds>(self)->light = call.reg(v0);
     if (call.callGuest(8, kPlightSetPosition, kLightPlaced)) return;
 lightPlaced:
-    as<ElectrocutionPeds>(call.reg(s2))->state = call.reg(s4);
+    as<ElectrocutionPeds>(self)->state = call.reg(s4);
     call.leave(s0, as<ElectrocutionPeds>(call.reg(s1))->peds[0]);
 ped:
     call.leave(a1, 1);
@@ -3372,12 +3376,12 @@ pedSpeedSet:
         if (call.checkpoint(32, kPed)) return;
         goto ped;
     }
-    call.leave(v1, as<ElectrocutionPeds>(call.reg(s2))->timer);
+    call.leave(v1, as<ElectrocutionPeds>(self)->timer);
 frame:
     {
         const uint32_t timer2 = call.reg(v1) - 0x1;
         sdata->s_plightIntensity_843 = 0;
-        as<ElectrocutionPeds>(call.reg(s2))->timer = timer2;
+        as<ElectrocutionPeds>(self)->timer = timer2;
         f[21] = 0x40400000u;
         // s7: s_chairShockOffsets (0x24cd40)
         const uint32_t s7Value = sym::s_chairShockOffsets.address;
@@ -3531,14 +3535,14 @@ sparkMade:
     }
 jolt:
     call.leave(v1, element<&ElectrocutionPeds::chairShockTimes>(call.reg(s5)));
-    call.leave(v0, as<ElectrocutionPeds>(call.reg(s2))->timer);
+    call.leave(v0, as<ElectrocutionPeds>(self)->timer);
     if (call.reg64(v1) != call.reg64(v0))
     {
         call.leave(s3, call.reg(s3) + 1);
         goto nextChair;
     }
     {
-        const uint32_t v0Value7 = call.reg(s2) + call.reg(s1);
+        const uint32_t v0Value7 = self + call.reg(s1);
         const uint32_t peds = element<&ElectrocutionPeds::peds>(v0Value7);
         const uint32_t s0Value2 = peds + 0x7c;
         call.leave(v0, v0Value7);
@@ -3595,7 +3599,7 @@ intensity:
     bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
     if (!bozo::fcond(ctx))
     {
-        call.leave(a0, as<ElectrocutionPeds>(call.reg(s2))->light);
+        call.leave(a0, as<ElectrocutionPeds>(self)->light);
         goto setRange;
     }
     bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[12]));
@@ -3605,7 +3609,7 @@ clampLow:
         goto clamped;
     f[1] = f[0];
 clamped:
-    call.leave(a0, as<ElectrocutionPeds>(call.reg(s2))->light);
+    call.leave(a0, as<ElectrocutionPeds>(self)->light);
 setRange:
     f[12] = f[1];
     sdata->s_plightIntensity_843 = f[1];
@@ -3620,7 +3624,7 @@ ended:
         if (c)
             goto fading;
     }
-    as<ElectrocutionPeds>(call.reg(s2))->state = call.reg(v0);
+    as<ElectrocutionPeds>(self)->state = call.reg(v0);
     goto done;
 fading:
     call.leave64(ra, as<ElectrocutionPedsUpdateFrame>(call.sp())->savedRa);
@@ -3635,13 +3639,13 @@ fading:
     sdata->s_plightIntensity_843 = f[12];
     if (!bozo::fcond(ctx))
         goto dimmer;
-    call.leave(a0, as<ElectrocutionPeds>(call.reg(s2))->light);
+    call.leave(a0, as<ElectrocutionPeds>(self)->light);
     if (call.callGuest(8, kPlightDestroy, kLightDestroyed)) return;
 lightDestroyed:
     call.leave64(ra, as<ElectrocutionPedsUpdateFrame>(call.sp())->savedRa);
     goto restore;
 dimmer:
-    call.leave(a0, as<ElectrocutionPeds>(call.reg(s2))->light);
+    call.leave(a0, as<ElectrocutionPeds>(self)->light);
     if (call.callGuest(8, kPlightSetRange, kDone)) return;
 done:
     call.leave64(ra, as<ElectrocutionPedsUpdateFrame>(call.sp())->savedRa);

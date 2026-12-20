@@ -475,6 +475,7 @@ TMB_ROUTINE(0x1c4568, "fontSpritePrintCentered__FiPc", calls, none)
     {
         kStringWidth = 0x1c4428, kSpritePrint = 0x1c47d8, kMeasured = 0x1c45a0
     };
+    uint32_t fontInfoSaved = call.reg(s0); // what s0 holds (a resume re-enters here)
     if (call.from != kMeasured)
     {
         call.open64(0x40, {{s1, 0x10}, {s0, 0}, {s2, 0x20}, {ra, 0x30}});
@@ -485,13 +486,14 @@ TMB_ROUTINE(0x1c4568, "fontSpritePrintCentered__FiPc", calls, none)
             as<FontInfo>(fontInfo)->centred = 1;
             call.leave(v0, 1);
             call.leave(s0, fontInfo);
+            fontInfoSaved = call.reg(s0);
             call.leave64(s1, a0Value);
             call.leave64(s2, a1Value);
         }
         if (call.callGuest(8, kStringWidth, kMeasured))
             return;
     }
-    const uint32_t font = call.reg(s0);
+    const uint32_t font = fontInfoSaved;
     // type: font FontInfo
     const uint32_t half = static_cast<uint32_t>(static_cast<int32_t>(call.reg(v0)) >> 1);
     const uint32_t x = as<FontInfo>(font)->lineStartX - half;
@@ -732,6 +734,7 @@ TMB_ROUTINE(0x1c47d8, "fontSpritePrint__FiPc", calls, none)
     {
         kFontStringWidth = 0x1c4428, kFontBuildPrim = 0x1c4918, kAfterFontStringWidth = 0x1c4898, kAfterFontBuildPrim = 0x1c48ec, kNextChar = 0x1c4818
     };
+    uint32_t fontInfo2Saved = call.reg(s0); // what s0 holds (a resume re-enters here)
     const auto finish = [&] { call.close64(0x40, {{s2, 0x20}, {s1, 0x10}, {s0, 0}, {ra, 0x30}}); };
     switch (call.from)
     {
@@ -758,6 +761,7 @@ TMB_ROUTINE(0x1c47d8, "fontSpritePrint__FiPc", calls, none)
         call.leave(v1, v1Value);
         call.leave(a1, a1Value2);
         call.leave(s0, fontInfo2);
+        fontInfo2Saved = call.reg(s0);
         call.leave64(s1, a1Value);
         call.leave64(s2, a0Value);
     }
@@ -795,31 +799,31 @@ nextChar:
     }
 space:
     {
-        const uint32_t penX = as<FontInfo>(call.reg(s0))->penX;
+        const uint32_t penX = as<FontInfo>(fontInfo2Saved)->penX;
         const uint32_t s1Value = call.reg(s1) + 1;
-        const uint32_t advance = std::bit_cast<uint16_t>(as<FontInfo>(call.reg(s0))->advance);
+        const uint32_t advance = std::bit_cast<uint16_t>(as<FontInfo>(fontInfo2Saved)->advance);
         const uint32_t penX2 = penX + advance;
-        as<FontInfo>(call.reg(s0))->penX = penX2;
+        as<FontInfo>(fontInfo2Saved)->penX = penX2;
         call.leave(v0, advance);
         call.leave(v1, penX2);
         call.leave(s1, s1Value);
     }
     goto next;
 backspace:
-    call.leave(v1, std::bit_cast<uint16_t>(as<FontInfo>(call.reg(s0) + 0x4)->lineHeight));
+    call.leave(v1, std::bit_cast<uint16_t>(as<FontInfo>(fontInfo2Saved + 0x4)->lineHeight));
     call.leave(s1, call.reg(s1) + 1);
-    call.leave(v0, std::bit_cast<uint16_t>(as<FontInfo>(call.reg(s0) + 0x2)->lineHeight));
+    call.leave(v0, std::bit_cast<uint16_t>(as<FontInfo>(fontInfo2Saved + 0x2)->lineHeight));
     goto setX;
 newline:
     {
-        const uint32_t penY = as<FontInfo>(call.reg(s0))->penY;
-        const uint32_t lineHeight = std::bit_cast<uint16_t>(as<FontInfo>(call.reg(s0))->lineHeight);
+        const uint32_t penY = as<FontInfo>(fontInfo2Saved)->penY;
+        const uint32_t lineHeight = std::bit_cast<uint16_t>(as<FontInfo>(fontInfo2Saved)->lineHeight);
         const uint32_t penY3 = penY + lineHeight;
-        as<FontInfo>(call.reg(s0))->penY = penY3;
+        as<FontInfo>(fontInfo2Saved)->penY = penY3;
         call.leave(v1, lineHeight);
     }
 carriageReturn:
-    call.leave(v0, as<FontInfo>(call.reg(s0))->centred);
+    call.leave(v0, as<FontInfo>(fontInfo2Saved)->centred);
     call.move(a0, s2);
     if (call.reg64(v0) == 0)
         goto toMargin;
@@ -827,18 +831,18 @@ carriageReturn:
     call.move(a1, s1);
     if (call.callGuest(8, kFontStringWidth, kAfterFontStringWidth)) return;
 afterFontStringWidth:
-    call.leave(v1, as<FontInfo>(call.reg(s0))->lineStartX);
+    call.leave(v1, as<FontInfo>(fontInfo2Saved)->lineStartX);
     call.leave(v0, static_cast<uint32_t>(static_cast<int32_t>(call.reg(v0)) >> 1));
 setX:
     call.leave(v1, call.reg(v1) - call.reg(v0));
-    as<FontInfo>(call.reg(s0))->penX = call.reg(v1);
+    as<FontInfo>(fontInfo2Saved)->penX = call.reg(v1);
     goto next;
 toMargin:
     // type: s0 FontInfo
     {
-        const uint32_t lineStartX = as<FontInfo>(call.reg(s0))->lineStartX;
+        const uint32_t lineStartX = as<FontInfo>(fontInfo2Saved)->lineStartX;
         const uint32_t s1Value2 = call.reg(s1) + 1;
-        as<FontInfo>(call.reg(s0))->penX = lineStartX;
+        as<FontInfo>(fontInfo2Saved)->penX = lineStartX;
         call.leave(v0, lineStartX);
         call.leave(s1, s1Value2);
     }
@@ -846,11 +850,11 @@ toMargin:
 verticalTab:
     // type: s0 FontInfo
     {
-        const uint32_t penY2 = as<FontInfo>(call.reg(s0))->penY;
+        const uint32_t penY2 = as<FontInfo>(fontInfo2Saved)->penY;
         const uint32_t s1Value3 = call.reg(s1) + 1;
-        const uint32_t lineHeight2 = std::bit_cast<uint16_t>(as<FontInfo>(call.reg(s0))->lineHeight);
+        const uint32_t lineHeight2 = std::bit_cast<uint16_t>(as<FontInfo>(fontInfo2Saved)->lineHeight);
         const uint32_t penY4 = penY2 + lineHeight2;
-        as<FontInfo>(call.reg(s0))->penY = penY4;
+        as<FontInfo>(fontInfo2Saved)->penY = penY4;
         call.leave(v0, lineHeight2);
         call.leave(v1, penY4);
         call.leave(s1, s1Value3);
@@ -877,7 +881,7 @@ next:
         if (call.checkpoint(32, kNextChar)) return;
         goto nextChar;
     }
-    as<FontInfo>(call.reg(s0))->centred = 0;
+    as<FontInfo>(fontInfo2Saved)->centred = 0;
 done:
     return finish();
 }
@@ -931,6 +935,7 @@ TMB_ROUTINE(0x1c44d8, "fontSpritePrintCenteredXY__FiiiPc", calls, none)
     {
         kFontStringWidth = 0x1c4428, kFontSpritePrint = 0x1c47d8, kMeasured = 0x1c4524
     };
+    uint32_t fontInfoSaved = call.reg(s1); // what s1 holds (a resume re-enters here)
     const auto finish = [&] { call.close64(0x60, {{s3, 0x30}, {s1, 0x10}, {s4, 0x40}, {s0, 0}, {s2, 0x20}, {ra, 0x50}}); };
     switch (call.from)
     {
@@ -955,6 +960,7 @@ TMB_ROUTINE(0x1c44d8, "fontSpritePrintCenteredXY__FiiiPc", calls, none)
         call.leave64(a1, a3Value);
         call.leave64(s0, a1Value);
         call.leave(s1, fontInfo);
+        fontInfoSaved = call.reg(s1);
         call.leave64(s2, a2Value);
         call.leave64(s3, a0Value);
         call.leave64(s4, a3Value);
@@ -966,11 +972,11 @@ measured:
         const uint32_t v0Value2 = static_cast<uint32_t>(static_cast<int32_t>(call.reg(v0)) >> 1);
         const uint32_t penX = lineStartX - v0Value2;
         const uint32_t penY = call.reg(s2) << 4;
-        as<FontInfo>(call.reg(s1))->lineStartX = lineStartX;
+        as<FontInfo>(fontInfoSaved)->lineStartX = lineStartX;
         const uint64_t s3Value = call.reg64(s3);
-        as<FontInfo>(call.reg(s1))->penY = penY;
+        as<FontInfo>(fontInfoSaved)->penY = penY;
         const uint64_t s4Value = call.reg64(s4);
-        as<FontInfo>(call.reg(s1))->penX = penX;
+        as<FontInfo>(fontInfoSaved)->penX = penX;
         call.leave(v0, penX);
         call.leave64(a0, s3Value);
         call.leave64(a1, s4Value);

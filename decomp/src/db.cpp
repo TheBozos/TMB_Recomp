@@ -294,6 +294,7 @@ TMB_ROUTINE(0x11fa68, "dbProcInteractive__FP9_hierheadP8_fvectorPA3_f", calls, n
     {
         kCityInit = 0x115110, kPrisonAddNode = 0x120010, kAddDestruct = 0x1212d0, kFreewayAddNode = 0x12e0c8, kVehicleParse = 0x130bc0, kFodderParse = 0x130fc8, kAddStand = 0x1372d0, kParseHudElements = 0x13acb0, kHighwayLoopAddNode = 0x142cf0, kJunkyardInit = 0x144140, kAddPedEpNode = 0x153470, kAddPickupEpNode = 0x1556a0, kPrisonShipParseNode = 0x159950, kAddEpNode = 0x1628d0, kSuburbInit = 0x1870a0, kAddWeaponEpNode = 0x1ba2e8, kParticleParseTexture = 0x1dfa68, kTdSetEpNode = 0x1eeb28, kViewSetWorldEpNode = 0x1fd268, kViewSetSkyEntry = 0x1fd318, kAfterViewSetWorldEpNode = 0x11fc58, kAfterViewSetSkyEntry1 = 0x11fc74, kAfterViewSetSkyEntry2 = 0x11fc80, kAfterViewSetSkyEntry3 = 0x11fc8c, kAfterViewSetSkyEntry4 = 0x11fc98, kAfterTdSetEpNode = 0x11fcc0, kAfterVehicleParse = 0x11fce0, kAfterFodderParse = 0x11fcfc, kAfterAddPedEpNode = 0x11fd14, kAfterAddWeaponEpNode = 0x11fd3c, kAfterAddPickupEpNode = 0x11fd68, kAfterAddStand = 0x11fd9c, kAfterAddDestruct = 0x11fdb8, kAfterParticleParseTexture = 0x11fdd8, kAfterParseHudElements = 0x11fe64, kAfterAddEpNode = 0x11fe84, kAfterJunkyardInit = 0x11fea8, kAfterPrisonAddNode = 0x11fed4, kAfterFreewayAddNode = 0x11ff00, kAfterSuburbInit = 0x11ff1c, kAfterCityInit = 0x11ff38, kAfterHighwayLoopAddNode = 0x11ff60, kAfterPrisonShipParseNode = 0x11ffa8, kFindCar180 = 0x11fb20, kFindCar1c0 = 0x11fb88, kFindCar40 = 0x11fbf0
     };
+    uint32_t hierhead2Saved = call.reg(s0); // what s0 holds (a resume re-enters here)
     const auto finish = [&] { call.close64(0x20, {{s0, 0}, {ra, 0x10}}); };
     switch (call.from)
     {
@@ -367,6 +368,7 @@ TMB_ROUTINE(0x11fa68, "dbProcInteractive__FP9_hierheadP8_fvectorPA3_f", calls, n
         call.leave64(t0, a2Value);
         call.leave(t1, word);
         call.leave64(s0, hierhead2);
+        hierhead2Saved = call.reg(s0);
     }
     if (wide(a2Value2) != 0)
         goto idNotZero;
@@ -399,7 +401,7 @@ checkId13:
         const uint32_t v1Value = game + 0x1b0000u;
         gameMode = fieldAt<&TheGame::gameMode>(v0Value2 + 0x6650);
         const uint32_t level = fieldAt<&TheGame::level>(v1Value + 0x3db0);
-        fieldAt<&FinalBoss::carUnlockNode>(v0Value2 + 0x3e40) = call.reg(s0);
+        fieldAt<&FinalBoss::carUnlockNode>(v0Value2 + 0x3e40) = hierhead2Saved;
         call.leave(v0, v0Value2);
         call.leave(v1, v1Value);
         call.leave(a0, 1);
@@ -411,7 +413,7 @@ checkId13:
     call.leave(v0, 4);
     if (call.reg64(a1) != 4ull)
     {
-        call.leave(v0, as<hierhead>(call.reg(s0))->word);
+        call.leave(v0, as<hierhead>(hierhead2Saved)->word);
         goto keepNode;
     }
 playerCar:
@@ -462,7 +464,7 @@ findCar180:
     }
     if (wide(carLocked) == 0)
     {
-        call.leave(v0, as<hierhead>(call.reg(s0))->word);
+        call.leave(v0, as<hierhead>(hierhead2Saved)->word);
         goto keepNode;
     }
     call.leave(v0, 3);
@@ -517,7 +519,7 @@ findCar1c0:
     }
     if (wide(carLocked2) == 0)
     {
-        call.leave(v0, as<hierhead>(call.reg(s0))->word);
+        call.leave(v0, as<hierhead>(hierhead2Saved)->word);
         goto keepNode;
     }
     call.leave(v0, 1);
@@ -571,7 +573,7 @@ findCar40:
     }
     if (wide(carLocked3) != 0)
         goto done;
-    call.leave(v0, as<hierhead>(call.reg(s0))->word);
+    call.leave(v0, as<hierhead>(hierhead2Saved)->word);
 keepNode:
     {
         const uint64_t v0Value21 = call.reg64(v0) & 0xffffffffffffffc0ull;
@@ -807,8 +809,8 @@ check0x1edd:
     {
         const uint32_t game3 = sdata->game;
         const uint32_t v1Value5 = game3 + 0x180000u;
-        fieldAt<&TheGame::skidMarksNode>(v1Value5 + 0x3910) = call.reg(s0);
-        const uint32_t word2 = as<hierhead>(call.reg(s0))->word;
+        fieldAt<&TheGame::skidMarksNode>(v1Value5 + 0x3910) = hierhead2Saved;
+        const uint32_t word2 = as<hierhead>(hierhead2Saved)->word;
         call.leave(v0, word2);
         call.leave(v1, v1Value5);
         call.leave(a0, 0xffffffc0u);
@@ -817,7 +819,7 @@ maskOpcode:
     call.leave64(v0, call.reg64(v0) & call.reg64(a0));
 setOpcode9:
     call.leave64(v0, call.reg64(v0) | 0x9ull);
-    as<hierhead>(call.reg(s0))->word = call.reg(v0);
+    as<hierhead>(hierhead2Saved)->word = call.reg(v0);
     goto afterPrisonShipParseNode;
 checkHud:
     call.leave(v0, static_cast<int64_t>(call.reg64(a2)) < 9000);
@@ -953,7 +955,7 @@ check0x297c:
         const uint64_t v0Value25 = 0x1a0000ull | 0x8000ull;
         const uint32_t v1Value6 = game4 + static_cast<uint32_t>(v0Value25);
         // type: v1Value6 TheGame 0x1a8000
-        element<&TheGame::driveIn>(v1Value6 + 0x2ab0).switchNode = call.reg(s0);
+        element<&TheGame::driveIn>(v1Value6 + 0x2ab0).switchNode = hierhead2Saved;
         call.leave64(v0, v0Value25);
         call.leave(v1, v1Value6);
     }

@@ -747,6 +747,7 @@ TMB_ROUTINE(0x1df1a0, "readMpeg__FP8VideoDecP7ReadBufP7StrFile", calls, none)
     {
         kSndPlaySoundVolPanPMPBA = 0x1bb8d0, kStartDisplay = 0x1c1a10, kEndDisplay = 0x1c1a48, kSwitchThread = 0x1df4c0, kIsAudioOK = 0x1df4c8, kProceedAudio = 0x1df810, kReadBufBeginPut = 0x1ec620, kReadBufEndPut = 0x1ec650, kReadBufBeginGet = 0x1ec698, kReadBufEndGet = 0x1ec6e0, kStrFileRead = 0x1eeab0, kVideoDecAbort = 0x1fe710, kVideoDecGetState = 0x1fe720, kVideoDecFlush = 0x1fe7d0, kVideoDecIsFlushed = 0x1fe8a0, kVoBufIsFull = 0x1fee00, kAudioDecReset = 0x200c80, kAudioDecStart = 0x200e28, kAudioDecPause = 0x2012b0, kAudioDecResume = 0x2012f0, kPad205560 = 0x205560, kDemux207b68 = 0x207b68, kPrintf21d1c8 = 0x21d1c8, kAfterPrintf1 = 0x1df1f8, kAfterPrintf2 = 0x1df218, kAfterPad = 0x1df228, kAfterSndPlaySoundVolPanPMPBA1 = 0x1df2a0, kAfterStartDisplay1 = 0x1df2a8, kAfterAudioDecResume = 0x1df2bc, kAfterSndPlaySoundVolPanPMPBA2 = 0x1df2dc, kAfterEndDisplay1 = 0x1df2e4, kAfterAudioDecPause = 0x1df2f8, kAfterVideoDecAbort = 0x1df314, kAfterReadBufBeginPut = 0x1df320, kAfterStrFileRead = 0x1df344, kAfterReadBufEndPut = 0x1df354, kAfterSwitchThread1 = 0x1df35c, kAfterReadBufBeginGet = 0x1df368, kAfterDemux = 0x1df388, kAfterReadBufEndGet = 0x1df398, kAfterProceedAudio = 0x1df3a0, kAfterVoBufIsFull = 0x1df3b4, kAfterIsAudioOK = 0x1df3c4, kAfterStartDisplay2 = 0x1df3d4, kAfterAudioDecStart = 0x1df3e8, kAfterVideoDecGetState1 = 0x1df408, kAfterSwitchThread2 = 0x1df428, kAfterVideoDecFlush = 0x1df430, kAfterSwitchThread3 = 0x1df448, kAfterVideoDecIsFlushed = 0x1df450, kAfterVideoDecGetState2 = 0x1df460, kAfterEndDisplay2 = 0x1df470, kAfterAudioDecReset = 0x1df488, kNextPass = 0x1df210, kFlush = 0x1df420, kDrain = 0x1df440
     };
+    uint32_t videoDec = call.reg(s1); // what s1 holds (a resume re-enters here)
     switch (call.from)
     {
     case 0:
@@ -829,6 +830,7 @@ TMB_ROUTINE(0x1df1a0, "readMpeg__FP8VideoDecP7ReadBufP7StrFile", calls, none)
         call.leave(a0, 0x4f2fb0u);
         call.leave64(s0, a1Value);
         call.leave64(s1, a0Value);
+        videoDec = call.reg(s1);
         call.leave(s2, size);
         call.leave(s3, 0);
         call.leave64(s5, strFile);
@@ -887,7 +889,7 @@ checkButtons:
     if (v1Value2 == 0)
         goto afterVideoDecAbort;
     {
-        const uint32_t frameCount = as<VideoDec>(call.reg(s1))->frameCount;
+        const uint32_t frameCount = as<VideoDec>(videoDec)->frameCount;
         v0Value5 = static_cast<int64_t>(wide(frameCount)) < 11;
         call.leave(v0, v0Value5);
     }

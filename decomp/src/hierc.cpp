@@ -1386,6 +1386,7 @@ TMB_ROUTINE(0x1d4210, "hierLightNode", calls, none)
     };
     constexpr uint64_t kLight = 0x300000000ull, kNoFacing = 0x8000000000ull, kFacing = 0x800000000ull;
     constexpr uint32_t kMaxFlares = 74, kFlareSize = 0x30, kOne = 0x3f800000;
+    uint32_t hierLightSaved = call.reg(s1); // what s1 holds (a resume re-enters here)
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
     const auto close = [&] { call.close64(0x90, {{ra, 0x80}, {s3, 0x70}, {s2, 0x60}, {s1, 0x50}, {s0, 0x40}}); };
@@ -1402,6 +1403,7 @@ TMB_ROUTINE(0x1d4210, "hierLightNode", calls, none)
             call.leave64(v0, v0Value);
             call.leave64(v1, v1Value);
             call.leave64(s1, hierLight);
+            hierLightSaved = call.reg(s1);
             call.leave64(s2, a1Value);
             call.leave64(s3, a2Value);
         }
@@ -1417,7 +1419,7 @@ TMB_ROUTINE(0x1d4210, "hierLightNode", calls, none)
     case kEye:
         call.move(a0, sp);
         call.move(a1, sp);
-        call.leave(a2, call.reg(s1) + 0x10);
+        call.leave(a2, hierLightSaved + 0x10);
         if (call.callGuest(8, kAddVector, kOffset))
             return;
         [[fallthrough]];
@@ -1450,7 +1452,7 @@ TMB_ROUTINE(0x1d4210, "hierLightNode", calls, none)
         [[fallthrough]];
     case kDirection:
     {
-        const uint64_t flags = as<HierLight>(call.reg(s1))->flags;
+        const uint64_t flags = as<HierLight>(hierLightSaved)->flags;
         call.leave64(v1, flags);
         call.leave64(v0, flags & kNoFacing);
         call.leave(a0, sdata->lensFlareListPtr);
@@ -1468,7 +1470,7 @@ TMB_ROUTINE(0x1d4210, "hierLightNode", calls, none)
             break;
         }
         call.move(a0, s3);
-        call.leave(a1, call.reg(s1) + 0x20);
+        call.leave(a1, hierLightSaved + 0x20);
         call.move(a2, s0);
         if (call.callGuest(8, kMulTransVec, kTurned))
             return;
@@ -1485,7 +1487,7 @@ TMB_ROUTINE(0x1d4210, "hierLightNode", calls, none)
         call.leave(a0, sdata->lensFlareListPtr);
         // type: a0 LensFlare
         as<LensFlare>(call.reg(a0))->extraA = f[0];
-        f[0] = std::bit_cast<uint32_t>(as<HierLight>(call.reg(s1))->facingBias);
+        f[0] = std::bit_cast<uint32_t>(as<HierLight>(hierLightSaved)->facingBias);
         as<LensFlare>(call.reg(a0))->extraB = f[0];
         break;
     default:
@@ -1493,7 +1495,7 @@ TMB_ROUTINE(0x1d4210, "hierLightNode", calls, none)
     }
     // The rest of the flare.
     {
-        const uint32_t node = call.reg(s1), flare = call.reg(a0);
+        const uint32_t node = hierLightSaved, flare = call.reg(a0);
         call.write<uint32_t>(flare + 0x10, 0);
         f[0] = std::bit_cast<uint32_t>(as<HierLight>(node)->colorR);
         call.write<uint32_t>(flare + 0x20, f[0]);

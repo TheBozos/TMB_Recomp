@@ -236,7 +236,7 @@ afterSceGsSetDefDispEnv1:
     call.leave64(a1, call.reg64(a1) << 28);
     call.leave64(a2, call.reg64(a2) | call.reg64(v1));
     call.leave64(v0, call.reg64(v0) | call.reg64(a1));
-    element<&GameData::viewDb>(call.reg(s0) + 0x30).lowDword = call.reg64(a0);
+    as<IncognitoEntertainmentGs>(call.reg(s0))->disp0Dispfb1 = call.reg64(a0);
     call.move(a1, s3);
     as<IncognitoEntertainmentGs>(call.reg(s0))->disp0Display1 = call.reg64(v0);
     call.leave(a0, call.reg(s0) + 0x90);
@@ -385,7 +385,7 @@ afterSceGsSetDefDispEnv2:
     call.leave(t0, 2);
     call.leave64(a2, call.reg64(a2) | call.reg64(v1));
     call.leave64(a3, call.reg64(a3) | call.reg64(t0));
-    element<&GameData::viewDb>(call.reg(s0) + 0x68).highDword = call.reg64(a2);
+    as<IncognitoEntertainmentGs>(call.reg(s0))->disp1Dispfb1 = call.reg64(a2);
     call.leave(t0, 0x8000);
     call.leave64(t0, call.reg64(t0) << 28);
     as<IncognitoEntertainmentGs>(call.reg(s0))->disp1Pmode = call.reg64(a3);
@@ -453,7 +453,7 @@ tags2:
     call.leave64(v0, call.reg64(v0) | call.reg64(t0));
     call.leave(a2, 0xffffffff);
     call.leave64(a2, call.reg64(a2) >> 4);
-    element<&GameData::viewDb>(call.reg(s0) + 0x1f8).lowDword = call.reg64(v1);
+    as<IncognitoEntertainmentGs>(call.reg(s0))->giftag1Hi = call.reg64(v1);
     call.leave64(v0, call.reg64(v0) & call.reg64(a2));
     call.leave(a3, 0x8000);
     call.leave64(a3, call.reg64(a3) << 45);
@@ -533,10 +533,10 @@ TMB_ROUTINE(0x1d6708, "ieGsPutDispEnv__24IncognitoEntertainmentGSPQ224IncognitoE
     call.leave64(a1, call.reg64(a1) | 0xe0ull);
     if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1d6754))
         tmb::decomp::lifted::st<uint64_t>(call, call.reg(t1), call.reg64(v1));
-    call.leave64(v0, element<&GameData::viewDb>(call.reg(t2)).highDword);
+    call.leave64(v0, as<IncognitoEntertainmentGs>(call.reg(t2))->disp0Smode2);
     if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1d675c))
         tmb::decomp::lifted::st<uint64_t>(call, call.reg(t0), call.reg64(v0));
-    call.leave64(v1, element<&GameData::viewDb>(call.reg(t2) + 0x10).lowDword);
+    call.leave64(v1, as<IncognitoEntertainmentGs>(call.reg(t2))->disp0Dispfb2);
     if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1d6764))
         tmb::decomp::lifted::st<uint64_t>(call, call.reg(a3), call.reg64(v1));
     call.leave64(v0, as<IncognitoEntertainmentGs>(call.reg(t2))->disp0Display2);

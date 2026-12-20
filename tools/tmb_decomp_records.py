@@ -21,12 +21,23 @@ SITE = re.compile(r'\((?:call,\s*)?\(?call\.reg\((\w+)\)(?:\s*\+\s*(0x[0-9a-f]+|
 TYPED = re.compile(r'(?:call\.(read|write)|(ld|st))<(\w+)>\s*$')
 
 
+_lengths = {}
+
+
+def length(f):
+    if f not in _lengths:
+        _lengths[f] = open(f, encoding='utf-8').read().count('\n') + 1 if os.path.exists(f) else 0
+    return _lengths[f]
+
+
 def census(paths):
     sites = {}
     for p in paths:
         for line in open(p):
             f = line.split()
             key = (f[0].replace('\\', '/'), int(f[1]), int(f[2]), f[3])
+            if key[1] > length(key[0]):
+                continue  # a source dropped or shortened since the census (library routines the engine now binds)
             s = sites.setdefault(key, {'size': int(f[4]), 'hits': 0, 'many': False, 'addresses': collections.Counter()})
             s['hits'] += int(f[5])
             s['many'] |= f[6] == 'many'

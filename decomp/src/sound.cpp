@@ -106,6 +106,7 @@ using tmb::decomp::sdata;
 #include "records/JunkJet.h"
 #include "records/LoopTank.h"
 #include "records/Prison.h"
+#include "records/IntCell.h"
 #include "tmb/decomp/lifted.h"
 #include "bozo/recomp.h"
 
@@ -167,6 +168,7 @@ using tmb::decomp::records::FreewayTrainCar;
 using tmb::decomp::records::JunkJet;
 using tmb::decomp::records::LoopTank;
 using tmb::decomp::records::Prison;
+using tmb::decomp::records::IntCell;
 
 // FinalBossSound::initFinalBossSound()
 TMB_ROUTINE(0x171c10, "initFinalBossSound__14FinalBossSound", leaf, v0)
@@ -4513,7 +4515,7 @@ TMB_ROUTINE(0x185cb0, "updateErrantLoops__17ErrantLoopManager", calls, none)
     for (;;)
     {
         {
-            const uint32_t loop = as<ErrantLoopManager>(call.reg(s0))->loops[0];
+            const uint32_t loop = element<&ErrantLoopManager::loops>(call.reg(s0));
             // type: loop SoundHandleSlot
             call.leave(a0, loop);
             if (loop == 0)
@@ -4530,7 +4532,7 @@ TMB_ROUTINE(0x185cb0, "updateErrantLoops__17ErrantLoopManager", calls, none)
                 return;
         }
     stopped:
-        as<ErrantLoopManager>(call.reg(s0))->loops[0] = 0;
+        element<&ErrantLoopManager::loops>(call.reg(s0)) = 0;
         call.leave(v0, std::bit_cast<uint32_t>(as<ErrantLoopManager>(call.reg(s1))->count) - 1);
         as<ErrantLoopManager>(call.reg(s1))->count = std::bit_cast<int32_t>(static_cast<uint32_t>(call.reg(v0)));
     next:
@@ -20111,6 +20113,7 @@ TMB_ROUTINE(0x186b10, "calcDualMonoMixVolPan__FP8_fvectoriiRiT3Pi", calls, none)
     call.move(fp, t1);
     as<CalcDualMonoMixVolPanFrame>(call.sp())->where = call.reg(a0);
     call.move(s3, a3);
+    // type: s3 IntCell
     call.leave(t0, 0);
     call.leave(a0, 0x7ffe);
     call.leave(v0, call.sp() + offsetof(CalcDualMonoMixVolPanFrame, volume3));
@@ -20202,7 +20205,7 @@ audibleCheck:
     call.leave(v0, 0x150000);
     if (call.reg64(t0) != 0)
         goto audible;
-    as<Launcher>(call.reg(s3) - 0x774)->animSoundFrame = 0;
+    as<IntCell>(call.reg(s3))->value = 0;
     call.write<uint32_t>(call.reg(s6), 0);
     goto done;
 audible:
@@ -20219,7 +20222,7 @@ audible:
     call.leave(a1, as<CalcDualMonoMixVolPanFrame>(call.sp())->where);
     call.leave(v0, call.reg(t2) + call.reg(v0));
     // type: v0 TheGame 0x14c0d0
-    as<Launcher>(call.reg(s3) - 0x774)->animSoundFrame = call.reg(v1);
+    as<IntCell>(call.reg(s3))->value = call.reg(v1);
     call.leave(a0, element<&Camera::vehicle>(call.reg(v0) + 0x42c0));
     // type: a0 Vehicle
     if (call.callGuest(8, kCalculatePanAngle, kPanned)) return;
@@ -20236,7 +20239,7 @@ twoPlayers:
         goto twoLeftAudible;
     call.leave(v0, as<CalcDualMonoMixVolPanFrame>(call.sp())->volume1);
     call.leave(v1, 0x5a);
-    as<Launcher>(call.reg(s3) - 0x774)->animSoundFrame = call.reg(v0);
+    as<IntCell>(call.reg(s3))->value = call.reg(v0);
     goto storePan;
 twoLeftAudible:
     call.leave(v0, static_cast<int64_t>(call.reg64(a0)) < static_cast<int64_t>(call.reg64(a1)));
@@ -20248,12 +20251,12 @@ twoLeftAudible:
         if (c)
             goto twoRightLouder;
     }
-    as<Launcher>(call.reg(s3) - 0x774)->animSoundFrame = call.reg(a1);
+    as<IntCell>(call.reg(s3))->value = call.reg(a1);
     call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(a0), call.reg(v0)));
     goto leftLouder;
 twoRightLouder:
     call.leave(v1, 0x5a);
-    as<Launcher>(call.reg(s3) - 0x774)->animSoundFrame = call.reg(a0);
+    as<IntCell>(call.reg(s3))->value = call.reg(a0);
     call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(a1), call.reg(v1)));
     if (call.reg64(a0) == 0)
     {
@@ -20281,7 +20284,7 @@ morePlayers:
     call.leave(v0, 0x5a);
     if (call.reg64(t0) != 0)
         goto checkRight;
-    as<Launcher>(call.reg(s3) - 0x774)->animSoundFrame = call.reg(a2);
+    as<IntCell>(call.reg(s3))->value = call.reg(a2);
     call.write<uint32_t>(call.reg(s6), call.reg(v0));
     goto done;
 checkRight:
@@ -20291,7 +20294,7 @@ checkRight:
     if (call.reg64(t1) != 0)
         goto bothSides;
 leftOnly:
-    as<Launcher>(call.reg(s3) - 0x774)->animSoundFrame = call.reg(a1);
+    as<IntCell>(call.reg(s3))->value = call.reg(a1);
     call.leave(v0, 0x10e);
     call.write<uint32_t>(call.reg(s6), call.reg(v0));
     goto done;
@@ -20302,7 +20305,7 @@ bothSides:
         if (c)
             goto rightLouder;
     }
-    as<Launcher>(call.reg(s3) - 0x774)->animSoundFrame = call.reg(a1);
+    as<IntCell>(call.reg(s3))->value = call.reg(a1);
     call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(a2), call.reg(v0)));
 leftLouder:
     if (call.reg64(a1) == 0)
@@ -20319,7 +20322,7 @@ leftDivide:
     goto done;
 rightLouder:
     call.leave(v1, 0x5a);
-    as<Launcher>(call.reg(s3) - 0x774)->animSoundFrame = call.reg(a2);
+    as<IntCell>(call.reg(s3))->value = call.reg(a2);
     call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(a1), call.reg(v1)));
     if (call.reg64(a2) == 0)
     {
@@ -37042,7 +37045,7 @@ panLoop:
 panSecond:
     if (call.reg64(a0) != call.reg64(a1))
         goto panThird;
-    call.leave(v0, call.read<uint32_t>(call.reg(a3) + 4));
+    call.leave(v0, as<Camera>(call.reg(a3) - 0x43dc)->viewCount);
     if (call.reg64(v0) != 0)
         goto panThird;
     call.leave(t2, 1);

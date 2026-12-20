@@ -5968,7 +5968,7 @@ effectPart149:
     if (call.reg64(a0) != 0)
         goto afterPlayRooftopSatSound2;
     call.leave(v0, 1);
-    call.write<uint32_t>(call.reg(v1) + 0x29e0, call.reg(v0));
+    as<Vehicle>(call.reg(v1))->weaponAnim10Word2 = call.reg(v0);
     call.move(a0, s0);
     call.write<uint32_t>(call.reg(v1) + 0x29e8, 0);
     call.leave(a1, 0x2911);
@@ -6406,6 +6406,7 @@ repeat1246b8:
     call.leave(a0, call.reg(a0) << 2);
     call.leave64(v0, call.reg64(v0) | 0xa18cull);
     call.leave(v0, call.reg(a2) + call.reg(v0));
+    // type: v0 ShellInfo 0x1a18c
     call.leave(v0, call.reg(v0) + call.reg(a0));
     call.leave(v1, call.read<uint32_t>(call.reg(v0)));
     call.leave(s1, call.sp() + 0x20);
@@ -6426,7 +6427,7 @@ afterAnimationStart7:
     call.leave(s1, 1);
     call.leave(v0, sdata->game);
     call.leave(v0, call.reg(v0) + call.reg(s0));
-    call.write<uint32_t>(call.reg(v0), call.reg(s1));
+    as<Vehicle>(call.reg(v0))->interactivePos = std::bit_cast<int32_t>(static_cast<uint32_t>(call.reg(s1)));
     if (call.callGuest(8, kTimerGetFieldCount, kAfterTimerGetFieldCount)) return;
 afterTimerGetFieldCount:
     call.leave(a2, sdata->game);
@@ -7144,7 +7145,7 @@ effectPart191:
     }
     call.leave64(v0, call.reg64(v0) | 0x3070ull);
     call.leave(v0, call.reg(a2) + call.reg(v0));
-    call.leave(v1, call.read<uint32_t>(call.reg(v0)));
+    call.leave(v1, std::bit_cast<uint32_t>(as<Vehicle>(call.reg(v0))->interactivePos));
     if (call.reg64(v1) == 0)
         goto effectPart193;
     call.leave(v0, call.read<uint32_t>(call.reg(v0) + 0xc));

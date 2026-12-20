@@ -17,6 +17,7 @@ using tmb::decomp::sdata;
 
 namespace sym = tmb::decomp::symbols;
 using tmb::decomp::Call;
+using tmb::decomp::element;
 using tmb::decomp::records::TakeHitDat;
 using tmb::decomp::records::Clappers;
 using tmb::decomp::records::HdResult;
@@ -295,7 +296,7 @@ clearSlots:
     call.leave(a0, call.reg(s0) + 0x30);
     call.leave(v0, 3);
 clearCamera:
-    call.write<uint32_t>(call.reg(v1), 0);
+    element<&Clappers::cameraSlots>(call.reg(v1)) = 0;
     call.leave(v0, call.reg(v0) - 0x1);
     call.leave(v1, call.reg(v1) - 0x4);
     if (static_cast<int64_t>(call.reg64(v0)) >= 0)
@@ -306,7 +307,7 @@ clearCamera:
     call.leave(a0, call.reg(a0) + 0xc);
     call.leave(v0, 3);
 clearHit:
-    call.write<uint32_t>(call.reg(a0), 0);
+    element<&Clappers::hitSlots>(call.reg(a0)) = 0;
     call.leave(v0, call.reg(v0) - 0x1);
     call.leave(a0, call.reg(a0) - 0x4);
     if (static_cast<int64_t>(call.reg64(v0)) >= 0)
@@ -924,6 +925,7 @@ checkSlot:
     call.leave(s4, call.reg(s1) + 0x1d0);
     call.leave(s3, call.reg(s1) + 0x1a0);
     call.leave(s5, call.reg(s0) + 0x20);
+    // type: s5 Clappers 0x20
     call.leave(s6, call.reg(s0) + 0x10);
     goto placed;
 takeSlot:
@@ -950,6 +952,7 @@ findSlot:
     call.leave(s4, call.reg(s1) + 0x1d0);
     call.leave(s3, call.reg(s1) + 0x1a0);
     call.leave(s5, call.reg(s0) + 0x20);
+    // type: s5 Clappers 0x20
     call.leave(s6, call.reg(s0) + 0x10);
     call.leave(a0, call.reg(a0) + 1);
 nextSlot:
@@ -958,7 +961,7 @@ nextSlot:
     call.leave(v0, call.reg(s2) + call.reg(v0));
     if (call.reg64(v1) == 0)
         goto placed;
-    call.leave(v0, call.read<uint32_t>(call.reg(v0)));
+    call.leave(v0, element<&Clappers::hitSlots>(call.reg(v0)));
     if (call.reg64(v0) != call.reg64(s1))
     {
         call.leave(a0, call.reg(a0) + 1);

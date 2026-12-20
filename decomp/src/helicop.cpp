@@ -811,6 +811,7 @@ TMB_ROUTINE(0x138fa0, "GetNextAttractPt__10Helicopter", calls, none)
         const uint32_t point = call.reg(s0);
         call.move(a1, v0);
         call.leave(a3, point + 0x14);
+        // type: a3 HeliPoint 0x14
         call.leave(a2, call.reg(a1) << 2);
         call.leave(v0, call.read<uint32_t>(self + 0xb0));
         call.leave(v1, call.reg(a3) + call.reg(a2));
@@ -2362,6 +2363,7 @@ progress:
     call.leave64(a2, bozo::mult(ctx->hi, ctx->lo, call.reg(v1), call.reg(s0)));
     call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(v0), call.reg(s0)));
     call.leave(a1, as<Helicopter>(call.reg(s1))->points);
+    // type: a1 HeliPoint
     f[12] = bozo::fmul(ctx, f[12], f[22]);
     call.leave(at, 0x3f800000); // 1.0f
     f[2] = call.reg(at);
@@ -2621,6 +2623,7 @@ progress2:
     call.leave(v0, as<Helicopter>(call.reg(s1))->previousPoint);
     f[6] = f[0];
     call.leave(v1, as<Helicopter>(call.reg(s1))->points);
+    // type: v1 HeliPoint
     call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(v0), call.reg(s0)));
     f[1] = as<Helicopter>(call.reg(s1))->segmentDirX;
     f[2] = as<Helicopter>(call.reg(s1))->segmentDirY;

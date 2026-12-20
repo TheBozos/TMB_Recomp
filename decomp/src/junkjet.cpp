@@ -588,7 +588,7 @@ afterIsInteractiveAVehicle:
     call.leave(a1, 1);
     call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(a0), call.reg(v1)));
     call.leave(v0, call.reg(v0) + call.reg(a0));
-    call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x580));
+    call.leave(v1, as<Vehicle>(call.reg(v0))->state);
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0x20));
     if (call.reg64(v1) != call.reg64(a1))
         goto doneNotHit;
@@ -1275,6 +1275,7 @@ clearFlags:
 player:
     call.leave(v0, call.reg(a0) + call.reg(s6));
     call.leave(v0, call.reg(v0) + call.reg(v1));
+    // type: v0 TheGame 0x1b0000
     call.leave(at, 0xc1a00000); // -20.0f
     f[1] = call.reg(at);
     call.leave(s0, call.read<uint32_t>(call.reg(v0) + 0x28b0));
@@ -1422,6 +1423,7 @@ aiCars:
 aiCar:
     call.leave(v0, call.reg(a0) + call.reg(s6));
     call.leave(v0, call.reg(v0) + call.reg(v1));
+    // type: v0 TheGame 0x1b0000
     call.leave(at, 0xc1a00000); // -20.0f
     f[1] = call.reg(at);
     call.leave(s0, call.read<uint32_t>(call.reg(v0) + 0x28c0));

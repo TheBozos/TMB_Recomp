@@ -21,6 +21,7 @@ using tmb::decomp::records::Vehicle;
 using tmb::decomp::sdata;
 #include "tmb/decomp/ps2float.h"
 #include "tmb/decomp/routine.h"
+#include "records/AttractGroup.h"
 #include "records/Weapon.h"
 #include "records/AttractorPoints.h"
 #include "records/AttractPoint.h"
@@ -30,6 +31,8 @@ using tmb::decomp::sdata;
 namespace sym = tmb::decomp::symbols;
 namespace ps2 = tmb::decomp::ps2;
 using tmb::decomp::Call;
+using tmb::decomp::element;
+using tmb::decomp::records::AttractGroup;
 using tmb::decomp::records::Weapon;
 using tmb::decomp::records::AttractorPoints;
 using tmb::decomp::records::AttractPoint;
@@ -11690,7 +11693,7 @@ guessFound:
     // type: v1 AttractorPoints
     call.leave(v0, as<AttractorPoints>(call.reg(v1))->groups[0]);
     call.leave(v0, call.reg(v0) + call.reg(a0));
-    call.leave64(v1, static_cast<uint64_t>(static_cast<int8_t>(call.read<uint8_t>(call.reg(v0) + 0xb0))));
+    call.leave64(v1, static_cast<uint64_t>(static_cast<int8_t>(std::bit_cast<uint8_t>(element<&AttractGroup::pathNextGroup>(call.reg(v0) + 0xb0)))));
     if (call.reg64(v1) != call.reg64(a1))
         goto checkLegDone;
     call.leave(a0, as<Driver>(call.reg(a3))->targetPos);

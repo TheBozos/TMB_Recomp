@@ -1378,6 +1378,7 @@ TMB_ROUTINE(0x1d3ec8, "hierAnimTransNode", calls, v0)
                 continue;
             call.leave(v0, as<animationOutputBlock>(call.reg(s0))->values);
             call.leave(v1, call.reg(v1) + call.reg(v0));
+            // type: v1 AnimChannelArray
             f[0] = call.read<uint32_t>(call.reg(v1));
             call.write<uint32_t>(node + k.value, f[0]);
         }
@@ -3334,6 +3335,7 @@ switchNode20:
     call.leave(v1, 0x14);
     call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(v0), call.reg(v1)));
     call.leave(v0, call.reg(a0) + call.reg(s0));
+    // type: v0 HierTableSwitch
     call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0xc));
     call.write<uint32_t>(call.sp() + 0x10, call.reg(a0));
     if (call.checkpoint(32, kNextNode)) return;
@@ -3608,6 +3610,7 @@ eoMultiplied:
     call.leave(s3, call.reg(obj) + 0x50);
     call.leave(a1, 0x30);
 textureLoop:
+    // type: s3 hierobject 0x50
     call.leave(v0, call.reg(s2) << 1);
     call.leave64(a1, bozo::mult(ctx->hi, ctx->lo, call.reg(s2), call.reg(a1)));
     call.leave(v0, call.reg(s3) + call.reg(v0));
@@ -3633,6 +3636,7 @@ placeholderLoop:
     call.leave(s0, 0);
     if (call.callGuest(8, kPktAddPlaceHolderTex, kPlaceholderAdded)) return;
 placeholderAdded:
+    // type: s3 hierobject 0x50
     call.leave(v0, call.reg(s2) << 1);
     call.leave(v0, call.reg(s3) + call.reg(v0));
     call.leave(a0, call.read<uint16_t>(call.reg(v0)));
@@ -4381,6 +4385,7 @@ node:
     call.move(a0, s0);
     if (call.callGuest(8, kHierCsUpdateAsm, kNodeUpdated)) return;
 nodeUpdated:
+    // type: s0 HierCsPool
     call.leave(v0, call.reg(s0) + call.reg(s4));
     call.leave64(v1, static_cast<uint64_t>(static_cast<int8_t>(call.read<uint8_t>(call.reg(v0) + 0x9c))));
     if (call.reg64(v1) != call.reg64(s4))

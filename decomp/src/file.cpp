@@ -23,6 +23,7 @@ using tmb::decomp::sdata;
 
 namespace sym = tmb::decomp::symbols;
 using tmb::decomp::Call;
+using tmb::decomp::element;
 using tmb::decomp::records::CdFileSystemEntry;
 using tmb::decomp::records::SceCdlFile;
 
@@ -1393,7 +1394,7 @@ nameChar:
     call.leave(v1, call.read<uint8_t>(call.reg(a1)));
     call.leave(a2, call.reg(a2) + 1);
     call.leave(a1, call.reg(a1) + 1);
-    call.write<uint8_t>(call.reg(a0), call.reg(v1));
+    element<&CdFileSystemEntry::name>(call.reg(a0)) = call.reg(v1);
     call.leave(v0, static_cast<int64_t>(call.reg64(a2)) < static_cast<int64_t>(call.reg64(a3)));
     if (call.reg64(v0) != 0)
     {
@@ -1403,7 +1404,7 @@ nameChar:
 nameDone:
     // type: s3 CdFileSystemEntry
     call.leave(v0, call.reg(s3) + call.reg(a2));
-    call.write<uint8_t>(call.reg(v0), 0);
+    element<&CdFileSystemEntry::name>(call.reg(v0)) = 0;
     call.leave(v0, 2);
     call.leave(v1, as<CdFileSystemEntry>(call.reg(s3))->flags);
     if (call.reg64(v1) != call.reg64(v0))
@@ -1624,7 +1625,7 @@ componentCompared:
     call.leave(a0, as<CdFileSystemEntry>(call.reg(v0))->size);
     as<SceCdlFile>(call.reg(s3))->size = call.reg(a0);
 clearName:
-    call.write<uint8_t>(call.reg(a2), 0);
+    element<&SceCdlFile::date>(call.reg(a2)) = 0;
     call.leave(a1, call.reg(a1) - 0x1);
     call.leave(a2, call.reg(a2) - 0x1);
     if (static_cast<int64_t>(call.reg64(a1)) >= 0)
@@ -1695,7 +1696,7 @@ restCompared:
     call.leave(a0, as<CdFileSystemEntry>(call.reg(v0))->size);
     as<Infile>(call.reg(s3) - 0x4)->fileSize = call.reg(a0);
 clearName2:
-    call.write<uint8_t>(call.reg(a2), 0);
+    element<&SceCdlFile::date>(call.reg(a2)) = 0;
     call.leave(a1, call.reg(a1) - 0x1);
     call.leave(a2, call.reg(a2) - 0x1);
     if (static_cast<int64_t>(call.reg64(a1)) >= 0)

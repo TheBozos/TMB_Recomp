@@ -17,6 +17,7 @@ using tmb::decomp::records::Vehicle;
 using tmb::decomp::sdata;
 #include "tmb/decomp/ps2float.h"
 #include "tmb/decomp/routine.h"
+#include "records/HitResult.h"
 #include "records/TakeHitDat.h"
 #include "records/Driver.h"
 #include "records/Combo.h"
@@ -30,6 +31,8 @@ using tmb::decomp::sdata;
 namespace sym = tmb::decomp::symbols;
 namespace ps2 = tmb::decomp::ps2;
 using tmb::decomp::Call;
+using tmb::decomp::element;
+using tmb::decomp::records::HitResult;
 using tmb::decomp::records::TakeHitDat;
 using tmb::decomp::records::Driver;
 using tmb::decomp::records::TireDat;
@@ -2459,7 +2462,7 @@ L_11a09c:
     call.leave(v0, sdata->game);
     call.leave(v1, 0x140000);
     call.leave(v0, call.reg(v0) + call.reg(v1));
-    call.leave(s4, call.read<uint32_t>(call.reg(v0) + 0x6788));
+    call.leave(s4, as<TheGame>(call.reg(v0) - 0x140000)->drivers[0].attractorPoints);
 L_11a0ac:
     call.leave(s3, call.reg(a0) + 0x1d0);
     if (call.reg64(s4) == 0)
@@ -2495,6 +2498,7 @@ L_11a0f8:
     call.move(a1, s0);
     call.move(a0, sp);
     call.leave(s2, call.reg(v1) + call.reg(v0));
+    // type: s2 AttractPoint
     if (call.callGuest(8, kMathfRotationFromVector, kAfterMathfRotationFromVector))
         return;
 afterMathfRotationFromVector:
@@ -4825,10 +4829,10 @@ puntFailAgain:
         goto clearHits;
     call.leave(v1, call.reg(s0) + 0x100);
 clearAfterFail:
-    call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(call.read<uint8_t>(call.reg(v1) + 0xb40))));
+    call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(as<HitResult>(call.reg(v1) + 0xb10)->hit)));
     if (call.reg64(v0) != 0)
     {
-        call.write<uint8_t>(call.reg(v1) + 0xb40, 0);
+        as<HitResult>(call.reg(v1) + 0xb10)->hit = 0;
         goto nextClearAfterFail;
     }
 nextClearAfterFail:
@@ -4877,10 +4881,10 @@ clearHits:
         goto testsDone;
     call.leave(v1, call.reg(s0) + 0x100);
 clearHit:
-    call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(call.read<uint8_t>(call.reg(v1) + 0xb40))));
+    call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(as<HitResult>(call.reg(v1) + 0xb10)->hit)));
     if (call.reg64(v0) != 0)
     {
-        call.write<uint8_t>(call.reg(v1) + 0xb40, 0);
+        as<HitResult>(call.reg(v1) + 0xb10)->hit = 0;
         goto nextClear;
     }
 nextClear:
@@ -4927,13 +4931,13 @@ gameMode:
     call.leave(s7, 0x40);
     call.leave(s1, call.reg(s0) + 0x3c0);
 ramHit:
-    call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(call.read<uint8_t>(call.reg(s1) + 0xb40))));
+    call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(as<HitResult>(call.reg(s1) + 0xb10)->hit)));
     if (call.reg64(v0) != call.reg64(s3))
     {
         call.leave(s2, call.reg(s2) - 0x1);
         goto nextRamHit;
     }
-    call.leave(v0, call.read<uint16_t>((call.reg(s1) + 0xb3e)));
+    call.leave(v0, as<HitResult>(call.reg(s1) + 0xb10)->surface);
     call.leave(v1, 0x200);
     if (call.reg64(v0) != call.reg64(v1))
     {
@@ -4959,7 +4963,7 @@ hitOffset:
     call.move(a1, sp);
     call.leave(a2, sdata->SEMI_TURBO_RAM_DAMAGE);
     call.leave(a3, as<Vehicle>(call.reg(s0))->ownerId);
-    call.leave(t0, call.read<uint16_t>((call.reg(s1) + 0xb3c)));
+    call.leave(t0, as<HitResult>(call.reg(s1) + 0xb10)->handle);
     if (call.callGuest(8, kDispatchHit, kRamDispatched)) return;
 ramDispatched:
     as<Vehicle>(call.reg(s0))->specialTimer = call.reg(s6);
@@ -4967,7 +4971,7 @@ ramDispatched:
 kind40:
     if (call.reg64(v1) != call.reg64(s7))
     {
-        call.write<uint16_t>(call.reg(s1) + 0xb3e, call.reg(s3));
+        as<HitResult>(call.reg(s1) + 0xb10)->surface = call.reg(s3);
         goto hitCleared;
     }
     call.leave(v0, as<Vehicle>(call.reg(s0))->launcherWeapon);
@@ -4977,9 +4981,9 @@ kind40:
         goto hitDone;
     }
 hitDone:
-    call.write<uint16_t>(call.reg(s1) + 0xb3e, call.reg(s3));
+    as<HitResult>(call.reg(s1) + 0xb10)->surface = call.reg(s3);
 hitCleared:
-    call.write<uint16_t>(call.reg(s1) + 0xb3c, 0);
+    as<HitResult>(call.reg(s1) + 0xb10)->handle = 0;
     call.leave(s2, call.reg(s2) - 0x1);
 nextRamHit:
     call.leave(s1, call.reg(s1) + 0x40);
@@ -6311,7 +6315,7 @@ interactiveHit:
     call.leave(v1, as<Vehicle>(call.reg(s1))->envHitCount);
     as<Vehicle>(call.reg(s1))->envHit = call.reg(a0);
     call.leave(v0, call.reg(s4) + call.reg(s3));
-    call.write<uint32_t>(call.reg(v0), call.reg(a0));
+    element<&Vehicle::pointCounted>(call.reg(v0)) = call.reg(a0);
     call.leave(v1, call.reg(v1) + 1);
     as<Vehicle>(call.reg(s1))->hitThisFrame = call.reg(a0);
     as<Vehicle>(call.reg(s1))->envHitCount = call.reg(v1);
@@ -6343,7 +6347,7 @@ checkHitFlag:
     call.leave(v1, as<Vehicle>(call.reg(s1))->envHitCount);
     call.leave(a0, call.reg(s4) + call.reg(s3));
     as<Vehicle>(call.reg(s1))->envHit = call.reg(v0);
-    call.write<uint32_t>(call.reg(a0), call.reg(v0));
+    element<&Vehicle::pointCounted>(call.reg(a0)) = call.reg(v0);
     call.leave(v1, call.reg(v1) + 1);
     as<Vehicle>(call.reg(s1))->envHitCount = call.reg(v1);
     as<Vehicle>(call.reg(s1))->hitThisFrame = call.reg(v0);
@@ -6402,7 +6406,7 @@ clapperHitDone:
     call.leave(v0, as<Vehicle>(call.reg(s1))->envHitCount);
     as<Vehicle>(call.reg(s1))->envHit = call.reg(v1);
     bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
-    call.write<uint32_t>(call.reg(a0), call.reg(v1));
+    element<&Vehicle::pointCounted>(call.reg(a0)) = call.reg(v1);
     call.leave(v0, call.reg(v0) + 1);
     as<Vehicle>(call.reg(s1))->clapperHit = call.reg(v1);
     as<Vehicle>(call.reg(s1))->envHitCount = call.reg(v0);
@@ -6561,6 +6565,7 @@ slopeTested:
             goto otherFix;
     }
     call.leave(v1, call.reg(v0) + call.reg(s3));
+    // type: v1 Vehicle 0x18ac
     call.leave(v0, 1);
     call.write<uint32_t>(call.reg(v1), call.reg(v0));
     goto done;
@@ -7920,7 +7925,7 @@ copyOrPush:
     call.leave(v1, call.reg(s0) + 0xed0);
 freeSlot:
     call.move(a0, v1);
-    call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(call.read<uint8_t>(call.reg(a0) + 0x30))));
+    call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(as<HitResult>(call.reg(a0))->hit)));
     if (call.reg64(v0) == 0)
     {
         call.leave64(v0, as<Vehicle>(call.reg(s2) - 0x1e80)->steepHitResultQ[0]);
@@ -7935,21 +7940,21 @@ freeSlot:
     }
     call.leave64(v0, as<Vehicle>(call.reg(s2) - 0x1e80)->steepHitResultQ[0]);
 copyResult:
-    call.write<uint64_t>(call.reg(a0), call.reg64(v0));
+    as<HitResult>(call.reg(a0))->pointXY = call.reg64(v0);
     call.leave64(v1, as<Vehicle>(call.reg(s2) - 0x1e80)->steepHitResultQ[1]);
-    call.write<uint64_t>(call.reg(a0) + 8, call.reg64(v1));
+    as<HitResult>(call.reg(a0))->pointZW = call.reg64(v1);
     call.leave64(v0, as<Vehicle>(call.reg(s2) - 0x1e80)->steepHitResultQ[2]);
-    call.write<uint64_t>(call.reg(a0) + 0x10, call.reg64(v0));
+    as<HitResult>(call.reg(a0))->normalXY = call.reg64(v0);
     call.leave64(v1, as<Vehicle>(call.reg(s2) - 0x1e80)->steepHitResultQ[3]);
-    call.write<uint64_t>(call.reg(a0) + 0x18, call.reg64(v1));
+    as<HitResult>(call.reg(a0))->normalZW = call.reg64(v1);
     call.leave64(v0, as<Vehicle>(call.reg(s2) - 0x1e80)->steepHitResultQ[4]);
-    call.write<uint64_t>(call.reg(a0) + 0x20, call.reg64(v0));
+    as<HitResult>(call.reg(a0))->otherCsDepth = call.reg64(v0);
     call.leave64(v1, as<Vehicle>(call.reg(s2) - 0x1e80)->steepHitResultQ[5]);
-    call.write<uint64_t>(call.reg(a0) + 0x28, call.reg64(v1));
+    as<HitResult>(call.reg(a0))->handleSurface = call.reg64(v1);
     call.leave64(v0, as<Vehicle>(call.reg(s2) - 0x1e80)->steepHitResultQ[6]);
-    call.write<uint64_t>(call.reg(a0) + 0x30, call.reg64(v0));
+    as<HitResult>(call.reg(a0))->flags = call.reg64(v0);
     call.leave64(v1, as<Vehicle>(call.reg(s2) - 0x1e80)->steepHitResultQ[7]);
-    call.write<uint64_t>(call.reg(a0) + 0x38, call.reg64(v1));
+    as<HitResult>(call.reg(a0))->tail38 = call.reg64(v1);
     call.write<uint32_t>(call.reg(a1), call.reg(a2));
     call.leave(v0, as<Vehicle>(call.reg(s0))->envHitCount);
     call.leave(v1, as<Vehicle>(call.reg(s0))->testPointCount);
@@ -8476,6 +8481,7 @@ secondTire:
     call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(s4), call.reg(v1)));
     call.leave(v0, call.reg(v0) + 0x1a90);
     call.leave(v0, call.reg(s0) + call.reg(v0));
+    // type: v0 Tire
     f[1] = call.read<uint32_t>(call.reg(v0) + 0x60);
     f[0] = call.read<uint32_t>(call.reg(v0) + 0x74);
     f[3] = bozo::fsub(ctx, f[0], f[1]);
@@ -9161,7 +9167,7 @@ TMB_ROUTINE(0x115f30, "collisSetupHitPoints__7Vehicleb", calls, none)
     call.leave(s2, 3);
     call.leave(v0, call.reg(s0) + 0x78b);
 setResetFlags:
-    call.write<uint8_t>(call.reg(v0), call.reg(v1));
+    element<&Vehicle::pointActive>(call.reg(v0)) = call.reg(v1);
     call.leave(s2, call.reg(s2) - 0x1);
     call.leave(v0, call.reg(v0) - 0x1);
     if (static_cast<int64_t>(call.reg64(s2)) >= 0)
@@ -9880,7 +9886,7 @@ clearLowFlags:
 setBodyFlags:
     call.leave(v1, call.reg(a0) + call.reg(s2));
     call.leave(s2, call.reg(s2) + 1);
-    call.write<uint8_t>(call.reg(v1), call.reg(a1));
+    element<&Vehicle::pointActive>(call.reg(v1)) = call.reg(a1);
     call.leave(v0, static_cast<int64_t>(call.reg64(s2)) < 50);
     if (call.reg64(v0) != 0)
     {
@@ -10281,7 +10287,7 @@ noLowerPoints:
 setLowerFlags:
     call.leave(v1, call.reg(a0) + call.reg(s2));
     call.leave(s2, call.reg(s2) + 1);
-    call.write<uint8_t>(call.reg(v1), call.reg(a1));
+    element<&Vehicle::pointActive>(call.reg(v1)) = call.reg(a1);
     call.leave(v0, static_cast<int64_t>(call.reg64(s2)) < 50);
     if (call.reg64(v0) != 0)
     {
@@ -10804,6 +10810,7 @@ TMB_ROUTINE(0x117d48, "collisCheckHdResults__7Vehicle", calls, none)
     call.leave(v1, as<Vehicle>(call.reg(s1))->extraPointCount);
     call.leave(s2, 3);
     call.leave(v0, call.reg(s1) + 0x1e40);
+    // type: v0 Tire 0xe0
 clearSpecial:
     call.write<uint32_t>(call.reg(v0), 0);
     call.leave(s2, call.reg(s2) - 0x1);
@@ -10935,7 +10942,7 @@ bodyPoints:
     call.leave(s6, 1);
     call.leave(s3, call.reg(s1) + 0x18e8);
 bodyPoint:
-    call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(call.read<uint8_t>(call.reg(s0)))));
+    call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(as<HitResult>(call.reg(s0) - 0x30)->hit)));
     {
         const bool c = call.reg64(v0) == 0;
         call.leave(v0, call.reg(s5) + call.reg(s2));
@@ -11047,10 +11054,10 @@ allPoints:
     call.leave(a0, call.reg(s1) + 0xc10);
 anyPoint:
     call.move(s0, a0);
-    call.leave(v0, call.read<uint16_t>((call.reg(s0) + 0x2e)));
+    call.leave(v0, as<HitResult>(call.reg(s0))->surface);
     if (call.reg64(v0) == call.reg64(s3))
     {
-        call.write<uint8_t>(call.reg(s0) + 0x30, 0);
+        as<HitResult>(call.reg(s0))->hit = 0;
         goto anyBody;
     }
 anyBody:

@@ -1130,7 +1130,7 @@ groundRotation:
     call.write<uint32_t>(call.sp() + 0x40, f[0]);
     if (call.callGuest(8, kBoundFAngle, kGroundBounded)) return;
 groundBounded:
-    f[1] = call.read<uint32_t>(call.reg(s1) + 0x60);
+    f[1] = as<HierCsPool>(call.reg(s1))->pitch;
     f[0] = call.read<uint32_t>(call.sp() + 0x40);
     bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
     call.leave(s0, call.reg(s1) + 0x60);
@@ -1141,9 +1141,9 @@ groundBounded:
     call.move(a0, s0);
     f[1] = bozo::fsub(ctx, f[1], f[0]);
     as<BurnMan>(call.reg(s2))->tipSpeed = f[1];
-    f[0] = call.read<uint32_t>(call.reg(s1) + 0x60);
+    f[0] = as<HierCsPool>(call.reg(s1))->pitch;
     f[0] = bozo::fadd(ctx, f[0], f[1]);
-    call.write<uint32_t>(call.reg(s1) + 0x60, f[0]);
+    as<HierCsPool>(call.reg(s1))->pitch = f[0];
     if (call.callGuest(8, kBoundFAngle, kPitchBounded)) return;
 pitchBounded:
     call.move(a0, s4);
@@ -1162,7 +1162,7 @@ landed:
     }
     as<BurnMan>(call.reg(s2))->fields = call.reg(v0);
 lift:
-    f[12] = call.read<uint32_t>(call.reg(s1) + 0x60);
+    f[12] = as<HierCsPool>(call.reg(s1))->pitch;
     if (call.callGuest(8, kSinf, kSine)) return;
 sine:
     f[0] = f[0] & 0x7FFFFFFFu;

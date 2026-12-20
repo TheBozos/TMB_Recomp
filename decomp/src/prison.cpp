@@ -5,6 +5,7 @@
 using tmb::decomp::sdata;
 #include "tmb/decomp/ps2float.h"
 #include "tmb/decomp/routine.h"
+#include "records/AttractGroup.h"
 #include "records/Vehicle.h"
 #include "records/TheGame.h"
 #include "records/PrisonLevelSound.h"
@@ -18,6 +19,8 @@ using tmb::decomp::sdata;
 namespace sym = tmb::decomp::symbols;
 namespace ps2 = tmb::decomp::ps2;
 using tmb::decomp::Call;
+using tmb::decomp::element;
+using tmb::decomp::records::AttractGroup;
 using tmb::decomp::records::Vehicle;
 using tmb::decomp::records::TheGame;
 using tmb::decomp::records::PrisonLevelSound;
@@ -2039,6 +2042,7 @@ handle10:
     if (call.reg64(v0) == 0)
     {
         call.leave(s0, call.reg(s1) + 0x80);
+        // type: s0 Prison 0x80
         goto setUpSix;
     }
     call.leave(at, 0x3f800000); // 1.0f
@@ -2047,6 +2051,7 @@ handle10:
     if (call.callGuest(8, kAnimationSetToFrame, kFrame10)) return;
 frame10:
     call.leave(s0, call.reg(s1) + 0x80);
+    // type: s0 Prison 0x80
 setUpSix:
     call.leave(s3, 0);
     call.leave(s4, call.reg(s1) + 0xc8);
@@ -2654,7 +2659,7 @@ node30:
     call.leave(v0, call.reg(a0) + call.reg(t1));
     call.write<uint16_t>(call.reg(v1), call.reg(t0));
     call.leave(t1, call.reg(t1) + 1);
-    call.write<uint8_t>(call.reg(v0), call.reg(a2));
+    as<AttractGroup>(call.reg(v0) - 0xb0)->pathNextGroup[0] = std::bit_cast<int8_t>(static_cast<uint8_t>(call.reg(a2)));
     call.leave(v1, call.reg(v1) + 2);
     call.leave(v0, static_cast<int64_t>(call.reg64(t1)) < 36);
     if (call.reg64(v0) != 0)
@@ -2673,7 +2678,7 @@ node31:
     call.leave(v0, call.reg(a0) + call.reg(t1));
     call.write<uint16_t>(call.reg(v1), call.reg(a2));
     call.leave(t1, call.reg(t1) + 1);
-    call.write<uint8_t>(call.reg(v0), call.reg(a1));
+    as<AttractGroup>(call.reg(v0) - 0xb0)->pathNextGroup[0] = std::bit_cast<int8_t>(static_cast<uint8_t>(call.reg(a1)));
     call.leave(v1, call.reg(v1) + 2);
     call.leave(v0, static_cast<int64_t>(call.reg64(t1)) < 36);
     if (call.reg64(v0) != 0)
@@ -2750,7 +2755,7 @@ node34:
     call.leave(v0, call.reg(a1) + call.reg(t1));
     call.write<uint16_t>(call.reg(a0), call.reg(t5));
     call.leave(t1, call.reg(t1) + 1);
-    call.write<uint8_t>(call.reg(v0), call.reg(t4));
+    as<AttractGroup>(call.reg(v0) - 0xb0)->pathNextGroup[0] = std::bit_cast<int8_t>(static_cast<uint8_t>(call.reg(t4)));
     call.leave(a0, call.reg(a0) + 2);
     call.leave(v0, static_cast<int64_t>(call.reg64(t1)) < 50);
     if (call.reg64(v0) != 0)
@@ -2788,7 +2793,7 @@ node35:
     call.leave(v0, call.reg(a1) + call.reg(t1));
     call.write<uint16_t>(call.reg(a0), call.reg(a3));
     call.leave(t1, call.reg(t1) + 1);
-    call.write<uint8_t>(call.reg(v0), call.reg(a2));
+    as<AttractGroup>(call.reg(v0) - 0xb0)->pathNextGroup[0] = std::bit_cast<int8_t>(static_cast<uint8_t>(call.reg(a2)));
     call.leave(a0, call.reg(a0) + 2);
     call.leave(v0, static_cast<int64_t>(call.reg64(t1)) < 50);
     if (call.reg64(v0) != 0)
@@ -2818,7 +2823,7 @@ node43:
     call.leave(v0, call.reg(a1) + call.reg(t1));
     call.write<uint16_t>(call.reg(v1), call.reg(a2));
     call.leave(t1, call.reg(t1) + 1);
-    call.write<uint8_t>(call.reg(v0), call.reg(a0));
+    as<AttractGroup>(call.reg(v0) - 0xb0)->pathNextGroup[0] = std::bit_cast<int8_t>(static_cast<uint8_t>(call.reg(a0)));
     call.leave(v1, call.reg(v1) + 2);
     call.leave(v0, static_cast<int64_t>(call.reg64(t1)) < 36);
     if (call.reg64(v0) != 0)
@@ -2837,7 +2842,7 @@ node44:
     call.leave(v0, call.reg(a0) + call.reg(t1));
     call.write<uint16_t>(call.reg(v1), call.reg(a2));
     call.leave(t1, call.reg(t1) + 1);
-    call.write<uint8_t>(call.reg(v0), call.reg(a1));
+    as<AttractGroup>(call.reg(v0) - 0xb0)->pathNextGroup[0] = std::bit_cast<int8_t>(static_cast<uint8_t>(call.reg(a1)));
     call.leave(v1, call.reg(v1) + 2);
     call.leave(v0, static_cast<int64_t>(call.reg64(t1)) < 36);
     if (call.reg64(v0) != 0)
@@ -3197,7 +3202,7 @@ jolt:
     }
     call.leave(v0, call.reg(s2) + call.reg(s1));
     call.leave(a1, 1);
-    call.leave(s0, call.read<uint32_t>(call.reg(v0)));
+    call.leave(s0, element<&ElectrocutionPeds::peds>(call.reg(v0)));
     call.leave(s0, call.reg(s0) + 0x7c);
     call.move(a0, s0);
     if (call.callGuest(8, kAnimationStart, kJoltStarted)) return;

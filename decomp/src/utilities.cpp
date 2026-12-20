@@ -466,6 +466,7 @@ current:
     call.leave(v1, call.reg(a3) << 2);
     call.leave64(a1, bozo::mult(ctx->hi, ctx->lo, call.reg(t0), call.reg(a1)));
     call.leave(a2, call.reg(a2) - 0x7808); // partWeight
+    // type: a2 GameBss 0x24c7f8
     if (call.reg64(t1) == 0)
     {
         ctx->pc = 0x1fc9a0;

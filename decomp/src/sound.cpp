@@ -51,6 +51,7 @@ using tmb::decomp::records::Vehicle;
 #include "smalldata.h"
 using tmb::decomp::sdata;
 #include "tmb/decomp/routine.h"
+#include "records/MenuEntryRow.h"
 #include "records/GameData.h"
 #include "records/WreckingBallSound.h"
 #include "records/WeaponSound.h"
@@ -87,6 +88,8 @@ using tmb::decomp::sdata;
 
 namespace sym = tmb::decomp::symbols;
 using tmb::decomp::Call;
+using tmb::decomp::element;
+using tmb::decomp::records::MenuEntryRow;
 using tmb::decomp::records::GameData;
 using tmb::decomp::records::WreckingBallSound;
 using tmb::decomp::records::WeaponSound;
@@ -21040,35 +21043,35 @@ interactiveChecked:
     call.leave(a1, 0x1e0);
     call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(v1), call.reg(v0)));
     call.leave(a0, call.reg(a0) + call.reg(v1));
-    call.leave(v0, call.read<uint32_t>(call.reg(a0) + 0x20a8));
+    call.leave(v0, as<Vehicle>(call.reg(a0))->vehicleKind);
     if (call.reg64(v0) != call.reg64(a1))
     {
-        call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(call.read<uint8_t>(call.reg(a0) + 0x484))));
+        call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(std::bit_cast<uint8_t>(as<Vehicle>(call.reg(a0))->shieldUp))));
         goto checkFlag484;
     }
-    call.leave(v0, call.read<uint32_t>(call.reg(a0) + 0x3f8));
+    call.leave(v0, as<Vehicle>(call.reg(a0))->minionShieldStrength[0]);
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0x80));
     if (static_cast<int64_t>(call.reg64(v0)) > 0)
         goto restoreS6;
-    call.leave(v0, call.read<uint32_t>(call.reg(a0) + 0x3fc));
+    call.leave(v0, as<Vehicle>(call.reg(a0))->minionShieldStrength[1]);
     if (static_cast<int64_t>(call.reg64(v0)) > 0)
     {
         call.leave64(s6, call.read<uint64_t>(call.sp() + 0x70));
         goto restore;
     }
-    call.leave(v0, call.read<uint32_t>(call.reg(a0) + 0x400));
+    call.leave(v0, as<Vehicle>(call.reg(a0))->minionShieldStrength[2]);
     if (static_cast<int64_t>(call.reg64(v0)) > 0)
     {
         call.leave64(s6, call.read<uint64_t>(call.sp() + 0x70));
         goto restore;
     }
-    call.leave(v0, call.read<uint32_t>(call.reg(a0) + 0x404));
+    call.leave(v0, as<Vehicle>(call.reg(a0))->minionShieldStrength[3]);
     if (static_cast<int64_t>(call.reg64(v0)) > 0)
     {
         call.leave64(s6, call.read<uint64_t>(call.sp() + 0x70));
         goto restore;
     }
-    call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(call.read<uint8_t>(call.reg(a0) + 0x484))));
+    call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(std::bit_cast<uint8_t>(as<Vehicle>(call.reg(a0))->shieldUp))));
 checkFlag484:
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0x80));
     if (call.reg64(v0) != 0)
@@ -24363,7 +24366,7 @@ revealFrame:
 revealMixed:
     call.leave(v0, sdata->game);
     call.leave(v0, call.reg(v0) + call.reg(s3));
-    call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x3db0));
+    call.leave(v1, as<TheGame>(call.reg(v0) - 0x1b0000)->level);
     call.leave(v0, 0x118);
     if (call.reg64(v1) != call.reg64(s2))
         goto revealMode0Cue;
@@ -26445,7 +26448,7 @@ room2:
     }
     call.leave(v0, 0x150000);
     call.leave(v0, call.reg(t2) + call.reg(v0));
-    call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x4b0));
+    call.leave(v1, as<TheGame>(call.reg(v0) - 0x150000)->camera[0].viewCount);
     call.leave(a2, 0);
     if (static_cast<int64_t>(call.reg64(v1)) <= 0)
         goto marked;
@@ -26469,7 +26472,7 @@ markRoom2:
 nextRoom2:
     call.leave(a2, call.reg(a2) + 1);
     call.leave(v1, call.reg(t2) + call.reg(v1));
-    call.leave(v0, call.read<uint32_t>(call.reg(v1) + 0x4b0));
+    call.leave(v0, as<TheGame>(call.reg(v1) - 0x150000)->camera[0].viewCount);
     call.leave(v0, static_cast<int64_t>(call.reg64(a2)) < static_cast<int64_t>(call.reg64(v0)));
     {
         const bool c = call.reg64(v0) != 0;
@@ -26491,7 +26494,7 @@ room3:
     }
     call.leave(v0, 0x150000);
     call.leave(v0, call.reg(t2) + call.reg(v0));
-    call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x4b0));
+    call.leave(v1, as<TheGame>(call.reg(v0) - 0x150000)->camera[0].viewCount);
     call.leave(a2, 0);
     if (static_cast<int64_t>(call.reg64(v1)) <= 0)
         goto marked;
@@ -26515,7 +26518,7 @@ markRoom3:
 nextRoom3:
     call.leave(a2, call.reg(a2) + 1);
     call.leave(v1, call.reg(t2) + call.reg(v1));
-    call.leave(v0, call.read<uint32_t>(call.reg(v1) + 0x4b0));
+    call.leave(v0, as<TheGame>(call.reg(v1) - 0x150000)->camera[0].viewCount);
     call.leave(v0, static_cast<int64_t>(call.reg64(a2)) < static_cast<int64_t>(call.reg64(v0)));
     {
         const bool c = call.reg64(v0) != 0;
@@ -26536,7 +26539,7 @@ room4:
             goto pan;
     }
     call.leave(v0, call.reg(t2) + call.reg(v0));
-    call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x4b0));
+    call.leave(v1, as<TheGame>(call.reg(v0) - 0x150000)->camera[0].viewCount);
     call.leave(a2, 0);
     if (static_cast<int64_t>(call.reg64(v1)) <= 0)
         goto marked;
@@ -26560,7 +26563,7 @@ markRoom4:
 nextRoom4:
     call.leave(a2, call.reg(a2) + 1);
     call.leave(v1, call.reg(t2) + call.reg(v1));
-    call.leave(v0, call.read<uint32_t>(call.reg(v1) + 0x4b0));
+    call.leave(v0, as<TheGame>(call.reg(v1) - 0x150000)->camera[0].viewCount);
     call.leave(v0, static_cast<int64_t>(call.reg64(a2)) < static_cast<int64_t>(call.reg64(v0)));
     {
         const bool c = call.reg64(v0) != 0;
@@ -29752,7 +29755,7 @@ notLevel3:
 level0Flags:
     call.leave(v0, 0x150000);
     call.leave(v0, call.reg(t2) + call.reg(v0));
-    call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x4b0));
+    call.leave(v1, as<TheGame>(call.reg(v0) - 0x150000)->camera[0].viewCount);
     call.leave(a1, 0);
     if (static_cast<int64_t>(call.reg64(v1)) <= 0)
         goto mix;
@@ -29774,7 +29777,7 @@ next0:
     call.leave(v1, 0x150000);
     call.leave(a1, call.reg(a1) + 1);
     call.leave(v1, call.reg(t2) + call.reg(v1));
-    call.leave(v0, call.read<uint32_t>(call.reg(v1) + 0x4b0));
+    call.leave(v0, as<TheGame>(call.reg(v1) - 0x150000)->camera[0].viewCount);
     call.leave(v0, static_cast<int64_t>(call.reg64(a1)) < static_cast<int64_t>(call.reg64(v0)));
     call.leave(v1, call.reg(a3) + 0x6170);
     if (call.reg64(v0) != 0)
@@ -33387,7 +33390,7 @@ vehicleCount:
 vehicleLoop:
     call.leave(v1, 0x100);
     call.leave(v0, call.reg(s4) + call.reg(v0));
-    call.leave(a0, call.read<uint32_t>(call.reg(v0)));
+    call.leave(a0, element<&SoundManager::vehicleBankIds>(call.reg(v0)));
     call.leave(v0, static_cast<int64_t>(call.reg64(a0)) < 257);
     if (call.reg64(a0) == call.reg64(v1))
         goto vehicleTow;
@@ -33853,7 +33856,7 @@ weapons:
 weaponLoop:
     call.leave(v1, 0x100);
     call.leave(v0, call.reg(s3) + call.reg(v0));
-    call.leave(a0, call.read<uint32_t>(call.reg(v0)));
+    call.leave(a0, element<&SoundManager::aiWeaponBankIds>(call.reg(v0)));
     call.leave(v0, static_cast<int64_t>(call.reg64(a0)) < 257);
     if (call.reg64(a0) == call.reg64(v1))
         goto weaponTow;
@@ -40226,7 +40229,7 @@ mark0Next:
     call.leave(v1, 0x150000);
     call.leave(a1, call.reg(a1) + 1);
     call.leave(v1, call.reg(a3) + call.reg(v1));
-    call.leave(v0, call.read<uint32_t>(call.reg(v1) + 0x4b0));
+    call.leave(v0, as<TheGame>(call.reg(v1) - 0x150000)->camera[0].viewCount);
     call.leave(v0, static_cast<int64_t>(call.reg64(a1)) < static_cast<int64_t>(call.reg64(v0)));
     call.leave(v1, call.reg(t1) + 0x6170);
     if (call.reg64(v0) != 0)
@@ -41921,7 +41924,7 @@ interactiveLevel:
         if (c)
             goto battleMusic;
     }
-    call.leave(v1, call.read<uint32_t>(call.reg(a1) + 0x2360));
+    call.leave(v1, as<MenuEntryRow>(call.reg(a1) + 0x2350)->item[0].positionX);
     call.leave(v0, 2);
     if (call.reg64(v1) != call.reg64(v0))
         goto battleMusic;
@@ -43183,7 +43186,7 @@ vehicleLoop:
     call.leave(s0, call.reg(s4) << 2);
     call.leave(v0, call.reg(v0) + call.reg(s0));
     call.move(a0, s3);
-    call.leave(a1, call.read<uint32_t>(call.reg(v0) + 0x1db4));
+    call.leave(a1, element<&ShellInfo::aiCar>(call.reg(v0) + 0x1db4));
     if (call.callGuest(8, kLoadVehicleAndSpWeaponSoundBank, kVehicleLoaded)) return;
 vehicleLoaded:
     {
@@ -43199,7 +43202,7 @@ vehicleLoaded:
     f[12] = call.reg(at);
     call.leave(v0, call.reg(v0) + call.reg(s0));
     call.leave(a0, call.reg(a0) + 1);
-    call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x1db4));
+    call.leave(v1, element<&ShellInfo::aiCar>(call.reg(v0) + 0x1db4));
     call.write<uint32_t>(call.reg(s2), call.reg(v1));
     call.leave(v0, as<SoundManager>(call.reg(s3))->vehicleBankCount);
     call.leave(v0, call.reg(v0) + 1);
@@ -43240,7 +43243,7 @@ vehicleMode7Loop:
     call.leave(s0, call.reg(s2) << 2);
     call.leave(v0, call.reg(v0) + call.reg(s0));
     call.move(a0, s3);
-    call.leave(a1, call.read<uint32_t>(call.reg(v0) + 0x1db4));
+    call.leave(a1, element<&ShellInfo::aiCar>(call.reg(v0) + 0x1db4));
     if (call.callGuest(8, kLoadVehicleAndSpWeaponSoundBank, kVehicleMode7Loaded)) return;
 vehicleMode7Loaded:
     {
@@ -43256,7 +43259,7 @@ vehicleMode7Loaded:
     f[12] = call.reg(at);
     call.leave(v0, call.reg(v0) + call.reg(s0));
     call.leave(a0, call.reg(a0) + 1);
-    call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x1db4));
+    call.leave(v1, element<&ShellInfo::aiCar>(call.reg(v0) + 0x1db4));
     call.write<uint32_t>(call.reg(s4), call.reg(v1));
     call.leave(v0, as<SoundManager>(call.reg(s3))->vehicleBankCount);
     call.leave(v0, call.reg(v0) + 1);

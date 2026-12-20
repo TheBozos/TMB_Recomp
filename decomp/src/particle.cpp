@@ -43,6 +43,7 @@ using tmb::decomp::sdata;
 namespace sym = tmb::decomp::symbols;
 namespace ps2 = tmb::decomp::ps2;
 using tmb::decomp::Call;
+using tmb::decomp::element;
 using tmb::decomp::records::Matrix4;
 using tmb::decomp::records::LensFlare;
 using tmb::decomp::records::FxParticleAge;
@@ -3119,6 +3120,7 @@ TMB_ROUTINE(0x1e7278, "particleInitForReplay__Fv", calls, none)
         if (from == kNodeLoop)
         {
             call.leave(v0, call.reg(s2) << 2);
+            // type: v1 GameBss 0x247280
             call.leave(s1, call.reg(v0) + call.reg(v1));
             call.leave(s0, call.read<uint32_t>(call.reg(s1)));
             // type: s0 HierParticleEmitter
@@ -4322,7 +4324,7 @@ byteRandom:
     sdata->seed = call.reg64(v0);
     call.leave64(v1, call.reg64(v1) & 0x3ull);
     call.leave64(v1, call.reg64(v1) & 0xffull);
-    call.write<uint8_t>(call.reg(s0), call.reg(v1));
+    element<&Fx::randomBits>(call.reg(s0)) = call.reg(v1);
     call.leave(v0, as<Fx>(call.reg(s4))->count);
     call.leave(v0, static_cast<int64_t>(call.reg64(s3)) < static_cast<int64_t>(call.reg64(v0)));
     call.leave(s2, call.reg(s2) + 0x10);
@@ -7345,6 +7347,7 @@ maskRandom:
     sdata->seed = call.reg64(v0);
     call.leave(v0, call.read<uint32_t>(call.sp() + 0x50));
     call.leave64(v1, call.reg64(v1) & 0xffull);
+    // type: a2 Fx 0x2b40
     call.leave(a0, call.reg(a2) + call.reg(s6));
     call.leave(s4, call.reg(s4) + 0x10);
     call.leave64(v1, call.reg64(v0) & call.reg64(v1));
@@ -9252,6 +9255,7 @@ arcData:
     call.write<uint32_t>(call.reg(t7) + 0x14, f[2]);
     f[1] = bozo::fmul(ctx, f[1], f[0]);
     call.leave(v0, as<Fx>(call.reg(t8))->drawMatrix);
+    // type: v0 Matrix4
     call.leave(a2, as<Fx>(call.reg(t8))->drawPosition);
     f[1] = bozo::fmul(ctx, f[1], f[2]);
     f[1] = bozo::fdiv(ctx, f[1], f[3]);
@@ -10033,7 +10037,7 @@ texture:
     call.move(a2, s4);
     call.leave(v0, call.reg(v1) + call.reg(v0));
     call.leave(a1, as<Fx>(call.reg(v1))->texList);
-    call.leave(a0, call.read<uint16_t>((call.reg(v0) + 0x2c40)));
+    call.leave(a0, element<&Fx::frameTexIds>(call.reg(v0) + 0x2c40));
     call.leave(s0, call.reg(s0) + 1);
     call.leave(a1, call.reg(a1) + call.reg(a3));
     if (call.callGuest(8, kTexmParticleTexture, kNextTexture)) return;
@@ -10232,7 +10236,7 @@ TMB_ROUTINE(0x1e12d8, "texSpritePacketBuild__FP13_ParticleType", calls, none)
     call.leave(v0, call.reg(v0) << 3);
     call.leave(s4, call.reg(v0) + call.reg(v1));
 clearFlag:
-    call.write<uint16_t>(call.reg(a0), 0);
+    element<&Fx::frameTexIds>(call.reg(a0)) = 0;
     call.leave(s5, call.reg(s5) - 0x1);
     call.leave(a0, call.reg(a0) - 0x2);
     if (static_cast<int64_t>(call.reg64(s5)) >= 0)
@@ -10269,7 +10273,7 @@ notRandom:
     if (call.reg64(v0) == 0)
         goto byAge;
     call.leave(v1, as<Fx>(call.reg(s3))->frameMaskByte);
-    call.leave(v0, call.read<uint8_t>((call.reg(a0) + 0x2b40)));
+    call.leave(v0, element<&Fx::randomBits>(call.reg(a0) + 0x2b40));
     call.leave(v0, call.reg(v0) >> 2);
     call.leave64(v1, call.reg64(v1) & call.reg64(v0));
     call.write<uint8_t>(call.reg(s1), call.reg(v1));
@@ -10302,7 +10306,7 @@ markFrame:
     call.leave(v0, call.reg(v0) << 1);
     call.leave(v1, static_cast<int64_t>(call.reg64(s5)) < static_cast<int64_t>(call.reg64(s6)));
     call.leave(v0, call.reg(s7) + call.reg(v0));
-    call.write<uint16_t>(call.reg(v0), call.reg(a0));
+    element<&Fx::frameTexIds>(call.reg(v0)) = call.reg(a0);
     if (call.reg64(v1) != 0)
     {
         if (call.checkpoint(32, kFrame)) return;
@@ -10857,6 +10861,7 @@ scale:
     call.leave(colorCount, call.read<uint32_t>(call.reg(type) + 0x2d68));
     call.leave(a1, call.reg(a3) + 0x40);
     call.move(a2, t4);
+    // type: a2 Matrix4
     call.leave(t0, 2);
 matrixLoop:
     f[0] = call.read<uint32_t>(call.reg(a2));
@@ -11705,6 +11710,7 @@ TMB_ROUTINE(0x1e1d98, "stripePacketInit__FP13_ParticleType", calls, none)
     call.leave(v1, sdata->colorSequenceMap);
     call.leave(v0, call.reg(v0) << 2);
     call.leave(v0, call.reg(v0) + call.reg(v1));
+    // type: v0 ParticleColor
     call.leave(v1, call.read<uint32_t>(call.reg(v0)));
     goto oneColor;
 defaultColor:
@@ -13168,7 +13174,7 @@ queue:
 texture:
     // type: s1 Fx
     call.leave(a0, call.reg(s5) + call.reg(v0));
-    call.leave(v1, call.read<uint16_t>(call.reg(a0)));
+    call.leave(v1, element<&Fx::frameTexIds>(call.reg(a0)));
     call.move(a2, s2);
     if (call.reg64(v1) == 0)
         goto nextTexture;

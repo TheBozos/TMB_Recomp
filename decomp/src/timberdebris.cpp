@@ -474,7 +474,7 @@ nextPiece:
     call.leave(s0, call.reg(s0) + 0x110);
     if (call.reg64(v1) == 0)
         goto reuseFirst;
-    call.leave(v0, call.read<uint32_t>(call.reg(s0)));
+    call.leave(v0, as<TimberDebris>(call.reg(s0))->state);
     if (call.reg64(v0) != 0)
     {
         call.leave(v1, call.reg(v1) - 0x1);

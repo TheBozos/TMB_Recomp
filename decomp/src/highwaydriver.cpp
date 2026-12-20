@@ -13,6 +13,7 @@
 namespace sym = tmb::decomp::symbols;
 namespace ps2 = tmb::decomp::ps2;
 using tmb::decomp::Call;
+using tmb::decomp::element;
 using tmb::decomp::records::HierCsPool;
 using tmb::decomp::records::Waypoint;
 using tmb::decomp::records::HighwayDriver;
@@ -892,7 +893,7 @@ nextExit:
             goto byState;
     }
     call.leave(v0, call.reg(a3) + call.reg(v0));
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x244c));
+    call.leave(a0, element<&Highway::roadblocks>(call.reg(v0) + 0x244c));
     call.leave(v1, static_cast<int64_t>(call.reg64(a1)) < static_cast<int64_t>(call.reg64(a0)));
     call.leave(v0, call.reg(a0) - 0x2);
     if (call.reg64(v1) == 0)
@@ -1514,6 +1515,7 @@ scan:
     call.leave(v0, call.reg(a1) + call.reg(s3));
     call.leave(v0, call.reg(v0) << 4);
     call.leave(s3, call.reg(v1) + call.reg(v0));
+    // type: s3 Waypoint
     if (call.reg64(s2) == 0)
         goto nobody;
 waypoint:
@@ -1968,8 +1970,8 @@ lane:
     call.leave(v0, call.reg(t4) + call.reg(a0));
     call.leave(v0, call.reg(v0) << 4);
     call.leave(v0, call.reg(a3) + call.reg(v0));
-    f[1] = call.read<uint32_t>(call.reg(v0));
-    f[0] = call.read<uint32_t>(call.reg(v0) + 4);
+    f[1] = as<Waypoint>(call.reg(v0))->x;
+    f[0] = as<Waypoint>(call.reg(v0))->y;
     f[1] = bozo::fsub(ctx, f[1], f[2]);
     f[0] = bozo::fsub(ctx, f[0], f[3]);
     f[1] = bozo::fmul(ctx, f[1], f[1]);

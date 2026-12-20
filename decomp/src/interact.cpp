@@ -99,6 +99,7 @@ TMB_ROUTINE(0x142d88, "GetInteractive__12Interactivesi", leaf, none)
     {
         v0 = 2, a0 = 4, a1 = 5
     };
+    // type: a0 GameData 0x1f1a20
     call.leave(a1, call.reg(a1) << 2);
     call.leave(a0, call.reg(a0) + call.reg(a1));
     call.leave(v0, call.read<uint32_t>(call.reg(a0)));
@@ -193,6 +194,7 @@ afterIsInteractiveAVehicle1:
     call.leave(a0, 0x3e8);
     call.leave64(v0, call.reg64(v0) | 0x560ull);
     call.leave(v0, call.reg(a1) + call.reg(v0));
+    // type: v0 TheGame 0x150560
     call.leave(v1, call.read<uint32_t>(call.reg(v0) + 8));
     call.leave64(v1, call.reg64(v1) ^ 0x1ull);
     if (call.reg64(v1) == 0)
@@ -307,7 +309,7 @@ afterIsInteractiveAVehicle3:
     call.leave(a1, 1);
     call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(a0), call.reg(v1)));
     call.leave(v0, call.reg(v0) + call.reg(a0));
-    call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x580));
+    call.leave(v1, as<Vehicle>(call.reg(v0))->state);
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0x70));
     if (call.reg64(v1) != call.reg64(a1))
         goto done;
@@ -333,7 +335,7 @@ afterIsInteractiveAVehicle4:
     call.leave(a1, 1);
     call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(a0), call.reg(v1)));
     call.leave(v0, call.reg(v0) + call.reg(a0));
-    call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x580));
+    call.leave(v1, as<Vehicle>(call.reg(v0))->state);
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0x70));
     if (call.reg64(v1) != call.reg64(a1))
         goto done;
@@ -359,7 +361,7 @@ afterIsInteractiveAVehicle5:
     call.leave(a1, 1);
     call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(a0), call.reg(v1)));
     call.leave(v0, call.reg(v0) + call.reg(a0));
-    call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x580));
+    call.leave(v1, as<Vehicle>(call.reg(v0))->state);
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0x70));
     if (call.reg64(v1) != call.reg64(a1))
         goto done;
@@ -394,7 +396,7 @@ afterIsInteractiveAVehicle6:
     call.leave(a1, 1);
     call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(a0), call.reg(v1)));
     call.leave(v0, call.reg(v0) + call.reg(a0));
-    call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x580));
+    call.leave(v1, as<Vehicle>(call.reg(v0))->state);
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0x70));
     if (call.reg64(v1) != call.reg64(a1))
         goto done;

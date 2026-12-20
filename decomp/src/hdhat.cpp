@@ -1553,6 +1553,7 @@ switchNode:
     call.leave(v0, as<hierswitch>(call.reg(s0))->selected);
     call.leave(v0, call.reg(v0) << 2);
     call.leave(v0, call.reg(s0) + call.reg(v0));
+    // type: v0 hierswitch
     call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0xc));
     call.write<uint32_t>(call.sp() + 0x10, call.reg(v1));
     if (call.checkpoint(32, kChild)) return;
@@ -1563,6 +1564,7 @@ switchRecordNode:
     call.leave(v1, 0x14);
     call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(v0), call.reg(v1)));
     call.leave(v0, call.reg(a0) + call.reg(s0));
+    // type: v0 HierTableSwitch
     call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0xc));
     call.write<uint32_t>(call.sp() + 0x10, call.reg(a0));
     if (call.checkpoint(32, kChild)) return;
@@ -2045,6 +2047,7 @@ dirtyChecked:
 weightValue:
     call.leave(v0, call.reg(a0) << 2);
     call.leave(v0, call.reg(v0) + call.reg(v1));
+    // type: v0 AnimChannelArray
     f[1] = call.read<uint32_t>(call.reg(v0));
 checkWeight:
     f[0] = 0;
@@ -2072,6 +2075,7 @@ checkWeight:
     }
     call.leave(v0, as<animCharInstance>(call.reg(s0) - 0x4)->channelValues);
     call.leave(v1, call.reg(v1) + call.reg(v0));
+    // type: v1 AnimChannelArray
     f[0] = call.read<uint32_t>(call.reg(v1));
     as<animtransform>(call.reg(s1))->angle0 = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
 rotationY:
@@ -2108,6 +2112,7 @@ translationX:
     call.leave(v0, as<animCharInstance>(call.reg(s0) - 0x4)->channelValues);
     call.leave(v1, call.reg(v1) << 2);
     call.leave(v1, call.reg(v1) + call.reg(v0));
+    // type: v1 AnimChannelArray
     f[0] = call.read<uint32_t>(call.reg(v1));
     as<animtransform>(call.reg(s1))->translationX = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
 translationY:
@@ -2120,6 +2125,7 @@ translationY:
     }
     call.leave(v0, as<animCharInstance>(call.reg(s0) - 0x4)->channelValues);
     call.leave(v1, call.reg(v1) + call.reg(v0));
+    // type: v1 AnimChannelArray
     f[0] = call.read<uint32_t>(call.reg(v1));
     as<animtransform>(call.reg(s1))->translationY = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
 translationZ:

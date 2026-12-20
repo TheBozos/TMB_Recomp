@@ -59,6 +59,7 @@ using tmb::decomp::sdata;
 
 namespace sym = tmb::decomp::symbols;
 using tmb::decomp::Call;
+using tmb::decomp::element;
 using tmb::decomp::records::HdResult;
 using tmb::decomp::records::HdCsTestPts;
 using tmb::decomp::records::FVector;
@@ -3428,7 +3429,7 @@ localPoint:
 pointPlaced:
     call.leave(a1, sdata->hdCsTestPts_4fbe48);
     call.leave(v0, call.reg(a1) + call.reg(s4));
-    call.leave64(v1, static_cast<uint64_t>(static_cast<int8_t>(call.read<uint8_t>(call.reg(v0) + 0x3a))));
+    call.leave64(v1, static_cast<uint64_t>(static_cast<int8_t>(element<&HdCsTestPts::pointFlagged>(call.reg(v0) + 0x3a))));
     f[0] = call.read<uint32_t>(call.sp() + 0x28);
     if (call.reg64(v1) == 0)
         goto prevFromMatrix;
@@ -4320,7 +4321,7 @@ TMB_ROUTINE(0x1c7758, "hdBspNode__FP12_hierbspnode", calls, none)
     call.write<uint32_t>(call.sp() + 0xa4, 0);
 point:
     call.leave(v0, call.reg(a1) + call.reg(s7));
-    call.leave64(v1, static_cast<uint64_t>(static_cast<int8_t>(call.read<uint8_t>(call.reg(v0) + 8))));
+    call.leave64(v1, static_cast<uint64_t>(static_cast<int8_t>(element<&HdCsTestPts::pointActive>(call.reg(v0) + 0x8))));
     {
         const bool c = call.reg64(v1) != 0;
         call.leave(v1, call.read<uint32_t>(call.sp() + 0xa0));
@@ -4377,7 +4378,7 @@ localPoint:
 pointPlaced:
     call.leave(a1, sdata->hdCsTestPts_4fbe48);
     call.leave(v0, call.reg(a1) + call.reg(s7));
-    call.leave64(v1, static_cast<uint64_t>(static_cast<int8_t>(call.read<uint8_t>(call.reg(v0) + 0x3a))));
+    call.leave64(v1, static_cast<uint64_t>(static_cast<int8_t>(element<&HdCsTestPts::pointFlagged>(call.reg(v0) + 0x3a))));
     f[0] = call.read<uint32_t>(call.sp() + 0x78);
     if (call.reg64(v1) == 0)
         goto prevFromMatrix;
@@ -4852,7 +4853,7 @@ rayHitPoint:
     call.leave(v1, call.reg(v1) >> 18);
     as<HdResult>(call.reg(a1))->surface = call.reg(v1);
     call.leave(v1, call.read<uint32_t>(call.sp() + 0x90));
-    call.leave(v0, call.read<uint32_t>(call.reg(v1)));
+    call.leave(v0, as<hierbspnode>(call.reg(v1))->word);
     call.leave(v0, call.reg(v0) >> 7);
     goto rayStoreFields;
 rayFieldsFromStack:
@@ -5833,7 +5834,7 @@ cellsFound:
     call.leave(a3, call.reg(s1) << 2);
 oldCell:
     call.leave(s0, call.reg(s4) + call.reg(a3));
-    call.leave(v0, call.read<uint32_t>(call.reg(s0)));
+    call.leave(v0, element<&HierCsPool::viewWord>(call.reg(s0)));
     call.leave(a2, call.read<uint32_t>(call.sp() + 0x20));
     if (static_cast<int64_t>(call.reg64(v0)) < 0)
         goto notInCell;
@@ -5846,7 +5847,7 @@ oldCell:
 newCell:
     call.leave(v1, call.reg(s4) + call.reg(a3));
     call.leave(a0, call.sp() + call.reg(v0));
-    call.leave(v1, call.read<uint32_t>(call.reg(v1)));
+    call.leave(v1, element<&HierCsPool::viewWord>(call.reg(v1)));
     call.leave(v0, call.read<uint32_t>(call.reg(a0)));
     call.leave(a1, call.reg(a1) + 1);
     if (call.reg64(v1) != call.reg64(v0))
@@ -5876,14 +5877,14 @@ oldChecked:
     if (call.reg64(t0) == 0)
         goto nextOld;
     call.leave(v1, sdata->colGrid);
-    call.leave(a0, call.read<uint32_t>(call.reg(s0)));
+    call.leave(a0, element<&HierCsPool::viewWord>(call.reg(s0)));
     call.move(a1, s3);
     call.leave(v0, as<HierCollisionGrid>(call.reg(v1))->csCells);
     call.leave(a0, call.reg(a0) << 2);
     call.leave(a0, call.reg(v0) + call.reg(a0));
     if (call.callGuest(8, kRemoveCs, kLeftOldCell)) return;
 leftOldCell:
-    call.write<uint32_t>(call.reg(s0), call.reg(s5));
+    element<&HierCsPool::viewWord>(call.reg(s0)) = call.reg(s5);
     goto nextOld;
 notInCell:
     if (call.reg64(v0) != call.reg64(s7))
@@ -5982,7 +5983,7 @@ copyKept:
     call.leave(a0, call.read<uint32_t>(call.reg(v1)));
     call.leave(v0, call.reg(s4) + call.reg(v0));
     call.leave(v1, static_cast<int64_t>(call.reg64(s1)) < static_cast<int64_t>(call.reg64(s6)));
-    call.write<uint32_t>(call.reg(v0), call.reg(a0));
+    element<&HierCsPool::viewWord>(call.reg(v0)) = call.reg(a0);
     if (call.reg64(v1) != 0)
     {
         if (call.checkpoint(32, kCopyKept)) return;

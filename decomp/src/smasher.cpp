@@ -17,6 +17,7 @@ using tmb::decomp::sdata;
 
 namespace sym = tmb::decomp::symbols;
 using tmb::decomp::Call;
+using tmb::decomp::element;
 using tmb::decomp::records::TakeHitDat;
 using tmb::decomp::records::Smashers;
 using tmb::decomp::records::Vehicle;
@@ -162,7 +163,7 @@ clearCars:
     call.leave(a0, call.reg(s0) + 0x44);
     call.leave(v1, 3);
 nextCar:
-    call.write<uint32_t>(call.reg(v0), 0);
+    element<&Smashers::cameraCars>(call.reg(v0)) = 0;
     call.leave(v1, call.reg(v1) - 0x1);
     call.leave(v0, call.reg(v0) - 0x4);
     if (static_cast<int64_t>(call.reg64(v1)) >= 0)
@@ -173,7 +174,7 @@ nextCar:
     call.leave(v0, call.reg(a1) + 0xc);
     call.leave(v1, 3);
 nextCar2:
-    call.write<uint32_t>(call.reg(v0), 0);
+    element<&Smashers::caughtCars>(call.reg(v0)) = 0;
     call.leave(v1, call.reg(v1) - 0x1);
     call.leave(v0, call.reg(v0) - 0x4);
     if (static_cast<int64_t>(call.reg64(v1)) >= 0)
@@ -425,7 +426,7 @@ checkSlot:
             goto found;
     }
     call.leave(v0, call.reg(s1) + call.reg(v0));
-    call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x10));
+    call.leave(v1, element<&Smashers::caughtCars>(call.reg(v0) + 0x10));
     if (call.reg64(v1) != call.reg64(s2))
     {
         call.leave(a0, call.reg(a0) + 1);
@@ -466,7 +467,7 @@ checkCamera:
     call.leave(v0, as<Vehicle>(call.reg(s2))->viewIndex);
     call.leave(a0, call.reg(v0) << 2);
     call.leave(v1, call.reg(s1) + call.reg(a0));
-    call.leave(v0, call.read<uint32_t>(call.reg(v1)));
+    call.leave(v0, element<&Smashers::cameraCars>(call.reg(v1)));
     if (call.reg64(v0) != 0)
     {
         call.leave64(s2, call.read<uint64_t>(call.sp() + 0x40));
@@ -501,7 +502,7 @@ afterMathfAddVector:
     call.leave(a0, sdata->game);
     call.leave(v0, call.reg(a1) << 2);
     call.leave(v0, call.reg(s1) + call.reg(v0));
-    call.write<uint32_t>(call.reg(v0), call.reg(s2));
+    element<&Smashers::cameraCars>(call.reg(v0)) = call.reg(s2);
     if (call.callGuest(8, kDetachCamera, kAfterDetachCamera)) return;
 afterDetachCamera:
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0x50));

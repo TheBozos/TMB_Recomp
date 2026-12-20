@@ -995,7 +995,7 @@ pieces:
     call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(v1), call.reg(v0)));
     call.leave(a1, call.read<uint32_t>(call.sp() + 0xb0));
     // type: a1 hierhead
-    call.leave(a0, call.read<uint16_t>((call.reg(a1) + 8)));
+    call.leave(a0, as<hiergroup>(call.reg(a1))->childCount);
     call.write<uint32_t>(call.sp() + 0xc8, 0);
     call.leave(v0, call.reg(v1) + call.reg(s7));
     // type: v0 Debris

@@ -233,6 +233,7 @@ TMB_ROUTINE(0x168280, "skidmarkUpdate__9SkidMarks", calls, none)
     call.leave(s5, 0x10000);
     call.leave(s4, 0x20000);
     call.leave(s7, call.reg(s3) + 0x1048);
+    // type: s7 TheGame 0x18c5b8
     call.leave64(s2, call.reg64(s2) | 0x7700ull);
     call.leave64(s6, call.reg64(s6) | 0xa7b8ull);
     call.leave64(s5, call.reg64(s5) | 0xbd50ull);
@@ -1155,7 +1156,7 @@ checkStretched:
     call.move(t1, a1);
     if (call.reg64(s1) != call.reg64(v1))
         goto takeFree;
-    call.leave(s1, call.read<uint32_t>(call.reg(v0) + 0x5d28));
+    call.leave(s1, as<Vehicle>(call.reg(v0) + 0x5a00)->brakeBase);
     call.leave(t0, 0);
     call.leave(a3, 0);
     if (call.reg64(s1) == call.reg64(v1))
@@ -1246,6 +1247,7 @@ sideTurned:
     f[1] = as<Vehicle>(call.reg(s3))->speed;
     f[0] = 0;
     call.leave(v0, call.reg(a0) + call.reg(fp));
+    // type: v0 TheGame 0x188000
     call.leave(v0, call.reg(v0) + call.reg(s4));
     bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
     call.write<uint32_t>(call.reg(v0) + 0x74a4, 0);
@@ -1284,6 +1286,7 @@ forward3:
     call.leave(a1, sdata->game);
     call.leave(v1, 1);
     call.leave(v0, call.reg(a1) + call.reg(fp));
+    // type: v0 TheGame 0x188000
     call.leave(v0, call.reg(v0) + call.reg(s4));
     call.write<uint32_t>(call.reg(v0) + 0x5d34, call.reg(v1));
     goto fillMark;
@@ -1320,12 +1323,14 @@ back2:
 back3:
     call.leave(a1, sdata->game);
     call.leave(v0, call.reg(a1) + call.reg(fp));
+    // type: v0 TheGame 0x188000
     call.leave(v0, call.reg(v0) + call.reg(s4));
     call.write<uint32_t>(call.reg(v0) + 0x5d34, 0);
 fillMark:
     call.leave(v1, as<Vehicle>(call.reg(s3))->cs);
     call.leave(a0, 0x180000);
     call.leave(a0, call.reg(a1) + call.reg(a0));
+    // type: a0 TheGame 0x180000
     call.leave(a2, 0x180000);
     f[0] = as<HierCsPool>(call.reg(v1))->yaw;
     call.leave(v0, call.reg(a0) + call.reg(s4));
@@ -1333,6 +1338,7 @@ fillMark:
     call.leave64(a2, call.reg64(a2) | 0x8000ull);
     call.write<uint32_t>(call.reg(v0) + 0x3918, f[0]);
     call.leave(a2, call.reg(a1) + call.reg(a2));
+    // type: a2 TheGame 0x188000
     as<Vehicle>(call.reg(s6) - 0x1a90)->tires[0].skidMark = call.reg(s1);
     call.leave(a3, call.reg(a2) + call.reg(s4));
     call.leave64(v0, static_cast<uint64_t>(static_cast<int16_t>(as<Vehicle>(call.reg(s6) - 0x1a90)->tires[0].material)));
@@ -1461,6 +1467,7 @@ TMB_ROUTINE(0x168ef0, "skidmarkStretchOldSkidMark__7VehicleP8_tireDat", calls, n
     call.leave(a1, as<Vehicle>(call.reg(s2) - 0x1a90)->tires[0].skidMark);
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(a3, call.reg(t0) + call.reg(v0));
+    // type: a3 TheGame 0x188000
     call.leave(a2, call.reg(a1) << 2);
     call.leave(v0, call.reg(a3) + call.reg(a2));
     call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x74a4));

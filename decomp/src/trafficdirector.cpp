@@ -951,6 +951,7 @@ TMB_ROUTINE(0x18d550, "changeFodder__15HighwayDirectorP7Vehiclei", calls, none)
         [[fallthrough]];
     case kVehicleOff:
         call.leave(v0, call.read<uint32_t>(director() + 0x4));
+        // type: v0 Vehicle
         call.leave(v0, call.reg(s1) + call.reg(v0));
         call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x200c));
         call.leave(s1, call.reg(s1) + drr_kVehicleSize);
@@ -1429,7 +1430,7 @@ TMB_ROUTINE(0x18e648, "populateSegment__15HighwayDirectorii", calls, none)
             default:
                 return;
             }
-            call.leave(v0, call.read<uint32_t>(call.reg(a0) + 0x2440));
+            call.leave(v0, as<Highway>(call.reg(a0))->lanes);
             const bool more = static_cast<int64_t>(call.reg64(s2)) < static_cast<int64_t>(call.reg64(v0));
             call.leave(v0, static_cast<int32_t>(call.reg(s4)) >> (call.reg(s2) & 31));
             if (more)
@@ -2848,6 +2849,7 @@ populated:
     call.leave64(s0, bozo::mult(ctx->hi, ctx->lo, call.reg(s5), call.reg(s7)));
 newSegment:
     call.leave(a1, call.read<uint32_t>(call.sp() + 0x28));
+    // type: a1 HighwayDirector 0x10
     call.leave(v0, call.sp() + call.reg(s6));
     call.leave(at, 0x3f800000); // 1.0f
     f[13] = call.reg(at);
@@ -2855,6 +2857,7 @@ newSegment:
     call.leave(s4, call.reg(s5) - 0x1);
     call.leave(v1, call.reg(a1) + call.reg(s0));
     call.leave(a1, call.read<uint32_t>(call.sp() + 0x24));
+    // type: a1 HighwayDirector 0xc
     call.write<uint32_t>(call.reg(v1), 0);
     call.leave(v0, call.reg(a1) + call.reg(s0));
     f[12] = call.read<uint32_t>(call.reg(v1));
@@ -2862,6 +2865,7 @@ newSegment:
     if (call.callGuest(8, kMathfRandf, kCredited)) return;
 credited:
     call.leave(v0, call.read<uint32_t>(call.sp() + 0x20));
+    // type: v0 HighwayDirector 0x14
     call.leave(s0, call.reg(v0) + call.reg(s0));
     call.write<uint32_t>(call.reg(s0), f[0]);
     goto nextCar;

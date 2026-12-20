@@ -1259,6 +1259,7 @@ version10:
     call.leave(t0, 0xb);
     call.leave(a0, call.reg(v0) + 0x5c);
 next10:
+    // type: v1 TodSave10
     // type: a0 TodInfo14 0x5c
     f[0] = call.read<uint32_t>(call.reg(v1) + 4);
     call.leave(t0, call.reg(t0) - 0x1);
@@ -1295,6 +1296,7 @@ version11:
     call.leave(t0, 0xb);
     call.leave(a0, call.reg(v0) + 0x6c);
 next11:
+    // type: v1 TodSave11
     // type: a0 TodInfo14 0x6c
     f[0] = call.read<uint32_t>(call.reg(v1) + 4);
     call.leave(t0, call.reg(t0) - 0x1);
@@ -1340,6 +1342,7 @@ version12:
     call.leave(a2, call.reg(v0) + 0x68);
     call.leave(a1, call.reg(v0) + 0x6c);
 next12:
+    // type: a0 TodSave12
     // type: a2 TodInfo14 0x68
     // type: a1 TodInfo14 0x6c
     f[0] = call.read<uint32_t>(call.reg(a0) + 4);
@@ -1404,6 +1407,7 @@ version13:
     call.leave(s0, call.reg(t7) + 0x7c);
     call.leave(t6, call.reg(t7) + 0x48);
 next13:
+    // type: t5 TodSave13
     // type: t6 TodInfo14 0x48
     // type: s0 TodInfo14 0x7c
     f[0] = call.read<uint32_t>(call.reg(t5) + 4);
@@ -1491,6 +1495,7 @@ version14:
     call.write<uint32_t>(call.sp() + 0x10, call.reg(v0));
     call.write<uint32_t>(call.sp() + 0x14, call.reg(a1));
 next14:
+    // type: fp ResetTodSlot
     f[0] = call.read<uint32_t>(call.reg(fp) + 4);
     call.leave(v0, call.reg(t0) << 7);
     call.leave(a3, call.read<uint32_t>(call.sp() + 0x14));
@@ -2034,6 +2039,7 @@ checkIntensity:
     f[2] = call.reg(at);
     call.leave(v1, call.reg(a2) + 0x4c);
     call.leave(v0, call.reg(s6) + call.reg(v1));
+    // type: v0 TodInfo14 0x4c
     f[1] = call.read<uint32_t>(call.reg(v0));
     bozo::fcompare(ctx, bozo::ps2f::eq(f[1], f[2]));
     if (bozo::fcond(ctx))
@@ -2042,6 +2048,7 @@ checkIntensity:
         goto nextIntensity;
     }
     call.leave(v0, call.reg(s5) + call.reg(v1));
+    // type: v0 TodInfo14 0x4c
     f[0] = call.read<uint32_t>(call.reg(v0));
     bozo::fcompare(ctx, bozo::ps2f::eq(f[0], f[2]));
     call.leave(v0, call.reg(a2) + call.reg(s4));
@@ -2093,9 +2100,11 @@ nextIntensity:
     f[1] = call.reg(at);
     call.leave(v1, call.reg(a2) + 0x4c);
     call.leave(v0, call.reg(s6) + call.reg(v1));
+    // type: v0 TodInfo14 0x4c
     f[0] = call.read<uint32_t>(call.reg(v0));
     bozo::fcompare(ctx, bozo::ps2f::eq(f[0], f[1]));
     call.leave(v0, call.reg(s5) + call.reg(v1));
+    // type: v0 TodInfo14 0x4c
     if (!bozo::fcond(ctx))
         goto blendBack;
     f[0] = call.read<uint32_t>(call.reg(v0));
@@ -2106,12 +2115,14 @@ nextIntensity:
     call.leave(at, 0x42c80000); // 100.0f
     f[1] = call.reg(at);
     call.leave(v0, call.reg(a2) + call.reg(s5));
+    // type: v0 TodInfo14
     call.move(a0, v0);
     call.move(v1, v0);
     f[1] = bozo::fdiv(ctx, f[0], f[1]);
     f[3] = call.read<uint32_t>(call.reg(v0) + 0x40);
     f[0] = call.read<uint32_t>(call.reg(a0) + 0x48);
     call.leave(a1, call.reg(a2) + call.reg(s4));
+    // type: a1 TodInfo14
     f[4] = call.read<uint32_t>(call.reg(v1) + 0x44);
     call.move(v0, a1);
     f[5] = call.read<uint32_t>(call.reg(a1) + 0x58);
@@ -2149,6 +2160,12 @@ blendBackColours:
     call.leave(v1, call.reg(s6) + call.reg(v1));
     call.leave(v0, call.reg(s6) + call.reg(v0));
     call.leave(a0, call.reg(s6) + call.reg(a0));
+    // type: a1 TodInfo14 0x50
+    // type: a2 TodInfo14 0x54
+    // type: a3 TodInfo14 0x58
+    // type: v1 TodInfo14 0x50
+    // type: v0 TodInfo14 0x54
+    // type: a0 TodInfo14 0x58
     f[3] = call.read<uint32_t>(call.reg(v1));
     f[4] = call.read<uint32_t>(call.reg(v0));
     f[5] = call.read<uint32_t>(call.reg(a0));

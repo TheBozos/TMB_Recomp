@@ -4980,6 +4980,7 @@ placeShadow:
     call.leave(v1, as<Weapon>(call.reg(s0))->shadowSlot);
     call.leave64(v0, 0 | 0xafa8ull);
     call.leave(v0, call.reg(s1) + call.reg(v0));
+    // type: v0 Weapons 0xafa8
     // type: a0 HierCsPool
     f[0] = as<HierCsPool>(call.reg(a0))->positionX;
     call.leave(v1, call.reg(v1) << 2);
@@ -5722,6 +5723,7 @@ closed74:
     call.leave(a1, as<Vehicle>(call.reg(s0))->viewIndex);
     call.leave64(v0, call.reg64(v0) | 0xc0d0ull);
     call.leave(v0, call.reg(a0) + call.reg(v0));
+    // type: v0 Camera
     call.leave(v1, call.reg(a1) << 2);
     call.leave(v0, call.reg(v0) + call.reg(v1));
     call.leave(a2, call.read<uint32_t>(call.reg(v0)));
@@ -11344,6 +11346,7 @@ shadowHeightKnown:
         goto shadowHidden;
     call.leave(v0, as<Weapon>(call.reg(s0))->shadowSlot);
     call.leave(a0, call.reg(s1) + call.reg(a0));
+    // type: a0 Weapons 0xb010
     call.leave(a1, 1);
     call.leave(v0, call.reg(v0) << 2);
     call.leave(at, 0x3f800000); // 1.0f
@@ -11372,6 +11375,7 @@ shadowHidden:
     call.leave(v0, as<Weapon>(call.reg(s0))->shadowSlot);
     call.leave64(v1, 0 | 0xb010ull);
     call.leave(v1, call.reg(s1) + call.reg(v1));
+    // type: v1 Weapons 0xb010
     call.leave(v0, call.reg(v0) << 2);
     call.leave(v1, call.reg(v1) + call.reg(v0));
     call.leave(a0, call.read<uint32_t>(call.reg(v1)));

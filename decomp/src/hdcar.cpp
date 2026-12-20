@@ -56,6 +56,7 @@ using tmb::decomp::sdata;
 
 namespace sym = tmb::decomp::symbols;
 using tmb::decomp::Call;
+using tmb::decomp::element;
 using tmb::decomp::records::HdResult;
 using tmb::decomp::records::HdCsTestPts;
 using tmb::decomp::records::FVector;
@@ -1491,6 +1492,7 @@ faceZero:
     call.leave(t2, 0);
 chosen:
     call.leave(a2, sdata->hdResult_4fbe88);
+    // type: a2 HdResult
     call.leave(s1, 0x520000);
     call.leave(s3, call.sp() + 0x10);
     call.leave(s4, call.sp() + 0x20);
@@ -2259,6 +2261,7 @@ checked:
     if (call.reg64(a0) != call.reg64(v0))
     {
         call.leave(v1, as<animCharInstance>(call.reg(s0) - 0x4)->channelValues);
+        // type: v1 AnimChannelArray
         goto channelWeight;
     }
     call.leave(at, 0x3f800000); // 1.0f
@@ -3428,7 +3431,7 @@ hitPlaced:
     // type: a0 HdResult
     as<HdResult>(call.reg(a0))->surface = call.reg(v0);
     call.leave(v0, call.read<uint32_t>(call.sp() + 0x90));
-    call.leave(v1, call.read<uint32_t>(call.reg(v0)));
+    call.leave(v1, as<hierbspnode>(call.reg(v0))->word);
     call.leave(v1, call.reg(v1) >> 7);
     goto lowBits;
 fromStack:
@@ -4461,6 +4464,7 @@ afterHdSphereTest:
     call.leave(startPt, call.sp() + 0x50);
     call.leave(s4, call.sp() + 0x10);
     call.leave(v0, sdata->hdResult_4fbe88);
+    // type: v0 HdResult
 nextCorner:
     call.leave(v1, call.reg(point) << 6);
     sdata->hdCsPtIndex = call.reg(point);
@@ -4626,6 +4630,7 @@ cornerDone:
     {
         const bool c = call.reg64(v0) != 0;
         call.leave(v0, sdata->hdResult_4fbe88);
+        // type: v0 HdResult
         if (c)
         {
             if (call.checkpoint(32, kNextCorner)) return;
@@ -5436,7 +5441,7 @@ tireHitPoint:
     // type: a0 HdResult
     as<HdResult>(call.reg(a0))->surface = call.reg(v0);
     call.leave(a1, call.read<uint32_t>(call.sp() + 0x110));
-    call.leave(v1, call.read<uint32_t>(call.reg(a1)));
+    call.leave(v1, as<hierbspnode>(call.reg(a1))->word);
     call.leave(v1, call.reg(v1) >> 7);
     goto material;
 codeFromStack:
@@ -8324,7 +8329,7 @@ tireJitterDrawn:
     // type: v1 HdResult
     call.leave(v0, call.reg(v0) + call.reg(s7));
     f[12] = as<HdResult>(call.reg(v1))->depth;
-    call.leave64(s4, static_cast<uint64_t>(static_cast<int8_t>(call.read<uint8_t>(call.reg(v0) + 0x3a))));
+    call.leave64(s4, static_cast<uint64_t>(static_cast<int8_t>(element<&HdCsTestPts::pointFlagged>(call.reg(v0) + 0x3a))));
     call.leave64(s3, static_cast<uint64_t>(static_cast<int8_t>(as<HdResult>(call.reg(v1))->hit)));
     if (call.callGuest(8, kFloatToDouble, kTireDepth)) return;
 tireDepth:
@@ -8371,6 +8376,7 @@ tirePrinted:
     call.leave(a0, sdata->hdCsTestPts_4fbe78);
     call.leave(s7, 0xf);
     call.move(v1, a0);
+    // type: v1 HdCsTestPts
     call.leave(v0, as<HdCsTestPts>(call.reg(v1))->pointCount);
     call.leave(v0, static_cast<int64_t>(call.reg64(s7)) < static_cast<int64_t>(call.reg64(v0)));
     {
@@ -8542,7 +8548,7 @@ printPoint:
     // type: v1 HdResult
     call.leave(v0, call.reg(v0) + call.reg(s7));
     f[12] = as<HdResult>(call.reg(v1))->depth;
-    call.leave64(s4, static_cast<uint64_t>(static_cast<int8_t>(call.read<uint8_t>(call.reg(v0) + 0x3a))));
+    call.leave64(s4, static_cast<uint64_t>(static_cast<int8_t>(element<&HdCsTestPts::pointFlagged>(call.reg(v0) + 0x3a))));
     call.leave64(s3, static_cast<uint64_t>(static_cast<int8_t>(as<HdResult>(call.reg(v1))->hit)));
     if (call.callGuest(8, kFloatToDouble, kPointDepth)) return;
 pointDepth:
@@ -8582,6 +8588,7 @@ pointPrinted:
     call.leave(a1, call.read<uint32_t>(call.sp() + 0x74));
 nextPoint:
     call.move(v1, a0);
+    // type: v1 HdCsTestPts
     call.leave(v0, call.read<uint32_t>(call.reg(v1) + 4));
     call.leave(s7, call.reg(s7) + 1);
     call.leave(a1, call.reg(a1) + 0x10);

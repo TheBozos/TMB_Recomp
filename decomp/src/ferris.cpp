@@ -597,8 +597,8 @@ afterUpdateFerrisWheelSound:
     call.leave(v0, call.reg(s0) + call.reg(v0));
     // type: v1 HierCsPool
     f[2] = as<HierCsPool>(call.reg(v1))->positionY;
-    f[1] = call.read<uint32_t>(call.reg(v0) + 0x54);
-    f[3] = call.read<uint32_t>(call.reg(v0) + 0x50);
+    f[1] = std::bit_cast<uint32_t>(as<FVector>(call.reg(v0) + 0x50)->y);
+    f[3] = std::bit_cast<uint32_t>(as<FVector>(call.reg(v0) + 0x50)->x);
     f[13] = bozo::fsub(ctx, f[1], f[2]);
     f[0] = as<HierCsPool>(call.reg(v1))->positionX;
     bozo::fcompare(ctx, bozo::ps2f::eq(f[13], f[4]));

@@ -15,6 +15,7 @@ using tmb::decomp::sdata;
 namespace sym = tmb::decomp::symbols;
 namespace ps2 = tmb::decomp::ps2;
 using tmb::decomp::Call;
+using tmb::decomp::element;
 using tmb::decomp::records::hierhead;
 using tmb::decomp::records::Vehicle;
 using tmb::decomp::records::EnvHeliAttractPoint;
@@ -1210,7 +1211,7 @@ afterMathfRand:
     call.leave(a2, call.reg(a1) << 2);
     call.leave(v0, as<EnvHeli>(call.reg(s0))->prevAttractPoint);
     call.leave(v1, call.reg(a3) + call.reg(a2));
-    call.leave(a0, call.read<uint32_t>(call.reg(v1)));
+    call.leave(a0, element<&EnvHeliAttractPoint::neighbours>(call.reg(v1)));
     if (call.reg64(a0) != call.reg64(v0))
     {
         call.leave(v0, as<EnvHeli>(call.reg(s0))->attractPoint);
@@ -1226,7 +1227,7 @@ afterMathfRand:
 take:
     call.leave(a0, call.reg(a3) + call.reg(a2));
     as<EnvHeli>(call.reg(s0))->prevAttractPoint = call.reg(v0);
-    call.leave(v1, call.read<uint32_t>(call.reg(a0)));
+    call.leave(v1, element<&EnvHeliAttractPoint::neighbours>(call.reg(a0)));
     as<EnvHeli>(call.reg(s0))->attractPoint = call.reg(v1);
 done:
     return finish();

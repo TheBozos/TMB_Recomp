@@ -327,9 +327,11 @@ TMB_ROUTINE(0x1eef40, "tdLodNode__FP8_hierlodPP9_hierhead", calls, none)
     call.leave(a0, call.reg(a2) << 4);
 nextLevel:
     call.leave(v0, call.reg(v1) + call.reg(a0));
+    // type: v0 hierlod 0x24
     f[0] = call.read<uint32_t>(call.reg(v0));
     bozo::fcompare(ctx, bozo::ps2f::lt(f[3], f[0]));
     call.leave(a0, call.reg(a3) + call.reg(a0));
+    // type: a0 hierlod
     if (!bozo::fcond(ctx))
         goto stepLevel;
     call.leave(v0, 1);
@@ -438,6 +440,7 @@ afterAnimationCheckDirty:
 readWeight:
     call.leave(v0, call.reg(a0) << 2);
     call.leave(v0, call.reg(v0) + call.reg(v1));
+    // type: v0 AnimChannelArray
     f[1] = call.read<uint32_t>(call.reg(v0));
 checkWeight:
     f[0] = 0;
@@ -467,6 +470,7 @@ checkWeight:
     // type: s0 animCharInstance 4
     call.leave(v0, as<animCharInstance>(call.reg(s0))->flags);
     call.leave(v1, call.reg(v1) + call.reg(v0));
+    // type: v1 AnimChannelArray
     f[0] = call.read<uint32_t>(call.reg(v1));
     as<animtransform>(call.reg(s1))->angle0 = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
 angleY:
@@ -480,6 +484,7 @@ angleY:
     call.leave(v0, as<animCharInstance>(call.reg(s0))->flags);
     call.leave(v1, call.reg(v1) << 2);
     call.leave(v1, call.reg(v1) + call.reg(v0));
+    // type: v1 AnimChannelArray
     f[0] = call.read<uint32_t>(call.reg(v1));
     as<animtransform>(call.reg(s1))->angle1 = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
 angleZ:
@@ -493,6 +498,7 @@ angleZ:
     call.leave(v0, as<animCharInstance>(call.reg(s0))->flags);
     call.leave(v1, call.reg(v1) << 2);
     call.leave(v1, call.reg(v1) + call.reg(v0));
+    // type: v1 AnimChannelArray
     f[0] = call.read<uint32_t>(call.reg(v1));
     as<animtransform>(call.reg(s1))->angle2 = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
 offsetX:
@@ -506,6 +512,7 @@ offsetX:
     call.leave(v0, as<animCharInstance>(call.reg(s0))->flags);
     call.leave(v1, call.reg(v1) << 2);
     call.leave(v1, call.reg(v1) + call.reg(v0));
+    // type: v1 AnimChannelArray
     f[0] = call.read<uint32_t>(call.reg(v1));
     as<animtransform>(call.reg(s1))->translationX = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
 offsetY:
@@ -519,6 +526,7 @@ offsetY:
     // type: s0 animCharInstance 4
     call.leave(v0, as<animCharInstance>(call.reg(s0))->flags);
     call.leave(v1, call.reg(v1) + call.reg(v0));
+    // type: v1 AnimChannelArray
     f[0] = call.read<uint32_t>(call.reg(v1));
     as<animtransform>(call.reg(s1))->translationY = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
 offsetZ:
@@ -532,6 +540,7 @@ offsetZ:
     // type: s0 animCharInstance 4
     call.leave(v0, as<animCharInstance>(call.reg(s0))->flags);
     call.leave(v1, call.reg(v1) + call.reg(v0));
+    // type: v1 AnimChannelArray
     f[0] = call.read<uint32_t>(call.reg(v1));
     as<animtransform>(call.reg(s1))->translationZ = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
 buildMatrix:
@@ -880,6 +889,7 @@ pickChild:
     call.leave(v0, as<hierswitch>(call.reg(s0))->selected);
     call.leave(v0, call.reg(v0) << 2);
     call.leave(v0, call.reg(s0) + call.reg(v0));
+    // type: v0 hierswitch
     call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0xc));
     call.write<uint32_t>(call.sp(), call.reg(v1));
     if (call.checkpoint(32, kNextFromSp)) return;

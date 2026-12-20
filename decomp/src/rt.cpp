@@ -363,6 +363,7 @@ afterInputUpdate1:
     call.leave(s4, 1);
     call.leave(v0, call.reg(a0) + call.reg(s2));
 nextPlayerInput:
+    // type: v0 TheGame 0x1b0000
     call.leave(s1, call.reg(s0) << 2);
     call.leave(v0, call.reg(v0) + call.reg(s1));
     call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x28b0));
@@ -383,6 +384,7 @@ afterInputGetInput:
             goto inputChecked;
     }
     call.leave(v0, call.reg(v0) + call.reg(s2));
+    // type: v0 TheGame 0x1b0000
     call.leave(v0, call.reg(v0) + call.reg(s1));
     call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x28b0));
     // type: v1 Vehicle
@@ -676,6 +678,7 @@ viewParticles:
     call.leave64(v0, call.reg64(v0) | 0x3dd4ull);
     call.leave(v1, call.reg(s0) << 2);
     call.leave(v0, call.reg(a1) + call.reg(v0));
+    // type: v0 TheGame 0x1b3dd4
     call.leave(a3, 0x2d00);
     call.leave(v0, call.reg(v0) + call.reg(v1));
     call.move(a0, s0);

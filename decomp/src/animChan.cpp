@@ -2756,6 +2756,7 @@ beforeLinear:
     call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(s1), call.reg(v0)));
     call.leave(s4, 0);
     call.leave(v0, call.reg(v1) + call.reg(s0));
+    // type: v0 animkey -0x8
     f[0] = call.read<uint32_t>(call.reg(v0) + 0xc);
     f[0] = bozo::fmul(ctx, f[12], f[0]);
     f[23] = bozo::fsub(ctx, f[1], f[0]);
@@ -2898,6 +2899,7 @@ afterMirror:
     call.leave64(a0, call.reg64(a0) + 0x1ull);
     call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(s1), call.reg(v0)));
     call.leave(v0, call.reg(v1) + call.reg(s2));
+    // type: v0 animkey
     f[20] = call.read<uint32_t>(call.reg(v0));
     f[20] = bozo::fsub(ctx, f[20], f[21]);
     if (call.callGuest(8, kFloatdisf, kAfterMirrored)) return;

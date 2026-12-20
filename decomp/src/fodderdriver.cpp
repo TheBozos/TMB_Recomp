@@ -917,6 +917,7 @@ TMB_ROUTINE(0x12bde8, "initToPoint__12FodderDriverP7Vehiclei", calls, none)
         const uint32_t driver = call.reg(s1);
         call.leave(v0, call.reg(v0) << 1);
         const uint32_t points = sdata->FodderDriver_s_points;
+        // type: s0 AttractPoint
         call.leave(s0, call.reg(s0) + call.reg(v0));
         const uint32_t current = call.read<uint32_t>(driver + 0x10);
         call.leave(a2, current);
@@ -1847,6 +1848,7 @@ halfLane2:
         goto intersection;
     call.leave(v1, call.reg(s2) << 1);
 link:
+    // type: t0 AttractPoint
     call.leave(a1, sdata->FodderDriver_s_points);
     call.leave(v1, call.reg(t0) + call.reg(v1));
     call.leave(a2, as<FodderDriver>(call.reg(s1))->currentPoint);

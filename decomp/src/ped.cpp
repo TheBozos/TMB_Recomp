@@ -2043,6 +2043,7 @@ soundFollow:
     call.leave64(v0, call.reg64(v0) | 0x2ff0ull);
     call.leave(a1, 4);
     call.leave(v0, call.reg(a2) + call.reg(v0));
+    // type: v0 TheGame 0x1b2ff0
     call.write<uint64_t>(call.reg(v0) + 0x30, call.reg64(v1));
     call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x40));
     call.leave64(v1, as<HierCsPool>(call.reg(s5) - 0x10)->positionZW);
@@ -2341,6 +2342,7 @@ speedSet:
     call.leave(a2, call.reg(v0) - 0x21d0);
     // a2: CorpseStrategy::s_corpsePool (0x23de30)
     call.leave(a1, call.reg(a2) + call.reg(v1));
+    // type: a1 CorpseStrategy_s_corpsePool 0x8000
     call.leave(v1, as<CorpseStrategy_s_corpsePool>(call.reg(a1) - 0x8000)->usedCount);
     call.leave64(a0, call.reg64(v1) & 0xffull);
     call.leave(v0, call.reg64(a0) < 0x1eull);

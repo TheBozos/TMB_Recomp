@@ -6,6 +6,7 @@
 using tmb::decomp::sdata;
 #include "tmb/decomp/ps2float.h"
 #include "tmb/decomp/routine.h"
+#include "records/Combo.h"
 #include "records/ShellInfo.h"
 #include "records/Hud.h"
 #include "records/GameData.h"
@@ -19,6 +20,7 @@ using tmb::decomp::sdata;
 namespace sym = tmb::decomp::symbols;
 namespace ps2 = tmb::decomp::ps2;
 using tmb::decomp::Call;
+using tmb::decomp::records::Combo;
 using tmb::decomp::records::ShellInfo;
 using tmb::decomp::records::Hud;
 using tmb::decomp::records::GameData;
@@ -139,7 +141,7 @@ namespace
                 call.leave(v0, as<TheGame>(call.reg(a1) - 0x1b0000)->player0Vehicle);
                 // type: v0 Vehicle
                 call.leave(v1, as<Vehicle>(call.reg(v0))->controller);
-                call.leave(s0, call.read<uint32_t>(call.reg(v1) + 0x7b4));
+                call.leave(s0, as<Combo>(call.reg(v1))->padPort);
                 call.move(a1, s0);
                 if (call.callGuest(8, kGetInput, kAnyAsked))
                     return;
@@ -2712,7 +2714,7 @@ player:
     call.leave(v1, as<TheGame>(call.reg(v0) - 0x1b28b0)->player0Vehicle);
     // type: v1 Vehicle
     call.leave(a1, as<Vehicle>(call.reg(v1))->controller);
-    call.leave(s0, call.read<uint32_t>(call.reg(a1) + 0x7b4));
+    call.leave(s0, as<Combo>(call.reg(a1))->padPort);
     call.move(a1, s0);
     if (call.callGuest(8, kInputGetInput, kPlayerDown)) return;
 playerDown:
@@ -6539,7 +6541,7 @@ player:
     call.leave(v0, as<TheGame>(call.reg(a1) - 0x1b0000)->player0Vehicle);
     // type: v0 Vehicle
     call.leave(v1, as<Vehicle>(call.reg(v0))->controller);
-    call.leave(s0, call.read<uint32_t>(call.reg(v1) + 0x7b4));
+    call.leave(s0, as<Combo>(call.reg(v1))->padPort);
     call.move(a1, s0);
     if (call.callGuest(8, kInputGetInput, kPlayerNextChecked)) return;
 playerNextChecked:

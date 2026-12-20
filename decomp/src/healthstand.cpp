@@ -590,7 +590,7 @@ nextStand:
     call.leave(s2, call.reg(s2) - 0x1);
     if (call.reg64(s0) == call.reg64(s1))
         goto afterHealthStandSetInert;
-    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 4));
+    call.leave(a0, as<HealthStandSlot>(call.reg(s0))->id);
     if (call.reg64(a0) == call.reg64(s3))
         goto afterHealthStandSetInert;
      if (call.callGuest(8, kHealthStandSetInert, kAfterHealthStandSetInert)) return;

@@ -2979,6 +2979,7 @@ centreBlocked:
     call.leave(v1, call.reg(self) + 0x42f0);
     call.write<uint32_t>(call.sp() + 0x11c, call.reg(v1));
     call.leave(v0, call.reg(s3) + call.reg(s5));
+    // type: v0 Camera 0x4444
     call.write<uint32_t>(call.reg(v0), 0);
     goto sideProbes;
 centreHit:
@@ -3365,9 +3366,11 @@ groundBump:
         goto lookVector;
 bumpUp:
     call.leave(v0, call.reg(s1) + call.reg(fp));
+    // type: v0 Camera 0x4474
     call.leave(at, 0x3f800000); // 1.0f
     f[1] = call.reg(at);
     call.leave(v1, call.reg(a0) + call.reg(fp));
+    // type: v1 Camera 0x4340
     call.write<uint32_t>(call.reg(v0), 0);
     f[0] = call.read<uint32_t>(call.reg(v1));
     f[0] = bozo::fadd(ctx, f[0], f[1]);

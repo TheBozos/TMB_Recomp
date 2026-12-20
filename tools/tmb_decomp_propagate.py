@@ -57,6 +57,12 @@ POINTEE = {  # (record, field path) -> the record its pointer points at; ('sdata
     ('sdata', 'hdCsTestPts_4fbe78'): 'HdCsTestPts',
 }
 TYPE_NOTE = re.compile(r'//\s*type: (\w+) (\w+)(?: ([-+]?0x[0-9a-f]+))?')
+SPREF = re.compile(r'call\.(?:read|write)<\w+>\(call\.sp\(\)(?: \+ (0x[0-9a-f]+|\d+))?[,)]')
+SPWRITE = re.compile(r'call\.write<(\w+)>\(call\.sp\(\)(?: \+ (0x[0-9a-f]+|\d+))?,')
+SPSTORE = re.compile(r'call\.write<u?int(?:32|64)_t>\(call\.sp\(\)(?: \+ (0x[0-9a-f]+|\d+))?, call\.reg(?:64)?\((\w+)\)\);')
+SPLOAD = re.compile(r'call\.leave(?:64)?\((\w+), (?:static_cast<\w+>\()?call\.read<u?int(?:32|64)_t>\(call\.sp\(\)(?: \+ (0x[0-9a-f]+|\d+))?\)\)?\);')
+SPANY = re.compile(r'\bcall\.sp\(\)(?: \+ (0x[0-9a-f]+|\d+))?')
+ADD = re.compile(r'call\.leave\((\w+), call\.reg\((\w+)\) \+ call\.reg\((\w+)\)\);')
 CONSTLOAD = re.compile(r'call\.leave\((\w+), (0x[0-9a-f]+)u?\);')
 SDLOAD = re.compile(r'call\.leave\((\w+), sdata->(\w+)\);')
 LOAD = re.compile(r'call\.leave\((\w+), as<(\w+)>\(call\.reg\(\w+\)(?:\s*[-+]\s*0x[0-9a-f]+)?\)->([\w\[\]\.]+)\);')
@@ -186,6 +192,26 @@ def outermost(facts):
     return None
 
 
+def element_of(cls, rel, size):
+    """An element of one of cls's tables at offset rel (as if index 0) read at size: ('array', class, name, type)
+    for a plain table, ('member', class, offset in the element, path, type) for a table of records."""
+    s, _ = LAYOUTS[cls]
+    for o, t, name, count in s['arrays']:
+        n = SIZES.get(t)
+        if n and count > 1 and o <= rel < o + count * n and n == size and (rel - o) % n == 0:
+            return ('array', cls, name, t)
+    for o, c, count, name in s['members']:
+        n = LAYOUTS[c][0]['size']
+        if o <= rel < o + count * n:
+            inner = (rel - o) % n
+            if count > 1:
+                r = resolve(c, inner, size)
+                if r and SIZES.get(r[2]) == size:
+                    return ('member', c, inner, r[0], r[2])
+            return element_of(c, inner, size)
+    return None
+
+
 def writes(line):
     if re.search(r'\belse\b', line):  # paths part: no textual order between the two branches
         return set(REGS)
@@ -241,11 +267,53 @@ def main():
                         best = v
                 return best
             edits = {}
+
+            def emit(i, col, target, ft, cls):  # the raw access at (i, col) becomes target (of type ft), same address
+                l = lines[i]
+                m = ACCESS.match(l, col)
+                ty = m[3]
+                open_ = m.end()
+                close = end_of_call(l, open_)
+                begin = m.start()
+                while begin >= 2 and l[begin - 2:begin] == '::':
+                    q = re.search(r'[A-Za-z_]\w*$', l[:begin - 2])
+                    if not q:
+                        break
+                    begin = q.start()
+                if (m[1] or m[2]) in ('read', 'ld'):
+                    new = target if ty == ft else 'std::bit_cast<%s>(%s)' % (ty, target)
+                else:
+                    value = split_args(l[open_ + 1:close])[-1].strip()
+                    new = '%s = %s' % (target, value) if ty == ft else \
+                        '%s = std::bit_cast<%s>(static_cast<%s>(%s))' % (target, ft, ty, value)
+                edits.setdefault(i, []).append((begin, close + 1, new, cls))
+
             for a, b in zip(starts, starts[1:]):
                 # each register's segments: line ranges between its writes; a goto target starts a new segment for a
                 # register unless every goto to it brings the fall-through's value (iterated: the kills only grow)
                 body = range(a, b)
-                wr = {i: writes(lines[i]) for i in body}
+                # stack slots are registers too: a pointer spilled to sp + n and reloaded is the same value; a write
+                # of another width there, an else, or a call (for slots whose address a callee may have) ends it
+                slots = sorted({int(m[1] or '0', 0) for i in body for m in SPREF.finditer(lines[i])})
+                names = {n: 'sp+%x' % n for n in slots}
+                escape = [int(m[1] or '0', 0) for i in body for m in SPANY.finditer(lines[i])
+                          if not re.search(r'call\.(?:read|write)<\w+>\(\(?$', lines[i][:m.start()])]
+                if any(re.search(r'call\.move\(\w+, sp\)', lines[i]) for i in body):
+                    escape.append(0)
+                low = min(escape) if escape else None
+                ALL = list(REGS) + [names[n] for n in slots]
+
+                def wr_of(line):
+                    w = writes(line)
+                    if w == set(REGS):
+                        return set(ALL)
+                    for m in SPWRITE.finditer(line):
+                        o, n = int(m[2] or '0', 0), SIZES.get(m[1], 4)
+                        w |= {names[x] for x in slots if x < o + n and o < x + 8}
+                    if low is not None and ('callGuest(' in line or 'jumpGuest(' in line or 'tailGuest(' in line):
+                        w |= {names[x] for x in slots if x >= low}
+                    return w
+                wr = {i: wr_of(lines[i]) for i in body}
                 gotos = collections.defaultdict(list)
                 labels = {}
                 dispatch = set()  # switch (call.from): a resume is the guest call's return, not a join
@@ -266,7 +334,7 @@ def main():
                         labels[i] = lines[i].strip()[:-1]
                 kill = {i: set() for i in labels}
                 while True:
-                    seg = {r: 0 for r in REGS}
+                    seg = {r: 0 for r in ALL}
                     at = {}
                     for i in body:
                         if i in kill:
@@ -280,7 +348,7 @@ def main():
                     for i, name in labels.items():
                         before = at[i - 1] if i - 1 in at else None
                         for g in gotos.get(name, ()):
-                            for r in REGS:
+                            for r in ALL:
                                 if r in kill[i]:
                                     continue
                                 # the value the goto carries: its line's segment, after the line's own writes
@@ -299,21 +367,50 @@ def main():
                         n, dd = parent[n]
                         d += dd
                     return n, d
+                constv = {}  # root -> its value, where a constant (an address the code loads whole)
+                adds = []  # (dst node, operand node, operand node): dst = one + the other, neither a constant
+
+                def union(nd, src, delta):  # nd's value is src's + delta
+                    ns, ds = find(src)
+                    rd, dd = find(nd)
+                    if rd != ns:
+                        parent[rd] = (ns, ds + delta - dd)
+                        if rd in constv and ns not in constv:
+                            constv[ns] = constv.pop(rd) - (ds + delta - dd)
                 for i in body:
                     for m in COPY.finditer(lines[i]):
                         dst, src = m[2], m[3]
                         if dst not in at[i] or src not in at[i] or dst == 'zero':
                             continue
                         delta = int(m[5], 16) * (1 if m[4] == '+' else -1) if m[5] else 0
-                        nd = (dst, at[i][dst] + 1)
-                        ns, ds = find((src, at[i][src]))
-                        rd, dd = find(nd)
-                        if rd != ns:
-                            parent[rd] = (ns, ds + delta - dd)
+                        union((dst, at[i][dst] + 1), (src, at[i][src]), delta)
+                    for m in SPSTORE.finditer(lines[i]):  # a register spilled: the slot holds its value
+                        sl, r = names.get(int(m[1] or '0', 0)), m[2]
+                        if sl and r in at[i]:
+                            union((sl, at[i][sl] + 1), (r, at[i][r]), 0)
+                    for m in SPLOAD.finditer(lines[i]):  # and reloaded
+                        r, sl = m[1], names.get(int(m[2] or '0', 0))
+                        if sl and r in at[i] and r != 'zero':
+                            union((r, at[i][r] + 1), (sl, at[i][sl]), 0)
+                    for m in CONSTLOAD.finditer(lines[i]):  # a known address: the record that holds it, exactly
+                        if m[1] in at[i] and m[1] != 'zero':
+                            root, d = find((m[1], at[i][m[1]] + 1))
+                            constv[root] = int(m[2], 16) - d
+                    for m in ADD.finditer(lines[i]):  # dst = x + y: a constant added is an offset; else an index
+                        dst, x, y = m[1], m[2], m[3]
+                        if not all(r in at[i] for r in (dst, x, y)) or dst == 'zero':
+                            continue
+                        nx, ny = (x, at[i][x]), (y, at[i][y])
+                        cx, cy = find(nx), find(ny)
+                        if cy[0] in constv:
+                            union((dst, at[i][dst] + 1), nx, constv[cy[0]] + cy[1])
+                        elif cx[0] in constv:
+                            union((dst, at[i][dst] + 1), ny, constv[cx[0]] + cx[1])
+                        else:
+                            adds.append(((dst, at[i][dst] + 1), nx, ny))
                 facts = collections.defaultdict(set)
                 segof = {}
                 loads = []
-                constv = {}
                 m = re.match(r'TMB_ROUTINE\((0x[0-9a-f]+)', lines[a])
                 for r, t in SIGS.get(int(m[1], 16), {}).items():  # the arguments at entry
                     facts[find((r, 0))[0]].add((t, -find((r, 0))[1]))
@@ -336,10 +433,6 @@ def main():
                         if r in at[i] and t in LAYOUTS:
                             root, d = find((r, at[i][r]))
                             facts[root].add((t, k - d))
-                    for m in CONSTLOAD.finditer(l):  # a known address: the record that holds it, exactly
-                        if m[1] in at[i] and m[1] != 'zero':
-                            root, d = find((m[1], at[i][m[1]] + 1))
-                            constv[root] = int(m[2], 16) - d
                     for m in [*LOAD.finditer(l), *SDLOAD.finditer(l)]:  # a pointer loaded from a field (or global)
                         dst = m[1]
                         key = (m[2], re.sub(r'\[\d+\]', '[]', m[3])) if m.re is LOAD else ('sdata', m[2])
@@ -370,6 +463,33 @@ def main():
                         best = outermost({(t, k + d) for t, k in f}) if f else None
                         FIELDS[key].append(best[0] if best and best[1] == 0 else None)
                     continue
+                indexed = {}  # root -> (operand root, offset): root = that operand + offset + an index
+                # loop cursors: at a join, a register whose every incoming value is the fall-through's or its own
+                # (stepped by a constant) walks a table from the fall-through's value
+                for li, name in labels.items():
+                    if li - 1 not in at:
+                        continue
+                    for r in kill[li]:
+                        if r == 'zero' or r not in at[li]:
+                            continue
+                        new = find((r, at[li][r]))
+                        ft = find((r, at[li - 1][r] + (1 if r in wr[li - 1] else 0)))
+                        carried = [find((r, at[g][r] + (1 if r in wr[g] else 0))) for g in gotos.get(name, ())]
+                        if new[0] != ft[0] and all(c[0] in (new[0], ft[0]) for c in carried) and \
+                                any(c[0] == new[0] for c in carried):
+                            adds.append(((r, at[li][r]), (r, at[li - 1][r] + (1 if r in wr[li - 1] else 0)), None))
+                for nd, ox, oy in adds:
+                    rd, dd = find(nd)
+                    if oy is None:  # a loop cursor
+                        rx, dx = find(ox)
+                        if facts.get(rx) and not facts.get(rd):
+                            indexed[rd] = (rx, dx - dd)
+                        continue
+                    (rx, dx), (ry, dy) = find(ox), find(oy)
+                    if facts.get(rx) and not facts.get(ry):
+                        indexed[rd] = (rx, dx - dd)
+                    elif facts.get(ry) and not facts.get(rx):
+                        indexed[rd] = (ry, dy - dd)
                 for (i, col), (root, d) in segof.items():
                     f = facts.get(root)
                     if not f and root in constv:
@@ -380,8 +500,36 @@ def main():
                         hold = next(((c0, lo + (addr - lo) // sz * sz) for lo, hi, c0, sz in FIXED if lo <= addr < hi), None)
                         if hold:
                             f = {(hold[0], value - hold[1] - d)}
+                    if not f and root in indexed:  # a pointer into one of a record's tables: its element
+                        ro, off = indexed[root]
+                        fo = outermost(facts[ro])
+                        m0 = ACCESS.match(lines[i], col)
+                        a0 = SITE.match(lines[i][m0.end():])
+                        imm0 = int(a0[2], 0) if a0[2] else 0
+                        el = element_of(fo[0], fo[1] + off + d + imm0, SIZES[m0[3]]) \
+                            if fo and fo[0] in LAYOUTS and m0[3] in SIZES else None
+                        if el:
+                            reg_ = 'call.reg(%s)' % a0[1]
+                            if el[0] == 'array':
+                                emit(i, col, 'element<&%s::%s>(%s%s)' % (el[1], el[2], reg_, '' if not imm0 else
+                                     ' %s 0x%x' % ('+' if imm0 > 0 else '-', abs(imm0))), el[3], el[1])
+                            else:
+                                cc = el[2] - imm0
+                                emit(i, col, 'as<%s>(%s%s)->%s' % (el[1], reg_, '' if not cc else
+                                     ' %s 0x%x' % ('-' if cc > 0 else '+', abs(cc)), el[3]), el[4], el[1])
+                            continue
                     if not f:
-                        RAW.append((path, i + 1, lines[a].split('"')[1], lines[i].strip()))
+                        why = ''
+                        if root in indexed:
+                            ro, off = indexed[root]
+                            fo = outermost(facts[ro])
+                            m0 = ACCESS.match(lines[i], col)
+                            a0 = SITE.match(lines[i][m0.end():])
+                            if fo:
+                                why = '  // table? %s %+#x %s: no table there' % (fo[0], fo[1] + off + d + (int(a0[2], 0) if a0[2] else 0), m0[3])
+                        elif root in {find(n)[0] for n, _, _ in adds}:
+                            why = '  // an index added to a base nothing types'
+                        RAW.append((path, i + 1, lines[a].split('"')[1], lines[i].strip() + why))
                         skipped['no fact'] += 1
                         continue
                     best = outermost(f)
@@ -412,23 +560,8 @@ def main():
                         skipped['no field there'] += 1
                         continue
                     name, _, ft = r
-                    open_ = m.end()
-                    close = end_of_call(l, open_)
-                    begin = m.start()
-                    while begin >= 2 and l[begin - 2:begin] == '::':
-                        q = re.search(r'[A-Za-z_]\w*$', l[:begin - 2])
-                        if not q:
-                            break
-                        begin = q.start()
                     base = 'call.reg(%s)' % a2[1] + ('' if not k else ' %s 0x%x' % ('-' if k > 0 else '+', abs(k)))
-                    target = 'as<%s>(%s)->%s' % (cls, base, name)
-                    if (m[1] or m[2]) in ('read', 'ld'):
-                        new = target if ty == ft else 'std::bit_cast<%s>(%s)' % (ty, target)
-                    else:
-                        value = split_args(l[open_ + 1:close])[-1].strip()
-                        new = '%s = %s' % (target, value) if ty == ft else \
-                            '%s = std::bit_cast<%s>(static_cast<%s>(%s))' % (target, ft, ty, value)
-                    edits.setdefault(i, []).append((begin, close + 1, new, cls))
+                    emit(i, col, 'as<%s>(%s)->%s' % (cls, base, name), ft, cls)
             if not edits:
                 continue
             used = set()
@@ -447,6 +580,8 @@ def main():
                     text = text.replace('#include "tmb/decomp/routine.h"', '#include "tmb/decomp/routine.h"\n#include "records/%s.h"' % cls, 1)
                 if 'using tmb::decomp::records::%s;' % cls not in text:
                     text = text.replace('using tmb::decomp::Call;', 'using tmb::decomp::Call;\nusing tmb::decomp::records::%s;' % cls, 1)
+            if 'element<&' in text and 'using tmb::decomp::element;' not in text:
+                text = text.replace('using tmb::decomp::Call;', 'using tmb::decomp::Call;\nusing tmb::decomp::element;', 1)
             if 'using tmb::decomp::as;' not in text:
                 text = text.replace('using tmb::decomp::Call;', 'using tmb::decomp::Call;\nusing tmb::decomp::as;', 1)
             if 'std::bit_cast' in text and '#include <bit>' not in text:

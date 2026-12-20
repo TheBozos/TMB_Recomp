@@ -25,6 +25,7 @@ using tmb::decomp::sdata;
 namespace sym = tmb::decomp::symbols;
 namespace ps2 = tmb::decomp::ps2;
 using tmb::decomp::Call;
+using tmb::decomp::element;
 
 // offsetButtonLegend(float)
 TMB_ROUTINE(0x18f6a8, "offsetButtonLegend__Ff", leaf, v0)
@@ -6175,7 +6176,7 @@ findCharacter:
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(a0, call.reg(a3) + call.reg(v0));
     call.leave(v1, call.reg(a0) + call.reg(a1));
-    call.leave(v0, call.read<uint32_t>(call.reg(v1) + 0x2290));
+    call.leave(v0, element<&ShellInfo::storyMovie3State>(call.reg(v1) + 0x2290));
     {
         const bool c = call.reg64(v0) != call.reg64(a2);
         call.leave(v0, 0xca);
@@ -6197,11 +6198,11 @@ clearMinionWord:
     // type: v0 ShellInfo 0x18000
     call.leave(v1, call.reg(v0) + 0x2290);
     call.leave(v1, call.reg(v1) + call.reg(a1));
-    call.leave(a1, call.read<uint32_t>(call.reg(v1)));
+    call.leave(a1, element<&ShellInfo::storyMovie3State>(call.reg(v1)));
     if (call.reg64(a1) != call.reg64(a2))
         goto checkInterruption;
     as<ShellInfo>(call.reg(v0) - 0x18000)->unlockPending = call.reg(a1);
-    call.write<uint32_t>(call.reg(v1), 0);
+    element<&ShellInfo::storyMovie3State>(call.reg(v1)) = 0;
     goto checkInterruption;
 minionNotTriggered:
     call.leave(v0, 1);
@@ -7980,7 +7981,7 @@ showMilepost:
     call.leave(a0, as<ShellInfo>(call.reg(v0))->switches[90].item[3]);
     if (call.callGuest(8, kHierSetSwitch, kMilepostShown)) return;
 milepostShown:
-    call.leave(v1, call.read<uint32_t>(call.reg(s1) + 0x20));
+    call.leave(v1, as<MenuSwitchRow>(call.reg(s1))->item[8]);
     // type: v1 HierCsPool
     call.leave(v0, 0x5a);
     call.leave(a3, sdata->levelLoadCounter);
@@ -8017,7 +8018,7 @@ aEased:
     call.leave(v0, as<ShellInfo>(call.reg(s0) - 0x171d0)->entries[90].item[4].cs);
     // type: v0 HierCsPool
     f[15] = f[20];
-    call.leave(v1, call.read<uint32_t>(call.reg(s1) + 0x20));
+    call.leave(v1, as<MenuSwitchRow>(call.reg(s1))->item[8]);
     // type: v1 HierCsPool
     as<HierCsPool>(call.reg(v0))->positionX = f[0];
     f[13] = call.read<uint32_t>(0x4f9544); // -706.0f
@@ -8025,7 +8026,7 @@ aEased:
     f[14] = sdata->HDMP_easePercent;
     if (call.callGuest(8, kSmoothEasyIn, kBEased)) return;
 bEased:
-    call.leave(v0, call.read<uint32_t>(call.reg(s1) + 0x20));
+    call.leave(v0, as<MenuSwitchRow>(call.reg(s1))->item[8]);
     // type: v0 HierCsPool
     call.leave(a3, sdata->levelLoadCounter);
     as<HierCsPool>(call.reg(v0))->positionX = f[0];
@@ -8095,7 +8096,7 @@ slide:
         if (c)
             goto checkExit;
     }
-    call.leave(v0, call.read<uint32_t>(call.reg(s3) + 0x20));
+    call.leave(v0, as<MenuSwitchRow>(call.reg(s3))->item[8]);
     // type: v0 HierCsPool
     call.leave(at, 0x43480000); // 200.0f
     f[0] = call.reg(at);
@@ -8103,7 +8104,7 @@ slide:
     bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
     if (!bozo::fcond(ctx))
     {
-        call.leave(s0, call.read<uint32_t>(call.reg(s4) + 0x20));
+        call.leave(s0, as<MenuSwitchRow>(call.reg(s4))->item[8]);
         goto slideD;
     }
     // type: v0 HierCsPool
@@ -8111,7 +8112,7 @@ slide:
     f[0] = call.reg(at);
     f[0] = bozo::fadd(ctx, f[1], f[0]);
     as<HierCsPool>(call.reg(v0))->positionZ = f[0];
-    call.leave(s0, call.read<uint32_t>(call.reg(s4) + 0x20));
+    call.leave(s0, as<MenuSwitchRow>(call.reg(s4))->item[8]);
 slideD:
     // type: s0 HierCsPool
     call.leave(at, 0xc3c80000); // -400.0f
@@ -17867,7 +17868,7 @@ afterHierSetSwitch19:
     call.leave(a1, 1);
     call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(v1), call.reg(s1)));
     call.leave(v1, call.reg(v0) + call.reg(a0));
-    call.leave(a0, call.read<uint32_t>(call.reg(v1) + 8));
+    call.leave(a0, as<MenuSwitchRow>(call.reg(v1))->item[2]);
     if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch20)) return;
 afterHierSetSwitch20:
     call.leave(v0, 5);
@@ -21543,7 +21544,7 @@ loopPickStep2:
     call.leave(v0, call.reg(v0) - 0x1);
     call.leave(v0, call.reg(v0) << 2);
     call.leave(v0, call.reg(a2) + call.reg(v0));
-    call.leave(v1, call.read<uint32_t>(call.reg(v0)));
+    call.leave(v1, element<&ShellInfo::carSelectId>(call.reg(v0)));
     call.write<uint32_t>(call.reg(a0), call.reg(v1));
     call.leave(a0, call.reg(a0) + 4);
     if (call.reg64(a3) != 0)

@@ -603,6 +603,7 @@ firstRecord:
     call.leave(v0, as<texfile>(call.reg(s6))->recordOffset << 4);
     call.leave(t1, call.reg(s0) + 0xffffedb0u); // texAllBins
     call.leave(fp, sym::texBinE);
+    // type: fp TexBinE
     sdata->texBins = call.reg(t1);
     call.leave(v1, 0x750000);
     call.leave(s7, sym::jBookmark);

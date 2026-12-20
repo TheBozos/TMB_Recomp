@@ -27,6 +27,8 @@ using tmb::decomp::records::Vehicle;
 using tmb::decomp::sdata;
 #include "tmb/decomp/ps2float.h"
 #include "tmb/decomp/routine.h"
+#include "records/Tire.h"
+#include "records/MenuEntryRow.h"
 #include "records/TakeHitDat.h"
 #include "records/HierCsPool.h"
 #include "records/FVector.h"
@@ -36,6 +38,8 @@ using tmb::decomp::sdata;
 namespace sym = tmb::decomp::symbols;
 namespace ps2 = tmb::decomp::ps2;
 using tmb::decomp::Call;
+using tmb::decomp::records::Tire;
+using tmb::decomp::records::MenuEntryRow;
 using tmb::decomp::records::TakeHitDat;
 using tmb::decomp::records::HierCsPool;
 using tmb::decomp::records::FVector;
@@ -1018,6 +1022,7 @@ TMB_ROUTINE(0x1ab2d0, "vehicleSetCsKlod__7Vehicle", calls, none)
         {
             call.leave(v1, call.read<uint32_t>(vehicle + 0x20c0));
             call.leave(v0, call.read<uint32_t>(vehicle + 0x2018));
+            // type: v0 HierCsPool
             call.leave(a0, call.read<uint8_t>(vehicle + 0x20c0));
             call.leave(v0, call.reg(v0) + call.reg(v1));
             call.write<uint8_t>(call.reg(v0) + 0x9c, static_cast<uint8_t>(call.reg(a0)));
@@ -2476,6 +2481,7 @@ switched:
 messaged:
     call.leave(a0, sdata->game);
     call.leave(v0, call.reg(a0) + call.reg(s0));
+    // type: v0 TheGame 0x1b0000
     call.leave(a1, call.read<uint32_t>(call.reg(v0) + 0x3dd0));
     call.leave(v1, static_cast<int64_t>(call.reg64(a1)) < 2);
     savedRa();
@@ -2627,6 +2633,7 @@ rightOff:
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(a1, 4);
     call.leave(a0, call.reg(a0) + call.reg(v0));
+    // type: a0 TheGame 0x1a8000
     call.leave(v1, call.read<uint32_t>(call.reg(a0) + 0x6650));
     call.leave(v0, 0x23);
     if (call.reg64(v1) != call.reg64(a1))
@@ -3765,7 +3772,7 @@ tires:
     call.leave(s1, call.reg(s3) + 0x1a90);
     call.leave(s7, 2);
 tire:
-    call.leave(v0, call.read<uint32_t>(call.reg(s1) + 0xb8));
+    call.leave(v0, as<Tire>(call.reg(s1))->inAir);
     if (call.reg64(v0) != 0)
     {
         call.leave(s0, call.reg(s0) + 1);
@@ -3820,7 +3827,7 @@ addZ:
         call.leave(s0, call.reg(s0) + 1);
         goto nextTire;
     }
-    f[0] = call.read<uint32_t>(call.reg(s1) + 0x64);
+    f[0] = as<Tire>(call.reg(s1))->fallDrop;
     bozo::fcompare(ctx, bozo::ps2f::le(f[0], f[21]));
     call.move(a0, s3);
     if (!bozo::fcond(ctx))
@@ -4625,6 +4632,7 @@ switch2774Off:
     if (call.callGuest(8, kTerminateChargerSpecialChargeUpSound, kChargeSoundEnded)) return;
 chargeSoundEnded:
     call.leave(v0, as<Vehicle>(call.reg(s2))->kind32Node);
+    // type: v0 HierSwitchList
 listSwitch:
     call.leave(v1, call.reg(s0) << 2);
     call.leave(a1, 0);
@@ -4637,6 +4645,7 @@ listSwitchOff:
     if (call.reg64(v0) != 0)
     {
         call.leave(v0, as<Vehicle>(call.reg(s2))->kind32Node);
+        // type: v0 HierSwitchList
         if (call.checkpoint(32, kListSwitch)) return;
         goto listSwitch;
     }
@@ -5217,7 +5226,7 @@ kind1e0:
     call.leave(a0, 0x1b0000);
     call.leave(a1, 0xe);
     call.leave(v0, call.reg(v0) + call.reg(a0));
-    call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x3db0));
+    call.leave(v1, as<TheGame>(call.reg(v0) - 0x1b0000)->level);
     if (call.reg64(v1) == call.reg64(a1))
     {
         call.move(a0, sp);
@@ -5684,7 +5693,7 @@ read800:
     call.leave(a0, 0x1b0000);
     call.leave(v0, sdata->game);
     call.leave(v0, call.reg(v0) + call.reg(a0));
-    call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x3db8));
+    call.leave(v1, as<TheGame>(call.reg(v0) - 0x1b0000)->playerCount);
     call.leave(v1, static_cast<int64_t>(call.reg64(v1)) < 2);
     call.leave(a0, 0x1000);
     if (call.reg64(v1) == 0)
@@ -6190,7 +6199,7 @@ blownUp:
         call.leave(v0, as<Vehicle>(call.reg(s0))->deaths);
         goto countBlowUp;
     }
-    call.leave(v0, call.read<uint32_t>(call.reg(a1) + 0x2360));
+    call.leave(v0, as<MenuEntryRow>(call.reg(a1) + 0x2350)->item[0].positionX);
     call.leave(v0, static_cast<int64_t>(call.reg64(v0)) < 3);
     if (call.reg64(v0) != 0)
     {
@@ -7519,7 +7528,7 @@ TMB_ROUTINE(0x1ae9c0, "tankerUpdateDeathSequence__7Vehicle", calls, none)
     call.write<uint32_t>(call.sp() + 0x48, f[21]);
     call.leave(a0, 0x14);
     call.write<uint32_t>(call.sp() + 0x40, f[20]);
-    call.leave(v0, call.read<uint32_t>(call.reg(v1) + 0x3db0));
+    call.leave(v0, as<TheGame>(call.reg(v1) - 0x1b0000)->level);
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0x30));
     if (call.reg64(v0) != call.reg64(a0))
         goto restore;
@@ -7723,6 +7732,7 @@ debrisBlown:
     call.leave64(v1, call.reg64(v1) | 0x8000ull);
     call.leave(a1, 3);
     call.leave(v1, call.reg(v0) + call.reg(v1));
+    // type: v1 TheGame 0x1a8000
     call.leave(a0, call.read<uint32_t>(call.reg(v1) + 0x345c));
     if (call.reg64(a0) != call.reg64(a1))
     {
@@ -7812,7 +7822,7 @@ shadowOffB:
     call.leave(v0, sdata->game);
     call.leave(a0, 0x1b0000);
     call.leave(v0, call.reg(v0) + call.reg(a0));
-    call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x3db8));
+    call.leave(v1, as<TheGame>(call.reg(v0) - 0x1b0000)->playerCount);
     call.leave(v1, static_cast<int64_t>(call.reg64(v1)) < 3);
     if (call.reg64(v1) == 0)
     {
@@ -10544,7 +10554,7 @@ checkMinion:
     call.leave(a0, 0x1b0000);
     call.leave(a1, 0xe);
     call.leave(v0, call.reg(v0) + call.reg(a0));
-    call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x3db0));
+    call.leave(v1, as<TheGame>(call.reg(v0) - 0x1b0000)->level);
     call.leave(v0, 0x220);
     if (call.reg64(v1) != call.reg64(a1))
         goto checkTanker;
@@ -10568,13 +10578,13 @@ checkTanker:
     call.leave(a0, 0x1b0000);
     call.leave(a1, 0x14);
     call.leave(v0, call.reg(v0) + call.reg(a0));
-    call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x3db0));
+    call.leave(v1, as<TheGame>(call.reg(v0) - 0x1b0000)->level);
     call.leave(v0, 1);
     if (call.reg64(v1) != call.reg64(a1))
         goto fieldHit;
     if (call.reg64(s7) != 0)
     {
-        call.write<uint32_t>(call.reg(s0) + 0x18, call.reg(v0));
+        as<Vehicle>(call.reg(s0))->prevOrientationR0Z = call.reg(v0);
         goto countHits;
     }
     call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(as<Vehicle>(call.reg(s3))->dead)));
@@ -11002,7 +11012,7 @@ sameTeam:
         call.leave(v0, as<Vehicle>(call.reg(s3))->deaths);
         goto dead;
     }
-    call.leave(v0, call.read<uint32_t>(call.reg(a1) + 0x2360));
+    call.leave(v0, as<MenuEntryRow>(call.reg(a1) + 0x2350)->item[0].positionX);
     call.leave(v0, static_cast<int64_t>(call.reg64(v0)) < 3);
     if (call.reg64(v0) != 0)
     {
@@ -11091,6 +11101,7 @@ recordHit:
     call.leave64(s0, call.reg64(s0) | 0x8000ull);
     call.leave(a0, 1);
     call.leave(v0, call.reg(v0) + call.reg(s0));
+    // type: v0 TheGame 0x1a8000
     call.leave(v1, call.reg(s1) + call.reg(v1));
     call.leave(v0, call.reg(v0) + call.reg(v1));
     call.write<uint32_t>(call.reg(v0) + 0x45c4, call.reg(a0));
@@ -11100,6 +11111,7 @@ hitRecorded:
     call.leave(v1, sdata->game);
     call.leave64(a1, bozo::mult(ctx->hi, ctx->lo, call.reg(a0), call.reg(s2)));
     call.leave(v1, call.reg(v1) + call.reg(s0));
+    // type: v1 TheGame 0x1a8000
     call.leave(a0, call.reg(a1) + call.reg(s1));
     call.leave(v1, call.reg(v1) + call.reg(a0));
     call.write<uint32_t>(call.reg(v1) + 0x45c8, call.reg(v0));
@@ -13581,6 +13593,7 @@ shellTable:
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(a3, call.reg(a3) + 1);
     call.leave(v0, call.reg(t1) + call.reg(v0));
+    // type: v0 ShellInfo 0x18000
     call.leave(a2, static_cast<int64_t>(call.reg64(a3)) < 14);
     call.leave(v1, call.reg(v0) + call.reg(a0));
     call.write<uint32_t>(call.reg(v1) + 0x2220, 0);
@@ -13644,6 +13657,7 @@ nextGroup:
     call.leave64(v0, call.reg64(v0) | 0xa21cull);
     call.leave(v1, 0x14);
     call.leave(v0, call.reg(t1) + call.reg(v0));
+    // type: v0 ShellInfo 0x1a21c
 shellWord:
     call.write<uint32_t>(call.reg(v0), 0);
     call.leave(v1, call.reg(v1) - 0x1);
@@ -15688,6 +15702,7 @@ L1a5e54:
     call.leave(v1, 1);
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(v0, call.reg(a1) + call.reg(v0));
+    // type: v0 TheGame 0x1a8000
     call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x6650));
     call.leave(v0, 4);
     if (call.reg64(a0) == call.reg64(v1))
@@ -16686,6 +16701,7 @@ L1a6dd4:
     call.leave(at, 0x3f400000); // 0.75f
     f[15] = call.reg(at);
     call.leave(v1, call.reg(v1) + call.reg(v0));
+    // type: v1 TheGame 0x1a8000
     f[16] = call.read<uint32_t>(0x4f9c98); // 0.0005f
     call.leave(a0, 4);
     f[14] = call.read<uint32_t>(0x4f9c9c); // 0.02f
@@ -16791,7 +16807,7 @@ L1a6f40:
     call.leave(a0, 0x1b0000);
     call.leave(a1, 0xe);
     call.leave(v0, call.reg(v0) + call.reg(a0));
-    call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x3db0));
+    call.leave(v1, as<TheGame>(call.reg(v0) - 0x1b0000)->level);
     if (call.reg64(v1) == call.reg64(a1))
     {
         call.leave(a0, as<Vehicle>(call.reg(s1))->cs);
@@ -16997,6 +17013,7 @@ L1a725c:
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(a1, 4);
     call.leave(a0, call.reg(a0) + call.reg(v0));
+    // type: a0 TheGame 0x1a8000
     call.leave(v1, call.read<uint32_t>(call.reg(a0) + 0x6650));
     if (call.reg64(v1) != call.reg64(a1))
         goto L1a728c;

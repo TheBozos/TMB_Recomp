@@ -9,6 +9,7 @@ using tmb::decomp::records::ShellInfo;
 #include <bit>
 using tmb::decomp::sdata;
 #include "tmb/decomp/routine.h"
+#include "records/UiMemCardStep.h"
 #include "records/Vehicle.h"
 #include "records/TheGame.h"
 #include "records/GameData.h"
@@ -21,6 +22,8 @@ using tmb::decomp::sdata;
 
 namespace sym = tmb::decomp::symbols;
 using tmb::decomp::Call;
+using tmb::decomp::element;
+using tmb::decomp::records::UiMemCardStep;
 using tmb::decomp::records::Vehicle;
 using tmb::decomp::records::TheGame;
 using tmb::decomp::records::GameData;
@@ -3356,9 +3359,9 @@ handler:
     call.leave(v1, as<ShellInfo>(call.reg(s0) - 0x19ec0)->memCardUi[0].selection);
     call.leave(v1, call.reg(v1) << 3);
     call.leave(v0, call.reg(s0) + call.reg(v1));
-    call.leave64(a0, static_cast<uint64_t>(static_cast<int16_t>(call.read<uint16_t>(call.reg(v0) + 8))));
+    call.leave64(a0, static_cast<uint64_t>(static_cast<int16_t>(as<UiMemCardStep>(call.reg(v0) + 0x8)->delta)));
     call.move(v1, v0);
-    call.leave(v0, call.read<uint32_t>(call.reg(v1) + 0xc));
+    call.leave(v0, as<UiMemCardStep>(call.reg(v1) + 0x8)->func);
     {
         const uint32_t target = call.reg(v0);
         call.leave(a0, call.reg(s0) + call.reg(a0));
@@ -3378,7 +3381,7 @@ handled:
     call.leave(v0, call.reg(v1) << 2);
     as<ShellInfo>(call.reg(s0) - 0x19ec0)->memCardUi[0].selection = call.reg(v1);
     call.leave(v0, call.reg(s0) + call.reg(v0));
-    call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x80));
+    call.leave(v1, element<&UiMemCard::stepSelection>(call.reg(v0) + 0x80));
     as<ShellInfo>(call.reg(s0) - 0x19ec0)->memCardUi[0].selectionValue = call.reg(v1);
 prompt:
     call.move(a0, s0);
@@ -3390,7 +3393,7 @@ inputHandled:
     call.leave(v0, as<ShellInfo>(call.reg(s0) - 0x19ec0)->memCardUi[0].selection);
     call.leave(v0, call.reg(v0) << 3);
     call.leave(v0, call.reg(s0) + call.reg(v0));
-    call.leave64(v1, static_cast<uint64_t>(static_cast<int16_t>(call.read<uint16_t>(call.reg(v0) + 0xa))));
+    call.leave64(v1, static_cast<uint64_t>(static_cast<int16_t>(as<UiMemCardStep>(call.reg(v0) + 0x8)->index)));
     if (call.reg64(v1) != 0)
     {
         call.leave(v0, 0);
@@ -5076,7 +5079,7 @@ infoReread:
     call.leave(v1, call.reg(a0) << 2);
     as<UiMemCard>(call.reg(s1))->formatSelection = call.reg(a0);
     call.leave(v1, call.reg(s1) + call.reg(v1));
-    call.write<uint32_t>(call.reg(v1) + 0x58, 0);
+    element<&UiMemCard::stepBackStop>(call.reg(v1) + 0x58) = 0;
     as<UiMemCard>(call.reg(s1))->promptText = 0;
     goto done;
 questionUp:
@@ -7566,7 +7569,7 @@ unpackBit37:
     call.leave(v1, call.reg(a1) + call.reg(v1));
     call.leave(s0, call.reg(s0) + 1);
     call.leave(v0, static_cast<int64_t>(call.reg64(s0)) < 23);
-    call.write<uint32_t>(call.reg(v1) + 0x21cc, call.reg(a0));
+    element<&ShellInfo::levelLocked>(call.reg(v1) + 0x21cc) = call.reg(a0);
     if (call.reg64(v0) != 0)
     {
         if (call.checkpoint(32, kUnpackBits37)) return;

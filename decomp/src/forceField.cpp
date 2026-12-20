@@ -1003,8 +1003,10 @@ keepClut:
 moveOldArc:
     call.leave(v0, call.reg(a1) - call.reg(s0));
     call.leave(a0, call.reg(s3) - 0x3c10);
+    // type: a0 GameBss 0x3f0
     call.leave64(v0, call.reg64(v0) & 0xfull);
     call.leave(v1, call.reg(s4) - 0x3c50);
+    // type: v1 GameBss 0x3b0
     call.leave(v0, call.reg(v0) << 2);
     call.leave(t0, sdata->clutMod_924);
     call.leave(a0, call.reg(v0) + call.reg(a0));

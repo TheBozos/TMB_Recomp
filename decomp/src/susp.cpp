@@ -9,6 +9,7 @@ using tmb::decomp::records::Combo;
 using tmb::decomp::as;
 using tmb::decomp::records::Vehicle;
 #include "tmb/decomp/routine.h"
+#include "records/Tire.h"
 #include "records/TireDat.h"
 #include "bozo/recomp.h"
 
@@ -16,6 +17,7 @@ using tmb::decomp::records::Vehicle;
 
 namespace sym = tmb::decomp::symbols;
 using tmb::decomp::Call;
+using tmb::decomp::records::Tire;
 using tmb::decomp::records::TireDat;
 
 // void Vehicle::suspUpdateSuspension(void): the suspension's checks in turn: suspCheckSMC, suspCheckLanding,
@@ -1939,7 +1941,7 @@ pickTire:
     call.leave(v1, 3);
     call.leave(v0, call.reg(s1) + 0x1dd8);
 allTires:
-    call.write<uint32_t>(call.reg(v0), f[12]);
+    as<Tire>(call.reg(v0) - 0x78)->bumpAmplitude = f[12];
     call.leave(v1, call.reg(v1) - 0x1);
     call.leave(v0, call.reg(v0) - 0xf0);
     if (static_cast<int64_t>(call.reg64(v1)) >= 0)

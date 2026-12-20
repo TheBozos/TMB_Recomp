@@ -73,6 +73,22 @@ namespace tmb::decomp
     template <typename T>
     inline As<T> as(uint32_t address) { return As<T>{address}; }
 
+    // An element of a record's table reached through a pointer the routine made by adding an index to the table's
+    // base: element<&Hud::blipX>(call.reg(v0)) is blipX's element at that address, whichever index it is.
+    template <auto Member>
+    struct ElementOf;
+    template <typename C, typename E, std::size_t N, E (C::*M)[N]>
+    struct ElementOf<M>
+    {
+        using type = E;
+    };
+    template <auto Member>
+    inline typename ElementOf<Member>::type &element(uint32_t address)
+    {
+        using E = typename ElementOf<Member>::type;
+        return *reinterpret_cast<E *>(at(g_ram, address, sizeof(E)));
+    }
+
     // lq and sq: the 16 bytes at the address with its low 4 bits cleared, wherever they live (guest RAM or the
     // scratchpad).
     inline void lq(uint8_t *ram, uint32_t address, void *out) { std::memcpy(out, at(ram, address & ~15u, 16), 16); }

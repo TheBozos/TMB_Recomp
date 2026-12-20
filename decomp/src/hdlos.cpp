@@ -3010,6 +3010,7 @@ dirtyChecked:
 weightValue:
     call.leave(v0, call.reg(a0) << 2);
     call.leave(v0, call.reg(v0) + call.reg(v1));
+    // type: v0 AnimChannelArray
     f[1] = call.read<uint32_t>(call.reg(v0));
 checkWeight:
     f[0] = 0;
@@ -3037,6 +3038,7 @@ checkWeight:
     }
     call.leave(v0, as<animCharInstance>(call.reg(s0) - 0x4)->channelValues);
     call.leave(v1, call.reg(v1) + call.reg(v0));
+    // type: v1 AnimChannelArray
     f[0] = call.read<uint32_t>(call.reg(v1));
     as<animtransform>(call.reg(s1))->angle0 = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
 rotationY:
@@ -3073,6 +3075,7 @@ translationX:
     call.leave(v0, as<animCharInstance>(call.reg(s0) - 0x4)->channelValues);
     call.leave(v1, call.reg(v1) << 2);
     call.leave(v1, call.reg(v1) + call.reg(v0));
+    // type: v1 AnimChannelArray
     f[0] = call.read<uint32_t>(call.reg(v1));
     as<animtransform>(call.reg(s1))->translationX = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
 translationY:
@@ -3085,6 +3088,7 @@ translationY:
     }
     call.leave(v0, as<animCharInstance>(call.reg(s0) - 0x4)->channelValues);
     call.leave(v1, call.reg(v1) + call.reg(v0));
+    // type: v1 AnimChannelArray
     f[0] = call.read<uint32_t>(call.reg(v1));
     as<animtransform>(call.reg(s1))->translationY = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
 translationZ:

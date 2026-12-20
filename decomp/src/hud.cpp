@@ -31,6 +31,7 @@ using tmb::decomp::records::Vehicle;
 using tmb::decomp::sdata;
 #include "tmb/decomp/ps2float.h"
 #include "tmb/decomp/routine.h"
+#include "records/Camera.h"
 #include "records/WeaponRow.h"
 #include "records/Weapon.h"
 #include "records/RadarBlink.h"
@@ -41,6 +42,8 @@ using tmb::decomp::sdata;
 namespace sym = tmb::decomp::symbols;
 namespace ps2 = tmb::decomp::ps2;
 using tmb::decomp::Call;
+using tmb::decomp::element;
+using tmb::decomp::records::Camera;
 using tmb::decomp::records::WeaponRow;
 using tmb::decomp::records::Weapon;
 using tmb::decomp::records::RadarBlink;
@@ -773,6 +776,7 @@ L_140194:
     call.leave(v0, call.reg(v0) - 0x3ad0);
     call.leave(a2, 7);
     call.leave(s0, call.reg(s2) + call.reg(v0));
+    // type: s0 GameData 0x7830
     call.leave(a3, 1);
     call.leave(a1, call.read<uint8_t>(call.reg(s0)));
     call.leave(t0, 6);
@@ -997,6 +1001,7 @@ L_13d778:
     as<Hud>(call.reg(s2))->livesDialTarget = 0;
     call.leave(v0, call.reg(v0) + call.reg(v1));
     as<Hud>(call.reg(s2))->livesDialAngle = 0;
+    // type: v0 TheGame 0x1b3dd4
     call.leave(v1, call.read<uint32_t>(call.reg(v0)));
     call.leave(a3, call.reg(s2) + 0x7e4);
     as<Hud>(call.reg(s2))->lastLives = 0;
@@ -1011,7 +1016,7 @@ L_13d778:
     as<Hud>(call.reg(s2))->vehicle = call.reg(v1);
     call.leave(v0, call.reg(s2) + 0x7dc);
 loop1:
-    call.write<uint32_t>(call.reg(v0), 0);
+    as<RadarBlink>(call.reg(v0))->state = 0;
     call.leave(a2, call.reg(a2) - 0x1);
     call.leave(v0, call.reg(v0) - 0x8);
     if (static_cast<int64_t>(call.reg64(a2)) >= 0)
@@ -1044,6 +1049,7 @@ afterHierCsAddToCsList:
     call.leave(v0, call.reg(v0) + call.reg(s1));
     call.leave(v1, call.reg(v1) << 2);
     call.leave(v0, call.reg(v0) + call.reg(v1));
+    // type: v0 TheGame 0x198c20
     call.leave(a1, call.read<uint32_t>(call.reg(v0) + 0x2fc8));
     if (call.callGuest(8, kHierSetCsEpNode, kAfterHierSetCsEpNode))
         return;
@@ -2153,32 +2159,32 @@ checkFade:
         goto storeCount;
     call.leave(a1, call.reg(s1) + 0x3a4);
     call.leave(a0, call.reg(a0) + call.reg(a2));
-    call.leave(v0, call.read<uint8_t>(call.reg(a0)));
+    call.leave(v0, element<&Hud::blipRed>(call.reg(a0)));
     call.leave(a2, call.reg(s1) + 0x408);
     f[0] = call.reg(v0);
     f[0] = bozo::ps2f::fromInt(f[0]);
     f[0] = bozo::fmul(ctx, f[0], f[23]);
     f[1] = bozo::ps2f::toInt(f[0]);
     call.leave(v0, f[1]);
-    call.write<uint8_t>(call.reg(a0), call.reg(v0));
+    element<&Hud::blipRed>(call.reg(a0)) = call.reg(v0);
     call.leave(v1, as<Hud>(call.reg(s1))->blipCount);
     call.leave(a1, call.reg(a1) + call.reg(v1));
-    call.leave(v0, call.read<uint8_t>(call.reg(a1)));
+    call.leave(v0, element<&Hud::blipGreen>(call.reg(a1)));
     f[0] = call.reg(v0);
     f[0] = bozo::ps2f::fromInt(f[0]);
     f[0] = bozo::fmul(ctx, f[0], f[23]);
     f[1] = bozo::ps2f::toInt(f[0]);
     call.leave(v0, f[1]);
-    call.write<uint8_t>(call.reg(a1), call.reg(v0));
+    element<&Hud::blipGreen>(call.reg(a1)) = call.reg(v0);
     call.leave(v1, as<Hud>(call.reg(s1))->blipCount);
     call.leave(a2, call.reg(a2) + call.reg(v1));
-    call.leave(v0, call.read<uint8_t>(call.reg(a2)));
+    call.leave(v0, element<&Hud::blipBlue>(call.reg(a2)));
     f[0] = call.reg(v0);
     f[0] = bozo::ps2f::fromInt(f[0]);
     f[0] = bozo::fmul(ctx, f[0], f[23]);
     f[1] = bozo::ps2f::toInt(f[0]);
     call.leave(v0, f[1]);
-    call.write<uint8_t>(call.reg(a2), call.reg(v0));
+    element<&Hud::blipBlue>(call.reg(a2)) = call.reg(v0);
     call.leave(a2, as<Hud>(call.reg(s1))->blipCount);
 next:
     call.leave(v0, call.reg(a2) + 1);
@@ -2289,7 +2295,7 @@ row:
     call.leave(t5, call.reg(a0) + 1);
     call.leave(v0, call.reg(t5) << 2);
     call.leave(v0, call.reg(a1) + call.reg(v0));
-    call.leave(a3, call.read<uint32_t>(call.reg(v0) + 0x22c4));
+    call.leave(a3, element<&Vehicle::weaponAmmo>(call.reg(v0) + 0x22c4));
     call.leave(v1, static_cast<int64_t>(call.reg64(a3)) < 100);
     if (call.reg64(v1) == 0)
         call.leave64(a3, call.reg64(s5));
@@ -2418,7 +2424,7 @@ nextRow:
     call.leave(v1, call.reg(v0) + call.reg(s3));
     // type: v0 Vehicle
     call.leave64(a0, static_cast<uint64_t>(static_cast<int8_t>(as<Vehicle>(call.reg(v0))->flags488Byte4)));
-    call.leave(a3, call.read<uint32_t>(call.reg(v1) + 0x22c4));
+    call.leave(a3, element<&Vehicle::weaponAmmo>(call.reg(v1) + 0x22c4));
     call.leave(v0, static_cast<int64_t>(call.reg64(a3)) < 100);
     if (call.reg64(v0) == 0)
         call.leave64(a3, call.reg64(a1));
@@ -3073,7 +3079,7 @@ haveLockOn:
     call.move(a0, s0);
     call.leave(v1, call.reg(v1) + call.reg(v0));
     call.leave(a1, call.reg(a1) + 0x10);
-    call.leave(a2, call.read<uint32_t>(call.reg(v1) + 0x370));
+    call.leave(a2, element<&Camera::cs>(call.reg(v1) + 0x370));
     call.leave(a2, call.reg(a2) + 0x10);
     if (call.callGuest(8, kMathfSubVector, kToTarget)) return;
 toTarget:
@@ -3090,7 +3096,7 @@ toTarget:
     f[1] = call.read<uint32_t>(call.sp() + 0x28);
     f[3] = bozo::fmul(ctx, f[3], f[0]);
     f[2] = bozo::fmul(ctx, f[2], f[0]);
-    call.leave(a1, call.read<uint32_t>(call.reg(v1) + 0x370));
+    call.leave(a1, element<&Camera::cs>(call.reg(v1) + 0x370));
     f[1] = bozo::fmul(ctx, f[1], f[0]);
     call.write<uint32_t>(call.sp() + 0x20, f[3]);
     call.leave(a1, call.reg(a1) + 0x10);
@@ -8759,7 +8765,7 @@ afterUpdateWeaponDisplay:
     call.leave(v1, call.reg(v1) << 2);
     call.move(a0, s0);
     call.leave(v0, call.reg(v0) + call.reg(v1));
-    call.leave(a1, call.read<uint32_t>(call.reg(v0) + 0x370));
+    call.leave(a1, element<&Camera::cs>(call.reg(v0) + 0x370));
     call.leave(a1, call.reg(a1) + 0x10);
     if (call.callGuest(8, kMathfRotationFromPointToPoint, kAfterAimAngles)) return;
 afterAimAngles:
@@ -8800,7 +8806,7 @@ afterAimOffset:
     call.leave(v0, call.reg(v0) << 2);
     call.leave(v1, call.reg(v1) + call.reg(v0));
     call.leave(a0, call.reg(a0) + 0x10);
-    call.leave(a1, call.read<uint32_t>(call.reg(v1) + 0x370));
+    call.leave(a1, element<&Camera::cs>(call.reg(v1) + 0x370));
     call.leave(a1, call.reg(a1) + 0x10);
     if (call.callGuest(8, kMathfAddVector, kAfterAimPlace)) return;
 afterAimPlace:
@@ -8811,7 +8817,7 @@ afterAimPlace:
     call.leave(v0, call.reg(v0) << 2);
     call.leave(v1, call.reg(v1) + call.reg(v0));
     call.leave(a0, call.reg(a0) + 0x20);
-    call.leave(a1, call.read<uint32_t>(call.reg(v1) + 0x370));
+    call.leave(a1, element<&Camera::cs>(call.reg(v1) + 0x370));
     call.leave(a1, call.reg(a1) + 0x20);
     if (call.callGuest(8, kMathfCopyMatrix, kMarker)) return;
 marker:
@@ -8857,6 +8863,7 @@ placeMarker:
     call.leave(v1, call.reg(v1) + call.reg(s0));
     call.leave(v0, call.reg(v0) << 2);
     call.leave(v1, call.reg(v1) + call.reg(v0));
+    // type: v1 TheGame 0x150000
     call.leave(a1, call.read<uint32_t>(call.reg(v1) + 0x370));
     call.leave(v0, call.reg(a1) + 0x20);
     if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x13d308))
@@ -8888,7 +8895,7 @@ afterMarkerPlace:
     call.leave(v0, call.reg(v0) << 2);
     call.leave(v1, call.reg(v1) + call.reg(v0));
     call.leave(a0, call.reg(a0) + 0x20);
-    call.leave(a1, call.read<uint32_t>(call.reg(v1) + 0x370));
+    call.leave(a1, element<&Camera::cs>(call.reg(v1) + 0x370));
     call.leave(a1, call.reg(a1) + 0x20);
     if (call.callGuest(8, kMathfCopyMatrix, kAfterMarkerMatrix)) return;
 afterMarkerMatrix:
@@ -8931,7 +8938,7 @@ spectreWarning:
     call.leave(a2, call.reg(a2) + 0x1d0);
     call.leave(v0, call.reg(v0) << 2);
     call.leave(v1, call.reg(v1) + call.reg(v0));
-    call.leave(a1, call.read<uint32_t>(call.reg(v1) + 0x370));
+    call.leave(a1, element<&Camera::cs>(call.reg(v1) + 0x370));
     call.leave(a1, call.reg(a1) + 0x10);
     if (call.callGuest(8, kMathfRotationFromPointToPoint, kAfterSpectreAngles)) return;
 afterSpectreAngles:
@@ -8972,7 +8979,7 @@ afterSpectreOffset:
     call.leave(v0, call.reg(v0) << 2);
     call.leave(v1, call.reg(v1) + call.reg(v0));
     call.leave(a0, call.reg(a0) + 0x10);
-    call.leave(a1, call.read<uint32_t>(call.reg(v1) + 0x370));
+    call.leave(a1, element<&Camera::cs>(call.reg(v1) + 0x370));
     call.leave(a1, call.reg(a1) + 0x10);
     if (call.callGuest(8, kMathfAddVector, kAfterSpectrePlace)) return;
 afterSpectrePlace:
@@ -8983,7 +8990,7 @@ afterSpectrePlace:
     call.leave(v0, call.reg(v0) << 2);
     call.leave(v1, call.reg(v1) + call.reg(v0));
     call.leave(a0, call.reg(a0) + 0x20);
-    call.leave(a1, call.read<uint32_t>(call.reg(v1) + 0x370));
+    call.leave(a1, element<&Camera::cs>(call.reg(v1) + 0x370));
     call.leave(a1, call.reg(a1) + 0x20);
     if (call.callGuest(8, kMathfCopyMatrix, kAfterSpectreCamera)) return;
 afterSpectreCamera:
@@ -9462,6 +9469,7 @@ positionSized:
     call.leave(s3, call.reg(s0) << 2);
     call.leave(v0, call.reg(v0) + call.reg(s1));
     call.leave(v0, call.reg(v0) + call.reg(s3));
+    // type: v0 ShellInfo 0x18000
     call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x2320));
     call.leave(a0, 1);
     if (call.reg64(v1) != 0)
@@ -9487,6 +9495,7 @@ positionFormat:
     call.leave(v1, call.reg(v1) + call.reg(v0));
     call.leave(a1, 0x500000);
     call.leave(v1, call.reg(v1) + call.reg(s3));
+    // type: v1 ShellInfo 0x1a370
     call.leave(a1, call.reg(a1) - 0x54d8);
     call.leave(a2, call.read<uint32_t>(call.reg(v1)));
     call.move(a0, s0);
@@ -10428,8 +10437,8 @@ markerCross:
     as<Hud>(call.reg(s1))->qwCount = call.reg(v1);
     call.leave(a0, call.reg(a0) + call.reg(s2));
     call.ctx->r[v0] = bozo::mmi::por(call.ctx->r[0], call.ctx->r[0]);
-    call.leave(v1, call.read<uint32_t>(call.reg(t0) + 0x20));
-    call.leave(a1, call.read<uint32_t>(call.reg(t2) + 0x1b0));
+    call.leave(v1, element<&Hud::blipX>(call.reg(t0) + 0x20));
+    call.leave(a1, element<&Hud::blipY>(call.reg(t2) + 0x1b0));
     tmb::decomp::lifted::st128(call, call.reg(a0), &call.ctx->r[v0]);
     call.leave(s5, call.reg(t1) + call.reg(v1));
     call.leave(v1, call.reg(s5) - 0x50);

@@ -19,6 +19,7 @@ using tmb::decomp::sdata;
 
 namespace sym = tmb::decomp::symbols;
 using tmb::decomp::Call;
+using tmb::decomp::element;
 using tmb::decomp::records::Vehicle;
 using tmb::decomp::records::StartPointEntry;
 using tmb::decomp::records::AttractorPoints;
@@ -108,7 +109,7 @@ TMB_ROUTINE(0x1097c8, "attractGetCenterOfGroup__15AttractorPointsP8_fvectori", c
         call.leave(a2, call.reg(a2) << 2);
         call.leave(a0, call.reg(a0) + call.reg(a2));
         call.write<uint32_t>(call.sp() + kF20, f[20]);
-        call.leave(s1, call.read<uint32_t>(call.reg(a0) + 8));
+        call.leave(s1, element<&AttractorPoints::groups>(call.reg(a0) + 0x8));
         // type: s1 AttractGroup
         call.leave(v0, as<AttractGroup>(call.reg(s1))->rotation);
         call.move(s2, a1);
@@ -917,7 +918,7 @@ TMB_ROUTINE(0x108c60, "attractGetGroupTestPointIsIn__15AttractorPointsP8_fvector
 group:
     f[1] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s3))->z);
     call.leave(v0, call.reg(fp) + call.reg(v0));
-    call.leave(s4, call.read<uint32_t>(call.reg(v0)));
+    call.leave(s4, element<&AttractorPoints::groupOrder>(call.reg(v0)));
     call.leave(v1, call.reg(s4) << 2);
     call.leave(s1, call.reg(s7) + call.reg(v1));
     call.leave(v1, call.read<uint32_t>(call.reg(s1)));
@@ -1254,7 +1255,7 @@ link:
     call.leave(v0, call.reg(a0) << 1);
 backLink:
     call.leave(v0, call.reg(a3) + call.reg(v0));
-    call.leave64(v1, static_cast<uint64_t>(static_cast<int16_t>(call.read<uint16_t>(call.reg(v0)))));
+    call.leave64(v1, static_cast<uint64_t>(static_cast<int16_t>(std::bit_cast<uint16_t>(element<&AttractPoint::links>(call.reg(v0))))));
     call.leave(v0, call.reg(t0) << 24);
     if (call.reg64(v1) != call.reg64(s1))
         goto nextBackLink;
@@ -1881,7 +1882,7 @@ TMB_ROUTINE(0x1098e8, "attractGetRandomPositionInGroup__15AttractorPointsP8_fvec
     call.move(s2, a1);
     call.write<uint32_t>(call.sp() + 0xa8, f[21]);
     call.write<uint32_t>(call.sp() + 0xa0, f[20]);
-    call.leave(s1, call.read<uint32_t>(call.reg(a0) + 8));
+    call.leave(s1, element<&AttractorPoints::groups>(call.reg(a0) + 0x8));
     f[20] = 0;
     // type: s1 AttractGroup
     f[13] = as<AttractGroup>(call.reg(s1))->width;

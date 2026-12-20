@@ -22,6 +22,7 @@ using tmb::decomp::sdata;
 
 namespace sym = tmb::decomp::symbols;
 using tmb::decomp::Call;
+using tmb::decomp::element;
 using tmb::decomp::records::hierhead;
 using tmb::decomp::records::TakeHitDat;
 using tmb::decomp::records::PointLight;
@@ -527,7 +528,7 @@ TMB_ROUTINE(0x111870, "GetNextAttractPt__9FinalBoss", calls, none)
     call.leave(a2, call.reg(a1) << 2);
     call.leave(v0, call.read<uint32_t>(self + 0xf4));
     call.leave(v1, call.reg(a3) + call.reg(a2));
-    call.leave(a0, call.read<uint32_t>(call.reg(v1)));
+    call.leave(a0, element<&BossWaypoint::next>(call.reg(v1)));
     if (call.reg64(a0) == call.reg64(v0))
     {
         // Where the boss came from: the next one, wrapping to the first.
@@ -542,7 +543,7 @@ TMB_ROUTINE(0x111870, "GetNextAttractPt__9FinalBoss", calls, none)
     call.leave(v0, call.read<uint32_t>(self + 0xf0));
     call.leave(a0, call.reg(a3) + call.reg(a2));
     call.write<uint32_t>(self + 0xf4, call.reg(v0));
-    call.leave(v1, call.read<uint32_t>(call.reg(a0)));
+    call.leave(v1, element<&BossWaypoint::next>(call.reg(a0)));
     call.write<uint32_t>(self + 0xf0, call.reg(v1));
     finish();
 }
@@ -640,6 +641,7 @@ TMB_ROUTINE(0x111a70, "TakeHit__9FinalBossP8_fvectorii", calls, none)
                 // Any other hit on the shield.
                 call.leave(v1, kForceField);
                 call.leave(v0, call.reg(v0) + call.reg(v1));
+                // type: v0 TheGame 0x150560
                 call.leave(a0, call.read<uint32_t>(call.reg(v0)));
                 if (call.callGuest(8, kForceFieldTakeHit, kHitTaken))
                     return;
@@ -774,6 +776,7 @@ TMB_ROUTINE(0x111a70, "TakeHit__9FinalBossP8_fvectorii", calls, none)
     // kToForceField: the force field (game + 0x150560, v1 game) takes the hit.
     call.leave(v0, kForceField);
     call.leave(v0, call.reg(v1) + call.reg(v0));
+    // type: v0 TheGame 0x150560
     call.leave(a0, call.read<uint32_t>(call.reg(v0)));
     if (call.callGuest(8, kForceFieldTakeHit, kShieldHit))
         return;

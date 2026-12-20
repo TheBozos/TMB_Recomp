@@ -1361,6 +1361,7 @@ req42a:
         goto request42;
     call.leave(v1, call.reg(s5) - 0x480);
     call.leave(v1, call.reg(s1) + call.reg(v1));
+    // type: v1 GameBss 0x173b80
     call.leave(v0, call.read<uint32_t>(call.reg(v1)));
     call.leave(v0, call.reg(v0) - 0x1);
     call.write<uint32_t>(call.reg(v1), call.reg(v0));
@@ -1390,6 +1391,7 @@ actInfo:
     call.leave(v0, call.reg(s5) - 0x480);
     call.leave(v1, 0x63);
     call.leave(v0, call.reg(s1) + call.reg(v0));
+    // type: v0 GameBss 0x173b80
     call.write<uint32_t>(call.reg(v0), call.reg(v1));
     call.leave(v0, 6);
 align:
@@ -1452,6 +1454,7 @@ req71a:
         goto request71;
     call.leave(v1, call.reg(s5) - 0x480);
     call.leave(v1, call.reg(s1) + call.reg(v1));
+    // type: v1 GameBss 0x173b80
     call.leave(v0, call.read<uint32_t>(call.reg(v1)));
     call.leave(v0, call.reg(v0) - 0x1);
     call.write<uint32_t>(call.reg(v1), call.reg(v0));
@@ -1482,6 +1485,7 @@ press72:
     call.leave(a0, call.reg(s1) + call.reg(a0));
     call.leave(v1, 0x63);
     call.leave(v0, call.reg(s1) + call.reg(v0));
+    // type: a0 GameBss 0x173b80
     call.write<uint32_t>(call.reg(a0), call.reg(v1));
     call.write<uint32_t>(call.reg(v0), 0);
     call.leave(v0, call.reg(s5) - 0x480);
@@ -1530,6 +1534,7 @@ req77a:
         goto request77;
     call.leave(v1, call.reg(s5) - 0x480);
     call.leave(v1, call.reg(s1) + call.reg(v1));
+    // type: v1 GameBss 0x173b80
     call.leave(v0, call.read<uint32_t>(call.reg(v1)));
     call.leave(v0, call.reg(v0) - 0x1);
     call.write<uint32_t>(call.reg(v1), call.reg(v0));
@@ -1599,6 +1604,7 @@ padReadDone:
     }
     call.write<uint32_t>(call.reg(a1), 0);
     call.leave(v0, call.reg(s4) + call.reg(v0));
+    // type: v0 GameBss 0x173b80
     call.write<uint32_t>(call.reg(v0), 0);
     goto storeTerminal;
 sameTerminal:
@@ -1623,6 +1629,7 @@ ready:
 notReady:
     call.leave(v0, call.reg(v0) - 0x340);
     call.leave(v0, call.reg(s1) + call.reg(v0));
+    // type: v0 GameBss 0x173cc0
     call.leave(v1, call.read<uint32_t>(call.reg(v0)));
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0x70));
     if (call.reg64(v1) == 0)
@@ -2153,6 +2160,7 @@ clearRelease:
 clearReleaseAt:
     call.leave(v0, call.reg(v0) + 0x490);
     call.leave(v0, call.reg(a3) + call.reg(v0));
+    // type: v0 GameBss 0x174490
     call.write<uint32_t>(call.reg(v0), 0);
     goto hat;
 comboReleased:
@@ -2183,6 +2191,7 @@ clearHeld:
     // lgComboPressCount;
     call.leave(v0, call.reg(a1) + call.reg(v0));
     call.leave(v1, call.reg(a1) + call.reg(v1));
+    // type: v0 GameBss 0x1744a0
     call.write<uint32_t>(call.reg(v0), 0);
     call.write<uint32_t>(call.reg(v1), 0);
 hat:

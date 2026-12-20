@@ -3,6 +3,7 @@
 #include "smalldata.h"
 using tmb::decomp::sdata;
 #include "tmb/decomp/routine.h"
+#include "records/Vehicle.h"
 #include "records/GameData.h"
 #include "records/Freeway.h"
 #include "records/FVector.h"
@@ -14,6 +15,7 @@ using tmb::decomp::sdata;
 
 namespace sym = tmb::decomp::symbols;
 using tmb::decomp::Call;
+using tmb::decomp::records::Vehicle;
 using tmb::decomp::records::GameData;
 using tmb::decomp::records::Freeway;
 using tmb::decomp::as;
@@ -745,7 +747,7 @@ afterBlowDebris:
     call.leave(a1, 1);
     call.leave(v1, call.reg(v1) + call.reg(v0));
     call.move(a0, s0);
-    call.write<uint32_t>(call.reg(v1) + 0x14, call.reg(a1));
+    as<Vehicle>(call.reg(v1))->prevOrientationR0Y = call.reg(a1);
     call.leave(a2, 0x41);
     call.leave(a1, 0);
     goto playSound;
@@ -923,6 +925,7 @@ afterAnimationGetCurrentFrame3:
     if (call.callGuest(8, kAnimationGetHandle, kAfterAnimationGetHandle3)) return;
 afterAnimationGetHandle3:
     call.leave(a0, call.read<uint32_t>(call.sp() + 0x78));
+    // type: a0 Freeway 0x18
     call.leave(v0, call.reg(s2) << 2);
     call.leave(s1, call.reg(a0) + call.reg(v0));
     call.leave(v1, call.read<uint32_t>(call.reg(s1)));

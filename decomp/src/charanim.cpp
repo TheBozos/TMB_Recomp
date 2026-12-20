@@ -258,6 +258,7 @@ afterAnimationCheckDirty:
 weight:
     call.leave(v0, call.reg(v0) << 2);
     call.leave(v0, call.reg(v0) + call.reg(v1));
+    // type: v0 AnimChannelArray
     f[1] = call.read<uint32_t>(call.reg(v0));
 checkWeight:
     f[0] = 0;
@@ -283,6 +284,7 @@ checkWeight:
         goto channel1;
     call.leave(v0, as<animationOutputBlock>(call.reg(s3))->values);
     call.leave(v1, call.reg(v1) + call.reg(v0));
+    // type: v1 AnimChannelArray
     f[0] = call.read<uint32_t>(call.reg(v1));
     as<animtransform>(call.reg(s1))->angle0 = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
 channel1:
@@ -298,6 +300,7 @@ checkChannel2:
         goto channel2;
     call.leave(v0, as<animationOutputBlock>(call.reg(s3))->values);
     call.leave(v1, call.reg(v1) + call.reg(v0));
+    // type: v1 AnimChannelArray
     f[0] = call.read<uint32_t>(call.reg(v1));
     as<animtransform>(call.reg(s1))->angle1 = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
 channel2:
@@ -313,6 +316,7 @@ checkChannel3:
         goto channel3;
     call.leave(v0, as<animationOutputBlock>(call.reg(s3))->values);
     call.leave(v1, call.reg(v1) + call.reg(v0));
+    // type: v1 AnimChannelArray
     f[0] = call.read<uint32_t>(call.reg(v1));
     as<animtransform>(call.reg(s1))->angle2 = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
 channel3:
@@ -328,6 +332,7 @@ checkChannel4:
         goto channel4;
     call.leave(v0, as<animationOutputBlock>(call.reg(s3))->values);
     call.leave(v1, call.reg(v1) + call.reg(v0));
+    // type: v1 AnimChannelArray
     f[0] = call.read<uint32_t>(call.reg(v1));
     as<animtransform>(call.reg(s1))->translationX = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
 channel4:
@@ -343,6 +348,7 @@ checkChannel5:
         goto channel5;
     call.leave(v0, as<animationOutputBlock>(call.reg(s3))->values);
     call.leave(v1, call.reg(v1) + call.reg(v0));
+    // type: v1 AnimChannelArray
     f[0] = call.read<uint32_t>(call.reg(v1));
     as<animtransform>(call.reg(s1))->translationY = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
 channel5:
@@ -358,6 +364,7 @@ checkChannel6:
         goto channel6;
     call.leave(v0, as<animationOutputBlock>(call.reg(s3))->values);
     call.leave(v1, call.reg(v1) + call.reg(v0));
+    // type: v1 AnimChannelArray
     f[0] = call.read<uint32_t>(call.reg(v1));
     as<animtransform>(call.reg(s1))->translationZ = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
 channel6:

@@ -483,6 +483,7 @@ TMB_ROUTINE(0x157b00, "InitForReplay__6Prison", calls, none)
     constexpr uint32_t kStarbRow0 = 0x4f8d54, kStarbRow1 = 0x4f8d58, kStarbRow2 = 0x4f8d5c, kFourThirds = 0x4f8d60,
                        kSixThousand = 0x4f8d64;
     constexpr uint32_t kF20 = 0x90, kF21 = 0x98;
+    uint32_t self = call.reg(s1); // what s1 holds (a resume re-enters here)
     uint32_t *f = call.ctx->fu;
     // particleCreateFx's arguments (a0 the wave; f12, f13, a1..t1 as the original sets them).
     const auto createFx = [&](uint32_t wave, uint32_t back) {
@@ -503,6 +504,7 @@ TMB_ROUTINE(0x157b00, "InitForReplay__6Prison", calls, none)
         call.leave64(a1, 0);
         call.leave(a2, 0x10);
         call.move(s1, a0);
+        self = call.reg(s1);
         call.write<uint32_t>(call.sp() + kF21, f[21]);
         call.write<uint32_t>(call.sp() + kF20, f[20]);
         call.move(a0, sp);
@@ -571,7 +573,7 @@ TMB_ROUTINE(0x157b00, "InitForReplay__6Prison", calls, none)
     default:
         return;
     }
-    const uint32_t prison = call.reg(s1);
+    const uint32_t prison = self;
     // type: prison Prison
     f[0] = call.read<uint32_t>(kFourThirds);
     const uint32_t first = as<Prison>(prison)->islandNode;
@@ -792,6 +794,7 @@ TMB_ROUTINE(0x158578, "prisonUpdateIslandTrans__6Prison", calls, none)
         kKilledStarb = 0x158610,
         kEased = 0x158654,
     };
+    uint32_t self = call.reg(s0); // what s0 holds (a resume re-enters here)
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
     uint32_t island = 0;
@@ -813,6 +816,7 @@ TMB_ROUTINE(0x158578, "prisonUpdateIslandTrans__6Prison", calls, none)
         const uint32_t v0Value = island;
         call.leave(v0, v0Value);
         call.leave64(s0, a0Value);
+        self = call.reg(s0);
     }
     if (island == 0)
         goto done;
@@ -825,9 +829,9 @@ TMB_ROUTINE(0x158578, "prisonUpdateIslandTrans__6Prison", calls, none)
         return;
 waved:
     f[20] = call.read<uint32_t>(0x4f8d84); // 2/3
-    f[12] = as<Prison>(call.reg(s0))->islandSpeed;
+    f[12] = as<Prison>(self)->islandSpeed;
     bozo::fcompare(ctx, bozo::ps2f::lt(f[20], f[12]));
-    island = as<Prison>(call.reg(s0))->islandNode;
+    island = as<Prison>(self)->islandNode;
     call.leave(v0, island);
     if (bozo::fcond(ctx))
     {
@@ -849,7 +853,7 @@ waved:
                 return;
         killedStarb:
             sdata->portHandle = call.reg(s1);
-            f[12] = as<Prison>(call.reg(s0))->islandSpeed;
+            f[12] = as<Prison>(self)->islandSpeed;
         }
         f[14] = call.read<uint32_t>(0x4f8d88); // 0.002
         f[13] = f[20];
@@ -870,10 +874,10 @@ waved:
         return;
 eased:
     // type: s0 Prison
-    as<Prison>(call.reg(s0))->islandSpeed = f[0];
-    island = as<Prison>(call.reg(s0))->islandNode;
+    as<Prison>(self)->islandSpeed = f[0];
+    island = as<Prison>(self)->islandNode;
     call.leave(v0, island);
-    as<Prison>(call.reg(s0))->levelSound[0].islandSpeed = f[0];
+    as<Prison>(self)->levelSound[0].islandSpeed = f[0];
     f[12] = f[0];
     f[0] = call.read<uint32_t>(island + 0x14);
 sink:
@@ -912,6 +916,7 @@ TMB_ROUTINE(0x159010, "prisonTriggerCraneDestruct__6Prisonb", calls, v0)
         kStartedSecond = 0x1590f4,
         kSounded = 0x15910c,
     };
+    uint32_t self = call.reg(s0); // what s0 holds (a resume re-enters here)
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
     uint32_t flags = 0;
@@ -941,10 +946,11 @@ TMB_ROUTINE(0x159010, "prisonTriggerCraneDestruct__6Prisonb", calls, v0)
         call.leave(at, 0x43600000u);
         call.leave(a0, a0Value2);
         call.leave64(s0, a0Value);
+        self = call.reg(s0);
         call.leave64(s1, a1Value);
     }
     {
-        const bool early = static_cast<int32_t>(as<Prison>(call.reg(s0))->craneRightCounter) < 320;
+        const bool early = static_cast<int32_t>(as<Prison>(self)->craneRightCounter) < 320;
         call.leave(v1, (flags & 1u) & (early ? 1u : 0u));
     }
     {
@@ -963,19 +969,19 @@ TMB_ROUTINE(0x159010, "prisonTriggerCraneDestruct__6Prisonb", calls, v0)
     }
     if (flags != 0)
     {
-        call.leave(a0, as<Prison>(call.reg(s0))->craneSwitch);
+        call.leave(a0, as<Prison>(self)->craneSwitch);
         call.leave(a1, 1);
         if (call.callGuest(8, kHierSetSwitch, kSwitched))
             return;
     switched:
-        call.leave(a0, as<Prison>(call.reg(s0))->craneFlags);
+        call.leave(a0, as<Prison>(self)->craneFlags);
     }
     if (call.reg(s1) == 0)
     {
         {
             const uint32_t v0Value = call.reg(a0) | 1u;
             const uint32_t a0Value3 = call.sp();
-            as<Prison>(call.reg(s0))->craneFlags = v0Value;
+            as<Prison>(self)->craneFlags = v0Value;
             call.leave(v0, v0Value);
             call.leave(a0, a0Value3);
             call.leave(a1, 10209);
@@ -998,7 +1004,7 @@ TMB_ROUTINE(0x159010, "prisonTriggerCraneDestruct__6Prisonb", calls, v0)
             const uint32_t v0Value2 = call.reg(a0) | 2u;
             const uint32_t a0Value4 = call.sp();
             // type: s0 Prison
-            as<Prison>(call.reg(s0))->craneFlags = v0Value2;
+            as<Prison>(self)->craneFlags = v0Value2;
             call.leave(v0, v0Value2);
             call.leave(a0, a0Value4);
             call.leave(a1, 10209);
@@ -1057,6 +1063,7 @@ TMB_ROUTINE(0x158438, "prisonUpdateDrawBridgeClosed__6Prison", calls, none)
         kCheckedSecond = 0x158550,
         kSwitchedSecond = 0x158564,
     };
+    uint32_t self = call.reg(s0); // what s0 holds (a resume re-enters here)
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
     uint32_t island = 0, sw = 0;
@@ -1076,10 +1083,11 @@ TMB_ROUTINE(0x158438, "prisonUpdateDrawBridgeClosed__6Prison", calls, none)
     }
     call.open64(0x20, {{s0, 0}, {ra, 0x10}});
     call.move(s0, a0);
+    self = call.reg(s0);
     if (call.callGuest(8, kUpdateIslandTrans, kMoved))
         return;
 moved:
-    island = as<Prison>(call.reg(s0))->islandNode;
+    island = as<Prison>(self)->islandNode;
     call.leave(v0, island);
     if (island == 0)
         goto done;
@@ -1088,24 +1096,24 @@ moved:
     bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
     if (bozo::fcond(ctx))
     {
-        call.leave(a0, call.reg(s0) + 0x20);
-        if (as<Prison>(call.reg(s0))->sideGatesAnim[0].charInstance != 0)
+        call.leave(a0, self + 0x20);
+        if (as<Prison>(self)->sideGatesAnim[0].charInstance != 0)
         {
             call.leave(a1, 1);
             if (call.callGuest(8, kAnimationStart, kStartedSideGates))
                 return;
         }
     startedSideGates:
-        call.leave(a0, call.reg(s0) + 0x50);
-        if (as<Prison>(call.reg(s0))->gateLeftAnim[0].charInstance != 0)
+        call.leave(a0, self + 0x50);
+        if (as<Prison>(self)->gateLeftAnim[0].charInstance != 0)
         {
             call.leave(a1, 1);
             if (call.callGuest(8, kAnimationStart, kStartedGateLeft))
                 return;
         }
     startedGateLeft:
-        call.leave(a0, call.reg(s0) + 0x5c);
-        if (as<Prison>(call.reg(s0))->gateRightAnim[0].charInstance != 0)
+        call.leave(a0, self + 0x5c);
+        if (as<Prison>(self)->gateRightAnim[0].charInstance != 0)
         {
             call.leave(a1, 1);
             if (call.callGuest(8, kAnimationStart, kStartedGateRight))
@@ -1116,70 +1124,70 @@ moved:
             const uint32_t a0Value = sdata->game + 0x1a8000;
             // type: a0Value TheGame 0x1a8000
             fieldAt<&Blimp::active>(a0Value + 0x2b14) = 1;
-            as<Prison>(call.reg(s0))->state = 2;
+            as<Prison>(self)->state = 2;
             call.leave(v1, 1);
             call.leave(a0, a0Value);
             call.leave(a1, 2);
         }
     }
     // The first switch (+0xc).
-    sw = as<Prison>(call.reg(s0))->doorSwitchNodeA;
+    sw = as<Prison>(self)->doorSwitchNodeA;
     call.leave(v0, sw);
     if (sw == 0)
         goto second;
     call.leave(v0, call.read<uint8_t>(sw + 8));
     if (call.reg(v0) != 0)
         goto second;
-    if (as<Prison>(call.reg(s0))->firstDoorAnim[0].charInstance == 0)
+    if (as<Prison>(self)->firstDoorAnim[0].charInstance == 0)
         goto second;
     call.leave(v0, 2);
-    call.leave(v1, as<Prison>(call.reg(s0))->state);
+    call.leave(v1, as<Prison>(self)->state);
     if (call.reg(v1) != 2)
     {
-        call.leave(a0, call.reg(s0) + 0x14);
+        call.leave(a0, self + 0x14);
         if (call.callGuest(8, kAnimationIsRunning, kCheckedFirst))
             return;
     checkedFirst:
         if (call.reg(v0) != 0)
             goto second;
     }
-    call.leave(a0, as<Prison>(call.reg(s0))->doorSwitchNodeA);
+    call.leave(a0, as<Prison>(self)->doorSwitchNodeA);
     call.leave(a1, 1);
     if (call.callGuest(8, kHierSetSwitch, kSwitchedFirst))
         return;
 switchedFirst:
 second:
     // The second switch (+0x10).
-    sw = as<Prison>(call.reg(s0))->doorSwitchNodeB;
+    sw = as<Prison>(self)->doorSwitchNodeB;
     call.leave(v0, sw);
     if (sw == 0)
         goto done;
     call.leave(v0, call.read<uint8_t>(sw + 8));
     if (call.reg(v0) != 0)
         goto done;
-    if (as<Prison>(call.reg(s0))->firstDoorAnim[0].charInstance == 0)
+    if (as<Prison>(self)->firstDoorAnim[0].charInstance == 0)
     {
         call.leave(v0, 2);
         goto done;
     }
     call.leave(v0, 2);
-    call.leave(v1, as<Prison>(call.reg(s0))->state);
+    call.leave(v1, as<Prison>(self)->state);
     if (call.reg(v1) != 2)
     {
-        call.leave(a0, call.reg(s0) + 0x14);
+        call.leave(a0, self + 0x14);
         if (call.callGuest(8, kAnimationIsRunning, kCheckedSecond))
             return;
     checkedSecond:
         if (call.reg(v0) != 0)
             goto done;
     }
-    call.leave(a0, as<Prison>(call.reg(s0))->doorSwitchNodeB);
+    call.leave(a0, as<Prison>(self)->doorSwitchNodeB);
     call.leave(a1, 1);
     if (call.callGuest(8, kHierSetSwitch, kSwitchedSecond))
         return;
 switchedSecond:
 done:
-    call.leave(a0, call.reg(s0) + 0x11c);
+    call.leave(a0, self + 0x11c);
     call.close64(0x20, {{ra, 0x10}, {s0, 0}});
     call.jumpGuest(kDoorsSound);
 }
@@ -1383,6 +1391,8 @@ TMB_ROUTINE(0x1580b8, "prisonUpdate__6Prison", calls, none)
         kCraneDone = 0x1581f4,
         kPedsDone = 0x1581fc,
     };
+    uint32_t fx = call.reg(s2); // what s2 holds (a resume re-enters here)
+    uint32_t self = call.reg(s4); // what s4 holds (a resume re-enters here)
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
     switch (call.from)
@@ -1413,14 +1423,16 @@ TMB_ROUTINE(0x1580b8, "prisonUpdate__6Prison", calls, none)
         call.leave(a0, a0Value2);
         call.leave(s3, s3Value);
         call.leave64(s4, a0Value);
+        self = call.reg(s4);
         call.leave(s5, s5Value);
     }
     {
         const uint32_t handle = sdata->portHandle;
-        const uint32_t island = as<Prison>(call.reg(s4))->islandNode;
+        const uint32_t island = as<Prison>(self)->islandNode;
         // type: island hiertranslate
         call.leave(v0, island);
         call.leave(s2, sdata->portPartic_4fbdf4);
+        fx = call.reg(s2);
         f[0] = std::bit_cast<uint32_t>(as<hiertranslate>(island)->y);
         f[1] = bozo::ps2f::toInt(f[0]);
         call.leave(s1, f[1]);
@@ -1430,9 +1442,9 @@ TMB_ROUTINE(0x1580b8, "prisonUpdate__6Prison", calls, none)
         return;
 checked:
     // type: s2 Fx
-    f[12] = as<Fx>(call.reg(s2))->emitRate;
+    f[12] = as<Fx>(fx)->emitRate;
     call.move(a2, s0);
-    call.leave(a1, as<Prison>(call.reg(s4))->state);
+    call.leave(a1, as<Prison>(self)->state);
     call.move(a3, s1);
     call.move(t0, v0);
     call.move(a0, s3);
@@ -1445,7 +1457,7 @@ sounded:
         return;
 electrocutionSounded:
     {
-        const uint32_t state = as<Prison>(call.reg(s4))->state;
+        const uint32_t state = as<Prison>(self)->state;
         call.leave(v1, state);
         call.leave(v0, 0x4e0000);
         if (state >= 6)
@@ -1757,6 +1769,7 @@ TMB_ROUTINE(0x158688, "prisonUpdateDrawBridgeOpen__6Prison", calls, none)
         kGate50Paused = 0x15887c,
         kGate5cChecked = 0x158890,
     };
+    uint32_t self = call.reg(s2); // what s2 holds (a resume re-enters here)
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
     uint32_t island = 0;
@@ -1784,10 +1797,11 @@ TMB_ROUTINE(0x158688, "prisonUpdateDrawBridgeOpen__6Prison", calls, none)
     }
     call.open64(0x40, {{s2, 0x20}, {ra, 0x30}, {s1, 0x10}, {s0, 0}});
     call.move(s2, a0);
+    self = call.reg(s2);
     if (call.callGuest(8, kUpdateIslandTrans, kMoved))
         return;
 moved:
-    island = as<Prison>(call.reg(s2))->islandNode;
+    island = as<Prison>(self)->islandNode;
     call.leave(a1, island);
     f[1] = 0;
     f[0] = call.read<uint32_t>(island + 0x14);
@@ -1798,12 +1812,12 @@ moved:
     call.leave(v0, 3);
     call.write<uint32_t>(island + 0x14, f[1]);
     call.leave(a0, call.reg(v1) + 0x19e0c0);
-    as<Prison>(call.reg(s2))->state = 3;
+    as<Prison>(self)->state = 3;
     if (call.callGuest(8, kShipHasDocked, kDocked))
         return;
 docked:
-    call.leave(v0, as<Prison>(call.reg(s2))->guardGateAnim[0].charInstance);
-    call.leave(a0, call.reg(s2) + 0x2c);
+    call.leave(v0, as<Prison>(self)->guardGateAnim[0].charInstance);
+    call.leave(a0, self + 0x2c);
     if (call.reg(v0) != 0)
     {
         call.leave(a1, 1);
@@ -1811,8 +1825,8 @@ docked:
             return;
     }
 started2c:
-    call.leave(v0, as<Prison>(call.reg(s2))->dockedAnims[0].charInstance);
-    call.leave(a0, call.reg(s2) + 0x38);
+    call.leave(v0, as<Prison>(self)->dockedAnims[0].charInstance);
+    call.leave(a0, self + 0x38);
     if (call.reg(v0) != 0)
     {
         call.leave(a1, 1);
@@ -1820,8 +1834,8 @@ started2c:
             return;
     }
 started38:
-    call.leave(v0, as<Prison>(call.reg(s2))->dockedAnims[1].charInstance);
-    call.leave(a0, call.reg(s2) + 0x44);
+    call.leave(v0, as<Prison>(self)->dockedAnims[1].charInstance);
+    call.leave(a0, self + 0x44);
     if (call.reg(v0) != 0)
     {
         call.leave(a1, 1);
@@ -1829,7 +1843,7 @@ started38:
             return;
     }
 started44:
-    call.leave(a0, as<Prison>(call.reg(s2))->dockSwitchNode);
+    call.leave(a0, as<Prison>(self)->dockSwitchNode);
     if (call.reg(a0) != 0)
     {
         call.leave(a1, 1);
@@ -1910,7 +1924,7 @@ enable:
     call.leave(v0, static_cast<int64_t>(call.reg64(s1)) < static_cast<int64_t>(call.reg64(a0)) ? 1 : 0);
     if (call.reg(v0) == 0)
     {
-        call.leave(a0, as<Prison>(call.reg(s2))->aiCarsSwitchNode);
+        call.leave(a0, as<Prison>(self)->aiCarsSwitchNode);
         goto switch8Loaded;
     }
     call.leave(s0, 0x1b0000);
@@ -1952,7 +1966,7 @@ enableNext:
         goto enableLoop;
     }
 switch8:
-    call.leave(a0, as<Prison>(call.reg(s2))->aiCarsSwitchNode);
+    call.leave(a0, as<Prison>(self)->aiCarsSwitchNode);
 switch8Loaded:
     if (call.reg(a0) != 0)
     {
@@ -1961,17 +1975,17 @@ switch8Loaded:
             return;
     }
 switched8:
-    call.leave(v0, as<Prison>(call.reg(s2))->sideGatesAnim[0].charInstance);
+    call.leave(v0, as<Prison>(self)->sideGatesAnim[0].charInstance);
     if (call.reg(v0) == 0)
         goto done;
-    call.leave(a0, call.reg(s2) + 0x20);
+    call.leave(a0, self + 0x20);
     if (call.callGuest(8, kAnimationIsRunning, kSideGatesChecked))
         return;
 sideGatesChecked:
     if (call.reg(v0) != 0)
         goto done;
-    call.leave(v0, as<Prison>(call.reg(s2))->gateLeftAnim[0].charInstance);
-    call.leave(s0, call.reg(s2) + 0x50);
+    call.leave(v0, as<Prison>(self)->gateLeftAnim[0].charInstance);
+    call.leave(s0, self + 0x50);
     if (call.reg(v0) != 0)
     {
         call.move(a0, s0);
@@ -1986,8 +2000,8 @@ sideGatesChecked:
         }
     }
 gate50Paused:
-    call.leave(v0, as<Prison>(call.reg(s2))->gateRightAnim[0].charInstance);
-    call.leave(s0, call.reg(s2) + 0x5c);
+    call.leave(v0, as<Prison>(self)->gateRightAnim[0].charInstance);
+    call.leave(s0, self + 0x5c);
     if (call.reg(v0) == 0)
         goto done;
     call.move(a0, s0);
@@ -2023,6 +2037,7 @@ TMB_ROUTINE(0x157c58, "prisonInitAfter__6Prison", calls, none)
     {
         kHidePickupsOutsideOfBoat = 0x1564d0, kPrisonInitForReplay = 0x157b00, kElectrocutionPedsInitAfter = 0x1597b8, kInitPrisonLevelSound = 0x174d20, kAnimationGetHandle = 0x1bdc20, kAnimationSetToFrame = 0x1bdf90, kHandle1 = 0x157ca4, kHandle3 = 0x157cb8, kHandle4 = 0x157ccc, kHandle5 = 0x157ce0, kHandle6 = 0x157cf4, kHandle7 = 0x157d08, kHandle8 = 0x157d1c, kHandle9 = 0x157d30, kFrame9 = 0x157d4c, kHandle10 = 0x157d64, kFrame10 = 0x157d80, kHandleOfSix = 0x157dac, kFrameOfSix = 0x157dc8, kHandle20 = 0x157df0, kFrame20 = 0x157e0c, kReplayInit = 0x157e14, kPedsInit = 0x157e1c, kPickupsHidden = 0x157e34, kSoundInit = 0x157e3c, kSixHandles = 0x157d98
     };
+    uint32_t self = call.reg(s1); // what s1 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
     const auto finish = [&] { call.close64(0x80, {{s1, 0x10}, {s0, 0}, {ra, 0x70}, {s6, 0x60}, {s5, 0x50}, {s4, 0x40}, {s3, 0x30}, {s2, 0x20}}); };
@@ -2087,40 +2102,41 @@ TMB_ROUTINE(0x157c58, "prisonInitAfter__6Prison", calls, none)
         call.leave(a3, 1);
         call.leave(s0, s0Value);
         call.leave64(s1, a0Value);
+        self = call.reg(s1);
     }
     if (call.callGuest(8, kAnimationGetHandle, kHandle1)) return;
 handle1:
-    call.leave(a0, call.reg(s1) + 0x20);
+    call.leave(a0, self + 0x20);
     call.leave(a1, 0x1450);
     call.leave(a2, 0);
     call.leave(a3, 3);
     if (call.callGuest(8, kAnimationGetHandle, kHandle3)) return;
 handle3:
-    call.leave(a0, call.reg(s1) + 0x2c);
+    call.leave(a0, self + 0x2c);
     call.leave(a1, 0x1450);
     call.leave(a2, 0);
     call.leave(a3, 4);
     if (call.callGuest(8, kAnimationGetHandle, kHandle4)) return;
 handle4:
-    call.leave(a0, call.reg(s1) + 0x38);
+    call.leave(a0, self + 0x38);
     call.leave(a1, 0x1450);
     call.leave(a2, 0);
     call.leave(a3, 5);
     if (call.callGuest(8, kAnimationGetHandle, kHandle5)) return;
 handle5:
-    call.leave(a0, call.reg(s1) + 0x44);
+    call.leave(a0, self + 0x44);
     call.leave(a1, 0x1450);
     call.leave(a2, 0);
     call.leave(a3, 6);
     if (call.callGuest(8, kAnimationGetHandle, kHandle6)) return;
 handle6:
-    call.leave(a0, call.reg(s1) + 0x50);
+    call.leave(a0, self + 0x50);
     call.leave(a1, 0x1450);
     call.leave(a2, 0);
     call.leave(a3, 7);
     if (call.callGuest(8, kAnimationGetHandle, kHandle7)) return;
 handle7:
-    call.leave(a0, call.reg(s1) + 0x5c);
+    call.leave(a0, self + 0x5c);
     call.leave(a1, 0x1450);
     call.leave(a2, 0);
     call.leave(a3, 8);
@@ -2132,10 +2148,10 @@ handle8:
     call.leave(a3, 9);
     if (call.callGuest(8, kAnimationGetHandle, kHandle9)) return;
 handle9:
-    call.leave(v0, as<Prison>(call.reg(s1))->bridgeAnim[0].charInstance);
+    call.leave(v0, as<Prison>(self)->bridgeAnim[0].charInstance);
     if (call.reg64(v0) == 0)
     {
-        call.leave(s0, call.reg(s1) + 0x74);
+        call.leave(s0, self + 0x74);
         goto takeHandle10;
     }
     {
@@ -2146,7 +2162,7 @@ handle9:
     }
     if (call.callGuest(8, kAnimationSetToFrame, kFrame9)) return;
 frame9:
-    call.leave(s0, call.reg(s1) + 0x74);
+    call.leave(s0, self + 0x74);
 takeHandle10:
     call.leave(a1, 0x1450);
     call.move(a0, s0);
@@ -2154,10 +2170,10 @@ takeHandle10:
     call.leave(a3, 0xa);
     if (call.callGuest(8, kAnimationGetHandle, kHandle10)) return;
 handle10:
-    call.leave(v0, as<Prison>(call.reg(s1))->bridge2Anim[0].charInstance);
+    call.leave(v0, as<Prison>(self)->bridge2Anim[0].charInstance);
     if (call.reg64(v0) == 0)
     {
-        call.leave(s0, call.reg(s1) + 0x80);
+        call.leave(s0, self + 0x80);
         // type: s0 Prison 0x80
         goto setUpSix;
     }
@@ -2169,13 +2185,13 @@ handle10:
     }
     if (call.callGuest(8, kAnimationSetToFrame, kFrame10)) return;
 frame10:
-    call.leave(s0, call.reg(s1) + 0x80);
+    call.leave(s0, self + 0x80);
     // type: s0 Prison 0x80
 setUpSix:
     call.leave(s3, 0);
-    call.leave(s4, call.reg(s1) + 0xc8);
-    call.leave(s5, call.reg(s1) + 0xd4);
-    call.leave(s6, call.reg(s1) + 0x11c);
+    call.leave(s4, self + 0xc8);
+    call.leave(s5, self + 0xd4);
+    call.leave(s6, self + 0x11c);
     call.move(s2, s0);
     // type: s2 Prison 0x80
 sixHandles:
@@ -2215,7 +2231,7 @@ nextOfSix:
     call.leave(a3, 0x14);
     if (call.callGuest(8, kAnimationGetHandle, kHandle20)) return;
 handle20:
-    call.leave(v0, as<Prison>(call.reg(s1))->bridge2Anim[0].charInstance);
+    call.leave(v0, as<Prison>(self)->bridge2Anim[0].charInstance);
     if (call.reg64(v0) == 0)
         goto frame20;
     {

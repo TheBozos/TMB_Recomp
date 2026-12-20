@@ -348,6 +348,7 @@ TMB_ROUTINE(0x155a68, "ChangePickupType__7Pickupsii", calls, none)
     {
         kRemove = 0x1558b0, kSetCsEpNode = 0x1d4ed8, kAddByType = 0x1559a0, kRemoved = 0x155a8c, kNoded = 0x155ab4
     };
+    uint32_t pickups = call.reg(s0); // what s0 holds (a resume re-enters here)
     auto *ctx = call.ctx;
     switch (call.from)
     {
@@ -355,6 +356,7 @@ TMB_ROUTINE(0x155a68, "ChangePickupType__7Pickupsii", calls, none)
         call.open64(0x40, {{s1, 0x10}, {s0, 0}, {s2, 0x20}, {ra, 0x30}});
         call.move(s1, a1);
         call.move(s0, a0);
+        pickups = call.reg(s0);
         call.move(s2, a2);
         if (call.callGuest(8, kRemove, kRemoved))
             return;
@@ -362,7 +364,7 @@ TMB_ROUTINE(0x155a68, "ChangePickupType__7Pickupsii", calls, none)
     case kRemoved:
     {
         // type: s0 Pickups
-        const uint32_t self = call.reg(s0), type = call.reg(s2);
+        const uint32_t self = pickups, type = call.reg(s2);
         call.leave(v0, 0xc);
         call.leave(v1, self + (type << 2));
         call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(s1), 0xc));
@@ -455,6 +457,7 @@ TMB_ROUTINE(0x153d90, "InitPickupsBefore__7Pickups", calls, none)
         kLoadRegenTimes = 0x155ad8, kClear = 0x153dd0, kEntry = 0x153e18, kSlot = 0x153e48, kLoaded = 0x153e80
     };
     constexpr uint32_t kTwo = 0x40000000;
+    uint32_t pickups = call.reg(s0); // what s0 holds (a resume re-enters here)
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
     switch (call.from)
@@ -477,9 +480,10 @@ TMB_ROUTINE(0x153d90, "InitPickupsBefore__7Pickups", calls, none)
     f[0] = kTwo;
     call.leave(a2, 0x10);
     call.move(s0, a0);
+    pickups = call.reg(s0);
     sdata->regenMultiplier = f[0];
     {
-        const uint32_t self = call.reg(s0);
+        const uint32_t self = pickups;
         call.leave(v1, self + 0x48);
         call.leave(v0, self + 0x4c);
         call.leave(a0, self + 0x44);
@@ -563,8 +567,8 @@ slot:
     if (call.callGuest(8, kLoadRegenTimes, kLoaded))
         return;
 loaded:
-    fieldAt<&Pickups::resetWord>(call.reg(s0) + 0x2270) = 0;
-    fieldAt<&Pickups::slotCount>(call.reg(s0) + 0x2158) = 0;
+    fieldAt<&Pickups::resetWord>(pickups + 0x2270) = 0;
+    fieldAt<&Pickups::slotCount>(pickups + 0x2158) = 0;
     call.close64(0x20, {{ra, 0x10}, {s0, 0}});
 }
 TMB_RESUMES(0x153d90, 0x153dd0u, 0x153e18u, 0x153e48u, 0x153e80u);
@@ -585,6 +589,7 @@ TMB_ROUTINE(0x1556c0, "KillPickups__7Pickups", calls, none)
         kSetFVector = 0x1dc008, kEntry = 0x155710, kCleared = 0x155740, kSlot = 0x155758
     };
     constexpr uint32_t kF20 = 0x80;
+    uint32_t self = call.reg(s1); // what s1 holds (a resume re-enters here)
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
     switch (call.from)
@@ -609,6 +614,7 @@ TMB_ROUTINE(0x1556c0, "KillPickups__7Pickups", calls, none)
         f[20] = 0;
         call.leave(s0, 0);
         call.leave64(s1, a0Value);
+        self = call.reg(s1);
         call.leave(s2, 0xffffffffu);
         call.leave(s3, s3Value);
         call.leave(s4, s4Value);
@@ -621,7 +627,7 @@ entry:
         f[12] = f[20];
         f[13] = f[20];
         f[14] = f[20];
-        const uint32_t pickupSlot = call.reg(s1) + call.reg(v0) + 0x44;
+        const uint32_t pickupSlot = self + call.reg(v0) + 0x44;
         // type: pickupSlot PickupSlot
         const uint32_t hierCsPool = as<PickupSlot>(pickupSlot)->cs;
         // type: hierCsPool HierCsPool
@@ -669,7 +675,7 @@ slot:
             goto entry;
         }
     }
-    fieldAt<&Pickups::slotCount>(call.reg(s1) + 0x2158) = 0;
+    fieldAt<&Pickups::slotCount>(self + 0x2158) = 0;
     f[20] = call.read<uint32_t>(call.sp() + kF20);
     call.close64(0x90, {{ra, 0x70}, {s6, 0x60}, {s5, 0x50}, {s4, 0x40}, {s3, 0x30}, {s2, 0x20}, {s1, 0x10}, {s0, 0}});
 }
@@ -795,6 +801,7 @@ TMB_ROUTINE(0x155590, "RegenPickup__7Pickupsi", calls, none)
     {
         kRand = 0x21d228, kEntry = 0x1555d0, kDrawn = 0x155634
     };
+    uint32_t self = call.reg(s1); // what s1 holds (a resume re-enters here)
     auto *ctx = call.ctx;
     switch (call.from)
     {
@@ -821,11 +828,12 @@ TMB_ROUTINE(0x155590, "RegenPickup__7Pickupsi", calls, none)
         call.leave(t2, t2Value);
         call.leave(s0, 0);
         call.leave64(s1, a0Value);
+        self = call.reg(s1);
     }
     if (static_cast<int32_t>(call.reg(v0)) <= 0)
         goto gathered;
-    call.leave(t1, call.reg(s1) + 0x530);
-    call.leave(t0, call.reg(s1) + 0x4c);
+    call.leave(t1, self + 0x530);
+    call.leave(t0, self + 0x4c);
     call.leave(v0, 0x44);
 entry:
     call.leave(a0, 0xc);
@@ -901,7 +909,7 @@ drawn:
     }
     call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(v0), call.reg(a1)));
     {
-        const uint32_t v1Value5 = call.reg(s1) + call.reg(a0);
+        const uint32_t v1Value5 = self + call.reg(a0);
         // type: v1Value5 PickupSlot -0x44
         const uint32_t hierCsPool2 = as<PickupSlot>(v1Value5 + 0x44)->cs;
         // type: hierCsPool2 HierCsPool
@@ -3499,6 +3507,9 @@ TMB_ROUTINE(0x1553e0, "CreatePickup__7PickupsiP8_fvector", calls, none)
     {
         kAddPickupsByTypeEntry = 0x1559a0, kBoundFAngle = 0x1bffc8, kHdReparentCsGrid = 0x1c89e8, kHierSetCsEpNode = 0x1d4ed8, kMathfRotMatrixRPH = 0x1db230, kRand = 0x21d228, kAdded = 0x1554cc, kRandomised = 0x1554ec, kAngleBounded = 0x15551c, kRotated = 0x15552c, kNodeSet = 0x155558, kReparented = 0x155560
     };
+    uint32_t pickupSlotSaved = call.reg(s0); // what s0 holds (a resume re-enters here)
+    uint32_t self = call.reg(s1); // what s1 holds (a resume re-enters here)
+    uint32_t fvector = call.reg(s2); // what s2 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
     const auto finish = [&] { call.close64(0x60, {{s3, 0x40}, {s2, 0x30}, {s1, 0x20}, {ra, 0x50}, {s0, 0x10}}); };
@@ -3536,7 +3547,9 @@ TMB_ROUTINE(0x1553e0, "CreatePickup__7PickupsiP8_fvector", calls, none)
         call.leave64(a1, pickupAnglesXY);
         call.leave64(a3, pickupAnglesZW);
         call.leave64(s1, a0Value);
+        self = call.reg(s1);
         call.leave64(s2, a2Value);
+        fvector = call.reg(s2);
         call.leave64(s3, a1Value);
     }
     if (call.reg64(v0) == 0)
@@ -3603,7 +3616,7 @@ checkUnlock:
     }
 place:
     {
-        const uint32_t slotCount = fieldAt<&Pickups::slotCount>(call.reg(s1) + 0x2158);
+        const uint32_t slotCount = fieldAt<&Pickups::slotCount>(self + 0x2158);
         const uint32_t v0Value6 = static_cast<int64_t>(wide(slotCount)) < 105;
         call.leave(v0, v0Value6);
         call.leave(v1, slotCount);
@@ -3618,23 +3631,24 @@ place:
     call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(v1), call.reg(v0)));
     {
         const uint32_t v0Value7 = call.reg(v0) + 0x44;
-        const uint32_t pickupSlot = call.reg(s1) + v0Value7;
+        const uint32_t pickupSlot = self + v0Value7;
         // type: pickupSlot PickupSlot
         as<PickupSlot>(pickupSlot)->kind = call.reg(s3);
-        const uint32_t slotCount2 = fieldAt<&Pickups::slotCount>(call.reg(s1) + 0x2158);
+        const uint32_t slotCount2 = fieldAt<&Pickups::slotCount>(self + 0x2158);
         call.leave(v0, v0Value7);
         call.leave(a1, slotCount2);
         call.leave(s0, pickupSlot);
+        pickupSlotSaved = call.reg(s0);
     }
     if (call.callGuest(8, kAddPickupsByTypeEntry, kAdded)) return;
 added:
-    f[0] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s2))->x);
-    call.leave(v0, as<PickupSlot>(call.reg(s0))->cs);
+    f[0] = std::bit_cast<uint32_t>(as<FVector>(fvector)->x);
+    call.leave(v0, as<PickupSlot>(pickupSlotSaved)->cs);
     // type: v0 HierCsPool
     as<HierCsPool>(call.reg(v0))->positionX = f[0];
-    f[1] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s2))->y);
+    f[1] = std::bit_cast<uint32_t>(as<FVector>(fvector)->y);
     as<HierCsPool>(call.reg(v0))->positionY = f[1];
-    f[0] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s2))->z);
+    f[0] = std::bit_cast<uint32_t>(as<FVector>(fvector)->z);
     as<HierCsPool>(call.reg(v0))->positionZ = f[0];
     if (call.callGuest(8, kRand, kRandomised)) return;
 randomised:
@@ -3655,7 +3669,7 @@ randomised:
     if (call.callGuest(8, kBoundFAngle, kAngleBounded)) return;
 angleBounded:
     {
-        const uint32_t cs = as<PickupSlot>(call.reg(s0))->cs;
+        const uint32_t cs = as<PickupSlot>(pickupSlotSaved)->cs;
         const uint64_t a1Value5 = call.reg64(sp);
         const uint32_t a0Value5 = cs + 0x20;
         call.leave(a0, a0Value5);
@@ -3663,7 +3677,7 @@ angleBounded:
     }
     if (call.callGuest(8, kMathfRotMatrixRPH, kRotated)) return;
 rotated:
-    call.leave(v0, as<PickupSlot>(call.reg(s0))->suppressed);
+    call.leave(v0, as<PickupSlot>(pickupSlotSaved)->suppressed);
     {
         const bool c = call.reg64(v0) != 0;
         call.leave(v0, call.reg(s3) << 2);
@@ -3671,7 +3685,7 @@ rotated:
             goto setNode;
     }
     {
-        const uint32_t hierCsPool = as<PickupSlot>(call.reg(s0))->cs;
+        const uint32_t hierCsPool = as<PickupSlot>(pickupSlotSaved)->cs;
         // type: hierCsPool HierCsPool
         as<HierCsPool>(hierCsPool)->drawMe = 1u;
         const uint32_t v0Value9 = call.reg(s3) << 2;
@@ -3680,8 +3694,8 @@ rotated:
     }
 setNode:
     {
-        const uint32_t cs2 = as<PickupSlot>(call.reg(s0))->cs;
-        const uint32_t v0Value10 = call.reg(s1) + call.reg(v0);
+        const uint32_t cs2 = as<PickupSlot>(pickupSlotSaved)->cs;
+        const uint32_t v0Value10 = self + call.reg(v0);
         const uint32_t kindEpNode = element<&Pickups::kindEpNode>(v0Value10);
         call.leave(v0, v0Value10);
         call.leave(a0, cs2);
@@ -3689,13 +3703,13 @@ setNode:
     }
     if (call.callGuest(8, kHierSetCsEpNode, kNodeSet)) return;
 nodeSet:
-    call.leave(a0, as<PickupSlot>(call.reg(s0))->cs);
+    call.leave(a0, as<PickupSlot>(pickupSlotSaved)->cs);
     if (call.callGuest(8, kHdReparentCsGrid, kReparented)) return;
 reparented:
     {
-        const uint32_t slotCount3 = fieldAt<&Pickups::slotCount>(call.reg(s1) + 0x2158);
+        const uint32_t slotCount3 = fieldAt<&Pickups::slotCount>(self + 0x2158);
         const uint32_t v1Value4 = slotCount3 + 1;
-        fieldAt<&Pickups::slotCount>(call.reg(s1) + 0x2158) = v1Value4;
+        fieldAt<&Pickups::slotCount>(self + 0x2158) = v1Value4;
         call.leave(v0, slotCount3);
         call.leave(v1, v1Value4);
     }
@@ -3722,6 +3736,8 @@ TMB_ROUTINE(0x1557b8, "KillPickup__7Pickupsi", calls, none)
     {
         kRemovePickupsByTypeEntry = 0x1558b0, kChangePickupsByTypeEntry = 0x1559e8, kRemoved = 0x1557e4, kChanged = 0x155830, kShift = 0x155820
     };
+    uint32_t self = call.reg(s2); // what s2 holds (a resume re-enters here)
+    uint32_t hierCsPool2Saved = call.reg(s4); // what s4 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
     const auto finish = [&] { call.close64(0x60, {{s2, 0x20}, {s0, 0}, {s4, 0x40}, {s1, 0x10}, {ra, 0x50}, {s3, 0x30}}); };
@@ -3740,6 +3756,7 @@ TMB_ROUTINE(0x1557b8, "KillPickup__7Pickupsi", calls, none)
     }
     call.open64(0x60, {{s2, 0x20}, {s0, 0}, {s4, 0x40}, {s1, 0x10}, {ra, 0x50}, {s3, 0x30}});
     call.move(s2, a0);
+    self = call.reg(s2);
     call.move(s0, a1);
     call.move(s1, s0);
     if (call.callGuest(8, kRemovePickupsByTypeEntry, kRemoved)) return;
@@ -3748,12 +3765,12 @@ removed:
     call.leave64(s0, bozo::mult(ctx->hi, ctx->lo, call.reg(s0), call.reg(v0)));
     {
         const uint32_t pickupSlot = call.reg(s0) + 0x44;
-        const uint32_t pickupSlot2 = call.reg(s2) + pickupSlot;
+        const uint32_t pickupSlot2 = self + pickupSlot;
         // type: pickupSlot2 PickupSlot
         const uint32_t hierCsPool = as<PickupSlot>(pickupSlot2)->cs;
         // type: hierCsPool HierCsPool
         as<HierCsPool>(hierCsPool)->drawMe = 0;
-        const uint32_t slotCount = as<Pickups>(call.reg(s2))->slotCount;
+        const uint32_t slotCount = as<Pickups>(self)->slotCount;
         const uint32_t hierCsPool2 = as<PickupSlot>(pickupSlot2)->cs;
         // type: hierCsPool2 HierCsPool
         const uint32_t v0Value = slotCount - 0x1;
@@ -3763,10 +3780,11 @@ removed:
         call.leave(v1, slotCount);
         call.leave(s0, pickupSlot2);
         call.leave(s4, hierCsPool2);
+        hierCsPool2Saved = call.reg(s4);
     }
     if (call.reg64(v0) == 0)
         goto lastSlot;
-    call.leave(s3, call.reg(s2) + 0x4c);
+    call.leave(s3, self + 0x4c);
     call.leave(s0, call.reg(s1) + 1);
 shift:
     call.move(a2, s1);
@@ -3777,7 +3795,7 @@ changed:
     call.leave(v0, 0xc);
     call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(s1), call.reg(v0)));
     call.move(s1, s0);
-    call.leave(v0, call.reg(v1) + call.reg(s2));
+    call.leave(v0, call.reg(v1) + self);
     // type: v0 PickupSlot -0x44
     call.leave64(a0, tmb::decomp::lifted::ldl(call, (call.reg(v0) + 0x57), call.reg64(a0)));
     call.leave64(a0, tmb::decomp::lifted::ldr(call, (call.reg(v0) + 0x50), call.reg64(a0)));
@@ -3786,7 +3804,7 @@ changed:
     tmb::decomp::lifted::sdr(call, (call.reg(v0) + 0x44), call.reg64(a0));
     {
         as<PickupSlot>(call.reg(v0) + 0x44)->cs = call.reg(a1);
-        const uint32_t slotCount2 = as<Pickups>(call.reg(s2))->slotCount;
+        const uint32_t slotCount2 = as<Pickups>(self)->slotCount;
         const uint32_t v0Value3 = slotCount2 - 0x1;
         const uint32_t v0Value4 = static_cast<int64_t>(call.reg64(s1)) < static_cast<int64_t>(wide(v0Value3));
         const uint32_t s0Value = call.reg(s1) + 1;
@@ -3802,15 +3820,15 @@ changed:
     call.leave(v1, call.reg(v1) - 0x1);
     goto storeCs;
 lastSlot:
-    call.leave(s3, call.reg(s2) + 0x4c);
+    call.leave(s3, self + 0x4c);
     call.leave(v1, call.reg(v1) - 0x1);
 storeCs:
     call.leave(v0, 0xc);
     call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(v1), call.reg(v0)));
-    as<Pickups>(call.reg(s2))->slotCount = call.reg(v1);
+    as<Pickups>(self)->slotCount = call.reg(v1);
     call.leave(v0, call.reg(a0) + call.reg(s3));
     // type: v0 PickupSlot 0x8
-    as<PickupSlot>(call.reg(v0) - 0x8)->cs = call.reg(s4);
+    as<PickupSlot>(call.reg(v0) - 0x8)->cs = hierCsPool2Saved;
     return finish();
 }
 TMB_RESUMES(0x1557b8, 0x1557e4u, 0x155820u, 0x155830u);

@@ -474,6 +474,7 @@ TMB_ROUTINE(0x1632c0, "__7TheGame", calls, none)
     {
         kHudCtor = 0x13aca0, kPhoneSoundCtor = 0x176570, kAmbientSoundManagerCtor = 0x1816f0, kRigidBodyCtor = 0x1ecf60, kAfterGameBody = 0x163324, kAfterHud = 0x163424, kAfterDebrisBody = 0x16344c, kAfterAmbientSoundManager = 0x163464, kAfterPhoneSound = 0x163474, kNextRecord = 0x1632f8, kNextEntry = 0x163340, kNextPed = 0x163380, kNextPedSlot = 0x1633a8, kNextStrategy = 0x1633e8, kNextHud = 0x163418, kNextBody = 0x163440
     };
+    uint32_t self = call.reg(s2); // what s2 holds (a resume re-enters here)
     const auto finish = [&] { call.close64(0x50, {{s2, 0x20}, {ra, 0x40}, {s3, 0x30}, {s1, 0x10}, {s0, 0}}); };
     switch (call.from)
     {
@@ -516,6 +517,7 @@ TMB_ROUTINE(0x1632c0, "__7TheGame", calls, none)
         call.leave(a0, 0xffffffffu);
         call.leave(a1, 1);
         call.leave64(s2, a0Value);
+        self = call.reg(s2);
     }
 nextRecord:
     // type: v0 Highway
@@ -531,14 +533,14 @@ nextRecord:
     }
     {
         const uint64_t a0Value2 = 0x160000ull | 0x3470ull;
-        const uint32_t a0Value3 = call.reg(s2) + static_cast<uint32_t>(a0Value2);
+        const uint32_t a0Value3 = self + static_cast<uint32_t>(a0Value2);
         call.leave(a0, a0Value3);
     }
     if (call.callGuest(8, kRigidBodyCtor, kAfterGameBody)) return;
 afterGameBody:
     {
         const uint64_t v0Value3 = 0x190000ull | 0xe2d0ull;
-        const uint32_t a0Value4 = call.reg(s2) + static_cast<uint32_t>(v0Value3);
+        const uint32_t a0Value4 = self + static_cast<uint32_t>(v0Value3);
         fieldAt<&PedWorldManager::groupCount>(a0Value4) = 0;
         const uint32_t v0Value4 = a0Value4 + 0x10;
         call.leave(v0, v0Value4);
@@ -594,7 +596,7 @@ nextPedSlot:
         fieldAt<&PedWorldManager::freeAttractPedCount>(call.reg(a1) + 0x3660) = 0;
         const uint64_t v1Value = 0x1a0000ull | 0xace0ull;
         // o_vt_14CorpseStrategy;
-        const uint32_t v1Value2 = call.reg(s2) + static_cast<uint32_t>(v1Value);
+        const uint32_t v1Value2 = self + static_cast<uint32_t>(v1Value);
         call.leave(v0, sym::o_vt_14CorpseStrategy.address);
         call.leave(v1, v1Value2);
         call.leave(a0, 2);
@@ -612,7 +614,7 @@ nextStrategy:
     }
     {
         const uint64_t v0Value6 = 0x1a0000ull | 0xbe50ull;
-        const uint32_t s0Value = call.reg(s2) + static_cast<uint32_t>(v0Value6);
+        const uint32_t s0Value = self + static_cast<uint32_t>(v0Value6);
         call.leave64(v0, v0Value6);
         call.leave(s0, s0Value);
         call.leave(s1, 3);
@@ -631,7 +633,7 @@ afterHud:
     }
     {
         const uint64_t v0Value7 = 0x1b0000ull | 0x1e10ull;
-        const uint32_t s0Value2 = call.reg(s2) + static_cast<uint32_t>(v0Value7);
+        const uint32_t s0Value2 = self + static_cast<uint32_t>(v0Value7);
         call.leave64(v0, v0Value7);
         call.leave(s0, s0Value2);
         call.leave(s1, 9);
@@ -650,19 +652,19 @@ afterDebrisBody:
     }
     {
         const uint64_t a0Value5 = 0x1b0000ull | 0x2a50ull;
-        const uint32_t a0Value6 = call.reg(s2) + static_cast<uint32_t>(a0Value5);
+        const uint32_t a0Value6 = self + static_cast<uint32_t>(a0Value5);
         call.leave(a0, a0Value6);
     }
     if (call.callGuest(8, kAmbientSoundManagerCtor, kAfterAmbientSoundManager)) return;
 afterAmbientSoundManager:
     {
         const uint64_t a0Value7 = 0x1b0000ull | 0x3950ull;
-        const uint32_t a0Value8 = call.reg(s2) + static_cast<uint32_t>(a0Value7);
+        const uint32_t a0Value8 = self + static_cast<uint32_t>(a0Value7);
         call.leave(a0, a0Value8);
     }
     if (call.callGuest(8, kPhoneSoundCtor, kAfterPhoneSound)) return;
     goto afterPhoneSound;
-    call.leave(a0, call.reg(s2) + call.reg(a0));
+    call.leave(a0, self + call.reg(a0));
 afterPhoneSound:
     call.move(v0, s2);
     return finish();

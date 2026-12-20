@@ -212,6 +212,7 @@ TMB_ROUTINE(0x12bf48, "disable__12FodderDriver", calls, none)
 {
     using namespace drs_fodderdriver;
     constexpr uint32_t kRemoved = 0x12bf64;
+    uint32_t self = call.reg(s0); // what s0 holds (a resume re-enters here)
     switch (call.from)
     {
     case 0:
@@ -223,6 +224,7 @@ TMB_ROUTINE(0x12bf48, "disable__12FodderDriver", calls, none)
             call.leave(a0, attachedPoint);
             call.leave(a1, vehicle);
             call.leave64(s0, a0Value);
+            self = call.reg(s0);
         }
         if (call.callGuest(8, kRemoveOccupant, kRemoved))
             return;
@@ -232,7 +234,7 @@ TMB_ROUTINE(0x12bf48, "disable__12FodderDriver", calls, none)
     default:
         return;
     }
-    as<FodderDriver>(call.reg(s0))->active = 0;
+    as<FodderDriver>(self)->active = 0;
     call.close64(0x20, {{ra, 0x10}, {s0, 0}});
 }
 TMB_RESUMES(0x12bf48, 0x12bf64u);
@@ -247,11 +249,13 @@ TMB_ROUTINE(0x12bf80, "updateCheapDriving__12FodderDriver", calls, none)
     {
         kSteered = 0x12bf94, kMoved = 0x12bfa0
     };
+    uint32_t self = call.reg(s0); // what s0 holds (a resume re-enters here)
     switch (call.from)
     {
     case 0:
         call.open64(0x20, {{s0, 0}, {ra, 0x10}});
         call.move(s0, a0);
+        self = call.reg(s0);
         if (call.callGuest(8, kUpdateSteering, kSteered))
             return;
         [[fallthrough]];
@@ -266,7 +270,7 @@ TMB_ROUTINE(0x12bf80, "updateCheapDriving__12FodderDriver", calls, none)
     default:
         return;
     }
-    const uint32_t vehicle = as<FodderDriver>(call.reg(s0))->vehicle;
+    const uint32_t vehicle = as<FodderDriver>(self)->vehicle;
     const uint32_t count = as<Vehicle>(vehicle)->framesSinceCarHit + 1;
     call.leave(v1, vehicle);
     call.leave(v0, count);
@@ -283,6 +287,7 @@ TMB_ROUTINE(0x12cd80, "getDistFromPrev__12FodderDriverP8_fvector", calls, none)
 {
     using namespace drs_fodderdriver;
     constexpr uint32_t kSubtracted = 0x12cd9c;
+    uint32_t self = call.reg(s0); // what s0 holds (a resume re-enters here)
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
     switch (call.from)
@@ -296,6 +301,7 @@ TMB_ROUTINE(0x12cd80, "getDistFromPrev__12FodderDriverP8_fvector", calls, none)
             call.leave64(a0, a0Value2);
             call.leave(a2, a2Value);
             call.leave64(s0, a0Value);
+            self = call.reg(s0);
         }
         if (call.callGuest(8, kMathfSubVector, kSubtracted))
             return;
@@ -305,7 +311,7 @@ TMB_ROUTINE(0x12cd80, "getDistFromPrev__12FodderDriverP8_fvector", calls, none)
     default:
         return;
     }
-    const uint32_t driver = call.reg(s0), d = call.sp();
+    const uint32_t driver = self, d = call.sp();
     // type: driver FodderDriver
     f[1] = as<FodderDriver>(driver)->laneDirY;
     f[0] = as<FodderDriver>(driver)->laneDirX;
@@ -365,8 +371,9 @@ TMB_ROUTINE(0x12c790, "getClosestCarInPath__12FodderDriverPf", calls, none)
     {
         kAtCurrent = 0x12c7b0, kAtNext = 0x12c7c8, kAtAfter = 0x12c7e0
     };
+    uint32_t self = call.reg(s0); // what s0 holds (a resume re-enters here)
     const auto ask = [&](uint32_t point, uint32_t back) {
-        call.leave(a2, call.read<uint32_t>(call.reg(s0) + point));
+        call.leave(a2, call.read<uint32_t>(self + point));
         call.move(a0, s0);
         call.move(a1, s1);
         return call.callGuest(8, kClosestCarInPathAt, back);
@@ -377,6 +384,7 @@ TMB_ROUTINE(0x12c790, "getClosestCarInPath__12FodderDriverPf", calls, none)
         call.open64(0x30, {{s1, 0x10}, {s0, 0}, {ra, 0x20}});
         call.move(s1, a1);
         call.move(s0, a0);
+        self = call.reg(s0);
         if (ask(0x10, kAtCurrent))
             return;
         [[fallthrough]];
@@ -411,6 +419,7 @@ TMB_ROUTINE(0x12c5a0, "nextSegment__12FodderDriver", calls, none)
     {
         kDirectionCopied = 0x12c5cc, kLaneCopied = 0x12c5d8, kPicked = 0x12c5e0, kLaned = 0x12c5e8
     };
+    uint32_t self = call.reg(s0); // what s0 holds (a resume re-enters here)
     switch (call.from)
     {
     case 0:
@@ -430,14 +439,15 @@ TMB_ROUTINE(0x12c5a0, "nextSegment__12FodderDriver", calls, none)
             call.leave(a0, a0Value2);
             call.leave(a1, a1Value);
             call.leave64(s0, a0Value);
+            self = call.reg(s0);
         }
         if (call.callGuest(8, kMathfCopyVector, kDirectionCopied))
             return;
         [[fallthrough]];
     }
     case kDirectionCopied:
-        call.leave(a0, call.reg(s0) + 0x20);
-        call.leave(a1, call.reg(s0) + 0x30);
+        call.leave(a0, self + 0x20);
+        call.leave(a1, self + 0x30);
         if (call.callGuest(8, kMathfCopyVector, kLaneCopied))
             return;
         [[fallthrough]];
@@ -478,6 +488,7 @@ TMB_ROUTINE(0x12cb70, "isIntersectionClear__12FodderDriverP12AttractPoint", call
         kWidth1 = 0x12cb90, kWidth2 = 0x12cba0, kLoop = 0x12cbc0, kMeasured = 0x12cbcc
     };
     constexpr uint32_t kF20 = 0x30;
+    uint32_t attractPoint = call.reg(s1); // what s1 holds (a resume re-enters here)
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
     bool done = false, measured = false;
@@ -486,6 +497,7 @@ TMB_ROUTINE(0x12cb70, "isIntersectionClear__12FodderDriverP12AttractPoint", call
     case 0:
         call.open64(0x40, {{s1, 0x10}, {s0, 0}, {ra, 0x20}});
         call.move(s1, a1);
+        attractPoint = call.reg(s1);
         call.write<uint32_t>(call.sp() + kF20, f[20]);
         call.move(s0, a0);
         if (call.callGuest(8, kGetHalfLaneWidth, kWidth1))
@@ -502,7 +514,7 @@ TMB_ROUTINE(0x12cb70, "isIntersectionClear__12FodderDriverP12AttractPoint", call
     {
         call.leave(at, kFive);
         f[1] = kFive;
-        const uint32_t occupant = std::bit_cast<uint32_t>(as<FVector>(call.reg(s1))->w);
+        const uint32_t occupant = std::bit_cast<uint32_t>(as<FVector>(attractPoint)->w);
         // type: occupant Vehicle
         call.leave(s0, occupant);
         // type: s0 Vehicle
@@ -569,6 +581,7 @@ TMB_ROUTINE(0x12cdc8, "getDistFromLane__12FodderDriverP8_fvector", calls, none)
     {
         kCrossed = 0x12cdf8, kOffset = 0x12ce0c, kDotted = 0x12ce18, kScaled = 0x12ce28, kAcross = 0x12ce38
     };
+    uint32_t self = call.reg(s0); // what s0 holds (a resume re-enters here)
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
     switch (call.from)
@@ -583,6 +596,7 @@ TMB_ROUTINE(0x12cdc8, "getDistFromLane__12FodderDriverP8_fvector", calls, none)
             call.leave64(a1, a1Value2);
             call.leave(a2, s2Value);
             call.leave64(s0, a0Value);
+            self = call.reg(s0);
             call.leave(s2, s2Value);
             call.leave64(s3, a1Value);
         }
@@ -591,7 +605,7 @@ TMB_ROUTINE(0x12cdc8, "getDistFromLane__12FodderDriverP8_fvector", calls, none)
         [[fallthrough]];
     case kCrossed:
         call.leave(s1, call.sp() + offsetof(FodderDriverGetDistFromLaneFrame, residualX));
-        call.leave(a2, call.reg(s0) + 0x20);
+        call.leave(a2, self + 0x20);
         call.move(a0, s1);
         call.move(a1, s3);
         if (call.callGuest(8, kMathfSubVector, kOffset))
@@ -648,6 +662,7 @@ TMB_ROUTINE(0x12cc08, "computeLane__12FodderDriver", calls, none)
         kAlong = 0x12cc94, kAdded = 0x12cca4, kStart = 0x12ccb4, kDirection = 0x12ccc4, kNormalized = 0x12ccd0
     };
     constexpr uint32_t kF20 = 0x80;
+    uint32_t self = call.reg(s0); // what s0 holds (a resume re-enters here)
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
     switch (call.from)
@@ -664,6 +679,7 @@ TMB_ROUTINE(0x12cc08, "computeLane__12FodderDriver", calls, none)
             call.leave64(a1, a1Value);
             call.leave(a2, s2Value);
             call.leave64(s0, a0Value);
+            self = call.reg(s0);
             call.leave(s1, s1Value);
             call.leave(s2, s2Value);
             call.leave(s4, s4Value);
@@ -675,12 +691,12 @@ TMB_ROUTINE(0x12cc08, "computeLane__12FodderDriver", calls, none)
         call.leave(s3, call.sp() + 0x10);
         call.move(a0, s0);
         call.move(a1, s3);
-        call.leave(a2, call.reg(s0) + 0x60);
+        call.leave(a2, self + 0x60);
         if (call.callGuest(8, kVectorCrossUp, kCrossedAfter))
             return;
         [[fallthrough]];
     case kCrossedAfter:
-        call.leave(a1, as<FodderDriver>(call.reg(s0))->nextPoint);
+        call.leave(a1, as<FodderDriver>(self)->nextPoint);
         call.move(a0, s0);
         if (call.callGuest(8, kGetHalfLaneWidth, kWidth))
             return;
@@ -714,7 +730,7 @@ TMB_ROUTINE(0x12cc08, "computeLane__12FodderDriver", calls, none)
             return;
         [[fallthrough]];
     case kAdded:
-        call.leave(a2, as<FodderDriver>(call.reg(s0))->nextPoint);
+        call.leave(a2, as<FodderDriver>(self)->nextPoint);
         call.move(a0, s1);
         call.move(a1, s1);
         if (call.callGuest(8, kMathfAddVector, kStart))
@@ -723,7 +739,7 @@ TMB_ROUTINE(0x12cc08, "computeLane__12FodderDriver", calls, none)
     case kStart:
         call.move(a1, s1);
         call.move(a0, s4);
-        call.leave(a2, call.reg(s0) + 0x20);
+        call.leave(a2, self + 0x20);
         if (call.callGuest(8, kMathfSubVector, kDirection))
             return;
         [[fallthrough]];
@@ -738,7 +754,7 @@ TMB_ROUTINE(0x12cc08, "computeLane__12FodderDriver", calls, none)
     default:
         return;
     }
-    as<FodderDriver>(call.reg(s0))->laneLength = f[0];
+    as<FodderDriver>(self)->laneLength = f[0];
     f[20] = call.read<uint32_t>(call.sp() + kF20);
     call.close64(0x90, {{ra, 0x70}, {s4, 0x60}, {s3, 0x50}, {s2, 0x40}, {s1, 0x30}, {s0, 0x20}});
 }
@@ -759,6 +775,8 @@ TMB_ROUTINE(0x12c7f8, "getClosestCarInPath__12FodderDriverPfP12AttractPoint", ca
         kLoop = 0x12c858, kSubtracted = 0x12c874, kForced = 0x12c8ac, kAhead = 0x12c8bc, kSide = 0x12c8d0
     };
     constexpr uint32_t kF20 = 0x60, kF21 = 0x68, kF22 = 0x70, kF23 = 0x78, kF24 = 0x80, kF25 = 0x88;
+    uint32_t self = call.reg(s1); // what s1 holds (a resume re-enters here)
+    uint32_t floatCell = call.reg(s3); // what s3 holds (a resume re-enters here)
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
     // The stages of one occupant's test, where the routine runs on.
@@ -774,6 +792,7 @@ TMB_ROUTINE(0x12c7f8, "getClosestCarInPath__12FodderDriverPfP12AttractPoint", ca
         call.open64(0x90, {{s3, 0x40}, {s2, 0x30}, {s1, 0x20}, {ra, 0x50}, {s0, 0x10}});
         const uint32_t frame = call.sp();
         call.move(s3, a1);
+        floatCell = call.reg(s3);
         call.leave64(s2, 0);
         call.write<uint32_t>(frame + kF22, f[22]);
         call.write<uint32_t>(frame + kF25, f[25]);
@@ -786,6 +805,7 @@ TMB_ROUTINE(0x12c7f8, "getClosestCarInPath__12FodderDriverPfP12AttractPoint", ca
         // type: s0 Vehicle
         f[22] = call.read<uint32_t>(kFarAway);
         call.move(s1, a0);
+        self = call.reg(s1);
         if (occupant == 0)
         {
             stage = kDone;
@@ -797,7 +817,7 @@ TMB_ROUTINE(0x12c7f8, "getClosestCarInPath__12FodderDriverPfP12AttractPoint", ca
             f[24] = 0;
             const uint32_t atValue2 = kFifteen;
             f[23] = kFifteen;
-            const uint32_t vehicle2 = as<FodderDriver>(call.reg(s1))->vehicle;
+            const uint32_t vehicle2 = as<FodderDriver>(self)->vehicle;
             call.leave(at, atValue2);
             call.leave(v0, vehicle2);
         }
@@ -830,7 +850,7 @@ TMB_ROUTINE(0x12c7f8, "getClosestCarInPath__12FodderDriverPfP12AttractPoint", ca
             if (call.reg64(s0) == call.reg64(v0))
                 break;
             call.leave(a1, as<Vehicle>(call.reg(s0))->cs + 0x10);
-            call.leave(a2, as<FodderDriver>(call.reg(s1))->cs + 0x10);
+            call.leave(a2, as<FodderDriver>(self)->cs + 0x10);
             if (call.callGuest(8, kMathfSubVector, kSubtracted))
                 return;
             [[fallthrough]];
@@ -856,7 +876,7 @@ TMB_ROUTINE(0x12c7f8, "getClosestCarInPath__12FodderDriverPfP12AttractPoint", ca
         }
         case kAfterForce:
             {
-                const uint32_t cs = as<FodderDriver>(call.reg(s1))->cs;
+                const uint32_t cs = as<FodderDriver>(self)->cs;
                 const uint64_t a0Value = call.reg64(sp);
                 const uint32_t a1Value = cs + 0x30;
                 call.leave64(a0, a0Value);
@@ -867,7 +887,7 @@ TMB_ROUTINE(0x12c7f8, "getClosestCarInPath__12FodderDriverPfP12AttractPoint", ca
             [[fallthrough]];
         case kAfterAhead:
             {
-                const uint32_t cs2 = as<FodderDriver>(call.reg(s1))->cs;
+                const uint32_t cs2 = as<FodderDriver>(self)->cs;
                 f[20] = f[0];
                 const uint64_t a0Value2 = call.reg64(sp);
                 const uint32_t a1Value2 = cs2 + 0x20;
@@ -906,13 +926,13 @@ TMB_ROUTINE(0x12c7f8, "getClosestCarInPath__12FodderDriverPfP12AttractPoint", ca
         // type: s0 Vehicle
         if (call.reg64(s0) == 0)
             break;
-        call.leave(v0, as<FodderDriver>(call.reg(s1))->vehicle);
+        call.leave(v0, as<FodderDriver>(self)->vehicle);
         if (call.checkpoint(32, kLoop))
             return;
         stage = kTest;
     }
     const uint32_t frame = call.sp();
-    as<FloatCell>(call.reg(s3))->value = f[22];
+    as<FloatCell>(floatCell)->value = f[22];
     call.move(v0, s2);
     f[25] = call.read<uint32_t>(frame + kF25);
     f[24] = call.read<uint32_t>(frame + kF24);
@@ -941,6 +961,7 @@ TMB_ROUTINE(0x12bde8, "initToPoint__12FodderDriverP7Vehiclei", calls, none)
         kNormalized = 0x12bebc, kPicked = 0x12bec8, kCrossed = 0x12bed8, kWidth = 0x12bee4, kScaled = 0x12bef4,
         kAdded = 0x12bf04, kLaned = 0x12bf0c, kHeading = 0x12bf14, kPlaced = 0x12bf24
     };
+    uint32_t self = call.reg(s1); // what s1 holds (a resume re-enters here)
     uint32_t *f = call.ctx->fu;
     switch (call.from)
     {
@@ -951,7 +972,8 @@ TMB_ROUTINE(0x12bde8, "initToPoint__12FodderDriverP7Vehiclei", calls, none)
         call.open64(0x90, {{s5, 0x70}, {s4, 0x60}, {s3, 0x50}, {s2, 0x40}, {s1, 0x30}, {s0, 0x20}, {ra, 0x80}});
         call.move(s2, a1);
         call.move(s1, a0);
-        const uint32_t driver = call.reg(s1), vehicle = call.reg(s2);
+        self = call.reg(s1);
+        const uint32_t driver = self, vehicle = call.reg(s2);
         // type: driver FodderDriver
         call.leave(a1, call.sp() + offsetof(FodderDriverInitToPointFrame, startPoint));
         call.leave(a0, sdata->game);
@@ -980,7 +1002,7 @@ TMB_ROUTINE(0x12bde8, "initToPoint__12FodderDriverP7Vehiclei", calls, none)
         const uint32_t record = as<AttractorPoints>(points)->points + offset;
         // type: record AttractPoint
         call.leave(s0, record);
-        as<FodderDriver>(call.reg(s1))->currentPoint = record;
+        as<FodderDriver>(self)->currentPoint = record;
         call.leave(a1, static_cast<uint32_t>(static_cast<int32_t>(as<AttractPoint>(record)->linkCount)) - 1);
         if (call.callGuest(8, kMathfRand, kRolled))
             return;
@@ -989,7 +1011,7 @@ TMB_ROUTINE(0x12bde8, "initToPoint__12FodderDriverP7Vehiclei", calls, none)
     case kRolled:
     {
         {
-            const uint32_t driver = call.reg(s1);
+            const uint32_t driver = self;
             const uint32_t v0Value = call.reg(v0) << 1;
             const uint32_t points = sdata->FodderDriver_s_points;
             // type: points AttractorPoints
@@ -1013,9 +1035,9 @@ TMB_ROUTINE(0x12bde8, "initToPoint__12FodderDriverP7Vehiclei", calls, none)
         [[fallthrough]];
     }
     case kOccupied:
-        call.leave(a1, as<FodderDriver>(call.reg(s1))->nextPoint);
+        call.leave(a1, as<FodderDriver>(self)->nextPoint);
         call.move(a0, s4);
-        call.leave(a2, as<FodderDriver>(call.reg(s1))->currentPoint);
+        call.leave(a2, as<FodderDriver>(self)->currentPoint);
         if (call.callGuest(8, kMathfSubVector, kSubtracted))
             return;
         [[fallthrough]];
@@ -1026,7 +1048,7 @@ TMB_ROUTINE(0x12bde8, "initToPoint__12FodderDriverP7Vehiclei", calls, none)
             return;
         [[fallthrough]];
     case kNormalized:
-        as<FodderDriver>(call.reg(s1))->nextDirLength = f[0];
+        as<FodderDriver>(self)->nextDirLength = f[0];
         call.move(a0, s1);
         if (call.callGuest(8, kGetRandomNextPoint, kPicked))
             return;
@@ -1039,7 +1061,7 @@ TMB_ROUTINE(0x12bde8, "initToPoint__12FodderDriverP7Vehiclei", calls, none)
             return;
         [[fallthrough]];
     case kCrossed:
-        call.leave(a1, as<FodderDriver>(call.reg(s1))->currentPoint);
+        call.leave(a1, as<FodderDriver>(self)->currentPoint);
         call.move(a0, s1);
         if (call.callGuest(8, kGetHalfLaneWidth, kWidth))
             return;
@@ -1052,7 +1074,7 @@ TMB_ROUTINE(0x12bde8, "initToPoint__12FodderDriverP7Vehiclei", calls, none)
             return;
         [[fallthrough]];
     case kScaled:
-        call.leave(a2, as<FodderDriver>(call.reg(s1))->currentPoint);
+        call.leave(a2, as<FodderDriver>(self)->currentPoint);
         call.move(a0, s3);
         call.move(a1, s3);
         if (call.callGuest(8, kMathfAddVector, kAdded))
@@ -1069,7 +1091,7 @@ TMB_ROUTINE(0x12bde8, "initToPoint__12FodderDriverP7Vehiclei", calls, none)
             return;
         [[fallthrough]];
     case kHeading:
-        call.leave(a0, as<FodderDriver>(call.reg(s1))->vehicle);
+        call.leave(a0, as<FodderDriver>(self)->vehicle);
         call.move(a1, s3);
         f[12] = f[0];
         if (call.callGuest(8, kVehicleSetToPosition, kPlaced))
@@ -1101,6 +1123,7 @@ TMB_ROUTINE(0x12c600, "getRandomNextPoint__12FodderDriver", calls, none)
         kLastNormalized = 0x12c764
     };
     constexpr uint32_t kF20 = 0x70;
+    uint32_t self = call.reg(s0); // what s0 holds (a resume re-enters here)
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
     const auto linkCount = [&](uint32_t next) {
@@ -1119,8 +1142,9 @@ TMB_ROUTINE(0x12c600, "getRandomNextPoint__12FodderDriver", calls, none)
     {
         call.open64(0x80, {{s0, 0}, {ra, 0x60}, {s5, 0x50}, {s4, 0x40}, {s3, 0x30}, {s2, 0x20}, {s1, 0x10}});
         call.move(s0, a0);
+        self = call.reg(s0);
         call.write<uint32_t>(call.sp() + kF20, f[20]);
-        const uint32_t driver = call.reg(s0);
+        const uint32_t driver = self;
         const uint32_t next = as<FodderDriver>(driver)->nextPoint;
         call.leave(a3, next);
         const bool few = static_cast<int32_t>(linkCount(next)) < 2;
@@ -1150,15 +1174,15 @@ TMB_ROUTINE(0x12c600, "getRandomNextPoint__12FodderDriver", calls, none)
             return;
         [[fallthrough]];
     case kFirstNormalized:
-        as<FodderDriver>(call.reg(s0))->afterDirLength = f[0];
-        call.leave(a3, as<FodderDriver>(call.reg(s0))->nextPoint);
+        as<FodderDriver>(self)->afterDirLength = f[0];
+        call.leave(a3, as<FodderDriver>(self)->nextPoint);
         break;
     case kRolled:
         stage = kAfterRoll;
         break;
     case kLoop:
         stage = kTry;
-        call.leave(a3, as<FodderDriver>(call.reg(s0))->nextPoint);
+        call.leave(a3, as<FodderDriver>(self)->nextPoint);
         break;
     case kSubtracted:
         stage = kAfterSub;
@@ -1192,7 +1216,7 @@ TMB_ROUTINE(0x12c600, "getRandomNextPoint__12FodderDriver", calls, none)
             [[fallthrough]];
         case kAfterRoll:
         {
-            const uint32_t next = as<FodderDriver>(call.reg(s0))->nextPoint;
+            const uint32_t next = as<FodderDriver>(self)->nextPoint;
             call.leave(a3, next);
             call.leave(s3, linkCount(next));
             call.move(s1, v0);
@@ -1208,7 +1232,7 @@ TMB_ROUTINE(0x12c600, "getRandomNextPoint__12FodderDriver", calls, none)
         case kTry:
         {
             // a3: the next point; s1 the link to try.
-            const uint32_t driver = call.reg(s0), next = call.reg(a3);
+            const uint32_t driver = self, next = call.reg(a3);
             // type: driver FodderDriver
             call.leave(v1, next + (call.reg(s1) << 1));
             const uint32_t points = sdata->FodderDriver_s_points;
@@ -1243,9 +1267,9 @@ TMB_ROUTINE(0x12c600, "getRandomNextPoint__12FodderDriver", calls, none)
                 return;
             [[fallthrough]];
         case kAfterNormalize:
-            as<FodderDriver>(call.reg(s0))->afterDirLength = f[0];
+            as<FodderDriver>(self)->afterDirLength = f[0];
             call.move(a0, s2);
-            call.leave(a1, call.reg(s0) + 0x50);
+            call.leave(a1, self + 0x50);
             if (call.callGuest(8, kMathfDotProduct, kDotted))
                 return;
             [[fallthrough]];
@@ -1253,15 +1277,15 @@ TMB_ROUTINE(0x12c600, "getRandomNextPoint__12FodderDriver", calls, none)
             bozo::fcompare(ctx, bozo::ps2f::lt(f[20], f[0]));
             if (bozo::fcond(ctx))
             {
-                as<FodderDriver>(call.reg(s0))->afterPoint = call.reg(s5);
+                as<FodderDriver>(self)->afterPoint = call.reg(s5);
                 stage = kExit;
                 continue;
             }
             break;
         case kLast:
-            as<FodderDriver>(call.reg(s0))->afterPoint = call.reg(s5);
+            as<FodderDriver>(self)->afterPoint = call.reg(s5);
             call.move(a1, s5);
-            call.leave(a2, as<FodderDriver>(call.reg(s0))->nextPoint);
+            call.leave(a2, as<FodderDriver>(self)->nextPoint);
             call.move(a0, s4);
             if (call.callGuest(8, kMathfSubVector, kLastSubtracted))
                 return;
@@ -1273,7 +1297,7 @@ TMB_ROUTINE(0x12c600, "getRandomNextPoint__12FodderDriver", calls, none)
                 return;
             [[fallthrough]];
         case kAfterLastNormalize:
-            as<FodderDriver>(call.reg(s0))->afterDirLength = f[0];
+            as<FodderDriver>(self)->afterDirLength = f[0];
             stage = kExit;
             continue;
         default:
@@ -1284,7 +1308,7 @@ TMB_ROUTINE(0x12c600, "getRandomNextPoint__12FodderDriver", calls, none)
         call.leave(v0, call.reg(s1) - 1);
         if (link <= 0)
         {
-            const uint32_t next = as<FodderDriver>(call.reg(s0))->nextPoint;
+            const uint32_t next = as<FodderDriver>(self)->nextPoint;
             call.leave(v0, next);
             const uint32_t count = linkCount(next);
             call.leave(v1, count);
@@ -1299,7 +1323,7 @@ TMB_ROUTINE(0x12c600, "getRandomNextPoint__12FodderDriver", calls, none)
         }
         if (call.checkpoint(32, kLoop))
             return;
-        call.leave(a3, as<FodderDriver>(call.reg(s0))->nextPoint);
+        call.leave(a3, as<FodderDriver>(self)->nextPoint);
         stage = kTry;
     }
     f[20] = call.read<uint32_t>(call.sp() + kF20);

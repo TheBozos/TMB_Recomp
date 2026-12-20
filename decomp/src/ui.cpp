@@ -854,6 +854,7 @@ TMB_ROUTINE(0x19c140, "textShake__FiPi", calls, none)
     };
     constexpr uint32_t kLow = 0x4f955c, kHigh = 0x4f9560; // -0.1, 0.1
     constexpr uint32_t kMinus15 = 0xbfc00000, kPlus15 = 0x3fc00000, kMinusHalf = 0xbf000000, kHalf = 0x3f000000;
+    uint32_t intCell = call.reg(s1); // what s1 holds (a resume re-enters here)
     uint32_t *f = call.ctx->fu;
     // 0 entry, 1 after mathfRand, 2 after the wander, 3 the small offsets, 4 after them, 5 after the half ones,
     // 6 a column, 7 after its textTrans.
@@ -874,6 +875,7 @@ TMB_ROUTINE(0x19c140, "textShake__FiPi", calls, none)
         call.open64(0x50, {{s3, 0x30}, {s1, 0x10}, {s0, 0}, {s2, 0x20}, {ra, 0x40}});
         call.move(s3, a0);
         call.move(s1, a1);
+        intCell = call.reg(s1);
         call.leave(a0, 1);
         call.leave(a1, 100);
         if (call.callGuest(8, kRand, kRolled))
@@ -919,9 +921,9 @@ TMB_ROUTINE(0x19c140, "textShake__FiPi", calls, none)
     }
     if (step == 5)
     {
-        const int32_t count = std::bit_cast<int32_t>(as<IntCell>(call.reg(s1))->value);
+        const int32_t count = std::bit_cast<int32_t>(as<IntCell>(intCell)->value);
         call.leave(v0, static_cast<uint32_t>(count));
-        call.leave(s0, call.reg(s1) + 4);
+        call.leave(s0, intCell + 4);
         step = count <= 0 ? 8 : 6;
     }
     while (step != 8)
@@ -937,7 +939,7 @@ TMB_ROUTINE(0x19c140, "textShake__FiPi", calls, none)
             if (call.callGuest(8, kTrans, kMoved))
                 return;
         }
-        const int32_t count = std::bit_cast<int32_t>(as<IntCell>(call.reg(s1))->value);
+        const int32_t count = std::bit_cast<int32_t>(as<IntCell>(intCell)->value);
         const bool done = count < static_cast<int32_t>(call.reg(s2));
         call.leave(v0, done);
         if (done)

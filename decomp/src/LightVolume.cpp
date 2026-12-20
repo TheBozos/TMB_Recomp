@@ -84,6 +84,7 @@ TMB_ROUTINE(0x1da110, "doFogVolume__FiP14_hierfogvolumeP8_fvector", calls, none)
     {
         kGetLightVolWeight = 0x1da0b8, kWeighed = 0x1da134, kFogSetVolumeParms = 0x1c3c38
     };
+    uint32_t hierfogvolumeSaved = call.reg(s0); // what s0 holds (a resume re-enters here)
     if (call.from == 0)
     {
         call.open64(0x30, {{s1, 0x10}, {s0, 0}, {ra, 0x20}});
@@ -95,6 +96,7 @@ TMB_ROUTINE(0x1da110, "doFogVolume__FiP14_hierfogvolumeP8_fvector", calls, none)
             call.leave(a0, lightVolume);
             call.leave64(a1, fvector);
             call.leave64(s0, hierfogvolume);
+            hierfogvolumeSaved = call.reg(s0);
             call.leave64(s1, a0Value);
         }
         if (call.callGuest(8, kGetLightVolWeight, kWeighed))
@@ -103,7 +105,7 @@ TMB_ROUTINE(0x1da110, "doFogVolume__FiP14_hierfogvolumeP8_fvector", calls, none)
     else if (call.from != kWeighed)
         return;
     uint32_t *f = call.ctx->fu;
-    const uint32_t volume = call.reg(s0);
+    const uint32_t volume = hierfogvolumeSaved;
     // type: volume HierFogVolume
     call.leave(at, lightvolume_k255);
     call.move(a0, s1);
@@ -131,6 +133,7 @@ TMB_ROUTINE(0x1da170, "doAmbientVolume__FiP18_hierambientvolumeP8_fvector", call
     {
         kGetLightVolWeight = 0x1da0b8, kWeighed = 0x1da194, kViewSetAmbientVol = 0x1fd2a0
     };
+    uint32_t hierambientvolumeSaved = call.reg(s0); // what s0 holds (a resume re-enters here)
     if (call.from == 0)
     {
         call.open64(0x30, {{s1, 0x10}, {s0, 0}, {ra, 0x20}});
@@ -142,6 +145,7 @@ TMB_ROUTINE(0x1da170, "doAmbientVolume__FiP18_hierambientvolumeP8_fvector", call
             call.leave(a0, lightVolume);
             call.leave64(a1, fvector);
             call.leave64(s0, hierambientvolume);
+            hierambientvolumeSaved = call.reg(s0);
             call.leave64(s1, a0Value);
         }
         if (call.callGuest(8, kGetLightVolWeight, kWeighed))
@@ -150,7 +154,7 @@ TMB_ROUTINE(0x1da170, "doAmbientVolume__FiP18_hierambientvolumeP8_fvector", call
     else if (call.from != kWeighed)
         return;
     uint32_t *f = call.ctx->fu;
-    const uint32_t volume = call.reg(s0);
+    const uint32_t volume = hierambientvolumeSaved;
     // type: volume HierAmbientVolume
     call.leave(at, lightvolume_k255);
     call.move(a0, s1);

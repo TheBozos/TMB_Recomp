@@ -41,6 +41,7 @@ TMB_ROUTINE(0x1ec708, "__8resetcom", calls, none)
     {
         kSetReset = 0x1ecef0, kAfterSetReset = 0x1ec728
     };
+    uint32_t self = call.reg(s0); // what s0 holds (a resume re-enters here)
     const auto finish = [&] { call.close64(0x20, {{s0, 0}, {ra, 0x10}}); };
     switch (call.from)
     {
@@ -57,12 +58,13 @@ TMB_ROUTINE(0x1ec708, "__8resetcom", calls, none)
         as<ResetCom>(static_cast<uint32_t>(a0Value))->vtable = sym::o_vt_8resetcom.address;
         call.leave(v0, sym::o_vt_8resetcom.address);
         call.leave64(s0, a0Value);
+        self = call.reg(s0);
     }
     if (call.callGuest(8, kSetReset, kAfterSetReset)) return;
 afterSetReset:
     {
         const uint64_t s0Value = call.reg64(s0);
-        as<ResetCom>(call.reg(s0))->creator = 1u;
+        as<ResetCom>(self)->creator = 1u;
         call.leave64(v0, s0Value);
         call.leave(v1, 1);
     }
@@ -83,6 +85,7 @@ TMB_ROUTINE(0x1ec748, "__8resetcom11CREATOR_KEY", calls, none)
     {
         kSetReset = 0x1ecef0, kAfterSetReset = 0x1ec770
     };
+    uint32_t self = call.reg(s0); // what s0 holds (a resume re-enters here)
     const auto finish = [&] { call.close64(0x30, {{s0, 0}, {s1, 0x10}, {ra, 0x20}}); };
     switch (call.from)
     {
@@ -100,11 +103,12 @@ TMB_ROUTINE(0x1ec748, "__8resetcom11CREATOR_KEY", calls, none)
         as<ResetObj>(static_cast<uint32_t>(a0Value))->vtable = sym::o_vt_8resetcom.address;
         call.leave(v0, sym::o_vt_8resetcom.address);
         call.leave64(s0, a0Value);
+        self = call.reg(s0);
         call.leave64(s1, a1Value);
     }
     if (call.callGuest(8, kSetReset, kAfterSetReset)) return;
 afterSetReset:
-    as<ResetObj>(call.reg(s0))->creator = call.reg(s1);
+    as<ResetObj>(self)->creator = call.reg(s1);
     call.move(v0, s0);
     return finish();
 }
@@ -855,6 +859,7 @@ TMB_ROUTINE(0x1ecd70, "update__8resetcom", calls, none)
     {
         kFileReadf = 0x1c21d0, kFileWritef = 0x1c2480, kWrite = 0x1ec920, kRead = 0x1ecbb0, kPrintf = 0x21d1c8, kSprintf = 0x21d6f0, kAfterSprintf1 = 0x1ecdec, kAfterSprintf2 = 0x1ece0c, kAfterFileReadf = 0x1ece28, kAfterPrintf1 = 0x1ece3c, kAfterRead = 0x1ece4c, kAfterPrintf2 = 0x1ece78, kAfterWrite = 0x1ece84, kAfterFileWritef = 0x1ece94, kNotMdr = 0x1ecdb0, kNotRst = 0x1ecdcc, kMakePath = 0x1ecde0, kDefaultRst = 0x1ecdf4, kPathMade = 0x1ece10, kReadIt = 0x1ece44, kReadDone = 0x1ece50, kCheckWrite = 0x1ece60, kFinish = 0x1ece98, kClose = 0x1ece9c
     };
+    uint32_t self = call.reg(s0); // what s0 holds (a resume re-enters here)
     switch (call.from)
     {
     case 0:
@@ -906,6 +911,7 @@ TMB_ROUTINE(0x1ecd70, "update__8resetcom", calls, none)
         call.leave(v0, 2);
         call.leave(v1, creator);
         call.leave64(s0, a0Value);
+        self = call.reg(s0);
     }
     {
         const bool c = call.reg64(v1) != call.reg64(v0);
@@ -914,8 +920,8 @@ TMB_ROUTINE(0x1ecd70, "update__8resetcom", calls, none)
             goto notMdr;
     }
     {
-        const uint32_t s2Value = call.reg(s0) + 0x4000;
-        const uint32_t s1Value = call.reg(s0) + 0x4040;
+        const uint32_t s2Value = self + 0x4000;
+        const uint32_t s1Value = self + 0x4040;
         call.leave(a1, 0x4f3328u);
         call.leave(s1, s1Value);
         call.leave(s2, s2Value);
@@ -929,19 +935,19 @@ notMdr:
             goto notRst;
     }
     {
-        const uint32_t s2Value2 = call.reg(s0) + 0x4000;
-        const uint32_t s1Value2 = call.reg(s0) + 0x4040;
+        const uint32_t s2Value2 = self + 0x4000;
+        const uint32_t s1Value2 = self + 0x4040;
         call.leave(a1, 0x4f3338u);
         call.leave(s1, s1Value2);
         call.leave(s2, s2Value2);
     }
     goto makePath;
 notRst:
-    call.leave(s2, call.reg(s0) + 0x4000);
+    call.leave(s2, self + 0x4000);
     if (call.reg64(v1) != call.reg64(v0))
         goto defaultRst;
     {
-        const uint32_t s1Value3 = call.reg(s0) + 0x4040;
+        const uint32_t s1Value3 = self + 0x4040;
         call.leave(a1, 0x4f3348u);
         call.leave(s1, s1Value3);
     }
@@ -950,11 +956,11 @@ makePath:
     call.move(a2, s1);
     if (call.callGuest(8, kSprintf, kAfterSprintf1)) return;
 afterSprintf1:
-    call.leave(v0, as<ResetObj>(call.reg(s0))->readPending);
+    call.leave(v0, as<ResetObj>(self)->readPending);
     goto pathMade;
 defaultRst:
     {
-        const uint32_t s1Value4 = call.reg(s0) + 0x4040;
+        const uint32_t s1Value4 = self + 0x4040;
         const uint64_t s2Value3 = call.reg64(s2);
         call.leave64(a0, s2Value3);
         call.leave(a1, 0x4f3338u);
@@ -963,21 +969,21 @@ defaultRst:
     }
     if (call.callGuest(8, kSprintf, kAfterSprintf2)) return;
 afterSprintf2:
-    call.leave(v0, as<ResetCom>(call.reg(s0))->readPending);
+    call.leave(v0, as<ResetCom>(self)->readPending);
 pathMade:
     call.leave(v1, 1);
     if (call.reg64(v0) != call.reg64(v1))
     {
-        call.leave(v0, as<ResetCom>(call.reg(s0))->writePending);
+        call.leave(v0, as<ResetCom>(self)->writePending);
         goto checkWrite;
     }
-    call.leave(a1, as<ResetObj>(call.reg(s0))->buffer);
+    call.leave(a1, as<ResetObj>(self)->buffer);
     call.move(a0, s2);
     if (call.callGuest(8, kFileReadf, kAfterFileReadf)) return;
 afterFileReadf:
     if (static_cast<int64_t>(call.reg64(v0)) >= 0)
     {
-        call.leave(a1, as<ResetObj>(call.reg(s0))->buffer);
+        call.leave(a1, as<ResetObj>(self)->buffer);
         goto readIt;
     }
     {
@@ -985,18 +991,18 @@ afterFileReadf:
     }
     if (call.callGuest(8, kPrintf, kAfterPrintf1)) return;
 afterPrintf1:
-    call.leave(v0, as<ResetObj>(call.reg(s0))->writePending);
+    call.leave(v0, as<ResetObj>(self)->writePending);
     goto readDone;
 readIt:
     call.move(a0, s0);
     if (call.callGuest(8, kRead, kAfterRead)) return;
 afterRead:
-    call.leave(v0, as<ResetObj>(call.reg(s0))->writePending);
+    call.leave(v0, as<ResetObj>(self)->writePending);
 readDone:
-    as<ResetObj>(call.reg(s0))->readPending = 0;
+    as<ResetObj>(self)->readPending = 0;
     if (call.reg64(v0) == 0)
         goto finish;
-    as<ResetCom>(call.reg(s0))->writePending = 0;
+    as<ResetCom>(self)->writePending = 0;
     goto finish;
 checkWrite:
     call.leave64(ra, as<ResetcomUpdateFrame>(call.sp())->savedRa);
@@ -1009,16 +1015,16 @@ checkWrite:
     }
     if (call.callGuest(8, kPrintf, kAfterPrintf2)) return;
 afterPrintf2:
-    call.leave(a1, as<ResetCom>(call.reg(s0))->buffer);
+    call.leave(a1, as<ResetCom>(self)->buffer);
     call.move(a0, s0);
     if (call.callGuest(8, kWrite, kAfterWrite)) return;
 afterWrite:
-    call.leave(a1, as<ResetCom>(call.reg(s0))->buffer);
+    call.leave(a1, as<ResetCom>(self)->buffer);
     call.move(a0, s2);
     call.leave(a2, 0x4000);
     if (call.callGuest(8, kFileWritef, kAfterFileWritef)) return;
 afterFileWritef:
-    as<ResetCom>(call.reg(s0))->writePending = 0;
+    as<ResetCom>(self)->writePending = 0;
 finish:
     call.leave64(ra, as<ResetcomUpdateFrame>(call.sp())->savedRa);
 close:

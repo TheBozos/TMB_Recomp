@@ -294,6 +294,7 @@ TMB_ROUTINE(0x1ff1b0, "zipCheckHeader__FPUi", calls, none)
     {
         kHierGetBigBufAddr = 0x1d5068, kPrintf = 0x21d1c8, kAfterHierGetBigBufAddr = 0x1ff1c4, kAfterPrintf = 0x1ff1e8, kSignatureOk = 0x1ff1f0, kFinish = 0x1ff264
     };
+    uint32_t intCell = call.reg(s0); // what s0 holds (a resume re-enters here)
     const auto finish = [&] { call.close64(0x20, {{s0, 0}, {ra, 0x10}}); };
     switch (call.from)
     {
@@ -312,6 +313,7 @@ TMB_ROUTINE(0x1ff1b0, "zipCheckHeader__FPUi", calls, none)
     }
     call.open64(0x20, {{s0, 0}, {ra, 0x10}});
     call.move(s0, a0);
+    intCell = call.reg(s0);
     if (call.callGuest(8, kHierGetBigBufAddr, kAfterHierGetBigBufAddr)) return;
 afterHierGetBigBufAddr:
     {
@@ -351,7 +353,7 @@ signatureOk:
         const uint32_t v1Value2 = zipCompressedSize0 + a0Value;
         const uint32_t v1Value3 = v1Value2 + v0Value4;
         const uint32_t a2Value2 = a2Value + 0x1e;
-        as<IntCell>(call.reg(s0))->value = v1Value3;
+        as<IntCell>(intCell)->value = v1Value3;
         const uint32_t zipSize1 = as<HierObjPkt>(a3Value - 0x16)->zipSize1;
         const uint32_t zipSize3 = as<HierObjPkt>(a3Value - 0x16)->zipSize3;
         const uint32_t zipSize2 = as<HierObjPkt>(a3Value - 0x16)->zipSize2;
@@ -3400,6 +3402,7 @@ TMB_ROUTINE(0x2008f0, "zipInflateBlock__FPi", calls, none)
     {
         kZipInflateBlockStored = 0x1ffef8, kZipInflateBlockFixed = 0x2000c0, kZipInflateBlockDynamic = 0x200260, kZipGetChar = 0x200b80, kAfterZipGetChar1 = 0x200928, kAfterZipGetChar2 = 0x200978, kAfterZipInflateBlockStored = 0x2009c8, kAfterZipInflateBlockFixed = 0x2009e4, kAfterZipInflateBlockDynamic = 0x2009fc, kNeedLastBit = 0x200920, kNeedType = 0x200970, kHaveBits = 0x200944, kTakeLastBit = 0x20094c, kHaveType = 0x200994, kNotStored = 0x2009d0, kNotFixed = 0x2009ec, kBadType = 0x200a04, kFinish = 0x200a08
     };
+    uint32_t intCell = call.reg(s2); // what s2 holds (a resume re-enters here)
     switch (call.from)
     {
     case 0:
@@ -3437,6 +3440,7 @@ TMB_ROUTINE(0x2008f0, "zipInflateBlock__FPi", calls, none)
     }
     call.open64(0x50, {{s0, 0}, {s2, 0x20}, {s1, 0x10}, {ra, 0x40}, {s3, 0x30}});
     call.move(s2, a0);
+    intCell = call.reg(s2);
     call.leave(s0, sdata->G_bitCount);
     call.leave64(s1, sdata->G_bitBucket);
     if (call.reg64(s0) != 0)
@@ -3475,7 +3479,7 @@ takeLastBit:
         const uint64_t s1Value2 = call.reg64(s1) >> 1;
         const uint32_t v1Value = wide(s0Value2) < 0x2ull;
         const uint64_t v0Value5 = v0Value4 & wide(mask_bits2);
-        as<IntCell>(call.reg(s2))->value = static_cast<uint32_t>(v0Value5);
+        as<IntCell>(intCell)->value = static_cast<uint32_t>(v0Value5);
         call.leave64(v0, v0Value5);
         call.leave(v1, v1Value);
         call.leave(a0, mask_bits2);

@@ -40,6 +40,7 @@ TMB_ROUTINE(0x13aab8, "readHighwaysFromDisk__12HighwayPToolP7Highwayi", calls, n
     {
         kReadFile1c21d0 = 0x1c21d0, kMemcpy21d008 = 0x21d008, kPrintf21d1c8 = 0x21d1c8, kStrcpy21dcd0 = 0x21dcd0, kAfterName = 0x13ab0c, kAfterRead = 0x13ab18, kAfterReportMissing = 0x13ab64, kAfterReportVersion = 0x13abcc, kAfterCopyPoints = 0x13ac24, kEmptyMissing = 0x13ab30, kEmptyVersion = 0x13ab90, kClearPoint = 0x13ac38, kNextWay = 0x13abf0
     };
+    uint32_t self = call.reg(s4); // what s4 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
     const auto finish = [&] { call.close64(0xa0, {{s4, 0x60}, {s0, 0x20}, {ra, 0x90}, {s6, 0x80}, {s5, 0x70}, {s3, 0x50}, {s2, 0x40}, {s1, 0x30}}); };
@@ -86,6 +87,7 @@ TMB_ROUTINE(0x13aab8, "readHighwaysFromDisk__12HighwayPToolP7Highwayi", calls, n
         call.leave(a2, sym::dbFilenames_239680.address);
         call.leave64(s0, a1Value);
         call.leave64(s4, a0Value);
+        self = call.reg(s4);
     }
     if (call.callGuest(8, kStrcpy21dcd0, kAfterName)) return;
 afterName:
@@ -109,7 +111,7 @@ emptyMissing:
     call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(a1), call.reg(v0)));
     {
         const uint32_t a1Value3 = call.reg(a1) + 1;
-        const uint32_t highway = call.reg(v1) + call.reg(s4);
+        const uint32_t highway = call.reg(v1) + self;
         // type: highway Highway
         const uint32_t v1Value2 = static_cast<int64_t>(wide(a1Value3)) < static_cast<int64_t>(call.reg64(s0));
         as<Highway>(highway)->lanes = 0;
@@ -151,7 +153,7 @@ emptyVersion:
     call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(a2), call.reg(v0)));
     {
         const uint32_t a2Value = call.reg(a2) + 1;
-        const uint32_t highway2 = call.reg(v1) + call.reg(s4);
+        const uint32_t highway2 = call.reg(v1) + self;
         // type: highway2 Highway
         const uint32_t v1Value3 = static_cast<int64_t>(wide(a2Value)) < static_cast<int64_t>(call.reg64(s0));
         as<Highway>(highway2)->lanes = 0;
@@ -191,7 +193,7 @@ readWays:
     call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(s3), call.reg(s6)));
 nextWay:
     {
-        const uint32_t highway3 = call.reg(v0) + call.reg(s4);
+        const uint32_t highway3 = call.reg(v0) + self;
         // type: highway3 Highway
         const uint32_t pointCount = as<HighwayPointFileWay>(call.reg(s2))->pointCount;
         const uint32_t s2Value2 = call.reg(s2) + 4;
@@ -223,7 +225,7 @@ clearPoint:
     {
         as<Waypoint>(call.reg(s1))->occupants = 0;
         const uint32_t a0Value3 = call.reg(a0) + 1;
-        const uint32_t highway4 = call.reg(v0) + call.reg(s4);
+        const uint32_t highway4 = call.reg(v0) + self;
         // type: highway4 Highway
         const uint32_t waypointCount = as<Highway>(highway4)->waypointCount;
         const uint32_t v0Value3 = static_cast<int64_t>(wide(a0Value3)) < static_cast<int64_t>(wide(waypointCount));

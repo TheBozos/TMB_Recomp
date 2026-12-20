@@ -230,6 +230,7 @@ TMB_ROUTINE(0x168280, "skidmarkUpdate__9SkidMarks", calls, none)
     {
         kIlnkListAdd = 0x1d6af8, kIlnkListRem = 0x1d6b48, kTimerGetFieldsLastFrame = 0x1f6a50, kAged = 0x168300, kRemoved = 0x168330, kFreed = 0x168340, kMark = 0x1682f8
     };
+    uint32_t self = call.reg(s1); // what s1 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
     const auto finish = [&] { call.close64(0xa0, {{s1, 0x10}, {ra, 0x90}, {fp, 0x80}, {s7, 0x70}, {s6, 0x60}, {s5, 0x50}, {s4, 0x40}, {s3, 0x30}, {s2, 0x20}, {s0, 0}}); };
@@ -259,6 +260,7 @@ TMB_ROUTINE(0x168280, "skidmarkUpdate__9SkidMarks", calls, none)
         call.leave(v1, 0xffffffffu);
         call.leave(s0, skidMarksUsedHead);
         call.leave64(s1, a0Value);
+        self = call.reg(s1);
     }
     if (call.reg64(s0) == call.reg64(v1))
         goto done;
@@ -296,14 +298,14 @@ aged:
         call.leave(v0, fieldAt<&TheGame::skidMarksVisible>(call.reg(s3) + 0x27c0));
         goto stillVisible;
     }
-    call.leave(a0, call.reg(s1) + call.reg(s2));
+    call.leave(a0, self + call.reg(s2));
     call.move(a1, s0);
-    call.leave(a2, call.reg(s1) + call.reg(s6));
+    call.leave(a2, self + call.reg(s6));
     if (call.callGuest(8, kIlnkListRem, kRemoved)) return;
 removed:
-    call.leave(a0, call.reg(s1) + call.reg(s5));
+    call.leave(a0, self + call.reg(s5));
     call.move(a1, s0);
-    call.leave(a2, call.reg(s1) + call.reg(s4));
+    call.leave(a2, self + call.reg(s4));
     if (call.callGuest(8, kIlnkListAdd, kFreed)) return;
 freed:
     call.leave(v1, 0xc);
@@ -318,7 +320,7 @@ stillVisible:
 next:
     call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(s0), call.reg(v1)));
     {
-        const uint32_t ilnkList = call.reg(v1) + call.reg(s1);
+        const uint32_t ilnkList = call.reg(v1) + self;
         const uint32_t ilnkList2 = ilnkList + call.reg(s2);
         // type: ilnkList2 IlnkList
         const uint32_t next2 = as<IlnkList>(ilnkList2)->next;

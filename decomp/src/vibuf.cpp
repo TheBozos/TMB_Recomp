@@ -1435,6 +1435,7 @@ TMB_ROUTINE(0x202ee0, "viBufIsActive__FP5ViBuf", calls, none)
     {
         kSignalSema = 0x2235c0, kWaitSema = 0x2235e0, kAfterWaitSema = 0x202efc, kAfterSignalSema = 0x202f08
     };
+    uint32_t viBuf = call.reg(s0); // what s0 holds (a resume re-enters here)
     const auto finish = [&] { call.close64(0x30, {{s1, 0x10}, {s0, 0}, {ra, 0x20}}); };
     switch (call.from)
     {
@@ -1453,11 +1454,12 @@ TMB_ROUTINE(0x202ee0, "viBufIsActive__FP5ViBuf", calls, none)
         const uint32_t sema = as<ViBuf>(static_cast<uint32_t>(a0Value))->sema;
         call.leave(a0, sema);
         call.leave64(s0, a0Value);
+        viBuf = call.reg(s0);
     }
     if (call.callGuest(8, kWaitSema, kAfterWaitSema)) return;
 afterWaitSema:
-    call.leave(a0, as<ViBuf>(call.reg(s0))->sema);
-    call.leave(s1, as<ViBuf>(call.reg(s0))->isActive);
+    call.leave(a0, as<ViBuf>(viBuf)->sema);
+    call.leave(s1, as<ViBuf>(viBuf)->isActive);
     if (call.callGuest(8, kSignalSema, kAfterSignalSema)) return;
 afterSignalSema:
     call.move(v0, s1);
@@ -1477,6 +1479,7 @@ TMB_ROUTINE(0x202f20, "viBufCount__FP5ViBuf", calls, none)
     {
         kSignalSema = 0x2235c0, kWaitSema = 0x2235e0, kAfterWaitSema = 0x202f3c, kAfterSignalSema = 0x202f54
     };
+    uint32_t viBuf = call.reg(s0); // what s0 holds (a resume re-enters here)
     const auto finish = [&] { call.close64(0x30, {{s1, 0x10}, {s0, 0}, {ra, 0x20}}); };
     switch (call.from)
     {
@@ -1495,14 +1498,15 @@ TMB_ROUTINE(0x202f20, "viBufCount__FP5ViBuf", calls, none)
         const uint32_t sema = as<VideoDec>(static_cast<uint32_t>(a0Value) - 0x48)->sema;
         call.leave(a0, sema);
         call.leave64(s0, a0Value);
+        viBuf = call.reg(s0);
     }
     if (call.callGuest(8, kWaitSema, kAfterWaitSema)) return;
 afterWaitSema:
     {
-        const uint32_t dmaN = as<VideoDec>(call.reg(s0) - 0x48)->dmaN;
-        const uint32_t readBytes = as<VideoDec>(call.reg(s0) - 0x48)->readBytes;
+        const uint32_t dmaN = as<VideoDec>(viBuf - 0x48)->dmaN;
+        const uint32_t readBytes = as<VideoDec>(viBuf - 0x48)->readBytes;
         const uint32_t s1Value = dmaN << 11;
-        const uint32_t sema2 = as<VideoDec>(call.reg(s0) - 0x48)->sema;
+        const uint32_t sema2 = as<VideoDec>(viBuf - 0x48)->sema;
         const uint32_t s1Value2 = s1Value + readBytes;
         call.leave(v0, readBytes);
         call.leave(a0, sema2);
@@ -1806,6 +1810,7 @@ TMB_ROUTINE(0x203130, "viBufPutTs__FP5ViBufP9TimeStamp", calls, none)
     {
         kViBufModifyPts = 0x202fc0, kSignalSema = 0x2235c0, kWaitSema = 0x2235e0, kAfterWaitSema = 0x203158, kAfterViBufModifyPts = 0x203174, kAfterSignalSema = 0x203200, kStore = 0x203190, kStored = 0x2031ec, kRelease = 0x2031f8
     };
+    uint32_t viBuf = call.reg(s0); // what s0 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint8_t *const rdram = call.ram;
     [[maybe_unused]] Runtime *const rt = call.rt;
@@ -1836,14 +1841,15 @@ TMB_ROUTINE(0x203130, "viBufPutTs__FP5ViBufP9TimeStamp", calls, none)
         const uint32_t sema = as<ViBuf>(static_cast<uint32_t>(a0Value))->sema;
         call.leave(a0, sema);
         call.leave64(s0, a0Value);
+        viBuf = call.reg(s0);
         call.leave64(s1, a1Value);
         call.leave(s2, 0);
     }
     if (call.callGuest(8, kWaitSema, kAfterWaitSema)) return;
 afterWaitSema:
     {
-        const uint32_t countTs = as<ViBuf>(call.reg(s0))->countTs;
-        const uint32_t nTs = as<ViBuf>(call.reg(s0))->nTs;
+        const uint32_t countTs = as<ViBuf>(viBuf)->countTs;
+        const uint32_t nTs = as<ViBuf>(viBuf)->nTs;
         const uint32_t v1Value = static_cast<int64_t>(wide(countTs)) < static_cast<int64_t>(wide(nTs));
         const uint64_t s0Value = call.reg64(s0);
         call.leave(v0, nTs);
@@ -1858,17 +1864,17 @@ afterViBufModifyPts:
     call.leave64(a0, as<TimeStamp>(call.reg(s1))->pts);
     if (static_cast<int64_t>(call.reg64(a0)) >= 0)
     {
-        call.leave(v0, as<ViBuf>(call.reg(s0))->wtTs);
+        call.leave(v0, as<ViBuf>(viBuf)->wtTs);
         goto store;
     }
     call.leave64(v0, as<TimeStamp>(call.reg(s1))->dts);
     call.leave(s2, 1);
     if (static_cast<int64_t>(call.reg64(v0)) < 0)
         goto release;
-    call.leave(v0, as<ViBuf>(call.reg(s0))->wtTs);
+    call.leave(v0, as<ViBuf>(viBuf)->wtTs);
 store:
     call.leave(a3, 0x18);
-    call.leave(a2, as<ViBuf>(call.reg(s0))->ts);
+    call.leave(a2, as<ViBuf>(viBuf)->ts);
     call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(v0), call.reg(a3)));
     {
         const uint32_t pos = as<TimeStamp>(call.reg(s1))->pos;
@@ -1876,7 +1882,7 @@ store:
         // type: timeStamp TimeStamp
         as<TimeStamp>(timeStamp)->pos = pos;
         as<TimeStamp>(timeStamp)->pts = call.reg64(a0);
-        const uint32_t wtTs = as<ViBuf>(call.reg(s0))->wtTs;
+        const uint32_t wtTs = as<ViBuf>(viBuf)->wtTs;
         const uint32_t len = as<TimeStamp>(call.reg(s1))->len;
         call.leave(v0, timeStamp);
         call.leave(v1, pos);
@@ -1890,17 +1896,17 @@ store:
         // type: timeStamp2 TimeStamp
         as<TimeStamp>(timeStamp2)->len = call.reg(a1);
         as<TimeStamp>(call.reg(v0))->dts = dts;
-        const uint32_t wtTs2 = as<ViBuf>(call.reg(s0))->wtTs;
-        const uint32_t nTs2 = as<ViBuf>(call.reg(s0))->nTs;
+        const uint32_t wtTs2 = as<ViBuf>(viBuf)->wtTs;
+        const uint32_t nTs2 = as<ViBuf>(viBuf)->nTs;
         const uint32_t v1Value2 = wtTs2 + 1;
-        const uint32_t countTs2 = as<ViBuf>(call.reg(s0))->countTs;
+        const uint32_t countTs2 = as<ViBuf>(viBuf)->countTs;
         call.leave(v0, countTs2);
         call.leave(v1, v1Value2);
         call.leave(a0, nTs2);
     }
     bozo::div(ctx->hi, ctx->lo, call.reg(v1), call.reg(a0));
     call.leave(v0, call.reg(v0) + 1);
-    as<ViBuf>(call.reg(s0))->countTs = call.reg(v0);
+    as<ViBuf>(viBuf)->countTs = call.reg(v0);
     if (call.reg64(a0) == 0)
     {
         ctx->pc = 0x2031e8;
@@ -1909,10 +1915,10 @@ store:
     }
 stored:
     call.leave64(a1, ctx->hi);
-    as<ViBuf>(call.reg(s0))->wtTs = call.reg(a1);
+    as<ViBuf>(viBuf)->wtTs = call.reg(a1);
     call.leave(s2, 1);
 release:
-    call.leave(a0, as<ViBuf>(call.reg(s0))->sema);
+    call.leave(a0, as<ViBuf>(viBuf)->sema);
     if (call.callGuest(8, kSignalSema, kAfterSignalSema)) return;
 afterSignalSema:
     call.move(v0, s2);

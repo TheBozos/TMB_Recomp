@@ -206,6 +206,7 @@ TMB_ROUTINE(0x189c08, "Deactivate__12TimberDebris", calls, none)
         kAngled = 0x189c38, kSkipped = 0x189c44
     };
     constexpr uint32_t kBlowSize = 0x4f9408, kBlowSpeed = 0x4f940c;
+    uint32_t timberDebris = call.reg(s0); // what s0 holds (a resume re-enters here)
     uint32_t *f = call.ctx->fu;
     switch (call.from)
     {
@@ -213,7 +214,8 @@ TMB_ROUTINE(0x189c08, "Deactivate__12TimberDebris", calls, none)
     {
         call.open64(0x20, {{s0, 0}, {ra, 0x10}});
         call.move(s0, a0);
-        const uint32_t self = call.reg(s0);
+        timberDebris = call.reg(s0);
+        const uint32_t self = timberDebris;
         as<TimberDebris>(self)->state = 0;
         call.leave(v0, as<TimberDebris>(self)->cs);
         // type: v0 HierCsPool
@@ -229,7 +231,7 @@ TMB_ROUTINE(0x189c08, "Deactivate__12TimberDebris", calls, none)
         [[fallthrough]];
     case kAngled:
         {
-            const uint32_t hierswitch2 = as<TimberDebris>(call.reg(s0))->hier;
+            const uint32_t hierswitch2 = as<TimberDebris>(timberDebris)->hier;
             // type: hierswitch2 hierswitch
             const uint32_t children = as<hierswitch>(hierswitch2)->children[1];
             call.leave(v0, hierswitch2);
@@ -240,7 +242,7 @@ TMB_ROUTINE(0x189c08, "Deactivate__12TimberDebris", calls, none)
         [[fallthrough]];
     case kSkipped:
     {
-        const uint32_t cs = as<TimberDebris>(call.reg(s0))->cs;
+        const uint32_t cs = as<TimberDebris>(timberDebris)->cs;
         call.move(a1, v0);
         f[12] = call.read<uint32_t>(kBlowSize);
         call.leave(t0, 0);
@@ -355,9 +357,12 @@ TMB_ROUTINE(0x1897b8, "Init__12TimberDebrisP12Destructible", calls, none)
         kSkipped = 0x1897f0, kAttached = 0x18981c, kPlaced = 0x18983c, kTurned = 0x18984c, kShaped = 0x189878,
         kCentered = 0x189890, kReady = 0x189898
     };
+    uint32_t timberDebris = call.reg(s0); // what s0 holds (a resume re-enters here)
+    uint32_t destructible = call.reg(s1); // what s1 holds (a resume re-enters here)
+    uint32_t hierswitch2Saved = call.reg(s2); // what s2 holds (a resume re-enters here)
     uint32_t *f = call.ctx->fu;
     // type: s0 TimberDebris
-    const auto cs = [&] { return as<TimberDebris>(call.reg(s0))->cs; };
+    const auto cs = [&] { return as<TimberDebris>(timberDebris)->cs; };
     switch (call.from)
     {
     case 0:
@@ -371,8 +376,11 @@ TMB_ROUTINE(0x1897b8, "Init__12TimberDebrisP12Destructible", calls, none)
             const uint32_t children = as<hierswitch>(hierswitch2)->children[2];
             call.leave(a0, children);
             call.leave64(s0, a0Value);
+            timberDebris = call.reg(s0);
             call.leave64(s1, a1Value);
+            destructible = call.reg(s1);
             call.leave(s2, hierswitch2);
+            hierswitch2Saved = call.reg(s2);
             call.leave(s3, s3Value);
             call.leave(s4, 1);
         }
@@ -381,15 +389,15 @@ TMB_ROUTINE(0x1897b8, "Init__12TimberDebrisP12Destructible", calls, none)
         [[fallthrough]];
     case kSkipped:
     {
-        const uint32_t self = call.reg(s0);
+        const uint32_t self = timberDebris;
         {
             // type: s2 hierswitch
             as<TimberDebris>(self)->hier = call.reg(v0);
-            const uint32_t hierhead2 = as<Destructible>(call.reg(s1))->node;
+            const uint32_t hierhead2 = as<Destructible>(destructible)->node;
             // type: hierhead2 hierhead
             const uint32_t v0Value = as<hierhead>(hierhead2)->word >> 18;
             as<TimberDebris>(self)->sourceType = v0Value;
-            as<hierswitch>(call.reg(s2))->selected = static_cast<uint8_t>(call.reg(s4));
+            as<hierswitch>(hierswitch2Saved)->selected = static_cast<uint8_t>(call.reg(s4));
             const uint32_t hierswitch3 = as<TimberDebris>(self)->hier;
             // type: hierswitch3 hierswitch
             as<hierswitch>(hierswitch3)->selected = 0;
@@ -404,7 +412,7 @@ TMB_ROUTINE(0x1897b8, "Init__12TimberDebrisP12Destructible", calls, none)
         [[fallthrough]];
     case kAttached:
         call.leave(v1, cs());
-        call.leave(a1, call.reg(s1) + 0x20);
+        call.leave(a1, destructible + 0x20);
         // type: v1 HierCsPool
         as<HierCsPool>(call.reg(v1))->drawMe = static_cast<uint8_t>(call.reg(s4));
         call.leave(v0, cs());
@@ -416,7 +424,7 @@ TMB_ROUTINE(0x1897b8, "Init__12TimberDebrisP12Destructible", calls, none)
         [[fallthrough]];
     case kPlaced:
         call.leave(a0, cs() + 0x20);
-        call.leave(a1, call.reg(s1) + 0x30);
+        call.leave(a1, destructible + 0x30);
         if (call.callGuest(8, kRotMatrixRPH, kTurned))
             return;
         [[fallthrough]];
@@ -447,7 +455,7 @@ TMB_ROUTINE(0x1897b8, "Init__12TimberDebrisP12Destructible", calls, none)
             return;
         [[fallthrough]];
     case kReady:
-        call.leave(a0, call.reg(s0) + 0x104);
+        call.leave(a0, timberDebris + 0x104);
         call.close64(0x60, {{ra, 0x50}, {s4, 0x40}, {s3, 0x30}, {s2, 0x20}, {s1, 0x10}, {s0, 0}});
         call.jumpGuest(kInitSound);
         return;

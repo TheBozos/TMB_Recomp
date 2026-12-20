@@ -143,6 +143,7 @@ TMB_ROUTINE(0x108350, "attachInit__7Vehicle", calls, none)
     {
         kSetFVector = 0x1dc008, kTire = 0x108388, kSet = 0x1083a0, kClear = 0x1083b8, kTireSize = 0xf0
     };
+    uint32_t self = call.reg(s2); // what s2 holds (a resume re-enters here)
     uint32_t *f = call.ctx->fu;
     switch (call.from)
     {
@@ -158,6 +159,7 @@ TMB_ROUTINE(0x108350, "attachInit__7Vehicle", calls, none)
             call.leave(s0, s0Value);
             call.leave(s1, 3);
             call.leave64(s2, a0Value);
+            self = call.reg(s2);
             call.leave(s3, s3Value);
         }
         break;
@@ -188,7 +190,7 @@ set:
             return;
         goto tire;
     }
-    as<Vehicle>(call.reg(s2))->shadowCs = 0;
+    as<Vehicle>(self)->shadowCs = 0;
     call.leave(v0, call.reg(s3) + 0x88);
     call.leave(s1, 0x22);
 clear:

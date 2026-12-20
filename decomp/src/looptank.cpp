@@ -1010,6 +1010,7 @@ TMB_ROUTINE(0x151e18, "giveImpulse__8LoopTank", calls, none)
     {
         kMathfNormalize = 0x1da778, kMathfSubVector = 0x1daf28, kMathfScaleVector = 0x1daf60, kApplyWorldImpulse = 0x1ed608, kAfterApplyWorldImpulse1 = 0x151e68, kAfterMathfSubVector = 0x151e88, kAfterMathfNormalize = 0x151e98, kAfterMathfScaleVector = 0x151ec8, kAfterApplyWorldImpulse2 = 0x151ef0
     };
+    uint32_t self = call.reg(s0); // what s0 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
     const auto finish = [&] { call.close64(0x50, {{s0, 0x10}, {s2, 0x30}, {s1, 0x20}, {ra, 0x40}}); };
@@ -1048,19 +1049,20 @@ TMB_ROUTINE(0x151e18, "giveImpulse__8LoopTank", calls, none)
         call.leave(a0, s2Value);
         call.leave64(a1, a1Value);
         call.leave64(s0, a0Value);
+        self = call.reg(s0);
         call.leave(s1, s1Value);
         call.leave(s2, s2Value);
     }
     if (call.callGuest(8, kApplyWorldImpulse, kAfterApplyWorldImpulse1)) return;
 afterApplyWorldImpulse1:
     {
-        const uint32_t waypoint = as<LoopTank>(call.reg(s0))->waypoint;
+        const uint32_t waypoint = as<LoopTank>(self)->waypoint;
         const uint64_t a0Value2 = call.reg64(sp);
         const uint32_t a1Value2 = waypoint << 4;
         const uint32_t a2Value = a1Value2 + 0x10;
         const uint32_t a1Value3 = a1Value2 + 0x20;
-        const uint32_t a2Value2 = call.reg(s0) + a2Value;
-        const uint32_t a1Value4 = call.reg(s0) + a1Value3;
+        const uint32_t a2Value2 = self + a2Value;
+        const uint32_t a1Value4 = self + a1Value3;
         call.leave64(a0, a0Value2);
         call.leave(a1, a1Value4);
         call.leave(a2, a2Value2);
@@ -1073,7 +1075,7 @@ afterMathfSubVector:
     if (call.callGuest(8, kMathfNormalize, kAfterMathfNormalize)) return;
 afterMathfNormalize:
     {
-        const uint32_t waypoint2 = as<LoopTank>(call.reg(s0))->waypoint;
+        const uint32_t waypoint2 = as<LoopTank>(self)->waypoint;
         const uint64_t a0Value3 = call.reg64(sp);
         const uint32_t v1Value = 5u - waypoint2;
         const uint32_t v0Value = v1Value << 4;
@@ -1090,7 +1092,7 @@ afterMathfNormalize:
     }
     if (call.callGuest(8, kMathfScaleVector, kAfterMathfScaleVector)) return;
 afterMathfScaleVector:
-    call.leave(v1, as<LoopTank>(call.reg(s0))->waypoint);
+    call.leave(v1, as<LoopTank>(self)->waypoint);
     call.leave(v0, 2);
     call.move(a0, s2);
     if (call.reg64(v1) != call.reg64(v0))
@@ -1103,7 +1105,7 @@ push:
     if (call.callGuest(8, kApplyWorldImpulse, kAfterApplyWorldImpulse2)) return;
 afterApplyWorldImpulse2:
     {
-        f[1] = as<LoopTank>(call.reg(s0))->body[0].velocityX;
+        f[1] = as<LoopTank>(self)->body[0].velocityX;
         // m_forcedVel;
         call.write<uint32_t>(0x240000u - 0x2da0, f[1]);
         // m_forcedVel;

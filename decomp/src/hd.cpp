@@ -255,6 +255,7 @@ TMB_ROUTINE(0x1c4ca8, "hdCsTest__FP12_hdCsTestPtsP8_fvectorPA3_A3_fP9_hdResult",
     };
     constexpr uint32_t kSubVector = 0x1daf28, kHier = 0x1c50a0;
     constexpr uint32_t kDirection = 0x1c4d34, kTested = 0x1c4d3c;
+    uint32_t hdCsTestPts = call.reg(s1); // what s1 holds (a resume re-enters here)
     switch (call.from)
     {
     case 0:
@@ -262,7 +263,8 @@ TMB_ROUTINE(0x1c4ca8, "hdCsTest__FP12_hdCsTestPtsP8_fvectorPA3_A3_fP9_hdResult",
         call.open64(0x30, {{s1, 0x10}, {ra, 0x20}, {s0, 0}});
         call.move(t1, a1);
         call.move(s1, a0);
-        const uint32_t cs = as<HdCsTestPts>(call.reg(s1))->cs;
+        hdCsTestPts = call.reg(s1);
+        const uint32_t cs = as<HdCsTestPts>(hdCsTestPts)->cs;
         // type: cs HierCsPool
         call.leave(a0, cs);
         call.leave(v0, as<HierCsPool>(cs)->epNode);
@@ -285,7 +287,7 @@ TMB_ROUTINE(0x1c4ca8, "hdCsTest__FP12_hdCsTestPtsP8_fvectorPA3_A3_fP9_hdResult",
             sdata->sphereOnlyTest = 0;
             sdata->csSphereTest = 0;
             sdata->csTest = 1;
-            sdata->hdCsTestPts_4fbe48 = call.reg(s1);
+            sdata->hdCsTestPts_4fbe48 = hdCsTestPts;
             sdata->hdTestPt_4fbe4c = a3Value;
             sdata->hdPrevPt_4fbe50 = call.reg(t1);
             call.leave(v0, id);
@@ -314,7 +316,7 @@ TMB_ROUTINE(0x1c4ca8, "hdCsTest__FP12_hdCsTestPtsP8_fvectorPA3_A3_fP9_hdResult",
         call.leave(v0, null);
         if (call.reg64(v0) == call.reg64(s0))
         {
-            const uint32_t cs = as<HdCsTestPts>(call.reg(s1))->cs;
+            const uint32_t cs = as<HdCsTestPts>(hdCsTestPts)->cs;
             // type: cs HierCsPool
             call.leave(v0, cs);
             sdata->csEpNodeNull_4fb864 = 0;
@@ -420,6 +422,8 @@ TMB_ROUTINE(0x1c4ec0, "hdCsToCsTest__FP12_hdCsTestPtsP3_csP8_fvectorPA3_A3_fP9_h
     constexpr uint32_t kBadCs = 0x4f22b0;
     constexpr uint32_t kReported = 0x1c4f08, kDirection = 0x1c4f80, kMatrix = 0x1c4fb8, kOffset = 0x1c4fc8,
                        kLocal = 0x1c4fe0, kPushed = 0x1c5060, kTraversed = 0x1c506c;
+    uint32_t hierCsPool = call.reg(s2); // what s2 holds (a resume re-enters here)
+    uint32_t hdCsTestPts = call.reg(s3); // what s3 holds (a resume re-enters here)
     const uint32_t stackVector = sym::hdStack_5101b0 + 0x10;
     switch (call.from)
     {
@@ -444,9 +448,11 @@ TMB_ROUTINE(0x1c4ec0, "hdCsToCsTest__FP12_hdCsTestPtsP3_csP8_fvectorPA3_A3_fP9_h
     }
     call.open64(0x60, {{s3, 0x40}, {s2, 0x30}, {ra, 0x50}, {s1, 0x20}, {s0, 0x10}});
     call.move(s3, a0);
+    hdCsTestPts = call.reg(s3);
     call.move(s2, a1);
+    hierCsPool = call.reg(s2);
     {
-        const uint32_t cs = as<HdCsTestPts>(call.reg(s3))->cs;
+        const uint32_t cs = as<HdCsTestPts>(hdCsTestPts)->cs;
         // type: cs HierCsPool
         call.leave(a1, cs);
         call.move(t1, a2);
@@ -467,7 +473,7 @@ TMB_ROUTINE(0x1c4ec0, "hdCsToCsTest__FP12_hdCsTestPtsP3_csP8_fvectorPA3_A3_fP9_h
         }
     }
     {
-        const uint32_t cs = as<HdCsTestPts>(call.reg(s3))->cs;
+        const uint32_t cs = as<HdCsTestPts>(hdCsTestPts)->cs;
         // type: cs HierCsPool
         call.leave(s0, 1);
         sdata->hdPrevMat_4fbe54 = call.reg(a3);
@@ -483,8 +489,8 @@ TMB_ROUTINE(0x1c4ec0, "hdCsToCsTest__FP12_hdCsTestPtsP3_csP8_fvectorPA3_A3_fP9_h
         call.leave(v0, id);
         sdata->csTest = 1;
         sdata->hdIgnoreInteractive_4fbe60 = id;
-        sdata->hdCsTestPts_4fbe48 = call.reg(s3);
-        sdata->hdCsBeingTested_4fbe5c = call.reg(s2);
+        sdata->hdCsTestPts_4fbe48 = hdCsTestPts;
+        sdata->hdCsBeingTested_4fbe5c = hierCsPool;
         sdata->hdTestPt_4fbe4c = cs + 0x10;
         sdata->hdPrevPt_4fbe50 = call.reg(t1);
         if (call.callGuest(8, kSubVector, kDirection))
@@ -493,17 +499,17 @@ TMB_ROUTINE(0x1c4ec0, "hdCsToCsTest__FP12_hdCsTestPtsP3_csP8_fvectorPA3_A3_fP9_h
 direction:
     sdata->csTraverse_4fb860 = call.reg(s0);
     {
-        const uint8_t active = as<HierCsPool>(call.reg(s2))->drawMe;
+        const uint8_t active = as<HierCsPool>(hierCsPool)->drawMe;
         call.leave(v0, active);
         call.leave(v1, sdata->csEpNodeNull_4fb864);
         if (!active)
             goto one;
-        const bool enabled = as<HierCsPool>(call.reg(s2))->collideMe != 0; // lbu, then v0 = 1 in the delay slot
+        const bool enabled = as<HierCsPool>(hierCsPool)->collideMe != 0; // lbu, then v0 = 1 in the delay slot
         call.leave(v0, 1);
         if (!enabled)
             goto check;
-        call.leave(v0, as<HierCsPool>(call.reg(s2))->epNode);
-        call.leave(s1, call.reg(s2) + 0x20);
+        call.leave(v0, as<HierCsPool>(hierCsPool)->epNode);
+        call.leave(s1, hierCsPool + 0x20);
         if (call.reg64(v0) == 0)
             goto one;
         call.leave(a0, sym::hdMatStack_512770);
@@ -514,7 +520,7 @@ direction:
 matrix:
     call.leave(a1, sdata->hdTestPt_4fbe4c);
     call.move(a0, sp);
-    call.leave(a2, call.reg(s2) + 0x10);
+    call.leave(a2, hierCsPool + 0x10);
     if (call.callGuest(8, kSubVector, kOffset))
         return;
 offset:
@@ -527,7 +533,7 @@ offset:
 local:
     {
         {
-            const uint32_t otherNode = as<HierCsPool>(call.reg(s2))->epNode;
+            const uint32_t otherNode = as<HierCsPool>(hierCsPool)->epNode;
             // type: otherNode hierhead
             const uint32_t entry = call.reg(s0) - 0x10;
             uint64_t bits = call.read<uint64_t>(entry + 0x28);
@@ -542,7 +548,7 @@ local:
             const uint64_t s0Value = call.reg64(s0);
             bits &= 0xfffffffff800ffffull;
             const uint64_t s2Value = call.reg64(s2);
-            const uint32_t node = as<HierCsPool>(call.reg(s2))->epNode;
+            const uint32_t node = as<HierCsPool>(hierCsPool)->epNode;
             // type: node hierhead
             const uint64_t id = static_cast<uint64_t>(drv_hdNodeId(as<hierhead>(node)->word)) << 16;
             bits |= id;
@@ -573,7 +579,7 @@ one:
 check:
     if (call.reg64(v1) == call.reg64(v0))
     {
-        const uint32_t pts = as<HdCsTestPts>(call.reg(s3))->cs;
+        const uint32_t pts = as<HdCsTestPts>(hdCsTestPts)->cs;
         // type: pts HierCsPool
         call.leave(v0, pts);
         sdata->csEpNodeNull_4fb864 = 0;
@@ -4470,6 +4476,7 @@ TMB_ROUTINE(0x1c73a0, "hdAnimTransNode__FP14_animtransformPP9_hierhead", calls, 
     {
         kAnimationCheckDirty = 0x1be768, kAnimationClearDirty = 0x1be8c0, kHdPush = 0x1c6818, kMulVec = 0x1da1e8, kMathfMulMatrix = 0x1da318, kMathfMulMatrix3x3 = 0x1da428, kMathfAddVector = 0x1daef0, kMathfSubVector = 0x1daf28, kMathfCopyVector = 0x1daf88, kMathfCopyMatrix = 0x1daff8, kMathfRotMatrixPRH = 0x1db370, kChecked = 0x1c73ec, kRotated = 0x1c752c, kPreApplied = 0x1c755c, kPostApplied = 0x1c756c, kPreMultiplied = 0x1c7584, kPreCopied = 0x1c7590, kCopiedForPost = 0x1c75b0, kPostOnly = 0x1c75c0, kTranslated = 0x1c75d4, kCleared = 0x1c75f4, kPointMoved = 0x1c7604, kPointCopied = 0x1c7610, kPointTransformed = 0x1c7620, kMatrixPushed = 0x1c7658, kChildrenPushed = 0x1c7728
     };
+    uint32_t hierHeadRef = call.reg(s5); // what s5 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
     const auto finish = [&] { call.close64(0xd0, {{s3, 0x90}, {s5, 0xb0}, {s1, 0x70}, {s0, 0x60}, {ra, 0xc0}, {s4, 0xa0}, {s2, 0x80}}); };
@@ -4525,6 +4532,7 @@ TMB_ROUTINE(0x1c73a0, "hdAnimTransNode__FP14_animtransformPP9_hierhead", calls, 
         call.leave64(s1, a0Value);
         call.leave(s3, 0x510000);
         call.leave64(s5, a1Value);
+        hierHeadRef = call.reg(s5);
     }
     if (call.reg64(v0) != 0)
         call.leave64(s0, call.reg64(v1));
@@ -4797,7 +4805,7 @@ pushChildren:
         const uint64_t v1Value10 = v1Value9 << 16;
         const uint32_t childCount = as<animtransform>(call.reg(s1))->childCount;
         // type: s5 HierHeadRef
-        as<HierHeadRef>(call.reg(s5))->head = firstChild;
+        as<HierHeadRef>(hierHeadRef)->head = firstChild;
         const uint32_t a3Value = childCount - 0x1;
         const uint32_t v0Value3 = call.read<uint16_t>(sym::hdMatIdx_4fbe6c);
         call.write<uint16_t>(call.reg(s3) + 0x28, v0Value3);

@@ -145,14 +145,16 @@ TMB_ROUTINE(0x18bce8, "__17TwistedMemoryCard", calls, v0)
         v0 = 2, v1 = 3, a0 = 4, s0 = 16, ra = 31
     };
     constexpr uint32_t kBuilt = 0x18bcfc;
+    uint32_t twistedMemoryCard = call.reg(s0); // what s0 holds (a resume re-enters here)
     if (call.from != kBuilt)
     {
         call.open64(0x20, {{s0, 0}, {ra, 0x10}});
         call.move(s0, a0);
+        twistedMemoryCard = call.reg(s0);
         if (call.callGuest(8, memo_kMemoryCardCtor, kBuilt))
             return;
     }
-    const uint32_t self = call.reg(s0);
+    const uint32_t self = twistedMemoryCard;
     call.leave(v1, 1);
     call.move(v0, s0);
     as<TwistedMemoryCard>(self)->initWanted = std::bit_cast<int32_t>(static_cast<uint32_t>(1));
@@ -209,6 +211,7 @@ TMB_ROUTINE(0x18bd68, "doesTwistedDirectoryExist__17TwistedMemoryCardR9_MCStatus
         kPrepped = 0x18bd88, kListed = 0x18bdb0, kNext = 0x18bdc0, kCompared = 0x18bdd4
     };
     constexpr uint32_t kCount = 0x640, kName = 0x4eae60;
+    uint32_t mCStatus = call.reg(s2); // what s2 holds (a resume re-enters here)
     bool compared = false;
     switch (call.from)
     {
@@ -216,6 +219,7 @@ TMB_ROUTINE(0x18bd68, "doesTwistedDirectoryExist__17TwistedMemoryCardR9_MCStatus
         call.open64(0x690, {{s0, 0x650}, {s2, 0x670}, {ra, 0x680}, {s1, 0x660}});
         call.move(s0, a0);
         call.move(s2, a1);
+        mCStatus = call.reg(s2);
         if (call.callGuest(8, memo_kTwistedPrep, kPrepped))
             return;
         [[fallthrough]];
@@ -223,7 +227,7 @@ TMB_ROUTINE(0x18bd68, "doesTwistedDirectoryExist__17TwistedMemoryCardR9_MCStatus
     {
         const uint32_t status = call.reg(v0);
         call.leave(v1, 1);
-        as<McStatus>(call.reg(s2))->status = status;
+        as<McStatus>(mCStatus)->status = status;
         if (call.reg64(v0) != 1)
         {
             call.leave(v0, 0);
@@ -278,7 +282,7 @@ TMB_ROUTINE(0x18bd68, "doesTwistedDirectoryExist__17TwistedMemoryCardR9_MCStatus
 found:
     call.leave(v1, 1);
     call.move(v0, s0);
-    as<McStatus>(call.reg(s2))->status = 1;
+    as<McStatus>(mCStatus)->status = 1;
     call.close64(0x690, {{ra, 0x680}, {s2, 0x670}, {s1, 0x660}, {s0, 0x650}});
 }
 TMB_RESUMES(0x18bd68, 0x18bd88u, 0x18bdb0u, 0x18bdc0u, 0x18bdd4u);
@@ -299,11 +303,13 @@ TMB_ROUTINE(0x18be18, "doesTwistedSaveExist__17TwistedMemoryCardR9_MCStatus", ca
         kDirectory = 0x18be34, kCopied = 0x18be4c, kSlashed = 0x18be60, kNamed = 0x18be70, kExists = 0x18be80,
         kOpened = 0x18be98, kRead = 0x18beb0, kClosed = 0x18bec4
     };
+    uint32_t self = call.reg(s2); // what s2 holds (a resume re-enters here)
     switch (call.from)
     {
     case 0:
         call.open64(0x80, {{s2, 0x60}, {s1, 0x50}, {s0, 0x40}, {ra, 0x70}});
         call.move(s2, a0);
+        self = call.reg(s2);
         if (call.callGuest(8, memo_kTwistedDirExists, kDirectory))
             return;
         [[fallthrough]];
@@ -348,7 +354,7 @@ TMB_ROUTINE(0x18be18, "doesTwistedSaveExist__17TwistedMemoryCardR9_MCStatus", ca
             return;
         [[fallthrough]];
     case kOpened:
-        call.leave(v0, std::bit_cast<int32_t>(as<TwistedMemoryCard>(call.reg(s2))->fd));
+        call.leave(v0, std::bit_cast<int32_t>(as<TwistedMemoryCard>(self)->fd));
         call.move(a0, s2);
         if (static_cast<int32_t>(call.reg(v0)) < 0)
             goto no;
@@ -358,7 +364,7 @@ TMB_ROUTINE(0x18be18, "doesTwistedSaveExist__17TwistedMemoryCardR9_MCStatus", ca
             return;
         [[fallthrough]];
     case kRead:
-        call.leave(v1, std::bit_cast<int32_t>(as<TwistedMemoryCard>(call.reg(s2))->result));
+        call.leave(v1, std::bit_cast<int32_t>(as<TwistedMemoryCard>(self)->result));
         call.leave(v0, 0);
         if (static_cast<int32_t>(call.reg(v1)) < 0)
             goto out;
@@ -368,7 +374,7 @@ TMB_ROUTINE(0x18be18, "doesTwistedSaveExist__17TwistedMemoryCardR9_MCStatus", ca
         [[fallthrough]];
     case kClosed:
     {
-        const int32_t status = std::bit_cast<int32_t>(as<TwistedMemoryCard>(call.reg(s2))->result);
+        const int32_t status = std::bit_cast<int32_t>(as<TwistedMemoryCard>(self)->result);
         const int32_t second = as<TwistedMemoryCardDoesTwistedSaveExistFrame>(call.sp())->secondWordRead;
         call.leave(v0, second);
         if (status < 0)
@@ -422,12 +428,16 @@ TMB_ROUTINE(0x18c4a8, "loadGlobalData__17TwistedMemoryCardP19TmGlobalMemCardData
         kStatus = 0x18c4c8, kCopied = 0x18c4f4, kSlashed = 0x18c508, kNamed = 0x18c51c, kOpened = 0x18c530,
         kRead = 0x18c548, kClosed = 0x18c55c
     };
+    uint32_t self = call.reg(s0); // what s0 holds (a resume re-enters here)
+    uint32_t tmGlobalMemCardData = call.reg(s1); // what s1 holds (a resume re-enters here)
     switch (call.from)
     {
     case 0:
         call.open64(0x70, {{s0, 0x30}, {s1, 0x40}, {s2, 0x50}, {ra, 0x60}});
         call.move(s0, a0);
+        self = call.reg(s0);
         call.move(s1, a1);
+        tmGlobalMemCardData = call.reg(s1);
         if (call.callGuest(8, memo_kCheckStatus, kStatus))
             return;
         [[fallthrough]];
@@ -436,7 +446,7 @@ TMB_ROUTINE(0x18c4a8, "loadGlobalData__17TwistedMemoryCardP19TmGlobalMemCardData
         call.leave(v0, 0);
         if (call.reg64(s2) != 1)
             goto out;
-        if (as<TwistedMemoryCard>(call.reg(s0))->initWanted != 0)
+        if (as<TwistedMemoryCard>(self)->initWanted != 0)
             goto out;
         call.leave(a1, sym::MemoryCard_m_directoryName);
         call.leave(a0, call.sp());
@@ -466,7 +476,7 @@ TMB_ROUTINE(0x18c4a8, "loadGlobalData__17TwistedMemoryCardP19TmGlobalMemCardData
             return;
         [[fallthrough]];
     case kOpened:
-        call.leave(v0, std::bit_cast<int32_t>(as<TwistedMemoryCard>(call.reg(s0))->fd));
+        call.leave(v0, std::bit_cast<int32_t>(as<TwistedMemoryCard>(self)->fd));
         call.move(a0, s0);
         if (static_cast<int32_t>(call.reg(v0)) < 0)
         {
@@ -479,7 +489,7 @@ TMB_ROUTINE(0x18c4a8, "loadGlobalData__17TwistedMemoryCardP19TmGlobalMemCardData
             return;
         [[fallthrough]];
     case kRead:
-        call.leave(v1, std::bit_cast<int32_t>(as<TwistedMemoryCard>(call.reg(s0))->result));
+        call.leave(v1, std::bit_cast<int32_t>(as<TwistedMemoryCard>(self)->result));
         call.leave(v0, 0);
         if (static_cast<int32_t>(call.reg(v1)) < 0)
             goto out;
@@ -489,13 +499,13 @@ TMB_ROUTINE(0x18c4a8, "loadGlobalData__17TwistedMemoryCardP19TmGlobalMemCardData
         [[fallthrough]];
     case kClosed:
     {
-        call.leave(v0, std::bit_cast<int32_t>(as<TwistedMemoryCard>(call.reg(s0))->result));
+        call.leave(v0, std::bit_cast<int32_t>(as<TwistedMemoryCard>(self)->result));
         if (static_cast<int32_t>(call.reg(v0)) < 0)
         {
             call.leave(v0, 0);
             goto out;
         }
-        const uint64_t header = as<TmGlobalMemCardData>(call.reg(s1))->header;
+        const uint64_t header = as<TmGlobalMemCardData>(tmGlobalMemCardData)->header;
         const uint64_t version = (header & 0xfffc0000ull) ^ 0x4b00000ull;
         call.leave64(v1, version);
         call.leave(a0, 0x4b00000);
@@ -951,21 +961,25 @@ TMB_ROUTINE(0x18c740, "spSaveGame__17TwistedMemoryCardUiP15TmSpMemCardData", cal
     };
     constexpr uint32_t kFrame = 0xc0;
     constexpr uint64_t kMask = 0xffffffffff00003full; // the word at +4 without the checksum
+    uint32_t self = call.reg(s3); // what s3 holds (a resume re-enters here)
+    uint32_t tmSpMemCardData = call.reg(s4); // what s4 holds (a resume re-enters here)
     auto *ctx = call.ctx;
     switch (call.from)
     {
     case 0:
         call.open64(kFrame, {{s3, 0x80}, {s5, 0xa0}, {s4, 0x90}, {s1, 0x60}, {ra, 0xb0}, {s2, 0x70}, {s0, 0x50}});
         call.move(s3, a0);
+        self = call.reg(s3);
         call.move(s5, a1);
         call.move(s4, a2);
+        tmSpMemCardData = call.reg(s4);
         if (call.callGuest(8, memo_kCheckStatus, kStatus))
             return;
         [[fallthrough]];
     case kStatus:
         call.move(s1, v0);
         call.leave(v0, 0);
-        if (call.reg64(s1) != 1 || as<TwistedMemoryCard>(call.reg(s3))->initWanted != 0)
+        if (call.reg64(s1) != 1 || as<TwistedMemoryCard>(self)->initWanted != 0)
             goto out;
         call.move(a0, s3);
         if (call.callGuest(8, memo_kScrambleIcons, kScrambled))
@@ -1022,7 +1036,7 @@ TMB_ROUTINE(0x18c740, "spSaveGame__17TwistedMemoryCardUiP15TmSpMemCardData", cal
         [[fallthrough]];
     case kNamed:
     {
-        const uint32_t game = call.reg(s4);
+        const uint32_t game = tmSpMemCardData;
         {
             const uint64_t s3Value = call.reg64(s3);
             const uint64_t s4Value = call.reg64(s4);
@@ -1039,7 +1053,7 @@ TMB_ROUTINE(0x18c740, "spSaveGame__17TwistedMemoryCardUiP15TmSpMemCardData", cal
     }
     case kSummed:
     {
-        const uint32_t game = call.reg(s4);
+        const uint32_t game = tmSpMemCardData;
         call.leave(v1, 0x3ffff);
         call.move(a1, s1);
         call.leave(v0, (call.reg(v0) & 0x3ffff) << 6);
@@ -1054,7 +1068,7 @@ TMB_ROUTINE(0x18c740, "spSaveGame__17TwistedMemoryCardUiP15TmSpMemCardData", cal
         [[fallthrough]];
     }
     case kOpened:
-        call.leave(v0, std::bit_cast<int32_t>(as<TwistedMemoryCard>(call.reg(s3))->fd));
+        call.leave(v0, std::bit_cast<int32_t>(as<TwistedMemoryCard>(self)->fd));
         call.leave(a1, call.sp());
         if (static_cast<int32_t>(call.reg(v0)) < 0)
             goto failed;
@@ -1064,7 +1078,7 @@ TMB_ROUTINE(0x18c740, "spSaveGame__17TwistedMemoryCardUiP15TmSpMemCardData", cal
             return;
         [[fallthrough]];
     case kHeader:
-        call.leave(v1, std::bit_cast<int32_t>(as<TwistedMemoryCard>(call.reg(s3))->result));
+        call.leave(v1, std::bit_cast<int32_t>(as<TwistedMemoryCard>(self)->result));
         call.leave(a1, 0);
         if (static_cast<int32_t>(call.reg(v1)) < 0)
             goto failed;
@@ -1075,7 +1089,7 @@ TMB_ROUTINE(0x18c740, "spSaveGame__17TwistedMemoryCardUiP15TmSpMemCardData", cal
         [[fallthrough]];
     case kRewound:
     {
-        const int32_t status = std::bit_cast<int32_t>(as<TwistedMemoryCard>(call.reg(s3))->result);
+        const int32_t status = std::bit_cast<int32_t>(as<TwistedMemoryCard>(self)->result);
         call.leave(v0, status);
         call.leave(v1, as<TwistedMemoryCardSpSaveGameFrame>(call.sp())->headerCount);
         if (status < 0)
@@ -1100,7 +1114,7 @@ TMB_ROUTINE(0x18c740, "spSaveGame__17TwistedMemoryCardUiP15TmSpMemCardData", cal
         [[fallthrough]];
     }
     case kHeaderWritten:
-        call.leave(v1, std::bit_cast<int32_t>(as<TwistedMemoryCard>(call.reg(s3))->result));
+        call.leave(v1, std::bit_cast<int32_t>(as<TwistedMemoryCard>(self)->result));
         call.leave(a1, 0x14);
         if (static_cast<int32_t>(call.reg(v1)) < 0)
             goto failed;
@@ -1111,7 +1125,7 @@ TMB_ROUTINE(0x18c740, "spSaveGame__17TwistedMemoryCardUiP15TmSpMemCardData", cal
             return;
         [[fallthrough]];
     case kSought:
-        call.leave(v0, std::bit_cast<int32_t>(as<TwistedMemoryCard>(call.reg(s3))->result));
+        call.leave(v0, std::bit_cast<int32_t>(as<TwistedMemoryCard>(self)->result));
         call.move(a1, s4);
         if (static_cast<int32_t>(call.reg(v0)) < 0)
             goto failed;
@@ -1121,7 +1135,7 @@ TMB_ROUTINE(0x18c740, "spSaveGame__17TwistedMemoryCardUiP15TmSpMemCardData", cal
             return;
         [[fallthrough]];
     case kWritten:
-        call.leave(v1, std::bit_cast<int32_t>(as<TwistedMemoryCard>(call.reg(s3))->result));
+        call.leave(v1, std::bit_cast<int32_t>(as<TwistedMemoryCard>(self)->result));
         call.leave(v0, 0);
         if (static_cast<int32_t>(call.reg(v1)) < 0)
             goto out;
@@ -1130,7 +1144,7 @@ TMB_ROUTINE(0x18c740, "spSaveGame__17TwistedMemoryCardUiP15TmSpMemCardData", cal
             return;
         [[fallthrough]];
     case kClosed:
-        call.leave(v0, std::bit_cast<int32_t>(as<TwistedMemoryCard>(call.reg(s3))->result));
+        call.leave(v0, std::bit_cast<int32_t>(as<TwistedMemoryCard>(self)->result));
         if (static_cast<int32_t>(call.reg(v0)) < 0)
             goto failed;
         call.move(a0, s3);
@@ -1172,21 +1186,25 @@ TMB_ROUTINE(0x18caf8, "coopSaveGame__17TwistedMemoryCardUiP17TmCoopMemCardData",
     };
     constexpr uint32_t kFrame = 0xb0;
     constexpr uint64_t kMask = 0xffffffffc0000fffull; // the word at +8 without the checksum
+    uint32_t self = call.reg(s1); // what s1 holds (a resume re-enters here)
+    uint32_t tmCoopMemCardData = call.reg(s3); // what s3 holds (a resume re-enters here)
     auto *ctx = call.ctx;
     switch (call.from)
     {
     case 0:
         call.open64(kFrame, {{s1, 0x60}, {s4, 0x90}, {s3, 0x80}, {s0, 0x50}, {ra, 0xa0}, {s2, 0x70}});
         call.move(s1, a0);
+        self = call.reg(s1);
         call.move(s4, a1);
         call.move(s3, a2);
+        tmCoopMemCardData = call.reg(s3);
         if (call.callGuest(8, memo_kCheckStatus, kStatus))
             return;
         [[fallthrough]];
     case kStatus:
         call.move(s0, v0);
         call.leave(v0, 0);
-        if (call.reg64(s0) != 1 || as<TwistedMemoryCard>(call.reg(s1))->initWanted != 0)
+        if (call.reg64(s0) != 1 || as<TwistedMemoryCard>(self)->initWanted != 0)
             goto out;
         call.move(a0, s1);
         call.leave(a1, call.sp() + offsetof(TwistedMemoryCardCoopSaveGameFrame, directoryStatus));
@@ -1258,11 +1276,11 @@ TMB_ROUTINE(0x18caf8, "coopSaveGame__17TwistedMemoryCardUiP17TmCoopMemCardData",
     }
     case kCreatedFile:
     created:
-        call.leave(v0, std::bit_cast<int32_t>(as<TwistedMemoryCard>(call.reg(s1))->fd));
+        call.leave(v0, std::bit_cast<int32_t>(as<TwistedMemoryCard>(self)->fd));
         goto ready;
     case kOpened:
     opened:
-        call.leave(v0, std::bit_cast<int32_t>(as<TwistedMemoryCard>(call.reg(s1))->fd));
+        call.leave(v0, std::bit_cast<int32_t>(as<TwistedMemoryCard>(self)->fd));
         call.move(a0, s1);
         if (static_cast<int32_t>(call.reg(v0)) < 0)
             goto failed;
@@ -1273,7 +1291,7 @@ TMB_ROUTINE(0x18caf8, "coopSaveGame__17TwistedMemoryCardUiP17TmCoopMemCardData",
         [[fallthrough]];
     case kHeader:
     {
-        const int32_t status = std::bit_cast<int32_t>(as<TwistedMemoryCard>(call.reg(s1))->result);
+        const int32_t status = std::bit_cast<int32_t>(as<TwistedMemoryCard>(self)->result);
         call.leave(v1, as<TwistedMemoryCardCoopSaveGameFrame>(call.sp())->headerCount);
         if (status < 0)
             goto failed;
@@ -1297,12 +1315,12 @@ TMB_ROUTINE(0x18caf8, "coopSaveGame__17TwistedMemoryCardUiP17TmCoopMemCardData",
         [[fallthrough]];
     }
     case kRewound:
-        call.leave(v0, std::bit_cast<int32_t>(as<TwistedMemoryCard>(call.reg(s1))->result));
+        call.leave(v0, std::bit_cast<int32_t>(as<TwistedMemoryCard>(self)->result));
     ready:
     {
         if (static_cast<int32_t>(call.reg(v0)) < 0)
             goto failed;
-        const uint32_t game = call.reg(s3);
+        const uint32_t game = tmCoopMemCardData;
         {
             const uint32_t flags = std::bit_cast<int32_t>(as<TmCoopMemCardData>(game)->flags);
             const uint64_t s0Value = kMask;
@@ -1322,7 +1340,7 @@ TMB_ROUTINE(0x18caf8, "coopSaveGame__17TwistedMemoryCardUiP17TmCoopMemCardData",
     }
     case kSummed:
     {
-        const uint32_t game = call.reg(s3);
+        const uint32_t game = tmCoopMemCardData;
         call.leave(v1, 0x3ffff);
         call.move(a0, s1);
         call.leave(v0, (call.reg(v0) & 0x3ffff) << 12);
@@ -1336,7 +1354,7 @@ TMB_ROUTINE(0x18caf8, "coopSaveGame__17TwistedMemoryCardUiP17TmCoopMemCardData",
         [[fallthrough]];
     }
     case kHeaderWritten:
-        call.leave(v1, std::bit_cast<int32_t>(as<TwistedMemoryCard>(call.reg(s1))->result));
+        call.leave(v1, std::bit_cast<int32_t>(as<TwistedMemoryCard>(self)->result));
         call.leave(a1, 0x24);
         if (static_cast<int32_t>(call.reg(v1)) < 0)
         {
@@ -1351,7 +1369,7 @@ TMB_ROUTINE(0x18caf8, "coopSaveGame__17TwistedMemoryCardUiP17TmCoopMemCardData",
             return;
         [[fallthrough]];
     case kSought:
-        call.leave(v0, std::bit_cast<int32_t>(as<TwistedMemoryCard>(call.reg(s1))->result));
+        call.leave(v0, std::bit_cast<int32_t>(as<TwistedMemoryCard>(self)->result));
         call.move(a1, s3);
         if (static_cast<int32_t>(call.reg(v0)) < 0)
         {
@@ -1365,7 +1383,7 @@ TMB_ROUTINE(0x18caf8, "coopSaveGame__17TwistedMemoryCardUiP17TmCoopMemCardData",
             return;
         [[fallthrough]];
     case kWritten:
-        call.leave(v1, std::bit_cast<int32_t>(as<TwistedMemoryCard>(call.reg(s1))->result));
+        call.leave(v1, std::bit_cast<int32_t>(as<TwistedMemoryCard>(self)->result));
         call.leave(v0, 0);
         if (static_cast<int32_t>(call.reg(v1)) < 0)
             goto out;
@@ -1375,7 +1393,7 @@ TMB_ROUTINE(0x18caf8, "coopSaveGame__17TwistedMemoryCardUiP17TmCoopMemCardData",
         [[fallthrough]];
     case kClosed:
     {
-        const int32_t status = std::bit_cast<int32_t>(as<TwistedMemoryCard>(call.reg(s1))->result);
+        const int32_t status = std::bit_cast<int32_t>(as<TwistedMemoryCard>(self)->result);
         call.leave(v1, status);
         call.leave(v0, -1 < status);
         goto out;

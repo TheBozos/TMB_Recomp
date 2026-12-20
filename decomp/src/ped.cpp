@@ -324,6 +324,7 @@ TMB_ROUTINE(0x1524e0, "snapToGround__10Pedestrian", calls, none)
     };
     constexpr uint32_t kHatTest = 0x1cec90, kTested = 0x152518;
     constexpr uint32_t kFive = 0x40a00000;
+    uint32_t self = call.reg(s0); // what s0 holds (a resume re-enters here)
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
     if (call.from == 0)
@@ -333,8 +334,9 @@ TMB_ROUTINE(0x1524e0, "snapToGround__10Pedestrian", calls, none)
         f[1] = kFive;
         call.leave(a1, call.sp());
         call.move(s0, a0);
+        self = call.reg(s0);
         call.leave(a2, 0);
-        const uint32_t cs = as<PedPimp_s_ped>(call.reg(s0) + 0x4)->word;
+        const uint32_t cs = as<PedPimp_s_ped>(self + 0x4)->word;
         // type: cs HierCsPool
         call.leave(v0, cs);
         f[0] = as<HierCsPool>(cs)->positionZ;
@@ -346,7 +348,7 @@ TMB_ROUTINE(0x1524e0, "snapToGround__10Pedestrian", calls, none)
     }
     else if (call.from != kTested)
         return;
-    const uint32_t cs = as<PedPimp_s_ped>(call.reg(s0) + 0x4)->word;
+    const uint32_t cs = as<PedPimp_s_ped>(self + 0x4)->word;
     // type: cs HierCsPool
     call.leave(v0, cs);
     f[1] = as<HierCsPool>(cs)->positionZ;
@@ -1056,6 +1058,7 @@ TMB_ROUTINE(0x1523c0, "init__10PedestrianP9_hierhead", calls, none)
                        kAddInteractive = 0x142d40;
     constexpr uint32_t kCreated = 0x1523f8, kListed = 0x152404, kLoop = 0x152410, kHandleGot = 0x152430,
                        kPaused = 0x152438, kAdded = 0x15245c;
+    uint32_t self = call.reg(s1); // what s1 holds (a resume re-enters here)
     uint32_t from = call.from;
     switch (from)
     {
@@ -1072,6 +1075,7 @@ TMB_ROUTINE(0x1523c0, "init__10PedestrianP9_hierhead", calls, none)
             as<Pedestrian>(ped)->strategy = 0;
             call.leave(s0, s0Value);
             call.leave64(s1, a0Value);
+            self = call.reg(s1);
             call.leave(s2, 0);
             call.leave64(s3, a1Value);
         }
@@ -1081,13 +1085,13 @@ TMB_ROUTINE(0x1523c0, "init__10PedestrianP9_hierhead", calls, none)
     }
     case kCreated:
         call.move(a0, v0);
-        as<PedPimp_s_ped>(call.reg(s1) + 0x4)->word = call.reg(v0);
+        as<PedPimp_s_ped>(self + 0x4)->word = call.reg(v0);
         if (call.callGuest(8, kAddToCsList, kListed))
             return;
         [[fallthrough]];
     case kListed:
     {
-        const uint32_t cs = as<PedPimp_s_ped>(call.reg(s1) + 0x4)->word;
+        const uint32_t cs = as<PedPimp_s_ped>(self + 0x4)->word;
         // type: cs HierCsPool
         call.leave(v0, cs);
         as<HierCsPool>(cs)->epNode = call.reg(s3);
@@ -1133,7 +1137,7 @@ TMB_ROUTINE(0x1523c0, "init__10PedestrianP9_hierhead", calls, none)
                 return;
             from = kLoop;
         }
-        const uint32_t cs = as<PedPimp_s_ped>(call.reg(s1) + 0x4)->word;
+        const uint32_t cs = as<PedPimp_s_ped>(self + 0x4)->word;
         call.move(a2, s1);
         call.leave(a0, sdata->interactives);
         call.leave(a1, 3);
@@ -1388,6 +1392,8 @@ TMB_ROUTINE(0x152538, "init__Q214CorpseStrategy6CorpseP3_csff", calls, none)
         int reg;
         uint32_t offset;
     } kFloats[] = {{25, 0x68}, {24, 0x60}, {23, 0x58}, {22, 0x50}, {21, 0x48}, {20, 0x40}};
+    uint32_t hierCsPool = call.reg(s0); // what s0 holds (a resume re-enters here)
+    uint32_t corpseSlot = call.reg(s1); // what s1 holds (a resume re-enters here)
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
     const auto setVector = [&](uint32_t to, uint32_t x, uint32_t y, uint32_t z, uint32_t resume) {
@@ -1426,7 +1432,9 @@ TMB_ROUTINE(0x152538, "init__Q214CorpseStrategy6CorpseP3_csff", calls, none)
             call.leave(a0, a0Value2);
             call.leave(a1, a1Value2);
             call.leave64(s0, a1Value);
+            hierCsPool = call.reg(s0);
             call.leave64(s1, a0Value);
+            corpseSlot = call.reg(s1);
             call.leave(s2, s2Value);
         }
         if (call.callGuest(8, kCopyVector, kPlaced))
@@ -1435,14 +1443,14 @@ TMB_ROUTINE(0x152538, "init__Q214CorpseStrategy6CorpseP3_csff", calls, none)
     }
     case kPlaced:
         f[22] = call.read<uint32_t>(kHigh);
-        call.leave(a0, call.reg(s1) + 0x100);
-        call.leave(a1, call.reg(s0) + 0x20);
+        call.leave(a0, corpseSlot + 0x100);
+        call.leave(a1, hierCsPool + 0x20);
         if (call.callGuest(8, kCopyMatrix, kTurned))
             return;
         [[fallthrough]];
     case kTurned:
         f[25] = call.read<uint32_t>(kLow);
-        as<RigidBody>(call.reg(s1))->frame = call.reg(s0);
+        as<RigidBody>(corpseSlot)->frame = hierCsPool;
         f[12] = f[20];
         call.leave(at, kTen);
         f[14] = kTen;
@@ -1468,15 +1476,15 @@ TMB_ROUTINE(0x152538, "init__Q214CorpseStrategy6CorpseP3_csff", calls, none)
         [[fallthrough]];
     case kReady:
         call.leave(v0, 6);
-        call.write<uint32_t>(call.reg(s1) + 0x140, call.reg(s0));
-        call.write<uint32_t>(call.reg(s1) + 0x144, 6);
-        if (setVector(call.reg(s1) + 0x1b0, f[23], f[22], f[23], kPoint0))
+        call.write<uint32_t>(corpseSlot + 0x140, hierCsPool);
+        call.write<uint32_t>(corpseSlot + 0x144, 6);
+        if (setVector(corpseSlot + 0x1b0, f[23], f[22], f[23], kPoint0))
             return;
         [[fallthrough]];
     case kPoint0:
     {
         const uint32_t to = call.reg(s2);
-        call.leave(s2, call.reg(s1) + 0x1d0);
+        call.leave(s2, corpseSlot + 0x1d0);
         if (setVector(to, f[20] ^ kSign, f[22], f[24], kPoint1))
             return;
         [[fallthrough]];
@@ -1486,7 +1494,7 @@ TMB_ROUTINE(0x152538, "init__Q214CorpseStrategy6CorpseP3_csff", calls, none)
         const uint32_t x = f[20];
         f[20] = bozo::fsub(ctx, f[20], f[21]);
         const uint32_t to = call.reg(s2);
-        call.leave(s2, call.reg(s1) + 0x1e0);
+        call.leave(s2, corpseSlot + 0x1e0);
         if (setVector(to, x, f[22], f[24], kPoint2))
             return;
         [[fallthrough]];
@@ -1494,7 +1502,7 @@ TMB_ROUTINE(0x152538, "init__Q214CorpseStrategy6CorpseP3_csff", calls, none)
     case kPoint2:
     {
         const uint32_t to = call.reg(s2);
-        call.leave(s2, call.reg(s1) + 0x1f0);
+        call.leave(s2, corpseSlot + 0x1f0);
         if (setVector(to, f[20] ^ kSign, f[25], f[21], kPoint3))
             return;
         [[fallthrough]];
@@ -1504,19 +1512,19 @@ TMB_ROUTINE(0x152538, "init__Q214CorpseStrategy6CorpseP3_csff", calls, none)
             return;
         [[fallthrough]];
     case kPoint4:
-        call.leave(s2, call.reg(s1) + 0x200);
+        call.leave(s2, corpseSlot + 0x200);
         f[14] = bozo::fsub(ctx, f[24], f[21]);
         if (setVector(call.reg(s2), f[23], f[25], f[14], kPoint5))
             return;
         [[fallthrough]];
     case kPoint5:
-        call.leave(v0, call.read<uint32_t>(call.reg(s1) + 0x144));
+        call.leave(v0, call.read<uint32_t>(corpseSlot + 0x144));
         call.leave(a0, 0);
         if (static_cast<int32_t>(call.reg(v0)) <= 0)
             break;
         {
-            const uint32_t a2Value = call.reg(s1) + 0x148;
-            const uint32_t a1Value3 = call.reg(s1) + 0x17a;
+            const uint32_t a2Value = corpseSlot + 0x148;
+            const uint32_t a1Value3 = corpseSlot + 0x17a;
             const uint32_t v0Value = a2Value + call.reg(a0);
             [[fallthrough]];
             call.leave(v0, v0Value);
@@ -1537,7 +1545,7 @@ TMB_ROUTINE(0x152538, "init__Q214CorpseStrategy6CorpseP3_csff", calls, none)
                 call.leave(v1, v1Value);
                 call.leave(a0, a0Value3);
             }
-            const int32_t count = call.read<int32_t>(call.reg(s1) + 0x144);
+            const int32_t count = call.read<int32_t>(corpseSlot + 0x144);
             const bool more = static_cast<int64_t>(call.reg64(a0)) < count;
             call.leave(v0, call.reg(a2) + call.reg(a0));
             if (!more)

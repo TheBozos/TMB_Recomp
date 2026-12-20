@@ -757,6 +757,8 @@ TMB_ROUTINE(0x1d7188, "inputClearInputs__Fi", calls, none)
     {
         kMemset = 0x21d0b8, kCleared = 0x1d71cc
     };
+    uint32_t ctlpadBufSaved = call.reg(s2); // what s2 holds (a resume re-enters here)
+    uint32_t ctlpadBuf2Saved = call.reg(s3); // what s3 holds (a resume re-enters here)
     if (call.from != kCleared)
     {
         call.open64(0x50, {{s1, 0x10}, {s0, 0}, {ra, 0x40}, {s3, 0x30}, {s2, 0x20}});
@@ -773,7 +775,9 @@ TMB_ROUTINE(0x1d7188, "inputClearInputs__Fi", calls, none)
             call.leave(s0, s0Value);
             call.leave64(s1, a0Value);
             call.leave(s2, ctlpadBuf);
+            ctlpadBufSaved = call.reg(s2);
             call.leave(s3, ctlpadBuf2);
+            ctlpadBuf2Saved = call.reg(s3);
         }
         if (call.callGuest(8, kMemset, kCleared))
             return;
@@ -781,8 +785,8 @@ TMB_ROUTINE(0x1d7188, "inputClearInputs__Fi", calls, none)
     {
         const uint32_t v1Value = sym::padReady;
         const uint32_t s1Value = call.reg(s1) << 2;
-        element<&GameBss::ctlpadBuf>(call.reg(s0) + 0x1) = static_cast<uint8_t>(call.reg(s2));
-        element<&GameBss::ctlpadBuf>(call.reg(s0)) = static_cast<uint8_t>(call.reg(s3));
+        element<&GameBss::ctlpadBuf>(call.reg(s0) + 0x1) = static_cast<uint8_t>(ctlpadBufSaved);
+        element<&GameBss::ctlpadBuf>(call.reg(s0)) = static_cast<uint8_t>(ctlpadBuf2Saved);
         const uint32_t s1Value2 = s1Value + sym::padReady;
         element<&GameBss::padReady>(s1Value2) = 0;
         call.leave(v1, v1Value);

@@ -100,17 +100,21 @@ TMB_WAITS(0x201dc8);
 TMB_ROUTINE(0x201dd8, "pushCsFront__6CsListP3_cs", calls, none)
 {
     constexpr uint32_t kAllocated = 0x201df4;
+    uint32_t hierCsPool = call.reg(s0); // what s0 holds (a resume re-enters here)
+    uint32_t self = call.reg(s1); // what s1 holds (a resume re-enters here)
     if (call.from != kAllocated)
     {
         call.open64(0x30, {{s1, 0x10}, {s0, 0}, {ra, 0x20}});
         call.move(s1, a0); // this
+        self = call.reg(s1);
         call.move(s0, a1); // cs
+        hierCsPool = call.reg(s0);
         if (call.callGuest(8, kAllocate, kAllocated))
             return;
     }
-    const uint32_t list = call.reg(s1), node = call.reg(v0);
+    const uint32_t list = self, node = call.reg(v0);
     const uint32_t head = as<CsList>(list)->head;
-    call.write<uint32_t>(node + kCs, call.reg(s0));
+    call.write<uint32_t>(node + kCs, hierCsPool);
     call.write<uint32_t>(node + kNext, head);
     as<CsList>(list)->head = node;
 

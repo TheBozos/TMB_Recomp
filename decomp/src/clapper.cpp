@@ -922,6 +922,7 @@ TMB_ROUTINE(0x115910, "ClapperUpdate__8ClappersP7Vehicle", calls, none)
     {
         kDetachCamera = 0x115b38, kInitTakeHitInfo = 0x133dc0, kDispatchHit = 0x142d98, kVehicleStunCar = 0x1af4b8, kAnimationIsRunning = 0x1be660, kAfterAnimationIsRunning = 0x115970, kAfterInitTakeHitInfo = 0x1159c8, kAfterDispatchHit = 0x1159e8, kAfterDetachCamera1 = 0x115aa8, kAfterDetachCamera2 = 0x115abc, kAfterVehicleStunCar = 0x115af4, kNextSlot = 0x115a08, kTakeSlot = 0x1159b4, kFreeSlot = 0x115a40, kNextStun = 0x115ad8
     };
+    uint32_t vehicle = call.reg(s1); // what s1 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
     const auto finish = [&] { call.close64(0x80, {{s1, 0x10}, {s0, 0}, {ra, 0x70}, {s6, 0x60}, {s5, 0x50}, {s4, 0x40}, {s3, 0x30}, {s2, 0x20}}); };
@@ -961,6 +962,7 @@ TMB_ROUTINE(0x115910, "ClapperUpdate__8ClappersP7Vehicle", calls, none)
         call.leave(v0, closed2);
         call.leave64(s0, a0Value);
         call.leave64(s1, a1Value);
+        vehicle = call.reg(s1);
     }
     if (call.reg64(v0) != 0)
         goto closed;
@@ -1003,16 +1005,16 @@ checkSlot:
         goto findSlot;
     call.leave(a1, 1);
     call.leave(s2, call.reg(s0) + 0x30);
-    call.leave(s4, call.reg(s1) + 0x1d0);
-    call.leave(s3, call.reg(s1) + 0x1a0);
+    call.leave(s4, vehicle + 0x1d0);
+    call.leave(s3, vehicle + 0x1a0);
     call.leave(s5, call.reg(s0) + 0x20);
     // type: s5 Clappers 0x20
     call.leave(s6, call.reg(s0) + 0x10);
     goto placed;
 takeSlot:
     {
-        call.write<uint32_t>(call.reg(a1), call.reg(s1));
-        as<Vehicle>(call.reg(s1))->caughtInTrapByte = std::bit_cast<int8_t>(static_cast<uint8_t>(1u));
+        call.write<uint32_t>(call.reg(a1), vehicle);
+        as<Vehicle>(vehicle)->caughtInTrapByte = std::bit_cast<int8_t>(static_cast<uint8_t>(1u));
         const uint32_t game = sdata->game;
         call.leave(v0, 1);
         call.leave(a0, game);
@@ -1023,18 +1025,18 @@ afterInitTakeHitInfo:
     call.move(a1, s3);
     call.leave(a3, as<Clappers>(call.reg(s0))->hitId1);
     call.leave(a2, 0xf);
-    call.leave(t0, as<Vehicle>(call.reg(s1))->ownerId);
+    call.leave(t0, as<Vehicle>(vehicle)->ownerId);
     // type: v0 TakeHitDat
     as<TakeHitDat>(call.reg(v0))->point = call.reg(s4);
     as<TakeHitDat>(call.reg(v0))->special = 0;
     if (call.callGuest(8, kDispatchHit, kAfterDispatchHit)) return;
 afterDispatchHit:
-    call.leave(v0, as<Vehicle>(call.reg(s1))->hasCamera);
+    call.leave(v0, as<Vehicle>(vehicle)->hasCamera);
     goto camera;
 findSlot:
     call.leave(s2, call.reg(s0) + 0x30);
-    call.leave(s4, call.reg(s1) + 0x1d0);
-    call.leave(s3, call.reg(s1) + 0x1a0);
+    call.leave(s4, vehicle + 0x1d0);
+    call.leave(s3, vehicle + 0x1a0);
     call.leave(s5, call.reg(s0) + 0x20);
     // type: s5 Clappers 0x20
     call.leave(s6, call.reg(s0) + 0x10);
@@ -1060,7 +1062,7 @@ nextSlot:
 placed:
     if (call.reg64(a1) != 0)
     {
-        call.leave(v0, as<Vehicle>(call.reg(s1))->hasCamera);
+        call.leave(v0, as<Vehicle>(vehicle)->hasCamera);
         goto camera;
     }
     call.leave(a2, 0);
@@ -1088,7 +1090,7 @@ freeSlot:
         if (call.checkpoint(32, kFreeSlot)) return;
         goto freeSlot;
     }
-    call.leave(v0, as<Vehicle>(call.reg(s1))->hasCamera);
+    call.leave(v0, as<Vehicle>(vehicle)->hasCamera);
 camera:
     // type: s5 Clappers 0x20
     if (call.reg64(v0) == 0)
@@ -1097,7 +1099,7 @@ camera:
         goto stun;
     }
     {
-        const uint32_t viewIndex = as<Vehicle>(call.reg(s1))->viewIndex;
+        const uint32_t viewIndex = as<Vehicle>(vehicle)->viewIndex;
         const uint32_t v0Value4 = viewIndex << 2;
         const uint32_t v0Value5 = call.reg(s5) + v0Value4;
         const uint32_t cameraSlots = element<&Clappers::cameraSlots>(v0Value5);
@@ -1110,10 +1112,10 @@ camera:
         call.move(s0, s2);
         goto stun;
     }
-    f[1] = as<Vehicle>(call.reg(s1))->orientationForwardWord;
+    f[1] = as<Vehicle>(vehicle)->orientationForwardWord;
     f[0] = 0;
     bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
-    element<&Clappers::cameraSlots>(call.reg(v0)) = call.reg(s1);
+    element<&Clappers::cameraSlots>(call.reg(v0)) = vehicle;
     if (!bozo::fcond(ctx))
         goto otherPoint;
     call.leave(a0, sdata->game);

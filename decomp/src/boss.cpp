@@ -128,13 +128,14 @@ TMB_ROUTINE(0x111980, "GetClosestAttractPt__9FinalBoss", calls, none)
     {
         kManhatDist = 0x1dbb28, kFirstMeasured = 0x1119b4, kNextPoint = 0x1119c0, kMeasured = 0x1119d0
     };
+    uint32_t self = call.reg(s0); // what s0 holds (a resume re-enters here)
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
     // a0 the body's position.
     const auto position = [&] {
         // type: s0 FinalBoss
         {
-            const uint32_t cs = as<FinalBoss>(call.reg(s0))->cs;
+            const uint32_t cs = as<FinalBoss>(self)->cs;
             const uint32_t a0Value = cs + 0x10;
             call.leave(a0, a0Value);
         }
@@ -151,6 +152,7 @@ TMB_ROUTINE(0x111980, "GetClosestAttractPt__9FinalBoss", calls, none)
             const uint32_t s1Value = static_cast<uint32_t>(a0Value2) + 0x130;
             call.leave(a1, a1Value);
             call.leave64(s0, a0Value2);
+            self = call.reg(s0);
             call.leave(s1, s1Value);
             call.leave(s2, 1);
         }
@@ -161,7 +163,7 @@ TMB_ROUTINE(0x111980, "GetClosestAttractPt__9FinalBoss", calls, none)
     }
     if (at == kFirstMeasured)
     {
-        as<FinalBoss>(call.reg(s0))->waypoint = 0;
+        as<FinalBoss>(self)->waypoint = 0;
         f[20] = f[0];
         at = kNextPoint;
     }
@@ -180,7 +182,7 @@ TMB_ROUTINE(0x111980, "GetClosestAttractPt__9FinalBoss", calls, none)
         if (bozo::fcond(ctx))
         {
             // type: s0 FinalBoss
-            as<FinalBoss>(call.reg(s0))->waypoint = call.reg(s2);
+            as<FinalBoss>(self)->waypoint = call.reg(s2);
             f[20] = f[0];
         }
         call.leave(s2, call.reg(s2) + 1);
@@ -212,6 +214,9 @@ TMB_ROUTINE(0x1117c0, "GetClosestPlayer__9FinalBoss", calls, none)
         kManhatDist = 0x1dbb28, kNextPlayer = 0x111808, kMeasured = 0x111828
     };
     constexpr uint32_t kFar = 0x4f7628;
+    uint32_t playerVehiclesSaved = call.reg(s0); // what s0 holds (a resume re-enters here)
+    uint32_t finalBossSaved = call.reg(s1); // what s1 holds (a resume re-enters here)
+    uint32_t playerCountSaved = call.reg(s3); // what s3 holds (a resume re-enters here)
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
     const auto finish = [&] {
@@ -231,10 +236,12 @@ TMB_ROUTINE(0x1117c0, "GetClosestPlayer__9FinalBoss", calls, none)
             call.leave(v0, v0Value);
             call.leave(v1, game);
             call.leave64(s1, finalBoss);
+            finalBossSaved = call.reg(s1);
             call.leave(s2, 0);
             call.leave(s3, playerCount);
+            playerCountSaved = call.reg(s3);
         }
-        if (static_cast<int32_t>(call.reg(s3)) <= 0)
+        if (static_cast<int32_t>(playerCountSaved) <= 0)
             return finish();
         call.leave(s4, 0x1b0000);
         at = kNextPlayer;
@@ -247,7 +254,7 @@ TMB_ROUTINE(0x1117c0, "GetClosestPlayer__9FinalBoss", calls, none)
                 const uint32_t v1Value = call.reg(v1) + call.reg(s4);
                 const uint32_t v0Value2 = call.reg(s2) << 2;
                 const uint32_t v1Value2 = v1Value + v0Value2;
-                const uint32_t cs = as<FinalBoss>(call.reg(s1))->cs;
+                const uint32_t cs = as<FinalBoss>(finalBossSaved)->cs;
                 const uint32_t playerVehicles = element<&TheGame::playerVehicles>(v1Value2 + 0x28b0);
                 const uint32_t a0Value2 = cs + 0x10;
                 const uint32_t a1Value = playerVehicles + 0x1d0;
@@ -256,13 +263,14 @@ TMB_ROUTINE(0x1117c0, "GetClosestPlayer__9FinalBoss", calls, none)
                 call.leave(a0, a0Value2);
                 call.leave(a1, a1Value);
                 call.leave(s0, playerVehicles);
+                playerVehiclesSaved = call.reg(s0);
             }
             if (call.callGuest(8, kManhatDist, kMeasured))
                 return;
         }
         else if (at != kMeasured)
             return;
-        const uint32_t self = call.reg(s1);
+        const uint32_t self = finalBossSaved;
         // type: self FinalBoss
         f[1] = as<FinalBoss>(self)->closestPlayerDistance;
         bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
@@ -270,9 +278,9 @@ TMB_ROUTINE(0x1117c0, "GetClosestPlayer__9FinalBoss", calls, none)
         if (bozo::fcond(ctx))
         {
             as<FinalBoss>(self)->closestPlayerDistance = f[0];
-            as<FinalBoss>(self)->closestPlayer = call.reg(s0);
+            as<FinalBoss>(self)->closestPlayer = playerVehiclesSaved;
         }
-        const bool more = static_cast<int32_t>(call.reg(s2)) < static_cast<int32_t>(call.reg(s3));
+        const bool more = static_cast<int32_t>(call.reg(s2)) < static_cast<int32_t>(playerCountSaved);
         call.leave(v0, more);
         call.leave(v1, sdata->game);
         if (!more)
@@ -1155,6 +1163,7 @@ TMB_ROUTINE(0x111340, "UpdateRot__9FinalBossf", calls, none)
                        kPitchRateFly = 0x4f75d8, kPitchOther = 0x4f75dc, kPitchRateOther = 0x4f75e0,
                        kPitchEase = 0x4f75e4;
     constexpr uint32_t kSign = 0x80000000u;
+    uint32_t self = call.reg(s0); // what s0 holds (a resume re-enters here)
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
     const auto less = [&](uint32_t x, uint32_t y) {
@@ -1162,7 +1171,7 @@ TMB_ROUTINE(0x111340, "UpdateRot__9FinalBossf", calls, none)
         return bozo::fcond(ctx);
     };
     // type: s0 FinalBoss
-    const auto body = [&] { return as<FinalBoss>(call.reg(s0))->cs; };
+    const auto body = [&] { return as<FinalBoss>(self)->cs; };
     switch (call.from)
     {
     case 0:
@@ -1175,6 +1184,7 @@ TMB_ROUTINE(0x111340, "UpdateRot__9FinalBossf", calls, none)
             const uint32_t a0Value2 = static_cast<uint32_t>(a0Value) + 0xa0;
             call.leave(a0, a0Value2);
             call.leave64(s0, a0Value);
+            self = call.reg(s0);
         }
         call.leave(v0, body());
         // type: v0 HierCsPool
@@ -1195,7 +1205,7 @@ TMB_ROUTINE(0x111340, "UpdateRot__9FinalBossf", calls, none)
     case kBounded:
     {
         // The roll: f12 the body's, f13 the target (0 unless the turn is past a mark), f14 the rate.
-        f[1] = as<FinalBoss>(call.reg(s0))->speed;
+        f[1] = as<FinalBoss>(self)->speed;
         f[0] = call.read<uint32_t>(kFlying);
         const bool hovering = less(f[1], f[0]);
         f[1] = as<FinalBossUpdateRotFrame>(call.sp())->turn; // the turn
@@ -1276,7 +1286,7 @@ TMB_ROUTINE(0x111340, "UpdateRot__9FinalBossf", calls, none)
         const uint32_t b = call.reg(a0);
         // type: b HierCsPool
         as<HierCsPool>(b)->roll = f[0];
-        call.leave(v1, as<FinalBoss>(call.reg(s0))->state);
+        call.leave(v1, as<FinalBoss>(self)->state);
         call.leave(a1, 4);
         const uint32_t state = call.reg(v1);
         if (state == 4 || state == 6 || state == 7)
@@ -1295,7 +1305,7 @@ TMB_ROUTINE(0x111340, "UpdateRot__9FinalBossf", calls, none)
         {
             // type: s0 FinalBoss
             // The pitch: f12 the body's, f13 the target, f14 the rate.
-            call.leave(v1, as<FinalBoss>(call.reg(s0))->flightMode);
+            call.leave(v1, as<FinalBoss>(self)->flightMode);
             const uint32_t mode = call.reg(v1);
             call.leave(v0, 1);
             if (mode == 0)

@@ -602,6 +602,7 @@ TMB_ROUTINE(0x1f8ce0, "texmLoadTexture__FP6QwData", calls, none)
     constexpr uint32_t kAllocated = 0x1f8d28, kBookmark = 0x1f8d38, kFirstRecord = 0x1f8d5c, kRecord = 0x1f8d88,
                        kBin = 0x1f8dc0, kSlot = 0x1f8de0, kOverflowed = 0x1f8e54, kCounted = 0x1f8ecc,
                        kSetUp = 0x1f8f14;
+    uint32_t texBinESaved = call.reg(fp); // what fp holds (a resume re-enters here)
     auto *ctx = call.ctx;
     switch (call.from)
     {
@@ -670,6 +671,7 @@ firstRecord:
         call.leave64(s6, v0Value);
         call.leave(s7, s7Value);
         call.leave(fp, texBinE);
+        texBinESaved = call.reg(fp);
     }
 record:
     {
@@ -740,7 +742,7 @@ slot:
             const uint32_t a1Value = vram >> 6;
             const uint32_t v1Value4 = v1Value3 + call.reg(a0);
             const uint32_t s0Value = call.reg(s0) + 1;
-            const uint32_t texBinE2 = v1Value4 + call.reg(fp);
+            const uint32_t texBinE2 = v1Value4 + texBinESaved;
             const uint32_t a0Value2 = kBinOverflow;
             // type: texBinE2 TexBinE
             as<TexBinE>(texBinE2)->lastUse = 0;

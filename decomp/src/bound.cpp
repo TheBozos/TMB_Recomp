@@ -171,21 +171,23 @@ TMB_ROUTINE(0x1bff98, "boundFVector__FP8_fvector", calls, none)
     {
         kX = 0x1bffac, kY = 0x1bffb4
     };
+    uint32_t fvector = call.reg(s0); // what s0 holds (a resume re-enters here)
     switch (call.from)
     {
     case 0:
         call.open64(0x20, {{s0, 0}, {ra, 0x10}});
         call.move(s0, a0);
+        fvector = call.reg(s0);
         if (call.callGuest(8, kBoundFAngle, kX))
             return;
         [[fallthrough]];
     case kX:
-        call.leave(a0, call.reg(s0) + 4);
+        call.leave(a0, fvector + 4);
         if (call.callGuest(8, kBoundFAngle, kY))
             return;
         [[fallthrough]];
     case kY:
-        call.leave(a0, call.reg(s0) + 8);
+        call.leave(a0, fvector + 8);
         call.close64(0x20, {{ra, 0x10}, {s0, 0}});
         call.jumpGuest(kBoundFAngle);
     }

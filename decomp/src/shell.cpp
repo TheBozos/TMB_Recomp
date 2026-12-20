@@ -250,10 +250,12 @@ TMB_ROUTINE(0x162d00, "getVramAddr__5Shell", calls, none)
     };
     constexpr uint32_t kUse30Hz = 0x162d60, kAsked = 0x162d14;
     constexpr uint32_t k30Hz = 0xa8840, kMode9 = 0x82a00, kOther = 0x69840;
+    uint32_t self = call.reg(s0); // what s0 holds (a resume re-enters here)
     if (call.from != kAsked)
     {
         call.open64(0x20, {{s0, 0}, {ra, 0x10}});
         call.move(s0, a0);
+        self = call.reg(s0);
         if (call.callGuest(8, kUse30Hz, kAsked))
             return;
     }
@@ -263,7 +265,7 @@ TMB_ROUTINE(0x162d00, "getVramAddr__5Shell", calls, none)
     }
     else
     {
-        const uint32_t base = call.reg(s0) + 0x18000;
+        const uint32_t base = self + 0x18000;
         // type: base ShellInfo 0x18000
         call.leave(a0, base);
         call.leave(a1, kOther);
@@ -285,17 +287,19 @@ TMB_ROUTINE(0x15f618, "InitRTState__5Shell", calls, none)
         v0 = 2, v1 = 3, a0 = 4, a1 = 5, s0 = 16, ra = 31
     };
     constexpr uint32_t kInitPlayerLives = 0x160eb0, kSetAmbientFactor = 0x1fdf80, kLives = 0x15f630;
+    uint32_t self = call.reg(s0); // what s0 holds (a resume re-enters here)
     uint32_t *f = call.ctx->fu;
     if (call.from != kLives)
     {
         call.open64(0x20, {{s0, 0}, {ra, 0x10}});
         call.move(s0, a0);
+        self = call.reg(s0);
         call.leave(a0, sdata->shell);
         if (call.callGuest(8, kInitPlayerLives, kLives))
             return;
     }
     const uint32_t game = sdata->game;
-    const uint32_t shell = call.reg(s0) + 0x18000;
+    const uint32_t shell = self + 0x18000;
     const uint32_t high = game + 0x1b0000, low = game + 0x1a8000;
     // type: high TheGame 0x1b0000
     // type: low TheGame 0x1a8000
@@ -333,12 +337,14 @@ TMB_ROUTINE(0x161060, "BootInitUi__5Shell", calls, none)
         kGS = 0x161078, kGame = 0x161080, kTexture = 0x161088, kTimer = 0x161090, kBanks = 0x1610a0
     };
     constexpr uint32_t kSoundManager = 0x1a0b0, kFontVram = 0x82a00;
+    uint32_t self = call.reg(s0); // what s0 holds (a resume re-enters here)
     switch (call.from)
     {
     case 0:
         call.open64(0x20, {{s0, 0}, {ra, 0x10}});
         call.leave(a1, 0);
         call.move(s0, a0);
+        self = call.reg(s0);
         if (call.callGuest(8, kInitGS, kGS))
             return;
         [[fallthrough]];
@@ -358,7 +364,7 @@ TMB_ROUTINE(0x161060, "BootInitUi__5Shell", calls, none)
             return;
         [[fallthrough]];
     case kTimer:
-        call.leave(a0, call.reg(s0) + kSoundManager);
+        call.leave(a0, self + kSoundManager);
         if (call.callGuest(8, kLoadBanks, kBanks))
             return;
         [[fallthrough]];
@@ -533,6 +539,7 @@ TMB_ROUTINE(0x15f1d8, "InitBeforeUiDbLoad__5Shell", calls, none)
         kCreated = 0x15f238, kCamera = 0x15f24c
     };
     constexpr uint32_t kShellSound = 0x1a144;
+    uint32_t self = call.reg(s1); // what s1 holds (a resume re-enters here)
     switch (call.from)
     {
     case 0:
@@ -545,6 +552,7 @@ TMB_ROUTINE(0x15f1d8, "InitBeforeUiDbLoad__5Shell", calls, none)
             call.leave(v0, base);
             call.leave(s0, 0x140000);
             call.leave64(s1, a0Value);
+            self = call.reg(s1);
         }
         if (call.callGuest(8, kHierInit, kHier))
             return;
@@ -560,7 +568,7 @@ TMB_ROUTINE(0x15f1d8, "InitBeforeUiDbLoad__5Shell", calls, none)
             return;
         [[fallthrough]];
     case kView:
-        call.leave(a0, call.reg(s1) + kShellSound);
+        call.leave(a0, self + kShellSound);
         if (call.callGuest(8, kInitShellSound, kSound))
             return;
         [[fallthrough]];
@@ -1036,6 +1044,7 @@ TMB_ROUTINE(0x1624d8, "InitMenuItemsBefore__5Shell", calls, none)
         kMenu = 0x162528, kItem = 0x162558
     };
     constexpr uint32_t kShellPart = 0x18000, kMenuSize = 0x3c0, kWordsSize = 0x50, kMenus = 101, kItems = 20;
+    uint32_t self = call.reg(s1); // what s1 holds (a resume re-enters here)
     auto *ctx = call.ctx;
     switch (call.from)
     {
@@ -1061,6 +1070,7 @@ TMB_ROUTINE(0x1624d8, "InitMenuItemsBefore__5Shell", calls, none)
             call.leave(t6, t6Value);
             call.leave(t7, t7Value);
             call.leave64(s1, a0Value);
+            self = call.reg(s1);
             call.leave(t8, t8Value);
             call.leave(t9, t9Value);
         }
@@ -1075,16 +1085,16 @@ TMB_ROUTINE(0x1624d8, "InitMenuItemsBefore__5Shell", calls, none)
     }
 menu:
     call.leave(a3, call.reg(a1) + 1);
-    call.leave(a0, call.reg(v0) + call.reg(s1));
+    call.leave(a0, call.reg(v0) + self);
     call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(a1), call.reg(t8)));
     {
-        const uint32_t a2Value = call.reg(v0) + call.reg(s1);
+        const uint32_t a2Value = call.reg(v0) + self;
         const uint32_t v0Value2 = call.reg(a1) << 2;
         const uint32_t v1Value = call.reg(t7) + v0Value2;
         const uint32_t v0Value3 = call.reg(t6) + v0Value2;
         element<&ShellInfo::menuChoice>(v1Value) = call.reg(t0);
         element<&ShellInfo::menuItemCount>(v0Value3) = 0;
-        const uint32_t v1Value2 = call.reg(s1) + 0x1e00;
+        const uint32_t v1Value2 = self + 0x1e00;
         const uint32_t v0Value4 = kItems - 1;
         call.leave(v0, v0Value4);
         call.leave(v1, v1Value2);
@@ -1161,6 +1171,7 @@ TMB_ROUTINE(0x162648, "InitMenuItemsAfter__5Shell", calls, none)
         kMade = 0x162754
     };
     constexpr uint32_t kFrame = 0x230, kMenus = 100;
+    uint32_t self = call.reg(s5); // what s5 holds (a resume re-enters here)
     auto *ctx = call.ctx;
     switch (call.from)
     {
@@ -1171,6 +1182,7 @@ TMB_ROUTINE(0x162648, "InitMenuItemsAfter__5Shell", calls, none)
         call.leave(a1, 0);
         call.leave(a2, 0x190);
         call.move(s5, a0);
+        self = call.reg(s5);
         call.move(a0, sp);
         call.leave(fp, 0x30);
         call.leave(s3, 0);
@@ -1234,7 +1246,7 @@ created:
     call.leave64(s0, bozo::mult(ctx->hi1, ctx->lo1, call.reg(s3), call.reg(s7)));
     {
         const uint64_t v0Value2 = call.reg64(v0);
-        const uint32_t v1Value2 = call.reg(s5) + call.reg(s1) + call.reg(s0);
+        const uint32_t v1Value2 = self + call.reg(s1) + call.reg(s0);
         as<MenuItemEntry>(v1Value2 + 0x1f90)->cs = call.reg(v0);
         call.leave(v1, v1Value2);
         call.leave64(a0, v0Value2);
@@ -1246,7 +1258,7 @@ created:
 added:
     call.move(a2, s2);
     call.move(a0, s5);
-    call.leave(a3, call.reg(s5) + call.reg(s0) + 0x1f90 + call.reg(s1) + 0x10);
+    call.leave(a3, self + call.reg(s0) + 0x1f90 + call.reg(s1) + 0x10);
     call.move(a1, s3);
     if (call.callGuest(8, kCreateMenuItem, kMade))
         return;
@@ -1301,6 +1313,7 @@ TMB_ROUTINE(0x15ea48, "SelectAICars__5Shell", calls, none)
         kRandomlySelectAI = 0x15ebc0, kSelected = 0x15eb30
     };
     constexpr uint32_t kShellPart = 0x18000;
+    uint32_t shellSaved = call.reg(s0); // what s0 holds (a resume re-enters here)
     if (call.from == kSelected)
         call.leave(v0, sdata->commandLineLevelSelected);
     else if (call.from != 0)
@@ -1313,6 +1326,7 @@ TMB_ROUTINE(0x15ea48, "SelectAICars__5Shell", calls, none)
             const uint32_t a0Value2 = static_cast<uint32_t>(shell) + kShellPart;
             call.leave(a0, a0Value2);
             call.leave64(s0, shell);
+            shellSaved = call.reg(s0);
         }
         const uint32_t part = call.reg(a0);
         // type: part ShellInfo 0x18000
@@ -1350,7 +1364,7 @@ TMB_ROUTINE(0x15ea48, "SelectAICars__5Shell", calls, none)
                     call.leave(v1, call.reg(v1) - 1);
                 fieldAt<&ShellInfo::numAiCars>(part + 0x2368) = call.reg(v1);
                 call.leave(v1, 0xe);
-                call.leave(a1, call.reg(s0) + kShellPart);
+                call.leave(a1, shellSaved + kShellPart);
                 const uint32_t at = call.reg(a1);
                 call.leave(a0, call.read<uint32_t>(at + 0x2354));
                 call.leave(v0, 0x14);
@@ -1430,7 +1444,7 @@ TMB_ROUTINE(0x15ea48, "SelectAICars__5Shell", calls, none)
     if (call.reg64(v0) != 0)
     {
         {
-            const uint32_t v0Value2 = call.reg(s0) + kShellPart;
+            const uint32_t v0Value2 = shellSaved + kShellPart;
             // type: v0Value2 ShellInfo 0x18000
             const uint32_t gameMode = fieldAt<&ShellInfo::gameMode>(v0Value2 + 0x235c);
             call.leave(v0, v0Value2);
@@ -1456,6 +1470,7 @@ TMB_ROUTINE(0x162b48, "formatFilename__5ShellPcPCcT2T2", calls, none)
     {
         kMemset = 0x21d0b8, kSprintf = 0x21d6f0, kStrlen = 0x21dde4, kCleared = 0x162bb0, kPrinted = 0x162bc8, kLength = 0x162bf4, kUpper = 0x162bd0
     };
+    uint32_t self = call.reg(s4); // what s4 holds (a resume re-enters here)
     const auto finish = [&] { call.close64(0x80, {{s4, 0x60}, {s2, 0x40}, {s1, 0x30}, {s0, 0x20}, {s3, 0x50}, {ra, 0x70}}); };
     switch (call.from)
     {
@@ -1486,6 +1501,7 @@ TMB_ROUTINE(0x162b48, "formatFilename__5ShellPcPCcT2T2", calls, none)
         call.leave64(s1, a1Value);
         call.leave64(s2, a2Value);
         call.leave64(s4, a0Value);
+        self = call.reg(s4);
     }
     call.leave64(v1, tmb::decomp::lifted::ldl(call, (call.reg(t1) + 7), call.reg64(v1)));
     call.leave64(v1, tmb::decomp::lifted::ldr(call, call.reg(t1), call.reg64(v1)));
@@ -1528,7 +1544,7 @@ measure:
     call.move(a0, s4);
     if (call.callGuest(8, kStrlen, kLength)) return;
 length:
-    call.leave(a2, call.reg(s4) + call.reg(s3));
+    call.leave(a2, self + call.reg(s3));
     call.leave(v0, call.reg64(s3) < call.reg64(v0));
     call.leave(v1, call.reg(s0) + 0x6211);
     call.leave(s3, call.reg(s3) + 1);
@@ -1555,6 +1571,7 @@ TMB_ROUTINE(0x162c28, "formatMovieFilename__5ShellPcPCcT2T2", calls, none)
     {
         kMemset = 0x21d0b8, kSprintf = 0x21d6f0, kStrlen = 0x21dde4, kCleared = 0x162c88, kPrinted = 0x162ca0, kLength = 0x162ccc, kUpper = 0x162ca8
     };
+    uint32_t self = call.reg(s4); // what s4 holds (a resume re-enters here)
     const auto finish = [&] { call.close64(0x80, {{s4, 0x60}, {s2, 0x40}, {s1, 0x30}, {s0, 0x20}, {s3, 0x50}, {ra, 0x70}}); };
     switch (call.from)
     {
@@ -1585,6 +1602,7 @@ TMB_ROUTINE(0x162c28, "formatMovieFilename__5ShellPcPCcT2T2", calls, none)
         call.leave64(s1, a1Value);
         call.leave64(s2, a2Value);
         call.leave64(s4, a0Value);
+        self = call.reg(s4);
     }
     call.leave64(v1, tmb::decomp::lifted::ldl(call, (call.reg(t1) + 7), call.reg64(v1)));
     call.leave64(v1, tmb::decomp::lifted::ldr(call, call.reg(t1), call.reg64(v1)));
@@ -1625,7 +1643,7 @@ measure:
     call.move(a0, s4);
     if (call.callGuest(8, kStrlen, kLength)) return;
 length:
-    call.leave(a2, call.reg(s4) + call.reg(s3));
+    call.leave(a2, self + call.reg(s3));
     call.leave(v0, call.reg64(s3) < call.reg64(v0));
     call.leave(v1, call.reg(s0) + 0x6211);
     call.leave(s3, call.reg(s3) + 1);
@@ -5690,6 +5708,7 @@ TMB_ROUTINE(0x15f270, "__5Shell", calls, none)
     {
         kShellSound = 0x179558, kSoundManager = 0x17eb00, kTwistedMemoryCard = 0x18bce8, kUiMemCard = 0x19e358, kViewSetAmbientFactor = 0x1fdf80, kAfterTwistedMemoryCard = 0x15f2ac, kAfterUiMemCard = 0x15f2bc, kAfterSoundManager = 0x15f2cc, kAfterShellSound = 0x15f2dc, kAmbient = 0x15f3c0
     };
+    uint32_t self = call.reg(s2); // what s2 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
     const auto finish = [&] { call.close64(0x80, {{s2, 0x20}, {s6, 0x60}, {s5, 0x50}, {s4, 0x40}, {s3, 0x30}, {s1, 0x10}, {s0, 0}, {ra, 0x70}}); };
@@ -5719,33 +5738,34 @@ TMB_ROUTINE(0x15f270, "__5Shell", calls, none)
         call.leave(a0, a0Value2);
         call.leave(s1, 1);
         call.leave64(s2, a0Value);
+        self = call.reg(s2);
     }
     if (call.callGuest(8, kTwistedMemoryCard, kAfterTwistedMemoryCard)) return;
 afterTwistedMemoryCard:
     {
         const uint64_t a0Value3 = 0x10000ull | 0x9ec0ull;
-        const uint32_t a0Value4 = call.reg(s2) + static_cast<uint32_t>(a0Value3);
+        const uint32_t a0Value4 = self + static_cast<uint32_t>(a0Value3);
         call.leave(a0, a0Value4);
     }
     if (call.callGuest(8, kUiMemCard, kAfterUiMemCard)) return;
 afterUiMemCard:
     {
         const uint64_t a0Value5 = 0x10000ull | 0xa0b0ull;
-        const uint32_t a0Value6 = call.reg(s2) + static_cast<uint32_t>(a0Value5);
+        const uint32_t a0Value6 = self + static_cast<uint32_t>(a0Value5);
         call.leave(a0, a0Value6);
     }
     if (call.callGuest(8, kSoundManager, kAfterSoundManager)) return;
 afterSoundManager:
     {
         const uint64_t a0Value7 = 0x10000ull | 0xa144ull;
-        const uint32_t a0Value8 = call.reg(s2) + static_cast<uint32_t>(a0Value7);
+        const uint32_t a0Value8 = self + static_cast<uint32_t>(a0Value7);
         call.leave(a0, a0Value8);
     }
     if (call.callGuest(8, kShellSound, kAfterShellSound)) return;
 afterShellSound:
     {
         const uint64_t s0Value = 0x10000ull | 0x8000ull;
-        const uint32_t s0Value2 = call.reg(s2) + static_cast<uint32_t>(s0Value);
+        const uint32_t s0Value2 = self + static_cast<uint32_t>(s0Value);
         fieldAt<&ShellInfo::twoPlayerBestOf>(s0Value2 + 0x2398) = 3u;
         element<&ShellInfo::aiCountByLevel>(s0Value2 + 0x1df0) = 7u;
         element<&ShellInfo::aiCountByLevel>(s0Value2 + 0x1e24) = 6u;
@@ -6371,6 +6391,7 @@ TMB_ROUTINE(0x1615a8, "LoadLevelResTexture__5Shell", calls, none)
     {
         kFormatFilename = 0x162978, kGetVramAddr = 0x162d00, kFileReadf = 0x1c21d0, kGetNextResLoadAddr = 0x1c2600, kFileAddResFile = 0x1c29d8, kFileOnlyResFile = 0x1c2ba8, kTexmResInit = 0x1f88f8, kPrintf = 0x21d1c8, kSprintf = 0x21d6f0, kLevelNamed = 0x161630, kHostNamed = 0x161648, kLevelRead = 0x161658, kLevelNoted = 0x161668, kRoundPCarNamed = 0x161718, kRoundCarNamed = 0x161738, kRoundAddr = 0x161740, kRoundRead = 0x16174c, kRoundAddAddr = 0x161754, kRoundAdded = 0x161760, kRoundNext = 0x16177c, kPlayerPCarNamed = 0x161840, kPlayerACarNamed = 0x161860, kPlayerCarNamed = 0x161880, kPlayerAddr = 0x161888, kPlayerRead = 0x161894, kPlayerAddAddr = 0x16189c, kPlayerAdded = 0x1618a8, kPlayerNext = 0x1618c4, kAICarNamed = 0x16198c, kAIAddr = 0x161994, kAIRead = 0x1619a0, kAIAddAddr = 0x1619a8, kAIAdded = 0x1619b4, kAIUnknown = 0x1619d0, kVram = 0x1619e8, kInitialised = 0x1619f8, kRoundCar = 0x1616e0, kRound = 0x1616c8, kPlayer = 0x1617e8, kAI = 0x161960
     };
+    uint32_t self = call.reg(s3); // what s3 holds (a resume re-enters here)
     const auto finish = [&] { call.close64(0xe0, {{s3, 0x70}, {ra, 0xd0}, {fp, 0xc0}, {s7, 0xb0}, {s6, 0xa0}, {s5, 0x90}, {s4, 0x80}, {s2, 0x60}, {s1, 0x50}, {s0, 0x40}}); };
     switch (call.from)
     {
@@ -6452,6 +6473,7 @@ TMB_ROUTINE(0x1615a8, "LoadLevelResTexture__5Shell", calls, none)
         call.leave(v1, 0x15);
         call.leave(a0, level);
         call.leave64(s3, a0Value);
+        self = call.reg(s3);
     }
     if (call.reg64(a0) != call.reg64(v1))
         goto notMode15;
@@ -6532,7 +6554,7 @@ levelNoted:
     {
         const uint64_t s2Value = 0x10000ull | 0x8000ull;
         // carName;
-        const uint32_t v1Value = call.reg(s3) + static_cast<uint32_t>(s2Value);
+        const uint32_t v1Value = self + static_cast<uint32_t>(s2Value);
         const uint32_t s5Value = v1Value + 0x1db4;
         // type: s5Value ShellInfo 0x19db4
         const uint32_t v1Value2 = call.reg(a3) + static_cast<uint32_t>(s2Value);
@@ -6655,7 +6677,7 @@ players:
     {
         const uint64_t v0Value13 = 0x10000ull | 0x9da4ull;
         // carName;
-        const uint32_t s2Value2 = call.reg(s3) + static_cast<uint32_t>(v0Value13);
+        const uint32_t s2Value2 = self + static_cast<uint32_t>(v0Value13);
         const uint64_t s4Value = 0x10000ull | 0x8000ull;
         call.leave(v1, 0x420000);
         call.leave(s2, s2Value2);
@@ -6821,7 +6843,7 @@ ai:
     {
         const uint64_t v0Value24 = 0x10000ull | 0x9db4ull;
         // carName;
-        const uint32_t s2Value4 = call.reg(s3) + static_cast<uint32_t>(v0Value24);
+        const uint32_t s2Value4 = self + static_cast<uint32_t>(v0Value24);
         call.leave(v1, 0x420000);
         call.leave(s2, s2Value4);
         call.leave(s5, 0x4e0000);
@@ -6919,6 +6941,7 @@ TMB_ROUTINE(0x161a28, "LoadLevelTexture__5Shell", calls, none)
     {
         kFormatFilename = 0x162978, kGetVramAddr = 0x162d00, kFileReadf = 0x1c21d0, kGetNextTexLoadAddr = 0x1c25e0, kFileAddTexFile = 0x1c2940, kFileOnlyTexFile = 0x1c2b60, kTexmInit = 0x1f8868, kZipInflateAll = 0x200a20, kPrintf = 0x21d1c8, kSprintf = 0x21d6f0, kLevelNamed = 0x161ab0, kHostNamed = 0x161ac8, kLevelRead = 0x161ad8, kLevelNoted = 0x161ae8, kRoundPCarNamed = 0x161b98, kRoundCarNamed = 0x161bb8, kRoundAddr = 0x161bc0, kRoundRead = 0x161bcc, kRoundAddAddr = 0x161bd4, kRoundAdded = 0x161be0, kRoundNext = 0x161bfc, kPlayerPCarNamed = 0x161cc0, kPlayerACarNamed = 0x161ce0, kPlayerCarNamed = 0x161d00, kPlayerAddr = 0x161d08, kPlayerRead = 0x161d14, kPlayerAddAddr = 0x161d1c, kPlayerAdded = 0x161d28, kPlayerNext = 0x161d44, kAICarNamed = 0x161e0c, kAIAddr = 0x161e14, kAIRead = 0x161e20, kAIAddAddr = 0x161e28, kAIAdded = 0x161e34, kAIUnknown = 0x161e50, kVram = 0x161e68, kInitialised = 0x161e70, kRoundCar = 0x161b60, kRound = 0x161b48, kPlayer = 0x161c68, kAI = 0x161de0
     };
+    uint32_t self = call.reg(s3); // what s3 holds (a resume re-enters here)
     const auto finish = [&] { call.close64(0xe0, {{s3, 0x70}, {ra, 0xd0}, {fp, 0xc0}, {s7, 0xb0}, {s6, 0xa0}, {s5, 0x90}, {s4, 0x80}, {s2, 0x60}, {s1, 0x50}, {s0, 0x40}}); };
     switch (call.from)
     {
@@ -7000,6 +7023,7 @@ TMB_ROUTINE(0x161a28, "LoadLevelTexture__5Shell", calls, none)
         call.leave(v1, 0x15);
         call.leave(a0, level);
         call.leave64(s3, a0Value);
+        self = call.reg(s3);
     }
     if (call.reg64(a0) != call.reg64(v1))
         goto notMode15;
@@ -7080,7 +7104,7 @@ levelNoted:
     {
         const uint64_t s2Value = 0x10000ull | 0x8000ull;
         // carName;
-        const uint32_t v1Value = call.reg(s3) + static_cast<uint32_t>(s2Value);
+        const uint32_t v1Value = self + static_cast<uint32_t>(s2Value);
         const uint32_t s5Value = v1Value + 0x1db4;
         // type: s5Value ShellInfo 0x19db4
         const uint32_t v1Value2 = call.reg(a3) + static_cast<uint32_t>(s2Value);
@@ -7203,7 +7227,7 @@ players:
     {
         const uint64_t v0Value13 = 0x10000ull | 0x9da4ull;
         // carName;
-        const uint32_t s2Value2 = call.reg(s3) + static_cast<uint32_t>(v0Value13);
+        const uint32_t s2Value2 = self + static_cast<uint32_t>(v0Value13);
         const uint64_t s4Value = 0x10000ull | 0x8000ull;
         call.leave(v1, 0x420000);
         call.leave(s2, s2Value2);
@@ -7369,7 +7393,7 @@ ai:
     {
         const uint64_t v0Value24 = 0x10000ull | 0x9db4ull;
         // carName;
-        const uint32_t s2Value4 = call.reg(s3) + static_cast<uint32_t>(v0Value24);
+        const uint32_t s2Value4 = self + static_cast<uint32_t>(v0Value24);
         call.leave(v1, 0x420000);
         call.leave(s2, s2Value4);
         call.leave(s5, 0x4e0000);

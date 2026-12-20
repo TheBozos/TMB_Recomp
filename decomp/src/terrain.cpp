@@ -449,6 +449,7 @@ TMB_ROUTINE(0x1f02b8, "terrainGetQuickHAT__FP8_fvector", calls, f0)
     };
     constexpr uint32_t kFrame = 0xc0, kF20 = 0xb0, kAbove = 0x4fa7f0, kBelow = 0x4fa7f4;
     constexpr uint32_t kHeight = 0x74, kKind = 0x82;
+    uint32_t fvector = call.reg(s0); // what s0 holds (a resume re-enters here)
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
     const auto leaveFrame = [&] {
@@ -462,6 +463,7 @@ TMB_ROUTINE(0x1f02b8, "terrainGetQuickHAT__FP8_fvector", calls, f0)
         call.open64(kFrame, {{s0, 0x90}, {ra, 0xa0}});
         call.leave(v0, sdata->noTerrain);
         call.move(s0, a0);
+        fvector = call.reg(s0);
         const uint32_t sp = call.sp();
         call.write<uint32_t>(sp + kF20, f[20]);
         if (call.reg64(v0) != 0)
@@ -469,7 +471,7 @@ TMB_ROUTINE(0x1f02b8, "terrainGetQuickHAT__FP8_fvector", calls, f0)
             f[0] = 0;
             return leaveFrame();
         }
-        const uint32_t p = call.reg(s0);
+        const uint32_t p = fvector;
         const uint64_t zw = call.read<uint64_t>(p + 8), xy = as<FVector>(p)->xy;
         call.leave(t0, sp + offsetof(TerrainGetQuickHATFrame, lowerXY));
         call.move(a0, t0);
@@ -518,7 +520,7 @@ TMB_ROUTINE(0x1f02b8, "terrainGetQuickHAT__FP8_fvector", calls, f0)
         if (!hit)
             break;
         {
-            f[0] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s0))->z);
+            f[0] = std::bit_cast<uint32_t>(as<FVector>(fvector)->z);
             as<TerrainGetQuickHATFrame>(sp)->hitCopyZW = call.reg64(v0);
             const uint64_t hitPointXY2 = as<TerrainGetQuickHATFrame>(sp)->hitPointXY;
             f[1] = as<TerrainGetQuickHATFrame>(sp)->hitCopyZ;
@@ -1253,6 +1255,7 @@ TMB_ROUTINE(0x1f54b8, "terrainDrawGridSpaceGSLine__FP8_fvectorT0T0T0P15_terrainc
     {
         kMulVec = 0x1da1e8, kDrawGSLine = 0x1f4e50, kFromTurned = 0x1f54f4, kToTurned = 0x1f5538, kDrawn = 0x1f557c
     };
+    uint32_t terraincontext = call.reg(s0); // what s0 holds (a resume re-enters here)
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
     switch (call.from)
@@ -1272,6 +1275,7 @@ TMB_ROUTINE(0x1f54b8, "terrainDrawGridSpaceGSLine__FP8_fvectorT0T0T0P15_terrainc
     call.move(s1, a1);
     call.move(s3, a2);
     call.move(s0, t0);
+    terraincontext = call.reg(s0);
     call.move(a1, a0);
     call.move(a0, s0);
     call.move(s4, a3);
@@ -1280,7 +1284,7 @@ TMB_ROUTINE(0x1f54b8, "terrainDrawGridSpaceGSLine__FP8_fvectorT0T0T0P15_terrainc
         return;
 fromTurned:
     {
-        const uint32_t stack = call.sp(), context = call.reg(s0);
+        const uint32_t stack = call.sp(), context = terraincontext;
         f[5] = call.read<uint32_t>(context + 0xc);
         f[2] = call.read<uint32_t>(context + 0x1c);
         f[3] = call.read<uint32_t>(context + 0x2c);
@@ -1302,7 +1306,7 @@ fromTurned:
     }
 toTurned:
     {
-        const uint32_t stack = call.sp(), context = call.reg(s0);
+        const uint32_t stack = call.sp(), context = terraincontext;
         f[3] = call.read<uint32_t>(context + 0xc);
         f[4] = call.read<uint32_t>(context + 0x1c);
         f[5] = call.read<uint32_t>(context + 0x2c);
@@ -3104,6 +3108,7 @@ TMB_ROUTINE(0x1f6060, "terrainUpdateLinearAdaptiveWave__Fi", calls, none)
         kNewSine = 0x1f6188, kOldSine = 0x1f6198
     };
     constexpr uint32_t kWave = 0x3b0, kWaves = 11;
+    uint32_t terrainCellSaved = call.reg(s1); // what s1 holds (a resume re-enters here)
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
     const auto finish = [&] {
@@ -3219,6 +3224,7 @@ cell:
             call.leave(v0, v0Value2);
             call.leave(s0, height);
             call.leave(s1, terrainCell);
+            terrainCellSaved = call.reg(s1);
             call.leave(s3, s3Value);
         }
         if (call.callGuest(8, kSinf, kNewSine))
@@ -3252,7 +3258,7 @@ oldSine:
             const uint32_t v0Value3 = f[0];
             const uint32_t s0Value = call.reg(s0) + v0Value3;
             // type: s1 TerrainCell
-            as<TerrainCell>(call.reg(s1))->height = static_cast<uint16_t>(s0Value);
+            as<TerrainCell>(terrainCellSaved)->height = static_cast<uint16_t>(s0Value);
             call.leave(v0, v0Value3);
             call.leave(s0, s0Value);
         }
@@ -3309,6 +3315,7 @@ TMB_ROUTINE(0x1f6540, "terrainUpdate__Fv", calls, none)
         kGetInput = 0x1d8770, kRestoreGrid = 0x1f5798, kTable = 0x4f34f0,
         kLoop = 0x1f6568, kInput = 0x1f658c, kRestored = 0x1f659c
     };
+    uint32_t terrainWaveSaved = call.reg(s0); // what s0 holds (a resume re-enters here)
     // The table's targets (the types 0..5) with their updater and its return address.
     struct Update
     {
@@ -3350,6 +3357,7 @@ TMB_ROUTINE(0x1f6540, "terrainUpdate__Fv", calls, none)
                 const uint32_t active = as<TerrainWave>(terrainWave)->active;
                 call.leave(v1, active);
                 call.leave(s0, terrainWave);
+                terrainWaveSaved = call.reg(s0);
             }
             if (call.reg64(v1) == 0)
                 next = true;
@@ -3374,13 +3382,13 @@ TMB_ROUTINE(0x1f6540, "terrainUpdate__Fv", calls, none)
             else
             {
                 // type: s0 TerrainWave
-                call.leave(v1, as<TerrainWave>(call.reg(s0))->type);
+                call.leave(v1, as<TerrainWave>(terrainWaveSaved)->type);
                 from = kRestored + 4;
             }
         }
         if (from == kRestored)
         {
-            call.leave(v1, as<TerrainWave>(call.reg(s0))->type);
+            call.leave(v1, as<TerrainWave>(terrainWaveSaved)->type);
             from = kRestored + 4;
         }
         if (from == kRestored + 4)
@@ -3886,6 +3894,8 @@ TMB_ROUTINE(0x1f2140, "terrainCollision__FP8_fvectorT0P9_hdResult", calls, v0)
         kToIn = 0x1f224c, kClipped = 0x1f2268, kCast = 0x1f2280, kHitLoop = 0x1f22a8,
         kFar = 0x4fa7f8 // 1e8f (gp - 0x4678)
     };
+    uint32_t terrainNodeLimitsSaved = call.reg(s0); // what s0 holds (a resume re-enters here)
+    uint32_t hdResult = call.reg(s1); // what s1 holds (a resume re-enters here)
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
     const auto finish = [&]
@@ -3903,6 +3913,7 @@ TMB_ROUTINE(0x1f2140, "terrainCollision__FP8_fvectorT0P9_hdResult", calls, v0)
         call.move(fp, a0);
         call.move(s7, a1);
         call.move(s1, a2);
+        hdResult = call.reg(s1);
         if (none != 0)
         {
             call.leave(v0, 0);
@@ -3940,6 +3951,7 @@ TMB_ROUTINE(0x1f2140, "terrainCollision__FP8_fvectorT0P9_hdResult", calls, v0)
                 call.leave(a1, 0);
                 call.leave(a2, 0x40);
                 call.leave(s0, terrainNodeLimits);
+                terrainNodeLimitsSaved = call.reg(s0);
                 call.leave(s6, s6Value);
             }
             if (call.callGuest(8, kClear, kCleared))
@@ -3964,7 +3976,7 @@ TMB_ROUTINE(0x1f2140, "terrainCollision__FP8_fvectorT0P9_hdResult", calls, v0)
         }
         if (from == kToCopied)
         {
-            const uint32_t box = call.reg(s0), s = call.sp();
+            const uint32_t box = terrainNodeLimitsSaved, s = call.sp();
             // type: box TerrainNodeLimits
             f[5] = as<TerrainNodeLimits>(box)->maxZ;
             call.move(a0, fp);
@@ -4080,7 +4092,7 @@ TMB_ROUTINE(0x1f2140, "terrainCollision__FP8_fvectorT0P9_hdResult", calls, v0)
             call.leave(a3, 1);
             if (bozo::fcond(ctx))
             {
-                const uint32_t source = node + 0x20, result = call.reg(s1);
+                const uint32_t source = node + 0x20, result = hdResult;
                 call.leave(a0, source);
                 for (uint32_t o = 0; o < 0x40; o += 8)
                 {
@@ -4134,6 +4146,8 @@ TMB_ROUTINE(0x1efb98, "terrainGetHAT2__FP8_fvectorfP9_hdResultP14ColorUnionType"
         kReach = 0x4fa7e8, // 10000.0f (gp - 0x4688)
         kTen = 0x41200000
     };
+    uint32_t hdResult = call.reg(s0); // what s0 holds (a resume re-enters here)
+    uint32_t fVector = call.reg(s2); // what s2 holds (a resume re-enters here)
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
     const auto finish = [&]
@@ -4149,7 +4163,9 @@ TMB_ROUTINE(0x1efb98, "terrainGetHAT2__FP8_fvectorfP9_hdResultP14ColorUnionType"
         call.open64(0xd0, {{s2, 0x60}, {s0, 0x40}, {ra, 0xc0}, {s7, 0xb0}, {s6, 0xa0}, {s5, 0x90}, {s4, 0x80},
                            {s3, 0x70}, {s1, 0x50}});
         call.move(s2, a0);
+        fVector = call.reg(s2);
         call.move(s0, a1);
+        hdResult = call.reg(s0);
         if (none != 0)
         {
             call.leave(v0, 0);
@@ -4166,7 +4182,7 @@ TMB_ROUTINE(0x1efb98, "terrainGetHAT2__FP8_fvectorfP9_hdResultP14ColorUnionType"
             call.leave(s5, call.sp() + offsetof(TerrainGetHAT2Frame, upperXY));
             call.leave(s4, call.sp() + offsetof(TerrainGetHAT2Frame, gridLowerX));
             call.leave(s3, call.sp() + offsetof(TerrainGetHAT2Frame, gridUpperX));
-            call.leave64(a0, as<FVector>(call.reg(s2))->xy);
+            call.leave64(a0, as<FVector>(fVector)->xy);
             from = kNodeLoop;
         }
     }
@@ -4176,7 +4192,7 @@ TMB_ROUTINE(0x1efb98, "terrainGetHAT2__FP8_fvectorfP9_hdResultP14ColorUnionType"
         if (from == kNodeLoop)
         {
             call.leave(v1, 0x60);
-            call.leave64(v0, as<FVector>(call.reg(s2))->zw);
+            call.leave64(v0, as<FVector>(fVector)->zw);
             call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(s1), 0x60));
             {
                 as<TerrainGetHAT2Frame>(s)->lowerXY = call.reg64(a0);
@@ -4264,12 +4280,12 @@ TMB_ROUTINE(0x1efb98, "terrainGetHAT2__FP8_fvectorfP9_hdResultP14ColorUnionType"
             from = kTested;
         }
         // The result: its height over the ground and whether it is below.
-        const uint32_t result = call.reg(s0);
+        const uint32_t result = hdResult;
         call.move(s6, v0);
         if (call.reg64(s6) != 0)
         {
             // type: s2 FVector
-            f[0] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s2))->z);
+            f[0] = std::bit_cast<uint32_t>(as<FVector>(fVector)->z);
             f[1] = as<HdResult>(result)->pointZ;
             f[0] = bozo::fsub(ctx, f[0], f[1]);
             as<HdResult>(result)->depth = f[0];
@@ -4290,7 +4306,7 @@ TMB_ROUTINE(0x1efb98, "terrainGetHAT2__FP8_fvectorfP9_hdResultP14ColorUnionType"
             from = kNodeLoop - 1;
             break;
         }
-        call.leave64(a0, as<FVector>(call.reg(s2))->xy);
+        call.leave64(a0, as<FVector>(fVector)->xy);
         if (call.checkpoint(32, kNodeLoop))
             return;
         from = kNodeLoop;
@@ -4324,7 +4340,7 @@ TMB_ROUTINE(0x1efb98, "terrainGetHAT2__FP8_fvectorfP9_hdResultP14ColorUnionType"
                 f[12] = kTen;
                 call.leave(a2, sym::colorYELLOW);
                 call.move(a0, s0);
-                call.leave(a1, call.reg(s0) + 0x10);
+                call.leave(a1, hdResult + 0x10);
                 if (call.callGuest(8, kDrawNormal, kNormalDrawn))
                     return;
             }

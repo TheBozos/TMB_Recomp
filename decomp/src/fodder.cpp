@@ -127,6 +127,7 @@ TMB_ROUTINE(0x12adf0, "highwayFodderInit__7Vehicle", calls, none)
 {
     using namespace drs_fodder;
     constexpr uint32_t kInited = 0x12ae0c;
+    uint32_t self = call.reg(s0); // what s0 holds (a resume re-enters here)
     switch (call.from)
     {
     case 0:
@@ -136,6 +137,7 @@ TMB_ROUTINE(0x12adf0, "highwayFodderInit__7Vehicle", calls, none)
             as<Vehicle>(static_cast<uint32_t>(a0Value))->state = 3;
             call.leave(v0, 3);
             call.leave64(s0, a0Value);
+            self = call.reg(s0);
         }
         if (call.callGuest(8, kVehicleInit, kInited))
             return;
@@ -145,7 +147,7 @@ TMB_ROUTINE(0x12adf0, "highwayFodderInit__7Vehicle", calls, none)
     default:
         return;
     }
-    as<Vehicle>(call.reg(s0))->fullCollisionTest = 0;
+    as<Vehicle>(self)->fullCollisionTest = 0;
     call.close64(0x20, {{ra, 0x10}, {s0, 0}});
 }
 TMB_RESUMES(0x12adf0, 0x12ae0cu);
@@ -823,6 +825,7 @@ TMB_ROUTINE(0x12ba78, "fodderTakeHit__7VehicleP8_fvectorii", calls, none)
     };
     constexpr uint32_t kTwenty = 0x41a00000; // 20.0f (lui at)
     constexpr uint32_t kDamageSwitch = 0x2028, kLightSwitch = 0x202c;
+    uint32_t self = call.reg(s0); // what s0 holds (a resume re-enters here)
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
     const auto close = [&] { call.close64(0x30, {{ra, 0x20}, {s1, 0x10}, {s0, 0}}); };
@@ -857,7 +860,7 @@ TMB_ROUTINE(0x12ba78, "fodderTakeHit__7VehicleP8_fvectorii", calls, none)
     };
     // A blinker switch with a child (+8) asks for the on state (fodderGetBlinkerOnState).
     const auto blinkerOn = [&](uint32_t switchAt, uint32_t back) {
-        const uint32_t sw = call.read<uint32_t>(call.reg(s0) + switchAt);
+        const uint32_t sw = call.read<uint32_t>(self + switchAt);
         // type: sw hierswitch
         call.leave(v0, sw);
         if (sw == 0)
@@ -872,13 +875,13 @@ TMB_ROUTINE(0x12ba78, "fodderTakeHit__7VehicleP8_fvectorii", calls, none)
     // A blinker switch set to the on state (v0; also the damage switch's child, s1).
     const auto setOn = [&](uint32_t switchAt, uint32_t back) {
         call.move(s1, v0);
-        call.leave(a0, call.read<uint32_t>(call.reg(s0) + switchAt));
+        call.leave(a0, call.read<uint32_t>(self + switchAt));
         call.move(a1, s1);
         return call.callGuest(8, kHierSetSwitch, back);
     };
     // A blinker turned off (its turn signal (false)): kSkipped without a switch.
     const auto signalOff = [&](uint32_t switchAt, uint32_t signal, uint32_t back) {
-        const uint32_t sw = call.read<uint32_t>(call.reg(s0) + switchAt);
+        const uint32_t sw = call.read<uint32_t>(self + switchAt);
         // type: sw hierswitch
         call.leave(v0, sw);
         call.move(a0, s0);
@@ -888,7 +891,7 @@ TMB_ROUTINE(0x12ba78, "fodderTakeHit__7VehicleP8_fvectorii", calls, none)
         return call.callGuest(8, signal, back) ? kLeft : kCalled;
     };
     const auto switchOff = [&](uint32_t switchAt, uint32_t back) {
-        call.leave(a0, call.read<uint32_t>(call.reg(s0) + switchAt));
+        call.leave(a0, call.read<uint32_t>(self + switchAt));
         call.leave64(a1, 0);
         return call.callGuest(8, kHierSetSwitch, back);
     };
@@ -900,7 +903,8 @@ TMB_ROUTINE(0x12ba78, "fodderTakeHit__7VehicleP8_fvectorii", calls, none)
         {
             call.open64(0x30, {{s0, 0}, {ra, 0x20}, {s1, 0x10}});
             call.move(s0, a0);
-            const uint32_t fodder = as<Vehicle>(call.reg(s0))->state;
+            self = call.reg(s0);
+            const uint32_t fodder = as<Vehicle>(self)->state;
             call.leave(v0, fodder);
             if (fodder == 0)
                 return close();
@@ -910,7 +914,7 @@ TMB_ROUTINE(0x12ba78, "fodderTakeHit__7VehicleP8_fvectorii", calls, none)
         }
         case kAfterHit:
         {
-            const uint32_t vehicle = call.reg(s0);
+            const uint32_t vehicle = self;
             const uint32_t damage = as<Vehicle>(vehicle)->damageSwitch;
             call.leave(v0, damage);
             if (damage == 0)
@@ -1015,12 +1019,12 @@ TMB_ROUTINE(0x12ba78, "fodderTakeHit__7VehicleP8_fvectorii", calls, none)
                 return;
             [[fallthrough]];
         case kAfterRightOff:
-            call.leave(a0, call.reg(s0) + 0x2b20);
+            call.leave(a0, self + 0x2b20);
             if (call.callGuest(8, kStopFodderEngine, kEngineStopped))
                 return;
             [[fallthrough]];
         case kSetDamage:
-            call.leave(a0, call.read<uint32_t>(call.reg(s0) + kDamageSwitch));
+            call.leave(a0, call.read<uint32_t>(self + kDamageSwitch));
             call.move(a1, s1);
             if (call.callGuest(8, kHierSetSwitch, kDamageSet))
                 return;

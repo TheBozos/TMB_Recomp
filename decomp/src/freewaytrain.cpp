@@ -297,6 +297,7 @@ TMB_ROUTINE(0x12e390, "BlowUpCar__12FreewayTrainP9_hierheadifP8_fvector", calls,
     {
         kCarBlowUp = 0x12e8b0, kLoop = 0x12e3c0, kDone = 0x12e3dc
     };
+    uint32_t hierhead = call.reg(s3); // what s3 holds (a resume re-enters here)
     uint32_t *f = call.ctx->fu;
     bool resumed = call.from == kDone;
     if (call.from == 0)
@@ -304,6 +305,7 @@ TMB_ROUTINE(0x12e390, "BlowUpCar__12FreewayTrainP9_hierheadifP8_fvector", calls,
         call.open64(0x60, {{s3, 0x30}, {s2, 0x20}, {s1, 0x10}, {s0, 0}, {ra, 0x40}});
         as<FreewayTrainBlowUpCarFrame>(call.sp())->savedF20 = f[20];
         call.move(s3, a1);
+        hierhead = call.reg(s3);
         call.move(s2, a3);
         call.move(s1, a0);
         call.leave64(s0, 0);
@@ -315,7 +317,7 @@ TMB_ROUTINE(0x12e390, "BlowUpCar__12FreewayTrainP9_hierheadifP8_fvector", calls,
     {
         if (!resumed)
         {
-            call.leave(a1, call.read<uint32_t>(call.reg(s3) + 0x14));
+            call.leave(a1, call.read<uint32_t>(hierhead + 0x14));
             call.move(a0, s1);
             call.move(a3, s0);
             f[12] = f[20];

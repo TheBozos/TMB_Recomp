@@ -172,6 +172,7 @@ TMB_ROUTINE(0x1566f8, "playerInit__7Vehicle", calls, none)
     {
         kComboInit = 0x11c718, kGameGetStartPoint = 0x133ed8, kVehicleInit = 0x1a3ef8, kInputGetPlayerPad = 0x1d8658, kMathfCopyVector = 0x1daf88, kMathfCopyMatrix = 0x1daff8, kPadFound = 0x15671c, kVehicleReady = 0x156734, kComboReady = 0x1567d0, kPlaced = 0x1567e0, kVectorCopied = 0x1567ec, kMatrixCopied = 0x1567f8
     };
+    uint32_t self = call.reg(s1); // what s1 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
     const auto finish = [&] { call.close64(0x30, {{s1, 0x10}, {s0, 0}, {ra, 0x20}}); };
@@ -202,13 +203,14 @@ TMB_ROUTINE(0x1566f8, "playerInit__7Vehicle", calls, none)
         call.leave(a0, playerIndex);
         call.leave(s0, 1);
         call.leave64(s1, a0Value);
+        self = call.reg(s1);
     }
     if (call.callGuest(8, kInputGetPlayerPad, kPadFound)) return;
 padFound:
     {
-        const uint32_t controller = as<Vehicle>(call.reg(s1))->controller;
+        const uint32_t controller = as<Vehicle>(self)->controller;
         const uint64_t s1Value = call.reg64(s1);
-        as<Vehicle>(call.reg(s1))->swapSteering = 0;
+        as<Vehicle>(self)->swapSteering = 0;
         as<Combo>(controller)->inputPad = call.reg(v0);
         as<Combo>(controller)->padPort = call.reg(v0);
         call.leave(v1, controller);
@@ -228,7 +230,7 @@ vehicleReady:
     // type: v0 TheGame 0x1a8000
     if (call.reg64(a0) != call.reg64(s0))
     {
-        call.leave(a0, as<Vehicle>(call.reg(s1))->controller);
+        call.leave(a0, as<Vehicle>(self)->controller);
         goto combo;
     }
     {
@@ -260,36 +262,36 @@ vehicleReady:
     }
     if (call.reg64(v1) == 0)
     {
-        f[0] = as<Vehicle>(call.reg(s1))->maxHealth;
+        f[0] = as<Vehicle>(self)->maxHealth;
         goto scale125;
     }
-    call.leave(a0, as<Vehicle>(call.reg(s1))->controller);
+    call.leave(a0, as<Vehicle>(self)->controller);
     goto combo;
 level2:
     if (call.reg64(v1) == call.reg64(v0))
     {
-        f[0] = as<Vehicle>(call.reg(s1))->maxHealth;
+        f[0] = as<Vehicle>(self)->maxHealth;
         goto scale125;
     }
-    call.leave(a0, as<Vehicle>(call.reg(s1))->controller);
+    call.leave(a0, as<Vehicle>(self)->controller);
     goto combo;
 level1:
     call.leave(at, 0x3fc00000); // 1.5f
     f[1] = call.reg(at);
-    f[0] = as<Vehicle>(call.reg(s1))->maxHealth;
+    f[0] = as<Vehicle>(self)->maxHealth;
     goto scale;
 scale125:
     call.leave(at, 0x3fa00000); // 1.25f
     f[1] = call.reg(at);
 scale:
     f[0] = bozo::fmul(ctx, f[0], f[1]);
-    as<Vehicle>(call.reg(s1))->maxHealth = f[0];
+    as<Vehicle>(self)->maxHealth = f[0];
 noScale:
-    call.leave(a0, as<Vehicle>(call.reg(s1))->controller);
+    call.leave(a0, as<Vehicle>(self)->controller);
 combo:
-    f[0] = as<Vehicle>(call.reg(s1))->maxHealth;
+    f[0] = as<Vehicle>(self)->maxHealth;
     call.leave(a1, as<Combo>(call.reg(a0))->padPort);
-    as<Vehicle>(call.reg(s1))->health = f[0];
+    as<Vehicle>(self)->health = f[0];
     if (call.callGuest(8, kComboInit, kComboReady)) return;
 comboReady:
     call.leave(a0, sdata->game);
@@ -297,15 +299,15 @@ comboReady:
     call.leave(a2, 0xffffffff);
     if (call.callGuest(8, kGameGetStartPoint, kPlaced)) return;
 placed:
-    call.leave(a0, call.reg(s1) + 0x260);
-    call.leave(a1, call.reg(s1) + 0x1d0);
+    call.leave(a0, self + 0x260);
+    call.leave(a1, self + 0x1d0);
     if (call.callGuest(8, kMathfCopyVector, kVectorCopied)) return;
 vectorCopied:
-    call.leave(a0, call.reg(s1) + 0x50);
-    call.leave(a1, call.reg(s1) + 0xd0);
+    call.leave(a0, self + 0x50);
+    call.leave(a1, self + 0xd0);
     if (call.callGuest(8, kMathfCopyMatrix, kMatrixCopied)) return;
 matrixCopied:
-    as<Vehicle>(call.reg(s1))->flags478Byte1 = 0;
+    as<Vehicle>(self)->flags478Byte1 = 0;
     return finish();
 }
 TMB_RESUMES(0x1566f8, 0x15671cu, 0x156734u, 0x1567d0u, 0x1567e0u, 0x1567ecu, 0x1567f8u);
@@ -2200,6 +2202,7 @@ TMB_ROUTINE(0x157878, "playerCheckForTurboDoubleTap__7Vehicle", calls, none)
     {
         kPlayerTimeButtonPressed = 0x1577c8, kPlayerTimeButtonReleased = 0x157820, kInputGetInput = 0x1d8770, kInputGetAnalogButton = 0x1d8a00, kInputFixAnalogValue = 0x1d8da8, kAnalogRead = 0x15789c, kDigitalRead = 0x1578c4, kStickRead = 0x1578e0, kPressTimed = 0x15790c, kReleaseTimed = 0x157948
     };
+    uint32_t self = call.reg(s1); // what s1 holds (a resume re-enters here)
     const auto finish = [&] { call.close64(0x30, {{s1, 0x10}, {s0, 0}, {ra, 0x20}}); };
     switch (call.from)
     {
@@ -2227,17 +2230,18 @@ TMB_ROUTINE(0x157878, "playerCheckForTurboDoubleTap__7Vehicle", calls, none)
         call.leave(a0, 0x8000);
         call.leave(a1, padPort);
         call.leave64(s1, a0Value);
+        self = call.reg(s1);
     }
     if (call.callGuest(8, kInputGetAnalogButton, kAnalogRead)) return;
 analogRead:
     call.move(s0, v0);
     if (call.reg64(s0) == 0)
     {
-        call.leave(v0, as<Vehicle>(call.reg(s1))->controller);
+        call.leave(v0, as<Vehicle>(self)->controller);
         goto digital;
     }
     {
-        const uint32_t stickTapThreshold = as<Vehicle>(call.reg(s1))->stickTapThreshold;
+        const uint32_t stickTapThreshold = as<Vehicle>(self)->stickTapThreshold;
         const uint32_t v0Value = static_cast<int64_t>(call.reg64(s0)) < static_cast<int64_t>(wide(stickTapThreshold));
         call.leave(v0, v0Value);
     }
@@ -2253,11 +2257,11 @@ digitalRead:
 checkPressed:
     if (call.reg64(s0) != 0)
     {
-        call.leave(a3, as<Vehicle>(call.reg(s1))->controller);
+        call.leave(a3, as<Vehicle>(self)->controller);
         goto pressed;
     }
     {
-        const uint32_t controller2 = as<Vehicle>(call.reg(s1))->controller;
+        const uint32_t controller2 = as<Vehicle>(self)->controller;
         const uint32_t padPort2 = as<Combo>(controller2)->padPort;
         call.leave(v0, controller2);
         call.leave(a0, 1);
@@ -2269,7 +2273,7 @@ stickRead:
         const uint32_t v0Value2 = 0 - call.reg(v0);
         const uint32_t v0Value3 = static_cast<int64_t>(wide(v0Value2)) < 106;
         const uint64_t s0Value = wide(v0Value3) ^ 0x1ull;
-        const uint32_t controller3 = as<Vehicle>(call.reg(s1))->controller;
+        const uint32_t controller3 = as<Vehicle>(self)->controller;
         call.leave(v0, v0Value3);
         call.leave(a3, controller3);
         call.leave64(s0, s0Value);
@@ -2284,7 +2288,7 @@ pressed:
     call.leave(a3, call.reg(a3) + 0x7d8);
     if (call.callGuest(8, kPlayerTimeButtonPressed, kPressTimed)) return;
 pressTimed:
-    call.leave(a0, as<Vehicle>(call.reg(s1))->controller);
+    call.leave(a0, as<Vehicle>(self)->controller);
     goto result;
 released:
     call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(as<Combo>(call.reg(a3))->turboDoubleTapUsed)));
@@ -2293,10 +2297,10 @@ released:
         goto timeRelease;
     {
         as<Combo>(call.reg(a3))->turboDoubleTap = std::bit_cast<int8_t>(static_cast<uint8_t>(0));
-        const uint32_t combo = as<Vehicle>(call.reg(s1))->controller;
+        const uint32_t combo = as<Vehicle>(self)->controller;
         // type: combo Combo
         as<Combo>(combo)->turboDoubleTapUsed = 0;
-        const uint32_t controller4 = as<Vehicle>(call.reg(s1))->controller;
+        const uint32_t controller4 = as<Vehicle>(self)->controller;
         const uint32_t t0Value = controller4 + 0x7d9;
         call.leave(v0, combo);
         call.leave(a3, controller4);
@@ -2309,7 +2313,7 @@ timeRelease:
     call.leave(a3, call.reg(a3) + 0x7d8);
     if (call.callGuest(8, kPlayerTimeButtonReleased, kReleaseTimed)) return;
 releaseTimed:
-    call.leave(a0, as<Vehicle>(call.reg(s1))->controller);
+    call.leave(a0, as<Vehicle>(self)->controller);
 result:
     call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(std::bit_cast<uint8_t>(as<Combo>(call.reg(a0))->turboDoubleTap))));
     call.leave(v1, 0 < call.reg64(s0));
@@ -2341,6 +2345,7 @@ TMB_ROUTINE(0x157988, "playerCheckForXDoubleTap__7Vehicle", calls, none)
     {
         kPlayerTimeButtonPressed = 0x1577c8, kPlayerTimeButtonReleased = 0x157820, kInputGetInput = 0x1d8770, kRead = 0x1579ac, kPressTimed = 0x1579d0, kReleaseTimed = 0x157a10
     };
+    uint32_t self = call.reg(s0); // what s0 holds (a resume re-enters here)
     const auto finish = [&] { call.close64(0x30, {{s1, 0x10}, {s0, 0}, {ra, 0x20}}); };
     switch (call.from)
     {
@@ -2365,6 +2370,7 @@ TMB_ROUTINE(0x157988, "playerCheckForXDoubleTap__7Vehicle", calls, none)
         call.leave(a0, 0x4000);
         call.leave(a1, padPort);
         call.leave64(s0, a0Value);
+        self = call.reg(s0);
     }
     if (call.callGuest(8, kInputGetInput, kRead)) return;
 read:
@@ -2373,7 +2379,7 @@ read:
     if (call.reg64(s1) == 0)
         goto released;
     {
-        const uint32_t controller = as<Vehicle>(call.reg(s0))->controller;
+        const uint32_t controller = as<Vehicle>(self)->controller;
         const uint32_t t0Value = controller + 0x7df;
         const uint32_t a1Value = controller + 0x7c8;
         const uint32_t a2Value = controller + 0x7cc;
@@ -2385,11 +2391,11 @@ read:
     }
     if (call.callGuest(8, kPlayerTimeButtonPressed, kPressTimed)) return;
 pressTimed:
-    call.leave(a0, as<Vehicle>(call.reg(s0))->controller);
+    call.leave(a0, as<Vehicle>(self)->controller);
     goto result;
 released:
     {
-        const uint32_t combo2 = as<Vehicle>(call.reg(s0))->controller;
+        const uint32_t combo2 = as<Vehicle>(self)->controller;
         // type: combo2 Combo
         const uint64_t xDoubleTapUsed = static_cast<uint64_t>(static_cast<int8_t>(as<Combo>(combo2)->xDoubleTapUsed));
         const uint32_t t0Value2 = combo2 + 0x7df;
@@ -2401,10 +2407,10 @@ released:
         goto timeRelease;
     {
         as<Combo>(call.reg(a3))->xDoubleTap = std::bit_cast<int8_t>(static_cast<uint8_t>(0));
-        const uint32_t combo3 = as<Vehicle>(call.reg(s0))->controller;
+        const uint32_t combo3 = as<Vehicle>(self)->controller;
         // type: combo3 Combo
         as<Combo>(combo3)->xDoubleTapUsed = 0;
-        const uint32_t controller2 = as<Vehicle>(call.reg(s0))->controller;
+        const uint32_t controller2 = as<Vehicle>(self)->controller;
         const uint32_t t0Value3 = controller2 + 0x7df;
         call.leave(v0, combo3);
         call.leave(a3, controller2);
@@ -2417,7 +2423,7 @@ timeRelease:
     call.leave(a3, call.reg(a3) + 0x7de);
     if (call.callGuest(8, kPlayerTimeButtonReleased, kReleaseTimed)) return;
 releaseTimed:
-    call.leave(a0, as<Vehicle>(call.reg(s0))->controller);
+    call.leave(a0, as<Vehicle>(self)->controller);
 result:
     // type: a0 Combo
     call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(std::bit_cast<uint8_t>(as<Combo>(call.reg(a0))->xDoubleTap))));

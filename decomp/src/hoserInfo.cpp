@@ -165,6 +165,7 @@ TMB_ROUTINE(0x1d5c08, "hoserInfoInit__FP9HoserInfo", calls, none)
     {
         kMathfUnitMatrix = 0x1db098, kPrintf = 0x21d1c8, kPrinted = 0x1d5c40, kFirstMatrix = 0x1d5d08, kMatrixCleared = 0x1d5d30, kBookmark = 0x1d5d18
     };
+    uint32_t hoserInfo = call.reg(s0); // what s0 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
     const auto finish = [&] { call.close64(0x60, {{s0, 0}, {s4, 0x40}, {s3, 0x30}, {s2, 0x20}, {s1, 0x10}, {ra, 0x50}}); };
@@ -190,52 +191,53 @@ TMB_ROUTINE(0x1d5c08, "hoserInfoInit__FP9HoserInfo", calls, none)
         call.leave(a0, 0x4f2a30u);
         call.leave(a1, 0x1340);
         call.leave64(s0, a0Value);
+        hoserInfo = call.reg(s0);
         call.leave(s3, 0xffffffffu);
         call.leave(s4, s4Value);
     }
     if (call.callGuest(8, kPrintf, kPrinted)) return;
 printed:
     {
-        const uint32_t s2Value = call.reg(s0) + 0xf0;
+        const uint32_t s2Value = hoserInfo + 0xf0;
         f[2] = 0x41200000u;
         f[0] = 0x43480000u;
         f[1] = 0x40a00000u;
-        as<HoserInfo>(call.reg(s0))->settings[3] = 0x14u;
-        as<HoserInfo>(call.reg(s0))->settings[1] = 3u;
-        const uint32_t a0Value2 = call.reg(s0) + 0x90;
-        as<HoserInfo>(call.reg(s0))->settings[4] = 5u;
-        const uint32_t s1Value = call.reg(s0) + 0x60;
-        as<HoserInfo>(call.reg(s0))->settings[5] = f[0];
-        as<HoserInfo>(call.reg(s0))->settings[15] = f[2];
-        as<HoserInfo>(call.reg(s0))->settings[16] = f[1];
-        as<HoserInfo>(call.reg(s0))->settings[17] = 0xau;
-        as<HoserInfo>(call.reg(s0))->bookmarks[0].used = 1u;
-        as<HoserInfo>(call.reg(s0))->settings[2] = 1u;
-        as<HoserInfo>(call.reg(s0))->settings[6] = f[2];
-        as<HoserInfo>(call.reg(s0))->settings[8] = 1u;
-        as<HoserInfo>(call.reg(s0))->settings[9] = 1u;
-        as<HoserInfo>(call.reg(s0))->settings[10] = 1u;
-        as<HoserInfo>(call.reg(s0))->bookmarkCount = 1u;
-        as<HoserInfo>(call.reg(s0))->bookmarks[0].next = 0xffffffffu;
-        as<HoserInfo>(call.reg(s0))->settings[0] = 0;
-        as<HoserInfo>(call.reg(s0))->settings[7] = 0;
-        as<HoserInfo>(call.reg(s0))->settings[11] = 0;
-        as<HoserInfo>(call.reg(s0))->settings[12] = 0;
-        as<HoserInfo>(call.reg(s0))->settings[13] = 0;
-        as<HoserInfo>(call.reg(s0))->settings[14] = 0;
-        as<HoserInfo>(call.reg(s0))->currentBookmark = 0;
-        as<HoserInfo>(call.reg(s0))->vectorX = 0;
-        as<HoserInfo>(call.reg(s0))->vectorY = 0;
-        as<HoserInfo>(call.reg(s0))->vectorZ = 0;
-        as<HoserInfo>(call.reg(s0))->clearedWords[0] = 0;
-        as<HoserInfo>(call.reg(s0))->clearedWords[1] = 0;
-        as<HoserInfo>(call.reg(s0))->clearedWords[2] = 0;
-        as<HoserInfo>(call.reg(s0))->clearedWords[3] = 0;
-        as<HoserInfo>(call.reg(s0))->clearedWords[4] = 0;
-        as<HoserInfo>(call.reg(s0))->clearedWords[5] = 0;
-        as<HoserInfo>(call.reg(s0))->clearedWords[6] = 0;
-        as<HoserInfo>(call.reg(s0))->clearedWords[7] = 0;
-        as<HoserInfo>(call.reg(s0))->bookmarks[0].prev = 0xffffffffu;
+        as<HoserInfo>(hoserInfo)->settings[3] = 0x14u;
+        as<HoserInfo>(hoserInfo)->settings[1] = 3u;
+        const uint32_t a0Value2 = hoserInfo + 0x90;
+        as<HoserInfo>(hoserInfo)->settings[4] = 5u;
+        const uint32_t s1Value = hoserInfo + 0x60;
+        as<HoserInfo>(hoserInfo)->settings[5] = f[0];
+        as<HoserInfo>(hoserInfo)->settings[15] = f[2];
+        as<HoserInfo>(hoserInfo)->settings[16] = f[1];
+        as<HoserInfo>(hoserInfo)->settings[17] = 0xau;
+        as<HoserInfo>(hoserInfo)->bookmarks[0].used = 1u;
+        as<HoserInfo>(hoserInfo)->settings[2] = 1u;
+        as<HoserInfo>(hoserInfo)->settings[6] = f[2];
+        as<HoserInfo>(hoserInfo)->settings[8] = 1u;
+        as<HoserInfo>(hoserInfo)->settings[9] = 1u;
+        as<HoserInfo>(hoserInfo)->settings[10] = 1u;
+        as<HoserInfo>(hoserInfo)->bookmarkCount = 1u;
+        as<HoserInfo>(hoserInfo)->bookmarks[0].next = 0xffffffffu;
+        as<HoserInfo>(hoserInfo)->settings[0] = 0;
+        as<HoserInfo>(hoserInfo)->settings[7] = 0;
+        as<HoserInfo>(hoserInfo)->settings[11] = 0;
+        as<HoserInfo>(hoserInfo)->settings[12] = 0;
+        as<HoserInfo>(hoserInfo)->settings[13] = 0;
+        as<HoserInfo>(hoserInfo)->settings[14] = 0;
+        as<HoserInfo>(hoserInfo)->currentBookmark = 0;
+        as<HoserInfo>(hoserInfo)->vectorX = 0;
+        as<HoserInfo>(hoserInfo)->vectorY = 0;
+        as<HoserInfo>(hoserInfo)->vectorZ = 0;
+        as<HoserInfo>(hoserInfo)->clearedWords[0] = 0;
+        as<HoserInfo>(hoserInfo)->clearedWords[1] = 0;
+        as<HoserInfo>(hoserInfo)->clearedWords[2] = 0;
+        as<HoserInfo>(hoserInfo)->clearedWords[3] = 0;
+        as<HoserInfo>(hoserInfo)->clearedWords[4] = 0;
+        as<HoserInfo>(hoserInfo)->clearedWords[5] = 0;
+        as<HoserInfo>(hoserInfo)->clearedWords[6] = 0;
+        as<HoserInfo>(hoserInfo)->clearedWords[7] = 0;
+        as<HoserInfo>(hoserInfo)->bookmarks[0].prev = 0xffffffffu;
         call.leave(at, 0x40a00000);
         call.leave(v0, 1);
         call.leave(v1, 3);
@@ -248,9 +250,9 @@ printed:
     }
     if (call.callGuest(8, kMathfUnitMatrix, kFirstMatrix)) return;
 firstMatrix:
-    as<HoserInfo>(call.reg(s0))->bookmarks[0].positionX = 0;
-    as<HoserInfo>(call.reg(s0))->bookmarks[0].positionY = 0;
-    as<HoserInfo>(call.reg(s0))->bookmarks[0].positionZ = 0;
+    as<HoserInfo>(hoserInfo)->bookmarks[0].positionX = 0;
+    as<HoserInfo>(hoserInfo)->bookmarks[0].positionY = 0;
+    as<HoserInfo>(hoserInfo)->bookmarks[0].positionZ = 0;
 bookmark:
     // type: s1 HoserBookmark -0x80
     as<HoserBookmark>(call.reg(s1) + 0x80)->used = call.reg(s3);
@@ -295,6 +297,7 @@ TMB_ROUTINE(0x1d5db8, "hoserAddBookmark__FP9HoserInfoPA3_fP8_fvector", calls, no
     {
         kHoserFindFreeBookmark = 0x1d5d78, kMathfCopyVector = 0x1daf88, kMathfCopyMatrix = 0x1daff8, kFound = 0x1d5de0, kPositionCopied = 0x1d5e60, kMatrixCopied = 0x1d5e6c
     };
+    uint32_t hoserInfo = call.reg(s1); // what s1 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
     const auto finish = [&] { call.close64(0x50, {{s1, 0x10}, {s3, 0x30}, {s0, 0}, {s2, 0x20}, {ra, 0x40}}); };
@@ -313,6 +316,7 @@ TMB_ROUTINE(0x1d5db8, "hoserAddBookmark__FP9HoserInfoPA3_fP8_fvector", calls, no
     }
     call.open64(0x50, {{s1, 0x10}, {s3, 0x30}, {s0, 0}, {s2, 0x20}, {ra, 0x40}});
     call.move(s1, a0);
+    hoserInfo = call.reg(s1);
     call.move(s3, a1);
     call.move(s0, a2);
     if (call.callGuest(8, kHoserFindFreeBookmark, kFound)) return;
@@ -321,11 +325,11 @@ found:
     call.leave(t0, 0x60);
     if (static_cast<int64_t>(call.reg64(s2)) < 0)
         goto done;
-    call.leave(v0, as<HoserInfo>(call.reg(s1))->currentBookmark);
+    call.leave(v0, as<HoserInfo>(hoserInfo)->currentBookmark);
     call.leave(a0, 0xffffffff);
     call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(v0), call.reg(t0)));
     {
-        const uint32_t v0Value = call.reg(v1) + call.reg(s1);
+        const uint32_t v0Value = call.reg(v1) + hoserInfo;
         // type: v0Value HoserBookmark -0x80
         const uint32_t next = as<HoserBookmark>(v0Value + 0x80)->next;
         const uint32_t prev = as<HoserBookmark>(v0Value + 0x80)->prev;
@@ -338,25 +342,25 @@ found:
     if (call.reg64(a1) == call.reg64(a0))
         goto link;
     call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(a1), call.reg(t0)));
-    call.leave(v0, call.reg(v1) + call.reg(s1));
+    call.leave(v0, call.reg(v1) + hoserInfo);
     // type: v0 HoserBookmark -0x80
     as<HoserBookmark>(call.reg(v0) + 0x80)->prev = call.reg(s2);
 link:
-    call.leave(v1, as<HoserInfo>(call.reg(s1))->currentBookmark);
+    call.leave(v1, as<HoserInfo>(hoserInfo)->currentBookmark);
     call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(s2), call.reg(t0)));
     call.leave(a3, sdata->nextBookmark);
     call.move(a1, s0);
     call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(v1), call.reg(t0)));
     {
         const uint32_t s0Value = call.reg(v0) + 0x80;
-        const uint32_t v0Value2 = call.reg(s1) + call.reg(v0);
+        const uint32_t v0Value2 = hoserInfo + call.reg(v0);
         // type: v0Value2 HoserBookmark -0x80
-        const uint32_t s0Value2 = call.reg(s1) + s0Value;
-        const uint32_t v1Value = call.reg(a0) + call.reg(s1);
+        const uint32_t s0Value2 = hoserInfo + s0Value;
+        const uint32_t v1Value = call.reg(a0) + hoserInfo;
         // type: v1Value HoserBookmark -0x80
         as<HoserBookmark>(v1Value + 0x80)->next = call.reg(s2);
         const uint32_t a0Value = s0Value2 + 0x50;
-        const uint32_t currentBookmark = as<HoserInfo>(call.reg(s1))->currentBookmark;
+        const uint32_t currentBookmark = as<HoserInfo>(hoserInfo)->currentBookmark;
         as<HoserBookmark>(v0Value2 + 0x80)->used = 1u;
         as<HoserBookmark>(v0Value2 + 0x80)->prev = currentBookmark;
         as<HoserBookmark>(v0Value2 + 0x80)->next = call.reg(a3);
@@ -373,10 +377,10 @@ positionCopied:
     if (call.callGuest(8, kMathfCopyMatrix, kMatrixCopied)) return;
 matrixCopied:
     {
-        const uint32_t bookmarkCount = as<HoserInfo>(call.reg(s1))->bookmarkCount;
-        as<HoserInfo>(call.reg(s1))->currentBookmark = call.reg(s2);
+        const uint32_t bookmarkCount = as<HoserInfo>(hoserInfo)->bookmarkCount;
+        as<HoserInfo>(hoserInfo)->currentBookmark = call.reg(s2);
         const uint32_t v0Value3 = bookmarkCount + 1;
-        as<HoserInfo>(call.reg(s1))->bookmarkCount = v0Value3;
+        as<HoserInfo>(hoserInfo)->bookmarkCount = v0Value3;
     }
 done:
     call.move(v0, s2);
@@ -399,6 +403,7 @@ TMB_ROUTINE(0x1d5ea0, "hoserDeleteBookmark__FP9HoserInfo", calls, none)
     {
         kMathfUnitMatrix = 0x1db098, kCleared = 0x1d5f4c
     };
+    uint32_t hoserInfo = call.reg(s0); // what s0 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
     const auto finish = [&] { call.close64(0x30, {{s0, 0}, {ra, 0x20}, {s1, 0x10}}); };
@@ -418,13 +423,14 @@ TMB_ROUTINE(0x1d5ea0, "hoserDeleteBookmark__FP9HoserInfo", calls, none)
         call.leave(v0, currentBookmark);
         call.leave(a1, 0xffffffffu);
         call.leave64(s0, a0Value);
+        hoserInfo = call.reg(s0);
     }
     if (call.reg64(v0) == 0)
         goto done;
     call.leave(s1, 0x60);
     call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(v0), call.reg(s1)));
     {
-        const uint32_t v0Value = call.reg(v1) + call.reg(s0);
+        const uint32_t v0Value = call.reg(v1) + hoserInfo;
         // type: v0Value HoserBookmark -0x80
         const uint32_t prev = as<HoserBookmark>(v0Value + 0x80)->prev;
         const uint32_t next = as<HoserBookmark>(v0Value + 0x80)->next;
@@ -436,73 +442,73 @@ TMB_ROUTINE(0x1d5ea0, "hoserDeleteBookmark__FP9HoserInfo", calls, none)
     if (call.reg64(v0) == call.reg64(a1))
         goto linkNext;
     call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(v0), call.reg(s1)));
-    call.leave(v0, call.reg(a0) + call.reg(s0));
+    call.leave(v0, call.reg(a0) + hoserInfo);
     // type: v0 HoserBookmark -0x80
     as<HoserBookmark>(call.reg(v0) + 0x80)->prev = call.reg(v1);
 linkNext:
     call.leave(v0, sdata->prevBookmark);
     if (call.reg64(v0) == call.reg64(a1))
     {
-        call.leave(v0, as<HoserInfo>(call.reg(s0))->currentBookmark);
+        call.leave(v0, as<HoserInfo>(hoserInfo)->currentBookmark);
         goto clear;
     }
     call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(v0), call.reg(s1)));
     {
         const uint32_t nextBookmark = sdata->nextBookmark;
-        const uint32_t v1Value = call.reg(a0) + call.reg(s0);
+        const uint32_t v1Value = call.reg(a0) + hoserInfo;
         // type: v1Value HoserBookmark -0x80
         as<HoserBookmark>(v1Value + 0x80)->next = nextBookmark;
-        const uint32_t currentBookmark2 = as<HoserInfo>(call.reg(s0))->currentBookmark;
+        const uint32_t currentBookmark2 = as<HoserInfo>(hoserInfo)->currentBookmark;
         call.leave(v0, currentBookmark2);
         call.leave(v1, v1Value);
     }
 clear:
     call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(v0), call.reg(s1)));
     {
-        const uint32_t v0Value2 = call.reg(v1) + call.reg(s0);
+        const uint32_t v0Value2 = call.reg(v1) + hoserInfo;
         // type: v0Value2 HoserBookmark -0x80
         as<HoserBookmark>(v0Value2 + 0x80)->used = call.reg(a1);
-        const uint32_t currentBookmark3 = as<HoserInfo>(call.reg(s0))->currentBookmark;
+        const uint32_t currentBookmark3 = as<HoserInfo>(hoserInfo)->currentBookmark;
         call.leave(v0, v0Value2);
         call.leave(v1, currentBookmark3);
     }
     call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(v1), call.reg(s1)));
     {
-        const uint32_t v1Value2 = call.reg(v0) + call.reg(s0);
+        const uint32_t v1Value2 = call.reg(v0) + hoserInfo;
         // type: v1Value2 HoserBookmark -0x80
         as<HoserBookmark>(v1Value2 + 0x80)->next = call.reg(a1);
-        const uint32_t currentBookmark4 = as<HoserInfo>(call.reg(s0))->currentBookmark;
+        const uint32_t currentBookmark4 = as<HoserInfo>(hoserInfo)->currentBookmark;
         call.leave(v0, currentBookmark4);
         call.leave(v1, v1Value2);
     }
     call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(v0), call.reg(s1)));
     {
-        const uint32_t v0Value3 = call.reg(v1) + call.reg(s0);
+        const uint32_t v0Value3 = call.reg(v1) + hoserInfo;
         // type: v0Value3 HoserBookmark -0x80
         as<HoserBookmark>(v0Value3 + 0x80)->prev = call.reg(a1);
-        const uint32_t currentBookmark5 = as<HoserInfo>(call.reg(s0))->currentBookmark;
+        const uint32_t currentBookmark5 = as<HoserInfo>(hoserInfo)->currentBookmark;
         call.leave(v0, v0Value3);
         call.leave(a0, currentBookmark5);
     }
     call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(a0), call.reg(s1)));
     {
-        const uint32_t a0Value2 = call.reg(v0) + call.reg(s0);
+        const uint32_t a0Value2 = call.reg(v0) + hoserInfo;
         const uint32_t a0Value3 = a0Value2 + 0x90;
         call.leave(a0, a0Value3);
     }
     if (call.callGuest(8, kMathfUnitMatrix, kCleared)) return;
 cleared:
-    call.leave(v1, as<HoserInfo>(call.reg(s0))->currentBookmark);
+    call.leave(v1, as<HoserInfo>(hoserInfo)->currentBookmark);
     call.leave(a1, 1);
-    call.leave(v0, as<HoserInfo>(call.reg(s0))->bookmarkCount);
+    call.leave(v0, as<HoserInfo>(hoserInfo)->bookmarkCount);
     call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(v1), call.reg(s1)));
     {
         const uint32_t v0Value4 = call.reg(v0) - 0x1;
-        const uint32_t v1Value3 = call.reg(a0) + call.reg(s0);
+        const uint32_t v1Value3 = call.reg(a0) + hoserInfo;
         // type: v1Value3 HoserBookmark -0x80
         const uint32_t prevBookmark = sdata->prevBookmark;
-        as<HoserInfo>(call.reg(s0))->bookmarkCount = v0Value4;
-        as<HoserInfo>(call.reg(s0))->currentBookmark = prevBookmark;
+        as<HoserInfo>(hoserInfo)->bookmarkCount = v0Value4;
+        as<HoserInfo>(hoserInfo)->currentBookmark = prevBookmark;
         as<HoserBookmark>(v1Value3 + 0x80)->positionZ = 0;
         as<HoserBookmark>(v1Value3 + 0x80)->positionX = 0;
         as<HoserBookmark>(v1Value3 + 0x80)->positionY = 0;
@@ -529,6 +535,7 @@ TMB_ROUTINE(0x1d5f98, "hoserDeleteAllBookmarks__FP9HoserInfo", calls, none)
     {
         kMathfUnitMatrix = 0x1db098, kFirstMatrix = 0x1d5ff8, kMatrixCleared = 0x1d6020, kBookmark = 0x1d6008
     };
+    uint32_t hoserInfo = call.reg(s0); // what s0 holds (a resume re-enters here)
     const auto finish = [&] { call.close64(0x60, {{s0, 0}, {s4, 0x40}, {s3, 0x30}, {s2, 0x20}, {s1, 0x10}, {ra, 0x50}}); };
     switch (call.from)
     {
@@ -562,6 +569,7 @@ TMB_ROUTINE(0x1d5f98, "hoserDeleteAllBookmarks__FP9HoserInfo", calls, none)
         call.leave(v1, 1);
         call.leave(a0, a0Value2);
         call.leave64(s0, a0Value);
+        hoserInfo = call.reg(s0);
         call.leave(s1, s1Value);
         call.leave(s2, s2Value);
         call.leave(s3, 0xffffffffu);
@@ -569,9 +577,9 @@ TMB_ROUTINE(0x1d5f98, "hoserDeleteAllBookmarks__FP9HoserInfo", calls, none)
     }
     if (call.callGuest(8, kMathfUnitMatrix, kFirstMatrix)) return;
 firstMatrix:
-    as<HoserInfo>(call.reg(s0))->bookmarks[0].positionX = 0;
-    as<HoserInfo>(call.reg(s0))->bookmarks[0].positionY = 0;
-    as<HoserInfo>(call.reg(s0))->bookmarks[0].positionZ = 0;
+    as<HoserInfo>(hoserInfo)->bookmarks[0].positionX = 0;
+    as<HoserInfo>(hoserInfo)->bookmarks[0].positionY = 0;
+    as<HoserInfo>(hoserInfo)->bookmarks[0].positionZ = 0;
 bookmark:
     // type: s1 HoserBookmark -0x80
     as<HoserBookmark>(call.reg(s1) + 0x80)->used = call.reg(s3);

@@ -201,6 +201,7 @@ TMB_ROUTINE(0x1eeff0, "tdColTriggerNode__FP21_hiercollisiontriggerP8_fvectorP9_t
         v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, s0 = 16, s1 = 17, ra = 31
     };
     constexpr uint32_t kPointTest = 0x2015c8, kTested = 0x1ef010, kOutside = 0x200;
+    uint32_t tdResultSaved = call.reg(s1); // what s1 holds (a resume re-enters here)
     if (call.from != kTested)
     {
         call.open64(0x30, {{s1, 0x10}, {s0, 0}, {ra, 0x20}});
@@ -211,6 +212,7 @@ TMB_ROUTINE(0x1eeff0, "tdColTriggerNode__FP21_hiercollisiontriggerP8_fvectorP9_t
             call.leave(a0, tree);
             call.leave64(s0, a0Value);
             call.leave64(s1, tdResult);
+            tdResultSaved = call.reg(s1);
         }
         if (call.callGuest(8, kPointTest, kTested)) // bspPointTest
             return;
@@ -222,7 +224,7 @@ TMB_ROUTINE(0x1eeff0, "tdColTriggerNode__FP21_hiercollisiontriggerP8_fvectorP9_t
     if (!outside)
     {
         const uint32_t trigger = call.reg(s0);
-        const uint32_t entry = (count << 3) + call.reg(s1);
+        const uint32_t entry = (count << 3) + tdResultSaved;
         call.leave(a1, count);
         call.leave(a2, entry);
         // type: entry TdResult
@@ -418,6 +420,8 @@ TMB_ROUTINE(0x1ef090, "tdAnimTransNode__FP14_animtransformPP9_hierhead", calls, 
     {
         kAnimationCheckDirty = 0x1be768, kAnimationClearDirty = 0x1be8c0, kInverseTransform1da1e8 = 0x1da1e8, kMathfMulMatrix = 0x1da318, kMathfAddVector = 0x1daef0, kMathfCopyVector = 0x1daf88, kMathfCopyMatrix = 0x1daff8, kMathfRotMatrixPRH = 0x1db370, kTdPush = 0x1eec38, kAfterAnimationCheckDirty = 0x1ef0d8, kAfterMathfRotMatrixPRH = 0x1ef218, kAfterMathfMulMatrix1 = 0x1ef248, kAfterMathfMulMatrix2 = 0x1ef258, kAfterMathfMulMatrix3 = 0x1ef270, kAfterMathfCopyMatrix1 = 0x1ef27c, kAfterMathfCopyMatrix2 = 0x1ef29c, kAfterMathfMulMatrix4 = 0x1ef2ac, kAfterMathfAddVector = 0x1ef2bc, kAfterAnimationClearDirty = 0x1ef2cc, kAfterMathfCopyVector = 0x1ef308, kAfterInverseTransform = 0x1ef318, kAfterTdPush = 0x1ef374
     };
+    uint32_t matrix4 = call.reg(s2); // what s2 holds (a resume re-enters here)
+    uint32_t hierHeadRef = call.reg(s4); // what s4 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
     const auto finish = [&] { call.close64(0xc0, {{s3, 0x90}, {s4, 0xa0}, {s1, 0x70}, {s0, 0x60}, {ra, 0xb0}, {s2, 0x80}}); };
@@ -469,6 +473,7 @@ TMB_ROUTINE(0x1ef090, "tdAnimTransNode__FP14_animtransformPP9_hierhead", calls, 
         call.leave64(s1, a0Value);
         call.leave(s3, 0x750000);
         call.leave64(s4, a1Value);
+        hierHeadRef = call.reg(s4);
     }
     if (call.reg64(v0) != 0)
         call.leave64(s0, call.reg64(v1));
@@ -515,6 +520,7 @@ checkWeight:
         call.leave(a0, a0Value2);
         call.leave(a1, animated);
         call.leave(s2, s2Value);
+        matrix4 = call.reg(s2);
     }
     if (call.reg64(a1) == 0)
         goto afterMathfAddVector;
@@ -651,7 +657,7 @@ afterMathfMulMatrix1:
     call.leave(a2, call.reg(s1) + 0x80);
     if (call.callGuest(8, kMathfMulMatrix, kAfterMathfMulMatrix2)) return;
 afterMathfMulMatrix2:
-    call.leave(a0, call.reg(s2) + 0x30);
+    call.leave(a0, matrix4 + 0x30);
     goto addOffset;
 firstOnly:
     call.leave(a1, call.reg(s1) + 0x40);
@@ -663,7 +669,7 @@ afterMathfMulMatrix3:
     call.move(a0, s2);
     if (call.callGuest(8, kMathfCopyMatrix, kAfterMathfCopyMatrix1)) return;
 afterMathfCopyMatrix1:
-    call.leave(a0, call.reg(s2) + 0x30);
+    call.leave(a0, matrix4 + 0x30);
     goto addOffset;
 checkSecond:
     call.leave64(v0, call.reg64(v1) & call.reg64(v0));
@@ -679,7 +685,7 @@ afterMathfCopyMatrix2:
     call.leave(a2, call.reg(s1) + 0x80);
     if (call.callGuest(8, kMathfMulMatrix, kAfterMathfMulMatrix4)) return;
 afterMathfMulMatrix4:
-    call.leave(a0, call.reg(s2) + 0x30);
+    call.leave(a0, matrix4 + 0x30);
 addOffset:
     call.leave(a2, call.reg(s1) + 0x30);
     call.move(a1, a0);
@@ -696,7 +702,7 @@ afterMathfAddVector:
     if (call.callGuest(8, kAnimationClearDirty, kAfterAnimationClearDirty)) return;
 afterAnimationClearDirty:
     // type: s2 Matrix4
-    f[0] = std::bit_cast<uint32_t>(as<Matrix4>(call.reg(s2))->m30);
+    f[0] = std::bit_cast<uint32_t>(as<Matrix4>(matrix4)->m30);
     call.move(a0, sp);
     f[1] = call.read<uint32_t>(call.reg(s3) - 0x7b40);
     call.move(a1, s0);
@@ -704,10 +710,10 @@ afterAnimationClearDirty:
     f[1] = bozo::fsub(ctx, f[1], f[0]);
     f[3] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s0))->z);
     call.write<uint32_t>(call.reg(s3) - 0x7b40, f[1]);
-    f[0] = std::bit_cast<uint32_t>(as<Matrix4>(call.reg(s2))->m31);
+    f[0] = std::bit_cast<uint32_t>(as<Matrix4>(matrix4)->m31);
     f[2] = bozo::fsub(ctx, f[2], f[0]);
     as<FVector>(call.reg(s0))->y = std::bit_cast<float>(static_cast<uint32_t>(f[2]));
-    f[0] = std::bit_cast<uint32_t>(as<Matrix4>(call.reg(s2))->m32);
+    f[0] = std::bit_cast<uint32_t>(as<Matrix4>(matrix4)->m32);
     f[3] = bozo::fsub(ctx, f[3], f[0]);
     as<FVector>(call.reg(s0))->z = std::bit_cast<float>(static_cast<uint32_t>(f[3]));
     if (call.callGuest(8, kMathfCopyVector, kAfterMathfCopyVector)) return;
@@ -747,7 +753,7 @@ pushChildren:
         const uint32_t childCount = as<animtransform>(call.reg(s1))->childCount;
         const uint32_t a2Value = childCount - 0x1;
         // type: s4 HierHeadRef
-        as<HierHeadRef>(call.reg(s4))->head = call.reg(v0);
+        as<HierHeadRef>(hierHeadRef)->head = call.reg(v0);
         call.leave(v1, childCount);
         call.leave(a2, a2Value);
     }

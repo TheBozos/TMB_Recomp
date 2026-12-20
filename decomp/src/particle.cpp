@@ -439,6 +439,7 @@ TMB_ROUTINE(0x1df890, "utilGenerateRandomNormalizedVector__FP8_fvectorf", calls,
         int reg;
         uint32_t offset;
     } kFloats[] = {{20, 0x30}, {23, 0x48}, {22, 0x40}, {21, 0x38}};
+    uint32_t fvector = call.reg(s0); // what s0 holds (a resume re-enters here)
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
     switch (call.from)
@@ -447,6 +448,7 @@ TMB_ROUTINE(0x1df890, "utilGenerateRandomNormalizedVector__FP8_fvectorf", calls,
         call.open64(kFrame, {{s0, 0}, {s1, 0x10}, {ra, 0x20}});
         call.leave(a1, kMultiplier);
         call.move(s0, a0);
+        fvector = call.reg(s0);
         for (const auto &k : kFloats)
             call.write<uint32_t>(call.sp() + k.offset, f[k.reg]);
         call.leave64(a0, sdata->seed);
@@ -530,12 +532,12 @@ second:
 sine:
     f[0] = bozo::fmul(ctx, f[0], f[21]);
     f[12] = f[20];
-    as<FVector>(call.reg(s0))->x = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
+    as<FVector>(fvector)->x = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
     if (call.callGuest(8, kCosf, kCosine))
         return;
 cosine:
     {
-        const uint32_t out = call.reg(s0);
+        const uint32_t out = fvector;
         f[0] = bozo::fmul(ctx, f[0], f[21]);
         as<FVector>(out)->w = std::bit_cast<float>(static_cast<uint32_t>(f[23]));
         as<FVector>(out)->z = std::bit_cast<float>(static_cast<uint32_t>(f[22]));
@@ -821,6 +823,8 @@ TMB_ROUTINE(0x1e1d00, "kitePacketBuild__FP13_ParticleType", calls, none)
         at = 1, v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, s0 = 16, s1 = 17, ra = 31
     };
     constexpr uint32_t kLoadMatrix = 0x1e0908, kLoaded = 0x1e1d2c, kOne = 0x3f800000;
+    uint32_t fxSaved = call.reg(s0); // what s0 holds (a resume re-enters here)
+    uint32_t texListSaved = call.reg(s1); // what s1 holds (a resume re-enters here)
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
     if (call.from != kLoaded)
@@ -835,13 +839,15 @@ TMB_ROUTINE(0x1e1d00, "kitePacketBuild__FP13_ParticleType", calls, none)
             call.leave(a2, 0);
             call.leave(a3, 1);
             call.leave64(s0, fx);
+            fxSaved = call.reg(s0);
             call.leave(s1, texList);
+            texListSaved = call.reg(s1);
         }
         if (call.callGuest(8, kLoadMatrix, kLoaded))
             return;
     }
     {
-        const uint32_t type = call.reg(s0), header = call.reg(s1);
+        const uint32_t type = fxSaved, header = texListSaved;
         // type: header Fx
         // type: type Fx
         const uint32_t matrixBit = call.reg64(v0) != 0 ? 0x8000 : 0;

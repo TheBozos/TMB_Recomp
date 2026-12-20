@@ -730,6 +730,7 @@ TMB_ROUTINE(0x1be2e0, "animationSetSpeed__FR11_animHandlef", calls, none)
         int reg;
         uint32_t offset;
     } kFloats[] = {{22, 0x30}, {21, 0x28}, {20, 0x20}};
+    uint32_t animHandle = call.reg(s0); // what s0 holds (a resume re-enters here)
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
     switch (call.from)
@@ -737,10 +738,11 @@ TMB_ROUTINE(0x1be2e0, "animationSetSpeed__FR11_animHandlef", calls, none)
     case 0:
         call.open64(0x40, {{s0, 0}, {ra, 0x10}});
         call.move(s0, a0);
+        animHandle = call.reg(s0);
         for (const auto &k : kFloats)
             call.write<uint32_t>(call.sp() + k.offset, f[k.reg]);
         f[21] = f[12];
-        call.leave(v0, as<AnimHandle>(call.reg(s0))->charInstance);
+        call.leave(v0, as<AnimHandle>(animHandle)->charInstance);
         f[22] = f[21] & 0x7fffffffu;
         if (call.reg64(v0) == 0)
             goto done;
@@ -754,7 +756,7 @@ TMB_ROUTINE(0x1be2e0, "animationSetSpeed__FR11_animHandlef", calls, none)
         [[fallthrough]];
     case kCounted:
     {
-        const uint32_t anim = as<AnimHandle>(call.reg(s0))->animation;
+        const uint32_t anim = as<AnimHandle>(animHandle)->animation;
         {
             const uint64_t v0Value = call.reg64(v0);
             const uint32_t running = as<animControlNode>(anim)->running;
@@ -859,6 +861,7 @@ TMB_ROUTINE(0x1be128, "animationGetCurrentPercent__FR11_animHandle", calls, f0)
         at = 1, v0 = 2, v1 = 3, a0 = 4, s0 = 16, ra = 31
     };
     constexpr uint32_t kGetCurrentTime = 0x1bdd58, kTimed = 0x1be16c, kMinusOne = 0xbf800000;
+    uint32_t animation2Saved = call.reg(s0); // what s0 holds (a resume re-enters here)
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
     switch (call.from)
@@ -887,6 +890,7 @@ TMB_ROUTINE(0x1be128, "animationGetCurrentPercent__FR11_animHandle", calls, f0)
             call.leave(v0, animTable);
             call.leave(v1, v1Value);
             call.leave(s0, animation2);
+            animation2Saved = call.reg(s0);
         }
         if (call.callGuest(8, kGetCurrentTime, kTimed))
             return;
@@ -894,7 +898,7 @@ TMB_ROUTINE(0x1be128, "animationGetCurrentPercent__FR11_animHandle", calls, f0)
     }
     case kTimed:
         // type: s0 animation
-        f[1] = std::bit_cast<uint32_t>(as<animation>(call.reg(s0))->startTime);
+        f[1] = std::bit_cast<uint32_t>(as<animation>(animation2Saved)->startTime);
         f[0] = bozo::fsub(ctx, f[0], f[1]);
         f[0] = bozo::fdiv(ctx, f[0], f[20]);
         break;
@@ -1204,6 +1208,7 @@ TMB_ROUTINE(0x1be190, "animationPause__FR11_animHandle", calls, none)
     {
         kFieldCount = 0x1f6a48, kPlayTime = 0x1bdde8, kCounted = 0x1be1c8, kTimed = 0x1be1e4
     };
+    uint32_t animHandle = call.reg(s1); // what s1 holds (a resume re-enters here)
     switch (call.from)
     {
     case 0:
@@ -1213,11 +1218,12 @@ TMB_ROUTINE(0x1be190, "animationPause__FR11_animHandle", calls, none)
             const uint32_t charInstance = as<AnimHandle>(static_cast<uint32_t>(a0Value))->charInstance;
             call.leave(v0, charInstance);
             call.leave64(s1, a0Value);
+            animHandle = call.reg(s1);
         }
         if (call.reg64(v0) == 0)
             break;
         {
-            const uint32_t animation = as<AnimHandle>(call.reg(s1))->animation;
+            const uint32_t animation = as<AnimHandle>(animHandle)->animation;
             const uint32_t running = as<animControlNode>(animation)->running;
             call.leave(v0, animation);
             call.leave(v1, running);
@@ -1229,7 +1235,7 @@ TMB_ROUTINE(0x1be190, "animationPause__FR11_animHandle", calls, none)
         [[fallthrough]];
     case kCounted:
         {
-            const uint32_t animation2 = as<AnimHandle>(call.reg(s1))->animation;
+            const uint32_t animation2 = as<AnimHandle>(animHandle)->animation;
             const uint64_t v0Value = call.reg64(v0);
             const uint64_t s1Value = call.reg64(s1);
             const uint32_t startField = static_cast<uint32_t>(v0Value) - as<animControlNode>(animation2)->startField;
@@ -1244,7 +1250,7 @@ TMB_ROUTINE(0x1be190, "animationPause__FR11_animHandle", calls, none)
         [[fallthrough]];
     case kTimed:
     {
-        const uint32_t anim = as<AnimHandle>(call.reg(s1))->animation;
+        const uint32_t anim = as<AnimHandle>(animHandle)->animation;
         call.leave(v0, anim);
         call.leave(v1, as<animControlNode>(anim)->startField);
         as<animControlNode>(anim)->playTime = std::bit_cast<float>(static_cast<uint32_t>(call.ctx->fu[0]));

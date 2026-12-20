@@ -552,6 +552,7 @@ TMB_ROUTINE(0x13d4d8, "InitBeforeDbLoad__3Hudi", calls, none)
         kView = 0x13d50c, kCentred = 0x13d51c, kSlot = 0x13d570, kRadar = 0x13d600, kWeapon = 0x13d630
     };
     constexpr int32_t kSlots = 100;
+    uint32_t self = call.reg(s0); // what s0 holds (a resume re-enters here)
     // A run of four words cleared from the last down (a1 the count left, v0 the word).
     const auto clearDown = [&](uint32_t label) {
         for (;;)
@@ -576,7 +577,8 @@ TMB_ROUTINE(0x13d4d8, "InitBeforeDbLoad__3Hudi", calls, none)
         call.leave(v1, 0x68);
         call.leave(v0, 0x2f);
         call.move(s0, a0);
-        const uint32_t hud = call.reg(s0);
+        self = call.reg(s0);
+        const uint32_t hud = self;
         as<Hud>(hud)->vehicle = 0;
         as<Hud>(hud)->weapon4BlinkOn = 0;
         as<Hud>(hud)->weapon4BlinkCounter = 0;
@@ -596,7 +598,7 @@ TMB_ROUTINE(0x13d4d8, "InitBeforeDbLoad__3Hudi", calls, none)
         [[fallthrough]];
     case kCentred:
     {
-        const uint32_t hud = call.reg(s0);
+        const uint32_t hud = self;
         call.leave(v0, 0xff);
         as<Hud>(hud)->chargeUpRed = 0;
         as<Hud>(hud)->healthBarGreen = 0xff;
@@ -664,7 +666,7 @@ TMB_ROUTINE(0x13d4d8, "InitBeforeDbLoad__3Hudi", calls, none)
             if (call.checkpoint(32, kSlot))
                 return;
         }
-        const uint32_t hud = call.reg(s0);
+        const uint32_t hud = self;
         call.leave(v1, 10);
         as<Hud>(hud)->queuedMessagePriority = 10;
         as<Hud>(hud)->spectreLockOnCs = 0;
@@ -951,6 +953,7 @@ TMB_ROUTINE(0x13d660, "InitAfterDbLoad__3Hud", calls, none)
         kAfterAnimationPause = 0x13d894, kAfterAnimationSetToFrame = 0x13d8a0, kAfterCsCreate3 = 0x13d8a8,
         kAfterHierCsAddToCsList3 = 0x13d8b8, kAfterHierSetCsEpNode3 = 0x13d8d0
     };
+    uint32_t self = call.reg(s2); // what s2 holds (a resume re-enters here)
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
     switch (call.from)
@@ -997,6 +1000,7 @@ TMB_ROUTINE(0x13d660, "InitAfterDbLoad__3Hud", calls, none)
         call.leave(v1, numPlayers);
         call.leave(a0, 1);
         call.leave64(s2, a0Value);
+        self = call.reg(s2);
     }
     if (call.reg64(v1) == call.reg64(a0))
         goto L_13d6a4;
@@ -1037,18 +1041,18 @@ L_13d6c8:
         f[7] = call.read<uint32_t>(0x4f81c0); // 0.76f
         f[8] = 0x40600000u;
         f[9] = call.read<uint32_t>(0x4f81c4); // -1.1799f
-        as<Hud>(call.reg(s2))->radarOffsetX = f[11];
-        as<Hud>(call.reg(s2))->radarOffsetY = f[10];
-        as<Hud>(call.reg(s2))->radarOffsetZ = f[0];
-        as<Hud>(call.reg(s2))->weaponOffsetX = f[1];
-        as<Hud>(call.reg(s2))->weaponOffsetY = f[2];
-        as<Hud>(call.reg(s2))->weaponOffsetZ = f[3];
-        as<Hud>(call.reg(s2))->radarOffsetSplitX = f[4];
-        as<Hud>(call.reg(s2))->radarOffsetSplitY = f[5];
-        as<Hud>(call.reg(s2))->radarOffsetSplitZ = f[6];
-        as<Hud>(call.reg(s2))->weaponOffsetSplitX = f[7];
-        as<Hud>(call.reg(s2))->weaponOffsetSplitY = f[8];
-        as<Hud>(call.reg(s2))->weaponOffsetSplitZ = f[9];
+        as<Hud>(self)->radarOffsetX = f[11];
+        as<Hud>(self)->radarOffsetY = f[10];
+        as<Hud>(self)->radarOffsetZ = f[0];
+        as<Hud>(self)->weaponOffsetX = f[1];
+        as<Hud>(self)->weaponOffsetY = f[2];
+        as<Hud>(self)->weaponOffsetZ = f[3];
+        as<Hud>(self)->radarOffsetSplitX = f[4];
+        as<Hud>(self)->radarOffsetSplitY = f[5];
+        as<Hud>(self)->radarOffsetSplitZ = f[6];
+        as<Hud>(self)->weaponOffsetSplitX = f[7];
+        as<Hud>(self)->weaponOffsetSplitY = f[8];
+        as<Hud>(self)->weaponOffsetSplitZ = f[9];
         call.leave(at, 0x40600000);
         call.leave(v0, 0x26);
         call.leave(v1, 0x5a);
@@ -1063,28 +1067,28 @@ L_13d744:
     f[2] = call.read<uint32_t>(0x4f81d8); // 5.989817f
     f[3] = call.read<uint32_t>(0x4f81dc); // -0.54f
 L_13d760:
-    as<Hud>(call.reg(s2))->radarOffsetX = f[5];
-    as<Hud>(call.reg(s2))->radarOffsetY = f[4];
-    as<Hud>(call.reg(s2))->radarOffsetZ = f[0];
-    as<Hud>(call.reg(s2))->weaponOffsetX = f[1];
-    as<Hud>(call.reg(s2))->weaponOffsetY = f[2];
-    as<Hud>(call.reg(s2))->weaponOffsetZ = f[3];
+    as<Hud>(self)->radarOffsetX = f[5];
+    as<Hud>(self)->radarOffsetY = f[4];
+    as<Hud>(self)->radarOffsetZ = f[0];
+    as<Hud>(self)->weaponOffsetX = f[1];
+    as<Hud>(self)->weaponOffsetY = f[2];
+    as<Hud>(self)->weaponOffsetZ = f[3];
 L_13d778:
     {
-        as<Hud>(call.reg(s2))->radarWidth = call.reg(v1);
-        as<Hud>(call.reg(s2))->radarHeight = call.reg(v0);
+        as<Hud>(self)->radarWidth = call.reg(v1);
+        as<Hud>(self)->radarHeight = call.reg(v0);
         const uint32_t game = sdata->game;
-        const uint32_t playerIndex = as<Hud>(call.reg(s2))->playerIndex;
+        const uint32_t playerIndex = as<Hud>(self)->playerIndex;
         const uint64_t v0Value2 = 0x1b0000ull | 0x3dd4ull;
         const uint32_t v0Value3 = game + static_cast<uint32_t>(v0Value2);
         const uint32_t v1Value2 = playerIndex << 2;
-        as<Hud>(call.reg(s2))->livesDialTarget = 0;
+        as<Hud>(self)->livesDialTarget = 0;
         const uint32_t v0Value4 = v0Value3 + v1Value2;
-        as<Hud>(call.reg(s2))->livesDialAngle = 0;
+        as<Hud>(self)->livesDialAngle = 0;
         // type: v0Value4 TheGame 0x1b3dd4
         const uint32_t viewVehicle = element<&TheGame::viewVehicle>(v0Value4);
-        const uint32_t a3Value = call.reg(s2) + 0x7e4;
-        as<Hud>(call.reg(s2))->lastLives = 0;
+        const uint32_t a3Value = self + 0x7e4;
+        as<Hud>(self)->lastLives = 0;
         call.leave(v0, v0Value4);
         call.leave(v1, viewVehicle);
         call.leave(a0, 0x2d00);
@@ -1094,14 +1098,14 @@ L_13d778:
     }
     call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(v1), call.reg(a0)));
     {
-        as<Hud>(call.reg(s2))->lastEnemiesLeft = 0;
-        as<Hud>(call.reg(s2))->enemiesDialTarget = 0;
-        as<Hud>(call.reg(s2))->enemiesDialAngle = 0;
-        as<Hud>(call.reg(s2))->enemiesTensDialTarget = 0;
+        as<Hud>(self)->lastEnemiesLeft = 0;
+        as<Hud>(self)->enemiesDialTarget = 0;
+        as<Hud>(self)->enemiesDialAngle = 0;
+        as<Hud>(self)->enemiesTensDialTarget = 0;
         const uint32_t v1Value3 = call.reg(v0) + call.reg(a1);
-        as<Hud>(call.reg(s2))->enemiesTensDialAngle = 0;
-        as<Hud>(call.reg(s2))->vehicle = v1Value3;
-        const uint32_t v0Value5 = call.reg(s2) + 0x7dc;
+        as<Hud>(self)->enemiesTensDialAngle = 0;
+        as<Hud>(self)->vehicle = v1Value3;
+        const uint32_t v0Value5 = self + 0x7dc;
         call.leave(v0, v0Value5);
         call.leave(v1, v1Value3);
     }
@@ -1125,18 +1129,18 @@ afterInitHudSound:
         return;
 afterCsCreate:
     call.leave64(s1, 0x8000ull);
-    as<Hud>(call.reg(s2))->specialAimCs = call.reg(v0);
+    as<Hud>(self)->specialAimCs = call.reg(v0);
     // type: v0 HierCsPool
     as<HierCsPool>(call.reg(v0))->drawMe = 0;
-    call.leave(a0, as<Hud>(call.reg(s2))->specialAimCs);
+    call.leave(a0, as<Hud>(self)->specialAimCs);
     if (call.callGuest(8, kHierCsAddToCsList, kAfterHierCsAddToCsList))
         return;
 afterHierCsAddToCsList:
     {
         const uint32_t game2 = sdata->game;
-        const uint32_t playerIndex2 = as<Hud>(call.reg(s2))->playerIndex;
+        const uint32_t playerIndex2 = as<Hud>(self)->playerIndex;
         const uint32_t v0Value6 = game2 + call.reg(s0);
-        const uint32_t specialAimCs = as<Hud>(call.reg(s2))->specialAimCs;
+        const uint32_t specialAimCs = as<Hud>(self)->specialAimCs;
         const uint32_t v0Value7 = v0Value6 + call.reg(s1);
         const uint32_t v1Value4 = playerIndex2 << 2;
         const uint32_t v0Value8 = v0Value7 + v1Value4;
@@ -1153,16 +1157,16 @@ afterHierSetCsEpNode:
     if (call.callGuest(8, kCsCreate, kAfterCsCreate2))
         return;
 afterCsCreate2:
-    as<Hud>(call.reg(s2))->specialMarkerCs = call.reg(v0);
+    as<Hud>(self)->specialMarkerCs = call.reg(v0);
     // type: v0 HierCsPool
     as<HierCsPool>(call.reg(v0))->drawMe = 0;
-    call.leave(a0, as<Hud>(call.reg(s2))->specialMarkerCs);
+    call.leave(a0, as<Hud>(self)->specialMarkerCs);
     if (call.callGuest(8, kHierCsAddToCsList, kAfterHierCsAddToCsList2))
         return;
 afterHierCsAddToCsList2:
     {
         const uint32_t game3 = sdata->game;
-        const uint32_t specialMarkerCs = as<Hud>(call.reg(s2))->specialMarkerCs;
+        const uint32_t specialMarkerCs = as<Hud>(self)->specialMarkerCs;
         const uint32_t v0Value9 = game3 + call.reg(s0);
         const uint32_t v0Value10 = v0Value9 + call.reg(s1);
         const uint32_t specialMarkerNode = fieldAt<&TheGame::specialMarkerNode>(v0Value10 + 0x2fd8);
@@ -1192,16 +1196,16 @@ afterAnimationSetToFrame:
     if (call.callGuest(8, kCsCreate, kAfterCsCreate3))
         return;
 afterCsCreate3:
-    as<Hud>(call.reg(s2))->spectreLockOnCs = call.reg(v0);
+    as<Hud>(self)->spectreLockOnCs = call.reg(v0);
     // type: v0 HierCsPool
     as<HierCsPool>(call.reg(v0))->drawMe = 0;
-    call.leave(a0, as<Hud>(call.reg(s2))->spectreLockOnCs);
+    call.leave(a0, as<Hud>(self)->spectreLockOnCs);
     if (call.callGuest(8, kHierCsAddToCsList, kAfterHierCsAddToCsList3))
         return;
 afterHierCsAddToCsList3:
     {
         const uint32_t game4 = sdata->game;
-        const uint32_t spectreLockOnCs = as<Hud>(call.reg(s2))->spectreLockOnCs;
+        const uint32_t spectreLockOnCs = as<Hud>(self)->spectreLockOnCs;
         const uint32_t v0Value11 = game4 + call.reg(s0);
         const uint32_t v0Value12 = v0Value11 + call.reg(s1);
         const uint32_t spectreLockOnNode = fieldAt<&TheGame::spectreLockOnNode>(v0Value12 + 0x3030);
@@ -1557,6 +1561,7 @@ TMB_ROUTINE(0x142918, "UpdateMessage__3Hud", calls, none)
         kAfterFontSetDefaultColor2 = 0x142b9c, kAfterFontSetDefaultSize = 0x142ba4, kAfterFontSetColor5 = 0x142bb8,
         kAfterFontSpritePrintCenteredXY3 = 0x142bec, kAfterFontSetDefaultColor3 = 0x142bf4
     };
+    uint32_t self = call.reg(s0); // what s0 holds (a resume re-enters here)
     switch (call.from)
     {
     case kAfterViewGetCurView:
@@ -1608,19 +1613,20 @@ TMB_ROUTINE(0x142918, "UpdateMessage__3Hud", calls, none)
         as<Hud>(static_cast<uint32_t>(a0Value))->messageTime = v0Value;
         call.leave(v0, v0Value);
         call.leave64(s0, a0Value);
+        self = call.reg(s0);
     }
     if (static_cast<int64_t>(call.reg64(v0)) > 0)
         goto L_142984;
-    call.leave(a0, as<Hud>(call.reg(s0))->queuedMessage);
-    as<Hud>(call.reg(s0))->messageTime = 0;
+    call.leave(a0, as<Hud>(self)->queuedMessage);
+    as<Hud>(self)->messageTime = 0;
     if (static_cast<int64_t>(call.reg64(a0)) <= 0)
         goto L_142984;
     {
-        const uint32_t queuedMessageArg = as<Hud>(call.reg(s0))->queuedMessageArg;
+        const uint32_t queuedMessageArg = as<Hud>(self)->queuedMessageArg;
         const uint32_t v0Value2 = call.reg(a0) - 0xa4;
         const uint32_t v0Value3 = wide(v0Value2) < 0x2ull;
-        as<Hud>(call.reg(s0))->message = call.reg(a0);
-        as<Hud>(call.reg(s0))->messageArg = queuedMessageArg;
+        as<Hud>(self)->message = call.reg(a0);
+        as<Hud>(self)->messageArg = queuedMessageArg;
         call.leave(v0, v0Value3);
         call.leave(v1, queuedMessageArg);
     }
@@ -1632,43 +1638,43 @@ L_142964:
     call.leave(v0, 0xb4);
 L_142968:
     {
-        as<Hud>(call.reg(s0))->messageTime = call.reg(v0);
-        const uint32_t queuedMessagePriority = as<Hud>(call.reg(s0))->queuedMessagePriority;
-        as<Hud>(call.reg(s0))->queuedMessagePriority = 0xau;
-        as<Hud>(call.reg(s0))->messagePriority = queuedMessagePriority;
-        as<Hud>(call.reg(s0))->queuedMessage = 0;
-        as<Hud>(call.reg(s0))->queuedMessageArg = 0;
+        as<Hud>(self)->messageTime = call.reg(v0);
+        const uint32_t queuedMessagePriority = as<Hud>(self)->queuedMessagePriority;
+        as<Hud>(self)->queuedMessagePriority = 0xau;
+        as<Hud>(self)->messagePriority = queuedMessagePriority;
+        as<Hud>(self)->queuedMessage = 0;
+        as<Hud>(self)->queuedMessageArg = 0;
         call.leave(v1, queuedMessagePriority);
     }
 L_142984:
-    call.leave(v0, as<Hud>(call.reg(s0))->messageArg);
+    call.leave(v0, as<Hud>(self)->messageArg);
     if (call.reg64(v0) == 0)
     {
-        call.leave(v0, as<Hud>(call.reg(s0))->messageTime);
+        call.leave(v0, as<Hud>(self)->messageTime);
         goto L_1429c4;
     }
     {
-        const uint32_t messageBlinkCounter = as<Hud>(call.reg(s0))->messageBlinkCounter;
+        const uint32_t messageBlinkCounter = as<Hud>(self)->messageBlinkCounter;
         const uint32_t v0Value4 = messageBlinkCounter + 0x1;
         const uint32_t v1Value = static_cast<int64_t>(wide(v0Value4)) < 16;
-        as<Hud>(call.reg(s0))->messageBlinkCounter = v0Value4;
+        as<Hud>(self)->messageBlinkCounter = v0Value4;
         call.leave(v0, v0Value4);
         call.leave(v1, v1Value);
     }
     if (call.reg64(v1) != 0)
         goto L_1429b4;
     {
-        const uint32_t messageBlinkOn = as<Hud>(call.reg(s0))->messageBlinkOn;
-        as<Hud>(call.reg(s0))->messageBlinkCounter = 0;
+        const uint32_t messageBlinkOn = as<Hud>(self)->messageBlinkOn;
+        as<Hud>(self)->messageBlinkCounter = 0;
         const uint64_t v0Value5 = wide(messageBlinkOn) ^ 0x1ull;
-        as<Hud>(call.reg(s0))->messageBlinkOn = static_cast<uint32_t>(v0Value5);
+        as<Hud>(self)->messageBlinkOn = static_cast<uint32_t>(v0Value5);
     }
 L_1429b4:
-    call.leave(v0, as<Hud>(call.reg(s0))->messageBlinkOn);
+    call.leave(v0, as<Hud>(self)->messageBlinkOn);
     call.leave64(ra, as<HudUpdateMessageFrame>(call.sp())->savedRa);
     if (call.reg64(v0) != 0)
         goto L_142bf8;
-    call.leave(v0, as<Hud>(call.reg(s0))->messageTime);
+    call.leave(v0, as<Hud>(self)->messageTime);
 L_1429c4:
     call.leave64(ra, as<HudUpdateMessageFrame>(call.sp())->savedRa);
     if (static_cast<int64_t>(call.reg64(v0)) <= 0)
@@ -1697,7 +1703,7 @@ afterViewGetScreenDisplay:
 afterFontSetColor:
     {
         const uint32_t viewWidth = as<HudUpdateMessageFrame>(call.sp())->viewWidth;
-        const uint32_t message = as<Hud>(call.reg(s0))->message;
+        const uint32_t message = as<Hud>(self)->message;
         const uint32_t a2Value = viewWidth >> 31;
         const uint32_t v0Value6 = message << 2;
         const uint32_t a1Value = viewWidth + a2Value;
@@ -1735,7 +1741,7 @@ L_142a64:
         return;
 afterFontSetColor2:
     {
-        const uint32_t message2 = as<Hud>(call.reg(s0))->message;
+        const uint32_t message2 = as<Hud>(self)->message;
         const uint32_t viewWidth2 = as<HudUpdateMessageFrame>(call.sp())->viewWidth;
         const uint32_t a2Value2 = message2 << 2;
         const uint32_t a2Value3 = a2Value2 + sym::messageBuf.address;
@@ -1762,7 +1768,7 @@ afterFontSetDefaultColor:
     goto L_142bf8;
 L_142abc:
     {
-        const uint32_t message3 = as<Hud>(call.reg(s0))->message;
+        const uint32_t message3 = as<Hud>(self)->message;
         const uint32_t v0Value9 = message3 - 0xcc;
         const uint32_t v0Value10 = wide(v0Value9) < 0x11ull;
         call.leave(v0, v0Value10);
@@ -1833,7 +1839,7 @@ afterFontSetSpacing:
     if (call.callGuest(8, kFontSetColor, kAfterFontSetColor3))
         return;
 afterFontSetColor3:
-    call.leave(a2, as<Hud>(call.reg(s0))->message);
+    call.leave(a2, as<Hud>(self)->message);
     goto L_142b64;
 L_142b50:
     call.leave(a1, 0x50);
@@ -1842,7 +1848,7 @@ L_142b50:
     if (call.callGuest(8, kFontSetColor, kAfterFontSetColor4))
         return;
 afterFontSetColor4:
-    call.leave(a2, as<Hud>(call.reg(s0))->message);
+    call.leave(a2, as<Hud>(self)->message);
 L_142b64:
     {
         const uint32_t viewWidth3 = as<HudUpdateMessageFrame>(call.sp())->viewWidth;
@@ -1879,7 +1885,7 @@ L_142bac:
         return;
 afterFontSetColor5:
     {
-        const uint32_t message4 = as<Hud>(call.reg(s0))->message;
+        const uint32_t message4 = as<Hud>(self)->message;
         const uint32_t viewWidth4 = as<HudUpdateMessageFrame>(call.sp())->viewWidth;
         const uint32_t a2Value6 = message4 << 2;
         const uint32_t a2Value7 = a2Value6 + sym::messageBuf.address;
@@ -4104,6 +4110,7 @@ TMB_ROUTINE(0x13b880, "updateCounters__3Hud", calls, none)
     {
         kMathfRotMatrixRPHNoTrans = 0x1db4c0, kDpadd = 0x217f58, kDpmul = 0x218018, kLitodp = 0x218590, kDptofp = 0x2187e8, kFptodp = 0x219b38, kNUpDouble = 0x13b91c, kNUpScaled = 0x13b92c, kNUpAngle = 0x13b934, kNDialJumped = 0x13b958, kNDownDouble = 0x13b9d0, kNDownScaled = 0x13b9e0, kNDownAngle = 0x13b9e8, kNStepDouble = 0x13ba0c, kNStepAdded = 0x13ba1c, kNStepAngle = 0x13ba24, kNDialStepped = 0x13ba44, kTensFixed = 0x13bb50, kTensUpDouble = 0x13bb80, kTensUpScaled = 0x13bb90, kTensUpAngle = 0x13bb98, kTensJumped = 0x13bbbc, kTensDownDouble = 0x13bbdc, kTensDownScaled = 0x13bbec, kTensDownAngle = 0x13bbf4, kTensStepDouble = 0x13bc18, kTensStepAdded = 0x13bc28, kTensStepAngle = 0x13bc30, kEightsFromTensDouble = 0x13bc78, kEightsFromTensScaled = 0x13bc88, kEightsFromTensAdded = 0x13bc98, kEightsFromTensAngle = 0x13bca0, kEightsUpDouble = 0x13bcc8, kEightsUpScaled = 0x13bcd8, kEightsUpAngle = 0x13bce0, kEightsJumped = 0x13bd0c, kEightsDownDouble = 0x13bd28, kEightsDownScaled = 0x13bd38, kEightsDownAngle = 0x13bd40, kEightsStepDouble = 0x13bd64, kEightsStepAdded = 0x13bd74, kEightsStepAngle = 0x13bd7c, kEightsStepped = 0x13bd9c, kEightsSecondDouble = 0x13bdbc, kEightsSecondAdded = 0x13bdcc, kEightsSecondAngle = 0x13bdd4, kFoursFromEightsDouble = 0x13be24, kFoursFromEightsScaled = 0x13be34, kFoursFromEightsAdded = 0x13be44, kFoursUpDouble = 0x13be60, kFoursUpScaled = 0x13be70, kFoursUpAngle = 0x13be78, kFoursJumped = 0x13be9c, kFoursDownDouble = 0x13beb8, kFoursDownScaled = 0x13bec8, kFoursDownAngle = 0x13bed0, kFoursStepDouble = 0x13bef4, kFoursStepAdded = 0x13bf04, kFoursStepAngle = 0x13bf0c, kDialStepped = 0x13bf2c, kOnesFromFoursDouble = 0x13bf6c, kOnesFromFoursScaled = 0x13bf7c, kOnesFromFoursAdded = 0x13bf8c, kOnesUpDouble = 0x13bfa4, kOnesUpScaled = 0x13bfb4, kOnesUpAngle = 0x13bfbc, kOnesJumped = 0x13bfe0, kOnesDownDouble = 0x13bff8, kOnesDownScaled = 0x13c008, kOnesDownAngle = 0x13c010, kOnesStepDouble = 0x13c034, kOnesStepAdded = 0x13c044, kOnesStepAngle = 0x13c04c, kOnesStepped = 0x13c06c, kCountEntries = 0x13bad8
     };
+    uint32_t self = call.reg(s0); // what s0 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
     const auto finish = [&] { call.close64(0x50, {{s2, 0x30}, {s0, 0x10}, {ra, 0x40}, {s1, 0x20}}); };
@@ -4268,6 +4275,7 @@ TMB_ROUTINE(0x13b880, "updateCounters__3Hud", calls, none)
         call.leave(a2, vehicle);
         call.leave(t0, shell);
         call.leave64(s0, a0Value);
+        self = call.reg(s0);
         call.leave(s2, 0);
     }
     if (call.reg64(v1) != call.reg64(v0))
@@ -4284,7 +4292,7 @@ nByVehicle:
     }
 compareN:
     {
-        const uint32_t lastLives = as<Hud>(call.reg(s0))->lastLives;
+        const uint32_t lastLives = as<Hud>(self)->lastLives;
         const uint32_t v0Value4 = static_cast<int64_t>(wide(lastLives)) < static_cast<int64_t>(call.reg64(v0));
         call.leave(v0, v0Value4);
         call.leave(t1, lastLives);
@@ -4338,12 +4346,12 @@ nUpScaled:
     if (call.callGuest(8, kDptofp, kNUpAngle)) return;
 nUpAngle:
     {
-        const uint32_t livesDial = as<Hud>(call.reg(s0))->livesDial;
+        const uint32_t livesDial = as<Hud>(self)->livesDial;
         const uint64_t a1Value2 = call.reg64(sp);
         as<HudUpdateCountersFrame>(call.sp())->rotX = f[0];
-        as<Hud>(call.reg(s0))->livesDialAngle = f[0];
+        as<Hud>(self)->livesDialAngle = f[0];
         const uint32_t a0Value4 = livesDial + 0x10;
-        as<Hud>(call.reg(s0))->livesDialTarget = f[0];
+        as<Hud>(self)->livesDialTarget = f[0];
         as<HudUpdateCountersFrame>(call.sp())->rotY = 0;
         as<HudUpdateCountersFrame>(call.sp())->rotZ = 0;
         call.leave(a0, a0Value4);
@@ -4351,7 +4359,7 @@ nUpAngle:
     }
     if (call.callGuest(8, kMathfRotMatrixRPHNoTrans, kNDialJumped)) return;
 nDialJumped:
-    f[12] = as<Hud>(call.reg(s0))->livesDialAngle;
+    f[12] = as<Hud>(self)->livesDialAngle;
     goto stepN;
 checkNDown:
     {
@@ -4427,11 +4435,11 @@ nDownScaled:
     call.move(a0, v0);
     if (call.callGuest(8, kDptofp, kNDownAngle)) return;
 nDownAngle:
-    as<Hud>(call.reg(s0))->livesDialTarget = f[0];
+    as<Hud>(self)->livesDialTarget = f[0];
 readNCurrent:
-    f[12] = as<Hud>(call.reg(s0))->livesDialAngle;
+    f[12] = as<Hud>(self)->livesDialAngle;
 stepN:
-    f[0] = as<Hud>(call.reg(s0))->livesDialTarget;
+    f[0] = as<Hud>(self)->livesDialTarget;
     bozo::fcompare(ctx, bozo::ps2f::lt(f[12], f[0]));
     call.leave(a2, sdata->shell);
     if (!bozo::fcond(ctx))
@@ -4451,10 +4459,10 @@ nStepAdded:
     if (call.callGuest(8, kDptofp, kNStepAngle)) return;
 nStepAngle:
     {
-        const uint32_t livesDial2 = as<Hud>(call.reg(s0))->livesDial;
+        const uint32_t livesDial2 = as<Hud>(self)->livesDial;
         const uint64_t a1Value5 = call.reg64(sp);
         as<HudUpdateCountersFrame>(call.sp())->rotX = f[0];
-        as<Hud>(call.reg(s0))->livesDialAngle = f[0];
+        as<Hud>(self)->livesDialAngle = f[0];
         const uint32_t a0Value6 = livesDial2 + 0x10;
         as<HudUpdateCountersFrame>(call.sp())->rotY = 0;
         as<HudUpdateCountersFrame>(call.sp())->rotZ = 0;
@@ -4467,7 +4475,7 @@ nDialStepped:
 keepN:
     {
         const uint64_t v0Value17 = 0x10000ull | 0x8000ull;
-        const uint32_t vehicle2 = as<Hud>(call.reg(s0))->vehicle;
+        const uint32_t vehicle2 = as<Hud>(self)->vehicle;
         const uint32_t a1Value6 = call.reg(a2) + static_cast<uint32_t>(v0Value17);
         const uint32_t gameMode5 = fieldAt<&ShellInfo::gameMode>(a1Value6 + 0x235c);
         const uint32_t playerIndex5 = as<Vehicle>(vehicle2)->playerIndex;
@@ -4490,7 +4498,7 @@ keepNByVehicle:
     }
 storeN:
     {
-        as<Hud>(call.reg(s0))->lastLives = call.reg(v1);
+        as<Hud>(self)->lastLives = call.reg(v1);
         const uint64_t v0Value20 = 0x10000ull | 0x8000ull;
         const uint32_t v0Value21 = call.reg(a2) + static_cast<uint32_t>(v0Value20);
         const uint32_t gameMode6 = fieldAt<&ShellInfo::gameMode>(v0Value21 + 0x235c);
@@ -4587,7 +4595,7 @@ byRange:
             goto notTens;
     }
     {
-        const uint32_t enemiesDialTens = as<Hud>(call.reg(s0))->enemiesDialTens;
+        const uint32_t enemiesDialTens = as<Hud>(self)->enemiesDialTens;
         const uint64_t a1Value7 = call.reg64(sp);
         f[0] = call.read<uint32_t>(0x4f8130); // -1.25664f
         const uint32_t a0Value9 = enemiesDialTens + 0x10;
@@ -4600,16 +4608,16 @@ byRange:
     if (call.callGuest(8, kMathfRotMatrixRPHNoTrans, kTensFixed)) return;
 tensFixed:
     {
-        const uint32_t hierswitch2 = as<Hud>(call.reg(s0))->enemiesCounterA;
+        const uint32_t hierswitch2 = as<Hud>(self)->enemiesCounterA;
         // type: hierswitch2 hierswitch
         as<hierswitch>(hierswitch2)->selected = call.reg(s1);
-        const uint32_t hierswitch3 = as<Hud>(call.reg(s0))->enemiesCounter4to7;
+        const uint32_t hierswitch3 = as<Hud>(self)->enemiesCounter4to7;
         // type: hierswitch3 hierswitch
         as<hierswitch>(hierswitch3)->selected = 0;
-        const uint32_t hierswitch4 = as<Hud>(call.reg(s0))->enemiesCounter8to9;
+        const uint32_t hierswitch4 = as<Hud>(self)->enemiesCounter8to9;
         // type: hierswitch4 hierswitch
         as<hierswitch>(hierswitch4)->selected = 0;
-        const uint32_t lastEnemiesLeft = as<Hud>(call.reg(s0))->lastEnemiesLeft;
+        const uint32_t lastEnemiesLeft = as<Hud>(self)->lastEnemiesLeft;
         const uint32_t v0Value29 = static_cast<int64_t>(wide(lastEnemiesLeft)) < static_cast<int64_t>(call.reg64(s2));
         call.leave(v0, v0Value29);
         call.leave(v1, lastEnemiesLeft);
@@ -4633,12 +4641,12 @@ tensUpScaled:
     if (call.callGuest(8, kDptofp, kTensUpAngle)) return;
 tensUpAngle:
     {
-        const uint32_t enemiesDialOnes = as<Hud>(call.reg(s0))->enemiesDialOnes;
+        const uint32_t enemiesDialOnes = as<Hud>(self)->enemiesDialOnes;
         const uint64_t a1Value9 = call.reg64(sp);
         as<HudUpdateCountersFrame>(call.sp())->rotX = f[0];
-        as<Hud>(call.reg(s0))->enemiesDialAngle = f[0];
+        as<Hud>(self)->enemiesDialAngle = f[0];
         const uint32_t a0Value10 = enemiesDialOnes + 0x10;
-        as<Hud>(call.reg(s0))->enemiesDialTarget = f[0];
+        as<Hud>(self)->enemiesDialTarget = f[0];
         as<HudUpdateCountersFrame>(call.sp())->rotY = 0;
         as<HudUpdateCountersFrame>(call.sp())->rotZ = 0;
         call.leave(a0, a0Value10);
@@ -4646,13 +4654,13 @@ tensUpAngle:
     }
     if (call.callGuest(8, kMathfRotMatrixRPHNoTrans, kTensJumped)) return;
 tensJumped:
-    f[12] = as<Hud>(call.reg(s0))->enemiesDialAngle;
+    f[12] = as<Hud>(self)->enemiesDialAngle;
     goto stepTens;
 checkTensDown:
     call.leave(v0, static_cast<int64_t>(call.reg64(s2)) < static_cast<int64_t>(call.reg64(v1)));
     if (call.reg64(v0) == 0)
     {
-        f[12] = as<Hud>(call.reg(s0))->enemiesDialAngle;
+        f[12] = as<Hud>(self)->enemiesDialAngle;
         goto stepTens;
     }
     {
@@ -4673,14 +4681,14 @@ tensDownScaled:
     call.move(a0, v0);
     if (call.callGuest(8, kDptofp, kTensDownAngle)) return;
 tensDownAngle:
-    as<Hud>(call.reg(s0))->enemiesDialTarget = f[0];
-    f[12] = as<Hud>(call.reg(s0))->enemiesDialAngle;
+    as<Hud>(self)->enemiesDialTarget = f[0];
+    f[12] = as<Hud>(self)->enemiesDialAngle;
 stepTens:
-    f[0] = as<Hud>(call.reg(s0))->enemiesDialTarget;
+    f[0] = as<Hud>(self)->enemiesDialTarget;
     bozo::fcompare(ctx, bozo::ps2f::lt(f[12], f[0]));
     if (!bozo::fcond(ctx))
     {
-        as<Hud>(call.reg(s0))->lastEnemiesLeft = call.reg(s2);
+        as<Hud>(self)->lastEnemiesLeft = call.reg(s2);
         goto done;
     }
      if (call.callGuest(8, kFptodp, kTensStepDouble)) return;
@@ -4697,7 +4705,7 @@ tensStepAdded:
     call.move(a0, v0);
     if (call.callGuest(8, kDptofp, kTensStepAngle)) return;
 tensStepAngle:
-    call.leave(a0, as<Hud>(call.reg(s0))->enemiesDialOnes);
+    call.leave(a0, as<Hud>(self)->enemiesDialOnes);
     goto turnDial;
 notTens:
     {
@@ -4707,16 +4715,16 @@ notTens:
             goto notEights;
     }
     {
-        const uint32_t hierswitch5 = as<Hud>(call.reg(s0))->enemiesCounterA;
+        const uint32_t hierswitch5 = as<Hud>(self)->enemiesCounterA;
         // type: hierswitch5 hierswitch
         as<hierswitch>(hierswitch5)->selected = 0;
-        const uint32_t hierswitch6 = as<Hud>(call.reg(s0))->enemiesCounter4to7;
+        const uint32_t hierswitch6 = as<Hud>(self)->enemiesCounter4to7;
         // type: hierswitch6 hierswitch
         as<hierswitch>(hierswitch6)->selected = 0;
-        const uint32_t hierswitch7 = as<Hud>(call.reg(s0))->enemiesCounter8to9;
+        const uint32_t hierswitch7 = as<Hud>(self)->enemiesCounter8to9;
         // type: hierswitch7 hierswitch
         as<hierswitch>(hierswitch7)->selected = call.reg(s1);
-        const uint32_t lastEnemiesLeft2 = as<Hud>(call.reg(s0))->lastEnemiesLeft;
+        const uint32_t lastEnemiesLeft2 = as<Hud>(self)->lastEnemiesLeft;
         const uint32_t v0Value33 = static_cast<int64_t>(wide(lastEnemiesLeft2)) < 10;
         call.leave(v0, v0Value33);
         call.leave(v1, hierswitch6);
@@ -4730,7 +4738,7 @@ notTens:
     }
     f[0] = call.read<uint32_t>(0x4f8134); // -2.51327f
     call.leave(a0, call.reg(a0) - call.reg(s2));
-    as<Hud>(call.reg(s0))->enemiesDialAngle = f[0];
+    as<Hud>(self)->enemiesDialAngle = f[0];
     if (call.callGuest(8, kLitodp, kEightsFromTensDouble)) return;
 eightsFromTensDouble:
     {
@@ -4755,9 +4763,9 @@ eightsFromTensAdded:
     if (call.callGuest(8, kDptofp, kEightsFromTensAngle)) return;
 eightsFromTensAngle:
     f[1] = call.read<uint32_t>(0x4f8138); // -1.25664f
-    as<Hud>(call.reg(s0))->enemiesDialTarget = f[0];
-    as<Hud>(call.reg(s0))->enemiesTensDialAngle = f[1];
-    as<Hud>(call.reg(s0))->enemiesTensDialTarget = 0;
+    as<Hud>(self)->enemiesDialTarget = f[0];
+    as<Hud>(self)->enemiesTensDialAngle = f[1];
+    as<Hud>(self)->enemiesTensDialTarget = 0;
     goto readEightsCurrent;
 eightsNotFromTens:
     {
@@ -4785,14 +4793,14 @@ eightsUpScaled:
     if (call.callGuest(8, kDptofp, kEightsUpAngle)) return;
 eightsUpAngle:
     {
-        const uint32_t enemiesDial8to9 = as<Hud>(call.reg(s0))->enemiesDial8to9;
+        const uint32_t enemiesDial8to9 = as<Hud>(self)->enemiesDial8to9;
         const uint64_t a1Value15 = call.reg64(sp);
-        as<Hud>(call.reg(s0))->enemiesTensDialAngle = 0;
-        as<Hud>(call.reg(s0))->enemiesTensDialTarget = 0;
+        as<Hud>(self)->enemiesTensDialAngle = 0;
+        as<Hud>(self)->enemiesTensDialTarget = 0;
         const uint32_t a0Value13 = enemiesDial8to9 + 0x10;
         as<HudUpdateCountersFrame>(call.sp())->rotX = f[0];
-        as<Hud>(call.reg(s0))->enemiesDialAngle = f[0];
-        as<Hud>(call.reg(s0))->enemiesDialTarget = f[0];
+        as<Hud>(self)->enemiesDialAngle = f[0];
+        as<Hud>(self)->enemiesDialTarget = f[0];
         as<HudUpdateCountersFrame>(call.sp())->rotY = 0;
         as<HudUpdateCountersFrame>(call.sp())->rotZ = 0;
         call.leave(a0, a0Value13);
@@ -4800,12 +4808,12 @@ eightsUpAngle:
     }
     if (call.callGuest(8, kMathfRotMatrixRPHNoTrans, kEightsJumped)) return;
 eightsJumped:
-    f[12] = as<Hud>(call.reg(s0))->enemiesDialAngle;
+    f[12] = as<Hud>(self)->enemiesDialAngle;
     goto stepEights;
 checkEightsDown:
     if (call.reg64(v0) == 0)
     {
-        f[12] = as<Hud>(call.reg(s0))->enemiesDialAngle;
+        f[12] = as<Hud>(self)->enemiesDialAngle;
         goto stepEights;
     }
     {
@@ -4826,15 +4834,15 @@ eightsDownScaled:
     call.move(a0, v0);
     if (call.callGuest(8, kDptofp, kEightsDownAngle)) return;
 eightsDownAngle:
-    as<Hud>(call.reg(s0))->enemiesDialTarget = f[0];
+    as<Hud>(self)->enemiesDialTarget = f[0];
 readEightsCurrent:
-    f[12] = as<Hud>(call.reg(s0))->enemiesDialAngle;
+    f[12] = as<Hud>(self)->enemiesDialAngle;
 stepEights:
-    f[0] = as<Hud>(call.reg(s0))->enemiesDialTarget;
+    f[0] = as<Hud>(self)->enemiesDialTarget;
     bozo::fcompare(ctx, bozo::ps2f::lt(f[12], f[0]));
     if (!bozo::fcond(ctx))
     {
-        f[12] = as<Hud>(call.reg(s0))->enemiesTensDialAngle;
+        f[12] = as<Hud>(self)->enemiesTensDialAngle;
         goto stepEightsSecond;
     }
      if (call.callGuest(8, kFptodp, kEightsStepDouble)) return;
@@ -4852,10 +4860,10 @@ eightsStepAdded:
     if (call.callGuest(8, kDptofp, kEightsStepAngle)) return;
 eightsStepAngle:
     {
-        const uint32_t enemiesDial8to92 = as<Hud>(call.reg(s0))->enemiesDial8to9;
+        const uint32_t enemiesDial8to92 = as<Hud>(self)->enemiesDial8to9;
         const uint64_t a1Value18 = call.reg64(sp);
         as<HudUpdateCountersFrame>(call.sp())->rotX = f[0];
-        as<Hud>(call.reg(s0))->enemiesDialAngle = f[0];
+        as<Hud>(self)->enemiesDialAngle = f[0];
         const uint32_t a0Value15 = enemiesDial8to92 + 0x10;
         as<HudUpdateCountersFrame>(call.sp())->rotY = 0;
         as<HudUpdateCountersFrame>(call.sp())->rotZ = 0;
@@ -4864,13 +4872,13 @@ eightsStepAngle:
     }
     if (call.callGuest(8, kMathfRotMatrixRPHNoTrans, kEightsStepped)) return;
 eightsStepped:
-    f[12] = as<Hud>(call.reg(s0))->enemiesTensDialAngle;
+    f[12] = as<Hud>(self)->enemiesTensDialAngle;
 stepEightsSecond:
-    f[0] = as<Hud>(call.reg(s0))->enemiesTensDialTarget;
+    f[0] = as<Hud>(self)->enemiesTensDialTarget;
     bozo::fcompare(ctx, bozo::ps2f::lt(f[12], f[0]));
     if (!bozo::fcond(ctx))
     {
-        as<Hud>(call.reg(s0))->lastEnemiesLeft = call.reg(s2);
+        as<Hud>(self)->lastEnemiesLeft = call.reg(s2);
         goto done;
     }
      if (call.callGuest(8, kFptodp, kEightsSecondDouble)) return;
@@ -4887,25 +4895,25 @@ eightsSecondAdded:
     call.move(a0, v0);
     if (call.callGuest(8, kDptofp, kEightsSecondAngle)) return;
 eightsSecondAngle:
-    call.leave(a0, as<Hud>(call.reg(s0))->enemiesDialTens);
+    call.leave(a0, as<Hud>(self)->enemiesDialTens);
     call.move(a1, sp);
     as<HudUpdateCountersFrame>(call.sp())->rotX = f[0];
-    as<Hud>(call.reg(s0))->enemiesTensDialAngle = f[0];
+    as<Hud>(self)->enemiesTensDialAngle = f[0];
     goto turnDialAt;
 notEights:
     {
         const bool c = call.reg64(v0) != 0;
-        call.leave(v0, as<Hud>(call.reg(s0))->enemiesCounterA);
+        call.leave(v0, as<Hud>(self)->enemiesCounterA);
         if (c)
             goto ones;
     }
     {
         as<hierswitch>(call.reg(v0))->selected = 0;
-        const uint32_t enemiesCounter4to7 = as<Hud>(call.reg(s0))->enemiesCounter4to7;
+        const uint32_t enemiesCounter4to7 = as<Hud>(self)->enemiesCounter4to7;
         as<hierswitch>(enemiesCounter4to7)->selected = call.reg(s1);
-        const uint32_t enemiesCounter8to9 = as<Hud>(call.reg(s0))->enemiesCounter8to9;
+        const uint32_t enemiesCounter8to9 = as<Hud>(self)->enemiesCounter8to9;
         as<hierswitch>(enemiesCounter8to9)->selected = 0;
-        const uint32_t lastEnemiesLeft3 = as<Hud>(call.reg(s0))->lastEnemiesLeft;
+        const uint32_t lastEnemiesLeft3 = as<Hud>(self)->lastEnemiesLeft;
         const uint32_t v0Value40 = static_cast<int64_t>(wide(lastEnemiesLeft3)) < 8;
         call.leave(v0, v0Value40);
         call.leave(v1, enemiesCounter4to7);
@@ -4919,7 +4927,7 @@ notEights:
     }
     f[0] = call.read<uint32_t>(0x4f813c); // -5.02655f
     call.leave(a0, call.reg(a0) - call.reg(s2));
-    as<Hud>(call.reg(s0))->enemiesDialAngle = f[0];
+    as<Hud>(self)->enemiesDialAngle = f[0];
     if (call.callGuest(8, kLitodp, kFoursFromEightsDouble)) return;
 foursFromEightsDouble:
     {
@@ -4967,12 +4975,12 @@ foursUpScaled:
     if (call.callGuest(8, kDptofp, kFoursUpAngle)) return;
 foursUpAngle:
     {
-        const uint32_t enemiesDial4to7 = as<Hud>(call.reg(s0))->enemiesDial4to7;
+        const uint32_t enemiesDial4to7 = as<Hud>(self)->enemiesDial4to7;
         const uint64_t a1Value22 = call.reg64(sp);
         as<HudUpdateCountersFrame>(call.sp())->rotX = f[0];
-        as<Hud>(call.reg(s0))->enemiesDialAngle = f[0];
+        as<Hud>(self)->enemiesDialAngle = f[0];
         const uint32_t a0Value17 = enemiesDial4to7 + 0x10;
-        as<Hud>(call.reg(s0))->enemiesDialTarget = f[0];
+        as<Hud>(self)->enemiesDialTarget = f[0];
         as<HudUpdateCountersFrame>(call.sp())->rotY = 0;
         as<HudUpdateCountersFrame>(call.sp())->rotZ = 0;
         call.leave(a0, a0Value17);
@@ -4980,12 +4988,12 @@ foursUpAngle:
     }
     if (call.callGuest(8, kMathfRotMatrixRPHNoTrans, kFoursJumped)) return;
 foursJumped:
-    f[12] = as<Hud>(call.reg(s0))->enemiesDialAngle;
+    f[12] = as<Hud>(self)->enemiesDialAngle;
     goto stepFours;
 checkFoursDown:
     if (call.reg64(v0) == 0)
     {
-        f[12] = as<Hud>(call.reg(s0))->enemiesDialAngle;
+        f[12] = as<Hud>(self)->enemiesDialAngle;
         goto stepFours;
     }
     {
@@ -5006,14 +5014,14 @@ foursDownScaled:
     call.move(a0, v0);
     if (call.callGuest(8, kDptofp, kFoursDownAngle)) return;
 foursDownAngle:
-    as<Hud>(call.reg(s0))->enemiesDialTarget = f[0];
-    f[12] = as<Hud>(call.reg(s0))->enemiesDialAngle;
+    as<Hud>(self)->enemiesDialTarget = f[0];
+    f[12] = as<Hud>(self)->enemiesDialAngle;
 stepFours:
-    f[0] = as<Hud>(call.reg(s0))->enemiesDialTarget;
+    f[0] = as<Hud>(self)->enemiesDialTarget;
     bozo::fcompare(ctx, bozo::ps2f::lt(f[12], f[0]));
     if (!bozo::fcond(ctx))
     {
-        as<Hud>(call.reg(s0))->lastEnemiesLeft = call.reg(s2);
+        as<Hud>(self)->lastEnemiesLeft = call.reg(s2);
         goto done;
     }
      if (call.callGuest(8, kFptodp, kFoursStepDouble)) return;
@@ -5030,30 +5038,30 @@ foursStepAdded:
     call.move(a0, v0);
     if (call.callGuest(8, kDptofp, kFoursStepAngle)) return;
 foursStepAngle:
-    call.leave(a0, as<Hud>(call.reg(s0))->enemiesDial4to7);
+    call.leave(a0, as<Hud>(self)->enemiesDial4to7);
 turnDial:
     call.move(a1, sp);
     as<HudUpdateCountersFrame>(call.sp())->rotX = f[0];
-    as<Hud>(call.reg(s0))->enemiesDialAngle = f[0];
+    as<Hud>(self)->enemiesDialAngle = f[0];
 turnDialAt:
     call.leave(a0, call.reg(a0) + 0x10);
     as<HudUpdateCountersFrame>(call.sp())->rotY = 0;
     as<HudUpdateCountersFrame>(call.sp())->rotZ = 0;
     if (call.callGuest(8, kMathfRotMatrixRPHNoTrans, kDialStepped)) return;
 dialStepped:
-    as<Hud>(call.reg(s0))->lastEnemiesLeft = call.reg(s2);
+    as<Hud>(self)->lastEnemiesLeft = call.reg(s2);
     goto done;
 ones:
     // type: v0 hierswitch
     {
         as<hierswitch>(call.reg(v0))->selected = call.reg(s1);
-        const uint32_t hierswitch8 = as<Hud>(call.reg(s0))->enemiesCounter4to7;
+        const uint32_t hierswitch8 = as<Hud>(self)->enemiesCounter4to7;
         // type: hierswitch8 hierswitch
         as<hierswitch>(hierswitch8)->selected = 0;
-        const uint32_t hierswitch9 = as<Hud>(call.reg(s0))->enemiesCounter8to9;
+        const uint32_t hierswitch9 = as<Hud>(self)->enemiesCounter8to9;
         // type: hierswitch9 hierswitch
         as<hierswitch>(hierswitch9)->selected = 0;
-        const uint32_t lastEnemiesLeft4 = as<Hud>(call.reg(s0))->lastEnemiesLeft;
+        const uint32_t lastEnemiesLeft4 = as<Hud>(self)->lastEnemiesLeft;
         const uint32_t v0Value46 = static_cast<int64_t>(wide(lastEnemiesLeft4)) < 4;
         call.leave(v0, v0Value46);
         call.leave(v1, lastEnemiesLeft4);
@@ -5067,7 +5075,7 @@ ones:
     {
         f[0] = call.read<uint32_t>(0x4f8140); // -5.02655f
         const uint32_t a0Value19 = 4u - call.reg(s2);
-        as<Hud>(call.reg(s0))->enemiesDialAngle = f[0];
+        as<Hud>(self)->enemiesDialAngle = f[0];
         call.leave(a0, a0Value19);
     }
     if (call.callGuest(8, kLitodp, kOnesFromFoursDouble)) return;
@@ -5114,12 +5122,12 @@ onesUpScaled:
     if (call.callGuest(8, kDptofp, kOnesUpAngle)) return;
 onesUpAngle:
     {
-        const uint32_t enemiesDialOnes2 = as<Hud>(call.reg(s0))->enemiesDialOnes;
+        const uint32_t enemiesDialOnes2 = as<Hud>(self)->enemiesDialOnes;
         const uint64_t a1Value28 = call.reg64(sp);
         as<HudUpdateCountersFrame>(call.sp())->rotX = f[0];
-        as<Hud>(call.reg(s0))->enemiesDialAngle = f[0];
+        as<Hud>(self)->enemiesDialAngle = f[0];
         const uint32_t a0Value20 = enemiesDialOnes2 + 0x10;
-        as<Hud>(call.reg(s0))->enemiesDialTarget = f[0];
+        as<Hud>(self)->enemiesDialTarget = f[0];
         as<HudUpdateCountersFrame>(call.sp())->rotY = 0;
         as<HudUpdateCountersFrame>(call.sp())->rotZ = 0;
         call.leave(a0, a0Value20);
@@ -5127,12 +5135,12 @@ onesUpAngle:
     }
     if (call.callGuest(8, kMathfRotMatrixRPHNoTrans, kOnesJumped)) return;
 onesJumped:
-    f[12] = as<Hud>(call.reg(s0))->enemiesDialAngle;
+    f[12] = as<Hud>(self)->enemiesDialAngle;
     goto stepOnes;
 checkOnesDown:
     if (call.reg64(v0) == 0)
     {
-        f[12] = as<Hud>(call.reg(s0))->enemiesDialAngle;
+        f[12] = as<Hud>(self)->enemiesDialAngle;
         goto stepOnes;
     }
     call.leave(a0, 0 - call.reg(s2));
@@ -5150,14 +5158,14 @@ onesDownScaled:
     call.move(a0, v0);
     if (call.callGuest(8, kDptofp, kOnesDownAngle)) return;
 onesDownAngle:
-    as<Hud>(call.reg(s0))->enemiesDialTarget = f[0];
-    f[12] = as<Hud>(call.reg(s0))->enemiesDialAngle;
+    as<Hud>(self)->enemiesDialTarget = f[0];
+    f[12] = as<Hud>(self)->enemiesDialAngle;
 stepOnes:
-    f[0] = as<Hud>(call.reg(s0))->enemiesDialTarget;
+    f[0] = as<Hud>(self)->enemiesDialTarget;
     bozo::fcompare(ctx, bozo::ps2f::lt(f[12], f[0]));
     if (!bozo::fcond(ctx))
     {
-        as<Hud>(call.reg(s0))->lastEnemiesLeft = call.reg(s2);
+        as<Hud>(self)->lastEnemiesLeft = call.reg(s2);
         goto done;
     }
      if (call.callGuest(8, kFptodp, kOnesStepDouble)) return;
@@ -5175,10 +5183,10 @@ onesStepAdded:
     if (call.callGuest(8, kDptofp, kOnesStepAngle)) return;
 onesStepAngle:
     {
-        const uint32_t enemiesDialOnes3 = as<Hud>(call.reg(s0))->enemiesDialOnes;
+        const uint32_t enemiesDialOnes3 = as<Hud>(self)->enemiesDialOnes;
         const uint64_t a1Value31 = call.reg64(sp);
         as<HudUpdateCountersFrame>(call.sp())->rotX = f[0];
-        as<Hud>(call.reg(s0))->enemiesDialAngle = f[0];
+        as<Hud>(self)->enemiesDialAngle = f[0];
         const uint32_t a0Value21 = enemiesDialOnes3 + 0x10;
         as<HudUpdateCountersFrame>(call.sp())->rotY = 0;
         as<HudUpdateCountersFrame>(call.sp())->rotZ = 0;
@@ -5187,7 +5195,7 @@ onesStepAngle:
     }
     if (call.callGuest(8, kMathfRotMatrixRPHNoTrans, kOnesStepped)) return;
 onesStepped:
-    as<Hud>(call.reg(s0))->lastEnemiesLeft = call.reg(s2);
+    as<Hud>(self)->lastEnemiesLeft = call.reg(s2);
 done:
     return finish();
 }

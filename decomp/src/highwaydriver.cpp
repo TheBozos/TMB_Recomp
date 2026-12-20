@@ -135,10 +135,12 @@ TMB_ROUTINE(0x13a510, "enable__13HighwayDriverPQ27Highway8Waypoint", calls, none
     {
         kTeleport = 0x13a5c8, kTeleported = 0x13a524
     };
+    uint32_t self = call.reg(s0); // what s0 holds (a resume re-enters here)
     if (call.from == 0)
     {
         call.open64(0x20, {{s0, 0}, {ra, 0x10}});
         call.move(s0, a0);
+        self = call.reg(s0);
         if (call.callGuest(8, kTeleport, kTeleported))
             return;
     }
@@ -146,7 +148,7 @@ TMB_ROUTINE(0x13a510, "enable__13HighwayDriverPQ27Highway8Waypoint", calls, none
         return;
     call.leave(v0, 2);
     // type: s0 HighwayDriver
-    as<HighwayDriver>(call.reg(s0))->state = 2;
+    as<HighwayDriver>(self)->state = 2;
     call.close64(0x20, {{ra, 0x10}, {s0, 0}});
 }
 TMB_RESUMES(0x13a510, 0x13a524u);
@@ -164,6 +166,7 @@ TMB_ROUTINE(0x13a540, "disable__13HighwayDriver", calls, none)
     {
         kRemoveOccupant = 0x139740, kRemoved = 0x13a564
     };
+    uint32_t highwayDriverSaved = call.reg(s0); // what s0 holds (a resume re-enters here)
     if (call.from == 0)
     {
         call.open64(0x20, {{s0, 0}, {ra, 0x10}});
@@ -173,10 +176,11 @@ TMB_ROUTINE(0x13a540, "disable__13HighwayDriver", calls, none)
             call.leave(v0, 1);
             call.leave(a0, waypoint);
             call.leave64(s0, highwayDriver);
+            highwayDriverSaved = call.reg(s0);
         }
         if (call.reg64(a0) != 0)
         {
-            call.leave(a1, as<HighwayDriver>(call.reg(s0))->vehicle);
+            call.leave(a1, as<HighwayDriver>(highwayDriverSaved)->vehicle);
             if (call.callGuest(8, kRemoveOccupant, kRemoved))
                 return;
             call.leave(v0, 1);
@@ -186,7 +190,7 @@ TMB_ROUTINE(0x13a540, "disable__13HighwayDriver", calls, none)
         call.leave(v0, 1);
     else
         return;
-    const uint32_t driver = call.reg(s0);
+    const uint32_t driver = highwayDriverSaved;
     // type: driver HighwayDriver
     as<HighwayDriver>(driver)->waypoint = 0;
     as<HighwayDriver>(driver)->state = call.reg(v0);
@@ -208,6 +212,7 @@ TMB_ROUTINE(0x13a580, "changeWaypoints__13HighwayDriverPQ27Highway8Waypoint", ca
     {
         kRemoveOccupant = 0x139740, kAddOccupant = 0x139730, kRemoved = 0x13a5a8
     };
+    uint32_t highwayDriverSaved = call.reg(s0); // what s0 holds (a resume re-enters here)
     if (call.from == 0)
     {
         call.open64(0x30, {{s1, 0x10}, {s0, 0}, {ra, 0x20}});
@@ -217,18 +222,19 @@ TMB_ROUTINE(0x13a580, "changeWaypoints__13HighwayDriverPQ27Highway8Waypoint", ca
             const uint64_t a1Value = call.reg64(a1);
             call.leave(a0, waypoint);
             call.leave64(s0, highwayDriver);
+            highwayDriverSaved = call.reg(s0);
             call.leave64(s1, a1Value);
         }
         if (call.reg64(a0) != 0)
         {
-            call.leave(a1, as<HighwayDriver>(call.reg(s0))->vehicle);
+            call.leave(a1, as<HighwayDriver>(highwayDriverSaved)->vehicle);
             if (call.callGuest(8, kRemoveOccupant, kRemoved))
                 return;
         }
     }
     else if (call.from != kRemoved)
         return;
-    const uint32_t driver = call.reg(s0);
+    const uint32_t driver = highwayDriverSaved;
     // type: driver HighwayDriver
     as<HighwayDriver>(driver)->waypoint = call.reg(s1);
     call.move(a0, s1);
@@ -254,6 +260,7 @@ TMB_ROUTINE(0x13a5c8, "teleport__13HighwayDriverPQ27Highway8Waypoint", calls, no
         kTurned = 0x13a62c
     };
     constexpr uint32_t kTinyY = 0x4f8124;
+    uint32_t self = call.reg(s0); // what s0 holds (a resume re-enters here)
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
     switch (call.from)
@@ -261,12 +268,13 @@ TMB_ROUTINE(0x13a5c8, "teleport__13HighwayDriverPQ27Highway8Waypoint", calls, no
     case 0:
         call.open64(0x20, {{s0, 0}, {ra, 0x10}});
         call.move(s0, a0);
+        self = call.reg(s0);
         if (call.callGuest(8, kChangeWaypoints, kChanged))
             return;
         [[fallthrough]];
     case kChanged:
     {
-        const uint32_t driver = call.reg(s0);
+        const uint32_t driver = self;
         const uint32_t highway = as<HighwayDriver>(driver)->highway;
         const uint32_t waypoint = as<HighwayDriver>(driver)->waypoint;
         call.leave(a0, highway);
@@ -293,7 +301,7 @@ TMB_ROUTINE(0x13a5c8, "teleport__13HighwayDriverPQ27Highway8Waypoint", calls, no
     }
     case kTurned:
     {
-        const uint32_t driver = call.reg(s0);
+        const uint32_t driver = self;
         call.leave(a1, as<HighwayDriver>(driver)->waypoint);
         f[12] = f[0];
         call.leave(a0, as<HighwayDriver>(driver)->vehicle);
@@ -321,6 +329,7 @@ TMB_ROUTINE(0x139930, "setupCheapDriving__13HighwayDriver", calls, none)
     {
         kSubVector = 0x1daf28, kNormalize = 0x1da778, kSubtracted = 0x139960, kNormalized = 0x139980
     };
+    uint32_t self = call.reg(s0); // what s0 holds (a resume re-enters here)
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
     switch (call.from)
@@ -329,7 +338,8 @@ TMB_ROUTINE(0x139930, "setupCheapDriving__13HighwayDriver", calls, none)
     {
         call.open64(0x30, {{s1, 0x10}, {s0, 0}, {ra, 0x20}});
         call.move(s0, a0);
-        const uint32_t driver = call.reg(s0);
+        self = call.reg(s0);
+        const uint32_t driver = self;
         {
             const uint32_t s1Value = driver + 0x20;
             const uint32_t vehicle = as<HighwayDriver>(driver)->vehicle;
@@ -349,7 +359,7 @@ TMB_ROUTINE(0x139930, "setupCheapDriving__13HighwayDriver", calls, none)
     case kSubtracted:
     {
         {
-            const uint32_t driver = call.reg(s0);
+            const uint32_t driver = self;
             const uint32_t vehicle2 = as<HighwayDriver>(driver)->vehicle;
             // type: vehicle2 Vehicle
             const uint64_t s1Value2 = call.reg64(s1);
@@ -366,7 +376,7 @@ TMB_ROUTINE(0x139930, "setupCheapDriving__13HighwayDriver", calls, none)
         [[fallthrough]];
     }
     case kNormalized:
-        as<HighwayDriver>(call.reg(s0))->toTargetLength = f[0];
+        as<HighwayDriver>(self)->toTargetLength = f[0];
         call.close64(0x30, {{ra, 0x20}, {s1, 0x10}, {s0, 0}});
         return;
     default:
@@ -390,6 +400,7 @@ TMB_ROUTINE(0x139998, "updateCheapDriving__13HighwayDriver", calls, none)
         kUpdateSteering = 0x139bc8, kSubVector = 0x1daf28, kNormalize = 0x1da778, kUpdatePosition = 0x139a28,
         kSteered = 0x1399b4, kSubtracted = 0x1399d4, kNormalized = 0x1399f4, kPositioned = 0x139a04
     };
+    uint32_t self = call.reg(s1); // what s1 holds (a resume re-enters here)
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
     switch (call.from)
@@ -401,13 +412,14 @@ TMB_ROUTINE(0x139998, "updateCheapDriving__13HighwayDriver", calls, none)
             const uint32_t targetWaypoint = as<HighwayDriver>(static_cast<uint32_t>(a0Value))->targetWaypoint;
             call.leave(s0, targetWaypoint);
             call.leave64(s1, a0Value);
+            self = call.reg(s1);
         }
         if (call.callGuest(8, kUpdateSteering, kSteered))
             return;
         [[fallthrough]];
     case kSteered:
     {
-        const uint32_t driver = call.reg(s1);
+        const uint32_t driver = self;
         call.leave(a1, as<HighwayDriver>(driver)->targetWaypoint);
         const bool same = call.reg64(s0) == call.reg64(a1);
         call.leave(s0, driver + 0x20);
@@ -429,7 +441,7 @@ TMB_ROUTINE(0x139998, "updateCheapDriving__13HighwayDriver", calls, none)
     case kSubtracted:
     {
         {
-            const uint32_t driver = call.reg(s1);
+            const uint32_t driver = self;
             const uint32_t vehicle3 = as<HighwayDriver>(driver)->vehicle;
             // type: vehicle3 Vehicle
             const uint64_t s0Value2 = call.reg64(s0);
@@ -446,7 +458,7 @@ TMB_ROUTINE(0x139998, "updateCheapDriving__13HighwayDriver", calls, none)
         [[fallthrough]];
     }
     case kNormalized:
-        as<HighwayDriver>(call.reg(s1))->toTargetLength = f[0];
+        as<HighwayDriver>(self)->toTargetLength = f[0];
     position:
         call.move(a0, s1);
         call.leave(a1, 0);
@@ -456,7 +468,7 @@ TMB_ROUTINE(0x139998, "updateCheapDriving__13HighwayDriver", calls, none)
     case kPositioned:
     {
         {
-            const uint32_t vehicle = as<HighwayDriver>(call.reg(s1))->vehicle;
+            const uint32_t vehicle = as<HighwayDriver>(self)->vehicle;
             const uint32_t v0Value = as<Vehicle>(vehicle)->framesSinceCarHit + 1;
             as<Vehicle>(vehicle)->framesSinceCarHit = v0Value;
             call.leave(v0, v0Value);
@@ -552,6 +564,7 @@ TMB_ROUTINE(0x13a7a8, "updateCurrentWaypointInLane__13HighwayDriver", calls, non
         kHandled = 0x13a84c,
         kDone = 0x13a850,
     };
+    uint32_t self = call.reg(s0); // what s0 holds (a resume re-enters here)
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
     switch (call.from)
@@ -560,7 +573,8 @@ TMB_ROUTINE(0x13a7a8, "updateCurrentWaypointInLane__13HighwayDriver", calls, non
     {
         call.open64(0x20, {{s0, 0}, {ra, 0x10}});
         call.move(s0, a0);
-        const uint32_t driver = call.reg(s0);
+        self = call.reg(s0);
+        const uint32_t driver = self;
         const uint32_t occupied = as<HighwayDriver>(driver)->waypoint;
         const uint32_t cs = as<HighwayDriver>(driver)->cs;
         call.leave(v1, occupied);
@@ -594,7 +608,7 @@ TMB_ROUTINE(0x13a7a8, "updateCurrentWaypointInLane__13HighwayDriver", calls, non
         [[fallthrough]];
     case kChanged:
     {
-        const uint32_t driver = call.reg(s0);
+        const uint32_t driver = self;
         const uint32_t highway = as<HighwayDriver>(driver)->highway;
         call.leave(a0, highway);
         const uint32_t occupied = as<HighwayDriver>(driver)->waypoint;
@@ -1464,6 +1478,7 @@ TMB_ROUTINE(0x13a108, "isLaneClear__13HighwayDriverPQ27Highway8Waypointiii", cal
     {
         kGetWaypointIndex = 0x13aaa8, kLaneIndexed = 0x13a148, kRowIndexed = 0x13a184, kRow = 0x13a1f0
     };
+    uint32_t self = call.reg(s4); // what s4 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
     [[maybe_unused]] uint8_t *const rdram = call.ram;
@@ -1496,6 +1511,7 @@ TMB_ROUTINE(0x13a108, "isLaneClear__13HighwayDriverPQ27Highway8Waypointiii", cal
         call.leave64(s2, a3Value);
         call.leave64(s3, t0Value);
         call.leave64(s4, a0Value);
+        self = call.reg(s4);
         call.leave64(s5, a1Value);
     }
     if (call.callGuest(8, kGetWaypointIndex, kLaneIndexed)) return;
@@ -1515,7 +1531,7 @@ lane:
     if (static_cast<int64_t>(call.reg64(s1)) < 0)
         goto done;
     {
-        const uint32_t highway2 = as<HighwayDriver>(call.reg(s4))->highway;
+        const uint32_t highway2 = as<HighwayDriver>(self)->highway;
         const uint32_t lanes = as<Highway>(highway2)->lanes;
         const uint32_t v0Value = static_cast<int64_t>(call.reg64(s1)) < static_cast<int64_t>(wide(lanes));
         const uint64_t s5Value = call.reg64(s5);
@@ -1539,7 +1555,7 @@ rowIndexed:
     }
 rows:
     {
-        const uint32_t highway3 = as<HighwayDriver>(call.reg(s4))->highway;
+        const uint32_t highway3 = as<HighwayDriver>(self)->highway;
         const uint32_t lanes2 = as<Highway>(highway3)->lanes;
         const uint32_t waypointCount = as<Highway>(highway3)->waypointCount;
         call.leave(v1, waypointCount);
@@ -1627,6 +1643,8 @@ TMB_ROUTINE(0x13a240, "isAnyoneEntering__13HighwayDriverPQ27Highway8Waypoint", c
     {
         kGetWaypointIndex = 0x13aaa8, kLaneIndexed = 0x13a274, kRowIndexed = 0x13a2b8, kTargetIndexed = 0x13a320, kCar = 0x13a310, kWaypoint = 0x13a300
     };
+    uint32_t hi = call.reg(s4); // what s4 holds (a resume re-enters here)
+    uint32_t self = call.reg(s5); // what s5 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
     [[maybe_unused]] uint8_t *const rdram = call.ram;
@@ -1658,6 +1676,7 @@ TMB_ROUTINE(0x13a240, "isAnyoneEntering__13HighwayDriverPQ27Highway8Waypoint", c
         call.leave(s0, highway);
         call.leave64(s1, a1Value);
         call.leave64(s5, a0Value);
+        self = call.reg(s5);
     }
     if (call.callGuest(8, kGetWaypointIndex, kLaneIndexed)) return;
 laneIndexed:
@@ -1673,16 +1692,17 @@ laneIndexed:
     }
 lanes:
     {
-        const uint32_t highway2 = as<HighwayDriver>(call.reg(s5))->highway;
+        const uint32_t highway2 = as<HighwayDriver>(self)->highway;
         const uint32_t lanes2 = as<Highway>(highway2)->lanes;
         call.leave(v1, lanes2);
         call.leave(a0, highway2);
         call.leave(s0, highway2);
     }
     call.leave64(s4, ctx->hi);
+    hi = call.reg(s4);
     {
-        const uint32_t s3Value = call.reg(s4) - 0x1;
-        const uint32_t s1Value = call.reg(s4) + 1;
+        const uint32_t s3Value = hi - 0x1;
+        const uint32_t s1Value = hi + 1;
         const uint32_t a2Value = static_cast<int64_t>(call.reg64(a2)) < static_cast<int64_t>(wide(s3Value));
         const uint32_t v0Value = static_cast<int64_t>(call.reg64(v1)) < static_cast<int64_t>(wide(s1Value));
         call.leave(v0, v0Value);
@@ -1709,7 +1729,7 @@ row:
     call.leave(a0, call.reg(v0) - 0x1);
     if (static_cast<int64_t>(call.reg64(a0)) >= 0)
     {
-        call.leave(v1, as<HighwayDriver>(call.reg(s5))->highway);
+        call.leave(v1, as<HighwayDriver>(self)->highway);
         goto scan;
     }
     call.leave(v0, 0);
@@ -1740,7 +1760,7 @@ waypoint:
 car:
     // type: v0 HighwayDriver
     // type: s1 Vehicle
-    call.leave(s0, as<HighwayDriver>(call.reg(s5))->highway);
+    call.leave(s0, as<HighwayDriver>(self)->highway);
     call.leave(a1, as<HighwayDriver>(call.reg(v0))->targetWaypoint);
     call.move(a0, s0);
     if (call.callGuest(8, kGetWaypointIndex, kTargetIndexed)) return;

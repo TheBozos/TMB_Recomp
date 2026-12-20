@@ -196,6 +196,7 @@ TMB_ROUTINE(0x129568, "InitBefore__7EnvHeli", calls, none)
         kSetFVector = 0x1dc008, kSet = 0x1295a8
     };
     constexpr uint32_t kHundred = 0x42c80000, kTwoHundred = 0x43480000;
+    uint32_t envHeliSaved = call.reg(s0); // what s0 holds (a resume re-enters here)
     uint32_t *f = call.ctx->fu;
     if (call.from == 0)
     {
@@ -216,6 +217,7 @@ TMB_ROUTINE(0x129568, "InitBefore__7EnvHeli", calls, none)
             call.leave(v0, 3);
             call.leave(a0, a0Value2);
             call.leave64(s0, envHeli);
+            envHeliSaved = call.reg(s0);
         }
         if (call.callGuest(8, kSetFVector, kSet))
             return;
@@ -226,8 +228,8 @@ TMB_ROUTINE(0x129568, "InitBefore__7EnvHeli", calls, none)
     call.leave(at, kTwoHundred);
     f[0] = kHundred;
     f[1] = kTwoHundred;
-    as<EnvHeli>(call.reg(s0))->patrolSpeed = f[0];
-    as<EnvHeli>(call.reg(s0))->attackSpeed = f[1];
+    as<EnvHeli>(envHeliSaved)->patrolSpeed = f[0];
+    as<EnvHeli>(envHeliSaved)->attackSpeed = f[1];
     call.close64(0x20, {{ra, 0x10}, {s0, 0}});
 }
 TMB_RESUMES(0x129568, 0x1295a8u);
@@ -313,6 +315,7 @@ TMB_ROUTINE(0x129f90, "GetClosestAttractPt__7EnvHeli", calls, none)
         kManhatDist2D = 0x1dbbf0, kLoop = 0x129fc8, kMeasured = 0x129fd4, kNext = 0x129ff0
     };
     constexpr uint32_t kFarthest = 0x4f7dd8;
+    uint32_t self = call.reg(s1); // what s1 holds (a resume re-enters here)
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
     // Where the loop's body starts: its head, after the call, at its test.
@@ -333,6 +336,7 @@ TMB_ROUTINE(0x129f90, "GetClosestAttractPt__7EnvHeli", calls, none)
             call.leave(a0, cs);
             call.leave64(s0, s0Value);
             call.leave64(s1, a0Value);
+            self = call.reg(s1);
             call.leave64(s2, s2Value);
             call.leave(s3, s3Value);
         }
@@ -366,12 +370,12 @@ TMB_ROUTINE(0x129f90, "GetClosestAttractPt__7EnvHeli", calls, none)
         call.leave(v0, more);
         if (!more)
             break;
-        call.leave(a0, as<EnvHeli>(call.reg(s1))->cs);
+        call.leave(a0, as<EnvHeli>(self)->cs);
         if (call.checkpoint(32, kLoop))
             return;
         part = 0;
     }
-    as<EnvHeli>(call.reg(s1))->attractPoint = call.reg(s2);
+    as<EnvHeli>(self)->attractPoint = call.reg(s2);
     f[20] = as<EnvHeliGetClosestAttractPtFrame>(call.sp())->savedF20;
     call.close64(0x60, {{ra, 0x40}, {s3, 0x30}, {s2, 0x20}, {s1, 0x10}, {s0, 0}});
 }

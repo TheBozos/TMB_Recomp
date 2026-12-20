@@ -575,6 +575,7 @@ TMB_ROUTINE(0x1b1068, "InitWeaponsForReplay__7Weapons", calls, none)
         kWeapon = 0x1b1090, kKilled = 0x1b109c, kSounded = 0x1b10a8, kZeroed = 0x1b10ec, kFlame = 0x1b10f0,
         kFlamed = 0x1b10fc
     };
+    uint32_t weapons = call.reg(s3); // what s3 holds (a resume re-enters here)
     uint32_t *f = call.ctx->fu;
     switch (call.from)
     {
@@ -589,6 +590,7 @@ TMB_ROUTINE(0x1b1068, "InitWeaponsForReplay__7Weapons", calls, none)
             call.leave(s1, 99);
             call.leave(s2, s2Value);
             call.leave64(s3, a0Value);
+            weapons = call.reg(s3);
         }
     case kWeapon:
     weapon:
@@ -614,7 +616,7 @@ TMB_ROUTINE(0x1b1068, "InitWeaponsForReplay__7Weapons", calls, none)
             goto weapon;
         }
         {
-            const uint32_t self = call.reg(s3);
+            const uint32_t self = weapons;
             f[12] = 0;
             const uint32_t v0Value = self + 0x8000;
             // type: v0Value Weapons 0x8000
@@ -785,6 +787,7 @@ TMB_ROUTINE(0x1b7200, "ComputeReflection__7WeaponsP6WeaponP8_fvectorT2", calls, 
         kSubVector = 0x1daf28, kNormalize = 0x1da778, kDotProduct = 0x1da710, kAddVector = 0x1daef0,
         kSubtracted = 0x1b722c, kNormalized = 0x1b727c, kDotted = 0x1b7288, kAdded = 0x1b72cc, kDone = 0x1b72d8
     };
+    uint32_t fvector = call.reg(s0); // what s0 holds (a resume re-enters here)
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
     switch (call.from)
@@ -805,6 +808,7 @@ TMB_ROUTINE(0x1b7200, "ComputeReflection__7WeaponsP6WeaponP8_fvectorT2", calls, 
             call.leave(a1, a1Value);
             call.leave(a2, a2Value2);
             call.leave64(s0, a2Value);
+            fvector = call.reg(s0);
             call.leave64(s1, a3Value);
         }
         if (call.callGuest(8, kSubVector, kSubtracted))
@@ -846,7 +850,7 @@ TMB_ROUTINE(0x1b7200, "ComputeReflection__7WeaponsP6WeaponP8_fvectorT2", calls, 
         [[fallthrough]];
     case kDotted:
     {
-        const uint32_t sp = call.sp(), normal = call.reg(s0);
+        const uint32_t sp = call.sp(), normal = fvector;
         f[0] ^= 0x80000000u;
         f[1] = call.read<uint32_t>(normal + 8);
         f[2] = call.read<uint32_t>(normal);
@@ -900,6 +904,7 @@ TMB_ROUTINE(0x1b6eb8, "WreckingBallHD__6Weapon", calls, none)
         kInitJump = 0x1abd80, kDetonate = 0x1b9b68, kTested = 0x1b6ef4, kChecked = 0x1b6f00, kAsked = 0x1b6f20,
         kJumped = 0x1b6f40, kDetonated = 0x1b6f98, kTwo = 0x40000000
     };
+    uint32_t weapon = call.reg(s0); // what s0 holds (a resume re-enters here)
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
     enum class Phase
@@ -914,7 +919,8 @@ TMB_ROUTINE(0x1b6eb8, "WreckingBallHD__6Weapon", calls, none)
         call.leave(v1, sdata->game);
         call.leave(v0, 0x190c20);
         call.move(s0, a0);
-        const uint32_t self = call.reg(s0);
+        weapon = call.reg(s0);
+        const uint32_t self = weapon;
         {
             const uint32_t s1Value = call.reg(v1) + call.reg(v0);
             const uint32_t a1Value = self + 0x80;
@@ -976,7 +982,7 @@ TMB_ROUTINE(0x1b6eb8, "WreckingBallHD__6Weapon", calls, none)
         phase = Phase::hit;
         break;
     case kDetonated:
-        call.leave(v0, as<Weapon>(call.reg(s0))->owner);
+        call.leave(v0, as<Weapon>(weapon)->owner);
         // type: v0 Vehicle
         as<Vehicle>(call.reg(v0))->launcherFireTimer = 0;
         break;
@@ -1002,7 +1008,7 @@ TMB_ROUTINE(0x1b6eb8, "WreckingBallHD__6Weapon", calls, none)
                     f[0] = as<WeaponWreckingBallHDFrame>(sp)->hitNormalZ;
                     const uint32_t atValue = kTwo;
                     f[1] = kTwo;
-                    const uint32_t hierCsPool = as<Weapon>(call.reg(s0))->model;
+                    const uint32_t hierCsPool = as<Weapon>(weapon)->model;
                     f[0] = bozo::fadd(ctx, f[0], f[1]);
                     // type: hierCsPool HierCsPool
                     as<HierCsPool>(hierCsPool)->positionZ = f[0];
@@ -1016,11 +1022,11 @@ TMB_ROUTINE(0x1b6eb8, "WreckingBallHD__6Weapon", calls, none)
         call.move(a1, s0);
         if (call.callGuest(8, kDetonate, kDetonated))
             return;
-        call.leave(v0, as<Weapon>(call.reg(s0))->owner);
+        call.leave(v0, as<Weapon>(weapon)->owner);
         // type: v0 Vehicle
         as<Vehicle>(call.reg(v0))->launcherFireTimer = 0;
     }
-    const uint32_t self = call.reg(s0);
+    const uint32_t self = weapon;
     {
         const uint32_t game = sdata->game;
         const uint32_t hierCsPool2 = as<Weapon>(self)->model;
@@ -1251,6 +1257,7 @@ TMB_ROUTINE(0x1ba7a0, "UpdateFlames__7Weapons", calls, none)
         kFlame = 0x1ba7f0, kSounded = 0x1ba824, kKilled = 0x1ba848, kEnded = 0x1ba858, kVehicle = 0x1ba868,
         kMeasured = 0x1ba8b8, kNextVehicle = 0x1ba8ec
     };
+    uint32_t self = call.reg(s5); // what s5 holds (a resume re-enters here)
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
     const auto word = [&](int base, uint32_t offset) { return call.read<uint32_t>(call.reg(base) + offset); };
@@ -1268,6 +1275,7 @@ TMB_ROUTINE(0x1ba7a0, "UpdateFlames__7Weapons", calls, none)
             call.leave(v1, 0x1b0000);
             call.leave64(s4, s4Value);
             call.leave64(s5, a0Value);
+            self = call.reg(s5);
             call.leave(s7, 0xb040);
             call.leave(fp, 0x8000);
         }
@@ -1279,7 +1287,7 @@ TMB_ROUTINE(0x1ba7a0, "UpdateFlames__7Weapons", calls, none)
     {
         call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(s4), call.reg(v0)));
         {
-            const uint32_t v0Value2 = call.reg(s5) + call.reg(a0);
+            const uint32_t v0Value2 = self + call.reg(a0);
             const uint32_t s0Value = v0Value2 + call.reg(fp);
             call.leave(v0, v0Value2);
             call.leave(s0, s0Value);
@@ -1290,7 +1298,7 @@ TMB_ROUTINE(0x1ba7a0, "UpdateFlames__7Weapons", calls, none)
             goto next;
         call.leave(v1, word(s0, 0x3048));
         {
-            const uint32_t s1Value = call.reg(s5) + call.reg(v0);
+            const uint32_t s1Value = self + call.reg(v0);
             const uint32_t v1Value = call.reg(v1) + 1;
             // type: s0 WeaponsFireSlot -0x3040
             as<WeaponsFireSlot>(call.reg(s0) + 0x3040)->age = v1Value;
@@ -1347,7 +1355,7 @@ TMB_ROUTINE(0x1ba7a0, "UpdateFlames__7Weapons", calls, none)
         {
             const uint32_t game2 = sdata->game;
             const uint32_t s0Value2 = game2 + call.reg(v0);
-            const uint32_t v1Value2 = call.reg(s5) + call.reg(a1);
+            const uint32_t v1Value2 = self + call.reg(a1);
             call.leave(v1, v1Value2);
             call.leave(a0, game2);
             call.leave(s0, s0Value2);
@@ -1361,7 +1369,7 @@ TMB_ROUTINE(0x1ba7a0, "UpdateFlames__7Weapons", calls, none)
             goto counted;
         call.leave(a1, call.reg(a1) + call.reg(s7));
         call.leave(v1, word(s0, 0x20b0));
-        call.leave(a1, call.reg(s5) + call.reg(a1));
+        call.leave(a1, self + call.reg(a1));
         call.leave(v0, word(s1, 0x304c));
         call.leave(a0, call.reg(s0) + 0x1d0);
         call.leave(a1, call.reg(a1) + 0x20);
@@ -1442,6 +1450,7 @@ TMB_ROUTINE(0x1b0d60, "InitWeaponsBefore__7Weapons", calls, none)
         kSetFVector = 0x1dc008, kHead = 0x1b0d90, kTail = 0x1b0db8, kWeapon = 0x1b0de8, kZeroed = 0x1b0e3c,
         kZeroed2 = 0x1b0e50, kFlame = 0x1b0e80, kFlameZeroed = 0x1b0ea8, kReticle = 0x1b0ed8
     };
+    uint32_t self = call.reg(s4); // what s4 holds (a resume re-enters here)
     uint32_t *f = call.ctx->fu;
     const auto zero = [&](int base, uint32_t offset) { call.write<uint32_t>(call.reg(base) + offset, 0); };
     // The vector at a0 zeroed (mathfSetFVector(a0, f20, f20, f20)).
@@ -1465,6 +1474,7 @@ TMB_ROUTINE(0x1b0d60, "InitWeaponsBefore__7Weapons", calls, none)
             call.leave(v1, v1Value);
             call.leave(s2, 0x22);
             call.leave64(s4, a0Value);
+            self = call.reg(s4);
         }
     case kHead:
         for (;;)
@@ -1493,8 +1503,8 @@ TMB_ROUTINE(0x1b0d60, "InitWeaponsBefore__7Weapons", calls, none)
                 return;
         }
         f[20] = 0;
-        call.leave(s3, call.reg(s4) + 0x130);
-        call.leave(s1, call.reg(s4) + 0xa0);
+        call.leave(s3, self + 0x130);
+        call.leave(s1, self + 0xa0);
         call.leave(s2, 99);
         [[fallthrough]];
     case kWeapon:
@@ -1537,8 +1547,8 @@ TMB_ROUTINE(0x1b0d60, "InitWeaponsBefore__7Weapons", calls, none)
             goto weapon;
         }
         {
-            const uint32_t s1Value = call.reg(s4) + 0xb060u;
-            const uint32_t s0Value = call.reg(s4) + 0x8000u;
+            const uint32_t s1Value = self + 0xb060u;
+            const uint32_t s0Value = self + 0x8000u;
             call.leave(v0, 0xb060);
             call.leave(v1, 0x8000);
             call.leave(s0, s0Value);
@@ -1568,13 +1578,13 @@ TMB_ROUTINE(0x1b0d60, "InitWeaponsBefore__7Weapons", calls, none)
             goto flame;
         }
         {
-            const uint32_t v0Value2 = call.reg(s4) + 0x8000u;
+            const uint32_t v0Value2 = self + 0x8000u;
             call.leave(v0, v0Value2);
             call.leave(v1, 0xb020);
             call.leave(a0, 0x480000);
         }
         zero(v0, 0x300c);
-        call.leave(v1, call.reg(s4) + call.reg(v1));
+        call.leave(v1, self + call.reg(v1));
         zero(v0, 0x2fa4);
         call.leave(a0, sym::axleShockWaveScale);
         call.leave(s2, 3);
@@ -1631,6 +1641,7 @@ TMB_ROUTINE(0x1b6840, "CopHD__6Weapon", calls, none)
         kFollowed = 0x1b6928, kMessaged = 0x1b6968, kDispatched = 0x1b6984, kFx = 0x1b6998, kFxOnly = 0x1b69b0,
         kKilled = 0x1b69b8, kQuarter = 0x3e800000
     };
+    uint32_t weapon = call.reg(s1); // what s1 holds (a resume re-enters here)
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
     const auto finish = [&] { call.close64(0xb0, {{ra, 0xa0}, {s3, 0x90}, {s2, 0x80}, {s1, 0x70}, {s0, 0x60}}); };
@@ -1652,9 +1663,10 @@ TMB_ROUTINE(0x1b6840, "CopHD__6Weapon", calls, none)
             call.leave(v0, 0x190c20);
             call.leave(v1, game);
             call.leave64(s1, a0Value);
+            weapon = call.reg(s1);
             call.leave(s3, s3Value);
         }
-        const uint32_t self = call.reg(s1);
+        const uint32_t self = weapon;
         {
             const uint32_t s0Value = call.sp() + offsetof(WeaponCopHDFrame, hitResult);
             const uint32_t s2Value = self + 0x80;
@@ -1700,7 +1712,7 @@ TMB_ROUTINE(0x1b6840, "CopHD__6Weapon", calls, none)
     case kInfo:
     {
         {
-            const uint32_t self = call.reg(s1), info = call.reg(v0);
+            const uint32_t self = weapon, info = call.reg(v0);
             // type: self Weapon
             const uint32_t kind2 = as<Weapon>(self)->kind;
             const uint64_t s2Value2 = call.reg64(s2);
@@ -1744,13 +1756,13 @@ TMB_ROUTINE(0x1b6840, "CopHD__6Weapon", calls, none)
         }
         if (call.reg64(v1) != call.reg64(s0))
         {
-            call.leave(a0, as<Weapon>(call.reg(s1))->owner);
+            call.leave(a0, as<Weapon>(weapon)->owner);
             goto owner;
         }
         // type: a0 Vehicle
         {
             const uint32_t cs = as<Vehicle>(call.reg(a0))->cs;
-            const uint32_t model3 = as<Weapon>(call.reg(s1))->model;
+            const uint32_t model3 = as<Weapon>(weapon)->model;
             const uint32_t a1Value = cs + 0x10;
             const uint32_t a0Value4 = model3 + 0x10;
             call.leave(a0, a0Value4);
@@ -1761,12 +1773,12 @@ TMB_ROUTINE(0x1b6840, "CopHD__6Weapon", calls, none)
     }
         [[fallthrough]];
     case kFollowed:
-        call.leave(a0, as<Weapon>(call.reg(s1))->owner);
+        call.leave(a0, as<Weapon>(weapon)->owner);
     owner:
     {
         const uint32_t owner = call.reg(a0);
         // type: owner Vehicle
-        call.leave(v1, as<Weapon>(call.reg(s1))->kindState);
+        call.leave(v1, as<Weapon>(weapon)->kindState);
         call.leave(v0, as<Vehicle>(owner)->salvoStamp);
         if (call.reg64(v1) != call.reg64(v0))
         {
@@ -1795,14 +1807,14 @@ TMB_ROUTINE(0x1b6840, "CopHD__6Weapon", calls, none)
         [[fallthrough]];
     case kMessaged:
     messaged:
-        call.leave(a0, as<Weapon>(call.reg(s1))->owner);
+        call.leave(a0, as<Weapon>(weapon)->owner);
     kind:
         // type: a0 Vehicle
         call.leave(a3, as<Vehicle>(call.reg(a0))->ownerId);
     dispatch:
         call.leave(a1, call.sp());
         call.leave(a0, sdata->interactives);
-        call.leave(a2, as<Weapon>(call.reg(s1))->damage);
+        call.leave(a2, as<Weapon>(weapon)->damage);
         call.leave(t0, as<WeaponCopHDFrame>(call.sp())->hitHandle);
         if (call.callGuest(8, kDispatchHit, kDispatched))
             return;
@@ -2060,6 +2072,7 @@ TMB_ROUTINE(0x1b61a8, "ChargerHD__6Weapon", calls, none)
         kAfterIsInteractiveAVehicle = 0x1b627c, kAfterMathfCopyVector = 0x1b62b8, kAfterVehicleInitJump = 0x1b62c4,
         kAfterAddMessage = 0x1b6328, kAfterCreateWeaponFx = 0x1b635c, kAfterKillWeapon = 0x1b6364
     };
+    uint32_t self = call.reg(s1); // what s1 holds (a resume re-enters here)
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
     switch (call.from)
@@ -2108,6 +2121,7 @@ TMB_ROUTINE(0x1b61a8, "ChargerHD__6Weapon", calls, none)
         call.leave(a3, ownerId);
         call.leave(s0, s0Value);
         call.leave64(s1, a0Value);
+        self = call.reg(s1);
         call.leave(s2, s2Value);
         call.leave(s4, s4Value);
     }
@@ -2134,9 +2148,9 @@ afterCheckIgnoreHit:
         return;
 afterInitTakeHitInfo:
     {
-        const uint32_t kind = as<Weapon>(call.reg(s1))->kind;
+        const uint32_t kind = as<Weapon>(self)->kind;
         const uint64_t s2Value2 = call.reg64(s2);
-        const uint32_t model2 = as<Weapon>(call.reg(s1))->model;
+        const uint32_t model2 = as<Weapon>(self)->model;
         // type: v0 TakeHitDat
         as<TakeHitDat>(call.reg(v0))->weaponKind = kind;
         const uint32_t v1Value = model2 + 0x10;
@@ -2151,7 +2165,7 @@ afterInitTakeHitInfo:
     if (call.callGuest(8, kMathfSubVector, kAfterMathfSubVector))
         return;
 afterMathfSubVector:
-    call.leave(v0, as<Weapon>(call.reg(s1))->owner);
+    call.leave(v0, as<Weapon>(self)->owner);
     call.leave(a3, 0);
     if (call.reg64(v0) == 0)
         goto L_1b6258;
@@ -2160,7 +2174,7 @@ afterMathfSubVector:
 L_1b6258:
     call.leave(a0, sdata->interactives);
     call.move(a1, sp);
-    call.leave(a2, as<Weapon>(call.reg(s1))->damage);
+    call.leave(a2, as<Weapon>(self)->damage);
     call.leave(t0, as<WeaponChargerHDFrame>(call.sp())->hitHandle);
     if (call.callGuest(8, kDispatchHit, kAfterDispatchHit))
         return;
@@ -2189,7 +2203,7 @@ afterIsInteractiveAVehicle:
     if (call.reg64(v0) != call.reg64(a1))
         goto L_1b62bc;
     {
-        const uint32_t model3 = as<Weapon>(call.reg(s1))->model;
+        const uint32_t model3 = as<Weapon>(self)->model;
         const uint32_t cs = as<Vehicle>(call.reg(s0))->cs;
         const uint32_t a0Value4 = model3 + 0x10;
         const uint32_t a1Value = cs + 0x10;
@@ -2205,10 +2219,10 @@ L_1b62bc:
     if (call.callGuest(8, kVehicleInitJump, kAfterVehicleInitJump))
         return;
 afterVehicleInitJump:
-    call.leave(a0, as<Weapon>(call.reg(s1))->owner);
+    call.leave(a0, as<Weapon>(self)->owner);
     if (call.reg64(a0) == 0)
         goto L_1b6348;
-    call.leave(v1, as<Weapon>(call.reg(s1))->kindState);
+    call.leave(v1, as<Weapon>(self)->kindState);
     // type: a0 Vehicle
     call.leave(v0, as<Vehicle>(call.reg(a0))->salvoStamp);
     if (call.reg64(v1) != call.reg64(v0))
@@ -2224,7 +2238,7 @@ afterVehicleInitJump:
     }
     if (call.reg64(v1) != call.reg64(s3))
         goto L_1b6348;
-    call.leave(v0, as<Weapon>(call.reg(s1))->variant);
+    call.leave(v0, as<Weapon>(self)->variant);
     if (call.reg64(v0) != call.reg64(v1))
         goto L_1b6348;
     // type: s0 Vehicle
@@ -2250,11 +2264,11 @@ afterVehicleInitJump:
 afterAddMessage:
     goto L_1b6348;
 L_1b6330:
-    call.leave(v0, as<Weapon>(call.reg(s1))->hugGround);
+    call.leave(v0, as<Weapon>(self)->hugGround);
     if (call.reg64(v0) == 0)
         goto L_1b6348;
-    call.leave(v0, as<Weapon>(call.reg(s1))->model);
-    f[0] = as<Weapon>(call.reg(s1))->groundZ;
+    call.leave(v0, as<Weapon>(self)->model);
+    f[0] = as<Weapon>(self)->groundZ;
     // type: v0 HierCsPool
     as<HierCsPool>(call.reg(v0))->positionZ = f[0];
 L_1b6348:
@@ -2295,6 +2309,9 @@ TMB_ROUTINE(0x1b6fe0, "CheckIgnoreHit__6WeaponP9_hdResult", calls, none)
         kAfterDispatchHit2 = 0x1b7144, kAfterInitTakeHitInfo2 = 0x1b7160, kAfterMathfSubVector2 = 0x1b7190,
         kAfterDispatchHit3 = 0x1b71b0, kAfterDispatchHit4 = 0x1b71cc
     };
+    uint32_t self = call.reg(s0); // what s0 holds (a resume re-enters here)
+    uint32_t takeHitDat = call.reg(s1); // what s1 holds (a resume re-enters here)
+    uint32_t hdResult = call.reg(s2); // what s2 holds (a resume re-enters here)
     switch (call.from)
     {
     case kAfterInitTakeHitInfo:
@@ -2323,12 +2340,14 @@ TMB_ROUTINE(0x1b6fe0, "CheckIgnoreHit__6WeaponP9_hdResult", calls, none)
         const uint64_t a0Value = call.reg64(a0);
         call.leave(v0, hit);
         call.leave64(s0, a0Value);
+        self = call.reg(s0);
         call.leave64(s2, a1Value);
+        hdResult = call.reg(s2);
     }
     if (call.reg64(v0) == 0)
         goto L_1b71e4;
     {
-        const uint32_t surface = as<HdResult>(call.reg(s2))->surface;
+        const uint32_t surface = as<HdResult>(hdResult)->surface;
         const uint32_t v0Value = surface - 0x1388;
         const uint32_t v0Value2 = wide(v0Value) < 0x5aull;
         call.leave(v0, v0Value2);
@@ -2337,7 +2356,7 @@ TMB_ROUTINE(0x1b6fe0, "CheckIgnoreHit__6WeaponP9_hdResult", calls, none)
     }
     if (call.reg64(v0) == 0)
         goto L_1b701c;
-    as<HdResult>(call.reg(s2))->hit = 0;
+    as<HdResult>(hdResult)->hit = 0;
 L_1b701c:
     call.leave64(v1, call.reg64(a0) & 0xffffull);
     call.leave(v0, 0xb);
@@ -2354,7 +2373,7 @@ L_1b701c:
             goto L_1b703c;
     }
 L_1b7034:
-    as<HdResult>(call.reg(s2))->hit = 0;
+    as<HdResult>(hdResult)->hit = 0;
     call.leave(v0, call.reg(a1) - 0xbb8);
 L_1b703c:
     call.leave(v0, call.reg64(v0) < 0x3e8ull);
@@ -2470,9 +2489,9 @@ L_1b70d4:
         return;
 afterInitTakeHitInfo:
     {
-        const uint32_t kind = as<Weapon>(call.reg(s0))->kind;
-        const uint32_t model = as<Weapon>(call.reg(s0))->model;
-        const uint32_t a2Value = call.reg(s0) + 0x80;
+        const uint32_t kind = as<Weapon>(self)->kind;
+        const uint32_t model = as<Weapon>(self)->model;
+        const uint32_t a2Value = self + 0x80;
         // type: v0 TakeHitDat
         as<TakeHitDat>(call.reg(v0))->special = 1u;
         const uint32_t v1Value = model + 0x10;
@@ -2487,31 +2506,31 @@ afterInitTakeHitInfo:
     if (call.callGuest(8, kMathfSubVector, kAfterMathfSubVector))
         return;
 afterMathfSubVector:
-    call.leave(v0, as<Weapon>(call.reg(s0))->owner);
+    call.leave(v0, as<Weapon>(self)->owner);
     call.move(a1, sp);
     if (call.reg64(v0) == 0)
         goto L_1b7130;
     // type: v0 Vehicle
     call.leave(a3, as<Vehicle>(call.reg(v0))->ownerId);
     call.leave(a0, sdata->interactives);
-    call.leave(a2, as<Weapon>(call.reg(s0))->damage);
-    call.leave(t0, as<HdResult>(call.reg(s2))->handle);
+    call.leave(a2, as<Weapon>(self)->damage);
+    call.leave(t0, as<HdResult>(hdResult)->handle);
     if (call.callGuest(8, kDispatchHit, kAfterDispatchHit))
         return;
 afterDispatchHit:
-    as<HdResult>(call.reg(s2))->hit = 0;
+    as<HdResult>(hdResult)->hit = 0;
     goto L_1b7148;
 L_1b7130:
     call.leave(a0, sdata->interactives);
-    call.leave(a2, as<Weapon>(call.reg(s0))->damage);
+    call.leave(a2, as<Weapon>(self)->damage);
     call.leave(a3, 0);
-    call.leave(t0, as<HdResult>(call.reg(s2))->handle);
+    call.leave(t0, as<HdResult>(hdResult)->handle);
     if (call.callGuest(8, kDispatchHit, kAfterDispatchHit2))
         return;
 afterDispatchHit2:
-    as<HdResult>(call.reg(s2))->hit = 0;
+    as<HdResult>(hdResult)->hit = 0;
 L_1b7148:
-    call.leave(a0, as<HdResult>(call.reg(s2))->surface);
+    call.leave(a0, as<HdResult>(hdResult)->surface);
     call.leave(v0, 0x1964);
 L_1b7150:
     call.leave64(ra, as<WeaponCheckIgnoreHitFrame>(call.sp())->savedRa);
@@ -2523,11 +2542,11 @@ L_1b7150:
 afterInitTakeHitInfo2:
     {
         const uint64_t v0Value3 = call.reg64(v0);
-        const uint32_t kind2 = as<Weapon>(call.reg(s0))->kind;
-        const uint32_t model2 = as<Weapon>(call.reg(s0))->model;
+        const uint32_t kind2 = as<Weapon>(self)->kind;
+        const uint32_t model2 = as<Weapon>(self)->model;
         // type: v0Value3 TakeHitDat
         as<TakeHitDat>(static_cast<uint32_t>(v0Value3))->weaponKind = kind2;
-        const uint32_t a2Value2 = call.reg(s0) + 0x80;
+        const uint32_t a2Value2 = self + 0x80;
         const uint32_t v0Value4 = model2 + 0x10;
         as<TakeHitDat>(static_cast<uint32_t>(v0Value3))->special = 1u;
         as<TakeHitDat>(static_cast<uint32_t>(v0Value3))->point = v0Value4;
@@ -2538,43 +2557,44 @@ afterInitTakeHitInfo2:
         call.leave(a1, v0Value4);
         call.leave(a2, a2Value2);
         call.leave64(s1, v0Value3);
+        takeHitDat = call.reg(s1);
     }
     if (call.callGuest(8, kMathfSubVector, kAfterMathfSubVector2))
         return;
 afterMathfSubVector2:
-    call.leave(v0, as<Weapon>(call.reg(s0))->owner);
+    call.leave(v0, as<Weapon>(self)->owner);
     call.move(a1, sp);
     if (call.reg64(v0) == 0)
         goto L_1b71b8;
     // type: v0 Vehicle
     call.leave(a3, as<Vehicle>(call.reg(v0))->ownerId);
     call.leave(a0, sdata->interactives);
-    call.leave(a2, as<Weapon>(call.reg(s0))->damage);
-    call.leave(t0, as<HdResult>(call.reg(s2))->handle);
+    call.leave(a2, as<Weapon>(self)->damage);
+    call.leave(t0, as<HdResult>(hdResult)->handle);
     if (call.callGuest(8, kDispatchHit, kAfterDispatchHit3))
         return;
 afterDispatchHit3:
     // type: s1 TakeHitDat
-    call.leave(v0, as<TakeHitDat>(call.reg(s1))->blocked);
+    call.leave(v0, as<TakeHitDat>(takeHitDat)->blocked);
     goto L_1b71d0;
 L_1b71b8:
     call.leave(a0, sdata->interactives);
-    call.leave(a2, as<Weapon>(call.reg(s0))->damage);
+    call.leave(a2, as<Weapon>(self)->damage);
     call.leave(a3, 0);
-    call.leave(t0, as<HdResult>(call.reg(s2))->handle);
+    call.leave(t0, as<HdResult>(hdResult)->handle);
     if (call.callGuest(8, kDispatchHit, kAfterDispatchHit4))
         return;
 afterDispatchHit4:
     // type: s1 TakeHitDat
-    call.leave(v0, as<TakeHitDat>(call.reg(s1))->blocked);
+    call.leave(v0, as<TakeHitDat>(takeHitDat)->blocked);
 L_1b71d0:
     call.leave64(ra, as<WeaponCheckIgnoreHitFrame>(call.sp())->savedRa);
     if (call.reg64(v0) != 0)
         goto L_1b71e8;
-    call.leave(v0, as<Weapon>(call.reg(s0))->dropped);
+    call.leave(v0, as<Weapon>(self)->dropped);
     if (call.reg64(v0) == 0)
     {
-        as<HdResult>(call.reg(s2))->hit = 0;
+        as<HdResult>(hdResult)->hit = 0;
         goto L_1b71e8;
     }
 L_1b71e4:
@@ -2606,6 +2626,7 @@ TMB_ROUTINE(0x1b5fb8, "DropMineHD__6Weapon", calls, none)
         kAfterVehicleInitJump = 0x1b6124, kAfterVehicleInitJump2 = 0x1b6144, kAfterCreateWeaponFx = 0x1b6168,
         kAfterCreateWeaponFx2 = 0x1b6180, kAfterKillWeapon = 0x1b6188
     };
+    uint32_t self = call.reg(s0); // what s0 holds (a resume re-enters here)
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
     switch (call.from)
@@ -2660,23 +2681,24 @@ TMB_ROUTINE(0x1b5fb8, "DropMineHD__6Weapon", calls, none)
         call.leave(a0, game);
         call.leave(a1, model);
         call.leave64(s0, a0Value);
+        self = call.reg(s0);
         call.leave(s3, s3Value);
     }
     if (call.reg64(v1) == 0)
         goto L_1b6040;
-    call.leave(s2, call.reg(s0) + 0x80);
+    call.leave(s2, self + 0x80);
     call.leave(s1, call.sp() + offsetof(WeaponDropMineHDFrame, hitResult));
     call.leave(a0, call.reg(a1) + 0x10);
-    call.leave(a3, as<Weapon>(call.reg(s0))->ownerId);
+    call.leave(a3, as<Weapon>(self)->ownerId);
     call.move(a1, s2);
     call.move(a2, s1);
     if (call.callGuest(8, kHdPntSphereTest, kAfterHdPntSphereTest))
         return;
 afterHdPntSphereTest:
-    call.leave(v0, as<Weapon>(call.reg(s0))->model);
+    call.leave(v0, as<Weapon>(self)->model);
     goto L_1b6060;
 L_1b6040:
-    call.leave(s2, call.reg(s0) + 0x80);
+    call.leave(s2, self + 0x80);
     call.leave(s1, call.sp() + offsetof(WeaponDropMineHDFrame, hitResult));
     call.leave(a0, call.reg(a1) + 0x10);
     call.move(a2, s1);
@@ -2685,7 +2707,7 @@ L_1b6040:
     if (call.callGuest(8, kHdPntSphereTest, kAfterHdPntSphereTest2))
         return;
 afterHdPntSphereTest2:
-    call.leave(v0, as<Weapon>(call.reg(s0))->model);
+    call.leave(v0, as<Weapon>(self)->model);
 L_1b6060:
     {
         const uint64_t s1Value = call.reg64(s1);
@@ -2717,8 +2739,8 @@ afterCheckIgnoreHit:
         return;
 afterInitTakeHitInfo:
     {
-        const uint32_t kind = as<Weapon>(call.reg(s0))->kind;
-        const uint32_t model2 = as<Weapon>(call.reg(s0))->model;
+        const uint32_t kind = as<Weapon>(self)->kind;
+        const uint32_t model2 = as<Weapon>(self)->model;
         // type: v0 TakeHitDat
         as<TakeHitDat>(call.reg(v0))->special = 1u;
         const uint32_t v1Value2 = model2 + 0x10;
@@ -2735,13 +2757,13 @@ afterInitTakeHitInfo:
         return;
 afterMathfSubVector:
     {
-        const uint32_t owner = as<Weapon>(call.reg(s0))->owner;
+        const uint32_t owner = as<Weapon>(self)->owner;
         const uint64_t a1Value = call.reg64(sp);
         const uint32_t hitHandle = as<WeaponDropMineHDFrame>(call.sp())->hitHandle;
         const uint32_t interactives = sdata->interactives;
         // type: owner Vehicle
         const uint32_t ownerId = as<Vehicle>(owner)->ownerId;
-        const uint32_t damage = as<Weapon>(call.reg(s0))->damage;
+        const uint32_t damage = as<Weapon>(self)->damage;
         call.leave(v0, owner);
         call.leave(a0, interactives);
         call.leave64(a1, a1Value);
@@ -2765,7 +2787,7 @@ afterIsInteractiveAVehicle:
             goto afterVehicleInitJump2;
     }
     {
-        const uint32_t damage2 = as<Weapon>(call.reg(s0))->damage;
+        const uint32_t damage2 = as<Weapon>(self)->damage;
         const uint32_t v0Value2 = static_cast<int64_t>(call.reg64(v0)) < static_cast<int64_t>(wide(damage2));
         call.leave(v0, v0Value2);
         call.leave(v1, damage2);
@@ -2784,7 +2806,7 @@ afterIsInteractiveAVehicle:
     if (call.callGuest(8, kVehicleInitJump, kAfterVehicleInitJump))
         return;
 afterVehicleInitJump:
-    call.leave(v1, as<Weapon>(call.reg(s0))->damage);
+    call.leave(v1, as<Weapon>(self)->damage);
     goto L_1b6148;
 L_1b612c:
     call.leave(a0, as<WeaponDropMineHDFrame>(call.sp())->vehicleIndex);
@@ -2795,7 +2817,7 @@ L_1b612c:
     if (call.callGuest(8, kVehicleInitJump, kAfterVehicleInitJump2))
         return;
 afterVehicleInitJump2:
-    call.leave(v1, as<Weapon>(call.reg(s0))->damage);
+    call.leave(v1, as<Weapon>(self)->damage);
 L_1b6148:
     {
         const uint32_t dROP_MINE_DAMAGE = sdata->DROP_MINE_DAMAGE;
@@ -3121,6 +3143,7 @@ TMB_ROUTINE(0x1b69d8, "SpectreHD__6Weapon", calls, none)
         kAfterVehicleInitJump = 0x1b6b9c, kAfterCreateWeaponFx = 0x1b6bb0, kAfterCreateWeaponFx2 = 0x1b6bc8,
         kAfterKillWeapon = 0x1b6bd0
     };
+    uint32_t self = call.reg(s1); // what s1 holds (a resume re-enters here)
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
     switch (call.from)
@@ -3171,6 +3194,7 @@ TMB_ROUTINE(0x1b69d8, "SpectreHD__6Weapon", calls, none)
         call.leave(a3, ownerId);
         call.leave(s0, s0Value);
         call.leave64(s1, a0Value);
+        self = call.reg(s1);
         call.leave(s2, s2Value);
         call.leave(s4, s4Value);
     }
@@ -3187,16 +3211,16 @@ afterHdPntSphereTest:
     call.move(a1, s0);
     if (call.reg64(v0) != 0)
         goto L_1b6ad4;
-    call.leave(v0, as<Weapon>(call.reg(s1))->targetVehicle);
+    call.leave(v0, as<Weapon>(self)->targetVehicle);
     if (call.reg64(v0) == 0)
         goto L_1b6ad4;
-    call.leave(v0, as<Weapon>(call.reg(s1))->kindState);
+    call.leave(v0, as<Weapon>(self)->kindState);
     as<WeaponSpectreHDFrame>(call.sp())->hitClear = 0;
     if (call.reg64(v0) != 0)
         goto L_1b6ad4;
     {
         const uint32_t volumeKind = as<WeaponSpectreHDFrame>(call.sp())->volumeKind;
-        as<Weapon>(call.reg(s1))->kindState = 1u;
+        as<Weapon>(self)->kindState = 1u;
         const uint32_t v0Value2 = volumeKind - 0x1;
         const uint32_t v0Value3 = v0Value2 << 24;
         const uint32_t a0Value3 = static_cast<uint32_t>(static_cast<int32_t>(v0Value3) >> 24);
@@ -3255,7 +3279,7 @@ afterParticleCreateFx:
     call.move(a1, s0);
     goto L_1b6ad4;
 L_1b6acc:
-    as<Weapon>(call.reg(s1))->kindState = 0;
+    as<Weapon>(self)->kindState = 0;
 L_1b6ad0:
     call.move(a1, s0);
 L_1b6ad4:
@@ -3281,9 +3305,9 @@ afterCheckIgnoreHit:
         return;
 afterInitTakeHitInfo:
     {
-        const uint32_t kind = as<Weapon>(call.reg(s1))->kind;
+        const uint32_t kind = as<Weapon>(self)->kind;
         const uint64_t s2Value2 = call.reg64(s2);
-        const uint32_t model2 = as<Weapon>(call.reg(s1))->model;
+        const uint32_t model2 = as<Weapon>(self)->model;
         // type: v0 TakeHitDat
         as<TakeHitDat>(call.reg(v0))->weaponKind = kind;
         const uint32_t v1Value4 = model2 + 0x10;
@@ -3298,7 +3322,7 @@ afterInitTakeHitInfo:
     if (call.callGuest(8, kMathfSubVector, kAfterMathfSubVector))
         return;
 afterMathfSubVector:
-    call.leave(v0, as<Weapon>(call.reg(s1))->owner);
+    call.leave(v0, as<Weapon>(self)->owner);
     call.leave(a3, 0);
     if (call.reg64(v0) == 0)
         goto L_1b6b34;
@@ -3307,7 +3331,7 @@ afterMathfSubVector:
 L_1b6b34:
     call.leave(a0, sdata->interactives);
     call.move(a1, sp);
-    call.leave(a2, as<Weapon>(call.reg(s1))->damage);
+    call.leave(a2, as<Weapon>(self)->damage);
     call.leave(t0, as<WeaponSpectreHDFrame>(call.sp())->hitHandle);
     if (call.callGuest(8, kDispatchHit, kAfterDispatchHit))
         return;
@@ -3338,7 +3362,7 @@ afterIsInteractiveAVehicle:
     if (call.reg64(v1) != call.reg64(s3))
         goto L_1b6b94;
     {
-        const uint32_t model3 = as<Weapon>(call.reg(s1))->model;
+        const uint32_t model3 = as<Weapon>(self)->model;
         const uint32_t cs = as<Vehicle>(call.reg(s0))->cs;
         const uint32_t a0Value5 = model3 + 0x10;
         const uint32_t a1Value = cs + 0x10;
@@ -3699,6 +3723,7 @@ TMB_ROUTINE(0x1b4930, "MachineGunHD__6Weapon", calls, none)
         kAfterMathfNormalize = 0x1b4af8, kAfterMathfMatrixFromNormal = 0x1b4b04, kAfterMathfCopyVector = 0x1b4b40,
         kAfterKillWeapon = 0x1b4b50
     };
+    uint32_t self = call.reg(s6); // what s6 holds (a resume re-enters here)
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
     switch (call.from)
@@ -3758,6 +3783,7 @@ TMB_ROUTINE(0x1b4930, "MachineGunHD__6Weapon", calls, none)
         call.leave(s0, s0Value);
         call.leave(s1, s7Value);
         call.leave64(s6, a0Value);
+        self = call.reg(s6);
         call.leave(s7, s7Value);
     }
     if (call.callGuest(8, kHdPntTest, kAfterHdPntTest))
@@ -3777,7 +3803,7 @@ afterCheckIgnoreHit:
     }
     if (call.reg64(v0) == 0)
     {
-        call.leave(v0, as<Weapon>(call.reg(s6))->owner);
+        call.leave(v0, as<Weapon>(self)->owner);
         goto L_1b4a10;
     }
     call.leave(a0, sdata->game);
@@ -3785,8 +3811,8 @@ afterCheckIgnoreHit:
         return;
 afterInitTakeHitInfo:
     {
-        const uint32_t kind = as<Weapon>(call.reg(s6))->kind;
-        const uint32_t model2 = as<Weapon>(call.reg(s6))->model;
+        const uint32_t kind = as<Weapon>(self)->kind;
+        const uint32_t model2 = as<Weapon>(self)->model;
         const uint64_t s0Value2 = call.reg64(s0);
         fieldAt<&TheGame::hitInfoWeaponKind>(call.reg(v0) + 0x10) = kind;
         const uint64_t a0Value3 = call.reg64(sp);
@@ -3801,28 +3827,28 @@ afterInitTakeHitInfo:
     if (call.callGuest(8, kMathfSubVector, kAfterMathfSubVector))
         return;
 afterMathfSubVector:
-    call.leave(v0, as<Weapon>(call.reg(s6))->owner);
+    call.leave(v0, as<Weapon>(self)->owner);
     call.move(a1, sp);
     if (call.reg64(v0) == 0)
         goto L_1b49f8;
     call.leave(a3, as<Vehicle>(call.reg(v0))->ownerId);
     call.leave(a0, sdata->interactives);
-    call.leave(a2, as<Weapon>(call.reg(s6))->damage);
+    call.leave(a2, as<Weapon>(self)->damage);
     call.leave(t0, as<WeaponMachineGunHDFrame>(call.sp())->hitHandle);
     if (call.callGuest(8, kDispatchHit, kAfterDispatchHit))
         return;
 afterDispatchHit:
-    call.leave(v0, as<Weapon>(call.reg(s6))->owner);
+    call.leave(v0, as<Weapon>(self)->owner);
     goto L_1b4a10;
 L_1b49f8:
     call.leave(a0, sdata->interactives);
-    call.leave(a2, as<Weapon>(call.reg(s6))->damage);
+    call.leave(a2, as<Weapon>(self)->damage);
     call.leave(a3, 0);
     call.leave(t0, as<WeaponMachineGunHDFrame>(call.sp())->hitHandle);
     if (call.callGuest(8, kDispatchHit, kAfterDispatchHit2))
         return;
 afterDispatchHit2:
-    call.leave(v0, as<Weapon>(call.reg(s6))->owner);
+    call.leave(v0, as<Weapon>(self)->owner);
 L_1b4a10:
     if (call.reg64(v0) == 0)
         goto L_1b4a68;
@@ -3839,7 +3865,7 @@ L_1b4a10:
 afterParticleCreateFx:
     {
         const uint32_t game = sdata->game;
-        const uint32_t model3 = as<Weapon>(call.reg(s6))->model;
+        const uint32_t model3 = as<Weapon>(self)->model;
         const uint64_t v0Value = 0x1b0000ull | 0x37b0ull;
         const uint32_t volumeKind = as<WeaponMachineGunHDFrame>(call.sp())->volumeKind;
         const uint32_t a0Value4 = game + static_cast<uint32_t>(v0Value);
@@ -3879,7 +3905,7 @@ afterParticleGetParticle:
     if (call.reg64(s5) == 0)
         goto L_1b4b48;
     {
-        const uint32_t model4 = as<Weapon>(call.reg(s6))->model;
+        const uint32_t model4 = as<Weapon>(self)->model;
         const uint64_t s0Value3 = call.reg64(s0);
         const uint64_t s2Value = call.reg64(s2);
         const uint32_t a1Value3 = model4 + 0x10;
@@ -4573,6 +4599,7 @@ TMB_ROUTINE(0x1b65e0, "HalHD__6Weapon", calls, none)
         kAfterDispatchHit = 0x1b67e4, kAfterCreateWeaponFx = 0x1b67f8, kAfterKillWeapon = 0x1b6800,
         kAfterCreateWeaponFx2 = 0x1b681c, kAfterKillWeapon2 = 0x1b6824
     };
+    uint32_t self = call.reg(s1); // what s1 holds (a resume re-enters here)
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
     switch (call.from)
@@ -4631,6 +4658,7 @@ TMB_ROUTINE(0x1b65e0, "HalHD__6Weapon", calls, none)
         call.leave(a3, ownerId);
         call.leave(s0, s0Value);
         call.leave64(s1, a0Value);
+        self = call.reg(s1);
         call.leave(s2, s2Value);
         call.leave(s3, s3Value);
     }
@@ -4673,7 +4701,7 @@ afterIsInteractiveAVehicle:
     }
     if (call.reg64(v0) != call.reg64(a0))
     {
-        call.leave(v0, as<Weapon>(call.reg(s1))->kindState);
+        call.leave(v0, as<Weapon>(self)->kindState);
         goto L_1b6688;
     }
     call.move(a0, a1);
@@ -4682,20 +4710,20 @@ L_1b6688:
     call.leave64(ra, as<WeaponHalHDFrame>(call.sp())->savedRa);
     if (call.reg64(v0) != 0)
         goto L_1b6828;
-    as<Weapon>(call.reg(s1))->targetVehicle = call.reg(v1);
+    as<Weapon>(self)->targetVehicle = call.reg(v1);
     // type: v1 Vehicle
     call.leave(v0, as<Vehicle>(call.reg(v1))->shieldUp);
-    call.leave(a1, call.reg(s1) + 0xc0);
+    call.leave(a1, self + 0xc0);
     if (call.reg64(v0) == 0)
         goto L_1b66ec;
-    f[0] = as<Weapon>(call.reg(s1))->heading;
-    call.leave(a0, call.reg(s1) + 0xd0);
+    f[0] = as<Weapon>(self)->heading;
+    call.leave(a0, self + 0xd0);
     f[1] = call.read<uint32_t>(0x4fa4fc); // 0.2617994f
-    as<Weapon>(call.reg(s1))->kindState = 0;
+    as<Weapon>(self)->kindState = 0;
     f[0] = bozo::fadd(ctx, f[0], f[1]);
-    as<Weapon>(call.reg(s1))->targetVehicle = 0;
-    as<Weapon>(call.reg(s1))->pitch = f[1];
-    as<Weapon>(call.reg(s1))->heading = f[0];
+    as<Weapon>(self)->targetVehicle = 0;
+    as<Weapon>(self)->pitch = f[1];
+    as<Weapon>(self)->heading = f[0];
     if (call.callGuest(8, kMathfRotMatrixPH, kAfterMathfRotMatrixPH))
         return;
 afterMathfRotMatrixPH:
@@ -4703,23 +4731,23 @@ afterMathfRotMatrixPH:
     f[1] = call.read<uint32_t>(0x4fa504); // 0.6111111f
     call.leave(at, 0x41c80000); // 25.0f
     f[2] = call.reg(at);
-    as<Weapon>(call.reg(s1))->spinHeading = f[0];
-    as<Weapon>(call.reg(s1))->velocityY = f[1];
-    as<Weapon>(call.reg(s1))->mph = f[2];
-    as<Weapon>(call.reg(s1))->spinPitch = f[0];
-    as<Weapon>(call.reg(s1))->spinRoll = f[0];
+    as<Weapon>(self)->spinHeading = f[0];
+    as<Weapon>(self)->velocityY = f[1];
+    as<Weapon>(self)->mph = f[2];
+    as<Weapon>(self)->spinPitch = f[0];
+    as<Weapon>(self)->spinRoll = f[0];
     goto afterKillWeapon2;
 L_1b66ec:
     {
-        const uint32_t owner = as<Weapon>(call.reg(s1))->owner;
+        const uint32_t owner = as<Weapon>(self)->owner;
         f[12] = 0;
-        as<Weapon>(call.reg(s1))->kindState = 1u;
-        as<Weapon>(call.reg(s1))->age = 0;
+        as<Weapon>(self)->kindState = 1u;
+        as<Weapon>(self)->age = 0;
         f[13] = f[12];
         // type: owner Vehicle
         as<Vehicle>(owner)->specialTimer = 0x64u;
         f[14] = f[12];
-        const uint32_t a0Value3 = call.reg(s1) + 0x90;
+        const uint32_t a0Value3 = self + 0x90;
         call.leave(v0, 1);
         call.leave(v1, 0x64);
         call.leave(a0, a0Value3);
@@ -4728,7 +4756,7 @@ L_1b66ec:
         return;
 afterMathfSetFVector:
     {
-        const uint32_t owner2 = as<Weapon>(call.reg(s1))->owner;
+        const uint32_t owner2 = as<Weapon>(self)->owner;
         const uint32_t s0Value2 = call.sp() + offsetof(WeaponHalHDFrame, animHandle);
         // type: owner2 Vehicle
         const uint32_t carId = as<Vehicle>(owner2)->carId;
@@ -4747,7 +4775,7 @@ afterAnimationGetHandle:
         return;
 afterAnimationPause:
     {
-        const uint32_t owner3 = as<Weapon>(call.reg(s1))->owner;
+        const uint32_t owner3 = as<Weapon>(self)->owner;
         const uint64_t s0Value3 = call.reg64(s0);
         // type: owner3 Vehicle
         const uint32_t carId2 = as<Vehicle>(owner3)->carId;
@@ -4765,15 +4793,15 @@ afterAnimationGetHandle2:
     if (call.callGuest(8, kAnimationStart, kAfterAnimationStart))
         return;
 afterAnimationStart:
-    call.leave(v0, as<Weapon>(call.reg(s1))->model);
-    f[1] = as<Weapon>(call.reg(s1))->pitch;
+    call.leave(v0, as<Weapon>(self)->model);
+    f[1] = as<Weapon>(self)->pitch;
     // type: v0 HierCsPool
     f[0] = as<HierCsPool>(call.reg(v0))->pitch;
     f[2] = as<HierCsPool>(call.reg(v0))->yaw;
     f[0] = bozo::fsub(ctx, f[0], f[1]);
-    as<Weapon>(call.reg(s1))->ownAngles = 0;
+    as<Weapon>(self)->ownAngles = 0;
     as<HierCsPool>(call.reg(v0))->pitch = f[0];
-    f[1] = as<Weapon>(call.reg(s1))->heading;
+    f[1] = as<Weapon>(self)->heading;
     f[2] = bozo::fsub(ctx, f[2], f[1]);
     as<HierCsPool>(call.reg(v0))->yaw = f[2];
     goto afterKillWeapon2;
@@ -4784,9 +4812,9 @@ L_1b6790:
         return;
 afterInitTakeHitInfo:
     {
-        const uint32_t kind = as<Weapon>(call.reg(s1))->kind;
+        const uint32_t kind = as<Weapon>(self)->kind;
         const uint64_t v0Value2 = call.reg64(v0);
-        const uint32_t model2 = as<Weapon>(call.reg(s1))->model;
+        const uint32_t model2 = as<Weapon>(self)->model;
         // type: v0Value2 TakeHitDat
         as<TakeHitDat>(static_cast<uint32_t>(v0Value2))->weaponKind = kind;
         const uint64_t s2Value2 = call.reg64(s2);
@@ -4805,12 +4833,12 @@ afterInitTakeHitInfo:
         return;
 afterMathfSubVector:
     {
-        const uint32_t owner4 = as<Weapon>(call.reg(s1))->owner;
+        const uint32_t owner4 = as<Weapon>(self)->owner;
         const uint64_t a1Value = call.reg64(sp);
         const uint32_t interactives = sdata->interactives;
         // type: owner4 Vehicle
         const uint32_t ownerId2 = as<Vehicle>(owner4)->ownerId;
-        const uint32_t damage = as<Weapon>(call.reg(s1))->damage;
+        const uint32_t damage = as<Weapon>(self)->damage;
         const uint32_t hitHandle = as<WeaponHalHDFrame>(call.sp())->hitHandle;
         call.leave(v0, owner4);
         call.leave(a0, interactives);
@@ -4888,6 +4916,7 @@ TMB_ROUTINE(0x1b9550, "KillWeapon__6Weapon", calls, none)
         kAfterDecrementWeaponCount4 = 0x1b96f0, kAfterParticleKillFx = 0x1b974c, kAfterParticleKillFx2 = 0x1b9754,
         kAfterTerminateProjectileSound = 0x1b976c, kAfterPlightDestroy = 0x1b9780
     };
+    uint32_t self = call.reg(s1); // what s1 holds (a resume re-enters here)
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
     switch (call.from)
@@ -4935,11 +4964,12 @@ TMB_ROUTINE(0x1b9550, "KillWeapon__6Weapon", calls, none)
         call.leave(v0, 4);
         call.leave(s0, kind);
         call.leave64(s1, a0Value);
+        self = call.reg(s1);
     }
     if (call.reg64(s0) != call.reg64(v0))
         goto L_1b95f8;
     {
-        const uint32_t owner = as<Weapon>(call.reg(s1))->owner;
+        const uint32_t owner = as<Weapon>(self)->owner;
         const uint32_t game = sdata->game;
         const uint64_t a0Value2 = 0x190000ull | 0xc20ull;
         // type: owner Vehicle
@@ -4956,20 +4986,20 @@ TMB_ROUTINE(0x1b9550, "KillWeapon__6Weapon", calls, none)
         return;
 afterClearGasCanReticle:
     {
-        const uint32_t owner2 = as<Weapon>(call.reg(s1))->owner;
+        const uint32_t owner2 = as<Weapon>(self)->owner;
         const uint32_t weaponAmmo = as<Vehicle>(owner2)->weaponAmmo[4];
         call.leave(v0, weaponAmmo);
         call.leave(a0, owner2);
     }
     if (call.reg64(v0) == 0)
     {
-        call.leave(v0, as<Weapon>(call.reg(s1))->dropped);
+        call.leave(v0, as<Weapon>(self)->dropped);
         goto L_1b95d0;
     }
     call.leave(v0, as<Vehicle>(call.reg(a0))->launcherWeapon);
     if (call.reg64(v0) != call.reg64(s0))
     {
-        call.leave(v0, as<Weapon>(call.reg(s1))->dropped);
+        call.leave(v0, as<Weapon>(self)->dropped);
         goto L_1b95d0;
     }
     {
@@ -4984,13 +5014,13 @@ afterClearGasCanReticle:
     if (call.callGuest(8, kStartAnimation, kAfterStartAnimation))
         return;
 afterStartAnimation:
-    call.leave(v0, as<Weapon>(call.reg(s1))->dropped);
+    call.leave(v0, as<Weapon>(self)->dropped);
 L_1b95d0:
     call.leave(a1, 0);
     if (call.reg64(v0) == 0)
         goto afterAnimationStartReverse;
     {
-        const uint32_t owner3 = as<Weapon>(call.reg(s1))->owner;
+        const uint32_t owner3 = as<Weapon>(self)->owner;
         const uint32_t a0Value6 = owner3 + 0x29a8;
         call.leave(a0, a0Value6);
     }
@@ -4999,11 +5029,11 @@ L_1b95d0:
 afterAnimationStartReverse:
     call.leave(a0, sdata->game);
     call.leave(a2, 4);
-    call.leave(a1, as<Weapon>(call.reg(s1))->owner);
+    call.leave(a1, as<Weapon>(self)->owner);
     if (call.callGuest(8, kDecrementWeaponCount, kAfterDecrementWeaponCount))
         return;
 afterDecrementWeaponCount:
-    call.leave(s0, as<Weapon>(call.reg(s1))->kind);
+    call.leave(s0, as<Weapon>(self)->kind);
 L_1b95f8:
     call.leave(v0, 0xc);
     {
@@ -5013,7 +5043,7 @@ L_1b95f8:
             goto L_1b968c;
     }
     {
-        const uint32_t owner4 = as<Weapon>(call.reg(s1))->owner;
+        const uint32_t owner4 = as<Weapon>(self)->owner;
         const uint32_t satelliteIndex = as<Vehicle>(owner4)->satelliteIndex;
         call.leave(v0, satelliteIndex);
         call.leave(a1, owner4);
@@ -5030,7 +5060,7 @@ L_1b95f8:
         return;
 afterDecrementWeaponCount2:
     {
-        const uint32_t owner5 = as<Weapon>(call.reg(s1))->owner;
+        const uint32_t owner5 = as<Weapon>(self)->owner;
         const uint32_t a0Value7 = owner5 + 0x2820;
         call.leave(a0, a0Value7);
     }
@@ -5038,7 +5068,7 @@ afterDecrementWeaponCount2:
         return;
 afterTerminateSkillIncomingSound:
     {
-        const uint32_t vehicle = as<Weapon>(call.reg(s1))->owner;
+        const uint32_t vehicle = as<Weapon>(self)->owner;
         // type: vehicle Vehicle
         const uint32_t weaponReticle = as<Vehicle>(vehicle)->weaponReticle;
         const uint64_t a0Value8 = call.reg64(sp);
@@ -5069,7 +5099,7 @@ afterAnimationSetToFrame:
     {
         const uint32_t game2 = sdata->game;
         const uint64_t a0Value9 = 0x190000ull | 0xc20ull;
-        const uint32_t owner6 = as<Weapon>(call.reg(s1))->owner;
+        const uint32_t owner6 = as<Weapon>(self)->owner;
         const uint32_t a0Value10 = game2 + static_cast<uint32_t>(a0Value9);
         call.leave(v0, game2);
         call.leave(a0, a0Value10);
@@ -5078,13 +5108,13 @@ afterAnimationSetToFrame:
     if (call.callGuest(8, kClearSatelliteReticle, kAfterClearSatelliteReticle))
         return;
 afterClearSatelliteReticle:
-    call.leave(s0, as<Weapon>(call.reg(s1))->kind);
+    call.leave(s0, as<Weapon>(self)->kind);
     goto L_1b9688;
 L_1b9680:
     // type: a1 Vehicle
     as<Vehicle>(call.reg(a1))->satelliteIndex = call.reg(v0);
 L_1b9684:
-    call.leave(s0, as<Weapon>(call.reg(s1))->kind);
+    call.leave(s0, as<Weapon>(self)->kind);
 L_1b9688:
     call.leave(v0, 0x18);
 L_1b968c:
@@ -5095,7 +5125,7 @@ L_1b968c:
             goto L_1b96cc;
     }
     {
-        const uint32_t owner7 = as<Weapon>(call.reg(s1))->owner;
+        const uint32_t owner7 = as<Weapon>(self)->owner;
         const uint32_t game3 = sdata->game;
         const uint64_t a0Value11 = 0x190000ull | 0xc20ull;
         // type: owner7 Vehicle
@@ -5112,11 +5142,11 @@ L_1b968c:
 afterClearWreckingBallReticle:
     call.leave(a0, sdata->game);
     call.leave(a2, 1);
-    call.leave(a1, as<Weapon>(call.reg(s1))->owner);
+    call.leave(a1, as<Weapon>(self)->owner);
     if (call.callGuest(8, kDecrementWeaponCount, kAfterDecrementWeaponCount3))
         return;
 afterDecrementWeaponCount3:
-    call.leave(s0, as<Weapon>(call.reg(s1))->kind);
+    call.leave(s0, as<Weapon>(self)->kind);
     call.leave(v0, 0x19);
 L_1b96cc:
     {
@@ -5126,7 +5156,7 @@ L_1b96cc:
             goto L_1b96f8;
     }
     {
-        const uint32_t owner8 = as<Weapon>(call.reg(s1))->owner;
+        const uint32_t owner8 = as<Weapon>(self)->owner;
         const uint32_t game4 = sdata->game;
         as<Vehicle>(owner8)->shadowOut = 0;
         as<Vehicle>(owner8)->shadowWeapon = 0;
@@ -5138,7 +5168,7 @@ L_1b96cc:
     if (call.callGuest(8, kDecrementWeaponCount, kAfterDecrementWeaponCount4))
         return;
 afterDecrementWeaponCount4:
-    call.leave(s0, as<Weapon>(call.reg(s1))->kind);
+    call.leave(s0, as<Weapon>(self)->kind);
     call.leave(v0, 0x17);
 L_1b96f8:
     {
@@ -5148,9 +5178,9 @@ L_1b96f8:
             goto L_1b9714;
     }
     {
-        const uint32_t owner9 = as<Weapon>(call.reg(s1))->owner;
+        const uint32_t owner9 = as<Weapon>(self)->owner;
         as<Vehicle>(owner9)->specialTimer = 1u;
-        const uint32_t kind2 = as<Weapon>(call.reg(s1))->kind;
+        const uint32_t kind2 = as<Weapon>(self)->kind;
         call.leave(v0, 0x15);
         call.leave(v1, owner9);
         call.leave(s0, kind2);
@@ -5164,36 +5194,36 @@ L_1b9714:
     }
     if (call.reg64(s0) != call.reg64(v0))
     {
-        call.leave(v0, as<Weapon>(call.reg(s1))->model);
+        call.leave(v0, as<Weapon>(self)->model);
         goto L_1b973c;
     }
 L_1b9724:
-    call.leave(v0, as<Weapon>(call.reg(s1))->targetVehicle);
+    call.leave(v0, as<Weapon>(self)->targetVehicle);
     if (call.reg64(v0) == 0)
     {
-        call.leave(v0, as<Weapon>(call.reg(s1))->model);
+        call.leave(v0, as<Weapon>(self)->model);
         goto L_1b973c;
     }
     as<Vehicle>(call.reg(v0))->lockedOn = 0;
     as<Vehicle>(call.reg(v0))->targeted = 0;
-    call.leave(v0, as<Weapon>(call.reg(s1))->model);
+    call.leave(v0, as<Weapon>(self)->model);
 L_1b973c:
     if (call.reg64(v0) != 0)
         // type: v0 HierCsPool
         as<HierCsPool>(call.reg(v0))->drawMe = 0;
-    call.leave(a0, as<Weapon>(call.reg(s1))->trailFx);
+    call.leave(a0, as<Weapon>(self)->trailFx);
     if (call.callGuest(8, kParticleKillFx, kAfterParticleKillFx))
         return;
 afterParticleKillFx:
-    call.leave(a0, as<Weapon>(call.reg(s1))->trailFx2);
+    call.leave(a0, as<Weapon>(self)->trailFx2);
     if (call.callGuest(8, kParticleKillFx, kAfterParticleKillFx2))
         return;
 afterParticleKillFx2:
     {
-        const uint32_t kind3 = as<Weapon>(call.reg(s1))->kind;
-        as<Weapon>(call.reg(s1))->trailFx2 = 0xffffffffu;
-        const uint32_t a0Value13 = call.reg(s1) + 0x13c;
-        as<Weapon>(call.reg(s1))->trailFx = 0xffffffffu;
+        const uint32_t kind3 = as<Weapon>(self)->kind;
+        as<Weapon>(self)->trailFx2 = 0xffffffffu;
+        const uint32_t a0Value13 = self + 0x13c;
+        as<Weapon>(self)->trailFx = 0xffffffffu;
         call.leave(v0, 0xffffffffu);
         call.leave(a0, a0Value13);
         call.leave(a1, kind3);
@@ -5201,14 +5231,14 @@ afterParticleKillFx2:
     if (call.callGuest(8, kTerminateProjectileSound, kAfterTerminateProjectileSound))
         return;
 afterTerminateProjectileSound:
-    call.leave(a0, as<Weapon>(call.reg(s1))->light);
+    call.leave(a0, as<Weapon>(self)->light);
     call.leave64(ra, as<WeaponKillWeaponFrame>(call.sp())->savedRa);
     if (call.reg64(a0) == 0)
         goto L_1b9788;
     if (call.callGuest(8, kPlightDestroy, kAfterPlightDestroy))
         return;
 afterPlightDestroy:
-    as<Weapon>(call.reg(s1))->light = 0;
+    as<Weapon>(self)->light = 0;
     call.leave64(ra, as<WeaponKillWeaponFrame>(call.sp())->savedRa);
 L_1b9788:
     call.close64(0x40, {{s1, 0x20}, {s0, 0x10}});
@@ -7370,6 +7400,7 @@ TMB_ROUTINE(0x1b5678, "SkillHD__6Weapon", calls, none)
     {
         kAddMessage = 0x112358, kInitTakeHitInfo = 0x133dc0, kIsInteractiveAVehicle = 0x133e00, kDispatchHit = 0x142d98, kSoundPlaySkillCountOneShot = 0x16a040, kPlayUniversalYouDidGoodSound = 0x1867c0, kVehicleInitJump = 0x1abd80, kCheckIgnoreHit = 0x1b6fe0, kKillWeapon = 0x1b9550, kCreateWeaponFx = 0x1ba510, kHdPntSphereTest = 0x1c4e70, kMathfSubVector = 0x1daf28, kMathfCopyVector = 0x1daf88, kTested = 0x1b56c8, kFiltered = 0x1b56d4, kIsVehicle = 0x1b56f8, kOnCar = 0x1b5734, kHitInfo = 0x1b5740, kOffset = 0x1b5768, kMessaged = 0x1b57c8, kMessagedOther = 0x1b57e4, kCountSounded = 0x1b57fc, kCheered = 0x1b5838, kDispatched15 = 0x1b5884, kDispatched5 = 0x1b58a0, kJumped = 0x1b58ac, kDispatched = 0x1b58d4, kFx = 0x1b58e8, kKill = 0x1b5910, kDone = 0x1b5918
     };
+    uint32_t self = call.reg(s1); // what s1 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
     const auto finish = [&] { call.close64(0xc0, {{s3, 0x90}, {s2, 0x80}, {s1, 0x70}, {s0, 0x60}, {ra, 0xb0}, {s4, 0xa0}}); };
@@ -7433,6 +7464,7 @@ TMB_ROUTINE(0x1b5678, "SkillHD__6Weapon", calls, none)
         call.leave(a3, ownerId);
         call.leave(s0, s0Value);
         call.leave64(s1, a0Value);
+        self = call.reg(s1);
         call.leave(s2, s2Value);
         call.leave(s3, s3Value);
     }
@@ -7473,7 +7505,7 @@ isVehicle:
     if (call.reg64(v0) != call.reg64(a1))
         goto takeHit;
     {
-        const uint32_t model2 = as<Weapon>(call.reg(s1))->model;
+        const uint32_t model2 = as<Weapon>(self)->model;
         const uint32_t cs = as<Vehicle>(call.reg(s0))->cs;
         const uint32_t a0Value3 = model2 + 0x10;
         const uint32_t a1Value = cs + 0x10;
@@ -7488,9 +7520,9 @@ takeHit:
     if (call.callGuest(8, kInitTakeHitInfo, kHitInfo)) return;
 hitInfo:
     {
-        const uint32_t kind = as<Weapon>(call.reg(s1))->kind;
+        const uint32_t kind = as<Weapon>(self)->kind;
         const uint64_t s3Value2 = call.reg64(s3);
-        const uint32_t model3 = as<Weapon>(call.reg(s1))->model;
+        const uint32_t model3 = as<Weapon>(self)->model;
         fieldAt<&TheGame::hitInfoWeaponKind>(call.reg(v0) + 0x10) = kind;
         const uint32_t v1Value = model3 + 0x10;
         fieldAt<&TheGame::hitInfoByWeapon>(call.reg(v0) + 0x8) = call.reg(s4);
@@ -7503,7 +7535,7 @@ hitInfo:
     }
     if (call.callGuest(8, kMathfSubVector, kOffset)) return;
 offset:
-    call.leave(a3, as<Weapon>(call.reg(s1))->owner);
+    call.leave(a3, as<Weapon>(self)->owner);
     if (call.reg64(s0) == 0)
         goto dispatch;
     if (call.reg64(a3) == 0)
@@ -7511,7 +7543,7 @@ offset:
         call.leave(a3, 0);
         goto dispatchDamage;
     }
-    call.leave(v1, as<Weapon>(call.reg(s1))->kindState);
+    call.leave(v1, as<Weapon>(self)->kindState);
     call.leave(v0, as<Vehicle>(call.reg(a3))->salvoStamp);
     if (call.reg64(v1) != call.reg64(v0))
         goto dispatch;
@@ -7534,7 +7566,7 @@ offset:
         if (c)
             goto dispatch;
     }
-    call.leave(v1, as<Weapon>(call.reg(s1))->variant);
+    call.leave(v1, as<Weapon>(self)->variant);
     call.leave(a3, as<Vehicle>(call.reg(a3))->viewIndex);
     if (call.reg64(v1) != call.reg64(v0))
         goto otherMessage;
@@ -7544,7 +7576,7 @@ offset:
     call.leave(t0, 0);
     if (call.callGuest(8, kAddMessage, kMessaged)) return;
 messaged:
-    call.leave(v1, as<Weapon>(call.reg(s1))->kind);
+    call.leave(v1, as<Weapon>(self)->kind);
     goto countSound;
 otherMessage:
     call.leave(a1, call.reg(a1) + 0x3a);
@@ -7553,18 +7585,18 @@ otherMessage:
     call.leave(t0, 0);
     if (call.callGuest(8, kAddMessage, kMessagedOther)) return;
 messagedOther:
-    call.leave(v1, as<Weapon>(call.reg(s1))->kind);
+    call.leave(v1, as<Weapon>(self)->kind);
 countSound:
     call.leave(v0, 0xd);
     if (call.reg64(v1) != call.reg64(v0))
     {
-        call.leave(a3, as<Weapon>(call.reg(s1))->owner);
+        call.leave(a3, as<Weapon>(self)->owner);
         goto cheer;
     }
-    call.leave(a0, as<Weapon>(call.reg(s1))->owner);
+    call.leave(a0, as<Weapon>(self)->owner);
     if (call.callGuest(8, kSoundPlaySkillCountOneShot, kCountSounded)) return;
 countSounded:
-    call.leave(a3, as<Weapon>(call.reg(s1))->owner);
+    call.leave(a3, as<Weapon>(self)->owner);
 cheer:
     call.leave(v1, 0xa);
     call.leave(v0, as<Vehicle>(call.reg(a3))->salvoHits);
@@ -7588,7 +7620,7 @@ cheer:
     }
     if (call.callGuest(8, kPlayUniversalYouDidGoodSound, kCheered)) return;
 cheered:
-    call.leave(a3, as<Weapon>(call.reg(s1))->owner);
+    call.leave(a3, as<Weapon>(self)->owner);
 dispatch:
     call.leave(v0, 0xa);
     if (call.reg64(a3) == 0)
@@ -7609,7 +7641,7 @@ dispatch:
         if (c)
             goto kill;
     }
-    call.leave(v1, as<Weapon>(call.reg(s1))->kind);
+    call.leave(v1, as<Weapon>(self)->kind);
     // type: a3 Vehicle
     call.leave(a3, as<Vehicle>(call.reg(a3))->ownerId);
     if (call.reg64(v1) != call.reg64(v0))
@@ -7646,7 +7678,7 @@ noOwner:
 dispatchDamage:
     call.leave(a0, sdata->interactives);
     call.move(a1, sp);
-    call.leave(a2, as<Weapon>(call.reg(s1))->damage);
+    call.leave(a2, as<Weapon>(self)->damage);
     call.leave(t0, as<WeaponSkillHDFrame>(call.sp())->hitHandle);
     if (call.callGuest(8, kDispatchHit, kDispatched)) return;
 dispatched:
@@ -7663,9 +7695,9 @@ fx:
      goto kill;
 noInteractive:
     {
-        const uint32_t model4 = as<Weapon>(call.reg(s1))->model;
+        const uint32_t model4 = as<Weapon>(self)->model;
         const uint64_t s2Value4 = call.reg64(s2);
-        f[0] = as<Weapon>(call.reg(s1))->groundZ;
+        f[0] = as<Weapon>(self)->groundZ;
         const uint64_t s1Value = call.reg64(s1);
         f[12] = 0x3f800000u;
         // type: model4 HierCsPool

@@ -1139,6 +1139,7 @@ TMB_ROUTINE(0x1c4918, "fontBuildPrim__FicP6QwData", calls, none)
     {
         kViewGetCurView = 0x1fd230, kFontTagType = 2, kTagRegs = 0x53d3, kSpriteZ = 0xffffff, kViewGetCenter = 0x1fddb0, kViewGetWH = 0x1fddd8, kGotView = 0x1c494c, kGotCenter = 0x1c495c, kGotViewAgain = 0x1c4964, kGotSize = 0x1c4974, kTag = 0x1c49b4, kSprite = 0x1c49f4
     };
+    uint32_t fontInfo = call.reg(s0); // what s0 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     const auto finish = [&] { call.close64(0x50, {{s2, 0x30}, {s1, 0x20}, {s0, 0x10}, {ra, 0x40}}); };
     switch (call.from)
@@ -1172,6 +1173,7 @@ TMB_ROUTINE(0x1c4918, "fontBuildPrim__FicP6QwData", calls, none)
         call.leave(a0, a0Value);
         call.leave(a1, a1Value);
         call.leave(s0, s0Value);
+        fontInfo = call.reg(s0);
         call.leave(s1, s1Value);
         call.leave64(s2, a2Value);
     }
@@ -1243,9 +1245,9 @@ sprite:
     {
         const uint32_t v0Value6 = call.reg(s1) - 0x21;
         // type: s0 FontInfo
-        const uint32_t cellStepU = as<FontInfo>(call.reg(s0))->cellStepU;
+        const uint32_t cellStepU = as<FontInfo>(fontInfo)->cellStepU;
         const uint32_t a0Value4 = static_cast<uint32_t>(static_cast<int32_t>(v0Value6) >> 3);
-        const uint32_t cellStepV = as<FontInfo>(call.reg(s0))->cellStepV;
+        const uint32_t cellStepV = as<FontInfo>(fontInfo)->cellStepV;
         const uint32_t v1Value3 = a0Value4 << 3;
         const uint32_t quadCnt = sdata->QuadCnt;
         const uint32_t v0Value7 = v0Value6 - v1Value3;
@@ -1271,34 +1273,34 @@ sprite:
         const uint32_t a0Value5 = t4Value << 4;
         const uint32_t a0Value6 = a0Value5 + call.reg(s2);
         const uint32_t t2Value = call.reg(t2) + 2;
-        const uint32_t penX = as<FontInfo>(call.reg(s0))->penX;
+        const uint32_t penX = as<FontInfo>(fontInfo)->penX;
         const uint32_t t3Value = numFontSprites + 1;
-        const uint32_t penY = as<FontInfo>(call.reg(s0))->penY;
+        const uint32_t penY = as<FontInfo>(fontInfo)->penY;
         const uint32_t a1Value5 = penX + call.reg(t6);
         as<QwData>(v1Value5)->word3 = static_cast<uint32_t>(t1Value);
         const uint32_t a2Value4 = penY + call.reg(t5);
         call.write<uint16_t>(v1Value5 + 8, a1Value5);
         call.write<uint16_t>(v1Value5 + 0xa, a2Value4);
         sdata->QuadCnt = t4Value;
-        const uint32_t glyphSizeU = as<FontInfo>(call.reg(s0))->glyphSizeU;
+        const uint32_t glyphSizeU = as<FontInfo>(fontInfo)->glyphSizeU;
         const uint32_t v0Value8 = glyphSizeU + a3Value;
         as<QwData>(a0Value6)->half0 = v0Value8;
-        const uint32_t glyphSizeV = as<FontInfo>(call.reg(s0))->glyphSizeV;
+        const uint32_t glyphSizeV = as<FontInfo>(fontInfo)->glyphSizeV;
         const uint32_t v1Value6 = glyphSizeV + t0Value;
         call.write<uint16_t>(a0Value6 + 2, v1Value6);
-        const uint32_t charWidth = as<FontInfo>(call.reg(s0))->charWidth;
+        const uint32_t charWidth = as<FontInfo>(fontInfo)->charWidth;
         const uint32_t v0Value9 = charWidth + a1Value5;
         call.write<uint16_t>(a0Value6 + 8, v0Value9);
-        const uint32_t charHeight = as<FontInfo>(call.reg(s0))->charHeight;
+        const uint32_t charHeight = as<FontInfo>(fontInfo)->charHeight;
         as<QwData>(a0Value6)->word3 = static_cast<uint32_t>(t1Value);
         const uint32_t v1Value7 = charHeight + a2Value4;
         call.write<uint16_t>(a0Value6 + 0xa, v1Value7);
         sdata->QuadCnt = t2Value;
-        const uint32_t penX2 = as<FontInfo>(call.reg(s0))->penX;
-        const uint32_t advance = std::bit_cast<uint16_t>(as<FontInfo>(call.reg(s0))->advance);
+        const uint32_t penX2 = as<FontInfo>(fontInfo)->penX;
+        const uint32_t advance = std::bit_cast<uint16_t>(as<FontInfo>(fontInfo)->advance);
         sdata->numFontSprites = t3Value;
         const uint32_t v0Value10 = penX2 + advance;
-        as<FontInfo>(call.reg(s0))->penX = v0Value10;
+        as<FontInfo>(fontInfo)->penX = v0Value10;
         call.leave(v0, v0Value10);
         call.leave(v1, advance);
         call.leave(a0, a0Value6);

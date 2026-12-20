@@ -85,11 +85,13 @@ TMB_ROUTINE(0x1fee98, "voBufGetData__FP5VoBuf", calls, v0)
         v0 = 2, v1 = 3, a0 = 4, s0 = 16, ra = 31
     };
     constexpr uint32_t kIsFull = 0x1fee00, kAsked = 0x1feeac;
+    uint32_t voBuf = call.reg(s0); // what s0 holds (a resume re-enters here)
     auto *ctx = call.ctx;
     if (call.from != kAsked)
     {
         call.open64(0x20, {{s0, 0}, {ra, 0x10}});
         call.move(s0, a0);
+        voBuf = call.reg(s0);
         if (call.callGuest(8, kIsFull, kAsked))
             return;
     }
@@ -97,7 +99,7 @@ TMB_ROUTINE(0x1fee98, "voBufGetData__FP5VoBuf", calls, v0)
         call.leave(v0, 0);
     else
     {
-        const uint32_t buf = call.reg(s0);
+        const uint32_t buf = voBuf;
         // type: buf VoBuf
         call.leave(v1, as<VoBuf>(buf)->write);
         call.leave(v0, 0x118000);
@@ -264,6 +266,7 @@ TMB_ROUTINE(0x1feef0, "voBufGetTag__FP5VoBuf", calls, none)
     {
         kVoBufIsEmpty = 0x1feee0, kAfterVoBufIsEmpty = 0x1fef04, kOldest = 0x1fef30, kFinish = 0x1fef44
     };
+    uint32_t voBuf = call.reg(s0); // what s0 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint8_t *const rdram = call.ram;
     [[maybe_unused]] Runtime *const rt = call.rt;
@@ -283,6 +286,7 @@ TMB_ROUTINE(0x1feef0, "voBufGetTag__FP5VoBuf", calls, none)
     }
     call.open64(0x20, {{s0, 0}, {ra, 0x10}});
     call.move(s0, a0);
+    voBuf = call.reg(s0);
     if (call.callGuest(8, kVoBufIsEmpty, kAfterVoBufIsEmpty)) return;
 afterVoBufIsEmpty:
     if (call.reg64(v0) != 0)
@@ -291,10 +295,10 @@ afterVoBufIsEmpty:
         goto finish;
     }
     {
-        const uint32_t write = as<VoBuf>(call.reg(s0))->write;
-        const uint32_t count = as<VoBuf>(call.reg(s0))->count;
+        const uint32_t write = as<VoBuf>(voBuf)->write;
+        const uint32_t count = as<VoBuf>(voBuf)->count;
         const uint64_t a2Value = 0x80000ull | 0x5740ull;
-        const uint32_t size = as<VoBuf>(call.reg(s0))->size;
+        const uint32_t size = as<VoBuf>(voBuf)->size;
         const uint32_t a0Value = write - count;
         const uint32_t a0Value2 = a0Value + size;
         call.leave(v0, count);
@@ -310,7 +314,7 @@ afterVoBufIsEmpty:
     }
 oldest:
     bozo::div(ctx->hi, ctx->lo, call.reg(a0), call.reg(v1));
-    call.leave(a1, as<VoBuf>(call.reg(s0))->tag);
+    call.leave(a1, as<VoBuf>(voBuf)->tag);
     call.leave64(v0, ctx->hi);
     call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(v0), call.reg(a2)));
     call.leave(v0, call.reg(a1) + call.reg(v0));

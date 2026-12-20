@@ -76,6 +76,7 @@ TMB_ROUTINE(0x1ed608, "applyWorldImpulse__9RigidBodyR8_fvector", calls, none)
         a0 = 4, a1 = 5, a2 = 6, s0 = 16, s1 = 17, ra = 31
     };
     constexpr uint32_t kAddVector = 0x1daef0, kScaleVector = 0x1daf60, kAdded = 0x1ed630;
+    uint32_t rigidBodySaved = call.reg(s0); // what s0 holds (a resume re-enters here)
     if (call.from != kAdded)
     {
         call.open64(0x30, {{s0, 0}, {s1, 0x10}, {ra, 0x20}});
@@ -87,14 +88,15 @@ TMB_ROUTINE(0x1ed608, "applyWorldImpulse__9RigidBodyR8_fvector", calls, none)
             call.leave(a1, s1Value);
             call.leave64(a2, fvector);
             call.leave64(s0, rigidBody);
+            rigidBodySaved = call.reg(s0);
             call.leave(s1, s1Value);
         }
         if (call.callGuest(8, kAddVector, kAdded))
             return;
     }
-    call.ctx->fu[12] = as<CorpseStrategy_s_corpsePool>(call.reg(s0))->corpses[0].invMass;
+    call.ctx->fu[12] = as<CorpseStrategy_s_corpsePool>(rigidBodySaved)->corpses[0].invMass;
     call.move(a1, s1);
-    call.leave(a0, call.reg(s0) + 0xb0);
+    call.leave(a0, rigidBodySaved + 0xb0);
     call.close64(0x30, {{ra, 0x20}, {s1, 0x10}, {s0, 0}});
     call.jumpGuest(kScaleVector);
 }
@@ -109,6 +111,7 @@ TMB_ROUTINE(0x1ed380, "clearForces__9RigidBody", calls, none)
         a0 = 4, s0 = 16, ra = 31
     };
     constexpr uint32_t kSetFVector = 0x1dc008, kCleared = 0x1ed3ac;
+    uint32_t rigidBodySaved = call.reg(s0); // what s0 holds (a resume re-enters here)
     uint32_t *f = call.ctx->fu;
     if (call.from != kCleared)
     {
@@ -121,12 +124,13 @@ TMB_ROUTINE(0x1ed380, "clearForces__9RigidBody", calls, none)
             const uint32_t a0Value2 = static_cast<uint32_t>(rigidBody) + 0xd0;
             call.leave(a0, a0Value2);
             call.leave64(s0, rigidBody);
+            rigidBodySaved = call.reg(s0);
         }
         if (call.callGuest(8, kSetFVector, kCleared))
             return;
     }
     f[12] = f[20];
-    call.leave(a0, call.reg(s0) + 0xe0);
+    call.leave(a0, rigidBodySaved + 0xe0);
     f[13] = f[12];
     f[14] = f[12];
     f[20] = as<RigidBodyClearForcesFrame>(call.sp())->savedF20;
@@ -333,6 +337,7 @@ TMB_ROUTINE(0x1ecf60, "__9RigidBody", calls, none)
         v0 = 2, a0 = 4, a1 = 5, s0 = 16, s1 = 17, ra = 31
     };
     constexpr uint32_t kSet = 0x1ecf94, kCopied = 0x1ecfa0;
+    uint32_t self = call.reg(s0); // what s0 holds (a resume re-enters here)
     uint32_t *f = call.ctx->fu;
     switch (call.from)
     {
@@ -348,6 +353,7 @@ TMB_ROUTINE(0x1ecf60, "__9RigidBody", calls, none)
             f[14] = f[12];
             call.leave(a0, s1Value);
             call.leave64(s0, a0Value);
+            self = call.reg(s0);
             call.leave(s1, s1Value);
         }
         if (call.callGuest(8, kRigidbodySetFVector, kSet))
@@ -355,7 +361,7 @@ TMB_ROUTINE(0x1ecf60, "__9RigidBody", calls, none)
         [[fallthrough]];
     case kSet:
         call.move(a1, s1);
-        call.leave(a0, call.reg(s0) + 0x40);
+        call.leave(a0, self + 0x40);
         if (call.callGuest(8, kRigidbodyCopyVector, kCopied))
             return;
         [[fallthrough]];
@@ -379,6 +385,7 @@ TMB_ROUTINE(0x1ed018, "setTrans__9RigidBodyR8_fvector", calls, none)
         a0 = 4, a1 = 5, a2 = 6, s0 = 16, s1 = 17, s2 = 18, ra = 31
     };
     constexpr uint32_t kOffset = 0x1ed04c, kMoved = 0x1ed05c, kPlaced = 0x1ed070;
+    uint32_t self = call.reg(s0); // what s0 holds (a resume re-enters here)
     switch (call.from)
     {
     case 0:
@@ -393,6 +400,7 @@ TMB_ROUTINE(0x1ed018, "setTrans__9RigidBodyR8_fvector", calls, none)
             call.leave(a1, s1Value);
             call.leave(a2, a2Value);
             call.leave64(s0, a0Value);
+            self = call.reg(s0);
             call.leave(s1, s1Value);
             call.leave64(s2, a1Value);
         }
@@ -400,13 +408,13 @@ TMB_ROUTINE(0x1ed018, "setTrans__9RigidBodyR8_fvector", calls, none)
             return;
         [[fallthrough]];
     case kOffset:
-        call.leave(a0, as<RigidBody>(call.reg(s0))->frame + 0x10);
+        call.leave(a0, as<RigidBody>(self)->frame + 0x10);
         call.move(a1, s2);
         if (call.callGuest(8, kRigidbodyCopyVector, kMoved))
             return;
         [[fallthrough]];
     case kMoved:
-        call.leave(a1, as<RigidBody>(call.reg(s0))->frame + 0x10);
+        call.leave(a1, as<RigidBody>(self)->frame + 0x10);
         call.move(a0, s1);
         call.leave(a2, call.sp());
         if (call.callGuest(8, kRigidbodyAddVector, kPlaced))
@@ -430,6 +438,7 @@ TMB_ROUTINE(0x1ed088, "deltaTrans__9RigidBodyR8_fvector", calls, none)
         a0 = 4, a1 = 5, a2 = 6, s0 = 16, s1 = 17, ra = 31
     };
     constexpr uint32_t kFrameMoved = 0x1ed0b4;
+    uint32_t rigidBodySaved = call.reg(s0); // what s0 holds (a resume re-enters here)
     if (call.from != kFrameMoved)
     {
         call.open64(0x30, {{s1, 0x10}, {s0, 0}, {ra, 0x20}});
@@ -441,13 +450,14 @@ TMB_ROUTINE(0x1ed088, "deltaTrans__9RigidBodyR8_fvector", calls, none)
             call.leave(a1, a0Value2);
             call.leave64(a2, fvector);
             call.leave64(s0, rigidBody);
+            rigidBodySaved = call.reg(s0);
             call.leave64(s1, fvector);
         }
         if (call.callGuest(8, kRigidbodyAddVector, kFrameMoved))
             return;
     }
     call.move(a2, s1);
-    call.leave(a0, call.reg(s0) + 0x40);
+    call.leave(a0, rigidBodySaved + 0x40);
     call.move(a1, a0);
     call.close64(0x30, {{ra, 0x20}, {s1, 0x10}, {s0, 0}});
     call.jumpGuest(kRigidbodyAddVector);
@@ -643,6 +653,7 @@ TMB_ROUTINE(0x1ed320, "reset__9RigidBody", calls, none)
         a0 = 4, s0 = 16, ra = 31
     };
     constexpr uint32_t kMomentumZeroed = 0x1ed34c, kSpinZeroed = 0x1ed360, kComputed = 0x1ed368;
+    uint32_t self = call.reg(s0); // what s0 holds (a resume re-enters here)
     uint32_t *f = call.ctx->fu;
     switch (call.from)
     {
@@ -658,13 +669,14 @@ TMB_ROUTINE(0x1ed320, "reset__9RigidBody", calls, none)
             f[14] = f[20];
             call.leave(a0, a0Value2);
             call.leave64(s0, a0Value);
+            self = call.reg(s0);
         }
         if (call.callGuest(8, kRigidbodySetFVector, kMomentumZeroed))
             return;
         [[fallthrough]];
     case kMomentumZeroed:
         f[12] = f[20];
-        call.leave(a0, call.reg(s0) + 0x60);
+        call.leave(a0, self + 0x60);
         f[13] = f[12];
         f[14] = f[12];
         if (call.callGuest(8, kRigidbodySetFVector, kSpinZeroed))
@@ -846,6 +858,7 @@ TMB_ROUTINE(0x1ed650, "applyWorldImpulse__9RigidBodyR8_fvectorT1", calls, none)
     constexpr uint32_t kApplyWorldImpulse = 0x1ed608;
     constexpr uint32_t kPushed = 0x1ed680, kArm = 0x1ed694, kCrossed = 0x1ed6a4, kAdded = 0x1ed6b4,
                        kTurned = 0x1ed6c4;
+    uint32_t self = call.reg(s1); // what s1 holds (a resume re-enters here)
     switch (call.from)
     {
     case 0:
@@ -856,6 +869,7 @@ TMB_ROUTINE(0x1ed650, "applyWorldImpulse__9RigidBodyR8_fvectorT1", calls, none)
             const uint64_t a2Value = call.reg64(a2);
             const uint32_t s2Value = static_cast<uint32_t>(a0Value) + 0x60;
             call.leave64(s1, a0Value);
+            self = call.reg(s1);
             call.leave(s2, s2Value);
             call.leave64(s3, a2Value);
             call.leave64(s4, a1Value);
@@ -867,7 +881,7 @@ TMB_ROUTINE(0x1ed650, "applyWorldImpulse__9RigidBodyR8_fvectorT1", calls, none)
         call.leave(s0, call.sp() + 0x10);
         call.move(a1, s3);
         call.move(a0, s0);
-        call.leave(a2, call.reg(s1) + 0x40);
+        call.leave(a2, self + 0x40);
         if (call.callGuest(8, kRigidbodySubVector, kArm))
             return;
         [[fallthrough]];
@@ -887,8 +901,8 @@ TMB_ROUTINE(0x1ed650, "applyWorldImpulse__9RigidBodyR8_fvectorT1", calls, none)
         [[fallthrough]];
     case kAdded:
         call.move(a1, s2);
-        call.leave(a2, call.reg(s1) + 0xc0);
-        call.leave(a0, call.reg(s1) + 0x70);
+        call.leave(a2, self + 0xc0);
+        call.leave(a0, self + 0x70);
         if (call.callGuest(8, kRigidbodyMulVec, kTurned))
             return;
         break;
@@ -915,6 +929,7 @@ TMB_ROUTINE(0x1edf78, "computeAuxiliarys__9RigidBody", calls, none)
     };
     constexpr uint32_t kScaled = 0x1edfbc, kRow = 0x1edfc8, kColumn = 0x1edfe0, kMultiplied = 0x1ee020,
                        kTurned = 0x1ee030;
+    uint32_t self = call.reg(s0); // what s0 holds (a resume re-enters here)
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
     switch (call.from)
@@ -935,6 +950,7 @@ TMB_ROUTINE(0x1edf78, "computeAuxiliarys__9RigidBody", calls, none)
             call.leave(a0, a0Value2);
             call.leave(a1, a1Value);
             call.leave64(s0, a0Value);
+            self = call.reg(s0);
             call.leave(s1, s1Value);
             call.leave(s2, s2Value);
             call.leave(s3, s3Value);
@@ -962,7 +978,7 @@ row:
     {
         const uint32_t i = call.reg(a0);
         call.leave(v0, (i << 4) + call.sp());
-        call.leave(a1, call.reg(v1) + call.reg(s0));
+        call.leave(a1, call.reg(v1) + self);
         call.leave(a2, i + 1);
         call.leave(v1, call.reg(s1) + call.reg(v1));
         call.leave(a0, 2);
@@ -1021,6 +1037,7 @@ TMB_ROUTINE(0x1ee050, "computeX__9RigidBody", calls, none)
         a0 = 4, a1 = 5, a2 = 6, s0 = 16, s1 = 17, ra = 31
     };
     constexpr uint32_t kTurned = 0x1ee07c;
+    uint32_t rigidBodySaved = call.reg(s0); // what s0 holds (a resume re-enters here)
     if (call.from != kTurned)
     {
         call.open64(0x30, {{s1, 0x10}, {s0, 0}, {ra, 0x20}});
@@ -1033,12 +1050,13 @@ TMB_ROUTINE(0x1ee050, "computeX__9RigidBody", calls, none)
             call.leave(a1, a1Value);
             call.leave(a2, s1Value);
             call.leave64(s0, rigidBody);
+            rigidBodySaved = call.reg(s0);
             call.leave(s1, s1Value);
         }
         if (call.callGuest(8, kRigidbodyMulTransVec, kTurned))
             return;
     }
-    call.leave(a2, as<CorpseStrategy_s_corpsePool>(call.reg(s0))->corpses[0].frame + 0x10);
+    call.leave(a2, as<CorpseStrategy_s_corpsePool>(rigidBodySaved)->corpses[0].frame + 0x10);
     call.move(a0, s1);
     call.move(a1, a0);
     call.close64(0x30, {{ra, 0x20}, {s1, 0x10}, {s0, 0}});
@@ -1055,6 +1073,7 @@ TMB_ROUTINE(0x1ee0a0, "getPointVelocity__9RigidBodyR8_fvectorT1", calls, none)
         a0 = 4, a1 = 5, a2 = 6, s0 = 16, s1 = 17, ra = 31
     };
     constexpr uint32_t kArm = 0x1ee0c8, kCrossed = 0x1ee0d8, kAdded = 0x1ee0e8;
+    uint32_t self = call.reg(s0); // what s0 holds (a resume re-enters here)
     switch (call.from)
     {
     case 0:
@@ -1069,6 +1088,7 @@ TMB_ROUTINE(0x1ee0a0, "getPointVelocity__9RigidBodyR8_fvectorT1", calls, none)
             call.leave64(a1, a2Value);
             call.leave(a2, a2Value2);
             call.leave64(s0, a0Value);
+            self = call.reg(s0);
             call.leave64(s1, a1Value);
         }
         if (call.callGuest(8, kRigidbodySubVector, kArm))
@@ -1076,14 +1096,14 @@ TMB_ROUTINE(0x1ee0a0, "getPointVelocity__9RigidBodyR8_fvectorT1", calls, none)
         [[fallthrough]];
     case kArm:
         call.move(a0, s1);
-        call.leave(a1, call.reg(s0) + 0xc0);
+        call.leave(a1, self + 0xc0);
         call.leave(a2, call.sp());
         if (call.callGuest(8, kRigidbodyCrossProduct, kCrossed))
             return;
         [[fallthrough]];
     case kCrossed:
         call.move(a0, s1);
-        call.leave(a2, call.reg(s0) + 0xb0);
+        call.leave(a2, self + 0xb0);
         call.move(a1, a0);
         if (call.callGuest(8, kRigidbodyAddVector, kAdded))
             return;
@@ -1106,6 +1126,7 @@ TMB_ROUTINE(0x1ee100, "setLinearVelocity__9RigidBodyR8_fvector", calls, none)
         at = 1, a0 = 4, a1 = 5, s0 = 16, s1 = 17, ra = 31
     };
     constexpr uint32_t kCopied = 0x1ee120;
+    uint32_t rigidBodySaved = call.reg(s0); // what s0 holds (a resume re-enters here)
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
     if (call.from != kCopied)
@@ -1117,13 +1138,14 @@ TMB_ROUTINE(0x1ee100, "setLinearVelocity__9RigidBodyR8_fvector", calls, none)
             const uint32_t a0Value2 = static_cast<uint32_t>(rigidBody) + 0xb0;
             call.leave(a0, a0Value2);
             call.leave64(s0, rigidBody);
+            rigidBodySaved = call.reg(s0);
             call.leave64(s1, fvector);
         }
         if (call.callGuest(8, kRigidbodyCopyVector, kCopied))
             return;
     }
-    f[0] = as<RigidBody>(call.reg(s0))->invMass;
-    call.leave(a0, call.reg(s0) + 0x50);
+    f[0] = as<RigidBody>(rigidBodySaved)->invMass;
+    call.leave(a0, rigidBodySaved + 0x50);
     call.leave(at, 0x3f800000u);
     f[12] = 0x3f800000u;
     call.move(a1, s1);

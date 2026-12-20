@@ -754,6 +754,7 @@ TMB_ROUTINE(0x1d6848, "ieGsSetHalfOffsetDc__24IncognitoEntertainmentGSiPQ224Inco
     {
         kTimerGetUpdateRate = 0x1f6a40, kViewIsRearViewLarge = 0x1fdc20, kViewGetDef = 0x1fe560, kAfterViewGetDef = 0x1d6888, kAfterViewIsRearViewLarge = 0x1d6968, kAfterTimerGetUpdateRate = 0x1d69ec, kView1Or2 = 0x1d68d4, kManyViews = 0x1d6920, kRearView = 0x1d6960, kCentreX = 0x1d6970, kStoreXY = 0x1d698c, kCentreXY = 0x1d69ac, kHalfLine = 0x1d69dc, kFinish = 0x1d6a10
     };
+    uint32_t viewportDef = call.reg(s3); // what s3 holds (a resume re-enters here)
     switch (call.from)
     {
     case 0:
@@ -801,6 +802,7 @@ TMB_ROUTINE(0x1d6848, "ieGsSetHalfOffsetDc__24IncognitoEntertainmentGSiPQ224Inco
     if (call.callGuest(8, kViewGetDef, kAfterViewGetDef)) return;
 afterViewGetDef:
     call.move(s3, v0);
+    viewportDef = call.reg(s3);
     call.leave(v1, call.reg(s0) + 0x110);
     call.leave(v0, call.reg(s0) + 0x90);
     call.leave64(s1, call.reg64(s1) & 0x1ull);
@@ -817,10 +819,10 @@ afterViewGetDef:
         goto view1Or2;
     // type: s3 ViewportDef
     {
-        const uint32_t width = as<ViewportDef>(call.reg(s3))->width;
-        const uint32_t centerXLow = as<ViewportDef>(call.reg(s3))->centerXLow;
+        const uint32_t width = as<ViewportDef>(viewportDef)->width;
+        const uint32_t centerXLow = as<ViewportDef>(viewportDef)->centerXLow;
         const uint32_t v0Value = width >> 1;
-        const uint32_t highHalf = as<ViewDefRec>(call.reg(s3) + 0x4)->highHalf;
+        const uint32_t highHalf = as<ViewDefRec>(viewportDef + 0x4)->highHalf;
         const uint32_t v1Value = centerXLow - v0Value;
         const uint32_t v1Value2 = v1Value << 4;
         const uint32_t a0Value2 = highHalf >> 1;
@@ -839,14 +841,14 @@ view1Or2:
     if (call.reg64(s5) != call.reg64(v0))
     {
         // type: s3 ViewportDef
-        call.leave(v0, as<ViewportDef>(call.reg(s3))->bufferWidth);
+        call.leave(v0, as<ViewportDef>(viewportDef)->bufferWidth);
         goto centreXY;
     }
     {
-        const uint32_t width2 = as<ViewportDef>(call.reg(s3))->width;
-        const uint32_t centerXLow2 = as<ViewportDef>(call.reg(s3))->centerXLow;
+        const uint32_t width2 = as<ViewportDef>(viewportDef)->width;
+        const uint32_t centerXLow2 = as<ViewportDef>(viewportDef)->centerXLow;
         const uint32_t v1Value3 = width2 >> 1;
-        const uint32_t highHalf2 = as<ViewDefRec>(call.reg(s3) + 0x8)->highHalf;
+        const uint32_t highHalf2 = as<ViewDefRec>(viewportDef + 0x8)->highHalf;
         const uint32_t a0Value3 = centerXLow2 - v1Value3;
         const uint32_t a0Value4 = a0Value3 << 4;
         const uint32_t v0Value2 = highHalf2 >> 1;
@@ -867,16 +869,16 @@ manyViews:
         goto rearView;
     // type: s3 ViewportDef
     {
-        const uint32_t width3 = as<ViewportDef>(call.reg(s3))->width;
-        const uint32_t centerXLow3 = as<ViewportDef>(call.reg(s3))->centerXLow;
+        const uint32_t width3 = as<ViewportDef>(viewportDef)->width;
+        const uint32_t centerXLow3 = as<ViewportDef>(viewportDef)->centerXLow;
         const uint32_t v0Value3 = width3 >> 1;
-        const uint32_t highHalf3 = as<ViewDefRec>(call.reg(s3) + 0x4)->highHalf;
+        const uint32_t highHalf3 = as<ViewDefRec>(viewportDef + 0x4)->highHalf;
         const uint32_t v1Value4 = centerXLow3 - v0Value3;
         const uint32_t v1Value5 = v1Value4 << 4;
         const uint32_t a0Value5 = highHalf3 >> 1;
         as<ViewDb>(call.reg(s0) + 0x20)->lowHalf = v1Value5;
         as<ViewDb>(call.reg(s4) + 0x20)->lowHalf = v1Value5;
-        const uint32_t centerYLow = as<ViewportDef>(call.reg(s3))->centerYLow;
+        const uint32_t centerYLow = as<ViewportDef>(viewportDef)->centerYLow;
         const uint32_t v0Value4 = centerYLow - a0Value5;
         const uint32_t v0Value5 = v0Value4 << 4;
         as<ViewDb>(call.reg(s0) + 0x20)->half4 = v0Value5;
@@ -891,14 +893,14 @@ afterViewIsRearViewLarge:
     if (call.reg64(v0) == 0)
     {
         // type: s3 ViewportDef
-        call.leave(v0, as<ViewportDef>(call.reg(s3))->bufferWidth);
+        call.leave(v0, as<ViewportDef>(viewportDef)->bufferWidth);
         goto centreXY;
     }
 centreX:
     // type: s3 ViewportDef
     {
-        const uint32_t bufferWidth = as<ViewportDef>(call.reg(s3))->bufferWidth;
-        const uint32_t highHalf4 = as<ViewDefRec>(call.reg(s3) + 0x4)->highHalf;
+        const uint32_t bufferWidth = as<ViewportDef>(viewportDef)->bufferWidth;
+        const uint32_t highHalf4 = as<ViewDefRec>(viewportDef + 0x4)->highHalf;
         const uint32_t v0Value6 = bufferWidth >> 1;
         const uint32_t v1Value6 = 0x800u - v0Value6;
         const uint32_t a0Value6 = highHalf4 >> 1;
@@ -911,7 +913,7 @@ storeXY:
         as<ViewDb>(call.reg(s0) + 0x20)->lowHalf = call.reg(v1);
         as<ViewDb>(call.reg(s4) + 0x20)->lowHalf = call.reg(v1);
         // type: s3 ViewportDef
-        const uint32_t centerYLow2 = as<ViewportDef>(call.reg(s3))->centerYLow;
+        const uint32_t centerYLow2 = as<ViewportDef>(viewportDef)->centerYLow;
         const uint32_t v0Value7 = centerYLow2 - call.reg(a0);
         const uint32_t v0Value8 = v0Value7 << 4;
         as<ViewDb>(call.reg(s0) + 0x20)->half4 = v0Value8;
@@ -921,7 +923,7 @@ storeXY:
     goto halfLine;
 centreXY:
     {
-        const uint32_t highHalf5 = as<ViewDefRec>(call.reg(s3) + 0x8)->highHalf;
+        const uint32_t highHalf5 = as<ViewDefRec>(viewportDef + 0x8)->highHalf;
         const uint32_t v0Value9 = call.reg(v0) >> 1;
         const uint32_t v0Value10 = 0x800u - v0Value9;
         const uint32_t a0Value7 = highHalf5 >> 1;

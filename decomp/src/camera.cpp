@@ -333,14 +333,18 @@ TMB_ROUTINE(0x1134b8, "DetachCamera__6CameraiP8_fvector", calls, none)
         kCopyVector = 0x1daf88, kRotationFromPointToPoint = 0x1dbd58, kRotMatrixRPH = 0x1db230, kCopied = 0x1134fc,
         kTurned = 0x113530
     };
+    uint32_t self = call.reg(s1); // what s1 holds (a resume re-enters here)
+    uint32_t hierCsPool = call.reg(s2); // what s2 holds (a resume re-enters here)
+    uint32_t csFollowedSaved = call.reg(s4); // what s4 holds (a resume re-enters here)
     switch (call.from)
     {
     case 0:
     {
         call.open64(0x60, {{s1, 0x10}, {s0, 0}, {s3, 0x30}, {ra, 0x50}, {s4, 0x40}, {s2, 0x20}});
         call.move(s1, a0);
+        self = call.reg(s1);
         call.leave(s0, call.reg(a1) << 2);
-        const uint32_t slot = call.reg(s1) + call.reg(s0);
+        const uint32_t slot = self + call.reg(s0);
         {
             // type: slot Camera
             const uint64_t a2Value = call.reg64(a2);
@@ -352,8 +356,10 @@ TMB_ROUTINE(0x1134b8, "DetachCamera__6CameraiP8_fvector", calls, none)
             call.leave(a0, s3Value);
             call.leave64(a1, a2Value);
             call.leave(s2, cs);
+            hierCsPool = call.reg(s2);
             call.leave(s3, s3Value);
             call.leave(s4, csFollowed);
+            csFollowedSaved = call.reg(s4);
         }
         if (call.callGuest(8, kCopyVector, kCopied))
             return;
@@ -361,7 +367,7 @@ TMB_ROUTINE(0x1134b8, "DetachCamera__6CameraiP8_fvector", calls, none)
     }
     case kCopied:
     {
-        const uint32_t slot = call.reg(s1) + call.reg(s0);
+        const uint32_t slot = self + call.reg(s0);
         // type: slot Camera
         call.leave(a0, slot);
         call.leave(a2, 5);
@@ -372,11 +378,11 @@ TMB_ROUTINE(0x1134b8, "DetachCamera__6CameraiP8_fvector", calls, none)
             return;
         }
         call.leave(v0, slot);
-        call.leave(s0, call.reg(s2) + 0x60);
+        call.leave(s0, hierCsPool + 0x60);
         element<&Camera::savedPov>(slot + 0x10) = call.reg(v1);
         call.move(a1, s3);
         element<&Camera::pov>(slot) = 5;
-        call.leave(a2, call.reg(s4) + 0x10);
+        call.leave(a2, csFollowedSaved + 0x10);
         call.move(a0, s0);
         if (call.callGuest(8, kRotationFromPointToPoint, kTurned))
             return;
@@ -384,8 +390,8 @@ TMB_ROUTINE(0x1134b8, "DetachCamera__6CameraiP8_fvector", calls, none)
     }
     case kTurned:
         // type: s2 HierCsPool
-        as<HierCsPool>(call.reg(s2))->roll = 0;
-        call.leave(a0, call.reg(s2) + 0x20);
+        as<HierCsPool>(hierCsPool)->roll = 0;
+        call.leave(a0, hierCsPool + 0x20);
         call.move(a1, s0);
         call.close64(0x60, {{ra, 0x50}, {s4, 0x40}, {s3, 0x30}, {s2, 0x20}, {s1, 0x10}, {s0, 0}});
         call.jumpGuest(kRotMatrixRPH);
@@ -416,6 +422,7 @@ TMB_ROUTINE(0x113050, "SetCameraToFollowVehicle__6CameraiP7VehicleP3_cs", calls,
     };
     constexpr uint32_t kMinusOne = 0xbf800000, kOne = 0x3f800000;
     constexpr uint32_t kF21 = 0x78, kF20 = 0x70;
+    uint32_t camera = call.reg(s3); // what s3 holds (a resume re-enters here)
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
     switch (call.from)
@@ -425,7 +432,8 @@ TMB_ROUTINE(0x113050, "SetCameraToFollowVehicle__6CameraiP7VehicleP3_cs", calls,
         call.open64(0x80, {{s4, 0x40}, {s3, 0x30}, {s5, 0x50}, {ra, 0x60}, {s2, 0x20}, {s1, 0x10}, {s0, 0}});
         call.move(s4, a1);
         call.move(s3, a0);
-        const uint32_t self = call.reg(s3), cam = call.reg(s4);
+        camera = call.reg(s3);
+        const uint32_t self = camera, cam = call.reg(s4);
         {
             const uint32_t s5Value = cam << 2;
             const uint32_t v1Value = self + 0x42c0 + s5Value;
@@ -487,7 +495,7 @@ TMB_ROUTINE(0x113050, "SetCameraToFollowVehicle__6CameraiP7VehicleP3_cs", calls,
         [[fallthrough]];
     case kRight:
         f[12] = f[20];
-        call.leave(a0, call.reg(s3) + (call.reg(s4) << 4) + 0x4260);
+        call.leave(a0, camera + (call.reg(s4) << 4) + 0x4260);
         f[13] = f[12];
         f[14] = f[12];
         if (call.callGuest(8, kSetFVector, kCleared))
@@ -496,7 +504,7 @@ TMB_ROUTINE(0x113050, "SetCameraToFollowVehicle__6CameraiP7VehicleP3_cs", calls,
     case kCleared:
     {
         {
-            const uint32_t self = call.reg(s3);
+            const uint32_t self = camera;
             const uint32_t v1Value2 = self + call.reg(s5);
             const uint32_t s1Value = self + call.reg(s1);
             const uint32_t pov = element<&Camera::pov>(v1Value2);
@@ -515,7 +523,7 @@ TMB_ROUTINE(0x113050, "SetCameraToFollowVehicle__6CameraiP7VehicleP3_cs", calls,
         [[fallthrough]];
     }
     case kPointed:
-        call.leave(v0, call.reg(s3) + call.reg(s5));
+        call.leave(v0, camera + call.reg(s5));
         element<&Camera::reset>(call.reg(v0) + 0x4404) = call.reg(s2);
         f[21] = call.read<uint32_t>(call.sp() + kF21);
         f[20] = call.read<uint32_t>(call.sp() + kF20);
@@ -1118,6 +1126,8 @@ TMB_ROUTINE(0x114940, "TogglePOV__6Camerai", calls, none)
     {
         kSetCameraPOV = 0x113180, kPovSet = 0x114a7c
     };
+    uint32_t self = call.reg(s0); // what s0 holds (a resume re-enters here)
+    uint32_t camera3Saved = call.reg(s2); // what s2 holds (a resume re-enters here)
     const auto finish = [&] { call.close64(0x60, {{s3, 0x30}, {s0, 0}, {s4, 0x40}, {ra, 0x50}, {s2, 0x20}, {s1, 0x10}}); };
     switch (call.from)
     {
@@ -1138,6 +1148,7 @@ TMB_ROUTINE(0x114940, "TogglePOV__6Camerai", calls, none)
         call.leave(v1, pov);
         call.leave(a2, camera);
         call.leave64(s0, a0Value);
+        self = call.reg(s0);
         call.leave(s3, s3Value);
         call.leave(s4, s3Value);
     }
@@ -1150,7 +1161,7 @@ fromOne:
     call.leave(v0, 2);
     if (call.reg64(v1) != call.reg64(a3))
         goto fromTwo;
-    call.leave(s1, call.reg(s0) + 0x4414);
+    call.leave(s1, self + 0x4414);
     goto storePovLoaded;
 fromTwo:
     {
@@ -1181,7 +1192,7 @@ fromThree:
             goto fromFour;
     }
 storePov:
-    call.leave(s1, call.reg(s0) + 0x4414);
+    call.leave(s1, self + 0x4414);
 storePovLoaded:
     // type: a2 Camera
     element<&Camera::pov>(call.reg(a2)) = call.reg(v0);
@@ -1194,10 +1205,10 @@ fromFour:
             goto fromFive;
     }
     {
-        const uint32_t camera2 = call.reg(s0) + call.reg(s3);
+        const uint32_t camera2 = self + call.reg(s3);
         // type: camera2 Camera
         const uint32_t allowPov4 = element<&Camera::allowPov4>(camera2 + 0x4434);
-        const uint32_t s1Value = call.reg(s0) + 0x4414;
+        const uint32_t s1Value = self + 0x4414;
         call.leave(v0, camera2);
         call.leave(v1, allowPov4);
         call.leave(s1, s1Value);
@@ -1226,14 +1237,14 @@ checkGame:
         const uint32_t v0Value3 = call.reg(v0) + static_cast<uint32_t>(v1Value2);
         // type: v0Value3 TheGame 0x1a8000
         const uint32_t gameMode2 = fieldAt<&TheGame::gameMode>(v0Value3 + 0x6650);
-        const uint32_t v1Value3 = call.reg(s0) + call.reg(s4);
+        const uint32_t v1Value3 = self + call.reg(s4);
         call.leave(v0, v0Value3);
         call.leave(v1, v1Value3);
         call.leave(a0, gameMode2);
     }
     if (call.reg64(a0) != 0)
         goto toOne;
-    call.leave(v0, call.reg(s0) + call.reg(s4));
+    call.leave(v0, self + call.reg(s4));
     // type: v0 Camera
     element<&Camera::pov>(call.reg(v0)) = 0;
     goto apply;
@@ -1271,16 +1282,17 @@ toOneDefault:
     // type: a2 Camera
     element<&Camera::pov>(call.reg(a2)) = call.reg(a3);
 povStored:
-    call.leave(s1, call.reg(s0) + 0x4414);
+    call.leave(s1, self + 0x4414);
 apply:
     {
-        const uint32_t camera3 = call.reg(s0) + call.reg(s4);
+        const uint32_t camera3 = self + call.reg(s4);
         const uint64_t s0Value = call.reg64(s0);
         // type: camera3 Camera
         const uint32_t pov2 = element<&Camera::pov>(camera3);
         call.leave64(a0, s0Value);
         call.leave(a2, pov2);
         call.leave(s2, camera3);
+        camera3Saved = call.reg(s2);
     }
     if (call.callGuest(8, kSetCameraPOV, kPovSet)) return;
 povSet:
@@ -1288,14 +1300,14 @@ povSet:
         const uint32_t v0Value5 = call.reg(s1) + call.reg(s4);
         // type: v0Value5 Camera 0x4414
         const uint32_t forceRequest2 = element<&Camera::forceRequest>(v0Value5);
-        const uint32_t v0Value6 = call.reg(s0) + call.reg(s3);
+        const uint32_t v0Value6 = self + call.reg(s3);
         call.leave(v0, v0Value6);
         call.leave(v1, forceRequest2);
     }
     if (call.reg64(v1) == 0)
         goto done;
     // type: s2 Camera
-    call.leave(v1, element<&Camera::pov>(call.reg(s2)));
+    call.leave(v1, element<&Camera::pov>(camera3Saved));
     // type: v0 Camera
     element<&Camera::savedPov>(call.reg(v0) + 0x10) = call.reg(v1);
 done:

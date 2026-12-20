@@ -102,6 +102,7 @@ TMB_ROUTINE(0x200c08, "audioDecCreate__FP8AudioDecPUcii", calls, none)
     {
         kSndInitMovieSound = 0x1bcdc0, kAfterSndInitMovieSound = 0x200c5c
     };
+    uint32_t audioDec = call.reg(s0); // what s0 holds (a resume re-enters here)
     const auto finish = [&] { call.close64(0x20, {{s0, 0}, {ra, 0x10}}); };
     switch (call.from)
     {
@@ -133,12 +134,13 @@ TMB_ROUTINE(0x200c08, "audioDecCreate__FP8AudioDecPUcii", calls, none)
         call.leave(a2, 0);
         call.leave(a3, 6);
         call.leave64(s0, a0Value);
+        audioDec = call.reg(s0);
     }
     if (call.callGuest(8, kSndInitMovieSound, kAfterSndInitMovieSound)) return;
 afterSndInitMovieSound:
     {
         const uint64_t v0Value = call.reg64(v0);
-        element<&GameData::audioDec>(call.reg(s0) + 0x44) = static_cast<uint32_t>(v0Value);
+        element<&GameData::audioDec>(audioDec + 0x44) = static_cast<uint32_t>(v0Value);
         const uint32_t v0Value2 = static_cast<int64_t>(0xffffffffffffffffull) < static_cast<int64_t>(v0Value);
         call.leave(v0, v0Value2);
         call.leave64(v1, v0Value);
@@ -161,6 +163,7 @@ TMB_ROUTINE(0x200c80, "audioDecReset__FP8AudioDec", calls, none)
     {
         kSndResetMovieSound = 0x1bcdf8, kAfterSndResetMovieSound = 0x200c94
     };
+    uint32_t audioDec = call.reg(s0); // what s0 holds (a resume re-enters here)
     const auto finish = [&] { call.close64(0x20, {{s0, 0}, {ra, 0x10}}); };
     switch (call.from)
     {
@@ -173,17 +176,18 @@ TMB_ROUTINE(0x200c80, "audioDecReset__FP8AudioDec", calls, none)
     }
     call.open64(0x20, {{s0, 0}, {ra, 0x10}});
     call.move(s0, a0);
+    audioDec = call.reg(s0);
     if (call.callGuest(8, kSndResetMovieSound, kAfterSndResetMovieSound)) return;
 afterSndResetMovieSound:
-    element<&GameData::audioDec>(call.reg(s0) + 0x50) = 0;
+    element<&GameData::audioDec>(audioDec + 0x50) = 0;
     call.leave(v0, 1);
-    element<&GameData::audioDec>(call.reg(s0)) = 0;
-    element<&GameData::audioDec>(call.reg(s0) + 0x2c) = 0;
-    element<&GameData::audioDec>(call.reg(s0) + 0x34) = 0;
-    element<&GameData::audioDec>(call.reg(s0) + 0x38) = 0;
-    element<&GameData::audioDec>(call.reg(s0) + 0x40) = 0;
-    element<&GameData::audioDec>(call.reg(s0) + 0x54) = 0;
-    element<&GameData::audioDec>(call.reg(s0) + 0x4c) = 0;
+    element<&GameData::audioDec>(audioDec) = 0;
+    element<&GameData::audioDec>(audioDec + 0x2c) = 0;
+    element<&GameData::audioDec>(audioDec + 0x34) = 0;
+    element<&GameData::audioDec>(audioDec + 0x38) = 0;
+    element<&GameData::audioDec>(audioDec + 0x40) = 0;
+    element<&GameData::audioDec>(audioDec + 0x54) = 0;
+    element<&GameData::audioDec>(audioDec + 0x4c) = 0;
     return finish();
 }
 TMB_RESUMES(0x200c80, 0x200c94u);
@@ -993,6 +997,7 @@ TMB_ROUTINE(0x2012b0, "audioDecPause__FP8AudioDec", calls, none)
     {
         kSndPauseMovieSound = 0x1bce08, kAfterSndPauseMovieSound = 0x2012cc
     };
+    uint32_t audioDec = call.reg(s0); // what s0 holds (a resume re-enters here)
     const auto finish = [&] { call.close64(0x20, {{s0, 0}, {ra, 0x10}}); };
     switch (call.from)
     {
@@ -1009,13 +1014,14 @@ TMB_ROUTINE(0x2012b0, "audioDecPause__FP8AudioDec", calls, none)
         as<AudioDec>(static_cast<uint32_t>(a0Value))->state = 3u;
         call.leave(v0, 3);
         call.leave64(s0, a0Value);
+        audioDec = call.reg(s0);
     }
     if (call.callGuest(8, kSndPauseMovieSound, kAfterSndPauseMovieSound)) return;
 afterSndPauseMovieSound:
     {
-        const uint32_t iopBuff = as<AudioDec>(call.reg(s0))->iopBuff;
+        const uint32_t iopBuff = as<AudioDec>(audioDec)->iopBuff;
         const uint32_t v0Value = call.reg(v0) - iopBuff;
-        as<AudioDec>(call.reg(s0))->iopPausePos = v0Value;
+        as<AudioDec>(audioDec)->iopPausePos = v0Value;
         call.leave(v0, 1);
         call.leave(v1, iopBuff);
     }

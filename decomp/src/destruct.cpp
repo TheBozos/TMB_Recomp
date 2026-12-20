@@ -176,6 +176,7 @@ TMB_ROUTINE(0x1254e8, "init__9CarUnlockfffii", calls, none)
     {
         kSetFVector = 0x1dc008, kSet = 0x125510
     };
+    uint32_t carUnlockSaved = call.reg(s0); // what s0 holds (a resume re-enters here)
     if (call.from == 0)
     {
         call.open64(0x30, {{s1, 0x10}, {s0, 0}, {ra, 0x20}});
@@ -188,6 +189,7 @@ TMB_ROUTINE(0x1254e8, "init__9CarUnlockfffii", calls, none)
             as<CarUnlock>(self)->active = 0;
             call.leave(a0, a0Value2);
             call.leave64(s0, carUnlock);
+            carUnlockSaved = call.reg(s0);
             call.leave64(s1, a1Value);
         }
         if (call.callGuest(8, kSetFVector, kSet))
@@ -196,8 +198,8 @@ TMB_ROUTINE(0x1254e8, "init__9CarUnlockfffii", calls, none)
     else if (call.from != kSet)
         return;
     call.leave(s1, call.reg64(s1) == 0);
-    element<&GameBss::s_junkCarUnlock>(call.reg(s0)) = 0;
-    element<&GameBss::s_junkCarUnlock>(call.reg(s0) + 0x20) = call.reg(s1);
+    element<&GameBss::s_junkCarUnlock>(carUnlockSaved) = 0;
+    element<&GameBss::s_junkCarUnlock>(carUnlockSaved + 0x20) = call.reg(s1);
     call.close64(0x30, {{ra, 0x20}, {s1, 0x10}, {s0, 0}});
 }
 TMB_RESUMES(0x1254e8, 0x125510u);
@@ -574,6 +576,8 @@ TMB_ROUTINE(0x125028, "GenericTakeHit__12DestructibleP8_fvectoriiii", calls, non
     {
         kDoEffect = 0x121dc0, kIsInteractiveAVehicle = 0x133e00, kAnimationGetHandle = 0x1bdc20, kAnimationStart = 0x1bde30, kAfterIsInteractiveAVehicle1 = 0x1250f8, kAfterIsInteractiveAVehicle2 = 0x125198, kAfterAnimationGetHandle = 0x1252e8, kAfterAnimationStart = 0x1252fc, kAfterDoEffect = 0x125354, kFindStage = 0x125244, kNextPart = 0x125240
     };
+    uint32_t self = call.reg(s3); // what s3 holds (a resume re-enters here)
+    uint32_t damagePerStageSaved = call.reg(s4); // what s4 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
     [[maybe_unused]] uint8_t *const rdram = call.ram;
@@ -628,7 +632,9 @@ TMB_ROUTINE(0x125028, "GenericTakeHit__12DestructibleP8_fvectoriiii", calls, non
         call.leave64(s1, a2Value);
         call.leave(s2, destructNode);
         call.leave64(s3, a0Value);
+        self = call.reg(s3);
         call.leave(s4, damagePerStage);
+        damagePerStageSaved = call.reg(s4);
         call.leave(fp, 0);
     }
     if (call.reg64(v0) != 0)
@@ -698,12 +704,12 @@ afterIsInteractiveAVehicle1:
     bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
     if (bozo::fcond(ctx))
     {
-        as<Destructible>(call.reg(s3))->health = 0;
+        as<Destructible>(self)->health = 0;
         goto clearDamage;
     }
     {
         const uint32_t hitDat = as<DestructibleGenericTakeHitFrame>(call.sp())->hitDat;
-        const uint32_t health = as<Destructible>(call.reg(s3))->health;
+        const uint32_t health = as<Destructible>(self)->health;
         // type: hitDat TakeHitDat
         as<TakeHitDat>(hitDat)->blocked = 1u;
         call.leave(v0, health);
@@ -758,7 +764,7 @@ afterIsInteractiveAVehicle2:
     if (call.reg64(v0) != 0)
         goto checkLevel;
     {
-        const uint32_t health2 = as<Destructible>(call.reg(s3))->health;
+        const uint32_t health2 = as<Destructible>(self)->health;
         as<TakeHitDat>(call.reg(a0))->blocked = 1u;
         call.leave(v0, health2);
         call.leave(v1, 1);
@@ -814,12 +820,12 @@ checkPlayer:
     }
     if (call.reg64(a0) != call.reg64(v1))
         goto stages;
-    call.leave(v0, as<Destructible>(call.reg(s3))->health);
+    call.leave(v0, as<Destructible>(self)->health);
 restoreHealth:
     {
         const uint32_t damage = as<DestructibleGenericTakeHitFrame>(call.sp())->damage;
         const uint32_t v0Value8 = call.reg(v0) + damage;
-        as<Destructible>(call.reg(s3))->health = v0Value8;
+        as<Destructible>(self)->health = v0Value8;
         call.leave(v0, v0Value8);
         call.leave(v1, damage);
     }
@@ -833,7 +839,7 @@ nextPart:
 findStage:
     if (call.reg64(s4) != 0)
     {
-        bozo::div(ctx->hi, ctx->lo, call.reg(s5), call.reg(s4));
+        bozo::div(ctx->hi, ctx->lo, call.reg(s5), damagePerStageSaved);
         goto divide;
     }
     call.leave(a0, 0);
@@ -943,11 +949,11 @@ effectId:
     call.leave(t1, as<DestructStage>(call.reg(s0))->effectId);
 effect:
     {
-        const uint32_t shellDestructibles = element<&GameData::shellDestructibles>(call.reg(s3) + 0x4);
+        const uint32_t shellDestructibles = element<&GameData::shellDestructibles>(self + 0x4);
         const uint64_t s3Value = call.reg64(s3);
         const uint32_t stage2 = as<DestructNode>(call.reg(s2))->stage;
         const uint32_t first = as<DestructibleGenericTakeHitFrame>(call.sp())->first;
-        element<&GameData::shellDestructibles>(call.reg(s3) + 0x4) = 0xffffffffu;
+        element<&GameData::shellDestructibles>(self + 0x4) = 0xffffffffu;
         const uint32_t atValue = as<DestructibleGenericTakeHitFrame>(call.sp())->at;
         const uint32_t damage2 = as<DestructibleGenericTakeHitFrame>(call.sp())->damage;
         const uint32_t by2 = as<DestructibleGenericTakeHitFrame>(call.sp())->by;
@@ -962,14 +968,14 @@ effect:
     }
     if (call.callGuest(8, kDoEffect, kAfterDoEffect)) return;
 afterDoEffect:
-    element<&GameData::shellDestructibles>(call.reg(s3) + 0x4) = call.reg(s1);
+    element<&GameData::shellDestructibles>(self + 0x4) = call.reg(s1);
     as<DestructNode>(call.reg(s2))->stage = call.reg(s0);
     goto partDone;
 notReached:
     call.leave(v0, static_cast<int64_t>(call.reg64(s0)) < static_cast<int64_t>(call.reg64(a1)));
     if (call.reg64(v0) == 0)
     {
-        call.leave(v0, element<&GameData::shellDestructibles>(call.reg(s3) + 0x4));
+        call.leave(v0, element<&GameData::shellDestructibles>(self + 0x4));
         goto checkHealth;
     }
     as<DestructNode>(call.reg(s2))->stage = call.reg(s0);
@@ -1251,6 +1257,8 @@ TMB_ROUTINE(0x1212d0, "AddDestruct__13DestructiblesiP9_hierheadP8_fvectorPA3_f",
     {
         kInteractivesAdd = 0x142d40, kAnimationGetHandle = 0x1bdc20, kAnimationSetToFrame = 0x1bdf90, kMathfTransposeMatrix = 0x1da918, kMathfRPHFromMatrix = 0x1dbc60, kAfterInteractivesAdd = 0x121360, kAfterMathfTransposeMatrix = 0x1213cc, kAfterMathfRPHFromMatrix = 0x1213e4, kAfterAnimationGetHandle1 = 0x121a2c, kAfterAnimationSetToFrame1 = 0x121a38, kAfterAnimationGetHandle2 = 0x121a74, kAfterAnimationSetToFrame2 = 0x121a80, kAfterAnimationGetHandle3 = 0x121abc, kAfterAnimationSetToFrame3 = 0x121ac8, kAfterAnimationGetHandle4 = 0x121b14, kAfterAnimationSetToFrame4 = 0x121b20
     };
+    uint32_t fvector = call.reg(s2); // what s2 holds (a resume re-enters here)
+    uint32_t self = call.reg(s6); // what s6 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
     const auto finish = [&] { call.close64(0xd0, {{s6, 0xb0}, {s5, 0xa0}, {s4, 0x90}, {s2, 0x70}, {s1, 0x60}, {s0, 0x50}, {ra, 0xc0}, {s3, 0x80}}); };
@@ -1299,9 +1307,11 @@ TMB_ROUTINE(0x1212d0, "AddDestruct__13DestructiblesiP9_hierheadP8_fvectorPA3_f",
         call.leave64(s0, a1Value);
         call.leave(s1, s1Value);
         call.leave64(s2, a3Value);
+        fvector = call.reg(s2);
         call.leave64(s4, a2Value);
         call.leave64(s5, t0Value);
         call.leave64(s6, a0Value);
+        self = call.reg(s6);
     }
     if (call.reg64(v0) == 0)
         goto done;
@@ -1325,7 +1335,7 @@ checkIgnored:
             goto done;
     }
     {
-        const uint32_t v0Value4 = call.reg(s6) + call.reg(v0);
+        const uint32_t v0Value4 = self + call.reg(v0);
         const uint32_t interactives = sdata->interactives;
         element<&GameData::shellDestructibles>(v0Value4 + 0x10) = call.reg(s4);
         const uint32_t a3Value2 = v0Value4 + 0x20;
@@ -1352,17 +1362,17 @@ afterInteractivesAdd:
         const uint32_t a2Value4 = static_cast<uint32_t>(a2Value3) >> 7;
         const uint32_t shellDestructibles2 = element<&GameData::shellDestructibles>(call.reg(s1) + 0x3d54);
         const uint64_t a2Value5 = wide(a2Value4) & 0x7ffull;
-        f[1] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s2))->x);
+        f[1] = std::bit_cast<uint32_t>(as<FVector>(fvector)->x);
         const uint32_t v1Value2 = shellDestructibles2 << 6;
-        const uint32_t v1Value3 = call.reg(s6) + v1Value2;
+        const uint32_t v1Value3 = self + v1Value2;
         element<&GameData::shellDestructibles>(v1Value3 + 0x18) = static_cast<uint32_t>(a2Value5);
         const uint32_t shellDestructibles3 = element<&GameData::shellDestructibles>(call.reg(s1) + 0x3d54);
         const uint32_t v0Value7 = shellDestructibles3 << 6;
-        const uint32_t v0Value8 = call.reg(s6) + v0Value7;
+        const uint32_t v0Value8 = self + v0Value7;
         element<&GameData::shellDestructibles>(v0Value8 + 0x20) = f[1];
-        f[0] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s2))->y);
+        f[0] = std::bit_cast<uint32_t>(as<FVector>(fvector)->y);
         element<&GameData::shellDestructibles>(v0Value8 + 0x24) = f[0];
-        f[1] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s2))->z);
+        f[1] = std::bit_cast<uint32_t>(as<FVector>(fvector)->z);
         element<&GameData::shellDestructibles>(v0Value8 + 0x28) = f[1];
         call.leave(v0, v0Value8);
         call.leave(v1, v1Value3);
@@ -1377,7 +1387,7 @@ afterMathfTransposeMatrix:
         const uint32_t shellDestructibles4 = element<&GameData::shellDestructibles>(call.reg(s1) + 0x3d54);
         const uint64_t a0Value3 = call.reg64(sp);
         const uint32_t a1Value2 = shellDestructibles4 << 6;
-        const uint32_t a1Value3 = call.reg(s6) + a1Value2;
+        const uint32_t a1Value3 = self + a1Value2;
         const uint32_t a1Value4 = a1Value3 + 0x30;
         call.leave64(a0, a0Value3);
         call.leave(a1, a1Value4);
@@ -2189,7 +2199,7 @@ craneTop:
     if (call.reg64(s0) != call.reg64(v0))
         goto setHealth;
     {
-        const uint32_t v0Value27 = call.reg(s6) + call.reg(s3);
+        const uint32_t v0Value27 = self + call.reg(s3);
         // type: v0Value27 Destructibles 0x18000
         const uint32_t count2 = as<Destructibles>(v0Value27 - 0x18000)->count;
         sdata->craneTopInteractiveIndex = count2;
@@ -2315,14 +2325,14 @@ setHealth:
 storeHealth:
     {
         const uint64_t v1Value16 = call.reg64(v1) | 0x8000ull;
-        const uint32_t a1Value5 = call.reg(s6) + static_cast<uint32_t>(v1Value16);
+        const uint32_t a1Value5 = self + static_cast<uint32_t>(v1Value16);
         const uint32_t shellDestructibles5 = element<&GameData::shellDestructibles>(a1Value5 + 0x3d54);
         const uint32_t v0Value31 = shellDestructibles5 << 6;
-        const uint32_t v0Value32 = call.reg(s6) + v0Value31;
+        const uint32_t v0Value32 = self + v0Value31;
         element<&GameData::shellDestructibles>(v0Value32 + 0x4) = call.reg(s1);
         const uint32_t shellDestructibles6 = element<&GameData::shellDestructibles>(a1Value5 + 0x3d54);
         const uint32_t v1Value17 = shellDestructibles6 << 6;
-        const uint32_t v1Value18 = call.reg(s6) + v1Value17;
+        const uint32_t v1Value18 = self + v1Value17;
         element<&GameData::shellDestructibles>(v1Value18 + 0x8) = call.reg(s1);
         const uint32_t word11 = as<hierhead>(call.reg(s4))->word;
         const uint64_t v0Value33 = wide(word11) & 0x3full;

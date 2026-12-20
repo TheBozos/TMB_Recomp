@@ -131,6 +131,7 @@ TMB_ROUTINE(0x1202c0, "InitAfter__11DebrisStuff", calls, none)
         kCsCreate = 0x1d4e58, kHierCsAddToCsList = 0x1d4eb8, kRecord = 0x1202f0, kPiece = 0x120300,
         kCreated = 0x120308, kAdded = 0x120314, kRecordSize = 0xb20
     };
+    uint32_t kRecordSizeSaved = call.reg(s4); // what s4 holds (a resume re-enters here)
     R5900Context *ctx = call.ctx;
     switch (call.from)
     {
@@ -138,8 +139,9 @@ TMB_ROUTINE(0x1202c0, "InitAfter__11DebrisStuff", calls, none)
         call.open64(0x60, {{s4, 0x40}, {s3, 0x30}, {ra, 0x50}, {s2, 0x20}, {s1, 0x10}, {s0, 0}});
         call.leave(v1, 0);
         call.leave(s4, kRecordSize);
+        kRecordSizeSaved = call.reg(s4);
         call.leave(s3, call.reg(a0) + 0x920);
-        call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(v1), call.reg(s4)));
+        call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(v1), kRecordSizeSaved));
         break;
     case kRecord:
         break;
@@ -180,7 +182,7 @@ added:
     call.move(v1, s2);
     if (static_cast<int64_t>(call.reg64(v1)) < 5)
     {
-        call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(v1), call.reg(s4)));
+        call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(v1), kRecordSizeSaved));
         if (call.checkpoint(32, kRecord))
             return;
         goto record;

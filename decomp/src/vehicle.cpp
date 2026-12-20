@@ -963,6 +963,7 @@ TMB_ROUTINE(0x1aaaa0, "vehicleShouldBeDrifting__7Vehicle", calls, none)
     constexpr uint32_t kMaxRatio = 0x3fa00000, kQuarter = 0x3e800000;
     constexpr uint32_t kTurnScale = 0x4fa060, kDriftTurn = 0x4fa064, kDriftSum = 0x4fa068, kSlideTurn = 0x4fa06c,
                        kSlideSum = 0x4fa070;
+    uint32_t self = call.reg(s0); // what s0 holds (a resume re-enters here)
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
     const auto less = [&](uint32_t x, uint32_t y) {
@@ -975,7 +976,8 @@ TMB_ROUTINE(0x1aaaa0, "vehicleShouldBeDrifting__7Vehicle", calls, none)
         call.open64(0x30, {{s1, 0x10}, {s0, 0}, {ra, 0x20}});
         f[1] = 0;
         call.move(s0, a0);
-        f[0] = as<Vehicle>(call.reg(s0))->grip;
+        self = call.reg(s0);
+        f[0] = as<Vehicle>(self)->grip;
         bozo::fcompare(ctx, bozo::ps2f::eq(f[0], f[1]));
         call.leave(s1, 0);
         decided = bozo::fcond(ctx);
@@ -986,7 +988,7 @@ TMB_ROUTINE(0x1aaaa0, "vehicleShouldBeDrifting__7Vehicle", calls, none)
         return;
     if (!decided)
     {
-        const uint32_t vehicle = call.reg(s0);
+        const uint32_t vehicle = self;
         // type: vehicle Vehicle
         // Each test below that fails ends the decision (s1 as it is).
         const auto decide = [&]() -> void {
@@ -1036,7 +1038,7 @@ TMB_ROUTINE(0x1aaaa0, "vehicleShouldBeDrifting__7Vehicle", calls, none)
         decide();
     }
     {
-        const uint32_t vehicle = call.reg(s0);
+        const uint32_t vehicle = self;
         // type: vehicle Vehicle
         call.leave(v0, 1);
         if (call.reg64(s1) != 0)
@@ -2301,7 +2303,8 @@ TMB_ROUTINE(0x1a8a88, "vehicleUpdateCloaking__7Vehicle", calls, none)
     };
     constexpr uint32_t kCloakEnd = 421, kUncloakFrom = 361, kCountdown = 0x3c, kFlicker = 0x7fff, kNone = 0xffffffff,
                        kTanker = 0x100;
-    const auto field = [&](uint32_t offset) { return call.reg(s0) + offset; };
+    uint32_t self = call.reg(s0); // what s0 holds (a resume re-enters here)
+    const auto field = [&](uint32_t offset) { return self + offset; };
     const auto cloaked = [&] {
         call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(call.read<uint8_t>(field(0x487)))));
     };
@@ -2340,6 +2343,7 @@ TMB_ROUTINE(0x1a8a88, "vehicleUpdateCloaking__7Vehicle", calls, none)
     }
     call.open64(0x30, {{s0, 0}, {ra, 0x20}, {s1, 0x10}});
     call.move(s0, a0);
+    self = call.reg(s0);
     cloaked();
     call.leave(s1, field(0x2b20));
     if (call.reg64(v0) == 0)

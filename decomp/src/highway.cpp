@@ -245,11 +245,13 @@ TMB_ROUTINE(0x139838, "clearRoadblock__7Highwayi", calls, none)
     {
         kIsRoadblockSet = 0x1398e0, kChecked = 0x139854
     };
+    uint32_t highway = call.reg(s0); // what s0 holds (a resume re-enters here)
     if (call.from == 0)
     {
         call.open64(0x30, {{s1, 0x10}, {s0, 0}, {ra, 0x20}});
         call.move(s1, a1);
         call.move(s0, a0);
+        highway = call.reg(s0);
         if (call.callGuest(8, kIsRoadblockSet, kChecked))
             return;
     }
@@ -257,7 +259,7 @@ TMB_ROUTINE(0x139838, "clearRoadblock__7Highwayi", calls, none)
         return;
     if (call.reg64(v0) != 0)
     {
-        const uint32_t self = call.reg(s0);
+        const uint32_t self = highway;
         // type: self Highway
         call.leave(v0, as<Highway>(self)->roadblocks[0]);
         if (call.reg64(v0) == call.reg64(s1))

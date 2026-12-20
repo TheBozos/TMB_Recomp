@@ -259,6 +259,7 @@ TMB_ROUTINE(0x1cafa0, "hdLodNode__FP8_hierlodPP9_hierhead", calls, none)
     };
     constexpr uint32_t kSubVector = 0x1daf28, kDot = 0x1da710;
     constexpr uint32_t kDifference = 0x1cafd4, kSquared = 0x1cafe0, kLoop = 0x1caff8;
+    uint32_t hierHeadRef = call.reg(s2); // what s2 holds (a resume re-enters here)
     const uint32_t stack = sym::hdCurStack_527a00;
     // type: stack HdCurStack
     auto *ctx = call.ctx;
@@ -280,6 +281,7 @@ TMB_ROUTINE(0x1cafa0, "hdLodNode__FP8_hierlodPP9_hierhead", calls, none)
             call.leave(s0, 0);
             call.leave64(s1, a0Value);
             call.leave64(s2, a1Value);
+            hierHeadRef = call.reg(s2);
         }
         if (call.callGuest(8, kSubVector, kDifference))
             return;
@@ -329,7 +331,7 @@ TMB_ROUTINE(0x1cafa0, "hdLodNode__FP8_hierlodPP9_hierhead", calls, none)
     if (found)
     {
         // type: s2 HierHeadRef
-        uint32_t node = as<HierHeadRef>(call.reg(s2))->head;
+        uint32_t node = as<HierHeadRef>(hierHeadRef)->head;
         call.leave(v1, node);
         uint32_t word = as<hierhead>(node)->word;
         call.leave(a1, word);
@@ -346,7 +348,7 @@ TMB_ROUTINE(0x1cafa0, "hdLodNode__FP8_hierlodPP9_hierhead", calls, none)
                 const uint64_t v0Value = bits;
                 const uint64_t v1Value = static_cast<uint64_t>(word >> 18) << 32;
                 as<HdCurStack>(stack)->nodeFields = bits;
-                node = as<HierHeadRef>(call.reg(s2))->head;
+                node = as<HierHeadRef>(hierHeadRef)->head;
                 const uint32_t v1Value2 = node;
             }
         }
@@ -364,7 +366,7 @@ TMB_ROUTINE(0x1cafa0, "hdLodNode__FP8_hierlodPP9_hierhead", calls, none)
         {
             const uint32_t level = call.reg(s1) + call.reg(a2);
             const uint32_t levelHead = as<hierlod>(level)->levelHead;
-            as<HierHeadRef>(call.reg(s2))->head = levelHead;
+            as<HierHeadRef>(hierHeadRef)->head = levelHead;
             call.leave(v0, 1);
             call.leave(v1, levelHead);
             call.leave(a0, level);
@@ -912,11 +914,12 @@ TMB_ROUTINE(0x1cc588, "hdLineResult__FP20_hiercollisionvolumei", calls, none)
         kStartDotted = 0x1cc5f0, kNormalTurned = 0x1cc634, kDirDotted = 0x1cc640, kHitRelative = 0x1cc698,
         kHitTurned = 0x1cc6b4, kHitPlaced = 0x1cc6d8, kHitOffset = 0x1cc6f4, kHitDistance = 0x1cc700,
     };
+    uint32_t hdCurStackSaved = call.reg(fp); // what fp holds (a resume re-enters here)
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
     const auto result = [&] { return sdata->hdResult_4fbe88 + (sdata->hdCsPtIndex << 6); };
     // type: fp HdCurStack
-    const auto matrix = [&] { return (static_cast<uint32_t>(as<HdCurStack>(call.reg(fp))->matrixIndex) << 6) + call.reg(s3); };
+    const auto matrix = [&] { return (static_cast<uint32_t>(as<HdCurStack>(hdCurStackSaved)->matrixIndex) << 6) + call.reg(s3); };
     switch (call.from)
     {
     case 0:
@@ -967,6 +970,7 @@ TMB_ROUTINE(0x1cc588, "hdLineResult__FP20_hiercollisionvolumei", calls, none)
             call.leave(s0, s0Value2);
             call.leave(s3, s3Value);
             call.leave(fp, hdCurStack);
+            hdCurStackSaved = call.reg(fp);
         }
         if (call.callGuest(8, kTransform, kNormalTurned))
             return;
@@ -1057,7 +1061,7 @@ TMB_ROUTINE(0x1cc588, "hdLineResult__FP20_hiercollisionvolumei", calls, none)
         }
         else
         {
-            const uint32_t stack = call.reg(fp);
+            const uint32_t stack = hdCurStackSaved;
             // type: stack HdCurStack
             const uint64_t top = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int32_t>(as<HdCurStack>(stack)->nodeId))) & 0x3fff;
             call.leave64(v0, top);
@@ -1098,11 +1102,12 @@ TMB_ROUTINE(0x1ce738, "hdStartOut__FP8_fvectorT0i", calls, none)
         kStart8AfterMidAdded = 0x1ce8d8, kMidAdded = 0x1ce900, kStartAdded = 0x1ce934,
         kSlot = 0x1ce904, kDone = 0x1ce940, // (no resumes: the slot check, the end)
     };
+    uint32_t fvector = call.reg(s2); // what s2 holds (a resume re-enters here)
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
     constexpr uint32_t kFive = 0x40a00000, kHalf = 0x3f000000; // 5.0f, 0.5f
     const auto loadStart = [&] {
-        const uint32_t start = call.reg(s2);
+        const uint32_t start = fvector;
         f[14] = call.read<uint32_t>(start + 8);
         f[12] = call.read<uint32_t>(start);
         f[13] = call.read<uint32_t>(start + 4);
@@ -1112,6 +1117,7 @@ TMB_ROUTINE(0x1ce738, "hdStartOut__FP8_fvectorT0i", calls, none)
     {
         call.open64(0x70, {{s2, 0x40}, {s1, 0x30}, {ra, 0x60}, {s3, 0x50}, {s0, 0x20}});
         call.move(s2, a1);
+        fvector = call.reg(s2);
         call.move(s1, a2);
         const uint32_t corner = call.reg(s1);
         if (corner == 4)
@@ -1158,7 +1164,7 @@ TMB_ROUTINE(0x1ce738, "hdStartOut__FP8_fvectorT0i", calls, none)
     }
     if (from == kTurned)
     {
-        const uint32_t corner = call.reg(s1), sp = call.sp(), start = call.reg(s2);
+        const uint32_t corner = call.reg(s1), sp = call.sp(), start = fvector;
         call.leave(at, kFive);
         if (corner == 4 || corner == 6)
         {
@@ -1292,11 +1298,12 @@ TMB_ROUTINE(0x1ce958, "hdEndOut__FP8_fvectorT0iP9_hierhead", calls, none)
         kEndAdded = 0x1cebc0,
         kSlot = 0x1ceb90, kDone = 0x1cebcc, kPoint = 0x1ce9ec, // (no resumes: the slot check, the end, the point)
     };
+    uint32_t fvector = call.reg(s2); // what s2 holds (a resume re-enters here)
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
     constexpr uint32_t kFive = 0x40a00000, kHalf = 0x3f000000; // 5.0f, 0.5f
     const auto loadEnd = [&] {
-        const uint32_t end = call.reg(s2);
+        const uint32_t end = fvector;
         f[14] = call.read<uint32_t>(end + 8);
         f[12] = call.read<uint32_t>(end);
         f[13] = call.read<uint32_t>(end + 4);
@@ -1308,6 +1315,7 @@ TMB_ROUTINE(0x1ce958, "hdEndOut__FP8_fvectorT0iP9_hierhead", calls, none)
         call.move(s4, a3);
         call.move(s3, a2);
         call.move(s2, a0);
+        fvector = call.reg(s2);
         from = kPoint;
         if (call.reg64(s4) != 0)
         {
@@ -1398,7 +1406,7 @@ TMB_ROUTINE(0x1ce958, "hdEndOut__FP8_fvectorT0iP9_hierhead", calls, none)
     }
     if (from == kTurned)
     {
-        const uint32_t corner = call.reg(s3), sp = call.sp(), end = call.reg(s2);
+        const uint32_t corner = call.reg(s3), sp = call.sp(), end = fvector;
         call.leave(at, kFive);
         f[1] = kFive;
         call.leave(v0, 6);
@@ -1526,6 +1534,7 @@ TMB_ROUTINE(0x1cba48, "hdPunt__FP8_fvectorT0PA3_A3_fP20_hiercollisionvolume", ca
     {
         kTransform = 0x1da298, kMathfAddVector = 0x1daef0, kMathfSubVector = 0x1daf28, kNormalTurned = 0x1cbbc8, kSubtracted = 0x1cbc1c, kPointTurned = 0x1cbc2c, kAdded = 0x1cbc48, kFace = 0x1cbac0
     };
+    uint32_t fvector = call.reg(s5); // what s5 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
     const auto finish = [&] { call.close64(0xc0, {{s6, 0x90}, {s5, 0x80}, {s2, 0x50}, {ra, 0xb0}, {s7, 0xa0}, {s4, 0x70}, {s3, 0x60}, {s1, 0x40}, {s0, 0x30}}); };
@@ -1555,6 +1564,7 @@ TMB_ROUTINE(0x1cba48, "hdPunt__FP8_fvectorT0PA3_A3_fP20_hiercollisionvolume", ca
         call.leave64(s0, pushPlane);
         call.leave64(s2, a3Value);
         call.leave64(s5, a0Value);
+        fvector = call.reg(s5);
         call.leave64(s6, a2Value);
     }
     if (static_cast<int64_t>(call.reg64(s0)) >= 0)
@@ -1708,11 +1718,11 @@ normalTurned:
     f[3] = std::bit_cast<uint32_t>(as<HierColPlane>(call.reg(s0))->normalX);
     f[4] = std::bit_cast<uint32_t>(as<HierColPlane>(call.reg(s0))->normalY);
     call.move(a1, sp);
-    f[5] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s5))->x);
+    f[5] = std::bit_cast<uint32_t>(as<FVector>(fvector)->x);
     f[6] = bozo::fmul(ctx, f[6], f[1]);
-    f[2] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s5))->y);
+    f[2] = std::bit_cast<uint32_t>(as<FVector>(fvector)->y);
     f[3] = bozo::fmul(ctx, f[3], f[1]);
-    f[0] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s5))->z);
+    f[0] = std::bit_cast<uint32_t>(as<FVector>(fvector)->z);
     f[4] = bozo::fmul(ctx, f[4], f[1]);
     f[0] = bozo::fadd(ctx, f[0], f[6]);
     f[5] = bozo::fadd(ctx, f[5], f[3]);
@@ -2484,6 +2494,7 @@ TMB_ROUTINE(0x1cd180, "hdAnimTransNode__FP14_animtransformPP9_hierhead", calls, 
     {
         kAnimationCheckDirty = 0x1be768, kAnimationClearDirty = 0x1be8c0, kHdPush = 0x1cae18, kTransform = 0x1da1e8, kMathfMulMatrix = 0x1da318, kMathfMulMatrix3x3 = 0x1da428, kMathfAddVector = 0x1daef0, kMathfSubVector = 0x1daf28, kMathfCopyVector = 0x1daf88, kMathfCopyMatrix = 0x1daff8, kMathfRotMatrixPRH = 0x1db370, kChecked = 0x1cd1cc, kRotated = 0x1cd30c, kBeforeBoth = 0x1cd33c, kAfterBoth = 0x1cd34c, kBeforeOnly = 0x1cd364, kBeforeCopied = 0x1cd370, kAfterCopied = 0x1cd390, kAfterOnly = 0x1cd3a0, kMoved = 0x1cd3b4, kCleared = 0x1cd3d4, kRelative = 0x1cd3e4, kCopied = 0x1cd3f0, kTurned = 0x1cd400, kStacked = 0x1cd434, kPushed = 0x1cd504
     };
+    uint32_t hierHeadRef = call.reg(s5); // what s5 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
     const auto finish = [&] { call.close64(0xd0, {{s3, 0x90}, {s5, 0xb0}, {s1, 0x70}, {s0, 0x60}, {ra, 0xc0}, {s4, 0xa0}, {s2, 0x80}}); };
@@ -2539,6 +2550,7 @@ TMB_ROUTINE(0x1cd180, "hdAnimTransNode__FP14_animtransformPP9_hierhead", calls, 
         call.leave64(s1, a0Value);
         call.leave(s3, 0x520000);
         call.leave64(s5, a1Value);
+        hierHeadRef = call.reg(s5);
     }
     if (call.reg64(v0) != 0)
         call.leave64(s0, call.reg64(v1));
@@ -2810,7 +2822,7 @@ output:
         const uint64_t v1Value13 = 0 | 0xfffcull;
         const uint64_t v1Value14 = v1Value13 << 16;
         const uint32_t childCount = as<animtransform>(call.reg(s1))->childCount;
-        as<HierHeadRef>(call.reg(s5))->head = firstChild;
+        as<HierHeadRef>(hierHeadRef)->head = firstChild;
         const uint32_t a3Value = childCount - 0x1;
         const uint32_t v0Value4 = call.read<uint16_t>(sym::hdMatIdx);
         call.write<uint16_t>(call.reg(s3) + 0x28, v0Value4);

@@ -1645,6 +1645,7 @@ TMB_ROUTINE(0x1c3148, "fileCdSearchFile__FP10sceCdlFILEPCc", calls, none)
     {
         kFileStringCompare = 0x1c3570, kPrintf = 0x21d1c8, kComponentCompared = 0x1c3224, kRestCompared = 0x1c32f8, kMissPrinted = 0x1c339c, kComponentChar = 0x1c31b8, kClearName = 0x1c3260, kCopyName = 0x1c3288, kChild = 0x1c3210, kClearName2 = 0x1c3320, kCopyName2 = 0x1c3348, kRestChild = 0x1c32e8
     };
+    uint32_t sceCdlFILE = call.reg(s3); // what s3 holds (a resume re-enters here)
     const auto finish = [&] { call.close64(0xd0, {{fp, 0xb0}, {s7, 0xa0}, {s6, 0x90}, {s4, 0x70}, {s3, 0x60}, {ra, 0xc0}, {s5, 0x80}, {s2, 0x50}, {s1, 0x40}, {s0, 0x30}}); };
     switch (call.from)
     {
@@ -1685,6 +1686,7 @@ TMB_ROUTINE(0x1c3148, "fileCdSearchFile__FP10sceCdlFILEPCc", calls, none)
         call.leave(v0, 0x5c);
         call.leave64(a1, a1Value2);
         call.leave64(s3, a0Value);
+        sceCdlFILE = call.reg(s3);
         call.leave64(s4, s4Value);
         call.leave(s6, sym::cdFileSystemToc.address);
         call.leave64(s7, a1Value);
@@ -1776,12 +1778,12 @@ componentCompared:
     {
         const uint32_t cdFileSystemEntry = call.read<uint32_t>(call.reg(s0));
         // type: cdFileSystemEntry CdFileSystemEntry
-        const uint32_t a2Value = call.reg(s3) + 0x1f;
-        const uint32_t a3Value = call.reg(s3) + 8;
+        const uint32_t a2Value = sceCdlFILE + 0x1f;
+        const uint32_t a3Value = sceCdlFILE + 8;
         const uint32_t extent = as<CdFileSystemEntry>(cdFileSystemEntry)->extent;
-        as<SceCdlFile>(call.reg(s3))->lsn = extent;
+        as<SceCdlFile>(sceCdlFILE)->lsn = extent;
         const uint32_t size = as<CdFileSystemEntry>(cdFileSystemEntry)->size;
-        as<SceCdlFile>(call.reg(s3))->size = size;
+        as<SceCdlFile>(sceCdlFILE)->size = size;
         call.leave(v0, cdFileSystemEntry);
         call.leave(v1, extent);
         call.leave(a0, size);
@@ -1867,17 +1869,17 @@ restChild:
     }
     if (call.callGuest(8, kFileStringCompare, kRestCompared)) return;
 restCompared:
-    call.leave(a2, call.reg(s3) + 0x1f);
+    call.leave(a2, sceCdlFILE + 0x1f);
     if (call.reg64(v0) == 0)
         goto nextRestChild;
     {
         const uint32_t cdFileSystemEntry2 = call.read<uint32_t>(call.reg(s0));
         // type: cdFileSystemEntry2 CdFileSystemEntry
-        const uint32_t a3Value2 = call.reg(s3) + 8;
+        const uint32_t a3Value2 = sceCdlFILE + 8;
         const uint32_t extent2 = as<CdFileSystemEntry>(cdFileSystemEntry2)->extent;
-        as<SceCdlFile>(call.reg(s3))->lsn = extent2;
+        as<SceCdlFile>(sceCdlFILE)->lsn = extent2;
         const uint32_t size2 = as<CdFileSystemEntry>(cdFileSystemEntry2)->size;
-        as<SceCdlFile>(call.reg(s3))->size = size2;
+        as<SceCdlFile>(sceCdlFILE)->size = size2;
         call.leave(v0, cdFileSystemEntry2);
         call.leave(v1, extent2);
         call.leave(a0, size2);
@@ -2471,6 +2473,7 @@ TMB_ROUTINE(0x1c21d0, "fileReadf__FPcPv", calls, none)
     {
         kFileCdSearchFile = 0x1c3148, kSceCdRead = 0x2116d8, kSceCdSync = 0x211f50, kSceCdGetError = 0x2128b8, kPrintf = 0x21d1c8, kSearched = 0x1c221c, kNotFoundPrinted = 0x1c2238, kSynced = 0x1c2248, kReadIssued = 0x1c2278, kReadSynced = 0x1c2288, kErrorChecked = 0x1c2290, kErrorFetched = 0x1c22a0, kErrorPrinted = 0x1c22ac, kRetry = 0x1c22e0, kRead = 0x1c2260, kFound = 0x1c2240, kNotIssued = 0x1c22b4, kRemainder = 0x1c22cc, kPrintNotIssued = 0x1c22d8, kDone = 0x1c22ec, kNotFoundText = 0x4f20d0, kErrorText = 0x4f20f8, kNotIssuedText = 0x4f2108, kRetryEvery = 200
     };
+    uint32_t kRetryEverySaved = call.reg(s2); // what s2 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint8_t *const rdram = call.ram;
     [[maybe_unused]] Runtime *const rt = call.rt;
@@ -2541,6 +2544,7 @@ synced:
     call.leave(s6, 0x4f0000);
     call.leave(s5, 1);
     call.leave(s2, kRetryEvery);
+    kRetryEverySaved = call.reg(s2);
     call.leave(s4, 0x4f0000);
     call.leave(a1, as<FileReadfFrame>(call.sp())->cdFileSize);
 read:
@@ -2580,7 +2584,7 @@ notIssued:
     call.leave(s0, 0);
     if (call.reg64(s1) == call.reg64(s5))
         goto printNotIssued;
-    bozo::div(ctx->hi, ctx->lo, call.reg(s1), call.reg(s2));
+    bozo::div(ctx->hi, ctx->lo, call.reg(s1), kRetryEverySaved);
     if (call.reg64(s2) == 0)
     {
         ctx->pc = 0x1c22c8;

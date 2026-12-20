@@ -91,6 +91,7 @@ TMB_ROUTINE(0x1cf940, "hdPush__FPP9_hierheadP8_fvectorT1UiP17_animCharInstance",
     {
         kFrom = 0x1cf97c, kTo = 0x1cf988
     };
+    uint32_t entrySaved = call.reg(s0); // what s0 holds (a resume re-enters here)
     switch (call.from)
     {
     case 0:
@@ -100,6 +101,7 @@ TMB_ROUTINE(0x1cf940, "hdPush__FPP9_hierheadP8_fvectorT1UiP17_animCharInstance",
         const uint32_t entry = (sdata->hdStackIdx_4fbec0 << 6) + sym::hdStack_53a6b0;
         // type: entry HdStack
         call.leave(s0, entry);
+        entrySaved = call.reg(s0);
         call.move(s1, a2);
         as<HdStack>(entry)->nodes = call.reg(a0);
         as<HdStack>(entry)->nodeCount = call.reg(a3);
@@ -110,7 +112,7 @@ TMB_ROUTINE(0x1cf940, "hdPush__FPP9_hierheadP8_fvectorT1UiP17_animCharInstance",
         [[fallthrough]];
     }
     case kFrom:
-        call.leave(a0, call.reg(s0) + 0x10);
+        call.leave(a0, entrySaved + 0x10);
         call.move(a1, s1);
         if (call.callGuest(8, kCopyVector, kTo))
             return;
@@ -137,6 +139,7 @@ TMB_ROUTINE(0x1cf9b0, "hdPop__FP8_hdstackPP9_hierhead", calls, v0)
         kFrom = 0x1cf9f8, kTo = 0x1cfa04
     };
     constexpr uint32_t kFrame = 0x30;
+    uint32_t hdstack = call.reg(s1); // what s1 holds (a resume re-enters here)
     const auto finish = [&](uint32_t index) {
         call.leave(v0, index);
         call.close64(kFrame, {{ra, 0x20}, {s1, 0x10}, {s0, 0}});
@@ -151,6 +154,7 @@ TMB_ROUTINE(0x1cf9b0, "hdPop__FP8_hdstackPP9_hierhead", calls, v0)
         call.leave(v0, sym::hdStack_53a6b0 - 0x40);
         call.leave(v1, index << 6);
         call.move(s1, a0);
+        hdstack = call.reg(s1);
         call.leave(s0, (index << 6) + sym::hdStack_53a6b0 - 0x40);
         call.move(a3, a1);
         if (static_cast<int32_t>(index) <= 0)
@@ -176,7 +180,7 @@ TMB_ROUTINE(0x1cf9b0, "hdPop__FP8_hdstackPP9_hierhead", calls, v0)
         [[fallthrough]];
     }
     case kFrom:
-        call.leave(a0, call.reg(s1) + 0x10);
+        call.leave(a0, hdstack + 0x10);
         call.leave(a1, call.reg(s0) + 0x10);
         if (call.callGuest(8, kCopyVector, kTo))
             return;
@@ -188,7 +192,7 @@ TMB_ROUTINE(0x1cf9b0, "hdPop__FP8_hdstackPP9_hierhead", calls, v0)
         const uint32_t left = as<HdStack>(entry)->nodeCount - 1;
         {
             const uint32_t animInst = as<HdStack>(entry)->animInst;
-            as<HdCurStack>(call.reg(s1))->animInst = animInst;
+            as<HdCurStack>(hdstack)->animInst = animInst;
             as<HdStack>(entry)->nodeCount = left;
             call.leave(v0, left);
             call.leave(v1, animInst);
@@ -227,8 +231,9 @@ TMB_ROUTINE(0x1d0190, "hdBspNode__FP12_hierbspnode", calls, none)
         kDone = 0x1d0260
     };
     constexpr uint32_t kFrame = 0xa0;
+    uint32_t hdCurStack = call.reg(s2); // what s2 holds (a resume re-enters here)
     // type: s2 HdCurStack
-    const auto matrix = [&] { return (as<HdCurStack>(call.reg(s2))->matrixIndex << 6) + call.reg(s0); };
+    const auto matrix = [&] { return (as<HdCurStack>(hdCurStack)->matrixIndex << 6) + call.reg(s0); };
     switch (call.from)
     {
     case 0:
@@ -245,6 +250,7 @@ TMB_ROUTINE(0x1d0190, "hdBspNode__FP12_hierbspnode", calls, none)
         call.leave(v1, 0x540000);
         call.leave(a0, as<hierbspnode>(call.reg(s0))->tree);
         call.leave(s2, sym::hdCurStack_53cc30);
+        hdCurStack = call.reg(s2);
         call.move(a3, s1);
         call.leave(s3, sym::hdCurStack_53cc30 + 0x10);
         call.move(a1, s2);
@@ -2277,6 +2283,7 @@ TMB_ROUTINE(0x1cfe38, "hdAnimTransNode__FP14_animtransformPP9_hierhead", calls, 
     {
         kAnimationCheckDirty = 0x1be768, kAnimationClearDirty = 0x1be8c0, kHdPush = 0x1cf940, kMathfMulVec = 0x1da1e8, kMathfMulMatrix = 0x1da318, kMathfMulMatrix3x3 = 0x1da428, kMathfAddVector = 0x1daef0, kMathfSubVector = 0x1daf28, kMathfCopyVector = 0x1daf88, kMathfCopyMatrix = 0x1daff8, kMathfRotMatrixPRH = 0x1db370, kDirtyChecked = 0x1cfe84, kRotated = 0x1cffc4, kPreApplied = 0x1cfff4, kPostApplied = 0x1d0004, kPreMultiplied = 0x1d001c, kPreCopied = 0x1d0028, kRotationCopied = 0x1d0048, kPostOnly = 0x1d0058, kTranslated = 0x1d006c, kDirtyCleared = 0x1d008c, kStartMoved = 0x1d009c, kStartCopied = 0x1d00a8, kStartTurned = 0x1d00b8, kEndMoved = 0x1d00c8, kEndCopied = 0x1d00d4, kEndTurned = 0x1d00e4, kMatrixStacked = 0x1d011c, kPushed = 0x1d0160
     };
+    uint32_t hierHeadRef = call.reg(s5); // what s5 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
     const auto finish = [&] { call.close64(0xd0, {{s2, 0x80}, {s5, 0xb0}, {s1, 0x70}, {s0, 0x60}, {ra, 0xc0}, {s4, 0xa0}, {s3, 0x90}}); };
@@ -2337,6 +2344,7 @@ TMB_ROUTINE(0x1cfe38, "hdAnimTransNode__FP14_animtransformPP9_hierhead", calls, 
         call.leave64(s1, a0Value);
         call.leave(s2, 0x540000);
         call.leave64(s5, a1Value);
+        hierHeadRef = call.reg(s5);
     }
     if (call.reg64(v0) != 0)
         call.leave64(s0, call.reg64(v1));
@@ -2622,7 +2630,7 @@ pushRest:
         const uint32_t firstChild = as<animtransform>(call.reg(s1))->firstChild;
         const uint32_t childCount = as<animtransform>(call.reg(s1))->childCount;
         // type: s5 HierHeadRef
-        as<HierHeadRef>(call.reg(s5))->head = firstChild;
+        as<HierHeadRef>(hierHeadRef)->head = firstChild;
         const uint32_t a3Value = childCount - 0x1;
         const uint32_t v0Value3 = call.read<uint16_t>(sym::hdMatIdx_4fbec4);
         // type: s2 HdCurStack

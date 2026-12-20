@@ -61,6 +61,7 @@ TMB_ROUTINE(0x1fe590, "videoDecCreate__FP8VideoDecPUciPUI80T3iP9TimeStampi", cal
     {
         kVideoDecReset = 0x1fe6c8, kViBufCreate = 0x202580, kSceMpegCreate = 0x208760, kSceMpegAddCallback = 0x208bc0, kAfterSceMpegCreate = 0x1fe5cc, kAfterAddErrorCb = 0x1fe5e4, kAfterAddNodataCb = 0x1fe5fc, kAfterAddStopDmaCb = 0x1fe614, kAfterAddRestartDmaCb = 0x1fe62c, kAfterAddTsCb = 0x1fe644, kAfterVideoDecReset = 0x1fe64c, kAfterViBufCreate = 0x1fe668
     };
+    uint32_t videoDec = call.reg(s0); // what s0 holds (a resume re-enters here)
     const auto finish = [&] { call.close64(0x70, {{s0, 0}, {s5, 0x50}, {s4, 0x40}, {s3, 0x30}, {s2, 0x20}, {s1, 0x10}, {ra, 0x60}}); };
     switch (call.from)
     {
@@ -87,6 +88,7 @@ TMB_ROUTINE(0x1fe590, "videoDecCreate__FP8VideoDecPUciPUI80T3iP9TimeStampi", cal
     }
     call.open64(0x70, {{s0, 0}, {s5, 0x50}, {s4, 0x40}, {s3, 0x30}, {s2, 0x20}, {s1, 0x10}, {ra, 0x60}});
     call.move(s0, a0);
+    videoDec = call.reg(s0);
     call.move(s5, t3);
     call.move(s4, t2);
     call.move(s3, t1);
@@ -142,7 +144,7 @@ afterAddTsCb:
     call.move(a0, s0);
     if (call.callGuest(8, kVideoDecReset, kAfterVideoDecReset)) return;
 afterVideoDecReset:
-    call.leave(a0, call.reg(s0) + 0x48);
+    call.leave(a0, videoDec + 0x48);
     call.move(a1, s1);
     call.move(a2, s2);
     call.move(a3, s3);
@@ -427,6 +429,7 @@ TMB_ROUTINE(0x1fe7d0, "videoDecFlush__FP8VideoDec", calls, none)
     {
         kVideoDecBeginPut = 0x1fe6b8, kVideoDecEndPut = 0x1fe6c0, kCpy2area = 0x1fec60, kViBufFlush = 0x202f70, kAfterVideoDecBeginPut = 0x1fe80c, kAfterCpy2area = 0x1fe85c, kAfterVideoDecEndPut = 0x1fe86c, kAfterViBufFlush = 0x1fe874, kFinish = 0x1fe88c
     };
+    uint32_t videoDec = call.reg(s0); // what s0 holds (a resume re-enters here)
     const auto finish = [&] { call.close64(0x40, {{s0, 0x20}, {ra, 0x30}}); };
     switch (call.from)
     {
@@ -457,6 +460,7 @@ TMB_ROUTINE(0x1fe7d0, "videoDecFlush__FP8VideoDec", calls, none)
         call.leave(a3, a3Value);
         call.leave(t3, 0x4fbc58u);
         call.leave64(s0, a0Value);
+        videoDec = call.reg(s0);
     }
     call.leave64(v1, tmb::decomp::lifted::lwl(call, (call.reg(t3) + 3), call.reg64(v1)));
     call.leave64(v1, tmb::decomp::lifted::lwr(call, call.reg(t3), call.reg64(v1)));
@@ -507,10 +511,10 @@ afterCpy2area:
     }
     if (call.callGuest(8, kVideoDecEndPut, kAfterVideoDecEndPut)) return;
 afterVideoDecEndPut:
-    call.leave(a0, call.reg(s0) + 0x48);
+    call.leave(a0, videoDec + 0x48);
     if (call.callGuest(8, kViBufFlush, kAfterViBufFlush)) return;
 afterViBufFlush:
-    call.leave(v0, std::bit_cast<uint32_t>(as<VideoDec>(call.reg(s0))->state));
+    call.leave(v0, std::bit_cast<uint32_t>(as<VideoDec>(videoDec)->state));
     {
         const bool c = call.reg64(v0) != 0;
         call.leave(v0, 1);
@@ -518,7 +522,7 @@ afterViBufFlush:
             goto finish;
     }
     {
-        as<VideoDec>(call.reg(s0))->state = std::bit_cast<int32_t>(static_cast<uint32_t>(2u));
+        as<VideoDec>(videoDec)->state = std::bit_cast<int32_t>(static_cast<uint32_t>(2u));
         call.leave(v0, 1);
     }
 finish:
@@ -656,6 +660,8 @@ TMB_ROUTINE(0x1fe958, "decBs0__FP8VideoDec", calls, none)
     {
         kDispSetTags = 0x1c13c0, kSwitchThread = 0x1df4c0, kErrMessage = 0x1df800, kVideoDecGetState = 0x1fe720, kVoBufIncCount = 0x1fee18, kVoBufGetData = 0x1fee98, kSceMpegGetPicture = 0x2089e0, kSceMpegIsEnd = 0x208af8, kSceMpegReset = 0x208b18, kAfterWaitTag = 0x1fe9a0, kAfterVoBufGetData = 0x1fe9ac, kAfterSceMpegGetPicture = 0x1fe9c0, kAfterErrMessage = 0x1fe9d4, kAfterSetTopTags = 0x1fea78, kAfterSetBottomTags = 0x1feac4, kAfterVoBufIncCount = 0x1feafc, kAfterYield = 0x1feb04, kAfterSceMpegIsEnd = 0x1feb0c, kAfterVideoDecGetState = 0x1feb1c, kAfterSceMpegReset = 0x1feb38, kWaitTag = 0x1fe998, kNextTagPair = 0x1fea30, kNextPicture = 0x1fe9a4, kGotPicture = 0x1fe9d8, kTagsSet = 0x1feaf0, kPictureDone = 0x1feaf4, kStop = 0x1feb30
     };
+    uint32_t widthSaved = call.reg(s0); // what s0 holds (a resume re-enters here)
+    uint32_t heightSaved = call.reg(s2); // what s2 holds (a resume re-enters here)
     const auto finish = [&] { call.close64(0xc0, {{ra, 0xb0}, {fp, 0xa0}, {s7, 0x90}, {s6, 0x80}, {s5, 0x70}, {s4, 0x60}, {s3, 0x50}, {s2, 0x40}, {s1, 0x30}, {s0, 0x20}}); };
     switch (call.from)
     {
@@ -754,8 +760,10 @@ gotPicture:
         call.leave(v1, voBuf2);
         call.leave(a1, sym::voBuf.address);
         call.leave(s0, width);
+        widthSaved = call.reg(s0);
         call.leave(s1, 0);
         call.leave(s2, height);
+        heightSaved = call.reg(s2);
         call.leave(s5, s5Value);
         call.leave(s7, s7Value);
         call.leave(fp, fpValue);
@@ -774,9 +782,9 @@ nextTagPair:
         const uint32_t voBuf4 = element<&GameData::voBuf>(sym::voBuf.address + 0x4);
         const uint32_t a2Value = voBuf3 + call.reg(s6);
         const uint32_t a1Value = voBuf4 + call.reg(s4);
-        as<DecBs0Frame>(call.sp())->argWidth = call.reg(s0);
+        as<DecBs0Frame>(call.sp())->argWidth = widthSaved;
         const uint32_t a1Value2 = a1Value + 0x40;
-        as<DecBs0Frame>(call.sp())->argHeight = call.reg(s2);
+        as<DecBs0Frame>(call.sp())->argHeight = heightSaved;
         const uint64_t s5Value2 = call.reg64(s5);
         const uint64_t s7Value2 = call.reg64(s7);
         const uint64_t s0Value = call.reg64(s0);
@@ -800,9 +808,9 @@ afterSetTopTags:
         const uint32_t voBuf6 = element<&GameData::voBuf>(sym::voBuf.address + 0x4);
         const uint32_t a2Value2 = voBuf5 + call.reg(s6);
         const uint32_t a1Value3 = voBuf6 + call.reg(s4);
-        as<DecBs0Frame>(call.sp())->argWidth = call.reg(s0);
+        as<DecBs0Frame>(call.sp())->argWidth = widthSaved;
         const uint32_t a1Value4 = a1Value3 + call.reg(s3);
-        as<DecBs0Frame>(call.sp())->argHeight = call.reg(s2);
+        as<DecBs0Frame>(call.sp())->argHeight = heightSaved;
         const uint64_t s5Value3 = call.reg64(s5);
         const uint64_t s7Value3 = call.reg64(s7);
         const uint64_t s0Value2 = call.reg64(s0);
@@ -1030,6 +1038,7 @@ TMB_ROUTINE(0x1fec18, "mpegTS__FP7sceMpegP22sceMpegCbDataTimeStampPv", calls, no
     {
         kViBufGetTs = 0x203220, kAfterViBufGetTs = 0x1fec38
     };
+    uint32_t sceMpegCbDataTimeStamp = call.reg(s0); // what s0 holds (a resume re-enters here)
     const auto finish = [&] { call.close64(0x40, {{s0, 0x20}, {ra, 0x30}}); };
     switch (call.from)
     {
@@ -1047,14 +1056,15 @@ TMB_ROUTINE(0x1fec18, "mpegTS__FP7sceMpegP22sceMpegCbDataTimeStampPv", calls, no
         call.leave(a0, (sym::videoDec.address + 0x48));
         call.leave64(a1, a1Value2);
         call.leave64(s0, a1Value);
+        sceMpegCbDataTimeStamp = call.reg(s0);
     }
     if (call.callGuest(8, kViBufGetTs, kAfterViBufGetTs)) return;
 afterViBufGetTs:
     {
         const uint64_t tsPts = as<MpegTSFrame>(call.sp())->tsPts;
         const uint64_t tsDts = as<MpegTSFrame>(call.sp())->tsDts;
-        as<SceMpegCbDataTimeStamp>(call.reg(s0))->pts = tsPts;
-        as<SceMpegCbDataTimeStamp>(call.reg(s0))->dts = tsDts;
+        as<SceMpegCbDataTimeStamp>(sceMpegCbDataTimeStamp)->pts = tsPts;
+        as<SceMpegCbDataTimeStamp>(sceMpegCbDataTimeStamp)->dts = tsDts;
         call.leave(v0, 1);
         call.leave64(v1, tsDts);
         call.leave64(a0, tsPts);

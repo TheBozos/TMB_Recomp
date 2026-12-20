@@ -275,6 +275,7 @@ TMB_ROUTINE(0x1eb1a0, "plightSetDirection__FP11_pointlightfff", calls, none)
         int reg;
         uint32_t offset;
     } kFloats[] = {{23, 0x38}, {22, 0x30}, {21, 0x28}, {20, 0x20}};
+    uint32_t pointlight = call.reg(s0); // what s0 holds (a resume re-enters here)
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
     switch (call.from)
@@ -282,6 +283,7 @@ TMB_ROUTINE(0x1eb1a0, "plightSetDirection__FP11_pointlightfff", calls, none)
     case 0:
         call.open64(0x40, {{s0, 0}, {ra, 0x10}});
         call.move(s0, a0);
+        pointlight = call.reg(s0);
         for (const auto &k : kFloats)
             call.write<uint32_t>(call.sp() + k.offset, f[k.reg]);
         f[23] = f[13];
@@ -315,7 +317,7 @@ TMB_ROUTINE(0x1eb1a0, "plightSetDirection__FP11_pointlightfff", calls, none)
         [[fallthrough]];
     case kLength:
     {
-        const uint32_t light = call.reg(s0);
+        const uint32_t light = pointlight;
         f[1] = bozo::fdiv(ctx, f[21], f[0]);
         f[2] = bozo::fdiv(ctx, f[22], f[0]);
         f[0] = bozo::fdiv(ctx, f[23], f[0]);
@@ -676,6 +678,7 @@ TMB_ROUTINE(0x1eb240, "plightSetBeamAngle__FP11_pointlightf", calls, none)
         kAtan = 0x1eb268, kCos = 0x1eb270
     };
     constexpr uint32_t kSpread = 0x43a00000u; // 320
+    uint32_t pointlight = call.reg(s0); // what s0 holds (a resume re-enters here)
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
     switch (call.from)
@@ -684,6 +687,7 @@ TMB_ROUTINE(0x1eb240, "plightSetBeamAngle__FP11_pointlightf", calls, none)
         call.open64(0x20, {{s0, 0}, {ra, 0x10}});
         f[0] = f[12];
         call.move(s0, a0);
+        pointlight = call.reg(s0);
         if (call.reg64(s0) == 0)
             break;
         call.leave(at, kSpread);
@@ -697,7 +701,7 @@ TMB_ROUTINE(0x1eb240, "plightSetBeamAngle__FP11_pointlightf", calls, none)
             return;
         [[fallthrough]];
     case kCos:
-        element<&GameData::pLights>(call.reg(s0) + 0x1c) = f[0];
+        element<&GameData::pLights>(pointlight + 0x1c) = f[0];
         break;
     default:
         return;
@@ -718,6 +722,7 @@ TMB_ROUTINE(0x1eb288, "plightSetIntensity__FP11_pointlightf", calls, none)
     {
         kSqrt = 0x1eb2c4
     };
+    uint32_t pointlight = call.reg(s0); // what s0 holds (a resume re-enters here)
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
     switch (call.from)
@@ -725,23 +730,24 @@ TMB_ROUTINE(0x1eb288, "plightSetIntensity__FP11_pointlightf", calls, none)
     case 0:
         call.open64(0x20, {{s0, 0}, {ra, 0x10}});
         call.move(s0, a0);
+        pointlight = call.reg(s0);
         if (call.reg64(s0) == 0)
             break;
         f[0] = sdata->ptBlowUp;
-        as<PointLight>(call.reg(s0))->intensity = f[12];
+        as<PointLight>(pointlight)->intensity = f[12];
         f[12] = bozo::fmul(ctx, f[12], f[0]);
         f[0] = bozo::fsqrt(ctx, f[12]);
         bozo::fcompare(ctx, bozo::ps2f::eq(f[0], f[0]));
         if (bozo::fcond(ctx))
         {
-            as<PointLight>(call.reg(s0))->range = f[0];
+            as<PointLight>(pointlight)->range = f[0];
             break;
         }
         if (call.callGuest(8, drw_kSqrtf, kSqrt))
             return;
         [[fallthrough]];
     case kSqrt:
-        as<PointLight>(call.reg(s0))->range = f[0];
+        as<PointLight>(pointlight)->range = f[0];
         break;
     default:
         return;

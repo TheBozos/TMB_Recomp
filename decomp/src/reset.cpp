@@ -40,6 +40,7 @@ TMB_ROUTINE(0x15bd90, "__5reset11CREATOR_KEY", calls, none)
     {
         k8resetcom11CREATORKEY = 0x1ec748, kAfter8resetcom11CREATORKEY = 0x15bda4
     };
+    uint32_t self = call.reg(s0); // what s0 holds (a resume re-enters here)
     const auto finish = [&] { call.close64(0x20, {{s0, 0}, {ra, 0x10}}); };
     switch (call.from)
     {
@@ -52,11 +53,12 @@ TMB_ROUTINE(0x15bd90, "__5reset11CREATOR_KEY", calls, none)
     }
     call.open64(0x20, {{s0, 0}, {ra, 0x10}});
     call.move(s0, a0);
+    self = call.reg(s0);
     if (call.callGuest(8, k8resetcom11CREATORKEY, kAfter8resetcom11CREATORKEY)) return;
 after8resetcom11CREATORKEY:
     {
         const uint64_t s0Value = call.reg64(s0);
-        as<ResetObj>(call.reg(s0))->vtable = sym::o_vt_5reset.address;
+        as<ResetObj>(self)->vtable = sym::o_vt_5reset.address;
         call.leave64(v0, s0Value);
         call.leave(v1, sym::o_vt_5reset.address);
     }

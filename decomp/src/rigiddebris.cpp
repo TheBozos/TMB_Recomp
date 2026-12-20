@@ -361,13 +361,15 @@ TMB_ROUTINE(0x15af60, "sphereCollis__11RigidDebris", calls, none)
 {
     using namespace drr_r;
     constexpr uint32_t kTested = 0x15afa8, kDamping = 0x4f8eb0;
+    uint32_t self = call.reg(s0); // what s0 holds (a resume re-enters here)
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
     if (call.from == 0)
     {
         call.open64(0x30, {{s0, 0}, {ra, 0x10}});
         call.move(s0, a0);
-        const uint32_t debris = call.reg(s0);
+        self = call.reg(s0);
+        const uint32_t debris = self;
         as<RigidDebrisSphereCollisFrame>(call.sp())->savedF20 = f[20];
         call.leave(a2, debris + 0x130);
         f[20] = call.read<uint32_t>(debris + 0x1ec);
@@ -386,7 +388,7 @@ TMB_ROUTINE(0x15af60, "sphereCollis__11RigidDebris", calls, none)
     }
     else if (call.from != kTested)
         return;
-    const uint32_t debris = call.reg(s0);
+    const uint32_t debris = self;
     const uint32_t cs = as<RigidDebris>(debris)->cs;
     // type: debris RigidDebris
     // type: cs HierCsPool
@@ -984,6 +986,8 @@ TMB_ROUTINE(0x15adf8, "takeHit__11RigidDebrisfP8_fvectorP10TakeHitDat", calls, n
         kCopied = 0x15ae30, kScaled = 0x15ae54, kMoved = 0x15ae60, kImpulse = 0x15aea0, kNormalised = 0x15aed4,
         kResolved = 0x15aef4
     };
+    uint32_t takeHitDat = call.reg(s2); // what s2 holds (a resume re-enters here)
+    uint32_t self = call.reg(s3); // what s3 holds (a resume re-enters here)
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
     switch (call.from)
@@ -992,8 +996,10 @@ TMB_ROUTINE(0x15adf8, "takeHit__11RigidDebrisfP8_fvectorP10TakeHitDat", calls, n
         call.open64(0x90, {{s4, 0x60}, {s3, 0x50}, {s2, 0x40}, {ra, 0x70}, {s1, 0x30}, {s0, 0x20}});
         call.move(s4, a1);
         call.move(s3, a0);
+        self = call.reg(s3);
         as<RigidDebrisTakeHit2Frame>(call.sp())->savedF20 = f[20];
         call.move(s2, a2);
+        takeHitDat = call.reg(s2);
         f[20] = f[12];
         call.move(a0, 29);
         if (call.callGuest(8, drr_kCopyVector, kCopied))
@@ -1001,13 +1007,13 @@ TMB_ROUTINE(0x15adf8, "takeHit__11RigidDebrisfP8_fvectorP10TakeHitDat", calls, n
         [[fallthrough]];
     case kCopied:
     {
-        const uint32_t hit = call.reg(s2);
+        const uint32_t hit = takeHitDat;
         const uint32_t pushed = as<TakeHitDat>(hit)->special;
         call.leave(v0, pushed);
         call.leave(s0, call.sp() + offsetof(RigidDebrisTakeHit2Frame, impulse));
         if (pushed != 0)
         {
-            call.leave(s1, call.reg(s3) + 0x20);
+            call.leave(s1, self + 0x20);
             break;
         }
         const uint32_t hitter = as<TakeHitDat>(hit)->contact;
@@ -1016,7 +1022,7 @@ TMB_ROUTINE(0x15adf8, "takeHit__11RigidDebrisfP8_fvectorP10TakeHitDat", calls, n
         call.move(a0, s0);
         call.move(a1, 29);
         f[12] = as<HdResult>(hitter)->depth;
-        call.leave(s1, call.reg(s3) + 0x20);
+        call.leave(s1, self + 0x20);
         if (call.callGuest(8, drr_kScaleVector, kScaled))
             return;
     }
@@ -1053,7 +1059,7 @@ TMB_ROUTINE(0x15adf8, "takeHit__11RigidDebrisfP8_fvectorP10TakeHitDat", calls, n
         return;
 impulse:
 {
-    const uint32_t hitter = as<TakeHitDat>(call.reg(s2))->point;
+    const uint32_t hitter = as<TakeHitDat>(takeHitDat)->point;
     call.leave(v0, hitter);
     call.move(a0, 29);
     call.leave(at, kOneAndHalf);
@@ -1236,8 +1242,10 @@ TMB_ROUTINE(0x15a0a0, "initFromCS__11RigidDebrisP3_cs", calls, none)
         kMinusOne = 0xbf800000, kOne = 0x3f800000, kSeven = 0x40e00000, kEight = 0x41000000, kThreeAndHalf = 0x40600000,
         kPlaced = 0x15a0d4, kBoxed = 0x15a12c, kRubbed = 0x15a13c, kCentred = 0x15a154, kReported = 0x15a164
     };
+    uint32_t hierCsPool = call.reg(s0); // what s0 holds (a resume re-enters here)
+    uint32_t self = call.reg(s1); // what s1 holds (a resume re-enters here)
     uint32_t *f = call.ctx->fu;
-    const auto debris = [&] { return call.reg(s1); };
+    const auto debris = [&] { return self; };
     switch (call.from)
     {
     case 0:
@@ -1250,17 +1258,19 @@ TMB_ROUTINE(0x15a0a0, "initFromCS__11RigidDebrisP3_cs", calls, none)
             const uint32_t a2Value = static_cast<uint32_t>(a1Value) + 0x10;
             call.leave(a2, a2Value);
             call.leave64(s0, a1Value);
+            hierCsPool = call.reg(s0);
             call.leave64(s1, a0Value);
+            self = call.reg(s1);
         }
         call.write<uint32_t>(debris() + 0xc, 0);
-        call.leave(a3, call.reg(s0) + 0x60);
-        call.leave(a1, as<HierCsPool>(call.reg(s0))->epNode);
+        call.leave(a3, hierCsPool + 0x60);
+        call.leave(a1, as<HierCsPool>(hierCsPool)->epNode);
         if (call.callGuest(8, kInitCS, kPlaced))
             return;
         [[fallthrough]];
     case kPlaced:
     {
-        const uint32_t node = as<HierCsPool>(call.reg(s0))->epNode;
+        const uint32_t node = as<HierCsPool>(hierCsPool)->epNode;
         // type: node hierhead
         const uint32_t word = as<hierhead>(node)->word;
         call.leave(v1, word);
@@ -1485,15 +1495,16 @@ TMB_ROUTINE(0x15a198, "debrisDestructible__11RigidDebrisP12DestructiblefP8_fvect
         kHeaded = 0x15a1d0, kSet = 0x15a1e4, kBlown = 0x15a244, kSparked = 0x15a274, kRolled = 0x15a280,
         kSounded = 0x15a298, kBlownB = 0x15a2d8
     };
+    uint32_t self = call.reg(s1); // what s1 holds (a resume re-enters here)
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
     const auto blow = [&](uint32_t c1, uint32_t c2, uint32_t c3, uint32_t site) {
         f[13] = call.read<uint32_t>(c1);
         f[12] = f[21];
         f[14] = call.read<uint32_t>(c2);
-        call.leave(a2, call.reg(s1) + 0x20);
+        call.leave(a2, self + 0x20);
         f[15] = call.read<uint32_t>(c3);
-        call.leave(a3, call.reg(s1) + 0x30);
+        call.leave(a3, self + 0x30);
         call.move(t0, 29);
         call.leave(t1, 0x168);
         return call.callGuest(8, kBlowDebris, site);
@@ -1506,11 +1517,12 @@ TMB_ROUTINE(0x15a198, "debrisDestructible__11RigidDebrisP12DestructiblefP8_fvect
         call.leave(v1, 1);
         as<RigidDebrisDebrisDestructibleFrame>(call.sp())->savedF21 = f[21];
         call.move(s1, a0);
+        self = call.reg(s1);
         as<RigidDebrisDebrisDestructibleFrame>(call.sp())->savedF20 = f[20];
         f[21] = f[12];
         call.move(a0, a1);
         f[20] = 0;
-        const uint32_t node = call.read<uint32_t>(call.reg(s1) + 0x10);
+        const uint32_t node = call.read<uint32_t>(self + 0x10);
         // type: node hierswitch
         call.leave(v0, node);
         as<hierswitch>(node)->selected = 1;
@@ -1528,7 +1540,7 @@ TMB_ROUTINE(0x15a198, "debrisDestructible__11RigidDebrisP12DestructiblefP8_fvect
         [[fallthrough]];
     case kSet:
     {
-        const uint32_t node = call.read<uint32_t>(call.reg(s1) + 0x10);
+        const uint32_t node = call.read<uint32_t>(self + 0x10);
         // type: node hierswitch
         call.leave(a2, node);
         call.leave(v1, 0xfffc0000u);
@@ -1559,7 +1571,7 @@ TMB_ROUTINE(0x15a198, "debrisDestructible__11RigidDebrisP12DestructiblefP8_fvect
                 return;
             break;
         }
-        call.leave(s0, call.reg(s1) + 0x20);
+        call.leave(s0, self + 0x20);
         call.leave(a0, sdata->game);
         if (blow(kBlowA, kBlowA2, kBlowA3, kBlown))
             return;
@@ -1567,7 +1579,7 @@ TMB_ROUTINE(0x15a198, "debrisDestructible__11RigidDebrisP12DestructiblefP8_fvect
         [[fallthrough]];
     case kBlown:
     {
-        const uint32_t d = call.reg(s1);
+        const uint32_t d = self;
         f[0] = std::bit_cast<uint32_t>(as<FVector>(d + 0x20)->z);
         call.move(a0, s0);
         f[1] = kSix;
@@ -1626,6 +1638,8 @@ TMB_ROUTINE(0x159e90, "initFromDestructible__11RigidDebrisP12Destructible", call
     {
         kSetFriction = 0x15a188, kInitCS = 0x15a400, kConfigBox = 0x15a4c8, kConfigPyramid = 0x15a8a0, kConfigCylinder = 0x15ab30, kSetCenterOfMass = 0x1ecfc8, kPrintf21d1c8 = 0x21d1c8, kAfterInitCS = 0x159f18, kAfterConfigCylinder = 0x159f94, kAfterSetFriction1 = 0x159fa4, kAfterConfigBox = 0x15a000, kAfterSetFriction2 = 0x15a010, kAfterSetCenterOfMass = 0x15a028, kAfterConfigPyramid = 0x15a050, kAfterSetFriction3 = 0x15a064, kAfterReport = 0x15a080
     };
+    uint32_t destructible = call.reg(s0); // what s0 holds (a resume re-enters here)
+    uint32_t self = call.reg(s1); // what s1 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
     const auto finish = [&] { call.close64(0x40, {{s1, 0x20}, {s0, 0x10}, {ra, 0x30}}); };
@@ -1689,12 +1703,14 @@ TMB_ROUTINE(0x159e90, "initFromDestructible__11RigidDebrisP12Destructible", call
         call.leave(t0, children);
         call.leave64(t1, t1Value);
         call.leave64(s0, a1Value);
+        destructible = call.reg(s0);
         call.leave64(s1, a0Value);
+        self = call.reg(s1);
     }
     if (call.callGuest(8, kInitCS, kAfterInitCS)) return;
 afterInitCS:
     {
-        const uint32_t hierhead2 = as<Destructible>(call.reg(s0))->node;
+        const uint32_t hierhead2 = as<Destructible>(destructible)->node;
         // type: hierhead2 hierhead
         const uint32_t word4 = as<hierhead>(hierhead2)->word;
         const uint32_t a0Value3 = word4 >> 18;
@@ -1763,7 +1779,7 @@ afterConfigCylinder:
 afterSetFriction1:
     f[12] = 0;
     f[14] = call.read<uint32_t>(0x4f8e08); // 0.33f
-    call.leave(a0, call.reg(s1) + 0x20);
+    call.leave(a0, self + 0x20);
     goto centerOfMass;
 box1:
     f[12] = call.read<uint32_t>(0x4f8e0c); // -2.555f
@@ -1794,7 +1810,7 @@ afterConfigBox:
 afterSetFriction2:
     {
         f[12] = 0;
-        const uint32_t a0Value4 = call.reg(s1) + 0x20;
+        const uint32_t a0Value4 = self + 0x20;
         f[14] = 0xbf800000u;
         call.leave(at, 0xbf800000u);
         call.leave(a0, a0Value4);
@@ -1804,7 +1820,7 @@ centerOfMass:
     if (call.callGuest(8, kSetCenterOfMass, kAfterSetCenterOfMass)) return;
 afterSetCenterOfMass:
     f[0] = call.read<uint32_t>(0x4f8e44); // 0.1f
-    as<RigidDebris>(call.reg(s1))->hitBounce = f[0];
+    as<RigidDebris>(self)->hitBounce = f[0];
     goto afterReport;
 pyramid:
     {
@@ -1827,7 +1843,7 @@ afterConfigPyramid:
     if (call.callGuest(8, kSetFriction, kAfterSetFriction3)) return;
 afterSetFriction3:
     f[0] = call.read<uint32_t>(0x4f8e50); // 0.03f
-    as<RigidDebris>(call.reg(s1))->hitBounce = f[0];
+    as<RigidDebris>(self)->hitBounce = f[0];
     goto afterReport;
 unknown:
     {
@@ -1838,7 +1854,7 @@ unknown:
     if (call.callGuest(8, kPrintf21d1c8, kAfterReport)) return;
 afterReport:
     call.leave(v0, 2);
-    as<RigidDebris>(call.reg(s1))->state = call.reg(v0);
+    as<RigidDebris>(self)->state = call.reg(v0);
     return finish();
 }
 TMB_RESUMES(0x159e90, 0x159f18u, 0x159f94u, 0x159fa4u, 0x15a000u, 0x15a010u, 0x15a028u, 0x15a050u, 0x15a064u, 0x15a080u);

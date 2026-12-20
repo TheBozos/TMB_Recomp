@@ -382,12 +382,14 @@ TMB_ROUTINE(0x1d4f48, "hierInitCs__FP3_cs", calls, none)
         kUnitMatrix = 0x1db098, kUnit = 0x1d4f98
     };
     constexpr uint32_t kFrame = 0x20, kOne = 0x3f800000;
+    uint32_t hierCsPool = call.reg(s0); // what s0 holds (a resume re-enters here)
     if (call.from != kUnit)
     {
         call.open64(kFrame, {{s0, 0}, {ra, 0x10}});
         call.leave(v0, 0x80);
         call.move(s0, a0);
-        const uint32_t cs = call.reg(s0);
+        hierCsPool = call.reg(s0);
+        const uint32_t cs = hierCsPool;
         as<HierCsPool>(cs)->epNode = 0;
         call.leave(a0, cs + 0x20);
         as<HierCsPool>(cs)->drawMe = 0;
@@ -405,7 +407,7 @@ TMB_ROUTINE(0x1d4f48, "hierInitCs__FP3_cs", calls, none)
         if (call.callGuest(8, kUnitMatrix, kUnit))
             return;
     }
-    const uint32_t cs = call.reg(s0);
+    const uint32_t cs = hierCsPool;
     call.leave(at, kOne);
     call.ctx->fu[0] = kOne;
     call.leave(v0, 0xffffffff);
@@ -684,6 +686,8 @@ TMB_ROUTINE(0x1d3d58, "hierTranslateNode__FP14_hiertranslateP14_hierstackinfoP10
         kAddTranslate = 0x1d5098, kPush = 0x1d4858, kTranslated = 0x1d3d88, kPushed = 0x1d3dd8
     };
     constexpr uint32_t kFrame = 0x40;
+    uint32_t hierstack = call.reg(s1); // what s1 holds (a resume re-enters here)
+    uint32_t hierHeadRef = call.reg(s2); // what s2 holds (a resume re-enters here)
     switch (call.from)
     {
     case kTranslated:
@@ -702,7 +706,9 @@ TMB_ROUTINE(0x1d3d58, "hierTranslateNode__FP14_hiertranslateP14_hierstackinfoP10
         call.leave(v0, childCountHalf);
         call.leave64(s0, a0Value);
         call.leave64(s1, a2Value);
+        hierstack = call.reg(s1);
         call.leave64(s2, a3Value);
+        hierHeadRef = call.reg(s2);
     }
     if (call.reg64(v0) == 0)
         goto done;
@@ -711,7 +717,7 @@ TMB_ROUTINE(0x1d3d58, "hierTranslateNode__FP14_hiertranslateP14_hierstackinfoP10
         return;
 translated:
     {
-        const uint32_t node = call.reg(s0), stack = call.reg(s1);
+        const uint32_t node = call.reg(s0), stack = hierstack;
         {
             // type: node hiertranslate
             const uint32_t v0Value = sdata->eoCnt + 1;
@@ -730,7 +736,7 @@ translated:
             const uint32_t childCountHalf2 = as<hiertranslate>(node)->childCountHalf;
             const uint32_t a2Value2 = childCountHalf2 - 1;
             // type: s2 HierHeadRef
-            as<HierHeadRef>(call.reg(s2))->head = firstChild;
+            as<HierHeadRef>(hierHeadRef)->head = firstChild;
             call.leave(v0, firstChild);
             call.leave(v1, childCountHalf2);
             call.leave(a2, a2Value2);
@@ -772,6 +778,8 @@ TMB_ROUTINE(0x1d3e00, "hierRotateNode__FP11_hierrotateP10_hierstackPP9_hierhead"
         kPushed = 0x1d3ea0
     };
     constexpr uint32_t kFrame = 0x50;
+    uint32_t hierstack = call.reg(s0); // what s0 holds (a resume re-enters here)
+    uint32_t hierHeadRef = call.reg(s3); // what s3 holds (a resume re-enters here)
     switch (call.from)
     {
     case kRotated:
@@ -791,18 +799,20 @@ TMB_ROUTINE(0x1d3e00, "hierRotateNode__FP11_hierrotateP10_hierstackPP9_hierhead"
         const uint64_t a1Value = call.reg64(a1);
         call.leave(v0, childCountHalf);
         call.leave64(s0, a1Value);
+        hierstack = call.reg(s0);
         call.leave64(s1, a0Value);
         call.leave64(s3, a2Value);
+        hierHeadRef = call.reg(s3);
     }
     if (call.reg64(v0) == 0)
         goto done;
-    call.leave(a1, as<HierStack>(call.reg(s0))->matDepth);
+    call.leave(a1, as<HierStack>(hierstack)->matDepth);
     call.leave(a0, call.reg(s1) + 0x10);
     if (call.callGuest(8, kRotate, kRotated))
         return;
 rotated:
     {
-        const uint32_t node = call.reg(s1), stack = call.reg(s0);
+        const uint32_t node = call.reg(s1), stack = hierstack;
         {
             // type: node hierrotate
             const uint32_t v0Value = sdata->eoCnt + 1;
@@ -823,7 +833,7 @@ rotated:
             const uint32_t s2Value = childCountHalf2 - 1;
             call.write<uint16_t>(stack + 0x10, static_cast<uint16_t>(v0Value2));
             // type: s3 HierHeadRef
-            as<HierHeadRef>(call.reg(s3))->head = firstChild;
+            as<HierHeadRef>(hierHeadRef)->head = firstChild;
             call.leave(v0, v0Value2);
             call.leave(v1, childCountHalf2);
             call.leave(a0, firstChild);
@@ -836,7 +846,7 @@ rotated:
     }
 waited:
     {
-        const uint32_t stack = call.reg(s0);
+        const uint32_t stack = hierstack;
         call.leave(t1, call.read<uint32_t>(stack + 0x20));
         call.leave(a0, call.reg(s1) + 0x54);
         call.leave(a1, call.read<uint16_t>(stack + 0x10));
@@ -873,6 +883,8 @@ TMB_ROUTINE(0x1d3878, "hierGroupNode__FP10_hiergroupP10_hierstackPP9_hierheadi",
         kGotMatrix = 0x1d38bc, kBurnt = 0x1d38cc, kTested = 0x1d38fc, kSeen = 0x1d3914, kPushed = 0x1d3958
     };
     constexpr uint32_t kFrame = 0x50, kBurnManGroup = 0x2f280000, kTypeMask = 0xfffc0000;
+    uint32_t hierstack = call.reg(s1); // what s1 holds (a resume re-enters here)
+    uint32_t hierHeadRef = call.reg(s3); // what s3 holds (a resume re-enters here)
     switch (call.from)
     {
     case kGotMatrix:
@@ -902,12 +914,14 @@ TMB_ROUTINE(0x1d3878, "hierGroupNode__FP10_hiergroupP10_hierstackPP9_hierheadi",
         call.leave(a0, a0Value2);
         call.leave64(s0, a0Value);
         call.leave64(s1, a1Value);
+        hierstack = call.reg(s1);
         call.leave64(s2, a3Value);
         call.leave64(s3, a2Value);
+        hierHeadRef = call.reg(s3);
     }
     if (call.reg64(v1) != call.reg64(v0))
         goto group;
-    call.leave(a0, as<HierStack>(call.reg(s1))->matDepth);
+    call.leave(a0, as<HierStack>(hierstack)->matDepth);
     if (call.callGuest(8, kGetMatStack, kGotMatrix))
         return;
 gotMatrix:
@@ -931,7 +945,7 @@ group:
         call.leave(v0, 0);
         if (!testable)
             goto done;
-        call.leave(a1, as<HierStack>(call.reg(s1))->matDepth);
+        call.leave(a1, as<HierStack>(hierstack)->matDepth);
         call.leave(a0, node + 0x10);
         if (call.callGuest(8, kFovTest, kTested))
             return;
@@ -952,7 +966,7 @@ seen:
         call.leave(v0, 0);
         if (hidden)
             goto done;
-        const uint32_t node = call.reg(s0), stack = call.reg(s1);
+        const uint32_t node = call.reg(s0), stack = hierstack;
         // type: node hiergroup
         call.leave(v0, as<hiergroup>(node)->boundsWord);
         if (call.reg64(v0) != 0)
@@ -962,7 +976,7 @@ seen:
             const uint32_t childCount = as<hiergroup>(node)->childCount;
             const uint32_t a2Value2 = childCount - 1;
             // type: s3 HierHeadRef
-            as<HierHeadRef>(call.reg(s3))->head = firstChild;
+            as<HierHeadRef>(hierHeadRef)->head = firstChild;
             call.leave(v0, firstChild);
             call.leave(v1, childCount);
             call.leave(a2, a2Value2);

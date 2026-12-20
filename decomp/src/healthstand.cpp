@@ -289,6 +289,7 @@ TMB_ROUTINE(0x137b30, "cleanup__12HealthStands", calls, none)
     {
         kSetInert = 0x136d40, kLoop = 0x137b70, kInert = 0x137ba4, kNext = 0x137ba8
     };
+    uint32_t self = call.reg(s1); // what s1 holds (a resume re-enters here)
     // Where the loop's body starts: its head, after the call, or at its test.
     int part;
     switch (call.from)
@@ -303,6 +304,7 @@ TMB_ROUTINE(0x137b30, "cleanup__12HealthStands", calls, none)
             call.leave(a0, inertSeconds);
             call.leave(s0, s0Value);
             call.leave64(s1, a0Value);
+            self = call.reg(s1);
             call.leave(s2, 4);
             call.leave(s3, 0x3c);
             call.leave(s4, 1);
@@ -339,7 +341,7 @@ TMB_ROUTINE(0x137b30, "cleanup__12HealthStands", calls, none)
             }
         }
         if (part == 1)
-            call.leave(a0, as<HealthStands>(call.reg(s1))->inertSeconds);
+            call.leave(a0, as<HealthStands>(self)->inertSeconds);
         const bool more = call.reg64(s2) != 0;
         call.leave(s0, call.reg(s0) + 0x80);
         if (!more)

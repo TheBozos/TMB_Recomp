@@ -13,6 +13,7 @@ using tmb::decomp::records::Vehicle;
 using tmb::decomp::sdata;
 #include "tmb/decomp/ps2float.h"
 #include "tmb/decomp/routine.h"
+#include "records/UByteCell.h"
 #include "records/IntCell.h"
 #include "records/GameConst.h"
 #include "frames/player.h"
@@ -21,6 +22,7 @@ using tmb::decomp::sdata;
 namespace sym = tmb::decomp::symbols;
 namespace ps2 = tmb::decomp::ps2;
 using tmb::decomp::Call;
+using tmb::decomp::records::UByteCell;
 using tmb::decomp::records::IntCell;
 using tmb::decomp::element;
 using tmb::decomp::records::GameConst;
@@ -30,6 +32,8 @@ using namespace tmb::decomp::frames;
 // playerTimeButtonPressed__7VehiclePiT1PcT3
 TMB_ROUTINE(0x1577c8, "playerTimeButtonPressed__7VehiclePiT1PcT3", leaf, v0)
 {
+    // type: t0 UByteCell
+    // type: a3 UByteCell
     as<IntCell>(call.arg(2))->value = std::bit_cast<uint32_t>(static_cast<int32_t>(0));
     const int32_t value = std::bit_cast<int32_t>(as<Vehicle>(call.arg(0))->frameTime);
     const int32_t value2 = std::bit_cast<int32_t>(as<IntCell>(call.arg(1))->value);
@@ -37,7 +41,7 @@ TMB_ROUTINE(0x1577c8, "playerTimeButtonPressed__7VehiclePiT1PcT3", leaf, v0)
     const bool isLess = static_cast<int64_t>(static_cast<int32_t>((value2 + value))) < 20;
     if (static_cast<int32_t>(static_cast<uint32_t>(isLess)) == 0)
     {
-        const int8_t value3 = call.read<int8_t>(call.arg(4));
+        const int8_t value3 = std::bit_cast<int8_t>(as<UByteCell>(call.arg(4))->value);
         if (static_cast<int32_t>(static_cast<uint32_t>(static_cast<int32_t>(value3))) != 0)
         {
             call.ret(static_cast<uint32_t>(static_cast<int32_t>(value3)));
@@ -47,8 +51,8 @@ TMB_ROUTINE(0x1577c8, "playerTimeButtonPressed__7VehiclePiT1PcT3", leaf, v0)
         }
         else
         {
-            call.write<int8_t>(call.arg(3), 0);
-            call.write<int8_t>(call.arg(4), 0);
+            as<UByteCell>(call.arg(3))->value = std::bit_cast<uint8_t>(static_cast<int8_t>(0));
+            as<UByteCell>(call.arg(4))->value = std::bit_cast<uint8_t>(static_cast<int8_t>(0));
             call.ret(static_cast<uint32_t>(static_cast<int32_t>(value3)));
 
             // The registers the original leaves.
@@ -57,7 +61,7 @@ TMB_ROUTINE(0x1577c8, "playerTimeButtonPressed__7VehiclePiT1PcT3", leaf, v0)
     }
     else
     {
-        const int8_t value3 = call.read<int8_t>(call.arg(3));
+        const int8_t value3 = std::bit_cast<int8_t>(as<UByteCell>(call.arg(3))->value);
         if (static_cast<int32_t>(static_cast<uint32_t>(static_cast<int32_t>(value3))) != 0)
         {
             call.ret(static_cast<uint32_t>(static_cast<int32_t>(value3)));
@@ -67,7 +71,7 @@ TMB_ROUTINE(0x1577c8, "playerTimeButtonPressed__7VehiclePiT1PcT3", leaf, v0)
         }
         else
         {
-            const int8_t value4 = call.read<int8_t>(call.arg(4));
+            const int8_t value4 = std::bit_cast<int8_t>(as<UByteCell>(call.arg(4))->value);
             if (static_cast<int32_t>(static_cast<uint32_t>(static_cast<int32_t>(value4))) != 0)
             {
                 call.ret(1u);
@@ -77,7 +81,7 @@ TMB_ROUTINE(0x1577c8, "playerTimeButtonPressed__7VehiclePiT1PcT3", leaf, v0)
             }
             else
             {
-                call.write<int8_t>(call.arg(3), 1);
+                as<UByteCell>(call.arg(3))->value = std::bit_cast<uint8_t>(static_cast<int8_t>(1));
                 call.ret(1u);
 
                 // The registers the original leaves.
@@ -90,12 +94,14 @@ TMB_ROUTINE(0x1577c8, "playerTimeButtonPressed__7VehiclePiT1PcT3", leaf, v0)
 // playerTimeButtonReleased__7VehiclePiT1PcT3
 TMB_ROUTINE(0x157820, "playerTimeButtonReleased__7VehiclePiT1PcT3", leaf, v0)
 {
+    // type: t0 UByteCell
+    // type: a3 UByteCell
     as<IntCell>(call.arg(1))->value = std::bit_cast<uint32_t>(static_cast<int32_t>(0));
     const int32_t value = std::bit_cast<int32_t>(as<Vehicle>(call.arg(0))->frameTime);
     const int32_t value2 = std::bit_cast<int32_t>(as<IntCell>(call.arg(2))->value);
     as<IntCell>(call.arg(2))->value = std::bit_cast<uint32_t>(static_cast<int32_t>(static_cast<int32_t>((value2 + value))));
     const bool isLess = static_cast<int64_t>(static_cast<int32_t>((value2 + value))) < 21;
-    const int8_t value3 = call.read<int8_t>(call.arg(3));
+    const int8_t value3 = std::bit_cast<int8_t>(as<UByteCell>(call.arg(3))->value);
     if (static_cast<int32_t>(static_cast<uint32_t>(isLess)) != 0)
     {
         if (static_cast<int32_t>(static_cast<uint32_t>(static_cast<int32_t>(value3))) == 0)
@@ -107,8 +113,8 @@ TMB_ROUTINE(0x157820, "playerTimeButtonReleased__7VehiclePiT1PcT3", leaf, v0)
         }
         else
         {
-            call.write<int8_t>(call.arg(3), 0);
-            call.write<int8_t>(call.arg(4), 1);
+            as<UByteCell>(call.arg(3))->value = std::bit_cast<uint8_t>(static_cast<int8_t>(0));
+            as<UByteCell>(call.arg(4))->value = std::bit_cast<uint8_t>(static_cast<int8_t>(1));
             call.ret(1u);
 
             // The registers the original leaves.
@@ -119,8 +125,8 @@ TMB_ROUTINE(0x157820, "playerTimeButtonReleased__7VehiclePiT1PcT3", leaf, v0)
     {
         if (static_cast<int32_t>(static_cast<uint32_t>(static_cast<int32_t>(value3))) != 0)
         {
-            call.write<int8_t>(call.arg(3), 0);
-            call.write<int8_t>(call.arg(4), 0);
+            as<UByteCell>(call.arg(3))->value = std::bit_cast<uint8_t>(static_cast<int8_t>(0));
+            as<UByteCell>(call.arg(4))->value = std::bit_cast<uint8_t>(static_cast<int8_t>(0));
             call.ret(static_cast<uint32_t>(static_cast<int32_t>(value3)));
 
             // The registers the original leaves.
@@ -128,7 +134,7 @@ TMB_ROUTINE(0x157820, "playerTimeButtonReleased__7VehiclePiT1PcT3", leaf, v0)
         }
         else
         {
-            const int8_t value4 = call.read<int8_t>(call.arg(4));
+            const int8_t value4 = std::bit_cast<int8_t>(as<UByteCell>(call.arg(4))->value);
             if (static_cast<int32_t>(static_cast<uint32_t>(static_cast<int32_t>(value4))) == 0)
             {
                 call.ret(static_cast<uint32_t>(static_cast<int32_t>(value4)));
@@ -138,8 +144,8 @@ TMB_ROUTINE(0x157820, "playerTimeButtonReleased__7VehiclePiT1PcT3", leaf, v0)
             }
             else
             {
-                call.write<int8_t>(call.arg(3), 0);
-                call.write<int8_t>(call.arg(4), 0);
+                as<UByteCell>(call.arg(3))->value = std::bit_cast<uint8_t>(static_cast<int8_t>(0));
+                as<UByteCell>(call.arg(4))->value = std::bit_cast<uint8_t>(static_cast<int8_t>(0));
                 call.ret(static_cast<uint32_t>(static_cast<int32_t>(value4)));
 
                 // The registers the original leaves.

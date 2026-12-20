@@ -96,7 +96,6 @@ array 17e70 uint8_t s_craneDustPointsRight 96
 array 17ef0 uint8_t s_craneDustPointsLeft 96
 array 17f70 uint8_t s_craneDustPointsCenter 128
 array 17ff0 uint32_t s_chairShockPoints 20
-array 18040 uint8_t s_chairShockOffsets 12
 array 18050 uint8_t unitMat_24cd50 64
 array 18090 uint32_t portWave_24cd90 4
 array 180a0 uint32_t starbWave_24cda0 4
@@ -183,12 +182,7 @@ array 251e80 uint32_t uiControls_restore 4
 array 251e90 uint32_t uiVibrator_restore 4
 array 251ea0 uint8_t ERROR_PROMPT_958 24
 array 251eb8 uint32_t PROMPT_982 6
-array 251ed0 uint8_t NOCARD_PROMPT_983 28
 array 251ef0 uint32_t SLOTS_984 7
-array 251f10 uint8_t UNFORMATTED_PROMPT_991 16
-array 251f20 uint8_t SLOT_STRINGS_995 28
-array 251f40 uint8_t EMPTY_STRINGS_996 28
-array 251f60 uint8_t NO_MEMORY_CARD_997 24
 array 251f78 uint8_t SELECT_TYPE_PROMPT_1011 16
 array 251f88 uint8_t NO_TM_SAVE_PROMPT_1012 20
 array 251fa0 uint8_t UNLOCK_PROMPT_1026 16
@@ -586,3 +580,9 @@ array 17ed0 uint32_t s_craneDustTimesLeft 6
 array 17f50 uint32_t s_craneDustTimesCenter 8
 array 295510 uint32_t paraTODLightH 3  # (float)
 array 295520 uint32_t paraTODLightP 3  # (float)
+array 18040 uint32_t s_chairShockOffsets 3  # (float) per electrocution chair: the height added to its s_chairShockPoints point (ElectrocutionPeds::update walks it 4 bytes a chair with s7, reading a float word; 12 bytes = 3 chairs, not bytes)
+array 251ed0 uint32_t NOCARD_PROMPT_983 7  # a table of 7 char * lines (UiMemCard::checkSizeOnAllCards walks it 4 bytes a line into fontPrintCentered)
+array 251f10 uint32_t UNFORMATTED_PROMPT_991 4  # 4 char * lines (UiMemCard::DEBUGCheckedUnformat walks it 4 bytes a line)
+array 251f20 uint32_t SLOT_STRINGS_995 7  # 7 char * (UiMemCard::selectPort reads entry i as a string pointer)
+array 251f40 uint32_t EMPTY_STRINGS_996 7  # 7 char * (UiMemCard::selectPort reads entry i as a string pointer)
+array 251f60 uint32_t NO_MEMORY_CARD_997 6  # 6 char * lines (UiMemCard::selectPort walks it 4 bytes a line)

@@ -1355,6 +1355,7 @@ storeColours:
     // paraLightP;
     call.leave(s3, call.reg(a1) - 0x5de0);
     // paraTODLightP;
+    // type: s3 GameData 0x295520
     call.leave(s1, 0);
 nextDirection:
      if (call.callGuest(8, kTodActive, kAfterTodActive2)) return;
@@ -1365,7 +1366,7 @@ afterTodActive2:
         if (c)
             goto dayAngles;
     }
-    f[0] = call.read<uint32_t>(call.reg(s3));
+    f[0] = element<&GameData::paraTODLightP>(call.reg(s3));
     goto angles;
 dayAngles:
     call.leave(v0, call.reg(s1) + call.reg(s7));

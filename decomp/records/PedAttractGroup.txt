@@ -5,4 +5,4 @@ instances 0 670 0
 member 10 FVector 1 boxMin  # the group's box, least corner (isIn: strictly inside on every axis; readPointsFromDisk copies it unaligned)
 member 20 FVector 1 boxMax  # the group's box, greatest corner
 member 30 PedAttractPoint 48 points  # the group's points, 0x20 bytes each (AttractPed: group + 0x30 + index * 0x20)
-array 630 uint8_t spawns 54  # 18 spawn points of 3 bytes: point index, ped type, behaviour (activateGroup)
+member 630 PedAttractSpawn 18 spawns  # 18 spawns of 3 bytes (point, ped type, behaviour); activateGroup walks them with a cursor (s2 = group + 0x630, s2 += 3) reading +0, +1, +2 (attractped.cpp:1875, 1913, 1915). NOTE: attractped.cpp:1883 element<&PedAttractGroup::spawns>(s2 + 1) and pedptool.cpp:343-344 (as<PedAttractGroup>(s0 - 0x630)->spawns[1]/[2], a cursor) must be regenerated after this.

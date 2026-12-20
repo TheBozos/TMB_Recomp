@@ -7,9 +7,11 @@ using tmb::decomp::records::HeliPointGrid;
 #include "records/TheGame.h"
 using tmb::decomp::records::TheGame;
 #include "records/Helicopter.h"
+#include "records/Helicopters.h"
 #include <bit>
 using tmb::decomp::as;
 using tmb::decomp::records::Helicopter;
+using tmb::decomp::records::Helicopters;
 #include "smalldata.h"
 using tmb::decomp::sdata;
 #include "tmb/decomp/routine.h"
@@ -120,11 +122,12 @@ afterReportVersion:
     goto done;
 readPoints:
     call.leave(v0, 0x900000);
-    call.leave(v0, call.read<uint8_t>((call.reg(v0) + 4)));
+    // type: v0 HeliPointFile
+    call.leave(v0, as<HeliPointFile>(call.reg(v0))->pointCount);
     call.leave(v1, 0x30);
     call.leave(s0, 0x900000);
     call.leave(a1, 0x900000);
-    fieldAt<&TheGame::heliPointCount>(call.reg(s4) + 0x13) = call.reg(v0);
+    fieldAt<&Helicopters::pointCount>(call.reg(s4) + 0x13) = call.reg(v0);
     call.leave64(s0, call.reg64(s0) | 0x5ull);
     call.leave(a0, call.reg(s4) + 0x20);
     call.leave64(a1, call.reg64(a1) | 0x5ull);
@@ -151,7 +154,7 @@ afterCopyRow:
     call.leave(a0, call.reg(s4) + 7);
     if (call.callGuest(8, kMemcpy21d008, kAfterCopyGrid)) return;
 afterCopyGrid:
-    call.leave(s0, fieldAt<&TheGame::heliCount>(call.reg(s4) + 0x930));
+    call.leave(s0, fieldAt<&Helicopters::count>(call.reg(s4) + 0x930));
     call.leave64(ra, as<HeliPToolLoadPointsFrame>(call.sp())->savedRa);
     if (call.reg64(s0) == 0)
         goto done;

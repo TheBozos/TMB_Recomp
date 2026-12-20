@@ -766,7 +766,7 @@ switchNode4:
     call.leave(t2, call.reg(s5) + 0xc);
     call.leave(a1, call.reg(a1) << 2);
     call.leave(a1, call.reg(a1) + call.reg(t2));
-    call.leave(s5, as<hierswitch>(call.reg(a1) - 0xc)->child);
+    call.leave(s5, as<hierswitch>(call.reg(a1) - 0xc)->children[0]);
     if (call.checkpoint(32, kNextNode)) return;
     goto nextNode;
 switchNode20:
@@ -776,7 +776,7 @@ switchNode20:
     call.leave(t2, call.reg(s5) + 0xc);
     call.leave64(a1, bozo::mult(ctx->hi, ctx->lo, call.reg(a1), call.reg(t0)));
     call.leave(a1, call.reg(a1) + call.reg(t2));
-    call.leave(s5, as<hierswitch>(call.reg(a1) - 0xc)->child);
+    call.leave(s5, as<hierswitch>(call.reg(a1) - 0xc)->children[0]);
     if (call.checkpoint(32, kNextNode)) return;
     goto nextNode;
 matrixNode:

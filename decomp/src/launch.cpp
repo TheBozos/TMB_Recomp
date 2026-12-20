@@ -2905,10 +2905,11 @@ point:
     // type: a0 TheGame
     call.leave(s2, call.reg(s1) << 2);
     call.leave(v0, call.reg(a0) + call.reg(s5));
+    // type: v0 TheGame 0x1b0000
     f[5] = as<Vehicle>(call.reg(s0))->positionWord;
     call.leave(v0, call.reg(v0) + call.reg(s2));
     f[4] = as<Vehicle>(call.reg(s0))->positionWord4;
-    call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x3be0));
+    call.leave(v1, element<&TheGame::lockOnPoints>(call.reg(v0) + 0x3be0));
     call.move(a1, s4);
     f[3] = as<Vehicle>(call.reg(s0))->positionWord8;
     f[2] = as<HierCsPool>(call.reg(v1) - 0x10)->positionX;
@@ -8918,10 +8919,12 @@ reticleOff:
     call.leave(a2, 0);
     if (call.reg64(v0) == 0)
         goto kind40Check;
-    call.leave(v0, call.read<uint32_t>(call.reg(v0)));
+        // type: v0 HierCsPool
+    call.leave(v0, as<HierCsPool>(call.reg(v0))->epNode);
+    // type: v0 hierhead
     call.leave(s0, call.sp() + offsetof(LauncherUpdateLauncherFrame, animHandle));
     call.move(a0, s0);
-    call.leave(a1, call.read<uint32_t>(call.reg(v0)));
+    call.leave(a1, as<hierhead>(call.reg(v0))->word);
     call.leave(a3, 0);
     call.leave(a1, call.reg(a1) >> 18);
     if (call.callGuest(8, kAnimationGetHandle, kReticleOffHandle)) return;
@@ -9176,8 +9179,9 @@ zoomiesDone:
     call.leave(a2, as<Launcher>(call.reg(s1))->weapon);
     call.leave(a0, as<Launcher>(call.reg(s1))->fireTimer);
     call.leave(a1, call.reg(a2) << 2);
+    // type: fp Launcher 0x8
     call.leave(v1, call.reg(fp) + call.reg(a1));
-    call.leave(v0, call.read<uint32_t>(call.reg(v1)));
+    call.leave(v0, element<&Launcher::weaponDelay>(call.reg(v1)));
     call.leave(v0, static_cast<uint32_t>(static_cast<int32_t>(call.reg(v0)) >> 1));
     if (call.reg64(a0) != call.reg64(v0))
     {
@@ -18697,7 +18701,7 @@ hearseUpdateHearse:
     as<Launcher>(call.reg(s2))->specialShotDelay = call.reg(v0);
     if (static_cast<int64_t>(call.reg64(v0)) > 0)
         goto hearseActivateSUVMachineGunSound;
-    call.leave(v0, as<Launcher>(call.reg(s2) + 0x4)->specialTimer);
+    call.leave(v0, as<Launcher>(call.reg(s2))->specialPhase);
     if (call.reg64(v0) != 0)
     {
         call.leave(v1, as<Launcher>(call.reg(s2))->specialTimer);

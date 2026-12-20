@@ -1,0 +1,3 @@
+# UByteCell: an unsigned char reached through an unsigned char * the caller hands over (Hud::GetIdColor's unsigned char *r, *g, *b: the player colour's channels it stores). Size 1: the one byte.
+instances 0 1 0
+0 uint8_t value the byte pointed at (GetIdColor: one colour channel, 0..0xff)

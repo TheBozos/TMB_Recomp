@@ -357,7 +357,7 @@ TMB_ROUTINE(0x108998, "attachAddTurbo__7VehicleP9_hierhead", calls, none)
     call.move(s1, a0);
     call.leave(v1, call.reg(s1) + 0x203c);
     call.leave(a0, as<Vehicle>(call.reg(s1))->turboSwitch[0]);
-    call.leave(a3, as<hierswitch>(call.reg(a1))->child1);
+    call.leave(a3, as<hierswitch>(call.reg(a1))->children[1]);
     call.leave(s0, 0 < call.reg64(a0));
     call.leave(v0, call.reg(s0) << 2);
     call.leave(v1, call.reg(v1) + call.reg(v0));

@@ -27,6 +27,7 @@ using tmb::decomp::records::Vehicle;
 using tmb::decomp::sdata;
 #include "tmb/decomp/ps2float.h"
 #include "tmb/decomp/routine.h"
+#include "records/HierSwitchList.h"
 #include "records/hierhead.h"
 #include "records/AttractorPoints.h"
 #include "records/PointLight.h"
@@ -46,6 +47,7 @@ using tmb::decomp::sdata;
 namespace sym = tmb::decomp::symbols;
 namespace ps2 = tmb::decomp::ps2;
 using tmb::decomp::Call;
+using tmb::decomp::records::HierSwitchList;
 using tmb::decomp::records::hierhead;
 using tmb::decomp::records::AttractorPoints;
 using tmb::decomp::fieldAt;
@@ -2439,18 +2441,20 @@ driverStopped:
         as<HierCsPool>(call.reg(v0))->drawMe = 0;
     }
     call.leave(s2, field(0x203c));
+    // type: s2 Vehicle 0x203c
     call.leave(s0, field(0x2cf0));
+    // type: s0 Vehicle 0x2cf0
     call.leave(s3, 1);
 effect:
-    call.leave(a0, call.read<uint32_t>(call.reg(s0)));
+    call.leave(a0, element<&Vehicle::turboFx>(call.reg(s0)));
     if (call.reg64(a0) != call.reg64(s4))
     {
         if (call.callGuest(8, kKillFx, kFxKilled))
             return;
     fxKilled:
-        call.write<uint32_t>(call.reg(s0), call.reg(s4));
+        element<&Vehicle::turboFx>(call.reg(s0)) = call.reg(s4);
     }
-    call.leave(a0, call.read<uint32_t>(call.reg(s2)));
+    call.leave(a0, element<&Vehicle::turboSwitch>(call.reg(s2)));
     if (call.reg64(a0) != 0)
     {
         call.leave(v0, as<hierswitch>(call.reg(a0))->selected);
@@ -4672,11 +4676,12 @@ chargeSoundEnded:
     call.leave(v0, as<Vehicle>(call.reg(s2))->kind32Node);
     // type: v0 HierSwitchList
 listSwitch:
+    // type: v0 HierSwitchList
     call.leave(v1, call.reg(s0) << 2);
     call.leave(a1, 0);
     call.leave(s0, call.reg(s0) + 1);
     call.leave(v0, call.reg(v0) + call.reg(v1));
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x20));
+    call.leave(a0, element<&HierSwitchList::switchNodes>(call.reg(v0) + 0x20));
     if (call.callGuest(8, kHierSetSwitch, kListSwitchOff)) return;
 listSwitchOff:
     call.leave(v0, static_cast<int64_t>(call.reg64(s0)) < 6);
@@ -9223,7 +9228,7 @@ timerDone:
         f[1] = as<Vehicle>(call.reg(s0))->absSpeed;
         goto bySpeed;
     }
-    f[0] = as<Vehicle>(call.reg(s0) + 0x4)->angularStepWord4;
+    f[0] = as<Vehicle>(call.reg(s0))->angularStepWord8;
     f[2] = as<Vehicle>(call.reg(s0))->angularStepWord4;
     f[0] = f[0] & 0x7FFFFFFFu;
     f[1] = call.read<uint32_t>(0x4fa1f4); // 0.1f
@@ -13660,7 +13665,7 @@ shellGroup:
     call.leave(v1, call.reg(t1) + call.reg(a2));
     call.leave(a0, 0xf);
 shellEntry:
-    call.leave(v0, as<Vehicle>(call.reg(v1) - 0x2000)->vehicleKind);
+    call.leave(v0, element<&ShellInfo::carSelectId>(call.reg(v1) + 0xa8));
     if (call.reg64(v0) != call.reg64(a3))
     {
         call.leave(a0, call.reg(a0) - 0x1);
@@ -13670,7 +13675,7 @@ shellEntry:
     call.write<uint32_t>(call.reg(v1) - 0x94, 0);
     if (call.reg64(v0) != call.reg64(t0))
         goto nextEntry;
-    as<Vehicle>(call.reg(v1) - 0x3e4)->jumpLift = 0;
+    element<&ShellInfo::storyMovie1State>(call.reg(v1)) = 0;
 nextEntry:
     call.leave(a0, call.reg(a0) - 0x1);
 entryDone:

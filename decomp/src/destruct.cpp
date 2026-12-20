@@ -386,7 +386,7 @@ checkStaged:
         call.leave(v0, as<hierhead>(call.reg(a2))->word);
         goto compareIds;
     }
-    call.leave(t0, as<hierswitch>(call.reg(t1))->child2);
+    call.leave(t0, as<hierswitch>(call.reg(t1))->children[2]);
     // type: t0 hierhead
     call.leave(v0, 0xfffc0000);
     call.leave(a0, 0x68280000);
@@ -6430,9 +6430,10 @@ effectPart156:
     call.leave64(v0, call.reg64(v0) | 0xa2c8ull);
     call.leave(a0, 0);
     call.leave(a1, call.reg(a2) + call.reg(v0));
+    // type: a1 ShellInfo 0x1a2c8
     call.leave(v1, 0);
 repeat1246b8:
-    call.leave(v0, call.read<uint32_t>(call.reg(a1)));
+    call.leave(v0, element<&ShellInfo::carSelectId>(call.reg(a1)));
     call.leave(a1, call.reg(a1) + 4);
     call.leave64(v0, call.reg64(v0) ^ 0x160ull);
     if (call.reg64(v0) == 0)
@@ -6897,11 +6898,12 @@ afterHierSetSwitch8:
         goto effectPart177;
     // type: s1 Destructible
     call.leave(v0, as<Destructible>(call.reg(s1))->node);
+    // type: v0 hierswitch
     call.leave(s0, 0x230000);
     f[12] = call.read<uint32_t>(0x4f7bbc); // 0.075f
     call.leave(s0, call.reg(s0) + 0x51d0);
     // s_craneDustPos_930;
-    call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x14));
+    call.leave(v1, as<hierswitch>(call.reg(v0))->children[2]);
     call.move(t0, s6);
     f[20] = 0;
     call.move(a2, s0);
@@ -7152,10 +7154,11 @@ effectPart190:
     }
     call.leave64(v0, call.reg64(v0) | 0x3070ull);
     call.leave(v0, call.reg(a2) + call.reg(v0));
-    call.leave(v1, call.read<uint32_t>(call.reg(v0)));
+    // type: v0 TheGame 0x163070
+    call.leave(v1, element<&TheGame::freeway>(call.reg(v0)).craneRunning);
     if (call.reg64(v1) == 0)
         goto effectPart193;
-    call.leave(v0, call.read<uint32_t>(call.reg(v0) + 0xc));
+    call.leave(v0, element<&TheGame::freeway>(call.reg(v0)).craneDustDone);
     call.move(a0, a1);
     if (call.reg64(v0) != 0)
         goto effectPart193;

@@ -531,7 +531,8 @@ next:
     as<AnimHandle>(call.reg(v0))->charInstance = 0;
     call.leave(s3, call.reg(s3) + 2);
     call.leave(v0, as<ElevatorInitFrame>(call.sp())->clearCursor1a0);
-    call.write<uint32_t>(call.reg(v0), 0);
+    // type: v0 AnimHandle
+    as<AnimHandle>(call.reg(v0))->charInstance = 0;
     call.leave(v0, as<ElevatorInitFrame>(call.sp())->clearCursor170);
     call.leave(v0, call.reg(v0) + 0xc);
     as<ElevatorInitFrame>(call.sp())->clearCursor170 = call.reg(v0);

@@ -1490,7 +1490,7 @@ opcode6:
         if (call.callGuest(8, target, kAfterVisit7)) return;
     }
 afterVisit7:
-    call.leave(v0, as<hierswitch>(call.reg(s2))->child);
+    call.leave(v0, as<hierswitch>(call.reg(s2))->children[0]);
     as<DbsTraverseFrame>(call.sp())->node = call.reg(v0);
     call.leave(v1, as<animtransform>(call.reg(s2))->boundsByte3);
     call.leave(a2, call.reg(v1) - 0x1);

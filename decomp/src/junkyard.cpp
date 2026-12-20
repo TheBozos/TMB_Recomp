@@ -19,6 +19,8 @@ using tmb::decomp::records::TheGame;
 using tmb::decomp::sdata;
 #include "tmb/decomp/ps2float.h"
 #include "tmb/decomp/routine.h"
+#include "records/Destructible.h"
+#include "records/AttractGroup.h"
 #include "records/hiergroup.h"
 #include "records/GameConst.h"
 #include "frames/junkyard.h"
@@ -29,6 +31,8 @@ using tmb::decomp::sdata;
 namespace sym = tmb::decomp::symbols;
 namespace ps2 = tmb::decomp::ps2;
 using tmb::decomp::Call;
+using tmb::decomp::records::Destructible;
+using tmb::decomp::records::AttractGroup;
 using tmb::decomp::records::hiergroup;
 using tmb::decomp::records::GameConst;
 using tmb::decomp::fieldAt;
@@ -240,6 +244,7 @@ TMB_ROUTINE(0x144f30, "junkyardAddPointsAfterJetCrash__Fv", calls, none)
         call.leave(a0, record + 0x340);
         call.leave(t0, 0xb3);
         call.leave(a1, record + 0x3d0);
+        // type: a1 TheGame 0x15be20
         call.leave(a3, 0x27);
         part = 0;
         break;
@@ -257,9 +262,9 @@ TMB_ROUTINE(0x144f30, "junkyardAddPointsAfterJetCrash__Fv", calls, none)
             call.leave(v0, index < 33);
             if (index >= 33)
             {
-                element<&TheGame::attractGroups>(call.reg(a0) - 0x20).pathPoint[0] = std::bit_cast<int16_t>(static_cast<uint16_t>(static_cast<uint16_t>(call.reg(t0))));
+                element<&AttractGroup::pathPoint>(call.reg(a0)) = std::bit_cast<int16_t>(static_cast<uint16_t>(static_cast<uint16_t>(call.reg(t0))));
                 call.leave(v0, call.reg(a1) + call.reg(v1));
-                call.write<uint8_t>(call.reg(v0), static_cast<uint8_t>(call.reg(a3)));
+                as<AttractGroup>(call.reg(v0) - 0xb0)->pathNextGroup[0] = std::bit_cast<int8_t>(static_cast<uint8_t>(static_cast<uint8_t>(call.reg(a3))));
             }
             call.leave(v1, call.reg(v1) + 1);
         }
@@ -1030,6 +1035,7 @@ TMB_ROUTINE(0x144800, "JunkyardPizzaBoyUpdate__Fv", calls, none)
     as<JunkyardPizzaBoyUpdateFrame>(call.sp())->savedF20 = f[20];
     call.leave(v0, fieldAt<&JunkJet::pizzaHatActive>(call.reg(a0) + 0x2940));
     call.leave(s3, fieldAt<&JunkJet::pizzaManRecord>(call.reg(a0) + 0x2948));
+    // type: s3 Destructible
     if (call.reg64(v0) == 0)
         goto doneIdle;
     call.leave(v0, fieldAt<&JunkJet::pizzaHatFrame>(call.reg(a0) + 0x2944));
@@ -1271,7 +1277,7 @@ afterMathfRandf4:
     f[13] = f[20];
     if (call.callGuest(8, kParticleCreateFx, kAfterParticleCreateFx8)) return;
 afterParticleCreateFx8:
-    call.leave(v1, call.read<uint32_t>(call.reg(s3) + 0x10));
+    call.leave(v1, as<Destructible>(call.reg(s3))->node);
     call.leave(v0, 1);
     f[12] = call.read<uint32_t>(0x4f82b8); // 1.5708f
     call.move(a0, sp);
@@ -1280,7 +1286,7 @@ afterParticleCreateFx8:
     f[14] = f[20];
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector2)) return;
 afterMathfSetFVector2:
-    call.leave(v0, call.read<uint32_t>(call.reg(s3) + 0x10));
+    call.leave(v0, as<Destructible>(call.reg(s3))->node);
     call.move(t0, sp);
     f[15] = call.read<uint32_t>(0x4f82bc); // 0.02f
     call.leave(t1, 0x168);

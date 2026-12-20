@@ -3,6 +3,7 @@
 #include "smalldata.h"
 using tmb::decomp::sdata;
 #include "tmb/decomp/routine.h"
+#include "records/QwData.h"
 #include "frames/cc6caaaa_ii.h"
 #include "records/GameData.h"
 #include "bozo/recomp.h"
@@ -12,6 +13,7 @@ using tmb::decomp::sdata;
 
 namespace sym = tmb::decomp::symbols;
 using tmb::decomp::Call;
+using tmb::decomp::records::QwData;
 using namespace tmb::decomp::frames;
 using tmb::decomp::element;
 using tmb::decomp::as;
@@ -173,7 +175,8 @@ TMB_ROUTINE(0x202238, "updateBarVSyncCallback__Fi", calls, none)
     call.leave(v1, 0x4e0000);
     call.leave(v1, call.reg(v1) - 0x11d0); // loadbarBuf
     call.leave(v0, call.reg(v0) + call.reg(v1));
-    call.leave(v1, call.read<uint32_t>(call.reg(v0)));
+    // type: v0 QwData
+    call.leave(v1, as<QwData>(call.reg(v0))->word0);
     as<UpdateBarVSyncCallbackFrame>(call.reg(fp))->lastWord0 = call.reg(v1);
     call.leave(v1, as<UpdateBarVSyncCallbackFrame>(call.reg(fp))->qwordCount);
     call.leave(v0, call.reg(v1) - 0x2);
@@ -182,7 +185,8 @@ TMB_ROUTINE(0x202238, "updateBarVSyncCallback__Fi", calls, none)
     call.leave(v1, 0x4e0000);
     call.leave(v1, call.reg(v1) - 0x11d0); // loadbarBuf
     call.leave(v0, call.reg(v0) + call.reg(v1));
-    call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0xc));
+    // type: v0 QwData
+    call.leave(v1, as<QwData>(call.reg(v0))->word3);
     as<UpdateBarVSyncCallbackFrame>(call.reg(fp))->lastWord3 = call.reg(v1);
     call.leave(v1, 0x4e0000);
     call.leave(v1, call.reg(v1) - 0x11d0); // loadbarBuf
@@ -270,6 +274,7 @@ sent:
     sdata->globalPercentDone = call.reg(v0);
 percent:
     call.leave(v0, as<UpdateBarVSyncCallbackFrame>(call.reg(fp))->lastQwUncached);
+    // type: v0 QwData
     call.leave(v1, 0x500000);
     call.leave(v1, sdata->globalPercentDone);
     call.leave(a0, as<UpdateBarVSyncCallbackFrame>(call.reg(fp))->lastWord3);
@@ -277,7 +282,7 @@ percent:
     call.leave(a0, static_cast<uint32_t>(static_cast<int32_t>(call.reg(v1)) >> 6));
     call.leave(v1, as<UpdateBarVSyncCallbackFrame>(call.reg(fp))->lastWord0);
     call.leave(a0, call.reg(v1) + call.reg(a0));
-    call.write<uint32_t>(call.reg(v0), call.reg(a0));
+    as<QwData>(call.reg(v0))->word0 = call.reg(a0);
     call.leave(v0, 0);
 done:
     call.move(sp, fp);

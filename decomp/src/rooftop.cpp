@@ -1973,14 +1973,16 @@ afterPlayRooftopSparkySound:
 noArc:
     call.leave(v1, call.reg(s2) << 2);
     call.leave(v0, call.reg(t0) - 0x1ea0);
+    // type: v0 GameBss 0x2160
     call.leave(a0, 0xffffffff);
     call.leave(v1, call.reg(v1) + call.reg(v0));
-    call.write<uint32_t>(call.reg(v1), call.reg(a0));
+    element<&GameBss::handle>(call.reg(v1)) = call.reg(a0);
 arcFailed:
     call.leave(v0, 0x500000);
 updateArcs:
     call.leave(t1, sdata->count_4fb9c8);
     call.leave(s3, call.reg(v0) - 0x1ea0);
+    // type: s3 GameBss 0x2160
     call.leave(s0, 1);
     call.leave(s1, 0xffffffff);
     call.leave(v0, call.reg(t1) - call.reg(s0));
@@ -1992,7 +1994,7 @@ updateArc:
     call.leave(a1, call.reg(s2) + call.reg(s7));
     call.leave(v0, call.reg(v0) + call.reg(s3));
     call.leave(t0, 0);
-    call.leave(v1, call.read<uint32_t>(call.reg(v0)));
+    call.leave(v1, element<&GameBss::handle>(call.reg(v0)));
     call.leave(s0, call.reg(s0) + 1);
     call.leave(s4, call.reg(s4) + 0x20);
     call.move(a0, v1);

@@ -64,7 +64,7 @@ TMB_ROUTINE(0x1151d8, "InitBefore__8Clappers", calls, none)
     }
     for (;;)
     {
-        as<Clappers>(call.reg(v0) - 0x2c)->cameraSlots[3] = 0;
+        element<&Clappers::cameraSlots>(call.reg(v0)) = 0;
         call.leave(v1, call.reg(v1) - 1);
         call.leave(v0, call.reg(v0) - 4);
         if (static_cast<int64_t>(call.reg64(v1)) < 0)
@@ -1004,6 +1004,7 @@ freeSlot:
     }
     call.leave(v0, as<Vehicle>(call.reg(s1))->hasCamera);
 camera:
+    // type: s5 Clappers 0x20
     if (call.reg64(v0) == 0)
     {
         call.move(s0, s2);
@@ -1012,7 +1013,7 @@ camera:
     call.leave(a1, as<Vehicle>(call.reg(s1))->viewIndex);
     call.leave(v0, call.reg(a1) << 2);
     call.leave(v0, call.reg(s5) + call.reg(v0));
-    call.leave(v1, call.read<uint32_t>(call.reg(v0)));
+    call.leave(v1, element<&Clappers::cameraSlots>(call.reg(v0)));
     if (call.reg64(v1) != 0)
     {
         call.move(s0, s2);
@@ -1021,7 +1022,7 @@ camera:
     f[1] = as<Vehicle>(call.reg(s1))->orientationForwardWord;
     f[0] = 0;
     bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
-    call.write<uint32_t>(call.reg(v0), call.reg(s1));
+    element<&Clappers::cameraSlots>(call.reg(v0)) = call.reg(s1);
     if (!bozo::fcond(ctx))
         goto otherPoint;
     call.leave(a0, sdata->game);

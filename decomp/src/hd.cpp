@@ -2339,7 +2339,7 @@ type6Next:
     call.leave(v1, call.reg(v1) << 2);
     call.leave(v1, call.reg(a3) + call.reg(v1));
     call.leave(a0, call.reg(a2) + call.reg(a0));
-    call.leave(a1, as<hierswitch>(call.reg(v1))->child);
+    call.leave(a1, as<hierswitch>(call.reg(v1))->children[0]);
     call.leave(v0, as<HierNodeList>(call.reg(a0))->nodes);
     if (call.reg64(a1) == call.reg64(v0))
     {
@@ -2965,7 +2965,7 @@ type6Next:
     call.leave(v0, as<hierswitch>(call.reg(s1))->selected);
     call.leave(v0, call.reg(v0) << 2);
     call.leave(v0, call.reg(s1) + call.reg(v0));
-    call.leave(v1, as<hierswitch>(call.reg(v0))->child);
+    call.leave(v1, as<hierswitch>(call.reg(v0))->children[0]);
     as<HdTraverseFrame>(call.sp())->nextSibling = call.reg(v1);
     if (call.checkpoint(32, kSibling)) return;
     goto sibling;

@@ -1,6 +1,7 @@
 // TMB decompilation: pack. Written by hand from the lifted routines; the rest stays lifted.
 #include "symbols.h"
 #include "tmb/decomp/routine.h"
+#include "records/IntCell.h"
 #include "records/StrmapEntry.h"
 #include "frames/pack.h"
 #include "records/Sysbit.h"
@@ -13,6 +14,7 @@
 
 namespace sym = tmb::decomp::symbols;
 using tmb::decomp::Call;
+using tmb::decomp::records::IntCell;
 using tmb::decomp::element;
 using tmb::decomp::records::StrmapEntry;
 using namespace tmb::decomp::frames;
@@ -175,6 +177,8 @@ TMB_ROUTINE(0x207968, "_id2type", calls, none)
         return;
     }
     call.open64(0x80, {{s7, 0x70}, {s6, 0x60}, {s5, 0x50}, {s4, 0x40}, {s3, 0x30}, {s2, 0x20}, {s1, 0x10}, {s0, 0}});
+    // type: a0 IntCell
+    // type: a1 IntCell
     call.leave(v1, 0x4e0000);
     call.leave64(v0, call.reg64(a2) & 0xffffull);
     call.leave64(t6, call.reg64(a2) >> 24);
@@ -239,9 +243,9 @@ checkAllMask:
         call.leave(t1, call.reg(t1) + 1);
         goto next;
     }
-    call.write<uint32_t>(call.reg(a0), call.reg(t1));
+    as<IntCell>(call.reg(a0))->value = call.reg(t1);
     call.leave(t2, 1);
-    call.write<uint32_t>(call.reg(a1), call.reg(t4));
+    as<IntCell>(call.reg(a1))->value = call.reg(t4);
     goto stepFound;
 checkMasked:
     // type: v1 StrmapEntry
@@ -313,11 +317,11 @@ compareSub:
     }
     call.leave64(v0, call.reg64(t5) & call.reg64(v0));
 found:
-    call.write<uint32_t>(call.reg(a0), call.reg(t1));
+    as<IntCell>(call.reg(a0))->value = call.reg(t1);
     call.leave64(v0, call.reg64(v0) << 32);
     call.leave64(v0, static_cast<uint64_t>(static_cast<int64_t>(call.reg64(v0)) >> 32));
     call.leave(t2, 1);
-    call.write<uint32_t>(call.reg(a1), call.reg(v0));
+    as<IntCell>(call.reg(a1))->value = call.reg(v0);
 stepFound:
     call.leave(t1, call.reg(t1) + 1);
 next:

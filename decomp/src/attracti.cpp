@@ -475,7 +475,8 @@ TMB_ROUTINE(0x10a640, "attractiInitGroupInfo__FP8GroupDat", calls, none)
         for (;;)
         {
             const uint32_t j = static_cast<uint32_t>(slot), own = call.reg(a0);
-            call.write<uint16_t>(call.reg(a2), 0xffff);
+            // type: a2 AttractGroup 0x20
+            as<AttractGroup>(call.reg(a2) - 0x20)->pathPoint[0] = std::bit_cast<int16_t>(static_cast<uint16_t>(0xffff));
             call.write<uint8_t>(call.reg(t2) + j, 0xff);
             call.leave(v1, call.reg(t1) + j);
             call.write<uint8_t>(call.reg(v1), 0);
@@ -935,7 +936,7 @@ afterCopyStarts:
     call.leave(v0, call.reg(s2) + 0xbe);
 clearStart:
     // type: v0 StartPoint 0xbe
-    as<StartPoint>(call.reg(v0) - 0xbe)->entries[47].taken = 0;
+    element<&StartPoint::entries>(call.reg(v0) - 0x2).taken = 0;
     call.leave(a1, call.reg(a1) - 0x1);
     call.leave(v0, call.reg(v0) - 0x4);
     if (static_cast<int64_t>(call.reg64(a1)) >= 0)
@@ -1032,7 +1033,8 @@ afterCopyGroups:
     call.leave(v1, call.reg(s3) + 0x256c);
     call.leave(a1, 0x12b);
 clearGroup:
-    call.write<uint32_t>(call.reg(v1), 0);
+    // type: v1 AttractPoint 0xc
+    as<AttractPoint>(call.reg(v1) - 0xc)->occupants = 0;
     call.leave(a1, call.reg(a1) - 0x1);
     call.leave(v1, call.reg(v1) - 0x20);
     if (static_cast<int64_t>(call.reg64(a1)) >= 0)
@@ -1158,7 +1160,7 @@ afterCopyPoints:
     call.leave(v1, 0x2f);
 clearStart:
     // type: s0 StartPoint 0xbe
-    as<StartPoint>(call.reg(s0) - 0xbe)->entries[47].taken = 0;
+    element<&StartPoint::entries>(call.reg(s0) - 0x2).taken = 0;
     call.leave(v1, call.reg(v1) - 0x1);
     call.leave(s0, call.reg(s0) - 0x4);
     if (static_cast<int64_t>(call.reg64(v1)) >= 0)

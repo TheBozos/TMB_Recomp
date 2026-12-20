@@ -9,6 +9,7 @@ using tmb::decomp::records::GameData;
 using tmb::decomp::sdata;
 #include "tmb/decomp/ps2float.h"
 #include "tmb/decomp/routine.h"
+#include "records/GccMemberFnPtr.h"
 #include "records/GameConst.h"
 #include "records/hierswitch.h"
 #include "frames/rigiddebris.h"
@@ -24,6 +25,7 @@ using tmb::decomp::sdata;
 namespace sym = tmb::decomp::symbols;
 namespace ps2 = tmb::decomp::ps2;
 using tmb::decomp::Call;
+using tmb::decomp::records::GccMemberFnPtr;
 using tmb::decomp::fieldAt;
 using tmb::decomp::records::GameConst;
 using tmb::decomp::records::hierswitch;
@@ -1491,7 +1493,7 @@ TMB_ROUTINE(0x15a198, "debrisDestructible__11RigidDebrisP12DestructiblefP8_fvect
         call.leave(a2, node);
         call.leave(v1, 0xfffc0000u);
         call.leave(a0, 0x68280000u);
-        uint32_t hier = as<hierswitch>(node)->child2;
+        uint32_t hier = as<hierswitch>(node)->children[2];
         const uint32_t kindWord = call.read<uint32_t>(hier) & 0xfffc0000u;
         call.leave(v0, kindWord);
         if (kindWord == 0x68280000u)
@@ -1623,7 +1625,7 @@ TMB_ROUTINE(0x159e90, "initFromDestructible__11RigidDebrisP12Destructible", call
     call.leave64(t1, call.reg64(t1) | 0xff80ull);
     as<hierswitch>(call.reg(a3))->selected = call.reg(v0);
     call.leave64(a0, call.reg64(a0) | 0x7full);
-    call.leave(t0, as<hierswitch>(call.reg(a3))->child);
+    call.leave(t0, as<hierswitch>(call.reg(a3))->children[0]);
     call.leave(a2, call.reg(s0) + 0x20);
     call.leave(v0, as<hierswitch>(call.reg(a3))->word);
     call.leave(v1, as<hierhead>(call.reg(t0))->word);
@@ -2111,8 +2113,8 @@ afterResolveForces:
     call.leave(v1, call.reg(v1) << 3);
     call.leave(a1, call.reg(v1) + call.reg(v0));
     call.leave(v0, call.reg(v0) + call.reg(v1));
-    call.leave64(a0, static_cast<uint64_t>(static_cast<int16_t>(call.read<uint16_t>(call.reg(a1)))));
-    call.leave(v1, call.read<uint32_t>(call.reg(v0) + 4));
+    call.leave64(a0, static_cast<uint64_t>(static_cast<int16_t>(std::bit_cast<uint16_t>(as<GccMemberFnPtr>(call.reg(a1))->delta))));
+    call.leave(v1, as<GccMemberFnPtr>(call.reg(v0))->function);
     {
         const uint32_t target = call.reg(v1);
         call.leave(a0, call.reg(s2) + call.reg(a0));

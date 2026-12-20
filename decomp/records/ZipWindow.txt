@@ -1,0 +1,3 @@
+# ZipWindow: zip.cpp's inflate output window (inflate.c's slide[]): the 512 KB block of the output that sdata outFileBuf / outFileWindow point at (zipInflateAll sets both to the destination; zipFlush advances outFileBuf by the bytes flushed); zipInflateCodes stores literals at outFileBuf + G_windowPos and copies matches from outFileWindow + the distance's position, zipInflateBlockStored copies stored bytes in. Size 0x80000: WSIZE, the window position wraps (zipFlush) at 0x80000.
+instances 0 80000 0
+array 0 uint8_t bytes 80000  # the decompressed bytes (window position = G_windowPos, 0..0x7ffff)

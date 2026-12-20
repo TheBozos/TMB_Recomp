@@ -691,6 +691,7 @@ TMB_ROUTINE(0x1fbff0, "blitToFrameBuffer__10BlitMasteriii", calls, none)
     call.leave(strip, 0);
     call.leave(v1, element<&BlitFile::imageOffsets>(call.reg(a1)));
     call.leave(image, call.reg(v1) + call.reg(a0));
+    // type: image BlitImage
     call.leave(v0, call.read<uint32_t>(call.reg(image) + 8));
     call.leave(v1, call.read<uint32_t>(call.reg(image)));
     call.leave(chain, call.reg(v0) + call.reg(a0));
@@ -698,6 +699,7 @@ TMB_ROUTINE(0x1fbff0, "blitToFrameBuffer__10BlitMasteriii", calls, none)
         goto send;
     call.leave(yShifted, call.reg(a2) << 16);
     call.leave(strips, call.reg(image) + 8);
+    // type: strips BlitImage 0x8
     call.leave(t3, call.read<uint16_t>((call.reg(image) + 6)));
 stripLoop:
     call.leave(v0, call.reg(strip) << 2);
@@ -838,6 +840,7 @@ TMB_ROUTINE(0x1fbd20, "blitToZBuffer__10BlitMasteriiibi", calls, none)
     call.leave(t4, 0);
     call.leave(v0, element<&BlitFile::imageOffsets>(call.reg(a1)));
     call.leave(image, call.reg(v0) + call.reg(v1));
+    // type: image BlitImage
     call.leave(v0, call.read<uint32_t>(call.reg(image) + 8));
     call.leave(v0, call.reg(v0) + call.reg(v1));
     as<BlitMasterBlitToZBufferFrame>(call.sp())->chain = call.reg(v0);
@@ -875,6 +878,7 @@ setPmode:
     call.leave(s7, call.reg(t2) << 2);
     as<BlitMasterBlitToZBufferFrame>(call.sp())->display2Y = call.reg(v0);
     call.leave(strips, call.reg(image) + 8);
+    // type: strips BlitImage 0x8
     call.leave(s5, call.reg(t2) << 16);
     call.move(fp, s4);
 stripLoop:

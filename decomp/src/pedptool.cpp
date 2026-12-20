@@ -14,6 +14,7 @@ using tmb::decomp::sdata;
 #include "records/PedAttractGroup.h"
 #include "frames/pedptool.h"
 #include "records/PedWorldManager.h"
+#include "records/PedAttractSpawn.h"
 #include "bozo/recomp.h"
 #include "tmb/decomp/lifted.h"
 
@@ -22,6 +23,7 @@ using tmb::decomp::sdata;
 namespace sym = tmb::decomp::symbols;
 using tmb::decomp::Call;
 using tmb::decomp::records::PedAttractGroup;
+using tmb::decomp::records::PedAttractSpawn;
 using tmb::decomp::fieldAt;
 using namespace tmb::decomp::frames;
 using tmb::decomp::records::PedWorldManager;
@@ -340,8 +342,8 @@ oldSpawnLoop:
     if (call.callGuest(8, kMemcpy, kOldSpawnCopied)) return;
 oldSpawnCopied:
     call.leave(s3, call.reg(s3) - 0x1);
-    as<PedAttractGroup>(call.reg(s0) - 0x630)->spawns[1] = 0;
-    as<PedAttractGroup>(call.reg(s0) - 0x630)->spawns[2] = 0;
+    as<PedAttractSpawn>(call.reg(s0))->pedType = 0;
+    as<PedAttractSpawn>(call.reg(s0))->behavior = 0;
     call.leave(s0, call.reg(s0) + 3);
     if (call.reg64(s3) != 0) { if (call.checkpoint(32, kOldSpawnLoop)) { return; } goto oldSpawnLoop; }
     goto nextGroup;

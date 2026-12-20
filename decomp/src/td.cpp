@@ -909,7 +909,7 @@ pickChild:
     call.leave(v0, call.reg(v0) << 2);
     call.leave(v0, call.reg(s0) + call.reg(v0));
     // type: v0 hierswitch
-    call.leave(v1, as<hierswitch>(call.reg(v0))->child);
+    call.leave(v1, as<hierswitch>(call.reg(v0))->children[0]);
     as<TdTraverseFrame>(call.sp())->nextNode = call.reg(v1);
     if (call.checkpoint(32, kNextFromSp)) return;
     goto nextFromSp;

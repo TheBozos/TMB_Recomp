@@ -5,7 +5,6 @@ window
 member 0 Vehicle 8 vehicles
 member 1466d0 Driver 8 drivers
 member 190cc0 Weapon 32 weapons
-member 1aa250 Helicopter 3 helicopters
 member 1abe50 Hud 4 huds
 member 140a00 Combo 4 combos
 member 142990 AiRecord 10 aiRecords
@@ -72,9 +71,6 @@ member 1b3bb0 CarRevealSound 1 carRevealSound
 19bbf8 uint32_t specialMarkerNode Weapons +0xafd8: node of the HUD's special marker cs (Hud::InitAfterDbLoad)
 19bc2c uint32_t reticleShape3Node Weapons +0xb00c: model of the third reticle shapes (InitWeaponsAfter)
 19bc50 uint32_t spectreLockOnNode Weapons +0xb030: node of the HUD's spectre lock-on cs (Hud::InitAfterDbLoad)
-1a9c20 uint32_t helisActive Helicopters (at +0x1a9c20) +0: set by InitHelisBefore, checked by UpdateHelis
-1a9c33 uint8_t heliPointCount Helicopters +0x13: point count (HeliPTool::loadPoints)
-1aa550 uint32_t heliCount Helicopters +0x930: helicopter count (AddHeliEpNode, InitHelisAfter)
 1ab410 uint32_t fleeSpotCount flee spots +0x640: spots in use
 1ae650 uint32_t gameMode game mode (aiInit, dbProcInteractive, CleanUpVehicles...)
 1ae654 uint32_t difficulty difficulty 0..2 (uiDifficulty; AI aggressiveness, health stand charges)
@@ -210,3 +206,4 @@ member 17f2c0 IlnkList 1500 skidMarksFreeNodes  # SkidMarks +0x1bd50: the free l
 array 1b3be0 uint32_t lockOnPoints 100  # _fvector* each (GetLockOn; lockOnPointCount of them; RegisterFodderLock appends)
 array 1b3fe0 uint32_t playerCruiseGroup 4  # (int32_t) per player: the attractor group (gamePickCruiseZone)
 member 19e2d0 PedWorldManager 1 pedWorldManager
+member 1a9c20 Helicopters 1 helicopterSet  # TheGame's Helicopters object (0x940 bytes to the EnvHeli at +0x1aa560): the Helicopters:: methods get it as this (signature facts ?Helicopters now conflict with the "self TheGame 0x1a9c20" facts in helicop.cpp, e.g. InitHelisBefore's nextByte loop helicop.cpp:1535); the four scattered TheGame fields are its +0, +0x13, +0x630 (Helicopter[3]) and +0x930. Uses to regenerate: helicop.cpp (9), heliptool.cpp (2).

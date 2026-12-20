@@ -224,15 +224,16 @@ afterPlightGetParaLight:
     call.leave(v1, 7);
     call.leave(s6, call.reg(s6) + call.reg(v0));
     call.leave(s0, call.reg(s7) + call.reg(s6));
-    call.write<uint32_t>(call.reg(s0) + 4, call.reg(a1));
+    // type: s0 ResetObj 0x100
+    as<ResetObj>(call.reg(s0) - 0x100)->todKeySize = call.reg(a1);
     call.leave(a0, call.reg(s0) + 0xc);
-    call.write<uint32_t>(call.reg(s0), call.reg(v1));
+    as<ResetObj>(call.reg(s0) - 0x100)->todKeyType = call.reg(v1);
     call.leave(a1, call.reg(s0) + 0x10);
-    call.write<uint32_t>(call.reg(s0) + 8, f[0]);
+    as<ResetObj>(call.reg(s0) - 0x100)->todVersion = f[0];
     call.leave(a2, call.reg(s0) + 0x14);
     if (call.callGuest(8, kViewGetTOD, kAfterViewGetTOD)) return;
 afterViewGetTOD:
-    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 4));
+    call.leave(v0, as<ResetObj>(call.reg(s0) - 0x100)->todKeySize);
     call.leave(v0, call.reg(s6) + call.reg(v0));
     return finish();
 }
@@ -443,7 +444,7 @@ paraLights:
     f[12] = element<&ResetObj::paraLightRed>(call.reg(s5));
 nextLight:
     call.move(a0, s4);
-    f[13] = element<&ResetObj::paraLightPitch>(call.reg(s0));
+    f[13] = element<&ResetObj::paraLightGreen>(call.reg(s0));
     call.leave(s4, call.reg(s4) + 1);
     f[14] = call.read<uint32_t>(call.reg(s1));
     call.leave(s0, call.reg(s0) + 4);

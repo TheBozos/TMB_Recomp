@@ -51,6 +51,8 @@ using tmb::decomp::records::Vehicle;
 #include "smalldata.h"
 using tmb::decomp::sdata;
 #include "tmb/decomp/routine.h"
+#include "records/hiertranslate.h"
+#include "records/AnimHandle.h"
 #include "records/SoundHandleSlot.h"
 #include "records/HitResult.h"
 #include "records/FloatCell.h"
@@ -112,6 +114,8 @@ using tmb::decomp::sdata;
 
 namespace sym = tmb::decomp::symbols;
 using tmb::decomp::Call;
+using tmb::decomp::records::hiertranslate;
+using tmb::decomp::records::AnimHandle;
 using tmb::decomp::records::SoundHandleSlot;
 using tmb::decomp::records::HitResult;
 using tmb::decomp::records::FloatCell;
@@ -2175,10 +2179,11 @@ TMB_ROUTINE(0x1765a8, "initPhoneSound__10PhoneSoundifff", calls, none)
         const uint32_t self = call.reg(s0);
         // type: self PhoneSound
         const uint32_t word = self + (index << 2);
+        // type: word SoundHandleSlot
         const uint32_t position = self + (index << 4);
         // type: position FVector -0x60
         call.leave(a1, position);
-        call.write<uint32_t>(word, 0);
+        as<SoundHandleSlot>(word)->handle = 0;
         call.leave(v0, word);
         call.leave(v1, 1);
         as<FVector>(position + 0x60)->z = std::bit_cast<float>(static_cast<uint32_t>(call.fargBits(2)));
@@ -5449,7 +5454,8 @@ namespace
         }
         if (step <= 1)
         {
-            call.leave(a0, call.reg(v0) - call.read<uint32_t>(call.reg(s1) + 0x10));
+            // type: s1 HudSound
+            call.leave(a0, call.reg(v0) - as<HudSound>(call.reg(s1))->cueStamp);
             if (call.callGuest(8, drab_kIntToDouble, cue.converted))
                 return;
         }
@@ -5501,7 +5507,8 @@ namespace
             if (call.callGuest(8, drab_kFieldCount, cue.stamped))
                 return;
         }
-        call.write<uint32_t>(call.reg(s1) + 0x10, call.reg(v0));
+        // type: s1 HudSound
+        as<HudSound>(call.reg(s1))->cueStamp = call.reg(v0);
         call.close64(0x30, {{ra, 0x20}, {s1, 0x10}, {s0, 0}});
     }
 }
@@ -7110,14 +7117,14 @@ TMB_ROUTINE(0x16a9e8, "playFodderCarDiesScreamSound__12VehicleSoundP8_fvector", 
             call.leave(t0, 0x50);
             call.leave(a2, kStreams);
             call.leave(v1, element<&TheGame::ambientSound>(screams + 0x2a50).ambientStreamPick);
-            call.leave64(a0, call.read<uint64_t>(call.reg(s1)));
+            call.leave64(a0, as<FVector>(call.reg(s1))->xy);
             call.leave(a1, 3);
             call.leave64(v0, bozo::mult(call.ctx->hi, call.ctx->lo, call.reg(v1), 0x50));
             const uint32_t stream = call.reg(v0) + game + kStreams;
             // type: stream StreamingSound
             call.leave(v1, stream);
             as<StreamingSound>(stream)->positionXY = call.reg64(a0);
-            call.leave64(v0, call.read<uint64_t>(call.reg(s1) + 0x8));
+            call.leave64(v0, as<FVector>(call.reg(s1))->zw);
             as<StreamingSound>(stream)->positionZW = call.reg64(v0);
             call.leave(a0, element<&TheGame::ambientSound>(screams + 0x2a50).ambientStreamPick);
             call.leave64(v0, bozo::mult(call.ctx->hi, call.ctx->lo, call.reg(a0), 0x50));
@@ -12497,7 +12504,7 @@ TMB_ROUTINE(0x1840f8, "updateScream__19AmbientSoundManageriP8_fvector", leaf, no
     }
     if (call.reg64(a1) == call.reg64(v0))
     {
-        call.leave64(v0, call.read<uint64_t>(call.reg(a2)));
+        call.leave64(v0, as<FVector>(call.reg(a2))->xy);
         goto car20;
     }
     return;
@@ -12505,7 +12512,7 @@ above40:
     call.leave(v0, 0x60);
     if (call.reg64(a1) == call.reg64(v0))
     {
-        call.leave64(v0, call.read<uint64_t>(call.reg(a2)));
+        call.leave64(v0, as<FVector>(call.reg(a2))->xy);
         goto car60;
     }
     return;
@@ -12525,7 +12532,7 @@ above80:
     }
     if (call.reg64(a1) == call.reg64(v0))
     {
-        call.leave64(v0, call.read<uint64_t>(call.reg(a2)));
+        call.leave64(v0, as<FVector>(call.reg(a2))->xy);
         goto carA0;
     }
     return;
@@ -12533,7 +12540,7 @@ aboveC0:
     call.leave(v0, 0xe0);
     if (call.reg64(a1) == call.reg64(v0))
     {
-        call.leave64(v0, call.read<uint64_t>(call.reg(a2)));
+        call.leave64(v0, as<FVector>(call.reg(a2))->xy);
         goto carE0;
     }
     return;
@@ -12565,7 +12572,7 @@ above100:
     }
     if (call.reg64(a1) == call.reg64(v0))
     {
-        call.leave64(v0, call.read<uint64_t>(call.reg(a2)));
+        call.leave64(v0, as<FVector>(call.reg(a2))->xy);
         goto car120;
     }
     return;
@@ -12573,7 +12580,7 @@ above120:
     call.leave(v0, 0x160);
     if (call.reg64(a1) == call.reg64(v0))
     {
-        call.leave64(v0, call.read<uint64_t>(call.reg(a2)));
+        call.leave64(v0, as<FVector>(call.reg(a2))->xy);
         goto car160;
     }
     return;
@@ -12593,7 +12600,7 @@ above180:
     }
     if (call.reg64(a1) == call.reg64(v0))
     {
-        call.leave64(v0, call.read<uint64_t>(call.reg(a2)));
+        call.leave64(v0, as<FVector>(call.reg(a2))->xy);
         goto car1a0;
     }
     return;
@@ -12601,90 +12608,90 @@ above1c0:
     call.leave(v0, 0x1e0);
     if (call.reg64(a1) == call.reg64(v0))
     {
-        call.leave64(v0, call.read<uint64_t>(call.reg(a2)));
+        call.leave64(v0, as<FVector>(call.reg(a2))->xy);
         goto car1e0;
     }
     return;
 car20:
     element<&AmbientSoundManager::carScreams>(call.reg(a0) + 0x50).positionXY = call.reg64(v0);
-    call.leave64(v1, call.read<uint64_t>(call.reg(a2) + 8));
+    call.leave64(v1, as<FVector>(call.reg(a2))->zw);
     element<&AmbientSoundManager::carScreams>(call.reg(a0) + 0x50).positionZW = call.reg64(v1);
     return;
 car40:
-    call.leave64(v0, call.read<uint64_t>(call.reg(a2)));
+    call.leave64(v0, as<FVector>(call.reg(a2))->xy);
     element<&AmbientSoundManager::carScreams>(call.reg(a0) + 0xa0).positionXY = call.reg64(v0);
-    call.leave64(v1, call.read<uint64_t>(call.reg(a2) + 8));
+    call.leave64(v1, as<FVector>(call.reg(a2))->zw);
     element<&AmbientSoundManager::carScreams>(call.reg(a0) + 0xa0).positionZW = call.reg64(v1);
     return;
 car60:
     element<&AmbientSoundManager::carScreams>(call.reg(a0) + 0xf0).positionXY = call.reg64(v0);
-    call.leave64(v1, call.read<uint64_t>(call.reg(a2) + 8));
+    call.leave64(v1, as<FVector>(call.reg(a2))->zw);
     element<&AmbientSoundManager::carScreams>(call.reg(a0) + 0xf0).positionZW = call.reg64(v1);
     return;
 car80:
-    call.leave64(v0, call.read<uint64_t>(call.reg(a2)));
+    call.leave64(v0, as<FVector>(call.reg(a2))->xy);
     element<&AmbientSoundManager::carScreams>(call.reg(a0) + 0x140).positionXY = call.reg64(v0);
-    call.leave64(v1, call.read<uint64_t>(call.reg(a2) + 8));
+    call.leave64(v1, as<FVector>(call.reg(a2))->zw);
     element<&AmbientSoundManager::carScreams>(call.reg(a0) + 0x140).positionZW = call.reg64(v1);
     return;
 carA0:
     element<&AmbientSoundManager::carScreams>(call.reg(a0) + 0x190).positionXY = call.reg64(v0);
-    call.leave64(v1, call.read<uint64_t>(call.reg(a2) + 8));
+    call.leave64(v1, as<FVector>(call.reg(a2))->zw);
     element<&AmbientSoundManager::carScreams>(call.reg(a0) + 0x190).positionZW = call.reg64(v1);
     return;
 carC0:
-    call.leave64(v0, call.read<uint64_t>(call.reg(a2)));
+    call.leave64(v0, as<FVector>(call.reg(a2))->xy);
     element<&AmbientSoundManager::carScreams>(call.reg(a0) + 0x1e0).positionXY = call.reg64(v0);
-    call.leave64(v1, call.read<uint64_t>(call.reg(a2) + 8));
+    call.leave64(v1, as<FVector>(call.reg(a2))->zw);
     element<&AmbientSoundManager::carScreams>(call.reg(a0) + 0x1e0).positionZW = call.reg64(v1);
     return;
 carE0:
     element<&AmbientSoundManager::carScreams>(call.reg(a0) + 0x230).positionXY = call.reg64(v0);
-    call.leave64(v1, call.read<uint64_t>(call.reg(a2) + 8));
+    call.leave64(v1, as<FVector>(call.reg(a2))->zw);
     element<&AmbientSoundManager::carScreams>(call.reg(a0) + 0x230).positionZW = call.reg64(v1);
     return;
 car100:
-    call.leave64(v0, call.read<uint64_t>(call.reg(a2)));
+    call.leave64(v0, as<FVector>(call.reg(a2))->xy);
     as<StreamingSound>(call.reg(a0) + 0x280)->positionXY = call.reg64(v0);
-    call.leave64(v1, call.read<uint64_t>(call.reg(a2) + 8));
+    call.leave64(v1, as<FVector>(call.reg(a2))->zw);
     as<StreamingSound>(call.reg(a0) + 0x280)->positionZW = call.reg64(v1);
     return;
 car120:
     element<&AmbientSoundManager::carScreams>(call.reg(a0) + 0x2d0).positionXY = call.reg64(v0);
-    call.leave64(v1, call.read<uint64_t>(call.reg(a2) + 8));
+    call.leave64(v1, as<FVector>(call.reg(a2))->zw);
     element<&AmbientSoundManager::carScreams>(call.reg(a0) + 0x2d0).positionZW = call.reg64(v1);
     return;
 car140:
-    call.leave64(v0, call.read<uint64_t>(call.reg(a2)));
+    call.leave64(v0, as<FVector>(call.reg(a2))->xy);
     element<&AmbientSoundManager::carScreams>(call.reg(a0) + 0x320).positionXY = call.reg64(v0);
-    call.leave64(v1, call.read<uint64_t>(call.reg(a2) + 8));
+    call.leave64(v1, as<FVector>(call.reg(a2))->zw);
     element<&AmbientSoundManager::carScreams>(call.reg(a0) + 0x320).positionZW = call.reg64(v1);
     return;
 car160:
     element<&AmbientSoundManager::carScreams>(call.reg(a0) + 0x370).positionXY = call.reg64(v0);
-    call.leave64(v1, call.read<uint64_t>(call.reg(a2) + 8));
+    call.leave64(v1, as<FVector>(call.reg(a2))->zw);
     element<&AmbientSoundManager::carScreams>(call.reg(a0) + 0x370).positionZW = call.reg64(v1);
     return;
 car180:
-    call.leave64(v0, call.read<uint64_t>(call.reg(a2)));
+    call.leave64(v0, as<FVector>(call.reg(a2))->xy);
     element<&AmbientSoundManager::carScreams>(call.reg(a0) + 0x3c0).positionXY = call.reg64(v0);
-    call.leave64(v1, call.read<uint64_t>(call.reg(a2) + 8));
+    call.leave64(v1, as<FVector>(call.reg(a2))->zw);
     element<&AmbientSoundManager::carScreams>(call.reg(a0) + 0x3c0).positionZW = call.reg64(v1);
     return;
 car1a0:
     element<&AmbientSoundManager::carScreams>(call.reg(a0) + 0x410).positionXY = call.reg64(v0);
-    call.leave64(v1, call.read<uint64_t>(call.reg(a2) + 8));
+    call.leave64(v1, as<FVector>(call.reg(a2))->zw);
     element<&AmbientSoundManager::carScreams>(call.reg(a0) + 0x410).positionZW = call.reg64(v1);
     return;
 car1c0:
-    call.leave64(v0, call.read<uint64_t>(call.reg(a2)));
+    call.leave64(v0, as<FVector>(call.reg(a2))->xy);
     element<&AmbientSoundManager::carScreams>(call.reg(a0) + 0x460).positionXY = call.reg64(v0);
-    call.leave64(v1, call.read<uint64_t>(call.reg(a2) + 8));
+    call.leave64(v1, as<FVector>(call.reg(a2))->zw);
     element<&AmbientSoundManager::carScreams>(call.reg(a0) + 0x460).positionZW = call.reg64(v1);
     return;
 car1e0:
     element<&AmbientSoundManager::carScreams>(call.reg(a0) + 0x4b0).positionXY = call.reg64(v0);
-    call.leave64(v1, call.read<uint64_t>(call.reg(a2) + 8));
+    call.leave64(v1, as<FVector>(call.reg(a2))->zw);
     element<&AmbientSoundManager::carScreams>(call.reg(a0) + 0x4b0).positionZW = call.reg64(v1);
     return;
 }
@@ -15816,6 +15823,7 @@ TMB_ROUTINE(0x177ed0, "playSmasherClosing__12SmasherSoundG11_animHandle", calls,
         return;
     }
     call.open64(0x90, {{s3, 0x60}, {s2, 0x50}, {ra, 0x70}, {s1, 0x40}, {s0, 0x30}});
+    // type: a1 AnimHandle
     f[0] = call.read<uint32_t>(0x4f9020); // 1323.0f
     call.leave(v0, 0x400);
     call.leave(t1, 0);
@@ -15824,7 +15832,7 @@ TMB_ROUTINE(0x177ed0, "playSmasherClosing__12SmasherSoundG11_animHandle", calls,
     as<SmasherSoundPlaySmasherClosingFrame>(call.sp())->savedF20 = f[20];
     call.leave64(v1, tmb::decomp::lifted::ldl(call, (call.reg(a1) + 7), call.reg64(v1)));
     call.leave64(v1, tmb::decomp::lifted::ldr(call, call.reg(a1), call.reg64(v1)));
-    call.leave(a2, call.read<uint32_t>(call.reg(a1) + 8));
+    call.leave(a2, as<AnimHandle>(call.reg(a1))->indexWord);
     tmb::decomp::lifted::sdl(call, (call.sp() + offsetof(SmasherSoundPlaySmasherClosingFrame, handleSdlEnd)), call.reg64(v1));
     tmb::decomp::lifted::sdr(call, call.sp(), call.reg64(v1));
     call.leave(at, 0x434f0000); // 207.0f
@@ -18818,9 +18826,9 @@ car20:
     if (call.callGuest(8, kSetState, kAfterSetState1)) return;
 afterSetState1:
     // type: s1 FVector
-    call.leave64(v0, call.read<uint64_t>(call.reg(s1)));
+    call.leave64(v0, as<FVector>(call.reg(s1))->xy);
     element<&AmbientSoundManager::carScreams>(call.reg(s0) + 0x50).positionXY = call.reg64(v0);
-    call.leave64(v1, call.read<uint64_t>(call.reg(s1) + 8));
+    call.leave64(v1, as<FVector>(call.reg(s1))->zw);
     element<&AmbientSoundManager::carScreams>(call.reg(s0) + 0x50).positionZW = call.reg64(v1);
     goto restoreAll;
 car40:
@@ -18829,9 +18837,9 @@ car40:
     if (call.callGuest(8, kSetState, kAfterSetState2)) return;
 afterSetState2:
     // type: s1 FVector
-    call.leave64(v0, call.read<uint64_t>(call.reg(s1)));
+    call.leave64(v0, as<FVector>(call.reg(s1))->xy);
     element<&AmbientSoundManager::carScreams>(call.reg(s0) + 0xa0).positionXY = call.reg64(v0);
-    call.leave64(v1, call.read<uint64_t>(call.reg(s1) + 8));
+    call.leave64(v1, as<FVector>(call.reg(s1))->zw);
     element<&AmbientSoundManager::carScreams>(call.reg(s0) + 0xa0).positionZW = call.reg64(v1);
     goto restoreAll;
 car60:
@@ -18840,9 +18848,9 @@ car60:
     if (call.callGuest(8, kSetState, kAfterSetState3)) return;
 afterSetState3:
     // type: s1 FVector
-    call.leave64(v0, call.read<uint64_t>(call.reg(s1)));
+    call.leave64(v0, as<FVector>(call.reg(s1))->xy);
     element<&AmbientSoundManager::carScreams>(call.reg(s0) + 0xf0).positionXY = call.reg64(v0);
-    call.leave64(v1, call.read<uint64_t>(call.reg(s1) + 8));
+    call.leave64(v1, as<FVector>(call.reg(s1))->zw);
     element<&AmbientSoundManager::carScreams>(call.reg(s0) + 0xf0).positionZW = call.reg64(v1);
     goto restoreAll;
 car80:
@@ -18851,9 +18859,9 @@ car80:
     if (call.callGuest(8, kSetState, kAfterSetState4)) return;
 afterSetState4:
     // type: s1 FVector
-    call.leave64(v0, call.read<uint64_t>(call.reg(s1)));
+    call.leave64(v0, as<FVector>(call.reg(s1))->xy);
     element<&AmbientSoundManager::carScreams>(call.reg(s0) + 0x140).positionXY = call.reg64(v0);
-    call.leave64(v1, call.read<uint64_t>(call.reg(s1) + 8));
+    call.leave64(v1, as<FVector>(call.reg(s1))->zw);
     element<&AmbientSoundManager::carScreams>(call.reg(s0) + 0x140).positionZW = call.reg64(v1);
     goto restoreAll;
 carA0:
@@ -18862,9 +18870,9 @@ carA0:
     if (call.callGuest(8, kSetState, kAfterSetState5)) return;
 afterSetState5:
     // type: s1 FVector
-    call.leave64(v0, call.read<uint64_t>(call.reg(s1)));
+    call.leave64(v0, as<FVector>(call.reg(s1))->xy);
     element<&AmbientSoundManager::carScreams>(call.reg(s0) + 0x190).positionXY = call.reg64(v0);
-    call.leave64(v1, call.read<uint64_t>(call.reg(s1) + 8));
+    call.leave64(v1, as<FVector>(call.reg(s1))->zw);
     element<&AmbientSoundManager::carScreams>(call.reg(s0) + 0x190).positionZW = call.reg64(v1);
     goto restoreAll;
 carC0:
@@ -18873,9 +18881,9 @@ carC0:
     if (call.callGuest(8, kSetState, kAfterSetState6)) return;
 afterSetState6:
     // type: s1 FVector
-    call.leave64(v0, call.read<uint64_t>(call.reg(s1)));
+    call.leave64(v0, as<FVector>(call.reg(s1))->xy);
     element<&AmbientSoundManager::carScreams>(call.reg(s0) + 0x1e0).positionXY = call.reg64(v0);
-    call.leave64(v1, call.read<uint64_t>(call.reg(s1) + 8));
+    call.leave64(v1, as<FVector>(call.reg(s1))->zw);
     element<&AmbientSoundManager::carScreams>(call.reg(s0) + 0x1e0).positionZW = call.reg64(v1);
     goto restoreAll;
 carE0:
@@ -18884,9 +18892,9 @@ carE0:
     if (call.callGuest(8, kSetState, kAfterSetState7)) return;
 afterSetState7:
     // type: s1 FVector
-    call.leave64(v0, call.read<uint64_t>(call.reg(s1)));
+    call.leave64(v0, as<FVector>(call.reg(s1))->xy);
     element<&AmbientSoundManager::carScreams>(call.reg(s0) + 0x230).positionXY = call.reg64(v0);
-    call.leave64(v1, call.read<uint64_t>(call.reg(s1) + 8));
+    call.leave64(v1, as<FVector>(call.reg(s1))->zw);
     element<&AmbientSoundManager::carScreams>(call.reg(s0) + 0x230).positionZW = call.reg64(v1);
     goto restoreAll;
 car100:
@@ -18895,9 +18903,9 @@ car100:
     if (call.callGuest(8, kSetState, kAfterSetState8)) return;
 afterSetState8:
     // type: s1 FVector
-    call.leave64(v0, call.read<uint64_t>(call.reg(s1)));
+    call.leave64(v0, as<FVector>(call.reg(s1))->xy);
     as<StreamingSound>(call.reg(s0) + 0x280)->positionXY = call.reg64(v0);
-    call.leave64(v1, call.read<uint64_t>(call.reg(s1) + 8));
+    call.leave64(v1, as<FVector>(call.reg(s1))->zw);
     as<StreamingSound>(call.reg(s0) + 0x280)->positionZW = call.reg64(v1);
     goto restoreAll;
 car120:
@@ -18906,9 +18914,9 @@ car120:
     if (call.callGuest(8, kSetState, kAfterSetState9)) return;
 afterSetState9:
     // type: s1 FVector
-    call.leave64(v0, call.read<uint64_t>(call.reg(s1)));
+    call.leave64(v0, as<FVector>(call.reg(s1))->xy);
     element<&AmbientSoundManager::carScreams>(call.reg(s0) + 0x2d0).positionXY = call.reg64(v0);
-    call.leave64(v1, call.read<uint64_t>(call.reg(s1) + 8));
+    call.leave64(v1, as<FVector>(call.reg(s1))->zw);
     element<&AmbientSoundManager::carScreams>(call.reg(s0) + 0x2d0).positionZW = call.reg64(v1);
     goto restoreAll;
 car140:
@@ -18917,9 +18925,9 @@ car140:
     if (call.callGuest(8, kSetState, kAfterSetState10)) return;
 afterSetState10:
     // type: s1 FVector
-    call.leave64(v0, call.read<uint64_t>(call.reg(s1)));
+    call.leave64(v0, as<FVector>(call.reg(s1))->xy);
     element<&AmbientSoundManager::carScreams>(call.reg(s0) + 0x320).positionXY = call.reg64(v0);
-    call.leave64(v1, call.read<uint64_t>(call.reg(s1) + 8));
+    call.leave64(v1, as<FVector>(call.reg(s1))->zw);
     element<&AmbientSoundManager::carScreams>(call.reg(s0) + 0x320).positionZW = call.reg64(v1);
     goto restoreAll;
 car160:
@@ -18928,9 +18936,9 @@ car160:
     if (call.callGuest(8, kSetState, kAfterSetState11)) return;
 afterSetState11:
     // type: s1 FVector
-    call.leave64(v0, call.read<uint64_t>(call.reg(s1)));
+    call.leave64(v0, as<FVector>(call.reg(s1))->xy);
     element<&AmbientSoundManager::carScreams>(call.reg(s0) + 0x370).positionXY = call.reg64(v0);
-    call.leave64(v1, call.read<uint64_t>(call.reg(s1) + 8));
+    call.leave64(v1, as<FVector>(call.reg(s1))->zw);
     element<&AmbientSoundManager::carScreams>(call.reg(s0) + 0x370).positionZW = call.reg64(v1);
     goto restoreAll;
 car180:
@@ -18939,9 +18947,9 @@ car180:
     if (call.callGuest(8, kSetState, kAfterSetState12)) return;
 afterSetState12:
     // type: s1 FVector
-    call.leave64(v0, call.read<uint64_t>(call.reg(s1)));
+    call.leave64(v0, as<FVector>(call.reg(s1))->xy);
     element<&AmbientSoundManager::carScreams>(call.reg(s0) + 0x3c0).positionXY = call.reg64(v0);
-    call.leave64(v1, call.read<uint64_t>(call.reg(s1) + 8));
+    call.leave64(v1, as<FVector>(call.reg(s1))->zw);
     element<&AmbientSoundManager::carScreams>(call.reg(s0) + 0x3c0).positionZW = call.reg64(v1);
     goto restoreAll;
 car1a0:
@@ -18950,9 +18958,9 @@ car1a0:
     if (call.callGuest(8, kSetState, kAfterSetState13)) return;
 afterSetState13:
     // type: s1 FVector
-    call.leave64(v0, call.read<uint64_t>(call.reg(s1)));
+    call.leave64(v0, as<FVector>(call.reg(s1))->xy);
     element<&AmbientSoundManager::carScreams>(call.reg(s0) + 0x410).positionXY = call.reg64(v0);
-    call.leave64(v1, call.read<uint64_t>(call.reg(s1) + 8));
+    call.leave64(v1, as<FVector>(call.reg(s1))->zw);
     element<&AmbientSoundManager::carScreams>(call.reg(s0) + 0x410).positionZW = call.reg64(v1);
     goto restoreAll;
 car1c0:
@@ -18961,9 +18969,9 @@ car1c0:
     if (call.callGuest(8, kSetState, kAfterSetState14)) return;
 afterSetState14:
     // type: s1 FVector
-    call.leave64(v0, call.read<uint64_t>(call.reg(s1)));
+    call.leave64(v0, as<FVector>(call.reg(s1))->xy);
     element<&AmbientSoundManager::carScreams>(call.reg(s0) + 0x460).positionXY = call.reg64(v0);
-    call.leave64(v1, call.read<uint64_t>(call.reg(s1) + 8));
+    call.leave64(v1, as<FVector>(call.reg(s1))->zw);
     element<&AmbientSoundManager::carScreams>(call.reg(s0) + 0x460).positionZW = call.reg64(v1);
     goto restoreAll;
 car1e0:
@@ -18972,9 +18980,9 @@ car1e0:
     if (call.callGuest(8, kSetState, kAfterSetState15)) return;
 afterSetState15:
     // type: s1 FVector
-    call.leave64(v0, call.read<uint64_t>(call.reg(s1)));
+    call.leave64(v0, as<FVector>(call.reg(s1))->xy);
     element<&AmbientSoundManager::carScreams>(call.reg(s0) + 0x4b0).positionXY = call.reg64(v0);
-    call.leave64(v1, call.read<uint64_t>(call.reg(s1) + 8));
+    call.leave64(v1, as<FVector>(call.reg(s1))->zw);
     element<&AmbientSoundManager::carScreams>(call.reg(s0) + 0x4b0).positionZW = call.reg64(v1);
 restoreAll:
     call.leave64(ra, as<AmbientSoundManagerRequestScreamFrame>(call.sp())->savedRa);
@@ -19732,17 +19740,19 @@ TMB_ROUTINE(0x178128, "updateSmasherSound__12SmasherSoundiG11_animHandleT2", cal
         return;
     }
     call.open64(0x50, {{s0, 0x30}, {ra, 0x40}});
+    // type: a2 AnimHandle
+    // type: a3 AnimHandle
     call.move(s0, a0);
     call.leave64(v0, tmb::decomp::lifted::ldl(call, (call.reg(a2) + 7), call.reg64(v0)));
     call.leave64(v0, tmb::decomp::lifted::ldr(call, call.reg(a2), call.reg64(v0)));
-    call.leave(v1, call.read<uint32_t>(call.reg(a2) + 8));
+    call.leave(v1, as<AnimHandle>(call.reg(a2))->indexWord);
     tmb::decomp::lifted::sdl(call, (call.sp() + offsetof(SmasherSoundUpdateSmasherSoundFrame, openingSdlEnd)), call.reg64(v0));
     tmb::decomp::lifted::sdr(call, call.sp(), call.reg64(v0));
     as<SmasherSoundUpdateSmasherSoundFrame>(call.sp())->openingWord2 = call.reg(v1);
     call.leave(v0, 2);
     call.leave64(v1, tmb::decomp::lifted::ldl(call, (call.reg(a3) + 7), call.reg64(v1)));
     call.leave64(v1, tmb::decomp::lifted::ldr(call, call.reg(a3), call.reg64(v1)));
-    call.leave(a0, call.read<uint32_t>(call.reg(a3) + 8));
+    call.leave(a0, as<AnimHandle>(call.reg(a3))->indexWord);
     tmb::decomp::lifted::sdl(call, (call.sp() + offsetof(SmasherSoundUpdateSmasherSoundFrame, closingSdlEnd)), call.reg64(v1));
     tmb::decomp::lifted::sdr(call, (call.sp() + offsetof(SmasherSoundUpdateSmasherSoundFrame, closingCopy)), call.reg64(v1));
     as<SmasherSoundUpdateSmasherSoundFrame>(call.sp())->closingWord2 = call.reg(a0);
@@ -19968,13 +19978,14 @@ TMB_ROUTINE(0x177d80, "playSmasherOpening__12SmasherSoundG11_animHandle", calls,
         return;
     }
     call.open64(0x60, {{s1, 0x40}, {s0, 0x30}, {ra, 0x50}});
+    // type: a1 AnimHandle
     f[0] = call.read<uint32_t>(0x4f901c); // 1323.0f
     call.leave(v0, 0x400);
     call.leave(t1, 0);
     call.move(s0, a0);
     call.leave64(v1, tmb::decomp::lifted::ldl(call, (call.reg(a1) + 7), call.reg64(v1)));
     call.leave64(v1, tmb::decomp::lifted::ldr(call, call.reg(a1), call.reg64(v1)));
-    call.leave(a2, call.read<uint32_t>(call.reg(a1) + 8));
+    call.leave(a2, as<AnimHandle>(call.reg(a1))->indexWord);
     tmb::decomp::lifted::sdl(call, (call.sp() + offsetof(SmasherSoundPlaySmasherOpeningFrame, handleSdlEnd)), call.reg64(v1));
     tmb::decomp::lifted::sdr(call, call.sp(), call.reg64(v1));
     call.leave(a0, call.sp() + offsetof(SmasherSoundPlaySmasherOpeningFrame, pointX));
@@ -21773,7 +21784,8 @@ checkLevel3:
     call.leave(a0, call.reg(a0) + call.reg(v0));
     // type: a0 TheGame 0x162ee0
     call.leave(v1, fieldAt<&Prison::islandNode>(call.reg(a0)));
-    f[0] = call.read<uint32_t>(call.reg(v1) + 0x14);
+    // type: v1 hiertranslate
+    f[0] = std::bit_cast<uint32_t>(as<hiertranslate>(call.reg(v1))->y);
     bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
     call.leave(v0, 6);
     if (!bozo::fcond(ctx))
@@ -35831,7 +35843,8 @@ over0x1c0:
 kind20:
     call.leave(v0, 0xffff0000);
     call.leave64(v0, call.reg64(v0) | 0xffffull);
-    call.write<uint32_t>(call.reg(a1), call.reg(v0));
+    // type: a1 SoundHandleSlot
+    as<SoundHandleSlot>(call.reg(a1))->handle = call.reg(v0);
     if (call.reg64(a2) != 0)
         goto kind20Range1;
     call.leave(v0, 0x480000);
@@ -35892,7 +35905,8 @@ kind20Range2:
 kinda0:
     call.leave(v0, 0xffff0000);
     call.leave64(v0, call.reg64(v0) | 0xffffull);
-    call.write<uint32_t>(call.reg(a1), call.reg(v0));
+    // type: a1 SoundHandleSlot
+    as<SoundHandleSlot>(call.reg(a1))->handle = call.reg(v0);
     if (call.reg64(a2) != 0)
         goto kinda0Range1;
     call.leave(v0, 0x480000);
@@ -35953,7 +35967,8 @@ kinda0Range2:
 kind120:
     call.leave(v0, 0xffff0000);
     call.leave64(v0, call.reg64(v0) | 0xffffull);
-    call.write<uint32_t>(call.reg(a1), call.reg(v0));
+    // type: a1 SoundHandleSlot
+    as<SoundHandleSlot>(call.reg(a1))->handle = call.reg(v0);
     if (call.reg64(a2) != 0)
         goto kind120Range1;
     call.leave(v0, 0x480000);
@@ -36014,7 +36029,8 @@ kind120Range2:
 kind140:
     call.leave(v0, 0xffff0000);
     call.leave64(v0, call.reg64(v0) | 0xffffull);
-    call.write<uint32_t>(call.reg(a1), call.reg(v0));
+    // type: a1 SoundHandleSlot
+    as<SoundHandleSlot>(call.reg(a1))->handle = call.reg(v0);
     if (call.reg64(a2) != 0)
         goto kind140Range1;
     call.leave(v0, 0x480000);
@@ -36075,7 +36091,8 @@ kind140Range2:
 kinde0:
     call.leave(v0, 0xffff0000);
     call.leave64(v0, call.reg64(v0) | 0xffffull);
-    call.write<uint32_t>(call.reg(a1), call.reg(v0));
+    // type: a1 SoundHandleSlot
+    as<SoundHandleSlot>(call.reg(a1))->handle = call.reg(v0);
     if (call.reg64(a2) != 0)
         goto kinde0Range1;
     call.leave(v0, 0x480000);
@@ -36136,7 +36153,8 @@ kinde0Range2:
 kind1a0:
     call.leave(v0, 0xffff0000);
     call.leave64(v0, call.reg64(v0) | 0xffffull);
-    call.write<uint32_t>(call.reg(a1), call.reg(v0));
+    // type: a1 SoundHandleSlot
+    as<SoundHandleSlot>(call.reg(a1))->handle = call.reg(v0);
     if (call.reg64(a2) != 0)
         goto kind1a0Range1;
     call.leave(v0, 0x480000);
@@ -36197,7 +36215,8 @@ kind1a0Range2:
 kind80:
     call.leave(v0, 0xffff0000);
     call.leave64(v0, call.reg64(v0) | 0xffffull);
-    call.write<uint32_t>(call.reg(a1), call.reg(v0));
+    // type: a1 SoundHandleSlot
+    as<SoundHandleSlot>(call.reg(a1))->handle = call.reg(v0);
     if (call.reg64(a2) != 0)
         goto kind80Range1;
     call.leave(v0, 0x480000);
@@ -36258,7 +36277,8 @@ kind80Range2:
 kind60:
     call.leave(v0, 0xffff0000);
     call.leave64(v0, call.reg64(v0) | 0xffffull);
-    call.write<uint32_t>(call.reg(a1), call.reg(v0));
+    // type: a1 SoundHandleSlot
+    as<SoundHandleSlot>(call.reg(a1))->handle = call.reg(v0);
     if (call.reg64(a2) != 0)
         goto kind60Range1;
     call.leave(v0, 0x480000);
@@ -36319,7 +36339,8 @@ kind60Range2:
 kindc0:
     call.leave(v0, 0xffff0000);
     call.leave64(v0, call.reg64(v0) | 0xffffull);
-    call.write<uint32_t>(call.reg(a1), call.reg(v0));
+    // type: a1 SoundHandleSlot
+    as<SoundHandleSlot>(call.reg(a1))->handle = call.reg(v0);
     if (call.reg64(a2) != 0)
         goto kindc0Range1;
     call.leave(v0, 0x480000);
@@ -36380,7 +36401,8 @@ kindc0Range2:
 kind40:
     call.leave(v0, 0xffff0000);
     call.leave64(v0, call.reg64(v0) | 0xffffull);
-    call.write<uint32_t>(call.reg(a1), call.reg(v0));
+    // type: a1 SoundHandleSlot
+    as<SoundHandleSlot>(call.reg(a1))->handle = call.reg(v0);
     if (call.reg64(a2) != 0)
         goto kind40Range1;
     call.leave(v0, 0x480000);
@@ -36441,7 +36463,8 @@ kind40Range2:
 kind100:
     call.leave(v0, 0xffff0000);
     call.leave64(v0, call.reg64(v0) | 0xffffull);
-    call.write<uint32_t>(call.reg(a1), call.reg(v0));
+    // type: a1 SoundHandleSlot
+    as<SoundHandleSlot>(call.reg(a1))->handle = call.reg(v0);
     if (call.reg64(a2) != 0)
         goto kind100Range1;
     call.leave(v0, 0x480000);
@@ -36502,7 +36525,8 @@ kind100Range2:
 kind180:
     call.leave(v0, 0xffff0000);
     call.leave64(v0, call.reg64(v0) | 0xffffull);
-    call.write<uint32_t>(call.reg(a1), call.reg(v0));
+    // type: a1 SoundHandleSlot
+    as<SoundHandleSlot>(call.reg(a1))->handle = call.reg(v0);
     if (call.reg64(a2) != 0)
         goto kind180Range1;
     call.leave(v0, 0x480000);
@@ -36563,7 +36587,8 @@ kind180Range2:
 kind1c0:
     call.leave(v0, 0xffff0000);
     call.leave64(v0, call.reg64(v0) | 0xffffull);
-    call.write<uint32_t>(call.reg(a1), call.reg(v0));
+    // type: a1 SoundHandleSlot
+    as<SoundHandleSlot>(call.reg(a1))->handle = call.reg(v0);
     if (call.reg64(a2) != 0)
         goto kind1c0Range1;
     call.leave(v0, 0x480000);
@@ -36624,7 +36649,8 @@ kind1c0Range2:
 kind160:
     call.leave(v0, 0xffff0000);
     call.leave64(v0, call.reg64(v0) | 0xffffull);
-    call.write<uint32_t>(call.reg(a1), call.reg(v0));
+    // type: a1 SoundHandleSlot
+    as<SoundHandleSlot>(call.reg(a1))->handle = call.reg(v0);
     if (call.reg64(a2) != 0)
         goto kind160Range1;
     call.leave(v0, 0x480000);
@@ -36685,7 +36711,8 @@ kind160Range2:
 kind1e0:
     call.leave(v0, 0xffff0000);
     call.leave64(v0, call.reg64(v0) | 0xffffull);
-    call.write<uint32_t>(call.reg(a1), call.reg(v0));
+    // type: a1 SoundHandleSlot
+    as<SoundHandleSlot>(call.reg(a1))->handle = call.reg(v0);
     if (call.reg64(a2) != 0)
         goto kind1e0Range1;
     call.leave(v0, 0x480000);

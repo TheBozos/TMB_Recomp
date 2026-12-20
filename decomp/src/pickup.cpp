@@ -19,6 +19,7 @@ using tmb::decomp::records::Vehicle;
 using tmb::decomp::sdata;
 #include "tmb/decomp/ps2float.h"
 #include "tmb/decomp/routine.h"
+#include "records/GameBss.h"
 #include "frames/pickup.h"
 #include "records/UnlockLevelPair.h"
 #include "records/PickupSlot.h"
@@ -32,6 +33,7 @@ using tmb::decomp::sdata;
 namespace sym = tmb::decomp::symbols;
 namespace ps2 = tmb::decomp::ps2;
 using tmb::decomp::Call;
+using tmb::decomp::records::GameBss;
 using tmb::decomp::fieldAt;
 using namespace tmb::decomp::frames;
 using tmb::decomp::records::UnlockLevelPair;
@@ -247,7 +249,7 @@ shift:
     call.leave(a1, call.reg(a3) + 0x44);
     call.leave(a0, call.reg(t2) + call.reg(t0) + call.reg(a3));
     call.leave(v0, call.reg(t2) + call.reg(t0) + call.reg(a1));
-    call.leave(a2, element<&TheGame::pickups>(call.reg(v0) - 0x2114).byTypeCount[0]);
+    call.leave(a2, element<&Pickups::byTypeList>(call.reg(v0)));
     call.leave(v1, call.reg(t5) + call.reg(t0));
     call.leave(t1, call.reg(t1) + 1);
     call.write<uint32_t>(call.reg(a0), call.reg(a2));
@@ -313,6 +315,7 @@ TMB_ROUTINE(0x155a68, "ChangePickupType__7Pickupsii", calls, none)
         [[fallthrough]];
     case kRemoved:
     {
+        // type: s0 Pickups
         const uint32_t self = call.reg(s0), type = call.reg(s2);
         call.leave(v0, 0xc);
         call.leave(v1, self + (type << 2));
@@ -3001,8 +3004,10 @@ applyMultiplier:
     f[2] = f[0];
     call.leave(t1, call.reg(v0) - 0x1f18);
     // tweakMaxRegenCount;
+    // type: t1 GameBss 0x20e8
     call.leave(v1, call.reg(v1) - 0x1f60);
     // tweakMinRegenCount;
+    // type: v1 GameBss 0x20a0
     call.move(t0, s7);
     call.move(a0, s6);
     call.leave(a1, call.reg(a1) - 0x3860);
@@ -3029,9 +3034,9 @@ tweakCopy:
     f[0] = bozo::fmul(ctx, f[0], f[2]);
     f[1] = bozo::fmul(ctx, f[1], f[2]);
     f[3] = bozo::ps2f::toInt(f[0]);
-    call.write<uint32_t>(call.reg(v1), f[3]);
+    element<&GameBss::tweakMinRegenCount>(call.reg(v1)) = f[3];
     f[0] = bozo::ps2f::toInt(f[1]);
-    call.write<uint32_t>(call.reg(t1), f[0]);
+    element<&GameBss::tweakMaxRegenCount>(call.reg(t1)) = f[0];
     call.leave(v1, call.reg(v1) + 4);
     call.leave(t1, call.reg(t1) + 4);
     if (static_cast<int64_t>(call.reg64(a3)) >= 0)
@@ -3359,18 +3364,20 @@ TMB_ROUTINE(0x155ad8, "LoadRegenTimes__7Pickups", calls, none)
     call.leave(a0, call.reg(a3) + 0x21e4);
     call.leave(t0, call.reg(v0) - 0x1f18);
     // tweakMaxRegenCount;
+    // type: t0 GameBss 0x20e8
     call.leave(v1, call.reg(v1) - 0x1f60);
     // tweakMinRegenCount;
+    // type: v1 GameBss 0x20a0
     call.leave(t1, 0x3c);
     call.leave(a3, 0x10);
 unchanged:
-    call.leave(v0, call.read<uint32_t>(call.reg(v1)));
+    call.leave(v0, element<&GameBss::tweakMinRegenCount>(call.reg(v1)));
     call.leave(a3, call.reg(a3) - 0x1);
     call.leave(v1, call.reg(v1) + 4);
     call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(v0), call.reg(t1)));
     element<&Pickups::regenMin>(call.reg(a2)) = call.reg(v0);
     call.leave(a2, call.reg(a2) + 4);
-    call.leave(v0, call.read<uint32_t>(call.reg(t0)));
+    call.leave(v0, element<&GameBss::tweakMaxRegenCount>(call.reg(t0)));
     call.leave(t0, call.reg(t0) + 4);
     call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(v0), call.reg(t1)));
     element<&Pickups::regenMax>(call.reg(a0)) = call.reg(v0);
@@ -3391,6 +3398,7 @@ rescale:
     call.leave(a0, 0x250000);
     call.leave(t3, call.reg(v0) - 0x1f18);
     // tweakMaxRegenCount;
+    // type: t3 GameBss 0x20e8
     f[0] = bozo::fmul(ctx, f[3], f[0]);
     call.leave(t1, call.reg(a0) - 0x3818);
     // type: t1 GameData 0x17ae8
@@ -3404,6 +3412,7 @@ rescale:
     call.leave(a0, call.reg(a3) + 0x21e4);
     call.leave(v1, call.reg(v1) - 0x1f60);
     // tweakMinRegenCount;
+    // type: v1 GameBss 0x20a0
     call.leave(a1, call.reg(a1) - 0x3860);
     // type: a1 GameData 0x17aa0
     // MIN_REGEN_COUNT;
@@ -3428,9 +3437,9 @@ scaled:
     f[0] = bozo::fmul(ctx, f[0], f[2]);
     f[1] = bozo::fmul(ctx, f[1], f[2]);
     f[4] = bozo::ps2f::toInt(f[0]);
-    call.write<uint32_t>(call.reg(v1), f[4]);
+    element<&GameBss::tweakMinRegenCount>(call.reg(v1)) = f[4];
     f[0] = bozo::ps2f::toInt(f[1]);
-    call.write<uint32_t>(call.reg(t3), f[0]);
+    element<&GameBss::tweakMaxRegenCount>(call.reg(t3)) = f[0];
     call.leave(v1, call.reg(v1) + 4);
     element<&Pickups::regenNext>(call.reg(a2)) = 0;
     call.leave(t3, call.reg(t3) + 4);

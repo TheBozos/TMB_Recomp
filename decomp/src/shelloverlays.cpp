@@ -1522,7 +1522,8 @@ TMB_ROUTINE(0x165f88, "chooseNextLevel__Fv", calls, none)
     constexpr uint32_t kTexts = 0x4e8750;
     // The level an entry names, its screen name (a3).
     const auto name = [&](uint32_t entry) {
-        call.leave(a3, (call.read<uint32_t>(entry) << 5) + call.reg(s2));
+        // type: entry IntCell
+        call.leave(a3, (as<IntCell>(entry)->value << 5) + call.reg(s2));
     };
     switch (call.from)
     {

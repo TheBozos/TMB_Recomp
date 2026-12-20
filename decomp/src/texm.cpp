@@ -26,6 +26,7 @@ using tmb::decomp::records::texfile;
 #include <bit>
 using tmb::decomp::sdata;
 #include "tmb/decomp/routine.h"
+#include "records/UShortCell.h"
 #include "records/PtrCell.h"
 #include "frames/texm.h"
 #include "records/QwData.h"
@@ -34,6 +35,7 @@ using tmb::decomp::sdata;
 
 namespace sym = tmb::decomp::symbols;
 using tmb::decomp::Call;
+using tmb::decomp::records::UShortCell;
 using tmb::decomp::records::PtrCell;
 using tmb::decomp::element;
 using namespace tmb::decomp::frames;
@@ -174,12 +176,13 @@ TMB_ROUTINE(0x1f9e80, "texmAlreadyGotBin__FP8_texbinsUiPUs", calls, v0)
     default:
         return;
     }
+    // type: a2 UShortCell
     for (;;)
     {
         call.leave(v0, call.read<uint32_t>(call.reg(a0)));
         if (call.reg64(v0) == call.reg64(a1))
         {
-            call.write<uint16_t>(call.arg(2), static_cast<uint16_t>(call.reg(v1)));
+            as<UShortCell>(call.arg(2))->value = static_cast<uint16_t>(call.reg(v1));
             call.leave(v0, 1);
             return;
         }
@@ -221,6 +224,7 @@ TMB_ROUTINE(0x1f9eb8, "texmFindNextLargestTexSize__FP8_texbinsUiPUs", calls, v0)
     default:
         return;
     }
+    // type: a2 UShortCell
     for (;;)
     {
         call.leave(v1, element<&GameData::texAllBins>(call.reg(a0)));
@@ -229,7 +233,7 @@ TMB_ROUTINE(0x1f9eb8, "texmFindNextLargestTexSize__FP8_texbinsUiPUs", calls, v0)
         call.leave(v0, larger);
         if (under && larger)
         {
-            call.write<uint16_t>(call.reg(a2), static_cast<uint16_t>(call.reg(a1)));
+            as<UShortCell>(call.reg(a2))->value = static_cast<uint16_t>(call.reg(a1));
             call.move(a3, v1);
         }
         call.leave(a1, call.reg(a1) + 1);
@@ -2161,7 +2165,8 @@ afterTexmAlreadyGotBin:
         goto newSize;
     call.leave(v1, as<TexmAllocateBinSpaceFrame>(call.sp())->foundBin);
     call.leave(v0, call.reg(s4) + call.reg(s1));
-    call.leave(a1, call.read<uint32_t>(call.reg(v0)));
+    // type: v0 TexFileEntry 0x8
+    call.leave(a1, as<TexFileEntry>(call.reg(v0) - 0x8)->bytes);
     call.leave(v1, call.reg(v1) << 3);
     call.leave(a0, call.sp() + call.reg(v1));
     call.leave(v0, call.read<uint32_t>(call.reg(a0)));
@@ -2301,7 +2306,7 @@ shareStart:
     call.move(s0, s6);
     call.move(s2, sp);
 shareBins:
-    call.leave(v0, element<&GameData::texAllBins>(call.reg(s2)));
+    call.leave(v0, call.read<uint32_t>(call.reg(s2)));
     call.leave(v1, call.reg(v0) >> 1);
     if (static_cast<int64_t>(call.reg64(v0)) < 0)
         goto countHigh;

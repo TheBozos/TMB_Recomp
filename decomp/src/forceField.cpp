@@ -339,7 +339,7 @@ shield:
     sdata->bossShieldModelSwitch = call.reg(v0);
     if (call.reg64(v0) == 0)
         goto noShield;
-    call.leave(v0, as<hierswitch>(call.reg(v0))->child);
+    call.leave(v0, as<hierswitch>(call.reg(v0))->children[0]);
     // type: v0 hierscale
     as<hierscale>(call.reg(v0))->offsetZ = std::bit_cast<float>(static_cast<uint32_t>(f[23]));
     as<hierscale>(call.reg(v0))->offsetY = std::bit_cast<float>(static_cast<uint32_t>(f[24]));
@@ -705,7 +705,7 @@ afterRandState:
     call.leave(v1, call.reg(v1) << 2);
     call.leave(v0, call.reg(v0) + 0x5210); // the state table at 0x4e5210 (states 2..7)
     call.leave(v1, call.reg(v1) + call.reg(v0));
-    call.leave(a0, call.read<uint32_t>(call.reg(v1)));
+    call.leave(a0, element<&GameConst::forceFieldUpdateJumps>(call.reg(v1)));
     {
         const uint32_t target = call.reg(a0);
         switch (target)

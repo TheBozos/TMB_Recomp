@@ -17,6 +17,7 @@ using tmb::decomp::records::Helicopter;
 #include "smalldata.h"
 using tmb::decomp::sdata;
 #include "tmb/decomp/routine.h"
+#include "records/Helicopters.h"
 #include "records/GameConst.h"
 #include "records/PickupSlot.h"
 #include "records/FVector.h"
@@ -29,6 +30,7 @@ using tmb::decomp::sdata;
 
 namespace sym = tmb::decomp::symbols;
 using tmb::decomp::Call;
+using tmb::decomp::records::Helicopters;
 using tmb::decomp::records::GameConst;
 using tmb::decomp::fieldAt;
 using tmb::decomp::records::PickupSlot;
@@ -293,7 +295,8 @@ TMB_ROUTINE(0x138eb8, "GetClosestPlayer__10Helicopter", calls, none)
     uint32_t *f = ctx->fu;
     const auto more = [&] { return static_cast<int64_t>(call.reg64(s2)) < static_cast<int64_t>(call.reg64(s3)); };
     const auto measure = [&](uint32_t site) {
-        call.leave(a0, call.read<uint32_t>(call.reg(s1) + 0xa8) + 0x10);
+        // type: s1 Helicopter
+        call.leave(a0, as<Helicopter>(call.reg(s1))->model + 0x10);
         call.leave(a1, call.reg(s0) + 0x1d0);
         return call.callGuest(8, kManhatDist, site);
     };
@@ -414,7 +417,7 @@ TMB_ROUTINE(0x138178, "AddHeliEpNode__11HelicoptersP9_hierhead", calls, none)
         const uint32_t count = call.reg(v0);
         call.leave(v1, self + (count << 2));
         call.leave(v0, count + 1);
-        fieldAt<&TheGame::heliCount>(self + 0x930) = count + 1;
+        fieldAt<&Helicopters::count>(self + 0x930) = count + 1;
         call.write<uint32_t>(call.reg(v1) + 0x620, call.reg(a1));
     };
     switch (call.from)
@@ -453,7 +456,7 @@ TMB_ROUTINE(0x138178, "AddHeliEpNode__11HelicoptersP9_hierhead", calls, none)
         {
             const uint32_t self = call.reg(a0);
             // type: self TheGame 0x1a9c20
-            call.leave(v0, self + ((fieldAt<&TheGame::heliCount>(self + 0x930) - 1) << 8));
+            call.leave(v0, self + ((fieldAt<&Helicopters::count>(self + 0x930) - 1) << 8));
             as<Helicopter>(call.reg(v0) + 0x630)->cableSwitchNode = call.reg(a1);
             return;
         }
@@ -462,7 +465,7 @@ TMB_ROUTINE(0x138178, "AddHeliEpNode__11HelicoptersP9_hierhead", calls, none)
         call.leave(a3, game);
         if (type == 0x9c7c0000u)
         {
-            call.leave(v0, fieldAt<&TheGame::heliCount>(call.reg(a0) + 0x930));
+            call.leave(v0, fieldAt<&Helicopters::count>(call.reg(a0) + 0x930));
             return append();
         }
         call.leave(v1, 5);
@@ -472,7 +475,7 @@ TMB_ROUTINE(0x138178, "AddHeliEpNode__11HelicoptersP9_hierhead", calls, none)
         call.leave(v0, 0x11);
         if (mode != 5 && mode != 0x11)
         {
-            call.leave(v0, fieldAt<&TheGame::heliCount>(call.reg(a0) + 0x930));
+            call.leave(v0, fieldAt<&Helicopters::count>(call.reg(a0) + 0x930));
             return append();
         }
         call.leave(v0, game + 0x1a8000);
@@ -480,16 +483,17 @@ TMB_ROUTINE(0x138178, "AddHeliEpNode__11HelicoptersP9_hierhead", calls, none)
         if (call.reg64(v1) != 0)
         {
             // type: a0 TheGame 0x1a9c20
-            call.leave(v0, fieldAt<&TheGame::heliCount>(call.reg(a0) + 0x930));
+            call.leave(v0, fieldAt<&Helicopters::count>(call.reg(a0) + 0x930));
             return append();
         }
         return toEnvHeli(a3);
     }
 front:
+    // type: v1 Helicopter 0xe0
     // node +0x1c into +0x710 of each helicopter, a0 counting down.
     call.leave(v0, call.read<uint32_t>(call.reg(a1) + 0x1c));
     call.leave(a0, call.reg(a0) - 1);
-    call.write<uint32_t>(call.reg(v1), call.reg(v0));
+    as<Helicopter>(call.reg(v1) - 0xe0)->debrisNode = call.reg(v0);
     call.leave(v1, call.reg(v1) + 0x100);
     if (static_cast<int64_t>(call.reg64(a0)) >= 0)
     {
@@ -1450,7 +1454,7 @@ TMB_ROUTINE(0x137d78, "InitHelisBefore__11Helicopters", calls, none)
         as<HelicoptersInitHelisBeforeFrame>(sp)->savedF21 = f[21];
         as<HelicoptersInitHelisBeforeFrame>(sp)->savedF20 = f[20];
         call.open64(0, {{ra, 0x90}});
-        call.write<uint32_t>(self, 1);
+        as<Helicopters>(self)->active = 1;
         f[20] = 0;
         f[23] = k40;
         f[22] = k50;
@@ -1531,8 +1535,9 @@ nextByte:
     // the bytes this +4 + i and this +7 + 4i cleared, i < 3.
     for (;;)
     {
+        // type: a0 Helicopters 0x4
         call.leave(v0, call.reg(a0) + call.reg(s1));
-        call.write<uint8_t>(call.reg(v0), 0);
+        element<&Helicopters::kindLives>(call.reg(v0)) = 0;
         call.leave(s1, call.reg(s1) + 1);
         call.write<uint8_t>(call.reg(v1), 0);
         const bool more = static_cast<int64_t>(call.reg64(s1)) < 3;
@@ -1545,8 +1550,8 @@ nextByte:
     }
     const uint32_t self = call.reg(s3);
     // type: self TheGame 0x1a9c20
-    fieldAt<&TheGame::heliPointCount>(self + 0x13) = 0;
-    fieldAt<&TheGame::heliCount>(self + 0x930) = 0;
+    fieldAt<&Helicopters::pointCount>(self + 0x13) = 0;
+    fieldAt<&Helicopters::count>(self + 0x930) = 0;
     call.close64(0, {{ra, 0x90}, {fp, 0x80}, {s7, 0x70}, {s6, 0x60}, {s5, 0x50}, {s4, 0x40}, {s3, 0x30}, {s2, 0x20},
                      {s1, 0x10}, {s0, 0}});
     const uint32_t sp = call.sp();
@@ -1623,7 +1628,7 @@ TMB_ROUTINE(0x137f40, "InitHelisAfter__11Helicopters", calls, none)
         call.open64(0, {{s1, 0x10}});
         call.move(s2, a0);
         call.open64(0, {{ra, 0x60}, {s5, 0x50}, {s4, 0x40}, {s0, 0}});
-        call.leave(v1, fieldAt<&TheGame::heliCount>(call.reg(s2) + 0x930));
+        call.leave(v1, fieldAt<&Helicopters::count>(call.reg(s2) + 0x930));
         call.leave(s1, call.reg(s2) + 0x630);
         if (static_cast<int64_t>(call.reg64(v1)) <= 0)
             goto pickups;
@@ -1730,7 +1735,7 @@ regened:
     if (call.callGuest(8, kInitSound, kSounded))
         return;
 sounded:
-    call.leave(v1, fieldAt<&TheGame::heliCount>(call.reg(s2) + 0x930));
+    call.leave(v1, fieldAt<&Helicopters::count>(call.reg(s2) + 0x930));
     call.leave(s3, call.reg(s3) + 1);
 step:
     {

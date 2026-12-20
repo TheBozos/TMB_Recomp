@@ -4300,6 +4300,7 @@ TMB_ROUTINE(0x15ebc0, "RandomlySelectAI__5Shelliii", calls, none)
     call.open64(0xb0, {{s3, 0x70}, {s4, 0x80}, {s1, 0x50}, {ra, 0xa0}, {s5, 0x90}, {s2, 0x60}, {s0, 0x40}});
     call.leave(v0, 0x4e0000);
     call.move(t3, a0);
+    // type: t3 ShellInfo
     call.move(s3, a2);
     call.leave(s4, 0);
     call.leave(t0, call.reg(v0) + 0x7ae0);

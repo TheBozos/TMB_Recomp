@@ -455,7 +455,7 @@ TMB_ROUTINE(0x1f02b8, "terrainGetQuickHAT__FP8_fvector", calls, f0)
             return leaveFrame();
         }
         const uint32_t p = call.reg(s0);
-        const uint64_t zw = call.read<uint64_t>(p + 8), xy = call.read<uint64_t>(p);
+        const uint64_t zw = call.read<uint64_t>(p + 8), xy = as<FVector>(p)->xy;
         call.leave(t0, sp + offsetof(TerrainGetQuickHATFrame, lowerXY));
         call.move(a0, t0);
         as<TerrainGetQuickHATFrame>(sp)->lowerZW = zw;
@@ -3895,7 +3895,7 @@ TMB_ROUTINE(0x1efb98, "terrainGetHAT2__FP8_fvectorfP9_hdResultP14ColorUnionType"
             call.leave(s5, call.sp() + offsetof(TerrainGetHAT2Frame, upperXY));
             call.leave(s4, call.sp() + offsetof(TerrainGetHAT2Frame, gridLowerX));
             call.leave(s3, call.sp() + offsetof(TerrainGetHAT2Frame, gridUpperX));
-            call.leave64(a0, call.read<uint64_t>(call.reg(s2)));
+            call.leave64(a0, as<FVector>(call.reg(s2))->xy);
             from = kNodeLoop;
         }
     }
@@ -3905,7 +3905,7 @@ TMB_ROUTINE(0x1efb98, "terrainGetHAT2__FP8_fvectorfP9_hdResultP14ColorUnionType"
         if (from == kNodeLoop)
         {
             call.leave(v1, 0x60);
-            call.leave64(v0, call.read<uint64_t>(call.reg(s2) + 8));
+            call.leave64(v0, as<FVector>(call.reg(s2))->zw);
             call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(s1), 0x60));
             as<TerrainGetHAT2Frame>(s)->lowerXY = call.reg64(a0);
             call.leave(a3, sym::limits);
@@ -3916,7 +3916,7 @@ TMB_ROUTINE(0x1efb98, "terrainGetHAT2__FP8_fvectorfP9_hdResultP14ColorUnionType"
             f[1] = as<TerrainGetHAT2Frame>(s)->upperZ;
             call.leave(v1, call.reg(v1) + sym::limits);
             // type: v1 TerrainNodeLimits
-            call.leave64(v0, call.read<uint64_t>(call.reg(s5) + 8));
+            call.leave64(v0, as<FVector>(call.reg(s5))->zw);
             f[2] = call.read<uint32_t>(kReach);
             as<TerrainGetHAT2Frame>(s)->lowerZW = call.reg64(v0);
             f[1] = bozo::fadd(ctx, f[1], f[2]);
@@ -4008,7 +4008,7 @@ TMB_ROUTINE(0x1efb98, "terrainGetHAT2__FP8_fvectorfP9_hdResultP14ColorUnionType"
             from = kNodeLoop - 1;
             break;
         }
-        call.leave64(a0, call.read<uint64_t>(call.reg(s2)));
+        call.leave64(a0, as<FVector>(call.reg(s2))->xy);
         if (call.checkpoint(32, kNodeLoop))
             return;
         from = kNodeLoop;
@@ -7496,15 +7496,16 @@ missBoxDrawn:
     call.leave(v0, sdata->terrainDrawIntersects);
 drawIntersects:
     call.leave(a2, as<TerrainTestCellFrame>(call.sp())->to);
+    // type: a2 FVector
     if (call.reg64(v0) == 0)
         goto outlineDrawn;
     call.leave(t0, call.sp() + offsetof(TerrainTestCellFrame, outlineEndXY));
     call.leave(at, 0x43fa0000); // 500.0f
     f[2] = call.reg(at);
     call.move(a1, t0);
-    call.leave64(v0, call.read<uint64_t>(call.reg(a2) + 8));
+    call.leave64(v0, as<FVector>(call.reg(a2))->zw);
     call.move(a3, s4);
-    call.leave64(v1, call.read<uint64_t>(call.reg(a2)));
+    call.leave64(v1, as<FVector>(call.reg(a2))->xy);
     call.leave(a0, call.sp() + offsetof(TerrainTestCellFrame, outlineStartXY));
     as<TerrainTestCellFrame>(call.sp())->outlineEndZW = call.reg64(v0);
     call.leave(a2, 0x4d0000);
@@ -7513,7 +7514,7 @@ drawIntersects:
     // colorMAGENTA;
     as<TerrainTestCellFrame>(call.sp())->outlineEndXY = call.reg64(v1);
     f[1] = as<TerrainTestCellFrame>(call.sp())->boxMaxZ;
-    call.leave64(v0, call.read<uint64_t>(call.reg(t0) + 8));
+    call.leave64(v0, as<FVector>(call.reg(t0))->zw);
     f[1] = bozo::fsub(ctx, f[1], f[2]);
     as<TerrainTestCellFrame>(call.sp())->outlineStartZW = call.reg64(v0);
     f[0] = as<TerrainTestCellFrame>(call.sp())->boxMinZ;
@@ -8660,15 +8661,16 @@ pastEnd:
     call.leave(v0, sdata->terrainDrawEndLines);
 drawEnds:
     call.leave(a0, as<TerrainRayTestFrame>(call.sp())->to);
+    // type: a0 FVector
     if (call.reg64(v0) == 0)
         goto endDrawn;
     call.leave(a2, 0x4d0000);
     call.leave(a1, as<TerrainRayTestFrame>(call.sp())->pointPtr);
     call.leave(a3, 0x4d0000);
-    call.leave64(v1, call.read<uint64_t>(call.reg(a0)));
+    call.leave64(v1, as<FVector>(call.reg(a0))->xy);
     call.leave(a2, call.reg(a2) - 0x5cb0);
     // colorCYAN;
-    call.leave64(v0, call.read<uint64_t>(call.reg(a0) + 8));
+    call.leave64(v0, as<FVector>(call.reg(a0))->zw);
     call.leave(a3, call.reg(a3) - 0x5cd0);
     // colorGREEN;
     as<TerrainRayTestFrame>(call.sp())->markerStartXY = call.reg64(v1);
@@ -8677,7 +8679,7 @@ drawEnds:
     call.move(v1, a1);
     call.leave(at, 0x41a00000); // 20.0f
     f[2] = call.reg(at);
-    call.leave64(v0, call.read<uint64_t>(call.reg(v1) + 8));
+    call.leave64(v0, as<FVector>(call.reg(v1))->zw);
     f[1] = as<TerrainRayTestFrame>(call.sp())->markerEndZ;
     as<TerrainRayTestFrame>(call.sp())->markerStartZW = call.reg64(v0);
     f[1] = bozo::fsub(ctx, f[1], f[2]);
@@ -10125,17 +10127,17 @@ drawEnd:
     call.leave(at, 0x41a00000); // 20.0f
     f[2] = call.reg(at);
     call.leave(a2, 0x4d0000);
-    call.leave64(v0, call.read<uint64_t>(call.reg(a0) + 8));
+    call.leave64(v0, as<FVector>(call.reg(a0))->zw);
     call.leave(a2, call.reg(a2) - 0x5ca0);
     // colorMAGENTA;
-    call.leave64(v1, call.read<uint64_t>(call.reg(a0)));
+    call.leave64(v1, as<FVector>(call.reg(a0))->xy);
     call.leave(a1, call.sp() + offsetof(TerrainGetLOSFrame, markerEndXY));
     as<TerrainGetLOSFrame>(call.sp())->markerStartZW = call.reg64(v0);
     call.move(a0, a3);
     as<TerrainGetLOSFrame>(call.sp())->markerEndXY = call.reg64(v1);
     as<TerrainGetLOSFrame>(call.sp())->markerStartXY = call.reg64(v1);
     f[1] = as<TerrainGetLOSFrame>(call.sp())->markerStartZ;
-    call.leave64(v0, call.read<uint64_t>(call.reg(a3) + 8));
+    call.leave64(v0, as<FVector>(call.reg(a3))->zw);
     f[1] = bozo::fsub(ctx, f[1], f[2]);
     as<TerrainGetLOSFrame>(call.sp())->markerEndZW = call.reg64(v0);
     f[0] = as<TerrainGetLOSFrame>(call.sp())->markerEndZ;

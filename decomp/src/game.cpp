@@ -1743,7 +1743,7 @@ TMB_ROUTINE(0x134d58, "SavePlayerState__7TheGame", calls, none)
             call.write<uint32_t>(call.reg(a2) - 0x24, call.reg(v0));
             call.leave(v1, call.read<uint32_t>(call.reg(a0)));
             call.leave(a0, call.reg(a0) + 4);
-            call.write<uint32_t>(call.reg(a2), call.reg(v1));
+            as<SavedPlayerCodes>(call.reg(a2) - 0x2c)->weaponVariant[0] = call.reg(v1);
             const bool more = static_cast<int64_t>(call.reg64(a3)) >= 0;
             call.leave(a2, call.reg(a2) + 4);
             if (!more)
@@ -4105,6 +4105,7 @@ zoned:
     call.leave64(v0, call.reg64(v0) | 0x3fe0ull);
     call.move(s4, s0);
     call.leave(s0, call.reg(s3) + call.reg(v0));
+    // type: s0 TheGame 0x1b3fe0
     call.leave64(s2, call.reg64(s2) | 0x5290ull);
 player:
     call.leave(a1, call.read<uint32_t>(call.reg(s0) - 0x1730));
@@ -4113,7 +4114,7 @@ player:
     call.leave(a1, call.reg(a1) + 0x1d0);
     if (call.callGuest(8, kAttractGetGroupTestPointIsIn, kGrouped)) return;
 grouped:
-    call.write<uint32_t>(call.reg(s0), call.reg(v0));
+    element<&TheGame::playerCruiseGroup>(call.reg(s0)) = call.reg(v0);
     call.leave(v0, fieldAt<&TheGame::playerCount>(call.reg(s4) + 0x3db8));
     call.leave(v0, static_cast<int64_t>(call.reg64(s1)) < static_cast<int64_t>(call.reg64(v0)));
     call.leave(s0, call.reg(s0) + 4);
@@ -4294,13 +4295,14 @@ words:
     call.leave(a3, 0);
     call.leave(a2, 8);
     call.leave(a0, call.reg(v1) + 0x2238);
+    // type: a0 Vehicle 0x2238
 word:
     call.leave(v0, call.read<uint32_t>(call.reg(a1) - 0x24));
     call.leave(a2, call.reg(a2) - 0x1);
-    element<&TheGame::playerCruiseGroup>(call.reg(a0) + 0x8c) = call.reg(v0);
-    call.leave(v1, fieldAt<&TheGame::playerCount>(call.reg(a1)));
+    element<&Vehicle::weaponAmmo>(call.reg(a0) + 0x8c) = call.reg(v0);
+    call.leave(v1, element<&SavedPlayerCodes::weaponVariant>(call.reg(a1)));
     call.leave(a1, call.reg(a1) + 4);
-    call.write<uint32_t>(call.reg(a0), call.reg(v1));
+    element<&Vehicle::weaponVariant>(call.reg(a0)) = call.reg(v1);
     call.leave(a0, call.reg(a0) + 4);
     if (static_cast<int64_t>(call.reg64(a2)) >= 0)
     {
@@ -4321,8 +4323,9 @@ counts:
     call.leave(a2, 7);
     call.leave(v0, element<&TheGame::playerVehicles>(call.reg(v1)));
     call.leave(v1, call.reg(v0) + 0x22c8);
+    // type: v1 Vehicle 0x22c8
 count:
-    call.leave(v0, call.read<uint32_t>(call.reg(v1)));
+    call.leave(v0, element<&Vehicle::weaponAmmo>(call.reg(v1)));
     call.leave(a2, call.reg(a2) - 0x1);
     call.leave(v1, call.reg(v1) + 4);
     call.leave(a3, call.reg(a3) + call.reg(v0));
@@ -6064,11 +6067,12 @@ randomPicked:
     call.leave64(a0, call.reg64(a0) | 0x3fe0ull);
     call.leave(a1, 0x150000);
     call.leave(a0, call.reg(s4) + call.reg(a0));
+    // type: a0 TheGame 0x1b3fe0
     call.leave64(a1, call.reg64(a1) | 0xbbd8ull);
     call.leave(a0, call.reg(a0) + call.reg(s6));
     call.leave(a1, call.reg(s4) + call.reg(a1));
     // type: a1 AttractGroup 0x188
-    call.leave(v1, call.read<uint32_t>(call.reg(a0)));
+    call.leave(v1, element<&TheGame::playerCruiseGroup>(call.reg(a0)));
     call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(v1), call.reg(a2)));
     call.leave(v0, call.reg(v0) + call.reg(v1));
     call.leave(a1, call.reg(a1) + call.reg(v0));

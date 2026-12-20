@@ -30,6 +30,7 @@ using tmb::decomp::records::hierswitch;
 #include <bit>
 using tmb::decomp::sdata;
 #include "tmb/decomp/routine.h"
+#include "records/IntCell.h"
 #include "records/AnimChannelValue.h"
 #include "records/HierWorldCtx.h"
 #include "records/HierHeadRef.h"
@@ -50,6 +51,7 @@ using tmb::decomp::sdata;
 
 namespace sym = tmb::decomp::symbols;
 using tmb::decomp::Call;
+using tmb::decomp::records::IntCell;
 using tmb::decomp::records::AnimChannelValue;
 using tmb::decomp::records::HierWorldCtx;
 using tmb::decomp::records::HierHeadRef;
@@ -430,10 +432,11 @@ TMB_ROUTINE(0x1d4390, "hierKillLocator", calls, none)
             return;
     }
     const uint32_t word = call.reg(s1);
+    // type: word IntCell
     element<&GameData::fxToKill>(call.reg(s0)) = word;
     call.leave(v1, 0x3ffff);
-    call.leave(v0, (call.read<uint32_t>(word) & 0x3ffff) | (call.reg(s2) << 18));
-    call.write<uint32_t>(word, call.reg(v0));
+    call.leave(v0, (as<IntCell>(word)->value & 0x3ffff) | (call.reg(s2) << 18));
+    as<IntCell>(word)->value = call.reg(v0);
     call.close64(kFrame, {{ra, 0x30}, {s2, 0x20}, {s1, 0x10}, {s0, 0}});
 }
 TMB_RESUMES(0x1d4390, 0x1d43c4u);
@@ -463,10 +466,11 @@ TMB_ROUTINE(0x1d4428, "hierClearLocatorListForReplay__Fv", calls, none)
         if (call.reg64(v0) == 0 && call.reg64(a0) != call.reg64(a2))
         {
             const uint32_t word = call.reg(a0);
+            // type: word IntCell
             call.leave(v1, call.read<uint32_t>(word));
             call.leave(v0, ((call.reg(v1) >> 18) + 0x1d4c) << 18);
             call.leave(v1, (call.reg(v1) & call.reg(a3)) | call.reg(v0));
-            call.write<uint32_t>(word, call.reg(v1));
+            as<IntCell>(word)->value = call.reg(v1);
         }
         call.write<uint32_t>(call.reg(a1), call.reg(a2));
         call.leave(a1, call.reg(a1) + 4);
@@ -1355,6 +1359,7 @@ TMB_ROUTINE(0x1d3ec8, "hierAnimTransNode", calls, v0)
     {
     case 0:
         call.open64(0xa0, {{s2, 0x70}, {s1, 0x60}, {s0, 0x50}, {s3, 0x80}, {ra, 0x90}});
+        // type: a2 IntCell
         call.move(s2, a1);
         call.move(s1, a0);
         call.leave(v0, call.reg(s2) + 4);
@@ -1388,7 +1393,7 @@ TMB_ROUTINE(0x1d3ec8, "hierAnimTransNode", calls, v0)
         bozo::fcompare(ctx, bozo::ps2f::eq(f[1], f[0]));
         if (bozo::fcond(ctx) || call.reg64(s0) == 0)
         {
-            call.write<uint32_t>(call.reg(s3), 0);
+            as<IntCell>(call.reg(s3))->value = 0;
             call.leave(v0, 0);
             return close();
         }
@@ -1510,7 +1515,7 @@ add:
 made:
     call.leave(v1, 1);
     call.move(v0, s2);
-    call.write<uint32_t>(call.reg(s3), 1);
+    as<IntCell>(call.reg(s3))->value = 1;
     close();
 }
 TMB_RESUMES(0x1d3ec8, 0x1d3f04u, 0x1d4040u, 0x1d4070u, 0x1d4080u, 0x1d4098u, 0x1d40a4u, 0x1d40c4u, 0x1d40d4u, 0x1d40e4u);
@@ -3367,7 +3372,7 @@ switchNode:
     call.leave(v0, call.reg(v0) << 2);
     call.leave(v0, call.reg(s0) + call.reg(v0));
     // type: v0 hierswitch
-    call.leave(v1, as<hierswitch>(call.reg(v0))->child);
+    call.leave(v1, as<hierswitch>(call.reg(v0))->children[0]);
     as<HierTraverseFrame>(call.sp())->nextNode = call.reg(v1);
     if (call.checkpoint(32, kNextNode)) return;
     goto nextNode;

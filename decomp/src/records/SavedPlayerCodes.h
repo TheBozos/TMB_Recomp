@@ -22,7 +22,8 @@ namespace tmb::decomp::records
         int8_t megaGuns;                         // +0x6 the car's megaGunsCheat byte (+0x2234)
         uint8_t pad1[0x1];
         uint32_t ammo[9];                        // +0x8
-        uint8_t pad2[0x28];
+        uint32_t weaponVariant[9];               // +0x2c
+        uint8_t pad2[0x4];
     };
 #pragma pack(pop)
     static_assert(sizeof(SavedPlayerCodes) == 0x54);
@@ -33,4 +34,5 @@ namespace tmb::decomp::records
     static_assert(offsetof(SavedPlayerCodes, cheat48e) == 0x5);
     static_assert(offsetof(SavedPlayerCodes, megaGuns) == 0x6);
     static_assert(offsetof(SavedPlayerCodes, ammo) == 0x8);
+    static_assert(offsetof(SavedPlayerCodes, weaponVariant) == 0x2c);
 }

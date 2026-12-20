@@ -2,6 +2,7 @@
 // lifted ones: reads and writes by name, the registers the original leaves at the end).
 #include "symbols.h"
 #include "tmb/decomp/routine.h"
+#include "records/FloatCell.h"
 #include "records/MatrixDmaList.h"
 #include "records/AnimChannelArray.h"
 #include "records/animCharInstance.h"
@@ -16,6 +17,7 @@
 
 namespace sym = tmb::decomp::symbols;
 using tmb::decomp::Call;
+using tmb::decomp::records::FloatCell;
 using tmb::decomp::records::MatrixDmaList;
 using tmb::decomp::records::AnimChannelArray;
 using tmb::decomp::records::animCharInstance;
@@ -114,13 +116,14 @@ TMB_ROUTINE(0x1e9af0, "pktClipUVScroll__FPfT0", leaf, none)
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
     const uint32_t u = call.arg(0), v = call.arg(1);
+    // type: u FloatCell
     const auto constant = [&](uint32_t bits) {
         call.leave(at, bits);
         f[0] = bits;
     };
     // u
     constant(kHalf);
-    f[1] = call.read<uint32_t>(u);
+    f[1] = as<FloatCell>(u)->value;
     bozo::fcompare(ctx, bozo::ps2f::le(f[0], f[1]));
     bool wrap = true;
     if (bozo::fcond(ctx))
@@ -141,7 +144,7 @@ TMB_ROUTINE(0x1e9af0, "pktClipUVScroll__FPfT0", leaf, none)
             wrap = false;
     }
     if (wrap)
-        call.write<uint32_t>(u, f[0]);
+        as<FloatCell>(u)->value = f[0];
     // v
     f[1] = call.read<uint32_t>(v);
     constant(kHalf);

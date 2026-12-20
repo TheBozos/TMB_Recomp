@@ -18376,8 +18376,9 @@ done:
     call.leave(v1, 0xf);
     call.leave(v0, call.reg(v0) + 0x6918);
     call.leave(v0, call.reg(v0) + 0x3c);
+    // type: v0 GameData 0x251c54
 loopDoneStore:
-    call.write<uint32_t>(call.reg(v0), 0);
+    element<&GameData::chosenCars>(call.reg(v0)) = 0;
     call.leave(v1, call.reg(v1) - 0x1);
     call.leave(v0, call.reg(v0) - 0x4);
     if (static_cast<int64_t>(call.reg64(v1)) >= 0)
@@ -21732,6 +21733,7 @@ pickStep7:
     call.leave64(v0, call.reg64(v0) | 0x9db4ull);
     call.leave(a2, call.reg(a1) + 0x22c8);
     call.leave(a0, call.reg(t6) + call.reg(v0));
+    // type: a0 ShellInfo 0x19db4
     call.leave(a1, call.reg(v1) + 0x6960); // chosenAI
     // type: a1 GameData 0x251c60
     call.move(a3, s3);
@@ -21743,7 +21745,7 @@ loopPickStep2:
     call.leave(v0, call.reg(v0) << 2);
     call.leave(v0, call.reg(a2) + call.reg(v0));
     call.leave(v1, element<&ShellInfo::carSelectId>(call.reg(v0)));
-    call.write<uint32_t>(call.reg(a0), call.reg(v1));
+    element<&ShellInfo::aiCar>(call.reg(a0)) = call.reg(v1);
     call.leave(a0, call.reg(a0) + 4);
     if (call.reg64(a3) != 0)
     {
@@ -24739,6 +24741,7 @@ afterFontSetColor13:
     f[4] = bozo::ps2f::toInt(f[1]);
     call.leave(a1, f[4]);
     call.leave(s2, call.reg(s6) + 0x6b70); // uiVibrator
+    // type: s2 GameData 0x251e70
     f[1] = bozo::ps2f::toInt(f[2]);
     call.leave(a2, f[1]);
     call.leave(s7, 1);
@@ -24802,7 +24805,7 @@ afterFontSetCharSizesInSubPixels15:
     call.move(a2, s1);
     if (call.callGuest(8, kFontSetCursorAtSubPixel, kAfterFontSetCursorAtSubPixel18)) return;
 afterFontSetCursorAtSubPixel18:
-    call.leave(v0, call.read<uint32_t>(call.reg(s2)));
+    call.leave(v0, element<&GameData::uiVibrator>(call.reg(s2)));
     call.leave(v1, call.reg(s4) << 2);
     if (call.reg64(v0) != call.reg64(s7))
         goto controlsToFontSpritePrintCentered;
@@ -25255,6 +25258,7 @@ afterFontSetColor19:
     call.leave(a0, 0);
     f[0] = bozo::fmul(ctx, f[23], f[24]);
     call.leave(s6, call.reg(s6) + 0x6b70);
+    // type: s6 GameData 0x251e70
     f[2] = bozo::fmul(ctx, f[26], f[20]);
     f[24] = call.read<uint32_t>(0x4f951c); // 1.3f
     f[1] = bozo::fmul(ctx, f[1], f[20]);
@@ -25335,7 +25339,7 @@ afterFontSetCharSizesInSubPixels20:
     call.move(a2, s5);
     if (call.callGuest(8, kFontSetCursorAtSubPixel, kAfterFontSetCursorAtSubPixel23)) return;
 afterFontSetCursorAtSubPixel23:
-    call.leave(v0, call.read<uint32_t>(call.reg(s6)));
+    call.leave(v0, element<&GameData::uiVibrator>(call.reg(s6)));
     if (call.reg64(v0) != call.reg64(s7))
     {
         call.leave(a1, call.read<uint32_t>(call.reg(s0)));

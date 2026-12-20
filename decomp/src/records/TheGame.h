@@ -27,7 +27,7 @@
 #include "Freeway.h"
 #include "GasTank.h"
 #include "HealthStands.h"
-#include "Helicopter.h"
+#include "Helicopters.h"
 #include "Highway.h"
 #include "HighwayDirector.h"
 #include "HouseSound.h"
@@ -181,20 +181,14 @@ namespace tmb::decomp::records
         HealthStands healthStands[1];            // +0x19e0c0
         PedWorldManager pedWorldManager[1];      // +0x19e2d0
         uint8_t pad29[0x8];
-        uint32_t helisActive;                    // +0x1a9c20 Helicopters (at +0x1a9c20) +0: set by InitHelisBefore, checked by UpdateHelis
-        uint8_t pad30[0xf];
-        uint8_t heliPointCount;                  // +0x1a9c33 Helicopters +0x13: point count (HeliPTool::loadPoints)
-        uint8_t pad31[0x61c];
-        Helicopter helicopters[3];               // +0x1aa250
-        uint32_t heliCount;                      // +0x1aa550 Helicopters +0x930: helicopter count (AddHeliEpNode, InitHelisAfter)
-        uint8_t pad32[0xc];
+        Helicopters helicopterSet[1];            // +0x1a9c20
         EnvHeli envHeli[1];                      // +0x1aa560
         JunkJet junkJet[1];                      // +0x1aa810
         uint32_t transformerOn;                  // +0x1aa94c level block +0x294c: the transformer hums while set (updateTransformerSound)
-        uint8_t pad33[0x4];
+        uint8_t pad30[0x4];
         uint32_t levelChainDone2954;             // +0x1aa954 level block (+0x1a8000) +0x2954: set means the effect is done (DoEffect clears TakeHitDat blocked and skips)
         uint32_t levelChainDone2958;             // +0x1aa958 level block +0x2958: checked like +0x2954 (DoEffect effectPart130)
-        uint8_t pad34[0x8];
+        uint8_t pad31[0x8];
         uint32_t levelChainHit2964;              // +0x1aa964 level block +0x2964: written by DoEffect for id 0x178f (s3)
         uint32_t levelChainHit2968;              // +0x1aa968 level block +0x2968: written by DoEffect for the next id (s3)
         uint32_t levelChainHit296c;              // +0x1aa96c level block +0x296c: written by DoEffect (s3)
@@ -204,9 +198,9 @@ namespace tmb::decomp::records
         uint32_t levelNodeId297c;                // +0x1aa97c level block +0x297c: a node id, AddDestruct
         uint32_t levelNodeId2980;                // +0x1aa980 level block +0x2980: a node id, AddDestruct
         uint32_t levelNodeId2984;                // +0x1aa984 level block +0x2984: a node id, AddDestruct
-        uint8_t pad35[0x28];
+        uint8_t pad32[0x28];
         uint32_t levelDebrisNode29b0;            // +0x1aa9b0 level block +0x29b0: the node whose +0x10 position and +0x60 matrix DoEffect passes to BlowDebris
-        uint8_t pad36[0xc];
+        uint8_t pad33[0xc];
         uint32_t levelAnimOn29c0;                // +0x1aa9c0 level block +0x29c0: 1 when DoEffect starts animation 0x28a5
         uint32_t levelAnimStarted29c4;           // +0x1aa9c4 level block +0x29c4: set once animation 0x28a5 started (DoEffect skips when set)
         uint32_t levelAnimWord29c8;              // +0x1aa9c8 level block +0x29c8: 0 when animation 0x28a5 starts
@@ -221,7 +215,7 @@ namespace tmb::decomp::records
         uint32_t rooftop2Active;                 // +0x1aa9ec rooftop 2 burning (as rooftop0Active)
         uint32_t rooftop2State;                  // +0x1aa9f0 rooftop 2 state word (cleared by RoofTopInitForReplay)
         uint32_t rooftop2Fields;                 // +0x1aa9f4 rooftop 2 fields burning (as rooftop0Fields)
-        uint8_t pad37[0x8];
+        uint8_t pad34[0x8];
         FerrisWheel ferrisWheel[1];              // +0x1aaa00
         DriveIn driveIn[1];                      // +0x1aaab0
         Blimp blimp[1];                          // +0x1aab10
@@ -229,46 +223,46 @@ namespace tmb::decomp::records
         BurnMan burnMans[3];                     // +0x1aace0
         FleeSpot fleeSpots[50];                  // +0x1aadd0
         uint32_t fleeSpotCount;                  // +0x1ab410 flee spots +0x640: spots in use
-        uint8_t pad38[0xc];
+        uint8_t pad35[0xc];
         FinalBoss finalBoss[1];                  // +0x1ab420
         Hud huds[4];                             // +0x1abe50
         uint32_t gameMode;                       // +0x1ae650 game mode (aiInit, dbProcInteractive, CleanUpVehicles...)
         uint32_t difficulty;                     // +0x1ae654 difficulty 0..2 (uiDifficulty; AI aggressiveness, health stand charges)
         uint32_t controls[4];                    // +0x1ae658
         uint32_t mono;                           // +0x1ae668 mono sound (uiMono)
-        uint8_t pad39[0x4];
+        uint8_t pad36[0x4];
         Debris debris[5];                        // +0x1ae670
         uint32_t timberDebris0Active;            // +0x1b1e10 TimberDebrisPool (at +0x1b1e10): record 0 (0x110 bytes each, 10) +0 active
-        uint8_t pad40[0xa9c];
+        uint8_t pad37[0xa9c];
         uint32_t playerVehicles[4];              // +0x1b28b0
         uint32_t aiVehicles[10];                 // +0x1b28c0
         uint32_t firstFodderCar;                 // +0x1b28e8 first fodder (traffic) car (InitializeFodderCars)
         SavedPlayerCodes savedPlayers[4];        // +0x1b28ec
         uint32_t junkyardCs;                     // +0x1b2a3c junkyard: cs made for node 0x2717 sub 0 (JunkyardInit)
         uint32_t junkyardNode2;                  // +0x1b2a40 junkyard: node 0x2717 sub 2 (JunkyardInit)
-        uint8_t pad41[0xc];
+        uint8_t pad38[0xc];
         AmbientSoundManager ambientSound[1];     // +0x1b2a50
-        uint8_t pad42[0x10];
+        uint8_t pad39[0x10];
         PizzaManSound pizzaManSound[1];          // +0x1b37c0
-        uint8_t pad43[0x24];
+        uint8_t pad40[0x24];
         CloudSound cloudSound[1];                // +0x1b3804
         WindSound windSound[1];                  // +0x1b381c
-        uint8_t pad44[0x8];
+        uint8_t pad41[0x8];
         HouseSound houseSound[1];                // +0x1b38a0
-        uint8_t pad45[0x1a8];
+        uint8_t pad42[0x1a8];
         uint32_t levelEffectWord3a50;            // +0x1b3a50 +0x1b0000 block +0x3a50: cleared by DoEffect (effectPart53)
-        uint8_t pad46[0x1c];
+        uint8_t pad43[0x1c];
         uint32_t levelEffectWord3a70;            // +0x1b3a70 +0x1b0000 block +0x3a70: cleared by DoEffect after a destructible sound
-        uint8_t pad47[0xac];
+        uint8_t pad44[0xac];
         FireSound fireSounds[4];                 // +0x1b3b20
         uint32_t trainNode10309;                 // +0x1b3ba0 the hierhead * FreewayTrain::addNode keeps for a node of id 256 (word bits 7..17) added under kind 10309, instead of a car slot's +0x5c
-        uint8_t pad48[0x4];
+        uint8_t pad45[0x4];
         uint32_t trainNode10310;                 // +0x1b3ba8 the hierhead * FreewayTrain::addNode keeps for a node of id 256 added under kind 10310
-        uint8_t pad49[0x4];
+        uint8_t pad46[0x4];
         CarRevealSound carRevealSound[1];        // +0x1b3bb0
         uint32_t lockOnPoints[100];              // +0x1b3be0
         uint32_t lockOnPointCount;               // +0x1b3d70 (int32_t) count of lockOnPoints (+0x1b3be0[]); GetLockOn; InitBeforeDbLoad clears
-        uint8_t pad50[0x4];
+        uint8_t pad47[0x4];
         uint32_t defaultGroundHeight;            // +0x1b3d78 (float) SetDefaultGroundHeight; -1024 at init; collisCheckDefaultHeight, tireUpdateTires
         uint32_t gravity;                        // +0x1b3d7c (float) SetGravity; 1.0 at init
         uint32_t aiHealthRatio;                  // +0x1b3d80 (float) AI cars' summed health / summed max health (gameUpdateAIFlags); scales AI fire delay
@@ -277,7 +271,7 @@ namespace tmb::decomp::records
         uint32_t level;                          // +0x1b3db0 (int32_t) the level / arena number (game mode in some comments: 2 freeway, 14 boss1, 20 boss2)
         uint32_t vehicleCount;                   // +0x1b3db4 (int32_t) vehicles in vehicles[] (AddVehicle increments)
         uint32_t playerCount;                    // +0x1b3db8 (int32_t) number of human players (Shell::InitPlayers)
-        uint8_t pad51[0x4];
+        uint8_t pad48[0x4];
         uint32_t aiCarCount;                     // +0x1b3dc0 (int32_t) AI cars in the +0x1b28c0 list in state 2 or kind 0x220 (SetAICar)
         uint32_t aiListCount;                    // +0x1b3dc4 (int32_t) entries in the +0x1b28c0 vehicle list (up to 10); SetAICar
         uint32_t fodderCount;                    // +0x1b3dc8 (int32_t) fodder car count / period (InitializeFodderCars, gameCheckNumFodder, gameUpdateFodderFlags)
@@ -286,27 +280,27 @@ namespace tmb::decomp::records
         uint32_t viewVehicle[4];                 // +0x1b3dd4
         uint32_t aiCameraIndex;                  // +0x1b3de4 the AI (index into the +0x1b28c0 list) the camera follows, stepped by ToggleAITheCameraFollows
         uint32_t vehicleInteractiveId[8];        // +0x1b3de8
-        uint8_t pad52[0x1a8];
+        uint8_t pad49[0x1a8];
         uint32_t aiRoundRobinIndex;              // +0x1b3fb0 (int32_t) AI car updated this frame (gameUpdateAIFlags)
         uint32_t player0HunterSlot;              // +0x1b3fb4 (int32_t) AI slot (+0x20b4) hunting player 0 (gameInitAIToCruiseZones, gameUpdateAIFlags)
         uint32_t player1HunterSlot;              // +0x1b3fb8 (int32_t) AI slot hunting player 1 (-1 with 2+ players)
-        uint8_t pad53[0xc];
+        uint8_t pad50[0xc];
         uint32_t fodderFrameCounter;             // +0x1b3fc8 counts up to fodderCount (gameUpdateFodderFlags); InitBeforeDbLoad clears
         uint32_t attractModeLength;              // +0x1b3fcc attract mode's length in fields: past it the clock +0x1b3fd0 ends attract mode (gameAttractModeUpdate)
         uint32_t attractModeClock;               // +0x1b3fd0 attract mode's clock in fields (timerGetFieldsLastFrame; gameAttractModeUpdate)
         uint32_t attractViewClock;               // +0x1b3fd4 attract mode's view clock: every 421 fields the view changes (gameAttractModeUpdate)
         uint32_t vehicleAnimInstance;            // +0x1b3fd8 (int32_t) vehicle parse count, used as animationSetInstance (VehicleParse, dbInitDb)
-        uint8_t pad54[0x4];
+        uint8_t pad51[0x4];
         uint32_t playerCruiseGroup[4];           // +0x1b3fe0
         uint32_t aiAggressiveness;               // +0x1b3ff0 (int32_t) AI aggressiveness by level (InitAfterDbLoad, table 0x4e5370); aiPickWeapon, vehicleTakeHit
         uint32_t levelLoading;                   // +0x1b3ff4 1 from InitBeforeDbLoad until shell main clears it after initAfterDbLoad; InitLauncher
         uint32_t sniperPoint[8];                 // +0x1b3ff8
         uint32_t sniperPoint8;                   // +0x1b4018 the sniper point table's ninth word (+0x1b3ff8.., level 0 fills nine; gameSniperPointsInit)
-        uint8_t pad55[0x4];
+        uint8_t pad52[0x4];
         uint32_t sniperPointCount;               // +0x1b4020 (int32_t) sniper points in the table (gameSniperPointsInit, gameGetNewSniperPoint)
         uint32_t sniperPointIndex;               // +0x1b4024 (int32_t) current sniper point (gameGetNewSniperPoint)
         uint32_t returningToShell;               // +0x1b4028 set with rtReturnToShell (gameCheckPlayerHealth, gameUpdateAIFlags); Update skips play
-        uint8_t pad56[0x4];
+        uint8_t pad53[0x4];
         uint32_t aiLosCheckValue;                // +0x1b4030 given to the round-robin AI car's losCheckThisFrame (gameUpdateAIFlags); set at InitBeforeDbLoad
         uint32_t resetAiDriving;                 // +0x1b4034 set to make gameUpdateAIFlags reset every AI car's driving mode, then cleared
         uint32_t debugPrintDamage;               // +0x1b4038 vehicleTakeHit prints damage clamps when set; Init clears
@@ -314,7 +308,7 @@ namespace tmb::decomp::records
         uint32_t cruiseZoneTaken[72];            // +0x1b4040
         uint32_t vehicleLightsOn;                // +0x1b4160 headlights/brake lights on (night TOD, rain, stadium); vehicleUpdateBrakeLight
         uint32_t firstFramePending;              // +0x1b4164 InitAfterDbLoad sets 1; Update runs gameInitFirstFrame, which clears it
-        uint8_t pad57[0x8];
+        uint8_t pad54[0x8];
     };
 #pragma pack(pop)
     static_assert(sizeof(TheGame) == 0x1b4170);
@@ -417,10 +411,7 @@ namespace tmb::decomp::records
     static_assert(offsetof(TheGame, pickups) == 0x19be40);
     static_assert(offsetof(TheGame, healthStands) == 0x19e0c0);
     static_assert(offsetof(TheGame, pedWorldManager) == 0x19e2d0);
-    static_assert(offsetof(TheGame, helisActive) == 0x1a9c20);
-    static_assert(offsetof(TheGame, heliPointCount) == 0x1a9c33);
-    static_assert(offsetof(TheGame, helicopters) == 0x1aa250);
-    static_assert(offsetof(TheGame, heliCount) == 0x1aa550);
+    static_assert(offsetof(TheGame, helicopterSet) == 0x1a9c20);
     static_assert(offsetof(TheGame, envHeli) == 0x1aa560);
     static_assert(offsetof(TheGame, junkJet) == 0x1aa810);
     static_assert(offsetof(TheGame, transformerOn) == 0x1aa94c);

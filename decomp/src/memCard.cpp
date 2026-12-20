@@ -1446,10 +1446,11 @@ TMB_ROUTINE(0x1ddbc8, "getUserDirectoryListing__10MemoryCardPA31_cPi", calls, v0
     {
     case 0:
         call.open64(0x60, {{s1, 0x30}, {s2, 0x40}, {s0, 0x20}, {ra, 0x50}});
+        // type: a2 IntCell
         call.move(s1, a2);
         call.move(s2, a1);
         call.move(s0, a0);
-        call.write<uint32_t>(call.reg(s1), 0);
+        as<IntCell>(call.reg(s1))->value = 0;
         if (call.callGuest(8, memp_checkMemoryCardStatus, kStatus))
             return;
         [[fallthrough]];
@@ -1490,7 +1491,8 @@ TMB_ROUTINE(0x1ddbc8, "getUserDirectoryListing__10MemoryCardPA31_cPi", calls, v0
             call.leave(v0, 0);
             break;
         }
-        call.write<uint32_t>(call.reg(s1), static_cast<uint32_t>(entries));
+        // type: s1 IntCell
+        as<IntCell>(call.reg(s1))->value = static_cast<uint32_t>(entries);
         call.leave(s0, 0);
         if (entries <= 0)
         {

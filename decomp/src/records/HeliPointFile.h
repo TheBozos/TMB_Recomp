@@ -14,8 +14,10 @@ namespace tmb::decomp::records
     struct HeliPointFile
     {
         uint32_t version;                        // +0x0 helicopter point file (read to 0x900000) version 0x1022001
+        uint8_t pointCount;                      // +0x4 the helicopter points that follow at +5 (0x30 bytes each; HeliPTool::loadPoints stores the count in Helicopters +0x13 and memcpys count * 0x30 bytes from +5); the HeliPointGrid follows them
     };
 #pragma pack(pop)
-    static_assert(sizeof(HeliPointFile) == 0x4);
+    static_assert(sizeof(HeliPointFile) == 0x5);
     static_assert(offsetof(HeliPointFile, version) == 0x0);
+    static_assert(offsetof(HeliPointFile, pointCount) == 0x4);
 }

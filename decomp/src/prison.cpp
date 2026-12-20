@@ -1231,6 +1231,7 @@ allocated2:
     as<ElectrocutionPeds>(call.reg(s0))->peds[2] = call.reg(v0);
     call.leave(v0, 0x4e0000);
     call.leave(s3, sym::s_electricCharX);
+    // type: s3 GameConst 0x3060
     call.leave(a0, 0);
 loop:
     call.leave(a1, 100);
@@ -1247,7 +1248,7 @@ rolled:
         // type: record HierCsPool
         call.leave(v0, record);
         call.leave(s2, call.reg(s2) + 4);
-        f[0] = call.read<uint32_t>(call.reg(s3));
+        f[0] = element<&GameConst::s_electricCharX>(call.reg(s3));
         const uint32_t model = as<HierCsPool>(record)->epNode;
         call.leave(v1, model);
         call.leave(s3, call.reg(s3) + 4);
@@ -1262,7 +1263,7 @@ rolled:
         return;
 switched:
     {
-        const uint32_t node = as<hierswitch>(call.reg(s0))->child1;
+        const uint32_t node = as<hierswitch>(call.reg(s0))->children[1];
         // type: node hierscale
         call.leave(v0, node);
         call.leave(a1, 1);
@@ -1558,9 +1559,10 @@ TMB_ROUTINE(0x159128, "prisonUpdateCraneDestruct__6Prison", calls, none)
     call.leave(v0, 0x250000);
     call.leave(s3, sym::s_craneDustPointsRight);
     call.leave(s2, sym::s_craneDustTimesRight);
+    // type: s2 GameData 0x17e50
     call.leave(s0, 5);
 rightLoop:
-    call.leave(v0, call.read<uint32_t>(call.reg(s2)));
+    call.leave(v0, element<&GameData::s_craneDustTimesRight>(call.reg(s2)));
     if (call.reg(a2) == call.reg(v0))
     {
         puff(s3);
@@ -1601,9 +1603,10 @@ left:
     call.leave(a1, as<Prison>(call.reg(s1))->craneLeftCounter);
     call.leave(s3, sym::s_craneDustPointsLeft);
     call.leave(s2, sym::s_craneDustTimesLeft);
+    // type: s2 GameData 0x17ed0
     call.leave(s0, 5);
 leftLoop:
-    call.leave(v0, call.read<uint32_t>(call.reg(s2)));
+    call.leave(v0, element<&GameData::s_craneDustTimesLeft>(call.reg(s2)));
     if (call.reg(a1) == call.reg(v0))
     {
         puff(s3);
@@ -1638,9 +1641,10 @@ center:
     call.leave(v0, 0x250000);
     call.leave(s2, sym::s_craneDustPointsCenter);
     call.leave(s1, sym::s_craneDustTimesCenter);
+    // type: s1 GameData 0x17f50
     call.leave(s0, 7);
 centerLoop:
-    call.leave(v0, call.read<uint32_t>(call.reg(s1)));
+    call.leave(v0, element<&GameData::s_craneDustTimesCenter>(call.reg(s1)));
     if (call.reg(s4) == call.reg(v0))
     {
         puff(s2);
@@ -3115,6 +3119,7 @@ frame:
     f[21] = call.reg(at);
     call.leave(s7, call.reg(v0) - 0x32c0);
     // s7: s_chairShockOffsets (0x24cd40)
+    // type: s7 GameData 0x18040
     call.leave(fp, call.reg(v1) - 0x3310);
     // fp: s_chairShockPoints (0x24ccf0)
     call.leave(v0, call.sp() + offsetof(ElectrocutionPedsUpdateFrame, pointX));
@@ -3164,7 +3169,7 @@ randomMod:
     call.leave64(v0, ctx->hi);
 arc:
     call.leave(v1, call.reg(v0) << 4);
-    f[0] = call.read<uint32_t>(call.reg(s7));
+    f[0] = element<&GameData::s_chairShockOffsets>(call.reg(s7));
     call.leave(v0, call.reg(s0) << 4);
     call.leave(v1, call.reg(v1) + call.reg(fp));
     call.leave(v0, call.reg(v0) + call.reg(fp));

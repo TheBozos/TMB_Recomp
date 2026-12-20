@@ -9,6 +9,7 @@ using tmb::decomp::records::ShellInfo;
 #include <bit>
 using tmb::decomp::sdata;
 #include "tmb/decomp/routine.h"
+#include "records/IntCell.h"
 #include "records/GameBss.h"
 #include "records/TwistedMemoryCard.h"
 #include "records/TmSpMemCardData.h"
@@ -32,6 +33,7 @@ using tmb::decomp::sdata;
 
 namespace sym = tmb::decomp::symbols;
 using tmb::decomp::Call;
+using tmb::decomp::records::IntCell;
 using tmb::decomp::records::GameBss;
 using tmb::decomp::fieldAt;
 using tmb::decomp::records::TwistedMemoryCard;
@@ -2230,7 +2232,7 @@ namespace
         };
         for (;;)
         {
-            element<&UiMemCard::stepSelection>(call.reg(v0)) = call.reg(value);
+            element<&UiMemCard::stepBackStop>(call.reg(v0)) = call.reg(value);
             call.leave(a0, call.reg(a0) - 1);
             call.write<uint32_t>(call.reg(v1), 0);
             call.leave(v0, call.reg(v0) + 4);
@@ -2925,6 +2927,7 @@ TMB_ROUTINE(0x1a2e78, "askToSaveEndurance__9UiMemCard", calls, none)
         call.leave(v0, 0x480000);
         call.move(s2, sp);
         call.leave(s3, sym::UNLOCK_PROMPT_1026);
+        // type: s3 GameData 0x251fa0
         [[fallthrough]];
     case kLine:
     line:
@@ -3096,7 +3099,9 @@ TMB_ROUTINE(0x1a3828, "askOverwrite__9UiMemCard", calls, none)
         call.leave(v1, 0x480000);
         call.leave(v0, 0x480000);
         call.leave(s3, sym::OVERWRITE_PROMPT_1048);
+        // type: s3 GameData 0x251ff0
         call.leave(s2, sym::OVERWRITE_OPT_PROMPT_1049);
+        // type: s2 GameData 0x252000
         [[fallthrough]];
     case kLine:
     line:
@@ -3918,6 +3923,7 @@ prompt:
     call.leave(v0, 0x480000);
     call.leave(s0, 0);
     call.leave(s2, call.reg(v0) + 0x6c10);
+    // type: s2 GameData 0x251f10
     // UNFORMATTED_PROMPT_991;
     call.leave(v0, as<UiMemCard>(call.reg(s1))->selectionValue);
 promptLoop:
@@ -3958,7 +3964,7 @@ printLine:
     call.leave(a2, call.reg(a2) << 4);
     if (call.callGuest(8, kFontSetCursorAtSubPixel, kPromptCursor)) return;
 promptCursor:
-    call.leave(a1, call.read<uint32_t>(call.reg(s2)));
+    call.leave(a1, element<&GameData::UNFORMATTED_PROMPT_991>(call.reg(s2)));
     call.leave(a0, 0);
     call.leave(s2, call.reg(s2) + 4);
     if (call.callGuest(8, kFontSpritePrintCentered, kPromptLine)) return;
@@ -4514,6 +4520,7 @@ TMB_ROUTINE(0x1a3230, "printSavedGameList__9UiMemCardRbP17TmCoopMemCardDataP15Tm
     call.leave(v1, call.reg(s0) - 0x1);
     call.leave(v0, call.reg(v0) + call.reg(v1));
     call.move(s2, a1);
+    // type: s2 IntCell
     call.move(s1, a0);
     call.leave(v1, call.reg64(v0) < 0xaull);
     call.leave(a1, 9);
@@ -4541,7 +4548,7 @@ countSet:
 checked:
     if (call.reg64(v0) == 0)
     {
-        call.write<uint32_t>(call.reg(s2), 0);
+        as<IntCell>(call.reg(s2))->value = 0;
         goto noneFound;
     }
     call.leave(v0, as<UiMemCard>(call.reg(s1))->coopSave);
@@ -4591,7 +4598,7 @@ coopExists:
     if (call.reg64(v0) != 0)
         goto coopListing;
 noSave:
-    call.write<uint32_t>(call.reg(s2), 0);
+    as<IntCell>(call.reg(s2))->value = 0;
 noneFound:
     call.leave(v0, 0);
     goto done;
@@ -4607,7 +4614,8 @@ listed:
     call.leave(v1, 1);
     if (call.reg64(v0) == call.reg64(v1))
     {
-        call.write<uint32_t>(call.reg(s2), call.reg(v0));
+        // type: s2 IntCell
+        as<IntCell>(call.reg(s2))->value = call.reg(v0);
         goto found;
     }
     as<UiMemCard>(call.reg(s1))->state = call.reg(v1);
@@ -4622,7 +4630,8 @@ list:
     call.leave(a1, as<UiMemCard>(call.reg(s1))->textX);
     call.leave(a0, 0);
     call.leave(a2, call.reg(a2) - call.reg(v1));
-    call.write<uint32_t>(call.reg(s2), call.reg(v0));
+    // type: s2 IntCell
+    as<IntCell>(call.reg(s2))->value = call.reg(v0);
     call.leave(a1, call.reg(a1) << 4);
     call.leave(a2, call.reg(a2) << 4);
     if (call.callGuest(8, kFontSetCursorAtSubPixel, kCursorSet)) return;
@@ -5699,6 +5708,7 @@ retryPrompted:
 noCardSized:
     call.leave(v0, 0x480000);
     call.leave(s1, call.reg(v0) + 0x6c60);
+    // type: s1 GameData 0x251f60
     // NO_MEMORY_CARD_997;
     call.leave(v0, static_cast<int64_t>(call.reg64(s0)) < 2);
 noCardLine:
@@ -5730,7 +5740,7 @@ printNoCardLine:
     call.leave(a2, call.reg(a2) << 4);
     if (call.callGuest(8, kFontSetCursorAtSubPixel, kNoCardCursor)) return;
 noCardCursor:
-    call.leave(a1, call.read<uint32_t>(call.reg(s1)));
+    call.leave(a1, element<&GameData::NO_MEMORY_CARD_997>(call.reg(s1)));
     call.leave(a0, 0);
     call.leave(s1, call.reg(s1) + 4);
     if (call.callGuest(8, kFontSpritePrintCentered, kNoCardPrinted)) return;
@@ -6234,6 +6244,7 @@ promptMtap:
     // PROMPT_982;
     call.leave(v0, call.reg(v0) + call.reg(v1));
     call.move(s1, a0);
+    // type: s1 GameData 0x251eb8
     call.leave(v1, element<&GameData::SLOTS_984>(call.reg(v0)));
     call.leave(s0, 0);
     element<&GameData::PROMPT_982>(call.reg(a0) + 0x8) = call.reg(v1);
@@ -6267,7 +6278,7 @@ printSpaceLine:
     call.leave(a2, call.reg(a2) << 4);
     if (call.callGuest(8, kFontSetCursorAtSubPixel, kSpaceCursor)) return;
 spaceCursor:
-    call.leave(a1, call.read<uint32_t>(call.reg(s1)));
+    call.leave(a1, element<&GameData::PROMPT_982>(call.reg(s1)));
     call.leave(a0, 0);
     call.leave(s1, call.reg(s1) + 4);
     if (call.callGuest(8, kFontSpritePrintCentered, kSpacePrinted)) return;
@@ -6288,6 +6299,7 @@ noCard:
     call.leave(v0, 0x480000);
     call.leave(s0, 0);
     call.leave(s1, call.reg(v0) + 0x6bd0);
+    // type: s1 GameData 0x251ed0
     // NOCARD_PROMPT_983;
     call.leave(v0, static_cast<int64_t>(call.reg64(s0)) < 2);
 noCardLine:
@@ -6319,7 +6331,7 @@ printNoCardLine:
     call.leave(a2, call.reg(a2) << 4);
     if (call.callGuest(8, kFontSetCursorAtSubPixel, kNoCardCursor)) return;
 noCardCursor:
-    call.leave(a1, call.read<uint32_t>(call.reg(s1)));
+    call.leave(a1, element<&GameData::NOCARD_PROMPT_983>(call.reg(s1)));
     call.leave(a0, 0);
     call.leave(s1, call.reg(s1) + 4);
     if (call.callGuest(8, kFontSpritePrintCentered, kNoCardPrinted)) return;

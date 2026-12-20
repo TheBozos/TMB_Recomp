@@ -1469,7 +1469,7 @@ switchChild:
     call.leave(v1, call.reg(v1) << 2);
     call.leave(v1, call.reg(a3) + call.reg(v1));
     call.leave(a0, call.reg(a2) + call.reg(a0));
-    call.leave(a1, as<hierswitch>(call.reg(v1))->child);
+    call.leave(a1, as<hierswitch>(call.reg(v1))->children[0]);
     call.leave(v0, as<HierNodeList>(call.reg(a0))->nodes);
     call.move(v1, a2);
     if (call.reg64(a1) == call.reg64(v0))
@@ -2367,7 +2367,7 @@ switchChild:
     call.leave(v0, call.reg(v0) << 2);
     call.leave(v0, call.reg(s3) + call.reg(v0));
     // type: v0 hierswitch
-    call.leave(v1, as<hierswitch>(call.reg(v0))->child);
+    call.leave(v1, as<hierswitch>(call.reg(v0))->children[0]);
     as<HdTraverse3Frame>(call.sp())->node = call.reg(v1);
     if (call.checkpoint(32, kChild)) return;
     goto child;

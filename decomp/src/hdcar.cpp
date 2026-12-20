@@ -47,6 +47,7 @@ using tmb::decomp::records::Vehicle;
 #include "smalldata.h"
 using tmb::decomp::sdata;
 #include "tmb/decomp/routine.h"
+#include "records/PtrCell.h"
 #include "records/GameConst.h"
 #include "records/HierHeadRef.h"
 #include "records/HdStack.h"
@@ -61,6 +62,7 @@ using tmb::decomp::sdata;
 
 namespace sym = tmb::decomp::symbols;
 using tmb::decomp::Call;
+using tmb::decomp::records::PtrCell;
 using tmb::decomp::records::GameConst;
 using tmb::decomp::records::HierHeadRef;
 using tmb::decomp::records::HdStack;
@@ -479,6 +481,7 @@ TMB_ROUTINE(0x1cebe8, "hdAddPt__Ffffi", calls, none)
     constexpr uint32_t kSetVector = 0x1dc008, kPrintf = 0x21d1c8, kSet = 0x1cec10, kReported = 0x1cec74;
     constexpr uint32_t kOverflow = 0x4f2728;
     const uint32_t points = sym::hdCsTestPts_4fbe78, index = sym::hdPtIndex;
+    // type: points PtrCell
     const auto finish = [&] { call.close64(0x20, {{ra, 0x10}, {s0, 0}}); };
     switch (call.from)
     {
@@ -488,7 +491,7 @@ TMB_ROUTINE(0x1cebe8, "hdAddPt__Ffffi", calls, none)
         const uint32_t offset = (call.read<uint32_t>(index) << 4) + 0x70;
         call.move(s0, a0);
         call.leave(v0, offset);
-        call.leave(a0, call.read<uint32_t>(points) + offset);
+        call.leave(a0, as<PtrCell>(points)->value + offset);
         if (call.callGuest(8, kSetVector, kSet))
             return;
         [[fallthrough]];
@@ -501,11 +504,11 @@ TMB_ROUTINE(0x1cebe8, "hdAddPt__Ffffi", calls, none)
             call.leave(a0, 1);
             call.leave(v1, call.read<uint32_t>(index));
             call.leave(v0, call.reg(v0) + call.reg(v1));
-            as<HdCsTestPts>(call.reg(v0) - 0x1a)->pointFlagged[26] = 1;
+            element<&HdCsTestPts::pointFlagged>(call.reg(v0) + 0x3a) = 1;
         }
         call.leave(v0, call.read<uint32_t>(index));
-        call.leave(v1, call.read<uint32_t>(points) + call.reg(v0));
-        as<HdCsTestPts>(call.reg(v1) - 0x19)->pointActive[25] = 0;
+        call.leave(v1, as<PtrCell>(points)->value + call.reg(v0));
+        element<&HdCsTestPts::pointActive>(call.reg(v1) + 0x8) = 0;
         const uint32_t next = call.read<uint32_t>(index) + 1;
         call.leave(v1, next);
         const bool room = static_cast<int32_t>(next) < 50;
@@ -850,7 +853,8 @@ TMB_ROUTINE(0x1cc588, "hdLineResult__FP20_hiercollisionvolumei", calls, none)
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
     const auto result = [&] { return sdata->hdResult_4fbe88 + (sdata->hdCsPtIndex << 6); };
-    const auto matrix = [&] { return (static_cast<uint32_t>(call.read<uint16_t>(call.reg(fp) + 0x28)) << 6) + call.reg(s3); };
+    // type: fp HdCurStack
+    const auto matrix = [&] { return (static_cast<uint32_t>(as<HdCurStack>(call.reg(fp))->matrixIndex) << 6) + call.reg(s3); };
     switch (call.from)
     {
     case 0:
@@ -1523,7 +1527,8 @@ markResult:
     // type: a2 HdResult
     call.leave(a0, 1);
     call.leave(v0, call.reg(v0) + call.reg(a2));
-    call.write<uint8_t>(call.reg(v0) + 0x30, call.reg(a0));
+    // type: v0 HdResult
+    as<HdResult>(call.reg(v0))->hit = call.reg(a0);
     call.leave(v1, sdata->csTraverse_4fb870);
     call.leave(v0, sdata->hdCsPtIndex);
     if (call.reg64(v1) == 0)
@@ -2658,7 +2663,7 @@ resultCleared:
 testPoint:
     call.leave(v0, sdata->hdCsTestPts_4fbe78);
     call.leave(v0, call.reg(v0) + call.reg(s0));
-    as<HdCsTestPts>(call.reg(v0) - 0x19)->pointActive[25] = call.reg(a0);
+    element<&HdCsTestPts::pointActive>(call.reg(v0) + 0x8) = call.reg(a0);
     call.leave(v1, sdata->hdCsTestPts_4fbe78);
     call.leave(v1, call.reg(v1) + call.reg(s0));
     call.leave(s0, call.reg(s0) + 1);
@@ -6441,7 +6446,7 @@ kind6Child:
     call.leave(v0, as<hierswitch>(call.reg(s1))->selected);
     call.leave(v0, call.reg(v0) << 2);
     call.leave(v0, call.reg(s1) + call.reg(v0));
-    call.leave(v1, as<hierswitch>(call.reg(v0))->child);
+    call.leave(v1, as<hierswitch>(call.reg(v0))->children[0]);
     as<HdTraverse2Frame>(call.sp())->node = call.reg(v1);
     if (call.checkpoint(32, kNextNode)) return;
     goto nextNode;
@@ -7448,7 +7453,7 @@ kind6Child:
     call.leave(v1, call.reg(v1) << 2);
     call.leave(v1, call.reg(a3) + call.reg(v1));
     call.leave(a0, call.reg(a2) + call.reg(a0));
-    call.leave(a1, as<hierswitch>(call.reg(v1))->child);
+    call.leave(a1, as<hierswitch>(call.reg(v1))->children[0]);
     call.leave(v0, as<HierNodeList>(call.reg(a0))->nodes);
     if (call.reg64(a1) == call.reg64(v0))
     {

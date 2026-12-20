@@ -31,6 +31,7 @@ using tmb::decomp::records::Vehicle;
 using tmb::decomp::sdata;
 #include "tmb/decomp/ps2float.h"
 #include "tmb/decomp/routine.h"
+#include "records/UByteCell.h"
 #include "records/QwData.h"
 #include "frames/hud.h"
 #include "records/GameData.h"
@@ -46,6 +47,7 @@ using tmb::decomp::sdata;
 namespace sym = tmb::decomp::symbols;
 namespace ps2 = tmb::decomp::ps2;
 using tmb::decomp::Call;
+using tmb::decomp::records::UByteCell;
 using tmb::decomp::fieldAt;
 using tmb::decomp::records::QwData;
 using namespace tmb::decomp::frames;
@@ -138,8 +140,11 @@ TMB_ROUTINE(0x140828, "GetIdColor__3HudiPUcT2T2", calls, none)
         {0x200, 0xa4, 0x1f, 0x26},
     };
     const uint32_t r = call.arg(2), g = call.arg(3), b = call.arg(4);
+    // type: r UByteCell
+    // type: g UByteCell
+    // type: b UByteCell
     const auto store = [&](uint32_t red, uint32_t green, uint32_t blue) {
-        call.write<uint8_t>(r, static_cast<uint8_t>(red));
+        as<UByteCell>(r)->value = static_cast<uint8_t>(red);
         call.write<uint8_t>(g, static_cast<uint8_t>(green));
         call.write<uint8_t>(b, static_cast<uint8_t>(blue));
     };
@@ -161,7 +166,7 @@ TMB_ROUTINE(0x140828, "GetIdColor__3HudiPUcT2T2", calls, none)
         {
             call.leave(v0, c.r);
             call.leave(a0, c.g);
-            call.write<uint8_t>(r, c.r);
+            as<UByteCell>(r)->value = c.r;
             call.leave(v1, c.b);
             if (!call.checkpoint(32, kGreenBlue))
                 greenBlue();
@@ -172,7 +177,7 @@ TMB_ROUTINE(0x140828, "GetIdColor__3HudiPUcT2T2", calls, none)
     case 0x20:
         call.leave(v0, 0x31);
         call.leave(a0, 0x5b);
-        call.write<uint8_t>(r, 0x31);
+        as<UByteCell>(r)->value = 0x31;
         call.leave(v1, 1);
         return greenBlue();
     case 0x1c0:
@@ -614,6 +619,11 @@ TMB_ROUTINE(0x13d4d8, "InitBeforeDbLoad__3Hudi", calls, none)
         for (;;)
         {
             const uint32_t j = call.reg(a1);
+            // type: t4 Hud 0x340
+            // type: t3 Hud 0x3a4
+            // type: t2 Hud 0x408
+            // type: t1 Hud 0x46c
+            // type: t0 Hud 0x4d0
             element<&Hud::blipX>(call.reg(a2)) = 0;
             element<&Hud::blipY>(call.reg(a3)) = 0;
             call.write<uint8_t>(call.reg(t4) + j, 0);
@@ -818,7 +828,8 @@ L_1401e0:
         if (taken)
             goto L_1401f4;
     }
-    call.leave(a1, call.read<uint8_t>(call.reg(s0)));
+    // type: s0 GameData 0x7830
+    call.leave(a1, element<&GameData::hudCarWidths>(call.reg(s0)));
     call.leave(s1, 0x57);
     goto L_140204;
 L_1401f4:
@@ -828,7 +839,8 @@ L_1401f4:
         if (taken)
             goto L_140228;
     }
-    call.leave(a1, call.read<uint8_t>(call.reg(s0)));
+    // type: s0 GameData 0x7830
+    call.leave(a1, element<&GameData::hudCarWidths>(call.reg(s0)));
     call.leave(s1, 0x54);
 L_140204:
     call.leave(s0, 9);
@@ -2380,7 +2392,7 @@ colourRow:
     f[0] = sdata->rgbNonselected;
     f[1] = sdata->alphaNonselected;
     // type: v0 hierswitch
-    call.leave(a0, as<hierswitch>(call.reg(v0))->child1);
+    call.leave(a0, as<hierswitch>(call.reg(v0))->children[1]);
     call.leave(v1, as<WeaponRow>(call.reg(a1))->name);
     // type: a0 hierobject
     as<hierobject>(call.reg(a0))->colorScale = std::bit_cast<float>(static_cast<uint32_t>(f[1]));
@@ -2388,7 +2400,7 @@ colourRow:
     call.leave(v1, call.reg(v1) + call.reg(a2));
     as<hierobject>(call.reg(a0))->colorG = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
     as<hierobject>(call.reg(a0))->colorB = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
-    call.leave(a0, call.read<uint32_t>(call.reg(v1) + 0xc));
+    call.leave(a0, element<&hierswitch::children>(call.reg(v1) + 0xc));
     // type: a0 hierobject
     as<hierobject>(call.reg(a0))->colorScale = std::bit_cast<float>(static_cast<uint32_t>(f[1]));
     as<hierobject>(call.reg(a0))->colorR = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
@@ -2401,7 +2413,7 @@ colourRow:
     // type: v0 WeaponRow 8
     call.leave(v1, as<WeaponRow>(call.reg(v0))->name);
     call.leave(v1, call.reg(v1) + call.reg(a0));
-    call.leave(a0, call.read<uint32_t>(call.reg(v1) + 0xc));
+    call.leave(a0, element<&hierswitch::children>(call.reg(v1) + 0xc));
     // type: a0 hierobject
     as<hierobject>(call.reg(a0))->colorScale = std::bit_cast<float>(static_cast<uint32_t>(f[1]));
     as<hierobject>(call.reg(a0))->colorB = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
@@ -2485,7 +2497,7 @@ colourSelected:
     call.leave(a1, as<WeaponRow>(call.reg(v1))->name);
     call.leave(v0, as<WeaponRow>(call.reg(a0))->name);
     // type: a1 hierswitch
-    call.leave(a0, as<hierswitch>(call.reg(a1))->child1);
+    call.leave(a0, as<hierswitch>(call.reg(a1))->children[1]);
     call.leave(v0, call.reg(v0) + call.reg(a2));
     // type: a0 hierobject
     as<hierobject>(call.reg(a0))->colorScale = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
@@ -2565,7 +2577,7 @@ showSpecial:
     as<hierswitch>(call.reg(v1))->selected = call.reg(a1);
     call.leave(a0, as<WeaponRow>(call.reg(v0))->name);
     // type: a0 hierswitch
-    call.leave(a0, as<hierswitch>(call.reg(a0))->child1);
+    call.leave(a0, as<hierswitch>(call.reg(a0))->children[1]);
     // type: a0 hierobject
     as<hierobject>(call.reg(a0))->colorScale = std::bit_cast<float>(static_cast<uint32_t>(f[1]));
     as<hierobject>(call.reg(a0))->colorR = std::bit_cast<float>(static_cast<uint32_t>(f[3]));

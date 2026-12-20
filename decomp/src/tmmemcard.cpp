@@ -592,7 +592,8 @@ namespace
             call.leave(s2, call.reg(s2) + 1);
             if (bad)
                 return call.checkpoint(32, r.failed) ? memo_Check::left : memo_Check::failed;
-            call.leave(v0, call.read<int32_t>(call.reg(s6)));
+            // type: s6 IntCell
+            call.leave(v0, std::bit_cast<int32_t>(as<IntCell>(call.reg(s6))->value));
             const bool more = call.reg64(s2) < call.reg64(v0);
             call.leave(v0, more);
             call.leave(s1, call.reg(s1) + r.size);

@@ -13,15 +13,37 @@ namespace tmb::decomp::records
 #pragma pack(push, 1)
     struct FVector
     {
-        float x;                                 // +0x0
-        float y;                                 // +0x4
-        float z;                                 // +0x8
-        float w;                                 // +0xc
+        union
+        {
+            struct
+            {
+                float x;                                 // +0x0
+                float y;                                 // +0x4
+            };
+            struct
+            {
+                uint64_t xy;                     // +0x0 words 0..1 (x, y) copied as one doubleword
+            };
+        };
+        union
+        {
+            struct
+            {
+                float z;                                 // +0x8
+                float w;                                 // +0xc
+            };
+            struct
+            {
+                uint64_t zw;                     // +0x8 words 2..3 (z, w) copied as one doubleword
+            };
+        };
     };
 #pragma pack(pop)
     static_assert(sizeof(FVector) == 0x10);
     static_assert(offsetof(FVector, x) == 0x0);
+    static_assert(offsetof(FVector, xy) == 0x0);
     static_assert(offsetof(FVector, y) == 0x4);
     static_assert(offsetof(FVector, z) == 0x8);
+    static_assert(offsetof(FVector, zw) == 0x8);
     static_assert(offsetof(FVector, w) == 0xc);
 }

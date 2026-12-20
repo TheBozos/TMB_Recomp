@@ -162,7 +162,7 @@ namespace tmb::decomp::records
         uint32_t s_craneDustTimesCenter[8];      // +0x17f50
         uint8_t s_craneDustPointsCenter[128];    // +0x17f70
         uint32_t s_chairShockPoints[20];         // +0x17ff0
-        uint8_t s_chairShockOffsets[12];         // +0x18040
+        uint32_t s_chairShockOffsets[3];         // +0x18040
         uint8_t pad22[0x4];
         uint8_t unitMat_24cd50[64];              // +0x18050
         uint32_t portWave_24cd90[4];             // +0x18090
@@ -262,16 +262,16 @@ namespace tmb::decomp::records
         uint32_t uiVibrator_restore[4];          // +0x251e90
         uint8_t ERROR_PROMPT_958[24];            // +0x251ea0
         uint32_t PROMPT_982[6];                  // +0x251eb8
-        uint8_t NOCARD_PROMPT_983[28];           // +0x251ed0
+        uint32_t NOCARD_PROMPT_983[7];           // +0x251ed0
         uint8_t pad33[0x4];
         uint32_t SLOTS_984[7];                   // +0x251ef0
         uint8_t pad34[0x4];
-        uint8_t UNFORMATTED_PROMPT_991[16];      // +0x251f10
-        uint8_t SLOT_STRINGS_995[28];            // +0x251f20
+        uint32_t UNFORMATTED_PROMPT_991[4];      // +0x251f10
+        uint32_t SLOT_STRINGS_995[7];            // +0x251f20
         uint8_t pad35[0x4];
-        uint8_t EMPTY_STRINGS_996[28];           // +0x251f40
+        uint32_t EMPTY_STRINGS_996[7];           // +0x251f40
         uint8_t pad36[0x4];
-        uint8_t NO_MEMORY_CARD_997[24];          // +0x251f60
+        uint32_t NO_MEMORY_CARD_997[6];          // +0x251f60
         uint8_t SELECT_TYPE_PROMPT_1011[16];     // +0x251f78
         uint8_t NO_TM_SAVE_PROMPT_1012[20];      // +0x251f88
         uint8_t pad37[0x4];

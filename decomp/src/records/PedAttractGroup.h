@@ -6,6 +6,7 @@
 #include "tmb/decomp/guest.h"
 #include "FVector.h"
 #include "PedAttractPoint.h"
+#include "PedAttractSpawn.h"
 
 #include <cstddef>
 #include <cstdint>
@@ -21,7 +22,7 @@ namespace tmb::decomp::records
         FVector boxMin[1];                       // +0x10
         FVector boxMax[1];                       // +0x20
         PedAttractPoint points[48];              // +0x30
-        uint8_t spawns[54];                      // +0x630
+        PedAttractSpawn spawns[18];              // +0x630
         uint8_t pad1[0xa];
     };
 #pragma pack(pop)

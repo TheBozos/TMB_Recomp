@@ -12,6 +12,7 @@ using tmb::decomp::as;
 using tmb::decomp::records::Matrix4;
 #include "tmb/decomp/ps2float.h"
 #include "tmb/decomp/routine.h"
+#include "records/IntCell.h"
 #include "frames/mathf.h"
 #include "records/FVector.h"
 #include "tmb/decomp/lifted.h"
@@ -20,6 +21,7 @@ using tmb::decomp::records::Matrix4;
 namespace sym = tmb::decomp::symbols;
 namespace ps2 = tmb::decomp::ps2;
 using tmb::decomp::Call;
+using tmb::decomp::records::IntCell;
 using tmb::decomp::element;
 using namespace tmb::decomp::frames;
 using tmb::decomp::records::FVector;
@@ -1251,7 +1253,8 @@ TMB_ROUTINE(0x1dc0b8, "mathfOrthonormalizeOverTime__FPA3_fPi", calls, none)
     {
         call.open64(0x20, {{s0, 0}, {ra, 0x10}});
         call.move(s0, a1);
-        const uint32_t step = call.read<uint32_t>(call.reg(s0));
+        // type: s0 IntCell
+        const uint32_t step = as<IntCell>(call.reg(s0))->value;
         call.leave(v1, step);
         call.leave(v0, step < 6);
         call.move(a3, a0);
@@ -1291,25 +1294,28 @@ TMB_ROUTINE(0x1dc0b8, "mathfOrthonormalizeOverTime__FPA3_fPi", calls, none)
             return;
         if (next != kLastNormalized)
         {
-            call.leave(v1, call.read<uint32_t>(call.reg(s0)));
+            call.leave(v1, as<IntCell>(call.reg(s0))->value);
             break;
         }
         [[fallthrough]];
     }
     case kLastNormalized:
+        // type: s0 IntCell
         call.leave(v0, 0xffffffffu);
         call.leave(v1, 0xffffffffu);
-        call.write<uint32_t>(call.reg(s0), 0xffffffffu);
+        as<IntCell>(call.reg(s0))->value = 0xffffffffu;
         break;
     case kNormalized:
     case kCrossed:
-        call.leave(v1, call.read<uint32_t>(call.reg(s0)));
+        // type: s0 IntCell
+        call.leave(v1, as<IntCell>(call.reg(s0))->value);
         break;
     default:
         break;
     }
     call.leave(v0, call.reg(v1) + 1);
-    call.write<uint32_t>(call.reg(s0), call.reg(v0));
+    // type: s0 IntCell
+    as<IntCell>(call.reg(s0))->value = call.reg(v0);
     call.close64(0x20, {{ra, 0x10}, {s0, 0}});
 }
 TMB_RESUMES(0x1dc0b8, 0x1dc128u, 0x1dc144u, 0x1dc158u);

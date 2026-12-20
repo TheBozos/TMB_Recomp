@@ -8633,7 +8633,7 @@ spinRightSet:
 depth:
     call.leave(v0, as<VehicleCollisAverageEnvironmentCollisionsFrame>(call.sp())->depthOut);
     f[1] = as<Vehicle>(call.reg(s2) - 0x1150)->hitResults[25].depth;
-    f[0] = as<Vehicle>(call.reg(v0) - 0x260)->testPositionX;
+    f[0] = as<FloatCell>(call.reg(v0))->value;
     bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
     if (bozo::fcond(ctx))
     {
@@ -8643,7 +8643,7 @@ depth:
 depthSet:
     call.leave(v1, as<VehicleCollisAverageEnvironmentCollisionsFrame>(call.sp())->depthOut);
     call.move(a2, s1);
-    as<Vehicle>(call.reg(v1) - 0x260)->testPositionX = f[0];
+    as<FloatCell>(call.reg(v1))->value = f[0];
     call.leave(a0, as<VehicleCollisAverageEnvironmentCollisionsFrame>(call.sp())->normalOut);
     call.move(a1, a0);
     if (call.callGuest(8, kMathfAddVector, kNextResult)) return;
@@ -8699,10 +8699,11 @@ checkFacing:
     if (call.callGuest(8, kMathfCopyVector, kModelPosition)) return;
 modelPosition:
     call.leave(v1, as<VehicleCollisAverageEnvironmentCollisionsFrame>(call.sp())->depthOut);
+    // type: v1 FloatCell
     call.leave(a0, call.reg(s0) + 0x50);
     call.leave(at, 0x40000000); // 2.0f
     f[5] = call.reg(at);
-    f[0] = call.read<uint32_t>(call.reg(v1));
+    f[0] = as<FloatCell>(call.reg(v1))->value;
     call.leave(v0, as<VehicleCollisAverageEnvironmentCollisionsFrame>(call.sp())->normalOut);
     f[0] = bozo::fadd(ctx, f[0], f[5]);
     f[1] = as<Vehicle>(call.reg(s0))->testPositionX;
@@ -8715,13 +8716,13 @@ modelPosition:
     f[1] = bozo::fadd(ctx, f[1], f[2]);
     call.leave(a1, call.reg(a1) + 0x20);
     as<Vehicle>(call.reg(s0))->testPositionX = f[1];
-    f[0] = call.read<uint32_t>(call.reg(v1));
+    f[0] = as<FloatCell>(call.reg(v1))->value;
     f[1] = std::bit_cast<uint32_t>(as<FVector>(call.reg(v0))->y);
     f[0] = bozo::fadd(ctx, f[0], f[5]);
     f[1] = bozo::fmul(ctx, f[1], f[0]);
     f[3] = bozo::fadd(ctx, f[3], f[1]);
     as<Vehicle>(call.reg(s0))->testPositionY = f[3];
-    f[0] = call.read<uint32_t>(call.reg(v1));
+    f[0] = as<FloatCell>(call.reg(v1))->value;
     f[1] = std::bit_cast<uint32_t>(as<FVector>(call.reg(v0))->z);
     f[0] = bozo::fadd(ctx, f[0], f[5]);
     f[1] = bozo::fmul(ctx, f[1], f[0]);

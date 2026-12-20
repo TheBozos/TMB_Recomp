@@ -52,6 +52,7 @@ using tmb::decomp::sdata;
 #include "records/HdResult.h"
 #include "records/hierlod.h"
 #include "records/FVector.h"
+#include "records/hiertranslate.h"
 #include "tmb/decomp/lifted.h"
 #include "bozo/recomp.h"
 
@@ -68,6 +69,7 @@ using namespace tmb::decomp::frames;
 using tmb::decomp::records::HdResult;
 using tmb::decomp::records::hierlod;
 using tmb::decomp::records::FVector;
+using tmb::decomp::records::hiertranslate;
 
 namespace
 {
@@ -216,7 +218,8 @@ TMB_ROUTINE(0x1d0190, "hdBspNode__FP12_hierbspnode", calls, none)
         kDone = 0x1d0260
     };
     constexpr uint32_t kFrame = 0xa0;
-    const auto matrix = [&] { return (call.read<uint16_t>(call.reg(s2) + 0x28) << 6) + call.reg(s0); };
+    // type: s2 HdCurStack
+    const auto matrix = [&] { return (as<HdCurStack>(call.reg(s2))->matrixIndex << 6) + call.reg(s0); };
     switch (call.from)
     {
     case 0:
@@ -1078,7 +1081,7 @@ case1cf214:
     call.leave(a2, as<HierNodeList>(call.reg(v1) - 0x8)->nodes);
     call.leave(v0, call.reg(v0) << 2);
     call.leave(a0, call.reg(a0) + call.reg(v0));
-    call.leave(v1, as<hierswitch>(call.reg(a0))->child);
+    call.leave(v1, as<hierswitch>(call.reg(a0))->children[0]);
     {
         const bool c = call.reg64(v1) == call.reg64(a2);
         call.move(v1, t0);
@@ -1455,8 +1458,9 @@ startMoved:
     call.move(a1, s3);
     if (call.callGuest(8, kMathfSubVector, kEndMoved)) return;
 endMoved:
+    // type: s1 hiertranslate
     call.leave(v1, call.read<uint16_t>((call.reg(s1) + 8)));
-    call.leave(v0, std::bit_cast<uint32_t>(as<FVector>(call.reg(s1) + 0x10)->w));
+    call.leave(v0, as<hiertranslate>(call.reg(s1))->firstChild);
     call.leave(a3, call.reg(v1) - 0x1);
     as<HdHatTraverseFrame>(call.sp())->node = call.reg(v0);
     if (call.reg64(a3) == 0)
@@ -1568,7 +1572,7 @@ switchNode:
     call.leave(v0, call.reg(v0) << 2);
     call.leave(v0, call.reg(s0) + call.reg(v0));
     // type: v0 hierswitch
-    call.leave(v1, as<hierswitch>(call.reg(v0))->child);
+    call.leave(v1, as<hierswitch>(call.reg(v0))->children[0]);
     as<HdHatTraverseFrame>(call.sp())->node = call.reg(v1);
     if (call.checkpoint(32, kChild)) return;
     goto child;

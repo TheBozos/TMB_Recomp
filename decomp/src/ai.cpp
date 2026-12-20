@@ -297,7 +297,7 @@ TMB_ROUTINE(0x1035f0, "aiOkToHuntUsingLOS__7Vehicle", leaf, v0)
         call.leave(a0, as<Driver>(target)->attractorPoints + (node << 2));
         // type: a0 AttractorPoints
         call.leave(a1, call.read<uint32_t>(slot));
-        call.leave(v0, as<AttractorPoints>(call.reg(a0))->groups[0] + call.reg(a1));
+        call.leave(v0, element<&AttractorPoints::groups>(call.reg(a0) + 0x8) + call.reg(a1));
         call.leave(v1, (call.read<uint8_t>(call.reg(v0) + 0x140) >> 1) & 1);
         if (call.reg64(v1) == 0)
             call.leave(t0, 0);
@@ -3006,8 +3006,9 @@ TMB_ROUTINE(0x106370, "aiFireRearWeapon__7Vehicle", calls, none)
             call.leave(v0, 0x4e0000);
             call.leave(v1, call.reg(a0) << 2);
             call.leave(v0, kTable);
+            // type: v0 GameConst 0x1a0
             call.leave(v1, call.reg(v1) + call.reg(v0));
-            call.leave(a0, call.read<uint32_t>(call.reg(v1)));
+            call.leave(a0, element<&GameConst::aiFireRearWeaponJumps>(call.reg(v1)));
             target = call.reg(a0);
         }
         switch (target)
@@ -3513,8 +3514,9 @@ TMB_ROUTINE(0x105e88, "aiCheckForGoodRearShot__7Vehicleff", calls, none)
     {
         call.leave(v1, call.reg(a0) << 2);
         call.leave(v0, kTable);
+        // type: v0 GameConst 0x170
         call.leave(v1, call.reg(v1) + call.reg(v0));
-        call.leave(a0, call.read<uint32_t>(call.reg(v1)));
+        call.leave(a0, element<&GameConst::aiCheckForGoodRearShotJumps>(call.reg(v1)));
         target = call.reg(a0);
     }
     switch (target)
@@ -3868,8 +3870,9 @@ TMB_ROUTINE(0x1054d8, "aiPickRearWeapon__7Vehicle", calls, none)
         {
             call.leave(v1, call.reg(a0) << 2);
             call.leave(v0, kTable);
+            // type: v0 GameConst 0x120
             call.leave(v1, call.reg(v1) + call.reg(v0));
-            call.leave(a0, call.read<uint32_t>(call.reg(v1)));
+            call.leave(a0, element<&GameConst::aiPickRearWeaponJumps>(call.reg(v1)));
             target = call.reg(a0);
         }
         uint32_t weapon = 0;

@@ -6,7 +6,6 @@ array b18 uint32_t s_trainsStartEnd 4
 array b28 uint32_t s_bridgeChunkTimes 6
 member 2c90 Vt_CorpseStrategy 1 vt_CorpseStrategy
 member 2f30 UnlockLevelPair 7 s_unlockLevelMap
-array 30b0 uint8_t rigidDebris_COLLIS_FUNK 48
 member 3158 Vt_reset 1 vt_reset
 array c450 uint32_t controlVal 16
 array c490 uint32_t speedVal 16
@@ -340,3 +339,5 @@ array 32a0 uint64_t rooftop2FirePoints 12  # 0x4e7a20: rooftop 2's six fire poin
 array 64b0 uint64_t suburbBlastPoints 8  # 0x4eac30: SuburbUpdate's blast points (16 bytes each, copied to sp+0x20)
 array d290 uint64_t minionShieldOffsets 8  # 0x4f1a10..0x4f1a4f: the four shield offsets (16 bytes each) Vehicle::minionTakeHit copies to sp+0x10..0x48
 array 3060 uint32_t s_electricCharX 3  # (float)
+array a90 uint32_t forceFieldUpdateJumps 6  # forceFieldUpdate's switch on the force field state (0x4e5210, states 2..7: the case address per state - 2)
+member 30b0 GccMemberFnPtr 6 rigidDebris_COLLIS_FUNK  # RigidDebris::update indexes it by kind << 3 (0x4e7830 + kind * 8), reads the int16 delta at +0 and the function at +4: six GCC 2 pointers to member (rigiddebris.cpp:2114, 2115: "fixed table? GameConst +0x30b0 uint16_t")

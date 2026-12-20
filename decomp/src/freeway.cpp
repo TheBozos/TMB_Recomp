@@ -743,7 +743,7 @@ afterBridgeDust1:
     call.leave(t1, 0x168);
     f[14] = call.read<uint32_t>(0x4f7ebc); // 0.02f
     call.move(a2, s0);
-    call.leave(a1, as<hierswitch>(call.reg(v0))->child2);
+    call.leave(a1, as<hierswitch>(call.reg(v0))->children[2]);
     call.leave(a3, call.reg(s3) + 0x40);
     call.leave(a0, sdata->game);
     f[15] = f[14];
@@ -805,10 +805,11 @@ afterAnimationGetCurrentFrame1:
     f[20] = f[0];
     call.leave(s1, call.reg(v0) + 0x52a8);
     // s_bridgeChunkTimes;
+    // type: s1 GameConst 0xb28
     call.leave(s0, call.reg(v1) + 0x52b0);
     // s_bridgeChunkPos;
 nextChunk:
-    f[0] = call.read<uint32_t>(call.reg(s1));
+    f[0] = element<&GameConst::s_bridgeChunkTimes>(call.reg(s1));
     f[0] = bozo::ps2f::fromInt(f[0]);
     bozo::fcompare(ctx, bozo::ps2f::eq(f[20], f[0]));
     call.move(a0, s0);
@@ -841,20 +842,21 @@ afterParticleCreateFx1:
     call.leave(v0, 0x4e0000);
     call.leave(s1, call.reg(v0) + 0x5298);
     // s_trainsStartEnd;
+    // type: s1 GameConst 0xb18
     call.leave(s2, 1);
     call.leave(s0, as<FreewayUpdateTrainWreckFrame>(call.sp())->trainHandles);
 nextTrainWindow:
     call.move(a0, s0);
     if (call.callGuest(8, kAnimationGetCurrentFrame, kAfterAnimationGetCurrentFrame2)) return;
 afterAnimationGetCurrentFrame2:
-    f[1] = call.read<uint32_t>(call.reg(s1));
+    f[1] = element<&GameConst::s_trainsStartEnd>(call.reg(s1));
     f[1] = bozo::ps2f::fromInt(f[1]);
     f[20] = f[0];
     bozo::fcompare(ctx, bozo::ps2f::le(f[1], f[20]));
     call.leave(v1, 0);
     if (!bozo::fcond(ctx))
         goto windowChecked;
-    f[0] = call.read<uint32_t>(call.reg(s1) + 4);
+    f[0] = element<&GameConst::s_trainsStartEnd>(call.reg(s1) + 0x4);
     f[0] = bozo::ps2f::fromInt(f[0]);
     bozo::fcompare(ctx, bozo::ps2f::le(f[20], f[0]));
     if (bozo::fcond(ctx))

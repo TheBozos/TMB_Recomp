@@ -2400,7 +2400,7 @@ corpseHit:
     call.leave(a1, 0);
     if (call.reg64(v0) == 0)
         goto accessoryCheck;
-    call.leave(a1, as<hierswitch>(call.reg(v0))->child1);
+    call.leave(a1, as<hierswitch>(call.reg(v0))->children[1]);
 accessoryCheck:
     if (call.reg64(a1) == 0)
         goto accessoryHit;

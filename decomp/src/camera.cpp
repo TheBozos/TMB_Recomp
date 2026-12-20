@@ -19,6 +19,7 @@ using tmb::decomp::records::Vehicle;
 using tmb::decomp::sdata;
 #include "tmb/decomp/ps2float.h"
 #include "tmb/decomp/routine.h"
+#include "records/GameData.h"
 #include "records/CamFullPov.h"
 #include "records/GameConst.h"
 #include "frames/camera.h"
@@ -30,6 +31,7 @@ using tmb::decomp::sdata;
 namespace sym = tmb::decomp::symbols;
 namespace ps2 = tmb::decomp::ps2;
 using tmb::decomp::Call;
+using tmb::decomp::records::GameData;
 using tmb::decomp::records::CamFullPov;
 using tmb::decomp::records::GameConst;
 using tmb::decomp::element;
@@ -1469,10 +1471,11 @@ TMB_ROUTINE(0x114de0, "UpdateMotionBlur__6Camerai", calls, none)
     call.leave(v0, element<&Camera::pov>(call.reg(a0)));
     call.leave(v1, 0x230000);
     call.leave(v1, sym::thisPOVcanBeMotionBlurred.address);
+    // type: v1 GameData 0x3e0
     // thisPOVcanBeMotionBlurred;
     call.leave(v0, call.reg(v0) << 2);
     call.leave(v0, call.reg(v0) + call.reg(v1));
-    call.leave(a0, call.read<uint32_t>(call.reg(v0)));
+    call.leave(a0, element<&GameData::thisPOVcanBeMotionBlurred>(call.reg(v0)));
     if (call.reg64(a0) == 0)
     {
         call.move(a1, s2);

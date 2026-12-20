@@ -12,6 +12,7 @@ using tmb::decomp::records::ViewDefRec;
 #include "smalldata.h"
 using tmb::decomp::sdata;
 #include "tmb/decomp/routine.h"
+#include "records/ShortCell.h"
 #include "frames/ieGs.h"
 #include "records/ViewportDef.h"
 #include "records/IncognitoEntertainmentGs.h"
@@ -20,6 +21,7 @@ using tmb::decomp::sdata;
 
 namespace sym = tmb::decomp::symbols;
 using tmb::decomp::Call;
+using tmb::decomp::records::ShortCell;
 using tmb::decomp::element;
 using namespace tmb::decomp::frames;
 using tmb::decomp::records::ViewportDef;
@@ -77,21 +79,24 @@ TMB_ROUTINE(0x1d61a8, "calcFrameBufferPositions__24IncognitoEntertainmentGSPQ224
         v0 = 2, v1 = 3, a1 = 5, a2 = 6, t0 = 8, t1 = 9, t2 = 10
     };
     [[maybe_unused]] auto *ctx = call.ctx;
+    // type: t2 ShortCell
+    // type: t1 ShortCell
+    // type: t0 ShortCell
     call.leave(a1, call.reg(a1) << 16);
     call.leave(a2, call.reg(a2) << 16);
     call.leave(a1, static_cast<uint32_t>(static_cast<int32_t>(call.reg(a1)) >> 16));
     call.leave(a2, static_cast<uint32_t>(static_cast<int32_t>(call.reg(a2)) >> 16));
     call.leave64(a1, bozo::mult(ctx->hi, ctx->lo, call.reg(a1), call.reg(a2)));
     call.leave(v1, 0xffffffff);
-    call.write<uint16_t>(call.reg(t2), 0);
+    as<ShortCell>(call.reg(t2))->value = std::bit_cast<int16_t>(static_cast<uint16_t>(0));
     call.leave(v1, static_cast<int64_t>(call.reg64(v1)) < static_cast<int64_t>(call.reg64(a1)));
     call.leave(v0, call.reg(a1) + 0x7ff);
     if (call.reg64(v1) != 0)
         call.leave64(v0, call.reg64(a1));
     call.leave(v0, static_cast<uint32_t>(static_cast<int32_t>(call.reg(v0)) >> 11));
-    call.write<uint16_t>(call.reg(t0), call.reg(v0));
+    as<ShortCell>(call.reg(t0))->value = std::bit_cast<int16_t>(static_cast<uint16_t>(call.reg(v0)));
     call.leave(v0, call.reg(v0) << 1);
-    call.write<uint16_t>(call.reg(t1), call.reg(v0));
+    as<ShortCell>(call.reg(t1))->value = std::bit_cast<int16_t>(static_cast<uint16_t>(call.reg(v0)));
     return;
 }
 

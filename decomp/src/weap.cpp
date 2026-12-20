@@ -23,6 +23,7 @@ using tmb::decomp::records::Vehicle;
 using tmb::decomp::sdata;
 #include "tmb/decomp/ps2float.h"
 #include "tmb/decomp/routine.h"
+#include "records/DbInteractive.h"
 #include "records/hierscale.h"
 #include "records/Interactives.h"
 #include "records/GameData.h"
@@ -39,6 +40,7 @@ using tmb::decomp::sdata;
 namespace sym = tmb::decomp::symbols;
 namespace ps2 = tmb::decomp::ps2;
 using tmb::decomp::Call;
+using tmb::decomp::records::DbInteractive;
 using tmb::decomp::records::hierscale;
 using tmb::decomp::fieldAt;
 using tmb::decomp::records::Interactives;
@@ -1069,6 +1071,7 @@ TMB_ROUTINE(0x1b0f30, "InitWeaponsAfter__7Weapons", calls, none)
         call.leave(s3, self + 0x8000);
         call.leave(v1, 0x480000);
         call.leave(s0, self + 0xb010);
+        // type: s0 Weapons 0xb010
         call.leave64(s1, 0);
         call.leave(s2, sym::axleShockWaveAnimHandle);
     }
@@ -1101,7 +1104,7 @@ TMB_ROUTINE(0x1b0f30, "InitWeaponsAfter__7Weapons", calls, none)
             return;
         [[fallthrough]];
     case kListed3:
-        call.leave(v1, call.read<uint32_t>(call.reg(s0)));
+        call.leave(v1, element<&Weapons::wreckingBallReticles>(call.reg(s0)));
         call.move(a0, s2);
         call.leave(v0, fieldAt<&TheGame::reticleShape3Node>(call.reg(s3) + 0x300c));
         call.move(a2, s1);
@@ -8856,10 +8859,11 @@ aiCar:
     call.leave64(v0, call.reg64(v0) | 0x28c0ull);
     as<Weapon>(call.reg(s1))->createCleared28 = call.reg(s7);
     call.leave(v0, call.reg(a1) + call.reg(v0));
+    // type: v0 TheGame 0x1b28c0
     call.leave(v0, call.reg(v0) + call.reg(v1));
     // type: a2 Vehicle
     call.leave(a0, as<Vehicle>(call.reg(a2))->ownerId);
-    call.leave(s0, call.read<uint32_t>(call.reg(v0)));
+    call.leave(s0, element<&TheGame::aiVehicles>(call.reg(v0)));
     call.leave(v1, as<Vehicle>(call.reg(s0))->ownerId);
     if (call.reg64(v1) == call.reg64(a0))
     {
@@ -8967,12 +8971,12 @@ playerCar:
     call.leave(v0, 0x1b0000);
     call.leave(v1, call.reg(s3) << 2);
     call.leave64(v0, call.reg64(v0) | 0x28b0ull);
-    // type: v0 TheGame 0x1b28b0
     as<Weapon>(call.reg(s1))->createCleared28 = call.reg(s7);
     call.leave(v0, call.reg(a1) + call.reg(v0));
+    // type: v0 TheGame 0x1b28b0
     call.leave(a0, as<Weapon>(call.reg(s1))->owner);
     call.leave(v0, call.reg(v0) + call.reg(v1));
-    call.leave(s0, call.read<uint32_t>(call.reg(v0)));
+    call.leave(s0, element<&TheGame::playerVehicles>(call.reg(v0)));
     // type: a0 Vehicle
     call.leave(v1, as<Vehicle>(call.reg(a0))->ownerId);
     call.leave(v0, as<Vehicle>(call.reg(s0))->ownerId);
@@ -13615,7 +13619,8 @@ entry:
     call.leave(v0, call.reg(a1) + call.reg(s1));
 entryFrom:
     call.leave(v1, call.read<uint32_t>(call.reg(v0)));
-    call.leave(a0, call.read<uint32_t>(call.reg(v1)));
+    // type: v1 DbInteractive
+    call.leave(a0, std::bit_cast<uint32_t>(as<DbInteractive>(call.reg(v1))->position));
     {
         const bool c = call.reg64(a0) == 0;
         call.leave(a0, sdata->game);
@@ -13649,7 +13654,8 @@ position:
     // type: a1 GameData 0x1f1a20
     call.leave(v0, call.reg(a1) + call.reg(s1));
     call.leave(v1, element<&GameData::shellInteractives>(call.reg(v0)));
-    call.leave(s1, call.read<uint32_t>(call.reg(v1)));
+    // type: v1 DbInteractive
+    call.leave(s1, std::bit_cast<uint32_t>(as<DbInteractive>(call.reg(v1))->position));
     if (call.reg64(s1) == 0)
     {
         call.leave(v0, element<&GameData::shellInteractives>(call.reg(a1) + 0x4000));

@@ -23,9 +23,9 @@ using tmb::decomp::records::FVector;
 // GasTank::InitGasTankBefore()
 TMB_ROUTINE(0x1359e8, "InitGasTankBefore__7GasTank", leaf, none)
 {
-    call.write<int32_t>(call.arg(0) + 0x80u, 0);
-    call.write<int32_t>(call.arg(0) + 0x84u, 0);
-    call.write<int32_t>(call.arg(0) + 0x88u, 0);
+    as<GasTank>(call.arg(0))->switchNode = std::bit_cast<uint32_t>(static_cast<int32_t>(0));
+    as<GasTank>(call.arg(0))->cs = std::bit_cast<uint32_t>(static_cast<int32_t>(0));
+    as<GasTank>(call.arg(0))->hier = std::bit_cast<uint32_t>(static_cast<int32_t>(0));
     call.write<int32_t>(call.arg(0) + 0x8cu, 0);
 }
 // void GasTank::InitGasTankAfter(int which): resets the tank: +4 (falling), +8 (dead), +0xc (rolling) = 0, +0x10 =

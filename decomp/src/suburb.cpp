@@ -16,6 +16,7 @@ using tmb::decomp::sdata;
 
 namespace sym = tmb::decomp::symbols;
 using tmb::decomp::Call;
+using tmb::decomp::fieldAt;
 using namespace tmb::decomp::frames;
 using tmb::decomp::records::TheGame;
 using tmb::decomp::as;
@@ -79,12 +80,13 @@ TMB_ROUTINE(0x187190, "SuburbInitAfter__Fv", calls, none)
         return;
     }
     const uint32_t record = sdata->game + 0x1a8000u;
+    // type: record TheGame 0x1a8000
     call.leave(v0, 0x1a8000u);
     call.leave(v1, record);
-    call.write<uint32_t>(record + 0x29cc, 0);
-    call.write<uint32_t>(record + 0x29c4, 0);
-    call.write<uint32_t>(record + 0x29c0, 0);
-    call.write<uint32_t>(record + 0x29c8, 0);
+    fieldAt<&TheGame::levelAnimIndex29cc>(record + 0x29cc) = 0;
+    fieldAt<&TheGame::levelAnimStarted29c4>(record + 0x29c4) = 0;
+    fieldAt<&TheGame::levelAnimOn29c0>(record + 0x29c0) = 0;
+    fieldAt<&TheGame::levelAnimWord29c8>(record + 0x29c8) = 0;
     call.close64(0x10, {{ra, 0}});
 }
 TMB_RESUMES(0x187190, 0x1871a0u, 0x1871b4u);
@@ -183,7 +185,7 @@ debrisNode:
     call.leave64(v1, call.reg64(v1) | 0x8000ull);
     call.leave(v0, call.reg(v0) + call.reg(v1));
     // type: v0 TheGame 0x1a8000
-    as<TheGame>(call.reg(v0) - 0x1a8000)->suburbBlastNode = call.reg(a0);
+    fieldAt<&TheGame::suburbBlastNode>(call.reg(v0) + 0x29d0) = call.reg(a0);
     call.leave64(s1, as<SuburbInitFrame>(call.sp())->savedS1);
 done:
     call.leave64(s0, as<SuburbInitFrame>(call.sp())->savedS0);
@@ -279,7 +281,7 @@ afterCarUnlockUpdate:
     call.leave(v0, sdata->game);
     call.leave(a0, call.reg(v0) + call.reg(s2));
     // type: a0 TheGame 0x1a8000
-    call.leave(v1, as<TheGame>(call.reg(a0) - 0x1a8000)->levelAnimOn29c0);
+    call.leave(v1, fieldAt<&TheGame::levelAnimOn29c0>(call.reg(a0) + 0x29c0));
     call.leave(v0, 0x4f0000);
     if (call.reg64(v1) == 0)
         goto afterBlowDebris;
@@ -293,7 +295,7 @@ afterCarUnlockUpdate:
     tmb::decomp::lifted::sdl(call, (call.sp() + offsetof(SuburbUpdateFrame, animDelaysTop1)), call.reg64(a1));
     tmb::decomp::lifted::sdr(call, (call.sp() + offsetof(SuburbUpdateFrame, animDelaysHigh)), call.reg64(a1));
     // type: a0 TheGame 0x1a8000
-    call.leave(v1, as<TheGame>(call.reg(a0) - 0x1a8000)->levelAnimIndex29cc);
+    call.leave(v1, fieldAt<&TheGame::levelAnimIndex29cc>(call.reg(a0) + 0x29cc));
     call.leave(s0, call.reg(v1) - 0x1);
     if (call.callGuest(8, kTimerGetFieldsLastFrame, kAfterTimerGetFieldsLastFrame)) return;
 afterTimerGetFieldsLastFrame:
@@ -302,10 +304,10 @@ afterTimerGetFieldsLastFrame:
     call.leave(a1, call.sp() + call.reg(v1));
     call.leave(a0, call.reg(a0) + call.reg(s2));
     // type: a0 TheGame 0x1a8000
-    call.leave(v1, as<TheGame>(call.reg(a0) - 0x1a8000)->levelAnimWord29c8);
+    call.leave(v1, fieldAt<&TheGame::levelAnimWord29c8>(call.reg(a0) + 0x29c8));
     call.leave(v1, call.reg(v1) + call.reg(v0));
     // type: a0 TheGame 0x1a8000
-    as<TheGame>(call.reg(a0) - 0x1a8000)->levelAnimWord29c8 = call.reg(v1);
+    fieldAt<&TheGame::levelAnimWord29c8>(call.reg(a0) + 0x29c8) = call.reg(v1);
     call.leave(v0, call.read<uint32_t>(call.reg(a1)));
     call.leave(v0, static_cast<int64_t>(call.reg64(v0)) < static_cast<int64_t>(call.reg64(v1)));
     call.leave(v1, 0x4f0000);
@@ -458,7 +460,7 @@ afterParticleCreateFx4:
     call.leave(v1, call.reg(v1) + call.reg(s2));
     f[14] = f[21];
     // type: v1 TheGame 0x1a8000
-    as<TheGame>(call.reg(v1) - 0x1a8000)->levelAnimOn29c0 = 0;
+    fieldAt<&TheGame::levelAnimOn29c0>(call.reg(v1) + 0x29c0) = 0;
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector)) return;
 afterMathfSetFVector:
     call.leave(a0, sdata->game);
@@ -469,7 +471,7 @@ afterMathfSetFVector:
     call.leave(v0, call.reg(a0) + call.reg(s2));
     f[14] = call.read<uint32_t>(0x4f91e8); // 0.01f
     // type: v0 TheGame 0x1a8000
-    call.leave(a1, as<TheGame>(call.reg(v0) - 0x1a8000)->suburbBlastNode);
+    call.leave(a1, fieldAt<&TheGame::suburbBlastNode>(call.reg(v0) + 0x29d0));
     f[12] = f[21];
     f[15] = call.read<uint32_t>(0x4f91ec); // 0.02f
     call.leave(t0, 0);

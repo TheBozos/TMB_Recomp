@@ -2,7 +2,7 @@
 frame GetHeading__10HelicopterP8_fvectorT1 HelicopterGetHeadingFrame 20
 0 uint32_t heading the heading atan2(dx, dy) (float), bounded in place by boundFAngle
 
-frame UpdateRot__10Helicopterf HelicopterUpdateRotFrame 40
+frame UpdateRot__10Helicopterf HelicopterUpdateRotFrame 40 anywhere
 0 uint32_t turn heading - the object's heading (float), bounded in place by boundFAngle
 30 uint32_t savedF20 callee-saved (float)
 
@@ -10,11 +10,11 @@ frame Update__5CableP10Helicopter CableUpdateFrame 40
 0 uint64_t offset the cable offset vector's low half (a copy of 0x4e56c0)
 8 uint64_t offsetHigh the cable offset vector's high half
 
-frame UpdateDeath__10Helicopter HelicopterUpdateDeathFrame 40
+frame UpdateDeath__10Helicopter HelicopterUpdateDeathFrame 40 anywhere
 30 uint32_t savedF20 callee-saved (float)
 38 uint32_t savedF21 callee-saved (float)
 
-frame Regen__10Helicopter HelicopterRegenFrame 40
+frame Regen__10Helicopter HelicopterRegenFrame 40 anywhere
 30 uint32_t savedF20 callee-saved (float)
 
 frame Update__10Helicopter HelicopterUpdateFrame 60
@@ -47,3 +47,12 @@ d8 uint32_t savedF21 callee-saved (float)
 e0 uint32_t savedF22 callee-saved (float)
 10 uint32_t[4] groundNormal hdHatTest's normal out for the point ahead
 20 uint32_t[4] pointOffset the model's position less the previous path point (mathfSubVector out)
+
+frame TakeHit__10HelicopterP8_fvectorii HelicopterTakeHitFrame 40 anywhere
+0 uint32_t vehicleIndex TheGame::IsInteractiveAVehicle's index out: the attacking vehicle (game + index * 0x2d00)
+
+frame InitHelisBefore__11Helicopters HelicoptersInitHelisBeforeFrame c0 via sp
+a0 uint32_t savedF20 callee-saved f20 (float)
+a8 uint32_t savedF21 callee-saved f21 (float)
+b0 uint32_t savedF22 callee-saved f22 (float)
+b8 uint32_t savedF23 callee-saved f23 (float)

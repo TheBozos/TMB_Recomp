@@ -42,7 +42,13 @@ namespace tmb::decomp::frames
         uint32_t fxPosZ;                         // +0x8 the particle point's z (float), body z +8..15
         uint8_t pad0[0x14];
         uint64_t savedRa;                        // +0x20 callee-saved
-        uint8_t pad1[0x28];
+        uint8_t pad1[0x8];
+        uint32_t savedF20;                       // +0x30 callee-saved f20 (float)
+        uint8_t pad2[0x4];
+        uint32_t savedF21;                       // +0x38 callee-saved f21 (float)
+        uint8_t pad3[0x4];
+        uint32_t savedF22;                       // +0x40 callee-saved f22 (float)
+        uint8_t pad4[0xc];
     };
     // UpdateRot__9FinalBossf
     struct FinalBossUpdateRotFrame
@@ -190,6 +196,9 @@ namespace tmb::decomp::frames
     static_assert(offsetof(FinalBossUpdateDeathFrame, fxPosY) == 0x4);
     static_assert(offsetof(FinalBossUpdateDeathFrame, fxPosZ) == 0x8);
     static_assert(offsetof(FinalBossUpdateDeathFrame, savedRa) == 0x20);
+    static_assert(offsetof(FinalBossUpdateDeathFrame, savedF20) == 0x30);
+    static_assert(offsetof(FinalBossUpdateDeathFrame, savedF21) == 0x38);
+    static_assert(offsetof(FinalBossUpdateDeathFrame, savedF22) == 0x40);
     static_assert(sizeof(FinalBossUpdateRotFrame) == 0x40);
     static_assert(offsetof(FinalBossUpdateRotFrame, turn) == 0x0);
     static_assert(offsetof(FinalBossUpdateRotFrame, savedF20) == 0x30);

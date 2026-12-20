@@ -3,20 +3,30 @@
 #include "symbols.h"
 #include "tmb/decomp/ps2float.h"
 #include "tmb/decomp/routine.h"
+#include "records/SceMpegSys.h"
+#include "records/SceMpeg.h"
+#include "records/GameData.h"
 
 namespace sym = tmb::decomp::symbols;
 namespace ps2 = tmb::decomp::ps2;
 using tmb::decomp::Call;
+using tmb::decomp::fieldAt;
+using tmb::decomp::records::SceMpegSys;
+using tmb::decomp::records::SceMpeg;
+using tmb::decomp::as;
+using tmb::decomp::records::GameData;
 
 // _markOutput
 TMB_ROUTINE(0x20e748, "_markOutput", leaf, v0)
 {
-    const int32_t o_theSceMpeg = call.read<int32_t>(sym::o_theSceMpeg);
-    const int32_t value = call.read<int32_t>(o_theSceMpeg + 0x40u);
-    const int32_t value2 = call.read<int32_t>(value + 0x8u);
+    const int32_t o_theSceMpeg = std::bit_cast<int32_t>(fieldAt<&GameData::theSceMpeg>(sym::o_theSceMpeg));
+    const int32_t value = std::bit_cast<int32_t>(as<SceMpeg>(o_theSceMpeg)->sys);
+    // type: value SceMpegSys
+    // type: o_theSceMpeg SceMpeg
+    const int32_t value2 = std::bit_cast<int32_t>(as<SceMpegSys>(value)->outputState);
     if (static_cast<int32_t>(value2) == 2)
     {
-        call.write<int32_t>(sym::o_isOutputPicture, 1);
+        fieldAt<&GameData::isOutputPicture>(sym::o_isOutputPicture) = std::bit_cast<uint32_t>(static_cast<int32_t>(1));
         call.ret(1u);
 
         // The registers the original leaves.
@@ -26,10 +36,10 @@ TMB_ROUTINE(0x20e748, "_markOutput", leaf, v0)
     }
     else
     {
-        const int32_t o_totalFrames = call.read<int32_t>(sym::o_totalFrames);
-        call.write<int32_t>(value + 0x8u, 2);
-        call.write<int32_t>(value + 0xacu, static_cast<int32_t>(o_totalFrames));
-        call.write<int32_t>(sym::o_isOutputPicture, 1);
+        const int32_t o_totalFrames = std::bit_cast<int32_t>(fieldAt<&GameData::totalFrames>(sym::o_totalFrames));
+        as<SceMpegSys>(value)->outputState = std::bit_cast<uint32_t>(static_cast<int32_t>(2));
+        as<SceMpegSys>(value)->totalFrames = std::bit_cast<uint32_t>(static_cast<int32_t>(static_cast<int32_t>(o_totalFrames)));
+        fieldAt<&GameData::isOutputPicture>(sym::o_isOutputPicture) = std::bit_cast<uint32_t>(static_cast<int32_t>(1));
         call.ret(1u);
 
         // The registers the original leaves.

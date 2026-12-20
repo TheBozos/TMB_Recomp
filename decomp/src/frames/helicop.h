@@ -101,6 +101,25 @@ namespace tmb::decomp::frames
         uint32_t savedF22;                       // +0xe0 callee-saved (float)
         uint8_t pad13[0xc];
     };
+    // TakeHit__10HelicopterP8_fvectorii
+    struct HelicopterTakeHitFrame
+    {
+        uint32_t vehicleIndex;                   // +0x0 TheGame::IsInteractiveAVehicle's index out: the attacking vehicle (game + index * 0x2d00)
+        uint8_t pad0[0x3c];
+    };
+    // InitHelisBefore__11Helicopters
+    struct HelicoptersInitHelisBeforeFrame
+    {
+        uint8_t pad0[0xa0];
+        uint32_t savedF20;                       // +0xa0 callee-saved f20 (float)
+        uint8_t pad1[0x4];
+        uint32_t savedF21;                       // +0xa8 callee-saved f21 (float)
+        uint8_t pad2[0x4];
+        uint32_t savedF22;                       // +0xb0 callee-saved f22 (float)
+        uint8_t pad3[0x4];
+        uint32_t savedF23;                       // +0xb8 callee-saved f23 (float)
+        uint8_t pad4[0x4];
+    };
 #pragma pack(pop)
     static_assert(sizeof(HelicopterGetHeadingFrame) == 0x20);
     static_assert(offsetof(HelicopterGetHeadingFrame, heading) == 0x0);
@@ -144,4 +163,11 @@ namespace tmb::decomp::frames
     static_assert(offsetof(HelicopterUpdateTransFrame, savedF20) == 0xd0);
     static_assert(offsetof(HelicopterUpdateTransFrame, savedF21) == 0xd8);
     static_assert(offsetof(HelicopterUpdateTransFrame, savedF22) == 0xe0);
+    static_assert(sizeof(HelicopterTakeHitFrame) == 0x40);
+    static_assert(offsetof(HelicopterTakeHitFrame, vehicleIndex) == 0x0);
+    static_assert(sizeof(HelicoptersInitHelisBeforeFrame) == 0xc0);
+    static_assert(offsetof(HelicoptersInitHelisBeforeFrame, savedF20) == 0xa0);
+    static_assert(offsetof(HelicoptersInitHelisBeforeFrame, savedF21) == 0xa8);
+    static_assert(offsetof(HelicoptersInitHelisBeforeFrame, savedF22) == 0xb0);
+    static_assert(offsetof(HelicoptersInitHelisBeforeFrame, savedF23) == 0xb8);
 }

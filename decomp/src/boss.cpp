@@ -3,6 +3,7 @@
 #include "smalldata.h"
 using tmb::decomp::sdata;
 #include "tmb/decomp/routine.h"
+#include "records/DestructNode.h"
 #include "frames/boss.h"
 #include "records/hierhead.h"
 #include "records/TakeHitDat.h"
@@ -24,6 +25,8 @@ using tmb::decomp::sdata;
 
 namespace sym = tmb::decomp::symbols;
 using tmb::decomp::Call;
+using tmb::decomp::fieldAt;
+using tmb::decomp::records::DestructNode;
 using namespace tmb::decomp::frames;
 using tmb::decomp::element;
 using tmb::decomp::records::hierhead;
@@ -50,7 +53,7 @@ using tmb::decomp::records::FVector;
 // void FinalBoss::AddEpNode(_hierhead *node): +0x9c = node.
 TMB_ROUTINE(0x111f78, "AddEpNode__9FinalBossP9_hierhead", leaf, none)
 {
-    call.write<uint32_t>(call.arg(0) + 0x9c, call.arg(1));
+    as<FinalBoss>(call.arg(0))->epNode = call.arg(1);
 }
 TMB_WAITS(0x111f78);
 
@@ -76,12 +79,13 @@ TMB_ROUTINE(0x111a18, "GetHeading__9FinalBossP8_fvectorT1", calls, none)
     {
         call.open64(0x20, {{ra, 0x10}});
         const uint32_t from = call.reg(a1), to = call.reg(a2);
+        // type: from FVector
         f[3] = 0;
         f[1] = call.read<uint32_t>(to);
-        f[0] = call.read<uint32_t>(from + 4);
+        f[0] = std::bit_cast<uint32_t>(as<FVector>(from)->y);
         f[2] = call.read<uint32_t>(to + 4);
         f[13] = bozo::fsub(ctx, f[2], f[0]);
-        f[0] = call.read<uint32_t>(from);
+        f[0] = std::bit_cast<uint32_t>(as<FVector>(from)->x);
         bozo::fcompare(ctx, bozo::ps2f::eq(f[13], f[3]));
         f[12] = bozo::fsub(ctx, f[1], f[0]);
         if (bozo::fcond(ctx))
@@ -209,7 +213,7 @@ TMB_ROUTINE(0x1117c0, "GetClosestPlayer__9FinalBoss", calls, none)
         call.move(s1, a0);
         call.leave(s2, 0);
         f[0] = call.read<uint32_t>(kFar);
-        call.leave(s3, as<TheGame>(call.reg(v0) - 0x1b0000)->playerCount);
+        call.leave(s3, fieldAt<&TheGame::playerCount>(call.reg(v0) + 0x3db8));
         as<FinalBoss>(call.reg(s1))->closestPlayerDistance = f[0];
         if (static_cast<int32_t>(call.reg(s3)) <= 0)
             return finish();
@@ -233,13 +237,14 @@ TMB_ROUTINE(0x1117c0, "GetClosestPlayer__9FinalBoss", calls, none)
         else if (at != kMeasured)
             return;
         const uint32_t self = call.reg(s1);
-        f[1] = call.read<uint32_t>(self + 0xe4);
+        // type: self FinalBoss
+        f[1] = as<FinalBoss>(self)->closestPlayerDistance;
         bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
         call.leave(s2, call.reg(s2) + 1);
         if (bozo::fcond(ctx))
         {
-            call.write<uint32_t>(self + 0xe4, f[0]);
-            call.write<uint32_t>(self + 0xe8, call.reg(s0));
+            as<FinalBoss>(self)->closestPlayerDistance = f[0];
+            as<FinalBoss>(self)->closestPlayer = call.reg(s0);
         }
         const bool more = static_cast<int32_t>(call.reg(s2)) < static_cast<int32_t>(call.reg(s3));
         call.leave(v0, more);
@@ -284,21 +289,21 @@ TMB_ROUTINE(0x10f1c0, "InitBossBefore__9FinalBoss", calls, none)
         const uint32_t self = call.reg(s0);
         call.leave(a0, self + 0x40);
         f[20] = 0;
-        call.write<uint32_t>(self + 0x4, 1);
-        call.write<uint32_t>(self + 0x8, 0);
+        as<FinalBoss>(self)->started = 1;
+        as<FinalBoss>(self)->state = 0;
         f[12] = f[20];
-        call.write<uint32_t>(self + 0x20, 0);
+        as<FinalBoss>(self)->dying = 0;
         f[13] = f[20];
-        call.write<uint32_t>(self + 0x24, 0);
+        as<FinalBoss>(self)->deathTimer = 0;
         f[14] = f[20];
         call.write<uint32_t>(self + 0x28, 0);
         call.write<uint32_t>(self + 0x2c, 0);
         call.write<uint32_t>(self + 0x30, 0);
         call.write<uint32_t>(self + 0x34, 0);
-        call.write<uint32_t>(self + 0x3c, 0);
-        call.write<uint32_t>(self + 0x1c, call.reg(v0));
-        call.write<uint32_t>(self + 0x10, 2);
-        call.write<uint32_t>(self + 0x18, call.reg(v0));
+        as<FinalBoss>(self)->shieldHits = 0;
+        as<FinalBoss>(self)->health = call.reg(v0);
+        as<FinalBoss>(self)->phase = 2;
+        as<FinalBoss>(self)->initialHealth = call.reg(v0);
         if (call.callGuest(8, kSetFVector, kFirstSet))
             return;
         [[fallthrough]];
@@ -316,15 +321,15 @@ TMB_ROUTINE(0x10f1c0, "InitBossBefore__9FinalBoss", calls, none)
     {
         const uint32_t self = call.reg(s0);
         call.leave(v0, 0xffffffffu);
-        call.write<uint32_t>(self + 0xf0, 0);
-        call.write<uint32_t>(self + 0xf4, 0xffffffffu);
-        call.write<uint32_t>(self + 0xe4, f[20]);
+        as<FinalBoss>(self)->waypoint = 0;
+        as<FinalBoss>(self)->previousWaypoint = 0xffffffffu;
+        as<FinalBoss>(self)->closestPlayerDistance = f[20];
         call.write<uint32_t>(self + 0x90, f[20]);
         call.write<uint32_t>(self + 0x94, f[20]);
-        call.write<uint32_t>(self + 0xe8, 0);
+        as<FinalBoss>(self)->closestPlayer = 0;
         sdata->firstField = call.reg(s1);
-        call.write<uint32_t>(self + 0x9c, 0);
-        call.write<uint32_t>(self + 0xe0, 0);
+        as<FinalBoss>(self)->epNode = 0;
+        as<FinalBoss>(self)->cs = 0;
         f[20] = as<FinalBossInitBossBeforeFrame>(call.sp())->savedF20;
         call.close64(0x40, {{ra, 0x20}, {s1, 0x10}, {s0, 0}});
         break;
@@ -374,14 +379,14 @@ TMB_ROUTINE(0x111e80, "RegenBoss__9FinalBoss", calls, none)
         as<FinalBossRegenBossFrame>(call.sp())->savedF20 = f[20];
         call.leave(a0, 0);
         const uint32_t self = call.reg(s0);
-        call.write<uint32_t>(self + 0x4, 1);
+        as<FinalBoss>(self)->started = 1;
         call.leave(a1, 7);
-        call.write<uint32_t>(self + 0x20, 0);
-        call.write<uint32_t>(self + 0x24, 0);
+        as<FinalBoss>(self)->dying = 0;
+        as<FinalBoss>(self)->deathTimer = 0;
         call.write<uint32_t>(self + 0x28, 0);
         call.write<uint32_t>(self + 0x2c, 0);
-        call.write<uint32_t>(self + 0x1c, 3);
-        call.write<uint32_t>(self + 0xf4, 0xffffffffu);
+        as<FinalBoss>(self)->health = 3;
+        as<FinalBoss>(self)->previousWaypoint = 0xffffffffu;
         if (call.callGuest(8, kRand, kChosen))
             return;
         [[fallthrough]];
@@ -392,7 +397,7 @@ TMB_ROUTINE(0x111e80, "RegenBoss__9FinalBoss", calls, none)
         f[20] = 0;
         call.leave(a0, body());
         call.leave64(a1, bozo::mult(ctx->hi, ctx->lo, call.reg(v0), 0x30));
-        call.write<uint32_t>(self + 0xf0, call.reg(v0));
+        as<FinalBoss>(self)->waypoint = call.reg(v0);
         call.leave(a0, call.reg(a0) + 0x10);
         call.leave(a1, call.reg(a1) + 0x100);
         call.leave(a1, self + call.reg(a1));
@@ -475,8 +480,8 @@ TMB_ROUTINE(0x111870, "GetNextAttractPt__9FinalBoss", calls, none)
         call.leave(v1, 0x30);
         call.move(s0, a0);
         const uint32_t self = call.reg(s0);
-        call.leave(a0, call.read<uint32_t>(self + 0xf0));
-        call.leave(v0, call.read<uint32_t>(self + 0x10));
+        call.leave(a0, as<FinalBoss>(self)->waypoint);
+        call.leave(v0, as<FinalBoss>(self)->phase);
         call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(a0), call.reg(v1)));
         call.leave(v0, call.reg(v0) - 2);
         const bool ending = call.reg(v0) < 2;
@@ -487,12 +492,13 @@ TMB_ROUTINE(0x111870, "GetNextAttractPt__9FinalBoss", calls, none)
         {
             call.leave(v1, 1);
             call.leave(v0, 8);
-            call.write<uint32_t>(self + 0xf0, 8);
-            call.write<uint32_t>(self + 0x8, 1);
+            as<FinalBoss>(self)->waypoint = 8;
+            as<FinalBoss>(self)->state = 1;
             return finish();
         }
         const uint32_t point = call.reg(s1);
-        call.leave(a1, call.read<uint32_t>(point + 0x10));
+        // type: point BossWaypoint
+        call.leave(a1, as<BossWaypoint>(point)->nextCount);
         call.leave(v0, 1);
         if (call.reg64(a1) == 0)
         {
@@ -508,13 +514,13 @@ TMB_ROUTINE(0x111870, "GetNextAttractPt__9FinalBoss", calls, none)
             bool first = true;
             if (count == 2)
             {
-                call.leave(v1, call.read<uint32_t>(self + 0xf4));
-                call.leave(v0, call.read<uint32_t>(point + 0x14));
+                call.leave(v1, as<FinalBoss>(self)->previousWaypoint);
+                call.leave(v0, as<BossWaypoint>(point)->next[0]);
                 first = call.reg64(v1) != call.reg64(v0);
             }
-            call.write<uint32_t>(self + 0xf4, call.reg(a0));
+            as<FinalBoss>(self)->previousWaypoint = call.reg(a0);
             call.leave(v0, call.read<uint32_t>(point + (first ? 0x14 : 0x18)));
-            call.write<uint32_t>(self + 0xf0, call.reg(v0));
+            as<FinalBoss>(self)->waypoint = call.reg(v0);
             return finish();
         }
         call.leave(a1, count - 1);
@@ -525,11 +531,12 @@ TMB_ROUTINE(0x111870, "GetNextAttractPt__9FinalBoss", calls, none)
     else if (call.from != kChosen)
         return;
     const uint32_t self = call.reg(s0);
+    // type: self FinalBoss
     // type: s1 BossWaypoint
     call.move(a1, v0);
     call.leave(a3, call.reg(s1) + 0x14);
     call.leave(a2, call.reg(a1) << 2);
-    call.leave(v0, call.read<uint32_t>(self + 0xf4));
+    call.leave(v0, as<FinalBoss>(self)->previousWaypoint);
     call.leave(v1, call.reg(a3) + call.reg(a2));
     call.leave(a0, element<&BossWaypoint::next>(call.reg(v1)));
     if (call.reg64(a0) == call.reg64(v0))
@@ -543,11 +550,11 @@ TMB_ROUTINE(0x111870, "GetNextAttractPt__9FinalBoss", calls, none)
             call.leave(a1, 0);
         call.leave(a2, call.reg(a1) << 2);
     }
-    call.leave(v0, call.read<uint32_t>(self + 0xf0));
+    call.leave(v0, as<FinalBoss>(self)->waypoint);
     call.leave(a0, call.reg(a3) + call.reg(a2));
-    call.write<uint32_t>(self + 0xf4, call.reg(v0));
+    as<FinalBoss>(self)->previousWaypoint = call.reg(v0);
     call.leave(v1, element<&BossWaypoint::next>(call.reg(a0)));
-    call.write<uint32_t>(self + 0xf0, call.reg(v1));
+    as<FinalBoss>(self)->waypoint = call.reg(v1);
     finish();
 }
 TMB_RESUMES(0x111870, 0x111924u);
@@ -645,7 +652,7 @@ TMB_ROUTINE(0x111a70, "TakeHit__9FinalBossP8_fvectorii", calls, none)
                 call.leave(v1, kForceField);
                 call.leave(v0, call.reg(v0) + call.reg(v1));
                 // type: v0 TheGame 0x150560
-                call.leave(a0, as<TheGame>(call.reg(v0) - 0x150560)->hitInfoFrom);
+                call.leave(a0, fieldAt<&TheGame::hitInfoFrom>(call.reg(v0)));
                 if (call.callGuest(8, kForceFieldTakeHit, kHitTaken))
                     return;
                 at = kHitTaken;
@@ -736,15 +743,16 @@ TMB_ROUTINE(0x111a70, "TakeHit__9FinalBossP8_fvectorii", calls, none)
     {
         // v0 the vehicle.
         const uint32_t self = call.reg(s0), vehicle = call.reg(v0);
-        call.leave(v1, call.read<uint32_t>(self + 0x1c));
+        // type: self FinalBoss
+        call.leave(v1, as<FinalBoss>(self)->health);
         call.leave(a0, call.read<uint32_t>(vehicle + 0x2068));
         call.leave(a2, call.reg(v1) - call.reg(s1));
         f[0] = bozo::ps2f::fromInt(call.reg(a2));
-        call.write<uint32_t>(self + 0x1c, call.reg(a2));
+        as<FinalBoss>(self)->health = call.reg(a2);
         call.write<uint32_t>(vehicle + 0x3f4, f[0]);
         if (call.reg64(a0) != 0)
         {
-            call.leave(t1, call.read<uint32_t>(self + 0xe0));
+            call.leave(t1, as<FinalBoss>(self)->cs);
             call.move(a1, s3);
             call.move(a3, s2);
             call.leave(t0, 0);
@@ -780,7 +788,7 @@ TMB_ROUTINE(0x111a70, "TakeHit__9FinalBossP8_fvectorii", calls, none)
     call.leave(v0, kForceField);
     call.leave(v0, call.reg(v1) + call.reg(v0));
     // type: v0 TheGame 0x150560
-    call.leave(a0, as<TheGame>(call.reg(v0) - 0x150560)->hitInfoFrom);
+    call.leave(a0, fieldAt<&TheGame::hitInfoFrom>(call.reg(v0)));
     if (call.callGuest(8, kForceFieldTakeHit, kShieldHit))
         return;
     finish();
@@ -816,9 +824,9 @@ TMB_ROUTINE(0x111c50, "UpdateDeath__9FinalBoss", calls, none)
     uint32_t *f = ctx->fu;
     const auto finish = [&] {
         const uint32_t sp = call.sp();
-        f[22] = call.read<uint32_t>(sp + 0x40);
-        f[21] = call.read<uint32_t>(sp + 0x38);
-        f[20] = call.read<uint32_t>(sp + 0x30);
+        f[22] = as<FinalBossUpdateDeathFrame>(sp)->savedF22;
+        f[21] = as<FinalBossUpdateDeathFrame>(sp)->savedF21;
+        f[20] = as<FinalBossUpdateDeathFrame>(sp)->savedF20;
         call.close64(0x50, {{ra, 0x20}, {s0, 0x10}});
     };
     // type: s0 FinalBoss
@@ -851,14 +859,14 @@ TMB_ROUTINE(0x111c50, "UpdateDeath__9FinalBoss", calls, none)
         call.move(s0, a0);
         // type: s0 FinalBoss
         const uint32_t sp = call.sp();
-        call.write<uint32_t>(sp + 0x40, f[22]);
-        call.write<uint32_t>(sp + 0x38, f[21]);
-        call.write<uint32_t>(sp + 0x30, f[20]);
+        as<FinalBossUpdateDeathFrame>(sp)->savedF22 = f[22];
+        as<FinalBossUpdateDeathFrame>(sp)->savedF21 = f[21];
+        as<FinalBossUpdateDeathFrame>(sp)->savedF20 = f[20];
         const uint32_t self = call.reg(s0);
-        call.leave(v0, call.read<uint32_t>(self + 0x24) + 1);
+        call.leave(v0, as<FinalBoss>(self)->deathTimer + 1);
         const bool falling = static_cast<int32_t>(call.reg(v0)) < 120;
         call.leave(v1, falling);
-        call.write<uint32_t>(self + 0x24, call.reg(v0));
+        as<FinalBoss>(self)->deathTimer = call.reg(v0);
         if (!falling)
         {
             call.leave(v0, body());
@@ -868,17 +876,18 @@ TMB_ROUTINE(0x111c50, "UpdateDeath__9FinalBoss", calls, none)
         }
         call.leave(v0, body());
         const uint32_t b = call.reg(v0);
+        // type: b HierCsPool
         f[3] = call.read<uint32_t>(kDrop);
-        f[1] = call.read<uint32_t>(b + 0x18);
+        f[1] = as<HierCsPool>(b)->positionZ;
         call.leave(a1, b + 0x60);
-        f[0] = call.read<uint32_t>(b + 0x68);
+        f[0] = as<HierCsPool>(b)->yaw;
         call.leave(a0, b + 0x20);
         f[2] = call.read<uint32_t>(kTurn);
         f[1] = bozo::fsub(ctx, f[1], f[3]);
         f[22] = 0;
         f[0] = bozo::fadd(ctx, f[0], f[2]);
-        call.write<uint32_t>(b + 0x18, f[1]);
-        call.write<uint32_t>(b + 0x68, f[0]);
+        as<HierCsPool>(b)->positionZ = f[1];
+        as<HierCsPool>(b)->yaw = f[0];
         if (call.callGuest(8, kRotMatrixRPH, kTurned))
             return;
         [[fallthrough]];
@@ -1166,7 +1175,8 @@ TMB_ROUTINE(0x111340, "UpdateRot__9FinalBossf", calls, none)
         // type: s0 FinalBoss
         call.leave(a0, body());
         const uint32_t b = call.reg(a0);
-        call.write<uint32_t>(b + 0x64, f[0]);
+        // type: b HierCsPool
+        as<HierCsPool>(b)->roll = f[0];
         call.leave(v1, as<FinalBoss>(call.reg(s0))->state);
         call.leave(a1, 4);
         const uint32_t state = call.reg(v1);
@@ -1192,7 +1202,7 @@ TMB_ROUTINE(0x111340, "UpdateRot__9FinalBossf", calls, none)
             call.leave(v0, 1);
             if (mode == 0)
             {
-                f[12] = call.read<uint32_t>(b + 0x60);
+                f[12] = as<HierCsPool>(b)->pitch;
                 f[14] = call.read<uint32_t>(kPitchRateHover);
                 f[13] = sdata->pitchWhenHover;
             }
@@ -1201,7 +1211,7 @@ TMB_ROUTINE(0x111340, "UpdateRot__9FinalBossf", calls, none)
                 call.leave(v0, 2);
                 if (mode == 1)
                 {
-                    f[12] = call.read<uint32_t>(b + 0x60);
+                    f[12] = as<HierCsPool>(b)->pitch;
                     f[14] = call.read<uint32_t>(kPitchRateAcc);
                     f[13] = sdata->pitchWhenAcc;
                 }
@@ -1211,11 +1221,11 @@ TMB_ROUTINE(0x111340, "UpdateRot__9FinalBossf", calls, none)
                     if (mode == 2)
                     {
                         f[14] = call.read<uint32_t>(kPitchRateFly);
-                        f[12] = call.read<uint32_t>(b + 0x60);
+                        f[12] = as<HierCsPool>(b)->pitch;
                     }
                     else
                     {
-                        f[12] = call.read<uint32_t>(b + 0x60);
+                        f[12] = as<HierCsPool>(b)->pitch;
                         f[13] = call.read<uint32_t>(mode == 4 ? kPitchOther : static_cast<uint32_t>(sym::pitchWhenRising));
                         f[14] = call.read<uint32_t>(kPitchRateOther);
                     }
@@ -2253,7 +2263,7 @@ afterRegisterFodderLock:
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(v1, call.reg(v1) + call.reg(v0));
     // type: v1 TheGame 0x1a8000
-    call.leave(a0, as<TheGame>(call.reg(v1) - 0x1a8000)->gameMode);
+    call.leave(a0, fieldAt<&TheGame::gameMode>(call.reg(v1) + 0x6650));
     if (call.reg64(a0) != call.reg64(s6))
         goto normalHealth;
     f[0] = sdata->BLACK_RAZOR_INITIAL_HEALTH;
@@ -2273,7 +2283,8 @@ setHealth:
         goto sounds;
     call.leave(v1, as<Destructible>(call.reg(v0))->node);
     call.leave(v0, call.read<uint16_t>(sym::BLACK_RAZOR_INITIAL_HEALTH));
-    call.write<uint16_t>(call.reg(v1) + 0xa, call.reg(v0));
+    // type: v1 DestructNode
+    as<DestructNode>(call.reg(v1))->damagePerStage = call.reg(v0);
 sounds:
     call.leave(a0, call.reg(s3) + 0x9e4);
     if (call.callGuest(8, kInitFinalBossSound, kAfterInitFinalBossSound)) return;
@@ -2287,7 +2298,7 @@ afterInitHelicopterSound:
     call.leave(a0, 1);
     call.leave(v1, call.reg(v1) + call.reg(v0));
     // type: v1 TheGame 0x1a8000
-    call.leave(v1, as<TheGame>(call.reg(v1) - 0x1a8000)->difficulty);
+    call.leave(v1, fieldAt<&TheGame::difficulty>(call.reg(v1) + 0x6654));
     call.leave(v0, static_cast<int64_t>(call.reg64(v1)) < 2);
     if (call.reg64(v1) == call.reg64(a0))
         goto medium;
@@ -3315,10 +3326,10 @@ afterMathfRand3:
     }
     call.leave(s0, call.sp() + offsetof(FinalBossUpdateBossFrame, ramPosX));
     call.leave(v1, call.reg(v0) + 0x5080);
-    f[12] = as<GameData>(call.reg(v0) + 0x4d00)->missileLauncher[0];
-    f[14] = as<GameData>(call.reg(v1) - 0x380)->missileLauncher[2];
+    f[12] = element<&GameData::missileLauncher>(call.reg(v0) + 0x5080);
+    f[14] = element<&GameData::missileLauncher>(call.reg(v1) + 0x8);
     call.move(a0, s0);
-    f[13] = as<GameData>(call.reg(v1) - 0x380)->missileLauncher[1];
+    f[13] = element<&GameData::missileLauncher>(call.reg(v1) + 0x4);
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector1)) return;
 afterMathfSetFVector1:
     call.leave(a0, as<FinalBoss>(call.reg(s1))->cs);
@@ -3326,12 +3337,12 @@ afterMathfSetFVector1:
 state3Part6:
     // type: v0 GameData -0x4d00
     call.leave(s0, call.sp() + offsetof(FinalBossUpdateBossFrame, ramPosX));
-    f[12] = as<GameData>(call.reg(v0) + 0x4d00)->missileLauncher[0];
+    f[12] = element<&GameData::missileLauncher>(call.reg(v0) + 0x5080);
     call.move(a0, s0);
     call.leave(v0, call.reg(v0) + 0x5080);
     f[12] = f[12] ^ 0x80000000;
-    f[14] = as<GameData>(call.reg(v0) - 0x380)->missileLauncher[2];
-    f[13] = as<GameData>(call.reg(v0) - 0x380)->missileLauncher[1];
+    f[14] = element<&GameData::missileLauncher>(call.reg(v0) + 0x8);
+    f[13] = element<&GameData::missileLauncher>(call.reg(v0) + 0x4);
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector2)) return;
 afterMathfSetFVector2:
     call.leave(a0, as<FinalBoss>(call.reg(s1))->cs);
@@ -3753,10 +3764,10 @@ afterMathfRand6:
     }
     call.leave(s0, call.sp() + offsetof(FinalBossUpdateBossFrame, ramPosX));
     call.leave(v1, call.reg(v0) + 0x5080);
-    f[12] = as<GameData>(call.reg(v0) + 0x4d00)->missileLauncher[0];
-    f[14] = as<GameData>(call.reg(v1) - 0x380)->missileLauncher[2];
+    f[12] = element<&GameData::missileLauncher>(call.reg(v0) + 0x5080);
+    f[14] = element<&GameData::missileLauncher>(call.reg(v1) + 0x8);
     call.move(a0, s0);
-    f[13] = as<GameData>(call.reg(v1) - 0x380)->missileLauncher[1];
+    f[13] = element<&GameData::missileLauncher>(call.reg(v1) + 0x4);
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector3)) return;
 afterMathfSetFVector3:
     call.leave(a0, as<FinalBoss>(call.reg(s1))->cs);
@@ -3764,12 +3775,12 @@ afterMathfSetFVector3:
 state5Part2:
     // type: v0 GameData -0x4d00
     call.leave(s0, call.sp() + offsetof(FinalBossUpdateBossFrame, ramPosX));
-    f[12] = as<GameData>(call.reg(v0) + 0x4d00)->missileLauncher[0];
+    f[12] = element<&GameData::missileLauncher>(call.reg(v0) + 0x5080);
     call.move(a0, s0);
     call.leave(v0, call.reg(v0) + 0x5080);
     f[12] = f[12] ^ 0x80000000;
-    f[14] = as<GameData>(call.reg(v0) - 0x380)->missileLauncher[2];
-    f[13] = as<GameData>(call.reg(v0) - 0x380)->missileLauncher[1];
+    f[14] = element<&GameData::missileLauncher>(call.reg(v0) + 0x8);
+    f[13] = element<&GameData::missileLauncher>(call.reg(v0) + 0x4);
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector4)) return;
 afterMathfSetFVector4:
     call.leave(a0, as<FinalBoss>(call.reg(s1))->cs);
@@ -3836,10 +3847,10 @@ afterMathfRand8:
     }
     call.leave(s0, call.sp() + offsetof(FinalBossUpdateBossFrame, ramPosX));
     call.leave(v1, call.reg(v0) + 0x5080);
-    f[12] = as<GameData>(call.reg(v0) + 0x4d00)->missileLauncher[0];
-    f[14] = as<GameData>(call.reg(v1) - 0x380)->missileLauncher[2];
+    f[12] = element<&GameData::missileLauncher>(call.reg(v0) + 0x5080);
+    f[14] = element<&GameData::missileLauncher>(call.reg(v1) + 0x8);
     call.move(a0, s0);
-    f[13] = as<GameData>(call.reg(v1) - 0x380)->missileLauncher[1];
+    f[13] = element<&GameData::missileLauncher>(call.reg(v1) + 0x4);
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector5)) return;
 afterMathfSetFVector5:
     call.leave(a0, as<FinalBoss>(call.reg(s1))->cs);
@@ -3847,12 +3858,12 @@ afterMathfSetFVector5:
 state5Part5:
     // type: v0 GameData -0x4d00
     call.leave(s0, call.sp() + offsetof(FinalBossUpdateBossFrame, ramPosX));
-    f[12] = as<GameData>(call.reg(v0) + 0x4d00)->missileLauncher[0];
+    f[12] = element<&GameData::missileLauncher>(call.reg(v0) + 0x5080);
     call.move(a0, s0);
     call.leave(v0, call.reg(v0) + 0x5080);
     f[12] = f[12] ^ 0x80000000;
-    f[14] = as<GameData>(call.reg(v0) - 0x380)->missileLauncher[2];
-    f[13] = as<GameData>(call.reg(v0) - 0x380)->missileLauncher[1];
+    f[14] = element<&GameData::missileLauncher>(call.reg(v0) + 0x8);
+    f[13] = element<&GameData::missileLauncher>(call.reg(v0) + 0x4);
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector6)) return;
 afterMathfSetFVector6:
     call.leave(a0, as<FinalBoss>(call.reg(s1))->cs);
@@ -4269,10 +4280,10 @@ afterMathfRand13:
     }
     call.leave(s0, call.sp() + offsetof(FinalBossUpdateBossFrame, ramPosX));
     call.leave(v1, call.reg(v0) + 0x5080);
-    f[12] = as<GameData>(call.reg(v0) + 0x4d00)->missileLauncher[0];
-    f[14] = as<GameData>(call.reg(v1) - 0x380)->missileLauncher[2];
+    f[12] = element<&GameData::missileLauncher>(call.reg(v0) + 0x5080);
+    f[14] = element<&GameData::missileLauncher>(call.reg(v1) + 0x8);
     call.move(a0, s0);
-    f[13] = as<GameData>(call.reg(v1) - 0x380)->missileLauncher[1];
+    f[13] = element<&GameData::missileLauncher>(call.reg(v1) + 0x4);
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector7)) return;
 afterMathfSetFVector7:
     call.leave(a0, as<FinalBoss>(call.reg(s1))->cs);
@@ -4280,12 +4291,12 @@ afterMathfSetFVector7:
 state6Part10:
     // type: v0 GameData -0x4d00
     call.leave(s0, call.sp() + offsetof(FinalBossUpdateBossFrame, ramPosX));
-    f[12] = as<GameData>(call.reg(v0) + 0x4d00)->missileLauncher[0];
+    f[12] = element<&GameData::missileLauncher>(call.reg(v0) + 0x5080);
     call.move(a0, s0);
     call.leave(v0, call.reg(v0) + 0x5080);
     f[12] = f[12] ^ 0x80000000;
-    f[14] = as<GameData>(call.reg(v0) - 0x380)->missileLauncher[2];
-    f[13] = as<GameData>(call.reg(v0) - 0x380)->missileLauncher[1];
+    f[14] = element<&GameData::missileLauncher>(call.reg(v0) + 0x8);
+    f[13] = element<&GameData::missileLauncher>(call.reg(v0) + 0x4);
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector8)) return;
 afterMathfSetFVector8:
     call.leave(a0, as<FinalBoss>(call.reg(s1))->cs);
@@ -4341,10 +4352,10 @@ afterMathfRand15:
     }
     call.leave(s0, call.sp() + offsetof(FinalBossUpdateBossFrame, ramPosX));
     call.leave(v1, call.reg(v0) + 0x5080);
-    f[12] = as<GameData>(call.reg(v0) + 0x4d00)->missileLauncher[0];
-    f[14] = as<GameData>(call.reg(v1) - 0x380)->missileLauncher[2];
+    f[12] = element<&GameData::missileLauncher>(call.reg(v0) + 0x5080);
+    f[14] = element<&GameData::missileLauncher>(call.reg(v1) + 0x8);
     call.move(a0, s0);
-    f[13] = as<GameData>(call.reg(v1) - 0x380)->missileLauncher[1];
+    f[13] = element<&GameData::missileLauncher>(call.reg(v1) + 0x4);
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector9)) return;
 afterMathfSetFVector9:
     call.leave(a0, as<FinalBoss>(call.reg(s1))->cs);
@@ -4352,12 +4363,12 @@ afterMathfSetFVector9:
 state6Part13:
     // type: v0 GameData -0x4d00
     call.leave(s0, call.sp() + offsetof(FinalBossUpdateBossFrame, ramPosX));
-    f[12] = as<GameData>(call.reg(v0) + 0x4d00)->missileLauncher[0];
+    f[12] = element<&GameData::missileLauncher>(call.reg(v0) + 0x5080);
     call.move(a0, s0);
     call.leave(v0, call.reg(v0) + 0x5080);
     f[12] = f[12] ^ 0x80000000;
-    f[14] = as<GameData>(call.reg(v0) - 0x380)->missileLauncher[2];
-    f[13] = as<GameData>(call.reg(v0) - 0x380)->missileLauncher[1];
+    f[14] = element<&GameData::missileLauncher>(call.reg(v0) + 0x8);
+    f[13] = element<&GameData::missileLauncher>(call.reg(v0) + 0x4);
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector10)) return;
 afterMathfSetFVector10:
     call.leave(a0, as<FinalBoss>(call.reg(s1))->cs);
@@ -4643,10 +4654,10 @@ afterMathfRand18:
     }
     call.leave(s0, call.sp() + offsetof(FinalBossUpdateBossFrame, ramPosX));
     call.leave(v1, call.reg(v0) + 0x5080);
-    f[12] = as<GameData>(call.reg(v0) + 0x4d00)->missileLauncher[0];
-    f[14] = as<GameData>(call.reg(v1) - 0x380)->missileLauncher[2];
+    f[12] = element<&GameData::missileLauncher>(call.reg(v0) + 0x5080);
+    f[14] = element<&GameData::missileLauncher>(call.reg(v1) + 0x8);
     call.move(a0, s0);
-    f[13] = as<GameData>(call.reg(v1) - 0x380)->missileLauncher[1];
+    f[13] = element<&GameData::missileLauncher>(call.reg(v1) + 0x4);
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector11)) return;
 afterMathfSetFVector11:
     call.leave(a0, as<FinalBoss>(call.reg(s1))->cs);
@@ -4654,12 +4665,12 @@ afterMathfSetFVector11:
 state7Part6:
     // type: v0 GameData -0x4d00
     call.leave(s0, call.sp() + offsetof(FinalBossUpdateBossFrame, ramPosX));
-    f[12] = as<GameData>(call.reg(v0) + 0x4d00)->missileLauncher[0];
+    f[12] = element<&GameData::missileLauncher>(call.reg(v0) + 0x5080);
     call.move(a0, s0);
     call.leave(v0, call.reg(v0) + 0x5080);
     f[12] = f[12] ^ 0x80000000;
-    f[14] = as<GameData>(call.reg(v0) - 0x380)->missileLauncher[2];
-    f[13] = as<GameData>(call.reg(v0) - 0x380)->missileLauncher[1];
+    f[14] = element<&GameData::missileLauncher>(call.reg(v0) + 0x8);
+    f[13] = element<&GameData::missileLauncher>(call.reg(v0) + 0x4);
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector12)) return;
 afterMathfSetFVector12:
     call.leave(a0, as<FinalBoss>(call.reg(s1))->cs);
@@ -4720,10 +4731,10 @@ afterMathfRand20:
     }
     call.leave(s0, call.sp() + offsetof(FinalBossUpdateBossFrame, ramPosX));
     call.leave(v1, call.reg(v0) + 0x5080);
-    f[12] = as<GameData>(call.reg(v0) + 0x4d00)->missileLauncher[0];
-    f[14] = as<GameData>(call.reg(v1) - 0x380)->missileLauncher[2];
+    f[12] = element<&GameData::missileLauncher>(call.reg(v0) + 0x5080);
+    f[14] = element<&GameData::missileLauncher>(call.reg(v1) + 0x8);
     call.move(a0, s0);
-    f[13] = as<GameData>(call.reg(v1) - 0x380)->missileLauncher[1];
+    f[13] = element<&GameData::missileLauncher>(call.reg(v1) + 0x4);
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector13)) return;
 afterMathfSetFVector13:
     call.leave(a0, as<FinalBoss>(call.reg(s1))->cs);
@@ -4731,12 +4742,12 @@ afterMathfSetFVector13:
 state7Part9:
     // type: v0 GameData -0x4d00
     call.leave(s0, call.sp() + offsetof(FinalBossUpdateBossFrame, ramPosX));
-    f[12] = as<GameData>(call.reg(v0) + 0x4d00)->missileLauncher[0];
+    f[12] = element<&GameData::missileLauncher>(call.reg(v0) + 0x5080);
     call.move(a0, s0);
     call.leave(v0, call.reg(v0) + 0x5080);
     f[12] = f[12] ^ 0x80000000;
-    f[14] = as<GameData>(call.reg(v0) - 0x380)->missileLauncher[2];
-    f[13] = as<GameData>(call.reg(v0) - 0x380)->missileLauncher[1];
+    f[14] = element<&GameData::missileLauncher>(call.reg(v0) + 0x8);
+    f[13] = element<&GameData::missileLauncher>(call.reg(v0) + 0x4);
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector14)) return;
 afterMathfSetFVector14:
     call.leave(a0, as<FinalBoss>(call.reg(s1))->cs);
@@ -4918,7 +4929,7 @@ common:
     call.leave(s3, 0);
     call.leave(a1, call.reg(a0) + call.reg(v0));
     // type: a1 TheGame 0x150000
-    call.leave(v0, as<TheGame>(call.reg(a1) - 0x150000)->camera[0].viewCount);
+    call.leave(v0, element<&TheGame::camera>(call.reg(a1) - 0x3f30).viewCount);
     call.leave(s5, call.reg(v1) + 0x10);
     if (static_cast<int64_t>(call.reg64(v0)) <= 0)
         goto commonPart1;
@@ -4937,7 +4948,7 @@ repeat1111c0:
     if (call.callGuest(8, kAddRadarSignal, kAfterAddRadarSignal)) return;
 afterAddRadarSignal:
     // type: s4 TheGame 0x150000
-    call.leave(v0, as<TheGame>(call.reg(s4) - 0x150000)->camera[0].viewCount);
+    call.leave(v0, element<&TheGame::camera>(call.reg(s4) - 0x3f30).viewCount);
     call.leave(v0, static_cast<int64_t>(call.reg64(s3)) < static_cast<int64_t>(call.reg64(v0)));
     call.leave(s0, call.reg(s0) + 0xa00);
     if (call.reg64(v0) != 0)

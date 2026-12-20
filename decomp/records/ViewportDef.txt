@@ -11,3 +11,4 @@ e uint16_t offsetY the viewport's y offset in the frame buffer (MotionBlurAA tex
 20 float fov field of view (viewTweakSetFov passes it to viewSetFov)
 view 18 uint16_t centerXLow centerX read as a halfword (ieGsSetDefDBuffDc: sceGsSetDefClear / draw env origin; ieGsSetHalfOffsetDc: X = (centerX - width / 2) << 4)
 view 1c uint16_t centerYLow centerY read as a halfword (ieGsSetDefDBuffDc, ieGsSetHalfOffsetDc: Y = (centerY - height / 2) << 4)
+0 uint32_t fovBase (float) the first value viewGetFov answers (*a1); its second is viewScreenMats[view] +0x14 over it

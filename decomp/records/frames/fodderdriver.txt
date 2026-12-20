@@ -32,3 +32,18 @@ frame isThreeWayIntersectionClear__12FodderDriverb FodderDriverIsThreeWayInterse
 70 uint32_t savedF22 (float)
 78 uint32_t savedF23 (float)
 80 uint32_t savedF24 (float)
+
+frame getDistFromPrev__12FodderDriverP8_fvector FodderDriverGetDistFromPrevFrame 30 via d
+0 uint32_t offsetX p - lane start (mathfSubVector out): x (float)
+4 uint32_t offsetY p - lane start: y (float)
+
+frame getDistFromLane__12FodderDriverP8_fvector FodderDriverGetDistFromLaneFrame 70 via frame
+0 uint32_t acrossX the across direction (vectorCrossUp of +0x40): x (float)
+4 uint32_t acrossY the across direction: y (float)
+10 uint32_t residualX p - lane start less its part along the direction: x (float)
+14 uint32_t residualY that residual: y (float)
+
+frame getClosestCarInPath__12FodderDriverPfP12AttractPoint FodderDriverGetClosestCarInPathFrame 90 via d
+0 uint32_t deltaX occupant cs position - this cs position (mathfSubVector out): x (float)
+4 uint32_t deltaY that delta: y (float)
+8 uint32_t deltaZ that delta: z (float)

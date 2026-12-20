@@ -1,0 +1,7 @@
+# Display: the game's _Display (dispCreate, dispSetTags): a sceGsDispEnv at +0 (PMODE, SMODE2, DISPFB, DISPLAY, BGCOLOR; sceGsSetDefDispEnv fills it), then the display's size.
+instances 0 38 0
+10 uint32_t dispFb the DISPFB register's low word (sceGsDispEnv +0x10): dispCreate sets its FBW (bits 9..14) to 10 (0x1400)
+28 uint32_t createCleared set 0 by dispCreate (no other access seen)
+2c uint32_t pageCount the frame's size in 64x32 pages: (width + 63) / 64 * (height + 31) / 32 (dispCreate)
+30 uint32_t width the display width (dispCreate's int)
+34 uint32_t height the display height (dispCreate's int)

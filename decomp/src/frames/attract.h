@@ -190,6 +190,18 @@ namespace tmb::decomp::frames
         uint32_t savedF22;                       // +0xb0 (float)
         uint8_t pad9[0xc];
     };
+    // attractGetCenterOfGroup__15AttractorPointsP8_fvectori
+    struct AttractorPointsAttractGetCenterOfGroupFrame
+    {
+        uint8_t pad0[0x40];
+        uint32_t halfSizeX;                      // +0x40 the rotation angles' x (0; mathfSetFVector), then half the size's x (float) (own frame: the tool missed open64(kFrame))
+        uint32_t halfSizeY;                      // +0x44 the angles' y (0), then half the size's y (float) (own frame: the tool missed open64(kFrame))
+        uint32_t halfSizeZ;                      // +0x48 the angles' z (the heading in radians), then 0 (float) (own frame: the tool missed open64(kFrame))
+        uint8_t pad1[0x4];
+        uint32_t turnedX;                        // +0x50 the half size turned by the matrix at sp (0x1da1e8), x (float) (own frame: the tool missed open64(kFrame))
+        uint32_t turnedY;                        // +0x54 the turned half size's y (float) (own frame: the tool missed open64(kFrame))
+        uint8_t pad2[0x58];
+    };
 #pragma pack(pop)
     static_assert(sizeof(AttractorPointsAttractGetClosestGroupToTestPointFrame) == 0x80);
     static_assert(offsetof(AttractorPointsAttractGetClosestGroupToTestPointFrame, savedF20) == 0x70);
@@ -279,4 +291,10 @@ namespace tmb::decomp::frames
     static_assert(offsetof(AttractorPointsAttractGetRandomPositionInGroupFrame, savedF20) == 0xa0);
     static_assert(offsetof(AttractorPointsAttractGetRandomPositionInGroupFrame, savedF21) == 0xa8);
     static_assert(offsetof(AttractorPointsAttractGetRandomPositionInGroupFrame, savedF22) == 0xb0);
+    static_assert(sizeof(AttractorPointsAttractGetCenterOfGroupFrame) == 0xb0);
+    static_assert(offsetof(AttractorPointsAttractGetCenterOfGroupFrame, halfSizeX) == 0x40);
+    static_assert(offsetof(AttractorPointsAttractGetCenterOfGroupFrame, halfSizeY) == 0x44);
+    static_assert(offsetof(AttractorPointsAttractGetCenterOfGroupFrame, halfSizeZ) == 0x48);
+    static_assert(offsetof(AttractorPointsAttractGetCenterOfGroupFrame, turnedX) == 0x50);
+    static_assert(offsetof(AttractorPointsAttractGetCenterOfGroupFrame, turnedY) == 0x54);
 }

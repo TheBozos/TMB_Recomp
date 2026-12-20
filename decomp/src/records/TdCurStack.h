@@ -23,7 +23,9 @@ namespace tmb::decomp::records
                 float pointZ;                    // +0x8 point z
             };
         };
-        uint8_t pad0[0xa];
+        uint32_t childCursor;                    // +0x10 the entry's next child pointer (_hierhead **): tdPop hands out the node it points at and steps it by 4
+        int32_t childrenLeft;                    // +0x14 the children left to visit: tdPop counts it down, stepping childCursor while any remain
+        uint8_t pad0[0x2];
         int16_t triggerId;                       // +0x1a +0x1a: id of the trigger group (its word's bits 18 up), taken by tdColTriggerNode when the trigger has none; copied by tdPush
         uint8_t pad1[0x2];
         int8_t triggerKind;                      // +0x1e +0x1e: kind (the word's bits 7..17, low byte), as triggerId
@@ -37,6 +39,8 @@ namespace tmb::decomp::records
     static_assert(offsetof(TdCurStack, pointX) == 0x0);
     static_assert(offsetof(TdCurStack, pointY) == 0x4);
     static_assert(offsetof(TdCurStack, pointZ) == 0x8);
+    static_assert(offsetof(TdCurStack, childCursor) == 0x10);
+    static_assert(offsetof(TdCurStack, childrenLeft) == 0x14);
     static_assert(offsetof(TdCurStack, triggerId) == 0x1a);
     static_assert(offsetof(TdCurStack, triggerKind) == 0x1e);
     static_assert(offsetof(TdCurStack, animInst) == 0x20);

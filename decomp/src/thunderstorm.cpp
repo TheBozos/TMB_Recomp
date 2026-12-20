@@ -18,6 +18,7 @@ using tmb::decomp::sdata;
 
 namespace sym = tmb::decomp::symbols;
 using tmb::decomp::Call;
+using tmb::decomp::element;
 using namespace tmb::decomp::frames;
 using tmb::decomp::records::FVector;
 
@@ -268,11 +269,11 @@ afterMathfCopyVector:
     call.move(a0, s1);
     if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector1)) return;
 afterMathfAddVector1:
-    f[0] = as<GameBss>(call.reg(s1) - 0x2430)->lightningStart_805[2];
+    f[0] = element<&GameBss::lightningStart_805>(call.reg(s1) + 0x8);
     call.leave(at, 0x42c80000); // 100.0f
     f[1] = call.reg(at);
     f[0] = bozo::fadd(ctx, f[0], f[1]);
-    as<GameBss>(call.reg(s1) - 0x2430)->lightningStart_805[2] = f[0];
+    element<&GameBss::lightningStart_805>(call.reg(s1) + 0x8) = f[0];
     if (call.callGuest(8, kRand21d228, kAfterRandDelay)) return;
 afterRandDelay:
     call.leave64(v0, call.reg64(v0) & 0xffull);
@@ -303,7 +304,7 @@ afterRandHue:
     call.leave(a0, 0x1b0000);
     call.leave(v0, call.reg(v0) + call.reg(s0));
     call.leave64(a0, call.reg64(a0) | 0x3804ull);
-    call.leave(v1, as<GameData>(call.reg(v0) - 0x2514d0)->hue_804[0]);
+    call.leave(v1, element<&GameData::hue_804>(call.reg(v0)));
     call.leave(a0, call.reg(a1) + call.reg(a0));
     sdata->LightningStrikeColor = call.reg(v1);
     if (call.callGuest(8, kTerminateCloudSound, kAfterTerminateCloudSound)) return;
@@ -533,10 +534,10 @@ cosine:
 afterCosf:
     call.leave(at, 0x42700000); // 60.0f
     f[2] = call.reg(at);
-    f[1] = as<GameData>(call.reg(s0) - 0x400)->cloudPosDeath2[2];
+    f[1] = element<&GameData::cloudPosDeath2>(call.reg(s0) + 0x8);
     f[0] = bozo::fmul(ctx, f[0], f[2]);
     f[1] = bozo::fsub(ctx, f[1], f[0]);
-    as<GameData>(call.reg(s1) - 0x2514e0)->smoothCloudPos[2] = f[1];
+    element<&GameData::smoothCloudPos>(call.reg(s1) + 0x8) = f[1];
 done:
     call.leave64(ra, as<ThunderstormUpdateFrame>(call.sp())->savedRa);
     call.leave64(s6, as<ThunderstormUpdateFrame>(call.sp())->savedS6);

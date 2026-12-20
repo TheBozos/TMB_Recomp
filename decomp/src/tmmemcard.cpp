@@ -5,6 +5,8 @@
 using tmb::decomp::as;
 using tmb::decomp::records::TwistedMemoryCard;
 #include "tmb/decomp/routine.h"
+#include "records/TmSpMemCardData.h"
+#include "records/TmCoopMemCardData.h"
 #include "frames/tmmemcard.h"
 #include "records/TmGlobalMemCardData.h"
 #include "records/McStatus.h"
@@ -15,6 +17,9 @@ using tmb::decomp::records::TwistedMemoryCard;
 
 namespace sym = tmb::decomp::symbols;
 using tmb::decomp::Call;
+using tmb::decomp::element;
+using tmb::decomp::records::TmSpMemCardData;
+using tmb::decomp::records::TmCoopMemCardData;
 using namespace tmb::decomp::frames;
 using tmb::decomp::records::TmGlobalMemCardData;
 using tmb::decomp::records::McStatus;
@@ -147,9 +152,9 @@ TMB_ROUTINE(0x18bce8, "__17TwistedMemoryCard", calls, v0)
     const uint32_t self = call.reg(s0);
     call.leave(v1, 1);
     call.move(v0, s0);
-    call.write<uint32_t>(self + 0x6c, 1);
-    call.write<uint32_t>(self + 0x70, 0);
-    call.write<uint32_t>(self + 0x74, 0);
+    as<TwistedMemoryCard>(self)->initWanted = std::bit_cast<int32_t>(static_cast<uint32_t>(1));
+    as<TwistedMemoryCard>(self)->clearedWord70 = 0;
+    as<TwistedMemoryCard>(self)->clearedWord74 = 0;
     call.close64(0x20, {{ra, 0x10}, {s0, 0}});
 }
 TMB_RESUMES(0x18bce8, 0x18bcfcu);
@@ -169,14 +174,14 @@ TMB_ROUTINE(0x18bd20, "prep__17TwistedMemoryCard", calls, v0)
         call.open64(0x10, {{ra, 0}});
         call.move(v1, a0);
         const uint32_t self = call.reg(v1);
-        const int32_t wanted = call.read<int32_t>(self + 0x6c);
+        const int32_t wanted = as<TwistedMemoryCard>(self)->initWanted;
         call.leave(a1, 0x4f0000);
         if (wanted != 0)
         {
             call.leave(a2, 0x4eae40);
             call.leave(a3, 0x4eae50);
             call.leave(a1, 0x4eae30);
-            call.write<uint32_t>(self + 0x6c, 0);
+            as<TwistedMemoryCard>(self)->initWanted = std::bit_cast<int32_t>(static_cast<uint32_t>(0));
             if (call.callGuest(8, memo_kInitialize, kInitialized))
                 return;
         }
@@ -628,15 +633,15 @@ TMB_ROUTINE(0x18c5a8, "spGetGameListing__17TwistedMemoryCardP15TmSpMemCardDataRU
     {
         // The rest of the prologue (a label the original has inside it).
         const uint32_t sp = call.sp();
-        call.write<uint64_t>(sp + 0xa0, call.reg64(s6));
+        as<TwistedMemoryCardSpGetGameListingFrame>(sp)->savedS6 = call.reg64(s6);
         call.move(s7, a1);
-        call.write<uint64_t>(sp + 0xc0, call.reg64(ra));
+        as<TwistedMemoryCardSpGetGameListingFrame>(sp)->savedRa = call.reg64(ra);
         call.move(s6, a2);
-        call.write<uint64_t>(sp + 0x90, call.reg64(s5));
-        call.write<uint64_t>(sp + 0x80, call.reg64(s4));
-        call.write<uint64_t>(sp + 0x60, call.reg64(s2));
-        call.write<uint64_t>(sp + 0x50, call.reg64(s1));
-        call.write<uint64_t>(sp + 0x40, call.reg64(s0));
+        as<TwistedMemoryCardSpGetGameListingFrame>(sp)->savedS5 = call.reg64(s5);
+        as<TwistedMemoryCardSpGetGameListingFrame>(sp)->savedS4 = call.reg64(s4);
+        as<TwistedMemoryCardSpGetGameListingFrame>(sp)->savedS2 = call.reg64(s2);
+        as<TwistedMemoryCardSpGetGameListingFrame>(sp)->savedS1 = call.reg64(s1);
+        as<TwistedMemoryCardSpGetGameListingFrame>(sp)->savedS0 = call.reg64(s0);
         if (call.callGuest(8, memo_kCheckStatus, kStatus))
             return;
         [[fallthrough]];
@@ -693,7 +698,7 @@ TMB_ROUTINE(0x18c5a8, "spGetGameListing__17TwistedMemoryCardP15TmSpMemCardDataRU
         call.leave(v0, 0);
         if (static_cast<int32_t>(call.reg(v1)) < 0)
             goto out;
-        call.leave(v0, call.read<int32_t>(call.sp() + 0x4));
+        call.leave(v0, as<TwistedMemoryCardSpGetGameListingFrame>(call.sp())->headerCount);
         call.leave(a2, kRecords.size);
         call.move(a0, s3);
         call.move(a1, s7);
@@ -847,7 +852,7 @@ TMB_ROUTINE(0x18c958, "coopGetGameListing__17TwistedMemoryCardP17TmCoopMemCardDa
         call.leave(v0, 0);
         if (static_cast<int32_t>(call.reg(v1)) < 0)
             goto out;
-        call.leave(v0, call.read<int32_t>(call.sp() + 0x4));
+        call.leave(v0, as<TwistedMemoryCardCoopGetGameListingFrame>(call.sp())->headerCount);
         call.move(a0, s3);
         call.move(a1, s1);
         call.leave64(a2, bozo::mult(ctx->hi, ctx->lo, call.reg(v0), kRecords.size));
@@ -968,14 +973,14 @@ TMB_ROUTINE(0x18c740, "spSaveGame__17TwistedMemoryCardUiP15TmSpMemCardData", cal
         if (call.reg64(s0) != call.reg64(s1))
             goto out;
         call.move(a0, s3);
-        call.leave(a1, call.sp() + 0x40);
+        call.leave(a1, call.sp() + offsetof(TwistedMemoryCardSpSaveGameFrame, directoryStatus));
         if (call.callGuest(8, memo_kTwistedDirExists, kDirectory))
             return;
         [[fallthrough]];
     case kDirectory:
     {
         const bool exists = call.reg64(v0) != 0;
-        call.leave(v0, call.read<int32_t>(call.sp() + 0x40));
+        call.leave(v0, as<TwistedMemoryCardSpSaveGameFrame>(call.sp())->directoryStatus);
         call.leave(s2, 0x4c0000);
         if (!exists || call.reg64(v0) != call.reg64(s0))
         {
@@ -1017,8 +1022,8 @@ TMB_ROUTINE(0x18c740, "spSaveGame__17TwistedMemoryCardUiP15TmSpMemCardData", cal
         call.move(a0, s3);
         call.move(a1, s4);
         call.leave(a2, 0x14);
-        call.leave64(v1, static_cast<uint64_t>(static_cast<int64_t>(call.read<int32_t>(game + 4))) & call.reg64(s0));
-        call.write<uint32_t>(game + 4, call.reg(v1));
+        call.leave64(v1, static_cast<uint64_t>(static_cast<int64_t>(std::bit_cast<int32_t>(as<TmSpMemCardData>(game)->flags))) & call.reg64(s0));
+        as<TmSpMemCardData>(game)->flags = call.reg(v1);
         if (call.callGuest(8, memo_kGetChecksum, kSummed))
             return;
         [[fallthrough]];
@@ -1030,10 +1035,10 @@ TMB_ROUTINE(0x18c740, "spSaveGame__17TwistedMemoryCardUiP15TmSpMemCardData", cal
         call.move(a1, s1);
         call.leave(v0, (call.reg(v0) & 0x3ffff) << 6);
         call.move(a0, s3);
-        call.leave64(a3, (static_cast<uint64_t>(static_cast<int64_t>(call.read<int32_t>(game + 4))) & call.reg64(s0)) |
+        call.leave64(a3, (static_cast<uint64_t>(static_cast<int64_t>(std::bit_cast<int32_t>(as<TmSpMemCardData>(game)->flags))) & call.reg64(s0)) |
                              call.reg64(v0));
         call.leave(a2, 3);
-        call.write<uint32_t>(game + 4, call.reg(a3));
+        as<TmSpMemCardData>(game)->flags = call.reg(a3);
         call.leave(a3, 1);
         if (call.callGuest(8, memo_kMcOpen, kOpened))
             return;
@@ -1063,7 +1068,7 @@ TMB_ROUTINE(0x18c740, "spSaveGame__17TwistedMemoryCardUiP15TmSpMemCardData", cal
     {
         const int32_t status = std::bit_cast<int32_t>(as<TwistedMemoryCard>(call.reg(s3))->result);
         call.leave(v0, status);
-        call.leave(v1, call.read<int32_t>(call.sp() + 0x4));
+        call.leave(v1, as<TwistedMemoryCardSpSaveGameFrame>(call.sp())->headerCount);
         if (status < 0)
             goto failed;
         const bool under = call.reg64(s5) < call.reg64(v1);
@@ -1073,7 +1078,7 @@ TMB_ROUTINE(0x18c740, "spSaveGame__17TwistedMemoryCardUiP15TmSpMemCardData", cal
         {
             call.move(s5, v1);
             call.leave(v0, call.reg(s5) + 1);
-            call.write<uint32_t>(call.sp() + 0x4, call.reg(v0));
+            as<TwistedMemoryCardSpSaveGameFrame>(call.sp())->headerCount = std::bit_cast<int32_t>(static_cast<uint32_t>(call.reg(v0)));
         }
         call.leave(a1, call.sp());
         call.leave(a2, 8);
@@ -1171,14 +1176,14 @@ TMB_ROUTINE(0x18caf8, "coopSaveGame__17TwistedMemoryCardUiP17TmCoopMemCardData",
         if (call.reg64(s0) != 1 || as<TwistedMemoryCard>(call.reg(s1))->initWanted != 0)
             goto out;
         call.move(a0, s1);
-        call.leave(a1, call.sp() + 0x40);
+        call.leave(a1, call.sp() + offsetof(TwistedMemoryCardCoopSaveGameFrame, directoryStatus));
         if (call.callGuest(8, memo_kTwistedDirExists, kDirectory))
             return;
         [[fallthrough]];
     case kDirectory:
     {
         const bool exists = call.reg64(v0) != 0;
-        call.leave(v0, call.read<int32_t>(call.sp() + 0x40));
+        call.leave(v0, as<TwistedMemoryCardCoopSaveGameFrame>(call.sp())->directoryStatus);
         call.leave(s2, 0x4c0000);
         if (!exists || call.reg64(v0) != call.reg64(s0))
         {
@@ -1227,7 +1232,7 @@ TMB_ROUTINE(0x18caf8, "coopSaveGame__17TwistedMemoryCardUiP17TmCoopMemCardData",
         if (!exists)
         {
             // A new file: a header of one game.
-            call.write<uint32_t>(call.sp() + 0x4, 1);
+            as<TwistedMemoryCardCoopSaveGameFrame>(call.sp())->headerCount = std::bit_cast<int32_t>(static_cast<uint32_t>(1));
             call.leave(a2, 0x203);
             if (call.callGuest(8, memo_kMcOpen, kCreatedFile))
                 return;
@@ -1256,7 +1261,7 @@ TMB_ROUTINE(0x18caf8, "coopSaveGame__17TwistedMemoryCardUiP17TmCoopMemCardData",
     case kHeader:
     {
         const int32_t status = std::bit_cast<int32_t>(as<TwistedMemoryCard>(call.reg(s1))->result);
-        call.leave(v1, call.read<int32_t>(call.sp() + 0x4));
+        call.leave(v1, as<TwistedMemoryCardCoopSaveGameFrame>(call.sp())->headerCount);
         if (status < 0)
             goto failed;
         const bool under = call.reg64(s4) < call.reg64(v1);
@@ -1266,7 +1271,7 @@ TMB_ROUTINE(0x18caf8, "coopSaveGame__17TwistedMemoryCardUiP17TmCoopMemCardData",
         {
             call.move(s4, v1);
             call.leave(v0, call.reg(s4) + 1);
-            call.write<uint32_t>(call.sp() + 0x4, call.reg(v0));
+            as<TwistedMemoryCardCoopSaveGameFrame>(call.sp())->headerCount = std::bit_cast<int32_t>(static_cast<uint32_t>(call.reg(v0)));
         }
         call.leave(a1, 0);
         call.leave(a2, 0);
@@ -1281,12 +1286,12 @@ TMB_ROUTINE(0x18caf8, "coopSaveGame__17TwistedMemoryCardUiP17TmCoopMemCardData",
         if (static_cast<int32_t>(call.reg(v0)) < 0)
             goto failed;
         const uint32_t game = call.reg(s3);
-        call.leave(v0, call.read<int32_t>(game + 0x8));
+        call.leave(v0, std::bit_cast<int32_t>(as<TmCoopMemCardData>(game)->flags));
         call.leave64(s0, kMask);
         call.move(a0, s1);
         call.leave64(v0, call.reg64(v0) & kMask);
         call.move(a1, s3);
-        call.write<uint32_t>(game + 0x8, call.reg(v0));
+        as<TmCoopMemCardData>(game)->flags = call.reg(v0);
         call.leave(a2, 0x24);
         if (call.callGuest(8, memo_kGetChecksum, kSummed))
             return;
@@ -1299,10 +1304,10 @@ TMB_ROUTINE(0x18caf8, "coopSaveGame__17TwistedMemoryCardUiP17TmCoopMemCardData",
         call.move(a0, s1);
         call.leave(v0, (call.reg(v0) & 0x3ffff) << 12);
         call.leave(a1, call.sp());
-        call.leave64(a3, (static_cast<uint64_t>(static_cast<int64_t>(call.read<int32_t>(game + 0x8))) & kMask) |
+        call.leave64(a3, (static_cast<uint64_t>(static_cast<int64_t>(std::bit_cast<int32_t>(as<TmCoopMemCardData>(game)->flags))) & kMask) |
                              call.reg64(v0));
         call.leave(a2, 8);
-        call.write<uint32_t>(game + 0x8, call.reg(a3));
+        as<TmCoopMemCardData>(game)->flags = call.reg(a3);
         if (call.callGuest(8, memo_kMcWrite, kHeaderWritten))
             return;
         [[fallthrough]];
@@ -1572,24 +1577,24 @@ masks:
     call.leave(t0, call.reg(s0) + 0x14);
 mergeMasks:
     call.leave(v1, call.reg(t7) + call.reg(t3));
-    call.leave(a0, call.read<uint8_t>(call.reg(t0)));
+    call.leave(a0, element<&TmGlobalMemCardData::storyMovie1Mask>(call.reg(t0)));
     call.leave(a1, call.read<uint8_t>(call.reg(v1)));
     call.leave(v0, call.reg(t6) + call.reg(t3));
     call.leave(v1, call.reg(t5) + call.reg(t3));
     call.leave(a2, call.read<uint8_t>(call.reg(v0)));
     call.leave(a3, call.read<uint8_t>(call.reg(v1)));
     call.leave64(a0, call.reg64(a0) & call.reg64(a1));
-    call.write<uint8_t>(call.reg(t0), call.reg(a0));
+    element<&TmGlobalMemCardData::storyMovie1Mask>(call.reg(t0)) = call.reg(a0);
     call.leave(t3, call.reg(t3) + 1);
     call.leave(t0, call.reg(t0) + 1);
     call.leave(v1, static_cast<int64_t>(call.reg64(t3)) < 16);
-    call.leave(v0, call.read<uint8_t>(call.reg(t1)));
+    call.leave(v0, element<&TmGlobalMemCardData::storyMovie2Mask>(call.reg(t1)));
     call.leave64(v0, call.reg64(v0) & call.reg64(a2));
-    call.write<uint8_t>(call.reg(t1), call.reg(v0));
+    element<&TmGlobalMemCardData::storyMovie2Mask>(call.reg(t1)) = call.reg(v0);
     call.leave(t1, call.reg(t1) + 1);
-    call.leave(v0, call.read<uint8_t>(call.reg(t2)));
+    call.leave(v0, element<&TmGlobalMemCardData::storyMovie3Mask>(call.reg(t2)));
     call.leave64(v0, call.reg64(v0) & call.reg64(a3));
-    call.write<uint8_t>(call.reg(t2), call.reg(v0));
+    element<&TmGlobalMemCardData::storyMovie3Mask>(call.reg(t2)) = call.reg(v0);
     call.leave(t2, call.reg(t2) + 1);
     if (call.reg64(v1) != 0)
     {

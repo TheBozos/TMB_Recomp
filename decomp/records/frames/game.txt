@@ -1,8 +1,8 @@
 # game.cpp's stack frames: offsets from sp once the routine opened its frame
-frame gameCheckStartPointDistFromVehicles__7TheGameP8_fvector TheGameGameCheckStartPointDistFromVehiclesFrame 70
+frame gameCheckStartPointDistFromVehicles__7TheGameP8_fvector TheGameGameCheckStartPointDistFromVehiclesFrame 70 anywhere
 60 uint32_t savedF20 caller f20 (float)
 
-frame SavePlayerState__7TheGame TheGameSavePlayerStateFrame 70
+frame SavePlayerState__7TheGame TheGameSavePlayerStateFrame 70 anywhere
 60 uint32_t savedF20 caller f20 (float)
 
 frame GameAdjustLevelKlod__7TheGame TheGameGameAdjustLevelKlodFrame 30
@@ -153,3 +153,6 @@ frame gameUpdateAIFlags__7TheGame TheGameGameUpdateAIFlagsFrame a0
 80 uint32_t savedF20 caller f20 (float)
 88 uint32_t savedF21 caller f21 (float)
 90 uint32_t savedF22 caller f22 (float)
+
+frame drx_gameCleanUpCars Drx_gameCleanUpCarsFrame 70 anywhere
+60 uint32_t savedF20 the caller's f20 (float), saved at the open, back at the close (0.0 the running max of car +0x3f4 meanwhile)

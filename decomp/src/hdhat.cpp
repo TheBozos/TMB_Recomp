@@ -46,6 +46,7 @@ using tmb::decomp::records::hierswitch;
 #include <bit>
 using tmb::decomp::sdata;
 #include "tmb/decomp/routine.h"
+#include "records/HdStack.h"
 #include "frames/hdhat.h"
 #include "records/HdResult.h"
 #include "records/hierlod.h"
@@ -58,6 +59,9 @@ using tmb::decomp::sdata;
 
 namespace sym = tmb::decomp::symbols;
 using tmb::decomp::Call;
+using tmb::decomp::element;
+using tmb::decomp::fieldAt;
+using tmb::decomp::records::HdStack;
 using namespace tmb::decomp::frames;
 using tmb::decomp::records::HdResult;
 using tmb::decomp::records::hierlod;
@@ -89,12 +93,13 @@ TMB_ROUTINE(0x1cf940, "hdPush__FPP9_hierheadP8_fvectorT1UiP17_animCharInstance",
         call.open64(0x30, {{s0, 0}, {s1, 0x10}, {ra, 0x20}});
         call.leave(v0, sym::hdStack_53a6b0);
         const uint32_t entry = (sdata->hdStackIdx_4fbec0 << 6) + sym::hdStack_53a6b0;
+        // type: entry HdStack
         call.leave(s0, entry);
         call.move(s1, a2);
-        call.write<uint32_t>(entry + 0x20, call.reg(a0));
-        call.write<uint32_t>(entry + 0x24, call.reg(a3));
+        as<HdStack>(entry)->nodes = call.reg(a0);
+        as<HdStack>(entry)->nodeCount = call.reg(a3);
         call.move(a0, s0);
-        call.write<uint32_t>(entry + 0x30, call.reg(t0));
+        as<HdStack>(entry)->animInst = call.reg(t0);
         if (call.callGuest(8, kCopyVector, kFrom))
             return;
         [[fallthrough]];
@@ -150,7 +155,8 @@ TMB_ROUTINE(0x1cf9b0, "hdPop__FP8_hdstackPP9_hierhead", calls, v0)
             return finish(0xffffffffu);
         }
         const uint32_t entry = call.reg(s0);
-        call.leave(v1, call.read<uint32_t>(entry + 0x20));
+        // type: entry HdStack
+        call.leave(v1, as<HdStack>(entry)->nodes);
         call.move(a1, s0);
         call.leave(v0, as<HierNodeSlot>(call.reg(v1))->node);
         call.write<uint32_t>(call.reg(a3), call.reg(v0));
@@ -167,11 +173,12 @@ TMB_ROUTINE(0x1cf9b0, "hdPop__FP8_hdstackPP9_hierhead", calls, v0)
     case kTo:
     {
         const uint32_t entry = call.reg(s0);
-        const uint32_t left = call.read<uint32_t>(entry + 0x24) - 1;
-        call.leave(v1, call.read<uint32_t>(entry + 0x30));
+        // type: entry HdStack
+        const uint32_t left = as<HdStack>(entry)->nodeCount - 1;
+        call.leave(v1, as<HdStack>(entry)->animInst);
         call.leave(v0, left);
         as<HdCurStack>(call.reg(s1))->animInst = call.reg(v1);
-        call.write<uint32_t>(entry + 0x24, left);
+        as<HdStack>(entry)->nodeCount = left;
         if (left == 0)
         {
             const uint32_t index = sdata->hdStackIdx_4fbec0 - 1;
@@ -179,10 +186,10 @@ TMB_ROUTINE(0x1cf9b0, "hdPop__FP8_hdstackPP9_hierhead", calls, v0)
             sdata->hdStackIdx_4fbec0 = index;
             return finish(index);
         }
-        call.leave(v0, call.read<uint32_t>(entry + 0x20) + 4);
+        call.leave(v0, as<HdStack>(entry)->nodes + 4);
         const uint32_t index = sdata->hdStackIdx_4fbec0;
         call.leave(a2, index);
-        call.write<uint32_t>(entry + 0x20, call.reg(v0));
+        as<HdStack>(entry)->nodes = call.reg(v0);
         return finish(index);
     }
     default:
@@ -233,9 +240,9 @@ TMB_ROUTINE(0x1d0190, "hdBspNode__FP12_hierbspnode", calls, none)
     case kTested:
     {
         const uint32_t sp = call.sp();
-        call.leave(v1, call.read<uint16_t>(sp + 0x4e));
+        call.leave(v1, as<HdBspNode4Frame>(sp)->hitLeaf);
         const bool outside = call.reg(v1) == 0x200;
-        call.leave64(v0, static_cast<uint64_t>(static_cast<int64_t>(call.read<int16_t>(sp + 0x48))));
+        call.leave64(v0, static_cast<uint64_t>(static_cast<int64_t>(as<HdBspNode4Frame>(sp)->hitFlag)));
         if (outside)
             break;
         const bool hit = call.reg64(v0) != 0;
@@ -396,9 +403,9 @@ TMB_ROUTINE(0x1cf7f8, "hdSphereTest__FP8_fvectorfT0T0", calls, none)
     const auto finish = [&](uint32_t result) {
         call.leave(v0, result);
         call.close64(0, {{ra, 0x70}, {s3, 0x60}, {s2, 0x50}, {s1, 0x40}, {s0, 0x30}});
-        f[22] = call.read<uint32_t>(call.sp() + 0x90);
-        f[21] = call.read<uint32_t>(call.sp() + 0x88);
-        f[20] = call.read<uint32_t>(call.sp() + 0x80);
+        f[22] = as<HdSphereTest3Frame>(call.sp())->savedF22;
+        f[21] = as<HdSphereTest3Frame>(call.sp())->savedF21;
+        f[20] = as<HdSphereTest3Frame>(call.sp())->savedF20;
         call.leave(sp, call.sp() + 0xa0);
     };
     const auto less = [&](uint32_t x, uint32_t y) {
@@ -801,7 +808,7 @@ TMB_ROUTINE(0x1cee88, "hdColGrid__Fv", calls, none)
     call.leave(v0, call.reg(a0) - 0x5990); // hdClosestResult
     as<HdColGrid2Frame>(call.sp())->savedF20 = f[20];
     call.leave(v1, sdata->hdEndPt_4fbeb8);
-    as<GameBss>(call.reg(v0) - 0x3e670)->hdClosestResult[0].hit = 0;
+    element<&GameBss::hdClosestResult>(call.reg(v0)).hit = 0;
     call.leave(v0, sdata->colGrid);
     f[1] = std::bit_cast<uint32_t>(as<FVector>(call.reg(v1))->x);
     f[0] = std::bit_cast<uint32_t>(as<HierCollisionGrid>(call.reg(v0))->minX);
@@ -1150,7 +1157,7 @@ lastNode:
     call.leave(a3, 0x540000);
     call.leave64(a2, as<HdCurStack>(call.reg(a1))->nodeFields);
     call.leave(a3, call.reg(a3) - 0x5950); // hdStack
-    call.leave64(a0, as<GameBss>(call.reg(a3) - 0x3e6b0)->hdStack_53a6b0[5]);
+    call.leave64(a0, element<&GameBss::hdStack_53a6b0>(call.reg(a3) + 0x28));
     call.leave(v0, 0xffffc000);
     call.leave64(v0, call.reg64(v0) << 16);
     call.leave64(v0, call.reg64(v0) | 0xffffull);
@@ -1171,7 +1178,7 @@ lastNode:
     call.leave64(a0, call.reg64(a0) & call.reg64(v0));
     call.leave(s0, call.reg(s0) + 8);
     call.leave64(a0, call.reg64(a0) | call.reg64(a2));
-    as<GameBss>(call.reg(a3) - 0x3e6b0)->hdStack_53a6b0[5] = call.reg64(a0);
+    element<&GameBss::hdStack_53a6b0>(call.reg(a3) + 0x28) = call.reg64(a0);
     call.leave(a2, call.reg(a1) + 0x10);
     sdata->hdStackIdx_4fbec0 = 0;
     call.leave(a3, 1);
@@ -1192,14 +1199,14 @@ traversed:
     if (call.reg64(v0) == 0)
         goto nextItem;
     call.leave(a1, call.reg(v1) - 0x5990);
-    call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(as<GameBss>(call.reg(a1) - 0x3e670)->hdClosestResult[0].hit)));
+    call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(element<&GameBss::hdClosestResult>(call.reg(a1)).hit)));
     if (call.reg64(v0) == 0)
     {
         call.leave64(v0, call.read<uint64_t>(call.reg(a0)));
         goto keepHit;
     }
     f[1] = as<HdResult>(call.reg(a0))->pointZ;
-    f[0] = as<GameBss>(call.reg(a1) - 0x3e670)->hdClosestResult[0].pointZ;
+    f[0] = element<&GameBss::hdClosestResult>(call.reg(a1)).pointZ;
     bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
     if (!bozo::fcond(ctx))
     {
@@ -1573,8 +1580,9 @@ switchRecordNode:
     if (call.checkpoint(32, kChild)) return;
     goto child;
 groupNode:
+    // type: s0 hierhead
     call.leave(a1, call.reg(s4) - 0x33d0);
-    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 4));
+    call.leave(v0, as<hierhead>(call.reg(s0))->word4);
     // type: a1 HdCurStack
     call.leave(t0, as<HdCurStack>(call.reg(a1))->animInst);
     call.leave(a0, call.reg(s0) + 8);
@@ -1612,7 +1620,8 @@ bspDone:
     call.leave(a0, call.reg(s4) - 0x33d0);
     goto popNext;
 instanceNode:
-    call.leave(a3, call.read<uint32_t>(call.reg(s0) + 0x28));
+    // type: s0 animCharInstance
+    call.leave(a3, as<animCharInstance>(call.reg(s0))->childCount);
     call.leave(a1, call.reg(s4) - 0x33d0);
     if (call.reg64(a3) == 0)
         goto pop;
@@ -1888,7 +1897,7 @@ negated:
     call.move(s0, v0);
 checkSize:
     call.leave(at, 0x4f0000);
-    call.leave64(a1, as<GameConst>(call.reg(at) - 0xb880)->dblHatMinDenom); // the double 0.001
+    call.leave64(a1, fieldAt<&GameConst::dblHatMinDenom>(call.reg(at) + 0x2850)); // the double 0.001
     call.move(a0, s0);
     if (call.callGuest(8, kDpcmp, kSizeChecked)) return;
 sizeChecked:

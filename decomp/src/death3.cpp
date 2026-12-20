@@ -11,6 +11,7 @@ using tmb::decomp::sdata;
 
 namespace sym = tmb::decomp::symbols;
 using tmb::decomp::Call;
+using tmb::decomp::fieldAt;
 using namespace tmb::decomp::frames;
 using tmb::decomp::as;
 using tmb::decomp::records::TheGame;
@@ -68,7 +69,7 @@ TMB_ROUTINE(0x120078, "Death3Update__Fv", calls, none)
     as<Death3UpdateFrame>(call.sp())->savedF21 = f[21];
     as<Death3UpdateFrame>(call.sp())->savedF20 = f[20];
     // type: v0 TheGame 0x1a8000
-    call.leave(a0, as<TheGame>(call.reg(v0) - 0x1a8000)->transformerOn);
+    call.leave(a0, fieldAt<&TheGame::transformerOn>(call.reg(v0) + 0x294c));
     call.leave(v0, 0x230000);
     if (call.reg64(a0) == 0)
         goto randomArc;

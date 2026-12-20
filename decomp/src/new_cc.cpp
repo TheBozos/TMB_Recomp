@@ -2,11 +2,15 @@
 // type info and destructor). Written by hand from the lifted and straight-line routines.
 #include "symbols.h"
 #include "tmb/decomp/routine.h"
+#include "records/GameData.h"
 
 #include <cstdint>
 
 namespace sym = tmb::decomp::symbols;
 using tmb::decomp::Call;
+using tmb::decomp::fieldAt;
+using tmb::decomp::as;
+using tmb::decomp::records::GameData;
 
 namespace
 {
@@ -22,8 +26,8 @@ namespace
 // new_handler set_new_handler(new_handler handler)
 TMB_ROUTINE(0x21aba8, "set_new_handler__FPFv_v", leaf, v0)
 {
-    const uint32_t previous = call.read<uint32_t>(sym::o__new_handler);
-    call.write<uint32_t>(sym::o__new_handler, call.arg(0));
+    const uint32_t previous = fieldAt<&GameData::new_handler>(sym::o__new_handler);
+    fieldAt<&GameData::new_handler>(sym::o__new_handler) = call.arg(0);
     call.ret(previous);
     call.leave(v1, 0x4e0000);
 }

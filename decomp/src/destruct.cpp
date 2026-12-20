@@ -21,6 +21,8 @@ using tmb::decomp::records::Vehicle;
 using tmb::decomp::sdata;
 #include "tmb/decomp/ps2float.h"
 #include "tmb/decomp/routine.h"
+#include "records/HierCsPool.h"
+#include "records/Destructibles.h"
 #include "frames/destruct.h"
 #include "records/hierswitch.h"
 #include "records/ShellInfo.h"
@@ -34,6 +36,9 @@ using tmb::decomp::sdata;
 namespace sym = tmb::decomp::symbols;
 namespace ps2 = tmb::decomp::ps2;
 using tmb::decomp::Call;
+using tmb::decomp::fieldAt;
+using tmb::decomp::records::HierCsPool;
+using tmb::decomp::records::Destructibles;
 using namespace tmb::decomp::frames;
 using tmb::decomp::element;
 using tmb::decomp::records::hierswitch;
@@ -47,13 +52,14 @@ using tmb::decomp::records::FVector;
 // CarUnlock::startUnlock()
 TMB_ROUTINE(0x1256d0, "startUnlock__9CarUnlock", leaf, v0)
 {
-    call.write<int32_t>(call.arg(0) + 0xcu, 1);
+    as<CarUnlock>(call.arg(0))->active = std::bit_cast<uint32_t>(static_cast<int32_t>(1));
     call.ret(1u);
 }
 
 // AddVehicleDestruct__13DestructiblesP9_hierhead
 TMB_ROUTINE(0x1253e0, "AddVehicleDestruct__13DestructiblesP9_hierhead", leaf, v0)
 {
+    // type: a0 Destructibles
     const int32_t value = call.read<int32_t>((call.arg(0) + 0x18000u) + 0x3d54u);
     const bool isLess = static_cast<int64_t>(static_cast<int32_t>(value)) < 1500;
     if (static_cast<int32_t>(static_cast<uint32_t>(isLess)) == 0)
@@ -68,6 +74,7 @@ TMB_ROUTINE(0x1253e0, "AddVehicleDestruct__13DestructiblesP9_hierhead", leaf, v0
     {
         call.write<int32_t>((call.arg(0) + (value << 6)) + 0x18u, 0);
         call.write<int32_t>((call.arg(0) + (value << 6)) + 0x10u, static_cast<int32_t>(call.arg(1)));
+        // type: a0 Destructibles
         const int32_t value2 = call.read<int32_t>((call.arg(0) + 0x18000u) + 0x3d54u);
         call.write<int32_t>((call.arg(0) + 0x18000u) + 0x3d54u, static_cast<int32_t>(value2 + 0x1u));
         call.ret((call.arg(0) + (value2 + 0x1u << 6) - 0x40u));
@@ -100,7 +107,7 @@ TMB_ROUTINE(0x1256e0, "cleanup__9CarUnlock", calls, none)
     };
     if (call.from == kEnd)
         return;
-    call.leave(a0, call.read<uint32_t>(call.arg(0)));
+    call.leave(a0, as<CarUnlock>(call.arg(0))->light);
     if (call.reg64(a0) != 0)
         call.jumpGuest(kPlightDestroy);
 }
@@ -152,17 +159,17 @@ TMB_ROUTINE(0x1254e8, "init__9CarUnlockfffii", calls, none)
         call.move(s1, a1);
         call.move(s0, a0);
         const uint32_t self = call.reg(s0);
-        call.write<uint32_t>(self + 4, call.reg(s1));
+        as<CarUnlock>(self)->delay = call.reg(s1);
         call.leave(a0, self + 0x10);
-        call.write<uint32_t>(self + 0xc, 0);
+        as<CarUnlock>(self)->active = 0;
         if (call.callGuest(8, kSetFVector, kSet))
             return;
     }
     else if (call.from != kSet)
         return;
     call.leave(s1, call.reg64(s1) == 0);
-    as<GameBss>(call.reg(s0) - 0x1f30)->s_junkCarUnlock[0] = 0;
-    as<GameBss>(call.reg(s0) - 0x1f30)->s_junkCarUnlock[8] = call.reg(s1);
+    element<&GameBss::s_junkCarUnlock>(call.reg(s0)) = 0;
+    element<&GameBss::s_junkCarUnlock>(call.reg(s0) + 0x20) = call.reg(s1);
     call.close64(0x30, {{ra, 0x20}, {s1, 0x10}, {s0, 0}});
 }
 TMB_RESUMES(0x1254e8, 0x125510u);
@@ -189,9 +196,10 @@ TMB_ROUTINE(0x121298, "Init__13Destructibles", calls, none)
         return;
     call.leave(v0, 0x18000);
     const uint32_t counts = call.reg(s0) + 0x18000;
+    // type: counts Destructibles 0x18000
     call.leave(s0, counts);
-    call.write<uint32_t>(counts + 0x3d58, 0);
-    call.write<uint32_t>(counts + 0x3d54, 0);
+    as<Destructibles>(counts - 0x18000)->initCleared = 0;
+    as<Destructibles>(counts - 0x18000)->count = 0;
     call.close64(0x20, {{ra, 0x10}, {s0, 0}});
 }
 TMB_RESUMES(0x121298, 0x1212acu);
@@ -218,7 +226,7 @@ TMB_ROUTINE(0x125470, "ResetDestructs__13Destructibles", calls, none)
     {
         const uint32_t base = call.reg(a0) + 0x18000;
         call.leave(v0, base);
-        const int32_t count = call.read<int32_t>(base + 0x3d54);
+        const int32_t count = std::bit_cast<int32_t>(as<Destructibles>(base - 0x18000)->count);
         call.leave(v1, static_cast<uint32_t>(count));
         call.leave64(a2, 0);
         if (count <= 0)
@@ -240,20 +248,21 @@ TMB_ROUTINE(0x125470, "ResetDestructs__13Destructibles", calls, none)
         if (part == 0)
         {
             const uint32_t self = call.reg(a0);
-            const uint32_t node = call.read<uint32_t>(self + 0x10);
+            const uint32_t node = as<Destructibles>(self)->entries[0].node;
+            // type: node hierhead
             call.leave(a1, node);
             if (node != 0)
             {
-                call.leave(v0, call.read<uint32_t>(self + 8));
-                call.write<uint32_t>(self + 4, call.reg(v0));
-                const uint32_t type = call.read<uint32_t>(node) & 0x3f;
+                call.leave(v0, as<Destructibles>(self)->entries[0].startHealth);
+                as<Destructibles>(self)->entries[0].health = call.reg(v0);
+                const uint32_t type = as<hierhead>(node)->word & 0x3f;
                 call.leave(v1, type);
                 if (type == 0x1f || type == 6)
                     call.write<uint8_t>(node + 8, 0);
             }
         }
         if (part <= 1)
-            call.leave(v0, call.read<uint32_t>(call.reg(a3) + 0x3d54));
+            call.leave(v0, as<Destructibles>(call.reg(a3) - 0x18000)->count);
         call.leave(a2, call.reg(a2) + 1);
         const bool more = static_cast<int32_t>(call.reg(a2)) < static_cast<int32_t>(call.reg(v0));
         call.leave(v0, more);
@@ -343,7 +352,8 @@ checkStaged:
         call.leave(a1, as<Destructible>(call.reg(s0))->health);
         goto checkHealth;
     }
-    call.leave(v1, call.read<uint8_t>((call.reg(t1) + 0xb)));
+    // type: t1 hierswitch
+    call.leave(v1, as<hierswitch>(call.reg(t1))->childCount);
     call.leave(v0, call.reg64(v1) < 0x2ull);
     call.leave64(ra, as<DestructibleTakeHitFrame>(call.sp())->savedRa);
     if (call.reg64(v0) != 0)
@@ -354,13 +364,15 @@ checkStaged:
         goto done;
     if (call.reg64(v0) != 0)
     {
-        call.leave(v0, call.read<uint32_t>(call.reg(a2)));
+        // type: a2 hierhead
+        call.leave(v0, as<hierhead>(call.reg(a2))->word);
         goto compareIds;
     }
-    call.leave(t0, call.read<uint32_t>(call.reg(t1) + 0x14));
+    call.leave(t0, as<hierswitch>(call.reg(t1))->child2);
+    // type: t0 hierhead
     call.leave(v0, 0xfffc0000);
     call.leave(a0, 0x68280000);
-    call.leave(v1, call.read<uint32_t>(call.reg(t0)));
+    call.leave(v1, as<hierhead>(call.reg(t0))->word);
     call.leave64(v1, call.reg64(v1) & call.reg64(v0));
     call.move(s5, t0);
     if (call.reg64(v1) != call.reg64(a0))
@@ -372,7 +384,8 @@ checkHealth:
     if (static_cast<int64_t>(call.reg64(a1)) <= 0)
         goto done;
 checkIds:
-    call.leave(v0, call.read<uint32_t>(call.reg(a2)));
+    // type: a2 hierhead
+    call.leave(v0, as<hierhead>(call.reg(a2))->word);
 compareIds:
     call.leave(v1, 0xfffc0000);
     call.leave(a0, 0x5ed80000);
@@ -528,7 +541,7 @@ TMB_ROUTINE(0x125028, "GenericTakeHit__12DestructibleP8_fvectoriiii", calls, non
     call.leave(fp, 0);
     call.move(s3, a0);
     call.move(s1, a2);
-    call.leave(s2, as<GameData>(call.reg(s3) - 0x1f6e40)->shellDestructibles[1284]);
+    call.leave(s2, element<&GameData::shellDestructibles>(call.reg(s3) + 0x10));
     call.leave(a0, sdata->game);
     // type: s2 DestructNode
     call.leave(s4, as<DestructNode>(call.reg(s2))->damagePerStage);
@@ -667,7 +680,7 @@ checkLevel:
     call.leave(a0, 0x14);
     call.leave(v0, call.reg(a1) + call.reg(v0));
     // type: v0 TheGame 0x1b0000
-    call.leave(v1, as<TheGame>(call.reg(v0) - 0x1b0000)->level);
+    call.leave(v1, fieldAt<&TheGame::level>(call.reg(v0) + 0x3db0));
     call.leave(v0, call.reg(s1) << 16);
     if (call.reg64(v1) != call.reg64(a0))
         goto stages;
@@ -676,7 +689,7 @@ checkLevel:
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(a1, call.reg(a1) + call.reg(v0));
     // type: a1 TheGame 0x1a8000
-    call.leave(a0, as<TheGame>(call.reg(a1) - 0x1a8000)->gameMode);
+    call.leave(a0, fieldAt<&TheGame::gameMode>(call.reg(a1) + 0x6650));
     call.leave(v0, 4);
     if (call.reg64(a0) == call.reg64(v1))
         goto checkPlayer;
@@ -688,9 +701,11 @@ checkLevel:
     }
 checkPlayer:
     // type: a1 TheGame 0x1a8000
-    call.leave(v0, as<TheGame>(call.reg(a1) - 0x1a8000)->finalBossCs);
-    call.leave(a0, call.read<uint32_t>(call.reg(v0)));
-    call.leave(v1, call.read<uint32_t>(call.reg(a0)));
+    call.leave(v0, fieldAt<&TheGame::finalBossCs>(call.reg(a1) + 0x3500));
+    // type: v0 HierCsPool
+    call.leave(a0, as<HierCsPool>(call.reg(v0))->epNode);
+    // type: a0 hierhead
+    call.leave(v1, as<hierhead>(call.reg(a0))->word);
     call.leave(a0, as<DestructibleGenericTakeHitFrame>(call.sp())->by);
     call.leave(v1, call.reg(v1) >> 7);
     call.leave64(v1, call.reg64(v1) & 0x7ffull);
@@ -803,24 +818,24 @@ effectId:
     call.leave(t1, as<DestructStage>(call.reg(s0))->effectId);
 effect:
     call.leave(v0, 0xffffffff);
-    call.leave(s1, as<GameData>(call.reg(s3) - 0x1f6e40)->shellDestructibles[1281]);
+    call.leave(s1, element<&GameData::shellDestructibles>(call.reg(s3) + 0x4));
     call.move(a0, s3);
     call.leave(s0, as<DestructNode>(call.reg(s2))->stage);
     call.leave(t2, as<DestructibleGenericTakeHitFrame>(call.sp())->first);
-    as<GameData>(call.reg(s3) - 0x1f6e40)->shellDestructibles[1281] = call.reg(v0);
+    element<&GameData::shellDestructibles>(call.reg(s3) + 0x4) = call.reg(v0);
     call.leave(a1, as<DestructibleGenericTakeHitFrame>(call.sp())->at);
     call.leave(a2, as<DestructibleGenericTakeHitFrame>(call.sp())->damage);
     call.leave(a3, as<DestructibleGenericTakeHitFrame>(call.sp())->by);
     if (call.callGuest(8, kDoEffect, kAfterDoEffect)) return;
 afterDoEffect:
-    as<GameData>(call.reg(s3) - 0x1f6e40)->shellDestructibles[1281] = call.reg(s1);
+    element<&GameData::shellDestructibles>(call.reg(s3) + 0x4) = call.reg(s1);
     as<DestructNode>(call.reg(s2))->stage = call.reg(s0);
     goto partDone;
 notReached:
     call.leave(v0, static_cast<int64_t>(call.reg64(s0)) < static_cast<int64_t>(call.reg64(a1)));
     if (call.reg64(v0) == 0)
     {
-        call.leave(v0, as<GameData>(call.reg(s3) - 0x1f6e40)->shellDestructibles[1281]);
+        call.leave(v0, element<&GameData::shellDestructibles>(call.reg(s3) + 0x4));
         goto checkHealth;
     }
     as<DestructNode>(call.reg(s2))->stage = call.reg(s0);
@@ -905,7 +920,7 @@ TMB_ROUTINE(0x125530, "update__9CarUnlock", calls, none)
     call.open64(0x30, {{s0, 0}, {ra, 0x10}});
     call.move(s0, a0);
     as<CarUnlockUpdateFrame>(call.sp())->savedF20 = f[20];
-    call.leave(v0, as<GameBss>(call.reg(s0) - 0x1f30)->s_junkCarUnlock[3]);
+    call.leave(v0, element<&GameBss::s_junkCarUnlock>(call.reg(s0) + 0xc));
     call.leave64(ra, as<CarUnlockUpdateFrame>(call.sp())->savedRa);
     if (call.reg64(v0) == 0)
         goto done;
@@ -1111,7 +1126,7 @@ TMB_ROUTINE(0x1212d0, "AddDestruct__13DestructiblesiP9_hierheadP8_fvectorPA3_f",
     call.move(s4, a2);
     call.move(s2, a3);
     call.leave(s1, call.reg(s6) + call.reg(v0));
-    call.leave(a0, as<GameData>(call.reg(s1) - 0x20da40)->shellDestructibles[28501]);
+    call.leave(a0, element<&GameData::shellDestructibles>(call.reg(s1) + 0x3d54));
     call.leave(v0, static_cast<int64_t>(call.reg64(a0)) < 1500);
     call.move(s0, a1);
     if (call.reg64(v0) == 0)
@@ -1136,7 +1151,7 @@ checkIgnored:
     call.leave(v0, call.reg(s6) + call.reg(v0));
     call.leave(a0, sdata->interactives);
     call.move(a2, v0);
-    as<GameData>(call.reg(v0) - 0x1f5a40)->shellDestructibles[4] = call.reg(s4);
+    element<&GameData::shellDestructibles>(call.reg(v0) + 0x10) = call.reg(s4);
     call.leave(a3, call.reg(a2) + 0x20);
     call.leave(s3, 0x10000);
     if (call.callGuest(8, kInteractivesAdd, kAfterInteractivesAdd)) return;
@@ -1153,23 +1168,23 @@ afterInteractivesAdd:
     as<hierhead>(call.reg(s4))->word = call.reg(a2);
     call.move(a0, sp);
     call.leave(a2, call.reg(a2) >> 7);
-    call.leave(v1, as<GameData>(call.reg(s1) - 0x20da40)->shellDestructibles[28501]);
+    call.leave(v1, element<&GameData::shellDestructibles>(call.reg(s1) + 0x3d54));
     call.leave64(a2, call.reg64(a2) & 0x7ffull);
     f[1] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s2))->x);
     call.leave(v1, call.reg(v1) << 6);
     call.leave(v1, call.reg(s6) + call.reg(v1));
-    as<GameData>(call.reg(v1) - 0x1f5a40)->shellDestructibles[6] = call.reg(a2);
-    call.leave(v0, as<GameData>(call.reg(s1) - 0x20da40)->shellDestructibles[28501]);
+    element<&GameData::shellDestructibles>(call.reg(v1) + 0x18) = call.reg(a2);
+    call.leave(v0, element<&GameData::shellDestructibles>(call.reg(s1) + 0x3d54));
     call.leave(v0, call.reg(v0) << 6);
     call.leave(v0, call.reg(s6) + call.reg(v0));
-    as<GameData>(call.reg(v0) - 0x1f5a40)->shellDestructibles[8] = f[1];
+    element<&GameData::shellDestructibles>(call.reg(v0) + 0x20) = f[1];
     f[0] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s2))->y);
-    as<GameData>(call.reg(v0) - 0x1f5a40)->shellDestructibles[9] = f[0];
+    element<&GameData::shellDestructibles>(call.reg(v0) + 0x24) = f[0];
     f[1] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s2))->z);
-    as<GameData>(call.reg(v0) - 0x1f5a40)->shellDestructibles[10] = f[1];
+    element<&GameData::shellDestructibles>(call.reg(v0) + 0x28) = f[1];
     if (call.callGuest(8, kMathfTransposeMatrix, kAfterMathfTransposeMatrix)) return;
 afterMathfTransposeMatrix:
-    call.leave(a1, as<GameData>(call.reg(s1) - 0x20da40)->shellDestructibles[28501]);
+    call.leave(a1, element<&GameData::shellDestructibles>(call.reg(s1) + 0x3d54));
     call.move(a0, sp);
     call.leave(a1, call.reg(a1) << 6);
     call.leave(a1, call.reg(s6) + call.reg(a1));
@@ -1837,7 +1852,7 @@ slot2974:
     call.leave(a0, call.reg(a0) + call.reg(v1));
     call.leave64(v0, call.reg64(v0) & 0x7ffull);
     // type: a0 TheGame 0x1a8000
-    as<TheGame>(call.reg(a0) - 0x1a8000)->levelNodeId2974 = call.reg(v0);
+    fieldAt<&TheGame::levelNodeId2974>(call.reg(a0) + 0x2974) = call.reg(v0);
     goto setHealth;
 slot2978:
     call.leave(v0, as<DestructNode>(call.reg(s4))->word);
@@ -1849,7 +1864,7 @@ slot2978:
     call.leave(a0, call.reg(a0) + call.reg(v1));
     call.leave64(v0, call.reg64(v0) & 0x7ffull);
     // type: a0 TheGame 0x1a8000
-    as<TheGame>(call.reg(a0) - 0x1a8000)->levelNodeId2978 = call.reg(v0);
+    fieldAt<&TheGame::levelNodeId2978>(call.reg(a0) + 0x2978) = call.reg(v0);
     goto setHealth;
 slot297c:
     call.leave(v0, as<DestructNode>(call.reg(s4))->word);
@@ -1861,7 +1876,7 @@ slot297c:
     call.leave(a0, call.reg(a0) + call.reg(v1));
     call.leave64(v0, call.reg64(v0) & 0x7ffull);
     // type: a0 TheGame 0x1a8000
-    as<TheGame>(call.reg(a0) - 0x1a8000)->levelNodeId297c = call.reg(v0);
+    fieldAt<&TheGame::levelNodeId297c>(call.reg(a0) + 0x297c) = call.reg(v0);
     goto setHealth;
 slot2980:
     call.leave(v0, as<DestructNode>(call.reg(s4))->word);
@@ -1873,7 +1888,7 @@ slot2980:
     call.leave(a0, call.reg(a0) + call.reg(v1));
     call.leave64(v0, call.reg64(v0) & 0x7ffull);
     // type: a0 TheGame 0x1a8000
-    as<TheGame>(call.reg(a0) - 0x1a8000)->levelNodeId2980 = call.reg(v0);
+    fieldAt<&TheGame::levelNodeId2980>(call.reg(a0) + 0x2980) = call.reg(v0);
     goto setHealth;
 slot2984:
     call.leave(v0, as<DestructNode>(call.reg(s4))->word);
@@ -1885,7 +1900,7 @@ slot2984:
     call.leave(a0, call.reg(a0) + call.reg(v1));
     call.leave64(v0, call.reg64(v0) & 0x7ffull);
     // type: a0 TheGame 0x1a8000
-    as<TheGame>(call.reg(a0) - 0x1a8000)->levelNodeId2984 = call.reg(v0);
+    fieldAt<&TheGame::levelNodeId2984>(call.reg(a0) + 0x2984) = call.reg(v0);
     goto setHealth;
 health25:
     call.leave(s1, 0x19);
@@ -1900,7 +1915,7 @@ slot2ac8:
     call.leave(a0, call.reg(a0) + call.reg(v1));
     call.leave64(v0, call.reg64(v0) & 0x7ffull);
     // type: a0 TheGame 0x1a8000
-    as<TheGame>(call.reg(a0) - 0x1a8000)->levelNodeId2ac8 = call.reg(v0);
+    fieldAt<&TheGame::levelNodeId2ac8>(call.reg(a0) + 0x2ac8) = call.reg(v0);
     goto setHealth;
 slot2acc:
     call.leave(v0, as<DestructNode>(call.reg(s4))->word);
@@ -1912,7 +1927,7 @@ slot2acc:
     call.leave(a0, call.reg(a0) + call.reg(v1));
     call.leave64(v0, call.reg64(v0) & 0x7ffull);
     // type: a0 TheGame 0x1a8000
-    as<TheGame>(call.reg(a0) - 0x1a8000)->levelNodeId2acc = call.reg(v0);
+    fieldAt<&TheGame::levelNodeId2acc>(call.reg(a0) + 0x2acc) = call.reg(v0);
     goto setHealth;
 slot2ad0:
     call.leave(v0, as<DestructNode>(call.reg(s4))->word);
@@ -1924,7 +1939,7 @@ slot2ad0:
     call.leave(a0, call.reg(a0) + call.reg(v1));
     call.leave64(v0, call.reg64(v0) & 0x7ffull);
     // type: a0 TheGame 0x1a8000
-    as<TheGame>(call.reg(a0) - 0x1a8000)->levelNodeId2ad0 = call.reg(v0);
+    fieldAt<&TheGame::levelNodeId2ad0>(call.reg(a0) + 0x2ad0) = call.reg(v0);
     goto setHealth;
 slot2ad4:
     call.leave(v0, as<DestructNode>(call.reg(s4))->word);
@@ -1936,8 +1951,8 @@ slot2ad4:
     call.leave(a0, call.reg(a0) + call.reg(v1));
     call.leave64(v0, call.reg64(v0) & 0x7ffull);
     // type: a0 TheGame 0x1a8000
-    as<TheGame>(call.reg(a0) - 0x1a8000)->levelNodeId2ad4 = call.reg(v0);
-    as<TheGame>(call.reg(a0) - 0x1a8000)->levelNode2b08 = call.reg(s4);
+    fieldAt<&TheGame::levelNodeId2ad4>(call.reg(a0) + 0x2ad4) = call.reg(v0);
+    fieldAt<&TheGame::levelNode2b08>(call.reg(a0) + 0x2b08) = call.reg(s4);
     goto setHealth;
 craneTop:
     call.leave(v0, 0x17af);
@@ -1945,7 +1960,8 @@ craneTop:
     if (call.reg64(s0) != call.reg64(v0))
         goto setHealth;
     call.leave(v0, call.reg(s6) + call.reg(s3));
-    call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x3d54));
+    // type: v0 Destructibles 0x18000
+    call.leave(v1, as<Destructibles>(call.reg(v0) - 0x18000)->count);
     sdata->craneTopInteractiveIndex = call.reg(v1);
     goto setHealth;
 anim2910:
@@ -1966,9 +1982,9 @@ afterAnimationSetToFrame1:
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(v1, call.reg(v1) + call.reg(v0));
     // type: v1 TheGame 0x1a8000
-    as<TheGame>(call.reg(v1) - 0x1a8000)->rooftop0Fields = 0;
-    as<TheGame>(call.reg(v1) - 0x1a8000)->rooftop0State = 0;
-    as<TheGame>(call.reg(v1) - 0x1a8000)->rooftop0Active = 0;
+    fieldAt<&TheGame::rooftop0Fields>(call.reg(v1) + 0x29dc) = 0;
+    fieldAt<&TheGame::rooftop0State>(call.reg(v1) + 0x29d8) = 0;
+    fieldAt<&TheGame::rooftop0Active>(call.reg(v1) + 0x29d4) = 0;
     goto setHealth;
 anim2911:
     call.leave(s0, call.sp() + 0x40);
@@ -1988,9 +2004,9 @@ afterAnimationSetToFrame2:
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(v1, call.reg(v1) + call.reg(v0));
     // type: v1 TheGame 0x1a8000
-    as<TheGame>(call.reg(v1) - 0x1a8000)->rooftop1Fields = 0;
-    as<TheGame>(call.reg(v1) - 0x1a8000)->rooftop1State = 0;
-    as<TheGame>(call.reg(v1) - 0x1a8000)->rooftop1Active = 0;
+    fieldAt<&TheGame::rooftop1Fields>(call.reg(v1) + 0x29e8) = 0;
+    fieldAt<&TheGame::rooftop1State>(call.reg(v1) + 0x29e4) = 0;
+    fieldAt<&TheGame::rooftop1Active>(call.reg(v1) + 0x29e0) = 0;
     goto setHealth;
 anim2912:
     call.leave(s0, call.sp() + 0x40);
@@ -2010,9 +2026,9 @@ afterAnimationSetToFrame3:
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(v1, call.reg(v1) + call.reg(v0));
     // type: v1 TheGame 0x1a8000
-    as<TheGame>(call.reg(v1) - 0x1a8000)->rooftop2Fields = 0;
-    as<TheGame>(call.reg(v1) - 0x1a8000)->rooftop2State = 0;
-    as<TheGame>(call.reg(v1) - 0x1a8000)->rooftop2Active = 0;
+    fieldAt<&TheGame::rooftop2Fields>(call.reg(v1) + 0x29f4) = 0;
+    fieldAt<&TheGame::rooftop2State>(call.reg(v1) + 0x29f0) = 0;
+    fieldAt<&TheGame::rooftop2Active>(call.reg(v1) + 0x29ec) = 0;
     goto setHealth;
 anim2909:
     call.leave(s0, call.sp() + 0x40);
@@ -2058,14 +2074,14 @@ storeHealth:
     call.leave(a0, 0x1f);
     call.leave64(v1, call.reg64(v1) | 0x8000ull);
     call.leave(a1, call.reg(s6) + call.reg(v1));
-    call.leave(v0, as<GameData>(call.reg(a1) - 0x20da40)->shellDestructibles[28501]);
+    call.leave(v0, element<&GameData::shellDestructibles>(call.reg(a1) + 0x3d54));
     call.leave(v0, call.reg(v0) << 6);
     call.leave(v0, call.reg(s6) + call.reg(v0));
-    as<GameData>(call.reg(v0) - 0x1f5a40)->shellDestructibles[1] = call.reg(s1);
-    call.leave(v1, as<GameData>(call.reg(a1) - 0x20da40)->shellDestructibles[28501]);
+    element<&GameData::shellDestructibles>(call.reg(v0) + 0x4) = call.reg(s1);
+    call.leave(v1, element<&GameData::shellDestructibles>(call.reg(a1) + 0x3d54));
     call.leave(v1, call.reg(v1) << 6);
     call.leave(v1, call.reg(s6) + call.reg(v1));
-    as<GameData>(call.reg(v1) - 0x1f5a40)->shellDestructibles[2] = call.reg(s1);
+    element<&GameData::shellDestructibles>(call.reg(v1) + 0x8) = call.reg(s1);
     call.leave(v0, as<hierhead>(call.reg(s4))->word);
     call.leave64(v0, call.reg64(v0) & 0x3full);
     if (call.reg64(v0) == call.reg64(a0))
@@ -2074,9 +2090,9 @@ storeHealth:
         goto count;
     }
 count:
-    call.leave(v0, as<GameData>(call.reg(a1) - 0x20da40)->shellDestructibles[28501]);
+    call.leave(v0, element<&GameData::shellDestructibles>(call.reg(a1) + 0x3d54));
     call.leave(v0, call.reg(v0) + 1);
-    as<GameData>(call.reg(a1) - 0x20da40)->shellDestructibles[28501] = call.reg(v0);
+    element<&GameData::shellDestructibles>(call.reg(a1) + 0x3d54) = call.reg(v0);
 done:
     return finish();
 }
@@ -2653,7 +2669,7 @@ afterIsInteractiveAVehicle1:
     call.leave(s2, call.sp() + offsetof(DestructibleDoEffectFrame, hitDirection));
     if (call.reg64(v0) == 0)
         goto effectPart2;
-    call.leave(v0, as<TheGame>(call.reg(s7) - 0x150560)->hitInfoByWeapon);
+    call.leave(v0, fieldAt<&TheGame::hitInfoByWeapon>(call.reg(s7) + 0x8));
     call.move(a1, s3);
     if (call.reg64(v0) != 0)
         goto effectPart3;
@@ -3361,7 +3377,7 @@ afterBlowDebris1:
     call.leave(a0, 4);
     call.leave(v0, call.reg(v0) + call.reg(v1));
     // type: v0 ShellInfo 0x18000
-    call.leave(v1, as<ShellInfo>(call.reg(v0) - 0x18000)->level);
+    call.leave(v1, fieldAt<&ShellInfo::level>(call.reg(v0) + 0x2354));
     call.leave(v0, 0xd);
     if (call.reg64(v1) == call.reg64(a0))
         goto effectPart26;
@@ -3537,7 +3553,7 @@ afterParticleCreateFx1:
     as<TakeHitDat>(call.reg(s7))->blocked = 0;
     goto effectPart159;
 effectPart40:
-    call.leave(v0, as<GameData>(call.reg(s1) - 0x1f6e40)->shellDestructibles[1281]);
+    call.leave(v0, element<&GameData::shellDestructibles>(call.reg(s1) + 0x4));
     if (static_cast<int64_t>(call.reg64(v0)) > 0)
     {
         as<TakeHitDat>(call.reg(s7))->blocked = 0;
@@ -3594,7 +3610,7 @@ afterBlowDebris2:
     call.leave(v0, as<DestructibleDoEffectFrame>(call.sp())->first);
     if (call.reg64(v0) == 0)
     {
-        as<TheGame>(call.reg(s7) - 0x150560)->hitInfoFlag18 = 0;
+        fieldAt<&TheGame::hitInfoFlag18>(call.reg(s7) + 0x18) = 0;
         goto effectPart134;
     }
     call.leave(v0, 0x17da);
@@ -3772,14 +3788,14 @@ afterPlayDestructibleSound16:
     call.leave(s1, 0xffffffd8);
     call.leave(v0, call.reg(v0) + call.reg(v1));
     // type: v0 TheGame 0x1b0000
-    as<TheGame>(call.reg(v0) - 0x1b0000)->levelEffectWord3a70 = 0;
+    fieldAt<&TheGame::levelEffectWord3a70>(call.reg(v0) + 0x3a70) = 0;
     goto afterPlayDestructibleSound17;
 effectPart53:
     call.leave(v1, 0x1b0000);
     call.leave(s1, call.reg(s0) - 0x180f);
     call.leave(v0, call.reg(v0) + call.reg(v1));
     // type: v0 TheGame 0x1b0000
-    as<TheGame>(call.reg(v0) - 0x1b0000)->levelEffectWord3a50 = 0;
+    fieldAt<&TheGame::levelEffectWord3a50>(call.reg(v0) + 0x3a50) = 0;
     goto afterPlayDestructibleSound17;
 effectPart54:
     call.leave(v0, 0x17c7);
@@ -4026,8 +4042,8 @@ afterIsInteractiveAVehicle3:
     call.leave(a3, 0x46);
     call.leave(a2, 0x41);
     // type: v0 TheGame 0x1a8000
-    as<TheGame>(call.reg(v0) - 0x1a8000)->pizzaHatActive = call.reg(v1);
-    as<TheGame>(call.reg(v0) - 0x1a8000)->pizzaManRecord = call.reg(s1);
+    fieldAt<&TheGame::pizzaHatActive>(call.reg(v0) + 0x2940) = call.reg(v1);
+    fieldAt<&TheGame::pizzaManRecord>(call.reg(v0) + 0x2948) = call.reg(s1);
     call.leave(t0, 0x2bc);
     if (call.callGuest(8, kPlayDestructibleSound, kAfterPlayDestructibleSound23)) return;
 afterPlayDestructibleSound23:
@@ -4858,7 +4874,7 @@ effectPart112:
     call.leave(a0, as<DestructibleDoEffectFrame>(call.sp())->by);
     call.leave(v0, call.reg(v0) + call.reg(s2));
     // type: v0 TheGame 0x1633e0
-    call.leave(v1, as<TheGame>(call.reg(v0) - 0x1633e0)->levelEffectWord3560);
+    call.leave(v1, fieldAt<&TheGame::levelEffectWord3560>(call.reg(v0) + 0x180));
     if (call.reg64(a0) != call.reg64(v1))
     {
         // type: s1 Destructible
@@ -4918,8 +4934,8 @@ afterKillBall:
     call.leave(a0, call.reg(a0) + call.reg(v0));
     call.leave(v1, 3);
     // type: a0 TheGame 0x155bb0
-    as<TheGame>(call.reg(a0) - 0x155bb0)->killBallState = call.reg(v1);
-    as<TheGame>(call.reg(a0) - 0x155bb0)->killBallWord14 = call.reg(a1);
+    fieldAt<&TheGame::killBallState>(call.reg(a0) + 0x1e) = call.reg(v1);
+    fieldAt<&TheGame::killBallWord14>(call.reg(a0) + 0x14) = call.reg(a1);
     goto effectPart193;
 effectPart113:
     if (static_cast<int64_t>(call.reg64(v0)) > 0)
@@ -5202,7 +5218,7 @@ effectPart123:
     f[22] = 0;
     call.leave(v0, call.reg(a0) + call.reg(v0));
     // type: v0 TheGame 0x160000
-    call.leave(v1, as<TheGame>(call.reg(v0) - 0x160000)->sfxLevel3Object);
+    call.leave(v1, fieldAt<&TheGame::sfxLevel3Object>(call.reg(v0) + 0x2ee0));
     f[0] = call.read<uint32_t>(call.reg(v1) + 0x14);
     bozo::fcompare(ctx, bozo::ps2f::le(f[0], f[22]));
     // type: s1 Destructible
@@ -5262,7 +5278,7 @@ effectPart124:
     f[22] = 0;
     call.leave(v0, call.reg(a0) + call.reg(v0));
     // type: v0 TheGame 0x160000
-    call.leave(v1, as<TheGame>(call.reg(v0) - 0x160000)->sfxLevel3Object);
+    call.leave(v1, fieldAt<&TheGame::sfxLevel3Object>(call.reg(v0) + 0x2ee0));
     f[0] = call.read<uint32_t>(call.reg(v1) + 0x14);
     bozo::fcompare(ctx, bozo::ps2f::le(f[0], f[22]));
     // type: s1 Destructible
@@ -5327,7 +5343,7 @@ effectPart126:
     call.leave64(s2, call.reg64(s2) | 0x8000ull);
     call.leave(v0, call.reg(a0) + call.reg(s2));
     // type: v0 TheGame 0x1a8000
-    call.leave(v1, as<TheGame>(call.reg(v0) - 0x1a8000)->levelChainDone2954);
+    call.leave(v1, fieldAt<&TheGame::levelChainDone2954>(call.reg(v0) + 0x2954));
     if (call.reg64(v1) != 0)
     {
         as<TakeHitDat>(call.reg(s7))->blocked = 0;
@@ -5370,7 +5386,7 @@ afterIsInteractiveAVehicle5:
     call.leave(v0, call.reg(a0) + call.reg(s2));
     f[15] = call.read<uint32_t>(0x4f7b10); // 0.02f
     // type: v0 TheGame 0x1a8000
-    call.leave(a2, as<TheGame>(call.reg(v0) - 0x1a8000)->levelDebrisNode29b0);
+    call.leave(a2, fieldAt<&TheGame::levelDebrisNode29b0>(call.reg(v0) + 0x29b0));
     call.leave(a3, call.reg(a2) + 0x60);
     call.leave(a2, call.reg(a2) + 0x10);
     if (call.callGuest(8, kGameBlowDebris, kAfterBlowDebris25)) return;
@@ -5385,7 +5401,7 @@ afterBlowDebris25:
     call.leave(a1, sdata->game);
     call.leave(v0, call.reg(a1) + call.reg(s2));
     // type: v0 TheGame 0x1a8000
-    as<TheGame>(call.reg(v0) - 0x1a8000)->levelChainHit2964 = call.reg(s3);
+    fieldAt<&TheGame::levelChainHit2964>(call.reg(v0) + 0x2964) = call.reg(s3);
     goto effectPart130;
 effectPart127:
     {
@@ -5397,7 +5413,7 @@ effectPart127:
     call.leave(a1, sdata->game);
     call.leave(v0, call.reg(a1) + call.reg(s2));
     // type: v0 TheGame 0x1a8000
-    as<TheGame>(call.reg(v0) - 0x1a8000)->levelChainHit2968 = call.reg(s3);
+    fieldAt<&TheGame::levelChainHit2968>(call.reg(v0) + 0x2968) = call.reg(s3);
     goto effectPart130;
 effectPart128:
     {
@@ -5409,7 +5425,7 @@ effectPart128:
     call.leave(a1, sdata->game);
     call.leave(v0, call.reg(a1) + call.reg(s2));
     // type: v0 TheGame 0x1a8000
-    as<TheGame>(call.reg(v0) - 0x1a8000)->levelChainHit296c = call.reg(s3);
+    fieldAt<&TheGame::levelChainHit296c>(call.reg(v0) + 0x296c) = call.reg(s3);
     goto effectPart130;
 effectPart129:
     call.leave(a1, sdata->game);
@@ -5417,19 +5433,19 @@ effectPart129:
         goto effectPart130;
     call.leave(v0, call.reg(a1) + call.reg(s2));
     // type: v0 TheGame 0x1a8000
-    as<TheGame>(call.reg(v0) - 0x1a8000)->levelChainHit2970 = call.reg(s3);
+    fieldAt<&TheGame::levelChainHit2970>(call.reg(v0) + 0x2970) = call.reg(s3);
 effectPart130:
     call.leave(v0, 0x1a0000);
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(v0, call.reg(a1) + call.reg(v0));
     // type: v0 TheGame 0x1a8000
-    call.leave(v1, as<TheGame>(call.reg(v0) - 0x1a8000)->levelChainDone2958);
+    call.leave(v1, fieldAt<&TheGame::levelChainDone2958>(call.reg(v0) + 0x2958));
     if (call.reg64(v1) != 0)
     {
         as<TakeHitDat>(call.reg(s7))->blocked = 0;
         goto effectPart134;
     }
-    call.leave(a0, as<TheGame>(call.reg(v0) - 0x1a8000)->levelDebrisNode29b0);
+    call.leave(a0, fieldAt<&TheGame::levelDebrisNode29b0>(call.reg(v0) + 0x29b0));
     call.leave(a1, 0);
     call.leave(a2, 0x45);
     call.leave(a3, 0x1f4);
@@ -5449,7 +5465,7 @@ effectPart132:
 effectPart133:
     as<TakeHitDat>(call.reg(s7))->blocked = 0;
 effectPart134:
-    as<TheGame>(call.reg(s7) - 0x150560)->hitInfoWordC = 0;
+    fieldAt<&TheGame::hitInfoWordC>(call.reg(s7) + 0xc) = 0;
     call.leave(v1, as<DestructibleDoEffectFrame>(call.sp())->byVehicle);
     call.leave(a1, as<DestructibleDoEffectFrame>(call.sp())->hitCar);
     if (call.reg64(v1) == 0)
@@ -5465,7 +5481,7 @@ effectPart135:
     call.leave64(s2, call.reg64(s2) | 0x8000ull);
     call.leave(v0, call.reg(v0) + call.reg(s2));
     // type: v0 TheGame 0x1a8000
-    call.leave(v1, as<TheGame>(call.reg(v0) - 0x1a8000)->levelChainDone2954);
+    call.leave(v1, fieldAt<&TheGame::levelChainDone2954>(call.reg(v0) + 0x2954));
     if (call.reg64(v1) == 0)
         goto afterPlayLevelSpecificSound1;
     // type: s1 Destructible
@@ -5490,7 +5506,7 @@ effectPart135:
     call.leave(v0, call.reg(a0) + call.reg(s2));
     f[15] = call.read<uint32_t>(0x4f7b20); // 0.02f
     // type: v0 TheGame 0x1a8000
-    call.leave(a2, as<TheGame>(call.reg(v0) - 0x1a8000)->levelDebrisNode29b0);
+    call.leave(a2, fieldAt<&TheGame::levelDebrisNode29b0>(call.reg(v0) + 0x29b0));
     call.leave(a3, call.reg(a2) + 0x60);
     call.leave(a2, call.reg(a2) + 0x10);
     if (call.callGuest(8, kGameBlowDebris, kAfterBlowDebris26)) return;
@@ -5509,7 +5525,7 @@ afterBlowDebris26:
     f[12] = call.reg(at);
     call.leave(a3, call.sp() + offsetof(DestructibleDoEffectFrame, fxVec));
     // type: a1 TheGame 0x1a8000
-    call.leave(a0, as<TheGame>(call.reg(a1) - 0x1a8000)->levelDebrisNode29b0);
+    call.leave(a0, fieldAt<&TheGame::levelDebrisNode29b0>(call.reg(a1) + 0x29b0));
     call.leave(t1, 0);
     f[13] = 0;
     call.leave(a1, call.reg(a0) + 0x20);
@@ -5523,7 +5539,7 @@ afterParticleCreateFx20:
     call.leave(v1, call.reg(v1) + call.reg(s2));
     call.leave(t0, 0x2bc);
     // type: v1 TheGame 0x1a8000
-    call.leave(a0, as<TheGame>(call.reg(v1) - 0x1a8000)->levelDebrisNode29b0);
+    call.leave(a0, fieldAt<&TheGame::levelDebrisNode29b0>(call.reg(v1) + 0x29b0));
     call.leave(a0, call.reg(a0) + 0x10);
     if (call.callGuest(8, kPlayDestructibleSound, kAfterPlayDestructibleSound50)) return;
 afterPlayDestructibleSound50:
@@ -5533,7 +5549,7 @@ afterPlayDestructibleSound50:
     call.leave(a3, 0x3e8);
     call.leave(v0, call.reg(v0) + call.reg(s2));
     // type: v0 TheGame 0x1a8000
-    call.leave(a0, as<TheGame>(call.reg(v0) - 0x1a8000)->levelDebrisNode29b0);
+    call.leave(a0, fieldAt<&TheGame::levelDebrisNode29b0>(call.reg(v0) + 0x29b0));
     call.leave(a0, call.reg(a0) + 0x10);
     if (call.callGuest(8, kPlayLevelSpecificSound, kAfterPlayLevelSpecificSound1)) return;
 afterPlayLevelSpecificSound1:
@@ -5579,7 +5595,7 @@ afterIsInteractiveAVehicle6:
     call.leave(v0, call.reg(a0) + call.reg(s0));
     f[15] = call.read<uint32_t>(0x4f7b30); // 0.02f
     // type: v0 TheGame 0x1a8000
-    call.leave(a2, as<TheGame>(call.reg(v0) - 0x1a8000)->levelDebrisNode2a90);
+    call.leave(a2, fieldAt<&TheGame::levelDebrisNode2a90>(call.reg(v0) + 0x2a90));
     call.leave(a3, call.reg(a2) + 0x60);
     call.leave(a2, call.reg(a2) + 0x10);
     if (call.callGuest(8, kGameBlowDebris, kAfterBlowDebris27)) return;
@@ -5591,8 +5607,8 @@ afterBlowDebris27:
     call.leave(v0, call.reg(v0) + call.reg(s0));
     call.leave(t0, 0x2bc);
     // type: v0 TheGame 0x1a8000
-    call.leave(a0, as<TheGame>(call.reg(v0) - 0x1a8000)->levelDebrisNode2a90);
-    as<TheGame>(call.reg(v0) - 0x1a8000)->levelChainHit2a04 = call.reg(s2);
+    call.leave(a0, fieldAt<&TheGame::levelDebrisNode2a90>(call.reg(v0) + 0x2a90));
+    fieldAt<&TheGame::levelChainHit2a04>(call.reg(v0) + 0x2a04) = call.reg(s2);
     call.leave(a0, call.reg(a0) + 0x10);
     if (call.callGuest(8, kPlayDestructibleSound, kAfterPlayDestructibleSound51)) return;
 afterPlayDestructibleSound51:
@@ -5602,7 +5618,7 @@ afterPlayDestructibleSound51:
     call.leave(a3, 0x2bc);
     call.leave(v0, call.reg(v0) + call.reg(s0));
     // type: v0 TheGame 0x1a8000
-    call.leave(a0, as<TheGame>(call.reg(v0) - 0x1a8000)->levelDebrisNode2a90);
+    call.leave(a0, fieldAt<&TheGame::levelDebrisNode2a90>(call.reg(v0) + 0x2a90));
     call.leave(a0, call.reg(a0) + 0x10);
     if (call.callGuest(8, kPlayLevelSpecificSound, kAfterPlayLevelSpecificSound2)) return;
 afterPlayLevelSpecificSound2:
@@ -5648,7 +5664,7 @@ effectPart137:
     call.leave(v0, call.reg(a0) + call.reg(s1));
     f[15] = call.read<uint32_t>(0x4f7b3c); // 0.02f
     // type: v0 TheGame 0x1a8000
-    call.leave(a2, as<TheGame>(call.reg(v0) - 0x1a8000)->levelDebrisNode2b04);
+    call.leave(a2, fieldAt<&TheGame::levelDebrisNode2b04>(call.reg(v0) + 0x2b04));
     call.leave(a3, call.reg(a2) + 0x60);
     call.leave(a2, call.reg(a2) + 0x10);
     if (call.callGuest(8, kGameBlowDebris, kAfterBlowDebris28)) return;
@@ -5663,7 +5679,7 @@ afterBlowDebris28:
     call.leave(a1, sdata->game);
     call.leave(v0, call.reg(a1) + call.reg(s1));
     // type: v0 TheGame 0x1a8000
-    as<TheGame>(call.reg(v0) - 0x1a8000)->levelChainHit2abc = call.reg(s2);
+    fieldAt<&TheGame::levelChainHit2abc>(call.reg(v0) + 0x2abc) = call.reg(s2);
     goto effectPart140;
 effectPart138:
     {
@@ -5675,7 +5691,7 @@ effectPart138:
     call.leave(a1, sdata->game);
     call.leave(v0, call.reg(a1) + call.reg(s1));
     // type: v0 TheGame 0x1a8000
-    as<TheGame>(call.reg(v0) - 0x1a8000)->levelChainHit2ac0 = call.reg(s2);
+    fieldAt<&TheGame::levelChainHit2ac0>(call.reg(v0) + 0x2ac0) = call.reg(s2);
     goto effectPart140;
 effectPart139:
     call.leave(a1, sdata->game);
@@ -5683,17 +5699,17 @@ effectPart139:
         goto effectPart140;
     call.leave(v0, call.reg(a1) + call.reg(s1));
     // type: v0 TheGame 0x1a8000
-    as<TheGame>(call.reg(v0) - 0x1a8000)->levelChainHit2ac4 = call.reg(s2);
+    fieldAt<&TheGame::levelChainHit2ac4>(call.reg(v0) + 0x2ac4) = call.reg(s2);
 effectPart140:
     call.leave(v0, 0x1a0000);
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(v0, call.reg(a1) + call.reg(v0));
     // type: v0 TheGame 0x1a8000
-    call.leave(v1, as<TheGame>(call.reg(v0) - 0x1a8000)->levelChainDone2ab8);
+    call.leave(v1, fieldAt<&TheGame::levelChainDone2ab8>(call.reg(v0) + 0x2ab8));
     call.leave(a1, 0);
     if (call.reg64(v1) != 0)
         goto effectPart193;
-    call.leave(a0, as<TheGame>(call.reg(v0) - 0x1a8000)->levelDebrisNode2b04);
+    call.leave(a0, fieldAt<&TheGame::levelDebrisNode2b04>(call.reg(v0) + 0x2b04));
     call.leave(a2, 0x45);
     call.leave(a3, 0xfa);
     call.leave(a0, call.reg(a0) + 0x10);
@@ -5732,7 +5748,7 @@ effectPart141:
     call.leave(v0, call.reg(a0) + call.reg(v0));
     f[14] = call.read<uint32_t>(0x4f7b48); // 0.01f
     // type: v0 TheGame 0x1a8000
-    call.leave(a2, as<TheGame>(call.reg(v0) - 0x1a8000)->levelDebrisNode2b04);
+    call.leave(a2, fieldAt<&TheGame::levelDebrisNode2b04>(call.reg(v0) + 0x2b04));
     call.leave(s0, 9);
     f[15] = call.read<uint32_t>(0x4f7b4c); // 0.02f
     call.leave(a3, call.reg(a2) + 0x60);
@@ -5788,7 +5804,7 @@ afterParticleCreateFx22:
     call.leave(v0, call.reg(v0) + call.reg(v1));
     call.leave(a2, 0x41);
     // type: v0 TheGame 0x1a8000
-    call.leave(a0, as<TheGame>(call.reg(v0) - 0x1a8000)->levelDebrisNode2b04);
+    call.leave(a0, fieldAt<&TheGame::levelDebrisNode2b04>(call.reg(v0) + 0x2b04));
     call.leave(a3, 0x384);
     call.leave(t0, 0x708);
     call.leave(a0, call.reg(a0) + 0x10);
@@ -5803,15 +5819,15 @@ effectPart142:
     call.leave64(s0, call.reg64(s0) | 0x8000ull);
     call.leave(v1, call.reg(a1) + call.reg(s0));
     // type: v1 TheGame 0x1a8000
-    call.leave(v0, as<TheGame>(call.reg(v1) - 0x1a8000)->levelChainHit2abc);
+    call.leave(v0, fieldAt<&TheGame::levelChainHit2abc>(call.reg(v1) + 0x2abc));
     if (call.reg64(v0) != 0)
     {
-        call.leave(v0, as<TheGame>(call.reg(v1) - 0x1a8000)->levelChainHit2ac0);
+        call.leave(v0, fieldAt<&TheGame::levelChainHit2ac0>(call.reg(v1) + 0x2ac0));
         goto effectPart143;
     }
-    call.leave(a1, as<TheGame>(call.reg(v1) - 0x1a8000)->levelDebrisNode2b04);
+    call.leave(a1, fieldAt<&TheGame::levelDebrisNode2b04>(call.reg(v1) + 0x2b04));
     call.leave(a2, 0x64);
-    call.leave(t0, as<TheGame>(call.reg(v1) - 0x1a8000)->levelNodeId2ac8);
+    call.leave(t0, fieldAt<&TheGame::levelNodeId2ac8>(call.reg(v1) + 0x2ac8));
     call.leave(a3, 0);
     call.leave(a0, sdata->interactives);
     call.leave(a1, call.reg(a1) + 0x10);
@@ -5820,15 +5836,15 @@ afterDispatchHit1:
     call.leave(a1, sdata->game);
     call.leave(v1, call.reg(a1) + call.reg(s0));
     // type: v1 TheGame 0x1a8000
-    call.leave(v0, as<TheGame>(call.reg(v1) - 0x1a8000)->levelChainHit2ac0);
+    call.leave(v0, fieldAt<&TheGame::levelChainHit2ac0>(call.reg(v1) + 0x2ac0));
 effectPart143:
     call.leave(a0, call.reg(a1) + call.reg(s0));
     if (call.reg64(v0) != 0)
         goto effectPart144;
     // type: v1 TheGame 0x1a8000
-    call.leave(a1, as<TheGame>(call.reg(v1) - 0x1a8000)->levelDebrisNode2b04);
+    call.leave(a1, fieldAt<&TheGame::levelDebrisNode2b04>(call.reg(v1) + 0x2b04));
     call.leave(a2, 0x64);
-    call.leave(t0, as<TheGame>(call.reg(v1) - 0x1a8000)->levelNodeId2acc);
+    call.leave(t0, fieldAt<&TheGame::levelNodeId2acc>(call.reg(v1) + 0x2acc));
     call.leave(a3, 0);
     call.leave(a0, sdata->interactives);
     call.leave(a1, call.reg(a1) + 0x10);
@@ -5838,12 +5854,12 @@ afterDispatchHit2:
     call.leave(a0, call.reg(a1) + call.reg(s0));
 effectPart144:
     // type: a0 TheGame 0x1a8000
-    call.leave(v0, as<TheGame>(call.reg(a0) - 0x1a8000)->levelChainHit2ac4);
+    call.leave(v0, fieldAt<&TheGame::levelChainHit2ac4>(call.reg(a0) + 0x2ac4));
     call.leave(a2, 0x64);
     if (call.reg64(v0) != 0)
         goto afterDispatchHit3;
-    call.leave(a1, as<TheGame>(call.reg(a0) - 0x1a8000)->levelDebrisNode2b04);
-    call.leave(t0, as<TheGame>(call.reg(a0) - 0x1a8000)->levelNodeId2ad0);
+    call.leave(a1, fieldAt<&TheGame::levelDebrisNode2b04>(call.reg(a0) + 0x2b04));
+    call.leave(t0, fieldAt<&TheGame::levelNodeId2ad0>(call.reg(a0) + 0x2ad0));
     call.leave(a3, 0);
     call.leave(a0, sdata->interactives);
     call.leave(a1, call.reg(a1) + 0x10);
@@ -5863,7 +5879,7 @@ effectPart145:
     call.leave64(v1, call.reg64(v1) | 0x8000ull);
     call.leave(t0, call.reg(v0) + call.reg(v1));
     // type: t0 TheGame 0x1a8000
-    call.leave(a0, as<TheGame>(call.reg(t0) - 0x1a8000)->levelAnimStarted29c4);
+    call.leave(a0, fieldAt<&TheGame::levelAnimStarted29c4>(call.reg(t0) + 0x29c4));
     if (call.reg64(a0) != 0)
     {
         as<TakeHitDat>(call.reg(s7))->blocked = 0;
@@ -5883,11 +5899,11 @@ effectPart145:
     call.move(a0, s0);
     as<DestructibleDoEffectFrame>(call.sp())->baseZ = f[2];
     call.leave(a1, 0x28a5);
-    as<TheGame>(call.reg(t0) - 0x1a8000)->levelAnimOn29c0 = call.reg(v0);
+    fieldAt<&TheGame::levelAnimOn29c0>(call.reg(t0) + 0x29c0) = call.reg(v0);
     call.leave(a2, 0);
-    as<TheGame>(call.reg(t0) - 0x1a8000)->levelAnimIndex29cc = call.reg(v1);
-    as<TheGame>(call.reg(t0) - 0x1a8000)->levelAnimStarted29c4 = call.reg(v0);
-    as<TheGame>(call.reg(t0) - 0x1a8000)->levelAnimWord29c8 = 0;
+    fieldAt<&TheGame::levelAnimIndex29cc>(call.reg(t0) + 0x29cc) = call.reg(v1);
+    fieldAt<&TheGame::levelAnimStarted29c4>(call.reg(t0) + 0x29c4) = call.reg(v0);
+    fieldAt<&TheGame::levelAnimWord29c8>(call.reg(t0) + 0x29c8) = 0;
     if (call.callGuest(8, kAnimationGetHandle, kAfterAnimationGetHandle1)) return;
 afterAnimationGetHandle1:
     call.move(a0, s0);
@@ -5930,16 +5946,17 @@ effectPart148:
     call.leave(v1, 0x1a0000);
     call.leave64(v1, call.reg64(v1) | 0x8000ull);
     call.leave(v1, call.reg(v0) + call.reg(v1));
-    call.leave(a0, call.read<uint32_t>(call.reg(v1) + 0x29d8));
+    // type: v1 TheGame 0x1a8000
+    call.leave(a0, fieldAt<&TheGame::rooftop0State>(call.reg(v1) + 0x29d8));
     call.leave(s0, call.sp() + offsetof(DestructibleDoEffectFrame, fxVec));
     if (call.reg64(a0) != 0)
         goto afterPlayRooftopSatSound1;
     call.leave(v0, 1);
-    call.write<uint32_t>(call.reg(v1) + 0x29d4, call.reg(v0));
+    fieldAt<&TheGame::rooftop0Active>(call.reg(v1) + 0x29d4) = call.reg(v0);
     call.move(a0, s0);
-    call.write<uint32_t>(call.reg(v1) + 0x29dc, 0);
+    fieldAt<&TheGame::rooftop0Fields>(call.reg(v1) + 0x29dc) = 0;
     call.leave(a1, 0x2910);
-    call.write<uint32_t>(call.reg(v1) + 0x29d8, call.reg(v0));
+    fieldAt<&TheGame::rooftop0State>(call.reg(v1) + 0x29d8) = call.reg(v0);
     call.leave(a2, 0);
     call.leave(a3, 1);
     if (call.callGuest(8, kAnimationGetHandle, kAfterAnimationGetHandle2)) return;
@@ -6002,16 +6019,17 @@ effectPart150:
     call.leave(v1, 0x1a0000);
     call.leave64(v1, call.reg64(v1) | 0x8000ull);
     call.leave(v1, call.reg(v0) + call.reg(v1));
-    call.leave(a0, call.read<uint32_t>(call.reg(v1) + 0x29f0));
+    // type: v1 TheGame 0x1a8000
+    call.leave(a0, fieldAt<&TheGame::rooftop2State>(call.reg(v1) + 0x29f0));
     call.leave(s0, call.sp() + offsetof(DestructibleDoEffectFrame, fxVec));
     if (call.reg64(a0) != 0)
         goto afterPlayRooftopSatSound3;
     call.leave(v0, 1);
-    call.write<uint32_t>(call.reg(v1) + 0x29ec, call.reg(v0));
+    fieldAt<&TheGame::rooftop2Active>(call.reg(v1) + 0x29ec) = call.reg(v0);
     call.move(a0, s0);
-    call.write<uint32_t>(call.reg(v1) + 0x29f4, 0);
+    fieldAt<&TheGame::rooftop2Fields>(call.reg(v1) + 0x29f4) = 0;
     call.leave(a1, 0x2912);
-    call.write<uint32_t>(call.reg(v1) + 0x29f0, call.reg(v0));
+    fieldAt<&TheGame::rooftop2State>(call.reg(v1) + 0x29f0) = call.reg(v0);
     call.leave(a2, 0);
     call.leave(a3, 1);
     if (call.callGuest(8, kAnimationGetHandle, kAfterAnimationGetHandle4)) return;
@@ -6376,7 +6394,7 @@ afterParticleCreateFx30:
     call.leave(a0, 1);
     call.leave(v1, call.reg(v1) + call.reg(v0));
     // type: v1 TheGame 0x1a8000
-    call.leave(v1, as<TheGame>(call.reg(v1) - 0x1a8000)->gameMode);
+    call.leave(v1, fieldAt<&TheGame::gameMode>(call.reg(v1) + 0x6650));
     call.leave(v0, 4);
     if (call.reg64(v1) == call.reg64(a0))
         goto effectPart156;
@@ -6438,11 +6456,12 @@ afterTimerGetFieldCount:
     call.leave64(v1, call.reg64(v1) | 0x3bb0ull);
     call.move(a0, s2);
     call.leave(s0, call.reg(a2) + call.reg(s0));
+    // type: s0 TheGame 0x163070
     call.leave(a1, 0);
     call.leave(a2, call.reg(a2) + call.reg(v1));
-    call.write<uint32_t>(call.reg(s0) + 4, call.reg(v0));
+    fieldAt<&TheGame::levelEffectWord4>(call.reg(s0) + 0x4) = call.reg(v0);
     // type: a2 TheGame 0x1b3bb0
-    as<TheGame>(call.reg(a2) - 0x1b3bb0)->carRevealSound[0].active = call.reg(s1);
+    element<&TheGame::carRevealSound>(call.reg(a2)).active = call.reg(s1);
     call.leave(a3, 0x46);
     call.leave(a2, 0x41);
 effectPart157:
@@ -6460,7 +6479,7 @@ effectPart160:
     call.leave64(s0, call.reg64(s0) | 0x3070ull);
     call.leave(v0, call.reg(v0) + call.reg(s0));
     // type: v0 TheGame 0x163070
-    call.leave(v1, as<TheGame>(call.reg(v0) - 0x163070)->levelEffectWord10);
+    call.leave(v1, fieldAt<&TheGame::levelEffectWord10>(call.reg(v0) + 0x10));
     if (call.reg64(v1) == 0)
     {
         // type: s1 Destructible
@@ -6615,7 +6634,7 @@ afterBlowDebris33:
     call.leave(a1, 0x11);
     call.leave(v0, call.reg(v0) + call.reg(v1));
     // type: v0 TheGame 0x1b0000
-    as<TheGame>(call.reg(v0) - 0x1b0000)->houseSound[0].active = 0;
+    element<&TheGame::houseSound>(call.reg(v0) + 0x38a0).active = 0;
     if (call.callGuest(8, kMathfRand, kAfterMathfRand9)) return;
 afterMathfRand9:
     call.leave(a2, call.reg(v0) + 0x18);
@@ -6779,7 +6798,7 @@ effectPart175:
     call.leave(v0, call.reg(a0) + call.reg(v0));
     call.move(a2, s2);
     // type: v0 TheGame 0x1b0000
-    call.leave(s3, as<TheGame>(call.reg(v0) - 0x1b0000)->level);
+    call.leave(s3, fieldAt<&TheGame::level>(call.reg(v0) + 0x3db0));
     if (call.callGuest(8, kIsInteractiveAVehicle, kAfterIsInteractiveAVehicle8)) return;
 afterIsInteractiveAVehicle8:
     call.leave(v1, as<DestructibleDoEffectFrame>(call.sp())->otherVehicleIndex);
@@ -6840,7 +6859,7 @@ afterIsInteractiveAVehicle8:
     call.leave64(v0, call.reg64(v0) | 0x3070ull);
     call.leave(v0, call.reg(a2) + call.reg(v0));
     // type: v0 TheGame 0x163070
-    call.leave(v1, as<TheGame>(call.reg(v0) - 0x163070)->levelEffectWordC);
+    call.leave(v1, fieldAt<&TheGame::levelEffectWordC>(call.reg(v0) + 0xc));
     call.leave(v0, as<Destructible>(call.reg(s1))->health);
     if (call.reg64(v1) == 0)
         goto effectPart190;
@@ -6908,7 +6927,7 @@ effectPart178:
     call.leave(v1, call.reg(v1) + call.reg(v0));
     call.move(a0, s2);
     // type: v1 TheGame 0x1b3bb0
-    as<TheGame>(call.reg(v1) - 0x1b3bb0)->carRevealSound[0].active = call.reg(s1);
+    element<&TheGame::carRevealSound>(call.reg(v1)).active = call.reg(s1);
     call.leave(a1, 0);
     call.leave(a2, 0x45);
     call.leave(a3, 0x46);
@@ -6938,7 +6957,7 @@ afterAddMessage1:
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(v1, call.reg(v1) + call.reg(v0));
     // type: v1 ShellInfo 0x18000
-    as<ShellInfo>(call.reg(v1) - 0x18000)->unlockPending = call.reg(s1);
+    fieldAt<&ShellInfo::unlockPending>(call.reg(v1) + 0x2188) = call.reg(s1);
     if (call.reg64(s3) == call.reg64(s1))
         goto effectPart185;
     call.leave(v0, static_cast<int64_t>(call.reg64(s3)) < 2);
@@ -6983,18 +7002,19 @@ afterAddMessage2:
     call.leave(a1, 1);
     call.leave(a0, 0xf);
     call.leave(v1, call.reg(v1) + call.reg(v0));
+    // type: v1 ShellInfo 0x1a220
 repeat124d58:
-    call.leave(v0, call.read<uint32_t>(call.reg(v1) + 0xa8));
+    call.leave(v0, element<&ShellInfo::carSelectId>(call.reg(v1) + 0xa8));
     if (call.reg64(v0) != call.reg64(a2))
     {
         call.leave(a0, call.reg(a0) - 0x1);
         goto effectPart181;
     }
-    call.leave(v0, call.read<uint32_t>(call.reg(v1)));
+    call.leave(v0, element<&ShellInfo::storyMovie1State>(call.reg(v1)));
     call.write<uint32_t>(call.reg(v1) - 0x94, 0);
     if (call.reg64(v0) != call.reg64(a1))
         goto effectPart180;
-    call.write<uint32_t>(call.reg(v1), 0);
+    element<&ShellInfo::storyMovie1State>(call.reg(v1)) = 0;
 effectPart180:
     call.leave(a0, call.reg(a0) - 0x1);
 effectPart181:
@@ -7022,18 +7042,19 @@ afterAddMessage3:
     call.leave(a1, 1);
     call.leave(a0, 0xf);
     call.leave(v1, call.reg(v1) + call.reg(v0));
+    // type: v1 ShellInfo 0x1a220
 repeat124dc8:
-    call.leave(v0, call.read<uint32_t>(call.reg(v1) + 0xa8));
+    call.leave(v0, element<&ShellInfo::carSelectId>(call.reg(v1) + 0xa8));
     if (call.reg64(v0) != call.reg64(a2))
     {
         call.leave(a0, call.reg(a0) - 0x1);
         goto effectPart184;
     }
-    call.leave(v0, call.read<uint32_t>(call.reg(v1)));
+    call.leave(v0, element<&ShellInfo::storyMovie1State>(call.reg(v1)));
     call.write<uint32_t>(call.reg(v1) - 0x94, 0);
     if (call.reg64(v0) != call.reg64(a1))
         goto effectPart183;
-    call.write<uint32_t>(call.reg(v1), 0);
+    element<&ShellInfo::storyMovie1State>(call.reg(v1)) = 0;
 effectPart183:
     call.leave(a0, call.reg(a0) - 0x1);
 effectPart184:
@@ -7061,18 +7082,19 @@ afterAddMessage4:
     call.leave(a1, 1);
     call.leave(a0, 0xf);
     call.leave(v1, call.reg(v1) + call.reg(v0));
+    // type: v1 ShellInfo 0x1a220
 repeat124e38:
-    call.leave(v0, call.read<uint32_t>(call.reg(v1) + 0xa8));
+    call.leave(v0, element<&ShellInfo::carSelectId>(call.reg(v1) + 0xa8));
     if (call.reg64(v0) != call.reg64(a2))
     {
         call.leave(a0, call.reg(a0) - 0x1);
         goto effectPart187;
     }
-    call.leave(v0, call.read<uint32_t>(call.reg(v1)));
+    call.leave(v0, element<&ShellInfo::storyMovie1State>(call.reg(v1)));
     call.write<uint32_t>(call.reg(v1) - 0x94, 0);
     if (call.reg64(v0) != call.reg64(a1))
         goto effectPart186;
-    call.write<uint32_t>(call.reg(v1), 0);
+    element<&ShellInfo::storyMovie1State>(call.reg(v1)) = 0;
 effectPart186:
     call.leave(a0, call.reg(a0) - 0x1);
 effectPart187:
@@ -7185,10 +7207,10 @@ effectPart192:
     call.leave64(v0, call.reg64(v0) | 0x3070ull);
     call.leave(v0, call.reg(a0) + call.reg(v0));
     // type: v0 TheGame 0x163070
-    call.leave(v1, as<TheGame>(call.reg(v0) - 0x163070)->levelEffectWord3070);
+    call.leave(v1, fieldAt<&TheGame::levelEffectWord3070>(call.reg(v0)));
     if (call.reg64(v1) == 0)
         goto effectPart193;
-    call.leave(v0, as<TheGame>(call.reg(v0) - 0x163070)->levelEffectWordC);
+    call.leave(v0, fieldAt<&TheGame::levelEffectWordC>(call.reg(v0) + 0xc));
     call.leave(a1, as<DestructibleDoEffectFrame>(call.sp())->by);
     if (call.reg64(v0) != 0)
         goto effectPart193;

@@ -21,6 +21,8 @@ using tmb::decomp::sdata;
 namespace sym = tmb::decomp::symbols;
 namespace ps2 = tmb::decomp::ps2;
 using tmb::decomp::Call;
+using tmb::decomp::element;
+using tmb::decomp::fieldAt;
 using namespace tmb::decomp::frames;
 using tmb::decomp::records::Combo;
 using tmb::decomp::records::ShellInfo;
@@ -103,7 +105,7 @@ namespace
                 call.leave(v0, 0x1b0000);
                 call.leave(v0, call.reg(a1) + call.reg(v0));
                 // type: v0 TheGame 0x1b0000
-                call.leave(v1, as<TheGame>(call.reg(v0) - 0x1b0000)->playerCount);
+                call.leave(v1, fieldAt<&TheGame::playerCount>(call.reg(v0) + 0x3db8));
                 call.leave(s1, 0);
                 if (static_cast<int32_t>(call.reg(v1)) <= 0)
                 {
@@ -140,7 +142,7 @@ namespace
                 call.leave(a1, call.reg(a1) + call.reg(v0));
                 call.leave(a0, button);
                 // type: a1 TheGame 0x1b0000
-                call.leave(v0, as<TheGame>(call.reg(a1) - 0x1b0000)->playerVehicles[0]);
+                call.leave(v0, element<&TheGame::playerVehicles>(call.reg(a1) + 0x28b0));
                 // type: v0 Vehicle
                 call.leave(v1, as<Vehicle>(call.reg(v0))->controller);
                 call.leave(s0, as<Combo>(call.reg(v1))->padPort);
@@ -158,7 +160,7 @@ namespace
             call.move(a1, v0);
             call.leave(v1, call.reg(a1) + call.reg(s2));
             // type: v1 TheGame 0x1b0000
-            call.leave(v0, as<TheGame>(call.reg(v1) - 0x1b0000)->playerCount);
+            call.leave(v0, fieldAt<&TheGame::playerCount>(call.reg(v1) + 0x3db8));
             const bool more = static_cast<int32_t>(call.reg(s1)) < static_cast<int32_t>(call.reg(v0));
             call.leave(v0, call.reg(s1) << 2);
             if (!more)
@@ -276,14 +278,14 @@ TMB_ROUTINE(0x167870, "setLevelMenuFont__Fi", calls, none)
         call.leave(a0, call.reg(a0) + call.reg(v1));
         call.leave(v0, 0x10000);
         // type: a0 GameData 0x2117e8
-        call.leave(v1, as<GameData>(call.reg(a0) - 0x2117e8)->mapMenu2LevelNum[0]);
+        call.leave(v1, element<&GameData::mapMenu2LevelNum>(call.reg(a0)));
         call.leave(v0, 0x1a1cc);
         call.leave(a1, call.reg(a1) + call.reg(v0));
         call.leave(a0, 1);
         call.leave(v1, call.reg(v1) << 2);
         call.leave(a1, call.reg(a1) + call.reg(v1));
         // type: a1 ShellInfo 0x1a1cc
-        call.leave(v0, as<ShellInfo>(call.reg(a1) - 0x1a1cc)->levelLocked[0]);
+        call.leave(v0, element<&ShellInfo::levelLocked>(call.reg(a1)));
         const bool dark = call.reg64(v0) == call.reg64(a0);
         call.leave(a0, 0);
         if (selected)
@@ -397,9 +399,10 @@ TMB_ROUTINE(0x1668c8, "saveOnQuitOverlay__Fv", calls, none)
         call.leave(v1, 0x18000);
         call.leave(v1, call.reg(a2) + call.reg(v1));
         const uint32_t shell = call.reg(v1);
-        call.write<uint32_t>(shell + 0x2364, 0);
-        call.write<uint32_t>(shell + 0x2384, 0);
-        call.write<uint32_t>(shell + 0x2380, 0);
+        // type: shell ShellInfo 0x18000
+        fieldAt<&ShellInfo::backFromGame>(shell + 0x2364) = 0;
+        fieldAt<&ShellInfo::stayInGame>(shell + 0x2384) = 0;
+        fieldAt<&ShellInfo::gameRunning>(shell + 0x2380) = 0;
         finish();
     };
     if (call.from == 0)
@@ -416,9 +419,9 @@ TMB_ROUTINE(0x1668c8, "saveOnQuitOverlay__Fv", calls, none)
         call.leave(a2, sdata->shell);
         call.leave(v0, call.reg(a2) + call.reg(s0));
         // type: v0 ShellInfo 0x18000
-        call.leave(v1, as<ShellInfo>(call.reg(v0) - 0x18000)->unlockPending);
+        call.leave(v1, fieldAt<&ShellInfo::unlockPending>(call.reg(v0) + 0x2188));
         // type: v0 ShellInfo 0x18000
-        as<ShellInfo>(call.reg(v0) - 0x18000)->memCardUi[0].unlockPrompt = call.reg(s1);
+        element<&ShellInfo::memCardUi>(call.reg(v0) + 0x1ec0).unlockPrompt = call.reg(s1);
         if (call.reg64(v1) == 0)
         {
             call.leave(v1, 0x10000);
@@ -439,7 +442,7 @@ TMB_ROUTINE(0x1668c8, "saveOnQuitOverlay__Fv", calls, none)
         return quit();
     call.leave(v0, call.reg(a2) + call.reg(s0));
     // type: v0 ShellInfo 0x18000
-    call.leave(v1, as<ShellInfo>(call.reg(v0) - 0x18000)->memCardUi[0].result);
+    call.leave(v1, element<&ShellInfo::memCardUi>(call.reg(v0) + 0x1ec0).result);
     const bool stay = call.reg64(v1) == call.reg64(s1);
     call.leave(v1, 0x10000);
     if (!stay)
@@ -489,12 +492,12 @@ TMB_ROUTINE(0x166428, "updateMemoryCardInput__Fv", calls, none)
         call.leave(a0, 1);
         call.leave(s2, 0);
         const uint32_t shell = call.reg(v1);
-        call.write<uint32_t>(shell + 0x1f88, 1);
-        call.write<uint32_t>(shell + 0x1fd4, 1);
-        call.write<uint32_t>(shell + 0x1ff8, 0);
-        call.write<uint32_t>(shell + 0x1ffc, 0);
-        call.write<uint32_t>(shell + 0x2004, 0);
-        call.write<uint32_t>(shell + 0x2000, 0);
+        element<&ShellInfo::memCardUi>(shell + 0x1ec0).result = 1;
+        element<&ShellInfo::memCardUi>(shell + 0x1ec0).interruptState = 1;
+        element<&ShellInfo::memCardUi>(shell + 0x1ec0).heldUp = std::bit_cast<int32_t>(static_cast<uint32_t>(0));
+        element<&ShellInfo::memCardUi>(shell + 0x1ec0).heldDown = std::bit_cast<int32_t>(static_cast<uint32_t>(0));
+        element<&ShellInfo::memCardUi>(shell + 0x1ec0).selectPressed = 0;
+        element<&ShellInfo::memCardUi>(shell + 0x1ec0).backPressed = std::bit_cast<int32_t>(static_cast<uint32_t>(0));
         if (call.callGuest(8, kInputUpdate, kUpdated))
             return;
         at = kUpdated;
@@ -505,7 +508,7 @@ TMB_ROUTINE(0x166428, "updateMemoryCardInput__Fv", calls, none)
         call.leave(v1, 0x1b0000);
         call.leave(v0, call.reg(v0) + call.reg(v1));
         // type: v0 TheGame 0x1b0000
-        call.leave(a0, as<TheGame>(call.reg(v0) - 0x1b0000)->playerCount);
+        call.leave(a0, fieldAt<&TheGame::playerCount>(call.reg(v0) + 0x3db8));
         call.leave(s1, 0x10000);
         if (static_cast<int32_t>(call.reg(a0)) <= 0)
             return finish();
@@ -578,9 +581,9 @@ TMB_ROUTINE(0x166428, "updateMemoryCardInput__Fv", calls, none)
             }
             call.leave(v0, call.reg(v0) + call.reg(s1));
             // type: v0 ShellInfo 0x18000
-            call.leave(v1, as<ShellInfo>(call.reg(v0) - 0x18000)->memCardUi[0].delay);
+            call.leave(v1, element<&ShellInfo::memCardUi>(call.reg(v0) + 0x1ec0).delay);
             // type: v0 ShellInfo 0x18000
-            as<ShellInfo>(call.reg(v0) - 0x18000)->memCardUi[0].selectPressed = call.reg(s3);
+            element<&ShellInfo::memCardUi>(call.reg(v0) + 0x1ec0).selectPressed = call.reg(s3);
             if (call.reg64(v1) == 0)
             {
                 call.leave(a0, 0x2a);
@@ -618,7 +621,7 @@ TMB_ROUTINE(0x166428, "updateMemoryCardInput__Fv", calls, none)
             call.leave(s2, call.reg(s2) + 1);
             call.leave(v1, call.reg(v1) + call.reg(s4));
             // type: v1 TheGame 0x1b0000
-            call.leave(v0, as<TheGame>(call.reg(v1) - 0x1b0000)->playerCount);
+            call.leave(v0, fieldAt<&TheGame::playerCount>(call.reg(v1) + 0x3db8));
             const bool more = static_cast<int32_t>(call.reg(s2)) < static_cast<int32_t>(call.reg(v0));
             call.leave(v0, more);
             if (!more)
@@ -663,16 +666,17 @@ TMB_ROUTINE(0x167278, "wonLevelOverlay__Fv", calls, none)
         call.leave(v0, 0x18000);
         call.leave(v1, call.reg(a2) + call.reg(v0));
         const uint32_t shell = call.reg(v1);
-        call.leave(a0, call.read<uint32_t>(shell + 0x235c));
+        // type: shell ShellInfo 0x18000
+        call.leave(a0, fieldAt<&ShellInfo::gameMode>(shell + 0x235c));
         const uint32_t mode = call.reg(a0);
         call.leave(v0, 4);
         if (mode == 1 || mode == 4)
         {
-            call.write<uint32_t>(shell + 0x2364, 1);
-            call.write<uint32_t>(shell + 0x2384, 0);
+            fieldAt<&ShellInfo::backFromGame>(shell + 0x2364) = 1;
+            fieldAt<&ShellInfo::stayInGame>(shell + 0x2384) = 0;
         }
         else
-            call.write<uint32_t>(shell + 0x2384, 1);
+            fieldAt<&ShellInfo::stayInGame>(shell + 0x2384) = 1;
         call.leave(v0, call.reg(a2) + 0x18000);
         call.leave(a0, call.reg(a2) + 0x19ec0);
         call.write<uint32_t>(call.reg(v0) + 0x2380, 0);
@@ -692,21 +696,21 @@ TMB_ROUTINE(0x167278, "wonLevelOverlay__Fv", calls, none)
         call.leave(a1, call.reg(a2) + call.reg(v0));
         call.leave(a3, 0);
         // type: a1 ShellInfo 0x18000
-        call.leave(v1, as<ShellInfo>(call.reg(a1) - 0x18000)->level);
+        call.leave(v1, fieldAt<&ShellInfo::level>(call.reg(a1) + 0x2354));
         call.move(t0, a2);
         call.leave(v0, 0xe);
         call.leave(s0, 0);
         if (call.reg64(v1) == call.reg64(v0))
         {
             // type: a1 ShellInfo 0x18000
-            call.leave(v0, as<ShellInfo>(call.reg(a1) - 0x18000)->gameMode);
+            call.leave(v0, fieldAt<&ShellInfo::gameMode>(call.reg(a1) + 0x235c));
             call.leave(s0, 1);
             const bool other = call.reg64(v0) != call.reg64(s0);
             call.leave(v0, 0x10000);
             if (!other)
             {
                 // type: a1 ShellInfo 0x18000
-                call.leave(a1, as<ShellInfo>(call.reg(a1) - 0x18000)->playerCar[0]);
+                call.leave(a1, element<&ShellInfo::playerCar>(call.reg(a1) + 0x1da4));
                 call.leave(v0, 0x1a2c8);
                 call.leave(v1, 0);
                 call.leave(a0, call.reg(a2) + call.reg(v0));
@@ -720,7 +724,7 @@ TMB_ROUTINE(0x167278, "wonLevelOverlay__Fv", calls, none)
         for (;;)
         {
             // type: a0 ShellInfo 0x1a2c8
-            call.leave(v0, as<ShellInfo>(call.reg(a0) - 0x1a2c8)->carSelectId[0]);
+            call.leave(v0, element<&ShellInfo::carSelectId>(call.reg(a0)));
             call.leave(a0, call.reg(a0) + 4);
             call.leave64(v0, call.reg64(a1) ^ call.reg64(v0));
             if (call.reg64(v0) == 0)
@@ -740,13 +744,13 @@ TMB_ROUTINE(0x167278, "wonLevelOverlay__Fv", calls, none)
         call.leave(v1, call.reg(a2) + 0x2258);
         call.leave(v1, call.reg(v1) + call.reg(a0));
         // type: v1 ShellInfo 0x1a258
-        call.leave(v0, as<ShellInfo>(call.reg(v1) - 0x1a258)->storyMovie2State[0]);
+        call.leave(v0, element<&ShellInfo::storyMovie2State>(call.reg(v1)));
         if (call.reg64(v0) == call.reg64(a1))
         {
             // type: a2 ShellInfo 0x18000
-            as<ShellInfo>(call.reg(a2) - 0x18000)->unlockPending = call.reg(v0);
+            fieldAt<&ShellInfo::unlockPending>(call.reg(a2) + 0x2188) = call.reg(v0);
             // type: v1 ShellInfo 0x1a258
-            as<ShellInfo>(call.reg(v1) - 0x1a258)->storyMovie2State[0] = 0;
+            element<&ShellInfo::storyMovie2State>(call.reg(v1)) = 0;
         }
     }
     if (from == 0 || from == kNextEntry)
@@ -792,7 +796,7 @@ TMB_ROUTINE(0x167278, "wonLevelOverlay__Fv", calls, none)
         call.leave(s0, 0x18000);
         call.leave(v0, call.reg(a2) + call.reg(s0));
         // type: v0 ShellInfo 0x18000
-        call.leave(v1, as<ShellInfo>(call.reg(v0) - 0x18000)->unlockPending);
+        call.leave(v1, fieldAt<&ShellInfo::unlockPending>(call.reg(v0) + 0x2188));
         call.leave(a0, 0x10000);
         if (call.reg64(v1) == 0)
         {
@@ -812,7 +816,7 @@ TMB_ROUTINE(0x167278, "wonLevelOverlay__Fv", calls, none)
         call.leave(v0, 0);
         call.leave(v1, call.reg(v1) + call.reg(s0));
         // type: v1 ShellInfo 0x18000
-        as<ShellInfo>(call.reg(v1) - 0x18000)->memCardUi[0].unlockPrompt = 1;
+        element<&ShellInfo::memCardUi>(call.reg(v1) + 0x1ec0).unlockPrompt = 1;
         return finish();
     }
     if (at == kResetAtEnd)
@@ -858,14 +862,14 @@ namespace
         if (size == 12)
         {
             call.leave(second, call.read<uint32_t>(table + 8));
-            call.write<uint64_t>(sp, head);
-            call.write<uint32_t>(sp + 8, call.reg(second));
+            as<Draf_shelloverlaysTextsFrame>(sp)->textsHead = head;
+            as<Draf_shelloverlaysTextsFrame>(sp)->textsThird = call.reg(second);
             return;
         }
         const uint64_t next = call.read<uint64_t>(table + 8);
         call.leave64(second, next);
-        call.write<uint64_t>(sp, head);
-        call.write<uint64_t>(sp + 8, next);
+        as<Draf_shelloverlaysTextsFrame>(sp)->textsHead = head;
+        as<Draf_shelloverlaysTextsFrame>(sp)->textsNext = next;
     }
     // The usual registers: v0 the lui, t0 the table, v1 the first 8 bytes.
     void draf_shelloverlaysTexts(const Call &call, uint32_t table, uint32_t size, int second)
@@ -1051,9 +1055,9 @@ TMB_ROUTINE(0x1660d8, "wonStoryOverlay__Fv", calls, none)
         call.leave(v0, 1);
         call.leave(a0, call.reg(a0) + draf_shelloverlaysShellPart);
         // type: a0 ShellInfo 0x18000
-        as<ShellInfo>(call.reg(a0) - 0x18000)->gameRunning = 0;
+        fieldAt<&ShellInfo::gameRunning>(call.reg(a0) + 0x2380) = 0;
         // type: a0 ShellInfo 0x18000
-        as<ShellInfo>(call.reg(a0) - 0x18000)->stayInGame = 0;
+        fieldAt<&ShellInfo::stayInGame>(call.reg(a0) + 0x2384) = 0;
         break;
     }
     default:
@@ -1104,7 +1108,7 @@ TMB_ROUTINE(0x167130, "wonEnduranceOverlay__Fv", calls, none)
         call.leave(a0, as<WonEnduranceOverlayFrame>(call.sp())->titleText);
         call.leave(v0, shellPart());
         // type: v0 ShellInfo 0x18000
-        call.leave(a2, as<ShellInfo>(call.reg(v0) - 0x18000)->enduranceAiIndex + 1);
+        call.leave(a2, fieldAt<&ShellInfo::enduranceAiIndex>(call.reg(v0) + 0x1e34) + 1);
         if (call.callGuest(8, draf_shelloverlaysSprintf, kFormatted))
             return;
         [[fallthrough]];
@@ -1152,15 +1156,15 @@ TMB_ROUTINE(0x167130, "wonEnduranceOverlay__Fv", calls, none)
                 goto done;
             call.leave(v0, shellPart());
             // type: v0 ShellInfo 0x18000
-            as<ShellInfo>(call.reg(v0) - 0x18000)->gameRunning = 0;
+            fieldAt<&ShellInfo::gameRunning>(call.reg(v0) + 0x2380) = 0;
             goto cleared;
         }
         call.leave(a0, sdata->game);
         call.leave(v0, shellPart());
         // type: v0 ShellInfo 0x18000
-        as<ShellInfo>(call.reg(v0) - 0x18000)->enduranceKills = 0;
+        fieldAt<&ShellInfo::enduranceKills>(call.reg(v0) + 0x1e38) = 0;
         // type: v0 ShellInfo 0x18000
-        as<ShellInfo>(call.reg(v0) - 0x18000)->enduranceAiIndex = 0;
+        fieldAt<&ShellInfo::enduranceAiIndex>(call.reg(v0) + 0x1e34) = 0;
         if (call.callGuest(8, draf_shelloverlaysSavePlayerState, kSaved))
             return;
         [[fallthrough]];
@@ -1183,14 +1187,14 @@ TMB_ROUTINE(0x167130, "wonEnduranceOverlay__Fv", calls, none)
         call.leave(v1, 1);
         call.leave(v0, shellPart());
         // type: v0 ShellInfo 0x18000
-        as<ShellInfo>(call.reg(v0) - 0x18000)->gameRunning = 1;
+        fieldAt<&ShellInfo::gameRunning>(call.reg(v0) + 0x2380) = 1;
         goto cleared;
     default:
         return;
     }
 cleared:
     // type: v0 ShellInfo 0x18000
-    as<ShellInfo>(call.reg(v0) - 0x18000)->stayInGame = 0;
+    fieldAt<&ShellInfo::stayInGame>(call.reg(v0) + 0x2384) = 0;
     call.leave(v0, 1);
 done:
     call.close64(0x40, {{ra, 0x30}, {s1, 0x20}, {s0, 0x10}});
@@ -1277,16 +1281,16 @@ TMB_ROUTINE(0x167418, "wonChallengeLevelOverlay__Fv", calls, none)
             call.leave(v0, draf_shelloverlaysShellPart);
             call.leave(v1, call.reg(v1) + draf_shelloverlaysShellPart);
             // type: v1 ShellInfo 0x18000
-            as<ShellInfo>(call.reg(v1) - 0x18000)->gameRunning = 0;
+            fieldAt<&ShellInfo::gameRunning>(call.reg(v1) + 0x2380) = 0;
             // type: v1 ShellInfo 0x18000
-            as<ShellInfo>(call.reg(v1) - 0x18000)->stayInGame = 0;
+            fieldAt<&ShellInfo::stayInGame>(call.reg(v1) + 0x2384) = 0;
             call.leave(v0, 1);
             goto done;
         }
         call.leave(a1, sdata->game);
         call.leave(a0, 3);
         call.leave(v0, call.reg(a1) + 0x1b0000);
-        call.leave(v1, as<TheGame>(call.reg(v0) - 0x1b0000)->level);
+        call.leave(v1, fieldAt<&TheGame::level>(call.reg(v0) + 0x3db0));
         if (call.reg64(v1) != call.reg64(a0))
         {
             call.move(a0, a1);
@@ -1306,9 +1310,9 @@ TMB_ROUTINE(0x167418, "wonChallengeLevelOverlay__Fv", calls, none)
         call.leave(v1, call.reg(v1) + draf_shelloverlaysShellPart);
         call.leave(v0, 1);
         // type: v1 ShellInfo 0x18000
-        as<ShellInfo>(call.reg(v1) - 0x18000)->stayInGame = 1;
+        fieldAt<&ShellInfo::stayInGame>(call.reg(v1) + 0x2384) = 1;
         // type: v1 ShellInfo 0x18000
-        as<ShellInfo>(call.reg(v1) - 0x18000)->gameRunning = 0;
+        fieldAt<&ShellInfo::gameRunning>(call.reg(v1) + 0x2380) = 0;
         goto done;
     case kSaved:
     saved:
@@ -1332,9 +1336,9 @@ TMB_ROUTINE(0x167418, "wonChallengeLevelOverlay__Fv", calls, none)
         call.leave(a0, 1);
         call.leave(v0, call.reg(v0) + call.reg(v1));
         // type: v0 ShellInfo 0x18000
-        as<ShellInfo>(call.reg(v0) - 0x18000)->gameRunning = 1;
+        fieldAt<&ShellInfo::gameRunning>(call.reg(v0) + 0x2380) = 1;
         // type: v0 ShellInfo 0x18000
-        as<ShellInfo>(call.reg(v0) - 0x18000)->stayInGame = 0;
+        fieldAt<&ShellInfo::stayInGame>(call.reg(v0) + 0x2384) = 0;
         call.leave(v0, 1);
         goto done;
     default:
@@ -1424,9 +1428,9 @@ TMB_ROUTINE(0x163f18, "allDeadMultPlayBattleLevel__Fv", calls, none)
             call.leave(v0, draf_shelloverlaysShellPart);
             call.leave(v1, call.reg(v1) + draf_shelloverlaysShellPart);
             // type: v1 ShellInfo 0x18000
-            as<ShellInfo>(call.reg(v1) - 0x18000)->gameRunning = 0;
+            fieldAt<&ShellInfo::gameRunning>(call.reg(v1) + 0x2380) = 0;
             // type: v1 ShellInfo 0x18000
-            as<ShellInfo>(call.reg(v1) - 0x18000)->stayInGame = 0;
+            fieldAt<&ShellInfo::stayInGame>(call.reg(v1) + 0x2384) = 0;
             call.leave(v0, 1);
             goto done;
         }
@@ -1435,7 +1439,7 @@ TMB_ROUTINE(0x163f18, "allDeadMultPlayBattleLevel__Fv", calls, none)
         call.leave(a1, 3);
         call.leave(v0, call.reg(v0) + call.reg(a0));
         // type: v0 TheGame 0x1b0000
-        call.leave(v1, as<TheGame>(call.reg(v0) - 0x1b0000)->level);
+        call.leave(v1, fieldAt<&TheGame::level>(call.reg(v0) + 0x3db0));
         call.leave(a0, sdata->shell);
         if (call.reg64(v1) != call.reg64(a1))
         {
@@ -1454,9 +1458,9 @@ TMB_ROUTINE(0x163f18, "allDeadMultPlayBattleLevel__Fv", calls, none)
         call.leave(v1, call.reg(v1) + draf_shelloverlaysShellPart);
         call.leave(v0, 1);
         // type: v1 ShellInfo 0x18000
-        as<ShellInfo>(call.reg(v1) - 0x18000)->stayInGame = 1;
+        fieldAt<&ShellInfo::stayInGame>(call.reg(v1) + 0x2384) = 1;
         // type: v1 ShellInfo 0x18000
-        as<ShellInfo>(call.reg(v1) - 0x18000)->gameRunning = 0;
+        fieldAt<&ShellInfo::gameRunning>(call.reg(v1) + 0x2380) = 0;
         goto done;
     case kPlayers:
     players:
@@ -1475,9 +1479,9 @@ TMB_ROUTINE(0x163f18, "allDeadMultPlayBattleLevel__Fv", calls, none)
         call.leave(a0, 1);
         call.leave(v0, call.reg(v0) + call.reg(v1));
         // type: v0 ShellInfo 0x18000
-        as<ShellInfo>(call.reg(v0) - 0x18000)->gameRunning = 1;
+        fieldAt<&ShellInfo::gameRunning>(call.reg(v0) + 0x2380) = 1;
         // type: v0 ShellInfo 0x18000
-        as<ShellInfo>(call.reg(v0) - 0x18000)->stayInGame = 0;
+        fieldAt<&ShellInfo::stayInGame>(call.reg(v0) + 0x2384) = 0;
         call.leave(v0, 1);
         goto done;
     default:
@@ -1525,7 +1529,7 @@ TMB_ROUTINE(0x165f88, "chooseNextLevel__Fv", calls, none)
         call.leave(a0, 2);
         call.leave(a1, 0xffffffffu);
         // type: v0 ShellInfo 0x18000
-        call.leave(s0, as<ShellInfo>(call.reg(v0) - 0x18000)->level);
+        call.leave(s0, fieldAt<&ShellInfo::level>(call.reg(v0) + 0x2354));
         if (call.callGuest(8, draf_shelloverlaysGetMenuSelection, kSelected))
             return;
     }
@@ -1596,7 +1600,7 @@ TMB_ROUTINE(0x165f88, "chooseNextLevel__Fv", calls, none)
         }
         call.leave(v0, call.reg(v0) + call.reg(s3));
         // type: v0 ShellInfo 0x18000
-        as<ShellInfo>(call.reg(v0) - 0x18000)->level = call.reg(v1);
+        fieldAt<&ShellInfo::level>(call.reg(v0) + 0x2354) = call.reg(v1);
         call.leave(v0, 1);
         break;
     default:
@@ -1637,7 +1641,7 @@ TMB_ROUTINE(0x166590, "lostLevelOverlay__Fv", calls, none)
     const auto mode = [&] {
         call.leave(a0, sdata->game);
         call.leave(v0, call.reg(a0) + 0x1b0000);
-        return as<TheGame>(call.reg(v0) - 0x1b0000)->level;
+        return fieldAt<&TheGame::level>(call.reg(v0) + 0x3db0);
     };
     switch (call.from)
     {
@@ -1648,12 +1652,12 @@ TMB_ROUTINE(0x166590, "lostLevelOverlay__Fv", calls, none)
         draf_shelloverlaysTexts(call, kTexts, 12, v0, a3, a0, a1);
         call.leave(v1, call.reg(v1) + call.reg(s0));
         // type: v1 ShellInfo 0x18000
-        call.leave(v0, as<ShellInfo>(call.reg(v1) - 0x18000)->unlockPending);
+        call.leave(v0, fieldAt<&ShellInfo::unlockPending>(call.reg(v1) + 0x2188));
         call.leave(s1, 1);
         if (call.reg64(v0) == 0)
             goto menu;
         // type: v1 ShellInfo 0x18000
-        as<ShellInfo>(call.reg(v1) - 0x18000)->memCardUi[0].unlockPrompt = call.reg(s1);
+        element<&ShellInfo::memCardUi>(call.reg(v1) + 0x1ec0).unlockPrompt = call.reg(s1);
         if (call.callGuest(8, kUpdateMemoryCardInput, kCardInput))
             return;
         [[fallthrough]];
@@ -1672,7 +1676,7 @@ TMB_ROUTINE(0x166590, "lostLevelOverlay__Fv", calls, none)
         {
             call.leave(v0, call.reg(a2) + call.reg(s0));
             // type: v0 ShellInfo 0x18000
-            call.leave(v1, as<ShellInfo>(call.reg(v0) - 0x18000)->memCardUi[0].result);
+            call.leave(v1, element<&ShellInfo::memCardUi>(call.reg(v0) + 0x1ec0).result);
             const bool again = call.reg64(v1) != call.reg64(s1);
             call.leave(v0, 0x10000);
             if (!again)
@@ -1684,7 +1688,7 @@ TMB_ROUTINE(0x166590, "lostLevelOverlay__Fv", calls, none)
         call.leave(v1, 1);
         call.leave(v0, call.reg(a2) + kMemCard);
         // type: v0 ShellInfo 0x19ec0
-        as<ShellInfo>(call.reg(v0) - 0x19ec0)->memCardUi[0].vsyncCallbackInstalled = 1;
+        element<&ShellInfo::memCardUi>(call.reg(v0)).vsyncCallbackInstalled = 1;
     }
     menu:
         call.leave(a0, 2);
@@ -1738,11 +1742,11 @@ TMB_ROUTINE(0x166590, "lostLevelOverlay__Fv", calls, none)
             call.leave(v1, sdata->shell + draf_shelloverlaysShellPart);
             call.leave(v0, draf_shelloverlaysShellPart);
             // type: v1 ShellInfo 0x18000
-            as<ShellInfo>(call.reg(v1) - 0x18000)->backFromGame = 0;
+            fieldAt<&ShellInfo::backFromGame>(call.reg(v1) + 0x2364) = 0;
             // type: v1 ShellInfo 0x18000
-            as<ShellInfo>(call.reg(v1) - 0x18000)->stayInGame = 0;
+            fieldAt<&ShellInfo::stayInGame>(call.reg(v1) + 0x2384) = 0;
             // type: v1 ShellInfo 0x18000
-            as<ShellInfo>(call.reg(v1) - 0x18000)->gameRunning = 0;
+            fieldAt<&ShellInfo::gameRunning>(call.reg(v1) + 0x2380) = 0;
             call.leave(v0, 1);
             goto done;
         }
@@ -1751,7 +1755,7 @@ TMB_ROUTINE(0x166590, "lostLevelOverlay__Fv", calls, none)
         call.leave(s1, 1);
         call.leave(v0, call.reg(a2) + call.reg(s0));
         // type: v0 ShellInfo 0x18000
-        call.leave(v1, as<ShellInfo>(call.reg(v0) - 0x18000)->gameMode);
+        call.leave(v1, fieldAt<&ShellInfo::gameMode>(call.reg(v0) + 0x235c));
         const uint32_t type = call.reg(v1);
         if (type == 1 || type == 4)
         {
@@ -1771,7 +1775,7 @@ TMB_ROUTINE(0x166590, "lostLevelOverlay__Fv", calls, none)
             call.leave(a1, sdata->game);
             call.leave(v0, call.reg(a1) + 0x1b0000);
             call.leave(a0, 3);
-            call.leave(v1, as<TheGame>(call.reg(v0) - 0x1b0000)->level);
+            call.leave(v1, fieldAt<&TheGame::level>(call.reg(v0) + 0x3db0));
             const bool other = call.reg64(v1) != call.reg64(a0);
             call.move(a0, a1);
             if (other)
@@ -1791,9 +1795,9 @@ TMB_ROUTINE(0x166590, "lostLevelOverlay__Fv", calls, none)
         call.leave(v0, 1);
         call.leave(v1, call.reg(v1) + call.reg(s0));
         // type: v1 ShellInfo 0x18000
-        as<ShellInfo>(call.reg(v1) - 0x18000)->stayInGame = call.reg(s1);
+        fieldAt<&ShellInfo::stayInGame>(call.reg(v1) + 0x2384) = call.reg(s1);
         // type: v1 ShellInfo 0x18000
-        as<ShellInfo>(call.reg(v1) - 0x18000)->gameRunning = 0;
+        fieldAt<&ShellInfo::gameRunning>(call.reg(v1) + 0x2380) = 0;
         goto done;
     restart:
         if (call.callGuest(8, draf_shelloverlaysSavePlayerState, kSavedState))
@@ -1821,9 +1825,9 @@ TMB_ROUTINE(0x166590, "lostLevelOverlay__Fv", calls, none)
         call.leave(v1, 1);
         call.leave(v0, call.reg(a2) + draf_shelloverlaysShellPart);
         // type: v0 ShellInfo 0x18000
-        as<ShellInfo>(call.reg(v0) - 0x18000)->gameRunning = 1;
+        fieldAt<&ShellInfo::gameRunning>(call.reg(v0) + 0x2380) = 1;
         // type: v0 ShellInfo 0x18000
-        as<ShellInfo>(call.reg(v0) - 0x18000)->stayInGame = 0;
+        fieldAt<&ShellInfo::stayInGame>(call.reg(v0) + 0x2384) = 0;
         call.leave(v0, 1);
         goto done;
     default:
@@ -1874,7 +1878,7 @@ TMB_ROUTINE(0x1661c0, "wonLastManStandingLevelOverlay__Fv", calls, none)
         draf_shelloverlaysTexts(call, kTexts, 12, a0, 8, a1, a2);
         call.leave(v1, call.reg(v1) + call.reg(v0));
         // type: v1 ShellInfo 0x18000
-        call.leave(s0, as<ShellInfo>(call.reg(v1) - 0x18000)->roundWinner);
+        call.leave(s0, fieldAt<&ShellInfo::roundWinner>(call.reg(v1) + 0x23a4));
         call.leave(a1, 0x4f0000);
         call.leave(a0, as<WonLastManStandingLevelOverlayFrame>(call.sp())->titleText);
         if (static_cast<int64_t>(call.reg64(s0)) < 0)
@@ -1954,9 +1958,9 @@ TMB_ROUTINE(0x1661c0, "wonLastManStandingLevelOverlay__Fv", calls, none)
             call.leave(v1, sdata->shell + draf_shelloverlaysShellPart);
             call.leave(v0, draf_shelloverlaysShellPart);
             // type: v1 ShellInfo 0x18000
-            as<ShellInfo>(call.reg(v1) - 0x18000)->gameRunning = 0;
+            fieldAt<&ShellInfo::gameRunning>(call.reg(v1) + 0x2380) = 0;
             // type: v1 ShellInfo 0x18000
-            as<ShellInfo>(call.reg(v1) - 0x18000)->stayInGame = 0;
+            fieldAt<&ShellInfo::stayInGame>(call.reg(v1) + 0x2384) = 0;
             call.leave(v0, 1);
             goto done;
         }
@@ -1964,17 +1968,17 @@ TMB_ROUTINE(0x1661c0, "wonLastManStandingLevelOverlay__Fv", calls, none)
         call.leave(a2, sdata->game);
         call.leave(v1, sdata->shell + draf_shelloverlaysShellPart);
         // type: v1 ShellInfo 0x18000
-        call.leave(a1, as<ShellInfo>(call.reg(v1) - 0x18000)->aiCar[0]);
+        call.leave(a1, element<&ShellInfo::aiCar>(call.reg(v1) + 0x1db4));
         call.leave(a0, call.reg(a2) + 0x1b0000);
         // type: v1 ShellInfo 0x18000
-        as<ShellInfo>(call.reg(v1) - 0x18000)->lastManRounds[0] = std::bit_cast<int32_t>(static_cast<uint32_t>(0));
+        element<&ShellInfo::lastManRounds>(call.reg(v1) + 0x1e40) = std::bit_cast<int32_t>(static_cast<uint32_t>(0));
         // type: v1 ShellInfo 0x18000
-        as<ShellInfo>(call.reg(v1) - 0x18000)->playerCar[1] = call.reg(a1);
+        element<&ShellInfo::playerCar>(call.reg(v1) + 0x1da8) = call.reg(a1);
         // type: v1 ShellInfo 0x18000
-        as<ShellInfo>(call.reg(v1) - 0x18000)->lastManRounds[1] = std::bit_cast<int32_t>(static_cast<uint32_t>(0));
+        element<&ShellInfo::lastManRounds>(call.reg(v1) + 0x1e44) = std::bit_cast<int32_t>(static_cast<uint32_t>(0));
         // type: v1 ShellInfo 0x18000
-        as<ShellInfo>(call.reg(v1) - 0x18000)->playerCar[0] = call.reg(a1);
-        call.leave(v0, as<TheGame>(call.reg(a0) - 0x1b0000)->vehicleCount);
+        element<&ShellInfo::playerCar>(call.reg(v1) + 0x1da4) = call.reg(a1);
+        call.leave(v0, fieldAt<&TheGame::vehicleCount>(call.reg(a0) + 0x3db4));
         call.leave(v0, static_cast<int64_t>(call.reg64(s2)) < static_cast<int64_t>(call.reg64(v0)) ? 1 : 0);
         call.leave(s1, 0);
         if (call.reg64(v0) == 0)
@@ -2021,7 +2025,7 @@ vehicle:
         }
         call.leave(s1, call.reg(s1) + 1);
         // type: v1 TheGame 0x1b0000
-        call.leave(v0, as<TheGame>(call.reg(v1) - 0x1b0000)->vehicleCount);
+        call.leave(v0, fieldAt<&TheGame::vehicleCount>(call.reg(v1) + 0x3db4));
         call.leave(v0, static_cast<int64_t>(call.reg64(s1)) < static_cast<int64_t>(call.reg64(v0)) ? 1 : 0);
         call.leave(s0, call.reg(s0) + kVehicleSize);
         if (call.reg64(v0) != 0)
@@ -2040,7 +2044,7 @@ gameCleaned:
         call.leave(a1, sdata->game);
         call.leave(v0, call.reg(a1) + 0x1b0000);
         call.leave(a0, 3);
-        call.leave(v1, as<TheGame>(call.reg(v0) - 0x1b0000)->level);
+        call.leave(v1, fieldAt<&TheGame::level>(call.reg(v0) + 0x3db0));
         const bool other = call.reg64(v1) != call.reg64(a0);
         call.move(a0, a1);
         if (other)
@@ -2063,9 +2067,9 @@ modePlayers:
     call.leave(v1, call.reg(v1) + draf_shelloverlaysShellPart);
     call.leave(v0, 1);
     // type: v1 ShellInfo 0x18000
-    as<ShellInfo>(call.reg(v1) - 0x18000)->stayInGame = 1;
+    fieldAt<&ShellInfo::stayInGame>(call.reg(v1) + 0x2384) = 1;
     // type: v1 ShellInfo 0x18000
-    as<ShellInfo>(call.reg(v1) - 0x18000)->gameRunning = 0;
+    fieldAt<&ShellInfo::gameRunning>(call.reg(v1) + 0x2380) = 0;
     goto done;
 saved:
     call.leave(a0, sdata->shell);
@@ -2085,9 +2089,9 @@ lives:
     call.leave(a0, 1);
     call.leave(v0, call.reg(v0) + call.reg(v1));
     // type: v0 ShellInfo 0x18000
-    as<ShellInfo>(call.reg(v0) - 0x18000)->gameRunning = 1;
+    fieldAt<&ShellInfo::gameRunning>(call.reg(v0) + 0x2380) = 1;
     // type: v0 ShellInfo 0x18000
-    as<ShellInfo>(call.reg(v0) - 0x18000)->stayInGame = 0;
+    fieldAt<&ShellInfo::stayInGame>(call.reg(v0) + 0x2384) = 0;
     call.leave(v0, 1);
 done:
     call.close64(0x60, {{ra, 0x50}, {s3, 0x40}, {s2, 0x30}, {s1, 0x20}, {s0, 0x10}});
@@ -2136,13 +2140,13 @@ TMB_ROUTINE(0x166ea8, "lostEnduranceOverlay__Fv", calls, none)
         draf_shelloverlaysTexts(call, kTexts, 12, v0, a3, v1, a0);
         call.leave(a0, call.reg(a2) + call.reg(s0));
         // type: a0 ShellInfo 0x18000
-        call.leave(v0, as<ShellInfo>(call.reg(a0) - 0x18000)->unlockPending);
+        call.leave(v0, fieldAt<&ShellInfo::unlockPending>(call.reg(a0) + 0x2188));
         if (call.reg64(v0) == 0)
         {
             // type: a0 ShellInfo 0x18000
-            call.leave(v1, as<ShellInfo>(call.reg(a0) - 0x18000)->enduranceKills);
+            call.leave(v1, fieldAt<&ShellInfo::enduranceKills>(call.reg(a0) + 0x1e38));
             // type: a0 ShellInfo 0x18000
-            call.leave(v0, as<ShellInfo>(call.reg(a0) - 0x18000)->enduranceBest);
+            call.leave(v0, fieldAt<&ShellInfo::enduranceBest>(call.reg(a0) + 0x1e3c));
             call.leave(v0, static_cast<int64_t>(call.reg64(v0)) < static_cast<int64_t>(call.reg64(v1)) ? 1 : 0);
             if (call.reg64(v0) == 0)
                 goto screen;
@@ -2155,7 +2159,7 @@ TMB_ROUTINE(0x166ea8, "lostEnduranceOverlay__Fv", calls, none)
         call.leave(v1, call.reg(v0) + call.reg(s0));
         call.leave(a0, call.reg(v0) + kMemCard);
         // type: v1 ShellInfo 0x18000
-        call.leave(a1, as<ShellInfo>(call.reg(v1) - 0x18000)->enduranceKills);
+        call.leave(a1, fieldAt<&ShellInfo::enduranceKills>(call.reg(v1) + 0x1e38));
         if (call.callGuest(8, kSaveEndurance, kSaved))
             return;
         [[fallthrough]];
@@ -2168,7 +2172,7 @@ TMB_ROUTINE(0x166ea8, "lostEnduranceOverlay__Fv", calls, none)
             call.leave(v0, 1);
             call.leave(v1, call.reg(a2) + call.reg(s0));
             // type: v1 ShellInfo 0x18000
-            call.leave(a0, as<ShellInfo>(call.reg(v1) - 0x18000)->memCardUi[0].result);
+            call.leave(a0, element<&ShellInfo::memCardUi>(call.reg(v1) + 0x1ec0).result);
             if (call.reg64(a0) == call.reg64(v0))
             {
                 call.leave(v0, 0);
@@ -2178,19 +2182,19 @@ TMB_ROUTINE(0x166ea8, "lostEnduranceOverlay__Fv", calls, none)
         // The best (+0x1e3c) raised to the kills.
         call.leave(v1, call.reg(a2) + draf_shelloverlaysShellPart);
         // type: v1 ShellInfo 0x18000
-        call.leave(a0, as<ShellInfo>(call.reg(v1) - 0x18000)->enduranceKills);
+        call.leave(a0, fieldAt<&ShellInfo::enduranceKills>(call.reg(v1) + 0x1e38));
         // type: v1 ShellInfo 0x18000
-        call.leave(v0, as<ShellInfo>(call.reg(v1) - 0x18000)->enduranceBest);
+        call.leave(v0, fieldAt<&ShellInfo::enduranceBest>(call.reg(v1) + 0x1e3c));
         call.leave(v0, static_cast<int64_t>(call.reg64(v0)) < static_cast<int64_t>(call.reg64(a0)) ? 1 : 0);
         if (call.reg64(v0) != 0)
             // type: v1 ShellInfo 0x18000
-            as<ShellInfo>(call.reg(v1) - 0x18000)->enduranceBest = call.reg(a0);
+            fieldAt<&ShellInfo::enduranceBest>(call.reg(v1) + 0x1e3c) = call.reg(a0);
     }
     screen:
         call.leave(s0, draf_shelloverlaysShellPart);
         call.leave(v0, call.reg(a2) + call.reg(s0));
         // type: v0 ShellInfo 0x18000
-        call.leave(v1, as<ShellInfo>(call.reg(v0) - 0x18000)->unlockPending);
+        call.leave(v1, fieldAt<&ShellInfo::unlockPending>(call.reg(v0) + 0x2188));
         call.leave(a0, 0x10000);
         if (call.reg64(v1) != 0)
         {
@@ -2210,7 +2214,7 @@ TMB_ROUTINE(0x166ea8, "lostEnduranceOverlay__Fv", calls, none)
         call.leave(v1, 1);
         call.leave(v0, sdata->shell + call.reg(s0));
         // type: v0 ShellInfo 0x18000
-        call.leave(a2, as<ShellInfo>(call.reg(v0) - 0x18000)->enduranceKills);
+        call.leave(a2, fieldAt<&ShellInfo::enduranceKills>(call.reg(v0) + 0x1e38));
         call.leave(a1, 0x4f0000);
         call.leave(a0, as<LostEnduranceOverlayFrame>(call.sp())->titleText);
         if (call.reg64(a2) == call.reg64(v1))
@@ -2271,9 +2275,9 @@ TMB_ROUTINE(0x166ea8, "lostEnduranceOverlay__Fv", calls, none)
             call.leave(v1, sdata->shell + draf_shelloverlaysShellPart);
             call.leave(v0, draf_shelloverlaysShellPart);
             // type: v1 ShellInfo 0x18000
-            as<ShellInfo>(call.reg(v1) - 0x18000)->gameRunning = 0;
+            fieldAt<&ShellInfo::gameRunning>(call.reg(v1) + 0x2380) = 0;
             // type: v1 ShellInfo 0x18000
-            as<ShellInfo>(call.reg(v1) - 0x18000)->stayInGame = 0;
+            fieldAt<&ShellInfo::stayInGame>(call.reg(v1) + 0x2384) = 0;
             call.leave(v0, 1);
             goto done;
         }
@@ -2282,7 +2286,7 @@ TMB_ROUTINE(0x166ea8, "lostEnduranceOverlay__Fv", calls, none)
         call.leave(s0, kMemCard);
         call.leave(v0, call.reg(a0) + call.reg(s2));
         // type: v0 ShellInfo 0x18000
-        call.leave(s1, as<ShellInfo>(call.reg(v0) - 0x18000)->memCardUi[0].result);
+        call.leave(s1, element<&ShellInfo::memCardUi>(call.reg(v0) + 0x1ec0).result);
         call.leave(a0, call.reg(a0) + call.reg(s0));
         call.leave(a1, 1);
         call.leave(s1, 0 < call.reg64(s1) ? 1 : 0);
@@ -2296,11 +2300,11 @@ TMB_ROUTINE(0x166ea8, "lostEnduranceOverlay__Fv", calls, none)
         call.leave(v1, shell + call.reg(s2));
         call.leave(v0, shell + call.reg(s0));
         // type: v1 ShellInfo 0x18000
-        as<ShellInfo>(call.reg(v1) - 0x18000)->enduranceKills = 0;
+        fieldAt<&ShellInfo::enduranceKills>(call.reg(v1) + 0x1e38) = 0;
         // type: v0 ShellInfo 0x19ec0
-        as<ShellInfo>(call.reg(v0) - 0x19ec0)->memCardUi[0].vsyncCallbackInstalled = call.reg(s1);
+        element<&ShellInfo::memCardUi>(call.reg(v0)).vsyncCallbackInstalled = call.reg(s1);
         // type: v1 ShellInfo 0x18000
-        as<ShellInfo>(call.reg(v1) - 0x18000)->enduranceAiIndex = 0;
+        fieldAt<&ShellInfo::enduranceAiIndex>(call.reg(v1) + 0x1e34) = 0;
         if (call.callGuest(8, kCleanUpForEndurance, kCleaned))
             return;
     }
@@ -2329,9 +2333,9 @@ TMB_ROUTINE(0x166ea8, "lostEnduranceOverlay__Fv", calls, none)
         call.leave(v1, 1);
         call.leave(v0, sdata->shell + call.reg(s2));
         // type: v0 ShellInfo 0x18000
-        as<ShellInfo>(call.reg(v0) - 0x18000)->gameRunning = 1;
+        fieldAt<&ShellInfo::gameRunning>(call.reg(v0) + 0x2380) = 1;
         // type: v0 ShellInfo 0x18000
-        as<ShellInfo>(call.reg(v0) - 0x18000)->stayInGame = 0;
+        fieldAt<&ShellInfo::stayInGame>(call.reg(v0) + 0x2384) = 0;
         call.leave(v0, 1);
         goto done;
     case kCardReset:
@@ -2399,7 +2403,7 @@ TMB_ROUTINE(0x164ba8, "rank34Players__FPiPf", calls, none)
     call.move(s3, a0);
     call.move(s2, a1);
     // type: v1 ShellInfo 0x18000
-    call.leave(s0, as<ShellInfo>(call.reg(v1) - 0x18000)->numPlayers);
+    call.leave(s0, fieldAt<&ShellInfo::numPlayers>(call.reg(v1) + 0x2360));
     call.move(a0, s1);
     call.leave(a1, 0);
     call.leave(a2, 0x10);
@@ -2422,7 +2426,7 @@ totals:
     call.leave(a0, call.reg(a0) + call.reg(v0));
     call.leave(t1, call.reg(t1) + 1);
     // type: a0 TheGame 0x1b3dd4
-    call.leave(v0, as<TheGame>(call.reg(a0) - 0x1b3dd4)->viewVehicle[0]);
+    call.leave(v0, element<&TheGame::viewVehicle>(call.reg(a0)));
     call.leave(a3, static_cast<int64_t>(call.reg64(t1)) < static_cast<int64_t>(call.reg64(s0)));
     call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(v0), call.reg(a2)));
     call.leave(v0, call.reg(v1) + call.reg(t0));
@@ -2430,7 +2434,7 @@ totals:
     call.leave(v1, as<Vehicle>(call.reg(v0))->kills);
     call.write<uint32_t>(call.reg(a1), call.reg(v1));
     // type: a0 TheGame 0x1b3dd4
-    call.leave(v0, as<TheGame>(call.reg(a0) - 0x1b3dd4)->viewVehicle[0]);
+    call.leave(v0, element<&TheGame::viewVehicle>(call.reg(a0)));
     call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(v0), call.reg(a2)));
     call.leave(v0, call.reg(v1) + call.reg(t0));
     // type: v0 Vehicle 0x0
@@ -2469,7 +2473,7 @@ damageShare:
     f[1] = call.reg(t4);
     f[1] = bozo::ps2f::fromInt(f[1]);
     // type: v1 TheGame 0x1b3dd4
-    call.leave(v0, as<TheGame>(call.reg(v1) - 0x1b3dd4)->viewVehicle[0]);
+    call.leave(v0, element<&TheGame::viewVehicle>(call.reg(v1)));
     call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(v0), call.reg(a0)));
     call.leave(v0, call.reg(v1) + call.reg(a1));
     // type: v0 Vehicle 0x0
@@ -2492,7 +2496,7 @@ killShareOf:
     f[1] = bozo::ps2f::fromInt(f[1]);
     call.leave(v1, call.reg(v1) + call.reg(a2));
     // type: v1 TheGame 0x1b3dd4
-    call.leave(v0, as<TheGame>(call.reg(v1) - 0x1b3dd4)->viewVehicle[0]);
+    call.leave(v0, element<&TheGame::viewVehicle>(call.reg(v1)));
     call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(v0), call.reg(a0)));
     call.leave(v0, call.reg(v1) + call.reg(a1));
     // type: v0 Vehicle 0x0
@@ -2518,7 +2522,7 @@ deathShareOf:
     call.leave(at, 0x3f800000); // 1.0f
     f[1] = call.reg(at);
     // type: v0 TheGame 0x1b3dd4
-    call.leave(v1, as<TheGame>(call.reg(v0) - 0x1b3dd4)->viewVehicle[0]);
+    call.leave(v1, element<&TheGame::viewVehicle>(call.reg(v0)));
     call.leave(at, 0x41200000); // 10.0f
     f[2] = call.reg(at);
     call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(v1), call.reg(a1)));
@@ -2700,7 +2704,7 @@ TMB_ROUTINE(0x167cb0, "getCurrentLevelMenuSelection__Fii", calls, none)
     call.leave(v0, 0x1b0000);
     call.leave(v0, call.reg(a2) + call.reg(v0));
     // type: v0 TheGame 0x1b0000
-    call.leave(v1, as<TheGame>(call.reg(v0) - 0x1b0000)->playerCount);
+    call.leave(v1, fieldAt<&TheGame::playerCount>(call.reg(v0) + 0x3db8));
     call.leave(s2, 0);
     if (static_cast<int64_t>(call.reg64(v1)) <= 0)
         goto noInput;
@@ -2713,7 +2717,7 @@ player:
     call.leave(v0, call.reg(a2) + call.reg(v0));
     call.leave(v0, call.reg(v0) + call.reg(a1));
     // type: v0 TheGame 0x1b28b0
-    call.leave(v1, as<TheGame>(call.reg(v0) - 0x1b28b0)->playerVehicles[0]);
+    call.leave(v1, element<&TheGame::playerVehicles>(call.reg(v0)));
     // type: v1 Vehicle
     call.leave(a1, as<Vehicle>(call.reg(v1))->controller);
     call.leave(s0, as<Combo>(call.reg(a1))->padPort);
@@ -2744,11 +2748,11 @@ downStep:
     sdata->gCurrentMenuSelection = call.reg(t0);
     call.leave(v1, call.reg(v1) + call.reg(t1));
     // type: v1 GameData 0x2117e8
-    call.leave(v0, as<GameData>(call.reg(v1) - 0x2117e8)->mapMenu2LevelNum[0]);
+    call.leave(v0, element<&GameData::mapMenu2LevelNum>(call.reg(v1)));
     call.leave(v0, call.reg(v0) << 2);
     call.leave(a0, call.reg(a0) + call.reg(v0));
     // type: a0 ShellInfo 0x1a1cc
-    call.leave(v1, as<ShellInfo>(call.reg(a0) - 0x1a1cc)->levelLocked[0]);
+    call.leave(v1, element<&ShellInfo::levelLocked>(call.reg(a0)));
     call.leave(s0, call.reg(s2) + 1);
     if (call.reg64(v1) != call.reg64(a2))
         goto downSound;
@@ -2772,11 +2776,11 @@ skipDownStep:
     sdata->gCurrentMenuSelection = call.reg(t0);
     call.leave(v1, call.reg(v1) + call.reg(t1));
     // type: v1 GameData 0x2117e8
-    call.leave(v0, as<GameData>(call.reg(v1) - 0x2117e8)->mapMenu2LevelNum[0]);
+    call.leave(v0, element<&GameData::mapMenu2LevelNum>(call.reg(v1)));
     call.leave(v0, call.reg(v0) << 2);
     call.leave(a0, call.reg(a0) + call.reg(v0));
     // type: a0 ShellInfo 0x1a1cc
-    call.leave(v1, as<ShellInfo>(call.reg(a0) - 0x1a1cc)->levelLocked[0]);
+    call.leave(v1, element<&ShellInfo::levelLocked>(call.reg(a0)));
     call.leave(v0, call.reg(t0) + 1);
     if (call.reg64(v1) == call.reg64(a2))
     {
@@ -2830,11 +2834,11 @@ upDivide:
     sdata->gCurrentMenuSelection = call.reg(t0);
     call.leave(v1, call.reg(v1) + call.reg(a3));
     // type: v1 GameData 0x2117e8
-    call.leave(v0, as<GameData>(call.reg(v1) - 0x2117e8)->mapMenu2LevelNum[0]);
+    call.leave(v0, element<&GameData::mapMenu2LevelNum>(call.reg(v1)));
     call.leave(v0, call.reg(v0) << 2);
     call.leave(a0, call.reg(a0) + call.reg(v0));
     // type: a0 ShellInfo 0x1a1cc
-    call.leave(v1, as<ShellInfo>(call.reg(a0) - 0x1a1cc)->levelLocked[0]);
+    call.leave(v1, element<&ShellInfo::levelLocked>(call.reg(a0)));
     call.leave(s0, call.reg(s2) + 1);
     if (call.reg64(v1) != call.reg64(a2))
         goto upSound;
@@ -2871,11 +2875,11 @@ skipUpDivide:
     sdata->gCurrentMenuSelection = call.reg(t0);
     call.leave(v1, call.reg(v1) + call.reg(a3));
     // type: v1 GameData 0x2117e8
-    call.leave(v0, as<GameData>(call.reg(v1) - 0x2117e8)->mapMenu2LevelNum[0]);
+    call.leave(v0, element<&GameData::mapMenu2LevelNum>(call.reg(v1)));
     call.leave(v0, call.reg(v0) << 2);
     call.leave(a0, call.reg(a0) + call.reg(v0));
     // type: a0 ShellInfo 0x1a1cc
-    call.leave(v1, as<ShellInfo>(call.reg(a0) - 0x1a1cc)->levelLocked[0]);
+    call.leave(v1, element<&ShellInfo::levelLocked>(call.reg(a0)));
     if (call.reg64(v1) == call.reg64(a2))
     {
         if (call.checkpoint(32, kSkipUp)) return;
@@ -2896,7 +2900,7 @@ nextPlayer:
     call.move(a2, v0);
     call.leave(v1, call.reg(a2) + call.reg(v1));
     // type: v1 TheGame 0x1b0000
-    call.leave(v0, as<TheGame>(call.reg(v1) - 0x1b0000)->playerCount);
+    call.leave(v0, fieldAt<&TheGame::playerCount>(call.reg(v1) + 0x3db8));
     call.leave(v0, static_cast<int64_t>(call.reg64(s2)) < static_cast<int64_t>(call.reg64(v0)));
     {
         const bool c = call.reg64(v0) != 0;
@@ -2940,11 +2944,11 @@ padDownStep:
     sdata->gCurrentMenuSelection = call.reg(t0);
     call.leave(v1, call.reg(v1) + call.reg(a3));
     // type: v1 GameData 0x2117e8
-    call.leave(v0, as<GameData>(call.reg(v1) - 0x2117e8)->mapMenu2LevelNum[0]);
+    call.leave(v0, element<&GameData::mapMenu2LevelNum>(call.reg(v1)));
     call.leave(v0, call.reg(v0) << 2);
     call.leave(v0, call.reg(a0) + call.reg(v0));
     // type: v0 ShellInfo 0x1a1cc
-    call.leave(v1, as<ShellInfo>(call.reg(v0) - 0x1a1cc)->levelLocked[0]);
+    call.leave(v1, element<&ShellInfo::levelLocked>(call.reg(v0)));
     {
         const bool c = call.reg64(v1) != call.reg64(a2);
         call.leave(a2, 0);
@@ -2967,11 +2971,11 @@ padSkipDownStep:
     call.leave(v0, call.reg(t0) << 2);
     call.leave(v0, call.reg(v0) + call.reg(a3));
     // type: v0 GameData 0x2117e8
-    call.leave(v1, as<GameData>(call.reg(v0) - 0x2117e8)->mapMenu2LevelNum[0]);
+    call.leave(v1, element<&GameData::mapMenu2LevelNum>(call.reg(v0)));
     call.leave(v1, call.reg(v1) << 2);
     call.leave(v1, call.reg(a0) + call.reg(v1));
     // type: v1 ShellInfo 0x1a1cc
-    call.leave(v0, as<ShellInfo>(call.reg(v1) - 0x1a1cc)->levelLocked[0]);
+    call.leave(v0, element<&ShellInfo::levelLocked>(call.reg(v1)));
     {
         const bool c = call.reg64(v0) == call.reg64(a1);
         call.leave(v0, call.reg(t0) + 1);
@@ -3031,11 +3035,11 @@ padUpDivide:
     sdata->gCurrentMenuSelection = call.reg(t0);
     call.leave(v1, call.reg(v1) + call.reg(a3));
     // type: v1 GameData 0x2117e8
-    call.leave(v0, as<GameData>(call.reg(v1) - 0x2117e8)->mapMenu2LevelNum[0]);
+    call.leave(v0, element<&GameData::mapMenu2LevelNum>(call.reg(v1)));
     call.leave(v0, call.reg(v0) << 2);
     call.leave(v0, call.reg(a2) + call.reg(v0));
     // type: v0 ShellInfo 0x1a1cc
-    call.leave(v1, as<ShellInfo>(call.reg(v0) - 0x1a1cc)->levelLocked[0]);
+    call.leave(v1, element<&ShellInfo::levelLocked>(call.reg(v0)));
     call.move(a0, a2);
     if (call.reg64(v1) != call.reg64(a1))
         goto toPadUpSound;
@@ -3067,11 +3071,11 @@ padSkipUpDivide:
     call.leave(v0, call.reg(t0) << 2);
     call.leave(v0, call.reg(v0) + call.reg(a3));
     // type: v0 GameData 0x2117e8
-    call.leave(v1, as<GameData>(call.reg(v0) - 0x2117e8)->mapMenu2LevelNum[0]);
+    call.leave(v1, element<&GameData::mapMenu2LevelNum>(call.reg(v0)));
     call.leave(v1, call.reg(v1) << 2);
     call.leave(v1, call.reg(a0) + call.reg(v1));
     // type: v1 ShellInfo 0x1a1cc
-    call.leave(v0, as<ShellInfo>(call.reg(v1) - 0x1a1cc)->levelLocked[0]);
+    call.leave(v0, element<&ShellInfo::levelLocked>(call.reg(v1)));
     if (call.reg64(v0) == call.reg64(a1))
     {
         if (call.checkpoint(32, kPadSkipUp)) return;
@@ -3096,12 +3100,12 @@ checkFlagged:
     call.leave(a0, call.reg(a0) + call.reg(a3));
     call.leave(a1, call.reg(a1) + call.reg(v1));
     // type: a0 GameData 0x2117e8
-    call.leave(v0, as<GameData>(call.reg(a0) - 0x2117e8)->mapMenu2LevelNum[0]);
+    call.leave(v0, element<&GameData::mapMenu2LevelNum>(call.reg(a0)));
     call.leave(a0, 1);
     call.leave(v0, call.reg(v0) << 2);
     call.leave(v0, call.reg(a1) + call.reg(v0));
     // type: v0 ShellInfo 0x1a1cc
-    call.leave(v1, as<ShellInfo>(call.reg(v0) - 0x1a1cc)->levelLocked[0]);
+    call.leave(v1, element<&ShellInfo::levelLocked>(call.reg(v0)));
     call.move(a2, t0);
     if (call.reg64(v1) != call.reg64(a0))
         goto done;
@@ -3121,11 +3125,11 @@ skipFlaggedStep:
     call.leave(v1, call.reg(t0) << 2);
     call.leave(v1, call.reg(v1) + call.reg(a3));
     // type: v1 GameData 0x2117e8
-    call.leave(v0, as<GameData>(call.reg(v1) - 0x2117e8)->mapMenu2LevelNum[0]);
+    call.leave(v0, element<&GameData::mapMenu2LevelNum>(call.reg(v1)));
     call.leave(v0, call.reg(v0) << 2);
     call.leave(v0, call.reg(a1) + call.reg(v0));
     // type: v0 ShellInfo 0x1a1cc
-    call.leave(v1, as<ShellInfo>(call.reg(v0) - 0x1a1cc)->levelLocked[0]);
+    call.leave(v1, element<&ShellInfo::levelLocked>(call.reg(v0)));
     call.move(a2, t0);
     if (call.reg64(v1) == call.reg64(a0))
     {
@@ -3245,9 +3249,9 @@ selected:
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(a0, call.reg(a0) + call.reg(v0));
     // type: a0 ShellInfo 0x18000
-    call.leave(v1, as<ShellInfo>(call.reg(a0) - 0x18000)->playerScore[1]);
+    call.leave(v1, element<&ShellInfo::playerScore>(call.reg(a0) + 0x2334));
     // type: a0 ShellInfo 0x18000
-    call.leave(v0, as<ShellInfo>(call.reg(a0) - 0x18000)->playerScore[0]);
+    call.leave(v0, element<&ShellInfo::playerScore>(call.reg(a0) + 0x2330));
     call.leave(v1, static_cast<int64_t>(call.reg64(v1)) < static_cast<int64_t>(call.reg64(v0)));
     call.leave(v0, 0x1b0000);
     if (call.reg64(v1) == 0)
@@ -3256,14 +3260,14 @@ selected:
     call.leave(a0, 0x2d00);
     call.leave(v0, call.reg(a1) + call.reg(v0));
     // type: v0 TheGame 0x1b0000
-    call.leave(v1, as<TheGame>(call.reg(v0) - 0x1b0000)->viewVehicle[0]);
+    call.leave(v1, element<&TheGame::viewVehicle>(call.reg(v0) + 0x3dd4));
     goto winner;
 secondWins:
     call.leave(a1, sdata->game);
     call.leave(a0, 0x2d00);
     call.leave(v0, call.reg(a1) + call.reg(v0));
     // type: v0 TheGame 0x1b0000
-    call.leave(v1, as<TheGame>(call.reg(v0) - 0x1b0000)->viewVehicle[1]);
+    call.leave(v1, element<&TheGame::viewVehicle>(call.reg(v0) + 0x3dd8));
 winner:
     call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(v1), call.reg(a0)));
     call.leave(s4, call.reg(v0) + call.reg(a1));
@@ -3331,7 +3335,7 @@ rowColour:
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(v1, call.reg(v1) + call.reg(v0));
     // type: v1 ShellInfo 0x18000
-    call.leave(a0, as<ShellInfo>(call.reg(v1) - 0x18000)->numPlayers);
+    call.leave(a0, fieldAt<&ShellInfo::numPlayers>(call.reg(v1) + 0x2360));
     call.leave(a2, sdata->game);
     if (static_cast<int64_t>(call.reg64(a0)) <= 0)
         goto items;
@@ -3345,7 +3349,7 @@ row:
     call.leave(v0, call.reg(v0) + call.reg(s2));
     call.leave(s0, call.reg(s5) << 4);
     // type: v0 TheGame 0x1b3dd4
-    call.leave(v1, as<TheGame>(call.reg(v0) - 0x1b3dd4)->viewVehicle[0]);
+    call.leave(v1, element<&TheGame::viewVehicle>(call.reg(v0)));
     call.leave(a3, call.reg(s7) + 0x64a0);
     call.leave(s0, call.reg(s0) - call.reg(s5));
     call.leave(a0, 0);
@@ -3372,7 +3376,7 @@ carShown:
     call.leave(v0, call.reg(v0) + call.reg(s1));
     call.leave(v0, call.reg(v0) + call.reg(s2));
     // type: v0 ShellInfo 0x18000
-    call.leave(a2, as<ShellInfo>(call.reg(v0) - 0x18000)->playerScore[0]);
+    call.leave(a2, element<&ShellInfo::playerScore>(call.reg(v0) + 0x2330));
     if (call.callGuest(8, kSprintf, kWinsText)) return;
 winsText:
     call.leave(a0, 0);
@@ -3387,7 +3391,7 @@ winsShown:
     call.leave(v0, call.reg(v0) + call.reg(s1));
     call.leave(v0, call.reg(v0) + call.reg(s2));
     // type: v0 ShellInfo 0x18000
-    call.leave(a2, as<ShellInfo>(call.reg(v0) - 0x18000)->playerDeaths[0]);
+    call.leave(a2, element<&ShellInfo::playerDeaths>(call.reg(v0) + 0x2340));
     if (call.callGuest(8, kSprintf, kLossesText)) return;
 lossesText:
     call.move(a2, s0);
@@ -3399,7 +3403,7 @@ lossesShown:
     call.leave(v0, sdata->shell);
     call.leave(v0, call.reg(v0) + call.reg(s1));
     // type: v0 ShellInfo 0x18000
-    call.leave(v1, as<ShellInfo>(call.reg(v0) - 0x18000)->numPlayers);
+    call.leave(v1, fieldAt<&ShellInfo::numPlayers>(call.reg(v0) + 0x2360));
     call.leave(v1, static_cast<int64_t>(call.reg64(s5)) < static_cast<int64_t>(call.reg64(v1)));
     call.leave(a2, sdata->game);
     if (call.reg64(v1) != 0)
@@ -3447,9 +3451,10 @@ exitChecked:
     if (call.reg64(fp) != 0)
         goto notFirst;
     call.leave(v1, as<FinishedBestOfBattleLevelFrame>(call.sp())->overlay);
+    // type: v1 ShellOverlay
     call.leave(v0, 7);
     call.leave(a0, sdata->shell);
-    call.write<uint32_t>(call.reg(v1), call.reg(v0));
+    as<ShellOverlay>(call.reg(v1))->overlay = call.reg(v0);
     sdata->gCurrentMenuSelection = 0;
     if (call.callGuest(8, kResetMultiPlayerGameStats, kReset)) return;
 reset:
@@ -3466,9 +3471,9 @@ notFirst:
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(v1, call.reg(v1) + call.reg(v0));
     // type: v1 ShellInfo 0x18000
-    as<ShellInfo>(call.reg(v1) - 0x18000)->gameRunning = 0;
+    fieldAt<&ShellInfo::gameRunning>(call.reg(v1) + 0x2380) = 0;
     // type: v1 ShellInfo 0x18000
-    as<ShellInfo>(call.reg(v1) - 0x18000)->stayInGame = 0;
+    fieldAt<&ShellInfo::stayInGame>(call.reg(v1) + 0x2384) = 0;
     call.leave(v0, 1);
 done:
     return finish();
@@ -3636,7 +3641,7 @@ ranked:
     call.leave(v1, call.reg(v1) + call.reg(v0));
     call.leave(a1, 0x64);
     // type: v1 ShellInfo 0x18000
-    call.leave(s6, as<ShellInfo>(call.reg(v1) - 0x18000)->numPlayers);
+    call.leave(s6, fieldAt<&ShellInfo::numPlayers>(call.reg(v1) + 0x2360));
     call.leave(a2, 0x64);
     call.leave(a3, 0x1e);
     if (call.callGuest(8, kFontSetColor, kRowColour)) return;
@@ -3663,7 +3668,7 @@ row:
     call.leave(v0, call.reg(v0) + call.reg(v1));
     call.leave(a2, call.reg(a2) + 1);
     // type: v0 TheGame 0x1b3dd4
-    call.leave(v1, as<TheGame>(call.reg(v0) - 0x1b3dd4)->viewVehicle[0]);
+    call.leave(v1, element<&TheGame::viewVehicle>(call.reg(v0)));
     call.move(a0, s4);
     call.leave(v0, 0x500000);
     call.leave(s1, call.reg(s7) - 0x5268);
@@ -3809,10 +3814,10 @@ livesInitialised:
     call.leave(v1, call.reg(v1) + call.reg(v0));
     call.leave(a1, static_cast<int64_t>(call.reg64(s0)) < static_cast<int64_t>(call.reg64(s6)));
     // type: v1 ShellInfo 0x18000
-    as<ShellInfo>(call.reg(v1) - 0x18000)->gameRunning = call.reg(a0);
+    fieldAt<&ShellInfo::gameRunning>(call.reg(v1) + 0x2380) = call.reg(a0);
     call.leave(a3, 0);
     // type: v1 ShellInfo 0x18000
-    as<ShellInfo>(call.reg(v1) - 0x18000)->stayInGame = 0;
+    fieldAt<&ShellInfo::stayInGame>(call.reg(v1) + 0x2384) = 0;
     if (call.reg64(a1) == 0)
         goto restarted;
     call.leave(t1, 0x1b0000);
@@ -3825,7 +3830,7 @@ clearStats:
     call.leave(a2, static_cast<int64_t>(call.reg64(a3)) < static_cast<int64_t>(call.reg64(s6)));
     call.leave(v0, call.reg(v0) + call.reg(a0));
     // type: v0 TheGame 0x1b0000
-    call.leave(v1, as<TheGame>(call.reg(v0) - 0x1b0000)->viewVehicle[0]);
+    call.leave(v1, element<&TheGame::viewVehicle>(call.reg(v0) + 0x3dd4));
     call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(v1), call.reg(t0)));
     call.leave(s3, call.reg(v0) + call.reg(a1));
     // type: s3 Vehicle 0x0
@@ -3849,9 +3854,10 @@ notRestart:
             goto notQuit;
     }
     call.leave(v1, as<Display34PlayResultsFrame>(call.sp())->overlay);
+    // type: v1 ShellOverlay
     call.leave(v0, 0xb);
     sdata->gCurrentMenuSelection = 0;
-    call.write<uint32_t>(call.reg(v1), call.reg(v0));
+    as<ShellOverlay>(call.reg(v1))->overlay = call.reg(v0);
     goto quit;
 notQuit:
     if (call.reg64(s0) != call.reg64(v0))
@@ -3864,9 +3870,9 @@ notQuit:
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(v1, call.reg(v1) + call.reg(v0));
     // type: v1 ShellInfo 0x18000
-    as<ShellInfo>(call.reg(v1) - 0x18000)->gameRunning = 0;
+    fieldAt<&ShellInfo::gameRunning>(call.reg(v1) + 0x2380) = 0;
     // type: v1 ShellInfo 0x18000
-    as<ShellInfo>(call.reg(v1) - 0x18000)->stayInGame = 0;
+    fieldAt<&ShellInfo::stayInGame>(call.reg(v1) + 0x2384) = 0;
 restarted:
     call.leave(v0, 1);
     goto done;
@@ -3996,11 +4002,11 @@ grey:
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(v0, call.reg(v1) + call.reg(v0));
     // type: v0 ShellInfo 0x18000
-    call.leave(a3, as<ShellInfo>(call.reg(v0) - 0x18000)->twoPlayerBestOf);
+    call.leave(a3, fieldAt<&ShellInfo::twoPlayerBestOf>(call.reg(v0) + 0x2398));
     if (call.reg64(a3) != 0)
     {
         // type: v0 ShellInfo 0x18000
-        call.leave(v1, as<ShellInfo>(call.reg(v0) - 0x18000)->playerDeaths[0]);
+        call.leave(v1, element<&ShellInfo::playerDeaths>(call.reg(v0) + 0x2340));
         goto matchTitle;
     }
     call.leave(a3, 0x4f0000);
@@ -4013,7 +4019,8 @@ noMatchTitle:
     call.leave(a3, 0x500000);
     goto headings;
 matchTitle:
-    call.leave(v0, call.read<uint32_t>(call.reg(v0) + 0x2330));
+// type: v0 ShellInfo 0x18000
+    call.leave(v0, element<&ShellInfo::playerScore>(call.reg(v0) + 0x2330));
     call.leave(a2, call.reg(v0) + call.reg(v1));
     call.leave(a1, 0x4f0000);
     if (static_cast<int64_t>(call.reg64(a2)) <= 0)
@@ -4062,7 +4069,7 @@ rowColour:
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(v0, call.reg(a0) + call.reg(v0));
     // type: v0 ShellInfo 0x18000
-    call.leave(v1, as<ShellInfo>(call.reg(v0) - 0x18000)->numPlayers);
+    call.leave(v1, fieldAt<&ShellInfo::numPlayers>(call.reg(v0) + 0x2360));
     call.leave(s6, 0x440000);
     if (static_cast<int64_t>(call.reg64(v1)) <= 0)
         goto noPlayers;
@@ -4078,7 +4085,7 @@ row:
     call.leave(v0, call.reg(v0) + call.reg(s2));
     call.leave(s1, call.reg(s4) << 4);
     // type: v0 TheGame 0x1b3dd4
-    call.leave(v1, as<TheGame>(call.reg(v0) - 0x1b3dd4)->viewVehicle[0]);
+    call.leave(v1, element<&TheGame::viewVehicle>(call.reg(v0)));
     call.leave(a3, call.reg(s6) + 0x64a0);
     call.leave(s1, call.reg(s1) - call.reg(s4));
     call.leave(a0, 0);
@@ -4105,7 +4112,7 @@ carShown:
     call.leave(v0, call.reg(v0) + call.reg(s0));
     call.leave(v0, call.reg(v0) + call.reg(s2));
     // type: v0 ShellInfo 0x18000
-    call.leave(a2, as<ShellInfo>(call.reg(v0) - 0x18000)->playerScore[0]);
+    call.leave(a2, element<&ShellInfo::playerScore>(call.reg(v0) + 0x2330));
     if (call.callGuest(8, kSprintf, kWinsText)) return;
 winsText:
     call.leave(a0, 0);
@@ -4120,7 +4127,7 @@ winsShown:
     call.leave(v0, call.reg(v0) + call.reg(s0));
     call.leave(v0, call.reg(v0) + call.reg(s2));
     // type: v0 ShellInfo 0x18000
-    call.leave(a2, as<ShellInfo>(call.reg(v0) - 0x18000)->playerDeaths[0]);
+    call.leave(a2, element<&ShellInfo::playerDeaths>(call.reg(v0) + 0x2340));
     if (call.callGuest(8, kSprintf, kLossesText)) return;
 lossesText:
     call.move(a2, s1);
@@ -4132,7 +4139,7 @@ lossesShown:
     call.leave(a0, sdata->shell);
     call.leave(s0, call.reg(a0) + call.reg(s0));
     // type: s0 ShellInfo 0x18000
-    call.leave(v0, as<ShellInfo>(call.reg(s0) - 0x18000)->numPlayers);
+    call.leave(v0, fieldAt<&ShellInfo::numPlayers>(call.reg(s0) + 0x2360));
     call.leave(v0, static_cast<int64_t>(call.reg64(s4)) < static_cast<int64_t>(call.reg64(v0)));
     if (call.reg64(v0) != 0)
     {
@@ -4149,7 +4156,7 @@ menu:
     call.leave64(s0, call.reg64(s0) | 0x8000ull);
     call.leave(v0, call.reg(a0) + call.reg(s0));
     // type: v0 ShellInfo 0x18000
-    call.leave(a0, as<ShellInfo>(call.reg(v0) - 0x18000)->roundWinner);
+    call.leave(a0, fieldAt<&ShellInfo::roundWinner>(call.reg(v0) + 0x23a4));
     if (call.callGuest(8, kInputGetPlayerPad, kWinnerPad)) return;
 winnerPad:
     call.move(a1, v0);
@@ -4191,7 +4198,7 @@ titleFont:
     call.leave(a0, as<TwoPBattleEndFrame>(call.sp())->titleText);
     call.leave(v0, call.reg(v0) + call.reg(s0));
     // type: v0 ShellInfo 0x18000
-    call.leave(a2, as<ShellInfo>(call.reg(v0) - 0x18000)->roundWinner);
+    call.leave(a2, fieldAt<&ShellInfo::roundWinner>(call.reg(v0) + 0x23a4));
     call.leave(a2, call.reg(a2) + 1);
     if (call.callGuest(8, kSprintf, kWinnerText)) return;
 winnerText:
@@ -4204,7 +4211,7 @@ winnerShown:
     call.leave(v0, sdata->shell);
     call.leave(v0, call.reg(v0) + call.reg(s0));
     // type: v0 ShellInfo 0x18000
-    call.leave(a0, as<ShellInfo>(call.reg(v0) - 0x18000)->roundWinner);
+    call.leave(a0, fieldAt<&ShellInfo::roundWinner>(call.reg(v0) + 0x23a4));
     if (call.callGuest(8, kInputGetPlayerPad, kExitPad)) return;
 exitPad:
     call.move(a0, v0);
@@ -4224,7 +4231,7 @@ exitChecked:
     call.leave(a1, 3);
     call.leave(v0, call.reg(v0) + call.reg(a0));
     // type: v0 TheGame 0x1b0000
-    call.leave(v1, as<TheGame>(call.reg(v0) - 0x1b0000)->level);
+    call.leave(v1, fieldAt<&TheGame::level>(call.reg(v0) + 0x3db0));
     if (call.reg64(v1) != call.reg64(a1))
         goto replay;
     call.leave(a0, sdata->shell);
@@ -4235,9 +4242,9 @@ stateThreeReplay:
     call.leave(v0, 1);
     call.leave(v1, call.reg(v1) + call.reg(s0));
     // type: v1 ShellInfo 0x18000
-    as<ShellInfo>(call.reg(v1) - 0x18000)->stayInGame = call.reg(a0);
+    fieldAt<&ShellInfo::stayInGame>(call.reg(v1) + 0x2384) = call.reg(a0);
     // type: v1 ShellInfo 0x18000
-    as<ShellInfo>(call.reg(v1) - 0x18000)->gameRunning = 0;
+    fieldAt<&ShellInfo::gameRunning>(call.reg(v1) + 0x2380) = 0;
     goto done;
 replay:
     call.leave(a0, sdata->shell);
@@ -4253,7 +4260,7 @@ livesInitialised:
     call.leave(v1, 1);
     call.leave(v0, call.reg(v0) + call.reg(s0));
     // type: v0 ShellInfo 0x18000
-    as<ShellInfo>(call.reg(v0) - 0x18000)->gameRunning = call.reg(v1);
+    fieldAt<&ShellInfo::gameRunning>(call.reg(v0) + 0x2380) = call.reg(v1);
     goto clearRound;
 notReplay:
     {
@@ -4275,10 +4282,10 @@ notQuit:
     call.leave(v0, sdata->shell);
     call.leave(v0, call.reg(v0) + call.reg(s0));
     // type: v0 ShellInfo 0x18000
-    as<ShellInfo>(call.reg(v0) - 0x18000)->gameRunning = 0;
+    fieldAt<&ShellInfo::gameRunning>(call.reg(v0) + 0x2380) = 0;
 clearRound:
     // type: v0 ShellInfo 0x18000
-    as<ShellInfo>(call.reg(v0) - 0x18000)->stayInGame = 0;
+    fieldAt<&ShellInfo::stayInGame>(call.reg(v0) + 0x2384) = 0;
     call.leave(v0, 1);
     goto done;
 quit:
@@ -4393,7 +4400,7 @@ TMB_ROUTINE(0x165ae8, "selectNext34PlayLevel__FP13_shellOverlay", calls, none)
     call.leave(a1, 0x4f0000);
     call.leave(v1, sdata->shell);
     call.move(s2, a0);
-    call.leave(v0, as<GameData>(call.reg(a3) - 0x2117e8)->mapMenu2LevelNum[5]);
+    call.leave(v0, element<&GameData::mapMenu2LevelNum>(call.reg(a3) + 0x14));
     call.leave(a0, 1);
     call.leave(v1, call.reg(v1) + call.reg(s0));
     call.leave(a2, call.reg(v1) + 0x21cc);
@@ -4423,63 +4430,63 @@ TMB_ROUTINE(0x165ae8, "selectNext34PlayLevel__FP13_shellOverlay", calls, none)
     as<SelectNext34PlayLevelFrame>(call.sp())->titleText = call.reg(t1);
     call.leave(v0, call.reg(a2) + call.reg(v0));
     // type: v0 ShellInfo 0x1a1cc
-    call.leave(v1, as<ShellInfo>(call.reg(v0) - 0x1a1cc)->levelLocked[0]);
+    call.leave(v1, element<&ShellInfo::levelLocked>(call.reg(v0)));
     if (call.reg64(v1) != call.reg64(a0))
     {
-        call.leave(v0, as<GameData>(call.reg(a3) - 0x2117e8)->mapMenu2LevelNum[6]);
+        call.leave(v0, element<&GameData::mapMenu2LevelNum>(call.reg(a3) + 0x18));
         goto toItem6;
     }
     call.leave(v0, 0x4f0000);
     call.leave(v0, call.reg(v0) - 0x7aa0);
     as<SelectNext34PlayLevelFrame>(call.sp())->item5Text = call.reg(v0);
-    call.leave(v0, as<GameData>(call.reg(a3) - 0x2117e8)->mapMenu2LevelNum[6]);
+    call.leave(v0, element<&GameData::mapMenu2LevelNum>(call.reg(a3) + 0x18));
 toItem6:
     call.leave(v0, call.reg(v0) << 2);
     call.leave(v0, call.reg(a2) + call.reg(v0));
     // type: v0 ShellInfo 0x1a1cc
-    call.leave(v1, as<ShellInfo>(call.reg(v0) - 0x1a1cc)->levelLocked[0]);
+    call.leave(v1, element<&ShellInfo::levelLocked>(call.reg(v0)));
     if (call.reg64(v1) != call.reg64(a0))
     {
-        call.leave(v0, as<GameData>(call.reg(a3) - 0x2117e8)->mapMenu2LevelNum[7]);
+        call.leave(v0, element<&GameData::mapMenu2LevelNum>(call.reg(a3) + 0x1c));
         goto toItem7;
     }
     call.leave(v0, 0x4f0000);
     call.leave(v0, call.reg(v0) - 0x7a88);
     as<SelectNext34PlayLevelFrame>(call.sp())->item6Text = call.reg(v0);
-    call.leave(v0, as<GameData>(call.reg(a3) - 0x2117e8)->mapMenu2LevelNum[7]);
+    call.leave(v0, element<&GameData::mapMenu2LevelNum>(call.reg(a3) + 0x1c));
 toItem7:
     call.leave(v0, call.reg(v0) << 2);
     call.leave(v0, call.reg(a2) + call.reg(v0));
     // type: v0 ShellInfo 0x1a1cc
-    call.leave(v1, as<ShellInfo>(call.reg(v0) - 0x1a1cc)->levelLocked[0]);
+    call.leave(v1, element<&ShellInfo::levelLocked>(call.reg(v0)));
     if (call.reg64(v1) != call.reg64(a0))
     {
-        call.leave(v0, as<GameData>(call.reg(a3) - 0x2117e8)->mapMenu2LevelNum[8]);
+        call.leave(v0, element<&GameData::mapMenu2LevelNum>(call.reg(a3) + 0x20));
         goto toItem8;
     }
     call.leave(v0, 0x4f0000);
     call.leave(v0, call.reg(v0) - 0x7a70);
     as<SelectNext34PlayLevelFrame>(call.sp())->item7Text = call.reg(v0);
-    call.leave(v0, as<GameData>(call.reg(a3) - 0x2117e8)->mapMenu2LevelNum[8]);
+    call.leave(v0, element<&GameData::mapMenu2LevelNum>(call.reg(a3) + 0x20));
 toItem8:
     call.leave(v0, call.reg(v0) << 2);
     call.leave(v0, call.reg(a2) + call.reg(v0));
     // type: v0 ShellInfo 0x1a1cc
-    call.leave(v1, as<ShellInfo>(call.reg(v0) - 0x1a1cc)->levelLocked[0]);
+    call.leave(v1, element<&ShellInfo::levelLocked>(call.reg(v0)));
     if (call.reg64(v1) != call.reg64(a0))
     {
-        call.leave(v0, as<GameData>(call.reg(a3) - 0x2117e8)->mapMenu2LevelNum[9]);
+        call.leave(v0, element<&GameData::mapMenu2LevelNum>(call.reg(a3) + 0x24));
         goto toItem9;
     }
     call.leave(v0, 0x4f0000);
     call.leave(v0, call.reg(v0) - 0x7a60);
     as<SelectNext34PlayLevelFrame>(call.sp())->item8Text = call.reg(v0);
-    call.leave(v0, as<GameData>(call.reg(a3) - 0x2117e8)->mapMenu2LevelNum[9]);
+    call.leave(v0, element<&GameData::mapMenu2LevelNum>(call.reg(a3) + 0x24));
 toItem9:
     call.leave(v0, call.reg(v0) << 2);
     call.leave(v0, call.reg(a2) + call.reg(v0));
     // type: v0 ShellInfo 0x1a1cc
-    call.leave(v1, as<ShellInfo>(call.reg(v0) - 0x1a1cc)->levelLocked[0]);
+    call.leave(v1, element<&ShellInfo::levelLocked>(call.reg(v0)));
     {
         const bool c = call.reg64(v1) != call.reg64(a0);
         call.leave(a0, 0xa);
@@ -4633,7 +4640,7 @@ backChecked:
     }
     call.leave(v0, call.reg(v0) + call.reg(s0));
     // type: v0 ShellInfo 0x18000
-    call.leave(v1, as<ShellInfo>(call.reg(v0) - 0x18000)->fourPlayerDmMode);
+    call.leave(v1, fieldAt<&ShellInfo::fourPlayerDmMode>(call.reg(v0) + 0x230c));
     call.leave(v0, 0xa);
     if (call.reg64(v1) != 0)
         goto setBack;
@@ -4736,14 +4743,14 @@ modeD:
 setMode:
     call.leave(v0, call.reg(v0) + call.reg(v1));
     // type: v0 ShellInfo 0x18000
-    as<ShellInfo>(call.reg(v0) - 0x18000)->level = call.reg(a0);
+    fieldAt<&ShellInfo::level>(call.reg(v0) + 0x2354) = call.reg(a0);
     goto replay;
 defaultMode:
     call.leave(v0, sdata->shell);
     call.leave(v1, 8);
     call.leave(v0, call.reg(v0) + call.reg(s0));
     // type: v0 ShellInfo 0x18000
-    as<ShellInfo>(call.reg(v0) - 0x18000)->level = call.reg(v1);
+    fieldAt<&ShellInfo::level>(call.reg(v0) + 0x2354) = call.reg(v1);
 replay:
     call.leave(a0, sdata->shell);
     if (call.callGuest(8, kInitPlayers, kPlayersInitialised)) return;
@@ -4761,9 +4768,9 @@ livesInitialised:
     call.leave(v1, call.reg(v1) + call.reg(v0));
     call.leave(v0, 1);
     // type: v1 ShellInfo 0x18000
-    as<ShellInfo>(call.reg(v1) - 0x18000)->stayInGame = call.reg(a0);
+    fieldAt<&ShellInfo::stayInGame>(call.reg(v1) + 0x2384) = call.reg(a0);
     // type: v1 ShellInfo 0x18000
-    as<ShellInfo>(call.reg(v1) - 0x18000)->gameRunning = 0;
+    fieldAt<&ShellInfo::gameRunning>(call.reg(v1) + 0x2380) = 0;
     goto done;
 stay:
     call.leave(v0, 0);
@@ -4940,7 +4947,7 @@ ranksCleared:
     call.leave(v0, call.reg(v0) + call.reg(v1));
     call.move(a0, s2);
     // type: v0 ShellInfo 0x18000
-    call.leave(s5, as<ShellInfo>(call.reg(v0) - 0x18000)->numPlayers);
+    call.leave(s5, fieldAt<&ShellInfo::numPlayers>(call.reg(v0) + 0x2360));
     call.leave(a1, 0);
     call.leave(a2, 8);
     if (call.callGuest(8, kMemset, kKillsCleared)) return;
@@ -4976,10 +4983,10 @@ player:
     call.leave(v0, call.reg(v0) + call.reg(a0));
     call.leave(v1, call.reg(t4) + call.reg(v1));
     // type: v0 TheGame 0x1b3dd4
-    call.leave(a1, as<TheGame>(call.reg(v0) - 0x1b3dd4)->viewVehicle[0]);
+    call.leave(a1, element<&TheGame::viewVehicle>(call.reg(v0)));
     call.leave(v1, call.reg(v1) + call.reg(a0));
     // type: v1 ShellInfo 0x1a320
-    call.leave(a0, as<ShellInfo>(call.reg(v1) - 0x1a320)->playerTeam[0]);
+    call.leave(a0, element<&ShellInfo::playerTeam>(call.reg(v1)));
     call.leave(v0, 0x2d00);
     call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(a1), call.reg(v0)));
     call.leave(t2, call.reg(t2) + 1);
@@ -5027,7 +5034,7 @@ toCap:
 cap:
     call.leave(v0, call.read<uint32_t>(call.reg(a1)));
     // type: v1 ShellInfo 0x18000
-    call.leave(a0, as<ShellInfo>(call.reg(v1) - 0x18000)->livesPerTeam);
+    call.leave(a0, fieldAt<&ShellInfo::livesPerTeam>(call.reg(v1) + 0x2314));
     call.leave(v0, static_cast<int64_t>(call.reg64(a0)) < static_cast<int64_t>(call.reg64(v0)));
     {
         const bool c = call.reg64(v0) == 0;
@@ -5039,7 +5046,7 @@ cap:
 capDeaths:
     call.leave(v0, call.read<uint32_t>(call.reg(a2)));
     // type: v1 ShellInfo 0x18000
-    call.leave(a0, as<ShellInfo>(call.reg(v1) - 0x18000)->livesPerTeam);
+    call.leave(a0, fieldAt<&ShellInfo::livesPerTeam>(call.reg(v1) + 0x2314));
     call.leave(v0, static_cast<int64_t>(call.reg64(a0)) < static_cast<int64_t>(call.reg64(v0)));
     {
         const bool c = call.reg64(v0) == 0;
@@ -5109,7 +5116,7 @@ notTie:
     call.leave64(v1, call.reg64(v1) | 0x8000ull);
     call.leave(v0, call.reg(v0) + call.reg(v1));
     // type: v0 ShellInfo 0x18000
-    call.leave(a0, as<ShellInfo>(call.reg(v0) - 0x18000)->losingTeam);
+    call.leave(a0, fieldAt<&ShellInfo::losingTeam>(call.reg(v0) + 0x2350));
     {
         const bool c = call.reg64(a0) != 0;
         call.leave(a0, 0);
@@ -5201,7 +5208,7 @@ rowColour:
     call.leave64(v1, call.reg64(v1) | 0x8000ull);
     call.leave(v0, call.reg(v0) + call.reg(v1));
     // type: v0 ShellInfo 0x18000
-    call.leave(a0, as<ShellInfo>(call.reg(v0) - 0x18000)->losingTeam);
+    call.leave(a0, fieldAt<&ShellInfo::losingTeam>(call.reg(v0) + 0x2350));
     call.leave(a3, 0x4f0000);
     if (call.reg64(a0) != 0)
         goto toFirstGreen;
@@ -5278,7 +5285,7 @@ firstDeaths:
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(v1, call.reg(v1) + call.reg(v0));
     // type: v1 ShellInfo 0x18000
-    call.leave(a0, as<ShellInfo>(call.reg(v1) - 0x18000)->losingTeam);
+    call.leave(a0, fieldAt<&ShellInfo::losingTeam>(call.reg(v1) + 0x2350));
     call.leave(a3, 0x4f0000);
     if (call.reg64(a0) != 0)
         goto toSecondWhite;
@@ -5431,10 +5438,10 @@ livesInitialised:
     call.leave(v1, call.reg(v1) + call.reg(v0));
     call.leave(a1, static_cast<int64_t>(call.reg64(s0)) < static_cast<int64_t>(call.reg64(s5)));
     // type: v1 ShellInfo 0x18000
-    as<ShellInfo>(call.reg(v1) - 0x18000)->gameRunning = call.reg(a0);
+    fieldAt<&ShellInfo::gameRunning>(call.reg(v1) + 0x2380) = call.reg(a0);
     call.leave(a3, 0);
     // type: v1 ShellInfo 0x18000
-    as<ShellInfo>(call.reg(v1) - 0x18000)->stayInGame = 0;
+    fieldAt<&ShellInfo::stayInGame>(call.reg(v1) + 0x2384) = 0;
     if (call.reg64(a1) == 0)
         goto restarted;
     call.leave(t2, 0x1b0000);
@@ -5447,7 +5454,7 @@ clearStats:
     call.leave(a2, static_cast<int64_t>(call.reg64(a3)) < static_cast<int64_t>(call.reg64(s5)));
     call.leave(v0, call.reg(v0) + call.reg(a0));
     // type: v0 TheGame 0x1b0000
-    call.leave(v1, as<TheGame>(call.reg(v0) - 0x1b0000)->viewVehicle[0]);
+    call.leave(v1, element<&TheGame::viewVehicle>(call.reg(v0) + 0x3dd4));
     call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(v1), call.reg(t0)));
     call.leave(t1, call.reg(v0) + call.reg(a1));
     // type: t1 Vehicle 0x0
@@ -5471,9 +5478,10 @@ notRestart:
             goto notQuit;
     }
     call.leave(v1, as<Display34TeamResultsFrame>(call.sp())->overlay);
+    // type: v1 ShellOverlay
     call.leave(v0, 0xb);
     sdata->gCurrentMenuSelection = 0;
-    call.write<uint32_t>(call.reg(v1), call.reg(v0));
+    as<ShellOverlay>(call.reg(v1))->overlay = call.reg(v0);
     goto quit;
 notQuit:
     if (call.reg64(s0) != call.reg64(v0))
@@ -5486,9 +5494,9 @@ notQuit:
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(v1, call.reg(v1) + call.reg(v0));
     // type: v1 ShellInfo 0x18000
-    as<ShellInfo>(call.reg(v1) - 0x18000)->gameRunning = 0;
+    fieldAt<&ShellInfo::gameRunning>(call.reg(v1) + 0x2380) = 0;
     // type: v1 ShellInfo 0x18000
-    as<ShellInfo>(call.reg(v1) - 0x18000)->stayInGame = 0;
+    fieldAt<&ShellInfo::stayInGame>(call.reg(v1) + 0x2384) = 0;
 restarted:
     call.leave(v0, 1);
     goto done;
@@ -5728,7 +5736,7 @@ copied:
     call.leave(v0, 0x10000);
     call.leave64(v0, call.reg64(v0) | 0xa1ccull);
     // type: t0 GameData 0x2117e8
-    call.leave(v1, as<GameData>(call.reg(t0) - 0x2117e8)->mapMenu2LevelNum[9]);
+    call.leave(v1, element<&GameData::mapMenu2LevelNum>(call.reg(t0) + 0x24));
     call.leave(a3, call.reg(t1) + call.reg(v0));
     call.leave64(t3, tmb::decomp::lifted::ldl(call, (call.reg(a2) + 7), call.reg64(t3)));
     call.leave64(t3, tmb::decomp::lifted::ldr(call, call.reg(a2), call.reg64(t3)));
@@ -5741,74 +5749,74 @@ copied:
     tmb::decomp::lifted::sdr(call, (call.reg(a0) + 8), call.reg64(t4));
     call.leave(v1, call.reg(a3) + call.reg(v1));
     // type: v1 ShellInfo 0x1a1cc
-    call.leave(v0, as<ShellInfo>(call.reg(v1) - 0x1a1cc)->levelLocked[0]);
+    call.leave(v0, element<&ShellInfo::levelLocked>(call.reg(v1)));
     call.leave(a0, 1);
     if (call.reg64(v0) != call.reg64(a0))
     {
         // type: t0 GameData 0x2117e8
-        call.leave(v0, as<GameData>(call.reg(t0) - 0x2117e8)->mapMenu2LevelNum[10]);
+        call.leave(v0, element<&GameData::mapMenu2LevelNum>(call.reg(t0) + 0x28));
         goto toItem10;
     }
     call.leave(v0, 0x4f0000);
     call.leave(v0, call.reg(v0) - 0x7ae8);
     as<SelectNextMultPlayBattleLevelFrame>(call.sp())->item9Text = call.reg(v0);
     // type: t0 GameData 0x2117e8
-    call.leave(v0, as<GameData>(call.reg(t0) - 0x2117e8)->mapMenu2LevelNum[10]);
+    call.leave(v0, element<&GameData::mapMenu2LevelNum>(call.reg(t0) + 0x28));
 toItem10:
     call.leave(v0, call.reg(v0) << 2);
     call.leave(v0, call.reg(a3) + call.reg(v0));
     // type: v0 ShellInfo 0x1a1cc
-    call.leave(v1, as<ShellInfo>(call.reg(v0) - 0x1a1cc)->levelLocked[0]);
+    call.leave(v1, element<&ShellInfo::levelLocked>(call.reg(v0)));
     if (call.reg64(v1) != call.reg64(a0))
     {
         // type: t0 GameData 0x2117e8
-        call.leave(v0, as<GameData>(call.reg(t0) - 0x2117e8)->mapMenu2LevelNum[11]);
+        call.leave(v0, element<&GameData::mapMenu2LevelNum>(call.reg(t0) + 0x2c));
         goto toItem11;
     }
     call.leave(v0, 0x4f0000);
     call.leave(v0, call.reg(v0) - 0x7ad0);
     as<SelectNextMultPlayBattleLevelFrame>(call.sp())->item10Text = call.reg(v0);
     // type: t0 GameData 0x2117e8
-    call.leave(v0, as<GameData>(call.reg(t0) - 0x2117e8)->mapMenu2LevelNum[11]);
+    call.leave(v0, element<&GameData::mapMenu2LevelNum>(call.reg(t0) + 0x2c));
 toItem11:
     call.leave(v0, call.reg(v0) << 2);
     call.leave(v0, call.reg(a3) + call.reg(v0));
     // type: v0 ShellInfo 0x1a1cc
-    call.leave(v1, as<ShellInfo>(call.reg(v0) - 0x1a1cc)->levelLocked[0]);
+    call.leave(v1, element<&ShellInfo::levelLocked>(call.reg(v0)));
     if (call.reg64(v1) != call.reg64(a0))
     {
         // type: t0 GameData 0x2117e8
-        call.leave(v0, as<GameData>(call.reg(t0) - 0x2117e8)->mapMenu2LevelNum[12]);
+        call.leave(v0, element<&GameData::mapMenu2LevelNum>(call.reg(t0) + 0x30));
         goto toItem12;
     }
     call.leave(v0, 0x4f0000);
     call.leave(v0, call.reg(v0) - 0x7ab8);
     as<SelectNextMultPlayBattleLevelFrame>(call.sp())->item11Text = call.reg(v0);
     // type: t0 GameData 0x2117e8
-    call.leave(v0, as<GameData>(call.reg(t0) - 0x2117e8)->mapMenu2LevelNum[12]);
+    call.leave(v0, element<&GameData::mapMenu2LevelNum>(call.reg(t0) + 0x30));
 toItem12:
     call.leave(v0, call.reg(v0) << 2);
     call.leave(v0, call.reg(a3) + call.reg(v0));
     // type: v0 ShellInfo 0x1a1cc
-    call.leave(v1, as<ShellInfo>(call.reg(v0) - 0x1a1cc)->levelLocked[0]);
+    call.leave(v1, element<&ShellInfo::levelLocked>(call.reg(v0)));
     if (call.reg64(v1) != call.reg64(a0))
     {
         // type: t0 GameData 0x2117e8
-        call.leave(v0, as<GameData>(call.reg(t0) - 0x2117e8)->mapMenu2LevelNum[13]);
+        call.leave(v0, element<&GameData::mapMenu2LevelNum>(call.reg(t0) + 0x34));
         goto toItem13;
     }
     call.leave(v0, 0x4f0000);
     call.leave(v0, call.reg(v0) - 0x7aa0);
     as<SelectNextMultPlayBattleLevelFrame>(call.sp())->item12Text = call.reg(v0);
     // type: t0 GameData 0x2117e8
-    call.leave(v0, as<GameData>(call.reg(t0) - 0x2117e8)->mapMenu2LevelNum[13]);
+    call.leave(v0, element<&GameData::mapMenu2LevelNum>(call.reg(t0) + 0x34));
 toItem13:
     call.leave(s0, 0x10000);
     call.leave(s2, 1);
     call.leave(v0, call.reg(v0) << 2);
     call.leave(v0, call.reg(a3) + call.reg(v0));
     // type: v0 ShellInfo 0x1a1cc
-    call.leave(v1, as<ShellInfo>(call.reg(v0) - 0x1a1cc)->levelLocked[0]);
+    call.leave(v1, element<&ShellInfo::levelLocked>(call.reg(v0)));
     call.leave64(s0, call.reg64(s0) | 0x8000ull);
     if (call.reg64(v1) != call.reg64(s2))
         goto toItem14;
@@ -5817,75 +5825,75 @@ toItem13:
     as<SelectNextMultPlayBattleLevelFrame>(call.sp())->item13Text = call.reg(v0);
 toItem14:
     // type: t0 GameData 0x2117e8
-    call.leave(v0, as<GameData>(call.reg(t0) - 0x2117e8)->mapMenu2LevelNum[14]);
+    call.leave(v0, element<&GameData::mapMenu2LevelNum>(call.reg(t0) + 0x38));
     call.leave(v0, call.reg(v0) << 2);
     call.leave(v0, call.reg(a3) + call.reg(v0));
     // type: v0 ShellInfo 0x1a1cc
-    call.leave(v1, as<ShellInfo>(call.reg(v0) - 0x1a1cc)->levelLocked[0]);
+    call.leave(v1, element<&ShellInfo::levelLocked>(call.reg(v0)));
     if (call.reg64(v1) != call.reg64(s2))
     {
         // type: t0 GameData 0x2117e8
-        call.leave(v0, as<GameData>(call.reg(t0) - 0x2117e8)->mapMenu2LevelNum[15]);
+        call.leave(v0, element<&GameData::mapMenu2LevelNum>(call.reg(t0) + 0x3c));
         goto toItem15;
     }
     call.leave(v0, 0x4f0000);
     call.leave(v0, call.reg(v0) - 0x7a70);
     as<SelectNextMultPlayBattleLevelFrame>(call.sp())->item14Text = call.reg(v0);
     // type: t0 GameData 0x2117e8
-    call.leave(v0, as<GameData>(call.reg(t0) - 0x2117e8)->mapMenu2LevelNum[15]);
+    call.leave(v0, element<&GameData::mapMenu2LevelNum>(call.reg(t0) + 0x3c));
 toItem15:
     call.leave(v0, call.reg(v0) << 2);
     call.leave(v0, call.reg(a3) + call.reg(v0));
     // type: v0 ShellInfo 0x1a1cc
-    call.leave(v1, as<ShellInfo>(call.reg(v0) - 0x1a1cc)->levelLocked[0]);
+    call.leave(v1, element<&ShellInfo::levelLocked>(call.reg(v0)));
     if (call.reg64(v1) != call.reg64(s2))
     {
         // type: t0 GameData 0x2117e8
-        call.leave(v0, as<GameData>(call.reg(t0) - 0x2117e8)->mapMenu2LevelNum[16]);
+        call.leave(v0, element<&GameData::mapMenu2LevelNum>(call.reg(t0) + 0x40));
         goto toItem16;
     }
     call.leave(v0, 0x4f0000);
     call.leave(v0, call.reg(v0) - 0x7a60);
     as<SelectNextMultPlayBattleLevelFrame>(call.sp())->item15Text = call.reg(v0);
     // type: t0 GameData 0x2117e8
-    call.leave(v0, as<GameData>(call.reg(t0) - 0x2117e8)->mapMenu2LevelNum[16]);
+    call.leave(v0, element<&GameData::mapMenu2LevelNum>(call.reg(t0) + 0x40));
 toItem16:
     call.leave(v0, call.reg(v0) << 2);
     call.leave(v0, call.reg(a3) + call.reg(v0));
     // type: v0 ShellInfo 0x1a1cc
-    call.leave(v1, as<ShellInfo>(call.reg(v0) - 0x1a1cc)->levelLocked[0]);
+    call.leave(v1, element<&ShellInfo::levelLocked>(call.reg(v0)));
     if (call.reg64(v1) != call.reg64(s2))
     {
         // type: t0 GameData 0x2117e8
-        call.leave(v0, as<GameData>(call.reg(t0) - 0x2117e8)->mapMenu2LevelNum[17]);
+        call.leave(v0, element<&GameData::mapMenu2LevelNum>(call.reg(t0) + 0x44));
         goto toItem17;
     }
     call.leave(v0, 0x4f0000);
     call.leave(v0, call.reg(v0) - 0x7a40);
     as<SelectNextMultPlayBattleLevelFrame>(call.sp())->item16Text = call.reg(v0);
     // type: t0 GameData 0x2117e8
-    call.leave(v0, as<GameData>(call.reg(t0) - 0x2117e8)->mapMenu2LevelNum[17]);
+    call.leave(v0, element<&GameData::mapMenu2LevelNum>(call.reg(t0) + 0x44));
 toItem17:
     call.leave(v0, call.reg(v0) << 2);
     call.leave(v0, call.reg(a3) + call.reg(v0));
     // type: v0 ShellInfo 0x1a1cc
-    call.leave(v1, as<ShellInfo>(call.reg(v0) - 0x1a1cc)->levelLocked[0]);
+    call.leave(v1, element<&ShellInfo::levelLocked>(call.reg(v0)));
     if (call.reg64(v1) != call.reg64(s2))
     {
         // type: t0 GameData 0x2117e8
-        call.leave(v0, as<GameData>(call.reg(t0) - 0x2117e8)->mapMenu2LevelNum[18]);
+        call.leave(v0, element<&GameData::mapMenu2LevelNum>(call.reg(t0) + 0x48));
         goto toItem18;
     }
     call.leave(v0, 0x4f0000);
     call.leave(v0, call.reg(v0) - 0x7a28);
     as<SelectNextMultPlayBattleLevelFrame>(call.sp())->item17Text = call.reg(v0);
     // type: t0 GameData 0x2117e8
-    call.leave(v0, as<GameData>(call.reg(t0) - 0x2117e8)->mapMenu2LevelNum[18]);
+    call.leave(v0, element<&GameData::mapMenu2LevelNum>(call.reg(t0) + 0x48));
 toItem18:
     call.leave(v0, call.reg(v0) << 2);
     call.leave(v0, call.reg(a3) + call.reg(v0));
     // type: v0 ShellInfo 0x1a1cc
-    call.leave(v1, as<ShellInfo>(call.reg(v0) - 0x1a1cc)->levelLocked[0]);
+    call.leave(v1, element<&ShellInfo::levelLocked>(call.reg(v0)));
     call.leave(v0, call.reg(t1) + call.reg(s0));
     if (call.reg64(v1) != call.reg64(s2))
         goto toTitle;
@@ -5896,7 +5904,7 @@ toItem18:
 toTitle:
     call.leave(a0, as<SelectNextMultPlayBattleLevelFrame>(call.sp())->titleText);
     // type: v0 ShellInfo 0x18000
-    call.leave(a2, as<ShellInfo>(call.reg(v0) - 0x18000)->roundWinner);
+    call.leave(a2, fieldAt<&ShellInfo::roundWinner>(call.reg(v0) + 0x23a4));
     call.leave(a1, call.reg(a1) - 0x79f8);
     call.leave(a2, call.reg(a2) + 1);
     if (call.callGuest(8, kSprintf, kTitled)) return;
@@ -5904,7 +5912,7 @@ titled:
     call.leave(v1, sdata->shell);
     call.leave(v1, call.reg(v1) + call.reg(s0));
     // type: v1 ShellInfo 0x18000
-    call.leave(a0, as<ShellInfo>(call.reg(v1) - 0x18000)->roundWinner);
+    call.leave(a0, fieldAt<&ShellInfo::roundWinner>(call.reg(v1) + 0x23a4));
     if (call.callGuest(8, kInputGetPlayerPad, kWinnerPad)) return;
 winnerPad:
     call.move(a1, v0);
@@ -6140,7 +6148,7 @@ title:
     call.leave(v0, sdata->shell);
     call.leave(v0, call.reg(v0) + call.reg(s0));
     // type: v0 ShellInfo 0x18000
-    call.leave(a0, as<ShellInfo>(call.reg(v0) - 0x18000)->roundWinner);
+    call.leave(a0, fieldAt<&ShellInfo::roundWinner>(call.reg(v0) + 0x23a4));
     if (call.callGuest(8, kInputGetPlayerPad, kBackPad)) return;
 backPad:
     call.move(a0, v0);
@@ -6159,7 +6167,7 @@ notBack:
     call.leave(v0, sdata->shell);
     call.leave(v0, call.reg(v0) + call.reg(s0));
     // type: v0 ShellInfo 0x18000
-    call.leave(a0, as<ShellInfo>(call.reg(v0) - 0x18000)->roundWinner);
+    call.leave(a0, fieldAt<&ShellInfo::roundWinner>(call.reg(v0) + 0x23a4));
     if (call.callGuest(8, kInputGetPlayerPad, kExitPad)) return;
 exitPad:
     call.move(a0, v0);
@@ -6199,7 +6207,7 @@ mode0:
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(v1, call.reg(v1) + call.reg(v0));
     // type: v1 ShellInfo 0x18000
-    as<ShellInfo>(call.reg(v1) - 0x18000)->level = 0;
+    fieldAt<&ShellInfo::level>(call.reg(v1) + 0x2354) = 0;
     goto replay;
 mode6:
     call.leave(v0, sdata->shell);
@@ -6305,13 +6313,13 @@ mode12:
 setMode:
     call.leave(v0, call.reg(v0) + call.reg(v1));
     // type: v0 ShellInfo 0x18000
-    as<ShellInfo>(call.reg(v0) - 0x18000)->level = call.reg(a0);
+    fieldAt<&ShellInfo::level>(call.reg(v0) + 0x2354) = call.reg(a0);
     goto replay;
 defaultMode:
     call.leave(v0, sdata->shell);
     call.leave(v0, call.reg(v0) + call.reg(s0));
     // type: v0 ShellInfo 0x18000
-    as<ShellInfo>(call.reg(v0) - 0x18000)->level = call.reg(s2);
+    fieldAt<&ShellInfo::level>(call.reg(v0) + 0x2354) = call.reg(s2);
 replay:
     call.leave(a0, sdata->shell);
     if (call.callGuest(8, kInitPlayers, kPlayersInitialised)) return;
@@ -6326,9 +6334,9 @@ livesInitialised:
     call.leave(v1, call.reg(v1) + call.reg(v0));
     call.leave(v0, 1);
     // type: v1 ShellInfo 0x18000
-    as<ShellInfo>(call.reg(v1) - 0x18000)->stayInGame = call.reg(a0);
+    fieldAt<&ShellInfo::stayInGame>(call.reg(v1) + 0x2384) = call.reg(a0);
     // type: v1 ShellInfo 0x18000
-    as<ShellInfo>(call.reg(v1) - 0x18000)->gameRunning = 0;
+    fieldAt<&ShellInfo::gameRunning>(call.reg(v1) + 0x2380) = 0;
     goto done;
 stay:
     call.leave(v0, 0);
@@ -6418,7 +6426,7 @@ secondChecked:
     call.leave(v0, call.reg(v0) << 2);
     call.leave(v1, call.reg(v0) + call.reg(v1));
     // type: v1 GameData 0x20e00
-    call.leave(a0, as<GameData>(call.reg(v1) - 0x20e00)->pauseSelect[0]);
+    call.leave(a0, element<&GameData::pauseSelect>(call.reg(v1)));
     if (call.reg64(a0) != 0)
     {
         call.leave(v0, 0);
@@ -6427,7 +6435,7 @@ secondChecked:
     call.leave(v0, 1);
     call.move(a0, s0);
     // type: v1 GameData 0x20e00
-    as<GameData>(call.reg(v1) - 0x20e00)->pauseSelect[0] = call.reg(v0);
+    element<&GameData::pauseSelect>(call.reg(v1)) = call.reg(v0);
     if (call.callGuest(8, kInputClearInputs, kSecondCleared)) return;
 secondCleared:
     call.leave(v0, 1);
@@ -6439,7 +6447,7 @@ neither:
     call.leave(v1, call.reg(v1) << 2);
     call.leave(v1, call.reg(v1) + call.reg(v0));
     // type: v1 GameData 0x20e00
-    as<GameData>(call.reg(v1) - 0x20e00)->pauseSelect[0] = 0;
+    element<&GameData::pauseSelect>(call.reg(v1)) = 0;
     call.leave(v0, 0);
 done:
     return finish();
@@ -6529,7 +6537,7 @@ TMB_ROUTINE(0x167af8, "getCurrentMenuSelection__Fii", calls, none)
     call.leave(v0, 0x1b0000);
     call.leave(v0, call.reg(a1) + call.reg(v0));
     // type: v0 TheGame 0x1b0000
-    call.leave(v1, as<TheGame>(call.reg(v0) - 0x1b0000)->playerCount);
+    call.leave(v1, fieldAt<&TheGame::playerCount>(call.reg(v0) + 0x3db8));
     call.leave(s2, 0);
     if (static_cast<int64_t>(call.reg64(v1)) <= 0)
         goto selection;
@@ -6540,7 +6548,7 @@ player:
     call.leave(a1, call.reg(a1) + call.reg(v0));
     call.leave(a0, kNextButton);
     // type: a1 TheGame 0x1b0000
-    call.leave(v0, as<TheGame>(call.reg(a1) - 0x1b0000)->playerVehicles[0]);
+    call.leave(v0, element<&TheGame::playerVehicles>(call.reg(a1) + 0x28b0));
     // type: v0 Vehicle
     call.leave(v1, as<Vehicle>(call.reg(v0))->controller);
     call.leave(s0, as<Combo>(call.reg(v1))->padPort);
@@ -6615,7 +6623,7 @@ playerDone:
     call.move(a1, v0);
     call.leave(v1, call.reg(a1) + call.reg(s3));
     // type: v1 TheGame 0x1b0000
-    call.leave(v0, as<TheGame>(call.reg(v1) - 0x1b0000)->playerCount);
+    call.leave(v0, fieldAt<&TheGame::playerCount>(call.reg(v1) + 0x3db8));
     call.leave(v0, static_cast<int64_t>(call.reg64(s2)) < static_cast<int64_t>(call.reg64(v0)));
     {
         const bool c = call.reg64(v0) != 0;
@@ -6933,7 +6941,7 @@ gotPad:
     call.leave(v0, call.reg(v0) + call.reg(v1));
     call.leave(a0, as<PauseLevelOverlayFrame>(call.sp())->titleText);
     // type: v0 TheGame 0x1b0000
-    call.leave(v1, as<TheGame>(call.reg(v0) - 0x1b0000)->playerCount);
+    call.leave(v1, fieldAt<&TheGame::playerCount>(call.reg(v0) + 0x3db8));
     call.leave(a1, call.reg(a1) - 0x7730); // kTitleFormat
     call.leave(a2, call.reg(a2) + 1);
     call.leave(v1, static_cast<int64_t>(call.reg64(v1)) < 2);
@@ -6998,7 +7006,7 @@ vibrationDrawn:
     call.leave(a0, 1);
     call.leave(v0, call.reg(v0) + call.reg(s0));
     // type: v0 TheGame 0x1b0000
-    call.leave(v1, as<TheGame>(call.reg(v0) - 0x1b0000)->playerCount);
+    call.leave(v1, fieldAt<&TheGame::playerCount>(call.reg(v0) + 0x3db8));
     if (call.reg64(v1) != call.reg64(a0))
         goto itemsDrawn;
     call.leave(a0, 3);
@@ -7024,7 +7032,7 @@ titleDrawn:
     call.leave(a0, 6);
     call.leave(v0, call.reg(a1) + call.reg(v0));
     // type: v0 TheGame 0x1a8000
-    call.leave(v1, as<TheGame>(call.reg(v0) - 0x1a8000)->gameMode);
+    call.leave(v1, fieldAt<&TheGame::gameMode>(call.reg(v0) + 0x6650));
     {
         const bool c = call.reg64(v1) != call.reg64(a0);
         call.move(a0, s7);
@@ -7034,7 +7042,7 @@ titleDrawn:
     call.leave(v0, call.reg(a1) + call.reg(s0));
     call.leave(a0, 2);
     // type: v0 TheGame 0x1b0000
-    call.leave(v1, as<TheGame>(call.reg(v0) - 0x1b0000)->playerCount);
+    call.leave(v1, fieldAt<&TheGame::playerCount>(call.reg(v0) + 0x3db8));
     {
         const bool c = call.reg64(v1) != call.reg64(a0);
         call.move(a0, s7);
@@ -7090,7 +7098,7 @@ row:
     call.leave(v0, call.reg(v0) + call.reg(s0));
     call.leave(a1, 0x8c);
     // type: v0 TheGame 0x1b0000
-    call.leave(v1, as<TheGame>(call.reg(v0) - 0x1b0000)->viewVehicle[0]);
+    call.leave(v1, element<&TheGame::viewVehicle>(call.reg(v0) + 0x3dd4));
     call.leave(s3, call.reg(s3) + 1);
     call.leave(v0, 0x2d00);
     call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(v1), call.reg(v0)));
@@ -7109,7 +7117,7 @@ carDrawn:
     call.leave(v0, call.reg(v0) + call.reg(s4));
     call.leave(v0, call.reg(v0) + call.reg(s0));
     // type: v0 ShellInfo 0x18000
-    call.leave(a2, as<ShellInfo>(call.reg(v0) - 0x18000)->playerScore[0]);
+    call.leave(a2, element<&ShellInfo::playerScore>(call.reg(v0) + 0x2330));
     if (call.callGuest(8, kSprintf, kWinsMade)) return;
 winsMade:
     call.move(a2, s2);
@@ -7124,7 +7132,7 @@ winsDrawn:
     call.leave(v0, call.reg(v0) + call.reg(s4));
     call.leave(v0, call.reg(v0) + call.reg(s0));
     // type: v0 ShellInfo 0x18000
-    call.leave(a2, as<ShellInfo>(call.reg(v0) - 0x18000)->playerDeaths[0]);
+    call.leave(a2, element<&ShellInfo::playerDeaths>(call.reg(v0) + 0x2340));
     if (call.callGuest(8, kSprintf, kLossesMade)) return;
 lossesMade:
     call.move(a2, s2);
@@ -7188,9 +7196,9 @@ close:
     call.leave(v1, call.reg(v1) + call.reg(v0));
     call.leave64(a0, call.reg64(a0) | 0xffffull);
     // type: v1 ShellInfo 0x18000
-    as<ShellInfo>(call.reg(v1) - 0x18000)->gameRunning = call.reg(s0);
+    fieldAt<&ShellInfo::gameRunning>(call.reg(v1) + 0x2380) = call.reg(s0);
     // type: v1 ShellInfo 0x18000
-    as<ShellInfo>(call.reg(v1) - 0x18000)->stayInGame = 0;
+    fieldAt<&ShellInfo::stayInGame>(call.reg(v1) + 0x2384) = 0;
     goto continueAll;
 notResume:
     call.leave(v0, 2);
@@ -7231,7 +7239,7 @@ otherItem:
     call.leave(v1, 0x1b0000);
     call.leave(v0, call.reg(v0) + call.reg(v1));
     // type: v0 TheGame 0x1b0000
-    call.leave(a0, as<TheGame>(call.reg(v0) - 0x1b0000)->playerCount);
+    call.leave(a0, fieldAt<&TheGame::playerCount>(call.reg(v0) + 0x3db8));
     call.leave(v0, 3);
     if (call.reg64(a0) != call.reg64(s0))
         goto otherMode;
@@ -7267,9 +7275,9 @@ tweaks:
     sdata->doTweaks = call.reg(a1);
     call.leave(a0, 0xffff0000);
     // type: v0 ShellInfo 0x18000
-    as<ShellInfo>(call.reg(v0) - 0x18000)->gameRunning = call.reg(a1);
+    fieldAt<&ShellInfo::gameRunning>(call.reg(v0) + 0x2380) = call.reg(a1);
     // type: v0 ShellInfo 0x18000
-    as<ShellInfo>(call.reg(v0) - 0x18000)->stayInGame = 0;
+    fieldAt<&ShellInfo::stayInGame>(call.reg(v0) + 0x2384) = 0;
 continueSounds:
     call.leave64(a0, call.reg64(a0) | 0xffffull);
 continueAll:
@@ -7548,7 +7556,7 @@ afterInitMapMenu2LevelNum:
     as<DisplayDialogFrame>(call.sp())->savedViewWord = 0;
     call.leave(v0, call.reg(v0) + call.reg(s0));
     // type: v0 ShellInfo 0x18000
-    call.leave(s6, as<ShellInfo>(call.reg(v0) - 0x18000)->numPlayers);
+    call.leave(s6, fieldAt<&ShellInfo::numPlayers>(call.reg(v0) + 0x2360));
     sdata->frame = 0;
     call.leave(v0, static_cast<int64_t>(call.reg64(s6)) < 2);
     as<DisplayDialogFrame>(call.sp())->onePlayer = call.reg(v0);
@@ -7591,7 +7599,7 @@ shellView:
     call.leave(v1, 0xffffffff);
     call.leave(v0, call.reg(v0) + call.reg(s0));
     // type: v0 ShellInfo 0x18000
-    call.leave(s3, as<ShellInfo>(call.reg(v0) - 0x18000)->roundWinner);
+    call.leave(s3, fieldAt<&ShellInfo::roundWinner>(call.reg(v0) + 0x23a4));
     call.leave(v1, static_cast<int64_t>(call.reg64(v1)) < static_cast<int64_t>(call.reg64(s3)));
     if (call.reg64(v1) == 0)
         call.leave64(s3, 0);
@@ -7630,7 +7638,7 @@ saveCamera:
     call.leave(v0, call.reg(v0) + call.reg(v1));
     call.leave(a0, static_cast<int64_t>(call.reg64(a2)) < static_cast<int64_t>(call.reg64(s6)));
     // type: v0 TheGame 0x14c0d0
-    call.leave(v1, as<TheGame>(call.reg(v0) - 0x14c0d0)->camera[0].pov[0]);
+    call.leave(v1, element<&TheGame::camera>(call.reg(v0)).pov[0]);
     call.write<uint32_t>(call.reg(a1), call.reg(v1));
     if (call.reg64(a0) != 0)
     {
@@ -7872,7 +7880,7 @@ drawRest:
     call.leave(v0, call.reg(v0) + call.reg(fp));
     call.leave(s0, call.reg(t0) - 0x1e80); // packetBuf_912
     // type: v0 TheGame 0x1b3dd4
-    call.leave(v1, as<TheGame>(call.reg(v0) - 0x1b3dd4)->viewVehicle[0]);
+    call.leave(v1, element<&TheGame::viewVehicle>(call.reg(v0)));
     call.move(a0, s3);
     call.leave(a2, 0);
     call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(v1), call.reg(a3)));
@@ -8010,7 +8018,7 @@ restoreHud:
     if (call.reg64(v0) != 0)
     {
         // type: v1 TheGame 0x1abe50
-        as<TheGame>(call.reg(v1) - 0x1abe50)->huds[0].active = call.reg(a1);
+        element<&TheGame::huds>(call.reg(v1)).active = call.reg(a1);
         goto nextHud;
     }
 nextHud:

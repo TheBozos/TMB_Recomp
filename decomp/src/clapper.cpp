@@ -18,6 +18,7 @@ using tmb::decomp::sdata;
 
 namespace sym = tmb::decomp::symbols;
 using tmb::decomp::Call;
+using tmb::decomp::fieldAt;
 using namespace tmb::decomp::frames;
 using tmb::decomp::element;
 using tmb::decomp::records::TakeHitDat;
@@ -42,11 +43,11 @@ TMB_ROUTINE(0x1151d8, "InitBefore__8Clappers", calls, none)
     case 0:
     {
         const uint32_t self = call.reg(a0);
-        call.write<uint32_t>(self + 0x40, 0);
+        as<Clappers>(self)->anim1[0].charInstance = 0;
         call.leave(v1, 3);
-        call.write<uint32_t>(self + 0x4c, 0);
+        as<Clappers>(self)->anim2[0].charInstance = 0;
         call.leave(a1, self + 0x30);
-        call.write<uint32_t>(self + 0x58, 0);
+        as<Clappers>(self)->stage = 0;
         call.leave(v0, self + 0x2c);
         break;
     }
@@ -59,7 +60,7 @@ TMB_ROUTINE(0x1151d8, "InitBefore__8Clappers", calls, none)
     }
     for (;;)
     {
-        call.write<uint32_t>(call.reg(v0), 0);
+        as<Clappers>(call.reg(v0) - 0x2c)->cameraSlots[3] = 0;
         call.leave(v1, call.reg(v1) - 1);
         call.leave(v0, call.reg(v0) - 4);
         if (static_cast<int64_t>(call.reg64(v1)) < 0)
@@ -87,9 +88,9 @@ TMB_RESUMES(0x1151d8, 0x1151f0u, 0x115218u);
 TMB_ROUTINE(0x115490, "ClapperClearHits__8Clappers", leaf, none)
 {
     const uint32_t self = call.arg(0);
-    call.write<uint32_t>(self + 0x80, 0);
-    call.write<uint32_t>(self + 0x78, 0);
-    call.write<uint32_t>(self + 0x7c, 0);
+    as<Clappers>(self)->closed = 0;
+    as<Clappers>(self)->side1Pressed = 0;
+    as<Clappers>(self)->side2Pressed = 0;
 }
 TMB_WAITS(0x115490);
 // void Clappers::Init(void): sets up the level's clapper by the game's level (+0x1b3db0). Level 7: ids 0x2776/0x2775
@@ -153,7 +154,7 @@ TMB_ROUTINE(0x115240, "Init__8Clappers", calls, none)
     as<ClappersInitFrame>(call.sp())->savedF21 = f[21];
     call.leave(a0, 7);
     as<ClappersInitFrame>(call.sp())->savedF20 = f[20];
-    call.leave(v1, as<TheGame>(call.reg(v0) - 0x1b0000)->level);
+    call.leave(v1, fieldAt<&TheGame::level>(call.reg(v0) + 0x3db0));
     call.leave(v0, static_cast<int64_t>(call.reg64(v1)) < 8);
     if (call.reg64(v1) == call.reg64(a0))
         goto level7;
@@ -183,9 +184,9 @@ level1:
     f[12] = call.reg(at);
     f[13] = call.read<uint32_t>(0x4f775c); // -770.0f
     call.move(a0, s0);
-    as<TheGame>(call.reg(s0) - 0x162e00)->clapperHitId1 = call.reg(v0);
+    fieldAt<&TheGame::clapperHitId1>(call.reg(s0) + 0x70) = call.reg(v0);
     f[14] = f[20];
-    as<TheGame>(call.reg(s0) - 0x162e00)->clapperHitId2 = call.reg(v1);
+    fieldAt<&TheGame::clapperHitId2>(call.reg(s0) + 0x74) = call.reg(v1);
     call.leave(s1, call.reg(s0) + 0x4c);
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector1)) return;
 afterMathfSetFVector1:
@@ -201,12 +202,12 @@ afterMathfSetFVector2:
     call.leave(a0, call.reg(s0) + 0x40);
     f[0] = call.read<uint32_t>(0x4f7764); // -0.707f
     call.leave(a1, 0x13ec);
-    as<TheGame>(call.reg(s0) - 0x162e00)->clapperSide2Y = f[1];
+    fieldAt<&TheGame::clapperSide2Y>(call.reg(s0) + 0x68) = f[1];
     call.leave(a2, 0);
-    as<TheGame>(call.reg(s0) - 0x162e00)->clapperSide2X = f[0];
+    fieldAt<&TheGame::clapperSide2X>(call.reg(s0) + 0x64) = f[0];
     call.leave(a3, 1);
-    as<TheGame>(call.reg(s0) - 0x162e00)->clapperSide1X = f[1];
-    as<TheGame>(call.reg(s0) - 0x162e00)->clapperSide1Y = f[0];
+    fieldAt<&TheGame::clapperSide1X>(call.reg(s0) + 0x5c) = f[1];
+    fieldAt<&TheGame::clapperSide1Y>(call.reg(s0) + 0x60) = f[0];
     if (call.callGuest(8, kAnimationGetHandle, kAfterAnimationGetHandle1)) return;
 afterAnimationGetHandle1:
     call.move(a0, s1);
@@ -215,7 +216,7 @@ afterAnimationGetHandle1:
     call.leave(a3, 2);
     if (call.callGuest(8, kAnimationGetHandle, kAfterAnimationGetHandle2)) return;
 afterAnimationGetHandle2:
-    call.leave(v0, as<TheGame>(call.reg(s0) - 0x162e00)->clapperAnim1);
+    call.leave(v0, fieldAt<&TheGame::clapperAnim1>(call.reg(s0) + 0x40));
     goto start;
 level7:
     f[20] = 0;
@@ -272,7 +273,7 @@ start:
         as<Clappers>(call.reg(s0))->stage = 0;
         goto clearSlots;
     }
-    call.leave(v0, as<TheGame>(call.reg(s0) - 0x162e00)->clapperAnim2);
+    call.leave(v0, fieldAt<&TheGame::clapperAnim2>(call.reg(s0) + 0x4c));
     if (call.reg64(v0) == 0)
     {
         as<Clappers>(call.reg(s0))->stage = 0;
@@ -291,8 +292,8 @@ afterAnimationResetSpeed:
 afterAnimationStart:
     call.leave(v0, 0x78);
     call.leave(v1, 1);
-    as<TheGame>(call.reg(s0) - 0x162e00)->clapperTimer = call.reg(v0);
-    as<TheGame>(call.reg(s0) - 0x162e00)->clapperStage = call.reg(v1);
+    fieldAt<&TheGame::clapperTimer>(call.reg(s0) + 0x6c) = call.reg(v0);
+    fieldAt<&TheGame::clapperStage>(call.reg(s0) + 0x58) = call.reg(v1);
 clearSlots:
     call.leave(v1, call.reg(s0) + 0x2c);
     call.leave(a0, call.reg(s0) + 0x30);
@@ -384,7 +385,7 @@ TMB_ROUTINE(0x1154a0, "ClapperCheck__8Clappers", calls, none)
     call.open64(0x40, {{s2, 0x20}, {ra, 0x30}, {s1, 0x10}, {s0, 0}});
     // type: a0 Clappers
     call.move(s2, a0);
-    call.leave(v0, as<TheGame>(call.reg(s2) - 0x162e00)->clapperStage);
+    call.leave(v0, fieldAt<&TheGame::clapperStage>(call.reg(s2) + 0x58));
     call.leave(a0, call.reg(v0) - 0x1);
     call.leave(v1, call.reg64(a0) < 0x6ull);
     call.leave(v0, 0x4e0000);
@@ -403,9 +404,9 @@ TMB_ROUTINE(0x1154a0, "ClapperCheck__8Clappers", calls, none)
 stage1:
      if (call.callGuest(8, kTimerGetFieldsLastFrame, kAfterTimerGetFieldsLastFrame1)) return;
 afterTimerGetFieldsLastFrame1:
-    call.leave(v1, as<TheGame>(call.reg(s2) - 0x162e00)->clapperTimer);
+    call.leave(v1, fieldAt<&TheGame::clapperTimer>(call.reg(s2) + 0x6c));
     call.leave(v1, call.reg(v1) - call.reg(v0));
-    as<TheGame>(call.reg(s2) - 0x162e00)->clapperTimer = call.reg(v1);
+    fieldAt<&TheGame::clapperTimer>(call.reg(s2) + 0x6c) = call.reg(v1);
     if (static_cast<int64_t>(call.reg64(v1)) > 0)
         goto giveBack;
     call.leave(s0, call.reg(s2) + 0x40);
@@ -418,8 +419,8 @@ afterAnimationResetSpeed:
 afterAnimationStart1:
     call.leave(v1, 2);
     call.leave(v0, 0x78);
-    as<TheGame>(call.reg(s2) - 0x162e00)->clapperTimer = call.reg(v0);
-    as<TheGame>(call.reg(s2) - 0x162e00)->clapperStage = call.reg(v1);
+    fieldAt<&TheGame::clapperTimer>(call.reg(s2) + 0x6c) = call.reg(v0);
+    fieldAt<&TheGame::clapperStage>(call.reg(s2) + 0x58) = call.reg(v1);
     finish();
     call.jumpGuest(kPlayClapperSound);
     return;
@@ -428,14 +429,14 @@ giveBack:
     call.leave(s1, 0);
     call.leave(s2, call.reg(s2) + 0x30);
 nextCamera:
-    call.leave(v0, call.read<uint32_t>(call.reg(s0)));
+    call.leave(v0, element<&Clappers::cameraSlots>(call.reg(s0)));
     call.leave(a0, sdata->game);
     if (call.reg64(v0) == 0)
         goto cameraDone;
     call.move(a1, s1);
     if (call.callGuest(8, kReattachCamera, kAfterReattachCamera)) return;
 afterReattachCamera:
-    call.write<uint32_t>(call.reg(s0), 0);
+    element<&Clappers::cameraSlots>(call.reg(s0)) = 0;
 cameraDone:
     call.leave(s1, call.reg(s1) + 1);
     call.leave(v0, static_cast<int64_t>(call.reg64(s1)) < 4);
@@ -448,13 +449,13 @@ cameraDone:
     call.move(a0, s2);
     call.leave(s1, 3);
 nextHit:
-    call.leave(v0, call.read<uint32_t>(call.reg(a0)));
+    call.leave(v0, element<&Clappers::hitSlots>(call.reg(a0)));
     call.leave(s1, call.reg(s1) - 0x1);
     if (call.reg64(v0) == 0)
         goto hitDone;
     // type: v0 Vehicle
     as<Vehicle>(call.reg(v0))->caughtInTrapByte = std::bit_cast<int8_t>(static_cast<uint8_t>(0));
-    call.write<uint32_t>(call.reg(a0), 0);
+    element<&Clappers::hitSlots>(call.reg(a0)) = 0;
 hitDone:
     call.leave(a0, call.reg(a0) + 4);
     if (static_cast<int64_t>(call.reg64(s1)) >= 0)
@@ -477,9 +478,9 @@ afterAnimationIsRunning1:
 stage3:
      if (call.callGuest(8, kTimerGetFieldsLastFrame, kAfterTimerGetFieldsLastFrame2)) return;
 afterTimerGetFieldsLastFrame2:
-    call.leave(v1, as<TheGame>(call.reg(s2) - 0x162e00)->clapperTimer);
+    call.leave(v1, fieldAt<&TheGame::clapperTimer>(call.reg(s2) + 0x6c));
     call.leave(v1, call.reg(v1) - call.reg(v0));
-    as<TheGame>(call.reg(s2) - 0x162e00)->clapperTimer = call.reg(v1);
+    fieldAt<&TheGame::clapperTimer>(call.reg(s2) + 0x6c) = call.reg(v1);
     if (static_cast<int64_t>(call.reg64(v1)) > 0)
         goto done;
     call.leave(a0, call.reg(s2) + 0x4c);
@@ -488,9 +489,9 @@ afterTimerGetFieldsLastFrame2:
 afterAnimationStart2:
     call.leave(v0, 0xb4);
     call.leave(v1, 4);
-    as<TheGame>(call.reg(s2) - 0x162e00)->clapperTimer = call.reg(v0);
+    fieldAt<&TheGame::clapperTimer>(call.reg(s2) + 0x6c) = call.reg(v0);
     call.move(a0, s2);
-    as<TheGame>(call.reg(s2) - 0x162e00)->clapperStage = call.reg(v1);
+    fieldAt<&TheGame::clapperStage>(call.reg(s2) + 0x58) = call.reg(v1);
     finish();
     call.jumpGuest(kClapperClearHits);
     return;
@@ -504,8 +505,8 @@ afterAnimationIsRunning2:
     call.leave(v1, 1);
     call.leave(v0, 0xb4);
 setStage:
-    as<TheGame>(call.reg(s2) - 0x162e00)->clapperTimer = call.reg(v0);
-    as<TheGame>(call.reg(s2) - 0x162e00)->clapperStage = call.reg(v1);
+    fieldAt<&TheGame::clapperTimer>(call.reg(s2) + 0x6c) = call.reg(v0);
+    fieldAt<&TheGame::clapperStage>(call.reg(s2) + 0x58) = call.reg(v1);
     goto done;
 stage5:
      if (call.callGuest(8, kTimerGetFieldsLastFrame, kAfterTimerGetFieldsLastFrame3)) return;

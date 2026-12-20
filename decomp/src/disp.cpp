@@ -14,6 +14,8 @@ using tmb::decomp::records::GifTag;
 using tmb::decomp::sdata;
 #include "tmb/decomp/ps2float.h"
 #include "tmb/decomp/routine.h"
+#include "records/QwData.h"
+#include "records/Display.h"
 #include "frames/disp.h"
 #include "records/VoTag.h"
 #include "records/VoBuf.h"
@@ -23,6 +25,8 @@ using tmb::decomp::sdata;
 namespace sym = tmb::decomp::symbols;
 namespace ps2 = tmb::decomp::ps2;
 using tmb::decomp::Call;
+using tmb::decomp::records::QwData;
+using tmb::decomp::records::Display;
 using namespace tmb::decomp::frames;
 using tmb::decomp::records::VoTag;
 using tmb::decomp::records::VoBuf;
@@ -61,11 +65,12 @@ TMB_ROUTINE(0x1c1a48, "endDisplay__Fv", leaf, none)
 // first doubleword (QWC 0-15, PCE 26, ID 28, IRQ 31, ADDR 32-62, SPR 63); the next quadword returned.
 TMB_ROUTINE(0x1c15d8, "setDMAscTag__FPUiUiPvUiUiUiUi", leaf, v0)
 {
+    // type: a0 QwData
     const uint64_t qwc = low(call, t2), id = low(call, t0) << 28, irq = low(call, a3) << 31;
     const uint64_t pce = low(call, t1) << 26, spr = call.reg64(a1) << 63;
     const uint64_t addr = (call.reg64(a2) & ~0xfull) << 32;
     const uint64_t tag = spr | qwc | id | irq | addr | pce;
-    call.write<uint64_t>(call.arg(0), tag);
+    as<QwData>(call.arg(0))->dword0 = tag;
     call.ret(call.arg(0) + 16);
     call.leave64(t2, qwc);
     call.leave64(t0, id | irq);
@@ -222,10 +227,10 @@ TMB_ROUTINE(0x1c1310, "dispCreate__FP8_Displayii", calls, none)
         call.leave(v1, static_cast<uint32_t>(static_cast<int32_t>(call.reg(v1)) >> 11));
         sdata->handler_error = 0;
         const uint32_t display = call.reg(s0);
-        call.write<uint32_t>(display + 0x30, call.reg(t1));
-        call.write<uint32_t>(display + 0x28, 0);
-        call.write<uint32_t>(display + 0x2c, call.reg(v1));
-        call.write<uint32_t>(display + 0x34, call.reg(t2));
+        as<Display>(display)->width = call.reg(t1);
+        as<Display>(display)->createCleared = 0;
+        as<Display>(display)->pageCount = call.reg(v1);
+        as<Display>(display)->height = call.reg(t2);
         call.leave(a1, 0);
         call.leave(a2, 0x280);
         call.leave(a3, 0x1c0);
@@ -237,9 +242,10 @@ TMB_ROUTINE(0x1c1310, "dispCreate__FP8_Displayii", calls, none)
     else if (call.from != kSet)
         return;
     const uint32_t display = call.reg(s0);
+    // type: display Display
     call.leave(v1, 0xffff81ff);
-    call.leave(v0, (call.read<uint32_t>(display + 0x10) & call.reg(v1)) | 0x1400);
-    call.write<uint32_t>(display + 0x10, call.reg(v0));
+    call.leave(v0, (as<Display>(display)->dispFb & call.reg(v1)) | 0x1400);
+    as<Display>(display)->dispFb = call.reg(v0);
     call.close64(0x20, {{ra, 0x10}, {s0, 0}});
 }
 TMB_RESUMES(0x1c1310, 0x1c1398u);

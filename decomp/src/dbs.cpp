@@ -53,6 +53,7 @@ using tmb::decomp::records::terrainnode;
 #include <bit>
 using tmb::decomp::sdata;
 #include "tmb/decomp/routine.h"
+#include "records/DbsStack.h"
 #include "frames/dbs.h"
 #include "tmb/decomp/lifted.h"
 #include "bozo/recomp.h"
@@ -62,6 +63,9 @@ using tmb::decomp::sdata;
 
 namespace sym = tmb::decomp::symbols;
 using tmb::decomp::Call;
+using tmb::decomp::element;
+using tmb::decomp::fieldAt;
+using tmb::decomp::records::DbsStack;
 using namespace tmb::decomp::frames;
 
 // int dbsPop(_dbsstack *out, _hierhead **head): the top of the dbs stack (dbsStack, 0x60 bytes an entry, dbsStackIdx
@@ -95,25 +99,27 @@ TMB_ROUTINE(0x1c0248, "dbsPop__FP9_dbsstackPP9_hierhead", calls, v0)
             return call.close64(0x20, {{ra, 0x10}, {s0, 0}});
         }
         const uint32_t entry = call.reg(s0), out = call.reg(a3);
-        f[0] = call.read<uint32_t>(entry);
+        // type: entry DbsStack
+        f[0] = as<DbsStack>(entry)->x;
         call.leave(a0, out + 0x10);
-        call.leave(v0, call.read<uint32_t>(entry + 0x50));
+        call.leave(v0, as<DbsStack>(entry)->nodes);
         call.leave(a1, entry + 0x10);
         call.write<uint32_t>(out, f[0]);
         call.leave(v1, as<HierHeadRef>(call.reg(v0))->head);
-        f[0] = call.read<uint32_t>(entry + 4);
-        call.leave(v0, call.read<uint32_t>(entry + 0x58));
+        f[0] = as<DbsStack>(entry)->y;
+        call.leave(v0, as<DbsStack>(entry)->animInst);
         call.write<uint32_t>(out + 4, f[0]);
-        call.write<uint32_t>(call.reg(t0), call.reg(v1));
-        f[0] = call.read<uint32_t>(entry + 8);
+        element<&GameData::dbsStack>(call.reg(t0)) = call.reg(v1);
+        f[0] = as<DbsStack>(entry)->z;
         call.write<uint32_t>(out + 0x58, call.reg(v0));
         call.write<uint32_t>(out + 8, f[0]);
         if (call.callGuest(8, kCopyMatrix, kCopied))
             return;
     }
     const uint32_t entry = call.reg(s0);
-    call.leave(v0, call.read<uint32_t>(entry + 0x54) - 1);
-    call.write<uint32_t>(entry + 0x54, call.reg(v0));
+    // type: entry DbsStack
+    call.leave(v0, as<DbsStack>(entry)->nodeCount - 1);
+    as<DbsStack>(entry)->nodeCount = call.reg(v0);
     if (call.reg64(v0) == 0)
     {
         call.leave(a2, sdata->dbsStackIdx - 1);
@@ -121,9 +127,9 @@ TMB_ROUTINE(0x1c0248, "dbsPop__FP9_dbsstackPP9_hierhead", calls, v0)
     }
     else
     {
-        call.leave(v0, call.read<uint32_t>(entry + 0x50) + 4);
+        call.leave(v0, as<DbsStack>(entry)->nodes + 4);
         call.leave(a2, sdata->dbsStackIdx);
-        call.write<uint32_t>(entry + 0x50, call.reg(v0));
+        as<DbsStack>(entry)->nodes = call.reg(v0);
     }
     call.move(v0, a2);
     call.close64(0x20, {{ra, 0x10}, {s0, 0}});
@@ -153,15 +159,16 @@ TMB_ROUTINE(0x1c01d0, "dbsPush__FPP9_hierheadP8_fvectorUiPA3_fP17_animCharInstan
         const uint32_t position = call.reg(t2);
         call.leave(v1, sym::dbsStack);
         const uint32_t entry = call.reg(v0) + sym::dbsStack;
+        // type: entry DbsStack
         call.leave(v0, entry);
         for (uint32_t i = 0; i < 3; ++i)
         {
             f[0] = call.read<uint32_t>(position + 4 * i);
             call.write<uint32_t>(entry + 4 * i, f[0]);
         }
-        call.write<uint32_t>(entry + 0x50, call.reg(a0));
-        call.write<uint32_t>(entry + 0x54, call.reg(a2));
-        call.write<uint32_t>(entry + 0x58, call.reg(t0));
+        as<DbsStack>(entry)->nodes = call.reg(a0);
+        as<DbsStack>(entry)->nodeCount = call.reg(a2);
+        as<DbsStack>(entry)->animInst = call.reg(t0);
         call.leave(a0, entry + 0x10);
         if (call.callGuest(8, kCopyMatrix, kCopied))
             return;
@@ -238,8 +245,8 @@ afterGetNextNgpLoadAddr1:
     call.leave(v0, 0x4f0000);
     call.leave(a1, 0);
     call.leave(t1, call.reg(v0) + 0x2060);
-    call.leave64(v1, static_cast<uint64_t>(static_cast<int8_t>(as<GameConst>(call.reg(t1) - 0xd8e0)->ptrNameInit0)));
-    call.leave64(a3, static_cast<uint64_t>(static_cast<int8_t>(as<GameConst>(call.reg(t1) - 0xd8e0)->ptrNameInit1)));
+    call.leave64(v1, static_cast<uint64_t>(static_cast<int8_t>(fieldAt<&GameConst::ptrNameInit0>(call.reg(t1)))));
+    call.leave64(a3, static_cast<uint64_t>(static_cast<int8_t>(fieldAt<&GameConst::ptrNameInit1>(call.reg(t1) + 0x1))));
     as<DbsRelocateFileZeroFrame>(call.sp())->nameByte0 = call.reg(v1);
     as<DbsRelocateFileZeroFrame>(call.sp())->nameByte1 = call.reg(a3);
     call.leave(a2, 0x16);
@@ -594,7 +601,7 @@ firstList:
     call.leave(s4, 1);
     if (call.callGuest(8, kGetNgpAddr, kAfterGetNgpAddr3)) return;
 afterGetNgpAddr3:
-    call.leave(s3, call.read<uint32_t>(call.sp()));
+    call.leave(s3, as<DbsRelocateViaPtrListFileFrame>(call.sp())->ptrListCount);
     call.move(s2, v0);
     if (call.reg64(s3) == 0)
         goto emptyList;
@@ -659,7 +666,7 @@ afterGetMaxTexId:
     as<NgpTexNode>(call.reg(s0))->texId = call.reg(v1);
     if (call.callGuest(8, kFind, kAfterFind)) return;
 afterFind:
-    call.leave(v0, as<GameData>(call.reg(fp) - 0x29b300)->texmDupMap[0]);
+    call.leave(v0, element<&GameData::texmDupMap>(call.reg(fp) + 0x18e0));
     call.write<uint32_t>(call.reg(s7), call.reg(v0));
     call.leave(v0, 0x10000);
     call.leave64(v0, call.reg64(v0) | 0x60ull);

@@ -14,7 +14,7 @@ namespace tmb::decomp::records
     struct hiertranslate
     {
         uint32_t word;                           // +0x0 node word (type 3); translation at +0x10 subtracted from the point
-        uint8_t pad0[0x4];
+        uint32_t eo;                             // +0x4 the node's eo: hierTranslateNode stores it in the walk's stack entry (+0x18) when non-zero, as rotate and group nodes do with their +4
         union
         {
             uint32_t childCount;                 // +0x8 children pushed by hierTraverseAsm translateNode (0 pops)
@@ -23,7 +23,7 @@ namespace tmb::decomp::records
                 uint16_t childCountHalf;         // +0x8 childCount read as a halfword (hdTraverse, hdcar, hdlos)
             };
         };
-        uint8_t pad1[0x4];
+        uint8_t pad0[0x4];
         float x;                                 // +0x10 translation x added to the dbs position
         float y;                                 // +0x14 translation y
         float z;                                 // +0x18 translation z
@@ -32,6 +32,7 @@ namespace tmb::decomp::records
 #pragma pack(pop)
     static_assert(sizeof(hiertranslate) == 0x20);
     static_assert(offsetof(hiertranslate, word) == 0x0);
+    static_assert(offsetof(hiertranslate, eo) == 0x4);
     static_assert(offsetof(hiertranslate, childCount) == 0x8);
     static_assert(offsetof(hiertranslate, childCountHalf) == 0x8);
     static_assert(offsetof(hiertranslate, x) == 0x10);

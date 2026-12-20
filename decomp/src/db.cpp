@@ -23,6 +23,8 @@ using tmb::decomp::sdata;
 
 namespace sym = tmb::decomp::symbols;
 using tmb::decomp::Call;
+using tmb::decomp::element;
+using tmb::decomp::fieldAt;
 using namespace tmb::decomp::frames;
 using tmb::decomp::records::ShellInfo;
 
@@ -199,7 +201,7 @@ nextNode:
         goto nodeDone;
     call.leave(v0, sdata->game);
     call.leave(v0, call.reg(v0) + call.reg(v1));
-    call.leave(a1, as<TheGame>(call.reg(v0) - 0x1b0000)->vehicleAnimInstance);
+    call.leave(a1, fieldAt<&TheGame::vehicleAnimInstance>(call.reg(v0) + 0x3fd8));
     if (call.callGuest(8, kAnimationSetInstance, kAfterAnimationSetInstance)) return;
 afterAnimationSetInstance:
     call.leave(t0, as<NgpFile>(call.reg(s1))->rootCount);
@@ -354,10 +356,10 @@ checkId13:
     call.leave(a0, 0x1b0000);
     call.leave(v0, call.reg(v1) + call.reg(v0));
     call.leave(v1, call.reg(v1) + call.reg(a0));
-    call.leave(a1, as<TheGame>(call.reg(v0) - 0x1a8000)->gameMode);
+    call.leave(a1, fieldAt<&TheGame::gameMode>(call.reg(v0) + 0x6650));
     call.leave(a0, 1);
-    call.leave(a3, as<TheGame>(call.reg(v1) - 0x1b0000)->level);
-    as<TheGame>(call.reg(v0) - 0x1a8000)->carUnlockNode = call.reg(s0);
+    call.leave(a3, fieldAt<&TheGame::level>(call.reg(v1) + 0x3db0));
+    fieldAt<&TheGame::carUnlockNode>(call.reg(v0) + 0x3e40) = call.reg(s0);
     if (call.reg64(a1) == call.reg64(a0))
         goto playerCar;
     call.leave(v0, 4);
@@ -378,7 +380,7 @@ playerCar:
     call.leave(v1, 0);
 findCar180:
     // type: a1 ShellInfo 0x1a2c8
-    call.leave(v0, as<ShellInfo>(call.reg(a1) - 0x1a2c8)->carSelectId[0]);
+    call.leave(v0, element<&ShellInfo::carSelectId>(call.reg(a1)));
     call.leave(a1, call.reg(a1) + 4);
     call.leave64(v0, call.reg64(v0) ^ 0x180ull);
     if (call.reg64(v0) == 0)
@@ -396,7 +398,7 @@ findCar180:
     call.leave(v0, call.reg(a2) + call.reg(v0));
     call.leave(v0, call.reg(v0) + call.reg(a0));
     // type: v0 ShellInfo 0x1a18c
-    call.leave(v1, as<ShellInfo>(call.reg(v0) - 0x1a18c)->carLocked[0]);
+    call.leave(v1, element<&ShellInfo::carLocked>(call.reg(v0)));
     if (call.reg64(v1) == 0)
     {
         call.leave(v0, as<hierhead>(call.reg(s0))->word);
@@ -418,7 +420,7 @@ checkThreePlayers:
     call.leave(v1, 0);
 findCar1c0:
     // type: a1 ShellInfo 0x1a2c8
-    call.leave(v0, as<ShellInfo>(call.reg(a1) - 0x1a2c8)->carSelectId[0]);
+    call.leave(v0, element<&ShellInfo::carSelectId>(call.reg(a1)));
     call.leave(a1, call.reg(a1) + 4);
     call.leave64(v0, call.reg64(v0) ^ 0x1c0ull);
     if (call.reg64(v0) == 0)
@@ -436,7 +438,7 @@ findCar1c0:
     call.leave(v0, call.reg(a2) + call.reg(v0));
     call.leave(v0, call.reg(v0) + call.reg(a0));
     // type: v0 ShellInfo 0x1a18c
-    call.leave(v1, as<ShellInfo>(call.reg(v0) - 0x1a18c)->carLocked[0]);
+    call.leave(v1, element<&ShellInfo::carLocked>(call.reg(v0)));
     if (call.reg64(v1) == 0)
     {
         call.leave(v0, as<hierhead>(call.reg(s0))->word);
@@ -455,7 +457,7 @@ checkOnePlayer:
     call.leave(v1, 0);
 findCar40:
     // type: a1 ShellInfo 0x1a2c8
-    call.leave(v0, as<ShellInfo>(call.reg(a1) - 0x1a2c8)->carSelectId[0]);
+    call.leave(v0, element<&ShellInfo::carSelectId>(call.reg(a1)));
     call.leave(a1, call.reg(a1) + 4);
     call.leave64(v0, call.reg64(v0) ^ 0x40ull);
     if (call.reg64(v0) == 0)
@@ -473,7 +475,7 @@ findCar40:
     call.leave(v0, call.reg(a2) + call.reg(v0));
     call.leave(v0, call.reg(v0) + call.reg(a0));
     // type: v0 ShellInfo 0x1a18c
-    call.leave(v1, as<ShellInfo>(call.reg(v0) - 0x1a18c)->carLocked[0]);
+    call.leave(v1, element<&ShellInfo::carLocked>(call.reg(v0)));
     call.leave64(ra, as<DbProcInteractiveFrame>(call.sp())->savedRa);
     if (call.reg64(v1) != 0)
         goto done;
@@ -694,7 +696,7 @@ check0x1edd:
     call.leave(v0, 0x180000);
     call.leave(a0, 0xffffffc0);
     call.leave(v1, call.reg(v1) + call.reg(v0));
-    as<TheGame>(call.reg(v1) - 0x180000)->skidMarksNode = call.reg(s0);
+    fieldAt<&TheGame::skidMarksNode>(call.reg(v1) + 0x3910) = call.reg(s0);
     call.leave(v0, as<hierhead>(call.reg(s0))->word);
 maskOpcode:
     call.leave64(v0, call.reg64(v0) & call.reg64(a0));

@@ -2,7 +2,7 @@
 frame tireInitJump__7Vehicleif VehicleTireInitJumpFrame 40
 30 uint32_t savedF20 (float)
 
-frame tireFixDrivableSlope__7VehicleP8_fvector VehicleTireFixDrivableSlopeFrame 30
+frame tireFixDrivableSlope__7VehicleP8_fvector VehicleTireFixDrivableSlopeFrame 30 anywhere
 20 uint32_t savedF20 (float)
 
 frame tirePlaneNormRotation__7VehicleP8_fvectorT1 VehicleTirePlaneNormRotationFrame 40
@@ -90,3 +90,6 @@ f0 uint64_t savedRa
 138 uint32_t savedF27 (float)
 140 uint32_t savedF28 (float)
 20 uint8_t[48] planeMatrixRows rows 1..3 of the plane matrix at sp+0x10 (mathfCopyMatrix from +0x190, refit by tireUpdateRotationFromPlane); row 1 handed to mathfRotationFromVector
+
+frame tireIsDrivableSlope__7VehicleP8_fvector VehicleTireIsDrivableSlopeFrame 50 anywhere
+8 uint32_t normalZ the normal copied to sp (mathfCopyVector), its z (float) (own frame: the tool missed open64(kFrame))

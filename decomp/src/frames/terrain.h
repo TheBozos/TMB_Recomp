@@ -26,11 +26,15 @@ namespace tmb::decomp::frames
     // terrainDrawCollisionLines__FP8_fvectorT0T0
     struct TerrainDrawCollisionLinesFrame
     {
-        uint8_t pad0[0x10];
+        uint32_t nearEndX;                       // +0x0 at + the random offset, the first line's end: x (float)
+        uint32_t nearEndY;                       // +0x4 the first line's end: y (float)
+        uint32_t nearEndZ;                       // +0x8 the first line's end: z (float)
+        uint8_t pad0[0x4];
         uint32_t oppositeEnd[4];                 // +0x10 at - the random offset, the second line's end (at + offset at sp)
         uint32_t offsetX;                        // +0x20 the random offset's x (float)
         uint32_t offsetY;                        // +0x24 the random offset's y (float)
-        uint8_t pad1[0x8];
+        uint32_t offsetZ;                        // +0x28 the random offset's z (float)
+        uint8_t pad1[0x4];
         union
         {
             struct
@@ -52,11 +56,15 @@ namespace tmb::decomp::frames
     // terrainDrawCollisionLines__FP8_fvectorfiT0T0
     struct TerrainDrawCollisionLines2Frame
     {
-        uint8_t pad0[0x10];
+        uint32_t nearEndX;                       // +0x0 at + the random offset, the first line's end: x (float)
+        uint32_t nearEndY;                       // +0x4 the first line's end: y (float)
+        uint32_t nearEndZ;                       // +0x8 the first line's end: z (float)
+        uint8_t pad0[0x4];
         uint32_t oppositeEnd[4];                 // +0x10 at - the random offset, the second line's end (at + offset at sp)
         uint32_t offsetX;                        // +0x20 the random offset's x (float)
         uint32_t offsetY;                        // +0x24 the random offset's y (float)
-        uint8_t pad1[0x8];
+        uint32_t offsetZ;                        // +0x28 the random offset's z (float)
+        uint8_t pad1[0x4];
         union
         {
             struct
@@ -78,9 +86,39 @@ namespace tmb::decomp::frames
     // terrainGetHAT__FP8_fvectorfP9_hdResultP14ColorUnionType
     struct TerrainGetHATFrame
     {
-        uint8_t pad0[0x90];
+        uint64_t upperXY;                        // +0x0 at's x, y: the segment's upper end (terrainGetMaterial's second point)
+        union
+        {
+            struct
+            {
+                uint64_t upperZW;                    // +0x8 at's z, w copied
+            };
+            struct
+            {
+                uint32_t upperZ;                     // +0x8 at.z + above + 10000 (float)
+            };
+        };
+        uint64_t lowerXY;                        // +0x10 at's x, y: the segment's lower end (its first point)
+        union
+        {
+            struct
+            {
+                uint64_t lowerZW;                    // +0x18 at's z, w copied
+            };
+            struct
+            {
+                uint32_t lowerZ;                     // +0x18 at.z - 10000 (float)
+            };
+        };
+        uint64_t hitPointXY;                     // +0x20 the bsp result (sp + 0x20): its point's x, y, copied to the result
+        uint64_t hitPointZW;                     // +0x28 the bsp result's point z, w
+        uint64_t hitNormalXY;                    // +0x30 the bsp result's normal x, y
+        uint64_t hitNormalZW;                    // +0x38 the bsp result's normal z, w
+        uint8_t pad0[0xe];
+        uint8_t hitKind;                         // +0x4e the bsp result's byte +0x2e, into the result's +0x33
+        uint8_t pad1[0x41];
         uint32_t savedF20;                       // +0x90 the caller's f20 (float)
-        uint8_t pad1[0xc];
+        uint8_t pad2[0xc];
     };
     // terrainUpdateLinearWave__Fi
     struct TerrainUpdateLinearWaveFrame
@@ -112,9 +150,12 @@ namespace tmb::decomp::frames
     // terrainGetNormal__FP8_fvector
     struct TerrainGetNormalFrame
     {
-        uint8_t pad0[0x10];
+        uint32_t columnCut0;                     // +0x0 Chaikin's cut of column -1 along y (float)
+        uint32_t columnCut1;                     // +0x4 column 0's cut (float)
+        uint32_t columnCut2;                     // +0x8 column 1's cut (float)
+        uint32_t columnCut3;                     // +0xc column 2's cut (float)
         uint64_t savedRa;                        // +0x10 the caller's ra
-        uint8_t pad1[0x8];
+        uint8_t pad0[0x8];
     };
     // terrainUpdateShockWave__Fi
     struct TerrainUpdateShockWaveFrame
@@ -781,6 +822,252 @@ namespace tmb::decomp::frames
         uint32_t savedF25;                       // +0x298 (float)
         uint8_t pad34[0x4];
     };
+    // terrainGetQuickHAT__FP8_fvector
+    struct TerrainGetQuickHATFrame
+    {
+        uint64_t upperXY;                        // +0x0 p's x, y: the segment's upper end (terrainGetMaterial's second point) (own frame: the tool missed open64(kFrame))
+        union
+        {
+            struct
+            {
+                uint64_t upperZW;                    // +0x8 p's z, w copied (own frame: the tool missed open64(kFrame))
+            };
+            struct
+            {
+                uint32_t upperZ;                     // +0x8 p.z + the constant at 0x4fa7f0 (float) (own frame: the tool missed open64(kFrame))
+            };
+        };
+        uint64_t lowerXY;                        // +0x10 p's x, y: the segment's lower end (its first point) (own frame: the tool missed open64(kFrame))
+        union
+        {
+            struct
+            {
+                uint64_t lowerZW;                    // +0x18 p's z, w copied (own frame: the tool missed open64(kFrame))
+            };
+            struct
+            {
+                uint32_t lowerZ;                     // +0x18 p.z + the constant at 0x4fa7f4 (float) (own frame: the tool missed open64(kFrame))
+            };
+        };
+        uint64_t hitPointXY;                     // +0x20 the bsp result (sp + 0x20): its point's x, y (own frame: the tool missed open64(kFrame))
+        uint64_t hitPointZW;                     // +0x28 the hit point's z, w (own frame: the tool missed open64(kFrame))
+        uint8_t pad0[0x18];
+        int16_t hitFlag;                         // +0x48 the bsp result's short at +0x28 (0: no hit) (own frame: the tool missed open64(kFrame))
+        uint8_t pad1[0x6];
+        uint64_t hitCopyXY;                      // +0x50 the hit point's x, y copied (unused after) (own frame: the tool missed open64(kFrame))
+        union
+        {
+            struct
+            {
+                uint64_t hitCopyZW;                  // +0x58 the hit point's z, w copied (own frame: the tool missed open64(kFrame))
+            };
+            struct
+            {
+                uint32_t hitCopyZ;                   // +0x58 the copied hit point's z, read for p.z less it (float) (own frame: the tool missed open64(kFrame))
+            };
+        };
+        uint8_t pad2[0x60];
+    };
+    // terrainModify__FP8_fvector
+    struct TerrainModifyFrame
+    {
+        uint32_t gridX;                          // +0x0 p in the grid space (mathfMulVec), moved by +0x4c: x (float)
+        uint32_t gridY;                          // +0x4 the grid-space y, moved by +0x5c (float)
+        uint32_t gridZ;                          // +0x8 the grid-space z, moved by +0x6c (float)
+        uint8_t pad0[0x24];
+    };
+    // terrainDrawGSLine__FP8_fvectorT0T0T0
+    struct TerrainDrawGSLineFrame
+    {
+        uint64_t gifTag;                         // +0x0 the GIF tag passed by value (0x2005400000008002)
+        uint64_t gifRegisters;                   // +0x8 the tag's register list (0x41)
+        uint8_t pad0[0x10];
+    };
+    // terrainDrawGridSpaceGSLine__FP8_fvectorT0T0T0P15_terraincontext
+    struct TerrainDrawGridSpaceGSLineFrame
+    {
+        uint32_t fromX;                          // +0x0 from in world space (mathfMulVec + the translation): x (float)
+        uint32_t fromY;                          // +0x4 from's world y (float)
+        uint32_t fromZ;                          // +0x8 from's world z (float)
+        uint8_t pad0[0x4];
+        uint32_t toX;                            // +0x10 to in world space: x (float)
+        uint32_t toY;                            // +0x14 to's world y (float)
+        uint32_t toZ;                            // +0x18 to's world z (float)
+        uint8_t pad1[0x64];
+    };
+    // terrainTakeHit__FP8_fvectoriPv
+    struct TerrainTakeHitFrame
+    {
+        uint32_t waveX;                          // +0x0 the point a wave starts from: x from the constants (float)
+        uint32_t waveY;                          // +0x4 the point's y from the constants (float)
+        uint32_t waveZ;                          // +0x8 the point's z, 310 (float)
+        uint8_t pad0[0x24];
+    };
+    // terrainDrawBox__FP8_fvectorT0T0
+    struct TerrainDrawBoxFrame
+    {
+        uint64_t corner0XY;                      // +0x0 corner 0 (low): low's x, y
+        uint64_t corner0ZW;                      // +0x8 corner 0: low's z, w
+        union
+        {
+            struct
+            {
+                uint64_t corner1XY;                  // +0x10 corner 1: low's x, y
+            };
+            struct
+            {
+                uint32_t corner1X;                   // +0x10 corner 1 (hx ly lz): high's x over low's (float)
+            };
+        };
+        uint64_t corner1ZW;                      // +0x18 corner 1: low's z, w
+        uint64_t corner2XY;                      // +0x20 corner 2 (hx hy lz): high's x, y
+        union
+        {
+            struct
+            {
+                uint64_t corner2ZW;                  // +0x28 corner 2: high's z, w
+            };
+            struct
+            {
+                uint32_t corner2Z;                   // +0x28 corner 2: low's z over high's (float)
+            };
+        };
+        union
+        {
+            struct
+            {
+                uint64_t corner3XY;                  // +0x30 corner 3 (lx hy lz): low's x, y
+            };
+            struct
+            {
+                uint8_t pad0[0x4];
+                uint32_t corner3Y;                   // +0x34 corner 3: high's y over low's (float)
+            };
+        };
+        uint64_t corner3ZW;                      // +0x38 corner 3: low's z, w
+        uint64_t corner4XY;                      // +0x40 corner 4 (lx ly hz): low's x, y
+        union
+        {
+            struct
+            {
+                uint64_t corner4ZW;                  // +0x48 corner 4: low's z, w
+            };
+            struct
+            {
+                uint32_t corner4Z;                   // +0x48 corner 4: high's z over low's (float)
+            };
+        };
+        union
+        {
+            struct
+            {
+                uint64_t corner5XY;                  // +0x50 corner 5 (hx ly hz): high's x, y
+            };
+            struct
+            {
+                uint8_t pad1[0x4];
+                uint32_t corner5Y;                   // +0x54 corner 5: low's y over high's (float)
+            };
+        };
+        uint64_t corner5ZW;                      // +0x58 corner 5: high's z, w
+        uint64_t corner6XY;                      // +0x60 corner 6 (high): high's x, y
+        uint64_t corner6ZW;                      // +0x68 corner 6: high's z, w
+        union
+        {
+            struct
+            {
+                uint64_t corner7XY;                  // +0x70 corner 7: high's x, y
+            };
+            struct
+            {
+                uint32_t corner7X;                   // +0x70 corner 7 (lx hy hz): low's x over high's (float)
+            };
+        };
+        uint64_t corner7ZW;                      // +0x78 corner 7: high's z, w
+        uint8_t pad2[0x70];
+    };
+    // terrainLineSegIntersect2__FP8_fvectorT0T0T0PfT4i
+    struct TerrainLineSegIntersect2Frame
+    {
+        uint32_t aX;                             // +0x0 A = p2 - p1: x (float)
+        uint32_t aY;                             // +0x4 A's y (float)
+        uint8_t pad0[0x8];
+        uint32_t bX;                             // +0x10 B = p3 - p4: x (float)
+        uint32_t bY;                             // +0x14 B's y (float)
+        uint8_t pad1[0x8];
+        uint32_t cX;                             // +0x20 C = p1 - p3: x (float)
+        uint32_t cY;                             // +0x24 C's y (float)
+        uint8_t pad2[0x8];
+    };
+    // terrainGetHATsmoothChaikin__Fv
+    struct TerrainGetHATsmoothChaikinFrame
+    {
+        uint32_t rowCut0;                        // +0x0 Chaikin's cut of the first row along x (float)
+        uint32_t rowCut1;                        // +0x4 the second row's cut (float)
+        uint32_t rowCut2;                        // +0x8 the third row's cut (float)
+        uint32_t rowCut3;                        // +0xc the fourth row's cut (float)
+    };
+    // terrainCollision__FP8_fvectorT0P9_hdResult
+    struct TerrainCollisionFrame
+    {
+        uint8_t pad0[0x20];
+        uint32_t boxMinX;                        // +0x20 the node's box copied: min x (float)
+        uint32_t boxMinY;                        // +0x24 the box's min y (float)
+        uint32_t boxMinZ;                        // +0x28 the box's min z (float)
+        uint8_t pad1[0x4];
+        uint32_t boxMaxX;                        // +0x30 the box's max x (float)
+        uint32_t boxMaxY;                        // +0x34 the box's max y (float)
+        uint32_t boxMaxZ;                        // +0x38 the box's max z (float)
+        uint8_t pad2[0xa4];
+    };
+    // terrainGetHAT2__FP8_fvectorfP9_hdResultP14ColorUnionType
+    struct TerrainGetHAT2Frame
+    {
+        uint64_t lowerXY;                        // +0x0 at's x, y: the segment's lower end
+        union
+        {
+            struct
+            {
+                uint64_t lowerZW;                    // +0x8 at's z, w copied
+            };
+            struct
+            {
+                uint32_t lowerZ;                     // +0x8 at.z - 10000 (float)
+            };
+        };
+        uint64_t upperXY;                        // +0x10 at's x, y: the segment's upper end
+        union
+        {
+            struct
+            {
+                uint64_t upperZW;                    // +0x18 at's z, w copied
+            };
+            struct
+            {
+                uint32_t upperZ;                     // +0x18 at.z + 10000 (float)
+            };
+        };
+        uint32_t gridLowerX;                     // +0x20 the lower end in grid space (0x1da1e8, + the context's +0x4c): x (float)
+        uint32_t gridLowerY;                     // +0x24 the lower end's grid y (+0x5c) (float)
+        uint32_t gridLowerZ;                     // +0x28 the lower end's grid z (+0x6c) (float)
+        uint8_t pad0[0x4];
+        uint32_t gridUpperX;                     // +0x30 the upper end in grid space: x (float)
+        uint32_t gridUpperY;                     // +0x34 the upper end's grid y (float)
+        uint32_t gridUpperZ;                     // +0x38 the upper end's grid z (float)
+        uint8_t pad1[0x94];
+    };
+    // terrainDrawGridSpace
+    struct TerrainDrawGridSpaceFrame
+    {
+        uint32_t firstX;                         // +0x0 the first point, out of mathfMulVec, + the context's +0xc: x (float)
+        uint32_t firstY;                         // +0x4 the first point's y, + the context's +0x1c (float)
+        uint32_t firstZ;                         // +0x8 the first point's z, + the context's +0x2c (float)
+        uint8_t pad0[0x4];
+        uint32_t secondX;                        // +0x10 the second point (s2 = sp + 0x10), out of mathfMulVec, + the context's +0xc: x (float)
+        uint32_t secondY;                        // +0x14 the second point's y, + the context's +0x1c (float)
+        uint32_t secondZ;                        // +0x18 the second point's z, + the context's +0x2c (float)
+        uint8_t pad1[0x54];
+    };
 #pragma pack(pop)
     static_assert(sizeof(TerrainDrawLineFrame) == 0x20);
     static_assert(offsetof(TerrainDrawLineFrame, gifTag) == 0x0);
@@ -789,22 +1076,41 @@ namespace tmb::decomp::frames
     static_assert(offsetof(TerrainDrawNormalFrame, normalEnd) == 0x10);
     static_assert(offsetof(TerrainDrawNormalFrame, savedF20) == 0x60);
     static_assert(sizeof(TerrainDrawCollisionLinesFrame) == 0xb0);
+    static_assert(offsetof(TerrainDrawCollisionLinesFrame, nearEndX) == 0x0);
+    static_assert(offsetof(TerrainDrawCollisionLinesFrame, nearEndY) == 0x4);
+    static_assert(offsetof(TerrainDrawCollisionLinesFrame, nearEndZ) == 0x8);
     static_assert(offsetof(TerrainDrawCollisionLinesFrame, oppositeEnd) == 0x10);
     static_assert(offsetof(TerrainDrawCollisionLinesFrame, offsetX) == 0x20);
     static_assert(offsetof(TerrainDrawCollisionLinesFrame, offsetY) == 0x24);
+    static_assert(offsetof(TerrainDrawCollisionLinesFrame, offsetZ) == 0x28);
     static_assert(offsetof(TerrainDrawCollisionLinesFrame, endColour) == 0x30);
     static_assert(offsetof(TerrainDrawCollisionLinesFrame, endColourAlpha) == 0x3c);
     static_assert(offsetof(TerrainDrawCollisionLinesFrame, savedRa) == 0x90);
     static_assert(offsetof(TerrainDrawCollisionLinesFrame, savedF20) == 0xa0);
     static_assert(sizeof(TerrainDrawCollisionLines2Frame) == 0xc0);
+    static_assert(offsetof(TerrainDrawCollisionLines2Frame, nearEndX) == 0x0);
+    static_assert(offsetof(TerrainDrawCollisionLines2Frame, nearEndY) == 0x4);
+    static_assert(offsetof(TerrainDrawCollisionLines2Frame, nearEndZ) == 0x8);
     static_assert(offsetof(TerrainDrawCollisionLines2Frame, oppositeEnd) == 0x10);
     static_assert(offsetof(TerrainDrawCollisionLines2Frame, offsetX) == 0x20);
     static_assert(offsetof(TerrainDrawCollisionLines2Frame, offsetY) == 0x24);
+    static_assert(offsetof(TerrainDrawCollisionLines2Frame, offsetZ) == 0x28);
     static_assert(offsetof(TerrainDrawCollisionLines2Frame, endColour) == 0x30);
     static_assert(offsetof(TerrainDrawCollisionLines2Frame, endColourAlpha) == 0x3c);
     static_assert(offsetof(TerrainDrawCollisionLines2Frame, savedF20) == 0xb0);
     static_assert(offsetof(TerrainDrawCollisionLines2Frame, savedF21) == 0xb8);
     static_assert(sizeof(TerrainGetHATFrame) == 0xa0);
+    static_assert(offsetof(TerrainGetHATFrame, upperXY) == 0x0);
+    static_assert(offsetof(TerrainGetHATFrame, upperZW) == 0x8);
+    static_assert(offsetof(TerrainGetHATFrame, upperZ) == 0x8);
+    static_assert(offsetof(TerrainGetHATFrame, lowerXY) == 0x10);
+    static_assert(offsetof(TerrainGetHATFrame, lowerZW) == 0x18);
+    static_assert(offsetof(TerrainGetHATFrame, lowerZ) == 0x18);
+    static_assert(offsetof(TerrainGetHATFrame, hitPointXY) == 0x20);
+    static_assert(offsetof(TerrainGetHATFrame, hitPointZW) == 0x28);
+    static_assert(offsetof(TerrainGetHATFrame, hitNormalXY) == 0x30);
+    static_assert(offsetof(TerrainGetHATFrame, hitNormalZW) == 0x38);
+    static_assert(offsetof(TerrainGetHATFrame, hitKind) == 0x4e);
     static_assert(offsetof(TerrainGetHATFrame, savedF20) == 0x90);
     static_assert(sizeof(TerrainUpdateLinearWaveFrame) == 0xb0);
     static_assert(offsetof(TerrainUpdateLinearWaveFrame, savedF20) == 0xa0);
@@ -816,6 +1122,10 @@ namespace tmb::decomp::frames
     static_assert(offsetof(TerrainUpdateLinearAdaptiveWaveFrame, savedF20) == 0x90);
     static_assert(offsetof(TerrainUpdateLinearAdaptiveWaveFrame, savedF21) == 0x98);
     static_assert(sizeof(TerrainGetNormalFrame) == 0x20);
+    static_assert(offsetof(TerrainGetNormalFrame, columnCut0) == 0x0);
+    static_assert(offsetof(TerrainGetNormalFrame, columnCut1) == 0x4);
+    static_assert(offsetof(TerrainGetNormalFrame, columnCut2) == 0x8);
+    static_assert(offsetof(TerrainGetNormalFrame, columnCut3) == 0xc);
     static_assert(offsetof(TerrainGetNormalFrame, savedRa) == 0x10);
     static_assert(sizeof(TerrainUpdateShockWaveFrame) == 0xd0);
     static_assert(offsetof(TerrainUpdateShockWaveFrame, deltaX) == 0x0);
@@ -1147,4 +1457,97 @@ namespace tmb::decomp::frames
     static_assert(offsetof(TerrainGetLOSFrame, savedF23) == 0x288);
     static_assert(offsetof(TerrainGetLOSFrame, savedF24) == 0x290);
     static_assert(offsetof(TerrainGetLOSFrame, savedF25) == 0x298);
+    static_assert(sizeof(TerrainGetQuickHATFrame) == 0xc0);
+    static_assert(offsetof(TerrainGetQuickHATFrame, upperXY) == 0x0);
+    static_assert(offsetof(TerrainGetQuickHATFrame, upperZW) == 0x8);
+    static_assert(offsetof(TerrainGetQuickHATFrame, upperZ) == 0x8);
+    static_assert(offsetof(TerrainGetQuickHATFrame, lowerXY) == 0x10);
+    static_assert(offsetof(TerrainGetQuickHATFrame, lowerZW) == 0x18);
+    static_assert(offsetof(TerrainGetQuickHATFrame, lowerZ) == 0x18);
+    static_assert(offsetof(TerrainGetQuickHATFrame, hitPointXY) == 0x20);
+    static_assert(offsetof(TerrainGetQuickHATFrame, hitPointZW) == 0x28);
+    static_assert(offsetof(TerrainGetQuickHATFrame, hitFlag) == 0x48);
+    static_assert(offsetof(TerrainGetQuickHATFrame, hitCopyXY) == 0x50);
+    static_assert(offsetof(TerrainGetQuickHATFrame, hitCopyZW) == 0x58);
+    static_assert(offsetof(TerrainGetQuickHATFrame, hitCopyZ) == 0x58);
+    static_assert(sizeof(TerrainModifyFrame) == 0x30);
+    static_assert(offsetof(TerrainModifyFrame, gridX) == 0x0);
+    static_assert(offsetof(TerrainModifyFrame, gridY) == 0x4);
+    static_assert(offsetof(TerrainModifyFrame, gridZ) == 0x8);
+    static_assert(sizeof(TerrainDrawGSLineFrame) == 0x20);
+    static_assert(offsetof(TerrainDrawGSLineFrame, gifTag) == 0x0);
+    static_assert(offsetof(TerrainDrawGSLineFrame, gifRegisters) == 0x8);
+    static_assert(sizeof(TerrainDrawGridSpaceGSLineFrame) == 0x80);
+    static_assert(offsetof(TerrainDrawGridSpaceGSLineFrame, fromX) == 0x0);
+    static_assert(offsetof(TerrainDrawGridSpaceGSLineFrame, fromY) == 0x4);
+    static_assert(offsetof(TerrainDrawGridSpaceGSLineFrame, fromZ) == 0x8);
+    static_assert(offsetof(TerrainDrawGridSpaceGSLineFrame, toX) == 0x10);
+    static_assert(offsetof(TerrainDrawGridSpaceGSLineFrame, toY) == 0x14);
+    static_assert(offsetof(TerrainDrawGridSpaceGSLineFrame, toZ) == 0x18);
+    static_assert(sizeof(TerrainTakeHitFrame) == 0x30);
+    static_assert(offsetof(TerrainTakeHitFrame, waveX) == 0x0);
+    static_assert(offsetof(TerrainTakeHitFrame, waveY) == 0x4);
+    static_assert(offsetof(TerrainTakeHitFrame, waveZ) == 0x8);
+    static_assert(sizeof(TerrainDrawBoxFrame) == 0xf0);
+    static_assert(offsetof(TerrainDrawBoxFrame, corner0XY) == 0x0);
+    static_assert(offsetof(TerrainDrawBoxFrame, corner0ZW) == 0x8);
+    static_assert(offsetof(TerrainDrawBoxFrame, corner1XY) == 0x10);
+    static_assert(offsetof(TerrainDrawBoxFrame, corner1X) == 0x10);
+    static_assert(offsetof(TerrainDrawBoxFrame, corner1ZW) == 0x18);
+    static_assert(offsetof(TerrainDrawBoxFrame, corner2XY) == 0x20);
+    static_assert(offsetof(TerrainDrawBoxFrame, corner2ZW) == 0x28);
+    static_assert(offsetof(TerrainDrawBoxFrame, corner2Z) == 0x28);
+    static_assert(offsetof(TerrainDrawBoxFrame, corner3XY) == 0x30);
+    static_assert(offsetof(TerrainDrawBoxFrame, corner3Y) == 0x34);
+    static_assert(offsetof(TerrainDrawBoxFrame, corner3ZW) == 0x38);
+    static_assert(offsetof(TerrainDrawBoxFrame, corner4XY) == 0x40);
+    static_assert(offsetof(TerrainDrawBoxFrame, corner4ZW) == 0x48);
+    static_assert(offsetof(TerrainDrawBoxFrame, corner4Z) == 0x48);
+    static_assert(offsetof(TerrainDrawBoxFrame, corner5XY) == 0x50);
+    static_assert(offsetof(TerrainDrawBoxFrame, corner5Y) == 0x54);
+    static_assert(offsetof(TerrainDrawBoxFrame, corner5ZW) == 0x58);
+    static_assert(offsetof(TerrainDrawBoxFrame, corner6XY) == 0x60);
+    static_assert(offsetof(TerrainDrawBoxFrame, corner6ZW) == 0x68);
+    static_assert(offsetof(TerrainDrawBoxFrame, corner7XY) == 0x70);
+    static_assert(offsetof(TerrainDrawBoxFrame, corner7X) == 0x70);
+    static_assert(offsetof(TerrainDrawBoxFrame, corner7ZW) == 0x78);
+    static_assert(sizeof(TerrainLineSegIntersect2Frame) == 0x30);
+    static_assert(offsetof(TerrainLineSegIntersect2Frame, aX) == 0x0);
+    static_assert(offsetof(TerrainLineSegIntersect2Frame, aY) == 0x4);
+    static_assert(offsetof(TerrainLineSegIntersect2Frame, bX) == 0x10);
+    static_assert(offsetof(TerrainLineSegIntersect2Frame, bY) == 0x14);
+    static_assert(offsetof(TerrainLineSegIntersect2Frame, cX) == 0x20);
+    static_assert(offsetof(TerrainLineSegIntersect2Frame, cY) == 0x24);
+    static_assert(sizeof(TerrainGetHATsmoothChaikinFrame) == 0x10);
+    static_assert(offsetof(TerrainGetHATsmoothChaikinFrame, rowCut0) == 0x0);
+    static_assert(offsetof(TerrainGetHATsmoothChaikinFrame, rowCut1) == 0x4);
+    static_assert(offsetof(TerrainGetHATsmoothChaikinFrame, rowCut2) == 0x8);
+    static_assert(offsetof(TerrainGetHATsmoothChaikinFrame, rowCut3) == 0xc);
+    static_assert(sizeof(TerrainCollisionFrame) == 0xe0);
+    static_assert(offsetof(TerrainCollisionFrame, boxMinX) == 0x20);
+    static_assert(offsetof(TerrainCollisionFrame, boxMinY) == 0x24);
+    static_assert(offsetof(TerrainCollisionFrame, boxMinZ) == 0x28);
+    static_assert(offsetof(TerrainCollisionFrame, boxMaxX) == 0x30);
+    static_assert(offsetof(TerrainCollisionFrame, boxMaxY) == 0x34);
+    static_assert(offsetof(TerrainCollisionFrame, boxMaxZ) == 0x38);
+    static_assert(sizeof(TerrainGetHAT2Frame) == 0xd0);
+    static_assert(offsetof(TerrainGetHAT2Frame, lowerXY) == 0x0);
+    static_assert(offsetof(TerrainGetHAT2Frame, lowerZW) == 0x8);
+    static_assert(offsetof(TerrainGetHAT2Frame, lowerZ) == 0x8);
+    static_assert(offsetof(TerrainGetHAT2Frame, upperXY) == 0x10);
+    static_assert(offsetof(TerrainGetHAT2Frame, upperZW) == 0x18);
+    static_assert(offsetof(TerrainGetHAT2Frame, upperZ) == 0x18);
+    static_assert(offsetof(TerrainGetHAT2Frame, gridLowerX) == 0x20);
+    static_assert(offsetof(TerrainGetHAT2Frame, gridLowerY) == 0x24);
+    static_assert(offsetof(TerrainGetHAT2Frame, gridLowerZ) == 0x28);
+    static_assert(offsetof(TerrainGetHAT2Frame, gridUpperX) == 0x30);
+    static_assert(offsetof(TerrainGetHAT2Frame, gridUpperY) == 0x34);
+    static_assert(offsetof(TerrainGetHAT2Frame, gridUpperZ) == 0x38);
+    static_assert(sizeof(TerrainDrawGridSpaceFrame) == 0x70);
+    static_assert(offsetof(TerrainDrawGridSpaceFrame, firstX) == 0x0);
+    static_assert(offsetof(TerrainDrawGridSpaceFrame, firstY) == 0x4);
+    static_assert(offsetof(TerrainDrawGridSpaceFrame, firstZ) == 0x8);
+    static_assert(offsetof(TerrainDrawGridSpaceFrame, secondX) == 0x10);
+    static_assert(offsetof(TerrainDrawGridSpaceFrame, secondY) == 0x14);
+    static_assert(offsetof(TerrainDrawGridSpaceFrame, secondZ) == 0x18);
 }

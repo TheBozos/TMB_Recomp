@@ -127,6 +127,66 @@ namespace tmb::decomp::frames
         uint32_t savedF26;                       // +0x80
         uint8_t pad11[0xc];
     };
+    // configPyramid__11RigidDebrisfff
+    struct RigidDebrisConfigPyramidFrame
+    {
+        uint8_t pad0[0x40];
+        uint32_t savedF20;                       // +0x40 callee-saved f20 (float)
+        uint8_t pad1[0x4];
+        uint32_t savedF21;                       // +0x48 callee-saved f21 (float)
+        uint8_t pad2[0x4];
+        uint32_t savedF22;                       // +0x50 callee-saved f22 (float)
+        uint8_t pad3[0x4];
+        uint32_t savedF23;                       // +0x58 callee-saved f23 (float)
+        uint8_t pad4[0x4];
+    };
+    // configPole__11RigidDebrisffff
+    struct RigidDebrisConfigPoleFrame
+    {
+        uint8_t pad0[0x50];
+        uint32_t savedF20;                       // +0x50 callee-saved f20 (float)
+        uint8_t pad1[0x4];
+        uint32_t savedF21;                       // +0x58 callee-saved f21 (float)
+        uint8_t pad2[0x4];
+        uint32_t savedF22;                       // +0x60 callee-saved f22 (float)
+        uint8_t pad3[0x4];
+        uint32_t savedF23;                       // +0x68 callee-saved f23 (float)
+        uint8_t pad4[0x4];
+    };
+    // configBox__11RigidDebrisfffffff
+    struct RigidDebrisConfigBoxFrame
+    {
+        uint8_t pad0[0x40];
+        uint32_t savedF20;                       // +0x40 callee-saved f20 (float)
+        uint8_t pad1[0x4];
+        uint32_t savedF21;                       // +0x48 callee-saved f21 (float)
+        uint8_t pad2[0x4];
+        uint32_t savedF22;                       // +0x50 callee-saved f22 (float)
+        uint8_t pad3[0x4];
+        uint32_t savedF23;                       // +0x58 callee-saved f23 (float)
+        uint8_t pad4[0x4];
+        uint32_t savedF24;                       // +0x60 callee-saved f24 (float)
+        uint8_t pad5[0x4];
+        uint32_t savedF25;                       // +0x68 callee-saved f25 (float)
+        uint8_t pad6[0x4];
+    };
+    // configTent__11RigidDebrisfffif
+    struct RigidDebrisConfigTentFrame
+    {
+        uint8_t pad0[0x60];
+        uint32_t savedF20;                       // +0x60 callee-saved f20 (float)
+        uint8_t pad1[0x4];
+        uint32_t savedF21;                       // +0x68 callee-saved f21 (float)
+        uint8_t pad2[0x4];
+        uint32_t savedF22;                       // +0x70 callee-saved f22 (float)
+        uint8_t pad3[0x4];
+        uint32_t savedF23;                       // +0x78 callee-saved f23 (float)
+        uint8_t pad4[0x4];
+        uint32_t savedF24;                       // +0x80 callee-saved f24 (float)
+        uint8_t pad5[0x4];
+        uint32_t savedF25;                       // +0x88 callee-saved f25 (float)
+        uint8_t pad6[0x4];
+    };
 #pragma pack(pop)
     static_assert(sizeof(RigidDebrisSphereCollisFrame) == 0x30);
     static_assert(offsetof(RigidDebrisSphereCollisFrame, savedF20) == 0x20);
@@ -178,4 +238,28 @@ namespace tmb::decomp::frames
     static_assert(offsetof(RigidDebrisConfigCylinderFrame, savedF24) == 0x70);
     static_assert(offsetof(RigidDebrisConfigCylinderFrame, savedF25) == 0x78);
     static_assert(offsetof(RigidDebrisConfigCylinderFrame, savedF26) == 0x80);
+    static_assert(sizeof(RigidDebrisConfigPyramidFrame) == 0x60);
+    static_assert(offsetof(RigidDebrisConfigPyramidFrame, savedF20) == 0x40);
+    static_assert(offsetof(RigidDebrisConfigPyramidFrame, savedF21) == 0x48);
+    static_assert(offsetof(RigidDebrisConfigPyramidFrame, savedF22) == 0x50);
+    static_assert(offsetof(RigidDebrisConfigPyramidFrame, savedF23) == 0x58);
+    static_assert(sizeof(RigidDebrisConfigPoleFrame) == 0x70);
+    static_assert(offsetof(RigidDebrisConfigPoleFrame, savedF20) == 0x50);
+    static_assert(offsetof(RigidDebrisConfigPoleFrame, savedF21) == 0x58);
+    static_assert(offsetof(RigidDebrisConfigPoleFrame, savedF22) == 0x60);
+    static_assert(offsetof(RigidDebrisConfigPoleFrame, savedF23) == 0x68);
+    static_assert(sizeof(RigidDebrisConfigBoxFrame) == 0x70);
+    static_assert(offsetof(RigidDebrisConfigBoxFrame, savedF20) == 0x40);
+    static_assert(offsetof(RigidDebrisConfigBoxFrame, savedF21) == 0x48);
+    static_assert(offsetof(RigidDebrisConfigBoxFrame, savedF22) == 0x50);
+    static_assert(offsetof(RigidDebrisConfigBoxFrame, savedF23) == 0x58);
+    static_assert(offsetof(RigidDebrisConfigBoxFrame, savedF24) == 0x60);
+    static_assert(offsetof(RigidDebrisConfigBoxFrame, savedF25) == 0x68);
+    static_assert(sizeof(RigidDebrisConfigTentFrame) == 0x90);
+    static_assert(offsetof(RigidDebrisConfigTentFrame, savedF20) == 0x60);
+    static_assert(offsetof(RigidDebrisConfigTentFrame, savedF21) == 0x68);
+    static_assert(offsetof(RigidDebrisConfigTentFrame, savedF22) == 0x70);
+    static_assert(offsetof(RigidDebrisConfigTentFrame, savedF23) == 0x78);
+    static_assert(offsetof(RigidDebrisConfigTentFrame, savedF24) == 0x80);
+    static_assert(offsetof(RigidDebrisConfigTentFrame, savedF25) == 0x88);
 }

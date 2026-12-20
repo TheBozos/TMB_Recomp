@@ -156,3 +156,8 @@ f0 uint64_t savedRa
 28 uint8_t[8] viewEntryHigh viewEntry's second doubleword (sdr half)
 2f uint8_t[1] viewEntryByte15 viewEntry's byte 15 (the sdl half of its second doubleword)
 40 uint32_t height the view's height (viewGetWH, s1)
+
+frame draf_shelloverlaysTexts Draf_shelloverlaysTextsFrame 0 via sp
+0 uint64_t textsHead the string table's first 8 bytes (its first two char pointers), copied to the caller's sp
+8 uint32_t textsThird a 12-byte table's third char pointer
+8 uint64_t textsNext a 16-byte table's second doubleword (its third and fourth char pointers)

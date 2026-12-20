@@ -29,6 +29,8 @@ using tmb::decomp::records::TheGame;
 
 namespace sym = tmb::decomp::symbols;
 using tmb::decomp::Call;
+using tmb::decomp::element;
+using tmb::decomp::fieldAt;
 using namespace tmb::decomp::frames;
 using tmb::decomp::records::Debris;
 using tmb::decomp::records::FVector;
@@ -237,6 +239,7 @@ piece:
         // type: a2 Debris 0xa20
         // type: a1 Debris 0x920
         const uint32_t cs = as<Debris>(call.reg(a1) - 0x920)->pieces[0];
+        // type: cs HierCsPool
         call.leave(v1, cs);
         as<Debris>(call.reg(a2) - 0xa20)->fx[0] = call.reg(t1);
         call.write<uint32_t>(words + 0x120, 0);
@@ -246,7 +249,7 @@ piece:
         call.write<uint32_t>(words + 0x524, 0);
         call.write<uint32_t>(words + 0x528, 0);
         if (cs != 0)
-            call.write<uint8_t>(cs + 0xc, 0);
+            as<HierCsPool>(cs)->drawMe = 0;
         call.leave(a1, call.reg(a1) + 4);
         call.leave(v0, words + 0x10);
         call.leave(a3, call.reg(a3) - 1);
@@ -299,7 +302,7 @@ TMB_ROUTINE(0x1203f0, "Update__11DebrisStuff", calls, none)
         call.leave(at, k15);
         f[21] = k15;
         f[20] = f[0];
-        call.leave(v0, as<TheGame>(call.reg(s0) - 0x1ae670)->debris0Active);
+        call.leave(v0, fieldAt<&TheGame::debris0Active>(call.reg(s0)));
         break;
     case kRecord:
         break;
@@ -316,7 +319,7 @@ record:
     }
     bozo::fcompare(call.ctx, bozo::ps2f::lt(f[21], f[20]));
     if (bozo::fcond(call.ctx))
-        as<TheGame>(call.reg(s0) - 0x1af190)->debris1GroundMode = call.reg(s2);
+        fieldAt<&TheGame::debris1GroundMode>(call.reg(s0) + 0x8) = call.reg(s2);
     call.move(a0, s0);
     if (call.callGuest(8, kDebrisUpdate, kUpdated))
         return;
@@ -893,7 +896,7 @@ TMB_ROUTINE(0x120480, "BlowDebris__11DebrisStuffP9_hierheadP8_fvectorT2fT2ffif",
     call.leave64(ra, as<DebrisStuffBlowDebrisFrame>(call.sp())->savedRa);
     if (call.reg64(v0) == call.reg64(v1))
         goto done;
-    call.leave(v0, as<TheGame>(call.reg(s7) - 0x1ae670)->debris0Active);
+    call.leave(v0, fieldAt<&TheGame::debris0Active>(call.reg(s7)));
     as<DebrisStuffBlowDebrisFrame>(call.sp())->debrisIndex = 0;
     if (call.reg64(v0) == 0)
         goto firstFree;
@@ -909,7 +912,7 @@ findFree:
     call.leave(v0, 0xb20);
     call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(v1), call.reg(v0)));
     call.leave(v0, call.reg(v1) + call.reg(s7));
-    call.leave(v1, as<TheGame>(call.reg(v0) - 0x1af190)->debris1Active);
+    call.leave(v1, fieldAt<&TheGame::debris1Active>(call.reg(v0)));
     {
         const bool c = call.reg64(v1) != 0;
         call.leave(v1, as<DebrisStuffBlowDebrisFrame>(call.sp())->debrisIndex);
@@ -1101,17 +1104,17 @@ afterTransform1:
     call.leave(a1, as<DebrisStuffBlowDebrisFrame>(call.sp())->pos);
     call.move(a0, sp);
     f[0] = as<DebrisStuffBlowDebrisFrame>(call.sp())->vectorX;
-    f[1] = as<GameData>(call.reg(a1) - 0x1f6e60)->shellDestructibles[1288];
+    f[1] = element<&GameData::shellDestructibles>(call.reg(a1));
     call.leave(v0, as<Debris>(call.reg(s0) - 0x920)->pieces[0]);
     call.move(a1, s5);
     f[1] = bozo::fadd(ctx, f[1], f[0]);
     as<HierCsPool>(call.reg(v0))->positionX = f[1];
     call.leave(v1, as<DebrisStuffBlowDebrisFrame>(call.sp())->pos);
     f[1] = as<DebrisStuffBlowDebrisFrame>(call.sp())->vectorY;
-    f[0] = as<GameData>(call.reg(v1) - 0x1f6e60)->shellDestructibles[1289];
+    f[0] = element<&GameData::shellDestructibles>(call.reg(v1) + 0x4);
     f[0] = bozo::fadd(ctx, f[0], f[1]);
     as<HierCsPool>(call.reg(v0))->positionY = f[0];
-    f[1] = as<GameData>(call.reg(v1) - 0x1f6e60)->shellDestructibles[1290];
+    f[1] = element<&GameData::shellDestructibles>(call.reg(v1) + 0x8);
     f[0] = as<DebrisStuffBlowDebrisFrame>(call.sp())->vectorZ;
     f[1] = bozo::fadd(ctx, f[1], f[0]);
     as<HierCsPool>(call.reg(v0))->positionZ = f[1];

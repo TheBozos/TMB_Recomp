@@ -17,7 +17,10 @@ namespace tmb::decomp::frames
     // tankerTakeHit__7Vehiclei
     struct VehicleTankerTakeHitFrame
     {
-        uint8_t pad0[0x60];
+        uint32_t targetX;                        // +0x0 the target's position x (float), the hit info's point (+0)
+        uint32_t targetY;                        // +0x4 the target's y (float)
+        uint32_t targetZ;                        // +0x8 the target's z less 50 (float); mathfSubVector's second operand
+        uint8_t pad0[0x54];
         uint32_t savedF20;                       // +0x60 the caller's f20 (float)
         uint8_t pad1[0xc];
     };
@@ -589,10 +592,27 @@ namespace tmb::decomp::frames
         uint32_t savedF20;                       // +0x180 the caller's f20 (float)
         uint8_t pad17[0xc];
     };
+    // vehicleCheckSpawnedCar__7Vehicle
+    struct VehicleVehicleCheckSpawnedCarFrame
+    {
+        uint8_t pad0[0x8];
+        uint32_t positionZ;                      // +0x8 the copied vehicle position's z (float), raised by bottomZ (+0x394) before mathfDist2
+        uint8_t pad1[0x34];
+    };
+    // vehicleBlowUpCar__7Vehicle
+    struct VehicleVehicleBlowUpCarFrame
+    {
+        uint8_t pad0[0x50];
+        uint64_t savedRa;                        // +0x50 callee-saved ra, reloaded early by the savedRa lambda
+        uint8_t pad1[0x8];
+    };
 #pragma pack(pop)
     static_assert(sizeof(VehicleVehicleSetCsKlodFrame) == 0x30);
     static_assert(offsetof(VehicleVehicleSetCsKlodFrame, savedF20) == 0x20);
     static_assert(sizeof(VehicleTankerTakeHitFrame) == 0x70);
+    static_assert(offsetof(VehicleTankerTakeHitFrame, targetX) == 0x0);
+    static_assert(offsetof(VehicleTankerTakeHitFrame, targetY) == 0x4);
+    static_assert(offsetof(VehicleTankerTakeHitFrame, targetZ) == 0x8);
     static_assert(offsetof(VehicleTankerTakeHitFrame, savedF20) == 0x60);
     static_assert(sizeof(VehicleVehicleUpdateTurbosFrame) == 0xb0);
     static_assert(offsetof(VehicleVehicleUpdateTurbosFrame, positionPtr) == 0x0);
@@ -856,4 +876,8 @@ namespace tmb::decomp::frames
     static_assert(offsetof(VehicleVehicleUpdatePositionFrame, savedFp) == 0x160);
     static_assert(offsetof(VehicleVehicleUpdatePositionFrame, savedRa) == 0x170);
     static_assert(offsetof(VehicleVehicleUpdatePositionFrame, savedF20) == 0x180);
+    static_assert(sizeof(VehicleVehicleCheckSpawnedCarFrame) == 0x40);
+    static_assert(offsetof(VehicleVehicleCheckSpawnedCarFrame, positionZ) == 0x8);
+    static_assert(sizeof(VehicleVehicleBlowUpCarFrame) == 0x60);
+    static_assert(offsetof(VehicleVehicleBlowUpCarFrame, savedRa) == 0x50);
 }

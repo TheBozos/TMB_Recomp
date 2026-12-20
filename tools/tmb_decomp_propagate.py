@@ -27,7 +27,7 @@ READERS = {'reg', 'reg64', 'read', 'write', 'checkpoint', 'callGuest', 'jumpGues
            'farg', 'fargBits', 'gpRelative', 'readVf', 'ret', 'retFloat', 'retBits', 'returnTo', 'jumpOriginal'}
 WRITE = re.compile(r'\bcall\.(\w+)\((%s)\b' % '|'.join(REGS))
 WRITE2 = re.compile(r'(?:ctx->r\[|lifted::\w+\(call, )(%s)\b' % '|'.join(REGS))
-COPY = re.compile(r'call\.(move|leave)\((\w+), (?:call\.reg\()?(\w+)\)?(?:\s*([-+])\s*0x([0-9a-f]+))?\);')
+COPY = re.compile(r'call\.(move|leave)\((\w+), (?:call\.reg\()?(\w+)\)?(?:\s*([-+])\s*(0x[0-9a-f]+|\d+)u?)?\);')
 FACT = re.compile(r'as<(\w+)>\(call\.reg\((\w+)\)(?:\s*([-+])\s*0x([0-9a-f]+))?\)')
 ACCESS = re.compile(r'(?:call\.(read|write)|\b(ld|st))<(\w+)>\s*(?=\()')
 
@@ -256,6 +256,209 @@ def writes(line):
         out |= CALLER_SAVED
     return out
 
+SYMS = {}  # sym::name -> address (decomp/src/symbols.h)
+for _m in re.finditer(r'constexpr Symbol (\w+)\{(0x[0-9a-f]+), (\d+)\}',
+                      open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'decomp', 'src', 'symbols.h'),
+                           encoding='utf-8').read()):
+    SYMS[_m[1]] = int(_m[2], 16)
+DECL = re.compile(r'^\s*(?:const\s+)?(?:uint32_t|int32_t|auto)\s+(\w+)\s*=\s*(.+);\s*(?://.*)?$')
+PARAM = re.compile(r'\b(?:const\s+)?(?:uint32_t|int32_t)\s+(\w+)\s*(?=[,)])')
+ASSIGN = r'(?<![\w.>:])%s\s*(?:[-+*/|&^]|<<|>>)?=(?!=)|(?:\+\+|--)%s\b|\b%s(?:\+\+|--)'
+# a local's access: call.read<T>(NAME [+- imm]) / call.write<T>(NAME [+- imm], v); NAME a local, call.arg(n) or sym::x
+LSITE = re.compile(r'\(\(?(call\.arg\((\d)\)|sym::(\w+)|(?<![\w.])([a-z_]\w*))(?:\s*([-+])\s*(0x[0-9a-f]+|\d+|k\w+)u?)?\)?\s*[,)]')
+LINIT = re.compile(r'^(?:static_cast<u?int32_t>\()?(call\.reg\((\w+)\)|call\.arg\((\d)\)|([a-z_]\w*))(?:\s*([-+])\s*(0x[0-9a-f]+|\d+|k\w+)u?)?\)?$')
+LTYPE_NOTE = re.compile(r'//\s*type: (\w+) (\??\w+)(?: ([-+]?0x[0-9a-f]+))?')
+LOCALS = collections.Counter()
+
+
+def code_of(line):
+    return re.sub(r'"(?:[^"\\]|\\.)*"', '""', line.split('//')[0])
+
+
+def locals_pass(lines, a, b, at, find, facts, constof, emit, path, routine):
+    """Accesses through the routine's C++ locals (`self + 0x20`), call.arg(n) and sym:: globals: a local's value is one
+    value from its declaration to the end of its block, where it is never assigned again; a reader's
+    `// type: <local> <Record> [k]` line in that stretch, or the typed register or local it is made from, types it."""
+    depth, d = {}, 0
+    for i in range(a, b):
+        depth[i] = d
+        c = code_of(lines[i])
+        d += c.count('{') - c.count('}')
+    # declarations: (name, line, last line of its scope)
+    decls = []
+    for i in range(a, b):
+        c = code_of(lines[i])
+        m = DECL.match(c)
+        if m:
+            j = i + 1
+            while j < b and depth[j] >= depth[i]:
+                j += 1
+            decls.append((m[1], i, j, m[2].strip()))
+        elif re.match(r'^\s*(?:static\s+|inline\s+)*[\w:<>]+\s+\w+\(.*\)\s*\{?\s*$', c) or re.search(r'\[[&=]?\]\s*\(.*\)', c):
+            for pm in PARAM.finditer(c):  # a helper's or a lambda's parameters: to the end of its body
+                j = i + 1
+                body = depth[i] + c.count('{') - c.count('}')
+                if '{' not in c:
+                    body += 1
+                while j < b and depth[j] >= body:
+                    j += 1
+                decls.append((pm[1], i, j, None))
+    names = {n for n, _, _, _ in decls}
+    assigned = {n for n in names
+                if any(re.search(ASSIGN % ((re.escape(n),) * 3), code_of(lines[i])) and not
+                       (DECL.match(code_of(lines[i])) and DECL.match(code_of(lines[i]))[1] == n)
+                       for i in range(a, b))}
+    lfacts = {}  # (name, decl line) -> {(record, k)}: local = &record + k
+
+    def scope(name, i):
+        best = None
+        for n, s, e, init in decls:
+            if n == name and s < i < e and (best is None or s > best[1]):
+                best = (n, s, e, init)
+        return best
+
+    def imm_of(sign, tok, i):
+        if not tok:
+            return 0
+        v = constof(tok, i) if tok.startswith('k') else int(tok, 0)
+        if v is None:
+            return None
+        return -v if sign == '-' else v
+
+    def value_facts(i, reg=None, arg=None, local=None):  # what a register / arg / local holds at line i
+        if reg is not None or arg is not None:
+            r = reg if reg is not None else (INT_REGS[arg] if arg < len(INT_REGS) else None)
+            if r not in at.get(i, {}):
+                return set()
+            root, dd = find((r, at[i][r]))
+            return {(t, k + dd) for t, k in facts.get(root, ())}
+        sc = scope(local, i)
+        if not sc or local in assigned:
+            return set()
+        return lfacts.get((sc[0], sc[1]), set())
+
+    for _ in range(3):  # locals made from locals: a few rounds
+        for n, s, e, init in decls:
+            if n in assigned:
+                continue
+            f = set()
+            for i in range(s, e):
+                for m in LTYPE_NOTE.finditer(lines[i]):
+                    if m[1] == n and (m[2] in LAYOUTS or m[2].startswith('?')):
+                        f.add((m[2], int(m[3], 16) if m[3] else 0))
+            if init:
+                m = LINIT.match(init)
+                if m:
+                    imm = imm_of(m[5], m[6], s)
+                    if imm is not None:
+                        src = value_facts(s, reg=m[2], arg=int(m[3]) if m[3] else None, local=m[4]) \
+                            if (m[2] or m[3] or (m[4] and m[4] != n)) else set()
+                        f |= {(t, k + imm) for t, k in src}
+                pm = re.match(r'^(?:as<(\w+)>\(.*\)->([\w\[\]\.]+)|sdata->(\w+))$', init)
+                if pm:
+                    key = (pm[1], re.sub(r'\[\d+\]', '[]', pm[2])) if pm[1] else ('sdata', pm[3])
+                    if key in POINTEE:
+                        f.add((POINTEE[key], 0))
+            if f:
+                lfacts[(n, s)] = f
+    # registers loaded from a typed local: call.leave(r, name [+- imm])
+    for i in range(a, b):
+        for m in re.finditer(r'call\.leave\((\w+), ([a-z_]\w*)(?:\s*([-+])\s*(0x[0-9a-f]+|\d+|k\w+)u?)?\);', lines[i]):
+            r = m[1]
+            if r not in at.get(i, {}) or r == 'zero' or m[2] in REGS:
+                continue
+            imm = imm_of(m[3], m[4], i)
+            src = value_facts(i, local=m[2])
+            if imm is None or not src:
+                continue
+            root, dd = find((r, at[i][r] + 1))
+            for t, k in src:
+                facts[root].add((t, k + imm - dd))
+    for i in range(a, b):
+        l = lines[i]
+        for m in ACCESS.finditer(l):
+            s = LSITE.match(l[m.end():])
+            if not s or (m[3] not in SIZES):
+                continue
+            imm = imm_of(s[5], s[6], i)
+            if imm is None:
+                continue
+            base = s[1]
+            if s[3]:  # a global: the fixed record holding it
+                addr = SYMS.get(s[3])
+                if addr is None:
+                    continue
+                addr += imm
+                hold = next(((c0, lo + (addr - lo) // sz * sz) for lo, hi, c0, sz in FIXED if lo <= addr < hi), None)
+                if not hold:
+                    continue
+                f = {(hold[0], SYMS[s[3]] - hold[1])}
+            elif s[2]:
+                f = value_facts(i, arg=int(s[2]))
+                if not f:
+                    RAW.append((path, i + 1, routine, l.strip() + '  // call.arg(%s): no fact on a%s' % (s[2], s[2])))
+                    LOCALS['no fact'] += 1
+                    continue
+            else:
+                if s[4] in REGS or s[4] in ('call', 'sym', 'sdata') or s[4] not in names:
+                    continue
+                sc = scope(s[4], i)
+                if not sc or sc[1] == i:
+                    continue
+                if s[4] in assigned:
+                    RAW.append((path, i + 1, routine, l.strip() + '  // local %s is assigned again: a cursor' % s[4]))
+                    LOCALS['assigned'] += 1
+                    continue
+                f = value_facts(i, local=s[4])
+                if not f:
+                    RAW.append((path, i + 1, routine, l.strip() + '  // local %s: no fact' % s[4]))
+                    LOCALS['no fact'] += 1
+                    continue
+            best = outermost(f) if f else None
+            if not best:
+                if f:
+                    RAW.append((path, i + 1, routine, l.strip() + '  // facts: ' + ' '.join('%s%+#x' % fk for fk in sorted(f))))
+                    LOCALS['conflicting'] += 1
+                else:
+                    LOCALS['no fact'] += 1
+                continue
+            cls, k = best
+            if cls.startswith('?'):
+                GAPS[cls[1:]].append((k + imm, m[3], '%s:%d' % (os.path.basename(path), i + 1)))
+                LOCALS['no record'] += 1
+                continue
+            r = resolve(cls, k + imm, SIZES[m[3]])
+            if not r or SIZES.get(r[2]) != SIZES[m[3]]:
+                GAPS[cls].append((k + imm, m[3], '%s:%d' % (os.path.basename(path), i + 1)))
+                LOCALS['no field there'] += 1
+                continue
+            if s[3]:  # a global: the field alone (field<> / element<>), not the whole fixed record's span
+                pm = re.match(r'(\w+)(?:\[(\d+)\])?((?:\.|\[).*)?$', r[0])
+                sp_, _ = LAYOUTS[cls]
+                top = None
+                for o, t, nm, cnt in sp_['arrays']:
+                    if nm == pm[1]:
+                        top = (o, SIZES[t])
+                for o, c, cnt, nm in sp_['members']:
+                    if nm == pm[1]:
+                        top = (o, LAYOUTS[c][0]['size'])
+                if pm[2] is not None and top:
+                    delta = top[0] + int(pm[2]) * top[1] - k
+                    tgt = 'element<&%s::%s>(%s%s)%s' % (cls, pm[1], base, '' if not delta else ' %s 0x%x' % (
+                        '+' if delta > 0 else '-', abs(delta)), pm[3] or '')
+                elif pm[2] is None and not pm[3]:  # a scalar field: it starts at the access's address
+                    delta = imm
+                    tgt = 'fieldAt<&%s::%s>(%s%s)' % (cls, pm[1], base, '' if not delta else ' %s 0x%x' % (
+                        '+' if delta > 0 else '-', abs(delta)))
+                else:
+                    tgt = None
+                if tgt:
+                    emit(i, m.start(), tgt, r[2], cls)
+                    LOCALS['typed'] += 1
+                continue
+            emit(i, m.start(), 'as<%s>(%s%s)->%s' % (cls, base, '' if not k else ' %s 0x%x' % ('-' if k > 0 else '+', abs(k)), r[0]), r[2], cls)
+            LOCALS['typed'] += 1
+
 
 def main():
     os.chdir(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
@@ -288,7 +491,8 @@ def main():
     print('signatures with record arguments', sum(1 for v in SIGS.values() if v))
     def run(CALLS=None, FIELDS=None):
         for path in sorted(glob.glob(os.path.join('decomp', 'src', '*.cpp'))):
-            lines = open(path, encoding='utf-8', newline='').read().split('\n')
+            text0 = open(path, encoding='utf-8', newline='').read()
+            lines = text0.split('\n')
             spl = [spnorm(l) for l in lines]  # the frames' slots read as the sp offsets they are
             starts = [i for i, l in enumerate(lines) if l.startswith('TMB_ROUTINE(')] + [len(lines)]
             consts = sorted((i, m[1], int(m[2], 16)) for i, l in enumerate(lines)
@@ -322,6 +526,8 @@ def main():
                     value = split_args(l[open_ + 1:close])[-1].strip()
                     new = '%s = %s' % (target, value) if ty == ft else \
                         '%s = std::bit_cast<%s>(static_cast<%s>(%s))' % (target, ft, ty, value)
+                    if re.search(r'\breturn\s*$', l[:begin]):  # `return call.write(...)`: still a void expression
+                        new = 'static_cast<void>(%s)' % new
                 edits.setdefault(i, []).append((begin, close + 1, new, cls))
 
             for a, b in zip(starts, starts[1:]):
@@ -418,7 +624,7 @@ def main():
                         dst, src = m[2], m[3]
                         if dst not in at[i] or src not in at[i] or dst == 'zero':
                             continue
-                        delta = int(m[5], 16) * (1 if m[4] == '+' else -1) if m[5] else 0
+                        delta = int(m[5], 0) * (1 if m[4] == '+' else -1) if m[5] else 0
                         union((dst, at[i][dst] + 1), (src, at[i][src]), delta)
                     for m in SPSTORE.finditer(spl[i]):  # a register spilled: the slot holds its value
                         sl, r = names.get(int(m[1] or '0', 0)), m[2]
@@ -526,6 +732,8 @@ def main():
                         indexed[rd] = (rx, dx - dd)
                     elif facts.get(ry) and not facts.get(rx):
                         indexed[rd] = (ry, dy - dd)
+                if 'using tmb::decomp::Call;' in text0:  # a file with its own names (math.cpp's FVector): no usings to add
+                    locals_pass(lines, a, b, at, find, facts, call_target, emit, path, lines[a].split('"')[1])
                 for (i, col), (root, d) in segof.items():
                     f = facts.get(root)
                     if not f and root in constv:
@@ -623,6 +831,8 @@ def main():
                     text = text.replace('#include "tmb/decomp/routine.h"', '#include "tmb/decomp/routine.h"\n#include "records/%s.h"' % cls, 1)
                 if 'using tmb::decomp::records::%s;' % cls not in text:
                     text = text.replace('using tmb::decomp::Call;', 'using tmb::decomp::Call;\nusing tmb::decomp::records::%s;' % cls, 1)
+            if 'fieldAt<&' in text and 'using tmb::decomp::fieldAt;' not in text:
+                text = text.replace('using tmb::decomp::Call;', 'using tmb::decomp::Call;\nusing tmb::decomp::fieldAt;', 1)
             if 'element<&' in text and 'using tmb::decomp::element;' not in text:
                 text = text.replace('using tmb::decomp::Call;', 'using tmb::decomp::Call;\nusing tmb::decomp::element;', 1)
             if 'using tmb::decomp::as;' not in text:
@@ -660,6 +870,7 @@ def main():
     run()
     print('typed', sum(total.values()), dict(total.most_common(20)))
     print('left raw', dict(skipped))
+    print('locals', dict(LOCALS))
     if '--raw' in sys.argv:  # what is left, by file and routine: for readers to add '// type:' facts
         out = sys.argv[sys.argv.index('--raw') + 1]
         with open(out, 'w', encoding='utf-8') as fh:

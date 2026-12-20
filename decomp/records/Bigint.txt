@@ -1,0 +1,8 @@
+# Bigint: newlib dtoa's _Bigint (mprec.c: a multiple-precision integer, allocated by _Balloc and pooled by _Bfree on the _reent's free list by k)
+instances 0 18 0
+0 int32_t next the next Bigint on the free list (_next; _Bfree links it)
+4 int32_t k the size class: 1 << k words (_k; _Bfree's free list index)
+8 int32_t maxWords the words allocated (_maxwds)
+c int32_t sign the sign (_sign)
+10 int32_t words the words in use (_wds)
+14 uint32_t x the first of the digit words (_x[1])

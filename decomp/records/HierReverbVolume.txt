@@ -1,0 +1,5 @@
+# HierReverbVolume: a reverb volume node (node kind 0x1d in a hiercollisiontrigger's volume list, +0x10 + 4 i): gameCheckTriggerTree weighs its light volume (+4, getLightVolWeight / 255) at the car and sets the view's reverb depth from it and +8. Size 0xc: the end of the last field seen.
+instances 0 c 0
+0 uint32_t word node word (low 6 bits the kind, 0x1d)
+4 uint32_t lightVolume _hierlightvolume * weighed at the car's point (getLightVolWeight)
+8 uint32_t reverbDepth (float) passed as f13 with the weight to the set-reverb-depth call (0x1818d0)

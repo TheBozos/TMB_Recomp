@@ -10,6 +10,7 @@ using tmb::decomp::records::hierbsp;
 #include "smalldata.h"
 using tmb::decomp::sdata;
 #include "tmb/decomp/routine.h"
+#include "records/BspResult.h"
 #include "frames/bsp.h"
 #include "tmb/decomp/lifted.h"
 #include "bozo/recomp.h"
@@ -19,6 +20,7 @@ using tmb::decomp::sdata;
 
 namespace sym = tmb::decomp::symbols;
 using tmb::decomp::Call;
+using tmb::decomp::records::BspResult;
 using namespace tmb::decomp::frames;
 
 namespace
@@ -122,10 +124,11 @@ TMB_ROUTINE(0x2016d0, "bspTestChild__FP8_hierbspsP8_fvectorT2P10_bspresult", cal
         return;
     }
     const uint32_t result = call.reg(a3);
-    call.write<uint16_t>(result + 0x2c, static_cast<uint16_t>(side));
-    call.write<uint16_t>(result + 0x28, 0);
-    call.write<uint16_t>(result + 0x2a, static_cast<uint16_t>(side));
-    call.write<uint16_t>(result + 0x2e, static_cast<uint16_t>(side));
+    // type: result BspResult
+    as<BspResult>(result)->entryContents = static_cast<uint16_t>(side);
+    as<BspResult>(result)->hit = 0;
+    as<BspResult>(result)->contents = static_cast<uint16_t>(side);
+    as<BspResult>(result)->exitContents = static_cast<uint16_t>(side);
 }
 // bspInterp(_fvector *out): the point where a segment crosses a plane, from the VU0 registers the BSP test left:
 // vf12.x and vf12.y are the two end points' distances to the plane (d0, d1), vf2 and vf3 the end points (p0, p1).

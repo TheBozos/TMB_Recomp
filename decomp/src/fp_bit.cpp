@@ -4,26 +4,29 @@
 #include "symbols.h"
 #include "tmb/decomp/ps2float.h"
 #include "tmb/decomp/routine.h"
+#include "records/FpNumberSingle.h"
 #include "frames/fp_bit.h"
 
 namespace sym = tmb::decomp::symbols;
 namespace ps2 = tmb::decomp::ps2;
 using tmb::decomp::Call;
+using tmb::decomp::records::FpNumberSingle;
 using tmb::decomp::as;
 using namespace tmb::decomp::frames;
 
 // __unpack_f
 TMB_ROUTINE(0x2190a8, "__unpack_f", leaf, v0)
 {
+    // type: a1 FpNumberSingle
     const int32_t value = call.read<int32_t>(call.arg(0));
-    call.write<int32_t>(call.arg(1) + 0x4u, static_cast<int32_t>((static_cast<uint32_t>(value) >> 31)));
+    as<FpNumberSingle>(call.arg(1))->sign = std::bit_cast<uint32_t>(static_cast<int32_t>(static_cast<int32_t>((static_cast<uint32_t>(value) >> 31))));
     if (static_cast<int32_t>(((static_cast<uint32_t>(value) >> 23) & 0xffu)) != 0)
     {
         if (static_cast<int32_t>(((static_cast<uint32_t>(value) >> 23) & 0xffu)) != 255)
         {
-            call.write<int32_t>(call.arg(1) + 0xcu, static_cast<int32_t>((((value & 0x7fffffu) << 7) | 0x40000000u)));
-            call.write<int32_t>(call.arg(1) + 0x8u, static_cast<int32_t>(((static_cast<uint32_t>(value) >> 23) & 0xffu) - 0x7fu));
-            call.write<int32_t>(call.arg(1), 3);
+            as<FpNumberSingle>(call.arg(1))->fraction = std::bit_cast<uint32_t>(static_cast<int32_t>(static_cast<int32_t>((((value & 0x7fffffu) << 7) | 0x40000000u))));
+            as<FpNumberSingle>(call.arg(1))->exponent = std::bit_cast<uint32_t>(static_cast<int32_t>(static_cast<int32_t>(((static_cast<uint32_t>(value) >> 23) & 0xffu) - 0x7fu)));
+            as<FpNumberSingle>(call.arg(1))->kind = std::bit_cast<uint32_t>(static_cast<int32_t>(3));
             call.ret(3u);
 
             // The registers the original leaves.
@@ -37,8 +40,9 @@ TMB_ROUTINE(0x2190a8, "__unpack_f", leaf, v0)
             {
                 if (static_cast<int32_t>(((value & 0x7fffffu) & 0x100000u)) == 0)
                 {
-                    call.write<int32_t>(call.arg(1), 0);
-                    call.write<int32_t>(call.arg(1) + 0xcu, static_cast<int32_t>((value & 0x7fffffu)));
+                    // type: a1 FpNumberSingle
+                    as<FpNumberSingle>(call.arg(1))->kind = std::bit_cast<uint32_t>(static_cast<int32_t>(0));
+                    as<FpNumberSingle>(call.arg(1))->fraction = std::bit_cast<uint32_t>(static_cast<int32_t>(static_cast<int32_t>((value & 0x7fffffu))));
                     call.ret(1u);
 
                     // The registers the original leaves.
@@ -48,8 +52,9 @@ TMB_ROUTINE(0x2190a8, "__unpack_f", leaf, v0)
                 }
                 else
                 {
-                    call.write<int32_t>(call.arg(1), 1);
-                    call.write<int32_t>(call.arg(1) + 0xcu, static_cast<int32_t>((value & 0x7fffffu)));
+                    // type: a1 FpNumberSingle
+                    as<FpNumberSingle>(call.arg(1))->kind = std::bit_cast<uint32_t>(static_cast<int32_t>(1));
+                    as<FpNumberSingle>(call.arg(1))->fraction = std::bit_cast<uint32_t>(static_cast<int32_t>(static_cast<int32_t>((value & 0x7fffffu))));
                     call.ret(1u);
 
                     // The registers the original leaves.
@@ -60,7 +65,8 @@ TMB_ROUTINE(0x2190a8, "__unpack_f", leaf, v0)
             }
             else
             {
-                call.write<int32_t>(call.arg(1), 4);
+                // type: a1 FpNumberSingle
+                as<FpNumberSingle>(call.arg(1))->kind = std::bit_cast<uint32_t>(static_cast<int32_t>(4));
                 call.ret(4u);
 
                 // The registers the original leaves.
@@ -72,7 +78,8 @@ TMB_ROUTINE(0x2190a8, "__unpack_f", leaf, v0)
     }
     else
     {
-        call.write<int32_t>(call.arg(1), 2);
+        // type: a1 FpNumberSingle
+        as<FpNumberSingle>(call.arg(1))->kind = std::bit_cast<uint32_t>(static_cast<int32_t>(2));
         call.ret(2u);
 
         // The registers the original leaves.
@@ -107,10 +114,10 @@ TMB_ROUTINE(0x219b38, "fptodp", calls, none)
     case kUnpacked:
     {
         const uint32_t parts = call.sp();
-        const uint64_t fraction = static_cast<uint64_t>(static_cast<int64_t>(call.read<int32_t>(parts + 0xc)));
-        call.leave(a0, call.read<uint32_t>(parts));
-        call.leave(a1, call.read<uint32_t>(parts + 4));
-        call.leave(a2, call.read<uint32_t>(parts + 8));
+        const uint64_t fraction = static_cast<uint64_t>(static_cast<int64_t>(as<FptodpFrame>(parts)->partsFraction));
+        call.leave(a0, as<FptodpFrame>(parts)->partsClass);
+        call.leave(a1, as<FptodpFrame>(parts)->partsSign);
+        call.leave(a2, as<FptodpFrame>(parts)->partsExponent);
         call.leave64(a3, (fraction << 32) >> 2);
         if (call.callGuest(8, kMakeDp, kMade))
             return;
@@ -136,11 +143,11 @@ TMB_ROUTINE(0x219b08, "__make_fp", calls, none)
     {
         call.open64(0x20, {{ra, 0x10}});
         const uint32_t parts = call.sp();
-        call.write<uint32_t>(parts, call.reg(a0));
+        as<CtorFrame>(parts)->partsClass = call.reg(a0);
         call.leave(a0, parts);
-        call.write<uint32_t>(parts + 4, call.reg(a1));
-        call.write<uint32_t>(parts + 8, call.reg(a2));
-        call.write<uint32_t>(parts + 0xc, call.reg(a3));
+        as<CtorFrame>(parts)->partsSign = call.reg(a1);
+        as<CtorFrame>(parts)->partsExponent = call.reg(a2);
+        as<CtorFrame>(parts)->partsFraction = call.reg(a3);
         if (call.callGuest(8, kPackF, kPacked))
             return;
     }
@@ -247,7 +254,7 @@ TMB_ROUTINE(0x219a38, "fptoui", calls, v0)
             return;
     }
     const uint32_t sp = call.sp();
-    const uint32_t kind = call.read<uint32_t>(sp);
+    const uint32_t kind = as<FptouiFrame>(sp)->partsClass;
     call.leave(v1, kind);
     const auto done = [&](uint64_t value) {
         call.leave64(v0, value);
@@ -255,9 +262,9 @@ TMB_ROUTINE(0x219a38, "fptoui", calls, v0)
     };
     if (kind == 2 || kind < 2)
         return done(0);
-    if (call.read<uint32_t>(sp + 4) != 0)
+    if (as<FptouiFrame>(sp)->partsSign != 0)
         return done(0);
-    const int32_t exponent = call.read<int32_t>(sp + 8);
+    const int32_t exponent = as<FptouiFrame>(sp)->partsExponent;
     call.leave(a0, static_cast<uint32_t>(exponent));
     if (kind == 4)
         return done(~0ull);
@@ -271,7 +278,7 @@ TMB_ROUTINE(0x219a38, "fptoui", calls, v0)
     }
     if (exponent >= 32)
         return done(~0ull);
-    const uint32_t fraction = call.read<uint32_t>(sp + 0xc);
+    const uint32_t fraction = as<FptouiFrame>(sp)->partsFraction;
     call.leave(v1, fraction);
     if (exponent < 31)
         return done(static_cast<uint64_t>(static_cast<int64_t>(static_cast<int32_t>(fraction >> (30 - exponent)))));

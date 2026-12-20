@@ -1,13 +1,18 @@
 # weap.cpp's stack frames: offsets from sp once the routine opened its frame
-frame ClearWreckingBallReticle__7WeaponsP6Weapon WeaponsClearWreckingBallReticleFrame 30
+frame ClearWreckingBallReticle__7WeaponsP6Weapon WeaponsClearWreckingBallReticleFrame 30 via sp
 0 uint32_t stepX the speed's x scaled by the fields (float)
 4 uint32_t stepY the speed's y scaled by the fields (float)
 
 frame CreateFire__7WeaponsP8_fvectorfiT1f WeaponsCreateFireFrame 40
 30 uint32_t savedF20 callee-saved (float)
 
-frame WreckingBallHD__6Weapon WeaponWreckingBallHDFrame 80
+frame WreckingBallHD__6Weapon WeaponWreckingBallHDFrame 80 via sp
 40 uint32_t vehicleIndex the hit car's index, from IsInteractiveAVehicle
+0 uint32_t hitNormalX the hit result's (hdPntSphereTest into sp) normal x (float)
+4 uint32_t hitNormalY the hit normal's y (float)
+8 uint32_t hitNormalZ the hit normal's z (float); + 2 the ball's new height
+2c uint16_t hitObject the hit result's object (an interactive vehicle's id for IsInteractiveAVehicle)
+30 int8_t hitFlag the hit result's flag: nonzero on a hit
 
 frame InitWeaponsBefore__7Weapons WeaponsInitWeaponsBeforeFrame 70
 60 uint32_t savedF20 callee-saved (float)
@@ -447,3 +452,17 @@ c8 uint32_t savedF23 callee-saved (float)
 2f uint8_t[1] rockCopy3End sdl's address: the rock copy's doubleword 3's last byte
 30 uint8_t[8] rockCopy4 sdr's address: the rock copy's doubleword 4
 37 uint8_t[1] rockCopy4End sdl's address: the rock copy's doubleword 4's last byte
+
+frame UpdatePlasmaBallTrans__6Weapon WeaponUpdatePlasmaBallTransFrame 30 via sp
+20 uint32_t savedF20 (float)
+28 uint32_t savedF21 (float)
+
+frame ComputeReflection__7WeaponsP6WeaponP8_fvectorT2 WeaponsComputeReflectionFrame 50 via sp
+0 uint32_t directionX the direction of travel (mathfSubVector into sp, normalized) x (float)
+4 uint32_t directionY its y (float); the constant at gp - 0x4960 for a zero vector
+10 uint32_t reflectX the added part -2 (d . normal) normal (sp + 0x10) x (float)
+14 uint32_t reflectY its y (float)
+18 uint32_t reflectZ its z (float)
+
+frame weapSpinTrans WeapSpinTransFrame 30 via sp
+8 uint32_t stepZ the speed's z scaled by the fields (float)

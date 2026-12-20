@@ -24,9 +24,16 @@ namespace tmb::decomp::frames
     // WreckingBallHD__6Weapon
     struct WeaponWreckingBallHDFrame
     {
-        uint8_t pad0[0x40];
+        uint32_t hitNormalX;                     // +0x0 the hit result's (hdPntSphereTest into sp) normal x (float)
+        uint32_t hitNormalY;                     // +0x4 the hit normal's y (float)
+        uint32_t hitNormalZ;                     // +0x8 the hit normal's z (float); + 2 the ball's new height
+        uint8_t pad0[0x20];
+        uint16_t hitObject;                      // +0x2c the hit result's object (an interactive vehicle's id for IsInteractiveAVehicle)
+        uint8_t pad1[0x2];
+        int8_t hitFlag;                          // +0x30 the hit result's flag: nonzero on a hit
+        uint8_t pad2[0xf];
         uint32_t vehicleIndex;                   // +0x40 the hit car's index, from IsInteractiveAVehicle
-        uint8_t pad1[0x3c];
+        uint8_t pad3[0x3c];
     };
     // InitWeaponsBefore__7Weapons
     struct WeaponsInitWeaponsBeforeFrame
@@ -1117,6 +1124,33 @@ namespace tmb::decomp::frames
         uint32_t savedF23;                       // +0xc8 callee-saved (float)
         uint8_t pad16[0x4];
     };
+    // UpdatePlasmaBallTrans__6Weapon
+    struct WeaponUpdatePlasmaBallTransFrame
+    {
+        uint8_t pad0[0x20];
+        uint32_t savedF20;                       // +0x20 (float)
+        uint8_t pad1[0x4];
+        uint32_t savedF21;                       // +0x28 (float)
+        uint8_t pad2[0x4];
+    };
+    // ComputeReflection__7WeaponsP6WeaponP8_fvectorT2
+    struct WeaponsComputeReflectionFrame
+    {
+        uint32_t directionX;                     // +0x0 the direction of travel (mathfSubVector into sp, normalized) x (float)
+        uint32_t directionY;                     // +0x4 its y (float); the constant at gp - 0x4960 for a zero vector
+        uint8_t pad0[0x8];
+        uint32_t reflectX;                       // +0x10 the added part -2 (d . normal) normal (sp + 0x10) x (float)
+        uint32_t reflectY;                       // +0x14 its y (float)
+        uint32_t reflectZ;                       // +0x18 its z (float)
+        uint8_t pad1[0x34];
+    };
+    // weapSpinTrans
+    struct WeapSpinTransFrame
+    {
+        uint8_t pad0[0x8];
+        uint32_t stepZ;                          // +0x8 the speed's z scaled by the fields (float)
+        uint8_t pad1[0x24];
+    };
 #pragma pack(pop)
     static_assert(sizeof(WeaponsClearWreckingBallReticleFrame) == 0x30);
     static_assert(offsetof(WeaponsClearWreckingBallReticleFrame, stepX) == 0x0);
@@ -1124,6 +1158,11 @@ namespace tmb::decomp::frames
     static_assert(sizeof(WeaponsCreateFireFrame) == 0x40);
     static_assert(offsetof(WeaponsCreateFireFrame, savedF20) == 0x30);
     static_assert(sizeof(WeaponWreckingBallHDFrame) == 0x80);
+    static_assert(offsetof(WeaponWreckingBallHDFrame, hitNormalX) == 0x0);
+    static_assert(offsetof(WeaponWreckingBallHDFrame, hitNormalY) == 0x4);
+    static_assert(offsetof(WeaponWreckingBallHDFrame, hitNormalZ) == 0x8);
+    static_assert(offsetof(WeaponWreckingBallHDFrame, hitObject) == 0x2c);
+    static_assert(offsetof(WeaponWreckingBallHDFrame, hitFlag) == 0x30);
     static_assert(offsetof(WeaponWreckingBallHDFrame, vehicleIndex) == 0x40);
     static_assert(sizeof(WeaponsInitWeaponsBeforeFrame) == 0x70);
     static_assert(offsetof(WeaponsInitWeaponsBeforeFrame, savedF20) == 0x60);
@@ -1528,4 +1567,15 @@ namespace tmb::decomp::frames
     static_assert(offsetof(WeaponInitWeaponFrame, savedF21) == 0xb8);
     static_assert(offsetof(WeaponInitWeaponFrame, savedF22) == 0xc0);
     static_assert(offsetof(WeaponInitWeaponFrame, savedF23) == 0xc8);
+    static_assert(sizeof(WeaponUpdatePlasmaBallTransFrame) == 0x30);
+    static_assert(offsetof(WeaponUpdatePlasmaBallTransFrame, savedF20) == 0x20);
+    static_assert(offsetof(WeaponUpdatePlasmaBallTransFrame, savedF21) == 0x28);
+    static_assert(sizeof(WeaponsComputeReflectionFrame) == 0x50);
+    static_assert(offsetof(WeaponsComputeReflectionFrame, directionX) == 0x0);
+    static_assert(offsetof(WeaponsComputeReflectionFrame, directionY) == 0x4);
+    static_assert(offsetof(WeaponsComputeReflectionFrame, reflectX) == 0x10);
+    static_assert(offsetof(WeaponsComputeReflectionFrame, reflectY) == 0x14);
+    static_assert(offsetof(WeaponsComputeReflectionFrame, reflectZ) == 0x18);
+    static_assert(sizeof(WeapSpinTransFrame) == 0x30);
+    static_assert(offsetof(WeapSpinTransFrame, stepZ) == 0x8);
 }

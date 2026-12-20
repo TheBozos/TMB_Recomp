@@ -1,0 +1,24 @@
+# ParticleDisplayHead: the fixed head of the particle display list (displayList, GameBss +0x245f00; defaultContextInit writes it and sets displayListTop to +0x80 after it): a DMA call to the shared context packet, a GIF A+D block of four GS registers, then the VIF BASE/OFFSET of the particle VU1 buffers and an MSCALF.
+instances 0 80 0
+0 uint32_t callTag DMA call tag 0x50000005
+4 uint32_t callAddress the call's address (0x22d7a0)
+8 uint32_t flush VIF FLUSH (0x11000000)
+c uint32_t direct VIF DIRECT of 5 quadwords (0x50000005)
+10 uint64_t gifTag GIF tag 0x1000000000008004 (NLOOP 4, EOP)
+18 uint64_t gifRegs the tag's register list: 0xe, A+D
+20 uint64_t testValue TEST_1 value (0x7000d)
+28 uint64_t testRegister 0x47, TEST_1
+30 uint64_t tex1Value TEX1_1 value (0x61)
+38 uint64_t tex1Register 0x14, TEX1_1
+40 uint64_t zbufValue ZBUF_1 value (0x131000000)
+48 uint64_t zbufRegister 0x4e, ZBUF_1
+50 uint64_t texaValue TEXA value (0x80)
+58 uint64_t texaRegister 0x3b, TEXA
+60 uint32_t cntTag DMA cnt tag 0x10000001
+64 uint32_t cntAddress 0
+68 uint32_t vifOffset VIF OFFSET: (0x400 - BASE) / 2 | 0x2000000
+6c uint32_t vifBase VIF BASE: the particle microcode's quadwords (0x230010..0x230090) + 0x124 buffer quadwords | 0x3000000
+70 uint32_t tailTag 0 (DMA word)
+74 uint32_t tailAddress 0
+78 uint32_t tailFlush VIF FLUSH (0x11000000)
+7c uint32_t mscalf VIF MSCALF 0 (0x15000000)

@@ -75,6 +75,64 @@ namespace tmb::decomp::frames
         uint32_t savedF21;                       // +0xd8 (float)
         uint8_t pad14[0x4];
     };
+    // InitForReplay__6Prison
+    struct PrisonInitForReplayFrame
+    {
+        uint8_t pad0[0x10];
+        union
+        {
+            struct
+            {
+                uint64_t waveMatrixD0;               // +0x10 the wave matrix (64 bytes from 0x4e7770 copied to sp + 0x10, particleCreateFx's matrix)'s doubleword 0
+            };
+            struct
+            {
+                uint8_t pad1[0x4];
+                uint32_t waveMatrixAt4;              // +0x14 the wave matrix's +0x4 (float), set from 0x4f8d54 for the starboard wave
+            };
+        };
+        uint64_t waveMatrixD1;                   // +0x18 the wave matrix's doubleword 1
+        union
+        {
+            struct
+            {
+                uint64_t waveMatrixD2;               // +0x20 the wave matrix's doubleword 2
+            };
+            struct
+            {
+                uint32_t waveMatrixAt10;             // +0x20 the wave matrix's +0x10 (float), set from 0x4f8d58 for the starboard wave
+            };
+        };
+        uint64_t waveMatrixD3;                   // +0x28 the wave matrix's doubleword 3
+        union
+        {
+            struct
+            {
+                uint64_t waveMatrixD4;               // +0x30 the wave matrix's doubleword 4
+            };
+            struct
+            {
+                uint32_t waveMatrixAt20;             // +0x30 the wave matrix's +0x20 (float), set from 0x4f8d5c for the starboard wave
+            };
+        };
+        uint64_t waveMatrixD5;                   // +0x38 the wave matrix's doubleword 5
+        uint64_t waveMatrixD6;                   // +0x40 the wave matrix's doubleword 6
+        uint64_t waveMatrixD7;                   // +0x48 the wave matrix's doubleword 7
+        uint8_t pad2[0x50];
+    };
+    // prisonTriggerCraneDestruct__6Prisonb
+    struct PrisonPrisonTriggerCraneDestructFrame
+    {
+        uint8_t pad0[0x10];
+        uint32_t secondSoundX;                   // +0x10 the second crane's sound point x (float, -224; playDestructibleSound's point when second)
+        uint32_t secondSoundY;                   // +0x14 its y (float, 2477)
+        uint32_t secondSoundZ;                   // +0x18 its z (float, -164)
+        uint8_t pad1[0x4];
+        uint32_t firstSoundX;                    // +0x20 the first crane's sound point x (float, 224; playDestructibleSound's point when not second)
+        uint32_t firstSoundY;                    // +0x24 its y (float, 2474)
+        uint32_t firstSoundZ;                    // +0x28 its z (float, -164)
+        uint8_t pad2[0x34];
+    };
 #pragma pack(pop)
     static_assert(sizeof(PrisonPrisonUpdateIslandTransFrame) == 0x40);
     static_assert(offsetof(PrisonPrisonUpdateIslandTransFrame, savedF20) == 0x30);
@@ -107,4 +165,23 @@ namespace tmb::decomp::frames
     static_assert(offsetof(ElectrocutionPedsUpdateFrame, savedRa) == 0xc0);
     static_assert(offsetof(ElectrocutionPedsUpdateFrame, savedF20) == 0xd0);
     static_assert(offsetof(ElectrocutionPedsUpdateFrame, savedF21) == 0xd8);
+    static_assert(sizeof(PrisonInitForReplayFrame) == 0xa0);
+    static_assert(offsetof(PrisonInitForReplayFrame, waveMatrixD0) == 0x10);
+    static_assert(offsetof(PrisonInitForReplayFrame, waveMatrixAt4) == 0x14);
+    static_assert(offsetof(PrisonInitForReplayFrame, waveMatrixD1) == 0x18);
+    static_assert(offsetof(PrisonInitForReplayFrame, waveMatrixD2) == 0x20);
+    static_assert(offsetof(PrisonInitForReplayFrame, waveMatrixAt10) == 0x20);
+    static_assert(offsetof(PrisonInitForReplayFrame, waveMatrixD3) == 0x28);
+    static_assert(offsetof(PrisonInitForReplayFrame, waveMatrixD4) == 0x30);
+    static_assert(offsetof(PrisonInitForReplayFrame, waveMatrixAt20) == 0x30);
+    static_assert(offsetof(PrisonInitForReplayFrame, waveMatrixD5) == 0x38);
+    static_assert(offsetof(PrisonInitForReplayFrame, waveMatrixD6) == 0x40);
+    static_assert(offsetof(PrisonInitForReplayFrame, waveMatrixD7) == 0x48);
+    static_assert(sizeof(PrisonPrisonTriggerCraneDestructFrame) == 0x60);
+    static_assert(offsetof(PrisonPrisonTriggerCraneDestructFrame, secondSoundX) == 0x10);
+    static_assert(offsetof(PrisonPrisonTriggerCraneDestructFrame, secondSoundY) == 0x14);
+    static_assert(offsetof(PrisonPrisonTriggerCraneDestructFrame, secondSoundZ) == 0x18);
+    static_assert(offsetof(PrisonPrisonTriggerCraneDestructFrame, firstSoundX) == 0x20);
+    static_assert(offsetof(PrisonPrisonTriggerCraneDestructFrame, firstSoundY) == 0x24);
+    static_assert(offsetof(PrisonPrisonTriggerCraneDestructFrame, firstSoundZ) == 0x28);
 }

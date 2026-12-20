@@ -1,23 +1,30 @@
 # collis.cpp's stack frames: offsets from sp once the routine opened its frame
-frame collisCheckCar2CarRollover__7VehiclefP7Vehicle VehicleCollisCheckCar2CarRolloverFrame 40
+frame collisCheckCar2CarRollover__7VehiclefP7Vehicle VehicleCollisCheckCar2CarRolloverFrame 40 via sp
 0 uint32_t angle the other's angle less this heading (float), boundFAngle
 
 frame collisApplyForce__7VehiclefPA3_A3_ff VehicleCollisApplyForceFrame 80
 70 uint32_t savedF20
 10 uint32_t[4] turnedForce (0, force, 0) turned by m (mathfMulTransVec), added to the velocity +0x1e0
 
-frame collisCar2CarMorph__7Vehicle VehicleCollisCar2CarMorphFrame 80
+frame collisCar2CarMorph__7Vehicle VehicleCollisCar2CarMorphFrame 80 via sp
 70 uint32_t savedF20
 10 uint32_t[4] hitPoint (0, +0x2c4, 0) turned by +0x190 (mathfMulTransVec), scaled to the body box, handed to collisCalcHitLocation
+0 uint32_t pushX the turned point less the velocity, then negated for the +0xd0 product: x (float)
+4 uint32_t pushY that vector: y (float)
+8 uint32_t pushZ that vector: z (float)
 
-frame collisGetOutOfCollisionVolume__7VehicleP8_fvectorf VehicleCollisGetOutOfCollisionVolumeFrame 50
+frame collisGetOutOfCollisionVolume__7VehicleP8_fvectorf VehicleCollisGetOutOfCollisionVolumeFrame 50 anywhere
 40 uint32_t savedF20 f20 saved
 48 uint32_t savedF21 f21 saved
 
-frame collisReactToCollision__7Vehicle VehicleCollisReactToCollisionFrame b0
+frame collisReactToCollision__7Vehicle VehicleCollisReactToCollisionFrame b0 via sp anywhere
 60 uint32_t depth the average depth (float), collisAverageEnvironmentCollisions' out
 10 uint32_t[16] flatMatrix2 the matrix from the flattened normal (mathfMatrixFromNormal) on the +0x1a7c path, handed to collisApplyForce
 20 uint32_t[16] flatMatrix the matrix from the flattened normal (mathfMatrixFromNormal) on the +0x1a78 path, handed to collisApplyForce
+4 uint32_t normalY the average normal's y (float; collisAverageEnvironmentCollisions out at sp)
+8 uint32_t normalZ the average normal's z (float), zeroed (f20) to flatten it
+a0 uint32_t savedF20 callee-saved f20 (float)
+a8 uint32_t savedF21 callee-saved f21 (float)
 
 frame collisCsToCsCollision__7VehicleP9_hdResult VehicleCollisCsToCsCollisionFrame 60
 0 uint32_t otherIndex the other car's index, isInteractiveAVehicle's out
@@ -267,3 +274,11 @@ frame collisCheckHdResults__7Vehicle VehicleCollisCheckHdResultsFrame b0
 80 uint64_t savedFp
 90 uint64_t savedRa
 a0 uint32_t savedF20
+
+frame collisComputeReflection__7VehicleP8_fvectorT1 VehicleCollisComputeReflectionFrame 70 via sp
+0 uint32_t scaledNormalX k * dot * normal, the part subtracted: x (float)
+4 uint32_t scaledNormalY that part: y (float)
+8 uint32_t scaledNormalZ that part: z (float)
+10 uint32_t travelX the normalized direction of travel: x (float)
+14 uint32_t travelY the direction: y (float)
+18 uint32_t travelZ the direction: z (float)

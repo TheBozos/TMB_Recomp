@@ -1,12 +1,14 @@
 // TMB decompilation: dp_bit, libgcc's software doubles (config/fp-bit.c built for double). Written by hand from the
 // lifted routines; the rest of the file stays lifted.
 #include "tmb/decomp/routine.h"
+#include "records/FpNumber.h"
 #include "frames/dp_bit.h"
 
 #include <cstddef>
 #include <cstdint>
 
 using tmb::decomp::Call;
+using tmb::decomp::records::FpNumber;
 using tmb::decomp::as;
 using namespace tmb::decomp::frames;
 
@@ -68,6 +70,7 @@ TMB_ROUTINE(0x218428, "__fpcmp_parts_d", calls, v0)
     }
 
     const uint32_t a = call.arg(0), b = call.arg(1);
+    // type: a FpNumber
     const uint32_t classA = call.read<uint32_t>(a + kClass);
     call.leave(a2, classA);
     if (call.reg64(a2) < 2)
@@ -139,7 +142,7 @@ TMB_ROUTINE(0x218428, "__fpcmp_parts_d", calls, v0)
         call.leave(v1, ~0u);
         return signOfA3Up();
     }
-    const uint64_t fractionA = call.read<uint64_t>(a + kFraction);
+    const uint64_t fractionA = as<FpNumber>(a)->fraction;
     call.leave64(v1, fractionA);
     const uint64_t fractionB = call.read<uint64_t>(b + kFraction);
     call.leave64(a0, fractionB);
@@ -224,6 +227,7 @@ TMB_ROUTINE(0x217c78, "__unpack_d", leaf, v0)
 {
     const uint64_t bits = call.read<uint64_t>(call.reg(a0));
     const uint32_t dst = call.reg(a1);
+    // type: dst FpNumber
     const uint32_t field = static_cast<uint32_t>(bits >> 52) & 0x7ff;
     uint64_t fraction = bits & (~0ull >> 12);
     call.write<uint32_t>(dst + kSign, static_cast<uint32_t>(bits >> 63));
@@ -240,7 +244,7 @@ TMB_ROUTINE(0x217c78, "__unpack_d", leaf, v0)
         fraction = (fraction << 8) | (1ull << 60);
         call.leave64(v1, fraction);
         call.leave(a0, field - 1023);
-        call.write<uint64_t>(dst + kFraction, fraction);
+        as<FpNumber>(dst)->fraction = fraction;
         call.write<uint32_t>(dst + kExponent, field - 1023);
         call.ret(3);
         call.write<uint32_t>(dst + kClass, 3);
@@ -257,7 +261,7 @@ TMB_ROUTINE(0x217c78, "__unpack_d", leaf, v0)
     const bool quiet = (fraction & (0x8000ull << 36)) != 0;
     call.ret(1);
     call.write<uint32_t>(dst + kClass, quiet ? 1 : 0);
-    call.write<uint64_t>(dst + kFraction, fraction);
+    as<FpNumber>(dst)->fraction = fraction;
 }
 
 // double __pack_d(fp_number_type *src): the parts made a double (in v0). A NaN keeps its fraction with the quiet bit
@@ -271,9 +275,10 @@ TMB_ROUTINE(0x217b48, "__pack_d", leaf, v0)
         t0 = 8
     };
     const uint32_t src = call.reg(a0);
+    // type: src FpNumber
     const uint32_t kind = call.read<uint32_t>(src + kClass);
     const uint32_t sign = call.read<uint32_t>(src + kSign);
-    uint64_t fraction = call.read<uint64_t>(src + kFraction);
+    uint64_t fraction = as<FpNumber>(src)->fraction;
     uint32_t exponent = 0;
     call.leave(t0, sign);
     if (kind < 2)
@@ -464,11 +469,11 @@ TMB_ROUTINE(0x218648, "dptoli", calls, v0)
             return;
     }
     const uint32_t sp = call.sp();
-    const uint32_t kind = call.read<uint32_t>(sp);
+    const uint32_t kind = as<DptoliFrame>(sp)->numClass;
     call.leave(v1, kind);
     if (kind == 2 || kind < 2)
         return done(0);
-    const int32_t exponent = call.read<int32_t>(sp + 8);
+    const int32_t exponent = as<DptoliFrame>(sp)->exponent;
     call.leave(a0, static_cast<uint32_t>(exponent));
     bool saturate = kind == 4;
     if (!saturate)
@@ -486,12 +491,12 @@ TMB_ROUTINE(0x218648, "dptoli", calls, v0)
     }
     if (saturate)
     {
-        call.leave(v1, call.read<uint32_t>(sp + 4));
+        call.leave(v1, as<DptoliFrame>(sp)->sign);
         call.leave64(a0, 0xffffffff80000000ull);
         return done(call.reg64(v1) != 0 ? 0xffffffff80000000ull : 0x7fffffffull);
     }
-    const uint64_t value = call.read<uint64_t>(sp + 0x10) >> ((60 - exponent) & 63);
-    call.leave(a0, call.read<uint32_t>(sp + 4));
+    const uint64_t value = as<DptoliFrame>(sp)->fraction >> ((60 - exponent) & 63);
+    call.leave(a0, as<DptoliFrame>(sp)->sign);
     const uint32_t low = static_cast<uint32_t>(value);
     call.leave(v1, 0u - low);
     done(call.reg64(a0) != 0 ? call.reg64(v1) : static_cast<uint64_t>(static_cast<int64_t>(static_cast<int32_t>(low))));

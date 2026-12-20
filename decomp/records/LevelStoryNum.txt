@@ -1,0 +1,3 @@
+# LevelStoryNum: one level's entry of Shell::m_levelStoryNumMap (0x426570, an int a level, 22 levels): the level's place in the story (the "%d/8" UiMemCard::getLevelNames prints)
+instances 0 4 0
+0 uint32_t storyNumber (int32_t) the level's story number (1..8)

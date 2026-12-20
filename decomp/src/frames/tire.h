@@ -177,6 +177,13 @@ namespace tmb::decomp::frames
         uint32_t savedF28;                       // +0x140 (float)
         uint8_t pad21[0xc];
     };
+    // tireIsDrivableSlope__7VehicleP8_fvector
+    struct VehicleTireIsDrivableSlopeFrame
+    {
+        uint8_t pad0[0x8];
+        uint32_t normalZ;                        // +0x8 the normal copied to sp (mathfCopyVector), its z (float) (own frame: the tool missed open64(kFrame))
+        uint8_t pad1[0x44];
+    };
 #pragma pack(pop)
     static_assert(sizeof(VehicleTireInitJumpFrame) == 0x40);
     static_assert(offsetof(VehicleTireInitJumpFrame, savedF20) == 0x30);
@@ -261,4 +268,6 @@ namespace tmb::decomp::frames
     static_assert(offsetof(VehicleTireUpdateTiresFrame, savedF26) == 0x130);
     static_assert(offsetof(VehicleTireUpdateTiresFrame, savedF27) == 0x138);
     static_assert(offsetof(VehicleTireUpdateTiresFrame, savedF28) == 0x140);
+    static_assert(sizeof(VehicleTireIsDrivableSlopeFrame) == 0x50);
+    static_assert(offsetof(VehicleTireIsDrivableSlopeFrame, normalZ) == 0x8);
 }

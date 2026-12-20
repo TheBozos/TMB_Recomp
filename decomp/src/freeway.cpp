@@ -3,6 +3,8 @@
 #include "smalldata.h"
 using tmb::decomp::sdata;
 #include "tmb/decomp/routine.h"
+#include "records/hierswitch.h"
+#include "records/ShellInfo.h"
 #include "frames/freeway.h"
 #include "records/Vehicle.h"
 #include "records/GameData.h"
@@ -17,6 +19,8 @@ using tmb::decomp::sdata;
 
 namespace sym = tmb::decomp::symbols;
 using tmb::decomp::Call;
+using tmb::decomp::records::hierswitch;
+using tmb::decomp::records::ShellInfo;
 using namespace tmb::decomp::frames;
 using tmb::decomp::element;
 using tmb::decomp::records::Vehicle;
@@ -39,7 +43,7 @@ TMB_ROUTINE(0x12e140, "cleanupOnShutdown__7Freeway", calls, none)
     };
     if (call.from == kEnd)
         return;
-    call.leave(a0, call.read<uint32_t>(call.arg(0) + 0x360));
+    call.leave(a0, as<Freeway>(call.arg(0))->craneLight);
     if (call.reg64(a0) != 0)
         call.jumpGuest(kPlightDestroy);
 }
@@ -108,10 +112,10 @@ TMB_ROUTINE(0x12d858, "freewayInitBefore__7Freeway", calls, none)
         call.open64(0x20, {{s0, 0}, {ra, 0x10}});
         call.move(s0, a0);
         const uint32_t self = call.reg(s0);
-        call.write<uint32_t>(self, 0);
+        as<Freeway>(self)->craneRunning = 0;
         call.leave(a0, self + 0x60);
-        call.write<uint32_t>(self + 8, 0);
-        call.write<uint32_t>(self + 0xc, 0);
+        as<Freeway>(self)->carUnlockGiven = 0;
+        as<Freeway>(self)->craneDustDone = 0;
         if (call.callGuest(8, kTrainInitBefore, kFirstTrain))
             return;
         [[fallthrough]];
@@ -126,11 +130,11 @@ TMB_ROUTINE(0x12d858, "freewayInitBefore__7Freeway", calls, none)
         const uint32_t self = call.reg(s0);
         call.leave(v1, 1);
         call.leave(v0, 0xffffffffu);
-        call.write<uint32_t>(self + 0x24, 0xffffffffu);
-        call.write<uint32_t>(self + 0x1c, 1);
-        call.write<uint32_t>(self + 0x360, 0);
-        call.write<uint32_t>(self + 0x14, 0);
-        call.write<uint32_t>(self + 0x18, 1);
+        as<Freeway>(self)->wreckStep = 0xffffffffu;
+        as<Freeway>(self)->trainHeld[1] = 1;
+        as<Freeway>(self)->craneLight = 0;
+        as<Freeway>(self)->wreckDone = 0;
+        as<Freeway>(self)->trainHeld[0] = 1;
         call.close64(0x20, {{ra, 0x10}, {s0, 0}});
         break;
     }
@@ -165,12 +169,12 @@ TMB_ROUTINE(0x12e160, "startBridgeDestruct__7FreewayP11_hierswitchP8_fvectorT2",
         call.move(s0, a0);
         call.move(a0, a1);
         const uint32_t self = call.reg(s0);
-        call.leave(v1, call.read<uint32_t>(self + 0x24));
+        call.leave(v1, as<Freeway>(self)->wreckStep);
         call.move(a1, a2);
         if (call.reg64(v1) != call.reg64(v0))
             return finish();
-        call.write<uint32_t>(self + 0x20, call.reg(a0));
-        call.write<uint32_t>(self + 0x24, 0);
+        as<Freeway>(self)->bridge = call.reg(a0);
+        as<Freeway>(self)->wreckStep = 0;
         call.leave(a0, self + 0x30);
         if (call.callGuest(8, kCopyVector, kCopied))
             return;
@@ -367,18 +371,19 @@ afterAddMessage2:
     call.leave(a1, 1);
     call.leave(a0, 0xf);
     call.leave(v1, call.reg(v1) + call.reg(v0));
+    // type: v1 ShellInfo 0x1a220
 nextSlot:
-    call.leave(v0, call.read<uint32_t>(call.reg(v1) + 0xa8));
+    call.leave(v0, element<&ShellInfo::carSelectId>(call.reg(v1) + 0xa8));
     if (call.reg64(v0) != call.reg64(a2))
     {
         call.leave(a0, call.reg(a0) - 0x1);
         goto slotNext;
     }
-    call.leave(v0, call.read<uint32_t>(call.reg(v1)));
+    call.leave(v0, element<&ShellInfo::storyMovie1State>(call.reg(v1)));
     call.write<uint32_t>(call.reg(v1) - 0x94, 0);
     if (call.reg64(v0) != call.reg64(a1))
         goto slotDone;
-    call.write<uint32_t>(call.reg(v1), 0);
+    element<&ShellInfo::storyMovie1State>(call.reg(v1)) = 0;
 slotDone:
     call.leave(a0, call.reg(a0) - 0x1);
 slotNext:
@@ -564,21 +569,21 @@ TMB_ROUTINE(0x12df20, "bridgeDust__7Freewayb", calls, none)
     // dustMinMax_927;
 nextPuff:
     // type: s0 GameData 0x610
-    f[12] = as<GameData>(call.reg(s3) + 0x4d00)->dustMinMax_927[0];
-    f[13] = as<GameData>(call.reg(s0) - 0x610)->dustMinMax_927[1];
+    f[12] = element<&GameData::dustMinMax_927>(call.reg(s3) + 0x5310);
+    f[13] = element<&GameData::dustMinMax_927>(call.reg(s0) + 0x4);
     call.leave(s1, call.reg(s1) + 1);
     if (call.callGuest(8, kMathfRandf, kAfterMathfRandf1)) return;
 afterMathfRandf1:
     // type: s0 GameData 0x610
-    f[12] = as<GameData>(call.reg(s0) - 0x610)->dustMinMax_927[2];
+    f[12] = element<&GameData::dustMinMax_927>(call.reg(s0) + 0x8);
     f[21] = f[0];
-    f[13] = as<GameData>(call.reg(s0) - 0x610)->dustMinMax_927[3];
+    f[13] = element<&GameData::dustMinMax_927>(call.reg(s0) + 0xc);
     if (call.callGuest(8, kMathfRandf, kAfterMathfRandf2)) return;
 afterMathfRandf2:
     // type: s0 GameData 0x610
-    f[13] = as<GameData>(call.reg(s0) - 0x610)->dustMinMax_927[5];
+    f[13] = element<&GameData::dustMinMax_927>(call.reg(s0) + 0x14);
     f[20] = f[0];
-    f[12] = as<GameData>(call.reg(s0) - 0x610)->dustMinMax_927[4];
+    f[12] = element<&GameData::dustMinMax_927>(call.reg(s0) + 0x10);
     if (call.callGuest(8, kMathfRandf, kAfterMathfRandf3)) return;
 afterMathfRandf3:
     f[14] = f[0];
@@ -736,7 +741,7 @@ afterBridgeDust1:
     call.leave(t1, 0x168);
     f[14] = call.read<uint32_t>(0x4f7ebc); // 0.02f
     call.move(a2, s0);
-    call.leave(a1, call.read<uint32_t>(call.reg(v0) + 0x14));
+    call.leave(a1, as<hierswitch>(call.reg(v0))->child2);
     call.leave(a3, call.reg(s3) + 0x40);
     call.leave(a0, sdata->game);
     f[15] = f[14];

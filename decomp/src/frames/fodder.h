@@ -17,9 +17,21 @@ namespace tmb::decomp::frames
         uint64_t savedRa;                        // +0x20
         uint8_t pad2[0x8];
     };
+    // fodderRespawn__7Vehicle
+    struct VehicleFodderRespawnFrame
+    {
+        uint32_t deltaX;                         // +0x0 a vehicle's cs less the spawn point, x (float)
+        uint32_t deltaY;                         // +0x4 the difference's y (float)
+        uint32_t deltaZ;                         // +0x8 the difference's z (float)
+        uint8_t pad0[0x74];
+    };
 #pragma pack(pop)
     static_assert(sizeof(VehicleHighwayFodderUpdateInputsFrame) == 0x30);
     static_assert(offsetof(VehicleHighwayFodderUpdateInputsFrame, savedS0) == 0x0);
     static_assert(offsetof(VehicleHighwayFodderUpdateInputsFrame, savedS1) == 0x10);
     static_assert(offsetof(VehicleHighwayFodderUpdateInputsFrame, savedRa) == 0x20);
+    static_assert(sizeof(VehicleFodderRespawnFrame) == 0x80);
+    static_assert(offsetof(VehicleFodderRespawnFrame, deltaX) == 0x0);
+    static_assert(offsetof(VehicleFodderRespawnFrame, deltaY) == 0x4);
+    static_assert(offsetof(VehicleFodderRespawnFrame, deltaZ) == 0x8);
 }

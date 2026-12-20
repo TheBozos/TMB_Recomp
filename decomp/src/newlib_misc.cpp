@@ -2,11 +2,15 @@
 // and the SDK's kputs (deci2.c). Written by hand from the lifted routines.
 #include "symbols.h"
 #include "tmb/decomp/routine.h"
+#include "records/GameData.h"
 
 #include <cstdint>
 
 namespace sym = tmb::decomp::symbols;
 using tmb::decomp::Call;
+using tmb::decomp::fieldAt;
+using tmb::decomp::as;
+using tmb::decomp::records::GameData;
 
 namespace
 {
@@ -172,7 +176,7 @@ TMB_ROUTINE(0x21c268, "atexit", calls, v0)
         call.open64(0x30, {{s0, 0}, {s1, 0x10}, {ra, 0x20}});
         call.leave(s0, 0x4e0000);
         call.move(s1, a0);
-        const uint32_t r = call.read<uint32_t>(sym::o_impure_ptr);
+        const uint32_t r = fieldAt<&GameData::impure_ptr>(sym::o_impure_ptr);
         block = call.read<uint32_t>(r + kList);
         if (block == 0)
         {
@@ -194,7 +198,7 @@ TMB_ROUTINE(0x21c268, "atexit", calls, v0)
     {
         block = call.reg(v0);
         call.leave(a1, block);
-        const uint32_t r = call.read<uint32_t>(sym::o_impure_ptr);
+        const uint32_t r = fieldAt<&GameData::impure_ptr>(sym::o_impure_ptr);
         call.leave(v1, r);
         if (block == 0)
         {

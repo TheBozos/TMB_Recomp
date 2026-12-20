@@ -11,12 +11,17 @@ using tmb::decomp::records::TheGame;
 #include "smalldata.h"
 using tmb::decomp::sdata;
 #include "tmb/decomp/routine.h"
+#include "records/Waypoint.h"
+#include "records/Highway.h"
 #include "bozo/recomp.h"
 
 #include <cstdint>
 
 namespace sym = tmb::decomp::symbols;
 using tmb::decomp::Call;
+using tmb::decomp::fieldAt;
+using tmb::decomp::records::Waypoint;
+using tmb::decomp::records::Highway;
 
 // int HighwayPTool::readHighwaysFromDisk(Highway *ways, int count): reads the level's highway point file (its
 // dbFilenames name, 32 bytes each; strcpy-like 0x21dcd0, read to 0x900000 by 0x1c21d0). Missing (-2) or of a version
@@ -72,7 +77,7 @@ TMB_ROUTINE(0x13aab8, "readHighwaysFromDisk__12HighwayPToolP7Highwayi", calls, n
     call.move(s4, a0);
     call.move(s0, a1);
     call.move(a0, sp);
-    call.leave(v0, as<TheGame>(call.reg(v1) - 0x1b0000)->level);
+    call.leave(v0, fieldAt<&TheGame::level>(call.reg(v1) + 0x3db0));
     call.leave(v0, call.reg(v0) << 5);
     call.leave(a1, call.reg(v0) + call.reg(a2));
     if (call.callGuest(8, kStrcpy21dcd0, kAfterName)) return;
@@ -97,9 +102,10 @@ emptyMissing:
     call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(a1), call.reg(v0)));
     call.leave(a1, call.reg(a1) + 1);
     call.leave(v0, call.reg(v1) + call.reg(s4));
+    // type: v0 Highway
     call.leave(v1, static_cast<int64_t>(call.reg64(a1)) < static_cast<int64_t>(call.reg64(s0)));
-    call.write<uint32_t>(call.reg(v0) + 0x2440, 0);
-    call.write<uint32_t>(call.reg(v0) + 0x2444, 0);
+    as<Highway>(call.reg(v0))->lanes = 0;
+    as<Highway>(call.reg(v0))->waypointCount = 0;
     if (call.reg64(v1) != 0)
     {
         if (call.checkpoint(32, kEmptyMissing)) return;
@@ -130,9 +136,10 @@ emptyVersion:
     call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(a2), call.reg(v0)));
     call.leave(a2, call.reg(a2) + 1);
     call.leave(v0, call.reg(v1) + call.reg(s4));
+    // type: v0 Highway
     call.leave(v1, static_cast<int64_t>(call.reg64(a2)) < static_cast<int64_t>(call.reg64(s0)));
-    call.write<uint32_t>(call.reg(v0) + 0x2440, 0);
-    call.write<uint32_t>(call.reg(v0) + 0x2444, 0);
+    as<Highway>(call.reg(v0))->lanes = 0;
+    as<Highway>(call.reg(v0))->waypointCount = 0;
     if (call.reg64(v1) != 0)
     {
         if (call.checkpoint(32, kEmptyVersion)) return;
@@ -161,31 +168,34 @@ readWays:
     call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(s3), call.reg(s6)));
 nextWay:
     call.leave(v1, call.reg(v0) + call.reg(s4));
+    // type: v1 Highway
     call.leave(v0, as<HighwayPointFileWay>(call.reg(s2))->pointCount);
     call.move(s1, v1);
     call.leave(s2, call.reg(s2) + 4);
     call.move(a0, s1);
-    call.write<uint32_t>(call.reg(v1) + 0x2444, call.reg(v0));
+    as<Highway>(call.reg(v1))->waypointCount = call.reg(v0);
     call.leave(s0, call.reg(v0) << 4);
     call.move(a2, s0);
     call.leave(v0, as<HighwayPointFileWay>(call.reg(s2) - 0x4)->word);
     call.leave(s2, call.reg(s2) + 4);
     call.move(a1, s2);
-    call.write<uint32_t>(call.reg(v1) + 0x2440, call.reg(v0));
+    as<Highway>(call.reg(v1))->lanes = call.reg(v0);
     if (call.callGuest(8, kMemcpy21d008, kAfterCopyPoints)) return;
 afterCopyPoints:
+    // type: s1 Highway
     call.leave(s2, call.reg(s2) + call.reg(s0));
-    call.leave(v0, call.read<uint32_t>(call.reg(s1) + 0x2444));
+    call.leave(v0, as<Highway>(call.reg(s1))->waypointCount);
     call.leave(a0, 0);
     if (static_cast<int64_t>(call.reg64(v0)) <= 0)
         goto noPoints;
     call.leave(a1, call.reg(s3) + 1);
 clearPoint:
     call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(s3), call.reg(s6)));
-    call.write<uint32_t>(call.reg(s1) + 0xc, 0);
+    as<Waypoint>(call.reg(s1))->occupants = 0;
     call.leave(a0, call.reg(a0) + 1);
     call.leave(v1, call.reg(v0) + call.reg(s4));
-    call.leave(v0, call.read<uint32_t>(call.reg(v1) + 0x2444));
+    // type: v1 Highway
+    call.leave(v0, as<Highway>(call.reg(v1))->waypointCount);
     call.leave(v0, static_cast<int64_t>(call.reg64(a0)) < static_cast<int64_t>(call.reg64(v0)));
     call.leave(s1, call.reg(s1) + 0x10);
     if (call.reg64(v0) != 0)

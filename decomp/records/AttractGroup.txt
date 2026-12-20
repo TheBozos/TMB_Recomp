@@ -11,3 +11,4 @@ array 20 int16_t pathPoint 72  # per destination group: the point to head for on
 array b0 int8_t pathNextGroup 72  # per destination group: the next group on the way there, -1 none (Driver::driverGetLookAheadPos)
 array f8 uint8_t speedToGroup 72  # per destination group: the speed byte for driving from this group to it (Driver::driverUpdateNextPoint: pointSetSpeed = byte * 0.02444)
 array 140 uint8_t visibleGroup 72  # per group: bit 0 set when that group is visible from this one (Driver::driverUpdate targetGroupVisible, driverGetPointInFrontOfVehicle)
+18 uint32_t maxBeadRange (float) the group's bead range (attractGetMaxRangeForBeadBetweenGroups reads it; attractiInitGroupInfo clears it)

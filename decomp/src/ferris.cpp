@@ -4,6 +4,7 @@
 #include "smalldata.h"
 using tmb::decomp::sdata;
 #include "tmb/decomp/routine.h"
+#include "records/Fx.h"
 #include "frames/ferris.h"
 #include "records/TakeHitDat.h"
 #include "records/HierCsPool.h"
@@ -13,6 +14,7 @@ using tmb::decomp::sdata;
 
 namespace sym = tmb::decomp::symbols;
 using tmb::decomp::Call;
+using tmb::decomp::records::Fx;
 using namespace tmb::decomp::frames;
 using tmb::decomp::records::TakeHitDat;
 using tmb::decomp::records::HierCsPool;
@@ -23,18 +25,19 @@ using tmb::decomp::records::FVector;
 // FerrisWheel::InitFerrisWheelBefore()
 TMB_ROUTINE(0x12a3b8, "InitFerrisWheelBefore__11FerrisWheel", leaf, none)
 {
-    call.write<int32_t>(call.arg(0) + 0x94u, 0);
-    call.write<int32_t>(call.arg(0) + 0x90u, 0);
+    as<FerrisWheel>(call.arg(0))->hierNode = std::bit_cast<uint32_t>(static_cast<int32_t>(0));
+    as<FerrisWheel>(call.arg(0))->cs = std::bit_cast<uint32_t>(static_cast<int32_t>(0));
 }
 
 // AddEpNode__11FerrisWheeliP9_hierhead
 TMB_ROUTINE(0x12aca0, "AddEpNode__11FerrisWheeliP9_hierhead", leaf, v0)
+// type: a0 FerrisWheel
 {
     if (call.arg64(1) != 10401)
     {
         if (call.arg64(1) == 10402)
         {
-            call.write<int32_t>(call.arg(0) + 0x98u, static_cast<int32_t>(call.arg(2)));
+            as<FerrisWheel>(call.arg(0))->node2 = std::bit_cast<uint32_t>(static_cast<int32_t>(static_cast<int32_t>(call.arg(2))));
             call.ret(0x28a2u);
         }
         else
@@ -44,7 +47,8 @@ TMB_ROUTINE(0x12aca0, "AddEpNode__11FerrisWheeliP9_hierhead", leaf, v0)
     }
     else
     {
-        call.write<int32_t>(call.arg(0) + 0x94u, static_cast<int32_t>(call.arg(2)));
+        // type: a0 FerrisWheel
+        as<FerrisWheel>(call.arg(0))->hierNode = std::bit_cast<uint32_t>(static_cast<int32_t>(static_cast<int32_t>(call.arg(2))));
         call.ret(0x28a2u);
     }
 }
@@ -383,6 +387,7 @@ afterParticleCreateFx:
     if (call.callGuest(8, kParticleGetParticle, kAfterParticleGetParticle)) return;
 afterParticleGetParticle:
     call.move(a0, v0);
+    // type: a0 Fx
     call.leave(v1, sdata->state_798);
     if (call.reg64(a0) == 0)
         goto checkStop;
@@ -399,8 +404,8 @@ afterParticleGetParticle:
     f[0] = bozo::ps2f::fromInt(f[0]);
     f[0] = bozo::fadd(ctx, f[0], f[20]);
     f[1] = bozo::fsub(ctx, f[1], f[2]);
-    call.write<uint32_t>(call.reg(a0) + 0x2d8c, f[0]);
-    call.write<uint32_t>(call.reg(a0) + 0x2da0, f[1]);
+    as<Fx>(call.reg(a0))->zScale = f[0];
+    as<Fx>(call.reg(a0))->directionLength = f[1];
 checkStop:
     call.leave(v0, 5);
     {

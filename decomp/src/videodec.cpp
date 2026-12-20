@@ -16,6 +16,7 @@ using tmb::decomp::records::VideoDec;
 
 namespace sym = tmb::decomp::symbols;
 using tmb::decomp::Call;
+using tmb::decomp::element;
 using namespace tmb::decomp::frames;
 using tmb::decomp::records::SceMpegCbDataTimeStamp;
 using tmb::decomp::records::SceMpegCbDataError;
@@ -23,22 +24,22 @@ using tmb::decomp::records::SceMpegCbDataError;
 // videoDecReset(VideoDec *)
 TMB_ROUTINE(0x1fe6c8, "videoDecReset__FP8VideoDec", leaf, v0)
 {
-    call.write<int32_t>(call.arg(0) + 0xa8u, 0);
+    as<VideoDec>(call.arg(0))->state = 0;
     call.ret(1u);
 }
 
 // videoDecGetState(VideoDec *)
 TMB_ROUTINE(0x1fe720, "videoDecGetState__FP8VideoDec", leaf, v0)
 {
-    const int32_t value = call.read<int32_t>(call.arg(0) + 0xa8u);
+    const int32_t value = as<VideoDec>(call.arg(0))->state;
     call.ret(value);
 }
 
 // videoDecSetState(VideoDec *, unsigned int)
 TMB_ROUTINE(0x1fe728, "videoDecSetState__FP8VideoDecUi", leaf, v0)
 {
-    const int32_t value = call.read<int32_t>(call.arg(0) + 0xa8u);
-    call.write<int32_t>(call.arg(0) + 0xa8u, static_cast<int32_t>(call.arg(1)));
+    const int32_t value = as<VideoDec>(call.arg(0))->state;
+    as<VideoDec>(call.arg(0))->state = static_cast<int32_t>(call.arg(1));
     call.ret(value);
 }
 // int videoDecCreate(VideoDec *vd, u_char *mpegWork, int mpegWorkSize, u_long128 *data, u_long128 *tag, int tagSize,
@@ -567,7 +568,7 @@ afterVoBufReset:
     if (call.callGuest(8, kDecBs0, kAfterDecBs0)) return;
 afterDecBs0:
 waitEmpty:
-    call.leave(v0, as<GameData>(call.reg(s0) - 0x28fd18)->voBuf[3]);
+    call.leave(v0, element<&GameData::voBuf>(call.reg(s0) + 0xc));
     if (call.reg64(v0) != 0)
     {
         if (call.checkpoint(32, kWaitEmpty)) return;
@@ -693,7 +694,7 @@ gotPicture:
     call.leave(v0, call.reg(v0) - call.reg(s0));
     call.leave(s7, static_cast<uint32_t>(static_cast<int32_t>(call.reg(v1)) >> 2));
     call.leave(fp, static_cast<uint32_t>(static_cast<int32_t>(call.reg(s2)) >> 1));
-    call.leave(v1, as<GameData>(call.reg(a1) - 0x28fd18)->voBuf[4]);
+    call.leave(v1, element<&GameData::voBuf>(call.reg(a1) + 0x10));
     call.leave(s5, static_cast<uint32_t>(static_cast<int32_t>(call.reg(v0)) >> 1));
     call.leave(s1, 0);
     if (static_cast<int64_t>(call.reg64(v1)) <= 0)
@@ -706,8 +707,8 @@ nextTagPair:
     call.leave(v0, 0x4c0000);
     call.leave(v1, 0x4c0000);
     call.leave(v0, call.reg(v0) + 0x4a18); // voBuf
-    call.leave(a2, as<GameData>(call.reg(v1) - 0x28b300)->voBuf[0]); // voBuf
-    call.leave(a1, as<GameData>(call.reg(v0) - 0x28fd18)->voBuf[1]);
+    call.leave(a2, element<&GameData::voBuf>(call.reg(v1) + 0x4a18)); // voBuf
+    call.leave(a1, element<&GameData::voBuf>(call.reg(v0) + 0x4));
     call.leave(a0, 0x4c0000);
     call.leave(a0, call.reg(a0) + 0x4ae8); // display
     call.leave(a2, call.reg(a2) + call.reg(s6));
@@ -726,8 +727,8 @@ afterSetTopTags:
     call.leave(v0, 0x4c0000);
     call.leave(v1, 0x4c0000);
     call.leave(v0, call.reg(v0) + 0x4a18); // voBuf
-    call.leave(a2, as<GameData>(call.reg(v1) - 0x28b300)->voBuf[0]); // voBuf
-    call.leave(a1, as<GameData>(call.reg(v0) - 0x28fd18)->voBuf[1]);
+    call.leave(a2, element<&GameData::voBuf>(call.reg(v1) + 0x4a18)); // voBuf
+    call.leave(a1, element<&GameData::voBuf>(call.reg(v0) + 0x4));
     call.leave(a0, 0x4c0000);
     call.leave(a0, call.reg(a0) + 0x4ae8); // display
     call.leave(a2, call.reg(a2) + call.reg(s6));
@@ -746,7 +747,7 @@ afterSetBottomTags:
     call.leave(v0, 0x110000);
     call.leave(a1, call.reg(a1) + 0x4a18); // voBuf
     call.leave(v1, 0x80000);
-    call.leave(a0, as<GameData>(call.reg(a1) - 0x28fd18)->voBuf[4]);
+    call.leave(a0, element<&GameData::voBuf>(call.reg(a1) + 0x10));
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave64(v1, call.reg64(v1) | 0x5740ull);
     call.leave(s6, call.reg(s6) + call.reg(v0));

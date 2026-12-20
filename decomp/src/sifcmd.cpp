@@ -2,16 +2,23 @@
 // lifted ones: reads and writes by name, the registers the original leaves at the end).
 #include "symbols.h"
 #include "tmb/decomp/routine.h"
+#include "records/SifCmdSysPacket.h"
+#include "records/SifCmdData.h"
 
 namespace sym = tmb::decomp::symbols;
 using tmb::decomp::Call;
+using tmb::decomp::as;
+using tmb::decomp::records::SifCmdSysPacket;
+using tmb::decomp::records::SifCmdData;
 
 // _set_sreg
 TMB_ROUTINE(0x225620, "_set_sreg", leaf, v0)
 {
-    const int32_t value = call.read<int32_t>(call.arg(0) + 0x10u);
-    const int32_t value2 = call.read<int32_t>(call.arg(1) + 0x1cu);
-    const int32_t value3 = call.read<int32_t>(call.arg(0) + 0x14u);
+    // type: a1 SifCmdData
+    // type: a0 SifCmdSysPacket
+    const int32_t value = std::bit_cast<int32_t>(as<SifCmdSysPacket>(call.arg(0))->arg0);
+    const int32_t value2 = std::bit_cast<int32_t>(as<SifCmdData>(call.arg(1))->sregs);
+    const int32_t value3 = std::bit_cast<int32_t>(as<SifCmdSysPacket>(call.arg(0))->arg1);
     call.write<int32_t>(((value << 2) + value2), static_cast<int32_t>(value3));
     call.ret(((value << 2) + value2));
 
@@ -23,8 +30,10 @@ TMB_ROUTINE(0x225620, "_set_sreg", leaf, v0)
 // _change_addr
 TMB_ROUTINE(0x225640, "_change_addr", leaf, v0)
 {
-    const int32_t value = call.read<int32_t>(call.arg(0) + 0x10u);
-    call.write<int32_t>(call.arg(1) + 0x8u, static_cast<int32_t>(value));
+    // type: a1 SifCmdData
+    // type: a0 SifCmdSysPacket
+    const int32_t value = std::bit_cast<int32_t>(as<SifCmdSysPacket>(call.arg(0))->arg0);
+    as<SifCmdData>(call.arg(1))->iopBuf = std::bit_cast<uint32_t>(static_cast<int32_t>(static_cast<int32_t>(value)));
     call.ret(value);
 }
 

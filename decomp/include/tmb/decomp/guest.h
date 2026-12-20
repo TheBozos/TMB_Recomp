@@ -89,6 +89,23 @@ namespace tmb::decomp
         return *reinterpret_cast<E *>(at(g_ram, address, sizeof(E)));
     }
 
+    // One field of a record at its own guest address, typed: fieldAt<&GameData::gCommBusy>(sym::gCommBusy). Only the
+    // field's bytes are reached (at() with its size), so a field of a large fixed record (.data, .bss) reaches its
+    // native block's home without taking the whole record's span.
+    template <auto Member>
+    struct FieldOf;
+    template <typename C, typename M, M C::*P>
+    struct FieldOf<P>
+    {
+        using type = M;
+    };
+    template <auto Member>
+    inline typename FieldOf<Member>::type &fieldAt(uint32_t address)
+    {
+        using M = typename FieldOf<Member>::type;
+        return *reinterpret_cast<M *>(at(g_ram, address, sizeof(M)));
+    }
+
     // lq and sq: the 16 bytes at the address with its low 4 bits cleared, wherever they live (guest RAM or the
     // scratchpad).
     inline void lq(uint8_t *ram, uint32_t address, void *out) { std::memcpy(out, at(ram, address & ~15u, 16), 16); }

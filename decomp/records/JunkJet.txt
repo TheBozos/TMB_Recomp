@@ -17,3 +17,4 @@ f4 uint32_t crashSwitch the hierswitch node set to 1 at the crash (hierSetSwitch
 f8 uint32_t debrisNode the debris passed to blowDebris at the crash (UpdateDeath)
 118 uint32_t soundCrashing the jet sound's (+0x104) +0x14: set to 1 when the crash starts (UpdateJet)
 member 80 FVector 6 waypoints  # the loop's waypoints (+0x80 + 0x10 * n, n = +0x74 waypoint; InitJetAfter sets five, +0xd0 the crash start); UpdateJet steers to waypoints[n] (x +0x80, y +0x84)
+f0 uint32_t node the jet's hierarchy node (AddEpNode id 10003; TheGame's jetNode +0x1aa900)

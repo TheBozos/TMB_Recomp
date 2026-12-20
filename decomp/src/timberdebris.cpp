@@ -9,6 +9,7 @@ using tmb::decomp::records::TheGame;
 using tmb::decomp::sdata;
 #include "tmb/decomp/ps2float.h"
 #include "tmb/decomp/routine.h"
+#include "records/hierhead.h"
 #include "frames/timberdebris.h"
 #include "records/HierCsPool.h"
 #include "records/TimberDebrisPool.h"
@@ -20,6 +21,8 @@ using tmb::decomp::sdata;
 namespace sym = tmb::decomp::symbols;
 namespace ps2 = tmb::decomp::ps2;
 using tmb::decomp::Call;
+using tmb::decomp::fieldAt;
+using tmb::decomp::records::hierhead;
 using namespace tmb::decomp::frames;
 using tmb::decomp::records::HierCsPool;
 using tmb::decomp::records::TimberDebrisPool;
@@ -31,7 +34,7 @@ using tmb::decomp::records::Destructible;
 TMB_ROUTINE(0x189788, "skipInstanceProxy__FP9_hierhead", leaf, v0)
 {
     const uint64_t arg64_0 = call.arg64(0);
-    const int32_t value = call.read<int32_t>(call.arg(0));
+    const int32_t value = std::bit_cast<int32_t>(as<hierhead>(call.arg(0))->word);
     if (static_cast<int32_t>((value & 0xfffc0000u)) != 1747451904)
     {
         call.ret(call.arg(0));
@@ -69,9 +72,10 @@ TMB_ROUTINE(0x189580, "InitBefore__16TimberDebrisPool", calls, none)
     for (;;)
     {
         const uint32_t debris = call.reg(a0);
-        call.write<uint32_t>(debris, 0);
+        // type: debris TimberDebris
+        as<TimberDebris>(debris)->state = 0;
         call.leave(v0, call.reg(v0) - 1);
-        call.write<uint32_t>(debris + 0x8, 0);
+        as<TimberDebris>(debris)->cs = 0;
         call.leave(a0, debris + kDebrisSize);
         if (call.reg64(v0) == 0)
             break;
@@ -114,7 +118,8 @@ TMB_ROUTINE(0x1895b0, "InitAfter__16TimberDebrisPool", calls, none)
         }
         if (from == kCreated)
         {
-            call.write<uint32_t>(call.reg(s0) + 0x8, call.reg(v0));
+            // type: s0 TimberDebris
+            as<TimberDebris>(call.reg(s0))->cs = call.reg(v0);
             call.move(a0, v0);
             if (call.callGuest(8, kAddToCsList, kAdded))
                 return;
@@ -151,7 +156,7 @@ TMB_ROUTINE(0x1895f8, "Update__16TimberDebrisPool", calls, none)
         call.open64(0x30, {{s1, 0x10}, {s0, 0}, {ra, 0x20}});
         call.leave(s1, 10);
         call.move(s0, a0);
-        call.leave(v0, as<TheGame>(call.reg(s0) - 0x1b1e10)->timberDebris0Active);
+        call.leave(v0, fieldAt<&TheGame::timberDebris0Active>(call.reg(s0)));
     }
     else if (from != kNext && from != kUpdated)
         return;
@@ -202,13 +207,14 @@ TMB_ROUTINE(0x189c08, "Deactivate__12TimberDebris", calls, none)
         call.open64(0x20, {{s0, 0}, {ra, 0x10}});
         call.move(s0, a0);
         const uint32_t self = call.reg(s0);
-        call.write<uint32_t>(self, 0);
-        call.leave(v0, call.read<uint32_t>(self + 0x8));
+        as<TimberDebris>(self)->state = 0;
+        call.leave(v0, as<TimberDebris>(self)->cs);
         // type: v0 HierCsPool
         as<HierCsPool>(call.reg(v0))->drawMe = 0;
-        const uint32_t cs = call.read<uint32_t>(self + 0x8);
+        const uint32_t cs = as<TimberDebris>(self)->cs;
+        // type: cs HierCsPool
         call.leave(a1, cs + 0x60);
-        call.write<uint32_t>(cs, 0);
+        as<HierCsPool>(cs)->epNode = 0;
         call.leave(a0, cs + 0x20);
         if (call.callGuest(8, kRPHFromMatrix, kAngled))
             return;
@@ -267,7 +273,7 @@ TMB_ROUTINE(0x1898c0, "TestHAT__12TimberDebrisP8_fvectorT1", calls, none)
     {
         call.open64(0x20, {{s0, 0}, {ra, 0x10}});
         call.move(s0, a1);
-        call.leave(v1, call.read<uint32_t>(call.arg(0) + 0x4));
+        call.leave(v1, as<TimberDebris>(call.arg(0))->hier);
         call.leave(v0, call.read<uint32_t>(call.reg(v1)) >> 7);
         const uint32_t type = call.reg(v0) & 0x7ff;
         call.leave(v1, type);
@@ -333,7 +339,8 @@ TMB_ROUTINE(0x1897b8, "Init__12TimberDebrisP12Destructible", calls, none)
         kCentered = 0x189890, kReady = 0x189898
     };
     uint32_t *f = call.ctx->fu;
-    const auto cs = [&] { return call.read<uint32_t>(call.reg(s0) + 0x8); };
+    // type: s0 TimberDebris
+    const auto cs = [&] { return as<TimberDebris>(call.reg(s0))->cs; };
     switch (call.from)
     {
     case 0:
@@ -350,15 +357,15 @@ TMB_ROUTINE(0x1897b8, "Init__12TimberDebrisP12Destructible", calls, none)
     case kSkipped:
     {
         const uint32_t self = call.reg(s0);
-        call.write<uint32_t>(self + 0x4, call.reg(v0));
+        as<TimberDebris>(self)->hier = call.reg(v0);
         call.leave(v1, as<Destructible>(call.reg(s1))->node);
         call.leave(v0, call.read<uint32_t>(call.reg(v1)) >> 18);
-        call.write<uint32_t>(self + 0x100, call.reg(v0));
+        as<TimberDebris>(self)->sourceType = call.reg(v0);
         call.write<uint8_t>(call.reg(s2) + 0x8, static_cast<uint8_t>(call.reg(s4)));
-        call.leave(v0, call.read<uint32_t>(self + 0x4));
+        call.leave(v0, as<TimberDebris>(self)->hier);
         call.write<uint8_t>(call.reg(v0) + 0x8, 0);
         call.leave(a0, cs());
-        call.leave(a1, call.read<uint32_t>(self + 0x4));
+        call.leave(a1, as<TimberDebris>(self)->hier);
         if (call.callGuest(8, kSetCsEpNode, kAttached))
             return;
     }

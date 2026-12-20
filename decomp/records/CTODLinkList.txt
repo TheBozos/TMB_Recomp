@@ -3,3 +3,4 @@ instances 0 fc 0
 0 int32_t count entries held (GetNumEntries; AddEntry while under 12)
 4 int32_t first first node index, -1 empty
 8 int32_t last last node index, -1 empty
+member c LinkNode 12 nodes  # the list's 12 nodes (constructor; FindFreeNode walks them by 0x14)

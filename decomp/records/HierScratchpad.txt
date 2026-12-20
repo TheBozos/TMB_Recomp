@@ -39,3 +39,22 @@ member 290 Vu1DmaPkt 1 alphaPkt the alpha objects' VU1 packet (pktInitVu1Dma(spr
 2b4 uint32_t objsDrawn objects drawn this pass (hierObjectNode ++, 0 at hier/hier2p start)
 2b8 uint32_t vu1Size running VU1 size of the objects (hierTraverseAsm adds hierobject +0xe; 0 at hier/hier2p start)
 member 300 Vu1DmaPkt 1 objPkt the opaque objects' VU1 packet (pktInitVu1Dma(spr +0x300, hierObjPkt...)); copied to dmaVu1 at the end of hier; +0x308 its cursor (hier2ndDmaPtr in hier2p)
+3c uint32_t renderMode the render mode pktAddVu1Obj reads (scratchpad +0x3c): 1 picks the mode-1 MSCAL programs (0xb0 / 0xd68 / 0xd08)
+40 uint32_t texActivateArg hierTraverseAsm passes it as a3 to texmActivateTextureAsm (object draw / alpha link)
+5c uint32_t ctrlNext the node hierCtrlNode leaves here (hierTraverseAsm passes scratchpad +0x5c as a1, then goes on with it)
+60 uint8_t lodFlag 1, or the extraBlock's byte +0xf (hierTraverseAsm start); read as a word before the VU0 0x808 call
+view 6c uint32_t queuedObjs the objects queued with pktAddVu1ObjAsm since the last VIF1 kick (hierTraverseAsm ++, 0 at the kick)
+98 uint32_t animTransOut hierAnimTransNode's output (a2 = scratchpad +0x98): 0 pops the stack, else the children are walked
+220 uint64_t savedS0 hierTraverseAsm's saved s0
+240 uint64_t savedS4 hierTraverseAsm's saved s4
+248 uint64_t savedS5 hierTraverseAsm's saved s5
+250 uint64_t savedS6 hierTraverseAsm's saved s6
+258 uint64_t savedS7 hierTraverseAsm's saved s7
+260 uint64_t savedFp hierTraverseAsm's fp kept over the object calls
+268 uint64_t savedGp hierTraverseAsm's gp kept over the object calls
+270 uint64_t savedSp hierTraverseAsm's sp kept over the object calls (sp holds the alpha packet cursor meanwhile)
+2b0 uint32_t lastBounds the bounds word (s4) of the last object drawn (hierTraverseAsm)
+2bc uint32_t dmaKicked set (to the scratchpad address) once hierTraverseAsm kicked the VIF1 channel; a set one waits on BC0F
+3b0 uint32_t savedF20 (float) hierTraverseAsm's saved f20
+3b8 uint32_t savedF21 (float) hierTraverseAsm's saved f21
+3c0 uint32_t savedF22 (float) hierTraverseAsm's saved f22

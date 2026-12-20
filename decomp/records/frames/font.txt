@@ -1,7 +1,9 @@
 # font.cpp's stack frames: offsets from sp once the routine opened its frame
-frame fontSetCharSizesToFitScreen__Fiiiff FontSetCharSizesToFitScreenFrame 60
+frame fontSetCharSizesToFitScreen__Fiiiff FontSetCharSizesToFitScreenFrame 60 via sp
 50 uint32_t savedF20 (float)
 58 uint32_t savedF21 (float)
+8 uint32_t viewWidth viewGetWH's width
+c uint32_t viewHeight viewGetWH's height
 
 frame fontBuildPrim__FicP6QwData FontBuildPrimFrame 50
 0 uint32_t centerX the view's centre x, from viewGetCenter

@@ -60,7 +60,7 @@ TMB_ROUTINE(0x1da0b8, "getLightVolWeight__FP16_hierlightvolumeP8_fvector", calls
     else if (call.from != kColored)
         return;
     const uint32_t sp = call.sp();
-    const uint32_t r = call.read<uint8_t>(sp), g = call.read<uint8_t>(sp + 1), b = call.read<uint8_t>(sp + 2);
+    const uint32_t r = as<GetLightVolWeightFrame>(sp)->colourR, g = as<GetLightVolWeightFrame>(sp)->colourG, b = as<GetLightVolWeightFrame>(sp)->colourB;
     call.leave(v1, g);
     call.leave(a0, b);
     call.leave(v0, r + g + b);
@@ -97,15 +97,16 @@ TMB_ROUTINE(0x1da110, "doFogVolume__FiP14_hierfogvolumeP8_fvector", calls, none)
         return;
     uint32_t *f = call.ctx->fu;
     const uint32_t volume = call.reg(s0);
+    // type: volume HierFogVolume
     call.leave(at, lightvolume_k255);
     call.move(a0, s1);
-    call.leave(a3, call.read<uint8_t>(volume + 6));
+    call.leave(a3, as<HierFogVolume>(volume)->blue);
     f[12] = bozo::fdiv(call.ctx, f[0], lightvolume_k255);
-    f[13] = call.read<uint32_t>(volume + 0xc);
-    f[14] = call.read<uint32_t>(volume + 8);
-    f[15] = call.read<uint32_t>(volume + 0x10);
-    call.leave(a1, call.read<uint8_t>(volume + 4));
-    call.leave(a2, call.read<uint8_t>(volume + 5));
+    f[13] = as<HierFogVolume>(volume)->minRange;
+    f[14] = as<HierFogVolume>(volume)->maxRange;
+    f[15] = as<HierFogVolume>(volume)->farClip;
+    call.leave(a1, as<HierFogVolume>(volume)->red);
+    call.leave(a2, as<HierFogVolume>(volume)->green);
     call.close64(0x30, {{ra, 0x20}, {s1, 0x10}, {s0, 0}});
     call.jumpGuest(kFogSetVolumeParms);
 }
@@ -137,12 +138,13 @@ TMB_ROUTINE(0x1da170, "doAmbientVolume__FiP18_hierambientvolumeP8_fvector", call
         return;
     uint32_t *f = call.ctx->fu;
     const uint32_t volume = call.reg(s0);
+    // type: volume HierAmbientVolume
     call.leave(at, lightvolume_k255);
     call.move(a0, s1);
-    const uint32_t c6 = call.read<uint8_t>(volume + 6);
+    const uint32_t c6 = as<HierAmbientVolume>(volume)->blue;
     call.leave(a1, c6);
     f[12] = bozo::fdiv(call.ctx, f[0], lightvolume_k255);
-    const uint32_t c4 = call.read<uint8_t>(volume + 4), c5 = call.read<uint8_t>(volume + 5);
+    const uint32_t c4 = as<HierAmbientVolume>(volume)->red, c5 = as<HierAmbientVolume>(volume)->green;
     call.leave(v0, c4);
     call.leave(v1, c5);
     f[15] = bozo::ps2f::fromInt(c6);

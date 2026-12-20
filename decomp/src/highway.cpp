@@ -18,9 +18,9 @@ using tmb::decomp::records::Highway;
 // addOccupant__Q27Highway8WaypointP7Vehicle
 TMB_ROUTINE(0x139730, "addOccupant__Q27Highway8WaypointP7Vehicle", leaf, v0)
 {
-    const int32_t value = call.read<int32_t>(call.arg(0) + 0xcu);
-    call.write<int32_t>(call.arg(1) + 0x2014u, static_cast<int32_t>(value));
-    call.write<int32_t>(call.arg(0) + 0xcu, static_cast<int32_t>(call.arg(1)));
+    const int32_t value = std::bit_cast<int32_t>(as<Waypoint>(call.arg(0))->occupants);
+    as<Vehicle>(call.arg(1))->nextAtPoint = std::bit_cast<uint32_t>(static_cast<int32_t>(static_cast<int32_t>(value)));
+    as<Waypoint>(call.arg(0))->occupants = std::bit_cast<uint32_t>(static_cast<int32_t>(static_cast<int32_t>(call.arg(1))));
     call.ret(value);
 }
 
@@ -37,7 +37,8 @@ TMB_ROUTINE(0x139708, "isValid__7HighwayPQ27Highway8Waypoint", leaf, v0)
     }
     else
     {
-        const int32_t value = call.read<int32_t>(call.arg(0) + 0x2444u);
+        // type: a0 Highway
+        const int32_t value = std::bit_cast<int32_t>(as<Highway>(call.arg(0))->waypointCount);
         const bool isLess2 = call.arg64(1) < static_cast<uint64_t>(static_cast<int64_t>(static_cast<int32_t>((call.arg(0) + (value << 4)))));
         call.ret(static_cast<uint32_t>(isLess2));
 
@@ -49,7 +50,7 @@ TMB_ROUTINE(0x139708, "isValid__7HighwayPQ27Highway8Waypoint", leaf, v0)
 // isRoadblockSet__7Highwayi
 TMB_ROUTINE(0x1398e0, "isRoadblockSet__7Highwayi", leaf, v0)
 {
-    const int32_t value = call.read<int32_t>(call.arg(0) + 0x244cu);
+    const int32_t value = std::bit_cast<int32_t>(as<Highway>(call.arg(0))->roadblocks[0]);
     if (static_cast<int32_t>(value) == call.arg64(1))
     {
         call.ret(1u);
@@ -59,7 +60,8 @@ TMB_ROUTINE(0x1398e0, "isRoadblockSet__7Highwayi", leaf, v0)
     }
     else
     {
-        const int32_t value2 = call.read<int32_t>(call.arg(0) + 0x2450u);
+        // type: a0 Highway
+        const int32_t value2 = std::bit_cast<int32_t>(as<Highway>(call.arg(0))->roadblocks[1]);
         if (static_cast<int32_t>(value2) != call.arg64(1))
         {
             call.ret(0u);
@@ -243,11 +245,12 @@ TMB_ROUTINE(0x139838, "clearRoadblock__7Highwayi", calls, none)
     if (call.reg64(v0) != 0)
     {
         const uint32_t self = call.reg(s0);
-        call.leave(v0, call.read<uint32_t>(self + 0x244c));
+        // type: self Highway
+        call.leave(v0, as<Highway>(self)->roadblocks[0]);
         if (call.reg64(v0) == call.reg64(s1))
-            call.write<uint32_t>(self + 0x244c, call.read<uint32_t>(self + 0x2450));
-        call.leave(v0, call.read<uint32_t>(self + 0x2448) - 1);
-        call.write<uint32_t>(self + 0x2448, call.reg(v0));
+            as<Highway>(self)->roadblocks[0] = call.read<uint32_t>(self + 0x2450);
+        call.leave(v0, as<Highway>(self)->roadblockCount - 1);
+        as<Highway>(self)->roadblockCount = call.reg(v0);
     }
     call.close64(0x30, {{ra, 0x20}, {s1, 0x10}, {s0, 0}});
 }
@@ -278,11 +281,12 @@ TMB_ROUTINE(0x139890, "setRoadblock__7Highwayi", calls, none)
     if (call.reg64(v0) == 0)
     {
         const uint32_t self = call.reg(s0);
-        call.leave(v0, self + (call.read<uint32_t>(self + 0x2448) << 2));
+        // type: self Highway
+        call.leave(v0, self + (as<Highway>(self)->roadblockCount << 2));
         // type: v0 Highway
         as<Highway>(call.reg(v0))->roadblocks[0] = call.reg(s1);
-        call.leave(v1, call.read<uint32_t>(self + 0x2448) + 1);
-        call.write<uint32_t>(self + 0x2448, call.reg(v1));
+        call.leave(v1, as<Highway>(self)->roadblockCount + 1);
+        as<Highway>(self)->roadblockCount = call.reg(v1);
     }
     call.close64(0x30, {{ra, 0x20}, {s1, 0x10}, {s0, 0}});
 }

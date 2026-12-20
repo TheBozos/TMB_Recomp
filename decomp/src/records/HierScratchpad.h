@@ -25,14 +25,17 @@ namespace tmb::decomp::records
         uint32_t stackTop;                       // +0x30 the next free hierStack entry (0x30 bytes each; hierPushAsm moves it up, hierPop down)
         uint32_t stackDepth;                     // +0x34 the number of hierStack entries pushed (hierPop: empty at 0)
         uint32_t extraBlock;                     // +0x38 a block pointer: when set pktAddVu1ObjAsm adds the +0x200 quadword and vf7..vf9, and (with +0x8c, fp bit 4 clear) scales the object's colour x, y, z by its +0x80..+0x88 floats
-        uint8_t pad3[0x8];
+        uint32_t renderMode;                     // +0x3c the render mode pktAddVu1Obj reads (scratchpad +0x3c): 1 picks the mode-1 MSCAL programs (0xb0 / 0xd68 / 0xd08)
+        uint32_t texActivateArg;                 // +0x40 hierTraverseAsm passes it as a3 to texmActivateTextureAsm (object draw / alpha link)
         uint32_t useCounter;                     // +0x44 texmActivateTextureAsm's use counter: ++ per texture activation; a slot's last use takes it
         uint32_t binSlots;                       // +0x48 the per-bank VRAM slot tables (0x960 bytes a bank, 8 per slot: last use, texture index, base; TexBinE)
         uint32_t limit0;                         // +0x4c 0x9990000 at hierInitCntsAsm (a traversal limit)
         uint32_t limit1;                         // +0x50 0x9990000 at hierInitCntsAsm (a traversal limit)
         uint32_t counter;                        // +0x54 0 at hierInitCntsAsm
         uint32_t vu1Context;                     // +0x58 the VU1 context index (hierTraverseAsm's a1)
-        uint8_t pad4[0x8];
+        uint32_t ctrlNext;                       // +0x5c the node hierCtrlNode leaves here (hierTraverseAsm passes scratchpad +0x5c as a1, then goes on with it)
+        uint8_t lodFlag;                         // +0x60 1, or the extraBlock's byte +0xf (hierTraverseAsm start); read as a word before the VU0 0x808 call
+        uint8_t pad3[0x3];
         uint32_t klod;                           // +0x64 (float) the LOD factor (hierCacheForAsm's f13)
         union
         {
@@ -40,24 +43,25 @@ namespace tmb::decomp::records
             struct
             {
                 uint32_t alpCount;               // +0x68 the alpha list count (hierAlpList entries queued by hierTraverseAsm / hierObjectNode)
+                uint32_t queuedObjs;             // +0x6c the objects queued with pktAddVu1ObjAsm since the last VIF1 kick (hierTraverseAsm ++, 0 at the kick)
             };
         };
         uint32_t clear70;                        // +0x70 0 at hierCacheForAsm
-        uint8_t pad5[0x8];
+        uint8_t pad4[0x8];
         uint32_t binTable;                       // +0x7c the per-bank slot count table (texAllBins: 8 bytes a bank; texmActivateTextureAsm's slot search)
-        uint8_t pad6[0xc];
+        uint8_t pad5[0xc];
         uint32_t blockScaleOn;                   // +0x8c with extraBlock set (and fp bit 4 clear) pktAddVu1ObjAsm scales the colour by the block
         uint32_t extraQuadsOn;                   // +0x90 when set pktAddVu1ObjAsm adds the +0x1f0, +0x120 (fp bit 9) or +0x150 three, +0x190 and +0x180 quadwords
         uint32_t lightsStart;                    // +0x94 where the object's light quadwords start in the packet (pktAddVu1ObjAsm sets it and returns it in v0)
-        uint8_t pad7[0x4];
+        uint32_t animTransOut;                   // +0x98 hierAnimTransNode's output (a2 = scratchpad +0x98): 0 pops the stack, else the children are walked
         uint32_t vu0BlockOn;                     // +0x9c when set (and vi14) pktAddVu1ObjAsm adds the +0x3d0 quadword and the VU0 registers (hierTraverseAsm reads it too)
-        uint8_t pad8[0x4];
+        uint8_t pad6[0x4];
         uint32_t savedS1;                        // +0xa4 texmActivateTextureAsm's slot search saves s1 here
         uint32_t savedS2;                        // +0xa8 texmActivateTextureAsm's slot search saves s2 here
         uint32_t savedS3;                        // +0xac texmActivateTextureAsm's slot search saves s3 here
-        uint8_t pad9[0x8];
+        uint8_t pad7[0x8];
         uint32_t savedT8;                        // +0xb8 texmActivateTextureAsm reloads t8 from it after the slot search
-        uint8_t pad10[0x8];
+        uint8_t pad8[0x8];
         uint32_t bankSlots;                      // +0xc4 the bank's slot table during texmActivateTextureAsm's slot search (binSlots + bank * 0x960)
         union
         {
@@ -68,21 +72,39 @@ namespace tmb::decomp::records
             };
         };
         uint32_t savedA3;                        // +0xd0 texmActivateTextureAsm's slot search saves a3 here
-        uint8_t pad11[0x8];
+        uint8_t pad9[0x8];
         uint32_t mscalDefault;                   // +0xdc an MSCAL word (pktAddVu1ObjAsm, by the fp flags)
         uint32_t defaultGsCtx;                   // +0xe0 ctxGetDefaultGSCtx() at hier/hier2p start
-        uint8_t pad12[0xcc];
+        uint8_t pad10[0xcc];
         uint32_t mscalWords[12];                 // +0x1b0
-        uint8_t pad13[0xa0];
+        uint8_t pad11[0x40];
+        uint64_t savedS0;                        // +0x220 hierTraverseAsm's saved s0
+        uint8_t pad12[0x18];
+        uint64_t savedS4;                        // +0x240 hierTraverseAsm's saved s4
+        uint64_t savedS5;                        // +0x248 hierTraverseAsm's saved s5
+        uint64_t savedS6;                        // +0x250 hierTraverseAsm's saved s6
+        uint64_t savedS7;                        // +0x258 hierTraverseAsm's saved s7
+        uint64_t savedFp;                        // +0x260 hierTraverseAsm's fp kept over the object calls
+        uint64_t savedGp;                        // +0x268 hierTraverseAsm's gp kept over the object calls
+        uint64_t savedSp;                        // +0x270 hierTraverseAsm's sp kept over the object calls (sp holds the alpha packet cursor meanwhile)
+        uint8_t pad13[0x8];
         uint32_t mscalNoDraw;                    // +0x280 the MSCAL word with fp bit 12 (pktAddVu1ObjAsm, after a zero quadword)
         uint8_t pad14[0xc];
         Vu1DmaPkt alphaPkt[1];                   // +0x290
-        uint8_t pad15[0xc];
+        uint8_t pad15[0x8];
+        uint32_t lastBounds;                     // +0x2b0 the bounds word (s4) of the last object drawn (hierTraverseAsm)
         uint32_t objsDrawn;                      // +0x2b4 objects drawn this pass (hierObjectNode ++, 0 at hier/hier2p start)
         uint32_t vu1Size;                        // +0x2b8 running VU1 size of the objects (hierTraverseAsm adds hierobject +0xe; 0 at hier/hier2p start)
-        uint8_t pad16[0x44];
+        uint32_t dmaKicked;                      // +0x2bc set (to the scratchpad address) once hierTraverseAsm kicked the VIF1 channel; a set one waits on BC0F
+        uint8_t pad16[0x40];
         Vu1DmaPkt objPkt[1];                     // +0x300
-        uint8_t pad17[0xe8];
+        uint8_t pad17[0x98];
+        uint32_t savedF20;                       // +0x3b0 (float) hierTraverseAsm's saved f20
+        uint8_t pad18[0x4];
+        uint32_t savedF21;                       // +0x3b8 (float) hierTraverseAsm's saved f21
+        uint8_t pad19[0x4];
+        uint32_t savedF22;                       // +0x3c0 (float) hierTraverseAsm's saved f22
+        uint8_t pad20[0x3c];
     };
 #pragma pack(pop)
     static_assert(sizeof(HierScratchpad) == 0x400);
@@ -94,20 +116,26 @@ namespace tmb::decomp::records
     static_assert(offsetof(HierScratchpad, stackTop) == 0x30);
     static_assert(offsetof(HierScratchpad, stackDepth) == 0x34);
     static_assert(offsetof(HierScratchpad, extraBlock) == 0x38);
+    static_assert(offsetof(HierScratchpad, renderMode) == 0x3c);
+    static_assert(offsetof(HierScratchpad, texActivateArg) == 0x40);
     static_assert(offsetof(HierScratchpad, useCounter) == 0x44);
     static_assert(offsetof(HierScratchpad, binSlots) == 0x48);
     static_assert(offsetof(HierScratchpad, limit0) == 0x4c);
     static_assert(offsetof(HierScratchpad, limit1) == 0x50);
     static_assert(offsetof(HierScratchpad, counter) == 0x54);
     static_assert(offsetof(HierScratchpad, vu1Context) == 0x58);
+    static_assert(offsetof(HierScratchpad, ctrlNext) == 0x5c);
+    static_assert(offsetof(HierScratchpad, lodFlag) == 0x60);
     static_assert(offsetof(HierScratchpad, klod) == 0x64);
     static_assert(offsetof(HierScratchpad, alpCount) == 0x68);
     static_assert(offsetof(HierScratchpad, alpCountDword) == 0x68);
+    static_assert(offsetof(HierScratchpad, queuedObjs) == 0x6c);
     static_assert(offsetof(HierScratchpad, clear70) == 0x70);
     static_assert(offsetof(HierScratchpad, binTable) == 0x7c);
     static_assert(offsetof(HierScratchpad, blockScaleOn) == 0x8c);
     static_assert(offsetof(HierScratchpad, extraQuadsOn) == 0x90);
     static_assert(offsetof(HierScratchpad, lightsStart) == 0x94);
+    static_assert(offsetof(HierScratchpad, animTransOut) == 0x98);
     static_assert(offsetof(HierScratchpad, vu0BlockOn) == 0x9c);
     static_assert(offsetof(HierScratchpad, savedS1) == 0xa4);
     static_assert(offsetof(HierScratchpad, savedS2) == 0xa8);
@@ -120,9 +148,22 @@ namespace tmb::decomp::records
     static_assert(offsetof(HierScratchpad, mscalDefault) == 0xdc);
     static_assert(offsetof(HierScratchpad, defaultGsCtx) == 0xe0);
     static_assert(offsetof(HierScratchpad, mscalWords) == 0x1b0);
+    static_assert(offsetof(HierScratchpad, savedS0) == 0x220);
+    static_assert(offsetof(HierScratchpad, savedS4) == 0x240);
+    static_assert(offsetof(HierScratchpad, savedS5) == 0x248);
+    static_assert(offsetof(HierScratchpad, savedS6) == 0x250);
+    static_assert(offsetof(HierScratchpad, savedS7) == 0x258);
+    static_assert(offsetof(HierScratchpad, savedFp) == 0x260);
+    static_assert(offsetof(HierScratchpad, savedGp) == 0x268);
+    static_assert(offsetof(HierScratchpad, savedSp) == 0x270);
     static_assert(offsetof(HierScratchpad, mscalNoDraw) == 0x280);
     static_assert(offsetof(HierScratchpad, alphaPkt) == 0x290);
+    static_assert(offsetof(HierScratchpad, lastBounds) == 0x2b0);
     static_assert(offsetof(HierScratchpad, objsDrawn) == 0x2b4);
     static_assert(offsetof(HierScratchpad, vu1Size) == 0x2b8);
+    static_assert(offsetof(HierScratchpad, dmaKicked) == 0x2bc);
     static_assert(offsetof(HierScratchpad, objPkt) == 0x300);
+    static_assert(offsetof(HierScratchpad, savedF20) == 0x3b0);
+    static_assert(offsetof(HierScratchpad, savedF21) == 0x3b8);
+    static_assert(offsetof(HierScratchpad, savedF22) == 0x3c0);
 }

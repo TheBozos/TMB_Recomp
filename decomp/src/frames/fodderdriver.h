@@ -78,6 +78,31 @@ namespace tmb::decomp::frames
         uint32_t savedF24;                       // +0x80 (float)
         uint8_t pad10[0xc];
     };
+    // getDistFromPrev__12FodderDriverP8_fvector
+    struct FodderDriverGetDistFromPrevFrame
+    {
+        uint32_t offsetX;                        // +0x0 p - lane start (mathfSubVector out): x (float)
+        uint32_t offsetY;                        // +0x4 p - lane start: y (float)
+        uint8_t pad0[0x28];
+    };
+    // getDistFromLane__12FodderDriverP8_fvector
+    struct FodderDriverGetDistFromLaneFrame
+    {
+        uint32_t acrossX;                        // +0x0 the across direction (vectorCrossUp of +0x40): x (float)
+        uint32_t acrossY;                        // +0x4 the across direction: y (float)
+        uint8_t pad0[0x8];
+        uint32_t residualX;                      // +0x10 p - lane start less its part along the direction: x (float)
+        uint32_t residualY;                      // +0x14 that residual: y (float)
+        uint8_t pad1[0x58];
+    };
+    // getClosestCarInPath__12FodderDriverPfP12AttractPoint
+    struct FodderDriverGetClosestCarInPathFrame
+    {
+        uint32_t deltaX;                         // +0x0 occupant cs position - this cs position (mathfSubVector out): x (float)
+        uint32_t deltaY;                         // +0x4 that delta: y (float)
+        uint32_t deltaZ;                         // +0x8 that delta: z (float)
+        uint8_t pad0[0x84];
+    };
 #pragma pack(pop)
     static_assert(sizeof(FodderDriverInitToPointFrame) == 0x90);
     static_assert(offsetof(FodderDriverInitToPointFrame, startPoint) == 0x10);
@@ -109,4 +134,16 @@ namespace tmb::decomp::frames
     static_assert(offsetof(FodderDriverIsThreeWayIntersectionClearFrame, savedF22) == 0x70);
     static_assert(offsetof(FodderDriverIsThreeWayIntersectionClearFrame, savedF23) == 0x78);
     static_assert(offsetof(FodderDriverIsThreeWayIntersectionClearFrame, savedF24) == 0x80);
+    static_assert(sizeof(FodderDriverGetDistFromPrevFrame) == 0x30);
+    static_assert(offsetof(FodderDriverGetDistFromPrevFrame, offsetX) == 0x0);
+    static_assert(offsetof(FodderDriverGetDistFromPrevFrame, offsetY) == 0x4);
+    static_assert(sizeof(FodderDriverGetDistFromLaneFrame) == 0x70);
+    static_assert(offsetof(FodderDriverGetDistFromLaneFrame, acrossX) == 0x0);
+    static_assert(offsetof(FodderDriverGetDistFromLaneFrame, acrossY) == 0x4);
+    static_assert(offsetof(FodderDriverGetDistFromLaneFrame, residualX) == 0x10);
+    static_assert(offsetof(FodderDriverGetDistFromLaneFrame, residualY) == 0x14);
+    static_assert(sizeof(FodderDriverGetClosestCarInPathFrame) == 0x90);
+    static_assert(offsetof(FodderDriverGetClosestCarInPathFrame, deltaX) == 0x0);
+    static_assert(offsetof(FodderDriverGetClosestCarInPathFrame, deltaY) == 0x4);
+    static_assert(offsetof(FodderDriverGetClosestCarInPathFrame, deltaZ) == 0x8);
 }

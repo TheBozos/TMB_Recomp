@@ -1,6 +1,7 @@
 // TMB decompilation: pack. Written by hand from the lifted routines; the rest stays lifted.
 #include "symbols.h"
 #include "tmb/decomp/routine.h"
+#include "records/StrmapEntry.h"
 #include "frames/pack.h"
 #include "records/Sysbit.h"
 #include "records/MpegPes.h"
@@ -12,6 +13,8 @@
 
 namespace sym = tmb::decomp::symbols;
 using tmb::decomp::Call;
+using tmb::decomp::element;
+using tmb::decomp::records::StrmapEntry;
 using namespace tmb::decomp::frames;
 using tmb::decomp::records::Sysbit;
 using tmb::decomp::records::MpegPes;
@@ -40,14 +43,15 @@ TMB_ROUTINE(0x2078e0, "_type2id", leaf, none)
         const uint32_t offset = call.reg(a0) << 4;
         call.leave(a2, offset);
         const uint32_t entry = sym::o_strmap + offset;
-        const uint64_t mask = call.read<uint64_t>(entry + 8);
+        // type: entry StrmapEntry
+        const uint64_t mask = as<StrmapEntry>(entry)->mask;
         if (mask == kMask24)
             shift = 24;
         else if (mask < kMask24 && mask == kMask32)
             shift = 32;
         const uint64_t bits = id << shift;
         call.leave64(a0, bits);
-        result = call.read<uint64_t>(entry) | bits;
+        result = as<StrmapEntry>(entry)->id | bits;
     }
     call.leave(a1, shift);
     call.leave64(v1, result);
@@ -206,7 +210,7 @@ TMB_ROUTINE(0x207968, "_id2type", calls, none)
     call.leave64(t8, call.reg64(t8) << 24);
     call.leave64(t7, 0 | 0xc000ull);
     call.leave64(t7, call.reg64(t7) << 24);
-    call.leave64(a3, as<GameData>(call.reg(v1) - 0x2ad2e0)->strmap[1]);
+    call.leave64(a3, element<&GameData::strmap>(call.reg(v1) + 0x8));
 nextEntry:
     call.leave(v0, call.reg64(t3) < call.reg64(a3));
     if (call.reg64(a3) == call.reg64(t3))
@@ -215,6 +219,7 @@ nextEntry:
         goto checkAllMask;
     if (call.reg64(a3) == call.reg64(s7))
     {
+        // type: v1 StrmapEntry
         call.leave64(t0, call.read<uint64_t>(call.reg(v1)));
         goto checkVideo;
     }
@@ -226,6 +231,7 @@ checkAllMask:
         call.leave(t1, call.reg(t1) + 1);
         goto next;
     }
+    // type: v1 StrmapEntry
     call.leave64(v0, call.read<uint64_t>(call.reg(v1)));
     call.leave64(a3, call.reg64(a2) & call.reg64(s5));
     if (call.reg64(a3) != call.reg64(v0))
@@ -238,6 +244,7 @@ checkAllMask:
     call.write<uint32_t>(call.reg(a1), call.reg(t4));
     goto stepFound;
 checkMasked:
+    // type: v1 StrmapEntry
     call.leave64(t0, call.read<uint64_t>(call.reg(v1)));
     call.leave64(v0, 0 | 0xbd88ull);
     call.leave64(v0, call.reg64(v0) << 24);
@@ -320,6 +327,7 @@ next:
         goto done;
     if (call.reg64(t2) == 0)
     {
+        // type: v1 StrmapEntry
         call.leave64(a3, call.read<uint64_t>(call.reg(v1) + 8));
         if (call.checkpoint(32, kNextEntry)) return;
         goto nextEntry;

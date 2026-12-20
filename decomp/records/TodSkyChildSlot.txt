@@ -1,0 +1,10 @@
+# TodSkyChildSlot: a TodSky record seen from its child i's slot (the record + 0x10 * i, i < 3; todSetSkyEntry and todSetSkyObjects compute it as record + (i << 4)): child i's colour at +0x10 and its base words at +0x40 (TodSky childColors / childBases [4 i ..]).
+instances 0 50 0
+10 uint32_t colorR (float) the child's +0x40 colour r (todSetSkyEntry); times todSkyRedMod into it (todSetSkyObjects)
+14 uint32_t colorG (float) the child's +0x44 colour g; times todSkyGreenMod
+18 uint32_t colorB (float) the child's +0x48 colour b; times todSkyBlueMod
+1c uint32_t colorA (float) the child's +0x4c colour w; times f12 (the fade)
+40 uint32_t base20 (float) the child's +0x20 word (todSetSkyEntry)
+44 uint32_t base24 (float) the child's +0x24 word (todSetSkyEntry)
+48 uint32_t shade (float) the child's +0x28 shade; plus todSkyFogBurnThru back into it (todSetSkyObjects)
+4c uint32_t param (float) the child's +0x2c VU1 parameter; plus f13 back into it (todSetSkyObjects)

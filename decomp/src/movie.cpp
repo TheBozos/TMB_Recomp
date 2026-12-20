@@ -21,13 +21,14 @@ using tmb::decomp::sdata;
 
 namespace sym = tmb::decomp::symbols;
 using tmb::decomp::Call;
+using tmb::decomp::element;
 using namespace tmb::decomp::frames;
 using tmb::decomp::records::StrFile;
 
 // _GLOBAL_$I$movieRequested
 TMB_ROUTINE(0x1df878, "_GLOBAL_$I$movieRequested", leaf, v0)
 {
-    const int32_t infile = call.read<int32_t>(sym::infile);
+    const int32_t infile = std::bit_cast<int32_t>(element<&GameData::infile>(sym::infile).size);
     sdata->writerest = std::bit_cast<uint32_t>(static_cast<int32_t>(static_cast<int32_t>(infile)));
     sdata->readrest = std::bit_cast<uint32_t>(static_cast<int32_t>(static_cast<int32_t>(infile)));
     call.ret(0x4c0000u);
@@ -1322,13 +1323,13 @@ voBufMade:
     call.leave(gpValue, 0x500000);
     call.leave(gpValue, call.reg(gpValue) - 0x1190); // o_gp
     call.leave(a2, 0x800);
-    as<GameData>(call.reg(v0) - 0x28fea0)->th_param01[1] = call.reg(v1);
+    element<&GameData::th_param01>(call.reg(v0) + 0x4) = call.reg(v1);
     call.move(a0, v0);
-    as<GameData>(call.reg(v0) - 0x28fea0)->th_param01[2] = call.reg(a1);
-    as<GameData>(call.reg(v0) - 0x28fea0)->th_param01[3] = call.reg(a2);
-    as<GameData>(call.reg(v0) - 0x28fea0)->th_param01[5] = call.reg(priority);
-    as<GameData>(call.reg(v0) - 0x28fea0)->th_param01[4] = call.reg(gpValue);
-    as<GameData>(call.reg(v0) - 0x28fea0)->th_param01[8] = 0;
+    element<&GameData::th_param01>(call.reg(v0) + 0x8) = call.reg(a1);
+    element<&GameData::th_param01>(call.reg(v0) + 0xc) = call.reg(a2);
+    element<&GameData::th_param01>(call.reg(v0) + 0x14) = call.reg(priority);
+    element<&GameData::th_param01>(call.reg(v0) + 0x10) = call.reg(gpValue);
+    element<&GameData::th_param01>(call.reg(v0) + 0x20) = 0;
     if (call.callGuest(8, kCreateThread, kDefaultThreadMade)) return;
 defaultThreadMade:
     call.leave(a1, 0);
@@ -1343,13 +1344,13 @@ defaultThreadStarted:
     call.leave(v0, 0x200000);
     call.leave(a1, 0x4000);
     call.leave(v0, call.reg(v0) - 0x1718);
-    as<GameData>(call.reg(v1) - 0x28fed0)->th_param02[2] = call.reg(a0);
-    as<GameData>(call.reg(v1) - 0x28fed0)->th_param02[1] = call.reg(v0);
+    element<&GameData::th_param02>(call.reg(v1) + 0x8) = call.reg(a0);
+    element<&GameData::th_param02>(call.reg(v1) + 0x4) = call.reg(v0);
     call.move(a0, v1);
-    as<GameData>(call.reg(v1) - 0x28fed0)->th_param02[3] = call.reg(a1);
-    as<GameData>(call.reg(v1) - 0x28fed0)->th_param02[5] = call.reg(priority);
-    as<GameData>(call.reg(v1) - 0x28fed0)->th_param02[4] = call.reg(gpValue);
-    as<GameData>(call.reg(v1) - 0x28fed0)->th_param02[8] = 0;
+    element<&GameData::th_param02>(call.reg(v1) + 0xc) = call.reg(a1);
+    element<&GameData::th_param02>(call.reg(v1) + 0x14) = call.reg(priority);
+    element<&GameData::th_param02>(call.reg(v1) + 0x10) = call.reg(gpValue);
+    element<&GameData::th_param02>(call.reg(v1) + 0x20) = 0;
     if (call.callGuest(8, kCreateThread, kDecoderThreadMade)) return;
 decoderThreadMade:
     call.move(a1, videoDecP);

@@ -289,3 +289,6 @@ array 18ae48 uint32_t skidMarkMaterial 1500  # SkidMarks +0x278d8 per mark: the 
 array 18c5b8 uint32_t skidMarkAge 1500  # SkidMarks +0x29048 per mark: its age in fields (skidmarkUpdate frees it past 480; draw fades by it)
 array 18dd34 uint32_t skidMarkForward 1500  # SkidMarks +0x2a7c4 per mark: 1 when laid moving forward (the sign of the speed; skidmarkStretchOldSkidMark)
 array 18f4a4 uint32_t skidMarkAged 1500  # SkidMarks +0x2bf34 per mark: set once the mark is old (no more stretching; skidmarkAddSkidMark clears it)
+163074 uint32_t levelEffectWord4 the +0x163070 block +4: DoEffect (effectPart177) sets the block's +0 to 1, then writes timerGetFieldCount() here
+1b3ba0 uint32_t trainNode10309 the hierhead * FreewayTrain::addNode keeps for a node of id 256 (word bits 7..17) added under kind 10309, instead of a car slot's +0x5c
+1b3ba8 uint32_t trainNode10310 the hierhead * FreewayTrain::addNode keeps for a node of id 256 added under kind 10310

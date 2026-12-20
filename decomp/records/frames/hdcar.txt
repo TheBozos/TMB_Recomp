@@ -1,10 +1,12 @@
 # hdcar.cpp's stack frames: offsets from sp once the routine opened its frame
-frame hdBothOut__FP8_fvectorT0iP9_hierhead HdBothOutFrame a0
+frame hdBothOut__FP8_fvectorT0iP9_hierhead HdBothOutFrame a0 via sp
 4 uint32_t firstTurnedY (float) the first turned corner point (sp) y, the midpoint's other end
 10 uint32_t[4] secondTurned the second corner offset (hdResult +0x180 - hdEndPt) turned by the test model's matrix (kTransform out), the midpoint's end
 20 uint32_t[4] cornerOffset hdResult point - hdEndPt (mathfSubVector out), the transform's input for both corners
 30 uint32_t[4] startCopy hdRotStartPt copied (mathfCopyVector), the line test's end
 40 uint32_t[4] endCopy hdRotEndPt copied (mathfCopyVector), the line test's start
+0 uint32_t firstTurnedX (float) the first turned corner point x, the midpoint's other end
+8 uint32_t firstTurnedZ (float) the first turned corner point z, hdAddPt's third coordinate
 
 frame hdLineResult__FP20_hiercollisionvolumei HdLineResultFrame e0
 0 uint32_t hitX (float) the hit point start + t dir (sp), x
@@ -331,3 +333,24 @@ f0 uint64_t savedRa
 108 uint32_t savedF21 (float)
 40 uint32_t[4] edgeStart an edge's start car test point copied (mathfCopyVector), hdBothIn/Out's start
 50 uint32_t[4] edgeEnd the edge's end car test point copied, hdBothIn/Out's end
+
+frame hdLineSphereTest__FP8_fvectorfT0T0 HdLineSphereTestFrame a0 via sp0
+10 uint32_t centerFromX center - from: x (float)
+14 uint32_t centerFromY center - from: y (float)
+18 uint32_t centerFromZ center - from: z (float)
+20 uint32_t centerToX center - to: x (float)
+24 uint32_t centerToY center - to: y (float)
+28 uint32_t centerToZ center - to: z (float)
+80 uint32_t savedF20 callee-saved f20 (float)
+88 uint32_t savedF21 callee-saved f21 (float)
+90 uint32_t savedF22 callee-saved f22 (float)
+
+frame hdStartOut__FP8_fvectorT0i HdStartOutFrame 70 via sp
+0 uint32_t turnedX the corner point relative to hdEndPt, turned (0x1da1e8 out): x (float)
+4 uint32_t turnedY that point: y (float)
+8 uint32_t turnedZ that point: z (float)
+
+frame hdEndOut__FP8_fvectorT0iP9_hierhead HdEndOutFrame a0 via sp
+0 uint32_t turnedX the corner point +0x180 relative to hdEndPt, turned (0x1da1e8 out): x (float)
+4 uint32_t turnedY that point: y (float)
+8 uint32_t turnedZ that point: z (float)

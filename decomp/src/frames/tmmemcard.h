@@ -63,6 +63,52 @@ namespace tmb::decomp::frames
         uint64_t savedRa;                        // +0xf0
         uint8_t pad11[0x8];
     };
+    // spGetGameListing__17TwistedMemoryCardP15TmSpMemCardDataRUi
+    struct TwistedMemoryCardSpGetGameListingFrame
+    {
+        uint8_t pad0[0x4];
+        int32_t headerCount;                     // +0x4 the save file header's second word, the record count (mcRead 8 bytes to sp) (own frame: the tool missed open64(kFrame))
+        uint8_t pad1[0x38];
+        uint64_t savedS0;                        // +0x40 (own frame: the tool missed open64(kFrame))
+        uint8_t pad2[0x8];
+        uint64_t savedS1;                        // +0x50 (own frame: the tool missed open64(kFrame))
+        uint8_t pad3[0x8];
+        uint64_t savedS2;                        // +0x60 (own frame: the tool missed open64(kFrame))
+        uint8_t pad4[0x18];
+        uint64_t savedS4;                        // +0x80 (own frame: the tool missed open64(kFrame))
+        uint8_t pad5[0x8];
+        uint64_t savedS5;                        // +0x90 (own frame: the tool missed open64(kFrame))
+        uint8_t pad6[0x8];
+        uint64_t savedS6;                        // +0xa0 (own frame: the tool missed open64(kFrame))
+        uint8_t pad7[0x18];
+        uint64_t savedRa;                        // +0xc0 (own frame: the tool missed open64(kFrame))
+        uint8_t pad8[0x8];
+    };
+    // coopGetGameListing__17TwistedMemoryCardP17TmCoopMemCardDataRUi
+    struct TwistedMemoryCardCoopGetGameListingFrame
+    {
+        uint8_t pad0[0x4];
+        int32_t headerCount;                     // +0x4 the save file header's second word, the record count (mcRead 8 bytes to sp) (own frame: the tool missed open64(kFrame))
+        uint8_t pad1[0xb8];
+    };
+    // spSaveGame__17TwistedMemoryCardUiP15TmSpMemCardData
+    struct TwistedMemoryCardSpSaveGameFrame
+    {
+        uint8_t pad0[0x4];
+        int32_t headerCount;                     // +0x4 the save file header's count (8 bytes read to sp), raised to slot + 1 (own frame: the tool missed open64(kFrame))
+        uint8_t pad1[0x38];
+        int32_t directoryStatus;                 // +0x40 doesTwistedDirectoryExist's status (1: the directory exists) (own frame: the tool missed open64(kFrame))
+        uint8_t pad2[0x7c];
+    };
+    // coopSaveGame__17TwistedMemoryCardUiP17TmCoopMemCardData
+    struct TwistedMemoryCardCoopSaveGameFrame
+    {
+        uint8_t pad0[0x4];
+        int32_t headerCount;                     // +0x4 the save file header's count (8 bytes read to sp; 1 for a new file), raised to slot + 1 (own frame: the tool missed open64(kFrame))
+        uint8_t pad1[0x38];
+        int32_t directoryStatus;                 // +0x40 doesTwistedDirectoryExist's status (1: the directory exists) (own frame: the tool missed open64(kFrame))
+        uint8_t pad2[0x6c];
+    };
 #pragma pack(pop)
     static_assert(sizeof(TwistedMemoryCardDoesTwistedSaveExistFrame) == 0x80);
     static_assert(offsetof(TwistedMemoryCardDoesTwistedSaveExistFrame, firstWordRead) == 0x30);
@@ -82,4 +128,21 @@ namespace tmb::decomp::frames
     static_assert(offsetof(TwistedMemoryCardSaveGlobalDataFrame, savedS4) == 0xd0);
     static_assert(offsetof(TwistedMemoryCardSaveGlobalDataFrame, savedS5) == 0xe0);
     static_assert(offsetof(TwistedMemoryCardSaveGlobalDataFrame, savedRa) == 0xf0);
+    static_assert(sizeof(TwistedMemoryCardSpGetGameListingFrame) == 0xd0);
+    static_assert(offsetof(TwistedMemoryCardSpGetGameListingFrame, headerCount) == 0x4);
+    static_assert(offsetof(TwistedMemoryCardSpGetGameListingFrame, savedS0) == 0x40);
+    static_assert(offsetof(TwistedMemoryCardSpGetGameListingFrame, savedS1) == 0x50);
+    static_assert(offsetof(TwistedMemoryCardSpGetGameListingFrame, savedS2) == 0x60);
+    static_assert(offsetof(TwistedMemoryCardSpGetGameListingFrame, savedS4) == 0x80);
+    static_assert(offsetof(TwistedMemoryCardSpGetGameListingFrame, savedS5) == 0x90);
+    static_assert(offsetof(TwistedMemoryCardSpGetGameListingFrame, savedS6) == 0xa0);
+    static_assert(offsetof(TwistedMemoryCardSpGetGameListingFrame, savedRa) == 0xc0);
+    static_assert(sizeof(TwistedMemoryCardCoopGetGameListingFrame) == 0xc0);
+    static_assert(offsetof(TwistedMemoryCardCoopGetGameListingFrame, headerCount) == 0x4);
+    static_assert(sizeof(TwistedMemoryCardSpSaveGameFrame) == 0xc0);
+    static_assert(offsetof(TwistedMemoryCardSpSaveGameFrame, headerCount) == 0x4);
+    static_assert(offsetof(TwistedMemoryCardSpSaveGameFrame, directoryStatus) == 0x40);
+    static_assert(sizeof(TwistedMemoryCardCoopSaveGameFrame) == 0xb0);
+    static_assert(offsetof(TwistedMemoryCardCoopSaveGameFrame, headerCount) == 0x4);
+    static_assert(offsetof(TwistedMemoryCardCoopSaveGameFrame, directoryStatus) == 0x40);
 }

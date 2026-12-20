@@ -33,7 +33,8 @@ namespace tmb::decomp::records
         uint32_t pausedFields;                   // +0x24 fields elapsed when paused (0 when started)
         uint8_t running;                         // +0x28 non-zero while playing
         uint8_t loop;                            // +0x29 loops at the ends (animationLoop)
-        uint8_t pad0[0x6];
+        uint16_t iterations;                     // +0x2a (int16_t) the play count animationSetIterations stores (its unsigned short argument)
+        uint8_t pad0[0x4];
         uint32_t keyCursors;                     // +0x30 uint16_t* current keyframe per channel
     };
 #pragma pack(pop)
@@ -51,5 +52,6 @@ namespace tmb::decomp::records
     static_assert(offsetof(animControlNode, pausedFields) == 0x24);
     static_assert(offsetof(animControlNode, running) == 0x28);
     static_assert(offsetof(animControlNode, loop) == 0x29);
+    static_assert(offsetof(animControlNode, iterations) == 0x2a);
     static_assert(offsetof(animControlNode, keyCursors) == 0x30);
 }

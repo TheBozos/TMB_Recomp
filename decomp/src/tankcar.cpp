@@ -20,6 +20,7 @@ using tmb::decomp::records::Vehicle;
 
 namespace sym = tmb::decomp::symbols;
 using tmb::decomp::Call;
+using tmb::decomp::element;
 using namespace tmb::decomp::frames;
 
 // void Vehicle::tankCarInit(void): gets the tank's two track animations for the car's player (+0x20a4; 12-byte
@@ -268,7 +269,7 @@ checkAir:
     call.leave(v0, call.reg(v0) + call.reg(s0));
     f[13] = bozo::fadd(ctx, f[13], f[13]);
     f[15] = call.read<uint32_t>(0x4f93b0); // 0.01f
-    f[12] = as<GameBss>(call.reg(v0) - 0x2400)->trackSpeed[0];
+    f[12] = element<&GameBss::trackSpeed>(call.reg(v0));
     goto ease;
 checkBrake:
     call.leave(v0, as<Vehicle>(call.reg(s1))->padDriveByte2);
@@ -282,7 +283,7 @@ checkBrake:
     call.leave(v0, call.reg(v0) + call.reg(s0));
     f[13] = f[13] ^ 0x80000000;
     f[15] = call.read<uint32_t>(0x4f93b8); // 0.01f
-    f[12] = as<GameConst>(call.reg(v0) - 0x14c3c)->EXCEPTION_TABLE_4f6e14[2410];
+    f[12] = element<&GameConst::EXCEPTION_TABLE_4f6e14>(call.reg(v0));
     goto ease;
 checkStop:
     call.leave(v0, as<Vehicle>(call.reg(s1))->padDriveByte4);
@@ -304,18 +305,18 @@ coast:
 easeZero:
     call.leave(v0, call.reg(v0) + call.reg(s0));
     f[15] = call.read<uint32_t>(0x4f93c4); // 0.01f
-    f[12] = as<GameBss>(call.reg(v0) - 0x2400)->trackSpeed[0];
+    f[12] = element<&GameBss::trackSpeed>(call.reg(v0));
 ease:
      if (call.callGuest(8, kSmoothEasyIn, kAfterSmoothEasyIn)) return;
 afterSmoothEasyIn:
     call.leave(a0, as<Vehicle>(call.reg(s1))->carId);
     call.leave(v0, call.reg(a0) << 2);
     call.leave(v0, call.reg(v0) + call.reg(s0));
-    as<GameBss>(call.reg(v0) - 0x2400)->trackSpeed[0] = f[0];
+    element<&GameBss::trackSpeed>(call.reg(v0)) = f[0];
     call.leave(v1, call.reg(s2) - 0x1c00);
     call.leave(v0, call.reg(a0) << 2);
     call.leave(v0, call.reg(v0) + call.reg(v1));
-    f[20] = as<GameBss>(call.reg(v0) - 0x2400)->trackSpeed[0];
+    f[20] = element<&GameBss::trackSpeed>(call.reg(v0));
     f[21] = f[20];
     goto leftDirection;
 ground:
@@ -339,7 +340,7 @@ storeSpeed:
     // trackSpeed;
     call.leave(v0, call.reg(a0) << 2);
     call.leave(v0, call.reg(v0) + call.reg(v1));
-    as<GameBss>(call.reg(v0) - 0x2400)->trackSpeed[0] = f[21];
+    element<&GameBss::trackSpeed>(call.reg(v0)) = f[21];
 leftDirection:
     f[0] = 0;
     bozo::fcompare(ctx, bozo::ps2f::lt(f[21], f[0]));

@@ -99,7 +99,8 @@ namespace tmb::decomp::records
         uint32_t sfxKind5Stage;                  // +0x162fd8 a stage counter: updateSFXStreamingSound kind 5 streams go quiet while it is under 3
         uint8_t pad16[0x94];
         uint32_t levelEffectWord3070;            // +0x163070 the +0x163070 block +0: read by DoEffect (effectPart192)
-        uint8_t pad17[0x8];
+        uint32_t levelEffectWord4;               // +0x163074 the +0x163070 block +4: DoEffect (effectPart177) sets the block's +0 to 1, then writes timerGetFieldCount() here
+        uint8_t pad17[0x4];
         uint32_t levelEffectWordC;               // +0x16307c the +0x163070 block +0xc: read by DoEffect (vehicle hits, effectPart192)
         uint32_t levelEffectWord10;              // +0x163080 the +0x163070 block +0x10: read by DoEffect (effectPart160)
         uint8_t pad18[0xa0];
@@ -368,13 +369,16 @@ namespace tmb::decomp::records
         uint32_t levelEffectWord3a70;            // +0x1b3a70 +0x1b0000 block +0x3a70: cleared by DoEffect after a destructible sound
         uint8_t pad93[0xac];
         FireSound fireSounds[4];                 // +0x1b3b20
-        uint8_t pad94[0x10];
+        uint32_t trainNode10309;                 // +0x1b3ba0 the hierhead * FreewayTrain::addNode keeps for a node of id 256 (word bits 7..17) added under kind 10309, instead of a car slot's +0x5c
+        uint8_t pad94[0x4];
+        uint32_t trainNode10310;                 // +0x1b3ba8 the hierhead * FreewayTrain::addNode keeps for a node of id 256 added under kind 10310
+        uint8_t pad95[0x4];
         CarRevealSound carRevealSound[1];        // +0x1b3bb0
-        uint8_t pad95[0xc];
+        uint8_t pad96[0xc];
         uint32_t lockOnPoint3;                   // +0x1b3bec element of lockOnPoints[] (_fvector*, array at +0x1b3be0, stride 4, count lockOnPointCount, up to 100); GetLockOn reaches it as reg-0x1b000c
-        uint8_t pad96[0x180];
+        uint8_t pad97[0x180];
         uint32_t lockOnPointCount;               // +0x1b3d70 (int32_t) count of lockOnPoints (+0x1b3be0[]); GetLockOn; InitBeforeDbLoad clears
-        uint8_t pad97[0x4];
+        uint8_t pad98[0x4];
         uint32_t defaultGroundHeight;            // +0x1b3d78 (float) SetDefaultGroundHeight; -1024 at init; collisCheckDefaultHeight, tireUpdateTires
         uint32_t gravity;                        // +0x1b3d7c (float) SetGravity; 1.0 at init
         uint32_t aiHealthRatio;                  // +0x1b3d80 (float) AI cars' summed health / summed max health (gameUpdateAIFlags); scales AI fire delay
@@ -383,7 +387,7 @@ namespace tmb::decomp::records
         uint32_t level;                          // +0x1b3db0 (int32_t) the level / arena number (game mode in some comments: 2 freeway, 14 boss1, 20 boss2)
         uint32_t vehicleCount;                   // +0x1b3db4 (int32_t) vehicles in vehicles[] (AddVehicle increments)
         uint32_t playerCount;                    // +0x1b3db8 (int32_t) number of human players (Shell::InitPlayers)
-        uint8_t pad98[0x4];
+        uint8_t pad99[0x4];
         uint32_t aiCarCount;                     // +0x1b3dc0 (int32_t) AI cars in the +0x1b28c0 list in state 2 or kind 0x220 (SetAICar)
         uint32_t aiListCount;                    // +0x1b3dc4 (int32_t) entries in the +0x1b28c0 vehicle list (up to 10); SetAICar
         uint32_t fodderCount;                    // +0x1b3dc8 (int32_t) fodder car count / period (InitializeFodderCars, gameCheckNumFodder, gameUpdateFodderFlags)
@@ -392,28 +396,28 @@ namespace tmb::decomp::records
         uint32_t viewVehicle[4];                 // +0x1b3dd4
         uint32_t aiCameraIndex;                  // +0x1b3de4 the AI (index into the +0x1b28c0 list) the camera follows, stepped by ToggleAITheCameraFollows
         uint32_t vehicleInteractiveId[8];        // +0x1b3de8
-        uint8_t pad99[0x1a8];
+        uint8_t pad100[0x1a8];
         uint32_t aiRoundRobinIndex;              // +0x1b3fb0 (int32_t) AI car updated this frame (gameUpdateAIFlags)
         uint32_t player0HunterSlot;              // +0x1b3fb4 (int32_t) AI slot (+0x20b4) hunting player 0 (gameInitAIToCruiseZones, gameUpdateAIFlags)
         uint32_t player1HunterSlot;              // +0x1b3fb8 (int32_t) AI slot hunting player 1 (-1 with 2+ players)
-        uint8_t pad100[0xc];
+        uint8_t pad101[0xc];
         uint32_t fodderFrameCounter;             // +0x1b3fc8 counts up to fodderCount (gameUpdateFodderFlags); InitBeforeDbLoad clears
         uint32_t attractModeLength;              // +0x1b3fcc attract mode's length in fields: past it the clock +0x1b3fd0 ends attract mode (gameAttractModeUpdate)
         uint32_t attractModeClock;               // +0x1b3fd0 attract mode's clock in fields (timerGetFieldsLastFrame; gameAttractModeUpdate)
         uint32_t attractViewClock;               // +0x1b3fd4 attract mode's view clock: every 421 fields the view changes (gameAttractModeUpdate)
         uint32_t vehicleAnimInstance;            // +0x1b3fd8 (int32_t) vehicle parse count, used as animationSetInstance (VehicleParse, dbInitDb)
-        uint8_t pad101[0x4];
+        uint8_t pad102[0x4];
         uint32_t playerCruiseGroup0;             // +0x1b3fe0 (int32_t) player 0's attractor group (array +0x1b3fe0[player], stride 4); gamePickCruiseZone
-        uint8_t pad102[0xc];
+        uint8_t pad103[0xc];
         uint32_t aiAggressiveness;               // +0x1b3ff0 (int32_t) AI aggressiveness by level (InitAfterDbLoad, table 0x4e5370); aiPickWeapon, vehicleTakeHit
         uint32_t levelLoading;                   // +0x1b3ff4 1 from InitBeforeDbLoad until shell main clears it after initAfterDbLoad; InitLauncher
         uint32_t sniperPoint[8];                 // +0x1b3ff8
         uint32_t sniperPoint8;                   // +0x1b4018 the sniper point table's ninth word (+0x1b3ff8.., level 0 fills nine; gameSniperPointsInit)
-        uint8_t pad103[0x4];
+        uint8_t pad104[0x4];
         uint32_t sniperPointCount;               // +0x1b4020 (int32_t) sniper points in the table (gameSniperPointsInit, gameGetNewSniperPoint)
         uint32_t sniperPointIndex;               // +0x1b4024 (int32_t) current sniper point (gameGetNewSniperPoint)
         uint32_t returningToShell;               // +0x1b4028 set with rtReturnToShell (gameCheckPlayerHealth, gameUpdateAIFlags); Update skips play
-        uint8_t pad104[0x4];
+        uint8_t pad105[0x4];
         uint32_t aiLosCheckValue;                // +0x1b4030 given to the round-robin AI car's losCheckThisFrame (gameUpdateAIFlags); set at InitBeforeDbLoad
         uint32_t resetAiDriving;                 // +0x1b4034 set to make gameUpdateAIFlags reset every AI car's driving mode, then cleared
         uint32_t debugPrintDamage;               // +0x1b4038 vehicleTakeHit prints damage clamps when set; Init clears
@@ -421,7 +425,7 @@ namespace tmb::decomp::records
         uint32_t cruiseZoneTaken[72];            // +0x1b4040
         uint32_t vehicleLightsOn;                // +0x1b4160 headlights/brake lights on (night TOD, rain, stadium); vehicleUpdateBrakeLight
         uint32_t firstFramePending;              // +0x1b4164 InitAfterDbLoad sets 1; Update runs gameInitFirstFrame, which clears it
-        uint8_t pad105[0x8];
+        uint8_t pad106[0x8];
     };
 #pragma pack(pop)
     static_assert(sizeof(TheGame) == 0x1b4170);
@@ -475,6 +479,7 @@ namespace tmb::decomp::records
     static_assert(offsetof(TheGame, sfxLevel3Object) == 0x162ee0);
     static_assert(offsetof(TheGame, sfxKind5Stage) == 0x162fd8);
     static_assert(offsetof(TheGame, levelEffectWord3070) == 0x163070);
+    static_assert(offsetof(TheGame, levelEffectWord4) == 0x163074);
     static_assert(offsetof(TheGame, levelEffectWordC) == 0x16307c);
     static_assert(offsetof(TheGame, levelEffectWord10) == 0x163080);
     static_assert(offsetof(TheGame, level2Train1Stopped) == 0x163124);
@@ -667,6 +672,8 @@ namespace tmb::decomp::records
     static_assert(offsetof(TheGame, levelEffectWord3a50) == 0x1b3a50);
     static_assert(offsetof(TheGame, levelEffectWord3a70) == 0x1b3a70);
     static_assert(offsetof(TheGame, fireSounds) == 0x1b3b20);
+    static_assert(offsetof(TheGame, trainNode10309) == 0x1b3ba0);
+    static_assert(offsetof(TheGame, trainNode10310) == 0x1b3ba8);
     static_assert(offsetof(TheGame, carRevealSound) == 0x1b3bb0);
     static_assert(offsetof(TheGame, lockOnPoint3) == 0x1b3bec);
     static_assert(offsetof(TheGame, lockOnPointCount) == 0x1b3d70);

@@ -18,6 +18,10 @@ using tmb::decomp::records::hierhead;
 #include <bit>
 using tmb::decomp::sdata;
 #include "tmb/decomp/routine.h"
+#include "records/hierobject.h"
+#include "records/TodSkyChildSlot.h"
+#include "records/TodSky.h"
+#include "records/LinkNode.h"
 #include "frames/tod.h"
 #include "records/TodSave13.h"
 #include "records/TodSave12.h"
@@ -30,6 +34,11 @@ using tmb::decomp::sdata;
 
 namespace sym = tmb::decomp::symbols;
 using tmb::decomp::Call;
+using tmb::decomp::element;
+using tmb::decomp::records::hierobject;
+using tmb::decomp::records::TodSkyChildSlot;
+using tmb::decomp::records::TodSky;
+using tmb::decomp::records::LinkNode;
 using namespace tmb::decomp::frames;
 using tmb::decomp::records::TodSave13;
 using tmb::decomp::records::TodSave12;
@@ -64,7 +73,7 @@ TMB_ROUTINE(0x1f8448, "todGetAmbient__FPfT0T0", leaf, f0)
 // CTODLinkList::GetNumEntries()
 TMB_ROUTINE(0x1f87c0, "GetNumEntries__12CTODLinkList", leaf, v0)
 {
-    const int32_t value = call.read<int32_t>(call.arg(0));
+    const int32_t value = as<CTODLinkList>(call.arg(0))->count;
     call.ret(value);
 }
 
@@ -77,11 +86,11 @@ TMB_ROUTINE(0x1f87c8, "FindNodeByTime__12CTODLinkListf", leaf, v0)
 // ClearNode__12CTODLinkListP9_LinkNode
 TMB_ROUTINE(0x1f8810, "ClearNode__12CTODLinkListP9_LinkNode", leaf, v0)
 {
-    call.write<int32_t>(call.arg(1) + 0x10u, 0);
-    call.write<int32_t>(call.arg(1) + 0xcu, -1);
-    call.write<int32_t>(call.arg(1), -1);
-    call.write<int32_t>(call.arg(1) + 0x4u, -1);
-    call.write<int32_t>(call.arg(1) + 0x8u, -1);
+    as<LinkNode>(call.arg(1))->todInfo = std::bit_cast<uint32_t>(static_cast<int32_t>(0));
+    as<LinkNode>(call.arg(1))->linkC = -1;
+    as<LinkNode>(call.arg(1))->state = -1;
+    as<LinkNode>(call.arg(1))->link4 = -1;
+    as<LinkNode>(call.arg(1))->link8 = -1;
     call.ret(sym::o_heap_size.address);
 }
 
@@ -285,16 +294,17 @@ TMB_ROUTINE(0x1f8748, "AddEntry__12CTODLinkList", calls, v0)
     else if (call.from != kFound)
         return;
     const uint32_t self = call.reg(s0);
+    // type: self CTODLinkList
     call.move(v1, v0);
     call.leave(a0, 0xffffffffu);
     if (call.reg64(v1) == call.reg64(a0))
         return finish();
-    if (call.read<int32_t>(self + 4) != -1)
+    if (as<CTODLinkList>(self)->first != -1)
         return finish();
-    const uint32_t count = call.read<uint32_t>(self);
-    call.write<uint32_t>(self + 8, call.reg(v1));
-    call.write<uint32_t>(self + 4, call.reg(v1));
-    call.write<uint32_t>(self, count + 1);
+    const uint32_t count = std::bit_cast<uint32_t>(as<CTODLinkList>(self)->count);
+    as<CTODLinkList>(self)->last = std::bit_cast<int32_t>(static_cast<uint32_t>(call.reg(v1)));
+    as<CTODLinkList>(self)->first = std::bit_cast<int32_t>(static_cast<uint32_t>(call.reg(v1)));
+    as<CTODLinkList>(self)->count = std::bit_cast<int32_t>(static_cast<uint32_t>(count + 1));
     finish();
 }
 TMB_RESUMES(0x1f8748, 0x1f8770u);
@@ -325,9 +335,9 @@ TMB_ROUTINE(0x1f8698, "__12CTODLinkList", calls, v0)
         call.leave(s3, drw_kTodNodes - 1);
         call.leave(s2, self + 0x1c);
         call.leave(s1, self + 0xc);
-        call.write<uint32_t>(self + 8, 0xffffffffu);
-        call.write<uint32_t>(self, 0);
-        call.write<uint32_t>(self + 4, 0xffffffffu);
+        as<CTODLinkList>(self)->last = std::bit_cast<int32_t>(static_cast<uint32_t>(0xffffffffu));
+        as<CTODLinkList>(self)->count = std::bit_cast<int32_t>(static_cast<uint32_t>(0));
+        as<CTODLinkList>(self)->first = std::bit_cast<int32_t>(static_cast<uint32_t>(0xffffffffu));
         break;
     }
     case kLoop:
@@ -345,7 +355,7 @@ TMB_ROUTINE(0x1f8698, "__12CTODLinkList", calls, v0)
             return;
     cleared:
         call.leave(s1, call.reg(s1) + 0x14);
-        as<GameData>(call.reg(s2) - 0x29c08c)->todLink[7] = call.reg(s4);
+        element<&GameData::todLink>(call.reg(s2)) = call.reg(s4);
         call.leave(s3, call.reg(s3) - 1);
         call.leave(s2, call.reg(s2) + 0x14);
         call.leave(s4, call.reg(s4) + 0x80);
@@ -504,14 +514,16 @@ TMB_ROUTINE(0x1f85a0, "todSetSkyObjects__Fiffffff", calls, none)
         call.leave(t2, 0x4d0000);
         call.leave(v1, sym::todSky);
         call.leave(v0, call.reg(v0) + call.reg(v1));
-        call.leave(a0, call.read<uint32_t>(call.reg(v0)));
+        // type: v0 TodSky
+        call.leave(a0, as<TodSky>(call.reg(v0))->hier);
+        // type: a0 hiergroup
         call.leave(v1, 1);
         if (call.reg64(a0) == 0)
             return;
-        call.leave(v0, call.read<uint32_t>(call.reg(a0)) & 0x3f);
+        call.leave(v0, as<hiergroup>(call.reg(a0))->word & 0x3f);
         if (call.reg64(v0) != call.reg64(v1))
             return;
-        call.leave(v0, call.read<uint16_t>(call.reg(a0) + 8));
+        call.leave(v0, as<hiergroup>(call.reg(a0))->childCount);
         call.leave(a2, 0);
         if (call.reg64(v0) == 0)
             return;
@@ -524,7 +536,9 @@ TMB_ROUTINE(0x1f85a0, "todSetSkyObjects__Fiffffff", calls, none)
     for (;;)
     {
         call.leave(v0, call.reg(t0) + call.reg(v0));
-        const uint32_t child = call.read<uint32_t>(call.reg(v0));
+        // type: v0 HierHeadRef
+        const uint32_t child = as<HierHeadRef>(call.reg(v0))->head;
+        // type: child hierobject
         call.leave(a1, child);
         call.leave(v1, call.read<uint32_t>(child) & 0x3f);
         if (call.reg64(v1) == 0)
@@ -536,18 +550,19 @@ TMB_ROUTINE(0x1f85a0, "todSetSkyObjects__Fiffffff", calls, none)
             call.leave(v1, call.reg(v1) + call.reg(v0));
             call.leave(v1, call.reg(v1) + call.reg(a0));
             const uint32_t slot = call.reg(v1);
-            f[0] = bozo::fadd(ctx, call.read<uint32_t>(slot + 0x48), f[14]);
-            call.write<uint32_t>(child + 0x28, f[0]);
-            f[1] = bozo::fadd(ctx, call.read<uint32_t>(slot + 0x4c), f[13]);
-            call.write<uint32_t>(child + 0x2c, f[1]);
-            f[0] = bozo::fmul(ctx, call.read<uint32_t>(slot + 0x10), f[15]);
-            call.write<uint32_t>(child + 0x40, f[0]);
-            f[1] = bozo::fmul(ctx, call.read<uint32_t>(slot + 0x14), f[16]);
-            call.write<uint32_t>(child + 0x44, f[1]);
-            f[0] = bozo::fmul(ctx, call.read<uint32_t>(slot + 0x18), f[17]);
-            call.write<uint32_t>(child + 0x48, f[0]);
-            f[1] = bozo::fmul(ctx, call.read<uint32_t>(slot + 0x1c), f[12]);
-            call.write<uint32_t>(child + 0x4c, f[1]);
+            // type: slot TodSkyChildSlot
+            f[0] = bozo::fadd(ctx, as<TodSkyChildSlot>(slot)->shade, f[14]);
+            as<hierobject>(child)->shade = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
+            f[1] = bozo::fadd(ctx, as<TodSkyChildSlot>(slot)->param, f[13]);
+            as<hierobject>(child)->vu1Param = f[1];
+            f[0] = bozo::fmul(ctx, as<TodSkyChildSlot>(slot)->colorR, f[15]);
+            as<hierobject>(child)->colorR = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
+            f[1] = bozo::fmul(ctx, as<TodSkyChildSlot>(slot)->colorG, f[16]);
+            as<hierobject>(child)->colorG = std::bit_cast<float>(static_cast<uint32_t>(f[1]));
+            f[0] = bozo::fmul(ctx, as<TodSkyChildSlot>(slot)->colorB, f[17]);
+            as<hierobject>(child)->colorB = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
+            f[1] = bozo::fmul(ctx, as<TodSkyChildSlot>(slot)->colorA, f[12]);
+            as<hierobject>(child)->colorScale = std::bit_cast<float>(static_cast<uint32_t>(f[1]));
         }
         call.leave(a2, call.reg(a2) + 1);
         const bool more = static_cast<int32_t>(call.reg(a2)) < static_cast<int32_t>(call.reg(a3));
@@ -582,7 +597,8 @@ TMB_ROUTINE(0x1f8468, "todSetSkyEntry__FP9_hierhead", calls, none)
     // The four records' check and todSkySetFound (t4 0x4d0000).
     const auto checkFound = [&] {
         const uint32_t skies = call.reg(t4) + 0x1480;
-        call.leave(v0, call.read<uint32_t>(skies));
+        // type: skies GameData 0x29c780
+        call.leave(v0, element<&GameData::todSky>(skies));
         call.leave(v1, skies);
         if (call.reg64(v0) == 0)
             return;
@@ -592,7 +608,7 @@ TMB_ROUTINE(0x1f8468, "todSetSkyEntry__FP9_hierhead", calls, none)
             if (call.reg64(v0) == 0)
                 return;
         }
-        const bool set = call.read<uint32_t>(skies + 0x150) != 0;
+        const bool set = element<&GameData::todSky>(skies + 0x150) != 0;
         call.leave(v0, 1);
         if (set)
             sdata->todSkySetFound = call.reg(v0);
@@ -624,7 +640,7 @@ TMB_ROUTINE(0x1f8468, "todSetSkyEntry__FP9_hierhead", calls, none)
         call.move(t3, t4);
         call.leave(a2, 0);
         call.leave(v0, call.reg(v0) + call.reg(v1));
-        as<GameData>(call.reg(v0) - 0x29c780)->todSky[0] = sky;
+        element<&GameData::todSky>(call.reg(v0)) = sky;
         if (call.reg64(a1) == 0)
             return counted();
         call.leave(t1, sky + 0x20);
@@ -637,6 +653,7 @@ TMB_ROUTINE(0x1f8468, "todSetSkyEntry__FP9_hierhead", calls, none)
     {
         call.leave(v0, call.reg(t1) + call.reg(v0));
         const uint32_t child = as<HierHeadRef>(call.reg(v0))->head;
+        // type: child hierobject
         call.leave(a1, child);
         call.leave(v1, as<hierhead>(child)->word & 0x3f);
         if (call.reg64(v1) == 0)
@@ -648,26 +665,27 @@ TMB_ROUTINE(0x1f8468, "todSetSkyEntry__FP9_hierhead", calls, none)
             {
                 call.leave(v0, call.reg(a2) << 4);
                 call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(a3), drw_kTodSkySize));
-                f[1] = call.read<uint32_t>(child + 0x40);
+                f[1] = std::bit_cast<uint32_t>(as<hierobject>(child)->colorR);
                 call.leave(a0, call.reg(t3) + 0x1480);
                 call.leave(v0, call.reg(v0) + call.reg(v1));
                 call.leave(v0, call.reg(v0) + call.reg(a0));
                 const uint32_t slot = call.reg(v0);
-                call.write<uint32_t>(slot + 0x10, f[1]);
-                f[0] = call.read<uint32_t>(child + 0x44);
-                call.write<uint32_t>(slot + 0x14, f[0]);
-                f[1] = call.read<uint32_t>(child + 0x48);
-                call.write<uint32_t>(slot + 0x18, f[1]);
-                f[0] = call.read<uint32_t>(child + 0x4c);
-                call.write<uint32_t>(slot + 0x1c, f[0]);
+                // type: slot TodSkyChildSlot
+                as<TodSkyChildSlot>(slot)->colorR = f[1];
+                f[0] = std::bit_cast<uint32_t>(as<hierobject>(child)->colorG);
+                as<TodSkyChildSlot>(slot)->colorG = f[0];
+                f[1] = std::bit_cast<uint32_t>(as<hierobject>(child)->colorB);
+                as<TodSkyChildSlot>(slot)->colorB = f[1];
+                f[0] = std::bit_cast<uint32_t>(as<hierobject>(child)->colorScale);
+                as<TodSkyChildSlot>(slot)->colorA = f[0];
                 f[1] = call.read<uint32_t>(child + 0x20);
-                call.write<uint32_t>(slot + 0x40, f[1]);
+                as<TodSkyChildSlot>(slot)->base20 = f[1];
                 f[0] = call.read<uint32_t>(child + 0x24);
-                call.write<uint32_t>(slot + 0x44, f[0]);
-                f[1] = call.read<uint32_t>(child + 0x28);
-                call.write<uint32_t>(slot + 0x48, f[1]);
-                f[0] = call.read<uint32_t>(child + 0x2c);
-                call.write<uint32_t>(slot + 0x4c, f[0]);
+                as<TodSkyChildSlot>(slot)->base24 = f[0];
+                f[1] = std::bit_cast<uint32_t>(as<hierobject>(child)->shade);
+                as<TodSkyChildSlot>(slot)->shade = f[1];
+                f[0] = as<hierobject>(child)->vu1Param;
+                as<TodSkyChildSlot>(slot)->param = f[0];
             }
         }
         call.leave(a2, call.reg(a2) + 1);
@@ -769,7 +787,7 @@ TMB_ROUTINE(0x1f6c60, "todInit__Fv", calls, none)
     sdata->todAddFrame = 0;
     sdata->todDeleteFrame = 0;
 clearSky:
-    as<GameData>(call.reg(v0) - 0x29c780)->todSky[0] = 0;
+    element<&GameData::todSky>(call.reg(v0)) = 0;
     call.leave(s2, call.reg(s2) - 0x1);
     call.leave(v0, call.reg(v0) - 0x70);
     if (static_cast<int64_t>(call.reg64(s2)) >= 0)
@@ -812,65 +830,65 @@ afterTodCalculateValue1:
     call.leave(s4, call.reg(s1) + 4);
     call.leave(v0, call.reg(s0) + call.reg(s4));
     call.move(a0, s2);
-    as<GameData>(call.reg(v0) - 0x29c174)->todInfo[1] = f[0];
+    element<&GameData::todInfo>(call.reg(v0)) = f[0];
     f[12] = f[23];
     f[13] = f[25];
     if (call.callGuest(8, kTodCalculateValue, kAfterTodCalculateValue2)) return;
 afterTodCalculateValue2:
     call.leave(v0, call.reg(s1) + call.reg(s0));
     call.move(a0, s2);
-    as<GameData>(call.reg(v0) - 0x29c170)->todInfo[2] = f[0];
+    element<&GameData::todInfo>(call.reg(v0) + 0x8) = f[0];
     f[12] = f[23];
     f[13] = f[25];
     if (call.callGuest(8, kTodCalculateValue, kAfterTodCalculateValue3)) return;
 afterTodCalculateValue3:
     call.leave(v1, call.reg(s1) + call.reg(s0));
     f[1] = call.read<uint32_t>(0x4fa848); // 3000.0f
-    as<GameData>(call.reg(v1) - 0x29c170)->todInfo[3] = f[0];
+    element<&GameData::todInfo>(call.reg(v1) + 0xc) = f[0];
     call.move(v0, v1);
-    as<GameData>(call.reg(v0) - 0x29c170)->todInfo[4] = f[1];
+    element<&GameData::todInfo>(call.reg(v0) + 0x10) = f[1];
     call.move(a1, v0);
     call.leave(at, 0x437f0000); // 255.0f
     f[0] = call.reg(at);
     call.move(a0, s2);
-    as<GameData>(call.reg(v1) - 0x29c170)->todInfo[5] = f[29];
+    element<&GameData::todInfo>(call.reg(v1) + 0x14) = f[29];
     f[12] = f[20];
-    as<GameData>(call.reg(v0) - 0x29c170)->todInfo[6] = f[0];
+    element<&GameData::todInfo>(call.reg(v0) + 0x18) = f[0];
     f[13] = f[27];
-    as<GameData>(call.reg(a1) - 0x29c170)->todInfo[7] = f[29];
+    element<&GameData::todInfo>(call.reg(a1) + 0x1c) = f[29];
     if (call.callGuest(8, kTodCalculateValue, kAfterTodCalculateValue4)) return;
 afterTodCalculateValue4:
     call.leave(v0, call.reg(s1) + call.reg(s0));
     call.move(a0, s2);
-    as<GameData>(call.reg(v0) - 0x29c170)->todInfo[8] = f[0];
+    element<&GameData::todInfo>(call.reg(v0) + 0x20) = f[0];
     f[12] = f[20];
     f[13] = f[27];
     if (call.callGuest(8, kTodCalculateValue, kAfterTodCalculateValue5)) return;
 afterTodCalculateValue5:
     call.leave(v0, call.reg(s1) + call.reg(s0));
     call.move(a0, s2);
-    as<GameData>(call.reg(v0) - 0x29c170)->todInfo[9] = f[0];
+    element<&GameData::todInfo>(call.reg(v0) + 0x24) = f[0];
     f[12] = f[20];
     f[13] = f[27];
     if (call.callGuest(8, kTodCalculateValue, kAfterTodCalculateValue6)) return;
 afterTodCalculateValue6:
     call.leave(v0, call.reg(s1) + call.reg(s0));
     call.move(a0, s2);
-    as<GameData>(call.reg(v0) - 0x29c170)->todInfo[10] = f[0];
+    element<&GameData::todInfo>(call.reg(v0) + 0x28) = f[0];
     f[12] = f[20];
     f[13] = f[24];
     if (call.callGuest(8, kTodCalculateValue, kAfterTodCalculateValue7)) return;
 afterTodCalculateValue7:
     call.leave(v0, call.reg(s1) + call.reg(s0));
     call.move(a0, s2);
-    as<GameData>(call.reg(v0) - 0x29c170)->todInfo[11] = f[0];
+    element<&GameData::todInfo>(call.reg(v0) + 0x2c) = f[0];
     f[12] = f[20];
     f[13] = f[24];
     if (call.callGuest(8, kTodCalculateValue, kAfterTodCalculateValue8)) return;
 afterTodCalculateValue8:
     call.leave(v0, call.reg(s1) + call.reg(s0));
     call.move(a0, s2);
-    as<GameData>(call.reg(v0) - 0x29c170)->todInfo[12] = f[0];
+    element<&GameData::todInfo>(call.reg(v0) + 0x30) = f[0];
     f[12] = f[20];
     f[13] = f[24];
     if (call.callGuest(8, kTodCalculateValue, kAfterTodCalculateValue9)) return;
@@ -878,45 +896,45 @@ afterTodCalculateValue9:
     call.leave(v0, call.reg(s1) + call.reg(s0));
     call.move(a0, s2);
     call.move(v1, v0);
-    as<GameData>(call.reg(v0) - 0x29c170)->todInfo[13] = f[0];
-    as<GameData>(call.reg(v1) - 0x29c170)->todInfo[14] = 0;
+    element<&GameData::todInfo>(call.reg(v0) + 0x34) = f[0];
+    element<&GameData::todInfo>(call.reg(v1) + 0x38) = 0;
     f[12] = f[22];
     f[13] = f[22];
     if (call.callGuest(8, kTodCalculateValue, kAfterTodCalculateValue10)) return;
 afterTodCalculateValue10:
     call.leave(v0, call.reg(s1) + call.reg(s0));
     call.move(a0, s2);
-    as<GameData>(call.reg(v0) - 0x29c170)->todInfo[16] = f[0];
+    element<&GameData::todInfo>(call.reg(v0) + 0x40) = f[0];
     f[12] = f[22];
     f[13] = f[28];
     if (call.callGuest(8, kTodCalculateValue, kAfterTodCalculateValue11)) return;
 afterTodCalculateValue11:
     call.leave(v0, call.reg(s1) + call.reg(s0));
     call.move(a0, s2);
-    as<GameData>(call.reg(v0) - 0x29c170)->todInfo[17] = f[0];
+    element<&GameData::todInfo>(call.reg(v0) + 0x44) = f[0];
     f[12] = f[22];
     f[13] = f[28];
     call.leave(s2, call.reg(s2) + 1);
     if (call.callGuest(8, kTodCalculateValue, kAfterTodCalculateValue12)) return;
 afterTodCalculateValue12:
     call.leave(v0, call.reg(s1) + call.reg(s0));
-    as<GameData>(call.reg(v0) - 0x29c170)->todInfo[18] = f[0];
+    element<&GameData::todInfo>(call.reg(v0) + 0x48) = f[0];
     call.move(v1, v0);
-    as<GameData>(call.reg(v1) - 0x29c170)->todInfo[19] = f[20];
+    element<&GameData::todInfo>(call.reg(v1) + 0x4c) = f[20];
     call.move(a0, v0);
-    as<GameData>(call.reg(a0) - 0x29c170)->todInfo[20] = f[26];
+    element<&GameData::todInfo>(call.reg(a0) + 0x50) = f[26];
     call.move(s0, v0);
-    as<GameData>(call.reg(v0) - 0x29c170)->todInfo[21] = f[26];
-    as<GameData>(call.reg(v1) - 0x29c170)->todInfo[22] = f[26];
-    as<GameData>(call.reg(a0) - 0x29c170)->todInfo[24] = 0;
-    as<GameData>(call.reg(v0) - 0x29c170)->todInfo[25] = f[21];
-    as<GameData>(call.reg(v1) - 0x29c170)->todInfo[26] = f[21];
-    as<GameData>(call.reg(a0) - 0x29c170)->todInfo[27] = f[21];
-    as<GameData>(call.reg(v0) - 0x29c170)->todInfo[28] = f[21];
-    as<GameData>(call.reg(v1) - 0x29c170)->todInfo[29] = f[21];
+    element<&GameData::todInfo>(call.reg(v0) + 0x54) = f[26];
+    element<&GameData::todInfo>(call.reg(v1) + 0x58) = f[26];
+    element<&GameData::todInfo>(call.reg(a0) + 0x60) = 0;
+    element<&GameData::todInfo>(call.reg(v0) + 0x64) = f[21];
+    element<&GameData::todInfo>(call.reg(v1) + 0x68) = f[21];
+    element<&GameData::todInfo>(call.reg(a0) + 0x6c) = f[21];
+    element<&GameData::todInfo>(call.reg(v0) + 0x70) = f[21];
+    element<&GameData::todInfo>(call.reg(v1) + 0x74) = f[21];
     call.leave(v0, static_cast<int64_t>(call.reg64(s2)) < 12);
-    as<GameData>(call.reg(s0) - 0x29c170)->todInfo[30] = f[21];
-    as<GameData>(call.reg(s3) - 0x29c1ec)->todInfo[31] = f[21];
+    element<&GameData::todInfo>(call.reg(s0) + 0x78) = f[21];
+    element<&GameData::todInfo>(call.reg(s3)) = f[21];
     call.leave(s3, call.reg(s3) + 0x80);
     if (call.reg64(v0) != 0)
     {
@@ -958,43 +976,43 @@ afterTodCalculateValue12:
     f[13] = call.reg(at);
     call.leave(at, 0x43160000); // 150.0f
     f[14] = call.reg(at);
-    as<GameData>(call.reg(v1) - 0x29b300)->todInfo[0] = 0;
+    element<&GameData::todInfo>(call.reg(v1) + 0xe70) = 0;
     // todInfo;
     call.leave(at, 0x43340000); // 180.0f
     f[15] = call.reg(at);
-    as<GameData>(call.reg(v0) - 0x29c170)->todInfo[128] = f[0];
-    as<GameData>(call.reg(v0) - 0x29c170)->todInfo[160] = f[23];
-    as<GameData>(call.reg(v0) - 0x29c170)->todInfo[192] = f[1];
-    as<GameData>(call.reg(v0) - 0x29c170)->todInfo[320] = f[20];
-    as<GameData>(call.reg(v0) - 0x29c170)->todInfo[143] = f[25];
-    as<GameData>(call.reg(v0) - 0x29c170)->todInfo[207] = f[24];
-    as<GameData>(call.reg(v0) - 0x29c170)->todInfo[32] = f[8];
-    as<GameData>(call.reg(v0) - 0x29c170)->todInfo[64] = f[7];
-    as<GameData>(call.reg(v0) - 0x29c170)->todInfo[96] = f[5];
-    as<GameData>(call.reg(v0) - 0x29c170)->todInfo[224] = f[2];
-    as<GameData>(call.reg(v0) - 0x29c170)->todInfo[256] = f[3];
-    as<GameData>(call.reg(v0) - 0x29c170)->todInfo[288] = f[4];
-    as<GameData>(call.reg(v0) - 0x29c170)->todInfo[352] = f[6];
-    as<GameData>(call.reg(v0) - 0x29c170)->todInfo[151] = call.reg(a1);
-    as<GameData>(call.reg(v0) - 0x29c170)->todInfo[343] = call.reg(a2);
-    as<GameData>(call.reg(v0) - 0x29c170)->todInfo[375] = call.reg(a0);
-    as<GameData>(call.reg(v0) - 0x29c170)->todInfo[15] = f[9];
-    as<GameData>(call.reg(v0) - 0x29c170)->todInfo[47] = f[10];
-    as<GameData>(call.reg(v0) - 0x29c170)->todInfo[79] = f[11];
-    as<GameData>(call.reg(v0) - 0x29c170)->todInfo[175] = f[12];
-    as<GameData>(call.reg(v0) - 0x29c170)->todInfo[239] = f[13];
-    as<GameData>(call.reg(v0) - 0x29c170)->todInfo[271] = f[14];
-    as<GameData>(call.reg(v0) - 0x29c170)->todInfo[23] = call.reg(a0);
-    as<GameData>(call.reg(v0) - 0x29c170)->todInfo[55] = call.reg(a0);
-    as<GameData>(call.reg(v0) - 0x29c170)->todInfo[87] = call.reg(a0);
-    as<GameData>(call.reg(v0) - 0x29c170)->todInfo[119] = call.reg(a1);
-    as<GameData>(call.reg(v0) - 0x29c170)->todInfo[183] = 0;
-    as<GameData>(call.reg(v0) - 0x29c170)->todInfo[215] = 0;
-    as<GameData>(call.reg(v0) - 0x29c170)->todInfo[247] = 0;
-    as<GameData>(call.reg(v0) - 0x29c170)->todInfo[279] = 0;
-    as<GameData>(call.reg(v0) - 0x29c170)->todInfo[311] = call.reg(a2);
-    as<GameData>(call.reg(v0) - 0x29c170)->todInfo[111] = 0;
-    as<GameData>(call.reg(v0) - 0x29c170)->todInfo[303] = f[15];
+    element<&GameData::todInfo>(call.reg(v0) + 0x200) = f[0];
+    element<&GameData::todInfo>(call.reg(v0) + 0x280) = f[23];
+    element<&GameData::todInfo>(call.reg(v0) + 0x300) = f[1];
+    element<&GameData::todInfo>(call.reg(v0) + 0x500) = f[20];
+    element<&GameData::todInfo>(call.reg(v0) + 0x23c) = f[25];
+    element<&GameData::todInfo>(call.reg(v0) + 0x33c) = f[24];
+    element<&GameData::todInfo>(call.reg(v0) + 0x80) = f[8];
+    element<&GameData::todInfo>(call.reg(v0) + 0x100) = f[7];
+    element<&GameData::todInfo>(call.reg(v0) + 0x180) = f[5];
+    element<&GameData::todInfo>(call.reg(v0) + 0x380) = f[2];
+    element<&GameData::todInfo>(call.reg(v0) + 0x400) = f[3];
+    element<&GameData::todInfo>(call.reg(v0) + 0x480) = f[4];
+    element<&GameData::todInfo>(call.reg(v0) + 0x580) = f[6];
+    element<&GameData::todInfo>(call.reg(v0) + 0x25c) = call.reg(a1);
+    element<&GameData::todInfo>(call.reg(v0) + 0x55c) = call.reg(a2);
+    element<&GameData::todInfo>(call.reg(v0) + 0x5dc) = call.reg(a0);
+    element<&GameData::todInfo>(call.reg(v0) + 0x3c) = f[9];
+    element<&GameData::todInfo>(call.reg(v0) + 0xbc) = f[10];
+    element<&GameData::todInfo>(call.reg(v0) + 0x13c) = f[11];
+    element<&GameData::todInfo>(call.reg(v0) + 0x2bc) = f[12];
+    element<&GameData::todInfo>(call.reg(v0) + 0x3bc) = f[13];
+    element<&GameData::todInfo>(call.reg(v0) + 0x43c) = f[14];
+    element<&GameData::todInfo>(call.reg(v0) + 0x5c) = call.reg(a0);
+    element<&GameData::todInfo>(call.reg(v0) + 0xdc) = call.reg(a0);
+    element<&GameData::todInfo>(call.reg(v0) + 0x15c) = call.reg(a0);
+    element<&GameData::todInfo>(call.reg(v0) + 0x1dc) = call.reg(a1);
+    element<&GameData::todInfo>(call.reg(v0) + 0x2dc) = 0;
+    element<&GameData::todInfo>(call.reg(v0) + 0x35c) = 0;
+    element<&GameData::todInfo>(call.reg(v0) + 0x3dc) = 0;
+    element<&GameData::todInfo>(call.reg(v0) + 0x45c) = 0;
+    element<&GameData::todInfo>(call.reg(v0) + 0x4dc) = call.reg(a2);
+    element<&GameData::todInfo>(call.reg(v0) + 0x1bc) = 0;
+    element<&GameData::todInfo>(call.reg(v0) + 0x4bc) = f[15];
     call.leave(at, 0x43520000); // 210.0f
     f[1] = call.reg(at);
     call.leave(at, 0x43700000); // 240.0f
@@ -1015,8 +1033,8 @@ afterTodCalculateValue12:
     f[22] = as<TodInitFrame>(call.sp())->savedF22;
     f[21] = as<TodInitFrame>(call.sp())->savedF21;
     f[20] = as<TodInitFrame>(call.sp())->savedF20;
-    as<GameData>(call.reg(v0) - 0x29c170)->todInfo[367] = f[0];
-    as<GameData>(call.reg(v0) - 0x29c170)->todInfo[335] = f[1];
+    element<&GameData::todInfo>(call.reg(v0) + 0x5bc) = f[0];
+    element<&GameData::todInfo>(call.reg(v0) + 0x53c) = f[1];
     call.leave(sp, call.sp() + 0xb0);
     return;
 }
@@ -1275,7 +1293,7 @@ version10:
 next10:
     // type: v1 TodSave10
     // type: a0 TodInfo14 0x5c
-    f[0] = as<GameConst>(call.reg(v1) - 0x160d0)->EXCEPTION_TABLE_4f6e14[3728];
+    f[0] = element<&GameConst::EXCEPTION_TABLE_4f6e14>(call.reg(v1) + 0x4);
     call.leave(t0, call.reg(t0) - 0x1);
     call.leave(v0, as<TodSave10>(call.reg(v1))->skyMode);
     call.write<uint32_t>(call.reg(a0) - 0x58, f[0]);
@@ -1462,7 +1480,7 @@ next13:
     call.write<uint32_t>(call.reg(t6) - 0x10, f[1]);
     f[0] = as<TodSave13>(call.reg(t5))->dirPitch;
     call.write<uint32_t>(call.reg(t6) - 0xc, f[0]);
-    f[1] = as<GameConst>(call.reg(t5) - 0x160ac)->EXCEPTION_TABLE_4f6e14[3731];
+    f[1] = element<&GameConst::EXCEPTION_TABLE_4f6e14>(call.reg(t5) + 0x34);
     call.write<uint32_t>(call.reg(t6) - 0x8, f[1]);
     f[0] = as<TodSave13>(call.reg(t5))->dirGreen;
     call.write<uint32_t>(call.reg(t6) - 0x4, f[0]);
@@ -1516,7 +1534,7 @@ next14:
     call.leave(v1, call.reg(t9) + call.reg(v0));
     call.move(t1, v1);
     call.move(a0, v1);
-    as<GameData>(call.reg(a3) - 0x29c174)->todInfo[1] = f[0];
+    element<&GameData::todInfo>(call.reg(a3)) = f[0];
     call.move(a1, v1);
     call.move(t8, v1);
     call.move(a2, v1);
@@ -1524,7 +1542,7 @@ next14:
     call.leave(t0, call.reg(t0) + 1);
     as<TodSetTODFrame>(call.sp())->slotSaved = call.reg(t1);
     call.move(a3, v1);
-    as<GameData>(call.reg(v1) - 0x29c170)->todInfo[2] = f[0];
+    element<&GameData::todInfo>(call.reg(v1) + 0x8) = f[0];
     call.move(t2, v1);
     call.move(t3, v1);
     call.move(t4, v1);
@@ -1532,7 +1550,7 @@ next14:
     call.move(t5, v1);
     call.move(t6, v1);
     call.move(t7, v1);
-    as<GameData>(call.reg(a0) - 0x29c170)->todInfo[3] = f[0];
+    element<&GameData::todInfo>(call.reg(a0) + 0xc) = f[0];
     call.move(s0, v1);
     call.move(s1, v1);
     call.move(s2, v1);
@@ -1540,14 +1558,14 @@ next14:
     call.move(s3, v1);
     call.move(s4, v1);
     call.move(s5, v1);
-    as<GameData>(call.reg(a1) - 0x29c170)->todInfo[4] = f[0];
+    element<&GameData::todInfo>(call.reg(a1) + 0x10) = f[0];
     call.move(s6, v1);
     call.move(v0, v1);
     call.move(s7, v1);
     f[0] = as<ResetObj>(call.reg(fp) - 0x148)->todSlots[0].dirBlue;
     as<TodSetTODFrame>(call.sp())->slotCopy4 = call.reg(t8);
     as<TodSetTODFrame>(call.sp())->slotCopy8 = call.reg(t8);
-    as<GameData>(call.reg(a2) - 0x29c170)->todInfo[5] = f[0];
+    element<&GameData::todInfo>(call.reg(a2) + 0x14) = f[0];
     as<TodSetTODFrame>(call.sp())->slotCopyC = call.reg(t8);
     call.leave(t8, as<TodSetTODFrame>(call.sp())->ambientCursor);
     f[1] = as<ResetObj>(call.reg(fp) - 0x14c)->todSlots[0].backRed;
@@ -1555,63 +1573,63 @@ next14:
     as<TodSetTODFrame>(call.sp())->ambientCursor = call.reg(t8);
     call.leave(t8, static_cast<int64_t>(call.reg64(t0)) < 12);
     as<TodSetTODFrame>(call.sp())->moreSlots = call.reg(t8);
-    as<GameData>(call.reg(a3) - 0x29c170)->todInfo[6] = f[1];
+    element<&GameData::todInfo>(call.reg(a3) + 0x18) = f[1];
     call.leave(a3, as<TodSetTODFrame>(call.sp())->slotSaved);
     f[0] = as<ResetObj>(call.reg(fp) - 0x118)->todSlots[0].fogRed;
-    as<GameData>(call.reg(a3) - 0x29c170)->todInfo[7] = f[0];
+    element<&GameData::todInfo>(call.reg(a3) + 0x1c) = f[0];
     f[1] = as<ResetObj>(call.reg(fp) - 0x118)->todSlots[0].fogGreen;
-    as<GameData>(call.reg(t1) - 0x29c170)->todInfo[8] = f[1];
+    element<&GameData::todInfo>(call.reg(t1) + 0x20) = f[1];
     f[0] = as<ResetObj>(call.reg(fp) - 0x118)->todSlots[0].fogBlue;
-    as<GameData>(call.reg(t2) - 0x29c170)->todInfo[9] = f[0];
+    element<&GameData::todInfo>(call.reg(t2) + 0x24) = f[0];
     f[1] = as<ResetObj>(call.reg(fp) - 0x118)->todSlots[0].bgRed;
-    as<GameData>(call.reg(t3) - 0x29c170)->todInfo[10] = f[1];
+    element<&GameData::todInfo>(call.reg(t3) + 0x28) = f[1];
     f[0] = as<ResetObj>(call.reg(fp) - 0x118)->todSlots[0].bgGreen;
-    as<GameData>(call.reg(v1) - 0x29c170)->todInfo[11] = f[0];
+    element<&GameData::todInfo>(call.reg(v1) + 0x2c) = f[0];
     f[1] = as<ResetObj>(call.reg(fp) - 0x118)->todSlots[0].bgBlue;
-    as<GameData>(call.reg(t4) - 0x29c170)->todInfo[12] = f[1];
+    element<&GameData::todInfo>(call.reg(t4) + 0x30) = f[1];
     f[0] = as<ResetObj>(call.reg(fp) - 0x118)->todSlots[0].dirHeading;
-    as<GameData>(call.reg(t5) - 0x29c170)->todInfo[13] = f[0];
+    element<&GameData::todInfo>(call.reg(t5) + 0x34) = f[0];
     f[1] = as<ResetObj>(call.reg(fp) - 0x118)->todSlots[0].dirPitch;
-    as<GameData>(call.reg(t6) - 0x29c170)->todInfo[14] = f[1];
+    element<&GameData::todInfo>(call.reg(t6) + 0x38) = f[1];
     f[0] = as<ResetObj>(call.reg(fp) - 0x118)->todSlots[0].dirRed;
-    as<GameData>(call.reg(t7) - 0x29c170)->todInfo[15] = f[0];
+    element<&GameData::todInfo>(call.reg(t7) + 0x3c) = f[0];
     f[1] = as<ResetObj>(call.reg(fp) - 0x118)->todSlots[0].dirGreen;
-    as<GameData>(call.reg(s0) - 0x29c170)->todInfo[16] = f[1];
+    element<&GameData::todInfo>(call.reg(s0) + 0x40) = f[1];
     f[0] = as<ResetObj>(call.reg(fp) - 0x118)->todSlots[0].dirBlue;
-    as<GameData>(call.reg(a0) - 0x29c170)->todInfo[17] = f[0];
+    element<&GameData::todInfo>(call.reg(a0) + 0x44) = f[0];
     f[1] = as<ResetTodSlot>(call.reg(fp))->dirBlue;
     call.leave(v1, as<ResetTodSlot>(call.reg(fp))->skyMode);
-    as<GameData>(call.reg(s1) - 0x29c170)->todInfo[18] = f[1];
-    as<GameData>(call.reg(v0) - 0x29c170)->todInfo[23] = call.reg(v1);
+    element<&GameData::todInfo>(call.reg(s1) + 0x48) = f[1];
+    element<&GameData::todInfo>(call.reg(v0) + 0x5c) = call.reg(v1);
     f[0] = as<ResetObj>(call.reg(fp) - 0x118)->todSlots[0].backRed;
-    as<GameData>(call.reg(s2) - 0x29c170)->todInfo[19] = f[0];
+    element<&GameData::todInfo>(call.reg(s2) + 0x4c) = f[0];
     f[1] = as<ResetObj>(call.reg(fp) - 0x118)->todSlots[0].backGreen;
-    as<GameData>(call.reg(s3) - 0x29c170)->todInfo[20] = f[1];
+    element<&GameData::todInfo>(call.reg(s3) + 0x50) = f[1];
     f[0] = as<ResetObj>(call.reg(fp) - 0x118)->todSlots[0].backBlue;
-    as<GameData>(call.reg(s4) - 0x29c170)->todInfo[21] = f[0];
+    element<&GameData::todInfo>(call.reg(s4) + 0x54) = f[0];
     f[1] = as<ResetObj>(call.reg(fp) - 0x11c)->todSlots[0].skyMod0;
-    as<GameData>(call.reg(s5) - 0x29c170)->todInfo[22] = f[1];
+    element<&GameData::todInfo>(call.reg(s5) + 0x58) = f[1];
     f[0] = as<ResetObj>(call.reg(fp) - 0x118)->todSlots[0].skyMod1;
-    as<GameData>(call.reg(a1) - 0x29c170)->todInfo[24] = f[0];
+    element<&GameData::todInfo>(call.reg(a1) + 0x60) = f[0];
     f[1] = as<ResetObj>(call.reg(fp) - 0x118)->todSlots[0].skyMod2;
-    as<GameData>(call.reg(s6) - 0x29c170)->todInfo[25] = f[1];
+    element<&GameData::todInfo>(call.reg(s6) + 0x64) = f[1];
     f[0] = as<ResetObj>(call.reg(fp) - 0x118)->todSlots[0].skyMod3;
-    as<GameData>(call.reg(s7) - 0x29c170)->todInfo[26] = f[0];
+    element<&GameData::todInfo>(call.reg(s7) + 0x68) = f[0];
     f[1] = as<ResetTodSlot>(call.reg(fp))->skyMod3;
     call.leave(t1, as<TodSetTODFrame>(call.sp())->slotCopy4);
-    as<GameData>(call.reg(t1) - 0x29c170)->todInfo[27] = f[1];
+    element<&GameData::todInfo>(call.reg(t1) + 0x6c) = f[1];
     f[0] = as<ResetTodSlot>(call.reg(fp))->skyMod4;
     call.leave(t8, as<TodSetTODFrame>(call.sp())->slotCopy8);
-    as<GameData>(call.reg(t8) - 0x29c170)->todInfo[28] = f[0];
+    element<&GameData::todInfo>(call.reg(t8) + 0x70) = f[0];
     f[1] = as<ResetTodSlot>(call.reg(fp))->skyMod5;
-    as<GameData>(call.reg(a2) - 0x29c170)->todInfo[29] = f[1];
+    element<&GameData::todInfo>(call.reg(a2) + 0x74) = f[1];
     call.leave(v0, as<TodSetTODFrame>(call.sp())->slotCopyC);
     f[0] = as<ResetObj>(call.reg(fp) - 0x118)->todSlots[0].skyMod7;
-    as<GameData>(call.reg(v0) - 0x29c170)->todInfo[30] = f[0];
+    element<&GameData::todInfo>(call.reg(v0) + 0x78) = f[0];
     f[1] = as<ResetTodSlot>(call.reg(fp))->skyMod7;
     call.leave(a1, as<TodSetTODFrame>(call.sp())->skyMod7Cursor);
     call.leave(fp, call.reg(fp) + 0x80);
-    as<GameData>(call.reg(a1) - 0x29c1ec)->todInfo[31] = f[1];
+    element<&GameData::todInfo>(call.reg(a1)) = f[1];
     call.leave(a1, as<TodSetTODFrame>(call.sp())->skyMod7Cursor);
     call.leave(a3, as<TodSetTODFrame>(call.sp())->moreSlots);
     call.leave(a1, call.reg(a1) + 0x80);
@@ -1774,7 +1792,7 @@ afterPlightUpdateParaLights1:
     if (call.callGuest(8, kTodSetSkyObjects, kAfterTodSetSkyObjects1)) return;
 afterTodSetSkyObjects1:
     call.leave(a1, 0);
-    call.leave(a0, as<GameData>(call.reg(s0) - 0x29b300)->todSky[0]);
+    call.leave(a0, element<&GameData::todSky>(call.reg(s0) + 0x1480));
     call.leave(s0, call.reg(s0) + 0x1480);
     if (call.callGuest(8, kViewSetSkyNode, kAfterViewSetSkyNode1)) return;
 afterViewSetSkyNode1:
@@ -1782,7 +1800,7 @@ afterViewSetSkyNode1:
     call.leave(a1, 1);
     if (call.callGuest(8, kViewSetSkyNode, kAfterViewSetSkyNode2)) return;
 afterViewSetSkyNode2:
-    call.leave(v0, as<GameData>(call.reg(s0) - 0x29c780)->todSky[112]);
+    call.leave(v0, element<&GameData::todSky>(call.reg(s0) + 0x1c0));
     f[12] = f[20];
     if (call.reg64(v0) == 0)
         goto afterTodSetSkyObjects2;
@@ -2499,7 +2517,8 @@ afterTodSetSkyObjects4:
     call.leave(v0, call.reg(v0) + 0x1480);
     // todSky;
     call.leave(v1, call.reg(v1) + call.reg(v0));
-    call.leave(a0, call.read<uint32_t>(call.reg(v1)));
+    // type: v1 TodSky
+    call.leave(a0, as<TodSky>(call.reg(v1))->hier);
     call.leave64(ra, as<TodUpdateFrame>(call.sp())->savedRa);
     if (call.reg64(a0) == 0)
         goto done;
@@ -2530,7 +2549,8 @@ fadeSkies:
     call.leave(s2, call.reg(v0) + 0x1480);
     // todSky;
     call.leave(s1, call.reg(v1) + call.reg(s2));
-    call.leave(v0, call.read<uint32_t>(call.reg(s1)));
+    // type: s1 TodSky
+    call.leave(v0, as<TodSky>(call.reg(s1))->hier);
     f[14] = sdata->todSkyFogBurnThru;
     if (call.reg64(v0) == 0)
         goto afterViewSetSkyNode4;
@@ -2540,13 +2560,15 @@ fadeSkies:
     f[17] = sdata->todSkyBlueMod;
     if (call.callGuest(8, kTodSetSkyObjects, kAfterTodSetSkyObjects5)) return;
 afterTodSetSkyObjects5:
-    call.leave(a0, call.read<uint32_t>(call.reg(s1)));
+    // type: s1 TodSky
+    call.leave(a0, as<TodSky>(call.reg(s1))->hier);
     call.leave(a1, 0);
     if (call.callGuest(8, kViewSetSkyNode, kAfterViewSetSkyNode4)) return;
 afterViewSetSkyNode4:
     call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(s0), call.reg(s3)));
     call.leave(s1, call.reg(v0) + call.reg(s2));
-    call.leave(v0, call.read<uint32_t>(call.reg(s1)));
+    // type: s1 TodSky
+    call.leave(v0, as<TodSky>(call.reg(s1))->hier);
     f[14] = sdata->todSkyFogBurnThru;
     if (call.reg64(v0) == 0)
         goto skipped;
@@ -2558,7 +2580,8 @@ afterViewSetSkyNode4:
     f[17] = sdata->todSkyBlueMod;
     if (call.callGuest(8, kTodSetSkyObjects, kAfterTodSetSkyObjects6)) return;
 afterTodSetSkyObjects6:
-    call.leave(a0, call.read<uint32_t>(call.reg(s1)));
+    // type: s1 TodSky
+    call.leave(a0, as<TodSky>(call.reg(s1))->hier);
 setSkyNode:
     call.leave(a1, 1);
     if (call.callGuest(8, kViewSetSkyNode, kAfterViewSetSkyNode5)) return;
@@ -2575,7 +2598,7 @@ clearSkies:
     call.leave(v1, call.reg(v0) + 0x1480);
     call.move(s1, v1);
     call.leave(s0, call.reg(v1) + 0x460);
-    call.leave(a0, as<GameData>(call.reg(v1) - 0x29c780)->todSky[0]);
+    call.leave(a0, element<&GameData::todSky>(call.reg(v1)));
 clearSky:
     call.leave(v1, call.reg(v1) + 0x70);
     if (call.reg64(a0) == 0)

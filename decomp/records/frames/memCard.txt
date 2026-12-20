@@ -1,5 +1,5 @@
 # memCard.cpp's stack frames: offsets from sp once the routine opened its frame
-frame returnUserDirectoryMemoryConsumption__10MemoryCardPcPi MemoryCardReturnUserDirectoryMemoryConsumptionFrame d0
+frame returnUserDirectoryMemoryConsumption__10MemoryCardPcPi MemoryCardReturnUserDirectoryMemoryConsumptionFrame d0 via sp
 60 uint32_t syncCommand the sceMcSync command word (2 open, 5 read, 3 close)
 64 uint32_t descriptor the opened file descriptor
 30 uint32_t[2] sizeHeader the file's first 8 bytes (sceMcRead): the word is the size
@@ -74,3 +74,45 @@ e0 uint8_t[68] iconSysTitle the icon.sys block +0xc0: the title (strcpy of sjisT
 420 uint8_t[8] memcrdPrefixText "\MEMCRD\" copied unaligned (sdr's address); its NUL is memcrdPrefixEnd
 427 uint8_t[1] memcrdPrefixByte7 the prefix doubleword: sdl's address, its last byte
 4e0 uint8_t[32] sjisTitle "TM Black" in Shift-JIS (asciiString2Sjis's out), copied to iconSysTitle
+
+frame getFileAttr__10MemoryCardPc MemoryCardGetFileAttrFrame 70 via sp
+40 uint32_t syncCmd the sync's command word (13, getDir)
+
+frame createEmptyFile__10MemoryCardPCc MemoryCardCreateEmptyFileFrame 30 via sp
+0 uint32_t emptyData0 the 8 bytes mcWrite writes: first word, 8
+4 uint32_t emptyData1 second word, 0
+
+frame scrambleIconFiles__10MemoryCard MemoryCardScrambleIconFilesFrame 430 via sp
+104 uint8_t iconName1Byte the first icon name's byte (+0x104 of the icon.sys image at sp), cleared
+144 uint8_t iconName2Byte the second icon name's byte (+0x144), cleared
+184 uint8_t iconName3Byte the third icon name's byte (+0x184), cleared
+
+frame returnAvailableSpace__10MemoryCard MemoryCardReturnAvailableSpaceFrame 30 via sp
+4 uint32_t freeSpace sceMcGetInfo's free space out, returned
+10 uint32_t syncResult the sync's result (0 is success)
+
+frame getCardInfo__10MemoryCardPi MemoryCardGetCardInfoFrame 40 via sp
+0 uint32_t cardType sceMcGetInfo's type out (0 no card, 2 PS2)
+4 uint32_t cardFormat sceMcGetInfo's format out (non-zero formatted)
+
+frame getUserDirectoryListing__10MemoryCardPA31_cPi MemoryCardGetUserDirectoryListingFrame 60 via sp
+0 uint16_t dirPattern the getDir pattern "*" (its two bytes)
+
+frame makeFillerFile__10MemoryCardi MemoryCardMakeFillerFileFrame c0 via sp
+0 uint32_t pathWord the path's first 4 bytes ("fill" of "filler"), strncat then extends it
+4 uint16_t pathHalf the path's next 2 bytes ("er")
+6 uint8_t pathByte the path's 7th byte (the terminator)
+30 uint32_t fillerData0 the 8 bytes mcWrite writes: first word, 8
+34 uint32_t fillerData1 second word, 0
+
+frame getDirNameFromUserName__10MemoryCardPcT1 MemoryCardGetDirNameFromUserNameFrame 4d0 anywhere
+418 uint32_t iconSysFd sceMcOpen's descriptor (sync result) for the entry's icon.sys; in the frame (0x4d0, kFrame), not the caller's
+420 uint32_t userArg the user argument (a1), kept; in the frame
+424 uint32_t dirArg the dir argument (a2), kept; in the frame
+
+frame unscrambleIconFiles__10MemoryCard MemoryCardUnscrambleIconFilesFrame 580 via sp anywhere
+0 uint32_t magic icon.sys header "PS2D" (first 4 bytes); in the frame (0x580, kFrame), not the caller's
+4 uint8_t magicEnd the byte after "PS2D" at 0x4fb918 (its terminator)
+6 uint16_t secondLineOffset icon.sys +6: the title's second line offset, 0x18
+c uint32_t iconSysC icon.sys +0xc, 0x60
+4d0 uint32_t iconNamePtr this + 0xc, the icon file name string (copied to +0x104/+0x144/+0x184); in the frame

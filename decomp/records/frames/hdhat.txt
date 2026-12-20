@@ -1,5 +1,5 @@
 # hdhat.cpp's stack frames: offsets from sp once the routine opened its frame
-frame hdSphereTest__FP8_fvectorfT0T0 HdSphereTest3Frame a0
+frame hdSphereTest__FP8_fvectorfT0T0 HdSphereTest3Frame a0 anywhere
 80 uint32_t savedF20 (float)
 88 uint32_t savedF21 (float)
 90 uint32_t savedF22 (float)
@@ -76,3 +76,7 @@ frame hdAnimTransNode__FP14_animtransformPP9_hierhead HdAnimTransNode3Frame d0
 14 uint32_t angle1 -(+0x24) (float)
 18 uint32_t angle2 -(+0x28) (float)
 20 uint32_t[16] tempMatrix s0: a 4x4 matrix: the pre matrix (+0x40) times the rotation, or the rotation copy (mathfCopyMatrix), multiplied by the post matrix (+0x80) into the node matrix
+
+frame hdBspNode__FP12_hierbspnode HdBspNode4Frame a0 via sp
+48 int16_t hitFlag bspVecTest's result (sp + 0x20) +0x28: non-zero on a hit; in the frame (0xa0), not the caller's
+4e uint16_t hitLeaf bspVecTest's result +0x2e: the leaf reached, 0x200 outside; in the frame (0xa0), not the caller's

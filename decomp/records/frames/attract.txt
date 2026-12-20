@@ -94,3 +94,10 @@ frame attractGetRandomPositionInGroup__15AttractorPointsP8_fvectori AttractorPoi
 a0 uint32_t savedF20 (float)
 a8 uint32_t savedF21 (float)
 b0 uint32_t savedF22 (float)
+
+frame attractGetCenterOfGroup__15AttractorPointsP8_fvectori AttractorPointsAttractGetCenterOfGroupFrame b0 via sp
+40 uint32_t halfSizeX the rotation angles' x (0; mathfSetFVector), then half the size's x (float) (own frame: the tool missed open64(kFrame))
+44 uint32_t halfSizeY the angles' y (0), then half the size's y (float) (own frame: the tool missed open64(kFrame))
+48 uint32_t halfSizeZ the angles' z (the heading in radians), then 0 (float) (own frame: the tool missed open64(kFrame))
+50 uint32_t turnedX the half size turned by the matrix at sp (0x1da1e8), x (float) (own frame: the tool missed open64(kFrame))
+54 uint32_t turnedY the turned half size's y (float) (own frame: the tool missed open64(kFrame))

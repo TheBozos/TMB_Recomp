@@ -20,6 +20,7 @@ using tmb::decomp::records::Matrix4;
 namespace sym = tmb::decomp::symbols;
 namespace ps2 = tmb::decomp::ps2;
 using tmb::decomp::Call;
+using tmb::decomp::element;
 using namespace tmb::decomp::frames;
 using tmb::decomp::records::FVector;
 
@@ -35,12 +36,12 @@ namespace
 // mathfCopyVector(P8_fvectorT0)
 TMB_ROUTINE(0x1daf88, "mathfCopyVector__FP8_fvectorT0", leaf, f0)
 {
-    const float value = call.read<float>(call.arg(1));
-    call.write<float>(call.arg(0), value);
-    const float value2 = call.read<float>(call.arg(1) + 0x4u);
-    call.write<float>(call.arg(0) + 0x4u, value2);
-    const float value3 = call.read<float>(call.arg(1) + 0x8u);
-    call.write<float>(call.arg(0) + 0x8u, value3);
+    const float value = as<FVector>(call.arg(1))->x;
+    as<FVector>(call.arg(0))->x = value;
+    const float value2 = as<FVector>(call.arg(1))->y;
+    as<FVector>(call.arg(0))->y = value2;
+    const float value3 = as<FVector>(call.arg(1))->z;
+    as<FVector>(call.arg(0))->z = value3;
     call.retFloat(value3);
 
     // The registers the original leaves.
@@ -50,30 +51,30 @@ TMB_ROUTINE(0x1daf88, "mathfCopyVector__FP8_fvectorT0", leaf, f0)
 // mathfCrossProduct(P8_fvectorT0T0)
 TMB_ROUTINE(0x1da6a8, "mathfCrossProduct__FP8_fvectorT0T0", leaf, f0)
 {
-    const float value = call.read<float>(call.arg(2) + 0x8u);
-    const float value2 = call.read<float>(call.arg(2) + 0x4u);
-    const float value3 = call.read<float>(call.arg(1) + 0x4u);
-    const float value4 = call.read<float>(call.arg(1) + 0x8u);
+    const float value = as<FVector>(call.arg(2))->z;
+    const float value2 = as<FVector>(call.arg(2))->y;
+    const float value3 = as<FVector>(call.arg(1))->y;
+    const float value4 = as<FVector>(call.arg(1))->z;
     const float f2 = ps2::mul(value3, value);
     const float f0 = ps2::mul(value4, value2);
     const float f22 = ps2::sub(f2, f0);
-    call.write<float>(call.arg(0), f22);
-    const float value5 = call.read<float>(call.arg(2));
-    const float value6 = call.read<float>(call.arg(2) + 0x8u);
-    const float value7 = call.read<float>(call.arg(1) + 0x8u);
-    const float value8 = call.read<float>(call.arg(1));
+    as<FVector>(call.arg(0))->x = f22;
+    const float value5 = as<FVector>(call.arg(2))->x;
+    const float value6 = as<FVector>(call.arg(2))->z;
+    const float value7 = as<FVector>(call.arg(1))->z;
+    const float value8 = as<FVector>(call.arg(1))->x;
     const float f1 = ps2::mul(value7, value5);
     const float f02 = ps2::mul(value8, value6);
     const float f12 = ps2::sub(f1, f02);
-    call.write<float>(call.arg(0) + 0x4u, f12);
-    const float value9 = call.read<float>(call.arg(1) + 0x4u);
-    const float value10 = call.read<float>(call.arg(2));
-    const float value11 = call.read<float>(call.arg(1));
-    const float value12 = call.read<float>(call.arg(2) + 0x4u);
+    as<FVector>(call.arg(0))->y = f12;
+    const float value9 = as<FVector>(call.arg(1))->y;
+    const float value10 = as<FVector>(call.arg(2))->x;
+    const float value11 = as<FVector>(call.arg(1))->x;
+    const float value12 = as<FVector>(call.arg(2))->y;
     const float f23 = ps2::mul(value9, value10);
     const float f03 = ps2::mul(value11, value12);
     const float f04 = ps2::sub(f03, f23);
-    call.write<float>(call.arg(0) + 0x8u, f04);
+    as<FVector>(call.arg(0))->z = f04;
     call.retFloat(f04);
 
     // The registers the original leaves.
@@ -85,18 +86,18 @@ TMB_ROUTINE(0x1da6a8, "mathfCrossProduct__FP8_fvectorT0T0", leaf, f0)
 // mathfAddVector(P8_fvectorT0T0)
 TMB_ROUTINE(0x1daef0, "mathfAddVector__FP8_fvectorT0T0", leaf, f0)
 {
-    const float value = call.read<float>(call.arg(2));
-    const float value2 = call.read<float>(call.arg(1));
+    const float value = as<FVector>(call.arg(2))->x;
+    const float value2 = as<FVector>(call.arg(1))->x;
     const float f1 = ps2::add(value2, value);
-    call.write<float>(call.arg(0), f1);
-    const float value3 = call.read<float>(call.arg(2) + 0x4u);
-    const float value4 = call.read<float>(call.arg(1) + 0x4u);
+    as<FVector>(call.arg(0))->x = f1;
+    const float value3 = as<FVector>(call.arg(2))->y;
+    const float value4 = as<FVector>(call.arg(1))->y;
     const float f0 = ps2::add(value4, value3);
-    call.write<float>(call.arg(0) + 0x4u, f0);
-    const float value5 = call.read<float>(call.arg(1) + 0x8u);
-    const float value6 = call.read<float>(call.arg(2) + 0x8u);
+    as<FVector>(call.arg(0))->y = f0;
+    const float value5 = as<FVector>(call.arg(1))->z;
+    const float value6 = as<FVector>(call.arg(2))->z;
     const float f12 = ps2::add(value5, value6);
-    call.write<float>(call.arg(0) + 0x8u, f12);
+    as<FVector>(call.arg(0))->z = f12;
     call.retFloat(value6);
 
     // The registers the original leaves.
@@ -106,18 +107,18 @@ TMB_ROUTINE(0x1daef0, "mathfAddVector__FP8_fvectorT0T0", leaf, f0)
 // mathfSubVector(P8_fvectorT0T0)
 TMB_ROUTINE(0x1daf28, "mathfSubVector__FP8_fvectorT0T0", leaf, f0)
 {
-    const float value = call.read<float>(call.arg(2));
-    const float value2 = call.read<float>(call.arg(1));
+    const float value = as<FVector>(call.arg(2))->x;
+    const float value2 = as<FVector>(call.arg(1))->x;
     const float f1 = ps2::sub(value2, value);
-    call.write<float>(call.arg(0), f1);
-    const float value3 = call.read<float>(call.arg(2) + 0x4u);
-    const float value4 = call.read<float>(call.arg(1) + 0x4u);
+    as<FVector>(call.arg(0))->x = f1;
+    const float value3 = as<FVector>(call.arg(2))->y;
+    const float value4 = as<FVector>(call.arg(1))->y;
     const float f0 = ps2::sub(value4, value3);
-    call.write<float>(call.arg(0) + 0x4u, f0);
-    const float value5 = call.read<float>(call.arg(1) + 0x8u);
-    const float value6 = call.read<float>(call.arg(2) + 0x8u);
+    as<FVector>(call.arg(0))->y = f0;
+    const float value5 = as<FVector>(call.arg(1))->z;
+    const float value6 = as<FVector>(call.arg(2))->z;
     const float f12 = ps2::sub(value5, value6);
-    call.write<float>(call.arg(0) + 0x8u, f12);
+    as<FVector>(call.arg(0))->z = f12;
     call.retFloat(value6);
 
     // The registers the original leaves.
@@ -127,14 +128,14 @@ TMB_ROUTINE(0x1daf28, "mathfSubVector__FP8_fvectorT0T0", leaf, f0)
 // mathfDist3Squared(P8_fvectorT0)
 TMB_ROUTINE(0x1dbae8, "mathfDist3Squared__FP8_fvectorT0", leaf, f0)
 {
-    const float value = call.read<float>(call.arg(0));
-    const float value2 = call.read<float>(call.arg(1));
-    const float value3 = call.read<float>(call.arg(1) + 0x4u);
-    const float value4 = call.read<float>(call.arg(0) + 0x4u);
+    const float value = as<FVector>(call.arg(0))->x;
+    const float value2 = as<FVector>(call.arg(1))->x;
+    const float value3 = as<FVector>(call.arg(1))->y;
+    const float value4 = as<FVector>(call.arg(0))->y;
     const float f0 = ps2::sub(value2, value);
-    const float value5 = call.read<float>(call.arg(1) + 0x8u);
+    const float value5 = as<FVector>(call.arg(1))->z;
     const float f2 = ps2::sub(value3, value4);
-    const float value6 = call.read<float>(call.arg(0) + 0x8u);
+    const float value6 = as<FVector>(call.arg(0))->z;
     const float f02 = ps2::mul(f0, f0);
     const float f1 = ps2::sub(value5, value6);
     const float f22 = ps2::mul(f2, f2);
@@ -153,10 +154,10 @@ TMB_ROUTINE(0x1dbae8, "mathfDist3Squared__FP8_fvectorT0", leaf, f0)
 // mathfSetFVector(_fvector *, float, float, float, float)
 TMB_ROUTINE(0x1dc018, "mathfSetFVector__FP8_fvectorffff", leaf, none)
 {
-    call.write<float>(call.arg(0) + 0xcu, call.farg(3));
-    call.write<float>(call.arg(0), call.farg(0));
-    call.write<float>(call.arg(0) + 0x4u, call.farg(1));
-    call.write<float>(call.arg(0) + 0x8u, call.farg(2));
+    as<FVector>(call.arg(0))->w = call.farg(3);
+    as<FVector>(call.arg(0))->x = call.farg(0);
+    as<FVector>(call.arg(0))->y = call.farg(1);
+    as<FVector>(call.arg(0))->z = call.farg(2);
 }
 
 // void mathfCopyMatrix(float dst[4][4], float src[4][4]): row by row (v1 the row, then the source; v0 the row's
@@ -256,12 +257,14 @@ TMB_RESUMES(0x1db098, 0x1db0a8u, 0x1db0b8u);
 // mathfManhatDist2D(P8_fvectorT0)
 TMB_ROUTINE(0x1dbbf0, "mathfManhatDist2D__FP8_fvectorT0", leaf, f0)
 {
+    // type: a1 FVector
+    // type: a0 FVector
     if (call.arg64(1) != 0)
     {
-        const float value = call.read<float>(call.arg(0) + 0x4u);
-        const float value2 = call.read<float>(call.arg(1) + 0x4u);
-        const float value3 = call.read<float>(call.arg(1));
-        const float value4 = call.read<float>(call.arg(0));
+        const float value = as<FVector>(call.arg(0))->y;
+        const float value2 = as<FVector>(call.arg(1))->y;
+        const float value3 = as<FVector>(call.arg(1))->x;
+        const float value4 = as<FVector>(call.arg(0))->x;
         const float f1 = ps2::sub(value2, value);
         const float f0 = ps2::sub(value3, value4);
         const float f3 = ps2::abs(f1);
@@ -410,7 +413,7 @@ row:
     call.leave(v1, call.arg(1) + call.reg(v1));
     call.leave(a2, 3);
 column:
-    call.ctx->fu[0] = as<GameData>(call.reg(v1) - 0x2ab530)->worldToScreenMat[0];
+    call.ctx->fu[0] = element<&GameData::worldToScreenMat>(call.reg(v1));
     call.leave(a2, call.reg(a2) - 1);
     call.leave(v1, call.reg(v1) + 16);
     call.write<uint32_t>(call.reg(v0), call.ctx->fu[0]);
@@ -676,6 +679,7 @@ TMB_ROUTINE(0x1da778, "mathfNormalize__FP8_fvectorT0", calls, none)
             f[1] = f[0];
     }
     const uint32_t out = call.reg(s0), v = call.reg(s1);
+    // type: out FVector
     f[0] = call.read<uint32_t>(kTiny);
     bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
     const bool tiny = bozo::fcond(ctx);
@@ -683,21 +687,21 @@ TMB_ROUTINE(0x1da778, "mathfNormalize__FP8_fvectorT0", calls, none)
     call.leave(at, kOne);
     if (tiny)
     {
-        call.write<uint32_t>(out, 0);
+        as<FVector>(out)->x = std::bit_cast<float>(static_cast<uint32_t>(0));
         f[1] = kOne;
-        f[0] = call.read<uint32_t>(out);
-        call.write<uint32_t>(out + 8, f[1]);
-        call.write<uint32_t>(out + 4, 0);
+        f[0] = std::bit_cast<uint32_t>(as<FVector>(out)->x);
+        as<FVector>(out)->z = std::bit_cast<float>(static_cast<uint32_t>(f[1]));
+        as<FVector>(out)->y = std::bit_cast<float>(static_cast<uint32_t>(0));
     }
     else
     {
         f[3] = bozo::fdiv(ctx, kOne, f[1]);
         f[2] = bozo::fmul(ctx, call.read<uint32_t>(v), f[3]);
-        call.write<uint32_t>(out, f[2]);
+        as<FVector>(out)->x = std::bit_cast<float>(static_cast<uint32_t>(f[2]));
         f[1] = bozo::fmul(ctx, call.read<uint32_t>(v + 4), f[3]);
-        call.write<uint32_t>(out + 4, f[1]);
+        as<FVector>(out)->y = std::bit_cast<float>(static_cast<uint32_t>(f[1]));
         f[2] = bozo::fmul(ctx, call.read<uint32_t>(v + 8), f[3]);
-        call.write<uint32_t>(out + 8, f[2]);
+        as<FVector>(out)->z = std::bit_cast<float>(static_cast<uint32_t>(f[2]));
     }
     call.close64(0x30, {{ra, 0x20}, {s1, 0x10}, {s0, 0}});
 }
@@ -711,21 +715,23 @@ TMB_ROUTINE(0x1dbb28, "mathfManhatDist__FP8_fvectorT0", leaf, f0)
     uint32_t *f = ctx->fu;
     const auto abs = [](uint32_t x) { return x & 0x7fffffffu; };
     const uint32_t a = call.arg(0), b = call.arg(1);
+    // type: b FVector
+    // type: a FVector
     if (b == 0)
     {
-        f[0] = call.read<uint32_t>(a + 8);
-        f[1] = call.read<uint32_t>(a);
-        f[2] = call.read<uint32_t>(a + 4);
+        f[0] = std::bit_cast<uint32_t>(as<FVector>(a)->z);
+        f[1] = std::bit_cast<uint32_t>(as<FVector>(a)->x);
+        f[2] = std::bit_cast<uint32_t>(as<FVector>(a)->y);
         f[5] = abs(f[0]);
         f[3] = abs(f[1]);
         f[2] = abs(f[2]);
     }
     else
     {
-        f[3] = call.read<uint32_t>(a + 8);
+        f[3] = std::bit_cast<uint32_t>(as<FVector>(a)->z);
         f[1] = bozo::fsub(ctx, call.read<uint32_t>(b + 8), f[3]);
-        f[4] = call.read<uint32_t>(a);
-        f[3] = call.read<uint32_t>(a + 4);
+        f[4] = std::bit_cast<uint32_t>(as<FVector>(a)->x);
+        f[3] = std::bit_cast<uint32_t>(as<FVector>(a)->y);
         f[2] = bozo::fsub(ctx, call.read<uint32_t>(b), f[4]);
         f[5] = abs(f[1]);
         f[0] = bozo::fsub(ctx, call.read<uint32_t>(b + 4), f[3]);
@@ -842,8 +848,9 @@ TMB_ROUTINE(0x1db230, "mathfRotMatrixRPH__FPA3_fP8_fvector", calls, none)
         if (!rotationAngles(call, kStart, {22, 24, 21, 23, 20}))
             return;
         const uint32_t m = call.reg(17);
+        // type: m Matrix4
         f[3] = bozo::fmul(ctx, f[20], f[21]);
-        call.write<uint32_t>(m + 0x18, f[21]);
+        as<Matrix4>(m)->m12 = std::bit_cast<float>(static_cast<uint32_t>(f[21]));
         f[4] = bozo::fmul(ctx, f[0], f[21]);
         call.leave(v1, m + 0x30);
         f[7] = f[20] ^ 0x80000000u;
@@ -862,18 +869,18 @@ TMB_ROUTINE(0x1db230, "mathfRotMatrixRPH__FPA3_fP8_fvector", calls, none)
         f[7] = bozo::fmul(ctx, f[7], f[23]);
         f[22] = bozo::fmul(ctx, f[23], f[22]);
         f[2] = bozo::fadd(ctx, f[2], f[6]);
-        call.write<uint32_t>(m + 0x28, f[0]);
+        as<Matrix4>(m)->m22 = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
         f[1] = bozo::fadd(ctx, f[1], f[3]);
-        call.write<uint32_t>(m + 0x8, f[7]);
+        as<Matrix4>(m)->m02 = std::bit_cast<float>(static_cast<uint32_t>(f[7]));
         f[20] = bozo::fsub(ctx, f[20], f[4]);
-        call.write<uint32_t>(m + 0x10, f[22]);
+        as<Matrix4>(m)->m10 = std::bit_cast<float>(static_cast<uint32_t>(f[22]));
         f[5] = bozo::fsub(ctx, f[5], f[8]);
-        call.write<uint32_t>(m + 0x4, f[2]);
+        as<Matrix4>(m)->m01 = std::bit_cast<float>(static_cast<uint32_t>(f[2]));
         f[23] = bozo::fmul(ctx, f[23], f[24]);
-        call.write<uint32_t>(m, f[1]);
-        call.write<uint32_t>(m + 0x20, f[20]);
-        call.write<uint32_t>(m + 0x24, f[5]);
-        call.write<uint32_t>(m + 0x14, f[23]);
+        as<Matrix4>(m)->m00 = std::bit_cast<float>(static_cast<uint32_t>(f[1]));
+        as<Matrix4>(m)->m20 = std::bit_cast<float>(static_cast<uint32_t>(f[20]));
+        as<Matrix4>(m)->m21 = std::bit_cast<float>(static_cast<uint32_t>(f[5]));
+        as<Matrix4>(m)->m11 = std::bit_cast<float>(static_cast<uint32_t>(f[23]));
     }
     if (rotationClear(call, kClear))
         rotationClose(call);
@@ -893,6 +900,7 @@ TMB_ROUTINE(0x1db370, "mathfRotMatrixPRH__FPA3_fP8_fvector", calls, none)
         if (!rotationAngles(call, kStart, {23, 24, 22, 21, 20}))
             return;
         const uint32_t m = call.reg(17);
+        // type: m Matrix4
         f[1] = f[21] ^ 0x80000000u;
         as<Matrix4>(m)->m02 = std::bit_cast<float>(static_cast<uint32_t>(f[20]));
         f[7] = f[22] ^ 0x80000000u;
@@ -944,8 +952,9 @@ TMB_ROUTINE(0x1db4c0, "mathfRotMatrixRPHNoTrans__FPA3_fP8_fvector", calls, none)
     if (!rotationAngles(call, kStart, {22, 24, 21, 23, 20}))
         return;
     const uint32_t m = call.reg(17);
+    // type: m Matrix4
     f[3] = bozo::fmul(ctx, f[20], f[21]);
-    call.write<uint32_t>(m + 0x18, f[21]);
+    as<Matrix4>(m)->m12 = std::bit_cast<float>(static_cast<uint32_t>(f[21]));
     f[4] = bozo::fmul(ctx, f[0], f[21]);
     f[6] = f[20] ^ 0x80000000u;
     f[1] = f[0] ^ 0x80000000u;
@@ -961,18 +970,18 @@ TMB_ROUTINE(0x1db4c0, "mathfRotMatrixRPHNoTrans__FPA3_fP8_fvector", calls, none)
     f[6] = bozo::fmul(ctx, f[6], f[23]);
     f[22] = bozo::fmul(ctx, f[23], f[22]);
     f[20] = bozo::fsub(ctx, f[20], f[4]);
-    call.write<uint32_t>(m + 0x28, f[0]);
+    as<Matrix4>(m)->m22 = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
     f[23] = bozo::fmul(ctx, f[23], f[24]);
-    call.write<uint32_t>(m + 0x8, f[6]);
+    as<Matrix4>(m)->m02 = std::bit_cast<float>(static_cast<uint32_t>(f[6]));
     f[1] = bozo::fadd(ctx, f[1], f[7]);
-    call.write<uint32_t>(m + 0x10, f[22]);
+    as<Matrix4>(m)->m10 = std::bit_cast<float>(static_cast<uint32_t>(f[22]));
     f[2] = bozo::fadd(ctx, f[2], f[3]);
-    call.write<uint32_t>(m + 0x20, f[20]);
+    as<Matrix4>(m)->m20 = std::bit_cast<float>(static_cast<uint32_t>(f[20]));
     f[5] = bozo::fsub(ctx, f[5], f[8]);
-    call.write<uint32_t>(m + 0x14, f[23]);
-    call.write<uint32_t>(m + 0x4, f[1]);
-    call.write<uint32_t>(m, f[2]);
-    call.write<uint32_t>(m + 0x24, f[5]);
+    as<Matrix4>(m)->m11 = std::bit_cast<float>(static_cast<uint32_t>(f[23]));
+    as<Matrix4>(m)->m01 = std::bit_cast<float>(static_cast<uint32_t>(f[1]));
+    as<Matrix4>(m)->m00 = std::bit_cast<float>(static_cast<uint32_t>(f[2]));
+    as<Matrix4>(m)->m21 = std::bit_cast<float>(static_cast<uint32_t>(f[5]));
     rotationClose(call);
 }
 TMB_RESUMES(0x1db4c0, 0x1db4f4u, 0x1db500u, 0x1db50cu, 0x1db518u, 0x1db524u, 0x1db530u);
@@ -1015,11 +1024,12 @@ TMB_ROUTINE(0x1db120, "mathfRotMatrixH__FPA3_ff", calls, none)
     case kCos:
     {
         const uint32_t m = call.reg(s0);
+        // type: m Matrix4
         f[1] = f[21] ^ 0x80000000u;
-        call.write<uint32_t>(m + 0x10, f[21]);
-        call.write<uint32_t>(m + 0x14, f[0]);
-        call.write<uint32_t>(m, f[0]);
-        call.write<uint32_t>(m + 4, f[1]);
+        as<Matrix4>(m)->m10 = std::bit_cast<float>(static_cast<uint32_t>(f[21]));
+        as<Matrix4>(m)->m11 = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
+        as<Matrix4>(m)->m00 = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
+        as<Matrix4>(m)->m01 = std::bit_cast<float>(static_cast<uint32_t>(f[1]));
         break;
     }
     default:
@@ -1079,19 +1089,19 @@ TMB_ROUTINE(0x1dc3a8, "mathfTransform3dTo2d__FiP8_fvectorT1", calls, none)
         f[1] = call.read<uint32_t>(point);
         call.leave(a1, sp);
         f[2] = call.read<uint32_t>(point + 4);
-        call.leave(a2, sp + 0x10);
+        call.leave(a2, sp + offsetof(MathfTransform3dTo2dFrame, screenX));
         f[1] = bozo::fadd(ctx, f[1], f[0]);
         f[3] = call.read<uint32_t>(point + 8);
         call.leave(at, kOne);
         f[20] = kOne;
-        call.write<uint32_t>(sp, f[1]);
+        as<MathfTransform3dTo2dFrame>(sp)->worldX = f[1];
         f[0] = call.read<uint32_t>(translation + 4);
         f[2] = bozo::fadd(ctx, f[2], f[0]);
-        call.write<uint32_t>(sp + 4, f[2]);
+        as<MathfTransform3dTo2dFrame>(sp)->worldY = f[2];
         f[0] = call.read<uint32_t>(translation + 8);
-        call.write<uint32_t>(sp + 0xc, f[20]);
+        as<MathfTransform3dTo2dFrame>(sp)->worldW = f[20];
         f[3] = bozo::fadd(ctx, f[3], f[0]);
-        call.write<uint32_t>(sp + 8, f[3]);
+        as<MathfTransform3dTo2dFrame>(sp)->worldZ = f[3];
         if (call.callGuest(8, kApply, kApplied))
             return;
         [[fallthrough]];
@@ -1099,11 +1109,11 @@ TMB_ROUTINE(0x1dc3a8, "mathfTransform3dTo2d__FiP8_fvectorT1", calls, none)
     case kApplied:
     {
         const uint32_t sp = call.sp(), out = call.reg(s3);
-        f[3] = call.read<uint32_t>(sp + 0x1c);
-        f[2] = call.read<uint32_t>(sp + 0x10);
+        f[3] = as<MathfTransform3dTo2dFrame>(sp)->screenW;
+        f[2] = as<MathfTransform3dTo2dFrame>(sp)->screenX;
         f[20] = bozo::fdiv(ctx, f[20], f[3]);
-        f[1] = call.read<uint32_t>(sp + 0x14);
-        f[0] = call.read<uint32_t>(sp + 0x18);
+        f[1] = as<MathfTransform3dTo2dFrame>(sp)->screenY;
+        f[0] = as<MathfTransform3dTo2dFrame>(sp)->screenZ;
         call.write<uint32_t>(out + 8, f[3]);
         f[0] = bozo::fmul(ctx, f[0], f[20]);
         f[2] = bozo::fmul(ctx, f[2], f[20]);
@@ -1148,8 +1158,9 @@ TMB_ROUTINE(0x1dbc60, "mathfRPHFromMatrix__FPA3_fP8_fvector", calls, none)
         f[2] = call.read<uint32_t>(kTiny);
         call.move(s0, a0);
         const uint32_t m = call.reg(s0);
-        f[1] = call.read<uint32_t>(m + 0x10);
-        f[0] = call.read<uint32_t>(m + 0x14);
+        // type: m Matrix4
+        f[1] = std::bit_cast<uint32_t>(as<Matrix4>(m)->m10);
+        f[0] = std::bit_cast<uint32_t>(as<Matrix4>(m)->m11);
         f[1] = bozo::fmul(ctx, f[1], f[1]);
         f[0] = bozo::fmul(ctx, f[0], f[0]);
         f[12] = bozo::fadd(ctx, f[1], f[0]);
@@ -1158,15 +1169,15 @@ TMB_ROUTINE(0x1dbc60, "mathfRPHFromMatrix__FPA3_fP8_fvector", calls, none)
         call.move(s1, a1);
         if (!tilted)
         {
-            f[1] = call.read<uint32_t>(m + 0x18);
+            f[1] = std::bit_cast<uint32_t>(as<Matrix4>(m)->m12);
             f[0] = 0;
             bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
             const bool up = bozo::fcond(ctx);
             f[0] = call.read<uint32_t>(up ? kUp : kDown);
             // type: s1 FVector
             as<FVector>(call.reg(s1))->x = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
-            f[12] = call.read<uint32_t>(m + 4);
-            f[13] = call.read<uint32_t>(m + 0x24);
+            f[12] = std::bit_cast<uint32_t>(as<Matrix4>(m)->m01);
+            f[13] = std::bit_cast<uint32_t>(as<Matrix4>(m)->m21);
             if (up)
                 f[13] ^= kSign;
             f[12] ^= kSign;
@@ -1365,8 +1376,8 @@ TMB_ROUTINE(0x1dbd98, "mathfRotationFromVector__FP8_fvectorT0", calls, none)
         call.open64(0x30, {{s1, 0x10}, {s0, 0}, {ra, 0x20}});
         call.move(s0, a1);
         const uint32_t v = call.reg(s0);
-        f[1] = call.read<uint32_t>(v);
-        f[0] = call.read<uint32_t>(v + 4);
+        f[1] = std::bit_cast<uint32_t>(as<FVector>(v)->x);
+        f[0] = std::bit_cast<uint32_t>(as<FVector>(v)->y);
         f[1] = bozo::fmul(ctx, f[1], f[1]);
         f[0] = bozo::fmul(ctx, f[0], f[0]);
         f[12] = bozo::fadd(ctx, f[1], f[0]);
@@ -1574,23 +1585,25 @@ TMB_ROUTINE(0x1dba40, "mathfDist3__FP8_fvectorT0", calls, f0)
     {
         call.open64(0x10, {{ra, 0}});
         const uint32_t a = call.reg(a0), b = call.reg(a1);
+        // type: b FVector
+        // type: a FVector
         if (b == 0)
         {
-            f[0] = call.read<uint32_t>(a);
-            f[2] = call.read<uint32_t>(a + 4);
+            f[0] = std::bit_cast<uint32_t>(as<FVector>(a)->x);
+            f[2] = std::bit_cast<uint32_t>(as<FVector>(a)->y);
             f[0] = bozo::fmul(ctx, f[0], f[0]);
-            f[1] = call.read<uint32_t>(a + 8);
+            f[1] = std::bit_cast<uint32_t>(as<FVector>(a)->z);
         }
         else
         {
-            f[3] = call.read<uint32_t>(a);
+            f[3] = std::bit_cast<uint32_t>(as<FVector>(a)->x);
             f[0] = call.read<uint32_t>(b);
             f[2] = call.read<uint32_t>(b + 4);
-            f[4] = call.read<uint32_t>(a + 4);
+            f[4] = std::bit_cast<uint32_t>(as<FVector>(a)->y);
             f[0] = bozo::fsub(ctx, f[0], f[3]);
             f[1] = call.read<uint32_t>(b + 8);
             f[2] = bozo::fsub(ctx, f[2], f[4]);
-            f[3] = call.read<uint32_t>(a + 8);
+            f[3] = std::bit_cast<uint32_t>(as<FVector>(a)->z);
             f[0] = bozo::fmul(ctx, f[0], f[0]);
             f[1] = bozo::fsub(ctx, f[1], f[3]);
         }
@@ -1761,17 +1774,19 @@ TMB_ROUTINE(0x1db9d8, "mathfDist2__FP8_fvectorT0", calls, f0)
     {
         call.open64(0x10, {{ra, 0}});
         const uint32_t a = call.reg(a0), b = call.reg(a1);
+        // type: b FVector
+        // type: a FVector
         if (b == 0)
         {
-            f[1] = call.read<uint32_t>(a + 4);
-            f[0] = call.read<uint32_t>(a);
+            f[1] = std::bit_cast<uint32_t>(as<FVector>(a)->y);
+            f[0] = std::bit_cast<uint32_t>(as<FVector>(a)->x);
         }
         else
         {
             f[1] = call.read<uint32_t>(b + 4);
-            f[3] = call.read<uint32_t>(a + 4);
+            f[3] = std::bit_cast<uint32_t>(as<FVector>(a)->y);
             f[0] = call.read<uint32_t>(b);
-            f[2] = call.read<uint32_t>(a);
+            f[2] = std::bit_cast<uint32_t>(as<FVector>(a)->x);
             f[1] = bozo::fsub(ctx, f[1], f[3]);
             f[0] = bozo::fsub(ctx, f[0], f[2]);
         }
@@ -1790,18 +1805,18 @@ TMB_RESUMES(0x1db9d8, 0x1dba30u);
 // mathfConcatQuaternions(P8_fvectorT0T0)
 TMB_ROUTINE(0x1dc8a0, "mathfConcatQuaternions__FP8_fvectorT0T0", leaf, f0)
 {
-    const float value = call.read<float>(call.arg(1) + 0x4u);
-    const float value2 = call.read<float>(call.arg(2) + 0xcu);
-    const float value3 = call.read<float>(call.arg(1) + 0xcu);
-    const float value4 = call.read<float>(call.arg(2) + 0x4u);
+    const float value = as<FVector>(call.arg(1))->y;
+    const float value2 = as<FVector>(call.arg(2))->w;
+    const float value3 = as<FVector>(call.arg(1))->w;
+    const float value4 = as<FVector>(call.arg(2))->y;
     const float f4 = ps2::mul(value2, value);
-    const float value5 = call.read<float>(call.arg(1));
+    const float value5 = as<FVector>(call.arg(1))->x;
     const float f2 = ps2::mul(value2, value3);
-    const float value6 = call.read<float>(call.arg(2));
+    const float value6 = as<FVector>(call.arg(2))->x;
     const float f10 = ps2::mul(value4, value3);
-    const float value7 = call.read<float>(call.arg(2) + 0x8u);
+    const float value7 = as<FVector>(call.arg(2))->z;
     const float f3 = ps2::mul(value2, value5);
-    const float value8 = call.read<float>(call.arg(1) + 0x8u);
+    const float value8 = as<FVector>(call.arg(1))->z;
     const float f5 = ps2::mul(value6, value3);
     const float f13 = ps2::mul(value6, value5);
     const float f0 = ps2::mul(value7, value3);
@@ -1826,10 +1841,10 @@ TMB_ROUTINE(0x1dc8a0, "mathfConcatQuaternions__FP8_fvectorT0T0", leaf, f0)
     const float f1_4 = ps2::sub(f1_3, f6);
     const float f2_4 = ps2::sub(f2_3, f11);
     const float f3_4 = ps2::sub(f3_3, f14);
-    call.write<float>(call.arg(0) + 0x4u, f4_4);
-    call.write<float>(call.arg(0) + 0x8u, f1_4);
-    call.write<float>(call.arg(0) + 0xcu, f2_4);
-    call.write<float>(call.arg(0), f3_4);
+    as<FVector>(call.arg(0))->y = f4_4;
+    as<FVector>(call.arg(0))->z = f1_4;
+    as<FVector>(call.arg(0))->w = f2_4;
+    as<FVector>(call.arg(0))->x = f3_4;
     call.write<float>(call.sp() - 0x10u, f3_4);
     call.write<float>(call.sp() - 0x10u + 0x4u, f4_4);
     call.write<float>(call.sp() - 0x10u + 0x8u, f1_4);
@@ -1856,27 +1871,28 @@ TMB_ROUTINE(0x1dc8a0, "mathfConcatQuaternions__FP8_fvectorT0T0", leaf, f0)
 // mathfQuaternionToMatrix4x4(PA3_fP8_fvector)
 TMB_ROUTINE(0x1dc9c8, "mathfQuaternionToMatrix4x4__FPA3_fP8_fvector", leaf, f0)
 {
-    const float value = call.read<float>(call.arg(1));
-    const float value2 = call.read<float>(call.arg(1) + 0x4u);
-    const float value3 = call.read<float>(call.arg(1) + 0x8u);
+    // type: a0 Matrix4
+    const float value = as<FVector>(call.arg(1))->x;
+    const float value2 = as<FVector>(call.arg(1))->y;
+    const float value3 = as<FVector>(call.arg(1))->z;
     const float f4 = ps2::mul(value, value);
-    const float value4 = call.read<float>(call.arg(1) + 0xcu);
+    const float value4 = as<FVector>(call.arg(1))->w;
     const float f2 = ps2::mul(value2, value2);
     const float f7 = ps2::mul(value3, value3);
     const float f11 = ps2::mul(value, value4);
-    call.write<int32_t>(call.arg(0) + 0xcu, 0);
+    as<Matrix4>(call.arg(0))->m03 = std::bit_cast<float>(static_cast<int32_t>(0));
     const float f12 = ps2::mul(value3, value4);
-    call.write<uint32_t>(call.arg(0) + 0x3cu, 0x3f800000u);
+    as<Matrix4>(call.arg(0))->m33 = std::bit_cast<float>(static_cast<uint32_t>(0x3f800000u));
     const float f0 = ps2::mul(value, value2);
-    call.write<int32_t>(call.arg(0) + 0x1cu, 0);
+    as<Matrix4>(call.arg(0))->m13 = std::bit_cast<float>(static_cast<int32_t>(0));
     const float f9 = ps2::add(f4, f2);
-    call.write<int32_t>(call.arg(0) + 0x2cu, 0);
+    as<Matrix4>(call.arg(0))->m23 = std::bit_cast<float>(static_cast<int32_t>(0));
     const float f6 = ps2::mul(value2, value4);
-    call.write<int32_t>(call.arg(0) + 0x30u, 0);
+    as<Matrix4>(call.arg(0))->m30 = std::bit_cast<float>(static_cast<int32_t>(0));
     const float f1 = ps2::mul(value, value3);
-    call.write<int32_t>(call.arg(0) + 0x34u, 0);
+    as<Matrix4>(call.arg(0))->m31 = std::bit_cast<float>(static_cast<int32_t>(0));
     const float f3 = ps2::mul(value2, value3);
-    call.write<int32_t>(call.arg(0) + 0x38u, 0);
+    as<Matrix4>(call.arg(0))->m32 = std::bit_cast<float>(static_cast<int32_t>(0));
     const float f4_2 = ps2::add(f4, f7);
     const float f2_2 = ps2::add(f2, f7);
     const float f5 = ps2::sub(f0, f12);
@@ -1892,20 +1908,20 @@ TMB_ROUTINE(0x1dc9c8, "mathfQuaternionToMatrix4x4__FPA3_fP8_fvector", leaf, f0)
     const float f4_4 = ps2::sub(ps2::value(0x3f800000u), f4_3);
     const float f0_3 = ps2::add(f0_2, f0_2);
     const float f1_3 = ps2::add(f1_2, f1_2);
-    call.write<float>(call.arg(0), f2_4);
+    as<Matrix4>(call.arg(0))->m00 = f2_4;
     const float f5_2 = ps2::add(f5, f5);
-    call.write<float>(call.arg(0) + 0x14u, f4_4);
+    as<Matrix4>(call.arg(0))->m11 = f4_4;
     const float f3_3 = ps2::add(f3_2, f3_2);
-    call.write<float>(call.arg(0) + 0x4u, f0_3);
+    as<Matrix4>(call.arg(0))->m01 = f0_3;
     const float f7_3 = ps2::add(f7_2, f7_2);
-    call.write<float>(call.arg(0) + 0x8u, f1_3);
+    as<Matrix4>(call.arg(0))->m02 = f1_3;
     const float f8_2 = ps2::add(f8, f8);
-    call.write<float>(call.arg(0) + 0x10u, f5_2);
+    as<Matrix4>(call.arg(0))->m10 = f5_2;
     const float f10 = ps2::sub(ps2::value(0x3f800000u), f9_2);
-    call.write<float>(call.arg(0) + 0x18u, f3_3);
-    call.write<float>(call.arg(0) + 0x20u, f7_3);
-    call.write<float>(call.arg(0) + 0x24u, f8_2);
-    call.write<float>(call.arg(0) + 0x28u, f10);
+    as<Matrix4>(call.arg(0))->m12 = f3_3;
+    as<Matrix4>(call.arg(0))->m20 = f7_3;
+    as<Matrix4>(call.arg(0))->m21 = f8_2;
+    as<Matrix4>(call.arg(0))->m22 = f10;
     call.retFloat(f0_3);
 
     // The registers the original leaves.
@@ -2259,8 +2275,9 @@ namespace
             as<MathfRandInitFrame>(call.sp())->savedF20 = f[20];
             call.move(s1, a0);
             call.move(s0, a1);
+            // type: s0 FVector
             f[20] = scale(call);
-            f[12] = call.read<uint32_t>(call.reg(s0) + 0xc);
+            f[12] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s0))->w);
             f[12] = bozo::fmul(ctx, f[12], f[20]);
             if (call.callGuest(8, kSinf, sined))
                 return;
@@ -2268,15 +2285,17 @@ namespace
         if (call.from == 0 || call.from == sined)
         {
             const uint32_t q = call.reg(s1), axis = call.reg(s0);
+            // type: axis FVector
+            // type: q FVector
             f[2] = call.read<uint32_t>(axis);
             f[2] = bozo::fmul(ctx, f[0], f[2]);
-            call.write<uint32_t>(q, f[2]);
+            as<FVector>(q)->x = std::bit_cast<float>(static_cast<uint32_t>(f[2]));
             f[1] = call.read<uint32_t>(axis + 4);
             f[1] = bozo::fmul(ctx, f[0], f[1]);
-            call.write<uint32_t>(q + 4, f[1]);
+            as<FVector>(q)->y = std::bit_cast<float>(static_cast<uint32_t>(f[1]));
             f[2] = call.read<uint32_t>(axis + 8);
             f[0] = bozo::fmul(ctx, f[0], f[2]);
-            call.write<uint32_t>(q + 8, f[0]);
+            as<FVector>(q)->z = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
             f[12] = call.read<uint32_t>(axis + 0xc);
             f[12] = bozo::fmul(ctx, f[12], f[20]);
             if (call.callGuest(8, kCosf, cosined))
@@ -2284,7 +2303,8 @@ namespace
         }
         else if (call.from != cosined)
             return;
-        call.write<uint32_t>(call.reg(s1) + 0xc, f[0]);
+        // type: s1 FVector
+        as<FVector>(call.reg(s1))->w = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
         call.close64(0x40, {{ra, 0x20}, {s1, 0x10}, {s0, 0}});
         f[20] = call.read<uint32_t>(call.sp() - 0x40 + 0x30);
     }
@@ -2463,6 +2483,7 @@ TMB_ROUTINE(0x1da970, "mathfInverseMatrix__FPA3_fT0", calls, none)
 row:
     {
         const uint32_t column = call.reg(v0), out = call.reg(v1), src = call.reg(a1);
+        // type: src Matrix4
         f[2] = call.read<uint32_t>(column);
         call.leave(a2, call.reg(a2) - 1);
         f[1] = call.read<uint32_t>(column + 0x10);
@@ -2502,13 +2523,14 @@ row:
         }
     }
     const uint32_t dst = call.reg(a0);
+    // type: dst Matrix4
     f[0] = 0;
     call.leave(at, kOne);
     f[1] = kOne;
-    call.write<uint32_t>(dst + 0x30, 0);
-    call.write<uint32_t>(dst + 0x3c, kOne);
-    call.write<uint32_t>(dst + 0x38, 0);
-    call.write<uint32_t>(dst + 0x34, 0);
+    as<Matrix4>(dst)->m30 = std::bit_cast<float>(static_cast<uint32_t>(0));
+    as<Matrix4>(dst)->m33 = std::bit_cast<float>(static_cast<uint32_t>(kOne));
+    as<Matrix4>(dst)->m32 = std::bit_cast<float>(static_cast<uint32_t>(0));
+    as<Matrix4>(dst)->m31 = std::bit_cast<float>(static_cast<uint32_t>(0));
 }
 TMB_RESUMES(0x1da970, 0x1da980u);
 
@@ -2572,10 +2594,10 @@ TMB_ROUTINE(0x1db5d0, "mathfHPtoVector__FP8_fvectorff", calls, none)
     {
         const uint32_t v = call.reg(s0);
         f[20] = bozo::fmul(ctx, f[0], f[20]);
-        call.write<uint32_t>(v + 8, f[22]);
+        as<FVector>(v)->z = std::bit_cast<float>(static_cast<uint32_t>(f[22]));
         f[0] = bozo::fmul(ctx, f[0], f[24]);
-        call.write<uint32_t>(v + 4, f[20]);
-        call.write<uint32_t>(v, f[0]);
+        as<FVector>(v)->y = std::bit_cast<float>(static_cast<uint32_t>(f[20]));
+        as<FVector>(v)->x = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
         break;
     }
     default:
@@ -2607,11 +2629,13 @@ TMB_ROUTINE(0x1dcad8, "mathfUnitizeQuaternion__FP8_fvectorT0f", calls, none)
         call.move(s1, a1);
         call.move(s0, a0);
         const uint32_t q = call.reg(s0), src = call.reg(s1);
+        // type: src FVector
+        // type: q FVector
         f[2] = bozo::fmul(ctx, call.read<uint32_t>(src), f[12]);
-        call.write<uint32_t>(q, f[2]);
+        as<FVector>(q)->x = std::bit_cast<float>(static_cast<uint32_t>(f[2]));
         f[2] = bozo::fmul(ctx, f[2], f[2]);
         f[0] = bozo::fmul(ctx, call.read<uint32_t>(src + 4), f[12]);
-        call.write<uint32_t>(q + 4, f[0]);
+        as<FVector>(q)->y = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
         f[0] = bozo::fmul(ctx, f[0], f[0]);
         f[1] = bozo::fmul(ctx, call.read<uint32_t>(src + 8), f[12]);
         f[2] = bozo::fadd(ctx, f[2], f[0]);
@@ -2620,7 +2644,7 @@ TMB_ROUTINE(0x1dcad8, "mathfUnitizeQuaternion__FP8_fvectorT0f", calls, none)
         f[12] = bozo::fsub(ctx, f[3], f[2]);
         f[4] = bozo::fsqrt(ctx, f[12]);
         bozo::fcompare(ctx, bozo::ps2f::eq(f[4], f[4]));
-        call.write<uint32_t>(q + 8, f[1]);
+        as<FVector>(q)->z = std::bit_cast<float>(static_cast<uint32_t>(f[1]));
         if (!bozo::fcond(ctx))
         {
             if (call.callGuest(8, kSqrtf, kRooted))
@@ -2705,21 +2729,22 @@ TMB_ROUTINE(0x1db180, "mathfRotMatrixPH__FPA3_fP8_fvector", calls, none)
     case kCosX:
     {
         const uint32_t m = call.reg(s0);
+        // type: m Matrix4
         f[2] = bozo::fmul(ctx, f[20], f[22]);
-        call.write<uint32_t>(m + 0x28, f[0]);
+        as<Matrix4>(m)->m22 = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
         f[1] = bozo::fmul(ctx, f[20], f[21]);
-        call.write<uint32_t>(m, f[22]);
+        as<Matrix4>(m)->m00 = std::bit_cast<float>(static_cast<uint32_t>(f[22]));
         f[3] = f[21] ^ 0x80000000u;
-        call.write<uint32_t>(m + 0x18, f[20]);
+        as<Matrix4>(m)->m12 = std::bit_cast<float>(static_cast<uint32_t>(f[20]));
         f[21] = bozo::fmul(ctx, f[0], f[21]);
         f[0] = bozo::fmul(ctx, f[0], f[22]);
         f[2] ^= 0x80000000u;
-        call.write<uint32_t>(m + 4, f[3]);
+        as<Matrix4>(m)->m01 = std::bit_cast<float>(static_cast<uint32_t>(f[3]));
         f[1] ^= 0x80000000u;
-        call.write<uint32_t>(m + 0x10, f[21]);
-        call.write<uint32_t>(m + 0x14, f[0]);
-        call.write<uint32_t>(m + 0x24, f[2]);
-        call.write<uint32_t>(m + 0x20, f[1]);
+        as<Matrix4>(m)->m10 = std::bit_cast<float>(static_cast<uint32_t>(f[21]));
+        as<Matrix4>(m)->m11 = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
+        as<Matrix4>(m)->m21 = std::bit_cast<float>(static_cast<uint32_t>(f[2]));
+        as<Matrix4>(m)->m20 = std::bit_cast<float>(static_cast<uint32_t>(f[1]));
         break;
     }
     default:
@@ -2751,12 +2776,12 @@ TMB_ROUTINE(0x1dc6c0, "mathfNormalizeQuaternion__FP8_fvectorT0", calls, none)
         f[4] = call.read<uint32_t>(call.reg(28) + 0xffffb814u); // 0x4fa684
         call.move(s0, a1);
         const uint32_t q = call.reg(s0);
-        f[5] = call.read<uint32_t>(q);
-        f[3] = call.read<uint32_t>(q + 4);
+        f[5] = std::bit_cast<uint32_t>(as<FVector>(q)->x);
+        f[3] = std::bit_cast<uint32_t>(as<FVector>(q)->y);
         f[2] = bozo::fmul(ctx, f[5], f[5]);
-        f[1] = call.read<uint32_t>(q + 8);
+        f[1] = std::bit_cast<uint32_t>(as<FVector>(q)->z);
         f[3] = bozo::fmul(ctx, f[3], f[3]);
-        f[0] = call.read<uint32_t>(q + 0xc);
+        f[0] = std::bit_cast<uint32_t>(as<FVector>(q)->w);
         f[1] = bozo::fmul(ctx, f[1], f[1]);
         f[0] = bozo::fmul(ctx, f[0], f[0]);
         f[2] = bozo::fadd(ctx, f[2], f[3]);
@@ -2786,15 +2811,17 @@ TMB_ROUTINE(0x1dc6c0, "mathfNormalizeQuaternion__FP8_fvectorT0", calls, none)
     else
         return;
     const uint32_t q = call.reg(s0), out = call.reg(s1);
+    // type: out FVector
+    // type: q FVector
     call.leave(at, kOne);
     f[2] = bozo::fdiv(ctx, kOne, f[0]);
     f[1] = bozo::fmul(ctx, f[5], f[2]);
     call.write<uint32_t>(out, f[1]);
-    f[0] = bozo::fmul(ctx, call.read<uint32_t>(q + 4), f[2]);
+    f[0] = bozo::fmul(ctx, std::bit_cast<uint32_t>(as<FVector>(q)->y), f[2]);
     call.write<uint32_t>(out + 4, f[0]);
-    f[1] = bozo::fmul(ctx, call.read<uint32_t>(q + 8), f[2]);
+    f[1] = bozo::fmul(ctx, std::bit_cast<uint32_t>(as<FVector>(q)->z), f[2]);
     call.write<uint32_t>(out + 8, f[1]);
-    f[0] = bozo::fmul(ctx, call.read<uint32_t>(q + 0xc), f[2]);
+    f[0] = bozo::fmul(ctx, std::bit_cast<uint32_t>(as<FVector>(q)->w), f[2]);
     call.write<uint32_t>(out + 0xc, f[0]);
     close();
 }
@@ -2815,10 +2842,12 @@ TMB_ROUTINE(0x1dc798, "mathfNormalizeQuaternionFromW__FP8_fvectorT0", calls, non
     uint32_t *f = ctx->fu;
     const auto scaled = [&] {
         const uint32_t q = call.reg(s0), out = call.reg(s1);
+        // type: out FVector
+        // type: q FVector
         call.write<uint32_t>(out, f[1]);
-        f[0] = bozo::fmul(ctx, call.read<uint32_t>(q + 4), f[3]);
+        f[0] = bozo::fmul(ctx, std::bit_cast<uint32_t>(as<FVector>(q)->y), f[3]);
         call.write<uint32_t>(out + 4, f[0]);
-        f[1] = bozo::fmul(ctx, call.read<uint32_t>(q + 8), f[3]);
+        f[1] = bozo::fmul(ctx, std::bit_cast<uint32_t>(as<FVector>(q)->z), f[3]);
         call.write<uint32_t>(out + 8, f[1]);
     };
     switch (call.from)
@@ -2829,10 +2858,10 @@ TMB_ROUTINE(0x1dc798, "mathfNormalizeQuaternionFromW__FP8_fvectorT0", calls, non
         f[3] = call.read<uint32_t>(call.reg(28) + 0xffffb81cu); // 0x4fa68c
         call.move(s0, a1);
         const uint32_t q = call.reg(s0);
-        f[4] = call.read<uint32_t>(q);
-        f[1] = call.read<uint32_t>(q + 4);
+        f[4] = std::bit_cast<uint32_t>(as<FVector>(q)->x);
+        f[1] = std::bit_cast<uint32_t>(as<FVector>(q)->y);
         f[2] = bozo::fmul(ctx, f[4], f[4]);
-        f[0] = call.read<uint32_t>(q + 8);
+        f[0] = std::bit_cast<uint32_t>(as<FVector>(q)->z);
         f[1] = bozo::fmul(ctx, f[1], f[1]);
         f[0] = bozo::fmul(ctx, f[0], f[0]);
         f[2] = bozo::fadd(ctx, f[2], f[1]);
@@ -2847,7 +2876,7 @@ TMB_ROUTINE(0x1dc798, "mathfNormalizeQuaternionFromW__FP8_fvectorT0", calls, non
             call.write<uint32_t>(out + 4, 0);
             call.leave(at, kOne);
             f[1] = kOne;
-            f[0] = call.read<uint32_t>(q + 0xc);
+            f[0] = std::bit_cast<uint32_t>(as<FVector>(q)->w);
             f[0] = bozo::fmul(ctx, f[0], f[0]);
             f[12] = bozo::fsub(ctx, f[1], f[0]);
             f[0] = bozo::fsqrt(ctx, f[12]);
@@ -2857,7 +2886,7 @@ TMB_ROUTINE(0x1dc798, "mathfNormalizeQuaternionFromW__FP8_fvectorT0", calls, non
             call.write<uint32_t>(out + 8, f[0]);
             break;
         }
-        f[0] = call.read<uint32_t>(q + 0xc);
+        f[0] = std::bit_cast<uint32_t>(as<FVector>(q)->w);
         call.leave(at, kOne);
         f[1] = kOne;
         f[0] = bozo::fmul(ctx, f[0], f[0]);
@@ -3005,12 +3034,13 @@ TMB_ROUTINE(0x1dbef0, "mathfMatrixFromNormal__FPA3_fP8_fvector", calls, none)
         call.move(s1, a1);
         call.move(s0, a0);
         const uint32_t m = call.reg(s0), n = call.reg(s1);
+        // type: m Matrix4
         f[0] = call.read<uint32_t>(n);
-        call.write<uint32_t>(m + 0x10, f[0]);
+        as<Matrix4>(m)->m10 = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
         f[1] = call.read<uint32_t>(n + 4);
-        call.write<uint32_t>(m + 0x14, f[1]);
+        as<Matrix4>(m)->m11 = std::bit_cast<float>(static_cast<uint32_t>(f[1]));
         f[0] = call.read<uint32_t>(n + 8);
-        call.write<uint32_t>(m + 0x18, f[0]);
+        as<Matrix4>(m)->m12 = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
         f[1] = call.read<uint32_t>(n);
         f[0] = call.read<uint32_t>(n + 4);
         f[1] = bozo::fmul(ctx, f[1], f[1]);
@@ -3030,38 +3060,39 @@ TMB_ROUTINE(0x1dbef0, "mathfMatrixFromNormal__FPA3_fP8_fvector", calls, none)
     else
         return;
     const uint32_t m = call.reg(s0), n = call.reg(s1);
-    f[0] = as<GameConst>(call.reg(28) + 0xfffe5910)->EXCEPTION_TABLE_4f6e14[3608]; // 0x4fa674
+    // type: m Matrix4
+    f[0] = element<&GameConst::EXCEPTION_TABLE_4f6e14>(call.reg(28) + 0xffffb804); // 0x4fa674
     bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[3]));
     if (bozo::fcond(ctx))
     {
         f[1] = bozo::fdiv(ctx, call.read<uint32_t>(n + 4), f[3]);
-        call.write<uint32_t>(m, f[1]);
+        as<Matrix4>(m)->m00 = std::bit_cast<float>(static_cast<uint32_t>(f[1]));
         f[1] ^= 0x80000000u;
         f[0] = call.read<uint32_t>(n) ^ 0x80000000u;
         f[0] = bozo::fdiv(ctx, f[0], f[3]);
-        call.write<uint32_t>(m + 4, f[0]);
+        as<Matrix4>(m)->m01 = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
         f[2] = call.read<uint32_t>(n + 8);
         f[0] = bozo::fmul(ctx, f[0], f[2]);
-        call.write<uint32_t>(m + 0x20, f[0]);
+        as<Matrix4>(m)->m20 = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
         f[2] = call.read<uint32_t>(n + 8);
         f[1] = bozo::fmul(ctx, f[1], f[2]);
-        call.write<uint32_t>(m + 0x24, f[1]);
+        as<Matrix4>(m)->m21 = std::bit_cast<float>(static_cast<uint32_t>(f[1]));
     }
     else
     {
-        f[0] = call.read<uint32_t>(m + 0x18);
+        f[0] = std::bit_cast<uint32_t>(as<Matrix4>(m)->m12);
         f[1] = kOne;
         f[0] ^= 0x80000000u;
-        call.write<uint32_t>(m + 4, 0);
-        call.write<uint32_t>(m, f[1]);
-        call.write<uint32_t>(m + 0x20, 0);
-        call.write<uint32_t>(m + 0x24, f[0]);
+        as<Matrix4>(m)->m01 = std::bit_cast<float>(static_cast<uint32_t>(0));
+        as<Matrix4>(m)->m00 = std::bit_cast<float>(static_cast<uint32_t>(f[1]));
+        as<Matrix4>(m)->m20 = std::bit_cast<float>(static_cast<uint32_t>(0));
+        as<Matrix4>(m)->m21 = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
     }
     f[0] = 0;
     call.leave(at, kOne);
     f[1] = kOne;
-    call.write<uint32_t>(m + 0x28, f[3]);
-    call.write<uint32_t>(m + 0x3c, f[1]);
+    as<Matrix4>(m)->m22 = std::bit_cast<float>(static_cast<uint32_t>(f[3]));
+    as<Matrix4>(m)->m33 = std::bit_cast<float>(static_cast<uint32_t>(f[1]));
     for (uint32_t offset : {0x8u, 0x2cu, 0x1cu, 0xcu, 0x38u, 0x34u, 0x30u})
         call.write<uint32_t>(m + offset, 0);
     call.close64(0x30, {{ra, 0x20}, {s1, 0x10}, {s0, 0}});
@@ -3104,6 +3135,8 @@ TMB_ROUTINE(0x1daa30, "mathfRotAxisToMatrix__FPA3_fP8_fvector", calls, none)
         return;
     }
     const uint32_t m = call.reg(s1), axis = call.reg(s0);
+    // type: axis FVector
+    // type: m Matrix4
     const auto a = [&](uint32_t i) { return call.read<uint32_t>(axis + 4 * i); };
     const auto mul = [&](uint32_t x, uint32_t y) { return bozo::fmul(ctx, x, y); };
     const auto add = [&](uint32_t x, uint32_t y) { return bozo::fadd(ctx, x, y); };
@@ -3119,57 +3152,57 @@ TMB_ROUTINE(0x1daa30, "mathfRotAxisToMatrix__FPA3_fP8_fvector", calls, none)
     f[5] = mul(f[6], f[5]); // t y
     f[6] = mul(f[6], f[2]); // t z
     f[1] = add(mul(f[3], f[1]), f[0]);
-    call.write<uint32_t>(m, f[1]); // t x x + c
+    as<Matrix4>(m)->m00 = std::bit_cast<float>(static_cast<uint32_t>(f[1])); // t x x + c
     f[2] = a(1);
     f[1] = a(2);
     f[2] = mul(f[3], f[2]);
     f[1] = mul(f[1], f[20]);
     f[2] = add(f[2], f[1]);
-    call.write<uint32_t>(m + 4, f[2]); // t x y + s z
+    as<Matrix4>(m)->m01 = std::bit_cast<float>(static_cast<uint32_t>(f[2])); // t x y + s z
     f[4] = a(2);
     f[1] = a(1);
     f[3] = mul(f[3], f[4]);
     f[1] = mul(f[1], f[20]);
     f[3] = sub(f[3], f[1]);
-    call.write<uint32_t>(m + 8, f[3]); // t x z - s y
+    as<Matrix4>(m)->m02 = std::bit_cast<float>(static_cast<uint32_t>(f[3])); // t x z - s y
     f[2] = a(0);
     f[1] = a(2);
     f[2] = mul(f[5], f[2]);
     f[1] = mul(f[1], f[20]);
     f[2] = sub(f[2], f[1]);
-    call.write<uint32_t>(m + 0x10, f[2]); // t y x - s z
+    as<Matrix4>(m)->m10 = std::bit_cast<float>(static_cast<uint32_t>(f[2])); // t y x - s z
     f[1] = add(mul(f[5], a(1)), f[0]);
-    call.write<uint32_t>(m + 0x14, f[1]); // t y y + c
+    as<Matrix4>(m)->m11 = std::bit_cast<float>(static_cast<uint32_t>(f[1])); // t y y + c
     f[2] = a(2);
     f[1] = a(0);
     f[5] = mul(f[5], f[2]);
     f[1] = mul(f[1], f[20]);
     f[5] = add(f[5], f[1]);
-    call.write<uint32_t>(m + 0x18, f[5]); // t y z + s x
+    as<Matrix4>(m)->m12 = std::bit_cast<float>(static_cast<uint32_t>(f[5])); // t y z + s x
     f[2] = a(0);
     f[1] = a(1);
     f[2] = mul(f[6], f[2]);
     f[1] = mul(f[1], f[20]);
     f[2] = add(f[2], f[1]);
-    call.write<uint32_t>(m + 0x20, f[2]); // t z x + s y
+    as<Matrix4>(m)->m20 = std::bit_cast<float>(static_cast<uint32_t>(f[2])); // t z x + s y
     f[3] = a(1);
     f[1] = a(0);
     f[3] = mul(f[6], f[3]);
     f[1] = mul(f[1], f[20]);
     f[20] = as<MathfRotAxisToMatrixFrame>(call.sp())->savedF20;
     f[3] = sub(f[3], f[1]);
-    call.write<uint32_t>(m + 0x24, f[3]); // t z y - s x
+    as<Matrix4>(m)->m21 = std::bit_cast<float>(static_cast<uint32_t>(f[3])); // t z y - s x
     f[1] = a(2);
-    call.write<uint32_t>(m + 0x3c, f[7]);
+    as<Matrix4>(m)->m33 = std::bit_cast<float>(static_cast<uint32_t>(f[7]));
     f[6] = mul(f[6], f[1]);
-    call.write<uint32_t>(m + 0x30, 0);
-    call.write<uint32_t>(m + 0xc, 0);
-    call.write<uint32_t>(m + 0x1c, 0);
+    as<Matrix4>(m)->m30 = std::bit_cast<float>(static_cast<uint32_t>(0));
+    as<Matrix4>(m)->m03 = std::bit_cast<float>(static_cast<uint32_t>(0));
+    as<Matrix4>(m)->m13 = std::bit_cast<float>(static_cast<uint32_t>(0));
     f[6] = add(f[6], f[0]);
-    call.write<uint32_t>(m + 0x2c, 0);
-    call.write<uint32_t>(m + 0x38, 0);
-    call.write<uint32_t>(m + 0x34, 0);
-    call.write<uint32_t>(m + 0x28, f[6]); // t z z + c
+    as<Matrix4>(m)->m23 = std::bit_cast<float>(static_cast<uint32_t>(0));
+    as<Matrix4>(m)->m32 = std::bit_cast<float>(static_cast<uint32_t>(0));
+    as<Matrix4>(m)->m31 = std::bit_cast<float>(static_cast<uint32_t>(0));
+    as<Matrix4>(m)->m22 = std::bit_cast<float>(static_cast<uint32_t>(f[6])); // t z z + c
     call.close64(0x40, {{s1, 0x10}, {s0, 0}});
 }
 TMB_RESUMES(0x1daa30, 0x1daa54u, 0x1daa60u);
@@ -3580,8 +3613,8 @@ projectionUnit:
     call.leave(at, 0x3f800000); // 1.0f
     f[2] = call.reg(at);
     f[25] = bozo::fmul(ctx, f[25], f[0]);
-    as<GameData>(call.reg(s0) - 0x2ab130)->viewClipMats[15] = 0;
-    as<GameData>(call.reg(s0) - 0x2ab130)->viewClipMats[14] = f[2];
+    element<&GameData::viewClipMats>(call.reg(s0) + 0x3c) = 0;
+    element<&GameData::viewClipMats>(call.reg(s0) + 0x38) = f[2];
     f[0] = bozo::fadd(ctx, f[31], f[31]);
     f[24] = bozo::fdiv(ctx, f[24], f[1]);
     call.move(a0, s1);
@@ -3591,30 +3624,30 @@ projectionUnit:
     f[0] = bozo::fdiv(ctx, f[26], f[0]);
     f[20] = bozo::fmul(ctx, f[20], f[1]);
     f[23] = bozo::fdiv(ctx, f[23], f[27]);
-    as<GameData>(call.reg(s0) - 0x2ab130)->viewClipMats[10] = f[24];
+    element<&GameData::viewClipMats>(call.reg(s0) + 0x28) = f[24];
     f[31] = bozo::fdiv(ctx, f[20], f[27]);
-    as<GameData>(call.reg(s0) - 0x2ab130)->viewClipMats[11] = f[25];
-    as<GameData>(call.reg(s0) - 0x2ab130)->viewClipMats[5] = f[0];
-    as<GameData>(call.reg(s0) - 0x2ab130)->viewClipMats[0] = f[0];
+    element<&GameData::viewClipMats>(call.reg(s0) + 0x2c) = f[25];
+    element<&GameData::viewClipMats>(call.reg(s0) + 0x14) = f[0];
+    element<&GameData::viewClipMats>(call.reg(s0)) = f[0];
     if (call.callGuest(8, kMathfUnitMatrix, kClipUnit)) return;
 clipUnit:
     f[23] = bozo::fadd(ctx, f[23], f[23]);
     call.leave(at, 0x3f800000); // 1.0f
     f[2] = call.reg(at);
     f[0] = bozo::fadd(ctx, f[31], f[31]);
-    as<GameData>(call.reg(s1) - 0x2ab230)->viewFovMats[10] = f[24];
-    as<GameData>(call.reg(s1) - 0x2ab230)->viewFovMats[11] = f[25];
-    as<GameData>(call.reg(s1) - 0x2ab230)->viewFovMats[14] = f[2];
+    element<&GameData::viewFovMats>(call.reg(s1) + 0x28) = f[24];
+    element<&GameData::viewFovMats>(call.reg(s1) + 0x2c) = f[25];
+    element<&GameData::viewFovMats>(call.reg(s1) + 0x38) = f[2];
     f[0] = bozo::fdiv(ctx, f[26], f[0]);
-    as<GameData>(call.reg(s1) - 0x2ab230)->viewFovMats[15] = 0;
+    element<&GameData::viewFovMats>(call.reg(s1) + 0x3c) = 0;
     f[26] = bozo::fdiv(ctx, f[26], f[23]);
     call.leave64(ra, as<MathfViewScreenMatrixFrame>(call.sp())->savedRa);
     call.leave64(s3, as<MathfViewScreenMatrixFrame>(call.sp())->savedS3);
     call.leave64(s2, as<MathfViewScreenMatrixFrame>(call.sp())->savedS2);
     call.leave64(s0, as<MathfViewScreenMatrixFrame>(call.sp())->savedS0);
     f[31] = as<MathfViewScreenMatrixFrame>(call.sp())->savedF31;
-    as<GameData>(call.reg(s1) - 0x2ab230)->viewFovMats[0] = f[0];
-    as<GameData>(call.reg(s1) - 0x2ab230)->viewFovMats[5] = f[26];
+    element<&GameData::viewFovMats>(call.reg(s1)) = f[0];
+    element<&GameData::viewFovMats>(call.reg(s1) + 0x14) = f[26];
     call.leave64(s1, as<MathfViewScreenMatrixFrame>(call.sp())->savedS1);
     f[30] = as<MathfViewScreenMatrixFrame>(call.sp())->savedF30;
     f[29] = as<MathfViewScreenMatrixFrame>(call.sp())->savedF29;

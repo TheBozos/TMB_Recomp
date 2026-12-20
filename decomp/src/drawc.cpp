@@ -13,6 +13,7 @@
 
 namespace sym = tmb::decomp::symbols;
 using tmb::decomp::Call;
+using tmb::decomp::element;
 using namespace tmb::decomp::frames;
 using tmb::decomp::records::FVector;
 using tmb::decomp::as;
@@ -462,7 +463,7 @@ firstPoint:
     call.leaveCopy(a0, 0);
     tmb::decomp::lifted::st128(call, call.reg(s3), &call.ctx->r[a0]);
     call.leave64(v1, call.reg64(v1) | call.reg64(v0));
-    as<GameData>(call.reg(s3) - 0x259200)->drawGifBuf[0] = call.reg(v1);
+    element<&GameData::drawGifBuf>(call.reg(s3)) = call.reg(v1);
     call.move(a0, last);
     call.move(s3, fp);
     tmb::decomp::lifted::ld128(call, call.reg(s7), &call.ctx->r[v0]);
@@ -681,7 +682,7 @@ firstLine:
     tmb::decomp::lifted::st128(call, call.reg(s1), &call.ctx->r[v1]);
     call.leave64(v0, call.reg64(twoN) | call.reg64(v0));
     call.move(a0, last);
-    as<GameData>(call.reg(s1) - 0x25d200)->drawGifLineBuf[0] = call.reg(v0);
+    element<&GameData::drawGifLineBuf>(call.reg(s1)) = call.reg(v0);
     call.move(s1, s6);
     tmb::decomp::lifted::ld128(call, call.reg(s5), &call.ctx->r[v0]);
     call.leave(a1, call.reg(s1) + 0x10);

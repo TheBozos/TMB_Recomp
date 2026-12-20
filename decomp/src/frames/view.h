@@ -153,6 +153,18 @@ namespace tmb::decomp::frames
         uint64_t savedRa;                        // +0x0
         uint8_t pad0[0x8];
     };
+    // viewSetVUPacketMat__FPA3_fT0T0
+    struct ViewSetVUPacketMatFrame
+    {
+        uint8_t pad0[0x50];
+    };
+    // dru_viewSetBackground
+    struct Dru_viewSetBackgroundFrame
+    {
+        uint8_t pad0[0x40];
+        uint64_t savedRa;                        // +0x40 ra saved by dru_viewSetBackground's open64(0x50) (the helper after this routine), reloaded by its loadRa
+        uint8_t pad1[0x8];
+    };
 #pragma pack(pop)
     static_assert(sizeof(ViewUpdateFrame) == 0xb0);
     static_assert(offsetof(ViewUpdateFrame, savedS0) == 0x0);
@@ -217,4 +229,7 @@ namespace tmb::decomp::frames
     static_assert(offsetof(ViewSetFovFrame, savedF22) == 0x110);
     static_assert(sizeof(ViewToggleSplitScreenFrame) == 0x10);
     static_assert(offsetof(ViewToggleSplitScreenFrame, savedRa) == 0x0);
+    static_assert(sizeof(ViewSetVUPacketMatFrame) == 0x50);
+    static_assert(sizeof(Dru_viewSetBackgroundFrame) == 0x50);
+    static_assert(offsetof(Dru_viewSetBackgroundFrame, savedRa) == 0x40);
 }

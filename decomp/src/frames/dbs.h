@@ -79,6 +79,11 @@ namespace tmb::decomp::frames
         uint32_t anglesPtr;                      // +0x13c sp + 0xe0, the angles (mathfRotMatrixPRH's a1)
         uint8_t pad9[0xa0];
     };
+    // dbsRelocateViaPtrListFile__Fi10_vramAddrs
+    struct DbsRelocateViaPtrListFileFrame
+    {
+        uint32_t ptrListCount;                   // +0x0 the pointer file (read to sp) first list's count; in the frame (0x10110, opened through t4), not the caller's
+    };
 #pragma pack(pop)
     static_assert(sizeof(DbsRelocateFileZeroFrame) == 0x70);
     static_assert(offsetof(DbsRelocateFileZeroFrame, nameByte0) == 0x0);
@@ -109,4 +114,6 @@ namespace tmb::decomp::frames
     static_assert(offsetof(DbsTraverseFrame, holdOff) == 0x134);
     static_assert(offsetof(DbsTraverseFrame, nodeOut) == 0x138);
     static_assert(offsetof(DbsTraverseFrame, anglesPtr) == 0x13c);
+    static_assert(sizeof(DbsRelocateViaPtrListFileFrame) == 0x4);
+    static_assert(offsetof(DbsRelocateViaPtrListFileFrame, ptrListCount) == 0x0);
 }

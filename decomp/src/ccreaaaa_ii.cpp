@@ -3,6 +3,7 @@
 #include "smalldata.h"
 using tmb::decomp::sdata;
 #include "tmb/decomp/routine.h"
+#include "records/GameData.h"
 #include "bozo/recomp.h"
 #include "tmb/decomp/lifted.h"
 
@@ -10,6 +11,9 @@ using tmb::decomp::sdata;
 
 namespace sym = tmb::decomp::symbols;
 using tmb::decomp::Call;
+using tmb::decomp::element;
+using tmb::decomp::as;
+using tmb::decomp::records::GameData;
 
 // void hierSetDmaIntHandler(void): installs hierDmaHandler as the handler of DMA channel 1 (VIF1):
 // AddDmacHandler(1, hierDmaHandler, 0). Frame kept in fp, as the original.
@@ -137,7 +141,7 @@ kick:
     if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1d50e8))
         tmb::decomp::lifted::st<uint32_t>(call, kD1Qwc, 0);
     call.leave(v0, 0x4c0000);
-    call.leave(v0, call.read<uint32_t>(sym::dmaVu1 + 0xc));
+    call.leave(v0, element<&GameData::dmaVu1>(sym::dmaVu1 + 0xc));
     call.move(v1, v0);
     call.leave(v0, call.reg(v1) << 2);
     call.leave(v1, 0x4c0000);

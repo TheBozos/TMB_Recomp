@@ -1,5 +1,5 @@
 # rigidbody.cpp's stack frames: offsets from sp once the routine opened its frame
-frame clearForces__9RigidBody RigidBodyClearForcesFrame 30
+frame clearForces__9RigidBody RigidBodyClearForcesFrame 30 anywhere
 20 uint32_t savedF20 the caller's f20 (float)
 
 frame initBlock__9RigidBodyffff RigidBodyInitBlockFrame 30
@@ -89,3 +89,6 @@ f8 uint32_t savedF21 the caller's f21 (float)
 30 uint32_t[4] otherPointVelocity the other's point velocity: its angular x r2 + linear
 40 uint32_t[4] relativeVelocity pointVelocity - otherPointVelocity (s2); then r x n and the impulse
 50 uint32_t[4] inertiaRCrossN I^-1 (r x n) (0x1da1e8), for each body in turn
+
+frame rigidbodyStoreInverseMass RigidbodyStoreInverseMassFrame 0 anywhere
+20 uint32_t savedF20 the init* routine's saved f20 (the caller's f20, float), read back before the close

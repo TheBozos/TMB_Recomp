@@ -133,3 +133,13 @@ frame finishShellLoop__Fv FinishShellLoopFrame 40
 10 uint64_t saveds0
 20 uint64_t saveds1
 30 uint64_t savedra
+
+frame selectLevel__9UiMemCard UiMemCardSelectLevelFrame 70 anywhere
+0 int32_t firstLevel the first next level (Shell_m_nextLevelMap pair) (own frame: the tool missed open64(kFrame))
+4 int32_t secondLevel the second next level (the pair's other) (own frame: the tool missed open64(kFrame))
+
+frame askToSaveEndurance__9UiMemCard UiMemCardAskToSaveEnduranceFrame 70 via sp_
+0 uint32_t killsLineText the first line's text: the kills string chosen (one / %d opponents)
+0 uint64_t lineTexts01 the line texts table (0x4f16d0) copied, its first two pointers
+8 uint64_t lineTexts23 the line texts table's last two pointers
+10 uint64_t killTexts the two kills texts (0x4fb4b8), indexed by the kill count < 2

@@ -31,9 +31,12 @@ namespace tmb::decomp::records
         uint32_t cells;                          // +0x80 TerrainCell array (8 bytes each, row length +0x90)
         uint8_t pad7[0x4];
         uint32_t bspList;                        // +0x88 _hierbsp* table indexed by a BSP cell's +2
+        uint16_t gridWidth;                      // +0x8c cells used per row (= terrainnode +0x9c; terrainGetMaterial, terrainGetQuickHAT2, terrainTestCell bound the column by it)
+        uint16_t gridHeight;                     // +0x8e rows of cells (= terrainnode +0x9e; the row bound)
+        uint16_t rowStride;                      // +0x90 cells per row in memory (= terrainnode +0xa0): cell = cells + (row * rowStride + column) * 8 (terrainModify, terrainRestoreGrid, the wave updates)
     };
 #pragma pack(pop)
-    static_assert(sizeof(terraincontext) == 0x8c);
+    static_assert(sizeof(terraincontext) == 0x92);
     static_assert(offsetof(terraincontext, m00) == 0x0);
     static_assert(offsetof(terraincontext, transX) == 0xc);
     static_assert(offsetof(terraincontext, transY) == 0x1c);
@@ -44,4 +47,7 @@ namespace tmb::decomp::records
     static_assert(offsetof(terraincontext, invTransZ) == 0x6c);
     static_assert(offsetof(terraincontext, cells) == 0x80);
     static_assert(offsetof(terraincontext, bspList) == 0x88);
+    static_assert(offsetof(terraincontext, gridWidth) == 0x8c);
+    static_assert(offsetof(terraincontext, gridHeight) == 0x8e);
+    static_assert(offsetof(terraincontext, rowStride) == 0x90);
 }

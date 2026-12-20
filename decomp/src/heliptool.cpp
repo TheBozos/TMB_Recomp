@@ -20,6 +20,7 @@ using tmb::decomp::sdata;
 
 namespace sym = tmb::decomp::symbols;
 using tmb::decomp::Call;
+using tmb::decomp::fieldAt;
 using namespace tmb::decomp::frames;
 
 // void HeliPTool::loadPoints(void): reads the level's helicopter points: the file name from the level name
@@ -123,7 +124,7 @@ readPoints:
     call.leave(v1, 0x30);
     call.leave(s0, 0x900000);
     call.leave(a1, 0x900000);
-    as<TheGame>(call.reg(s4) - 0x1a9c20)->heliPointCount = call.reg(v0);
+    fieldAt<&TheGame::heliPointCount>(call.reg(s4) + 0x13) = call.reg(v0);
     call.leave64(s0, call.reg64(s0) | 0x5ull);
     call.leave(a0, call.reg(s4) + 0x20);
     call.leave64(a1, call.reg64(a1) | 0x5ull);
@@ -150,7 +151,7 @@ afterCopyRow:
     call.leave(a0, call.reg(s4) + 7);
     if (call.callGuest(8, kMemcpy21d008, kAfterCopyGrid)) return;
 afterCopyGrid:
-    call.leave(s0, as<TheGame>(call.reg(s4) - 0x1a9c20)->heliCount);
+    call.leave(s0, fieldAt<&TheGame::heliCount>(call.reg(s4) + 0x930));
     call.leave64(ra, as<HeliPToolLoadPointsFrame>(call.sp())->savedRa);
     if (call.reg64(s0) == 0)
         goto done;

@@ -1,0 +1,4 @@
+# NextLevelPair: one level's entry of Shell::m_nextLevelMap (0x4264f0, std::pair<int, int>, 8 bytes a level, 16 levels): the two levels a story level leads to (0x15 none); UiMemCard::getLevelNames and selectLevel read it
+instances 0 8 0
+0 uint32_t firstNext (int32_t) the first next level (0x15: none, the screen's state goes to 1)
+4 uint32_t secondNext (int32_t) the second next level (the same as firstNext when there is one choice)

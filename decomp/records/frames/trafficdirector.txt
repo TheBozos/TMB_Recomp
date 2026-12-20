@@ -8,12 +8,12 @@ frame init__15HighwayDirectorP7HighwayP7Vehicleiif HighwayDirectorInitFrame a0
 frame getSegmentDensityMask__15HighwayDirectorif HighwayDirectorGetSegmentDensityMaskFrame 80
 70 uint32_t savedF20 (float)
 
-frame populateSegment__15HighwayDirectorii HighwayDirectorPopulateSegmentFrame 80
+frame populateSegment__15HighwayDirectorii HighwayDirectorPopulateSegmentFrame 80 anywhere
 60 uint32_t savedF20 (float)
 68 uint32_t savedF21 (float)
 70 uint32_t savedF22 (float)
 
-frame notifyOfOncoming__15HighwayDirectorP7Vehicle HighwayDirectorNotifyOfOncomingFrame 60
+frame notifyOfOncoming__15HighwayDirectorP7Vehicle HighwayDirectorNotifyOfOncomingFrame 60 anywhere
 40 uint64_t savedRa
 50 uint32_t savedF20 (float)
 

@@ -34,9 +34,9 @@ namespace tmb::decomp::frames
     struct LauncherUpdateHearseFrame
     {
         uint32_t aimPitch;                       // +0x0 the aim angles (sp+0, mathfRotationFromPointToPoint) x (float)
-        uint8_t pad0[0x4];
+        uint32_t aimRoll;                        // +0x4 the aim angles' y (float), made relative to the cs's +0x64 then bounded (boundFAngle at sp | 4)
         uint32_t aimHeading;                     // +0x8 the aim angles' z (float)
-        uint8_t pad1[0x4];
+        uint8_t pad0[0x4];
         union
         {
             struct
@@ -45,27 +45,27 @@ namespace tmb::decomp::frames
             };
             struct
             {
-                uint8_t pad2[0x8];
+                uint8_t pad1[0x8];
                 uint32_t tipZ;                       // +0x18 the gun-tip vector (sp+0x10)'s z (float), hearseRotToGunTip's z added
             };
         };
         uint32_t boundedHeading;                 // +0x20 the heading relative to the cs (float), bounded by boundFAngle
         uint32_t boundedPitch;                   // +0x24 the pitch relative to the cs (float), bounded
-        uint8_t pad3[0x58];
+        uint8_t pad2[0x58];
         uint32_t savedF20;                       // +0x80 (float)
-        uint8_t pad4[0x4];
+        uint8_t pad3[0x4];
         uint32_t savedF21;                       // +0x88 (float)
-        uint8_t pad5[0x4];
+        uint8_t pad4[0x4];
         uint32_t savedF22;                       // +0x90 (float)
-        uint8_t pad6[0xc];
+        uint8_t pad5[0xc];
     };
     // UpdateTanker__8LauncherP7Vehicle
     struct LauncherUpdateTankerFrame
     {
         uint32_t aimPitch;                       // +0x0 the aim angles (sp+0) x (float)
-        uint8_t pad0[0x4];
+        uint32_t aimRoll;                        // +0x4 the aim angles' y (float), made relative to the cs's +0x64 then bounded (boundFAngle at sp | 4)
         uint32_t aimHeading;                     // +0x8 the aim angles' z (float)
-        uint8_t pad1[0x4];
+        uint8_t pad0[0x4];
         uint32_t gunTip[4];                      // +0x10 s0: tankerOriginToRot turned by frameMatrix (mathfMulTransVec out)
         union
         {
@@ -75,17 +75,17 @@ namespace tmb::decomp::frames
             };
             struct
             {
-                uint8_t pad2[0x8];
+                uint8_t pad1[0x8];
                 uint32_t frameHeading;               // +0x28 the frame angles (sp+0x20)'s third, the turret angle added (float), bounded
             };
         };
         uint32_t frameMatrix[16];                // +0x30 s1: mathfRotMatrixRPH of frameAngles
         uint32_t boundedPitch;                   // +0x70 the first aim angle off the cs's +0x60 (float), bounded
-        uint8_t pad3[0x6c];
+        uint8_t pad2[0x6c];
         uint32_t savedF20;                       // +0xe0 (float)
-        uint8_t pad4[0x4];
+        uint8_t pad3[0x4];
         uint32_t savedF21;                       // +0xe8 (float)
-        uint8_t pad5[0x4];
+        uint8_t pad4[0x4];
     };
     // UpdateSweetTooth__8LauncherP7Vehicle
     struct LauncherUpdateSweetToothFrame
@@ -943,6 +943,7 @@ namespace tmb::decomp::frames
     static_assert(offsetof(LauncherUpdateZoomiesFrame, lockPoint) == 0x14);
     static_assert(sizeof(LauncherUpdateHearseFrame) == 0xa0);
     static_assert(offsetof(LauncherUpdateHearseFrame, aimPitch) == 0x0);
+    static_assert(offsetof(LauncherUpdateHearseFrame, aimRoll) == 0x4);
     static_assert(offsetof(LauncherUpdateHearseFrame, aimHeading) == 0x8);
     static_assert(offsetof(LauncherUpdateHearseFrame, gunTip) == 0x10);
     static_assert(offsetof(LauncherUpdateHearseFrame, tipZ) == 0x18);
@@ -953,6 +954,7 @@ namespace tmb::decomp::frames
     static_assert(offsetof(LauncherUpdateHearseFrame, savedF22) == 0x90);
     static_assert(sizeof(LauncherUpdateTankerFrame) == 0xf0);
     static_assert(offsetof(LauncherUpdateTankerFrame, aimPitch) == 0x0);
+    static_assert(offsetof(LauncherUpdateTankerFrame, aimRoll) == 0x4);
     static_assert(offsetof(LauncherUpdateTankerFrame, aimHeading) == 0x8);
     static_assert(offsetof(LauncherUpdateTankerFrame, gunTip) == 0x10);
     static_assert(offsetof(LauncherUpdateTankerFrame, frameAngles) == 0x20);

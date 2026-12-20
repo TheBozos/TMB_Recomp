@@ -13,7 +13,15 @@ namespace tmb::decomp::records
 #pragma pack(push, 1)
     struct TmSpMemCardData
     {
-        uint32_t word0;                          // +0x0 bits 0-10 shell + 0x19da4 / 32, 11-15 the level, 16-17 the difficulty (game + 0x1ae654 & 3), 30-31 game + 0x1ae658 & 3
+        union
+        {
+            uint32_t word0;                      // +0x0 bits 0-10 shell + 0x19da4 / 32, 11-15 the level, 16-17 the difficulty (game + 0x1ae654 & 3), 30-31 game + 0x1ae658 & 3
+            struct
+            {
+                uint8_t vpad0[0x2];
+                uint16_t word0High;              // +0x2 word0's high halfword (bits 16..31: bit 16-17 the difficulty; UiMemCard::selectGame reads it alone)
+            };
+        };
         uint32_t flags;                          // +0x4 bits 0-4 the player's bytes +0x489, +0x48b, +0x48c, +0x48d, +0x48e & 1, bit 5 its +0x2234 & 1 (selectGame: game + 0x1b28ec, +0x1b28ee..)
         uint8_t ammo[9];                         // +0x8
         uint8_t pad0[0x3];
@@ -21,6 +29,7 @@ namespace tmb::decomp::records
 #pragma pack(pop)
     static_assert(sizeof(TmSpMemCardData) == 0x14);
     static_assert(offsetof(TmSpMemCardData, word0) == 0x0);
+    static_assert(offsetof(TmSpMemCardData, word0High) == 0x2);
     static_assert(offsetof(TmSpMemCardData, flags) == 0x4);
     static_assert(offsetof(TmSpMemCardData, ammo) == 0x8);
 }

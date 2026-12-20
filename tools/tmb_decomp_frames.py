@@ -38,7 +38,7 @@ def declare(t, n):
     return '%s %s[%d];' % (m[1], n, int(m[2], 0)) if m else '%s %s;' % (t, n)
 ROUTINE = re.compile(r'^TMB_ROUTINE\((0x[0-9a-f]+), "([^"]+)"')
 ACCESS = re.compile(r'(?:\w+::)*call\.(read|write)<(\w+)>\(\(?call\.sp\(\)(?: \+ (0x[0-9a-f]+|\d+))?\)?(?=[,)])')
-OPEN = re.compile(r'call\.open64\((0x[0-9a-f]+|\d+)|call\.leave\(sp, call\.sp\(\) - (0x[0-9a-f]+|\d+)\)')
+OPEN = re.compile(r'call\.open64\((0x[0-9a-f]+|\d+|k\w+)|call\.leave\(sp, call\.sp\(\) - (0x[0-9a-f]+|\d+)\)')
 CLOSE = re.compile(r'call\.leave\(sp, call\.sp\(\) \+ (0x[0-9a-f]+|\d+)\)')
 LABEL = re.compile(r'^\s*\w+:\s*$')
 
@@ -58,13 +58,62 @@ def struct_name(routine):
     return base + 'Frame'
 
 
+HELPER = re.compile(r'^ {0,4}(?:static |inline |\[\[\w+\]\] )*[\w:<>]+\s+(\w+)\((?:const )?Call &call\b')
+
+
 def routines(lines):
-    """(start, end, name) of each routine in a source's lines."""
-    starts = [(i, ROUTINE.match(l)[2]) for i, l in enumerate(lines) if ROUTINE.match(l)]
-    return [(a, (starts[k + 1][0] if k + 1 < len(starts) else len(lines)), n) for k, (a, n) in enumerate(starts)]
+    """(start, end, name) of each routine in a source's lines, and of each helper function the routines share
+    (`void soundJ_mix(const Call &call, ...)`, named by its C++ name): each to its closing brace, so a helper's
+    code is its own and not the routine above it."""
+    out = []
+    seen = collections.Counter()
+    for i, l in enumerate(lines):
+        m = ROUTINE.match(l)
+        h = None if m else HELPER.match(l)
+        if not m and not h:
+            continue
+        name = m[2] if m else h[1]
+        if h:
+            seen[name] += 1
+            if seen[name] > 1:
+                name = '%s#%d' % (name, seen[name])
+        depth, opened, j = 0, False, i
+        while j < len(lines):
+            c = re.sub(r'"(?:[^"\\]|\\.)*"', '""', lines[j].split('//')[0])
+            depth += c.count('{') - c.count('}')
+            opened = opened or '{' in c
+            if opened and depth <= 0:
+                break
+            j += 1
+        out.append((i, j + 1, name))
+    return out
 
 
 ADDRESS = re.compile(r'\bcall\.sp\(\) \+ (0x[0-9a-f]+|\d+)\b(?!\)\)->)')
+
+
+def number(tok, lines, i):
+    """An offset: a literal, or a named constant (`kHeight`): its nearest definition above line i."""
+    if not tok:
+        return 0
+    if not tok.startswith('k'):
+        return int(tok, 0)
+    for j in range(i, -1, -1):
+        m = re.search(r'\b%s(?:\{|\s*=\s*)(0x[0-9a-f]+|\d+)u?\b' % tok, lines[j])
+        if m:
+            return int(m[1], 0)
+    return None
+
+
+def access_re(base):
+    """call.read<T>(base [+ n]) / call.write<T>(base [+ n], v): base call.sp() or a local holding it."""
+    return re.compile(r'(?:\w+::)*call\.(read|write)<(\w+)>\(\(?%s(?: \+ (0x[0-9a-f]+|\d+)u?)?\)?(?=[,)])' % (
+        r'call\.sp\(\)' if base == 'call.sp()' else r'(?<![\w.])' + re.escape(base)))
+
+
+def address_re(base):
+    return re.compile(r'\b%s \+ (0x[0-9a-f]+|\d+)u?\b(?!\)\)->)' % (
+        r'call\.sp\(\)' if base == 'call.sp()' else r'(?<![\w.])' + re.escape(base)))
 
 
 def frame_open(lines, a, b):
@@ -77,9 +126,12 @@ def frame_open(lines, a, b):
         l = lines[i]
         m = OPEN.search(l)
         if m:
-            if size is not None and int(m[1] or m[2], 0) != size or opened and m[2]:
+            v = number(m[1] or m[2], lines, i)
+            if v is None:
+                return
+            if size is not None and v != size or opened and m[2]:
                 return  # sp lowered again: offsets past here are not this frame's
-            size = int(m[1] or m[2], 0)
+            size = v
             opened = True
             continue
         if 'close64(' in l or 'call.close(' in l or CLOSE.search(l):
@@ -107,7 +159,7 @@ def frame_accesses(lines, a, b):
         for l in lines[a:b]:
             m = OPEN.search(l)
             if m:
-                size = int(m[1] or m[2], 0)
+                size = number(m[1] or m[2], lines, a)
                 break
     return out, size
 
@@ -149,7 +201,10 @@ def read_specs(path):
             continue
         w = l.split(None, 3)
         if w[0] == 'frame':
-            cur = frames[w[1]] = {'struct': w[2], 'size': int(w[3], 16), 'fields': []}
+            ex = l.split()[4:]
+            cur = frames[w[1]] = {'struct': w[2], 'size': int(w[3].split()[0], 16), 'fields': [],
+                                  'via': [ex[k + 1] for k in range(len(ex) - 1) if ex[k] == 'via'],
+                                  'anywhere': 'anywhere' in ex}
         else:
             cur['fields'].append((int(w[0], 16), w[1], w[2], w[3] if len(w) > 3 else ''))
     return frames
@@ -218,6 +273,77 @@ def end_of_call(l, open_):
     raise ValueError(l)
 
 
+def rewrite(lines, fr, base, where, acc, total_addr):
+    """Rewrite one routine's accesses off base (call.sp() or a local holding it) to the frame's slots, and the slot
+    addresses it hands on to offsetof: returns how many accesses no slot takes."""
+    left = 0
+    rx = access_re(base)
+    arx = address_re(base)
+    slots = {(o, SIZES[t]): (n, t) for o, t, n, _ in fr['fields'] if '[' not in t}
+    offsets = {}
+    for o, t, n, _ in sorted(fr['fields'], key=lambda f: -SIZES[f[1]]):
+        offsets.setdefault(o, n)  # a slot's address: the widest name there
+    for i in where:  # addresses of slots handed on (to a callee, a pointer register)
+        def addr(m):
+            if re.search(r'call\.(?:read|write)<\w+>\(\(?$', lines[i][:m.start()]):
+                return m[0]
+            v = number(m[1], lines, i)
+            if lines[i].lstrip().startswith('call.leave(sp,') or v is None or v >= fr['size']:
+                return m[0]  # the frame popped, or the caller's area: no slot of this frame
+            n = offsets.get(v)
+            return '%s + offsetof(%s, %s)' % (base, fr['struct'], n) if n else m[0]
+        new = arx.sub(addr, lines[i])
+        if new != lines[i]:
+            total_addr[0] += len(arx.findall(lines[i])) - len(arx.findall(new))
+            lines[i] = new
+    by_line = collections.defaultdict(list)
+    for i, m in acc:
+        by_line[i].append(m)
+    for i, ms in by_line.items():
+        l = lines[i]
+        for m in sorted(ms, key=lambda m: -m.start()):
+            m = rx.match(l, m.start())  # this line, as edited so far
+            if not m:
+                left += 1
+                continue
+            ty, off = m[2], number(m[3], lines, i)
+            if off is None:
+                left += 1
+                continue
+            hit = slots.get((off, SIZES.get(ty, 0)))
+            if not hit:  # an element of a buffer
+                for o, t, n, _ in fr['fields']:
+                    am = re.fullmatch(r'(\w+)\[(\d+|0x[0-9a-f]+)\]', t)
+                    if am and SIZES[am[1]] == SIZES.get(ty, 0) and o <= off < o + SIZES[t] and \
+                            (off - o) % SIZES[am[1]] == 0:
+                        hit = ('%s[%d]' % (n, (off - o) // SIZES[am[1]]), am[1])
+                        break
+            if not hit:
+                left += 1
+                continue
+            n, ft = hit
+            target = 'as<%s>(%s)->%s' % (fr['struct'], base, n)
+            open_ = l.index('(', m.start() + len('call.') + len(m[1]) + len(ty) + 2)
+            close = end_of_call(l, open_)
+            if m[1] == 'read':
+                new = target if ty == ft else 'std::bit_cast<%s>(%s)' % (ty, target)
+            else:
+                args = l[open_ + 1:close]
+                depth = 0
+                cut = None
+                for j, ch in enumerate(args):
+                    depth += ch in '(<' and 1 or (ch in ')>' and -1 or 0)
+                    if ch == ',' and depth == 0:
+                        cut = j
+                        break
+                value = args[cut + 1:].strip()
+                new = '%s = %s' % (target, value) if ty == ft else \
+                    '%s = std::bit_cast<%s>(static_cast<%s>(%s))' % (target, ft, ty, value)
+            l = l[:m.start()] + new + l[close + 1:]
+        lines[i] = l
+    return left
+
+
 def apply(placeholders):
     total_addr = [0]
     total = 0
@@ -240,66 +366,15 @@ def apply(placeholders):
             fr = frames.get(name)
             if not fr:
                 continue
-            slots = {(o, SIZES[t]): (n, t) for o, t, n, _ in fr['fields'] if '[' not in t}
             acc, _ = frame_accesses(lines, a, b)
-            offsets = {}
-            for o, t, n, _ in sorted(fr['fields'], key=lambda f: -SIZES[f[1]]):
-                offsets.setdefault(o, n)  # a slot's address: the widest name there
-            for i in frame_lines(lines, a, b):  # addresses of slots handed on (to a callee, a pointer register)
-                def addr(m):
-                    if re.search(r'call\.(?:read|write)<\w+>\(\(?$', lines[i][:m.start()]):
-                        return m[0]
-                    if lines[i].lstrip().startswith('call.leave(sp,') or int(m[1], 0) >= fr['size']:
-                        return m[0]  # the frame popped, or the caller's area: no slot of this frame
-                    n = offsets.get(int(m[1], 0))
-                    return 'call.sp() + offsetof(%s, %s)' % (fr['struct'], n) if n else m[0]
-                new = ADDRESS.sub(addr, lines[i])
-                if new != lines[i]:
-                    total_addr[0] += len(ADDRESS.findall(lines[i])) - len(ADDRESS.findall(new))
-                    lines[i] = new
-            by_line = collections.defaultdict(list)
-            for i, m in acc:
-                by_line[i].append(m)
-            for i, ms in by_line.items():
-                l = lines[i]
-                for m in sorted(ms, key=lambda m: -m.start()):
-                    m = ACCESS.match(l, m.start())  # this line, as edited so far
-                    if not m:
-                        left += 1
-                        continue
-                    ty, off = m[2], int(m[3] or '0', 0)
-                    hit = slots.get((off, SIZES.get(ty, 0)))
-                    if not hit:  # an element of a buffer
-                        for o, t, n, _ in fr['fields']:
-                            am = re.fullmatch(r'(\w+)\[(\d+|0x[0-9a-f]+)\]', t)
-                            if am and SIZES[am[1]] == SIZES.get(ty, 0) and o <= off < o + SIZES[t] and \
-                                    (off - o) % SIZES[am[1]] == 0:
-                                hit = ('%s[%d]' % (n, (off - o) // SIZES[am[1]]), am[1])
-                                break
-                    if not hit:
-                        left += 1
-                        continue
-                    n, ft = hit
-                    target = 'as<%s>(call.sp())->%s' % (fr['struct'], n)
-                    open_ = l.index('(', m.start() + len('call.') + len(m[1]) + len(ty) + 2)
-                    close = end_of_call(l, open_)
-                    if m[1] == 'read':
-                        new = target if ty == ft else 'std::bit_cast<%s>(%s)' % (ty, target)
-                    else:
-                        args = l[open_ + 1:close]
-                        depth = 0
-                        cut = None
-                        for j, ch in enumerate(args):
-                            depth += ch in '(<' and 1 or (ch in ')>' and -1 or 0)
-                            if ch == ',' and depth == 0:
-                                cut = j
-                                break
-                        value = args[cut + 1:].strip()
-                        new = '%s = %s' % (target, value) if ty == ft else \
-                            '%s = std::bit_cast<%s>(static_cast<%s>(%s))' % (target, ft, ty, value)
-                    l = l[:m.start()] + new + l[close + 1:]
-                    total += 1
-                lines[i] = l
+            passes = [('call.sp()', list(frame_lines(lines, a, b)), acc)]
+            for base in fr['via'] + (['call.sp()'] if fr['anywhere'] else []):
+                rx = access_re(base)  # a local holding sp (or sp wherever the routine is): every line of the routine
+                passes.append((base, list(range(a + 1, b)),
+                               [(i, m) for i in range(a + 1, b) for m in rx.finditer(lines[i])]))
+            for base, where, acc in passes:
+                left += rewrite(lines, fr, base, where, acc, total_addr)
+                total += len(acc)
         text = nl.join(lines)
         inc = '#include "frames/%s.h"' % stem
         if inc not in text:
@@ -316,7 +391,7 @@ def apply(placeholders):
         if 'std::bit_cast' in text and '#include <bit>' not in text:
             text = text.replace('#include <cstdint>', '#include <bit>' + nl + '#include <cstdint>', 1)
         open(path, 'w', encoding='utf-8', newline='').write(text)
-    print('typed', total, 'left', left, 'addresses', total_addr[0])
+    print('typed', total - left, 'left', left, 'addresses', total_addr[0])
 
 
 def buffers(outdir):
@@ -359,10 +434,92 @@ def buffers(outdir):
     print('buffers', added)
 
 
+def stackrest(outdir, basedir=os.path.join('decomp', 'records', 'frames')):
+    """Copy the frame specs to outdir with what the frames do not reach yet, as placeholders to name: the accesses
+    off locals holding sp (`const uint32_t sp = call.sp();`: the frame gets `via sp`) and the call.sp() accesses
+    outside the frame's open stretch (a frame a helper opens, a leaf reading its caller's arguments: `anywhere`)."""
+    import shutil
+    os.makedirs(outdir, exist_ok=True)
+    added = 0
+    taken = set()
+    for spec in glob.glob(os.path.join(basedir, '*.txt')):
+        taken |= {fr['struct'] for fr in read_specs(spec).values()}
+    for path in sorted(glob.glob(os.path.join('decomp', 'src', '*.cpp'))):
+        stem = os.path.basename(path)[:-4]
+        spec = os.path.join(basedir, stem + '.txt')
+        frames = read_specs(spec) if os.path.exists(spec) else {}
+        lines = open(path, encoding='utf-8').read().split('\n')
+        text = open(spec, encoding='utf-8').read().rstrip('\n').split('\n') if os.path.exists(spec) else \
+            ['# %s\'s stack frames: offsets from sp once the routine opened its frame' % os.path.basename(path)]
+        changed = False
+        for a, b, name in routines(lines):
+            openl = set(frame_lines(lines, a, b))
+            bases = collections.OrderedDict()
+            for i in range(a + 1, b):
+                for m in re.finditer(r'\b(\w+) = call\.sp\(\)[,;]', lines[i]):
+                    if re.search(r'\b(?:uint32_t|auto)\b', lines[i][:m.start()]):
+                        bases[m[1]] = 'via'
+            found = collections.defaultdict(set)  # base -> {(offset, type)}
+            for base in list(bases) + ['call.sp()']:
+                rx = access_re(base)
+                for i in range(a + 1, b):
+                    if base == 'call.sp()' and i in openl:
+                        continue
+                    for m in rx.finditer(lines[i]):
+                        v = number(m[3], lines, i)
+                        if v is not None:
+                            found[base].add((v, m[2]))
+            if not found:
+                continue
+            fr = frames.get(name)
+            if fr is None:
+                size = 0
+                for j in range(a, b):
+                    m = OPEN.search(lines[j])
+                    if m:
+                        size = number(m[1] or m[2], lines, j) or 0
+                        break
+                sname = struct_name(name)
+                k = 1
+                while sname in taken:
+                    k += 1
+                    sname = struct_name(name)[:-5] + str(k) + 'Frame'
+                taken.add(sname)
+                text += ['', 'frame %s %s %x' % (name, sname, size)]
+                fr = frames[name] = {'struct': sname, 'size': size, 'fields': [], 'via': [], 'anywhere': False}
+            k = next(j for j, l in enumerate(text) if l.split()[:2] == ['frame', name])
+            extra = [w for w in found if w != 'call.sp()' and w not in fr['via']]
+            words = text[k].split()
+            for w in extra:
+                words += ['via', w]
+            if 'call.sp()' in found and not fr['anywhere']:
+                words.append('anywhere')
+            text[k] = ' '.join(words)
+            end = k + 1
+            while end < len(text) and text[end].strip() and not text[end].startswith('frame '):
+                end += 1
+            have = {(o, SIZES[t]) for o, t, n, _ in fr['fields'] if '[' not in t}
+            bufs = [(o, SIZES[t]) for o, t, n, _ in fr['fields'] if '[' in t]
+            for off, t in sorted(set().union(*found.values())):
+                if (off, SIZES[t]) in have or any(o <= off < o + n for o, n in bufs):
+                    continue
+                have.add((off, SIZES[t]))
+                text.insert(end, '%x %s slot%x_%s%s' % (off, t, off, t.replace('_t', ''),
+                                                        '' if off < fr['size'] else ' (past the frame: the caller\'s)'))
+                end += 1
+                added += 1
+            changed = True
+        if changed or os.path.exists(spec):
+            open(os.path.join(outdir, stem + '.txt'), 'w', encoding='utf-8').write('\n'.join(text) + '\n')
+    print('slots', added)
+
+
 if __name__ == '__main__':
     os.chdir(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
     if sys.argv[1] == 'skeleton':
         skeleton(sys.argv[2])
+    elif sys.argv[1] == 'stackrest':
+        stackrest(*sys.argv[2:4])
     elif sys.argv[1] == 'buffers':
         buffers(sys.argv[2])
     else:

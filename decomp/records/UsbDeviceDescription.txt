@@ -1,0 +1,3 @@
+# UsbDeviceDescription: a USB (Logitech) wheel's device description, one per pad in input.c's usbDeviceDescription (4 of 0x18 bytes, pad * 0x18); its +4 cleared by inputInit.
+instances 0 18 0
+4 uint32_t flags device flags: 0x20, 0x80, 0x100 pick the button mapping (inputLgConvertPositionData); 0x20 tested by inputUsingTypeAWheel

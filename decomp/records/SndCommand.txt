@@ -1,0 +1,4 @@
+# SndCommand: one queued 989snd IOP command in a SndCommandBuffer (0x20 bytes): its argument words and the command number.
+instances 0 20 0
+array 0 uint32_t args 7  # the command's argument words (snd_SendIOPCommandNoWait copies args[0..words-1] in)
+1c uint32_t command the IOP command number (snd_SendIOPCommandNoWait's first argument)

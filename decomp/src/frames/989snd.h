@@ -145,6 +145,236 @@ namespace tmb::decomp::frames
         uint64_t savedS1;                        // +0x20 saved late, after the first compare
         uint8_t pad1[0x68];
     };
+    // snd_BankLoadByLoc_CB
+    struct Snd_BankLoadByLoc_CBFrame
+    {
+        uint32_t loc;                            // +0x0 command 3's word 0 (the loc, a0), spilled at the start of the frame snd989_wrap opens (sp at that line; not the caller's)
+        uint32_t offset;                         // +0x4 command 3's word 1 (the offset, a1), spilled at the start of the frame snd989_wrap opens (sp at that line; not the caller's)
+    };
+    // snd_MMDLoadByLoc
+    struct Snd_MMDLoadByLocFrame
+    {
+        uint32_t loc;                            // +0x0 command 5's word 0 (the loc, a0), spilled at the start of the frame snd989_wrap opens (sp at that line; not the caller's)
+        uint32_t offset;                         // +0x4 command 5's word 1 (the offset, a1), spilled at the start of the frame snd989_wrap opens (sp at that line; not the caller's)
+    };
+    // snd_MMDLoadByLoc_CB
+    struct Snd_MMDLoadByLoc_CBFrame
+    {
+        uint32_t loc;                            // +0x0 command 5's word 0 (the loc, a0), spilled at the start of the frame snd989_wrap opens (sp at that line; not the caller's)
+        uint32_t offset;                         // +0x4 command 5's word 1 (the offset, a1), spilled at the start of the frame snd989_wrap opens (sp at that line; not the caller's)
+    };
+    // snd_UnloadBank
+    struct Snd_UnloadBankFrame
+    {
+        uint32_t bank;                           // +0x0 command 6's word 0 (the bank, a0), spilled at the start of the frame snd989_wrap opens (sp at that line; not the caller's)
+    };
+    // snd_UnloadBank_CB
+    struct Snd_UnloadBank_CBFrame
+    {
+        uint32_t bank;                           // +0x0 command 6's word 0 (the bank, a0), spilled at the start of the frame snd989_wrap opens (sp at that line; not the caller's)
+    };
+    // snd_UnloadMMD
+    struct Snd_UnloadMMDFrame
+    {
+        uint32_t mmd;                            // +0x0 command 7's word 0 (the MMD, a0), spilled at the start of the frame snd989_wrap opens (sp at that line; not the caller's)
+    };
+    // snd_UnloadMMD_CB
+    struct Snd_UnloadMMD_CBFrame
+    {
+        uint32_t mmd;                            // +0x0 command 7's word 0 (the MMD, a0), spilled at the start of the frame snd989_wrap opens (sp at that line; not the caller's)
+    };
+    // snd_SetMasterVolume
+    struct Snd_SetMasterVolumeFrame
+    {
+        uint32_t which;                          // +0x0 command 9's word 0 (which master volume, a0), spilled at the start of the frame snd989_wrap opens (sp at that line; not the caller's)
+        uint32_t volume;                         // +0x4 command 9's word 1 (the volume, a1), spilled at the start of the frame snd989_wrap opens (sp at that line; not the caller's)
+    };
+    // snd_GetMasterVolume
+    struct Snd_GetMasterVolumeFrame
+    {
+        uint32_t which;                          // +0x0 command 0xa's word 0 (which master volume, a0), spilled at the start of the frame snd989_wrap opens (sp at that line; not the caller's)
+    };
+    // snd_GetMasterVolume_CB
+    struct Snd_GetMasterVolume_CBFrame
+    {
+        uint32_t which;                          // +0x0 command 0xa's word 0 (which master volume, a0), spilled at the start of the frame snd989_wrap opens (sp at that line; not the caller's)
+    };
+    // snd_SetPlaybackMode
+    struct Snd_SetPlaybackModeFrame
+    {
+        uint32_t mode;                           // +0x0 command 0xb's word 0 (the playback mode, a0), spilled at the start of the frame snd989_wrap opens (sp at that line; not the caller's)
+    };
+    // snd_SetMixerMode
+    struct Snd_SetMixerModeFrame
+    {
+        uint32_t channel;                        // +0x0 command 0xd's word 0 (the channel, a0), spilled at the start of the frame snd989_wrap opens (sp at that line; not the caller's)
+        uint32_t reverb;                         // +0x4 command 0xd's word 1 (the reverb, a1), spilled at the start of the frame snd989_wrap opens (sp at that line; not the caller's)
+    };
+    // snd_PlaySoundVolPanPMPB
+    struct Snd_PlaySoundVolPanPMPBFrame
+    {
+        uint32_t bank;                           // +0x0 command 0x11's word 0 (a0), spilled at the start of the frame snd989_wrap opens (sp at that line; not the caller's)
+        uint32_t sound;                          // +0x4 command 0x11's word 1 (a1), spilled at the start of the frame snd989_wrap opens (sp at that line; not the caller's)
+        uint32_t vol;                            // +0x8 command 0x11's word 2 (a2), spilled at the start of the frame snd989_wrap opens (sp at that line; not the caller's)
+        uint32_t pan;                            // +0xc command 0x11's word 3 (a3), spilled at the start of the frame snd989_wrap opens (sp at that line; not the caller's)
+        uint32_t pitchMod;                       // +0x10 command 0x11's word 4 (t0), spilled at the start of the frame snd989_wrap opens (sp at that line; not the caller's)
+        uint32_t bend;                           // +0x14 command 0x11's word 5 (t1), spilled at the start of the frame snd989_wrap opens (sp at that line; not the caller's)
+    };
+    // snd_StopSound
+    struct Snd_StopSoundFrame
+    {
+        uint32_t handle;                         // +0x0 command 0x15's word 0 (the sound handle, a0), spilled at the start of the frame snd989_wrap opens (sp at that line; not the caller's)
+    };
+    // snd_PauseSound
+    struct Snd_PauseSoundFrame
+    {
+        uint32_t handle;                         // +0x0 command 0x13's word 0 (the sound handle, a0), spilled at the start of the frame snd989_wrap opens (sp at that line; not the caller's)
+    };
+    // snd_ContinueSound
+    struct Snd_ContinueSoundFrame
+    {
+        uint32_t handle;                         // +0x0 command 0x14's word 0 (the sound handle, a0), spilled at the start of the frame snd989_wrap opens (sp at that line; not the caller's)
+    };
+    // snd_PauseAllSoundsInGroup
+    struct Snd_PauseAllSoundsInGroupFrame
+    {
+        uint32_t groups;                         // +0x0 command 0x16's word 0 (the group mask, a0), spilled at the start of the frame snd989_wrap opens (sp at that line; not the caller's)
+    };
+    // snd_ContinueAllSoundsInGroup
+    struct Snd_ContinueAllSoundsInGroupFrame
+    {
+        uint32_t groups;                         // +0x0 command 0x17's word 0 (the group mask, a0), spilled at the start of the frame snd989_wrap opens (sp at that line; not the caller's)
+    };
+    // snd_SoundIsStillPlaying
+    struct Snd_SoundIsStillPlayingFrame
+    {
+        uint32_t handle;                         // +0x0 command 0x19's word 0 (the sound handle, a0), spilled at the start of the frame snd989_wrap opens (sp at that line; not the caller's)
+    };
+    // snd_SoundIsStillPlaying_CB
+    struct Snd_SoundIsStillPlaying_CBFrame
+    {
+        uint32_t handle;                         // +0x0 command 0x19's word 0 (the sound handle, a0), spilled at the start of the frame snd989_wrap opens (sp at that line; not the caller's)
+    };
+    // snd_IsSoundALooper
+    struct Snd_IsSoundALooperFrame
+    {
+        uint32_t bank;                           // +0x0 command 0x1a's word 0 (the bank, a0), spilled at the start of the frame snd989_wrap opens (sp at that line; not the caller's)
+        uint32_t sound;                          // +0x4 command 0x1a's word 1 (the sound, a1), spilled at the start of the frame snd989_wrap opens (sp at that line; not the caller's)
+    };
+    // snd_IsSoundALooper_CB
+    struct Snd_IsSoundALooper_CBFrame
+    {
+        uint32_t bank;                           // +0x0 command 0x1a's word 0 (the bank, a0), spilled at the start of the frame snd989_wrap opens (sp at that line; not the caller's)
+        uint32_t sound;                          // +0x4 command 0x1a's word 1 (the sound, a1), spilled at the start of the frame snd989_wrap opens (sp at that line; not the caller's)
+    };
+    // snd_SetSoundVolPan
+    struct Snd_SetSoundVolPanFrame
+    {
+        uint32_t handle;                         // +0x0 command 0x1b's word 0 (the sound handle, a0), spilled at the start of the frame snd989_wrap opens (sp at that line; not the caller's)
+        uint32_t vol;                            // +0x4 command 0x1b's word 1 (the volume, a1 through v0), spilled at the start of the frame snd989_wrap opens (sp at that line; not the caller's)
+        uint32_t pan;                            // +0x8 command 0x1b's word 2 (the pan, a2), spilled at the start of the frame snd989_wrap opens (sp at that line; not the caller's)
+    };
+    // snd_GetSoundOriginalPitch
+    struct Snd_GetSoundOriginalPitchFrame
+    {
+        uint32_t bank;                           // +0x0 command 0x1c's word 0 (the bank, a0), spilled at the start of the frame snd989_wrap opens (sp at that line; not the caller's)
+        uint32_t sound;                          // +0x4 command 0x1c's word 1 (the sound, a1), spilled at the start of the frame snd989_wrap opens (sp at that line; not the caller's)
+    };
+    // snd_GetSoundOriginalPitch_CB
+    struct Snd_GetSoundOriginalPitch_CBFrame
+    {
+        uint32_t bank;                           // +0x0 command 0x1c's word 0 (the bank, a0), spilled at the start of the frame snd989_wrap opens (sp at that line; not the caller's)
+        uint32_t sound;                          // +0x4 command 0x1c's word 1 (the sound, a1), spilled at the start of the frame snd989_wrap opens (sp at that line; not the caller's)
+    };
+    // snd_GetSoundCurrentPitch
+    struct Snd_GetSoundCurrentPitchFrame
+    {
+        uint32_t handle;                         // +0x0 command 0x1d's word 0 (the sound handle, a0), spilled at the start of the frame snd989_wrap opens (sp at that line; not the caller's)
+    };
+    // snd_GetSoundCurrentPitch_CB
+    struct Snd_GetSoundCurrentPitch_CBFrame
+    {
+        uint32_t handle;                         // +0x0 command 0x1d's word 0 (the sound handle, a0), spilled at the start of the frame snd989_wrap opens (sp at that line; not the caller's)
+    };
+    // snd_SetSoundPitch
+    struct Snd_SetSoundPitchFrame
+    {
+        uint32_t handle;                         // +0x0 command 0x1e's word 0 (the sound handle, a0), spilled at the start of the frame snd989_wrap opens (sp at that line; not the caller's)
+        uint32_t pitch;                          // +0x4 command 0x1e's word 1 (the pitch, a1), spilled at the start of the frame snd989_wrap opens (sp at that line; not the caller's)
+    };
+    // snd_SetSoundPitchBend
+    struct Snd_SetSoundPitchBendFrame
+    {
+        uint32_t handle;                         // +0x0 command 0x1f's word 0 (the sound handle, a0), spilled at the start of the frame snd989_wrap opens (sp at that line; not the caller's)
+        uint32_t bend;                           // +0x4 command 0x1f's word 1 (the pitch bend, a1), spilled at the start of the frame snd989_wrap opens (sp at that line; not the caller's)
+    };
+    // snd_SetSoundPitchModifier
+    struct Snd_SetSoundPitchModifierFrame
+    {
+        uint32_t handle;                         // +0x0 command 0x20's word 0 (the sound handle, a0), spilled at the start of the frame snd989_wrap opens (sp at that line; not the caller's)
+        uint32_t pitchMod;                       // +0x4 command 0x20's word 1 (the pitch modifier, a1), spilled at the start of the frame snd989_wrap opens (sp at that line; not the caller's)
+    };
+    // snd_SetSoundParams
+    struct Snd_SetSoundParamsFrame
+    {
+        uint32_t handle;                         // +0x0 command 0x21's word 0 (a0), spilled at the start of the frame snd989_wrap opens (sp at that line; not the caller's)
+        uint32_t mask;                           // +0x4 command 0x21's word 1 (a1), spilled at the start of the frame snd989_wrap opens (sp at that line; not the caller's)
+        uint32_t vol;                            // +0x8 command 0x21's word 2 (a2), spilled at the start of the frame snd989_wrap opens (sp at that line; not the caller's)
+        uint32_t pan;                            // +0xc command 0x21's word 3 (a3), spilled at the start of the frame snd989_wrap opens (sp at that line; not the caller's)
+        uint32_t pitchMod;                       // +0x10 command 0x21's word 4 (t0), spilled at the start of the frame snd989_wrap opens (sp at that line; not the caller's)
+        uint32_t bend;                           // +0x14 command 0x21's word 5 (t1), spilled at the start of the frame snd989_wrap opens (sp at that line; not the caller's)
+    };
+    // snd_SetSoundParams_CB
+    struct Snd_SetSoundParams_CBFrame
+    {
+        uint32_t handle;                         // +0x0 command 0x21's word 0 (a0), spilled at the start of the frame snd989_wrap opens (sp at that line; not the caller's)
+        uint32_t mask;                           // +0x4 command 0x21's word 1 (a1), spilled at the start of the frame snd989_wrap opens (sp at that line; not the caller's)
+        uint32_t vol;                            // +0x8 command 0x21's word 2 (a2), spilled at the start of the frame snd989_wrap opens (sp at that line; not the caller's)
+        uint32_t pan;                            // +0xc command 0x21's word 3 (a3 through v0), spilled at the start of the frame snd989_wrap opens (sp at that line; not the caller's)
+        uint32_t pitchMod;                       // +0x10 command 0x21's word 4 (t0), spilled at the start of the frame snd989_wrap opens (sp at that line; not the caller's)
+        uint32_t bend;                           // +0x14 command 0x21's word 5 (t1), spilled at the start of the frame snd989_wrap opens (sp at that line; not the caller's)
+    };
+    // snd_PlayVAGStreamByLoc
+    struct Snd_PlayVAGStreamByLocFrame
+    {
+        uint32_t arg0;                           // +0x0 command 0x2c's word 0 (a0), spilled at the start of the frame snd989_wrap opens (sp at that line; not the caller's)
+        uint32_t arg1;                           // +0x4 command 0x2c's word 1 (a1), spilled at the start of the frame snd989_wrap opens (sp at that line; not the caller's)
+        uint32_t packedA2T0;                     // +0x8 command 0x2c's word 2 ((t0 << 16) | (a2 & 0xffff)), spilled at the start of the frame snd989_wrap opens (sp at that line; not the caller's)
+        uint32_t packedA3T1;                     // +0xc command 0x2c's word 3 ((t1 << 16) | (a3 & 0xffff)), spilled at the start of the frame snd989_wrap opens (sp at that line; not the caller's)
+        uint32_t arg6;                           // +0x10 command 0x2c's word 4 (t2), spilled at the start of the frame snd989_wrap opens (sp at that line; not the caller's)
+        uint32_t arg7;                           // +0x14 command 0x2c's word 5 (t3), spilled at the start of the frame snd989_wrap opens (sp at that line; not the caller's)
+        uint32_t stackArgCopy;                   // +0x18 command 0x2c's word 6 (the caller's first stack argument, copied), spilled at the start of the frame snd989_wrap opens (sp at that line; not the caller's)
+        uint8_t pad0[0x14];
+        uint32_t stackArg0;                      // +0x30 the caller's first stack argument (stack0; past the 0x30 frame snd989_wrap opens: the caller's)
+    };
+    // snd_PlayVAGStreamByLoc_A
+    struct Snd_PlayVAGStreamByLoc_AFrame
+    {
+        uint32_t outStackArg0;                   // +0x0 snd_PlayVAGStreamByLoc_CB's first stack argument: stack0 passed on (in the frame snd989_wrap opens)
+        uint8_t pad0[0x4];
+        uint32_t outCallback;                    // +0x8 snd_PlayVAGStreamByLoc_CB's callback stack argument, 0 (no callback)
+        uint8_t pad1[0x4];
+        uint64_t outData;                        // +0x10 snd_PlayVAGStreamByLoc_CB's data stack argument, 0 (a doubleword)
+        uint8_t pad2[0x18];
+        uint32_t stackArg0;                      // +0x30 the caller's first stack argument (stack0; past the 0x30 frame snd989_wrap opens: the caller's)
+    };
+    // snd_PlayVAGStreamByLoc_CB
+    struct Snd_PlayVAGStreamByLoc_CBFrame
+    {
+        uint32_t arg0;                           // +0x0 command 0x2c's word 0 (a0), spilled at the start of the frame snd989_wrap opens (sp at that line; not the caller's)
+        uint32_t arg1;                           // +0x4 command 0x2c's word 1 (a1 through v1), spilled at the start of the frame snd989_wrap opens (sp at that line; not the caller's)
+        uint32_t packedA2T0;                     // +0x8 command 0x2c's word 2 ((t0 << 16) | (a2 & 0xffff), through v0), spilled at the start of the frame snd989_wrap opens (sp at that line; not the caller's)
+        uint32_t packedA3T1;                     // +0xc command 0x2c's word 3 ((t1 << 16) | (a3 & 0xffff)), spilled at the start of the frame snd989_wrap opens (sp at that line; not the caller's)
+        uint32_t arg6;                           // +0x10 command 0x2c's word 4 (t2), spilled at the start of the frame snd989_wrap opens (sp at that line; not the caller's)
+        uint32_t arg7;                           // +0x14 command 0x2c's word 5 (t3), spilled at the start of the frame snd989_wrap opens (sp at that line; not the caller's)
+        uint32_t stackArgCopy;                   // +0x18 command 0x2c's word 6 (the caller's first stack argument (t4), copied), spilled at the start of the frame snd989_wrap opens (sp at that line; not the caller's)
+        uint8_t pad0[0x14];
+        uint32_t stackArg0;                      // +0x30 the caller's first stack argument (stack0; past the 0x30 frame snd989_wrap opens: the caller's)
+        uint8_t pad1[0x4];
+        uint32_t callback;                       // +0x38 the caller's second stack argument: the callback (snd_SendIOPCommandNoWait's a3); past the frame: the caller's
+        uint8_t pad2[0x4];
+        uint64_t data;                           // +0x40 the caller's third stack argument: the callback's data, a doubleword (t0); past the frame: the caller's
+    };
 #pragma pack(pop)
     static_assert(sizeof(Snd_InitVAGStreamingExFrame) == 0x70);
     static_assert(offsetof(Snd_InitVAGStreamingExFrame, argA) == 0x0);
@@ -207,4 +437,122 @@ namespace tmb::decomp::frames
     static_assert(sizeof(Snd_SendIOPCommandAndWaitFrame) == 0x90);
     static_assert(offsetof(Snd_SendIOPCommandAndWaitFrame, rpcArg9) == 0x0);
     static_assert(offsetof(Snd_SendIOPCommandAndWaitFrame, savedS1) == 0x20);
+    static_assert(sizeof(Snd_BankLoadByLoc_CBFrame) == 0x8);
+    static_assert(offsetof(Snd_BankLoadByLoc_CBFrame, loc) == 0x0);
+    static_assert(offsetof(Snd_BankLoadByLoc_CBFrame, offset) == 0x4);
+    static_assert(sizeof(Snd_MMDLoadByLocFrame) == 0x8);
+    static_assert(offsetof(Snd_MMDLoadByLocFrame, loc) == 0x0);
+    static_assert(offsetof(Snd_MMDLoadByLocFrame, offset) == 0x4);
+    static_assert(sizeof(Snd_MMDLoadByLoc_CBFrame) == 0x8);
+    static_assert(offsetof(Snd_MMDLoadByLoc_CBFrame, loc) == 0x0);
+    static_assert(offsetof(Snd_MMDLoadByLoc_CBFrame, offset) == 0x4);
+    static_assert(sizeof(Snd_UnloadBankFrame) == 0x4);
+    static_assert(offsetof(Snd_UnloadBankFrame, bank) == 0x0);
+    static_assert(sizeof(Snd_UnloadBank_CBFrame) == 0x4);
+    static_assert(offsetof(Snd_UnloadBank_CBFrame, bank) == 0x0);
+    static_assert(sizeof(Snd_UnloadMMDFrame) == 0x4);
+    static_assert(offsetof(Snd_UnloadMMDFrame, mmd) == 0x0);
+    static_assert(sizeof(Snd_UnloadMMD_CBFrame) == 0x4);
+    static_assert(offsetof(Snd_UnloadMMD_CBFrame, mmd) == 0x0);
+    static_assert(sizeof(Snd_SetMasterVolumeFrame) == 0x8);
+    static_assert(offsetof(Snd_SetMasterVolumeFrame, which) == 0x0);
+    static_assert(offsetof(Snd_SetMasterVolumeFrame, volume) == 0x4);
+    static_assert(sizeof(Snd_GetMasterVolumeFrame) == 0x4);
+    static_assert(offsetof(Snd_GetMasterVolumeFrame, which) == 0x0);
+    static_assert(sizeof(Snd_GetMasterVolume_CBFrame) == 0x4);
+    static_assert(offsetof(Snd_GetMasterVolume_CBFrame, which) == 0x0);
+    static_assert(sizeof(Snd_SetPlaybackModeFrame) == 0x4);
+    static_assert(offsetof(Snd_SetPlaybackModeFrame, mode) == 0x0);
+    static_assert(sizeof(Snd_SetMixerModeFrame) == 0x8);
+    static_assert(offsetof(Snd_SetMixerModeFrame, channel) == 0x0);
+    static_assert(offsetof(Snd_SetMixerModeFrame, reverb) == 0x4);
+    static_assert(sizeof(Snd_PlaySoundVolPanPMPBFrame) == 0x18);
+    static_assert(offsetof(Snd_PlaySoundVolPanPMPBFrame, bank) == 0x0);
+    static_assert(offsetof(Snd_PlaySoundVolPanPMPBFrame, sound) == 0x4);
+    static_assert(offsetof(Snd_PlaySoundVolPanPMPBFrame, vol) == 0x8);
+    static_assert(offsetof(Snd_PlaySoundVolPanPMPBFrame, pan) == 0xc);
+    static_assert(offsetof(Snd_PlaySoundVolPanPMPBFrame, pitchMod) == 0x10);
+    static_assert(offsetof(Snd_PlaySoundVolPanPMPBFrame, bend) == 0x14);
+    static_assert(sizeof(Snd_StopSoundFrame) == 0x4);
+    static_assert(offsetof(Snd_StopSoundFrame, handle) == 0x0);
+    static_assert(sizeof(Snd_PauseSoundFrame) == 0x4);
+    static_assert(offsetof(Snd_PauseSoundFrame, handle) == 0x0);
+    static_assert(sizeof(Snd_ContinueSoundFrame) == 0x4);
+    static_assert(offsetof(Snd_ContinueSoundFrame, handle) == 0x0);
+    static_assert(sizeof(Snd_PauseAllSoundsInGroupFrame) == 0x4);
+    static_assert(offsetof(Snd_PauseAllSoundsInGroupFrame, groups) == 0x0);
+    static_assert(sizeof(Snd_ContinueAllSoundsInGroupFrame) == 0x4);
+    static_assert(offsetof(Snd_ContinueAllSoundsInGroupFrame, groups) == 0x0);
+    static_assert(sizeof(Snd_SoundIsStillPlayingFrame) == 0x4);
+    static_assert(offsetof(Snd_SoundIsStillPlayingFrame, handle) == 0x0);
+    static_assert(sizeof(Snd_SoundIsStillPlaying_CBFrame) == 0x4);
+    static_assert(offsetof(Snd_SoundIsStillPlaying_CBFrame, handle) == 0x0);
+    static_assert(sizeof(Snd_IsSoundALooperFrame) == 0x8);
+    static_assert(offsetof(Snd_IsSoundALooperFrame, bank) == 0x0);
+    static_assert(offsetof(Snd_IsSoundALooperFrame, sound) == 0x4);
+    static_assert(sizeof(Snd_IsSoundALooper_CBFrame) == 0x8);
+    static_assert(offsetof(Snd_IsSoundALooper_CBFrame, bank) == 0x0);
+    static_assert(offsetof(Snd_IsSoundALooper_CBFrame, sound) == 0x4);
+    static_assert(sizeof(Snd_SetSoundVolPanFrame) == 0xc);
+    static_assert(offsetof(Snd_SetSoundVolPanFrame, handle) == 0x0);
+    static_assert(offsetof(Snd_SetSoundVolPanFrame, vol) == 0x4);
+    static_assert(offsetof(Snd_SetSoundVolPanFrame, pan) == 0x8);
+    static_assert(sizeof(Snd_GetSoundOriginalPitchFrame) == 0x8);
+    static_assert(offsetof(Snd_GetSoundOriginalPitchFrame, bank) == 0x0);
+    static_assert(offsetof(Snd_GetSoundOriginalPitchFrame, sound) == 0x4);
+    static_assert(sizeof(Snd_GetSoundOriginalPitch_CBFrame) == 0x8);
+    static_assert(offsetof(Snd_GetSoundOriginalPitch_CBFrame, bank) == 0x0);
+    static_assert(offsetof(Snd_GetSoundOriginalPitch_CBFrame, sound) == 0x4);
+    static_assert(sizeof(Snd_GetSoundCurrentPitchFrame) == 0x4);
+    static_assert(offsetof(Snd_GetSoundCurrentPitchFrame, handle) == 0x0);
+    static_assert(sizeof(Snd_GetSoundCurrentPitch_CBFrame) == 0x4);
+    static_assert(offsetof(Snd_GetSoundCurrentPitch_CBFrame, handle) == 0x0);
+    static_assert(sizeof(Snd_SetSoundPitchFrame) == 0x8);
+    static_assert(offsetof(Snd_SetSoundPitchFrame, handle) == 0x0);
+    static_assert(offsetof(Snd_SetSoundPitchFrame, pitch) == 0x4);
+    static_assert(sizeof(Snd_SetSoundPitchBendFrame) == 0x8);
+    static_assert(offsetof(Snd_SetSoundPitchBendFrame, handle) == 0x0);
+    static_assert(offsetof(Snd_SetSoundPitchBendFrame, bend) == 0x4);
+    static_assert(sizeof(Snd_SetSoundPitchModifierFrame) == 0x8);
+    static_assert(offsetof(Snd_SetSoundPitchModifierFrame, handle) == 0x0);
+    static_assert(offsetof(Snd_SetSoundPitchModifierFrame, pitchMod) == 0x4);
+    static_assert(sizeof(Snd_SetSoundParamsFrame) == 0x18);
+    static_assert(offsetof(Snd_SetSoundParamsFrame, handle) == 0x0);
+    static_assert(offsetof(Snd_SetSoundParamsFrame, mask) == 0x4);
+    static_assert(offsetof(Snd_SetSoundParamsFrame, vol) == 0x8);
+    static_assert(offsetof(Snd_SetSoundParamsFrame, pan) == 0xc);
+    static_assert(offsetof(Snd_SetSoundParamsFrame, pitchMod) == 0x10);
+    static_assert(offsetof(Snd_SetSoundParamsFrame, bend) == 0x14);
+    static_assert(sizeof(Snd_SetSoundParams_CBFrame) == 0x18);
+    static_assert(offsetof(Snd_SetSoundParams_CBFrame, handle) == 0x0);
+    static_assert(offsetof(Snd_SetSoundParams_CBFrame, mask) == 0x4);
+    static_assert(offsetof(Snd_SetSoundParams_CBFrame, vol) == 0x8);
+    static_assert(offsetof(Snd_SetSoundParams_CBFrame, pan) == 0xc);
+    static_assert(offsetof(Snd_SetSoundParams_CBFrame, pitchMod) == 0x10);
+    static_assert(offsetof(Snd_SetSoundParams_CBFrame, bend) == 0x14);
+    static_assert(sizeof(Snd_PlayVAGStreamByLocFrame) == 0x34);
+    static_assert(offsetof(Snd_PlayVAGStreamByLocFrame, arg0) == 0x0);
+    static_assert(offsetof(Snd_PlayVAGStreamByLocFrame, arg1) == 0x4);
+    static_assert(offsetof(Snd_PlayVAGStreamByLocFrame, packedA2T0) == 0x8);
+    static_assert(offsetof(Snd_PlayVAGStreamByLocFrame, packedA3T1) == 0xc);
+    static_assert(offsetof(Snd_PlayVAGStreamByLocFrame, arg6) == 0x10);
+    static_assert(offsetof(Snd_PlayVAGStreamByLocFrame, arg7) == 0x14);
+    static_assert(offsetof(Snd_PlayVAGStreamByLocFrame, stackArgCopy) == 0x18);
+    static_assert(offsetof(Snd_PlayVAGStreamByLocFrame, stackArg0) == 0x30);
+    static_assert(sizeof(Snd_PlayVAGStreamByLoc_AFrame) == 0x34);
+    static_assert(offsetof(Snd_PlayVAGStreamByLoc_AFrame, outStackArg0) == 0x0);
+    static_assert(offsetof(Snd_PlayVAGStreamByLoc_AFrame, outCallback) == 0x8);
+    static_assert(offsetof(Snd_PlayVAGStreamByLoc_AFrame, outData) == 0x10);
+    static_assert(offsetof(Snd_PlayVAGStreamByLoc_AFrame, stackArg0) == 0x30);
+    static_assert(sizeof(Snd_PlayVAGStreamByLoc_CBFrame) == 0x48);
+    static_assert(offsetof(Snd_PlayVAGStreamByLoc_CBFrame, arg0) == 0x0);
+    static_assert(offsetof(Snd_PlayVAGStreamByLoc_CBFrame, arg1) == 0x4);
+    static_assert(offsetof(Snd_PlayVAGStreamByLoc_CBFrame, packedA2T0) == 0x8);
+    static_assert(offsetof(Snd_PlayVAGStreamByLoc_CBFrame, packedA3T1) == 0xc);
+    static_assert(offsetof(Snd_PlayVAGStreamByLoc_CBFrame, arg6) == 0x10);
+    static_assert(offsetof(Snd_PlayVAGStreamByLoc_CBFrame, arg7) == 0x14);
+    static_assert(offsetof(Snd_PlayVAGStreamByLoc_CBFrame, stackArgCopy) == 0x18);
+    static_assert(offsetof(Snd_PlayVAGStreamByLoc_CBFrame, stackArg0) == 0x30);
+    static_assert(offsetof(Snd_PlayVAGStreamByLoc_CBFrame, callback) == 0x38);
+    static_assert(offsetof(Snd_PlayVAGStreamByLoc_CBFrame, data) == 0x40);
 }

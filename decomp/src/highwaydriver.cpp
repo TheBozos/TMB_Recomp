@@ -26,13 +26,13 @@ using tmb::decomp::records::Vehicle;
 // init__13HighwayDriverP7HighwayP7Vehicle
 TMB_ROUTINE(0x139908, "init__13HighwayDriverP7HighwayP7Vehicle", leaf, v0)
 {
-    const int32_t value = call.read<int32_t>(call.arg(2) + 0x2018u);
-    call.write<int32_t>(call.arg(0) + 0x4u, 1);
-    call.write<int32_t>(call.arg(0), static_cast<int32_t>(value));
-    call.write<int32_t>(call.arg(0) + 0x14u, static_cast<int32_t>(call.arg(1)));
-    call.write<int32_t>(call.arg(0) + 0x18u, 0);
-    call.write<int32_t>(call.arg(0) + 0x10u, static_cast<int32_t>(call.arg(2)));
-    call.write<int32_t>(call.arg(0) + 0x1cu, 0);
+    const int32_t value = std::bit_cast<int32_t>(as<Vehicle>(call.arg(2))->cs);
+    as<HighwayDriver>(call.arg(0))->state = std::bit_cast<uint32_t>(static_cast<int32_t>(1));
+    as<HighwayDriver>(call.arg(0))->cs = std::bit_cast<uint32_t>(static_cast<int32_t>(static_cast<int32_t>(value)));
+    as<HighwayDriver>(call.arg(0))->highway = std::bit_cast<uint32_t>(static_cast<int32_t>(static_cast<int32_t>(call.arg(1))));
+    as<HighwayDriver>(call.arg(0))->waypoint = std::bit_cast<uint32_t>(static_cast<int32_t>(0));
+    as<HighwayDriver>(call.arg(0))->vehicle = std::bit_cast<uint32_t>(static_cast<int32_t>(static_cast<int32_t>(call.arg(2))));
+    as<HighwayDriver>(call.arg(0))->targetWaypoint = std::bit_cast<uint32_t>(static_cast<int32_t>(0));
     call.ret(1u);
 
     // The registers the original leaves.
@@ -42,11 +42,12 @@ TMB_ROUTINE(0x139908, "init__13HighwayDriverP7HighwayP7Vehicle", leaf, v0)
 // getRangeToWaypoint2__13HighwayDriverPQ27Highway8Waypoint
 TMB_ROUTINE(0x13aa18, "getRangeToWaypoint2__13HighwayDriverPQ27Highway8Waypoint", leaf, v0)
 {
-    const int32_t value = call.read<int32_t>(call.arg(0));
-    const float value2 = call.read<float>(call.arg(1) + 0x4u);
-    const float value3 = call.read<float>(value + 0x14u);
-    const float value4 = call.read<float>(call.arg(1));
-    const float value5 = call.read<float>(value + 0x10u);
+    const int32_t value = std::bit_cast<int32_t>(as<HighwayDriver>(call.arg(0))->cs);
+    // type: value HierCsPool
+    const float value2 = std::bit_cast<float>(as<Waypoint>(call.arg(1))->y);
+    const float value3 = std::bit_cast<float>(as<HierCsPool>(value)->positionY);
+    const float value4 = std::bit_cast<float>(as<Waypoint>(call.arg(1))->x);
+    const float value5 = std::bit_cast<float>(as<HierCsPool>(value)->positionX);
     const float f1 = ps2::sub(value2, value3);
     const float f0 = ps2::sub(value4, value5);
     const float f12 = ps2::mul(f1, f1);
@@ -76,9 +77,9 @@ TMB_ROUTINE(0x139bb0, "restoreNormalDriving__13HighwayDriver", calls, none)
     };
     constexpr uint32_t kSetToPosition = 0x1a3c68; // vehicleSetToPosition__7VehicleP8_fvectorf
     const uint32_t driver = call.reg(a0);
-    const uint32_t cs = call.read<uint32_t>(driver);
-    call.leave(a0, call.read<uint32_t>(driver + 0x10));
-    call.ctx->fu[12] = call.read<uint32_t>(cs + 0x68);
+    const uint32_t cs = as<HighwayDriver>(driver)->cs;
+    call.leave(a0, as<HighwayDriver>(driver)->vehicle);
+    call.ctx->fu[12] = as<HierCsPool>(cs)->yaw;
     call.leave(a1, cs + 0x10);
     call.jumpGuest(kSetToPosition);
 }
@@ -96,10 +97,10 @@ TMB_ROUTINE(0x13a648, "getRangeToDriver2__13HighwayDriverP13HighwayDriver", leaf
     uint32_t *f = ctx->fu;
     const uint32_t otherCs = as<HighwayDriver>(call.reg(a1))->cs;
     const uint32_t cs = as<HighwayDriver>(call.reg(a0))->cs;
-    f[1] = call.read<uint32_t>(otherCs + 0x14);
-    f[3] = call.read<uint32_t>(cs + 0x14);
-    f[0] = call.read<uint32_t>(otherCs + 0x10);
-    f[2] = call.read<uint32_t>(cs + 0x10);
+    f[1] = as<HierCsPool>(otherCs)->positionY;
+    f[3] = as<HierCsPool>(cs)->positionY;
+    f[0] = as<HierCsPool>(otherCs)->positionX;
+    f[2] = as<HierCsPool>(cs)->positionX;
     f[1] = bozo::fsub(ctx, f[1], f[3]);
     f[0] = bozo::fsub(ctx, f[0], f[2]);
     f[1] = bozo::fmul(ctx, f[1], f[1]);
@@ -132,7 +133,8 @@ TMB_ROUTINE(0x13a510, "enable__13HighwayDriverPQ27Highway8Waypoint", calls, none
     else if (call.from != kTeleported)
         return;
     call.leave(v0, 2);
-    call.write<uint32_t>(call.reg(s0) + 4, 2);
+    // type: s0 HighwayDriver
+    as<HighwayDriver>(call.reg(s0))->state = 2;
     call.close64(0x20, {{ra, 0x10}, {s0, 0}});
 }
 TMB_RESUMES(0x13a510, 0x13a524u);
@@ -169,8 +171,9 @@ TMB_ROUTINE(0x13a540, "disable__13HighwayDriver", calls, none)
     else
         return;
     const uint32_t driver = call.reg(s0);
-    call.write<uint32_t>(driver + 0x18, 0);
-    call.write<uint32_t>(driver + 4, call.reg(v0));
+    // type: driver HighwayDriver
+    as<HighwayDriver>(driver)->waypoint = 0;
+    as<HighwayDriver>(driver)->state = call.reg(v0);
     call.close64(0x20, {{ra, 0x10}, {s0, 0}});
 }
 TMB_RESUMES(0x13a540, 0x13a564u);
@@ -205,9 +208,10 @@ TMB_ROUTINE(0x13a580, "changeWaypoints__13HighwayDriverPQ27Highway8Waypoint", ca
     else if (call.from != kRemoved)
         return;
     const uint32_t driver = call.reg(s0);
-    call.write<uint32_t>(driver + 0x18, call.reg(s1));
+    // type: driver HighwayDriver
+    as<HighwayDriver>(driver)->waypoint = call.reg(s1);
     call.move(a0, s1);
-    call.leave(a1, call.read<uint32_t>(driver + 0x10));
+    call.leave(a1, as<HighwayDriver>(driver)->vehicle);
     call.close64(0x30, {{ra, 0x20}, {s1, 0x10}, {s0, 0}});
     call.jumpGuest(kAddOccupant);
 }
@@ -242,19 +246,20 @@ TMB_ROUTINE(0x13a5c8, "teleport__13HighwayDriverPQ27Highway8Waypoint", calls, no
     case kChanged:
     {
         const uint32_t driver = call.reg(s0);
-        const uint32_t highway = call.read<uint32_t>(driver + 0x14);
-        const uint32_t waypoint = call.read<uint32_t>(driver + 0x18);
+        const uint32_t highway = as<HighwayDriver>(driver)->highway;
+        const uint32_t waypoint = as<HighwayDriver>(driver)->waypoint;
         call.leave(a0, highway);
         call.leave(v1, waypoint);
-        const uint32_t ahead = waypoint + (call.read<uint32_t>(highway + 0x2440) << 4);
+        const uint32_t ahead = waypoint + (as<Highway>(highway)->lanes << 4);
+        // type: ahead Waypoint
         call.leave(v0, ahead);
-        f[3] = call.read<uint32_t>(waypoint + 4);
+        f[3] = as<Waypoint>(waypoint)->y;
         f[4] = 0;
-        f[2] = call.read<uint32_t>(waypoint);
-        f[0] = call.read<uint32_t>(ahead + 4);
-        f[1] = call.read<uint32_t>(ahead);
+        f[2] = as<Waypoint>(waypoint)->x;
+        f[0] = as<Waypoint>(ahead)->y;
+        f[1] = as<Waypoint>(ahead)->x;
         f[0] = bozo::fsub(ctx, f[0], f[3]);
-        call.write<uint32_t>(driver + 0x1c, ahead);
+        as<HighwayDriver>(driver)->targetWaypoint = ahead;
         f[13] = call.read<uint32_t>(kTinyY);
         bozo::fcompare(ctx, bozo::ps2f::eq(f[0], f[4]));
         const bool flat = bozo::fcond(ctx);
@@ -268,9 +273,9 @@ TMB_ROUTINE(0x13a5c8, "teleport__13HighwayDriverPQ27Highway8Waypoint", calls, no
     case kTurned:
     {
         const uint32_t driver = call.reg(s0);
-        call.leave(a1, call.read<uint32_t>(driver + 0x18));
+        call.leave(a1, as<HighwayDriver>(driver)->waypoint);
         f[12] = f[0];
-        call.leave(a0, call.read<uint32_t>(driver + 0x10));
+        call.leave(a0, as<HighwayDriver>(driver)->vehicle);
         call.close64(0x20, {{ra, 0x10}, {s0, 0}});
         call.jumpGuest(kSetToPosition);
         return;
@@ -305,10 +310,11 @@ TMB_ROUTINE(0x139930, "setupCheapDriving__13HighwayDriver", calls, none)
         call.move(s0, a0);
         const uint32_t driver = call.reg(s0);
         call.leave(s1, driver + 0x20);
-        call.leave(v0, call.read<uint32_t>(driver + 0x10));
+        call.leave(v0, as<HighwayDriver>(driver)->vehicle);
+        // type: v0 Vehicle
         call.move(a0, s1);
-        call.leave(a1, call.read<uint32_t>(driver + 0x1c));
-        call.leave(a2, call.read<uint32_t>(call.reg(v0) + 0x2018) + 0x10);
+        call.leave(a1, as<HighwayDriver>(driver)->targetWaypoint);
+        call.leave(a2, as<Vehicle>(call.reg(v0))->cs + 0x10);
         if (call.callGuest(8, kSubVector, kSubtracted))
             return;
         [[fallthrough]];
@@ -316,13 +322,14 @@ TMB_ROUTINE(0x139930, "setupCheapDriving__13HighwayDriver", calls, none)
     case kSubtracted:
     {
         const uint32_t driver = call.reg(s0);
-        call.leave(v0, call.read<uint32_t>(driver + 0x10));
+        call.leave(v0, as<HighwayDriver>(driver)->vehicle);
+        // type: v0 Vehicle
         call.move(a0, s1);
-        f[0] = call.read<uint32_t>(driver + 0x28);
+        f[0] = as<HighwayDriver>(driver)->toTargetZ;
         call.move(a1, a0);
-        f[1] = call.read<uint32_t>(call.reg(v0) + 0x394);
+        f[1] = as<Vehicle>(call.reg(v0))->bottomZ;
         f[0] = bozo::fsub(ctx, f[0], f[1]);
-        call.write<uint32_t>(driver + 0x28, f[0]);
+        as<HighwayDriver>(driver)->toTargetZ = f[0];
         if (call.callGuest(8, kNormalize, kNormalized))
             return;
         [[fallthrough]];
@@ -366,14 +373,15 @@ TMB_ROUTINE(0x139998, "updateCheapDriving__13HighwayDriver", calls, none)
     case kSteered:
     {
         const uint32_t driver = call.reg(s1);
-        call.leave(a1, call.read<uint32_t>(driver + 0x1c));
+        call.leave(a1, as<HighwayDriver>(driver)->targetWaypoint);
         const bool same = call.reg64(s0) == call.reg64(a1);
         call.leave(s0, driver + 0x20);
         if (same)
             goto position;
-        call.leave(v0, call.read<uint32_t>(driver + 0x10));
+        call.leave(v0, as<HighwayDriver>(driver)->vehicle);
+        // type: v0 Vehicle
         call.move(a0, s0);
-        call.leave(a2, call.read<uint32_t>(call.reg(v0) + 0x2018) + 0x10);
+        call.leave(a2, as<Vehicle>(call.reg(v0))->cs + 0x10);
         if (call.callGuest(8, kSubVector, kSubtracted))
             return;
         [[fallthrough]];
@@ -381,13 +389,14 @@ TMB_ROUTINE(0x139998, "updateCheapDriving__13HighwayDriver", calls, none)
     case kSubtracted:
     {
         const uint32_t driver = call.reg(s1);
-        call.leave(v0, call.read<uint32_t>(driver + 0x10));
+        call.leave(v0, as<HighwayDriver>(driver)->vehicle);
+        // type: v0 Vehicle
         call.move(a0, s0);
-        f[0] = call.read<uint32_t>(driver + 0x28);
+        f[0] = as<HighwayDriver>(driver)->toTargetZ;
         call.move(a1, a0);
-        f[1] = call.read<uint32_t>(call.reg(v0) + 0x394);
+        f[1] = as<Vehicle>(call.reg(v0))->bottomZ;
         f[0] = bozo::fsub(ctx, f[0], f[1]);
-        call.write<uint32_t>(driver + 0x28, f[0]);
+        as<HighwayDriver>(driver)->toTargetZ = f[0];
         if (call.callGuest(8, kNormalize, kNormalized))
             return;
         [[fallthrough]];
@@ -404,8 +413,8 @@ TMB_ROUTINE(0x139998, "updateCheapDriving__13HighwayDriver", calls, none)
     {
         const uint32_t vehicle = as<HighwayDriver>(call.reg(s1))->vehicle;
         call.leave(v1, vehicle);
-        call.leave(v0, call.read<uint32_t>(vehicle + 0x17c8) + 1);
-        call.write<uint32_t>(vehicle + 0x17c8, call.reg(v0));
+        call.leave(v0, as<Vehicle>(vehicle)->framesSinceCarHit + 1);
+        as<Vehicle>(vehicle)->framesSinceCarHit = call.reg(v0);
         call.close64(0x30, {{ra, 0x20}, {s1, 0x10}, {s0, 0}});
         return;
     }
@@ -450,7 +459,8 @@ TMB_ROUTINE(0x13aa48, "handleEndOfHighway__13HighwayDriver", calls, none)
         return;
     if (call.from != kDivided)
     {
-        const uint32_t lanes = call.read<uint32_t>(call.reg(s1) + 0x2440);
+        // type: s1 Highway
+        const uint32_t lanes = as<Highway>(call.reg(s1))->lanes;
         call.leave(v1, lanes);
         call.move(a0, s0);
         bozo::div(ctx->hi, ctx->lo, call.reg(v0), lanes);
@@ -460,7 +470,8 @@ TMB_ROUTINE(0x13aa48, "handleEndOfHighway__13HighwayDriver", calls, none)
             bozo_break(call.ram, ctx, call.rt, 0x7u); // the original's division-by-zero trap
         }
     }
-    const uint32_t highway = call.read<uint32_t>(call.reg(s0) + 0x14);
+    // type: s0 HighwayDriver
+    const uint32_t highway = as<HighwayDriver>(call.reg(s0))->highway;
     call.leave(v0, highway);
     call.close64(0x30, {{ra, 0x20}, {s1, 0x10}, {s0, 0}});
     call.leave(a1, highway + (static_cast<uint32_t>(ctx->hi) << 4));
@@ -498,21 +509,22 @@ TMB_ROUTINE(0x13a7a8, "updateCurrentWaypointInLane__13HighwayDriver", calls, non
         call.open64(0x20, {{s0, 0}, {ra, 0x10}});
         call.move(s0, a0);
         const uint32_t driver = call.reg(s0);
-        const uint32_t occupied = call.read<uint32_t>(driver + 0x18);
-        const uint32_t cs = call.read<uint32_t>(driver);
+        const uint32_t occupied = as<HighwayDriver>(driver)->waypoint;
+        const uint32_t cs = as<HighwayDriver>(driver)->cs;
         call.leave(v1, occupied);
         call.leave(v0, cs);
-        f[0] = call.read<uint32_t>(occupied + 4);
-        f[2] = call.read<uint32_t>(cs + 0x14);
-        f[4] = call.read<uint32_t>(cs + 0x10);
-        f[1] = call.read<uint32_t>(occupied);
+        f[0] = as<Waypoint>(occupied)->y;
+        f[2] = as<HierCsPool>(cs)->positionY;
+        f[4] = as<HierCsPool>(cs)->positionX;
+        f[1] = as<Waypoint>(occupied)->x;
         f[7] = bozo::fsub(ctx, f[0], f[2]);
-        const uint32_t next = call.read<uint32_t>(driver + 0x1c);
+        const uint32_t next = as<HighwayDriver>(driver)->targetWaypoint;
+        // type: next Waypoint
         call.leave(a1, next);
         f[6] = bozo::fsub(ctx, f[1], f[4]);
-        f[0] = call.read<uint32_t>(next + 4);
+        f[0] = as<Waypoint>(next)->y;
         f[3] = bozo::fmul(ctx, f[7], f[7]);
-        f[5] = call.read<uint32_t>(next);
+        f[5] = as<Waypoint>(next)->x;
         f[1] = bozo::fmul(ctx, f[6], f[6]);
         f[7] = bozo::fsub(ctx, f[0], f[2]);
         f[6] = bozo::fsub(ctx, f[5], f[4]);
@@ -531,14 +543,14 @@ TMB_ROUTINE(0x13a7a8, "updateCurrentWaypointInLane__13HighwayDriver", calls, non
     case kChanged:
     {
         const uint32_t driver = call.reg(s0);
-        const uint32_t highway = call.read<uint32_t>(driver + 0x14);
+        const uint32_t highway = as<HighwayDriver>(driver)->highway;
         call.leave(a0, highway);
-        const uint32_t occupied = call.read<uint32_t>(driver + 0x18);
-        const uint32_t rowStep = call.read<uint32_t>(highway + 0x2440) << 4;
+        const uint32_t occupied = as<HighwayDriver>(driver)->waypoint;
+        const uint32_t rowStep = as<Highway>(highway)->lanes << 4;
         call.leave(v0, rowStep);
         call.leave(v1, occupied + rowStep);
         call.leave(a1, occupied + rowStep);
-        call.write<uint32_t>(driver + 0x1c, occupied + rowStep);
+        as<HighwayDriver>(driver)->targetWaypoint = occupied + rowStep;
         if (call.callGuest(8, kIsValid, kValidated))
             return;
     }
@@ -1057,11 +1069,12 @@ gas:
     as<Vehicle>(call.reg(s2) - 0x584)->driftButton = call.reg(v0);
     goto steer;
 following:
+    // type: v0 Vehicle
     call.move(a0, s1);
     call.leave(at, 0x45c80000); // 6400.0f
     f[2] = call.reg(at);
     call.leave64(a1, call.reg64(sp) | 0x8ull);
-    f[0] = call.read<uint32_t>(call.reg(v0) + 0x2c4);
+    f[0] = as<Vehicle>(call.reg(v0))->speed;
     f[1] = call.read<uint32_t>(0x4f80e8); // 2025.0f
     f[0] = bozo::fmul(ctx, f[0], f[0]);
     f[0] = bozo::fmul(ctx, f[0], f[2]);
@@ -1082,7 +1095,8 @@ closestFollowing:
         call.leave(v0, 7);
         goto setState;
     }
-    f[1] = call.read<uint32_t>(call.reg(v0) + 0x2c4);
+    // type: v0 Vehicle
+    f[1] = as<Vehicle>(call.reg(v0))->speed;
     call.leave(at, 0x3fc00000); // 1.5f
     f[2] = call.reg(at);
     call.leave(v0, as<HighwayDriver>(call.reg(s1))->vehicle);
@@ -1165,13 +1179,14 @@ setState:
 steer:
     call.leave(v0, as<HighwayDriver>(call.reg(s1))->targetWaypoint);
 steerAt:
+    // type: v0 Waypoint
     call.leave(v1, as<HighwayDriver>(call.reg(s1))->cs);
-    f[1] = call.read<uint32_t>(call.reg(v0) + 4);
+    f[1] = as<Waypoint>(call.reg(v0))->y;
     // type: v1 HierCsPool
     f[0] = as<HierCsPool>(call.reg(v1))->positionY;
     f[3] = 0;
     f[1] = bozo::fsub(ctx, f[1], f[0]);
-    f[2] = call.read<uint32_t>(call.reg(v0));
+    f[2] = as<Waypoint>(call.reg(v0))->x;
     // type: v1 HierCsPool
     f[0] = as<HierCsPool>(call.reg(v1))->positionX;
     f[13] = call.read<uint32_t>(0x4f80f0); // 0.01f
@@ -1522,15 +1537,18 @@ scan:
         goto nobody;
 waypoint:
     call.leave(s1, call.read<uint32_t>(call.reg(s3) + 0xc));
+    // type: s1 Vehicle
     if (call.reg64(s1) == 0)
     {
         call.leave(s2, call.reg(s2) - 0x1);
         goto nextWaypoint;
     }
-    call.leave(v0, call.read<uint32_t>(call.reg(s1) + 0x200c));
+    call.leave(v0, as<Vehicle>(call.reg(s1))->highwayDriver);
 car:
+    // type: v0 HighwayDriver
+    // type: s1 Vehicle
     call.leave(s0, as<HighwayDriver>(call.reg(s5))->highway);
-    call.leave(a1, call.read<uint32_t>(call.reg(v0) + 0x1c));
+    call.leave(a1, as<HighwayDriver>(call.reg(v0))->targetWaypoint);
     call.move(a0, s0);
     if (call.callGuest(8, kGetWaypointIndex, kTargetIndexed)) return;
 targetIndexed:
@@ -1549,10 +1567,11 @@ targetLane:
         call.leave(v0, 1);
         goto done;
     }
-    call.leave(s1, call.read<uint32_t>(call.reg(s1) + 0x2014));
+    call.leave(s1, as<Vehicle>(call.reg(s1))->nextAtPoint);
+    // type: s1 Vehicle
     if (call.reg64(s1) != 0)
     {
-        call.leave(v0, call.read<uint32_t>(call.reg(s1) + 0x200c));
+        call.leave(v0, as<Vehicle>(call.reg(s1))->highwayDriver);
         if (call.checkpoint(32, kCar)) return;
         goto car;
     }
@@ -1749,6 +1768,7 @@ TMB_ROUTINE(0x13a678, "getClosestVehicleInLane__13HighwayDriverRf", calls, none)
     call.leave(t0, 0);
     call.leave(a2, as<HighwayDriver>(call.reg(a0))->cs);
     call.leave(v1, as<Waypoint>(call.reg(v0))->occupants);
+    // type: v1 Vehicle
     // type: a2 HierCsPool
     f[7] = as<HierCsPool>(call.reg(a2))->m10;
     f[5] = call.read<uint32_t>(0x4f8128); // 999999.0f
@@ -1757,18 +1777,21 @@ TMB_ROUTINE(0x13a678, "getClosestVehicleInLane__13HighwayDriverRf", calls, none)
     if (call.reg64(v1) == 0)
         goto noCurrent;
     call.leave(a3, as<HighwayDriver>(call.reg(a0))->targetWaypoint);
-    call.leave(v0, call.read<uint32_t>(call.reg(v1) + 0x200c));
+    call.leave(v0, as<Vehicle>(call.reg(v1))->highwayDriver);
 currentCar:
+    // type: v1 Vehicle
     if (call.reg64(v0) == call.reg64(a0))
     {
-        call.leave(v1, call.read<uint32_t>(call.reg(v1) + 0x2014));
+        call.leave(v1, as<Vehicle>(call.reg(v1))->nextAtPoint);
+        // type: v1 Vehicle
         goto nextCurrent;
     }
-    call.leave(v0, call.read<uint32_t>(call.reg(v1) + 0x2018));
+    call.leave(v0, as<Vehicle>(call.reg(v1))->cs);
+    // type: v0 HierCsPool
     f[2] = as<HierCsPool>(call.reg(a2))->positionX;
-    f[0] = call.read<uint32_t>(call.reg(v0) + 0x10);
+    f[0] = as<HierCsPool>(call.reg(v0))->positionX;
     f[1] = as<HierCsPool>(call.reg(a2))->positionY;
-    f[3] = call.read<uint32_t>(call.reg(v0) + 0x14);
+    f[3] = as<HierCsPool>(call.reg(v0))->positionY;
     f[4] = bozo::fsub(ctx, f[0], f[2]);
     f[2] = 0;
     f[3] = bozo::fsub(ctx, f[3], f[1]);
@@ -1778,7 +1801,8 @@ currentCar:
     bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[2]));
     if (bozo::fcond(ctx))
     {
-        call.leave(v1, call.read<uint32_t>(call.reg(v1) + 0x2014));
+        call.leave(v1, as<Vehicle>(call.reg(v1))->nextAtPoint);
+        // type: v1 Vehicle
         goto nextCurrent;
     }
     f[1] = bozo::fmul(ctx, f[4], f[4]);
@@ -1787,25 +1811,30 @@ currentCar:
     bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[5]));
     if (!bozo::fcond(ctx))
     {
-        call.leave(v1, call.read<uint32_t>(call.reg(v1) + 0x2014));
+        call.leave(v1, as<Vehicle>(call.reg(v1))->nextAtPoint);
+        // type: v1 Vehicle
         goto nextCurrent;
     }
     f[5] = f[0];
     call.move(t0, v1);
-    call.leave(v1, call.read<uint32_t>(call.reg(v1) + 0x2014));
+    call.leave(v1, as<Vehicle>(call.reg(v1))->nextAtPoint);
 nextCurrent:
+    // type: v1 Vehicle
     if (call.reg64(v1) != 0)
     {
-        call.leave(v0, call.read<uint32_t>(call.reg(v1) + 0x200c));
+        call.leave(v0, as<Vehicle>(call.reg(v1))->highwayDriver);
         if (call.checkpoint(32, kCurrentCar)) return;
         goto currentCar;
     }
-    call.leave(v1, call.read<uint32_t>(call.reg(a3) + 0xc));
+    // type: a3 Waypoint
+    call.leave(v1, as<Waypoint>(call.reg(a3))->occupants);
     goto targetCars;
 noCurrent:
     call.leave(a3, as<HighwayDriver>(call.reg(a0))->targetWaypoint);
-    call.leave(v1, call.read<uint32_t>(call.reg(a3) + 0xc));
+    // type: a3 Waypoint
+    call.leave(v1, as<Waypoint>(call.reg(a3))->occupants);
 targetCars:
+    // type: v1 Vehicle
     if (call.reg64(v1) == 0)
     {
         call.write<uint32_t>(call.reg(a1), f[5]);
@@ -1816,10 +1845,12 @@ targetCars:
     // type: a2 HierCsPool
     f[8] = as<HierCsPool>(call.reg(a2))->positionX;
     f[10] = 0;
-    call.leave(v0, call.read<uint32_t>(call.reg(v1) + 0x2018));
+    call.leave(v0, as<Vehicle>(call.reg(v1))->cs);
 targetCar:
-    f[0] = call.read<uint32_t>(call.reg(v0) + 0x14);
-    f[1] = call.read<uint32_t>(call.reg(v0) + 0x10);
+    // type: v0 HierCsPool
+    // type: v1 Vehicle
+    f[0] = as<HierCsPool>(call.reg(v0))->positionY;
+    f[1] = as<HierCsPool>(call.reg(v0))->positionX;
     f[3] = bozo::fsub(ctx, f[0], f[9]);
     f[4] = bozo::fsub(ctx, f[1], f[8]);
     f[2] = bozo::fmul(ctx, f[3], f[6]);
@@ -1828,7 +1859,8 @@ targetCar:
     bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[10]));
     if (bozo::fcond(ctx))
     {
-        call.leave(v1, call.read<uint32_t>(call.reg(v1) + 0x2014));
+        call.leave(v1, as<Vehicle>(call.reg(v1))->nextAtPoint);
+        // type: v1 Vehicle
         goto nextTarget;
     }
     f[1] = bozo::fmul(ctx, f[4], f[4]);
@@ -1837,16 +1869,18 @@ targetCar:
     bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[5]));
     if (!bozo::fcond(ctx))
     {
-        call.leave(v1, call.read<uint32_t>(call.reg(v1) + 0x2014));
+        call.leave(v1, as<Vehicle>(call.reg(v1))->nextAtPoint);
+        // type: v1 Vehicle
         goto nextTarget;
     }
     f[5] = f[0];
     call.move(t0, v1);
-    call.leave(v1, call.read<uint32_t>(call.reg(v1) + 0x2014));
+    call.leave(v1, as<Vehicle>(call.reg(v1))->nextAtPoint);
 nextTarget:
+    // type: v1 Vehicle
     if (call.reg64(v1) != 0)
     {
-        call.leave(v0, call.read<uint32_t>(call.reg(v1) + 0x2018));
+        call.leave(v0, as<Vehicle>(call.reg(v1))->cs);
         if (call.checkpoint(32, kTargetCar)) return;
         goto targetCar;
     }

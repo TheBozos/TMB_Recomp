@@ -26,6 +26,8 @@ using tmb::decomp::sdata;
 namespace sym = tmb::decomp::symbols;
 namespace ps2 = tmb::decomp::ps2;
 using tmb::decomp::Call;
+using tmb::decomp::fieldAt;
+using tmb::decomp::element;
 using namespace tmb::decomp::frames;
 using tmb::decomp::records::FVector;
 
@@ -33,7 +35,7 @@ using tmb::decomp::records::FVector;
 TMB_ROUTINE(0x144098, "JunkyardAddToSkyList__FP9_hierhead", leaf, v0)
 {
     const uint64_t arg64_0 = call.arg64(0);
-    const int32_t value = call.read<int32_t>(call.arg(0));
+    const int32_t value = std::bit_cast<int32_t>(as<hierhead>(call.arg(0))->word);
     if (static_cast<int32_t>((value & 0x3fu)) != 1)
     {
         const int32_t numSkyObjects = sdata->NumSkyObjects;
@@ -91,7 +93,7 @@ TMB_ROUTINE(0x1446a8, "JunkyardTunnelDoorTrigger__Fi", leaf, v0)
 {
     if (call.arg64(0) == 0)
     {
-        call.write<int16_t>(sym::tunnelDoor + 0x1eu, 1);
+        element<&GameData::tunnelDoor>(sym::tunnelDoor + 0x1c).closeRequest = std::bit_cast<uint16_t>(static_cast<int16_t>(1));
         call.ret(1u);
 
         // The registers the original leaves.
@@ -99,7 +101,7 @@ TMB_ROUTINE(0x1446a8, "JunkyardTunnelDoorTrigger__Fi", leaf, v0)
     }
     else
     {
-        call.write<int16_t>(sym::tunnelDoor + 0x1cu, 1);
+        element<&GameData::tunnelDoor>(sym::tunnelDoor + 0x1c).openRequest = std::bit_cast<uint16_t>(static_cast<int16_t>(1));
         call.ret(1u);
 
         // The registers the original leaves.
@@ -178,20 +180,21 @@ TMB_ROUTINE(0x1440e8, "JunkyardInitBefore__Fv", calls, none)
     call.leave(v1, sym::tunnelDoor);
     call.leave(v0, 0x1a8000);
     const uint32_t state = sdata->game + 0x1a8000;
+    // type: state TheGame 0x1a8000
     call.leave(a3, state);
     sdata->NumSkyObjects = std::bit_cast<int32_t>(static_cast<uint32_t>(0));
-    call.write<uint32_t>(sym::tunnelDoor + 0x18, 0);
+    element<&GameData::tunnelDoor>(sym::tunnelDoor + 0x18).state = 0;
     f[12] = call.read<uint32_t>(kUnlockAt);
     f[13] = call.read<uint32_t>(kUnlockAt + 4);
     call.leave(a0, sym::s_junkCarUnlock);
     f[14] = call.read<uint32_t>(kUnlockAt + 8);
     call.leave64(a1, 0);
-    call.write<uint16_t>(sym::tunnelDoor + 0x1e, 0);
+    element<&GameData::tunnelDoor>(sym::tunnelDoor + 0x1c).closeRequest = 0;
     call.leave64(a2, 0);
-    call.write<uint32_t>(state + 0x2944, 0);
-    call.write<uint16_t>(sym::tunnelDoor + 0x1c, 0);
-    call.write<uint32_t>(state + 0x2948, 0);
-    call.write<uint32_t>(state + 0x2940, 0);
+    fieldAt<&TheGame::pizzaHatFrame>(state + 0x2944) = 0;
+    element<&GameData::tunnelDoor>(sym::tunnelDoor + 0x1c).openRequest = 0;
+    fieldAt<&TheGame::pizzaManRecord>(state + 0x2948) = 0;
+    fieldAt<&TheGame::pizzaHatActive>(state + 0x2940) = 0;
     call.jumpGuest(kCarUnlockInit);
 }
 
@@ -218,7 +221,7 @@ TMB_ROUTINE(0x144f30, "junkyardAddPointsAfterJetCrash__Fv", calls, none)
         call.leave(a1, sdata->game);
         const uint32_t record = call.reg(a1) + 0x15ba50;
         call.leave(v0, record);
-        const int32_t count = call.read<int32_t>(record + 0x71a0);
+        const int32_t count = std::bit_cast<int32_t>(fieldAt<&TheGame::attractGroupCount>(record + 0x71a0));
         call.leave(a2, static_cast<uint32_t>(count));
         call.leave64(v1, 0);
         if (count <= 0)
@@ -246,7 +249,7 @@ TMB_ROUTINE(0x144f30, "junkyardAddPointsAfterJetCrash__Fv", calls, none)
             call.leave(v0, index < 33);
             if (index >= 33)
             {
-                call.write<uint16_t>(call.reg(a0), static_cast<uint16_t>(call.reg(t0)));
+                element<&TheGame::attractGroups>(call.reg(a0) - 0x20).pathPoint[0] = std::bit_cast<int16_t>(static_cast<uint16_t>(static_cast<uint16_t>(call.reg(t0))));
                 call.leave(v0, call.reg(a1) + call.reg(v1));
                 call.write<uint8_t>(call.reg(v0), static_cast<uint8_t>(call.reg(a3)));
             }
@@ -382,22 +385,22 @@ afterCsCreate:
     call.leave(v1, sdata->game);
     call.move(a0, v0);
     call.leave(v1, call.reg(v1) + call.reg(s0));
-    as<TheGame>(call.reg(v1) - 0x1b0000)->junkyardCs = call.reg(v0);
+    fieldAt<&TheGame::junkyardCs>(call.reg(v1) + 0x2a3c) = call.reg(v0);
     if (call.callGuest(8, kHierCsAddToCsList, kAfterHierCsAddToCsList)) return;
 afterHierCsAddToCsList:
     call.leave(v0, sdata->game);
     f[12] = call.read<uint32_t>(0x4f82a0); // 53.2f
     call.leave(v0, call.reg(v0) + call.reg(s0));
     f[13] = call.read<uint32_t>(0x4f82a4); // 888.3f
-    call.leave(a0, as<TheGame>(call.reg(v0) - 0x1b0000)->junkyardCs);
+    call.leave(a0, fieldAt<&TheGame::junkyardCs>(call.reg(v0) + 0x2a3c));
     call.leave(at, 0x42800000); // 64.0f
     f[14] = call.reg(at);
     as<HierCsPool>(call.reg(a0))->epNode = call.reg(s1);
-    call.leave(v1, as<TheGame>(call.reg(v0) - 0x1b0000)->junkyardCs);
+    call.leave(v1, fieldAt<&TheGame::junkyardCs>(call.reg(v0) + 0x2a3c));
     as<HierCsPool>(call.reg(v1))->drawMe = call.reg(s2);
     call.leave(v0, sdata->game);
     call.leave(v0, call.reg(v0) + call.reg(s0));
-    call.leave(a0, as<TheGame>(call.reg(v0) - 0x1b0000)->junkyardCs);
+    call.leave(a0, fieldAt<&TheGame::junkyardCs>(call.reg(v0) + 0x2a3c));
     call.leave(a0, call.reg(a0) + 0x10);
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector1)) return;
 afterMathfSetFVector1:
@@ -405,14 +408,14 @@ afterMathfSetFVector1:
     f[12] = call.read<uint32_t>(0x4f82a8); // -0.785398f
     call.leave(v0, call.reg(v0) + call.reg(s0));
     f[13] = 0;
-    call.leave(a0, as<TheGame>(call.reg(v0) - 0x1b0000)->junkyardCs);
+    call.leave(a0, fieldAt<&TheGame::junkyardCs>(call.reg(v0) + 0x2a3c));
     f[14] = call.read<uint32_t>(0x4f82ac); // 3.14159f
     call.leave(a0, call.reg(a0) + 0x60);
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector2)) return;
 afterMathfSetFVector2:
     call.leave(v0, sdata->game);
     call.leave(v0, call.reg(v0) + call.reg(s0));
-    call.leave(a0, as<TheGame>(call.reg(v0) - 0x1b0000)->junkyardCs);
+    call.leave(a0, fieldAt<&TheGame::junkyardCs>(call.reg(v0) + 0x2a3c));
     call.leave(a1, call.reg(a0) + 0x60);
     call.leave(a0, call.reg(a0) + 0x20);
     finish();
@@ -421,7 +424,7 @@ afterMathfSetFVector2:
 keepNode:
     call.leave(v1, 0x1b0000);
     call.leave(v0, call.reg(v0) + call.reg(v1));
-    as<TheGame>(call.reg(v0) - 0x1b0000)->junkyardNode2 = call.reg(s1);
+    fieldAt<&TheGame::junkyardNode2>(call.reg(v0) + 0x2a40) = call.reg(s1);
     goto ignored;
 skyNode:
     call.move(a0, s1);
@@ -543,10 +546,10 @@ interpolate:
     call.leave(a3, 0x240000);
     call.leave(t0, 0x240000);
     call.leave(t1, 0x240000);
-    f[10] = as<GameData>(call.reg(t6) - 0x7eb4)->fogRedTable[1];
-    f[9] = as<GameData>(call.reg(t7) - 0x7f54)->fogGreenTable[1];
+    f[10] = element<&GameData::fogRedTable>(call.reg(t6));
+    f[9] = element<&GameData::fogGreenTable>(call.reg(t7));
     call.leave(a2, call.reg(v1) + call.reg(a2));
-    f[8] = as<GameData>(call.reg(s0) - 0x7ff4)->fogBlueTable[1];
+    f[8] = element<&GameData::fogBlueTable>(call.reg(s0));
     call.leave(a1, call.reg(v1) + call.reg(a1));
     call.leave(a3, call.reg(a3) - 0x3a90);
     // fogBurnSky0;
@@ -554,8 +557,8 @@ interpolate:
     // fogBurnSky1;
     call.leave(t1, call.reg(t1) - 0x3950);
     // fogBurnSky2;
-    f[23] = as<GameData>(call.reg(a2) - 0x7eb0)->fogRedTable[0];
-    f[24] = as<GameData>(call.reg(a1) - 0x7f50)->fogGreenTable[0];
+    f[23] = element<&GameData::fogRedTable>(call.reg(a2));
+    f[24] = element<&GameData::fogGreenTable>(call.reg(a1));
     call.leave(t6, call.reg(v0) + call.reg(a3));
     call.leave(t7, call.reg(v0) + call.reg(t0));
     call.leave(s0, call.reg(v0) + call.reg(t1));
@@ -569,16 +572,16 @@ interpolate:
     call.leave(a2, 0x240000);
     call.leave(a1, 0x240000);
     call.leave(t5, 0x240000);
-    f[21] = as<GameData>(call.reg(a0) - 0x7ff0)->fogBlueTable[0];
+    f[21] = element<&GameData::fogBlueTable>(call.reg(a0));
     call.leave(t2, call.reg(t2) - 0x38b0);
     // fogBurnSky3;
-    f[11] = as<GameData>(call.reg(a3) - 0x7870)->fogBurnSky0[0];
+    f[11] = element<&GameData::fogBurnSky0>(call.reg(a3));
     call.leave(t3, call.reg(t3) - 0x3810);
     // fogBurnSky4;
-    f[16] = as<GameData>(call.reg(t0) - 0x7910)->fogBurnSky1[0];
+    f[16] = element<&GameData::fogBurnSky1>(call.reg(t0));
     call.leave(t4, call.reg(t4) - 0x3770);
     // fogBurnSky5;
-    f[17] = as<GameData>(call.reg(t1) - 0x79b0)->fogBurnSky2[0];
+    f[17] = element<&GameData::fogBurnSky2>(call.reg(t1));
     call.leave(a2, call.reg(a2) - 0x3630);
     // minFogRangeTable;
     call.leave(a1, call.reg(a1) - 0x3590);
@@ -603,39 +606,39 @@ interpolate:
     call.leave(t4, call.reg(v1) + call.reg(t4));
     call.leave(t5, call.reg(v1) + call.reg(t5));
     f[0] = bozo::fmul(ctx, f[1], f[0]);
-    f[27] = as<GameData>(call.reg(a2) - 0x7cd0)->minFogRangeTable[0];
+    f[27] = element<&GameData::minFogRangeTable>(call.reg(a2));
     call.leave(v0, call.reg(v0) + call.reg(a0));
-    f[26] = as<GameData>(call.reg(a1) - 0x7d70)->maxFogRangeTable[0];
+    f[26] = element<&GameData::maxFogRangeTable>(call.reg(a1));
     call.leave(v1, call.reg(v1) + call.reg(a0));
-    f[18] = as<GameData>(call.reg(t2) - 0x7a50)->fogBurnSky3[0];
+    f[18] = element<&GameData::fogBurnSky3>(call.reg(t2));
     f[10] = bozo::fsub(ctx, f[10], f[23]);
-    f[19] = as<GameData>(call.reg(t3) - 0x7af0)->fogBurnSky4[0];
+    f[19] = element<&GameData::fogBurnSky4>(call.reg(t3));
     f[9] = bozo::fsub(ctx, f[9], f[24]);
-    f[20] = as<GameData>(call.reg(t4) - 0x7b90)->fogBurnSky5[0];
+    f[20] = element<&GameData::fogBurnSky5>(call.reg(t4));
     f[8] = bozo::fsub(ctx, f[8], f[21]);
-    f[25] = as<GameData>(call.reg(t5) - 0x7e10)->minRangeValTable[0];
+    f[25] = element<&GameData::minRangeValTable>(call.reg(t5));
     f[10] = bozo::fmul(ctx, f[0], f[10]);
-    f[7] = as<GameData>(call.reg(t6) - 0x7874)->fogBurnSky0[1];
+    f[7] = element<&GameData::fogBurnSky0>(call.reg(t6));
     f[9] = bozo::fmul(ctx, f[0], f[9]);
-    f[3] = as<GameData>(call.reg(t7) - 0x7914)->fogBurnSky1[1];
+    f[3] = element<&GameData::fogBurnSky1>(call.reg(t7));
     f[8] = bozo::fmul(ctx, f[0], f[8]);
-    f[4] = as<GameData>(call.reg(s0) - 0x79b4)->fogBurnSky2[1];
+    f[4] = element<&GameData::fogBurnSky2>(call.reg(s0));
     f[7] = bozo::fsub(ctx, f[7], f[11]);
-    f[5] = as<GameData>(call.reg(s1) - 0x7a54)->fogBurnSky3[1];
+    f[5] = element<&GameData::fogBurnSky3>(call.reg(s1));
     f[3] = bozo::fsub(ctx, f[3], f[16]);
-    f[6] = as<GameData>(call.reg(s2) - 0x7af4)->fogBurnSky4[1];
+    f[6] = element<&GameData::fogBurnSky4>(call.reg(s2));
     f[4] = bozo::fsub(ctx, f[4], f[17]);
-    f[2] = as<GameData>(call.reg(s3) - 0x7b94)->fogBurnSky5[1];
+    f[2] = element<&GameData::fogBurnSky5>(call.reg(s3));
     f[5] = bozo::fsub(ctx, f[5], f[18]);
-    f[12] = as<GameData>(call.reg(a3) - 0x7cd4)->minFogRangeTable[1];
+    f[12] = element<&GameData::minFogRangeTable>(call.reg(a3));
     f[6] = bozo::fsub(ctx, f[6], f[19]);
-    f[13] = as<GameData>(call.reg(t0) - 0x7d74)->maxFogRangeTable[1];
+    f[13] = element<&GameData::maxFogRangeTable>(call.reg(t0));
     f[2] = bozo::fsub(ctx, f[2], f[20]);
-    f[14] = as<GameData>(call.reg(t1) - 0x7e14)->minRangeValTable[1];
+    f[14] = element<&GameData::minRangeValTable>(call.reg(t1));
     f[12] = bozo::fsub(ctx, f[12], f[27]);
-    f[1] = as<GameData>(call.reg(v0) - 0x7c34)->rainfallTable[1];
+    f[1] = element<&GameData::rainfallTable>(call.reg(v0));
     f[13] = bozo::fsub(ctx, f[13], f[26]);
-    f[22] = as<GameData>(call.reg(v1) - 0x7c30)->rainfallTable[0];
+    f[22] = element<&GameData::rainfallTable>(call.reg(v1));
     f[14] = bozo::fsub(ctx, f[14], f[25]);
     f[7] = bozo::fmul(ctx, f[0], f[7]);
     call.leave(at, 0x45610000); // 3600.0f
@@ -687,7 +690,7 @@ afterParticleRainSetPrecipitation:
         goto noSkyObjects;
     call.leave(a3, 0x240000);
 skyObject:
-    call.leave(a0, as<GameData>(call.reg(a2) - 0x80c0)->skyObjects[0]);
+    call.leave(a0, element<&GameData::skyObjects>(call.reg(a2)));
     call.leave(a1, call.reg(a1) - 0x1);
     call.leave(a2, call.reg(a2) + 4);
     call.leave64(v0, as<hierobject>(call.reg(a0))->word);
@@ -716,7 +719,7 @@ afterUpdateRainSound:
     call.leave(v1, 0x1b0000);
     call.leave(a0, 1);
     call.leave(v0, call.reg(v0) + call.reg(v1));
-    as<TheGame>(call.reg(v0) - 0x1b0000)->vehicleLightsOn = call.reg(a0);
+    fieldAt<&TheGame::vehicleLightsOn>(call.reg(v0) + 0x4160) = call.reg(a0);
 done:
     call.leave64(ra, as<JunkyardAnimateRainfallFrame>(call.sp())->savedRa);
     call.leave64(s3, as<JunkyardAnimateRainfallFrame>(call.sp())->savedS3);
@@ -1017,14 +1020,14 @@ TMB_ROUTINE(0x144800, "JunkyardPizzaBoyUpdate__Fv", calls, none)
     as<JunkyardPizzaBoyUpdateFrame>(call.sp())->savedF22 = f[22];
     as<JunkyardPizzaBoyUpdateFrame>(call.sp())->savedF21 = f[21];
     as<JunkyardPizzaBoyUpdateFrame>(call.sp())->savedF20 = f[20];
-    call.leave(v0, as<TheGame>(call.reg(a0) - 0x1a8000)->pizzaHatActive);
-    call.leave(s3, as<TheGame>(call.reg(a0) - 0x1a8000)->pizzaManRecord);
+    call.leave(v0, fieldAt<&TheGame::pizzaHatActive>(call.reg(a0) + 0x2940));
+    call.leave(s3, fieldAt<&TheGame::pizzaManRecord>(call.reg(a0) + 0x2948));
     if (call.reg64(v0) == 0)
         goto doneIdle;
-    call.leave(v0, as<TheGame>(call.reg(a0) - 0x1a8000)->pizzaHatFrame);
+    call.leave(v0, fieldAt<&TheGame::pizzaHatFrame>(call.reg(a0) + 0x2944));
     call.leave(v1, 0x177);
     call.leave(v0, call.reg(v0) + 1);
-    as<TheGame>(call.reg(a0) - 0x1a8000)->pizzaHatFrame = call.reg(v0);
+    fieldAt<&TheGame::pizzaHatFrame>(call.reg(a0) + 0x2944) = call.reg(v0);
     if (call.reg64(v0) != call.reg64(v1))
         goto checkFrame;
      if (call.callGuest(8, kPlayPizzaManHatSound, kAfterPlayPizzaManHatSound)) return;
@@ -1033,7 +1036,7 @@ afterPlayPizzaManHatSound:
 checkFrame:
     call.leave(v0, call.reg(a1) + call.reg(s2));
     // type: v0 TheGame 0x1a8000
-    call.leave(a0, as<TheGame>(call.reg(v0) - 0x1a8000)->pizzaHatFrame);
+    call.leave(a0, fieldAt<&TheGame::pizzaHatFrame>(call.reg(v0) + 0x2944));
     call.leave(v1, static_cast<int64_t>(call.reg64(a0)) < 240);
     call.leave(v0, 0xf0);
     if (call.reg64(v1) == 0)
@@ -1066,7 +1069,7 @@ afterMathfRand2:
 afterMathfRand3:
     f[1] = call.reg(v0);
     f[1] = bozo::ps2f::fromInt(f[1]);
-    f[0] = as<GameData>(call.reg(s0) - 0x8090)->pos_810[1];
+    f[0] = element<&GameData::pos_810>(call.reg(s0) + 0x4);
     call.leave(a0, 0xffffff9c);
     call.leave(a1, 0x64);
     f[0] = bozo::fadd(ctx, f[0], f[1]);
@@ -1075,7 +1078,7 @@ afterMathfRand3:
 afterMathfRand4:
     f[1] = call.reg(v0);
     f[1] = bozo::ps2f::fromInt(f[1]);
-    f[0] = as<GameData>(call.reg(s0) - 0x8090)->pos_810[2];
+    f[0] = element<&GameData::pos_810>(call.reg(s0) + 0x8);
     call.leave(at, 0x40a00000); // 5.0f
     f[12] = call.reg(at);
     call.leave(at, 0x41400000); // 12.0f
@@ -1125,7 +1128,7 @@ afterMathfRand6:
 afterMathfRand7:
     f[1] = call.reg(v0);
     f[1] = bozo::ps2f::fromInt(f[1]);
-    f[0] = as<GameData>(call.reg(s0) - 0x80a0)->pizzaBoxPos_811[1];
+    f[0] = element<&GameData::pizzaBoxPos_811>(call.reg(s0) + 0x4);
     call.leave(a0, 0xffffffce);
     call.leave(a1, 0x32);
     f[0] = bozo::fadd(ctx, f[0], f[1]);
@@ -1134,7 +1137,7 @@ afterMathfRand7:
 afterMathfRand8:
     f[1] = call.reg(v0);
     f[1] = bozo::ps2f::fromInt(f[1]);
-    f[0] = as<GameData>(call.reg(s0) - 0x80a0)->pizzaBoxPos_811[2];
+    f[0] = element<&GameData::pizzaBoxPos_811>(call.reg(s0) + 0x8);
     call.leave(at, 0x40a00000); // 5.0f
     f[12] = call.reg(at);
     call.leave(at, 0x41400000); // 12.0f
@@ -1406,8 +1409,8 @@ afterCheckCarsInPizzaHat:
     call.leave(v0, sdata->game);
     call.leave(v0, call.reg(v0) + call.reg(s2));
     // type: v0 TheGame 0x1a8000
-    as<TheGame>(call.reg(v0) - 0x1a8000)->pizzaHatFrame = 0;
-    as<TheGame>(call.reg(v0) - 0x1a8000)->pizzaHatActive = 0;
+    fieldAt<&TheGame::pizzaHatFrame>(call.reg(v0) + 0x2944) = 0;
+    fieldAt<&TheGame::pizzaHatActive>(call.reg(v0) + 0x2940) = 0;
 doneIdle:
     call.leave64(ra, as<JunkyardPizzaBoyUpdateFrame>(call.sp())->savedRa);
 done:
@@ -1472,7 +1475,7 @@ TMB_ROUTINE(0x144db0, "CheckCarsInPizzaHat__Fv", calls, none)
     call.leave(v1, call.reg(a3) + call.reg(v1));
     // type: v1 TheGame 0x1b0000
     f[20] = call.read<uint32_t>(0x4f82c4); // 7569.0f
-    call.leave(v0, as<TheGame>(call.reg(v1) - 0x1b0000)->playerCount);
+    call.leave(v0, fieldAt<&TheGame::playerCount>(call.reg(v1) + 0x3db8));
     call.leave(s1, 0);
     if (static_cast<int64_t>(call.reg64(v0)) <= 0)
         goto aiCars;
@@ -1481,10 +1484,11 @@ TMB_ROUTINE(0x144db0, "CheckCarsInPizzaHat__Fv", calls, none)
 player:
     call.leave(v1, call.reg(s1) << 2);
     call.leave(v0, call.reg(a3) + call.reg(s3));
+    // type: v0 TheGame 0x1b0000
     call.move(a0, s2);
     call.leave(v0, call.reg(v0) + call.reg(v1));
     call.move(a1, sp);
-    call.leave(s0, call.read<uint32_t>(call.reg(v0) + 0x28b0));
+    call.leave(s0, element<&TheGame::playerVehicles>(call.reg(v0) + 0x28b0));
     call.leave(a2, call.reg(s0) + 0x1d0);
     if (call.callGuest(8, kMathfSubVector, kAfterMathfSubVector1)) return;
 afterMathfSubVector1:
@@ -1507,7 +1511,7 @@ afterVehicleInitJump1:
     call.leave(s1, call.reg(s1) + 1);
     call.leave(v1, call.reg(a3) + call.reg(s3));
     // type: v1 TheGame 0x1b0000
-    call.leave(v0, as<TheGame>(call.reg(v1) - 0x1b0000)->playerCount);
+    call.leave(v0, fieldAt<&TheGame::playerCount>(call.reg(v1) + 0x3db8));
     call.leave(v0, static_cast<int64_t>(call.reg64(s1)) < static_cast<int64_t>(call.reg64(v0)));
     call.leave(s3, 0x1b0000);
     if (call.reg64(v0) != 0)
@@ -1519,7 +1523,7 @@ aiCars:
     call.leave(v0, 0x1b0000);
     call.leave(v0, call.reg(a3) + call.reg(v0));
     // type: v0 TheGame 0x1b0000
-    call.leave(v1, as<TheGame>(call.reg(v0) - 0x1b0000)->activeAiCount);
+    call.leave(v1, fieldAt<&TheGame::activeAiCount>(call.reg(v0) + 0x3dcc));
     call.leave(s1, 0);
     if (static_cast<int64_t>(call.reg64(v1)) <= 0)
         goto done;
@@ -1528,10 +1532,11 @@ aiCars:
 aiCar:
     call.leave(v1, call.reg(s1) << 2);
     call.leave(v0, call.reg(a3) + call.reg(s3));
+    // type: v0 TheGame 0x1b0000
     call.move(a0, s2);
     call.leave(v0, call.reg(v0) + call.reg(v1));
     call.move(a1, sp);
-    call.leave(s0, call.read<uint32_t>(call.reg(v0) + 0x28c0));
+    call.leave(s0, element<&TheGame::aiVehicles>(call.reg(v0) + 0x28c0));
     call.leave(a2, call.reg(s0) + 0x1d0);
     if (call.callGuest(8, kMathfSubVector, kAfterMathfSubVector2)) return;
 afterMathfSubVector2:
@@ -1555,7 +1560,7 @@ afterVehicleInitJump2:
     call.move(a3, v0);
     call.leave(v1, call.reg(a3) + call.reg(s3));
     // type: v1 TheGame 0x1b0000
-    call.leave(v0, as<TheGame>(call.reg(v1) - 0x1b0000)->activeAiCount);
+    call.leave(v0, fieldAt<&TheGame::activeAiCount>(call.reg(v1) + 0x3dcc));
     call.leave(v0, static_cast<int64_t>(call.reg64(s1)) < static_cast<int64_t>(call.reg64(v0)));
     call.leave(s3, 0x1b0000);
     if (call.reg64(v0) != 0)

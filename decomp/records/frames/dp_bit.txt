@@ -1,3 +1,7 @@
 # dp_bit.cpp's stack frames: offsets from sp once the routine opened its frame
-frame dptoli DptoliFrame 40
+frame dptoli DptoliFrame 40 via sp
 20 uint64_t value the double d, unpacked by __unpack_d into the fp_number at sp
+0 uint32_t numClass the unpacked double's class (fp_number at sp: 2 zero, 4 infinity, under 2 NaN)
+4 uint32_t sign the unpacked sign (nonzero: negative)
+8 int32_t exponent the unpacked exponent (unbiased)
+10 uint64_t fraction the unpacked fraction, 60 bits below its point

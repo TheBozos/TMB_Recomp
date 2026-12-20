@@ -134,6 +134,22 @@ namespace tmb::decomp::frames
         uint32_t savedF20;                       // +0x1c0 (float)
         uint8_t pad12[0xc];
     };
+    // plightSetDirection__FP11_pointlightfff
+    struct PlightSetDirectionFrame
+    {
+        uint8_t pad0[0x40];
+    };
+    // drw_createOverloadLight
+    struct Drw_createOverloadLightFrame
+    {
+        uint8_t pad0[0x30];
+        uint32_t overloadSavedF20;               // +0x30 callee-saved f20 (float) in drw_createOverloadLight's frame (0x50, the helper after this routine)
+        uint8_t pad1[0x4];
+        uint32_t overloadSavedF21;               // +0x38 callee-saved f21 (float) in drw_createOverloadLight's frame (0x50)
+        uint8_t pad2[0x4];
+        uint32_t overloadSavedF22;               // +0x40 callee-saved f22 (float) in drw_createOverloadLight's frame (0x50; inside it, not the caller's)
+        uint8_t pad3[0xc];
+    };
 #pragma pack(pop)
     static_assert(sizeof(PlightInObjectFrame) == 0x130);
     static_assert(offsetof(PlightInObjectFrame, lightLocalX) == 0x0);
@@ -208,4 +224,9 @@ namespace tmb::decomp::frames
     static_assert(offsetof(PlightClosestPtsFrame, savedCount) == 0x1a0);
     static_assert(offsetof(PlightClosestPtsFrame, savedRa) == 0x1b0);
     static_assert(offsetof(PlightClosestPtsFrame, savedF20) == 0x1c0);
+    static_assert(sizeof(PlightSetDirectionFrame) == 0x40);
+    static_assert(sizeof(Drw_createOverloadLightFrame) == 0x50);
+    static_assert(offsetof(Drw_createOverloadLightFrame, overloadSavedF20) == 0x30);
+    static_assert(offsetof(Drw_createOverloadLightFrame, overloadSavedF21) == 0x38);
+    static_assert(offsetof(Drw_createOverloadLightFrame, overloadSavedF22) == 0x40);
 }

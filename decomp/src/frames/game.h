@@ -311,6 +311,13 @@ namespace tmb::decomp::frames
         uint32_t savedF22;                       // +0x90 caller f22 (float)
         uint8_t pad10[0xc];
     };
+    // drx_gameCleanUpCars
+    struct Drx_gameCleanUpCarsFrame
+    {
+        uint8_t pad0[0x60];
+        uint32_t savedF20;                       // +0x60 the caller's f20 (float), saved at the open, back at the close (0.0 the running max of car +0x3f4 meanwhile)
+        uint8_t pad1[0xc];
+    };
 #pragma pack(pop)
     static_assert(sizeof(TheGameGameCheckStartPointDistFromVehiclesFrame) == 0x70);
     static_assert(offsetof(TheGameGameCheckStartPointDistFromVehiclesFrame, savedF20) == 0x60);
@@ -451,4 +458,6 @@ namespace tmb::decomp::frames
     static_assert(offsetof(TheGameGameUpdateAIFlagsFrame, savedF20) == 0x80);
     static_assert(offsetof(TheGameGameUpdateAIFlagsFrame, savedF21) == 0x88);
     static_assert(offsetof(TheGameGameUpdateAIFlagsFrame, savedF22) == 0x90);
+    static_assert(sizeof(Drx_gameCleanUpCarsFrame) == 0x70);
+    static_assert(offsetof(Drx_gameCleanUpCarsFrame, savedF20) == 0x60);
 }

@@ -29,7 +29,8 @@ namespace tmb::decomp::records
         uint32_t crashPointX;                    // +0xe0 (float) the crash point (+0xe0 vector: -846, 320, -60; InitJetAfter), the dive's target
         uint32_t crashPointY;                    // +0xe4 (float) its y
         float crashPointZ;                       // +0xe8 (float) the crash point's z (-60; InitJetAfter): the dive angle's target height (UpdateDeath)
-        uint8_t pad4[0x8];
+        uint8_t pad4[0x4];
+        uint32_t node;                           // +0xf0 the jet's hierarchy node (AddEpNode id 10003; TheGame's jetNode +0x1aa900)
         uint32_t crashSwitch;                    // +0xf4 the hierswitch node set to 1 at the crash (hierSetSwitch(+0xf4, 1), UpdateDeath)
         uint32_t debrisNode;                     // +0xf8 the debris passed to blowDebris at the crash (UpdateDeath)
         uint32_t smokeFx0;                       // +0xfc smoke fx handle (0x36) started by TakeHit; killed and -1 at the crash (UpdateDeath)
@@ -52,6 +53,7 @@ namespace tmb::decomp::records
     static_assert(offsetof(JunkJet, crashPointX) == 0xe0);
     static_assert(offsetof(JunkJet, crashPointY) == 0xe4);
     static_assert(offsetof(JunkJet, crashPointZ) == 0xe8);
+    static_assert(offsetof(JunkJet, node) == 0xf0);
     static_assert(offsetof(JunkJet, crashSwitch) == 0xf4);
     static_assert(offsetof(JunkJet, debrisNode) == 0xf8);
     static_assert(offsetof(JunkJet, smokeFx0) == 0xfc);

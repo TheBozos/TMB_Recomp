@@ -18,3 +18,24 @@ f0 uint64_t savedRa
 44 uint8_t[16] oldStoryMovie1Mask the old file's storyMovie1Mask (its +0x14, read to sp+0x30): ANDed into the new data's
 54 uint8_t[16] oldStoryMovie2Mask the old file's storyMovie2Mask (+0x24): ANDed into the new data's
 64 uint8_t[16] oldStoryMovie3Mask the old file's storyMovie3Mask (+0x34; the merge loop reads 16 bytes, into oldDword40's low word): ANDed into the new data's
+
+frame spGetGameListing__17TwistedMemoryCardP15TmSpMemCardDataRUi TwistedMemoryCardSpGetGameListingFrame d0 via sp anywhere
+4 int32_t headerCount the save file header's second word, the record count (mcRead 8 bytes to sp) (own frame: the tool missed open64(kFrame))
+40 uint64_t savedS0 (own frame: the tool missed open64(kFrame))
+50 uint64_t savedS1 (own frame: the tool missed open64(kFrame))
+60 uint64_t savedS2 (own frame: the tool missed open64(kFrame))
+80 uint64_t savedS4 (own frame: the tool missed open64(kFrame))
+90 uint64_t savedS5 (own frame: the tool missed open64(kFrame))
+a0 uint64_t savedS6 (own frame: the tool missed open64(kFrame))
+c0 uint64_t savedRa (own frame: the tool missed open64(kFrame))
+
+frame coopGetGameListing__17TwistedMemoryCardP17TmCoopMemCardDataRUi TwistedMemoryCardCoopGetGameListingFrame c0 anywhere
+4 int32_t headerCount the save file header's second word, the record count (mcRead 8 bytes to sp) (own frame: the tool missed open64(kFrame))
+
+frame spSaveGame__17TwistedMemoryCardUiP15TmSpMemCardData TwistedMemoryCardSpSaveGameFrame c0 anywhere
+4 int32_t headerCount the save file header's count (8 bytes read to sp), raised to slot + 1 (own frame: the tool missed open64(kFrame))
+40 int32_t directoryStatus doesTwistedDirectoryExist's status (1: the directory exists) (own frame: the tool missed open64(kFrame))
+
+frame coopSaveGame__17TwistedMemoryCardUiP17TmCoopMemCardData TwistedMemoryCardCoopSaveGameFrame b0 anywhere
+4 int32_t headerCount the save file header's count (8 bytes read to sp; 1 for a new file), raised to slot + 1 (own frame: the tool missed open64(kFrame))
+40 int32_t directoryStatus doesTwistedDirectoryExist's status (1: the directory exists) (own frame: the tool missed open64(kFrame))

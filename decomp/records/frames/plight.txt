@@ -74,3 +74,10 @@ frame plightClosestPts__Fi PlightClosestPtsFrame 1d0
 1c0 uint32_t savedF20 (float)
 10 uint32_t[32] lightDistances the 30 lights' squared distances to the eye (floats, -1.0 when off), read by the nearest-light passes (pointer at sp+0x110)
 90 uint32_t[32] lightTaken the 30 lights' taken flags (1 once picked for a slot; pointer at sp+0x114)
+
+frame plightSetDirection__FP11_pointlightfff PlightSetDirectionFrame 40 via sp
+
+frame drw_createOverloadLight Drw_createOverloadLightFrame 50 via sp
+30 uint32_t overloadSavedF20 callee-saved f20 (float) in drw_createOverloadLight's frame (0x50, the helper after this routine)
+38 uint32_t overloadSavedF21 callee-saved f21 (float) in drw_createOverloadLight's frame (0x50)
+40 uint32_t overloadSavedF22 callee-saved f22 (float) in drw_createOverloadLight's frame (0x50; inside it, not the caller's)

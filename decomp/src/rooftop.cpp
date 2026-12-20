@@ -13,6 +13,7 @@ using tmb::decomp::sdata;
 
 namespace sym = tmb::decomp::symbols;
 using tmb::decomp::Call;
+using tmb::decomp::fieldAt;
 using namespace tmb::decomp::frames;
 using tmb::decomp::records::TheGame;
 using tmb::decomp::as;
@@ -74,9 +75,9 @@ afterAnimationSetToFrame1:
     call.leave(v0, call.reg(v0) + call.reg(s0));
     // type: v0 TheGame 0x1a8000
     call.leave(a3, 1);
-    as<TheGame>(call.reg(v0) - 0x1a8000)->rooftop0Fields = 0;
-    as<TheGame>(call.reg(v0) - 0x1a8000)->rooftop0State = 0;
-    as<TheGame>(call.reg(v0) - 0x1a8000)->rooftop0Active = 0;
+    fieldAt<&TheGame::rooftop0Fields>(call.reg(v0) + 0x29dc) = 0;
+    fieldAt<&TheGame::rooftop0State>(call.reg(v0) + 0x29d8) = 0;
+    fieldAt<&TheGame::rooftop0Active>(call.reg(v0) + 0x29d4) = 0;
     if (call.callGuest(8, kAnimationGetHandle, kAfterAnimationGetHandle2)) return;
 afterAnimationGetHandle2:
     f[12] = f[20];
@@ -90,9 +91,9 @@ afterAnimationSetToFrame2:
     call.leave(v0, call.reg(v0) + call.reg(s0));
     // type: v0 TheGame 0x1a8000
     call.leave(a3, 1);
-    as<TheGame>(call.reg(v0) - 0x1a8000)->rooftop1Fields = 0;
-    as<TheGame>(call.reg(v0) - 0x1a8000)->rooftop1State = 0;
-    as<TheGame>(call.reg(v0) - 0x1a8000)->rooftop1Active = 0;
+    fieldAt<&TheGame::rooftop1Fields>(call.reg(v0) + 0x29e8) = 0;
+    fieldAt<&TheGame::rooftop1State>(call.reg(v0) + 0x29e4) = 0;
+    fieldAt<&TheGame::rooftop1Active>(call.reg(v0) + 0x29e0) = 0;
     if (call.callGuest(8, kAnimationGetHandle, kAfterAnimationGetHandle3)) return;
 afterAnimationGetHandle3:
     f[12] = f[20];
@@ -105,9 +106,9 @@ afterAnimationSetToFrame3:
     // type: v0 TheGame 0x1a8000
     f[20] = as<RoofTopInitForReplayFrame>(call.sp())->savedF20;
     call.leave64(s0, as<RoofTopInitForReplayFrame>(call.sp())->savedS0);
-    as<TheGame>(call.reg(v0) - 0x1a8000)->rooftop2Fields = 0;
-    as<TheGame>(call.reg(v0) - 0x1a8000)->rooftop2State = 0;
-    as<TheGame>(call.reg(v0) - 0x1a8000)->rooftop2Active = 0;
+    fieldAt<&TheGame::rooftop2Fields>(call.reg(v0) + 0x29f4) = 0;
+    fieldAt<&TheGame::rooftop2State>(call.reg(v0) + 0x29f0) = 0;
+    fieldAt<&TheGame::rooftop2Active>(call.reg(v0) + 0x29ec) = 0;
     call.leave(sp, call.sp() + 0x40);
     return;
 }
@@ -504,7 +505,7 @@ TMB_ROUTINE(0x15ca70, "RoofTopUpdate__Fv", calls, none)
     as<RoofTopUpdateFrame>(call.sp())->savedF22 = f[22];
     as<RoofTopUpdateFrame>(call.sp())->savedF21 = f[21];
     as<RoofTopUpdateFrame>(call.sp())->savedF20 = f[20];
-    call.leave(v1, as<TheGame>(call.reg(v0) - 0x1a8000)->rooftop0Active);
+    call.leave(v1, fieldAt<&TheGame::rooftop0Active>(call.reg(v0) + 0x29d4));
     call.leave(v0, 0x4e0000);
     if (call.reg64(v1) == 0)
         goto inactive1;
@@ -545,9 +546,9 @@ afterTimerGetFieldsLastFrame1:
     call.leave64(s0, call.reg64(s0) | 0x8000ull);
     call.leave(a0, call.reg(a0) + call.reg(s0));
     // type: a0 TheGame 0x1a8000
-    call.leave(v1, as<TheGame>(call.reg(a0) - 0x1a8000)->rooftop0Fields);
+    call.leave(v1, fieldAt<&TheGame::rooftop0Fields>(call.reg(a0) + 0x29dc));
     call.leave(v1, call.reg(v1) + call.reg(v0));
-    as<TheGame>(call.reg(a0) - 0x1a8000)->rooftop0Fields = call.reg(v1);
+    fieldAt<&TheGame::rooftop0Fields>(call.reg(a0) + 0x29dc) = call.reg(v1);
     if (call.callGuest(8, kTimerGetCurTics, kAfterTimerGetCurTics1)) return;
 afterTimerGetCurTics1:
     call.move(a0, v0);
@@ -556,7 +557,7 @@ afterMathfRandInit1:
     call.leave(v0, sdata->game);
     call.leave(a2, call.reg(v0) + call.reg(s0));
     // type: a2 TheGame 0x1a8000
-    call.leave(v1, as<TheGame>(call.reg(a2) - 0x1a8000)->rooftop0Fields);
+    call.leave(v1, fieldAt<&TheGame::rooftop0Fields>(call.reg(a2) + 0x29dc));
     call.leave(v0, static_cast<int64_t>(call.reg64(v1)) < 30);
     call.move(s1, s2);
     if (call.reg64(v0) == 0)
@@ -902,7 +903,7 @@ afterPlayDestructibleSound4:
     goto rooftop2;
 end1:
     // type: a2 TheGame 0x1a8000
-    as<TheGame>(call.reg(a2) - 0x1a8000)->rooftop0Active = 0;
+    fieldAt<&TheGame::rooftop0Active>(call.reg(a2) + 0x29d4) = 0;
     call.move(a0, sp);
     call.leave(at, 0x41f00000); // 30.0f
     f[12] = call.reg(at);
@@ -966,7 +967,7 @@ checkRooftop2:
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(v0, call.reg(a0) + call.reg(v0));
     // type: v0 TheGame 0x1a8000
-    call.leave(v1, as<TheGame>(call.reg(v0) - 0x1a8000)->rooftop1Active);
+    call.leave(v1, fieldAt<&TheGame::rooftop1Active>(call.reg(v0) + 0x29e0));
     call.leave(v0, call.reg(s6) + 0x79a0);
     if (call.reg64(v1) == 0)
         goto rooftop3;
@@ -1001,9 +1002,9 @@ afterTimerGetFieldsLastFrame2:
     call.leave64(s0, call.reg64(s0) | 0x8000ull);
     call.leave(a0, call.reg(a0) + call.reg(s0));
     // type: a0 TheGame 0x1a8000
-    call.leave(v1, as<TheGame>(call.reg(a0) - 0x1a8000)->rooftop1Fields);
+    call.leave(v1, fieldAt<&TheGame::rooftop1Fields>(call.reg(a0) + 0x29e8));
     call.leave(v1, call.reg(v1) + call.reg(v0));
-    as<TheGame>(call.reg(a0) - 0x1a8000)->rooftop1Fields = call.reg(v1);
+    fieldAt<&TheGame::rooftop1Fields>(call.reg(a0) + 0x29e8) = call.reg(v1);
     if (call.callGuest(8, kTimerGetCurTics, kAfterTimerGetCurTics2)) return;
 afterTimerGetCurTics2:
     call.move(a0, v0);
@@ -1012,7 +1013,7 @@ afterMathfRandInit2:
     call.leave(v0, sdata->game);
     call.leave(a2, call.reg(v0) + call.reg(s0));
     // type: a2 TheGame 0x1a8000
-    call.leave(v1, as<TheGame>(call.reg(a2) - 0x1a8000)->rooftop1Fields);
+    call.leave(v1, fieldAt<&TheGame::rooftop1Fields>(call.reg(a2) + 0x29e8));
     call.leave(v0, static_cast<int64_t>(call.reg64(v1)) < 30);
     call.move(s1, s2);
     if (call.reg64(v0) == 0)
@@ -1357,7 +1358,7 @@ afterPlayDestructibleSound8:
     goto rooftop3;
 end2:
     // type: a2 TheGame 0x1a8000
-    as<TheGame>(call.reg(a2) - 0x1a8000)->rooftop1Active = 0;
+    fieldAt<&TheGame::rooftop1Active>(call.reg(a2) + 0x29e0) = 0;
     call.move(a0, sp);
     call.leave(at, 0x41f00000); // 30.0f
     f[12] = call.reg(at);
@@ -1414,7 +1415,7 @@ rooftop3:
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(v0, call.reg(a0) + call.reg(v0));
     // type: v0 TheGame 0x1a8000
-    call.leave(v1, as<TheGame>(call.reg(v0) - 0x1a8000)->rooftop2Active);
+    call.leave(v1, fieldAt<&TheGame::rooftop2Active>(call.reg(v0) + 0x29ec));
     call.leave(v0, call.reg(fp) + 0x7a10);
     if (call.reg64(v1) == 0)
         goto arcs;
@@ -1449,9 +1450,9 @@ afterTimerGetFieldsLastFrame3:
     call.leave64(s0, call.reg64(s0) | 0x8000ull);
     call.leave(a0, call.reg(a0) + call.reg(s0));
     // type: a0 TheGame 0x1a8000
-    call.leave(v1, as<TheGame>(call.reg(a0) - 0x1a8000)->rooftop2Fields);
+    call.leave(v1, fieldAt<&TheGame::rooftop2Fields>(call.reg(a0) + 0x29f4));
     call.leave(v1, call.reg(v1) + call.reg(v0));
-    as<TheGame>(call.reg(a0) - 0x1a8000)->rooftop2Fields = call.reg(v1);
+    fieldAt<&TheGame::rooftop2Fields>(call.reg(a0) + 0x29f4) = call.reg(v1);
     if (call.callGuest(8, kTimerGetCurTics, kAfterTimerGetCurTics3)) return;
 afterTimerGetCurTics3:
     call.move(a0, v0);
@@ -1460,7 +1461,7 @@ afterMathfRandInit3:
     call.leave(v0, sdata->game);
     call.leave(a2, call.reg(v0) + call.reg(s0));
     // type: a2 TheGame 0x1a8000
-    call.leave(v1, as<TheGame>(call.reg(a2) - 0x1a8000)->rooftop2Fields);
+    call.leave(v1, fieldAt<&TheGame::rooftop2Fields>(call.reg(a2) + 0x29f4));
     call.leave(v0, static_cast<int64_t>(call.reg64(v1)) < 30);
     call.move(s0, s5);
     if (call.reg64(v0) == 0)
@@ -1812,7 +1813,7 @@ afterPlayDestructibleSound12:
     goto arcSlot;
 end3:
     // type: a2 TheGame 0x1a8000
-    as<TheGame>(call.reg(a2) - 0x1a8000)->rooftop2Active = 0;
+    fieldAt<&TheGame::rooftop2Active>(call.reg(a2) + 0x29ec) = 0;
     call.move(a0, sp);
     call.leave(at, 0x41f00000); // 30.0f
     f[12] = call.reg(at);

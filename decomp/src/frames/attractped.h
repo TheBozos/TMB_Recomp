@@ -190,6 +190,37 @@ namespace tmb::decomp::frames
         uint32_t savedF20;                       // +0x60
         uint8_t pad6[0xc];
     };
+    // getClosestVehicle__10AttractPedPf
+    struct AttractPedGetClosestVehicleFrame
+    {
+        uint32_t deltaX;                         // +0x0 the vehicle less the node (mathfSubVector into sp), x (float) (own frame: the tool missed open64(kFrame))
+        uint32_t deltaY;                         // +0x4 the difference's y (float) (own frame: the tool missed open64(kFrame))
+        uint32_t deltaZ;                         // +0x8 the difference's z (float) (own frame: the tool missed open64(kFrame))
+        uint8_t pad0[0x74];
+    };
+    // getHeadingToTarget__10AttractPedP8_fvectorT1
+    struct AttractPedGetHeadingToTargetFrame
+    {
+        uint32_t angle;                          // +0x0 atan2f's answer, bounded in place (boundFAngle(sp)) and returned (float) (own frame: the tool missed open64(kFrame))
+        uint8_t pad0[0x1c];
+    };
+    // standerUpdate__10AttractPed
+    struct AttractPedStanderUpdateFrame
+    {
+        uint32_t closestDistance;                // +0x0 getClosestVehicle's squared distance (its *distance) (float) (own frame: the tool missed open64(kFrame))
+        uint8_t pad0[0x4c];
+    };
+    // stealPedFromOldGroup__15PedWorldManageri
+    struct PedWorldManagerStealPedFromOldGroupFrame
+    {
+        uint32_t pedType;                        // +0x0 the type asked for (a1) (own frame: the tool missed open64(kFrame))
+        uint32_t managerHigh;                    // +0x4 this + 0x8000 (own frame: the tool missed open64(kFrame))
+        uint32_t freeAttractPedsBase;            // +0x8 this + 0xb6d0 (the free AttractPed list) (own frame: the tool missed open64(kFrame))
+        uint32_t groupPedCountsBase;             // +0xc this + 0xb740 (the groups' ped counts), for the count's address (own frame: the tool missed open64(kFrame))
+        uint32_t groupPedCountsForMove;          // +0x10 this + 0xb740 again, for the ids moved down (own frame: the tool missed open64(kFrame))
+        uint32_t groupPedCountsForGroup;         // +0x14 this + 0xb740 again, read at each group (own frame: the tool missed open64(kFrame))
+        uint8_t pad0[0xa8];
+    };
 #pragma pack(pop)
     static_assert(sizeof(AttractPedGetRelativeHeadingFrame) == 0x20);
     static_assert(offsetof(AttractPedGetRelativeHeadingFrame, angle) == 0x0);
@@ -271,4 +302,19 @@ namespace tmb::decomp::frames
     static_assert(offsetof(AttractPedRegenPedFrame, savedS4) == 0x40);
     static_assert(offsetof(AttractPedRegenPedFrame, savedRa) == 0x50);
     static_assert(offsetof(AttractPedRegenPedFrame, savedF20) == 0x60);
+    static_assert(sizeof(AttractPedGetClosestVehicleFrame) == 0x80);
+    static_assert(offsetof(AttractPedGetClosestVehicleFrame, deltaX) == 0x0);
+    static_assert(offsetof(AttractPedGetClosestVehicleFrame, deltaY) == 0x4);
+    static_assert(offsetof(AttractPedGetClosestVehicleFrame, deltaZ) == 0x8);
+    static_assert(sizeof(AttractPedGetHeadingToTargetFrame) == 0x20);
+    static_assert(offsetof(AttractPedGetHeadingToTargetFrame, angle) == 0x0);
+    static_assert(sizeof(AttractPedStanderUpdateFrame) == 0x50);
+    static_assert(offsetof(AttractPedStanderUpdateFrame, closestDistance) == 0x0);
+    static_assert(sizeof(PedWorldManagerStealPedFromOldGroupFrame) == 0xc0);
+    static_assert(offsetof(PedWorldManagerStealPedFromOldGroupFrame, pedType) == 0x0);
+    static_assert(offsetof(PedWorldManagerStealPedFromOldGroupFrame, managerHigh) == 0x4);
+    static_assert(offsetof(PedWorldManagerStealPedFromOldGroupFrame, freeAttractPedsBase) == 0x8);
+    static_assert(offsetof(PedWorldManagerStealPedFromOldGroupFrame, groupPedCountsBase) == 0xc);
+    static_assert(offsetof(PedWorldManagerStealPedFromOldGroupFrame, groupPedCountsForMove) == 0x10);
+    static_assert(offsetof(PedWorldManagerStealPedFromOldGroupFrame, groupPedCountsForGroup) == 0x14);
 }

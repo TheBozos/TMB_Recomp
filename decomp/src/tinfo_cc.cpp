@@ -3,10 +3,13 @@
 #include "symbols.h"
 #include "tmb/decomp/ps2float.h"
 #include "tmb/decomp/routine.h"
+#include "records/GccTypeInfo.h"
 
 namespace sym = tmb::decomp::symbols;
 namespace ps2 = tmb::decomp::ps2;
 using tmb::decomp::Call;
+using tmb::decomp::as;
+using tmb::decomp::records::GccTypeInfo;
 
 // name__C9type_info
 TMB_ROUTINE(0x21b468, "name__C9type_info", leaf, v0)
@@ -24,10 +27,11 @@ TMB_ROUTINE(0x21ae68, "__rtti_class", leaf, v0)
     }
     else
     {
-        call.write<int32_t>(call.arg(0) + 0xcu, static_cast<int32_t>(call.arg(3)));
-        call.write<int32_t>(call.arg(0), static_cast<int32_t>(call.arg(1)));
-        call.write<int32_t>(call.arg(0) + 0x4u, 5201760);
-        call.write<int32_t>(call.arg(0) + 0x8u, static_cast<int32_t>(call.arg(2)));
+        // type: a0 GccTypeInfo
+        as<GccTypeInfo>(call.arg(0))->attrType = std::bit_cast<uint32_t>(static_cast<int32_t>(static_cast<int32_t>(call.arg(3))));
+        as<GccTypeInfo>(call.arg(0))->name = std::bit_cast<uint32_t>(static_cast<int32_t>(static_cast<int32_t>(call.arg(1))));
+        as<GccTypeInfo>(call.arg(0))->vtable = std::bit_cast<uint32_t>(static_cast<int32_t>(5201760));
+        as<GccTypeInfo>(call.arg(0))->detail = std::bit_cast<uint32_t>(static_cast<int32_t>(static_cast<int32_t>(call.arg(2))));
         call.ret(sym::o_vt_17__class_type_info.address);
     }
 }
@@ -41,9 +45,10 @@ TMB_ROUTINE(0x21ae90, "__rtti_si", leaf, v0)
     }
     else
     {
-        call.write<int32_t>(call.arg(0) + 0x8u, static_cast<int32_t>(call.arg(2)));
-        call.write<int32_t>(call.arg(0), static_cast<int32_t>(call.arg(1)));
-        call.write<int32_t>(call.arg(0) + 0x4u, 5201784);
+        // type: a0 GccTypeInfo
+        as<GccTypeInfo>(call.arg(0))->detail = std::bit_cast<uint32_t>(static_cast<int32_t>(static_cast<int32_t>(call.arg(2))));
+        as<GccTypeInfo>(call.arg(0))->name = std::bit_cast<uint32_t>(static_cast<int32_t>(static_cast<int32_t>(call.arg(1))));
+        as<GccTypeInfo>(call.arg(0))->vtable = std::bit_cast<uint32_t>(static_cast<int32_t>(5201784));
         call.ret(sym::o_vt_14__si_type_info.address);
     }
 }
@@ -57,8 +62,9 @@ TMB_ROUTINE(0x21aeb0, "__rtti_user", leaf, v0)
     }
     else
     {
-        call.write<int32_t>(call.arg(0), static_cast<int32_t>(call.arg(1)));
-        call.write<int32_t>(call.arg(0) + 0x4u, 5201808);
+        // type: a0 GccTypeInfo
+        as<GccTypeInfo>(call.arg(0))->name = std::bit_cast<uint32_t>(static_cast<int32_t>(static_cast<int32_t>(call.arg(1))));
+        as<GccTypeInfo>(call.arg(0))->vtable = std::bit_cast<uint32_t>(static_cast<int32_t>(5201808));
         call.ret(sym::o_vt_16__user_type_info.address);
     }
 }

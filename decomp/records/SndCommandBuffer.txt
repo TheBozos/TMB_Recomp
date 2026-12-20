@@ -1,0 +1,4 @@
+# SndCommandBuffer: a 989snd command buffer (gSndCommandBuffer1 / gSndCommandBuffer2, 4100 bytes each; gSndCommandBuffePtr[0/1] point at them, gCommandFillBuffer picks the one being filled): the count of queued commands, then up to 128 commands of 0x20 bytes that snd_FlushSoundCommands sends to the IOP in one batch.
+instances 0 1004 0
+0 uint32_t count commands queued (snd_SendIOPCommandNoWait: entry count is the next free one, 0x80 = full and waits; snd_FlushSoundCommands walks 0..count-1 and clears it)
+member 4 SndCommand 128 commands  # command i at 4 + i * 0x20 (snd_SendIOPCommandNoWait fills command count)

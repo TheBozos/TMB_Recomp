@@ -25,7 +25,10 @@ namespace tmb::decomp::frames
     // collisCar2CarMorph__7Vehicle
     struct VehicleCollisCar2CarMorphFrame
     {
-        uint8_t pad0[0x10];
+        uint32_t pushX;                          // +0x0 the turned point less the velocity, then negated for the +0xd0 product: x (float)
+        uint32_t pushY;                          // +0x4 that vector: y (float)
+        uint32_t pushZ;                          // +0x8 that vector: z (float)
+        uint8_t pad0[0x4];
         uint32_t hitPoint[4];                    // +0x10 (0, +0x2c4, 0) turned by +0x190 (mathfMulTransVec), scaled to the body box, handed to collisCalcHitLocation
         uint8_t pad1[0x50];
         uint32_t savedF20;                       // +0x70
@@ -43,7 +46,10 @@ namespace tmb::decomp::frames
     // collisReactToCollision__7Vehicle
     struct VehicleCollisReactToCollisionFrame
     {
-        uint8_t pad0[0x10];
+        uint8_t pad0[0x4];
+        uint32_t normalY;                        // +0x4 the average normal's y (float; collisAverageEnvironmentCollisions out at sp)
+        uint32_t normalZ;                        // +0x8 the average normal's z (float), zeroed (f20) to flatten it
+        uint8_t pad1[0x4];
         union
         {
             struct
@@ -52,12 +58,16 @@ namespace tmb::decomp::frames
             };
             struct
             {
-                uint8_t pad1[0x10];
+                uint8_t pad2[0x10];
                 uint32_t flatMatrix[16];             // +0x20 the matrix from the flattened normal (mathfMatrixFromNormal) on the +0x1a78 path, handed to collisApplyForce
             };
         };
         uint32_t depth;                          // +0x60 the average depth (float), collisAverageEnvironmentCollisions' out
-        uint8_t pad2[0x4c];
+        uint8_t pad3[0x3c];
+        uint32_t savedF20;                       // +0xa0 callee-saved f20 (float)
+        uint8_t pad4[0x4];
+        uint32_t savedF21;                       // +0xa8 callee-saved f21 (float)
+        uint8_t pad5[0x4];
     };
     // collisCsToCsCollision__7VehicleP9_hdResult
     struct VehicleCollisCsToCsCollisionFrame
@@ -546,6 +556,18 @@ namespace tmb::decomp::frames
         uint32_t savedF20;                       // +0xa0
         uint8_t pad10[0xc];
     };
+    // collisComputeReflection__7VehicleP8_fvectorT1
+    struct VehicleCollisComputeReflectionFrame
+    {
+        uint32_t scaledNormalX;                  // +0x0 k * dot * normal, the part subtracted: x (float)
+        uint32_t scaledNormalY;                  // +0x4 that part: y (float)
+        uint32_t scaledNormalZ;                  // +0x8 that part: z (float)
+        uint8_t pad0[0x4];
+        uint32_t travelX;                        // +0x10 the normalized direction of travel: x (float)
+        uint32_t travelY;                        // +0x14 the direction: y (float)
+        uint32_t travelZ;                        // +0x18 the direction: z (float)
+        uint8_t pad1[0x54];
+    };
 #pragma pack(pop)
     static_assert(sizeof(VehicleCollisCheckCar2CarRolloverFrame) == 0x40);
     static_assert(offsetof(VehicleCollisCheckCar2CarRolloverFrame, angle) == 0x0);
@@ -553,15 +575,22 @@ namespace tmb::decomp::frames
     static_assert(offsetof(VehicleCollisApplyForceFrame, turnedForce) == 0x10);
     static_assert(offsetof(VehicleCollisApplyForceFrame, savedF20) == 0x70);
     static_assert(sizeof(VehicleCollisCar2CarMorphFrame) == 0x80);
+    static_assert(offsetof(VehicleCollisCar2CarMorphFrame, pushX) == 0x0);
+    static_assert(offsetof(VehicleCollisCar2CarMorphFrame, pushY) == 0x4);
+    static_assert(offsetof(VehicleCollisCar2CarMorphFrame, pushZ) == 0x8);
     static_assert(offsetof(VehicleCollisCar2CarMorphFrame, hitPoint) == 0x10);
     static_assert(offsetof(VehicleCollisCar2CarMorphFrame, savedF20) == 0x70);
     static_assert(sizeof(VehicleCollisGetOutOfCollisionVolumeFrame) == 0x50);
     static_assert(offsetof(VehicleCollisGetOutOfCollisionVolumeFrame, savedF20) == 0x40);
     static_assert(offsetof(VehicleCollisGetOutOfCollisionVolumeFrame, savedF21) == 0x48);
     static_assert(sizeof(VehicleCollisReactToCollisionFrame) == 0xb0);
+    static_assert(offsetof(VehicleCollisReactToCollisionFrame, normalY) == 0x4);
+    static_assert(offsetof(VehicleCollisReactToCollisionFrame, normalZ) == 0x8);
     static_assert(offsetof(VehicleCollisReactToCollisionFrame, flatMatrix2) == 0x10);
     static_assert(offsetof(VehicleCollisReactToCollisionFrame, flatMatrix) == 0x20);
     static_assert(offsetof(VehicleCollisReactToCollisionFrame, depth) == 0x60);
+    static_assert(offsetof(VehicleCollisReactToCollisionFrame, savedF20) == 0xa0);
+    static_assert(offsetof(VehicleCollisReactToCollisionFrame, savedF21) == 0xa8);
     static_assert(sizeof(VehicleCollisCsToCsCollisionFrame) == 0x60);
     static_assert(offsetof(VehicleCollisCsToCsCollisionFrame, otherIndex) == 0x0);
     static_assert(offsetof(VehicleCollisCsToCsCollisionFrame, savedS0) == 0x10);
@@ -793,4 +822,11 @@ namespace tmb::decomp::frames
     static_assert(offsetof(VehicleCollisCheckHdResultsFrame, savedFp) == 0x80);
     static_assert(offsetof(VehicleCollisCheckHdResultsFrame, savedRa) == 0x90);
     static_assert(offsetof(VehicleCollisCheckHdResultsFrame, savedF20) == 0xa0);
+    static_assert(sizeof(VehicleCollisComputeReflectionFrame) == 0x70);
+    static_assert(offsetof(VehicleCollisComputeReflectionFrame, scaledNormalX) == 0x0);
+    static_assert(offsetof(VehicleCollisComputeReflectionFrame, scaledNormalY) == 0x4);
+    static_assert(offsetof(VehicleCollisComputeReflectionFrame, scaledNormalZ) == 0x8);
+    static_assert(offsetof(VehicleCollisComputeReflectionFrame, travelX) == 0x10);
+    static_assert(offsetof(VehicleCollisComputeReflectionFrame, travelY) == 0x14);
+    static_assert(offsetof(VehicleCollisComputeReflectionFrame, travelZ) == 0x18);
 }

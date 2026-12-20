@@ -198,6 +198,12 @@ namespace tmb::decomp::frames
         uint32_t savedF22;                       // +0x100 the caller's f22 (float)
         uint8_t pad12[0xc];
     };
+    // rigidbodyStoreInverseMass
+    struct RigidbodyStoreInverseMassFrame
+    {
+        uint8_t pad0[0x20];
+        uint32_t savedF20;                       // +0x20 the init* routine's saved f20 (the caller's f20, float), read back before the close
+    };
 #pragma pack(pop)
     static_assert(sizeof(RigidBodyClearForcesFrame) == 0x30);
     static_assert(offsetof(RigidBodyClearForcesFrame, savedF20) == 0x20);
@@ -280,4 +286,6 @@ namespace tmb::decomp::frames
     static_assert(offsetof(RigidBodyResolveCollision3Frame, savedF20) == 0xf0);
     static_assert(offsetof(RigidBodyResolveCollision3Frame, savedF21) == 0xf8);
     static_assert(offsetof(RigidBodyResolveCollision3Frame, savedF22) == 0x100);
+    static_assert(sizeof(RigidbodyStoreInverseMassFrame) == 0x24);
+    static_assert(offsetof(RigidbodyStoreInverseMassFrame, savedF20) == 0x20);
 }

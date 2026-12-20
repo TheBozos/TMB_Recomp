@@ -1,0 +1,6 @@
+# FpNumber: libgcc's soft-float unpacked double (dp-bit.c's fp_number_type, 0x18 bytes): __unpack_d fills it, __pack_d packs it, __fpcmp_parts_d compares two (the callers keep them in their frames).
+instances 0 18 0
+0 uint32_t kind the class: 0 signalling NaN, 1 quiet NaN, 2 infinity, 3 a number, 4 zero (kClass)
+4 uint32_t sign 1 when negative (kSign)
+8 uint32_t exponent (int32_t) the unbiased exponent (kExponent)
+10 uint64_t fraction the fraction, the hidden bit at 60 for a number (kFraction)

@@ -100,3 +100,4 @@ view 2a4 uint8_t turnRightByte its bytes +0..+0 read alone
 44 uint32_t laneOffsetAlong (float) y of the lane offset vector (laneOffset, this, 0): laneOffset less |leg angle| * laneOffset / (pi/2), the sign by the side (driverGetOffsetFromPoint)
 29c uint32_t losRandomSide side picked at random (mathfRand(0, 1) > 0) when both side probes point opposite ways (losBothSidesBlocked) (driverCheckDrivingLOS)
 2a0 uint32_t lineDriving line driving on: aiLineDrive runs (driverSetLineDriving sets it; clearing it restores turning; driverUpdate)
+view 22c uint8_t steerStrengthLow steerStrength's low byte (driverSmoothlyTurn reads it when the strength is not 100)

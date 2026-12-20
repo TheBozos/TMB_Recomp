@@ -2,15 +2,19 @@
 // lifted ones: reads and writes by name, the registers the original leaves at the end) and __muldi3 written by hand.
 #include "symbols.h"
 #include "tmb/decomp/routine.h"
+#include "records/EhTableHeader.h"
 #include "bozo/recomp.h"
 
 namespace sym = tmb::decomp::symbols;
 using tmb::decomp::Call;
+using tmb::decomp::as;
+using tmb::decomp::records::EhTableHeader;
 
 // __get_eh_table_language
 TMB_ROUTINE(0x216d48, "__get_eh_table_language", leaf, v0)
 {
-    const int16_t value = call.read<int16_t>(call.arg(0) + 0x4u);
+    // type: a0 EhTableHeader
+    const int16_t value = std::bit_cast<int16_t>(as<EhTableHeader>(call.arg(0))->language);
     call.ret(static_cast<uint32_t>(static_cast<int32_t>(value)));
 }
 
@@ -23,7 +27,8 @@ TMB_ROUTINE(0x216900, "__empty", leaf, none)
 // __get_eh_table_version
 TMB_ROUTINE(0x216d40, "__get_eh_table_version", leaf, v0)
 {
-    const int16_t value = call.read<int16_t>(call.arg(0) + 0x6u);
+    // type: a0 EhTableHeader
+    const int16_t value = std::bit_cast<int16_t>(as<EhTableHeader>(call.arg(0))->version);
     call.ret(static_cast<uint32_t>(static_cast<int32_t>(value)));
 }
 

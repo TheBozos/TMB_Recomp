@@ -368,6 +368,31 @@ namespace tmb::decomp::frames
         uint64_t savedra;                        // +0x30
         uint8_t pad3[0x8];
     };
+    // selectLevel__9UiMemCard
+    struct UiMemCardSelectLevelFrame
+    {
+        int32_t firstLevel;                      // +0x0 the first next level (Shell_m_nextLevelMap pair) (own frame: the tool missed open64(kFrame))
+        int32_t secondLevel;                     // +0x4 the second next level (the pair's other) (own frame: the tool missed open64(kFrame))
+        uint8_t pad0[0x68];
+    };
+    // askToSaveEndurance__9UiMemCard
+    struct UiMemCardAskToSaveEnduranceFrame
+    {
+        union
+        {
+            struct
+            {
+                uint64_t lineTexts01;                // +0x0 the line texts table (0x4f16d0) copied, its first two pointers
+            };
+            struct
+            {
+                uint32_t killsLineText;              // +0x0 the first line's text: the kills string chosen (one / %d opponents)
+            };
+        };
+        uint64_t lineTexts23;                    // +0x8 the line texts table's last two pointers
+        uint64_t killTexts;                      // +0x10 the two kills texts (0x4fb4b8), indexed by the kill count < 2
+        uint8_t pad0[0x58];
+    };
 #pragma pack(pop)
     static_assert(sizeof(UiMemCardSelectSaveSlotFrame) == 0x30);
     static_assert(offsetof(UiMemCardSelectSaveSlotFrame, found) == 0x0);
@@ -489,4 +514,12 @@ namespace tmb::decomp::frames
     static_assert(offsetof(FinishShellLoopFrame, saveds0) == 0x10);
     static_assert(offsetof(FinishShellLoopFrame, saveds1) == 0x20);
     static_assert(offsetof(FinishShellLoopFrame, savedra) == 0x30);
+    static_assert(sizeof(UiMemCardSelectLevelFrame) == 0x70);
+    static_assert(offsetof(UiMemCardSelectLevelFrame, firstLevel) == 0x0);
+    static_assert(offsetof(UiMemCardSelectLevelFrame, secondLevel) == 0x4);
+    static_assert(sizeof(UiMemCardAskToSaveEnduranceFrame) == 0x70);
+    static_assert(offsetof(UiMemCardAskToSaveEnduranceFrame, lineTexts01) == 0x0);
+    static_assert(offsetof(UiMemCardAskToSaveEnduranceFrame, killsLineText) == 0x0);
+    static_assert(offsetof(UiMemCardAskToSaveEnduranceFrame, lineTexts23) == 0x8);
+    static_assert(offsetof(UiMemCardAskToSaveEnduranceFrame, killTexts) == 0x10);
 }

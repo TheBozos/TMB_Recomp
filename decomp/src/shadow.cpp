@@ -32,6 +32,8 @@ using tmb::decomp::sdata;
 
 namespace sym = tmb::decomp::symbols;
 using tmb::decomp::Call;
+using tmb::decomp::element;
+using tmb::decomp::fieldAt;
 using namespace tmb::decomp::frames;
 
 // void Vehicle::shadowRestoreVp(): with a shadow (+0x2020), copies the vehicle's saved 0x140 bytes (shadowVpCopy +
@@ -98,15 +100,15 @@ TMB_ROUTINE(0x15e598, "shadow2ndOnOff__7Vehiclei", leaf, none)
     const uint32_t self = call.reg(a2);
     const auto set = [&](uint32_t table) {
         call.leave(v1, table);
-        call.leave(v0, (call.read<uint32_t>(self + 0x20a4) << 2) + table);
-        call.leave(a0, as<GameData>(call.reg(v0) - 0x22dd8)->shadowRocky[0]);
+        call.leave(v0, (as<Vehicle>(self)->carId << 2) + table);
+        call.leave(a0, element<&GameData::shadowRocky>(call.reg(v0)));
         as<HierCsPool>(call.reg(a0))->drawMe = static_cast<uint8_t>(call.reg(a1));
     };
-    call.leave(v1, call.read<uint32_t>(self + 0x20a8));
+    call.leave(v1, as<Vehicle>(self)->vehicleKind);
     if (call.reg(v1) == kRocky)
     {
         set(sym::shadowRocky);
-        call.leave(v1, call.read<uint32_t>(self + 0x20a8));
+        call.leave(v1, as<Vehicle>(self)->vehicleKind);
     }
     call.leave(v0, kMinion);
     if (call.reg(v1) != kMinion)
@@ -253,7 +255,7 @@ afterDbGetCSForModel:
     call.leave(a2, as<hiergroup>(call.reg(s1))->firstChild);
     call.leave(a3, call.reg(a1) << 2);
     call.leave(v1, call.reg(a3) + call.reg(v1));
-    as<GameData>(call.reg(v1) - 0x22dd8)->shadowRocky[0] = call.reg(v0);
+    element<&GameData::shadowRocky>(call.reg(v1)) = call.reg(v0);
     call.leave(v0, as<hierhead>(call.reg(a2))->word);
     call.leave64(v0, call.reg64(v0) & 0x3full);
     if (call.reg64(v0) != 0)
@@ -270,7 +272,7 @@ afterDbGetCSForModel:
     call.leave(v1, 0x250000);
     call.leave(v1, call.reg(v1) + 0x61b0);
     // shadow2ndCopy;
-    as<GameData>(call.reg(v0) - 0x22db0)->shadowRockyObj[0] = call.reg(a2);
+    element<&GameData::shadowRockyObj>(call.reg(v0)) = call.reg(a2);
     call.leave(a1, as<hierobject>(call.reg(a2))->vuData);
     call.leave(a2, 0x13);
     call.leave(a0, call.reg(a0) + call.reg(v1));
@@ -291,13 +293,13 @@ show:
     call.leave(v0, call.reg(a1) << 2);
     call.leave(v0, call.reg(v0) + call.reg(s0));
     call.leave(a1, 1);
-    call.leave(a0, as<GameData>(call.reg(v0) - 0x22dd8)->shadowRocky[0]);
+    call.leave(a0, element<&GameData::shadowRocky>(call.reg(v0)));
     if (call.callGuest(8, kHierSetCsDrawMe, kAfterHierSetCsDrawMe)) return;
 afterHierSetCsDrawMe:
     call.leave(v0, as<Vehicle>(call.reg(s2))->carId);
     call.leave(v0, call.reg(v0) << 2);
     call.leave(v0, call.reg(v0) + call.reg(s0));
-    call.leave(a0, as<GameData>(call.reg(v0) - 0x22dd8)->shadowRocky[0]);
+    call.leave(a0, element<&GameData::shadowRocky>(call.reg(v0)));
     call.leave(a0, call.reg(a0) + 0x20);
     if (call.callGuest(8, kMathfUnitMatrix, kAfterMathfUnitMatrix)) return;
 afterMathfUnitMatrix:
@@ -523,9 +525,9 @@ checkMinion:
     // shadow2ndMinionCopy;
 secondShadow:
     call.leave(s5, call.sp() + offsetof(VehicleShadowUpdateFrame, shadowMatrix));
-    call.leave(s1, as<GameData>(call.reg(a0) - 0x22dd8)->shadowRocky[0]);
+    call.leave(s1, element<&GameData::shadowRocky>(call.reg(a0)));
     call.leave(s2, call.reg(a3) + call.reg(v1));
-    call.leave(s6, as<GameData>(call.reg(v0) - 0x22db0)->shadowRockyObj[0]);
+    call.leave(s6, element<&GameData::shadowRockyObj>(call.reg(v0)));
     call.leave(a2, call.reg(a2) + 0x10);
     call.move(a0, s5);
     call.leave(a1, call.reg(s0) + 0xd0);
@@ -603,12 +605,12 @@ checkPlayer:
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(a0, 4);
     call.leave(v0, call.reg(a2) + call.reg(v0));
-    call.leave(v1, as<TheGame>(call.reg(v0) - 0x1a8000)->gameMode);
+    call.leave(v1, fieldAt<&TheGame::gameMode>(call.reg(v0) + 0x6650));
     call.leave(v0, 0x1b0000);
     if (call.reg64(v1) == call.reg64(a0))
         goto otherCarRecord;
     call.leave(v0, call.reg(a2) + call.reg(v0));
-    call.leave(v1, as<TheGame>(call.reg(v0) - 0x1b0000)->playerCount);
+    call.leave(v1, fieldAt<&TheGame::playerCount>(call.reg(v0) + 0x3db8));
     call.leave(v1, static_cast<int64_t>(call.reg64(v1)) < 3);
     if (call.reg64(v1) == 0)
     {
@@ -655,14 +657,14 @@ vertices:
     call.leave(s7, call.sp() + offsetof(VehicleShadowUpdateFrame, vertexInX));
     call.leave(s4, call.sp() + offsetof(VehicleShadowUpdateFrame, vertexOutX));
 nextVertex:
-    f[1] = as<GameData>(call.reg(s2) - 0x20fc4)->shadowVpCopy[5];
+    f[1] = element<&GameData::shadowVpCopy>(call.reg(s2));
     call.move(a0, s5);
     call.move(a1, s7);
     call.move(a2, s4);
     as<VehicleShadowUpdateFrame>(call.sp())->vertexInX = f[1];
-    f[0] = as<GameData>(call.reg(s2) - 0x20fc4)->shadowVpCopy[6];
+    f[0] = element<&GameData::shadowVpCopy>(call.reg(s2) + 0x4);
     as<VehicleShadowUpdateFrame>(call.sp())->vertexInY = f[0];
-    f[1] = as<GameData>(call.reg(s2) - 0x20fc4)->shadowVpCopy[7];
+    f[1] = element<&GameData::shadowVpCopy>(call.reg(s2) + 0x8);
     as<VehicleShadowUpdateFrame>(call.sp())->vertexInZ = f[1];
     if (call.callGuest(8, kTransform1da298, kAfterTransform)) return;
 afterTransform:

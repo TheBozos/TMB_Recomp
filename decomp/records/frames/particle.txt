@@ -3,30 +3,35 @@ frame particleRainSetPrecipitation__Ff ParticleRainSetPrecipitationFrame 20
 10 uint32_t savedF20
 18 uint32_t savedF21
 
-frame particleCreateFlyingFrags__FP8_fvectorfii ParticleCreateFlyingFragsFrame 90
+frame particleCreateFlyingFrags__FP8_fvectorfii ParticleCreateFlyingFragsFrame 90 anywhere
 80 uint32_t savedF20
 
-frame particleTruncateFlameThrower__FiP8_fvector ParticleTruncateFlameThrowerFrame 70
+frame particleTruncateFlameThrower__FiP8_fvector ParticleTruncateFlameThrowerFrame 70 via sp anywhere
 60 uint32_t savedF20
+0 uint32_t diffX the difference vector (mathfSubVector into sp: the point or a particle less the emitter) x (float)
+4 uint32_t diffY the difference vector's y (float)
+8 uint32_t diffZ the difference vector's z (float)
 
-frame particleCreateFx__FP8_fvectorPA3_fifT0T1bf ParticleCreateFxFrame b0
+frame particleCreateFx__FP8_fvectorPA3_fifT0T1bf ParticleCreateFxFrame b0 anywhere
 a0 uint32_t savedF20
 a8 uint32_t savedF21
 
-frame particleCreateFx__FP8_fvectorifPA3_ff ParticleCreateFx2Frame 90
+frame particleCreateFx__FP8_fvectorifPA3_ff ParticleCreateFx2Frame 90 via sp
 80 uint32_t savedF20
 88 uint32_t savedF21
 
 frame particleClearBuffers__Fv ParticleClearBuffersFrame 50
 40 uint32_t savedF20
 
-frame particleElectricArcAddPair__FiP8_fvectorT1i ParticleElectricArcAddPairFrame b0
+frame particleElectricArcAddPair__FiP8_fvectorT1i ParticleElectricArcAddPairFrame b0 via s anywhere
 0 uint32_t boundsMinX the bounds' min vector (float; y, z at +4, +8)
 10 uint32_t boundsMaxX the bounds' max vector x (float)
 14 uint32_t boundsMaxY (float)
 18 uint32_t boundsMaxZ (float)
 a0 uint32_t savedF20
 20 uint32_t[4] diagonal max - min (subVector into sp+0x20); its length * 0.5 goes to +0x2c8c
+4 uint32_t boundsMinY the bounds' min vector y (float)
+8 uint32_t boundsMinZ the bounds' min vector z (float)
 
 frame particleCreateFadingFlame__FP8_fvectoriT0f ParticleCreateFadingFlameFrame d0
 50 uint64_t savedS0
@@ -474,3 +479,7 @@ frame lensFlarePacketInit__FP13_ParticleTypei LensFlarePacketInitFrame 210
 1e0 uint64_t savedS6
 1f0 uint64_t savedS7
 200 uint64_t savedFp
+
+frame lensFlarePacketBuild__FP13_ParticleTypei LensFlarePacketBuildFrame 50 via sp
+0 uint32_t centreX viewGetCenter's x out (an int, made a float)
+4 uint32_t centreY viewGetCenter's y out (an int, made a float)

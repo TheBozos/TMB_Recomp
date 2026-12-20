@@ -110,6 +110,87 @@ namespace tmb::decomp::frames
         uint32_t path;                           // +0x508 sp + 0x3f0, the card path being built
         uint8_t pad6[0xa4];
     };
+    // getFileAttr__10MemoryCardPc
+    struct MemoryCardGetFileAttrFrame
+    {
+        uint8_t pad0[0x40];
+        uint32_t syncCmd;                        // +0x40 the sync's command word (13, getDir)
+        uint8_t pad1[0x2c];
+    };
+    // createEmptyFile__10MemoryCardPCc
+    struct MemoryCardCreateEmptyFileFrame
+    {
+        uint32_t emptyData0;                     // +0x0 the 8 bytes mcWrite writes: first word, 8
+        uint32_t emptyData1;                     // +0x4 second word, 0
+        uint8_t pad0[0x28];
+    };
+    // scrambleIconFiles__10MemoryCard
+    struct MemoryCardScrambleIconFilesFrame
+    {
+        uint8_t pad0[0x104];
+        uint8_t iconName1Byte;                   // +0x104 the first icon name's byte (+0x104 of the icon.sys image at sp), cleared
+        uint8_t pad1[0x3f];
+        uint8_t iconName2Byte;                   // +0x144 the second icon name's byte (+0x144), cleared
+        uint8_t pad2[0x3f];
+        uint8_t iconName3Byte;                   // +0x184 the third icon name's byte (+0x184), cleared
+        uint8_t pad3[0x2ab];
+    };
+    // returnAvailableSpace__10MemoryCard
+    struct MemoryCardReturnAvailableSpaceFrame
+    {
+        uint8_t pad0[0x4];
+        uint32_t freeSpace;                      // +0x4 sceMcGetInfo's free space out, returned
+        uint8_t pad1[0x8];
+        uint32_t syncResult;                     // +0x10 the sync's result (0 is success)
+        uint8_t pad2[0x1c];
+    };
+    // getCardInfo__10MemoryCardPi
+    struct MemoryCardGetCardInfoFrame
+    {
+        uint32_t cardType;                       // +0x0 sceMcGetInfo's type out (0 no card, 2 PS2)
+        uint32_t cardFormat;                     // +0x4 sceMcGetInfo's format out (non-zero formatted)
+        uint8_t pad0[0x38];
+    };
+    // getUserDirectoryListing__10MemoryCardPA31_cPi
+    struct MemoryCardGetUserDirectoryListingFrame
+    {
+        uint16_t dirPattern;                     // +0x0 the getDir pattern "*" (its two bytes)
+        uint8_t pad0[0x5e];
+    };
+    // makeFillerFile__10MemoryCardi
+    struct MemoryCardMakeFillerFileFrame
+    {
+        uint32_t pathWord;                       // +0x0 the path's first 4 bytes ("fill" of "filler"), strncat then extends it
+        uint16_t pathHalf;                       // +0x4 the path's next 2 bytes ("er")
+        uint8_t pathByte;                        // +0x6 the path's 7th byte (the terminator)
+        uint8_t pad0[0x29];
+        uint32_t fillerData0;                    // +0x30 the 8 bytes mcWrite writes: first word, 8
+        uint32_t fillerData1;                    // +0x34 second word, 0
+        uint8_t pad1[0x88];
+    };
+    // getDirNameFromUserName__10MemoryCardPcT1
+    struct MemoryCardGetDirNameFromUserNameFrame
+    {
+        uint8_t pad0[0x418];
+        uint32_t iconSysFd;                      // +0x418 sceMcOpen's descriptor (sync result) for the entry's icon.sys; in the frame (0x4d0, kFrame), not the caller's
+        uint8_t pad1[0x4];
+        uint32_t userArg;                        // +0x420 the user argument (a1), kept; in the frame
+        uint32_t dirArg;                         // +0x424 the dir argument (a2), kept; in the frame
+        uint8_t pad2[0xa8];
+    };
+    // unscrambleIconFiles__10MemoryCard
+    struct MemoryCardUnscrambleIconFilesFrame
+    {
+        uint32_t magic;                          // +0x0 icon.sys header "PS2D" (first 4 bytes); in the frame (0x580, kFrame), not the caller's
+        uint8_t magicEnd;                        // +0x4 the byte after "PS2D" at 0x4fb918 (its terminator)
+        uint8_t pad0[0x1];
+        uint16_t secondLineOffset;               // +0x6 icon.sys +6: the title's second line offset, 0x18
+        uint8_t pad1[0x4];
+        uint32_t iconSysC;                       // +0xc icon.sys +0xc, 0x60
+        uint8_t pad2[0x4c0];
+        uint32_t iconNamePtr;                    // +0x4d0 this + 0xc, the icon file name string (copied to +0x104/+0x144/+0x184); in the frame
+        uint8_t pad3[0xac];
+    };
 #pragma pack(pop)
     static_assert(sizeof(MemoryCardReturnUserDirectoryMemoryConsumptionFrame) == 0xd0);
     static_assert(offsetof(MemoryCardReturnUserDirectoryMemoryConsumptionFrame, sizeHeader) == 0x30);
@@ -184,4 +265,37 @@ namespace tmb::decomp::frames
     static_assert(offsetof(MemoryCardCreateIconFilesFrame, directoryLength) == 0x500);
     static_assert(offsetof(MemoryCardCreateIconFilesFrame, memcrdPrefix) == 0x504);
     static_assert(offsetof(MemoryCardCreateIconFilesFrame, path) == 0x508);
+    static_assert(sizeof(MemoryCardGetFileAttrFrame) == 0x70);
+    static_assert(offsetof(MemoryCardGetFileAttrFrame, syncCmd) == 0x40);
+    static_assert(sizeof(MemoryCardCreateEmptyFileFrame) == 0x30);
+    static_assert(offsetof(MemoryCardCreateEmptyFileFrame, emptyData0) == 0x0);
+    static_assert(offsetof(MemoryCardCreateEmptyFileFrame, emptyData1) == 0x4);
+    static_assert(sizeof(MemoryCardScrambleIconFilesFrame) == 0x430);
+    static_assert(offsetof(MemoryCardScrambleIconFilesFrame, iconName1Byte) == 0x104);
+    static_assert(offsetof(MemoryCardScrambleIconFilesFrame, iconName2Byte) == 0x144);
+    static_assert(offsetof(MemoryCardScrambleIconFilesFrame, iconName3Byte) == 0x184);
+    static_assert(sizeof(MemoryCardReturnAvailableSpaceFrame) == 0x30);
+    static_assert(offsetof(MemoryCardReturnAvailableSpaceFrame, freeSpace) == 0x4);
+    static_assert(offsetof(MemoryCardReturnAvailableSpaceFrame, syncResult) == 0x10);
+    static_assert(sizeof(MemoryCardGetCardInfoFrame) == 0x40);
+    static_assert(offsetof(MemoryCardGetCardInfoFrame, cardType) == 0x0);
+    static_assert(offsetof(MemoryCardGetCardInfoFrame, cardFormat) == 0x4);
+    static_assert(sizeof(MemoryCardGetUserDirectoryListingFrame) == 0x60);
+    static_assert(offsetof(MemoryCardGetUserDirectoryListingFrame, dirPattern) == 0x0);
+    static_assert(sizeof(MemoryCardMakeFillerFileFrame) == 0xc0);
+    static_assert(offsetof(MemoryCardMakeFillerFileFrame, pathWord) == 0x0);
+    static_assert(offsetof(MemoryCardMakeFillerFileFrame, pathHalf) == 0x4);
+    static_assert(offsetof(MemoryCardMakeFillerFileFrame, pathByte) == 0x6);
+    static_assert(offsetof(MemoryCardMakeFillerFileFrame, fillerData0) == 0x30);
+    static_assert(offsetof(MemoryCardMakeFillerFileFrame, fillerData1) == 0x34);
+    static_assert(sizeof(MemoryCardGetDirNameFromUserNameFrame) == 0x4d0);
+    static_assert(offsetof(MemoryCardGetDirNameFromUserNameFrame, iconSysFd) == 0x418);
+    static_assert(offsetof(MemoryCardGetDirNameFromUserNameFrame, userArg) == 0x420);
+    static_assert(offsetof(MemoryCardGetDirNameFromUserNameFrame, dirArg) == 0x424);
+    static_assert(sizeof(MemoryCardUnscrambleIconFilesFrame) == 0x580);
+    static_assert(offsetof(MemoryCardUnscrambleIconFilesFrame, magic) == 0x0);
+    static_assert(offsetof(MemoryCardUnscrambleIconFilesFrame, magicEnd) == 0x4);
+    static_assert(offsetof(MemoryCardUnscrambleIconFilesFrame, secondLineOffset) == 0x6);
+    static_assert(offsetof(MemoryCardUnscrambleIconFilesFrame, iconSysC) == 0xc);
+    static_assert(offsetof(MemoryCardUnscrambleIconFilesFrame, iconNamePtr) == 0x4d0);
 }

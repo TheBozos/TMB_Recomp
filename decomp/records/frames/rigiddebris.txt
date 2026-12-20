@@ -10,7 +10,7 @@ frame takeHit__11RigidDebrisfP8_fvectorP10TakeHitDat RigidDebrisTakeHit2Frame 90
 80 uint32_t savedF20 (float)
 10 uint32_t[4] impulse s0: the direction scaled by the hitter's +0x24 (mathfScaleVector, then RigidBody::deltaTrans), then at * min(damage, 2) * 60, the impulse handed to RigidBody::resolveCollision
 
-frame takeHit__11RigidDebrisP12DestructiblefP8_fvectorP10TakeHitDat RigidDebrisTakeHit3Frame 60
+frame takeHit__11RigidDebrisP12DestructiblefP8_fvectorP10TakeHitDat RigidDebrisTakeHit3Frame 60 anywhere
 50 uint32_t savedF20 (float)
 
 frame initFromCS__11RigidDebrisP3_cs RigidDebrisInitFromCSFrame 40
@@ -57,3 +57,31 @@ frame configCylinder__11RigidDebrisfffP8_fvector RigidDebrisConfigCylinderFrame 
 70 uint32_t savedF24
 78 uint32_t savedF25
 80 uint32_t savedF26
+
+frame configPyramid__11RigidDebrisfff RigidDebrisConfigPyramidFrame 60 via sp
+40 uint32_t savedF20 callee-saved f20 (float)
+48 uint32_t savedF21 callee-saved f21 (float)
+50 uint32_t savedF22 callee-saved f22 (float)
+58 uint32_t savedF23 callee-saved f23 (float)
+
+frame configPole__11RigidDebrisffff RigidDebrisConfigPoleFrame 70 via sp
+50 uint32_t savedF20 callee-saved f20 (float)
+58 uint32_t savedF21 callee-saved f21 (float)
+60 uint32_t savedF22 callee-saved f22 (float)
+68 uint32_t savedF23 callee-saved f23 (float)
+
+frame configBox__11RigidDebrisfffffff RigidDebrisConfigBoxFrame 70 via sp
+40 uint32_t savedF20 callee-saved f20 (float)
+48 uint32_t savedF21 callee-saved f21 (float)
+50 uint32_t savedF22 callee-saved f22 (float)
+58 uint32_t savedF23 callee-saved f23 (float)
+60 uint32_t savedF24 callee-saved f24 (float)
+68 uint32_t savedF25 callee-saved f25 (float)
+
+frame configTent__11RigidDebrisfffif RigidDebrisConfigTentFrame 90 via sp
+60 uint32_t savedF20 callee-saved f20 (float)
+68 uint32_t savedF21 callee-saved f21 (float)
+70 uint32_t savedF22 callee-saved f22 (float)
+78 uint32_t savedF23 callee-saved f23 (float)
+80 uint32_t savedF24 callee-saved f24 (float)
+88 uint32_t savedF25 callee-saved f25 (float)

@@ -1,0 +1,8 @@
+# PedAttractGroup: one pedestrian group of the PedWorldManager (the game's class PedAttractGroup), 20 of them 0x670 bytes each from PedWorldManager +0x10; filled by PedPTool::readPointsFromDisk from the level's .ped file (points memcpy'd, spawns copied), read by PedAttractGroup::isIn, PedWorldManager::activateGroup and AttractPed (+0x6c: init, getRandNeighbor, regenPed).
+instances 0 670 0
+0 uint8_t pointCount points in the group (at most 0x30; readPointsFromDisk; cleared when the file is missing)
+1 uint8_t spawnCount spawn points in the group (at most 0x12; readPointsFromDisk; activateGroup's loop count, regenPed's random pick range)
+member 10 FVector 1 boxMin  # the group's box, least corner (isIn: strictly inside on every axis; readPointsFromDisk copies it unaligned)
+member 20 FVector 1 boxMax  # the group's box, greatest corner
+member 30 PedAttractPoint 48 points  # the group's points, 0x20 bytes each (AttractPed: group + 0x30 + index * 0x20)
+array 630 uint8_t spawns 54  # 18 spawn points of 3 bytes: point index, ped type, behaviour (activateGroup)

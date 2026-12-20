@@ -49,6 +49,7 @@ using tmb::decomp::records::Camera;
 #include <bit>
 using tmb::decomp::sdata;
 #include "tmb/decomp/routine.h"
+#include "records/HdStack.h"
 #include "frames/hdlos.h"
 #include "records/HdResult.h"
 #include "records/HdClosestResult.h"
@@ -60,6 +61,8 @@ using tmb::decomp::sdata;
 
 namespace sym = tmb::decomp::symbols;
 using tmb::decomp::Call;
+using tmb::decomp::element;
+using tmb::decomp::records::HdStack;
 using namespace tmb::decomp::frames;
 using tmb::decomp::records::HdResult;
 using tmb::decomp::records::HdClosestResult;
@@ -94,14 +97,15 @@ TMB_ROUTINE(0x1d1bc0, "hdPush__FPP9_hierheadiP8_fvectorT2UiP17_animCharInstance"
         call.leave(v1, index << 6);
         call.leave(v0, sym::hdStack_54f8c0);
         const uint32_t entry = (index << 6) + sym::hdStack_54f8c0;
+        // type: entry HdStack
         call.leave(s1, entry);
         call.move(s0, a3);
-        call.write<uint32_t>(entry + 0x20, call.reg(a0));
-        call.write<uint16_t>(entry + 0x28, static_cast<uint16_t>(call.reg(a1)));
+        as<HdStack>(entry)->nodes = call.reg(a0);
+        as<HdStack>(entry)->matrixIndex = static_cast<uint16_t>(call.reg(a1));
         call.move(a0, s1);
-        call.write<uint32_t>(entry + 0x24, call.reg(t0));
+        as<HdStack>(entry)->nodeCount = call.reg(t0);
         call.move(a1, a2);
-        call.write<uint32_t>(entry + 0x30, call.reg(t1));
+        as<HdStack>(entry)->animInst = call.reg(t1);
         if (call.callGuest(8, kCopyVector, kFrom))
             return;
         [[fallthrough]];
@@ -119,7 +123,7 @@ TMB_ROUTINE(0x1d1bc0, "hdPush__FPP9_hierheadiP8_fvectorT2UiP17_animCharInstance"
         if (call.reg64(v0) != 0)
         {
             const uint32_t entry = call.reg(s1);
-            const uint64_t current = call.read<uint64_t>(sym::hdCurStack_551e40 + 0x28);
+            const uint64_t current = element<&GameBss::hdCurStack_551e40>(sym::hdCurStack_551e40).nodeFields;
             const uint64_t high = (static_cast<uint64_t>(static_cast<int64_t>(current) >> 32) & 0x3fff) << 32;
             const uint64_t low = (static_cast<uint64_t>(static_cast<int64_t>(current << 16) >> 32) & 0x7ff) << 16;
             constexpr uint64_t kLowMask = 0xfffffffff800ffffull;
@@ -196,30 +200,31 @@ TMB_ROUTINE(0x1d1c98, "hdPop__FP8_hdstackPP9_hierhead", calls, v0)
     case kTo:
     {
         const uint32_t entry = call.reg(s0), out = call.reg(s1);
+        // type: entry HdStack
         constexpr uint64_t kLowMask = 0xfffffffff800ffffull;
-        const uint64_t high = static_cast<uint64_t>(call.read<uint32_t>(entry + 0x2c) & 0x3fff) << 32;
+        const uint64_t high = static_cast<uint64_t>(as<HdStack>(entry)->nodeId & 0x3fff) << 32;
         uint64_t merged = (call.read<uint64_t>(out + 0x28) & 0xffffc000ffffffffull) | high;
         call.write<uint64_t>(out + 0x28, merged);
         const uint64_t low =
-            (static_cast<uint64_t>(static_cast<int64_t>(call.read<uint64_t>(entry + 0x28) << 16) >> 32) & 0x7ff) << 16;
+            (static_cast<uint64_t>(static_cast<int64_t>(as<HdStack>(entry)->nodeFields << 16) >> 32) & 0x7ff) << 16;
         merged = (merged & kLowMask) | low;
         call.write<uint64_t>(out + 0x28, merged);
-        const uint32_t left = call.read<uint32_t>(entry + 0x24) - 1;
+        const uint32_t left = as<HdStack>(entry)->nodeCount - 1;
         call.leave(a1, 0xf800ffffu);
-        call.leave(v1, call.read<uint16_t>(entry + 0x28));
-        call.leave(a0, call.read<uint32_t>(entry + 0x30));
+        call.leave(v1, as<HdStack>(entry)->matrixIndex);
+        call.leave(a0, as<HdStack>(entry)->animInst);
         call.leave(v0, left);
         call.write<uint16_t>(out + 0x28, static_cast<uint16_t>(call.reg(v1)));
         call.write<uint32_t>(out + 0x30, call.reg(a0));
-        call.write<uint32_t>(entry + 0x24, left);
+        as<HdStack>(entry)->nodeCount = left;
         if (left == 0)
         {
             const uint32_t index = sdata->hdStackIdx_4fbee0 - 1;
             sdata->hdStackIdx_4fbee0 = index;
             return finish(index);
         }
-        call.leave(v0, call.read<uint32_t>(entry + 0x20) + 4);
-        call.write<uint32_t>(entry + 0x20, call.reg(v0));
+        call.leave(v0, as<HdStack>(entry)->nodes + 4);
+        as<HdStack>(entry)->nodes = call.reg(v0);
         return finish(sdata->hdStackIdx_4fbee0);
     }
     default:
@@ -382,19 +387,19 @@ objectsTested:
     call.leave(a1, sdata->hdResult_4fbedc);
     // type: a1 HdResult
     call.write<uint64_t>(call.reg(a1), call.reg64(a0));
-    call.leave64(v1, as<GameBss>(call.reg(a2) - 0x53888)->hdClosestResult_54f880[2]);
+    call.leave64(v1, element<&GameBss::hdClosestResult_54f880>(call.reg(a2) + 0x8));
     call.write<uint64_t>(call.reg(a1) + 8, call.reg64(v1));
-    call.leave64(a0, as<GameBss>(call.reg(a2) - 0x53888)->hdClosestResult_54f880[3]);
+    call.leave64(a0, element<&GameBss::hdClosestResult_54f880>(call.reg(a2) + 0x10));
     call.write<uint64_t>(call.reg(a1) + 0x10, call.reg64(a0));
-    call.leave64(v1, as<GameBss>(call.reg(a2) - 0x53888)->hdClosestResult_54f880[4]);
+    call.leave64(v1, element<&GameBss::hdClosestResult_54f880>(call.reg(a2) + 0x18));
     call.write<uint64_t>(call.reg(a1) + 0x18, call.reg64(v1));
-    call.leave64(a0, as<GameBss>(call.reg(a2) - 0x53888)->hdClosestResult_54f880[5]);
+    call.leave64(a0, element<&GameBss::hdClosestResult_54f880>(call.reg(a2) + 0x20));
     call.write<uint64_t>(call.reg(a1) + 0x20, call.reg64(a0));
-    call.leave64(v1, as<GameBss>(call.reg(a2) - 0x53888)->hdClosestResult_54f880[6]);
+    call.leave64(v1, element<&GameBss::hdClosestResult_54f880>(call.reg(a2) + 0x28));
     call.write<uint64_t>(call.reg(a1) + 0x28, call.reg64(v1));
-    call.leave64(a0, as<GameBss>(call.reg(a2) - 0x53888)->hdClosestResult_54f880[7]);
+    call.leave64(a0, element<&GameBss::hdClosestResult_54f880>(call.reg(a2) + 0x30));
     call.write<uint64_t>(call.reg(a1) + 0x30, call.reg64(a0));
-    call.leave64(v1, as<GameBss>(call.reg(a2) - 0x53880)->hdClosestResult_54f880[7]);
+    call.leave64(v1, element<&GameBss::hdClosestResult_54f880>(call.reg(a2) + 0x38));
     call.write<uint64_t>(call.reg(a1) + 0x38, call.reg64(v1));
     goto done;
 anyHit:
@@ -410,7 +415,7 @@ anyHit:
     f[0] = as<HdLosTestFrame>(call.sp())->terrainDistSq;
     if (call.reg64(v0) == 0)
         goto takeObject;
-    f[1] = call.read<uint32_t>(call.reg(a1) + 0x24);
+    f[1] = as<Vehicle>(call.reg(a1) - 0x1b0)->positionWord4;
     bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
     call.leave64(v0, as<HdLosTestFrame>(call.sp())->terrainResult);
     if (!bozo::fcond(ctx))
@@ -419,21 +424,21 @@ takeObject:
     call.leave64(v1, call.read<uint64_t>(call.reg(v1) - 0x780));
     call.leave(a0, sdata->hdResult_4fbedc);
     as<CameraLos>(call.reg(a0))->result00 = call.reg64(v1);
-    call.leave64(v0, as<GameBss>(call.reg(a1) - 0x53888)->hdClosestResult_54f880[2]);
-    as<Camera>(call.reg(a0) - 0xe60)->los[0].result08 = call.reg64(v0);
-    call.leave64(v1, as<GameBss>(call.reg(a1) - 0x53888)->hdClosestResult_54f880[3]);
-    as<Camera>(call.reg(a0) - 0xe60)->los[0].result10 = call.reg64(v1);
-    call.leave64(v0, as<GameBss>(call.reg(a1) - 0x53888)->hdClosestResult_54f880[4]);
-    as<Camera>(call.reg(a0) - 0xe60)->los[0].result18 = call.reg64(v0);
-    call.leave64(v1, as<GameBss>(call.reg(a1) - 0x53888)->hdClosestResult_54f880[5]);
-    as<Camera>(call.reg(a0) - 0xe60)->los[0].result20 = call.reg64(v1);
-    call.leave64(v0, as<GameBss>(call.reg(a1) - 0x53888)->hdClosestResult_54f880[6]);
-    as<Camera>(call.reg(a0) - 0xe60)->los[0].result28 = call.reg64(v0);
-    call.leave64(v1, as<GameBss>(call.reg(a1) - 0x53888)->hdClosestResult_54f880[7]);
-    as<Camera>(call.reg(a0) - 0xe60)->los[0].result30 = call.reg64(v1);
+    call.leave64(v0, element<&GameBss::hdClosestResult_54f880>(call.reg(a1) + 0x8));
+    element<&Camera::los>(call.reg(a0)).result08 = call.reg64(v0);
+    call.leave64(v1, element<&GameBss::hdClosestResult_54f880>(call.reg(a1) + 0x10));
+    element<&Camera::los>(call.reg(a0)).result10 = call.reg64(v1);
+    call.leave64(v0, element<&GameBss::hdClosestResult_54f880>(call.reg(a1) + 0x18));
+    element<&Camera::los>(call.reg(a0)).result18 = call.reg64(v0);
+    call.leave64(v1, element<&GameBss::hdClosestResult_54f880>(call.reg(a1) + 0x20));
+    element<&Camera::los>(call.reg(a0)).result20 = call.reg64(v1);
+    call.leave64(v0, element<&GameBss::hdClosestResult_54f880>(call.reg(a1) + 0x28));
+    element<&Camera::los>(call.reg(a0)).result28 = call.reg64(v0);
+    call.leave64(v1, element<&GameBss::hdClosestResult_54f880>(call.reg(a1) + 0x30));
+    element<&Camera::los>(call.reg(a0)).result30 = call.reg64(v1);
     // type: a1 HdClosestResult
     call.leave64(v0, as<HdClosestResult>(call.reg(a1))->tail38);
-    as<Camera>(call.reg(a0) - 0xe60)->los[0].result38 = call.reg64(v0);
+    element<&Camera::los>(call.reg(a0)).result38 = call.reg64(v0);
     goto distance;
 checkTerrain:
     call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(as<HdLosTestFrame>(call.sp())->terrainHit)));
@@ -1214,7 +1219,7 @@ sphereChild:
         goto nextReload;
     call.leave(a2, as<HierGridCell>(call.reg(s6))->nodes);
     call.leave(fp, 1);
-    call.leave(s4, call.read<uint32_t>(call.reg(a2) + 4));
+    call.leave(s4, as<HierNodeList>(call.reg(a2))->count);
     goto case1d10a8;
 sphereFailed:
     call.leave(fp, 1);
@@ -1281,7 +1286,7 @@ endMoved:
 translateEmpty:
     call.leave(a2, as<HierGridCell>(call.reg(s6))->nodes);
     call.leave(fp, 1);
-    call.leave(s4, call.read<uint32_t>(call.reg(a2) + 4));
+    call.leave(s4, as<HierNodeList>(call.reg(a2))->count);
     goto case1d10a8;
 case1d0d4c:
     call.leave(v0, call.reg(a2) + call.reg(a1));
@@ -1401,7 +1406,7 @@ transformChild:
         goto nextReload;
     call.leave(a2, as<HierGridCell>(call.reg(s6))->nodes);
     call.leave(fp, 1);
-    call.leave(s4, call.read<uint32_t>(call.reg(a2) + 4));
+    call.leave(s4, as<HierNodeList>(call.reg(a2))->count);
     goto case1d10a8;
 case1d0ed8:
     call.leave(v1, call.reg(a2) + call.reg(a1));
@@ -1528,7 +1533,7 @@ animTransDone:
     if (call.reg64(v0) != 0)
         goto case1d10a8;
     call.leave(fp, 1);
-    call.leave(s4, call.read<uint32_t>(call.reg(a2) + 4));
+    call.leave(s4, as<HierNodeList>(call.reg(a2))->count);
     goto case1d10a8;
 case1d107c:
     call.leave(v0, call.reg(a2) + call.reg(a1));
@@ -1569,9 +1574,9 @@ lastNode:
     call.leave(a2, call.reg(s7) + 0x1e40);
     // type: a2 HdCurStack
     call.leave(a3, 0x550000);
-    call.leave64(a1, as<GameBss>(call.reg(a2) - 0x538c0)->hdStack_54f8c0[5]);
+    call.leave64(a1, element<&GameBss::hdStack_54f8c0>(call.reg(a2) + 0x28));
     call.leave(a3, call.reg(a3) - 0x740);
-    call.leave64(a0, as<GameBss>(call.reg(a3) - 0x538c0)->hdStack_54f8c0[5]);
+    call.leave64(a0, element<&GameBss::hdStack_54f8c0>(call.reg(a3) + 0x28));
     call.leave(v0, 0xffffc000);
     call.leave64(v0, call.reg64(v0) << 16);
     call.leave64(v0, call.reg64(v0) | 0xffffull);
@@ -1593,7 +1598,7 @@ lastNode:
     call.leave(s0, call.reg(s0) + 8);
     call.leave64(a0, call.reg64(a0) | call.reg64(a1));
     call.leave(t0, 1);
-    as<GameBss>(call.reg(a3) - 0x538c0)->hdStack_54f8c0[5] = call.reg64(a0);
+    element<&GameBss::hdStack_54f8c0>(call.reg(a3) + 0x28) = call.reg64(a0);
     call.leave(a1, sdata->hdMatIdx_4fbee4);
     call.leave(a3, call.reg(a2) + 0x10);
     call.leave(a0, as<HierGridCell>(call.reg(s6))->nodes);
@@ -1741,7 +1746,7 @@ objectEndMoved:
     call.move(a2, fp);
     if (call.callGuest(8, kMathfMulVec, kObjectEndTurned)) return;
 objectEndTurned:
-    call.leave64(v0, as<GameBss>(call.reg(s7) - 0x538c0)->hdStack_54f8c0[5]);
+    call.leave64(v0, element<&GameBss::hdStack_54f8c0>(call.reg(s7) + 0x28));
     call.leave(v1, 0xffffc000);
     call.leave64(v1, call.reg64(v1) << 16);
     call.leave64(v1, call.reg64(v1) | 0xffffull);
@@ -1757,7 +1762,7 @@ objectEndTurned:
     sdata->hdStackIdx_4fbee0 = 0;
     call.leave64(v0, call.reg64(v0) & call.reg64(a1));
     call.move(a0, s3);
-    as<GameBss>(call.reg(s7) - 0x538c0)->hdStack_54f8c0[5] = call.reg64(v0);
+    element<&GameBss::hdStack_54f8c0>(call.reg(s7) + 0x28) = call.reg64(v0);
     call.leave(a1, 0);
     call.move(a2, s6);
     call.move(a3, fp);
@@ -2232,12 +2237,13 @@ matrixStacked:
     call.leave(v1, call.read<uint16_t>(sym::hdMatIdx_4fbee4));
     call.leave64(v0, 0 | 0xfffcull);
     call.leave64(v0, call.reg64(v0) << 16);
-    call.leave(a0, call.read<uint16_t>((call.reg(s3) + 8)));
+    // type: s3 hierrotate
+    call.leave(a0, as<hierrotate>(call.reg(s3))->childCountHalf);
     // type: s0 HdCurStack
     as<HdCurStack>(call.reg(s0))->matrixIndex = call.reg(v1);
-    call.leave(a1, call.read<uint32_t>(call.reg(s3) + 0x50));
+    call.leave(a1, as<hierrotate>(call.reg(s3))->firstChild);
     call.leave(t0, call.reg(a0) - 0x1);
-    call.leave64(v1, call.read<uint64_t>(call.reg(s3)));
+    call.leave64(v1, as<hierrotate>(call.reg(s3))->headWords);
     call.leave64(v0, call.reg64(v1) & call.reg64(v0));
     as<HdTraverse3Frame>(call.sp())->node = call.reg(a1);
     if (call.reg64(v0) == 0)
@@ -2255,7 +2261,7 @@ matrixStacked:
     call.leave64(v0, call.reg64(v0) << 32);
     call.leave64(a0, call.reg64(a0) | call.reg64(v0));
     as<HdCurStack>(call.reg(s0))->nodeFields = call.reg64(a0);
-    call.leave64(v1, call.read<uint64_t>(call.reg(s3)));
+    call.leave64(v1, as<hierrotate>(call.reg(s3))->headWords);
 transformLowBits:
     call.leave(v0, 0x30000);
     call.leave64(v0, call.reg64(v0) | 0xff80ull);
@@ -2479,20 +2485,20 @@ bspDone:
         goto checkFirstHit;
     call.leave64(v0, as<CameraLos>(call.reg(a0))->result00);
     call.write<uint64_t>(call.reg(v1) - 0x780, call.reg64(v0));
-    call.leave64(v1, as<Camera>(call.reg(a0) - 0xe60)->los[0].result08);
-    as<GameBss>(call.reg(a1) - 0x53888)->hdClosestResult_54f880[2] = call.reg64(v1);
-    call.leave64(v0, as<Camera>(call.reg(a0) - 0xe60)->los[0].result10);
-    as<GameBss>(call.reg(a1) - 0x53888)->hdClosestResult_54f880[3] = call.reg64(v0);
-    call.leave64(v1, as<Camera>(call.reg(a0) - 0xe60)->los[0].result18);
-    as<GameBss>(call.reg(a1) - 0x53888)->hdClosestResult_54f880[4] = call.reg64(v1);
-    call.leave64(v0, as<Camera>(call.reg(a0) - 0xe60)->los[0].result20);
-    as<GameBss>(call.reg(a1) - 0x53888)->hdClosestResult_54f880[5] = call.reg64(v0);
-    call.leave64(v1, as<Camera>(call.reg(a0) - 0xe60)->los[0].result28);
-    as<GameBss>(call.reg(a1) - 0x53888)->hdClosestResult_54f880[6] = call.reg64(v1);
-    call.leave64(v0, as<Camera>(call.reg(a0) - 0xe60)->los[0].result30);
-    as<GameBss>(call.reg(a1) - 0x53888)->hdClosestResult_54f880[7] = call.reg64(v0);
-    call.leave64(v1, as<Camera>(call.reg(a0) - 0xe60)->los[0].result38);
-    as<GameBss>(call.reg(a1) - 0x53880)->hdClosestResult_54f880[7] = call.reg64(v1);
+    call.leave64(v1, element<&Camera::los>(call.reg(a0)).result08);
+    element<&GameBss::hdClosestResult_54f880>(call.reg(a1) + 0x8) = call.reg64(v1);
+    call.leave64(v0, element<&Camera::los>(call.reg(a0)).result10);
+    element<&GameBss::hdClosestResult_54f880>(call.reg(a1) + 0x10) = call.reg64(v0);
+    call.leave64(v1, element<&Camera::los>(call.reg(a0)).result18);
+    element<&GameBss::hdClosestResult_54f880>(call.reg(a1) + 0x18) = call.reg64(v1);
+    call.leave64(v0, element<&Camera::los>(call.reg(a0)).result20);
+    element<&GameBss::hdClosestResult_54f880>(call.reg(a1) + 0x20) = call.reg64(v0);
+    call.leave64(v1, element<&Camera::los>(call.reg(a0)).result28);
+    element<&GameBss::hdClosestResult_54f880>(call.reg(a1) + 0x28) = call.reg64(v1);
+    call.leave64(v0, element<&Camera::los>(call.reg(a0)).result30);
+    element<&GameBss::hdClosestResult_54f880>(call.reg(a1) + 0x30) = call.reg64(v0);
+    call.leave64(v1, element<&Camera::los>(call.reg(a0)).result38);
+    element<&GameBss::hdClosestResult_54f880>(call.reg(a1) + 0x38) = call.reg64(v1);
     call.leave(v0, sdata->losFirstHit);
 checkFirstHit:
     call.leave(a0, call.reg(s5) + 0x1e40);
@@ -2502,20 +2508,20 @@ checkFirstHit:
 firstHit:
     call.leave64(v0, as<CameraLos>(call.reg(a0))->result00);
     call.write<uint64_t>(call.reg(v1) - 0x780, call.reg64(v0));
-    call.leave64(v1, as<Camera>(call.reg(a0) - 0xe60)->los[0].result08);
-    as<GameBss>(call.reg(a1) - 0x53888)->hdClosestResult_54f880[2] = call.reg64(v1);
-    call.leave64(v0, as<Camera>(call.reg(a0) - 0xe60)->los[0].result10);
-    as<GameBss>(call.reg(a1) - 0x53888)->hdClosestResult_54f880[3] = call.reg64(v0);
-    call.leave64(v1, as<Camera>(call.reg(a0) - 0xe60)->los[0].result18);
-    as<GameBss>(call.reg(a1) - 0x53888)->hdClosestResult_54f880[4] = call.reg64(v1);
-    call.leave64(v0, as<Camera>(call.reg(a0) - 0xe60)->los[0].result20);
-    as<GameBss>(call.reg(a1) - 0x53888)->hdClosestResult_54f880[5] = call.reg64(v0);
-    call.leave64(v1, as<Camera>(call.reg(a0) - 0xe60)->los[0].result28);
-    as<GameBss>(call.reg(a1) - 0x53888)->hdClosestResult_54f880[6] = call.reg64(v1);
-    call.leave64(v0, as<Camera>(call.reg(a0) - 0xe60)->los[0].result30);
-    as<GameBss>(call.reg(a1) - 0x53888)->hdClosestResult_54f880[7] = call.reg64(v0);
-    call.leave64(v1, as<Camera>(call.reg(a0) - 0xe60)->los[0].result38);
-    as<GameBss>(call.reg(a1) - 0x53880)->hdClosestResult_54f880[7] = call.reg64(v1);
+    call.leave64(v1, element<&Camera::los>(call.reg(a0)).result08);
+    element<&GameBss::hdClosestResult_54f880>(call.reg(a1) + 0x8) = call.reg64(v1);
+    call.leave64(v0, element<&Camera::los>(call.reg(a0)).result10);
+    element<&GameBss::hdClosestResult_54f880>(call.reg(a1) + 0x10) = call.reg64(v0);
+    call.leave64(v1, element<&Camera::los>(call.reg(a0)).result18);
+    element<&GameBss::hdClosestResult_54f880>(call.reg(a1) + 0x18) = call.reg64(v1);
+    call.leave64(v0, element<&Camera::los>(call.reg(a0)).result20);
+    element<&GameBss::hdClosestResult_54f880>(call.reg(a1) + 0x20) = call.reg64(v0);
+    call.leave64(v1, element<&Camera::los>(call.reg(a0)).result28);
+    element<&GameBss::hdClosestResult_54f880>(call.reg(a1) + 0x28) = call.reg64(v1);
+    call.leave64(v0, element<&Camera::los>(call.reg(a0)).result30);
+    element<&GameBss::hdClosestResult_54f880>(call.reg(a1) + 0x30) = call.reg64(v0);
+    call.leave64(v1, element<&Camera::los>(call.reg(a0)).result38);
+    element<&GameBss::hdClosestResult_54f880>(call.reg(a1) + 0x38) = call.reg64(v1);
     goto pop;
 case1d1b60:
     call.leave(t0, std::bit_cast<uint32_t>(as<animtransform>(call.reg(s1))->angle2));
@@ -2817,7 +2823,7 @@ checkStart:
     if (call.callGuest(8, kMathfDotProduct, kEndClipped)) return;
 endClipped:
     f[0] = bozo::fdiv(ctx, f[20], f[0]);
-    f[4] = as<GameBss>(call.reg(s2) - 0x5386c)->hdRayDir_54f870[0];
+    f[4] = element<&GameBss::hdRayDir_54f870>(call.reg(s2) + 0x4);
     f[1] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s2))->z);
     f[3] = call.read<uint32_t>(call.reg(s3) - 0x790);
     f[5] = as<HdColNode4Frame>(call.sp())->clipEndX;
@@ -2845,7 +2851,7 @@ checkEnd:
     if (call.callGuest(8, kMathfDotProduct, kStartClipped)) return;
 startClipped:
     f[0] = bozo::fdiv(ctx, f[21], f[0]);
-    f[4] = as<GameBss>(call.reg(s2) - 0x5386c)->hdRayDir_54f870[0];
+    f[4] = element<&GameBss::hdRayDir_54f870>(call.reg(s2) + 0x4);
     f[1] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s2))->z);
     f[3] = call.read<uint32_t>(call.reg(s3) - 0x790);
     f[5] = as<HdColNode4Frame>(call.sp())->clipStartX;
@@ -2993,7 +2999,7 @@ TMB_ROUTINE(0x1d2178, "hdAnimTransNode__FP14_animtransformPP9_hierhead", calls, 
     call.move(s5, a1);
     call.leave(s0, 0);
     call.move(a1, s1);
-    call.leave(v0, as<GameBss>(call.reg(v1) - 0x55e40)->hdCurStack_551e40[0].animInst);
+    call.leave(v0, element<&GameBss::hdCurStack_551e40>(call.reg(v1)).animInst);
     call.leave(v1, call.reg(v0) + 4);
     call.move(a0, v0);
     if (call.reg64(v0) != 0)
@@ -3025,7 +3031,7 @@ checkWeight:
     if (call.reg64(s0) == 0)
         goto noValues;
     call.leave(v1, as<animtransform>(call.reg(s1))->matrixIndex);
-    call.leave(a0, as<GameBss>(call.reg(v0) - 0x55e40)->hdCurStack_551e40[0].animInst);
+    call.leave(a0, element<&GameBss::hdCurStack_551e40>(call.reg(v0)).animInst);
     call.leave(v1, call.reg(v1) << 6);
     call.leave(a1, as<animtransform>(call.reg(s1))->animated);
     call.leave(v0, as<animCharInstance>(call.reg(a0))->matrices);
@@ -3543,7 +3549,7 @@ normalTurned:
 slope:
     f[20] = bozo::fdiv(ctx, f[20], f[0]);
     f[2] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s2))->z);
-    f[3] = as<GameBss>(call.reg(s2) - 0x5386c)->hdRayDir_54f870[0];
+    f[3] = element<&GameBss::hdRayDir_54f870>(call.reg(s2) + 0x4);
     call.leave(s1, call.sp() + offsetof(HdLosResultFrame, offsetX));
     f[5] = call.read<uint32_t>(call.reg(s4) - 0x790);
     call.move(a0, s1);

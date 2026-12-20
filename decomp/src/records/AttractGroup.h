@@ -19,7 +19,7 @@ namespace tmb::decomp::records
         uint8_t pad0[0x4];
         uint32_t width;                          // +0x10 (float) group 0 +0x10 width (attractiCheckGroups)
         uint32_t depth;                          // +0x14 (float) group 0 +0x14 depth: the area's y extent (attractGetGroupTestPointIsIn: inside when local y < depth)
-        uint8_t pad1[0x4];
+        uint32_t maxBeadRange;                   // +0x18 (float) the group's bead range (attractGetMaxRangeForBeadBetweenGroups reads it; attractiInitGroupInfo clears it)
         uint32_t rotation;                       // +0x1c the area's rotation in whole degrees (attractGetGroupTestPointIsIn; 0 unrotated)
         int16_t pathPoint[72];                   // +0x20
         int8_t pathNextGroup[72];                // +0xb0
@@ -34,6 +34,7 @@ namespace tmb::decomp::records
     static_assert(offsetof(AttractGroup, z) == 0x8);
     static_assert(offsetof(AttractGroup, width) == 0x10);
     static_assert(offsetof(AttractGroup, depth) == 0x14);
+    static_assert(offsetof(AttractGroup, maxBeadRange) == 0x18);
     static_assert(offsetof(AttractGroup, rotation) == 0x1c);
     static_assert(offsetof(AttractGroup, pathPoint) == 0x20);
     static_assert(offsetof(AttractGroup, pathNextGroup) == 0xb0);

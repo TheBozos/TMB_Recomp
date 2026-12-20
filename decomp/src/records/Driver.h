@@ -84,7 +84,14 @@ namespace tmb::decomp::records
         uint32_t backtrackLimit;                 // +0x220 backtracks allowed (0 or 1 by level / vehicle kind) (driverInit; driverGetNextClosestPoint*)
         uint8_t pad6[0x4];
         uint32_t modeTime;                       // +0x228 frame time since driverSetDrivingMode (driverUpdate, aiUpdateInputs; past 420 in aiBait*)
-        uint32_t steerStrength;                  // +0x22c steering press strength, 100 = full (driverInit, driverSetDrivingMode, driverSmoothlyTurn)
+        union
+        {
+            uint32_t steerStrength;              // +0x22c steering press strength, 100 = full (driverInit, driverSetDrivingMode, driverSmoothlyTurn)
+            struct
+            {
+                uint8_t steerStrengthLow;        // +0x22c steerStrength's low byte (driverSmoothlyTurn reads it when the strength is not 100)
+            };
+        };
         uint32_t turnFrames;                     // +0x230 frames spent turning; past 240 the turn ends (driverUpdate, driverIsVehicleDoneTurning)
         uint32_t legFrames;                      // +0x234 frames moving between points on this leg (driverUpdate)
         uint32_t losProbeIndex;                  // +0x238 LOS probe checked this frame, 0..4 cycling, 4 the centre (driverInit, driverCheckDrivingLOS)
@@ -194,6 +201,7 @@ namespace tmb::decomp::records
     static_assert(offsetof(Driver, backtrackLimit) == 0x220);
     static_assert(offsetof(Driver, modeTime) == 0x228);
     static_assert(offsetof(Driver, steerStrength) == 0x22c);
+    static_assert(offsetof(Driver, steerStrengthLow) == 0x22c);
     static_assert(offsetof(Driver, turnFrames) == 0x230);
     static_assert(offsetof(Driver, legFrames) == 0x234);
     static_assert(offsetof(Driver, losProbeIndex) == 0x238);

@@ -2,6 +2,8 @@
 // lifted ones: reads and writes by name, the registers the original leaves at the end).
 #include "symbols.h"
 #include "tmb/decomp/routine.h"
+#include "records/HierScratchpad.h"
+#include "records/HierExtraBlock.h"
 #include "frames/pkt.h"
 #include "records/Vu1DmaPkt.h"
 #include "records/QwData.h"
@@ -11,6 +13,8 @@
 
 namespace sym = tmb::decomp::symbols;
 using tmb::decomp::Call;
+using tmb::decomp::records::HierScratchpad;
+using tmb::decomp::records::HierExtraBlock;
 using namespace tmb::decomp::frames;
 using tmb::decomp::records::Vu1DmaPkt;
 using tmb::decomp::records::QwData;
@@ -20,10 +24,10 @@ using tmb::decomp::records::hierobject;
 // pktInitVu1Dma(P9Vu1DmaPktP6QwDataT1)
 TMB_ROUTINE(0x1e9ad8, "pktInitVu1Dma__FP9Vu1DmaPktP6QwDataT1", leaf, none)
 {
-    call.write<int32_t>(call.arg(0) + 0x8u, static_cast<int32_t>(call.arg(1)));
-    call.write<int32_t>(call.arg(0) + 0x4u, static_cast<int32_t>(call.arg(2)));
-    call.write<int32_t>(call.arg(0) + 0xcu, 0);
-    call.write<int32_t>(call.arg(0), static_cast<int32_t>(call.arg(1)));
+    as<Vu1DmaPkt>(call.arg(0))->cursor = std::bit_cast<uint32_t>(static_cast<int32_t>(static_cast<int32_t>(call.arg(1))));
+    as<Vu1DmaPkt>(call.arg(0))->buffer1 = std::bit_cast<uint32_t>(static_cast<int32_t>(static_cast<int32_t>(call.arg(2))));
+    as<Vu1DmaPkt>(call.arg(0))->bufferIndex = std::bit_cast<uint32_t>(static_cast<int32_t>(0));
+    as<Vu1DmaPkt>(call.arg(0))->buffer0 = std::bit_cast<uint32_t>(static_cast<int32_t>(static_cast<int32_t>(call.arg(1))));
 }
 
 // void pktInitReverseAlphaOT(Vu1DmaPkt *pkt, QwData *ot, QwData **heads): the alpha ordering table, 129 DMA "next"
@@ -40,9 +44,9 @@ TMB_ROUTINE(0x1ea710, "pktInitReverseAlphaOT__FP9Vu1DmaPktP6QwDataPP6QwData", ca
     const uint32_t pkt = call.arg(0);
     if (call.from != kSlot)
     {
-        call.write<uint32_t>(pkt + 0x10, call.arg(1));
+        as<Vu1DmaPkt>(pkt)->alphaOT = call.arg(1);
         call.leave(v1, 0x80);
-        call.write<uint32_t>(pkt + 0x14, call.arg(2));
+        as<Vu1DmaPkt>(pkt)->alphaHeads = call.arg(2);
         call.leave(a1, call.arg(1) + 0x800);
         call.leave(a2, call.arg(2) + 0x200);
         call.leave(a3, kNextTag);
@@ -50,9 +54,10 @@ TMB_ROUTINE(0x1ea710, "pktInitReverseAlphaOT__FP9Vu1DmaPktP6QwDataPP6QwData", ca
     for (;;)
     {
         const uint32_t tag = call.reg(a1);
+        // type: tag QwData
         call.leave(v0, tag - 16);
-        call.write<uint32_t>(tag, call.reg(a3));
-        call.write<uint32_t>(tag + 4, call.reg(v0));
+        as<QwData>(tag)->word0 = call.reg(a3);
+        as<QwData>(tag)->word1 = call.reg(v0);
         call.leave(v1, call.reg(v1) - 1);
         call.write<uint32_t>(call.reg(a2), tag);
         call.move(a1, v0);
@@ -62,7 +67,7 @@ TMB_ROUTINE(0x1ea710, "pktInitReverseAlphaOT__FP9Vu1DmaPktP6QwDataPP6QwData", ca
         if (call.checkpoint(32, kSlot))
             return;
     }
-    call.leave(v1, call.read<uint32_t>(pkt + 0x10));
+    call.leave(v1, as<Vu1DmaPkt>(pkt)->alphaOT);
     const uint32_t end[4] = {kEndTag, 0, 0, 0};
     call.leaveQuad(v0, end);
     tmb::decomp::sq(call.ram, call.reg(v1), end);
@@ -78,11 +83,11 @@ TMB_ROUTINE(0x1ea628, "pktFlushVu1Objs__FP9Vu1DmaPkt", leaf, none)
         v0 = 2, v1 = 3, a1 = 5, a2 = 6
     };
     const uint32_t pkt = call.arg(0);
-    const uint32_t index = call.read<uint32_t>(pkt + 0xc) == 0 ? 1 : 0;
+    const uint32_t index = as<Vu1DmaPkt>(pkt)->bufferIndex == 0 ? 1 : 0;
     const uint32_t current = pkt + index * 4, other = pkt + (index ? 0 : 4);
     const uint32_t buffer = call.read<uint32_t>(current);
-    call.write<uint32_t>(pkt + 0xc, index);
-    call.write<uint32_t>(pkt + 0x8, buffer);
+    as<Vu1DmaPkt>(pkt)->bufferIndex = index;
+    as<Vu1DmaPkt>(pkt)->cursor = buffer;
     call.leave(v0, call.read<uint32_t>(other));
 
     // The registers the original leaves.
@@ -190,9 +195,11 @@ TMB_ROUTINE(0x1ea5c8, "pktAddVu1Tex__FP9Vu1DmaPktPUi", leaf, none)
     call.leave64(v0, call.reg64(v0) | 0xffffull);
     call.leave64(a1, call.reg64(a1) & call.reg64(v0));
     call.leave(v1, as<Vu1DmaPkt>(call.reg(a0))->cursor);
-    call.write<uint32_t>(call.reg(v1) + 4, call.reg(a1));
+    // type: v1 QwData
+    as<QwData>(call.reg(v1))->word1 = call.reg(a1);
     call.leave(a1, as<Vu1DmaPkt>(call.reg(a0))->cursor);
-    call.write<uint32_t>(call.reg(a1) + 8, call.reg(a3));
+    // type: a1 QwData
+    as<QwData>(call.reg(a1))->word2 = call.reg(a3);
     call.leave(v0, as<Vu1DmaPkt>(call.reg(a0))->cursor);
     call.leave(v0, call.reg(v0) + 0x10);
     as<Vu1DmaPkt>(call.reg(a0))->cursor = call.reg(v0);
@@ -354,15 +361,18 @@ TMB_ROUTINE(0x1e9bc0, "pktAddVu1Obj__FP9Vu1DmaPktP6QwDataP11_hierobjecti", calls
     }
     call.open64(0xc0, {{s7, 0xa0}, {s5, 0x80}, {s3, 0x60}, {s2, 0x50}, {s1, 0x40}, {s0, 0x30}, {ra, 0xb0}, {s6, 0x90}, {s4, 0x70}});
     call.leave(v0, 0x70000000);
+    // type: v0 HierScratchpad
     call.leave(s7, 0);
     call.move(s5, a1);
     call.leave(s3, 0);
     call.leave(s2, 1);
     call.move(s1, a2);
     call.move(s0, a0);
-    call.leave(s4, call.read<uint32_t>(call.reg(v0) + 0x38));
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x20));
+    call.leave(s4, as<HierScratchpad>(call.reg(v0))->extraBlock);
+    // type: s4 HierExtraBlock
+    call.leave(a0, as<HierScratchpad>(call.reg(v0))->animState);
     call.leave(s6, as<Vu1DmaPkt>(call.reg(s0))->cursor);
+    // type: s6 QwData
     call.ctx->r[v0] = bozo::mmi::por(call.ctx->r[0], call.ctx->r[0]);
     tmb::decomp::lifted::st128(call, call.reg(s6), &call.ctx->r[v0]);
     call.leave(v0, call.reg(a0) + 4);
@@ -372,29 +382,34 @@ TMB_ROUTINE(0x1e9bc0, "pktAddVu1Obj__FP9Vu1DmaPktP6QwDataP11_hierobjecti", calls
     if (call.reg64(v1) == 0)
         goto objectAddress;
     call.leave(v1, 0x70000000);
-    call.leave(v1, call.read<uint32_t>(call.reg(v1) + 0x20));
+    // type: v1 HierScratchpad
+    call.leave(v1, as<HierScratchpad>(call.reg(v1))->animState);
     call.leave(v0, as<hierobject>(call.reg(s1))->skeletonSet);
     call.leave(a0, call.read<uint32_t>(call.reg(v1) + 0x18));
     call.leave(v0, call.reg(v0) << 2);
     call.leave(a1, as<Vu1DmaPkt>(call.reg(s0))->cursor);
+    // type: a1 QwData
     call.leave(v0, call.reg(v0) + call.reg(a0));
     call.leave(v1, call.read<uint32_t>(call.reg(v0)));
-    call.write<uint32_t>(call.reg(a1) + 4, call.reg(v1));
+    as<QwData>(call.reg(a1))->word1 = call.reg(v1);
     goto callTag;
 objectAddress:
     call.leave(v1, as<Vu1DmaPkt>(call.reg(s0))->cursor);
+    // type: v1 QwData
     call.leave(v0, as<hierobject>(call.reg(s1))->vuData);
-    call.write<uint32_t>(call.reg(v1) + 4, call.reg(v0));
+    as<QwData>(call.reg(v1))->word1 = call.reg(v0);
 callTag:
     call.leave(v1, as<Vu1DmaPkt>(call.reg(s0))->cursor);
+    // type: v1 QwData
     call.leave(v0, 0x10000000);
-    call.write<uint32_t>(call.reg(v1) + 8, call.reg(v0));
+    as<QwData>(call.reg(v1))->word2 = call.reg(v0);
     if (call.reg64(a3) == 0)
         goto noMatrices;
     call.leave(a0, as<Vu1DmaPkt>(call.reg(s0))->cursor);
+    // type: a0 QwData
     call.leave(v1, 0x6c040000);
     call.leave(s2, 5);
-    call.write<uint32_t>(call.reg(a0) + 0xc, call.reg(v1));
+    as<QwData>(call.reg(a0))->word3 = call.reg(v1);
     call.leave(v0, as<Vu1DmaPkt>(call.reg(s0))->cursor);
     call.leave(v0, call.reg(v0) + 0x10);
     call.move(a0, v0);
@@ -411,8 +426,9 @@ matrixWritten:
     tmb::decomp::lifted::st128(call, (call.reg(v1) + 0x40), &call.ctx->r[a0]);
     call.leave(v1, 0x6c030000);
     call.leave(a0, as<Vu1DmaPkt>(call.reg(s0))->cursor);
+    // type: a0 QwData
     call.leave64(v1, call.reg64(v1) | 0x6ull);
-    call.write<uint32_t>(call.reg(a0) + 0xc, call.reg(v1));
+    as<QwData>(call.reg(a0))->word3 = call.reg(v1);
     call.leave(v0, as<Vu1DmaPkt>(call.reg(s0))->cursor);
     call.leave(v0, call.reg(v0) + 0x10);
     call.move(a0, v0);
@@ -440,11 +456,12 @@ lights:
     call.leave(t0, 0);
     call.leave(v1, std::bit_cast<uint16_t>(as<hierobject>(call.reg(s1))->lightCount));
     call.leave(a1, as<Vu1DmaPkt>(call.reg(s0))->cursor);
+    // type: a1 QwData
     call.leave(v0, call.reg(v1) << 1);
     call.leave(v0, call.reg(v0) + call.reg(v1));
     call.leave(v0, call.reg(v0) << 16);
     call.leave64(v0, call.reg64(v0) | call.reg64(a0));
-    call.write<uint32_t>(call.reg(a1) + 0xc, call.reg(v0));
+    as<QwData>(call.reg(a1))->word3 = call.reg(v0);
     call.leave(v1, as<Vu1DmaPkt>(call.reg(s0))->cursor);
     call.leave(v0, std::bit_cast<uint16_t>(as<hierobject>(call.reg(s1))->lightCount));
     call.leave(v1, call.reg(v1) + 0x10);
@@ -539,24 +556,31 @@ texture:
     call.leave(at, 0x3f800000); // 1.0f
     f[2] = call.reg(at);
     call.leave(v0, as<Vu1DmaPkt>(call.reg(s0))->cursor);
-    call.write<uint32_t>(call.reg(v0) + 0xc, call.reg(v1));
+    // type: v0 QwData
+    as<QwData>(call.reg(v0))->word3 = call.reg(v1);
     call.leave(a0, as<Vu1DmaPkt>(call.reg(s0))->cursor);
+    // type: a0 QwData
     f[0] = as<PktAddVu1ObjFrame>(call.sp())->uvScrollU;
     call.leave(v0, call.reg(a0) + 0x10);
     as<Vu1DmaPkt>(call.reg(s0))->cursor = call.reg(v0);
     call.write<uint32_t>(call.reg(a0) + 0x10, f[0]);
     call.leave(v0, as<Vu1DmaPkt>(call.reg(s0))->cursor);
+    // type: v0 QwData
     f[0] = as<PktAddVu1ObjFrame>(call.sp())->uvScrollV;
-    call.write<uint32_t>(call.reg(v0) + 4, f[0]);
+    as<QwData>(call.reg(v0))->word1 = f[0];
     call.leave(v1, as<Vu1DmaPkt>(call.reg(s0))->cursor);
+    // type: v1 QwData
     f[0] = as<hierobject>(call.reg(s1))->vu1Param;
-    call.write<uint32_t>(call.reg(v1) + 8, f[0]);
+    as<QwData>(call.reg(v1))->word2 = f[0];
     call.leave(v0, as<Vu1DmaPkt>(call.reg(s0))->cursor);
+    // type: v0 QwData
     f[0] = std::bit_cast<uint32_t>(as<hierobject>(call.reg(s1))->shade);
-    call.write<uint32_t>(call.reg(v0) + 0xc, f[0]);
+    as<QwData>(call.reg(v0))->word3 = f[0];
     call.leave(at, 0x70000000); // 1.58456e+29f
-    f[0] = call.read<uint32_t>(call.reg(at) + 0x1c);
+    // type: at HierScratchpad
+    f[0] = as<HierScratchpad>(call.reg(at))->fade;
     call.leave(v1, as<Vu1DmaPkt>(call.reg(s0))->cursor);
+    // type: v1 QwData
     bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
     call.leave(v0, call.reg(v1) + 0x10);
     as<Vu1DmaPkt>(call.reg(s0))->cursor = call.reg(v0);
@@ -567,15 +591,18 @@ color:
     f[0] = std::bit_cast<uint32_t>(as<hierobject>(call.reg(s1))->colorR);
     call.write<uint32_t>(call.reg(v1) + 0x10, f[0]);
     call.leave(v0, as<Vu1DmaPkt>(call.reg(s0))->cursor);
+    // type: v0 QwData
     f[0] = std::bit_cast<uint32_t>(as<hierobject>(call.reg(s1))->colorG);
-    call.write<uint32_t>(call.reg(v0) + 4, f[0]);
+    as<QwData>(call.reg(v0))->word1 = f[0];
     call.leave(v1, as<Vu1DmaPkt>(call.reg(s0))->cursor);
+    // type: v1 QwData
     f[1] = std::bit_cast<uint32_t>(as<hierobject>(call.reg(s1))->colorB);
-    call.write<uint32_t>(call.reg(v1) + 8, f[1]);
+    as<QwData>(call.reg(v1))->word2 = f[1];
     f[0] = std::bit_cast<uint32_t>(as<hierobject>(call.reg(s1))->colorScale);
     call.leave(v0, as<Vu1DmaPkt>(call.reg(s0))->cursor);
+    // type: v0 QwData
     f[0] = bozo::fmul(ctx, f[2], f[0]);
-    call.write<uint32_t>(call.reg(v0) + 0xc, f[0]);
+    as<QwData>(call.reg(v0))->word3 = f[0];
     if (call.reg64(s3) == 0)
         goto tint;
     call.leave64(v0, static_cast<uint64_t>(static_cast<int16_t>(std::bit_cast<uint16_t>(as<hierobject>(call.reg(s1))->chanColorR))));
@@ -587,9 +614,10 @@ color:
     }
     call.leave(v1, call.read<uint32_t>(call.reg(s3)));
     call.leave(a0, as<Vu1DmaPkt>(call.reg(s0))->cursor);
+    // type: a0 QwData
     call.leave(v0, call.reg(v0) + call.reg(v1));
     f[0] = call.read<uint32_t>(call.reg(v0));
-    call.write<uint32_t>(call.reg(a0), f[0]);
+    as<QwData>(call.reg(a0))->word0 = f[0];
 colorG:
     call.leave64(v0, static_cast<uint64_t>(static_cast<int16_t>(std::bit_cast<uint16_t>(as<hierobject>(call.reg(s1))->chanColorG))));
     {
@@ -600,9 +628,10 @@ colorG:
     }
     call.leave(v1, call.read<uint32_t>(call.reg(s3)));
     call.leave(a0, as<Vu1DmaPkt>(call.reg(s0))->cursor);
+    // type: a0 QwData
     call.leave(v0, call.reg(v0) + call.reg(v1));
     f[0] = call.read<uint32_t>(call.reg(v0));
-    call.write<uint32_t>(call.reg(a0) + 4, f[0]);
+    as<QwData>(call.reg(a0))->word1 = f[0];
 colorB:
     call.leave64(v0, static_cast<uint64_t>(static_cast<int16_t>(std::bit_cast<uint16_t>(as<hierobject>(call.reg(s1))->chanColorB))));
     {
@@ -613,9 +642,10 @@ colorB:
     }
     call.leave(v1, call.read<uint32_t>(call.reg(s3)));
     call.leave(a0, as<Vu1DmaPkt>(call.reg(s0))->cursor);
+    // type: a0 QwData
     call.leave(v0, call.reg(v0) + call.reg(v1));
     f[0] = call.read<uint32_t>(call.reg(v0));
-    call.write<uint32_t>(call.reg(a0) + 8, f[0]);
+    as<QwData>(call.reg(a0))->word2 = f[0];
 colorA:
     call.leave64(v0, static_cast<uint64_t>(static_cast<int16_t>(std::bit_cast<uint16_t>(as<hierobject>(call.reg(s1))->chanColorA))));
     {
@@ -626,10 +656,11 @@ colorA:
     }
     call.leave(v1, call.read<uint32_t>(call.reg(s3)));
     call.leave(a0, as<Vu1DmaPkt>(call.reg(s0))->cursor);
+    // type: a0 QwData
     call.leave(v0, call.reg(v0) + call.reg(v1));
     f[0] = call.read<uint32_t>(call.reg(v0));
     f[0] = bozo::fmul(ctx, f[2], f[0]);
-    call.write<uint32_t>(call.reg(a0) + 0xc, f[0]);
+    as<QwData>(call.reg(a0))->word3 = f[0];
 tint:
     if (call.reg64(s4) == 0)
     {
@@ -650,28 +681,32 @@ gotEnabled:
     {
         const bool c = call.reg64(v0) != 0;
         call.leave(v0, as<Vu1DmaPkt>(call.reg(s0))->cursor);
+        // type: v0 QwData
         if (c)
             goto ambient;
     }
-    f[1] = call.read<uint32_t>(call.reg(s4) + 0x80);
-    f[0] = call.read<uint32_t>(call.reg(v0));
+    f[1] = as<HierExtraBlock>(call.reg(s4))->colorScaleX;
+    f[0] = as<QwData>(call.reg(v0))->word0;
     f[0] = bozo::fmul(ctx, f[0], f[1]);
-    call.write<uint32_t>(call.reg(v0), f[0]);
+    as<QwData>(call.reg(v0))->word0 = f[0];
     call.leave(v1, as<Vu1DmaPkt>(call.reg(s0))->cursor);
-    f[1] = call.read<uint32_t>(call.reg(s4) + 0x84);
-    f[0] = call.read<uint32_t>(call.reg(v1) + 4);
+    // type: v1 QwData
+    f[1] = as<HierExtraBlock>(call.reg(s4))->colorScaleY;
+    f[0] = as<QwData>(call.reg(v1))->word1;
     f[0] = bozo::fmul(ctx, f[0], f[1]);
-    call.write<uint32_t>(call.reg(v1) + 4, f[0]);
+    as<QwData>(call.reg(v1))->word1 = f[0];
     call.leave(v0, as<Vu1DmaPkt>(call.reg(s0))->cursor);
-    f[1] = call.read<uint32_t>(call.reg(s4) + 0x88);
-    f[0] = call.read<uint32_t>(call.reg(v0) + 8);
+    // type: v0 QwData
+    f[1] = as<HierExtraBlock>(call.reg(s4))->colorScaleZ;
+    f[0] = as<QwData>(call.reg(v0))->word2;
     f[0] = bozo::fmul(ctx, f[0], f[1]);
-    call.write<uint32_t>(call.reg(v0) + 8, f[0]);
+    as<QwData>(call.reg(v0))->word2 = f[0];
     call.leave(v1, as<Vu1DmaPkt>(call.reg(s0))->cursor);
-    f[1] = call.read<uint32_t>(call.reg(s4) + 0x8c);
-    f[0] = call.read<uint32_t>(call.reg(v1) + 0xc);
+    // type: v1 QwData
+    f[1] = as<HierExtraBlock>(call.reg(s4))->colorScaleW;
+    f[0] = as<QwData>(call.reg(v1))->word3;
     f[0] = bozo::fmul(ctx, f[0], f[1]);
-    call.write<uint32_t>(call.reg(v1) + 0xc, f[0]);
+    as<QwData>(call.reg(v1))->word3 = f[0];
     call.leave(v0, as<Vu1DmaPkt>(call.reg(s0))->cursor);
 ambient:
     call.leave(s2, call.reg(s2) + 3);
@@ -692,7 +727,8 @@ gotTodActive:
     tmb::decomp::lifted::st128(call, call.reg(a0), &call.ctx->r[v0]);
     call.leave64(v1, call.reg64(v1) | 0x14ull);
     call.leave(v0, as<Vu1DmaPkt>(call.reg(s0))->cursor);
-    call.write<uint32_t>(call.reg(v0) + 0xc, call.reg(v1));
+    // type: v0 QwData
+    as<QwData>(call.reg(v0))->word3 = call.reg(v1);
     call.leave(a0, as<Vu1DmaPkt>(call.reg(s0))->cursor);
     call.leave(v1, call.reg(a0) + 0x10);
     as<Vu1DmaPkt>(call.reg(s0))->cursor = call.reg(v1);
@@ -708,15 +744,18 @@ gotTodActive:
     if (call.callGuest(8, kViewGetAmbient, kGotViewAmbient)) return;
 gotViewAmbient:
     call.leave(v0, as<Vu1DmaPkt>(call.reg(s0))->cursor);
+    // type: v0 QwData
     call.ctx->r[a0] = bozo::mmi::por(call.ctx->r[0], call.ctx->r[0]);
     f[0] = as<PktAddVu1ObjFrame>(call.sp())->ambientR;
-    call.write<uint32_t>(call.reg(v0), f[0]);
+    as<QwData>(call.reg(v0))->word0 = f[0];
     call.leave(v1, as<Vu1DmaPkt>(call.reg(s0))->cursor);
+    // type: v1 QwData
     f[0] = as<PktAddVu1ObjFrame>(call.sp())->ambientG;
-    call.write<uint32_t>(call.reg(v1) + 4, f[0]);
+    as<QwData>(call.reg(v1))->word1 = f[0];
     call.leave(v0, as<Vu1DmaPkt>(call.reg(s0))->cursor);
+    // type: v0 QwData
     f[0] = as<PktAddVu1ObjFrame>(call.sp())->ambientB;
-    call.write<uint32_t>(call.reg(v0) + 8, f[0]);
+    as<QwData>(call.reg(v0))->word2 = f[0];
     call.leave(v1, as<Vu1DmaPkt>(call.reg(s0))->cursor);
     call.leave(v0, call.reg(v1) + 0x10);
     as<Vu1DmaPkt>(call.reg(s0))->cursor = call.reg(v0);
@@ -748,15 +787,18 @@ todAmbient:
     if (call.callGuest(8, kTodGetAmbient, kGotTodAmbient)) return;
 gotTodAmbient:
     call.leave(v0, as<Vu1DmaPkt>(call.reg(s0))->cursor);
+    // type: v0 QwData
     call.ctx->r[a0] = bozo::mmi::por(call.ctx->r[0], call.ctx->r[0]);
     f[0] = as<PktAddVu1ObjFrame>(call.sp())->ambientR;
-    call.write<uint32_t>(call.reg(v0), f[0]);
+    as<QwData>(call.reg(v0))->word0 = f[0];
     call.leave(v1, as<Vu1DmaPkt>(call.reg(s0))->cursor);
+    // type: v1 QwData
     f[0] = as<PktAddVu1ObjFrame>(call.sp())->ambientG;
-    call.write<uint32_t>(call.reg(v1) + 4, f[0]);
+    as<QwData>(call.reg(v1))->word1 = f[0];
     call.leave(v0, as<Vu1DmaPkt>(call.reg(s0))->cursor);
+    // type: v0 QwData
     f[0] = as<PktAddVu1ObjFrame>(call.sp())->ambientB;
-    call.write<uint32_t>(call.reg(v0) + 8, f[0]);
+    as<QwData>(call.reg(v0))->word2 = f[0];
     call.leave(v1, as<Vu1DmaPkt>(call.reg(s0))->cursor);
     call.leave(v0, call.reg(v1) + 0x10);
     as<Vu1DmaPkt>(call.reg(s0))->cursor = call.reg(v0);
@@ -779,6 +821,7 @@ gotTodFog:
     if (call.callGuest(8, kFogGetTODFogParms, kGotTodFogParms)) return;
 gotTodFogParms:
     call.leave(v1, as<Vu1DmaPkt>(call.reg(s0))->cursor);
+    // type: v1 QwData
 fogColor:
     call.leave(v0, 0x50000000);
     call.leave64(v0, call.reg64(v0) | 0x2ull);
@@ -789,13 +832,16 @@ fogColor:
     call.leave(a1, 0xe);
     call.leave(a3, 0x3d);
     call.leave(v1, as<Vu1DmaPkt>(call.reg(s0))->cursor);
+    // type: v1 QwData
     call.leave(v0, call.reg(v1) + 0x10);
     as<Vu1DmaPkt>(call.reg(s0))->cursor = call.reg(v0);
     call.write<uint64_t>(call.reg(v1) + 0x10, call.reg64(a0));
     call.leave(v0, as<Vu1DmaPkt>(call.reg(s0))->cursor);
-    call.write<uint64_t>(call.reg(v0) + 8, call.reg64(a1));
+    // type: v0 QwData
+    as<QwData>(call.reg(v0))->dword1 = call.reg64(a1);
     call.leave(v1, as<PktAddVu1ObjFrame>(call.sp())->fogG);
     call.leave(a2, as<Vu1DmaPkt>(call.reg(s0))->cursor);
+    // type: a2 QwData
     call.leave(a0, as<PktAddVu1ObjFrame>(call.sp())->fogR);
     call.leave64(v1, call.reg64(v1) << 8);
     call.leave(v0, as<PktAddVu1ObjFrame>(call.sp())->fogB);
@@ -806,7 +852,8 @@ fogColor:
     call.leave64(a0, call.reg64(a0) | call.reg64(v0));
     call.write<uint64_t>(call.reg(a2) + 0x10, call.reg64(a0));
     call.leave(v1, as<Vu1DmaPkt>(call.reg(s0))->cursor);
-    call.write<uint64_t>(call.reg(v1) + 8, call.reg64(a3));
+    // type: v1 QwData
+    as<QwData>(call.reg(v1))->dword1 = call.reg64(a3);
     call.leave(v0, as<Vu1DmaPkt>(call.reg(s0))->cursor);
     call.leave(v0, call.reg(v0) + 0x10);
     as<Vu1DmaPkt>(call.reg(s0))->cursor = call.reg(v0);
@@ -827,14 +874,16 @@ base:
     tmb::decomp::lifted::st128(call, call.reg(v0), &call.ctx->r[v1]);
     call.leave64(a0, call.reg64(a0) | 0x1full);
     call.leave(v1, as<Vu1DmaPkt>(call.reg(s0))->cursor);
-    call.write<uint32_t>(call.reg(v1), call.reg(a0));
+    // type: v1 QwData
+    as<QwData>(call.reg(v1))->word0 = call.reg(a0);
     call.leave64(v0, static_cast<uint64_t>(static_cast<int16_t>(std::bit_cast<uint16_t>(as<hierobject>(call.reg(s1))->matrixIndex))));
     call.leave(v1, call.read<uint32_t>(call.reg(s3)));
     call.leave(v0, call.reg(v0) << 2);
     call.leave(a0, as<Vu1DmaPkt>(call.reg(s0))->cursor);
+    // type: a0 QwData
     call.leave(v0, call.reg(v0) + call.reg(v1));
     f[0] = call.read<uint32_t>(call.reg(v0));
-    call.write<uint32_t>(call.reg(a0) + 4, f[0]);
+    as<QwData>(call.reg(a0))->word1 = f[0];
     call.leave(v0, as<Vu1DmaPkt>(call.reg(s0))->cursor);
     call.leave(v0, call.reg(v0) + 0x10);
     as<Vu1DmaPkt>(call.reg(s0))->cursor = call.reg(v0);
@@ -888,7 +937,8 @@ gotPointLightPacket:
     call.leave(a3, call.reg(s2) + 0xc);
     call.leave(a2, 0xa);
     call.leave(a0, as<Vu1DmaPkt>(call.reg(s0))->cursor);
-    call.write<uint32_t>(call.reg(a0) + 0xc, call.reg(v1));
+    // type: a0 QwData
+    as<QwData>(call.reg(a0))->word3 = call.reg(v1);
     call.leave(v0, as<Vu1DmaPkt>(call.reg(s0))->cursor);
     call.leave(v0, call.reg(v0) + 0x10);
     as<Vu1DmaPkt>(call.reg(s0))->cursor = call.reg(v0);
@@ -924,19 +974,22 @@ program:
     call.leave(v0, call.reg(v0) >> 3);
     call.leave(v1, 0x50000000);
     call.leave(a0, as<Vu1DmaPkt>(call.reg(s0))->cursor);
+    // type: a0 QwData
     call.leave64(v0, call.reg64(v0) | call.reg64(a1));
     call.leave64(v1, call.reg64(s2) | call.reg64(v1));
-    call.write<uint32_t>(call.reg(a0) + 0xc, call.reg(v0));
-    call.write<uint32_t>(call.reg(s6), call.reg(v1));
+    as<QwData>(call.reg(a0))->word3 = call.reg(v0);
+    as<QwData>(call.reg(s6))->word0 = call.reg(v1);
     goto end;
 objectProgram:
     call.leave(v0, 0x50000000);
     call.leave(a1, 0x70000000);
-    call.leave(a1, call.read<uint32_t>(call.reg(a1) + 0x3c));
+    // type: a1 HierScratchpad
+    call.leave(a1, as<HierScratchpad>(call.reg(a1))->renderMode);
     call.leave64(v0, call.reg64(s2) | call.reg64(v0));
-    call.write<uint32_t>(call.reg(s6), call.reg(v0));
+    as<QwData>(call.reg(s6))->word0 = call.reg(v0);
     call.leave(v1, as<Vu1DmaPkt>(call.reg(s0))->cursor);
-    call.write<uint32_t>(call.reg(v1), 0);
+    // type: v1 QwData
+    as<QwData>(call.reg(v1))->word0 = 0;
     call.leave(v0, as<hierobject>(call.reg(s1))->skeleton);
     {
         const bool c = call.reg64(v0) == 0;
@@ -945,14 +998,16 @@ objectProgram:
             goto plainProgram;
     }
     call.leave(a0, as<Vu1DmaPkt>(call.reg(s0))->cursor);
+    // type: a0 QwData
     call.leave64(v0, call.reg64(v0) | 0x2feull);
     call.leave(v1, 0x2000000);
-    call.write<uint32_t>(call.reg(a0) + 4, call.reg(v0));
+    as<QwData>(call.reg(a0))->word1 = call.reg(v0);
     call.leave64(v1, call.reg64(v1) | 0x81ull);
     call.leave(a0, 0xe000);
     call.leave64(a0, call.reg64(a0) << 20);
     call.leave(v0, as<Vu1DmaPkt>(call.reg(s0))->cursor);
-    call.write<uint32_t>(call.reg(v0) + 8, call.reg(v1));
+    // type: v0 QwData
+    as<QwData>(call.reg(v0))->word2 = call.reg(v1);
     call.leave64(a2, as<hierobject>(call.reg(s1))->flags);
     call.leave64(a0, call.reg64(a2) & call.reg64(a0));
     call.leave(v0, 0);
@@ -998,15 +1053,17 @@ plainProgram:
         goto endTag;
     }
     call.leave(a0, as<Vu1DmaPkt>(call.reg(s0))->cursor);
+    // type: a0 QwData
     call.leave(v0, 0x3000000);
     call.leave64(v0, call.reg64(v0) | 0x234ull);
     call.leave(v1, 0x2000000);
-    call.write<uint32_t>(call.reg(a0) + 4, call.reg(v0));
+    as<QwData>(call.reg(a0))->word1 = call.reg(v0);
     call.leave64(v1, call.reg64(v1) | 0xe6ull);
     call.leave(a0, 0xe000);
     call.leave64(a0, call.reg64(a0) << 20);
     call.leave(v0, as<Vu1DmaPkt>(call.reg(s0))->cursor);
-    call.write<uint32_t>(call.reg(v0) + 8, call.reg(v1));
+    // type: v0 QwData
+    as<QwData>(call.reg(v0))->word2 = call.reg(v1);
     call.leave64(a2, as<hierobject>(call.reg(s1))->flags);
     call.leave64(a0, call.reg64(a2) & call.reg64(a0));
     call.leave(v0, 0);
@@ -1105,6 +1162,7 @@ plainMode:
     goto mscal;
 plainDefault:
     call.leave(a0, as<Vu1DmaPkt>(call.reg(s0))->cursor);
+    // type: a0 QwData
     call.leave(v0, call.reg(v0) + 0xcc8);
 mscal:
     call.leave(v1, 0x15000000);
@@ -1239,10 +1297,11 @@ link:
     call.leave64(obj, call.reg64(obj) & call.reg64(a0));
     call.leave(v1, call.read<uint32_t>(call.reg(pkt) + 0x10));
     call.leave(a2, call.read<uint32_t>(call.reg(pkt) + 8));
+    // type: a2 QwData
     call.leave(v1, call.reg(a1) + call.reg(v1));
     call.leave(v0, call.read<uint32_t>(call.reg(v1) + 4));
     call.leave64(v0, call.reg64(v0) & call.reg64(a0));
-    call.write<uint32_t>(call.reg(a2) + 4, call.reg(v0));
+    as<QwData>(call.reg(a2))->word1 = call.reg(v0);
     call.leave(v1, call.read<uint32_t>(call.reg(pkt) + 0x10));
     call.leave(a1, call.reg(a1) + call.reg(v1));
     call.write<uint32_t>(call.reg(a1) + 4, call.reg(obj));

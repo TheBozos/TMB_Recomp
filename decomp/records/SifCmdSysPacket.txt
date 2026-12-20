@@ -1,0 +1,8 @@
+# SifCmdSysPacket: a SIF system command packet from the IOP (Sony sifcmd: the 16-byte SifCmdHeader, then the command's words), as _set_sreg (set a software register) and _change_addr (move the IOP buffer) read it.
+instances 0 18 0
+0 uint32_t psize the header's packet size (SifCmdHeader)
+4 uint32_t dest the header's destination
+8 uint32_t cid the header's command id
+c uint32_t opt the header's option word
+10 uint32_t arg0 (int32_t) _set_sreg: the register index; _change_addr: the IOP's new buffer address
+14 uint32_t arg1 _set_sreg: the value stored

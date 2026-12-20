@@ -6,3 +6,9 @@ instances 0 10 0
 c uint32_t word3 word 3: the second VIF code (0x11000000 FLUSH in texm) or a fog value (fog reads its +0xc)
 view 0 uint16_t half0 word0's low halfword: TEX0's base pointer, bits 14..15 kept (texmActivateTexture: (half & 0xc000) | base)
 view c uint16_t half6 word3's low halfword, read sign-tested by pktAddVu1Obj on its extra block (s5 +0xc)
+view 8 uint8_t rgbaR byte 8: RGBAQ red in a REGLIST quadword (fontSetColorGifTag: the font's colour after PRIM)
+view 9 uint8_t rgbaG byte 9: RGBAQ green (fontSetColorGifTag)
+view a uint8_t rgbaB byte 10: RGBAQ blue (fontSetColorGifTag)
+view b uint8_t rgbaA byte 11: RGBAQ alpha (fontSetColorGifTag)
+view 0 uint64_t dword0 words 0..1 as one doubleword: a GIF tag's low half, or in A+D mode the data
+view 8 uint64_t dword1 words 2..3 as one doubleword: a GIF tag's register list, or in A+D mode the register

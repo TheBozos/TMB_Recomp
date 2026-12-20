@@ -21,6 +21,7 @@ using tmb::decomp::sdata;
 
 namespace sym = tmb::decomp::symbols;
 using tmb::decomp::Call;
+using tmb::decomp::element;
 using namespace tmb::decomp::frames;
 using tmb::decomp::records::ViewportDef;
 using tmb::decomp::records::MotionBlurPacket;
@@ -34,7 +35,7 @@ TMB_ROUTINE(0x1bd318, "setEnable__12MotionBlurAAbi", leaf, none)
     };
     call.leave(v0, sym::stat_enabled);
     call.leave(a1, (call.reg(a1) << 2) + sym::stat_enabled);
-    as<GameData>(call.reg(a1) - 0x255990)->stat_enabled[0] = call.reg(a0);
+    element<&GameData::stat_enabled>(call.reg(a1)) = call.reg(a0);
 }
 TMB_WAITS(0x1bd318);
 
@@ -60,6 +61,8 @@ TMB_ROUTINE(0x1bd2b0, "setAlpha__12MotionBlurAAfi", leaf, none)
     ctx->fu[12] = bozo::fmul(ctx, ctx->fu[12], k128);
     const uint32_t fb1 = offset + sym::fb1Packet;
     const uint32_t fb0 = offset + sym::fb0Packet;
+    // type: fb1 MotionBlurPacket
+    // type: fb0 MotionBlurPacket
     call.leave(v1, sym::fb0Packet);
     call.leave(a2, kSelectors);
     ctx->fu[12] = bozo::fdiv(ctx, ctx->fu[12], k100);
@@ -69,8 +72,8 @@ TMB_ROUTINE(0x1bd2b0, "setAlpha__12MotionBlurAAfi", leaf, none)
     const int64_t fix = static_cast<int16_t>(ctx->fu[0]);
     const uint64_t word = (static_cast<uint64_t>(fix) << 32) | kSelectors;
     call.leave64(v0, word);
-    call.write<uint64_t>(fb0 + 0x50, word);
-    call.write<uint64_t>(fb1 + 0x50, word);
+    as<MotionBlurPacket>(fb0)->alpha = word;
+    as<MotionBlurPacket>(fb1)->alpha = word;
 }
 TMB_WAITS(0x1bd2b0);
 // void MotionBlurAA::setEnlarge(float percent, int buffer): enlarges the blur copy by percent (128 * percent / 100
@@ -227,7 +230,7 @@ TMB_ROUTINE(0x1bd478, "drawOverlay__12MotionBlurAAii", calls, none)
     call.move(view, a1);
     call.leave(v1, call.reg(view) << 2);
     call.leave(v1, call.reg(v1) + call.reg(v0));
-    call.leave(v0, as<GameData>(call.reg(v1) - 0x255990)->stat_enabled[0]);
+    call.leave(v0, element<&GameData::stat_enabled>(call.reg(v1)));
     call.move(which, a0);
     if (call.reg64(v0) == 0)
         goto done;
@@ -400,7 +403,7 @@ haveDef:
     call.leave64(a2, call.reg64(a2) >> 32);
     call.leave64(a0, call.reg64(a0) | call.reg64(t3));
     call.leave(a3, 6);
-    call.write<uint64_t>(call.reg(packet0) + 0x20, call.reg64(a0));
+    as<Fb1Packet>(call.reg(packet0))->tex0 = call.reg64(a0);
     call.leave(t0, 0x60);
     call.leave(a1, 0x64);
     call.leave(s2, 0x42);
@@ -466,7 +469,7 @@ haveDef:
     as<Fb1Packet>(call.reg(packet1))->spriteTag = call.reg64(t3);
     as<Fb1Packet>(call.reg(packet1))->colorR = call.reg(a0);
     call.write<uint64_t>(call.reg(packet0) + 0x80, 0);
-    call.write<uint32_t>(call.reg(packet0) + 0xa0, call.reg(a0));
+    as<Fb1Packet>(call.reg(packet0) - 0x14)->uv0V = call.reg(a0);
     as<MotionBlurPacket>(call.reg(a1) - 0xa0)->colorA = call.reg(a0);
     as<Fb1Packet>(call.reg(v1) - 0xa0)->colorA = call.reg(a0);
     as<Fb1Packet>(call.reg(v1) - 0xa0)->colorG = call.reg(a0);

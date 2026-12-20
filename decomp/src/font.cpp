@@ -123,13 +123,14 @@ TMB_ROUTINE(0x1c4258, "fontSetColor__Fiiii", calls, none)
         v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8
     };
     const uint32_t font = sym::fontInfo + (call.reg(a0) << 5);
+    // type: font FontInfo
     call.leave(v0, sym::fontInfo);
     call.leave(v1, font);
     call.leave(t0, 0x80);
-    call.write<uint8_t>(font + 0x1b, 0x80);
-    call.write<uint8_t>(font + 0x18, static_cast<uint8_t>(call.reg(a1)));
-    call.write<uint8_t>(font + 0x19, static_cast<uint8_t>(call.reg(a2)));
-    call.write<uint8_t>(font + 0x1a, static_cast<uint8_t>(call.reg(a3)));
+    as<FontInfo>(font)->alpha = 0x80;
+    as<FontInfo>(font)->red = static_cast<uint8_t>(call.reg(a1));
+    as<FontInfo>(font)->green = static_cast<uint8_t>(call.reg(a2));
+    as<FontInfo>(font)->blue = static_cast<uint8_t>(call.reg(a3));
     call.jumpGuest(0x1c4118); // fontSetColorGifTag
 }
 
@@ -169,9 +170,10 @@ TMB_ROUTINE(0x1c4428, "fontStringWidth__FiPc", calls, v0)
             goto measured;
         }
         const uint32_t font = sym::fontInfo + (call.reg(s1) << 5);
+        // type: font FontInfo
         call.leave(v1, font);
         call.leave(a0, call.reg(a0) - call.reg(s0));
-        call.leave(v0, call.read<uint16_t>(font + 0xe));
+        call.leave(v0, std::bit_cast<uint16_t>(as<FontInfo>(font)->advance));
         call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(a0), call.reg(v0)));
         return finish();
     }
@@ -180,8 +182,9 @@ TMB_ROUTINE(0x1c4428, "fontStringWidth__FiPc", calls, v0)
     {
         call.leave(v1, sym::fontInfo);
         const uint32_t font = sym::fontInfo + (call.reg(s1) << 5);
+        // type: font FontInfo
         call.leave(a0, font);
-        call.leave(a1, call.read<uint16_t>(font + 0xe));
+        call.leave(a1, std::bit_cast<uint16_t>(as<FontInfo>(font)->advance));
         call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(v0), call.reg(a1)));
         return finish();
     }
@@ -229,16 +232,18 @@ TMB_ROUTINE(0x1c4118, "fontSetColorGifTag__Fi", leaf, none)
     sdata->QuadCnt = entry;
     const uint32_t font = sym::fontInfo + (call.reg(t2) << 5);
     const uint32_t slot = packet + (entry << 4);
-    const uint8_t alpha = call.read<uint8_t>(font + 0x1b);
-    const uint8_t red = call.read<uint8_t>(font + 0x18);
-    const uint8_t green = call.read<uint8_t>(font + 0x19);
-    const uint8_t blue = call.read<uint8_t>(font + 0x1a);
-    call.write<uint64_t>(slot, kPrim);
-    call.write<uint32_t>(slot + 0xc, kOne);
-    call.write<uint8_t>(slot + 0x8, red);
-    call.write<uint8_t>(slot + 0x9, green);
-    call.write<uint8_t>(slot + 0xa, blue);
-    call.write<uint8_t>(slot + 0xb, alpha);
+    // type: slot QwData
+    // type: font FontInfo
+    const uint8_t alpha = as<FontInfo>(font)->alpha;
+    const uint8_t red = as<FontInfo>(font)->red;
+    const uint8_t green = as<FontInfo>(font)->green;
+    const uint8_t blue = as<FontInfo>(font)->blue;
+    as<QwData>(slot)->dword0 = kPrim;
+    as<QwData>(slot)->word3 = kOne;
+    as<QwData>(slot)->rgbaR = red;
+    as<QwData>(slot)->rgbaG = green;
+    as<QwData>(slot)->rgbaB = blue;
+    as<QwData>(slot)->rgbaA = alpha;
     sdata->QuadCnt = entry + 1;
 
     // The registers the original leaves.
@@ -264,13 +269,14 @@ TMB_ROUTINE(0x1c41e8, "fontDimColor__Fi", calls, none)
     };
     constexpr uint32_t kSetColorGifTag = 0x1c4118;
     const uint32_t font = sym::fontInfo + (call.reg(a0) << 5);
-    const uint32_t red = call.read<uint8_t>(font + 0x18) >> 1;
-    const uint32_t green = call.read<uint8_t>(font + 0x19) >> 1;
-    const uint32_t blue = call.read<uint8_t>(font + 0x1a) >> 1;
-    call.write<uint8_t>(font + 0x1b, 0x80);
-    call.write<uint8_t>(font + 0x18, static_cast<uint8_t>(red));
-    call.write<uint8_t>(font + 0x19, static_cast<uint8_t>(green));
-    call.write<uint8_t>(font + 0x1a, static_cast<uint8_t>(blue));
+    // type: font FontInfo
+    const uint32_t red = as<FontInfo>(font)->red >> 1;
+    const uint32_t green = as<FontInfo>(font)->green >> 1;
+    const uint32_t blue = as<FontInfo>(font)->blue >> 1;
+    as<FontInfo>(font)->alpha = 0x80;
+    as<FontInfo>(font)->red = static_cast<uint8_t>(red);
+    as<FontInfo>(font)->green = static_cast<uint8_t>(green);
+    as<FontInfo>(font)->blue = static_cast<uint8_t>(blue);
     call.leave(v0, green);
     call.leave(v1, font);
     call.leave(a1, blue);
@@ -289,14 +295,15 @@ TMB_ROUTINE(0x1c4228, "fontSetHilightColor__Fi", calls, none)
     };
     constexpr uint32_t kSetColorGifTag = 0x1c4118;
     const uint32_t font = sym::fontInfo + (call.reg(a0) << 5);
+    // type: font FontInfo
     call.leave(v1, font);
     call.leave(a2, 0x80);
     call.leave(a1, 0xc0);
     call.leave(v0, 0xff);
-    call.write<uint8_t>(font + 0x1b, 0x80);
-    call.write<uint8_t>(font + 0x18, 0xff);
-    call.write<uint8_t>(font + 0x19, 0xc0);
-    call.write<uint8_t>(font + 0x1a, 0x80);
+    as<FontInfo>(font)->alpha = 0x80;
+    as<FontInfo>(font)->red = 0xff;
+    as<FontInfo>(font)->green = 0xc0;
+    as<FontInfo>(font)->blue = 0x80;
     call.jumpGuest(kSetColorGifTag);
 }
 
@@ -313,9 +320,12 @@ TMB_ROUTINE(0x1c4280, "fontClearCutOut__Fv", leaf, none)
     const uint32_t test = packet + (sdata->spriteTESTlocation << 4);
     const uint32_t fba = packet + (sdata->spriteFBAlocation << 4);
     const uint32_t prim = packet + (sdata->spritePRIMlocation << 4);
-    call.write<uint64_t>(test, kTest);
-    call.write<uint64_t>(fba, 0);
-    call.write<uint64_t>(prim, kPrim);
+    // type: prim QwData
+    // type: fba QwData
+    // type: test QwData
+    as<QwData>(test)->dword0 = kTest;
+    as<QwData>(fba)->dword0 = 0;
+    as<QwData>(prim)->dword0 = kPrim;
 
     // The registers the original leaves.
     call.leave(v0, kPrim);
@@ -340,9 +350,12 @@ TMB_ROUTINE(0x1c42c8, "fontSetCutOut__Fi", leaf, none)
     const uint64_t testValue = (call.reg64(a0) << 4) | kTest;
     const uint32_t prim = packet + (sdata->spritePRIMlocation << 4);
     const uint32_t fba = packet + (fbaIndex << 4);
-    call.write<uint64_t>(test, testValue);
-    call.write<uint64_t>(fba, 1);
-    call.write<uint64_t>(prim, kPrim);
+    // type: prim QwData
+    // type: fba QwData
+    // type: test QwData
+    as<QwData>(test)->dword0 = testValue;
+    as<QwData>(fba)->dword0 = 1;
+    as<QwData>(prim)->dword0 = kPrim;
 
     // The registers the original leaves.
     call.leave(v0, kPrim);
@@ -388,12 +401,13 @@ TMB_ROUTINE(0x1c4330, "fontSetSize__Fii", leaf, none)
     call.leave(a2, 5);
     bozo::div(ctx->hi, ctx->lo, size << 6, 5);
     const uint32_t info = sym::fontInfo + (static_cast<uint32_t>(font) << 5);
+    // type: info FontInfo
     call.leave(v0, sym::fontInfo);
     call.leave(v1, info);
     call.leave(a0, size << 3);
-    call.write<uint16_t>(info + 0xa, static_cast<uint16_t>(size << 3));
+    as<FontInfo>(info)->charHeight = static_cast<uint16_t>(size << 3);
     call.leave64(a1, ctx->lo);
-    call.write<uint16_t>(info + 0x8, static_cast<uint16_t>(call.reg(a1)));
+    as<FontInfo>(info)->charWidth = static_cast<uint16_t>(call.reg(a1));
 }
 
 // void fontSetDefaultSize(int font): font 0 gets size 16 and spacing 2, font 1 size 12 and spacing 1 (fontSetSize,
@@ -472,13 +486,14 @@ TMB_ROUTINE(0x1c4568, "fontSpritePrintCentered__FiPc", calls, none)
             return;
     }
     const uint32_t font = call.reg(s0);
+    // type: font FontInfo
     const uint32_t half = static_cast<uint32_t>(static_cast<int32_t>(call.reg(v0)) >> 1);
-    const uint32_t x = call.read<uint16_t>(font + 0x14) - half;
+    const uint32_t x = as<FontInfo>(font)->lineStartX - half;
     call.leave(v0, half);
     call.leave(v1, x);
     call.move(a0, s1);
     call.move(a1, s2);
-    call.write<uint16_t>(font + 0x10, static_cast<uint16_t>(x));
+    as<FontInfo>(font)->penX = static_cast<uint16_t>(x);
     call.close64(0x40, {{ra, 0x30}, {s2, 0x20}, {s1, 0x10}, {s0, 0}});
     call.jumpGuest(kSpritePrint);
 }
@@ -546,8 +561,8 @@ TMB_ROUTINE(0x1c45d0, "fontSetCharSizesToFitScreen__Fiiiff", calls, none)
         ctx->pc = 0x1c4640u;
         bozo_break(call.ram, ctx, call.rt, 0x7u); // the original's division-by-zero trap
     }
-    const uint32_t width = call.read<uint32_t>(sp + 8) << 4;
-    const uint32_t height = call.read<uint32_t>(sp + 0xc) << 4;
+    const uint32_t width = as<FontSetCharSizesToFitScreenFrame>(sp)->viewWidth << 4;
+    const uint32_t height = as<FontSetCharSizesToFitScreenFrame>(sp)->viewHeight << 4;
     bozo::div(ctx->hi, ctx->lo, width, call.reg(s2));
     bozo::div(ctx->hi1, ctx->lo1, height, call.reg(s1));
     const uint32_t advance = static_cast<uint32_t>(ctx->lo), line = static_cast<uint32_t>(ctx->lo1);
@@ -557,8 +572,8 @@ TMB_ROUTINE(0x1c45d0, "fontSetCharSizesToFitScreen__Fiiiff", calls, none)
     call.write<uint16_t>(font + 0xe, static_cast<uint16_t>(advance));
     f[1] = bozo::fmul(ctx, f[1], f[20]);
     f[0] = bozo::fmul(ctx, f[0], f[21]);
-    f[20] = call.read<uint32_t>(sp + 0x50);
-    f[21] = call.read<uint32_t>(sp + 0x58);
+    f[20] = as<FontSetCharSizesToFitScreenFrame>(sp)->savedF20;
+    f[21] = as<FontSetCharSizesToFitScreenFrame>(sp)->savedF21;
     f[2] = bozo::ps2f::toInt(f[1]);
     f[1] = bozo::ps2f::toInt(f[0]);
     call.leave(v0, f[2]);
@@ -579,13 +594,14 @@ TMB_ROUTINE(0x1c4730, "fontSetCursorAtColumnRow__Fiii", leaf, none)
     };
     auto *ctx = call.ctx;
     const uint32_t font = sym::fontInfo + (call.reg(a0) << 5);
-    const uint32_t advance = call.read<uint16_t>(font + 0xe);
-    const uint32_t line = call.read<uint16_t>(font + 0xc);
+    // type: font FontInfo
+    const uint32_t advance = std::bit_cast<uint16_t>(as<FontInfo>(font)->advance);
+    const uint32_t line = std::bit_cast<uint16_t>(as<FontInfo>(font)->lineHeight);
     call.leave64(a1, bozo::mult(ctx->hi, ctx->lo, call.reg(a1), advance));
     call.leave64(a2, bozo::mult(ctx->hi1, ctx->lo1, call.reg(a2), line));
-    call.write<uint16_t>(font + 0x10, static_cast<uint16_t>(call.reg(a1)));
-    call.write<uint16_t>(font + 0x12, static_cast<uint16_t>(call.reg(a2)));
-    call.write<uint16_t>(font + 0x14, static_cast<uint16_t>(call.reg(a1)));
+    as<FontInfo>(font)->penX = static_cast<uint16_t>(call.reg(a1));
+    as<FontInfo>(font)->penY = static_cast<uint16_t>(call.reg(a2));
+    as<FontInfo>(font)->lineStartX = static_cast<uint16_t>(call.reg(a1));
 
     // The registers the original leaves.
     call.leave(v0, line);
@@ -603,13 +619,14 @@ TMB_ROUTINE(0x1c4760, "fontSetCursorAtRowColumn__Fiii", leaf, none)
     };
     auto *ctx = call.ctx;
     const uint32_t font = sym::fontInfo + (call.reg(a0) << 5);
-    const uint32_t advance = call.read<uint16_t>(font + 0xe);
-    const uint32_t line = call.read<uint16_t>(font + 0xc);
+    // type: font FontInfo
+    const uint32_t advance = std::bit_cast<uint16_t>(as<FontInfo>(font)->advance);
+    const uint32_t line = std::bit_cast<uint16_t>(as<FontInfo>(font)->lineHeight);
     call.leave64(a2, bozo::mult(ctx->hi, ctx->lo, call.reg(a2), advance));
     call.leave64(a1, bozo::mult(ctx->hi1, ctx->lo1, call.reg(a1), line));
-    call.write<uint16_t>(font + 0x10, static_cast<uint16_t>(call.reg(a2)));
-    call.write<uint16_t>(font + 0x12, static_cast<uint16_t>(call.reg(a1)));
-    call.write<uint16_t>(font + 0x14, static_cast<uint16_t>(call.reg(a2)));
+    as<FontInfo>(font)->penX = static_cast<uint16_t>(call.reg(a2));
+    as<FontInfo>(font)->penY = static_cast<uint16_t>(call.reg(a1));
+    as<FontInfo>(font)->lineStartX = static_cast<uint16_t>(call.reg(a2));
 
     // The registers the original leaves.
     call.leave(v0, line);
@@ -639,7 +656,7 @@ TMB_ROUTINE(0x1c4ad8, "fontInitPacket__FP6QwData10_vramAddrs", leaf, none)
     const uint64_t lower = bozo::sx32(static_cast<uint32_t>(static_cast<int32_t>((vram - 0x840u) << 10) >> 16));
     const uint64_t high = static_cast<uint64_t>(static_cast<int64_t>(upper << 48) >> 11) | 0x5dd408000ull;
     const uint64_t value = (static_cast<uint64_t>(static_cast<int64_t>(lower << 48) >> 48) | (1ull << 61)) | high;
-    call.write<uint64_t>(packet + 0x8, 0xe);
+    as<QwData>(packet)->dword1 = 0xe;
     call.write<uint64_t>(packet + 0x18, 0x3f);
     call.write<uint64_t>(packet + 0x20, value);
     call.write<uint64_t>(packet + 0x28, 0x6);
@@ -656,7 +673,7 @@ TMB_ROUTINE(0x1c4ad8, "fontInitPacket__FP6QwData10_vramAddrs", leaf, none)
     call.write<uint64_t>(packet + 0x88, 0x1a);
     call.write<uint64_t>(packet + 0x68, 0x4a);
     call.write<uint64_t>(packet + 0x80, 1);
-    call.write<uint64_t>(packet, kHeadTag);
+    as<QwData>(packet)->dword0 = kHeadTag;
     call.write<uint64_t>(packet + 0x60, 0);
     call.write<uint64_t>(packet + 0x70, 0);
     sdata->previousGifTagLocation = 9;
@@ -744,7 +761,7 @@ nextChar:
     call.leave(v1, call.reg(a0) << 2);
     call.leave(v0, call.reg(v0) + 0x2230);
     call.leave(v1, call.reg(v1) + call.reg(v0));
-    call.leave(a0, call.read<uint32_t>(call.reg(v1)));
+    call.leave(a0, as<FontInfo>(call.reg(v1) - 0x1c)->centred);
     {
         const uint32_t target = call.reg(a0);
         switch (target) { case 0x1c4860: goto backspace; case 0x1c48d4: goto draw; case 0x1c4870: goto newline; case 0x1c48bc: goto verticalTab; case 0x1c4880: goto carriageReturn; case 0x1c4848: goto space; default: break; }
@@ -784,16 +801,18 @@ setX:
     as<FontInfo>(call.reg(s0))->penX = call.reg(v1);
     goto next;
 toMargin:
-    call.leave(v0, call.read<uint16_t>((call.reg(s0) + 0x14)));
+    // type: s0 FontInfo
+    call.leave(v0, as<FontInfo>(call.reg(s0))->lineStartX);
     call.leave(s1, call.reg(s1) + 1);
-    call.write<uint16_t>(call.reg(s0) + 0x10, call.reg(v0));
+    as<FontInfo>(call.reg(s0))->penX = call.reg(v0);
     goto next;
 verticalTab:
-    call.leave(v1, call.read<uint16_t>((call.reg(s0) + 0x12)));
+    // type: s0 FontInfo
+    call.leave(v1, as<FontInfo>(call.reg(s0))->penY);
     call.leave(s1, call.reg(s1) + 1);
-    call.leave(v0, call.read<uint16_t>((call.reg(s0) + 0xc)));
+    call.leave(v0, std::bit_cast<uint16_t>(as<FontInfo>(call.reg(s0))->lineHeight));
     call.leave(v1, call.reg(v1) + call.reg(v0));
-    call.write<uint16_t>(call.reg(s0) + 0x12, call.reg(v1));
+    as<FontInfo>(call.reg(s0))->penY = call.reg(v1);
     goto next;
 draw:
     call.leave(a1, call.reg(a1) << 24);
@@ -1119,15 +1138,17 @@ tag:
     sdata->previousGifTagLocation = call.reg(v1);
     call.leave(v0, call.reg(v0) + call.reg(s2));
     call.leave(a0, kTagRegs);
+    // type: v0 QwData
     call.leave(v1, call.reg(v1) + 1);
-    call.write<uint64_t>(call.reg(v0) + 8, call.reg64(a0));
-    call.write<uint64_t>(call.reg(v0), call.reg64(a1));
+    as<QwData>(call.reg(v0))->dword1 = call.reg64(a0);
+    as<QwData>(call.reg(v0))->dword0 = call.reg64(a1);
     sdata->QuadCnt = call.reg(v1);
 sprite:
     call.leave(v0, call.reg(s1) - 0x21);
-    call.leave(a3, call.read<uint16_t>(call.reg(s0)));
+    // type: s0 FontInfo
+    call.leave(a3, as<FontInfo>(call.reg(s0))->cellStepU);
     call.leave(a0, static_cast<uint32_t>(static_cast<int32_t>(call.reg(v0)) >> 3));
-    call.leave(t0, call.read<uint16_t>((call.reg(s0) + 2)));
+    call.leave(t0, as<FontInfo>(call.reg(s0))->cellStepV);
     call.leave(v1, call.reg(a0) << 3);
     call.leave(t2, sdata->QuadCnt);
     call.leave(v0, call.reg(v0) - call.reg(v1));
@@ -1146,34 +1167,34 @@ sprite:
     call.leave(a0, call.reg(t4) << 4);
     call.leave(a0, call.reg(a0) + call.reg(s2));
     call.leave(t2, call.reg(t2) + 2);
-    call.leave(a1, call.read<uint16_t>((call.reg(s0) + 0x10)));
+    call.leave(a1, as<FontInfo>(call.reg(s0))->penX);
     call.leave(t3, call.reg(t3) + 1);
-    call.leave(a2, call.read<uint16_t>((call.reg(s0) + 0x12)));
+    call.leave(a2, as<FontInfo>(call.reg(s0))->penY);
     call.leave(a1, call.reg(a1) + call.reg(t6));
     as<QwData>(call.reg(v1))->word3 = call.reg(t1);
     call.leave(a2, call.reg(a2) + call.reg(t5));
     call.write<uint16_t>(call.reg(v1) + 8, call.reg(a1));
     call.write<uint16_t>(call.reg(v1) + 0xa, call.reg(a2));
     sdata->QuadCnt = call.reg(t4);
-    call.leave(v0, call.read<uint16_t>((call.reg(s0) + 4)));
+    call.leave(v0, as<FontInfo>(call.reg(s0))->glyphSizeU);
     call.leave(v0, call.reg(v0) + call.reg(a3));
     as<QwData>(call.reg(a0))->half0 = call.reg(v0);
-    call.leave(v1, call.read<uint16_t>((call.reg(s0) + 6)));
+    call.leave(v1, as<FontInfo>(call.reg(s0))->glyphSizeV);
     call.leave(v1, call.reg(v1) + call.reg(t0));
     call.write<uint16_t>(call.reg(a0) + 2, call.reg(v1));
-    call.leave(v0, call.read<uint16_t>((call.reg(s0) + 8)));
+    call.leave(v0, as<FontInfo>(call.reg(s0))->charWidth);
     call.leave(v0, call.reg(v0) + call.reg(a1));
     call.write<uint16_t>(call.reg(a0) + 8, call.reg(v0));
-    call.leave(v1, call.read<uint16_t>((call.reg(s0) + 0xa)));
+    call.leave(v1, as<FontInfo>(call.reg(s0))->charHeight);
     as<QwData>(call.reg(a0))->word3 = call.reg(t1);
     call.leave(v1, call.reg(v1) + call.reg(a2));
     call.write<uint16_t>(call.reg(a0) + 0xa, call.reg(v1));
     sdata->QuadCnt = call.reg(t2);
-    call.leave(v0, call.read<uint16_t>((call.reg(s0) + 0x10)));
-    call.leave(v1, call.read<uint16_t>((call.reg(s0) + 0xe)));
+    call.leave(v0, as<FontInfo>(call.reg(s0))->penX);
+    call.leave(v1, std::bit_cast<uint16_t>(as<FontInfo>(call.reg(s0))->advance));
     sdata->numFontSprites = call.reg(t3);
     call.leave(v0, call.reg(v0) + call.reg(v1));
-    call.write<uint16_t>(call.reg(s0) + 0x10, call.reg(v0));
+    as<FontInfo>(call.reg(s0))->penX = call.reg(v0);
     return finish();
 }
 TMB_RESUMES(0x1c4918, 0x1c494cu, 0x1c495cu, 0x1c4964u, 0x1c4974u, 0x1c49b4u, 0x1c49f4u);
@@ -1288,7 +1309,8 @@ patchTag:
     call.leave(a0, call.read<uint16_t>(sym::numFontSprites));
     call.leave(v0, call.reg(v0) << 4);
     call.leave(v0, call.reg(v0) + call.reg(v1));
-    call.write<uint16_t>(call.reg(v0), call.reg(a0));
+    // type: v0 QwData
+    as<QwData>(call.reg(v0))->half0 = call.reg(a0);
 closePacket:
     call.leave(a0, sdata->QuadCnt);
     call.leave(s0, call.reg(s0) + 0x4580); // kFontPacket
@@ -1300,15 +1322,17 @@ closePacket:
     call.leave(v1, call.reg(a0) + 1);
     call.leave(v0, call.reg(v0) + call.reg(s0));
     call.leave(a0, call.reg(a0) + 2);
-    call.write<uint64_t>(call.reg(v0) + 8, call.reg64(a1));
+    // type: v0 QwData
+    as<QwData>(call.reg(v0))->dword1 = call.reg64(a1);
     call.leave(v1, call.reg(v1) << 4);
-    call.write<uint64_t>(call.reg(v0), call.reg64(a2));
+    as<QwData>(call.reg(v0))->dword0 = call.reg64(a2);
     call.leave(v1, call.reg(v1) + call.reg(s0));
     sdata->QuadCnt = call.reg(a0);
     call.leave(v0, kGsFinish);
-    call.write<uint64_t>(call.reg(v1) + 8, call.reg64(v0));
+    // type: v1 QwData
+    as<QwData>(call.reg(v1))->dword1 = call.reg64(v0);
     call.leave(a0, 0);
-    call.write<uint64_t>(call.reg(v1), 0);
+    as<QwData>(call.reg(v1))->dword0 = 0;
     if (call.callGuest(8, kFlushCache, kSend)) return;
 send:
     call.leave(a0, sdata->QuadCnt);

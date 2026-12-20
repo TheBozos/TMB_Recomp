@@ -41,6 +41,14 @@ namespace tmb::decomp::frames
         uint32_t savedF22;                       // +0xc0 (float)
         uint8_t pad12[0xc];
     };
+    // getLightVolWeight__FP16_hierlightvolumeP8_fvector
+    struct GetLightVolWeightFrame
+    {
+        uint8_t colourR;                         // +0x0 setColor's colour, red
+        uint8_t colourG;                         // +0x1 the colour's green
+        uint8_t colourB;                         // +0x2 the colour's blue
+        uint8_t pad0[0x1d];
+    };
 #pragma pack(pop)
     static_assert(sizeof(SetColorFrame) == 0xd0);
     static_assert(offsetof(SetColorFrame, texU) == 0x0);
@@ -60,4 +68,8 @@ namespace tmb::decomp::frames
     static_assert(offsetof(SetColorFrame, savedF20) == 0xb0);
     static_assert(offsetof(SetColorFrame, savedF21) == 0xb8);
     static_assert(offsetof(SetColorFrame, savedF22) == 0xc0);
+    static_assert(sizeof(GetLightVolWeightFrame) == 0x20);
+    static_assert(offsetof(GetLightVolWeightFrame, colourR) == 0x0);
+    static_assert(offsetof(GetLightVolWeightFrame, colourG) == 0x1);
+    static_assert(offsetof(GetLightVolWeightFrame, colourB) == 0x2);
 }

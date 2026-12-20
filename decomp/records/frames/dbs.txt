@@ -29,3 +29,6 @@ e8 uint32_t angleHeading (float) the negated angle 2
 60 uint32_t[16] rootMatrix the unit matrix (mathfUnitMatrix) pushed with the root
 b0 uint32_t[16] matrixCopy the current matrix copied (mathfCopyMatrix), multiplied back by the node's rotation
 f0 uint32_t[16] animMatrix the animated transform's product (mathfMulMatrix with the node's +0x40/+0x80)
+
+frame dbsRelocateViaPtrListFile__Fi10_vramAddrs DbsRelocateViaPtrListFileFrame 0 anywhere
+0 uint32_t ptrListCount the pointer file (read to sp) first list's count; in the frame (0x10110, opened through t4), not the caller's

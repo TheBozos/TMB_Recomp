@@ -13,13 +13,14 @@ using tmb::decomp::records::VoTag;
 
 namespace sym = tmb::decomp::symbols;
 using tmb::decomp::Call;
+using tmb::decomp::element;
 using tmb::decomp::records::VoBuf;
 
 // voBufReset(VoBuf *)
 TMB_ROUTINE(0x1fede8, "voBufReset__FP5VoBuf", leaf, v0)
 {
-    call.write<int32_t>(call.arg(0) + 0xcu, 0);
-    call.write<int32_t>(call.arg(0) + 0x8u, 0);
+    as<VoBuf>(call.arg(0))->count = std::bit_cast<uint32_t>(static_cast<int32_t>(0));
+    as<VoBuf>(call.arg(0))->write = std::bit_cast<uint32_t>(static_cast<int32_t>(0));
     call.ret(1u);
 }
 
@@ -32,7 +33,7 @@ TMB_ROUTINE(0x1fede0, "voBufDelete__FP5VoBuf", leaf, none)
 // voBufIsEmpty(VoBuf *)
 TMB_ROUTINE(0x1feee0, "voBufIsEmpty__FP5VoBuf", leaf, v0)
 {
-    const int32_t value = call.read<int32_t>(call.arg(0) + 0xcu);
+    const int32_t value = std::bit_cast<int32_t>(as<VoBuf>(call.arg(0))->count);
     const bool isLess = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int32_t>(value))) < 0x1ull;
     call.ret(static_cast<uint32_t>(isLess));
 }
@@ -40,15 +41,16 @@ TMB_ROUTINE(0x1feee0, "voBufIsEmpty__FP5VoBuf", leaf, v0)
 // voBufDecCount(VoBuf *)
 TMB_ROUTINE(0x1fef58, "voBufDecCount__FP5VoBuf", leaf, v0)
 {
-    const int32_t value = call.read<int32_t>(call.arg(0) + 0xcu);
+    const int32_t value = std::bit_cast<int32_t>(as<VoBuf>(call.arg(0))->count);
     if (static_cast<int32_t>(value) <= 0)
     {
         call.ret(value);
     }
     else
     {
-        const int32_t value2 = call.read<int32_t>(call.arg(0) + 0xcu);
-        call.write<int32_t>(call.arg(0) + 0xcu, static_cast<int32_t>(value2 - 0x1u));
+        // type: a0 VoBuf
+        const int32_t value2 = std::bit_cast<int32_t>(as<VoBuf>(call.arg(0))->count);
+        as<VoBuf>(call.arg(0))->count = std::bit_cast<uint32_t>(static_cast<int32_t>(static_cast<int32_t>(value2 - 0x1u)));
         call.ret(value2 - 0x1u);
     }
 }
@@ -61,8 +63,8 @@ TMB_ROUTINE(0x1fee00, "voBufIsFull__FP5VoBuf", leaf, v0)
         v0 = 2, v1 = 3, a0 = 4
     };
     const uint32_t buf = call.reg(a0);
-    call.leave(v1, call.read<uint32_t>(buf + 0x10));
-    call.leave(v0, call.read<uint32_t>(buf + 0xc) == call.reg(v1));
+    call.leave(v1, as<VoBuf>(buf)->size);
+    call.leave(v0, as<VoBuf>(buf)->count == call.reg(v1));
 }
 
 // void *voBufGetData(VoBuf *buf): where the next block goes (the data +0 and 0x118000 bytes a block by the index +8),
@@ -87,9 +89,10 @@ TMB_ROUTINE(0x1fee98, "voBufGetData__FP5VoBuf", calls, v0)
     else
     {
         const uint32_t buf = call.reg(s0);
-        call.leave(v1, call.read<uint32_t>(buf + 8));
+        // type: buf VoBuf
+        call.leave(v1, as<VoBuf>(buf)->write);
         call.leave(v0, 0x118000);
-        call.leave(a0, call.read<uint32_t>(buf));
+        call.leave(a0, as<VoBuf>(buf)->data);
         call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(v1), 0x118000));
         call.leave(v0, call.reg(a0) + call.reg(v1));
     }
@@ -121,12 +124,12 @@ TMB_ROUTINE(0x1fed98, "voBufCreate__FP5VoBufP6VoDataP5VoTagi", calls, none)
     default:
         return;
     }
-    as<GameData>(call.reg(a0) - 0x28fd18)->voBuf[3] = 0;
-    as<GameData>(call.reg(a0) - 0x28fd18)->voBuf[0] = call.reg(a1);
+    element<&GameData::voBuf>(call.reg(a0) + 0xc) = 0;
+    element<&GameData::voBuf>(call.reg(a0)) = call.reg(a1);
     call.leave(a1, 0);
-    as<GameData>(call.reg(a0) - 0x28fd18)->voBuf[2] = 0;
-    as<GameData>(call.reg(a0) - 0x28fd18)->voBuf[1] = call.reg(a2);
-    as<GameData>(call.reg(a0) - 0x28fd18)->voBuf[4] = call.reg(a3);
+    element<&GameData::voBuf>(call.reg(a0) + 0x8) = 0;
+    element<&GameData::voBuf>(call.reg(a0) + 0x4) = call.reg(a2);
+    element<&GameData::voBuf>(call.reg(a0) + 0x10) = call.reg(a3);
     if (static_cast<int64_t>(call.reg64(a3)) <= 0)
         goto done;
 clearTag:
@@ -177,7 +180,7 @@ TMB_ROUTINE(0x1fee18, "voBufIncCount__FP5VoBuf", calls, none)
     }
     call.move(a1, a0);
     call.leave(v1, 0x10000);
-    call.leave(a2, as<GameData>(call.reg(a1) - 0x28fd18)->voBuf[1]);
+    call.leave(a2, element<&GameData::voBuf>(call.reg(a1) + 0x4));
 disableInterrupts:
     ctx->pc = 0x1fee28;
     bozo_set_interrupts(call.ram, call.ctx, call.rt, false);
@@ -189,17 +192,17 @@ disableInterrupts:
         if (call.checkpoint(32, kDisableInterrupts)) return;
         goto disableInterrupts;
     }
-    call.leave(v1, as<GameData>(call.reg(a1) - 0x28fd18)->voBuf[2]);
+    call.leave(v1, element<&GameData::voBuf>(call.reg(a1) + 0x8));
     call.leave(v0, 0x80000);
     call.leave64(v0, call.reg64(v0) | 0x5740ull);
     call.leave(a0, 2);
     call.leave64(a3, bozo::mult(ctx->hi, ctx->lo, call.reg(v1), call.reg(v0)));
     call.leave(v1, call.reg(a3) + call.reg(a2));
     as<VoTag>(call.reg(v1))->status = call.reg(a0);
-    call.leave(v0, as<GameData>(call.reg(a1) - 0x28fd18)->voBuf[3]);
-    call.leave(a0, as<GameData>(call.reg(a1) - 0x28fd18)->voBuf[4]);
+    call.leave(v0, element<&GameData::voBuf>(call.reg(a1) + 0xc));
+    call.leave(a0, element<&GameData::voBuf>(call.reg(a1) + 0x10));
     call.leave(v0, call.reg(v0) + 1);
-    as<GameData>(call.reg(a1) - 0x28fd18)->voBuf[3] = call.reg(v0);
+    element<&GameData::voBuf>(call.reg(a1) + 0xc) = call.reg(v0);
     if (call.reg64(a0) == 0)
     {
         ctx->pc = 0x1fee74;
@@ -207,11 +210,11 @@ disableInterrupts:
         goto advance;
     }
 advance:
-    call.leave(v0, as<GameData>(call.reg(a1) - 0x28fd18)->voBuf[2]);
+    call.leave(v0, element<&GameData::voBuf>(call.reg(a1) + 0x8));
     call.leave(v0, call.reg(v0) + 1);
     bozo::div(ctx->hi, ctx->lo, call.reg(v0), call.reg(a0));
     call.leave64(v1, ctx->hi);
-    as<GameData>(call.reg(a1) - 0x28fd18)->voBuf[2] = call.reg(v1);
+    element<&GameData::voBuf>(call.reg(a1) + 0x8) = call.reg(v1);
     ctx->pc = 0x1fee8c;
     bozo_set_interrupts(call.ram, call.ctx, call.rt, true);
     return;

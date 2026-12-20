@@ -252,43 +252,94 @@ def header(cls, s, fields):
     items = [(off, (t, name, note)) for off, (t, name, note) in fields.items()]
     items += [(o, ('member', name, '%s[%d]' % (c, count))) for o, c, count, name in s['members']]
     items += [(o, ('member', name, '%s[%d]' % (t, count))) for o, t, name, count in s['arrays']]
-    for off, (t, name, note) in sorted(items):
-        if off > at:
-            out.append('        uint8_t pad%d[0x%x];' % (pad, off - at))
-            pad += 1
+    def width_of(t, note):
         if t == 'member':
             c, count = note[:-1].split('[')
-            out.append('        %-40s // +0x%x' % ('%s %s[%s];' % (c, name, count), off))
-            at = off + int(count) * (SIZES[c] if c in SIZES else spec(os.path.join('decomp', 'records', c + '.txt'))['size'])
-            continue
+            return int(count) * (SIZES[c] if c in SIZES else spec(os.path.join('decomp', 'records', c + '.txt'))['size'])
+        m = re.match(r'uint8_t\[(\d+)\]', t)
+        return int(m[1]) if m else SIZES[t]
+    # views wider than the field they start in (a doubleword over two words): a union over the fields they cover
+    spans = [(o, o + width_of(t, note)) for o, (t, _, note) in items]
+    wide = [v for v in s.get('views', []) if not any(lo <= v[0] and v[0] + SIZES[v[1]] <= hi for lo, hi in spans)]
+    clusters = []
+    for v in sorted(wide):
+        lo, hi = v[0], v[0] + SIZES[v[1]]
+        for o, e in spans:
+            if o < hi and lo < e:
+                lo, hi = min(lo, o), max(hi, e)
+        if clusters and lo < clusters[-1][1]:
+            clusters[-1] = [clusters[-1][0], max(hi, clusters[-1][1]), clusters[-1][2] + [v]]
+        else:
+            clusters.append([lo, hi, [v]])
+    wide_set = {v for c in clusters for v in c[2]}
+    state = {'pad': pad, 'vpad': vpad}
+
+    def emit(dst, off, t, name, note, ind):
+        if t == 'member':
+            c, count = note[:-1].split('[')
+            dst.append(ind + '%-40s // +0x%x' % ('%s %s[%s];' % (c, name, count), off))
+            return width_of(t, note)
         m = re.match(r'uint8_t\[(\d+)\]', t)
         decl = ('uint8_t %s[%s];' % (name, m[1])) if m else '%s %s;' % (t, name)
         width = int(m[1]) if m else SIZES[t]
-        inside = [v for v in s.get('views', []) if off <= v[0] and v[0] + SIZES[v[1]] <= off + width]
+        inside = [v for v in s.get('views', []) if v not in wide_set and off <= v[0] and v[0] + SIZES[v[1]] <= off + width]
         if not inside:
-            out.append('        %-40s // +0x%x%s' % (decl, off, (' ' + note) if note else ''))
-        else:  # the field, and other readings of its bytes (a word's halves, a doubleword's words)
-            out += ['        union', '        {', '            %-36s // +0x%x%s' % (decl, off, (' ' + note) if note else '')]
-            groups = []
-            for v in sorted(inside):
-                for g in groups:
-                    if all(v[0] >= x[0] + SIZES[x[1]] for x in g):
-                        g.append(v)
-                        break
-                else:
-                    groups.append([v])
+            dst.append(ind + '%-40s // +0x%x%s' % (decl, off, (' ' + note) if note else ''))
+            return width
+        dst += [ind + 'union', ind + '{', ind + '    %-36s // +0x%x%s' % (decl, off, (' ' + note) if note else '')]
+        groups = []
+        for v in sorted(inside):
             for g in groups:
-                out += ['            struct', '            {']
-                vat = off
-                for o, vt, vname, vnote in g:
-                    if o > vat:
-                        out.append('                uint8_t vpad%d[0x%x];' % (vpad, o - vat))
-                        vpad += 1
-                    out.append('                %-32s // +0x%x%s' % ('%s %s;' % (vt, vname), o, (' ' + vnote) if vnote else ''))
-                    vat = o + SIZES[vt]
-                out.append('            };')
-            out.append('        };')
-        at = off + width
+                if all(v[0] >= x[0] + SIZES[x[1]] for x in g):
+                    g.append(v)
+                    break
+            else:
+                groups.append([v])
+        for g in groups:
+            dst += [ind + '    struct', ind + '    {']
+            vat = off
+            for o, vt, vname, vnote in g:
+                if o > vat:
+                    dst.append(ind + '        uint8_t vpad%d[0x%x];' % (state['vpad'], o - vat))
+                    state['vpad'] += 1
+                dst.append(ind + '        %-32s // +0x%x%s' % ('%s %s;' % (vt, vname), o, (' ' + vnote) if vnote else ''))
+                vat = o + SIZES[vt]
+            dst.append(ind + '    };')
+        dst.append(ind + '};')
+        return width
+
+    done = set()
+    for off, (t, name, note) in sorted(items):
+        if off in done:
+            continue
+        cl = next((c for c in clusters if c[0] <= off < c[1]), None)
+        start = cl[0] if cl else off
+        if start > at:
+            out.append('        uint8_t pad%d[0x%x];' % (state['pad'], start - at))
+            state['pad'] += 1
+        if not cl:
+            at = off + emit(out, off, t, name, note, '        ')
+            continue
+        out += ['        union', '        {', '            struct', '            {']
+        cat = cl[0]
+        for o2, (t2, n2, note2) in sorted(items):
+            if cl[0] <= o2 < cl[1]:
+                if o2 > cat:
+                    out.append('                uint8_t pad%d[0x%x];' % (state['pad'], o2 - cat))
+                    state['pad'] += 1
+                cat = o2 + emit(out, o2, t2, n2, note2, '                ')
+                done.add(o2)
+        out.append('            };')
+        for o, vt, vname, vnote in cl[2]:
+            out += ['            struct', '            {']
+            if o > cl[0]:
+                out.append('                uint8_t vpad%d[0x%x];' % (state['vpad'], o - cl[0]))
+                state['vpad'] += 1
+            out.append('                %-32s // +0x%x%s' % ('%s %s;' % (vt, vname), o, (' ' + vnote) if vnote else ''))
+            out.append('            };')
+        out.append('        };')
+        at = max(cat, max(o + SIZES[vt] for o, vt, _, _ in cl[2]))
+    pad = state['pad']
     if s['size'] > at:
         out.append('        uint8_t pad%d[0x%x];' % (pad, s['size'] - at))
     out += ['    };', '#pragma pack(pop)', '    static_assert(sizeof(%s) == 0x%x);' % (cls, s['size'])]

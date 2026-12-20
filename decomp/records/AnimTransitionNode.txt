@@ -14,3 +14,4 @@ c uint32_t outMatrices the instance's matrices
 2c float startTics blend start (timerGetCurTics as float; restarted on wrap or percent)
 30 float createTics creation time (timerGetCurTics as float)
 34 float startPercent from child's percent the blend waits for (0 at creation)
+1e uint16_t superseded set 1 by animationTransitionIntoAtTime / AtPercent / AtSamePercent when a newer transition node becomes this one's parent (+0x10)

@@ -137,7 +137,9 @@ namespace tmb::decomp::records
         int32_t radarArrowBehind;                // +0x9a0 (uint32_t) radar edge arrow (id 0x1fcc), angle 2.355..3.925
         int32_t radarArrowRight;                 // +0x9a4 (uint32_t) radar edge arrow (id 0x1fce), angle 0.785..2.355 (+x side; right if radar x is right)
         int32_t radarArrowLeft;                  // +0x9a8 (uint32_t) radar edge arrow (id 0x1fcd), angle 3.925..5.495 (-x side)
-        uint8_t pad9[0x10];
+        uint32_t overheatFlashTics;              // +0x9ac the tick count (getCurTics) at the machine gun overheat flash's last toggle; updateMachineGunOverheat toggles when (now - it) / 576 passes mOverheatFlashDelay
+        uint32_t overheatFlashPhase;             // +0x9b0 the overheat flash phase, flipped 0 / 1 at each toggle; 1 shows the overheat switch's frame 1, else 2 (updateMachineGunOverheat)
+        uint8_t pad9[0x8];
         uint32_t lastLives;                      // +0x9bc last lives count shown on livesDial (updateCounters; shell +0x2370[player])
         uint32_t lastEnemiesLeft;                // +0x9c0 last enemies-left count shown (updateCounters)
         uint8_t pad10[0x8];
@@ -262,6 +264,8 @@ namespace tmb::decomp::records
     static_assert(offsetof(Hud, radarArrowBehind) == 0x9a0);
     static_assert(offsetof(Hud, radarArrowRight) == 0x9a4);
     static_assert(offsetof(Hud, radarArrowLeft) == 0x9a8);
+    static_assert(offsetof(Hud, overheatFlashTics) == 0x9ac);
+    static_assert(offsetof(Hud, overheatFlashPhase) == 0x9b0);
     static_assert(offsetof(Hud, lastLives) == 0x9bc);
     static_assert(offsetof(Hud, lastEnemiesLeft) == 0x9c0);
     static_assert(offsetof(Hud, message) == 0x9cc);

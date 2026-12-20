@@ -193,3 +193,4 @@ array 54c uint32_t rearShotCount 12
 450 uint32_t baitStateClock 120 when old bait mode sets the Driver state and goal point (aiUpdateBaitModeOld)
 5bc uint32_t speedCheckFlag5bc tested by aiCheckSpeed when Vehicle flags478Byte6 is set
 5e4 uint32_t huntBaitFlag set to 1 by aiUpdateHuntMode when characterFlag5e0 is set (with baitWaitClock +0x434 = 0); aiUpdateBaitModeOld tests it
+57c uint32_t frozenJumpTimer counts on by the vehicle's frameTime in aiUpdateFrozenInput; past frozenJumpInterval the frozen car presses jump and it restarts at mathfRand(0, frozenJumpInterval / 2)

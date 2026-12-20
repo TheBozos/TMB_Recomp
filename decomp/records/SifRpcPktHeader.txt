@@ -1,0 +1,9 @@
+# SifRpcPktHeader: the header of a SIF RPC packet (libkernel's sifrpc packet pool: a SIF command header, then the record id, packet address and RPC id); _sceRpcFreePacket releases one
+instances 0 1c 0
+0 uint32_t cmdSize the SIF command header's first word (packet and data sizes)
+4 uint32_t cmdDest the SIF command header's destination address
+8 uint32_t cmdId the SIF command id
+c uint32_t cmdOpt the SIF command's optional word
+10 uint32_t recId (int32_t) the packet's record id; bit 0 set while the packet is allocated (_sceRpcFreePacket clears it)
+14 uint32_t pktAddr the packet's own address
+18 uint32_t rpcId (int32_t) the RPC id; cleared by _sceRpcFreePacket

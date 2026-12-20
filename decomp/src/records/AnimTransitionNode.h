@@ -22,10 +22,10 @@ namespace tmb::decomp::records
         uint32_t toNode;                         // +0x18 the blended-in child (the target animControlNode)
         uint8_t blending;                        // +0x1c 1 while blending, 0 when finished
         uint8_t flag1d;                          // +0x1d cleared at creation
-        uint8_t pad0[0x2];
+        uint16_t superseded;                     // +0x1e set 1 by animationTransitionIntoAtTime / AtPercent / AtSamePercent when a newer transition node becomes this one's parent (+0x10)
         float weight;                            // +0x20 from-child weight, 1 - t / duration
         float duration;                          // +0x24 blend length (t units: tics / 576)
-        uint8_t pad1[0x4];
+        uint8_t pad0[0x4];
         float startTics;                         // +0x2c blend start (timerGetCurTics as float; restarted on wrap or percent)
         float createTics;                        // +0x30 creation time (timerGetCurTics as float)
         float startPercent;                      // +0x34 from child's percent the blend waits for (0 at creation)
@@ -41,6 +41,7 @@ namespace tmb::decomp::records
     static_assert(offsetof(AnimTransitionNode, toNode) == 0x18);
     static_assert(offsetof(AnimTransitionNode, blending) == 0x1c);
     static_assert(offsetof(AnimTransitionNode, flag1d) == 0x1d);
+    static_assert(offsetof(AnimTransitionNode, superseded) == 0x1e);
     static_assert(offsetof(AnimTransitionNode, weight) == 0x20);
     static_assert(offsetof(AnimTransitionNode, duration) == 0x24);
     static_assert(offsetof(AnimTransitionNode, startTics) == 0x2c);

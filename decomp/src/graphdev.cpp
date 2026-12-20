@@ -2,12 +2,15 @@
 // Z buffer's address. Written by hand from the lifted and straight-line routines.
 #include "symbols.h"
 #include "tmb/decomp/routine.h"
+#include "records/GsGParam.h"
 #include "bozo/recomp.h"
 
 #include <cstdint>
 
 namespace sym = tmb::decomp::symbols;
 using tmb::decomp::Call;
+using tmb::decomp::as;
+using tmb::decomp::records::GsGParam;
 
 namespace
 {
@@ -87,6 +90,7 @@ TMB_ROUTINE(0x204db8, "sceGszbufaddr", calls, v0)
             return;
     }
     const uint32_t param = call.reg(v0);
+    // type: param GsGParam
     call.move(a1, v0);
     // Pages across (64 pixels each), and down: 32 lines for the 32-bit formats, 64 for the 16-bit ones (psm bit 1).
     const uint32_t across = roundUp(static_cast<int32_t>(call.reg(s0)), 63, 6);
@@ -96,7 +100,7 @@ TMB_ROUTINE(0x204db8, "sceGszbufaddr", calls, v0)
     call.leave(a2, down);
 
     // sceGsGParam's first word and its third short: interlace 1 (and field mode 0) doubles the size.
-    const uint64_t modes = call.read<uint64_t>(param) & 0x0000ffff0000ffffull;
+    const uint64_t modes = as<GsGParam>(param)->modes & 0x0000ffff0000ffffull;
     const uint32_t pages = static_cast<uint32_t>(bozo::mult(call.ctx->hi, call.ctx->lo, across, down));
     const uint32_t base = static_cast<uint32_t>(static_cast<int32_t>(modes != 1 ? pages << 17 : pages << 16) >> 16);
     call.ret(base);

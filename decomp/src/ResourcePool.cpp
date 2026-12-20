@@ -18,6 +18,8 @@ using tmb::decomp::records::TheGame;
 
 namespace sym = tmb::decomp::symbols;
 using tmb::decomp::Call;
+using tmb::decomp::element;
+using tmb::decomp::fieldAt;
 using tmb::decomp::records::CorpseStrategy_s_corpsePool;
 using tmb::decomp::records::BurnMan;
 using tmb::decomp::records::GameData;
@@ -421,7 +423,7 @@ nextAccessorySlot:
         if (call.checkpoint(32, kNextAccessorySlot)) return;
         goto nextAccessorySlot;
     }
-    as<GameData>(call.reg(s4) - 0x12390)->corpseStrategy_s_accessoryPool[0].usedCount = 0;
+    element<&GameData::corpseStrategy_s_accessoryPool>(call.reg(s4)).usedCount = 0;
     call.leave(v0, 0x5f);
     call.leave(v1, 0xffffffff);
 emptyLoop:
@@ -514,13 +516,13 @@ afterGameBody:
     call.leave64(v0, call.reg64(v0) | 0xe2d0ull);
     call.leave(v1, 0x13);
     call.leave(a0, call.reg(s2) + call.reg(v0));
-    as<TheGame>(call.reg(a0) - 0x19e2d0)->pedGroupCount = 0;
+    fieldAt<&TheGame::pedGroupCount>(call.reg(a0)) = 0;
     call.leave(v0, call.reg(a0) + 0x10);
 nextEntry:
     // type: v0 TheGame 0x19e2e0
-    as<TheGame>(call.reg(v0) - 0x19e2e0)->pedGroup0PointCount = 0;
+    fieldAt<&TheGame::pedGroup0PointCount>(call.reg(v0)) = 0;
     call.leave(v1, call.reg(v1) - 0x1);
-    as<TheGame>(call.reg(v0) - 0x19e2e0)->pedGroup0SpawnCount = 0;
+    fieldAt<&TheGame::pedGroup0SpawnCount>(call.reg(v0) + 0x1) = 0;
     call.leave(v0, call.reg(v0) + 0x670);
     if (call.reg64(v1) != call.reg64(a1))
     {
@@ -557,7 +559,7 @@ nextPedSlot:
         goto nextPedSlot;
     }
     call.leave(v1, 0x1a0000);
-    as<TheGame>(call.reg(a1) - 0x1a63a0)->freeAttractPedCount = 0;
+    fieldAt<&TheGame::freeAttractPedCount>(call.reg(a1) + 0x3660) = 0;
     call.leave64(v1, call.reg64(v1) | 0xace0ull);
     call.leave(v0, 0x4e0000);
     call.leave(v0, call.reg(v0) + 0x7410);

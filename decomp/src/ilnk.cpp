@@ -13,6 +13,7 @@ using tmb::decomp::records::GameBss;
 namespace sym = tmb::decomp::symbols;
 namespace ps2 = tmb::decomp::ps2;
 using tmb::decomp::Call;
+using tmb::decomp::element;
 using tmb::decomp::records::IlnkList;
 
 // ilnkListAdd(_ilnklist *, int, int *)
@@ -241,11 +242,11 @@ TMB_ROUTINE(0x1d6aa8, "ilnkListFill__FP9_ilnklistiPib", calls, none)
 nextNode:
     call.leave(v1, call.reg(t0) - 0x1);
     call.leave(v0, call.reg(t0) + 1);
-    as<GameBss>(call.reg(a0) - 0x246f80)->fxList[2] = call.reg(v1);
+    element<&GameBss::fxList>(call.reg(a0) + 0x8) = call.reg(v1);
     call.move(t0, v0);
-    as<GameBss>(call.reg(a0) - 0x246f80)->fxList[0] = call.reg(a3);
+    element<&GameBss::fxList>(call.reg(a0)) = call.reg(a3);
     call.leave(v1, static_cast<int64_t>(call.reg64(t0)) < static_cast<int64_t>(call.reg64(a1)));
-    as<GameBss>(call.reg(a0) - 0x246f80)->fxList[1] = call.reg(v0);
+    element<&GameBss::fxList>(call.reg(a0) + 0x4) = call.reg(v0);
     call.leave(a0, call.reg(a0) + 0xc);
     if (call.reg64(v1) != 0)
     {
@@ -255,9 +256,9 @@ nextNode:
 lastNode:
     call.leave(v1, call.reg(t0) - 0x1);
     call.leave(v0, 0xffffffff);
-    as<GameBss>(call.reg(a0) - 0x247274)->fxList[190] = call.reg(v0);
-    as<GameBss>(call.reg(a0) - 0x247274)->fxList[189] = call.reg(a3);
-    as<GameBss>(call.reg(a0) - 0x247274)->fxList[191] = call.reg(v1);
+    element<&GameBss::fxList>(call.reg(a0) + 0x4) = call.reg(v0);
+    element<&GameBss::fxList>(call.reg(a0)) = call.reg(a3);
+    element<&GameBss::fxList>(call.reg(a0) + 0x8) = call.reg(v1);
     call.write<uint32_t>(call.reg(a2), call.reg(t0));
     return;
 }

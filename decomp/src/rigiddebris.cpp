@@ -9,6 +9,7 @@ using tmb::decomp::records::GameData;
 using tmb::decomp::sdata;
 #include "tmb/decomp/ps2float.h"
 #include "tmb/decomp/routine.h"
+#include "records/hierswitch.h"
 #include "frames/rigiddebris.h"
 #include "records/HdResult.h"
 #include "records/TakeHitDat.h"
@@ -22,6 +23,7 @@ using tmb::decomp::sdata;
 namespace sym = tmb::decomp::symbols;
 namespace ps2 = tmb::decomp::ps2;
 using tmb::decomp::Call;
+using tmb::decomp::records::hierswitch;
 using namespace tmb::decomp::frames;
 using tmb::decomp::element;
 using tmb::decomp::records::HdResult;
@@ -35,8 +37,8 @@ using tmb::decomp::records::FVector;
 // setFriction__11RigidDebrisff
 TMB_ROUTINE(0x15a188, "setFriction__11RigidDebrisff", leaf, none)
 {
-    call.write<float>(call.arg(0) + 0x704u, call.farg(1));
-    call.write<float>(call.arg(0) + 0x700u, call.farg(0));
+    as<RigidDebris>(call.arg(0))->friction2 = call.farg(1);
+    as<RigidDebris>(call.arg(0))->friction = call.farg(0);
 }
 
 // ---- Hand-written from the lifted routines (drafts r). RigidDebris: a pool of 20 records of 0x710 bytes at
@@ -79,9 +81,10 @@ namespace
     {
         using namespace drr_r;
         const uint32_t debris = call.reg(self);
+        // type: debris RigidDebris
         if (!resumed)
         {
-            const int32_t count = call.read<int32_t>(debris + 0x174);
+            const int32_t count = std::bit_cast<int32_t>(as<RigidDebris>(debris)->pointCount);
             call.leave(v0, static_cast<uint32_t>(count));
             call.leave(a0, 0);
             if (count <= 0)
@@ -99,7 +102,7 @@ namespace
             element<&RigidDebris::pointFlags>(call.reg(v0)) = 0;
             call.leave(a0, i + 1);
             call.write<uint8_t>(call.reg(v1), 0);
-            const int32_t count = call.read<int32_t>(debris + 0x174);
+            const int32_t count = std::bit_cast<int32_t>(as<RigidDebris>(debris)->pointCount);
             const bool more = static_cast<int32_t>(i + 1) < count;
             call.leave(v0, call.reg(a2) + i + 1);
             if (!more)
@@ -116,11 +119,13 @@ TMB_ROUTINE(0x15a330, "destroyInstance__11RigidDebrisP11RigidDebris", leaf, none
 {
     using namespace drr_r;
     const uint32_t debris = call.arg(0);
-    const uint32_t cs = call.read<uint32_t>(debris + 0x110);
-    call.write<uint8_t>(cs + 0xc, 0);
-    const uint32_t again = call.read<uint32_t>(debris + 0x110);
-    call.write<uint8_t>(again + 0xd, 0);
-    call.write<uint32_t>(debris + 0x8, 0);
+    const uint32_t cs = as<RigidDebris>(debris)->cs;
+    // type: cs HierCsPool
+    as<HierCsPool>(cs)->drawMe = 0;
+    const uint32_t again = as<RigidDebris>(debris)->cs;
+    // type: again HierCsPool
+    as<HierCsPool>(again)->collideMe = 0;
+    as<RigidDebris>(debris)->state = 0;
 
     call.leave(v0, cs);
     call.leave(v1, again);
@@ -240,12 +245,14 @@ TMB_ROUTINE(0x15a348, "getExistingInstance__11RigidDebrisUi", calls, v0)
         if (state != 0)
         {
             const uint32_t cs = call.read<uint32_t>(record + 0x110);
+            // type: cs HierCsPool
             call.leave(v1, cs);
             if (cs != 0)
             {
-                const uint32_t node = call.read<uint32_t>(cs);
+                const uint32_t node = as<HierCsPool>(cs)->epNode;
+                // type: node hierhead
                 call.leave(v1, node);
-                const uint32_t id = (call.read<uint32_t>(node) >> 7) & 0x7ff;
+                const uint32_t id = (as<hierhead>(node)->word >> 7) & 0x7ff;
                 const bool found = id == call.reg64(a0);
                 call.leave(v0, record);
                 if (found)
@@ -326,7 +333,7 @@ TMB_ROUTINE(0x15a3a0, "updateAll__11RigidDebris", calls, none)
         next = false;
         if (call.reg(s1) == 0)
             break;
-        call.leave(v0, as<GameData>(call.reg(s0) - 0x187d0)->rigidDebris_rigidDebris[454]);
+        call.leave(v0, element<&GameData::rigidDebris_rigidDebris>(call.reg(s0) + 0x8));
         if (call.checkpoint(32, kLoop))
             return;
     }
@@ -353,12 +360,13 @@ TMB_ROUTINE(0x15af60, "sphereCollis__11RigidDebris", calls, none)
         call.leave(a2, debris + 0x130);
         f[20] = call.read<uint32_t>(debris + 0x1ec);
         call.leave(a3, debris + 0x500);
-        const uint32_t cs = call.read<uint32_t>(debris + 0x110);
+        const uint32_t cs = as<RigidDebris>(debris)->cs;
+        // type: cs HierCsPool
         call.leave(v0, cs);
         call.leave(a0, debris + 0x170);
         call.leave(a1, debris + 0x120);
-        f[0] = bozo::fsub(ctx, call.read<uint32_t>(cs + 0x18), f[20]);
-        call.write<uint32_t>(cs + 0x18, f[0]);
+        f[0] = bozo::fsub(ctx, as<HierCsPool>(cs)->positionZ, f[20]);
+        as<HierCsPool>(cs)->positionZ = f[0];
         f[1] = bozo::fsub(ctx, call.read<uint32_t>(debris + 0x128), f[20]);
         call.write<uint32_t>(debris + 0x128, f[1]);
         if (call.callGuest(8, drr_kHdCsTest, kTested))
@@ -367,13 +375,15 @@ TMB_ROUTINE(0x15af60, "sphereCollis__11RigidDebris", calls, none)
     else if (call.from != kTested)
         return;
     const uint32_t debris = call.reg(s0);
-    const uint32_t cs = call.read<uint32_t>(debris + 0x110);
+    const uint32_t cs = as<RigidDebris>(debris)->cs;
+    // type: debris RigidDebris
+    // type: cs HierCsPool
     call.leave(v0, cs);
     call.leave(a0, debris + 0x80);
     f[12] = call.read<uint32_t>(kDamping);
     call.move(a1, a0);
-    f[1] = bozo::fadd(ctx, call.read<uint32_t>(cs + 0x18), f[20]);
-    call.write<uint32_t>(cs + 0x18, f[1]);
+    f[1] = bozo::fadd(ctx, as<HierCsPool>(cs)->positionZ, f[20]);
+    as<HierCsPool>(cs)->positionZ = f[1];
     f[0] = bozo::fadd(ctx, call.read<uint32_t>(debris + 0x128), f[20]);
     f[20] = as<RigidDebrisSphereCollisFrame>(call.sp())->savedF20;
     call.write<uint32_t>(debris + 0x128, f[0]);
@@ -467,13 +477,15 @@ TMB_ROUTINE(0x15a400, "initCS__11RigidDebrisP9_hierheadP8_fvectorT2", calls, non
         return;
     }
     const uint32_t cs = call.read<uint32_t>(debris() + 0x110);
+    // type: cs HierCsPool
     call.leave(v1, cs);
     call.leave(a0, 1);
-    call.write<uint8_t>(cs + 0xc, 1);
+    as<HierCsPool>(cs)->drawMe = 1;
     const uint32_t again = call.read<uint32_t>(debris() + 0x110);
+    // type: again HierCsPool
     call.leave(v0, again);
     call.close64(0x50, {{ra, 0x40}, {s3, 0x30}, {s2, 0x20}, {s1, 0x10}, {s0, 0}});
-    call.write<uint8_t>(again + 0xd, 1);
+    as<HierCsPool>(again)->collideMe = 1;
 }
 TMB_RESUMES(0x15a400, 0x15a438u, 0x15a448u, 0x15a460u, 0x15a46cu, 0x15a47cu, 0x15a48cu, 0x15a498u);
 
@@ -500,8 +512,9 @@ TMB_ROUTINE(0x159df8, "takeHit__11RigidDebrisP3_csfP8_fvectorP10TakeHitDat", cal
         as<RigidDebrisTakeHitFrame>(call.sp())->savedF20 = f[20];
         f[20] = f[12];
         const uint32_t node = as<HierCsPool>(call.reg(s1))->epNode;
+        // type: node hierhead
         call.leave(v0, node);
-        call.leave(a0, (call.read<uint32_t>(node) >> 7) & 0x7ff);
+        call.leave(a0, (as<hierhead>(node)->word >> 7) & 0x7ff);
         if (call.callGuest(8, kGetExisting, kFound))
             return;
     }
@@ -576,7 +589,7 @@ TMB_ROUTINE(0x15ad58, "configPointCloud__11RigidDebrisiffff", calls, none)
     case kReset:
     {
         const uint32_t debris = call.reg(s1);
-        call.write<uint32_t>(debris + 0x174, call.reg(s2));
+        as<RigidDebris>(debris)->pointCount = call.reg(s2);
         call.leave(a1, 0);
         if (static_cast<int64_t>(call.reg64(s2)) <= 0)
             return finish();
@@ -646,13 +659,13 @@ TMB_ROUTINE(0x15a8a0, "configPyramid__11RigidDebrisfff", calls, none)
         call.leave(v0, 3);
         call.move(s1, a0);
         f[0] = bozo::fmul(ctx, f[0], f[2]);
-        call.write<uint32_t>(sp + 0x58, f[23]);
-        call.write<uint32_t>(sp + 0x40, f[20]);
+        as<RigidDebrisConfigPyramidFrame>(sp)->savedF23 = f[23];
+        as<RigidDebrisConfigPyramidFrame>(sp)->savedF20 = f[20];
         f[23] = f[13];
         f[20] = f[12];
-        call.write<uint32_t>(sp + 0x50, f[22]);
+        as<RigidDebrisConfigPyramidFrame>(sp)->savedF22 = f[22];
         call.leave(s0, debris() + 0x20);
-        call.write<uint32_t>(sp + 0x48, f[21]);
+        as<RigidDebrisConfigPyramidFrame>(sp)->savedF21 = f[21];
         f[13] = f[20];
         f[14] = f[23];
         call.write<uint32_t>(debris() + 0x4, 3);
@@ -716,10 +729,10 @@ TMB_ROUTINE(0x15a8a0, "configPyramid__11RigidDebrisfff", calls, none)
     }
     const uint32_t sp = call.sp();
     call.close64(0x60, {{ra, 0x30}, {s2, 0x20}, {s1, 0x10}, {s0, 0}});
-    f[23] = call.read<uint32_t>(sp + 0x58);
-    f[22] = call.read<uint32_t>(sp + 0x50);
-    f[21] = call.read<uint32_t>(sp + 0x48);
-    f[20] = call.read<uint32_t>(sp + 0x40);
+    f[23] = as<RigidDebrisConfigPyramidFrame>(sp)->savedF23;
+    f[22] = as<RigidDebrisConfigPyramidFrame>(sp)->savedF22;
+    f[21] = as<RigidDebrisConfigPyramidFrame>(sp)->savedF21;
+    f[20] = as<RigidDebrisConfigPyramidFrame>(sp)->savedF20;
 }
 TMB_RESUMES(0x15a8a0, 0x15a908u, 0x15a914u, 0x15a948u, 0x15a95cu, 0x15a974u, 0x15a98cu, 0x15a9a4u, 0x15a9c0u);
 
@@ -748,16 +761,16 @@ TMB_ROUTINE(0x15aa20, "configPole__11RigidDebrisffff", calls, none)
         f[1] = call.read<uint32_t>(kMassScale2);
         call.leave(a1, 2);
         f[0] = bozo::fmul(ctx, f[15], f[0]);
-        call.write<uint32_t>(sp + 0x60, f[22]);
-        call.write<uint32_t>(sp + 0x58, f[21]);
+        as<RigidDebrisConfigPoleFrame>(sp)->savedF22 = f[22];
+        as<RigidDebrisConfigPoleFrame>(sp)->savedF21 = f[21];
         f[22] = f[14];
         f[21] = f[13];
         f[0] = bozo::fmul(ctx, f[0], f[1]);
         call.move(s3, a0);
         call.leave(s2, 2);
-        call.write<uint32_t>(sp + 0x68, f[23]);
+        as<RigidDebrisConfigPoleFrame>(sp)->savedF23 = f[23];
         f[13] = bozo::fsub(ctx, f[22], f[21]);
-        call.write<uint32_t>(sp + 0x50, f[20]);
+        as<RigidDebrisConfigPoleFrame>(sp)->savedF20 = f[20];
         call.leave(s0, debris() + 0x20);
         f[23] = f[12];
         call.write<uint32_t>(debris() + 0x4, 2);
@@ -806,10 +819,10 @@ TMB_ROUTINE(0x15aa20, "configPole__11RigidDebrisffff", calls, none)
     call.write<uint32_t>(debris() + 0x1ec, f[23]);
     const uint32_t sp = call.sp();
     call.close64(0x70, {{ra, 0x40}, {s3, 0x30}, {s2, 0x20}, {s1, 0x10}, {s0, 0}});
-    f[23] = call.read<uint32_t>(sp + 0x68);
-    f[22] = call.read<uint32_t>(sp + 0x60);
-    f[21] = call.read<uint32_t>(sp + 0x58);
-    f[20] = call.read<uint32_t>(sp + 0x50);
+    f[23] = as<RigidDebrisConfigPoleFrame>(sp)->savedF23;
+    f[22] = as<RigidDebrisConfigPoleFrame>(sp)->savedF22;
+    f[21] = as<RigidDebrisConfigPoleFrame>(sp)->savedF21;
+    f[20] = as<RigidDebrisConfigPoleFrame>(sp)->savedF20;
 }
 TMB_RESUMES(0x15aa20, 0x15aa90u, 0x15aa9cu, 0x15aab4u, 0x15aac8u, 0x15aae0u);
 
@@ -850,16 +863,16 @@ TMB_ROUTINE(0x15a4c8, "configBox__11RigidDebrisfffffff", calls, none)
         const uint32_t sp = call.sp();
         f[1] = call.read<uint32_t>(kMassScale2);
         f[0] = bozo::fmul(ctx, f[18], f[0]);
-        call.write<uint32_t>(sp + 0x68, f[25]);
-        call.write<uint32_t>(sp + 0x60, f[24]);
+        as<RigidDebrisConfigBoxFrame>(sp)->savedF25 = f[25];
+        as<RigidDebrisConfigBoxFrame>(sp)->savedF24 = f[24];
         f[25] = f[17];
-        call.write<uint32_t>(sp + 0x58, f[23]);
+        as<RigidDebrisConfigBoxFrame>(sp)->savedF23 = f[23];
         f[24] = f[16];
-        call.write<uint32_t>(sp + 0x50, f[22]);
+        as<RigidDebrisConfigBoxFrame>(sp)->savedF22 = f[22];
         f[23] = f[12];
-        call.write<uint32_t>(sp + 0x48, f[21]);
+        as<RigidDebrisConfigBoxFrame>(sp)->savedF21 = f[21];
         f[22] = f[15];
-        call.write<uint32_t>(sp + 0x40, f[20]);
+        as<RigidDebrisConfigBoxFrame>(sp)->savedF20 = f[20];
         f[21] = f[13];
         f[20] = f[14];
         f[0] = bozo::fmul(ctx, f[0], f[1]);
@@ -919,12 +932,12 @@ TMB_ROUTINE(0x15a4c8, "configBox__11RigidDebrisfffffff", calls, none)
     }
     const uint32_t sp = call.sp();
     call.close64(0x70, {{ra, 0x30}, {s2, 0x20}, {s1, 0x10}, {s0, 0}});
-    f[25] = call.read<uint32_t>(sp + 0x68);
-    f[24] = call.read<uint32_t>(sp + 0x60);
-    f[23] = call.read<uint32_t>(sp + 0x58);
-    f[22] = call.read<uint32_t>(sp + 0x50);
-    f[21] = call.read<uint32_t>(sp + 0x48);
-    f[20] = call.read<uint32_t>(sp + 0x40);
+    f[25] = as<RigidDebrisConfigBoxFrame>(sp)->savedF25;
+    f[24] = as<RigidDebrisConfigBoxFrame>(sp)->savedF24;
+    f[23] = as<RigidDebrisConfigBoxFrame>(sp)->savedF23;
+    f[22] = as<RigidDebrisConfigBoxFrame>(sp)->savedF22;
+    f[21] = as<RigidDebrisConfigBoxFrame>(sp)->savedF21;
+    f[20] = as<RigidDebrisConfigBoxFrame>(sp)->savedF20;
 }
 TMB_RESUMES(0x15a4c8, 0x15a548u, 0x15a550u, 0x15a56cu, 0x15a580u, 0x15a598u, 0x15a5b0u, 0x15a5c8u, 0x15a5e0u, 0x15a5f8u, 0x15a610u, 0x15a628u);
 
@@ -962,7 +975,7 @@ TMB_ROUTINE(0x15adf8, "takeHit__11RigidDebrisfP8_fvectorP10TakeHitDat", calls, n
     case kCopied:
     {
         const uint32_t hit = call.reg(s2);
-        const uint32_t pushed = call.read<uint32_t>(hit + 0x8);
+        const uint32_t pushed = as<TakeHitDat>(hit)->special;
         call.leave(v0, pushed);
         call.leave(s0, call.sp() + offsetof(RigidDebrisTakeHit2Frame, impulse));
         if (pushed != 0)
@@ -970,11 +983,12 @@ TMB_ROUTINE(0x15adf8, "takeHit__11RigidDebrisfP8_fvectorP10TakeHitDat", calls, n
             call.leave(s1, call.reg(s3) + 0x20);
             break;
         }
-        const uint32_t hitter = call.read<uint32_t>(hit + 0x4);
+        const uint32_t hitter = as<TakeHitDat>(hit)->contact;
+        // type: hitter HdResult
         call.leave(v0, hitter);
         call.move(a0, s0);
         call.move(a1, 29);
-        f[12] = call.read<uint32_t>(hitter + 0x24);
+        f[12] = as<HdResult>(hitter)->depth;
         call.leave(s1, call.reg(s3) + 0x20);
         if (call.callGuest(8, drr_kScaleVector, kScaled))
             return;
@@ -1018,10 +1032,10 @@ impulse:
     call.leave(at, kOneAndHalf);
     f[0] = kOneAndHalf;
     call.move(a1, 29);
-    f[1] = call.read<uint32_t>(hitter + 0x8);
+    f[1] = std::bit_cast<uint32_t>(as<FVector>(hitter)->z);
     f[2] = call.read<uint32_t>(kLift);
     f[1] = bozo::fsub(ctx, f[1], f[0]);
-    call.write<uint32_t>(hitter + 0x8, f[1]);
+    as<FVector>(hitter)->z = std::bit_cast<float>(static_cast<uint32_t>(f[1]));
     f[0] = bozo::fadd(ctx, as<RigidDebrisTakeHit2Frame>(call.sp())->dirZ, f[2]);
     as<RigidDebrisTakeHit2Frame>(call.sp())->dirZ = f[0];
     if (call.callGuest(8, kNormalize, kNormalised))
@@ -1040,11 +1054,11 @@ normalised:
 resolved:
 {
     const uint32_t debris = call.reg(s3);
-    f[0] = call.read<uint32_t>(debris + 0x70c);
+    f[0] = as<RigidDebris>(debris)->hitBounce;
     call.leave(v0, 1);
-    call.write<uint32_t>(debris + 0x8, 1);
+    as<RigidDebris>(debris)->state = 1;
     as<TakeHitDat>(call.reg(s2))->bounce = f[0];
-    call.write<uint32_t>(debris + 0x10, 0);
+    as<RigidDebris>(debris)->restCount = 0;
     f[20] = as<RigidDebrisTakeHit2Frame>(call.sp())->savedF20;
     call.close64(0x90, {{ra, 0x70}, {s4, 0x60}, {s3, 0x50}, {s2, 0x40}, {s1, 0x30}, {s0, 0x20}});
 }
@@ -1069,7 +1083,7 @@ TMB_ROUTINE(0x159ce0, "takeHit__11RigidDebrisP12DestructiblefP8_fvectorP10TakeHi
     };
     uint32_t *f = call.ctx->fu;
     const auto close = [&] {
-        f[20] = call.read<uint32_t>(call.sp() + 0x50);
+        f[20] = as<RigidDebrisTakeHit3Frame>(call.sp())->savedF20;
         call.close64(0x60, {{ra, 0x40}, {s3, 0x30}, {s2, 0x20}, {s1, 0x10}, {s0, 0}});
     };
     switch (call.from)
@@ -1083,8 +1097,9 @@ TMB_ROUTINE(0x159ce0, "takeHit__11RigidDebrisP12DestructiblefP8_fvectorP10TakeHi
         as<RigidDebrisTakeHit3Frame>(call.sp())->savedF20 = f[20];
         f[20] = f[12];
         const uint32_t node = as<Destructible>(call.reg(s1))->node;
+        // type: node hierhead
         call.leave(v0, node);
-        call.leave(a0, (call.read<uint32_t>(node) >> 7) & 0x7ff);
+        call.leave(a0, (as<hierhead>(node)->word >> 7) & 0x7ff);
         if (call.callGuest(8, kGetExisting, kFound))
             return;
     }
@@ -1200,8 +1215,9 @@ TMB_ROUTINE(0x15a0a0, "initFromCS__11RigidDebrisP3_cs", calls, none)
     case kPlaced:
     {
         const uint32_t node = as<HierCsPool>(call.reg(s0))->epNode;
+        // type: node hierhead
         call.leave(v0, node);
-        const uint32_t word = call.read<uint32_t>(node);
+        const uint32_t word = as<hierhead>(node)->word;
         call.leave(v1, word);
         const uint32_t type = word >> 18;
         call.leave(a1, type);
@@ -1288,12 +1304,12 @@ TMB_ROUTINE(0x15a6a0, "configTent__11RigidDebrisfffif", calls, none)
     const auto close = [&] {
         const uint32_t sp = call.sp();
         call.close64(0x90, {{ra, 0x50}, {s4, 0x40}, {s3, 0x30}, {s2, 0x20}, {s1, 0x10}, {s0, 0}});
-        f[25] = call.read<uint32_t>(sp + 0x88);
-        f[24] = call.read<uint32_t>(sp + 0x80);
-        f[23] = call.read<uint32_t>(sp + 0x78);
-        f[22] = call.read<uint32_t>(sp + 0x70);
-        f[21] = call.read<uint32_t>(sp + 0x68);
-        f[20] = call.read<uint32_t>(sp + 0x60);
+        f[25] = as<RigidDebrisConfigTentFrame>(sp)->savedF25;
+        f[24] = as<RigidDebrisConfigTentFrame>(sp)->savedF24;
+        f[23] = as<RigidDebrisConfigTentFrame>(sp)->savedF23;
+        f[22] = as<RigidDebrisConfigTentFrame>(sp)->savedF22;
+        f[21] = as<RigidDebrisConfigTentFrame>(sp)->savedF21;
+        f[20] = as<RigidDebrisConfigTentFrame>(sp)->savedF20;
     };
     switch (call.from)
     {
@@ -1310,16 +1326,16 @@ TMB_ROUTINE(0x15a6a0, "configTent__11RigidDebrisfffif", calls, none)
         call.move(s2, a0);
         call.move(s3, a1);
         call.leave(s1, debris() + 0x1f0);
-        call.write<uint32_t>(sp + 0x88, f[25]);
+        as<RigidDebrisConfigTentFrame>(sp)->savedF25 = f[25];
         call.leave(s0, debris() + 0x20);
-        call.write<uint32_t>(sp + 0x80, f[24]);
+        as<RigidDebrisConfigTentFrame>(sp)->savedF24 = f[24];
         call.move(a0, s0);
-        call.write<uint32_t>(sp + 0x78, f[23]);
-        call.write<uint32_t>(sp + 0x70, f[22]);
+        as<RigidDebrisConfigTentFrame>(sp)->savedF23 = f[23];
+        as<RigidDebrisConfigTentFrame>(sp)->savedF22 = f[22];
         f[23] = f[14];
-        call.write<uint32_t>(sp + 0x68, f[21]);
+        as<RigidDebrisConfigTentFrame>(sp)->savedF21 = f[21];
         f[22] = f[12];
-        call.write<uint32_t>(sp + 0x60, f[20]);
+        as<RigidDebrisConfigTentFrame>(sp)->savedF20 = f[20];
         f[21] = f[13];
         call.write<uint32_t>(debris() + 0x4, 1);
         call.write<uint32_t>(debris() + 0x708, f[0]);
@@ -1450,8 +1466,9 @@ TMB_ROUTINE(0x15a198, "debrisDestructible__11RigidDebrisP12DestructiblefP8_fvect
         call.move(a0, a1);
         f[20] = 0;
         const uint32_t node = call.read<uint32_t>(call.reg(s1) + 0x10);
+        // type: node hierswitch
         call.leave(v0, node);
-        call.write<uint8_t>(node + 0x8, 1);
+        as<hierswitch>(node)->selected = 1;
         if (call.callGuest(8, kHeading, kHeaded))
             return;
     }
@@ -1467,17 +1484,18 @@ TMB_ROUTINE(0x15a198, "debrisDestructible__11RigidDebrisP12DestructiblefP8_fvect
     case kSet:
     {
         const uint32_t node = call.read<uint32_t>(call.reg(s1) + 0x10);
+        // type: node hierswitch
         call.leave(a2, node);
         call.leave(v1, 0xfffc0000u);
         call.leave(a0, 0x68280000u);
-        uint32_t hier = call.read<uint32_t>(node + 0x14);
+        uint32_t hier = as<hierswitch>(node)->child2;
         const uint32_t kindWord = call.read<uint32_t>(hier) & 0xfffc0000u;
         call.leave(v0, kindWord);
         if (kindWord == 0x68280000u)
             hier = call.read<uint32_t>(hier + 0x20);
         call.leave(a1, hier);
-        const uint32_t type = call.read<uint32_t>(node) >> 18;
-        call.leave(v0, call.read<uint32_t>(node));
+        const uint32_t type = as<hierswitch>(node)->word >> 18;
+        call.leave(v0, as<hierswitch>(node)->word);
         call.leave(v1, 0x1a90);
         call.leave(a0, type);
         call.leave(v0, type < 0x1a90);
@@ -1502,7 +1520,7 @@ TMB_ROUTINE(0x15a198, "debrisDestructible__11RigidDebrisP12DestructiblefP8_fvect
     case kBlown:
     {
         const uint32_t d = call.reg(s1);
-        f[0] = call.read<uint32_t>(d + 0x28);
+        f[0] = std::bit_cast<uint32_t>(as<FVector>(d + 0x20)->z);
         call.move(a0, s0);
         f[1] = kSix;
         call.leave(a1, 0x17);
@@ -1511,7 +1529,7 @@ TMB_ROUTINE(0x15a198, "debrisDestructible__11RigidDebrisP12DestructiblefP8_fvect
         call.leave(a2, 0);
         f[0] = bozo::fsub(ctx, f[0], f[1]);
         f[13] = 0;
-        call.write<uint32_t>(d + 0x28, f[0]);
+        as<FVector>(d + 0x20)->z = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
         if (call.callGuest(8, kParticleFx, kSparked))
             return;
     }
@@ -1596,14 +1614,15 @@ TMB_ROUTINE(0x159e90, "initFromDestructible__11RigidDebrisP12Destructible", call
     as<RigidDebris>(call.reg(s1))->destructible = call.reg(s0);
     call.leave(a1, 0x30000);
     call.leave(a3, as<Destructible>(call.reg(s0))->node);
+    // type: a3 hierswitch
     call.leave64(a1, call.reg64(a1) | 0xffffull);
     call.leave(a0, 0xfffc0000);
     call.leave64(t1, call.reg64(t1) | 0xff80ull);
-    call.write<uint8_t>(call.reg(a3) + 8, call.reg(v0));
+    as<hierswitch>(call.reg(a3))->selected = call.reg(v0);
     call.leave64(a0, call.reg64(a0) | 0x7full);
-    call.leave(t0, call.read<uint32_t>(call.reg(a3) + 0xc));
+    call.leave(t0, as<hierswitch>(call.reg(a3))->child);
     call.leave(a2, call.reg(s0) + 0x20);
-    call.leave(v0, call.read<uint32_t>(call.reg(a3)));
+    call.leave(v0, as<hierswitch>(call.reg(a3))->word);
     call.leave(v1, as<hierhead>(call.reg(t0))->word);
     call.leave(v0, call.reg(v0) >> 18);
     call.leave64(v1, call.reg64(v1) & call.reg64(a1));
@@ -1612,7 +1631,7 @@ TMB_ROUTINE(0x159e90, "initFromDestructible__11RigidDebrisP12Destructible", call
     call.move(a1, t0);
     as<hierhead>(call.reg(t0))->word = call.reg(v1);
     call.leave64(v1, call.reg64(v1) & call.reg64(a0));
-    call.leave(v0, call.read<uint32_t>(call.reg(a3)));
+    call.leave(v0, as<hierswitch>(call.reg(a3))->word);
     call.move(a0, s1);
     call.leave(a3, call.reg(s0) + 0x30);
     call.leave64(v0, call.reg64(v0) & call.reg64(t1));

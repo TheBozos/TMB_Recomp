@@ -14,8 +14,10 @@ namespace tmb::decomp::records
     struct PedPointFile
     {
         uint32_t version;                        // +0x0 ped point file (.ped, read to 0x900000) version 0x10242000 / old 0x07152000
+        uint8_t groupCount;                      // +0x4 the ped groups in the file (PedPTool::readPointsFromDisk; above 20 trimmed to 20, stored as TheGame pedGroupCount)
     };
 #pragma pack(pop)
-    static_assert(sizeof(PedPointFile) == 0x4);
+    static_assert(sizeof(PedPointFile) == 0x5);
     static_assert(offsetof(PedPointFile, version) == 0x0);
+    static_assert(offsetof(PedPointFile, groupCount) == 0x4);
 }

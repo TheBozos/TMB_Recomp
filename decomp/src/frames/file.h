@@ -98,6 +98,15 @@ namespace tmb::decomp::frames
         uint64_t savedRa;                        // +0x70
         uint8_t pad7[0x8];
     };
+    // fileGetTimeString__Fv
+    struct FileGetTimeStringFrame
+    {
+        uint8_t pad0[0x1];
+        uint8_t clockSecond;                     // +0x1 sceCdReadClock's BCD second (sprintf's last field)
+        uint8_t clockMinute;                     // +0x2 sceCdReadClock's BCD minute
+        uint8_t clockHour;                       // +0x3 sceCdReadClock's BCD hour (sprintf's first field)
+        uint8_t pad1[0x2c];
+    };
 #pragma pack(pop)
     static_assert(sizeof(FileReadsFrame) == 0xa0);
     static_assert(offsetof(FileReadsFrame, cdFileLsn) == 0x0);
@@ -144,4 +153,8 @@ namespace tmb::decomp::frames
     static_assert(offsetof(FilePrintCdFilesFrame, savedS5) == 0x50);
     static_assert(offsetof(FilePrintCdFilesFrame, savedS6) == 0x60);
     static_assert(offsetof(FilePrintCdFilesFrame, savedRa) == 0x70);
+    static_assert(sizeof(FileGetTimeStringFrame) == 0x30);
+    static_assert(offsetof(FileGetTimeStringFrame, clockSecond) == 0x1);
+    static_assert(offsetof(FileGetTimeStringFrame, clockMinute) == 0x2);
+    static_assert(offsetof(FileGetTimeStringFrame, clockHour) == 0x3);
 }

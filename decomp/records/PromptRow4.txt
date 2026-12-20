@@ -1,0 +1,6 @@
+# PromptRow4: one row of a four-line prompt table (four char * lines, 16 bytes a row): UiMemCard::chooseToSave's DUMBASS_PROMPT_1031 (row 0 the save question, row 1 "are you sure" when +0x134 is set)
+instances 0 10 0
+0 uint32_t line0 (char *) the row's first line
+4 uint32_t line1 (char *) the second line
+8 uint32_t line2 (char *) the third line
+c uint32_t line3 (char *) the fourth line

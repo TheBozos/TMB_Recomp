@@ -13,6 +13,7 @@ using tmb::decomp::records::Vehicle;
 using tmb::decomp::sdata;
 #include "tmb/decomp/ps2float.h"
 #include "tmb/decomp/routine.h"
+#include "records/Interactives.h"
 #include "frames/interact.h"
 #include "records/TheGame.h"
 #include "bozo/recomp.h"
@@ -20,6 +21,9 @@ using tmb::decomp::sdata;
 namespace sym = tmb::decomp::symbols;
 namespace ps2 = tmb::decomp::ps2;
 using tmb::decomp::Call;
+using tmb::decomp::fieldAt;
+using tmb::decomp::element;
+using tmb::decomp::records::Interactives;
 using namespace tmb::decomp::frames;
 using tmb::decomp::records::TheGame;
 
@@ -39,12 +43,12 @@ TMB_ROUTINE(0x142d70, "SetInteractive__12InteractivesiP13DbInteractiveP8_fvector
 // Add__12Interactives16_interactiveTypeP13DbInteractiveP8_fvector
 TMB_ROUTINE(0x142d40, "Add__12Interactives16_interactiveTypeP13DbInteractiveP8_fvector", leaf, v0)
 {
-    const int32_t value = call.read<int32_t>(call.arg(0) + 0x4000u);
+    const int32_t value = std::bit_cast<int32_t>(as<Interactives>(call.arg(0))->count);
     call.write<int32_t>((call.arg(0) + (value << 2)), static_cast<int32_t>(call.arg(2)));
     call.write<int32_t>((call.arg(0) + (value << 2)) + 0x2000u, static_cast<int32_t>(call.arg(1)));
     if (call.arg64(2) == 0)
     {
-        call.write<int32_t>(call.arg(0) + 0x4000u, static_cast<int32_t>(value + 0x1u));
+        as<Interactives>(call.arg(0))->count = std::bit_cast<uint32_t>(static_cast<int32_t>(static_cast<int32_t>(value + 0x1u)));
         call.ret(value);
 
         // The registers the original leaves.
@@ -54,7 +58,8 @@ TMB_ROUTINE(0x142d40, "Add__12Interactives16_interactiveTypeP13DbInteractiveP8_f
     else
     {
         call.write<int32_t>(call.arg(2), static_cast<int32_t>(call.arg(3)));
-        call.write<int32_t>(call.arg(0) + 0x4000u, static_cast<int32_t>(value + 0x1u));
+        // type: a0 Interactives
+        as<Interactives>(call.arg(0))->count = std::bit_cast<uint32_t>(static_cast<int32_t>(static_cast<int32_t>(value + 0x1u)));
         call.ret(value);
 
         // The registers the original leaves.
@@ -92,7 +97,7 @@ TMB_ROUTINE(0x142d08, "Init__12Interactives", calls, none)
             return;
     }
     call.leave(v0, 1);
-    as<GameData>(call.reg(a0) - 0x1f1a20)->shellInteractives[4096] = 1;
+    element<&GameData::shellInteractives>(call.reg(a0) + 0x4000) = 1;
 }
 TMB_RESUMES(0x142d08, 0x142d18u);
 
@@ -106,7 +111,7 @@ TMB_ROUTINE(0x142d88, "GetInteractive__12Interactivesi", leaf, none)
     // type: a0 GameData 0x1f1a20
     call.leave(a1, call.reg(a1) << 2);
     call.leave(a0, call.reg(a0) + call.reg(a1));
-    call.leave(v0, call.read<uint32_t>(call.reg(a0)));
+    call.leave(v0, element<&GameData::shellInteractives>(call.reg(a0)));
 }
 TMB_WAITS(0x142d88);
 // void Interactives::DispatchHit(_fvector *at, int damage, int by, int index): passes a hit to the interactive
@@ -199,7 +204,7 @@ afterIsInteractiveAVehicle1:
     call.leave64(v0, call.reg64(v0) | 0x560ull);
     call.leave(v0, call.reg(a1) + call.reg(v0));
     // type: v0 TheGame 0x150560
-    call.leave(v1, as<TheGame>(call.reg(v0) - 0x150560)->hitInfoByWeapon);
+    call.leave(v1, fieldAt<&TheGame::hitInfoByWeapon>(call.reg(v0) + 0x8));
     call.leave64(v1, call.reg64(v1) ^ 0x1ull);
     if (call.reg64(v1) == 0)
         call.leave64(s2, call.reg64(a0));
@@ -207,7 +212,7 @@ checkIndex:
     call.leave64(ra, as<InteractivesDispatchHitFrame>(call.sp())->savedRa);
     if (static_cast<int64_t>(call.reg64(s1)) <= 0)
         goto done;
-    call.leave(v0, as<GameData>(call.reg(s4) - 0x1f1a20)->shellInteractives[4096]);
+    call.leave(v0, element<&GameData::shellInteractives>(call.reg(s4) + 0x4000));
     call.leave(v0, static_cast<int64_t>(call.reg64(s1)) < static_cast<int64_t>(call.reg64(v0)));
     {
         const bool c = call.reg64(v0) == 0;
@@ -216,9 +221,9 @@ checkIndex:
             goto done;
     }
     call.leave(v1, call.reg(s4) + call.reg(v0));
-    call.leave(a0, as<GameData>(call.reg(v1) - 0x1f1b78)->shellInteractives[2134]);
+    call.leave(a0, element<&GameData::shellInteractives>(call.reg(v1) + 0x2000));
     call.move(v0, v1);
-    call.leave(s1, as<GameData>(call.reg(v0) - 0x1f1b78)->shellInteractives[86]);
+    call.leave(s1, element<&GameData::shellInteractives>(call.reg(v0)));
     call.leave(v1, call.reg(a0) - 0x1);
     call.leave(v0, call.reg64(v1) < 0xcull);
     {

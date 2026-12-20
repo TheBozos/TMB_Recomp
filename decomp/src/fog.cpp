@@ -11,6 +11,7 @@ using tmb::decomp::records::GameData;
 using tmb::decomp::sdata;
 #include "tmb/decomp/ps2float.h"
 #include "tmb/decomp/routine.h"
+#include "records/Vu1Constants.h"
 #include "frames/fog.h"
 #include "records/QwData.h"
 #include "tmb/decomp/lifted.h"
@@ -19,6 +20,8 @@ using tmb::decomp::sdata;
 namespace sym = tmb::decomp::symbols;
 namespace ps2 = tmb::decomp::ps2;
 using tmb::decomp::Call;
+using tmb::decomp::element;
+using tmb::decomp::records::Vu1Constants;
 using namespace tmb::decomp::frames;
 using tmb::decomp::records::QwData;
 
@@ -28,9 +31,9 @@ TMB_ROUTINE(0x1c3b90, "fogGetFogValues__FP6QwData", leaf, f0)
     const float fogFA = std::bit_cast<float>(sdata->fogFA);
     const float fogMaxVal = std::bit_cast<float>(sdata->fogMaxVal);
     const float fogFB = std::bit_cast<float>(sdata->fogFB);
-    call.write<float>(call.arg(0), fogFA);
-    call.write<float>(call.arg(0) + 0xcu, fogFB);
-    call.write<float>(call.arg(0) + 0x4u, fogMaxVal);
+    as<QwData>(call.arg(0))->word0 = std::bit_cast<uint32_t>(static_cast<float>(fogFA));
+    as<QwData>(call.arg(0))->word3 = std::bit_cast<uint32_t>(static_cast<float>(fogFB));
+    as<QwData>(call.arg(0))->word1 = std::bit_cast<uint32_t>(static_cast<float>(fogMaxVal));
     call.retFloat(fogFB);
 
     // The registers the original leaves.
@@ -100,9 +103,9 @@ TMB_ROUTINE(0x1c3d00, "fogGetTODFogValues__FP6QwData", leaf, f0)
     const float fogTODFA = sdata->fogTODFA;
     const float fogTODMaxVal = std::bit_cast<float>(sdata->fogTODMaxVal);
     const float fogTODFB = sdata->fogTODFB;
-    call.write<float>(call.arg(0), fogTODFA);
-    call.write<float>(call.arg(0) + 0xcu, fogTODFB);
-    call.write<float>(call.arg(0) + 0x4u, fogTODMaxVal);
+    as<QwData>(call.arg(0))->word0 = std::bit_cast<uint32_t>(static_cast<float>(fogTODFA));
+    as<QwData>(call.arg(0))->word3 = std::bit_cast<uint32_t>(static_cast<float>(fogTODFB));
+    as<QwData>(call.arg(0))->word1 = std::bit_cast<uint32_t>(static_cast<float>(fogTODMaxVal));
     call.retFloat(fogTODFB);
 
     // The registers the original leaves.
@@ -267,7 +270,7 @@ TMB_ROUTINE(0x1c3da8, "fogAdjust__Ff", calls, none)
     f[0] = bozo::fmul(ctx, f[0], f[20]);
     f[1] = bozo::fmul(ctx, f[1], f[20]);
     sdata->fogChanged = 1;
-    f[20] = call.read<uint32_t>(call.sp() + 0x10);
+    f[20] = as<FogAdjustFrame>(call.sp())->savedF20;
     sdata->fogMinRange = f[2];
     sdata->fogFarClip = f[0];
     sdata->fogMaxRange = f[1];
@@ -424,17 +427,17 @@ statsReset:
     call.leave64(a2, call.reg64(a2) << 32);
     call.leave64(a2, call.reg64(a2) | 0x8001ull);
     call.leave(v1, 0xe);
-    as<GameData>(call.reg(a0) - 0x26a8b0)->fogColorCtx[2] = call.reg64(a2);
-    as<GameData>(call.reg(a0) - 0x26a8b0)->fogColorCtx[3] = call.reg64(v1);
+    element<&GameData::fogColorCtx>(call.reg(a0) + 0x10) = call.reg64(a2);
+    element<&GameData::fogColorCtx>(call.reg(a0) + 0x18) = call.reg64(v1);
     call.leave(t0, 0x500000);
     call.leave(a1, call.reg(t0) + 0x4428); // s_fogVolBlend
-    as<GameBss>(call.reg(t0) - 0x4000)->s_fogVolBlend[0] = 0; // s_fogVolBlend
+    element<&GameBss::s_fogVolBlend>(call.reg(t0) + 0x4428) = 0; // s_fogVolBlend
     call.leave64(ra, as<FogInitFrame>(call.sp())->savedRa);
     call.leave64(sixty, as<FogInitFrame>(call.sp())->savedS0);
     f[20] = as<FogInitFrame>(call.sp())->savedF20;
-    as<GameBss>(call.reg(a1) - 0x8428)->s_fogVolBlend[3] = 0;
-    as<GameBss>(call.reg(a1) - 0x8428)->s_fogVolBlend[1] = 0;
-    as<GameBss>(call.reg(a1) - 0x8428)->s_fogVolBlend[2] = 0;
+    element<&GameBss::s_fogVolBlend>(call.reg(a1) + 0xc) = 0;
+    element<&GameBss::s_fogVolBlend>(call.reg(a1) + 0x4) = 0;
+    element<&GameBss::s_fogVolBlend>(call.reg(a1) + 0x8) = 0;
     call.leave(sp, call.sp() + 0x30);
     return;
 }
@@ -505,6 +508,7 @@ TMB_ROUTINE(0x1c3850, "fogUpdate__Fi", calls, none)
     call.open64(0x90, {{s6, 0x60}, {s5, 0x50}, {constants, 0x40}, {s2, 0x20}, {ra, 0x70}, {s3, 0x30}, {s1, 0x10}, {s0, 0}});
     call.leave(v0, sdata->fogChanged);
     call.leave(s6, 0x230000);
+    // type: s6 Vu1Constants
     call.leave(s5, 0x230000);
     call.leave(constants, call.reg(s6) + 0x4040);
     call.leave(s2, call.reg(s5) + 0x3720);
@@ -515,7 +519,7 @@ TMB_ROUTINE(0x1c3850, "fogUpdate__Fi", calls, none)
     call.leave(a2, call.reg(a0) << 2);
     call.leave(v0, call.reg(a1) + 0x4468); // s_fogVolChanged
     call.leave(v0, call.reg(a2) + call.reg(v0));
-    call.leave(v1, as<GameBss>(call.reg(v0) - 0x8468)->s_fogVolChanged[0]);
+    call.leave(v1, element<&GameBss::s_fogVolChanged>(call.reg(v0)));
     f[12] = sdata->fogMaxRange;
     if (call.reg64(v1) == 0)
         goto clip;
@@ -531,7 +535,7 @@ clear:
     call.leave(t0, call.reg(a2) + call.reg(v0));
     sdata->fogChanged = 0;
     bozo::fcompare(ctx, bozo::ps2f::le(f[12], f[11]));
-    as<GameBss>(call.reg(t0) - 0x8468)->s_fogVolChanged[0] = 0;
+    element<&GameBss::s_fogVolChanged>(call.reg(t0)) = 0;
     if (bozo::fcond(ctx))
         goto done;
     call.leave(v0, 0x500000);
@@ -541,23 +545,23 @@ clear:
     call.leave(a3, call.reg(a2) + call.reg(v0));
     call.leave(at, 0x3f800000); // 1.0f
     f[20] = call.reg(at);
-    f[2] = as<GameBss>(call.reg(a3) - 0x8428)->s_fogVolBlend[0];
+    f[2] = element<&GameBss::s_fogVolBlend>(call.reg(a3));
     call.leave(v1, 0x500000);
     call.leave(a1, call.reg(a2) + call.reg(a1));
     call.leave(a0, 0x500000);
     f[0] = bozo::fsub(ctx, f[20], f[2]);
     call.leave(v1, call.reg(v1) + 0x4438); // s_fogVolColorR
-    f[7] = as<GameBss>(call.reg(a1) - 0x8458)->s_fogVolColorB[0];
+    f[7] = element<&GameBss::s_fogVolColorB>(call.reg(a1));
     f[7] = bozo::ps2f::fromInt(f[7]);
     call.leave(v1, call.reg(a2) + call.reg(v1));
     f[1] = sdata->fogColorBlue;
     f[1] = bozo::ps2f::fromInt(f[1]);
     call.leave(a0, call.reg(a0) + 0x4448); // s_fogVolColorG
-    f[8] = as<GameBss>(call.reg(v1) - 0x8438)->s_fogVolColorR[0];
+    f[8] = element<&GameBss::s_fogVolColorR>(call.reg(v1));
     f[8] = bozo::ps2f::fromInt(f[8]);
     call.leave(a0, call.reg(a2) + call.reg(a0));
     call.leave(v0, 0x500000);
-    f[9] = as<GameBss>(call.reg(a0) - 0x8448)->s_fogVolColorG[0];
+    f[9] = element<&GameBss::s_fogVolColorG>(call.reg(a0));
     f[9] = bozo::ps2f::fromInt(f[9]);
     f[1] = bozo::fmul(ctx, f[0], f[1]);
     call.leave(v1, 0x500000);
@@ -570,9 +574,9 @@ clear:
     f[7] = bozo::fmul(ctx, f[2], f[7]);
     call.leave(v0, call.reg(a2) + call.reg(v0));
     call.leave(v1, call.reg(a2) + call.reg(v1));
-    f[5] = as<GameBss>(call.reg(v0) - 0x83f8)->s_fogVolMinRange[0];
+    f[5] = element<&GameBss::s_fogVolMinRange>(call.reg(v0));
     f[4] = bozo::fmul(ctx, f[0], f[4]);
-    f[6] = as<GameBss>(call.reg(v1) - 0x8408)->s_fogVolMaxRange[0];
+    f[6] = element<&GameBss::s_fogVolMaxRange>(call.reg(v1));
     f[3] = bozo::fmul(ctx, f[0], f[3]);
     f[7] = bozo::fadd(ctx, f[7], f[1]);
     f[8] = bozo::fmul(ctx, f[2], f[8]);
@@ -609,18 +613,21 @@ calculated:
 haveValues:
     f[0] = sdata->fogFA;
     call.leave(v0, 0x230000);
+    // type: v0 Vu1Constants
     f[5] = as<QwData>(call.reg(s2))->word3;
     call.leave(v1, 0x230000);
+    // type: v1 Vu1Constants
     f[4] = as<QwData>(call.reg(s2))->word1;
     f[1] = sdata->fogFB;
     f[2] = sdata->fogMaxVal;
     f[3] = as<QwData>(call.reg(s5) + 0x3720)->word0;
-    call.write<uint32_t>(call.reg(v0) + 0x5c, f[0]);
+    as<Vu1Constants>(call.reg(v0))->fogFA = f[0];
     call.leave(v0, 0x230000);
+    // type: v0 Vu1Constants
     call.leave(a0, sdata->fogBackgroundColorIsSlaved);
-    call.write<uint32_t>(call.reg(v1) + 0x6c, f[1]);
-    call.write<uint32_t>(call.reg(v0) + 0x8c, f[2]);
-    call.write<uint32_t>(call.reg(s6) + 0x4040, f[3]);
+    as<Vu1Constants>(call.reg(v1))->fogFB = f[1];
+    as<Vu1Constants>(call.reg(v0))->fogMaxVal = f[2];
+    as<Vu1Constants>(call.reg(s6))->fogConstants[0].word0 = f[3];
     call.write<uint32_t>(call.reg(constants) + 0xc, f[5]);
     call.write<uint32_t>(call.reg(constants) + 4, f[4]);
     call.write<uint32_t>(call.reg(constants) + 8, f[20]);
@@ -647,8 +654,8 @@ fogcol:
     call.leave64(v0, call.reg64(v0) | call.reg64(v1));
     call.leave(s0, call.reg(s0) - 0xa50); // fogColorCtx
     call.leave(v1, 0x3d);
-    as<GameData>(call.reg(s0) - 0x26a8b0)->fogColorCtx[4] = call.reg64(v0);
-    as<GameData>(call.reg(s0) - 0x26a8b0)->fogColorCtx[5] = call.reg64(v1);
+    element<&GameData::fogColorCtx>(call.reg(s0) + 0x20) = call.reg64(v0);
+    element<&GameData::fogColorCtx>(call.reg(s0) + 0x28) = call.reg64(v1);
     call.leave(a0, 0);
     if (call.callGuest(8, kFlushCache, kFlushed)) return;
 flushed:

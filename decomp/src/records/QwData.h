@@ -15,29 +15,65 @@ namespace tmb::decomp::records
     {
         union
         {
-            uint32_t word0;                      // +0x0 word 0: a DMA tag's id/qwc (0x50000000 call, texm), a texture's TEX0 low word (texmActivateTexture), or the fog's first value
             struct
             {
-                uint16_t half0;                  // +0x0 word0's low halfword: TEX0's base pointer, bits 14..15 kept (texmActivateTexture: (half & 0xc000) | base)
+                union
+                {
+                    uint32_t word0;                      // +0x0 word 0: a DMA tag's id/qwc (0x50000000 call, texm), a texture's TEX0 low word (texmActivateTexture), or the fog's first value
+                    struct
+                    {
+                        uint16_t half0;                  // +0x0 word0's low halfword: TEX0's base pointer, bits 14..15 kept (texmActivateTexture: (half & 0xc000) | base)
+                    };
+                };
+                uint32_t word1;                          // +0x4 word 1: the DMA tag's address (texm: texture header + 0x10 & 0x0fffffff), TEX0's high word (2), or a fog value (fog: FogGetFogValues' +4)
+            };
+            struct
+            {
+                uint64_t dword0;                 // +0x0 words 0..1 as one doubleword: a GIF tag's low half, or in A+D mode the data
             };
         };
-        uint32_t word1;                          // +0x4 word 1: the DMA tag's address (texm: texture header + 0x10 & 0x0fffffff), TEX0's high word (2), or a fog value (fog: FogGetFogValues' +4)
-        uint32_t word2;                          // +0x8 word 2: the first VIF code (0 in texm) or a fog value ((float) maxVal * fogFA + 8192 written by fog)
         union
         {
-            uint32_t word3;                      // +0xc word 3: the second VIF code (0x11000000 FLUSH in texm) or a fog value (fog reads its +0xc)
             struct
             {
-                uint16_t half6;                  // +0xc word3's low halfword, read sign-tested by pktAddVu1Obj on its extra block (s5 +0xc)
+                union
+                {
+                    uint32_t word2;                      // +0x8 word 2: the first VIF code (0 in texm) or a fog value ((float) maxVal * fogFA + 8192 written by fog)
+                    struct
+                    {
+                        uint8_t rgbaR;                   // +0x8 byte 8: RGBAQ red in a REGLIST quadword (fontSetColorGifTag: the font's colour after PRIM)
+                        uint8_t rgbaG;                   // +0x9 byte 9: RGBAQ green (fontSetColorGifTag)
+                        uint8_t rgbaB;                   // +0xa byte 10: RGBAQ blue (fontSetColorGifTag)
+                        uint8_t rgbaA;                   // +0xb byte 11: RGBAQ alpha (fontSetColorGifTag)
+                    };
+                };
+                union
+                {
+                    uint32_t word3;                      // +0xc word 3: the second VIF code (0x11000000 FLUSH in texm) or a fog value (fog reads its +0xc)
+                    struct
+                    {
+                        uint16_t half6;                  // +0xc word3's low halfword, read sign-tested by pktAddVu1Obj on its extra block (s5 +0xc)
+                    };
+                };
+            };
+            struct
+            {
+                uint64_t dword1;                 // +0x8 words 2..3 as one doubleword: a GIF tag's register list, or in A+D mode the register
             };
         };
     };
 #pragma pack(pop)
     static_assert(sizeof(QwData) == 0x10);
+    static_assert(offsetof(QwData, dword0) == 0x0);
     static_assert(offsetof(QwData, half0) == 0x0);
     static_assert(offsetof(QwData, word0) == 0x0);
     static_assert(offsetof(QwData, word1) == 0x4);
+    static_assert(offsetof(QwData, dword1) == 0x8);
+    static_assert(offsetof(QwData, rgbaR) == 0x8);
     static_assert(offsetof(QwData, word2) == 0x8);
+    static_assert(offsetof(QwData, rgbaG) == 0x9);
+    static_assert(offsetof(QwData, rgbaB) == 0xa);
+    static_assert(offsetof(QwData, rgbaA) == 0xb);
     static_assert(offsetof(QwData, half6) == 0xc);
     static_assert(offsetof(QwData, word3) == 0xc);
 }

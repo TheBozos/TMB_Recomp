@@ -49,3 +49,8 @@ frame filePrintCdFiles__FP13_cdFileSystemi FilePrintCdFilesFrame 80
 50 uint64_t savedS5
 60 uint64_t savedS6
 70 uint64_t savedRa
+
+frame fileGetTimeString__Fv FileGetTimeStringFrame 30 via clock
+1 uint8_t clockSecond sceCdReadClock's BCD second (sprintf's last field)
+2 uint8_t clockMinute sceCdReadClock's BCD minute
+3 uint8_t clockHour sceCdReadClock's BCD hour (sprintf's first field)

@@ -183,6 +183,15 @@ namespace tmb::decomp::frames
         uint32_t tempMatrix[16];                 // +0x20 s0: a 4x4 matrix: the pre matrix (+0x40) times the rotation, or the rotation copy (mathfCopyMatrix), multiplied by the post matrix (+0x80) into the node matrix
         uint8_t pad2[0x70];
     };
+    // hdBspNode__FP12_hierbspnode
+    struct HdBspNode4Frame
+    {
+        uint8_t pad0[0x48];
+        int16_t hitFlag;                         // +0x48 bspVecTest's result (sp + 0x20) +0x28: non-zero on a hit; in the frame (0xa0), not the caller's
+        uint8_t pad1[0x4];
+        uint16_t hitLeaf;                        // +0x4e bspVecTest's result +0x2e: the leaf reached, 0x200 outside; in the frame (0xa0), not the caller's
+        uint8_t pad2[0x50];
+    };
 #pragma pack(pop)
     static_assert(sizeof(HdSphereTest3Frame) == 0xa0);
     static_assert(offsetof(HdSphereTest3Frame, centerFromA) == 0x10);
@@ -256,4 +265,7 @@ namespace tmb::decomp::frames
     static_assert(offsetof(HdAnimTransNode3Frame, angle1) == 0x14);
     static_assert(offsetof(HdAnimTransNode3Frame, angle2) == 0x18);
     static_assert(offsetof(HdAnimTransNode3Frame, tempMatrix) == 0x20);
+    static_assert(sizeof(HdBspNode4Frame) == 0xa0);
+    static_assert(offsetof(HdBspNode4Frame, hitFlag) == 0x48);
+    static_assert(offsetof(HdBspNode4Frame, hitLeaf) == 0x4e);
 }

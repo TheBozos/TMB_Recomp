@@ -8,3 +8,6 @@ c float radiusSq second sphere value passed to hdSphereTest / hdHatSphereTestAsm
 20 uint32_t firstChild first child hierhead*; the rest pushed from +0x24, count u16 +8
 view 8 uint16_t childCount children (td, tod, dbs)
 view a uint16_t flags flags: masked with g_dbsDisableNodeMask; shadow code sets bit 2 (|4)
+10 uint32_t centerX (float) the bounding sphere's centre x (hdInit clears the dummy group's)
+14 uint32_t centerY (float) centre y
+18 uint32_t centerZ (float) centre z

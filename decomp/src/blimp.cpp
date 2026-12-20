@@ -17,6 +17,8 @@ using tmb::decomp::sdata;
 namespace sym = tmb::decomp::symbols;
 namespace ps2 = tmb::decomp::ps2;
 using tmb::decomp::Call;
+using tmb::decomp::element;
+using tmb::decomp::fieldAt;
 using namespace tmb::decomp::frames;
 using tmb::decomp::records::hierhead;
 using tmb::decomp::records::Vehicle;
@@ -29,6 +31,7 @@ using tmb::decomp::records::FVector;
 // AddEpNode__5BlimpiP9_hierhead
 TMB_ROUTINE(0x10f198, "AddEpNode__5BlimpiP9_hierhead", leaf, v0)
 {
+    // type: a0 Blimp
     if (call.arg64(1) != 10201)
     {
         if (call.arg64(1) == 10202)
@@ -43,7 +46,8 @@ TMB_ROUTINE(0x10f198, "AddEpNode__5BlimpiP9_hierhead", leaf, v0)
     }
     else
     {
-        call.write<int32_t>(call.arg(0) + 0x90u, static_cast<int32_t>(call.arg(2)));
+        // type: a0 Blimp
+        as<Blimp>(call.arg(0))->hier = std::bit_cast<uint32_t>(static_cast<int32_t>(static_cast<int32_t>(call.arg(2))));
         call.ret(0x27dau);
     }
 }
@@ -52,8 +56,8 @@ TMB_ROUTINE(0x10e8d0, "InitBlimpBefore__5Blimp", leaf, none)
 {
     const uint32_t self = call.arg(0);
     call.write<uint32_t>(self + 0x94, 0);
-    call.write<uint32_t>(self + 0x30, 0);
-    call.write<uint32_t>(self + 0x90, 0);
+    as<Blimp>(self)->cs = 0;
+    as<Blimp>(self)->hier = 0;
 }
 TMB_WAITS(0x10e8d0);
 // void Blimp::TakeHit(_fvector *, int, int shooter): a hit on the blimp. isInteractiveAVehicle(game, shooter, &car)
@@ -821,7 +825,7 @@ burnCars:
     call.leave(v0, 0x1b0000);
     call.leave(v0, call.reg(v1) + call.reg(v0));
     // type: v0 TheGame 0x1b0000
-    call.leave(s3, as<TheGame>(call.reg(v0) - 0x1b0000)->aiCarCount);
+    call.leave(s3, fieldAt<&TheGame::aiCarCount>(call.reg(v0) + 0x3dc0));
     call.leave(s1, 0);
     if (static_cast<int64_t>(call.reg64(s3)) <= 0)
         goto burnCars2;
@@ -835,7 +839,7 @@ nextCar:
     call.leave(v0, call.reg(v0) + call.reg(v1));
     call.leave(a0, call.reg(a0) + 0x10);
     // type: v0 TheGame 0x1b0000
-    call.leave(s0, as<TheGame>(call.reg(v0) - 0x1b0000)->aiVehicles[0]);
+    call.leave(s0, element<&TheGame::aiVehicles>(call.reg(v0) + 0x28c0));
     call.leave(a1, call.reg(s0) + 0x1d0);
     if (call.callGuest(8, kMathfManhatDist2D, kAfterMathfManhatDist2D1)) return;
 afterMathfManhatDist2D1:
@@ -861,7 +865,7 @@ burnCars2:
     call.leave(v0, 0x1b0000);
     call.leave(v0, call.reg(v1) + call.reg(v0));
     // type: v0 TheGame 0x1b0000
-    call.leave(s3, as<TheGame>(call.reg(v0) - 0x1b0000)->playerCount);
+    call.leave(s3, fieldAt<&TheGame::playerCount>(call.reg(v0) + 0x3db8));
     call.leave(s1, 0);
     if (static_cast<int64_t>(call.reg64(s3)) <= 0)
         goto done;
@@ -875,7 +879,7 @@ nextCar2:
     call.leave(v0, call.reg(v0) + call.reg(v1));
     call.leave(a0, call.reg(a0) + 0x10);
     // type: v0 TheGame 0x1b0000
-    call.leave(s0, as<TheGame>(call.reg(v0) - 0x1b0000)->playerVehicles[0]);
+    call.leave(s0, element<&TheGame::playerVehicles>(call.reg(v0) + 0x28b0));
     call.leave(a1, call.reg(s0) + 0x1d0);
     if (call.callGuest(8, kMathfManhatDist2D, kAfterMathfManhatDist2D2)) return;
 afterMathfManhatDist2D2:

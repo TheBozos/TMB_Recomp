@@ -48,9 +48,13 @@ namespace tmb::decomp::frames
     // aiToPlayerLOSCheck__7Vehicle
     struct VehicleAiToPlayerLOSCheckFrame
     {
-        uint8_t pad0[0x50];
-        uint32_t savedF20;                       // +0x50 (float)
+        uint8_t pad0[0x8];
+        uint32_t losFromZ;                       // +0x8 the LOS test's from point (the car's position copied into sp) z (float): + its height (+0x394) + 5
         uint8_t pad1[0xc];
+        uint32_t losToZ;                         // +0x18 the LOS test's to point (the target's position copied into sp + 0x10) z (float): + 5
+        uint8_t pad2[0x34];
+        uint32_t savedF20;                       // +0x50 (float)
+        uint8_t pad3[0xc];
     };
     // aiCheckForGoodRearShot__7Vehicleff
     struct VehicleAiCheckForGoodRearShotFrame
@@ -393,6 +397,15 @@ namespace tmb::decomp::frames
         uint32_t savedF22;                       // +0xf0 (float)
         uint8_t pad16[0xc];
     };
+    // aiIsGoodWeaponChoice__7Vehiclei
+    struct VehicleAiIsGoodWeaponChoiceFrame
+    {
+        uint32_t minRange;                       // +0x0 aiGetWeapRangeInfo's min out: the weapon's least distance (float)
+        uint32_t maxRange;                       // +0x4 aiGetWeapRangeInfo's max out: the weapon's greatest distance (float)
+        uint32_t maxYaw;                         // +0x8 aiGetWeapRangeInfo's yaw out: the widest |ai + 0x24| (float)
+        uint32_t maxPitch;                       // +0xc aiGetWeapRangeInfo's pitch out: the widest |ai + 0x2c| (float)
+        uint8_t pad0[0x40];
+    };
 #pragma pack(pop)
     static_assert(sizeof(VehicleAiPerformSnipeFrame) == 0x30);
     static_assert(offsetof(VehicleAiPerformSnipeFrame, heading) == 0x0);
@@ -408,6 +421,8 @@ namespace tmb::decomp::frames
     static_assert(sizeof(VehicleAiCheckShadowDetonationFrame) == 0x30);
     static_assert(offsetof(VehicleAiCheckShadowDetonationFrame, savedF20) == 0x20);
     static_assert(sizeof(VehicleAiToPlayerLOSCheckFrame) == 0x60);
+    static_assert(offsetof(VehicleAiToPlayerLOSCheckFrame, losFromZ) == 0x8);
+    static_assert(offsetof(VehicleAiToPlayerLOSCheckFrame, losToZ) == 0x18);
     static_assert(offsetof(VehicleAiToPlayerLOSCheckFrame, savedF20) == 0x50);
     static_assert(sizeof(VehicleAiCheckForGoodRearShotFrame) == 0x60);
     static_assert(offsetof(VehicleAiCheckForGoodRearShotFrame, targetOffsetX) == 0x0);
@@ -557,4 +572,9 @@ namespace tmb::decomp::frames
     static_assert(offsetof(VehicleAiMoveBetweenPointsFrame, savedF20) == 0xe0);
     static_assert(offsetof(VehicleAiMoveBetweenPointsFrame, savedF21) == 0xe8);
     static_assert(offsetof(VehicleAiMoveBetweenPointsFrame, savedF22) == 0xf0);
+    static_assert(sizeof(VehicleAiIsGoodWeaponChoiceFrame) == 0x50);
+    static_assert(offsetof(VehicleAiIsGoodWeaponChoiceFrame, minRange) == 0x0);
+    static_assert(offsetof(VehicleAiIsGoodWeaponChoiceFrame, maxRange) == 0x4);
+    static_assert(offsetof(VehicleAiIsGoodWeaponChoiceFrame, maxYaw) == 0x8);
+    static_assert(offsetof(VehicleAiIsGoodWeaponChoiceFrame, maxPitch) == 0xc);
 }

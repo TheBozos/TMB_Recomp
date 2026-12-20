@@ -8,6 +8,7 @@
 #include <cstdint>
 
 using tmb::decomp::Call;
+using tmb::decomp::element;
 using namespace tmb::decomp::frames;
 
 // sysZeroLabelA: the loop of sysZeroQBuf (which jumps here with v1 cleared): v1's 128 bits stored at v0, a1 + 1
@@ -157,7 +158,7 @@ notSlash:
     call.leave(a1, call.reg(a3) + call.reg(s0));
     call.leave(v1, call.reg(t1) + call.reg(v1));
     call.leave(s0, call.reg(s0) + 1);
-    call.leave(v0, as<GameConst>(call.reg(v1) - 0x11abf)->ctype[47]);
+    call.leave(v0, element<&GameConst::ctype>(call.reg(v1)));
     call.leave64(v0, call.reg64(v0) & 0x2ull);
     if (call.reg64(v0) == 0)
         call.leave64(a0, call.reg64(t1));

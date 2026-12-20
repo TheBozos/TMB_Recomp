@@ -25,6 +25,7 @@ using tmb::decomp::sdata;
 namespace sym = tmb::decomp::symbols;
 namespace ps2 = tmb::decomp::ps2;
 using tmb::decomp::Call;
+using tmb::decomp::fieldAt;
 using namespace tmb::decomp::frames;
 using tmb::decomp::records::Tire;
 using tmb::decomp::records::Matrix4;
@@ -37,18 +38,18 @@ using tmb::decomp::records::FVector;
 TMB_ROUTINE(0x18ace0, "tireInitializeFreeFall__7VehicleP8_tireDat", leaf, v0)
 {
     const uint64_t arg64_0 = call.arg64(0);
-    const int32_t value = call.read<int32_t>(call.arg(1) + 0xb8u);
+    const int32_t value = std::bit_cast<int32_t>(as<TireDat>(call.arg(1))->inAir);
     const float value2 = call.read<float>(0x4f944cu);
-    const int32_t value3 = call.read<int32_t>(call.arg(0) + 0x17c4u);
-    call.write<int32_t>(call.arg(1) + 0xbcu, static_cast<int32_t>(value));
-    call.write<int32_t>(call.arg(1) + 0xb8u, 1);
+    const int32_t value3 = std::bit_cast<int32_t>(as<Vehicle>(call.arg(0))->framesSinceWallReact);
+    as<TireDat>(call.arg(1))->wasInAir = std::bit_cast<uint32_t>(static_cast<int32_t>(static_cast<int32_t>(value)));
+    as<TireDat>(call.arg(1))->inAir = std::bit_cast<uint32_t>(static_cast<int32_t>(1));
     const bool isLess = static_cast<int64_t>(static_cast<int32_t>(value3)) < 7;
-    call.write<float>(call.arg(1) + 0x64u, value2);
-    call.write<int32_t>(call.arg(1) + 0x60u, 0);
+    as<TireDat>(call.arg(1))->fallDrop = std::bit_cast<uint32_t>(static_cast<float>(value2));
+    as<TireDat>(call.arg(1))->fallTime = std::bit_cast<uint32_t>(static_cast<int32_t>(0));
     if (static_cast<int32_t>(static_cast<uint32_t>(isLess)) != 0)
     {
-        call.write<int32_t>(call.arg(1) + 0x68u, 0);
-        call.write<int32_t>(call.arg(1) + 0x6cu, 0);
+        as<TireDat>(call.arg(1))->deltaZ = std::bit_cast<uint32_t>(static_cast<int32_t>(0));
+        as<TireDat>(call.arg(1))->groundedTime = std::bit_cast<uint32_t>(static_cast<int32_t>(0));
         call.ret(static_cast<uint32_t>(isLess));
         call.retFloat(value2);
 
@@ -60,16 +61,18 @@ TMB_ROUTINE(0x18ace0, "tireInitializeFreeFall__7VehicleP8_tireDat", leaf, v0)
     }
     else
     {
-        const int8_t value4 = call.read<int8_t>(call.arg(0) + 0x490u);
+        // type: a1 TireDat
+        // type: a0 Vehicle
+        const int8_t value4 = std::bit_cast<int8_t>(as<Vehicle>(call.arg(0))->rolledOver);
         if (static_cast<int32_t>(static_cast<uint32_t>(static_cast<int32_t>(value4))) == 0)
         {
-            const float value5 = call.read<float>(call.arg(0) + 0x1e8u);
-            const float value6 = call.read<float>(call.arg(0) + 0x1ed0u);
+            const float value5 = std::bit_cast<float>(as<Vehicle>(call.arg(0))->velocityZ);
+            const float value6 = std::bit_cast<float>(as<Vehicle>(call.arg(0))->smoothVelZ);
             const bool isSet = ps2::less(value5, value6);
             if (!isSet)
             {
-                call.write<float>(call.arg(1) + 0x68u, value6);
-                call.write<int32_t>(call.arg(1) + 0x6cu, 0);
+                as<TireDat>(call.arg(1))->deltaZ = std::bit_cast<uint32_t>(static_cast<float>(value6));
+                as<TireDat>(call.arg(1))->groundedTime = std::bit_cast<uint32_t>(static_cast<int32_t>(0));
                 call.ret(static_cast<uint32_t>(static_cast<int32_t>(value4)));
                 call.retFloat(value6);
 
@@ -83,8 +86,9 @@ TMB_ROUTINE(0x18ace0, "tireInitializeFreeFall__7VehicleP8_tireDat", leaf, v0)
             }
             else
             {
-                call.write<float>(call.arg(1) + 0x68u, value5);
-                call.write<int32_t>(call.arg(1) + 0x6cu, 0);
+                // type: a1 TireDat
+                as<TireDat>(call.arg(1))->deltaZ = std::bit_cast<uint32_t>(static_cast<float>(value5));
+                as<TireDat>(call.arg(1))->groundedTime = std::bit_cast<uint32_t>(static_cast<int32_t>(0));
                 call.ret(static_cast<uint32_t>(static_cast<int32_t>(value4)));
                 call.retFloat(value6);
 
@@ -99,18 +103,20 @@ TMB_ROUTINE(0x18ace0, "tireInitializeFreeFall__7VehicleP8_tireDat", leaf, v0)
         }
         else
         {
-            const float value5 = call.read<float>(call.arg(0) + 0x2d4u);
+            // type: a0 Vehicle
+            const float value5 = std::bit_cast<float>(as<Vehicle>(call.arg(0))->absSpeed);
             const float value6 = call.read<float>(0x4f9450u);
             const bool isSet = ps2::less(value5, value6);
             if (!isSet)
             {
-                const float value7 = call.read<float>(call.arg(0) + 0x1e8u);
-                const float value8 = call.read<float>(call.arg(0) + 0x1ed0u);
+                const float value7 = std::bit_cast<float>(as<Vehicle>(call.arg(0))->velocityZ);
+                const float value8 = std::bit_cast<float>(as<Vehicle>(call.arg(0))->smoothVelZ);
                 const bool isSet2 = ps2::less(value7, value8);
                 if (!isSet2)
                 {
-                    call.write<float>(call.arg(1) + 0x68u, value8);
-                    call.write<int32_t>(call.arg(1) + 0x6cu, 0);
+                    // type: a1 TireDat
+                    as<TireDat>(call.arg(1))->deltaZ = std::bit_cast<uint32_t>(static_cast<float>(value8));
+                    as<TireDat>(call.arg(1))->groundedTime = std::bit_cast<uint32_t>(static_cast<int32_t>(0));
                     call.ret(static_cast<uint32_t>(static_cast<int32_t>(value4)));
                     call.retFloat(value8);
 
@@ -124,8 +130,9 @@ TMB_ROUTINE(0x18ace0, "tireInitializeFreeFall__7VehicleP8_tireDat", leaf, v0)
                 }
                 else
                 {
-                    call.write<float>(call.arg(1) + 0x68u, value7);
-                    call.write<int32_t>(call.arg(1) + 0x6cu, 0);
+                    // type: a1 TireDat
+                    as<TireDat>(call.arg(1))->deltaZ = std::bit_cast<uint32_t>(static_cast<float>(value7));
+                    as<TireDat>(call.arg(1))->groundedTime = std::bit_cast<uint32_t>(static_cast<int32_t>(0));
                     call.ret(static_cast<uint32_t>(static_cast<int32_t>(value4)));
                     call.retFloat(value8);
 
@@ -140,8 +147,9 @@ TMB_ROUTINE(0x18ace0, "tireInitializeFreeFall__7VehicleP8_tireDat", leaf, v0)
             }
             else
             {
-                call.write<int32_t>(call.arg(1) + 0x68u, 0);
-                call.write<int32_t>(call.arg(1) + 0x6cu, 0);
+                // type: a1 TireDat
+                as<TireDat>(call.arg(1))->deltaZ = std::bit_cast<uint32_t>(static_cast<int32_t>(0));
+                as<TireDat>(call.arg(1))->groundedTime = std::bit_cast<uint32_t>(static_cast<int32_t>(0));
                 call.ret(static_cast<uint32_t>(static_cast<int32_t>(value4)));
                 call.retFloat(value6);
 
@@ -192,7 +200,7 @@ TMB_ROUTINE(0x18b6b8, "tireIsDrivableSlope__7VehicleP8_fvector", calls, v0)
     case kCopied:
     {
         const uint32_t vehicle = call.reg(s0);
-        f[1] = call.read<uint32_t>(call.sp() + 8);
+        f[1] = as<VehicleTireIsDrivableSlopeFrame>(call.sp())->normalZ;
         f[0] = call.read<uint32_t>(kSteepest);
         bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
         if (!bozo::fcond(ctx))
@@ -208,7 +216,7 @@ TMB_ROUTINE(0x18b6b8, "tireIsDrivableSlope__7VehicleP8_fvector", calls, v0)
         call.leave(s1, 0);
         if (flat)
             return finish();
-        f[1] = call.read<uint32_t>(vehicle + 0x2c4);
+        f[1] = as<Vehicle>(vehicle)->speed;
         f[0] = 0;
         bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
         if (bozo::fcond(ctx))
@@ -258,9 +266,10 @@ TMB_ROUTINE(0x18ad58, "tireInitJump__7Vehicleif", calls, none)
         return;
     const uint32_t tire = call.reg(s0);
     call.leave(v0, 1);
-    call.write<uint32_t>(tire + 0x64, f[20]);
-    call.write<uint32_t>(tire + 0x68, f[20]);
-    call.write<uint32_t>(tire + 0xc4, 1);
+    // type: tire TireDat
+    as<TireDat>(tire)->fallDrop = f[20];
+    as<TireDat>(tire)->deltaZ = f[20];
+    as<TireDat>(tire)->jumping = 1;
     as<Vehicle>(call.reg(s1))->flags478Byte6 = 1;
     f[20] = as<VehicleTireInitJumpFrame>(call.sp())->savedF20;
     call.close64(0x40, {{ra, 0x20}, {s1, 0x10}, {s0, 0}});
@@ -285,7 +294,7 @@ TMB_ROUTINE(0x18b788, "tireFixDrivableSlope__7VehicleP8_fvector", calls, none)
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
     const auto finish = [&] {
-        f[20] = call.read<uint32_t>(call.sp() + 0x20);
+        f[20] = as<VehicleTireFixDrivableSlopeFrame>(call.sp())->savedF20;
         call.close64(0x30, {{ra, 0x10}, {s0, 0}});
     };
     switch (call.from)
@@ -363,10 +372,10 @@ TMB_ROUTINE(0x18b960, "tireCheckFallTimeAndDeltaZ__7Vehicleii", calls, none)
         call.leave(v0, kKind140);
         if (!bozo::fcond(ctx))
             goto deltaZ;
-        const uint32_t kind = call.read<uint32_t>(self + 0x20a8);
+        const uint32_t kind = as<Vehicle>(self)->vehicleKind;
         call.leave(v1, kind);
         f[12] = call.read<uint32_t>(kBase);
-        f[0] = call.read<uint32_t>(self + 0x1a0);
+        f[0] = as<Vehicle>(self)->driveForwardWord;
         if (kind == kKind140)
             f[12] = call.read<uint32_t>(kBase140);
         call.leave(at, kOneAndHalf);
@@ -1988,7 +1997,7 @@ hatTested:
     f[1] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s0) + 0x30)->z);
     call.leave(v0, call.reg(v0) + call.reg(v1));
     // type: v0 TheGame 0x1b0000
-    f[0] = as<TheGame>(call.reg(v0) - 0x1b0000)->defaultGroundHeight;
+    f[0] = fieldAt<&TheGame::defaultGroundHeight>(call.reg(v0) + 0x3d78);
     f[0] = bozo::fsub(ctx, f[1], f[0]);
     bozo::fcompare(ctx, bozo::ps2f::eq(f[20], f[0]));
     if (!bozo::fcond(ctx))
@@ -2055,7 +2064,7 @@ L189e88:
     call.leave(v0, 0x1b0000);
     f[1] = call.read<uint32_t>(call.reg(s6) + 8);
     call.leave(v0, call.reg(a2) + call.reg(v0));
-    f[0] = as<TheGame>(call.reg(v0) - 0x1b0000)->defaultGroundHeight;
+    f[0] = fieldAt<&TheGame::defaultGroundHeight>(call.reg(v0) + 0x3d78);
     bozo::fcompare(ctx, bozo::ps2f::eq(f[1], f[0]));
     call.leave(a1, 1);
     if (!bozo::fcond(ctx))

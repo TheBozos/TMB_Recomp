@@ -17,3 +17,8 @@ b0 uint32_t savedF20 (float)
 b8 uint32_t savedF21 (float)
 c0 uint32_t savedF22 (float)
 30 uint32_t[4] texels the four neighbouring texels (RGBA words) read for the bilinear blend
+
+frame getLightVolWeight__FP16_hierlightvolumeP8_fvector GetLightVolWeightFrame 20 via sp
+0 uint8_t colourR setColor's colour, red
+1 uint8_t colourG the colour's green
+2 uint8_t colourB the colour's blue

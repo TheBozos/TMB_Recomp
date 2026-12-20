@@ -20,6 +20,8 @@ using tmb::decomp::sdata;
 
 namespace sym = tmb::decomp::symbols;
 using tmb::decomp::Call;
+using tmb::decomp::fieldAt;
+using tmb::decomp::element;
 using namespace tmb::decomp::frames;
 using tmb::decomp::records::TheGame;
 using tmb::decomp::records::HighwayDirector;
@@ -110,12 +112,13 @@ afterWriteKeys:
     call.leave(at, 0x3f800000); // 1.0f
     f[0] = call.reg(at);
     call.leave(s3, call.reg(s4) + call.reg(s2));
+    // type: s3 ResetObj 0xb14
     call.leave(v0, 0xa);
     call.leave(v1, 0x590);
-    call.write<uint32_t>(call.reg(s3), call.reg(v0));
-    call.write<uint32_t>(call.reg(s3) + 4, call.reg(v1));
+    as<ResetObj>(call.reg(s3) - 0xb14)->playersKeyType = call.reg(v0);
+    as<ResetObj>(call.reg(s3) - 0xb14)->playersKeySize = call.reg(v1);
     call.move(s0, s3);
-    call.write<uint32_t>(call.reg(s3) + 8, f[0]);
+    as<ResetObj>(call.reg(s3) - 0xb14)->playersKeyScale = f[0];
     call.leave(s1, call.reg(s3) + 0x50);
 nextPlayer:
     call.leave(v0, sdata->game);
@@ -123,27 +126,27 @@ nextPlayer:
     call.leave(v0, call.reg(v0) + call.reg(s6));
     call.leave(v0, call.reg(v0) + call.reg(v1));
     // type: v0 TheGame 0x1b0000
-    call.leave(v0, as<TheGame>(call.reg(v0) - 0x1b0000)->playerVehicles[0]);
+    call.leave(v0, element<&TheGame::playerVehicles>(call.reg(v0) + 0x28b0));
     // type: v0 Vehicle
     call.leave(a1, call.reg(v0) + 0xd0);
     if (call.reg64(v0) == 0)
         goto noVehicle;
     f[0] = as<Vehicle>(call.reg(v0))->positionWord;
     call.move(a0, s1);
-    call.write<uint32_t>(call.reg(s0) + 0x10, f[0]);
+    element<&ResetObj::playerPosition>(call.reg(s0) + 0x10) = f[0];
     f[1] = as<Vehicle>(call.reg(v0))->positionWord4;
-    call.write<uint32_t>(call.reg(s0) + 0x14, f[1]);
+    element<&ResetObj::playerPosition>(call.reg(s0) + 0x14) = f[1];
     f[0] = as<Vehicle>(call.reg(v0))->positionWord8;
-    call.write<uint32_t>(call.reg(s0) + 0x18, f[0]);
+    element<&ResetObj::playerPosition>(call.reg(s0) + 0x18) = f[0];
     if (call.callGuest(8, kMathfCopyMatrixNotAligned, kAfterMathfCopyMatrixNotAligned)) return;
 afterMathfCopyMatrixNotAligned:
     call.leave(s5, call.reg(s5) + 1);
     goto playerDone;
 noVehicle:
-    call.write<uint32_t>(call.reg(s0) + 0x10, 0);
+    element<&ResetObj::playerPosition>(call.reg(s0) + 0x10) = 0;
     call.move(a0, s1);
-    call.write<uint32_t>(call.reg(s0) + 0x14, 0);
-    call.write<uint32_t>(call.reg(s0) + 0x18, 0);
+    element<&ResetObj::playerPosition>(call.reg(s0) + 0x14) = 0;
+    element<&ResetObj::playerPosition>(call.reg(s0) + 0x18) = 0;
     if (call.callGuest(8, kMathfUnitMatrix, kAfterMathfUnitMatrix)) return;
 afterMathfUnitMatrix:
     call.leave(s5, call.reg(s5) + 1);
@@ -156,11 +159,12 @@ playerDone:
         if (call.checkpoint(32, kNextPlayer)) return;
         goto nextPlayer;
     }
-    call.leave(v0, call.read<uint32_t>(call.reg(s3) + 4));
+    call.leave(v0, as<ResetObj>(call.reg(s3) - 0xb14)->playersKeySize);
     call.leave(v1, 0x7d0);
     call.leave(a1, 0x14);
     call.leave(s2, call.reg(s2) + call.reg(v0));
     call.leave(s0, call.reg(s4) + call.reg(s2));
+    // type: s0 ResetObj 0x10a4
     call.write<uint32_t>(call.reg(s0), call.reg(v1));
     call.leave(a0, call.reg(s0) + 8);
     call.write<uint32_t>(call.reg(s0) + 4, call.reg(a1));
@@ -173,44 +177,48 @@ afterSave:
     call.leave(s2, call.reg(s2) + call.reg(v1));
     call.leave64(a0, call.reg64(a0) | 0x4e30ull);
     call.leave(t3, call.reg(s4) + call.reg(s2));
+    // type: t3 ResetObj 0x10b8
     call.leave(v0, call.reg(a2) + call.reg(v0));
     // type: v0 TheGame 0x1b0000
-    f[0] = as<TheGame>(call.reg(v0) - 0x1b0000)->gravity;
+    f[0] = fieldAt<&TheGame::gravity>(call.reg(v0) + 0x3d7c);
     call.leave(s2, call.reg(s2) + 0x18);
     call.leave(a3, call.reg(s4) + call.reg(s2));
+    // type: a3 ResetObj 0x10d0
     call.leave(a0, call.reg(a2) + call.reg(a0));
     // type: a0 HighwayDirector
-    call.write<uint32_t>(call.reg(a3) + 8, f[0]);
+    as<ResetObj>(call.reg(a3) - 0x10d0)->gravity = f[0];
     call.leave(s2, call.reg(s2) + 0xc);
     call.leave(t0, call.reg(s4) + call.reg(s2));
+    // type: t0 ResetObj 0x10dc
     call.leave(t1, 0x7d1);
-    f[0] = as<TheGame>(call.reg(v0) - 0x1b0000)->defaultGroundHeight;
+    f[0] = fieldAt<&TheGame::defaultGroundHeight>(call.reg(v0) + 0x3d78);
     call.leave(s2, call.reg(s2) + 0xc);
     call.leave(v0, 0x18);
     call.leave(a1, call.reg(s4) + call.reg(s2));
-    call.write<uint32_t>(call.reg(t0) + 8, f[0]);
+    // type: a1 ResetObj 0x10e8
+    as<ResetObj>(call.reg(t0) - 0x10dc)->groundHeight = f[0];
     call.leave(v1, 0x150000);
-    call.write<uint32_t>(call.reg(t3) + 4, call.reg(v0));
+    as<ResetObj>(call.reg(t3) - 0x10b8)->key2001Size = call.reg(v0);
     call.leave64(v1, call.reg64(v1) | 0x5060ull);
     f[0] = as<HighwayDirector>(call.reg(a0))->density;
     call.leave(v0, 0x7d2);
-    call.write<uint32_t>(call.reg(t3), call.reg(t1));
+    as<ResetObj>(call.reg(t3) - 0x10b8)->key2001Type = call.reg(t1);
     call.leave(a2, call.reg(a2) + call.reg(v1));
     // type: a2 HighwayDirector
-    call.write<uint32_t>(call.reg(a1) + 8, f[0]);
+    as<ResetObj>(call.reg(a1) - 0x10e8)->trafficDensity0 = f[0];
     call.leave(t2, 0xc);
-    call.write<uint32_t>(call.reg(a3), call.reg(v0));
+    as<ResetObj>(call.reg(a3) - 0x10d0)->gravityKeyType = call.reg(v0);
     call.leave(v1, 0x7d3);
-    call.write<uint32_t>(call.reg(a3) + 4, call.reg(t2));
+    as<ResetObj>(call.reg(a3) - 0x10d0)->gravityKeySize = call.reg(t2);
     call.leave(v0, call.reg(s2) + 0x10);
     f[0] = as<HighwayDirector>(call.reg(a2))->density;
     call.leave(t1, 0x7d4);
-    call.write<uint32_t>(call.reg(t0), call.reg(v1));
+    as<ResetObj>(call.reg(t0) - 0x10dc)->groundKeyType = call.reg(v1);
     call.leave(a0, 0x10);
-    call.write<uint32_t>(call.reg(t0) + 4, call.reg(t2));
-    call.write<uint32_t>(call.reg(a1) + 0xc, f[0]);
-    call.write<uint32_t>(call.reg(a1), call.reg(t1));
-    call.write<uint32_t>(call.reg(a1) + 4, call.reg(a0));
+    as<ResetObj>(call.reg(t0) - 0x10dc)->groundKeySize = call.reg(t2);
+    as<ResetObj>(call.reg(a1) - 0x10e8)->trafficDensity1 = f[0];
+    as<ResetObj>(call.reg(a1) - 0x10e8)->trafficKeyType = call.reg(t1);
+    as<ResetObj>(call.reg(a1) - 0x10e8)->trafficKeySize = call.reg(a0);
     return finish();
 }
 TMB_RESUMES(0x15bdc8, 0x15bdfcu, 0x15be28u, 0x15be64u, 0x15be6cu, 0x15be80u, 0x15be84u, 0x15beb8u);
@@ -280,7 +288,7 @@ TMB_ROUTINE(0x15bf88, "readKey__5resetPc", calls, none)
     call.open64(0x50, {{s1, 0x10}, {s0, 0}, {ra, 0x40}, {s3, 0x30}, {s2, 0x20}});
     call.leave(v0, 0x7d1);
     call.move(s1, a1);
-    call.leave(v1, call.read<uint32_t>(call.reg(s1)));
+    call.leave(v1, as<ResetObj>(call.reg(s1) - 0xb14)->playersKeyType);
     call.leave(s0, 0xffffffff);
     if (call.reg64(v1) == call.reg64(v0))
         goto gravitySize;
@@ -326,6 +334,7 @@ above2001:
      goto common;
 players:
     call.move(s0, s1);
+    // type: s0 ResetObj 0xb14
     call.leave(s2, 0);
     call.leave(s3, 0x1b0000);
     call.leave(s1, call.reg(s1) + 0x50);
@@ -335,17 +344,17 @@ nextPlayer:
     call.leave(v0, call.reg(v0) + call.reg(s3));
     call.leave(v0, call.reg(v0) + call.reg(v1));
     // type: v0 TheGame 0x1b0000
-    call.leave(v0, as<TheGame>(call.reg(v0) - 0x1b0000)->playerVehicles[0]);
+    call.leave(v0, element<&TheGame::playerVehicles>(call.reg(v0) + 0x28b0));
     // type: v0 Vehicle
     call.leave(a0, call.reg(v0) + 0xd0);
     if (call.reg64(v0) == 0)
         goto afterMathfCopyMatrixNotAligned;
-    f[0] = call.read<uint32_t>(call.reg(s0) + 0x10);
+    f[0] = element<&ResetObj::playerPosition>(call.reg(s0) + 0x10);
     call.move(a1, s1);
     as<Vehicle>(call.reg(v0))->positionWord = f[0];
-    f[1] = call.read<uint32_t>(call.reg(s0) + 0x14);
+    f[1] = element<&ResetObj::playerPosition>(call.reg(s0) + 0x14);
     as<Vehicle>(call.reg(v0))->positionWord4 = f[1];
-    f[0] = call.read<uint32_t>(call.reg(s0) + 0x18);
+    f[0] = element<&ResetObj::playerPosition>(call.reg(s0) + 0x18);
     as<Vehicle>(call.reg(v0))->positionWord8 = f[0];
     if (call.callGuest(8, kMathfCopyMatrixNotAligned, kAfterMathfCopyMatrixNotAligned)) return;
 afterMathfCopyMatrixNotAligned:
@@ -606,7 +615,7 @@ v10Player:
     call.leave(v0, call.reg(v0) + call.reg(s5));
     call.leave(v0, call.reg(v0) + call.reg(v1));
     // type: v0 TheGame 0x1b0000
-    call.leave(v0, as<TheGame>(call.reg(v0) - 0x1b0000)->playerVehicles[0]);
+    call.leave(v0, element<&TheGame::playerVehicles>(call.reg(v0) + 0x28b0));
     // type: v0 Vehicle
     call.leave(a0, call.reg(v0) + 0xd0);
     if (call.reg64(v0) == 0)
@@ -735,7 +744,7 @@ v11Player:
     call.leave(v0, call.reg(v0) + call.reg(s5));
     call.leave(v0, call.reg(v0) + call.reg(v1));
     // type: v0 TheGame 0x1b0000
-    call.leave(v0, as<TheGame>(call.reg(v0) - 0x1b0000)->playerVehicles[0]);
+    call.leave(v0, element<&TheGame::playerVehicles>(call.reg(v0) + 0x28b0));
     // type: v0 Vehicle
     call.leave(a0, call.reg(v0) + 0xd0);
     if (call.reg64(v0) == 0)
@@ -871,7 +880,7 @@ v12Player:
     call.leave(v0, call.reg(v0) + call.reg(s6));
     call.leave(v0, call.reg(v0) + call.reg(v1));
     // type: v0 TheGame 0x1b0000
-    call.leave(v0, as<TheGame>(call.reg(v0) - 0x1b0000)->playerVehicles[0]);
+    call.leave(v0, element<&TheGame::playerVehicles>(call.reg(v0) + 0x28b0));
     // type: v0 Vehicle
     call.leave(a0, call.reg(v0) + 0xd0);
     if (call.reg64(v0) == 0)
@@ -1007,7 +1016,7 @@ v13Player:
     call.leave(v0, call.reg(v0) + call.reg(s6));
     call.leave(v0, call.reg(v0) + call.reg(v1));
     // type: v0 TheGame 0x1b0000
-    call.leave(v0, as<TheGame>(call.reg(v0) - 0x1b0000)->playerVehicles[0]);
+    call.leave(v0, element<&TheGame::playerVehicles>(call.reg(v0) + 0x28b0));
     // type: v0 Vehicle
     call.leave(a0, call.reg(v0) + 0xd0);
     if (call.reg64(v0) == 0)
@@ -1143,7 +1152,7 @@ v14Player:
     call.leave(v0, call.reg(v0) + call.reg(s6));
     call.leave(v0, call.reg(v0) + call.reg(v1));
     // type: v0 TheGame 0x1b0000
-    call.leave(v0, as<TheGame>(call.reg(v0) - 0x1b0000)->playerVehicles[0]);
+    call.leave(v0, element<&TheGame::playerVehicles>(call.reg(v0) + 0x28b0));
     // type: v0 Vehicle
     call.leave(a0, call.reg(v0) + 0xd0);
     if (call.reg64(v0) == 0)
@@ -1300,7 +1309,7 @@ TMB_ROUTINE(0x15ca20, "__tf5reset", calls, none)
     }
     call.open64(0x20, {{s0, 0}});
     call.leave(v1, 0x750000);
-    call.leave(v0, as<GameBss>(call.reg(v1) - 0x254000)->ti5reset[0]); // o__ti5reset
+    call.leave(v0, element<&GameBss::ti5reset>(call.reg(v1) + 0x1a30)); // o__ti5reset
     call.leave(s0, call.reg(v1) + 0x1a30); // o__ti5reset
     as<Ctor3Frame>(call.sp())->savedRa = call.reg64(ra);
     if (call.reg64(v0) != 0)

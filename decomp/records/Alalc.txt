@@ -1,0 +1,6 @@
+# Alalc: libmpeg's linear work-area allocator (_alalcInit, _alalcSetDynamic, _alalcFree, _alalcRest in mpeg.cpp): a base, its size, the allocation cursor and a mark to roll back to.
+instances 0 10 0
+0 uint32_t base the area's start (_alalcInit's second argument)
+4 uint32_t size the area's bytes (_alalcInit's third argument); _alalcRest returns base + size - cursor
+8 uint32_t cursor the next free byte (_alalcInit sets it to base; _alalcFree rewinds it to the mark)
+c uint32_t mark where the dynamic part starts (_alalcInit: base; _alalcSetDynamic sets it to the cursor)

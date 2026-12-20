@@ -5,6 +5,7 @@
 #include <bit>
 using tmb::decomp::sdata;
 #include "tmb/decomp/routine.h"
+#include "records/hierhead.h"
 #include "frames/freewaytrain.h"
 #include "records/HierCsPool.h"
 #include "records/FreewayTrainCar.h"
@@ -12,6 +13,7 @@ using tmb::decomp::sdata;
 
 namespace sym = tmb::decomp::symbols;
 using tmb::decomp::Call;
+using tmb::decomp::records::hierhead;
 using namespace tmb::decomp::frames;
 using tmb::decomp::records::HierCsPool;
 using tmb::decomp::as;
@@ -20,17 +22,18 @@ using tmb::decomp::records::FreewayTrainCar;
 // FreewayTrainCar::initBefore()
 TMB_ROUTINE(0x12e958, "initBefore__15FreewayTrainCar", leaf, none)
 {
-    call.write<int32_t>(call.arg(0) + 0x58u, 0);
-    call.write<int32_t>(call.arg(0), 0);
-    call.write<int32_t>(call.arg(0) + 0x54u, 0);
+    as<FreewayTrainCar>(call.arg(0))->frames = std::bit_cast<uint32_t>(static_cast<int32_t>(0));
+    as<FreewayTrainCar>(call.arg(0))->hier = std::bit_cast<uint32_t>(static_cast<int32_t>(0));
+    as<FreewayTrainCar>(call.arg(0))->state = std::bit_cast<uint32_t>(static_cast<int32_t>(0));
 }
 
 // addNode__12FreewayTrainiP9_hierhead
 TMB_ROUTINE(0x12e300, "addNode__12FreewayTrainiP9_hierhead", leaf, v0)
 {
+    // type: a2 hierhead
     if (call.arg64(1) != 10309)
     {
-        const int32_t value = call.read<int32_t>(call.arg(2));
+        const int32_t value = std::bit_cast<int32_t>(as<hierhead>(call.arg(2))->word);
         if (call.arg64(1) != 10310)
         {
             const uint32_t product = static_cast<uint32_t>(bozo::mult(call.ctx->hi, call.ctx->lo, ((static_cast<uint32_t>(value) >> 7) & 0x7ffu), 0x60u));
@@ -57,7 +60,8 @@ TMB_ROUTINE(0x12e300, "addNode__12FreewayTrainiP9_hierhead", leaf, v0)
             {
                 const int32_t game = std::bit_cast<int32_t>(sdata->game);
                 call.write<int32_t>((game + 0x1b0000u) + 0x3ba8u, static_cast<int32_t>(call.arg(2)));
-                const int32_t value2 = call.read<int32_t>(call.arg(2));
+                // type: a2 hierhead
+                const int32_t value2 = std::bit_cast<int32_t>(as<hierhead>(call.arg(2))->word);
                 const uint32_t product = static_cast<uint32_t>(bozo::mult(call.ctx->hi, call.ctx->lo, ((static_cast<uint32_t>(value2) >> 7) & 0x7ffu), 0x60u));
                 call.write<int32_t>((product + call.arg(0)) + 0x5cu, static_cast<int32_t>(call.arg(2)));
                 call.ret((product + call.arg(0)));
@@ -70,7 +74,8 @@ TMB_ROUTINE(0x12e300, "addNode__12FreewayTrainiP9_hierhead", leaf, v0)
     }
     else
     {
-        const int32_t value = call.read<int32_t>(call.arg(2));
+        // type: a2 hierhead
+        const int32_t value = std::bit_cast<int32_t>(as<hierhead>(call.arg(2))->word);
         if (static_cast<int32_t>((value & 0x3ff80u)) != 256)
         {
             const uint32_t product = static_cast<uint32_t>(bozo::mult(call.ctx->hi, call.ctx->lo, ((static_cast<uint32_t>(value) >> 7) & 0x7ffu), 0x60u));
@@ -85,7 +90,8 @@ TMB_ROUTINE(0x12e300, "addNode__12FreewayTrainiP9_hierhead", leaf, v0)
         {
             const int32_t game = std::bit_cast<int32_t>(sdata->game);
             call.write<int32_t>((game + 0x1b0000u) + 0x3ba0u, static_cast<int32_t>(call.arg(2)));
-            const int32_t value2 = call.read<int32_t>(call.arg(2));
+            // type: a2 hierhead
+            const int32_t value2 = std::bit_cast<int32_t>(as<hierhead>(call.arg(2))->word);
             const uint32_t product = static_cast<uint32_t>(bozo::mult(call.ctx->hi, call.ctx->lo, ((static_cast<uint32_t>(value2) >> 7) & 0x7ffu), 0x60u));
             call.write<int32_t>((product + call.arg(0)) + 0x5cu, static_cast<int32_t>(call.arg(2)));
             call.ret((product + call.arg(0)));
@@ -106,7 +112,7 @@ TMB_ROUTINE(0x12e948, "getPos__15FreewayTrainCarP8_fvector", calls, none)
         v0 = 2, a0 = 4, a1 = 5
     };
     constexpr uint32_t kCopyVector = 0x1daf88;
-    const uint32_t node = call.read<uint32_t>(call.arg(0) + 0x5c);
+    const uint32_t node = as<FreewayTrainCar>(call.arg(0))->node;
     call.leave(v0, node);
     call.move(a0, a1);
     call.leave(a1, node + 0x30);
@@ -450,7 +456,8 @@ checkIdle:
     call.leave(v0, as<FreewayTrainCar>(call.reg(s0))->cs);
     as<FreewayTrainCar>(call.reg(s0))->state = call.reg(v1);
     call.leave(a0, call.reg(s0) + 0x30);
-    call.write<uint8_t>(call.reg(v0) + 8, call.reg(v1));
+    // type: v0 HierCsPool
+    as<HierCsPool>(call.reg(v0))->colorR = call.reg(v1);
     call.leave(at, 0xbf800000); // -1.0f
     f[12] = call.reg(at);
     call.leave(v0, as<FreewayTrainCar>(call.reg(s0))->hier);
@@ -636,7 +643,7 @@ afterParticleCreateFx:
     f[13] = f[20];
     call.leave(a0, sdata->game);
     call.move(a2, s3);
-    call.leave(a1, call.read<uint32_t>(call.reg(v0) + 0x14));
+    call.leave(a1, as<HierCsPool>(call.reg(v0))->positionY);
     call.leave(t1, 0x168);
     call.leave(at, 0x3f800000); // 1.0f
     f[12] = call.reg(at);

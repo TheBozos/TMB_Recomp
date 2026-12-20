@@ -5,3 +5,5 @@ instances 0 24 0
 18 uint32_t eo the current eo (a node's +4 when it has one); pushed with the children
 1c uint32_t fade (float) pushed with the children (hierPushAsm's float argument)
 20 uint32_t context pushed with the children (hierPushAsm's last argument)
+c uint32_t children the next child hierhead* slot pushed (hierPushAsm's a0)
+14 uint32_t count the children left to walk (hierPushAsm's a2)

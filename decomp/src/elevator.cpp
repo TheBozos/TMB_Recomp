@@ -3,6 +3,8 @@
 #include "smalldata.h"
 using tmb::decomp::sdata;
 #include "tmb/decomp/routine.h"
+#include "records/TdResult.h"
+#include "records/HdResult.h"
 #include "frames/elevator.h"
 #include "records/FVector.h"
 #include "records/Elevator.h"
@@ -17,6 +19,9 @@ using tmb::decomp::sdata;
 
 namespace sym = tmb::decomp::symbols;
 using tmb::decomp::Call;
+using tmb::decomp::fieldAt;
+using tmb::decomp::records::TdResult;
+using tmb::decomp::records::HdResult;
 using namespace tmb::decomp::frames;
 using tmb::decomp::element;
 using tmb::decomp::records::FVector;
@@ -69,8 +74,8 @@ TMB_ROUTINE(0x1292f0, "ElevatorCollisionHit__8ElevatorP9_hdResultP7Vehicle", cal
     const uint32_t game = sdata->game;
     call.leave(a2, game);
     call.move(a3, a0);
-    const uint32_t mode = call.read<uint32_t>(game + kModeOffset);
-    const uint32_t id = call.read<uint16_t>(hit + 0x2e);
+    const uint32_t mode = fieldAt<&TheGame::level>(game + 0x1b3db0);
+    const uint32_t id = as<HdResult>(hit)->surface;
     uint32_t base = 0x12c9;
     if (mode == 7)
         base = 0x12c0;
@@ -78,7 +83,7 @@ TMB_ROUTINE(0x1292f0, "ElevatorCollisionHit__8ElevatorP9_hdResultP7Vehicle", cal
         base = 0x12c7;
     call.leave(a1, id - base);
     call.leave(v0, game + 0x1b0000);
-    call.leave(v1, call.read<uint32_t>(game + kModeOffset));
+    call.leave(v1, fieldAt<&TheGame::level>(game + 0x1b3db0));
     call.leave(a0, 5);
     if (call.reg(v1) == 5)
         return;
@@ -105,8 +110,8 @@ TMB_ROUTINE(0x1294a0, "ElevatorSuckCar__8Elevatori", calls, none)
     uint32_t *f = call.ctx->fu;
     const auto finish = [&] {
         call.close64(0, {{ra, 0x20}, {s1, 0x10}, {s0, 0}});
-        f[21] = call.read<uint32_t>(call.sp() + 0x38);
-        f[20] = call.read<uint32_t>(call.sp() + 0x30);
+        f[21] = as<ElevatorElevatorSuckCarFrame>(call.sp())->savedF21;
+        f[20] = as<ElevatorElevatorSuckCarFrame>(call.sp())->savedF20;
         call.leave(29, call.sp() + 0x40);
     };
     switch (call.from)
@@ -130,7 +135,7 @@ TMB_ROUTINE(0x1294a0, "ElevatorSuckCar__8Elevatori", calls, none)
         call.leave(a0, 5);
         call.leave(v0, call.reg(v0) + call.reg(v1));
         // type: v0 TheGame 0x1b0000
-        call.leave(v1, as<TheGame>(call.reg(v0) - 0x1b0000)->level);
+        call.leave(v1, fieldAt<&TheGame::level>(call.reg(v0) + 0x3db0));
         const uint32_t mode = call.reg(v1);
         call.leave(v0, 0x11);
         if (mode != 5)
@@ -200,10 +205,10 @@ TMB_ROUTINE(0x1291d8, "ElevatorTriggerHit__8ElevatorP9_tdResultP7Vehicle", calls
         call.open64(0x40, {{s1, 0x10}, {ra, 0x30}, {s2, 0x20}, {s0, 0}});
         const uint32_t game = sdata->game;
         call.leave(a3, game);
-        call.leave(v1, call.read<uint32_t>(game + kModeOffset));
+        call.leave(v1, fieldAt<&TheGame::level>(game + 0x1b3db0));
         call.move(s1, a0);
         const uint32_t mode = call.reg(v1);
-        const uint32_t id = call.read<uint16_t>(call.arg(1) + 0x4);
+        const uint32_t id = as<TdResult>(call.arg(1))->id;
         call.leave(v0, id);
         uint32_t base = 0x12c9;
         if (mode == 7)
@@ -225,7 +230,7 @@ TMB_ROUTINE(0x1291d8, "ElevatorTriggerHit__8ElevatorP9_tdResultP7Vehicle", calls
             {
                 call.leave(a0, 5);
                 call.leave(v0, game + 0x1b0000);
-                call.leave(v1, call.read<uint32_t>(game + kModeOffset));
+                call.leave(v1, fieldAt<&TheGame::level>(game + 0x1b3db0));
                 const bool five = call.reg(v1) == 5;
                 call.leave(v0, call.reg(s1) + 0x1d0);
                 if (!five)
@@ -240,6 +245,7 @@ TMB_ROUTINE(0x1291d8, "ElevatorTriggerHit__8ElevatorP9_tdResultP7Vehicle", calls
     else if (call.from != kOverloaded)
         return;
     const uint32_t self = call.reg(s1);
+    // type: self Elevator
     call.leave(v0, self + 0x1d0);
     // type: v0 Elevator 0x1d0
     call.leave(a1, call.reg(v0) + call.reg(s2));
@@ -260,7 +266,7 @@ TMB_ROUTINE(0x1291d8, "ElevatorTriggerHit__8ElevatorP9_tdResultP7Vehicle", calls
     call.leave(a0, 0x1b0000);
     call.leave(a1, 7);
     call.leave(v0, game + 0x1b0000);
-    call.leave(v1, call.read<uint32_t>(game + kModeOffset));
+    call.leave(v1, fieldAt<&TheGame::level>(game + 0x1b3db0));
     const bool seven = call.reg(v1) == 7;
     call.leave(v0, self + call.reg(s0));
     if (!seven)
@@ -368,13 +374,13 @@ TMB_ROUTINE(0x128a78, "Init__8Elevator", calls, none)
 nextElevator:
     call.leave(v0, sdata->game);
     call.leave(v1, 0x1b0000);
-    call.write<uint32_t>(call.reg(s5), 0);
+    element<&Elevator::timers>(call.reg(s5)) = 0;
     call.leave(a0, 7);
     call.leave(v0, call.reg(v0) + call.reg(v1));
     // type: v0 TheGame 0x1b0000
-    call.write<uint32_t>(call.reg(s4), 0);
-    call.leave(v1, as<TheGame>(call.reg(v0) - 0x1b0000)->level);
-    call.write<uint32_t>(call.reg(s6), 0);
+    element<&Elevator::cars>(call.reg(s4)) = 0;
+    call.leave(v1, fieldAt<&TheGame::level>(call.reg(v0) + 0x3db0));
+    element<&Elevator::states>(call.reg(s6)) = 0;
     if (call.reg64(v1) == call.reg64(a0))
         goto level7;
     call.leave(v0, static_cast<int64_t>(call.reg64(v1)) < 8);
@@ -725,7 +731,7 @@ afterAnimationStart2:
     call.leave(v0, call.reg(v0) + call.reg(v1));
     // type: v0 TheGame 0x1b0000
     call.leave(a0, 2);
-    call.leave(a2, as<TheGame>(call.reg(v0) - 0x1b0000)->level);
+    call.leave(a2, fieldAt<&TheGame::level>(call.reg(v0) + 0x3db0));
     call.leave(v1, 5);
     element<&Elevator::states>(call.reg(a1)) = call.reg(a0);
     if (call.reg64(a2) == call.reg64(v1))
@@ -770,7 +776,7 @@ afterAnimationIsRunning:
     call.leave(v0, call.reg(a3) + call.reg(v0));
     // type: v0 TheGame 0x1b0000
     call.leave(a0, 3);
-    call.leave(a2, as<TheGame>(call.reg(v0) - 0x1b0000)->level);
+    call.leave(a2, fieldAt<&TheGame::level>(call.reg(v0) + 0x3db0));
     call.leave(v1, 5);
     element<&Elevator::states>(call.reg(a1)) = call.reg(a0);
     if (call.reg64(a2) == call.reg64(v1))
@@ -789,7 +795,7 @@ checkSuck:
     call.leave(v1, 5);
     call.leave(v0, call.reg(a3) + call.reg(v0));
     // type: v0 TheGame 0x1b0000
-    call.leave(a0, as<TheGame>(call.reg(v0) - 0x1b0000)->level);
+    call.leave(a0, fieldAt<&TheGame::level>(call.reg(v0) + 0x3db0));
     call.leave(v0, 0x11);
     if (call.reg64(a0) == call.reg64(v1))
         goto suck;
@@ -860,7 +866,7 @@ afterAnimationStart4:
     call.leave(v1, call.reg(v1) + call.reg(v0));
     // type: v1 TheGame 0x1b0000
     call.leave(a0, call.reg(s5) + call.reg(s2));
-    call.leave(a1, as<TheGame>(call.reg(v1) - 0x1b0000)->level);
+    call.leave(a1, fieldAt<&TheGame::level>(call.reg(v1) + 0x3db0));
     call.leave(v0, 4);
     call.leave(v1, 5);
     element<&Elevator::states>(call.reg(a0)) = call.reg(v0);
@@ -905,7 +911,7 @@ lowering:
     call.leave(a0, 5);
     call.leave(v0, call.reg(v0) + call.reg(v1));
     // type: v0 TheGame 0x1b0000
-    call.leave(v1, as<TheGame>(call.reg(v0) - 0x1b0000)->level);
+    call.leave(v1, fieldAt<&TheGame::level>(call.reg(v0) + 0x3db0));
     call.leave(v0, 0x11);
     if (call.reg64(v1) == call.reg64(a0))
         goto loweringSound;

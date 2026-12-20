@@ -11,6 +11,7 @@ using tmb::decomp::Call;
 // __rtti_ptr
 TMB_ROUTINE(0x21ba08, "__rtti_ptr", leaf, v0)
 {
+    // type: a0 GccTypeInfo
     if (call.arg64(0) == 0)
     {
         call.ret(0x4f0000u);
@@ -27,6 +28,7 @@ TMB_ROUTINE(0x21ba08, "__rtti_ptr", leaf, v0)
 // __rtti_attr
 TMB_ROUTINE(0x21ba28, "__rtti_attr", leaf, v0)
 {
+    // type: a0 GccTypeInfo
     if (call.arg64(0) == 0)
     {
         call.ret(0x4f0000u);
@@ -44,6 +46,7 @@ TMB_ROUTINE(0x21ba28, "__rtti_attr", leaf, v0)
 // __rtti_func
 TMB_ROUTINE(0x21ba50, "__rtti_func", leaf, v0)
 {
+    // type: a0 GccTypeInfo
     if (call.arg64(0) == 0)
     {
         call.ret(0x4f0000u);
@@ -59,6 +62,7 @@ TMB_ROUTINE(0x21ba50, "__rtti_func", leaf, v0)
 // __rtti_ptmf
 TMB_ROUTINE(0x21ba70, "__rtti_ptmf", leaf, v0)
 {
+    // type: a0 GccTypeInfo
     if (call.arg64(0) == 0)
     {
         call.ret(0x4f0000u);
@@ -74,6 +78,7 @@ TMB_ROUTINE(0x21ba70, "__rtti_ptmf", leaf, v0)
 // __rtti_ptmd
 TMB_ROUTINE(0x21ba90, "__rtti_ptmd", leaf, v0)
 {
+    // type: a0 GccTypeInfo
     if (call.arg64(0) == 0)
     {
         call.ret(0x4f0000u);
@@ -89,6 +94,7 @@ TMB_ROUTINE(0x21ba90, "__rtti_ptmd", leaf, v0)
 // __rtti_array
 TMB_ROUTINE(0x21bab0, "__rtti_array", leaf, v0)
 {
+    // type: a0 GccTypeInfo
     if (call.arg64(0) == 0)
     {
         call.ret(0x4f0000u);

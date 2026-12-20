@@ -1,5 +1,5 @@
 # driver.cpp's stack frames: offsets from sp once the routine opened its frame
-frame driverSmoothlyTurn__6Driverf DriverDriverSmoothlyTurnFrame 30
+frame driverSmoothlyTurn__6Driverf DriverDriverSmoothlyTurnFrame 30 via sp
 0 uint32_t angleOff the angle off the heading (float), bounded in place by boundFAngle
 
 frame driverCalcDistFromLine__6DriverP8_fvectorT1T1 DriverDriverCalcDistFromLineFrame 40
@@ -166,3 +166,7 @@ frame driverCalcNextPointTurn__6Driver DriverDriverCalcNextPointTurnFrame 50
 30 uint32_t savedF20 (float)
 38 uint32_t savedF21 (float)
 40 uint32_t savedF22 (float)
+
+frame driverUpdatePointInfo__6Driver DriverDriverUpdatePointInfoFrame 30 via sp
+0 uint32_t wayX the way to the target point (mathfSubVector into sp) x (float), atan2f's first argument
+4 uint32_t wayY the way's y (float); the constant at 0x4f7c58 when 0; atan2f's second argument

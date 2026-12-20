@@ -10,6 +10,7 @@ using tmb::decomp::records::TheGame;
 #include "smalldata.h"
 using tmb::decomp::sdata;
 #include "tmb/decomp/routine.h"
+#include "records/FleeSpot.h"
 #include "records/AttractPoint.h"
 #include "records/AttractGroup.h"
 #include "records/StartPoint.h"
@@ -17,6 +18,9 @@ using tmb::decomp::sdata;
 
 namespace sym = tmb::decomp::symbols;
 using tmb::decomp::Call;
+using tmb::decomp::element;
+using tmb::decomp::fieldAt;
+using tmb::decomp::records::FleeSpot;
 using tmb::decomp::records::AttractPoint;
 using tmb::decomp::records::AttractGroup;
 using tmb::decomp::records::StartPoint;
@@ -284,10 +288,11 @@ TMB_ROUTINE(0x10ab20, "attractiInitFleeSpotInfo__FP12_fleeSpotDat", calls, none)
     for (;;)
     {
         const uint32_t spot = spots + index * kFleeSpotSize;
+        // type: spot FleeSpot
         if (step == 0)
         {
-            call.write<uint32_t>(spot, 0);
-            call.write<uint32_t>(spot + 4, 0xffffffffu);
+            as<FleeSpot>(spot)->word0 = 0;
+            as<FleeSpot>(spot)->index = 0xffffffffu;
             at = spot + 0x14;
             left = 3;
         }
@@ -402,7 +407,7 @@ TMB_ROUTINE(0x10aa10, "attractiInsertIndirection__FPiiii", calls, none)
             return;
     }
     call.leave(v0, call.reg(a3) + list);
-    as<TheGame>(call.reg(v0) - 0x162b48)->groupIndirection[30] = static_cast<uint32_t>(value);
+    element<&TheGame::groupIndirection>(call.reg(v0)) = static_cast<uint32_t>(value);
 }
 TMB_RESUMES(0x10aa10, 0x10aa20u, 0x10aa60u);
 
@@ -450,15 +455,16 @@ TMB_ROUTINE(0x10a640, "attractiInitGroupInfo__FP8GroupDat", calls, none)
     for (;;)
     {
         const uint32_t base = call.reg(v1) + groups;
+        // type: base AttractGroup
         if (!inSlots)
         {
             slot = 0;
             call.leave(a1, 0);
             call.leave(t3, static_cast<uint32_t>(group + 1));
             call.leave(v0, base);
-            call.write<uint32_t>(base + 0x18, 0);
+            as<AttractGroup>(base)->maxBeadRange = 0;
             call.leave(t2, base + 0xb0);
-            call.write<uint32_t>(base + 0x1c, 0);
+            as<AttractGroup>(base)->rotation = 0;
             call.leave(t1, base + 0xf8);
             call.leave(t0, base + 0x188);
             call.leave(a2, base + 0x20);
@@ -566,10 +572,11 @@ TMB_ROUTINE(0x10abb0, "attractiInitSuburbFleeSpots__FP12_fleeSpotDat", calls, no
     if (call.from != kInfo && fleeSpotsBegin(call, 15, false, kInfo))
         return;
     const uint32_t spots = call.reg(kS0);
+    // type: spots FleeSpot
     fleeSpotsSet(call, spots, 1, {1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14});
-    call.write<uint32_t>(spots + 4, 0);
-    call.write<uint32_t>(spots + 8, 2);
-    call.write<uint8_t>(spots + 0x18, 2);
+    as<FleeSpot>(spots)->index = 0;
+    as<FleeSpot>(spots)->links[0] = 2;
+    as<FleeSpot>(spots)->linkBytes[0] = 2;
     fleeSpotsEnd(call, false,
                  {{kV1, 2}, {kA0, 1}, {kA1, 3}, {kA2, 4}, {kA3, 5}, {kT0, 6}, {kT1, 7}, {kT2, 8}, {kT3, 9}, {kT4, 10},
                   {kT5, 11}, {kT6, 12}, {kT7, 13}, {kV0, 14}});
@@ -583,11 +590,12 @@ TMB_ROUTINE(0x10ac58, "attractiInitJunkyardFleeSpots__FP12_fleeSpotDat", calls, 
     if (call.from != kInfo && fleeSpotsBegin(call, 15, false, kInfo))
         return;
     const uint32_t spots = call.reg(kS0);
+    // type: spots FleeSpot
     fleeSpotsSet(call, spots, 1, {1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14});
-    call.write<uint32_t>(spots, 0);
-    call.write<uint32_t>(spots + 4, 0);
-    call.write<uint32_t>(spots + 8, 2);
-    call.write<uint8_t>(spots + 0x18, 2);
+    as<FleeSpot>(spots)->word0 = 0;
+    as<FleeSpot>(spots)->index = 0;
+    as<FleeSpot>(spots)->links[0] = 2;
+    as<FleeSpot>(spots)->linkBytes[0] = 2;
     fleeSpotsEnd(call, false,
                  {{kV1, 2}, {kA0, 1}, {kA1, 3}, {kA2, 4}, {kA3, 5}, {kT0, 6}, {kT1, 7}, {kT2, 8}, {kT3, 9}, {kT4, 10},
                   {kT5, 11}, {kT6, 12}, {kT7, 13}, {kV0, 14}});
@@ -602,11 +610,12 @@ TMB_ROUTINE(0x10ad08, "attractiInitFreewayFleeSpots__FP12_fleeSpotDat", calls, n
     if (call.from != kInfo && fleeSpotsBegin(call, 12, true, kInfo))
         return;
     const uint32_t spots = call.reg(kS0);
+    // type: spots FleeSpot
     fleeSpotsSet(call, spots, 1, {5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15});
-    call.write<uint8_t>(spots + 0x18, 2);
-    call.write<uint32_t>(spots, 0);
-    call.write<uint32_t>(spots + 4, 0);
-    call.write<uint32_t>(spots + 8, 2);
+    as<FleeSpot>(spots)->linkBytes[0] = 2;
+    as<FleeSpot>(spots)->word0 = 0;
+    as<FleeSpot>(spots)->index = 0;
+    as<FleeSpot>(spots)->links[0] = 2;
     fleeSpotsEnd(call, true,
                  {{kT4, 2}, {kV1, 5}, {kA0, 6}, {kA1, 7}, {kA2, 8}, {kA3, 9}, {kT0, 10}, {kT1, 11}, {kT2, 13}, {kT3, 14},
                   {kV0, 15}});
@@ -620,11 +629,12 @@ TMB_ROUTINE(0x10ada8, "attractiInitPrisonFleeSpots__FP12_fleeSpotDat", calls, no
     if (call.from != kInfo && fleeSpotsBegin(call, 15, false, kInfo))
         return;
     const uint32_t spots = call.reg(kS0);
+    // type: spots FleeSpot
     fleeSpotsSet(call, spots, 1, {1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14});
-    call.write<uint32_t>(spots, 0);
-    call.write<uint32_t>(spots + 4, 0);
-    call.write<uint32_t>(spots + 8, 2);
-    call.write<uint8_t>(spots + 0x18, 2);
+    as<FleeSpot>(spots)->word0 = 0;
+    as<FleeSpot>(spots)->index = 0;
+    as<FleeSpot>(spots)->links[0] = 2;
+    as<FleeSpot>(spots)->linkBytes[0] = 2;
     fleeSpotsEnd(call, false,
                  {{kV1, 2}, {kA0, 1}, {kA1, 3}, {kA2, 4}, {kA3, 5}, {kT0, 6}, {kT1, 7}, {kT2, 8}, {kT3, 9}, {kT4, 10},
                   {kT5, 11}, {kT6, 12}, {kT7, 13}, {kV0, 14}});
@@ -639,11 +649,12 @@ TMB_ROUTINE(0x10ae58, "attractiInitRooftopFleeSpots__FP12_fleeSpotDat", calls, n
     if (call.from != kInfo && fleeSpotsBegin(call, 11, false, kInfo))
         return;
     const uint32_t spots = call.reg(kS0);
+    // type: spots FleeSpot
     fleeSpotsSet(call, spots, 1, {1, 2, 3, 4, 5, 6, 7, 8, 9, 10});
-    call.write<uint32_t>(spots, 0);
-    call.write<uint32_t>(spots + 4, 0);
-    call.write<uint32_t>(spots + 8, 2);
-    call.write<uint8_t>(spots + 0x18, 2);
+    as<FleeSpot>(spots)->word0 = 0;
+    as<FleeSpot>(spots)->index = 0;
+    as<FleeSpot>(spots)->links[0] = 2;
+    as<FleeSpot>(spots)->linkBytes[0] = 2;
     fleeSpotsEnd(call, false,
                  {{kV1, 2}, {kA0, 1}, {kA1, 3}, {kA2, 4}, {kA3, 5}, {kT0, 6}, {kT1, 7}, {kT2, 8}, {kT3, 9}, {kV0, 10}});
 }
@@ -656,8 +667,9 @@ TMB_ROUTINE(0x10aee8, "attractiInitCityFleeSpots__FP12_fleeSpotDat", calls, none
     if (call.from != kInfo && fleeSpotsBegin(call, 11, true, kInfo))
         return;
     const uint32_t spots = call.reg(kS0);
+    // type: spots FleeSpot
     fleeSpotsSet(call, spots, 0, {9, 15, 12, 5, 11, 32, 34, 26, 37, 46, 44});
-    call.write<uint32_t>(spots, 0);
+    as<FleeSpot>(spots)->word0 = 0;
     fleeSpotsEnd(call, true,
                  {{kV1, 9}, {kA0, 15}, {kA1, 12}, {kA2, 5}, {kA3, 32}, {kT0, 34}, {kT1, 26}, {kT2, 37}, {kT3, 46},
                   {kV0, 44}});
@@ -671,9 +683,10 @@ TMB_ROUTINE(0x10af78, "attractiInitLoopFleeSpots__FP12_fleeSpotDat", calls, none
     if (call.from != kInfo && fleeSpotsBegin(call, 11, true, kInfo))
         return;
     const uint32_t spots = call.reg(kS0);
+    // type: spots FleeSpot
     fleeSpotsSet(call, spots, 1, {7, 11, 16, 43, 50, 36, 31, 27, 24, 21});
-    call.write<uint32_t>(spots, 0);
-    call.write<uint32_t>(spots + 4, 0);
+    as<FleeSpot>(spots)->word0 = 0;
+    as<FleeSpot>(spots)->index = 0;
     fleeSpotsEnd(call, true,
                  {{kV1, 7}, {kA0, 16}, {kA1, 43}, {kA2, 50}, {kA3, 36}, {kT0, 31}, {kT1, 27}, {kT2, 24}, {kV0, 21}});
 }
@@ -686,8 +699,9 @@ TMB_ROUTINE(0x10b000, "attractiInitAlpineFleeSpots__FP12_fleeSpotDat", calls, no
     if (call.from != kInfo && fleeSpotsBegin(call, 11, true, kInfo))
         return;
     const uint32_t spots = call.reg(kS0);
+    // type: spots FleeSpot
     fleeSpotsSet(call, spots, 0, {1, 2, 3, 9, 11, 22, 23, 25, 31, 33, 35});
-    call.write<uint32_t>(spots, 0);
+    as<FleeSpot>(spots)->word0 = 0;
     fleeSpotsEnd(call, true,
                  {{kV1, 1}, {kA0, 2}, {kA1, 3}, {kA2, 9}, {kA3, 22}, {kT0, 23}, {kT1, 25}, {kT2, 31}, {kT3, 33},
                   {kV0, 35}});
@@ -701,8 +715,9 @@ TMB_ROUTINE(0x10b090, "attractiInitDriveInFleeSpots__FP12_fleeSpotDat", calls, n
     if (call.from != kInfo && fleeSpotsBegin(call, 10, false, kInfo))
         return;
     const uint32_t spots = call.reg(kS0);
+    // type: spots FleeSpot
     fleeSpotsSet(call, spots, 0, {1, 36, 5, 19, 20, 13, 29, 47, 22, 39});
-    call.write<uint32_t>(spots, 0);
+    as<FleeSpot>(spots)->word0 = 0;
     fleeSpotsEnd(call, false,
                  {{kV1, 1}, {kA0, 36}, {kA1, 5}, {kA2, 19}, {kA3, 20}, {kT0, 13}, {kT1, 29}, {kT2, 47}, {kT3, 22},
                   {kV0, 39}});
@@ -865,7 +880,7 @@ TMB_ROUTINE(0x109bb0, "attractiReadPointsFromDisk__Fv", calls, none)
     call.leave(a1, 0x230000);
     call.leave(v1, call.reg(s0) + call.reg(v1));
     call.leave(s5, call.reg(s0) + call.reg(a0));
-    call.leave(t0, as<TheGame>(call.reg(v0) - 0x1b0000)->level);
+    call.leave(t0, fieldAt<&TheGame::level>(call.reg(v0) + 0x3db0));
     call.leave(a1, call.reg(a1) + 0x4d88);
     // dbFilenames_234d88;
     call.leave64(a3, call.reg64(a3) | 0x5290ull);
@@ -1117,7 +1132,7 @@ TMB_ROUTINE(0x109e48, "attractiWritePointsToDisk__Fv", calls, none)
     call.leave(a1, 0x230000);
     call.leave(v1, call.reg(s0) + call.reg(v1));
     // type: v0 TheGame 0x1b0000
-    call.leave(t0, as<TheGame>(call.reg(v0) - 0x1b0000)->level);
+    call.leave(t0, fieldAt<&TheGame::level>(call.reg(v0) + 0x3db0));
     call.leave(s4, call.reg(s0) + call.reg(a0));
     call.leave(a1, call.reg(a1) + 0x4d88);
     // dbFilenames_234d88;
@@ -1216,7 +1231,7 @@ TMB_ROUTINE(0x10a130, "attractiCheckGroups__FP8GroupDat", calls, none)
     call.leave(v1, 0x1b0000);
     call.move(a1, a0);
     call.leave(v0, call.reg(v0) + call.reg(v1));
-    call.leave(a0, as<TheGame>(call.reg(v0) - 0x1b0000)->level);
+    call.leave(a0, fieldAt<&TheGame::level>(call.reg(v0) + 0x3db0));
     call.leave(v1, call.reg64(a0) < 0xeull);
     call.leave(v0, 0x4e0000);
     if (call.reg64(v1) == 0)
@@ -1257,24 +1272,24 @@ done:
     return;
 level1:
     // type: a1 AttractGroup
-    f[1] = as<TheGame>(call.reg(a1) - 0x15ba50)->attractGroups[0].x;
+    f[1] = element<&TheGame::attractGroups>(call.reg(a1)).x;
     f[0] = call.read<uint32_t>(0x4f7284); // -835.0f
     bozo::fcompare(ctx, bozo::ps2f::eq(f[1], f[0]));
     if (!bozo::fcond(ctx))
         goto differs;
-    f[1] = as<TheGame>(call.reg(a1) - 0x15ba50)->attractGroups[0].y;
+    f[1] = element<&TheGame::attractGroups>(call.reg(a1)).y;
     call.leave(at, 0xc3900000); // -288.0f
     f[0] = call.reg(at);
     bozo::fcompare(ctx, bozo::ps2f::eq(f[1], f[0]));
     if (!bozo::fcond(ctx))
         goto differs;
-    f[1] = as<TheGame>(call.reg(a1) - 0x15ba50)->attractGroups[0].z;
+    f[1] = element<&TheGame::attractGroups>(call.reg(a1)).z;
     call.leave(at, 0x42480000); // 50.0f
     f[0] = call.reg(at);
     bozo::fcompare(ctx, bozo::ps2f::eq(f[1], f[0]));
     if (!bozo::fcond(ctx))
         goto differs;
-    f[1] = as<TheGame>(call.reg(a1) - 0x15ba50)->attractGroups[0].width;
+    f[1] = element<&TheGame::attractGroups>(call.reg(a1)).width;
     f[0] = call.read<uint32_t>(0x4f7288); // 395.0f
     bozo::fcompare(ctx, bozo::ps2f::eq(f[1], f[0]));
     return;
@@ -1397,25 +1412,25 @@ level6:
     return;
 level8:
     // type: a1 AttractGroup
-    f[1] = as<TheGame>(call.reg(a1) - 0x15ba50)->attractGroups[0].x;
+    f[1] = element<&TheGame::attractGroups>(call.reg(a1)).x;
     call.leave(at, 0x44160000); // 600.0f
     f[0] = call.reg(at);
     bozo::fcompare(ctx, bozo::ps2f::eq(f[1], f[0]));
     if (!bozo::fcond(ctx))
         goto differs;
-    f[1] = as<TheGame>(call.reg(a1) - 0x15ba50)->attractGroups[0].y;
+    f[1] = element<&TheGame::attractGroups>(call.reg(a1)).y;
     call.leave(at, 0xc3c80000); // -400.0f
     f[0] = call.reg(at);
     bozo::fcompare(ctx, bozo::ps2f::eq(f[1], f[0]));
     if (!bozo::fcond(ctx))
         goto differs;
-    f[1] = as<TheGame>(call.reg(a1) - 0x15ba50)->attractGroups[0].z;
+    f[1] = element<&TheGame::attractGroups>(call.reg(a1)).z;
     call.leave(at, 0x44020000); // 520.0f
     f[0] = call.reg(at);
     bozo::fcompare(ctx, bozo::ps2f::eq(f[1], f[0]));
     if (!bozo::fcond(ctx))
         goto differs;
-    f[1] = as<TheGame>(call.reg(a1) - 0x15ba50)->attractGroups[0].width;
+    f[1] = element<&TheGame::attractGroups>(call.reg(a1)).width;
     call.leave(at, 0x43960000); // 300.0f
     f[0] = call.reg(at);
     bozo::fcompare(ctx, bozo::ps2f::eq(f[1], f[0]));
@@ -1540,7 +1555,7 @@ setIndex:
     }
     call.leave(v0, 0x1b0000);
     call.leave(v0, call.reg(a0) + call.reg(v0));
-    call.leave(a0, as<TheGame>(call.reg(v0) - 0x1b0000)->level);
+    call.leave(a0, fieldAt<&TheGame::level>(call.reg(v0) + 0x3db0));
     call.leave(v1, call.reg64(a0) < 0x7ull);
     call.leave(v0, 0x4e0000);
     if (call.reg64(v1) == 0)
@@ -1548,7 +1563,7 @@ setIndex:
     call.leave(v1, call.reg(a0) << 2);
     call.leave(v0, call.reg(v0) + 0x4b10);
     call.leave(v1, call.reg(v1) + call.reg(v0));
-    call.leave(a0, as<GameConst>(call.reg(v1) - 0x394)->jtAttractGroupIndirection);
+    call.leave(a0, fieldAt<&GameConst::jtAttractGroupIndirection>(call.reg(v1)));
     {
         const uint32_t target = call.reg(a0);
         switch (target) { case 0x10a754: goto level0; case 0x10a8b8: goto level1; case 0x10a9fc: goto done; case 0x10a8dc: goto level3; case 0x10a928: goto level5; case 0x10a9d8: goto level6; default: break; }

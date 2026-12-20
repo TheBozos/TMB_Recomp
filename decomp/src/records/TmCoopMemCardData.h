@@ -15,7 +15,14 @@ namespace tmb::decomp::records
     {
         uint32_t word0;                          // +0x0 bits 0-4 the level, 5-6 the difficulty (game + 0x1ae654 & 3)
         uint32_t word1;                          // +0x4 bits 0-4 shell + 0x19da4 / 32, 12-13 game + 0x1ae658 & 3, 14-18 shell + 0x19da8 / 32, 26-27 game + 0x1ae65c & 3
-        uint32_t flags;                          // +0x8 bits 0-5 player 1's flag bytes (+0x489, +0x48b..+0x48e, +0x2234), 6-10 player 2's, bit 11 player 1's +0x2234 again
+        union
+        {
+            uint32_t flags;                      // +0x8 bits 0-5 player 1's flag bytes (+0x489, +0x48b..+0x48e, +0x2234), 6-10 player 2's, bit 11 player 1's +0x2234 again
+            struct
+            {
+                uint8_t flagsLow;                // +0x8 flags' low byte (bits 0..7: player 1's flags and player 2's first two; UiMemCard::selectGame reads it alone for bit 7)
+            };
+        };
         uint8_t player1Ammo[9];                  // +0xc
         uint8_t pad0[0x3];
         uint8_t player2Ammo[9];                  // +0x18
@@ -26,6 +33,7 @@ namespace tmb::decomp::records
     static_assert(offsetof(TmCoopMemCardData, word0) == 0x0);
     static_assert(offsetof(TmCoopMemCardData, word1) == 0x4);
     static_assert(offsetof(TmCoopMemCardData, flags) == 0x8);
+    static_assert(offsetof(TmCoopMemCardData, flagsLow) == 0x8);
     static_assert(offsetof(TmCoopMemCardData, player1Ammo) == 0xc);
     static_assert(offsetof(TmCoopMemCardData, player2Ammo) == 0x18);
 }

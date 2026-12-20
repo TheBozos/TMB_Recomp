@@ -17,6 +17,7 @@ using tmb::decomp::records::hierhead;
 #include <bit>
 using tmb::decomp::sdata;
 #include "tmb/decomp/routine.h"
+#include "records/TdResult.h"
 #include "frames/td.h"
 #include "records/AnimChannelArray.h"
 #include "records/hiertranslate.h"
@@ -31,6 +32,8 @@ using tmb::decomp::sdata;
 
 namespace sym = tmb::decomp::symbols;
 using tmb::decomp::Call;
+using tmb::decomp::element;
+using tmb::decomp::records::TdResult;
 using namespace tmb::decomp::frames;
 using tmb::decomp::records::AnimChannelArray;
 using tmb::decomp::records::hiertranslate;
@@ -95,22 +98,23 @@ TMB_ROUTINE(0x1eeba0, "tdPop__FP8_tdstackPP9_hierhead", leaf, v0)
     }
     else
     {
+        // type: a0 TdCurStack
         const float value = call.read<float>((product + 0x746870u));
         const int32_t value2 = call.read<int32_t>((product + 0x746870u) + 0x10u);
-        call.write<float>(call.arg(0), value);
+        as<TdCurStack>(call.arg(0))->pointX = value;
         const int32_t value3 = call.read<int32_t>(value2);
         const float value4 = call.read<float>((product + 0x746870u) + 0x4u);
         const uint16_t value5 = call.read<uint16_t>((product + 0x746870u) + 0x1au);
-        call.write<float>(call.arg(0) + 0x4u, value4);
+        as<TdCurStack>(call.arg(0))->pointY = value4;
         call.write<int32_t>(call.arg(1), static_cast<int32_t>(value3));
         const float value6 = call.read<float>((product + 0x746870u) + 0x8u);
-        call.write<int16_t>(call.arg(0) + 0x1au, static_cast<int16_t>(static_cast<uint32_t>(value5)));
-        call.write<float>(call.arg(0) + 0x8u, value6);
+        as<TdCurStack>(call.arg(0))->triggerId = static_cast<int16_t>(static_cast<uint32_t>(value5));
+        as<TdCurStack>(call.arg(0))->pointZ = value6;
         const uint8_t value7 = call.read<uint8_t>((product + 0x746870u) + 0x1eu);
-        call.write<int8_t>(call.arg(0) + 0x1eu, static_cast<int8_t>(static_cast<uint32_t>(value7)));
+        as<TdCurStack>(call.arg(0))->triggerKind = static_cast<int8_t>(static_cast<uint32_t>(value7));
         const int32_t value8 = call.read<int32_t>((product + 0x746870u) + 0x14u);
         const int32_t value9 = call.read<int32_t>((product + 0x746870u) + 0x20u);
-        call.write<int32_t>(call.arg(0) + 0x20u, static_cast<int32_t>(value9));
+        as<TdCurStack>(call.arg(0))->animInst = static_cast<int32_t>(value9);
         call.write<int32_t>((product + 0x746870u) + 0x14u, static_cast<int32_t>(value8 - 0x1u));
         if (static_cast<int32_t>(value8 - 0x1u) != 0)
         {
@@ -147,16 +151,16 @@ TMB_ROUTINE(0x1eec38, "tdPush__FPP9_hierheadP8_fvectorUiP17_animCharInstance", l
 {
     const int32_t tdStackIdx = sdata->tdStackIdx;
     const uint32_t product = static_cast<uint32_t>(bozo::mult(call.ctx->hi, call.ctx->lo, tdStackIdx, 0x30u));
-    const float value = call.read<float>(call.arg(1));
-    const uint8_t tdCurStack_1e = call.read<uint8_t>(sym::tdCurStack + 0x1eu);
-    const uint16_t tdCurStack_1a = call.read<uint16_t>(sym::tdCurStack + 0x1au);
+    const float value = as<FVector>(call.arg(1))->x;
+    const uint8_t tdCurStack_1e = std::bit_cast<uint8_t>(element<&GameBss::tdCurStack>(sym::tdCurStack).triggerKind);
+    const uint16_t tdCurStack_1a = std::bit_cast<uint16_t>(element<&GameBss::tdCurStack>(sym::tdCurStack).triggerId);
     call.write<float>((product + sym::tdStack.address), value);
     call.write<int32_t>((product + sym::tdStack.address) + 0x14u, static_cast<int32_t>(call.arg(2)));
-    const float value2 = call.read<float>(call.arg(1) + 0x4u);
+    const float value2 = as<FVector>(call.arg(1))->y;
     call.write<int32_t>((product + sym::tdStack.address) + 0x10u, static_cast<int32_t>(call.arg(0)));
     call.write<float>((product + sym::tdStack.address) + 0x4u, value2);
     call.write<int32_t>((product + sym::tdStack.address) + 0x20u, static_cast<int32_t>(call.arg(3)));
-    const float value3 = call.read<float>(call.arg(1) + 0x8u);
+    const float value3 = as<FVector>(call.arg(1))->z;
     call.write<int8_t>((product + sym::tdStack.address) + 0x1eu, static_cast<int8_t>(static_cast<uint32_t>(tdCurStack_1e)));
     call.write<float>((product + sym::tdStack.address) + 0x8u, value3);
     call.write<int16_t>((product + sym::tdStack.address) + 0x1au, static_cast<int16_t>(static_cast<uint32_t>(tdCurStack_1a)));
@@ -203,22 +207,23 @@ TMB_ROUTINE(0x1eeff0, "tdColTriggerNode__FP21_hiercollisiontriggerP8_fvectorP9_t
         const uint32_t entry = (count << 3) + call.reg(s1);
         call.leave(a1, count);
         call.leave(a2, entry);
-        call.write<uint32_t>(entry, trigger);
+        // type: entry TdResult
+        as<TdResult>(entry)->trigger = trigger;
         const uint32_t word = as<hiercollisiontrigger>(trigger)->word;
         call.leave(v1, word >> 18);
         if ((word & 0xfffc0000u) != 0)
         {
-            call.write<uint16_t>(entry + 4, static_cast<uint16_t>(word >> 18));
+            as<TdResult>(entry)->id = static_cast<uint16_t>(word >> 18);
             const uint32_t kind = (as<hiercollisiontrigger>(trigger)->word >> 7) & 0x7ff;
-            call.write<uint16_t>(entry + 6, static_cast<uint16_t>(kind));
+            as<TdResult>(entry)->kind = static_cast<uint16_t>(kind);
         }
         else
         {
             call.leave(v0, sym::tdCurStack);
-            call.leave(v1, call.read<uint16_t>(sym::tdCurStack + 0x1a));
-            call.write<uint16_t>(entry + 4, static_cast<uint16_t>(call.reg(v1)));
-            call.leave(a0, call.read<uint8_t>(sym::tdCurStack + 0x1e));
-            call.write<uint16_t>(entry + 6, static_cast<uint16_t>(call.reg(a0)));
+            call.leave(v1, std::bit_cast<uint16_t>(element<&GameBss::tdCurStack>(sym::tdCurStack).triggerId));
+            as<TdResult>(entry)->id = static_cast<uint16_t>(call.reg(v1));
+            call.leave(a0, std::bit_cast<uint8_t>(element<&GameBss::tdCurStack>(sym::tdCurStack).triggerKind));
+            as<TdResult>(entry)->kind = static_cast<uint16_t>(call.reg(a0));
         }
         call.leave(v0, count + 1);
         sdata->gNumVols = count + 1;
@@ -253,9 +258,9 @@ TMB_ROUTINE(0x1eeb30, "tdTest__FP8_fvectorP9_tdResult", calls, v0)
         call.leave(v0, sym::tdCurStack);
         sdata->tdStackIdx = std::bit_cast<int32_t>(static_cast<uint32_t>(0));
         call.leave(a0, sym::tdEpNode);
-        call.write<uint8_t>(sym::tdCurStack + 0x1e, 0);
+        element<&GameBss::tdCurStack>(sym::tdCurStack).triggerKind = std::bit_cast<int8_t>(static_cast<uint8_t>(0));
         call.move(a1, s0);
-        call.write<uint16_t>(sym::tdCurStack + 0x1a, 0);
+        element<&GameBss::tdCurStack>(sym::tdCurStack).triggerId = std::bit_cast<int16_t>(static_cast<uint16_t>(0));
         call.leave(a2, 1);
         call.leave(a3, 0);
         if (call.callGuest(8, kPush, kPushed))
@@ -307,12 +312,12 @@ TMB_ROUTINE(0x1eef40, "tdLodNode__FP8_hierlodPP9_hierhead", calls, none)
     f[4] = std::bit_cast<uint32_t>(as<hierlod>(call.reg(a3))->centerX);
     f[3] = std::bit_cast<uint32_t>(as<hierlod>(call.reg(a3))->centerY);
     call.leave(sp, call.sp() - 0x10);
-    f[1] = std::bit_cast<uint32_t>(as<GameBss>(call.reg(v1) - 0x24c4c0)->tdCurStack[0].pointY);
+    f[1] = std::bit_cast<uint32_t>(element<&GameBss::tdCurStack>(call.reg(v1)).pointY);
     call.leave(a2, 0);
     f[2] = call.read<uint32_t>(call.reg(v0) - 0x7b40);
     // tdCurStack;
     f[1] = bozo::fsub(ctx, f[1], f[3]);
-    f[0] = std::bit_cast<uint32_t>(as<GameBss>(call.reg(v1) - 0x24c4c0)->tdCurStack[0].pointZ);
+    f[0] = std::bit_cast<uint32_t>(element<&GameBss::tdCurStack>(call.reg(v1)).pointZ);
     f[2] = bozo::fsub(ctx, f[2], f[4]);
     call.leave(t0, as<hierlod>(call.reg(a3))->levelCount);
     f[4] = std::bit_cast<uint32_t>(as<hierlod>(call.reg(a3))->centerZ);

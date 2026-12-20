@@ -7,7 +7,7 @@ frame terrainDrawNormal__FP8_fvectorT0fT0 TerrainDrawNormalFrame 70
 60 uint32_t savedF20 the caller's f20 (float)
 10 uint32_t[4] normalEnd the normal copied, scaled (mathfScaleVector), plus the point: the drawn line's end
 
-frame terrainDrawCollisionLines__FP8_fvectorT0T0 TerrainDrawCollisionLinesFrame b0
+frame terrainDrawCollisionLines__FP8_fvectorT0T0 TerrainDrawCollisionLinesFrame b0 via stack
 20 uint32_t offsetX the random offset's x (float)
 24 uint32_t offsetY the random offset's y (float)
 3c uint32_t endColourAlpha the end colour copy's alpha, 100
@@ -15,8 +15,12 @@ frame terrainDrawCollisionLines__FP8_fvectorT0T0 TerrainDrawCollisionLinesFrame 
 a0 uint32_t savedF20 the caller's f20 (float)
 10 uint32_t[4] oppositeEnd at - the random offset, the second line's end (at + offset at sp)
 30 uint32_t[4] endColour the end colour copied (mathfCopyVector), alpha set to 100
+0 uint32_t nearEndX at + the random offset, the first line's end: x (float)
+4 uint32_t nearEndY the first line's end: y (float)
+8 uint32_t nearEndZ the first line's end: z (float)
+28 uint32_t offsetZ the random offset's z (float)
 
-frame terrainDrawCollisionLines__FP8_fvectorfiT0T0 TerrainDrawCollisionLines2Frame c0
+frame terrainDrawCollisionLines__FP8_fvectorfiT0T0 TerrainDrawCollisionLines2Frame c0 via stack anywhere
 20 uint32_t offsetX the random offset's x (float)
 24 uint32_t offsetY the random offset's y (float)
 3c uint32_t endColourAlpha the end colour copy's alpha, 100
@@ -24,26 +28,45 @@ b0 uint32_t savedF20 the caller's f20 (float)
 b8 uint32_t savedF21 the caller's f21 (float)
 10 uint32_t[4] oppositeEnd at - the random offset, the second line's end (at + offset at sp)
 30 uint32_t[4] endColour the end colour copied (mathfCopyVector), alpha set to 100
+0 uint32_t nearEndX at + the random offset, the first line's end: x (float)
+4 uint32_t nearEndY the first line's end: y (float)
+8 uint32_t nearEndZ the first line's end: z (float)
+28 uint32_t offsetZ the random offset's z (float)
 
-frame terrainGetHAT__FP8_fvectorfP9_hdResultP14ColorUnionType TerrainGetHATFrame a0
+frame terrainGetHAT__FP8_fvectorfP9_hdResultP14ColorUnionType TerrainGetHATFrame a0 via stack anywhere
 90 uint32_t savedF20 the caller's f20 (float)
+0 uint64_t upperXY at's x, y: the segment's upper end (terrainGetMaterial's second point)
+8 uint32_t upperZ at.z + above + 10000 (float)
+8 uint64_t upperZW at's z, w copied
+10 uint64_t lowerXY at's x, y: the segment's lower end (its first point)
+18 uint32_t lowerZ at.z - 10000 (float)
+18 uint64_t lowerZW at's z, w copied
+20 uint64_t hitPointXY the bsp result (sp + 0x20): its point's x, y, copied to the result
+28 uint64_t hitPointZW the bsp result's point z, w
+30 uint64_t hitNormalXY the bsp result's normal x, y
+38 uint64_t hitNormalZW the bsp result's normal z, w
+4e uint8_t hitKind the bsp result's byte +0x2e, into the result's +0x33
 
-frame terrainUpdateLinearWave__Fi TerrainUpdateLinearWaveFrame b0
+frame terrainUpdateLinearWave__Fi TerrainUpdateLinearWaveFrame b0 anywhere
 a0 uint32_t savedF20 the caller's f20 (float)
 
-frame terrainUpdateSimpleSine__Fi TerrainUpdateSimpleSineFrame c0
+frame terrainUpdateSimpleSine__Fi TerrainUpdateSimpleSineFrame c0 anywhere
 a0 uint32_t savedF20 the caller's f20 (float)
 a8 uint32_t savedF21 the caller's f21 (float)
 b0 uint32_t savedF22 the caller's f22 (float)
 
-frame terrainUpdateLinearAdaptiveWave__Fi TerrainUpdateLinearAdaptiveWaveFrame a0
+frame terrainUpdateLinearAdaptiveWave__Fi TerrainUpdateLinearAdaptiveWaveFrame a0 anywhere
 90 uint32_t savedF20 the caller's f20 (float)
 98 uint32_t savedF21 the caller's f21 (float)
 
-frame terrainGetNormal__FP8_fvector TerrainGetNormalFrame 20
+frame terrainGetNormal__FP8_fvector TerrainGetNormalFrame 20 via s
 10 uint64_t savedRa the caller's ra
+0 uint32_t columnCut0 Chaikin's cut of column -1 along y (float)
+4 uint32_t columnCut1 column 0's cut (float)
+8 uint32_t columnCut2 column 1's cut (float)
+c uint32_t columnCut3 column 2's cut (float)
 
-frame terrainUpdateShockWave__Fi TerrainUpdateShockWaveFrame d0
+frame terrainUpdateShockWave__Fi TerrainUpdateShockWaveFrame d0 anywhere
 0 uint32_t deltaX the cell's x minus the wave centre's (float)
 4 uint32_t deltaY the cell's y minus the wave centre's (float)
 b0 uint32_t savedF20 the caller's f20 (float)
@@ -382,3 +405,107 @@ b0 uint32_t[4] secondHitPoint the second triangle's hit (secondHitPtr)
 140 uint32_t[4] bspResultNormal the result's +0x10 normal (bspNormalPtr), copied into firstNormal
 160 uint32_t crossT1 terrainLineSegIntersect2's first float* out (unused by it)
 164 uint32_t crossT2 terrainLineSegIntersect2's second float* out (unused by it)
+
+frame terrainGetQuickHAT__FP8_fvector TerrainGetQuickHATFrame c0 via sp
+0 uint64_t upperXY p's x, y: the segment's upper end (terrainGetMaterial's second point) (own frame: the tool missed open64(kFrame))
+8 uint32_t upperZ p.z + the constant at 0x4fa7f0 (float) (own frame: the tool missed open64(kFrame))
+8 uint64_t upperZW p's z, w copied (own frame: the tool missed open64(kFrame))
+10 uint64_t lowerXY p's x, y: the segment's lower end (its first point) (own frame: the tool missed open64(kFrame))
+18 uint32_t lowerZ p.z + the constant at 0x4fa7f4 (float) (own frame: the tool missed open64(kFrame))
+18 uint64_t lowerZW p's z, w copied (own frame: the tool missed open64(kFrame))
+20 uint64_t hitPointXY the bsp result (sp + 0x20): its point's x, y (own frame: the tool missed open64(kFrame))
+28 uint64_t hitPointZW the hit point's z, w (own frame: the tool missed open64(kFrame))
+48 int16_t hitFlag the bsp result's short at +0x28 (0: no hit) (own frame: the tool missed open64(kFrame))
+50 uint64_t hitCopyXY the hit point's x, y copied (unused after) (own frame: the tool missed open64(kFrame))
+58 uint32_t hitCopyZ the copied hit point's z, read for p.z less it (float) (own frame: the tool missed open64(kFrame))
+58 uint64_t hitCopyZW the hit point's z, w copied (own frame: the tool missed open64(kFrame))
+
+frame terrainModify__FP8_fvector TerrainModifyFrame 30 via sp0
+0 uint32_t gridX p in the grid space (mathfMulVec), moved by +0x4c: x (float)
+4 uint32_t gridY the grid-space y, moved by +0x5c (float)
+8 uint32_t gridZ the grid-space z, moved by +0x6c (float)
+
+frame terrainDrawGSLine__FP8_fvectorT0T0T0 TerrainDrawGSLineFrame 20 via stack
+0 uint64_t gifTag the GIF tag passed by value (0x2005400000008002)
+8 uint64_t gifRegisters the tag's register list (0x41)
+
+frame terrainDrawGridSpaceGSLine__FP8_fvectorT0T0T0P15_terraincontext TerrainDrawGridSpaceGSLineFrame 80 via stack
+0 uint32_t fromX from in world space (mathfMulVec + the translation): x (float)
+4 uint32_t fromY from's world y (float)
+8 uint32_t fromZ from's world z (float)
+10 uint32_t toX to in world space: x (float)
+14 uint32_t toY to's world y (float)
+18 uint32_t toZ to's world z (float)
+
+frame terrainTakeHit__FP8_fvectoriPv TerrainTakeHitFrame 30 anywhere
+0 uint32_t waveX the point a wave starts from: x from the constants (float)
+4 uint32_t waveY the point's y from the constants (float)
+8 uint32_t waveZ the point's z, 310 (float)
+
+frame terrainDrawBox__FP8_fvectorT0T0 TerrainDrawBoxFrame f0 via stack
+0 uint64_t corner0XY corner 0 (low): low's x, y
+8 uint64_t corner0ZW corner 0: low's z, w
+10 uint32_t corner1X corner 1 (hx ly lz): high's x over low's (float)
+10 uint64_t corner1XY corner 1: low's x, y
+18 uint64_t corner1ZW corner 1: low's z, w
+20 uint64_t corner2XY corner 2 (hx hy lz): high's x, y
+28 uint32_t corner2Z corner 2: low's z over high's (float)
+28 uint64_t corner2ZW corner 2: high's z, w
+30 uint64_t corner3XY corner 3 (lx hy lz): low's x, y
+34 uint32_t corner3Y corner 3: high's y over low's (float)
+38 uint64_t corner3ZW corner 3: low's z, w
+40 uint64_t corner4XY corner 4 (lx ly hz): low's x, y
+48 uint32_t corner4Z corner 4: high's z over low's (float)
+48 uint64_t corner4ZW corner 4: low's z, w
+50 uint64_t corner5XY corner 5 (hx ly hz): high's x, y
+54 uint32_t corner5Y corner 5: low's y over high's (float)
+58 uint64_t corner5ZW corner 5: high's z, w
+60 uint64_t corner6XY corner 6 (high): high's x, y
+68 uint64_t corner6ZW corner 6: high's z, w
+70 uint32_t corner7X corner 7 (lx hy hz): low's x over high's (float)
+70 uint64_t corner7XY corner 7: high's x, y
+78 uint64_t corner7ZW corner 7: high's z, w
+
+frame terrainLineSegIntersect2__FP8_fvectorT0T0T0PfT4i TerrainLineSegIntersect2Frame 30 via stack
+0 uint32_t aX A = p2 - p1: x (float)
+4 uint32_t aY A's y (float)
+10 uint32_t bX B = p3 - p4: x (float)
+14 uint32_t bY B's y (float)
+20 uint32_t cX C = p1 - p3: x (float)
+24 uint32_t cY C's y (float)
+
+frame terrainGetHATsmoothChaikin__Fv TerrainGetHATsmoothChaikinFrame 10 via s
+0 uint32_t rowCut0 Chaikin's cut of the first row along x (float)
+4 uint32_t rowCut1 the second row's cut (float)
+8 uint32_t rowCut2 the third row's cut (float)
+c uint32_t rowCut3 the fourth row's cut (float)
+
+frame terrainCollision__FP8_fvectorT0P9_hdResult TerrainCollisionFrame e0 via s
+20 uint32_t boxMinX the node's box copied: min x (float)
+24 uint32_t boxMinY the box's min y (float)
+28 uint32_t boxMinZ the box's min z (float)
+30 uint32_t boxMaxX the box's max x (float)
+34 uint32_t boxMaxY the box's max y (float)
+38 uint32_t boxMaxZ the box's max z (float)
+
+frame terrainGetHAT2__FP8_fvectorfP9_hdResultP14ColorUnionType TerrainGetHAT2Frame d0 via s
+0 uint64_t lowerXY at's x, y: the segment's lower end
+8 uint32_t lowerZ at.z - 10000 (float)
+8 uint64_t lowerZW at's z, w copied
+10 uint64_t upperXY at's x, y: the segment's upper end
+18 uint32_t upperZ at.z + 10000 (float)
+18 uint64_t upperZW at's z, w copied
+20 uint32_t gridLowerX the lower end in grid space (0x1da1e8, + the context's +0x4c): x (float)
+24 uint32_t gridLowerY the lower end's grid y (+0x5c) (float)
+28 uint32_t gridLowerZ the lower end's grid z (+0x6c) (float)
+30 uint32_t gridUpperX the upper end in grid space: x (float)
+34 uint32_t gridUpperY the upper end's grid y (float)
+38 uint32_t gridUpperZ the upper end's grid z (float)
+
+frame terrainDrawGridSpace TerrainDrawGridSpaceFrame 70 via sp0
+0 uint32_t firstX the first point, out of mathfMulVec, + the context's +0xc: x (float)
+4 uint32_t firstY the first point's y, + the context's +0x1c (float)
+8 uint32_t firstZ the first point's z, + the context's +0x2c (float)
+10 uint32_t secondX the second point (s2 = sp + 0x10), out of mathfMulVec, + the context's +0xc: x (float)
+14 uint32_t secondY the second point's y, + the context's +0x1c (float)
+18 uint32_t secondZ the second point's z, + the context's +0x2c (float)

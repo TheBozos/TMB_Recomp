@@ -26,7 +26,10 @@ namespace tmb::decomp::frames
     // particleTruncateFlameThrower__FiP8_fvector
     struct ParticleTruncateFlameThrowerFrame
     {
-        uint8_t pad0[0x60];
+        uint32_t diffX;                          // +0x0 the difference vector (mathfSubVector into sp: the point or a particle less the emitter) x (float)
+        uint32_t diffY;                          // +0x4 the difference vector's y (float)
+        uint32_t diffZ;                          // +0x8 the difference vector's z (float)
+        uint8_t pad0[0x54];
         uint32_t savedF20;                       // +0x60
         uint8_t pad1[0xc];
     };
@@ -59,7 +62,9 @@ namespace tmb::decomp::frames
     struct ParticleElectricArcAddPairFrame
     {
         uint32_t boundsMinX;                     // +0x0 the bounds' min vector (float; y, z at +4, +8)
-        uint8_t pad0[0xc];
+        uint32_t boundsMinY;                     // +0x4 the bounds' min vector y (float)
+        uint32_t boundsMinZ;                     // +0x8 the bounds' min vector z (float)
+        uint8_t pad0[0x4];
         uint32_t boundsMaxX;                     // +0x10 the bounds' max vector x (float)
         uint32_t boundsMaxY;                     // +0x14 (float)
         uint32_t boundsMaxZ;                     // +0x18 (float)
@@ -845,6 +850,13 @@ namespace tmb::decomp::frames
         uint64_t savedFp;                        // +0x200
         uint8_t pad13[0x8];
     };
+    // lensFlarePacketBuild__FP13_ParticleTypei
+    struct LensFlarePacketBuildFrame
+    {
+        uint32_t centreX;                        // +0x0 viewGetCenter's x out (an int, made a float)
+        uint32_t centreY;                        // +0x4 viewGetCenter's y out (an int, made a float)
+        uint8_t pad0[0x48];
+    };
 #pragma pack(pop)
     static_assert(sizeof(ParticleRainSetPrecipitationFrame) == 0x20);
     static_assert(offsetof(ParticleRainSetPrecipitationFrame, savedF20) == 0x10);
@@ -852,6 +864,9 @@ namespace tmb::decomp::frames
     static_assert(sizeof(ParticleCreateFlyingFragsFrame) == 0x90);
     static_assert(offsetof(ParticleCreateFlyingFragsFrame, savedF20) == 0x80);
     static_assert(sizeof(ParticleTruncateFlameThrowerFrame) == 0x70);
+    static_assert(offsetof(ParticleTruncateFlameThrowerFrame, diffX) == 0x0);
+    static_assert(offsetof(ParticleTruncateFlameThrowerFrame, diffY) == 0x4);
+    static_assert(offsetof(ParticleTruncateFlameThrowerFrame, diffZ) == 0x8);
     static_assert(offsetof(ParticleTruncateFlameThrowerFrame, savedF20) == 0x60);
     static_assert(sizeof(ParticleCreateFxFrame) == 0xb0);
     static_assert(offsetof(ParticleCreateFxFrame, savedF20) == 0xa0);
@@ -863,6 +878,8 @@ namespace tmb::decomp::frames
     static_assert(offsetof(ParticleClearBuffersFrame, savedF20) == 0x40);
     static_assert(sizeof(ParticleElectricArcAddPairFrame) == 0xb0);
     static_assert(offsetof(ParticleElectricArcAddPairFrame, boundsMinX) == 0x0);
+    static_assert(offsetof(ParticleElectricArcAddPairFrame, boundsMinY) == 0x4);
+    static_assert(offsetof(ParticleElectricArcAddPairFrame, boundsMinZ) == 0x8);
     static_assert(offsetof(ParticleElectricArcAddPairFrame, boundsMaxX) == 0x10);
     static_assert(offsetof(ParticleElectricArcAddPairFrame, boundsMaxY) == 0x14);
     static_assert(offsetof(ParticleElectricArcAddPairFrame, boundsMaxZ) == 0x18);
@@ -1291,4 +1308,7 @@ namespace tmb::decomp::frames
     static_assert(offsetof(LensFlarePacketInitFrame, savedS6) == 0x1e0);
     static_assert(offsetof(LensFlarePacketInitFrame, savedS7) == 0x1f0);
     static_assert(offsetof(LensFlarePacketInitFrame, savedFp) == 0x200);
+    static_assert(sizeof(LensFlarePacketBuildFrame) == 0x50);
+    static_assert(offsetof(LensFlarePacketBuildFrame, centreX) == 0x0);
+    static_assert(offsetof(LensFlarePacketBuildFrame, centreY) == 0x4);
 }

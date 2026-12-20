@@ -25,7 +25,9 @@ namespace tmb::decomp::records
             };
         };
         float radiusSq;                          // +0xc second sphere value passed to hdSphereTest / hdHatSphereTestAsm (dummyGroup gets 100 = 10^2)
-        uint8_t pad0[0xc];
+        uint32_t centerX;                        // +0x10 (float) the bounding sphere's centre x (hdInit clears the dummy group's)
+        uint32_t centerY;                        // +0x14 (float) centre y
+        uint32_t centerZ;                        // +0x18 (float) centre z
         float radius;                            // +0x1c bounding sphere radius (centre +0x10); also the cs root's radius for the grid corners
         uint32_t firstChild;                     // +0x20 first child hierhead*; the rest pushed from +0x24, count u16 +8
     };
@@ -37,6 +39,9 @@ namespace tmb::decomp::records
     static_assert(offsetof(hiergroup, childInfo) == 0x8);
     static_assert(offsetof(hiergroup, flags) == 0xa);
     static_assert(offsetof(hiergroup, radiusSq) == 0xc);
+    static_assert(offsetof(hiergroup, centerX) == 0x10);
+    static_assert(offsetof(hiergroup, centerY) == 0x14);
+    static_assert(offsetof(hiergroup, centerZ) == 0x18);
     static_assert(offsetof(hiergroup, radius) == 0x1c);
     static_assert(offsetof(hiergroup, firstChild) == 0x20);
 }

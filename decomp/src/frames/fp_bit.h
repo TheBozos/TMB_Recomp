@@ -10,35 +10,56 @@ namespace tmb::decomp::frames
     // fptodp
     struct FptodpFrame
     {
-        uint8_t pad0[0x10];
+        uint32_t partsClass;                     // +0x0 the unpacked float's class (fp_number_type at sp, __unpack_f's out; __make_dp's a0)
+        uint32_t partsSign;                      // +0x4 its sign (__make_dp's a1)
+        uint32_t partsExponent;                  // +0x8 its exponent (__make_dp's a2)
+        int32_t partsFraction;                   // +0xc its fraction (widened << 30 for __make_dp's a3)
         uint32_t floatBits;                      // +0x10 the float's bits, unpacked by __unpack_f into the parts at sp
-        uint8_t pad1[0x1c];
+        uint8_t pad0[0x1c];
     };
     // __make_fp
     struct CtorFrame
     {
-        uint8_t pad0[0x10];
+        uint32_t partsClass;                     // +0x0 __make_fp's class (a0) in the fp_number_type at sp packed by __pack_f (addFloats: a unpacked)
+        uint32_t partsSign;                      // +0x4 __make_fp's sign (a1) (addFloats: a's sign)
+        uint32_t partsExponent;                  // +0x8 __make_fp's exponent (a2) (addFloats: a's)
+        uint32_t partsFraction;                  // +0xc __make_fp's fraction (a3) (addFloats: a's)
         uint32_t unpackedBClass;                 // +0x10 b unpacked by __unpack_f (addFloats' 0x60 frame; fp_number_type at sp + 0x10): its class word; s0 points here
         uint32_t unpackedBSign;                  // +0x14 b's unpacked sign word, flipped (^ 1) for fpsub
-        uint8_t pad1[0x18];
+        uint8_t pad0[0x18];
         uint32_t aBits;                          // +0x30 a's bits (addFloats), unpacked into sp
         uint32_t bBits;                          // +0x34 b's bits (addFloats), unpacked into sp + 0x10
     };
     // fptoui
     struct FptouiFrame
     {
-        uint8_t pad0[0x10];
+        uint32_t partsClass;                     // +0x0 the unpacked float's class (fp_number_type at sp: 2 zero, 4 infinity, under 2 NaN)
+        uint32_t partsSign;                      // +0x4 its sign (nonzero: negative, answer 0)
+        int32_t partsExponent;                   // +0x8 its exponent (unbiased)
+        uint32_t partsFraction;                  // +0xc its fraction, 30 bits below its point
         uint32_t floatBits;                      // +0x10 the float's bits, unpacked into the parts at sp
-        uint8_t pad1[0x1c];
+        uint8_t pad0[0x1c];
     };
 #pragma pack(pop)
     static_assert(sizeof(FptodpFrame) == 0x30);
+    static_assert(offsetof(FptodpFrame, partsClass) == 0x0);
+    static_assert(offsetof(FptodpFrame, partsSign) == 0x4);
+    static_assert(offsetof(FptodpFrame, partsExponent) == 0x8);
+    static_assert(offsetof(FptodpFrame, partsFraction) == 0xc);
     static_assert(offsetof(FptodpFrame, floatBits) == 0x10);
     static_assert(sizeof(CtorFrame) == 0x38);
+    static_assert(offsetof(CtorFrame, partsClass) == 0x0);
+    static_assert(offsetof(CtorFrame, partsSign) == 0x4);
+    static_assert(offsetof(CtorFrame, partsExponent) == 0x8);
+    static_assert(offsetof(CtorFrame, partsFraction) == 0xc);
     static_assert(offsetof(CtorFrame, unpackedBClass) == 0x10);
     static_assert(offsetof(CtorFrame, unpackedBSign) == 0x14);
     static_assert(offsetof(CtorFrame, aBits) == 0x30);
     static_assert(offsetof(CtorFrame, bBits) == 0x34);
     static_assert(sizeof(FptouiFrame) == 0x30);
+    static_assert(offsetof(FptouiFrame, partsClass) == 0x0);
+    static_assert(offsetof(FptouiFrame, partsSign) == 0x4);
+    static_assert(offsetof(FptouiFrame, partsExponent) == 0x8);
+    static_assert(offsetof(FptouiFrame, partsFraction) == 0xc);
     static_assert(offsetof(FptouiFrame, floatBits) == 0x10);
 }

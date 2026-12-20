@@ -20,6 +20,7 @@ using tmb::decomp::records::Vehicle;
 
 namespace sym = tmb::decomp::symbols;
 using tmb::decomp::Call;
+using tmb::decomp::element;
 using namespace tmb::decomp::frames;
 
 // void Vehicle::grimPauseAll(void): animationPause on the vehicle's handle (index +0x20a4, 12-byte handles) in each
@@ -89,9 +90,9 @@ TMB_ROUTINE(0x136bc8, "grimSetLandingSpeed__7Vehicle", calls, none)
     case 0:
         call.open64(0x20, {{ra, 0x10}, {s0, 0}});
         call.leave(v1, sym::grimFallTime);
-        call.leave(s0, call.read<uint32_t>(call.arg(0) + 0x20a4));
+        call.leave(s0, as<Vehicle>(call.arg(0))->carId);
         call.leave(v0, (call.reg(s0) << 2) + call.reg(v1));
-        f[12] = as<GameBss>(call.reg(v0) - 0x5d0)->grimFallTime[0];
+        f[12] = element<&GameBss::grimFallTime>(call.reg(v0));
         if (call.callGuest(8, kFpToDp, kWidened))
             return;
         [[fallthrough]];
@@ -200,7 +201,7 @@ TMB_ROUTINE(0x1368e8, "grimForceAirborne__7Vehicle", calls, none)
     call.leave(v1, sym::grimState);
     call.leave(a0, 1);
     call.leave(v0, (call.reg(v0) << 2) + call.reg(v1));
-    as<GameBss>(call.reg(v0) - 0x5f8)->grimState[0] = call.reg(a0);
+    element<&GameBss::grimState>(call.reg(v0)) = call.reg(a0);
     finish();
 }
 TMB_RESUMES(0x1368e8, 0x13691cu, 0x13693cu, 0x13694cu, 0x136960u);
@@ -264,10 +265,10 @@ TMB_ROUTINE(0x136998, "grimCheckAirborneStart__7Vehicle", calls, none)
     case kHeightKnown:
     {
         const uint32_t self = call.reg(s0);
-        f[1] = call.read<uint32_t>(self + 0x1be0);
+        f[1] = as<Vehicle>(self)->tires[1].fallTime;
         call.leave(at, kTwenty);
         f[2] = kTwenty;
-        f[3] = call.read<uint32_t>(self + 0x394);
+        f[3] = as<Vehicle>(self)->bottomZ;
         bozo::fcompare(ctx, bozo::ps2f::lt(f[2], f[1]));
         const bool high = bozo::fcond(ctx);
         f[1] = bozo::fadd(ctx, f[0], f[3]);
@@ -302,7 +303,7 @@ TMB_ROUTINE(0x136998, "grimCheckAirborneStart__7Vehicle", calls, none)
     call.leave(a0, 1);
     call.leave(v0, (call.reg(v0) << 2) + call.reg(v1));
     // type: v0 GameBss 0x5f8
-    as<GameBss>(call.reg(v0) - 0x5f8)->grimState[0] = call.reg(a0);
+    element<&GameBss::grimState>(call.reg(v0)) = call.reg(a0);
     finish();
 }
 TMB_RESUMES(0x136998, 0x1369ccu, 0x1369ecu, 0x136a04u, 0x136a48u, 0x136a5cu);
@@ -446,7 +447,7 @@ setLanding:
     call.leave(a0, 2);
     call.leave(v0, call.reg(v0) << 2);
     call.leave(v0, call.reg(v0) + call.reg(v1));
-    as<GameBss>(call.reg(v0) - 0x5f8)->grimState[0] = call.reg(a0);
+    element<&GameBss::grimState>(call.reg(v0)) = call.reg(a0);
     return finish();
 }
 TMB_RESUMES(0x136a90, 0x136ac4u, 0x136ad8u, 0x136afcu, 0x136b04u, 0x136b20u, 0x136b34u, 0x136b4cu, 0x136b68u, 0x136b78u, 0x136b80u, 0x136b94u);
@@ -513,17 +514,17 @@ TMB_ROUTINE(0x136468, "grimInit__7Vehicle", calls, none)
     call.leave(a1, 0x146);
     call.leave(v1, call.reg(v1) << 2);
     call.leave(v0, call.reg(v1) + call.reg(v0));
-    as<GameBss>(call.reg(v0) - 0x5f8)->grimState[0] = 0;
+    element<&GameBss::grimState>(call.reg(v0)) = 0;
     call.leave(v1, call.reg(v1) + call.reg(a0));
     call.leave(v0, 0x500000);
-    as<GameBss>(call.reg(v1) - 0x5a8)->grimHeading[0] = f[20];
+    element<&GameBss::grimHeading>(call.reg(v1)) = f[20];
     call.leave(a2, as<Vehicle>(call.reg(s0))->carId);
     call.leave(s1, call.reg(v0) - 0x3bc0);
     // grimHandlebar;
     call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(a2), call.reg(s2)));
     call.leave(v0, call.reg(a2) << 2);
     call.leave(v0, call.reg(v0) + call.reg(a3));
-    as<GameBss>(call.reg(v0) - 0x5d0)->grimFallTime[0] = 0;
+    element<&GameBss::grimFallTime>(call.reg(v0)) = 0;
     call.leave(a3, 0x1a);
     call.leave(a0, call.reg(a0) + call.reg(s1));
     if (call.callGuest(8, kAnimationGetHandle, kAfterAnimationGetHandle1)) return;
@@ -754,7 +755,7 @@ easeHeading:
     call.leave(v0, call.reg(v0) << 2);
     f[15] = call.read<uint32_t>(0x4f7f98); // 0.003f
     call.leave(v0, call.reg(v0) + call.reg(s0));
-    f[12] = as<GameBss>(call.reg(v0) - 0x5a8)->grimHeading[0];
+    f[12] = element<&GameBss::grimHeading>(call.reg(v0));
     if (call.callGuest(8, kSmoothEasyIn, kAfterSmoothEasyIn)) return;
 afterSmoothEasyIn:
     call.leave(v0, as<Vehicle>(call.reg(s1))->carId);
@@ -764,7 +765,7 @@ afterSmoothEasyIn:
     call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(v0), call.reg(a0)));
     call.leave(v0, call.reg(v0) << 2);
     call.leave(v0, call.reg(v0) + call.reg(s0));
-    as<GameBss>(call.reg(v0) - 0x5a8)->grimHeading[0] = f[0];
+    element<&GameBss::grimHeading>(call.reg(v0)) = f[0];
     call.leave(a0, call.reg(a0) + call.reg(v1));
     if (call.callGuest(8, kAnimationSetToPercent, kAfterAnimationSetToPercent)) return;
 afterAnimationSetToPercent:
@@ -780,7 +781,7 @@ resetHeading:
     call.leave(at, 0x3f000000); // 0.5f
     f[0] = call.reg(at);
     call.leave(v1, call.reg(v1) + call.reg(v0));
-    as<GameBss>(call.reg(v1) - 0x5a8)->grimHeading[0] = f[0];
+    element<&GameBss::grimHeading>(call.reg(v1)) = f[0];
 checkJump:
     call.leave(v1, 0xc);
     call.leave(v0, call.reg(s3) - 0x3b48);
@@ -807,7 +808,7 @@ checkJump:
     call.leave(v0, call.reg(v0) - 0x3a08);
     call.leave(a1, 1);
     call.leave(v1, call.reg(v1) + call.reg(v0));
-    call.leave(a0, as<GameBss>(call.reg(v1) - 0x5f8)->grimState[0]);
+    call.leave(a0, element<&GameBss::grimState>(call.reg(v1)));
     call.leave(v0, 0x500000);
     if (call.reg64(a0) == call.reg64(a1))
         goto fallTime;
@@ -831,14 +832,14 @@ fallTime:
     call.leave(v0, call.reg(v0) - 0x3a30);
     f[0] = as<Vehicle>(call.reg(s1))->tires[1].fallTime;
     call.leave(v1, call.reg(v1) + call.reg(v0));
-    as<GameBss>(call.reg(v1) - 0x5d0)->grimFallTime[0] = f[0];
+    element<&GameBss::grimFallTime>(call.reg(v1)) = f[0];
     goto afterGrimForceLanding;
 onGround:
     call.leave(v1, call.reg(a2) << 2);
     call.leave(v0, call.reg(v0) - 0x3a08);
     call.leave(a1, 1);
     call.leave(v1, call.reg(v1) + call.reg(v0));
-    call.leave(a0, as<GameBss>(call.reg(v1) - 0x5f8)->grimState[0]);
+    call.leave(a0, element<&GameBss::grimState>(call.reg(v1)));
     call.leave64(ra, as<VehicleGrimUpdateFrame>(call.sp())->savedRa);
     if (call.reg64(a0) != call.reg64(a1))
         goto done;

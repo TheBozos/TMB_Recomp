@@ -97,6 +97,30 @@ namespace tmb::decomp::frames
         uint32_t savedF20;                       // +0xb0 (float)
         uint8_t pad12[0xc];
     };
+    // update__Q214CorpseStrategy9Accessory
+    struct Update2Frame
+    {
+        uint64_t gravityXY;                      // +0x0 the force at 0x4e7400 copied (0, -305.615), given to applyWorldForce
+        uint64_t gravityZW;                      // +0x8 the force's z, w (0, 0)
+        uint8_t pad0[0x20];
+    };
+    // init__Q214CorpseStrategy6CorpseP3_csff
+    struct InitFrame
+    {
+        uint8_t pad0[0x40];
+        uint32_t savedF20;                       // +0x40 the caller's f20 (float)
+        uint8_t pad1[0x4];
+        uint32_t savedF21;                       // +0x48 the caller's f21 (float)
+        uint8_t pad2[0x4];
+        uint32_t savedF22;                       // +0x50 the caller's f22 (float)
+        uint8_t pad3[0x4];
+        uint32_t savedF23;                       // +0x58 the caller's f23 (float)
+        uint8_t pad4[0x4];
+        uint32_t savedF24;                       // +0x60 the caller's f24 (float)
+        uint8_t pad5[0x4];
+        uint32_t savedF25;                       // +0x68 the caller's f25 (float)
+        uint8_t pad6[0x4];
+    };
 #pragma pack(pop)
     static_assert(sizeof(UpdateFrame) == 0x2f0);
     static_assert(offsetof(UpdateFrame, gravityXY) == 0x0);
@@ -137,4 +161,14 @@ namespace tmb::decomp::frames
     static_assert(offsetof(CorpseStrategyTakeHitFrame, savedS5) == 0x90);
     static_assert(offsetof(CorpseStrategyTakeHitFrame, savedRa) == 0xa0);
     static_assert(offsetof(CorpseStrategyTakeHitFrame, savedF20) == 0xb0);
+    static_assert(sizeof(Update2Frame) == 0x30);
+    static_assert(offsetof(Update2Frame, gravityXY) == 0x0);
+    static_assert(offsetof(Update2Frame, gravityZW) == 0x8);
+    static_assert(sizeof(InitFrame) == 0x70);
+    static_assert(offsetof(InitFrame, savedF20) == 0x40);
+    static_assert(offsetof(InitFrame, savedF21) == 0x48);
+    static_assert(offsetof(InitFrame, savedF22) == 0x50);
+    static_assert(offsetof(InitFrame, savedF23) == 0x58);
+    static_assert(offsetof(InitFrame, savedF24) == 0x60);
+    static_assert(offsetof(InitFrame, savedF25) == 0x68);
 }

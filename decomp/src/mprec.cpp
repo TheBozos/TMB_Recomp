@@ -11,6 +11,8 @@ using tmb::decomp::Call;
 // _Bfree
 TMB_ROUTINE(0x222038, "_Bfree", leaf, v0)
 {
+    // type: a1 Bigint
+    // type: a0 Reent
     if (call.arg64(1) == 0)
     {
     }

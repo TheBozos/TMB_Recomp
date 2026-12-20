@@ -32,6 +32,7 @@ using tmb::decomp::sdata;
 namespace sym = tmb::decomp::symbols;
 namespace ps2 = tmb::decomp::ps2;
 using tmb::decomp::Call;
+using tmb::decomp::fieldAt;
 using namespace tmb::decomp::frames;
 using tmb::decomp::records::UnlockLevelPair;
 using tmb::decomp::element;
@@ -80,7 +81,7 @@ TMB_ROUTINE(0x1559a0, "AddPickupsByTypeEntry__7Pickupsi", leaf, v0)
 // pickupGetPickupsWeaponType__7PickupsP3_cs
 TMB_ROUTINE(0x156498, "pickupGetPickupsWeaponType__7PickupsP3_cs", leaf, v0)
 {
-    const int32_t value = call.read<int32_t>(call.arg(1));
+    const int32_t value = std::bit_cast<int32_t>(as<HierCsPool>(call.arg(1))->epNode);
     const int32_t value2 = std::bit_cast<int32_t>(as<hierhead>(value)->word);
     const bool isLess = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int32_t>((static_cast<uint32_t>(value2) >> 18) - 0x1388u))) < 0x12ull;
     if (static_cast<int32_t>(static_cast<uint32_t>(isLess)) == 0)
@@ -432,12 +433,15 @@ TMB_ROUTINE(0x153d90, "InitPickupsBefore__7Pickups", calls, none)
         call.leave(a3, self + 0x2114);
         call.move(a1, s0);
     }
+    // type: t0 Pickups 0x215c
+    // type: a1 Pickups
+    // type: a3 Pickups 0x2114
 clear:
-    call.write<uint32_t>(call.reg(a3), 0);
+    element<&Pickups::byTypeCount>(call.reg(a3)) = 0;
     call.leave(a2, call.reg(a2) - 1);
-    call.write<uint32_t>(call.reg(a1), 0);
+    element<&Pickups::kindEpNode>(call.reg(a1)) = 0;
     call.leave(a3, call.reg(a3) + 4);
-    call.write<uint32_t>(call.reg(t0), 0);
+    element<&Pickups::regenCounter>(call.reg(t0)) = 0;
     call.leave(a1, call.reg(a1) + 4);
     call.leave(t0, call.reg(t0) + 4);
     if (static_cast<int32_t>(call.reg(a2)) >= 0)
@@ -497,8 +501,8 @@ slot:
     if (call.callGuest(8, kLoadRegenTimes, kLoaded))
         return;
 loaded:
-    as<TheGame>(call.reg(s0) - 0x19be40)->pickupsWord2270 = 0;
-    as<TheGame>(call.reg(s0) - 0x19be40)->pickupCount = 0;
+    fieldAt<&TheGame::pickupsWord2270>(call.reg(s0) + 0x2270) = 0;
+    fieldAt<&TheGame::pickupCount>(call.reg(s0) + 0x2158) = 0;
     call.close64(0x20, {{ra, 0x10}, {s0, 0}});
 }
 TMB_RESUMES(0x153d90, 0x153dd0u, 0x153e18u, 0x153e48u, 0x153e80u);
@@ -550,11 +554,12 @@ entry:
     f[13] = f[20];
     f[14] = f[20];
     call.leave(v0, call.reg(s1) + call.reg(v0) + 0x44);
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 8));
+    // type: v0 PickupSlot
+    call.leave(a0, as<PickupSlot>(call.reg(v0))->cs);
     // type: a0 HierCsPool
     as<HierCsPool>(call.reg(v0) + 0x4)->epNode = 0;
     as<HierCsPool>(call.reg(a0))->drawMe = 0;
-    call.leave(v1, call.read<uint32_t>(call.reg(v0) + 8));
+    call.leave(v1, as<PickupSlot>(call.reg(v0))->cs);
     // type: v1 HierCsPool
     call.leave(a0, call.reg(v1) + 0x10);
     as<HierCsPool>(call.reg(v1))->epNode = 0;
@@ -565,11 +570,13 @@ cleared:
     call.leave(a1, call.reg(s0) + 1);
     call.leave(a0, 0x10);
     call.leave(v0, call.reg(v1) + call.reg(s4));
+    // type: v0 Pickups 0x530
     call.move(v1, s3);
+    // type: v1 Pickups 0x2114
 slot:
-    call.write<uint32_t>(call.reg(v0), call.reg(s2));
+    element<&Pickups::byTypeList>(call.reg(v0)) = call.reg(s2);
     call.leave(a0, call.reg(a0) - 1);
-    call.write<uint32_t>(call.reg(v1), 0);
+    element<&Pickups::byTypeCount>(call.reg(v1)) = 0;
     call.leave(v0, call.reg(v0) + 4);
     call.leave(v1, call.reg(v1) + 4);
     if (static_cast<int32_t>(call.reg(a0)) >= 0)
@@ -590,7 +597,7 @@ slot:
             goto entry;
         }
     }
-    as<TheGame>(call.reg(s1) - 0x19be40)->pickupCount = 0;
+    fieldAt<&TheGame::pickupCount>(call.reg(s1) + 0x2158) = 0;
     f[20] = call.read<uint32_t>(call.sp() + kF20);
     call.close64(0x90, {{ra, 0x70}, {s6, 0x60}, {s5, 0x50}, {s4, 0x40}, {s3, 0x30}, {s2, 0x20}, {s1, 0x10}, {s0, 0}});
 }
@@ -630,12 +637,16 @@ TMB_ROUTINE(0x155318, "UpdatePickups__7Pickups", calls, none)
     call.leave(s2, call.reg(s4) + 0x21e4);
     call.leave(s1, call.reg(s4) + 0x2228);
     call.leave(s0, call.reg(s4) + 0x215c);
+    // type: s0 Pickups 0x215c
+    // type: s1 Pickups 0x2228
+    // type: s2 Pickups 0x21e4
+    // type: s3 Pickups 0x21a0
 next:
-    call.leave(v1, call.read<uint32_t>(call.reg(s0)) + 1);
+    call.leave(v1, element<&Pickups::regenCounter>(call.reg(s0)) + 1);
     call.move(a1, s5);
     call.move(a0, s4);
-    call.write<uint32_t>(call.reg(s0), call.reg(v1));
-    call.leave(v0, call.read<uint32_t>(call.reg(s1)));
+    element<&Pickups::regenCounter>(call.reg(s0)) = call.reg(v1);
+    call.leave(v0, element<&Pickups::regenNext>(call.reg(s1)));
     {
         const bool due = static_cast<int32_t>(call.reg(v0)) < static_cast<int32_t>(call.reg(v1));
         call.leave(v0, due);
@@ -646,17 +657,17 @@ next:
     if (call.callGuest(8, kRegenPickup, kRegenerated))
         return;
 regenerated:
-    call.write<uint32_t>(call.reg(s0), 0);
+    element<&Pickups::regenCounter>(call.reg(s0)) = 0;
     if (call.callGuest(8, kRand, kDrawn))
         return;
 drawn:
-    call.leave(a0, call.read<uint32_t>(call.reg(s3)));
+    call.leave(a0, element<&Pickups::regenMin>(call.reg(s3)));
     call.leave64(v0, call.reg64(v0) & 0xfff);
-    call.leave(v1, call.read<uint32_t>(call.reg(s2)) - call.reg(a0));
+    call.leave(v1, element<&Pickups::regenMax>(call.reg(s2)) - call.reg(a0));
     call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(v0), call.reg(v1)));
     call.leave(v0, static_cast<uint32_t>(static_cast<int32_t>(call.reg(v0)) >> 12));
     call.leave(a0, call.reg(a0) + call.reg(v0));
-    call.write<uint32_t>(call.reg(s1), call.reg(a0));
+    element<&Pickups::regenNext>(call.reg(s1)) = call.reg(a0);
 advance:
     call.leave(s3, call.reg(s3) + 4);
     call.leave(s2, call.reg(s2) + 4);
@@ -1090,7 +1101,7 @@ TMB_ROUTINE(0x153e98, "InitPickupsAfter__7Pickups", calls, none)
     call.leave(s2, 0x250000);
     call.leave(s1, 0x250000);
     call.leave(s0, call.reg(a0) + 0x4c);
-    call.leave(v0, as<TheGame>(call.reg(s0) - 0x19be8c)->pickupSlot0Cs);
+    call.leave(v0, fieldAt<&TheGame::pickupSlot0Cs>(call.reg(s0)));
 csSlot:
     if (call.reg64(v0) != 0)
     {
@@ -1135,7 +1146,7 @@ clearRegen:
     }
     call.leave(v0, 0x1b0000);
     call.leave(v0, call.reg(t2) + call.reg(v0));
-    call.leave(a0, as<TheGame>(call.reg(v0) - 0x1b0000)->level);
+    call.leave(a0, fieldAt<&TheGame::level>(call.reg(v0) + 0x3db0));
     call.leave(v1, call.reg64(a0) < 0x15ull);
     call.leave(v0, 0x4e0000);
     if (call.reg64(v1) == 0)
@@ -1154,23 +1165,25 @@ level1:
     call.leave(v0, 0x1b0000);
     call.leave(a0, 1);
     call.leave(v0, call.reg(t2) + call.reg(v0));
-    call.leave(v1, as<TheGame>(call.reg(v0) - 0x1b0000)->playerCount);
+    call.leave(v1, fieldAt<&TheGame::playerCount>(call.reg(v0) + 0x3db8));
     call.leave(a3, 0);
     if (call.reg64(v1) != call.reg64(a0))
         goto level1Fill2;
     call.leave(v1, 0x250000);
     call.leave(v0, 0x250000);
     call.leave(v0, call.reg(v0) - 0x3818);
+    // type: v0 GameData 0x17ae8
     // MAX_REGEN_COUNT;
     call.leave(v1, call.reg(v1) - 0x3860);
+    // type: v1 GameData 0x17aa0
     // MIN_REGEN_COUNT;
     call.leave(a1, 0x19);
     call.leave(a0, 0x2d);
     call.leave(a3, 0x10);
 level1Fill1:
-    call.write<uint32_t>(call.reg(v1), call.reg(a1));
+    element<&GameData::MIN_REGEN_COUNT>(call.reg(v1)) = call.reg(a1);
     call.leave(a3, call.reg(a3) - 0x1);
-    call.write<uint32_t>(call.reg(v0), call.reg(a0));
+    element<&GameData::MAX_REGEN_COUNT>(call.reg(v0)) = call.reg(a0);
     call.leave(v1, call.reg(v1) + 4);
     call.leave(v0, call.reg(v0) + 4);
     if (static_cast<int64_t>(call.reg64(a3)) >= 0)
@@ -1182,16 +1195,20 @@ level1Fill1:
     call.leave(v0, 0x5f);
     call.write<uint32_t>(call.reg(s1) - 0x3860, call.reg(a1));
     call.leave(a3, call.reg(s1) - 0x3860);
+    // type: a3 GameData 0x17aa0
     call.write<uint32_t>(call.reg(s2) - 0x3818, call.reg(v0));
     call.leave(v1, 0x28);
     call.leave(a2, call.reg(s2) - 0x3818);
+    // type: a2 GameData 0x17ae8
     call.leave(a0, 0x37);
     goto storeSlot8Alt;
 level1Fill2:
     call.leave(v1, call.reg(a3) << 2);
     call.leave(t0, call.reg(s1) - 0x3860);
+    // type: t0 GameData 0x17aa0
     call.leave(a2, call.reg(v1) + call.reg(t0));
     call.leave(t1, call.reg(s2) - 0x3818);
+    // type: t1 GameData 0x17ae8
     call.leave(a0, 0x20);
     call.leave(v1, call.reg(v1) + call.reg(t1));
     call.leave(a1, 0x2d);
@@ -1210,35 +1227,37 @@ level1Fill2:
     call.leave(v0, 0x32);
     call.write<uint32_t>(call.reg(s2) - 0x3818, call.reg(a1));
     call.leave(v1, 0x4b);
-    as<GameData>(call.reg(t0) - 0x17aa0)->MIN_REGEN_COUNT[9] = call.reg(v0);
+    element<&GameData::MIN_REGEN_COUNT>(call.reg(t0) + 0x24) = call.reg(v0);
     call.leave(a2, 0x41);
-    as<GameData>(call.reg(t1) - 0x17ae8)->MAX_REGEN_COUNT[9] = call.reg(v1);
+    element<&GameData::MAX_REGEN_COUNT>(call.reg(t1) + 0x24) = call.reg(v1);
     call.leave(a3, 0x5a);
-    as<GameData>(call.reg(t0) - 0x17aa0)->MIN_REGEN_COUNT[8] = call.reg(a2);
-    as<GameData>(call.reg(t1) - 0x17ae8)->MAX_REGEN_COUNT[8] = call.reg(a3);
+    element<&GameData::MIN_REGEN_COUNT>(call.reg(t0) + 0x20) = call.reg(a2);
+    element<&GameData::MAX_REGEN_COUNT>(call.reg(t1) + 0x20) = call.reg(a3);
     goto adjustForMode;
 level0:
     call.leave(v0, 0x1b0000);
     call.leave(a0, 1);
     call.leave(v0, call.reg(t2) + call.reg(v0));
     // type: v0 TheGame 0x1b0000
-    call.leave(v1, as<TheGame>(call.reg(v0) - 0x1b0000)->playerCount);
+    call.leave(v1, fieldAt<&TheGame::playerCount>(call.reg(v0) + 0x3db8));
     call.leave(a3, 0);
     if (call.reg64(v1) != call.reg64(a0))
         goto level0Fill2;
     call.leave(v1, 0x250000);
     call.leave(v0, 0x250000);
     call.leave(v0, call.reg(v0) - 0x3818);
+    // type: v0 GameData 0x17ae8
     // MAX_REGEN_COUNT;
     call.leave(v1, call.reg(v1) - 0x3860);
+    // type: v1 GameData 0x17aa0
     // MIN_REGEN_COUNT;
     call.leave(a1, 0x19);
     call.leave(a0, 0x2d);
     call.leave(a3, 0x10);
 level0Fill1:
-    call.write<uint32_t>(call.reg(v1), call.reg(a1));
+    element<&GameData::MIN_REGEN_COUNT>(call.reg(v1)) = call.reg(a1);
     call.leave(a3, call.reg(a3) - 0x1);
-    call.write<uint32_t>(call.reg(v0), call.reg(a0));
+    element<&GameData::MAX_REGEN_COUNT>(call.reg(v0)) = call.reg(a0);
     call.leave(v1, call.reg(v1) + 4);
     call.leave(v0, call.reg(v0) + 4);
     if (static_cast<int64_t>(call.reg64(a3)) >= 0)
@@ -1251,8 +1270,10 @@ level0Fill1:
 level0Fill2:
     call.leave(v1, call.reg(a3) << 2);
     call.leave(t0, call.reg(s1) - 0x3860);
+    // type: t0 GameData 0x17aa0
     call.leave(a2, call.reg(v1) + call.reg(t0));
     call.leave(t1, call.reg(s2) - 0x3818);
+    // type: t1 GameData 0x17ae8
     call.leave(a0, 0x16);
     call.leave(v1, call.reg(v1) + call.reg(t1));
     call.leave(a1, 0x2d);
@@ -1277,7 +1298,7 @@ level3:
     call.leave(v1, 2);
     call.leave(v0, call.reg(t2) + call.reg(v0));
     // type: v0 TheGame 0x1b0000
-    call.leave(a0, as<TheGame>(call.reg(v0) - 0x1b0000)->playerCount);
+    call.leave(a0, fieldAt<&TheGame::playerCount>(call.reg(v0) + 0x3db8));
     call.leave(v0, static_cast<int64_t>(call.reg64(a0)) < 3);
     if (call.reg64(a0) == call.reg64(v1))
         goto level3B;
@@ -1292,15 +1313,17 @@ level3:
         goto level3D;
     call.leave(v0, 0x250000);
     call.leave(v0, call.reg(v0) - 0x3818);
+    // type: v0 GameData 0x17ae8
     // MAX_REGEN_COUNT;
     call.leave(v1, call.reg(v1) - 0x3860);
+    // type: v1 GameData 0x17aa0
     call.leave(a1, 0x16);
     call.leave(a0, 0x2d);
     call.leave(a3, 0x10);
 level3Fill1:
-    call.write<uint32_t>(call.reg(v1), call.reg(a1));
+    element<&GameData::MIN_REGEN_COUNT>(call.reg(v1)) = call.reg(a1);
     call.leave(a3, call.reg(a3) - 0x1);
-    call.write<uint32_t>(call.reg(v0), call.reg(a0));
+    element<&GameData::MAX_REGEN_COUNT>(call.reg(v0)) = call.reg(a0);
     call.leave(v1, call.reg(v1) + 4);
     call.leave(v0, call.reg(v0) + 4);
     if (static_cast<int64_t>(call.reg64(a3)) >= 0)
@@ -1314,16 +1337,18 @@ level3B:
     call.leave(v1, 0x250000);
     call.leave(v0, 0x250000);
     call.leave(v0, call.reg(v0) - 0x3818);
+    // type: v0 GameData 0x17ae8
     // MAX_REGEN_COUNT;
     call.leave(v1, call.reg(v1) - 0x3860);
+    // type: v1 GameData 0x17aa0
     // MIN_REGEN_COUNT;
     call.leave(a1, 0xc);
     call.leave(a0, 0x19);
     call.leave(a3, 0x10);
 level3Fill2:
-    call.write<uint32_t>(call.reg(v1), call.reg(a1));
+    element<&GameData::MIN_REGEN_COUNT>(call.reg(v1)) = call.reg(a1);
     call.leave(a3, call.reg(a3) - 0x1);
-    call.write<uint32_t>(call.reg(v0), call.reg(a0));
+    element<&GameData::MAX_REGEN_COUNT>(call.reg(v0)) = call.reg(a0);
     call.leave(v1, call.reg(v1) + 4);
     call.leave(v0, call.reg(v0) + 4);
     if (static_cast<int64_t>(call.reg64(a3)) >= 0)
@@ -1332,8 +1357,10 @@ level3Fill2:
         goto level3Fill2;
     }
     call.leave(a0, call.reg(s1) - 0x3860);
+    // type: a0 GameData 0x17aa0
     call.leave(v0, 0x5f);
     call.leave(a1, call.reg(s2) - 0x3818);
+    // type: a1 GameData 0x17ae8
     call.leave(v1, 0x82);
     goto storeSlot8;
 level3C:
@@ -1341,15 +1368,17 @@ level3C:
 level3D:
     call.leave(v0, 0x250000);
     call.leave(v0, call.reg(v0) - 0x3818);
+    // type: v0 GameData 0x17ae8
     // MAX_REGEN_COUNT;
     call.leave(v1, call.reg(v1) - 0x3860);
+    // type: v1 GameData 0x17aa0
     call.leave(a1, 5);
     call.leave(a0, 0xa);
     call.leave(a3, 0x10);
 level3Fill3:
-    call.write<uint32_t>(call.reg(v1), call.reg(a1));
+    element<&GameData::MIN_REGEN_COUNT>(call.reg(v1)) = call.reg(a1);
     call.leave(a3, call.reg(a3) - 0x1);
-    call.write<uint32_t>(call.reg(v0), call.reg(a0));
+    element<&GameData::MAX_REGEN_COUNT>(call.reg(v0)) = call.reg(a0);
     call.leave(v1, call.reg(v1) + 4);
     call.leave(v0, call.reg(v0) + 4);
     if (static_cast<int64_t>(call.reg64(a3)) >= 0)
@@ -1358,8 +1387,10 @@ level3Fill3:
         goto level3Fill3;
     }
     call.leave(a0, call.reg(s1) - 0x3860);
+    // type: a0 GameData 0x17aa0
     call.leave(v0, 0x23);
     call.leave(a1, call.reg(s2) - 0x3818);
+    // type: a1 GameData 0x17ae8
     call.leave(v1, 0x46);
     goto storeSlot8;
 level2:
@@ -1367,23 +1398,25 @@ level2:
     call.leave(a0, 1);
     call.leave(v0, call.reg(t2) + call.reg(v0));
     // type: v0 TheGame 0x1b0000
-    call.leave(v1, as<TheGame>(call.reg(v0) - 0x1b0000)->playerCount);
+    call.leave(v1, fieldAt<&TheGame::playerCount>(call.reg(v0) + 0x3db8));
     call.leave(a3, 0);
     if (call.reg64(v1) != call.reg64(a0))
         goto level2Fill2;
     call.leave(v1, 0x250000);
     call.leave(v0, 0x250000);
     call.leave(v0, call.reg(v0) - 0x3818);
+    // type: v0 GameData 0x17ae8
     // MAX_REGEN_COUNT;
     call.leave(v1, call.reg(v1) - 0x3860);
+    // type: v1 GameData 0x17aa0
     // MIN_REGEN_COUNT;
     call.leave(a1, 0x37);
     call.leave(a0, 0x6e);
     call.leave(a3, 0x10);
 level2Fill1:
-    call.write<uint32_t>(call.reg(v1), call.reg(a1));
+    element<&GameData::MIN_REGEN_COUNT>(call.reg(v1)) = call.reg(a1);
     call.leave(a3, call.reg(a3) - 0x1);
-    call.write<uint32_t>(call.reg(v0), call.reg(a0));
+    element<&GameData::MAX_REGEN_COUNT>(call.reg(v0)) = call.reg(a0);
     call.leave(v1, call.reg(v1) + 4);
     call.leave(v0, call.reg(v0) + 4);
     if (static_cast<int64_t>(call.reg64(a3)) >= 0)
@@ -1394,19 +1427,23 @@ level2Fill1:
     call.leave(v1, 0x41);
 level2B:
     call.leave(a1, call.reg(s1) - 0x3860);
+    // type: a1 GameData 0x17aa0
     call.write<uint32_t>(call.reg(s1) - 0x3860, call.reg(v1));
     call.leave(v0, 0x4b);
     call.leave(a2, 0x5f);
-    as<GameData>(call.reg(a1) - 0x17aa0)->MIN_REGEN_COUNT[8] = call.reg(v0);
+    element<&GameData::MIN_REGEN_COUNT>(call.reg(a1) + 0x20) = call.reg(v0);
     call.leave(a0, call.reg(s2) - 0x3818);
-    as<GameData>(call.reg(a0) - 0x17ae8)->MAX_REGEN_COUNT[8] = call.reg(a2);
+    // type: a0 GameData 0x17ae8
+    element<&GameData::MAX_REGEN_COUNT>(call.reg(a0) + 0x20) = call.reg(a2);
     call.write<uint32_t>(call.reg(s2) - 0x3818, call.reg(a2));
     goto adjustForMode;
 level2Fill2:
     call.leave(v1, call.reg(a3) << 2);
     call.leave(t0, call.reg(s1) - 0x3860);
+    // type: t0 GameData 0x17aa0
     call.leave(a2, call.reg(v1) + call.reg(t0));
     call.leave(t1, call.reg(s2) - 0x3818);
+    // type: t1 GameData 0x17ae8
     call.leave(a0, 0x20);
     call.leave(v1, call.reg(v1) + call.reg(t1));
     call.leave(a1, 0x41);
@@ -1431,7 +1468,7 @@ level6:
     call.leave(v1, 2);
     call.leave(v0, call.reg(t2) + call.reg(v0));
     // type: v0 TheGame 0x1b0000
-    call.leave(a0, as<TheGame>(call.reg(v0) - 0x1b0000)->playerCount);
+    call.leave(a0, fieldAt<&TheGame::playerCount>(call.reg(v0) + 0x3db8));
     call.leave(v0, static_cast<int64_t>(call.reg64(a0)) < 3);
     if (call.reg64(a0) == call.reg64(v1))
         goto level6B;
@@ -1446,15 +1483,17 @@ level6:
         goto level6D;
     call.leave(v0, 0x250000);
     call.leave(v0, call.reg(v0) - 0x3818);
+    // type: v0 GameData 0x17ae8
     // MAX_REGEN_COUNT;
     call.leave(v1, call.reg(v1) - 0x3860);
+    // type: v1 GameData 0x17aa0
     call.leave(a1, 0x16);
     call.leave(a0, 0x2d);
     call.leave(a3, 0x10);
 level6Fill1:
-    call.write<uint32_t>(call.reg(v1), call.reg(a1));
+    element<&GameData::MIN_REGEN_COUNT>(call.reg(v1)) = call.reg(a1);
     call.leave(a3, call.reg(a3) - 0x1);
-    call.write<uint32_t>(call.reg(v0), call.reg(a0));
+    element<&GameData::MAX_REGEN_COUNT>(call.reg(v0)) = call.reg(a0);
     call.leave(v1, call.reg(v1) + 4);
     call.leave(v0, call.reg(v0) + 4);
     if (static_cast<int64_t>(call.reg64(a3)) >= 0)
@@ -1468,16 +1507,18 @@ level6B:
     call.leave(v1, 0x250000);
     call.leave(v0, 0x250000);
     call.leave(v0, call.reg(v0) - 0x3818);
+    // type: v0 GameData 0x17ae8
     // MAX_REGEN_COUNT;
     call.leave(v1, call.reg(v1) - 0x3860);
+    // type: v1 GameData 0x17aa0
     // MIN_REGEN_COUNT;
     call.leave(a1, 0x20);
     call.leave(a0, 0x37);
     call.leave(a3, 0x10);
 level6Fill2:
-    call.write<uint32_t>(call.reg(v1), call.reg(a1));
+    element<&GameData::MIN_REGEN_COUNT>(call.reg(v1)) = call.reg(a1);
     call.leave(a3, call.reg(a3) - 0x1);
-    call.write<uint32_t>(call.reg(v0), call.reg(a0));
+    element<&GameData::MAX_REGEN_COUNT>(call.reg(v0)) = call.reg(a0);
     call.leave(v1, call.reg(v1) + 4);
     call.leave(v0, call.reg(v0) + 4);
     if (static_cast<int64_t>(call.reg64(a3)) >= 0)
@@ -1489,9 +1530,11 @@ level6Fill2:
     call.leave(v0, 0x41);
     call.write<uint32_t>(call.reg(s1) - 0x3860, call.reg(a1));
     call.leave(a3, call.reg(s1) - 0x3860);
+    // type: a3 GameData 0x17aa0
     call.write<uint32_t>(call.reg(s2) - 0x3818, call.reg(v0));
     call.leave(v1, 0x69);
     call.leave(a2, call.reg(s2) - 0x3818);
+    // type: a2 GameData 0x17ae8
     call.leave(a0, 0x87);
     goto storeSlot8Alt;
 level6C:
@@ -1499,15 +1542,17 @@ level6C:
 level6D:
     call.leave(v0, 0x250000);
     call.leave(v0, call.reg(v0) - 0x3818);
+    // type: v0 GameData 0x17ae8
     // MAX_REGEN_COUNT;
     call.leave(v1, call.reg(v1) - 0x3860);
+    // type: v1 GameData 0x17aa0
     call.leave(a1, 5);
     call.leave(a0, 0xa);
     call.leave(a3, 0x10);
 level6Fill3:
-    call.write<uint32_t>(call.reg(v1), call.reg(a1));
+    element<&GameData::MIN_REGEN_COUNT>(call.reg(v1)) = call.reg(a1);
     call.leave(a3, call.reg(a3) - 0x1);
-    call.write<uint32_t>(call.reg(v0), call.reg(a0));
+    element<&GameData::MAX_REGEN_COUNT>(call.reg(v0)) = call.reg(a0);
     call.leave(v1, call.reg(v1) + 4);
     call.leave(v0, call.reg(v0) + 4);
     if (static_cast<int64_t>(call.reg64(a3)) >= 0)
@@ -1516,8 +1561,10 @@ level6Fill3:
         goto level6Fill3;
     }
     call.leave(a0, call.reg(s1) - 0x3860);
+    // type: a0 GameData 0x17aa0
     call.leave(v0, 0x1e);
     call.leave(a1, call.reg(s2) - 0x3818);
+    // type: a1 GameData 0x17ae8
     call.leave(v1, 0x55);
     goto storeSlot8;
 level5:
@@ -1525,23 +1572,25 @@ level5:
     call.leave(a0, 1);
     call.leave(v0, call.reg(t2) + call.reg(v0));
     // type: v0 TheGame 0x1b0000
-    call.leave(v1, as<TheGame>(call.reg(v0) - 0x1b0000)->playerCount);
+    call.leave(v1, fieldAt<&TheGame::playerCount>(call.reg(v0) + 0x3db8));
     call.leave(a3, 0);
     if (call.reg64(v1) != call.reg64(a0))
         goto level5Fill2;
     call.leave(v1, 0x250000);
     call.leave(v0, 0x250000);
     call.leave(v0, call.reg(v0) - 0x3818);
+    // type: v0 GameData 0x17ae8
     // MAX_REGEN_COUNT;
     call.leave(v1, call.reg(v1) - 0x3860);
+    // type: v1 GameData 0x17aa0
     // MIN_REGEN_COUNT;
     call.leave(a1, 0x14);
     call.leave(a0, 0x28);
     call.leave(a3, 0x10);
 level5Fill1:
-    call.write<uint32_t>(call.reg(v1), call.reg(a1));
+    element<&GameData::MIN_REGEN_COUNT>(call.reg(v1)) = call.reg(a1);
     call.leave(a3, call.reg(a3) - 0x1);
-    call.write<uint32_t>(call.reg(v0), call.reg(a0));
+    element<&GameData::MAX_REGEN_COUNT>(call.reg(v0)) = call.reg(a0);
     call.leave(v1, call.reg(v1) + 4);
     call.leave(v0, call.reg(v0) + 4);
     if (static_cast<int64_t>(call.reg64(a3)) >= 0)
@@ -1551,18 +1600,22 @@ level5Fill1:
     }
     call.leave(a0, 0x4b);
     call.leave(v0, call.reg(s1) - 0x3860);
-    as<GameData>(call.reg(v0) - 0x17aa0)->MIN_REGEN_COUNT[8] = call.reg(a0);
+    // type: v0 GameData 0x17aa0
+    element<&GameData::MIN_REGEN_COUNT>(call.reg(v0) + 0x20) = call.reg(a0);
     call.leave(a1, 0x78);
     call.leave(v1, call.reg(s2) - 0x3818);
-    as<GameData>(call.reg(v1) - 0x17ae8)->MAX_REGEN_COUNT[8] = call.reg(a1);
+    // type: v1 GameData 0x17ae8
+    element<&GameData::MAX_REGEN_COUNT>(call.reg(v1) + 0x20) = call.reg(a1);
     call.write<uint32_t>(call.reg(s1) - 0x3860, call.reg(a0));
     call.write<uint32_t>(call.reg(s2) - 0x3818, call.reg(a1));
     goto adjustForMode;
 level5Fill2:
     call.leave(v1, call.reg(a3) << 2);
     call.leave(t0, call.reg(s1) - 0x3860);
+    // type: t0 GameData 0x17aa0
     call.leave(a2, call.reg(v1) + call.reg(t0));
     call.leave(t1, call.reg(s2) - 0x3818);
+    // type: t1 GameData 0x17ae8
     call.leave(a0, 0x14);
     call.leave(v1, call.reg(v1) + call.reg(t1));
     call.leave(a1, 0x1e);
@@ -1582,15 +1635,17 @@ level5Fill2:
     call.write<uint32_t>(call.reg(s2) - 0x3818, call.reg(v1));
     call.leave(a1, 0x46);
 level5B:
-    call.write<uint32_t>(call.reg(t0) + 0x20, call.reg(a0));
-    call.write<uint32_t>(call.reg(t1) + 0x20, call.reg(a1));
+    // type: t1 GameData 0x17ae8
+    // type: t0 GameData 0x17aa0
+    element<&GameData::MIN_REGEN_COUNT>(call.reg(t0) + 0x20) = call.reg(a0);
+    element<&GameData::MAX_REGEN_COUNT>(call.reg(t1) + 0x20) = call.reg(a1);
     goto adjustForMode;
 level4:
     call.leave(v0, 0x1b0000);
     call.leave(v1, 2);
     call.leave(v0, call.reg(t2) + call.reg(v0));
     // type: v0 TheGame 0x1b0000
-    call.leave(a0, as<TheGame>(call.reg(v0) - 0x1b0000)->playerCount);
+    call.leave(a0, fieldAt<&TheGame::playerCount>(call.reg(v0) + 0x3db8));
     call.leave(v0, static_cast<int64_t>(call.reg64(a0)) < 3);
     if (call.reg64(a0) == call.reg64(v1))
         goto level4B;
@@ -1605,15 +1660,17 @@ level4:
         goto level4D;
     call.leave(v0, 0x250000);
     call.leave(v0, call.reg(v0) - 0x3818);
+    // type: v0 GameData 0x17ae8
     // MAX_REGEN_COUNT;
     call.leave(v1, call.reg(v1) - 0x3860);
+    // type: v1 GameData 0x17aa0
     call.leave(a1, 0x16);
     call.leave(a0, 0x2d);
     call.leave(a3, 0x10);
 level4Fill1:
-    call.write<uint32_t>(call.reg(v1), call.reg(a1));
+    element<&GameData::MIN_REGEN_COUNT>(call.reg(v1)) = call.reg(a1);
     call.leave(a3, call.reg(a3) - 0x1);
-    call.write<uint32_t>(call.reg(v0), call.reg(a0));
+    element<&GameData::MAX_REGEN_COUNT>(call.reg(v0)) = call.reg(a0);
     call.leave(v1, call.reg(v1) + 4);
     call.leave(v0, call.reg(v0) + 4);
     if (static_cast<int64_t>(call.reg64(a3)) >= 0)
@@ -1627,16 +1684,18 @@ level4B:
     call.leave(v1, 0x250000);
     call.leave(v0, 0x250000);
     call.leave(v0, call.reg(v0) - 0x3818);
+    // type: v0 GameData 0x17ae8
     // MAX_REGEN_COUNT;
     call.leave(v1, call.reg(v1) - 0x3860);
+    // type: v1 GameData 0x17aa0
     // MIN_REGEN_COUNT;
     call.leave(a1, 0xa);
     call.leave(a0, 0x14);
     call.leave(a3, 0x10);
 level4Fill2:
-    call.write<uint32_t>(call.reg(v1), call.reg(a1));
+    element<&GameData::MIN_REGEN_COUNT>(call.reg(v1)) = call.reg(a1);
     call.leave(a3, call.reg(a3) - 0x1);
-    call.write<uint32_t>(call.reg(v0), call.reg(a0));
+    element<&GameData::MAX_REGEN_COUNT>(call.reg(v0)) = call.reg(a0);
     call.leave(v1, call.reg(v1) + 4);
     call.leave(v0, call.reg(v0) + 4);
     if (static_cast<int64_t>(call.reg64(a3)) >= 0)
@@ -1648,9 +1707,11 @@ level4Fill2:
     call.leave(v0, 0x64);
     call.write<uint32_t>(call.reg(s1) - 0x3860, call.reg(a1));
     call.leave(a3, call.reg(s1) - 0x3860);
+    // type: a3 GameData 0x17aa0
     call.write<uint32_t>(call.reg(s2) - 0x3818, call.reg(v0));
     call.leave(v1, 0x5a);
     call.leave(a2, call.reg(s2) - 0x3818);
+    // type: a2 GameData 0x17ae8
     call.leave(a0, 0x87);
     goto storeSlot8Alt;
 level4C:
@@ -1658,15 +1719,17 @@ level4C:
 level4D:
     call.leave(v0, 0x250000);
     call.leave(v0, call.reg(v0) - 0x3818);
+    // type: v0 GameData 0x17ae8
     // MAX_REGEN_COUNT;
     call.leave(v1, call.reg(v1) - 0x3860);
+    // type: v1 GameData 0x17aa0
     call.leave(a1, 5);
     call.leave(a0, 0xa);
     call.leave(a3, 0x10);
 level4Fill3:
-    call.write<uint32_t>(call.reg(v1), call.reg(a1));
+    element<&GameData::MIN_REGEN_COUNT>(call.reg(v1)) = call.reg(a1);
     call.leave(a3, call.reg(a3) - 0x1);
-    call.write<uint32_t>(call.reg(v0), call.reg(a0));
+    element<&GameData::MAX_REGEN_COUNT>(call.reg(v0)) = call.reg(a0);
     call.leave(v1, call.reg(v1) + 4);
     call.leave(v0, call.reg(v0) + 4);
     if (static_cast<int64_t>(call.reg64(a3)) >= 0)
@@ -1675,15 +1738,17 @@ level4Fill3:
         goto level4Fill3;
     }
     call.leave(a0, call.reg(s1) - 0x3860);
+    // type: a0 GameData 0x17aa0
     call.leave(v0, 0x23);
     call.leave(a1, call.reg(s2) - 0x3818);
+    // type: a1 GameData 0x17ae8
     call.leave(v1, 0x46);
     goto storeSlot8;
 level7:
     call.leave(v0, 0x1b0000);
     call.leave(v0, call.reg(t2) + call.reg(v0));
     // type: v0 TheGame 0x1b0000
-    call.leave(a0, as<TheGame>(call.reg(v0) - 0x1b0000)->playerCount);
+    call.leave(a0, fieldAt<&TheGame::playerCount>(call.reg(v0) + 0x3db8));
     call.leave(v1, static_cast<int64_t>(call.reg64(a0)) < 4);
     call.leave(v0, static_cast<int64_t>(call.reg64(a0)) < 2);
     if (call.reg64(v1) == 0)
@@ -1699,15 +1764,17 @@ level7:
         goto level7D;
     call.leave(v0, 0x250000);
     call.leave(v0, call.reg(v0) - 0x3818);
+    // type: v0 GameData 0x17ae8
     // MAX_REGEN_COUNT;
     call.leave(v1, call.reg(v1) - 0x3860);
+    // type: v1 GameData 0x17aa0
     call.leave(a1, 0x3c);
     call.leave(a0, 0x78);
     call.leave(a3, 0x10);
 level7Fill1:
-    call.write<uint32_t>(call.reg(v1), call.reg(a1));
+    element<&GameData::MIN_REGEN_COUNT>(call.reg(v1)) = call.reg(a1);
     call.leave(a3, call.reg(a3) - 0x1);
-    call.write<uint32_t>(call.reg(v0), call.reg(a0));
+    element<&GameData::MAX_REGEN_COUNT>(call.reg(v0)) = call.reg(a0);
     call.leave(v1, call.reg(v1) + 4);
     call.leave(v0, call.reg(v0) + 4);
     if (static_cast<int64_t>(call.reg64(a3)) >= 0)
@@ -1721,16 +1788,18 @@ level7B:
     call.leave(v1, 0x250000);
     call.leave(v0, 0x250000);
     call.leave(v0, call.reg(v0) - 0x3818);
+    // type: v0 GameData 0x17ae8
     // MAX_REGEN_COUNT;
     call.leave(v1, call.reg(v1) - 0x3860);
+    // type: v1 GameData 0x17aa0
     // MIN_REGEN_COUNT;
     call.leave(a1, 0xa);
     call.leave(a0, 0x14);
     call.leave(a3, 0x10);
 level7Fill2:
-    call.write<uint32_t>(call.reg(v1), call.reg(a1));
+    element<&GameData::MIN_REGEN_COUNT>(call.reg(v1)) = call.reg(a1);
     call.leave(a3, call.reg(a3) - 0x1);
-    call.write<uint32_t>(call.reg(v0), call.reg(a0));
+    element<&GameData::MAX_REGEN_COUNT>(call.reg(v0)) = call.reg(a0);
     call.leave(v1, call.reg(v1) + 4);
     call.leave(v0, call.reg(v0) + 4);
     if (static_cast<int64_t>(call.reg64(a3)) >= 0)
@@ -1742,9 +1811,11 @@ level7Fill2:
     call.leave(v0, 0x8c);
     call.write<uint32_t>(call.reg(s1) - 0x3860, call.reg(a1));
     call.leave(a3, call.reg(s1) - 0x3860);
+    // type: a3 GameData 0x17aa0
     call.write<uint32_t>(call.reg(s2) - 0x3818, call.reg(v0));
     call.leave(v1, 0x78);
     call.leave(a2, call.reg(s2) - 0x3818);
+    // type: a2 GameData 0x17ae8
     call.leave(a0, 0xa0);
     goto storeSlot8Alt;
 level7C:
@@ -1752,15 +1823,17 @@ level7C:
 level7D:
     call.leave(v0, 0x250000);
     call.leave(v0, call.reg(v0) - 0x3818);
+    // type: v0 GameData 0x17ae8
     // MAX_REGEN_COUNT;
     call.leave(v1, call.reg(v1) - 0x3860);
+    // type: v1 GameData 0x17aa0
     call.leave(a1, 5);
     call.leave(a0, 0xa);
     call.leave(a3, 0x10);
 level7Fill3:
-    call.write<uint32_t>(call.reg(v1), call.reg(a1));
+    element<&GameData::MIN_REGEN_COUNT>(call.reg(v1)) = call.reg(a1);
     call.leave(a3, call.reg(a3) - 0x1);
-    call.write<uint32_t>(call.reg(v0), call.reg(a0));
+    element<&GameData::MAX_REGEN_COUNT>(call.reg(v0)) = call.reg(a0);
     call.leave(v1, call.reg(v1) + 4);
     call.leave(v0, call.reg(v0) + 4);
     if (static_cast<int64_t>(call.reg64(a3)) >= 0)
@@ -1769,14 +1842,16 @@ level7Fill3:
         goto level7Fill3;
     }
     call.leave(a0, call.reg(s1) - 0x3860);
+    // type: a0 GameData 0x17aa0
     call.leave(v0, 0x18);
     call.leave(a1, call.reg(s2) - 0x3818);
+    // type: a1 GameData 0x17ae8
     call.leave(v1, 0x28);
     goto storeSlot8;
 level8:
     call.leave(v0, 0x1b0000);
     call.leave(v0, call.reg(t2) + call.reg(v0));
-    call.leave(a0, as<TheGame>(call.reg(v0) - 0x1b0000)->playerCount);
+    call.leave(a0, fieldAt<&TheGame::playerCount>(call.reg(v0) + 0x3db8));
     call.leave(v1, static_cast<int64_t>(call.reg64(a0)) < 4);
     call.leave(v0, static_cast<int64_t>(call.reg64(a0)) < 2);
     if (call.reg64(v1) == 0)
@@ -1792,15 +1867,17 @@ level8:
         goto level8D;
     call.leave(v0, 0x250000);
     call.leave(v0, call.reg(v0) - 0x3818);
+    // type: v0 GameData 0x17ae8
     // MAX_REGEN_COUNT;
     call.leave(v1, call.reg(v1) - 0x3860);
+    // type: v1 GameData 0x17aa0
     call.leave(a1, 0x3c);
     call.leave(a0, 0x78);
     call.leave(a3, 0x10);
 level8Fill1:
-    call.write<uint32_t>(call.reg(v1), call.reg(a1));
+    element<&GameData::MIN_REGEN_COUNT>(call.reg(v1)) = call.reg(a1);
     call.leave(a3, call.reg(a3) - 0x1);
-    call.write<uint32_t>(call.reg(v0), call.reg(a0));
+    element<&GameData::MAX_REGEN_COUNT>(call.reg(v0)) = call.reg(a0);
     call.leave(v1, call.reg(v1) + 4);
     call.leave(v0, call.reg(v0) + 4);
     if (static_cast<int64_t>(call.reg64(a3)) >= 0)
@@ -1814,16 +1891,18 @@ level8B:
     call.leave(v1, 0x250000);
     call.leave(v0, 0x250000);
     call.leave(v0, call.reg(v0) - 0x3818);
+    // type: v0 GameData 0x17ae8
     // MAX_REGEN_COUNT;
     call.leave(v1, call.reg(v1) - 0x3860);
+    // type: v1 GameData 0x17aa0
     // MIN_REGEN_COUNT;
     call.leave(a1, 0xf);
     call.leave(a0, 0x1e);
     call.leave(a3, 0x10);
 level8Fill2:
-    call.write<uint32_t>(call.reg(v1), call.reg(a1));
+    element<&GameData::MIN_REGEN_COUNT>(call.reg(v1)) = call.reg(a1);
     call.leave(a3, call.reg(a3) - 0x1);
-    call.write<uint32_t>(call.reg(v0), call.reg(a0));
+    element<&GameData::MAX_REGEN_COUNT>(call.reg(v0)) = call.reg(a0);
     call.leave(v1, call.reg(v1) + 4);
     call.leave(v0, call.reg(v0) + 4);
     if (static_cast<int64_t>(call.reg64(a3)) >= 0)
@@ -1832,8 +1911,10 @@ level8Fill2:
         goto level8Fill2;
     }
     call.leave(a0, call.reg(s1) - 0x3860);
+    // type: a0 GameData 0x17aa0
     call.leave(v0, 0x55);
     call.leave(a1, call.reg(s2) - 0x3818);
+    // type: a1 GameData 0x17ae8
     call.leave(v1, 0x6e);
     goto storeSlot8;
 level8C:
@@ -1841,15 +1922,17 @@ level8C:
 level8D:
     call.leave(v0, 0x250000);
     call.leave(v0, call.reg(v0) - 0x3818);
+    // type: v0 GameData 0x17ae8
     // MAX_REGEN_COUNT;
     call.leave(v1, call.reg(v1) - 0x3860);
+    // type: v1 GameData 0x17aa0
     call.leave(a1, 5);
     call.leave(a0, 0xa);
     call.leave(a3, 0x10);
 level8Fill3:
-    call.write<uint32_t>(call.reg(v1), call.reg(a1));
+    element<&GameData::MIN_REGEN_COUNT>(call.reg(v1)) = call.reg(a1);
     call.leave(a3, call.reg(a3) - 0x1);
-    call.write<uint32_t>(call.reg(v0), call.reg(a0));
+    element<&GameData::MAX_REGEN_COUNT>(call.reg(v0)) = call.reg(a0);
     call.leave(v1, call.reg(v1) + 4);
     call.leave(v0, call.reg(v0) + 4);
     if (static_cast<int64_t>(call.reg64(a3)) >= 0)
@@ -1858,15 +1941,17 @@ level8Fill3:
         goto level8Fill3;
     }
     call.leave(a0, call.reg(s1) - 0x3860);
+    // type: a0 GameData 0x17aa0
     call.leave(v0, 0x1e);
     call.leave(a1, call.reg(s2) - 0x3818);
+    // type: a1 GameData 0x17ae8
     call.leave(v1, 0x55);
     goto storeSlot8;
 level9:
     call.leave(v0, 0x1b0000);
     call.leave(v0, call.reg(t2) + call.reg(v0));
     // type: v0 TheGame 0x1b0000
-    call.leave(a0, as<TheGame>(call.reg(v0) - 0x1b0000)->playerCount);
+    call.leave(a0, fieldAt<&TheGame::playerCount>(call.reg(v0) + 0x3db8));
     call.leave(v1, static_cast<int64_t>(call.reg64(a0)) < 4);
     call.leave(v0, static_cast<int64_t>(call.reg64(a0)) < 2);
     if (call.reg64(v1) == 0)
@@ -1882,15 +1967,17 @@ level9:
         goto level9D;
     call.leave(v0, 0x250000);
     call.leave(v0, call.reg(v0) - 0x3818);
+    // type: v0 GameData 0x17ae8
     // MAX_REGEN_COUNT;
     call.leave(v1, call.reg(v1) - 0x3860);
+    // type: v1 GameData 0x17aa0
     call.leave(a1, 0x3c);
     call.leave(a0, 0x78);
     call.leave(a3, 0x10);
 level9Fill1:
-    call.write<uint32_t>(call.reg(v1), call.reg(a1));
+    element<&GameData::MIN_REGEN_COUNT>(call.reg(v1)) = call.reg(a1);
     call.leave(a3, call.reg(a3) - 0x1);
-    call.write<uint32_t>(call.reg(v0), call.reg(a0));
+    element<&GameData::MAX_REGEN_COUNT>(call.reg(v0)) = call.reg(a0);
     call.leave(v1, call.reg(v1) + 4);
     call.leave(v0, call.reg(v0) + 4);
     if (static_cast<int64_t>(call.reg64(a3)) >= 0)
@@ -1904,16 +1991,18 @@ level9B:
     call.leave(v1, 0x250000);
     call.leave(v0, 0x250000);
     call.leave(v0, call.reg(v0) - 0x3818);
+    // type: v0 GameData 0x17ae8
     // MAX_REGEN_COUNT;
     call.leave(v1, call.reg(v1) - 0x3860);
+    // type: v1 GameData 0x17aa0
     // MIN_REGEN_COUNT;
     call.leave(a1, 0x16);
     call.leave(a0, 0x2d);
     call.leave(a3, 0x10);
 level9Fill2:
-    call.write<uint32_t>(call.reg(v1), call.reg(a1));
+    element<&GameData::MIN_REGEN_COUNT>(call.reg(v1)) = call.reg(a1);
     call.leave(a3, call.reg(a3) - 0x1);
-    call.write<uint32_t>(call.reg(v0), call.reg(a0));
+    element<&GameData::MAX_REGEN_COUNT>(call.reg(v0)) = call.reg(a0);
     call.leave(v1, call.reg(v1) + 4);
     call.leave(v0, call.reg(v0) + 4);
     if (static_cast<int64_t>(call.reg64(a3)) >= 0)
@@ -1922,6 +2011,7 @@ level9Fill2:
         goto level9Fill2;
     }
     call.leave(a0, call.reg(s1) - 0x3860);
+    // type: a0 GameData 0x17aa0
     call.leave(v0, 0x2d);
     goto slot8Max75;
 level9C:
@@ -1929,15 +2019,17 @@ level9C:
 level9D:
     call.leave(v0, 0x250000);
     call.leave(v0, call.reg(v0) - 0x3818);
+    // type: v0 GameData 0x17ae8
     // MAX_REGEN_COUNT;
     call.leave(v1, call.reg(v1) - 0x3860);
+    // type: v1 GameData 0x17aa0
     call.leave(a1, 5);
     call.leave(a0, 0xa);
     call.leave(a3, 0x10);
 level9Fill3:
-    call.write<uint32_t>(call.reg(v1), call.reg(a1));
+    element<&GameData::MIN_REGEN_COUNT>(call.reg(v1)) = call.reg(a1);
     call.leave(a3, call.reg(a3) - 0x1);
-    call.write<uint32_t>(call.reg(v0), call.reg(a0));
+    element<&GameData::MAX_REGEN_COUNT>(call.reg(v0)) = call.reg(a0);
     call.leave(v1, call.reg(v1) + 4);
     call.leave(v0, call.reg(v0) + 4);
     if (static_cast<int64_t>(call.reg64(a3)) >= 0)
@@ -1946,15 +2038,17 @@ level9Fill3:
         goto level9Fill3;
     }
     call.leave(a0, call.reg(s1) - 0x3860);
+    // type: a0 GameData 0x17aa0
     call.leave(v0, 0x23);
     call.leave(a1, call.reg(s2) - 0x3818);
+    // type: a1 GameData 0x17ae8
     call.leave(v1, 0x3c);
     goto storeSlot8;
 level10:
     call.leave(v0, 0x1b0000);
     call.leave(v0, call.reg(t2) + call.reg(v0));
     // type: v0 TheGame 0x1b0000
-    call.leave(a0, as<TheGame>(call.reg(v0) - 0x1b0000)->playerCount);
+    call.leave(a0, fieldAt<&TheGame::playerCount>(call.reg(v0) + 0x3db8));
     call.leave(v1, static_cast<int64_t>(call.reg64(a0)) < 4);
     call.leave(v0, static_cast<int64_t>(call.reg64(a0)) < 2);
     if (call.reg64(v1) == 0)
@@ -1970,15 +2064,17 @@ level10:
         goto level10D;
     call.leave(v0, 0x250000);
     call.leave(v0, call.reg(v0) - 0x3818);
+    // type: v0 GameData 0x17ae8
     // MAX_REGEN_COUNT;
     call.leave(v1, call.reg(v1) - 0x3860);
+    // type: v1 GameData 0x17aa0
     call.leave(a1, 0x1e);
     call.leave(a0, 0x3c);
     call.leave(a3, 0x10);
 level10Fill1:
-    call.write<uint32_t>(call.reg(v1), call.reg(a1));
+    element<&GameData::MIN_REGEN_COUNT>(call.reg(v1)) = call.reg(a1);
     call.leave(a3, call.reg(a3) - 0x1);
-    call.write<uint32_t>(call.reg(v0), call.reg(a0));
+    element<&GameData::MAX_REGEN_COUNT>(call.reg(v0)) = call.reg(a0);
     call.leave(v1, call.reg(v1) + 4);
     call.leave(v0, call.reg(v0) + 4);
     if (static_cast<int64_t>(call.reg64(a3)) >= 0)
@@ -1992,16 +2088,18 @@ level10B:
     call.leave(v1, 0x250000);
     call.leave(v0, 0x250000);
     call.leave(v0, call.reg(v0) - 0x3818);
+    // type: v0 GameData 0x17ae8
     // MAX_REGEN_COUNT;
     call.leave(v1, call.reg(v1) - 0x3860);
+    // type: v1 GameData 0x17aa0
     // MIN_REGEN_COUNT;
     call.leave(a1, 0xf);
     call.leave(a0, 0x1e);
     call.leave(a3, 0x10);
 level10Fill2:
-    call.write<uint32_t>(call.reg(v1), call.reg(a1));
+    element<&GameData::MIN_REGEN_COUNT>(call.reg(v1)) = call.reg(a1);
     call.leave(a3, call.reg(a3) - 0x1);
-    call.write<uint32_t>(call.reg(v0), call.reg(a0));
+    element<&GameData::MAX_REGEN_COUNT>(call.reg(v0)) = call.reg(a0);
     call.leave(v1, call.reg(v1) + 4);
     call.leave(v0, call.reg(v0) + 4);
     if (static_cast<int64_t>(call.reg64(a3)) >= 0)
@@ -2016,15 +2114,17 @@ level10C:
 level10D:
     call.leave(v0, 0x250000);
     call.leave(v0, call.reg(v0) - 0x3818);
+    // type: v0 GameData 0x17ae8
     // MAX_REGEN_COUNT;
     call.leave(v1, call.reg(v1) - 0x3860);
+    // type: v1 GameData 0x17aa0
     call.leave(a1, 5);
     call.leave(a0, 0xa);
     call.leave(a3, 0x10);
 level10Fill3:
-    call.write<uint32_t>(call.reg(v1), call.reg(a1));
+    element<&GameData::MIN_REGEN_COUNT>(call.reg(v1)) = call.reg(a1);
     call.leave(a3, call.reg(a3) - 0x1);
-    call.write<uint32_t>(call.reg(v0), call.reg(a0));
+    element<&GameData::MAX_REGEN_COUNT>(call.reg(v0)) = call.reg(a0);
     call.leave(v1, call.reg(v1) + 4);
     call.leave(v0, call.reg(v0) + 4);
     if (static_cast<int64_t>(call.reg64(a3)) >= 0)
@@ -2039,7 +2139,7 @@ level11:
     call.leave(v1, 2);
     call.leave(v0, call.reg(t2) + call.reg(v0));
     // type: v0 TheGame 0x1b0000
-    call.leave(a0, as<TheGame>(call.reg(v0) - 0x1b0000)->playerCount);
+    call.leave(a0, fieldAt<&TheGame::playerCount>(call.reg(v0) + 0x3db8));
     call.leave(v0, static_cast<int64_t>(call.reg64(a0)) < 3);
     if (call.reg64(a0) == call.reg64(v1))
         goto level11B;
@@ -2054,15 +2154,17 @@ level11:
         goto level11D;
     call.leave(v0, 0x250000);
     call.leave(v0, call.reg(v0) - 0x3818);
+    // type: v0 GameData 0x17ae8
     // MAX_REGEN_COUNT;
     call.leave(v1, call.reg(v1) - 0x3860);
+    // type: v1 GameData 0x17aa0
     call.leave(a1, 0x16);
     call.leave(a0, 0x2d);
     call.leave(a3, 0x10);
 level11Fill1:
-    call.write<uint32_t>(call.reg(v1), call.reg(a1));
+    element<&GameData::MIN_REGEN_COUNT>(call.reg(v1)) = call.reg(a1);
     call.leave(a3, call.reg(a3) - 0x1);
-    call.write<uint32_t>(call.reg(v0), call.reg(a0));
+    element<&GameData::MAX_REGEN_COUNT>(call.reg(v0)) = call.reg(a0);
     call.leave(v1, call.reg(v1) + 4);
     call.leave(v0, call.reg(v0) + 4);
     if (static_cast<int64_t>(call.reg64(a3)) >= 0)
@@ -2076,16 +2178,18 @@ level11B:
     call.leave(v1, 0x250000);
     call.leave(v0, 0x250000);
     call.leave(v0, call.reg(v0) - 0x3818);
+    // type: v0 GameData 0x17ae8
     // MAX_REGEN_COUNT;
     call.leave(v1, call.reg(v1) - 0x3860);
+    // type: v1 GameData 0x17aa0
     // MIN_REGEN_COUNT;
     call.leave(a1, 0xc);
     call.leave(a0, 0x19);
     call.leave(a3, 0x10);
 level11Fill2:
-    call.write<uint32_t>(call.reg(v1), call.reg(a1));
+    element<&GameData::MIN_REGEN_COUNT>(call.reg(v1)) = call.reg(a1);
     call.leave(a3, call.reg(a3) - 0x1);
-    call.write<uint32_t>(call.reg(v0), call.reg(a0));
+    element<&GameData::MAX_REGEN_COUNT>(call.reg(v0)) = call.reg(a0);
     call.leave(v1, call.reg(v1) + 4);
     call.leave(v0, call.reg(v0) + 4);
     if (static_cast<int64_t>(call.reg64(a3)) >= 0)
@@ -2097,9 +2201,11 @@ level11Fill2:
     call.leave(v0, 0x8c);
     call.write<uint32_t>(call.reg(s1) - 0x3860, call.reg(a1));
     call.leave(a3, call.reg(s1) - 0x3860);
+    // type: a3 GameData 0x17aa0
     call.write<uint32_t>(call.reg(s2) - 0x3818, call.reg(v0));
     call.leave(v1, 0x3c);
     call.leave(a2, call.reg(s2) - 0x3818);
+    // type: a2 GameData 0x17ae8
     call.leave(a0, 0x5a);
     goto storeSlot8Alt;
 level11C:
@@ -2107,15 +2213,17 @@ level11C:
 level11D:
     call.leave(v0, 0x250000);
     call.leave(v0, call.reg(v0) - 0x3818);
+    // type: v0 GameData 0x17ae8
     // MAX_REGEN_COUNT;
     call.leave(v1, call.reg(v1) - 0x3860);
+    // type: v1 GameData 0x17aa0
     call.leave(a1, 5);
     call.leave(a0, 0xa);
     call.leave(a3, 0x10);
 level11Fill3:
-    call.write<uint32_t>(call.reg(v1), call.reg(a1));
+    element<&GameData::MIN_REGEN_COUNT>(call.reg(v1)) = call.reg(a1);
     call.leave(a3, call.reg(a3) - 0x1);
-    call.write<uint32_t>(call.reg(v0), call.reg(a0));
+    element<&GameData::MAX_REGEN_COUNT>(call.reg(v0)) = call.reg(a0);
     call.leave(v1, call.reg(v1) + 4);
     call.leave(v0, call.reg(v0) + 4);
     if (static_cast<int64_t>(call.reg64(a3)) >= 0)
@@ -2124,8 +2232,10 @@ level11Fill3:
         goto level11Fill3;
     }
     call.leave(a0, call.reg(s1) - 0x3860);
+    // type: a0 GameData 0x17aa0
     call.leave(v0, 0x1e);
     call.leave(a1, call.reg(s2) - 0x3818);
+    // type: a1 GameData 0x17ae8
     call.leave(v1, 0x55);
     goto storeSlot8;
 level12:
@@ -2133,7 +2243,7 @@ level12:
     call.leave(v1, 2);
     call.leave(v0, call.reg(t2) + call.reg(v0));
     // type: v0 TheGame 0x1b0000
-    call.leave(a0, as<TheGame>(call.reg(v0) - 0x1b0000)->playerCount);
+    call.leave(a0, fieldAt<&TheGame::playerCount>(call.reg(v0) + 0x3db8));
     call.leave(v0, static_cast<int64_t>(call.reg64(a0)) < 3);
     if (call.reg64(a0) == call.reg64(v1))
         goto level12B;
@@ -2148,15 +2258,17 @@ level12:
         goto level12D;
     call.leave(v0, 0x250000);
     call.leave(v0, call.reg(v0) - 0x3818);
+    // type: v0 GameData 0x17ae8
     // MAX_REGEN_COUNT;
     call.leave(v1, call.reg(v1) - 0x3860);
+    // type: v1 GameData 0x17aa0
     call.leave(a1, 0x16);
     call.leave(a0, 0x2d);
     call.leave(a3, 0x10);
 level12Fill1:
-    call.write<uint32_t>(call.reg(v1), call.reg(a1));
+    element<&GameData::MIN_REGEN_COUNT>(call.reg(v1)) = call.reg(a1);
     call.leave(a3, call.reg(a3) - 0x1);
-    call.write<uint32_t>(call.reg(v0), call.reg(a0));
+    element<&GameData::MAX_REGEN_COUNT>(call.reg(v0)) = call.reg(a0);
     call.leave(v1, call.reg(v1) + 4);
     call.leave(v0, call.reg(v0) + 4);
     if (static_cast<int64_t>(call.reg64(a3)) >= 0)
@@ -2171,22 +2283,24 @@ level12Fill1:
     call.leave(v0, call.reg(t2) + call.reg(v0));
     // type: v0 TheGame 0x1a8000
     call.write<uint32_t>(call.reg(s2) - 0x3818, call.reg(a0));
-    call.leave(a1, as<TheGame>(call.reg(v0) - 0x1a8000)->difficulty);
+    call.leave(a1, fieldAt<&TheGame::difficulty>(call.reg(v0) + 0x6654));
     goto setSlot0Mode1;
 level12B:
     call.leave(v1, 0x250000);
     call.leave(v0, 0x250000);
     call.leave(v0, call.reg(v0) - 0x3818);
+    // type: v0 GameData 0x17ae8
     // MAX_REGEN_COUNT;
     call.leave(v1, call.reg(v1) - 0x3860);
+    // type: v1 GameData 0x17aa0
     // MIN_REGEN_COUNT;
     call.leave(a1, 7);
     call.leave(a0, 0xf);
     call.leave(a3, 0x10);
 level12Fill2:
-    call.write<uint32_t>(call.reg(v1), call.reg(a1));
+    element<&GameData::MIN_REGEN_COUNT>(call.reg(v1)) = call.reg(a1);
     call.leave(a3, call.reg(a3) - 0x1);
-    call.write<uint32_t>(call.reg(v0), call.reg(a0));
+    element<&GameData::MAX_REGEN_COUNT>(call.reg(v0)) = call.reg(a0);
     call.leave(v1, call.reg(v1) + 4);
     call.leave(v0, call.reg(v0) + 4);
     if (static_cast<int64_t>(call.reg64(a3)) >= 0)
@@ -2198,28 +2312,34 @@ level12Fill2:
     call.leave(v0, 0x1e);
     call.write<uint32_t>(call.reg(s1) - 0x3860, call.reg(a1));
     call.leave(a3, call.reg(s1) - 0x3860);
+    // type: a3 GameData 0x17aa0
     call.write<uint32_t>(call.reg(s2) - 0x3818, call.reg(v0));
     call.leave(v1, 0x7d);
     call.leave(a2, call.reg(s2) - 0x3818);
+    // type: a2 GameData 0x17ae8
     call.leave(a0, 0x96);
 storeSlot8Alt:
-    call.write<uint32_t>(call.reg(a3) + 0x20, call.reg(v1));
-    call.write<uint32_t>(call.reg(a2) + 0x20, call.reg(a0));
+    // type: a2 GameData 0x17ae8
+    // type: a3 GameData 0x17aa0
+    element<&GameData::MIN_REGEN_COUNT>(call.reg(a3) + 0x20) = call.reg(v1);
+    element<&GameData::MAX_REGEN_COUNT>(call.reg(a2) + 0x20) = call.reg(a0);
     goto adjustForMode;
 level12C:
     call.leave(v1, 0x250000);
 level12D:
     call.leave(v0, 0x250000);
     call.leave(v0, call.reg(v0) - 0x3818);
+    // type: v0 GameData 0x17ae8
     // MAX_REGEN_COUNT;
     call.leave(v1, call.reg(v1) - 0x3860);
+    // type: v1 GameData 0x17aa0
     call.leave(a1, 5);
     call.leave(a0, 0xa);
     call.leave(a3, 0x10);
 level12Fill3:
-    call.write<uint32_t>(call.reg(v1), call.reg(a1));
+    element<&GameData::MIN_REGEN_COUNT>(call.reg(v1)) = call.reg(a1);
     call.leave(a3, call.reg(a3) - 0x1);
-    call.write<uint32_t>(call.reg(v0), call.reg(a0));
+    element<&GameData::MAX_REGEN_COUNT>(call.reg(v0)) = call.reg(a0);
     call.leave(v1, call.reg(v1) + 4);
     call.leave(v0, call.reg(v0) + 4);
     if (static_cast<int64_t>(call.reg64(a3)) >= 0)
@@ -2228,15 +2348,17 @@ level12Fill3:
         goto level12Fill3;
     }
     call.leave(a0, call.reg(s1) - 0x3860);
+    // type: a0 GameData 0x17aa0
     call.leave(v0, 0x23);
     call.leave(a1, call.reg(s2) - 0x3818);
+    // type: a1 GameData 0x17ae8
     call.leave(v1, 0x46);
     goto storeSlot8;
 level14:
     call.leave(v0, 0x1b0000);
     call.leave(v0, call.reg(t2) + call.reg(v0));
     // type: v0 TheGame 0x1b0000
-    call.leave(a0, as<TheGame>(call.reg(v0) - 0x1b0000)->playerCount);
+    call.leave(a0, fieldAt<&TheGame::playerCount>(call.reg(v0) + 0x3db8));
     call.leave(v1, static_cast<int64_t>(call.reg64(a0)) < 4);
     call.leave(v0, static_cast<int64_t>(call.reg64(a0)) < 2);
     if (call.reg64(v1) == 0)
@@ -2252,15 +2374,17 @@ level14:
         goto level14D;
     call.leave(v0, 0x250000);
     call.leave(v0, call.reg(v0) - 0x3818);
+    // type: v0 GameData 0x17ae8
     // MAX_REGEN_COUNT;
     call.leave(v1, call.reg(v1) - 0x3860);
+    // type: v1 GameData 0x17aa0
     call.leave(a1, 0x1e);
     call.leave(a0, 0x32);
     call.leave(a3, 0x10);
 level14Fill1:
-    call.write<uint32_t>(call.reg(v1), call.reg(a1));
+    element<&GameData::MIN_REGEN_COUNT>(call.reg(v1)) = call.reg(a1);
     call.leave(a3, call.reg(a3) - 0x1);
-    call.write<uint32_t>(call.reg(v0), call.reg(a0));
+    element<&GameData::MAX_REGEN_COUNT>(call.reg(v0)) = call.reg(a0);
     call.leave(v1, call.reg(v1) + 4);
     call.leave(v0, call.reg(v0) + 4);
     if (static_cast<int64_t>(call.reg64(a3)) >= 0)
@@ -2274,16 +2398,18 @@ level14B:
     call.leave(v1, 0x250000);
     call.leave(v0, 0x250000);
     call.leave(v0, call.reg(v0) - 0x3818);
+    // type: v0 GameData 0x17ae8
     // MAX_REGEN_COUNT;
     call.leave(v1, call.reg(v1) - 0x3860);
+    // type: v1 GameData 0x17aa0
     // MIN_REGEN_COUNT;
     call.leave(a1, 0xf);
     call.leave(a0, 0x1e);
     call.leave(a3, 0x10);
 level14Fill2:
-    call.write<uint32_t>(call.reg(v1), call.reg(a1));
+    element<&GameData::MIN_REGEN_COUNT>(call.reg(v1)) = call.reg(a1);
     call.leave(a3, call.reg(a3) - 0x1);
-    call.write<uint32_t>(call.reg(v0), call.reg(a0));
+    element<&GameData::MAX_REGEN_COUNT>(call.reg(v0)) = call.reg(a0);
     call.leave(v1, call.reg(v1) + 4);
     call.leave(v0, call.reg(v0) + 4);
     if (static_cast<int64_t>(call.reg64(a3)) >= 0)
@@ -2292,8 +2418,10 @@ level14Fill2:
         goto level14Fill2;
     }
     call.leave(a0, call.reg(s1) - 0x3860);
+    // type: a0 GameData 0x17aa0
     call.leave(v0, 0x78);
     call.leave(a1, call.reg(s2) - 0x3818);
+    // type: a1 GameData 0x17ae8
     call.leave(v1, 0xd2);
     goto storeSlot8;
 level14C:
@@ -2301,15 +2429,17 @@ level14C:
 level14D:
     call.leave(v0, 0x250000);
     call.leave(v0, call.reg(v0) - 0x3818);
+    // type: v0 GameData 0x17ae8
     // MAX_REGEN_COUNT;
     call.leave(v1, call.reg(v1) - 0x3860);
+    // type: v1 GameData 0x17aa0
     call.leave(a1, 5);
     call.leave(a0, 0xa);
     call.leave(a3, 0x10);
 level14Fill3:
-    call.write<uint32_t>(call.reg(v1), call.reg(a1));
+    element<&GameData::MIN_REGEN_COUNT>(call.reg(v1)) = call.reg(a1);
     call.leave(a3, call.reg(a3) - 0x1);
-    call.write<uint32_t>(call.reg(v0), call.reg(a0));
+    element<&GameData::MAX_REGEN_COUNT>(call.reg(v0)) = call.reg(a0);
     call.leave(v1, call.reg(v1) + 4);
     call.leave(v0, call.reg(v0) + 4);
     if (static_cast<int64_t>(call.reg64(a3)) >= 0)
@@ -2318,8 +2448,10 @@ level14Fill3:
         goto level14Fill3;
     }
     call.leave(a0, call.reg(s1) - 0x3860);
+    // type: a0 GameData 0x17aa0
     call.leave(v0, 0x1e);
     call.leave(a1, call.reg(s2) - 0x3818);
+    // type: a1 GameData 0x17ae8
     call.leave(v1, 0x55);
     goto storeSlot8;
 level20:
@@ -2327,7 +2459,7 @@ level20:
     call.leave(v1, 2);
     call.leave(v0, call.reg(t2) + call.reg(v0));
     // type: v0 TheGame 0x1b0000
-    call.leave(a0, as<TheGame>(call.reg(v0) - 0x1b0000)->playerCount);
+    call.leave(a0, fieldAt<&TheGame::playerCount>(call.reg(v0) + 0x3db8));
     call.leave(v0, static_cast<int64_t>(call.reg64(a0)) < 3);
     if (call.reg64(a0) == call.reg64(v1))
         goto level20B;
@@ -2342,15 +2474,17 @@ level20:
         goto level20D;
     call.leave(v0, 0x250000);
     call.leave(v0, call.reg(v0) - 0x3818);
+    // type: v0 GameData 0x17ae8
     // MAX_REGEN_COUNT;
     call.leave(v1, call.reg(v1) - 0x3860);
+    // type: v1 GameData 0x17aa0
     call.leave(a1, 0x16);
     call.leave(a0, 0x2d);
     call.leave(a3, 0x10);
 level20Fill1:
-    call.write<uint32_t>(call.reg(v1), call.reg(a1));
+    element<&GameData::MIN_REGEN_COUNT>(call.reg(v1)) = call.reg(a1);
     call.leave(a3, call.reg(a3) - 0x1);
-    call.write<uint32_t>(call.reg(v0), call.reg(a0));
+    element<&GameData::MAX_REGEN_COUNT>(call.reg(v0)) = call.reg(a0);
     call.leave(v1, call.reg(v1) + 4);
     call.leave(v0, call.reg(v0) + 4);
     if (static_cast<int64_t>(call.reg64(a3)) >= 0)
@@ -2365,33 +2499,37 @@ level20Fill1:
     call.leave(v0, call.reg(t2) + call.reg(v0));
     // type: v0 TheGame 0x1a8000
     call.write<uint32_t>(call.reg(s2) - 0x3818, call.reg(a0));
-    call.leave(a1, as<TheGame>(call.reg(v0) - 0x1a8000)->gameMode);
+    call.leave(a1, fieldAt<&TheGame::gameMode>(call.reg(v0) + 0x6650));
 setSlot0Mode1:
     call.leave(a3, call.reg(s1) - 0x3860);
+    // type: a3 GameData 0x17aa0
     call.write<uint32_t>(call.reg(s1) - 0x3860, call.reg(v1));
     call.leave(v0, 1);
     call.leave(a0, call.reg(s2) - 0x3818);
+    // type: a0 GameData 0x17ae8
     if (call.reg64(a1) != call.reg64(v0))
         goto adjustForMode;
     call.leave(v0, 0x14);
     call.leave(v1, 0x28);
-    as<GameData>(call.reg(a3) - 0x17aa0)->MIN_REGEN_COUNT[8] = call.reg(v0);
-    as<GameData>(call.reg(a0) - 0x17ae8)->MAX_REGEN_COUNT[8] = call.reg(v1);
+    element<&GameData::MIN_REGEN_COUNT>(call.reg(a3) + 0x20) = call.reg(v0);
+    element<&GameData::MAX_REGEN_COUNT>(call.reg(a0) + 0x20) = call.reg(v1);
     goto adjustForMode;
 level20B:
     call.leave(v1, 0x250000);
     call.leave(v0, 0x250000);
     call.leave(v0, call.reg(v0) - 0x3818);
+    // type: v0 GameData 0x17ae8
     // MAX_REGEN_COUNT;
     call.leave(v1, call.reg(v1) - 0x3860);
+    // type: v1 GameData 0x17aa0
     // MIN_REGEN_COUNT;
     call.leave(a1, 0x1e);
     call.leave(a0, 0x3c);
     call.leave(a3, 0x10);
 level20Fill2:
-    call.write<uint32_t>(call.reg(v1), call.reg(a1));
+    element<&GameData::MIN_REGEN_COUNT>(call.reg(v1)) = call.reg(a1);
     call.leave(a3, call.reg(a3) - 0x1);
-    call.write<uint32_t>(call.reg(v0), call.reg(a0));
+    element<&GameData::MAX_REGEN_COUNT>(call.reg(v0)) = call.reg(a0);
     call.leave(v1, call.reg(v1) + 4);
     call.leave(v0, call.reg(v0) + 4);
     if (static_cast<int64_t>(call.reg64(a3)) >= 0)
@@ -2403,8 +2541,10 @@ level20Fill2:
     call.leave(a2, 0x6e);
     call.write<uint32_t>(call.reg(s2) - 0x3818, call.reg(v0));
     call.leave(a0, call.reg(s1) - 0x3860);
-    as<GameData>(call.reg(a0) - 0x17aa0)->MIN_REGEN_COUNT[8] = call.reg(a2);
+    // type: a0 GameData 0x17aa0
+    element<&GameData::MIN_REGEN_COUNT>(call.reg(a0) + 0x20) = call.reg(a2);
     call.leave(a1, call.reg(s2) - 0x3818);
+    // type: a1 GameData 0x17ae8
     call.leave(v1, 0x91);
     goto storeSlot8Max;
 level20C:
@@ -2412,15 +2552,17 @@ level20C:
 level20D:
     call.leave(v0, 0x250000);
     call.leave(v0, call.reg(v0) - 0x3818);
+    // type: v0 GameData 0x17ae8
     // MAX_REGEN_COUNT;
     call.leave(v1, call.reg(v1) - 0x3860);
+    // type: v1 GameData 0x17aa0
     call.leave(a1, 5);
     call.leave(a0, 0xa);
     call.leave(a3, 0x10);
 level20Fill3:
-    call.write<uint32_t>(call.reg(v1), call.reg(a1));
+    element<&GameData::MIN_REGEN_COUNT>(call.reg(v1)) = call.reg(a1);
     call.leave(a3, call.reg(a3) - 0x1);
-    call.write<uint32_t>(call.reg(v0), call.reg(a0));
+    element<&GameData::MAX_REGEN_COUNT>(call.reg(v0)) = call.reg(a0);
     call.leave(v1, call.reg(v1) + 4);
     call.leave(v0, call.reg(v0) + 4);
     if (static_cast<int64_t>(call.reg64(a3)) >= 0)
@@ -2429,15 +2571,17 @@ level20Fill3:
         goto level20Fill3;
     }
     call.leave(a0, call.reg(s1) - 0x3860);
+    // type: a0 GameData 0x17aa0
     call.leave(v0, 0x1e);
     call.leave(a1, call.reg(s2) - 0x3818);
+    // type: a1 GameData 0x17ae8
     call.leave(v1, 0x55);
     goto storeSlot8;
 level15:
     call.leave(v0, 0x1b0000);
     call.leave(v0, call.reg(t2) + call.reg(v0));
     // type: v0 TheGame 0x1b0000
-    call.leave(a0, as<TheGame>(call.reg(v0) - 0x1b0000)->playerCount);
+    call.leave(a0, fieldAt<&TheGame::playerCount>(call.reg(v0) + 0x3db8));
     call.leave(v1, static_cast<int64_t>(call.reg64(a0)) < 4);
     call.leave(v0, static_cast<int64_t>(call.reg64(a0)) < 2);
     if (call.reg64(v1) == 0)
@@ -2453,15 +2597,17 @@ level15:
         goto level15D;
     call.leave(v0, 0x250000);
     call.leave(v0, call.reg(v0) - 0x3818);
+    // type: v0 GameData 0x17ae8
     // MAX_REGEN_COUNT;
     call.leave(v1, call.reg(v1) - 0x3860);
+    // type: v1 GameData 0x17aa0
     call.leave(a1, 0x1e);
     call.leave(a0, 0x3c);
     call.leave(a3, 0x10);
 level15Fill1:
-    call.write<uint32_t>(call.reg(v1), call.reg(a1));
+    element<&GameData::MIN_REGEN_COUNT>(call.reg(v1)) = call.reg(a1);
     call.leave(a3, call.reg(a3) - 0x1);
-    call.write<uint32_t>(call.reg(v0), call.reg(a0));
+    element<&GameData::MAX_REGEN_COUNT>(call.reg(v0)) = call.reg(a0);
     call.leave(v1, call.reg(v1) + 4);
     call.leave(v0, call.reg(v0) + 4);
     if (static_cast<int64_t>(call.reg64(a3)) >= 0)
@@ -2475,16 +2621,18 @@ level15B:
     call.leave(v1, 0x250000);
     call.leave(v0, 0x250000);
     call.leave(v0, call.reg(v0) - 0x3818);
+    // type: v0 GameData 0x17ae8
     // MAX_REGEN_COUNT;
     call.leave(v1, call.reg(v1) - 0x3860);
+    // type: v1 GameData 0x17aa0
     // MIN_REGEN_COUNT;
     call.leave(a1, 0xc);
     call.leave(a0, 0x19);
     call.leave(a3, 0x10);
 level15Fill2:
-    call.write<uint32_t>(call.reg(v1), call.reg(a1));
+    element<&GameData::MIN_REGEN_COUNT>(call.reg(v1)) = call.reg(a1);
     call.leave(a3, call.reg(a3) - 0x1);
-    call.write<uint32_t>(call.reg(v0), call.reg(a0));
+    element<&GameData::MAX_REGEN_COUNT>(call.reg(v0)) = call.reg(a0);
     call.leave(v1, call.reg(v1) + 4);
     call.leave(v0, call.reg(v0) + 4);
     if (static_cast<int64_t>(call.reg64(a3)) >= 0)
@@ -2493,8 +2641,10 @@ level15Fill2:
         goto level15Fill2;
     }
     call.leave(a0, call.reg(s1) - 0x3860);
+    // type: a0 GameData 0x17aa0
     call.leave(v0, 0x39);
     call.leave(a1, call.reg(s2) - 0x3818);
+    // type: a1 GameData 0x17ae8
     call.leave(v1, 0x50);
     goto storeSlot8;
 level15C:
@@ -2502,15 +2652,17 @@ level15C:
 level15D:
     call.leave(v0, 0x250000);
     call.leave(v0, call.reg(v0) - 0x3818);
+    // type: v0 GameData 0x17ae8
     // MAX_REGEN_COUNT;
     call.leave(v1, call.reg(v1) - 0x3860);
+    // type: v1 GameData 0x17aa0
     call.leave(a1, 5);
     call.leave(a0, 0xa);
     call.leave(a3, 0x10);
 level15Fill3:
-    call.write<uint32_t>(call.reg(v1), call.reg(a1));
+    element<&GameData::MIN_REGEN_COUNT>(call.reg(v1)) = call.reg(a1);
     call.leave(a3, call.reg(a3) - 0x1);
-    call.write<uint32_t>(call.reg(v0), call.reg(a0));
+    element<&GameData::MAX_REGEN_COUNT>(call.reg(v0)) = call.reg(a0);
     call.leave(v1, call.reg(v1) + 4);
     call.leave(v0, call.reg(v0) + 4);
     if (static_cast<int64_t>(call.reg64(a3)) >= 0)
@@ -2519,15 +2671,17 @@ level15Fill3:
         goto level15Fill3;
     }
     call.leave(a0, call.reg(s1) - 0x3860);
+    // type: a0 GameData 0x17aa0
     call.leave(v0, 0x1e);
     call.leave(a1, call.reg(s2) - 0x3818);
+    // type: a1 GameData 0x17ae8
     call.leave(v1, 0x55);
     goto storeSlot8;
 level16:
     call.leave(v0, 0x1b0000);
     call.leave(v0, call.reg(t2) + call.reg(v0));
     // type: v0 TheGame 0x1b0000
-    call.leave(a0, as<TheGame>(call.reg(v0) - 0x1b0000)->playerCount);
+    call.leave(a0, fieldAt<&TheGame::playerCount>(call.reg(v0) + 0x3db8));
     call.leave(v1, static_cast<int64_t>(call.reg64(a0)) < 4);
     call.leave(v0, static_cast<int64_t>(call.reg64(a0)) < 2);
     if (call.reg64(v1) == 0)
@@ -2543,15 +2697,17 @@ level16:
         goto level16D;
     call.leave(v0, 0x250000);
     call.leave(v0, call.reg(v0) - 0x3818);
+    // type: v0 GameData 0x17ae8
     // MAX_REGEN_COUNT;
     call.leave(v1, call.reg(v1) - 0x3860);
+    // type: v1 GameData 0x17aa0
     call.leave(a1, 0x3c);
     call.leave(a0, 0x78);
     call.leave(a3, 0x10);
 level16Fill1:
-    call.write<uint32_t>(call.reg(v1), call.reg(a1));
+    element<&GameData::MIN_REGEN_COUNT>(call.reg(v1)) = call.reg(a1);
     call.leave(a3, call.reg(a3) - 0x1);
-    call.write<uint32_t>(call.reg(v0), call.reg(a0));
+    element<&GameData::MAX_REGEN_COUNT>(call.reg(v0)) = call.reg(a0);
     call.leave(v1, call.reg(v1) + 4);
     call.leave(v0, call.reg(v0) + 4);
     if (static_cast<int64_t>(call.reg64(a3)) >= 0)
@@ -2565,16 +2721,18 @@ level16B:
     call.leave(v1, 0x250000);
     call.leave(v0, 0x250000);
     call.leave(v0, call.reg(v0) - 0x3818);
+    // type: v0 GameData 0x17ae8
     // MAX_REGEN_COUNT;
     call.leave(v1, call.reg(v1) - 0x3860);
+    // type: v1 GameData 0x17aa0
     // MIN_REGEN_COUNT;
     call.leave(a1, 0x1e);
     call.leave(a0, 0x28);
     call.leave(a3, 0x10);
 level16Fill2:
-    call.write<uint32_t>(call.reg(v1), call.reg(a1));
+    element<&GameData::MIN_REGEN_COUNT>(call.reg(v1)) = call.reg(a1);
     call.leave(a3, call.reg(a3) - 0x1);
-    call.write<uint32_t>(call.reg(v0), call.reg(a0));
+    element<&GameData::MAX_REGEN_COUNT>(call.reg(v0)) = call.reg(a0);
     call.leave(v1, call.reg(v1) + 4);
     call.leave(v0, call.reg(v0) + 4);
     if (static_cast<int64_t>(call.reg64(a3)) >= 0)
@@ -2586,11 +2744,14 @@ level16Fill2:
     call.leave(a2, 0x28);
     call.write<uint32_t>(call.reg(s2) - 0x3818, call.reg(v0));
     call.leave(a0, call.reg(s1) - 0x3860);
-    as<GameData>(call.reg(a0) - 0x17aa0)->MIN_REGEN_COUNT[8] = call.reg(a2);
+    // type: a0 GameData 0x17aa0
+    element<&GameData::MIN_REGEN_COUNT>(call.reg(a0) + 0x20) = call.reg(a2);
     call.leave(a1, call.reg(s2) - 0x3818);
+    // type: a1 GameData 0x17ae8
     call.leave(v1, 0x32);
 storeSlot8Max:
-    call.write<uint32_t>(call.reg(a1) + 0x20, call.reg(v1));
+    // type: a1 GameData 0x17ae8
+    element<&GameData::MAX_REGEN_COUNT>(call.reg(a1) + 0x20) = call.reg(v1);
     call.write<uint32_t>(call.reg(s1) - 0x3860, call.reg(a2));
     goto adjustForMode;
 level16C:
@@ -2598,15 +2759,17 @@ level16C:
 level16D:
     call.leave(v0, 0x250000);
     call.leave(v0, call.reg(v0) - 0x3818);
+    // type: v0 GameData 0x17ae8
     // MAX_REGEN_COUNT;
     call.leave(v1, call.reg(v1) - 0x3860);
+    // type: v1 GameData 0x17aa0
     call.leave(a1, 5);
     call.leave(a0, 0xa);
     call.leave(a3, 0x10);
 level16Fill3:
-    call.write<uint32_t>(call.reg(v1), call.reg(a1));
+    element<&GameData::MIN_REGEN_COUNT>(call.reg(v1)) = call.reg(a1);
     call.leave(a3, call.reg(a3) - 0x1);
-    call.write<uint32_t>(call.reg(v0), call.reg(a0));
+    element<&GameData::MAX_REGEN_COUNT>(call.reg(v0)) = call.reg(a0);
     call.leave(v1, call.reg(v1) + 4);
     call.leave(v0, call.reg(v0) + 4);
     if (static_cast<int64_t>(call.reg64(a3)) >= 0)
@@ -2615,8 +2778,10 @@ level16Fill3:
         goto level16Fill3;
     }
     call.leave(a0, call.reg(s1) - 0x3860);
+    // type: a0 GameData 0x17aa0
     call.leave(v0, 0x1e);
     call.leave(a1, call.reg(s2) - 0x3818);
+    // type: a1 GameData 0x17ae8
     call.leave(v1, 0x55);
     goto storeSlot8;
 level18:
@@ -2624,23 +2789,25 @@ level18:
     call.leave(a0, 1);
     call.leave(v0, call.reg(t2) + call.reg(v0));
     // type: v0 TheGame 0x1b0000
-    call.leave(v1, as<TheGame>(call.reg(v0) - 0x1b0000)->playerCount);
+    call.leave(v1, fieldAt<&TheGame::playerCount>(call.reg(v0) + 0x3db8));
     call.leave(a3, 0);
     if (call.reg64(v1) != call.reg64(a0))
         goto level18Fill2;
     call.leave(v1, 0x250000);
     call.leave(v0, 0x250000);
     call.leave(v0, call.reg(v0) - 0x3818);
+    // type: v0 GameData 0x17ae8
     // MAX_REGEN_COUNT;
     call.leave(v1, call.reg(v1) - 0x3860);
+    // type: v1 GameData 0x17aa0
     // MIN_REGEN_COUNT;
     call.leave(a1, 0x16);
     call.leave(a0, 0x2d);
     call.leave(a3, 0x10);
 level18Fill1:
-    call.write<uint32_t>(call.reg(v1), call.reg(a1));
+    element<&GameData::MIN_REGEN_COUNT>(call.reg(v1)) = call.reg(a1);
     call.leave(a3, call.reg(a3) - 0x1);
-    call.write<uint32_t>(call.reg(v0), call.reg(a0));
+    element<&GameData::MAX_REGEN_COUNT>(call.reg(v0)) = call.reg(a0);
     call.leave(v1, call.reg(v1) + 4);
     call.leave(v0, call.reg(v0) + 4);
     if (static_cast<int64_t>(call.reg64(a3)) >= 0)
@@ -2657,8 +2824,10 @@ setSlot0:
 level18Fill2:
     call.leave(v1, call.reg(a3) << 2);
     call.leave(t0, call.reg(s1) - 0x3860);
+    // type: t0 GameData 0x17aa0
     call.leave(a2, call.reg(v1) + call.reg(t0));
     call.leave(t1, call.reg(s2) - 0x3818);
+    // type: t1 GameData 0x17ae8
     call.leave(a0, 0xa);
     call.leave(v1, call.reg(v1) + call.reg(t1));
     call.leave(a1, 0x1e);
@@ -2673,23 +2842,25 @@ level18Fill2:
     }
     call.leave(v0, 0x50);
     call.leave(v1, 0x78);
-    as<GameData>(call.reg(t0) - 0x17aa0)->MIN_REGEN_COUNT[8] = call.reg(v0);
-    as<GameData>(call.reg(t1) - 0x17ae8)->MAX_REGEN_COUNT[8] = call.reg(v1);
+    element<&GameData::MIN_REGEN_COUNT>(call.reg(t0) + 0x20) = call.reg(v0);
+    element<&GameData::MAX_REGEN_COUNT>(call.reg(t1) + 0x20) = call.reg(v1);
     goto adjustForMode;
 level13:
     call.leave(v1, 0x250000);
     call.leave(v0, 0x250000);
     call.leave(v0, call.reg(v0) - 0x3818);
+    // type: v0 GameData 0x17ae8
     // MAX_REGEN_COUNT;
     call.leave(v1, call.reg(v1) - 0x3860);
+    // type: v1 GameData 0x17aa0
     // MIN_REGEN_COUNT;
     call.leave(a1, 0x14);
     call.leave(a0, 0x1e);
     call.leave(a3, 0x10);
 level13Fill1:
-    call.write<uint32_t>(call.reg(v1), call.reg(a1));
+    element<&GameData::MIN_REGEN_COUNT>(call.reg(v1)) = call.reg(a1);
     call.leave(a3, call.reg(a3) - 0x1);
-    call.write<uint32_t>(call.reg(v0), call.reg(a0));
+    element<&GameData::MAX_REGEN_COUNT>(call.reg(v0)) = call.reg(a0);
     call.leave(v1, call.reg(v1) + 4);
     call.leave(v0, call.reg(v0) + 4);
     if (static_cast<int64_t>(call.reg64(a3)) >= 0)
@@ -2698,21 +2869,24 @@ level13Fill1:
         goto level13Fill1;
     }
     call.leave(a0, call.reg(s1) - 0x3860);
+    // type: a0 GameData 0x17aa0
     goto slot8Min60;
 level17:
     call.leave(v1, 0x250000);
     call.leave(v0, 0x250000);
     call.leave(v0, call.reg(v0) - 0x3818);
+    // type: v0 GameData 0x17ae8
     // MAX_REGEN_COUNT;
     call.leave(v1, call.reg(v1) - 0x3860);
+    // type: v1 GameData 0x17aa0
     // MIN_REGEN_COUNT;
     call.leave(a1, 0x14);
     call.leave(a0, 0x1e);
     call.leave(a3, 0x10);
 level17Fill1:
-    call.write<uint32_t>(call.reg(v1), call.reg(a1));
+    element<&GameData::MIN_REGEN_COUNT>(call.reg(v1)) = call.reg(a1);
     call.leave(a3, call.reg(a3) - 0x1);
-    call.write<uint32_t>(call.reg(v0), call.reg(a0));
+    element<&GameData::MAX_REGEN_COUNT>(call.reg(v0)) = call.reg(a0);
     call.leave(v1, call.reg(v1) + 4);
     call.leave(v0, call.reg(v0) + 4);
     if (static_cast<int64_t>(call.reg64(a3)) >= 0)
@@ -2721,29 +2895,35 @@ level17Fill1:
         goto level17Fill1;
     }
     call.leave(a0, call.reg(s1) - 0x3860);
+    // type: a0 GameData 0x17aa0
 slot8Min60:
     call.leave(v0, 0x3c);
 slot8Max75:
     call.leave(a1, call.reg(s2) - 0x3818);
+    // type: a1 GameData 0x17ae8
     call.leave(v1, 0x4b);
 storeSlot8:
-    call.write<uint32_t>(call.reg(a0) + 0x20, call.reg(v0));
-    call.write<uint32_t>(call.reg(a1) + 0x20, call.reg(v1));
+    // type: a1 GameData 0x17ae8
+    // type: a0 GameData 0x17aa0
+    element<&GameData::MIN_REGEN_COUNT>(call.reg(a0) + 0x20) = call.reg(v0);
+    element<&GameData::MAX_REGEN_COUNT>(call.reg(a1) + 0x20) = call.reg(v1);
     goto adjustForMode;
 levelDefault:
     call.leave(v1, 0x250000);
     call.leave(v0, 0x250000);
     call.leave(v0, call.reg(v0) - 0x3818);
+    // type: v0 GameData 0x17ae8
     // MAX_REGEN_COUNT;
     call.leave(v1, call.reg(v1) - 0x3860);
+    // type: v1 GameData 0x17aa0
     // MIN_REGEN_COUNT;
     call.leave(a1, 0x3c);
     call.leave(a0, 0x78);
     call.leave(a3, 0x10);
 level19Fill1:
-    call.write<uint32_t>(call.reg(v1), call.reg(a1));
+    element<&GameData::MIN_REGEN_COUNT>(call.reg(v1)) = call.reg(a1);
     call.leave(a3, call.reg(a3) - 0x1);
-    call.write<uint32_t>(call.reg(v0), call.reg(a0));
+    element<&GameData::MAX_REGEN_COUNT>(call.reg(v0)) = call.reg(a0);
     call.leave(v1, call.reg(v1) + 4);
     call.leave(v0, call.reg(v0) + 4);
     if (static_cast<int64_t>(call.reg64(a3)) >= 0)
@@ -2757,7 +2937,7 @@ adjustForModeHigh:
     call.leave(a0, 4);
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(v0, call.reg(t2) + call.reg(v0));
-    call.leave(v1, as<TheGame>(call.reg(v0) - 0x1a8000)->gameMode);
+    call.leave(v1, fieldAt<&TheGame::gameMode>(call.reg(v0) + 0x6650));
     {
         const bool c = call.reg64(v1) != call.reg64(a0);
         call.leave(v1, 0x250000);
@@ -2766,14 +2946,16 @@ adjustForModeHigh:
     }
     call.leave(v0, 0x250000);
     call.leave(a2, call.reg(v0) - 0x3818);
+    // type: a2 GameData 0x17ae8
     // MAX_REGEN_COUNT;
     call.leave(a1, call.reg(v1) - 0x3860);
+    // type: a1 GameData 0x17aa0
     call.leave(t1, 0x4b);
     call.leave(a0, 0x64);
     call.leave(t0, 0);
     call.leave(a3, 0x10);
 mode4Scale:
-    call.leave(v0, call.read<uint32_t>(call.reg(a1)));
+    call.leave(v0, element<&GameData::MIN_REGEN_COUNT>(call.reg(a1)));
     if (call.reg64(a0) == call.reg64(t0))
     {
         ctx->pc = 0x155208;
@@ -2781,14 +2963,14 @@ mode4Scale:
         goto minScaled;
     }
 minScaled:
-    call.leave(v1, call.read<uint32_t>(call.reg(a2)));
+    call.leave(v1, element<&GameData::MAX_REGEN_COUNT>(call.reg(a2)));
     call.leave(a3, call.reg(a3) - 0x1);
     call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(v0), call.reg(t1)));
     call.leave64(v1, bozo::mult(ctx->hi1, ctx->lo1, call.reg(v1), call.reg(t1)));
     bozo::div(ctx->hi, ctx->lo, call.reg(v0), call.reg(a0));
     bozo::div(ctx->hi1, ctx->lo1, call.reg(v1), call.reg(a0));
     call.leave64(v0, ctx->lo);
-    call.write<uint32_t>(call.reg(a1), call.reg(v0));
+    element<&GameData::MIN_REGEN_COUNT>(call.reg(a1)) = call.reg(v0);
     call.leave64(v1, ctx->lo1);
     if (call.reg64(a0) == call.reg64(t0))
     {
@@ -2798,7 +2980,7 @@ minScaled:
     }
 maxScaled:
     call.leave(a1, call.reg(a1) + 4);
-    call.write<uint32_t>(call.reg(a2), call.reg(v1));
+    element<&GameData::MAX_REGEN_COUNT>(call.reg(a2)) = call.reg(v1);
     call.leave(a2, call.reg(a2) + 4);
     if (static_cast<int64_t>(call.reg64(a3)) >= 0)
     {
@@ -2813,6 +2995,7 @@ applyMultiplier:
     call.leave(v1, 0x500000);
     call.leave(v0, 0x500000);
     call.leave(a2, call.reg(a0) - 0x3818);
+    // type: a2 GameData 0x17ae8
     // MAX_REGEN_COUNT;
     sdata->regenMultiplier = f[0];
     f[2] = f[0];
@@ -2823,22 +3006,23 @@ applyMultiplier:
     call.move(t0, s7);
     call.move(a0, s6);
     call.leave(a1, call.reg(a1) - 0x3860);
+    // type: a1 GameData 0x17aa0
     // MIN_REGEN_COUNT;
     call.leave(t2, 0x3c);
     call.leave(a3, 0x10);
 tweakCopy:
-    call.leave(v0, call.read<uint32_t>(call.reg(a1)));
+    call.leave(v0, element<&GameData::MIN_REGEN_COUNT>(call.reg(a1)));
     call.leave(a3, call.reg(a3) - 0x1);
     call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(v0), call.reg(t2)));
-    call.write<uint32_t>(call.reg(a0), call.reg(v0));
+    element<&Pickups::regenMin>(call.reg(a0)) = call.reg(v0);
     call.leave(a0, call.reg(a0) + 4);
-    call.leave(v0, call.read<uint32_t>(call.reg(a2)));
+    call.leave(v0, element<&GameData::MAX_REGEN_COUNT>(call.reg(a2)));
     call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(v0), call.reg(t2)));
-    call.write<uint32_t>(call.reg(t0), call.reg(v0));
+    element<&Pickups::regenMax>(call.reg(t0)) = call.reg(v0);
     call.leave(t0, call.reg(t0) + 4);
-    f[0] = call.read<uint32_t>(call.reg(a1));
+    f[0] = element<&GameData::MIN_REGEN_COUNT>(call.reg(a1));
     f[0] = bozo::ps2f::fromInt(f[0]);
-    f[1] = call.read<uint32_t>(call.reg(a2));
+    f[1] = element<&GameData::MAX_REGEN_COUNT>(call.reg(a2));
     f[1] = bozo::ps2f::fromInt(f[1]);
     call.leave(a1, call.reg(a1) + 4);
     call.leave(a2, call.reg(a2) + 4);
@@ -2905,8 +3089,8 @@ TMB_ROUTINE(0x1553e0, "CreatePickup__7PickupsiP8_fvector", calls, none)
     call.move(s3, a1);
     call.move(s2, a2);
     call.move(s1, a0);
-    call.leave64(a1, as<GameConst>(call.reg(v0) + 0x4780)->pickupAnglesXY);
-    call.leave64(a3, as<GameConst>(call.reg(v1) - 0x2ec0)->pickupAnglesZW);
+    call.leave64(a1, fieldAt<&GameConst::pickupAnglesXY>(call.reg(v0) + 0x7640));
+    call.leave64(a3, fieldAt<&GameConst::pickupAnglesZW>(call.reg(v1) + 0x8));
     call.leave(v0, call.reg64(s3) < 0x11ull);
     as<PickupsCreatePickupFrame>(call.sp())->anglesXY = call.reg64(a1);
     as<PickupsCreatePickupFrame>(call.sp())->anglesZW = call.reg64(a3);
@@ -2924,7 +3108,7 @@ TMB_ROUTINE(0x1553e0, "CreatePickup__7PickupsiP8_fvector", calls, none)
     call.leave64(v1, call.reg64(v1) | 0x8000ull);
     call.leave(v0, call.reg(v0) + call.reg(v1));
     call.leave(a0, 1);
-    call.leave(v1, as<TheGame>(call.reg(v0) - 0x1a8000)->gameMode);
+    call.leave(v1, fieldAt<&TheGame::gameMode>(call.reg(v0) + 0x6650));
     call.leave(a2, 0);
     if (call.reg64(v1) == call.reg64(a0))
         goto unlockMode;
@@ -2950,7 +3134,7 @@ checkUnlock:
     call.leave(a1, call.reg(a1) + call.reg(v0));
     call.leave(v1, call.reg(v1) << 2);
     call.leave(a1, call.reg(a1) + call.reg(v1));
-    call.leave(v0, as<ShellInfo>(call.reg(a1) - 0x1a1f0)->levelLocked[9]);
+    call.leave(v0, element<&ShellInfo::levelLocked>(call.reg(a1)));
     call.leave64(v0, call.reg64(v0) ^ 0x1ull);
     if (call.reg64(a2) == 0)
         goto refuse;
@@ -2961,7 +3145,7 @@ checkUnlock:
             goto done;
     }
 place:
-    call.leave(v1, as<TheGame>(call.reg(s1) - 0x19be40)->pickupCount);
+    call.leave(v1, fieldAt<&TheGame::pickupCount>(call.reg(s1) + 0x2158));
     call.leave(v0, static_cast<int64_t>(call.reg64(v1)) < 105);
     {
         const bool c = call.reg64(v0) == 0;
@@ -2974,16 +3158,17 @@ place:
     call.leave(v0, call.reg(v0) + 0x44);
     call.leave(s0, call.reg(s1) + call.reg(v0));
     as<HierCsPool>(call.reg(s0) - 0xc)->positionX = call.reg(s3);
-    call.leave(a1, as<TheGame>(call.reg(s1) - 0x19be40)->pickupCount);
+    call.leave(a1, fieldAt<&TheGame::pickupCount>(call.reg(s1) + 0x2158));
     if (call.callGuest(8, kAddPickupsByTypeEntry, kAdded)) return;
 added:
     f[0] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s2))->x);
     call.leave(v0, element<&Pickups::kindEpNode>(call.reg(s0) + 0x8));
+    // type: v0 HierCsPool
     as<HierCsPool>(call.reg(v0) - 0x8)->positionZ = f[0];
     f[1] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s2))->y);
-    call.write<uint32_t>(call.reg(v0) + 0x14, f[1]);
+    as<HierCsPool>(call.reg(v0))->positionY = f[1];
     f[0] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s2))->z);
-    call.write<uint32_t>(call.reg(v0) + 0x18, f[0]);
+    as<HierCsPool>(call.reg(v0))->positionZ = f[0];
     if (call.callGuest(8, kRand, kRandomised)) return;
 randomised:
     call.leave64(v0, call.reg64(v0) & 0x1ffull);
@@ -3011,8 +3196,9 @@ rotated:
             goto setNode;
     }
     call.leave(v1, element<&Pickups::kindEpNode>(call.reg(s0) + 0x8));
+    // type: v1 HierCsPool
     call.leave(v0, 1);
-    call.write<uint8_t>(call.reg(v1) + 0xc, call.reg(v0));
+    as<HierCsPool>(call.reg(v1))->drawMe = call.reg(v0);
     call.leave(v0, call.reg(s3) << 2);
 setNode:
     call.leave(a0, element<&Pickups::kindEpNode>(call.reg(s0) + 0x8));
@@ -3023,9 +3209,9 @@ nodeSet:
     call.leave(a0, element<&Pickups::kindEpNode>(call.reg(s0) + 0x8));
     if (call.callGuest(8, kHdReparentCsGrid, kReparented)) return;
 reparented:
-    call.leave(v0, as<TheGame>(call.reg(s1) - 0x19be40)->pickupCount);
+    call.leave(v0, fieldAt<&TheGame::pickupCount>(call.reg(s1) + 0x2158));
     call.leave(v1, call.reg(v0) + 1);
-    as<TheGame>(call.reg(s1) - 0x19be40)->pickupCount = call.reg(v1);
+    fieldAt<&TheGame::pickupCount>(call.reg(s1) + 0x2158) = call.reg(v1);
     goto done;
 refuse:
     call.leave(v0, 0xffffffff);
@@ -3162,6 +3348,7 @@ TMB_ROUTINE(0x155ad8, "LoadRegenTimes__7Pickups", calls, none)
     f[0] = sdata->oldRegenMultiplier;
     bozo::fcompare(ctx, bozo::ps2f::eq(f[3], f[0]));
     call.move(a3, a0);
+    // type: a3 Pickups
     if (!bozo::fcond(ctx))
         goto rescale;
     call.leave(v1, 0x500000);
@@ -3180,13 +3367,13 @@ unchanged:
     call.leave(a3, call.reg(a3) - 0x1);
     call.leave(v1, call.reg(v1) + 4);
     call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(v0), call.reg(t1)));
-    call.write<uint32_t>(call.reg(a2), call.reg(v0));
+    element<&Pickups::regenMin>(call.reg(a2)) = call.reg(v0);
     call.leave(a2, call.reg(a2) + 4);
     call.leave(v0, call.read<uint32_t>(call.reg(t0)));
     call.leave(t0, call.reg(t0) + 4);
     call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(v0), call.reg(t1)));
-    call.write<uint32_t>(call.reg(a0), call.reg(v0));
-    call.write<uint32_t>(call.reg(a1), 0);
+    element<&Pickups::regenMax>(call.reg(a0)) = call.reg(v0);
+    element<&Pickups::regenNext>(call.reg(a1)) = 0;
     call.leave(a0, call.reg(a0) + 4);
     call.leave(a1, call.reg(a1) + 4);
     if (static_cast<int64_t>(call.reg64(a3)) >= 0)
@@ -3196,6 +3383,7 @@ unchanged:
     }
     return;
 rescale:
+    // type: a3 Pickups
     call.leave(at, 0x42700000); // 60.0f
     f[0] = call.reg(at);
     call.leave(v0, 0x500000);
@@ -3204,6 +3392,7 @@ rescale:
     // tweakMaxRegenCount;
     f[0] = bozo::fmul(ctx, f[3], f[0]);
     call.leave(t1, call.reg(a0) - 0x3818);
+    // type: t1 GameData 0x17ae8
     // MAX_REGEN_COUNT;
     call.leave(a1, 0x250000);
     call.leave(v1, 0x500000);
@@ -3215,22 +3404,23 @@ rescale:
     call.leave(v1, call.reg(v1) - 0x1f60);
     // tweakMinRegenCount;
     call.leave(a1, call.reg(a1) - 0x3860);
+    // type: a1 GameData 0x17aa0
     // MIN_REGEN_COUNT;
     f[2] = f[3];
     call.leave(a3, 0x10);
 scaled:
-    call.leave(v0, call.read<uint32_t>(call.reg(a1)));
+    call.leave(v0, element<&GameData::MIN_REGEN_COUNT>(call.reg(a1)));
     call.leave(a3, call.reg(a3) - 0x1);
     call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(v0), call.reg(t2)));
-    call.write<uint32_t>(call.reg(t0), call.reg(v0));
+    element<&Pickups::regenMin>(call.reg(t0)) = call.reg(v0);
     call.leave(t0, call.reg(t0) + 4);
-    call.leave(v0, call.read<uint32_t>(call.reg(t1)));
+    call.leave(v0, element<&GameData::MAX_REGEN_COUNT>(call.reg(t1)));
     call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(v0), call.reg(t2)));
-    call.write<uint32_t>(call.reg(a0), call.reg(v0));
+    element<&Pickups::regenMax>(call.reg(a0)) = call.reg(v0);
     call.leave(a0, call.reg(a0) + 4);
-    f[0] = call.read<uint32_t>(call.reg(a1));
+    f[0] = element<&GameData::MIN_REGEN_COUNT>(call.reg(a1));
     f[0] = bozo::ps2f::fromInt(f[0]);
-    f[1] = call.read<uint32_t>(call.reg(t1));
+    f[1] = element<&GameData::MAX_REGEN_COUNT>(call.reg(t1));
     f[1] = bozo::ps2f::fromInt(f[1]);
     call.leave(a1, call.reg(a1) + 4);
     call.leave(t1, call.reg(t1) + 4);
@@ -3241,7 +3431,7 @@ scaled:
     f[0] = bozo::ps2f::toInt(f[1]);
     call.write<uint32_t>(call.reg(t3), f[0]);
     call.leave(v1, call.reg(v1) + 4);
-    call.write<uint32_t>(call.reg(a2), 0);
+    element<&Pickups::regenNext>(call.reg(a2)) = 0;
     call.leave(t3, call.reg(t3) + 4);
     call.leave(a2, call.reg(a2) + 4);
     if (static_cast<int64_t>(call.reg64(a3)) >= 0)
@@ -3565,7 +3755,7 @@ pickSpecial:
     call.leave(v0, 0x1b0000);
     call.leave(a0, 0x14);
     call.leave(v0, call.reg(a1) + call.reg(v0));
-    call.leave(v1, as<TheGame>(call.reg(v0) - 0x1b0000)->level);
+    call.leave(v1, fieldAt<&TheGame::level>(call.reg(v0) + 0x3db0));
     {
         const bool c = call.reg64(v1) != call.reg64(a0);
         call.leave(a0, 0);
@@ -3577,7 +3767,7 @@ pickSpecial:
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(v0, call.reg(a1) + call.reg(v0));
     // type: v0 TheGame 0x1a8000
-    call.leave(a0, as<TheGame>(call.reg(v0) - 0x1a8000)->gameMode);
+    call.leave(a0, fieldAt<&TheGame::gameMode>(call.reg(v0) + 0x6650));
     call.leave(v0, 4);
     if (call.reg64(a0) == call.reg64(v1))
         goto specialMode;
@@ -3698,7 +3888,7 @@ repair:
     f[12] = bozo::fmul(ctx, f[12], f[0]);
     if (call.callGuest(8, kVehicleRestoreHealth, kHealthRestored)) return;
 healthRestored:
-    as<TheGame>(call.reg(s0) - 0x19be40)->pickupRegenTimer[8] = 0;
+    element<&TheGame::pickupRegenTimer>(call.reg(s0) + 0x217c) = 0;
     goto taken;
 kindUnlock10:
     call.leave(v1, sdata->game);
@@ -3707,7 +3897,7 @@ kindUnlock10:
     call.leave(a1, 1);
     call.leave(v1, call.reg(v1) + call.reg(v0));
     // type: v1 TheGame 0x1a8000
-    call.leave(v1, as<TheGame>(call.reg(v1) - 0x1a8000)->gameMode);
+    call.leave(v1, fieldAt<&TheGame::gameMode>(call.reg(v1) + 0x6650));
     call.leave(v0, 4);
     if (call.reg64(v1) == call.reg64(a1))
         goto unlock10;
@@ -3727,8 +3917,8 @@ unlock10:
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(v1, call.reg(v1) + call.reg(v0));
     // type: v1 ShellInfo 0x18000
-    as<ShellInfo>(call.reg(v1) - 0x18000)->unlockPending = call.reg(a0);
-    as<ShellInfo>(call.reg(v1) - 0x18000)->levelLocked[20] = 0;
+    fieldAt<&ShellInfo::unlockPending>(call.reg(v1) + 0x2188) = call.reg(a0);
+    element<&ShellInfo::levelLocked>(call.reg(v1) + 0x221c) = 0;
     goto taken;
 kindUnlock11:
     call.leave(v1, sdata->game);
@@ -3737,7 +3927,7 @@ kindUnlock11:
     call.leave(a1, 1);
     call.leave(v1, call.reg(v1) + call.reg(v0));
     // type: v1 TheGame 0x1a8000
-    call.leave(v1, as<TheGame>(call.reg(v1) - 0x1a8000)->gameMode);
+    call.leave(v1, fieldAt<&TheGame::gameMode>(call.reg(v1) + 0x6650));
     call.leave(v0, 4);
     if (call.reg64(v1) == call.reg64(a1))
         goto unlock11;
@@ -3757,9 +3947,9 @@ unlock11:
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(v1, call.reg(v1) + call.reg(v0));
     // type: v1 ShellInfo 0x18000
-    as<ShellInfo>(call.reg(v1) - 0x18000)->unlockPending = call.reg(a0);
-    as<ShellInfo>(call.reg(v1) - 0x18000)->levelLocked[4] = 0;
-    as<ShellInfo>(call.reg(v1) - 0x18000)->levelLocked[13] = 0;
+    fieldAt<&ShellInfo::unlockPending>(call.reg(v1) + 0x2188) = call.reg(a0);
+    element<&ShellInfo::levelLocked>(call.reg(v1) + 0x21dc) = 0;
+    element<&ShellInfo::levelLocked>(call.reg(v1) + 0x2200) = 0;
     goto taken;
 kindUnlock12:
     call.leave(v1, sdata->game);
@@ -3768,7 +3958,7 @@ kindUnlock12:
     call.leave(a1, 1);
     call.leave(v1, call.reg(v1) + call.reg(v0));
     // type: v1 TheGame 0x1a8000
-    call.leave(v1, as<TheGame>(call.reg(v1) - 0x1a8000)->gameMode);
+    call.leave(v1, fieldAt<&TheGame::gameMode>(call.reg(v1) + 0x6650));
     call.leave(v0, 4);
     if (call.reg64(v1) == call.reg64(a1))
         goto unlock12;
@@ -3788,8 +3978,8 @@ unlock12:
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(v1, call.reg(v1) + call.reg(v0));
     // type: v1 ShellInfo 0x18000
-    as<ShellInfo>(call.reg(v1) - 0x18000)->unlockPending = call.reg(a0);
-    as<ShellInfo>(call.reg(v1) - 0x18000)->levelLocked[11] = 0;
+    fieldAt<&ShellInfo::unlockPending>(call.reg(v1) + 0x2188) = call.reg(a0);
+    element<&ShellInfo::levelLocked>(call.reg(v1) + 0x21f8) = 0;
     goto taken;
 kindUnlock13:
     call.leave(v1, sdata->game);
@@ -3798,7 +3988,7 @@ kindUnlock13:
     call.leave(a1, 1);
     call.leave(v1, call.reg(v1) + call.reg(v0));
     // type: v1 TheGame 0x1a8000
-    call.leave(v1, as<TheGame>(call.reg(v1) - 0x1a8000)->gameMode);
+    call.leave(v1, fieldAt<&TheGame::gameMode>(call.reg(v1) + 0x6650));
     call.leave(v0, 4);
     if (call.reg64(v1) == call.reg64(a1))
         goto unlock13;
@@ -3818,8 +4008,8 @@ unlock13:
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(v1, call.reg(v1) + call.reg(v0));
     // type: v1 ShellInfo 0x18000
-    as<ShellInfo>(call.reg(v1) - 0x18000)->unlockPending = call.reg(a0);
-    as<ShellInfo>(call.reg(v1) - 0x18000)->levelLocked[7] = 0;
+    fieldAt<&ShellInfo::unlockPending>(call.reg(v1) + 0x2188) = call.reg(a0);
+    element<&ShellInfo::levelLocked>(call.reg(v1) + 0x21e8) = 0;
     goto taken;
 kindUnlock14:
     call.leave(v1, sdata->game);
@@ -3828,7 +4018,7 @@ kindUnlock14:
     call.leave(a1, 1);
     call.leave(v1, call.reg(v1) + call.reg(v0));
     // type: v1 TheGame 0x1a8000
-    call.leave(v1, as<TheGame>(call.reg(v1) - 0x1a8000)->gameMode);
+    call.leave(v1, fieldAt<&TheGame::gameMode>(call.reg(v1) + 0x6650));
     call.leave(v0, 4);
     if (call.reg64(v1) == call.reg64(a1))
         goto unlock14;
@@ -3848,8 +4038,8 @@ unlock14:
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(v1, call.reg(v1) + call.reg(v0));
     // type: v1 ShellInfo 0x18000
-    as<ShellInfo>(call.reg(v1) - 0x18000)->unlockPending = call.reg(a0);
-    as<ShellInfo>(call.reg(v1) - 0x18000)->levelLocked[9] = 0;
+    fieldAt<&ShellInfo::unlockPending>(call.reg(v1) + 0x2188) = call.reg(a0);
+    element<&ShellInfo::levelLocked>(call.reg(v1) + 0x21f0) = 0;
     goto taken;
 kindUnlock15:
     call.leave(v1, sdata->game);
@@ -3858,7 +4048,7 @@ kindUnlock15:
     call.leave(a1, 1);
     call.leave(v1, call.reg(v1) + call.reg(v0));
     // type: v1 TheGame 0x1a8000
-    call.leave(v1, as<TheGame>(call.reg(v1) - 0x1a8000)->gameMode);
+    call.leave(v1, fieldAt<&TheGame::gameMode>(call.reg(v1) + 0x6650));
     call.leave(v0, 4);
     if (call.reg64(v1) == call.reg64(a1))
         goto unlock15;
@@ -3878,8 +4068,8 @@ unlock15:
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(v1, call.reg(v1) + call.reg(v0));
     // type: v1 ShellInfo 0x18000
-    as<ShellInfo>(call.reg(v1) - 0x18000)->unlockPending = call.reg(a0);
-    as<ShellInfo>(call.reg(v1) - 0x18000)->levelLocked[3] = 0;
+    fieldAt<&ShellInfo::unlockPending>(call.reg(v1) + 0x2188) = call.reg(a0);
+    element<&ShellInfo::levelLocked>(call.reg(v1) + 0x21d8) = 0;
     goto taken;
 kindUnlock16:
     call.leave(v1, sdata->game);
@@ -3888,7 +4078,7 @@ kindUnlock16:
     call.leave(a1, 1);
     call.leave(v1, call.reg(v1) + call.reg(v0));
     // type: v1 TheGame 0x1a8000
-    call.leave(v1, as<TheGame>(call.reg(v1) - 0x1a8000)->gameMode);
+    call.leave(v1, fieldAt<&TheGame::gameMode>(call.reg(v1) + 0x6650));
     call.leave(v0, 4);
     if (call.reg64(v1) == call.reg64(a1))
         goto unlock16;
@@ -3908,8 +4098,8 @@ unlock16:
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(v1, call.reg(v1) + call.reg(v0));
     // type: v1 ShellInfo 0x18000
-    as<ShellInfo>(call.reg(v1) - 0x18000)->unlockPending = call.reg(a0);
-    as<ShellInfo>(call.reg(v1) - 0x18000)->levelLocked[14] = 0;
+    fieldAt<&ShellInfo::unlockPending>(call.reg(v1) + 0x2188) = call.reg(a0);
+    element<&ShellInfo::levelLocked>(call.reg(v1) + 0x2204) = 0;
 taken:
     call.leave(v1, as<PickupsTakeHitFrame>(call.sp())->taken);
 sound:
@@ -3978,7 +4168,7 @@ TMB_ROUTINE(0x1562c0, "GetClosestPickup__7PickupsP8_fvectori", calls, none)
     as<PickupsGetClosestPickupFrame>(call.sp())->savedS0 = call.reg64(s0);
     if (static_cast<int64_t>(call.reg64(a2)) >= 0)
         goto byKind;
-    call.leave(v1, as<TheGame>(call.reg(s2) - 0x19be40)->pickupCount);
+    call.leave(v1, fieldAt<&TheGame::pickupCount>(call.reg(s2) + 0x2158));
     call.leave(s1, call.reg(s2) + 0x44);
     call.leave(s0, 0);
     if (static_cast<int64_t>(call.reg64(v1)) <= 0)
@@ -3994,7 +4184,7 @@ slot:
     if (call.callGuest(8, kMathfDist3Squared, kSlotMeasured)) return;
 slotMeasured:
     bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[20]));
-    call.leave(v1, as<TheGame>(call.reg(s2) - 0x19be40)->pickupCount);
+    call.leave(v1, fieldAt<&TheGame::pickupCount>(call.reg(s2) + 0x2158));
     if (!bozo::fcond(ctx))
         goto nextSlot;
     f[20] = f[0];

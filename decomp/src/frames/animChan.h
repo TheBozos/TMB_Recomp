@@ -256,6 +256,22 @@ namespace tmb::decomp::frames
         uint32_t savedF21;                       // +0x88
         uint8_t pad9[0x4];
     };
+    // animationAddToActiveTree__FR11_animHandle
+    struct AnimationAddToActiveTreeFrame
+    {
+        uint32_t pauseHandleInstance;            // +0x0 the temporary _animHandle's charInstance (the node)
+        uint32_t pauseHandleAnimation;           // +0x4 the temporary handle's animation (the old 0x21 record)
+        uint16_t pauseHandleIndex;               // +0x8 the temporary handle's index (the short at +0x10 of the record's +4)
+        uint8_t pad0[0x36];
+    };
+    // animationUpdateActiveTree__FP9_hierheadP17_animCharInstance
+    struct AnimationUpdateActiveTreeFrame
+    {
+        uint32_t handleInstance;                 // +0x0 the unused _animHandle left on the stack: charInstance (the instance)
+        uint32_t handleAnimation;                // +0x4 the handle's animation (the node)
+        uint16_t handleIndex;                    // +0x8 the handle's index (the short at +0x10 of the node's +4)
+        uint8_t pad0[0x36];
+    };
 #pragma pack(pop)
     static_assert(sizeof(AnimationGetCurrentPercentFrame) == 0x30);
     static_assert(offsetof(AnimationGetCurrentPercentFrame, savedF20) == 0x20);
@@ -369,4 +385,12 @@ namespace tmb::decomp::frames
     static_assert(offsetof(AnimationProcessActiveTreeFrame, savedRa) == 0x70);
     static_assert(offsetof(AnimationProcessActiveTreeFrame, savedF20) == 0x80);
     static_assert(offsetof(AnimationProcessActiveTreeFrame, savedF21) == 0x88);
+    static_assert(sizeof(AnimationAddToActiveTreeFrame) == 0x40);
+    static_assert(offsetof(AnimationAddToActiveTreeFrame, pauseHandleInstance) == 0x0);
+    static_assert(offsetof(AnimationAddToActiveTreeFrame, pauseHandleAnimation) == 0x4);
+    static_assert(offsetof(AnimationAddToActiveTreeFrame, pauseHandleIndex) == 0x8);
+    static_assert(sizeof(AnimationUpdateActiveTreeFrame) == 0x40);
+    static_assert(offsetof(AnimationUpdateActiveTreeFrame, handleInstance) == 0x0);
+    static_assert(offsetof(AnimationUpdateActiveTreeFrame, handleAnimation) == 0x4);
+    static_assert(offsetof(AnimationUpdateActiveTreeFrame, handleIndex) == 0x8);
 }

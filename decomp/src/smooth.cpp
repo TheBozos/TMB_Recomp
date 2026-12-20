@@ -54,13 +54,13 @@ namespace
 // smoothInit(P10_smoothDatPfffffT1b)
 TMB_ROUTINE(0x1ee1a8, "smoothInit__FP10_smoothDatPfffffT1b", leaf, none)
 {
-    call.write<int32_t>(call.arg(0) + 0x20u, static_cast<int32_t>(call.arg(3)));
-    call.write<int32_t>(call.arg(0), static_cast<int32_t>(call.arg(1)));
-    call.write<float>(call.arg(0) + 0x4u, call.farg(0));
-    call.write<float>(call.arg(0) + 0xcu, call.farg(1));
-    call.write<float>(call.arg(0) + 0x10u, call.farg(2));
-    call.write<float>(call.arg(0) + 0x14u, call.farg(3));
-    call.write<int32_t>(call.arg(0) + 0x1cu, static_cast<int32_t>(call.arg(2)));
+    as<SmoothDat>(call.arg(0))->isAngle = std::bit_cast<uint32_t>(static_cast<int32_t>(static_cast<int32_t>(call.arg(3))));
+    as<SmoothDat>(call.arg(0))->value = std::bit_cast<uint32_t>(static_cast<int32_t>(static_cast<int32_t>(call.arg(1))));
+    as<SmoothDat>(call.arg(0))->target = std::bit_cast<uint32_t>(static_cast<float>(call.farg(0)));
+    as<SmoothDat>(call.arg(0))->accel = std::bit_cast<uint32_t>(static_cast<float>(call.farg(1)));
+    as<SmoothDat>(call.arg(0))->decel = std::bit_cast<uint32_t>(static_cast<float>(call.farg(2)));
+    as<SmoothDat>(call.arg(0))->maxSpeed = std::bit_cast<uint32_t>(static_cast<float>(call.farg(3)));
+    as<SmoothDat>(call.arg(0))->speed = std::bit_cast<uint32_t>(static_cast<int32_t>(static_cast<int32_t>(call.arg(2))));
 }
 
 // float smoothEasyIn(float x, float target, float rate, float minStep): one step toward the target, rate times the
@@ -155,19 +155,19 @@ TMB_ROUTINE(0x1ee258, "smoothEasyInAngle__Fffff", calls, f0)
         f[23] = f[15]; // most
         if (bozo::fcond(ctx))
         {
-            call.write<uint32_t>(call.sp() + 4, f[20]);
+            as<SmoothEasyInAngleFrame>(call.sp())->result = f[20];
             break;
         }
         f[0] = bozo::fsub(ctx, f[20], f[21]);
         call.leave(a0, call.sp());
-        call.write<uint32_t>(call.sp(), f[0]);
+        as<SmoothEasyInAngleFrame>(call.sp())->way = f[0];
         if (call.callGuest(8, kBoundFAngle, kWay))
             return;
         [[fallthrough]];
     case kWay:
     {
         const uint32_t sp = call.sp();
-        f[2] = call.read<uint32_t>(sp); // the way round
+        f[2] = as<SmoothEasyInAngleFrame>(sp)->way; // the way round
         f[14] = bozo::fmul(ctx, f[2], f[22]);
         f[0] = f[14] & 0x7fffffffu;
         if (lt(f[0], f[23]))
@@ -194,10 +194,10 @@ TMB_ROUTINE(0x1ee258, "smoothEasyInAngle__Fffff", calls, f0)
         if (wrapped)
             f[20] = bozo::fadd(ctx, f[21], f[2]);
         f[0] = bozo::fadd(ctx, f[21], f[14]);
-        call.write<uint32_t>(sp + 4, f[0]);
+        as<SmoothEasyInAngleFrame>(sp)->result = f[0];
         const bool past = lt(f[21], f[20]) ? lt(f[20], f[0]) : lt(f[0], f[20]);
         if (past)
-            call.write<uint32_t>(sp + 4, f[20]);
+            as<SmoothEasyInAngleFrame>(sp)->result = f[20];
         call.leave(a0, sp | 4);
         if (call.callGuest(8, kBoundFAngle, kBounded))
             return;
@@ -206,7 +206,7 @@ TMB_ROUTINE(0x1ee258, "smoothEasyInAngle__Fffff", calls, f0)
     default:
         break;
     }
-    f[0] = call.read<uint32_t>(call.sp() + 4);
+    f[0] = as<SmoothEasyInAngleFrame>(call.sp())->result;
     for (const auto &k : kFloats)
         f[k.reg] = call.read<uint32_t>(call.sp() + k.offset);
     call.close64(kFrame, {{ra, 0x10}});
@@ -234,12 +234,12 @@ namespace
         {
             call.open64(0x40, {{ra, 0}});
             const uint32_t sp = call.sp();
-            call.write<uint32_t>(sp + 0x38, f[25]);
-            call.write<uint32_t>(sp + 0x30, f[24]);
-            call.write<uint32_t>(sp + 0x20, f[22]);
-            call.write<uint32_t>(sp + 0x18, f[21]);
-            call.write<uint32_t>(sp + 0x28, f[23]);
-            call.write<uint32_t>(sp + 0x10, f[20]);
+            as<Drak_smoothEasyInTCFrame>(sp)->savedF25 = f[25];
+            as<Drak_smoothEasyInTCFrame>(sp)->savedF24 = f[24];
+            as<Drak_smoothEasyInTCFrame>(sp)->savedF22 = f[22];
+            as<Drak_smoothEasyInTCFrame>(sp)->savedF21 = f[21];
+            as<Drak_smoothEasyInTCFrame>(sp)->savedF23 = f[23];
+            as<Drak_smoothEasyInTCFrame>(sp)->savedF20 = f[20];
             f[25] = f[13];
             f[24] = f[12];
             f[22] = f[15];
@@ -279,12 +279,12 @@ namespace
                 return;
         }
         const uint32_t sp = call.sp();
-        f[25] = call.read<uint32_t>(sp + 0x38);
-        f[24] = call.read<uint32_t>(sp + 0x30);
-        f[23] = call.read<uint32_t>(sp + 0x28);
-        f[22] = call.read<uint32_t>(sp + 0x20);
-        f[21] = call.read<uint32_t>(sp + 0x18);
-        f[20] = call.read<uint32_t>(sp + 0x10);
+        f[25] = as<Drak_smoothEasyInTCFrame>(sp)->savedF25;
+        f[24] = as<Drak_smoothEasyInTCFrame>(sp)->savedF24;
+        f[23] = as<Drak_smoothEasyInTCFrame>(sp)->savedF23;
+        f[22] = as<Drak_smoothEasyInTCFrame>(sp)->savedF22;
+        f[21] = as<Drak_smoothEasyInTCFrame>(sp)->savedF21;
+        f[20] = as<Drak_smoothEasyInTCFrame>(sp)->savedF20;
         call.close64(0x40, {{ra, 0}});
     }
 }

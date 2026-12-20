@@ -11,11 +11,14 @@ frame InitBossBefore__9FinalBoss FinalBossInitBossBeforeFrame 40
 frame RegenBoss__9FinalBoss FinalBossRegenBossFrame 40
 30 uint32_t savedF20 callee-saved (float)
 
-frame UpdateDeath__9FinalBoss FinalBossUpdateDeathFrame 50
+frame UpdateDeath__9FinalBoss FinalBossUpdateDeathFrame 50 via sp
 0 uint32_t fxPosX the particle point's x (float), body x +-150
 4 uint32_t fxPosY the particle point's y (float), body y +-50
 8 uint32_t fxPosZ the particle point's z (float), body z +8..15
 20 uint64_t savedRa callee-saved
+30 uint32_t savedF20 callee-saved f20 (float)
+38 uint32_t savedF21 callee-saved f21 (float)
+40 uint32_t savedF22 callee-saved f22 (float)
 
 frame UpdateRot__9FinalBossf FinalBossUpdateRotFrame 40
 0 uint32_t turn heading - the body's heading (float), bounded in place by boundFAngle

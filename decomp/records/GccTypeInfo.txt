@@ -1,0 +1,6 @@
+# GccTypeInfo: a gcc 2 run-time type_info node built by the __rtti_* routines (tinfo2_cc: __rtti_ptr, __rtti_attr, __rtti_func, __rtti_ptmf, __rtti_ptmd, __rtti_array fill the caller's storage): the name, the class's vtable, then per kind the type it refers to.
+instances 0 10 0
+0 uint32_t name the type's mangled name (char *; each routine's a1)
+4 uint32_t vtable the type_info class's vtable (a constant per routine: 0x4f6158 pointer, 0x4f6148 attr, 0x4f6128 func, 0x4f6118 ptmf, 0x4f6108 ptmd, 0x4f60f8 array)
+8 uint32_t detail __rtti_ptr: the pointee's type_info (a2); __rtti_attr: the qualifier bits (a3)
+c uint32_t attrType __rtti_attr: the qualified type's type_info (a2)

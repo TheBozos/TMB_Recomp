@@ -20,12 +20,14 @@ namespace tmb::decomp::records
         uint8_t childCount;                      // +0xb hierSetSwitch only accepts n below it
         uint32_t child;                          // +0xc child hierhead* table, indexed by the +8 byte (base is node + 4 * choice)
         uint32_t child1;                         // +0x10 second slot of a type-6 switch; attachAddTurbo reads it as the flame record
+        uint32_t child2;                         // +0x14 third child slot (node + 0xc + 4 * 2); Destructible::TakeHit reads it for a staged (type 6) node with three or more children: the hierhead whose word is checked for id 0x68280000
     };
 #pragma pack(pop)
-    static_assert(sizeof(hierswitch) == 0x14);
+    static_assert(sizeof(hierswitch) == 0x18);
     static_assert(offsetof(hierswitch, word) == 0x0);
     static_assert(offsetof(hierswitch, selected) == 0x8);
     static_assert(offsetof(hierswitch, childCount) == 0xb);
     static_assert(offsetof(hierswitch, child) == 0xc);
     static_assert(offsetof(hierswitch, child1) == 0x10);
+    static_assert(offsetof(hierswitch, child2) == 0x14);
 }

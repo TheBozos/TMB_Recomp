@@ -9,18 +9,20 @@ frame aiUpdateControlPadForTwoStageAttack__7Vehicle VehicleAiUpdateControlPadFor
 frame aiPerformAmbush__7Vehicle VehicleAiPerformAmbushFrame 30
 0 uint32_t heading (float) the model's heading + ai +0x24, bounded (boundFAngle)
 
-frame aiDriveToAttackRange__7Vehicle VehicleAiDriveToAttackRangeFrame 50
+frame aiDriveToAttackRange__7Vehicle VehicleAiDriveToAttackRangeFrame 50 anywhere
 4 uint32_t targetOffsetY (float) the target's +0x1e0 through the matrix (mathfMulVec into sp), y
 10 uint32_t angle (float) the angle to the target (cs heading - ai +0x24), bounded
 40 uint32_t savedF20 (float)
 
-frame aiCheckShadowDetonation__7Vehicle VehicleAiCheckShadowDetonationFrame 30
+frame aiCheckShadowDetonation__7Vehicle VehicleAiCheckShadowDetonationFrame 30 anywhere
 20 uint32_t savedF20 (float)
 
-frame aiToPlayerLOSCheck__7Vehicle VehicleAiToPlayerLOSCheckFrame 60
+frame aiToPlayerLOSCheck__7Vehicle VehicleAiToPlayerLOSCheckFrame 60 via frame anywhere
 50 uint32_t savedF20 (float)
+8 uint32_t losFromZ the LOS test's from point (the car's position copied into sp) z (float): + its height (+0x394) + 5
+18 uint32_t losToZ the LOS test's to point (the target's position copied into sp + 0x10) z (float): + 5
 
-frame aiCheckForGoodRearShot__7Vehicleff VehicleAiCheckForGoodRearShotFrame 60
+frame aiCheckForGoodRearShot__7Vehicleff VehicleAiCheckForGoodRearShotFrame 60 anywhere
 0 uint32_t targetOffsetX (float) the target's +0x1e0 through the matrix (mathfMulVec into sp), x
 50 uint32_t savedF20 (float)
 58 uint32_t savedF21 (float)
@@ -192,3 +194,9 @@ e8 uint32_t savedF21 (float)
 f0 uint32_t savedF22 (float)
 20 uint32_t[4] losTo the LOS test's to point copied (mathfCopyVector), z raised by 5 (losToZ)
 34 uint32_t stoppingDistance aiNeedToSlowDown's float* out: the distance needed to slow down (float)
+
+frame aiIsGoodWeaponChoice__7Vehiclei VehicleAiIsGoodWeaponChoiceFrame 50 via frame
+0 uint32_t minRange aiGetWeapRangeInfo's min out: the weapon's least distance (float)
+4 uint32_t maxRange aiGetWeapRangeInfo's max out: the weapon's greatest distance (float)
+8 uint32_t maxYaw aiGetWeapRangeInfo's yaw out: the widest |ai + 0x24| (float)
+c uint32_t maxPitch aiGetWeapRangeInfo's pitch out: the widest |ai + 0x2c| (float)

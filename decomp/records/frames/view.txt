@@ -67,3 +67,8 @@ f0 uint64_t savedRa
 
 frame viewToggleSplitScreen__Fbb ViewToggleSplitScreenFrame 10
 0 uint64_t savedRa
+
+frame viewSetVUPacketMat__FPA3_fT0T0 ViewSetVUPacketMatFrame 50 anywhere
+
+frame dru_viewSetBackground Dru_viewSetBackgroundFrame 50 anywhere
+40 uint64_t savedRa ra saved by dru_viewSetBackground's open64(0x50) (the helper after this routine), reloaded by its loadRa

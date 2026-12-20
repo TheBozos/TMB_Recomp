@@ -13,14 +13,14 @@ namespace tmb::decomp::records
 #pragma pack(push, 1)
     struct ViewportDef
     {
-        uint8_t pad0[0x4];
+        uint32_t fovBase;                        // +0x0 (float) the first value viewGetFov answers (*a1); its second is viewScreenMats[view] +0x14 over it
         uint16_t width;                          // +0x4 viewport width in pixels (viewGetWH; MotionBlurAA::init/setEnlarge: TEX0 width, sprite corners)
         uint16_t height;                         // +0x6 viewport height in pixels (viewGetWH; MotionBlurAA sprite corners)
         uint16_t bufferWidth;                    // +0x8 frame buffer width (MotionBlurAA::init: TEX0 size w*h and buffer width >> 6)
         uint16_t bufferHeight;                   // +0xa frame buffer height (MotionBlurAA::init: TEX0 size w*h)
         uint16_t offsetX;                        // +0xc the viewport's x offset in the frame buffer (MotionBlurAA texel u: +0xc << 4)
         uint16_t offsetY;                        // +0xe the viewport's y offset in the frame buffer (MotionBlurAA texel v: +0xe << 4)
-        uint8_t pad1[0x8];
+        uint8_t pad0[0x8];
         union
         {
             int32_t centerX;                     // +0x18 screen centre x (ieGsSetHalfOffsetDc; MotionBlurAA xyz x: +0x18 << 4)
@@ -38,10 +38,11 @@ namespace tmb::decomp::records
             };
         };
         float fov;                               // +0x20 field of view (viewTweakSetFov passes it to viewSetFov)
-        uint8_t pad2[0x8c];
+        uint8_t pad1[0x8c];
     };
 #pragma pack(pop)
     static_assert(sizeof(ViewportDef) == 0xb0);
+    static_assert(offsetof(ViewportDef, fovBase) == 0x0);
     static_assert(offsetof(ViewportDef, width) == 0x4);
     static_assert(offsetof(ViewportDef, height) == 0x6);
     static_assert(offsetof(ViewportDef, bufferWidth) == 0x8);

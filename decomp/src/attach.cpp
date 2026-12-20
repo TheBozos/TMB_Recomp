@@ -51,8 +51,8 @@ TMB_ROUTINE(0x108778, "attachAddTire__7VehicleiP9_hierhead", calls, none)
     call.leave(a1, word & 0x3f);
     if ((word & 0x3f) != kRotateOpcode)
     {
-        call.leave(t0, call.read<uint32_t>(self + 0x20a4));
-        call.leave(a3, call.read<uint32_t>(self + 0x20a8));
+        call.leave(t0, as<Vehicle>(self)->carId);
+        call.leave(a3, as<Vehicle>(self)->vehicleKind);
         call.leave(a0, kBadNodeFormat);
         call.leave(a2, kRotateOpcode);
         call.tailGuest(kPrintf);
@@ -78,9 +78,9 @@ TMB_ROUTINE(0x108778, "attachAddTire__7VehicleiP9_hierhead", calls, none)
     const uint64_t tire = call.reg64(a1);
     call.leave(v0, 3);
     if (tire == 2)
-        call.write<uint32_t>(self + 0x1ec0, node);
+        as<Vehicle>(self)->tire2ExtraNode = node;
     else if (tire == 3)
-        call.write<uint32_t>(self + 0x1ec4, node);
+        as<Vehicle>(self)->tire3ExtraNode = node;
 }
 
 // void Vehicle::attachAddFodderParts(int part, _hierhead *node): parts 8 to 0xb keep the node (+0x2028, then for 9

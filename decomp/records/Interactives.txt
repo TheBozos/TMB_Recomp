@@ -1,0 +1,5 @@
+# Interactives: the level's interactive objects (the game's class Interactives, one in the data at shellInteractives 0x426720): per index an object pointer and its type, and the count (Init clears both tables and sets the count 1, Add appends, GetInteractive / DispatchHit look one up)
+instances 0 4014 0
+array 0 uint32_t objects 2048  # per index the object (DbInteractive *: a Vehicle, fodder, helicopter, destructible, ... by its type); Add stores it
+array 2000 uint32_t types 2048  # (int32_t) per index the _interactiveType (1..12: DispatchHit's jump table at 0x4e6f40 picks the TakeHit by it)
+4000 uint32_t count (int32_t) the next free index (Init sets 1: index 0 is none)

@@ -8,12 +8,16 @@
 using tmb::decomp::as;
 using tmb::decomp::records::GameData;
 #include "tmb/decomp/routine.h"
+#include "records/GameConst.h"
 #include "bozo/recomp.h"
 
 #include <cstdint>
 
 namespace sym = tmb::decomp::symbols;
 using tmb::decomp::Call;
+using tmb::decomp::element;
+using tmb::decomp::fieldAt;
+using tmb::decomp::records::GameConst;
 
 namespace
 {
@@ -73,7 +77,7 @@ TMB_ROUTINE(0x213ca0, "atan2f", calls, f0)
         [[fallthrough]];
     case kComputed:
         call.leave(v0, 0x4f0000);
-        call.leave(s0, call.read<uint32_t>(sym::o__fdlib_version));
+        call.leave(s0, fieldAt<&GameConst::fdlib_version>(sym::o__fdlib_version));
         call.leave(v1, 0xffffffffu);
         f[22] = f[0];
         if (version() == kIeee)
@@ -147,7 +151,7 @@ TMB_ROUTINE(0x213ca0, "atan2f", calls, f0)
         [[fallthrough]];
     case kErrnoEdom:
         call.leave(v1, kEdom);
-        as<GameData>(call.reg(v0) - 0x2af2b0)->impure_data[0] = kEdom;
+        element<&GameData::impure_data>(call.reg(v0)) = kEdom;
         call.leave(v0, call.read<uint32_t>(frame() + kErr));
     errSet:
         if (call.reg64(v0) == 0)

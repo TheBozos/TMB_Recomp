@@ -19,6 +19,8 @@ using tmb::decomp::sdata;
 
 namespace sym = tmb::decomp::symbols;
 using tmb::decomp::Call;
+using tmb::decomp::element;
+using tmb::decomp::fieldAt;
 using namespace tmb::decomp::frames;
 using tmb::decomp::records::hierhead;
 using tmb::decomp::records::Vehicle;
@@ -33,9 +35,9 @@ using tmb::decomp::records::FVector;
 TMB_ROUTINE(0x1515d8, "InitLoopTankBefore__8LoopTank", leaf, none)
 {
     const uint32_t self = call.arg(0);
-    call.write<uint32_t>(self + 0x10, 0);
-    call.write<uint32_t>(self + 0x80, 0);
-    call.write<uint32_t>(self + 0x84, 0);
+    as<LoopTank>(self)->waypoint = 0;
+    as<LoopTank>(self)->cs = 0;
+    as<LoopTank>(self)->hier = 0;
 }
 TMB_WAITS(0x1515d8);
 // void LoopTank::InitLoopTankAfter(void): resets the loop tank's rolling ball: +4 (rolling) = 0, +8 (dead) = 0, +0xc
@@ -792,8 +794,8 @@ afterInitTakeHitInfo:
     call.leave(a0, sdata->interactives);
     call.leave(v1, call.reg(s4) + call.reg(v1));
     call.leave(a3, as<LoopTank>(call.reg(s2))->bodyInteractive);
-    as<TheGame>(call.reg(v0) - 0x150560)->hitInfoFrom = call.reg(v1);
-    as<TheGame>(call.reg(v0) - 0x150560)->hitInfoByWeapon = 0;
+    fieldAt<&TheGame::hitInfoFrom>(call.reg(v0)) = call.reg(v1);
+    fieldAt<&TheGame::hitInfoByWeapon>(call.reg(v0) + 0x8) = 0;
     if (call.callGuest(8, kDispatchHit, kAfterDispatchHit)) return;
 afterDispatchHit:
     call.leave(v1, as<LoopTank>(call.reg(s2))->lightStep);
@@ -933,9 +935,9 @@ afterApplyWorldImpulse2:
     call.write<uint32_t>(call.reg(v0) - 0x2da0, f[1]);
     // m_forcedVel;
     f[0] = as<LoopTank>(call.reg(s1) - 0x140)->body[0].velocityY;
-    as<GameData>(call.reg(v1) - 0x8560)->m_forcedVel[1] = f[0];
+    element<&GameData::m_forcedVel>(call.reg(v1) + 0x4) = f[0];
     f[1] = as<LoopTank>(call.reg(s1) - 0x140)->body[0].velocityZ;
-    as<GameData>(call.reg(v1) - 0x8560)->m_forcedVel[2] = f[1];
+    element<&GameData::m_forcedVel>(call.reg(v1) + 0x8) = f[1];
     return finish();
 }
 TMB_RESUMES(0x151e18, 0x151e68u, 0x151e88u, 0x151e98u, 0x151ec8u, 0x151ef0u);
@@ -1215,7 +1217,7 @@ afterIsInteractiveAVehicle2:
     call.leave64(v0, call.reg64(v0) | 0x560ull);
     call.leave(v0, call.reg(a1) + call.reg(v0));
     // type: v0 TheGame 0x150560
-    call.leave(v1, as<TheGame>(call.reg(v0) - 0x150560)->hitInfoByWeapon);
+    call.leave(v1, fieldAt<&TheGame::hitInfoByWeapon>(call.reg(v0) + 0x8));
     call.leave(a0, sdata->interactives);
     if (call.reg64(v1) != 0)
         goto dispatch;

@@ -3,11 +3,15 @@
 // registers (a stop resumes from them). Written by hand from the lifted routine.
 #include "symbols.h"
 #include "tmb/decomp/routine.h"
+#include "records/GameData.h"
 
 #include <cstdint>
 
 namespace sym = tmb::decomp::symbols;
 using tmb::decomp::Call;
+using tmb::decomp::fieldAt;
+using tmb::decomp::as;
+using tmb::decomp::records::GameData;
 
 namespace
 {
@@ -40,7 +44,7 @@ TMB_ROUTINE(0x227b30, "sceSifLoadIopHeap", calls, v0)
     call.open64(0x30, {{ra, 0x20}, {s0, 0x10}});
     call.leave(v0, 0x4e0000);
     call.move(a2, a0);
-    call.leave(v1, call.read<uint32_t>(sym::o_bind));
+    call.leave(v1, fieldAt<&GameData::bind>(sym::o_bind));
     if (at(v1) < 0) // not bound
     {
         call.ret(0);

@@ -87,3 +87,13 @@ frame mathfMatrixFromCsAndPlane__FPA3_fP3_csP8_fvector MathfMatrixFromCsAndPlane
 30 uint64_t savedS2
 40 uint64_t savedS3
 50 uint64_t savedRa
+
+frame mathfTransform3dTo2d__FiP8_fvectorT1 MathfTransform3dTo2dFrame 80 via sp
+0 uint32_t worldX point x plus the view translation (float), the transform's input; in the frame (0x80, kFrame), not the caller's
+4 uint32_t worldY point y plus translation (float)
+8 uint32_t worldZ point z plus translation (float)
+c uint32_t worldW w, 1.0
+10 uint32_t screenX the transformed x (float), before the divide by w
+14 uint32_t screenY the transformed y (float)
+18 uint32_t screenZ the transformed z (float)
+1c uint32_t screenW the transformed w (float): 1/w scales the rest, stored at out +8

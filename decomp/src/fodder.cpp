@@ -3,6 +3,7 @@
 #include "smalldata.h"
 using tmb::decomp::sdata;
 #include "tmb/decomp/routine.h"
+#include "records/HierCsPool.h"
 #include "frames/fodder.h"
 #include "records/Camera.h"
 #include "records/hierswitch.h"
@@ -11,10 +12,13 @@ using tmb::decomp::sdata;
 #include "records/Vehicle.h"
 #include "bozo/recomp.h"
 
+#include <bit>
 #include <cstdint>
 
 namespace sym = tmb::decomp::symbols;
 using tmb::decomp::Call;
+using tmb::decomp::fieldAt;
+using tmb::decomp::records::HierCsPool;
 using namespace tmb::decomp::frames;
 using tmb::decomp::element;
 using tmb::decomp::records::Camera;
@@ -102,9 +106,9 @@ TMB_ROUTINE(0x12b8e8, "fodderGetBlinkerOffState__7Vehicle", leaf, none)
     using namespace drs_fodder;
     const uint32_t vehicle = call.reg(a0);
     uint32_t child = 0;
-    if (call.read<uint32_t>(vehicle + kBraking) != 0)
+    if (as<Vehicle>(vehicle)->braking != 0)
     {
-        const uint32_t state = call.read<uint32_t>(vehicle + kLightState);
+        const uint32_t state = as<Vehicle>(vehicle)->lightState;
         child = 3;
         if (state != 0)
         {
@@ -157,25 +161,26 @@ TMB_ROUTINE(0x12b9e0, "fodderUpdateBrakeLights__7Vehicle", calls, none)
         call.open64(0x20, {{s0, 0}, {ra, 0x10}});
         call.move(s0, a0);
         const uint32_t vehicle = call.reg(s0);
-        const uint32_t timer = call.read<uint32_t>(vehicle + kBrakeTimer);
+        const uint32_t timer = as<Vehicle>(vehicle)->brakeLightTimer;
         call.leave(v1, timer);
         if (timer == 0)
             return close();
-        const uint32_t braking = call.read<uint32_t>(vehicle + kBraking);
+        const uint32_t braking = as<Vehicle>(vehicle)->braking;
         call.leave(v0, braking);
         if (braking != 0)
             return close();
-        const uint32_t left = timer - call.read<uint32_t>(vehicle + kFrameStep);
+        const uint32_t left = timer - as<Vehicle>(vehicle)->frameTime;
         call.leave(v0, left);
-        call.write<uint32_t>(vehicle + kBrakeTimer, left);
+        as<Vehicle>(vehicle)->brakeLightTimer = left;
         if (static_cast<int32_t>(left) > 0)
             return close();
-        const uint32_t right = call.read<uint32_t>(vehicle + kRightSwitch);
+        const uint32_t right = as<Vehicle>(vehicle)->rightSignalSwitch;
+        // type: right hierswitch
         call.leave(a0, right);
-        call.write<uint32_t>(vehicle + kBrakeTimer, 0);
+        as<Vehicle>(vehicle)->brakeLightTimer = 0;
         if (right != 0)
         {
-            const bool low = call.read<uint8_t>(right + 8) < 3;
+            const bool low = as<hierswitch>(right)->selected < 3;
             call.leave(v0, low);
             if (!low)
             {
@@ -192,10 +197,11 @@ TMB_ROUTINE(0x12b9e0, "fodderUpdateBrakeLights__7Vehicle", calls, none)
         return;
     }
     const uint32_t left = call.read<uint32_t>(call.reg(s0) + kLeftSwitch);
+    // type: left hierswitch
     call.leave(a0, left);
     if (left == 0)
         return close();
-    const bool low = call.read<uint8_t>(left + 8) < 3;
+    const bool low = as<hierswitch>(left)->selected < 3;
     call.leave(v0, low);
     if (low)
         return close();
@@ -242,10 +248,11 @@ namespace
             else
             {
                 const uint32_t other = call.read<uint32_t>(vehicle + otherSwitch);
+                // type: other hierswitch
                 call.leave(a0, other);
                 if (other != 0)
                 {
-                    const uint32_t child = call.read<uint8_t>(other + 8);
+                    const uint32_t child = as<hierswitch>(other)->selected;
                     call.leave(v0, child);
                     if (child != 0)
                     {
@@ -264,6 +271,7 @@ namespace
         else
             return;
         const uint32_t vehicle = call.reg(s0);
+        // type: vehicle Vehicle
         if (path == kOff)
         {
             // v0: the off state.
@@ -281,7 +289,7 @@ namespace
         {
             const uint32_t timer = call.read<uint32_t>(vehicle + myTimer);
             call.leave(v1, timer);
-            call.write<uint32_t>(vehicle + kBlinking, 1);
+            as<Vehicle>(vehicle)->blinking = 1;
             if (timer == 0)
             {
                 call.leave(v0, 15);
@@ -344,16 +352,17 @@ TMB_ROUTINE(0x12b938, "fodderBrakeLights__7Vehicleb", calls, none)
         call.open64(0x20, {{s0, 0}, {ra, 0x10}});
         call.move(s0, a0);
         const uint32_t vehicle = call.reg(s0);
-        call.write<uint32_t>(vehicle + kBraking, call.reg(a1));
+        as<Vehicle>(vehicle)->braking = call.reg(a1);
         if (call.reg64(a1) == 0)
             return close();
         call.leave(v0, 30);
-        const uint32_t right = call.read<uint32_t>(vehicle + kRightSwitch);
+        const uint32_t right = as<Vehicle>(vehicle)->rightSignalSwitch;
+        // type: right hierswitch
         call.leave(a0, right);
-        call.write<uint32_t>(vehicle + kBrakeTimer, 30);
+        as<Vehicle>(vehicle)->brakeLightTimer = 30;
         if (right != 0)
         {
-            const uint32_t child = call.read<uint8_t>(right + 8);
+            const uint32_t child = as<hierswitch>(right)->selected;
             call.leave(v0, child);
             if (child == 0)
             {
@@ -370,10 +379,11 @@ TMB_ROUTINE(0x12b938, "fodderBrakeLights__7Vehicleb", calls, none)
         return;
     }
     const uint32_t left = call.read<uint32_t>(call.reg(s0) + kLeftSwitch);
+    // type: left hierswitch
     call.leave(a0, left);
     if (left == 0)
         return close();
-    const uint32_t child = call.read<uint8_t>(left + 8);
+    const uint32_t child = as<hierswitch>(left)->selected;
     call.leave(v0, child);
     if (child != 0)
         return close();
@@ -407,19 +417,21 @@ TMB_ROUTINE(0x12b7a8, "fodderUpdateBlinkers__7Vehicle", calls, none)
     };
     const auto side = [&](uint32_t timerAt, uint32_t switchAt, uint32_t off, uint32_t on, uint32_t cleared) {
         const uint32_t vehicle = call.reg(s0);
-        const uint32_t left = call.reg(v1) - call.read<uint32_t>(vehicle + kFrameStep);
+        // type: vehicle Vehicle
+        const uint32_t left = call.reg(v1) - as<Vehicle>(vehicle)->frameTime;
         call.leave(v0, left);
         call.write<uint32_t>(vehicle + timerAt, left);
         if (static_cast<int32_t>(left) > 0)
             return close(), kClosed;
         const uint32_t sw = call.read<uint32_t>(vehicle + switchAt);
+        // type: sw hierswitch
         call.leave(a0, sw);
         if (sw == 0)
         {
             call.write<uint32_t>(vehicle + timerAt, 0);
             return close(), kClosed;
         }
-        const uint32_t blinking = call.read<uint32_t>(vehicle + kBlinking);
+        const uint32_t blinking = as<Vehicle>(vehicle)->blinking;
         call.leave(v0, blinking);
         call.leave(v1, 15);
         uint32_t callee = kBlinkerOffState, back = cleared;
@@ -428,7 +440,7 @@ TMB_ROUTINE(0x12b7a8, "fodderUpdateBlinkers__7Vehicle", calls, none)
         else
         {
             call.write<uint32_t>(vehicle + timerAt, 15);
-            const uint32_t child = call.read<uint8_t>(sw + 8);
+            const uint32_t child = as<hierswitch>(sw)->selected;
             call.leave(v0, child - 1);
             const bool lit = call.reg64(v0) < 2; // child 1 or 2
             call.leave64(v0, lit);
@@ -446,7 +458,8 @@ TMB_ROUTINE(0x12b7a8, "fodderUpdateBlinkers__7Vehicle", calls, none)
         call.open64(0x20, {{s0, 0}, {ra, 0x10}});
         call.move(s0, a0);
         const uint32_t vehicle = call.reg(s0);
-        const uint32_t right = call.read<uint32_t>(vehicle + kRightTimer);
+        // type: vehicle Vehicle
+        const uint32_t right = as<Vehicle>(vehicle)->rightBlinkTimer;
         call.leave(v1, right);
         if (right != 0)
         {
@@ -455,11 +468,11 @@ TMB_ROUTINE(0x12b7a8, "fodderUpdateBlinkers__7Vehicle", calls, none)
         }
         else
         {
-            const uint32_t left = call.read<uint32_t>(vehicle + kLeftTimer);
+            const uint32_t left = as<Vehicle>(vehicle)->leftBlinkTimer;
             call.leave(v1, left);
             if (left == 0)
             {
-                call.write<uint32_t>(vehicle + kBlinking, 0);
+                as<Vehicle>(vehicle)->blinking = 0;
                 return close();
             }
             if (side(kLeftTimer, kLeftSwitch, kLeftOff, kLeftOn, kLeftCleared) != kCalled)
@@ -512,11 +525,11 @@ TMB_ROUTINE(0x12b560, "fodderUpdateInputs__7Vehicle", calls, none)
     case kSaved:
     {
         const uint32_t vehicle = call.reg(s0);
-        uint32_t timer = call.read<uint32_t>(vehicle + kLeftTimer);
+        uint32_t timer = as<Vehicle>(vehicle)->leftBlinkTimer;
         call.leave(v0, timer);
         if (timer == 0)
         {
-            timer = call.read<uint32_t>(vehicle + kRightTimer);
+            timer = as<Vehicle>(vehicle)->rightBlinkTimer;
             call.leave(v0, timer);
         }
         if (timer != 0)
@@ -538,20 +551,20 @@ TMB_ROUTINE(0x12b560, "fodderUpdateInputs__7Vehicle", calls, none)
     const uint32_t vehicle = call.reg(s0);
     if (!steered)
     {
-        const uint32_t ahead = call.read<uint32_t>(vehicle + 0x1a3c);
+        const uint32_t ahead = as<Vehicle>(vehicle)->wallSpin;
         call.leave(v0, ahead);
         if (ahead != 0)
         {
-            const uint32_t frames = call.read<uint32_t>(vehicle + 0x17c8);
+            const uint32_t frames = as<Vehicle>(vehicle)->framesSinceCarHit;
             call.leave(a0, frames);
             const bool early = static_cast<int32_t>(frames) < 121;
             call.leave(v0, early);
             if (!early)
-                call.write<uint32_t>(vehicle + 0x1a3c, 0);
+                as<Vehicle>(vehicle)->wallSpin = 0;
         }
         else
         {
-            call.leave(a0, call.read<uint32_t>(vehicle + 0x2010));
+            call.leave(a0, as<Vehicle>(vehicle)->fodderDriver);
             if (call.callGuest(8, kUpdateSteering, kSteered))
                 return;
             steered = true;
@@ -559,29 +572,29 @@ TMB_ROUTINE(0x12b560, "fodderUpdateInputs__7Vehicle", calls, none)
     }
     if (steered)
     {
-        const bool few = static_cast<int32_t>(call.read<uint32_t>(vehicle + 0x1790)) < 3;
+        const bool few = static_cast<int32_t>(as<Vehicle>(vehicle)->contactMode) < 3;
         call.leave(v0, few);
         if (!few)
         {
-            const uint32_t flag = call.read<uint32_t>(vehicle + 0x1ef8);
+            const uint32_t flag = as<Vehicle>(vehicle)->airborne;
             call.leave(v0, flag);
             if (flag == 0)
             {
                 call.leave(v0, 1);
-                call.write<uint8_t>(vehicle + 0x58e, 0);
-                call.write<uint8_t>(vehicle + 0x58c, 1);
-                call.write<uint8_t>(vehicle + 0x58d, 0);
-                call.write<uint8_t>(vehicle + 0x588, 0);
-                call.write<uint8_t>(vehicle + 0x58b, 0);
+                as<Vehicle>(vehicle)->padDriveByte6 = 0;
+                as<Vehicle>(vehicle)->padDriveByte4 = 1;
+                as<Vehicle>(vehicle)->padDriveByte5 = 0;
+                as<Vehicle>(vehicle)->padDriveByte = 0;
+                as<Vehicle>(vehicle)->padDriveByte3 = 0;
             }
         }
-        call.leave(a0, call.read<uint32_t>(vehicle + 0x17c8));
+        call.leave(a0, as<Vehicle>(vehicle)->framesSinceCarHit);
     }
     const int32_t frames = static_cast<int32_t>(call.reg(a0));
     call.leave(v0, frames < 420);
     if (frames >= 420)
         return call.close64(0x20, {{ra, 0x10}, {s0, 0}});
-    const uint32_t record = call.read<uint32_t>(vehicle + 0x770);
+    const uint32_t record = as<Vehicle>(vehicle)->hitCarModel;
     call.leave(v1, record);
     call.leave(a1, 60);
     if (record != 0)
@@ -595,7 +608,7 @@ TMB_ROUTINE(0x12b560, "fodderUpdateInputs__7Vehicle", calls, none)
             call.leave(a1, 420);
         else
         {
-            const uint32_t flag = call.read<uint32_t>(vehicle + 0x1a5c);
+            const uint32_t flag = as<Vehicle>(vehicle)->carHitStruck;
             call.leave(v1, flag);
             call.leave(v0, 120);
             if (flag != 0)
@@ -606,17 +619,17 @@ TMB_ROUTINE(0x12b560, "fodderUpdateInputs__7Vehicle", calls, none)
     call.leave(v0, under);
     if (under)
     {
-        const int8_t hold = call.read<int8_t>(vehicle + 0x474);
+        const int8_t hold = std::bit_cast<int8_t>(as<Vehicle>(vehicle)->drifting);
         call.leave(v0, static_cast<uint32_t>(static_cast<int32_t>(hold)));
-        call.write<uint8_t>(vehicle + 0x58e, 0);
-        call.write<uint8_t>(vehicle + 0x58d, 0);
-        call.write<uint8_t>(vehicle + 0x588, 0);
+        as<Vehicle>(vehicle)->padDriveByte6 = 0;
+        as<Vehicle>(vehicle)->padDriveByte5 = 0;
+        as<Vehicle>(vehicle)->padDriveByte = 0;
         if (hold != 0)
-            call.write<uint8_t>(vehicle + 0x58c, 0);
+            as<Vehicle>(vehicle)->padDriveByte4 = 0;
         else
         {
             call.leave(v0, 1);
-            call.write<uint8_t>(vehicle + 0x58c, 1);
+            as<Vehicle>(vehicle)->padDriveByte4 = 1;
         }
     }
     call.close64(0x20, {{ra, 0x10}, {s0, 0}});
@@ -719,18 +732,19 @@ TMB_ROUTINE(0x12ae20, "fodderUpdateCheapMode__7Vehicle", calls, none)
     call.open64(0x20, {{s0, 0}, {ra, 0x10}});
     call.move(s0, a0);
     const uint32_t vehicle = call.reg(s0);
-    const uint32_t fodder = call.read<uint32_t>(vehicle + 0x2010);
+    const uint32_t fodder = as<Vehicle>(vehicle)->fodderDriver;
     call.leave(a0, fodder);
     call.leave64(a1, 0);
-    const uint32_t busy = call.read<uint32_t>(vehicle + 0x1a54);
+    const uint32_t busy = as<Vehicle>(vehicle)->recentHit;
     call.leave(v0, busy);
     if (fodder != 0)
     {
         if (busy == 0)
         {
-            const uint32_t cs = call.read<uint32_t>(vehicle + 0x2018);
+            const uint32_t cs = as<Vehicle>(vehicle)->cs;
+            // type: cs HierCsPool
             call.leave(v0, cs);
-            const uint32_t flag = call.read<uint8_t>(cs + 0xe);
+            const uint32_t flag = as<HierCsPool>(cs)->viewBits;
             call.leave(v1, flag);
             call.leave(a1, flag < 1);
         }
@@ -739,14 +753,15 @@ TMB_ROUTINE(0x12ae20, "fodderUpdateCheapMode__7Vehicle", calls, none)
     }
     if (busy == 0)
     {
-        const uint32_t cs = call.read<uint32_t>(vehicle + 0x2018);
+        const uint32_t cs = as<Vehicle>(vehicle)->cs;
+        // type: cs HierCsPool
         call.leave(v0, cs);
-        const uint32_t flag = call.read<uint8_t>(cs + 0xe);
+        const uint32_t flag = as<HierCsPool>(cs)->viewBits;
         call.leave(v1, flag);
         bool cheap = flag == 0;
         if (!cheap)
         {
-            f[1] = call.read<uint32_t>(vehicle + 0x208c);
+            f[1] = as<Vehicle>(vehicle)->nearestPlayerDist;
             call.leave(at, kFourHundred);
             f[0] = kFourHundred;
             bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
@@ -754,16 +769,16 @@ TMB_ROUTINE(0x12ae20, "fodderUpdateCheapMode__7Vehicle", calls, none)
         }
         if (!cheap)
         {
-            f[0] = call.read<uint32_t>(vehicle + 0x2c4);
+            f[0] = as<Vehicle>(vehicle)->speed;
             f[1] = 0;
             bozo::fcompare(ctx, bozo::ps2f::eq(f[0], f[1]));
             if (bozo::fcond(ctx))
             {
-                f[0] = call.read<uint32_t>(vehicle + 0x1f8);
+                f[0] = as<Vehicle>(vehicle)->angularStepWord8;
                 bozo::fcompare(ctx, bozo::ps2f::eq(f[0], f[1]));
                 if (bozo::fcond(ctx))
                 {
-                    f[0] = call.read<uint32_t>(vehicle + 0x544);
+                    f[0] = as<Vehicle>(vehicle)->bodyPitch;
                     bozo::fcompare(ctx, bozo::ps2f::eq(f[0], f[1]));
                     cheap = bozo::fcond(ctx);
                 }
@@ -832,10 +847,11 @@ TMB_ROUTINE(0x12ba78, "fodderTakeHit__7VehicleP8_fvectorii", calls, none)
     // A blinker switch with a child (+8) asks for the on state (fodderGetBlinkerOnState).
     const auto blinkerOn = [&](uint32_t switchAt, uint32_t back) {
         const uint32_t sw = call.read<uint32_t>(call.reg(s0) + switchAt);
+        // type: sw hierswitch
         call.leave(v0, sw);
         if (sw == 0)
             return kSkipped;
-        const uint32_t child = call.read<uint8_t>(sw + 8);
+        const uint32_t child = as<hierswitch>(sw)->selected;
         call.leave(v0, child);
         if (child == 0)
             return kSkipped;
@@ -852,6 +868,7 @@ TMB_ROUTINE(0x12ba78, "fodderTakeHit__7VehicleP8_fvectorii", calls, none)
     // A blinker turned off (its turn signal (false)): kSkipped without a switch.
     const auto signalOff = [&](uint32_t switchAt, uint32_t signal, uint32_t back) {
         const uint32_t sw = call.read<uint32_t>(call.reg(s0) + switchAt);
+        // type: sw hierswitch
         call.leave(v0, sw);
         call.move(a0, s0);
         if (sw == 0)
@@ -883,11 +900,11 @@ TMB_ROUTINE(0x12ba78, "fodderTakeHit__7VehicleP8_fvectorii", calls, none)
         case kAfterHit:
         {
             const uint32_t vehicle = call.reg(s0);
-            const uint32_t damage = call.read<uint32_t>(vehicle + kDamageSwitch);
+            const uint32_t damage = as<Vehicle>(vehicle)->damageSwitch;
             call.leave(v0, damage);
             if (damage == 0)
                 return close();
-            f[1] = call.read<uint32_t>(vehicle + 0x3f4);
+            f[1] = as<Vehicle>(vehicle)->health;
             call.leave(at, kTwenty);
             f[0] = kTwenty;
             bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
@@ -895,7 +912,7 @@ TMB_ROUTINE(0x12ba78, "fodderTakeHit__7VehicleP8_fvectorii", calls, none)
             if (bozo::fcond(ctx))
             {
                 // Over 20.
-                call.write<uint32_t>(vehicle + kLightState, 0);
+                as<Vehicle>(vehicle)->lightState = 0;
                 stage = kSetDamage;
                 continue;
             }
@@ -904,9 +921,10 @@ TMB_ROUTINE(0x12ba78, "fodderTakeHit__7VehicleP8_fvectorii", calls, none)
             const bool alive = bozo::fcond(ctx);
             const uint32_t state = alive ? 1 : 2;
             call.leave(v0, state);
-            const uint32_t light = call.read<uint32_t>(vehicle + kLightSwitch);
+            const uint32_t light = as<Vehicle>(vehicle)->headlightSwitch;
+            // type: light hierswitch
             call.leave(a0, light);
-            call.write<uint32_t>(vehicle + kLightState, state);
+            as<Vehicle>(vehicle)->lightState = state;
             call.leave(s1, state);
             if (!alive)
             {
@@ -923,7 +941,7 @@ TMB_ROUTINE(0x12ba78, "fodderTakeHit__7VehicleP8_fvectorii", calls, none)
             // Over 0.
             if (light != 0)
             {
-                const uint32_t child = call.read<uint8_t>(light + 8);
+                const uint32_t child = as<hierswitch>(light)->selected;
                 call.leave(v0, child);
                 if (child == 1)
                 {
@@ -1063,7 +1081,9 @@ TMB_ROUTINE(0x12bc00, "highwayFodderSetHeadlights__7Vehicle", calls, none)
     case kTimed:
     {
         const uint32_t vehicle = call.reg(s0);
-        const uint32_t light = call.read<uint32_t>(vehicle + kLightSwitch);
+        // type: vehicle Vehicle
+        const uint32_t light = as<Vehicle>(vehicle)->headlightSwitch;
+        // type: light hierswitch
         call.leave(v1, light);
         f[1] = f[0];
         if (light == 0)
@@ -1076,11 +1096,11 @@ TMB_ROUTINE(0x12bc00, "highwayFodderSetHeadlights__7Vehicle", calls, none)
         }
         if (after(kTwentyOne))
         {
-            const uint32_t child = call.read<uint8_t>(light + 8);
+            const uint32_t child = as<hierswitch>(light)->selected;
             call.leave(v0, child);
             if (child == 0)
             {
-                const uint32_t state = call.read<uint32_t>(vehicle + kLightState);
+                const uint32_t state = as<Vehicle>(vehicle)->lightState;
                 call.leave(a0, state);
                 call.leave(v0, 1);
                 if (state == 0)
@@ -1130,17 +1150,18 @@ TMB_ROUTINE(0x12bc00, "highwayFodderSetHeadlights__7Vehicle", calls, none)
     if (!chance)
         return close();
     const uint32_t vehicle = call.reg(s0);
+    // type: vehicle Vehicle
     if (rolled == kMorningRoll)
     {
-        call.leave(a0, call.read<uint32_t>(vehicle + kLightSwitch));
+        call.leave(a0, as<Vehicle>(vehicle)->headlightSwitch);
         return set(0);
     }
-    const uint32_t state = call.read<uint32_t>(vehicle + kLightState);
+    const uint32_t state = as<Vehicle>(vehicle)->lightState;
     call.leave(v1, state);
     call.leave(v0, 1);
     if (state != 0 && state != 1)
         return close();
-    call.leave(a0, call.read<uint32_t>(vehicle + kLightSwitch));
+    call.leave(a0, as<Vehicle>(vehicle)->headlightSwitch);
     set(state == 0 ? 1 : 2);
 }
 TMB_RESUMES(0x12bc00, 0x12bc14u, 0x12bc24u, 0x12bd10u, 0x12bd9cu);
@@ -1212,7 +1233,7 @@ TMB_ROUTINE(0x12b418, "fodderRespawn__7Vehicle", calls, none)
             return close();
         call.leave(v0, game + kVehicles);
         // type: v0 TheGame 0x14c0d0
-        const uint32_t count = as<TheGame>(call.reg(v0) - 0x14c0d0)->camera[0].viewCount;
+        const uint32_t count = element<&TheGame::camera>(call.reg(v0)).viewCount;
         call.leave(v1, count);
         call.leave64(s0, 0);
         if (static_cast<int32_t>(count) <= 0)
@@ -1246,10 +1267,10 @@ TMB_ROUTINE(0x12b418, "fodderRespawn__7Vehicle", calls, none)
     {
         // After the difference: its squared length against the limit.
         const uint32_t d = call.sp();
-        f[0] = call.read<uint32_t>(d);
-        f[2] = call.read<uint32_t>(d + 4);
+        f[0] = as<VehicleFodderRespawnFrame>(d)->deltaX;
+        f[2] = as<VehicleFodderRespawnFrame>(d)->deltaY;
         f[0] = bozo::fmul(ctx, f[0], f[0]);
-        f[1] = call.read<uint32_t>(d + 8);
+        f[1] = as<VehicleFodderRespawnFrame>(d)->deltaZ;
         f[2] = bozo::fmul(ctx, f[2], f[2]);
         f[1] = bozo::fmul(ctx, f[1], f[1]);
         f[0] = bozo::fadd(ctx, f[0], f[2]);
@@ -1263,7 +1284,7 @@ TMB_ROUTINE(0x12b418, "fodderRespawn__7Vehicle", calls, none)
         call.leave(a2, game);
         call.leave(v1, game + call.reg(s1));
         // type: v1 TheGame 0x14c0d0
-        const bool more = static_cast<int32_t>(call.reg(s0)) < static_cast<int32_t>(as<TheGame>(call.reg(v1) - 0x14c0d0)->camera[0].viewCount);
+        const bool more = static_cast<int32_t>(call.reg(s0)) < static_cast<int32_t>(element<&TheGame::camera>(call.reg(v1)).viewCount);
         call.leave(v0, call.reg(s0) << 2);
         if (!more)
         {
@@ -1348,7 +1369,7 @@ afterVehicleInit:
     // type: a0 TheGame 0x1591b0
     call.leave(a1, call.read<uint32_t>(call.reg(a0) + 0x248));
     // type: v1 TheGame 0x1b0000
-    call.leave(a0, as<TheGame>(call.reg(v1) - 0x1b0000)->fodderCount);
+    call.leave(a0, fieldAt<&TheGame::fodderCount>(call.reg(v1) + 0x3dc8));
     call.leave(v0, static_cast<int64_t>(call.reg64(a0)) < static_cast<int64_t>(call.reg64(a1)));
     if (call.reg64(v0) == 0)
     {

@@ -253,7 +253,9 @@ namespace tmb::decomp::frames
     // initSFXStreamingSound__17SFXStreamingSoundPcfffiiiii
     struct SFXStreamingSoundInitSFXStreamingSoundFrame
     {
-        uint8_t pad0[0x30];
+        int32_t pathHead;                        // +0x0 the path's first 4 bytes (from 0x4faf68), strncat extends it
+        uint16_t pathTail;                       // +0x4 the path's next 2 bytes (0x4faf68 + 4)
+        uint8_t pad0[0x2a];
         uint32_t fileLocation;                   // +0x30 fileCdSearchFile's output: the file's location (its first word)
         uint8_t pad1[0x4c];
     };
@@ -276,7 +278,13 @@ namespace tmb::decomp::frames
     {
         uint32_t offsetX;                        // +0x0 d = where - position: x (float)
         uint32_t offsetY;                        // +0x4 d's y (float)
-        uint8_t pad0[0x38];
+        uint8_t pad0[0x18];
+        uint32_t savedF20;                       // +0x20 callee-saved f20 (float)
+        uint8_t pad1[0x4];
+        uint32_t savedF21;                       // +0x28 callee-saved f21 (float)
+        uint8_t pad2[0x4];
+        uint32_t savedF22;                       // +0x30 callee-saved f22 (float)
+        uint8_t pad3[0xc];
     };
     // playLightPoleBounceSound__17TimberDebrisSoundP8_fvectorf
     struct TimberDebrisSoundPlayLightPoleBounceSoundFrame
@@ -1697,6 +1705,195 @@ namespace tmb::decomp::frames
         uint32_t savedF20;                       // +0x90 (float)
         uint8_t pad9[0xc];
     };
+    // playShieldImpactSound__12VehicleSound
+    struct VehicleSoundPlayShieldImpactSoundFrame
+    {
+        uint8_t pad0[0x30];
+    };
+    // playDeath3EnvWeaponSound__13LauncherSoundP8_fvector
+    struct LauncherSoundPlayDeath3EnvWeaponSoundFrame
+    {
+        uint32_t volume;                         // +0x0 calcDualMonoMixVolPan's volume out (primed 0x400)
+        uint32_t pan;                            // +0x4 calcDualMonoMixVolPan's pan out (primed 0)
+        uint8_t pad0[0x18];
+    };
+    // triggerTaxiSpecialFireSound__13LauncherSoundP7Vehicle
+    struct LauncherSoundTriggerTaxiSpecialFireSoundFrame
+    {
+        uint32_t volume;                         // +0x0 calcDualMonoMixVolPan's volume out (primed 0x400)
+        uint32_t pan;                            // +0x4 calcDualMonoMixVolPan's pan out (primed 0)
+        uint8_t pad0[0x18];
+    };
+    // triggerSemiSpecialHornSound__13LauncherSoundP7Vehicle
+    struct LauncherSoundTriggerSemiSpecialHornSoundFrame
+    {
+        uint32_t volume;                         // +0x0 calcDualMonoMixVolPan's volume out (primed 0x400)
+        uint32_t pan;                            // +0x4 calcDualMonoMixVolPan's pan out (primed 0)
+        uint8_t pad0[0x18];
+    };
+    // triggerDumpSpecialLaunchSound__13LauncherSoundP7Vehicle
+    struct LauncherSoundTriggerDumpSpecialLaunchSoundFrame
+    {
+        uint32_t volume;                         // +0x0 calcDualMonoMixVolPan's volume out (primed 0x400)
+        uint32_t pan;                            // +0x4 calcDualMonoMixVolPan's pan out (primed 0)
+        uint8_t pad0[0x18];
+    };
+    // triggerSweetSpecialFireSound__13LauncherSoundP7Vehicle
+    struct LauncherSoundTriggerSweetSpecialFireSoundFrame
+    {
+        uint32_t volume;                         // +0x0 calcDualMonoMixVolPan's volume out (primed 0x400)
+        uint32_t pan;                            // +0x4 calcDualMonoMixVolPan's pan out (primed 0)
+        uint8_t pad0[0x28];
+    };
+    // playElevatorStoppedSound__13ElevatorSoundP8_fvector
+    struct ElevatorSoundPlayElevatorStoppedSoundFrame
+    {
+        uint8_t pad0[0x20];
+    };
+    // playFoundGodModeSound__8HudSoundP7Vehicle
+    struct HudSoundPlayFoundGodModeSoundFrame
+    {
+        uint8_t pad0[0x30];
+    };
+    // initLauncherSound__13LauncherSoundP8Launcher
+    struct LauncherSoundInitLauncherSoundFrame
+    {
+        uint8_t pad0[0x20];
+    };
+    // playRooftopSatSound__Fi
+    struct PlayRooftopSatSoundFrame
+    {
+        uint32_t posX;                           // +0x0 the dish position x (float), the mix's point
+        uint32_t posY;                           // +0x4 position y (float)
+        uint32_t posZ;                           // +0x8 position z (float)
+        uint8_t pad0[0x4];
+        int32_t volume;                          // +0x10 calcDualMonoMixVolPan's volume out (primed 0x400)
+        uint32_t pan;                            // +0x14 calcDualMonoMixVolPan's pan out (primed 0)
+        uint8_t pad1[0x18];
+    };
+    // updateAmbientTrafficSound__19AmbientTrafficSound
+    struct AmbientTrafficSoundUpdateAmbientTrafficSoundFrame
+    {
+        uint32_t zeroX;                          // +0x0 the zero vector handed to calculatePanAngle: x
+        uint32_t zeroY;                          // +0x4 its y
+        uint32_t zeroZ;                          // +0x8 its z
+        uint8_t pad0[0x24];
+    };
+    // playFodderCarDiesScreamSound__12VehicleSoundP8_fvector
+    struct VehicleSoundPlayFodderCarDiesScreamSoundFrame
+    {
+        uint8_t pad0[0x30];
+    };
+    // updateOceanSound__10OceanSound
+    struct OceanSoundUpdateOceanSoundFrame
+    {
+        uint32_t posX;                           // +0x0 the fixed position x (float, 0x4f8f6c), the mix's point
+        uint32_t posY;                           // +0x4 position y (float, 0x4f8f70)
+        uint32_t posZ;                           // +0x8 position z (float, 70.0)
+        uint8_t pad0[0x4];
+        uint32_t volume;                         // +0x10 calcDualMonoMixVolPan's volume out (cleared first)
+        uint32_t pan;                            // +0x14 calcDualMonoMixVolPan's pan out (cleared first)
+        uint8_t pad1[0x28];
+    };
+    // updateAsylumLevelSound__16AsylumLevelSound
+    struct AsylumLevelSoundUpdateAsylumLevelSoundFrame
+    {
+        uint32_t posX;                           // +0x0 the position x (float, -15.0), the mix's point
+        uint32_t posY;                           // +0x4 position y (float, 0x4f8fbc)
+        uint32_t posZ;                           // +0x8 position z (float, -50.0)
+        uint8_t pad0[0x4];
+        uint32_t volume;                         // +0x10 calcDualMonoMixVolPan's volume out (primed 0x400)
+        uint32_t pan;                            // +0x14 calcDualMonoMixVolPan's pan out (primed 0)
+        uint8_t pad1[0x28];
+    };
+    // updatePrisonPedElectrocutionSound__16PrisonLevelSoundi
+    struct PrisonLevelSoundUpdatePrisonPedElectrocutionSoundFrame
+    {
+        uint32_t posX;                           // +0x0 the position x (float, -14.0), the mix's point
+        uint32_t posY;                           // +0x4 position y (float, 1384.0)
+        uint32_t posZ;                           // +0x8 position z (float, -45.0)
+        uint8_t pad0[0x4];
+        uint32_t volume;                         // +0x10 calcDualMonoMixVolPan's volume out (cleared first)
+        uint32_t pan;                            // +0x14 calcDualMonoMixVolPan's pan out (cleared first)
+        uint8_t pad1[0x28];
+    };
+    // soundI_playMixed
+    struct SoundI_playMixedFrame
+    {
+        int32_t volume;                          // +0x0 calcDualMonoMixVolPan's volume out, in the caller's frame (0x20); played when above 0
+        uint32_t pan;                            // +0x4 calcDualMonoMixVolPan's pan out, in the caller's frame
+    };
+    // soundJ_mixSlots
+    struct SoundJ_mixSlotsFrame
+    {
+        uint32_t volume;                         // +0x0 calcDualMonoMixVolPan's volume out (primed 0x400) (the soundJ helpers after this routine, at their caller's sp)
+        uint32_t pan;                            // +0x4 calcDualMonoMixVolPan's pan out (primed 0) (the soundJ helpers after this routine, at their caller's sp)
+    };
+    // soundJ_sweettoothFold
+    struct SoundJ_sweettoothFoldFrame
+    {
+        uint32_t volume;                         // +0x0 calcDualMonoMixVolPan's volume out (primed 0x400) (the soundJ helpers after this routine, at their caller's sp)
+        uint32_t pan;                            // +0x4 calcDualMonoMixVolPan's pan out (primed 0) (the soundJ helpers after this routine, at their caller's sp)
+        uint8_t pad0[0x28];
+    };
+    // soundJ_playGasCan
+    struct SoundJ_playGasCanFrame
+    {
+        uint32_t volume;                         // +0x0 calcDualMonoMixVolPan's volume out (primed 0x400) (the soundJ helpers after this routine, at their caller's sp)
+        uint32_t pan;                            // +0x4 calcDualMonoMixVolPan's pan out (primed 0) (the soundJ helpers after this routine, at their caller's sp)
+        uint8_t pad0[0x18];
+    };
+    // drab_prime
+    struct Drab_primeFrame
+    {
+        uint32_t volume;                         // +0x0 calcDualMonoMixVolPan's volume out (primed 0x400) (the drab helpers after this routine, at their caller's sp)
+        uint32_t pan;                            // +0x4 calcDualMonoMixVolPan's pan out (primed 0) (the drab helpers after this routine, at their caller's sp)
+    };
+    // drab_mixedArgs
+    struct Drab_mixedArgsFrame
+    {
+        uint32_t volume;                         // +0x0 calcDualMonoMixVolPan's volume out (primed 0x400) (the drab helpers after this routine, at their caller's sp)
+        uint32_t pan;                            // +0x4 calcDualMonoMixVolPan's pan out (primed 0) (the drab helpers after this routine, at their caller's sp)
+    };
+    // drab_elevatorPlay
+    struct Drab_elevatorPlayFrame
+    {
+        int32_t mixedVolume;                     // +0x0 calcDualMonoMixVolPan's volume out (primed 0x400), read back: plays when above 0 and the shell value is 7
+        uint8_t pad0[0x2c];
+    };
+    // drab_torchUpdate
+    struct Drab_torchUpdateFrame
+    {
+        uint32_t volume;                         // +0x0 calcDualMonoMixVolPan's volume out (primed 0x400)
+        uint32_t pan;                            // +0x4 calcDualMonoMixVolPan's pan out (primed 0)
+        uint8_t pad0[0x28];
+    };
+    // draj_mixSlots
+    struct Draj_mixSlotsFrame
+    {
+        uint32_t volume;                         // +0x0 calcDualMonoMixVolPan's volume out (primed 0x400) (the draj mix helpers after this routine, at their caller's sp)
+        uint32_t pan;                            // +0x4 calcDualMonoMixVolPan's pan out (primed 0) (the draj mix helpers after this routine, at their caller's sp)
+    };
+    // draj_loopAfterMix
+    struct Draj_loopAfterMixFrame
+    {
+        int32_t volume;                          // +0x0 calcDualMonoMixVolPan's volume out, in the caller's frame (0x30); the loop plays or updates when above 0
+        uint32_t pan;                            // +0x4 calcDualMonoMixVolPan's pan out, in the caller's frame; the loop's pan
+    };
+    // draj_levelLoopAfterMix
+    struct Draj_levelLoopAfterMixFrame
+    {
+        uint8_t pad0[0x10];
+        int32_t volume;                          // +0x10 the level-loop helper's volume (draj_levelLoopAfterMix, frame 0x40, after this routine)
+        uint32_t pan;                            // +0x14 the level-loop helper's pan
+    };
+    // draj_explosion
+    struct Draj_explosionFrame
+    {
+        int32_t volume;                          // +0x0 calcDualMonoMixVolPan's volume out (played when above 0)
+        uint32_t pan;                            // +0x4 calcDualMonoMixVolPan's pan out (the cue's play reads it; offset 0 is its volume)
+        uint8_t pad0[0x38];
+    };
 #pragma pack(pop)
     static_assert(sizeof(FindApproachingSpeedFrame) == 0x30);
     static_assert(offsetof(FindApproachingSpeedFrame, volume) == 0x0);
@@ -1785,6 +1982,8 @@ namespace tmb::decomp::frames
     static_assert(offsetof(ExplosionSoundPlaySUVMachineGunExplosionFrame, volume) == 0x0);
     static_assert(offsetof(ExplosionSoundPlaySUVMachineGunExplosionFrame, pan) == 0x4);
     static_assert(sizeof(SFXStreamingSoundInitSFXStreamingSoundFrame) == 0x80);
+    static_assert(offsetof(SFXStreamingSoundInitSFXStreamingSoundFrame, pathHead) == 0x0);
+    static_assert(offsetof(SFXStreamingSoundInitSFXStreamingSoundFrame, pathTail) == 0x4);
     static_assert(offsetof(SFXStreamingSoundInitSFXStreamingSoundFrame, fileLocation) == 0x30);
     static_assert(sizeof(TimedFireSoundUpdateTimedFireSoundFrame) == 0x30);
     static_assert(offsetof(TimedFireSoundUpdateTimedFireSoundFrame, volume) == 0x0);
@@ -1794,6 +1993,9 @@ namespace tmb::decomp::frames
     static_assert(sizeof(CalculatePanAngleFrame) == 0x40);
     static_assert(offsetof(CalculatePanAngleFrame, offsetX) == 0x0);
     static_assert(offsetof(CalculatePanAngleFrame, offsetY) == 0x4);
+    static_assert(offsetof(CalculatePanAngleFrame, savedF20) == 0x20);
+    static_assert(offsetof(CalculatePanAngleFrame, savedF21) == 0x28);
+    static_assert(offsetof(CalculatePanAngleFrame, savedF22) == 0x30);
     static_assert(sizeof(TimberDebrisSoundPlayLightPoleBounceSoundFrame) == 0x50);
     static_assert(offsetof(TimberDebrisSoundPlayLightPoleBounceSoundFrame, volume) == 0x0);
     static_assert(offsetof(TimberDebrisSoundPlayLightPoleBounceSoundFrame, pan) == 0x4);
@@ -2479,4 +2681,87 @@ namespace tmb::decomp::frames
     static_assert(offsetof(VehicleSoundUpdateGeneralVehicleSoundsFrame, savedS7) == 0x70);
     static_assert(offsetof(VehicleSoundUpdateGeneralVehicleSoundsFrame, savedRa) == 0x80);
     static_assert(offsetof(VehicleSoundUpdateGeneralVehicleSoundsFrame, savedF20) == 0x90);
+    static_assert(sizeof(VehicleSoundPlayShieldImpactSoundFrame) == 0x30);
+    static_assert(sizeof(LauncherSoundPlayDeath3EnvWeaponSoundFrame) == 0x20);
+    static_assert(offsetof(LauncherSoundPlayDeath3EnvWeaponSoundFrame, volume) == 0x0);
+    static_assert(offsetof(LauncherSoundPlayDeath3EnvWeaponSoundFrame, pan) == 0x4);
+    static_assert(sizeof(LauncherSoundTriggerTaxiSpecialFireSoundFrame) == 0x20);
+    static_assert(offsetof(LauncherSoundTriggerTaxiSpecialFireSoundFrame, volume) == 0x0);
+    static_assert(offsetof(LauncherSoundTriggerTaxiSpecialFireSoundFrame, pan) == 0x4);
+    static_assert(sizeof(LauncherSoundTriggerSemiSpecialHornSoundFrame) == 0x20);
+    static_assert(offsetof(LauncherSoundTriggerSemiSpecialHornSoundFrame, volume) == 0x0);
+    static_assert(offsetof(LauncherSoundTriggerSemiSpecialHornSoundFrame, pan) == 0x4);
+    static_assert(sizeof(LauncherSoundTriggerDumpSpecialLaunchSoundFrame) == 0x20);
+    static_assert(offsetof(LauncherSoundTriggerDumpSpecialLaunchSoundFrame, volume) == 0x0);
+    static_assert(offsetof(LauncherSoundTriggerDumpSpecialLaunchSoundFrame, pan) == 0x4);
+    static_assert(sizeof(LauncherSoundTriggerSweetSpecialFireSoundFrame) == 0x30);
+    static_assert(offsetof(LauncherSoundTriggerSweetSpecialFireSoundFrame, volume) == 0x0);
+    static_assert(offsetof(LauncherSoundTriggerSweetSpecialFireSoundFrame, pan) == 0x4);
+    static_assert(sizeof(ElevatorSoundPlayElevatorStoppedSoundFrame) == 0x20);
+    static_assert(sizeof(HudSoundPlayFoundGodModeSoundFrame) == 0x30);
+    static_assert(sizeof(LauncherSoundInitLauncherSoundFrame) == 0x20);
+    static_assert(sizeof(PlayRooftopSatSoundFrame) == 0x30);
+    static_assert(offsetof(PlayRooftopSatSoundFrame, posX) == 0x0);
+    static_assert(offsetof(PlayRooftopSatSoundFrame, posY) == 0x4);
+    static_assert(offsetof(PlayRooftopSatSoundFrame, posZ) == 0x8);
+    static_assert(offsetof(PlayRooftopSatSoundFrame, volume) == 0x10);
+    static_assert(offsetof(PlayRooftopSatSoundFrame, pan) == 0x14);
+    static_assert(sizeof(AmbientTrafficSoundUpdateAmbientTrafficSoundFrame) == 0x30);
+    static_assert(offsetof(AmbientTrafficSoundUpdateAmbientTrafficSoundFrame, zeroX) == 0x0);
+    static_assert(offsetof(AmbientTrafficSoundUpdateAmbientTrafficSoundFrame, zeroY) == 0x4);
+    static_assert(offsetof(AmbientTrafficSoundUpdateAmbientTrafficSoundFrame, zeroZ) == 0x8);
+    static_assert(sizeof(VehicleSoundPlayFodderCarDiesScreamSoundFrame) == 0x30);
+    static_assert(sizeof(OceanSoundUpdateOceanSoundFrame) == 0x40);
+    static_assert(offsetof(OceanSoundUpdateOceanSoundFrame, posX) == 0x0);
+    static_assert(offsetof(OceanSoundUpdateOceanSoundFrame, posY) == 0x4);
+    static_assert(offsetof(OceanSoundUpdateOceanSoundFrame, posZ) == 0x8);
+    static_assert(offsetof(OceanSoundUpdateOceanSoundFrame, volume) == 0x10);
+    static_assert(offsetof(OceanSoundUpdateOceanSoundFrame, pan) == 0x14);
+    static_assert(sizeof(AsylumLevelSoundUpdateAsylumLevelSoundFrame) == 0x40);
+    static_assert(offsetof(AsylumLevelSoundUpdateAsylumLevelSoundFrame, posX) == 0x0);
+    static_assert(offsetof(AsylumLevelSoundUpdateAsylumLevelSoundFrame, posY) == 0x4);
+    static_assert(offsetof(AsylumLevelSoundUpdateAsylumLevelSoundFrame, posZ) == 0x8);
+    static_assert(offsetof(AsylumLevelSoundUpdateAsylumLevelSoundFrame, volume) == 0x10);
+    static_assert(offsetof(AsylumLevelSoundUpdateAsylumLevelSoundFrame, pan) == 0x14);
+    static_assert(sizeof(PrisonLevelSoundUpdatePrisonPedElectrocutionSoundFrame) == 0x40);
+    static_assert(offsetof(PrisonLevelSoundUpdatePrisonPedElectrocutionSoundFrame, posX) == 0x0);
+    static_assert(offsetof(PrisonLevelSoundUpdatePrisonPedElectrocutionSoundFrame, posY) == 0x4);
+    static_assert(offsetof(PrisonLevelSoundUpdatePrisonPedElectrocutionSoundFrame, posZ) == 0x8);
+    static_assert(offsetof(PrisonLevelSoundUpdatePrisonPedElectrocutionSoundFrame, volume) == 0x10);
+    static_assert(offsetof(PrisonLevelSoundUpdatePrisonPedElectrocutionSoundFrame, pan) == 0x14);
+    static_assert(sizeof(SoundI_playMixedFrame) == 0x8);
+    static_assert(offsetof(SoundI_playMixedFrame, volume) == 0x0);
+    static_assert(offsetof(SoundI_playMixedFrame, pan) == 0x4);
+    static_assert(sizeof(SoundJ_mixSlotsFrame) == 0x8);
+    static_assert(offsetof(SoundJ_mixSlotsFrame, volume) == 0x0);
+    static_assert(offsetof(SoundJ_mixSlotsFrame, pan) == 0x4);
+    static_assert(sizeof(SoundJ_sweettoothFoldFrame) == 0x30);
+    static_assert(offsetof(SoundJ_sweettoothFoldFrame, volume) == 0x0);
+    static_assert(offsetof(SoundJ_sweettoothFoldFrame, pan) == 0x4);
+    static_assert(sizeof(SoundJ_playGasCanFrame) == 0x20);
+    static_assert(offsetof(SoundJ_playGasCanFrame, volume) == 0x0);
+    static_assert(offsetof(SoundJ_playGasCanFrame, pan) == 0x4);
+    static_assert(sizeof(Drab_primeFrame) == 0x8);
+    static_assert(offsetof(Drab_primeFrame, volume) == 0x0);
+    static_assert(offsetof(Drab_primeFrame, pan) == 0x4);
+    static_assert(sizeof(Drab_mixedArgsFrame) == 0x8);
+    static_assert(offsetof(Drab_mixedArgsFrame, volume) == 0x0);
+    static_assert(offsetof(Drab_mixedArgsFrame, pan) == 0x4);
+    static_assert(sizeof(Drab_elevatorPlayFrame) == 0x30);
+    static_assert(offsetof(Drab_elevatorPlayFrame, mixedVolume) == 0x0);
+    static_assert(sizeof(Drab_torchUpdateFrame) == 0x30);
+    static_assert(offsetof(Drab_torchUpdateFrame, volume) == 0x0);
+    static_assert(offsetof(Drab_torchUpdateFrame, pan) == 0x4);
+    static_assert(sizeof(Draj_mixSlotsFrame) == 0x8);
+    static_assert(offsetof(Draj_mixSlotsFrame, volume) == 0x0);
+    static_assert(offsetof(Draj_mixSlotsFrame, pan) == 0x4);
+    static_assert(sizeof(Draj_loopAfterMixFrame) == 0x8);
+    static_assert(offsetof(Draj_loopAfterMixFrame, volume) == 0x0);
+    static_assert(offsetof(Draj_loopAfterMixFrame, pan) == 0x4);
+    static_assert(sizeof(Draj_levelLoopAfterMixFrame) == 0x18);
+    static_assert(offsetof(Draj_levelLoopAfterMixFrame, volume) == 0x10);
+    static_assert(offsetof(Draj_levelLoopAfterMixFrame, pan) == 0x14);
+    static_assert(sizeof(Draj_explosionFrame) == 0x40);
+    static_assert(offsetof(Draj_explosionFrame, volume) == 0x0);
+    static_assert(offsetof(Draj_explosionFrame, pan) == 0x4);
 }

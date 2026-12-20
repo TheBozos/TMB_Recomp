@@ -19,6 +19,7 @@ using tmb::decomp::records::hierhead;
 using tmb::decomp::sdata;
 #include "tmb/decomp/ps2float.h"
 #include "tmb/decomp/routine.h"
+#include "records/SkeletonStackEntry.h"
 #include "frames/charanim.h"
 #include "records/AnimChannelArray.h"
 #include "bozo/recomp.h"
@@ -26,6 +27,8 @@ using tmb::decomp::sdata;
 namespace sym = tmb::decomp::symbols;
 namespace ps2 = tmb::decomp::ps2;
 using tmb::decomp::Call;
+using tmb::decomp::element;
+using tmb::decomp::records::SkeletonStackEntry;
 using namespace tmb::decomp::frames;
 using tmb::decomp::records::AnimChannelArray;
 
@@ -90,15 +93,16 @@ TMB_ROUTINE(0x201708, "skeletonPush__FPP9_hierheadsPA3_A3_f", calls, none)
     const uint32_t index = sdata->curStackIndex + 1;
     sdata->curStackIndex = index;
     const uint32_t entry = (index << 3) + sym::skelNodeStack;
+    // type: entry SkeletonStackEntry
     call.leave(t0, sym::animMatStack);
     call.leave(v1, entry);
     call.leave(v0, index << 6);
     call.leave(a3, call.read<uint16_t>(sym::curStackIndex));
-    call.write<uint16_t>(entry + 6, static_cast<uint16_t>(call.reg(a1)));
-    call.write<uint32_t>(entry, call.reg(a0));
+    as<SkeletonStackEntry>(entry)->nodes = static_cast<uint16_t>(call.reg(a1));
+    as<SkeletonStackEntry>(entry)->heads = call.reg(a0);
     call.move(a1, a2);
     call.leave(a0, (index << 6) + sym::animMatStack);
-    call.write<uint16_t>(entry + 4, static_cast<uint16_t>(call.reg(a3)));
+    as<SkeletonStackEntry>(entry)->stackIndex = static_cast<uint16_t>(call.reg(a3));
     call.jumpGuest(kCopyMatrix);
 }
 // void skeletonTraverse(_hierhead *skel, int set, _animInst *inst): walks the skeleton's nodes with a stack
@@ -443,7 +447,7 @@ afterMathfAddVector1:
     call.leave(v0, as<SkeletonTraverseFrame>(call.sp())->poppedEntry);
     call.move(a1, s0);
     call.leave(a0, 0x4e0000);
-    call.leave64(s0, static_cast<uint64_t>(static_cast<int16_t>(as<GameData>(call.reg(v0) - 0x2ad0b0)->skelNodeStack[2])));
+    call.leave64(s0, static_cast<uint64_t>(static_cast<int16_t>(element<&GameData::skelNodeStack>(call.reg(v0) + 0x4))));
     call.leave(v1, call.reg(a0) + 0x15b0);
     // animMatStack;
     call.move(a0, s2);
@@ -486,7 +490,7 @@ copyParent:
     call.leave(a0, 0x4e0000);
     call.leave(v1, call.reg(a0) + 0x15b0);
     // animMatStack;
-    call.leave64(s0, static_cast<uint64_t>(static_cast<int16_t>(as<GameData>(call.reg(v0) - 0x2ad0b0)->skelNodeStack[2])));
+    call.leave64(s0, static_cast<uint64_t>(static_cast<int16_t>(element<&GameData::skelNodeStack>(call.reg(v0) + 0x4))));
     call.move(a0, s2);
     call.leave(a1, call.reg(s0) << 6);
     call.leave(a1, call.reg(a1) + call.reg(v1));
@@ -524,7 +528,7 @@ afterMathfMulMatrix7:
 translateNode:
     call.leave(v0, as<SkeletonTraverseFrame>(call.sp())->poppedEntry);
     call.move(a0, sp);
-    call.leave64(s0, static_cast<uint64_t>(static_cast<int16_t>(as<GameData>(call.reg(v0) - 0x2ad0b0)->skelNodeStack[2])));
+    call.leave64(s0, static_cast<uint64_t>(static_cast<int16_t>(element<&GameData::skelNodeStack>(call.reg(v0) + 0x4))));
     if (call.callGuest(8, kMathfUnitMatrix, kAfterMathfUnitMatrix2)) return;
 afterMathfUnitMatrix2:
     call.leave(a0, as<SkeletonTraverseFrame>(call.sp())->rootPosition);
@@ -575,7 +579,7 @@ multiplyNode:
     call.leave(v1, call.reg(a0) + 0x15b0);
     // animMatStack;
     call.leave(a1, call.reg(s1) + 0x10);
-    call.leave64(s0, static_cast<uint64_t>(static_cast<int16_t>(as<GameData>(call.reg(v0) - 0x2ad0b0)->skelNodeStack[2])));
+    call.leave64(s0, static_cast<uint64_t>(static_cast<int16_t>(element<&GameData::skelNodeStack>(call.reg(v0) + 0x4))));
     call.move(a0, s2);
     call.leave(a2, call.reg(s0) << 6);
     call.leave(a2, call.reg(a2) + call.reg(v1));

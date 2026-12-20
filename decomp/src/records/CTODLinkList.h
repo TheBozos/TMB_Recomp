@@ -4,6 +4,7 @@
 #pragma once
 
 #include "tmb/decomp/guest.h"
+#include "LinkNode.h"
 
 #include <cstddef>
 #include <cstdint>
@@ -16,11 +17,12 @@ namespace tmb::decomp::records
         int32_t count;                           // +0x0 entries held (GetNumEntries; AddEntry while under 12)
         int32_t first;                           // +0x4 first node index, -1 empty
         int32_t last;                            // +0x8 last node index, -1 empty
-        uint8_t pad0[0xf0];
+        LinkNode nodes[12];                      // +0xc
     };
 #pragma pack(pop)
     static_assert(sizeof(CTODLinkList) == 0xfc);
     static_assert(offsetof(CTODLinkList, count) == 0x0);
     static_assert(offsetof(CTODLinkList, first) == 0x4);
     static_assert(offsetof(CTODLinkList, last) == 0x8);
+    static_assert(offsetof(CTODLinkList, nodes) == 0xc);
 }

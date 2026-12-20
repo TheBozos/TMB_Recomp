@@ -4,11 +4,14 @@
 #include "smalldata.h"
 using tmb::decomp::sdata;
 #include "tmb/decomp/routine.h"
+#include "records/hierhead.h"
 
 #include <cstdint>
 
 namespace sym = tmb::decomp::symbols;
 using tmb::decomp::Call;
+using tmb::decomp::as;
+using tmb::decomp::records::hierhead;
 
 namespace
 {
@@ -29,7 +32,7 @@ namespace
 TMB_ROUTINE(0x115110, "CityInit__FP9_hierheadP8_fvector", leaf, none)
 {
     const uint32_t node = call.arg(0);
-    const uint32_t id = call.read<uint32_t>(node) >> 18; // a node's id: its first word's top 14 bits
+    const uint32_t id = as<hierhead>(node)->word >> 18; // a node's id: its first word's top 14 bits
     call.leave(a1, id);
 
     uint32_t slot = 0;

@@ -120,3 +120,5 @@ view 7fc uint8_t weaponListModeByte weaponListMode's low byte, read alone
 850 uint32_t element1f4a HUD hierarchy id 0x1f4a (ParseHudElements files it here); no reader seen
 854 uint32_t element1f4b HUD hierarchy id 0x1f4b (ParseHudElements files it here); no reader seen
 878 uint32_t element2018 HUD hierarchy id 0x2018 (ParseHudElements files it here; its label is shared with the 0x1f51 case in the lifted code); no reader seen
+9ac uint32_t overheatFlashTics the tick count (getCurTics) at the machine gun overheat flash's last toggle; updateMachineGunOverheat toggles when (now - it) / 576 passes mOverheatFlashDelay
+9b0 uint32_t overheatFlashPhase the overheat flash phase, flipped 0 / 1 at each toggle; 1 shows the overheat switch's frame 1, else 2 (updateMachineGunOverheat)

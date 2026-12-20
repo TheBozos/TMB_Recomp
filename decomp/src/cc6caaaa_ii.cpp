@@ -3,6 +3,7 @@
 #include "smalldata.h"
 using tmb::decomp::sdata;
 #include "tmb/decomp/routine.h"
+#include "records/GameData.h"
 #include "bozo/recomp.h"
 #include "tmb/decomp/lifted.h"
 
@@ -10,6 +11,9 @@ using tmb::decomp::sdata;
 
 namespace sym = tmb::decomp::symbols;
 using tmb::decomp::Call;
+using tmb::decomp::element;
+using tmb::decomp::as;
+using tmb::decomp::records::GameData;
 
 // int iLoadbarCB(int arg) (the load bar's vsync callback, compiled with a frame pointer): fp = sp; arg at fp +0;
 // packet = getLoadbarPacket() (kept at fp +4); the packet goes over GIF DMA (channel 2), each register write behind
@@ -158,7 +162,7 @@ TMB_ROUTINE(0x202238, "updateBarVSyncCallback__Fi", calls, none)
     call.move(fp, sp);
     call.write<uint32_t>(call.reg(fp), call.reg(a0));
     call.leave(v0, 0x4e0000);
-    call.leave(v0, call.read<uint32_t>(sym::loadbarBuf + 0xc));
+    call.leave(v0, element<&GameData::loadbarBuf>(sym::loadbarBuf).qwordCount);
     call.write<uint32_t>(call.reg(fp) + 4, call.reg(v0));
     call.leave(v1, call.read<uint32_t>(call.reg(fp) + 4));
     call.leave(v0, call.reg(v1) - 0x2);

@@ -5,6 +5,7 @@
 using tmb::decomp::sdata;
 #include "tmb/decomp/ps2float.h"
 #include "tmb/decomp/routine.h"
+#include "records/FVector.h"
 #include "frames/envheli.h"
 #include "records/hierhead.h"
 #include "records/Vehicle.h"
@@ -16,6 +17,7 @@ using tmb::decomp::sdata;
 namespace sym = tmb::decomp::symbols;
 namespace ps2 = tmb::decomp::ps2;
 using tmb::decomp::Call;
+using tmb::decomp::records::FVector;
 using namespace tmb::decomp::frames;
 using tmb::decomp::element;
 using tmb::decomp::records::hierhead;
@@ -28,10 +30,11 @@ using tmb::decomp::records::HierCsPool;
 // AddEpNode__7EnvHeliP9_hierhead
 TMB_ROUTINE(0x12a368, "AddEpNode__7EnvHeliP9_hierhead", leaf, v0)
 {
-    const int32_t value = call.read<int32_t>(call.arg(1));
+    // type: a0 EnvHeli
+    const int32_t value = std::bit_cast<int32_t>(as<hierhead>(call.arg(1))->word);
     if (static_cast<int32_t>((value & 0xfffc0000u)) != -1669332992)
     {
-        call.write<int32_t>(call.arg(0) + 0x294u, static_cast<int32_t>(call.arg(1)));
+        as<EnvHeli>(call.arg(0))->hier = std::bit_cast<uint32_t>(static_cast<int32_t>(static_cast<int32_t>(call.arg(1))));
         call.ret((value & 0xfffc0000u));
 
         // The registers the original leaves.
@@ -82,18 +85,19 @@ TMB_ROUTINE(0x129798, "Update__7EnvHeli", calls, none)
     {
         call.open64(0x10, {{ra, 0}});
         const uint32_t self = call.reg(a0);
-        call.leave(v1, call.read<uint32_t>(self + 0x90));
+        call.leave(v1, as<EnvHeli>(self)->cs);
         // type: v1 HierCsPool
         if (call.reg64(v1) == 0)
             return finish();
-        call.leave(v0, call.read<uint32_t>(self + 0x10));
+        call.leave(v0, as<EnvHeli>(self)->dying);
         if (call.reg64(v0) != 0)
         {
             if (call.callGuest(8, kUpdateDeath, kDied))
                 return;
             return finish();
         }
-        call.leave(v0, call.read<uint8_t>(call.reg(v1) + 0xc));
+        // type: v1 HierCsPool
+        call.leave(v0, as<HierCsPool>(call.reg(v1))->drawMe);
         [[fallthrough]];
     }
     case kCheckShown:
@@ -135,12 +139,14 @@ TMB_ROUTINE(0x12a310, "GetHeading__7EnvHeliP8_fvectorT1", calls, none)
     {
         call.open64(0x20, {{ra, 0x10}});
         const uint32_t from = call.reg(a1), to = call.reg(a2);
+        // type: to FVector
+        // type: from FVector
         f[3] = 0;
         f[1] = call.read<uint32_t>(to);
-        f[0] = call.read<uint32_t>(from + 4);
+        f[0] = std::bit_cast<uint32_t>(as<FVector>(from)->y);
         f[2] = call.read<uint32_t>(to + 4);
         f[13] = bozo::fsub(ctx, f[2], f[0]);
-        f[0] = call.read<uint32_t>(from);
+        f[0] = std::bit_cast<uint32_t>(as<FVector>(from)->x);
         bozo::fcompare(ctx, bozo::ps2f::eq(f[13], f[3]));
         const bool zero = bozo::fcond(ctx);
         f[12] = bozo::fsub(ctx, f[1], f[0]);
@@ -189,15 +195,15 @@ TMB_ROUTINE(0x129568, "InitBefore__7EnvHeli", calls, none)
         call.leave(v0, 3);
         call.move(s0, a0);
         const uint32_t self = call.reg(s0);
-        call.write<uint32_t>(self + 0x294, 0);
+        as<EnvHeli>(self)->hier = 0;
         call.leave(a0, self + 0x30);
-        call.write<uint32_t>(self + 0x10, 0);
+        as<EnvHeli>(self)->dying = 0;
         f[13] = f[12];
-        call.write<uint32_t>(self + 0x14, 0);
+        as<EnvHeli>(self)->deathFrame = 0;
         f[14] = f[12];
-        call.write<uint32_t>(self + 0x18, 0);
-        call.write<uint32_t>(self + 0x90, 0);
-        call.write<uint32_t>(self + 0xc, 3);
+        as<EnvHeli>(self)->attackFrames = 0;
+        as<EnvHeli>(self)->cs = 0;
+        as<EnvHeli>(self)->hitPoints = 3;
         if (call.callGuest(8, kSetFVector, kSet))
             return;
     }
@@ -1112,7 +1118,8 @@ fastLeft:
     goto ease;
 level:
     f[14] = call.read<uint32_t>(0x4f7dc8); // 0.01f
-    f[12] = call.read<uint32_t>(call.reg(v0) + 0x64);
+    // type: v0 HierCsPool
+    f[12] = as<HierCsPool>(call.reg(v0))->roll;
 ease:
     f[15] = call.read<uint32_t>(0x4f7dcc); // 0.0001f
      if (call.callGuest(8, kSmoothEasyInTC, kAfterSmoothEasyInTC)) return;

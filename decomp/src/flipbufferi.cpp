@@ -3,11 +3,16 @@
 // Written by hand from the lifted routines.
 #include "symbols.h"
 #include "tmb/decomp/routine.h"
+#include "records/GameData.h"
 
+#include <bit>
 #include <cstdint>
 
 namespace sym = tmb::decomp::symbols;
 using tmb::decomp::Call;
+using tmb::decomp::fieldAt;
+using tmb::decomp::as;
+using tmb::decomp::records::GameData;
 
 namespace
 {
@@ -70,7 +75,7 @@ TMB_ROUTINE(0x12ad48, "iFlipBufferCB__Fi", calls, v0)
     {
     case 0:
         enter(call, 0x30, {{ra, 0x20}, {fp, 0x10}});
-        if (call.read<int32_t>(sym::g_flpBufActive) == 0)
+        if (std::bit_cast<int32_t>(fieldAt<&GameData::g_flpBufActive>(sym::g_flpBufActive)) == 0)
         {
             call.leave(v0, 0);
             return leave(call, 0x30, {{ra, 0x20}, {fp, 0x10}});

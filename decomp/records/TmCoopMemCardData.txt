@@ -5,3 +5,4 @@ instances 0 24 0
 8 uint32_t flags bits 0-5 player 1's flag bytes (+0x489, +0x48b..+0x48e, +0x2234), 6-10 player 2's, bit 11 player 1's +0x2234 again
 array c uint8_t player1Ammo 9  # player 1's nine weapon counts' low bytes (selectGame: game + 0x1b28f4 + i * 4)
 array 18 uint8_t player2Ammo 9  # player 2's (selectGame: game + 0x1b2948 + i * 4)
+view 8 uint8_t flagsLow flags' low byte (bits 0..7: player 1's flags and player 2's first two; UiMemCard::selectGame reads it alone for bit 7)

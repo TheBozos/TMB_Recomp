@@ -19,13 +19,14 @@ using tmb::decomp::sdata;
 namespace sym = tmb::decomp::symbols;
 namespace ps2 = tmb::decomp::ps2;
 using tmb::decomp::Call;
+using tmb::decomp::fieldAt;
 using namespace tmb::decomp::frames;
 
 // playerTimeButtonPressed__7VehiclePiT1PcT3
 TMB_ROUTINE(0x1577c8, "playerTimeButtonPressed__7VehiclePiT1PcT3", leaf, v0)
 {
     call.write<int32_t>(call.arg(2), 0);
-    const int32_t value = call.read<int32_t>(call.arg(0) + 0x20c8u);
+    const int32_t value = std::bit_cast<int32_t>(as<Vehicle>(call.arg(0))->frameTime);
     const int32_t value2 = call.read<int32_t>(call.arg(1));
     call.write<int32_t>(call.arg(1), static_cast<int32_t>((value2 + value)));
     const bool isLess = static_cast<int64_t>(static_cast<int32_t>((value2 + value))) < 20;
@@ -85,7 +86,7 @@ TMB_ROUTINE(0x1577c8, "playerTimeButtonPressed__7VehiclePiT1PcT3", leaf, v0)
 TMB_ROUTINE(0x157820, "playerTimeButtonReleased__7VehiclePiT1PcT3", leaf, v0)
 {
     call.write<int32_t>(call.arg(1), 0);
-    const int32_t value = call.read<int32_t>(call.arg(0) + 0x20c8u);
+    const int32_t value = std::bit_cast<int32_t>(as<Vehicle>(call.arg(0))->frameTime);
     const int32_t value2 = call.read<int32_t>(call.arg(2));
     call.write<int32_t>(call.arg(2), static_cast<int32_t>((value2 + value)));
     const bool isLess = static_cast<int64_t>(static_cast<int32_t>((value2 + value))) < 21;
@@ -197,14 +198,14 @@ vehicleReady:
     call.leave(v0, 0x1a0000);
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(v0, call.reg(v1) + call.reg(v0));
-    call.leave(a0, as<TheGame>(call.reg(v0) - 0x1a8000)->gameMode);
+    call.leave(a0, fieldAt<&TheGame::gameMode>(call.reg(v0) + 0x6650));
     // type: v0 TheGame 0x1a8000
     if (call.reg64(a0) != call.reg64(s0))
     {
         call.leave(a0, as<Vehicle>(call.reg(s1))->controller);
         goto combo;
     }
-    call.leave(v0, as<TheGame>(call.reg(v0) - 0x1a8000)->difficulty);
+    call.leave(v0, fieldAt<&TheGame::difficulty>(call.reg(v0) + 0x6654));
     call.leave(v0, static_cast<int64_t>(call.reg64(v0)) < 2);
     {
         const bool c = call.reg64(v0) == 0;
@@ -214,7 +215,7 @@ vehicleReady:
     }
     call.leave(v0, call.reg(v1) + call.reg(v0));
     // type: v0 TheGame 0x1b0000
-    call.leave(v1, as<TheGame>(call.reg(v0) - 0x1b0000)->level);
+    call.leave(v1, fieldAt<&TheGame::level>(call.reg(v0) + 0x3db0));
     call.leave(v0, static_cast<int64_t>(call.reg64(v1)) < 2);
     if (call.reg64(v1) == call.reg64(a0))
         goto level1;
@@ -1619,7 +1620,7 @@ view1:
     call.leave(a0, sdata->game);
     call.leave(v0, 0x1b0000);
     call.leave(v0, call.reg(a0) + call.reg(v0));
-    call.leave(v1, as<TheGame>(call.reg(v0) - 0x1b0000)->playerCount);
+    call.leave(v1, fieldAt<&TheGame::playerCount>(call.reg(v0) + 0x3db8));
     call.leave(v1, static_cast<int64_t>(call.reg64(v1)) < 3);
     call.leave(v0, 1);
     if (call.reg64(v1) == 0)
@@ -1651,14 +1652,14 @@ readSplit:
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(v0, call.reg(a0) + call.reg(v0));
     // type: v0 TheGame 0x1a8000
-    call.leave(v1, as<TheGame>(call.reg(v0) - 0x1a8000)->gameMode);
+    call.leave(v1, fieldAt<&TheGame::gameMode>(call.reg(v0) + 0x6650));
     call.leave(v1, static_cast<int64_t>(call.reg64(v1)) < 4);
     call.leave(v0, 0x1b0000);
     if (call.reg64(v1) != 0)
         goto checkPause;
     call.leave(v0, call.reg(a0) + call.reg(v0));
     // type: v0 TheGame 0x1b0000
-    call.leave(v1, as<TheGame>(call.reg(v0) - 0x1b0000)->playerCount);
+    call.leave(v1, fieldAt<&TheGame::playerCount>(call.reg(v0) + 0x3db8));
     call.leave(v1, static_cast<int64_t>(call.reg64(v1)) < 3);
     call.leave(v0, 0x1b0000);
     if (call.reg64(v1) == 0)
@@ -1695,7 +1696,7 @@ view6:
     call.leave(v0, 0x1b0000);
 checkPause:
     call.leave(v0, call.reg(a0) + call.reg(v0));
-    call.leave(v1, as<TheGame>(call.reg(v0) - 0x1b0000)->playerCount);
+    call.leave(v1, fieldAt<&TheGame::playerCount>(call.reg(v0) + 0x3db8));
     call.leave(v1, static_cast<int64_t>(call.reg64(v1)) < 2);
     call.leave(a0, 0x400);
     if (call.reg64(v1) == 0)

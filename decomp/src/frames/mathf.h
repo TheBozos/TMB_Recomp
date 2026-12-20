@@ -175,6 +175,19 @@ namespace tmb::decomp::frames
         uint64_t savedRa;                        // +0x50
         uint8_t pad6[0x8];
     };
+    // mathfTransform3dTo2d__FiP8_fvectorT1
+    struct MathfTransform3dTo2dFrame
+    {
+        uint32_t worldX;                         // +0x0 point x plus the view translation (float), the transform's input; in the frame (0x80, kFrame), not the caller's
+        uint32_t worldY;                         // +0x4 point y plus translation (float)
+        uint32_t worldZ;                         // +0x8 point z plus translation (float)
+        uint32_t worldW;                         // +0xc w, 1.0
+        uint32_t screenX;                        // +0x10 the transformed x (float), before the divide by w
+        uint32_t screenY;                        // +0x14 the transformed y (float)
+        uint32_t screenZ;                        // +0x18 the transformed z (float)
+        uint32_t screenW;                        // +0x1c the transformed w (float): 1/w scales the rest, stored at out +8
+        uint8_t pad0[0x60];
+    };
 #pragma pack(pop)
     static_assert(sizeof(MathfRotMatrixHFrame) == 0x30);
     static_assert(offsetof(MathfRotMatrixHFrame, savedF20) == 0x20);
@@ -257,4 +270,13 @@ namespace tmb::decomp::frames
     static_assert(offsetof(MathfMatrixFromCsAndPlaneFrame, savedS2) == 0x30);
     static_assert(offsetof(MathfMatrixFromCsAndPlaneFrame, savedS3) == 0x40);
     static_assert(offsetof(MathfMatrixFromCsAndPlaneFrame, savedRa) == 0x50);
+    static_assert(sizeof(MathfTransform3dTo2dFrame) == 0x80);
+    static_assert(offsetof(MathfTransform3dTo2dFrame, worldX) == 0x0);
+    static_assert(offsetof(MathfTransform3dTo2dFrame, worldY) == 0x4);
+    static_assert(offsetof(MathfTransform3dTo2dFrame, worldZ) == 0x8);
+    static_assert(offsetof(MathfTransform3dTo2dFrame, worldW) == 0xc);
+    static_assert(offsetof(MathfTransform3dTo2dFrame, screenX) == 0x10);
+    static_assert(offsetof(MathfTransform3dTo2dFrame, screenY) == 0x14);
+    static_assert(offsetof(MathfTransform3dTo2dFrame, screenZ) == 0x18);
+    static_assert(offsetof(MathfTransform3dTo2dFrame, screenW) == 0x1c);
 }

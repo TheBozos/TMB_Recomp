@@ -23,6 +23,8 @@ using tmb::decomp::records::Vehicle;
 using tmb::decomp::sdata;
 #include "tmb/decomp/ps2float.h"
 #include "tmb/decomp/routine.h"
+#include "records/Interactives.h"
+#include "records/GameData.h"
 #include "frames/weap.h"
 #include "records/Camera.h"
 #include "records/WeaponsFireSlot.h"
@@ -36,6 +38,9 @@ using tmb::decomp::sdata;
 namespace sym = tmb::decomp::symbols;
 namespace ps2 = tmb::decomp::ps2;
 using tmb::decomp::Call;
+using tmb::decomp::fieldAt;
+using tmb::decomp::records::Interactives;
+using tmb::decomp::records::GameData;
 using namespace tmb::decomp::frames;
 using tmb::decomp::element;
 using tmb::decomp::records::Camera;
@@ -49,7 +54,7 @@ using tmb::decomp::records::FVector;
 TMB_ROUTINE(0x1baa08, "ClearGasCanReticle__7WeaponsP6Weapon", leaf, v0)
 {
     const uint32_t arg0 = call.arg(0);
-    const int32_t value = call.read<int32_t>(call.arg(1) + 0x48u);
+    const int32_t value = std::bit_cast<int32_t>(as<Weapon>(call.arg(1))->shadowSlot);
     if (static_cast<int32_t>(value) < 0)
     {
         call.ret(call.arg(0));
@@ -60,9 +65,11 @@ TMB_ROUTINE(0x1baa08, "ClearGasCanReticle__7WeaponsP6Weapon", leaf, v0)
     else
     {
         call.write<int32_t>(((call.arg(0) + 0x8000u) + (value << 2)) + 0x2fb8u, 0);
-        const int32_t value2 = call.read<int32_t>(call.arg(1) + 0x48u);
+        // type: a1 Weapon
+        const int32_t value2 = std::bit_cast<int32_t>(as<Weapon>(call.arg(1))->shadowSlot);
         const int32_t value3 = call.read<int32_t>(((call.arg(0) + 0x8000u) + (value2 << 2)) + 0x2fa8u);
-        call.write<int8_t>(value3 + 0xcu, 0);
+        // type: value3 HierCsPool
+        as<HierCsPool>(value3)->drawMe = std::bit_cast<uint8_t>(static_cast<int8_t>(0));
         call.ret((value2 << 2));
 
         // The registers the original leaves.
@@ -76,7 +83,8 @@ TMB_ROUTINE(0x1bab00, "ClearSatelliteReticle__7WeaponsP7Vehicle", leaf, v0)
 {
     const uint32_t arg0 = call.arg(0);
     const uint64_t arg64_1 = call.arg64(1);
-    const int32_t value = call.read<int32_t>(call.arg(1) + 0x2394u);
+    const int32_t value = std::bit_cast<int32_t>(as<Vehicle>(call.arg(1))->weaponReticle);
+    // type: value HierCsPool
     if (static_cast<int32_t>(value) == 0)
     {
         call.ret(call.arg(0));
@@ -88,13 +96,16 @@ TMB_ROUTINE(0x1bab00, "ClearSatelliteReticle__7WeaponsP7Vehicle", leaf, v0)
     }
     else
     {
-        const int32_t value2 = call.read<int32_t>(value);
-        const int32_t value3 = call.read<int32_t>(value2);
+        const int32_t value2 = std::bit_cast<int32_t>(as<HierCsPool>(value)->epNode);
+        // type: value2 hierhead
+        const int32_t value3 = std::bit_cast<int32_t>(as<hierhead>(value2)->word);
         const int32_t value4 = call.read<int32_t>(((call.arg(0) + 0x8000u) + ((static_cast<uint32_t>(value3) >> 18) - 0xfd2u << 2)) + 0x2fecu);
+        // type: value4 HierCsPool
         call.write<int32_t>(((call.arg(0) + 0x8000u) + ((static_cast<uint32_t>(value3) >> 18) - 0xfd2u << 2)) + 0x2ffcu, 0);
-        call.write<int8_t>(value4 + 0xcu, 0);
-        call.write<int32_t>(call.arg(1) + 0x2380u, 0);
-        call.write<int32_t>(call.arg(1) + 0x2394u, 0);
+        as<HierCsPool>(value4)->drawMe = std::bit_cast<uint8_t>(static_cast<int8_t>(0));
+        // type: a1 Vehicle
+        as<Vehicle>(call.arg(1))->satellitesOut = std::bit_cast<uint32_t>(static_cast<int32_t>(0));
+        as<Vehicle>(call.arg(1))->weaponReticle = std::bit_cast<uint32_t>(static_cast<int32_t>(0));
         call.ret(((static_cast<uint32_t>(value3) >> 18) - 0xfd2u << 2));
 
         // The registers the original leaves.
@@ -109,7 +120,7 @@ TMB_ROUTINE(0x1bab00, "ClearSatelliteReticle__7WeaponsP7Vehicle", leaf, v0)
 TMB_ROUTINE(0x1bac10, "ClearWreckingBallReticle__7WeaponsP6Weapon", leaf, v0)
 {
     const uint32_t arg0 = call.arg(0);
-    const int32_t value = call.read<int32_t>(call.arg(1) + 0x48u);
+    const int32_t value = std::bit_cast<int32_t>(as<Weapon>(call.arg(1))->shadowSlot);
     if (static_cast<int32_t>(value) < 0)
     {
         call.ret(call.arg(0));
@@ -120,9 +131,11 @@ TMB_ROUTINE(0x1bac10, "ClearWreckingBallReticle__7WeaponsP6Weapon", leaf, v0)
     else
     {
         call.write<int32_t>(((call.arg(0) + 0x8000u) + (value << 2)) + 0x3020u, 0);
-        const int32_t value2 = call.read<int32_t>(call.arg(1) + 0x48u);
+        // type: a1 Weapon
+        const int32_t value2 = std::bit_cast<int32_t>(as<Weapon>(call.arg(1))->shadowSlot);
         const int32_t value3 = call.read<int32_t>(((call.arg(0) + 0x8000u) + (value2 << 2)) + 0x3010u);
-        call.write<int8_t>(value3 + 0xcu, 0);
+        // type: value3 HierCsPool
+        as<HierCsPool>(value3)->drawMe = std::bit_cast<uint8_t>(static_cast<int8_t>(0));
         call.ret((value2 << 2));
 
         // The registers the original leaves.
@@ -145,7 +158,8 @@ namespace
             v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8, t1 = 9
         };
         const uint32_t weapon = call.reg(a1);
-        const auto result = [&](uint32_t slot) { call.write<uint32_t>(weapon + 0x48, slot); };
+        // type: weapon Weapon
+        const auto result = [&](uint32_t slot) { as<Weapon>(weapon)->shadowSlot = slot; };
         if (call.from != first && call.from != second)
         {
             call.move(t0, a0);
@@ -166,7 +180,7 @@ namespace
                 if (call.reg64(v0) == 0)
                 {
                     as<HierCsPool>(call.reg(v1))->drawMe = static_cast<uint8_t>(call.reg(a3));
-                    call.leave(v0, call.read<uint32_t>(weapon + 0x110));
+                    call.leave(v0, as<Weapon>(weapon)->owner);
                     // type: v0 Vehicle
                     call.leave(v0, as<Vehicle>(call.reg(v0))->state);
                     call.write<uint32_t>(flag, call.reg64(v0) != call.reg64(t1) ? 0 : call.reg(v0));
@@ -185,7 +199,7 @@ namespace
             call.leave(v0, 0xffffffffu);
             if (!full)
                 return result(call.reg(v0));
-            call.leave(v0, call.read<uint32_t>(weapon + 0x110));
+            call.leave(v0, as<Weapon>(weapon)->owner);
             call.leave(a0, 1);
             // type: v0 Vehicle
             call.leave(v1, as<Vehicle>(call.reg(v0))->state);
@@ -259,13 +273,13 @@ namespace
             f[1] = gp(gpOffset);
             call.move(s0, a0);
             const uint32_t self = call.reg(s0);
-            f[0] = call.read<uint32_t>(self + 0x70);
-            f[12] = call.read<uint32_t>(self + 0x94);
+            f[0] = as<Weapon>(self)->mph;
+            f[12] = as<Weapon>(self)->velocityY;
             f[13] = bozo::fmul(ctx, f[0], f[1]);
             bozo::fcompare(ctx, bozo::ps2f::lt(f[13], f[12]));
             f[14] = gp(static_cast<uint16_t>(gpOffset + 4));
             if (!bozo::fcond(ctx))
-                f[14] = call.read<uint32_t>(self + 0x50);
+                f[14] = as<Weapon>(self)->transFactor;
             f[15] = gp(static_cast<uint16_t>(gpOffset + 8));
             if (call.callGuest(8, kSmoothEasyIn, kEased))
                 return;
@@ -301,7 +315,7 @@ namespace
             call.leave(a2, sp);
             f[0] = bozo::fmul(ctx, f[0], f[1]);
             call.leave(a0, call.reg(a0) + 0x20);
-            call.write<uint32_t>(sp + 8, f[0]);
+            as<WeapSpinTransFrame>(sp)->stepZ = f[0];
             if (call.callGuest(8, kMulTransVec, kTurned))
                 return;
         }
@@ -348,7 +362,7 @@ TMB_ROUTINE(0x1baa48, "GetSatelliteReticle__7WeaponsP7Vehicle", calls, none)
         kFirst = 0x1baa60, kSecond = 0x1baac8, kSlots = 0xafec
     };
     const uint32_t vehicle = call.reg(a1);
-    const auto result = [&](uint32_t reticle) { call.write<uint32_t>(vehicle + 0x2394, reticle); };
+    const auto result = [&](uint32_t reticle) { as<Vehicle>(vehicle)->weaponReticle = reticle; };
     if (call.from != kFirst && call.from != kSecond)
     {
         call.leave(v0, kSlots);
@@ -368,7 +382,7 @@ TMB_ROUTINE(0x1baa48, "GetSatelliteReticle__7WeaponsP7Vehicle", calls, none)
             if (call.reg64(v0) == 0)
             {
                 as<HierCsPool>(call.reg(v1))->drawMe = static_cast<uint8_t>(call.reg(t0));
-                call.leave(v0, call.read<uint32_t>(vehicle + 0x580));
+                call.leave(v0, as<Vehicle>(vehicle)->state);
                 call.write<uint32_t>(slot + 0x10, call.reg64(v0) != call.reg64(t1) ? 0 : call.reg(v0));
                 call.leave(v0, call.read<uint32_t>(slot));
                 return result(call.reg(v0));
@@ -386,7 +400,7 @@ TMB_ROUTINE(0x1baa48, "GetSatelliteReticle__7WeaponsP7Vehicle", calls, none)
         call.leave(v0, 1);
         if (!full)
             return result(0);
-        call.leave(v1, call.read<uint32_t>(vehicle + 0x580));
+        call.leave(v1, as<Vehicle>(vehicle)->state);
         const bool driven = call.reg64(v1) == call.reg64(v0);
         call.leave(v0, kSlots);
         if (!driven)
@@ -440,9 +454,10 @@ TMB_ROUTINE(0x1b4130, "UpdatePlasmaBallTrans__6Weapon", calls, none)
     // 0x1d0 + axis).
     const auto next = [&](uint32_t axis) {
         const uint32_t self = call.reg(s0);
-        call.leave(v0, call.read<uint32_t>(self + 0x130));
+        // type: self Weapon
+        call.leave(v0, as<Weapon>(self)->model);
         f[14] = f[21];
-        call.leave(v1, call.read<uint32_t>(self + 0x114));
+        call.leave(v1, as<Weapon>(self)->targetVehicle);
         f[15] = f[20];
         call.write<uint32_t>(call.reg(v0) + 0x10 + axis - 4, f[0]);
         f[12] = call.read<uint32_t>(call.reg(v0) + 0x10 + axis);
@@ -454,13 +469,13 @@ TMB_ROUTINE(0x1b4130, "UpdatePlasmaBallTrans__6Weapon", calls, none)
     {
         call.open64(0x30, {{s0, 0}, {ra, 0x10}});
         const uint32_t sp = call.sp();
-        call.write<uint32_t>(sp + 0x28, f[21]);
+        as<WeaponUpdatePlasmaBallTransFrame>(sp)->savedF21 = f[21];
         call.move(s0, a0);
-        call.write<uint32_t>(sp + 0x20, f[20]);
+        as<WeaponUpdatePlasmaBallTransFrame>(sp)->savedF20 = f[20];
         const uint32_t self = call.reg(s0);
         f[21] = call.read<uint32_t>(call.gpRelative(static_cast<int16_t>(0xb648)));
-        call.leave(v0, call.read<uint32_t>(self + 0x130));
-        call.leave(v1, call.read<uint32_t>(self + 0x114));
+        call.leave(v0, as<Weapon>(self)->model);
+        call.leave(v1, as<Weapon>(self)->targetVehicle);
         f[14] = f[21];
         f[20] = call.read<uint32_t>(call.gpRelative(static_cast<int16_t>(0xb64c)));
         // type: v0 HierCsPool
@@ -486,8 +501,8 @@ TMB_ROUTINE(0x1b4130, "UpdatePlasmaBallTrans__6Weapon", calls, none)
     {
         call.leave(v0, as<Weapon>(call.reg(s0))->model);
         const uint32_t sp = call.sp();
-        f[21] = call.read<uint32_t>(sp + 0x28);
-        f[20] = call.read<uint32_t>(sp + 0x20);
+        f[21] = as<WeaponUpdatePlasmaBallTransFrame>(sp)->savedF21;
+        f[20] = as<WeaponUpdatePlasmaBallTransFrame>(sp)->savedF20;
         call.close64(0x30, {{ra, 0x10}, {s0, 0}});
         // type: v0 HierCsPool
         as<HierCsPool>(call.reg(v0))->positionZ = f[0];
@@ -676,16 +691,17 @@ TMB_ROUTINE(0x1ba6c8, "CreateFire__7WeaponsP8_fvectorfiT1f", calls, none)
         call.leave(v0, call.reg(v0) + call.reg(a1));
         call.leave(a0, call.reg(a0) + call.reg(v1));
         const uint32_t slot = call.reg(v0);
-        call.write<uint32_t>(slot + 0x3050, f[12]);
+        // type: slot WeaponsFireSlot -0x3040
+        as<WeaponsFireSlot>(slot + 0x3040)->time = f[12];
         call.leave(a0, self + call.reg(a0));
         call.leave(a0, call.reg(a0) + 0x20);
-        call.write<uint32_t>(slot + 0x3044, call.reg(a2));
+        as<WeaponsFireSlot>(slot + 0x3040)->inUse = call.reg(a2);
         const uint32_t pos = call.reg(s0);
-        f[13] = call.read<uint32_t>(pos + 4);
-        f[14] = call.read<uint32_t>(pos + 8);
-        f[12] = call.read<uint32_t>(pos);
-        call.write<uint32_t>(slot + 0x304c, call.reg(t1));
-        call.write<uint32_t>(slot + 0x3048, 0);
+        f[13] = std::bit_cast<uint32_t>(as<FVector>(pos)->y);
+        f[14] = std::bit_cast<uint32_t>(as<FVector>(pos)->z);
+        f[12] = std::bit_cast<uint32_t>(as<FVector>(pos)->x);
+        as<WeaponsFireSlot>(slot + 0x3040)->kind = call.reg(t1);
+        as<WeaponsFireSlot>(slot + 0x3040)->age = 0;
         if (call.callGuest(8, kSetFVector, kSet))
             return;
     }
@@ -729,7 +745,7 @@ TMB_ROUTINE(0x1b7200, "ComputeReflection__7WeaponsP6WeaponP8_fvectorT2", calls, 
         call.move(s0, a2);
         const uint32_t weapon = call.reg(a1);
         call.leave(a2, weapon + 0x80);
-        call.leave(v0, call.read<uint32_t>(weapon + 0x130));
+        call.leave(v0, as<Weapon>(weapon)->model);
         call.leave(a1, call.reg(v0) + 0x10);
         if (call.callGuest(8, kSubVector, kSubtracted))
             return;
@@ -740,7 +756,7 @@ TMB_ROUTINE(0x1b7200, "ComputeReflection__7WeaponsP6WeaponP8_fvectorT2", calls, 
         const uint32_t sp = call.sp();
         f[1] = 0;
         bool zero = true;
-        f[0] = call.read<uint32_t>(sp);
+        f[0] = as<WeaponsComputeReflectionFrame>(sp)->directionX;
         for (uint32_t offset = 4; offset <= 12 && zero; offset += 4)
         {
             bozo::fcompare(ctx, bozo::ps2f::eq(f[0], f[1]));
@@ -752,7 +768,7 @@ TMB_ROUTINE(0x1b7200, "ComputeReflection__7WeaponsP6WeaponP8_fvectorT2", calls, 
         if (zero)
         {
             f[0] = call.read<uint32_t>(call.gpRelative(static_cast<int16_t>(0xb6a0)));
-            call.write<uint32_t>(sp + 4, f[0]);
+            as<WeaponsComputeReflectionFrame>(sp)->directionY = f[0];
         }
         else
         {
@@ -778,15 +794,15 @@ TMB_ROUTINE(0x1b7200, "ComputeReflection__7WeaponsP6WeaponP8_fvectorT2", calls, 
         f[3] = call.read<uint32_t>(normal + 4);
         call.leave(a1, sp);
         f[1] = bozo::fmul(ctx, f[0], f[1]);
-        call.leave(a2, sp + 0x10);
+        call.leave(a2, sp + offsetof(WeaponsComputeReflectionFrame, reflectX));
         f[2] = bozo::fmul(ctx, f[0], f[2]);
         f[0] = bozo::fmul(ctx, f[0], f[3]);
         f[1] = bozo::fadd(ctx, f[1], f[1]);
         f[2] = bozo::fadd(ctx, f[2], f[2]);
         f[0] = bozo::fadd(ctx, f[0], f[0]);
-        call.write<uint32_t>(sp + 0x18, f[1]);
-        call.write<uint32_t>(sp + 0x10, f[2]);
-        call.write<uint32_t>(sp + 0x14, f[0]);
+        as<WeaponsComputeReflectionFrame>(sp)->reflectZ = f[1];
+        as<WeaponsComputeReflectionFrame>(sp)->reflectX = f[2];
+        as<WeaponsComputeReflectionFrame>(sp)->reflectY = f[0];
         if (call.callGuest(8, kAddVector, kAdded))
             return;
     }
@@ -841,9 +857,9 @@ TMB_ROUTINE(0x1b6eb8, "WreckingBallHD__6Weapon", calls, none)
         const uint32_t self = call.reg(s0);
         call.leave(s1, call.reg(v1) + call.reg(v0));
         call.leave(a1, self + 0x80);
-        call.leave(a0, call.read<uint32_t>(self + 0x130));
+        call.leave(a0, as<Weapon>(self)->model);
         call.leave(a2, call.sp());
-        call.leave(a3, call.read<uint32_t>(self + 0x44));
+        call.leave(a3, as<Weapon>(self)->ownerId);
         call.leave(a0, call.reg(a0) + 0x10);
         if (call.callGuest(8, kPntSphereTest, kTested))
             return;
@@ -858,13 +874,13 @@ TMB_ROUTINE(0x1b6eb8, "WreckingBallHD__6Weapon", calls, none)
     case kChecked:
     {
         const uint32_t sp = call.sp();
-        const bool hit = call.read<int8_t>(sp + 0x30) != 0;
-        call.leave(v0, call.read<uint16_t>(sp + 0x2c));
+        const bool hit = as<WeaponWreckingBallHDFrame>(sp)->hitFlag != 0;
+        call.leave(v0, as<WeaponWreckingBallHDFrame>(sp)->hitObject);
         if (!hit)
             break;
         phase = Phase::hit;
         const bool object = call.reg64(v0) != 0;
-        call.leave(a2, sp + 0x40);
+        call.leave(a2, sp + offsetof(WeaponWreckingBallHDFrame, vehicleIndex));
         if (!object)
             break;
         call.leave(a0, sdata->game);
@@ -903,19 +919,19 @@ TMB_ROUTINE(0x1b6eb8, "WreckingBallHD__6Weapon", calls, none)
     if (phase == Phase::hit)
     {
         const uint32_t sp = call.sp();
-        f[0] = call.read<uint32_t>(sp);
+        f[0] = as<WeaponWreckingBallHDFrame>(sp)->hitNormalX;
         f[1] = 0;
         bozo::fcompare(ctx, bozo::ps2f::eq(f[0], f[1]));
         bool flat = bozo::fcond(ctx);
         f[12] = sdata->WRECKING_BALL_RANGE;
         if (!flat)
         {
-            f[0] = call.read<uint32_t>(sp + 4);
+            f[0] = as<WeaponWreckingBallHDFrame>(sp)->hitNormalY;
             bozo::fcompare(ctx, bozo::ps2f::eq(f[0], f[1]));
             flat = bozo::fcond(ctx);
             if (!flat)
             {
-                f[0] = call.read<uint32_t>(sp + 8);
+                f[0] = as<WeaponWreckingBallHDFrame>(sp)->hitNormalZ;
                 call.leave(at, kTwo);
                 f[1] = kTwo;
                 call.leave(v0, as<Weapon>(call.reg(s0))->model);
@@ -936,17 +952,17 @@ TMB_ROUTINE(0x1b6eb8, "WreckingBallHD__6Weapon", calls, none)
     const uint32_t self = call.reg(s0);
     call.leave(v0, sdata->game);
     call.leave(v1, 0x1b0000);
-    call.leave(a0, call.read<uint32_t>(self + 0x130));
+    call.leave(a0, as<Weapon>(self)->model);
     call.leave(v0, call.reg(v0) + call.reg(v1));
     // type: a0 HierCsPool
     f[1] = as<HierCsPool>(call.reg(a0))->positionZ;
     // type: v0 TheGame 0x1b0000
-    f[0] = as<TheGame>(call.reg(v0) - 0x1b0000)->defaultGroundHeight;
+    f[0] = fieldAt<&TheGame::defaultGroundHeight>(call.reg(v0) + 0x3d78);
     bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
     if (bozo::fcond(ctx))
     {
-        call.leave(v0, call.read<uint32_t>(self + 0x10));
-        call.write<uint32_t>(self + 4, call.reg(v0));
+        call.leave(v0, as<Weapon>(self)->life);
+        as<Weapon>(self)->age = call.reg(v0);
     }
     call.close64(0x80, {{ra, 0x70}, {s1, 0x60}, {s0, 0x50}});
 }
@@ -1085,7 +1101,7 @@ TMB_ROUTINE(0x1b0f30, "InitWeaponsAfter__7Weapons", calls, none)
     case kListed3:
         call.leave(v1, call.read<uint32_t>(call.reg(s0)));
         call.move(a0, s2);
-        call.leave(v0, as<TheGame>(call.reg(s3) - 0x198c20)->reticleShape3Node);
+        call.leave(v0, fieldAt<&TheGame::reticleShape3Node>(call.reg(s3) + 0x300c));
         call.move(a2, s1);
         call.leave(a1, 0xfb0);
         call.leave64(a3, 0);
@@ -1507,9 +1523,9 @@ TMB_ROUTINE(0x1b6840, "CopHD__6Weapon", calls, none)
         call.leave(s0, call.sp() + offsetof(WeaponCopHDFrame, hitResult));
         call.leave(s2, self + 0x80);
         call.move(a2, s0);
-        call.leave(a0, call.read<uint32_t>(self + 0x130));
+        call.leave(a0, as<Weapon>(self)->model);
         call.move(a1, s2);
-        call.leave(a3, call.read<uint32_t>(self + 0x44));
+        call.leave(a3, as<Weapon>(self)->ownerId);
         call.leave(a0, call.reg(a0) + 0x10);
         if (call.callGuest(8, kPntSphereTest, kTested))
             return;
@@ -1543,9 +1559,10 @@ TMB_ROUTINE(0x1b6840, "CopHD__6Weapon", calls, none)
     case kInfo:
     {
         const uint32_t self = call.reg(s1), info = call.reg(v0);
-        call.leave(a0, call.read<uint32_t>(self + 0x14));
+        // type: self Weapon
+        call.leave(a0, as<Weapon>(self)->kind);
         call.move(a2, s2);
-        call.leave(v1, call.read<uint32_t>(self + 0x130));
+        call.leave(v1, as<Weapon>(self)->model);
         call.write<uint32_t>(info + 0x10, call.reg(a0));
         call.leave(v1, call.reg(v1) + 0x10);
         call.write<uint32_t>(info + 8, call.reg(s0));
@@ -1594,20 +1611,21 @@ TMB_ROUTINE(0x1b6840, "CopHD__6Weapon", calls, none)
     owner:
     {
         const uint32_t owner = call.reg(a0);
+        // type: owner Vehicle
         call.leave(v1, as<Weapon>(call.reg(s1))->kindState);
-        call.leave(v0, call.read<uint32_t>(owner + 0x2504));
+        call.leave(v0, as<Vehicle>(owner)->salvoStamp);
         if (call.reg64(v1) != call.reg64(v0))
         {
-            call.leave(a3, call.read<uint32_t>(owner + 0x20b0));
+            call.leave(a3, as<Vehicle>(owner)->ownerId);
             goto dispatch;
         }
-        call.leave(a1, call.read<uint32_t>(owner + 0x2508));
-        call.leave(v1, call.read<uint32_t>(owner + 0x580));
+        call.leave(a1, as<Vehicle>(owner)->salvoHits);
+        call.leave(v1, as<Vehicle>(owner)->state);
         call.leave(v0, call.reg(a1) + 1);
-        call.write<uint32_t>(owner + 0x2508, call.reg(v0));
+        as<Vehicle>(owner)->salvoHits = call.reg(v0);
         if (call.reg64(v1) != call.reg64(s0))
             goto kind;
-        call.leave(a3, call.read<uint32_t>(owner + 0x20c0));
+        call.leave(a3, as<Vehicle>(owner)->viewIndex);
         call.leave(a1, call.reg(a1) + 0x3a);
         call.leave(a0, sdata->game);
         call.leave(a2, 2);
@@ -1792,7 +1810,7 @@ L_1ba634:
     call.leave(v0, call.reg(s5) + call.reg(v0));
     call.leave(a0, sdata->game);
     call.leave(a3, call.reg(a2) + 0x60);
-    call.leave(a1, as<TheGame>(call.reg(v0) - 0x198c20)->halDebrisNode);
+    call.leave(a1, fieldAt<&TheGame::halDebrisNode>(call.reg(v0) + 0x2fa0));
     f[12] = 0;
     call.leave(a2, call.reg(a2) + 0x10);
     f[13] = call.read<uint32_t>(0x4fa5e8); // 0.1f
@@ -3367,11 +3385,11 @@ afterInitTakeHitInfo:
     call.leave(v1, 1);
     call.leave(a1, as<Weapon>(call.reg(s6))->model);
     call.move(a2, s0);
-    as<TheGame>(call.reg(v0) - 0x150560)->hitInfoWeaponKind = call.reg(a0);
+    fieldAt<&TheGame::hitInfoWeaponKind>(call.reg(v0) + 0x10) = call.reg(a0);
     call.move(a0, sp);
-    as<TheGame>(call.reg(v0) - 0x150560)->hitInfoByWeapon = call.reg(v1);
+    fieldAt<&TheGame::hitInfoByWeapon>(call.reg(v0) + 0x8) = call.reg(v1);
     call.leave(a1, call.reg(a1) + 0x10);
-    as<TheGame>(call.reg(v0) - 0x150560)->hitInfoFrom = call.reg(s7);
+    fieldAt<&TheGame::hitInfoFrom>(call.reg(v0)) = call.reg(s7);
     if (call.callGuest(8, kMathfSubVector, kAfterMathfSubVector))
         return;
 afterMathfSubVector:
@@ -3687,10 +3705,10 @@ afterInitTakeHitInfo:
     call.leave(v0, as<Weapon>(call.reg(s1))->kind);
     call.move(a2, s2);
     call.leave(v1, call.reg(v1) + 0x10);
-    as<TheGame>(call.reg(s0) - 0x150560)->hitInfoByWeapon = call.reg(s3);
-    as<TheGame>(call.reg(s0) - 0x150560)->hitInfoWeaponKind = call.reg(v0);
+    fieldAt<&TheGame::hitInfoByWeapon>(call.reg(s0) + 0x8) = call.reg(s3);
+    fieldAt<&TheGame::hitInfoWeaponKind>(call.reg(s0) + 0x10) = call.reg(v0);
     call.move(a1, v1);
-    as<TheGame>(call.reg(s0) - 0x150560)->hitInfoFrom = call.reg(v1);
+    fieldAt<&TheGame::hitInfoFrom>(call.reg(s0)) = call.reg(v1);
     call.move(a0, sp);
     if (call.callGuest(8, kMathfSubVector, kAfterMathfSubVector))
         return;
@@ -3990,7 +4008,7 @@ L_1b2518:
     if (call.callGuest(8, kSmoothEasyInAngle, kAfterSmoothEasyInAngle))
         return;
 afterSmoothEasyInAngle:
-    f[12] = as<GameConst>(call.reg(s0) - 0x15b4c)->EXCEPTION_TABLE_4f6e14[3416];
+    f[12] = element<&GameConst::EXCEPTION_TABLE_4f6e14>(call.reg(s0) + 0xa8);
     f[14] = f[20];
     f[13] = as<Weapon>(call.reg(s0))->erraticPitch;
     f[15] = f[21];
@@ -4619,55 +4637,55 @@ TMB_ROUTINE(0x1ba2e8, "AddWeaponEpNode__7WeaponsiP9_hierhead", calls, none)
         return;
     }
 at00:
-    as<TheGame>(call.reg(a3) - 0x190c20)->machineGunNode = call.reg(a2);
+    fieldAt<&TheGame::machineGunNode>(call.reg(a3)) = call.reg(a2);
     return;
 at08:
-    as<TheGame>(call.reg(a3) - 0x190c20)->fireMissileNode = call.reg(a2);
+    fieldAt<&TheGame::fireMissileNode>(call.reg(a3) + 0x8) = call.reg(a2);
     return;
 at0c:
-    as<TheGame>(call.reg(a3) - 0x190c20)->homingMissileNode = call.reg(a2);
+    fieldAt<&TheGame::homingMissileNode>(call.reg(a3) + 0xc) = call.reg(a2);
     return;
 at2cAnd34:
-    as<TheGame>(call.reg(a3) - 0x190c20)->zoomieNode = call.reg(a2);
-    as<TheGame>(call.reg(a3) - 0x190c20)->reticleNode = call.reg(a2);
+    fieldAt<&TheGame::zoomieNode>(call.reg(a3) + 0x34) = call.reg(a2);
+    fieldAt<&TheGame::reticleNode>(call.reg(a3) + 0x2c) = call.reg(a2);
     return;
 at10:
-    as<TheGame>(call.reg(a3) - 0x190c20)->gasCanNode = call.reg(a2);
+    fieldAt<&TheGame::gasCanNode>(call.reg(a3) + 0x10) = call.reg(a2);
     return;
 at1c:
-    as<TheGame>(call.reg(a3) - 0x190c20)->ricochetNode = call.reg(a2);
+    fieldAt<&TheGame::ricochetNode>(call.reg(a3) + 0x1c) = call.reg(a2);
     return;
 at18:
-    as<TheGame>(call.reg(a3) - 0x190c20)->powerMissileNode = call.reg(a2);
+    fieldAt<&TheGame::powerMissileNode>(call.reg(a3) + 0x18) = call.reg(a2);
     return;
 at30:
-    as<TheGame>(call.reg(a3) - 0x190c20)->satelliteNode = call.reg(a2);
+    fieldAt<&TheGame::satelliteNode>(call.reg(a3) + 0x30) = call.reg(a2);
     return;
 at38:
-    as<TheGame>(call.reg(a3) - 0x190c20)->freezeMissileNode = call.reg(a2);
+    fieldAt<&TheGame::freezeMissileNode>(call.reg(a3) + 0x38) = call.reg(a2);
     return;
 at3c:
-    as<TheGame>(call.reg(a3) - 0x190c20)->mineNode = call.reg(a2);
+    fieldAt<&TheGame::mineNode>(call.reg(a3) + 0x3c) = call.reg(a2);
     return;
 appendList:
-    call.leave(v0, as<TheGame>(call.reg(a3) - 0x190c20)->halNodeCount);
+    call.leave(v0, fieldAt<&TheGame::halNodeCount>(call.reg(a3) + 0x9c));
     call.leave(v1, call.reg(v0) << 2);
     call.leave(v0, call.reg(v0) + 1);
     call.leave(v1, call.reg(a3) + call.reg(v1));
-    as<TheGame>(call.reg(a3) - 0x190c20)->halNodeCount = call.reg(v0);
-    as<TheGame>(call.reg(v1) - 0x190c20)->halNode0 = call.reg(a2);
+    fieldAt<&TheGame::halNodeCount>(call.reg(a3) + 0x9c) = call.reg(v0);
+    fieldAt<&TheGame::halNode0>(call.reg(v1) + 0x8c) = call.reg(a2);
     return;
 at48:
-    as<TheGame>(call.reg(a3) - 0x190c20)->spikeNode = call.reg(a2);
+    fieldAt<&TheGame::spikeNode>(call.reg(a3) + 0x48) = call.reg(a2);
     return;
 at44:
-    as<TheGame>(call.reg(a3) - 0x190c20)->sawBladeNode = call.reg(a2);
+    fieldAt<&TheGame::sawBladeNode>(call.reg(a3) + 0x44) = call.reg(a2);
     return;
 at64:
-    as<TheGame>(call.reg(a3) - 0x190c20)->shadowNode = call.reg(a2);
+    fieldAt<&TheGame::shadowNode>(call.reg(a3) + 0x64) = call.reg(a2);
     return;
 at4c:
-    as<TheGame>(call.reg(a3) - 0x190c20)->tracerNode = call.reg(a2);
+    fieldAt<&TheGame::tracerNode>(call.reg(a3) + 0x4c) = call.reg(a2);
     return;
 shockWaveTable:
     call.leave(v0, as<hierhead>(call.reg(a2))->word);
@@ -4677,48 +4695,48 @@ shockWaveTable:
     call.leave(v0, call.reg(v0) >> 5);
     call.leave64(v0, call.reg64(v0) & 0x1ffcull);
     call.leave(v0, call.reg(v0) + call.reg(v1));
-    as<TheGame>(call.reg(v0) - 0x19bbc4)->reticleShapeNode = call.reg(a2);
+    fieldAt<&TheGame::reticleShapeNode>(call.reg(v0)) = call.reg(a2);
     return;
 at60:
-    as<TheGame>(call.reg(a3) - 0x190c20)->towHookNode = call.reg(a2);
+    fieldAt<&TheGame::towHookNode>(call.reg(a3) + 0x60) = call.reg(a2);
     return;
 at80:
-    as<TheGame>(call.reg(a3) - 0x190c20)->wreckingBallNode = call.reg(a2);
+    fieldAt<&TheGame::wreckingBallNode>(call.reg(a3) + 0x80) = call.reg(a2);
     return;
 at40:
-    as<TheGame>(call.reg(a3) - 0x190c20)->mineDoubledNode = call.reg(a2);
+    fieldAt<&TheGame::mineDoubledNode>(call.reg(a3) + 0x40) = call.reg(a2);
     return;
 at24:
-    as<TheGame>(call.reg(a3) - 0x190c20)->machineGunAmmoNode = call.reg(a2);
+    fieldAt<&TheGame::machineGunAmmoNode>(call.reg(a3) + 0x24) = call.reg(a2);
     return;
 at70:
-    as<TheGame>(call.reg(a3) - 0x190c20)->rockSmallNode = call.reg(a2);
+    fieldAt<&TheGame::rockSmallNode>(call.reg(a3) + 0x70) = call.reg(a2);
     return;
 at74:
-    as<TheGame>(call.reg(a3) - 0x190c20)->rockMediumNode = call.reg(a2);
+    fieldAt<&TheGame::rockMediumNode>(call.reg(a3) + 0x74) = call.reg(a2);
     return;
 at78:
-    as<TheGame>(call.reg(a3) - 0x190c20)->rockLargeNode = call.reg(a2);
+    fieldAt<&TheGame::rockLargeNode>(call.reg(a3) + 0x78) = call.reg(a2);
     return;
 at68:
-    as<TheGame>(call.reg(a3) - 0x190c20)->scytheNode = call.reg(a2);
+    fieldAt<&TheGame::scytheNode>(call.reg(a3) + 0x68) = call.reg(a2);
     return;
 at58:
-    as<TheGame>(call.reg(a3) - 0x190c20)->kind16Node = call.reg(a2);
+    fieldAt<&TheGame::kind16Node>(call.reg(a3) + 0x58) = call.reg(a2);
     return;
 at28:
-    as<TheGame>(call.reg(a3) - 0x190c20)->kind10Node = call.reg(a2);
+    fieldAt<&TheGame::kind10Node>(call.reg(a3) + 0x28) = call.reg(a2);
     return;
 at2fa0:
     call.leave(v0, 0x8000);
     call.leave(v0, call.reg(a3) + call.reg(v0));
-    as<TheGame>(call.reg(v0) - 0x198c20)->halDebrisNode = call.reg(a2);
+    fieldAt<&TheGame::halDebrisNode>(call.reg(v0) + 0x2fa0) = call.reg(a2);
     return;
 at50:
-    as<TheGame>(call.reg(a3) - 0x190c20)->copSuvMissileNode = call.reg(a2);
+    fieldAt<&TheGame::copSuvMissileNode>(call.reg(a3) + 0x50) = call.reg(a2);
     return;
 at7c:
-    as<TheGame>(call.reg(a3) - 0x190c20)->fireBallNode = call.reg(a2);
+    fieldAt<&TheGame::fireBallNode>(call.reg(a3) + 0x7c) = call.reg(a2);
     return;
 at54:
     // type: a3 Weapons
@@ -4729,67 +4747,67 @@ at84:
     as<Weapons>(call.reg(a3))->rotorBladeNode = call.reg(a2);
     return;
 at88:
-    as<TheGame>(call.reg(a3) - 0x190c20)->bossRicochetNode = call.reg(a2);
+    fieldAt<&TheGame::bossRicochetNode>(call.reg(a3) + 0x88) = call.reg(a2);
     return;
 at2fdc:
     call.leave(v0, 0x8000);
     call.leave(v0, call.reg(a3) + call.reg(v0));
-    as<TheGame>(call.reg(v0) - 0x198c20)->reticleSlotNode[0] = call.reg(a2);
+    element<&TheGame::reticleSlotNode>(call.reg(v0) + 0x2fdc) = call.reg(a2);
     return;
 at2fe0:
     call.leave(v0, 0x8000);
     call.leave(v0, call.reg(a3) + call.reg(v0));
-    as<TheGame>(call.reg(v0) - 0x198c20)->reticleSlotNode[1] = call.reg(a2);
+    element<&TheGame::reticleSlotNode>(call.reg(v0) + 0x2fe0) = call.reg(a2);
     return;
 at2fe4:
     call.leave(v0, 0x8000);
     call.leave(v0, call.reg(a3) + call.reg(v0));
-    as<TheGame>(call.reg(v0) - 0x198c20)->reticleSlotNode[2] = call.reg(a2);
+    element<&TheGame::reticleSlotNode>(call.reg(v0) + 0x2fe4) = call.reg(a2);
     return;
 at2fe8:
     call.leave(v0, 0x8000);
     call.leave(v0, call.reg(a3) + call.reg(v0));
-    as<TheGame>(call.reg(v0) - 0x198c20)->reticleSlotNode[3] = call.reg(a2);
+    element<&TheGame::reticleSlotNode>(call.reg(v0) + 0x2fe8) = call.reg(a2);
     return;
 at2fc8:
     call.leave(v0, 0x8000);
     call.leave(v0, call.reg(a3) + call.reg(v0));
-    as<TheGame>(call.reg(v0) - 0x198c20)->specialAimNode[0] = call.reg(a2);
+    element<&TheGame::specialAimNode>(call.reg(v0) + 0x2fc8) = call.reg(a2);
     return;
 at2fcc:
     call.leave(v0, 0x8000);
     call.leave(v0, call.reg(a3) + call.reg(v0));
-    as<TheGame>(call.reg(v0) - 0x198c20)->specialAimNode[1] = call.reg(a2);
+    element<&TheGame::specialAimNode>(call.reg(v0) + 0x2fcc) = call.reg(a2);
     return;
 at2fd0:
     call.leave(v0, 0x8000);
     call.leave(v0, call.reg(a3) + call.reg(v0));
-    as<TheGame>(call.reg(v0) - 0x198c20)->specialAimNode[2] = call.reg(a2);
+    element<&TheGame::specialAimNode>(call.reg(v0) + 0x2fd0) = call.reg(a2);
     return;
 at2fd4:
     call.leave(v0, 0x8000);
     call.leave(v0, call.reg(a3) + call.reg(v0));
-    as<TheGame>(call.reg(v0) - 0x198c20)->specialAimNode[3] = call.reg(a2);
+    element<&TheGame::specialAimNode>(call.reg(v0) + 0x2fd4) = call.reg(a2);
     return;
 at300c:
     call.leave(v0, 0x8000);
     call.leave(v0, call.reg(a3) + call.reg(v0));
-    as<TheGame>(call.reg(v0) - 0x198c20)->reticleShape3Node = call.reg(a2);
+    fieldAt<&TheGame::reticleShape3Node>(call.reg(v0) + 0x300c) = call.reg(a2);
     return;
 at2fa4:
     call.leave(v0, 0x8000);
     call.leave(v0, call.reg(a3) + call.reg(v0));
-    as<TheGame>(call.reg(v0) - 0x198c20)->reticleShapeNode = call.reg(a2);
+    fieldAt<&TheGame::reticleShapeNode>(call.reg(v0) + 0x2fa4) = call.reg(a2);
     return;
 at2fd8:
     call.leave(v0, 0x8000);
     call.leave(v0, call.reg(a3) + call.reg(v0));
-    as<TheGame>(call.reg(v0) - 0x198c20)->specialMarkerNode = call.reg(a2);
+    fieldAt<&TheGame::specialMarkerNode>(call.reg(v0) + 0x2fd8) = call.reg(a2);
     return;
 at3030:
     call.leave(v0, 0x8000);
     call.leave(v0, call.reg(a3) + call.reg(v0));
-    as<TheGame>(call.reg(v0) - 0x198c20)->spectreLockOnNode = call.reg(a2);
+    fieldAt<&TheGame::spectreLockOnNode>(call.reg(v0) + 0x3030) = call.reg(a2);
 done:
     return;
 }
@@ -4974,7 +4992,7 @@ ground:
     call.leave(a0, as<Weapon>(call.reg(s0))->model);
     call.leave(v0, call.reg(v0) + call.reg(v1));
     // type: v0 TheGame 0x1b0000
-    f[1] = as<TheGame>(call.reg(v0) - 0x1b0000)->defaultGroundHeight;
+    f[1] = fieldAt<&TheGame::defaultGroundHeight>(call.reg(v0) + 0x3d78);
     // type: a0 HierCsPool
     f[0] = as<HierCsPool>(call.reg(a0))->positionZ;
     f[3] = bozo::fsub(ctx, f[0], f[1]);
@@ -5038,7 +5056,7 @@ floor:
     // type: a0 HierCsPool
     f[1] = as<HierCsPool>(call.reg(a0))->positionZ;
     // type: v0 TheGame 0x1b0000
-    f[0] = as<TheGame>(call.reg(v0) - 0x1b0000)->defaultGroundHeight;
+    f[0] = fieldAt<&TheGame::defaultGroundHeight>(call.reg(v0) + 0x3d78);
     bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
     call.leave64(ra, as<WeaponUpdateGasCanTransFrame>(call.sp())->savedRa);
     if (!bozo::fcond(ctx))
@@ -6117,11 +6135,11 @@ hitInfo:
     call.leave(a0, 1);
     call.leave(v1, as<Weapon>(call.reg(s0))->model);
     call.move(a2, s2);
-    as<TheGame>(call.reg(v0) - 0x150560)->hitInfoByWeapon = call.reg(a0);
+    fieldAt<&TheGame::hitInfoByWeapon>(call.reg(v0) + 0x8) = call.reg(a0);
     call.leave(v1, call.reg(v1) + 0x10);
-    as<TheGame>(call.reg(v0) - 0x150560)->hitInfoWeaponKind = call.reg(a1);
+    fieldAt<&TheGame::hitInfoWeaponKind>(call.reg(v0) + 0x10) = call.reg(a1);
     call.move(a1, v1);
-    as<TheGame>(call.reg(v0) - 0x150560)->hitInfoFrom = call.reg(v1);
+    fieldAt<&TheGame::hitInfoFrom>(call.reg(v0)) = call.reg(v1);
     call.move(a0, sp);
     if (call.callGuest(8, kMathfSubVector, kOffset)) return;
 offset:
@@ -6273,7 +6291,7 @@ moved:
     call.leave(v0, as<Weapon>(call.reg(s0))->model);
     call.move(a1, sp);
     call.leave(a2, 0);
-    f[0] = as<GameConst>(call.reg(v0) - 0x15d04)->EXCEPTION_TABLE_4f6e14[3490];
+    f[0] = element<&GameConst::EXCEPTION_TABLE_4f6e14>(call.reg(v0) + 0x18);
     call.leave(a0, call.reg(v0) + 0x10);
     f[0] = bozo::fadd(ctx, f[0], f[20]);
     as<FVector>(call.reg(v0) + 0x10)->z = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
@@ -6293,7 +6311,7 @@ ground:
     call.leave(v1, 0x1b0000);
     call.leave(v0, call.reg(v0) + call.reg(v1));
     // type: v0 TheGame 0x1b0000
-    f[0] = as<TheGame>(call.reg(v0) - 0x1b0000)->defaultGroundHeight;
+    f[0] = fieldAt<&TheGame::defaultGroundHeight>(call.reg(v0) + 0x3d78);
     f[23] = bozo::fsub(ctx, f[1], f[0]);
 nearGround:
     call.leave(at, 0x41400000); // 12.0f
@@ -6373,7 +6391,7 @@ high:
         as<Weapon>(call.reg(s0))->velocityZ = f[1];
         goto fallen;
     }
-    f[0] = as<GameConst>(call.reg(s0) - 0x15c90)->EXCEPTION_TABLE_4f6e14[3493];
+    f[0] = element<&GameConst::EXCEPTION_TABLE_4f6e14>(call.reg(s0) + 0x98);
 fall:
     f[1] = call.read<uint32_t>(0x4fa4a8); // 0.03f
     f[0] = bozo::fsub(ctx, f[0], f[1]);
@@ -6566,11 +6584,11 @@ hitInfo:
     call.leave(a0, as<Weapon>(call.reg(s1))->kind);
     call.move(a2, s3);
     call.leave(v1, as<Weapon>(call.reg(s1))->model);
-    as<TheGame>(call.reg(v0) - 0x150560)->hitInfoWeaponKind = call.reg(a0);
+    fieldAt<&TheGame::hitInfoWeaponKind>(call.reg(v0) + 0x10) = call.reg(a0);
     call.leave(v1, call.reg(v1) + 0x10);
-    as<TheGame>(call.reg(v0) - 0x150560)->hitInfoByWeapon = call.reg(s4);
+    fieldAt<&TheGame::hitInfoByWeapon>(call.reg(v0) + 0x8) = call.reg(s4);
     call.move(a1, v1);
-    as<TheGame>(call.reg(v0) - 0x150560)->hitInfoFrom = call.reg(v1);
+    fieldAt<&TheGame::hitInfoFrom>(call.reg(v0)) = call.reg(v1);
     call.move(a0, sp);
     if (call.callGuest(8, kMathfSubVector, kOffset)) return;
 offset:
@@ -6804,7 +6822,7 @@ TMB_ROUTINE(0x1b1120, "UpdateWeapons__7Weapons", calls, none)
     call.leave(v0, 0x1b0000);
     call.move(s5, a0);
     call.leave(v0, call.reg(a1) + call.reg(v0));
-    call.leave(a0, as<TheGame>(call.reg(v0) - 0x1b0000)->aiCarCount);
+    call.leave(a0, fieldAt<&TheGame::aiCarCount>(call.reg(v0) + 0x3dc0));
     call.leave(s2, 0);
     if (static_cast<int64_t>(call.reg64(a0)) <= 0)
         goto players;
@@ -6813,8 +6831,9 @@ TMB_ROUTINE(0x1b1120, "UpdateWeapons__7Weapons", calls, none)
     call.leave(v0, call.reg(s2) << 2);
 markAiCar:
     call.leave(v1, call.reg(a1) + call.reg(a3));
+    // type: v1 TheGame 0x1b0000
     call.leave(v1, call.reg(v1) + call.reg(v0));
-    call.leave(v1, call.read<uint32_t>(call.reg(v1) + 0x28c0));
+    call.leave(v1, element<&TheGame::aiVehicles>(call.reg(v1) + 0x28c0));
     call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(as<Vehicle>(call.reg(v1))->cloaked)));
     call.leave(s2, call.reg(s2) + 1);
     if (call.reg64(v0) == 0)
@@ -6837,7 +6856,7 @@ nextAiCar:
 players:
     call.leave(v0, 0x1b0000);
     call.leave(v0, call.reg(a1) + call.reg(v0));
-    call.leave(a0, as<TheGame>(call.reg(v0) - 0x1b0000)->playerCount);
+    call.leave(a0, fieldAt<&TheGame::playerCount>(call.reg(v0) + 0x3db8));
     call.leave(s2, 0);
     if (static_cast<int64_t>(call.reg64(a0)) <= 0)
         goto weapons;
@@ -6846,8 +6865,9 @@ players:
 markPlayer:
     call.leave(v1, call.reg(s2) << 2);
     call.leave(v0, call.reg(a1) + call.reg(a3));
+    // type: v0 TheGame 0x1b0000
     call.leave(v0, call.reg(v0) + call.reg(v1));
-    call.leave(v0, call.read<uint32_t>(call.reg(v0) + 0x28b0));
+    call.leave(v0, element<&TheGame::playerVehicles>(call.reg(v0) + 0x28b0));
     call.leave64(v1, static_cast<uint64_t>(static_cast<int8_t>(as<Vehicle>(call.reg(v0))->cloaked)));
     call.leave(s2, call.reg(s2) + 1);
     if (call.reg64(v1) == 0)
@@ -6945,7 +6965,7 @@ killed:
     call.leave(v0, as<Weapon>(call.reg(s1))->model);
     call.leave(a0, call.reg(s3) + call.reg(s6));
     // type: a0 TheGame 0x150000
-    call.leave(v1, as<TheGame>(call.reg(a0) - 0x150000)->camera[0].viewCount);
+    call.leave(v1, element<&TheGame::camera>(call.reg(a0) - 0x3f30).viewCount);
     call.leave(s4, call.reg(v0) + 0x10);
     if (static_cast<int64_t>(call.reg64(v1)) <= 0)
         goto noRadar;
@@ -6967,7 +6987,7 @@ radar:
 signalled:
     call.leave(v1, call.reg(s3) + call.reg(s6));
     // type: v1 TheGame 0x150000
-    call.leave(v0, as<TheGame>(call.reg(v1) - 0x150000)->camera[0].viewCount);
+    call.leave(v0, element<&TheGame::camera>(call.reg(v1) - 0x3f30).viewCount);
     call.leave(v0, static_cast<int64_t>(call.reg64(s0)) < static_cast<int64_t>(call.reg64(v0)));
     call.leave(a0, 0xa00);
     if (call.reg64(v0) != 0)
@@ -7035,7 +7055,7 @@ nextWeapon:
     call.leave(a1, sdata->game);
     call.leave(v0, 0x1b0000);
     call.leave(v0, call.reg(a1) + call.reg(v0));
-    call.leave(a0, as<TheGame>(call.reg(v0) - 0x1b0000)->aiCarCount);
+    call.leave(a0, fieldAt<&TheGame::aiCarCount>(call.reg(v0) + 0x3dc0));
     call.leave(s2, 0);
     if (static_cast<int64_t>(call.reg64(a0)) <= 0)
         goto clearPlayers;
@@ -7043,8 +7063,9 @@ nextWeapon:
     call.leave(v0, call.reg(s2) << 2);
 clearAiCar:
     call.leave(v1, call.reg(a1) + call.reg(a2));
+    // type: v1 TheGame 0x1b0000
     call.leave(v1, call.reg(v1) + call.reg(v0));
-    call.leave(v1, call.read<uint32_t>(call.reg(v1) + 0x28c0));
+    call.leave(v1, element<&TheGame::aiVehicles>(call.reg(v1) + 0x28c0));
     call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(as<Vehicle>(call.reg(v1))->cloaked)));
     call.leave(s2, call.reg(s2) + 1);
     if (call.reg64(v0) == 0)
@@ -7067,7 +7088,7 @@ nextAiCarCleared:
 clearPlayers:
     call.leave(v0, 0x1b0000);
     call.leave(v0, call.reg(a1) + call.reg(v0));
-    call.leave(a0, as<TheGame>(call.reg(v0) - 0x1b0000)->playerCount);
+    call.leave(a0, fieldAt<&TheGame::playerCount>(call.reg(v0) + 0x3db8));
     call.leave(s2, 0);
     if (static_cast<int64_t>(call.reg64(a0)) <= 0)
         goto flames;
@@ -7075,8 +7096,9 @@ clearPlayers:
 clearPlayer:
     call.leave(v1, call.reg(s2) << 2);
     call.leave(v0, call.reg(a1) + call.reg(a2));
+    // type: v0 TheGame 0x1b0000
     call.leave(v0, call.reg(v0) + call.reg(v1));
-    call.leave(v0, call.read<uint32_t>(call.reg(v0) + 0x28b0));
+    call.leave(v0, element<&TheGame::playerVehicles>(call.reg(v0) + 0x28b0));
     call.leave64(v1, static_cast<uint64_t>(static_cast<int8_t>(as<Vehicle>(call.reg(v0))->cloaked)));
     call.leave(s2, call.reg(s2) + 1);
     if (call.reg64(v1) == 0)
@@ -7284,7 +7306,7 @@ frontGround:
     // type: a0 HierCsPool
     f[1] = as<HierCsPool>(call.reg(a0))->positionZ;
     // type: v0 TheGame 0x1b0000
-    f[0] = as<TheGame>(call.reg(v0) - 0x1b0000)->defaultGroundHeight;
+    f[0] = fieldAt<&TheGame::defaultGroundHeight>(call.reg(v0) + 0x3d78);
     f[23] = bozo::fsub(ctx, f[1], f[0]);
 frontHeight:
     f[0] = as<WeaponUpdateShadowTransFrame>(call.sp())->frontZ;
@@ -7330,7 +7352,7 @@ backGround:
     // type: a0 HierCsPool
     f[1] = as<HierCsPool>(call.reg(a0))->positionZ;
     // type: v0 TheGame 0x1b0000
-    f[0] = as<TheGame>(call.reg(v0) - 0x1b0000)->defaultGroundHeight;
+    f[0] = fieldAt<&TheGame::defaultGroundHeight>(call.reg(v0) + 0x3d78);
     f[22] = bozo::fsub(ctx, f[1], f[0]);
 backHeight:
     f[0] = as<WeaponUpdateShadowTransFrame>(call.sp())->backZ;
@@ -7372,7 +7394,7 @@ leftGround:
     // type: a0 HierCsPool
     f[1] = as<HierCsPool>(call.reg(a0))->positionZ;
     // type: v0 TheGame 0x1b0000
-    f[0] = as<TheGame>(call.reg(v0) - 0x1b0000)->defaultGroundHeight;
+    f[0] = fieldAt<&TheGame::defaultGroundHeight>(call.reg(v0) + 0x3d78);
     f[21] = bozo::fsub(ctx, f[1], f[0]);
 leftHeight:
     f[0] = as<WeaponUpdateShadowTransFrame>(call.sp())->leftZ;
@@ -7414,7 +7436,7 @@ rightGround:
     // type: a0 HierCsPool
     f[1] = as<HierCsPool>(call.reg(a0))->positionZ;
     // type: v0 TheGame 0x1b0000
-    f[0] = as<TheGame>(call.reg(v0) - 0x1b0000)->defaultGroundHeight;
+    f[0] = fieldAt<&TheGame::defaultGroundHeight>(call.reg(v0) + 0x3d78);
     f[20] = bozo::fsub(ctx, f[1], f[0]);
 rightHeight:
     f[0] = as<WeaponUpdateShadowTransFrame>(call.sp())->rightZ;
@@ -7725,11 +7747,11 @@ hitInfo:
     call.leave(a0, as<Weapon>(call.reg(s1))->kind);
     call.move(a2, s2);
     call.leave(v1, as<Weapon>(call.reg(s1))->model);
-    as<TheGame>(call.reg(v0) - 0x150560)->hitInfoWeaponKind = call.reg(a0);
+    fieldAt<&TheGame::hitInfoWeaponKind>(call.reg(v0) + 0x10) = call.reg(a0);
     call.leave(v1, call.reg(v1) + 0x10);
-    as<TheGame>(call.reg(v0) - 0x150560)->hitInfoByWeapon = call.reg(s4);
+    fieldAt<&TheGame::hitInfoByWeapon>(call.reg(v0) + 0x8) = call.reg(s4);
     call.move(a1, v1);
-    as<TheGame>(call.reg(v0) - 0x150560)->hitInfoFrom = call.reg(v1);
+    fieldAt<&TheGame::hitInfoFrom>(call.reg(v0)) = call.reg(v1);
     call.move(a0, sp);
     if (call.callGuest(8, kMathfSubVector, kOffset)) return;
 offset:
@@ -8246,7 +8268,7 @@ floor:
     // type: a0 HierCsPool
     f[1] = as<HierCsPool>(call.reg(a0))->positionZ;
     // type: v0 TheGame 0x1b0000
-    f[0] = as<TheGame>(call.reg(v0) - 0x1b0000)->defaultGroundHeight;
+    f[0] = fieldAt<&TheGame::defaultGroundHeight>(call.reg(v0) + 0x3d78);
     bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
     call.leave64(ra, as<WeaponUpdateSkillSatTransFrame>(call.sp())->savedRa);
     if (!bozo::fcond(ctx))
@@ -8557,7 +8579,7 @@ easePitchKind:
         goto easeModelPitch;
     f[12] = as<Weapon>(call.reg(s0))->pitch;
     f[15] = call.read<uint32_t>(0x4fa348); // 0.0001f
-    f[14] = as<GameConst>(call.reg(s0) - 0x15b6c)->EXCEPTION_TABLE_4f6e14[3406];
+    f[14] = element<&GameConst::EXCEPTION_TABLE_4f6e14>(call.reg(s0) + 0x60);
     if (call.callGuest(8, kSmoothEasyInAngleTC, kOwnPitchEased)) return;
 ownPitchEased:
     as<Weapon>(call.reg(s0))->pitch = f[0];
@@ -8820,7 +8842,7 @@ aiCars:
     call.leave(v0, 0x1b0000);
     call.leave(v0, call.reg(a1) + call.reg(v0));
     // type: v0 TheGame 0x1b0000
-    call.leave(s5, as<TheGame>(call.reg(v0) - 0x1b0000)->aiCarCount);
+    call.leave(s5, fieldAt<&TheGame::aiCarCount>(call.reg(v0) + 0x3dc0));
     call.leave(s3, 0);
     if (static_cast<int64_t>(call.reg64(s5)) <= 0)
         goto playerCars;
@@ -8830,6 +8852,7 @@ aiCar:
     call.leave(v1, call.reg(s3) << 2);
     call.leave64(v0, call.reg64(v0) | 0x28c0ull);
     as<Weapon>(call.reg(s1))->createCleared28 = call.reg(s7);
+    // type: v0 TheGame 0x1b28c0
     call.leave(v0, call.reg(a1) + call.reg(v0));
     call.leave(v0, call.reg(v0) + call.reg(v1));
     // type: a2 Vehicle
@@ -8933,7 +8956,7 @@ playerCars:
     call.leave(v0, 0x1b0000);
     call.leave(v0, call.reg(a1) + call.reg(v0));
     // type: v0 TheGame 0x1b0000
-    call.leave(s5, as<TheGame>(call.reg(v0) - 0x1b0000)->playerCount);
+    call.leave(s5, fieldAt<&TheGame::playerCount>(call.reg(v0) + 0x3db8));
     call.leave(s3, 0);
     if (static_cast<int64_t>(call.reg64(s5)) <= 0)
         goto message;
@@ -8942,6 +8965,7 @@ playerCar:
     call.leave(v0, 0x1b0000);
     call.leave(v1, call.reg(s3) << 2);
     call.leave64(v0, call.reg64(v0) | 0x28b0ull);
+    // type: v0 TheGame 0x1b28b0
     as<Weapon>(call.reg(s1))->createCleared28 = call.reg(s7);
     call.leave(v0, call.reg(a1) + call.reg(v0));
     call.leave(a0, as<Weapon>(call.reg(s1))->owner);
@@ -9226,7 +9250,7 @@ moved:
     call.leave(v0, as<Weapon>(call.reg(s2))->model);
     call.move(a1, sp);
     call.leave(a2, 0);
-    f[0] = as<GameConst>(call.reg(v0) - 0x15c4c)->EXCEPTION_TABLE_4f6e14[3444];
+    f[0] = element<&GameConst::EXCEPTION_TABLE_4f6e14>(call.reg(v0) + 0x18);
     call.leave(a0, call.reg(v0) + 0x10);
     f[0] = bozo::fadd(ctx, f[0], f[20]);
     as<FVector>(call.reg(v0) + 0x10)->z = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
@@ -9246,7 +9270,7 @@ ground:
     call.leave(v1, 0x1b0000);
     call.leave(v0, call.reg(v0) + call.reg(v1));
     // type: v0 TheGame 0x1b0000
-    f[0] = as<TheGame>(call.reg(v0) - 0x1b0000)->defaultGroundHeight;
+    f[0] = fieldAt<&TheGame::defaultGroundHeight>(call.reg(v0) + 0x3d78);
     f[21] = bozo::fsub(ctx, f[1], f[0]);
 nearGround:
     call.leave(at, 0x41700000); // 15.0f
@@ -9347,8 +9371,8 @@ firstBounce:
     call.leave(v0, 0x4f0000);
     call.leave(s0, call.sp() + offsetof(WeaponUpdateRicoTransFrame, setup00));
     call.leave(v1, call.reg(v0) + 0x1aa0);
-    call.leave64(a1, as<GameConst>(call.reg(v0) - 0xb880)->trailColourLo);
-    call.leave64(a2, as<GameConst>(call.reg(v1) - 0xd320)->trailColourHi);
+    call.leave64(a1, fieldAt<&GameConst::trailColourLo>(call.reg(v0) + 0x1aa0));
+    call.leave64(a2, fieldAt<&GameConst::trailColourHi>(call.reg(v1) + 0x8));
     call.move(a0, s0);
     as<WeaponUpdateRicoTransFrame>(call.sp())->trailColour = call.reg64(a1);
     as<WeaponUpdateRicoTransFrame>(call.sp())->trailColourHigh = call.reg64(a2);
@@ -9427,10 +9451,10 @@ clocked:
         goto restore;
     call.leave(v0, 0x4f0000);
     as<Weapon>(call.reg(s2))->ricoClock = 0;
-    call.leave64(a2, as<GameConst>(call.reg(v0) - 0xb880)->trailColourLo);
+    call.leave64(a2, fieldAt<&GameConst::trailColourLo>(call.reg(v0) + 0x1aa0));
     call.leave(v1, call.reg(v0) + 0x1aa0);
     call.leave(v0, 2);
-    call.leave64(a3, as<GameConst>(call.reg(v1) - 0xd320)->trailColourHi);
+    call.leave64(a3, fieldAt<&GameConst::trailColourHi>(call.reg(v1) + 0x8));
     as<Weapon>(call.reg(s2))->kindState = call.reg(v0);
     call.leave(s0, call.sp() + offsetof(WeaponUpdateRicoTransFrame, setup00));
     as<WeaponUpdateRicoTransFrame>(call.sp())->trailColour = call.reg64(a2);
@@ -9820,7 +9844,7 @@ easePitchKind:
         goto easeModelPitch;
     f[12] = as<Weapon>(call.reg(s0))->pitch;
     f[15] = call.read<uint32_t>(0x4fa310); // 0.0001f
-    f[14] = as<GameConst>(call.reg(s0) - 0x15b34)->EXCEPTION_TABLE_4f6e14[3392];
+    f[14] = element<&GameConst::EXCEPTION_TABLE_4f6e14>(call.reg(s0) + 0x60);
     if (call.callGuest(8, kSmoothEasyInAngleTC, kOwnPitchEased)) return;
 ownPitchEased:
     as<Weapon>(call.reg(s0))->pitch = f[0];
@@ -9891,18 +9915,19 @@ noTarget:
         goto restore;
     call.leave(v0, as<Weapon>(call.reg(s0))->model);
 spinModel:
+    // type: v0 HierCsPool
     f[1] = as<HierCsPool>(call.reg(v0) - 0x4)->roll;
     call.leave(a0, call.reg(v0) + 0x60);
     f[2] = as<HierCsPool>(call.reg(v0) - 0x4)->yaw;
     f[1] = bozo::fadd(ctx, f[1], f[3]);
-    f[3] = call.read<uint32_t>(call.reg(v0) + 0x68);
-    call.write<uint32_t>(call.reg(v0) + 0x60, f[1]);
+    f[3] = as<HierCsPool>(call.reg(v0))->yaw;
+    as<HierCsPool>(call.reg(v0))->pitch = f[1];
     f[0] = as<Weapon>(call.reg(s0))->spinRoll;
     f[2] = bozo::fadd(ctx, f[2], f[0]);
-    call.write<uint32_t>(call.reg(v0) + 0x64, f[2]);
+    as<HierCsPool>(call.reg(v0))->roll = f[2];
     f[0] = as<Weapon>(call.reg(s0))->spinHeading;
     f[3] = bozo::fadd(ctx, f[3], f[0]);
-    call.write<uint32_t>(call.reg(v0) + 0x68, f[3]);
+    as<HierCsPool>(call.reg(v0))->yaw = f[3];
     if (call.callGuest(8, kBoundFAngle, kPitchSpun)) return;
 pitchSpun:
     call.leave(a0, as<Weapon>(call.reg(s0))->model);
@@ -10731,7 +10756,7 @@ easePitchKind:
         goto easeModelPitch;
     f[12] = as<Weapon>(call.reg(s0))->pitch;
     f[15] = call.read<uint32_t>(0x4fa330); // 0.0001f
-    f[14] = as<GameConst>(call.reg(s0) - 0x15b54)->EXCEPTION_TABLE_4f6e14[3400];
+    f[14] = element<&GameConst::EXCEPTION_TABLE_4f6e14>(call.reg(s0) + 0x60);
     if (call.callGuest(8, kSmoothEasyInAngleTC, kOwnPitchEased)) return;
 ownPitchEased:
     as<Weapon>(call.reg(s0))->pitch = f[0];
@@ -11073,7 +11098,7 @@ notSkillSat:
     call.leave(at, 0x41200000); // 10.0f
     f[21] = call.reg(at);
     call.leave(a2, 0);
-    f[0] = as<GameConst>(call.reg(v0) - 0x15be4)->EXCEPTION_TABLE_4f6e14[3418];
+    f[0] = element<&GameConst::EXCEPTION_TABLE_4f6e14>(call.reg(v0) + 0x18);
     call.leave(a0, call.reg(v0) + 0x10);
     f[0] = bozo::fadd(ctx, f[0], f[21]);
     as<FVector>(call.reg(v0) + 0x10)->z = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
@@ -11093,7 +11118,7 @@ droppedGround:
     call.leave(v1, 0x1b0000);
     call.leave(v0, call.reg(v0) + call.reg(v1));
     // type: v0 TheGame 0x1b0000
-    f[0] = as<TheGame>(call.reg(v0) - 0x1b0000)->defaultGroundHeight;
+    f[0] = fieldAt<&TheGame::defaultGroundHeight>(call.reg(v0) + 0x3d78);
     f[20] = bozo::fsub(ctx, f[12], f[0]);
 droppedHeightKnown:
     bozo::fcompare(ctx, bozo::ps2f::lt(f[21], f[20]));
@@ -11340,7 +11365,7 @@ shadowGround:
     // type: a0 HierCsPool
     f[1] = as<HierCsPool>(call.reg(a0))->positionZ;
     // type: v0 TheGame 0x1b0000
-    f[0] = as<TheGame>(call.reg(v0) - 0x1b0000)->defaultGroundHeight;
+    f[0] = fieldAt<&TheGame::defaultGroundHeight>(call.reg(v0) + 0x3d78);
     f[20] = bozo::fsub(ctx, f[1], f[0]);
 shadowHeightKnown:
     call.leave(at, 0x41200000); // 10.0f
@@ -11421,7 +11446,7 @@ hugUnderFloor:
     // type: a0 HierCsPool
     f[1] = as<HierCsPool>(call.reg(a0))->positionZ;
     // type: v0 TheGame 0x1b0000
-    f[0] = as<TheGame>(call.reg(v0) - 0x1b0000)->defaultGroundHeight;
+    f[0] = fieldAt<&TheGame::defaultGroundHeight>(call.reg(v0) + 0x3d78);
     f[20] = bozo::fsub(ctx, f[1], f[0]);
 hugHeightKnown:
     call.leave(v0, as<Weapon>(call.reg(s0))->targetVehicle);
@@ -13066,8 +13091,8 @@ ageRaised:
     call.leave(v0, 0x4f0000);
     call.leave(s0, call.sp() + offsetof(WeaponRicoHDFrame, setup00));
     call.leave(v1, call.reg(v0) + 0x1aa0);
-    call.leave64(a1, as<GameConst>(call.reg(v0) - 0xb880)->trailColourLo);
-    call.leave64(a2, as<GameConst>(call.reg(v1) - 0xd320)->trailColourHi);
+    call.leave64(a1, fieldAt<&GameConst::trailColourLo>(call.reg(v0) + 0x1aa0));
+    call.leave64(a2, fieldAt<&GameConst::trailColourHi>(call.reg(v1) + 0x8));
     call.move(a0, s0);
     as<WeaponRicoHDFrame>(call.sp())->trailColour = call.reg64(a1);
     as<WeaponRicoHDFrame>(call.sp())->trailColourHigh = call.reg64(a2);
@@ -13132,11 +13157,11 @@ hitInfo:
     call.move(a0, s2);
     call.leave(v1, as<Weapon>(call.reg(s1))->model);
     call.move(a2, s4);
-    as<TheGame>(call.reg(v0) - 0x150560)->hitInfoWeaponKind = call.reg(a1);
+    fieldAt<&TheGame::hitInfoWeaponKind>(call.reg(v0) + 0x10) = call.reg(a1);
     call.leave(v1, call.reg(v1) + 0x10);
-    as<TheGame>(call.reg(v0) - 0x150560)->hitInfoByWeapon = call.reg(s0);
+    fieldAt<&TheGame::hitInfoByWeapon>(call.reg(v0) + 0x8) = call.reg(s0);
     call.move(a1, v1);
-    as<TheGame>(call.reg(v0) - 0x150560)->hitInfoFrom = call.reg(v1);
+    fieldAt<&TheGame::hitInfoFrom>(call.reg(v0)) = call.reg(v1);
     if (call.callGuest(8, kMathfSubVector, kHitOffset)) return;
 hitOffset:
     call.leave(a0, as<Weapon>(call.reg(s1))->kindState);
@@ -13526,7 +13551,7 @@ TMB_ROUTINE(0x1b9b68, "DetonateWeapon__7WeaponsP6Weaponf", calls, none)
     as<WeaponsDetonateWeaponFrame>(call.sp())->savedF22 = f[22];
     as<WeaponsDetonateWeaponFrame>(call.sp())->savedF21 = f[21];
     // type: v0 TheGame 0x1b0000
-    call.leave(v1, as<TheGame>(call.reg(v0) - 0x1b0000)->level);
+    call.leave(v1, fieldAt<&TheGame::level>(call.reg(v0) + 0x3db0));
     call.leave(v0, 0x14);
     call.leave(s3, 0);
     if (call.reg64(v1) != call.reg64(v0))
@@ -13536,7 +13561,7 @@ TMB_ROUTINE(0x1b9b68, "DetonateWeapon__7WeaponsP6Weaponf", calls, none)
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(v0, call.reg(a2) + call.reg(v0));
     // type: v0 TheGame 0x1a8000
-    call.leave(a0, as<TheGame>(call.reg(v0) - 0x1a8000)->gameMode);
+    call.leave(a0, fieldAt<&TheGame::gameMode>(call.reg(v0) + 0x6650));
     call.leave(v0, 4);
     if (call.reg64(a0) == call.reg64(v1))
         goto doubleRange;
@@ -13549,7 +13574,8 @@ interactives:
     call.leave(a1, sdata->interactives);
 loopStart:
     call.leave(s4, 1);
-    call.leave(v0, call.read<uint32_t>(call.reg(a1) + 0x4000));
+    // type: a1 GameData 0x1f1a20
+    call.leave(v0, element<&GameData::shellInteractives>(call.reg(a1) + 0x4000));
     call.leave(v0, static_cast<int64_t>(call.reg64(s4)) < static_cast<int64_t>(call.reg64(v0)));
     if (call.reg64(v0) == 0)
     {
@@ -13577,7 +13603,8 @@ nextInteractive:
     call.leave(v0, as<Weapon>(call.reg(s0))->kind);
     if (call.reg64(v0) != call.reg64(s7))
     {
-        call.leave(v0, call.read<uint32_t>(call.reg(a1) + 0x4000));
+        // type: a1 GameData 0x1f1a20
+        call.leave(v0, element<&GameData::shellInteractives>(call.reg(a1) + 0x4000));
         goto nextCount;
     }
     call.leave(s1, call.reg(s4) << 2);
@@ -13611,17 +13638,18 @@ isVehicle:
     call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(as<Vehicle>(call.reg(s3))->dead)));
     if (call.reg64(v0) != 0)
     {
-        call.leave(v0, call.read<uint32_t>(call.reg(a1) + 0x4000));
+        call.leave(v0, as<Interactives>(call.reg(a1))->count);
         goto nextCount;
     }
 position:
     call.leave(a1, sdata->interactives);
+    // type: a1 GameData 0x1f1a20
     call.leave(v0, call.reg(a1) + call.reg(s1));
-    call.leave(v1, call.read<uint32_t>(call.reg(v0)));
+    call.leave(v1, element<&GameData::shellInteractives>(call.reg(v0)));
     call.leave(s1, call.read<uint32_t>(call.reg(v1)));
     if (call.reg64(s1) == 0)
     {
-        call.leave(v0, call.read<uint32_t>(call.reg(a1) + 0x4000));
+        call.leave(v0, element<&GameData::shellInteractives>(call.reg(a1) + 0x4000));
         goto nextCount;
     }
     call.leave(a0, as<Weapon>(call.reg(s0))->model);
@@ -13764,7 +13792,8 @@ fx10:
 fx12:
     call.leave(a1, sdata->interactives);
 next:
-    call.leave(v0, call.read<uint32_t>(call.reg(a1) + 0x4000));
+    // type: a1 GameData 0x1f1a20
+    call.leave(v0, element<&GameData::shellInteractives>(call.reg(a1) + 0x4000));
 nextCount:
     call.leave(s4, call.reg(s4) + 1);
     call.leave(v0, static_cast<int64_t>(call.reg64(s4)) < static_cast<int64_t>(call.reg64(v0)));
@@ -14778,7 +14807,7 @@ gunNodeNone:
     call.leave64(ra, as<WeaponInitWeaponFrame>(call.sp())->savedRa);
     goto restore;
 gunNodeEmptyArgs:
-    call.leave(a1, as<TheGame>(call.reg(s3) - 0x190c20)->machineGunNode);
+    call.leave(a1, fieldAt<&TheGame::machineGunNode>(call.reg(s3)));
     if (call.callGuest(8, kHierSetCsEpNode, kGunNodeEmpty)) return;
 gunNodeEmpty:
     call.leave64(ra, as<WeaponInitWeaponFrame>(call.sp())->savedRa);
@@ -14866,7 +14895,7 @@ fireMissilePoint:
 fireMissileFree:
     as<Weapon>(call.reg(s1))->hugGround = 0;
 fireMissileNodeArgs:
-    call.leave(a1, as<TheGame>(call.reg(s3) - 0x190c20)->fireMissileNode);
+    call.leave(a1, fieldAt<&TheGame::fireMissileNode>(call.reg(s3) + 0x8));
     call.leave(a0, as<Weapon>(call.reg(s1))->model);
     if (call.callGuest(8, kHierSetCsEpNode, kFireMissileNode)) return;
 fireMissileNode:
@@ -14942,7 +14971,7 @@ homingPoint:
 homingFree:
     as<Weapon>(call.reg(s1))->hugGround = 0;
 homingNodeArgs:
-    call.leave(a1, as<TheGame>(call.reg(s3) - 0x190c20)->homingMissileNode);
+    call.leave(a1, fieldAt<&TheGame::homingMissileNode>(call.reg(s3) + 0xc));
     call.leave(a0, as<Weapon>(call.reg(s1))->model);
     if (call.callGuest(8, kHierSetCsEpNode, kHomingNode)) return;
 homingNode:
@@ -14982,7 +15011,7 @@ powerMissile:
     call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(v0), call.reg(v1)));
     f[0] = sdata->POWER_MISSILE_TRANS_FACTOR;
     f[1] = sdata->POWER_MISSILE_MPH;
-    call.leave(a1, as<TheGame>(call.reg(s3) - 0x190c20)->powerMissileNode);
+    call.leave(a1, fieldAt<&TheGame::powerMissileNode>(call.reg(s3) + 0x18));
     as<Weapon>(call.reg(s1))->homingFactor = 0;
     call.leave(a0, as<Weapon>(call.reg(s1))->model);
     as<Weapon>(call.reg(s1))->damage = call.reg(a2);
@@ -15135,7 +15164,7 @@ ricochet:
     call.leave(v0, call.reg(a2) + call.reg(v0));
     call.leave(a0, 0x14);
     as<Weapon>(call.reg(s1))->damage = call.reg(a1);
-    call.leave(v1, as<TheGame>(call.reg(v0) - 0x1b0000)->level);
+    call.leave(v1, fieldAt<&TheGame::level>(call.reg(v0) + 0x3db0));
     call.leave(v0, sdata->RICOCHET_BOMB_DURATION);
     if (call.reg64(v1) != call.reg64(a0))
         goto ricoLife;
@@ -15171,7 +15200,7 @@ ricoAngles:
     call.leave(a0, call.reg(s1) + 0xd0);
     if (call.callGuest(8, kMathfRotMatrixPH, kRicoMatrix)) return;
 ricoMatrix:
-    call.leave(a1, as<TheGame>(call.reg(s3) - 0x190c20)->ricochetNode);
+    call.leave(a1, fieldAt<&TheGame::ricochetNode>(call.reg(s3) + 0x1c));
     goto ricoNodeArgs;
 reticle:
     call.leave(v1, sdata->RETICLE_DURATION);
@@ -15433,7 +15462,7 @@ headingSet:
     as<HierCsPool>(call.reg(v0))->yaw = f[1];
     call.leave(v0, 4);
 reticleNodeArgs:
-    call.leave(a1, as<TheGame>(call.reg(s3) - 0x190c20)->reticleNode);
+    call.leave(a1, fieldAt<&TheGame::reticleNode>(call.reg(s3) + 0x2c));
     call.leave(a0, as<Weapon>(call.reg(s1))->model);
     as<Weapon>(call.reg(s1))->age = call.reg(v0);
     if (call.callGuest(8, kHierSetCsEpNode, kReticleNode)) return;
@@ -15834,7 +15863,7 @@ spikeFree:
     as<Weapon>(call.reg(s1))->hugGround = 0;
 spikeNodeArgs:
     call.leave(a0, as<Weapon>(call.reg(s1))->model);
-    call.leave(a1, as<TheGame>(call.reg(s3) - 0x190c20)->spikeNode);
+    call.leave(a1, fieldAt<&TheGame::spikeNode>(call.reg(s3) + 0x48));
     if (call.callGuest(8, kHierSetCsEpNode, kSpikeNode)) return;
 spikeNode:
     call.leave64(ra, as<WeaponInitWeaponFrame>(call.sp())->savedRa);
@@ -15874,7 +15903,7 @@ tracerValues:
     as<Weapon>(call.reg(s1))->kindState = call.reg(v0);
 tracerNodeArgs:
     call.leave(a0, as<Weapon>(call.reg(s1))->model);
-    call.leave(a1, as<TheGame>(call.reg(s3) - 0x190c20)->tracerNode);
+    call.leave(a1, fieldAt<&TheGame::tracerNode>(call.reg(s3) + 0x4c));
     if (call.callGuest(8, kHierSetCsEpNode, kTracerNode)) return;
 tracerNode:
     call.leave64(ra, as<WeaponInitWeaponFrame>(call.sp())->savedRa);
@@ -16119,7 +16148,7 @@ halPointMid:
     if (!bozo::fcond(ctx))
         goto halPointFar;
     f[1] = call.read<uint32_t>(0x4fa590); // 0.174533f
-    f[0] = as<GameConst>(call.reg(s1) - 0x15d58)->EXCEPTION_TABLE_4f6e14[3553];
+    f[0] = element<&GameConst::EXCEPTION_TABLE_4f6e14>(call.reg(s1) + 0xc0);
     goto halPitch;
 halPointFar:
     f[1] = call.read<uint32_t>(0x4fa594); // 0.218166f
@@ -16141,7 +16170,7 @@ halMatrix:
     call.leave(v0, as<Vehicle>(call.reg(v1))->carId);
     call.leave(v0, call.reg(v0) << 2);
     call.leave(v0, call.reg(s3) + call.reg(v0));
-    call.leave(a1, as<TheGame>(call.reg(v0) - 0x190c20)->halNode0);
+    call.leave(a1, fieldAt<&TheGame::halNode0>(call.reg(v0) + 0x8c));
     if (call.callGuest(8, kHierSetCsEpNode, kHalNode)) return;
 halNode:
     call.leave64(ra, as<WeaponInitWeaponFrame>(call.sp())->savedRa);
@@ -16371,10 +16400,10 @@ rockSpeedFloat:
     call.leave(v0, call.reg(v0) << 2);
     call.leave(v1, call.sp() + call.reg(v0));
     f[13] = 0;
-    f[0] = as<GameConst>(call.reg(v1) - 0x15e24)->EXCEPTION_TABLE_4f6e14[3560];
+    f[0] = element<&GameConst::EXCEPTION_TABLE_4f6e14>(call.reg(v1) + 0x10);
     // type: a1 HierCsPool
     f[14] = as<HierCsPool>(call.reg(a1))->yaw;
-    f[12] = as<GameConst>(call.reg(a1) - 0x15dd8)->EXCEPTION_TABLE_4f6e14[3561];
+    f[12] = element<&GameConst::EXCEPTION_TABLE_4f6e14>(call.reg(a1) + 0x60);
     f[14] = bozo::fsub(ctx, f[14], f[0]);
     if (call.callGuest(8, kMathfSetFVector, kRockThrowAngles)) return;
 rockThrowAngles:
@@ -16427,7 +16456,7 @@ rockMatrix:
             goto rockNotSmall;
     }
     call.leave(a0, as<Weapon>(call.reg(s1))->model);
-    call.leave(a1, as<TheGame>(call.reg(s3) - 0x190c20)->rockSmallNode);
+    call.leave(a1, fieldAt<&TheGame::rockSmallNode>(call.reg(s3) + 0x70));
     if (call.callGuest(8, kHierSetCsEpNode, kRockNodeSmall)) return;
 rockNodeSmall:
     call.leave64(ra, as<WeaponInitWeaponFrame>(call.sp())->savedRa);
@@ -16436,13 +16465,13 @@ rockNotSmall:
     call.leave(a0, as<Weapon>(call.reg(s1))->model);
     if (call.reg64(v0) == 0)
         goto rockLarge;
-    call.leave(a1, as<TheGame>(call.reg(s3) - 0x190c20)->rockMediumNode);
+    call.leave(a1, fieldAt<&TheGame::rockMediumNode>(call.reg(s3) + 0x74));
     if (call.callGuest(8, kHierSetCsEpNode, kRockNodeMedium)) return;
 rockNodeMedium:
     call.leave64(ra, as<WeaponInitWeaponFrame>(call.sp())->savedRa);
     goto restore;
 rockLarge:
-    call.leave(a1, as<TheGame>(call.reg(s3) - 0x190c20)->rockLargeNode);
+    call.leave(a1, fieldAt<&TheGame::rockLargeNode>(call.reg(s3) + 0x78));
     if (call.callGuest(8, kHierSetCsEpNode, kRockNodeLarge)) return;
 rockNodeLarge:
     call.leave64(ra, as<WeaponInitWeaponFrame>(call.sp())->savedRa);
@@ -16526,7 +16555,7 @@ fireBallMode:
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(v0, call.reg(a2) + call.reg(v0));
     // type: v0 TheGame 0x1a8000
-    call.leave(v1, as<TheGame>(call.reg(v0) - 0x1a8000)->gameMode);
+    call.leave(v1, fieldAt<&TheGame::gameMode>(call.reg(v0) + 0x6650));
     if (call.reg64(v1) != call.reg64(a0))
     {
         call.leave(a1, as<Weapons>(call.reg(s3))->fireBallNode);
@@ -16732,7 +16761,7 @@ mineNodeBig:
     as<Weapon>(call.reg(s1))->damage = call.reg(v0);
     goto restoreRa;
 mineNodeArgs:
-    call.leave(a1, as<TheGame>(call.reg(s3) - 0x190c20)->mineNode);
+    call.leave(a1, fieldAt<&TheGame::mineNode>(call.reg(s3) + 0x3c));
     if (call.callGuest(8, kHierSetCsEpNode, kMineNode)) return;
 mineNode:
     call.leave64(ra, as<WeaponInitWeaponFrame>(call.sp())->savedRa);
@@ -16788,7 +16817,7 @@ bossRicochet:
     call.leave(v0, call.reg(a2) + call.reg(v0));
     call.leave(a0, 4);
     // type: v0 TheGame 0x1a8000
-    call.leave(v1, as<TheGame>(call.reg(v0) - 0x1a8000)->gameMode);
+    call.leave(v1, fieldAt<&TheGame::gameMode>(call.reg(v0) + 0x6650));
     call.leave(v0, sdata->BOSS_RICOCHET_BOMB_DAMAGE);
     if (call.reg64(v1) != call.reg64(a0))
         goto bossRicoDamage;
@@ -16832,8 +16861,8 @@ ricoNode:
     call.leave(v0, 0x4f0000);
     call.leave(s0, call.sp() + offsetof(WeaponInitWeaponFrame, setup00));
     call.leave(v1, call.reg(v0) + 0x1aa0);
-    call.leave64(a1, as<GameConst>(call.reg(v0) - 0xb880)->trailColourLo);
-    call.leave64(a2, as<GameConst>(call.reg(v1) - 0xd320)->trailColourHi);
+    call.leave64(a1, fieldAt<&GameConst::trailColourLo>(call.reg(v0) + 0x1aa0));
+    call.leave64(a2, fieldAt<&GameConst::trailColourHi>(call.reg(v1) + 0x8));
     call.move(a0, s0);
     as<WeaponInitWeaponFrame>(call.sp())->trailColour = call.reg64(a1);
     as<WeaponInitWeaponFrame>(call.sp())->trailColourHigh = call.reg64(a2);

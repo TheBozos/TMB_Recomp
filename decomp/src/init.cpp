@@ -3,6 +3,9 @@
 #include "symbols.h"
 #include "tmb/decomp/ps2float.h"
 #include "tmb/decomp/routine.h"
+#include "records/SceMpegSys.h"
+#include "records/SceMpeg.h"
+#include "records/MpegRefImage.h"
 #include "frames/init.h"
 #include "records/GameData.h"
 #include "tmb/decomp/lifted.h"
@@ -11,6 +14,10 @@
 namespace sym = tmb::decomp::symbols;
 namespace ps2 = tmb::decomp::ps2;
 using tmb::decomp::Call;
+using tmb::decomp::fieldAt;
+using tmb::decomp::records::SceMpegSys;
+using tmb::decomp::records::SceMpeg;
+using tmb::decomp::records::MpegRefImage;
 using namespace tmb::decomp::frames;
 using tmb::decomp::as;
 using tmb::decomp::records::GameData;
@@ -18,10 +25,11 @@ using tmb::decomp::records::GameData;
 // _RefImageInit
 TMB_ROUTINE(0x2095a0, "_RefImageInit", leaf, v0)
 {
-    call.write<int32_t>(call.arg(0) + 0xcu, static_cast<int32_t>(static_cast<uint32_t>(static_cast<int32_t>(call.arg(1)) >> 4)));
-    call.write<int32_t>(call.arg(0) + 0x10u, static_cast<int32_t>(static_cast<uint32_t>(static_cast<int32_t>(call.arg(2)) >> 4)));
-    call.write<int32_t>(call.arg(0) + 0x4u, static_cast<int32_t>(call.arg(1)));
-    call.write<int32_t>(call.arg(0) + 0x8u, static_cast<int32_t>(call.arg(2)));
+    // type: a0 MpegRefImage
+    as<MpegRefImage>(call.arg(0))->widthMB = std::bit_cast<uint32_t>(static_cast<int32_t>(static_cast<int32_t>(static_cast<uint32_t>(static_cast<int32_t>(call.arg(1)) >> 4))));
+    as<MpegRefImage>(call.arg(0))->heightMB = std::bit_cast<uint32_t>(static_cast<int32_t>(static_cast<int32_t>(static_cast<uint32_t>(static_cast<int32_t>(call.arg(2)) >> 4))));
+    as<MpegRefImage>(call.arg(0))->width = std::bit_cast<uint32_t>(static_cast<int32_t>(static_cast<int32_t>(call.arg(1))));
+    as<MpegRefImage>(call.arg(0))->height = std::bit_cast<uint32_t>(static_cast<int32_t>(static_cast<int32_t>(call.arg(2))));
     call.ret(1u);
 
     // The registers the original leaves.
@@ -66,7 +74,7 @@ TMB_ROUTINE(0x209278, "_initSeqAgain", calls, none)
     };
     call.leave(v0, 0x4e0000);
     call.leave(a0, 1);
-    call.write<uint32_t>(sym::o_isMpeg2, 0);
+    fieldAt<&GameData::isMpeg2>(sym::o_isMpeg2) = 0;
     call.jumpGuest(drw_kIpuSetMPEG1);
 }
 
@@ -160,14 +168,16 @@ TMB_ROUTINE(0x209470, "_Error", calls, none)
         call.leave(v0, 0x4e0000);
         call.move(v1, a0);
         call.open64(0x20, {{ra, 0x10}});
-        call.leave(a0, call.read<uint32_t>(sym::o_theSceMpeg));
+        call.leave(a0, fieldAt<&GameData::theSceMpeg>(sym::o_theSceMpeg));
         bool callback = false;
         if (call.reg64(a0) != 0)
         {
-            call.leave(v0, call.read<uint32_t>(call.reg(a0) + 0x40));
+            // type: a0 SceMpeg
+            call.leave(v0, as<SceMpeg>(call.reg(a0))->sys);
             if (call.reg64(v0) != 0)
             {
-                call.leave(v0, call.read<uint32_t>(call.reg(v0) + 0xc));
+                // type: v0 SceMpegSys
+                call.leave(v0, as<SceMpegSys>(call.reg(v0))->callbacks);
                 call.move(a1, sp);
                 callback = call.reg64(v0) != 0;
             }
@@ -218,7 +228,7 @@ TMB_ROUTINE(0x209310, "_clearOnce", calls, none)
     }
     else if (call.from != kSet)
         return;
-    const uint32_t base = call.read<uint32_t>(sym::o_buffbase);
+    const uint32_t base = fieldAt<&GameData::buffbase>(sym::o_buffbase);
     call.leave(v0, base);
     call.leave(a2, 0x4e0000);
     call.leave(v1, sym::o_mbcont);
@@ -253,7 +263,7 @@ TMB_ROUTINE(0x209288, "_lastFrame", calls, none)
     case 0:
         call.open64(0x20, {{s0, 0}, {ra, 0x10}});
         call.leave(s0, 0x4e0000);
-        call.leave(v0, call.read<uint32_t>(sym::o_isSecondField));
+        call.leave(v0, fieldAt<&GameData::isSecondField>(sym::o_isSecondField));
         call.move(a1, a0);
         if (call.reg64(v0) != 0)
         {
@@ -264,11 +274,11 @@ TMB_ROUTINE(0x209288, "_lastFrame", calls, none)
         }
         call.leave(v0, 0x4e0000);
         call.leave(a0, kFramePicture);
-        call.leave(v1, call.read<uint32_t>(sym::o_picture_structure));
+        call.leave(v1, fieldAt<&GameData::picture_structure>(sym::o_picture_structure));
         if (call.reg64(v1) == call.reg64(a0))
         {
             call.leave(a1, call.reg(a1) - 1);
-            call.leave(a0, call.read<uint32_t>(sym::o_backFrame));
+            call.leave(a0, fieldAt<&GameData::backFrame>(sym::o_backFrame));
             if (call.callGuest(8, drw_kDispRefImage, kShown))
                 return;
         }
@@ -276,8 +286,8 @@ TMB_ROUTINE(0x209288, "_lastFrame", calls, none)
         {
             call.leave(v1, 0x4e0000);
             call.leave(a2, call.reg(a1) - 1);
-            call.leave(a0, call.read<uint32_t>(sym::o_backTop));
-            call.leave(a1, call.read<uint32_t>(sym::o_backBot));
+            call.leave(a0, fieldAt<&GameData::backTop>(sym::o_backTop));
+            call.leave(a1, fieldAt<&GameData::backBot>(sym::o_backBot));
             if (call.callGuest(8, drw_kDispRefImageField, kShownField))
                 return;
         }
@@ -289,7 +299,8 @@ TMB_ROUTINE(0x209288, "_lastFrame", calls, none)
     default:
         return;
     }
-    call.write<uint32_t>(call.reg(s0) + 0x21dc, 0); // _isSecondField
+    // type: s0 GameData 0x2ab300
+    fieldAt<&GameData::isSecondField>(call.reg(s0) + 0x21dc) = 0; // _isSecondField
     call.close64(0x20, {{ra, 0x10}, {s0, 0}});
 }
 TMB_RESUMES(0x209288, 0x2092b0u, 0x2092dcu, 0x2092f8u);
@@ -368,10 +379,10 @@ TMB_ROUTINE(0x209a60, "_initRefImages", leaf, none)
     [[maybe_unused]] uint32_t *f = ctx->fu;
     call.leave(v0, 0x4e0000);
     call.leave(t4, 0x4e0000);
-    call.leave(v1, as<GameData>(call.reg(v0) - 0x2ab300)->picWidth);
+    call.leave(v1, fieldAt<&GameData::picWidth>(call.reg(v0) + 0x21cc));
     // o_picWidth;
     call.leave(sp, call.sp() - 0x50);
-    call.leave(v0, as<GameData>(call.reg(t4) - 0x2ab300)->picHeight);
+    call.leave(v0, fieldAt<&GameData::picHeight>(call.reg(t4) + 0x21d0));
     // o_picHeight;
     call.leave(t6, 0xfff0000);
     as<_initRefImagesFrame>(call.sp())->savedS0 = call.reg64(s0);
@@ -469,7 +480,7 @@ TMB_ROUTINE(0x209c08, "_sequenceExtension", calls, none)
     call.leave(v0, 0x4e0000);
     call.leave(a0, 0);
     call.leave(s0, 1);
-    as<GameData>(call.reg(v0) - 0x2ab300)->isMpeg2 = call.reg(s0);
+    fieldAt<&GameData::isMpeg2>(call.reg(v0) + 0x2970) = call.reg(s0);
     if (call.callGuest(8, kIpuSetMPEG1, kAfterIpuSetMPEG1)) return;
 afterIpuSetMPEG1:
     call.leave(a0, 0x1c);
@@ -485,7 +496,7 @@ afterNextBit1:
     call.leave(v1, call.reg(s1) >> 15);
     call.leave64(s3, call.reg64(a0) & 0x3ull);
     call.leave64(s2, call.reg64(v1) & 0x3ull);
-    as<GameData>(call.reg(a1) - 0x2ab300)->chroma_format = call.reg(v0);
+    fieldAt<&GameData::chroma_format>(call.reg(a1) + 0x220c) = call.reg(v0);
     if (call.reg64(v0) == call.reg64(s0))
         goto afterError1;
     call.leave(a0, 0x4f0000);
@@ -495,11 +506,11 @@ afterError1:
     call.leave(a0, call.reg(s1) >> 20);
     call.leave(s0, 0x4e0000);
     call.leave(v0, call.reg(s1) >> 19);
-    as<GameData>(call.reg(s0) - 0x2ab300)->profile_and_level_indication = call.reg(a0);
+    fieldAt<&GameData::profile_and_level_indication>(call.reg(s0) + 0x2204) = call.reg(a0);
     // o_profile_and_level_indication;
     call.leave64(v0, call.reg64(v0) & 0x1ull);
     call.leave(v1, 0x4e0000);
-    as<GameData>(call.reg(v1) - 0x2ab300)->progressive_sequence = call.reg(v0);
+    fieldAt<&GameData::progressive_sequence>(call.reg(v1) + 0x2208) = call.reg(v0);
     // o_progressive_sequence;
     call.leave(a0, 0x10);
     if (call.callGuest(8, kNextBit, kAfterNextBit2)) return;
@@ -509,18 +520,18 @@ afterNextBit2:
     call.leave64(v0, call.reg64(s1) & 0x1full);
     call.leave(v1, call.reg(s1) >> 5);
     call.leave(a0, call.reg(s1) >> 7);
-    call.leave(t0, as<GameData>(call.reg(s0) - 0x2ab300)->profile_and_level_indication);
+    call.leave(t0, fieldAt<&GameData::profile_and_level_indication>(call.reg(s0) + 0x2204));
     call.leave64(v1, call.reg64(v1) & 0x3ull);
     call.leave64(a0, call.reg64(a0) & 0x1ull);
     call.leave(a1, 0x4e0000);
     call.leave(a3, 0x4e0000);
-    as<GameData>(call.reg(a2) - 0x2ab300)->frame_rate_extension_d = call.reg(v0);
+    fieldAt<&GameData::frame_rate_extension_d>(call.reg(a2) + 0x2218) = call.reg(v0);
     // o_frame_rate_extension_d;
     call.leave(s0, call.reg(s1) >> 8);
-    as<GameData>(call.reg(a1) - 0x2ab300)->frame_rate_extension_n = call.reg(v1);
+    fieldAt<&GameData::frame_rate_extension_n>(call.reg(a1) + 0x2214) = call.reg(v1);
     // o_frame_rate_extension_n;
     call.leave(v0, 0x48);
-    as<GameData>(call.reg(a3) - 0x2ab300)->low_delay = call.reg(a0);
+    fieldAt<&GameData::low_delay>(call.reg(a3) + 0x2210) = call.reg(a0);
     if (call.reg64(t0) == call.reg64(v0))
         goto afterError2;
     call.leave(v0, 0x58);
@@ -532,16 +543,16 @@ afterNextBit2:
 afterError2:
     call.leave(t4, 0x4e0000);
     call.leave(t5, 0x4e0000);
-    call.leave(a1, as<GameData>(call.reg(t4) - 0x2ab300)->horizontal_size);
+    call.leave(a1, fieldAt<&GameData::horizontal_size>(call.reg(t4) + 0x21e0));
     // o_horizontal_size;
     call.leave(t3, 0x4e0000);
-    call.leave(v1, as<GameData>(call.reg(t5) - 0x2ab300)->vertical_size);
+    call.leave(v1, fieldAt<&GameData::vertical_size>(call.reg(t5) + 0x21e4));
     // o_vertical_size;
     call.leave(t2, 0x4e0000);
-    call.leave(a3, as<GameData>(call.reg(t3) - 0x2ab300)->bit_rate_value);
+    call.leave(a3, fieldAt<&GameData::bit_rate_value>(call.reg(t3) + 0x21f8));
     // o_bit_rate_value;
     call.leave(t0, call.reg(s4) << 18);
-    call.leave(a2, as<GameData>(call.reg(t2) - 0x2ab300)->vbv_buffer_size_value);
+    call.leave(a2, fieldAt<&GameData::vbv_buffer_size_value>(call.reg(t2) + 0x21fc));
     // o_vbv_buffer_size_value;
     call.leave(t1, call.reg(s0) << 10);
     call.leave(a0, call.reg(s2) << 12);
@@ -552,13 +563,13 @@ afterError2:
     call.leave64(v0, call.reg64(v0) | call.reg64(v1));
     call.leave(a3, call.reg(a3) + call.reg(t0));
     call.leave(a2, call.reg(a2) + call.reg(t1));
-    as<GameData>(call.reg(t4) - 0x2ab300)->horizontal_size = call.reg(a0);
+    fieldAt<&GameData::horizontal_size>(call.reg(t4) + 0x21e0) = call.reg(a0);
     // o_horizontal_size;
-    as<GameData>(call.reg(t5) - 0x2ab300)->vertical_size = call.reg(v0);
+    fieldAt<&GameData::vertical_size>(call.reg(t5) + 0x21e4) = call.reg(v0);
     // o_vertical_size;
-    as<GameData>(call.reg(t3) - 0x2ab300)->bit_rate_value = call.reg(a3);
+    fieldAt<&GameData::bit_rate_value>(call.reg(t3) + 0x21f8) = call.reg(a3);
     // o_bit_rate_value;
-    as<GameData>(call.reg(t2) - 0x2ab300)->vbv_buffer_size_value = call.reg(a2);
+    fieldAt<&GameData::vbv_buffer_size_value>(call.reg(t2) + 0x21fc) = call.reg(a2);
     // o_vbv_buffer_size_value;
     return finish();
 }
@@ -621,10 +632,12 @@ TMB_ROUTINE(0x2095c0, "_sequenceHeader", calls, none)
     call.open64(0x30, {{s1, 0x10}, {ra, 0x20}, {s0, 0}});
     call.leave(a0, 0x20);
     call.leave(s1, 0x4e0000);
-    call.leave(v0, as<GameData>(call.reg(s1) - 0x2ab300)->theSceMpeg);
+    call.leave(v0, fieldAt<&GameData::theSceMpeg>(call.reg(s1) + 0x20ac));
     // o_theSceMpeg;
-    call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x40));
-    call.write<uint32_t>(call.reg(v1) + 0xd4, 0);
+    // type: v0 SceMpeg
+    call.leave(v1, as<SceMpeg>(call.reg(v0))->sys);
+    // type: v1 SceMpegSys
+    as<SceMpegSys>(call.reg(v1))->seqHeaderReset = 0;
     if (call.callGuest(8, kNextBit, kAfterNextBit1)) return;
 afterNextBit1:
     call.move(a1, v0);
@@ -638,14 +651,14 @@ afterNextBit1:
     call.leave(a1, 0x4e0000);
     call.leave(a3, 0x4e0000);
     call.leave(a2, 0x4e0000);
-    as<GameData>(call.reg(t1) - 0x2ab300)->frame_rate_code = call.reg(a0);
+    fieldAt<&GameData::frame_rate_code>(call.reg(t1) + 0x21f4) = call.reg(a0);
     // o_frame_rate_code;
-    as<GameData>(call.reg(a1) - 0x2ab300)->aspect_ratio_information = call.reg(v1);
+    fieldAt<&GameData::aspect_ratio_information>(call.reg(a1) + 0x21f0) = call.reg(v1);
     // o_aspect_ratio_information;
     call.leave(a0, static_cast<int64_t>(call.reg64(v0)) < 2801);
-    as<GameData>(call.reg(a2) - 0x2ab300)->horizontal_size = call.reg(t0);
+    fieldAt<&GameData::horizontal_size>(call.reg(a2) + 0x21e0) = call.reg(t0);
     // o_horizontal_size;
-    as<GameData>(call.reg(a3) - 0x2ab300)->vertical_size = call.reg(v0);
+    fieldAt<&GameData::vertical_size>(call.reg(a3) + 0x21e4) = call.reg(v0);
     if (call.reg64(a0) != 0)
         goto afterError;
     call.leave(a0, 0x4f0000);
@@ -664,15 +677,15 @@ afterNextBit2:
     call.leave64(v0, call.reg64(v0) & 0x3ffull);
     call.leave(a1, 0x4e0000);
     call.leave(a2, 0x4e0000);
-    as<GameData>(call.reg(a0) - 0x2ab300)->constrained_parameters_flag = call.reg(v1);
+    fieldAt<&GameData::constrained_parameters_flag>(call.reg(a0) + 0x2200) = call.reg(v1);
     // o_constrained_parameters_flag;
     call.leave(a0, 1);
-    as<GameData>(call.reg(a1) - 0x2ab300)->vbv_buffer_size_value = call.reg(v0);
+    fieldAt<&GameData::vbv_buffer_size_value>(call.reg(a1) + 0x21fc) = call.reg(v0);
     // o_vbv_buffer_size_value;
-    as<GameData>(call.reg(a2) - 0x2ab300)->bit_rate_value = call.reg(a3);
+    fieldAt<&GameData::bit_rate_value>(call.reg(a2) + 0x21f8) = call.reg(a3);
     if (call.callGuest(8, kNextBit, kAfterNextBit3)) return;
 afterNextBit3:
-    as<GameData>(call.reg(s0) - 0x2ab300)->load_intra_quantizer_matrix = call.reg(v0);
+    fieldAt<&GameData::load_intra_quantizer_matrix>(call.reg(s0) + 0x2960) = call.reg(v0);
     if (call.reg64(v0) == 0)
         goto defaultIntra;
      if (call.callGuest(8, kWaitIpuIdle, kAfterWaitIpuIdle1)) return;
@@ -695,7 +708,7 @@ nonIntra:
     call.leave(s0, 0x4e0000);
     if (call.callGuest(8, kNextBit, kAfterNextBit4)) return;
 afterNextBit4:
-    as<GameData>(call.reg(s0) - 0x2ab300)->load_non_intra_quantizer_matrix = call.reg(v0);
+    fieldAt<&GameData::load_non_intra_quantizer_matrix>(call.reg(s0) + 0x2964) = call.reg(v0);
     if (call.reg64(v0) == 0)
         goto defaultNonIntra;
      if (call.callGuest(8, kWaitIpuIdle, kAfterWaitIpuIdle3)) return;
@@ -714,7 +727,7 @@ defaultNonIntra:
 afterSetDefaultQM2:
      if (call.callGuest(8, kExtensionAndUserData, kAfterExtensionAndUserData)) return;
 afterExtensionAndUserData:
-    call.leave(a0, as<GameData>(call.reg(s1) - 0x2ab300)->theSceMpeg);
+    call.leave(a0, fieldAt<&GameData::theSceMpeg>(call.reg(s1) + 0x20ac));
     finish();
     call.jumpGuest(kInitSeq);
     return;
@@ -779,9 +792,11 @@ TMB_ROUTINE(0x209718, "_initSeq", calls, none)
     call.open64(0xc0, {{ra, 0xb0}, {s7, 0x90}, {s6, 0x80}, {s5, 0x70}, {s4, 0x60}, {s3, 0x50}, {s2, 0x40}, {s1, 0x30}, {s0, 0x20}, {fp, 0xa0}});
     call.leave(v0, 0x4e0000);
     call.move(t3, a0);
-    call.leave(t4, as<GameData>(call.reg(v0) - 0x2ab300)->isMpeg2);
+    call.leave(t4, fieldAt<&GameData::isMpeg2>(call.reg(v0) + 0x2970));
     // o_isMpeg2;
-    call.leave(fp, call.read<uint32_t>(call.reg(t3) + 0x40));
+    // type: t3 SceMpeg
+    call.leave(fp, as<SceMpeg>(call.reg(t3))->sys);
+    // type: fp SceMpegSys
     if (call.reg64(t4) != 0)
         goto sizes;
     call.leave(v0, 1);
@@ -793,33 +808,33 @@ TMB_ROUTINE(0x209718, "_initSeq", calls, none)
     call.leave(a1, 0x4e0000);
     call.leave(a2, 0x4e0000);
     call.leave(v1, 5);
-    as<GameData>(call.reg(a3) - 0x2ab300)->picture_structure = call.reg(a0);
+    fieldAt<&GameData::picture_structure>(call.reg(a3) + 0x226c) = call.reg(a0);
     // o_picture_structure;
-    as<GameData>(call.reg(a1) - 0x2ab300)->frame_pred_frame_dct = call.reg(v0);
+    fieldAt<&GameData::frame_pred_frame_dct>(call.reg(a1) + 0x2274) = call.reg(v0);
     // o_frame_pred_frame_dct;
-    as<GameData>(call.reg(a2) - 0x2ab300)->matrix_coefficients = call.reg(v1);
+    fieldAt<&GameData::matrix_coefficients>(call.reg(a2) + 0x222c) = call.reg(v1);
     // o_matrix_coefficients;
-    as<GameData>(call.reg(t0) - 0x2ab300)->progressive_sequence = call.reg(v0);
+    fieldAt<&GameData::progressive_sequence>(call.reg(t0) + 0x2208) = call.reg(v0);
     // o_progressive_sequence;
-    as<GameData>(call.reg(t1) - 0x2ab300)->chroma_format = call.reg(v0);
+    fieldAt<&GameData::chroma_format>(call.reg(t1) + 0x220c) = call.reg(v0);
     // o_chroma_format;
-    as<GameData>(call.reg(t2) - 0x2ab300)->progressive_frame = call.reg(v0);
+    fieldAt<&GameData::progressive_frame>(call.reg(t2) + 0x2288) = call.reg(v0);
     // o_progressive_frame;
 sizes:
     call.leave(v1, 0x4e0000);
     call.leave(a0, 0x4e0000);
-    call.leave(v0, as<GameData>(call.reg(v1) - 0x2ab300)->horizontal_size);
+    call.leave(v0, fieldAt<&GameData::horizontal_size>(call.reg(v1) + 0x21e0));
     // o_horizontal_size;
     call.leave(a1, 0x4e0000);
     call.leave(a2, call.reg(a1) + 0x21ec);
     // o_heightMB;
     call.leave(v0, call.reg(v0) + 0xf);
     call.leave(v0, static_cast<uint32_t>(static_cast<int32_t>(call.reg(v0)) >> 4));
-    as<GameData>(call.reg(a0) - 0x2ab300)->widthMB = call.reg(v0);
+    fieldAt<&GameData::widthMB>(call.reg(a0) + 0x21e8) = call.reg(v0);
     if (call.reg64(t4) == 0)
         goto progressiveHeight;
     call.leave(v0, 0x4e0000);
-    call.leave(v1, as<GameData>(call.reg(v0) - 0x2ab300)->progressive_sequence);
+    call.leave(v1, fieldAt<&GameData::progressive_sequence>(call.reg(v0) + 0x2208));
     // o_progressive_sequence;
     {
         const bool c = call.reg64(v1) != 0;
@@ -827,7 +842,7 @@ sizes:
         if (c)
             goto readHeight;
     }
-    call.leave(v0, as<GameData>(call.reg(v1) - 0x2ab300)->vertical_size);
+    call.leave(v0, fieldAt<&GameData::vertical_size>(call.reg(v1) + 0x21e4));
     call.leave(v0, call.reg(v0) + 0x1f);
     call.leave(v0, static_cast<uint32_t>(static_cast<int32_t>(call.reg(v0)) >> 5));
     call.leave(v0, call.reg(v0) << 1);
@@ -835,42 +850,46 @@ sizes:
 progressiveHeight:
     call.leave(v1, 0x4e0000);
 readHeight:
-    call.leave(v0, call.read<uint32_t>(call.reg(v1) + 0x21e4));
+    // type: v1 GameData 0x2ab300
+    call.leave(v0, fieldAt<&GameData::vertical_size>(call.reg(v1) + 0x21e4));
     call.leave(v0, call.reg(v0) + 0xf);
     call.leave(v0, static_cast<uint32_t>(static_cast<int32_t>(call.reg(v0)) >> 4));
 storeHeight:
-    as<GameData>(call.reg(a2) - 0x2ad4ec)->heightMB = call.reg(v0);
+    fieldAt<&GameData::heightMB>(call.reg(a2)) = call.reg(v0);
     call.leave(s6, 0x4e0000);
-    call.leave(v0, as<GameData>(call.reg(a0) - 0x2ab300)->widthMB);
+    call.leave(v0, fieldAt<&GameData::widthMB>(call.reg(a0) + 0x21e8));
     call.leave(s7, 0x4e0000);
-    call.leave(v1, as<GameData>(call.reg(a1) - 0x2ab300)->heightMB);
-    call.leave(a0, call.read<uint32_t>(call.reg(t3)));
+    call.leave(v1, fieldAt<&GameData::heightMB>(call.reg(a1) + 0x21ec));
+    // type: t3 SceMpeg
+    call.leave(a0, as<SceMpeg>(call.reg(t3))->width);
     call.leave(a2, call.reg(v0) << 4);
     call.leave(v1, call.reg(v1) << 4);
-    as<GameData>(call.reg(s6) - 0x2ab300)->picWidth = call.reg(a2);
+    fieldAt<&GameData::picWidth>(call.reg(s6) + 0x21cc) = call.reg(a2);
     // o_picWidth;
-    as<GameData>(call.reg(s7) - 0x2ab300)->picHeight = call.reg(v1);
+    fieldAt<&GameData::picHeight>(call.reg(s7) + 0x21d0) = call.reg(v1);
     if (call.reg64(a2) != call.reg64(a0))
         goto resize;
-    call.leave(v0, call.read<uint32_t>(call.reg(t3) + 4));
+    // type: t3 SceMpeg
+    call.leave(v0, as<SceMpeg>(call.reg(t3))->height);
     call.leave64(ra, as<_initSeqFrame>(call.sp())->savedRa);
     if (call.reg64(v1) == call.reg64(v0))
         goto sameSize;
 resize:
     call.leave(s0, 0x180);
-    call.write<uint32_t>(call.reg(t3) + 4, call.reg(v1));
+    // type: t3 SceMpeg
+    as<SceMpeg>(call.reg(t3))->height = call.reg(v1);
     call.leave64(s0, bozo::mult(ctx->hi, ctx->lo, call.reg(v1), call.reg(s0)));
-    call.write<uint32_t>(call.reg(t3), call.reg(a2));
+    as<SceMpeg>(call.reg(t3))->width = call.reg(a2);
     call.leave(a0, static_cast<uint32_t>(static_cast<int32_t>(call.reg(a2)) >> 1));
     call.leave(a1, static_cast<uint32_t>(static_cast<int32_t>(call.reg(v1)) >> 1));
     call.leave(v0, 0x4e0000);
     call.leave(s1, call.reg(fp) + 0x108);
     call.leave(v1, 0x4e0000);
-    as<GameData>(call.reg(v0) - 0x2ab300)->cWidth = call.reg(a0);
+    fieldAt<&GameData::cWidth>(call.reg(v0) + 0x21d4) = call.reg(a0);
     // o_cWidth;
     call.leave64(s0, bozo::mult(ctx->hi, ctx->lo, call.reg(a2), call.reg(s0)));
     call.move(a0, s1);
-    as<GameData>(call.reg(v1) - 0x2ab300)->cHeight = call.reg(a1);
+    fieldAt<&GameData::cHeight>(call.reg(v1) + 0x21d8) = call.reg(a1);
     // o_cHeight;
     call.leave(s0, call.reg(s0) >> 8);
     if (call.callGuest(8, kAlalcFree, kAfterAlalcFree)) return;
@@ -880,19 +899,22 @@ afterAlalcFree:
     call.leave(a2, 0x40);
     if (call.callGuest(8, kAlalcAlloc, kAfterAlalcAlloc1)) return;
 afterAlalcAlloc1:
-    call.write<uint32_t>(call.reg(fp) + 0xfc, call.reg(v0));
+    // type: fp SceMpegSys
+    as<SceMpegSys>(call.reg(fp))->refBuffer0 = call.reg(v0);
     call.move(a0, s1);
     call.move(a1, s0);
     call.leave(a2, 0x40);
     if (call.callGuest(8, kAlalcAlloc, kAfterAlalcAlloc2)) return;
 afterAlalcAlloc2:
-    call.write<uint32_t>(call.reg(fp) + 0x100, call.reg(v0));
+    // type: fp SceMpegSys
+    as<SceMpegSys>(call.reg(fp))->refBuffer1 = call.reg(v0);
     call.move(a0, s1);
     call.move(a1, s0);
     call.leave(a2, 0x40);
     if (call.callGuest(8, kAlalcAlloc, kAfterAlalcAlloc3)) return;
 afterAlalcAlloc3:
-    call.write<uint32_t>(call.reg(fp) + 0x104, call.reg(v0));
+    // type: fp SceMpegSys
+    as<SceMpegSys>(call.reg(fp))->refBuffer2 = call.reg(v0);
     call.leave(a0, 0x4e0000);
     call.move(v0, a0);
     call.leave(s0, 0x4e0000);
@@ -902,7 +924,8 @@ afterAlalcAlloc3:
     call.leave(s2, 0x4e0000);
     call.leave(s3, 0x4e0000);
     call.leave(s4, 0x4e0000);
-    call.leave(v0, call.read<uint32_t>(call.reg(fp) + 0xfc));
+    // type: fp SceMpegSys
+    call.leave(v0, as<SceMpegSys>(call.reg(fp))->refBuffer0);
     call.leave(s5, 0x4e0000);
     call.leave(s0, call.reg(s0) + 0x2310);
     // o_refFrame0;
@@ -915,7 +938,7 @@ afterAlalcAlloc3:
     // o_refTop0;
     call.leave(s4, call.reg(s4) + 0x24b0);
     // o_refTop1;
-    call.leave(v0, call.read<uint32_t>(call.reg(fp) + 0x100));
+    call.leave(v0, as<SceMpegSys>(call.reg(fp))->refBuffer1);
     call.leave(s5, call.reg(s5) + 0x2518);
     // o_refTop2;
     call.move(a3, s3);
@@ -924,7 +947,7 @@ afterAlalcAlloc3:
     call.move(t1, s5);
     call.move(a0, s0);
     call.move(a1, s1);
-    call.leave(v0, call.read<uint32_t>(call.reg(fp) + 0x104));
+    call.leave(v0, as<SceMpegSys>(call.reg(fp))->refBuffer2);
     call.move(a2, s2);
     call.leave(t2, 0x4e0000);
     call.leave(t2, call.reg(t2) + 0x2580);
@@ -935,70 +958,70 @@ afterAlalcAlloc3:
     as<_initSeqFrame>(call.sp())->argBuffer2 = call.reg(v0);
     if (call.callGuest(8, kInitRefImages, kAfterInitRefImages)) return;
 afterInitRefImages:
-    call.leave(a1, as<GameData>(call.reg(s6) - 0x2ab300)->picWidth);
+    call.leave(a1, fieldAt<&GameData::picWidth>(call.reg(s6) + 0x21cc));
     call.move(a0, s0);
-    call.leave(a2, as<GameData>(call.reg(s7) - 0x2ab300)->picHeight);
+    call.leave(a2, fieldAt<&GameData::picHeight>(call.reg(s7) + 0x21d0));
     if (call.callGuest(8, kRefImageInit, kAfterRefImageInit1)) return;
 afterRefImageInit1:
-    call.leave(a1, as<GameData>(call.reg(s6) - 0x2ab300)->picWidth);
+    call.leave(a1, fieldAt<&GameData::picWidth>(call.reg(s6) + 0x21cc));
     call.move(a0, s1);
-    call.leave(a2, as<GameData>(call.reg(s7) - 0x2ab300)->picHeight);
+    call.leave(a2, fieldAt<&GameData::picHeight>(call.reg(s7) + 0x21d0));
     if (call.callGuest(8, kRefImageInit, kAfterRefImageInit2)) return;
 afterRefImageInit2:
-    call.leave(a1, as<GameData>(call.reg(s6) - 0x2ab300)->picWidth);
+    call.leave(a1, fieldAt<&GameData::picWidth>(call.reg(s6) + 0x21cc));
     call.move(a0, s2);
-    call.leave(a2, as<GameData>(call.reg(s7) - 0x2ab300)->picHeight);
+    call.leave(a2, fieldAt<&GameData::picHeight>(call.reg(s7) + 0x21d0));
     if (call.callGuest(8, kRefImageInit, kAfterRefImageInit3)) return;
 afterRefImageInit3:
-    call.leave(a2, as<GameData>(call.reg(s7) - 0x2ab300)->picHeight);
+    call.leave(a2, fieldAt<&GameData::picHeight>(call.reg(s7) + 0x21d0));
     call.move(a0, s3);
-    call.leave(a1, as<GameData>(call.reg(s6) - 0x2ab300)->picWidth);
+    call.leave(a1, fieldAt<&GameData::picWidth>(call.reg(s6) + 0x21cc));
     call.leave(v0, call.reg(a2) >> 31);
     call.leave(a2, call.reg(a2) + call.reg(v0));
     call.leave(a2, static_cast<uint32_t>(static_cast<int32_t>(call.reg(a2)) >> 1));
     if (call.callGuest(8, kRefImageInit, kAfterRefImageInit4)) return;
 afterRefImageInit4:
-    call.leave(a2, as<GameData>(call.reg(s7) - 0x2ab300)->picHeight);
+    call.leave(a2, fieldAt<&GameData::picHeight>(call.reg(s7) + 0x21d0));
     call.move(a0, s4);
-    call.leave(a1, as<GameData>(call.reg(s6) - 0x2ab300)->picWidth);
+    call.leave(a1, fieldAt<&GameData::picWidth>(call.reg(s6) + 0x21cc));
     call.leave(v0, call.reg(a2) >> 31);
     call.leave(a2, call.reg(a2) + call.reg(v0));
     call.leave(a2, static_cast<uint32_t>(static_cast<int32_t>(call.reg(a2)) >> 1));
     if (call.callGuest(8, kRefImageInit, kAfterRefImageInit5)) return;
 afterRefImageInit5:
-    call.leave(a2, as<GameData>(call.reg(s7) - 0x2ab300)->picHeight);
+    call.leave(a2, fieldAt<&GameData::picHeight>(call.reg(s7) + 0x21d0));
     call.move(a0, s5);
-    call.leave(a1, as<GameData>(call.reg(s6) - 0x2ab300)->picWidth);
+    call.leave(a1, fieldAt<&GameData::picWidth>(call.reg(s6) + 0x21cc));
     call.leave(v0, call.reg(a2) >> 31);
     call.leave(a2, call.reg(a2) + call.reg(v0));
     call.leave(a2, static_cast<uint32_t>(static_cast<int32_t>(call.reg(a2)) >> 1));
     if (call.callGuest(8, kRefImageInit, kAfterRefImageInit6)) return;
 afterRefImageInit6:
-    call.leave(a2, as<GameData>(call.reg(s7) - 0x2ab300)->picHeight);
+    call.leave(a2, fieldAt<&GameData::picHeight>(call.reg(s7) + 0x21d0));
     call.leave(a0, 0x4e0000);
     call.leave(a0, call.reg(a0) + 0x2580);
     // o_refBot0;
-    call.leave(a1, as<GameData>(call.reg(s6) - 0x2ab300)->picWidth);
+    call.leave(a1, fieldAt<&GameData::picWidth>(call.reg(s6) + 0x21cc));
     call.leave(v0, call.reg(a2) >> 31);
     call.leave(a2, call.reg(a2) + call.reg(v0));
     call.leave(a2, static_cast<uint32_t>(static_cast<int32_t>(call.reg(a2)) >> 1));
     if (call.callGuest(8, kRefImageInit, kAfterRefImageInit7)) return;
 afterRefImageInit7:
-    call.leave(a2, as<GameData>(call.reg(s7) - 0x2ab300)->picHeight);
+    call.leave(a2, fieldAt<&GameData::picHeight>(call.reg(s7) + 0x21d0));
     call.leave(a0, 0x4e0000);
     call.leave(a0, call.reg(a0) + 0x25e8);
     // o_refBot1;
-    call.leave(a1, as<GameData>(call.reg(s6) - 0x2ab300)->picWidth);
+    call.leave(a1, fieldAt<&GameData::picWidth>(call.reg(s6) + 0x21cc));
     call.leave(v0, call.reg(a2) >> 31);
     call.leave(a2, call.reg(a2) + call.reg(v0));
     call.leave(a2, static_cast<uint32_t>(static_cast<int32_t>(call.reg(a2)) >> 1));
     if (call.callGuest(8, kRefImageInit, kAfterRefImageInit8)) return;
 afterRefImageInit8:
-    call.leave(a2, as<GameData>(call.reg(s7) - 0x2ab300)->picHeight);
+    call.leave(a2, fieldAt<&GameData::picHeight>(call.reg(s7) + 0x21d0));
     call.leave(a0, 0x4e0000);
     call.leave(a0, call.reg(a0) + 0x2650);
     // o_refBot2;
-    call.leave(a1, as<GameData>(call.reg(s6) - 0x2ab300)->picWidth);
+    call.leave(a1, fieldAt<&GameData::picWidth>(call.reg(s6) + 0x21cc));
     call.leave(v0, call.reg(a2) >> 31);
     call.leave(a2, call.reg(a2) + call.reg(v0));
     call.leave(a2, static_cast<uint32_t>(static_cast<int32_t>(call.reg(a2)) >> 1));
@@ -1050,8 +1073,8 @@ TMB_ROUTINE(0x209360, "_clearEach", calls, none)
     call.leave(v1, 1);
     call.leave(v0, 0x4e0000);
     call.leave(a0, 0x4e0000);
-    as<GameData>(call.reg(v0) - 0x2ab300)->sp_dcr = 0; // o_sp_dcr
-    as<GameData>(call.reg(a0) - 0x2ab300)->isTop32dirty = call.reg(v1); // o_isTop32dirty
+    fieldAt<&GameData::sp_dcr>(call.reg(v0) + 0x22fc) = 0; // o_sp_dcr
+    fieldAt<&GameData::isTop32dirty>(call.reg(a0) + 0x20e4) = call.reg(v1); // o_isTop32dirty
     call.leave(v1, 0x10000);
 waitEie:
     ctx->pc = 0x209378;

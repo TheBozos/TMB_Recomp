@@ -15,6 +15,7 @@ using tmb::decomp::sdata;
 
 namespace sym = tmb::decomp::symbols;
 using tmb::decomp::Call;
+using tmb::decomp::fieldAt;
 using namespace tmb::decomp::frames;
 using tmb::decomp::element;
 using tmb::decomp::records::hierswitch;
@@ -119,10 +120,10 @@ afterMulVec:
     f[2] = call.read<uint32_t>(call.reg(s1) - 0x3c60); // hitDir.x
     f[1] = call.read<uint32_t>(call.reg(v0) - 0x3c70); // scale
     call.leave(v1, call.reg(v0) - 0x3c70); // scale
-    f[4] = as<GameBss>(call.reg(v1) - 0x390)->scale[2];
+    f[4] = element<&GameBss::scale>(call.reg(v1) + 0x8);
     call.move(a0, dir);
     f[2] = bozo::fdiv(ctx, f[2], f[1]);
-    f[3] = as<GameBss>(call.reg(v1) - 0x390)->scale[1];
+    f[3] = element<&GameBss::scale>(call.reg(v1) + 0x4);
     f[0] = call.read<uint32_t>(call.reg(dir) + 4);
     call.move(a1, dir);
     f[1] = call.read<uint32_t>(call.reg(dir) + 8);
@@ -244,7 +245,7 @@ TMB_ROUTINE(0x12ce88, "forceFieldCreate__FPA3_A3_fP8_fvectorifffff", calls, none
     f[21] = f[14];
     f[22] = f[15];
     f[20] = f[16];
-    call.leave(v1, as<ShellInfo>(call.reg(v0) - 0x18000)->level);
+    call.leave(v1, fieldAt<&ShellInfo::level>(call.reg(v0) + 0x2354));
     call.leave(v0, 0xe);
     call.leave(a3, 0);
     if (call.reg64(v1) != call.reg64(v0))
@@ -286,10 +287,10 @@ checkBoss:
     // scale;
     call.write<uint32_t>(call.reg(v0) - 0x3c70, f[21]);
     // scale;
-    as<GameBss>(call.reg(v1) - 0x390)->scale[2] = f[20];
+    element<&GameBss::scale>(call.reg(v1) + 0x8) = f[20];
     call.leave(v0, 2);
     sdata->pos = call.reg(s1);
-    as<GameBss>(call.reg(v1) - 0x390)->scale[1] = f[22];
+    element<&GameBss::scale>(call.reg(v1) + 0x4) = f[22];
     sdata->isHit = 0;
     sdata->hitMemory = 0;
     f[0] = call.read<uint32_t>(0x4f7e98); // 0.1f
@@ -617,11 +618,11 @@ afterSinY:
     f[3] = call.reg(at);
     call.leave(v0, call.reg(s2) - 0x3c70); // scale
     f[20] = bozo::fmul(ctx, f[1], f[20]);
-    f[4] = as<GameBss>(call.reg(v0) - 0x390)->scale[1];
+    f[4] = element<&GameBss::scale>(call.reg(v0) + 0x4);
     f[2] = f[2] ^ 0x80000000;
     f[5] = call.read<uint32_t>(call.reg(s2) - 0x3c70);
     f[0] = bozo::fmul(ctx, f[1], f[0]);
-    f[6] = as<GameBss>(call.reg(v0) - 0x390)->scale[2];
+    f[6] = element<&GameBss::scale>(call.reg(v0) + 0x8);
     f[20] = bozo::fadd(ctx, f[20], f[3]);
     f[1] = bozo::fmul(ctx, f[1], f[2]);
     f[0] = bozo::fadd(ctx, f[0], f[3]);
@@ -724,7 +725,7 @@ afterRandState:
 state2or3:
     call.leave(v0, call.reg(s2) - 0x3c70);
     f[1] = as<ForceFieldUpdateFrame>(call.sp())->scaleY;
-    f[0] = as<GameBss>(call.reg(v0) - 0x390)->scale[1];
+    f[0] = element<&GameBss::scale>(call.reg(v0) + 0x4);
     sdata->interval_926 = 0;
     bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
     sdata->modCount_925 = 0;

@@ -17,6 +17,8 @@ using tmb::decomp::records::Helicopter;
 #include "smalldata.h"
 using tmb::decomp::sdata;
 #include "tmb/decomp/routine.h"
+#include "records/PickupSlot.h"
+#include "records/FVector.h"
 #include "frames/helicop.h"
 #include "records/HeliPoint.h"
 #include "bozo/recomp.h"
@@ -26,6 +28,9 @@ using tmb::decomp::sdata;
 
 namespace sym = tmb::decomp::symbols;
 using tmb::decomp::Call;
+using tmb::decomp::fieldAt;
+using tmb::decomp::records::PickupSlot;
+using tmb::decomp::records::FVector;
 using namespace tmb::decomp::frames;
 using tmb::decomp::element;
 using tmb::decomp::records::HeliPoint;
@@ -51,12 +56,13 @@ TMB_ROUTINE(0x1394f8, "GetHeading__10HelicopterP8_fvectorT1", calls, f0)
     {
         call.open64(0x20, {{ra, 0x10}});
         const uint32_t from = call.reg(a1), to = call.reg(a2);
+        // type: from FVector
         f[3] = 0;
         f[1] = call.read<uint32_t>(to);
-        f[0] = call.read<uint32_t>(from + 4);
+        f[0] = std::bit_cast<uint32_t>(as<FVector>(from)->y);
         f[2] = call.read<uint32_t>(to + 4);
         f[13] = bozo::fsub(ctx, f[2], f[0]);
-        f[0] = call.read<uint32_t>(from);
+        f[0] = std::bit_cast<uint32_t>(as<FVector>(from)->x);
         bozo::fcompare(ctx, bozo::ps2f::eq(f[13], f[3]));
         f[12] = bozo::fsub(ctx, f[1], f[0]);
         if (bozo::fcond(ctx))
@@ -103,35 +109,35 @@ TMB_ROUTINE(0x1387a8, "FigureOutState__10Helicopter", leaf, none)
     {
         call.leave(v0, signedByte(heli + 6));
         if (call.reg(v0) != 2)
-            call.write<uint8_t>(heli + 6, 0);
+            as<Helicopter>(heli)->state = 0;
         return;
     }
-    call.leave(v0, call.read<uint32_t>(heli + 0x10));
+    call.leave(v0, as<Helicopter>(heli)->attackCooldown);
     const bool idle = call.reg(v0) == 0;
     call.leave(v0, call.reg(v0) + 1);
     if (!idle)
     {
         const bool counting = static_cast<int32_t>(call.reg(v0)) < 1801;
         call.leave(v1, counting);
-        call.write<uint32_t>(heli + 0x10, call.reg(v0));
+        as<Helicopter>(heli)->attackCooldown = call.reg(v0);
         if (!counting)
-            call.write<uint32_t>(heli + 0x10, 0);
-        call.write<uint8_t>(heli + 6, 0);
+            as<Helicopter>(heli)->attackCooldown = 0;
+        as<Helicopter>(heli)->state = 0;
         return;
     }
-    f[1] = call.read<uint32_t>(heli + 0xd8);
+    f[1] = as<Helicopter>(heli)->closestPlayerDist;
     call.leave(at, k300);
     f[0] = k300;
     bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
     if (bozo::fcond(ctx))
     {
         call.leave(v0, 1);
-        call.write<uint8_t>(heli + 6, 1);
+        as<Helicopter>(heli)->state = 1;
         return;
     }
-    call.leave(v0, call.read<uint32_t>(heli + 0x14));
+    call.leave(v0, as<Helicopter>(heli)->attackTimer);
     if (call.reg(v0) == 0)
-        call.write<uint8_t>(heli + 6, 0);
+        as<Helicopter>(heli)->state = 0;
 }
 TMB_WAITS(0x1387a8);
 
@@ -156,7 +162,7 @@ TMB_ROUTINE(0x137bd8, "Init__5CableP10Helicopter", calls, none)
         call.leave(v0, 0x500000);
         call.move(s1, a1);
         call.move(s0, a0);
-        call.leave(a1, call.read<uint32_t>(sym::PICKUP_CYCLE));
+        call.leave(a1, element<&GameBss::PICKUP_CYCLE>(sym::PICKUP_CYCLE));
         call.leave(a2, as<Helicopter>(call.reg(s1))->model);
         const uint32_t game = sdata->game;
         call.leave(v1, game);
@@ -227,7 +233,7 @@ TMB_ROUTINE(0x1380e8, "UpdateHelis__11Helicopters", calls, none)
     {
         {
             const uint32_t heli = call.reg(s0);
-            call.leave(v1, call.read<uint32_t>(heli + 0xa8));
+            call.leave(v1, as<Helicopter>(heli)->model);
             if (call.reg64(v1) == 0)
                 goto updated;
             call.leave(v0, signedByte(heli + 4));
@@ -308,6 +314,7 @@ TMB_ROUTINE(0x138eb8, "GetClosestPlayer__10Helicopter", calls, none)
         call.leave(v1, game);
         call.leave(v0, game + kGamePage);
         call.move(s1, a0);
+        // type: s1 Helicopter
         call.leave(s0, call.read<uint32_t>(game + kGamePage + kPlayers));
         call.leave(s3, call.read<uint32_t>(game + kGamePage + kPlayerCount));
         if (call.reg64(s0) == 0)
@@ -340,7 +347,8 @@ next:
     call.leave(v1, call.reg(s2) << 2);
     call.leave(v0, call.reg(v0) + call.reg(s4) + call.reg(v1));
     call.leave(s0, call.read<uint32_t>(call.reg(v0) + kPlayers));
-    call.leave(v1, static_cast<int8_t>(call.read<uint8_t>(call.reg(s0) + 0x475)));
+    // type: s0 Vehicle
+    call.leave(v1, static_cast<int8_t>(as<Vehicle>(call.reg(s0))->dead));
     if (call.reg64(v1) != 0)
     {
         call.leave(s2, call.reg(s2) + 1);
@@ -400,10 +408,11 @@ TMB_ROUTINE(0x138178, "AddHeliEpNode__11HelicoptersP9_hierhead", calls, none)
     };
     const auto append = [&] {
         const uint32_t self = call.reg(a0);
+        // type: self TheGame 0x1a9c20
         const uint32_t count = call.reg(v0);
         call.leave(v1, self + (count << 2));
         call.leave(v0, count + 1);
-        call.write<uint32_t>(self + 0x930, count + 1);
+        fieldAt<&TheGame::heliCount>(self + 0x930) = count + 1;
         call.write<uint32_t>(call.reg(v1) + 0x620, call.reg(a1));
     };
     switch (call.from)
@@ -441,7 +450,8 @@ TMB_ROUTINE(0x138178, "AddHeliEpNode__11HelicoptersP9_hierhead", calls, none)
         if (type == 0x9c840000u)
         {
             const uint32_t self = call.reg(a0);
-            call.leave(v0, self + ((call.read<uint32_t>(self + 0x930) - 1) << 8));
+            // type: self TheGame 0x1a9c20
+            call.leave(v0, self + ((fieldAt<&TheGame::heliCount>(self + 0x930) - 1) << 8));
             as<Helicopter>(call.reg(v0) + 0x630)->cableSwitchNode = call.reg(a1);
             return;
         }
@@ -450,24 +460,25 @@ TMB_ROUTINE(0x138178, "AddHeliEpNode__11HelicoptersP9_hierhead", calls, none)
         call.leave(a3, game);
         if (type == 0x9c7c0000u)
         {
-            call.leave(v0, as<TheGame>(call.reg(a0) - 0x1a9c20)->heliCount);
+            call.leave(v0, fieldAt<&TheGame::heliCount>(call.reg(a0) + 0x930));
             return append();
         }
         call.leave(v1, 5);
         call.leave(v0, game + 0x1b0000);
-        const uint32_t mode = call.read<uint32_t>(game + 0x1b3db0);
+        const uint32_t mode = fieldAt<&TheGame::level>(game + 0x1b3db0);
         call.leave(a2, mode);
         call.leave(v0, 0x11);
         if (mode != 5 && mode != 0x11)
         {
-            call.leave(v0, as<TheGame>(call.reg(a0) - 0x1a9c20)->heliCount);
+            call.leave(v0, fieldAt<&TheGame::heliCount>(call.reg(a0) + 0x930));
             return append();
         }
         call.leave(v0, game + 0x1a8000);
         call.leave(v1, call.read<uint32_t>(game + 0x1a8000 + 0x27f4));
         if (call.reg64(v1) != 0)
         {
-            call.leave(v0, call.read<uint32_t>(call.reg(a0) + 0x930));
+            // type: a0 TheGame 0x1a9c20
+            call.leave(v0, fieldAt<&TheGame::heliCount>(call.reg(a0) + 0x930));
             return append();
         }
         return toEnvHeli(a3);
@@ -603,7 +614,8 @@ TMB_ROUTINE(0x138828, "UpdateRot__10Helicopterf", calls, none)
     case kEased:
     {
         const uint32_t object = as<Helicopter>(call.reg(s0))->model;
-        call.write<uint32_t>(object + 0x64, f[0]);
+        // type: object HierCsPool
+        as<HierCsPool>(object)->roll = f[0];
         call.leave(a1, object + 0x60);
         call.leave(a0, object + 0x20);
         if (call.callGuest(8, kRotMatrixRPH, kRotated))
@@ -612,7 +624,7 @@ TMB_ROUTINE(0x138828, "UpdateRot__10Helicopterf", calls, none)
         [[fallthrough]];
     case kRotated:
         call.close64(0, {{ra, 0x20}, {s0, 0x10}});
-        f[20] = call.read<uint32_t>(call.sp() + 0x30);
+        f[20] = as<HelicopterUpdateRotFrame>(call.sp())->savedF20;
         call.close64(0x40, {});
         return;
     default:
@@ -662,7 +674,8 @@ TMB_ROUTINE(0x137c58, "Update__5CableP10Helicopter", calls, none)
         as<CableUpdateFrame>(call.sp())->offset = call.reg64(a0);
         as<CableUpdateFrame>(call.sp())->offsetHigh = call.reg64(a2);
         call.leave(v0, as<Helicopter>(call.reg(s1) - 0xe8)->cablePickupRecord);
-        call.leave(v1, call.read<uint32_t>(call.reg(v0) + 8));
+        // type: v0 PickupSlot
+        call.leave(v1, as<PickupSlot>(call.reg(v0))->cs);
         call.leave(a0, as<HierCsPool>(call.reg(v1))->drawMe);
         call.move(s0, a1);
         if (call.reg64(a0) == 0)
@@ -681,9 +694,10 @@ TMB_ROUTINE(0x137c58, "Update__5CableP10Helicopter", calls, none)
         [[fallthrough]];
     case kTransformed:
         call.leave(v0, as<Helicopter>(call.reg(s1) - 0xe8)->cablePickupRecord);
+        // type: v0 PickupSlot
         call.leave(a2, call.sp());
         call.leave(a1, as<Helicopter>(call.reg(s0))->model + 0x10);
-        call.leave(a0, call.read<uint32_t>(call.reg(v0) + 8) + 0x10);
+        call.leave(a0, as<PickupSlot>(call.reg(v0))->cs + 0x10);
         if (call.callGuest(8, kAddVector, kPlaced))
             return;
         [[fallthrough]];
@@ -696,13 +710,13 @@ TMB_ROUTINE(0x137c58, "Update__5CableP10Helicopter", calls, none)
     case kReparented:
     {
         const uint32_t heli = call.reg(s0);
-        const int32_t frames = call.read<int32_t>(heli + 0x14);
+        const int32_t frames = std::bit_cast<int32_t>(as<Helicopter>(heli)->attackTimer);
         call.leave(v1, frames < 301 ? 1 : 0);
         call.leave(v0, frames + 1);
-        call.write<uint32_t>(heli + 0x14, frames + 1);
+        as<Helicopter>(heli)->attackTimer = frames + 1;
         if (frames < 301)
             break;
-        call.write<uint32_t>(heli + 0x14, 0);
+        as<Helicopter>(heli)->attackTimer = 0;
         call.leave(a0, 3);
         call.leave(a3, 0x1b0000);
         call.leave(a2, 0x19be40);
@@ -716,9 +730,9 @@ TMB_ROUTINE(0x137c58, "Update__5CableP10Helicopter", calls, none)
         call.leave(a1, as<Helicopter>(call.reg(s1) - 0xe8)->cablePickupNumber);
         call.leave(a3, game + 0x1b0000);
         call.leave(a0, game + 0x19be40);
-        call.leave(v0, call.read<uint32_t>(game + 0x1b3db0) ^ 0x14);
+        call.leave(v0, fieldAt<&TheGame::level>(game + 0x1b3db0) ^ 0x14);
         call.leave(v1, sym::PICKUP_CYCLE + (static_cast<uint32_t>(ctx->hi) << 2));
-        call.leave(a2, as<GameBss>(call.reg(v1) - 0x620)->PICKUP_CYCLE[0]);
+        call.leave(a2, element<&GameBss::PICKUP_CYCLE>(call.reg(v1)));
         if (call.reg64(v0) == 0)
             call.move(a2, t1);
         if (call.callGuest(8, kChangePickupType, kChanged))
@@ -768,12 +782,13 @@ TMB_ROUTINE(0x138fa0, "GetNextAttractPt__10Helicopter", calls, none)
         call.move(s1, a0);
         call.open64(0, {{ra, 0x20}});
         const uint32_t self = call.reg(s1);
-        call.leave(a0, call.read<uint32_t>(self + 0xac));
-        call.leave(a3, call.read<uint32_t>(self + 0xb4));
+        call.leave(a0, as<Helicopter>(self)->currentPoint);
+        call.leave(a3, as<Helicopter>(self)->points);
         call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(a0), 0x30));
         call.leave(s0, call.reg(a3) + call.reg(v0));
         const uint32_t point = call.reg(s0);
-        const int32_t links = call.read<int32_t>(point + 0x10);
+        // type: point HeliPoint
+        const int32_t links = std::bit_cast<int32_t>(as<HeliPoint>(point)->neighbourCount);
         call.leave(a1, links);
         call.leave(v0, 1);
         if (links == 0)
@@ -781,27 +796,27 @@ TMB_ROUTINE(0x138fa0, "GetNextAttractPt__10Helicopter", calls, none)
             call.move(a0, s1);
             if (call.callGuest(8, kRegen, kRegened))
                 return;
-            call.leave(a3, call.read<uint32_t>(self + 0xb4));
+            call.leave(a3, as<Helicopter>(self)->points);
             break;
         }
         call.leave(v0, 2);
         if (links == 1)
         {
-            call.write<uint32_t>(self + 0xb0, call.reg(a0));
-            call.leave(v0, call.read<uint32_t>(point + 0x14));
+            as<Helicopter>(self)->previousPoint = call.reg(a0);
+            call.leave(v0, as<HeliPoint>(point)->neighbours[0]);
             pick(call.reg(v0));
             break;
         }
         if (links == 2)
         {
-            const uint32_t previous = call.read<uint32_t>(self + 0xb0);
+            const uint32_t previous = as<Helicopter>(self)->previousPoint;
             call.leave(v1, previous);
-            call.leave(v0, call.read<uint32_t>(point + 0x14));
-            call.write<uint32_t>(self + 0xb0, call.reg(a0));
+            call.leave(v0, as<HeliPoint>(point)->neighbours[0]);
+            as<Helicopter>(self)->previousPoint = call.reg(a0);
             if (previous == call.reg(v0))
-                call.leave(v0, call.read<uint32_t>(point + 0x18));
+                call.leave(v0, as<HeliPoint>(point)->neighbours[1]);
             else
-                call.leave(v0, call.read<uint32_t>(point + 0x14));
+                call.leave(v0, as<HeliPoint>(point)->neighbours[0]);
             pick(call.reg(v0));
             break;
         }
@@ -815,17 +830,18 @@ TMB_ROUTINE(0x138fa0, "GetNextAttractPt__10Helicopter", calls, none)
     {
         const uint32_t self = call.reg(s1);
         const uint32_t point = call.reg(s0);
+        // type: point HeliPoint
         call.move(a1, v0);
         call.leave(a3, point + 0x14);
         // type: a3 HeliPoint 0x14
         call.leave(a2, call.reg(a1) << 2);
-        call.leave(v0, call.read<uint32_t>(self + 0xb0));
+        call.leave(v0, as<Helicopter>(self)->previousPoint);
         call.leave(v1, call.reg(a3) + call.reg(a2));
         call.leave(a0, element<&HeliPoint::neighbours>(call.reg(v1)));
         if (call.reg64(a0) == call.reg64(v0))
         {
             // the previous point: the next link, wrapping.
-            const int64_t count = static_cast<int32_t>(call.read<uint32_t>(point + 0x10));
+            const int64_t count = static_cast<int32_t>(as<HeliPoint>(point)->neighbourCount);
             call.leave(a1, call.reg(a1) + 1);
             const bool inside = static_cast<int64_t>(call.reg64(a1)) < count;
             call.leave(v0, inside ? 1 : 0);
@@ -833,10 +849,10 @@ TMB_ROUTINE(0x138fa0, "GetNextAttractPt__10Helicopter", calls, none)
                 call.leave(a1, 0);
             call.leave(a2, call.reg(a1) << 2);
         }
-        call.leave(v0, call.read<uint32_t>(self + 0xac));
+        call.leave(v0, as<Helicopter>(self)->currentPoint);
         call.leave(a0, call.reg(a3) + call.reg(a2));
-        call.leave(a3, call.read<uint32_t>(self + 0xb4));
-        call.write<uint32_t>(self + 0xb0, call.reg(v0));
+        call.leave(a3, as<Helicopter>(self)->points);
+        as<Helicopter>(self)->previousPoint = call.reg(v0);
         call.leave(v1, element<&HeliPoint::neighbours>(call.reg(a0)));
         pick(call.reg(v1));
         break;
@@ -854,9 +870,9 @@ TMB_ROUTINE(0x138fa0, "GetNextAttractPt__10Helicopter", calls, none)
     {
         const uint32_t self = call.reg(s1);
         const uint32_t points = call.reg(a3);
-        call.leave(a1, call.read<uint32_t>(self + 0xac));
+        call.leave(a1, as<Helicopter>(self)->currentPoint);
         call.leave(v0, 0x30);
-        call.leave(a2, call.read<uint32_t>(self + 0xb0));
+        call.leave(a2, as<Helicopter>(self)->previousPoint);
         call.leave(s0, self + 0x40);
         call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(a1), 0x30));
         call.move(a0, s0);
@@ -923,8 +939,8 @@ TMB_ROUTINE(0x139250, "UpdateDeath__10Helicopter", calls, none)
     const auto k = [&](int16_t offset) { return call.read<uint32_t>(call.gpRelative(offset)); };
     const auto finish = [&] {
         call.close64(0, {{ra, 0x20}, {s0, 0x10}});
-        f[21] = call.read<uint32_t>(call.sp() + 0x38);
-        f[20] = call.read<uint32_t>(call.sp() + 0x30);
+        f[21] = as<HelicopterUpdateDeathFrame>(call.sp())->savedF21;
+        f[20] = as<HelicopterUpdateDeathFrame>(call.sp())->savedF20;
         call.close64(0x40, {});
     };
     switch (call.from)
@@ -936,10 +952,10 @@ TMB_ROUTINE(0x139250, "UpdateDeath__10Helicopter", calls, none)
         as<HelicopterUpdateDeathFrame>(call.sp())->savedF21 = f[21];
         as<HelicopterUpdateDeathFrame>(call.sp())->savedF20 = f[20];
         const uint32_t self = call.reg(s0);
-        const int32_t timer = call.read<int32_t>(self + 0xc) + 1;
+        const int32_t timer = std::bit_cast<int32_t>(as<Helicopter>(self)->deathTimer) + 1;
         call.leave(v0, timer);
         call.leave(v1, timer < 120 ? 1 : 0);
-        call.write<int32_t>(self + 0xc, timer);
+        as<Helicopter>(self)->deathTimer = std::bit_cast<uint32_t>(static_cast<int32_t>(timer));
         if (timer >= 120)
         {
             call.move(a0, s0);
@@ -947,19 +963,20 @@ TMB_ROUTINE(0x139250, "UpdateDeath__10Helicopter", calls, none)
                 return;
             return finish();
         }
-        const uint32_t object = call.read<uint32_t>(self + 0xa8);
+        const uint32_t object = as<Helicopter>(self)->model;
+        // type: object HierCsPool
         call.leave(v0, object);
         f[2] = k(kSpin);
-        f[1] = call.read<uint32_t>(object + 0x18);
+        f[1] = as<HierCsPool>(object)->positionZ;
         call.leave(a1, object + 0x60);
-        f[0] = call.read<uint32_t>(object + 0x68);
+        f[0] = as<HierCsPool>(object)->yaw;
         call.leave(a0, object + 0x20);
         call.leave(at, 0x3e800000u); // 0.25
         f[21] = 0x3e800000u;
         f[0] = bozo::fadd(ctx, f[0], f[2]);
         f[1] = bozo::fsub(ctx, f[1], f[21]);
-        call.write<uint32_t>(object + 0x68, f[0]);
-        call.write<uint32_t>(object + 0x18, f[1]);
+        as<HierCsPool>(object)->yaw = f[0];
+        as<HierCsPool>(object)->positionZ = f[1];
         if (call.callGuest(8, kRotMatrixRPH, kRotated))
             return;
     }
@@ -1077,7 +1094,7 @@ TMB_ROUTINE(0x139390, "Regen__10Helicopter", calls, none)
     };
     const auto finish = [&] {
         call.close64(0, {{ra, 0x20}, {s1, 0x10}, {s0, 0}});
-        f[20] = call.read<uint32_t>(call.sp() + 0x30);
+        f[20] = as<HelicopterRegenFrame>(call.sp())->savedF20;
         call.close64(0x40, {});
     };
     switch (call.from)
@@ -1089,41 +1106,41 @@ TMB_ROUTINE(0x139390, "Regen__10Helicopter", calls, none)
         call.open64(0, {{s1, 0x10}});
         as<HelicopterRegenFrame>(call.sp())->savedF20 = f[20];
         const uint32_t self = call.reg(s0);
-        call.leave(v0, static_cast<int8_t>(call.read<uint8_t>(self + 0xd0)));
+        call.leave(v0, static_cast<int8_t>(as<Helicopter>(self)->lives));
         call.leave(s1, 1);
         if (static_cast<int64_t>(call.reg64(v0)) <= 0)
         {
-            call.leave(v0, call.read<uint32_t>(self + 0xa8));
-            call.write<uint8_t>(self + 4, 0);
+            call.leave(v0, as<Helicopter>(self)->model);
+            as<Helicopter>(self)->active = std::bit_cast<int8_t>(static_cast<uint8_t>(0));
             as<HierCsPool>(call.reg(v0))->drawMe = 0;
             return finish();
         }
-        call.write<uint8_t>(self + 7, 0);
-        call.write<uint8_t>(self + 4, 1);
+        as<Helicopter>(self)->dying = std::bit_cast<int8_t>(static_cast<uint8_t>(0));
+        as<Helicopter>(self)->active = std::bit_cast<int8_t>(static_cast<uint8_t>(1));
         call.leave(a1, 3);
-        call.write<uint8_t>(self + 6, 0);
+        as<Helicopter>(self)->state = 0;
         call.leave(a0, -1);
-        const uint32_t table = call.read<uint32_t>(self + 0xd4);
+        const uint32_t table = as<Helicopter>(self)->startPoints;
         const uint32_t start = sdata->currentStartPt;
-        call.write<uint32_t>(self + 8, 3);
-        call.write<uint32_t>(self + 0xb0, 0xffffffffu);
+        as<Helicopter>(self)->health = 3;
+        as<Helicopter>(self)->previousPoint = 0xffffffffu;
         call.leave(v0, table + start);
-        call.write<uint32_t>(self + 0xc, 0);
+        as<Helicopter>(self)->deathTimer = 0;
         call.leave(v1, start + 1);
-        call.write<uint32_t>(self + 0x10, 0);
-        call.write<uint32_t>(self + 0x14, 0);
+        as<Helicopter>(self)->attackCooldown = 0;
+        as<Helicopter>(self)->attackTimer = 0;
         call.leave(a2, call.read<uint8_t>(call.reg(v0)));
-        call.write<uint32_t>(self + 0xac, call.reg(a2));
+        as<Helicopter>(self)->currentPoint = call.reg(a2);
         sdata->currentStartPt = start + 1;
-        call.leave(v0, static_cast<int8_t>(call.read<uint8_t>(self + 0xd0)));
+        call.leave(v0, static_cast<int8_t>(as<Helicopter>(self)->lives));
         const bool inside = static_cast<int64_t>(call.reg64(v1)) < static_cast<int64_t>(call.reg64(v0));
         call.leave(v1, inside ? 1 : 0);
         if (!inside)
             sdata->currentStartPt = 0;
         call.leave(a1, 0x30);
-        call.leave(a0, call.read<uint32_t>(self + 0xa8) + 0x10);
+        call.leave(a0, as<Helicopter>(self)->model + 0x10);
         call.leave64(a1, bozo::mult(ctx->hi, ctx->lo, call.reg(a2), 0x30));
-        call.leave(v0, call.read<uint32_t>(self + 0xb4));
+        call.leave(v0, as<Helicopter>(self)->points);
         f[20] = 0;
         call.leave(a1, call.reg(v0) + call.reg(a1));
         if (call.callGuest(8, kCopyVector, kPlaced))
@@ -1133,13 +1150,14 @@ TMB_ROUTINE(0x139390, "Regen__10Helicopter", calls, none)
     case kPlaced:
     {
         const uint32_t object = as<Helicopter>(call.reg(s0))->model;
+        // type: object HierCsPool
         call.leave(v0, object);
         call.move(a0, s0);
         call.leave(at, 0x43fa0000u); // 500.0
         f[1] = 0x43fa0000u;
-        f[0] = call.read<uint32_t>(object + 0x18);
+        f[0] = as<HierCsPool>(object)->positionZ;
         f[0] = bozo::fadd(ctx, f[0], f[1]);
-        call.write<uint32_t>(object + 0x18, f[0]);
+        as<HierCsPool>(object)->positionZ = f[0];
         if (call.callGuest(8, kNextAttractPt, kAimed))
             return;
     }
@@ -1174,14 +1192,15 @@ TMB_ROUTINE(0x139390, "Regen__10Helicopter", calls, none)
     case kRotated:
     {
         const uint32_t self = call.reg(s0);
-        call.leave(v1, call.read<uint32_t>(self + 0xa8));
+        call.leave(v1, as<Helicopter>(self)->model);
         call.leave(a0, 2);
         as<HierCsPool>(call.reg(v1))->drawMe = static_cast<uint8_t>(call.reg(s1));
-        call.leave(v0, static_cast<int8_t>(call.read<uint8_t>(self + 5)));
+        call.leave(v0, static_cast<int8_t>(as<Helicopter>(self)->kind));
         if (call.reg64(v0) == 2)
         {
-            call.leave(v0, call.read<uint32_t>(self + 0xe8));
-            call.leave(v1, call.read<uint32_t>(call.reg(v0) + 8));
+            call.leave(v0, as<Helicopter>(self)->cablePickupRecord);
+            // type: v0 PickupSlot
+            call.leave(v1, as<PickupSlot>(call.reg(v0))->cs);
             as<HierCsPool>(call.reg(v1))->drawMe = static_cast<uint8_t>(call.reg(s1));
         }
         return finish();
@@ -1234,25 +1253,25 @@ TMB_ROUTINE(0x1390c0, "TakeHit__10HelicopterP8_fvectorii", calls, none)
         call.open64(0, {{ra, 0x30}});
         call.move(s0, a0);
         const uint32_t self = call.reg(s0);
-        const int32_t health = call.read<int32_t>(self + 8) - static_cast<int32_t>(call.reg(a2));
+        const int32_t health = std::bit_cast<int32_t>(as<Helicopter>(self)->health) - static_cast<int32_t>(call.reg(a2));
         call.leave(v0, health);
-        call.write<int32_t>(self + 8, health);
+        as<Helicopter>(self)->health = std::bit_cast<uint32_t>(static_cast<int32_t>(health));
         if (health > 0)
             return finish();
-        call.leave(v0, static_cast<int8_t>(call.read<uint8_t>(self + 7)));
+        call.leave(v0, static_cast<int8_t>(std::bit_cast<uint8_t>(as<Helicopter>(self)->dying)));
         call.leave(v1, 1);
         call.leave(a2, 0x14);
         if (call.reg64(v0) == 1)
             return finish();
-        const uint32_t object = call.read<uint32_t>(self + 0xa8);
-        call.write<uint32_t>(self + 0xc, 0);
+        const uint32_t object = as<Helicopter>(self)->model;
+        as<Helicopter>(self)->deathTimer = 0;
         call.leave(a3, 0);
         call.leave(a1, object + 0x20);
         call.leave(at, 0x3f800000u); // 1.0
         f[12] = 0x3f800000u;
         f[13] = 0;
         call.leave(a0, object + 0x10);
-        call.write<uint8_t>(self + 7, 1);
+        as<Helicopter>(self)->dying = std::bit_cast<int8_t>(static_cast<uint8_t>(1));
         call.leave(t0, 0);
         call.leave(t1, 0);
         if (call.callGuest(8, kCreateFx, kExploded))
@@ -1299,11 +1318,11 @@ TMB_ROUTINE(0x1390c0, "TakeHit__10HelicopterP8_fvectorii", calls, none)
             return finish();
         call.leave(v0, game + 0x150560);
         call.leave(a0, 4);
-        call.leave(v1, call.read<uint32_t>(game + 0x150570));
+        call.leave(v1, fieldAt<&TheGame::hitInfoWeaponKind>(game + 0x150570));
         call.close64(0, {{ra, 0x30}}); // ra reloaded here already (a delay slot)
         if (call.reg64(v1) != 4)
             return finish();
-        call.leave(v1, call.read<uint32_t>(call.sp()));
+        call.leave(v1, as<HelicopterTakeHitFrame>(call.sp())->vehicleIndex);
         call.leave(v0, 0x2d00);
         call.leave(s1, 0);
         call.leave(a2, 7);
@@ -1345,10 +1364,10 @@ TMB_ROUTINE(0x1390c0, "TakeHit__10HelicopterP8_fvectorii", calls, none)
     message:
     {
         const uint32_t vehicle = call.reg(s0);
-        call.leave(t1, call.read<uint32_t>(vehicle + 0x22d0));
+        call.leave(t1, as<Vehicle>(vehicle)->weaponAmmo[3]);
         call.leave(a2, 0xc);
         call.leave(s1, call.reg(s1) - call.reg(v1));
-        call.leave(a3, call.read<uint32_t>(vehicle + 0x20c0));
+        call.leave(a3, as<Vehicle>(vehicle)->viewIndex);
         call.leave(v0, 0x1e - call.reg(s1));
         call.leave(a0, sdata->game);
         const bool small = static_cast<int64_t>(call.reg64(v0)) < 13;
@@ -1359,7 +1378,7 @@ TMB_ROUTINE(0x1390c0, "TakeHit__10HelicopterP8_fvectorii", calls, none)
         call.leave(t0, 0);
         call.leave(t1, call.reg(t1) + call.reg(v0));
         call.leave(a2, 1);
-        call.write<uint32_t>(vehicle + 0x22d0, call.reg(t1));
+        as<Vehicle>(vehicle)->weaponAmmo[3] = call.reg(t1);
         if (call.callGuest(8, kAddMessage, kMessaged))
             return;
         return finish();
@@ -1424,10 +1443,10 @@ TMB_ROUTINE(0x137d78, "InitHelisBefore__11Helicopters", calls, none)
         call.leave(s1, 2);
         call.leave(s0, self + 0x630);
         const uint32_t sp = call.sp();
-        call.write<uint32_t>(sp + 0xb8, f[23]);
-        call.write<uint32_t>(sp + 0xb0, f[22]);
-        call.write<uint32_t>(sp + 0xa8, f[21]);
-        call.write<uint32_t>(sp + 0xa0, f[20]);
+        as<HelicoptersInitHelisBeforeFrame>(sp)->savedF23 = f[23];
+        as<HelicoptersInitHelisBeforeFrame>(sp)->savedF22 = f[22];
+        as<HelicoptersInitHelisBeforeFrame>(sp)->savedF21 = f[21];
+        as<HelicoptersInitHelisBeforeFrame>(sp)->savedF20 = f[20];
         call.open64(0, {{ra, 0x90}});
         call.write<uint32_t>(self, 1);
         f[20] = 0;
@@ -1439,21 +1458,22 @@ TMB_ROUTINE(0x137d78, "InitHelisBefore__11Helicopters", calls, none)
 nextHeli:
     {
         const uint32_t heli = call.reg(s0);
+        // type: heli Helicopter
         as<Helicopter>(call.reg(s4) - 0xc)->deathTimer = 0;
         call.leave(v0, 3);
-        call.write<uint32_t>(heli + 8, 3);
+        as<Helicopter>(heli)->health = 3;
         call.move(a0, s2);
-        call.write<uint8_t>(heli + 7, 0);
+        as<Helicopter>(heli)->dying = std::bit_cast<int8_t>(static_cast<uint8_t>(0));
         f[12] = f[20];
-        call.write<uint32_t>(heli + 0xc, 0);
+        as<Helicopter>(heli)->deathTimer = 0;
         f[13] = f[20];
-        call.write<uint32_t>(heli + 0x10, 0);
+        as<Helicopter>(heli)->attackCooldown = 0;
         f[14] = f[20];
-        call.write<uint32_t>(heli + 0x14, 0);
-        call.write<uint32_t>(heli + 0x18, 0);
-        call.write<uint32_t>(heli + 0xa8, 0);
-        call.write<uint8_t>(heli + 0xd0, 0);
-        call.write<uint32_t>(heli + 0xb4, 0);
+        as<Helicopter>(heli)->attackTimer = 0;
+        as<Helicopter>(heli)->tooLow = 0;
+        as<Helicopter>(heli)->model = 0;
+        as<Helicopter>(heli)->lives = 0;
+        as<Helicopter>(heli)->points = 0;
         if (call.callGuest(8, kSetFVector, kZeroed))
             return;
     }
@@ -1467,7 +1487,7 @@ zeroed:
         const uint32_t base = call.reg(a0); // this + i * 0x100
         call.write<uint32_t>(base + 0x6cc, f[23]);
         f[1] = bozo::fadd(ctx, f[2], f[22]);
-        const uint32_t mode = call.read<uint32_t>(game + 0x1b3db0);
+        const uint32_t mode = fieldAt<&TheGame::level>(game + 0x1b3db0);
         call.leave(v1, mode);
         f[0] = bozo::fadd(ctx, f[2], f[21]);
         call.write<uint32_t>(base + 0x6d0, f[1]);
@@ -1522,15 +1542,16 @@ nextByte:
             return;
     }
     const uint32_t self = call.reg(s3);
-    call.write<uint8_t>(self + 0x13, 0);
-    call.write<uint32_t>(self + 0x930, 0);
+    // type: self TheGame 0x1a9c20
+    fieldAt<&TheGame::heliPointCount>(self + 0x13) = 0;
+    fieldAt<&TheGame::heliCount>(self + 0x930) = 0;
     call.close64(0, {{ra, 0x90}, {fp, 0x80}, {s7, 0x70}, {s6, 0x60}, {s5, 0x50}, {s4, 0x40}, {s3, 0x30}, {s2, 0x20},
                      {s1, 0x10}, {s0, 0}});
     const uint32_t sp = call.sp();
-    f[23] = call.read<uint32_t>(sp + 0xb8);
-    f[22] = call.read<uint32_t>(sp + 0xb0);
-    f[21] = call.read<uint32_t>(sp + 0xa8);
-    f[20] = call.read<uint32_t>(sp + 0xa0);
+    f[23] = as<HelicoptersInitHelisBeforeFrame>(sp)->savedF23;
+    f[22] = as<HelicoptersInitHelisBeforeFrame>(sp)->savedF22;
+    f[21] = as<HelicoptersInitHelisBeforeFrame>(sp)->savedF21;
+    f[20] = as<HelicoptersInitHelisBeforeFrame>(sp)->savedF20;
     call.close64(0xc0, {});
 }
 TMB_RESUMES(0x137d78, 0x137e00u, 0x137e40u, 0x137ed8u);
@@ -1600,7 +1621,7 @@ TMB_ROUTINE(0x137f40, "InitHelisAfter__11Helicopters", calls, none)
         call.open64(0, {{s1, 0x10}});
         call.move(s2, a0);
         call.open64(0, {{ra, 0x60}, {s5, 0x50}, {s4, 0x40}, {s0, 0}});
-        call.leave(v1, as<TheGame>(call.reg(s2) - 0x1a9c20)->heliCount);
+        call.leave(v1, fieldAt<&TheGame::heliCount>(call.reg(s2) + 0x930));
         call.leave(s1, call.reg(s2) + 0x630);
         if (static_cast<int64_t>(call.reg64(v1)) <= 0)
             goto pickups;
@@ -1628,15 +1649,15 @@ listed:
         const uint32_t heli = call.reg(s1);
         call.leave(v0, call.reg(s3) << 2);
         call.leave(s0, call.reg(s2) + 0x620 + call.reg(v0));
-        call.leave(a0, call.read<uint32_t>(heli + 0xa8));
+        call.leave(a0, as<Helicopter>(heli)->model);
         call.leave(v1, call.read<uint32_t>(call.reg(s0)));
         call.move(a2, s4);
         as<HierCsPool>(call.reg(a0))->drawMe = static_cast<uint8_t>(call.reg(s5));
         call.leave(a1, 4);
         as<HierCsPool>(call.reg(a0))->epNode = call.reg(v1);
-        call.leave(v0, call.read<uint32_t>(heli + 0xa8));
+        call.leave(v0, as<Helicopter>(heli)->model);
         as<HierCsPool>(call.reg(v0))->collideMe = static_cast<uint8_t>(call.reg(s5));
-        call.leave(a3, call.read<uint32_t>(heli + 0xa8) + 0x10);
+        call.leave(a3, as<Helicopter>(heli)->model + 0x10);
         call.leave(a0, sdata->interactives);
         if (call.callGuest(8, kAddInteractive, kAdded))
             return;
@@ -1644,10 +1665,11 @@ listed:
 added:
     {
         const uint32_t object = as<Helicopter>(call.reg(s1))->model;
+        // type: object HierCsPool
         call.leave(v1, object);
         call.leave64(a1, 0xfffffffffffc007full);
         call.leave(v0, (call.reg(v0) & 0x7ff) << 7);
-        call.leave(a2, call.read<uint32_t>(object));
+        call.leave(a2, as<HierCsPool>(object)->epNode);
         call.leave(a0, sdata->game);
         const uint32_t word = (as<hierhead>(call.reg(a2))->word & 0xfffc007fu) | call.reg(v0);
         call.leave(v1, word);
@@ -1670,8 +1692,8 @@ locked:
             call.leave(v0, 2);
             if (type == 0x271f)
             {
-                call.write<uint8_t>(heli + 6, 0);
-                call.write<uint8_t>(heli + 5, 2);
+                as<Helicopter>(heli)->state = 0;
+                as<Helicopter>(heli)->kind = 2;
                 call.leave(a0, heli + 0xe8);
                 call.move(a1, s1);
                 if (call.callGuest(8, kCableInit, kCabled))
@@ -1679,25 +1701,25 @@ locked:
                 goto cabled;
             }
         }
-        call.write<uint8_t>(heli + 5, 0);
-        call.write<uint8_t>(heli + 6, 0);
+        as<Helicopter>(heli)->kind = 0;
+        as<Helicopter>(heli)->state = 0;
     }
 cabled:
     {
         const uint32_t heli = call.reg(s1);
         const uint32_t self = call.reg(s2);
-        const uint32_t kind = static_cast<uint32_t>(static_cast<int8_t>(call.read<uint8_t>(heli + 5)));
+        const uint32_t kind = static_cast<uint32_t>(static_cast<int8_t>(as<Helicopter>(heli)->kind));
         call.leave(v1, kind);
         call.leave(v0, self + 0x20);
-        call.write<uint32_t>(heli + 0xb4, self + 0x20);
+        as<Helicopter>(heli)->points = self + 0x20;
         call.move(a0, s1);
         call.leave(v0, kind << 2);
         call.leave(v1, self + kind);
         call.leave(v0, call.reg(v0) + 7);
         call.leave(a1, call.read<uint8_t>(call.reg(v1) + 4));
         call.leave(v0, self + call.reg(v0));
-        call.write<uint32_t>(heli + 0xd4, call.reg(v0));
-        call.write<uint8_t>(heli + 0xd0, static_cast<uint8_t>(call.reg(a1)));
+        as<Helicopter>(heli)->startPoints = call.reg(v0);
+        as<Helicopter>(heli)->lives = static_cast<uint8_t>(call.reg(a1));
         if (call.callGuest(8, kRegen, kRegened))
             return;
     }
@@ -1706,7 +1728,7 @@ regened:
     if (call.callGuest(8, kInitSound, kSounded))
         return;
 sounded:
-    call.leave(v1, as<TheGame>(call.reg(s2) - 0x1a9c20)->heliCount);
+    call.leave(v1, fieldAt<&TheGame::heliCount>(call.reg(s2) + 0x930));
     call.leave(s3, call.reg(s3) + 1);
 step:
     {
@@ -1726,9 +1748,9 @@ pickups:
     call.leave(v0, 8);
     call.leave(v1, sym::PICKUP_CYCLE);
     call.leave(a1, 6);
-    call.write<uint32_t>(sym::PICKUP_CYCLE + 8, 8);
-    call.write<uint32_t>(sym::PICKUP_CYCLE, 0);
-    call.write<uint32_t>(sym::PICKUP_CYCLE + 4, 6);
+    element<&GameBss::PICKUP_CYCLE>(sym::PICKUP_CYCLE + 0x8) = 8;
+    element<&GameBss::PICKUP_CYCLE>(sym::PICKUP_CYCLE) = 0;
+    element<&GameBss::PICKUP_CYCLE>(sym::PICKUP_CYCLE + 0x4) = 6;
     finish();
 }
 TMB_RESUMES(0x137f40, 0x137f80u, 0x137f94u, 0x137fa4u, 0x137fe0u, 0x138018u, 0x138058u, 0x138088u, 0x138090u);
@@ -2162,11 +2184,12 @@ attackPitchEased:
 attackRotated:
      goto attackMatrix;
 pitchOnly:
+    // type: v0 HierCsPool
     f[15] = call.read<uint32_t>(0x4f8038); // 0.0001f
     as<Helicopter>(call.reg(s0))->turnRate = f[15];
     f[13] = call.read<uint32_t>(0x4f803c); // 0.0872665f
     f[14] = call.read<uint32_t>(0x4f8040); // 0.01f
-    f[12] = call.read<uint32_t>(call.reg(v0) + 0x60);
+    f[12] = as<HierCsPool>(call.reg(v0))->pitch;
     if (call.callGuest(8, kSmoothEasyInAngleTC, kAttackPitchOnly)) return;
 attackPitchOnly:
     call.leave(a0, as<Helicopter>(call.reg(s0))->model);
@@ -2380,12 +2403,14 @@ progress:
     f[5] = call.reg(at);
     f[2] = bozo::fsub(ctx, f[2], f[6]);
     call.leave(v0, call.reg(v0) + call.reg(a1));
+    // type: v0 HeliPoint
+    // type: v1 HeliPoint
     f[12] = bozo::fmul(ctx, f[12], f[1]);
-    f[0] = call.read<uint32_t>(call.reg(v1) + 0xc);
-    f[3] = call.read<uint32_t>(call.reg(v0) + 0xc);
-    f[1] = call.read<uint32_t>(call.reg(v0) + 8);
+    f[0] = as<HeliPoint>(call.reg(v1))->height2;
+    f[3] = as<HeliPoint>(call.reg(v0))->height2;
+    f[1] = as<HeliPoint>(call.reg(v0))->z;
     f[0] = bozo::fmul(ctx, f[2], f[0]);
-    f[4] = call.read<uint32_t>(call.reg(v1) + 8);
+    f[4] = as<HeliPoint>(call.reg(v1))->z;
     f[3] = bozo::fmul(ctx, f[6], f[3]);
     f[1] = bozo::fmul(ctx, f[6], f[1]);
     call.leave(a1, as<Helicopter>(call.reg(s1))->model);
@@ -2638,14 +2663,15 @@ progress2:
     f[2] = bozo::fmul(ctx, f[6], f[2]);
     call.leave(a0, sdata->locatorEnable);
     call.leave(v0, call.reg(v0) + call.reg(v1));
+    // type: v0 HeliPoint
     f[3] = bozo::fmul(ctx, f[6], f[3]);
-    f[0] = call.read<uint32_t>(call.reg(v0));
+    f[0] = as<HeliPoint>(call.reg(v0))->x;
     f[0] = bozo::fadd(ctx, f[0], f[1]);
     as<Helicopter>(call.reg(s1))->pathPointX = f[0];
-    f[1] = call.read<uint32_t>(call.reg(v0) + 4);
+    f[1] = as<HeliPoint>(call.reg(v0))->y;
     f[1] = bozo::fadd(ctx, f[1], f[2]);
     as<Helicopter>(call.reg(s1))->pathPointY = f[1];
-    f[0] = call.read<uint32_t>(call.reg(v0) + 8);
+    f[0] = as<HeliPoint>(call.reg(v0))->z;
     f[0] = bozo::fadd(ctx, f[0], f[3]);
     as<Helicopter>(call.reg(s1))->pathPointZ = f[0];
     if (call.reg64(a0) == 0)

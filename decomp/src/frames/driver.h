@@ -343,6 +343,13 @@ namespace tmb::decomp::frames
         uint32_t savedF22;                       // +0x40 (float)
         uint8_t pad5[0xc];
     };
+    // driverUpdatePointInfo__6Driver
+    struct DriverDriverUpdatePointInfoFrame
+    {
+        uint32_t wayX;                           // +0x0 the way to the target point (mathfSubVector into sp) x (float), atan2f's first argument
+        uint32_t wayY;                           // +0x4 the way's y (float); the constant at 0x4f7c58 when 0; atan2f's second argument
+        uint8_t pad0[0x28];
+    };
 #pragma pack(pop)
     static_assert(sizeof(DriverDriverSmoothlyTurnFrame) == 0x30);
     static_assert(offsetof(DriverDriverSmoothlyTurnFrame, angleOff) == 0x0);
@@ -494,4 +501,7 @@ namespace tmb::decomp::frames
     static_assert(offsetof(DriverDriverCalcNextPointTurnFrame, savedF20) == 0x30);
     static_assert(offsetof(DriverDriverCalcNextPointTurnFrame, savedF21) == 0x38);
     static_assert(offsetof(DriverDriverCalcNextPointTurnFrame, savedF22) == 0x40);
+    static_assert(sizeof(DriverDriverUpdatePointInfoFrame) == 0x30);
+    static_assert(offsetof(DriverDriverUpdatePointInfoFrame, wayX) == 0x0);
+    static_assert(offsetof(DriverDriverUpdatePointInfoFrame, wayY) == 0x4);
 }

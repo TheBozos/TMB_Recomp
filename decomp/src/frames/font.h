@@ -10,11 +10,14 @@ namespace tmb::decomp::frames
     // fontSetCharSizesToFitScreen__Fiiiff
     struct FontSetCharSizesToFitScreenFrame
     {
-        uint8_t pad0[0x50];
+        uint8_t pad0[0x8];
+        uint32_t viewWidth;                      // +0x8 viewGetWH's width
+        uint32_t viewHeight;                     // +0xc viewGetWH's height
+        uint8_t pad1[0x40];
         uint32_t savedF20;                       // +0x50 (float)
-        uint8_t pad1[0x4];
-        uint32_t savedF21;                       // +0x58 (float)
         uint8_t pad2[0x4];
+        uint32_t savedF21;                       // +0x58 (float)
+        uint8_t pad3[0x4];
     };
     // fontBuildPrim__FicP6QwData
     struct FontBuildPrimFrame
@@ -35,6 +38,8 @@ namespace tmb::decomp::frames
     };
 #pragma pack(pop)
     static_assert(sizeof(FontSetCharSizesToFitScreenFrame) == 0x60);
+    static_assert(offsetof(FontSetCharSizesToFitScreenFrame, viewWidth) == 0x8);
+    static_assert(offsetof(FontSetCharSizesToFitScreenFrame, viewHeight) == 0xc);
     static_assert(offsetof(FontSetCharSizesToFitScreenFrame, savedF20) == 0x50);
     static_assert(offsetof(FontSetCharSizesToFitScreenFrame, savedF21) == 0x58);
     static_assert(sizeof(FontBuildPrimFrame) == 0x50);

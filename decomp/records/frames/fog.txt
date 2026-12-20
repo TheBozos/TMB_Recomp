@@ -1,5 +1,5 @@
 # fog.cpp's stack frames: offsets from sp once the routine opened its frame
-frame fogAdjust__Ff FogAdjustFrame 20
+frame fogAdjust__Ff FogAdjustFrame 20 anywhere
 10 uint32_t savedF20 (float)
 
 frame fogInit__Fv FogInitFrame 30

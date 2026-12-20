@@ -70,3 +70,156 @@ frame snd_StreamSafeCdSync Snd_StreamSafeCdSyncFrame 30
 frame snd_SendIOPCommandAndWait Snd_SendIOPCommandAndWaitFrame 90
 0 uint32_t rpcArg9 sceSifCallRpc's ninth argument, 0
 20 uint64_t savedS1 saved late, after the first compare
+
+frame snd_BankLoadByLoc_CB Snd_BankLoadByLoc_CBFrame 0 anywhere
+0 uint32_t loc command 3's word 0 (the loc, a0), spilled at the start of the frame snd989_wrap opens (sp at that line; not the caller's)
+4 uint32_t offset command 3's word 1 (the offset, a1), spilled at the start of the frame snd989_wrap opens (sp at that line; not the caller's)
+
+frame snd_MMDLoadByLoc Snd_MMDLoadByLocFrame 0 anywhere
+0 uint32_t loc command 5's word 0 (the loc, a0), spilled at the start of the frame snd989_wrap opens (sp at that line; not the caller's)
+4 uint32_t offset command 5's word 1 (the offset, a1), spilled at the start of the frame snd989_wrap opens (sp at that line; not the caller's)
+
+frame snd_MMDLoadByLoc_CB Snd_MMDLoadByLoc_CBFrame 0 anywhere
+0 uint32_t loc command 5's word 0 (the loc, a0), spilled at the start of the frame snd989_wrap opens (sp at that line; not the caller's)
+4 uint32_t offset command 5's word 1 (the offset, a1), spilled at the start of the frame snd989_wrap opens (sp at that line; not the caller's)
+
+frame snd_UnloadBank Snd_UnloadBankFrame 0 anywhere
+0 uint32_t bank command 6's word 0 (the bank, a0), spilled at the start of the frame snd989_wrap opens (sp at that line; not the caller's)
+
+frame snd_UnloadBank_CB Snd_UnloadBank_CBFrame 0 anywhere
+0 uint32_t bank command 6's word 0 (the bank, a0), spilled at the start of the frame snd989_wrap opens (sp at that line; not the caller's)
+
+frame snd_UnloadMMD Snd_UnloadMMDFrame 0 anywhere
+0 uint32_t mmd command 7's word 0 (the MMD, a0), spilled at the start of the frame snd989_wrap opens (sp at that line; not the caller's)
+
+frame snd_UnloadMMD_CB Snd_UnloadMMD_CBFrame 0 anywhere
+0 uint32_t mmd command 7's word 0 (the MMD, a0), spilled at the start of the frame snd989_wrap opens (sp at that line; not the caller's)
+
+frame snd_SetMasterVolume Snd_SetMasterVolumeFrame 0 anywhere
+0 uint32_t which command 9's word 0 (which master volume, a0), spilled at the start of the frame snd989_wrap opens (sp at that line; not the caller's)
+4 uint32_t volume command 9's word 1 (the volume, a1), spilled at the start of the frame snd989_wrap opens (sp at that line; not the caller's)
+
+frame snd_GetMasterVolume Snd_GetMasterVolumeFrame 0 anywhere
+0 uint32_t which command 0xa's word 0 (which master volume, a0), spilled at the start of the frame snd989_wrap opens (sp at that line; not the caller's)
+
+frame snd_GetMasterVolume_CB Snd_GetMasterVolume_CBFrame 0 anywhere
+0 uint32_t which command 0xa's word 0 (which master volume, a0), spilled at the start of the frame snd989_wrap opens (sp at that line; not the caller's)
+
+frame snd_SetPlaybackMode Snd_SetPlaybackModeFrame 0 anywhere
+0 uint32_t mode command 0xb's word 0 (the playback mode, a0), spilled at the start of the frame snd989_wrap opens (sp at that line; not the caller's)
+
+frame snd_SetMixerMode Snd_SetMixerModeFrame 0 anywhere
+0 uint32_t channel command 0xd's word 0 (the channel, a0), spilled at the start of the frame snd989_wrap opens (sp at that line; not the caller's)
+4 uint32_t reverb command 0xd's word 1 (the reverb, a1), spilled at the start of the frame snd989_wrap opens (sp at that line; not the caller's)
+
+frame snd_PlaySoundVolPanPMPB Snd_PlaySoundVolPanPMPBFrame 0 via sp
+0 uint32_t bank command 0x11's word 0 (a0), spilled at the start of the frame snd989_wrap opens (sp at that line; not the caller's)
+4 uint32_t sound command 0x11's word 1 (a1), spilled at the start of the frame snd989_wrap opens (sp at that line; not the caller's)
+8 uint32_t vol command 0x11's word 2 (a2), spilled at the start of the frame snd989_wrap opens (sp at that line; not the caller's)
+c uint32_t pan command 0x11's word 3 (a3), spilled at the start of the frame snd989_wrap opens (sp at that line; not the caller's)
+10 uint32_t pitchMod command 0x11's word 4 (t0), spilled at the start of the frame snd989_wrap opens (sp at that line; not the caller's)
+14 uint32_t bend command 0x11's word 5 (t1), spilled at the start of the frame snd989_wrap opens (sp at that line; not the caller's)
+
+frame snd_StopSound Snd_StopSoundFrame 0 anywhere
+0 uint32_t handle command 0x15's word 0 (the sound handle, a0), spilled at the start of the frame snd989_wrap opens (sp at that line; not the caller's)
+
+frame snd_PauseSound Snd_PauseSoundFrame 0 anywhere
+0 uint32_t handle command 0x13's word 0 (the sound handle, a0), spilled at the start of the frame snd989_wrap opens (sp at that line; not the caller's)
+
+frame snd_ContinueSound Snd_ContinueSoundFrame 0 anywhere
+0 uint32_t handle command 0x14's word 0 (the sound handle, a0), spilled at the start of the frame snd989_wrap opens (sp at that line; not the caller's)
+
+frame snd_PauseAllSoundsInGroup Snd_PauseAllSoundsInGroupFrame 0 anywhere
+0 uint32_t groups command 0x16's word 0 (the group mask, a0), spilled at the start of the frame snd989_wrap opens (sp at that line; not the caller's)
+
+frame snd_ContinueAllSoundsInGroup Snd_ContinueAllSoundsInGroupFrame 0 anywhere
+0 uint32_t groups command 0x17's word 0 (the group mask, a0), spilled at the start of the frame snd989_wrap opens (sp at that line; not the caller's)
+
+frame snd_SoundIsStillPlaying Snd_SoundIsStillPlayingFrame 0 anywhere
+0 uint32_t handle command 0x19's word 0 (the sound handle, a0), spilled at the start of the frame snd989_wrap opens (sp at that line; not the caller's)
+
+frame snd_SoundIsStillPlaying_CB Snd_SoundIsStillPlaying_CBFrame 0 anywhere
+0 uint32_t handle command 0x19's word 0 (the sound handle, a0), spilled at the start of the frame snd989_wrap opens (sp at that line; not the caller's)
+
+frame snd_IsSoundALooper Snd_IsSoundALooperFrame 0 anywhere
+0 uint32_t bank command 0x1a's word 0 (the bank, a0), spilled at the start of the frame snd989_wrap opens (sp at that line; not the caller's)
+4 uint32_t sound command 0x1a's word 1 (the sound, a1), spilled at the start of the frame snd989_wrap opens (sp at that line; not the caller's)
+
+frame snd_IsSoundALooper_CB Snd_IsSoundALooper_CBFrame 0 anywhere
+0 uint32_t bank command 0x1a's word 0 (the bank, a0), spilled at the start of the frame snd989_wrap opens (sp at that line; not the caller's)
+4 uint32_t sound command 0x1a's word 1 (the sound, a1), spilled at the start of the frame snd989_wrap opens (sp at that line; not the caller's)
+
+frame snd_SetSoundVolPan Snd_SetSoundVolPanFrame 0 anywhere
+0 uint32_t handle command 0x1b's word 0 (the sound handle, a0), spilled at the start of the frame snd989_wrap opens (sp at that line; not the caller's)
+4 uint32_t vol command 0x1b's word 1 (the volume, a1 through v0), spilled at the start of the frame snd989_wrap opens (sp at that line; not the caller's)
+8 uint32_t pan command 0x1b's word 2 (the pan, a2), spilled at the start of the frame snd989_wrap opens (sp at that line; not the caller's)
+
+frame snd_GetSoundOriginalPitch Snd_GetSoundOriginalPitchFrame 0 anywhere
+0 uint32_t bank command 0x1c's word 0 (the bank, a0), spilled at the start of the frame snd989_wrap opens (sp at that line; not the caller's)
+4 uint32_t sound command 0x1c's word 1 (the sound, a1), spilled at the start of the frame snd989_wrap opens (sp at that line; not the caller's)
+
+frame snd_GetSoundOriginalPitch_CB Snd_GetSoundOriginalPitch_CBFrame 0 anywhere
+0 uint32_t bank command 0x1c's word 0 (the bank, a0), spilled at the start of the frame snd989_wrap opens (sp at that line; not the caller's)
+4 uint32_t sound command 0x1c's word 1 (the sound, a1), spilled at the start of the frame snd989_wrap opens (sp at that line; not the caller's)
+
+frame snd_GetSoundCurrentPitch Snd_GetSoundCurrentPitchFrame 0 anywhere
+0 uint32_t handle command 0x1d's word 0 (the sound handle, a0), spilled at the start of the frame snd989_wrap opens (sp at that line; not the caller's)
+
+frame snd_GetSoundCurrentPitch_CB Snd_GetSoundCurrentPitch_CBFrame 0 anywhere
+0 uint32_t handle command 0x1d's word 0 (the sound handle, a0), spilled at the start of the frame snd989_wrap opens (sp at that line; not the caller's)
+
+frame snd_SetSoundPitch Snd_SetSoundPitchFrame 0 anywhere
+0 uint32_t handle command 0x1e's word 0 (the sound handle, a0), spilled at the start of the frame snd989_wrap opens (sp at that line; not the caller's)
+4 uint32_t pitch command 0x1e's word 1 (the pitch, a1), spilled at the start of the frame snd989_wrap opens (sp at that line; not the caller's)
+
+frame snd_SetSoundPitchBend Snd_SetSoundPitchBendFrame 0 anywhere
+0 uint32_t handle command 0x1f's word 0 (the sound handle, a0), spilled at the start of the frame snd989_wrap opens (sp at that line; not the caller's)
+4 uint32_t bend command 0x1f's word 1 (the pitch bend, a1), spilled at the start of the frame snd989_wrap opens (sp at that line; not the caller's)
+
+frame snd_SetSoundPitchModifier Snd_SetSoundPitchModifierFrame 0 anywhere
+0 uint32_t handle command 0x20's word 0 (the sound handle, a0), spilled at the start of the frame snd989_wrap opens (sp at that line; not the caller's)
+4 uint32_t pitchMod command 0x20's word 1 (the pitch modifier, a1), spilled at the start of the frame snd989_wrap opens (sp at that line; not the caller's)
+
+frame snd_SetSoundParams Snd_SetSoundParamsFrame 0 via sp
+0 uint32_t handle command 0x21's word 0 (a0), spilled at the start of the frame snd989_wrap opens (sp at that line; not the caller's)
+4 uint32_t mask command 0x21's word 1 (a1), spilled at the start of the frame snd989_wrap opens (sp at that line; not the caller's)
+8 uint32_t vol command 0x21's word 2 (a2), spilled at the start of the frame snd989_wrap opens (sp at that line; not the caller's)
+c uint32_t pan command 0x21's word 3 (a3), spilled at the start of the frame snd989_wrap opens (sp at that line; not the caller's)
+10 uint32_t pitchMod command 0x21's word 4 (t0), spilled at the start of the frame snd989_wrap opens (sp at that line; not the caller's)
+14 uint32_t bend command 0x21's word 5 (t1), spilled at the start of the frame snd989_wrap opens (sp at that line; not the caller's)
+
+frame snd_SetSoundParams_CB Snd_SetSoundParams_CBFrame 0 via sp
+0 uint32_t handle command 0x21's word 0 (a0), spilled at the start of the frame snd989_wrap opens (sp at that line; not the caller's)
+4 uint32_t mask command 0x21's word 1 (a1), spilled at the start of the frame snd989_wrap opens (sp at that line; not the caller's)
+8 uint32_t vol command 0x21's word 2 (a2), spilled at the start of the frame snd989_wrap opens (sp at that line; not the caller's)
+c uint32_t pan command 0x21's word 3 (a3 through v0), spilled at the start of the frame snd989_wrap opens (sp at that line; not the caller's)
+10 uint32_t pitchMod command 0x21's word 4 (t0), spilled at the start of the frame snd989_wrap opens (sp at that line; not the caller's)
+14 uint32_t bend command 0x21's word 5 (t1), spilled at the start of the frame snd989_wrap opens (sp at that line; not the caller's)
+
+frame snd_PlayVAGStreamByLoc Snd_PlayVAGStreamByLocFrame 0 via sp
+0 uint32_t arg0 command 0x2c's word 0 (a0), spilled at the start of the frame snd989_wrap opens (sp at that line; not the caller's)
+4 uint32_t arg1 command 0x2c's word 1 (a1), spilled at the start of the frame snd989_wrap opens (sp at that line; not the caller's)
+8 uint32_t packedA2T0 command 0x2c's word 2 ((t0 << 16) | (a2 & 0xffff)), spilled at the start of the frame snd989_wrap opens (sp at that line; not the caller's)
+c uint32_t packedA3T1 command 0x2c's word 3 ((t1 << 16) | (a3 & 0xffff)), spilled at the start of the frame snd989_wrap opens (sp at that line; not the caller's)
+10 uint32_t arg6 command 0x2c's word 4 (t2), spilled at the start of the frame snd989_wrap opens (sp at that line; not the caller's)
+14 uint32_t arg7 command 0x2c's word 5 (t3), spilled at the start of the frame snd989_wrap opens (sp at that line; not the caller's)
+18 uint32_t stackArgCopy command 0x2c's word 6 (the caller's first stack argument, copied), spilled at the start of the frame snd989_wrap opens (sp at that line; not the caller's)
+30 uint32_t stackArg0 the caller's first stack argument (stack0; past the 0x30 frame snd989_wrap opens: the caller's)
+
+frame snd_PlayVAGStreamByLoc_A Snd_PlayVAGStreamByLoc_AFrame 0 via sp
+0 uint32_t outStackArg0 snd_PlayVAGStreamByLoc_CB's first stack argument: stack0 passed on (in the frame snd989_wrap opens)
+8 uint32_t outCallback snd_PlayVAGStreamByLoc_CB's callback stack argument, 0 (no callback)
+10 uint64_t outData snd_PlayVAGStreamByLoc_CB's data stack argument, 0 (a doubleword)
+30 uint32_t stackArg0 the caller's first stack argument (stack0; past the 0x30 frame snd989_wrap opens: the caller's)
+
+frame snd_PlayVAGStreamByLoc_CB Snd_PlayVAGStreamByLoc_CBFrame 0 via sp
+0 uint32_t arg0 command 0x2c's word 0 (a0), spilled at the start of the frame snd989_wrap opens (sp at that line; not the caller's)
+4 uint32_t arg1 command 0x2c's word 1 (a1 through v1), spilled at the start of the frame snd989_wrap opens (sp at that line; not the caller's)
+8 uint32_t packedA2T0 command 0x2c's word 2 ((t0 << 16) | (a2 & 0xffff), through v0), spilled at the start of the frame snd989_wrap opens (sp at that line; not the caller's)
+c uint32_t packedA3T1 command 0x2c's word 3 ((t1 << 16) | (a3 & 0xffff)), spilled at the start of the frame snd989_wrap opens (sp at that line; not the caller's)
+10 uint32_t arg6 command 0x2c's word 4 (t2), spilled at the start of the frame snd989_wrap opens (sp at that line; not the caller's)
+14 uint32_t arg7 command 0x2c's word 5 (t3), spilled at the start of the frame snd989_wrap opens (sp at that line; not the caller's)
+18 uint32_t stackArgCopy command 0x2c's word 6 (the caller's first stack argument (t4), copied), spilled at the start of the frame snd989_wrap opens (sp at that line; not the caller's)
+30 uint32_t stackArg0 the caller's first stack argument (stack0; past the 0x30 frame snd989_wrap opens: the caller's)
+38 uint32_t callback the caller's second stack argument: the callback (snd_SendIOPCommandNoWait's a3); past the frame: the caller's
+40 uint64_t data the caller's third stack argument: the callback's data, a doubleword (t0); past the frame: the caller's

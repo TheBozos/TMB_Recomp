@@ -747,3 +747,7 @@ array 2058 uint32_t minionShieldSwitch 4  # Minion (kind 0x1e0): its four shield
 24c8 uint32_t kind28Node attachAdd kind 28 node (_hierhead *) on car kind 0x120 (+0x20a8)
 2378 uint32_t skillSatTargetZ (float) launcher +0x238: the height (z) of the launcher's target point at +0x2370 (the skill satellite aims there when more than 30 above it; SatelliteHD drops the satellite to it)
 array 2388 uint32_t satellites 3  # launcher +0x248: the satellites launched, by satelliteIndex (InitWeapon kind 0xc: owner +0x2388[n] = weapon)
+454 uint32_t shieldTime the shield's running time: += frameTime while it is up (vehicleUpdateShields), the shield drops past 180 and it is cleared; the AI rear-fire check wants it at least 45 (aiOkToUseWeaponForRearFiring)
+2810 uint32_t steerInputX (float) the steering input's first component; the mine/rear weapon detonation checks treat the car as idle when +0x2810, +0x2814 and +0x2818 are all 0 (aiCheckShadowDetonation, aiCheckForGoodRearShot)
+2814 uint32_t steerInputY (float) the steering input's second component (see steerInputX)
+2818 uint32_t steerInputZ (float) the steering input's third component (see steerInputX)

@@ -5,6 +5,7 @@
 #include <bit>
 using tmb::decomp::sdata;
 #include "tmb/decomp/routine.h"
+#include "records/hierhead.h"
 #include "frames/prisonShip.h"
 #include "records/Fx.h"
 #include "records/GameData.h"
@@ -12,6 +13,8 @@ using tmb::decomp::sdata;
 
 namespace sym = tmb::decomp::symbols;
 using tmb::decomp::Call;
+using tmb::decomp::element;
+using tmb::decomp::records::hierhead;
 using namespace tmb::decomp::frames;
 using tmb::decomp::records::Fx;
 using tmb::decomp::as;
@@ -26,7 +29,7 @@ TMB_ROUTINE(0x159948, "prisonShipInitBefore__Fv", leaf, none)
 // prisonShipParseNode(_hierhead *)
 TMB_ROUTINE(0x159950, "prisonShipParseNode__FP9_hierhead", leaf, v0)
 {
-    const int32_t value = call.read<int32_t>(call.arg(0));
+    const int32_t value = std::bit_cast<int32_t>(as<hierhead>(call.arg(0))->word);
     if (static_cast<int32_t>((value & 0x3fu)) == 4)
     {
         sdata->skyRocking = std::bit_cast<uint32_t>(static_cast<int32_t>(static_cast<int32_t>(call.arg(0))));
@@ -245,19 +248,19 @@ waves:
     f[1] = bozo::fadd(ctx, f[7], f[1]);
     call.leave(a0, call.reg(a1) - 0x3270);
     // portWave_24cd90;
-    as<GameData>(call.reg(v0) - 0x180a0)->starbWave_24cda0[2] = f[0];
+    element<&GameData::starbWave_24cda0>(call.reg(v0) + 0x8) = f[0];
     f[4] = bozo::fsub(ctx, f[4], f[7]);
     f[5] = bozo::fsub(ctx, f[5], f[3]);
     call.leave(at, 0x442f0000); // 700.0f
     f[6] = call.reg(at);
     call.write<uint32_t>(call.reg(a1) - 0x3270, f[1]);
     // portWave_24cd90;
-    as<GameData>(call.reg(a0) - 0x18090)->portWave_24cd90[2] = f[0];
+    element<&GameData::portWave_24cd90>(call.reg(a0) + 0x8) = f[0];
     bozo::fcompare(ctx, bozo::ps2f::lt(f[6], f[4]));
     call.write<uint32_t>(call.reg(v1) - 0x3260, f[4]);
     // starbWave_24cda0;
-    as<GameData>(call.reg(v0) - 0x180a0)->starbWave_24cda0[1] = f[5];
-    as<GameData>(call.reg(a0) - 0x18090)->portWave_24cd90[1] = f[5];
+    element<&GameData::starbWave_24cda0>(call.reg(v0) + 0x4) = f[5];
+    element<&GameData::portWave_24cd90>(call.reg(a0) + 0x4) = f[5];
     f[0] = 0;
     call.leave(v1, sdata->starbPartic);
     if (bozo::fcond(ctx))

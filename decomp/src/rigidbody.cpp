@@ -7,6 +7,8 @@ using tmb::decomp::as;
 using tmb::decomp::records::CorpseStrategy_s_corpsePool;
 #include "tmb/decomp/ps2float.h"
 #include "tmb/decomp/routine.h"
+#include "records/Matrix4.h"
+#include "records/FVector.h"
 #include "frames/rigidbody.h"
 #include "records/RigidBody.h"
 #include "bozo/recomp.h"
@@ -14,30 +16,34 @@ using tmb::decomp::records::CorpseStrategy_s_corpsePool;
 namespace sym = tmb::decomp::symbols;
 namespace ps2 = tmb::decomp::ps2;
 using tmb::decomp::Call;
+using tmb::decomp::records::Matrix4;
+using tmb::decomp::records::FVector;
 using namespace tmb::decomp::frames;
 using tmb::decomp::records::RigidBody;
 
 // createSkewSymmetric__9RigidBodyPA3_fR8_fvector
 TMB_ROUTINE(0x1ee150, "createSkewSymmetric__9RigidBodyPA3_fR8_fvector", leaf, f0)
 {
-    call.write<uint32_t>(call.arg(1), 0u);
-    call.write<uint32_t>(call.arg(1) + 0x28u, 0u);
-    call.write<uint32_t>(call.arg(1) + 0x14u, 0u);
-    const float value = call.read<float>(call.arg(2) + 0x8u);
+    // type: a2 FVector
+    // type: a1 Matrix4
+    as<FVector>(call.arg(1))->x = std::bit_cast<float>(static_cast<uint32_t>(0u));
+    as<Matrix4>(call.arg(1))->m22 = std::bit_cast<float>(static_cast<uint32_t>(0u));
+    as<Matrix4>(call.arg(1))->m11 = std::bit_cast<float>(static_cast<uint32_t>(0u));
+    const float value = as<FVector>(call.arg(2))->z;
     const float f0 = ps2::neg(value);
-    call.write<float>(call.arg(1) + 0x4u, f0);
-    const float value2 = call.read<float>(call.arg(2) + 0x8u);
-    call.write<float>(call.arg(1) + 0x10u, value2);
-    const float value3 = call.read<float>(call.arg(2) + 0x4u);
-    call.write<float>(call.arg(1) + 0x8u, value3);
-    const float value4 = call.read<float>(call.arg(2) + 0x4u);
+    as<FVector>(call.arg(1))->y = f0;
+    const float value2 = as<FVector>(call.arg(2))->z;
+    as<Matrix4>(call.arg(1))->m10 = value2;
+    const float value3 = as<FVector>(call.arg(2))->y;
+    as<FVector>(call.arg(1))->z = value3;
+    const float value4 = as<FVector>(call.arg(2))->y;
     const float f0_2 = ps2::neg(value4);
-    call.write<float>(call.arg(1) + 0x20u, f0_2);
-    const float value5 = call.read<float>(call.arg(2));
+    as<Matrix4>(call.arg(1))->m20 = f0_2;
+    const float value5 = as<FVector>(call.arg(2))->x;
     const float f1 = ps2::neg(value5);
-    call.write<float>(call.arg(1) + 0x18u, f1);
-    const float value6 = call.read<float>(call.arg(2));
-    call.write<float>(call.arg(1) + 0x24u, value6);
+    as<Matrix4>(call.arg(1))->m12 = f1;
+    const float value6 = as<FVector>(call.arg(2))->x;
+    as<Matrix4>(call.arg(1))->m21 = value6;
     call.retFloat(value6);
 
     // The registers the original leaves.
@@ -236,7 +242,7 @@ namespace
         call.leave(at, 0x3f800000u);
         f[0] = 0x3f800000u;
         f[0] = bozo::fdiv(ctx, f[0], f[20]);
-        f[20] = call.read<uint32_t>(call.sp() + 0x20);
+        f[20] = as<RigidbodyStoreInverseMassFrame>(call.sp())->savedF20;
         as<CorpseStrategy_s_corpsePool>(call.reg(s0))->corpses[0].invMass = f[0];
         call.close64(0x30, {{ra, 0x10}, {s0, 0}});
     }
@@ -252,9 +258,9 @@ TMB_ROUTINE(0x1ecfb8, "setCenterOfMass__9RigidBodyR8_fvector", calls, none)
     constexpr uint32_t kSetCenterOfMass = 0x1ecfc8;
     uint32_t *f = call.ctx->fu;
     const uint32_t c = call.reg(a1);
-    f[14] = call.read<uint32_t>(c + 8);
-    f[12] = call.read<uint32_t>(c);
-    f[13] = call.read<uint32_t>(c + 4);
+    f[14] = std::bit_cast<uint32_t>(as<FVector>(c)->z);
+    f[12] = std::bit_cast<uint32_t>(as<FVector>(c)->x);
+    f[13] = std::bit_cast<uint32_t>(as<FVector>(c)->y);
     call.jumpGuest(kSetCenterOfMass);
 }
 

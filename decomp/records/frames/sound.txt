@@ -1,5 +1,5 @@
 # sound.cpp's stack frames: offsets from sp once the routine opened its frame
-frame findApproachingSpeed__FP8_fvectorPiPf FindApproachingSpeedFrame 30
+frame findApproachingSpeed__FP8_fvectorPiPf FindApproachingSpeedFrame 30 via sp
 0 uint32_t volume the mix helper's volume (preset 0x400)
 4 uint32_t pan the mix helper's pan
 
@@ -40,7 +40,7 @@ frame playVehicleHitPoofableCollisionSound__12VehicleSound VehicleSoundPlayVehic
 frame playCreakySound__14FinalBossSoundP8_fvector FinalBossSoundPlayCreakySoundFrame 20
 0 int32_t volume the mixed volume
 
-frame triggerChargerSpecialChargeUpSound__13LauncherSoundP7Vehicle LauncherSoundTriggerChargerSpecialChargeUpSoundFrame 20
+frame triggerChargerSpecialChargeUpSound__13LauncherSoundP7Vehicle LauncherSoundTriggerChargerSpecialChargeUpSoundFrame 20 anywhere
 0 uint32_t volume the volume (0x400)
 4 uint32_t pan the pan
 
@@ -82,7 +82,7 @@ frame playRockSound__13LauncherSoundP8_fvector LauncherSoundPlayRockSoundFrame 4
 0 uint32_t volumeBits the volume passed to the play
 4 uint32_t pan the mixed pan
 
-frame updateTankerTorchSound__13LauncherSoundP7Vehicle LauncherSoundUpdateTankerTorchSoundFrame 30
+frame updateTankerTorchSound__13LauncherSoundP7Vehicle LauncherSoundUpdateTankerTorchSoundFrame 30 via frame
 0 uint32_t volume the mixed volume (preset full)
 4 uint32_t pan the mixed pan
 
@@ -90,7 +90,7 @@ frame startRollingBallLoop__14LoopLevelSoundP8_fvector LoopLevelSoundStartRollin
 0 uint32_t volume the mixed volume
 4 uint32_t pan the mixed pan (s0 points here)
 
-frame updateHearseMachineGunSpecial__13LauncherSoundP7Vehicle LauncherSoundUpdateHearseMachineGunSpecialFrame 30
+frame updateHearseMachineGunSpecial__13LauncherSoundP7Vehicle LauncherSoundUpdateHearseMachineGunSpecialFrame 30 via frame
 0 uint32_t volume the mixed volume (preset full)
 0 int32_t volumeSigned the volume, read signed for the audible test
 4 uint32_t pan the mixed pan
@@ -100,7 +100,7 @@ frame terminateJetSound__8JetSoundP8_fvector JetSoundTerminateJetSoundFrame 40
 0 uint32_t volumeBits the volume passed to the plays
 4 uint32_t pan the mixed pan
 
-frame triggerCloudEnvironmentWeaponSound__10CloudSound CloudSoundTriggerCloudEnvironmentWeaponSoundFrame 40
+frame triggerCloudEnvironmentWeaponSound__10CloudSound CloudSoundTriggerCloudEnvironmentWeaponSoundFrame 40 anywhere
 0 uint32_t volume the mixed volume (cleared first)
 4 uint32_t pan the mixed pan
 
@@ -112,19 +112,24 @@ frame playSUVMachineGunExplosion__14ExplosionSoundP8_fvectoriii ExplosionSoundPl
 0 uint32_t volume the mixed volume (preset full)
 4 uint32_t pan the mixed pan
 
-frame initSFXStreamingSound__17SFXStreamingSoundPcfffiiiii SFXStreamingSoundInitSFXStreamingSoundFrame 80
+frame initSFXStreamingSound__17SFXStreamingSoundPcfffiiiii SFXStreamingSoundInitSFXStreamingSoundFrame 80 via frame
 30 uint32_t fileLocation fileCdSearchFile's output: the file's location (its first word)
+0 int32_t pathHead the path's first 4 bytes (from 0x4faf68), strncat extends it
+4 uint16_t pathTail the path's next 2 bytes (0x4faf68 + 4)
 
 frame updateTimedFireSound__14TimedFireSound TimedFireSoundUpdateTimedFireSoundFrame 30
 0 uint32_t volume the mixed volume (cleared first)
 4 uint32_t pan the mixed pan
 
-frame updateFodderVehicleEngine__12VehicleSoundfif VehicleSoundUpdateFodderVehicleEngineFrame 30
+frame updateFodderVehicleEngine__12VehicleSoundfif VehicleSoundUpdateFodderVehicleEngineFrame 30 anywhere
 20 uint32_t savedF20 (float)
 
-frame calculatePanAngle__FP7VehicleP8_fvector CalculatePanAngleFrame 40
+frame calculatePanAngle__FP7VehicleP8_fvector CalculatePanAngleFrame 40 via frame
 0 uint32_t offsetX d = where - position: x (float)
 4 uint32_t offsetY d's y (float)
+20 uint32_t savedF20 callee-saved f20 (float)
+28 uint32_t savedF21 callee-saved f21 (float)
+30 uint32_t savedF22 callee-saved f22 (float)
 
 frame playLightPoleBounceSound__17TimberDebrisSoundP8_fvectorf TimberDebrisSoundPlayLightPoleBounceSoundFrame 50
 0 uint32_t volume the mixed volume (preset 0x400), scaled by speed below 5
@@ -888,3 +893,113 @@ frame updateGeneralVehicleSounds__12VehicleSoundii VehicleSoundUpdateGeneralVehi
 70 uint64_t savedS7
 80 uint64_t savedRa
 90 uint32_t savedF20 (float)
+
+frame playShieldImpactSound__12VehicleSound VehicleSoundPlayShieldImpactSoundFrame 30 via sp anywhere
+
+frame playDeath3EnvWeaponSound__13LauncherSoundP8_fvector LauncherSoundPlayDeath3EnvWeaponSoundFrame 20 via sp
+0 uint32_t volume calcDualMonoMixVolPan's volume out (primed 0x400)
+4 uint32_t pan calcDualMonoMixVolPan's pan out (primed 0)
+
+frame triggerTaxiSpecialFireSound__13LauncherSoundP7Vehicle LauncherSoundTriggerTaxiSpecialFireSoundFrame 20 via sp
+0 uint32_t volume calcDualMonoMixVolPan's volume out (primed 0x400)
+4 uint32_t pan calcDualMonoMixVolPan's pan out (primed 0)
+
+frame triggerSemiSpecialHornSound__13LauncherSoundP7Vehicle LauncherSoundTriggerSemiSpecialHornSoundFrame 20 via sp
+0 uint32_t volume calcDualMonoMixVolPan's volume out (primed 0x400)
+4 uint32_t pan calcDualMonoMixVolPan's pan out (primed 0)
+
+frame triggerDumpSpecialLaunchSound__13LauncherSoundP7Vehicle LauncherSoundTriggerDumpSpecialLaunchSoundFrame 20 via sp
+0 uint32_t volume calcDualMonoMixVolPan's volume out (primed 0x400)
+4 uint32_t pan calcDualMonoMixVolPan's pan out (primed 0)
+
+frame triggerSweetSpecialFireSound__13LauncherSoundP7Vehicle LauncherSoundTriggerSweetSpecialFireSoundFrame 30 via sp
+0 uint32_t volume calcDualMonoMixVolPan's volume out (primed 0x400)
+4 uint32_t pan calcDualMonoMixVolPan's pan out (primed 0)
+
+frame playElevatorStoppedSound__13ElevatorSoundP8_fvector ElevatorSoundPlayElevatorStoppedSoundFrame 20 anywhere
+
+frame playFoundGodModeSound__8HudSoundP7Vehicle HudSoundPlayFoundGodModeSoundFrame 30 anywhere
+
+frame initLauncherSound__13LauncherSoundP8Launcher LauncherSoundInitLauncherSoundFrame 20 anywhere
+
+frame playRooftopSatSound__Fi PlayRooftopSatSoundFrame 30 via frame
+0 uint32_t posX the dish position x (float), the mix's point
+4 uint32_t posY position y (float)
+8 uint32_t posZ position z (float)
+10 int32_t volume calcDualMonoMixVolPan's volume out (primed 0x400)
+14 uint32_t pan calcDualMonoMixVolPan's pan out (primed 0)
+
+frame updateAmbientTrafficSound__19AmbientTrafficSound AmbientTrafficSoundUpdateAmbientTrafficSoundFrame 30 via frame
+0 uint32_t zeroX the zero vector handed to calculatePanAngle: x
+4 uint32_t zeroY its y
+8 uint32_t zeroZ its z
+
+frame playFodderCarDiesScreamSound__12VehicleSoundP8_fvector VehicleSoundPlayFodderCarDiesScreamSoundFrame 30 via frame
+
+frame updateOceanSound__10OceanSound OceanSoundUpdateOceanSoundFrame 40 via frame
+0 uint32_t posX the fixed position x (float, 0x4f8f6c), the mix's point
+4 uint32_t posY position y (float, 0x4f8f70)
+8 uint32_t posZ position z (float, 70.0)
+10 uint32_t volume calcDualMonoMixVolPan's volume out (cleared first)
+14 uint32_t pan calcDualMonoMixVolPan's pan out (cleared first)
+
+frame updateAsylumLevelSound__16AsylumLevelSound AsylumLevelSoundUpdateAsylumLevelSoundFrame 40 via frame
+0 uint32_t posX the position x (float, -15.0), the mix's point
+4 uint32_t posY position y (float, 0x4f8fbc)
+8 uint32_t posZ position z (float, -50.0)
+10 uint32_t volume calcDualMonoMixVolPan's volume out (primed 0x400)
+14 uint32_t pan calcDualMonoMixVolPan's pan out (primed 0)
+
+frame updatePrisonPedElectrocutionSound__16PrisonLevelSoundi PrisonLevelSoundUpdatePrisonPedElectrocutionSoundFrame 40 via frame
+0 uint32_t posX the position x (float, -14.0), the mix's point
+4 uint32_t posY position y (float, 1384.0)
+8 uint32_t posZ position z (float, -45.0)
+10 uint32_t volume calcDualMonoMixVolPan's volume out (cleared first)
+14 uint32_t pan calcDualMonoMixVolPan's pan out (cleared first)
+
+frame soundI_playMixed SoundI_playMixedFrame 0 via sp
+0 int32_t volume calcDualMonoMixVolPan's volume out, in the caller's frame (0x20); played when above 0
+4 uint32_t pan calcDualMonoMixVolPan's pan out, in the caller's frame
+
+frame soundJ_mixSlots SoundJ_mixSlotsFrame 0 anywhere
+0 uint32_t volume calcDualMonoMixVolPan's volume out (primed 0x400) (the soundJ helpers after this routine, at their caller's sp)
+4 uint32_t pan calcDualMonoMixVolPan's pan out (primed 0) (the soundJ helpers after this routine, at their caller's sp)
+
+frame soundJ_sweettoothFold SoundJ_sweettoothFoldFrame 30 via sp
+0 uint32_t volume calcDualMonoMixVolPan's volume out (primed 0x400) (the soundJ helpers after this routine, at their caller's sp)
+4 uint32_t pan calcDualMonoMixVolPan's pan out (primed 0) (the soundJ helpers after this routine, at their caller's sp)
+
+frame soundJ_playGasCan SoundJ_playGasCanFrame 20 via sp
+0 uint32_t volume calcDualMonoMixVolPan's volume out (primed 0x400) (the soundJ helpers after this routine, at their caller's sp)
+4 uint32_t pan calcDualMonoMixVolPan's pan out (primed 0) (the soundJ helpers after this routine, at their caller's sp)
+
+frame drab_prime Drab_primeFrame 0 anywhere
+0 uint32_t volume calcDualMonoMixVolPan's volume out (primed 0x400) (the drab helpers after this routine, at their caller's sp)
+4 uint32_t pan calcDualMonoMixVolPan's pan out (primed 0) (the drab helpers after this routine, at their caller's sp)
+
+frame drab_mixedArgs Drab_mixedArgsFrame 0 anywhere
+0 uint32_t volume calcDualMonoMixVolPan's volume out (primed 0x400) (the drab helpers after this routine, at their caller's sp)
+4 uint32_t pan calcDualMonoMixVolPan's pan out (primed 0) (the drab helpers after this routine, at their caller's sp)
+
+frame drab_elevatorPlay Drab_elevatorPlayFrame 30 anywhere
+0 int32_t mixedVolume calcDualMonoMixVolPan's volume out (primed 0x400), read back: plays when above 0 and the shell value is 7
+
+frame drab_torchUpdate Drab_torchUpdateFrame 30 anywhere
+0 uint32_t volume calcDualMonoMixVolPan's volume out (primed 0x400)
+4 uint32_t pan calcDualMonoMixVolPan's pan out (primed 0)
+
+frame draj_mixSlots Draj_mixSlotsFrame 0 anywhere
+0 uint32_t volume calcDualMonoMixVolPan's volume out (primed 0x400) (the draj mix helpers after this routine, at their caller's sp)
+4 uint32_t pan calcDualMonoMixVolPan's pan out (primed 0) (the draj mix helpers after this routine, at their caller's sp)
+
+frame draj_loopAfterMix Draj_loopAfterMixFrame 0 via frame
+0 int32_t volume calcDualMonoMixVolPan's volume out, in the caller's frame (0x30); the loop plays or updates when above 0
+4 uint32_t pan calcDualMonoMixVolPan's pan out, in the caller's frame; the loop's pan
+
+frame draj_levelLoopAfterMix Draj_levelLoopAfterMixFrame 0 via frame
+10 int32_t volume the level-loop helper's volume (draj_levelLoopAfterMix, frame 0x40, after this routine)
+14 uint32_t pan the level-loop helper's pan
+
+frame draj_explosion Draj_explosionFrame 40 anywhere
+0 int32_t volume calcDualMonoMixVolPan's volume out (played when above 0)
+4 uint32_t pan calcDualMonoMixVolPan's pan out (the cue's play reads it; offset 0 is its volume)

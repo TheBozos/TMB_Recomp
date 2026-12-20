@@ -17,6 +17,7 @@ using tmb::decomp::records::Vehicle;
 using tmb::decomp::sdata;
 #include "tmb/decomp/ps2float.h"
 #include "tmb/decomp/routine.h"
+#include "records/Matrix4.h"
 #include "frames/collis.h"
 #include "records/Tire.h"
 #include "records/AttractPoint.h"
@@ -34,6 +35,8 @@ using tmb::decomp::sdata;
 namespace sym = tmb::decomp::symbols;
 namespace ps2 = tmb::decomp::ps2;
 using tmb::decomp::Call;
+using tmb::decomp::fieldAt;
+using tmb::decomp::records::Matrix4;
 using namespace tmb::decomp::frames;
 using tmb::decomp::records::Tire;
 using tmb::decomp::records::AttractPoint;
@@ -96,46 +99,48 @@ namespace
 // Vehicle::collisInitFirstFrame()
 TMB_ROUTINE(0x115b48, "collisInitFirstFrame__7Vehicle", leaf, v0)
 {
-    call.write<int32_t>(call.arg(0) + 0x17d4u, 0);
-    call.write<int32_t>(call.arg(0) + 0x17c8u, 601);
-    call.write<int32_t>(call.arg(0) + 0x1a3cu, 0);
-    call.write<int32_t>(call.arg(0) + 0x1a40u, 0);
-    call.write<int32_t>(call.arg(0) + 0x17a4u, 0);
-    call.write<int32_t>(call.arg(0) + 0x1a68u, 0);
-    call.write<int32_t>(call.arg(0) + 0x1a6cu, 0);
-    call.write<int32_t>(call.arg(0) + 0x1a80u, 0);
-    call.write<int32_t>(call.arg(0) + 0x17c0u, 601);
-    call.write<int32_t>(call.arg(0) + 0x1a54u, 0);
+    as<Vehicle>(call.arg(0))->recentHitCount = std::bit_cast<uint32_t>(static_cast<int32_t>(0));
+    as<Vehicle>(call.arg(0))->framesSinceCarHit = std::bit_cast<uint32_t>(static_cast<int32_t>(601));
+    as<Vehicle>(call.arg(0))->wallSpin = std::bit_cast<uint32_t>(static_cast<int32_t>(0));
+    as<Vehicle>(call.arg(0))->carSpin = std::bit_cast<uint32_t>(static_cast<int32_t>(0));
+    as<Vehicle>(call.arg(0))->slideAmount = std::bit_cast<uint32_t>(static_cast<int32_t>(0));
+    as<Vehicle>(call.arg(0))->tireTestOnly = std::bit_cast<uint32_t>(static_cast<int32_t>(0));
+    as<Vehicle>(call.arg(0))->clapperHit = std::bit_cast<uint32_t>(static_cast<int32_t>(0));
+    as<Vehicle>(call.arg(0))->reactedToCollision = std::bit_cast<uint32_t>(static_cast<int32_t>(0));
+    as<Vehicle>(call.arg(0))->framesSinceHit_17c0 = std::bit_cast<uint32_t>(static_cast<int32_t>(601));
+    as<Vehicle>(call.arg(0))->recentHit = std::bit_cast<uint32_t>(static_cast<int32_t>(0));
     call.ret(0x259u);
 }
 
 // collisReverseHeadingMatrix__7VehiclePA3_fT1
 TMB_ROUTINE(0x11a948, "collisReverseHeadingMatrix__7VehiclePA3_fT1", leaf, f0)
 {
-    const float value = call.read<float>(call.arg(2));
+    // type: a2 Matrix4
+    // type: a1 Matrix4
+    const float value = as<Matrix4>(call.arg(2))->m00;
     const float f0 = ps2::neg(value);
-    call.write<float>(call.arg(1), f0);
-    const float value2 = call.read<float>(call.arg(2) + 0x4u);
+    as<Matrix4>(call.arg(1))->m00 = f0;
+    const float value2 = as<Matrix4>(call.arg(2))->m01;
     const float f1 = ps2::neg(value2);
-    call.write<float>(call.arg(1) + 0x4u, f1);
-    const float value3 = call.read<float>(call.arg(2) + 0x8u);
+    as<Matrix4>(call.arg(1))->m01 = f1;
+    const float value3 = as<Matrix4>(call.arg(2))->m02;
     const float f0_2 = ps2::neg(value3);
-    call.write<float>(call.arg(1) + 0x8u, f0_2);
-    const float value4 = call.read<float>(call.arg(2) + 0x10u);
+    as<Matrix4>(call.arg(1))->m02 = f0_2;
+    const float value4 = as<Matrix4>(call.arg(2))->m10;
     const float f1_2 = ps2::neg(value4);
-    call.write<float>(call.arg(1) + 0x10u, f1_2);
-    const float value5 = call.read<float>(call.arg(2) + 0x14u);
+    as<Matrix4>(call.arg(1))->m10 = f1_2;
+    const float value5 = as<Matrix4>(call.arg(2))->m11;
     const float f0_3 = ps2::neg(value5);
-    call.write<float>(call.arg(1) + 0x14u, f0_3);
-    const float value6 = call.read<float>(call.arg(2) + 0x18u);
+    as<Matrix4>(call.arg(1))->m11 = f0_3;
+    const float value6 = as<Matrix4>(call.arg(2))->m12;
     const float f1_3 = ps2::neg(value6);
-    call.write<float>(call.arg(1) + 0x18u, f1_3);
-    const float value7 = call.read<float>(call.arg(2) + 0x20u);
-    call.write<float>(call.arg(1) + 0x20u, value7);
-    const float value8 = call.read<float>(call.arg(2) + 0x24u);
-    call.write<float>(call.arg(1) + 0x24u, value8);
-    const float value9 = call.read<float>(call.arg(2) + 0x28u);
-    call.write<float>(call.arg(1) + 0x28u, value9);
+    as<Matrix4>(call.arg(1))->m12 = f1_3;
+    const float value7 = as<Matrix4>(call.arg(2))->m20;
+    as<Matrix4>(call.arg(1))->m20 = value7;
+    const float value8 = as<Matrix4>(call.arg(2))->m21;
+    as<Matrix4>(call.arg(1))->m21 = value8;
+    const float value9 = as<Matrix4>(call.arg(2))->m22;
+    as<Matrix4>(call.arg(1))->m22 = value9;
     call.retFloat(value9);
 
     // The registers the original leaves.
@@ -145,8 +150,10 @@ TMB_ROUTINE(0x11a948, "collisReverseHeadingMatrix__7VehiclePA3_fT1", leaf, f0)
 // collisGetRelativeMass__7VehiclePfT1P7Vehicle
 TMB_ROUTINE(0x11ae70, "collisGetRelativeMass__7VehiclePfT1P7Vehicle", leaf, v0)
 {
-    const float value = call.read<float>(call.arg(0) + 0x408u);
-    const float value2 = call.read<float>(call.arg(3) + 0x408u);
+    // type: a3 Vehicle
+    // type: a0 Vehicle
+    const float value = as<Vehicle>(call.arg(0))->mass;
+    const float value2 = as<Vehicle>(call.arg(3))->mass;
     const float f0 = ps2::add(value, value2);
     const float f1 = ps2::div(value, f0);
     const float f2 = ps2::sub(ps2::value(0x3f800000u), f1);
@@ -159,10 +166,10 @@ TMB_ROUTINE(0x11ae70, "collisGetRelativeMass__7VehiclePfT1P7Vehicle", leaf, v0)
         const float f0_2 = ps2::div(value3, f2);
         call.write<float>(call.arg(1), f0_2);
         call.write<uint32_t>(call.arg(2), 0x3f800000u);
-        const int32_t value4 = call.read<int32_t>(call.arg(0) + 0x1a48u);
+        const int32_t value4 = std::bit_cast<int32_t>(as<Vehicle>(call.arg(0))->envHit);
         if (static_cast<int32_t>(value4) == 0)
         {
-            const int32_t value5 = call.read<int32_t>(call.arg(3) + 0x1a48u);
+            const int32_t value5 = std::bit_cast<int32_t>(as<Vehicle>(call.arg(3))->envHit);
             if (static_cast<int32_t>(value5) == 0)
             {
                 call.ret(value5);
@@ -215,10 +222,12 @@ TMB_ROUTINE(0x11ae70, "collisGetRelativeMass__7VehiclePfT1P7Vehicle", leaf, v0)
         const float f0_2 = ps2::div(f2, value3);
         call.write<float>(call.arg(2), f0_2);
         call.write<uint32_t>(call.arg(1), 0x3f800000u);
-        const int32_t value4 = call.read<int32_t>(call.arg(0) + 0x1a48u);
+        // type: a0 Vehicle
+        const int32_t value4 = std::bit_cast<int32_t>(as<Vehicle>(call.arg(0))->envHit);
         if (static_cast<int32_t>(value4) == 0)
         {
-            const int32_t value5 = call.read<int32_t>(call.arg(3) + 0x1a48u);
+            // type: a3 Vehicle
+            const int32_t value5 = std::bit_cast<int32_t>(as<Vehicle>(call.arg(3))->envHit);
             if (static_cast<int32_t>(value5) == 0)
             {
                 call.ret(value5);
@@ -271,7 +280,8 @@ TMB_ROUTINE(0x11ae70, "collisGetRelativeMass__7VehiclePfT1P7Vehicle", leaf, v0)
 // Vehicle::collisShouldBeOnTires()
 TMB_ROUTINE(0x11c040, "collisShouldBeOnTires__7Vehicle", leaf, v0)
 {
-    const float value = call.read<float>(call.arg(0) + 0x3e0u);
+    // type: a0 Vehicle
+    const float value = std::bit_cast<float>(as<Vehicle>(call.arg(0))->grip);
     const bool isSet = ps2::equal(value, ps2::value(0x0u));
     if (isSet)
     {
@@ -286,9 +296,11 @@ TMB_ROUTINE(0x11c040, "collisShouldBeOnTires__7Vehicle", leaf, v0)
     }
     else
     {
-        const int32_t value2 = call.read<int32_t>(call.arg(0) + 0x1790u);
+        // type: a0 Vehicle
+        const int32_t value2 = std::bit_cast<int32_t>(as<Vehicle>(call.arg(0))->contactMode);
         const bool isLess = static_cast<int64_t>(static_cast<int32_t>(value2)) < 3;
-        const float value3 = call.read<float>(call.arg(0) + 0xf8u);
+        // type: a0 Vehicle
+        const float value3 = std::bit_cast<float>(as<Vehicle>(call.arg(0))->orientationUpWord8);
         if (static_cast<int32_t>(static_cast<uint32_t>(isLess)) == 0)
         {
             const float value4 = call.read<float>(0x4f7944u);
@@ -350,11 +362,12 @@ TMB_ROUTINE(0x11c040, "collisShouldBeOnTires__7Vehicle", leaf, v0)
 // Vehicle::collisShouldBeOnTop()
 TMB_ROUTINE(0x11c098, "collisShouldBeOnTop__7Vehicle", leaf, v0)
 {
-    const int32_t value = call.read<int32_t>(call.arg(0) + 0x1790u);
+    // type: a0 Vehicle
+    const int32_t value = std::bit_cast<int32_t>(as<Vehicle>(call.arg(0))->contactMode);
     const bool isLess = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int32_t>(value - 0x4u))) < 0x2ull;
     if (static_cast<int32_t>(static_cast<uint32_t>(isLess)) == 0)
     {
-        const float value2 = call.read<float>(call.arg(0) + 0xf8u);
+        const float value2 = std::bit_cast<float>(as<Vehicle>(call.arg(0))->orientationUpWord8);
         const float value3 = call.read<float>(0x4f7948u);
         const bool isSet = ps2::less(value2, value3);
         if (isSet)
@@ -382,7 +395,8 @@ TMB_ROUTINE(0x11c098, "collisShouldBeOnTop__7Vehicle", leaf, v0)
     }
     else
     {
-        const float value2 = call.read<float>(call.arg(0) + 0xf8u);
+        // type: a0 Vehicle
+        const float value2 = std::bit_cast<float>(as<Vehicle>(call.arg(0))->orientationUpWord8);
         const bool isSet = ps2::less(value2, ps2::value(0xbf000000u));
         if (isSet)
         {
@@ -475,7 +489,8 @@ TMB_ROUTINE(0x117b88, "collisCheckDefaultHeight__7VehicleP9_hdResult", calls, no
     {
         {
             const uint32_t result = call.reg(s0), tire = call.reg(s1);
-            call.leave64(v0, static_cast<uint64_t>(static_cast<int64_t>(call.read<int8_t>(result + 0x30))));
+            // type: result HdResult
+            call.leave64(v0, static_cast<uint64_t>(static_cast<int64_t>(std::bit_cast<int8_t>(as<HdResult>(result)->hit))));
             if (call.reg64(v0) != 0)
             {
                 call.leave(s0, result + 0x40);
@@ -483,22 +498,22 @@ TMB_ROUTINE(0x117b88, "collisCheckDefaultHeight__7VehicleP9_hdResult", calls, no
             }
             f[0] = call.read<uint32_t>(tire + 0x30);
             call.leave(v0, call.reg(v1) + call.reg(s4));
-            call.write<uint32_t>(result, f[0]);
+            as<HdResult>(result)->pointX = f[0];
             f[1] = call.read<uint32_t>(tire + 0x34);
-            call.write<uint32_t>(result + 4, f[1]);
-            f[0] = as<TheGame>(call.reg(v0) - 0x1b0000)->defaultGroundHeight;
-            call.write<uint32_t>(result + 8, f[0]);
+            as<HdResult>(result)->pointY = f[1];
+            f[0] = fieldAt<&TheGame::defaultGroundHeight>(call.reg(v0) + 0x3d78);
+            as<HdResult>(result)->pointZ = f[0];
             f[1] = call.read<uint32_t>(tire + 0x38);
             f[0] = bozo::fsub(ctx, f[0], f[1]);
             f[0] = bozo::fadd(ctx, f[0], f[22]);
             bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[21]));
             const bool below = bozo::fcond(ctx);
-            call.write<uint32_t>(result + 0x24, f[0]);
+            as<HdResult>(result)->depth = f[0];
             if (below)
-                call.write<uint8_t>(result + 0x30, 0);
+                as<HdResult>(result)->hit = 0;
             else
             {
-                call.write<uint8_t>(result + 0x30, 1);
+                as<HdResult>(result)->hit = 1;
                 call.leave(a0, result + 0x10);
                 f[14] = call.read<uint32_t>(kUp);
                 f[12] = f[20];
@@ -554,13 +569,14 @@ TMB_ROUTINE(0x11a260, "collisSlideVehicle__7VehicleP8_fvectorff", calls, none)
     }
     if (zero)
         return;
-    f[0] = call.read<uint32_t>(self + 0x17a4);
+    // type: self Vehicle
+    f[0] = as<Vehicle>(self)->slideAmount;
     call.leave(at, kFive);
     f[1] = kFive;
     bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
-    call.write<uint32_t>(self + 0x17a4, f[12]);
+    as<Vehicle>(self)->slideAmount = f[12];
     call.leave(a0, self + 0x5b0);
-    call.write<uint32_t>(self + 0x17b0, f[13]);
+    as<Vehicle>(self)->slideRate = f[13];
     call.jumpGuest(kCopyVector);
 }
 
@@ -660,7 +676,7 @@ TMB_ROUTINE(0x11b4f0, "collisCheckCar2CarRollover__7VehiclefP7Vehicle", calls, n
         f[0] = as<Vehicle>(call.reg(s1))->driveAnglesWord8;
         f[1] = as<HierCsPool>(call.reg(v0))->yaw;
         f[0] = bozo::fsub(ctx, f[0], f[1]);
-        call.write<uint32_t>(sp, f[0]);
+        as<VehicleCollisCheckCar2CarRolloverFrame>(sp)->angle = f[0];
         if (call.callGuest(8, kBoundFAngle, kBounded))
             return;
     }
@@ -715,12 +731,12 @@ TMB_ROUTINE(0x11a9b0, "collisResolveCsToCsCollisions__7Vehicle", calls, none)
         call.open64(0x40, {{s2, 0x20}, {ra, 0x30}, {s1, 0x10}, {s0, 0}});
         call.move(s2, a0);
         const uint32_t self = call.reg(s2);
-        call.leave(v0, call.read<uint32_t>(self + 0x1a4c));
+        call.leave(v0, as<Vehicle>(self)->objectHit);
         call.leave(v1, 4);
         if (call.reg64(v0) == 0)
             return finish();
-        call.leave(a0, call.read<uint32_t>(self + 0x1a64));
-        call.leave(a1, call.read<uint32_t>(self + 0x784));
+        call.leave(a0, as<Vehicle>(self)->carCollisionTest);
+        call.leave(a1, as<Vehicle>(self)->testPointCount);
         call.leave(s1, 15);
         if (call.reg64(a0) == 0)
             call.move(s1, v1);
@@ -794,17 +810,18 @@ TMB_ROUTINE(0x1187b8, "collisCheckSkidPlateResult__7Vehiclei", calls, none)
         as<Vehicle>(call.reg(v1) - 0x68)->pointSurface[26] = 0;
         call.leave(a1, self + call.reg(a1));
         const uint32_t record = call.reg(a1);
-        call.leave64(v0, static_cast<uint64_t>(static_cast<int64_t>(call.read<int8_t>(record + 0x30))));
+        // type: record HdResult
+        call.leave64(v0, static_cast<uint64_t>(static_cast<int64_t>(std::bit_cast<int8_t>(as<HdResult>(record)->hit))));
         if (call.reg64(v0) == 0)
             return finish();
-        const uint16_t material = call.read<uint16_t>(record + 0x2e);
+        const uint16_t material = as<HdResult>(record)->surface;
         call.leave(v1, material);
         const bool slope = material < 0x20;
         call.leave(v0, material < 0xbb8);
         if (!slope)
         {
             if (call.reg64(v0) != 0)
-                call.write<uint8_t>(record + 0x30, 0);
+                as<HdResult>(record)->hit = 0;
             return finish();
         }
         call.leave(a1, record + 0x10);
@@ -817,10 +834,10 @@ TMB_ROUTINE(0x1187b8, "collisCheckSkidPlateResult__7Vehiclei", calls, none)
         if (call.reg64(v0) == 0)
             return finish();
         const uint32_t self = call.reg(s0);
-        call.leave(v0, call.read<uint32_t>(self + 0x1f00));
+        call.leave(v0, as<Vehicle>(self)->groundedLatch);
         if (call.reg64(v0) == 0)
             return finish();
-        call.leave(v0, call.read<uint32_t>(self + 0x1edc));
+        call.leave(v0, as<Vehicle>(self)->tiresInAir);
         call.leave(v0, static_cast<int32_t>(call.reg(v0)) < 3);
         call.leave(a0, 3);
         if (call.reg64(v0) == 0)
@@ -909,8 +926,8 @@ TMB_ROUTINE(0x117c80, "collisResolveEnvironmentCollisions__7Vehicle", calls, non
     {
         const uint32_t self = call.reg(s0);
         call.leave(v0, 1);
-        call.write<uint32_t>(self + 0x17c4, 0);
-        call.write<uint32_t>(self + 0x1a80, call.reg(v0));
+        as<Vehicle>(self)->framesSinceWallReact = 0;
+        as<Vehicle>(self)->reactedToCollision = call.reg(v0);
     }
     ease:
         f[12] = as<Vehicle>(call.reg(s0))->envPushEase;
@@ -997,7 +1014,7 @@ TMB_ROUTINE(0x119f88, "collisCheckSolidAICollision__7VehicleP8_fvector", calls, 
             return finish();
         call.leave(v0, 0x150560);
         call.leave(v1, call.reg(v1) + call.reg(v0));
-        const int32_t count = as<TheGame>(call.reg(v1) - 0x150560)->hitInfoCount14;
+        const int32_t count = fieldAt<&TheGame::hitInfoCount14>(call.reg(v1) + 0x14);
         call.leave(v0, count < 16);
         if (count != 0 && call.reg64(v0) != 0)
         {
@@ -1096,12 +1113,12 @@ TMB_ROUTINE(0x11b210, "collisApplyForce__7VehiclefPA3_A3_ff", calls, none)
     case kNormalized:
     {
         const uint32_t self = call.reg(s1);
-        f[1] = call.read<uint32_t>(self + 0x20c8);
+        f[1] = as<Vehicle>(self)->frameTime;
         f[1] = bozo::ps2f::fromInt(f[1]);
         call.leave(a0, self + 0x190);
         call.leave(a1, call.sp());
         f[0] = bozo::fdiv(ctx, f[0], f[1]);
-        call.write<uint32_t>(self + 0x2c4, f[0]);
+        as<Vehicle>(self)->speed = f[0];
         if (call.callGuest(8, kMatrixFromNormal, kMatrixDone))
             return;
     }
@@ -1155,15 +1172,15 @@ TMB_ROUTINE(0x119480, "collisComputeReflection__7VehicleP8_fvectorT1", calls, no
         call.move(s3, a2);
         call.move(s1, a0);
         const uint32_t self = call.reg(s1);
-        call.leave(v0, call.read<uint32_t>(self + 0x1a6c));
+        call.leave(v0, as<Vehicle>(self)->clapperHit);
         call.move(s2, a1);
         bool spin = false;
         if (call.reg64(v0) != 0)
         {
-            f[1] = call.read<uint32_t>(self + 0x2d4);
+            f[1] = as<Vehicle>(self)->absSpeed;
             f[0] = gp(0x89dc);
             bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
-            call.leave(s0, call.sp() + 0x10);
+            call.leave(s0, call.sp() + offsetof(VehicleCollisComputeReflectionFrame, travelX));
             spin = bozo::fcond(ctx);
         }
         if (spin)
@@ -1175,7 +1192,7 @@ TMB_ROUTINE(0x119480, "collisComputeReflection__7VehicleP8_fvectorT1", calls, no
         }
         else
         {
-            call.leave(s0, call.sp() + 0x10);
+            call.leave(s0, call.sp() + offsetof(VehicleCollisComputeReflectionFrame, travelX));
             call.leave(a1, self + 0x1e0);
             call.move(a0, s0);
             if (call.callGuest(8, kNormalize, kFromVelocity))
@@ -1196,17 +1213,18 @@ TMB_ROUTINE(0x119480, "collisComputeReflection__7VehicleP8_fvectorT1", calls, no
         f[1] = 0;
         bozo::fcompare(ctx, bozo::ps2f::eq(f[0], f[1]));
         const bool zero = bozo::fcond(ctx);
-        call.write<uint32_t>(self + 0x17ac, f[0]);
+        // type: self Vehicle
+        as<Vehicle>(self)->reflectDot = f[0];
         const auto flag = [&] {
-            call.leave64(v0, static_cast<uint64_t>(static_cast<int64_t>(call.read<int8_t>(self + 0x490))));
+            call.leave64(v0, static_cast<uint64_t>(static_cast<int64_t>(std::bit_cast<int8_t>(as<Vehicle>(self)->rolledOver))));
             return call.reg64(v0) != 0;
         };
         if (zero || flag())
         {
             f[0] = gp(0x89e0);
-            call.write<uint32_t>(self + 0x17ac, f[0]);
+            as<Vehicle>(self)->reflectDot = f[0];
         }
-        call.leave(v1, call.read<uint32_t>(self + 0x17a0));
+        call.leave(v1, as<Vehicle>(self)->hitZone);
         call.leave(v0, 2);
         const bool two = call.reg(v1) == 2;
         call.leave(v0, 7);
@@ -1214,11 +1232,11 @@ TMB_ROUTINE(0x119480, "collisComputeReflection__7VehicleP8_fvectorT1", calls, no
         {
             call.leave(at, kTwo);
             f[6] = kTwo;
-            f[0] = call.read<uint32_t>(self + 0x17ac);
+            f[0] = as<Vehicle>(self)->reflectDot;
         }
         else
         {
-            f[0] = call.read<uint32_t>(self + 0x17ac);
+            f[0] = as<Vehicle>(self)->reflectDot;
             f[6] = gp(0x89e4);
         }
         const uint32_t sp = call.sp(), normal = call.reg(s2), out = call.reg(s3);
@@ -1229,19 +1247,19 @@ TMB_ROUTINE(0x119480, "collisComputeReflection__7VehicleP8_fvectorT1", calls, no
         f[3] = call.read<uint32_t>(normal + 4);
         f[1] = bozo::fmul(ctx, f[0], f[1]);
         f[2] = bozo::fmul(ctx, f[0], f[2]);
-        f[5] = call.read<uint32_t>(sp + 0x10);
+        f[5] = as<VehicleCollisComputeReflectionFrame>(sp)->travelX;
         f[0] = bozo::fmul(ctx, f[0], f[3]);
-        f[4] = call.read<uint32_t>(sp + 0x14);
+        f[4] = as<VehicleCollisComputeReflectionFrame>(sp)->travelY;
         f[1] = bozo::fmul(ctx, f[1], f[6]);
-        f[3] = call.read<uint32_t>(sp + 0x18);
+        f[3] = as<VehicleCollisComputeReflectionFrame>(sp)->travelZ;
         f[2] = bozo::fmul(ctx, f[2], f[6]);
         f[0] = bozo::fmul(ctx, f[0], f[6]);
         f[3] = bozo::fsub(ctx, f[3], f[1]);
-        call.write<uint32_t>(sp + 8, f[1]);
+        as<VehicleCollisComputeReflectionFrame>(sp)->scaledNormalZ = f[1];
         f[5] = bozo::fsub(ctx, f[5], f[2]);
-        call.write<uint32_t>(sp, f[2]);
+        as<VehicleCollisComputeReflectionFrame>(sp)->scaledNormalX = f[2];
         f[4] = bozo::fsub(ctx, f[4], f[0]);
-        call.write<uint32_t>(sp + 4, f[0]);
+        as<VehicleCollisComputeReflectionFrame>(sp)->scaledNormalY = f[0];
         call.write<uint32_t>(out + 8, f[3]);
         call.write<uint32_t>(out, f[5]);
         call.write<uint32_t>(out + 4, f[4]);
@@ -1317,18 +1335,18 @@ TMB_ROUTINE(0x11c318, "collisCar2CarMorph__7Vehicle", calls, none)
     case kSpun:
     {
         const uint32_t sp = call.sp();
-        f[2] = call.read<uint32_t>(sp);
+        f[2] = as<VehicleCollisCar2CarMorphFrame>(sp)->pushX;
         call.leave(a0, call.reg(s2) + 0xd0);
-        f[1] = call.read<uint32_t>(sp + 4);
+        f[1] = as<VehicleCollisCar2CarMorphFrame>(sp)->pushY;
         call.leave(a1, sp);
-        f[0] = call.read<uint32_t>(sp + 8);
+        f[0] = as<VehicleCollisCar2CarMorphFrame>(sp)->pushZ;
         f[2] ^= 0x80000000u;
         f[1] ^= 0x80000000u;
         call.move(a2, s3);
         f[0] ^= 0x80000000u;
-        call.write<uint32_t>(sp, f[2]);
-        call.write<uint32_t>(sp + 4, f[1]);
-        call.write<uint32_t>(sp + 8, f[0]);
+        as<VehicleCollisCar2CarMorphFrame>(sp)->pushX = f[2];
+        as<VehicleCollisCar2CarMorphFrame>(sp)->pushY = f[1];
+        as<VehicleCollisCar2CarMorphFrame>(sp)->pushZ = f[0];
         if (call.callGuest(8, kMulVec, kMoved))
             return;
     }
@@ -1336,39 +1354,39 @@ TMB_ROUTINE(0x11c318, "collisCar2CarMorph__7Vehicle", calls, none)
     case kMoved:
     {
         const uint32_t sp = call.sp(), self = call.reg(s2);
-        f[1] = call.read<uint32_t>(sp);
+        f[1] = as<VehicleCollisCar2CarMorphFrame>(sp)->pushX;
         f[0] = call.read<uint32_t>(self + 0x3b8);
         call.leave(at, kHalf);
         f[2] = kHalf;
         f[1] &= 0x7fffffffu;
-        f[5] = call.read<uint32_t>(sp + 0x14);
+        f[5] = as<VehicleCollisCar2CarMorphFrame>(sp)->hitPoint[1];
         f[0] = bozo::fmul(ctx, f[0], f[2]);
         bozo::fcompare(ctx, bozo::ps2f::lt(f[20], f[5]));
         const bool up = bozo::fcond(ctx);
         f[4] = bozo::fdiv(ctx, f[1], f[0]);
         if (up)
         {
-            f[1] = call.read<uint32_t>(sp + 4);
+            f[1] = as<VehicleCollisCar2CarMorphFrame>(sp)->pushY;
             f[0] = call.read<uint32_t>(self + 0x3b0);
             f[3] = bozo::fdiv(ctx, f[1], f[0]);
         }
         else
         {
-            f[0] = call.read<uint32_t>(sp + 4);
+            f[0] = as<VehicleCollisCar2CarMorphFrame>(sp)->pushY;
             f[1] = call.read<uint32_t>(self + 0x3b4);
             f[0] &= 0x7fffffffu;
             f[3] = bozo::fdiv(ctx, f[0], f[1]);
         }
         bozo::fcompare(ctx, bozo::ps2f::lt(f[3], f[4]));
         const uint32_t scale = bozo::fcond(ctx) ? f[4] : f[3];
-        f[0] = call.read<uint32_t>(sp + 0x10);
+        f[0] = as<VehicleCollisCar2CarMorphFrame>(sp)->hitPoint[0];
         f[2] = bozo::fdiv(ctx, f[5], scale);
-        f[1] = call.read<uint32_t>(sp + 0x18);
+        f[1] = as<VehicleCollisCar2CarMorphFrame>(sp)->hitPoint[2];
         f[0] = bozo::fdiv(ctx, f[0], scale);
         f[1] = bozo::fdiv(ctx, f[1], scale);
-        call.write<uint32_t>(sp + 0x14, f[2]);
-        call.write<uint32_t>(sp + 0x10, f[0]);
-        call.write<uint32_t>(sp + 0x18, f[1]);
+        as<VehicleCollisCar2CarMorphFrame>(sp)->hitPoint[1] = f[2];
+        as<VehicleCollisCar2CarMorphFrame>(sp)->hitPoint[0] = f[0];
+        as<VehicleCollisCar2CarMorphFrame>(sp)->hitPoint[2] = f[1];
         call.move(a0, s2);
         call.move(a1, s3);
         if (call.callGuest(8, kCalcHitLocation, kDone))
@@ -1418,10 +1436,10 @@ TMB_ROUTINE(0x11a2f0, "collisUpdateCollisionEffects__7Vehicle", calls, none)
     // +0x1f8 *= +0x17b4; whether it is done (+0x491 set, or |+0x1f8| under the constant at gp + offset).
     const auto damp = [&](uint16_t offset) {
         const uint32_t self = call.reg(s0);
-        f[1] = call.read<uint32_t>(self + 0x17b4);
+        f[1] = as<Vehicle>(self)->spinFactor;
         const bool fixed = readByte(0x491);
         f[0] = bozo::fmul(ctx, f[0], f[1]);
-        call.write<uint32_t>(self + 0x1f8, f[0]);
+        as<Vehicle>(self)->angularStepWord8 = f[0];
         if (fixed)
             return true;
         f[1] = f[0] & 0x7fffffffu;
@@ -1447,44 +1465,44 @@ TMB_ROUTINE(0x11a2f0, "collisUpdateCollisionEffects__7Vehicle", calls, none)
     const uint32_t self = call.reg(s0);
     if (readByte(0x480))
         return finish();
-    f[5] = call.read<uint32_t>(self + 0x17a4);
+    f[5] = as<Vehicle>(self)->slideAmount;
     f[6] = 0;
     bozo::fcompare(ctx, bozo::ps2f::eq(f[5], f[6]));
     if (!bozo::fcond(ctx))
     {
-        f[0] = call.read<uint32_t>(self + 0x17b0);
+        f[0] = as<Vehicle>(self)->slideRate;
         call.leave(at, kThree);
         f[1] = kThree;
         f[0] = bozo::fmul(ctx, f[5], f[0]);
         bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
         if (bozo::fcond(ctx))
             f[0] = f[1];
-        f[1] = call.read<uint32_t>(self + 0x5b0);
+        f[1] = as<Vehicle>(self)->slideDirX;
         f[5] = bozo::fsub(ctx, f[5], f[0]);
-        f[2] = call.read<uint32_t>(self + 0x5b4);
+        f[2] = as<Vehicle>(self)->slideDirY;
         f[1] = bozo::fmul(ctx, f[1], f[0]);
-        f[3] = call.read<uint32_t>(self + 0x1d0);
+        f[3] = as<Vehicle>(self)->positionWord;
         f[2] = bozo::fmul(ctx, f[2], f[0]);
         f[4] = gp(0x8a38);
-        f[0] = call.read<uint32_t>(self + 0x1d4);
+        f[0] = as<Vehicle>(self)->positionWord4;
         f[3] = bozo::fadd(ctx, f[3], f[1]);
-        call.write<uint32_t>(self + 0x17a4, f[5]);
+        as<Vehicle>(self)->slideAmount = f[5];
         f[0] = bozo::fadd(ctx, f[0], f[2]);
         bozo::fcompare(ctx, bozo::ps2f::lt(f[5], f[4]));
-        call.write<uint32_t>(self + 0x1d0, f[3]);
-        call.write<uint32_t>(self + 0x1d4, f[0]);
+        as<Vehicle>(self)->positionWord = f[3];
+        as<Vehicle>(self)->positionWord4 = f[0];
         if (bozo::fcond(ctx))
-            call.write<uint32_t>(self + 0x17a4, f[6]);
+            as<Vehicle>(self)->slideAmount = f[6];
     }
     if (readWord(0x1a3c))
     {
-        f[0] = call.read<uint32_t>(self + 0x1f8);
+        f[0] = as<Vehicle>(self)->angularStepWord8;
         if (!damp(0x8a3c))
         {
-            call.write<uint32_t>(self + 0x1a40, 0);
+            as<Vehicle>(self)->carSpin = 0;
             return finish();
         }
-        call.write<uint32_t>(self + 0x1a3c, 0);
+        as<Vehicle>(self)->wallSpin = 0;
         stop();
         return finish();
     }
@@ -1492,23 +1510,23 @@ TMB_ROUTINE(0x11a2f0, "collisUpdateCollisionEffects__7Vehicle", calls, none)
     call.leave(v0, 3);
     if (!hit)
         return finish();
-    call.leave(v1, call.read<uint32_t>(self + 0x580));
+    call.leave(v1, as<Vehicle>(self)->state);
     if (call.reg(v1) != 3)
     {
-        f[0] = call.read<uint32_t>(self + 0x17b4);
+        f[0] = as<Vehicle>(self)->spinFactor;
         f[1] = gp(0x8a48);
         f[0] = bozo::fmul(ctx, f[0], f[1]);
-        call.write<uint32_t>(self + 0x17b4, f[0]);
+        as<Vehicle>(self)->spinFactor = f[0];
     }
     else if (!readByte(0x490))
     {
-        f[0] = call.read<uint32_t>(self + 0x280);
+        f[0] = as<Vehicle>(self)->driftVectorX;
         f[1] = gp(0x8a40);
         f[0] &= 0x7fffffffu;
         bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
         if (bozo::fcond(ctx))
         {
-            f[1] = call.read<uint32_t>(self + 0x2d4);
+            f[1] = as<Vehicle>(self)->absSpeed;
             f[0] = gp(0x8a44);
             bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
             call.move(a0, s0);
@@ -1520,7 +1538,7 @@ TMB_ROUTINE(0x11a2f0, "collisUpdateCollisionEffects__7Vehicle", calls, none)
             }
         }
     }
-    f[0] = call.read<uint32_t>(self + 0x1f8);
+    f[0] = as<Vehicle>(self)->angularStepWord8;
     if (damp(0x8a4c))
         stop();
     finish();
@@ -1563,12 +1581,13 @@ TMB_ROUTINE(0x11c0e0, "collisCalcHitLocation__7VehicleP8_fvector", leaf, none)
     f[5] = 0;
     f[4] = call.read<uint32_t>(p + 4);
     const bool above = lt(f[5], f[4]);
-    f[2] = call.read<uint32_t>(self + 0x3b8);
+    // type: self Vehicle
+    f[2] = as<Vehicle>(self)->bodyWidth;
     call.leave(at, kQuarter);
     f[1] = kQuarter;
     if (above)
     {
-        f[0] = call.read<uint32_t>(self + 0x600);
+        f[0] = as<Vehicle>(self)->sidePoint0X;
         f[2] = bozo::fmul(ctx, f[2], f[1]);
         f[1] = call.read<uint32_t>(p);
         f[0] = bozo::fadd(ctx, f[0], f[2]);
@@ -1579,7 +1598,7 @@ TMB_ROUTINE(0x11c0e0, "collisCalcHitLocation__7VehicleP8_fvector", leaf, none)
         }
         else
         {
-            f[0] = call.read<uint32_t>(self + 0x630);
+            f[0] = as<Vehicle>(self)->sidePoint3X;
             f[0] = bozo::fsub(ctx, f[0], f[2]);
             if (lt(f[0], f[1]))
             {
@@ -1604,7 +1623,7 @@ TMB_ROUTINE(0x11c0e0, "collisCalcHitLocation__7VehicleP8_fvector", leaf, none)
     }
     else
     {
-        f[0] = call.read<uint32_t>(self + 0x690);
+        f[0] = as<Vehicle>(self)->sidePoint9X;
         f[2] = bozo::fmul(ctx, f[2], f[1]);
         f[1] = call.read<uint32_t>(p);
         f[0] = bozo::fadd(ctx, f[0], f[2]);
@@ -1615,7 +1634,7 @@ TMB_ROUTINE(0x11c0e0, "collisCalcHitLocation__7VehicleP8_fvector", leaf, none)
         }
         else
         {
-            f[0] = call.read<uint32_t>(self + 0x660);
+            f[0] = as<Vehicle>(self)->sidePoint6X;
             f[0] = bozo::fsub(ctx, f[0], f[2]);
             if (lt(f[0], f[1]))
             {
@@ -1633,33 +1652,33 @@ TMB_ROUTINE(0x11c0e0, "collisCalcHitLocation__7VehicleP8_fvector", leaf, none)
         }
     }
     call.leave(v0, zone);
-    call.write<uint32_t>(self + 0x179c, zone);
-    call.leave(v0, call.read<uint32_t>(self + 0x1a48));
+    as<Vehicle>(self)->hitLocation = zone;
+    call.leave(v0, as<Vehicle>(self)->envHit);
     if (call.reg64(v0) == 0)
     {
-        call.leave(v0, call.read<uint32_t>(self + 0x1a4c));
+        call.leave(v0, as<Vehicle>(self)->objectHit);
         if (call.reg64(v0) == 0)
             return;
-        call.leave(v0, call.read<uint32_t>(self + 0x179c));
-        call.write<uint32_t>(self + 0x17a0, call.reg(v0));
+        call.leave(v0, as<Vehicle>(self)->hitLocation);
+        as<Vehicle>(self)->hitZone = call.reg(v0);
         return;
     }
-    f[1] = call.read<uint32_t>(self + 0x284);
+    f[1] = as<Vehicle>(self)->driftVectorY;
     f[0] = call.read<uint32_t>(call.gpRelative(static_cast<int16_t>(0x8adc)));
     if (lt(f[0], f[1]))
     {
-        call.leave(v0, call.read<uint32_t>(self + 0x179c));
-        call.write<uint32_t>(self + 0x17a0, call.reg(v0));
+        call.leave(v0, as<Vehicle>(self)->hitLocation);
+        as<Vehicle>(self)->hitZone = call.reg(v0);
         return;
     }
     f[0] = call.read<uint32_t>(call.gpRelative(static_cast<int16_t>(0x8ae0)));
     const bool under = lt(f[1], f[0]);
     call.leave(v0, 9);
     if (!under)
-        return call.write<uint32_t>(self + 0x17a0, 0);
-    call.leave(v1, call.read<uint32_t>(self + 0x179c));
+        return static_cast<void>(as<Vehicle>(self)->hitZone = 0);
+    call.leave(v1, as<Vehicle>(self)->hitLocation);
     call.leave(v0, call.reg(v0) - call.reg(v1));
-    call.write<uint32_t>(self + 0x17a0, call.reg(v0));
+    as<Vehicle>(self)->hitZone = call.reg(v0);
 }
 
 // void Vehicle::collisGetOutOfCollisionVolume(_fvector *dir, float depth): the position (+0x1d0, +0x1d4; +0x1d8 only
@@ -1683,8 +1702,8 @@ TMB_ROUTINE(0x11a798, "collisGetOutOfCollisionVolume__7VehicleP8_fvectorf", call
     uint32_t *f = ctx->fu;
     const auto gp = [&](uint16_t offset) { return call.read<uint32_t>(call.gpRelative(static_cast<int16_t>(offset))); };
     const auto restore = [&] {
-        f[21] = call.read<uint32_t>(call.sp() + 0x48);
-        f[20] = call.read<uint32_t>(call.sp() + 0x40);
+        f[21] = as<VehicleCollisGetOutOfCollisionVolumeFrame>(call.sp())->savedF21;
+        f[20] = as<VehicleCollisGetOutOfCollisionVolumeFrame>(call.sp())->savedF20;
         call.close64(0x50, {{ra, 0x30}, {s2, 0x20}, {s1, 0x10}, {s0, 0}});
     };
     switch (call.from)
@@ -1702,25 +1721,26 @@ TMB_ROUTINE(0x11a798, "collisGetOutOfCollisionVolume__7VehicleP8_fvectorf", call
         const uint32_t self = call.reg(s0), dir = call.reg(s1);
         f[3] = gp(0x8a5c);
         f[0] = call.read<uint32_t>(dir);
-        f[1] = call.read<uint32_t>(self + 0x1d0);
+        // type: self Vehicle
+        f[1] = as<Vehicle>(self)->positionWord;
         f[0] = bozo::fmul(ctx, f[0], f[4]);
-        f[2] = call.read<uint32_t>(self + 0x1d4);
+        f[2] = as<Vehicle>(self)->positionWord4;
         f[1] = bozo::fadd(ctx, f[1], f[0]);
-        call.write<uint32_t>(self + 0x1d0, f[1]);
+        as<Vehicle>(self)->positionWord = f[1];
         f[0] = call.read<uint32_t>(dir + 4);
         f[0] = bozo::fmul(ctx, f[0], f[4]);
         f[2] = bozo::fadd(ctx, f[2], f[0]);
-        call.write<uint32_t>(self + 0x1d4, f[2]);
+        as<Vehicle>(self)->positionWord4 = f[2];
         f[1] = call.read<uint32_t>(dir + 8);
         bozo::fcompare(ctx, bozo::ps2f::lt(f[3], f[1]));
         if (bozo::fcond(ctx))
         {
             f[1] = bozo::fmul(ctx, f[1], f[4]);
-            f[0] = call.read<uint32_t>(self + 0x1d8);
+            f[0] = as<Vehicle>(self)->positionWord8;
             f[0] = bozo::fadd(ctx, f[0], f[1]);
-            call.write<uint32_t>(self + 0x1d8, f[0]);
+            as<Vehicle>(self)->positionWord8 = f[0];
         }
-        call.leave(v0, call.read<uint32_t>(self + 0x1a6c));
+        call.leave(v0, as<Vehicle>(self)->clapperHit);
         if (call.reg64(v0) != 0)
         {
             f[0] = call.read<uint32_t>(dir);
@@ -1743,10 +1763,10 @@ TMB_ROUTINE(0x11a798, "collisGetOutOfCollisionVolume__7VehicleP8_fvectorf", call
         bozo::fcompare(ctx, bozo::ps2f::lt(f[20], f[21]));
         if (bozo::fcond(ctx))
             f[20] = f[21];
-        call.leave64(v0, static_cast<uint64_t>(static_cast<int64_t>(call.read<int8_t>(self + 0x490))));
+        call.leave64(v0, static_cast<uint64_t>(static_cast<int64_t>(std::bit_cast<int8_t>(as<Vehicle>(self)->rolledOver))));
         if (call.reg64(v0) != 0)
             f[20] = bozo::fadd(ctx, f[20], f[20]);
-        call.leave(s2, call.read<uint32_t>(self + 0x1790));
+        call.leave(s2, as<Vehicle>(self)->contactMode);
         call.leave(v0, static_cast<int32_t>(call.reg(s2)) < 3);
         call.move(a0, s0);
         if (call.reg64(v0) != 0)
@@ -1836,8 +1856,8 @@ TMB_ROUTINE(0x1172e0, "collisTestForCollisions__7Vehicle", calls, none)
         call.leave(a0, word(0x20c8));
         call.leave(s3, word(0x1a44));
         call.leave(v0, call.reg(v0) + call.reg(a0));
-        call.leave64(v1, static_cast<uint64_t>(static_cast<int64_t>(call.read<int8_t>(self + 0x490))));
-        call.leave(a2, call.read<uint8_t>(self + 0x490));
+        call.leave64(v1, static_cast<uint64_t>(static_cast<int64_t>(std::bit_cast<int8_t>(as<Vehicle>(self)->rolledOver))));
+        call.leave(a2, as<Vehicle>(self)->rolledOver);
         call.move(a1, s3);
         put(0x17c8, call.reg(v0));
         if (call.reg64(v1) != 0)
@@ -1996,8 +2016,8 @@ TMB_ROUTINE(0x118868, "collisReactToCollision__7Vehicle", calls, none)
     uint32_t *f = ctx->fu;
     const auto gp = [&](uint16_t offset) { return call.read<uint32_t>(call.gpRelative(static_cast<int16_t>(offset))); };
     const auto finish = [&] {
-        f[21] = call.read<uint32_t>(call.sp() + 0xa8);
-        f[20] = call.read<uint32_t>(call.sp() + 0xa0);
+        f[21] = as<VehicleCollisReactToCollisionFrame>(call.sp())->savedF21;
+        f[20] = as<VehicleCollisReactToCollisionFrame>(call.sp())->savedF20;
         call.close64(0xb0, {{ra, 0x90}, {s1, 0x80}, {s0, 0x70}});
     };
     // The velocity and +0x2c4 zeroed (mathfSetFVector(this + 0x1e0, 0, 0, 0)).
@@ -2015,13 +2035,13 @@ TMB_ROUTINE(0x118868, "collisReactToCollision__7Vehicle", calls, none)
     {
         call.open64(0xb0, {{s1, 0x80}, {ra, 0x90}, {s0, 0x70}});
         const uint32_t sp = call.sp();
-        call.write<uint32_t>(sp + 0xa0, f[20]);
+        as<VehicleCollisReactToCollisionFrame>(sp)->savedF20 = f[20];
         call.leave(a1, sp);
-        call.leave(a2, sp + 0x60);
+        call.leave(a2, sp + offsetof(VehicleCollisReactToCollisionFrame, depth));
         f[20] = 0;
         call.move(s1, a0);
-        call.write<uint32_t>(sp + 0xa8, f[21]);
-        call.write<uint32_t>(sp + 0x60, f[20]);
+        as<VehicleCollisReactToCollisionFrame>(sp)->savedF21 = f[21];
+        as<VehicleCollisReactToCollisionFrame>(sp)->depth = f[20];
         if (call.callGuest(8, kAverage, kAveraged))
             return;
     }
@@ -2032,7 +2052,7 @@ TMB_ROUTINE(0x118868, "collisReactToCollision__7Vehicle", calls, none)
         call.leave(v0, call.read<uint32_t>(self + 0x1a50));
         if (call.reg64(v0) != 0)
         {
-            call.leave(s0, sp + 0x10);
+            call.leave(s0, sp + offsetof(VehicleCollisReactToCollisionFrame, flatMatrix2));
             call.move(a0, s1);
             call.leave(a1, sp);
             call.move(a2, s0);
@@ -2040,9 +2060,9 @@ TMB_ROUTINE(0x118868, "collisReactToCollision__7Vehicle", calls, none)
                 return;
             goto reflected;
         }
-        call.leave(s0, sp + 0x10);
+        call.leave(s0, sp + offsetof(VehicleCollisReactToCollisionFrame, flatMatrix2));
         call.leave(v0, call.read<uint32_t>(self + 0x1a78));
-        f[0] = call.read<uint32_t>(sp + 4);
+        f[0] = as<VehicleCollisReactToCollisionFrame>(sp)->normalY;
         if (call.reg64(v0) != 0)
         {
             f[1] = gp(0x89a4);
@@ -2050,7 +2070,7 @@ TMB_ROUTINE(0x118868, "collisReactToCollision__7Vehicle", calls, none)
             call.leave(at, kFourHalf);
             f[21] = kFourHalf;
             bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
-            call.write<uint32_t>(sp + 8, f[20]);
+            as<VehicleCollisReactToCollisionFrame>(sp)->normalZ = f[20];
             if (bozo::fcond(ctx))
             {
                 call.leave(at, kEightHalf);
@@ -2066,7 +2086,7 @@ TMB_ROUTINE(0x118868, "collisReactToCollision__7Vehicle", calls, none)
         call.leave(a0, sp);
         if (call.reg64(v0) == 0)
             return finish();
-        call.write<uint32_t>(sp + 8, f[20]);
+        as<VehicleCollisReactToCollisionFrame>(sp)->normalZ = f[20];
         call.leave(a1, sp);
         if (call.callGuest(8, kNormalize, kFlat2))
             return;
@@ -2468,7 +2488,7 @@ L_11a09c:
     call.leave(v0, sdata->game);
     call.leave(v1, 0x140000);
     call.leave(v0, call.reg(v0) + call.reg(v1));
-    call.leave(s4, as<TheGame>(call.reg(v0) - 0x140000)->drivers[0].attractorPoints);
+    call.leave(s4, element<&TheGame::drivers>(call.reg(v0) + 0x66d0).attractorPoints);
 L_11a0ac:
     call.leave(s3, call.reg(a0) + 0x1d0);
     if (call.reg64(s4) == 0)
@@ -3440,19 +3460,19 @@ L_11b694:
         return;
 afterFptodp4:
     call.leave(at, 0x4e0000);
-    call.leave64(a1, as<GameConst>(call.reg(at) + 0x4780)->dblSpinout009);
+    call.leave64(a1, fieldAt<&GameConst::dblSpinout009>(call.reg(at) + 0x4e40));
     call.move(a0, v0);
     if (call.callGuest(8, kDpmul, kAfterDpmul4))
         return;
 afterDpmul4:
     call.leave(at, 0x4e0000);
-    call.leave64(a1, as<GameConst>(call.reg(at) + 0x4780)->dblSpinoutQuarterPi);
+    call.leave64(a1, fieldAt<&GameConst::dblSpinoutQuarterPi>(call.reg(at) + 0x4e48));
     call.move(a0, v0);
     if (call.callGuest(8, kDpdiv, kAfterDpdiv2))
         return;
 afterDpdiv2:
     call.leave(at, 0x4e0000);
-    call.leave64(a1, as<GameConst>(call.reg(at) + 0x4780)->dblSpinout090);
+    call.leave64(a1, fieldAt<&GameConst::dblSpinout090>(call.reg(at) + 0x4e50));
     call.move(a0, v0);
     if (call.callGuest(8, kDpadd, kAfterDpadd2))
         return;
@@ -3483,7 +3503,7 @@ afterFptodp5:
         return;
 afterFptodp6:
     call.leave(at, 0x4e0000);
-    call.leave64(a1, as<GameConst>(call.reg(at) + 0x4780)->dblSpinout020);
+    call.leave64(a1, fieldAt<&GameConst::dblSpinout020>(call.reg(at) + 0x4e58));
     call.move(a0, v0);
     if (call.callGuest(8, kDpmul, kAfterDpmul5))
         return;
@@ -4917,7 +4937,7 @@ gameMode:
     call.leave(a0, 0x1b0000);
     call.leave(a1, 0x14);
     call.leave(v0, call.reg(v0) + call.reg(a0));
-    call.leave(v1, as<TheGame>(call.reg(v0) - 0x1b0000)->level);
+    call.leave(v1, fieldAt<&TheGame::level>(call.reg(v0) + 0x3db0));
     if (call.reg64(v1) != call.reg64(a1))
     {
         call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(as<Vehicle>(call.reg(s0))->cloaked)));
@@ -5618,8 +5638,8 @@ hitInfo:
     call.leave(a0, as<Vehicle>(call.reg(s1))->state);
     call.leave(v0, call.reg(s1) + 0x1d0);
     call.leave(v1, 1);
-    as<TheGame>(call.reg(s4) - 0x150560)->hitInfoFrom = call.reg(v0);
-    as<TheGame>(call.reg(s4) - 0x150560)->hitInfoByWeapon = 0;
+    fieldAt<&TheGame::hitInfoFrom>(call.reg(s4)) = call.reg(v0);
+    fieldAt<&TheGame::hitInfoByWeapon>(call.reg(s4) + 0x8) = 0;
     if (call.reg64(a0) == call.reg64(v1))
         goto struckCheck;
     call.leave(v0, as<Vehicle>(call.reg(s3))->state);
@@ -6199,10 +6219,10 @@ dispatchCode4000:
         goto done;
     f[0] = bozo::ps2f::toInt(f[20]);
     call.leave(a2, f[0]);
-    as<TheGame>(call.reg(s0) - 0x150560)->hitInfoByWeapon = 0;
+    fieldAt<&TheGame::hitInfoByWeapon>(call.reg(s0) + 0x8) = 0;
     call.leave(a3, as<Vehicle>(call.reg(s1))->ownerId);
-    as<TheGame>(call.reg(s0) - 0x150560)->hitInfoFrom = call.reg(s2);
-    as<TheGame>(call.reg(s0) - 0x150560)->hitInfoSource = call.reg(s2);
+    fieldAt<&TheGame::hitInfoFrom>(call.reg(s0)) = call.reg(s2);
+    fieldAt<&TheGame::hitInfoSource>(call.reg(s0) + 0x4) = call.reg(s2);
     call.leave(a0, sdata->interactives);
     call.leave(t0, as<Vehicle>(call.reg(s2) - 0x1150)->hitResults[25].handle);
     if (call.callGuest(8, kDispatchHit, kResultDropped)) return;
@@ -6519,7 +6539,7 @@ code10401:
     call.leave(v1, call.reg(v1) + 1);
     as<Vehicle>(call.reg(s1))->weakPushHit = call.reg(v0);
 countHit:
-    call.write<uint32_t>(call.reg(a0), call.reg(v0));
+    as<Vehicle>(call.reg(a0) - 0x19d8)->pointCounted[25] = call.reg(v0);
     as<Vehicle>(call.reg(s1))->envHitCount = call.reg(v1);
     as<Vehicle>(call.reg(s1))->hitThisFrame = call.reg(v0);
     goto done;
@@ -7465,7 +7485,7 @@ spinScale:
     if (call.callGuest(8, kFloatToDouble, kSpinDouble)) return;
 spinDouble:
     call.leave(at, 0x4e0000); // 7.16317e-39f
-    call.leave64(a1, as<GameConst>(call.reg(at) + 0x4780)->dblBodyResult015);
+    call.leave64(a1, fieldAt<&GameConst::dblBodyResult015>(call.reg(at) + 0x4d90));
     call.move(a0, v0);
     if (call.callGuest(8, kDoubleMul, kSpinScaled)) return;
 spinScaled:
@@ -8425,7 +8445,7 @@ hitLocated:
     call.leave(v1, call.reg(v1) << 2);
     call.leave(v0, call.reg(v0) + 0x4d70);
     call.leave(v1, call.reg(v1) + call.reg(v0));
-    call.leave(a0, as<GameConst>(call.reg(v1) - 0x5f8)->jtCollisAverageEnv);
+    call.leave(a0, fieldAt<&GameConst::jtCollisAverageEnv>(call.reg(v1)));
     {
         const uint32_t target = call.reg(a0);
         switch (target) { case 0x1190e8: goto location1; case 0x1190f0: goto location2; case 0x1190fc: goto location3; case 0x119104: goto location4; case 0x119110: goto location5; case 0x11911c: goto location6; case 0x119124: goto location7; case 0x119130: goto location8; default: break; }
@@ -8683,7 +8703,8 @@ modelPosition:
     call.leave(v0, as<VehicleCollisAverageEnvironmentCollisionsFrame>(call.sp())->normalOut);
     f[0] = bozo::fadd(ctx, f[0], f[5]);
     f[1] = as<Vehicle>(call.reg(s0))->testPositionX;
-    f[2] = call.read<uint32_t>(call.reg(v0));
+    // type: v0 FVector
+    f[2] = std::bit_cast<uint32_t>(as<FVector>(call.reg(v0))->x);
     f[3] = as<Vehicle>(call.reg(s0))->testPositionY;
     f[2] = bozo::fmul(ctx, f[2], f[0]);
     f[4] = as<Vehicle>(call.reg(s0))->testPositionZ;
@@ -8692,13 +8713,13 @@ modelPosition:
     call.leave(a1, call.reg(a1) + 0x20);
     as<Vehicle>(call.reg(s0))->testPositionX = f[1];
     f[0] = call.read<uint32_t>(call.reg(v1));
-    f[1] = call.read<uint32_t>(call.reg(v0) + 4);
+    f[1] = std::bit_cast<uint32_t>(as<FVector>(call.reg(v0))->y);
     f[0] = bozo::fadd(ctx, f[0], f[5]);
     f[1] = bozo::fmul(ctx, f[1], f[0]);
     f[3] = bozo::fadd(ctx, f[3], f[1]);
     as<Vehicle>(call.reg(s0))->testPositionY = f[3];
     f[0] = call.read<uint32_t>(call.reg(v1));
-    f[1] = call.read<uint32_t>(call.reg(v0) + 8);
+    f[1] = std::bit_cast<uint32_t>(as<FVector>(call.reg(v0))->z);
     f[0] = bozo::fadd(ctx, f[0], f[5]);
     f[1] = bozo::fmul(ctx, f[1], f[0]);
     f[4] = bozo::fadd(ctx, f[4], f[1]);

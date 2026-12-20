@@ -1,10 +1,13 @@
 // TMB decompilation: bit.c (the SDK's libmpeg), a bitstream reader over a ring buffer: a 64-bit window holding the
 // next bits, most significant first, refilled a byte at a time. Written by hand from the lifted routines.
 #include "tmb/decomp/routine.h"
+#include "records/Sysbit.h"
 
 #include <cstdint>
 
 using tmb::decomp::Call;
+using tmb::decomp::as;
+using tmb::decomp::records::Sysbit;
 
 namespace
 {
@@ -46,16 +49,17 @@ namespace
 TMB_ROUTINE(0x20f098, "_sysbitInit", calls, none)
 {
     const uint32_t bs = call.arg(0), at = call.arg(1), buffer = call.arg(2), size = call.arg(3);
+    // type: bs Sysbit
     call.move(v0, a0);
     call.move(t0, a1);
-    call.write<uint32_t>(bs + kNext, at);
-    call.write<uint32_t>(bs + kBufferEnd, buffer + size);
-    call.write<uint32_t>(bs + kBufferSize, size);
-    call.write<uint32_t>(bs + kOrigin, at);
-    call.write<uint64_t>(bs + kWindow, 0);
-    call.write<uint32_t>(bs + kBits, 0);
-    call.write<uint64_t>(bs + kPosition, 0);
-    call.write<uint32_t>(bs + kBufferStart, buffer);
+    as<Sysbit>(bs)->next = at;
+    as<Sysbit>(bs)->bufferEnd = buffer + size;
+    as<Sysbit>(bs)->bufferSize = size;
+    as<Sysbit>(bs)->origin = at;
+    as<Sysbit>(bs)->window = 0;
+    as<Sysbit>(bs)->bits = 0;
+    as<Sysbit>(bs)->position = 0;
+    as<Sysbit>(bs)->bufferStart = buffer;
 
     call.leave(v1, buffer + size);
     call.leave(a1, 0); // _sysbitFlush(bs, 0)
@@ -65,7 +69,7 @@ TMB_ROUTINE(0x20f098, "_sysbitInit", calls, none)
 // int _sysbitNext(_sysbit *bs, int n): the next n bits, not taken.
 TMB_ROUTINE(0x20f0d0, "_sysbitNext", leaf, v0)
 {
-    const uint64_t window = call.read<uint64_t>(call.arg(0) + kWindow);
+    const uint64_t window = as<Sysbit>(call.arg(0))->window;
     const uint32_t shift = 0x40u - call.arg(1);
     call.ret(static_cast<uint32_t>(window >> (shift & 63)));
 
@@ -201,18 +205,18 @@ TMB_ROUTINE(0x20f220, "_sysbitJump", calls, none)
     const uint32_t bs = call.arg(0);
     call.move(a3, a0);
     const uint64_t position = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int32_t>(call.arg(1) << 3))) +
-                              call.read<uint64_t>(bs + kPosition);
+                              as<Sysbit>(bs)->position;
     const uint32_t byte = static_cast<uint32_t>(position >> 3); // (position << 29) >> 32, arithmetically: its low 32
-    call.write<uint64_t>(bs + kWindow, 0);
-    call.write<uint32_t>(bs + kBits, 0);
-    call.write<uint64_t>(bs + kPosition, position);
+    as<Sysbit>(bs)->window = 0;
+    as<Sysbit>(bs)->bits = 0;
+    as<Sysbit>(bs)->position = position;
     call.leave64(v0, position);
-    const uint32_t at = call.read<uint32_t>(bs + kOrigin) + byte;
-    call.write<uint32_t>(bs + kNext, at);
+    const uint32_t at = as<Sysbit>(bs)->origin + byte;
+    as<Sysbit>(bs)->next = at;
     const uint32_t next = wrapped(call, bs, at);
     if (call.reg(v1) == 0) // wrapped: v0 the wrapped address
     {
-        call.write<uint32_t>(bs + kNext, next);
+        as<Sysbit>(bs)->next = next;
         call.leave(v0, next);
     }
 
@@ -226,9 +230,10 @@ TMB_ROUTINE(0x20f220, "_sysbitJump", calls, none)
 TMB_ROUTINE(0x20f278, "_sysbitPtr", leaf, v0)
 {
     const uint32_t bs = call.arg(0);
+    // type: bs Sysbit
     const uint32_t byte = static_cast<uint32_t>(static_cast<int32_t>(call.arg(1)) >> 3);
     call.leave(a1, byte);
-    const uint32_t at = wrapped(call, bs, call.read<uint32_t>(bs + kOrigin) + byte);
+    const uint32_t at = wrapped(call, bs, as<Sysbit>(bs)->origin + byte);
     call.leave(v1, at);
     call.ret(at);
 }

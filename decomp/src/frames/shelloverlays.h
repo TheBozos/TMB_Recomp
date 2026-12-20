@@ -432,6 +432,22 @@ namespace tmb::decomp::frames
         uint64_t savedRa;                        // +0xf0
         uint8_t pad5[0x8];
     };
+    // draf_shelloverlaysTexts
+    struct Draf_shelloverlaysTextsFrame
+    {
+        uint64_t textsHead;                      // +0x0 the string table's first 8 bytes (its first two char pointers), copied to the caller's sp
+        union
+        {
+            struct
+            {
+                uint64_t textsNext;                  // +0x8 a 16-byte table's second doubleword (its third and fourth char pointers)
+            };
+            struct
+            {
+                uint32_t textsThird;                 // +0x8 a 12-byte table's third char pointer
+            };
+        };
+    };
 #pragma pack(pop)
     static_assert(sizeof(WonEnduranceOverlayFrame) == 0x40);
     static_assert(offsetof(WonEnduranceOverlayFrame, titleText) == 0xc);
@@ -578,4 +594,8 @@ namespace tmb::decomp::frames
     static_assert(offsetof(DisplayDialogFrame, savedNumViews) == 0x4c);
     static_assert(offsetof(DisplayDialogFrame, onePlayer) == 0x50);
     static_assert(offsetof(DisplayDialogFrame, savedRa) == 0xf0);
+    static_assert(sizeof(Draf_shelloverlaysTextsFrame) == 0x10);
+    static_assert(offsetof(Draf_shelloverlaysTextsFrame, textsHead) == 0x0);
+    static_assert(offsetof(Draf_shelloverlaysTextsFrame, textsNext) == 0x8);
+    static_assert(offsetof(Draf_shelloverlaysTextsFrame, textsThird) == 0x8);
 }

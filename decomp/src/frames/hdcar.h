@@ -10,14 +10,15 @@ namespace tmb::decomp::frames
     // hdBothOut__FP8_fvectorT0iP9_hierhead
     struct HdBothOutFrame
     {
-        uint8_t pad0[0x4];
+        uint32_t firstTurnedX;                   // +0x0 (float) the first turned corner point x, the midpoint's other end
         uint32_t firstTurnedY;                   // +0x4 (float) the first turned corner point (sp) y, the midpoint's other end
-        uint8_t pad1[0x8];
+        uint32_t firstTurnedZ;                   // +0x8 (float) the first turned corner point z, hdAddPt's third coordinate
+        uint8_t pad0[0x4];
         uint32_t secondTurned[4];                // +0x10 the second corner offset (hdResult +0x180 - hdEndPt) turned by the test model's matrix (kTransform out), the midpoint's end
         uint32_t cornerOffset[4];                // +0x20 hdResult point - hdEndPt (mathfSubVector out), the transform's input for both corners
         uint32_t startCopy[4];                   // +0x30 hdRotStartPt copied (mathfCopyVector), the line test's end
         uint32_t endCopy[4];                     // +0x40 hdRotEndPt copied (mathfCopyVector), the line test's start
-        uint8_t pad2[0x50];
+        uint8_t pad1[0x50];
     };
     // hdLineResult__FP20_hiercollisionvolumei
     struct HdLineResultFrame
@@ -714,9 +715,46 @@ namespace tmb::decomp::frames
         uint32_t savedF21;                       // +0x108 (float)
         uint8_t pad12[0x4];
     };
+    // hdLineSphereTest__FP8_fvectorfT0T0
+    struct HdLineSphereTestFrame
+    {
+        uint8_t pad0[0x10];
+        uint32_t centerFromX;                    // +0x10 center - from: x (float)
+        uint32_t centerFromY;                    // +0x14 center - from: y (float)
+        uint32_t centerFromZ;                    // +0x18 center - from: z (float)
+        uint8_t pad1[0x4];
+        uint32_t centerToX;                      // +0x20 center - to: x (float)
+        uint32_t centerToY;                      // +0x24 center - to: y (float)
+        uint32_t centerToZ;                      // +0x28 center - to: z (float)
+        uint8_t pad2[0x54];
+        uint32_t savedF20;                       // +0x80 callee-saved f20 (float)
+        uint8_t pad3[0x4];
+        uint32_t savedF21;                       // +0x88 callee-saved f21 (float)
+        uint8_t pad4[0x4];
+        uint32_t savedF22;                       // +0x90 callee-saved f22 (float)
+        uint8_t pad5[0xc];
+    };
+    // hdStartOut__FP8_fvectorT0i
+    struct HdStartOutFrame
+    {
+        uint32_t turnedX;                        // +0x0 the corner point relative to hdEndPt, turned (0x1da1e8 out): x (float)
+        uint32_t turnedY;                        // +0x4 that point: y (float)
+        uint32_t turnedZ;                        // +0x8 that point: z (float)
+        uint8_t pad0[0x64];
+    };
+    // hdEndOut__FP8_fvectorT0iP9_hierhead
+    struct HdEndOutFrame
+    {
+        uint32_t turnedX;                        // +0x0 the corner point +0x180 relative to hdEndPt, turned (0x1da1e8 out): x (float)
+        uint32_t turnedY;                        // +0x4 that point: y (float)
+        uint32_t turnedZ;                        // +0x8 that point: z (float)
+        uint8_t pad0[0x94];
+    };
 #pragma pack(pop)
     static_assert(sizeof(HdBothOutFrame) == 0xa0);
+    static_assert(offsetof(HdBothOutFrame, firstTurnedX) == 0x0);
     static_assert(offsetof(HdBothOutFrame, firstTurnedY) == 0x4);
+    static_assert(offsetof(HdBothOutFrame, firstTurnedZ) == 0x8);
     static_assert(offsetof(HdBothOutFrame, secondTurned) == 0x10);
     static_assert(offsetof(HdBothOutFrame, cornerOffset) == 0x20);
     static_assert(offsetof(HdBothOutFrame, startCopy) == 0x30);
@@ -1031,4 +1069,22 @@ namespace tmb::decomp::frames
     static_assert(offsetof(HdTerrain2Frame, savedRa) == 0xf0);
     static_assert(offsetof(HdTerrain2Frame, savedF20) == 0x100);
     static_assert(offsetof(HdTerrain2Frame, savedF21) == 0x108);
+    static_assert(sizeof(HdLineSphereTestFrame) == 0xa0);
+    static_assert(offsetof(HdLineSphereTestFrame, centerFromX) == 0x10);
+    static_assert(offsetof(HdLineSphereTestFrame, centerFromY) == 0x14);
+    static_assert(offsetof(HdLineSphereTestFrame, centerFromZ) == 0x18);
+    static_assert(offsetof(HdLineSphereTestFrame, centerToX) == 0x20);
+    static_assert(offsetof(HdLineSphereTestFrame, centerToY) == 0x24);
+    static_assert(offsetof(HdLineSphereTestFrame, centerToZ) == 0x28);
+    static_assert(offsetof(HdLineSphereTestFrame, savedF20) == 0x80);
+    static_assert(offsetof(HdLineSphereTestFrame, savedF21) == 0x88);
+    static_assert(offsetof(HdLineSphereTestFrame, savedF22) == 0x90);
+    static_assert(sizeof(HdStartOutFrame) == 0x70);
+    static_assert(offsetof(HdStartOutFrame, turnedX) == 0x0);
+    static_assert(offsetof(HdStartOutFrame, turnedY) == 0x4);
+    static_assert(offsetof(HdStartOutFrame, turnedZ) == 0x8);
+    static_assert(sizeof(HdEndOutFrame) == 0xa0);
+    static_assert(offsetof(HdEndOutFrame, turnedX) == 0x0);
+    static_assert(offsetof(HdEndOutFrame, turnedY) == 0x4);
+    static_assert(offsetof(HdEndOutFrame, turnedZ) == 0x8);
 }

@@ -21,10 +21,10 @@ using namespace tmb::decomp::frames;
 // Combo::ClearSecretCode()
 TMB_ROUTINE(0x11f828, "ClearSecretCode__5Combo", leaf, none)
 {
-    call.write<int32_t>(call.arg(0) + 0x14u, 0);
-    call.write<int32_t>(call.arg(0) + 0xcu, 0);
-    call.write<int32_t>(call.arg(0) + 0x10u, 0);
-    call.write<int32_t>(call.arg(0) + 0x18u, 0);
+    as<Combo>(call.arg(0))->secretCodeTime = std::bit_cast<uint32_t>(static_cast<int32_t>(0));
+    as<Combo>(call.arg(0))->secretCodeReleased = std::bit_cast<uint32_t>(static_cast<int32_t>(0));
+    as<Combo>(call.arg(0))->secretCodeDigits = std::bit_cast<uint32_t>(static_cast<int32_t>(0));
+    as<Combo>(call.arg(0))->secretCode = 0;
 }
 
 // ---- Drafted by hand (drafts/q) ----------------------------------------------------------------------------------
@@ -303,10 +303,10 @@ TMB_ROUTINE(0x11c718, "Init__5Comboi", calls, none)
         call.open64(0x20, {{s0, 0}, {ra, 0x10}});
         call.move(s0, a0);
         const uint32_t self = call.reg(s0);
-        call.write<uint32_t>(self + 0x8, 0);
-        call.write<uint32_t>(self + 0x24, 0);
-        call.write<uint32_t>(self + 0x28, 0);
-        call.write<uint32_t>(self + 0x4, call.reg(a1));
+        as<Combo>(self)->framesSinceClear = 0;
+        as<Combo>(self)->unlockCodeArmed = 0;
+        as<Combo>(self)->framesSinceInit = 0;
+        as<Combo>(self)->inputPad = call.reg(a1);
         if (call.callGuest(8, kClearSecretCode, kCleared))
             return;
     }
@@ -338,21 +338,21 @@ TMB_ROUTINE(0x11f840, "ClearCombo__5Combo", calls, none)
     if (call.from == 0)
     {
         const uint32_t self = call.reg(a0);
-        call.leave(t5, call.read<uint32_t>(self));
+        call.leave(t5, as<Combo>(self)->comboCode);
         call.leave(t4, 1);
-        call.write<uint32_t>(self + 0xc, 0);
+        as<Combo>(self)->secretCodeReleased = 0;
         call.leave(t2, self + 0x4e4);
-        call.write<uint32_t>(self + 0x10, 0);
+        as<Combo>(self)->secretCodeDigits = 0;
         call.leave(t1, self + 0x3f4);
-        call.write<uint32_t>(self + 0x18, 0);
+        as<Combo>(self)->secretCode = std::bit_cast<int32_t>(static_cast<uint32_t>(0));
         call.leave(t0, self + 0x6c4);
-        call.write<uint32_t>(self + 0x14, 0);
+        as<Combo>(self)->secretCodeTime = 0;
         call.leave(a3, self + 0x5d4);
-        call.write<uint32_t>(self + 0x1c, 0);
+        as<Combo>(self)->historyFrame = 0;
         call.leave(a2, self + 0x304);
-        call.write<uint32_t>(self + 0x30, 0);
+        as<Combo>(self)->combosActive = 0;
         call.leave(a1, self + 0x214);
-        call.write<uint32_t>(self + 0x2c, 0);
+        as<Combo>(self)->dropMineArmed = 0;
         call.leave(v1, self + 0x124);
         call.leave(v0, self + 0x34);
         call.leave(t3, 0x3b);
@@ -372,10 +372,11 @@ TMB_ROUTINE(0x11f840, "ClearCombo__5Combo", calls, none)
             return;
     }
     const uint32_t self = call.reg(a0);
+    // type: self Combo
     call.leave(v0, 4);
-    call.write<uint32_t>(self + 0x8, 0);
+    as<Combo>(self)->framesSinceClear = 0;
     if (call.reg64(t5) != call.reg64(v0))
-        call.write<uint32_t>(self + 0x20, 0);
+        as<Combo>(self)->dropMineCharge = 0;
 }
 TMB_RESUMES(0x11f840, 0x11f888u);
 TMB_WAITS(0x11f840);

@@ -6491,10 +6491,12 @@ kind31Child:
     if (call.checkpoint(32, kNextNode)) return;
     goto nextNode;
 kind8Single:
-    call.leave(v1, call.read<uint32_t>(call.reg(s0) + 4));
+    // type: s0 hierhead
+    call.leave(v1, as<hierhead>(call.reg(s0))->word4);
     call.leave(v0, 0xfffc0000);
     as<HdTraverse2Frame>(call.sp())->node = call.reg(v1);
-    call.leave(v1, call.read<uint32_t>(call.reg(s0)));
+    // type: s0 hierhead
+    call.leave(v1, as<hierhead>(call.reg(s0))->word);
     call.leave64(v0, call.reg64(v1) & call.reg64(v0));
     call.leave(a1, call.reg(s5) + 0x7a00);
     if (call.reg64(v0) == 0)
@@ -6510,7 +6512,8 @@ kind8Single:
     call.leave64(v0, call.reg64(v0) & call.reg64(a0));
     call.leave64(v0, call.reg64(v0) | call.reg64(v1));
     call.write<uint64_t>(call.reg(a1) + 0x28, call.reg64(v0));
-    call.leave(v1, call.read<uint32_t>(call.reg(s1)));
+    // type: s1 hierhead
+    call.leave(v1, as<hierhead>(call.reg(s1))->word);
 kind8Material:
     call.leave(v0, 0x30000);
     call.leave64(v0, call.reg64(v0) | 0xff80ull);
@@ -8995,7 +8998,7 @@ nextEdge:
     call.leave(v1, call.reg(v1) << 2);
     call.leave(v0, call.reg(v0) + 0x2660); // the edge table at 0x4f2660
     call.leave(v1, call.reg(v1) + call.reg(v0));
-    call.leave(a0, call.read<uint32_t>(call.reg(v1)));
+    call.leave(a0, element<&GameConst::hdTerrainEdgeJumps>(call.reg(v1)));
     {
         const uint32_t target = call.reg(a0);
         switch (target)

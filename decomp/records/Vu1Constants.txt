@@ -6,3 +6,6 @@ instances 0 4050 0
 member 36d8 FVector 3 paraLightColors  # the parallel light block (0x2336d8): per light its red, green, blue / 128 as x, y, z of row 0/1/2 (plightUpdateParaLights: paraLightR/G/B, or the TOD ones while todActive)
 member 3720 QwData 1 fogValues  # fogGetFogValues' quadword (0x233720; fogUpdate reads words 1 and 3, clip writes)
 member 4040 QwData 1 fogConstants  # the fog constants (0x234040): word 0 the fog values' word 0, +4 / +0xc from them, +8 = 1.0 (fogUpdate)
+3708 uint32_t ambientRed (float) the parallel light block's ambient row x (todUpdate writes the blended TOD ambient red at 0x233708)
+370c uint32_t ambientGreen (float) the ambient row y (todUpdate, 0x23370c)
+3710 uint32_t ambientBlue (float) the ambient row z (todUpdate, 0x233710)

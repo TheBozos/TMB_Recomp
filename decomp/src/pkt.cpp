@@ -2,6 +2,7 @@
 // lifted ones: reads and writes by name, the registers the original leaves at the end).
 #include "symbols.h"
 #include "tmb/decomp/routine.h"
+#include "records/animCharInstance.h"
 #include "records/HierScratchpad.h"
 #include "records/HierExtraBlock.h"
 #include "frames/pkt.h"
@@ -13,6 +14,7 @@
 
 namespace sym = tmb::decomp::symbols;
 using tmb::decomp::Call;
+using tmb::decomp::records::animCharInstance;
 using tmb::decomp::records::HierScratchpad;
 using tmb::decomp::records::HierExtraBlock;
 using namespace tmb::decomp::frames;
@@ -385,7 +387,8 @@ TMB_ROUTINE(0x1e9bc0, "pktAddVu1Obj__FP9Vu1DmaPktP6QwDataP11_hierobjecti", calls
     // type: v1 HierScratchpad
     call.leave(v1, as<HierScratchpad>(call.reg(v1))->animState);
     call.leave(v0, as<hierobject>(call.reg(s1))->skeletonSet);
-    call.leave(a0, call.read<uint32_t>(call.reg(v1) + 0x18));
+    // type: v1 animCharInstance
+    call.leave(a0, as<animCharInstance>(call.reg(v1))->matrixList);
     call.leave(v0, call.reg(v0) << 2);
     call.leave(a1, as<Vu1DmaPkt>(call.reg(s0))->cursor);
     // type: a1 QwData
@@ -525,7 +528,8 @@ uvScroll:
         if (c)
             goto uvScrollV;
     }
-    call.leave(v0, call.read<uint32_t>(call.reg(s3)));
+    // type: s3 animCharInstance 0x4
+    call.leave(v0, as<animCharInstance>(call.reg(s3) - 0x4)->channelValues);
     call.leave(v1, call.reg(v1) + call.reg(v0));
     f[0] = call.read<uint32_t>(call.reg(v1));
     as<PktAddVu1ObjFrame>(call.sp())->uvScrollU = f[0];
@@ -537,7 +541,8 @@ uvScrollV:
         if (c)
             goto clipUv;
     }
-    call.leave(v0, call.read<uint32_t>(call.reg(s3)));
+    // type: s3 animCharInstance 0x4
+    call.leave(v0, as<animCharInstance>(call.reg(s3) - 0x4)->channelValues);
     call.leave(v1, call.reg(v1) + call.reg(v0));
     f[0] = call.read<uint32_t>(call.reg(v1));
     as<PktAddVu1ObjFrame>(call.sp())->uvScrollV = f[0];
@@ -612,7 +617,8 @@ color:
         if (c)
             goto colorG;
     }
-    call.leave(v1, call.read<uint32_t>(call.reg(s3)));
+    // type: s3 animCharInstance 0x4
+    call.leave(v1, as<animCharInstance>(call.reg(s3) - 0x4)->channelValues);
     call.leave(a0, as<Vu1DmaPkt>(call.reg(s0))->cursor);
     // type: a0 QwData
     call.leave(v0, call.reg(v0) + call.reg(v1));
@@ -626,7 +632,8 @@ colorG:
         if (c)
             goto colorB;
     }
-    call.leave(v1, call.read<uint32_t>(call.reg(s3)));
+    // type: s3 animCharInstance 0x4
+    call.leave(v1, as<animCharInstance>(call.reg(s3) - 0x4)->channelValues);
     call.leave(a0, as<Vu1DmaPkt>(call.reg(s0))->cursor);
     // type: a0 QwData
     call.leave(v0, call.reg(v0) + call.reg(v1));
@@ -640,7 +647,8 @@ colorB:
         if (c)
             goto colorA;
     }
-    call.leave(v1, call.read<uint32_t>(call.reg(s3)));
+    // type: s3 animCharInstance 0x4
+    call.leave(v1, as<animCharInstance>(call.reg(s3) - 0x4)->channelValues);
     call.leave(a0, as<Vu1DmaPkt>(call.reg(s0))->cursor);
     // type: a0 QwData
     call.leave(v0, call.reg(v0) + call.reg(v1));
@@ -654,7 +662,8 @@ colorA:
         if (c)
             goto tint;
     }
-    call.leave(v1, call.read<uint32_t>(call.reg(s3)));
+    // type: s3 animCharInstance 0x4
+    call.leave(v1, as<animCharInstance>(call.reg(s3) - 0x4)->channelValues);
     call.leave(a0, as<Vu1DmaPkt>(call.reg(s0))->cursor);
     // type: a0 QwData
     call.leave(v0, call.reg(v0) + call.reg(v1));
@@ -828,7 +837,8 @@ fogColor:
     call.leave(a0, 0x10000000);
     call.leave64(a0, call.reg64(a0) << 32);
     call.leave64(a0, call.reg64(a0) | 0x8001ull);
-    call.write<uint32_t>(call.reg(v1) + 0xc, call.reg(v0));
+    // type: v1 QwData
+    as<QwData>(call.reg(v1))->word3 = call.reg(v0);
     call.leave(a1, 0xe);
     call.leave(a3, 0x3d);
     call.leave(v1, as<Vu1DmaPkt>(call.reg(s0))->cursor);
@@ -877,7 +887,8 @@ base:
     // type: v1 QwData
     as<QwData>(call.reg(v1))->word0 = call.reg(a0);
     call.leave64(v0, static_cast<uint64_t>(static_cast<int16_t>(std::bit_cast<uint16_t>(as<hierobject>(call.reg(s1))->matrixIndex))));
-    call.leave(v1, call.read<uint32_t>(call.reg(s3)));
+    // type: s3 animCharInstance 0x4
+    call.leave(v1, as<animCharInstance>(call.reg(s3) - 0x4)->channelValues);
     call.leave(v0, call.reg(v0) << 2);
     call.leave(a0, as<Vu1DmaPkt>(call.reg(s0))->cursor);
     // type: a0 QwData
@@ -1168,7 +1179,8 @@ mscal:
     call.leave(v1, 0x15000000);
     call.leave(v0, call.reg(v0) >> 3);
     call.leave64(v0, call.reg64(v0) | call.reg64(v1));
-    call.write<uint32_t>(call.reg(a0) + 0xc, call.reg(v0));
+    // type: a0 QwData
+    as<QwData>(call.reg(a0))->word3 = call.reg(v0);
 end:
     call.leave(a1, as<Vu1DmaPkt>(call.reg(s0))->cursor);
 endTag:

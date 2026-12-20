@@ -3,6 +3,7 @@
 #include "smalldata.h"
 using tmb::decomp::sdata;
 #include "tmb/decomp/routine.h"
+#include "records/GameConst.h"
 #include "frames/suburb.h"
 #include "records/TheGame.h"
 #include "records/hierhead.h"
@@ -16,6 +17,8 @@ using tmb::decomp::sdata;
 
 namespace sym = tmb::decomp::symbols;
 using tmb::decomp::Call;
+using tmb::decomp::element;
+using tmb::decomp::records::GameConst;
 using tmb::decomp::fieldAt;
 using namespace tmb::decomp::frames;
 using tmb::decomp::records::TheGame;
@@ -317,13 +320,13 @@ afterTimerGetFieldsLastFrame:
     f[24] = call.reg(at);
     call.leave(v0, call.reg(v1) - 0x53d0);
     call.leave64(t1, call.read<uint64_t>(call.reg(v1) - 0x53d0));
-    call.leave64(t2, call.read<uint64_t>(call.reg(v0) + 0x38));
-    call.leave64(v1, call.read<uint64_t>(call.reg(v0) + 8));
-    call.leave64(a0, call.read<uint64_t>(call.reg(v0) + 0x10));
-    call.leave64(a1, call.read<uint64_t>(call.reg(v0) + 0x18));
-    call.leave64(a2, call.read<uint64_t>(call.reg(v0) + 0x20));
-    call.leave64(a3, call.read<uint64_t>(call.reg(v0) + 0x28));
-    call.leave64(t0, call.read<uint64_t>(call.reg(v0) + 0x30));
+    call.leave64(t2, element<&GameConst::suburbBlastPoints>(call.reg(v0) + 0x38));
+    call.leave64(v1, element<&GameConst::suburbBlastPoints>(call.reg(v0) + 0x8));
+    call.leave64(a0, element<&GameConst::suburbBlastPoints>(call.reg(v0) + 0x10));
+    call.leave64(a1, element<&GameConst::suburbBlastPoints>(call.reg(v0) + 0x18));
+    call.leave64(a2, element<&GameConst::suburbBlastPoints>(call.reg(v0) + 0x20));
+    call.leave64(a3, element<&GameConst::suburbBlastPoints>(call.reg(v0) + 0x28));
+    call.leave64(t0, element<&GameConst::suburbBlastPoints>(call.reg(v0) + 0x30));
     as<SuburbUpdateFrame>(call.sp())->blastPoints0 = call.reg64(t1);
     as<SuburbUpdateFrame>(call.sp())->blastPoints8 = call.reg64(v1);
     as<SuburbUpdateFrame>(call.sp())->blastPoints10 = call.reg64(a0);

@@ -299,8 +299,9 @@ TMB_ROUTINE(0x1dbbf0, "mathfManhatDist2D__FP8_fvectorT0", leaf, f0)
     }
     else
     {
-        const float value = call.read<float>(call.arg(0) + 0x4u);
-        const float value2 = call.read<float>(call.arg(0));
+        // type: a0 FVector
+        const float value = as<FVector>(call.arg(0))->y;
+        const float value2 = as<FVector>(call.arg(0))->x;
         const float f3 = ps2::abs(value);
         const float f1 = ps2::abs(value2);
         const bool isSet = ps2::less(f1, f3);
@@ -1259,7 +1260,7 @@ TMB_ROUTINE(0x1dc0b8, "mathfOrthonormalizeOverTime__FPA3_fPi", calls, none)
         const uint32_t m = call.reg(a3);
         call.leave(v0, kTable);
         call.leave(v1, kTable + (step << 2));
-        call.leave(a0, call.read<uint32_t>(call.reg(v1)));
+        call.leave(a0, element<&GameConst::mathfOrthonormalizeJumps>(call.reg(v1)));
         uint32_t next = kCrossed;
         uint32_t routine = kCrossProduct;
         switch (step)

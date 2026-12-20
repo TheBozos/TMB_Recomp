@@ -9,6 +9,8 @@ using tmb::decomp::records::AttractPed;
 using tmb::decomp::as;
 using tmb::decomp::records::TheGame;
 #include "tmb/decomp/routine.h"
+#include "records/PedWorldManager.h"
+#include "records/CorpseStrategy_s_accessoryPool.h"
 #include "records/CorpseStrategy_s_corpsePool.h"
 #include "records/BurnMan.h"
 #include "records/GameData.h"
@@ -18,6 +20,8 @@ using tmb::decomp::records::TheGame;
 
 namespace sym = tmb::decomp::symbols;
 using tmb::decomp::Call;
+using tmb::decomp::records::PedWorldManager;
+using tmb::decomp::records::CorpseStrategy_s_accessoryPool;
 using tmb::decomp::element;
 using tmb::decomp::fieldAt;
 using tmb::decomp::records::CorpseStrategy_s_corpsePool;
@@ -381,8 +385,9 @@ afterCorpseBody:
     call.leave64(v0, 0 | 0x925dull);
     call.leave(v1, 0x1d);
     call.leave(v0, call.reg(s3) + call.reg(v0));
+    // type: v0 CorpseStrategy_s_corpsePool 0x925d
 nextCorpseSlot:
-    call.write<uint8_t>(call.reg(v0), call.reg(v1));
+    element<&CorpseStrategy_s_corpsePool::slotList>(call.reg(v0)) = call.reg(v1);
     call.leave(v0, call.reg(v0) - 0x1);
     call.leave(v1, call.reg(v1) - 0x1);
     if (static_cast<int64_t>(call.reg64(v1)) >= 0)
@@ -413,9 +418,10 @@ afterAccessoryBody:
         goto nextAccessory;
     }
     call.leave(v1, call.reg(s3) + 0x1d);
+    // type: v1 CorpseStrategy_s_accessoryPool 0x1e1d
     call.leave(v0, 0x1d);
 nextAccessorySlot:
-    call.write<uint8_t>(call.reg(v1), call.reg(v0));
+    element<&CorpseStrategy_s_accessoryPool::slotList>(call.reg(v1)) = call.reg(v0);
     call.leave(v1, call.reg(v1) - 0x1);
     call.leave(v0, call.reg(v0) - 0x1);
     if (static_cast<int64_t>(call.reg64(v0)) >= 0)
@@ -548,9 +554,10 @@ nextPed:
         goto nextPed;
     }
     call.leave(v1, call.reg(a3) + 0x5f);
+    // type: v1 PedWorldManager 0xb72f
     call.leave(v0, 0x5f);
 nextPedSlot:
-    call.write<uint8_t>(call.reg(v1), call.reg(v0));
+    element<&PedWorldManager::freeAttractPeds>(call.reg(v1)) = call.reg(v0);
     call.leave(v1, call.reg(v1) - 0x1);
     call.leave(v0, call.reg(v0) - 0x1);
     if (static_cast<int64_t>(call.reg64(v0)) >= 0)

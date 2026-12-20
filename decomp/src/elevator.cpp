@@ -209,6 +209,7 @@ TMB_ROUTINE(0x1291d8, "ElevatorTriggerHit__8ElevatorP9_tdResultP7Vehicle", calls
         call.leave(a3, game);
         call.leave(v1, fieldAt<&TheGame::level>(game + 0x1b3db0));
         call.move(s1, a0);
+        // type: s1 Elevator
         const uint32_t mode = call.reg(v1);
         const uint32_t id = as<TdResult>(call.arg(1))->id;
         call.leave(v0, id);
@@ -817,7 +818,7 @@ afterAnimationGetCurrentPercent:
     if (call.callGuest(8, kFptodp, kAfterFptodp)) return;
 afterFptodp:
     call.leave(at, 0x4e0000);
-    call.leave64(a1, call.read<uint64_t>(call.reg(at) + 0x50b0));
+    call.leave64(a1, fieldAt<&GameConst::dblElevatorLiftDone>(call.reg(at) + 0x50b0));
     call.move(a0, v0);
     if (call.callGuest(8, kDpcmp, kAfterDpcmp)) return;
 afterDpcmp:

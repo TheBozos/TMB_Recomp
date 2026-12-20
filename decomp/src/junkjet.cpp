@@ -12,6 +12,7 @@ using tmb::decomp::records::TheGame;
 #include "smalldata.h"
 using tmb::decomp::sdata;
 #include "tmb/decomp/routine.h"
+#include "records/GameConst.h"
 #include "frames/junkjet.h"
 #include "records/JunkJet.h"
 #include "records/Vehicle.h"
@@ -20,6 +21,7 @@ using tmb::decomp::sdata;
 
 namespace sym = tmb::decomp::symbols;
 using tmb::decomp::Call;
+using tmb::decomp::records::GameConst;
 using tmb::decomp::element;
 using tmb::decomp::fieldAt;
 using namespace tmb::decomp::frames;
@@ -1241,10 +1243,10 @@ TMB_ROUTINE(0x143c38, "BlowCarsInJetCrash__Fv", calls, none)
     call.leave(s5, call.sp() + offsetof(BlowCarsInJetCrashFrame, hitInfo));
     call.move(a0, s5);
     call.leave(s4, 3);
-    call.leave64(a3, call.read<uint64_t>(call.reg(v0) + 0x6f90));
-    call.leave64(t0, call.read<uint64_t>(call.reg(v1) + 8));
-    call.leave64(v1, call.read<uint64_t>(call.reg(a1) + 0x6fa0));
-    call.leave64(v0, call.read<uint64_t>(call.reg(a2) + 8));
+    call.leave64(a3, element<&GameConst::jetCrashBlastPoints>(call.reg(v0) + 0x6f90));
+    call.leave64(t0, element<&GameConst::jetCrashBlastPoints>(call.reg(v1) + 0x8));
+    call.leave64(v1, element<&GameConst::jetCrashBlastPoints>(call.reg(a1) + 0x6fa0));
+    call.leave64(v0, element<&GameConst::jetCrashBlastPoints>(call.reg(a2) + 0x8));
     call.leave(a1, 0);
     call.leave(a2, 0x10);
     as<BlowCarsInJetCrashFrame>(call.sp())->crashPoint0XY = call.reg64(a3);

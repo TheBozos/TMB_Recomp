@@ -1763,6 +1763,8 @@ TMB_ROUTINE(0x19ee30, "handleInput__9UiMemCard", calls, none)
         for (;;)
         {
             const uint32_t self = call.reg(s0);
+            // type: a2 UiMemCard 0x58
+            // type: a3 UiMemCard 0x80
             call.leave(v1, std::bit_cast<int32_t>(as<UiMemCard>(self)->selection));
             call.move(a0, s0);
             if (static_cast<int32_t>(call.reg(v1)) <= 0)
@@ -4191,6 +4193,7 @@ checkChosen:
     call.leave(v1, sdata->game);
     as<UiMemCard>(call.reg(s0))->gameLoaded = call.reg(t3);
     call.leave(a1, call.reg(v1) + call.reg(t2));
+    // type: a1 TheGame 0x1b28f4
 spByte:
     call.leave(v0, as<UiMemCard>(call.reg(s0))->selectionValue);
     call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(v0), call.reg(t5)));
@@ -4199,7 +4202,7 @@ spByte:
     call.leave(t4, call.reg(t4) + 1);
     call.leave(v1, element<&GameBss::spSaveArr_1019>(call.reg(v0)));
     call.leave(a0, static_cast<int64_t>(call.reg64(t4)) < 9);
-    call.write<uint32_t>(call.reg(a1), call.reg(v1));
+    as<SavedPlayerCodes>(call.reg(a1) - 0x8)->ammo[0] = call.reg(v1);
     call.leave(a1, call.reg(a1) + 4);
     if (call.reg64(a0) != 0)
     {
@@ -4652,6 +4655,7 @@ rows:
     call.leave(at, 0x3f800000); // 1.0f
     f[20] = call.reg(at);
     call.leave(s7, call.reg(v0) + 0x64a0);
+    // type: s7 GameData 0x2117a0
     call.leave(s0, 0);
     call.leave(s3, call.sp() + offsetof(UiMemCardPrintSavedGameListFrame, levelName));
     call.leave(fp, 0x24);
@@ -4765,7 +4769,7 @@ spNumbered:
     call.leave64(v0, call.reg64(v0) & 0x7ffull);
     call.leave(v0, call.reg(v0) << 2);
     call.leave(v0, call.reg(v0) + call.reg(s7));
-    call.leave(a3, call.read<uint32_t>(call.reg(v0)));
+    call.leave(a3, element<&GameData::carNames>(call.reg(v0)));
     if (call.callGuest(8, kSprintf, kSpFormatted)) return;
 spFormatted:
     call.leave(v0, call.reg(s0) + 1);
@@ -4802,8 +4806,8 @@ coopNumbered:
     call.leave(v0, call.reg(v0) << 2);
     call.leave(t2, call.reg(t2) + call.reg(s7));
     call.leave(v0, call.reg(v0) + call.reg(s7));
-    call.leave(t0, call.read<uint32_t>(call.reg(t2)));
-    call.leave(a3, call.read<uint32_t>(call.reg(v0)));
+    call.leave(t0, element<&GameData::carNames>(call.reg(t2)));
+    call.leave(a3, element<&GameData::carNames>(call.reg(v0)));
     if (call.callGuest(8, kSprintf, kCoopFormatted)) return;
 coopFormatted:
     call.leave(v0, call.reg(s0) + 1);
@@ -5526,9 +5530,10 @@ portTexts:
     call.leave(v1, call.reg(s7) - 0x1b20);
     // portExists_999;
 portText:
+    // type: v1 GameBss 0x24e0
     call.leave(a2, call.reg(a3) << 2);
     call.leave(v1, call.reg(a2) + call.reg(v1));
-    call.leave(v0, call.read<uint32_t>(call.reg(v1)));
+    call.leave(v0, element<&GameBss::portExists_999>(call.reg(v1)));
     call.leave(v0, call.reg(v0) - 0x3);
     call.leave(v0, call.reg64(v0) < 0x2ull);
     {
@@ -6602,6 +6607,7 @@ checked:
     call.leave64(v1, call.reg64(v1) | 0xa2c8ull);
     as<UiMemCardSaveGlobalDataFrame>(call.sp())->globalWord8 = call.reg64(v0);
     call.leave(t3, call.reg(t6) + call.reg(v1));
+    // type: t3 ShellInfo 0x1a2c8
     call.leave64(v0, call.reg64(v0) & call.reg64(t1));
     call.leave(a2, 0xfffc0000);
     call.leave64(a2, call.reg64(a2) | 0x3ull);
@@ -6636,7 +6642,7 @@ checked:
     call.leave64(a3, call.reg64(a3) | call.reg64(a1));
     as<UiMemCardSaveGlobalDataFrame>(call.sp())->globalWord0 = call.reg64(a3);
 findButton40:
-    call.leave(v0, call.read<uint32_t>(call.reg(t3)));
+    call.leave(v0, element<&ShellInfo::carSelectId>(call.reg(t3)));
     call.leave(t3, call.reg(t3) + 4);
     call.leave64(v0, call.reg64(v0) ^ 0x40ull);
     if (call.reg64(v0) == 0)
@@ -6657,12 +6663,14 @@ findButton40:
     call.leave64(a1, call.reg64(a1) << 16);
     call.leave64(a1, call.reg64(a1) | 0xffffull);
     call.leave(v0, call.reg(t6) + call.reg(v0));
+    // type: v0 ShellInfo 0x1a18c
     call.leave64(a1, call.reg64(t4) & call.reg64(a1));
     call.leave(v0, call.reg(v0) + call.reg(a0));
     call.leave(v1, 0x10000);
-    call.leave(a0, call.read<uint32_t>(call.reg(v0)));
+    call.leave(a0, element<&ShellInfo::carLocked>(call.reg(v0)));
     call.leave64(v1, call.reg64(v1) | 0xa2c8ull);
     call.leave(a3, call.reg(t5) + call.reg(v1));
+    // type: a3 ShellInfo 0x1a2c8
     call.leave(t0, 0);
     call.leave(a0, call.reg64(a0) < 0x1ull);
     call.leave(v1, 0);
@@ -6671,7 +6679,7 @@ findButton40:
     as<UiMemCardSaveGlobalDataFrame>(call.sp())->globalWord40 = call.reg64(a1);
     call.move(t4, a1);
 findButton160:
-    call.leave(v0, call.read<uint32_t>(call.reg(a3)));
+    call.leave(v0, element<&ShellInfo::carSelectId>(call.reg(a3)));
     call.leave(a3, call.reg(a3) + 4);
     call.leave64(v0, call.reg64(v0) ^ 0x160ull);
     if (call.reg64(v0) == 0)
@@ -6692,12 +6700,14 @@ findButton160:
     call.leave64(a1, call.reg64(a1) << 16);
     call.leave64(a1, call.reg64(a1) | 0xffffull);
     call.leave(v0, call.reg(t5) + call.reg(v0));
+    // type: v0 ShellInfo 0x1a18c
     call.leave64(a1, call.reg64(t4) & call.reg64(a1));
     call.leave(v0, call.reg(v0) + call.reg(a0));
     call.leave(v1, 0x10000);
-    call.leave(a0, call.read<uint32_t>(call.reg(v0)));
+    call.leave(a0, element<&ShellInfo::carLocked>(call.reg(v0)));
     call.leave64(v1, call.reg64(v1) | 0xa2c8ull);
     call.leave(a3, call.reg(t5) + call.reg(v1));
+    // type: a3 ShellInfo 0x1a2c8
     call.leave(t0, 0);
     call.leave(a0, call.reg64(a0) < 0x1ull);
     call.leave(v1, 0);
@@ -6706,7 +6716,7 @@ findButton160:
     as<UiMemCardSaveGlobalDataFrame>(call.sp())->globalWord40 = call.reg64(a1);
     call.move(t4, a1);
 findButton180:
-    call.leave(v0, call.read<uint32_t>(call.reg(a3)));
+    call.leave(v0, element<&ShellInfo::carSelectId>(call.reg(a3)));
     call.leave(a3, call.reg(a3) + 4);
     call.leave64(v0, call.reg64(v0) ^ 0x180ull);
     if (call.reg64(v0) == 0)
@@ -6727,12 +6737,14 @@ findButton180:
     call.leave64(a1, call.reg64(a1) << 16);
     call.leave64(a1, call.reg64(a1) | 0xffffull);
     call.leave(v0, call.reg(t5) + call.reg(v0));
+    // type: v0 ShellInfo 0x1a18c
     call.leave64(a1, call.reg64(t4) & call.reg64(a1));
     call.leave(v0, call.reg(v0) + call.reg(a0));
     call.leave(v1, 0x10000);
-    call.leave(a0, call.read<uint32_t>(call.reg(v0)));
+    call.leave(a0, element<&ShellInfo::carLocked>(call.reg(v0)));
     call.leave64(v1, call.reg64(v1) | 0xa2c8ull);
     call.leave(a3, call.reg(t5) + call.reg(v1));
+    // type: a3 ShellInfo 0x1a2c8
     call.leave(t0, 0);
     call.leave(a0, call.reg64(a0) < 0x1ull);
     call.leave(v1, 0);
@@ -6741,7 +6753,7 @@ findButton180:
     as<UiMemCardSaveGlobalDataFrame>(call.sp())->globalWord40 = call.reg64(a1);
     call.move(t4, a1);
 findButton1c0:
-    call.leave(v0, call.read<uint32_t>(call.reg(a3)));
+    call.leave(v0, element<&ShellInfo::carSelectId>(call.reg(a3)));
     call.leave(a3, call.reg(a3) + 4);
     call.leave64(v0, call.reg64(v0) ^ 0x1c0ull);
     if (call.reg64(v0) == 0)
@@ -6762,12 +6774,14 @@ findButton1c0:
     call.leave64(a1, call.reg64(a1) << 16);
     call.leave64(a1, call.reg64(a1) | 0xffffull);
     call.leave(v0, call.reg(t5) + call.reg(v0));
+    // type: v0 ShellInfo 0x1a18c
     call.leave64(a1, call.reg64(t4) & call.reg64(a1));
     call.leave(v0, call.reg(v0) + call.reg(a0));
     call.leave(v1, 0x10000);
-    call.leave(a0, call.read<uint32_t>(call.reg(v0)));
+    call.leave(a0, element<&ShellInfo::carLocked>(call.reg(v0)));
     call.leave64(v1, call.reg64(v1) | 0xa2c8ull);
     call.leave(t0, call.reg(t5) + call.reg(v1));
+    // type: t0 ShellInfo 0x1a2c8
     call.leave(a3, 0);
     call.leave(a0, call.reg64(a0) < 0x1ull);
     call.leave(v1, 0);
@@ -6776,7 +6790,7 @@ findButton1c0:
     as<UiMemCardSaveGlobalDataFrame>(call.sp())->globalWord40 = call.reg64(a1);
     call.move(t4, a1);
 findButton1e0:
-    call.leave(v0, call.read<uint32_t>(call.reg(t0)));
+    call.leave(v0, element<&ShellInfo::carSelectId>(call.reg(t0)));
     call.leave(t0, call.reg(t0) + 4);
     call.leave64(v0, call.reg64(v0) ^ 0x1e0ull);
     if (call.reg64(v0) == 0)
@@ -6797,10 +6811,11 @@ findButton1e0:
     call.leave64(a1, call.reg64(a1) << 16);
     call.leave64(a1, call.reg64(a1) | 0xffffull);
     call.leave(v0, call.reg(t5) + call.reg(v0));
+    // type: v0 ShellInfo 0x1a18c
     call.leave64(a1, call.reg64(t4) & call.reg64(a1));
     call.leave(v0, call.reg(v0) + call.reg(v1));
     call.leave(a0, 0x10000);
-    call.leave(v1, call.read<uint32_t>(call.reg(v0)));
+    call.leave(v1, element<&ShellInfo::carLocked>(call.reg(v0)));
     call.leave64(a0, call.reg64(a0) | 0xa290ull);
     call.move(t3, t7);
     call.move(t1, a2);
@@ -6840,6 +6855,7 @@ copyBytes:
     call.leave64(v1, call.reg64(v1) | 0xa178ull);
     as<UiMemCardSaveGlobalDataFrame>(call.sp())->globalWord8 = call.reg64(v0);
     call.leave(a1, call.reg(t6) + call.reg(v1));
+    // type: a1 ShellInfo 0x1a178
     call.leave(t0, 0);
     call.leave(a2, 0xffffffff);
     call.leave64(a2, call.reg64(a2) << 16);
@@ -6847,7 +6863,7 @@ copyBytes:
     call.leave64(a2, call.reg64(a2) << 16);
     call.leave64(a2, call.reg64(a2) | 0xffffull);
 packBits27:
-    call.leave(v0, call.read<uint32_t>(call.reg(a1)));
+    call.leave(v0, element<&ShellInfo::vibration>(call.reg(a1)));
     call.leave64(a0, as<UiMemCardSaveGlobalDataFrame>(call.sp())->globalWord8);
     call.leave(a1, call.reg(a1) + 4);
     call.leave64(v0, call.reg64(v0) & 0x1ull);
@@ -6878,6 +6894,7 @@ packBits27:
     call.leave64(v1, call.reg64(v1) | 0xa1ccull);
     as<UiMemCardSaveGlobalDataFrame>(call.sp())->globalWord40 = call.reg64(v0);
     call.leave(a1, call.reg(t6) + call.reg(v1));
+    // type: a1 ShellInfo 0x1a1cc
     call.leave(t0, 0);
     call.leave64(a2, call.reg64(a2) | 0xffffull);
     call.leave(t1, 0x7f0000);
@@ -6890,7 +6907,7 @@ packBits27:
     call.leave64(a3, call.reg64(a3) | 0xffffull);
 packBits37:
     call.leave64(a0, as<UiMemCardSaveGlobalDataFrame>(call.sp())->globalWord40);
-    call.leave(v1, call.read<uint32_t>(call.reg(a1)));
+    call.leave(v1, element<&ShellInfo::levelLocked>(call.reg(a1)));
     call.leave64(v0, call.reg64(a0) >> 37);
     call.leave(a1, call.reg(a1) + 4);
     call.leave64(v1, call.reg64(v1) & 0x1ull);
@@ -7385,6 +7402,7 @@ settingsCommon:
     call.leave64(v0, call.reg64(v0) | 0xa178ull);
     f[0] = as<UiMemCardLoadGlobalDataFrame>(call.sp())->globalFloat10;
     call.leave(a1, call.reg(t0) + call.reg(v0));
+    // type: a1 ShellInfo 0x1a178
     call.leave64(v1, call.reg64(v1) >> 14);
     call.leave64(v1, call.reg64(v1) & 0xfffull);
     call.leave64(v1, call.reg64(v1) << 32);
@@ -7407,7 +7425,7 @@ unpackBits27:
     call.leave64(v0, call.reg64(v0) << 32);
     call.leave64(v0, static_cast<uint64_t>(static_cast<int64_t>(call.reg64(v0)) >> 32));
     call.leave(v1, static_cast<int64_t>(call.reg64(s0)) < 4);
-    call.write<uint32_t>(call.reg(a1), call.reg(v0));
+    element<&ShellInfo::vibration>(call.reg(a1)) = call.reg(v0);
     call.leave(a1, call.reg(a1) + 4);
     if (call.reg64(v1) != 0)
     {
@@ -7424,6 +7442,7 @@ dataBit1:
     call.leave64(v0, call.reg64(v0) | 0xa290ull);
     call.leave(s0, 0);
     call.leave(a3, call.reg(t0) + call.reg(v0));
+    // type: a3 ShellInfo 0x1a290
     call.leave(t3, call.sp() + offsetof(UiMemCardLoadGlobalDataFrame, storyMovie1Mask));
     call.leave(t2, call.sp() + offsetof(UiMemCardLoadGlobalDataFrame, storyMovie2Mask));
     call.leave(t1, call.sp() + offsetof(UiMemCardLoadGlobalDataFrame, storyMovie3Mask));
@@ -7438,7 +7457,7 @@ copyBytes:
     call.leave(v0, call.read<uint8_t>(call.reg(a0)));
     call.write<uint32_t>(call.reg(a3) - 0x38, call.reg(v0));
     call.leave(v1, call.read<uint8_t>(call.reg(a1)));
-    call.write<uint32_t>(call.reg(a3), call.reg(v1));
+    element<&ShellInfo::storyMovie3State>(call.reg(a3)) = call.reg(v1);
     call.leave(a3, call.reg(a3) + 4);
     if (call.reg64(a2) != 0)
     {
@@ -7459,19 +7478,20 @@ copyBytes:
     call.leave64(v0, call.reg64(v0) | 0xa220ull);
     call.leave(a1, 1);
     call.leave(v1, call.reg(t0) + call.reg(v0));
+    // type: v1 ShellInfo 0x1a220
     call.leave(a0, 0xf);
 clearButton40:
-    call.leave(v0, call.read<uint32_t>(call.reg(v1) + 0xa8));
+    call.leave(v0, element<&ShellInfo::carSelectId>(call.reg(v1) + 0xa8));
     if (call.reg64(v0) != call.reg64(a2))
     {
         call.leave(a0, call.reg(a0) - 0x1);
         goto step40;
     }
-    call.leave(v0, call.read<uint32_t>(call.reg(v1)));
+    call.leave(v0, element<&ShellInfo::storyMovie1State>(call.reg(v1)));
     call.write<uint32_t>(call.reg(v1) - 0x94, 0);
     if (call.reg64(v0) != call.reg64(a1))
         goto next40;
-    call.write<uint32_t>(call.reg(v1), 0);
+    element<&ShellInfo::storyMovie1State>(call.reg(v1)) = 0;
 next40:
     call.leave(a0, call.reg(a0) - 0x1);
 step40:
@@ -7496,19 +7516,20 @@ button160:
     call.leave64(v0, call.reg64(v0) | 0xa220ull);
     call.leave(a1, 1);
     call.leave(v1, call.reg(t0) + call.reg(v0));
+    // type: v1 ShellInfo 0x1a220
     call.leave(a0, 0xf);
 clearButton160:
-    call.leave(v0, call.read<uint32_t>(call.reg(v1) + 0xa8));
+    call.leave(v0, element<&ShellInfo::carSelectId>(call.reg(v1) + 0xa8));
     if (call.reg64(v0) != call.reg64(a2))
     {
         call.leave(a0, call.reg(a0) - 0x1);
         goto step160;
     }
-    call.leave(v0, call.read<uint32_t>(call.reg(v1)));
+    call.leave(v0, element<&ShellInfo::storyMovie1State>(call.reg(v1)));
     call.write<uint32_t>(call.reg(v1) - 0x94, 0);
     if (call.reg64(v0) != call.reg64(a1))
         goto next160;
-    call.write<uint32_t>(call.reg(v1), 0);
+    element<&ShellInfo::storyMovie1State>(call.reg(v1)) = 0;
 next160:
     call.leave(a0, call.reg(a0) - 0x1);
 step160:
@@ -7533,19 +7554,20 @@ button180:
     call.leave64(v0, call.reg64(v0) | 0xa220ull);
     call.leave(a1, 1);
     call.leave(v1, call.reg(t0) + call.reg(v0));
+    // type: v1 ShellInfo 0x1a220
     call.leave(a0, 0xf);
 clearButton180:
-    call.leave(v0, call.read<uint32_t>(call.reg(v1) + 0xa8));
+    call.leave(v0, element<&ShellInfo::carSelectId>(call.reg(v1) + 0xa8));
     if (call.reg64(v0) != call.reg64(a2))
     {
         call.leave(a0, call.reg(a0) - 0x1);
         goto step180;
     }
-    call.leave(v0, call.read<uint32_t>(call.reg(v1)));
+    call.leave(v0, element<&ShellInfo::storyMovie1State>(call.reg(v1)));
     call.write<uint32_t>(call.reg(v1) - 0x94, 0);
     if (call.reg64(v0) != call.reg64(a1))
         goto next180;
-    call.write<uint32_t>(call.reg(v1), 0);
+    element<&ShellInfo::storyMovie1State>(call.reg(v1)) = 0;
 next180:
     call.leave(a0, call.reg(a0) - 0x1);
 step180:
@@ -7570,19 +7592,20 @@ button1c0:
     call.leave64(v0, call.reg64(v0) | 0xa220ull);
     call.leave(a1, 1);
     call.leave(v1, call.reg(t0) + call.reg(v0));
+    // type: v1 ShellInfo 0x1a220
     call.leave(a0, 0xf);
 clearButton1c0:
-    call.leave(v0, call.read<uint32_t>(call.reg(v1) + 0xa8));
+    call.leave(v0, element<&ShellInfo::carSelectId>(call.reg(v1) + 0xa8));
     if (call.reg64(v0) != call.reg64(a2))
     {
         call.leave(a0, call.reg(a0) - 0x1);
         goto step1c0;
     }
-    call.leave(v0, call.read<uint32_t>(call.reg(v1)));
+    call.leave(v0, element<&ShellInfo::storyMovie1State>(call.reg(v1)));
     call.write<uint32_t>(call.reg(v1) - 0x94, 0);
     if (call.reg64(v0) != call.reg64(a1))
         goto next1c0;
-    call.write<uint32_t>(call.reg(v1), 0);
+    element<&ShellInfo::storyMovie1State>(call.reg(v1)) = 0;
 next1c0:
     call.leave(a0, call.reg(a0) - 0x1);
 step1c0:
@@ -7607,19 +7630,20 @@ button1e0:
     call.leave64(v0, call.reg64(v0) | 0xa220ull);
     call.leave(a1, 1);
     call.leave(v1, call.reg(t0) + call.reg(v0));
+    // type: v1 ShellInfo 0x1a220
     call.leave(a0, 0xf);
 clearButton1e0:
-    call.leave(v0, call.read<uint32_t>(call.reg(v1) + 0xa8));
+    call.leave(v0, element<&ShellInfo::carSelectId>(call.reg(v1) + 0xa8));
     if (call.reg64(v0) != call.reg64(a2))
     {
         call.leave(a0, call.reg(a0) - 0x1);
         goto step1e0;
     }
-    call.leave(v0, call.read<uint32_t>(call.reg(v1)));
+    call.leave(v0, element<&ShellInfo::storyMovie1State>(call.reg(v1)));
     call.write<uint32_t>(call.reg(v1) - 0x94, 0);
     if (call.reg64(v0) != call.reg64(a1))
         goto next1e0;
-    call.write<uint32_t>(call.reg(v1), 0);
+    element<&ShellInfo::storyMovie1State>(call.reg(v1)) = 0;
 next1e0:
     call.leave(a0, call.reg(a0) - 0x1);
 step1e0:
@@ -7871,6 +7895,7 @@ checked:
     call.move(t4, t6);
     call.leave64(t1, as<UiMemCardSaveGameDataFrame>(call.sp())->globalWord0);
     call.leave(a1, call.reg(t6) + call.reg(v0));
+    // type: a1 ShellInfo 0x1a2c8
     call.leave(a0, 0);
     call.leave(v1, 0);
     call.leave(t2, call.sp() + offsetof(UiMemCardSaveGameDataFrame, storyMovie1Mask));
@@ -7878,7 +7903,7 @@ checked:
     call.leave(s0, call.sp() + offsetof(UiMemCardSaveGameDataFrame, storyMovie3Mask));
     call.leave(s1, call.sp() + offsetof(UiMemCardSaveGameDataFrame, globalWord0));
 findButton40:
-    call.leave(v0, call.read<uint32_t>(call.reg(a1)));
+    call.leave(v0, element<&ShellInfo::carSelectId>(call.reg(a1)));
     call.leave(a1, call.reg(a1) + 4);
     call.leave64(v0, call.reg64(v0) ^ 0x40ull);
     if (call.reg64(v0) == 0)
@@ -7899,12 +7924,14 @@ findButton40:
     call.leave64(a1, call.reg64(a1) << 16);
     call.leave64(a1, call.reg64(a1) | 0xffffull);
     call.leave(v0, call.reg(t4) + call.reg(v0));
+    // type: v0 ShellInfo 0x1a18c
     call.leave64(a1, call.reg64(t0) & call.reg64(a1));
     call.leave(v0, call.reg(v0) + call.reg(a0));
     call.leave(v1, 0x10000);
-    call.leave(a0, call.read<uint32_t>(call.reg(v0)));
+    call.leave(a0, element<&ShellInfo::carLocked>(call.reg(v0)));
     call.leave64(v1, call.reg64(v1) | 0xa2c8ull);
     call.leave(a2, call.reg(t6) + call.reg(v1));
+    // type: a2 ShellInfo 0x1a2c8
     call.leave(a3, 0);
     call.leave(a0, call.reg64(a0) < 0x1ull);
     call.leave(v1, 0);
@@ -7913,7 +7940,7 @@ findButton40:
     as<UiMemCardSaveGameDataFrame>(call.sp())->globalWord40 = call.reg64(a1);
     call.move(t0, a1);
 findButton160:
-    call.leave(v0, call.read<uint32_t>(call.reg(a2)));
+    call.leave(v0, element<&ShellInfo::carSelectId>(call.reg(a2)));
     call.leave(a2, call.reg(a2) + 4);
     call.leave64(v0, call.reg64(v0) ^ 0x160ull);
     if (call.reg64(v0) == 0)
@@ -7934,12 +7961,14 @@ findButton160:
     call.leave64(a1, call.reg64(a1) << 16);
     call.leave64(a1, call.reg64(a1) | 0xffffull);
     call.leave(v0, call.reg(t6) + call.reg(v0));
+    // type: v0 ShellInfo 0x1a18c
     call.leave64(a1, call.reg64(t0) & call.reg64(a1));
     call.leave(v0, call.reg(v0) + call.reg(a0));
     call.leave(v1, 0x10000);
-    call.leave(a0, call.read<uint32_t>(call.reg(v0)));
+    call.leave(a0, element<&ShellInfo::carLocked>(call.reg(v0)));
     call.leave64(v1, call.reg64(v1) | 0xa2c8ull);
     call.leave(a2, call.reg(t6) + call.reg(v1));
+    // type: a2 ShellInfo 0x1a2c8
     call.leave(a3, 0);
     call.leave(a0, call.reg64(a0) < 0x1ull);
     call.leave(v1, 0);
@@ -7948,7 +7977,7 @@ findButton160:
     as<UiMemCardSaveGameDataFrame>(call.sp())->globalWord40 = call.reg64(a1);
     call.move(t0, a1);
 findButton180:
-    call.leave(v0, call.read<uint32_t>(call.reg(a2)));
+    call.leave(v0, element<&ShellInfo::carSelectId>(call.reg(a2)));
     call.leave(a2, call.reg(a2) + 4);
     call.leave64(v0, call.reg64(v0) ^ 0x180ull);
     if (call.reg64(v0) == 0)
@@ -7969,12 +7998,14 @@ findButton180:
     call.leave64(a1, call.reg64(a1) << 16);
     call.leave64(a1, call.reg64(a1) | 0xffffull);
     call.leave(v0, call.reg(t6) + call.reg(v0));
+    // type: v0 ShellInfo 0x1a18c
     call.leave64(a1, call.reg64(t0) & call.reg64(a1));
     call.leave(v0, call.reg(v0) + call.reg(a0));
     call.leave(v1, 0x10000);
-    call.leave(a0, call.read<uint32_t>(call.reg(v0)));
+    call.leave(a0, element<&ShellInfo::carLocked>(call.reg(v0)));
     call.leave64(v1, call.reg64(v1) | 0xa2c8ull);
     call.leave(a2, call.reg(t6) + call.reg(v1));
+    // type: a2 ShellInfo 0x1a2c8
     call.leave(a3, 0);
     call.leave(a0, call.reg64(a0) < 0x1ull);
     call.leave(v1, 0);
@@ -7983,7 +8014,7 @@ findButton180:
     as<UiMemCardSaveGameDataFrame>(call.sp())->globalWord40 = call.reg64(a1);
     call.move(t0, a1);
 findButton1c0:
-    call.leave(v0, call.read<uint32_t>(call.reg(a2)));
+    call.leave(v0, element<&ShellInfo::carSelectId>(call.reg(a2)));
     call.leave(a2, call.reg(a2) + 4);
     call.leave64(v0, call.reg64(v0) ^ 0x1c0ull);
     if (call.reg64(v0) == 0)
@@ -8004,12 +8035,14 @@ findButton1c0:
     call.leave64(a1, call.reg64(a1) << 16);
     call.leave64(a1, call.reg64(a1) | 0xffffull);
     call.leave(v0, call.reg(t6) + call.reg(v0));
+    // type: v0 ShellInfo 0x1a18c
     call.leave64(a1, call.reg64(t0) & call.reg64(a1));
     call.leave(v0, call.reg(v0) + call.reg(a0));
     call.leave(v1, 0x10000);
-    call.leave(a0, call.read<uint32_t>(call.reg(v0)));
+    call.leave(a0, element<&ShellInfo::carLocked>(call.reg(v0)));
     call.leave64(v1, call.reg64(v1) | 0xa2c8ull);
     call.leave(a3, call.reg(t6) + call.reg(v1));
+    // type: a3 ShellInfo 0x1a2c8
     call.leave(a2, 0);
     call.leave(a0, call.reg64(a0) < 0x1ull);
     call.leave(v1, 0);
@@ -8018,7 +8051,7 @@ findButton1c0:
     as<UiMemCardSaveGameDataFrame>(call.sp())->globalWord40 = call.reg64(a1);
     call.move(t0, a1);
 findButton1e0:
-    call.leave(v0, call.read<uint32_t>(call.reg(a3)));
+    call.leave(v0, element<&ShellInfo::carSelectId>(call.reg(a3)));
     call.leave(a3, call.reg(a3) + 4);
     call.leave64(v0, call.reg64(v0) ^ 0x1e0ull);
     if (call.reg64(v0) == 0)
@@ -8039,11 +8072,12 @@ findButton1e0:
     call.leave64(a0, call.reg64(a0) << 16);
     call.leave64(a0, call.reg64(a0) | 0xffffull);
     call.leave(v0, call.reg(t6) + call.reg(a1));
+    // type: v0 ShellInfo 0x18000
     call.leave64(a0, call.reg64(t0) & call.reg64(a0));
     call.leave(v0, call.reg(v0) + call.reg(v1));
     call.leave(a1, call.reg(t4) + call.reg(a1));
     // type: a1 ShellInfo 0x18000
-    call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x218c));
+    call.leave(v1, element<&ShellInfo::carLocked>(call.reg(v0) + 0x218c));
     call.leave(a2, 0xfffc0000);
     call.leave64(a2, call.reg64(a2) | 0x3ull);
     call.leave(v0, 0x10000);
@@ -8097,6 +8131,7 @@ copyBytes:
     call.leave64(v1, call.reg64(v1) | 0xa1ccull);
     as<UiMemCardSaveGameDataFrame>(call.sp())->globalWord40 = call.reg64(v0);
     call.leave(a1, call.reg(t4) + call.reg(v1));
+    // type: a1 ShellInfo 0x1a1cc
     call.leave(t0, 0);
     call.leave64(a2, call.reg64(a2) | 0xffffull);
     call.leave(t1, 0x7f0000);
@@ -8109,7 +8144,7 @@ copyBytes:
     call.leave64(a3, call.reg64(a3) | 0xffffull);
 packBits37:
     call.leave64(a0, as<UiMemCardSaveGameDataFrame>(call.sp())->globalWord40);
-    call.leave(v1, call.read<uint32_t>(call.reg(a1)));
+    call.leave(v1, element<&ShellInfo::levelLocked>(call.reg(a1)));
     call.leave64(v0, call.reg64(a0) >> 37);
     call.leave(a1, call.reg(a1) + 4);
     call.leave(v1, call.reg(v1) << (call.reg(t0) & 31u));

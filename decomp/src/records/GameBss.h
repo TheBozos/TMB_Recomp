@@ -62,7 +62,7 @@ namespace tmb::decomp::records
         uint32_t tweakMinRegenCount[18];         // +0x20a0
         uint32_t tweakMaxRegenCount[18];         // +0x20e8
         uint8_t s_prisonCarUnlock[48];           // +0x2130
-        uint8_t handle[32];                      // +0x2160
+        uint32_t handle[8];                      // +0x2160
         uint8_t packetBuf_912[80];               // +0x2180
         NormalMineHandle normalMineHandle[4];    // +0x21d0
         uint8_t rooftopWreckingBallHandle[16];   // +0x21e0
@@ -107,7 +107,7 @@ namespace tmb::decomp::records
         uint8_t shortFileName_126[16];           // +0x83e8
         uint32_t s_fogVolMinRange[4];            // +0x83f8
         uint32_t s_fogVolMaxRange[4];            // +0x8408
-        uint8_t s_fogVolFarClip[16];             // +0x8418
+        uint32_t s_fogVolFarClip[4];             // +0x8418
         uint32_t s_fogVolBlend[4];               // +0x8428
         uint32_t s_fogVolColorR[4];              // +0x8438
         uint32_t s_fogVolColorG[4];              // +0x8448

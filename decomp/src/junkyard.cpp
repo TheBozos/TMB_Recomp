@@ -19,6 +19,7 @@ using tmb::decomp::records::TheGame;
 using tmb::decomp::sdata;
 #include "tmb/decomp/ps2float.h"
 #include "tmb/decomp/routine.h"
+#include "records/hiergroup.h"
 #include "records/GameConst.h"
 #include "frames/junkyard.h"
 #include "records/FVector.h"
@@ -28,6 +29,7 @@ using tmb::decomp::sdata;
 namespace sym = tmb::decomp::symbols;
 namespace ps2 = tmb::decomp::ps2;
 using tmb::decomp::Call;
+using tmb::decomp::records::hiergroup;
 using tmb::decomp::records::GameConst;
 using tmb::decomp::fieldAt;
 using tmb::decomp::element;
@@ -66,8 +68,10 @@ TMB_ROUTINE(0x144098, "JunkyardAddToSkyList__FP9_hierhead", leaf, v0)
     }
     else
     {
-        const int32_t value2 = call.read<int32_t>(call.arg(0) + 0x20u);
-        const int32_t value3 = call.read<int32_t>(value2);
+        // type: a0 hiergroup
+        const int32_t value2 = std::bit_cast<int32_t>(as<hiergroup>(call.arg(0))->firstChild);
+        // type: value2 hierhead
+        const int32_t value3 = std::bit_cast<int32_t>(as<hierhead>(value2)->word);
         const int32_t numSkyObjects = sdata->NumSkyObjects;
         if (static_cast<int32_t>((value3 & 0x3fu)) != 0)
         {
@@ -1471,8 +1475,8 @@ TMB_ROUTINE(0x144db0, "CheckCarsInPizzaHat__Fv", calls, none)
     call.leave(a0, call.reg(v0) + 0x7040);
     as<CheckCarsInPizzaHatFrame>(call.sp())->savedF20 = f[20];
     call.leave(v1, 0x1b0000);
-    call.leave64(a1, call.read<uint64_t>(call.reg(v0) + 0x7040));
-    call.leave64(a2, call.read<uint64_t>(call.reg(a0) + 8));
+    call.leave64(a1, element<&GameConst::pizzaHatPoint>(call.reg(v0) + 0x7040));
+    call.leave64(a2, element<&GameConst::pizzaHatPoint>(call.reg(a0) + 0x8));
     call.leave(a3, sdata->game);
     as<CheckCarsInPizzaHatFrame>(call.sp())->hatPoint = call.reg64(a1);
     as<CheckCarsInPizzaHatFrame>(call.sp())->hatPointHigh = call.reg64(a2);

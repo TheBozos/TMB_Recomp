@@ -21,6 +21,7 @@ namespace tmb::decomp::records
                 uint8_t red;                     // +0x0 red byte read alone by linePacketInit (+3 alpha as well)
                 uint8_t green;                   // +0x1 green byte read alone (linePacketInit)
                 uint8_t blue;                    // +0x2 blue byte read alone (linePacketInit)
+                uint8_t alpha;                   // +0x3 alpha byte read alone (linePacketInit: the colour's +3 as the line's alpha)
             };
         };
     };
@@ -30,4 +31,5 @@ namespace tmb::decomp::records
     static_assert(offsetof(ParticleColor, rgba) == 0x0);
     static_assert(offsetof(ParticleColor, green) == 0x1);
     static_assert(offsetof(ParticleColor, blue) == 0x2);
+    static_assert(offsetof(ParticleColor, alpha) == 0x3);
 }

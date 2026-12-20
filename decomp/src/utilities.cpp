@@ -11,6 +11,7 @@ using tmb::decomp::records::LoadbarBuf;
 using tmb::decomp::sdata;
 #include "tmb/decomp/ps2float.h"
 #include "tmb/decomp/routine.h"
+#include "records/BlitFile.h"
 #include "records/BlitStrip.h"
 #include "frames/utilities.h"
 #include "records/GameData.h"
@@ -20,6 +21,7 @@ using tmb::decomp::sdata;
 namespace sym = tmb::decomp::symbols;
 namespace ps2 = tmb::decomp::ps2;
 using tmb::decomp::Call;
+using tmb::decomp::records::BlitFile;
 using tmb::decomp::records::BlitStrip;
 using namespace tmb::decomp::frames;
 using tmb::decomp::element;
@@ -681,12 +683,13 @@ TMB_ROUTINE(0x1fbff0, "blitToFrameBuffer__10BlitMasteriii", calls, none)
     call.open64(0x90, {{chain, 0x70}, {x, 0x60}, {strip, 0x30}, {image, 0x20}, {ra, 0x80}, {yShifted, 0x50}, {strips, 0x40}, {s1, 0x10}, {s0, 0}});
     call.leave(v0, 0x1200000);
     call.leave64(v0, call.reg64(v0) | 0x4ull);
+    // type: v0 BlitFile 0x4
     call.leave(a1, call.reg(a1) << 2);
     call.leave(a1, call.reg(a1) + call.reg(v0));
     call.leave(a0, 0x1200000);
     call.move(x, a3);
     call.leave(strip, 0);
-    call.leave(v1, call.read<uint32_t>(call.reg(a1)));
+    call.leave(v1, element<&BlitFile::imageOffsets>(call.reg(a1)));
     call.leave(image, call.reg(v1) + call.reg(a0));
     call.leave(v0, call.read<uint32_t>(call.reg(image) + 8));
     call.leave(v1, call.read<uint32_t>(call.reg(image)));
@@ -825,6 +828,7 @@ TMB_ROUTINE(0x1fbd20, "blitToZBuffer__10BlitMasteriiibi", calls, none)
     call.open64(0xc0, {{s4, 0x60}, {image, 0x50}, {ra, 0xb0}, {fp, 0xa0}, {s7, 0x90}, {strips, 0x80}, {s5, 0x70}, {strip, 0x40}, {s1, 0x30}, {s0, 0x20}});
     call.leave(v0, 0x1200000);
     call.leave64(v0, call.reg64(v0) | 0x4ull);
+    // type: v0 BlitFile 0x4
     call.leave(a1, call.reg(a1) << 2);
     call.leave(a1, call.reg(a1) + call.reg(v0));
     call.leave(v1, 0x1200000);
@@ -832,7 +836,7 @@ TMB_ROUTINE(0x1fbd20, "blitToZBuffer__10BlitMasteriiibi", calls, none)
     call.move(s4, a3);
     call.leave(a2, 0);
     call.leave(t4, 0);
-    call.leave(v0, call.read<uint32_t>(call.reg(a1)));
+    call.leave(v0, element<&BlitFile::imageOffsets>(call.reg(a1)));
     call.leave(image, call.reg(v0) + call.reg(v1));
     call.leave(v0, call.read<uint32_t>(call.reg(image) + 8));
     call.leave(v0, call.reg(v0) + call.reg(v1));

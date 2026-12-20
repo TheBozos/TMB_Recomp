@@ -297,19 +297,29 @@ namespace tmb::decomp::records
         };
         union
         {
-            uint16_t caughtInTrap;               // +0x480 held by a clapper (Clappers::ClapperUpdate); blocks combos and collision reaction
             struct
             {
-                int8_t caughtInTrapByte;         // +0x480 its bytes +0..+0 read alone
-                uint8_t caughtInTrapByte1;       // +0x481 its bytes +1..+1 read alone
+                union
+                {
+                    uint16_t caughtInTrap;               // +0x480 held by a clapper (Clappers::ClapperUpdate); blocks combos and collision reaction
+                    struct
+                    {
+                        int8_t caughtInTrapByte;         // +0x480 its bytes +0..+0 read alone
+                        uint8_t caughtInTrapByte1;       // +0x481 its bytes +1..+1 read alone
+                    };
+                };
+                uint8_t skidMarkLaid;                    // +0x482 a skid mark laid last frame (skidmarkUpdateVehicleSkidmarks)
+                uint8_t frozen;                          // +0x483 frozen (vehicleUpdateAnimations, vehicleUpdateFrozenPlayer)
+                int8_t shieldUp;                         // +0x484 shield up (vehicleUpdateShields)
+                int8_t onFire;                           // +0x485 burning (SetCarOnFire, vehicleUpdateFires)
+                uint8_t iceChopArmed;                    // +0x486 (int8_t) frozen player / AI: set once no chop button is held, cleared by the chop that breaks ice (vehicleUpdateFrozenPlayer, aiUpdateFrozen)
+                uint8_t cloaked;                         // +0x487 cloaked (vehicleUpdateCloaking)
+            };
+            struct
+            {
+                uint64_t trapFlagsDword;         // +0x480 caughtInTrap (+0x480) and the bytes after it read as one doubleword (UpdateSpecial)
             };
         };
-        uint8_t skidMarkLaid;                    // +0x482 a skid mark laid last frame (skidmarkUpdateVehicleSkidmarks)
-        uint8_t frozen;                          // +0x483 frozen (vehicleUpdateAnimations, vehicleUpdateFrozenPlayer)
-        int8_t shieldUp;                         // +0x484 shield up (vehicleUpdateShields)
-        int8_t onFire;                           // +0x485 burning (SetCarOnFire, vehicleUpdateFires)
-        uint8_t iceChopArmed;                    // +0x486 (int8_t) frozen player / AI: set once no chop button is held, cleared by the chop that breaks ice (vehicleUpdateFrozenPlayer, aiUpdateFrozen)
-        uint8_t cloaked;                         // +0x487 cloaked (vehicleUpdateCloaking)
         union
         {
             uint64_t flags488;                   // +0x488 bytes: +0x489/+0x48a/+0x48c/+0x48d/+0x48e cheat toggles (combos; 0x489 god mode), +0x48b vulnerable, +0x48f peeling out
@@ -1161,6 +1171,7 @@ namespace tmb::decomp::records
     static_assert(offsetof(Vehicle, flags478Byte7) == 0x47f);
     static_assert(offsetof(Vehicle, caughtInTrap) == 0x480);
     static_assert(offsetof(Vehicle, caughtInTrapByte) == 0x480);
+    static_assert(offsetof(Vehicle, trapFlagsDword) == 0x480);
     static_assert(offsetof(Vehicle, caughtInTrapByte1) == 0x481);
     static_assert(offsetof(Vehicle, skidMarkLaid) == 0x482);
     static_assert(offsetof(Vehicle, frozen) == 0x483);

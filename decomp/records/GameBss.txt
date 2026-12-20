@@ -30,7 +30,6 @@ array 2060 uint8_t oldDerbyTrans_1058 64
 array 20a0 uint32_t tweakMinRegenCount 18
 array 20e8 uint32_t tweakMaxRegenCount 18
 array 2130 uint8_t s_prisonCarUnlock 48
-array 2160 uint8_t handle 32
 array 2180 uint8_t packetBuf_912 80
 member 21d0 NormalMineHandle 4 normalMineHandle
 array 21e0 uint8_t rooftopWreckingBallHandle 16
@@ -74,7 +73,6 @@ array 83d8 uint8_t g_data 16
 array 83e8 uint8_t shortFileName_126 16
 array 83f8 uint32_t s_fogVolMinRange 4
 array 8408 uint32_t s_fogVolMaxRange 4
-array 8418 uint8_t s_fogVolFarClip 16
 array 8428 uint32_t s_fogVolBlend 4
 array 8438 uint32_t s_fogVolColorR 4
 array 8448 uint32_t s_fogVolColorG 4
@@ -333,3 +331,5 @@ array 255ae0 uint8_t ti17__array_type_info 12
 array 255af0 uint8_t ti19__pointer_type_info 12
 array 255b00 uint8_t ti16__ptmd_type_info 12
 array 255b10 uint8_t ti19__builtin_type_info 12
+array 2160 uint32_t handle 8  # the rooftop arcs' handles
+array 8418 uint32_t s_fogVolFarClip 4  # (float)

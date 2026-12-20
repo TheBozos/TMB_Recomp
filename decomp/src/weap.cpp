@@ -1260,7 +1260,7 @@ TMB_ROUTINE(0x1ba7a0, "UpdateFlames__7Weapons", calls, none)
         call.leave(v0, static_cast<int32_t>(call.reg(s2)) < static_cast<int32_t>(call.reg(s6)));
         if (!near)
             goto tested;
-        call.leave64(v0, call.read<uint64_t>(call.reg(s0) + 0x480) & call.reg64(v1));
+        call.leave64(v0, as<Vehicle>(call.reg(s0))->trapFlagsDword & call.reg64(v1));
         call.move(a0, s0);
         if (call.reg64(v0) != 0)
             goto counted;
@@ -7816,7 +7816,7 @@ fireKind:
         if (c)
             goto fxSize;
     }
-    call.leave64(v0, call.read<uint64_t>(call.reg(s0) + 0x480));
+    call.leave64(v0, as<Vehicle>(call.reg(s0))->trapFlagsDword);
     call.leave64(v1, 0 | 0xffffull);
     call.leave64(v1, call.reg64(v1) << 32);
     call.leave64(v0, call.reg64(v0) & call.reg64(v1));
@@ -12453,7 +12453,7 @@ targetIsVehicle:
     call.leave64(a1, call.reg64(a1) << 32);
     call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(v1), call.reg(v0)));
     call.leave(s0, call.reg(a0) + call.reg(v1));
-    call.leave64(v0, call.read<uint64_t>(call.reg(s0) + 0x480));
+    call.leave64(v0, as<Vehicle>(call.reg(s0))->trapFlagsDword);
     call.leave64(v0, call.reg64(v0) & call.reg64(a1));
     if (call.reg64(v0) != 0)
     {
@@ -12577,7 +12577,7 @@ isVehicle:
     call.leave64(a1, call.reg64(a1) << 32);
     call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(v1), call.reg(v0)));
     call.leave(s0, call.reg(a0) + call.reg(v1));
-    call.leave64(v0, call.read<uint64_t>(call.reg(s0) + 0x480));
+    call.leave64(v0, as<Vehicle>(call.reg(s0))->trapFlagsDword);
     call.leave64(v0, call.reg64(v0) & call.reg64(a1));
     if (call.reg64(v0) != 0)
     {

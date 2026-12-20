@@ -723,13 +723,14 @@ TMB_ROUTINE(0x1c2a78, "fileAddName__FPc", calls, none)
         call.leave(t0, 0x4a0000);
         call.move(a3, a0);
         call.leave(a1, kStatus);
+        // type: a1 FileStatus -0x74
         call.leave(a0, 0);
         call.leave(a2, kStatus + 0xb1);
         [[fallthrough]];
     case kClear:
         for (;;)
         {
-            const uint32_t last = dru_fileSb(call.read<int8_t>(call.reg(a1) + 0x74)) - 1;
+            const uint32_t last = dru_fileSb(as<FileStatus>(call.reg(a1) + 0x74)->lowByte) - 1;
             call.leave(v0, last);
             const uint32_t byte = call.reg(a0);
             const uint32_t at = byte + (last << 3) + last + call.reg(a2);

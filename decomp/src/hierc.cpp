@@ -30,6 +30,8 @@ using tmb::decomp::records::hierswitch;
 #include <bit>
 using tmb::decomp::sdata;
 #include "tmb/decomp/routine.h"
+#include "records/HierWorldCtx.h"
+#include "records/HierHeadRef.h"
 #include "records/terrainnode.h"
 #include "records/FVector.h"
 #include "frames/hierc.h"
@@ -47,6 +49,8 @@ using tmb::decomp::sdata;
 
 namespace sym = tmb::decomp::symbols;
 using tmb::decomp::Call;
+using tmb::decomp::records::HierWorldCtx;
+using tmb::decomp::records::HierHeadRef;
 using tmb::decomp::records::terrainnode;
 using tmb::decomp::records::FVector;
 using namespace tmb::decomp::frames;
@@ -174,7 +178,8 @@ TMB_ROUTINE(0x1d4ee0, "hierCsPtLightMe__FP3_csi", leaf, v0)
     }
     else
     {
-        call.write<int8_t>(call.arg(0) + 0xfu, 1);
+        // type: a0 HierCsPool
+        as<HierCsPool>(call.arg(0))->ptLightMe = 1;
         call.ret(1u);
     }
 }
@@ -192,7 +197,8 @@ TMB_ROUTINE(0x1d4f28, "hierSetCsDrawMe__FP3_csUc", leaf, none)
     }
     else
     {
-        call.write<int8_t>(call.arg(0) + 0xcu, static_cast<int8_t>((call.arg(1) & 0xffu)));
+        // type: a0 HierCsPool
+        as<HierCsPool>(call.arg(0))->drawMe = std::bit_cast<uint8_t>(static_cast<int8_t>(static_cast<int8_t>((call.arg(1) & 0xffu))));
 
         // The registers the original leaves.
         call.leave(5, (arg1 & 0xffu)); // a1
@@ -300,7 +306,8 @@ TMB_ROUTINE(0x1d4148, "hierTerrainNode__FP12_terrainnodePP9_hierheadP10_hierstac
     call.move(t2, a2);
     call.leave(v1, as<terrainnode>(node)->childCount);
     call.leave(a2, call.reg(v1) - 1);
-    call.write<uint32_t>(call.reg(a1), call.reg(v0));
+    // type: a1 HierHeadRef
+    as<HierHeadRef>(call.reg(a1))->head = call.reg(v0);
     if (call.reg64(a2) == 0)
         return;
     const uint32_t stack = call.reg(t2);
@@ -659,7 +666,8 @@ translated:
         call.leave(v0, as<hiertranslate>(node)->firstChild);
         call.leave(v1, as<hiertranslate>(node)->childCountHalf);
         call.leave(a2, call.reg(v1) - 1);
-        call.write<uint32_t>(call.reg(s2), call.reg(v0));
+        // type: s2 HierHeadRef
+        as<HierHeadRef>(call.reg(s2))->head = call.reg(v0);
         if (static_cast<int64_t>(call.reg64(a2)) <= 0)
             goto pushed;
         call.leave(t1, call.read<uint32_t>(stack + 0x20));
@@ -735,7 +743,8 @@ rotated:
         call.leave(a0, as<hierrotate>(node)->firstChild);
         call.leave(s2, call.reg(v1) - 1);
         call.write<uint16_t>(stack + 0x10, static_cast<uint16_t>(call.reg(v0)));
-        call.write<uint32_t>(call.reg(s3), call.reg(a0));
+        // type: s3 HierHeadRef
+        as<HierHeadRef>(call.reg(s3))->head = call.reg(a0);
         if (static_cast<int64_t>(call.reg64(s2)) <= 0)
             goto pushed;
         if (call.callGuest(8, kWaitVu0, kWaited))
@@ -858,7 +867,8 @@ seen:
         call.leave(v0, as<hiergroup>(node)->firstChild);
         call.leave(v1, as<hiergroup>(node)->childCount);
         call.leave(a2, call.reg(v1) - 1);
-        call.write<uint32_t>(call.reg(s3), call.reg(v0));
+        // type: s3 HierHeadRef
+        as<HierHeadRef>(call.reg(s3))->head = call.reg(v0);
         if (static_cast<int64_t>(call.reg64(a2)) <= 0)
             goto pushed;
         call.leave(t1, call.read<uint32_t>(stack + 0x20));
@@ -938,7 +948,8 @@ level:
         call.leave(v0, call.reg(t0) + call.reg(a0));
         // type: v0 hierlod 0x28
         call.leave(v1, as<hierlod>(call.reg(v0) - 0x28)->levelHead);
-        call.write<uint32_t>(call.reg(t3), call.reg(v1));
+        // type: t3 HierHeadRef
+        as<HierHeadRef>(call.reg(t3))->head = call.reg(v1);
         if (call.reg64(a1) != 0)
             as<HierStack>(stack)->eo = call.reg(a1);
         call.leave(v0, call.reg(a3) + call.reg(a0));
@@ -987,7 +998,8 @@ level:
             call.leave(a2, 1);
             call.leave(a3, as<HierStack>(stack)->eoIndex);
             call.leave(t0, as<HierStack>(stack)->eo);
-            call.write<uint32_t>(call.reg(t3), call.reg(v1));
+            // type: t3 HierHeadRef
+            as<HierHeadRef>(call.reg(t3))->head = call.reg(v1);
         }
         else
         {
@@ -1677,7 +1689,8 @@ TMB_ROUTINE(0x1d48b0, "hierPop__FP14_hierstackinfoPP9_hierhead", leaf, none)
         goto empty;
     call.leave(children, call.read<uint32_t>(call.reg(entry) + 0xc));
     call.leave(v0, call.read<uint32_t>(call.reg(children)));
-    call.write<uint32_t>(call.reg(a1), call.reg(v0));
+    // type: a1 HierHeadRef
+    as<HierHeadRef>(call.reg(a1))->head = call.reg(v0);
     if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1d48d0))
         tmb::decomp::lifted::ld128(call, call.reg(entry), &vf[4]);
     call.leave(v0, call.read<uint16_t>((call.reg(entry) + 0x10)));
@@ -2291,7 +2304,8 @@ afterPlightIsActive2:
     call.leave(v0, as<HierCsPool>(call.reg(v1))->epNode);
     if (call.reg64(v0) == 0)
     {
-        call.leave(v1, call.read<uint32_t>(call.reg(a0) + 8));
+        // type: a0 HierWorldCtx
+        call.leave(v1, as<HierWorldCtx>(call.reg(a0))->skyCs1);
         goto tree2;
     }
     call.leave(at, 0x70000000); // the scratchpad
@@ -2322,16 +2336,19 @@ tree2:
     call.leave(at, 0x70000000); // the scratchpad
     // type: at HierScratchpad
     as<HierScratchpad>(call.reg(at))->extraBlock = call.reg(v1);
-    call.leave(a0, call.read<uint32_t>(call.reg(a0) + 8));
+    // type: a0 HierWorldCtx
+    call.leave(a0, as<HierWorldCtx>(call.reg(a0))->skyCs1);
     if (call.callGuest(8, kHierCsUpdateAsm, kAfterTree2Update)) return;
 afterTree2Update:
     call.leave(v0, sdata->world);
     call.move(a1, view);
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 8));
+    // type: v0 HierWorldCtx
+    call.leave(a0, as<HierWorldCtx>(call.reg(v0))->skyCs1);
     if (call.callGuest(8, kHierTraverseAsm, kAfterTree2)) return;
 afterTree2:
     call.leave(a0, sdata->world);
-    call.leave(v1, call.read<uint32_t>(call.reg(a0) + 0xc));
+    // type: a0 HierWorldCtx
+    call.leave(v1, as<HierWorldCtx>(call.reg(a0))->skyCs2);
 tree3:
     if (call.reg64(v1) == 0)
     {
@@ -2347,16 +2364,19 @@ tree3:
     call.leave(at, 0x70000000); // the scratchpad
     // type: at HierScratchpad
     as<HierScratchpad>(call.reg(at))->extraBlock = call.reg(v1);
-    call.leave(a0, call.read<uint32_t>(call.reg(a0) + 0xc));
+    // type: a0 HierWorldCtx
+    call.leave(a0, as<HierWorldCtx>(call.reg(a0))->skyCs2);
     if (call.callGuest(8, kHierCsUpdateAsm, kAfterTree3Update)) return;
 afterTree3Update:
     call.leave(v0, sdata->world);
     call.move(a1, view);
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0xc));
+    // type: v0 HierWorldCtx
+    call.leave(a0, as<HierWorldCtx>(call.reg(v0))->skyCs2);
     if (call.callGuest(8, kHierTraverseAsm, kAfterTree3)) return;
 afterTree3:
     call.leave(a0, sdata->world);
-    call.leave(v0, call.read<uint32_t>(call.reg(a0)));
+    // type: a0 HierWorldCtx
+    call.leave(v0, as<HierWorldCtx>(call.reg(a0))->root);
 root:
     if (call.reg64(v0) == 0)
         goto csObjects;
@@ -4297,7 +4317,8 @@ lightFlag:
     call.leave(v0, as<HierCsPool>(call.reg(a1))->epNode);
     if (call.reg64(v0) == 0)
     {
-        call.leave(a1, call.read<uint32_t>(call.reg(a0) + 8));
+        // type: a0 HierWorldCtx
+        call.leave(a1, as<HierWorldCtx>(call.reg(a0))->skyCs1);
         goto tree2;
     }
     call.leave(at, 0x70000000); // 1.58456e+29f
@@ -4328,16 +4349,19 @@ tree2:
     call.leave(at, 0x70000000); // 1.58456e+29f
     // type: at HierScratchpad
     as<HierScratchpad>(call.reg(at))->extraBlock = call.reg(a1);
-    call.leave(a0, call.read<uint32_t>(call.reg(a0) + 8));
+    // type: a0 HierWorldCtx
+    call.leave(a0, as<HierWorldCtx>(call.reg(a0))->skyCs1);
     if (call.callGuest(8, kHierCsUpdateAsm, kTree2Updated)) return;
 tree2Updated:
     call.leave(v0, sdata->world);
     call.move(a1, s4);
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 8));
+    // type: v0 HierWorldCtx
+    call.leave(a0, as<HierWorldCtx>(call.reg(v0))->skyCs1);
     if (call.callGuest(8, kHierTraverseAsm, kTree2Drawn)) return;
 tree2Drawn:
     call.leave(a0, sdata->world);
-    call.leave(a1, call.read<uint32_t>(call.reg(a0) + 0xc));
+    // type: a0 HierWorldCtx
+    call.leave(a1, as<HierWorldCtx>(call.reg(a0))->skyCs2);
 tree3:
     if (call.reg64(a1) == 0)
     {
@@ -4353,16 +4377,19 @@ tree3:
     call.leave(at, 0x70000000); // 1.58456e+29f
     // type: at HierScratchpad
     as<HierScratchpad>(call.reg(at))->extraBlock = call.reg(a1);
-    call.leave(a0, call.read<uint32_t>(call.reg(a0) + 0xc));
+    // type: a0 HierWorldCtx
+    call.leave(a0, as<HierWorldCtx>(call.reg(a0))->skyCs2);
     if (call.callGuest(8, kHierCsUpdateAsm, kTree3Updated)) return;
 tree3Updated:
     call.leave(v0, sdata->world);
     call.move(a1, s4);
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0xc));
+    // type: v0 HierWorldCtx
+    call.leave(a0, as<HierWorldCtx>(call.reg(v0))->skyCs2);
     if (call.callGuest(8, kHierTraverseAsm, kTree3Drawn)) return;
 tree3Drawn:
     call.leave(a0, sdata->world);
-    call.leave(v0, call.read<uint32_t>(call.reg(a0)));
+    // type: a0 HierWorldCtx
+    call.leave(v0, as<HierWorldCtx>(call.reg(a0))->root);
 root:
     if (call.reg64(v0) == 0)
         goto rootDrawn;

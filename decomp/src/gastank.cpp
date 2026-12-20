@@ -4,6 +4,7 @@
 #include "smalldata.h"
 using tmb::decomp::sdata;
 #include "tmb/decomp/routine.h"
+#include "records/GameConst.h"
 #include "frames/gastank.h"
 #include "records/hierhead.h"
 #include "records/HierCsPool.h"
@@ -13,6 +14,8 @@ using tmb::decomp::sdata;
 
 namespace sym = tmb::decomp::symbols;
 using tmb::decomp::Call;
+using tmb::decomp::element;
+using tmb::decomp::records::GameConst;
 using namespace tmb::decomp::frames;
 using tmb::decomp::records::hierhead;
 using tmb::decomp::records::HierCsPool;
@@ -371,10 +374,10 @@ TMB_ROUTINE(0x135c20, "UpdateGasTank__7GasTank", calls, none)
     as<GasTankUpdateGasTankFrame>(call.sp())->savedF22 = f[22];
     as<GasTankUpdateGasTankFrame>(call.sp())->savedF21 = f[21];
     as<GasTankUpdateGasTankFrame>(call.sp())->savedF20 = f[20];
-    call.leave64(a1, call.read<uint64_t>(call.reg(v1) + 0x55e0));
-    call.leave64(a3, call.read<uint64_t>(call.reg(v0) + 0x18));
-    call.leave64(v1, call.read<uint64_t>(call.reg(v0) + 8));
-    call.leave64(a0, call.read<uint64_t>(call.reg(v0) + 0x10));
+    call.leave64(a1, element<&GameConst::gasTankLandingPoints>(call.reg(v1) + 0x55e0));
+    call.leave64(a3, element<&GameConst::gasTankLandingPoints>(call.reg(v0) + 0x18));
+    call.leave64(v1, element<&GameConst::gasTankLandingPoints>(call.reg(v0) + 0x8));
+    call.leave64(a0, element<&GameConst::gasTankLandingPoints>(call.reg(v0) + 0x10));
     call.leave(a2, as<GasTank>(call.reg(s0))->dead);
     as<GasTankUpdateGasTankFrame>(call.sp())->landing0 = call.reg64(a1);
     as<GasTankUpdateGasTankFrame>(call.sp())->landing1 = call.reg64(v1);
@@ -748,10 +751,10 @@ TMB_ROUTINE(0x135fd8, "UpdateFalling__7GasTank", calls, none)
     call.leave(a1, 0);
     as<GasTankUpdateFallingFrame>(call.sp())->savedF21 = f[21];
     as<GasTankUpdateFallingFrame>(call.sp())->savedF20 = f[20];
-    call.leave64(a2, call.read<uint64_t>(call.reg(v1) + 0x5600));
-    call.leave64(t0, call.read<uint64_t>(call.reg(v0) + 0x18));
-    call.leave64(a3, call.read<uint64_t>(call.reg(v0) + 8));
-    call.leave64(v1, call.read<uint64_t>(call.reg(v0) + 0x10));
+    call.leave64(a2, element<&GameConst::gasTankFallPoints>(call.reg(v1) + 0x5600));
+    call.leave64(t0, element<&GameConst::gasTankFallPoints>(call.reg(v0) + 0x18));
+    call.leave64(a3, element<&GameConst::gasTankFallPoints>(call.reg(v0) + 0x8));
+    call.leave64(v1, element<&GameConst::gasTankFallPoints>(call.reg(v0) + 0x10));
     as<GasTankUpdateFallingFrame>(call.sp())->landing0 = call.reg64(a2);
     call.leave(a2, 0x10);
     as<GasTankUpdateFallingFrame>(call.sp())->landing1 = call.reg64(a3);

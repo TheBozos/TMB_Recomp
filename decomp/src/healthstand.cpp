@@ -42,13 +42,13 @@ using tmb::decomp::records::FVector;
 // init__Q212HealthStands5Stand
 TMB_ROUTINE(0x1371e0, "init__Q212HealthStands5Stand", leaf, v0)
 {
-    call.write<int32_t>(call.arg(0) + 0x6cu, 0);
-    call.write<int32_t>(call.arg(0) + 0x4u, -1);
-    call.write<uint32_t>(call.arg(0) + 0x74u, 0x3f800000u);
-    call.write<int32_t>(call.arg(0), 0);
-    call.write<int32_t>(call.arg(0) + 0x8u, 0);
-    call.write<int32_t>(call.arg(0) + 0xcu, 0);
-    call.write<int32_t>(call.arg(0) + 0x70u, 0);
+    as<HealthStandSlot>(call.arg(0))->armed = std::bit_cast<uint32_t>(static_cast<int32_t>(0));
+    as<HealthStandSlot>(call.arg(0))->id = std::bit_cast<uint32_t>(static_cast<int32_t>(-1));
+    as<HealthStandSlot>(call.arg(0))->radarPulse = 0x3f800000u;
+    as<HealthStandSlot>(call.arg(0))->state = std::bit_cast<uint32_t>(static_cast<int32_t>(0));
+    as<HealthStandSlot>(call.arg(0))->timer = std::bit_cast<uint32_t>(static_cast<int32_t>(0));
+    as<HealthStandSlot>(call.arg(0))->car = std::bit_cast<uint32_t>(static_cast<int32_t>(0));
+    as<HealthStandSlot>(call.arg(0))->healthPerFrame = std::bit_cast<uint32_t>(static_cast<int32_t>(0));
     call.ret(sym::o_heap_size.address);
     call.retBits(0x3f800000u);
 

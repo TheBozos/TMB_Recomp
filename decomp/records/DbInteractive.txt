@@ -1,0 +1,3 @@
+# DbInteractive: the base of every interactive object (the game's class DbInteractive: Vehicle, the destructibles, the bosses ... start with it); Interactives::Add / SetInteractive store its position pointer, registered in the Interactives table. Size 4: its one field seen (Vehicle +0 interactivePos is the same word).
+instances 0 4 0
+0 int32_t position the object's position (an _fvector *; Interactives::Add and SetInteractive write it, Vehicle's interactivePos = this + 0x1d0)

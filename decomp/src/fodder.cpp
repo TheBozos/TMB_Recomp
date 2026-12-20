@@ -3,6 +3,7 @@
 #include "smalldata.h"
 using tmb::decomp::sdata;
 #include "tmb/decomp/routine.h"
+#include "records/hierhead.h"
 #include "records/HierCsPool.h"
 #include "frames/fodder.h"
 #include "records/Camera.h"
@@ -17,6 +18,7 @@ using tmb::decomp::sdata;
 
 namespace sym = tmb::decomp::symbols;
 using tmb::decomp::Call;
+using tmb::decomp::records::hierhead;
 using tmb::decomp::fieldAt;
 using tmb::decomp::records::HierCsPool;
 using namespace tmb::decomp::frames;
@@ -595,13 +597,15 @@ TMB_ROUTINE(0x12b560, "fodderUpdateInputs__7Vehicle", calls, none)
     if (frames >= 420)
         return call.close64(0x20, {{ra, 0x10}, {s0, 0}});
     const uint32_t record = as<Vehicle>(vehicle)->hitCarModel;
+    // type: record HierCsPool
     call.leave(v1, record);
     call.leave(a1, 60);
     if (record != 0)
     {
-        const uint32_t first = call.read<uint32_t>(record);
+        const uint32_t first = as<HierCsPool>(record)->epNode;
+        // type: first hierhead
         call.leave(v1, first);
-        const uint32_t top = call.read<uint32_t>(first) >> 18;
+        const uint32_t top = as<hierhead>(first)->word >> 18;
         call.leave(v0, top);
         call.leave(v0, top < 0x400);
         if (top < 0x400)

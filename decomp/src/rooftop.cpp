@@ -3,6 +3,8 @@
 #include "smalldata.h"
 using tmb::decomp::sdata;
 #include "tmb/decomp/routine.h"
+#include "records/GameConst.h"
+#include "records/GameBss.h"
 #include "records/GameData.h"
 #include "frames/rooftop.h"
 #include "records/TheGame.h"
@@ -14,6 +16,8 @@ using tmb::decomp::sdata;
 
 namespace sym = tmb::decomp::symbols;
 using tmb::decomp::Call;
+using tmb::decomp::records::GameConst;
+using tmb::decomp::records::GameBss;
 using tmb::decomp::element;
 using tmb::decomp::records::GameData;
 using tmb::decomp::fieldAt;
@@ -510,12 +514,13 @@ TMB_ROUTINE(0x15ca70, "RoofTopUpdate__Fv", calls, none)
     as<RoofTopUpdateFrame>(call.sp())->savedF20 = f[20];
     call.leave(v1, fieldAt<&TheGame::rooftop0Active>(call.reg(v0) + 0x29d4));
     call.leave(v0, 0x4e0000);
+    // type: v0 GameConst -0x4780
     if (call.reg64(v1) == 0)
         goto inactive1;
     call.leave(a1, 0x4e0000);
     call.leave(v1, call.reg(v0) + 0x7910);
-    call.leave64(a0, call.read<uint64_t>(call.reg(v0) + 0x7910));
-    call.leave64(a2, call.read<uint64_t>(call.reg(v1) + 8));
+    call.leave64(a0, element<&GameConst::rooftop0Centre>(call.reg(v0) + 0x7910));
+    call.leave64(a2, element<&GameConst::rooftop0Centre>(call.reg(v1) + 0x8));
     call.leave(a1, call.reg(a1) + 0x7920);
     call.leave(s5, call.sp() + offsetof(RoofTopUpdateFrame, firePoints));
     as<RoofTopUpdateFrame>(call.sp())->centre = call.reg64(a0);
@@ -526,15 +531,17 @@ TMB_ROUTINE(0x15ca70, "RoofTopUpdate__Fv", calls, none)
     call.leave(s6, 0x4e0000);
     call.leave(fp, 0x4e0000);
     call.leave(s7, sym::clutOffs);
+    // type: s6 GameConst -0x4780
+    // type: fp GameConst -0x4780
 copyPoints1:
-    call.leave64(a0, call.read<uint64_t>(call.reg(a1)));
-    call.leave64(a2, call.read<uint64_t>(call.reg(a1) + 8));
-    call.leave64(a3, call.read<uint64_t>(call.reg(a1) + 0x10));
-    call.leave64(t0, call.read<uint64_t>(call.reg(a1) + 0x18));
-    call.write<uint64_t>(call.reg(v0), call.reg64(a0));
-    call.write<uint64_t>(call.reg(v0) + 8, call.reg64(a2));
-    call.write<uint64_t>(call.reg(v0) + 0x10, call.reg64(a3));
-    call.write<uint64_t>(call.reg(v0) + 0x18, call.reg64(t0));
+    call.leave64(a0, call.read<uint64_t>(call.reg(a1))); // block copy
+    call.leave64(a2, call.read<uint64_t>(call.reg(a1) + 8)); // block copy
+    call.leave64(a3, call.read<uint64_t>(call.reg(a1) + 0x10)); // block copy
+    call.leave64(t0, call.read<uint64_t>(call.reg(a1) + 0x18)); // block copy
+    call.write<uint64_t>(call.reg(v0), call.reg64(a0)); // block copy
+    call.write<uint64_t>(call.reg(v0) + 8, call.reg64(a2)); // block copy
+    call.write<uint64_t>(call.reg(v0) + 0x10, call.reg64(a3)); // block copy
+    call.write<uint64_t>(call.reg(v0) + 0x18, call.reg64(t0)); // block copy
     call.leave(a1, call.reg(a1) + 0x20);
     call.leave(v0, call.reg(v0) + 0x20);
     if (call.reg64(a1) != call.reg64(v1))
@@ -964,6 +971,8 @@ inactive1:
     call.leave(s6, 0x4e0000);
     call.leave(s7, sym::clutOffs);
     call.leave(fp, 0x4e0000);
+    // type: s6 GameConst -0x4780
+    // type: fp GameConst -0x4780
 rooftop2:
     call.leave(v0, 0x1a0000);
 checkRooftop2:
@@ -971,11 +980,12 @@ checkRooftop2:
     call.leave(v0, call.reg(a0) + call.reg(v0));
     // type: v0 TheGame 0x1a8000
     call.leave(v1, fieldAt<&TheGame::rooftop1Active>(call.reg(v0) + 0x29e0));
+    // type: s6 GameConst -0x4780
     call.leave(v0, call.reg(s6) + 0x79a0);
     if (call.reg64(v1) == 0)
         goto rooftop3;
-    call.leave64(v1, call.read<uint64_t>(call.reg(s6) + 0x79a0));
-    call.leave64(a0, call.read<uint64_t>(call.reg(v0) + 8));
+    call.leave64(v1, element<&GameConst::rooftop1Centre>(call.reg(s6) + 0x79a0));
+    call.leave64(a0, element<&GameConst::rooftop1Centre>(call.reg(v0) + 0x8));
     call.leave(v0, 0x4e0000);
     as<RoofTopUpdateFrame>(call.sp())->centre = call.reg64(v1);
     call.leave(a1, call.reg(v0) + 0x79b0);
@@ -983,14 +993,14 @@ checkRooftop2:
     call.leave(v1, call.reg(a1) + 0x60);
     call.move(v0, s5);
 copyPoints2:
-    call.leave64(a0, call.read<uint64_t>(call.reg(a1)));
-    call.leave64(a2, call.read<uint64_t>(call.reg(a1) + 8));
-    call.leave64(a3, call.read<uint64_t>(call.reg(a1) + 0x10));
-    call.leave64(t0, call.read<uint64_t>(call.reg(a1) + 0x18));
-    call.write<uint64_t>(call.reg(v0), call.reg64(a0));
-    call.write<uint64_t>(call.reg(v0) + 8, call.reg64(a2));
-    call.write<uint64_t>(call.reg(v0) + 0x10, call.reg64(a3));
-    call.write<uint64_t>(call.reg(v0) + 0x18, call.reg64(t0));
+    call.leave64(a0, call.read<uint64_t>(call.reg(a1))); // block copy
+    call.leave64(a2, call.read<uint64_t>(call.reg(a1) + 8)); // block copy
+    call.leave64(a3, call.read<uint64_t>(call.reg(a1) + 0x10)); // block copy
+    call.leave64(t0, call.read<uint64_t>(call.reg(a1) + 0x18)); // block copy
+    call.write<uint64_t>(call.reg(v0), call.reg64(a0)); // block copy
+    call.write<uint64_t>(call.reg(v0) + 8, call.reg64(a2)); // block copy
+    call.write<uint64_t>(call.reg(v0) + 0x10, call.reg64(a3)); // block copy
+    call.write<uint64_t>(call.reg(v0) + 0x18, call.reg64(t0)); // block copy
     call.leave(a1, call.reg(a1) + 0x20);
     call.leave(v0, call.reg(v0) + 0x20);
     if (call.reg64(a1) != call.reg64(v1))
@@ -1419,11 +1429,12 @@ rooftop3:
     call.leave(v0, call.reg(a0) + call.reg(v0));
     // type: v0 TheGame 0x1a8000
     call.leave(v1, fieldAt<&TheGame::rooftop2Active>(call.reg(v0) + 0x29ec));
+    // type: fp GameConst -0x4780
     call.leave(v0, call.reg(fp) + 0x7a10);
     if (call.reg64(v1) == 0)
         goto arcs;
-    call.leave64(v1, call.read<uint64_t>(call.reg(fp) + 0x7a10));
-    call.leave64(a0, call.read<uint64_t>(call.reg(v0) + 8));
+    call.leave64(v1, element<&GameConst::rooftop2Centre>(call.reg(fp) + 0x7a10));
+    call.leave64(a0, element<&GameConst::rooftop2Centre>(call.reg(v0) + 0x8));
     call.leave(v0, 0x4e0000);
     as<RoofTopUpdateFrame>(call.sp())->centre = call.reg64(v1);
     call.leave(a1, call.reg(v0) + 0x7a20);
@@ -1431,14 +1442,14 @@ rooftop3:
     call.leave(v1, call.reg(a1) + 0x60);
     call.move(v0, s5);
 copyPoints3:
-    call.leave64(a0, call.read<uint64_t>(call.reg(a1)));
-    call.leave64(a2, call.read<uint64_t>(call.reg(a1) + 8));
-    call.leave64(a3, call.read<uint64_t>(call.reg(a1) + 0x10));
-    call.leave64(t0, call.read<uint64_t>(call.reg(a1) + 0x18));
-    call.write<uint64_t>(call.reg(v0), call.reg64(a0));
-    call.write<uint64_t>(call.reg(v0) + 8, call.reg64(a2));
-    call.write<uint64_t>(call.reg(v0) + 0x10, call.reg64(a3));
-    call.write<uint64_t>(call.reg(v0) + 0x18, call.reg64(t0));
+    call.leave64(a0, call.read<uint64_t>(call.reg(a1))); // block copy
+    call.leave64(a2, call.read<uint64_t>(call.reg(a1) + 8)); // block copy
+    call.leave64(a3, call.read<uint64_t>(call.reg(a1) + 0x10)); // block copy
+    call.leave64(t0, call.read<uint64_t>(call.reg(a1) + 0x18)); // block copy
+    call.write<uint64_t>(call.reg(v0), call.reg64(a0)); // block copy
+    call.write<uint64_t>(call.reg(v0) + 8, call.reg64(a2)); // block copy
+    call.write<uint64_t>(call.reg(v0) + 0x10, call.reg64(a3)); // block copy
+    call.write<uint64_t>(call.reg(v0) + 0x18, call.reg64(t0)); // block copy
     call.leave(a1, call.reg(a1) + 0x20);
     call.leave(v0, call.reg(v0) + 0x20);
     if (call.reg64(a1) != call.reg64(v1))
@@ -1900,7 +1911,7 @@ afterParticleElectricArcPairs:
     // handle;
     call.leave(v0, call.reg(s2) << 2);
     call.leave(v0, call.reg(v0) + call.reg(v1));
-    call.write<uint32_t>(call.reg(v0), call.reg(s3));
+    element<&GameBss::handle>(call.reg(v0)) = call.reg(s3);
     if (call.callGuest(8, kRand21d228, kAfterRand3)) return;
 afterRand3:
     call.leave64(v0, call.reg64(v0) & 0xffull);

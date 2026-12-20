@@ -22,9 +22,6 @@ c uint32_t rhythmTriggerRange AmbientSoundManager +0xc: gRhythmTriggerRange
 30 uint32_t rhythmFadeDownRate (float) AmbientSoundManager +0x30: gRhythmFadeDownRate (rhythm fade seconds)
 34 uint32_t ambientFadeUpRate (float) AmbientSoundManager +0x34: gAmbientFadeUpRate
 38 uint32_t ambientFadeDownRate (float) AmbientSoundManager +0x38: gAmbientFadeDownRate (ambient fade seconds)
-3c uint32_t streamSlot0Free AmbientSoundManager(+0x1b2a50)+0x3c: stream voice slot 0 free (1); slots {free, stream} 8 bytes x2; updateStream frees, initAmbientSound sets 1
-40 uint32_t streamSlot0Stream slot 0's StreamingSound* (updateStream, set when a waiting stream starts); indexed slots[i] via reg-0x1b2a8c
-44 uint32_t streamSlot1Free voice slot 1 free (1); initAmbientSound sets 1
 7a0 uint32_t ambientTrackHandle AmbientSoundManager +0x7a0 ambient music track handle (0 none, -1 starting); updateAmbientFadeoutState
 7a4 uint32_t rhythmTrackHandle +0x7a4 rhythm (..EX) track handle; updateAmbientSound/updateRhythmFadeoutState
 7a8 uint32_t battleTrackHandle +0x7a8 battle (..BT) track handle; fadeBattleMusicIn
@@ -50,6 +47,6 @@ c uint32_t rhythmTriggerRange AmbientSoundManager +0xc: gRhythmTriggerRange
 80c uint32_t reverbTarget (float) +0x80c requested reverb depth, applied then cleared by updateAmbientSound
 4 uint32_t lastFodderScreamField field count of the last fodder car-dies scream (famDie +0x500 slots), at most one per 181 fields; initAmbientSound stamps it (VehicleSound::playFodderCarDiesScreamSound)
 8 uint32_t lastCorpseScreamField field count when a corpse last started the scream stream (+0x5a0), 360-field gap (Corpse::update); initAmbientSound stamps it
-48 uint32_t streamSlot1Stream slot 1's StreamingSound/SFXStreamingSound* (evaluateSFXState sets it when it takes slot 1)
 7d0 uint32_t battleFadingIn +0x7d0 battle (..BT) track fade-in in progress; set when the stream starts, cleared after 120 fields (fadeBattleMusicIn)
 7d4 uint32_t battleFadeInStart +0x7d4 battle track fade-in start field (fadeBattleMusicIn)
+member 3c StreamVoiceSlot 2 streamSlots  # the two stream voice slots {free, stream}

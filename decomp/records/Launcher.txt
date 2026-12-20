@@ -147,3 +147,14 @@ ac uint32_t initClearedAc cleared by InitLauncher (between fireBackwardTimer +0x
 764 uint32_t soundStamp84 LauncherSound +0x84: field count stamped by initLauncherSound (after the shock wave stamps +0x7c/+0x80); no reader seen
 330 uint32_t axleSpecialState launcher +0x330; axle (kind 0x160): 2 while the special's animation runs, reversed and cleared at its end; cleared by InitLauncher
 array 248 uint32_t satellites 3  # the three satellite Weapons out (FireCurrentWeapon: their kindState +0x20 set to 2 to detonate them)
+9c uint32_t grimSpecialFlag grim reaper special: cleared when FireSpecial starts it (+0x27c = 1, +0x280 = 0x1d); UpdateSpecial's grim case tests it while the special timer is under 19
+284 uint32_t specialPhase the special's second phase: hearse winding down (UpdateSpecial skips the gun shot while set, sets it under 30 frames left), tow truck arm raised, minion flame lit (FireSpecial sets/clears)
+304 uint32_t barrelNodes kind 0x20 (charger): pointer to the barrels' node block, its +0x20 + 4 * i barrel i's switch node (hierSetSwitch in StartAnimation, UpdateLauncher)
+338 uint32_t axleSpecialArmed axle (kind 0x160): set, FireSpecial starts the special animation (+0x27c = 1, +0x330 = 2) instead of a shock wave; cleared at the special's end (UpdateSpecial)
+388 uint32_t hearseGunSwitch2 hearse (kind 0x120): the second gun pop-up switch node (hierSetSwitch with +0x2f0 by hearseGunPopup; FireSpecial)
+620 uint32_t launchPointX (float) the launch point x: the weapon's start (FireCurrentWeapon/FireSpecial put it from the car's matrices and +0x1d0; GetLockOn's origin)
+624 uint32_t launchPointY (float) the launch point y
+628 uint32_t launchPointZ (float) the launch point z
+62c uint32_t launchPointW the launch point w
+view 620 uint64_t launchPointXY the launch point x, y as one doubleword (UpdateSpecial copies it)
+view 628 uint64_t launchPointZW the launch point z, w as one doubleword

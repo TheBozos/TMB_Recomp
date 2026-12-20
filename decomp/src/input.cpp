@@ -1088,6 +1088,7 @@ updated:
     call.leave(s2, call.reg(a0) - 0x400);
     // keyWasAlreadyDown;
     call.leave(s1, call.reg(v1) - 0x440);
+    // type: s1 GameBss 0x173bc0
     // keyRepeatTime;
     call.leave(s5, 0);
     call.leave(s6, 0x12c);
@@ -1117,7 +1118,7 @@ keyChecked:
     if (call.reg64(v1) == 0)
         goto nextKey;
     element<&GameBss::keyInterval>(call.reg(s0)) = 0;
-    call.write<uint32_t>(call.reg(s1), call.reg(s6));
+    element<&GameBss::keyRepeatTime>(call.reg(s1)) = call.reg(s6);
     goto nextKey;
 firstPress:
     element<&GameBss::keyInterval>(call.reg(v0)) = 0;

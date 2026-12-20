@@ -213,8 +213,8 @@ TMB_ROUTINE(0x1ebf18, "plightSetTODParaLight__Fifffff", leaf, v0)
         element<&GameData::paraTODLightR>(((call.arg(0) << 2) + sym::paraTODLightR.address)) = std::bit_cast<uint32_t>(static_cast<float>(call.farg(0)));
         element<&GameData::paraTODLightG>(((call.arg(0) << 2) + sym::paraTODLightG.address)) = std::bit_cast<uint32_t>(static_cast<float>(call.farg(1)));
         element<&GameData::paraTODLightB>(((call.arg(0) << 2) + sym::paraTODLightB.address)) = std::bit_cast<uint32_t>(static_cast<float>(call.farg(2)));
-        call.write<float>(((call.arg(0) << 2) + sym::paraTODLightH.address), call.farg(3));
-        call.write<float>(((call.arg(0) << 2) + sym::paraTODLightP.address), call.farg(4));
+        element<&GameData::paraTODLightH>(((call.arg(0) << 2) + sym::paraTODLightH.address)) = std::bit_cast<uint32_t>(static_cast<float>(call.farg(3)));
+        element<&GameData::paraTODLightP>(((call.arg(0) << 2) + sym::paraTODLightP.address)) = std::bit_cast<uint32_t>(static_cast<float>(call.farg(4)));
         call.ret(((call.arg(0) << 2) + sym::paraTODLightH.address));
 
         // The registers the original leaves.

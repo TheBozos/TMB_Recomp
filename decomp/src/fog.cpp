@@ -73,7 +73,7 @@ TMB_ROUTINE(0x1c3c38, "fogSetVolumeParms__Fiffffiii", leaf, v0)
     element<&GameBss::s_fogVolColorR>(((call.arg(0) << 2) + 0x504438u)) = std::bit_cast<uint32_t>(static_cast<int32_t>(static_cast<int32_t>(call.arg(1))));
     element<&GameBss::s_fogVolMaxRange>(((call.arg(0) << 2) + 0x504408u)) = std::bit_cast<uint32_t>(static_cast<float>(call.farg(2)));
     element<&GameBss::s_fogVolColorG>(((call.arg(0) << 2) + 0x504448u)) = std::bit_cast<uint32_t>(static_cast<int32_t>(static_cast<int32_t>(call.arg(2))));
-    call.write<float>(((call.arg(0) << 2) + 0x504418u), call.farg(3));
+    element<&GameBss::s_fogVolFarClip>(((call.arg(0) << 2) + 0x504418u)) = std::bit_cast<uint32_t>(static_cast<float>(call.farg(3)));
     element<&GameBss::s_fogVolColorB>(((call.arg(0) << 2) + 0x504458u)) = std::bit_cast<uint32_t>(static_cast<int32_t>(static_cast<int32_t>(call.arg(3))));
     element<&GameBss::s_fogVolBlend>(((call.arg(0) << 2) + 0x504428u)) = std::bit_cast<uint32_t>(static_cast<float>(call.farg(0)));
     element<&GameBss::s_fogVolChanged>(((call.arg(0) << 2) + 0x504468u)) = std::bit_cast<uint32_t>(static_cast<int32_t>(1));

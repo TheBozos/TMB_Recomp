@@ -3001,14 +3001,14 @@ aligned:
     call.leave(s3, call.reg(a1) << 4);
     call.leave(v0, call.reg(v1) + 0xc00);
 copy:
-    call.leave64(a1, call.read<uint64_t>(call.reg(v1)));
-    call.leave64(a2, call.read<uint64_t>(call.reg(v1) + 8));
-    call.leave64(a3, call.read<uint64_t>(call.reg(v1) + 0x10));
-    call.leave64(t0, call.read<uint64_t>(call.reg(v1) + 0x18));
-    call.write<uint64_t>(call.reg(a0), call.reg64(a1));
-    call.write<uint64_t>(call.reg(a0) + 8, call.reg64(a2));
-    call.write<uint64_t>(call.reg(a0) + 0x10, call.reg64(a3));
-    call.write<uint64_t>(call.reg(a0) + 0x18, call.reg64(t0));
+    call.leave64(a1, call.read<uint64_t>(call.reg(v1))); // block copy
+    call.leave64(a2, call.read<uint64_t>(call.reg(v1) + 8)); // block copy
+    call.leave64(a3, call.read<uint64_t>(call.reg(v1) + 0x10)); // block copy
+    call.leave64(t0, call.read<uint64_t>(call.reg(v1) + 0x18)); // block copy
+    call.write<uint64_t>(call.reg(a0), call.reg64(a1)); // block copy
+    call.write<uint64_t>(call.reg(a0) + 8, call.reg64(a2)); // block copy
+    call.write<uint64_t>(call.reg(a0) + 0x10, call.reg64(a3)); // block copy
+    call.write<uint64_t>(call.reg(a0) + 0x18, call.reg64(t0)); // block copy
     call.leave(v1, call.reg(v1) + 0x20);
     call.leave(a0, call.reg(a0) + 0x20);
     if (call.reg64(v1) != call.reg64(v0))
@@ -4328,9 +4328,10 @@ TMB_ROUTINE(0x18f868, "uiInitScreens__FP3_cs", calls, none)
     call.leave(s2, call.reg(s4) << 2);
 screen:
     call.leave(v0, call.reg(t2) + call.reg(s3));
+    // type: v0 ShellInfo 0x18000
     call.leave(v0, call.reg(v0) + call.reg(s2));
     call.leave(s0, 1);
-    call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x1a50));
+    call.leave(v1, as<MenuSwitchRow>(call.reg(v0) + 0x1a48)->item[2]);
     call.move(a0, t2);
     if (static_cast<int64_t>(call.reg64(v1)) <= 0)
         goto emptyScreen;
@@ -4347,8 +4348,9 @@ slotOff:
 switchedOff:
     call.leave(t2, sdata->shell);
     call.leave(v1, call.reg(t2) + call.reg(s3));
+    // type: v1 ShellInfo 0x18000
     call.leave(v1, call.reg(v1) + call.reg(s2));
-    call.leave(v0, call.read<uint32_t>(call.reg(v1) + 0x1a50));
+    call.leave(v0, element<&ShellInfo::menuItemCount>(call.reg(v1) + 0x1a50));
     call.leave(v0, static_cast<int64_t>(call.reg64(v0)) < static_cast<int64_t>(call.reg64(s0)));
     call.move(a0, t2);
     if (call.reg64(v0) == 0)
@@ -6206,8 +6208,9 @@ checkMinion:
     sdata->minionUnlockMovieTriggered = call.reg(v1);
     call.leave64(v0, call.reg64(v0) | 0xa290ull);
     call.leave(v1, call.reg(a3) + call.reg(v0));
+    // type: v1 ShellInfo 0x1a290
 sumUnlocks:
-    call.leave(v0, call.read<uint32_t>(call.reg(v1)));
+    call.leave(v0, element<&ShellInfo::storyMovie3State>(call.reg(v1)));
     call.leave(a0, call.reg(a0) - 0x1);
     call.leave(v1, call.reg(v1) + 4);
     call.leave(s2, call.reg(s2) + call.reg(v0));
@@ -6223,10 +6226,11 @@ sumUnlocks:
     call.leave(v0, call.reg(a3) + call.reg(v0));
     // type: v0 ShellInfo 0x18000
     call.leave(v1, call.reg(a3) + call.reg(v1));
+    // type: v1 ShellInfo 0x1a2c8
     call.leave(a1, element<&ShellInfo::playerCar>(call.reg(v0) + 0x1da4));
     call.leave(a0, 0);
 findCharacter:
-    call.leave(v0, call.read<uint32_t>(call.reg(v1)));
+    call.leave(v0, element<&ShellInfo::carSelectId>(call.reg(v1)));
     call.leave(v1, call.reg(v1) + 4);
     call.leave64(v0, call.reg64(a1) ^ call.reg64(v0));
     if (call.reg64(v0) == 0)
@@ -6322,7 +6326,8 @@ finish:
     call.leave64(s0, call.reg64(s0) | 0x8000ull);
     call.leave64(s1, call.reg64(s1) | 0x9ec0ull);
     call.leave(v0, call.reg(a3) + call.reg(s0));
-    call.write<uint32_t>(call.reg(v0) + 0x1fd4, 0);
+    // type: v0 ShellInfo 0x18000
+    element<&ShellInfo::memCardUi>(call.reg(v0) + 0x1ec0).interruptState = 0;
     if (call.callGuest(8, kUiGetInput, kInputRead)) return;
 inputRead:
     call.leave(a0, sdata->shell);
@@ -7654,6 +7659,7 @@ notChoice3:
             goto notChoice5;
     }
     // type: a3 ShellInfo
+    // type: a2 ShellInfo 0x18000
     call.leave(v0, sdata->currentPoster);
     call.leave(a1, 0x74);
     sdata->nextMovie = call.reg(a1);
@@ -7662,26 +7668,28 @@ notChoice3:
     call.leave(a0, element<&ShellInfo::switches>(call.reg(a3) + 0x960).item[1]);
     call.leave(v0, call.reg(a2) + call.reg(v0));
     sdata->nextScreen = call.reg(v1);
-    call.leave(a1, call.read<uint32_t>(call.reg(v0) + 0x2220));
+    call.leave(a1, element<&ShellInfo::storyMovie1State>(call.reg(v0) + 0x2220));
     sdata->transitioning = call.reg(s2);
     if (call.callGuest(8, kHierSetSwitch, kPosterSwitch1)) return;
 posterSwitch1:
     call.leave(a1, sdata->shell);
     call.leave(v0, sdata->currentPoster);
     call.leave(v1, call.reg(a1) + call.reg(s0));
+    // type: v1 ShellInfo 0x18000
     call.leave(a0, element<&ShellInfo::switches>(call.reg(a1) + 0x960).item[2]);
     call.leave(v0, call.reg(v0) << 2);
     call.leave(v1, call.reg(v1) + call.reg(v0));
-    call.leave(a1, call.read<uint32_t>(call.reg(v1) + 0x2258));
+    call.leave(a1, element<&ShellInfo::storyMovie2State>(call.reg(v1) + 0x2258));
     if (call.callGuest(8, kHierSetSwitch, kPosterSwitch2)) return;
 posterSwitch2:
     call.leave(a1, sdata->shell);
     call.leave(v0, sdata->currentPoster);
     call.leave(v1, call.reg(a1) + call.reg(s0));
+    // type: v1 ShellInfo 0x18000
     call.leave(a0, element<&ShellInfo::switches>(call.reg(a1) + 0x960).item[3]);
     call.leave(v0, call.reg(v0) << 2);
     call.leave(v1, call.reg(v1) + call.reg(v0));
-    call.leave(a1, call.read<uint32_t>(call.reg(v1) + 0x2290));
+    call.leave(a1, element<&ShellInfo::storyMovie3State>(call.reg(v1) + 0x2290));
     if (call.callGuest(8, kHierSetSwitch, kPosterSwitch3)) return;
 posterSwitch3:
     call.leave(v1, sdata->currentPoster);
@@ -9929,9 +9937,10 @@ carInfoNot0:
     call.leave(v1, 0x10000);
     call.leave64(v1, call.reg64(v1) | 0xa18cull);
     call.leave(v1, call.reg(a2) + call.reg(v1));
+    // type: v1 ShellInfo 0x1a18c
     call.leave(v0, call.reg(v0) << 2);
     call.leave(v1, call.reg(v1) + call.reg(v0));
-    call.leave(a0, call.read<uint32_t>(call.reg(v1)));
+    call.leave(a0, element<&ShellInfo::carLocked>(call.reg(v1)));
     {
         // type: t0 ShellInfo
         const bool c = call.reg64(a0) != call.reg64(a1);
@@ -11788,14 +11797,14 @@ xaAligned:
     call.leave(t2, 0x4f0000);
     call.leave(s7, call.sp() + offsetof(PlayMovieFrame, roofNames));
 copyXa:
-    call.leave64(s2, call.read<uint64_t>(call.reg(v1)));
-    call.leave64(s4, call.read<uint64_t>(call.reg(v1) + 8));
-    call.leave64(s5, call.read<uint64_t>(call.reg(v1) + 0x10));
-    call.leave64(a3, call.read<uint64_t>(call.reg(v1) + 0x18));
-    call.write<uint64_t>(call.reg(t0), call.reg64(s2));
-    call.write<uint64_t>(call.reg(t0) + 8, call.reg64(s4));
-    call.write<uint64_t>(call.reg(t0) + 0x10, call.reg64(s5));
-    call.write<uint64_t>(call.reg(t0) + 0x18, call.reg64(a3));
+    call.leave64(s2, call.read<uint64_t>(call.reg(v1))); // block copy
+    call.leave64(s4, call.read<uint64_t>(call.reg(v1) + 8)); // block copy
+    call.leave64(s5, call.read<uint64_t>(call.reg(v1) + 0x10)); // block copy
+    call.leave64(a3, call.read<uint64_t>(call.reg(v1) + 0x18)); // block copy
+    call.write<uint64_t>(call.reg(t0), call.reg64(s2)); // block copy
+    call.write<uint64_t>(call.reg(t0) + 8, call.reg64(s4)); // block copy
+    call.write<uint64_t>(call.reg(t0) + 0x10, call.reg64(s5)); // block copy
+    call.write<uint64_t>(call.reg(t0) + 0x18, call.reg64(a3)); // block copy
     call.leave(v1, call.reg(v1) + 0x20);
     call.leave(t0, call.reg(t0) + 0x20);
     if (call.reg64(v1) != call.reg64(a1))
@@ -11847,14 +11856,14 @@ copyXbUnaligned:
 xbAligned:
     call.leave(v0, call.reg(a3) + 0x60);
 copyXb:
-    call.leave64(s5, call.read<uint64_t>(call.reg(a3)));
-    call.leave64(v1, call.read<uint64_t>(call.reg(a3) + 8));
-    call.leave64(t0, call.read<uint64_t>(call.reg(a3) + 0x10));
-    call.leave64(t3, call.read<uint64_t>(call.reg(a3) + 0x18));
-    call.write<uint64_t>(call.reg(a1), call.reg64(s5));
-    call.write<uint64_t>(call.reg(a1) + 8, call.reg64(v1));
-    call.write<uint64_t>(call.reg(a1) + 0x10, call.reg64(t0));
-    call.write<uint64_t>(call.reg(a1) + 0x18, call.reg64(t3));
+    call.leave64(s5, call.read<uint64_t>(call.reg(a3))); // block copy
+    call.leave64(v1, call.read<uint64_t>(call.reg(a3) + 8)); // block copy
+    call.leave64(t0, call.read<uint64_t>(call.reg(a3) + 0x10)); // block copy
+    call.leave64(t3, call.read<uint64_t>(call.reg(a3) + 0x18)); // block copy
+    call.write<uint64_t>(call.reg(a1), call.reg64(s5)); // block copy
+    call.write<uint64_t>(call.reg(a1) + 8, call.reg64(v1)); // block copy
+    call.write<uint64_t>(call.reg(a1) + 0x10, call.reg64(t0)); // block copy
+    call.write<uint64_t>(call.reg(a1) + 0x18, call.reg64(t3)); // block copy
     call.leave(a3, call.reg(a3) + 0x20);
     call.leave(a1, call.reg(a1) + 0x20);
     if (call.reg64(a3) != call.reg64(v0))
@@ -11906,14 +11915,14 @@ copyXcUnaligned:
 xcAligned:
     call.leave(v0, call.reg(t0) + 0x60);
 copyXc:
-    call.leave64(a1, call.read<uint64_t>(call.reg(t0)));
-    call.leave64(a2, call.read<uint64_t>(call.reg(t0) + 8));
-    call.leave64(a3, call.read<uint64_t>(call.reg(t0) + 0x10));
-    call.leave64(t3, call.read<uint64_t>(call.reg(t0) + 0x18));
-    call.write<uint64_t>(call.reg(v1), call.reg64(a1));
-    call.write<uint64_t>(call.reg(v1) + 8, call.reg64(a2));
-    call.write<uint64_t>(call.reg(v1) + 0x10, call.reg64(a3));
-    call.write<uint64_t>(call.reg(v1) + 0x18, call.reg64(t3));
+    call.leave64(a1, call.read<uint64_t>(call.reg(t0))); // block copy
+    call.leave64(a2, call.read<uint64_t>(call.reg(t0) + 8)); // block copy
+    call.leave64(a3, call.read<uint64_t>(call.reg(t0) + 0x10)); // block copy
+    call.leave64(t3, call.read<uint64_t>(call.reg(t0) + 0x18)); // block copy
+    call.write<uint64_t>(call.reg(v1), call.reg64(a1)); // block copy
+    call.write<uint64_t>(call.reg(v1) + 8, call.reg64(a2)); // block copy
+    call.write<uint64_t>(call.reg(v1) + 0x10, call.reg64(a3)); // block copy
+    call.write<uint64_t>(call.reg(v1) + 0x18, call.reg64(t3)); // block copy
     call.leave(t0, call.reg(t0) + 0x20);
     call.leave(v1, call.reg(v1) + 0x20);
     if (call.reg64(t0) != call.reg64(v0))
@@ -11965,14 +11974,14 @@ copyArenasUnaligned:
 arenasAligned:
     call.leave(v0, call.reg(t1) + 0x60);
 copyArenas:
-    call.leave64(v1, call.read<uint64_t>(call.reg(t1)));
-    call.leave64(a2, call.read<uint64_t>(call.reg(t1) + 8));
-    call.leave64(a3, call.read<uint64_t>(call.reg(t1) + 0x10));
-    call.leave64(t0, call.read<uint64_t>(call.reg(t1) + 0x18));
-    call.write<uint64_t>(call.reg(a1), call.reg64(v1));
-    call.write<uint64_t>(call.reg(a1) + 8, call.reg64(a2));
-    call.write<uint64_t>(call.reg(a1) + 0x10, call.reg64(a3));
-    call.write<uint64_t>(call.reg(a1) + 0x18, call.reg64(t0));
+    call.leave64(v1, call.read<uint64_t>(call.reg(t1))); // block copy
+    call.leave64(a2, call.read<uint64_t>(call.reg(t1) + 8)); // block copy
+    call.leave64(a3, call.read<uint64_t>(call.reg(t1) + 0x10)); // block copy
+    call.leave64(t0, call.read<uint64_t>(call.reg(t1) + 0x18)); // block copy
+    call.write<uint64_t>(call.reg(a1), call.reg64(v1)); // block copy
+    call.write<uint64_t>(call.reg(a1) + 8, call.reg64(a2)); // block copy
+    call.write<uint64_t>(call.reg(a1) + 0x10, call.reg64(a3)); // block copy
+    call.write<uint64_t>(call.reg(a1) + 0x18, call.reg64(t0)); // block copy
     call.leave(t1, call.reg(t1) + 0x20);
     call.leave(a1, call.reg(a1) + 0x20);
     if (call.reg64(t1) != call.reg64(v0))
@@ -12028,14 +12037,14 @@ copyRoofsUnaligned:
 roofsAligned:
     call.leave(v0, call.reg(a3) + 0x60);
 copyRoofs:
-    call.leave64(s4, call.read<uint64_t>(call.reg(a3)));
-    call.leave64(s5, call.read<uint64_t>(call.reg(a3) + 8));
-    call.leave64(a1, call.read<uint64_t>(call.reg(a3) + 0x10));
-    call.leave64(a2, call.read<uint64_t>(call.reg(a3) + 0x18));
-    call.write<uint64_t>(call.reg(v1), call.reg64(s4));
-    call.write<uint64_t>(call.reg(v1) + 8, call.reg64(s5));
-    call.write<uint64_t>(call.reg(v1) + 0x10, call.reg64(a1));
-    call.write<uint64_t>(call.reg(v1) + 0x18, call.reg64(a2));
+    call.leave64(s4, call.read<uint64_t>(call.reg(a3))); // block copy
+    call.leave64(s5, call.read<uint64_t>(call.reg(a3) + 8)); // block copy
+    call.leave64(a1, call.read<uint64_t>(call.reg(a3) + 0x10)); // block copy
+    call.leave64(a2, call.read<uint64_t>(call.reg(a3) + 0x18)); // block copy
+    call.write<uint64_t>(call.reg(v1), call.reg64(s4)); // block copy
+    call.write<uint64_t>(call.reg(v1) + 8, call.reg64(s5)); // block copy
+    call.write<uint64_t>(call.reg(v1) + 0x10, call.reg64(a1)); // block copy
+    call.write<uint64_t>(call.reg(v1) + 0x18, call.reg64(a2)); // block copy
     call.leave(a3, call.reg(a3) + 0x20);
     call.leave(v1, call.reg(v1) + 0x20);
     if (call.reg64(a3) != call.reg64(v0))
@@ -12117,14 +12126,14 @@ csAligned:
     call.leave(t2, call.sp() + offsetof(PlayMovieFrame, ciToCsNames));
     call.leave(s1, call.sp() + offsetof(PlayMovieFrame, moviePath));
 copyCs:
-    call.leave64(a3, call.read<uint64_t>(call.reg(a1)));
-    call.leave64(s0, call.read<uint64_t>(call.reg(a1) + 8));
-    call.leave64(s2, call.read<uint64_t>(call.reg(a1) + 0x10));
-    call.leave64(s4, call.read<uint64_t>(call.reg(a1) + 0x18));
-    call.write<uint64_t>(call.reg(t0), call.reg64(a3));
-    call.write<uint64_t>(call.reg(t0) + 8, call.reg64(s0));
-    call.write<uint64_t>(call.reg(t0) + 0x10, call.reg64(s2));
-    call.write<uint64_t>(call.reg(t0) + 0x18, call.reg64(s4));
+    call.leave64(a3, call.read<uint64_t>(call.reg(a1))); // block copy
+    call.leave64(s0, call.read<uint64_t>(call.reg(a1) + 8)); // block copy
+    call.leave64(s2, call.read<uint64_t>(call.reg(a1) + 0x10)); // block copy
+    call.leave64(s4, call.read<uint64_t>(call.reg(a1) + 0x18)); // block copy
+    call.write<uint64_t>(call.reg(t0), call.reg64(a3)); // block copy
+    call.write<uint64_t>(call.reg(t0) + 8, call.reg64(s0)); // block copy
+    call.write<uint64_t>(call.reg(t0) + 0x10, call.reg64(s2)); // block copy
+    call.write<uint64_t>(call.reg(t0) + 0x18, call.reg64(s4)); // block copy
     call.leave(a1, call.reg(a1) + 0x20);
     call.leave(t0, call.reg(t0) + 0x20);
     if (call.reg64(a1) != call.reg64(v1))
@@ -12172,14 +12181,14 @@ copyCsdUnaligned:
 csdAligned:
     call.leave(v0, call.reg(a3) + 0x80);
 copyCsd:
-    call.leave64(s2, call.read<uint64_t>(call.reg(a3)));
-    call.leave64(s4, call.read<uint64_t>(call.reg(a3) + 8));
-    call.leave64(s5, call.read<uint64_t>(call.reg(a3) + 0x10));
-    call.leave64(a1, call.read<uint64_t>(call.reg(a3) + 0x18));
-    call.write<uint64_t>(call.reg(v1), call.reg64(s2));
-    call.write<uint64_t>(call.reg(v1) + 8, call.reg64(s4));
-    call.write<uint64_t>(call.reg(v1) + 0x10, call.reg64(s5));
-    call.write<uint64_t>(call.reg(v1) + 0x18, call.reg64(a1));
+    call.leave64(s2, call.read<uint64_t>(call.reg(a3))); // block copy
+    call.leave64(s4, call.read<uint64_t>(call.reg(a3) + 8)); // block copy
+    call.leave64(s5, call.read<uint64_t>(call.reg(a3) + 0x10)); // block copy
+    call.leave64(a1, call.read<uint64_t>(call.reg(a3) + 0x18)); // block copy
+    call.write<uint64_t>(call.reg(v1), call.reg64(s2)); // block copy
+    call.write<uint64_t>(call.reg(v1) + 8, call.reg64(s4)); // block copy
+    call.write<uint64_t>(call.reg(v1) + 0x10, call.reg64(s5)); // block copy
+    call.write<uint64_t>(call.reg(v1) + 0x18, call.reg64(a1)); // block copy
     call.leave(a3, call.reg(a3) + 0x20);
     call.leave(v1, call.reg(v1) + 0x20);
     if (call.reg64(a3) != call.reg64(v0))
@@ -12227,14 +12236,14 @@ copyCiUnaligned:
 ciAligned:
     call.leave(v0, call.reg(t0) + 0x80);
 copyCi:
-    call.leave64(s0, call.read<uint64_t>(call.reg(t0)));
-    call.leave64(s2, call.read<uint64_t>(call.reg(t0) + 8));
-    call.leave64(s4, call.read<uint64_t>(call.reg(t0) + 0x10));
-    call.leave64(s5, call.read<uint64_t>(call.reg(t0) + 0x18));
-    call.write<uint64_t>(call.reg(a1), call.reg64(s0));
-    call.write<uint64_t>(call.reg(a1) + 8, call.reg64(s2));
-    call.write<uint64_t>(call.reg(a1) + 0x10, call.reg64(s4));
-    call.write<uint64_t>(call.reg(a1) + 0x18, call.reg64(s5));
+    call.leave64(s0, call.read<uint64_t>(call.reg(t0))); // block copy
+    call.leave64(s2, call.read<uint64_t>(call.reg(t0) + 8)); // block copy
+    call.leave64(s4, call.read<uint64_t>(call.reg(t0) + 0x10)); // block copy
+    call.leave64(s5, call.read<uint64_t>(call.reg(t0) + 0x18)); // block copy
+    call.write<uint64_t>(call.reg(a1), call.reg64(s0)); // block copy
+    call.write<uint64_t>(call.reg(a1) + 8, call.reg64(s2)); // block copy
+    call.write<uint64_t>(call.reg(a1) + 0x10, call.reg64(s4)); // block copy
+    call.write<uint64_t>(call.reg(a1) + 0x18, call.reg64(s5)); // block copy
     call.leave(t0, call.reg(t0) + 0x20);
     call.leave(a1, call.reg(a1) + 0x20);
     if (call.reg64(t0) != call.reg64(v0))
@@ -12282,14 +12291,14 @@ copyCsCiUnaligned:
 csCiAligned:
     call.leave(v0, call.reg(a3) + 0x80);
 copyCsCi:
-    call.leave64(t0, call.read<uint64_t>(call.reg(a3)));
-    call.leave64(t6, call.read<uint64_t>(call.reg(a3) + 8));
-    call.leave64(s0, call.read<uint64_t>(call.reg(a3) + 0x10));
-    call.leave64(s2, call.read<uint64_t>(call.reg(a3) + 0x18));
-    call.write<uint64_t>(call.reg(v1), call.reg64(t0));
-    call.write<uint64_t>(call.reg(v1) + 8, call.reg64(t6));
-    call.write<uint64_t>(call.reg(v1) + 0x10, call.reg64(s0));
-    call.write<uint64_t>(call.reg(v1) + 0x18, call.reg64(s2));
+    call.leave64(t0, call.read<uint64_t>(call.reg(a3))); // block copy
+    call.leave64(t6, call.read<uint64_t>(call.reg(a3) + 8)); // block copy
+    call.leave64(s0, call.read<uint64_t>(call.reg(a3) + 0x10)); // block copy
+    call.leave64(s2, call.read<uint64_t>(call.reg(a3) + 0x18)); // block copy
+    call.write<uint64_t>(call.reg(v1), call.reg64(t0)); // block copy
+    call.write<uint64_t>(call.reg(v1) + 8, call.reg64(t6)); // block copy
+    call.write<uint64_t>(call.reg(v1) + 0x10, call.reg64(s0)); // block copy
+    call.write<uint64_t>(call.reg(v1) + 0x18, call.reg64(s2)); // block copy
     call.leave(a3, call.reg(a3) + 0x20);
     call.leave(v1, call.reg(v1) + 0x20);
     if (call.reg64(a3) != call.reg64(v0))
@@ -12337,14 +12346,14 @@ copyCiCsUnaligned:
 ciCsAligned:
     call.leave(v0, call.reg(t0) + 0x80);
 copyCiCs:
-    call.leave64(s5, call.read<uint64_t>(call.reg(t0)));
-    call.leave64(v1, call.read<uint64_t>(call.reg(t0) + 8));
-    call.leave64(a2, call.read<uint64_t>(call.reg(t0) + 0x10));
-    call.leave64(a3, call.read<uint64_t>(call.reg(t0) + 0x18));
-    call.write<uint64_t>(call.reg(a1), call.reg64(s5));
-    call.write<uint64_t>(call.reg(a1) + 8, call.reg64(v1));
-    call.write<uint64_t>(call.reg(a1) + 0x10, call.reg64(a2));
-    call.write<uint64_t>(call.reg(a1) + 0x18, call.reg64(a3));
+    call.leave64(s5, call.read<uint64_t>(call.reg(t0))); // block copy
+    call.leave64(v1, call.read<uint64_t>(call.reg(t0) + 8)); // block copy
+    call.leave64(a2, call.read<uint64_t>(call.reg(t0) + 0x10)); // block copy
+    call.leave64(a3, call.read<uint64_t>(call.reg(t0) + 0x18)); // block copy
+    call.write<uint64_t>(call.reg(a1), call.reg64(s5)); // block copy
+    call.write<uint64_t>(call.reg(a1) + 8, call.reg64(v1)); // block copy
+    call.write<uint64_t>(call.reg(a1) + 0x10, call.reg64(a2)); // block copy
+    call.write<uint64_t>(call.reg(a1) + 0x18, call.reg64(a3)); // block copy
     call.leave(t0, call.reg(t0) + 0x20);
     call.leave(a1, call.reg(a1) + 0x20);
     if (call.reg64(t0) != call.reg64(v0))
@@ -12360,6 +12369,7 @@ pickCutscene:
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(v1, call.reg(a0) - 0x5);
     call.leave(a3, call.reg(t1) + call.reg(v0));
+    // type: a3 ShellInfo 0x18000
     call.leave(v1, call.reg(v1) << 2);
     tmb::decomp::lifted::sdr(call, call.reg(a1), call.reg64(t6));
     call.leave(v1, call.reg(a3) + call.reg(v1));
@@ -12389,10 +12399,11 @@ cutsceneCsd:
     call.move(a0, s1);
     goto nameCutscene;
 notFlagged:
+    // type: a3 ShellInfo 0x18000
     call.leave(v0, sdata->carInfo);
     if (call.reg64(v0) != call.reg64(v1))
         goto notCarInfo1;
-    call.leave(v0, call.read<uint32_t>(call.reg(a3) + 0x2360));
+    call.leave(v0, fieldAt<&ShellInfo::numPlayers>(call.reg(a3) + 0x2360));
     call.leave(v0, static_cast<int64_t>(call.reg64(v0)) < 2);
     {
         const bool c = call.reg64(v0) == 0;
@@ -12588,14 +12599,14 @@ lsAligned:
     call.leave(t1, 0x4f0000);
     call.leave(s4, call.sp() + offsetof(PlayMovieFrame, lknbNames));
 copyLs:
-    call.leave64(t5, call.read<uint64_t>(call.reg(a1)));
-    call.leave64(s0, call.read<uint64_t>(call.reg(a1) + 8));
-    call.leave64(s2, call.read<uint64_t>(call.reg(a1) + 0x10));
-    call.leave64(a3, call.read<uint64_t>(call.reg(a1) + 0x18));
-    call.write<uint64_t>(call.reg(t0), call.reg64(t5));
-    call.write<uint64_t>(call.reg(t0) + 8, call.reg64(s0));
-    call.write<uint64_t>(call.reg(t0) + 0x10, call.reg64(s2));
-    call.write<uint64_t>(call.reg(t0) + 0x18, call.reg64(a3));
+    call.leave64(t5, call.read<uint64_t>(call.reg(a1))); // block copy
+    call.leave64(s0, call.read<uint64_t>(call.reg(a1) + 8)); // block copy
+    call.leave64(s2, call.read<uint64_t>(call.reg(a1) + 0x10)); // block copy
+    call.leave64(a3, call.read<uint64_t>(call.reg(a1) + 0x18)); // block copy
+    call.write<uint64_t>(call.reg(t0), call.reg64(t5)); // block copy
+    call.write<uint64_t>(call.reg(t0) + 8, call.reg64(s0)); // block copy
+    call.write<uint64_t>(call.reg(t0) + 0x10, call.reg64(s2)); // block copy
+    call.write<uint64_t>(call.reg(t0) + 0x18, call.reg64(a3)); // block copy
     call.leave(a1, call.reg(a1) + 0x20);
     call.leave(t0, call.reg(t0) + 0x20);
     if (call.reg64(a1) != call.reg64(v1))
@@ -12643,14 +12654,14 @@ copyLkUnaligned:
 lkAligned:
     call.leave(v0, call.reg(a3) + 0xa0);
 copyLk:
-    call.leave64(t2, call.read<uint64_t>(call.reg(a3)));
-    call.leave64(t3, call.read<uint64_t>(call.reg(a3) + 8));
-    call.leave64(t4, call.read<uint64_t>(call.reg(a3) + 0x10));
-    call.leave64(t5, call.read<uint64_t>(call.reg(a3) + 0x18));
-    call.write<uint64_t>(call.reg(v1), call.reg64(t2));
-    call.write<uint64_t>(call.reg(v1) + 8, call.reg64(t3));
-    call.write<uint64_t>(call.reg(v1) + 0x10, call.reg64(t4));
-    call.write<uint64_t>(call.reg(v1) + 0x18, call.reg64(t5));
+    call.leave64(t2, call.read<uint64_t>(call.reg(a3))); // block copy
+    call.leave64(t3, call.read<uint64_t>(call.reg(a3) + 8)); // block copy
+    call.leave64(t4, call.read<uint64_t>(call.reg(a3) + 0x10)); // block copy
+    call.leave64(t5, call.read<uint64_t>(call.reg(a3) + 0x18)); // block copy
+    call.write<uint64_t>(call.reg(v1), call.reg64(t2)); // block copy
+    call.write<uint64_t>(call.reg(v1) + 8, call.reg64(t3)); // block copy
+    call.write<uint64_t>(call.reg(v1) + 0x10, call.reg64(t4)); // block copy
+    call.write<uint64_t>(call.reg(v1) + 0x18, call.reg64(t5)); // block copy
     call.leave(a3, call.reg(a3) + 0x20);
     call.leave(v1, call.reg(v1) + 0x20);
     if (call.reg64(a3) != call.reg64(v0))
@@ -12698,14 +12709,14 @@ copyLsnbUnaligned:
 lsnbAligned:
     call.leave(v0, call.reg(t0) + 0xa0);
 copyLsnb:
-    call.leave64(s2, call.read<uint64_t>(call.reg(t0)));
-    call.leave64(v1, call.read<uint64_t>(call.reg(t0) + 8));
-    call.leave64(a2, call.read<uint64_t>(call.reg(t0) + 0x10));
-    call.leave64(a3, call.read<uint64_t>(call.reg(t0) + 0x18));
-    call.write<uint64_t>(call.reg(a1), call.reg64(s2));
-    call.write<uint64_t>(call.reg(a1) + 8, call.reg64(v1));
-    call.write<uint64_t>(call.reg(a1) + 0x10, call.reg64(a2));
-    call.write<uint64_t>(call.reg(a1) + 0x18, call.reg64(a3));
+    call.leave64(s2, call.read<uint64_t>(call.reg(t0))); // block copy
+    call.leave64(v1, call.read<uint64_t>(call.reg(t0) + 8)); // block copy
+    call.leave64(a2, call.read<uint64_t>(call.reg(t0) + 0x10)); // block copy
+    call.leave64(a3, call.read<uint64_t>(call.reg(t0) + 0x18)); // block copy
+    call.write<uint64_t>(call.reg(a1), call.reg64(s2)); // block copy
+    call.write<uint64_t>(call.reg(a1) + 8, call.reg64(v1)); // block copy
+    call.write<uint64_t>(call.reg(a1) + 0x10, call.reg64(a2)); // block copy
+    call.write<uint64_t>(call.reg(a1) + 0x18, call.reg64(a3)); // block copy
     call.leave(t0, call.reg(t0) + 0x20);
     call.leave(a1, call.reg(a1) + 0x20);
     if (call.reg64(t0) != call.reg64(v0))
@@ -12752,14 +12763,14 @@ copyLknbUnaligned:
 lknbAligned:
     call.leave(v0, call.reg(a3) + 0xa0);
 copyLknb:
-    call.leave64(a2, call.read<uint64_t>(call.reg(a3)));
-    call.leave64(t0, call.read<uint64_t>(call.reg(a3) + 8));
-    call.leave64(t1, call.read<uint64_t>(call.reg(a3) + 0x10));
-    call.leave64(t2, call.read<uint64_t>(call.reg(a3) + 0x18));
-    call.write<uint64_t>(call.reg(v1), call.reg64(a2));
-    call.write<uint64_t>(call.reg(v1) + 8, call.reg64(t0));
-    call.write<uint64_t>(call.reg(v1) + 0x10, call.reg64(t1));
-    call.write<uint64_t>(call.reg(v1) + 0x18, call.reg64(t2));
+    call.leave64(a2, call.read<uint64_t>(call.reg(a3))); // block copy
+    call.leave64(t0, call.read<uint64_t>(call.reg(a3) + 8)); // block copy
+    call.leave64(t1, call.read<uint64_t>(call.reg(a3) + 0x10)); // block copy
+    call.leave64(t2, call.read<uint64_t>(call.reg(a3) + 0x18)); // block copy
+    call.write<uint64_t>(call.reg(v1), call.reg64(a2)); // block copy
+    call.write<uint64_t>(call.reg(v1) + 8, call.reg64(t0)); // block copy
+    call.write<uint64_t>(call.reg(v1) + 0x10, call.reg64(t1)); // block copy
+    call.write<uint64_t>(call.reg(v1) + 0x18, call.reg64(t2)); // block copy
     call.leave(a3, call.reg(a3) + 0x20);
     call.leave(v1, call.reg(v1) + 0x20);
     if (call.reg64(a3) != call.reg64(v0))
@@ -12912,14 +12923,14 @@ llAligned:
     call.leave(t6, 0x500000);
     call.leave(t7, 0x500000);
 copyLl:
-    call.leave64(a3, call.read<uint64_t>(call.reg(t0)));
-    call.leave64(t1, call.read<uint64_t>(call.reg(t0) + 8));
-    call.leave64(t2, call.read<uint64_t>(call.reg(t0) + 0x10));
-    call.leave64(t3, call.read<uint64_t>(call.reg(t0) + 0x18));
-    call.write<uint64_t>(call.reg(v1), call.reg64(a3));
-    call.write<uint64_t>(call.reg(v1) + 8, call.reg64(t1));
-    call.write<uint64_t>(call.reg(v1) + 0x10, call.reg64(t2));
-    call.write<uint64_t>(call.reg(v1) + 0x18, call.reg64(t3));
+    call.leave64(a3, call.read<uint64_t>(call.reg(t0))); // block copy
+    call.leave64(t1, call.read<uint64_t>(call.reg(t0) + 8)); // block copy
+    call.leave64(t2, call.read<uint64_t>(call.reg(t0) + 0x10)); // block copy
+    call.leave64(t3, call.read<uint64_t>(call.reg(t0) + 0x18)); // block copy
+    call.write<uint64_t>(call.reg(v1), call.reg64(a3)); // block copy
+    call.write<uint64_t>(call.reg(v1) + 8, call.reg64(t1)); // block copy
+    call.write<uint64_t>(call.reg(v1) + 0x10, call.reg64(t2)); // block copy
+    call.write<uint64_t>(call.reg(v1) + 0x18, call.reg64(t3)); // block copy
     call.leave(t0, call.reg(t0) + 0x20);
     call.leave(v1, call.reg(v1) + 0x20);
     if (call.reg64(t0) != call.reg64(v0))
@@ -13227,10 +13238,11 @@ characterAValid:
     call.leave(v1, sdata->characterMovieNum);
     call.leave64(v0, call.reg64(v0) | 0xa220ull);
     call.leave(a0, call.reg(a0) + call.reg(v0));
+    // type: a0 ShellInfo 0x1a220
     call.leave(a1, 1);
     call.leave(v1, call.reg(v1) << 2);
     call.leave(a0, call.reg(a0) + call.reg(v1));
-    call.leave(a0, call.read<uint32_t>(call.reg(a0)));
+    call.leave(a0, element<&ShellInfo::storyMovie1State>(call.reg(a0)));
     if (call.reg64(a0) == call.reg64(a1))
     {
         call.leave(a0, sdata->okToPlayCopyright);
@@ -14432,9 +14444,10 @@ afterSetPov1:
     call.leave(a0, call.reg(s1) + 0x20);
     goto haveMatrixArg;
 noLegalMovies:
+    // type: v0 GameData 0x24b300
     call.leave(v1, 0x480000);
     call.leave(a0, 0x480000);
-    f[12] = call.read<uint32_t>(call.reg(v0) + 0x6238);
+    f[12] = element<&GameData::pov_x>(call.reg(v0) + 0x6238);
     f[13] = element<&GameData::pov_y>(call.reg(v1) + 0x63f0); // pov_y
     f[14] = element<&GameData::pov_z>(call.reg(a0) + 0x65a8); // pov_z
     sdata->screen = 0;
@@ -15769,14 +15782,14 @@ copyTableAligned:
     call.leave(t1, 0x4f0000);
     call.leave(s2, call.sp() + 0x180);
 loopCopyStep2:
-    call.leave64(t5, call.read<uint64_t>(call.reg(v1)));
-    call.leave64(a2, call.read<uint64_t>(call.reg(v1) + 8));
-    call.leave64(t2, call.read<uint64_t>(call.reg(v1) + 0x10));
-    call.leave64(t3, call.read<uint64_t>(call.reg(v1) + 0x18));
-    call.write<uint64_t>(call.reg(a1), call.reg64(t5));
-    call.write<uint64_t>(call.reg(a1) + 8, call.reg64(a2));
-    call.write<uint64_t>(call.reg(a1) + 0x10, call.reg64(t2));
-    call.write<uint64_t>(call.reg(a1) + 0x18, call.reg64(t3));
+    call.leave64(t5, call.read<uint64_t>(call.reg(v1))); // block copy
+    call.leave64(a2, call.read<uint64_t>(call.reg(v1) + 8)); // block copy
+    call.leave64(t2, call.read<uint64_t>(call.reg(v1) + 0x10)); // block copy
+    call.leave64(t3, call.read<uint64_t>(call.reg(v1) + 0x18)); // block copy
+    call.write<uint64_t>(call.reg(a1), call.reg64(t5)); // block copy
+    call.write<uint64_t>(call.reg(a1) + 8, call.reg64(a2)); // block copy
+    call.write<uint64_t>(call.reg(a1) + 0x10, call.reg64(t2)); // block copy
+    call.write<uint64_t>(call.reg(a1) + 0x18, call.reg64(t3)); // block copy
     call.leave(v1, call.reg(v1) + 0x20);
     call.leave(a1, call.reg(a1) + 0x20);
     if (call.reg64(v1) != call.reg64(a0))
@@ -15832,14 +15845,14 @@ loopCopyStep3:
 copyStep2:
     call.leave(v0, call.reg(a2) + 0x60);
 loopCopyStep4:
-    call.leave64(t2, call.read<uint64_t>(call.reg(a2)));
-    call.leave64(t3, call.read<uint64_t>(call.reg(a2) + 8));
-    call.leave64(t4, call.read<uint64_t>(call.reg(a2) + 0x10));
-    call.leave64(t5, call.read<uint64_t>(call.reg(a2) + 0x18));
-    call.write<uint64_t>(call.reg(a0), call.reg64(t2));
-    call.write<uint64_t>(call.reg(a0) + 8, call.reg64(t3));
-    call.write<uint64_t>(call.reg(a0) + 0x10, call.reg64(t4));
-    call.write<uint64_t>(call.reg(a0) + 0x18, call.reg64(t5));
+    call.leave64(t2, call.read<uint64_t>(call.reg(a2))); // block copy
+    call.leave64(t3, call.read<uint64_t>(call.reg(a2) + 8)); // block copy
+    call.leave64(t4, call.read<uint64_t>(call.reg(a2) + 0x10)); // block copy
+    call.leave64(t5, call.read<uint64_t>(call.reg(a2) + 0x18)); // block copy
+    call.write<uint64_t>(call.reg(a0), call.reg64(t2)); // block copy
+    call.write<uint64_t>(call.reg(a0) + 8, call.reg64(t3)); // block copy
+    call.write<uint64_t>(call.reg(a0) + 0x10, call.reg64(t4)); // block copy
+    call.write<uint64_t>(call.reg(a0) + 0x18, call.reg64(t5)); // block copy
     call.leave(a2, call.reg(a2) + 0x20);
     call.leave(a0, call.reg(a0) + 0x20);
     if (call.reg64(a2) != call.reg64(v0))
@@ -15895,14 +15908,14 @@ loopCopyStep5:
 copyStep4:
     call.leave(v0, call.reg(a3) + 0x60);
 loopCopyStep6:
-    call.leave64(t2, call.read<uint64_t>(call.reg(a3)));
-    call.leave64(t3, call.read<uint64_t>(call.reg(a3) + 8));
-    call.leave64(t4, call.read<uint64_t>(call.reg(a3) + 0x10));
-    call.leave64(t5, call.read<uint64_t>(call.reg(a3) + 0x18));
-    call.write<uint64_t>(call.reg(a1), call.reg64(t2));
-    call.write<uint64_t>(call.reg(a1) + 8, call.reg64(t3));
-    call.write<uint64_t>(call.reg(a1) + 0x10, call.reg64(t4));
-    call.write<uint64_t>(call.reg(a1) + 0x18, call.reg64(t5));
+    call.leave64(t2, call.read<uint64_t>(call.reg(a3))); // block copy
+    call.leave64(t3, call.read<uint64_t>(call.reg(a3) + 8)); // block copy
+    call.leave64(t4, call.read<uint64_t>(call.reg(a3) + 0x10)); // block copy
+    call.leave64(t5, call.read<uint64_t>(call.reg(a3) + 0x18)); // block copy
+    call.write<uint64_t>(call.reg(a1), call.reg64(t2)); // block copy
+    call.write<uint64_t>(call.reg(a1) + 8, call.reg64(t3)); // block copy
+    call.write<uint64_t>(call.reg(a1) + 0x10, call.reg64(t4)); // block copy
+    call.write<uint64_t>(call.reg(a1) + 0x18, call.reg64(t5)); // block copy
     call.leave(a3, call.reg(a3) + 0x20);
     call.leave(a1, call.reg(a1) + 0x20);
     if (call.reg64(a3) != call.reg64(v0))
@@ -15957,14 +15970,14 @@ loopCopyStep7:
 copyStep6:
     call.leave(v0, call.reg(a0) + 0x60);
 loopCopyStep8:
-    call.leave64(a3, call.read<uint64_t>(call.reg(a0)));
-    call.leave64(t1, call.read<uint64_t>(call.reg(a0) + 8));
-    call.leave64(t2, call.read<uint64_t>(call.reg(a0) + 0x10));
-    call.leave64(t3, call.read<uint64_t>(call.reg(a0) + 0x18));
-    call.write<uint64_t>(call.reg(v1), call.reg64(a3));
-    call.write<uint64_t>(call.reg(v1) + 8, call.reg64(t1));
-    call.write<uint64_t>(call.reg(v1) + 0x10, call.reg64(t2));
-    call.write<uint64_t>(call.reg(v1) + 0x18, call.reg64(t3));
+    call.leave64(a3, call.read<uint64_t>(call.reg(a0))); // block copy
+    call.leave64(t1, call.read<uint64_t>(call.reg(a0) + 8)); // block copy
+    call.leave64(t2, call.read<uint64_t>(call.reg(a0) + 0x10)); // block copy
+    call.leave64(t3, call.read<uint64_t>(call.reg(a0) + 0x18)); // block copy
+    call.write<uint64_t>(call.reg(v1), call.reg64(a3)); // block copy
+    call.write<uint64_t>(call.reg(v1) + 8, call.reg64(t1)); // block copy
+    call.write<uint64_t>(call.reg(v1) + 0x10, call.reg64(t2)); // block copy
+    call.write<uint64_t>(call.reg(v1) + 0x18, call.reg64(t3)); // block copy
     call.leave(a0, call.reg(a0) + 0x20);
     call.leave(v1, call.reg(v1) + 0x20);
     if (call.reg64(a0) != call.reg64(v0))
@@ -16164,9 +16177,10 @@ middle:
     call.leave(v1, sdata->currentPoster);
     call.leave64(v0, call.reg64(v0) | 0xa258ull);
     call.leave(a0, call.reg(a0) + call.reg(v0));
+    // type: a0 ShellInfo 0x1a258
     call.leave(v1, call.reg(v1) << 2);
     call.leave(a0, call.reg(a0) + call.reg(v1));
-    call.leave(v0, call.read<uint32_t>(call.reg(a0)));
+    call.leave(v0, element<&ShellInfo::storyMovie2State>(call.reg(a0)));
     {
         const bool c = call.reg64(v0) != 0;
         call.leave(v0, 1);
@@ -16224,9 +16238,10 @@ ending:
     call.leave(v1, sdata->currentPoster);
     call.leave64(v0, call.reg64(v0) | 0xa290ull);
     call.leave(a0, call.reg(a0) + call.reg(v0));
+    // type: a0 ShellInfo 0x1a290
     call.leave(v1, call.reg(v1) << 2);
     call.leave(a0, call.reg(a0) + call.reg(v1));
-    call.leave(v0, call.read<uint32_t>(call.reg(a0)));
+    call.leave(v0, element<&ShellInfo::storyMovie3State>(call.reg(a0)));
     {
         const bool c = call.reg64(v0) != 0;
         call.leave(v0, 1);
@@ -16448,28 +16463,31 @@ afterPlayMpegMovieWithDB4:
     call.leave(a1, sdata->shell);
     call.leave(v0, sdata->currentPoster);
     call.leave(v1, call.reg(a1) + call.reg(s0));
+    // type: v1 ShellInfo 0x18000
     call.leave(a0, element<&ShellInfo::switches>(call.reg(a1) + 0x960).item[1]);
     call.leave(v0, call.reg(v0) << 2);
     call.leave(v1, call.reg(v1) + call.reg(v0));
-    call.leave(a1, call.read<uint32_t>(call.reg(v1) + 0x2220));
+    call.leave(a1, element<&ShellInfo::storyMovie1State>(call.reg(v1) + 0x2220));
     if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch1)) return;
 afterHierSetSwitch1:
     call.leave(a1, sdata->shell);
     call.leave(v0, sdata->currentPoster);
     call.leave(v1, call.reg(a1) + call.reg(s0));
+    // type: v1 ShellInfo 0x18000
     call.leave(a0, element<&ShellInfo::switches>(call.reg(a1) + 0x960).item[2]);
     call.leave(v0, call.reg(v0) << 2);
     call.leave(v1, call.reg(v1) + call.reg(v0));
-    call.leave(a1, call.read<uint32_t>(call.reg(v1) + 0x2258));
+    call.leave(a1, element<&ShellInfo::storyMovie2State>(call.reg(v1) + 0x2258));
     if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch2)) return;
 afterHierSetSwitch2:
     call.leave(v1, sdata->shell);
     call.leave(v0, sdata->currentPoster);
     call.leave(s0, call.reg(v1) + call.reg(s0));
+    // type: s0 ShellInfo 0x18000
     call.leave(a0, element<&ShellInfo::switches>(call.reg(v1) + 0x960).item[3]);
     call.leave(v0, call.reg(v0) << 2);
     call.leave(s0, call.reg(s0) + call.reg(v0));
-    call.leave(a1, call.read<uint32_t>(call.reg(s0) + 0x2290));
+    call.leave(a1, element<&ShellInfo::storyMovie3State>(call.reg(s0) + 0x2290));
     if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch3)) return;
 afterHierSetSwitch3:
     call.leave(a2, sdata->currentPoster);
@@ -17713,11 +17731,12 @@ infoReadCurrentCar:
     call.leave64(v0, call.reg64(v0) | 0xa2c8ull);
     call.leave(a0, 0x10000);
     call.leave(v0, call.reg(a1) + call.reg(v0));
+    // type: v0 ShellInfo 0x1a2c8
     call.leave(v1, call.reg(v1) << 2);
     call.leave64(a0, call.reg64(a0) | 0xa144ull);
     call.leave(v0, call.reg(v0) + call.reg(v1));
     call.leave(a0, call.reg(a1) + call.reg(a0));
-    call.leave(a1, call.read<uint32_t>(call.reg(v0)));
+    call.leave(a1, element<&ShellInfo::carSelectId>(call.reg(v0)));
     if (call.callGuest(8, kPlayCarsGetInfoSound, kAfterPlayCarsGetInfoSound1)) return;
 afterPlayCarsGetInfoSound1:
      if (call.callGuest(8, kTimerGetFieldCount, kAfterTimerGetFieldCount6)) return;
@@ -17746,10 +17765,11 @@ afterHierSetSwitch16:
     call.leave(a0, sdata->currentCar);
     call.leave64(v0, call.reg64(v0) | 0xa18cull);
     call.leave(v0, call.reg(a2) + call.reg(v0));
+    // type: v0 ShellInfo 0x1a18c
     call.leave(a1, 1);
     call.leave(a0, call.reg(a0) << 2);
     call.leave(v0, call.reg(v0) + call.reg(a0));
-    call.leave(v1, call.read<uint32_t>(call.reg(v0)));
+    call.leave(v1, element<&ShellInfo::carLocked>(call.reg(v0)));
     call.leave64(ra, as<UiCarSelFrame>(call.sp())->savedRa);
     if (call.reg64(v1) != call.reg64(a1))
         goto doneFinish2;
@@ -18149,10 +18169,11 @@ afterUiButtonTimeDelta2:
     call.leave(a1, call.reg(v1) << 2);
     call.leave64(a0, call.reg64(a0) | 0xa144ull);
     call.leave(v0, call.reg(a2) + call.reg(s0));
+    // type: v0 ShellInfo 0x18000
     call.leave(v1, call.reg(v1) + 5);
     call.leave(v0, call.reg(v0) + call.reg(a1));
     call.leave(a0, call.reg(a2) + call.reg(a0));
-    call.leave(a1, call.read<uint32_t>(call.reg(v0) + 0x22c8));
+    call.leave(a1, element<&ShellInfo::carSelectId>(call.reg(v0) + 0x22c8));
     sdata->buttonToFlash = call.reg(a3);
     sdata->nextMovie = call.reg(v1);
     sdata->movieEnable = call.reg(s1);
@@ -19377,19 +19398,21 @@ stepWriteCurrentLevel3:
     call.move(a0, a1);
     call.leave(a1, call.reg(a3) + 0x6ab0);
 stepWriteCurrentLevel4:
+    // type: a1 GameData 0x251db0
     call.leave(v0, call.reg(a0) << 2);
     call.leave(v0, call.reg(v0) + call.reg(a1));
-    call.leave(v1, call.read<uint32_t>(call.reg(v0)));
+    call.leave(v1, element<&GameData::fourP_Levels>(call.reg(v0)));
     call.move(a2, a1);
     if (call.reg64(v1) != 0)
         goto queueMovie;
 loopStepWriteCurrentLevel8:
+    // type: a2 GameData 0x251db0
     call.leave(a1, call.reg(a0) + call.reg(s0));
     call.move(a0, a1);
     sdata->currentLevel = call.reg(a1);
     call.leave(v0, call.reg(a0) << 2);
     call.leave(v0, call.reg(v0) + call.reg(a2));
-    call.leave(v1, call.read<uint32_t>(call.reg(v0)));
+    call.leave(v1, element<&GameData::fourP_Levels>(call.reg(v0)));
     if (call.reg64(v1) == 0)
     {
         if (call.checkpoint(32, kLoopStepWriteCurrentLevel8)) return;
@@ -20189,8 +20212,9 @@ backWriteNextScreen2:
     call.leave(v0, call.reg(v0) << 2);
     sdata->nextScreen = call.reg(a0);
 backReadCurrentCar4:
+    // type: v1 GameData 0x251c60
     call.leave(v0, call.reg(v0) + call.reg(v1));
-    call.write<uint32_t>(call.reg(v0), 0);
+    element<&GameData::chosenAI>(call.reg(v0)) = 0;
     call.leave(v1, sdata->currentCar);
 backWriteTransitioning:
     call.leave(v0, 1);
@@ -21241,8 +21265,9 @@ stepReadShell:
     call.leave(t1, 0x480000);
     goto stepStep2;
 loopStepWriteCurrentCar:
+    // type: v0 ShellInfo 0x18000
     call.leave(v0, call.reg(v0) + call.reg(a2));
-    call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x218c));
+    call.leave(v1, element<&ShellInfo::carLocked>(call.reg(v0) + 0x218c));
     {
         const bool c = call.reg64(v1) != call.reg64(a3);
         call.leave(v1, 1);
@@ -21329,8 +21354,9 @@ stepReadShell2:
     call.leave(t1, 0x480000);
     goto stepStep4;
 loopStepWriteCurrentCar4:
+    // type: v0 ShellInfo 0x18000
     call.leave(v0, call.reg(v0) + call.reg(a2));
-    call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x218c));
+    call.leave(v1, element<&ShellInfo::carLocked>(call.reg(v0) + 0x218c));
     {
         const bool c = call.reg64(v1) != call.reg64(a3);
         call.leave(v1, 1);
@@ -21431,10 +21457,11 @@ afterHierSetSwitch32:
     call.leave(a0, sdata->currentCar);
     call.leave64(v0, call.reg64(v0) | 0xa18cull);
     call.leave(v0, call.reg(a2) + call.reg(v0));
+    // type: v0 ShellInfo 0x1a18c
     call.leave(a1, 1);
     call.leave(a0, call.reg(a0) << 2);
     call.leave(v0, call.reg(v0) + call.reg(a0));
-    call.leave(v1, call.read<uint32_t>(call.reg(v0)));
+    call.leave(v1, element<&ShellInfo::carLocked>(call.reg(v0)));
     call.leave64(ra, as<UiAiSelFrame>(call.sp())->savedRa);
     if (call.reg64(v1) != call.reg64(a1))
         goto backFinish2;
@@ -21603,8 +21630,9 @@ pickReadCurrentCar2:
     call.leave(s1, 7);
     goto pickStep5;
 loopPickStep:
+    // type: v1 ShellInfo 0x18000
     call.leave(v0, call.reg(v1) + call.reg(a0));
-    call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x218c));
+    call.leave(v1, element<&ShellInfo::carLocked>(call.reg(v0) + 0x218c));
     call.leave(v0, 1);
     if (call.reg64(v1) != call.reg64(a3))
         goto pickWriteCurrentCar4;
@@ -21643,15 +21671,16 @@ pickStep6:
         goto loopPickTest;
     }
     call.leave(v1, call.reg(t2) + call.reg(t1));
+    // type: v1 ShellInfo 0x18000
     if (call.reg64(a1) != call.reg64(t4))
         goto pickWriteCurrentCar3;
-    call.leave(v0, call.read<uint32_t>(call.reg(v1) + 0x21c4));
+    call.leave(v0, element<&ShellInfo::carLocked>(call.reg(v1) + 0x21c4));
     if (call.reg64(v0) == call.reg64(a3))
     {
         if (call.checkpoint(32, kLoopPickTest)) return;
         goto loopPickTest;
     }
-    call.leave(v0, call.read<uint32_t>(call.reg(v1) + 0x2354));
+    call.leave(v0, fieldAt<&ShellInfo::level>(call.reg(v1) + 0x2354));
     if (call.reg64(v0) != call.reg64(a1))
     {
         if (call.checkpoint(32, kLoopPickTest)) return;
@@ -21766,14 +21795,15 @@ loopPickStep3:
     call.leave(a0, element<&GameData::chosenAI>(call.reg(v0)));
     call.leave64(v1, call.reg64(v1) | 0x8000ull);
     call.leave(v1, call.reg(t0) + call.reg(v1));
+    // type: v1 ShellInfo 0x18000
     call.leave(a3, call.reg(a3) + 1);
     call.leave(a0, call.reg(a0) - 0x1);
     call.leave(a1, call.reg(v1) + call.reg(a1));
     call.leave(a0, call.reg(a0) << 2);
     call.leave(a2, static_cast<int64_t>(call.reg64(s1)) < static_cast<int64_t>(call.reg64(a3)));
     call.leave(v1, call.reg(v1) + call.reg(a0));
-    call.leave(v0, call.read<uint32_t>(call.reg(v1) + 0x22c8));
-    call.write<uint32_t>(call.reg(a1) + 0x1db4, call.reg(v0));
+    call.leave(v0, element<&ShellInfo::carSelectId>(call.reg(v1) + 0x22c8));
+    element<&ShellInfo::aiCar>(call.reg(a1) + 0x1db4) = call.reg(v0);
     if (call.reg64(a2) == 0)
     {
         if (call.checkpoint(32, kLoopPickStep3)) return;
@@ -21895,14 +21925,15 @@ loopWaitStep:
     call.leave(a0, element<&GameData::chosenAI>(call.reg(v0)));
     call.leave64(v1, call.reg64(v1) | 0x8000ull);
     call.leave(v1, call.reg(t1) + call.reg(v1));
+    // type: v1 ShellInfo 0x18000
     call.leave(a3, call.reg(a3) + 1);
     call.leave(a0, call.reg(a0) - 0x1);
     call.leave(a1, call.reg(v1) + call.reg(a1));
     call.leave(a0, call.reg(a0) << 2);
     call.leave(a2, static_cast<int64_t>(call.reg64(t0)) < static_cast<int64_t>(call.reg64(a3)));
     call.leave(v1, call.reg(v1) + call.reg(a0));
-    call.leave(v0, call.read<uint32_t>(call.reg(v1) + 0x22c8));
-    call.write<uint32_t>(call.reg(a1) + 0x1db4, call.reg(v0));
+    call.leave(v0, element<&ShellInfo::carSelectId>(call.reg(v1) + 0x22c8));
+    element<&ShellInfo::aiCar>(call.reg(a1) + 0x1db4) = call.reg(v0);
     if (call.reg64(a2) == 0)
     {
         if (call.checkpoint(32, kLoopWaitStep)) return;
@@ -25723,7 +25754,8 @@ afterTimerGetFieldCount10:
     sdata->delayElapsedTime = call.reg(v0);
     if (!bozo::fcond(ctx))
         goto restoreRa;
-    call.leave(v0, call.read<uint32_t>(call.reg(s5) + 0x20));
+    // type: s5 ShellInfo 0x4600
+    call.leave(v0, element<&ShellInfo::entries>(call.reg(s5) - 0xf0).item[5].cs);
 brightnessWriteDisplayResetValues:
     sdata->displayResetValues = 0;
     call.write<uint32_t>(call.reg(v0) + 0x10, 0);

@@ -46,6 +46,7 @@ using tmb::decomp::records::hierswitch;
 #include <bit>
 using tmb::decomp::sdata;
 #include "tmb/decomp/routine.h"
+#include "records/HierHeadRef.h"
 #include "records/HdStack.h"
 #include "frames/hdhat.h"
 #include "records/HdResult.h"
@@ -59,6 +60,7 @@ using tmb::decomp::sdata;
 
 namespace sym = tmb::decomp::symbols;
 using tmb::decomp::Call;
+using tmb::decomp::records::HierHeadRef;
 using tmb::decomp::element;
 using tmb::decomp::fieldAt;
 using tmb::decomp::records::HdStack;
@@ -159,7 +161,8 @@ TMB_ROUTINE(0x1cf9b0, "hdPop__FP8_hdstackPP9_hierhead", calls, v0)
         call.leave(v1, as<HdStack>(entry)->nodes);
         call.move(a1, s0);
         call.leave(v0, as<HierNodeSlot>(call.reg(v1))->node);
-        call.write<uint32_t>(call.reg(a3), call.reg(v0));
+        // type: a3 HierHeadRef
+        as<HierHeadRef>(call.reg(a3))->head = call.reg(v0);
         if (call.callGuest(8, kCopyVector, kFrom))
             return;
         [[fallthrough]];
@@ -362,7 +365,8 @@ TMB_ROUTINE(0x1cfa60, "hdLodNode__FP8_hierlodPP9_hierhead", calls, none)
             call.leave(v0, 1);
             // type: a0 hierlod
             call.leave(v1, as<hierlod>(call.reg(a0))->levelHead);
-            call.write<uint32_t>(call.reg(s2), call.reg(v1));
+            // type: s2 HierHeadRef
+            as<HierHeadRef>(call.reg(s2))->head = call.reg(v1);
             return finish();
         }
         call.leave(s0, call.reg(s0) + 1);
@@ -2284,7 +2288,8 @@ matrixStacked:
 pushRest:
     call.leave(v0, as<animtransform>(call.reg(s1))->firstChild);
     call.leave(v1, as<animtransform>(call.reg(s1))->childCount);
-    call.write<uint32_t>(call.reg(s5), call.reg(v0));
+    // type: s5 HierHeadRef
+    as<HierHeadRef>(call.reg(s5))->head = call.reg(v0);
     call.leave(a3, call.reg(v1) - 0x1);
     call.leave(v0, call.read<uint16_t>(sym::hdMatIdx_4fbec4));
     // type: s2 HdCurStack

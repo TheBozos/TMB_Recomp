@@ -49,6 +49,10 @@ using tmb::decomp::records::Camera;
 #include <bit>
 using tmb::decomp::sdata;
 #include "tmb/decomp/routine.h"
+#include "records/HierHeadRef.h"
+#include "records/HierCsPool.h"
+#include "records/CsList.h"
+#include "records/CsLink.h"
 #include "records/GameConst.h"
 #include "records/HdStack.h"
 #include "frames/hdlos.h"
@@ -63,6 +67,10 @@ using tmb::decomp::sdata;
 
 namespace sym = tmb::decomp::symbols;
 using tmb::decomp::Call;
+using tmb::decomp::records::HierHeadRef;
+using tmb::decomp::records::HierCsPool;
+using tmb::decomp::records::CsList;
+using tmb::decomp::records::CsLink;
 using tmb::decomp::records::GameConst;
 using tmb::decomp::element;
 using tmb::decomp::records::HdStack;
@@ -126,17 +134,18 @@ TMB_ROUTINE(0x1d1bc0, "hdPush__FPP9_hierheadiP8_fvectorT2UiP17_animCharInstance"
         if (call.reg64(v0) != 0)
         {
             const uint32_t entry = call.reg(s1);
+            // type: entry HdStack
             const uint64_t current = element<&GameBss::hdCurStack_551e40>(sym::hdCurStack_551e40).nodeFields;
             const uint64_t high = (static_cast<uint64_t>(static_cast<int64_t>(current) >> 32) & 0x3fff) << 32;
             const uint64_t low = (static_cast<uint64_t>(static_cast<int64_t>(current << 16) >> 32) & 0x7ff) << 16;
             constexpr uint64_t kLowMask = 0xfffffffff800ffffull;
-            const uint64_t mine = (call.read<uint64_t>(entry + 0x28) & 0xffffc000ffffffffull) | high;
+            const uint64_t mine = (as<HdStack>(entry)->nodeFields & 0xffffc000ffffffffull) | high;
             const uint64_t merged = (mine & kLowMask) | low;
             call.leave64(a0, high);
             call.leave64(a1, kLowMask);
             call.leave64(v0, low);
             call.leave64(v1, merged);
-            call.write<uint64_t>(entry + 0x28, merged);
+            as<HdStack>(entry)->nodeFields = merged;
         }
         break;
     }
@@ -189,7 +198,8 @@ TMB_ROUTINE(0x1d1c98, "hdPop__FP8_hdstackPP9_hierhead", calls, v0)
         call.leave(v1, call.read<uint32_t>(entry + 0x20));
         call.move(a1, s0);
         call.leave(v0, as<HierNodeSlot>(call.reg(v1))->node);
-        call.write<uint32_t>(call.reg(a3), call.reg(v0));
+        // type: a3 HierHeadRef
+        as<HierHeadRef>(call.reg(a3))->head = call.reg(v0);
         if (call.callGuest(8, kCopyVector, kFrom))
             return;
         [[fallthrough]];
@@ -1683,33 +1693,41 @@ cellList:
     call.leave(v1, call.reg(a0) << 2);
     call.leave(a0, as<HierCollisionGrid>(call.reg(v0))->csCells);
     call.leave(v1, call.reg(v1) + call.reg(a0));
-    call.leave(s5, call.read<uint32_t>(call.reg(v1)));
+    // type: v1 CsList
+    call.leave(s5, as<CsList>(call.reg(v1))->head);
 walkList:
     call.leave(s2, call.reg(s4) + 1);
     if (call.reg64(s5) == 0)
         goto emptyList;
-    call.leave(s3, call.read<uint32_t>(call.reg(s5) + 4));
+    // type: s5 CsLink
+    call.leave(s3, as<CsLink>(call.reg(s5))->cs);
     call.move(s4, s2);
     if (call.reg64(s3) == 0)
         goto nextList;
-    call.leave(v0, call.read<uint8_t>((call.reg(s3) + 0xc)));
+    // type: s3 HierCsPool
+    call.leave(v0, as<HierCsPool>(call.reg(s3))->drawMe);
 object:
     if (call.reg64(v0) == 0)
     {
-        call.leave(s5, call.read<uint32_t>(call.reg(s5)));
+        // type: s5 CsLink
+        call.leave(s5, as<CsLink>(call.reg(s5))->next);
         goto nextObject;
     }
-    call.leave(v0, call.read<uint8_t>((call.reg(s3) + 0xd)));
+    // type: s3 HierCsPool
+    call.leave(v0, as<HierCsPool>(call.reg(s3))->collideMe);
     if (call.reg64(v0) == 0)
     {
-        call.leave(s5, call.read<uint32_t>(call.reg(s5)));
+        // type: s5 CsLink
+        call.leave(s5, as<CsLink>(call.reg(s5))->next);
         goto nextObject;
     }
-    call.leave(v0, call.read<uint32_t>(call.reg(s3)));
+    // type: s3 HierCsPool
+    call.leave(v0, as<HierCsPool>(call.reg(s3))->epNode);
     call.leave(v1, sdata->hdIgnoreInteractive_4fbeec);
     if (call.reg64(v0) == 0)
         goto objectTraversed;
-    call.leave(v0, call.read<uint32_t>(call.reg(v0)));
+    // type: v0 hierhead
+    call.leave(v0, as<hierhead>(call.reg(v0))->word);
     call.leave(v0, call.reg(v0) >> 7);
     call.leave64(v0, call.reg64(v0) & 0x7ffull);
     {
@@ -1718,12 +1736,12 @@ object:
         if (c)
             goto objectTraversed;
     }
-    call.leave(v0, call.read<uint32_t>(call.reg(s3) + 0x98));
+    call.leave(v0, as<HierCsPool>(call.reg(s3))->hdTraceId);
     call.leave(s1, call.reg(s3) + 0x20);
     if (call.reg64(v0) == call.reg64(v1))
         goto objectTraversed;
     call.leave(v0, 0x550000);
-    call.write<uint32_t>(call.reg(s3) + 0x98, call.reg(v1));
+    as<HierCsPool>(call.reg(s3))->hdTraceId = call.reg(v1);
     call.leave(a0, call.reg(v0) + 0x1e80);
     call.move(a1, s1);
     call.leave(s0, call.reg(s3) + 0x10);
@@ -1777,15 +1795,18 @@ objectPushed:
     sdata->tracingGrid_4fbef0 = 0;
     if (call.callGuest(8, kHdTraverse, kObjectTraversed)) return;
 objectTraversed:
-    call.leave(s5, call.read<uint32_t>(call.reg(s5)));
+    // type: s5 CsLink
+    call.leave(s5, as<CsLink>(call.reg(s5))->next);
 nextObject:
     call.move(s4, s2);
     if (call.reg64(s5) == 0)
         goto nextList;
-    call.leave(s3, call.read<uint32_t>(call.reg(s5) + 4));
+    // type: s5 CsLink
+    call.leave(s3, as<CsLink>(call.reg(s5))->cs);
     if (call.reg64(s3) != 0)
     {
-        call.leave(v0, call.read<uint8_t>((call.reg(s3) + 0xc)));
+        // type: s3 HierCsPool
+        call.leave(v0, as<HierCsPool>(call.reg(s3))->drawMe);
         if (call.checkpoint(32, kObject)) return;
         goto object;
     }
@@ -2344,7 +2365,8 @@ switchChild:
     call.leave(v0, as<hierswitch>(call.reg(s3))->selected);
     call.leave(v0, call.reg(v0) << 2);
     call.leave(v0, call.reg(s3) + call.reg(v0));
-    call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0xc));
+    // type: v0 hierswitch
+    call.leave(v1, as<hierswitch>(call.reg(v0))->child);
     as<HdTraverse3Frame>(call.sp())->node = call.reg(v1);
     if (call.checkpoint(32, kChild)) return;
     goto child;
@@ -2392,7 +2414,8 @@ switchRecordChild:
     call.leave(v1, 0x14);
     call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(v0), call.reg(v1)));
     call.leave(v0, call.reg(a0) + call.reg(s3));
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0xc));
+    // type: v0 HierTableSwitch
+    call.leave(a0, as<HierTableSwitch>(call.reg(v0))->child);
     as<HdTraverse3Frame>(call.sp())->node = call.reg(a0);
     if (call.checkpoint(32, kChild)) return;
     goto child;
@@ -2415,7 +2438,8 @@ case1d19b8:
     call.leave64(v0, call.reg64(v0) & call.reg64(a0));
     call.leave64(v0, call.reg64(v0) | call.reg64(v1));
     as<HdCurStack>(call.reg(a1))->nodeFields = call.reg64(v0);
-    call.leave(v1, call.read<uint32_t>(call.reg(s3)));
+    // type: s3 hierhead
+    call.leave(v1, as<hierhead>(call.reg(s3))->word);
 groupLowBits:
     call.leave(v0, 0x30000);
     call.leave64(v0, call.reg64(v0) | 0xff80ull);
@@ -2436,7 +2460,8 @@ groupLowBits:
 groupChild:
     call.leave(v0, call.reg(s5) + 0x1e40);
     // type: v0 HdCurStack
-    call.leave(v1, call.read<uint32_t>(call.reg(s3) + 4));
+    // type: s3 hierhead
+    call.leave(v1, as<hierhead>(call.reg(s3))->word4);
     call.move(a2, v0);
     call.leave(a1, as<HdCurStack>(call.reg(v0))->matrixIndex);
     // type: a2 HdCurStack
@@ -3251,7 +3276,8 @@ pushRest:
     call.leave64(v1, 0 | 0xfffcull);
     call.leave64(v1, call.reg64(v1) << 16);
     call.leave(a0, as<animtransform>(call.reg(s1))->childCount);
-    call.write<uint32_t>(call.reg(s5), call.reg(v0));
+    // type: s5 HierHeadRef
+    as<HierHeadRef>(call.reg(s5))->head = call.reg(v0);
     call.leave(t0, call.reg(a0) - 0x1);
     call.leave(v0, call.read<uint16_t>(sym::hdMatIdx_4fbee4));
     as<HdCurStack>(call.reg(s2))->matrixIndex = call.reg(v0);

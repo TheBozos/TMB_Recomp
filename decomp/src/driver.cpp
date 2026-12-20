@@ -27,6 +27,7 @@ using tmb::decomp::sdata;
 namespace sym = tmb::decomp::symbols;
 namespace ps2 = tmb::decomp::ps2;
 using tmb::decomp::Call;
+using tmb::decomp::element;
 using tmb::decomp::fieldAt;
 using namespace tmb::decomp::frames;
 using tmb::decomp::records::AttractorPoints;
@@ -2876,7 +2877,7 @@ afterDriverUpdatePointInfo:
     call.leave(a1, as<Driver>(call.reg(s0))->sniping);
     call.leave(v1, call.reg(v1) << 2);
     call.leave(a0, call.reg(a0) + call.reg(v1));
-    call.leave(s1, fieldAt<&TheGame::playerCruiseGroup0>(call.reg(a0)));
+    call.leave(s1, element<&TheGame::playerCruiseGroup>(call.reg(a0)));
     if (call.reg64(a1) == 0)
         goto L_1260e4;
     call.leave(v1, as<Driver>(call.reg(s0))->drivingMode);

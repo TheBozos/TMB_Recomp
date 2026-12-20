@@ -4,3 +4,4 @@ instances 0 4 0
 view 0 uint8_t red red byte read alone by linePacketInit (+3 alpha as well)
 view 1 uint8_t green green byte read alone (linePacketInit)
 view 2 uint8_t blue blue byte read alone (linePacketInit)
+view 3 uint8_t alpha alpha byte read alone (linePacketInit: the colour's +3 as the line's alpha)

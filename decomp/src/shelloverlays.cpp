@@ -6,6 +6,7 @@
 using tmb::decomp::sdata;
 #include "tmb/decomp/ps2float.h"
 #include "tmb/decomp/routine.h"
+#include "records/NextLevelPair.h"
 #include "records/GameConst.h"
 #include "frames/shelloverlays.h"
 #include "records/Combo.h"
@@ -22,6 +23,7 @@ using tmb::decomp::sdata;
 namespace sym = tmb::decomp::symbols;
 namespace ps2 = tmb::decomp::ps2;
 using tmb::decomp::Call;
+using tmb::decomp::records::NextLevelPair;
 using tmb::decomp::records::GameConst;
 using tmb::decomp::element;
 using tmb::decomp::fieldAt;
@@ -1547,6 +1549,7 @@ TMB_ROUTINE(0x165f88, "chooseNextLevel__Fv", calls, none)
         call.leave(v0, call.reg(s0) << 3);
         call.leave(s2, sym::Shell_m_levelScreenName);
         call.leave(s4, call.reg(v0) + call.reg(s1));
+        // type: s4 NextLevelPair
         call.leave(a0, 0);
         call.leave(a1, 0x140);
         call.leave(a2, 0x6b);
@@ -1561,6 +1564,7 @@ TMB_ROUTINE(0x165f88, "chooseNextLevel__Fv", calls, none)
         [[fallthrough]];
     case kSecondFont:
         call.leave(s0, ((call.reg(s0) << 3) | 4) + call.reg(s1));
+        // type: s0 NextLevelPair 0x4
         call.leave(a0, 0);
         call.leave(a1, 0x140);
         call.leave(a2, 0x76);
@@ -1593,12 +1597,13 @@ TMB_ROUTINE(0x165f88, "chooseNextLevel__Fv", calls, none)
             if (call.reg64(s5) != call.reg64(v0))
                 break;
             call.leave(v0, sdata->shell);
-            call.leave(v1, call.read<uint32_t>(call.reg(s0)));
+            call.leave(v1, as<NextLevelPair>(call.reg(s0) - 0x4)->secondNext);
         }
         else
         {
             call.leave(v0, sdata->shell);
-            call.leave(v1, call.read<uint32_t>(call.reg(s4)));
+            // type: s4 NextLevelPair
+            call.leave(v1, as<NextLevelPair>(call.reg(s4))->firstNext);
         }
         call.leave(v0, call.reg(v0) + call.reg(s3));
         // type: v0 ShellInfo 0x18000
@@ -5718,14 +5723,14 @@ aligned:
     call.leave(s5, 0x48);
     call.leave(s7, 0x90);
 copy:
-    call.leave64(t4, call.read<uint64_t>(call.reg(a2)));
-    call.leave64(a3, call.read<uint64_t>(call.reg(a2) + 8));
-    call.leave64(t0, call.read<uint64_t>(call.reg(a2) + 0x10));
-    call.leave64(t2, call.read<uint64_t>(call.reg(a2) + 0x18));
-    call.write<uint64_t>(call.reg(a0), call.reg64(t4));
-    call.write<uint64_t>(call.reg(a0) + 8, call.reg64(a3));
-    call.write<uint64_t>(call.reg(a0) + 0x10, call.reg64(t0));
-    call.write<uint64_t>(call.reg(a0) + 0x18, call.reg64(t2));
+    call.leave64(t4, call.read<uint64_t>(call.reg(a2))); // block copy
+    call.leave64(a3, call.read<uint64_t>(call.reg(a2) + 8)); // block copy
+    call.leave64(t0, call.read<uint64_t>(call.reg(a2) + 0x10)); // block copy
+    call.leave64(t2, call.read<uint64_t>(call.reg(a2) + 0x18)); // block copy
+    call.write<uint64_t>(call.reg(a0), call.reg64(t4)); // block copy
+    call.write<uint64_t>(call.reg(a0) + 8, call.reg64(a3)); // block copy
+    call.write<uint64_t>(call.reg(a0) + 0x10, call.reg64(t0)); // block copy
+    call.write<uint64_t>(call.reg(a0) + 0x18, call.reg64(t2)); // block copy
     call.leave(a2, call.reg(a2) + 0x20);
     call.leave(a0, call.reg(a0) + 0x20);
     if (call.reg64(a2) != call.reg64(v0))

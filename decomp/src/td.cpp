@@ -17,6 +17,7 @@ using tmb::decomp::records::hierhead;
 #include <bit>
 using tmb::decomp::sdata;
 #include "tmb/decomp/routine.h"
+#include "records/HierHeadRef.h"
 #include "records/GameConst.h"
 #include "records/TdResult.h"
 #include "frames/td.h"
@@ -33,6 +34,7 @@ using tmb::decomp::sdata;
 
 namespace sym = tmb::decomp::symbols;
 using tmb::decomp::Call;
+using tmb::decomp::records::HierHeadRef;
 using tmb::decomp::records::GameConst;
 using tmb::decomp::element;
 using tmb::decomp::records::TdResult;
@@ -106,11 +108,13 @@ TMB_ROUTINE(0x1eeba0, "tdPop__FP8_tdstackPP9_hierhead", leaf, v0)
         const float value = as<TdCurStack>(product + 0x746870)->pointX;
         const int32_t value2 = std::bit_cast<int32_t>(as<TdCurStack>(product + 0x746870)->childCursor);
         as<TdCurStack>(call.arg(0))->pointX = value;
-        const int32_t value3 = call.read<int32_t>(value2);
+        // type: value2 HierHeadRef
+        const int32_t value3 = std::bit_cast<int32_t>(as<HierHeadRef>(value2)->head);
         const float value4 = as<TdCurStack>(product + 0x746870)->pointY;
         const uint16_t value5 = std::bit_cast<uint16_t>(as<TdCurStack>(product + 0x746870)->triggerId);
         as<TdCurStack>(call.arg(0))->pointY = value4;
-        call.write<int32_t>(call.arg(1), static_cast<int32_t>(value3));
+        // type: a1 HierHeadRef
+        as<HierHeadRef>(call.arg(1))->head = std::bit_cast<uint32_t>(static_cast<int32_t>(static_cast<int32_t>(value3)));
         const float value6 = as<TdCurStack>(product + 0x746870)->pointZ;
         as<TdCurStack>(call.arg(0))->triggerId = static_cast<int16_t>(static_cast<uint32_t>(value5));
         as<TdCurStack>(call.arg(0))->pointZ = value6;
@@ -349,7 +353,8 @@ nextLevel:
         goto stepLevel;
     call.leave(v0, 1);
     call.leave(v1, as<hierlod>(call.reg(a0))->levelHead);
-    call.write<uint32_t>(call.reg(a1), call.reg(v1));
+    // type: a1 HierHeadRef
+    as<HierHeadRef>(call.reg(a1))->head = call.reg(v1);
     goto done;
 stepLevel:
     call.leave(a2, call.reg(a2) + 1);
@@ -666,7 +671,8 @@ afterInverseTransform:
 pushChildren:
     call.leave(v1, as<animtransform>(call.reg(s1))->childCount);
     call.leave(a2, call.reg(v1) - 0x1);
-    call.write<uint32_t>(call.reg(s4), call.reg(v0));
+    // type: s4 HierHeadRef
+    as<HierHeadRef>(call.reg(s4))->head = call.reg(v0);
     if (call.reg64(a2) == 0)
         goto afterTdPush;
     call.move(a1, s0);

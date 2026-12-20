@@ -1355,14 +1355,14 @@ stateAllocated:
     call.move(a0, v0);
     call.move(v1, s1);
 rememberCopy:
-    call.leave64(a2, call.read<uint64_t>(call.reg(v1)));
-    call.leave64(a3, call.read<uint64_t>(call.reg(v1) + 8));
-    call.leave64(t0, call.read<uint64_t>(call.reg(v1) + 0x10));
-    call.leave64(t1, call.read<uint64_t>(call.reg(v1) + 0x18));
-    call.write<uint64_t>(call.reg(a0), call.reg64(a2));
-    call.write<uint64_t>(call.reg(a0) + 8, call.reg64(a3));
-    call.write<uint64_t>(call.reg(a0) + 0x10, call.reg64(t0));
-    call.write<uint64_t>(call.reg(a0) + 0x18, call.reg64(t1));
+    call.leave64(a2, call.read<uint64_t>(call.reg(v1))); // block copy
+    call.leave64(a3, call.read<uint64_t>(call.reg(v1) + 8)); // block copy
+    call.leave64(t0, call.read<uint64_t>(call.reg(v1) + 0x10)); // block copy
+    call.leave64(t1, call.read<uint64_t>(call.reg(v1) + 0x18)); // block copy
+    call.write<uint64_t>(call.reg(a0), call.reg64(a2)); // block copy
+    call.write<uint64_t>(call.reg(a0) + 8, call.reg64(a3)); // block copy
+    call.write<uint64_t>(call.reg(a0) + 0x10, call.reg64(t0)); // block copy
+    call.write<uint64_t>(call.reg(a0) + 0x18, call.reg64(t1)); // block copy
     call.leave(v1, call.reg(v1) + 0x20);
     call.leave(a0, call.reg(a0) + 0x20);
     if (call.reg64(v1) != call.reg64(a1))
@@ -1370,12 +1370,12 @@ rememberCopy:
         if (call.checkpoint(32, kRememberCopy)) return;
         goto rememberCopy;
     }
-    call.leave64(a1, call.read<uint64_t>(call.reg(v1)));
-    call.leave64(a2, call.read<uint64_t>(call.reg(v1) + 8));
-    call.leave64(a3, call.read<uint64_t>(call.reg(v1) + 0x10));
-    call.write<uint64_t>(call.reg(a0), call.reg64(a1));
-    call.write<uint64_t>(call.reg(a0) + 8, call.reg64(a2));
-    call.write<uint64_t>(call.reg(a0) + 0x10, call.reg64(a3));
+    call.leave64(a1, call.read<uint64_t>(call.reg(v1))); // block copy
+    call.leave64(a2, call.read<uint64_t>(call.reg(v1) + 8)); // block copy
+    call.leave64(a3, call.read<uint64_t>(call.reg(v1) + 0x10)); // block copy
+    call.write<uint64_t>(call.reg(a0), call.reg64(a1)); // block copy
+    call.write<uint64_t>(call.reg(a0) + 8, call.reg64(a2)); // block copy
+    call.write<uint64_t>(call.reg(a0) + 0x10, call.reg64(a3)); // block copy
     call.write<uint32_t>(call.reg(s1) + 0x2f0, call.reg(v0));
     goto insnDone;
 restoreState:
@@ -1384,14 +1384,14 @@ restoreState:
     call.leave(v0, call.reg(a0) + 0x2e0);
     call.move(a2, a0);
 restoreCopy:
-    call.leave64(t1, call.read<uint64_t>(call.reg(a2)));
-    call.leave64(v1, call.read<uint64_t>(call.reg(a2) + 8));
-    call.leave64(a3, call.read<uint64_t>(call.reg(a2) + 0x10));
-    call.leave64(t0, call.read<uint64_t>(call.reg(a2) + 0x18));
-    call.write<uint64_t>(call.reg(a1), call.reg64(t1));
-    call.write<uint64_t>(call.reg(a1) + 8, call.reg64(v1));
-    call.write<uint64_t>(call.reg(a1) + 0x10, call.reg64(a3));
-    call.write<uint64_t>(call.reg(a1) + 0x18, call.reg64(t0));
+    call.leave64(t1, call.read<uint64_t>(call.reg(a2))); // block copy
+    call.leave64(v1, call.read<uint64_t>(call.reg(a2) + 8)); // block copy
+    call.leave64(a3, call.read<uint64_t>(call.reg(a2) + 0x10)); // block copy
+    call.leave64(t0, call.read<uint64_t>(call.reg(a2) + 0x18)); // block copy
+    call.write<uint64_t>(call.reg(a1), call.reg64(t1)); // block copy
+    call.write<uint64_t>(call.reg(a1) + 8, call.reg64(v1)); // block copy
+    call.write<uint64_t>(call.reg(a1) + 0x10, call.reg64(a3)); // block copy
+    call.write<uint64_t>(call.reg(a1) + 0x18, call.reg64(t0)); // block copy
     call.leave(a2, call.reg(a2) + 0x20);
     call.leave(a1, call.reg(a1) + 0x20);
     if (call.reg64(a2) != call.reg64(v0))
@@ -1399,12 +1399,12 @@ restoreCopy:
         if (call.checkpoint(32, kRestoreCopy)) return;
         goto restoreCopy;
     }
-    call.leave64(t1, call.read<uint64_t>(call.reg(a2)));
-    call.leave64(v0, call.read<uint64_t>(call.reg(a2) + 8));
-    call.leave64(v1, call.read<uint64_t>(call.reg(a2) + 0x10));
-    call.write<uint64_t>(call.reg(a1), call.reg64(t1));
-    call.write<uint64_t>(call.reg(a1) + 8, call.reg64(v0));
-    call.write<uint64_t>(call.reg(a1) + 0x10, call.reg64(v1));
+    call.leave64(t1, call.read<uint64_t>(call.reg(a2))); // block copy
+    call.leave64(v0, call.read<uint64_t>(call.reg(a2) + 8)); // block copy
+    call.leave64(v1, call.read<uint64_t>(call.reg(a2) + 0x10)); // block copy
+    call.write<uint64_t>(call.reg(a1), call.reg64(t1)); // block copy
+    call.write<uint64_t>(call.reg(a1) + 8, call.reg64(v0)); // block copy
+    call.write<uint64_t>(call.reg(a1) + 0x10, call.reg64(v1)); // block copy
     if (call.callGuest(8, kFree, kStateFreed)) return;
 stateFreed:
     call.move(v0, s0);
@@ -1690,14 +1690,14 @@ copyState:
 startCopy:
     call.move(v0, s7);
 copyWords:
-    call.leave64(v1, call.read<uint64_t>(call.reg(a0)));
-    call.leave64(a1, call.read<uint64_t>(call.reg(a0) + 8));
-    call.leave64(a2, call.read<uint64_t>(call.reg(a0) + 0x10));
-    call.leave64(a3, call.read<uint64_t>(call.reg(a0) + 0x18));
-    call.write<uint64_t>(call.reg(v0), call.reg64(v1));
-    call.write<uint64_t>(call.reg(v0) + 8, call.reg64(a1));
-    call.write<uint64_t>(call.reg(v0) + 0x10, call.reg64(a2));
-    call.write<uint64_t>(call.reg(v0) + 0x18, call.reg64(a3));
+    call.leave64(v1, call.read<uint64_t>(call.reg(a0))); // block copy
+    call.leave64(a1, call.read<uint64_t>(call.reg(a0) + 8)); // block copy
+    call.leave64(a2, call.read<uint64_t>(call.reg(a0) + 0x10)); // block copy
+    call.leave64(a3, call.read<uint64_t>(call.reg(a0) + 0x18)); // block copy
+    call.write<uint64_t>(call.reg(v0), call.reg64(v1)); // block copy
+    call.write<uint64_t>(call.reg(v0) + 8, call.reg64(a1)); // block copy
+    call.write<uint64_t>(call.reg(v0) + 0x10, call.reg64(a2)); // block copy
+    call.write<uint64_t>(call.reg(v0) + 0x18, call.reg64(a3)); // block copy
     call.leave(a0, call.reg(a0) + 0x20);
     call.leave(v0, call.reg(v0) + 0x20);
     if (call.reg64(a0) != call.reg64(s5))
@@ -1705,10 +1705,10 @@ copyWords:
         if (call.checkpoint(32, kCopyWords)) return;
         goto copyWords;
     }
-    call.leave64(v1, call.read<uint64_t>(call.reg(a0)));
-    call.leave64(a1, call.read<uint64_t>(call.reg(a0) + 8));
-    call.write<uint64_t>(call.reg(v0), call.reg64(v1));
-    call.write<uint64_t>(call.reg(v0) + 8, call.reg64(a1));
+    call.leave64(v1, call.read<uint64_t>(call.reg(a0))); // block copy
+    call.leave64(a1, call.read<uint64_t>(call.reg(a0) + 8)); // block copy
+    call.write<uint64_t>(call.reg(v0), call.reg64(v1)); // block copy
+    call.write<uint64_t>(call.reg(v0) + 8, call.reg64(a1)); // block copy
     call.move(v0, s7);
 done:
     call.leave64(ra, as<Ctor2Frame>(call.sp())->savedRa);

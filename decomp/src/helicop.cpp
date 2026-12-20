@@ -17,6 +17,7 @@ using tmb::decomp::records::Helicopter;
 #include "smalldata.h"
 using tmb::decomp::sdata;
 #include "tmb/decomp/routine.h"
+#include "records/GameConst.h"
 #include "records/PickupSlot.h"
 #include "records/FVector.h"
 #include "frames/helicop.h"
@@ -28,6 +29,7 @@ using tmb::decomp::sdata;
 
 namespace sym = tmb::decomp::symbols;
 using tmb::decomp::Call;
+using tmb::decomp::records::GameConst;
 using tmb::decomp::fieldAt;
 using tmb::decomp::records::PickupSlot;
 using tmb::decomp::records::FVector;
@@ -2684,11 +2686,11 @@ drawReady:
     call.leave(v0, 0x4e0000);
     call.leave(at, 0x40e00000); // 7.0f
     f[20] = call.reg(at);
-    call.leave64(s4, call.read<uint64_t>(call.reg(v0) + 0x56d0));
+    call.leave64(s4, element<&GameConst::heliSparkColour>(call.reg(v0) + 0x56d0));
     call.leave(s6, call.sp() + offsetof(HelicopterUpdateTransFrame, lineEndX));
     call.leave(v0, call.reg(v0) + 0x56d0);
     call.leave(s5, call.sp() + offsetof(HelicopterUpdateTransFrame, lineColour));
-    call.leave64(s3, call.read<uint64_t>(call.reg(v0) + 8));
+    call.leave64(s3, element<&GameConst::heliSparkColour>(call.reg(v0) + 0x8));
     call.leave(s0, 4);
     as<HelicopterUpdateTransFrame>(call.sp())->lineColour = call.reg64(s4);
 line:

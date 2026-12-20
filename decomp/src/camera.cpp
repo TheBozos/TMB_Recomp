@@ -19,6 +19,7 @@ using tmb::decomp::records::Vehicle;
 using tmb::decomp::sdata;
 #include "tmb/decomp/ps2float.h"
 #include "tmb/decomp/routine.h"
+#include "records/GameConst.h"
 #include "frames/camera.h"
 #include "records/HdResult.h"
 #include "records/FVector.h"
@@ -28,6 +29,7 @@ using tmb::decomp::sdata;
 namespace sym = tmb::decomp::symbols;
 namespace ps2 = tmb::decomp::ps2;
 using tmb::decomp::Call;
+using tmb::decomp::records::GameConst;
 using tmb::decomp::element;
 using tmb::decomp::fieldAt;
 using namespace tmb::decomp::frames;
@@ -2306,8 +2308,8 @@ notOrbit:
     call.leave(v0, 0x4e0000);
     call.leave(s1, call.reg(s7) + 0x20);
     call.leave(v1, call.reg(v0) + 0x4ca0); // the hood offset at 0x4e4ca0
-    call.leave64(a0, call.read<uint64_t>(call.reg(v0) + 0x4ca0));
-    call.leave64(a2, call.read<uint64_t>(call.reg(v1) + 8));
+    call.leave64(a0, element<&GameConst::cameraHoodOffset>(call.reg(v0) + 0x4ca0));
+    call.leave64(a2, element<&GameConst::cameraHoodOffset>(call.reg(v1) + 0x8));
     call.leave(s7, call.reg(s7) + 0x10);
     as<CameraUpdateFrame>(call.sp())->offsetXY = call.reg64(a0);
     call.leave(a1, 0x230000);

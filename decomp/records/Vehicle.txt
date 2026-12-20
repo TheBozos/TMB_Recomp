@@ -751,3 +751,4 @@ array 2388 uint32_t satellites 3  # launcher +0x248: the satellites launched, by
 2810 uint32_t steerInputX (float) the steering input's first component; the mine/rear weapon detonation checks treat the car as idle when +0x2810, +0x2814 and +0x2818 are all 0 (aiCheckShadowDetonation, aiCheckForGoodRearShot)
 2814 uint32_t steerInputY (float) the steering input's second component (see steerInputX)
 2818 uint32_t steerInputZ (float) the steering input's third component (see steerInputX)
+view 480 uint64_t trapFlagsDword caughtInTrap (+0x480) and the bytes after it read as one doubleword (UpdateSpecial)

@@ -482,14 +482,14 @@ afterHoserGetHoserInfo1:
     call.leave(a0, call.reg(s0) + 0x1350);
     call.leave(v0, call.reg(s0) + 0x10);
 copyHoser:
-    call.leave64(a1, call.read<uint64_t>(call.reg(v0)));
-    call.leave64(a2, call.read<uint64_t>(call.reg(v0) + 8));
-    call.leave64(a3, call.read<uint64_t>(call.reg(v0) + 0x10));
-    call.leave64(t0, call.read<uint64_t>(call.reg(v0) + 0x18));
-    call.write<uint64_t>(call.reg(v1), call.reg64(a1));
-    call.write<uint64_t>(call.reg(v1) + 8, call.reg64(a2));
-    call.write<uint64_t>(call.reg(v1) + 0x10, call.reg64(a3));
-    call.write<uint64_t>(call.reg(v1) + 0x18, call.reg64(t0));
+    call.leave64(a1, call.read<uint64_t>(call.reg(v0))); // block copy
+    call.leave64(a2, call.read<uint64_t>(call.reg(v0) + 8)); // block copy
+    call.leave64(a3, call.read<uint64_t>(call.reg(v0) + 0x10)); // block copy
+    call.leave64(t0, call.read<uint64_t>(call.reg(v0) + 0x18)); // block copy
+    call.write<uint64_t>(call.reg(v1), call.reg64(a1)); // block copy
+    call.write<uint64_t>(call.reg(v1) + 8, call.reg64(a2)); // block copy
+    call.write<uint64_t>(call.reg(v1) + 0x10, call.reg64(a3)); // block copy
+    call.write<uint64_t>(call.reg(v1) + 0x18, call.reg64(t0)); // block copy
     call.leave(v0, call.reg(v0) + 0x20);
     call.leave(v1, call.reg(v1) + 0x20);
     if (call.reg64(v0) != call.reg64(a0))

@@ -93,7 +93,7 @@ TMB_ROUTINE(0x156498, "pickupGetPickupsWeaponType__7PickupsP3_cs", leaf, v0)
     }
     else
     {
-        const int32_t value3 = call.read<int32_t>((((static_cast<uint32_t>(value2) >> 18) - 0x1388u << 2) + sym::PICKUP_WEAPON_MAPPING.address));
+        const int32_t value3 = std::bit_cast<int32_t>(element<&GameData::PICKUP_WEAPON_MAPPING>((((static_cast<uint32_t>(value2) >> 18) - 0x1388u << 2) + sym::PICKUP_WEAPON_MAPPING.address)));
         call.ret(value3);
 
         // The registers the original leaves.

@@ -27,6 +27,7 @@ using tmb::decomp::records::Vehicle;
 using tmb::decomp::sdata;
 #include "tmb/decomp/ps2float.h"
 #include "tmb/decomp/routine.h"
+#include "records/hierhead.h"
 #include "records/AttractorPoints.h"
 #include "records/PointLight.h"
 #include "records/Destructible.h"
@@ -45,6 +46,7 @@ using tmb::decomp::sdata;
 namespace sym = tmb::decomp::symbols;
 namespace ps2 = tmb::decomp::ps2;
 using tmb::decomp::Call;
+using tmb::decomp::records::hierhead;
 using tmb::decomp::records::AttractorPoints;
 using tmb::decomp::fieldAt;
 using tmb::decomp::records::PointLight;
@@ -71,18 +73,20 @@ TMB_ROUTINE(0x1aaa58, "vehicleDecrementTurbo__7Vehicle", leaf, v0)
     }
     else
     {
-        const int8_t value2 = call.read<int8_t>(call.arg(0) + 0x489u);
+        // type: a0 Vehicle
+        const int8_t value2 = std::bit_cast<int8_t>(as<Vehicle>(call.arg(0))->flags488Byte1);
         if (static_cast<int32_t>(static_cast<uint32_t>(static_cast<int32_t>(value2))) != 0)
         {
             call.ret(static_cast<uint32_t>(static_cast<int32_t>(value2)));
         }
         else
         {
-            const float value3 = call.read<float>(call.arg(0) + 0x410u);
+            // type: a0 Vehicle
+            const float value3 = std::bit_cast<float>(as<Vehicle>(call.arg(0))->turbo);
             const float value4 = call.read<float>(0x4fa05cu);
             const float f0 = ps2::sub(value3, value4);
             const bool isSet = ps2::less(f0, ps2::value(0x0u));
-            call.write<float>(call.arg(0) + 0x410u, f0);
+            as<Vehicle>(call.arg(0))->turbo = std::bit_cast<uint32_t>(static_cast<float>(f0));
             if (!isSet)
             {
                 call.ret(static_cast<uint32_t>(static_cast<int32_t>(value2)));
@@ -96,7 +100,8 @@ TMB_ROUTINE(0x1aaa58, "vehicleDecrementTurbo__7Vehicle", leaf, v0)
             }
             else
             {
-                call.write<uint32_t>(call.arg(0) + 0x410u, 0u);
+                // type: a0 Vehicle
+                as<Vehicle>(call.arg(0))->turbo = 0u;
                 call.ret(static_cast<uint32_t>(static_cast<int32_t>(value2)));
                 call.retFloat(f0);
 
@@ -1335,8 +1340,9 @@ TMB_ROUTINE(0x1adf68, "tankerTakeHit__7Vehiclei", calls, none)
     }
 sounded:
     call.leave(v0, target());
+    // type: v0 TheGame 0x1a8000
     call.move(a0, s1);
-    call.leave(a1, call.read<uint32_t>(call.reg(v0) + 0x3500) + 0x10);
+    call.leave(a1, element<&TheGame::finalBoss>(call.reg(v0) + 0x3420).cs + 0x10);
     if (call.callGuest(8, kManhatDist, kMeasured))
         return;
 measured:
@@ -1375,13 +1381,16 @@ info:
 direction:
     {
         const uint32_t keeper = target();
+        // type: keeper TheGame 0x1a8000
         call.move(a1, s0);
         call.leave(a0, sdata->interactives);
         call.leave(a2, kHit);
         call.leave(a3, 0);
         call.leave(v0, call.read<uint32_t>(keeper + 0x3500));
-        call.leave(v1, call.read<uint32_t>(call.reg(v0)));
-        call.leave(t0, (call.read<uint32_t>(call.reg(v1)) >> 7) & 0x7ff);
+        // type: v0 HierCsPool
+        call.leave(v1, as<HierCsPool>(call.reg(v0))->epNode);
+        // type: v1 hierhead
+        call.leave(t0, (as<hierhead>(call.reg(v1))->word >> 7) & 0x7ff);
         if (call.callGuest(8, kDispatchHit, kDispatched))
             return;
     }
@@ -8587,19 +8596,19 @@ TMB_ROUTINE(0x1ad9a0, "minionTakeHit__7Vehiclei", calls, none)
     call.move(s1, a0);
     as<VehicleMinionTakeHitFrame>(call.sp())->savedF20 = f[20];
     call.move(s3, a1);
-    call.leave64(t7, call.read<uint64_t>(call.reg(v0) + 0x1a10));
+    call.leave64(t7, element<&GameConst::minionShieldOffsets>(call.reg(v0) + 0x1a10));
     call.leave(v1, 0x150000);
-    call.leave64(s0, call.read<uint64_t>(call.reg(a2) + 8));
+    call.leave64(s0, element<&GameConst::minionShieldOffsets>(call.reg(a2) + 0x8));
     call.leave64(v1, call.reg64(v1) | 0x560ull);
-    call.leave64(t4, call.read<uint64_t>(call.reg(t0) + 8));
+    call.leave64(t4, element<&GameConst::minionShieldOffsets>(call.reg(t0) + 0x8));
     call.leave(s4, 0);
-    call.leave64(t6, call.read<uint64_t>(call.reg(a3) + 0x1a20));
+    call.leave64(t6, element<&GameConst::minionShieldOffsets>(call.reg(a3) + 0x1a20));
     call.leave(s5, 0);
-    call.leave64(t0, call.read<uint64_t>(call.reg(t1) + 0x1a30));
+    call.leave64(t0, element<&GameConst::minionShieldOffsets>(call.reg(t1) + 0x1a30));
     call.leave(a3, 0x3e8);
-    call.leave64(a2, call.read<uint64_t>(call.reg(t3) + 8));
-    call.leave64(a1, call.read<uint64_t>(call.reg(t2) + 0x1a40));
-    call.leave64(a0, call.read<uint64_t>(call.reg(t5) + 8));
+    call.leave64(a2, element<&GameConst::minionShieldOffsets>(call.reg(t3) + 0x8));
+    call.leave64(a1, element<&GameConst::minionShieldOffsets>(call.reg(t2) + 0x1a40));
+    call.leave64(a0, element<&GameConst::minionShieldOffsets>(call.reg(t5) + 0x8));
     call.leave(v0, sdata->game);
     as<VehicleMinionTakeHitFrame>(call.sp())->shield0Offset = call.reg64(t7);
     call.leave(s2, call.reg(v0) + call.reg(v1));
@@ -13647,7 +13656,7 @@ shellGroup:
     call.leave(v1, call.reg(t1) + call.reg(a2));
     call.leave(a0, 0xf);
 shellEntry:
-    call.leave(v0, call.read<uint32_t>(call.reg(v1) + 0xa8));
+    call.leave(v0, as<Vehicle>(call.reg(v1) - 0x2000)->vehicleKind);
     if (call.reg64(v0) != call.reg64(a3))
     {
         call.leave(a0, call.reg(a0) - 0x1);
@@ -13657,7 +13666,7 @@ shellEntry:
     call.write<uint32_t>(call.reg(v1) - 0x94, 0);
     if (call.reg64(v0) != call.reg64(t0))
         goto nextEntry;
-    call.write<uint32_t>(call.reg(v1), 0);
+    as<Vehicle>(call.reg(v1) - 0x3e4)->jumpLift = 0;
 nextEntry:
     call.leave(a0, call.reg(a0) - 0x1);
 entryDone:

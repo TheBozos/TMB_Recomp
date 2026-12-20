@@ -4,6 +4,7 @@
 #pragma once
 
 #include "tmb/decomp/guest.h"
+#include "StreamVoiceSlot.h"
 #include "StreamingSound.h"
 
 #include <cstddef>
@@ -29,10 +30,7 @@ namespace tmb::decomp::records
         uint32_t rhythmFadeDownRate;             // +0x30 (float) AmbientSoundManager +0x30: gRhythmFadeDownRate (rhythm fade seconds)
         uint32_t ambientFadeUpRate;              // +0x34 (float) AmbientSoundManager +0x34: gAmbientFadeUpRate
         uint32_t ambientFadeDownRate;            // +0x38 (float) AmbientSoundManager +0x38: gAmbientFadeDownRate (ambient fade seconds)
-        uint32_t streamSlot0Free;                // +0x3c AmbientSoundManager(+0x1b2a50)+0x3c: stream voice slot 0 free (1); slots {free, stream} 8 bytes x2; updateStream frees, initAmbientSound sets 1
-        uint32_t streamSlot0Stream;              // +0x40 slot 0's StreamingSound* (updateStream, set when a waiting stream starts); indexed slots[i] via reg-0x1b2a8c
-        uint32_t streamSlot1Free;                // +0x44 voice slot 1 free (1); initAmbientSound sets 1
-        uint32_t streamSlot1Stream;              // +0x48 slot 1's StreamingSound/SFXStreamingSound* (evaluateSFXState sets it when it takes slot 1)
+        StreamVoiceSlot streamSlots[2];          // +0x3c
         uint8_t pad0[0x4];
         StreamingSound carScreams[15];           // +0x50
         StreamingSound famDie[2];                // +0x500
@@ -86,10 +84,7 @@ namespace tmb::decomp::records
     static_assert(offsetof(AmbientSoundManager, rhythmFadeDownRate) == 0x30);
     static_assert(offsetof(AmbientSoundManager, ambientFadeUpRate) == 0x34);
     static_assert(offsetof(AmbientSoundManager, ambientFadeDownRate) == 0x38);
-    static_assert(offsetof(AmbientSoundManager, streamSlot0Free) == 0x3c);
-    static_assert(offsetof(AmbientSoundManager, streamSlot0Stream) == 0x40);
-    static_assert(offsetof(AmbientSoundManager, streamSlot1Free) == 0x44);
-    static_assert(offsetof(AmbientSoundManager, streamSlot1Stream) == 0x48);
+    static_assert(offsetof(AmbientSoundManager, streamSlots) == 0x3c);
     static_assert(offsetof(AmbientSoundManager, carScreams) == 0x50);
     static_assert(offsetof(AmbientSoundManager, famDie) == 0x500);
     static_assert(offsetof(AmbientSoundManager, scream) == 0x5a0);

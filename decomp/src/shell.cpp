@@ -791,7 +791,7 @@ TMB_ROUTINE(0x160eb0, "InitPlayerLives__5Shell", calls, none)
             return;
         call.leave(v1, (call.reg(a0) << 2) + kTable);
         call.leave(v0, kTable);
-        call.leave(a0, call.read<uint32_t>(call.reg(v1)));
+        call.leave(a0, element<&GameConst::initPlayerLivesJumps>(call.reg(v1)));
         const uint32_t target = call.reg(a0);
         switch (target)
         {
@@ -922,8 +922,9 @@ TMB_ROUTINE(0x160100, "EvaluateOnePlayerChallengeStatus__5Shelli", calls, none)
         if (call.reg64(a1) == 3)
         {
             call.leave(v0, call.reg(s1) + kShellPart);
-            call.write<uint32_t>(call.reg(v0) + 0x2384, 0);
-            call.write<uint32_t>(call.reg(v0) + 0x2380, 0);
+            // type: v0 ShellInfo 0x18000
+            fieldAt<&ShellInfo::stayInGame>(call.reg(v0) + 0x2384) = 0;
+            fieldAt<&ShellInfo::gameRunning>(call.reg(v0) + 0x2380) = 0;
         }
         return close();
     }
@@ -1603,14 +1604,14 @@ aligned:
     call.leave(s4, call.sp() + offsetof(ShellFormatFilenameFrame, pcarFormat));
     call.leave(s3, call.reg(t0) << 5);
 copy:
-    call.leave64(a2, call.read<uint64_t>(call.reg(v1)));
-    call.leave64(a3, call.read<uint64_t>(call.reg(v1) + 8));
-    call.leave64(t1, call.read<uint64_t>(call.reg(v1) + 0x10));
-    call.leave64(t2, call.read<uint64_t>(call.reg(v1) + 0x18));
-    call.write<uint64_t>(call.reg(a0), call.reg64(a2));
-    call.write<uint64_t>(call.reg(a0) + 8, call.reg64(a3));
-    call.write<uint64_t>(call.reg(a0) + 0x10, call.reg64(t1));
-    call.write<uint64_t>(call.reg(a0) + 0x18, call.reg64(t2));
+    call.leave64(a2, call.read<uint64_t>(call.reg(v1))); // block copy
+    call.leave64(a3, call.read<uint64_t>(call.reg(v1) + 8)); // block copy
+    call.leave64(t1, call.read<uint64_t>(call.reg(v1) + 0x10)); // block copy
+    call.leave64(t2, call.read<uint64_t>(call.reg(v1) + 0x18)); // block copy
+    call.write<uint64_t>(call.reg(a0), call.reg64(a2)); // block copy
+    call.write<uint64_t>(call.reg(a0) + 8, call.reg64(a3)); // block copy
+    call.write<uint64_t>(call.reg(a0) + 0x10, call.reg64(t1)); // block copy
+    call.write<uint64_t>(call.reg(a0) + 0x18, call.reg64(t2)); // block copy
     call.leave(v1, call.reg(v1) + 0x20);
     call.leave(a0, call.reg(a0) + 0x20);
     if (call.reg64(v1) != call.reg64(v0))
@@ -2246,6 +2247,7 @@ checkWave15:
     call.leave(v0, sdata->shell);
     call.leave(v1, 1);
     call.leave(v0, call.reg(v0) + call.reg(a1));
+    // type: v0 ShellInfo 0x18000
     call.leave(a0, element<&ShellInfo::entries>(call.reg(v0) + 0x2250).item[5].positionY);
     call.leave(a1, 0x10000);
     if (call.reg64(a0) != call.reg64(v1))
@@ -2258,9 +2260,10 @@ checkWave15:
     }
     call.leave(a0, sdata->game);
     call.leave(a1, 0xde);
-    call.write<uint32_t>(call.reg(v0) + 0x2188, call.reg(v1));
+    // type: v0 ShellInfo 0x18000
+    fieldAt<&ShellInfo::unlockPending>(call.reg(v0) + 0x2188) = call.reg(v1);
     call.leave(a2, 0);
-    call.write<uint32_t>(call.reg(v0) + 0x2208, 0);
+    element<&ShellInfo::levelLocked>(call.reg(v0) + 0x2208) = 0;
     call.leave(a3, 0);
     call.leave(t0, 1);
     if (call.callGuest(8, kAddMessage, kMessageMode1)) return;
@@ -2514,6 +2517,7 @@ toNewRound:
     // type: a2 ShellInfo 0x18000
     fieldAt<&ShellInfo::gameRunning>(call.reg(a2) + 0x2380) = call.reg(t0);
     call.leave(s2, call.reg(s4) + call.reg(v0));
+    // type: s2 ShellInfo 0x19da4
     // type: a2 ShellInfo 0x18000
     fieldAt<&ShellInfo::stayInGame>(call.reg(a2) + 0x2384) = 0;
     call.leave(s4, call.reg(a2) + 0x1db4);
@@ -2521,7 +2525,7 @@ toNewRound:
     call.leave64(s3, call.reg64(s3) | 0xc0d0ull);
     call.leave(s5, 6);
 newRound:
-    call.leave(v1, call.read<uint32_t>(call.reg(s2) + 0x9c));
+    call.leave(v1, std::bit_cast<uint32_t>(element<&ShellInfo::lastManRounds>(call.reg(s2) + 0x9c)));
     call.move(a1, s1);
     call.leave(a0, sdata->game);
     call.move(a3, s1);
@@ -2531,7 +2535,7 @@ newRound:
     call.leave(s0, call.reg(s1) << 2);
     call.leave(v0, element<&ShellInfo::aiCar>(call.reg(v1)));
     call.move(a2, v0);
-    call.write<uint32_t>(call.reg(s2), call.reg(v0));
+    element<&ShellInfo::playerCar>(call.reg(s2)) = call.reg(v0);
     if (call.callGuest(8, kSetPlayerCar, kRoundCar)) return;
 roundCar:
     call.leave(v0, sdata->game);
@@ -3495,6 +3499,7 @@ saved:
     call.leave(fp, call.reg(s4) + call.reg(s3));
     // type: fp ShellInfo 0x18000
     call.leave(s1, call.reg(s4) + call.reg(v0));
+    // type: s1 ShellInfo 0x1a330
     call.leave(s6, 0x1b0000);
     call.leave(s5, 0x2d00);
     call.leave(s2, 0);
@@ -3535,9 +3540,9 @@ loseLife:
     call.leave(v1, element<&ShellInfo::playerLives>(call.reg(v0)));
     call.leave(v1, call.reg(v1) - 0x1);
     element<&ShellInfo::playerLives>(call.reg(v0)) = call.reg(v1);
-    call.leave(a0, call.read<uint32_t>(call.reg(s1) + 0x10));
+    call.leave(a0, element<&ShellInfo::playerDeaths>(call.reg(s1) + 0x10));
     call.leave(a0, call.reg(a0) + 1);
-    call.write<uint32_t>(call.reg(s1) + 0x10, call.reg(a0));
+    element<&ShellInfo::playerDeaths>(call.reg(s1) + 0x10) = call.reg(a0);
 alive:
     call.leave(v0, call.reg(a1) + call.reg(s6));
     // type: v0 TheGame 0x1b0000
@@ -3550,11 +3555,11 @@ alive:
     call.leave(v0, 0x140000);
     if (!bozo::fcond(ctx))
         goto camera;
-    call.leave(v0, call.read<uint32_t>(call.reg(s1)));
+    call.leave(v0, element<&ShellInfo::playerScore>(call.reg(s1)));
     call.leave(s7, call.reg(s7) + 1);
     as<ShellEvaluateMultiPlayerBattleStatusFrame>(call.sp())->survivor = call.reg(s0);
     call.leave(v0, call.reg(v0) + 1);
-    call.write<uint32_t>(call.reg(s1), call.reg(v0));
+    element<&ShellInfo::playerScore>(call.reg(s1)) = call.reg(v0);
     call.leave(v0, 0x140000);
 camera:
     call.leave(a0, 6);
@@ -4170,6 +4175,7 @@ toTeamRestart:
     call.leave(s2, 0x140000);
     f[20] = 0;
     call.move(s4, a0);
+    // type: s4 ShellInfo 0x18000
     call.leave(fp, 0x1b0000);
     call.leave(s7, 0x2d00);
     call.leave64(s3, call.reg64(s3) | 0x8000ull);
@@ -4192,8 +4198,9 @@ teamRestart:
         goto teamRestartNext;
      if (call.callGuest(8, kPlayerInit, kTeamRestarted)) return;
 teamRestarted:
+    // type: s4 ShellInfo 0x18000
     call.leave(v0, sdata->game);
-    call.write<uint32_t>(call.reg(s4) + 0x2380, call.reg(s6));
+    fieldAt<&ShellInfo::gameRunning>(call.reg(s4) + 0x2380) = call.reg(s6);
     call.leave(a0, call.reg(v0) + call.reg(s2));
     call.leave(v1, call.reg(a0) + call.reg(s0));
     call.leave(v0, element<&Camera::pov>(call.reg(v1)));
@@ -4419,10 +4426,11 @@ kindSeven:
     call.leave64(v0, call.reg64(v0) | 0xa18cull);
     call.leave(a3, 0xffffffff);
     call.leave(a0, call.reg(t2) + call.reg(v0));
+    // type: a0 ShellInfo 0x1a18c
     call.move(v1, sp);
     call.leave(a2, 0xe);
 unlocked:
-    call.leave(v0, call.read<uint32_t>(call.reg(a0)));
+    call.leave(v0, element<&ShellInfo::carLocked>(call.reg(a0)));
     if (call.reg64(v0) == call.reg64(t0))
     {
         call.write<uint32_t>(call.reg(v1), call.reg(a3));

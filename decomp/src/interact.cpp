@@ -13,6 +13,7 @@ using tmb::decomp::records::Vehicle;
 using tmb::decomp::sdata;
 #include "tmb/decomp/ps2float.h"
 #include "tmb/decomp/routine.h"
+#include "records/DbInteractive.h"
 #include "records/GameConst.h"
 #include "records/Interactives.h"
 #include "frames/interact.h"
@@ -22,6 +23,7 @@ using tmb::decomp::sdata;
 namespace sym = tmb::decomp::symbols;
 namespace ps2 = tmb::decomp::ps2;
 using tmb::decomp::Call;
+using tmb::decomp::records::DbInteractive;
 using tmb::decomp::records::GameConst;
 using tmb::decomp::fieldAt;
 using tmb::decomp::element;
@@ -34,7 +36,7 @@ TMB_ROUTINE(0x142d70, "SetInteractive__12InteractivesiP13DbInteractiveP8_fvector
 {
     const uint32_t arg0 = call.arg(0);
     const uint32_t arg1 = call.arg(1);
-    call.write<int32_t>(call.arg(2), static_cast<int32_t>(call.arg(3)));
+    as<DbInteractive>(call.arg(2))->position = static_cast<int32_t>(call.arg(3));
     call.write<int32_t>((call.arg(0) + (call.arg(1) << 2)), static_cast<int32_t>(call.arg(2)));
 
     // The registers the original leaves.
@@ -59,7 +61,8 @@ TMB_ROUTINE(0x142d40, "Add__12Interactives16_interactiveTypeP13DbInteractiveP8_f
     }
     else
     {
-        call.write<int32_t>(call.arg(2), static_cast<int32_t>(call.arg(3)));
+        // type: a2 DbInteractive
+        as<DbInteractive>(call.arg(2))->position = static_cast<int32_t>(call.arg(3));
         // type: a0 Interactives
         as<Interactives>(call.arg(0))->count = std::bit_cast<uint32_t>(static_cast<int32_t>(static_cast<int32_t>(value + 0x1u)));
         call.ret(value);

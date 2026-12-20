@@ -520,7 +520,7 @@ TMB_ROUTINE(0x1fe510, "viewGetScreenDisplay__Fv", leaf, v0)
     if (layout >= 17)
         return call.ret(0);
     call.leave(v1, kTable + (layout << 2));
-    call.leave(a0, call.read<uint32_t>(call.reg(v1)));
+    call.leave(a0, element<&GameConst::viewGetScreenDisplayJumps>(call.reg(v1)));
     call.ret(kDisplay[layout]);
 }
 

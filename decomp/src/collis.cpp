@@ -3425,19 +3425,19 @@ L_11b618:
         return;
 afterFptodp3:
     call.leave(at, 0x4e0000);
-    call.leave64(a1, call.read<uint64_t>(call.reg(at) + 0x4e28));
+    call.leave64(a1, element<&GameConst::dblSpinout>(call.reg(at) + 0x4e28));
     call.move(a0, v0);
     if (call.callGuest(8, kDpmul, kAfterDpmul3))
         return;
 afterDpmul3:
     call.leave(at, 0x4e0000);
-    call.leave64(a1, call.read<uint64_t>(call.reg(at) + 0x4e30));
+    call.leave64(a1, element<&GameConst::dblSpinout>(call.reg(at) + 0x4e30));
     call.move(a0, v0);
     if (call.callGuest(8, kDpdiv, kAfterDpdiv))
         return;
 afterDpdiv:
     call.leave(at, 0x4e0000);
-    call.leave64(a1, call.read<uint64_t>(call.reg(at) + 0x4e38));
+    call.leave64(a1, element<&GameConst::dblSpinout>(call.reg(at) + 0x4e38));
     call.move(a0, v0);
     if (call.callGuest(8, kDpadd, kAfterDpadd))
         return;
@@ -5721,22 +5721,22 @@ semi:
     call.leave(a1, 0x4e0000);
     call.leave(a3, 0x4e0000);
     call.leave(v1, call.reg(v0) + 0x4e60);
-    call.leave64(t3, call.read<uint64_t>(call.reg(v0) + 0x4e60));
+    call.leave64(t3, element<&GameConst::semiRamOffsets>(call.reg(v0) + 0x4e60));
     call.leave(a2, call.reg(a1) + 0x4e70);
     call.leave(t1, call.reg(a3) + 0x4e80);
     call.leave(t0, 0x4e0000);
-    call.leave64(v0, call.read<uint64_t>(call.reg(v1) + 8));
+    call.leave64(v0, element<&GameConst::semiRamOffsets>(call.reg(v1) + 0x8));
     call.leave(t2, call.reg(t0) + 0x4e90);
-    call.leave64(t4, call.read<uint64_t>(call.reg(a1) + 0x4e70));
+    call.leave64(t4, element<&GameConst::semiRamOffsets>(call.reg(a1) + 0x4e70));
     call.move(a0, sp);
-    call.leave64(v1, call.read<uint64_t>(call.reg(a2) + 8));
-    call.leave64(t5, call.read<uint64_t>(call.reg(a3) + 0x4e80));
-    call.leave64(t6, call.read<uint64_t>(call.reg(t1) + 8));
+    call.leave64(v1, element<&GameConst::semiRamOffsets>(call.reg(a2) + 0x8));
+    call.leave64(t5, element<&GameConst::semiRamOffsets>(call.reg(a3) + 0x4e80));
+    call.leave64(t6, element<&GameConst::semiRamOffsets>(call.reg(t1) + 0x8));
     call.leave(a1, as<Vehicle>(call.reg(s3))->cs);
     call.leave(a2, as<Vehicle>(call.reg(s1))->cs);
-    call.leave64(a3, call.read<uint64_t>(call.reg(t0) + 0x4e90));
+    call.leave64(a3, element<&GameConst::semiRamOffsets>(call.reg(t0) + 0x4e90));
     call.leave(a1, call.reg(a1) + 0x10);
-    call.leave64(t1, call.read<uint64_t>(call.reg(t2) + 8));
+    call.leave64(t1, element<&GameConst::semiRamOffsets>(call.reg(t2) + 0x8));
     call.leave(a2, call.reg(a2) + 0x10);
     as<VehicleCollisSetCar2CarFlagsFrame>(call.sp())->offset0XY = call.reg64(t3);
     as<VehicleCollisSetCar2CarFlagsFrame>(call.sp())->offset0ZW = call.reg64(v0);
@@ -5825,7 +5825,8 @@ addPoint:
     call.leave(a1, call.reg(a1) + 0x10);
     if (call.callGuest(8, kMathfAddVector, kRamPoint)) return;
 ramPoint:
-    call.write<uint32_t>(call.reg(s4), call.reg(s0));
+    // type: s4 TakeHitDat
+    as<TakeHitDat>(call.reg(s4))->point = call.reg(s0);
     call.leave(s0, as<Vehicle>(call.reg(s3))->state);
 ramDamage:
     call.leave(v0, 1);
@@ -5847,7 +5848,7 @@ turbo:
     if (call.callGuest(8, kFptodp, kSpeedAsDouble)) return;
 speedAsDouble:
     call.leave(at, 0x4e0000); // 0x4e4ea0: the double 0.9
-    call.leave64(a1, call.read<uint64_t>(call.reg(at) + 0x4ea0));
+    call.leave64(a1, fieldAt<&GameConst::dblSemiRamSpeed>(call.reg(at) + 0x4ea0));
     call.move(a0, v0);
     if (call.callGuest(8, kDpcmp, kSpeedCompared)) return;
 speedCompared:
@@ -8630,7 +8631,7 @@ spinRightSet:
 depth:
     call.leave(v0, as<VehicleCollisAverageEnvironmentCollisionsFrame>(call.sp())->depthOut);
     f[1] = as<Vehicle>(call.reg(s2) - 0x1150)->hitResults[25].depth;
-    f[0] = call.read<uint32_t>(call.reg(v0));
+    f[0] = as<Vehicle>(call.reg(v0) - 0x260)->testPositionX;
     bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
     if (bozo::fcond(ctx))
     {
@@ -8640,7 +8641,7 @@ depth:
 depthSet:
     call.leave(v1, as<VehicleCollisAverageEnvironmentCollisionsFrame>(call.sp())->depthOut);
     call.move(a2, s1);
-    call.write<uint32_t>(call.reg(v1), f[0]);
+    as<Vehicle>(call.reg(v1) - 0x260)->testPositionX = f[0];
     call.leave(a0, as<VehicleCollisAverageEnvironmentCollisionsFrame>(call.sp())->normalOut);
     call.move(a1, a0);
     if (call.callGuest(8, kMathfAddVector, kNextResult)) return;

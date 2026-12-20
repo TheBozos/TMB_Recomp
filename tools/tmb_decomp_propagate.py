@@ -71,7 +71,8 @@ CONSTLOAD = re.compile(r'call\.leave\((\w+), (0x[0-9a-f]+)u?\);')
 SDLOAD = re.compile(r'call\.leave\((\w+), sdata->(\w+)\);')
 LOAD = re.compile(r'call\.leave\((\w+), as<(\w+)>\(call\.reg\(\w+\)(?:\s*[-+]\s*0x[0-9a-f]+)?\)->([\w\[\]\.]+)\);')
 ALIASES = {'_cs': 'HierCsPool', '_ParticleType': 'Fx', 'PedWorld': 'PedWorldManager', 'Corpse': 'CorpseSlot',
-           'Accessory': 'CorpseAccessorySlot', 'ieGsDBuffDc': 'IncognitoEntertainmentGs'}
+           'Accessory': 'CorpseAccessorySlot', 'ieGsDBuffDc': 'IncognitoEntertainmentGs',
+           'Stand': 'HealthStandSlot', 'GroupDat': 'AttractGroup', 'AnimConfig': 'Pedestrian_s_animConfig'}
 INT_REGS = 'a0 a1 a2 a3 t0 t1 t2 t3'.split()  # EABI integer argument registers; floats go to f12..
 
 
@@ -1068,7 +1069,11 @@ def main():
     if '--raw' in sys.argv:  # what is left, by file and routine: for readers to add '// type:' facts
         out = sys.argv[sys.argv.index('--raw') + 1]
         with open(out, 'w', encoding='utf-8') as fh:
+            seen = set()
             for path, line, routine, text in RAW:
+                if '// block copy' in text or (path, line, text) in seen:
+                    continue  # a block copy is no field access; one line per reason
+                seen.add((path, line, text))
                 fh.write('%s:%d %s | %s\n' % (os.path.basename(path), line, routine, text))
     if '--gaps' in sys.argv:  # the accesses no field takes, by record: what the next layouts must cover
         out = sys.argv[sys.argv.index('--gaps') + 1]

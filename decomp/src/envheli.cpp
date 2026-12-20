@@ -5,6 +5,8 @@
 using tmb::decomp::sdata;
 #include "tmb/decomp/ps2float.h"
 #include "tmb/decomp/routine.h"
+#include "records/hiertranslate.h"
+#include "records/GameConst.h"
 #include "records/FVector.h"
 #include "frames/envheli.h"
 #include "records/hierhead.h"
@@ -17,6 +19,8 @@ using tmb::decomp::sdata;
 namespace sym = tmb::decomp::symbols;
 namespace ps2 = tmb::decomp::ps2;
 using tmb::decomp::Call;
+using tmb::decomp::records::hiertranslate;
+using tmb::decomp::records::GameConst;
 using tmb::decomp::records::FVector;
 using namespace tmb::decomp::frames;
 using tmb::decomp::element;
@@ -45,7 +49,8 @@ TMB_ROUTINE(0x12a368, "AddEpNode__7EnvHeliP9_hierhead", leaf, v0)
     {
         if (static_cast<int32_t>((value & 0x3fu)) != 3)
         {
-            call.write<int32_t>(call.arg(0) + 0x298u, static_cast<int32_t>(call.arg(1)));
+            // type: a0 EnvHeli
+            as<EnvHeli>(call.arg(0))->debrisNode = static_cast<int32_t>(call.arg(1));
             call.ret(3u);
 
             // The registers the original leaves.
@@ -54,8 +59,10 @@ TMB_ROUTINE(0x12a368, "AddEpNode__7EnvHeliP9_hierhead", leaf, v0)
         }
         else
         {
-            const int32_t value2 = call.read<int32_t>(call.arg(1) + 0x1cu);
-            call.write<int32_t>(call.arg(0) + 0x298u, static_cast<int32_t>(value2));
+            // type: a0 EnvHeli
+            // type: a1 hiertranslate
+            const int32_t value2 = std::bit_cast<int32_t>(as<hiertranslate>(call.arg(1))->firstChild);
+            as<EnvHeli>(call.arg(0))->debrisNode = static_cast<int32_t>(value2);
             call.ret(value2);
 
             // The registers the original leaves.
@@ -952,8 +959,8 @@ checkFire:
         goto afterCreateStaticWeapon;
     call.leave(a0, as<EnvHeli>(call.reg(s1))->cs);
     call.leave(v1, call.reg(v0) + 0x50d0);
-    call.leave64(a1, call.read<uint64_t>(call.reg(v0) + 0x50d0));
-    call.leave64(a2, call.read<uint64_t>(call.reg(v1) + 8));
+    call.leave64(a1, element<&GameConst::envHeliGunOffset>(call.reg(v0) + 0x50d0));
+    call.leave64(a2, element<&GameConst::envHeliGunOffset>(call.reg(v1) + 0x8));
     call.leave(s0, call.sp() + offsetof(EnvHeliUpdateEnvHeliFrame, muzzleXY));
     as<EnvHeliUpdateEnvHeliFrame>(call.sp())->muzzleXY = call.reg64(a1);
     call.leave(a0, call.reg(a0) + 0x20);

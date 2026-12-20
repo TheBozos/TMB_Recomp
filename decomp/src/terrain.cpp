@@ -94,20 +94,20 @@ TMB_ROUTINE(0x1f5c38, "terrainUndulate__Fffi", leaf, v0)
     const float value = call.read<float>(0x4fa814u);
     const float value2 = call.read<float>(0x4fa818u);
     const float value3 = call.read<float>(0x4fa81cu);
-    call.write<int32_t>((product + sym::twave.address) + 0x24u, 0);
-    call.write<float>((product + sym::twave.address) + 0x20u, call.farg(0));
-    const float value4 = call.read<float>((product + sym::twave.address) + 0x24u);
-    call.write<float>((product + sym::twave.address) + 0x28u, value2);
-    call.write<float>((product + sym::twave.address) + 0x2cu, value);
-    call.write<float>((product + sym::twave.address) + 0x40u, call.farg(1));
-    call.write<float>((product + sym::twave.address) + 0x48u, value4);
-    call.write<float>((product + sym::twave.address) + 0x4cu, value3);
-    call.write<int32_t>((product + sym::twave.address) + 0x50u, 0);
-    call.write<int32_t>((product + sym::twave.address) + 0x30u, 0);
-    call.write<float>((product + sym::twave.address) + 0x34u, value);
-    call.write<float>((product + sym::twave.address) + 0x38u, value4);
-    call.write<float>((product + sym::twave.address) + 0x3cu, value4);
-    call.write<float>((product + sym::twave.address) + 0x44u, value4);
+    as<TerrainWave>(product + sym::twave.address)->speed = std::bit_cast<uint32_t>(static_cast<int32_t>(0));
+    as<TerrainWave>(product + sym::twave.address)->radius = std::bit_cast<uint32_t>(static_cast<float>(call.farg(0)));
+    const float value4 = std::bit_cast<float>(as<TerrainWave>(product + sym::twave.address)->speed);
+    as<TerrainWave>(product + sym::twave.address)->period = std::bit_cast<uint32_t>(static_cast<float>(value2));
+    as<TerrainWave>(product + sym::twave.address)->phaseRate = std::bit_cast<uint32_t>(static_cast<float>(value));
+    as<TerrainWave>(product + sym::twave.address)->height = std::bit_cast<uint32_t>(static_cast<float>(call.farg(1)));
+    as<TerrainWave>(product + sym::twave.address)->shockConst48 = std::bit_cast<uint32_t>(static_cast<float>(value4));
+    as<TerrainWave>(product + sym::twave.address)->cellStep = std::bit_cast<uint32_t>(static_cast<float>(value3));
+    as<TerrainWave>(product + sym::twave.address)->shockOn = std::bit_cast<uint32_t>(static_cast<int32_t>(0));
+    as<TerrainWave>(product + sym::twave.address)->phaseStart = std::bit_cast<uint32_t>(static_cast<int32_t>(0));
+    as<TerrainWave>(product + sym::twave.address)->shockConst34 = std::bit_cast<uint32_t>(static_cast<float>(value));
+    as<TerrainWave>(product + sym::twave.address)->phase = std::bit_cast<uint32_t>(static_cast<float>(value4));
+    as<TerrainWave>(product + sym::twave.address)->prevPhase = std::bit_cast<uint32_t>(static_cast<float>(value4));
+    as<TerrainWave>(product + sym::twave.address)->shock44 = std::bit_cast<uint32_t>(static_cast<float>(value4));
     call.ret(sym::twave.address);
     call.retFloat(value4);
 
@@ -5557,7 +5557,8 @@ loYBackward:
     f[0] = bozo::fsub(ctx, f[0], f[5]);
 loYCross:
     f[4] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s0))->x);
-    f[1] = call.read<uint32_t>(call.reg(s3));
+    // type: s3 FVector
+    f[1] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s3))->x);
     f[0] = bozo::fmul(ctx, f[11], f[0]);
     f[3] = bozo::fadd(ctx, f[4], f[0]);
     bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[3]));
@@ -5581,7 +5582,8 @@ loYCross:
     f[0] = bozo::fmul(ctx, f[2], f[0]);
     f[1] = bozo::fadd(ctx, f[1], f[0]);
     as<FVector>(call.reg(s0))->z = std::bit_cast<float>(static_cast<uint32_t>(f[1]));
-    f[0] = call.read<uint32_t>(call.reg(s3) + 4);
+    // type: s3 FVector
+    f[0] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s3))->y);
     as<FVector>(call.reg(s0))->y = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
     goto restoreS3;
 loYMoveB:
@@ -5591,7 +5593,8 @@ loYMoveB:
     f[0] = bozo::fmul(ctx, f[2], f[0]);
     f[1] = bozo::fadd(ctx, f[1], f[0]);
     as<FVector>(call.reg(s2))->z = std::bit_cast<float>(static_cast<uint32_t>(f[1]));
-    f[0] = call.read<uint32_t>(call.reg(s3) + 4);
+    // type: s3 FVector
+    f[0] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s3))->y);
     as<FVector>(call.reg(s2))->y = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
 restoreRa:
     call.leave64(ra, as<TerrainClipLineToBoxFrame>(call.sp())->savedRa);

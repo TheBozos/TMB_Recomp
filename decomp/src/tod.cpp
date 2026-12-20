@@ -18,6 +18,7 @@ using tmb::decomp::records::hierhead;
 #include <bit>
 using tmb::decomp::sdata;
 #include "tmb/decomp/routine.h"
+#include "records/Vu1Constants.h"
 #include "records/hierobject.h"
 #include "records/TodSkyChildSlot.h"
 #include "records/TodSky.h"
@@ -34,6 +35,7 @@ using tmb::decomp::sdata;
 
 namespace sym = tmb::decomp::symbols;
 using tmb::decomp::Call;
+using tmb::decomp::records::Vu1Constants;
 using tmb::decomp::element;
 using tmb::decomp::records::hierobject;
 using tmb::decomp::records::TodSkyChildSlot;
@@ -242,7 +244,8 @@ TMB_ROUTINE(0x1f87d0, "FindFreeNode__12CTODLinkList", calls, v0)
         return;
     for (;;)
     {
-        call.leave(v0, call.read<uint32_t>(call.reg(a0)));
+        // type: a0 LinkNode
+        call.leave(v0, std::bit_cast<uint32_t>(as<LinkNode>(call.reg(a0))->state));
         if (call.reg64(v0) == call.reg64(a1))
         {
             call.move(v0, v1);
@@ -1910,9 +1913,10 @@ blend:
     f[20] = call.reg(at);
     f[5] = bozo::fadd(ctx, f[5], f[0]);
     call.move(s6, s4);
-    call.write<uint32_t>(call.reg(s1) + 0x30, f[6]);
-    call.write<uint32_t>(call.reg(s1) + 0x34, f[7]);
-    call.write<uint32_t>(call.reg(s1) + 0x38, f[5]);
+    // type: s1 Vu1Constants 0x36d8
+    as<Vu1Constants>(call.reg(s1) - 0x36d8)->ambientRed = f[6];
+    as<Vu1Constants>(call.reg(s1) - 0x36d8)->ambientGreen = f[7];
+    as<Vu1Constants>(call.reg(s1) - 0x36d8)->ambientBlue = f[5];
     sdata->todAmbientRed = f[6];
     sdata->todAmbientGreen = f[7];
     sdata->todAmbientBlue = f[5];
@@ -2616,7 +2620,8 @@ nextSky:
     call.leave(v0, static_cast<int64_t>(call.reg64(v1)) < static_cast<int64_t>(call.reg64(s0)));
     if (call.reg64(v0) != 0)
     {
-        call.leave(a0, call.read<uint32_t>(call.reg(v1)));
+        // type: v1 TodSky
+        call.leave(a0, as<TodSky>(call.reg(v1))->hier);
         if (call.checkpoint(32, kClearSky)) return;
         goto clearSky;
     }

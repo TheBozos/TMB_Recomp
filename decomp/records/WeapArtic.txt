@@ -1,0 +1,10 @@
+# WeapArtic: a car kind's weapon articulation sound table (GameData gChargerWeapArtic .. gMinionWeapArtic, 0x110 bytes each, 0x110 apart; startAnimationSound stores the car kind's in AnimationSound +0x50): per sound kind (AnimationSound +0x8) a run of 8-byte entries, one per animation frame, read by updateAnimationSound at kind's base + frame * 8 (bases from its jump table 0x4e8a50). The entry counts are the gaps to the next base (the last runs to the table's end).
+instances 0 110 0
+member 0 ArticSound 5 kind1  # kind 1's entries (+0x0)
+member 28 ArticSound 4 kind2  # kind 2's entries (+0x28)
+member 48 ArticSound 4 kind3  # kind 3's entries (+0x48)
+member 68 ArticSound 4 kind4  # kind 4's entries (+0x68)
+member 88 ArticSound 5 kind6  # kind 6's entries (+0x88)
+member b0 ArticSound 5 kind5  # kind 5's entries (+0xb0)
+member d8 ArticSound 5 kind7  # kind 7's entries (+0xd8)
+member 100 ArticSound 2 kind8  # kind 8's entries (+0x100)

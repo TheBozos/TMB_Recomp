@@ -9,6 +9,7 @@ using tmb::decomp::records::GameData;
 using tmb::decomp::sdata;
 #include "tmb/decomp/ps2float.h"
 #include "tmb/decomp/routine.h"
+#include "records/GameConst.h"
 #include "records/hierswitch.h"
 #include "frames/rigiddebris.h"
 #include "records/HdResult.h"
@@ -23,6 +24,8 @@ using tmb::decomp::sdata;
 namespace sym = tmb::decomp::symbols;
 namespace ps2 = tmb::decomp::ps2;
 using tmb::decomp::Call;
+using tmb::decomp::fieldAt;
+using tmb::decomp::records::GameConst;
 using tmb::decomp::records::hierswitch;
 using namespace tmb::decomp::frames;
 using tmb::decomp::element;
@@ -1676,10 +1679,11 @@ checkBox2:
     call.leave(a1, as<hierhead>(call.reg(a1))->word);
     goto unknown;
 cylinder:
+    // type: v0 GameConst -0x4780
     f[12] = call.read<uint32_t>(0x4f8df8); // 1.69f
     call.leave(v1, call.reg(v0) + 0x7860);
-    call.leave64(a2, call.read<uint64_t>(call.reg(v0) + 0x7860));
-    call.leave64(a3, call.read<uint64_t>(call.reg(v1) + 8));
+    call.leave64(a2, element<&GameConst::rigidDebrisCylinderVector>(call.reg(v0) + 0x7860));
+    call.leave64(a3, element<&GameConst::rigidDebrisCylinderVector>(call.reg(v1) + 0x8));
     call.move(a0, s1);
     f[13] = call.read<uint32_t>(0x4f8dfc); // 4.74f
     call.move(a1, sp);
@@ -1868,7 +1872,7 @@ afterRigidBodyReset:
     if (call.callGuest(8, kFptodp, kAfterFptodp)) return;
 afterFptodp:
     call.leave(at, 0x4e0000);
-    call.leave64(a1, call.read<uint64_t>(call.reg(at) + 0x78a0));
+    call.leave64(a1, fieldAt<&GameConst::dblHalfSqrt2>(call.reg(at) + 0x78a0));
     call.move(a0, v0);
     f[22] = f[23] ^ 0x80000000;
     if (call.callGuest(8, kDpmul, kAfterDpmul)) return;

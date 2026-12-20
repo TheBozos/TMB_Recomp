@@ -358,10 +358,11 @@ afterDbGetCSForModel:
     call.leave(v1, call.reg(s0) + 0x7b28);
     // shadowMinion;
     call.leave(a2, call.read<uint32_t>(call.reg(s1) + 0x20));
+    // type: a2 hierhead
     call.leave(a3, call.reg(a1) << 2);
     call.leave(v1, call.reg(a3) + call.reg(v1));
     element<&GameData::shadowMinion>(call.reg(v1)) = call.reg(v0);
-    call.leave(v0, call.read<uint32_t>(call.reg(a2)));
+    call.leave(v0, as<hierhead>(call.reg(a2))->word);
     call.leave64(v0, call.reg64(v0) & 0x3full);
     if (call.reg64(v0) != 0)
     {
@@ -379,7 +380,7 @@ afterDbGetCSForModel:
     call.leave(v1, call.reg(v1) + 0x6e30);
     // shadow2ndMinionCopy;
     element<&GameData::shadowMinionObj>(call.reg(v0)) = call.reg(a2);
-    call.leave(a1, call.read<uint32_t>(call.reg(a2) + 4));
+    call.leave(a1, as<hierhead>(call.reg(a2))->word4);
     call.leave(a2, 0x13);
     call.leave(a0, call.reg(a0) + call.reg(v1));
 nextQuad:
@@ -397,16 +398,18 @@ nextQuad:
     call.leave(s0, call.reg(s0) + 0x7b28);
     // type: s0 GameData 0x22e28
 show:
+    // type: s0 GameData 0x22e28
     call.leave(v0, call.reg(a1) << 2);
     call.leave(v0, call.reg(v0) + call.reg(s0));
     call.leave(a1, 1);
-    call.leave(a0, call.read<uint32_t>(call.reg(v0)));
+    call.leave(a0, element<&GameData::shadowMinion>(call.reg(v0)));
     if (call.callGuest(8, kHierSetCsDrawMe, kAfterHierSetCsDrawMe)) return;
 afterHierSetCsDrawMe:
+    // type: s0 GameData 0x22e28
     call.leave(v0, as<Vehicle>(call.reg(s2))->carId);
     call.leave(v0, call.reg(v0) << 2);
     call.leave(v0, call.reg(v0) + call.reg(s0));
-    call.leave(a0, call.read<uint32_t>(call.reg(v0)));
+    call.leave(a0, element<&GameData::shadowMinion>(call.reg(v0)));
     call.leave(a0, call.reg(a0) + 0x20);
     if (call.callGuest(8, kMathfUnitMatrix, kAfterMathfUnitMatrix)) return;
 afterMathfUnitMatrix:

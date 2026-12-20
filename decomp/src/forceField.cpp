@@ -5,6 +5,7 @@
 #include <bit>
 using tmb::decomp::sdata;
 #include "tmb/decomp/routine.h"
+#include "records/GameConst.h"
 #include "records/GameData.h"
 #include "frames/forceField.h"
 #include "records/hierswitch.h"
@@ -16,6 +17,7 @@ using tmb::decomp::sdata;
 
 namespace sym = tmb::decomp::symbols;
 using tmb::decomp::Call;
+using tmb::decomp::records::GameConst;
 using tmb::decomp::records::GameData;
 using tmb::decomp::fieldAt;
 using namespace tmb::decomp::frames;
@@ -594,7 +596,7 @@ afterAmplitudeToDouble:
     if (call.callGuest(8, kFptodp, kAfterGapToDouble)) return;
 afterGapToDouble:
     call.leave(at, 0x4e0000);
-    call.leave64(a1, call.read<uint64_t>(call.reg(at) + 0x5200)); // 0.05 (a double)
+    call.leave64(a1, fieldAt<&GameConst::dblForceFieldEase>(call.reg(at) + 0x5200)); // 0.05 (a double)
     call.move(a0, v0);
     if (call.callGuest(8, kDpmul, kAfterDpmul)) return;
 afterDpmul:

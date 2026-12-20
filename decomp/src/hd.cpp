@@ -49,6 +49,7 @@ using tmb::decomp::records::hiertranslate;
 #include "smalldata.h"
 using tmb::decomp::sdata;
 #include "tmb/decomp/routine.h"
+#include "records/HierHeadRef.h"
 #include "records/GameConst.h"
 #include "frames/hd.h"
 #include "records/HdResult.h"
@@ -62,6 +63,7 @@ using tmb::decomp::sdata;
 
 namespace sym = tmb::decomp::symbols;
 using tmb::decomp::Call;
+using tmb::decomp::records::HierHeadRef;
 using tmb::decomp::records::GameConst;
 using namespace tmb::decomp::frames;
 using tmb::decomp::element;
@@ -3212,8 +3214,10 @@ TMB_ROUTINE(0x1c68b8, "hdPop__FP8_hdstackPP9_hierhead", leaf, none)
     call.leave(v0, as<HdStack>(call.reg(a2))->nodes);
     call.leave(a1, call.reg(t0) + 0x10);
     call.leave(a0, call.reg(a2) + 0x10);
-    call.leave(v1, call.read<uint32_t>(call.reg(v0)));
-    call.write<uint32_t>(call.reg(t1), call.reg(v1));
+    // type: v0 HierHeadRef
+    call.leave(v1, as<HierHeadRef>(call.reg(v0))->head);
+    // type: t1 HierHeadRef
+    as<HierHeadRef>(call.reg(t1))->head = call.reg(v1);
     tmb::decomp::lifted::ld128(call, call.reg(a0), &call.ctx->r[v0]);
     tmb::decomp::lifted::st128(call, call.reg(a1), &call.ctx->r[v0]);
     call.leave64(v1, as<HdStack>(call.reg(a2))->nodeId);
@@ -4154,7 +4158,8 @@ pushChildren:
     call.leave64(v1, 0 | 0xfffcull);
     call.leave64(v1, call.reg64(v1) << 16);
     call.leave(a0, as<animtransform>(call.reg(s1))->childCount);
-    call.write<uint32_t>(call.reg(s5), call.reg(v0));
+    // type: s5 HierHeadRef
+    as<HierHeadRef>(call.reg(s5))->head = call.reg(v0);
     call.leave(a3, call.reg(a0) - 0x1);
     call.leave(v0, call.read<uint16_t>(sym::hdMatIdx_4fbe6c));
     call.write<uint16_t>(call.reg(s3) + 0x28, call.reg(v0));

@@ -137,7 +137,8 @@ TMB_ROUTINE(0x1fa360, "texmResCheckForData__FPc", leaf, v0)
         v1 = 3, a0 = 4, a1 = 5, a2 = 6
     };
     constexpr uint64_t kMask = 0xff00ull << 32;
-    const uint32_t offset = call.read<uint32_t>(call.arg(0) + 0x4) << 4;
+    // type: a0 texfile
+    const uint32_t offset = as<texfile>(call.arg(0))->recordOffset << 4;
     const uint32_t record = call.arg(0) + offset;
     const uint64_t bits = as<TexRecord>(record)->format & kMask;
     call.ret(bits != 0 ? 1 : 0);
@@ -2918,14 +2919,14 @@ copy:
     call.move(v0, sp);
     call.leave(v1, 0x4d0000);
 copyImage:
-    call.leave64(a1, call.read<uint64_t>(call.reg(v0)));
-    call.leave64(a2, call.read<uint64_t>(call.reg(v0) + 8));
-    call.leave64(t0, call.read<uint64_t>(call.reg(v0) + 0x10));
-    call.leave64(t1, call.read<uint64_t>(call.reg(v0) + 0x18));
-    call.write<uint64_t>(call.reg(a0), call.reg64(a1));
-    call.write<uint64_t>(call.reg(a0) + 8, call.reg64(a2));
-    call.write<uint64_t>(call.reg(a0) + 0x10, call.reg64(t0));
-    call.write<uint64_t>(call.reg(a0) + 0x18, call.reg64(t1));
+    call.leave64(a1, call.read<uint64_t>(call.reg(v0))); // block copy
+    call.leave64(a2, call.read<uint64_t>(call.reg(v0) + 8)); // block copy
+    call.leave64(t0, call.read<uint64_t>(call.reg(v0) + 0x10)); // block copy
+    call.leave64(t1, call.read<uint64_t>(call.reg(v0) + 0x18)); // block copy
+    call.write<uint64_t>(call.reg(a0), call.reg64(a1)); // block copy
+    call.write<uint64_t>(call.reg(a0) + 8, call.reg64(a2)); // block copy
+    call.write<uint64_t>(call.reg(a0) + 0x10, call.reg64(t0)); // block copy
+    call.write<uint64_t>(call.reg(a0) + 0x18, call.reg64(t1)); // block copy
     call.leave(v0, call.reg(v0) + 0x20);
     call.leave(a0, call.reg(a0) + 0x20);
     if (call.reg64(v0) != call.reg64(s4))

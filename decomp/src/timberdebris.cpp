@@ -9,6 +9,7 @@ using tmb::decomp::records::TheGame;
 using tmb::decomp::sdata;
 #include "tmb/decomp/ps2float.h"
 #include "tmb/decomp/routine.h"
+#include "records/hierswitch.h"
 #include "records/hierhead.h"
 #include "frames/timberdebris.h"
 #include "records/HierCsPool.h"
@@ -21,6 +22,7 @@ using tmb::decomp::sdata;
 namespace sym = tmb::decomp::symbols;
 namespace ps2 = tmb::decomp::ps2;
 using tmb::decomp::Call;
+using tmb::decomp::records::hierswitch;
 using tmb::decomp::fieldAt;
 using tmb::decomp::records::hierhead;
 using namespace tmb::decomp::frames;
@@ -274,7 +276,8 @@ TMB_ROUTINE(0x1898c0, "TestHAT__12TimberDebrisP8_fvectorT1", calls, none)
         call.open64(0x20, {{s0, 0}, {ra, 0x10}});
         call.move(s0, a1);
         call.leave(v1, as<TimberDebris>(call.arg(0))->hier);
-        call.leave(v0, call.read<uint32_t>(call.reg(v1)) >> 7);
+        // type: v1 hierhead
+        call.leave(v0, as<hierhead>(call.reg(v1))->word >> 7);
         const uint32_t type = call.reg(v0) & 0x7ff;
         call.leave(v1, type);
         call.move(a1, a2);
@@ -350,18 +353,21 @@ TMB_ROUTINE(0x1897b8, "Init__12TimberDebrisP12Destructible", calls, none)
         call.move(s0, a0);
         call.leave(s3, call.reg(s0) + 0x10);
         call.leave(s2, as<Destructible>(call.reg(s1))->node);
-        call.leave(a0, call.read<uint32_t>(call.reg(s2) + 0x14));
+        // type: s2 hierswitch
+        call.leave(a0, as<hierswitch>(call.reg(s2))->child2);
         if (call.callGuest(8, kSkipInstanceProxy, kSkipped))
             return;
         [[fallthrough]];
     case kSkipped:
     {
         const uint32_t self = call.reg(s0);
+        // type: s2 hierswitch
         as<TimberDebris>(self)->hier = call.reg(v0);
         call.leave(v1, as<Destructible>(call.reg(s1))->node);
-        call.leave(v0, call.read<uint32_t>(call.reg(v1)) >> 18);
+        // type: v1 hierhead
+        call.leave(v0, as<hierhead>(call.reg(v1))->word >> 18);
         as<TimberDebris>(self)->sourceType = call.reg(v0);
-        call.write<uint8_t>(call.reg(s2) + 0x8, static_cast<uint8_t>(call.reg(s4)));
+        as<hierswitch>(call.reg(s2))->selected = static_cast<uint8_t>(call.reg(s4));
         call.leave(v0, as<TimberDebris>(self)->hier);
         call.write<uint8_t>(call.reg(v0) + 0x8, 0);
         call.leave(a0, cs());

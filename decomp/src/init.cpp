@@ -377,6 +377,14 @@ TMB_ROUTINE(0x209a60, "_initRefImages", leaf, none)
     };
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    // type: a0 MpegRefImage
+    // type: a1 MpegRefImage
+    // type: a2 MpegRefImage
+    // type: a3 MpegRefImage
+    // type: t0 MpegRefImage
+    // type: t1 MpegRefImage
+    // type: t2 MpegRefImage
+    // type: t3 MpegRefImage
     call.leave(v0, 0x4e0000);
     call.leave(t4, 0x4e0000);
     call.leave(v1, fieldAt<&GameData::picWidth>(call.reg(v0) + 0x21cc));
@@ -407,12 +415,12 @@ TMB_ROUTINE(0x209a60, "_initRefImages", leaf, none)
     call.leave(s4, as<_initRefImagesFrame>(call.sp())->buf2);
     call.leave64(s1, call.reg64(s1) | call.reg64(s3));
     call.leave64(t7, call.reg64(t5) & call.reg64(t6));
-    call.write<uint32_t>(call.reg(a0), call.reg(s1));
+    as<MpegRefImage>(call.reg(a0))->buffer = call.reg(s1);
     call.leave(t4, call.reg(v1) + call.reg(t4));
     call.leave64(t7, call.reg64(t7) | call.reg64(s3));
     call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(v0), call.reg(s2)));
     call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(v0), call.reg(s2)));
-    call.write<uint32_t>(call.reg(a1), call.reg(t7));
+    as<MpegRefImage>(call.reg(a1))->buffer = call.reg(t7);
     call.leave64(t4, call.reg64(t4) & call.reg64(t6));
     call.leave64(t4, call.reg64(t4) | call.reg64(s3));
     call.leave64(s2, as<_initRefImagesFrame>(call.sp())->savedS2);
@@ -423,19 +431,20 @@ TMB_ROUTINE(0x209a60, "_initRefImages", leaf, none)
     call.leave64(t5, call.reg64(t5) & call.reg64(t6));
     call.leave64(v1, call.reg64(v1) | call.reg64(s3));
     call.leave64(v0, call.reg64(v0) & call.reg64(t6));
-    call.write<uint32_t>(call.reg(a2), call.reg(v1));
+    as<MpegRefImage>(call.reg(a2))->buffer = call.reg(v1);
     call.leave64(t5, call.reg64(t5) | call.reg64(s3));
-    call.write<uint32_t>(call.reg(a3), call.reg(s1));
+    as<MpegRefImage>(call.reg(a3))->buffer = call.reg(s1);
     call.leave64(v0, call.reg64(v0) | call.reg64(s3));
-    call.write<uint32_t>(call.reg(t0), call.reg(t7));
-    call.write<uint32_t>(call.reg(t1), call.reg(v1));
-    call.write<uint32_t>(call.reg(t2), call.reg(t4));
+    as<MpegRefImage>(call.reg(t0))->buffer = call.reg(t7);
+    as<MpegRefImage>(call.reg(t1))->buffer = call.reg(v1);
+    as<MpegRefImage>(call.reg(t2))->buffer = call.reg(t4);
     call.leave(v1, as<_initRefImagesFrame>(call.sp())->bot2);
-    call.write<uint32_t>(call.reg(t3), call.reg(t5));
+    // type: v1 MpegRefImage
+    as<MpegRefImage>(call.reg(t3))->buffer = call.reg(t5);
     call.leave64(s4, as<_initRefImagesFrame>(call.sp())->savedS4);
     call.leave64(s3, as<_initRefImagesFrame>(call.sp())->savedS3);
     call.leave64(s1, as<_initRefImagesFrame>(call.sp())->savedS1);
-    call.write<uint32_t>(call.reg(v1), call.reg(v0));
+    as<MpegRefImage>(call.reg(v1))->buffer = call.reg(v0);
     call.leave(sp, call.sp() + 0x50);
     return;
 }

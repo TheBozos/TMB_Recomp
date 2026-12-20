@@ -9,6 +9,7 @@ using tmb::decomp::records::GameBss;
 using tmb::decomp::records::GameData;
 #include "tmb/decomp/ps2float.h"
 #include "tmb/decomp/routine.h"
+#include "records/SndReturnBuffer.h"
 #include "records/SndReturnDef.h"
 #include "records/SndCommandBuffer.h"
 #include "records/SndCommand.h"
@@ -18,6 +19,7 @@ using tmb::decomp::records::GameData;
 namespace sym = tmb::decomp::symbols;
 namespace ps2 = tmb::decomp::ps2;
 using tmb::decomp::Call;
+using tmb::decomp::records::SndReturnBuffer;
 using tmb::decomp::fieldAt;
 using tmb::decomp::records::SndReturnDef;
 using tmb::decomp::records::SndCommandBuffer;
@@ -28,10 +30,11 @@ using tmb::decomp::element;
 // snd_PrepareReturnBuffer
 TMB_ROUTINE(0x1bb0c0, "snd_PrepareReturnBuffer", leaf, v0)
 {
+    // type: a0 SndReturnBuffer
     fieldAt<&GameData::gAwaitingInts>(sym::gAwaitingInts) = std::bit_cast<uint32_t>(static_cast<int32_t>(static_cast<int32_t>(call.arg(1))));
     call.write<int32_t>(((call.arg(1) << 2) + call.arg(0)) + 0x4u, 0);
     fieldAt<&GameData::gCommBusy>(sym::gCommBusy) = std::bit_cast<uint32_t>(static_cast<int32_t>(static_cast<int32_t>(call.arg(0))));
-    call.write<int32_t>(call.arg(0), 0);
+    as<SndReturnBuffer>(call.arg(0))->status = 0;
     call.ret(((call.arg(1) << 2) + call.arg(0)));
 
     // The registers the original leaves.
@@ -69,6 +72,7 @@ TMB_ROUTINE(0x1bb058, "snd_GotReturns", calls, v0)
     }
     call.leave(a2, 0x480000);
     const uint32_t busy = fieldAt<&GameData::gCommBusy>(sym::gCommBusy);
+    // type: busy SndReturnBuffer
     call.leave(a0, busy);
     uint32_t got = 1;
     if (busy != 0)
@@ -1867,10 +1871,11 @@ command:
     call.leave64(a1, as<SndReturnDef>(call.reg(a0))->userData);
     call.leave(v0, call.reg(t0) + call.reg(v0));
     call.leave(v1, element<&GameData::gReturnValuesPtr>(call.reg(v0)));
+    // type: v1 SndReturnBuffer
     call.leave(a2, call.reg(a2) + call.reg(v1));
     {
         const uint32_t target = call.reg(a3);
-        call.leave(a0, call.read<uint32_t>(call.reg(a2) + 4));
+        call.leave(a0, element<&SndReturnBuffer::values>(call.reg(a2) + 0x4));
         if (call.callGuest(8, target, kCommandCallbackDone)) return;
     }
 commandCallbackDone:

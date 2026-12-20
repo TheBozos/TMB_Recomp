@@ -549,10 +549,10 @@ TMB_ROUTINE(0x10a5c0, "attractiInitDefaultGroups__FP8GroupDat", calls, none)
         call.leave(v0, 1);
         call.leave(at, k300);
         f[0] = k300;
-        call.write<uint32_t>(groups + 0x14, f[1]);
-        call.write<uint32_t>(groups + 0x18, f[0]);
-        call.write<uint8_t>(groups + 0x18f, 0);
-        call.write<uint32_t>(groups + 0x10, f[1]);
+        as<AttractGroup>(groups)->depth = f[1];
+        as<AttractGroup>(groups)->maxBeadRange = f[0];
+        as<AttractGroup>(groups)->tailFlags[7] = 0;
+        as<AttractGroup>(groups)->width = f[1];
         for (uint32_t i = 0x188; i <= 0x18e; ++i)
             call.write<uint8_t>(groups + i, 0);
         break;

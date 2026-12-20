@@ -6,7 +6,6 @@ array b18 uint32_t s_trainsStartEnd 4
 array b28 uint32_t s_bridgeChunkTimes 6
 member 2c90 Vt_CorpseStrategy 1 vt_CorpseStrategy
 member 2f30 UnlockLevelPair 7 s_unlockLevelMap
-array 3060 uint8_t s_electricCharX 12
 array 30b0 uint8_t rigidDebris_COLLIS_FUNK 48
 member 3158 Vt_reset 1 vt_reset
 array c450 uint32_t controlVal 16
@@ -294,3 +293,50 @@ array ed50 uint32_t terrainCreateWaveJumps 56  # the jump table of terrainCreate
 array 116b0 uint32_t execute_cfa_insnJumps 47  # the jump table of execute_cfa_insn (its cases' addresses, indexed by the case)
 array 50 uint32_t aiInitWeaponPreferencesJumps 20  # the jump table of aiInitWeaponPreferences__7Vehicle (its cases' addresses, indexed by the case)
 array 3a30 uint32_t displayDialogJumps 17  # the jump table of displayDialog__F13_shellOverlay (its cases' addresses, indexed by the overlay: kOverlayCount)
+array 2a10 uint32_t getWeaponMappingJumps 9  # the jump table of GetWeaponMapping__8Launcheri at 0x4e7190 (its cases' addresses, indexed by the weapon 0..8)
+array dee0 uint32_t hdTerrainEdgeJumps 5  # the jump table of hdTerrain__Fv's edge cases (0x4f2660, indexed by the edge 0..4)
+array e5f0 uint32_t mathfOrthonormalizeJumps 6  # the jump table of mathfOrthonormalizeOverTime__FPA3_fPi (0x4f2d70, indexed by the step 0..5)
+array ee40 uint32_t viewGetScreenDisplayJumps 17  # the jump table of viewGetScreenDisplay__Fv (0x4f35c0, indexed by the view layout 0..16)
+array 42d0 uint32_t updateAnimationSoundJumps 8  # the jump table of updateAnimationSound__14AnimationSound (0x4e8a50; its cases' addresses, indexed by the sound kind - 1, kinds 1..8)
+array 4780 uint32_t playMachineGunExplosionJumps 31  # the jump table of playMachineGunExplosion__14ExplosionSoundP8_fvectoriii (0x4e8f00; its cases' addresses, indexed by the kind - 1, kinds 1..31)
+array 6390 uint32_t initStreamingSoundSectorLocationsJumps 15  # the jump table of initStreamingSoundSectorLocations__19AmbientSoundManager (0x4eab10; per actor 0..14 the case picking the DEA_AI_M / DEA_AI_F voice file name)
+array 45e0 uint32_t initLevelObjectSoundJumps 21  # the jump table of initLevelObjectSound__16LevelObjectSound (0x4e8d60; its cases' addresses, indexed by the level, levels 0..20)
+array 4640 uint32_t updateLevelObjectSoundJumps 21  # the jump table of updateLevelObjectSound__16LevelObjectSound (0x4e8dc0; its cases' addresses, indexed by the level, levels 0..20)
+array 4de0 uint32_t loadRTSoundBanksJumps 21  # the jump table of loadRTSoundBanks__12SoundManager (0x4e9560; its cases' addresses, indexed by the level, levels 0..20)
+array 5520 uint32_t updateAmbientSoundJumps 19  # the jump table of updateAmbientSound__19AmbientSoundManager (0x4e9ca0; the per-level interior SFX cases' addresses, indexed by the level, levels 0..18)
+array 6260 uint32_t initAmbientSoundJumps 21  # the jump table of initAmbientSound__19AmbientSoundManager (0x4ea9e0; its cases' addresses, indexed by the level, levels 0..20)
+array 63d0 uint32_t playWeaponExplosionJumps 29  # the jump table of playWeaponExplosion__14ExplosionSoundP8_fvectoriP7Vehiclei (0x4eab50; its cases' addresses, indexed by the kind - 2, kinds 2..30)
+array 34a0 uint32_t initPlayerLivesJumps 9  # the jump table of InitPlayerLives__5Shell (0x4e7c20, indexed by the shell's game mode 0..8)
+array 120 uint32_t aiPickRearWeaponJumps 9  # 0x4e48a0: the jump table of aiPickRearWeapon__7Vehicle (indexed by the rear weapon - 1, under 9)
+array 150 uint32_t aiOkToUseWeaponForRearFiringJumps 7  # 0x4e48d0: the jump table of aiOkToUseWeaponForRearFiring__7Vehiclei (indexed by the weapon - 1, under 7)
+array 170 uint32_t aiCheckForGoodRearShotJumps 11  # 0x4e48f0: the jump table of aiCheckForGoodRearShot__7Vehicleff (indexed by the rear weapon - 1, under 11)
+array 1a0 uint32_t aiFireRearWeaponJumps 11  # 0x4e4920: the jump table of aiFireRearWeapon__7Vehicle (indexed by the rear weapon - 1, under 11)
+array 520 uint64_t cameraHoodOffset 2  # 0x4e4ca0: the hood camera offset vector (16 bytes, Camera::Update copies it)
+578 uint64_t dblClapperSide1Limit (double) 0x4e4cf8: ClapperHit's limit for the first side (dpcmp after fptodp/dpadd); past it the clapper closes
+580 uint64_t dblClapperSide2Limit (double) 0x4e4d00: ClapperHit's limit for the other side
+array 6a8 uint64_t dblSpinout 3  # 0x4e4e28..0x4e4e3f: doubles of collisCheckCar2CarSpinout (fptodp/dpmul/dpdiv; its constants 0x4e4e28..0x4e4e58, with dblSpinout009.. after)
+array 6e0 uint64_t semiRamOffsets 8  # 0x4e4e60: four 16-byte offsets (front, back, two sides) a semi's ram hit point takes (collisSetCar2CarFlags copies them to sp+0x20..0x5f)
+720 uint64_t dblSemiRamSpeed (double) 0x4e4ea0: 0.9; collisSetCar2CarFlags compares |+0x284| with it (fptodp/dpcmp) for the turbo ram damage
+array 7c0 uint64_t doEffectFxVec41 2  # 0x4e4f40: the 16-byte vector Destructible::DoEffect copies to its fx vector before fx 0x41
+array 7d0 uint64_t doEffectFxVec3f 2  # 0x4e4f50: the vector DoEffect copies to its fx vector before fx 0x3f
+array 7e0 uint64_t doEffectBase 2  # 0x4e4f60: the vector DoEffect copies to its base (sp) before selecting the switch node
+930 uint64_t dblElevatorLiftDone (double) 0x4e50b0: 0.57; ElevatorCheck: the lift percent (animationGetCurrentPercent) past which the car is drawn in
+array 950 uint64_t envHeliGunOffset 2  # 0x4e50d0: the env heli's gun offset vector, turned by its cs matrix when it fires (UpdateEnvHeli)
+a80 uint64_t dblForceFieldEase (double) 0x4e5200: 0.05; forceFieldUpdate moves the amplitude toward its rest by this (fptodp/dpmul)
+array e60 uint64_t gasTankLandingPoints 4  # 0x4e55e0: two 16-byte points ((-1120, -504, -6), (-1126, -809, -6)) GasTank::UpdateGasTank copies to sp+0x20
+array e80 uint64_t gasTankFallPoints 4  # 0x4e5600: the landing table (two vectors) GasTank::UpdateFalling copies to the stack
+array f50 uint64_t heliSparkColour 2  # 0x4e56d0: the colour (16 bytes) Helicopter::UpdateTrans's sparks take
+array 2810 uint64_t jetCrashBlastPoints 4  # 0x4e6f90: BlowCarsInJetCrash's two points ((-793, 308, -64) within 130, (-1049, 285, -96) within 90)
+array 28c0 uint64_t pizzaHatPoint 2  # 0x4e7040: the pizza hat's point (1191, 436, 49) CheckCarsInPizzaHat copies to sp
+array 3030 uint32_t prisonUpdateJumps 6  # 0x4e77b0: the jump table of prisonUpdate__6Prison (indexed by the prison's state, under 6)
+array 30e0 uint64_t rigidDebrisCylinderVector 2  # 0x4e7860: the vector RigidDebris::initFromDestructible passes to configCylinder for id 0x1a90
+3120 uint64_t dblHalfSqrt2 (double) 0x4e78a0: 0.7071; RigidDebris::configCylinder: radius * 0.7071, the half side of its square (fptodp/dpmul/dptofp)
+array 3190 uint64_t rooftop0Centre 2  # 0x4e7910: rooftop 0's centre (16 bytes; RoofTopUpdate copies it to sp)
+array 31a0 uint64_t rooftop0FirePoints 16  # 0x4e7920: rooftop 0's eight fire points (16 bytes each, copied to sp+0x20)
+array 3220 uint64_t rooftop1Centre 2  # 0x4e79a0: rooftop 1's centre
+array 3230 uint64_t rooftop1FirePoints 12  # 0x4e79b0: rooftop 1's six fire points
+array 3290 uint64_t rooftop2Centre 2  # 0x4e7a10: rooftop 2's centre
+array 32a0 uint64_t rooftop2FirePoints 12  # 0x4e7a20: rooftop 2's six fire points
+array 64b0 uint64_t suburbBlastPoints 8  # 0x4eac30: SuburbUpdate's blast points (16 bytes each, copied to sp+0x20)
+array d290 uint64_t minionShieldOffsets 8  # 0x4f1a10..0x4f1a4f: the four shield offsets (16 bytes each) Vehicle::minionTakeHit copies to sp+0x10..0x48
+array 3060 uint32_t s_electricCharX 3  # (float)

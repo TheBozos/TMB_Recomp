@@ -244,9 +244,9 @@ TMB_ROUTINE(0x152c28, "isResting__Q214CorpseStrategy6Corpse", leaf, v0)
 TMB_ROUTINE(0x152250, "set__Q210Pedestrian10AnimConfigfff", leaf, none)
 {
     const uint32_t config = call.arg(0);
-    call.write<uint32_t>(config + 0x8, call.fargBits(2));
-    call.write<uint32_t>(config + 0x0, call.fargBits(0));
-    call.write<uint32_t>(config + 0x4, call.fargBits(1));
+    as<Pedestrian_s_animConfig>(config)->animSpeed = call.fargBits(2);
+    as<Pedestrian_s_animConfig>(config)->moveSpeed = call.fargBits(0);
+    as<Pedestrian_s_animConfig>(config)->turnScale = call.fargBits(1);
 }
 TMB_WAITS(0x152250);
 

@@ -29,6 +29,7 @@ using tmb::decomp::records::hierswitch;
 using tmb::decomp::records::hiertranslate;
 using tmb::decomp::records::terrainnode;
 #include "tmb/decomp/routine.h"
+#include "records/HierHeadRef.h"
 #include "records/HierStack.h"
 #include "records/HierScratchpad.h"
 #include "records/HierExtraBlock.h"
@@ -39,6 +40,7 @@ using tmb::decomp::records::terrainnode;
 
 namespace sym = tmb::decomp::symbols;
 using tmb::decomp::Call;
+using tmb::decomp::records::HierHeadRef;
 using tmb::decomp::records::HierStack;
 using tmb::decomp::records::HierScratchpad;
 using tmb::decomp::records::HierExtraBlock;
@@ -222,7 +224,8 @@ TMB_ROUTINE(0x1d51e0, "hierTraverseAsm", calls, none)
     default:
         return;
     }
-    call.leave(t1, call.read<uint32_t>(call.reg(a0)));
+    // type: a0 HierHeadRef
+    call.leave(t1, as<HierHeadRef>(call.reg(a0))->head);
     call.leave(t0, 0x70000000);
     // type: t0 HierScratchpad
     as<HierScratchpad>(call.reg(t0))->savedF20 = f[20];
@@ -997,7 +1000,8 @@ popStack:
     call.leave64(t3, call.reg64(t2) >> 32);
     call.leave(t4, as<HierStack>(call.reg(s1))->children);
     call.leave64(t0, call.reg64(s3) >> 32);
-    call.leave(s5, call.read<uint32_t>(call.reg(t4)));
+    // type: t4 HierHeadRef
+    call.leave(s5, as<HierHeadRef>(call.reg(t4))->head);
     call.leave(t0, call.reg(t0) - 0x1);
     call.leave(s7, as<HierStack>(call.reg(s1))->context);
     call.leave(t4, call.reg(t4) + 4);

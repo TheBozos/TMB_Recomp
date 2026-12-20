@@ -26,6 +26,7 @@
 #include "ShellInfo.h"
 #include "SkidBuffer.h"
 #include "SkidCS.h"
+#include "TerrainWave.h"
 #include "TexBinE.h"
 #include "TexInfo.h"
 #include "TheGame.h"
@@ -142,7 +143,7 @@ namespace tmb::decomp::records
         uint8_t dbFilenames_24c450[704];         // +0x17750
         uint32_t PICKUP_COUNT[17];               // +0x17a10
         uint8_t pad16[0x4];
-        uint8_t PICKUP_WEAPON_MAPPING[68];       // +0x17a58
+        uint32_t PICKUP_WEAPON_MAPPING[17];      // +0x17a58
         uint8_t pad17[0x4];
         uint32_t MIN_REGEN_COUNT[17];            // +0x17aa0
         uint8_t pad18[0x4];
@@ -152,13 +153,13 @@ namespace tmb::decomp::records
         uint8_t unitMat[64];                     // +0x17df0
         uint8_t portWave[16];                    // +0x17e30
         uint8_t starbWave[16];                   // +0x17e40
-        uint8_t s_craneDustTimesRight[24];       // +0x17e50
+        uint32_t s_craneDustTimesRight[6];       // +0x17e50
         uint8_t pad20[0x8];
         uint8_t s_craneDustPointsRight[96];      // +0x17e70
-        uint8_t s_craneDustTimesLeft[24];        // +0x17ed0
+        uint32_t s_craneDustTimesLeft[6];        // +0x17ed0
         uint8_t pad21[0x8];
         uint8_t s_craneDustPointsLeft[96];       // +0x17ef0
-        uint8_t s_craneDustTimesCenter[32];      // +0x17f50
+        uint32_t s_craneDustTimesCenter[8];      // +0x17f50
         uint8_t s_craneDustPointsCenter[128];    // +0x17f70
         uint32_t s_chairShockPoints[20];         // +0x17ff0
         uint8_t s_chairShockOffsets[12];         // +0x18040
@@ -400,9 +401,9 @@ namespace tmb::decomp::records
         uint8_t pad61[0x4];
         uint32_t paraTODLightB[3];               // +0x295500
         uint8_t pad62[0x4];
-        uint8_t paraTODLightH[12];               // +0x295510
+        uint32_t paraTODLightH[3];               // +0x295510
         uint8_t pad63[0x4];
-        uint8_t paraTODLightP[12];               // +0x295520
+        uint32_t paraTODLightP[3];               // +0x295520
         uint8_t pad64[0x4];
         uint32_t closestLights[8];               // +0x295530
         uint32_t plightOut[44];                  // +0x295550
@@ -423,7 +424,7 @@ namespace tmb::decomp::records
         uint8_t testPkt[1920];                   // +0x298a10
         uint8_t terrainMap[1024];                // +0x299190
         Limits limits[1];                        // +0x299590
-        uint8_t twave[9440];                     // +0x299b90
+        TerrainWave twave[10];                   // +0x299b90
         uint32_t todLink[63];                    // +0x29c070
         uint8_t pad65[0x4];
         uint32_t todInfo[384];                   // +0x29c170

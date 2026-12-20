@@ -2,9 +2,12 @@
 // lifted ones: reads and writes by name, the registers the original leaves at the end).
 #include "symbols.h"
 #include "tmb/decomp/routine.h"
+#include "records/MemInfo.h"
 
 namespace sym = tmb::decomp::symbols;
 using tmb::decomp::Call;
+using tmb::decomp::as;
+using tmb::decomp::records::MemInfo;
 
 // ioctl
 TMB_ROUTINE(0x223be8, "ioctl", leaf, v0)
@@ -39,8 +42,9 @@ TMB_ROUTINE(0x223ca8, "isatty", leaf, v0)
 // get_mem_info
 TMB_ROUTINE(0x223da0, "get_mem_info", leaf, v0)
 {
-    call.write<int32_t>(call.arg(0) + 0x8u, 0);
-    call.write<int32_t>(call.arg(0), 2097152);
-    call.write<int32_t>(call.arg(0) + 0x4u, 0);
+    // type: a0 MemInfo
+    as<MemInfo>(call.arg(0))->dcacheSize = std::bit_cast<uint32_t>(static_cast<int32_t>(0));
+    as<MemInfo>(call.arg(0))->size = std::bit_cast<uint32_t>(static_cast<int32_t>(2097152));
+    as<MemInfo>(call.arg(0))->icacheSize = std::bit_cast<uint32_t>(static_cast<int32_t>(0));
     call.ret(0x200000u);
 }

@@ -1162,6 +1162,7 @@ checkStretched:
     call.leave(v0, call.reg(a1) + call.reg(v0));
     call.leave(s1, fieldAt<&TheGame::skidMarksFreeHead>(call.reg(v0) + 0x5d2c));
     call.move(t1, a1);
+    // type: t1 TheGame
     if (call.reg64(s1) != call.reg64(v1))
         goto takeFree;
     call.leave(s1, as<Vehicle>(call.reg(v0) + 0x5a00)->brakeBase);
@@ -1175,6 +1176,7 @@ checkStretched:
     call.leave(s5, call.reg(s6) + 0x40);
     call.leave(v0, 0x180000);
 oldest:
+    // type: t1 TheGame
     call.leave(v1, call.reg(s1) << 2);
     call.leave64(v0, call.reg64(v0) | 0xc5b8ull);
     call.leave(v0, call.reg(t1) + call.reg(v0));
@@ -1956,6 +1958,7 @@ TMB_ROUTINE(0x169490, "draw__9SkidMarks", calls, none)
     call.open64(0xd0, {{s6, 0x90}, {s1, 0x40}, {ra, 0xc0}, {fp, 0xb0}, {s7, 0xa0}, {s5, 0x80}, {s4, 0x70}, {s3, 0x60}, {s2, 0x50}, {s0, 0x30}});
     call.leave(v0, 0x20000);
     call.move(s6, a0);
+    // type: s6 TheGame 0x163570
     call.leave(s1, call.reg(s6) + call.reg(v0));
     call.leave(v1, fieldAt<&TheGame::skidMarksNode>(call.reg(s1) + 0x3a0));
     call.leave64(v0, call.reg64(v0) | 0x8000ull);

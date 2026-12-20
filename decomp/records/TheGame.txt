@@ -93,7 +93,6 @@ member 1b3bb0 CarRevealSound 1 carRevealSound
 1b28e8 uint32_t firstFodderCar first fodder (traffic) car (InitializeFodderCars)
 1b2a3c uint32_t junkyardCs junkyard: cs made for node 0x2717 sub 0 (JunkyardInit)
 1b2a40 uint32_t junkyardNode2 junkyard: node 0x2717 sub 2 (JunkyardInit)
-1b3bec uint32_t lockOnPoint3 element of lockOnPoints[] (_fvector*, array at +0x1b3be0, stride 4, count lockOnPointCount, up to 100); GetLockOn reaches it as reg-0x1b000c
 1b3d70 uint32_t lockOnPointCount (int32_t) count of lockOnPoints (+0x1b3be0[]); GetLockOn; InitBeforeDbLoad clears
 1b3d78 uint32_t defaultGroundHeight (float) SetDefaultGroundHeight; -1024 at init; collisCheckDefaultHeight, tireUpdateTires
 1b3d7c uint32_t gravity (float) SetGravity; 1.0 at init
@@ -112,7 +111,6 @@ member 1b3bb0 CarRevealSound 1 carRevealSound
 1b3fb8 uint32_t player1HunterSlot (int32_t) AI slot hunting player 1 (-1 with 2+ players)
 1b3fc8 uint32_t fodderFrameCounter counts up to fodderCount (gameUpdateFodderFlags); InitBeforeDbLoad clears
 1b3fd8 uint32_t vehicleAnimInstance (int32_t) vehicle parse count, used as animationSetInstance (VehicleParse, dbInitDb)
-1b3fe0 uint32_t playerCruiseGroup0 (int32_t) player 0's attractor group (array +0x1b3fe0[player], stride 4); gamePickCruiseZone
 1b3ff0 uint32_t aiAggressiveness (int32_t) AI aggressiveness by level (InitAfterDbLoad, table 0x4e5370); aiPickWeapon, vehicleTakeHit
 1b3ff4 uint32_t levelLoading 1 from InitBeforeDbLoad until shell main clears it after initAfterDbLoad; InitLauncher
 1b4020 uint32_t sniperPointCount (int32_t) sniper points in the table (gameSniperPointsInit, gameGetNewSniperPoint)
@@ -212,9 +210,14 @@ member 1ab420 FinalBoss 1 finalBoss
 member 163070 Freeway 1 freeway
 member 1aabc0 GasTank 2 gasTanks
 member 19e0c0 HealthStands 1 healthStands
-member 15057c Highway 1 highway
+member 15057c Highway 2 highways  # the two highways (the second at +0x2454)
 member 154e30 HighwayDirector 1 highwayDirector
 member 1aa810 JunkJet 1 junkJet
 member 1633e0 LoopTank 1 loopTank
 member 19be40 Pickups 1 pickups
 member 162ee0 Prison 1 prison
+member 163570 FVector 6000 skidMarkCorners  # SkidMarks (+0x163570) +0: per mark its 4 corners (64 bytes a mark, x y z used; SkidMarks::draw copies them into the packet from this + 64 * i)
+member 17ac70 IlnkList 1500 skidMarksUsedNodes  # SkidMarks +0x17700: the used list's nodes (skidmarkInit ilnkListInit; skidmarkUpdate and draw walk +8 next; head skidMarksUsedHead)
+member 17f2c0 IlnkList 1500 skidMarksFreeNodes  # SkidMarks +0x1bd50: the free list's nodes (skidmarkInit; skidmarkAddSkidMark takes the first; head skidMarksFreeHead)
+array 1b3be0 uint32_t lockOnPoints 100  # _fvector* each (GetLockOn; lockOnPointCount of them; RegisterFodderLock appends)
+array 1b3fe0 uint32_t playerCruiseGroup 4  # (int32_t) per player: the attractor group (gamePickCruiseZone)

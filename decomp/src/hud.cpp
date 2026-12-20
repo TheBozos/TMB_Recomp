@@ -2666,10 +2666,11 @@ hideBlink:
     as<hierswitch>(call.reg(v0))->selected = 0;
     goto findNext;
 steady4:
+    // type: v1 hierswitch
     call.leave(v0, 2);
     as<Hud>(call.reg(t3))->weapon4BlinkCounter = 0;
     as<Hud>(call.reg(t3))->weapon4BlinkOn = 0;
-    call.write<uint8_t>(call.reg(v1) + 8, call.reg(v0));
+    as<hierswitch>(call.reg(v1))->selected = call.reg(v0);
     goto findNext;
 checkWeapon5Icon:
     {
@@ -3939,10 +3940,11 @@ byEntries:
     call.leave(a3, fieldAt<&ShellInfo::gameMode>(call.reg(a1) + 0x235c));
     call.leave64(v0, call.reg64(v0) | 0xa370ull);
     call.leave(a0, call.reg(a2) + call.reg(v0));
+    // type: a0 ShellInfo 0x1a370
 countEntries:
     if (call.reg64(a3) != call.reg64(t0))
     {
-        call.leave(v0, call.read<uint32_t>(call.reg(a0)));
+        call.leave(v0, element<&ShellInfo::playerLives>(call.reg(a0)));
         goto countEntry;
     }
     // type: a1 ShellInfo 0x18000
@@ -10888,6 +10890,7 @@ afterGetIdColor1:
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(a0, 1);
     call.leave(a1, call.reg(a1) + call.reg(v0));
+    // type: a1 ShellInfo 0x18000
     call.leave(v1, fieldAt<&ShellInfo::fourPlayerDmMode>(call.reg(a1) + 0x230c));
     if (call.reg64(v1) != call.reg64(a0))
     {
@@ -10896,7 +10899,7 @@ afterGetIdColor1:
     }
     call.leave(v0, call.reg(s3) << 2);
     call.leave(v0, call.reg(a1) + call.reg(v0));
-    call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x2320));
+    call.leave(v1, element<&ShellInfo::playerTeam>(call.reg(v0) + 0x2320));
     call.leave(a1, 0xff);
     if (call.reg64(v1) != 0)
         goto blipWhite;

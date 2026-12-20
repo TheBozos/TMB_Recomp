@@ -23,7 +23,10 @@ namespace tmb::decomp::records
         uint32_t fogMaxVal;                      // +0x8c (float) fogMaxVal copied in by fogUpdate (0x23008c)
         uint8_t pad3[0x3648];
         FVector paraLightColors[3];              // +0x36d8
-        uint8_t pad4[0x18];
+        uint32_t ambientRed;                     // +0x3708 (float) the parallel light block's ambient row x (todUpdate writes the blended TOD ambient red at 0x233708)
+        uint32_t ambientGreen;                   // +0x370c (float) the ambient row y (todUpdate, 0x23370c)
+        uint32_t ambientBlue;                    // +0x3710 (float) the ambient row z (todUpdate, 0x233710)
+        uint8_t pad4[0xc];
         QwData fogValues[1];                     // +0x3720
         uint8_t pad5[0x910];
         QwData fogConstants[1];                  // +0x4040
@@ -34,6 +37,9 @@ namespace tmb::decomp::records
     static_assert(offsetof(Vu1Constants, fogFB) == 0x6c);
     static_assert(offsetof(Vu1Constants, fogMaxVal) == 0x8c);
     static_assert(offsetof(Vu1Constants, paraLightColors) == 0x36d8);
+    static_assert(offsetof(Vu1Constants, ambientRed) == 0x3708);
+    static_assert(offsetof(Vu1Constants, ambientGreen) == 0x370c);
+    static_assert(offsetof(Vu1Constants, ambientBlue) == 0x3710);
     static_assert(offsetof(Vu1Constants, fogValues) == 0x3720);
     static_assert(offsetof(Vu1Constants, fogConstants) == 0x4040);
 }

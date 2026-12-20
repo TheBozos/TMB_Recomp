@@ -21,6 +21,8 @@ using tmb::decomp::records::Vehicle;
 using tmb::decomp::sdata;
 #include "tmb/decomp/ps2float.h"
 #include "tmb/decomp/routine.h"
+#include "records/hiertranslate.h"
+#include "records/GameConst.h"
 #include "records/HierCsPool.h"
 #include "records/Destructibles.h"
 #include "frames/destruct.h"
@@ -43,6 +45,8 @@ using tmb::decomp::sdata;
 namespace sym = tmb::decomp::symbols;
 namespace ps2 = tmb::decomp::ps2;
 using tmb::decomp::Call;
+using tmb::decomp::records::hiertranslate;
+using tmb::decomp::records::GameConst;
 using tmb::decomp::fieldAt;
 using tmb::decomp::records::HierCsPool;
 using tmb::decomp::records::Destructibles;
@@ -5233,7 +5237,8 @@ effectPart123:
     call.leave(v0, call.reg(a0) + call.reg(v0));
     // type: v0 TheGame 0x160000
     call.leave(v1, fieldAt<&Prison::islandNode>(call.reg(v0) + 0x2ee0));
-    f[0] = call.read<uint32_t>(call.reg(v1) + 0x14);
+    // type: v1 hiertranslate
+    f[0] = std::bit_cast<uint32_t>(as<hiertranslate>(call.reg(v1))->y);
     bozo::fcompare(ctx, bozo::ps2f::le(f[0], f[22]));
     // type: s1 Destructible
     call.leave(v0, as<Destructible>(call.reg(s1))->health);
@@ -5293,7 +5298,8 @@ effectPart124:
     call.leave(v0, call.reg(a0) + call.reg(v0));
     // type: v0 TheGame 0x160000
     call.leave(v1, fieldAt<&Prison::islandNode>(call.reg(v0) + 0x2ee0));
-    f[0] = call.read<uint32_t>(call.reg(v1) + 0x14);
+    // type: v1 hiertranslate
+    f[0] = std::bit_cast<uint32_t>(as<hiertranslate>(call.reg(v1))->y);
     bozo::fcompare(ctx, bozo::ps2f::le(f[0], f[22]));
     // type: s1 Destructible
     call.leave(v0, as<Destructible>(call.reg(s1))->health);
@@ -5528,8 +5534,8 @@ afterBlowDebris26:
     call.leave(v0, 0x4e0000);
     call.leave(a1, sdata->game);
     call.leave(v1, call.reg(v0) + 0x4f40);
-    call.leave64(a0, call.read<uint64_t>(call.reg(v0) + 0x4f40));
-    call.leave64(a3, call.read<uint64_t>(call.reg(v1) + 8));
+    call.leave64(a0, element<&GameConst::doEffectFxVec41>(call.reg(v0) + 0x4f40));
+    call.leave64(a3, element<&GameConst::doEffectFxVec41>(call.reg(v1) + 0x8));
     call.leave(a1, call.reg(a1) + call.reg(s2));
     as<DestructibleDoEffectFrame>(call.sp())->fxVec = call.reg64(a0);
     call.leave(a2, 0x41);
@@ -5650,9 +5656,9 @@ afterSetState:
     call.leave(v0, 0x4e0000);
     call.leave(at, 0x41f00000); // 30.0f
     f[12] = call.reg(at);
-    call.leave64(a2, call.read<uint64_t>(call.reg(v0) + 0x4f50));
+    call.leave64(a2, element<&GameConst::doEffectFxVec3f>(call.reg(v0) + 0x4f50));
     call.leave(v1, call.reg(v0) + 0x4f50);
-    call.leave64(a3, call.read<uint64_t>(call.reg(v1) + 8));
+    call.leave64(a3, element<&GameConst::doEffectFxVec3f>(call.reg(v1) + 0x8));
     call.leave(a0, call.sp() + offsetof(DestructibleDoEffectFrame, fxVec));
     as<DestructibleDoEffectFrame>(call.sp())->fxVec = call.reg64(a2);
     call.leave(a1, 0x3f);
@@ -5743,8 +5749,8 @@ effectPart141:
     // type: s1 Destructible
     call.leave(a3, as<Destructible>(call.reg(s1))->node);
     call.leave(v1, call.reg(v0) + 0x4f60);
-    call.leave64(a0, call.read<uint64_t>(call.reg(v0) + 0x4f60));
-    call.leave64(a1, call.read<uint64_t>(call.reg(v1) + 8));
+    call.leave64(a0, element<&GameConst::doEffectBase>(call.reg(v0) + 0x4f60));
+    call.leave64(a1, element<&GameConst::doEffectBase>(call.reg(v1) + 0x8));
     call.leave(a2, 1);
     as<DestructibleDoEffectFrame>(call.sp())->base = call.reg64(a0);
     call.leave(v0, 0x1a0000);
@@ -5997,16 +6003,17 @@ effectPart149:
     call.leave(v1, 0x1a0000);
     call.leave64(v1, call.reg64(v1) | 0x8000ull);
     call.leave(v1, call.reg(v0) + call.reg(v1));
-    call.leave(a0, call.read<uint32_t>(call.reg(v1) + 0x29e4));
+    // type: v1 TheGame 0x1a8000
+    call.leave(a0, fieldAt<&TheGame::rooftop1State>(call.reg(v1) + 0x29e4));
     call.leave(s0, call.sp() + offsetof(DestructibleDoEffectFrame, fxVec));
     if (call.reg64(a0) != 0)
         goto afterPlayRooftopSatSound2;
     call.leave(v0, 1);
-    as<Vehicle>(call.reg(v1))->weaponAnim10Word2 = call.reg(v0);
+    fieldAt<&TheGame::rooftop1Active>(call.reg(v1) + 0x29e0) = call.reg(v0);
     call.move(a0, s0);
-    call.write<uint32_t>(call.reg(v1) + 0x29e8, 0);
+    fieldAt<&TheGame::rooftop1Fields>(call.reg(v1) + 0x29e8) = 0;
     call.leave(a1, 0x2911);
-    call.write<uint32_t>(call.reg(v1) + 0x29e4, call.reg(v0));
+    fieldAt<&TheGame::rooftop1State>(call.reg(v1) + 0x29e4) = call.reg(v0);
     call.leave(a2, 0);
     call.leave(a3, 1);
     if (call.callGuest(8, kAnimationGetHandle, kAfterAnimationGetHandle3)) return;
@@ -6074,14 +6081,14 @@ effectPart151:
     call.move(t0, s2);
     call.leave(s1, call.sp() + offsetof(DestructibleDoEffectFrame, fxVec));
 repeat124248:
-    call.leave64(t1, call.read<uint64_t>(call.reg(v1)));
-    call.leave64(a1, call.read<uint64_t>(call.reg(v1) + 8));
-    call.leave64(a2, call.read<uint64_t>(call.reg(v1) + 0x10));
-    call.leave64(a3, call.read<uint64_t>(call.reg(v1) + 0x18));
-    call.write<uint64_t>(call.reg(t0), call.reg64(t1));
-    call.write<uint64_t>(call.reg(t0) + 8, call.reg64(a1));
-    call.write<uint64_t>(call.reg(t0) + 0x10, call.reg64(a2));
-    call.write<uint64_t>(call.reg(t0) + 0x18, call.reg64(a3));
+    call.leave64(t1, call.read<uint64_t>(call.reg(v1))); // block copy
+    call.leave64(a1, call.read<uint64_t>(call.reg(v1) + 8)); // block copy
+    call.leave64(a2, call.read<uint64_t>(call.reg(v1) + 0x10)); // block copy
+    call.leave64(a3, call.read<uint64_t>(call.reg(v1) + 0x18)); // block copy
+    call.write<uint64_t>(call.reg(t0), call.reg64(t1)); // block copy
+    call.write<uint64_t>(call.reg(t0) + 8, call.reg64(a1)); // block copy
+    call.write<uint64_t>(call.reg(t0) + 0x10, call.reg64(a2)); // block copy
+    call.write<uint64_t>(call.reg(t0) + 0x18, call.reg64(a3)); // block copy
     call.leave(v1, call.reg(v1) + 0x20);
     call.leave(t0, call.reg(t0) + 0x20);
     if (call.reg64(v1) != call.reg64(v0))
@@ -6089,11 +6096,11 @@ repeat124248:
         if (call.checkpoint(32, kRepeat124248)) return;
         goto repeat124248;
     }
-    call.leave64(t1, call.read<uint64_t>(call.reg(v1)));
-    call.leave64(a1, call.read<uint64_t>(call.reg(v1) + 8));
-    call.write<uint64_t>(call.reg(t0), call.reg64(t1));
+    call.leave64(t1, call.read<uint64_t>(call.reg(v1))); // block copy
+    call.leave64(a1, call.read<uint64_t>(call.reg(v1) + 8)); // block copy
+    call.write<uint64_t>(call.reg(t0), call.reg64(t1)); // block copy
     call.leave(v0, 1);
-    call.write<uint64_t>(call.reg(t0) + 8, call.reg64(a1));
+    call.write<uint64_t>(call.reg(t0) + 8, call.reg64(a1)); // block copy
     call.move(s0, s2);
     // type: a0 hierswitch
     as<hierswitch>(call.reg(a0))->selected = call.reg(v0);
@@ -6195,14 +6202,14 @@ effectPart153:
     call.leave(s1, call.sp() + offsetof(DestructibleDoEffectFrame, fxVec));
     call.leave(s0, call.sp() + offsetof(DestructibleDoEffectFrame, base));
 repeat1243c8:
-    call.leave64(a1, call.read<uint64_t>(call.reg(v1)));
-    call.leave64(a2, call.read<uint64_t>(call.reg(v1) + 8));
-    call.leave64(a3, call.read<uint64_t>(call.reg(v1) + 0x10));
-    call.leave64(t1, call.read<uint64_t>(call.reg(v1) + 0x18));
-    call.write<uint64_t>(call.reg(t0), call.reg64(a1));
-    call.write<uint64_t>(call.reg(t0) + 8, call.reg64(a2));
-    call.write<uint64_t>(call.reg(t0) + 0x10, call.reg64(a3));
-    call.write<uint64_t>(call.reg(t0) + 0x18, call.reg64(t1));
+    call.leave64(a1, call.read<uint64_t>(call.reg(v1))); // block copy
+    call.leave64(a2, call.read<uint64_t>(call.reg(v1) + 8)); // block copy
+    call.leave64(a3, call.read<uint64_t>(call.reg(v1) + 0x10)); // block copy
+    call.leave64(t1, call.read<uint64_t>(call.reg(v1) + 0x18)); // block copy
+    call.write<uint64_t>(call.reg(t0), call.reg64(a1)); // block copy
+    call.write<uint64_t>(call.reg(t0) + 8, call.reg64(a2)); // block copy
+    call.write<uint64_t>(call.reg(t0) + 0x10, call.reg64(a3)); // block copy
+    call.write<uint64_t>(call.reg(t0) + 0x18, call.reg64(t1)); // block copy
     call.leave(v1, call.reg(v1) + 0x20);
     call.leave(t0, call.reg(t0) + 0x20);
     if (call.reg64(v1) != call.reg64(v0))
@@ -6210,11 +6217,11 @@ repeat1243c8:
         if (call.checkpoint(32, kRepeat1243c8)) return;
         goto repeat1243c8;
     }
-    call.leave64(a1, call.read<uint64_t>(call.reg(v1)));
-    call.leave64(a2, call.read<uint64_t>(call.reg(v1) + 8));
-    call.write<uint64_t>(call.reg(t0), call.reg64(a1));
+    call.leave64(a1, call.read<uint64_t>(call.reg(v1))); // block copy
+    call.leave64(a2, call.read<uint64_t>(call.reg(v1) + 8)); // block copy
+    call.write<uint64_t>(call.reg(t0), call.reg64(a1)); // block copy
     call.leave(v0, 1);
-    call.write<uint64_t>(call.reg(t0) + 8, call.reg64(a2));
+    call.write<uint64_t>(call.reg(t0) + 8, call.reg64(a2)); // block copy
     call.leave(s3, 4);
     // type: a0 hierswitch
     as<hierswitch>(call.reg(a0))->selected = call.reg(v0);

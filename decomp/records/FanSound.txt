@@ -1,0 +1,3 @@
+# FanSound: level 1's six fans (the game's class FanSound, at LevelObjectSound +0x20; initFanSound, updateFanSound, terminateFanSound). Size 0x18: the six loop handles initFanSound clears (+0 to +0x14).
+instances 0 18 0
+array 0 uint32_t fanLoop 6  # each fan's loop handle (0 none, -1 starting): gLevelBank sound 11 with the callback soundPlayCB(&fanLoop[i]), snd_SetSoundParams while audible, soundStopSound when silent (updateFanSound); terminateLoop'd by terminateFanSound

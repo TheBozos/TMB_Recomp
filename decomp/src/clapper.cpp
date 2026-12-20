@@ -703,7 +703,7 @@ firstSum:
     if (call.callGuest(8, kDpadd, kAfterDpadd1)) return;
 afterDpadd1:
     call.leave(at, 0x4e0000);
-    call.leave64(a1, call.read<uint64_t>(call.reg(at) + 0x4cf8));
+    call.leave64(a1, fieldAt<&GameConst::dblClapperSide1Limit>(call.reg(at) + 0x4cf8));
     call.move(a0, v0);
     if (call.callGuest(8, kDpcmp, kAfterDpcmp3)) return;
 afterDpcmp3:
@@ -736,9 +736,10 @@ firstDone:
     as<Clappers>(call.reg(s1))->side1Pressed = call.reg(v0);
     goto result;
 otherSide:
+    // type: a1 HdResult
     call.leave(s3, 0);
     f[12] = as<Clappers>(call.reg(s1))->side2X;
-    f[1] = call.read<uint32_t>(call.reg(a1) + 0x14);
+    f[1] = as<HdResult>(call.reg(a1))->normalY;
     f[0] = as<Clappers>(call.reg(s1))->side2Y;
     f[12] = bozo::fsub(ctx, f[2], f[12]);
     f[20] = bozo::fsub(ctx, f[1], f[0]);
@@ -781,7 +782,7 @@ otherSum:
     if (call.callGuest(8, kDpadd, kAfterDpadd2)) return;
 afterDpadd2:
     call.leave(at, 0x4e0000);
-    call.leave64(a1, call.read<uint64_t>(call.reg(at) + 0x4d00));
+    call.leave64(a1, fieldAt<&GameConst::dblClapperSide2Limit>(call.reg(at) + 0x4d00));
     call.move(a0, v0);
     if (call.callGuest(8, kDpcmp, kAfterDpcmp6)) return;
 afterDpcmp6:

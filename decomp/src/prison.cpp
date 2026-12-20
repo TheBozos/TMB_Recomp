@@ -5,6 +5,9 @@
 using tmb::decomp::sdata;
 #include "tmb/decomp/ps2float.h"
 #include "tmb/decomp/routine.h"
+#include "records/hiertranslate.h"
+#include "records/hierscale.h"
+#include "records/GameConst.h"
 #include "records/GameData.h"
 #include "records/Pedestrian.h"
 #include "records/Fx.h"
@@ -28,6 +31,9 @@ using tmb::decomp::sdata;
 namespace sym = tmb::decomp::symbols;
 namespace ps2 = tmb::decomp::ps2;
 using tmb::decomp::Call;
+using tmb::decomp::records::hiertranslate;
+using tmb::decomp::records::hierscale;
+using tmb::decomp::records::GameConst;
 using tmb::decomp::records::GameData;
 using tmb::decomp::fieldAt;
 using tmb::decomp::records::Pedestrian;
@@ -560,6 +566,7 @@ TMB_ROUTINE(0x157b00, "InitForReplay__6Prison", calls, none)
     // type: prison Prison
     f[0] = call.read<uint32_t>(kFourThirds);
     const uint32_t first = as<Prison>(prison)->islandNode;
+    // type: first hiertranslate
     call.leave(v1, first);
     as<Prison>(prison)->levelSound[0].islandSpeed = f[0];
     as<Prison>(prison)->islandSpeed = f[0];
@@ -568,7 +575,7 @@ TMB_ROUTINE(0x157b00, "InitForReplay__6Prison", calls, none)
     as<Prison>(prison)->innerDoorClock = 0;
     f[21] = call.read<uint32_t>(call.sp() + kF21);
     f[20] = call.read<uint32_t>(call.sp() + kF20);
-    call.write<uint32_t>(first + 0x14, f[1]);
+    as<hiertranslate>(first)->y = std::bit_cast<float>(static_cast<uint32_t>(f[1]));
     call.write<uint32_t>(sym::starbPartic_4fbdf8, call.reg(v0));
     call.close64(0xa0, {{ra, 0x80}, {s2, 0x70}, {s1, 0x60}, {s0, 0x50}});
 }
@@ -854,8 +861,9 @@ eased:
     f[12] = f[0];
     f[0] = call.read<uint32_t>(island + 0x14);
 sink:
+    // type: v0 hiertranslate
     f[0] = bozo::fsub(ctx, f[0], f[12]);
-    call.write<uint32_t>(call.reg(v0) + 0x14, f[0]);
+    as<hiertranslate>(call.reg(v0))->y = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
 done:
     f[20] = as<PrisonPrisonUpdateIslandTransFrame>(call.sp())->savedF20;
     call.close64(0x40, {{ra, 0x20}, {s1, 0x10}, {s0, 0}});
@@ -1255,14 +1263,15 @@ rolled:
 switched:
     {
         const uint32_t node = as<hierswitch>(call.reg(s0))->child1;
+        // type: node hierscale
         call.leave(v0, node);
         call.leave(a1, 1);
         const uint32_t entry = element<&ElectrocutionPeds::peds>(call.reg(s1));
-        call.write<uint32_t>(node + 0x28, f[20]);
+        as<hierscale>(node)->scaleZ = std::bit_cast<float>(static_cast<uint32_t>(f[20]));
         call.leave(s1, call.reg(s1) + 4);
         call.leave(a0, entry + 0x64);
-        call.write<uint32_t>(node + 0x20, f[20]);
-        call.write<uint32_t>(node + 0x24, f[20]);
+        as<hierscale>(node)->scaleX = std::bit_cast<float>(static_cast<uint32_t>(f[20]));
+        as<hierscale>(node)->scaleY = std::bit_cast<float>(static_cast<uint32_t>(f[20]));
     }
     if (call.callGuest(8, kAnimationStart, kStarted))
         return;
@@ -1366,9 +1375,10 @@ TMB_ROUTINE(0x1580b8, "prisonUpdate__6Prison", calls, none)
     {
         const uint32_t handle = sdata->portHandle;
         const uint32_t island = as<Prison>(call.reg(s4))->islandNode;
+        // type: island hiertranslate
         call.leave(v0, island);
         call.leave(s2, sdata->portPartic_4fbdf4);
-        f[0] = call.read<uint32_t>(island + 0x14);
+        f[0] = std::bit_cast<uint32_t>(as<hiertranslate>(island)->y);
         f[1] = bozo::ps2f::toInt(f[0]);
         call.leave(s1, f[1]);
         call.leave(s0, handle != 0xffffffffu ? 1 : 0);
@@ -1399,7 +1409,7 @@ electrocutionSounded:
             goto stateDone;
         call.leave(v0, kStateTable);
         call.leave(v1, kStateTable + (state << 2));
-        const uint32_t target = call.read<uint32_t>(call.reg(v1));
+        const uint32_t target = element<&GameConst::prisonUpdateJumps>(call.reg(v1));
         call.leave(a0, target);
         call.move(a0, s4);
         switch (target)

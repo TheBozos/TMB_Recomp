@@ -941,9 +941,10 @@ afterReadBufBeginGet:
         goto afterReadBufEndGet;
     call.leave(a1, as<ReadMpegFrame>(call.sp())->getPtr);
     call.leave(v0, as<ReadMpegFrame>(call.sp())->bufTail);
+    // type: v0 ReadBuf 0x50000
     call.move(a0, s1);
     call.move(a3, s0);
-    call.leave(t0, call.read<uint32_t>(call.reg(v0) + 8));
+    call.leave(t0, std::bit_cast<uint32_t>(as<ReadBuf>(call.reg(v0) - 0x50000)->size));
     if (call.callGuest(8, kDemux207b68, kAfterDemux)) return;
 afterDemux:
     call.move(a0, s0);

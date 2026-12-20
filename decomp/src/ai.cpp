@@ -596,7 +596,7 @@ TMB_ROUTINE(0x1056d0, "aiOkToUseWeaponForRearFiring__7Vehiclei", calls, v0)
     {
         call.leave(v0, kTable);
         call.leave(v1, kTable + (index << 2));
-        const uint32_t target = call.read<uint32_t>(call.reg(v1));
+        const uint32_t target = element<&GameConst::aiOkToUseWeaponForRearFiringJumps>(call.reg(v1));
         call.leave(a0, target);
         switch (target)
         {

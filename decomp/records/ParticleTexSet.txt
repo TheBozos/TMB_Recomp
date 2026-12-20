@@ -1,0 +1,6 @@
+# ParticleTexSet: one particle texture set (TextureInfo, GameBss textureInfo at 0x687280, 8 bytes an entry by the particle texture index; particleParseTexture fills it, particleInit clears it, texSprite/sprite/electricArc/lensFlare PacketInit read it through Fx +0x2e48)
+instances 0 8 0
+0 int16_t count the frames in the set: 0 at the first texture (particleParseTexture), counted up per texture parsed
+2 uint16_t firstSlot the first texture slot (texIndex at the first texture: TEX0[slot], texId[slot])
+4 uint16_t width 16 << TW of the first texture's TEX0
+6 uint16_t height 16 << TH of the first texture's TEX0

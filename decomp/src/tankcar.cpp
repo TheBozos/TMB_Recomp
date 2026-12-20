@@ -229,7 +229,7 @@ afterAnimationIsRunning1:
     call.leave(a0, call.reg(v0) + call.reg(s3));
     if (call.callGuest(8, kAnimationResume, kAfterAnimationResume1)) return;
 afterAnimationResume1:
-    call.leave(a0, call.read<uint32_t>(call.reg(s1) + 0x20a4));
+    call.leave(a0, as<Vehicle>(call.reg(s1))->carId);
 checkRight:
     call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(a0), call.reg(s2)));
     call.leave(a0, call.reg(v0) + call.reg(s0));
@@ -240,19 +240,19 @@ afterAnimationIsRunning2:
         call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(as<Vehicle>(call.reg(s1))->rolledOver)));
         goto checkAir;
     }
-    call.leave(a0, call.read<uint32_t>(call.reg(s1) + 0x20a4));
+    call.leave(a0, as<Vehicle>(call.reg(s1))->carId);
     call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(a0), call.reg(s2)));
     call.leave(a0, call.reg(v0) + call.reg(s0));
     if (call.callGuest(8, kAnimationResume, kAfterAnimationResume2)) return;
 afterAnimationResume2:
-    call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(call.read<uint8_t>(call.reg(s1) + 0x490))));
+    call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(as<Vehicle>(call.reg(s1))->rolledOver)));
 checkAir:
     if (call.reg64(v0) == 0)
     {
         f[3] = as<Vehicle>(call.reg(s1))->speed;
         goto ground;
     }
-    call.leave(v0, call.read<uint8_t>((call.reg(s1) + 0x588)));
+    call.leave(v0, as<Vehicle>(call.reg(s1))->padDriveByte);
     call.leave(s2, 0x500000);
     if (call.reg64(v0) == 0)
         goto checkBrake;
@@ -271,8 +271,8 @@ checkBrake:
     call.leave(s0, call.reg(s2) - 0x1c00);
     if (call.reg64(v0) == 0)
         goto checkStop;
-    call.leave(v0, call.read<uint32_t>(call.reg(s1) + 0x20a4));
-    f[13] = call.read<uint32_t>(call.reg(s1) + 0x314);
+    call.leave(v0, as<Vehicle>(call.reg(s1))->carId);
+    f[13] = as<Vehicle>(call.reg(s1))->topSpeed;
     call.leave(v0, call.reg(v0) << 2);
     f[14] = call.read<uint32_t>(0x4f93b4); // 0.04f
     call.leave(v0, call.reg(v0) + call.reg(s0));

@@ -68,8 +68,9 @@ TMB_ROUTINE(0x108778, "attachAddTire__7VehicleiP9_hierhead", calls, none)
         call.ctx->fu[0] = f0;
         call.leave64(a0, bozo::mult(call.ctx->hi, call.ctx->lo, call.reg(a1), kTireSize));
         call.leave(v0, call.reg(a0) + self);
-        call.write<uint32_t>(call.reg(v0) + 0x1b10, f0);
-        call.write<uint32_t>(call.reg(v0) + 0x1a90, node);
+        // type: v0 Vehicle
+        as<Vehicle>(call.reg(v0))->tires[0].nodeBaseZ = f0;
+        as<Vehicle>(call.reg(v0))->tires[0].node = node;
         return;
     }
     const uint64_t tire = call.reg64(a1);
@@ -169,10 +170,11 @@ tire:
     if (call.callGuest(8, kSetFVector, kSet))
         return;
 set:
+    // type: s0 Vehicle 0x1a90
     call.leave(s1, call.reg(s1) - 1);
     if (static_cast<int64_t>(call.reg64(s1)) >= 0)
     {
-        call.write<uint32_t>(call.reg(s0), 0);
+        as<Vehicle>(call.reg(s0) - 0x1a90)->tires[0].node = 0;
         if (call.checkpoint(32, kTire))
             return;
         goto tire;
@@ -356,7 +358,8 @@ TMB_ROUTINE(0x108998, "attachAddTurbo__7VehicleP9_hierhead", calls, none)
     call.leave(s0, 0 < call.reg64(a0));
     call.leave(v0, call.reg(s0) << 2);
     call.leave(v1, call.reg(v1) + call.reg(v0));
-    call.write<uint32_t>(call.reg(v1), call.reg(a1));
+    // type: v1 Vehicle 0x203c
+    as<Vehicle>(call.reg(v1) - 0x203c)->turboSwitch0 = call.reg(a1);
     call.leave(v0, as<hierhead>(call.reg(a3))->word);
     call.leave64(a1, call.reg64(v0) & 0x3full);
     call.leave(v0, 4);
@@ -384,39 +387,40 @@ checkOpcode4:
     f[1] = std::bit_cast<uint32_t>(as<hierrotate>(call.reg(a3))->m00);
     call.leave(a0, call.reg(s0) << 6);
     call.leave(a0, call.reg(s1) + call.reg(a0));
+    // type: a0 Vehicle
     call.leave(at, 0x3f800000); // 1.0f
     f[3] = call.reg(at);
-    call.write<uint32_t>(call.reg(a0) + 0x2c50, f[1]);
+    as<Vehicle>(call.reg(a0))->turbo0Matrix0 = f[1];
     f[0] = std::bit_cast<uint32_t>(as<hierrotate>(call.reg(a3))->m01);
-    call.write<uint32_t>(call.reg(a0) + 0x2c54, f[0]);
+    as<Vehicle>(call.reg(a0))->turbo0Matrix1 = f[0];
     f[1] = std::bit_cast<uint32_t>(as<hierrotate>(call.reg(a3))->m02);
-    call.write<uint32_t>(call.reg(a0) + 0x2c58, f[1]);
+    as<Vehicle>(call.reg(a0))->turbo0Matrix2 = f[1];
     f[0] = std::bit_cast<uint32_t>(as<hierrotate>(call.reg(a3))->m03);
-    call.write<uint32_t>(call.reg(a0) + 0x2c5c, f[0]);
+    as<Vehicle>(call.reg(a0))->turbo0Matrix3 = f[0];
     f[1] = std::bit_cast<uint32_t>(as<hierrotate>(call.reg(a3))->m20);
-    call.write<uint32_t>(call.reg(a0) + 0x2c60, f[1]);
+    as<Vehicle>(call.reg(a0))->turbo0Matrix4 = f[1];
     f[0] = std::bit_cast<uint32_t>(as<hierrotate>(call.reg(a3))->m21);
-    call.write<uint32_t>(call.reg(a0) + 0x2c64, f[0]);
+    as<Vehicle>(call.reg(a0))->turbo0Matrix5 = f[0];
     f[1] = std::bit_cast<uint32_t>(as<hierrotate>(call.reg(a3))->m22);
-    call.write<uint32_t>(call.reg(a0) + 0x2c68, f[1]);
+    as<Vehicle>(call.reg(a0))->turbo0Matrix6 = f[1];
     f[2] = std::bit_cast<uint32_t>(as<hierrotate>(call.reg(a3))->m23);
-    call.write<uint32_t>(call.reg(a0) + 0x2c6c, f[2]);
+    as<Vehicle>(call.reg(a0))->turbo0Matrix7 = f[2];
     f[0] = std::bit_cast<uint32_t>(as<hierrotate>(call.reg(a3))->m10);
     f[0] = f[0] ^ 0x80000000;
-    call.write<uint32_t>(call.reg(a0) + 0x2c70, f[0]);
+    as<Vehicle>(call.reg(a0))->turbo0Matrix8 = f[0];
     f[1] = std::bit_cast<uint32_t>(as<hierrotate>(call.reg(a3))->m11);
     f[1] = f[1] ^ 0x80000000;
-    call.write<uint32_t>(call.reg(a0) + 0x2c74, f[1]);
+    as<Vehicle>(call.reg(a0))->turbo0Matrix9 = f[1];
     f[0] = std::bit_cast<uint32_t>(as<hierrotate>(call.reg(a3))->m12);
     f[0] = f[0] ^ 0x80000000;
-    call.write<uint32_t>(call.reg(a0) + 0x2c78, f[0]);
+    as<Vehicle>(call.reg(a0))->turbo0Matrix10 = f[0];
     f[1] = std::bit_cast<uint32_t>(as<hierrotate>(call.reg(a3))->m13);
-    call.write<uint32_t>(call.reg(a0) + 0x2c8c, f[3]);
+    as<Vehicle>(call.reg(a0))->turbo0Matrix15 = f[3];
     f[1] = f[1] ^ 0x80000000;
-    call.write<uint32_t>(call.reg(a0) + 0x2c80, 0);
-    call.write<uint32_t>(call.reg(a0) + 0x2c84, 0);
-    call.write<uint32_t>(call.reg(a0) + 0x2c88, 0);
-    call.write<uint32_t>(call.reg(a0) + 0x2c7c, f[1]);
+    as<Vehicle>(call.reg(a0))->turbo0Matrix12 = 0;
+    as<Vehicle>(call.reg(a0))->turbo0Matrix13 = 0;
+    as<Vehicle>(call.reg(a0))->turbo0Matrix14 = 0;
+    as<Vehicle>(call.reg(a0))->turbo0Matrix11 = f[1];
     goto done;
 otherOpcode:
     call.leave(a0, call.reg(s0) + 0x2c50);
@@ -426,12 +430,13 @@ afterMatrixReset:
     call.leave(at, 0x3f800000); // 1.0f
     f[1] = call.reg(at);
     call.leave(s0, call.reg(s1) + call.reg(s0));
+    // type: s0 Vehicle
     call.leave(at, 0xbf800000); // -1.0f
     f[0] = call.reg(at);
-    call.write<uint32_t>(call.reg(s0) + 0x2c68, f[1]);
-    call.write<uint32_t>(call.reg(s0) + 0x2c74, f[0]);
-    call.write<uint32_t>(call.reg(s0) + 0x2c78, 0);
-    call.write<uint32_t>(call.reg(s0) + 0x2c64, 0);
+    as<Vehicle>(call.reg(s0))->turbo0Matrix6 = f[1];
+    as<Vehicle>(call.reg(s0))->turbo0Matrix9 = f[0];
+    as<Vehicle>(call.reg(s0))->turbo0Matrix10 = 0;
+    as<Vehicle>(call.reg(s0))->turbo0Matrix5 = 0;
 done:
     return finish();
 }
@@ -584,13 +589,14 @@ checkKind19:
     call.leave64(s0, call.read<uint64_t>(call.sp()));
     goto exit;
 checkKind20:
+    // type: s0 Vehicle
     {
         const bool c = call.reg64(a1) != call.reg64(v0);
         call.leave(v0, 0x15);
         if (c)
             goto checkKind21;
     }
-    call.leave(v1, call.read<uint32_t>(call.reg(s0) + 0x20a8));
+    call.leave(v1, as<Vehicle>(call.reg(s0))->vehicleKind);
     call.leave(v0, 0x1e0);
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0x10));
     if (call.reg64(v1) != call.reg64(v0))
@@ -600,19 +606,20 @@ checkKind20:
     call.leave64(v0, call.reg64(v0) & 0x3full);
     if (call.reg64(v0) == call.reg64(v1))
     {
-        call.write<uint32_t>(call.reg(s0) + 0x205c, call.reg(a2));
+        as<Vehicle>(call.reg(s0))->minionShieldSwitch[1] = call.reg(a2);
         goto skip;
     }
     call.leave64(s0, call.read<uint64_t>(call.sp()));
     goto exit;
 checkKind21:
+    // type: s0 Vehicle
     {
         const bool c = call.reg64(a1) != call.reg64(v0);
         call.leave(v0, 0x16);
         if (c)
             goto checkKind24;
     }
-    call.leave(v1, call.read<uint32_t>(call.reg(s0) + 0x20a8));
+    call.leave(v1, as<Vehicle>(call.reg(s0))->vehicleKind);
     call.leave(v0, 0x1e0);
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0x10));
     if (call.reg64(v1) != call.reg64(v0))
@@ -622,19 +629,20 @@ checkKind21:
     call.leave64(v0, call.reg64(v0) & 0x3full);
     if (call.reg64(v0) == call.reg64(v1))
     {
-        call.write<uint32_t>(call.reg(s0) + 0x2060, call.reg(a2));
+        as<Vehicle>(call.reg(s0))->minionShieldSwitch[2] = call.reg(a2);
         goto skip;
     }
     call.leave64(s0, call.read<uint64_t>(call.sp()));
     goto exit;
 checkKind24:
+    // type: s0 Vehicle
     {
         const bool c = call.reg64(a1) != call.reg64(v0);
         call.leave(v0, 0x18);
         if (c)
             goto checkKind13;
     }
-    call.leave(v1, call.read<uint32_t>(call.reg(s0) + 0x20a8));
+    call.leave(v1, as<Vehicle>(call.reg(s0))->vehicleKind);
     call.leave(v0, 0x1e0);
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0x10));
     if (call.reg64(v1) != call.reg64(v0))
@@ -644,7 +652,7 @@ checkKind24:
     call.leave64(v0, call.reg64(v0) & 0x3full);
     if (call.reg64(v0) == call.reg64(v1))
     {
-        call.write<uint32_t>(call.reg(s0) + 0x2064, call.reg(a2));
+        as<Vehicle>(call.reg(s0))->minionShieldSwitch[3] = call.reg(a2);
         goto skip;
     }
     call.leave64(s0, call.read<uint64_t>(call.sp()));
@@ -753,7 +761,7 @@ checkKind28:
         if (c)
             goto checkKind30;
     }
-    call.leave(v1, call.read<uint32_t>(call.reg(s0) + 0x20a8));
+    call.leave(v1, as<Vehicle>(call.reg(s0))->vehicleKind);
     call.leave(v0, 0x120);
     {
         const bool c = call.reg64(v1) != call.reg64(v0);
@@ -761,7 +769,7 @@ checkKind28:
         if (c)
             goto checkKind30;
     }
-    call.write<uint32_t>(call.reg(s0) + 0x24c8, call.reg(a2));
+    as<Vehicle>(call.reg(s0))->kind28Node = call.reg(a2);
     goto done;
 checkKind30:
     {
@@ -809,7 +817,7 @@ check23e0:
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0x10));
     if (call.reg64(v1) != call.reg64(v0))
         goto skip;
-    call.write<uint32_t>(call.reg(s0) + 0x23e0, call.reg(a2));
+    as<Vehicle>(call.reg(s0))->turretNode_23e0 = call.reg(a2);
     goto skip;
 checkKind31:
     {
@@ -819,9 +827,9 @@ checkKind31:
             goto checkKind32;
     }
     call.leave(v1, call.read<uint32_t>(call.reg(a2) + 0x10));
-    call.write<uint32_t>(call.reg(s0) + 0x2054, call.reg(v1));
+    as<Vehicle>(call.reg(s0))->debrisId = call.reg(v1);
     call.leave(v0, call.read<uint32_t>(call.reg(v1) + 0x20));
-    call.write<uint32_t>(call.reg(s0) + 0x2054, call.reg(v0));
+    as<Vehicle>(call.reg(s0))->debrisId = call.reg(v0);
     goto done;
 checkKind32:
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0x10));
@@ -843,7 +851,7 @@ kind32Other:
         as<Vehicle>(call.reg(s0))->turretNode_23e0 = call.reg(a2);
         goto done;
     }
-    call.write<uint32_t>(call.reg(s0) + 0x2444, call.reg(a2));
+    as<Vehicle>(call.reg(s0))->kind32Node = call.reg(a2);
     goto done;
 store23e0:
     as<Vehicle>(call.reg(s0))->turretNode_23e0 = call.reg(a2);

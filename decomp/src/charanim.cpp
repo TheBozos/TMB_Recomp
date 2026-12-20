@@ -475,7 +475,7 @@ copyParent:
     call.leave(a0, 0x4e0000);
     call.leave(v1, call.reg(a0) + 0x15b0);
     // animMatStack;
-    call.leave64(s0, static_cast<uint64_t>(static_cast<int16_t>(call.read<uint16_t>(call.reg(v0) + 4))));
+    call.leave64(s0, static_cast<uint64_t>(static_cast<int16_t>(as<GameData>(call.reg(v0) - 0x2ad0b0)->skelNodeStack[2])));
     call.move(a0, s2);
     call.leave(a1, call.reg(s0) << 6);
     call.leave(a1, call.reg(a1) + call.reg(v1));
@@ -484,7 +484,7 @@ afterMathfCopyMatrix3:
     call.leave(v1, call.read<uint32_t>(call.sp() + 0xdc));
     call.leave(v0, call.reg(v1) + call.reg(s6));
     // type: v0 Skeleton 0x8
-    call.leave64(a0, static_cast<uint64_t>(static_cast<int8_t>(call.read<uint8_t>(call.reg(v0)))));
+    call.leave64(a0, static_cast<uint64_t>(static_cast<int8_t>(std::bit_cast<uint8_t>(as<Skeleton>(call.reg(v0) - 0x8)->skinIndex))));
     {
         const bool c = static_cast<int64_t>(call.reg64(a0)) < 0;
         call.leave(a0, call.reg(a0) << 6);

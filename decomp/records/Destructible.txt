@@ -7,3 +7,5 @@ c uint32_t damageTaken zeroed by TakeHit before the effect; DoEffect settles it 
 18 uint32_t interactive its interactive index (Interactives::Add type 8, AddDestruct)
 20 uint32_t positionX (float) the hit/placement point (+0x20 vector; AddDestruct, VehicleTakeHit)
 30 uint32_t angleX (float) angles from the node's matrix (+0x30 vector; AddDestruct, VehicleTakeHit's dir)
+24 uint32_t positionY (float) the hit/placement point y
+28 uint32_t positionZ (float) the hit/placement point z (DoEffect)

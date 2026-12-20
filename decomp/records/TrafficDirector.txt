@@ -1,0 +1,9 @@
+# TrafficDirector: the freeway level's traffic (the game's class TrafficDirector, at game + 0x154e30): two HighwayDirectors (+0 for the first Highway, +0x230 for the second, init), the toll gate road blocks between them (four animation handles and a state each, initAnim / update) and the player mode; size 0x458 (its last field +0x454).
+instances 0 458 0
+member 0 HighwayDirector 1 firstDirector  # directs the first Highway (init: this, highway); its highway (+0) gets the road blocks (Highway::setRoadblock / clearRoadblock lanes 2, then the second's 0x52)
+member 1f0 AnimHandle 4 firstGateAnims  # first gate's handles (initAnim): +0x1f0 anim 0x283f part 1, +0x1fc 0x283f part 2, +0x208 0x2840 part 1, +0x214 0x2840 part 2; update starts +0x1fc/+0x214 to open, +0x1f0/+0x208 to close
+220 uint32_t firstGateState first toll gate: 0 idle, 2 road blocked (a player within 950 of the first director's start), 3 opening (the toll clear: isTollClear), 1 cleared and closing; back to 0 from 2 or 3 when every player is 950 or more away (update; initAnim clears it)
+member 230 HighwayDirector 1 secondDirector  # directs the second Highway (highway + 0x2454; init's tail call)
+member 420 AnimHandle 4 secondGateAnims  # second gate's handles (initAnim): +0x420 anim 0x283d part 1, +0x42c part 2, +0x438 0x283e part 1, +0x444 part 2; update starts +0x42c/+0x444 to open, +0x420/+0x438 to close
+450 uint32_t secondGateState second toll gate, as firstGateState for the second director (update; initAnim clears it)
+454 uint32_t playerMode the game's view count (game + 0x1504b0, init): 1, both directors follow player 0's car; 2 or more, both follow the two players' cars (update(car, car2)); update compares the second car's range when 2 or more

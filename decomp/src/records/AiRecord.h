@@ -26,7 +26,7 @@ namespace tmb::decomp::records
         uint32_t recentDamage;                   // +0x34 damage taken recently: += damage (takeHit), drops 0.05/frame to 0 once +0x430 over 900 (aiUpdateCarToPlayerInfo); zeroed by aiTurnAndShoot/aiSeekPointAndStop; bait under 0.9
         uint32_t recentDamageLimit;              // +0x38 health * +0x3c (aiInitDynamics, takeHit); no reader seen
         uint32_t recentDamageLimitScale;         // +0x3c (float) default 0.5, per character: recentDamageLimit (+0x38) = health * it (aiInitDynamics, takeHit)
-        uint8_t pad1[0x4];
+        uint32_t seekStopHeading;                // +0x40 (float) aiSeekPointAndStop turnStop: a heading + pi/2 stored here, then boundFAngle'd in place
         uint32_t pickupMinHealth;                // +0x44 default 15, per character; pickup hunt only when health over it (aiUpdatePickupGameMode)
         uint32_t huntDamageTaken;                // +0x48 AI record 1 (+0x48): damage taken while hunting (takeHit, mode 5); hunt ends when +0x54 < it; zeroed on new hunt
         uint32_t otherDamageTaken;               // +0x4c AI record 1 (+0x4c): damage taken outside hunt mode (takeHit); cruise ends when +0x54 < it; zeroed on mode change
@@ -110,7 +110,7 @@ namespace tmb::decomp::records
         uint32_t weaponWorth[35];                // +0x294
         uint32_t fwdWeaponWeight[35];            // +0x320
         uint32_t rearWeaponWeight[12];           // +0x3ac
-        uint8_t pad2[0x4];
+        uint32_t shotTargetDist;                 // +0x3dc (float) mathfManhatDist from the car (+0x1d0) to the target's cs at a shot (aiFireWeapon)
         uint32_t turboMinSpeed;                  // +0x3e0 top speed * 0.25 (0.95 / 0.01 by game +0x1a6654) (aiSetAggressiveness); speed over it sets +0x5c0 (aiUpdateDrivingMode)
         uint32_t minSideOffset;                  // +0x3e4 AI record 2 (+0x3e4): default 1; side offset +0x3ec pushed out to +-this (aiInitDynamics)
         uint32_t maxSideOffset;                  // +0x3e8 AI record 1 (+0x3e8): default 5; side offset +0x3ec = mathfRandf(-this, this) (aiInitDynamics)
@@ -123,21 +123,23 @@ namespace tmb::decomp::records
         uint32_t aggression;                     // +0x404 level / 100 (aiSetAggressiveness); look-at angle and skill-attack chance (aiIsPlayerLookingAtAIEnoughForAIToShoot, aiCheckSkillAttack)
         uint32_t sniperChance;                   // +0x408 AI record 0 (+0x408): default 0; above mathfRandf(0,1) tries gameGetNewSniperPoint (gamePickCruiseZone)
         uint32_t lastDrivingMode;                // +0x40c driving mode seen last frame; a change resets the mode clocks (aiUpdateDrivingMode, gameInitAIToCruiseZones)
-        uint8_t pad3[0x4];
+        uint8_t pad1[0x4];
         uint32_t attackState;                    // +0x414 attack state (aiSetAttackState; 0..8 steps in aiUpdateAttack; aiTurnAndShoot under 6)
         uint32_t fireMode;                       // +0x418 AI record 1 (+0x418): fire/aim state (aiFireRearWeapon sets 3..7, aiUpdateAttack sets 1; aiFireWeapon "still aiming")
         uint32_t cruiseZone;                     // +0x41c AI record 1 (+0x41c): current cruise zone (gameInitAIToCruiseZones, gamePickCruiseZone; -1 none; slot index at InitTypeOfVehicles)
         uint32_t turnClock;                      // +0x420 600 at a start point and when a corner turn ends (aiSetToStartPoint, aiTurnCorner), 300 in aiMoveBetweenPoints; no reader seen
         uint32_t facedByTargetTime;              // +0x424 counts up while +0x59c is set, else 0 (aiUpdateCarToPlayerInfo); bait mode ends past 300; zeroed on hunt/cruise
         uint32_t notFacedTime;                   // +0x428 counts up while +0x59c is 0 unless close and facing (aiUpdateCarToPlayerInfo); old bait past 600; zeroed in aiStartTurnToNewCruisePoint
-        uint8_t pad4[0x4];
+        uint32_t huntBeadClock;                  // +0x42c 600 once aiCheckForBeadOnHuntCs ran (aiCheckForBeadOnHuntCs); aiUpdateAttack counts it down by frame time when not ramming
         uint32_t timeSinceHit;                   // +0x430 AI record 1 (+0x430): zeroed on a hit (takeHit); +0x34 decays once over 900 (aiUpdateCarToPlayerInfo)
         uint32_t baitWaitClock;                  // +0x434 old bait mode wait clock: first-pass flag then counts to 1800 (aiUpdateBaitModeOld; aiUpdateHuntMode, driverSetDrivingMode clear)
         uint32_t snipeTime;                      // +0x438 AI record 1 (+0x438): snipe / T-stop time counter (aiPerformSnipe, aiPerformTStop); cleared at snipe point
-        uint8_t pad5[0x8];
+        uint8_t pad2[0x8];
         uint32_t shotClock;                      // +0x444 AI record 2 (+0x444): turn-and-shoot shot clock, counts down by frame time (aiTurnAndShoot, aiCheckSpecialWeaponFiring)
         uint32_t shotsLeft;                      // +0x448 AI record 2 (+0x448): turn-and-shoot shot count (aiTurnAndShoot; zeroed after a turn)
-        uint8_t pad6[0xc];
+        uint8_t pad3[0x4];
+        uint32_t baitStateClock;                 // +0x450 120 when old bait mode sets the Driver state and goal point (aiUpdateBaitModeOld)
+        uint8_t pad4[0x4];
         uint32_t turnShootClock;                 // +0x458 counts up by frame time (aiUpdateCarToPlayerInfo), zeroed when a turn-and-shoot ends (aiTurnAndShoot), seeded mathfRand(0, +0x588) from level 61 (aiSetAggressiveness); no reader seen
         uint32_t modeClock;                      // +0x45c AI record 1 (+0x45c): time in the driving mode, reset on mode change; vs +0x60 (aiUpdateCruiseMode, gameCheckNewAIToHuntPlayer)
         uint32_t cruiseClock;                    // +0x460 cruise mode clock, advances by frame time (aiUpdateCruiseMode)
@@ -164,10 +166,10 @@ namespace tmb::decomp::records
         uint32_t huntPriorityRank;               // +0x4b4 place in the AI order sorted by +0x3fc (gameInitFirstFrame, gameUpdateAIFlags); zones looked at = 2 * it (gamePickCruiseZone)
         uint32_t fwdShotTotal;                   // +0x4b8 forward shots total, starts 1 (aiInitWeapons, aiFireWeapon); aiGoodToPick total for forward weapons
         uint32_t fwdShotCount[9];                // +0x4bc
-        uint8_t pad7[0x68];
+        uint8_t pad5[0x68];
         uint32_t rearShotTotal;                  // +0x548 rear shots total, starts 1 (aiInitWeapons, aiFireRearWeapon); aiGoodToPick total for rear weapons
         uint32_t rearShotCount[12];              // +0x54c
-        uint8_t pad8[0x4];
+        uint8_t pad6[0x4];
         uint32_t frozenJumpInterval;             // +0x580 AI record 0 (+0x580): default 600; frozen car presses jump after this (aiUpdateFrozenInput)
         int32_t toggleSettleDelay;               // +0x584 60 - level * 0.6 (aiSetAggressiveness); wait after toggling to a weapon (aiDelayAfterTogglingToWeapon)
         uint32_t turnShootSeedRange;             // +0x588 default 0x1518, * 100 / level: turnShootClock (+0x458) seeded with mathfRand(0, it) from level 61 (aiSetAggressiveness)
@@ -179,11 +181,11 @@ namespace tmb::decomp::records
         uint32_t targetAhead;                    // +0x5a0 target within 35 deg of heading (|+0x24|) with LOS (aiToPlayerLOSCheck); +0x5a4 latches it
         uint32_t targetSeenAhead;                // +0x5a4 AI record 4 (+0x5a4): target in sight within 35 deg of heading (aiToPlayerLOSCheck); gates gun use (aiPickBestWeaponToFireNow, aiCheckMachineGuns)
         uint32_t beadChecked;                    // +0x5a8 bead-on-hunt LOS / slope check done (aiCheckForBeadOnHuntCs); cleared when +0x42c runs out (aiUpdateAttack)
-        uint8_t pad9[0x4];
+        uint8_t pad7[0x4];
         uint32_t ramming;                        // +0x5b0 ram in progress (aiUpdateAttack starts it; aiTurnCorner clears; aiCheckSpeed, aiTurnAndShoot, aiUpdateHuntMode)
         uint32_t pickupSeen;                     // +0x5b4 aiCheckForPickup result: pickup worth heading for (aiMoveBetweenPoints)
         uint32_t targetRammable;                 // +0x5b8 target mass (+0x408) under +0x3f0 (aiTurnCorner; set on a ram start); aiDriveToAttackRange, aiPerformBeadOnHuntCs
-        uint8_t pad10[0x4];
+        uint32_t speedCheckFlag5bc;              // +0x5bc tested by aiCheckSpeed when Vehicle flags478Byte6 is set
         uint32_t useTurbo;                       // +0x5c0 speed above +0x3e0 with conditions (aiUpdateDrivingMode); aiCheckSpeed presses turbo (+0x58b) by it
         uint32_t pickupChecked;                  // +0x5c4 aiCheckForPickup ran for this leg (set there, cleared in aiTurn; aiMoveBetweenPoints)
         uint32_t characterFlag5c8;               // +0x5c8 0 by default (aiInitDynamics); no reader seen
@@ -193,21 +195,21 @@ namespace tmb::decomp::records
         uint32_t characterFlag5d8;               // +0x5d8 0 by default, set for some characters (aiInitDynamics); no reader seen
         uint32_t characterFlag5dc;               // +0x5dc 0 by default, set for some characters (aiInitDynamics); no reader seen
         uint32_t characterFlag5e0;               // +0x5e0 1 by default, cleared for some characters (aiInitDynamics); no reader seen
-        uint8_t pad11[0x4];
+        uint32_t huntBaitFlag;                   // +0x5e4 set to 1 by aiUpdateHuntMode when characterFlag5e0 is set (with baitWaitClock +0x434 = 0); aiUpdateBaitModeOld tests it
         uint32_t modeFlag5e8;                    // +0x5e8 cleared entering snipe / cruise updates (aiUpdateSnipeMode, aiUpdateCruiseMode); no reader seen
         uint32_t characterFlag5ec;               // +0x5ec 0 by default, set for some characters (aiInitDynamics); no reader seen
-        uint8_t pad12[0x4];
+        uint8_t pad8[0x4];
         uint32_t lookingForPickups;              // +0x5f4 AI record 1 (+0x5f4): pickup hunting (aiCheckForPickup, aiUpdateDrivingMode runs aiUpdatePickupGameMode); zeroed on new hunt
         uint32_t aimClosing;                     // +0x5f8 |+0x24| smaller than last frame (aiUpdateCarToPlayerInfo); aiCheckForGoodShot, aiCheckSpecialWeaponFiring, aiCheckSkillAttack
         uint32_t losCheckThisFrame;              // +0x5fc this AI's round-robin LOS turn (gameUpdateAIFlags sets from +0x1b4030); gates aiToPlayerLOSCheck, aiMoveBetweenPoints
-        uint8_t pad13[0x4];
+        uint8_t pad9[0x4];
         uint32_t specialAttackActive;            // +0x604 AI record 2 (+0x604): two-stage special attack in progress (aiMoveBetweenPoints, aiCheckSpecialWeaponFiring clears)
         uint32_t fireRearNow;                    // +0x608 good rear shot lined up (aiLineUpShot); aiFireWeapon fires the rear weapon
         uint32_t mayRam;                         // +0x60c AI record 2 (+0x60c): may ram the target (aiUpdateAttack sets/clears; aiCheckForGoodShot)
         uint32_t rearWeapon1Ok;                  // +0x610 AI record 1 (+0x610): lets weapon 1 be used for rear firing (aiOkToUseWeaponForRearFiring); per character
         uint32_t firedSinceNear;                 // +0x614 fired while the target was near (+0x594) (aiFireWeapon); cleared as +0x594 turns on; blocks shots (aiCheckForGoodShot, aiLineUpShot)
         uint32_t sniping;                        // +0x618 at a sniper point (gamePickCruiseZone sets); aiUpdateDrivingMode runs aiUpdateSnipeMode; cleared on giving up
-        uint8_t pad14[0x4];
+        uint8_t pad10[0x4];
     };
 #pragma pack(pop)
     static_assert(sizeof(AiRecord) == 0x620);
@@ -223,6 +225,7 @@ namespace tmb::decomp::records
     static_assert(offsetof(AiRecord, recentDamage) == 0x34);
     static_assert(offsetof(AiRecord, recentDamageLimit) == 0x38);
     static_assert(offsetof(AiRecord, recentDamageLimitScale) == 0x3c);
+    static_assert(offsetof(AiRecord, seekStopHeading) == 0x40);
     static_assert(offsetof(AiRecord, pickupMinHealth) == 0x44);
     static_assert(offsetof(AiRecord, huntDamageTaken) == 0x48);
     static_assert(offsetof(AiRecord, otherDamageTaken) == 0x4c);
@@ -306,6 +309,7 @@ namespace tmb::decomp::records
     static_assert(offsetof(AiRecord, weaponWorth) == 0x294);
     static_assert(offsetof(AiRecord, fwdWeaponWeight) == 0x320);
     static_assert(offsetof(AiRecord, rearWeaponWeight) == 0x3ac);
+    static_assert(offsetof(AiRecord, shotTargetDist) == 0x3dc);
     static_assert(offsetof(AiRecord, turboMinSpeed) == 0x3e0);
     static_assert(offsetof(AiRecord, minSideOffset) == 0x3e4);
     static_assert(offsetof(AiRecord, maxSideOffset) == 0x3e8);
@@ -324,11 +328,13 @@ namespace tmb::decomp::records
     static_assert(offsetof(AiRecord, turnClock) == 0x420);
     static_assert(offsetof(AiRecord, facedByTargetTime) == 0x424);
     static_assert(offsetof(AiRecord, notFacedTime) == 0x428);
+    static_assert(offsetof(AiRecord, huntBeadClock) == 0x42c);
     static_assert(offsetof(AiRecord, timeSinceHit) == 0x430);
     static_assert(offsetof(AiRecord, baitWaitClock) == 0x434);
     static_assert(offsetof(AiRecord, snipeTime) == 0x438);
     static_assert(offsetof(AiRecord, shotClock) == 0x444);
     static_assert(offsetof(AiRecord, shotsLeft) == 0x448);
+    static_assert(offsetof(AiRecord, baitStateClock) == 0x450);
     static_assert(offsetof(AiRecord, turnShootClock) == 0x458);
     static_assert(offsetof(AiRecord, modeClock) == 0x45c);
     static_assert(offsetof(AiRecord, cruiseClock) == 0x460);
@@ -371,6 +377,7 @@ namespace tmb::decomp::records
     static_assert(offsetof(AiRecord, ramming) == 0x5b0);
     static_assert(offsetof(AiRecord, pickupSeen) == 0x5b4);
     static_assert(offsetof(AiRecord, targetRammable) == 0x5b8);
+    static_assert(offsetof(AiRecord, speedCheckFlag5bc) == 0x5bc);
     static_assert(offsetof(AiRecord, useTurbo) == 0x5c0);
     static_assert(offsetof(AiRecord, pickupChecked) == 0x5c4);
     static_assert(offsetof(AiRecord, characterFlag5c8) == 0x5c8);
@@ -380,6 +387,7 @@ namespace tmb::decomp::records
     static_assert(offsetof(AiRecord, characterFlag5d8) == 0x5d8);
     static_assert(offsetof(AiRecord, characterFlag5dc) == 0x5dc);
     static_assert(offsetof(AiRecord, characterFlag5e0) == 0x5e0);
+    static_assert(offsetof(AiRecord, huntBaitFlag) == 0x5e4);
     static_assert(offsetof(AiRecord, modeFlag5e8) == 0x5e8);
     static_assert(offsetof(AiRecord, characterFlag5ec) == 0x5ec);
     static_assert(offsetof(AiRecord, lookingForPickups) == 0x5f4);

@@ -3,6 +3,7 @@
 #include "smalldata.h"
 using tmb::decomp::sdata;
 #include "tmb/decomp/routine.h"
+#include "records/TheGame.h"
 #include "records/hierhead.h"
 #include "records/FVector.h"
 #include "tmb/decomp/lifted.h"
@@ -13,6 +14,7 @@ using tmb::decomp::sdata;
 
 namespace sym = tmb::decomp::symbols;
 using tmb::decomp::Call;
+using tmb::decomp::records::TheGame;
 using tmb::decomp::as;
 using tmb::decomp::records::hierhead;
 using tmb::decomp::records::FVector;
@@ -177,7 +179,8 @@ debrisNode:
     call.leave(a0, call.read<uint32_t>(call.reg(s1) + 0x10));
     call.leave64(v1, call.reg64(v1) | 0x8000ull);
     call.leave(v0, call.reg(v0) + call.reg(v1));
-    call.write<uint32_t>(call.reg(v0) + 0x29d0, call.reg(a0));
+    // type: v0 TheGame 0x1a8000
+    as<TheGame>(call.reg(v0) - 0x1a8000)->suburbBlastNode = call.reg(a0);
     call.leave64(s1, call.read<uint64_t>(call.sp() + 0x10));
 done:
     call.leave64(s0, call.read<uint64_t>(call.sp()));
@@ -272,7 +275,8 @@ afterThunderstormUpdate:
 afterCarUnlockUpdate:
     call.leave(v0, sdata->game);
     call.leave(a0, call.reg(v0) + call.reg(s2));
-    call.leave(v1, call.read<uint32_t>(call.reg(a0) + 0x29c0));
+    // type: a0 TheGame 0x1a8000
+    call.leave(v1, as<TheGame>(call.reg(a0) - 0x1a8000)->levelAnimOn29c0);
     call.leave(v0, 0x4f0000);
     if (call.reg64(v1) == 0)
         goto afterBlowDebris;
@@ -285,7 +289,8 @@ afterCarUnlockUpdate:
     tmb::decomp::lifted::sdr(call, call.sp(), call.reg64(v1));
     tmb::decomp::lifted::sdl(call, (call.sp() + 0xf), call.reg64(a1));
     tmb::decomp::lifted::sdr(call, (call.sp() + 8), call.reg64(a1));
-    call.leave(v1, call.read<uint32_t>(call.reg(a0) + 0x29cc));
+    // type: a0 TheGame 0x1a8000
+    call.leave(v1, as<TheGame>(call.reg(a0) - 0x1a8000)->levelAnimIndex29cc);
     call.leave(s0, call.reg(v1) - 0x1);
     if (call.callGuest(8, kTimerGetFieldsLastFrame, kAfterTimerGetFieldsLastFrame)) return;
 afterTimerGetFieldsLastFrame:
@@ -293,9 +298,11 @@ afterTimerGetFieldsLastFrame:
     call.leave(v1, call.reg(s0) << 2);
     call.leave(a1, call.sp() + call.reg(v1));
     call.leave(a0, call.reg(a0) + call.reg(s2));
-    call.leave(v1, call.read<uint32_t>(call.reg(a0) + 0x29c8));
+    // type: a0 TheGame 0x1a8000
+    call.leave(v1, as<TheGame>(call.reg(a0) - 0x1a8000)->levelAnimWord29c8);
     call.leave(v1, call.reg(v1) + call.reg(v0));
-    call.write<uint32_t>(call.reg(a0) + 0x29c8, call.reg(v1));
+    // type: a0 TheGame 0x1a8000
+    as<TheGame>(call.reg(a0) - 0x1a8000)->levelAnimWord29c8 = call.reg(v1);
     call.leave(v0, call.read<uint32_t>(call.reg(a1)));
     call.leave(v0, static_cast<int64_t>(call.reg64(v0)) < static_cast<int64_t>(call.reg64(v1)));
     call.leave(v1, 0x4f0000);
@@ -447,7 +454,8 @@ afterParticleCreateFx4:
     f[13] = f[21];
     call.leave(v1, call.reg(v1) + call.reg(s2));
     f[14] = f[21];
-    call.write<uint32_t>(call.reg(v1) + 0x29c0, 0);
+    // type: v1 TheGame 0x1a8000
+    as<TheGame>(call.reg(v1) - 0x1a8000)->levelAnimOn29c0 = 0;
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector)) return;
 afterMathfSetFVector:
     call.leave(a0, sdata->game);
@@ -457,7 +465,8 @@ afterMathfSetFVector:
     call.move(a3, s1);
     call.leave(v0, call.reg(a0) + call.reg(s2));
     f[14] = call.read<uint32_t>(0x4f91e8); // 0.01f
-    call.leave(a1, call.read<uint32_t>(call.reg(v0) + 0x29d0));
+    // type: v0 TheGame 0x1a8000
+    call.leave(a1, as<TheGame>(call.reg(v0) - 0x1a8000)->suburbBlastNode);
     f[12] = f[21];
     f[15] = call.read<uint32_t>(0x4f91ec); // 0.02f
     call.leave(t0, 0);

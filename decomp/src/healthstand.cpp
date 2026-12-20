@@ -14,6 +14,7 @@ using tmb::decomp::records::Camera;
 using tmb::decomp::sdata;
 #include "tmb/decomp/ps2float.h"
 #include "tmb/decomp/routine.h"
+#include "records/HealthStandSlot.h"
 #include "records/TdResult.h"
 #include "records/HealthStands.h"
 #include "records/Vehicle.h"
@@ -23,6 +24,7 @@ using tmb::decomp::sdata;
 namespace sym = tmb::decomp::symbols;
 namespace ps2 = tmb::decomp::ps2;
 using tmb::decomp::Call;
+using tmb::decomp::records::HealthStandSlot;
 using tmb::decomp::records::TdResult;
 using tmb::decomp::records::HealthStands;
 using tmb::decomp::records::Vehicle;
@@ -165,7 +167,8 @@ TMB_ROUTINE(0x137270, "CheckTweakers__12HealthStands", calls, none)
     {
         if (!resumed)
         {
-            call.leave(a0, call.read<uint32_t>(call.reg(s0) + 4));
+            // type: s0 HealthStandSlot
+            call.leave(a0, as<HealthStandSlot>(call.reg(s0))->id);
             const bool none = call.reg64(a0) == call.reg64(s2);
             call.leave(s1, call.reg(s1) - 1);
             if (!none && call.callGuest(8, kSetPrimed, kPrimed))
@@ -519,22 +522,27 @@ TMB_ROUTINE(0x1379f8, "handleTrigger__12HealthStandsP9_tdResultP7Vehicleb", call
         goto done;
     if (call.reg64(a3) == 0)
     {
-        call.leave(v0, call.read<uint32_t>(call.reg(s1) + 0x6c));
+        // type: s1 HealthStandSlot
+        call.leave(v0, as<HealthStandSlot>(call.reg(s1))->armed);
         goto checkArmed;
     }
-    call.leave(v0, call.read<uint32_t>(call.reg(s1)));
+    // type: s1 HealthStandSlot
+    call.leave(v0, as<HealthStandSlot>(call.reg(s1))->state);
     if (call.reg64(v0) != 0)
     {
-        call.leave(v0, call.read<uint32_t>(call.reg(s1) + 0x6c));
+        // type: s1 HealthStandSlot
+        call.leave(v0, as<HealthStandSlot>(call.reg(s1))->armed);
         goto checkArmed;
     }
-    call.write<uint32_t>(call.reg(s1) + 0x6c, call.reg(a1));
+    // type: s1 HealthStandSlot
+    as<HealthStandSlot>(call.reg(s1))->armed = call.reg(a1);
     goto done;
 checkArmed:
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0x40));
     if (call.reg64(v0) == 0)
         goto notArmed;
-    call.leave(v0, call.read<uint32_t>(call.reg(s1)));
+    // type: s1 HealthStandSlot
+    call.leave(v0, as<HealthStandSlot>(call.reg(s1))->state);
     call.leave64(s3, call.read<uint64_t>(call.sp() + 0x30));
     if (call.reg64(v0) != 0)
         goto busy;
@@ -555,22 +563,24 @@ checkArmed:
     as<HealthStands>(call.reg(s0))->charges = call.reg(v0);
     call.leave(a1, as<Vehicle>(call.reg(t0))->cs);
     call.leave(v0, 2);
-    call.write<uint32_t>(call.reg(s1) + 0x74, 0);
-    call.leave(a0, call.read<uint32_t>(call.reg(s1) + 4));
+    // type: s1 HealthStandSlot
+    as<HealthStandSlot>(call.reg(s1))->radarPulse = 0;
+    call.leave(a0, as<HealthStandSlot>(call.reg(s1))->id);
     call.leave(a1, call.reg(a1) + 0x10);
     f[1] = call.reg(v1);
     f[1] = bozo::ps2f::fromInt(f[1]);
-    call.write<uint32_t>(call.reg(s1), call.reg(v0));
+    as<HealthStandSlot>(call.reg(s1))->state = call.reg(v0);
     call.move(a2, v1);
-    call.write<uint32_t>(call.reg(s1) + 0xc, call.reg(t0));
-    call.write<uint32_t>(call.reg(s1) + 8, call.reg(v1));
+    as<HealthStandSlot>(call.reg(s1))->car = call.reg(t0);
+    as<HealthStandSlot>(call.reg(s1))->timer = call.reg(v1);
     f[0] = bozo::fdiv(ctx, f[0], f[1]);
-    call.write<uint32_t>(call.reg(s1) + 0x70, f[0]);
+    as<HealthStandSlot>(call.reg(s1))->healthPerFrame = f[0];
     if (call.callGuest(8, kHealthStandSetFiring, kAfterHealthStandSetFiring)) return;
 afterHealthStandSetFiring:
     call.leave(v0, as<HealthStands>(call.reg(s0))->charges);
 disarm:
-    call.write<uint32_t>(call.reg(s1) + 0x6c, 0);
+    // type: s1 HealthStandSlot
+    as<HealthStandSlot>(call.reg(s1))->armed = 0;
     if (call.reg64(v0) != 0)
         goto done;
     call.leave(s0, call.reg(s0) + 0x10);
@@ -663,7 +673,8 @@ TMB_ROUTINE(0x137378, "InitAfterDbLoad__12HealthStandsi", calls, none)
     call.leave(s1, 4);
     call.leave(s2, 0xffffffff);
 inertStand:
-    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 4));
+    // type: s0 HealthStandSlot
+    call.leave(a0, as<HealthStandSlot>(call.reg(s0))->id);
     call.leave(s1, call.reg(s1) - 0x1);
     if (call.reg64(a0) == call.reg64(s2))
         goto afterHealthStandSetInert;
@@ -725,19 +736,22 @@ checkTwoA:
     goto primeStandA;
 noPlayersA:
     call.leave(v0, 3);
-    call.write<uint32_t>(call.reg(a2) + 0xc, call.reg(v0));
+    // type: a2 HealthStands
+    as<HealthStands>(call.reg(a2))->charges = call.reg(v0);
     goto primeA;
 onePlayerA:
     call.leave(v0, 2);
     as<TheGame>(call.reg(a2) - 0x19e0c0)->healthStandCharges = call.reg(v0);
     goto primeA;
 twoPlayersA:
-    call.write<uint32_t>(call.reg(a2) + 0xc, call.reg(a0));
+    // type: a2 HealthStands
+    as<HealthStands>(call.reg(a2))->charges = call.reg(a0);
 primeA:
     call.leave(s1, 4);
     call.leave(s2, 0xffffffff);
 primeStandA:
-    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 4));
+    // type: s0 HealthStandSlot
+    call.leave(a0, as<HealthStandSlot>(call.reg(s0))->id);
     call.leave(s1, call.reg(s1) - 0x1);
     if (call.reg64(a0) == call.reg64(s2))
         goto afterHealthStandSetPrimed1;
@@ -755,11 +769,14 @@ modeB:
     call.leave(v0, 0x1a0000);
     call.leave(v1, 0x14);
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
-    call.write<uint32_t>(call.reg(a2) + 4, call.reg(v1));
+    // type: a2 HealthStands
+    as<HealthStands>(call.reg(a2))->inertSeconds = call.reg(v1);
     call.leave(v0, call.reg(a3) + call.reg(v0));
     call.leave(a0, 1);
-    call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x6654));
-    call.write<uint32_t>(call.reg(a2) + 8, call.reg(a0));
+    // type: v0 TheGame 0x1a8000
+    call.leave(v1, as<TheGame>(call.reg(v0) - 0x1a8000)->difficulty);
+    // type: a2 HealthStands
+    as<HealthStands>(call.reg(a2))->fireSeconds = call.reg(a0);
     if (call.reg64(v1) == call.reg64(a0))
         goto onePlayerB;
     call.leave(v0, static_cast<int64_t>(call.reg64(v1)) < 2);
@@ -781,10 +798,12 @@ checkTwoB:
     goto primeStandB;
 noPlayersB:
     call.leave(v0, 2);
-    call.write<uint32_t>(call.reg(a2) + 0xc, call.reg(v0));
+    // type: a2 HealthStands
+    as<HealthStands>(call.reg(a2))->charges = call.reg(v0);
     goto primeB;
 onePlayerB:
-    call.write<uint32_t>(call.reg(a2) + 0xc, call.reg(a0));
+    // type: a2 HealthStands
+    as<HealthStands>(call.reg(a2))->charges = call.reg(a0);
 primeB:
     call.leave(s1, 4);
     call.leave(s2, 0xffffffff);
@@ -807,11 +826,14 @@ modeC:
     call.leave(v0, 0x1a0000);
     call.leave(v1, 0x14);
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
-    call.write<uint32_t>(call.reg(a2) + 4, call.reg(v1));
+    // type: a2 HealthStands
+    as<HealthStands>(call.reg(a2))->inertSeconds = call.reg(v1);
     call.leave(v0, call.reg(a3) + call.reg(v0));
     call.leave(a0, 1);
-    call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x6654));
-    call.write<uint32_t>(call.reg(a2) + 8, call.reg(a0));
+    // type: v0 TheGame 0x1a8000
+    call.leave(v1, as<TheGame>(call.reg(v0) - 0x1a8000)->difficulty);
+    // type: a2 HealthStands
+    as<HealthStands>(call.reg(a2))->fireSeconds = call.reg(a0);
     if (call.reg64(v1) == call.reg64(a0))
         goto onePlayerC;
     call.leave(v0, static_cast<int64_t>(call.reg64(v1)) < 2);
@@ -833,14 +855,17 @@ checkTwoC:
     goto primeStandC;
 noPlayersC:
     call.leave(v0, 3);
-    call.write<uint32_t>(call.reg(a2) + 0xc, call.reg(v0));
+    // type: a2 HealthStands
+    as<HealthStands>(call.reg(a2))->charges = call.reg(v0);
     goto primeC;
 onePlayerC:
     call.leave(v0, 2);
-    call.write<uint32_t>(call.reg(a2) + 0xc, call.reg(v0));
+    // type: a2 HealthStands
+    as<HealthStands>(call.reg(a2))->charges = call.reg(v0);
     goto primeC;
 twoPlayersC:
-    call.write<uint32_t>(call.reg(a2) + 0xc, call.reg(a0));
+    // type: a2 HealthStands
+    as<HealthStands>(call.reg(a2))->charges = call.reg(a0);
 primeC:
     call.leave(s1, 4);
     call.leave(s2, 0xffffffff);
@@ -1407,7 +1432,8 @@ afterDptofp:
     f[20] = f[0];
     call.leave(v0, call.reg(s0) + call.reg(v1));
     call.write<uint32_t>(call.reg(s1) + 0x74, f[20]);
-    call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x4b0));
+    // type: v0 TheGame 0x150000
+    call.leave(v1, as<TheGame>(call.reg(v0) - 0x150000)->camera[0].viewCount);
     call.leave(s5, call.reg(s4) - 0x1);
     if (static_cast<int64_t>(call.reg64(v1)) <= 0)
         goto inertNoPlayers;
@@ -1428,7 +1454,8 @@ signalInert:
 afterAddRadarSignal2:
     call.leave(v0, 0x150000);
     call.leave(v1, call.reg(s0) + call.reg(v0));
-    call.leave(v0, call.read<uint32_t>(call.reg(v1) + 0x4b0));
+    // type: v1 TheGame 0x150000
+    call.leave(v0, as<TheGame>(call.reg(v1) - 0x150000)->camera[0].viewCount);
     call.leave(v0, static_cast<int64_t>(call.reg64(s3)) < static_cast<int64_t>(call.reg64(v0)));
     {
         const bool c = call.reg64(v0) != 0;
@@ -1469,13 +1496,14 @@ afterHealthStandSetPrimed:
 firing:
     call.leave(v1, call.read<uint32_t>(call.reg(s1) + 0xc));
     f[1] = call.read<uint32_t>(call.reg(s1) + 0x70);
-    f[0] = call.read<uint32_t>(call.reg(v1) + 0x3f4);
+    // type: v1 Vehicle
+    f[0] = as<Vehicle>(call.reg(v1))->health;
     call.leave(v0, call.read<uint32_t>(call.reg(s1) + 8));
     f[0] = bozo::fadd(ctx, f[0], f[1]);
-    call.leave(a0, call.read<uint32_t>(call.reg(v1) + 0x2068));
+    call.leave(a0, as<Vehicle>(call.reg(v1))->destructible0);
     call.leave(v0, call.reg(v0) - 0x1);
     call.write<uint32_t>(call.reg(s1) + 8, call.reg(v0));
-    call.write<uint32_t>(call.reg(v1) + 0x3f4, f[0]);
+    as<Vehicle>(call.reg(v1))->health = f[0];
     if (call.reg64(a0) == 0)
         goto afterVehicleTakeHit;
     call.move(a0, sp);
@@ -1487,15 +1515,17 @@ afterClear:
     f[0] = call.reg(at);
     call.write<uint32_t>(call.sp() + 4, f[0]);
     call.leave(s0, call.read<uint32_t>(call.reg(s1) + 0xc));
-    f[12] = call.read<uint32_t>(call.reg(s0) + 0x3f4);
+    // type: s0 Vehicle
+    f[12] = as<Vehicle>(call.reg(s0))->health;
     if (call.callGuest(8, kCeilf, kAfterCeilf)) return;
 afterCeilf:
     call.leave(t1, call.read<uint32_t>(call.reg(s1) + 0xc));
     f[1] = bozo::ps2f::toInt(f[0]);
     call.leave(a2, f[1]);
-    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x2068));
+    call.leave(a0, as<Vehicle>(call.reg(s0))->destructible0);
     call.move(a1, sp);
-    call.leave(t0, call.read<uint32_t>(call.reg(t1) + 0x20a4));
+    // type: t1 Vehicle
+    call.leave(t0, as<Vehicle>(call.reg(t1))->carId);
     call.leave(t2, call.reg(t1) + 0x220);
     call.leave(a3, 0);
     call.leave(t1, call.reg(t1) + 0x1d0);
@@ -1532,9 +1562,10 @@ holdCar:
     f[14] = f[22];
     f[15] = f[21];
     call.leave(s5, call.reg(s4) - 0x1);
-    call.write<uint32_t>(call.reg(v0) + 0x2c4, 0);
+    // type: v0 Vehicle
+    as<Vehicle>(call.reg(v0))->speed = 0;
     call.leave(s6, call.reg(s1) + 0x50);
-    f[12] = call.read<uint32_t>(call.reg(v0) + 0x1d0);
+    f[12] = as<Vehicle>(call.reg(v0))->positionWord;
     call.leave(s4, call.reg(s1) + 0x60);
     f[13] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s1) + 0x50)->x);
     call.leave(s2, call.reg(s1) + 0x80);
@@ -1543,13 +1574,15 @@ afterSmoothEasyIn1:
     call.leave(v0, call.read<uint32_t>(call.reg(s1) + 0xc));
     f[14] = f[22];
     f[15] = f[21];
-    call.write<uint32_t>(call.reg(v0) + 0x1d0, f[0]);
-    f[12] = call.read<uint32_t>(call.reg(v0) + 0x1d4);
+    // type: v0 Vehicle
+    as<Vehicle>(call.reg(v0))->positionWord = f[0];
+    f[12] = as<Vehicle>(call.reg(v0))->positionWord4;
     f[13] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s1) + 0x50)->y);
     if (call.callGuest(8, kSmoothEasyIn, kAfterSmoothEasyIn2)) return;
 afterSmoothEasyIn2:
     call.leave(v0, call.read<uint32_t>(call.reg(s1) + 0xc));
-    call.write<uint32_t>(call.reg(v0) + 0x1d4, f[0]);
+    // type: v0 Vehicle
+    as<Vehicle>(call.reg(v0))->positionWord4 = f[0];
     goto readState;
 noCharges:
     call.leave(s5, call.reg(s4) - 0x1);

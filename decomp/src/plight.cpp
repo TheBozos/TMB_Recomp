@@ -9,6 +9,7 @@ using tmb::decomp::records::GameData;
 using tmb::decomp::sdata;
 #include "tmb/decomp/ps2float.h"
 #include "tmb/decomp/routine.h"
+#include "records/HierCsPool.h"
 #include "records/PointLight.h"
 #include "records/FVector.h"
 #include "tmb/decomp/lifted.h"
@@ -17,6 +18,7 @@ using tmb::decomp::sdata;
 namespace sym = tmb::decomp::symbols;
 namespace ps2 = tmb::decomp::ps2;
 using tmb::decomp::Call;
+using tmb::decomp::records::HierCsPool;
 using tmb::decomp::records::PointLight;
 using tmb::decomp::records::FVector;
 
@@ -854,7 +856,8 @@ TMB_ROUTINE(0x1eb328, "plightInObject__FPA3_fP9_fvector4T1fT1P3_cs", calls, none
         goto none;
     if (call.reg64(t0) == 0)
         goto checkRadius;
-    call.leave(v0, call.read<uint8_t>((call.reg(t0) + 0xf)));
+    // type: t0 HierCsPool
+    call.leave(v0, std::bit_cast<uint8_t>(as<HierCsPool>(call.reg(t0))->ptLightMe));
     {
         const bool c = call.reg64(v0) == 0;
         call.leave(v0, 0);
@@ -875,15 +878,16 @@ checkRadius:
     // plightOut;
     call.leave(v1, 3);
 clearOut:
-    call.write<uint32_t>(call.reg(v0), 0);
+    // type: v0 GameData 0x295550
+    as<GameData>(call.reg(v0) - 0x295550)->plightOut[0] = 0;
     call.leave(v1, call.reg(v1) - 0x1);
-    call.write<uint32_t>(call.reg(v0) + 0x10, 0);
-    call.write<uint32_t>(call.reg(v0) + 0x20, 0);
-    call.write<uint32_t>(call.reg(v0) + 0x30, 0);
-    call.write<uint32_t>(call.reg(v0) + 0x70, 0);
-    call.write<uint32_t>(call.reg(v0) + 0x80, 0);
-    call.write<uint32_t>(call.reg(v0) + 0x90, 0);
-    call.write<uint32_t>(call.reg(v0) + 0xa0, 0);
+    as<GameData>(call.reg(v0) - 0x295550)->plightOut[4] = 0;
+    as<GameData>(call.reg(v0) - 0x295550)->plightOut[8] = 0;
+    as<GameData>(call.reg(v0) - 0x295550)->plightOut[12] = 0;
+    as<GameData>(call.reg(v0) - 0x295550)->plightOut[28] = 0;
+    as<GameData>(call.reg(v0) - 0x295550)->plightOut[32] = 0;
+    as<GameData>(call.reg(v0) - 0x295550)->plightOut[36] = 0;
+    as<GameData>(call.reg(v0) - 0x295550)->plightOut[40] = 0;
     call.leave(v0, call.reg(v0) + 4);
     if (static_cast<int64_t>(call.reg64(v1)) >= 0)
     {
@@ -925,7 +929,8 @@ nextLight:
     // closestLights;
     call.leave(v0, call.reg(s5) << 2);
     call.leave(v0, call.reg(v0) + call.reg(v1));
-    call.leave(a2, call.read<uint32_t>(call.reg(v0)));
+    // type: v0 GameData 0x295530
+    call.leave(a2, as<GameData>(call.reg(v0) - 0x295530)->closestLights[0]);
     call.leave(v1, 0x4d0000);
     call.leave(a0, call.reg(v1) - 0x6630);
     // pLights;
@@ -935,21 +940,23 @@ nextLight:
     if (call.reg64(v1) == 0)
         goto lightDone;
     call.leave(a0, call.read<uint32_t>(call.sp() + 0x4c));
+    // type: a0 FVector
     if (static_cast<int64_t>(call.reg64(a2)) < 0)
         goto lightDone;
     call.leave(v1, 0x4d0000);
     f[3] = call.read<uint32_t>(call.reg(s0));
     call.leave(a1, call.sp() + 0x20);
-    f[2] = call.read<uint32_t>(call.reg(a0));
+    f[2] = std::bit_cast<uint32_t>(as<FVector>(call.reg(a0))->x);
     call.move(a2, sp);
     call.leave(v0, call.read<uint32_t>(call.sp() + 0x4c));
+    // type: v0 FVector
     call.leave(s3, call.reg(v1) - 0x5db0);
     // plightOut;
     f[2] = bozo::fadd(ctx, f[2], f[3]);
     f[4] = call.read<uint32_t>(call.reg(s0) + 4);
-    f[1] = call.read<uint32_t>(call.reg(v0) + 4);
+    f[1] = std::bit_cast<uint32_t>(as<FVector>(call.reg(v0))->y);
     call.leave(s2, call.reg(s4) << 2);
-    f[0] = call.read<uint32_t>(call.reg(v0) + 8);
+    f[0] = std::bit_cast<uint32_t>(as<FVector>(call.reg(v0))->z);
     f[3] = call.read<uint32_t>(call.reg(s0) + 8);
     f[1] = bozo::fadd(ctx, f[1], f[4]);
     call.leave(a0, call.read<uint32_t>(call.sp() + 0x40));
@@ -959,35 +966,43 @@ nextLight:
     call.write<uint32_t>(call.sp() + 0x28, f[0]);
     if (call.callGuest(8, kInverseTransform1da1e8, kAfterInverseTransform1)) return;
 afterInverseTransform1:
+    // type: fp GameData 0x2955b0
+    // type: s7 GameData 0x2955a0
+    // type: s6 GameData 0x295590
     call.leave(a0, call.read<uint32_t>(call.sp() + 0x48));
+    // type: a0 FVector
     f[6] = bozo::fmul(ctx, f[21], f[21]);
     f[0] = call.read<uint32_t>(call.sp());
-    f[1] = call.read<uint32_t>(call.reg(a0));
+    f[1] = std::bit_cast<uint32_t>(as<FVector>(call.reg(a0))->x);
     call.leave(v0, call.read<uint32_t>(call.sp() + 0x64));
+    // type: v0 GameData 0x295590
     f[1] = bozo::fsub(ctx, f[1], f[0]);
     f[2] = call.read<uint32_t>(call.sp() + 4);
     f[0] = call.read<uint32_t>(call.reg(s0) + 0xc);
     f[3] = call.read<uint32_t>(call.sp() + 8);
-    call.write<uint32_t>(call.reg(v0), f[1]);
+    as<GameData>(call.reg(v0) - 0x295590)->plightOut[16] = f[1];
     f[0] = bozo::fmul(ctx, f[0], f[0]);
-    f[1] = call.read<uint32_t>(call.reg(a0) + 4);
+    f[1] = std::bit_cast<uint32_t>(as<FVector>(call.reg(a0))->y);
     call.leave(v1, call.read<uint32_t>(call.sp() + 0x60));
+    // type: v1 GameData 0x2955a0
     f[6] = bozo::fadd(ctx, f[6], f[0]);
     f[1] = bozo::fsub(ctx, f[1], f[2]);
-    call.write<uint32_t>(call.reg(v1), f[1]);
-    f[0] = call.read<uint32_t>(call.reg(a0) + 8);
+    as<GameData>(call.reg(v1) - 0x2955a0)->plightOut[20] = f[1];
+    f[0] = std::bit_cast<uint32_t>(as<FVector>(call.reg(a0))->z);
     call.leave(a0, call.read<uint32_t>(call.sp() + 0x5c));
+    // type: a0 GameData 0x2955b0
     f[0] = bozo::fsub(ctx, f[0], f[3]);
-    call.write<uint32_t>(call.reg(a0), f[0]);
+    as<GameData>(call.reg(a0) - 0x2955b0)->plightOut[24] = f[0];
     call.leave(v0, call.read<uint32_t>(call.sp() + 0x44));
-    f[2] = call.read<uint32_t>(call.reg(s6));
-    f[4] = call.read<uint32_t>(call.reg(s7));
-    f[1] = call.read<uint32_t>(call.reg(v0));
-    f[3] = call.read<uint32_t>(call.reg(v0) + 4);
+    // type: v0 FVector
+    f[2] = as<GameData>(call.reg(s6) - 0x295590)->plightOut[16];
+    f[4] = as<GameData>(call.reg(s7) - 0x2955a0)->plightOut[20];
+    f[1] = std::bit_cast<uint32_t>(as<FVector>(call.reg(v0))->x);
+    f[3] = std::bit_cast<uint32_t>(as<FVector>(call.reg(v0))->y);
     f[1] = bozo::fadd(ctx, f[1], f[2]);
-    f[0] = call.read<uint32_t>(call.reg(v0) + 8);
+    f[0] = std::bit_cast<uint32_t>(as<FVector>(call.reg(v0))->z);
     f[3] = bozo::fadd(ctx, f[3], f[4]);
-    f[5] = call.read<uint32_t>(call.reg(fp));
+    f[5] = as<GameData>(call.reg(fp) - 0x2955b0)->plightOut[24];
     f[2] = bozo::fmul(ctx, f[1], f[1]);
     call.write<uint32_t>(call.sp() + 0x10, f[1]);
     f[0] = bozo::fadd(ctx, f[0], f[5]);
@@ -1011,30 +1026,36 @@ afterInverseTransform2:
     {
         const bool c = call.reg64(v0) == 0;
         call.leave(v0, call.reg(s2) + call.reg(s3));
+        // type: v0 GameData 0x295550
         if (c)
             goto spot;
     }
     call.leave(v1, static_cast<int64_t>(call.reg64(s4)) < 3);
-    call.write<uint32_t>(call.reg(v0), f[20]);
+    as<GameData>(call.reg(v0) - 0x295550)->plightOut[0] = f[20];
     call.leave(a0, call.read<uint32_t>(call.sp() + 0x58));
-    call.write<uint32_t>(call.reg(a0), f[20]);
+    // type: a0 GameData 0x295560
+    as<GameData>(call.reg(a0) - 0x295560)->plightOut[4] = f[20];
     call.leave(v0, call.read<uint32_t>(call.sp() + 0x54));
-    call.write<uint32_t>(call.reg(v0), f[20]);
+    // type: v0 GameData 0x295570
+    as<GameData>(call.reg(v0) - 0x295570)->plightOut[8] = f[20];
     call.leave(a0, call.read<uint32_t>(call.sp() + 0x50));
-    call.write<uint32_t>(call.reg(a0), f[22]);
+    // type: a0 GameData 0x295580
+    as<GameData>(call.reg(a0) - 0x295580)->plightOut[12] = f[22];
     if (call.reg64(v1) == 0)
         goto fourthDirectional;
     f[2] = call.read<uint32_t>(call.reg(s0) + 0x20);
     call.leave(v0, call.reg(s4) << 4);
     f[3] = call.read<uint32_t>(call.reg(s0) + 0x24);
     call.leave(v0, call.reg(v0) + call.reg(s3));
+    // type: v0 GameData 0x295550
     f[0] = call.read<uint32_t>(call.reg(s0) + 0x28);
     f[1] = call.read<uint32_t>(call.reg(s0) + 0x2c);
-    call.write<uint32_t>(call.reg(v0) + 0x78, f[0]);
-    call.write<uint32_t>(call.reg(v0) + 0x70, f[2]);
-    call.write<uint32_t>(call.reg(v0) + 0x74, f[3]);
+    as<GameData>(call.reg(v0) - 0x295550)->plightOut[30] = f[0];
+    as<GameData>(call.reg(v0) - 0x295550)->plightOut[28] = f[2];
+    as<GameData>(call.reg(v0) - 0x295550)->plightOut[29] = f[3];
     call.leave(v0, call.read<uint32_t>(call.sp() + 0x68));
-    call.write<uint32_t>(call.reg(v0), f[1]);
+    // type: v0 GameData 0x2955f0
+    as<GameData>(call.reg(v0) - 0x2955f0)->plightOut[40] = f[1];
     goto directionalDone;
 fourthDirectional:
     f[0] = call.read<uint32_t>(call.reg(s0) + 0x2c);
@@ -1081,11 +1102,15 @@ afterMathfDotProduct:
     call.leave(v0, call.reg(v0) - 0x5d80);
     // plightOut+0x30;
     call.leave(a0, call.reg(s2) + call.reg(v0));
-    call.write<uint32_t>(call.reg(a2), f[4]);
+    // type: a0 GameData 0x295580
+    // type: a1 GameData 0x295560
+    // type: a2 GameData 0x295550
+    // type: v1 GameData 0x295570
+    as<GameData>(call.reg(a2) - 0x295550)->plightOut[0] = f[4];
     call.leave(v0, static_cast<int64_t>(call.reg64(s4)) < 3);
-    call.write<uint32_t>(call.reg(a1), f[3]);
-    call.write<uint32_t>(call.reg(v1), f[1]);
-    call.write<uint32_t>(call.reg(a0), f[2]);
+    as<GameData>(call.reg(a1) - 0x295560)->plightOut[4] = f[3];
+    as<GameData>(call.reg(v1) - 0x295570)->plightOut[8] = f[1];
+    as<GameData>(call.reg(a0) - 0x295580)->plightOut[12] = f[2];
     if (call.reg64(v0) == 0)
         goto fourthSpot;
     f[2] = call.read<uint32_t>(call.reg(s0) + 0x20);
@@ -1094,14 +1119,16 @@ afterMathfDotProduct:
     call.leave(a0, 0x4d0000);
     f[0] = call.read<uint32_t>(call.reg(s0) + 0x28);
     call.leave(v0, call.reg(v0) + call.reg(s3));
+    // type: v0 GameData 0x295550
     f[1] = call.read<uint32_t>(call.reg(s0) + 0x2c);
     call.leave(a0, call.reg(a0) - 0x5d10);
     // plightOut+0xa0;
     call.leave(v1, call.reg(s2) + call.reg(a0));
-    call.write<uint32_t>(call.reg(v0) + 0x78, f[0]);
-    call.write<uint32_t>(call.reg(v0) + 0x70, f[2]);
-    call.write<uint32_t>(call.reg(v0) + 0x74, f[3]);
-    call.write<uint32_t>(call.reg(v1), f[1]);
+    // type: v1 GameData 0x2955f0
+    as<GameData>(call.reg(v0) - 0x295550)->plightOut[30] = f[0];
+    as<GameData>(call.reg(v0) - 0x295550)->plightOut[28] = f[2];
+    as<GameData>(call.reg(v0) - 0x295550)->plightOut[29] = f[3];
+    as<GameData>(call.reg(v1) - 0x2955f0)->plightOut[40] = f[1];
     goto spotDone;
 fourthSpot:
     f[0] = call.read<uint32_t>(call.reg(s0) + 0x2c);
@@ -1475,8 +1502,9 @@ haveEye:
     call.leave(a1, 0);
     call.leave(a3, call.reg(t1) - 0x5dd0); // closestLights
 distanceLoop:
+    // type: a3 GameData 0x295530
     call.leave(v0, as<GameData>(call.reg(v1) - 0x294cd0)->pLights[12]);
-    call.write<uint32_t>(call.reg(a3), call.reg(t2));
+    as<GameData>(call.reg(a3) - 0x295530)->closestLights[0] = call.reg(t2);
     call.write<uint32_t>(call.reg(t0), 0);
     if (call.reg64(v0) == 0)
         goto off;

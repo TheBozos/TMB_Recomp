@@ -62,3 +62,4 @@ f0 uint64_t draw01Dthe draw env: DTHE
 330 uint64_t clear1Xyz2a clear: XYZ2 of the sprite's first corner
 340 uint64_t clear1Xyz2b clear: XYZ2 of the sprite's second corner
 350 uint64_t clear1Testb clear: TEST restored after the clear
+view 0 uint32_t disp0PmodeLow PMODE's low word (ieGsPutDispEnv reads and rewrites it with EN1/EN2 for the buffer's display env, db + 0x40 * id)

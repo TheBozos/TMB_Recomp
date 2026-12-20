@@ -13,3 +13,10 @@ c uint32_t hitPoints 3 at InitBefore/Regen; TakeHit subtracts the damage
 member a0 EnvHeliAttractPoint 5 attractPoints  # the five patrol points set by InitAfter
 28c uint32_t game the TheGame it belongs to: getClosestCar(game + 0x2140, game + 0x1d0, game); TakeHit sets its +0x23a4
 294 uint32_t hier its hierarchy (AddEpNode); the cs's first word (InitAfter)
+30 uint32_t velocityX (float) velocity x (the velocity vector at +0x30, speed its y): UpdateDeath zeroes it and eases it
+38 uint32_t velocityZ (float) velocity z (UpdateDeath)
+84 uint32_t turnRate (float) turn rate eased toward the yaw difference (UpdateEnvHeli); 0.0001 at a new attract point
+88 uint32_t attackSpeed (float) attack chase speed, 200.0 at InitBefore (UpdateEnvHeli eases speed toward it * 0.0244)
+8c uint32_t patrolSpeed (float) patrol speed, 100.0 at InitBefore (UpdateEnvHeli: speed toward it * 0.0244)
+290 uint32_t targetCar the closest car it chases in an attack (getClosestCar, UpdateEnvHeli)
+298 int32_t debrisNode the node blown as debris when it dies (AddEpNode; UpdateDeath blowDebris)

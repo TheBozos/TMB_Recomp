@@ -542,7 +542,8 @@ resume1ff3e4:
         goto resume1ff428;
     call.leave(v0, sdata->outFileBuf);
     call.leave(a0, 0x80000);
-    call.leave(v1, call.read<uint8_t>((call.reg(s4) + 4)));
+    // type: s4 huft
+    call.leave(v1, as<huft>(call.reg(s4))->literal);
     call.leave(v0, call.reg(v0) + call.reg(s5));
     call.leave(s5, call.reg(s5) + 1);
     call.write<uint8_t>(call.reg(v0), call.reg(v1));
@@ -592,7 +593,8 @@ resume1ff470:
     call.leave64(v0, call.reg64(s3) << 32);
     call.leave64(v0, static_cast<uint64_t>(static_cast<int64_t>(call.reg64(v0)) >> 32));
     call.leave(a3, call.reg(a3) + 0x3820);
-    call.leave(a1, call.read<uint16_t>((call.reg(s4) + 4)));
+    // type: s4 huft
+    call.leave(a1, as<huft>(call.reg(s4))->valueN);
     call.leave(v1, call.reg(s1) + call.reg(a3));
     call.leave(s2, call.reg(s2) - call.reg(s0));
     call.leave(a0, as<GameConst>(call.reg(v1) - 0xf0a0)->mask_bits[0]);
@@ -638,7 +640,8 @@ resume1ff4d0:
 loop1ff508:
     if (call.reg64(s0) != call.reg64(fp))
     {
-        call.leave(v1, call.read<uint8_t>((call.reg(s4) + 1)));
+        // type: s4 huft
+        call.leave(v1, as<huft>(call.reg(s4))->b);
         goto resume1ff518;
     }
 resume1ff510:
@@ -710,12 +713,14 @@ afterZipGetChar6:
             goto loop1ff5a8;
         }
     }
-    call.leave(a0, call.read<uint16_t>((call.reg(s4) + 4)));
+    // type: s4 huft
+    call.leave(a0, as<huft>(call.reg(s4))->valueN);
     goto resume1ff5e0;
 resume1ff5d4:
     call.leave(s1, call.reg(s0) << 1);
     call.leave(v0, 0x4f0000);
-    call.leave(a0, call.read<uint16_t>((call.reg(s4) + 4)));
+    // type: s4 huft
+    call.leave(a0, as<huft>(call.reg(s4))->valueN);
 resume1ff5e0:
     call.leave(v0, call.reg(v0) + 0x3820); // mask_bits
     call.leave(s4, 0x70000);
@@ -2414,10 +2419,11 @@ resume200580:
     call.leave(v0, call.reg(v0) << 3);
     call.leave(v1, call.reg(v1) + call.reg(v0));
     call.write<uint32_t>(call.sp() + 0x4f8, call.reg(v1));
-    call.leave(a2, call.read<uint8_t>((call.reg(v1) + 1)));
+    // type: v1 huft
+    call.leave(a2, as<huft>(call.reg(v1))->b);
     call.leave(s0, call.reg(s0) - call.reg(a2));
     call.leave64(s1, call.reg64(s1) >> (call.reg(a2) & 63u));
-    call.leave(a2, call.read<uint16_t>((call.reg(v1) + 4)));
+    call.leave(a2, as<huft>(call.reg(v1))->valueN);
     call.leave(v0, call.reg64(a2) < 0x10ull);
     {
         const bool c = call.reg64(v0) == 0;

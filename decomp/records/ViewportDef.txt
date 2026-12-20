@@ -1,0 +1,13 @@
+# ViewportDef: one viewport definition (the game's _viewDef, 0xb0 bytes each in viewDef at 0x4def80; viewGetDef / viewGetDefByName return a pointer to one)
+instances 0 b0 0
+4 uint16_t width viewport width in pixels (viewGetWH; MotionBlurAA::init/setEnlarge: TEX0 width, sprite corners)
+6 uint16_t height viewport height in pixels (viewGetWH; MotionBlurAA sprite corners)
+8 uint16_t bufferWidth frame buffer width (MotionBlurAA::init: TEX0 size w*h and buffer width >> 6)
+a uint16_t bufferHeight frame buffer height (MotionBlurAA::init: TEX0 size w*h)
+c uint16_t offsetX the viewport's x offset in the frame buffer (MotionBlurAA texel u: +0xc << 4)
+e uint16_t offsetY the viewport's y offset in the frame buffer (MotionBlurAA texel v: +0xe << 4)
+18 int32_t centerX screen centre x (ieGsSetHalfOffsetDc; MotionBlurAA xyz x: +0x18 << 4)
+1c int32_t centerY screen centre y (MotionBlurAA xyz y: +0x1c << 4)
+20 float fov field of view (viewTweakSetFov passes it to viewSetFov)
+view 18 uint16_t centerXLow centerX read as a halfword (ieGsSetDefDBuffDc: sceGsSetDefClear / draw env origin; ieGsSetHalfOffsetDc: X = (centerX - width / 2) << 4)
+view 1c uint16_t centerYLow centerY read as a halfword (ieGsSetDefDBuffDc, ieGsSetHalfOffsetDc: Y = (centerY - height / 2) << 4)

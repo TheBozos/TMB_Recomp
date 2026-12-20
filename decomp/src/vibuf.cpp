@@ -301,12 +301,13 @@ clearTs:
     call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(s1), call.reg(v0)));
     call.leave(s1, call.reg(s1) + 1);
     call.leave(v0, call.reg(v1) + call.reg(a1));
-    call.write<uint32_t>(call.reg(v0) + 0x14, 0);
-    call.write<uint32_t>(call.reg(v0) + 0x10, 0);
-    call.write<uint64_t>(call.reg(v0) + 8, call.reg64(a0));
+    // type: v0 TimeStamp
+    as<TimeStamp>(call.reg(v0))->len = 0;
+    as<TimeStamp>(call.reg(v0))->pos = 0;
+    as<TimeStamp>(call.reg(v0))->dts = call.reg64(a0);
     call.leave(v1, as<VideoDec>(call.reg(s2) - 0x48)->tsCount);
     call.leave(v1, static_cast<int64_t>(call.reg64(s1)) < static_cast<int64_t>(call.reg64(v1)));
-    call.write<uint64_t>(call.reg(v0), call.reg64(a0));
+    as<TimeStamp>(call.reg(v0))->pts = call.reg64(a0);
     if (call.reg64(v1) != 0)
     {
         if (call.checkpoint(32, kClearTs)) return;
@@ -1384,7 +1385,8 @@ oldest:
     call.leave(v1, as<ViBuf>(call.reg(t3))->ts);
     call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(t4), call.reg(v0)));
     call.leave(a1, call.reg(v1) + call.reg(v0));
-    call.leave(t0, call.read<uint32_t>(call.reg(a1) + 0x14));
+    // type: a1 TimeStamp
+    call.leave(t0, as<TimeStamp>(call.reg(a1))->len);
     call.leave64(s0, call.read<uint64_t>(call.sp()));
     if (call.reg64(t0) == 0)
         goto finish;
@@ -1396,7 +1398,8 @@ oldest:
     call.leave(t6, 0xffffffff);
     call.leave(t9, 0x18);
 nextTs:
-    call.leave(a0, call.read<uint32_t>(call.reg(a1) + 0x10));
+    // type: a1 TimeStamp
+    call.leave(a0, as<TimeStamp>(call.reg(a1))->pos);
     if (call.reg64(t2) == 0)
     {
         ctx->pc = 0x203048;
@@ -1427,21 +1430,22 @@ cut:
     call.leave(a0, call.reg(a0) + call.reg(v0));
     bozo::div(ctx->hi, ctx->lo, call.reg(a0), call.reg(t2));
     call.leave(v0, call.reg(t0) - call.reg(v0));
-    call.write<uint32_t>(call.reg(a1) + 0x14, call.reg(v0));
+    // type: a1 TimeStamp
+    as<TimeStamp>(call.reg(a1))->len = call.reg(v0);
     call.leave64(v1, ctx->hi);
-    call.write<uint32_t>(call.reg(a1) + 0x10, call.reg(v1));
+    as<TimeStamp>(call.reg(a1))->pos = call.reg(v1);
     if (call.reg64(v0) != 0)
         goto notEmpty;
-    call.leave64(v0, call.read<uint64_t>(call.reg(a1)));
+    call.leave64(v0, as<TimeStamp>(call.reg(a1))->pts);
     if (static_cast<int64_t>(call.reg64(v0)) < 0)
     {
         call.leave(v0, as<ViBuf>(call.reg(t3))->countTs);
         goto dropOne;
     }
-    call.write<uint32_t>(call.reg(a1) + 0x14, 0);
-    call.write<uint64_t>(call.reg(a1), call.reg64(t6));
-    call.write<uint64_t>(call.reg(a1) + 8, call.reg64(t6));
-    call.write<uint32_t>(call.reg(a1) + 0x10, 0);
+    as<TimeStamp>(call.reg(a1))->len = 0;
+    as<TimeStamp>(call.reg(a1))->pts = call.reg64(t6);
+    as<TimeStamp>(call.reg(a1))->dts = call.reg64(t6);
+    as<TimeStamp>(call.reg(a1))->pos = 0;
     call.leave(v0, as<ViBuf>(call.reg(t3))->countTs);
 dropOne:
     call.leave(t1, as<ViBuf>(call.reg(t3))->nTs);
@@ -1472,7 +1476,8 @@ advanced:
         goto restore;
     call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(t4), call.reg(t9)));
     call.leave(a1, call.reg(v0) + call.reg(s0));
-    call.leave(v0, call.read<uint32_t>(call.reg(a1) + 0x14));
+    // type: a1 TimeStamp
+    call.leave(v0, as<TimeStamp>(call.reg(a1))->len);
     call.move(t0, v0);
     if (call.reg64(v0) == 0)
         goto restore;
@@ -1561,15 +1566,17 @@ store:
     call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(v0), call.reg(a3)));
     call.leave(v1, as<TimeStamp>(call.reg(s1))->pos);
     call.leave(v0, call.reg(v0) + call.reg(a2));
-    call.write<uint32_t>(call.reg(v0) + 0x10, call.reg(v1));
-    call.write<uint64_t>(call.reg(v0), call.reg64(a0));
+    // type: v0 TimeStamp
+    as<TimeStamp>(call.reg(v0))->pos = call.reg(v1);
+    as<TimeStamp>(call.reg(v0))->pts = call.reg64(a0);
     call.leave(a0, as<ViBuf>(call.reg(s0))->wtTs);
     call.leave(a1, as<TimeStamp>(call.reg(s1))->len);
     call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(a0), call.reg(a3)));
     call.leave(a0, call.reg(v1) + call.reg(a2));
     call.leave64(v1, as<TimeStamp>(call.reg(s1))->dts);
-    call.write<uint32_t>(call.reg(a0) + 0x14, call.reg(a1));
-    call.write<uint64_t>(call.reg(v0) + 8, call.reg64(v1));
+    // type: a0 TimeStamp
+    as<TimeStamp>(call.reg(a0))->len = call.reg(a1);
+    as<TimeStamp>(call.reg(v0))->dts = call.reg64(v1);
     call.leave(v1, as<ViBuf>(call.reg(s0))->wtTs);
     call.leave(a0, as<ViBuf>(call.reg(s0))->nTs);
     call.leave(v1, call.reg(v1) + 1);
@@ -1701,8 +1708,9 @@ tsDivided:
     call.leave64(a0, ctx->hi);
     call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(a0), call.reg(a1)));
     call.leave(a3, call.reg(v0) + call.reg(t3));
-    call.leave(v1, call.read<uint32_t>(call.reg(a3) + 0x10));
-    call.leave(a0, call.read<uint32_t>(call.reg(a3) + 0x14));
+    // type: a3 TimeStamp
+    call.leave(v1, as<TimeStamp>(call.reg(a3))->pos);
+    call.leave(a0, as<TimeStamp>(call.reg(a3))->len);
     call.leave(v1, call.reg(s0) - call.reg(v1));
     bozo::div(ctx->hi, ctx->lo, call.reg(v1), call.reg(s3));
     call.leave64(v0, ctx->hi);
@@ -1710,20 +1718,20 @@ tsDivided:
     call.leave(a2, 0xffffffff);
     if (call.reg64(v0) == 0)
         goto tsDone;
-    call.leave64(v1, call.read<uint64_t>(call.reg(a3)));
+    call.leave64(v1, as<TimeStamp>(call.reg(a3))->pts);
     call.leave(s4, 1);
     call.leave(v0, as<ViBuf>(call.reg(s2))->countTs);
     as<TimeStamp>(call.reg(s5))->pts = call.reg64(v1);
     call.move(a0, v0);
     call.leave(v1, static_cast<int64_t>(call.reg64(v0)) < 2);
-    call.leave64(a1, call.read<uint64_t>(call.reg(a3) + 8));
+    call.leave64(a1, as<TimeStamp>(call.reg(a3))->dts);
     if (call.reg64(v1) == 0)
         call.leave64(v0, call.reg64(s4));
     call.leave(a0, call.reg(a0) - call.reg(v0));
     as<TimeStamp>(call.reg(s5))->dts = call.reg64(a1);
-    call.write<uint64_t>(call.reg(a3) + 8, call.reg64(a2));
+    as<TimeStamp>(call.reg(a3))->dts = call.reg64(a2);
     as<ViBuf>(call.reg(s2))->countTs = call.reg(a0);
-    call.write<uint64_t>(call.reg(a3), call.reg64(a2));
+    as<TimeStamp>(call.reg(a3))->pts = call.reg64(a2);
 tsDone:
     call.leave(t1, call.reg(t1) + 1);
     call.leave(v0, static_cast<int64_t>(call.reg64(t1)) < static_cast<int64_t>(call.reg64(t2)));

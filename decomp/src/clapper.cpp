@@ -7,6 +7,8 @@ using tmb::decomp::records::TheGame;
 #include "smalldata.h"
 using tmb::decomp::sdata;
 #include "tmb/decomp/routine.h"
+#include "records/TakeHitDat.h"
+#include "records/Clappers.h"
 #include "records/HdResult.h"
 #include "records/Vehicle.h"
 #include "bozo/recomp.h"
@@ -15,6 +17,8 @@ using tmb::decomp::sdata;
 
 namespace sym = tmb::decomp::symbols;
 using tmb::decomp::Call;
+using tmb::decomp::records::TakeHitDat;
+using tmb::decomp::records::Clappers;
 using tmb::decomp::records::HdResult;
 using tmb::decomp::records::Vehicle;
 
@@ -138,6 +142,7 @@ TMB_ROUTINE(0x115240, "Init__8Clappers", calls, none)
         return;
     }
     call.open64(0x40, {{s0, 0}, {ra, 0x20}, {s1, 0x10}});
+    // type: a0 Clappers
     call.leave(v0, sdata->game);
     call.leave(v1, 0x1b0000);
     call.leave(v0, call.reg(v0) + call.reg(v1));
@@ -157,13 +162,13 @@ TMB_ROUTINE(0x115240, "Init__8Clappers", calls, none)
     }
     if (call.reg64(v1) == call.reg64(v0))
         goto level1;
-    call.write<uint32_t>(call.reg(s0) + 0x40, 0);
+    as<Clappers>(call.reg(s0))->anim1[0].charInstance = 0;
     goto noClapper;
 checkLevel19:
     call.leave(v0, 0x13);
     if (call.reg64(v1) != call.reg64(v0))
     {
-        call.write<uint32_t>(call.reg(s0) + 0x40, 0);
+        as<Clappers>(call.reg(s0))->anim1[0].charInstance = 0;
         goto noClapper;
     }
 level1:
@@ -218,9 +223,9 @@ level7:
     call.leave(at, 0xc3390000); // -185.0f
     f[12] = call.reg(at);
     call.move(a0, s0);
-    call.write<uint32_t>(call.reg(s0) + 0x70, call.reg(v0));
+    as<Clappers>(call.reg(s0))->hitId1 = call.reg(v0);
     f[13] = f[20];
-    call.write<uint32_t>(call.reg(s0) + 0x74, call.reg(v1));
+    as<Clappers>(call.reg(s0))->hitId2 = call.reg(v1);
     f[14] = f[21];
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector3)) return;
 afterMathfSetFVector3:
@@ -238,12 +243,12 @@ afterMathfSetFVector4:
     call.leave(at, 0x3f800000); // 1.0f
     f[0] = call.reg(at);
     call.leave(a1, 0x13ed);
-    call.write<uint32_t>(call.reg(s0) + 0x64, f[20]);
+    as<Clappers>(call.reg(s0))->side2X = f[20];
     call.leave(a2, 0);
-    call.write<uint32_t>(call.reg(s0) + 0x5c, f[20]);
+    as<Clappers>(call.reg(s0))->side1X = f[20];
     call.leave(a3, 0xa);
-    call.write<uint32_t>(call.reg(s0) + 0x60, f[1]);
-    call.write<uint32_t>(call.reg(s0) + 0x68, f[0]);
+    as<Clappers>(call.reg(s0))->side1Y = f[1];
+    as<Clappers>(call.reg(s0))->side2Y = f[0];
     if (call.callGuest(8, kAnimationGetHandle, kAfterAnimationGetHandle3)) return;
 afterAnimationGetHandle3:
     call.move(a0, s1);
@@ -252,22 +257,22 @@ afterAnimationGetHandle3:
     call.leave(a3, 0xb);
     if (call.callGuest(8, kAnimationGetHandle, kAfterAnimationGetHandle4)) return;
 afterAnimationGetHandle4:
-    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x40));
+    call.leave(v0, as<Clappers>(call.reg(s0))->anim1[0].charInstance);
     goto start;
 noClapper:
     call.leave(s1, call.reg(s0) + 0x4c);
-    call.write<uint32_t>(call.reg(s0) + 0x4c, 0);
-    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x40));
+    as<Clappers>(call.reg(s0))->anim2[0].charInstance = 0;
+    call.leave(v0, as<Clappers>(call.reg(s0))->anim1[0].charInstance);
 start:
     if (call.reg64(v0) == 0)
     {
-        call.write<uint32_t>(call.reg(s0) + 0x58, 0);
+        as<Clappers>(call.reg(s0))->stage = 0;
         goto clearSlots;
     }
     call.leave(v0, as<TheGame>(call.reg(s0) - 0x162e00)->clapperAnim2);
     if (call.reg64(v0) == 0)
     {
-        call.write<uint32_t>(call.reg(s0) + 0x58, 0);
+        as<Clappers>(call.reg(s0))->stage = 0;
         goto clearSlots;
     }
     f[12] = 0;
@@ -374,6 +379,7 @@ TMB_ROUTINE(0x1154a0, "ClapperCheck__8Clappers", calls, none)
         return;
     }
     call.open64(0x40, {{s2, 0x20}, {ra, 0x30}, {s1, 0x10}, {s0, 0}});
+    // type: a0 Clappers
     call.move(s2, a0);
     call.leave(v0, as<TheGame>(call.reg(s2) - 0x162e00)->clapperStage);
     call.leave(a0, call.reg(v0) - 0x1);
@@ -443,7 +449,8 @@ nextHit:
     call.leave(s1, call.reg(s1) - 0x1);
     if (call.reg64(v0) == 0)
         goto hitDone;
-    call.write<uint8_t>(call.reg(v0) + 0x480, 0);
+    // type: v0 Vehicle
+    as<Vehicle>(call.reg(v0))->caughtInTrapByte = std::bit_cast<int8_t>(static_cast<uint8_t>(0));
     call.write<uint32_t>(call.reg(a0), 0);
 hitDone:
     call.leave(a0, call.reg(a0) + 4);
@@ -531,7 +538,8 @@ releaseHit:
     call.leave(s1, call.reg(s1) - 0x1);
     if (call.reg64(v0) == 0)
         goto releaseDone;
-    call.write<uint8_t>(call.reg(v0) + 0x480, 0);
+    // type: v0 Vehicle
+    as<Vehicle>(call.reg(v0))->caughtInTrapByte = std::bit_cast<int8_t>(static_cast<uint8_t>(0));
     call.write<uint32_t>(call.reg(a0), 0);
 releaseDone:
     call.leave(a0, call.reg(a0) + 4);
@@ -617,10 +625,11 @@ TMB_ROUTINE(0x1156c0, "ClapperHit__8ClappersP9_hdResultP7Vehicle", calls, none)
         return;
     }
     call.open64(0x80, {{s5, 0x50}, {s1, 0x10}, {ra, 0x60}, {s4, 0x40}, {s3, 0x30}, {s2, 0x20}, {s0, 0}});
+    // type: a0 Clappers
     call.move(s1, a0);
     call.write<uint32_t>(call.sp() + 0x78, f[21]);
     call.write<uint32_t>(call.sp() + 0x70, f[20]);
-    call.leave(v0, call.read<uint32_t>(call.reg(s1) + 0x80));
+    call.leave(v0, as<Clappers>(call.reg(s1))->closed);
     call.leave(s5, 0);
     if (call.reg64(v0) != 0)
         goto result;
@@ -631,20 +640,20 @@ TMB_ROUTINE(0x1156c0, "ClapperHit__8ClappersP9_hdResultP7Vehicle", calls, none)
     call.move(v0, s5);
     if (!bozo::fcond(ctx))
         goto done;
-    call.leave(s3, call.read<uint32_t>(call.reg(s1) + 0x58));
+    call.leave(s3, as<Clappers>(call.reg(s1))->stage);
     call.leave(v0, static_cast<int64_t>(call.reg64(s3)) < 2);
     call.move(s4, s3);
     if (call.reg64(v0) != 0)
         goto result;
     call.leave(v1, as<HdResult>(call.reg(a1))->surface);
-    call.leave(v0, call.read<uint32_t>(call.reg(s1) + 0x70));
+    call.leave(v0, as<Clappers>(call.reg(s1))->hitId1);
     f[2] = as<HdResult>(call.reg(a1))->normalX;
     if (call.reg64(v1) != call.reg64(v0))
         goto otherSide;
     call.leave(s4, 0);
-    f[12] = call.read<uint32_t>(call.reg(s1) + 0x5c);
+    f[12] = as<Clappers>(call.reg(s1))->side1X;
     f[1] = as<HdResult>(call.reg(a1))->normalY;
-    f[0] = call.read<uint32_t>(call.reg(s1) + 0x60);
+    f[0] = as<Clappers>(call.reg(s1))->side1Y;
     f[12] = bozo::fsub(ctx, f[2], f[12]);
     f[20] = bozo::fsub(ctx, f[1], f[0]);
     if (call.callGuest(8, kFptodp, kAfterFptodp1)) return;
@@ -707,7 +716,7 @@ afterDpcmp3:
         goto firstSlow;
 firstHeld:
     call.leave(v0, 1);
-    call.write<uint32_t>(call.reg(s1) + 0x7c, call.reg(v0));
+    as<Clappers>(call.reg(s1))->side2Pressed = call.reg(v0);
     goto firstDone;
 firstSlow:
     call.leave(a0, call.reg(s1) + 0x40);
@@ -716,13 +725,13 @@ afterAnimationSetSpeed1:
     call.leave(v0, 1);
 firstDone:
     call.leave(s5, 1);
-    call.write<uint32_t>(call.reg(s1) + 0x78, call.reg(v0));
+    as<Clappers>(call.reg(s1))->side1Pressed = call.reg(v0);
     goto result;
 otherSide:
     call.leave(s3, 0);
-    f[12] = call.read<uint32_t>(call.reg(s1) + 0x64);
+    f[12] = as<Clappers>(call.reg(s1))->side2X;
     f[1] = call.read<uint32_t>(call.reg(a1) + 0x14);
-    f[0] = call.read<uint32_t>(call.reg(s1) + 0x68);
+    f[0] = as<Clappers>(call.reg(s1))->side2Y;
     f[12] = bozo::fsub(ctx, f[2], f[12]);
     f[20] = bozo::fsub(ctx, f[1], f[0]);
     if (call.callGuest(8, kFptodp, kAfterFptodp3)) return;
@@ -784,7 +793,7 @@ afterDpcmp6:
         goto otherSlow;
 otherHeld:
     call.leave(v0, 1);
-    call.write<uint32_t>(call.reg(s1) + 0x78, call.reg(v0));
+    as<Clappers>(call.reg(s1))->side1Pressed = call.reg(v0);
     goto otherDone;
 otherSlow:
     f[12] = call.read<uint32_t>(0x4f776c); // 0.1f
@@ -794,16 +803,16 @@ afterAnimationSetSpeed2:
     call.leave(v0, 1);
 otherDone:
     call.leave(s5, 1);
-    call.write<uint32_t>(call.reg(s1) + 0x7c, call.reg(v0));
+    as<Clappers>(call.reg(s1))->side2Pressed = call.reg(v0);
     goto result;
 closed:
     call.move(a0, s1);
     if (call.callGuest(8, kClapperClearHits, kAfterClearHits)) return;
 afterClearHits:
     call.leave(v0, 1);
-    call.write<uint32_t>(call.reg(s1) + 0x78, 0);
-    call.write<uint32_t>(call.reg(s1) + 0x80, call.reg(v0));
-    call.write<uint32_t>(call.reg(s1) + 0x7c, 0);
+    as<Clappers>(call.reg(s1))->side1Pressed = 0;
+    as<Clappers>(call.reg(s1))->closed = call.reg(v0);
+    as<Clappers>(call.reg(s1))->side2Pressed = 0;
 result:
     call.move(v0, s5);
 done:
@@ -869,26 +878,27 @@ TMB_ROUTINE(0x115910, "ClapperUpdate__8ClappersP7Vehicle", calls, none)
         return;
     }
     call.open64(0x80, {{s1, 0x10}, {s0, 0}, {ra, 0x70}, {s6, 0x60}, {s5, 0x50}, {s4, 0x40}, {s3, 0x30}, {s2, 0x20}});
+    // type: a0 Clappers
     call.move(s0, a0);
-    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x80));
+    call.leave(v0, as<Clappers>(call.reg(s0))->closed);
     call.move(s1, a1);
     if (call.reg64(v0) != 0)
         goto closed;
-    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x78));
+    call.leave(v0, as<Clappers>(call.reg(s0))->side1Pressed);
     call.leave(s2, call.reg(s0) + 0x30);
     if (call.reg64(v0) == 0)
         goto notPressed;
-    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x7c));
+    call.leave(v0, as<Clappers>(call.reg(s0))->side2Pressed);
     {
         const bool c = call.reg64(v0) == 0;
         call.leave(v0, 3);
         if (c)
             goto notPressed;
     }
-    call.leave(v1, call.read<uint32_t>(call.reg(s0) + 0x58));
+    call.leave(v1, as<Clappers>(call.reg(s0))->stage);
     if (call.reg64(v1) != call.reg64(v0))
     {
-        call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x30));
+        call.leave(v0, as<Clappers>(call.reg(s0))->hitSlots[0]);
         goto checkSlot;
     }
     call.leave(a0, call.reg(s0) + 0x40);
@@ -896,14 +906,14 @@ TMB_ROUTINE(0x115910, "ClapperUpdate__8ClappersP7Vehicle", calls, none)
 afterAnimationIsRunning:
     if (call.reg64(v0) != 0)
     {
-        call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x30));
+        call.leave(v0, as<Clappers>(call.reg(s0))->hitSlots[0]);
         goto checkSlot;
     }
     call.leave(v0, 5);
     call.leave(v1, 0x78);
-    call.write<uint32_t>(call.reg(s0) + 0x58, call.reg(v0));
-    call.write<uint32_t>(call.reg(s0) + 0x6c, call.reg(v1));
-    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x30));
+    as<Clappers>(call.reg(s0))->stage = call.reg(v0);
+    as<Clappers>(call.reg(s0))->timer = call.reg(v1);
+    call.leave(v0, as<Clappers>(call.reg(s0))->hitSlots[0]);
 checkSlot:
     call.leave(a1, 0);
     call.leave(a0, 0);
@@ -925,11 +935,12 @@ takeSlot:
 afterInitTakeHitInfo:
     call.leave(a0, sdata->interactives);
     call.move(a1, s3);
-    call.leave(a3, call.read<uint32_t>(call.reg(s0) + 0x70));
+    call.leave(a3, as<Clappers>(call.reg(s0))->hitId1);
     call.leave(a2, 0xf);
     call.leave(t0, as<Vehicle>(call.reg(s1))->ownerId);
-    call.write<uint32_t>(call.reg(v0), call.reg(s4));
-    call.write<uint32_t>(call.reg(v0) + 8, 0);
+    // type: v0 TakeHitDat
+    as<TakeHitDat>(call.reg(v0))->point = call.reg(s4);
+    as<TakeHitDat>(call.reg(v0))->special = 0;
     if (call.callGuest(8, kDispatchHit, kAfterDispatchHit)) return;
 afterDispatchHit:
     call.leave(v0, as<Vehicle>(call.reg(s1))->hasCamera);

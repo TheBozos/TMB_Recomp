@@ -26,3 +26,4 @@ c uint32_t electrocutionLoop +0xc: gLevelBank sound 4 loop while peds are electr
 60 uint32_t lowAmountSignalled +0x60: set once the amount drops under 900 (setState(game+0x1b3040, 3)) (updatePrisonLevelSound)
 64 uint32_t engineLastLevel +0x64: (float) last f21 level of the +0x10/+0x14 pair; 0.0 restarts them (updatePrisonLevelSound)
 6c uint32_t enginePeriod +0x6c: (float) seconds between restarts, mathfRandf(4, 6) (updatePrisonLevelSound)
+68 uint32_t islandSpeed (float) the island's sinking speed, as Prison +0xfc: 4/3 at prisonInitBefore, eased with it (prisonUpdateIslandTrans writes Prison +0x184)

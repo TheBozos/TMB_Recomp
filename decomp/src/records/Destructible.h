@@ -22,7 +22,9 @@ namespace tmb::decomp::records
         uint32_t interactive;                    // +0x18 its interactive index (Interactives::Add type 8, AddDestruct)
         uint8_t pad2[0x4];
         uint32_t positionX;                      // +0x20 (float) the hit/placement point (+0x20 vector; AddDestruct, VehicleTakeHit)
-        uint8_t pad3[0xc];
+        uint32_t positionY;                      // +0x24 (float) the hit/placement point y
+        uint32_t positionZ;                      // +0x28 (float) the hit/placement point z (DoEffect)
+        uint8_t pad3[0x4];
         uint32_t angleX;                         // +0x30 (float) angles from the node's matrix (+0x30 vector; AddDestruct, VehicleTakeHit's dir)
         uint8_t pad4[0xc];
     };
@@ -34,5 +36,7 @@ namespace tmb::decomp::records
     static_assert(offsetof(Destructible, node) == 0x10);
     static_assert(offsetof(Destructible, interactive) == 0x18);
     static_assert(offsetof(Destructible, positionX) == 0x20);
+    static_assert(offsetof(Destructible, positionY) == 0x24);
+    static_assert(offsetof(Destructible, positionZ) == 0x28);
     static_assert(offsetof(Destructible, angleX) == 0x30);
 }

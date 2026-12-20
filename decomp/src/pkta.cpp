@@ -9,6 +9,8 @@ using tmb::decomp::records::animCharInstance;
 using tmb::decomp::records::animchannel;
 using tmb::decomp::records::hierobject;
 #include "tmb/decomp/routine.h"
+#include "records/Vu1DmaPkt.h"
+#include "records/HierScratchpad.h"
 #include "bozo/recomp.h"
 #include "tmb/decomp/lifted.h"
 
@@ -16,6 +18,8 @@ using tmb::decomp::records::hierobject;
 
 namespace sym = tmb::decomp::symbols;
 using tmb::decomp::Call;
+using tmb::decomp::records::Vu1DmaPkt;
+using tmb::decomp::records::HierScratchpad;
 
 // void pktLinkAlphaObjAsm(a0 = the packet state, a1 = the object's DMA chain): links an alpha object into the
 // depth bucket chosen by vf30.x (taken by qmfc2 into t0; a native-instruction hook at 0x1eaf84 first): depth d
@@ -57,7 +61,8 @@ TMB_ROUTINE(0x1eaf84, "pktLinkAlphaObjAsm", leaf, none)
     call.leave(t2, kFar1024); // 1024.0f
     bozo::fcompare(ctx, bozo::ps2f::lt(f[2], f[3]));
     call.leave(t3, 1);
-    call.leave(t4, call.read<uint32_t>(call.reg(a0) + 8));
+    // type: a0 Vu1DmaPkt
+    call.leave(t4, as<Vu1DmaPkt>(call.reg(a0))->cursor);
     if (!bozo::fcond(ctx))
         goto near;
     f[2] = call.reg(t2);
@@ -80,7 +85,8 @@ near:
     call.ctx->r[t2] = bozo::mmi::por(call.ctx->r[0], call.ctx->r[0]);
     call.leave(t2, kTagNext);
 link:
-    call.leave(v1, call.read<uint32_t>(call.reg(a0) + 0x10));
+    // type: a0 Vu1DmaPkt
+    call.leave(v1, as<Vu1DmaPkt>(call.reg(a0))->alphaOT);
     call.leave(t3, call.reg(t3) << 4);
     tmb::decomp::lifted::st128(call, call.reg(t4), &call.ctx->r[t2]);
     call.leave(v1, call.reg(v1) + call.reg(t3));
@@ -88,7 +94,7 @@ link:
     call.leave(t6, call.read<uint32_t>(call.reg(v1) + 4));
     call.write<uint32_t>(call.reg(v1) + 4, call.reg(a1));
     call.write<uint32_t>(call.reg(t4) + 4, call.reg(t6));
-    call.write<uint32_t>(call.reg(a0) + 8, call.reg(v0));
+    as<Vu1DmaPkt>(call.reg(a0))->cursor = call.reg(v0);
     return;
 }
 TMB_RESUMES(0x1eaf84, 0x1eafc8u, 0x1eaff4u, 0x1eb000u);
@@ -187,7 +193,8 @@ TMB_ROUTINE(0x1eaae8, "pktAddVu1ObjAsm", calls, none)
         return;
     }
     call.ctx->r[t1] = bozo::mmi::por(call.ctx->r[0], call.ctx->r[0]);
-    call.leave(a1, call.read<uint32_t>(call.reg(a0) + 8));
+    // type: a0 Vu1DmaPkt
+    call.leave(a1, as<Vu1DmaPkt>(call.reg(a0))->cursor);
     call.leave(t1, 0x50000000);
     call.leave(t2, 0x10000000);
     call.leave(t4, as<hierobject>(call.reg(s5))->skeleton);
@@ -227,7 +234,8 @@ callTag:
         tmb::decomp::lifted::st128(call, (call.reg(a1) + 0x30), &vf[3]);
     if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1eab58))
         tmb::decomp::lifted::st128(call, (call.reg(a1) + 0x40), &vf[6]);
-    call.leave(t1, call.read<uint32_t>(call.reg(s0) + 0x38));
+        // type: s0 HierScratchpad
+    call.leave(t1, as<HierScratchpad>(call.reg(s0))->extraBlock);
     call.leave(a1, call.reg(a1) + 0x50);
     call.leave(a2, 5);
     if (call.reg64(t1) == 0)
@@ -261,7 +269,8 @@ lights:
     if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1eabb8))
         tmb::decomp::lifted::st128(call, call.reg(a1), &call.ctx->r[t3]);
     call.leave(a1, call.reg(a1) + 0x10);
-    call.write<uint32_t>(call.reg(s0) + 0x94, call.reg(a1));
+    // type: s0 HierScratchpad
+    as<HierScratchpad>(call.reg(s0))->lightsStart = call.reg(a1);
 light:
     tmb::decomp::lifted::ld128(call, call.reg(t6), &call.ctx->r[t7]);
     tmb::decomp::lifted::ld128(call, (call.reg(t6) + 0x10), &call.ctx->r[t8]);
@@ -343,13 +352,14 @@ storeOffsetY:
         call.write<uint32_t>(call.reg(a1) + 0x14, f[1]);
 color:
     tmb::decomp::lifted::ld128(call, (call.reg(s0) + 0x110), &call.ctx->r[t1]);
-    call.leave(t8, call.read<uint32_t>(call.reg(s0) + 0x90));
+    // type: s0 HierScratchpad
+    call.leave(t8, as<HierScratchpad>(call.reg(s0))->extraQuadsOn);
     f[3] = f[22];
     if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1eacb4))
         tmb::decomp::lifted::st128(call, call.reg(a1), &call.ctx->r[t1]);
     bozo::fcompare(ctx, bozo::ps2f::lt(f[21], f[20]));
-    call.leave(t3, call.read<uint32_t>(call.reg(s0) + 0x38));
-    call.leave(t4, call.read<uint32_t>(call.reg(s0) + 0x8c));
+    call.leave(t3, as<HierScratchpad>(call.reg(s0))->extraBlock);
+    call.leave(t4, as<HierScratchpad>(call.reg(s0))->blockScaleOn);
     if (!bozo::fcond(ctx))
         goto scale;
     f[3] = f[20];
@@ -480,7 +490,8 @@ storeClip:
     call.leave(a2, call.reg(a2) + 6);
     call.leave(a1, call.reg(a1) + 0x60);
 vu0Block:
-    call.leave(t1, call.read<uint32_t>(call.reg(s0) + 0x9c));
+    // type: s0 HierScratchpad
+    call.leave(t1, as<HierScratchpad>(call.reg(s0))->vu0BlockOn);
     call.leave(t8, 0 + 0);
     if (call.reg64(t1) == 0)
         goto count;
@@ -517,7 +528,8 @@ vu0Block:
     call.leave(a1, call.reg(a1) + 0xc0);
     call.leave(t8, 1);
 count:
-    call.leave(v0, call.read<uint32_t>(call.reg(a0) + 8));
+    // type: a0 Vu1DmaPkt
+    call.leave(v0, as<Vu1DmaPkt>(call.reg(a0))->cursor);
     call.leave64(t1, call.reg64(fp) & 0x1000ull);
     if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1eaea0))
         call.write<uint16_t>(call.reg(v0), call.reg(a2));
@@ -526,7 +538,8 @@ count:
     call.ctx->r[t2] = bozo::mmi::por(call.ctx->r[0], call.ctx->r[0]);
     if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1eaea8))
         tmb::decomp::lifted::st128(call, call.reg(a1), &call.ctx->r[t2]);
-    call.leave(t5, call.read<uint32_t>(call.reg(s0) + 0x280));
+        // type: s0 HierScratchpad
+    call.leave(t5, as<HierScratchpad>(call.reg(s0))->mscalNoDraw);
     goto end;
 program:
     call.leave(v0, as<hierobject>(call.reg(s5))->skeleton);
@@ -539,13 +552,14 @@ program:
     tmb::decomp::lifted::ld128(call, (call.reg(s0) + 0x1e0), &call.ctx->r[t1]);
     if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1eaed0))
         tmb::decomp::lifted::st128(call, call.reg(a1), &call.ctx->r[t1]);
-    call.leave(t5, call.read<uint32_t>(call.reg(s0) + 0x1d8));
+        // type: s0 HierScratchpad
+    call.leave(t5, as<HierScratchpad>(call.reg(s0))->mscalWords[10]);
     if (call.reg64(t6) != 0)
         goto end;
-    call.leave(t5, call.read<uint32_t>(call.reg(s0) + 0x1dc));
+    call.leave(t5, as<HierScratchpad>(call.reg(s0))->mscalWords[11]);
     if (call.reg64(s6) == call.reg64(t2))
         goto end;
-    call.leave(t5, call.read<uint32_t>(call.reg(s0) + 0x1d4));
+    call.leave(t5, as<HierScratchpad>(call.reg(s0))->mscalWords[9]);
     goto end;
 programByFlags:
     tmb::decomp::lifted::ld128(call, (call.reg(s0) + 0x1a0), &call.ctx->r[t7]);
@@ -555,47 +569,51 @@ programByFlags:
     call.leave(t1, call.reg(fp) >> 10);
     if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1eaf00))
         tmb::decomp::lifted::st128(call, call.reg(a1), &call.ctx->r[t7]);
-    call.leave(t5, call.read<uint32_t>(call.reg(s0) + 0x1d0));
+        // type: s0 HierScratchpad
+    call.leave(t5, as<HierScratchpad>(call.reg(s0))->mscalWords[8]);
     if (call.reg64(t4) != 0)
         goto end;
-    call.leave(t5, call.read<uint32_t>(call.reg(s0) + 0x1b0));
+    call.leave(t5, as<HierScratchpad>(call.reg(s0))->mscalWords[0]);
     if (call.reg64(t2) == call.reg64(v1))
         goto end;
-    call.leave(t5, call.read<uint32_t>(call.reg(s0) + 0x1b4));
+    call.leave(t5, as<HierScratchpad>(call.reg(s0))->mscalWords[1]);
     if (call.reg64(v0) == call.reg64(v1))
         goto end;
     call.leave64(t1, call.reg64(t1) & 0x1ull);
     if (call.reg64(t1) == 0)
         goto programOther;
-    call.leave(t5, call.read<uint32_t>(call.reg(s0) + 0x1b8));
+    call.leave(t5, as<HierScratchpad>(call.reg(s0))->mscalWords[2]);
     if (call.reg64(t6) != 0)
         goto end;
-    call.leave(t5, call.read<uint32_t>(call.reg(s0) + 0x1bc));
+    call.leave(t5, as<HierScratchpad>(call.reg(s0))->mscalWords[3]);
     if (call.reg64(s6) == call.reg64(t2))
         goto end;
-    call.leave(t5, call.read<uint32_t>(call.reg(s0) + 0x1c0));
+    call.leave(t5, as<HierScratchpad>(call.reg(s0))->mscalWords[4]);
     goto end;
 programOther:
-    call.leave(t5, call.read<uint32_t>(call.reg(s0) + 0xdc));
+    // type: s0 HierScratchpad
+    call.leave(t5, as<HierScratchpad>(call.reg(s0))->mscalDefault);
     if (call.reg64(t8) != 0)
         goto end;
-    call.leave(t5, call.read<uint32_t>(call.reg(s0) + 0x1c4));
+    call.leave(t5, as<HierScratchpad>(call.reg(s0))->mscalWords[5]);
     if (call.reg64(t6) != 0)
         goto end;
-    call.leave(t5, call.read<uint32_t>(call.reg(s0) + 0x1c8));
+    call.leave(t5, as<HierScratchpad>(call.reg(s0))->mscalWords[6]);
     if (call.reg64(s6) == call.reg64(t2))
         goto end;
-    call.leave(t5, call.read<uint32_t>(call.reg(s0) + 0x1cc));
+    call.leave(t5, as<HierScratchpad>(call.reg(s0))->mscalWords[7]);
 end:
     call.ctx->r[v1] = bozo::mmi::por(call.ctx->r[0], call.ctx->r[0]);
     if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1eaf68))
         call.write<uint32_t>(call.reg(a1) + 0xc, call.reg(t5));
     call.leave(v1, 0x70000000);
-    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x94));
+    // type: s0 HierScratchpad
+    call.leave(v0, as<HierScratchpad>(call.reg(s0))->lightsStart);
     call.leave(a1, call.reg(a1) + 0x10);
     if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1eaf78))
         tmb::decomp::lifted::st128(call, call.reg(a1), &call.ctx->r[v1]);
-    call.write<uint32_t>(call.reg(a0) + 8, call.reg(a1));
+        // type: a0 Vu1DmaPkt
+    as<Vu1DmaPkt>(call.reg(a0))->cursor = call.reg(a1);
     return;
 }
 TMB_RESUMES(0x1eaae8, 0x1eab38u, 0x1eab40u, 0x1eab8cu, 0x1eab94u, 0x1eabc4u, 0x1eabf8u, 0x1eac38u, 0x1eac80u, 0x1eaca0u, 0x1eaca8u, 0x1eacd0u, 0x1ead10u, 0x1ead28u, 0x1ead40u, 0x1ead58u, 0x1eada0u, 0x1eadb8u, 0x1eadd0u, 0x1eae08u, 0x1eae14u, 0x1eae34u, 0x1eae94u, 0x1eaeb4u, 0x1eaeecu, 0x1eaf44u, 0x1eaf64u);

@@ -1934,7 +1934,8 @@ streamSynced:
         if (c)
             goto cdCallbackDone;
     }
-    call.write<uint32_t>(call.reg(s5) + 0x6fd0, 0);
+    // type: s5 GameData 0x24b300
+    as<GameData>(call.reg(s5) - 0x24b300)->gSSRead = 0;
     call.leave(v0, as<GameData>(call.reg(v0) - 0x24b300)->gCdCallback);
     as<GameData>(call.reg(v1) - 0x24b300)->gSSReadDone = 0;
     if (call.reg64(v0) == 0)
@@ -2088,7 +2089,8 @@ awaitReturns:
 returnsChecked:
     {
         const bool c = call.reg64(v0) == 0;
-        call.leave(v0, call.read<uint32_t>(call.reg(s5) + 0x6ff8));
+        // type: s5 GameData 0x24b300
+        call.leave(v0, as<GameData>(call.reg(s5) - 0x24b300)->gCommandFillBuffer);
         if (c)
         {
             if (call.checkpoint(32, kAwaitReturns)) return;
@@ -2496,10 +2498,12 @@ flushFull:
      if (call.callGuest(8, kSndFlushSoundCommands, kFullFlushed)) return;
 fullFlushed:
     call.leave(v1, 1);
-    call.leave(a0, call.read<uint32_t>(call.reg(s2) + 0x6ff8));
+    // type: s2 GameData 0x24b300
+    call.leave(a0, as<GameData>(call.reg(s2) - 0x24b300)->gCommandFillBuffer);
     if (call.reg64(s0) != call.reg64(v1))
         goto checkFull;
-    call.leave(a1, call.read<uint32_t>(call.reg(s2) + 0x6ff8));
+    // type: s2 GameData 0x24b300
+    call.leave(a1, as<GameData>(call.reg(s2) - 0x24b300)->gCommandFillBuffer);
     call.leave(v0, call.reg(s1) + 0x6fe0);
     call.leave(a0, 0x4f0000);
     call.leave(v1, call.reg(a1) << 2);
@@ -2509,7 +2513,8 @@ fullFlushed:
     call.leave(a2, call.read<uint32_t>(call.reg(v0)));
     if (call.callGuest(8, kPrintf, kFullPrinted)) return;
 fullPrinted:
-    call.leave(a0, call.read<uint32_t>(call.reg(s2) + 0x6ff8));
+    // type: s2 GameData 0x24b300
+    call.leave(a0, as<GameData>(call.reg(s2) - 0x24b300)->gCommandFillBuffer);
 checkFull:
     call.leave(v1, call.reg(s1) + 0x6fe0);
     call.leave(a1, 0x80);

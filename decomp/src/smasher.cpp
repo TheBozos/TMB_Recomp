@@ -7,6 +7,7 @@ using tmb::decomp::records::TheGame;
 #include "smalldata.h"
 using tmb::decomp::sdata;
 #include "tmb/decomp/routine.h"
+#include "records/TakeHitDat.h"
 #include "records/Smashers.h"
 #include "records/Vehicle.h"
 #include "tmb/decomp/lifted.h"
@@ -16,6 +17,7 @@ using tmb::decomp::sdata;
 
 namespace sym = tmb::decomp::symbols;
 using tmb::decomp::Call;
+using tmb::decomp::records::TakeHitDat;
 using tmb::decomp::records::Smashers;
 using tmb::decomp::records::Vehicle;
 
@@ -232,6 +234,7 @@ TMB_ROUTINE(0x169f18, "smasherCheckForEscapedCars__8Smashers", calls, none)
     f[20] = call.reg(at);
 nextCar:
     call.leave(s0, call.read<uint32_t>(call.reg(s1)));
+    // type: s0 Vehicle
     call.move(a0, sp);
     f[12] = call.read<uint32_t>(0x4f8ef8); // 1323.0f
     call.leave(s4, call.reg(s4) - 0x1);
@@ -248,33 +251,37 @@ afterMathfSetFVector:
     call.move(a0, s2);
     if (call.callGuest(8, kMathfDist2, kAfterMathfDist2)) return;
 afterMathfDist2:
+    // type: s0 Vehicle
     bozo::fcompare(ctx, bozo::ps2f::lt(f[20], f[0]));
     if (!bozo::fcond(ctx))
         goto carDone;
-    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x17c0));
+    call.leave(v0, as<Vehicle>(call.reg(s0))->framesSinceHit_17c0);
     call.leave(v0, static_cast<int64_t>(call.reg64(v0)) < 21);
     if (call.reg64(v0) != 0)
         goto carDone;
-    call.write<uint8_t>(call.reg(s0) + 0x481, 0);
+    as<Vehicle>(call.reg(s0))->caughtInTrapByte1 = 0;
     call.leave(a0, sdata->game);
     if (call.callGuest(8, kInitTakeHitInfo, kAfterInitTakeHitInfo)) return;
 afterInitTakeHitInfo:
+    // type: s0 Vehicle
+    // type: v0 TakeHitDat
     call.leave(a0, sdata->interactives);
     call.leave(a1, call.reg(s0) + 0x1a0);
     call.leave(a3, as<Smashers>(call.reg(s3))->hitId);
     call.leave(a2, 2);
-    call.leave(t0, call.read<uint32_t>(call.reg(s0) + 0x20b0));
-    call.write<uint32_t>(call.reg(v0), call.reg(s2));
-    call.write<uint32_t>(call.reg(v0) + 8, 0);
+    call.leave(t0, as<Vehicle>(call.reg(s0))->ownerId);
+    as<TakeHitDat>(call.reg(v0))->point = call.reg(s2);
+    as<TakeHitDat>(call.reg(v0))->special = 0;
     if (call.callGuest(8, kDispatchHit, kAfterDispatchHit)) return;
 afterDispatchHit:
-    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x20bc));
+    // type: s0 Vehicle
+    call.leave(v0, as<Vehicle>(call.reg(s0))->hasCamera);
     if (call.reg64(v0) == 0)
     {
         call.write<uint32_t>(call.reg(s1), 0);
         goto carDone;
     }
-    call.leave(a1, call.read<uint32_t>(call.reg(s0) + 0x20c0));
+    call.leave(a1, as<Vehicle>(call.reg(s0))->viewIndex);
     call.leave(a0, sdata->game);
     if (call.callGuest(8, kReattachCamera, kAfterReattachCamera)) return;
 afterReattachCamera:
@@ -392,15 +399,17 @@ takeSlot:
     call.leave(a0, sdata->game);
     if (call.callGuest(8, kInitTakeHitInfo, kAfterInitTakeHitInfo)) return;
 afterInitTakeHitInfo:
+    // type: v0 TakeHitDat
     call.leave(a1, call.read<uint32_t>(call.reg(s0)));
+    // type: a1 Vehicle
     call.leave(a2, 0xf);
     call.leave(a0, sdata->interactives);
     call.leave(v1, call.reg(a1) + 0x1d0);
-    call.leave(t0, call.read<uint32_t>(call.reg(a1) + 0x20b0));
+    call.leave(t0, as<Vehicle>(call.reg(a1))->ownerId);
     call.leave(a3, as<Smashers>(call.reg(s1))->hitId);
     call.leave(a1, call.reg(a1) + 0x1a0);
-    call.write<uint32_t>(call.reg(v0), call.reg(v1));
-    call.write<uint32_t>(call.reg(v0) + 8, 0);
+    as<TakeHitDat>(call.reg(v0))->point = call.reg(v1);
+    as<TakeHitDat>(call.reg(v0))->special = 0;
     if (call.callGuest(8, kDispatchHit, kAfterDispatchHit)) return;
 afterDispatchHit:
     call.leave(v0, as<Vehicle>(call.reg(s2))->hasCamera);
@@ -678,25 +687,26 @@ stateRelease:
     call.leave(s2, 3);
 releaseCar:
     call.leave(v1, call.read<uint32_t>(call.reg(s0)));
+    // type: v1 Vehicle
     if (call.reg64(v1) == 0)
     {
         call.leave(s2, call.reg(s2) - 0x1);
         goto releaseStep;
     }
-    call.leave(v0, call.read<uint32_t>(call.reg(v1) + 0x17c0));
+    call.leave(v0, as<Vehicle>(call.reg(v1))->framesSinceHit_17c0);
     call.leave(v0, static_cast<int64_t>(call.reg64(v0)) < 21);
     if (call.reg64(v0) != 0)
     {
         call.leave(s2, call.reg(s2) - 0x1);
         goto releaseStep;
     }
-    call.leave(v0, call.read<uint32_t>(call.reg(v1) + 0x20bc));
+    call.leave(v0, as<Vehicle>(call.reg(v1))->hasCamera);
     if (call.reg64(v0) == 0)
     {
         call.write<uint32_t>(call.reg(s0), 0);
         goto releaseNext;
     }
-    call.leave(a1, call.read<uint32_t>(call.reg(v1) + 0x20c0));
+    call.leave(a1, as<Vehicle>(call.reg(v1))->viewIndex);
     call.leave(a0, sdata->game);
     if (call.callGuest(8, kReattachCamera, kAfterReattachCamera)) return;
 afterReattachCamera:
@@ -714,14 +724,15 @@ releaseStep:
     call.leave(s2, 3);
 freeCar:
     call.leave(v1, call.read<uint32_t>(call.reg(a0)));
+    // type: v1 Vehicle
     call.leave(s2, call.reg(s2) - 0x1);
     if (call.reg64(v1) == 0)
         goto freeNext;
-    call.leave(v0, call.read<uint32_t>(call.reg(v1) + 0x17c0));
+    call.leave(v0, as<Vehicle>(call.reg(v1))->framesSinceHit_17c0);
     call.leave(v0, static_cast<int64_t>(call.reg64(v0)) < 21);
     if (call.reg64(v0) != 0)
         goto freeNext;
-    call.write<uint8_t>(call.reg(v1) + 0x481, 0);
+    as<Vehicle>(call.reg(v1))->caughtInTrapByte1 = 0;
     call.write<uint32_t>(call.reg(a0), 0);
 freeNext:
     call.leave(a0, call.reg(a0) + 4);

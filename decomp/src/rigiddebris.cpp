@@ -9,6 +9,7 @@ using tmb::decomp::records::GameData;
 using tmb::decomp::sdata;
 #include "tmb/decomp/ps2float.h"
 #include "tmb/decomp/routine.h"
+#include "records/HdResult.h"
 #include "records/TakeHitDat.h"
 #include "records/RigidDebris.h"
 #include "records/Destructible.h"
@@ -20,6 +21,7 @@ using tmb::decomp::sdata;
 namespace sym = tmb::decomp::symbols;
 namespace ps2 = tmb::decomp::ps2;
 using tmb::decomp::Call;
+using tmb::decomp::records::HdResult;
 using tmb::decomp::records::TakeHitDat;
 using tmb::decomp::records::RigidDebris;
 using tmb::decomp::records::Destructible;
@@ -1615,7 +1617,8 @@ TMB_ROUTINE(0x159e90, "initFromDestructible__11RigidDebrisP12Destructible", call
 afterInitCS:
     call.leave(a1, as<Destructible>(call.reg(s0))->node);
     call.leave(v1, 0x1a91);
-    call.leave(v0, call.read<uint32_t>(call.reg(a1)));
+    // type: a1 hierhead
+    call.leave(v0, as<hierhead>(call.reg(a1))->word);
     call.leave(a0, call.reg(v0) >> 18);
     call.leave(v0, call.reg64(a0) < 0x1a92ull);
     if (call.reg64(a0) == call.reg64(v1))
@@ -1632,7 +1635,8 @@ afterInitCS:
         if (c)
             goto cylinder;
     }
-    call.leave(a1, call.read<uint32_t>(call.reg(a1)));
+    // type: a1 hierhead
+    call.leave(a1, as<hierhead>(call.reg(a1))->word);
     goto unknown;
 checkBox2:
     call.leave(v0, 0x1a92);
@@ -1644,7 +1648,8 @@ checkBox2:
     }
     if (call.reg64(a0) == call.reg64(v0))
         goto pyramid;
-    call.leave(a1, call.read<uint32_t>(call.reg(a1)));
+    // type: a1 hierhead
+    call.leave(a1, as<hierhead>(call.reg(a1))->word);
     goto unknown;
 cylinder:
     f[12] = call.read<uint32_t>(0x4f8df8); // 1.69f
@@ -1832,7 +1837,7 @@ afterRigidBodyReset:
     call.leave(at, 0x3f000000); // 0.5f
     f[0] = call.reg(at);
     call.leave(v0, 8);
-    call.write<uint32_t>(call.reg(s2) + 0x174, call.reg(v0));
+    as<RigidDebris>(call.reg(s2))->pointCount = call.reg(v0);
     f[12] = f[25];
     f[23] = bozo::fmul(ctx, f[23], f[0]);
     call.leave(s1, call.reg(s2) + 0x1f0);
@@ -1903,7 +1908,7 @@ afterMathfSetFVector7:
     f[14] = f[23];
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector8)) return;
 afterMathfSetFVector8:
-    call.leave(v0, call.read<uint32_t>(call.reg(s2) + 0x174));
+    call.leave(v0, as<RigidDebris>(call.reg(s2))->pointCount);
     if (call.reg64(s3) == 0)
         goto clearFlags;
     call.move(s1, s0);
@@ -1923,7 +1928,7 @@ afterMathfAddVector:
         if (call.checkpoint(32, kOffsetPoint)) return;
         goto offsetPoint;
     }
-    call.leave(v0, call.read<uint32_t>(call.reg(s2) + 0x174));
+    call.leave(v0, as<RigidDebris>(call.reg(s2))->pointCount);
 clearFlags:
     call.leave(a0, 0);
     if (static_cast<int64_t>(call.reg64(v0)) <= 0)
@@ -1936,7 +1941,7 @@ clearFlag:
     call.write<uint8_t>(call.reg(v0), 0);
     call.leave(a0, call.reg(a0) + 1);
     call.write<uint8_t>(call.reg(v1), 0);
-    call.leave(v0, call.read<uint32_t>(call.reg(s2) + 0x174));
+    call.leave(v0, as<RigidDebris>(call.reg(s2))->pointCount);
     call.leave(v0, static_cast<int64_t>(call.reg64(a0)) < static_cast<int64_t>(call.reg64(v0)));
     {
         const bool c = call.reg64(v0) != 0;
@@ -2091,25 +2096,26 @@ afterCollide:
     f[14] = f[12];
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector2)) return;
 afterMathfSetFVector2:
-    call.leave(v1, call.read<uint32_t>(call.reg(s2) + 0x174));
+    call.leave(v1, as<RigidDebris>(call.reg(s2))->pointCount);
     call.leave(s0, call.reg(s2) + 0x120);
     if (static_cast<int64_t>(call.reg64(v1)) <= 0)
         goto noContacts;
     call.leave(s5, call.reg(s2) + 0x130);
 nextPush:
-    call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(call.read<uint8_t>(call.reg(s1) + 0x30))));
+    // type: s1 HdResult
+    call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(as<HdResult>(call.reg(s1))->hit)));
     if (call.reg64(v0) == 0)
     {
         call.leave(s4, call.reg(s4) + 1);
         goto pushDone;
     }
-    call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(call.read<uint8_t>(call.reg(s1) + 0x31))));
+    call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(as<HdResult>(call.reg(s1))->csHit)));
     if (call.reg64(v0) != 0)
     {
         call.leave(s4, call.reg(s4) + 1);
         goto pushDone;
     }
-    f[1] = call.read<uint32_t>(call.reg(s1) + 0x24);
+    f[1] = as<HdResult>(call.reg(s1))->depth;
     f[0] = 0;
     bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
     if (bozo::fcond(ctx))
@@ -2156,7 +2162,7 @@ pushZ:
         goto pushed;
     }
 pushed:
-    call.leave(v1, call.read<uint32_t>(call.reg(s2) + 0x174));
+    call.leave(v1, as<RigidDebris>(call.reg(s2))->pointCount);
     call.leave(s3, call.reg(s3) + 1);
     call.leave(s4, call.reg(s4) + 1);
 pushDone:
@@ -2192,18 +2198,19 @@ afterMathfCopyVector1:
     call.leave(a1, call.reg(a1) + 0x20);
     if (call.callGuest(8, kMathfCopyMatrix, kAfterMathfCopyMatrix1)) return;
 afterMathfCopyMatrix1:
-    call.leave(v1, call.read<uint32_t>(call.reg(s2) + 0x174));
+    call.leave(v1, as<RigidDebris>(call.reg(s2))->pointCount);
     call.leave(s5, call.reg(s2) + 0xd0);
     if (static_cast<int64_t>(call.reg64(v1)) <= 0)
         goto noHits;
 nextContact:
-    call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(call.read<uint8_t>(call.reg(s1) + 0x30))));
+    // type: s1 HdResult
+    call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(as<HdResult>(call.reg(s1))->hit)));
     if (call.reg64(v0) == 0)
     {
         call.leave(s4, call.reg(s4) + 1);
         goto contactDone;
     }
-    f[0] = call.read<uint32_t>(call.reg(s1) + 0x24);
+    f[0] = as<HdResult>(call.reg(s1))->depth;
     f[12] = 0;
     bozo::fcompare(ctx, bozo::ps2f::lt(f[12], f[0]));
     if (!bozo::fcond(ctx))
@@ -2211,16 +2218,17 @@ nextContact:
         call.leave(s4, call.reg(s4) + 1);
         goto contactDone;
     }
-    call.leave(v0, call.read<uint16_t>((call.reg(s1) + 0x2e)));
+    call.leave(v0, as<HdResult>(call.reg(s1))->surface);
     call.leave(v0, call.reg(v0) - 0x1a90);
     call.leave(v0, call.reg64(v0) < 0xc8ull);
     call.leave(a0, sdata->interactives);
     if (call.reg64(v0) == 0)
         goto bounce;
-    call.leave(a1, call.read<uint16_t>((call.reg(s1) + 0x2c)));
+    call.leave(a1, as<HdResult>(call.reg(s1))->handle);
     if (call.callGuest(8, kGetInteractive, kAfterGetInteractive)) return;
 afterGetInteractive:
-    call.leave(a0, call.read<uint16_t>((call.reg(s1) + 0x2c)));
+    // type: s1 HdResult
+    call.leave(a0, as<HdResult>(call.reg(s1))->handle);
     call.move(s3, v0);
     if (call.callGuest(8, kGetExistingInstance, kAfterGetExistingInstance)) return;
 afterGetExistingInstance:
@@ -2253,7 +2261,7 @@ bounce:
     call.leave(v0, as<RigidDebris>(call.reg(s2))->restCount);
     if (call.reg64(v0) != 0)
     {
-        f[13] = call.read<uint32_t>(call.reg(s2) + 0x700);
+        f[13] = std::bit_cast<uint32_t>(as<RigidDebris>(call.reg(s2))->friction);
         goto moving;
     }
     call.move(a0, s6);
@@ -2264,13 +2272,13 @@ bounce:
     goto resolve;
 moving:
     call.move(a0, s6);
-    f[14] = call.read<uint32_t>(call.reg(s2) + 0x704);
+    f[14] = std::bit_cast<uint32_t>(as<RigidDebris>(call.reg(s2))->friction2);
     call.move(a1, s1);
     call.leave(a2, call.reg(s1) + 0x10);
 resolve:
      if (call.callGuest(8, kResolveCollisionWorld, kAfterResolveCollisionWorld)) return;
 afterResolveCollisionWorld:
-    call.leave(v1, call.read<uint32_t>(call.reg(s2) + 0x174));
+    call.leave(v1, as<RigidDebris>(call.reg(s2))->pointCount);
     call.leave(s4, call.reg(s4) + 1);
 contactDone:
     call.leave(v0, static_cast<int64_t>(call.reg64(s4)) < static_cast<int64_t>(call.reg64(v1)));
@@ -2293,10 +2301,12 @@ bounceSound:
     call.leave(v0, as<RigidDebris>(call.reg(s2))->destructible);
     f[1] = bozo::fmul(ctx, f[1], f[1]);
     call.leave(a1, as<RigidDebris>(call.reg(s2))->cs);
-    call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x10));
+    // type: v0 Destructible
+    call.leave(v1, as<Destructible>(call.reg(v0))->node);
     f[20] = bozo::fadd(ctx, f[20], f[0]);
     call.leave(a1, call.reg(a1) + 0x10);
-    call.leave(a2, call.read<uint32_t>(call.reg(v1)));
+    // type: v1 hierhead
+    call.leave(a2, as<hierhead>(call.reg(v1))->word);
     f[20] = bozo::fadd(ctx, f[20], f[1]);
     call.leave(a2, call.reg(a2) >> 18);
     f[12] = f[20];

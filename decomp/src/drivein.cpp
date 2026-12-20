@@ -5,6 +5,7 @@
 using tmb::decomp::sdata;
 #include "tmb/decomp/ps2float.h"
 #include "tmb/decomp/routine.h"
+#include "records/HierCsPool.h"
 #include "records/DriveIn.h"
 #include "records/FVector.h"
 #include "bozo/recomp.h"
@@ -12,6 +13,7 @@ using tmb::decomp::sdata;
 namespace sym = tmb::decomp::symbols;
 namespace ps2 = tmb::decomp::ps2;
 using tmb::decomp::Call;
+using tmb::decomp::records::HierCsPool;
 using tmb::decomp::records::DriveIn;
 using tmb::decomp::as;
 using tmb::decomp::records::FVector;
@@ -75,7 +77,8 @@ TMB_ROUTINE(0x125860, "UpdateDriveIn__7DriveIn", calls, none)
     if (call.reg64(v0) != 0)
         goto done;
     call.leave(v0, as<DriveIn>(call.reg(a2))->cs);
-    call.leave(v1, call.read<uint32_t>(call.reg(v0)));
+    call.leave(v1, as<HierCsPool>(call.reg(v0))->epNode);
+    // type: v0 HierCsPool
     if (call.reg64(v1) == 0)
         goto done;
     call.leave(v0, as<DriveIn>(call.reg(a2))->falling);
@@ -129,11 +132,12 @@ checkBothFront:
     call.leave(v0, 1);
     if (call.reg64(v1) == 0)
         goto done;
+        // type: a2 DriveIn
     f[0] = call.read<uint32_t>(0x4f7bf0); // 0.0174533f
-    call.leave(a0, call.read<uint32_t>(call.reg(a2) + 0x50));
+    call.leave(a0, as<DriveIn>(call.reg(a2))->switchNode);
     call.leave(a1, 1);
-    call.write<uint32_t>(call.reg(a2) + 4, call.reg(v0));
-    call.write<uint32_t>(call.reg(a2) + 0x40, f[0]);
+    as<DriveIn>(call.reg(a2))->falling = call.reg(v0);
+    as<DriveIn>(call.reg(a2))->targetSpinX = f[0];
     if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch2)) return;
 afterHierSetSwitch2:
     call.leave64(ra, call.read<uint64_t>(call.sp()));
@@ -247,11 +251,13 @@ afterMathfSetFVector4:
 afterMathfRotMatrixRPH:
     call.leave(a0, as<DriveIn>(call.reg(s0))->cs);
     call.leave(a1, 1);
+    // type: a0 HierCsPool
     call.leave(v1, as<DriveIn>(call.reg(s0))->hier);
-    call.write<uint8_t>(call.reg(a0) + 0xc, call.reg(a1));
-    call.write<uint32_t>(call.reg(a0), call.reg(v1));
+    as<HierCsPool>(call.reg(a0))->drawMe = call.reg(a1);
+    as<HierCsPool>(call.reg(a0))->epNode = call.reg(v1);
     call.leave(v0, as<DriveIn>(call.reg(s0))->cs);
-    call.write<uint8_t>(call.reg(v0) + 0xd, call.reg(a1));
+    // type: v0 HierCsPool
+    as<HierCsPool>(call.reg(v0))->collideMe = call.reg(a1);
     call.leave(a0, as<DriveIn>(call.reg(s0))->cs);
     if (call.callGuest(8, kHdReparentCsGrid, kAfterHdReparentCsGrid)) return;
 afterHdReparentCsGrid:
@@ -385,18 +391,19 @@ afterBoundFAngle3:
 afterMathfRotMatrixRPH:
     call.leave(v0, as<DriveIn>(call.reg(s0))->cs);
     call.leave(at, 0x41880000); // 17.0f
+    // type: v0 HierCsPool
     f[0] = call.reg(at);
-    f[1] = call.read<uint32_t>(call.reg(v0) + 0x18);
+    f[1] = as<HierCsPool>(call.reg(v0))->positionZ;
     bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
     if (!bozo::fcond(ctx))
     {
-        f[1] = call.read<uint32_t>(call.reg(v0) + 0x60);
+        f[1] = as<HierCsPool>(call.reg(v0))->pitch;
         goto checkTilt;
     }
     f[0] = call.read<uint32_t>(0x4f7bfc); // 0.15f
     f[0] = bozo::fsub(ctx, f[1], f[0]);
-    call.write<uint32_t>(call.reg(v0) + 0x18, f[0]);
-    f[1] = call.read<uint32_t>(call.reg(v0) + 0x60);
+    as<HierCsPool>(call.reg(v0))->positionZ = f[0];
+    f[1] = as<HierCsPool>(call.reg(v0))->pitch;
 checkTilt:
     f[0] = call.read<uint32_t>(0x4f7c00); // 0.872665f
     bozo::fcompare(ctx, bozo::ps2f::le(f[0], f[1]));
@@ -447,7 +454,8 @@ afterMathfRandf3:
 afterParticleCreateFx:
     call.leave(v0, as<DriveIn>(call.reg(s0))->cs);
 checkDown:
-    f[1] = call.read<uint32_t>(call.reg(v0) + 0x60);
+    f[1] = as<HierCsPool>(call.reg(v0))->pitch;
+    // type: v0 HierCsPool
     f[0] = call.read<uint32_t>(0x4f7c04); // 1.39626f
     bozo::fcompare(ctx, bozo::ps2f::le(f[0], f[1]));
     call.move(a0, s1);
@@ -504,7 +512,8 @@ leg4:
     if (call.callGuest(8, kDispatchHit, kAfterDispatchHit4)) return;
 afterDispatchHit4:
     call.leave(v0, as<DriveIn>(call.reg(s0))->cs);
-    call.write<uint8_t>(call.reg(v0) + 0xc, 0);
+    // type: v0 HierCsPool
+    as<HierCsPool>(call.reg(v0))->drawMe = 0;
 done:
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0x30));
     call.leave64(s1, call.read<uint64_t>(call.sp() + 0x20));

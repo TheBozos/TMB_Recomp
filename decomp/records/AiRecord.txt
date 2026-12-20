@@ -187,3 +187,9 @@ array 54c uint32_t rearShotCount 12
 5e0 uint32_t characterFlag5e0 1 by default, cleared for some characters (aiInitDynamics); no reader seen
 5e8 uint32_t modeFlag5e8 cleared entering snipe / cruise updates (aiUpdateSnipeMode, aiUpdateCruiseMode); no reader seen
 5ec uint32_t characterFlag5ec 0 by default, set for some characters (aiInitDynamics); no reader seen
+40 uint32_t seekStopHeading (float) aiSeekPointAndStop turnStop: a heading + pi/2 stored here, then boundFAngle'd in place
+3dc uint32_t shotTargetDist (float) mathfManhatDist from the car (+0x1d0) to the target's cs at a shot (aiFireWeapon)
+42c uint32_t huntBeadClock 600 once aiCheckForBeadOnHuntCs ran (aiCheckForBeadOnHuntCs); aiUpdateAttack counts it down by frame time when not ramming
+450 uint32_t baitStateClock 120 when old bait mode sets the Driver state and goal point (aiUpdateBaitModeOld)
+5bc uint32_t speedCheckFlag5bc tested by aiCheckSpeed when Vehicle flags478Byte6 is set
+5e4 uint32_t huntBaitFlag set to 1 by aiUpdateHuntMode when characterFlag5e0 is set (with baitWaitClock +0x434 = 0); aiUpdateBaitModeOld tests it

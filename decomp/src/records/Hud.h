@@ -82,7 +82,17 @@ namespace tmb::decomp::records
         uint32_t weaponOffsetX;                  // +0x820 (float) weapon CS offset from the camera (InitAfterDbLoad; updateHUDPosition)
         uint32_t weaponOffsetY;                  // +0x824 (float) weapon CS offset from the camera (InitAfterDbLoad; updateHUDPosition)
         uint32_t weaponOffsetZ;                  // +0x828 (float) weapon CS offset from the camera (InitAfterDbLoad; updateHUDPosition)
-        uint8_t pad5[0x2c];
+        uint8_t pad5[0x4];
+        uint32_t radarOffsetSplitX;              // +0x830 (float) radar CS offset from the camera with 2 players on display 1 (InitAfterDbLoad; updateHUDPosition uses it instead of radarOffsetX)
+        uint32_t radarOffsetSplitY;              // +0x834 (float) see radarOffsetSplitX
+        uint32_t radarOffsetSplitZ;              // +0x838 (float) see radarOffsetSplitX
+        uint8_t pad6[0x4];
+        uint32_t weaponOffsetSplitX;             // +0x840 (float) weapon CS offset from the camera with 2 players on display 1 (InitAfterDbLoad; updateHUDPosition uses it instead of weaponOffsetX)
+        uint32_t weaponOffsetSplitY;             // +0x844 (float) see weaponOffsetSplitX
+        uint32_t weaponOffsetSplitZ;             // +0x848 (float) see weaponOffsetSplitX
+        uint8_t pad7[0x4];
+        uint32_t element1f4a;                    // +0x850 HUD hierarchy id 0x1f4a (ParseHudElements files it here); no reader seen
+        uint32_t element1f4b;                    // +0x854 HUD hierarchy id 0x1f4b (ParseHudElements files it here); no reader seen
         uint32_t healthBar;                      // +0x858 health bar hierarchy, kind 0 (HUD id 0x1fd6; ParseHudElements; updateHealthBar)
         uint32_t turboBar;                       // +0x85c turbo bar hierarchy, kind 0 (id 0x1ff6), moved by vehicle +0x410 (updateEnergyAndTurbo)
         uint32_t energyBar;                      // +0x860 energy bar hierarchy, kind 0 (id 0x1fe6), vehicle +0x2214/+0x2218 (updateEnergyAndTurbo)
@@ -91,7 +101,7 @@ namespace tmb::decomp::records
         uint32_t turboBarSwitch;                 // +0x86c turbo bar switch hierarchy, kind 6 (id 0x1ff6)
         uint32_t energyBarSwitch;                // +0x870 energy bar switch hierarchy, kind 6 (id 0x1fe6)
         uint32_t enemyHealthBarSwitch;           // +0x874 enemy health bar switch hierarchy, kind 6 (id 0x1fd7; updateHealthBar)
-        uint8_t pad6[0x4];
+        uint32_t element2018;                    // +0x878 HUD hierarchy id 0x2018 (ParseHudElements files it here; its label is shared with the 0x1f51 case in the lifted code); no reader seen
         uint32_t livesDial;                      // +0x87c lives number dial hierarchy (id 0x1f53), turned by livesDialAngle (updateCounters)
         uint32_t enemiesDialTens;                // +0x880 enemies-left dial (id 0x1f56), fixed -1.25664 at 10+, steps for 8..9 (updateCounters)
         uint32_t enemiesDialOnes;                // +0x884 enemies-left dial (id 0x1f57), used at 10+ and under 4 (updateCounters)
@@ -122,15 +132,15 @@ namespace tmb::decomp::records
         uint32_t weaponIcon[10];                 // +0x95c
         uint32_t weaponIconTens;                 // +0x984 selected weapon count tens digit element, icon mode (id 0x1fca)
         uint32_t weaponIconOnes;                 // +0x988 selected weapon count ones digit element, icon mode (id 0x1fc9)
-        uint8_t pad7[0x10];
+        uint8_t pad8[0x10];
         int32_t radarArrowAhead;                 // +0x99c (uint32_t) radar edge arrow element (id 0x1fcb), angle <= 0.785 or > 5.495 (AddRadarSignal; byte +8)
         int32_t radarArrowBehind;                // +0x9a0 (uint32_t) radar edge arrow (id 0x1fcc), angle 2.355..3.925
         int32_t radarArrowRight;                 // +0x9a4 (uint32_t) radar edge arrow (id 0x1fce), angle 0.785..2.355 (+x side; right if radar x is right)
         int32_t radarArrowLeft;                  // +0x9a8 (uint32_t) radar edge arrow (id 0x1fcd), angle 3.925..5.495 (-x side)
-        uint8_t pad8[0x10];
+        uint8_t pad9[0x10];
         uint32_t lastLives;                      // +0x9bc last lives count shown on livesDial (updateCounters; shell +0x2370[player])
         uint32_t lastEnemiesLeft;                // +0x9c0 last enemies-left count shown (updateCounters)
-        uint8_t pad9[0x8];
+        uint8_t pad10[0x8];
         uint32_t message;                        // +0x9cc shown HUD message id (AddMessage/UpdateMessage), 0 none
         uint32_t messageArg;                     // +0x9d0 shown message arg (1 when AddMessage arg set; dequeued arg copied)
         uint32_t messageTime;                    // +0x9d4 frames left for the shown message (90 for 0xa4/0xa5, else 180)
@@ -141,7 +151,7 @@ namespace tmb::decomp::records
         uint32_t messageBlinkOn;                 // +0x9e8 shown message's blink phase, toggled every 16 frames while the message has an arg; set: the message is not drawn this frame (UpdateMessage)
         uint32_t messageBlinkCounter;            // +0x9ec counts to 16 then toggles messageBlinkOn and restarts (UpdateMessage)
         uint32_t closestEnemyDist;               // +0x9f0 distance (int) to the nearest car seen in the health-bar pass (BuildRadarStuff)
-        uint8_t pad10[0xc];
+        uint8_t pad11[0xc];
     };
 #pragma pack(pop)
     static_assert(sizeof(Hud) == 0xa00);
@@ -201,6 +211,14 @@ namespace tmb::decomp::records
     static_assert(offsetof(Hud, weaponOffsetX) == 0x820);
     static_assert(offsetof(Hud, weaponOffsetY) == 0x824);
     static_assert(offsetof(Hud, weaponOffsetZ) == 0x828);
+    static_assert(offsetof(Hud, radarOffsetSplitX) == 0x830);
+    static_assert(offsetof(Hud, radarOffsetSplitY) == 0x834);
+    static_assert(offsetof(Hud, radarOffsetSplitZ) == 0x838);
+    static_assert(offsetof(Hud, weaponOffsetSplitX) == 0x840);
+    static_assert(offsetof(Hud, weaponOffsetSplitY) == 0x844);
+    static_assert(offsetof(Hud, weaponOffsetSplitZ) == 0x848);
+    static_assert(offsetof(Hud, element1f4a) == 0x850);
+    static_assert(offsetof(Hud, element1f4b) == 0x854);
     static_assert(offsetof(Hud, healthBar) == 0x858);
     static_assert(offsetof(Hud, turboBar) == 0x85c);
     static_assert(offsetof(Hud, energyBar) == 0x860);
@@ -209,6 +227,7 @@ namespace tmb::decomp::records
     static_assert(offsetof(Hud, turboBarSwitch) == 0x86c);
     static_assert(offsetof(Hud, energyBarSwitch) == 0x870);
     static_assert(offsetof(Hud, enemyHealthBarSwitch) == 0x874);
+    static_assert(offsetof(Hud, element2018) == 0x878);
     static_assert(offsetof(Hud, livesDial) == 0x87c);
     static_assert(offsetof(Hud, enemiesDialTens) == 0x880);
     static_assert(offsetof(Hud, enemiesDialOnes) == 0x884);

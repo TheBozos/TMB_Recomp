@@ -21,9 +21,14 @@ namespace tmb::decomp::records
         uint32_t dying;                          // +0x10 set by TakeHit at 0 hit points; Update then runs UpdateDeath
         uint32_t deathFrame;                     // +0x14 UpdateDeath's frame count; at 120 the debris and Regen
         uint32_t attackFrames;                   // +0x18 frames into the attack (fires every 30th; gives up at 600; TakeHit sets 600)
-        uint8_t pad1[0x18];
+        uint8_t pad1[0x14];
+        uint32_t velocityX;                      // +0x30 (float) velocity x (the velocity vector at +0x30, speed its y): UpdateDeath zeroes it and eases it
         uint32_t speed;                          // +0x34 (float) velocity y (the velocity vector at +0x30): eased toward the patrol/attack speed (UpdateEnvHeli, UpdateRot)
-        uint8_t pad2[0x58];
+        uint32_t velocityZ;                      // +0x38 (float) velocity z (UpdateDeath)
+        uint8_t pad2[0x48];
+        uint32_t turnRate;                       // +0x84 (float) turn rate eased toward the yaw difference (UpdateEnvHeli); 0.0001 at a new attract point
+        uint32_t attackSpeed;                    // +0x88 (float) attack chase speed, 200.0 at InitBefore (UpdateEnvHeli eases speed toward it * 0.0244)
+        uint32_t patrolSpeed;                    // +0x8c (float) patrol speed, 100.0 at InitBefore (UpdateEnvHeli: speed toward it * 0.0244)
         uint32_t cs;                             // +0x90 its cs record (csCreate at InitAfter); position +0x10, matrix +0x20, rotation +0x60
         uint32_t attractPoint;                   // +0x94 index of the attract point it heads for (GetNextAttractPt, GetClosestAttractPt)
         uint32_t prevAttractPoint;               // +0x98 the previous attract point, -1 at Regen (GetNextAttractPt)
@@ -31,9 +36,10 @@ namespace tmb::decomp::records
         EnvHeliAttractPoint attractPoints[5];    // +0xa0
         uint8_t pad4[0xfc];
         uint32_t game;                           // +0x28c the TheGame it belongs to: getClosestCar(game + 0x2140, game + 0x1d0, game); TakeHit sets its +0x23a4
-        uint8_t pad5[0x4];
+        uint32_t targetCar;                      // +0x290 the closest car it chases in an attack (getClosestCar, UpdateEnvHeli)
         uint32_t hier;                           // +0x294 its hierarchy (AddEpNode); the cs's first word (InitAfter)
-        uint8_t pad6[0x18];
+        int32_t debrisNode;                      // +0x298 the node blown as debris when it dies (AddEpNode; UpdateDeath blowDebris)
+        uint8_t pad5[0x14];
     };
 #pragma pack(pop)
     static_assert(sizeof(EnvHeli) == 0x2b0);
@@ -43,11 +49,18 @@ namespace tmb::decomp::records
     static_assert(offsetof(EnvHeli, dying) == 0x10);
     static_assert(offsetof(EnvHeli, deathFrame) == 0x14);
     static_assert(offsetof(EnvHeli, attackFrames) == 0x18);
+    static_assert(offsetof(EnvHeli, velocityX) == 0x30);
     static_assert(offsetof(EnvHeli, speed) == 0x34);
+    static_assert(offsetof(EnvHeli, velocityZ) == 0x38);
+    static_assert(offsetof(EnvHeli, turnRate) == 0x84);
+    static_assert(offsetof(EnvHeli, attackSpeed) == 0x88);
+    static_assert(offsetof(EnvHeli, patrolSpeed) == 0x8c);
     static_assert(offsetof(EnvHeli, cs) == 0x90);
     static_assert(offsetof(EnvHeli, attractPoint) == 0x94);
     static_assert(offsetof(EnvHeli, prevAttractPoint) == 0x98);
     static_assert(offsetof(EnvHeli, attractPoints) == 0xa0);
     static_assert(offsetof(EnvHeli, game) == 0x28c);
+    static_assert(offsetof(EnvHeli, targetCar) == 0x290);
     static_assert(offsetof(EnvHeli, hier) == 0x294);
+    static_assert(offsetof(EnvHeli, debrisNode) == 0x298);
 }

@@ -13,6 +13,7 @@ using tmb::decomp::records::Vehicle;
 #include "smalldata.h"
 using tmb::decomp::sdata;
 #include "tmb/decomp/routine.h"
+#include "records/Pedestrian.h"
 #include "records/BurnMan.h"
 #include "records/AttractorPoints.h"
 #include "records/FVector.h"
@@ -22,6 +23,7 @@ using tmb::decomp::sdata;
 
 namespace sym = tmb::decomp::symbols;
 using tmb::decomp::Call;
+using tmb::decomp::records::Pedestrian;
 using tmb::decomp::records::BurnMan;
 using tmb::decomp::records::AttractorPoints;
 using tmb::decomp::records::FVector;
@@ -424,8 +426,8 @@ afterAllocPedDbId:
 corpseReady:
     call.leave(v0, as<BurnMan>(call.reg(s2))->ped);
     // type: v0 Pedestrian
-    call.leave(s3, call.read<uint32_t>(call.reg(v0) + 4));
-    call.write<uint32_t>(call.reg(v0) + 0x88, call.reg(s0));
+    call.leave(s3, as<Pedestrian>(call.reg(v0))->cs);
+    as<Pedestrian>(call.reg(v0))->strategy = call.reg(s0);
     if (call.reg64(s3) == 0)
         goto afterAnimationStart;
     call.move(a0, s3);
@@ -1098,7 +1100,7 @@ TMB_ROUTINE(0x112cb8, "UpdateTippingOver__7BurnManP8_fvector", calls, none)
     call.move(s2, a0);
     call.leave(v0, as<BurnMan>(call.reg(s2))->ped);
     // type: v0 Pedestrian
-    call.leave(s1, call.read<uint32_t>(call.reg(v0) + 4));
+    call.leave(s1, as<Pedestrian>(call.reg(v0))->cs);
     call.move(s3, a1);
     if (call.reg64(s1) == 0)
         goto done;

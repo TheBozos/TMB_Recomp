@@ -9,6 +9,7 @@ using tmb::decomp::records::TheGame;
 using tmb::decomp::sdata;
 #include "tmb/decomp/ps2float.h"
 #include "tmb/decomp/routine.h"
+#include "records/HierCsPool.h"
 #include "records/TimberDebrisPool.h"
 #include "records/TimberDebris.h"
 #include "records/TakeHitDat.h"
@@ -18,6 +19,7 @@ using tmb::decomp::sdata;
 namespace sym = tmb::decomp::symbols;
 namespace ps2 = tmb::decomp::ps2;
 using tmb::decomp::Call;
+using tmb::decomp::records::HierCsPool;
 using tmb::decomp::records::TimberDebrisPool;
 using tmb::decomp::records::TimberDebris;
 using tmb::decomp::records::TakeHitDat;
@@ -200,7 +202,8 @@ TMB_ROUTINE(0x189c08, "Deactivate__12TimberDebris", calls, none)
         const uint32_t self = call.reg(s0);
         call.write<uint32_t>(self, 0);
         call.leave(v0, call.read<uint32_t>(self + 0x8));
-        call.write<uint8_t>(call.reg(v0) + 0xc, 0);
+        // type: v0 HierCsPool
+        as<HierCsPool>(call.reg(v0))->drawMe = 0;
         const uint32_t cs = call.read<uint32_t>(self + 0x8);
         call.leave(a1, cs + 0x60);
         call.write<uint32_t>(cs, 0);
@@ -361,9 +364,11 @@ TMB_ROUTINE(0x1897b8, "Init__12TimberDebrisP12Destructible", calls, none)
     case kAttached:
         call.leave(v1, cs());
         call.leave(a1, call.reg(s1) + 0x20);
-        call.write<uint8_t>(call.reg(v1) + 0xc, static_cast<uint8_t>(call.reg(s4)));
+        // type: v1 HierCsPool
+        as<HierCsPool>(call.reg(v1))->drawMe = static_cast<uint8_t>(call.reg(s4));
         call.leave(v0, cs());
-        call.write<uint8_t>(call.reg(v0) + 0xd, 0);
+        // type: v0 HierCsPool
+        as<HierCsPool>(call.reg(v0))->collideMe = 0;
         call.leave(a0, cs() + 0x10);
         if (call.callGuest(8, kCopyVector, kPlaced))
             return;
@@ -786,7 +791,8 @@ afterDeltaTrans:
     goto done;
 resting:
     call.leave(a0, as<TimberDebris>(call.reg(s1))->cs);
-    call.leave(v0, call.read<uint8_t>((call.reg(a0) + 0xe)));
+    // type: a0 HierCsPool
+    call.leave(v0, as<HierCsPool>(call.reg(a0))->viewBits);
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0xa0));
     if (call.reg64(v0) != 0)
         goto done;
@@ -796,7 +802,8 @@ resting:
     if (call.reg64(v1) != 0)
         goto done;
     as<TimberDebris>(call.reg(s1))->state = 0;
-    call.write<uint8_t>(call.reg(a0) + 0xc, 0);
+    // type: a0 HierCsPool
+    as<HierCsPool>(call.reg(a0))->drawMe = 0;
 aboveGround:
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0xa0));
 done:

@@ -6,3 +6,8 @@ instances 3b35a0 190 19
 10 uint32_t width (float) group 0 +0x10 width (attractiCheckGroups)
 14 uint32_t depth (float) group 0 +0x14 depth: the area's y extent (attractGetGroupTestPointIsIn: inside when local y < depth)
 1c uint32_t rotation the area's rotation in whole degrees (attractGetGroupTestPointIsIn; 0 unrotated)
+array 188 uint8_t tailFlags 8  # bytes +0x188..: cleared by attractiInitGroupInfo; +0x189..+0x18b set per door state by prisonUpdateTransitionPoints
+array 20 int16_t pathPoint 72  # per destination group: the point to head for on the way there (Driver::driverGetLookAheadPos: compared with currentPoint)
+array b0 int8_t pathNextGroup 72  # per destination group: the next group on the way there, -1 none (Driver::driverGetLookAheadPos)
+array f8 uint8_t speedToGroup 72  # per destination group: the speed byte for driving from this group to it (Driver::driverUpdateNextPoint: pointSetSpeed = byte * 0.02444)
+array 140 uint8_t visibleGroup 72  # per group: bit 0 set when that group is visible from this one (Driver::driverUpdate targetGroupVisible, driverGetPointInFrontOfVehicle)

@@ -723,10 +723,12 @@ namespace tmb::decomp::records
         uint32_t skillTargetInReticle;           // +0x235c launcher +0x21c; target inside the skill reticle (HUD BuildReticleStuff)
         uint32_t skillInsideTime;                // +0x2360 launcher +0x220; time inside reticle; shots = this*10/skillInsideTimeMax
         uint32_t skillInsideTimeMax;             // +0x2364 launcher +0x224; SKILL_INSIDE_RETICLE_TIME*60
-        uint8_t pad68[0x18];
+        uint8_t pad68[0x10];
+        uint32_t skillSatTargetZ;                // +0x2378 (float) launcher +0x238: the height (z) of the launcher's target point at +0x2370 (the skill satellite aims there when more than 30 above it; SatelliteHD drops the satellite to it)
+        uint8_t pad69[0x4];
         uint32_t satellitesOut;                  // +0x2380 launcher +0x240; the three satellites launched (FireCurrentWeapon)
         uint32_t satelliteIndex;                 // +0x2384 launcher +0x244; 0..2 while CreateWeapon makes each satellite
-        uint8_t pad69[0xc];
+        uint8_t pad70[0xc];
         uint32_t weaponReticle;                  // +0x2394 launcher +0x254; satellite/wrecking-ball reticle object (GetSatelliteReticle)
         uint32_t zoomiesActive;                  // +0x2398 launcher +0x258; zoomie salvo running (UpdateZoomies)
         uint32_t zoomieFrames;                   // +0x239c launcher +0x25c; zoomie salvo frame count
@@ -739,20 +741,20 @@ namespace tmb::decomp::records
         uint32_t specialRechargeMax;             // +0x23b8 launcher +0x278; SLOW/MEDIUM/FAST_RECHARGE_MAX by car kind
         uint32_t specialActive;                  // +0x23bc launcher +0x27c; special running after firing (UpdateSpecial)
         uint32_t specialTimer;                   // +0x23c0 launcher +0x280; special duration countdown, clears specialActive at 0
-        uint8_t pad70[0xc];
+        uint8_t pad71[0xc];
         uint32_t turretAngleX;                   // +0x23d0 launcher +0x290; turret/gun pitch (float), eased by Update{Hearse,Tanker,CopSUV,...}
         uint32_t turretAngleY;                   // +0x23d4 launcher +0x294; turret middle angle (float, mostly 0)
         uint32_t turretAngleZ;                   // +0x23d8 launcher +0x298; turret heading (float)
-        uint8_t pad71[0x4];
+        uint8_t pad72[0x4];
         uint32_t turretNode_23e0;                // +0x23e0 launcher +0x2a0; turret/arm model node (matrix at +0x10), attachAdd kinds 30/32
         uint32_t towCableNode;                   // +0x23e4 launcher +0x2a4; tow truck cable node (attachAdd kind 32), UpdateTowTruck
-        uint8_t pad72[0x48];
+        uint8_t pad73[0x48];
         uint32_t specialSwitchNode;              // +0x2430 launcher +0x2f0; hier switch node (attachAdd kind 26, hearse/sweet tooth)
         uint32_t specialTarget;                  // +0x2434 launcher +0x2f4; Vehicle* aimed/struck by the special (GetClosestCar, HUD reticle)
         uint32_t specialAimCs;                   // +0x2438 launcher +0x2f8; cs aimed at (target model or arena point)
         uint32_t sweetToothArmed;                // +0x243c launcher +0x2fc; sweet tooth head out (camera, collision, AI check it)
         uint32_t sweetToothFolding;              // +0x2440 launcher +0x300; head folding back in (UpdateSweetTooth)
-        uint8_t pad73[0x4];
+        uint32_t kind32Node;                     // +0x2444 attachAdd kind 32 node (_hierhead *) on car kind 0x20 (+0x20a8)
         uint32_t specialPartDelay;               // +0x2448 launcher +0x308; kind 0xe0 countdown before animation part 4 (UpdateLauncher)
         uint8_t pad74[0x24];
         uint32_t axleStance;                     // +0x2470 Axel (kind 0x160): its stance, 2 = wheels out (collisAxleSmash runs over smaller cars; collisSetupHitPoints; width +0x3b8 9.13 when over 0, else 14.13; suspCheckTireRotation, sounds)
@@ -773,18 +775,18 @@ namespace tmb::decomp::records
         uint32_t targeted;                       // +0x24bc launcher +0x37c; set on a TARGET car by laser/arc specials, cleared when dropped
         uint32_t taxiForceFire;                  // +0x24c0 launcher +0x380; forces the taxi special to fire (UpdateLauncher)
         uint32_t hearseGunPopup;                 // +0x24c4 launcher +0x384; hearse level car: fire forced (combo sets, UpdateLauncher clears)
-        uint8_t pad77[0x4];
+        uint32_t kind28Node;                     // +0x24c8 attachAdd kind 28 node (_hierhead *) on car kind 0x120 (+0x20a8)
         uint32_t shadowOut;                      // +0x24cc launcher +0x38c; hearse shadow out (FireSpecial, aiCheckShadowDetonation)
         uint32_t shadowWeapon;                   // +0x24d0 launcher +0x390; the shadow Weapon (InitWeapon sets, KillWeapon clears)
-        uint8_t pad78[0x30];
+        uint8_t pad77[0x30];
         uint32_t salvoStamp;                     // +0x2504 launcher +0x3c4; timerGetCurTics of the last salvo, matched to Weapon +0x20 by RockHD/SkillHD
         uint32_t salvoHits;                      // +0x2508 launcher +0x3c8; hits of that salvo (SkillHD/RockHD count up)
-        uint8_t pad79[0x264];
+        uint8_t pad78[0x264];
         uint32_t weaponNode[35];                 // +0x2770
         uint32_t specialFx;                      // +0x27fc launcher +0x6bc; particle fx (flame), -1 none, killed by UpdateSpecial/freeze
         uint32_t specialHitFx;                   // +0x2800 launcher +0x6c0; particle fx at the flame hit, -1 none
         uint32_t warningShots;                   // +0x2804 launcher +0x6c4; set: GetLockOn makes warning shots; copied to Weapon +0x34 (aiSetAggressiveness)
-        uint8_t pad80[0x18];
+        uint8_t pad79[0x18];
         uint32_t launcherSoundSkillStamp;        // +0x2820 launcher +0x6e0, LauncherSound +0x0; field count of last skill weapon sound (activateWeaponSound 11/12)
         uint32_t launcherSoundChargerStamp;      // +0x2824 launcher +0x6e4, LauncherSound +0x4; field count of last weapon 17 sound
         uint32_t launcherSoundRockStamp;         // +0x2828 launcher +0x6e8, LauncherSound +0x8; field count of last playRockSound
@@ -795,7 +797,7 @@ namespace tmb::decomp::records
         uint32_t launcherSoundIncomingLoop;      // +0x283c launcher +0x6fc, LauncherSound +0x1c; skill incoming loop handle
         uint32_t launcherSoundChargeUpLoop;      // +0x2840 launcher +0x700, LauncherSound +0x20; charger charge-up loop handle
         uint32_t launcherSoundOverchargeLoop;    // +0x2844 launcher +0x704, LauncherSound +0x24; charger overcharge loop handle
-        uint8_t pad81[0x4];
+        uint8_t pad80[0x4];
         uint32_t launcherSoundTankCarTorchLoop;  // +0x284c launcher +0x70c, LauncherSound +0x2c; tank car torch loop handle
         uint32_t launcherSoundFoldOutLoop;       // +0x2850 launcher +0x710, LauncherSound +0x30; sweet tooth folding out handle
         uint32_t launcherSoundFoldInLoop;        // +0x2854 launcher +0x714, LauncherSound +0x34; sweet tooth folding in handle
@@ -807,7 +809,7 @@ namespace tmb::decomp::records
         uint32_t launcherSoundShockwaveA1;       // +0x286c launcher +0x72c, LauncherSound +0x4c; axle shock wave pair A handle 1
         uint32_t launcherSoundShockwaveB0;       // +0x2870 launcher +0x730, LauncherSound +0x50; axle shock wave pair B handle 0
         uint32_t launcherSoundShockwaveB1;       // +0x2874 launcher +0x734, LauncherSound +0x54; axle shock wave pair B handle 1
-        uint8_t pad82[0x4];
+        uint8_t pad81[0x4];
         uint32_t launcherSoundSweetSpecialLoop;  // +0x287c launcher +0x73c, LauncherSound +0x5c; sweet tooth special loop (pitch by fields since +0x88)
         uint32_t launcherSoundLaserLoop;         // +0x2880 launcher +0x740, LauncherSound +0x60; laser loop handle (start/stopLaserSound)
         uint32_t launcherSoundGunLoop;           // +0x2884 launcher +0x744, LauncherSound +0x64; kind 0xe0 special gun loop handle
@@ -815,7 +817,7 @@ namespace tmb::decomp::records
         uint32_t launcherSoundDerbyArcLoop;      // +0x288c launcher +0x74c, LauncherSound +0x6c; derby loop sound 7 handle (derbyArcSide set)
         uint32_t launcherSoundDerbySpecialLoop;  // +0x2890 launcher +0x750, LauncherSound +0x70; derby special loop sound 5 handle
         uint32_t launcherSoundDerbySpecialArcLoop; // +0x2894 launcher +0x754, LauncherSound +0x74; derby special loop sound 8 handle
-        uint8_t pad83[0x4];
+        uint8_t pad82[0x4];
         uint32_t launcherSoundShockwaveAStamp;   // +0x289c launcher +0x75c, LauncherSound +0x7c; start field of shock wave pair A
         uint32_t launcherSoundShockwaveBStamp;   // +0x28a0 launcher +0x760, LauncherSound +0x80; start field of shock wave pair B
         uint32_t launcherSoundStamp84;           // +0x28a4 launcher +0x764, LauncherSound +0x84; field count stamped by initLauncherSound; no reader seen
@@ -824,36 +826,36 @@ namespace tmb::decomp::records
         uint32_t animSoundHandle;                // +0x28b0 launcher +0x770, AnimationSound +0x0; play handle (terminateLoop(this))
         uint32_t animSoundFrame;                 // +0x28b4 launcher +0x774, AnimationSound +0x4; last frame handled (-2 at start)
         uint32_t animSoundKind;                  // +0x28b8 launcher +0x778, AnimationSound +0x8; sound kind (startAnimationSound)
-        uint8_t pad84[0x4];
+        uint8_t pad83[0x4];
         uint32_t animSoundActive;                // +0x28c0 launcher +0x780, AnimationSound +0x10; 1 while following an animation
-        uint8_t pad85[0x28];
+        uint8_t pad84[0x28];
         uint32_t animSoundAnim0;                 // +0x28ec launcher +0x7ac, AnimationSound +0x3c; animation handle word 0 (copy, +0x3c..+0x47)
-        uint8_t pad86[0x4];
+        uint8_t pad85[0x4];
         uint32_t animSoundAnim2;                 // +0x28f4 launcher +0x7b4, AnimationSound +0x44; animation handle word 2
         uint32_t animSoundFramePtr;              // +0x28f8 launcher +0x7b8, AnimationSound +0x48; pointer to the animation frame float
         uint32_t animSoundVehicle;               // +0x28fc launcher +0x7bc, AnimationSound +0x4c; Vehicle* (initAnimationSound)
         uint32_t animSoundArticTable;            // +0x2900 launcher +0x7c0, AnimationSound +0x50; car kind articulation table (gChargerWeapArtic...)
-        uint8_t pad87[0x54];
+        uint8_t pad86[0x54];
         uint32_t lastExplosionField;             // +0x2958 launcher +0x818; timerGetFieldCount at init; playWeaponExplosion last field
         uint32_t lastExplosionWeapon;            // +0x295c launcher +0x81c; selected weapon at init; playWeaponExplosion last weapon
-        uint8_t pad88[0x14];
+        uint8_t pad87[0x14];
         uint32_t weaponAnim1Word2;               // +0x2974 launcher +0x834; word 2 of weapon animation slot 1 (12-byte _animHandle slots from +0x2960)
-        uint8_t pad89[0x8];
+        uint8_t pad88[0x8];
         uint32_t weaponAnim2Word2;               // +0x2980 launcher +0x840; word 2 of weapon animation slot 2 (12-byte _animHandle slots from +0x2960)
-        uint8_t pad90[0x8];
+        uint8_t pad89[0x8];
         uint32_t weaponAnim3Word2;               // +0x298c launcher +0x84c; word 2 of weapon animation slot 3 (12-byte _animHandle slots from +0x2960)
-        uint8_t pad91[0x8];
+        uint8_t pad90[0x8];
         uint32_t weaponAnim4Word2;               // +0x2998 launcher +0x858; word 2 of weapon animation slot 4 (12-byte _animHandle slots from +0x2960)
-        uint8_t pad92[0x8];
+        uint8_t pad91[0x8];
         uint32_t weaponAnim5Word2;               // +0x29a4 launcher +0x864; word 2 of weapon animation slot 5 (12-byte _animHandle slots from +0x2960)
-        uint8_t pad93[0x14];
+        uint8_t pad92[0x14];
         uint32_t weaponAnim7Word2;               // +0x29bc launcher +0x87c; word 2 of weapon animation slot 7 (12-byte _animHandle slots from +0x2960)
-        uint8_t pad94[0x20];
+        uint8_t pad93[0x20];
         uint32_t weaponAnim10Word2;              // +0x29e0 launcher +0x8a0; word 2 of weapon animation slot 10 (12-byte _animHandle slots from +0x2960)
-        uint8_t pad95[0x12c];
+        uint8_t pad94[0x12c];
         uint32_t cloakFx;                        // +0x2b10 particle fx of the cloak/2nd shadow, -1 none (vehicleCleanUp, UpdateLauncher)
         uint32_t fireFx;                         // +0x2b14 the burning effect (particleCreateFx 0x3c, SetCarOnFire), -1 none; killed when the fire ends (vehicleUpdateFires, vehicleResetStrength)
-        uint8_t pad96[0x4];
+        uint8_t pad95[0x4];
         uint32_t shieldSound;                    // +0x2b1c ShieldSound object (one loop handle), initShieldSound/terminateShieldSound
         uint32_t rainSheltered;                  // +0x2b20 VehicleSound +0x0; 1 under a rain shelter (gameCheckTriggerTree, RainSound); first word of VehicleSound
         uint32_t soundHornStamp;                 // +0x2b24 VehicleSound +0x4; field count of last horn (playBlowHornSound)
@@ -866,7 +868,7 @@ namespace tmb::decomp::records
         uint32_t soundEngineCheckCountdown;      // +0x2b40 VehicleSound +0x20; countdown to check the engine loop (60 / 20)
         uint32_t soundInitZero24;                // +0x2b44 VehicleSound +0x24; cleared by initVehicleSound; no reader seen
         uint32_t soundOutOfTurboState;           // +0x2b48 VehicleSound +0x28; last updateOutOfTurboSound state
-        uint8_t pad97[0x4];
+        uint8_t pad96[0x4];
         uint32_t soundMinionLevelLoop;           // +0x2b50 VehicleSound +0x30; gLevelBank sound 1 loop (minion, level 0xe)
         uint32_t soundContactLoop;               // +0x2b54 VehicleSound +0x34; contact loop handle (minion/roof)
         uint32_t soundRoofLoop;                  // +0x2b58 VehicleSound +0x38; roof surface loop handle (gRoofBossBank 5)
@@ -881,7 +883,7 @@ namespace tmb::decomp::records
         uint32_t soundRollOverHandle;            // +0x2b84 VehicleSound +0x64; rolling-over sound handle
         uint32_t soundSurfaceLoop4;              // +0x2b88 VehicleSound +0x68; loop (sound 4) on suspension settings 8/4, pitched by speed
         uint32_t soundSurfaceLoop9;              // +0x2b8c VehicleSound +0x6c; loop (sound 9) on suspension settings 1/3/0x13..0x15
-        uint8_t pad98[0x4];
+        uint8_t pad97[0x4];
         uint32_t soundCloakLoop;                 // +0x2b94 VehicleSound +0x74; cloak loop handle
         uint32_t soundAxleSmashLoop;             // +0x2b98 VehicleSound +0x78; axle smash loop handle
         uint32_t soundFenceLoop;                 // +0x2b9c VehicleSound +0x7c; prison fence loop handle
@@ -909,23 +911,23 @@ namespace tmb::decomp::records
         uint32_t soundSemiHitStamp;              // +0x2bf4 VehicleSound +0xd4; semi special collision sound stamp (60 fields)
         uint32_t soundIdleAnimArmed;             // +0x2bf8 VehicleSound +0xd8; kind 0xe0 idle animation sound armed
         uint32_t soundInitZeroDc;                // +0x2bfc VehicleSound +0xdc; cleared by initVehicleSound; no reader seen
-        uint8_t pad99[0x4];
+        uint8_t pad98[0x4];
         uint32_t soundAxleSmashStamp;            // +0x2c04 VehicleSound +0xe4; last axle smash field
         uint32_t soundFenceStamp;                // +0x2c08 VehicleSound +0xe8; last fence touch field
         uint32_t soundCloakStamp;                // +0x2c0c VehicleSound +0xec; cloak start field
         uint32_t soundCloaking;                  // +0x2c10 VehicleSound +0xf0; 1 cloaking, 0 uncloaking
         uint32_t soundFudgeEasing;               // +0x2c14 VehicleSound +0xf4; rpm fudge easing out (calculateSpeedAdjustment)
-        uint8_t pad100[0x4];
+        uint8_t pad99[0x4];
         uint32_t soundRpm;                       // +0x2c1c VehicleSound +0xfc; last engine rpm (float)
         uint32_t soundTopSpeed;                  // +0x2c20 VehicleSound +0x100; top speed (float, car +0x310)
         uint32_t soundAirFudge;                  // +0x2c24 VehicleSound +0x104; rpm fudge added in the air
         uint32_t soundRpmFudge;                  // +0x2c28 VehicleSound +0x108; engine rpm fudge
         uint32_t soundBoost;                     // +0x2c2c VehicleSound +0x10c; engine boost (float)
-        uint8_t pad101[0x4];
+        uint8_t pad100[0x4];
         uint32_t soundEaseSpeed;                 // +0x2c34 VehicleSound +0x114; speed kept for the fudge ease-out
         uint32_t soundEaseFudge;                 // +0x2c38 VehicleSound +0x118; fudge kept for the ease-out
         uint32_t soundRevPlayed;                 // +0x2c3c VehicleSound +0x11c; rev trigger state
-        uint8_t pad102[0xc];
+        uint8_t pad101[0xc];
         uint32_t soundVehicle;                   // +0x2c4c VehicleSound +0x12c; Vehicle* (initVehicleSound)
         uint32_t turbo0Matrix0;                  // +0x2c50 turbo flame 0 matrix element 0 (row 0 col 0), attachAddTurbo
         uint32_t turbo0Matrix1;                  // +0x2c54 turbo flame 0 matrix element 1 (row 0 col 1), attachAddTurbo
@@ -963,7 +965,7 @@ namespace tmb::decomp::records
         uint8_t turbo1Offset[16];                // +0x2ce0 turbo flame 1 offset vector
         uint32_t turbo0Fx;                       // +0x2cf0 turbo flame 0 particle fx, -1 none (vehicleUpdateTurbos)
         uint32_t turbo1Fx;                       // +0x2cf4 turbo flame 1 particle fx, -1 none
-        uint8_t pad103[0x8];
+        uint8_t pad102[0x8];
     };
 #pragma pack(pop)
     static_assert(sizeof(Vehicle) == 0x2d00);
@@ -1495,6 +1497,7 @@ namespace tmb::decomp::records
     static_assert(offsetof(Vehicle, skillTargetInReticle) == 0x235c);
     static_assert(offsetof(Vehicle, skillInsideTime) == 0x2360);
     static_assert(offsetof(Vehicle, skillInsideTimeMax) == 0x2364);
+    static_assert(offsetof(Vehicle, skillSatTargetZ) == 0x2378);
     static_assert(offsetof(Vehicle, satellitesOut) == 0x2380);
     static_assert(offsetof(Vehicle, satelliteIndex) == 0x2384);
     static_assert(offsetof(Vehicle, weaponReticle) == 0x2394);
@@ -1519,6 +1522,7 @@ namespace tmb::decomp::records
     static_assert(offsetof(Vehicle, specialAimCs) == 0x2438);
     static_assert(offsetof(Vehicle, sweetToothArmed) == 0x243c);
     static_assert(offsetof(Vehicle, sweetToothFolding) == 0x2440);
+    static_assert(offsetof(Vehicle, kind32Node) == 0x2444);
     static_assert(offsetof(Vehicle, specialPartDelay) == 0x2448);
     static_assert(offsetof(Vehicle, axleStance) == 0x2470);
     static_assert(offsetof(Vehicle, axleSmashArmed) == 0x2478);
@@ -1536,6 +1540,7 @@ namespace tmb::decomp::records
     static_assert(offsetof(Vehicle, targeted) == 0x24bc);
     static_assert(offsetof(Vehicle, taxiForceFire) == 0x24c0);
     static_assert(offsetof(Vehicle, hearseGunPopup) == 0x24c4);
+    static_assert(offsetof(Vehicle, kind28Node) == 0x24c8);
     static_assert(offsetof(Vehicle, shadowOut) == 0x24cc);
     static_assert(offsetof(Vehicle, shadowWeapon) == 0x24d0);
     static_assert(offsetof(Vehicle, salvoStamp) == 0x2504);

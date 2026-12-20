@@ -743,3 +743,6 @@ array 2058 uint32_t minionShieldSwitch 4  # Minion (kind 0x1e0): its four shield
 2470 uint32_t axleStance Axel (kind 0x160): its stance, 2 = wheels out (collisAxleSmash runs over smaller cars; collisSetupHitPoints; width +0x3b8 9.13 when over 0, else 14.13; suspCheckTireRotation, sounds)
 2478 uint32_t axleSmashArmed Axel (kind 0x160): set by its combo (vehicleCheckForCombos); the next axle smash dispatches a hit (DispatchHit 0x23 / 0x11) and clears it (collisAxleSmash)
 2b14 uint32_t fireFx the burning effect (particleCreateFx 0x3c, SetCarOnFire), -1 none; killed when the fire ends (vehicleUpdateFires, vehicleResetStrength)
+2444 uint32_t kind32Node attachAdd kind 32 node (_hierhead *) on car kind 0x20 (+0x20a8)
+24c8 uint32_t kind28Node attachAdd kind 28 node (_hierhead *) on car kind 0x120 (+0x20a8)
+2378 uint32_t skillSatTargetZ (float) launcher +0x238: the height (z) of the launcher's target point at +0x2370 (the skill satellite aims there when more than 30 above it; SatelliteHD drops the satellite to it)

@@ -444,7 +444,7 @@ sprayMaterial:
     if (!bozo::fcond(ctx))
         goto checkEffect;
     call.leave(v1, as<Vehicle>(call.reg(s0) - 0x1c70)->tires[2].sprayFx);
-    call.write<uint32_t>(call.reg(s4), call.reg(v0));
+    as<Vehicle>(call.reg(s4) - 0x1d18)->tires[2].sprayFx = call.reg(v0);
     if (call.reg64(v1) != call.reg64(s7))
         goto sizeParticle;
     call.leave(s2, call.read<uint32_t>(call.sp() + 0x34));
@@ -531,7 +531,7 @@ checkEffectLoaded:
         goto nextSprayTire;
     }
 sizeParticle:
-    call.leave(v0, call.read<uint32_t>(call.reg(s4)));
+    call.leave(v0, as<Vehicle>(call.reg(s4) - 0x1d18)->tires[2].sprayFx);
     if (call.reg64(v0) == 0)
     {
         call.leave(s3, call.reg(s3) + 1);
@@ -874,7 +874,7 @@ trySplash4:
     call.leave(t1, 0);
     if (call.callGuest(8, kParticleCreateFx, kSplash4)) return;
 splash4:
-    call.write<uint32_t>(call.reg(s0) + 0xbc, 0);
+    as<Vehicle>(call.reg(s0) - 0x1a90)->tires[0].wasInAir = 0;
 splashDone:
     call.leave(v0, 1);
 checkTire1:

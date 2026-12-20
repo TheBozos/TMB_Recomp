@@ -16,11 +16,24 @@ namespace tmb::decomp::records
         uint8_t e;                               // +0x0 extra bits / operation (inflate.c)
         uint8_t b;                               // +0x1 number of bits in this code or subcode (inflate.c huft.b; inflate_codes / inflate_fixed read it)
         uint8_t pad0[0x2];
-        uint32_t v;                              // +0x4 v.n / v.t: base value or next table (link of malloc'd blocks)
+        union
+        {
+            uint32_t v;                          // +0x4 v.n / v.t: base value or next table (link of malloc'd blocks)
+            struct
+            {
+                uint16_t valueN;                 // +0x4 v.n read as a halfword: the literal / length / distance base (zipInflateCodes, zipInflateBlockDynamic)
+            };
+            struct
+            {
+                uint8_t literal;                 // +0x4 v.n's low byte, the literal written to the window (zipInflateCodes, e == 16)
+            };
+        };
     };
 #pragma pack(pop)
     static_assert(sizeof(huft) == 0x8);
     static_assert(offsetof(huft, e) == 0x0);
     static_assert(offsetof(huft, b) == 0x1);
+    static_assert(offsetof(huft, literal) == 0x4);
     static_assert(offsetof(huft, v) == 0x4);
+    static_assert(offsetof(huft, valueN) == 0x4);
 }

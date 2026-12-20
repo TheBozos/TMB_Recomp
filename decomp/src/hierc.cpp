@@ -30,6 +30,9 @@ using tmb::decomp::records::hierswitch;
 #include <bit>
 using tmb::decomp::sdata;
 #include "tmb/decomp/routine.h"
+#include "records/hierobject.h"
+#include "records/LensFlare.h"
+#include "records/HierScratchpad.h"
 #include "records/hiertranslate.h"
 #include "records/hierrotate.h"
 #include "records/HierStack.h"
@@ -39,6 +42,9 @@ using tmb::decomp::sdata;
 
 namespace sym = tmb::decomp::symbols;
 using tmb::decomp::Call;
+using tmb::decomp::records::hierobject;
+using tmb::decomp::records::LensFlare;
+using tmb::decomp::records::HierScratchpad;
 using tmb::decomp::records::hiertranslate;
 using tmb::decomp::records::hierrotate;
 using tmb::decomp::records::HierStack;
@@ -900,7 +906,8 @@ TMB_ROUTINE(0x1d4960, "hierLod__FP8_hierlodfPP9_hierheadP10_hierstackP14_hiersta
 level:
     {
         call.leave(v0, call.reg(v1) + call.reg(a0));
-        f[2] = call.read<uint32_t>(call.reg(v0));
+        // type: v0 hierlod 0x24
+        f[2] = std::bit_cast<uint32_t>(as<hierlod>(call.reg(v0) - 0x24)->levelRangeSq);
         bozo::fcompare(ctx, bozo::ps2f::lt(f[3], f[2]));
         const bool within = bozo::fcond(ctx);
         call.leave(t0, call.reg(a3) + 0x28);
@@ -909,15 +916,18 @@ level:
     }
     {
         const uint32_t stack = call.reg(t2);
-        call.leave(a1, call.read<uint32_t>(call.reg(a3) + 8));
+        // type: a3 hierlod
+        call.leave(a1, as<hierlod>(call.reg(a3))->boundsWord);
         call.leave(v0, call.reg(t0) + call.reg(a0));
-        call.leave(v1, call.read<uint32_t>(call.reg(v0)));
+        // type: v0 hierlod 0x28
+        call.leave(v1, as<hierlod>(call.reg(v0) - 0x28)->levelHead);
         call.write<uint32_t>(call.reg(t3), call.reg(v1));
         if (call.reg64(a1) != 0)
             call.write<uint32_t>(stack + 0x18, call.reg(a1));
         call.leave(v0, call.reg(a3) + call.reg(a0));
         f[0] = 0;
-        f[1] = call.read<uint32_t>(call.reg(v0) + 0x20);
+        // type: v0 hierlod
+        f[1] = std::bit_cast<uint32_t>(as<hierlod>(call.reg(v0))->range0Near);
         bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
         const bool positive = bozo::fcond(ctx);
         call.leave(v0, 1);
@@ -951,7 +961,8 @@ level:
             f[0] = bozo::fsub(ctx, f[12], f[1]);
             call.leave(v0, call.reg(t0) + call.reg(v0));
             call.leave(a0, call.reg(a0) + call.reg(a3));
-            call.leave(v1, call.read<uint32_t>(call.reg(v0)));
+            // type: v0 hierlod 0x28
+            call.leave(v1, as<hierlod>(call.reg(v0) - 0x28)->levelHead);
             call.leave(a0, call.reg(a0) + 0x28);
             f[0] = bozo::fadd(ctx, f[0], f[0]);
             call.leave(t1, call.read<uint32_t>(stack + 0x20));
@@ -1227,8 +1238,9 @@ TMB_ROUTINE(0x1d4210, "hierLightNode", calls, none)
         {
             call.leave(at, kOne);
             f[0] = kOne;
-            call.write<uint32_t>(call.reg(a0) + 0x1c, 0);
-            call.write<uint32_t>(call.reg(a0) + 0x18, f[0]);
+            // type: a0 LensFlare
+            as<LensFlare>(call.reg(a0))->extraB = 0;
+            as<LensFlare>(call.reg(a0))->extraA = f[0];
             break;
         }
         call.move(a0, s3);
@@ -1247,9 +1259,10 @@ TMB_ROUTINE(0x1d4210, "hierLightNode", calls, none)
     case kDotted:
         f[0] ^= 0x80000000u;
         call.leave(a0, sdata->lensFlareListPtr);
-        call.write<uint32_t>(call.reg(a0) + 0x18, f[0]);
+        // type: a0 LensFlare
+        as<LensFlare>(call.reg(a0))->extraA = f[0];
         f[0] = std::bit_cast<uint32_t>(as<HierLight>(call.reg(s1))->facingBias);
-        call.write<uint32_t>(call.reg(a0) + 0x1c, f[0]);
+        as<LensFlare>(call.reg(a0))->extraB = f[0];
         break;
     default:
         return;
@@ -2135,13 +2148,17 @@ TMB_ROUTINE(0x1d29b0, "hier2p__Fi", calls, none)
     sdata->gCameraVehicle = call.reg(v1);
     sdata->lastGsCtx = 0;
     call.leave(at, 0x70000000); // the scratchpad
-    call.write<uint32_t>(call.reg(at) + 0x2b8, 0);
+    // type: at HierScratchpad
+    as<HierScratchpad>(call.reg(at))->vu1Size = 0;
     call.leave(at, 0x70000000); // the scratchpad
-    call.write<uint32_t>(call.reg(at) + 0x2b4, 0);
+    // type: at HierScratchpad
+    as<HierScratchpad>(call.reg(at))->objsDrawn = 0;
     call.leave(at, 0x70000000); // the scratchpad
+    // type: at HierScratchpad
     call.write<uint32_t>(call.reg(at) + 0x6c, 0);
     call.leave(at, 0x70000000); // the scratchpad
-    call.write<uint32_t>(call.reg(at) + 0x68, 0);
+    // type: at HierScratchpad
+    as<HierScratchpad>(call.reg(at))->alpCount = 0;
     if (call.callGuest(8, kViewIsRearView, kAfterViewIsRearView1)) return;
 afterViewIsRearView1:
     if (call.reg64(v0) == 0)
@@ -2209,7 +2226,8 @@ afterTexmCacheForAsm:
     call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(view), call.reg(a0)));
     call.leave(v1, call.reg(v1) + 0x1220); // worldCtx
     call.leave(v0, 0x70000000);
-    call.leave(v0, call.read<uint32_t>(call.reg(v0) + 0x308));
+    // type: v0 HierScratchpad
+    call.leave(v0, as<HierScratchpad>(call.reg(v0))->objPkt[0].cursor);
     sdata->hier2ndDmaPtr = call.reg(v0);
     call.leave(a0, call.reg(a0) + call.reg(v1));
     sdata->world = call.reg(a0);
@@ -2227,17 +2245,21 @@ afterHierCacheForAsm:
     if (call.callGuest(8, kCtxGetDefaultGSCtx, kAfterCtxGetDefaultGSCtx)) return;
 afterCtxGetDefaultGSCtx:
     call.leave(at, 0x70000000); // the scratchpad
-    call.write<uint32_t>(call.reg(at) + 0xe0, call.reg(v0));
+    // type: at HierScratchpad
+    as<HierScratchpad>(call.reg(at))->defaultGsCtx = call.reg(v0);
     if (call.callGuest(8, kPlightIsActive, kAfterPlightIsActive2)) return;
 afterPlightIsActive2:
     call.leave(v1, 1);
     call.leave(at, 0x70000000); // the scratchpad
-    call.write<uint32_t>(call.reg(at) + 0x9c, call.reg(v0));
+    // type: at HierScratchpad
+    as<HierScratchpad>(call.reg(at))->vu0BlockOn = call.reg(v0);
     sdata->firstDmaObj = call.reg(v1);
     call.leave(at, 0x70000000); // the scratchpad
-    call.write<uint32_t>(call.reg(at) + 0x70, call.reg(v1));
+    // type: at HierScratchpad
+    as<HierScratchpad>(call.reg(at))->clear70 = call.reg(v1);
     call.leave(at, 0x70000000); // the scratchpad
-    call.write<uint32_t>(call.reg(at) + 0x38, 0);
+    // type: at HierScratchpad
+    as<HierScratchpad>(call.reg(at))->extraBlock = 0;
     /* no caches, no pipeline to drain */
     /* no caches, no pipeline to drain */
     call.leave(a0, sdata->world);
@@ -2254,7 +2276,8 @@ afterPlightIsActive2:
         goto tree2;
     }
     call.leave(at, 0x70000000); // the scratchpad
-    call.write<uint32_t>(call.reg(at) + 0x38, call.reg(v1));
+    // type: at HierScratchpad
+    as<HierScratchpad>(call.reg(at))->extraBlock = call.reg(v1);
     call.leave(a0, as<GameData>(call.reg(a0) - 0x26c610)->worldCtx[61]);
     if (call.callGuest(8, kHierCsUpdateAsm, kAfterTree1Update)) return;
 afterTree1Update:
@@ -2278,7 +2301,8 @@ tree2:
         goto tree3;
     }
     call.leave(at, 0x70000000); // the scratchpad
-    call.write<uint32_t>(call.reg(at) + 0x38, call.reg(v1));
+    // type: at HierScratchpad
+    as<HierScratchpad>(call.reg(at))->extraBlock = call.reg(v1);
     call.leave(a0, call.read<uint32_t>(call.reg(a0) + 8));
     if (call.callGuest(8, kHierCsUpdateAsm, kAfterTree2Update)) return;
 afterTree2Update:
@@ -2302,7 +2326,8 @@ tree3:
         goto root;
     }
     call.leave(at, 0x70000000); // the scratchpad
-    call.write<uint32_t>(call.reg(at) + 0x38, call.reg(v1));
+    // type: at HierScratchpad
+    as<HierScratchpad>(call.reg(at))->extraBlock = call.reg(v1);
     call.leave(a0, call.read<uint32_t>(call.reg(a0) + 0xc));
     if (call.callGuest(8, kHierCsUpdateAsm, kAfterTree3Update)) return;
 afterTree3Update:
@@ -2317,7 +2342,8 @@ root:
     if (call.reg64(v0) == 0)
         goto csObjects;
     call.leave(at, 0x70000000); // the scratchpad
-    call.write<uint32_t>(call.reg(at) + 0x38, 0);
+    // type: at HierScratchpad
+    as<HierScratchpad>(call.reg(at))->extraBlock = 0;
     if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1d2c30))
     {
         ctx->pc = 0x1d2c30;
@@ -2340,13 +2366,15 @@ afterHierCsGetList:
 nextCsObject:
     if (call.reg64(v0) == 0)
     {
-        call.leave(s0, call.read<uint32_t>(call.reg(s0) + 0x90));
+        // type: s0 HierCsPool
+        call.leave(s0, as<HierCsPool>(call.reg(s0))->next);
         goto objectLinked;
     }
-    call.leave(v0, call.read<uint32_t>(call.reg(s0)));
+    // type: s0 HierCsPool
+    call.leave(v0, as<HierCsPool>(call.reg(s0))->epNode);
     if (call.reg64(v0) == 0)
     {
-        call.leave(s0, call.read<uint32_t>(call.reg(s0) + 0x90));
+        call.leave(s0, as<HierCsPool>(call.reg(s0))->next);
         goto objectLinked;
     }
     call.move(a0, s0);
@@ -2356,46 +2384,56 @@ afterObjectUpdate:
     call.leave64(v1, static_cast<uint64_t>(static_cast<int8_t>(call.read<uint8_t>(call.reg(v0) + 0x9c))));
     if (call.reg64(v1) != call.reg64(view))
     {
-        f[0] = call.read<uint32_t>(call.reg(s0) + 0x94);
+        // type: s0 HierCsPool
+        f[0] = as<HierCsPool>(call.reg(s0))->otherViewScale;
         goto objectLod;
     }
     call.leave(at, 0x70000000); // the scratchpad
-    call.write<uint32_t>(call.reg(at) + 0x64, f[20]);
+    // type: at HierScratchpad
+    as<HierScratchpad>(call.reg(at))->klod = f[20];
     goto traverseObject;
 objectLod:
     call.leave(at, 0x70000000); // the scratchpad
-    call.write<uint32_t>(call.reg(at) + 0x64, f[0]);
+    // type: at HierScratchpad
+    as<HierScratchpad>(call.reg(at))->klod = f[0];
 traverseObject:
     call.leave(at, 0x70000000); // the scratchpad
-    call.write<uint32_t>(call.reg(at) + 0x38, call.reg(s0));
+    // type: at HierScratchpad
+    as<HierScratchpad>(call.reg(at))->extraBlock = call.reg(s0);
     call.move(a0, s0);
     call.move(a1, view);
-    call.leave(v0, call.read<uint8_t>((call.reg(s0) + 0xe)));
+    call.leave(v0, as<HierCsPool>(call.reg(s0))->viewBits);
     call.leave64(v0, call.reg64(v0) & call.reg64(s2));
-    call.write<uint8_t>(call.reg(s0) + 0xe, call.reg(v0));
+    // type: s0 HierCsPool
+    as<HierCsPool>(call.reg(s0))->viewBits = call.reg(v0);
     if (call.callGuest(8, kHierTraverseAsm, kAfterObject)) return;
 afterObject:
-    call.leave(s0, call.read<uint32_t>(call.reg(s0) + 0x90));
+    // type: s0 HierCsPool
+    call.leave(s0, as<HierCsPool>(call.reg(s0))->next);
 objectLinked:
     if (call.reg64(s0) != 0)
     {
-        call.leave(v0, call.read<uint8_t>((call.reg(s0) + 0xc)));
+        // type: s0 HierCsPool
+        call.leave(v0, as<HierCsPool>(call.reg(s0))->drawMe);
         if (call.checkpoint(32, kNextCsObject)) return;
         goto nextCsObject;
     }
 alphaList:
     call.leave(v0, 0x70000000);
+    // type: v0 HierScratchpad
     call.leave(v0, call.read<uint32_t>(call.reg(v0) + 0x6c));
     if (call.reg64(v0) != 0)
         goto alphaCount;
     call.leave(a3, 0x70000000);
-    call.leave(a3, call.read<uint32_t>(call.reg(a3) + 0x68));
+    // type: a3 HierScratchpad
+    call.leave(a3, as<HierScratchpad>(call.reg(a3))->alpCount);
     if (call.reg64(a3) == 0)
         goto fogBack;
     goto alphaEntries;
 alphaCount:
     call.leave(a3, 0x70000000);
-    call.leave(a3, call.read<uint32_t>(call.reg(a3) + 0x68));
+    // type: a3 HierScratchpad
+    call.leave(a3, as<HierScratchpad>(call.reg(a3))->alpCount);
 alphaEntries:
     if (call.reg64(a3) == 0)
         goto fogBack;
@@ -2410,7 +2448,8 @@ nextAlphaEntry:
     call.move(s3, a2);
     call.leave(v0, call.reg(a2) + call.reg(v0));
     call.leave(v1, as<HierAlpList>(call.reg(v0))->object);
-    call.leave(a0, call.read<uint16_t>((call.reg(v1) + 0x5a)));
+    // type: v1 hierobject
+    call.leave(a0, std::bit_cast<uint16_t>(as<hierobject>(call.reg(v1))->lightCount));
     call.leave(s0, 0);
     if (call.reg64(a0) == 0)
         goto emptyEntry;
@@ -2421,15 +2460,17 @@ nextTexture:
     call.leave(v0, call.reg(t0) + call.reg(a2));
     call.leave(a3, call.reg(a2) + call.reg(t0));
     call.leave(v1, as<HierAlpList>(call.reg(v0))->packetSlots);
-    call.leave(a0, call.read<uint16_t>((call.reg(a3) + 0xc)));
+    // type: a3 HierAlpList
+    call.leave(a0, as<HierAlpList>(call.reg(a3))->textureOverrideId);
     call.leave(v1, call.reg(v1) + call.reg(a1));
     call.write<uint32_t>(call.sp() + 8, call.reg(v1));
     if (call.reg64(a0) == 0)
         goto objectTexture;
     call.leave(a1, 0x30);
-    call.leave(v1, call.read<uint32_t>(call.reg(v0) + 4));
+    // type: v0 HierAlpList
+    call.leave(v1, as<HierAlpList>(call.reg(v0))->textureRecords);
     call.leave64(a1, bozo::mult(ctx->hi, ctx->lo, call.reg(s0), call.reg(a1)));
-    call.leave(a0, call.read<uint16_t>((call.reg(a3) + 0xc)));
+    call.leave(a0, as<HierAlpList>(call.reg(a3))->textureOverrideId);
     call.move(a2, sp);
     call.leave(a1, call.reg(v1) + call.reg(a1));
     if (call.callGuest(8, kTexmGetTextureAddrs, kAfterOverrideTexture)) return;
@@ -2445,7 +2486,8 @@ objectTexture:
     call.leave(t0, as<HierAlpList>(call.reg(v0))->textureRecords);
     call.leave(a3, call.reg(a3) + call.reg(v1));
     call.move(a2, sp);
-    call.leave(a0, call.read<uint16_t>((call.reg(a3) + 0x50)));
+    // type: a3 hierobject
+    call.leave(a0, std::bit_cast<uint16_t>(as<hierobject>(call.reg(a3))->textureIds));
     call.leave(a1, call.reg(t0) + call.reg(a1));
     if (call.callGuest(8, kTexmGetTextureAddrs, kAfterObjectTexture)) return;
 afterObjectTexture:
@@ -2456,7 +2498,8 @@ textureDone:
     call.leave(s0, call.reg(s0) + 1);
     call.leave(v0, call.reg(a2) + call.reg(v0));
     call.leave(a0, as<HierAlpList>(call.reg(v0))->object);
-    call.leave(v1, call.read<uint16_t>((call.reg(a0) + 0x5a)));
+    // type: a0 hierobject
+    call.leave(v1, std::bit_cast<uint16_t>(as<hierobject>(call.reg(a0))->lightCount));
     call.leave(v1, static_cast<int64_t>(call.reg64(s0)) < static_cast<int64_t>(call.reg64(v1)));
     call.leave(t0, call.reg(t0) + 0xa78);
     if (call.reg64(v1) != 0)
@@ -2465,7 +2508,8 @@ textureDone:
         goto nextTexture;
     }
     call.leave(a3, 0x70000000);
-    call.leave(a3, call.read<uint32_t>(call.reg(a3) + 0x68));
+    // type: a3 HierScratchpad
+    call.leave(a3, as<HierScratchpad>(call.reg(a3))->alpCount);
     call.move(a1, s2);
     goto entryDone;
 emptyEntry:
@@ -3002,8 +3046,9 @@ TMB_ROUTINE(0x1d34a8, "hierTraverse__FPP9_hierheadi", calls, none)
     call.leave(v0, call.reg(v0) - 0xa00); // hierStack
     call.move(flags, a1);
     call.move(s0, a0);
-    call.write<uint32_t>(call.reg(v1) + 0x30, call.reg(v0));
-    call.write<uint32_t>(call.reg(v1) + 0x34, 0);
+    // type: v1 HierScratchpad
+    as<HierScratchpad>(call.reg(v1))->stackTop = call.reg(v0);
+    as<HierScratchpad>(call.reg(v1))->stackDepth = 0;
     if (call.callGuest(8, kHierInitCntsAsm, kCountsReady)) return;
 countsReady:
     call.leave(tablePage, 0x4f0000);
@@ -3125,12 +3170,14 @@ translateDone:
     call.leave(a0, 0x70000000);
     goto pop;
 scale:
-    call.leave(v0, call.read<uint16_t>((call.reg(s0) + 8)));
+    // type: s0 hierscale
+    call.leave(v0, std::bit_cast<uint16_t>(as<hierscale>(call.reg(s0))->childCount));
     call.leave(a0, 0x70000000);
     if (call.reg64(v0) == 0)
         goto pop;
     call.leave(a1, 0x70000000);
-    call.leave(a1, call.read<uint16_t>((call.reg(a1) + 0x10)));
+    // type: a1 HierScratchpad
+    call.leave(a1, as<HierScratchpad>(call.reg(a1))->matDepth);
     call.move(a0, s1);
     if (call.callGuest(8, kHierScaleNode, kScaled)) return;
 scaled:
@@ -3140,26 +3187,32 @@ scaled:
     sdata->eoCnt = call.reg(v0);
     call.leave(v1, call.read<uint16_t>(sym::eoCnt));
     call.leave(at, 0x70000000); // the scratchpad
-    call.write<uint16_t>(call.reg(at) + 0x12, call.reg(v1));
+    // type: at HierScratchpad
+    as<HierScratchpad>(call.reg(at))->eoIndex = call.reg(v1);
     if (call.reg64(a0) == 0)
         goto scaleChildren;
     call.leave(at, 0x70000000); // the scratchpad
-    call.write<uint32_t>(call.reg(at) + 0x18, call.reg(a0));
+    // type: at HierScratchpad
+    as<HierScratchpad>(call.reg(at))->gsContext = call.reg(a0);
 scaleChildren:
     call.leave(v0, 0x70000000);
-    call.leave(v0, call.read<uint16_t>((call.reg(v0) + 0x10)));
+    // type: v0 HierScratchpad
+    call.leave(v0, as<HierScratchpad>(call.reg(v0))->matDepth);
     call.leave(v1, as<animtransform>(call.reg(s1))->boundsHalf);
     call.leave(a0, as<animtransform>(call.reg(s1))->word2c);
     call.leave(v0, call.reg(v0) + 1);
     call.leave(at, 0x70000000); // the scratchpad
-    call.write<uint16_t>(call.reg(at) + 0x10, call.reg(v0));
+    // type: at HierScratchpad
+    as<HierScratchpad>(call.reg(at))->matDepth = call.reg(v0);
     call.leave(a2, call.reg(v1) - 0x1);
     call.write<uint32_t>(call.sp() + 0x10, call.reg(a0));
     if (static_cast<int64_t>(call.reg64(a2)) <= 0) { if (call.checkpoint(32, kNextNode)) { return; } goto nextNode; }
     call.leave(a1, 0x70000000);
-    call.leave(a1, call.read<uint16_t>((call.reg(a1) + 0x10)));
+    // type: a1 HierScratchpad
+    call.leave(a1, as<HierScratchpad>(call.reg(a1))->matDepth);
     call.leave(a3, 0x70000000);
-    call.leave(a3, call.read<uint16_t>((call.reg(a3) + 0x12)));
+    // type: a3 HierScratchpad
+    call.leave(a3, as<HierScratchpad>(call.reg(a3))->eoIndex);
     call.leave(a0, call.reg(s1) + 0x30);
     goto pushChildren;
 rotate:
@@ -3174,7 +3227,8 @@ rotateDone:
     goto pop;
 light:
     call.leave(a0, 0x70000000);
-    call.leave(a0, call.read<uint16_t>((call.reg(a0) + 0x10)));
+    // type: a0 HierScratchpad
+    call.leave(a0, as<HierScratchpad>(call.reg(a0))->matDepth);
     if (call.callGuest(8, kHierGetMatStackAsm, kLightMatrix))
         return;
 lightMatrix:
@@ -3187,7 +3241,8 @@ lightDone:
     goto pop;
 animTrans:
     call.leave(a1, 0x70000000);
-    call.leave(a1, call.read<uint32_t>(call.reg(a1) + 0x20));
+    // type: a1 HierScratchpad
+    call.leave(a1, as<HierScratchpad>(call.reg(a1))->animState);
     call.move(a0, s0);
     call.move(a2, animResult);
     if (call.callGuest(8, kHierAnimTransNode, kAnimTransDone)) return;
@@ -3200,18 +3255,21 @@ animTransDone:
         goto pop;
     }
     call.leave(a1, 0x70000000);
-    call.leave(a1, call.read<uint16_t>((call.reg(a1) + 0x10)));
+    // type: a1 HierScratchpad
+    call.leave(a1, as<HierScratchpad>(call.reg(a1))->matDepth);
     if (call.callGuest(8, kVu0HierRotateAsm, kAnimRotated))
         return;
 animRotated:
     call.leave(v1, sdata->eoCnt);
     call.leave(a0, 0x70000000);
-    call.leave(a0, call.read<uint32_t>(call.reg(a0) + 0x20));
+    // type: a0 HierScratchpad
+    call.leave(a0, as<HierScratchpad>(call.reg(a0))->animState);
     call.leave(v1, call.reg(v1) + 1);
     sdata->eoCnt = call.reg(v1);
     call.leave(v0, call.read<uint16_t>(sym::eoCnt));
     call.leave(at, 0x70000000); // the scratchpad
-    call.write<uint16_t>(call.reg(at) + 0x12, call.reg(v0));
+    // type: at HierScratchpad
+    as<HierScratchpad>(call.reg(at))->eoIndex = call.reg(v0);
     call.move(a1, s1);
     if (call.callGuest(8, kAnimationClearDirty, kAnimClean)) return;
 animClean:
@@ -3219,34 +3277,42 @@ animClean:
     if (call.reg64(v0) == 0)
         goto animChildren;
     call.leave(at, 0x70000000); // the scratchpad
-    call.write<uint32_t>(call.reg(at) + 0x18, call.reg(v0));
+    // type: at HierScratchpad
+    as<HierScratchpad>(call.reg(at))->gsContext = call.reg(v0);
 animChildren:
     call.leave(v0, 0x70000000);
-    call.leave(v0, call.read<uint16_t>((call.reg(v0) + 0x10)));
+    // type: v0 HierScratchpad
+    call.leave(v0, as<HierScratchpad>(call.reg(v0))->matDepth);
     call.leave(v1, as<animtransform>(call.reg(s1))->firstChild);
     call.leave(a0, as<animtransform>(call.reg(s1))->childCount);
     call.leave(v0, call.reg(v0) + 1);
     call.write<uint32_t>(call.sp() + 0x10, call.reg(v1));
     call.leave(s0, call.reg(a0) - 0x1);
     call.leave(at, 0x70000000); // the scratchpad
-    call.write<uint16_t>(call.reg(at) + 0x10, call.reg(v0));
+    // type: at HierScratchpad
+    as<HierScratchpad>(call.reg(at))->matDepth = call.reg(v0);
     if (static_cast<int64_t>(call.reg64(s0)) <= 0) { call.leave(s0, call.read<uint32_t>(call.sp() + 0x10)); if (call.checkpoint(32, kNode)) { return; } goto node; }
     if (call.callGuest(8, kVu0WaitForIt, kVu0Idle))
         return;
 vu0Idle:
     call.leave(a1, 0x70000000);
-    call.leave(a1, call.read<uint16_t>((call.reg(a1) + 0x10)));
+    // type: a1 HierScratchpad
+    call.leave(a1, as<HierScratchpad>(call.reg(a1))->matDepth);
     call.leave(a0, call.reg(s1) + 0xd0);
     call.leave(a3, 0x70000000);
-    call.leave(a3, call.read<uint16_t>((call.reg(a3) + 0x12)));
+    // type: a3 HierScratchpad
+    call.leave(a3, as<HierScratchpad>(call.reg(a3))->eoIndex);
     call.move(a2, s0);
 pushChildren:
     call.leave(t0, 0x70000000);
-    call.leave(t0, call.read<uint32_t>(call.reg(t0) + 0x18));
+    // type: t0 HierScratchpad
+    call.leave(t0, as<HierScratchpad>(call.reg(t0))->gsContext);
     call.leave(at, 0x70000000); // the scratchpad
-    f[12] = call.read<uint32_t>(call.reg(at) + 0x1c);
+    // type: at HierScratchpad
+    f[12] = as<HierScratchpad>(call.reg(at))->fade;
     call.leave(t1, 0x70000000);
-    call.leave(t1, call.read<uint32_t>(call.reg(t1) + 0x20));
+    // type: t1 HierScratchpad
+    call.leave(t1, as<HierScratchpad>(call.reg(t1))->animState);
     if (call.callGuest(8, kHierPushAsm, kChildrenPushed))
         return;
 childrenPushed:
@@ -3254,10 +3320,12 @@ childrenPushed:
     if (call.checkpoint(32, kNode)) return;
     goto node;
 switchNode:
-    call.leave(v0, call.read<uint8_t>((call.reg(s0) + 8)));
+    // type: s0 hierswitch
+    call.leave(v0, as<hierswitch>(call.reg(s0))->selected);
     call.leave(v0, call.reg(v0) << 2);
     call.leave(v0, call.reg(s0) + call.reg(v0));
-    call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0xc));
+    // type: v0 hierswitch
+    call.leave(v1, as<hierswitch>(call.reg(v0))->child);
     call.write<uint32_t>(call.sp() + 0x10, call.reg(v1));
     if (call.checkpoint(32, kNextNode)) return;
     goto nextNode;
@@ -3272,7 +3340,8 @@ switchNode20:
     goto nextNode;
 ctrl:
     call.leave(a2, 0x70000000);
-    call.leave(a2, call.read<uint16_t>((call.reg(a2) + 0x10)));
+    // type: a2 HierScratchpad
+    call.leave(a2, as<HierScratchpad>(call.reg(a2))->matDepth);
     call.move(a0, s0);
     call.move(a1, nextNode);
     if (call.callGuest(8, kHierCtrlNode, kCtrlDone)) return;
@@ -3299,7 +3368,8 @@ charInstDone:
     goto pop;
 particle:
     call.leave(a0, 0x70000000);
-    call.leave(a0, call.read<uint16_t>((call.reg(a0) + 0x10)));
+    // type: a0 HierScratchpad
+    call.leave(a0, as<HierScratchpad>(call.reg(a0))->matDepth);
     if (call.callGuest(8, kHierGetMatStackAsm, kParticleMatrix))
         return;
 particleMatrix:
@@ -3478,7 +3548,8 @@ fovTested:
         goto opaque;
 alpha:
     call.leave(v1, 0x70000000);
-    call.leave(v1, call.read<uint32_t>(call.reg(v1) + 0x68));
+    // type: v1 HierScratchpad
+    call.leave(v1, as<HierScratchpad>(call.reg(v1))->alpCount);
     call.leave(v0, 0x4c0000);
     call.leave(v0, call.reg(v0) + 0xa78); // hierAlpList
     call.leave(alphaPacket, 0x70000000);
@@ -3487,7 +3558,8 @@ alpha:
     call.leave(packet, 0x70000000);
     call.leave(v0, call.reg(v0) + call.reg(v1));
     call.leave64(packet, call.reg64(packet) | 0x290ull);
-    call.write<uint32_t>(call.reg(v0) + 8, call.reg(alphaPacket));
+    // type: v0 HierAlpList
+    as<HierAlpList>(call.reg(v0))->packetSlots = call.reg(alphaPacket);
     call.leave64(v1, call.read<uint64_t>(call.reg(obj) + 8));
     goto visibility;
 opaqueNoAlpha:
@@ -3516,10 +3588,11 @@ haveNearRange:
     call.leave(v0, 1);
     if (call.reg64(a0) == 0)
         goto visible;
-    call.leave(v1, call.read<uint8_t>((call.reg(a0) + 0xe)));
+    call.leave(v1, as<HierCsPool>(call.reg(a0))->viewBits);
     call.leave(v0, call.reg(v0) << (call.reg(s1) & 31u));
     call.leave64(v1, call.reg64(v1) | call.reg64(v0));
-    call.write<uint8_t>(call.reg(a0) + 0xe, call.reg(v1));
+    // type: a0 HierCsPool
+    as<HierCsPool>(call.reg(a0))->viewBits = call.reg(v1);
 visible:
     call.write<uint32_t>(call.reg(info) + 0x3c, call.reg(s0));
     call.leave(a0, call.read<uint16_t>((call.reg(stack) + 0x10)));
@@ -3629,7 +3702,8 @@ addObject:
     if (call.callGuest(8, kPktAddVu1Obj, kAlphaAdded)) return;
 alphaAdded:
     call.leave(v1, 0x70000000);
-    call.leave(v1, call.read<uint32_t>(call.reg(v1) + 0x68));
+    // type: v1 HierScratchpad
+    call.leave(v1, as<HierScratchpad>(call.reg(v1))->alpCount);
     call.leave(s0, 0x4c0000);
     call.leave(s0, call.reg(s0) + 0xa78); // hierAlpList
     f[12] = call.read<uint32_t>(call.sp());
@@ -3637,26 +3711,32 @@ alphaAdded:
     call.move(a0, packet);
     call.leave(v1, call.reg(s0) + call.reg(v1));
     call.move(a1, alphaPacket);
-    call.write<uint32_t>(call.reg(v1) + 4, call.reg(v0));
+    // type: v1 HierAlpList
+    as<HierAlpList>(call.reg(v1))->textureRecords = call.reg(v0);
     if (call.callGuest(8, kPktLinkAlphaObj, kAlphaLinked)) return;
 alphaLinked:
     call.leave(v0, 0x70000000);
-    call.leave(v0, call.read<uint32_t>(call.reg(v0) + 0x68));
+    // type: v0 HierScratchpad
+    call.leave(v0, as<HierScratchpad>(call.reg(v0))->alpCount);
     call.leave(v1, call.reg(v0) << 4);
     call.leave(v1, call.reg(v1) + call.reg(s0));
     call.leave(v0, call.reg(v0) + 1);
     call.leave(at, 0x70000000); // 1.58456e+29f
-    call.write<uint32_t>(call.reg(at) + 0x68, call.reg(v0));
-    call.write<uint32_t>(call.reg(v1), call.reg(obj));
-    call.write<uint16_t>(call.reg(v1) + 0xc, 0);
+    // type: at HierScratchpad
+    as<HierScratchpad>(call.reg(at))->alpCount = call.reg(v0);
+    // type: v1 HierAlpList
+    as<HierAlpList>(call.reg(v1))->object = call.reg(obj);
+    as<HierAlpList>(call.reg(v1))->textureOverrideId = 0;
     goto count;
 addOpaque:
     call.leave(v0, 0x70000000);
+    // type: v0 HierScratchpad
     call.leave(v0, call.read<uint32_t>(call.reg(v0) + 0x6c));
     call.move(a2, obj);
     call.leave(v1, call.read<uint16_t>((call.reg(stack) + 0x12)));
     call.leave(v0, call.reg(v0) + 1);
     call.leave(at, 0x70000000); // 1.58456e+29f
+    // type: at HierScratchpad
     call.write<uint32_t>(call.reg(at) + 0x6c, call.reg(v0));
     call.leave(a3, call.read<uint32_t>(call.reg(info) + 0x4c));
     call.leave64(a3, call.reg64(a3) ^ call.reg64(v1));
@@ -3671,6 +3751,7 @@ opaqueAdded:
     goto vifChecked;
 flushCheck:
     call.leave(v0, 0x70000000);
+    // type: v0 HierScratchpad
     call.leave(v0, call.read<uint32_t>(call.reg(v0) + 0x6c));
     call.leave(v0, call.reg64(v0) < 0xbull);
     {
@@ -3688,6 +3769,7 @@ vifChecked:
         goto setLastDepth;
     }
     call.leave(at, 0x70000000); // 1.58456e+29f
+    // type: at HierScratchpad
     call.write<uint32_t>(call.reg(at) + 0x6c, 0);
     call.leave(a0, 0);
     if (call.callGuest(8, kFlushCache, kFlushed)) return;
@@ -3723,10 +3805,12 @@ setLastDepth:
     call.write<uint32_t>(call.reg(info) + 0x4c, call.reg(v0));
 count:
     call.leave(v0, 0x70000000);
-    call.leave(v0, call.read<uint32_t>(call.reg(v0) + 0x2b4));
+    // type: v0 HierScratchpad
+    call.leave(v0, as<HierScratchpad>(call.reg(v0))->objsDrawn);
     call.leave(v0, call.reg(v0) + 1);
     call.leave(at, 0x70000000); // 1.58456e+29f
-    call.write<uint32_t>(call.reg(at) + 0x2b4, call.reg(v0));
+    // type: at HierScratchpad
+    as<HierScratchpad>(call.reg(at))->objsDrawn = call.reg(v0);
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0xc0));
 epilogue:
     call.close64(0xd0, {{info, 0xb0}, {stack, 0xa0}, {alphaPacket, 0x90}, {packet, 0x80}, {obj, 0x70}, {s3, 0x60}, {s2, 0x50}, {s1, 0x40}, {s0, 0x30}});
@@ -4019,13 +4103,17 @@ dmacOff:
     sdata->gCameraVehicle = call.reg(v0);
     call.move(a0, s4);
     call.leave(at, 0x70000000); // 1.58456e+29f
-    call.write<uint32_t>(call.reg(at) + 0x2b8, 0);
+    // type: at HierScratchpad
+    as<HierScratchpad>(call.reg(at))->vu1Size = 0;
     call.leave(at, 0x70000000); // 1.58456e+29f
-    call.write<uint32_t>(call.reg(at) + 0x2b4, 0);
+    // type: at HierScratchpad
+    as<HierScratchpad>(call.reg(at))->objsDrawn = 0;
     call.leave(at, 0x70000000); // 1.58456e+29f
+    // type: at HierScratchpad
     call.write<uint32_t>(call.reg(at) + 0x6c, 0);
     call.leave(at, 0x70000000); // 1.58456e+29f
-    call.write<uint32_t>(call.reg(at) + 0x68, 0);
+    // type: at HierScratchpad
+    as<HierScratchpad>(call.reg(at))->alpCount = 0;
     sdata->objsInPacket = 0;
     sdata->objsInAlphaPacket = 0;
     if (call.callGuest(8, kViewIsRearView, kRearViewChecked)) return;
@@ -4163,14 +4251,17 @@ hierCached:
      if (call.callGuest(8, kCtxGetDefaultGSCtx, kGotGsCtx)) return;
 gotGsCtx:
     call.leave(at, 0x70000000); // 1.58456e+29f
-    call.write<uint32_t>(call.reg(at) + 0xe0, call.reg(v0));
+    // type: at HierScratchpad
+    as<HierScratchpad>(call.reg(at))->defaultGsCtx = call.reg(v0);
      if (call.callGuest(8, kPlightIsActive, kLightFlag)) return;
 lightFlag:
     call.leave(at, 0x70000000); // 1.58456e+29f
-    call.write<uint32_t>(call.reg(at) + 0x9c, call.reg(v0));
+    // type: at HierScratchpad
+    as<HierScratchpad>(call.reg(at))->vu0BlockOn = call.reg(v0);
     sdata->firstDmaObj = call.reg(s3);
     call.leave(at, 0x70000000); // 1.58456e+29f
-    call.write<uint32_t>(call.reg(at) + 0x38, 0);
+    // type: at HierScratchpad
+    as<HierScratchpad>(call.reg(at))->extraBlock = 0;
     /* no caches, no pipeline to drain */
     /* no caches, no pipeline to drain */
     call.leave(a0, sdata->world);
@@ -4187,7 +4278,8 @@ lightFlag:
         goto tree2;
     }
     call.leave(at, 0x70000000); // 1.58456e+29f
-    call.write<uint32_t>(call.reg(at) + 0x38, call.reg(a1));
+    // type: at HierScratchpad
+    as<HierScratchpad>(call.reg(at))->extraBlock = call.reg(a1);
     call.leave(a0, as<GameData>(call.reg(a0) - 0x26c520)->worldCtx[1]);
     if (call.callGuest(8, kHierCsUpdateAsm, kTree1Updated)) return;
 tree1Updated:
@@ -4211,7 +4303,8 @@ tree2:
         goto tree3;
     }
     call.leave(at, 0x70000000); // 1.58456e+29f
-    call.write<uint32_t>(call.reg(at) + 0x38, call.reg(a1));
+    // type: at HierScratchpad
+    as<HierScratchpad>(call.reg(at))->extraBlock = call.reg(a1);
     call.leave(a0, call.read<uint32_t>(call.reg(a0) + 8));
     if (call.callGuest(8, kHierCsUpdateAsm, kTree2Updated)) return;
 tree2Updated:
@@ -4235,7 +4328,8 @@ tree3:
         goto root;
     }
     call.leave(at, 0x70000000); // 1.58456e+29f
-    call.write<uint32_t>(call.reg(at) + 0x38, call.reg(a1));
+    // type: at HierScratchpad
+    as<HierScratchpad>(call.reg(at))->extraBlock = call.reg(a1);
     call.leave(a0, call.read<uint32_t>(call.reg(a0) + 0xc));
     if (call.callGuest(8, kHierCsUpdateAsm, kTree3Updated)) return;
 tree3Updated:
@@ -4250,7 +4344,8 @@ root:
     if (call.reg64(v0) == 0)
         goto rootDrawn;
     call.leave(at, 0x70000000); // 1.58456e+29f
-    call.write<uint32_t>(call.reg(at) + 0x38, 0);
+    // type: at HierScratchpad
+    as<HierScratchpad>(call.reg(at))->extraBlock = 0;
     if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1d31c4))
     {
         ctx->pc = 0x1d31c4;
@@ -4276,7 +4371,8 @@ node:
         call.leave(s0, as<HierCsPool>(call.reg(s0))->next);
         goto nextNode;
     }
-    call.leave(v0, call.read<uint32_t>(call.reg(s0)));
+    // type: s0 HierCsPool
+    call.leave(v0, as<HierCsPool>(call.reg(s0))->epNode);
     if (call.reg64(v0) == 0)
     {
         call.leave(s0, as<HierCsPool>(call.reg(s0))->next);
@@ -4289,38 +4385,47 @@ nodeUpdated:
     call.leave64(v1, static_cast<uint64_t>(static_cast<int8_t>(call.read<uint8_t>(call.reg(v0) + 0x9c))));
     if (call.reg64(v1) != call.reg64(s4))
     {
-        f[0] = call.read<uint32_t>(call.reg(s0) + 0x94);
+        // type: s0 HierCsPool
+        f[0] = as<HierCsPool>(call.reg(s0))->otherViewScale;
         goto nodeOtherView;
     }
     call.leave(at, 0x70000000); // 1.58456e+29f
-    call.write<uint32_t>(call.reg(at) + 0x64, f[20]);
+    // type: at HierScratchpad
+    as<HierScratchpad>(call.reg(at))->klod = f[20];
      goto nodeDraw;
 nodeOtherView:
     call.leave(at, 0x70000000); // 1.58456e+29f
-    call.write<uint32_t>(call.reg(at) + 0x64, f[0]);
+    // type: at HierScratchpad
+    as<HierScratchpad>(call.reg(at))->klod = f[0];
 nodeDraw:
     call.leave(at, 0x70000000); // 1.58456e+29f
-    call.write<uint32_t>(call.reg(at) + 0x38, call.reg(s0));
+    // type: at HierScratchpad
+    as<HierScratchpad>(call.reg(at))->extraBlock = call.reg(s0);
     call.move(a0, s0);
     call.move(a1, s4);
-    call.leave(v0, call.read<uint8_t>((call.reg(s0) + 0xe)));
+    call.leave(v0, as<HierCsPool>(call.reg(s0))->viewBits);
     call.leave64(v0, call.reg64(v0) & call.reg64(s1));
-    call.write<uint8_t>(call.reg(s0) + 0xe, call.reg(v0));
+    // type: s0 HierCsPool
+    as<HierCsPool>(call.reg(s0))->viewBits = call.reg(v0);
     if (call.callGuest(8, kHierTraverseAsm, kNodeDrawn)) return;
 nodeDrawn:
-    call.leave(s0, call.read<uint32_t>(call.reg(s0) + 0x90));
+    // type: s0 HierCsPool
+    call.leave(s0, as<HierCsPool>(call.reg(s0))->next);
 nextNode:
     if (call.reg64(s0) != 0)
     {
-        call.leave(v0, call.read<uint8_t>((call.reg(s0) + 0xc)));
+        // type: s0 HierCsPool
+        call.leave(v0, as<HierCsPool>(call.reg(s0))->drawMe);
         if (call.checkpoint(32, kNode)) return;
         goto node;
     }
 counts:
     call.leave(v0, 0x70000000);
+    // type: v0 HierScratchpad
     call.leave(v0, call.read<uint32_t>(call.reg(v0) + 0x6c));
     call.leave(v1, 0x70000000);
-    call.leave(v1, call.read<uint32_t>(call.reg(v1) + 0x68));
+    // type: v1 HierScratchpad
+    call.leave(v1, as<HierScratchpad>(call.reg(v1))->alpCount);
     sdata->objsInPacket = call.reg(v0);
     sdata->objsInAlphaPacket = call.reg(v1);
     if (call.reg64(v0) != 0)
@@ -4343,7 +4448,8 @@ bin:
     call.move(s2, a2);
     call.leave(v0, call.reg(a2) + call.reg(v0));
     call.leave(v1, as<HierAlpList>(call.reg(v0))->object);
-    call.leave(a0, call.read<uint16_t>((call.reg(v1) + 0x5a)));
+    // type: v1 hierobject
+    call.leave(a0, std::bit_cast<uint16_t>(as<hierobject>(call.reg(v1))->lightCount));
     call.leave(s0, 0);
     if (call.reg64(a0) == 0)
         goto emptyBin;
@@ -4354,15 +4460,17 @@ texture:
     call.leave(v0, call.reg(t0) + call.reg(a2));
     call.leave(a3, call.reg(a2) + call.reg(t0));
     call.leave(v1, as<HierAlpList>(call.reg(v0))->packetSlots);
-    call.leave(a0, call.read<uint16_t>((call.reg(a3) + 0xc)));
+    // type: a3 HierAlpList
+    call.leave(a0, as<HierAlpList>(call.reg(a3))->textureOverrideId);
     call.leave(v1, call.reg(v1) + call.reg(a1));
     call.write<uint32_t>(call.sp() + 8, call.reg(v1));
     if (call.reg64(a0) == 0)
         goto textureById;
     call.leave(a1, 0x30);
-    call.leave(v1, call.read<uint32_t>(call.reg(v0) + 4));
+    // type: v0 HierAlpList
+    call.leave(v1, as<HierAlpList>(call.reg(v0))->textureRecords);
     call.leave64(a1, bozo::mult(ctx->hi, ctx->lo, call.reg(s0), call.reg(a1)));
-    call.leave(a0, call.read<uint16_t>((call.reg(a3) + 0xc)));
+    call.leave(a0, as<HierAlpList>(call.reg(a3))->textureOverrideId);
     call.move(a2, sp);
     call.leave(a1, call.reg(v1) + call.reg(a1));
     if (call.callGuest(8, kTexmGetTextureAddrs, kGotTexture)) return;
@@ -4378,7 +4486,8 @@ textureById:
     call.leave(t0, as<HierAlpList>(call.reg(v0))->textureRecords);
     call.leave(a3, call.reg(a3) + call.reg(v1));
     call.move(a2, sp);
-    call.leave(a0, call.read<uint16_t>((call.reg(a3) + 0x50)));
+    // type: a3 hierobject
+    call.leave(a0, std::bit_cast<uint16_t>(as<hierobject>(call.reg(a3))->textureIds));
     call.leave(a1, call.reg(t0) + call.reg(a1));
     if (call.callGuest(8, kTexmGetTextureAddrs, kGotTextureById)) return;
 gotTextureById:
@@ -4389,7 +4498,8 @@ nextTexture:
     call.leave(s0, call.reg(s0) + 1);
     call.leave(v0, call.reg(a2) + call.reg(v0));
     call.leave(a0, as<HierAlpList>(call.reg(v0))->object);
-    call.leave(v1, call.read<uint16_t>((call.reg(a0) + 0x5a)));
+    // type: a0 hierobject
+    call.leave(v1, std::bit_cast<uint16_t>(as<hierobject>(call.reg(a0))->lightCount));
     call.leave(v1, static_cast<int64_t>(call.reg64(s0)) < static_cast<int64_t>(call.reg64(v1)));
     call.leave(t0, call.reg(a3) + 0xa78);
     if (call.reg64(v1) != 0)
@@ -4422,19 +4532,25 @@ attachOT:
     if (call.callGuest(8, kPktAttachAlphaOT, kKick)) return;
 kick:
     call.leave(t0, 0x70000000);
-    call.leave(t0, call.read<uint32_t>(call.reg(t0) + 0x300));
+    // type: t0 HierScratchpad
+    call.leave(t0, as<HierScratchpad>(call.reg(t0))->objPkt[0].buffer0);
     call.leave(v0, call.reg(s5) + 0x9e0);
     call.leave(t1, 0x70000000);
-    call.leave(t1, call.read<uint32_t>(call.reg(t1) + 0x304));
+    // type: t1 HierScratchpad
+    call.leave(t1, as<HierScratchpad>(call.reg(t1))->objPkt[0].buffer1);
     call.leave(a0, 0);
     call.leave(a1, 0x70000000);
-    call.leave(a1, call.read<uint32_t>(call.reg(a1) + 0x308));
+    // type: a1 HierScratchpad
+    call.leave(a1, as<HierScratchpad>(call.reg(a1))->objPkt[0].cursor);
     call.leave(a3, 0x70000000);
-    call.leave(a3, call.read<uint32_t>(call.reg(a3) + 0x310));
+    // type: a3 HierScratchpad
+    call.leave(a3, as<HierScratchpad>(call.reg(a3))->objPkt[0].alphaOT);
     call.leave(a2, 0x70000000);
-    call.leave(a2, call.read<uint32_t>(call.reg(a2) + 0x30c));
+    // type: a2 HierScratchpad
+    call.leave(a2, as<HierScratchpad>(call.reg(a2))->objPkt[0].bufferIndex);
     call.leave(v1, 0x70000000);
-    call.leave(v1, call.read<uint32_t>(call.reg(v1) + 0x314));
+    // type: v1 HierScratchpad
+    call.leave(v1, as<HierScratchpad>(call.reg(v1))->objPkt[0].alphaHeads);
     as<GameData>(call.reg(s5) - 0x28b300)->dmaVu1[0] = call.reg(t0);
     as<GameData>(call.reg(v0) - 0x28bce0)->dmaVu1[5] = call.reg(v1);
     as<GameData>(call.reg(v0) - 0x28bce0)->dmaVu1[1] = call.reg(t1);

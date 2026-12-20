@@ -3,6 +3,9 @@
 #include "smalldata.h"
 using tmb::decomp::sdata;
 #include "tmb/decomp/routine.h"
+#include "records/hierswitch.h"
+#include "records/TheGame.h"
+#include "records/AttractPoint.h"
 #include "records/Vehicle.h"
 #include "bozo/recomp.h"
 
@@ -10,6 +13,9 @@ using tmb::decomp::sdata;
 
 namespace sym = tmb::decomp::symbols;
 using tmb::decomp::Call;
+using tmb::decomp::records::hierswitch;
+using tmb::decomp::records::TheGame;
+using tmb::decomp::records::AttractPoint;
 using tmb::decomp::as;
 using tmb::decomp::records::Vehicle;
 
@@ -1190,14 +1196,17 @@ TMB_ROUTINE(0x12b418, "fodderRespawn__7Vehicle", calls, none)
         call.move(s4, v0);
         call.leave(a0, call.reg(s4) << 5);
         call.leave(s0, game + call.reg(s0));
+        // type: s0 TheGame 0x1591b0
         call.leave(v0, call.read<uint32_t>(call.reg(s0)));
         call.leave(s2, call.reg(v0) + call.reg(a0));
-        const uint32_t occupant = call.read<uint32_t>(call.reg(s2) + 0xc);
+        // type: s2 AttractPoint
+        const uint32_t occupant = as<AttractPoint>(call.reg(s2))->occupants;
         call.leave(v1, occupant);
         if (occupant != 0)
             return close();
         call.leave(v0, game + kVehicles);
-        const uint32_t count = call.read<uint32_t>(call.reg(v0) + 0x43e0);
+        // type: v0 TheGame 0x14c0d0
+        const uint32_t count = as<TheGame>(call.reg(v0) - 0x14c0d0)->camera[0].viewCount;
         call.leave(v1, count);
         call.leave64(s0, 0);
         if (static_cast<int32_t>(count) <= 0)
@@ -1247,7 +1256,8 @@ TMB_ROUTINE(0x12b418, "fodderRespawn__7Vehicle", calls, none)
         call.leave(s0, call.reg(s0) + 1);
         call.leave(a2, game);
         call.leave(v1, game + call.reg(s1));
-        const bool more = static_cast<int32_t>(call.reg(s0)) < static_cast<int32_t>(call.read<uint32_t>(call.reg(v1) + 0x43e0));
+        // type: v1 TheGame 0x14c0d0
+        const bool more = static_cast<int32_t>(call.reg(s0)) < static_cast<int32_t>(as<TheGame>(call.reg(v1) - 0x14c0d0)->camera[0].viewCount);
         call.leave(v0, call.reg(s0) << 2);
         if (!more)
         {
@@ -1329,8 +1339,10 @@ afterVehicleInit:
     as<Vehicle>(call.reg(s0))->fullCollisionTest = 0;
     call.leave(a0, call.reg(a0) + call.reg(v0));
     as<Vehicle>(call.reg(s0))->lightState = 0;
+    // type: a0 TheGame 0x1591b0
     call.leave(a1, call.read<uint32_t>(call.reg(a0) + 0x248));
-    call.leave(a0, call.read<uint32_t>(call.reg(v1) + 0x3dc8));
+    // type: v1 TheGame 0x1b0000
+    call.leave(a0, as<TheGame>(call.reg(v1) - 0x1b0000)->fodderCount);
     call.leave(v0, static_cast<int64_t>(call.reg64(a0)) < static_cast<int64_t>(call.reg64(a1)));
     if (call.reg64(v0) == 0)
     {
@@ -1597,9 +1609,10 @@ afterTimerGetFieldCount2:
     if (call.reg64(a1) == call.reg64(s1))
         goto stepLeft;
     call.leave(a0, as<Vehicle>(call.reg(s0))->rightSignalSwitch);
+    // type: a0 hierswitch
     call.leave(v0, call.reg(v0) + 1);
     sdata->whichChild_796 = call.reg(v0);
-    call.leave(v1, call.read<uint8_t>((call.reg(a0) + 0xb)));
+    call.leave(v1, as<hierswitch>(call.reg(a0))->childCount);
     call.leave(v0, static_cast<int64_t>(call.reg64(v0)) < static_cast<int64_t>(call.reg64(v1)));
     if (call.reg64(v0) != 0)
         goto showSwitch;
@@ -1610,9 +1623,10 @@ afterTimerGetFieldCount2:
 stepHeadlights:
     call.leave(v0, sdata->whichChild_796);
     call.leave(a0, as<Vehicle>(call.reg(s0))->headlightSwitch);
+    // type: a0 hierswitch
     call.leave(v0, call.reg(v0) + 1);
     sdata->whichChild_796 = call.reg(v0);
-    call.leave(v1, call.read<uint8_t>((call.reg(a0) + 0xb)));
+    call.leave(v1, as<hierswitch>(call.reg(a0))->childCount);
     call.leave(v0, static_cast<int64_t>(call.reg64(v0)) < static_cast<int64_t>(call.reg64(v1)));
     if (call.reg64(v0) != 0)
         goto showSwitch;
@@ -1622,9 +1636,10 @@ stepHeadlights:
     goto showSwitch;
 stepLeft:
     call.leave(a0, as<Vehicle>(call.reg(s0))->leftSignalSwitch);
+    // type: a0 hierswitch
     call.leave(v0, call.reg(v0) + 1);
     sdata->whichChild_796 = call.reg(v0);
-    call.leave(v1, call.read<uint8_t>((call.reg(a0) + 0xb)));
+    call.leave(v1, as<hierswitch>(call.reg(a0))->childCount);
     call.leave(v0, static_cast<int64_t>(call.reg64(v0)) < static_cast<int64_t>(call.reg64(v1)));
     if (call.reg64(v0) != 0)
         goto showSwitch;
@@ -1708,7 +1723,8 @@ afterHierSetSwitch6:
     call.leave(a1, sdata->whichChild_796);
     call.leave(a0, call.reg(a0) + 0x5178);
 printChild:
-    call.leave(a2, call.read<uint8_t>((call.reg(v0) + 0xb)));
+    // type: v0 hierswitch
+    call.leave(a2, as<hierswitch>(call.reg(v0))->childCount);
     if (call.callGuest(8, kPrintf21d1c8, kAfterPrintBlinker)) return;
 afterPrintBlinker:
     call.leave(v0, as<Vehicle>(call.reg(s0))->leftBlinkTimer);
@@ -1748,10 +1764,11 @@ afterHierSetSwitch8:
     if (call.reg64(s1) == 0)
         goto readBlinkers;
     call.leave(v0, as<Vehicle>(call.reg(s0))->leftSignalSwitch);
+    // type: v0 hierswitch
     call.leave(a0, 0x4e0000);
     call.leave(a1, sdata->whichChild_796);
     call.leave(a0, call.reg(a0) + 0x51a8);
-    call.leave(a2, call.read<uint8_t>((call.reg(v0) + 0xb)));
+    call.leave(a2, as<hierswitch>(call.reg(v0))->childCount);
     if (call.callGuest(8, kPrintf21d1c8, kAfterPrintLeft)) return;
 afterPrintLeft:
     call.leave(v1, sdata->whichChild_796);

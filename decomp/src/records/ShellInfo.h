@@ -55,7 +55,8 @@ namespace tmb::decomp::records
         uint32_t timeLimitB;                     // +0x1a318 main sets 0xe10 (3600) with killsToWin (a 3/4-player time limit by its neighbours and value, unconfirmed); no reader seen
         uint32_t timeLimitA;                     // +0x1a31c main sets 0xe10 (3600) with livesPerTeam (pairs with timeLimitB as killsToWin/livesPerTeam do, unconfirmed); no reader seen
         uint32_t playerTeam[4];                  // +0x1a320
-        uint8_t pad3[0x20];
+        uint32_t playerScore[4];                 // +0x1a330
+        uint32_t playerDeaths[4];                // +0x1a340
         uint32_t losingTeam;                     // +0x1a350 the team whose lives ran out (Evaluate34PlayerBattleStatus: a team whose lives go below 0), -1 none (ResetMultiPlayerGameStats, InitPlayerLives); display34TeamResults: 0 "WHITE TEAM WINS", else "GREEN TEAM WINS"
         uint32_t level;                          // +0x1a354 the level/arena number (game + 0x1b3db0; levelName index)
         uint32_t previousLevel;                  // +0x1a358 level remembered by EvaluateGameStatus (UnloadRTSoundBanks argument)
@@ -63,7 +64,7 @@ namespace tmb::decomp::records
         uint32_t numPlayers;                     // +0x1a360 human players (game + 0x1b3db8)
         uint32_t backFromGame;                   // +0x1a364 returning to the front end from a game (uiMain keeps the chosen mode); set by wonLevelOverlay
         uint32_t numAiCars;                      // +0x1a368 AI car count (ids at 0x19db4; game + 0x1b3dc0; default 5)
-        uint8_t pad4[0x4];
+        uint8_t pad3[0x4];
         uint32_t playerLives[4];                 // +0x1a370
         uint32_t gameRunning;                    // +0x1a380 game frame loop runs while set (main); cleared to leave a game
         uint32_t stayInGame;                     // +0x1a384 main goes back to the game loop while set, else to the front end
@@ -75,7 +76,7 @@ namespace tmb::decomp::records
         uint32_t nextChooserRule;                // +0x1a39c who picks the next level after a battle: 0 survivor, 1 random other, 2 random, 3 rotate
         uint32_t uiDbLoadCleared;                // +0x1a3a0 cleared by Shell::InitBeforeUiDbLoad; no reader seen
         uint32_t roundWinner;                    // +0x1a3a4 round winner / next level chooser (-1 both); its pad picks the next level
-        uint8_t pad5[0x8];
+        uint8_t pad4[0x8];
     };
 #pragma pack(pop)
     static_assert(sizeof(ShellInfo) == 0x1a3b0);
@@ -112,6 +113,8 @@ namespace tmb::decomp::records
     static_assert(offsetof(ShellInfo, timeLimitB) == 0x1a318);
     static_assert(offsetof(ShellInfo, timeLimitA) == 0x1a31c);
     static_assert(offsetof(ShellInfo, playerTeam) == 0x1a320);
+    static_assert(offsetof(ShellInfo, playerScore) == 0x1a330);
+    static_assert(offsetof(ShellInfo, playerDeaths) == 0x1a340);
     static_assert(offsetof(ShellInfo, losingTeam) == 0x1a350);
     static_assert(offsetof(ShellInfo, level) == 0x1a354);
     static_assert(offsetof(ShellInfo, previousLevel) == 0x1a358);

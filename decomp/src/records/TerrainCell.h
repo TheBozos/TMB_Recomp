@@ -14,9 +14,10 @@ namespace tmb::decomp::records
     struct TerrainCell
     {
         uint16_t height;                         // +0x0 corner height (also read by terrainGetHATflat's u16 lambda); +2 materials/flags, +6 bit 0x100 BSP cell; invented name
-        uint8_t pad0[0x2];
+        uint16_t flags;                          // +0x2 materials / flags: low 10 bits the BSP list index (terraincontext +0x88), bit 0x8000 which diagonal splits the cell into its two triangles (terrainGetLOS, terrainGetQuickHAT2)
     };
 #pragma pack(pop)
     static_assert(sizeof(TerrainCell) == 0x4);
     static_assert(offsetof(TerrainCell, height) == 0x0);
+    static_assert(offsetof(TerrainCell, flags) == 0x2);
 }

@@ -1,6 +1,7 @@
 // TMB decompilation: hier. Written by hand from the lifted routines; the rest stays lifted.
 #include "symbols.h"
 #include "tmb/decomp/routine.h"
+#include "records/HierScratchpad.h"
 #include "bozo/recomp.h"
 #include "tmb/decomp/lifted.h"
 
@@ -8,6 +9,8 @@
 
 namespace sym = tmb::decomp::symbols;
 using tmb::decomp::Call;
+using tmb::decomp::as;
+using tmb::decomp::records::HierScratchpad;
 
 // hier: the VU0 side of the hierarchy renderer. The matrix stack, the field-of-view and light matrices live in VU0
 // data memory (4 KB, addressed in quadwords through VI registers); these routines copy them between VU0 memory, the
@@ -564,10 +567,11 @@ TMB_ROUTINE(0x2020e4, "hierCacheForAsm", leaf, none)
         tmb::decomp::lifted::st128(call, (call.reg(v0) + 0x150), &call.ctx->r[t3]);
     call.ctx->r[t2] = bozo::mmi::por(call.ctx->r[0], call.ctx->r[0]);
     call.leave(v1, kScratchpad);
-    call.write<uint64_t>(call.reg(v1) + 0x68, 0);
-    call.write<uint32_t>(call.reg(v1) + 0x64, f[13]);
+    // type: v1 HierScratchpad
+    as<HierScratchpad>(call.reg(v1))->alpCountDword = 0;
+    as<HierScratchpad>(call.reg(v1))->klod = f[13];
     tmb::decomp::lifted::st128(call, (call.reg(v1) + 0x2b0), &call.ctx->r[t2]);
-    call.write<uint32_t>(call.reg(v1) + 0x70, 0);
+    as<HierScratchpad>(call.reg(v1))->clear70 = 0;
     return;
 }
 TMB_PORT_ORIGINAL(0x2020e4);

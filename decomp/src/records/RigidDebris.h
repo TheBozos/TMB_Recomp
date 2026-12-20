@@ -4,6 +4,7 @@
 #pragma once
 
 #include "tmb/decomp/guest.h"
+#include "HdResult.h"
 #include "RigidBody.h"
 
 #include <cstddef>
@@ -22,7 +23,12 @@ namespace tmb::decomp::records
         uint8_t pad1[0xc];
         RigidBody body[1];                       // +0x20
         uint32_t cs;                             // +0x110 its cs (_cs: +0xc/+0xd bytes, +0x10 position, +0x20 matrix); cleared at RigidDebris::init
-        uint8_t pad2[0x5f4];
+        uint8_t pad2[0x60];
+        uint32_t pointCount;                     // +0x174 (int32_t) the collision points' count (config*: 8 box, 5 pyramid, 2 pole, by the cloud); update loops over the points and the contacts with it
+        uint8_t pad3[0x388];
+        HdResult contacts[8];                    // +0x500
+        float friction;                          // +0x700 setFriction's first argument: the friction while still moving (update's bounce, restCount non-zero)
+        float friction2;                         // +0x704 setFriction's second argument, passed with the first in the moving bounce (update)
         uint32_t gravity;                        // +0x708 (float) the mass term, gravity z (config*: mass * constants; update applies (0, 0, this))
         uint32_t hitBounce;                      // +0x70c (float) 0.1, 0.03 or 0.2 by type (initFromDestructible); takeHit gives it to the hit info's +0xc
     };
@@ -34,6 +40,10 @@ namespace tmb::decomp::records
     static_assert(offsetof(RigidDebris, restCount) == 0x10);
     static_assert(offsetof(RigidDebris, body) == 0x20);
     static_assert(offsetof(RigidDebris, cs) == 0x110);
+    static_assert(offsetof(RigidDebris, pointCount) == 0x174);
+    static_assert(offsetof(RigidDebris, contacts) == 0x500);
+    static_assert(offsetof(RigidDebris, friction) == 0x700);
+    static_assert(offsetof(RigidDebris, friction2) == 0x704);
     static_assert(offsetof(RigidDebris, gravity) == 0x708);
     static_assert(offsetof(RigidDebris, hitBounce) == 0x70c);
 }

@@ -344,13 +344,13 @@ next:
         return;
 measured:
     f[1] = f[0];
-    f[0] = call.read<uint32_t>(call.reg(s1) + 0xd8);
+    f[0] = as<Helicopter>(call.reg(s1))->closestPlayerDist;
     bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
     call.leave(s2, call.reg(s2) + 1);
     if (bozo::fcond(ctx))
     {
-        call.write<uint32_t>(call.reg(s1) + 0xd8, f[1]);
-        call.write<uint32_t>(call.reg(s1) + 0xdc, call.reg(s0));
+        as<Helicopter>(call.reg(s1))->closestPlayerDist = f[1];
+        as<Helicopter>(call.reg(s1))->targetPlayer = call.reg(s0);
     }
 stepped:
     {
@@ -835,7 +835,7 @@ TMB_ROUTINE(0x138fa0, "GetNextAttractPt__10Helicopter", calls, none)
         break;
     }
     case kRegened:
-        call.leave(a3, call.read<uint32_t>(call.reg(s1) + 0xb4));
+        call.leave(a3, as<Helicopter>(call.reg(s1))->points);
         break;
     case kSubtracted:
         goto subtracted;
@@ -1008,7 +1008,8 @@ TMB_ROUTINE(0x139250, "UpdateDeath__10Helicopter", calls, none)
     case kBlown:
         call.leave(v0, as<Helicopter>(call.reg(s0))->model);
         call.leave(a0, call.reg(s0) + 0xf4);
-        call.write<uint8_t>(call.reg(v0) + 0xc, 0);
+        // type: v0 HierCsPool
+        as<HierCsPool>(call.reg(v0))->drawMe = 0;
         if (call.callGuest(8, kEndSound, kSilenced))
             return;
         [[fallthrough]];
@@ -2162,7 +2163,8 @@ pitchOnly:
     if (call.callGuest(8, kSmoothEasyInAngleTC, kAttackPitchOnly)) return;
 attackPitchOnly:
     call.leave(a0, as<Helicopter>(call.reg(s0))->model);
-    call.write<uint32_t>(call.reg(a0) + 0x60, f[0]);
+    // type: a0 HierCsPool
+    as<HierCsPool>(call.reg(a0))->pitch = f[0];
     call.leave(a1, call.reg(a0) + 0x60);
     call.leave(a0, call.reg(a0) + 0x20);
     if (call.callGuest(8, kMathfRotMatrixRPH, kAttackMatrix)) return;

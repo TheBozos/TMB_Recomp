@@ -224,7 +224,8 @@ TMB_ROUTINE(0x136998, "grimCheckAirborneStart__7Vehicle", calls, none)
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
     const auto finish = [&] { call.close64(0x50, {{ra, 0x40}, {s2, 0x30}, {s1, 0x20}, {s0, 0x10}}); };
-    const auto index = [&] { return call.read<uint32_t>(call.reg(s0) + 0x20a4); };
+    // type: s0 Vehicle
+    const auto index = [&] { return as<Vehicle>(call.reg(s0))->carId; };
     switch (call.from)
     {
     case 0:
@@ -298,7 +299,8 @@ TMB_ROUTINE(0x136998, "grimCheckAirborneStart__7Vehicle", calls, none)
     call.leave(v1, sym::grimState);
     call.leave(a0, 1);
     call.leave(v0, (call.reg(v0) << 2) + call.reg(v1));
-    call.write<uint32_t>(call.reg(v0), call.reg(a0));
+    // type: v0 GameBss 0x5f8
+    as<GameBss>(call.reg(v0) - 0x5f8)->grimState[0] = call.reg(a0);
     finish();
 }
 TMB_RESUMES(0x136998, 0x1369ccu, 0x1369ecu, 0x136a04u, 0x136a48u, 0x136a5cu);

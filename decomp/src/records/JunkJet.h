@@ -17,27 +17,42 @@ namespace tmb::decomp::records
         uint32_t crashing;                       // +0x4 set when the crash dive runs (TakeHit facing the crash point, or the loop's end when shot down); UpdateJet then runs UpdateDeath
         uint32_t shotDown;                       // +0x8 hit away from the crash point: crashes at the loop's end (TakeHit, UpdateJet)
         uint32_t dead;                           // +0xc set when it hits the ground (UpdateDeath); nothing updates then
-        uint8_t pad1[0x60];
+        float rollSpeed;                         // +0x10 the crash dive's roll speed: 0 at InitJetAfter, eased toward 0.02618 and added to the cs roll (+0x64) each frame (UpdateDeath)
+        uint8_t pad1[0x10];
+        float velocityY;                         // +0x24 the velocity's (+0x20, (0, 4.4, 0) at InitJetAfter) y: the forward speed, eased toward 10 above z 50 in the crash dive (UpdateDeath)
+        uint8_t pad2[0x48];
         uint32_t cs;                             // +0x70 its cs record (InitJetAfter); position +0x10, matrix +0x20, rotation +0x60
-        uint8_t pad2[0x6c];
+        uint32_t waypoint;                       // +0x74 the loop waypoint flown to (1 at InitJetAfter; +0x80 + 0x10 * n); 6 once the crash starts (UpdateJet)
+        uint8_t pad3[0x68];
         uint32_t crashPointX;                    // +0xe0 (float) the crash point (+0xe0 vector: -846, 320, -60; InitJetAfter), the dive's target
         uint32_t crashPointY;                    // +0xe4 (float) its y
-        uint8_t pad3[0x14];
+        float crashPointZ;                       // +0xe8 (float) the crash point's z (-60; InitJetAfter): the dive angle's target height (UpdateDeath)
+        uint8_t pad4[0x8];
+        uint32_t crashSwitch;                    // +0xf4 the hierswitch node set to 1 at the crash (hierSetSwitch(+0xf4, 1), UpdateDeath)
+        uint32_t debrisNode;                     // +0xf8 the debris passed to blowDebris at the crash (UpdateDeath)
         uint32_t smokeFx0;                       // +0xfc smoke fx handle (0x36) started by TakeHit; killed and -1 at the crash (UpdateDeath)
         uint32_t smokeFx1;                       // +0x100 smoke fx handle (0x37) started by TakeHit; killed and -1 at the crash
-        uint8_t pad4[0x18];
+        uint8_t pad5[0x14];
+        uint32_t soundCrashing;                  // +0x118 the jet sound's (+0x104) +0x14: set to 1 when the crash starts (UpdateJet)
         uint32_t soundShotDown;                  // +0x11c the jet sound's (+0x104) +0x18: set with shotDown (TakeHit)
-        uint8_t pad5[0x1c];
+        uint8_t pad6[0x1c];
     };
 #pragma pack(pop)
     static_assert(sizeof(JunkJet) == 0x13c);
     static_assert(offsetof(JunkJet, crashing) == 0x4);
     static_assert(offsetof(JunkJet, shotDown) == 0x8);
     static_assert(offsetof(JunkJet, dead) == 0xc);
+    static_assert(offsetof(JunkJet, rollSpeed) == 0x10);
+    static_assert(offsetof(JunkJet, velocityY) == 0x24);
     static_assert(offsetof(JunkJet, cs) == 0x70);
+    static_assert(offsetof(JunkJet, waypoint) == 0x74);
     static_assert(offsetof(JunkJet, crashPointX) == 0xe0);
     static_assert(offsetof(JunkJet, crashPointY) == 0xe4);
+    static_assert(offsetof(JunkJet, crashPointZ) == 0xe8);
+    static_assert(offsetof(JunkJet, crashSwitch) == 0xf4);
+    static_assert(offsetof(JunkJet, debrisNode) == 0xf8);
     static_assert(offsetof(JunkJet, smokeFx0) == 0xfc);
     static_assert(offsetof(JunkJet, smokeFx1) == 0x100);
+    static_assert(offsetof(JunkJet, soundCrashing) == 0x118);
     static_assert(offsetof(JunkJet, soundShotDown) == 0x11c);
 }

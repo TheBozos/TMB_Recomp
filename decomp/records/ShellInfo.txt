@@ -52,3 +52,5 @@ member 19e48 TwistedMemoryCard 1 memoryCard
 member 19ec0 UiMemCard 1 memCardUi
 member 1a0b0 SoundManager 1 soundManager
 member 1a144 ShellSound 1 shellSound
+array 1a330 uint32_t playerScore 4  # per player: rounds survived / won in a battle (EvaluateMultiPlayerBattleStatus counts the survivor; the score to win by twoPlayerBestOf); saved and restored around a draw
+array 1a340 uint32_t playerDeaths 4  # per player: deaths in the battle (EvaluateMultiPlayerBattleStatus, Evaluate34PlayerBattleStatus count up); saved and restored around a draw

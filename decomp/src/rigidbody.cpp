@@ -153,7 +153,8 @@ namespace
             call.open64(0x30, {{s0, 0x10}, {ra, 0x20}});
             call.leave(a2, call.sp());
             call.move(s0, a0);
-            call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x30) + 0x20);
+            // type: s0 RigidBody
+            call.leave(a0, as<RigidBody>(call.reg(s0))->frame + 0x20);
             if (call.callGuest(8, kRigidbodyMulTransVec, turned))
                 return;
         }
@@ -185,13 +186,15 @@ namespace
             call.move(s2, a2);
             call.move(s1, a0);
             call.leave(a2, call.sp());
-            call.leave(a0, call.read<uint32_t>(call.reg(s1) + 0x30) + 0x20);
+            // type: s1 RigidBody
+            call.leave(a0, as<RigidBody>(call.reg(s1))->frame + 0x20);
             if (call.callGuest(8, kRigidbodyMulTransVec, turned))
                 return;
         }
         if (from == 0 || from == turned)
         {
-            call.leave(a0, call.read<uint32_t>(call.reg(s1) + 0x30) + 0x20);
+            // type: s1 RigidBody
+            call.leave(a0, as<RigidBody>(call.reg(s1))->frame + 0x20);
             call.leave(s0, call.sp() + 0x10);
             call.move(a1, s2);
             call.move(a2, s0);
@@ -200,7 +203,8 @@ namespace
         }
         if (from == 0 || from == turned || from == pointTurned)
         {
-            call.leave(a2, call.read<uint32_t>(call.reg(s1) + 0x30) + 0x10);
+            // type: s1 RigidBody
+            call.leave(a2, as<RigidBody>(call.reg(s1))->frame + 0x10);
             call.move(a0, s0);
             call.move(a1, s0);
             if (call.callGuest(8, kRigidbodyAddVector, moved))

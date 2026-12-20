@@ -12,12 +12,14 @@ using tmb::decomp::records::ViewDefRec;
 #include "smalldata.h"
 using tmb::decomp::sdata;
 #include "tmb/decomp/routine.h"
+#include "records/ViewportDef.h"
 #include "records/IncognitoEntertainmentGs.h"
 #include "tmb/decomp/lifted.h"
 #include "bozo/recomp.h"
 
 namespace sym = tmb::decomp::symbols;
 using tmb::decomp::Call;
+using tmb::decomp::records::ViewportDef;
 using tmb::decomp::records::IncognitoEntertainmentGs;
 
 // tweakSetGsStuff__24IncognitoEntertainmentGSv
@@ -165,7 +167,8 @@ TMB_ROUTINE(0x1d61e8, "ieGsSetDefDBuffDc__24IncognitoEntertainmentGSPQ224Incogni
     goto firstBuffer;
 sized:
     call.leave(a2, call.reg(a2) << 16);
-    call.leave64(a1, static_cast<uint64_t>(static_cast<int16_t>(call.read<uint16_t>(call.reg(s1) + 8))));
+    // type: s1 ViewportDef
+    call.leave64(a1, static_cast<uint64_t>(static_cast<int16_t>(as<ViewportDef>(call.reg(s1))->bufferWidth)));
     call.leave(a2, static_cast<uint32_t>(static_cast<int32_t>(call.reg(a2)) >> 16));
     call.move(a0, s0);
     call.move(a3, s4);
@@ -178,7 +181,8 @@ afterCalcFrameBufferPositions:
 firstBuffer:
     call.leave(a3, call.reg(a2) << 16);
     call.move(a0, s0);
-    call.leave64(a2, static_cast<uint64_t>(static_cast<int16_t>(call.read<uint16_t>(call.reg(s1) + 8))));
+    // type: s1 ViewportDef
+    call.leave64(a2, static_cast<uint64_t>(static_cast<int16_t>(as<ViewportDef>(call.reg(s1))->bufferWidth)));
     call.leave(a3, static_cast<uint32_t>(static_cast<int32_t>(call.reg(a3)) >> 16));
     call.move(a1, s3);
     call.leave(t0, 0);
@@ -186,7 +190,7 @@ firstBuffer:
     call.leave(s5, 0xfffffe00);
     if (call.callGuest(8, kSceGsSetDefDispEnv, kAfterSceGsSetDefDispEnv1)) return;
 afterSceGsSetDefDispEnv1:
-    call.leave64(a0, call.read<uint64_t>(call.reg(s0) + 0x18));
+    call.leave64(a0, as<IncognitoEntertainmentGs>(call.reg(s0))->disp0Display2);
     call.leave(v0, 0x80);
     as<ViewDb>(call.reg(s0))->byte1 = call.reg(v0);
     call.leave(a2, 0xff800000);
@@ -196,7 +200,7 @@ afterSceGsSetDefDispEnv1:
     call.leave64(a2, call.reg64(a2) << 16);
     call.leave64(a2, call.reg64(a2) | 0xffffull);
     call.leave64(v0, call.reg64(a0) >> 44);
-    call.leave64(a3, call.read<uint64_t>(call.reg(s0) + 0x10));
+    call.leave64(a3, as<IncognitoEntertainmentGs>(call.reg(s0))->disp0Dispfb2);
     call.leave64(a1, static_cast<uint64_t>(static_cast<int16_t>(call.read<uint16_t>(call.sp() + 0x20))));
     call.leave64(v0, call.reg64(v0) & 0x7ffull);
     call.leave(v0, call.reg(v0) - 0x1);
@@ -218,7 +222,7 @@ afterSceGsSetDefDispEnv1:
     call.leave64(t0, call.reg64(t0) | 0xffffull);
     call.leave(a1, 0xfffff000);
     call.leave64(v0, call.reg64(a3) & call.reg64(t0));
-    call.leave64(a2, call.read<uint64_t>(call.reg(s0)));
+    call.leave64(a2, as<IncognitoEntertainmentGs>(call.reg(s0))->disp0Pmode);
     call.leave64(v1, call.reg64(v1) & 0xfffull);
     call.leave64(a0, call.reg64(a0) & call.reg64(a1));
     call.leave(t0, 1);
@@ -231,17 +235,18 @@ afterSceGsSetDefDispEnv1:
     call.leave64(v0, call.reg64(v0) | call.reg64(a1));
     as<GameData>(call.reg(s0) - 0x2ab620)->viewDb[1].lowDword = call.reg64(a0);
     call.move(a1, s3);
-    call.write<uint64_t>(call.reg(s0) + 0x28, call.reg64(v0));
+    as<IncognitoEntertainmentGs>(call.reg(s0))->disp0Display1 = call.reg64(v0);
     call.leave(a0, call.reg(s0) + 0x90);
-    call.write<uint64_t>(call.reg(s0), call.reg64(a2));
+    as<IncognitoEntertainmentGs>(call.reg(s0))->disp0Pmode = call.reg64(a2);
     call.move(t0, s2);
-    call.write<uint64_t>(call.reg(s0) + 0x10, call.reg64(a3));
+    as<IncognitoEntertainmentGs>(call.reg(s0))->disp0Dispfb2 = call.reg64(a3);
     call.move(t1, s4);
     call.leave64(a2, static_cast<uint64_t>(static_cast<int16_t>(as<ViewDefRec>(call.reg(s1) + 0x6)->highHalf)));
     call.leave64(a3, static_cast<uint64_t>(static_cast<int16_t>(as<ViewDefRec>(call.reg(s1) + 0x8)->highHalf)));
     if (call.callGuest(8, kSceGsSetDefDrawEnv, kAfterSceGsSetDefDrawEnv1)) return;
 afterSceGsSetDefDrawEnv1:
-    call.leave64(a2, static_cast<uint64_t>(static_cast<int16_t>(call.read<uint16_t>(call.reg(s1) + 8))));
+    // type: s1 ViewportDef
+    call.leave64(a2, static_cast<uint64_t>(static_cast<int16_t>(as<ViewportDef>(call.reg(s1))->bufferWidth)));
     call.leave(a0, call.reg(s0) + 0x110);
     call.leave64(a3, static_cast<uint64_t>(static_cast<int16_t>(as<ViewDefRec>(call.reg(s1) + 0x8)->highHalf)));
     call.move(a1, s3);
@@ -251,9 +256,9 @@ afterSceGsSetDefDrawEnv1:
 afterSceGsSetDefDrawEnv21:
     call.leave64(a0, call.reg64(s4) & 0xfull);
     call.leave64(v0, static_cast<uint64_t>(static_cast<int16_t>(call.read<uint16_t>(call.sp() + 0x20))));
-    call.leave64(a1, call.read<uint64_t>(call.reg(s0) + 0x90));
+    call.leave64(a1, as<IncognitoEntertainmentGs>(call.reg(s0))->draw01Frame);
     call.leave64(s6, call.reg64(a0) << 24);
-    call.leave64(v1, call.read<uint64_t>(call.reg(s0) + 0x110));
+    call.leave64(v1, as<IncognitoEntertainmentGs>(call.reg(s0))->draw02Frame);
     call.leave64(v0, call.reg64(v0) & 0x1ffull);
     call.leave64(a0, static_cast<uint64_t>(static_cast<int16_t>(call.read<uint16_t>(call.sp() + 0x24))));
     call.leave64(a1, call.reg64(a1) & call.reg64(s5));
@@ -261,16 +266,16 @@ afterSceGsSetDefDrawEnv21:
     call.leave64(a1, call.reg64(a1) | call.reg64(v0));
     call.leave64(v1, call.reg64(v1) | call.reg64(v0));
     call.leave64(a0, call.reg64(a0) | call.reg64(s6));
-    call.write<uint64_t>(call.reg(s0) + 0x110, call.reg64(v1));
+    as<IncognitoEntertainmentGs>(call.reg(s0))->draw02Frame = call.reg64(v1);
     call.move(v0, a0);
-    call.write<uint64_t>(call.reg(s0) + 0x90, call.reg64(a1));
+    as<IncognitoEntertainmentGs>(call.reg(s0))->draw01Frame = call.reg64(a1);
     if (call.reg64(s2) != 0)
         goto zTest1;
     call.leave(v0, 0x8000);
     call.leave64(v0, call.reg64(v0) << 17);
     call.leave64(v0, call.reg64(a0) | call.reg64(v0));
 zTest1:
-    call.write<uint64_t>(call.reg(s0) + 0xa0, call.reg64(v0));
+    as<IncognitoEntertainmentGs>(call.reg(s0))->draw01Zbuf = call.reg64(v0);
     call.move(a1, a0);
     if (call.reg64(s2) != 0)
         goto tags1;
@@ -285,12 +290,12 @@ tags1:
     call.leave(a0, 0x8000);
     call.leave(a2, 0xffffffff);
     call.leave64(a2, call.reg64(a2) >> 4);
-    call.leave64(v0, call.read<uint64_t>(call.reg(s0) + 0x80));
+    call.leave64(v0, as<IncognitoEntertainmentGs>(call.reg(s0))->giftag0Lo);
     call.leave(fp, 0xfffffff0);
-    call.leave64(v1, call.read<uint64_t>(call.reg(s0) + 0x88));
+    call.leave64(v1, as<IncognitoEntertainmentGs>(call.reg(s0))->giftag0Hi);
     call.leave(s7, 0xe);
     call.leave64(v0, call.reg64(v0) & call.reg64(a3));
-    call.write<uint64_t>(call.reg(s0) + 0x120, call.reg64(a1));
+    as<IncognitoEntertainmentGs>(call.reg(s0))->draw02Zbuf = call.reg64(a1);
     call.leave64(v0, call.reg64(v0) | call.reg64(t0));
     call.leave64(v1, call.reg64(v1) & call.reg64(fp));
     call.leave64(v0, call.reg64(v0) | call.reg64(a0));
@@ -299,17 +304,18 @@ tags1:
     call.leave64(v0, call.reg64(v0) & call.reg64(a2));
     call.leave64(v1, call.reg64(v1) | call.reg64(s7));
     call.leave64(v0, call.reg64(v0) | call.reg64(a3));
-    call.write<uint64_t>(call.reg(s0) + 0x88, call.reg64(v1));
-    call.write<uint64_t>(call.reg(s0) + 0x80, call.reg64(v0));
+    as<IncognitoEntertainmentGs>(call.reg(s0))->giftag0Hi = call.reg64(v1);
+    as<IncognitoEntertainmentGs>(call.reg(s0))->giftag0Lo = call.reg64(v0);
     call.leave(a0, call.reg(s0) + 0x190);
     call.move(a1, s2);
     call.leave(t2, 0);
-    call.leave(t0, call.read<uint16_t>((call.reg(s1) + 4)));
+    // type: s1 ViewportDef
+    call.leave(t0, as<ViewportDef>(call.reg(s1))->width);
     call.leave(t3, 0);
     call.leave(t1, as<ViewDefRec>(call.reg(s1) + 0x4)->highHalf);
-    call.leave(a2, call.read<uint16_t>((call.reg(s1) + 0x18)));
+    call.leave(a2, as<ViewportDef>(call.reg(s1))->centerXLow);
     call.leave(v0, call.reg(t0) >> 1);
-    call.leave(a3, call.read<uint16_t>((call.reg(s1) + 0x1c)));
+    call.leave(a3, as<ViewportDef>(call.reg(s1))->centerYLow);
     call.leave(v1, call.reg(t1) >> 1);
     call.leave(a2, call.reg(a2) - call.reg(v0));
     call.leave(t0, call.reg(t0) << 16);
@@ -326,7 +332,8 @@ tags1:
     call.write<uint32_t>(call.sp() + 0x10, 0);
     if (call.callGuest(8, kSceGsSetDefClear, kAfterSceGsSetDefClear1)) return;
 afterSceGsSetDefClear1:
-    call.leave64(a2, static_cast<uint64_t>(static_cast<int16_t>(call.read<uint16_t>(call.reg(s1) + 8))));
+    // type: s1 ViewportDef
+    call.leave64(a2, static_cast<uint64_t>(static_cast<int16_t>(as<ViewportDef>(call.reg(s1))->bufferWidth)));
     call.leave(a0, call.reg(s0) + 0x40);
     call.leave64(a3, static_cast<uint64_t>(static_cast<int16_t>(as<ViewDefRec>(call.reg(s1) + 0x8)->highHalf)));
     call.move(a1, s3);
@@ -334,7 +341,7 @@ afterSceGsSetDefClear1:
     call.leave(t1, 0);
     if (call.callGuest(8, kSceGsSetDefDispEnv, kAfterSceGsSetDefDispEnv2)) return;
 afterSceGsSetDefDispEnv2:
-    call.leave64(a2, call.read<uint64_t>(call.reg(s0) + 0x58));
+    call.leave64(a2, as<IncognitoEntertainmentGs>(call.reg(s0))->disp1Display2);
     call.leave(t0, 0x80);
     as<ViewDb>(call.reg(s0) + 0x40)->byte1 = call.reg(t0);
     call.leave(a3, 0xff800000);
@@ -345,7 +352,7 @@ afterSceGsSetDefDispEnv2:
     call.leave64(a3, call.reg64(a3) | 0xffffull);
     call.leave64(v0, call.reg64(a2) >> 44);
     call.leave64(t0, static_cast<uint64_t>(static_cast<int16_t>(call.read<uint16_t>(call.sp() + 0x22))));
-    call.leave64(t2, call.read<uint64_t>(call.reg(s0) + 0x50));
+    call.leave64(t2, as<IncognitoEntertainmentGs>(call.reg(s0))->disp1Dispfb2);
     call.leave64(v0, call.reg64(v0) & 0x7ffull);
     call.leave(v0, call.reg(v0) - 0x1);
     call.leave64(t0, call.reg64(t0) & 0x1ffull);
@@ -361,11 +368,11 @@ afterSceGsSetDefDispEnv2:
     call.leave64(t0, call.reg64(t0) << 16);
     call.leave64(t0, call.reg64(t0) | 0xffffull);
     call.leave64(a2, call.reg64(a2) | call.reg64(v0));
-    call.leave64(a3, call.read<uint64_t>(call.reg(s0) + 0x40));
+    call.leave64(a3, as<IncognitoEntertainmentGs>(call.reg(s0))->disp1Pmode);
     call.leave64(v0, call.reg64(t2) & call.reg64(t0));
     call.leave(v1, as<ViewDb>(call.reg(s0) + 0x50)->highWord);
     call.leave(t0, 0xfffff000);
-    call.write<uint64_t>(call.reg(s0) + 0x50, call.reg64(t2));
+    as<IncognitoEntertainmentGs>(call.reg(s0))->disp1Dispfb2 = call.reg64(t2);
     call.leave64(a2, call.reg64(a2) & call.reg64(t0));
     call.leave64(v1, call.reg64(v1) & 0xfffull);
     call.leave(t0, 1);
@@ -378,10 +385,10 @@ afterSceGsSetDefDispEnv2:
     as<GameData>(call.reg(s0) - 0x2ab638)->viewDb[6].highDword = call.reg64(a2);
     call.leave(t0, 0x8000);
     call.leave64(t0, call.reg64(t0) << 28);
-    call.write<uint64_t>(call.reg(s0) + 0x40, call.reg64(a3));
+    as<IncognitoEntertainmentGs>(call.reg(s0))->disp1Pmode = call.reg64(a3);
     call.leave64(v0, call.reg64(v0) | call.reg64(t0));
     call.leave(a0, call.reg(s0) + 0x200);
-    call.write<uint64_t>(call.reg(s0) + 0x68, call.reg64(v0));
+    as<IncognitoEntertainmentGs>(call.reg(s0))->disp1Display1 = call.reg64(v0);
     call.move(a1, s3);
     call.move(t0, s2);
     call.move(t1, s4);
@@ -389,7 +396,8 @@ afterSceGsSetDefDispEnv2:
     call.leave64(a3, static_cast<uint64_t>(static_cast<int16_t>(as<ViewDefRec>(call.reg(s1) + 0x8)->highHalf)));
     if (call.callGuest(8, kSceGsSetDefDrawEnv, kAfterSceGsSetDefDrawEnv2)) return;
 afterSceGsSetDefDrawEnv2:
-    call.leave64(a2, static_cast<uint64_t>(static_cast<int16_t>(call.read<uint16_t>(call.reg(s1) + 8))));
+    // type: s1 ViewportDef
+    call.leave64(a2, static_cast<uint64_t>(static_cast<int16_t>(as<ViewportDef>(call.reg(s1))->bufferWidth)));
     call.move(a1, s3);
     call.leave64(a3, static_cast<uint64_t>(static_cast<int16_t>(as<ViewDefRec>(call.reg(s1) + 0x8)->highHalf)));
     call.move(t1, s4);
@@ -398,8 +406,8 @@ afterSceGsSetDefDrawEnv2:
     if (call.callGuest(8, kSceGsSetDefDrawEnv2, kAfterSceGsSetDefDrawEnv22)) return;
 afterSceGsSetDefDrawEnv22:
     call.leave64(v0, static_cast<uint64_t>(static_cast<int16_t>(call.read<uint16_t>(call.sp() + 0x22))));
-    call.leave64(a0, call.read<uint64_t>(call.reg(s0) + 0x200));
-    call.leave64(v1, call.read<uint64_t>(call.reg(s0) + 0x280));
+    call.leave64(a0, as<IncognitoEntertainmentGs>(call.reg(s0))->draw11Frame);
+    call.leave64(v1, as<IncognitoEntertainmentGs>(call.reg(s0))->draw12Frame);
     call.leave64(v0, call.reg64(v0) & 0x1ffull);
     call.leave64(a1, static_cast<uint64_t>(static_cast<int16_t>(call.read<uint16_t>(call.sp() + 0x24))));
     call.leave64(a0, call.reg64(a0) & call.reg64(s5));
@@ -407,16 +415,16 @@ afterSceGsSetDefDrawEnv22:
     call.leave64(a0, call.reg64(a0) | call.reg64(v0));
     call.leave64(v1, call.reg64(v1) | call.reg64(v0));
     call.leave64(a1, call.reg64(a1) | call.reg64(s6));
-    call.write<uint64_t>(call.reg(s0) + 0x280, call.reg64(v1));
+    as<IncognitoEntertainmentGs>(call.reg(s0))->draw12Frame = call.reg64(v1);
     call.move(v0, a1);
-    call.write<uint64_t>(call.reg(s0) + 0x200, call.reg64(a0));
+    as<IncognitoEntertainmentGs>(call.reg(s0))->draw11Frame = call.reg64(a0);
     if (call.reg64(s2) != 0)
         goto zTest2;
     call.leave(v0, 0x8000);
     call.leave64(v0, call.reg64(v0) << 17);
     call.leave64(v0, call.reg64(a1) | call.reg64(v0));
 zTest2:
-    call.write<uint64_t>(call.reg(s0) + 0x210, call.reg64(v0));
+    as<IncognitoEntertainmentGs>(call.reg(s0))->draw11Zbuf = call.reg64(v0);
     call.move(a0, a1);
     if (call.reg64(s2) != 0)
         goto tags2;
@@ -428,11 +436,11 @@ tags2:
     call.leave(a2, 0xffff8000);
     tmb::decomp::lifted::st128(call, (call.reg(s0) + 0x1f0), &call.ctx->r[v0]);
     call.leave(a3, 0x16);
-    call.write<uint64_t>(call.reg(s0) + 0x290, call.reg64(a0));
+    as<IncognitoEntertainmentGs>(call.reg(s0))->draw12Zbuf = call.reg64(a0);
     call.leave(t0, 0x8000);
-    call.leave64(v0, call.read<uint64_t>(call.reg(s0) + 0x1f0));
+    call.leave64(v0, as<IncognitoEntertainmentGs>(call.reg(s0))->giftag1Lo);
     call.leave(a0, call.reg(s0) + 0x300);
-    call.leave64(v1, call.read<uint64_t>(call.reg(s0) + 0x1f8));
+    call.leave64(v1, as<IncognitoEntertainmentGs>(call.reg(s0))->giftag1Hi);
     call.move(a1, s2);
     call.leave64(v0, call.reg64(v0) & call.reg64(a2));
     call.write<uint32_t>(call.sp(), 0);
@@ -448,15 +456,16 @@ tags2:
     call.leave64(a3, call.reg64(a3) << 45);
     call.write<uint32_t>(call.sp() + 8, 0);
     call.leave64(v0, call.reg64(v0) | call.reg64(a3));
-    call.write<uint64_t>(call.reg(s0) + 0x1f0, call.reg64(v0));
+    as<IncognitoEntertainmentGs>(call.reg(s0))->giftag1Lo = call.reg64(v0);
     call.leave(t2, 0);
     call.write<uint32_t>(call.sp() + 0x10, 0);
     call.leave(t3, 0);
-    call.leave(t0, call.read<uint16_t>((call.reg(s1) + 4)));
+    // type: s1 ViewportDef
+    call.leave(t0, as<ViewportDef>(call.reg(s1))->width);
     call.leave(t1, as<ViewDefRec>(call.reg(s1) + 0x4)->highHalf);
-    call.leave(a3, call.read<uint16_t>((call.reg(s1) + 0x1c)));
+    call.leave(a3, as<ViewportDef>(call.reg(s1))->centerYLow);
     call.leave(v1, call.reg(t0) >> 1);
-    call.leave(a2, call.read<uint16_t>((call.reg(s1) + 0x18)));
+    call.leave(a2, as<ViewportDef>(call.reg(s1))->centerXLow);
     call.leave(v0, call.reg(t1) >> 1);
     call.leave(a3, call.reg(a3) - call.reg(v0));
     call.leave(t0, call.reg(t0) << 16);
@@ -503,7 +512,8 @@ TMB_ROUTINE(0x1d6708, "ieGsPutDispEnv__24IncognitoEntertainmentGSPQ224IncognitoE
     call.leave(v1, 0xfffffffe);
     call.leave(t2, call.reg(a0) + call.reg(a1));
     call.leave(t1, 0x12000000);
-    call.leave(v0, call.read<uint32_t>(call.reg(t2)));
+    // type: t2 IncognitoEntertainmentGs
+    call.leave(v0, as<IncognitoEntertainmentGs>(call.reg(t2))->disp0PmodeLow);
     call.leave(a0, 0 < call.reg64(a2));
     call.leave(t0, 0x12000000);
     call.leave(a3, 0x12000000);
@@ -513,10 +523,10 @@ TMB_ROUTINE(0x1d6708, "ieGsPutDispEnv__24IncognitoEntertainmentGSPQ224IncognitoE
     call.leave64(a3, call.reg64(a3) | 0x90ull);
     call.leave64(v0, call.reg64(v0) | 0x2ull);
     call.leave(a0, 0x12000000);
-    call.write<uint32_t>(call.reg(t2), call.reg(v0));
+    as<IncognitoEntertainmentGs>(call.reg(t2))->disp0PmodeLow = call.reg(v0);
     call.leave64(a0, call.reg64(a0) | 0xa0ull);
     call.leave(a1, 0x12000000);
-    call.leave64(v1, call.read<uint64_t>(call.reg(t2)));
+    call.leave64(v1, as<IncognitoEntertainmentGs>(call.reg(t2))->disp0Pmode);
     call.leave64(a1, call.reg64(a1) | 0xe0ull);
     if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1d6754))
         tmb::decomp::lifted::st<uint64_t>(call, call.reg(t1), call.reg64(v1));
@@ -526,22 +536,22 @@ TMB_ROUTINE(0x1d6708, "ieGsPutDispEnv__24IncognitoEntertainmentGSPQ224IncognitoE
     call.leave64(v1, as<GameData>(call.reg(t2) - 0x2ab650)->viewDb[2].lowDword);
     if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1d6764))
         tmb::decomp::lifted::st<uint64_t>(call, call.reg(a3), call.reg64(v1));
-    call.leave64(v0, call.read<uint64_t>(call.reg(t2) + 0x18));
+    call.leave64(v0, as<IncognitoEntertainmentGs>(call.reg(t2))->disp0Display2);
     if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1d676c))
         tmb::decomp::lifted::st<uint64_t>(call, call.reg(a0), call.reg64(v0));
-    call.leave64(v1, call.read<uint64_t>(call.reg(t2) + 0x20));
+    call.leave64(v1, as<IncognitoEntertainmentGs>(call.reg(t2))->disp0Bgcolor);
     if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1d6774))
         tmb::decomp::lifted::st<uint64_t>(call, call.reg(a1), call.reg64(v1));
     call.leave(v0, 0x12000000);
     if (call.reg64(a2) == 0)
         goto finish;
-    call.leave64(a0, call.read<uint64_t>(call.reg(t2) + 0x30));
+    call.leave64(a0, as<IncognitoEntertainmentGs>(call.reg(t2))->disp0Dispfb1);
     call.leave64(v0, call.reg64(v0) | 0x80ull);
     call.leave(v1, 0x12000000);
     if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1d678c))
         tmb::decomp::lifted::st<uint64_t>(call, call.reg(v0), call.reg64(a0));
     call.leave64(v1, call.reg64(v1) | 0x70ull);
-    call.leave64(v0, call.read<uint64_t>(call.reg(t2) + 0x28));
+    call.leave64(v0, as<IncognitoEntertainmentGs>(call.reg(t2))->disp0Display1);
     if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1d6798))
         tmb::decomp::lifted::st<uint64_t>(call, call.reg(v1), call.reg64(v0));
 finish:
@@ -694,8 +704,9 @@ afterViewGetDef:
     call.leave(v0, 1);
     if (call.reg64(s5) != 0)
         goto view1Or2;
-    call.leave(v0, call.read<uint16_t>((call.reg(s3) + 4)));
-    call.leave(v1, call.read<uint16_t>((call.reg(s3) + 0x18)));
+    // type: s3 ViewportDef
+    call.leave(v0, as<ViewportDef>(call.reg(s3))->width);
+    call.leave(v1, as<ViewportDef>(call.reg(s3))->centerXLow);
     call.leave(v0, call.reg(v0) >> 1);
     call.leave(a0, as<ViewDefRec>(call.reg(s3) + 0x4)->highHalf);
     call.leave(v1, call.reg(v1) - call.reg(v0));
@@ -711,12 +722,13 @@ view1Or2:
     }
     if (call.reg64(s5) != call.reg64(v0))
     {
-        call.leave(v0, call.read<uint16_t>((call.reg(s3) + 8)));
+        // type: s3 ViewportDef
+        call.leave(v0, as<ViewportDef>(call.reg(s3))->bufferWidth);
         goto centreXY;
     }
-    call.leave(v1, call.read<uint16_t>((call.reg(s3) + 4)));
+    call.leave(v1, as<ViewportDef>(call.reg(s3))->width);
     call.leave(a1, 0x800);
-    call.leave(a0, call.read<uint16_t>((call.reg(s3) + 0x18)));
+    call.leave(a0, as<ViewportDef>(call.reg(s3))->centerXLow);
     call.leave(v1, call.reg(v1) >> 1);
     call.leave(v0, as<ViewDefRec>(call.reg(s3) + 0x8)->highHalf);
     call.leave(a0, call.reg(a0) - call.reg(v1));
@@ -732,8 +744,9 @@ view1Or2:
 manyViews:
     if (call.reg64(s5) != 0)
         goto rearView;
-    call.leave(v0, call.read<uint16_t>((call.reg(s3) + 4)));
-    call.leave(v1, call.read<uint16_t>((call.reg(s3) + 0x18)));
+    // type: s3 ViewportDef
+    call.leave(v0, as<ViewportDef>(call.reg(s3))->width);
+    call.leave(v1, as<ViewportDef>(call.reg(s3))->centerXLow);
     call.leave(v0, call.reg(v0) >> 1);
     call.leave(a0, as<ViewDefRec>(call.reg(s3) + 0x4)->highHalf);
     call.leave(v1, call.reg(v1) - call.reg(v0));
@@ -741,7 +754,7 @@ manyViews:
     call.leave(a0, call.reg(a0) >> 1);
     as<ViewDb>(call.reg(s0) + 0x20)->lowHalf = call.reg(v1);
     as<ViewDb>(call.reg(s4) + 0x20)->lowHalf = call.reg(v1);
-    call.leave(v0, call.read<uint16_t>((call.reg(s3) + 0x1c)));
+    call.leave(v0, as<ViewportDef>(call.reg(s3))->centerYLow);
     call.leave(v0, call.reg(v0) - call.reg(a0));
     call.leave(v0, call.reg(v0) << 4);
     as<ViewDb>(call.reg(s0) + 0x20)->half4 = call.reg(v0);
@@ -752,11 +765,13 @@ rearView:
 afterViewIsRearViewLarge:
     if (call.reg64(v0) == 0)
     {
-        call.leave(v0, call.read<uint16_t>((call.reg(s3) + 8)));
+        // type: s3 ViewportDef
+        call.leave(v0, as<ViewportDef>(call.reg(s3))->bufferWidth);
         goto centreXY;
     }
 centreX:
-    call.leave(v0, call.read<uint16_t>((call.reg(s3) + 8)));
+    // type: s3 ViewportDef
+    call.leave(v0, as<ViewportDef>(call.reg(s3))->bufferWidth);
     call.leave(v1, 0x800);
     call.leave(a0, as<ViewDefRec>(call.reg(s3) + 0x4)->highHalf);
     call.leave(v0, call.reg(v0) >> 1);
@@ -766,7 +781,8 @@ centreX:
 storeXY:
     as<ViewDb>(call.reg(s0) + 0x20)->lowHalf = call.reg(v1);
     as<ViewDb>(call.reg(s4) + 0x20)->lowHalf = call.reg(v1);
-    call.leave(v0, call.read<uint16_t>((call.reg(s3) + 0x1c)));
+    // type: s3 ViewportDef
+    call.leave(v0, as<ViewportDef>(call.reg(s3))->centerYLow);
     call.leave(v0, call.reg(v0) - call.reg(a0));
     call.leave(v0, call.reg(v0) << 4);
     as<ViewDb>(call.reg(s0) + 0x20)->half4 = call.reg(v0);

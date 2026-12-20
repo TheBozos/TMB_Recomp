@@ -5,6 +5,10 @@
 using tmb::decomp::sdata;
 #include "tmb/decomp/ps2float.h"
 #include "tmb/decomp/routine.h"
+#include "records/Vehicle.h"
+#include "records/TheGame.h"
+#include "records/PrisonLevelSound.h"
+#include "records/AttractSystem.h"
 #include "records/Prison.h"
 #include "records/ElectrocutionPeds.h"
 #include "records/hierswitch.h"
@@ -14,6 +18,10 @@ using tmb::decomp::sdata;
 namespace sym = tmb::decomp::symbols;
 namespace ps2 = tmb::decomp::ps2;
 using tmb::decomp::Call;
+using tmb::decomp::records::Vehicle;
+using tmb::decomp::records::TheGame;
+using tmb::decomp::records::PrisonLevelSound;
+using tmb::decomp::records::AttractSystem;
 using tmb::decomp::records::Prison;
 using tmb::decomp::records::ElectrocutionPeds;
 using tmb::decomp::as;
@@ -407,7 +415,7 @@ TMB_ROUTINE(0x157a60, "prisonInitBefore__6Prison", calls, none)
     f[13] = call.read<uint32_t>(kUnlockY);
     call.leave(a2, 0x12c);
     f[14] = call.read<uint32_t>(kUnlockZ);
-    call.write<uint32_t>(call.reg(a3) + 0x68, f[0]);
+    as<PrisonLevelSound>(call.reg(a3))->islandSpeed = f[0];
     call.write<uint32_t>(prison + kState, 0);
     call.write<uint32_t>(prison + 0x100, 0);
     call.jumpGuest(kCarUnlockInit);
@@ -808,10 +816,10 @@ waved:
         return;
 eased:
     // type: s0 Prison
-    call.write<uint32_t>(call.reg(s0) + 0xfc, f[0]);
-    island = call.read<uint32_t>(call.reg(s0));
+    as<Prison>(call.reg(s0))->islandSpeed = f[0];
+    island = as<Prison>(call.reg(s0))->islandNode;
     call.leave(v0, island);
-    call.write<uint32_t>(call.reg(s0) + 0x184, f[0]);
+    as<Prison>(call.reg(s0))->levelSound[0].islandSpeed = f[0];
     f[12] = f[0];
     f[0] = call.read<uint32_t>(island + 0x14);
 sink:
@@ -1038,7 +1046,8 @@ moved:
         call.leave(a0, sdata->game + 0x1a8000);
         call.leave(a1, 2);
         call.leave(v1, 1);
-        call.write<uint32_t>(call.reg(a0) + 0x2b14, 1);
+        // type: a0 TheGame 0x1a8000
+        as<TheGame>(call.reg(a0) - 0x1a8000)->prisonGatesStarted = 1;
         as<Prison>(call.reg(s0))->state = 2;
     }
     // The first switch (+0xc).
@@ -1340,7 +1349,7 @@ checked:
     if (call.callGuest(8, kLevelSound, kSounded))
         return;
 sounded:
-    call.leave(a1, call.read<uint32_t>(call.reg(s5) + 0x14));
+    call.leave(a1, as<Prison>(call.reg(s5) - 0xd4)->electrocutionPeds[0].timer);
     call.move(a0, s3);
     if (call.callGuest(8, kElectrocutionSound, kElectrocutionSounded))
         return;
@@ -1479,14 +1488,17 @@ TMB_ROUTINE(0x159128, "prisonUpdateCraneDestruct__6Prison", calls, none)
     }
     call.open64(0x60, {{s1, 0x10}, {ra, 0x50}, {s4, 0x40}, {s3, 0x30}, {s2, 0x20}, {s0, 0}});
     call.move(s1, a0);
-    flags = call.read<uint32_t>(call.reg(s1) + 0x104);
+    // type: s1 Prison
+    flags = as<Prison>(call.reg(s1))->craneFlags;
     call.leave(a0, flags);
     call.leave(v1, flags & 1u);
     if (flags == 0)
         goto done;
     {
-        const int32_t right = call.read<int32_t>(call.reg(s1) + 0x108);
-        const int32_t left = call.read<int32_t>(call.reg(s1) + 0x10c);
+        // type: s1 Prison
+        const int32_t right = std::bit_cast<int32_t>(as<Prison>(call.reg(s1))->craneRightCounter);
+        // type: s1 Prison
+        const int32_t left = std::bit_cast<int32_t>(as<Prison>(call.reg(s1))->craneLeftCounter);
         call.leave(a1, left);
         call.leave(a2, right);
         call.leave(v0, right < left ? 1 : 0);
@@ -1508,7 +1520,7 @@ rightLoop:
         if (call.callGuest(8, kParticleCreateFx, kRightPuffed))
             return;
     rightPuffed:
-        call.leave(a2, call.read<uint32_t>(call.reg(s1) + 0x108));
+        call.leave(a2, as<Prison>(call.reg(s1))->craneRightCounter);
     }
     call.leave(s3, call.reg(s3) + 0x10);
     call.leave(s0, call.reg(s0) - 1);
@@ -1522,16 +1534,16 @@ rightLoop:
     counter = call.reg(a2) + 1;
     call.leave(v0, counter);
     call.leave(v1, static_cast<int32_t>(counter) < 321 ? 1 : 0);
-    call.write<uint32_t>(call.reg(s1) + 0x108, counter);
+    as<Prison>(call.reg(s1))->craneRightCounter = counter;
     if (call.reg(v1) == 0)
     {
-        call.leave(a0, call.read<uint32_t>(call.reg(s1) + 0x110));
+        call.leave(a0, as<Prison>(call.reg(s1))->craneRightSwitchNode);
         call.leave(a1, 1);
         if (call.callGuest(8, kHierSetSwitch, kRightSwitched))
             return;
     }
 rightSwitched:
-    call.leave(a0, call.read<uint32_t>(call.reg(s1) + 0x104));
+    call.leave(a0, as<Prison>(call.reg(s1))->craneFlags);
 left:
     call.leave(v0, call.reg(a0) & 2u);
     call.leave(v1, 0x250000);
@@ -1539,7 +1551,7 @@ left:
         goto center;
     // The left crane.
     call.leave(v0, 0x250000);
-    call.leave(a1, call.read<uint32_t>(call.reg(s1) + 0x10c));
+    call.leave(a1, as<Prison>(call.reg(s1))->craneLeftCounter);
     call.leave(s3, sym::s_craneDustPointsLeft);
     call.leave(s2, sym::s_craneDustTimesLeft);
     call.leave(s0, 5);
@@ -1551,7 +1563,7 @@ leftLoop:
         if (call.callGuest(8, kParticleCreateFx, kLeftPuffed))
             return;
     leftPuffed:
-        call.leave(a1, call.read<uint32_t>(call.reg(s1) + 0x10c));
+        call.leave(a1, as<Prison>(call.reg(s1))->craneLeftCounter);
     }
     call.leave(s3, call.reg(s3) + 0x10);
     call.leave(s0, call.reg(s0) - 1);
@@ -1565,10 +1577,10 @@ leftLoop:
     counter = call.reg(a1) + 1;
     call.leave(v0, counter);
     call.leave(v1, static_cast<int32_t>(counter) < 321 ? 1 : 0);
-    call.write<uint32_t>(call.reg(s1) + 0x10c, counter);
+    as<Prison>(call.reg(s1))->craneLeftCounter = counter;
     if (call.reg(v1) == 0)
     {
-        call.leave(a0, call.read<uint32_t>(call.reg(s1) + 0x114));
+        call.leave(a0, as<Prison>(call.reg(s1))->craneLeftSwitchNode);
         call.leave(a1, 1);
         if (call.callGuest(8, kHierSetSwitch, kLeftSwitched))
             return;
@@ -1790,7 +1802,7 @@ aiSet:
 aiCounted:
     call.leave(v0, call.reg(a1) + 0x1b0000);
     // type: v0 TheGame 0x1b0000
-    call.write<uint32_t>(call.reg(v0) + 0x3dc0, call.reg(s1));
+    as<TheGame>(call.reg(v0) - 0x1b0000)->aiCarCount = call.reg(s1);
     goto switch8;
 enable:
     call.leave(v0, static_cast<int64_t>(call.reg64(s1)) < static_cast<int64_t>(call.reg64(a0)) ? 1 : 0);
@@ -1819,7 +1831,7 @@ enabled:
 enableNext:
     // type: v1 TheGame 0x1b0000
     call.leave(s1, call.reg(s1) + 1);
-    call.leave(v0, call.read<uint32_t>(call.reg(v1) + 0x3dc0));
+    call.leave(v0, as<TheGame>(call.reg(v1) - 0x1b0000)->aiCarCount);
     call.leave(v0, static_cast<int64_t>(call.reg64(s1)) < static_cast<int64_t>(call.reg64(v0)) ? 1 : 0);
     call.leave(v1, call.reg(s1) << 2);
     if (call.reg(v0) != 0)
@@ -1959,7 +1971,7 @@ TMB_ROUTINE(0x157c58, "prisonInitAfter__6Prison", calls, none)
     call.leave(s0, call.reg(s1) + 0x68);
     as<Prison>(call.reg(s1))->craneFlags = 0;
     as<Prison>(call.reg(s1))->craneRightCounter = 0;
-    call.write<uint32_t>(call.reg(s1) + 0x10c, 0);
+    as<Prison>(call.reg(s1))->craneLeftCounter = 0;
     if (call.callGuest(8, kAnimationGetHandle, kHandle1)) return;
 handle1:
     call.leave(a0, call.reg(s1) + 0x20);
@@ -2104,7 +2116,8 @@ soundInit:
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(a0, 1);
     call.leave(v1, call.reg(v1) + call.reg(v0));
-    call.write<uint32_t>(call.reg(v1) + 0x60c0, call.reg(a0));
+    // type: v1 TheGame 0x198000
+    as<TheGame>(call.reg(v1) - 0x198000)->healthStandCount = call.reg(a0);
     return finish();
 }
 TMB_RESUMES(0x157c58, 0x157ca4u, 0x157cb8u, 0x157cccu, 0x157ce0u, 0x157cf4u, 0x157d08u, 0x157d1cu, 0x157d30u, 0x157d4cu, 0x157d64u, 0x157d80u, 0x157d98u, 0x157dacu, 0x157dc8u, 0x157df0u, 0x157e0cu, 0x157e14u, 0x157e1cu, 0x157e34u, 0x157e3cu);
@@ -2231,7 +2244,8 @@ mode:
     call.leave(v0, 0x1a0000);
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(v0, call.reg(v1) + call.reg(v0));
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x6650));
+    // type: v0 TheGame 0x1a8000
+    call.leave(a0, as<TheGame>(call.reg(v0) - 0x1a8000)->gameMode);
     if (call.reg64(a0) == 0)
     {
         call.leave(v0, call.read<uint32_t>(call.reg(s2) + 0x14));
@@ -2246,10 +2260,12 @@ mode:
             goto open;
     }
     call.leave(v1, call.reg(v1) + call.reg(v0));
-    call.leave(a1, call.read<uint32_t>(call.reg(v1) + 0x3dc4));
+    // type: v1 TheGame 0x1b0000
+    call.leave(a1, as<TheGame>(call.reg(v1) - 0x1b0000)->aiListCount);
     if (call.reg64(a1) != 0)
     {
-        call.leave(v1, call.read<uint32_t>(call.reg(v1) + 0x3dd0));
+        // type: v1 TheGame 0x1b0000
+        call.leave(v1, as<TheGame>(call.reg(v1) - 0x1b0000)->aliveAiCount);
         goto aiCount;
     }
     call.leave(v0, 2);
@@ -2302,34 +2318,42 @@ doorStarted:
     call.leave(a0, 1);
     call.leave(v0, call.reg(a1) + call.reg(v0));
     as<Prison>(call.reg(s2))->state = call.reg(a0);
-    call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x6650));
+    // type: v0 TheGame 0x1a8000
+    call.leave(v1, as<TheGame>(call.reg(v0) - 0x1a8000)->gameMode);
     call.leave(s0, 0x1b0000);
     if (call.reg64(v1) == 0)
         goto transitions;
     call.leave(v0, call.reg(a1) + call.reg(s0));
-    call.leave(v0, call.read<uint32_t>(call.reg(v0) + 0x28c8));
+    // type: v0 TheGame 0x1b0000
+    call.leave(v0, as<TheGame>(call.reg(v0) - 0x1b0000)->aiVehicle2);
     call.move(a0, a1);
     if (call.reg64(v0) == 0)
         goto transitions;
-    call.leave(a3, call.read<uint32_t>(call.reg(v0) + 0x20a4));
-    call.leave(a2, call.read<uint32_t>(call.reg(v0) + 0x20a8));
+    // type: v0 Vehicle
+    call.leave(a3, as<Vehicle>(call.reg(v0))->carId);
+    // type: v0 Vehicle
+    call.leave(a2, as<Vehicle>(call.reg(v0))->vehicleKind);
     call.leave(a1, 2);
     if (call.callGuest(8, kSetAICar, kCar2Set)) return;
 car2Set:
     call.leave(a0, sdata->game);
     call.leave(v1, call.reg(a0) + call.reg(s0));
-    call.leave(v0, call.read<uint32_t>(call.reg(v1) + 0x28cc));
+    // type: v1 TheGame 0x1b0000
+    call.leave(v0, as<TheGame>(call.reg(v1) - 0x1b0000)->aiVehicle3);
     call.leave(a1, 3);
     if (call.reg64(v0) == 0)
         goto noThirdCar;
-    call.leave(a3, call.read<uint32_t>(call.reg(v0) + 0x20a4));
-    call.leave(a2, call.read<uint32_t>(call.reg(v0) + 0x20a8));
+    // type: v0 Vehicle
+    call.leave(a3, as<Vehicle>(call.reg(v0))->carId);
+    // type: v0 Vehicle
+    call.leave(a2, as<Vehicle>(call.reg(v0))->vehicleKind);
     if (call.callGuest(8, kSetAICar, kCar3Set)) return;
 car3Set:
     call.leave(v0, sdata->game);
     call.leave(v1, 4);
     call.leave(v0, call.reg(v0) + call.reg(s0));
-    call.write<uint32_t>(call.reg(v0) + 0x3dc0, call.reg(v1));
+    // type: v0 TheGame 0x1b0000
+    as<TheGame>(call.reg(v0) - 0x1b0000)->aiCarCount = call.reg(v1);
     goto transitions;
 noThirdCar:
     call.leave(v0, 3);
@@ -2395,7 +2419,8 @@ TMB_ROUTINE(0x158a00, "prisonUpdateTransitionPoints__6Prison", calls, none)
     call.leave(a3, sdata->game);
     call.leave(v0, 0x1b0000);
     call.leave(v0, call.reg(a3) + call.reg(v0));
-    call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x3dc0));
+    // type: v0 TheGame 0x1b0000
+    call.leave(v1, as<TheGame>(call.reg(v0) - 0x1b0000)->aiCarCount);
     call.leave(v0, 1);
     if (call.reg64(v1) == 0)
         goto done;
@@ -2411,52 +2436,54 @@ TMB_ROUTINE(0x158a00, "prisonUpdateTransitionPoints__6Prison", calls, none)
     call.leave64(v0, call.reg64(v0) | 0x5290ull);
     call.leave(v1, 0x5c);
     call.leave(v0, call.reg(a3) + call.reg(v0));
+    // type: v0 AttractSystem
     call.leave(a2, 4);
     call.leave(t8, call.reg(v0) + 0x260);
     // type: t8 AttractPoint
     call.leave(a1, 0x5d);
-    call.write<uint8_t>(call.reg(t8) + 0x1e, call.reg(a0));
+    as<AttractSystem>(call.reg(t8) - 0x260)->points[0].linkCount = std::bit_cast<int8_t>(static_cast<uint8_t>(call.reg(a0)));
     call.leave(a3, 0x1c);
-    call.write<uint16_t>(call.reg(t8) + 0x14, call.reg(v1));
+    as<AttractSystem>(call.reg(t8) - 0x260)->points[0].links[2] = std::bit_cast<int16_t>(static_cast<uint16_t>(call.reg(v1)));
     call.leave(t0, 5);
     call.leave(t8, call.reg(v0) + 0x280);
     // type: t8 AttractPoint
     call.leave(t3, 0x1f);
-    call.write<uint8_t>(call.reg(t8) + 0x1e, call.reg(a2));
+    as<AttractSystem>(call.reg(t8) - 0x280)->points[1].linkCount = std::bit_cast<int8_t>(static_cast<uint8_t>(call.reg(a2)));
     call.leave(t2, 0x5a);
-    call.write<uint16_t>(call.reg(t8) + 0x16, call.reg(a1));
+    as<AttractSystem>(call.reg(t8) - 0x280)->points[1].links[3] = std::bit_cast<int16_t>(static_cast<uint16_t>(call.reg(a1)));
     call.leave(v1, 0x150000);
     call.leave(t8, call.reg(v0) + 0x600);
     // type: t8 AttractPoint
     call.leave64(v1, call.reg64(v1) | 0xba50ull);
-    call.write<uint8_t>(call.reg(t8) + 0x1e, call.reg(a2));
+    as<AttractSystem>(call.reg(t8) - 0x600)->points[29].linkCount = std::bit_cast<int8_t>(static_cast<uint8_t>(call.reg(a2)));
     call.leave(t1, 0x5f);
-    call.write<uint16_t>(call.reg(t8) + 0x16, call.reg(a3));
+    as<AttractSystem>(call.reg(t8) - 0x600)->points[29].links[3] = std::bit_cast<int16_t>(static_cast<uint16_t>(call.reg(a3)));
     call.leave(a1, 0x17);
     call.leave(t8, call.reg(v0) + 0x620);
     // type: t8 AttractPoint
     call.leave(a2, 0x31);
-    call.write<uint8_t>(call.reg(t8) + 0x1e, call.reg(t0));
+    as<AttractSystem>(call.reg(t8) - 0x620)->points[30].linkCount = std::bit_cast<int8_t>(static_cast<uint8_t>(call.reg(t0)));
     call.leave(a3, 0x30);
-    call.write<uint16_t>(call.reg(t8) + 0x18, call.reg(t3));
+    as<AttractSystem>(call.reg(t8) - 0x620)->points[30].links[4] = std::bit_cast<int16_t>(static_cast<uint16_t>(call.reg(t3)));
     call.leave(t8, call.reg(v0) + 0xdc0);
     // type: t8 AttractPoint
-    call.write<uint8_t>(call.reg(t8) + 0x1e, call.reg(a0));
-    call.write<uint16_t>(call.reg(t8) + 0x14, call.reg(t2));
+    as<AttractSystem>(call.reg(t8) - 0xdc0)->points[91].linkCount = std::bit_cast<int8_t>(static_cast<uint8_t>(call.reg(a0)));
+    as<AttractSystem>(call.reg(t8) - 0xdc0)->points[91].links[2] = std::bit_cast<int16_t>(static_cast<uint16_t>(call.reg(t2)));
     call.leave(t8, call.reg(v0) + 0xe20);
     // type: t8 AttractPoint
-    call.write<uint8_t>(call.reg(t8) + 0x1e, call.reg(a0));
-    call.write<uint16_t>(call.reg(t8) + 0x14, call.reg(t1));
+    as<AttractSystem>(call.reg(t8) - 0xe20)->points[94].linkCount = std::bit_cast<int8_t>(static_cast<uint8_t>(call.reg(a0)));
+    as<AttractSystem>(call.reg(t8) - 0xe20)->points[94].links[2] = std::bit_cast<int16_t>(static_cast<uint16_t>(call.reg(t1)));
     call.leave(v0, sdata->game);
     call.leave(v0, call.reg(v0) + call.reg(v1));
+    // type: v0 AttractSystem 0x67c0
     call.leave(t0, call.reg(v0) + 0x4650);
     // type: t0 AttractGroup
-    call.write<uint8_t>(call.reg(t0) + 0x18a, call.reg(a2));
-    call.write<uint8_t>(call.reg(t0) + 0x189, call.reg(a1));
+    as<AttractSystem>(call.reg(t0) - 0xae10)->groups[45].tailFlags[2] = call.reg(a2);
+    as<AttractSystem>(call.reg(t0) - 0xae10)->groups[45].tailFlags[1] = call.reg(a1);
     call.leave(t0, call.reg(v0) + 0x47e0);
     // type: t0 AttractGroup
-    call.write<uint8_t>(call.reg(t0) + 0x18a, call.reg(a3));
-    call.write<uint8_t>(call.reg(t0) + 0x189, call.reg(a1));
+    as<AttractSystem>(call.reg(t0) - 0xafa0)->groups[46].tailFlags[2] = call.reg(a3);
+    as<AttractSystem>(call.reg(t0) - 0xafa0)->groups[46].tailFlags[1] = call.reg(a1);
     goto done;
 notOne:
     {
@@ -2469,147 +2496,151 @@ notOne:
     call.leave64(v0, call.reg64(v0) | 0x5290ull);
     call.leave(v1, 0x3a);
     call.leave(v0, call.reg(a3) + call.reg(v0));
+    // type: v0 AttractSystem
     call.leave(t1, 4);
     call.leave(t8, call.reg(v0) + 0x2a0);
     // type: t8 AttractPoint
     call.leave(t6, 0x4e);
-    call.write<uint8_t>(call.reg(t8) + 0x1e, call.reg(a1));
+    as<AttractSystem>(call.reg(t8) - 0x2a0)->points[2].linkCount = std::bit_cast<int8_t>(static_cast<uint8_t>(call.reg(a1)));
     call.leave(t4, 0x4f);
-    call.write<uint16_t>(call.reg(t8) + 0x18, call.reg(v1));
+    as<AttractSystem>(call.reg(t8) - 0x2a0)->points[2].links[4] = std::bit_cast<int16_t>(static_cast<uint16_t>(call.reg(v1)));
     call.leave(a0, 6);
     call.leave(t8, call.reg(v0) + 0x2c0);
     // type: t8 AttractPoint
     call.leave(a2, 0x50);
-    call.write<uint8_t>(call.reg(t8) + 0x1e, call.reg(t1));
+    as<AttractSystem>(call.reg(t8) - 0x2c0)->points[3].linkCount = std::bit_cast<int8_t>(static_cast<uint8_t>(call.reg(t1)));
     call.leave(t5, 0x4d);
-    call.write<uint16_t>(call.reg(t8) + 0x16, call.reg(t6));
+    as<AttractSystem>(call.reg(t8) - 0x2c0)->points[3].links[3] = std::bit_cast<int16_t>(static_cast<uint16_t>(call.reg(t6)));
     call.leave(t0, 0x150000);
     call.leave(t8, call.reg(v0) + 0x660);
     // type: t8 AttractPoint
     call.leave64(t0, call.reg64(t0) | 0xba50ull);
-    call.write<uint8_t>(call.reg(t8) + 0x1e, call.reg(a0));
+    as<AttractSystem>(call.reg(t8) - 0x660)->points[32].linkCount = std::bit_cast<int8_t>(static_cast<uint8_t>(call.reg(a0)));
     call.leave(s2, 0x1b);
-    call.write<uint16_t>(call.reg(t8) + 0x1a, call.reg(t4));
+    as<AttractSystem>(call.reg(t8) - 0x660)->points[32].links[5] = std::bit_cast<int16_t>(static_cast<uint16_t>(call.reg(t4)));
     call.leave(s0, 0x1d);
     call.leave(t8, call.reg(v0) + 0x680);
     // type: t8 AttractPoint
     call.leave(t2, 0x11);
-    call.write<uint8_t>(call.reg(t8) + 0x1e, call.reg(a1));
+    as<AttractSystem>(call.reg(t8) - 0x680)->points[33].linkCount = std::bit_cast<int8_t>(static_cast<uint8_t>(call.reg(a1)));
     call.leave(t7, 0x35);
-    call.write<uint16_t>(call.reg(t8) + 0x18, call.reg(a2));
+    as<AttractSystem>(call.reg(t8) - 0x680)->points[33].links[4] = std::bit_cast<int16_t>(static_cast<uint16_t>(call.reg(a2)));
     call.leave(a0, 0x1a);
     call.leave(t8, call.reg(v0) + 0x6a0);
     // type: t8 AttractPoint
     call.leave(v1, 0x1e);
-    call.write<uint8_t>(call.reg(t8) + 0x1e, call.reg(t1));
+    as<AttractSystem>(call.reg(t8) - 0x6a0)->points[34].linkCount = std::bit_cast<int8_t>(static_cast<uint8_t>(call.reg(t1)));
     call.leave(a3, 0x1c);
-    call.write<uint16_t>(call.reg(t8) + 0x16, call.reg(t5));
+    as<AttractSystem>(call.reg(t8) - 0x6a0)->points[34].links[3] = std::bit_cast<int16_t>(static_cast<uint16_t>(call.reg(t5)));
     call.leave(t3, 0x1f);
     call.leave(t8, call.reg(v0) + 0xf00);
     // type: t8 AttractPoint
     call.leave(s1, 0x12);
-    call.write<uint8_t>(call.reg(t8) + 0x1e, call.reg(a1));
-    call.write<uint16_t>(call.reg(t8) + 0x16, call.reg(t5));
-    call.write<uint16_t>(call.reg(t8) + 0x18, call.reg(a2));
+    as<AttractSystem>(call.reg(t8) - 0xf00)->points[101].linkCount = std::bit_cast<int8_t>(static_cast<uint8_t>(call.reg(a1)));
+    as<AttractSystem>(call.reg(t8) - 0xf00)->points[101].links[3] = std::bit_cast<int16_t>(static_cast<uint16_t>(call.reg(t5)));
+    as<AttractSystem>(call.reg(t8) - 0xf00)->points[101].links[4] = std::bit_cast<int16_t>(static_cast<uint16_t>(call.reg(a2)));
     call.leave(t8, call.reg(v0) + 0xf80);
     // type: t8 AttractPoint
-    call.write<uint8_t>(call.reg(t8) + 0x1e, call.reg(a1));
-    call.write<uint16_t>(call.reg(t8) + 0x16, call.reg(t6));
-    call.write<uint16_t>(call.reg(t8) + 0x18, call.reg(t4));
+    as<AttractSystem>(call.reg(t8) - 0xf80)->points[105].linkCount = std::bit_cast<int8_t>(static_cast<uint8_t>(call.reg(a1)));
+    as<AttractSystem>(call.reg(t8) - 0xf80)->points[105].links[3] = std::bit_cast<int16_t>(static_cast<uint16_t>(call.reg(t6)));
+    as<AttractSystem>(call.reg(t8) - 0xf80)->points[105].links[4] = std::bit_cast<int16_t>(static_cast<uint16_t>(call.reg(t4)));
     call.leave(t8, call.reg(v0) + 0x1040);
     // type: t8 AttractPoint
-    call.write<uint8_t>(call.reg(t8) + 0x1e, call.reg(t1));
-    call.write<uint16_t>(call.reg(t8) + 0x16, call.reg(a2));
+    as<AttractSystem>(call.reg(t8) - 0x1040)->points[111].linkCount = std::bit_cast<int8_t>(static_cast<uint8_t>(call.reg(t1)));
+    as<AttractSystem>(call.reg(t8) - 0x1040)->points[111].links[3] = std::bit_cast<int16_t>(static_cast<uint16_t>(call.reg(a2)));
     call.leave(t8, call.reg(v0) + 0x2400);
     // type: t8 AttractPoint
-    call.write<uint8_t>(call.reg(t8) + 0x1e, call.reg(t1));
-    call.write<uint16_t>(call.reg(t8) + 0x16, call.reg(t4));
+    as<AttractSystem>(call.reg(t8) - 0x2400)->points[269].linkCount = std::bit_cast<int8_t>(static_cast<uint8_t>(call.reg(t1)));
+    as<AttractSystem>(call.reg(t8) - 0x2400)->points[269].links[3] = std::bit_cast<int16_t>(static_cast<uint16_t>(call.reg(t4)));
     call.leave(v0, sdata->game);
     call.leave(v0, call.reg(v0) + call.reg(t0));
+    // type: v0 AttractSystem 0x67c0
     call.leave(t0, call.reg(v0) + 0x23f0);
     // type: t0 AttractGroup
-    call.write<uint8_t>(call.reg(t0) + 0x18a, call.reg(s0));
-    call.write<uint8_t>(call.reg(t0) + 0x189, call.reg(s2));
+    as<AttractSystem>(call.reg(t0) - 0x8bb0)->groups[23].tailFlags[2] = call.reg(s0);
+    as<AttractSystem>(call.reg(t0) - 0x8bb0)->groups[23].tailFlags[1] = call.reg(s2);
     call.leave(t0, call.reg(v0) + 0x3840);
     // type: t0 AttractGroup
-    call.write<uint8_t>(call.reg(t0) + 0x18b, call.reg(t7));
-    call.write<uint8_t>(call.reg(t0) + 0x18a, call.reg(t2));
+    as<AttractSystem>(call.reg(t0) - 0xa000)->groups[36].tailFlags[3] = call.reg(t7);
+    as<AttractSystem>(call.reg(t0) - 0xa000)->groups[36].tailFlags[2] = call.reg(t2);
     call.leave(t0, call.reg(v0) + 0x39d0);
     // type: t0 AttractGroup
-    call.write<uint8_t>(call.reg(t0) + 0x18b, call.reg(t2));
-    call.write<uint8_t>(call.reg(t0) + 0x18a, call.reg(a0));
+    as<AttractSystem>(call.reg(t0) - 0xa190)->groups[37].tailFlags[3] = call.reg(t2);
+    as<AttractSystem>(call.reg(t0) - 0xa190)->groups[37].tailFlags[2] = call.reg(a0);
     call.leave(t0, call.reg(v0) + 0x3b60);
     // type: t0 AttractGroup
-    call.write<uint8_t>(call.reg(t0) + 0x18b, call.reg(t2));
-    call.write<uint8_t>(call.reg(t0) + 0x18a, call.reg(a0));
+    as<AttractSystem>(call.reg(t0) - 0xa320)->groups[38].tailFlags[3] = call.reg(t2);
+    as<AttractSystem>(call.reg(t0) - 0xa320)->groups[38].tailFlags[2] = call.reg(a0);
     call.leave(t0, call.reg(v0) + 0x3cf0);
     // type: t0 AttractGroup
-    call.write<uint8_t>(call.reg(t0) + 0x18b, call.reg(a3));
-    call.write<uint8_t>(call.reg(t0) + 0x18a, call.reg(v1));
+    as<AttractSystem>(call.reg(t0) - 0xa4b0)->groups[39].tailFlags[3] = call.reg(a3);
+    as<AttractSystem>(call.reg(t0) - 0xa4b0)->groups[39].tailFlags[2] = call.reg(v1);
     call.leave(t0, call.reg(v0) + 0x3e80);
     // type: t0 AttractGroup
-    call.write<uint8_t>(call.reg(t0) + 0x18b, call.reg(a0));
-    call.write<uint8_t>(call.reg(t0) + 0x18a, call.reg(a3));
+    as<AttractSystem>(call.reg(t0) - 0xa640)->groups[40].tailFlags[3] = call.reg(a0);
+    as<AttractSystem>(call.reg(t0) - 0xa640)->groups[40].tailFlags[2] = call.reg(a3);
     call.leave(t0, call.reg(v0) + 0x4010);
     // type: t0 AttractGroup
-    call.write<uint8_t>(call.reg(t0) + 0x18a, call.reg(a3));
-    call.write<uint8_t>(call.reg(t0) + 0x18b, call.reg(a0));
+    as<AttractSystem>(call.reg(t0) - 0xa7d0)->groups[41].tailFlags[2] = call.reg(a3);
+    as<AttractSystem>(call.reg(t0) - 0xa7d0)->groups[41].tailFlags[3] = call.reg(a0);
     call.leave(t0, call.reg(v0) + 0x41a0);
     // type: t0 AttractGroup
-    call.write<uint8_t>(call.reg(t0) + 0x18b, call.reg(a0));
-    call.write<uint8_t>(call.reg(t0) + 0x18a, call.reg(a3));
+    as<AttractSystem>(call.reg(t0) - 0xa960)->groups[42].tailFlags[3] = call.reg(a0);
+    as<AttractSystem>(call.reg(t0) - 0xa960)->groups[42].tailFlags[2] = call.reg(a3);
     call.leave(t0, call.reg(v0) + 0x4330);
     // type: t0 AttractGroup
-    call.write<uint8_t>(call.reg(t0) + 0x18b, call.reg(t3));
-    call.write<uint8_t>(call.reg(t0) + 0x18a, call.reg(v1));
+    as<AttractSystem>(call.reg(t0) - 0xaaf0)->groups[43].tailFlags[3] = call.reg(t3);
+    as<AttractSystem>(call.reg(t0) - 0xaaf0)->groups[43].tailFlags[2] = call.reg(v1);
     call.leave(t0, call.reg(v0) + 0x44c0);
     // type: t0 AttractGroup
-    call.write<uint8_t>(call.reg(t0) + 0x18b, call.reg(t3));
-    call.write<uint8_t>(call.reg(t0) + 0x18a, call.reg(v1));
+    as<AttractSystem>(call.reg(t0) - 0xac80)->groups[44].tailFlags[3] = call.reg(t3);
+    as<AttractSystem>(call.reg(t0) - 0xac80)->groups[44].tailFlags[2] = call.reg(v1);
     call.leave(t0, call.reg(v0) + 0x4650);
     // type: t0 AttractGroup
-    call.write<uint8_t>(call.reg(t0) + 0x18b, call.reg(v1));
-    call.write<uint8_t>(call.reg(t0) + 0x18a, call.reg(s1));
+    as<AttractSystem>(call.reg(t0) - 0xae10)->groups[45].tailFlags[3] = call.reg(v1);
+    as<AttractSystem>(call.reg(t0) - 0xae10)->groups[45].tailFlags[2] = call.reg(s1);
     call.leave(t0, call.reg(v0) + 0x47e0);
     // type: t0 AttractGroup
-    call.write<uint8_t>(call.reg(t0) + 0x18a, call.reg(s1));
-    call.write<uint8_t>(call.reg(t0) + 0x18b, call.reg(v1));
+    as<AttractSystem>(call.reg(t0) - 0xafa0)->groups[46].tailFlags[2] = call.reg(s1);
+    as<AttractSystem>(call.reg(t0) - 0xafa0)->groups[46].tailFlags[3] = call.reg(v1);
     call.leave(t0, call.reg(v0) + 0x4970);
     // type: t0 AttractGroup
-    call.write<uint8_t>(call.reg(t0) + 0x18b, call.reg(t3));
-    call.write<uint8_t>(call.reg(t0) + 0x18a, call.reg(v1));
+    as<AttractSystem>(call.reg(t0) - 0xb130)->groups[47].tailFlags[3] = call.reg(t3);
+    as<AttractSystem>(call.reg(t0) - 0xb130)->groups[47].tailFlags[2] = call.reg(v1);
     call.leave(t0, call.reg(v0) + 0x4b00);
     // type: t0 AttractGroup
-    call.write<uint8_t>(call.reg(t0) + 0x18b, call.reg(t3));
-    call.write<uint8_t>(call.reg(t0) + 0x18a, call.reg(v1));
+    as<AttractSystem>(call.reg(t0) - 0xb2c0)->groups[48].tailFlags[3] = call.reg(t3);
+    as<AttractSystem>(call.reg(t0) - 0xb2c0)->groups[48].tailFlags[2] = call.reg(v1);
     call.leave(t0, call.reg(v0) + 0x4c90);
     // type: t0 AttractGroup
-    call.write<uint8_t>(call.reg(t0) + 0x18b, call.reg(t3));
-    call.write<uint8_t>(call.reg(t0) + 0x18a, call.reg(v1));
+    as<AttractSystem>(call.reg(t0) - 0xb450)->groups[49].tailFlags[3] = call.reg(t3);
+    as<AttractSystem>(call.reg(t0) - 0xb450)->groups[49].tailFlags[2] = call.reg(v1);
     goto done;
 open:
     call.leave(a2, 2);
     call.leave64(v0, call.reg64(v0) | 0x5290ull);
     call.leave(a0, 0x7d);
     call.leave(v0, call.reg(a3) + call.reg(v0));
+    // type: v0 AttractSystem
     call.leave(v1, 0x150000);
     call.leave(t8, call.reg(v0) + 0x2e0);
     // type: t8 AttractPoint
     call.leave(s2, call.reg(v0) + 0x5c0);
-    call.write<uint8_t>(call.reg(t8) + 0x1e, call.reg(a2));
+    as<AttractSystem>(call.reg(t8) - 0x2e0)->points[4].linkCount = std::bit_cast<int8_t>(static_cast<uint8_t>(call.reg(a2)));
     call.leave(s0, call.reg(v0) + 0x5a0);
-    call.write<uint16_t>(call.reg(t8) + 0x12, call.reg(a0));
+    as<AttractSystem>(call.reg(t8) - 0x2e0)->points[4].links[1] = std::bit_cast<int16_t>(static_cast<uint16_t>(call.reg(a0)));
     call.leave(a1, 0x7e);
     call.leave(t8, call.reg(v0) + 0x300);
     // type: t8 AttractPoint
     call.leave64(v1, call.reg64(v1) | 0xba50ull);
-    call.write<uint8_t>(call.reg(t8) + 0x1e, call.reg(a2));
+    as<AttractSystem>(call.reg(t8) - 0x300)->points[5].linkCount = std::bit_cast<int8_t>(static_cast<uint8_t>(call.reg(a2)));
     call.leave(t1, 0x1c);
-    call.write<uint16_t>(call.reg(t8) + 0x12, call.reg(a1));
+    as<AttractSystem>(call.reg(t8) - 0x300)->points[5].links[1] = std::bit_cast<int16_t>(static_cast<uint16_t>(call.reg(a1)));
     call.leave(t0, 0x23);
     call.leave(v0, sdata->game);
     call.leave(a2, 0x20);
     call.leave(v0, call.reg(v0) + call.reg(v1));
+    // type: v0 AttractSystem 0x67c0
     call.leave(a1, call.reg(v0) + 0x3070);
     call.leave(a3, call.reg(v0) + 0x3200);
     call.leave(t2, call.reg(v0) + 0x3390);
@@ -2655,66 +2686,66 @@ node31:
     call.leave(v1, 0x23);
     call.leave(v0, 0x24);
     call.leave(a0, 0x22);
-    call.write<uint8_t>(call.reg(t0) + 0xe4, call.reg(a0));
+    as<AttractSystem>(call.reg(t0) - 0x99c0)->groups[32].pathNextGroup[52] = std::bit_cast<int8_t>(static_cast<uint8_t>(call.reg(a0)));
     call.leave(a1, 0x27);
-    call.write<uint16_t>(call.reg(t0) + 0x42, call.reg(v0));
+    as<AttractSystem>(call.reg(t0) - 0x99c0)->groups[32].pathPoint[17] = std::bit_cast<int16_t>(static_cast<uint16_t>(call.reg(v0)));
     call.leave(a2, 0x25);
-    call.write<uint8_t>(call.reg(t0) + 0xcc, call.reg(a0));
+    as<AttractSystem>(call.reg(t0) - 0x99c0)->groups[32].pathNextGroup[28] = std::bit_cast<int8_t>(static_cast<uint8_t>(call.reg(a0)));
     call.leave(a3, 0x2b);
-    call.write<uint8_t>(call.reg(t0) + 0xcd, call.reg(a0));
+    as<AttractSystem>(call.reg(t0) - 0x99c0)->groups[32].pathNextGroup[29] = std::bit_cast<int8_t>(static_cast<uint8_t>(call.reg(a0)));
     call.leave(t1, 0x24);
-    call.write<uint8_t>(call.reg(t0) + 0xcf, call.reg(a0));
+    as<AttractSystem>(call.reg(t0) - 0x99c0)->groups[32].pathNextGroup[31] = std::bit_cast<int8_t>(static_cast<uint8_t>(call.reg(a0)));
     call.leave(t5, 0x25);
-    call.write<uint8_t>(call.reg(t0) + 0xd1, call.reg(a0));
+    as<AttractSystem>(call.reg(t0) - 0x99c0)->groups[32].pathNextGroup[33] = std::bit_cast<int8_t>(static_cast<uint8_t>(call.reg(a0)));
     call.leave(t4, 0x2b);
-    call.write<uint8_t>(call.reg(t0) + 0xd3, call.reg(a0));
-    call.write<uint8_t>(call.reg(t0) + 0xe3, call.reg(a0));
-    call.write<uint16_t>(call.reg(t0) + 0x88, call.reg(v0));
-    call.write<uint8_t>(call.reg(t0) + 0xc1, call.reg(v1));
-    call.write<uint16_t>(call.reg(t0) + 0x58, call.reg(v0));
-    call.write<uint16_t>(call.reg(t0) + 0x5a, call.reg(v0));
-    call.write<uint16_t>(call.reg(t0) + 0x5e, call.reg(v0));
-    call.write<uint16_t>(call.reg(t0) + 0x62, call.reg(v0));
-    call.write<uint16_t>(call.reg(t0) + 0x66, call.reg(v0));
-    call.write<uint16_t>(call.reg(t0) + 0x86, call.reg(v0));
+    as<AttractSystem>(call.reg(t0) - 0x99c0)->groups[32].pathNextGroup[35] = std::bit_cast<int8_t>(static_cast<uint8_t>(call.reg(a0)));
+    as<AttractSystem>(call.reg(t0) - 0x99c0)->groups[32].pathNextGroup[51] = std::bit_cast<int8_t>(static_cast<uint8_t>(call.reg(a0)));
+    as<AttractSystem>(call.reg(t0) - 0x99c0)->groups[32].pathPoint[52] = std::bit_cast<int16_t>(static_cast<uint16_t>(call.reg(v0)));
+    as<AttractSystem>(call.reg(t0) - 0x99c0)->groups[32].pathNextGroup[17] = std::bit_cast<int8_t>(static_cast<uint8_t>(call.reg(v1)));
+    as<AttractSystem>(call.reg(t0) - 0x99c0)->groups[32].pathPoint[28] = std::bit_cast<int16_t>(static_cast<uint16_t>(call.reg(v0)));
+    as<AttractSystem>(call.reg(t0) - 0x99c0)->groups[32].pathPoint[29] = std::bit_cast<int16_t>(static_cast<uint16_t>(call.reg(v0)));
+    as<AttractSystem>(call.reg(t0) - 0x99c0)->groups[32].pathPoint[31] = std::bit_cast<int16_t>(static_cast<uint16_t>(call.reg(v0)));
+    as<AttractSystem>(call.reg(t0) - 0x99c0)->groups[32].pathPoint[33] = std::bit_cast<int16_t>(static_cast<uint16_t>(call.reg(v0)));
+    as<AttractSystem>(call.reg(t0) - 0x99c0)->groups[32].pathPoint[35] = std::bit_cast<int16_t>(static_cast<uint16_t>(call.reg(v0)));
+    as<AttractSystem>(call.reg(t0) - 0x99c0)->groups[32].pathPoint[51] = std::bit_cast<int16_t>(static_cast<uint16_t>(call.reg(v0)));
     call.move(t0, t2);
     // type: t0 AttractGroup
-    call.write<uint16_t>(call.reg(t0) + 0x8a, call.reg(a1));
-    call.write<uint16_t>(call.reg(t0) + 0x40, call.reg(a1));
-    call.write<uint16_t>(call.reg(t0) + 0x54, call.reg(a1));
-    call.write<uint16_t>(call.reg(t0) + 0x56, call.reg(a1));
-    call.write<uint16_t>(call.reg(t0) + 0x5c, call.reg(a1));
-    call.write<uint16_t>(call.reg(t0) + 0x60, call.reg(a1));
-    call.write<uint16_t>(call.reg(t0) + 0x64, call.reg(a1));
-    call.write<uint16_t>(call.reg(t0) + 0x84, call.reg(a1));
-    call.write<uint8_t>(call.reg(t0) + 0xe5, call.reg(v1));
-    call.write<uint8_t>(call.reg(t0) + 0xc0, call.reg(v1));
-    call.write<uint8_t>(call.reg(t0) + 0xca, call.reg(v1));
-    call.write<uint8_t>(call.reg(t0) + 0xcb, call.reg(v1));
-    call.write<uint8_t>(call.reg(t0) + 0xce, call.reg(v1));
-    call.write<uint8_t>(call.reg(t0) + 0xd0, call.reg(v1));
-    call.write<uint8_t>(call.reg(t0) + 0xd2, call.reg(v1));
-    call.write<uint8_t>(call.reg(t0) + 0xe2, call.reg(v1));
+    as<AttractSystem>(call.reg(t0) - 0x9b50)->groups[33].pathPoint[53] = std::bit_cast<int16_t>(static_cast<uint16_t>(call.reg(a1)));
+    as<AttractSystem>(call.reg(t0) - 0x9b50)->groups[33].pathPoint[16] = std::bit_cast<int16_t>(static_cast<uint16_t>(call.reg(a1)));
+    as<AttractSystem>(call.reg(t0) - 0x9b50)->groups[33].pathPoint[26] = std::bit_cast<int16_t>(static_cast<uint16_t>(call.reg(a1)));
+    as<AttractSystem>(call.reg(t0) - 0x9b50)->groups[33].pathPoint[27] = std::bit_cast<int16_t>(static_cast<uint16_t>(call.reg(a1)));
+    as<AttractSystem>(call.reg(t0) - 0x9b50)->groups[33].pathPoint[30] = std::bit_cast<int16_t>(static_cast<uint16_t>(call.reg(a1)));
+    as<AttractSystem>(call.reg(t0) - 0x9b50)->groups[33].pathPoint[32] = std::bit_cast<int16_t>(static_cast<uint16_t>(call.reg(a1)));
+    as<AttractSystem>(call.reg(t0) - 0x9b50)->groups[33].pathPoint[34] = std::bit_cast<int16_t>(static_cast<uint16_t>(call.reg(a1)));
+    as<AttractSystem>(call.reg(t0) - 0x9b50)->groups[33].pathPoint[50] = std::bit_cast<int16_t>(static_cast<uint16_t>(call.reg(a1)));
+    as<AttractSystem>(call.reg(t0) - 0x9b50)->groups[33].pathNextGroup[53] = std::bit_cast<int8_t>(static_cast<uint8_t>(call.reg(v1)));
+    as<AttractSystem>(call.reg(t0) - 0x9b50)->groups[33].pathNextGroup[16] = std::bit_cast<int8_t>(static_cast<uint8_t>(call.reg(v1)));
+    as<AttractSystem>(call.reg(t0) - 0x9b50)->groups[33].pathNextGroup[26] = std::bit_cast<int8_t>(static_cast<uint8_t>(call.reg(v1)));
+    as<AttractSystem>(call.reg(t0) - 0x9b50)->groups[33].pathNextGroup[27] = std::bit_cast<int8_t>(static_cast<uint8_t>(call.reg(v1)));
+    as<AttractSystem>(call.reg(t0) - 0x9b50)->groups[33].pathNextGroup[30] = std::bit_cast<int8_t>(static_cast<uint8_t>(call.reg(v1)));
+    as<AttractSystem>(call.reg(t0) - 0x9b50)->groups[33].pathNextGroup[32] = std::bit_cast<int8_t>(static_cast<uint8_t>(call.reg(v1)));
+    as<AttractSystem>(call.reg(t0) - 0x9b50)->groups[33].pathNextGroup[34] = std::bit_cast<int8_t>(static_cast<uint8_t>(call.reg(v1)));
+    as<AttractSystem>(call.reg(t0) - 0x9b50)->groups[33].pathNextGroup[50] = std::bit_cast<int8_t>(static_cast<uint8_t>(call.reg(v1)));
     call.move(t0, t3);
     // type: t0 AttractGroup
-    call.write<uint16_t>(call.reg(t0) + 0x42, call.reg(a2));
+    as<AttractSystem>(call.reg(t0) - 0x9ce0)->groups[34].pathPoint[17] = std::bit_cast<int16_t>(static_cast<uint16_t>(call.reg(a2)));
     call.leave(a1, call.reg(t0) + 0xb0);
-    call.write<uint8_t>(call.reg(t0) + 0xc1, call.reg(v1));
+    as<AttractSystem>(call.reg(t0) - 0x9ce0)->groups[34].pathNextGroup[17] = std::bit_cast<int8_t>(static_cast<uint8_t>(call.reg(v1)));
     call.leave(a0, call.reg(t0) + 0x68);
-    call.write<uint8_t>(call.reg(t0) + 0xc7, call.reg(a3));
-    call.write<uint16_t>(call.reg(t0) + 0x88, call.reg(a2));
-    call.write<uint8_t>(call.reg(t0) + 0xe4, call.reg(v1));
-    call.write<uint16_t>(call.reg(t0) + 0x4e, call.reg(a2));
-    call.write<uint16_t>(call.reg(t0) + 0x58, call.reg(a2));
-    call.write<uint8_t>(call.reg(t0) + 0xcc, call.reg(v1));
-    call.write<uint16_t>(call.reg(t0) + 0x5a, call.reg(a2));
-    call.write<uint8_t>(call.reg(t0) + 0xcd, call.reg(v1));
-    call.write<uint16_t>(call.reg(t0) + 0x5e, call.reg(a2));
-    call.write<uint8_t>(call.reg(t0) + 0xcf, call.reg(v1));
-    call.write<uint16_t>(call.reg(t0) + 0x62, call.reg(a2));
-    call.write<uint8_t>(call.reg(t0) + 0xd1, call.reg(v1));
-    call.write<uint16_t>(call.reg(t0) + 0x86, call.reg(a2));
-    call.write<uint8_t>(call.reg(t0) + 0xe3, call.reg(v1));
+    as<AttractSystem>(call.reg(t0) - 0x9ce0)->groups[34].pathNextGroup[23] = std::bit_cast<int8_t>(static_cast<uint8_t>(call.reg(a3)));
+    as<AttractSystem>(call.reg(t0) - 0x9ce0)->groups[34].pathPoint[52] = std::bit_cast<int16_t>(static_cast<uint16_t>(call.reg(a2)));
+    as<AttractSystem>(call.reg(t0) - 0x9ce0)->groups[34].pathNextGroup[52] = std::bit_cast<int8_t>(static_cast<uint8_t>(call.reg(v1)));
+    as<AttractSystem>(call.reg(t0) - 0x9ce0)->groups[34].pathPoint[23] = std::bit_cast<int16_t>(static_cast<uint16_t>(call.reg(a2)));
+    as<AttractSystem>(call.reg(t0) - 0x9ce0)->groups[34].pathPoint[28] = std::bit_cast<int16_t>(static_cast<uint16_t>(call.reg(a2)));
+    as<AttractSystem>(call.reg(t0) - 0x9ce0)->groups[34].pathNextGroup[28] = std::bit_cast<int8_t>(static_cast<uint8_t>(call.reg(v1)));
+    as<AttractSystem>(call.reg(t0) - 0x9ce0)->groups[34].pathPoint[29] = std::bit_cast<int16_t>(static_cast<uint16_t>(call.reg(a2)));
+    as<AttractSystem>(call.reg(t0) - 0x9ce0)->groups[34].pathNextGroup[29] = std::bit_cast<int8_t>(static_cast<uint8_t>(call.reg(v1)));
+    as<AttractSystem>(call.reg(t0) - 0x9ce0)->groups[34].pathPoint[31] = std::bit_cast<int16_t>(static_cast<uint16_t>(call.reg(a2)));
+    as<AttractSystem>(call.reg(t0) - 0x9ce0)->groups[34].pathNextGroup[31] = std::bit_cast<int8_t>(static_cast<uint8_t>(call.reg(v1)));
+    as<AttractSystem>(call.reg(t0) - 0x9ce0)->groups[34].pathPoint[33] = std::bit_cast<int16_t>(static_cast<uint16_t>(call.reg(a2)));
+    as<AttractSystem>(call.reg(t0) - 0x9ce0)->groups[34].pathNextGroup[33] = std::bit_cast<int8_t>(static_cast<uint8_t>(call.reg(v1)));
+    as<AttractSystem>(call.reg(t0) - 0x9ce0)->groups[34].pathPoint[51] = std::bit_cast<int16_t>(static_cast<uint16_t>(call.reg(a2)));
+    as<AttractSystem>(call.reg(t0) - 0x9ce0)->groups[34].pathNextGroup[51] = std::bit_cast<int8_t>(static_cast<uint8_t>(call.reg(v1)));
 node34:
     call.leave(v0, call.reg(a1) + call.reg(t1));
     call.write<uint16_t>(call.reg(a0), call.reg(t5));
@@ -2732,27 +2763,27 @@ node34:
     call.leave(v0, 0x26);
     call.leave(v1, 0x22);
     call.leave(a0, 0x2c);
-    call.write<uint8_t>(call.reg(t0) + 0xc7, call.reg(a0));
+    as<AttractSystem>(call.reg(t0) - 0x9e70)->groups[35].pathNextGroup[23] = std::bit_cast<int8_t>(static_cast<uint8_t>(call.reg(a0)));
     call.leave(a1, call.reg(t0) + 0xb0);
-    call.write<uint16_t>(call.reg(t0) + 0x8a, call.reg(v0));
+    as<AttractSystem>(call.reg(t0) - 0x9e70)->groups[35].pathPoint[53] = std::bit_cast<int16_t>(static_cast<uint16_t>(call.reg(v0)));
     call.leave(a0, call.reg(t0) + 0x68);
-    call.write<uint8_t>(call.reg(t0) + 0xe5, call.reg(v1));
+    as<AttractSystem>(call.reg(t0) - 0x9e70)->groups[35].pathNextGroup[53] = std::bit_cast<int8_t>(static_cast<uint8_t>(call.reg(v1)));
     call.leave(t1, 0x24);
-    call.write<uint16_t>(call.reg(t0) + 0x40, call.reg(v0));
+    as<AttractSystem>(call.reg(t0) - 0x9e70)->groups[35].pathPoint[16] = std::bit_cast<int16_t>(static_cast<uint16_t>(call.reg(v0)));
     call.leave(a3, 0x26);
-    call.write<uint8_t>(call.reg(t0) + 0xc0, call.reg(v1));
+    as<AttractSystem>(call.reg(t0) - 0x9e70)->groups[35].pathNextGroup[16] = std::bit_cast<int8_t>(static_cast<uint8_t>(call.reg(v1)));
     call.leave(a2, 0x2c);
-    call.write<uint16_t>(call.reg(t0) + 0x4e, call.reg(v0));
-    call.write<uint16_t>(call.reg(t0) + 0x54, call.reg(v0));
-    call.write<uint8_t>(call.reg(t0) + 0xca, call.reg(v1));
-    call.write<uint16_t>(call.reg(t0) + 0x56, call.reg(v0));
-    call.write<uint8_t>(call.reg(t0) + 0xcb, call.reg(v1));
-    call.write<uint16_t>(call.reg(t0) + 0x5c, call.reg(v0));
-    call.write<uint8_t>(call.reg(t0) + 0xce, call.reg(v1));
-    call.write<uint16_t>(call.reg(t0) + 0x60, call.reg(v0));
-    call.write<uint8_t>(call.reg(t0) + 0xd0, call.reg(v1));
-    call.write<uint16_t>(call.reg(t0) + 0x84, call.reg(v0));
-    call.write<uint8_t>(call.reg(t0) + 0xe2, call.reg(v1));
+    as<AttractSystem>(call.reg(t0) - 0x9e70)->groups[35].pathPoint[23] = std::bit_cast<int16_t>(static_cast<uint16_t>(call.reg(v0)));
+    as<AttractSystem>(call.reg(t0) - 0x9e70)->groups[35].pathPoint[26] = std::bit_cast<int16_t>(static_cast<uint16_t>(call.reg(v0)));
+    as<AttractSystem>(call.reg(t0) - 0x9e70)->groups[35].pathNextGroup[26] = std::bit_cast<int8_t>(static_cast<uint8_t>(call.reg(v1)));
+    as<AttractSystem>(call.reg(t0) - 0x9e70)->groups[35].pathPoint[27] = std::bit_cast<int16_t>(static_cast<uint16_t>(call.reg(v0)));
+    as<AttractSystem>(call.reg(t0) - 0x9e70)->groups[35].pathNextGroup[27] = std::bit_cast<int8_t>(static_cast<uint8_t>(call.reg(v1)));
+    as<AttractSystem>(call.reg(t0) - 0x9e70)->groups[35].pathPoint[30] = std::bit_cast<int16_t>(static_cast<uint16_t>(call.reg(v0)));
+    as<AttractSystem>(call.reg(t0) - 0x9e70)->groups[35].pathNextGroup[30] = std::bit_cast<int8_t>(static_cast<uint8_t>(call.reg(v1)));
+    as<AttractSystem>(call.reg(t0) - 0x9e70)->groups[35].pathPoint[32] = std::bit_cast<int16_t>(static_cast<uint16_t>(call.reg(v0)));
+    as<AttractSystem>(call.reg(t0) - 0x9e70)->groups[35].pathNextGroup[32] = std::bit_cast<int8_t>(static_cast<uint8_t>(call.reg(v1)));
+    as<AttractSystem>(call.reg(t0) - 0x9e70)->groups[35].pathPoint[50] = std::bit_cast<int16_t>(static_cast<uint16_t>(call.reg(v0)));
+    as<AttractSystem>(call.reg(t0) - 0x9e70)->groups[35].pathNextGroup[50] = std::bit_cast<int8_t>(static_cast<uint8_t>(call.reg(v1)));
 node35:
     call.leave(v0, call.reg(a1) + call.reg(t1));
     call.write<uint16_t>(call.reg(a0), call.reg(a3));
@@ -2769,16 +2800,16 @@ node35:
     // type: t8 AttractPoint
     call.leave(v0, 4);
     call.leave(v1, 0x26);
-    call.write<uint8_t>(call.reg(t8) + 0x1e, call.reg(v0));
-    call.write<uint16_t>(call.reg(t8) + 0x16, call.reg(v1));
+    as<AttractSystem>(call.reg(t8) - 0x5a0)->points[26].linkCount = std::bit_cast<int8_t>(static_cast<uint8_t>(call.reg(v0)));
+    as<AttractSystem>(call.reg(t8) - 0x5a0)->points[26].links[3] = std::bit_cast<int16_t>(static_cast<uint16_t>(call.reg(v1)));
     call.leave(a0, 0x25);
     call.move(t8, s2);
     // type: t8 AttractPoint
     call.move(t0, t7);
     // type: t0 AttractGroup
-    call.write<uint16_t>(call.reg(t8) + 0x16, call.reg(a0));
+    as<AttractSystem>(call.reg(t8) - 0x5c0)->points[27].links[3] = std::bit_cast<int16_t>(static_cast<uint16_t>(call.reg(a0)));
     call.leave(a1, call.reg(t0) + 0xb0);
-    call.write<uint8_t>(call.reg(t8) + 0x1e, call.reg(v0));
+    as<AttractSystem>(call.reg(t8) - 0x5c0)->points[27].linkCount = std::bit_cast<int8_t>(static_cast<uint8_t>(call.reg(v0)));
     call.leave(v1, call.reg(t0) + 0x60);
     call.leave(t1, 0x20);
     call.leave(a2, 0x1b);

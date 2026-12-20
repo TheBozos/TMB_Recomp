@@ -14,6 +14,7 @@ using tmb::decomp::records::Vehicle;
 using tmb::decomp::sdata;
 #include "tmb/decomp/ps2float.h"
 #include "tmb/decomp/routine.h"
+#include "records/Camera.h"
 #include "bozo/recomp.h"
 
 namespace sym = tmb::decomp::symbols;
@@ -384,7 +385,8 @@ afterInputGetInput:
     call.leave(v0, call.reg(v0) + call.reg(s2));
     call.leave(v0, call.reg(v0) + call.reg(s1));
     call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x28b0));
-    call.write<uint8_t>(call.reg(v1) + 0x593, call.reg(s4));
+    // type: v1 Vehicle
+    as<Vehicle>(call.reg(v1))->padButtonsByte3 = call.reg(s4);
 inputChecked:
     call.leave(a1, sdata->game);
     call.move(a0, a1);
@@ -532,7 +534,8 @@ wholeOffset:
     call.move(a2, s3);
     call.leave(v0, call.reg(v0) + call.reg(s6));
     call.leave(a3, 0);
-    call.leave(t0, call.read<uint32_t>(call.reg(v0) + 0x43e0));
+    // type: v0 Camera
+    call.leave(t0, as<Camera>(call.reg(v0))->viewCount);
     if (call.callGuest(8, kIeGsSetHalfOffsetDc, kAfterIeGsSetHalfOffsetDc2)) return;
 afterIeGsSetHalfOffsetDc2:
     call.move(a0, s0);
@@ -913,7 +916,8 @@ playersDone:
         goto finish;
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(v0, call.reg(a0) + call.reg(v0));
-    call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x6650));
+    // type: v0 TheGame 0x1a8000
+    call.leave(v1, as<TheGame>(call.reg(v0) - 0x1a8000)->gameMode);
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0x40));
     if (call.reg64(v1) != 0)
         goto returnReason2;
@@ -1116,7 +1120,8 @@ afterSavePlayerState:
     call.leave(v0, 0x1b0000);
     call.leave(v1, 1);
     call.leave(v0, call.reg(a1) + call.reg(v0));
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x3db0));
+    // type: v0 TheGame 0x1b0000
+    call.leave(a0, as<TheGame>(call.reg(v0) - 0x1b0000)->level);
     call.leave(v0, static_cast<int64_t>(call.reg64(a0)) < 2);
     if (call.reg64(a0) == call.reg64(v1))
         goto junkyard;

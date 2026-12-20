@@ -21,7 +21,11 @@ namespace tmb::decomp::records
         uint32_t depth;                          // +0x14 (float) group 0 +0x14 depth: the area's y extent (attractGetGroupTestPointIsIn: inside when local y < depth)
         uint8_t pad1[0x4];
         uint32_t rotation;                       // +0x1c the area's rotation in whole degrees (attractGetGroupTestPointIsIn; 0 unrotated)
-        uint8_t pad2[0x170];
+        int16_t pathPoint[72];                   // +0x20
+        int8_t pathNextGroup[72];                // +0xb0
+        uint8_t speedToGroup[72];                // +0xf8
+        uint8_t visibleGroup[72];                // +0x140
+        uint8_t tailFlags[8];                    // +0x188
     };
 #pragma pack(pop)
     static_assert(sizeof(AttractGroup) == 0x190);
@@ -31,4 +35,9 @@ namespace tmb::decomp::records
     static_assert(offsetof(AttractGroup, width) == 0x10);
     static_assert(offsetof(AttractGroup, depth) == 0x14);
     static_assert(offsetof(AttractGroup, rotation) == 0x1c);
+    static_assert(offsetof(AttractGroup, pathPoint) == 0x20);
+    static_assert(offsetof(AttractGroup, pathNextGroup) == 0xb0);
+    static_assert(offsetof(AttractGroup, speedToGroup) == 0xf8);
+    static_assert(offsetof(AttractGroup, visibleGroup) == 0x140);
+    static_assert(offsetof(AttractGroup, tailFlags) == 0x188);
 }

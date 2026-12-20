@@ -3,6 +3,7 @@
 #include "symbols.h"
 #include "tmb/decomp/ps2float.h"
 #include "tmb/decomp/routine.h"
+#include "records/HierCsPool.h"
 #include "records/Waypoint.h"
 #include "records/HighwayDriver.h"
 #include "records/Highway.h"
@@ -12,6 +13,7 @@
 namespace sym = tmb::decomp::symbols;
 namespace ps2 = tmb::decomp::ps2;
 using tmb::decomp::Call;
+using tmb::decomp::records::HierCsPool;
 using tmb::decomp::records::Waypoint;
 using tmb::decomp::records::HighwayDriver;
 using tmb::decomp::records::Highway;
@@ -623,67 +625,86 @@ rated:
     }
 divide:
     bozo::div(ctx->hi, ctx->lo, call.reg(v1), call.reg(v0));
-    call.leave(v0, call.read<uint8_t>((call.reg(s1) + 9)));
+    // type: s1 Vehicle 0x584
+    call.leave(v0, as<Vehicle>(call.reg(s1) - 0x584)->padDriveByte5);
     call.leave64(v1, ctx->lo);
     f[20] = call.reg(v1);
     f[20] = bozo::ps2f::fromInt(f[20]);
     call.leave(v1, as<HighwayDriver>(call.reg(s0))->vehicle);
     if (call.reg64(v0) != 0)
         goto steer;
-    call.leave(v0, call.read<uint8_t>((call.reg(s1) + 0xa)));
+    // type: s1 Vehicle 0x584
+    call.leave(v0, as<Vehicle>(call.reg(s1) - 0x584)->padDriveByte6);
     if (call.reg64(v0) == 0)
         goto straight;
 steer:
-    call.leave(v0, call.read<uint8_t>((call.reg(v1) + 0x58d)));
+    // type: v1 Vehicle
+    call.leave(v0, as<Vehicle>(call.reg(v1))->padDriveByte5);
     call.move(a0, v1);
     if (call.reg64(v0) == 0)
         goto steerRight;
     call.leave(at, 0xbe800000); // -0.25f
     f[1] = call.reg(at);
-    f[0] = call.read<uint32_t>(call.reg(v1) + 0x33c);
+    // type: v1 Vehicle
+    f[0] = as<Vehicle>(call.reg(v1))->yawRate;
     goto turn;
 steerRight:
-    f[0] = call.read<uint32_t>(call.reg(v1) + 0x33c);
+    // type: v1 Vehicle
+    f[0] = as<Vehicle>(call.reg(v1))->yawRate;
     call.leave(at, 0x3e800000); // 0.25f
     f[1] = call.reg(at);
 turn:
     f[0] = bozo::fmul(ctx, f[0], f[1]);
-    call.write<uint32_t>(call.reg(v1) + 0x1f8, f[0]);
-    f[1] = call.read<uint32_t>(call.reg(a0) + 0x1f8);
+    // type: v1 Vehicle
+    as<Vehicle>(call.reg(v1))->angularStepWord8 = f[0];
+    // type: a0 Vehicle
+    f[1] = as<Vehicle>(call.reg(a0))->angularStepWord8;
     call.leave(v0, as<HighwayDriver>(call.reg(s0))->cs);
     f[1] = bozo::fmul(ctx, f[1], f[20]);
-    f[0] = call.read<uint32_t>(call.reg(v0) + 0x68);
+    // type: v0 HierCsPool
+    f[0] = as<HierCsPool>(call.reg(v0))->yaw;
     call.leave(a0, call.reg(v0) + 0x68);
     f[0] = bozo::fadd(ctx, f[0], f[1]);
-    call.write<uint32_t>(call.reg(v0) + 0x68, f[0]);
+    // type: v0 HierCsPool
+    as<HierCsPool>(call.reg(v0))->yaw = f[0];
     if (call.callGuest(8, kBoundFAngle, kYawBounded)) return;
 yawBounded:
     call.leave(a0, as<HighwayDriver>(call.reg(s0))->cs);
-    f[12] = call.read<uint32_t>(call.reg(a0) + 0x68);
+    // type: a0 HierCsPool
+    f[12] = as<HierCsPool>(call.reg(a0))->yaw;
     call.leave(a0, call.reg(a0) + 0x20);
     if (call.callGuest(8, kMathfRotMatrixH, kRotated)) return;
 rotated:
     call.leave(v1, as<HighwayDriver>(call.reg(s0))->vehicle);
     goto speed;
 straight:
-    call.write<uint32_t>(call.reg(v1) + 0x1f8, 0);
+    // type: v1 Vehicle
+    as<Vehicle>(call.reg(v1))->angularStepWord8 = 0;
 speed:
-    f[12] = call.read<uint32_t>(call.reg(v1) + 0x2c4);
-    call.write<uint32_t>(call.reg(v1) + 0x2c8, f[12]);
-    call.leave(v0, call.read<uint8_t>((call.reg(s1) + 8)));
+    // type: v1 Vehicle
+    f[12] = as<Vehicle>(call.reg(v1))->speed;
+    // type: v1 Vehicle
+    as<Vehicle>(call.reg(v1))->lastSpeed = f[12];
+    // type: s1 Vehicle 0x584
+    call.leave(v0, as<Vehicle>(call.reg(s1) - 0x584)->padDriveByte4);
     if (call.reg64(v0) != 0)
     {
-        f[14] = call.read<uint32_t>(call.reg(v1) + 0x328);
+        // type: v1 Vehicle
+        f[14] = as<Vehicle>(call.reg(v1))->brakeBase;
         goto coast;
     }
-    call.leave(v0, call.read<uint8_t>((call.reg(s1) + 4)));
+    // type: s1 Vehicle 0x584
+    call.leave(v0, as<Vehicle>(call.reg(s1) - 0x584)->padDriveByte);
     if (call.reg64(v0) == 0)
     {
-        f[14] = call.read<uint32_t>(call.reg(v1) + 0x328);
+        // type: v1 Vehicle
+        f[14] = as<Vehicle>(call.reg(v1))->brakeBase;
         goto coast;
     }
-    f[14] = call.read<uint32_t>(call.reg(v1) + 0x300);
-    f[13] = call.read<uint32_t>(call.reg(v1) + 0x314);
+    // type: v1 Vehicle
+    f[14] = as<Vehicle>(call.reg(v1))->accelBase;
+    // type: v1 Vehicle
+    f[13] = as<Vehicle>(call.reg(v1))->topSpeed;
     goto ease;
 coast:
     f[13] = 0;
@@ -692,8 +713,10 @@ ease:
      if (call.callGuest(8, kSmoothEasyInTC, kEased)) return;
 eased:
     call.leave(v1, as<HighwayDriver>(call.reg(s0))->vehicle);
-    call.write<uint32_t>(call.reg(v1) + 0x2c4, f[0]);
-    f[12] = call.read<uint32_t>(call.reg(v1) + 0x2c4);
+    // type: v1 Vehicle
+    as<Vehicle>(call.reg(v1))->speed = f[0];
+    // type: v1 Vehicle
+    f[12] = as<Vehicle>(call.reg(v1))->speed;
     f[0] = 0;
     bozo::fcompare(ctx, bozo::ps2f::eq(f[12], f[0]));
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0x30));
@@ -800,7 +823,8 @@ TMB_ROUTINE(0x139bc8, "updateSteering__13HighwayDriver", calls, none)
     call.move(s1, a0);
     call.write<uint32_t>(call.sp() + 0x80, f[20]);
     call.leave(v1, as<HighwayDriver>(call.reg(s1))->vehicle);
-    call.leave(v0, call.read<uint32_t>(call.reg(v1) + 0x17c8));
+    // type: v1 Vehicle
+    call.leave(v0, as<Vehicle>(call.reg(v1))->framesSinceCarHit);
     call.leave(v0, static_cast<int64_t>(call.reg64(v0)) < 300);
     call.leave(s2, call.reg(v1) + 0x584);
     if (call.reg64(v0) == 0)
@@ -942,7 +966,8 @@ changeClear:
     call.leave(a1, as<HighwayDriver>(call.reg(s1))->vehicle);
     call.leave(a0, as<Highway>(call.reg(v0))->lanes);
     call.leave(v1, as<HighwayDriver>(call.reg(s1))->dodgeSide);
-    f[1] = call.read<uint32_t>(call.reg(a1) + 0x2c4);
+    // type: a1 Vehicle
+    f[1] = as<Vehicle>(call.reg(a1))->speed;
     call.leave(a0, call.reg(a0) << 4);
     call.leave(v0, as<HighwayDriver>(call.reg(s1))->waypoint);
     call.leave(v1, call.reg(v1) << 4);
@@ -960,7 +985,8 @@ changeSlow:
     goto setState;
 brakeAndStop:
     call.leave(v1, 7);
-    call.write<uint8_t>(call.reg(s2) + 8, call.reg(v0));
+    // type: s2 Vehicle 0x584
+    as<Vehicle>(call.reg(s2) - 0x584)->padDriveByte4 = call.reg(v0);
     as<HighwayDriver>(call.reg(s1))->state = call.reg(v1);
     goto steer;
 notState6:
@@ -998,7 +1024,8 @@ notChanging:
     call.leave(at, 0x45c80000); // 6400.0f
     f[2] = call.reg(at);
     call.leave64(a1, call.reg64(sp) | 0x4ull);
-    f[0] = call.read<uint32_t>(call.reg(v0) + 0x2c4);
+    // type: v0 Vehicle
+    f[0] = as<Vehicle>(call.reg(v0))->speed;
     f[1] = call.read<uint32_t>(0x4f80e4); // 2025.0f
     f[0] = bozo::fmul(ctx, f[0], f[0]);
     f[0] = bozo::fmul(ctx, f[0], f[2]);
@@ -1013,7 +1040,8 @@ closestPassing:
     if (!bozo::fcond(ctx))
         goto passed;
 brake:
-    call.write<uint8_t>(call.reg(s2) + 8, call.reg(v0));
+    // type: s2 Vehicle 0x584
+    as<Vehicle>(call.reg(s2) - 0x584)->padDriveByte4 = call.reg(v0);
     goto gas;
 passed:
     call.leave(v0, 2);
@@ -1022,7 +1050,8 @@ passed:
     as<HighwayDriver>(call.reg(s1))->state = call.reg(v0);
 gas:
     call.leave(v0, 1);
-    call.write<uint8_t>(call.reg(s2) + 2, call.reg(v0));
+    // type: s2 Vehicle 0x584
+    as<Vehicle>(call.reg(s2) - 0x584)->driftButton = call.reg(v0);
     goto steer;
 following:
     call.move(a0, s1);
@@ -1055,7 +1084,8 @@ closestFollowing:
     f[2] = call.reg(at);
     call.leave(v0, as<HighwayDriver>(call.reg(s1))->vehicle);
     f[1] = bozo::fmul(ctx, f[1], f[2]);
-    f[0] = call.read<uint32_t>(call.reg(v0) + 0x2c4);
+    // type: v0 Vehicle
+    f[0] = as<Vehicle>(call.reg(v0))->speed;
     bozo::fcompare(ctx, bozo::ps2f::le(f[1], f[0]));
     call.leave(s0, 0);
     if (!bozo::fcond(ctx))
@@ -1108,7 +1138,8 @@ entering:
     }
     call.leave(v0, as<HighwayDriver>(call.reg(s1))->vehicle);
     f[1] = call.read<uint32_t>(0x4f80ec); // 0.8f
-    f[0] = call.read<uint32_t>(call.reg(v0) + 0x2c4);
+    // type: v0 Vehicle
+    f[0] = as<Vehicle>(call.reg(v0))->speed;
     bozo::fcompare(ctx, bozo::ps2f::le(f[0], f[1]));
     call.leave(v0, 4);
     if (bozo::fcond(ctx))
@@ -1133,11 +1164,13 @@ steer:
 steerAt:
     call.leave(v1, as<HighwayDriver>(call.reg(s1))->cs);
     f[1] = call.read<uint32_t>(call.reg(v0) + 4);
-    f[0] = call.read<uint32_t>(call.reg(v1) + 0x14);
+    // type: v1 HierCsPool
+    f[0] = as<HierCsPool>(call.reg(v1))->positionY;
     f[3] = 0;
     f[1] = bozo::fsub(ctx, f[1], f[0]);
     f[2] = call.read<uint32_t>(call.reg(v0));
-    f[0] = call.read<uint32_t>(call.reg(v1) + 0x10);
+    // type: v1 HierCsPool
+    f[0] = as<HierCsPool>(call.reg(v1))->positionX;
     f[13] = call.read<uint32_t>(0x4f80f0); // 0.01f
     bozo::fcompare(ctx, bozo::ps2f::eq(f[1], f[3]));
     f[12] = bozo::fsub(ctx, f[2], f[0]);
@@ -1149,7 +1182,8 @@ aim:
 aimed:
     call.leave(v0, as<HighwayDriver>(call.reg(s1))->cs);
     call.move(a0, s3);
-    f[1] = call.read<uint32_t>(call.reg(v0) + 0x68);
+    // type: v0 HierCsPool
+    f[1] = as<HierCsPool>(call.reg(v0))->yaw;
     f[0] = bozo::fsub(ctx, f[0], f[1]);
     call.write<uint32_t>(call.sp() + 0xc, f[0]);
     if (call.callGuest(8, kBoundFAngle, kAngleBounded)) return;
@@ -1160,7 +1194,8 @@ angleBounded:
     call.leave(v0, 1);
     if (!bozo::fcond(ctx))
         goto notRight;
-    call.write<uint8_t>(call.reg(s2) + 0xa, call.reg(v0));
+    // type: s2 Vehicle 0x584
+    as<Vehicle>(call.reg(s2) - 0x584)->padDriveByte6 = call.reg(v0);
     goto turned;
 notRight:
     f[0] = call.read<uint32_t>(0x4f80f8); // -0.0174533f
@@ -1170,7 +1205,8 @@ notRight:
         f[0] = f[1] & 0x7FFFFFFFu;
         goto throttle;
     }
-    call.write<uint8_t>(call.reg(s2) + 9, call.reg(v0));
+    // type: s2 Vehicle 0x584
+    as<Vehicle>(call.reg(s2) - 0x584)->padDriveByte5 = call.reg(v0);
 turned:
     f[1] = call.read<uint32_t>(call.sp() + 0xc);
     f[0] = f[1] & 0x7FFFFFFFu;
@@ -1216,13 +1252,15 @@ otherState:
     call.leave(v0, as<HighwayDriver>(call.reg(s1))->vehicle);
 gasUnderTop:
     f[1] = call.read<uint32_t>(0x4f810c); // 1.71111f
-    f[0] = call.read<uint32_t>(call.reg(v0) + 0x2c4);
+    // type: v0 Vehicle
+    f[0] = as<Vehicle>(call.reg(v0))->speed;
     bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
 gasIf:
     call.leave(v0, 1);
     if (!bozo::fcond(ctx))
         goto done;
-    call.write<uint8_t>(call.reg(s2) + 4, call.reg(v0));
+    // type: s2 Vehicle 0x584
+    as<Vehicle>(call.reg(s2) - 0x584)->padDriveByte = call.reg(v0);
     goto done;
 wide:
     f[0] = call.read<uint32_t>(0x4f8110); // 0.523599f
@@ -1234,7 +1272,8 @@ brakeIfOver:
 brakeOn:
     call.leave(v0, 1);
 setBrake:
-    call.write<uint8_t>(call.reg(s2) + 8, call.reg(v0));
+    // type: s2 Vehicle 0x584
+    as<Vehicle>(call.reg(s2) - 0x584)->padDriveByte4 = call.reg(v0);
 done:
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0x70));
 restore:
@@ -1567,16 +1606,21 @@ TMB_ROUTINE(0x13a380, "dodgeVehicle__13HighwayDriverP7Vehicle", calls, none)
         goto honked;
     call.leave(v0, as<HighwayDriver>(call.reg(s0))->vehicle);
     f[1] = as<Vehicle>(call.reg(s1))->speed;
-    f[0] = call.read<uint32_t>(call.reg(v0) + 0x2c4);
+    // type: v0 Vehicle
+    f[0] = as<Vehicle>(call.reg(v0))->speed;
     call.leave(v1, as<Vehicle>(call.reg(s1))->cs);
     f[1] = bozo::fmul(ctx, f[1], f[1]);
     call.leave(a0, as<HighwayDriver>(call.reg(s0))->cs);
     f[0] = bozo::fmul(ctx, f[0], f[0]);
-    f[4] = call.read<uint32_t>(call.reg(v1) + 0x10);
-    f[2] = call.read<uint32_t>(call.reg(a0) + 0x10);
-    f[5] = call.read<uint32_t>(call.reg(v1) + 0x14);
+    // type: v1 HierCsPool
+    f[4] = as<HierCsPool>(call.reg(v1))->positionX;
+    // type: a0 HierCsPool
+    f[2] = as<HierCsPool>(call.reg(a0))->positionX;
+    // type: v1 HierCsPool
+    f[5] = as<HierCsPool>(call.reg(v1))->positionY;
     f[0] = bozo::fadd(ctx, f[0], f[1]);
-    f[3] = call.read<uint32_t>(call.reg(a0) + 0x14);
+    // type: a0 HierCsPool
+    f[3] = as<HierCsPool>(call.reg(a0))->positionY;
     f[21] = bozo::fsub(ctx, f[4], f[2]);
     call.leave(at, 0x45c80000); // 6400.0f
     f[1] = call.reg(at);
@@ -1602,10 +1646,12 @@ rooted:
 unit:
     call.leave(at, 0x3f800000); // 1.0f
     f[0] = call.reg(at);
-    f[2] = call.read<uint32_t>(call.reg(a0) + 0x30);
+    // type: a0 HierCsPool
+    f[2] = as<HierCsPool>(call.reg(a0))->m10;
     f[0] = bozo::fdiv(ctx, f[0], f[1]);
     f[3] = call.read<uint32_t>(0x4f8118); // 0.985f
-    f[1] = call.read<uint32_t>(call.reg(a0) + 0x34);
+    // type: a0 HierCsPool
+    f[1] = as<HierCsPool>(call.reg(a0))->m11;
     f[20] = bozo::fmul(ctx, f[20], f[0]);
     f[21] = bozo::fmul(ctx, f[21], f[0]);
     f[1] = bozo::fmul(ctx, f[20], f[1]);
@@ -1616,11 +1662,15 @@ unit:
     if (bozo::fcond(ctx))
         goto done;
     call.leave(v0, as<Vehicle>(call.reg(s1))->cs);
-    f[1] = call.read<uint32_t>(call.reg(a0) + 0x24);
-    f[0] = call.read<uint32_t>(call.reg(a0) + 0x20);
-    f[3] = call.read<uint32_t>(call.reg(v0) + 0x34);
+    // type: a0 HierCsPool
+    f[1] = as<HierCsPool>(call.reg(a0))->m01;
+    // type: a0 HierCsPool
+    f[0] = as<HierCsPool>(call.reg(a0))->m00;
+    // type: v0 HierCsPool
+    f[3] = as<HierCsPool>(call.reg(v0))->m11;
     f[5] = bozo::fmul(ctx, f[1], f[20]);
-    f[4] = call.read<uint32_t>(call.reg(v0) + 0x30);
+    // type: v0 HierCsPool
+    f[4] = as<HierCsPool>(call.reg(v0))->m10;
     f[2] = bozo::fmul(ctx, f[0], f[21]);
     f[1] = bozo::fmul(ctx, f[1], f[3]);
     f[0] = bozo::fmul(ctx, f[0], f[4]);
@@ -1695,9 +1745,11 @@ TMB_ROUTINE(0x13a678, "getClosestVehicleInLane__13HighwayDriverRf", calls, none)
     call.leave(t0, 0);
     call.leave(a2, as<HighwayDriver>(call.reg(a0))->cs);
     call.leave(v1, as<Waypoint>(call.reg(v0))->occupants);
-    f[7] = call.read<uint32_t>(call.reg(a2) + 0x30);
+    // type: a2 HierCsPool
+    f[7] = as<HierCsPool>(call.reg(a2))->m10;
     f[5] = call.read<uint32_t>(0x4f8128); // 999999.0f
-    f[6] = call.read<uint32_t>(call.reg(a2) + 0x34);
+    // type: a2 HierCsPool
+    f[6] = as<HierCsPool>(call.reg(a2))->m11;
     if (call.reg64(v1) == 0)
         goto noCurrent;
     call.leave(a3, as<HighwayDriver>(call.reg(a0))->targetWaypoint);
@@ -1709,9 +1761,9 @@ currentCar:
         goto nextCurrent;
     }
     call.leave(v0, call.read<uint32_t>(call.reg(v1) + 0x2018));
-    f[2] = call.read<uint32_t>(call.reg(a2) + 0x10);
+    f[2] = as<HierCsPool>(call.reg(a2))->positionX;
     f[0] = call.read<uint32_t>(call.reg(v0) + 0x10);
-    f[1] = call.read<uint32_t>(call.reg(a2) + 0x14);
+    f[1] = as<HierCsPool>(call.reg(a2))->positionY;
     f[3] = call.read<uint32_t>(call.reg(v0) + 0x14);
     f[4] = bozo::fsub(ctx, f[0], f[2]);
     f[2] = 0;
@@ -1755,8 +1807,10 @@ targetCars:
         call.write<uint32_t>(call.reg(a1), f[5]);
         goto done;
     }
-    f[9] = call.read<uint32_t>(call.reg(a2) + 0x14);
-    f[8] = call.read<uint32_t>(call.reg(a2) + 0x10);
+    // type: a2 HierCsPool
+    f[9] = as<HierCsPool>(call.reg(a2))->positionY;
+    // type: a2 HierCsPool
+    f[8] = as<HierCsPool>(call.reg(a2))->positionX;
     f[10] = 0;
     call.leave(v0, call.read<uint32_t>(call.reg(v1) + 0x2018));
 targetCar:
@@ -1907,8 +1961,10 @@ row:
 lane:
     call.leave(v1, as<HighwayDriver>(call.reg(s1))->cs);
     call.leave64(t4, bozo::mult(ctx->hi, ctx->lo, call.reg(a1), call.reg(v0)));
-    f[3] = call.read<uint32_t>(call.reg(v1) + 0x14);
-    f[2] = call.read<uint32_t>(call.reg(v1) + 0x10);
+    // type: v1 HierCsPool
+    f[3] = as<HierCsPool>(call.reg(v1))->positionY;
+    // type: v1 HierCsPool
+    f[2] = as<HierCsPool>(call.reg(v1))->positionX;
     call.leave(v0, call.reg(t4) + call.reg(a0));
     call.leave(v0, call.reg(v0) << 4);
     call.leave(v0, call.reg(a3) + call.reg(v0));

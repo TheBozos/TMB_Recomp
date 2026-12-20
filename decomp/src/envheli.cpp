@@ -5,6 +5,9 @@
 using tmb::decomp::sdata;
 #include "tmb/decomp/ps2float.h"
 #include "tmb/decomp/routine.h"
+#include "records/hierhead.h"
+#include "records/Vehicle.h"
+#include "records/EnvHeliAttractPoint.h"
 #include "records/EnvHeli.h"
 #include "records/HierCsPool.h"
 #include "bozo/recomp.h"
@@ -12,6 +15,9 @@ using tmb::decomp::sdata;
 namespace sym = tmb::decomp::symbols;
 namespace ps2 = tmb::decomp::ps2;
 using tmb::decomp::Call;
+using tmb::decomp::records::hierhead;
+using tmb::decomp::records::Vehicle;
+using tmb::decomp::records::EnvHeliAttractPoint;
 using tmb::decomp::records::EnvHeli;
 using tmb::decomp::as;
 using tmb::decomp::records::HierCsPool;
@@ -198,8 +204,8 @@ TMB_ROUTINE(0x129568, "InitBefore__7EnvHeli", calls, none)
     call.leave(at, kTwoHundred);
     f[0] = kHundred;
     f[1] = kTwoHundred;
-    call.write<uint32_t>(call.reg(s0) + 0x8c, f[0]);
-    call.write<uint32_t>(call.reg(s0) + 0x88, f[1]);
+    as<EnvHeli>(call.reg(s0))->patrolSpeed = f[0];
+    as<EnvHeli>(call.reg(s0))->attackSpeed = f[1];
     call.close64(0x20, {{ra, 0x10}, {s0, 0}});
 }
 TMB_RESUMES(0x129568, 0x1295a8u);
@@ -245,7 +251,7 @@ TMB_ROUTINE(0x129e38, "UpdateTrans__7EnvHeli", calls, none)
         f[13] = sdata->HELI_HEIGHT;
         f[14] = call.read<uint32_t>(kEaseRate);
         f[15] = call.read<uint32_t>(kEaseLimit);
-        f[12] = call.read<uint32_t>(call.reg(v0) + 0x18);
+        f[12] = as<HierCsPool>(call.reg(v0))->positionZ;
         if (call.callGuest(8, kSmoothEasyIn, kEased))
             return;
         [[fallthrough]];
@@ -462,11 +468,11 @@ afterHierCsAddToCsList:
     call.move(a2, s4);
     call.leave(v1, as<EnvHeli>(call.reg(s4))->hier);
     call.leave(a1, 5);
-    call.write<uint8_t>(call.reg(a0) + 0xc, call.reg(s5));
-    call.write<uint32_t>(call.reg(a0), call.reg(v1));
+    as<HierCsPool>(call.reg(a0))->drawMe = call.reg(s5);
+    as<HierCsPool>(call.reg(a0))->epNode = call.reg(v1);
     call.leave(v0, as<EnvHeli>(call.reg(s4))->cs);
     // type: v0 HierCsPool
-    call.write<uint8_t>(call.reg(v0) + 0xd, call.reg(s5));
+    as<HierCsPool>(call.reg(v0))->collideMe = call.reg(s5);
     call.leave(a3, as<EnvHeli>(call.reg(s4))->cs);
     call.leave(a0, sdata->interactives);
     call.leave(a3, call.reg(a3) + 0x10);
@@ -477,14 +483,14 @@ afterAdd:
     call.leave(a1, 0xfffc0000);
     call.leave64(a1, call.reg64(a1) | 0x7full);
     call.leave64(v0, call.reg64(v0) & 0x7ffull);
-    call.leave(a2, call.read<uint32_t>(call.reg(v1)));
+    call.leave(a2, as<HierCsPool>(call.reg(v1))->epNode);
     // type: a2 hierhead
     call.leave(v0, call.reg(v0) << 7);
     call.leave(a0, sdata->game);
-    call.leave(v1, call.read<uint32_t>(call.reg(a2)));
+    call.leave(v1, as<hierhead>(call.reg(a2))->word);
     call.leave64(v1, call.reg64(v1) & call.reg64(a1));
     call.leave64(v1, call.reg64(v1) | call.reg64(v0));
-    call.write<uint32_t>(call.reg(a2), call.reg(v1));
+    as<hierhead>(call.reg(a2))->word = call.reg(v1);
     call.leave(a1, as<EnvHeli>(call.reg(s4))->cs);
     call.leave(a1, call.reg(a1) + 0x10);
     if (call.callGuest(8, kRegisterFodderLock, kAfterRegisterFodderLock)) return;
@@ -635,14 +641,14 @@ afterGetHeading:
     // type: v0 HierCsPool
     f[20] = f[0];
     call.leave(a0, call.sp() + 0x20);
-    f[0] = call.read<uint32_t>(call.reg(v0) + 0x68);
+    f[0] = as<HierCsPool>(call.reg(v0))->yaw;
     f[0] = bozo::fsub(ctx, f[0], f[20]);
     call.write<uint32_t>(call.sp() + 0x20, f[0]);
     if (call.callGuest(8, kBoundFAngle, kAfterBoundFAngle1)) return;
 afterBoundFAngle1:
     f[0] = call.read<uint32_t>(call.sp() + 0x20);
     f[15] = f[21];
-    f[12] = call.read<uint32_t>(call.reg(s1) + 0x84);
+    f[12] = as<EnvHeli>(call.reg(s1))->turnRate;
     f[0] = f[0] & 0x7FFFFFFFu;
     f[13] = call.read<uint32_t>(0x4f7d20); // 0.02f
     f[14] = call.read<uint32_t>(0x4f7d24); // 0.003f
@@ -652,17 +658,17 @@ afterSmoothEasyInTC1:
     call.leave(v0, as<EnvHeli>(call.reg(s1))->cs);
     // type: v0 HierCsPool
     f[14] = f[0];
-    call.write<uint32_t>(call.reg(s1) + 0x84, f[0]);
+    as<EnvHeli>(call.reg(s1))->turnRate = f[0];
     f[13] = f[20];
     f[15] = f[21];
-    f[12] = call.read<uint32_t>(call.reg(v0) + 0x68);
+    f[12] = as<HierCsPool>(call.reg(v0))->yaw;
     if (call.callGuest(8, kSmoothEasyInAngleTC, kAfterSmoothEasyInAngleTC1)) return;
 afterSmoothEasyInAngleTC1:
     call.leave(v0, as<EnvHeli>(call.reg(s1))->cs);
     // type: v0 HierCsPool
     f[12] = f[20];
     call.move(a0, s1);
-    call.write<uint32_t>(call.reg(v0) + 0x68, f[0]);
+    as<HierCsPool>(call.reg(v0))->yaw = f[0];
     if (call.callGuest(8, kUpdateRot, kAfterUpdateRot1)) return;
 afterUpdateRot1:
     call.move(a0, s1);
@@ -682,7 +688,7 @@ afterMathfManhatDist2D1:
     call.move(a0, s1);
     if (call.callGuest(8, kGetNextAttractPt, kAfterGetNextAttractPt)) return;
 afterGetNextAttractPt:
-    call.write<uint32_t>(call.reg(s1) + 0x84, f[21]);
+    as<EnvHeli>(call.reg(s1))->turnRate = f[21];
     goto afterUpdateTrans3;
 checkNear:
     call.leave(at, 0x437a0000); // 250.0f
@@ -700,14 +706,14 @@ checkNear:
     // type: v0 HierCsPool
     f[13] = call.read<uint32_t>(0x4f7d2c); // -0.0872665f
     f[14] = call.read<uint32_t>(0x4f7d30); // 0.001f
-    f[12] = call.read<uint32_t>(call.reg(v0) + 0x60);
+    f[12] = as<HierCsPool>(call.reg(v0))->pitch;
     if (call.callGuest(8, kSmoothEasyInTC, kAfterSmoothEasyInTC2)) return;
 afterSmoothEasyInTC2:
     call.leave(v0, as<EnvHeli>(call.reg(s1))->cs);
     // type: v0 HierCsPool
     f[15] = f[21];
     f[13] = call.read<uint32_t>(0x4f7d34); // 0.488889f
-    call.write<uint32_t>(call.reg(v0) + 0x60, f[0]);
+    as<HierCsPool>(call.reg(v0))->pitch = f[0];
     f[14] = call.read<uint32_t>(0x4f7d38); // 0.01f
     f[12] = as<EnvHeli>(call.reg(s1))->speed;
     goto easeSpeed;
@@ -716,14 +722,14 @@ gentleTurn:
     // type: v0 HierCsPool
     f[13] = call.read<uint32_t>(0x4f7d3c); // 0.174533f
     f[14] = call.read<uint32_t>(0x4f7d40); // 0.015f
-    f[12] = call.read<uint32_t>(call.reg(v0) + 0x60);
+    f[12] = as<HierCsPool>(call.reg(v0))->pitch;
     if (call.callGuest(8, kSmoothEasyInTC, kAfterSmoothEasyInTC3)) return;
 afterSmoothEasyInTC3:
     call.leave(v0, as<EnvHeli>(call.reg(s1))->cs);
     // type: v0 HierCsPool
     f[15] = f[21];
     f[13] = call.read<uint32_t>(0x4f7d44); // 0.488889f
-    call.write<uint32_t>(call.reg(v0) + 0x60, f[0]);
+    as<HierCsPool>(call.reg(v0))->pitch = f[0];
     f[14] = call.read<uint32_t>(0x4f7d48); // 0.01f
     f[12] = as<EnvHeli>(call.reg(s1))->speed;
     goto easeSpeed;
@@ -737,14 +743,14 @@ far:
     // type: v0 HierCsPool
     f[13] = call.read<uint32_t>(0x4f7d50); // -0.0872665f
     f[14] = call.read<uint32_t>(0x4f7d54); // 0.001f
-    f[12] = call.read<uint32_t>(call.reg(v0) + 0x60);
+    f[12] = as<HierCsPool>(call.reg(v0))->pitch;
     if (call.callGuest(8, kSmoothEasyInTC, kAfterSmoothEasyInTC4)) return;
 afterSmoothEasyInTC4:
     call.leave(v0, as<EnvHeli>(call.reg(s1))->cs);
     // type: v0 HierCsPool
     f[15] = f[21];
     f[13] = call.read<uint32_t>(0x4f7d58); // 0.195556f
-    call.write<uint32_t>(call.reg(v0) + 0x60, f[0]);
+    as<HierCsPool>(call.reg(v0))->pitch = f[0];
     f[14] = call.read<uint32_t>(0x4f7d5c); // 0.01f
     f[12] = as<EnvHeli>(call.reg(s1))->speed;
     goto easeSpeed;
@@ -752,7 +758,7 @@ farStraight:
     call.leave(v0, as<EnvHeli>(call.reg(s1))->cs);
     // type: v0 HierCsPool
     f[20] = call.read<uint32_t>(0x4f7d60); // 0.005f
-    f[12] = call.read<uint32_t>(call.reg(v0) + 0x60);
+    f[12] = as<HierCsPool>(call.reg(v0))->pitch;
     f[13] = call.read<uint32_t>(0x4f7d64); // -0.305433f
     f[14] = f[20];
     if (call.callGuest(8, kSmoothEasyInTC, kAfterSmoothEasyInTC5)) return;
@@ -762,8 +768,8 @@ afterSmoothEasyInTC5:
     f[14] = f[20];
     f[1] = call.read<uint32_t>(0x4f7d68); // 0.0244444f
     f[15] = f[21];
-    call.write<uint32_t>(call.reg(v0) + 0x60, f[0]);
-    f[13] = call.read<uint32_t>(call.reg(s1) + 0x8c);
+    as<HierCsPool>(call.reg(v0))->pitch = f[0];
+    f[13] = as<EnvHeli>(call.reg(s1))->patrolSpeed;
     f[12] = as<EnvHeli>(call.reg(s1))->speed;
     f[13] = bozo::fmul(ctx, f[13], f[1]);
 easeSpeed:
@@ -783,7 +789,7 @@ afterGetClosestCar:
     call.move(a2, v0);
     call.leave(v0, as<EnvHeli>(call.reg(s1))->attackFrames);
     call.leave(v0, static_cast<int64_t>(call.reg64(v0)) < 601);
-    call.write<uint32_t>(call.reg(s1) + 0x290, call.reg(a2));
+    as<EnvHeli>(call.reg(s1))->targetCar = call.reg(a2);
     if (call.reg64(v0) == 0)
         goto giveUp;
     if (call.reg64(a2) != 0)
@@ -799,7 +805,7 @@ giveUp:
 afterGetClosestAttractPt:
     f[0] = call.read<uint32_t>(0x4f7d6c); // 0.0001f
     call.move(a0, s1);
-    call.write<uint32_t>(call.reg(s1) + 0x84, f[0]);
+    as<EnvHeli>(call.reg(s1))->turnRate = f[0];
     if (call.callGuest(8, kUpdateTrans, kAfterUpdateTrans2)) return;
 afterUpdateTrans2:
     call.leave(a1, as<EnvHeli>(call.reg(s1))->cs);
@@ -824,7 +830,7 @@ pitchBounded:
     call.leave(a0, call.sp() + 0x20);
     f[1] = call.read<uint32_t>(call.sp() + 8);
     call.leave(s0, call.reg(s1) + 0xa0);
-    f[0] = call.read<uint32_t>(call.reg(v0) + 0x68);
+    f[0] = as<HierCsPool>(call.reg(v0))->yaw;
     f[20] = call.read<uint32_t>(0x4f7d74); // 0.0001f
     f[0] = bozo::fsub(ctx, f[0], f[1]);
     f[21] = call.read<uint32_t>(0x4f7d78); // 0.01f
@@ -835,39 +841,39 @@ pitchBounded:
 afterBoundFAngle2:
     f[0] = call.read<uint32_t>(call.sp() + 0x20);
     f[13] = f[22];
-    f[12] = call.read<uint32_t>(call.reg(s1) + 0x84);
+    f[12] = as<EnvHeli>(call.reg(s1))->turnRate;
     f[14] = f[21];
     f[0] = f[0] & 0x7FFFFFFFu;
     f[15] = f[20];
     call.write<uint32_t>(call.sp() + 0x20, f[0]);
     if (call.callGuest(8, kSmoothEasyInTC, kAfterSmoothEasyInTC7)) return;
 afterSmoothEasyInTC7:
-    call.write<uint32_t>(call.reg(s1) + 0x84, f[0]);
+    as<EnvHeli>(call.reg(s1))->turnRate = f[0];
     f[14] = f[0];
     call.leave(v0, as<EnvHeli>(call.reg(s1))->cs);
     // type: v0 HierCsPool
     f[15] = f[20];
     f[13] = call.read<uint32_t>(call.sp() + 8);
-    f[12] = call.read<uint32_t>(call.reg(v0) + 0x68);
+    f[12] = as<HierCsPool>(call.reg(v0))->yaw;
     if (call.callGuest(8, kSmoothEasyInAngleTC, kAfterSmoothEasyInAngleTC2)) return;
 afterSmoothEasyInAngleTC2:
     call.leave(v0, as<EnvHeli>(call.reg(s1))->cs);
     // type: v0 HierCsPool
     f[14] = f[21];
     f[15] = f[20];
-    call.write<uint32_t>(call.reg(v0) + 0x68, f[0]);
-    f[12] = call.read<uint32_t>(call.reg(v0) + 0x60);
+    as<HierCsPool>(call.reg(v0))->yaw = f[0];
+    f[12] = as<HierCsPool>(call.reg(v0))->pitch;
     f[13] = call.read<uint32_t>(call.sp());
     if (call.callGuest(8, kSmoothEasyInAngleTC, kAfterSmoothEasyInAngleTC3)) return;
 afterSmoothEasyInAngleTC3:
     call.leave(v0, as<EnvHeli>(call.reg(s1))->cs);
     // type: v0 HierCsPool
     call.move(a0, s1);
-    call.write<uint32_t>(call.reg(v0) + 0x60, f[0]);
+    as<HierCsPool>(call.reg(v0))->pitch = f[0];
     f[12] = call.read<uint32_t>(call.sp() + 8);
     if (call.callGuest(8, kUpdateRot, kAfterUpdateRot2)) return;
 afterUpdateRot2:
-    call.leave(a1, call.read<uint32_t>(call.reg(s1) + 0x290));
+    call.leave(a1, as<EnvHeli>(call.reg(s1))->targetCar);
     call.move(a0, s0);
     call.leave(a1, call.reg(a1) + 0x1d0);
     if (call.callGuest(8, kMathfManhatDist2D, kAfterMathfManhatDist2D2)) return;
@@ -891,7 +897,7 @@ afterMathfManhatDist2D3:
     }
     call.leave(a0, as<EnvHeli>(call.reg(s1))->cs);
 checkClose:
-    call.leave(a1, call.read<uint32_t>(call.reg(s1) + 0x290));
+    call.leave(a1, as<EnvHeli>(call.reg(s1))->targetCar);
     call.leave(a0, call.reg(a0) + 0x10);
     call.leave(a1, call.reg(a1) + 0x1d0);
     if (call.callGuest(8, kMathfManhatDist2D, kAfterMathfManhatDist2D4)) return;
@@ -902,7 +908,7 @@ afterMathfManhatDist2D4:
     f[12] = as<EnvHeli>(call.reg(s1))->speed;
     if (bozo::fcond(ctx))
         goto slowDown;
-    f[0] = call.read<uint32_t>(call.reg(s1) + 0x88);
+    f[0] = as<EnvHeli>(call.reg(s1))->attackSpeed;
     f[14] = f[21];
     f[13] = call.read<uint32_t>(0x4f7d84); // 0.0244444f
     f[15] = f[20];
@@ -958,10 +964,10 @@ afterMathfAddVector:
     call.leave(a0, 0x190000);
     call.leave(a1, sdata->game);
     call.leave64(a0, call.reg64(a0) | 0xc20ull);
-    call.leave(v1, call.read<uint32_t>(call.reg(v0)));
+    call.leave(v1, as<HierCsPool>(call.reg(v0))->epNode);
     call.move(t0, s0);
     call.leave(a0, call.reg(a1) + call.reg(a0));
-    call.leave(a3, call.read<uint32_t>(call.reg(s1) + 0x290));
+    call.leave(a3, as<EnvHeli>(call.reg(s1))->targetCar);
     call.leave(t2, call.read<uint32_t>(call.reg(v1)));
     call.leave(a1, 2);
     call.leave(a2, 0);
@@ -1033,13 +1039,13 @@ TMB_ROUTINE(0x129ce0, "UpdateRot__7EnvHelif", calls, none)
     call.leave(a0, call.reg(s0) + 0x40);
     call.leave(v0, as<EnvHeli>(call.reg(s0))->cs);
     // type: v0 HierCsPool
-    f[12] = call.read<uint32_t>(call.reg(v0) + 0x68);
+    f[12] = as<HierCsPool>(call.reg(v0))->yaw;
     if (call.callGuest(8, kMathfRotMatrixH, kAfterMathfRotMatrixH)) return;
 afterMathfRotMatrixH:
     call.leave(v0, as<EnvHeli>(call.reg(s0))->cs);
     // type: v0 HierCsPool
     call.move(a0, sp);
-    f[0] = call.read<uint32_t>(call.reg(v0) + 0x68);
+    f[0] = as<HierCsPool>(call.reg(v0))->yaw;
     f[20] = bozo::fsub(ctx, f[20], f[0]);
     call.write<uint32_t>(call.sp(), f[20]);
     if (call.callGuest(8, kBoundFAngle, kAfterBoundFAngle)) return;
@@ -1062,7 +1068,7 @@ afterBoundFAngle:
         goto level;
     f[13] = call.read<uint32_t>(0x4f7d9c); // 0.523599f
     f[14] = call.read<uint32_t>(0x4f7da0); // 0.01f
-    f[12] = call.read<uint32_t>(call.reg(v0) + 0x64);
+    f[12] = as<HierCsPool>(call.reg(v0))->roll;
     goto ease;
 slowLeft:
     f[0] = call.read<uint32_t>(0x4f7da4); // -0.174533f
@@ -1073,7 +1079,7 @@ slowLeft:
         goto level;
     f[13] = call.read<uint32_t>(0x4f7da8); // -0.523599f
     f[14] = call.read<uint32_t>(0x4f7dac); // 0.01f
-    f[12] = call.read<uint32_t>(call.reg(v0) + 0x64);
+    f[12] = as<HierCsPool>(call.reg(v0))->roll;
     goto ease;
 fast:
     f[13] = 0;
@@ -1088,7 +1094,7 @@ fast:
         goto level;
     f[13] = call.read<uint32_t>(0x4f7db4); // 0.785398f
     f[14] = call.read<uint32_t>(0x4f7db8); // 0.03f
-    f[12] = call.read<uint32_t>(call.reg(v0) + 0x64);
+    f[12] = as<HierCsPool>(call.reg(v0))->roll;
     goto ease;
 fastLeft:
     f[0] = call.read<uint32_t>(0x4f7dbc); // -0.261799f
@@ -1099,7 +1105,7 @@ fastLeft:
         goto level;
     f[13] = call.read<uint32_t>(0x4f7dc0); // -0.785398f
     f[14] = call.read<uint32_t>(0x4f7dc4); // 0.03f
-    f[12] = call.read<uint32_t>(call.reg(v0) + 0x64);
+    f[12] = as<HierCsPool>(call.reg(v0))->roll;
     goto ease;
 level:
     f[14] = call.read<uint32_t>(0x4f7dc8); // 0.01f
@@ -1110,7 +1116,7 @@ ease:
 afterSmoothEasyInTC:
     call.leave(a0, as<EnvHeli>(call.reg(s0))->cs);
     // type: a0 HierCsPool
-    call.write<uint32_t>(call.reg(a0) + 0x64, f[0]);
+    as<HierCsPool>(call.reg(a0))->roll = f[0];
     call.leave(a1, call.reg(a0) + 0x60);
     call.leave(a0, call.reg(a0) + 0x20);
     if (call.callGuest(8, kMathfRotMatrixRPH, kAfterMathfRotMatrixRPH)) return;
@@ -1158,7 +1164,7 @@ TMB_ROUTINE(0x129ea0, "GetNextAttractPt__7EnvHeli", calls, none)
     call.leave(v0, call.reg(v0) + 0xa0);
     call.leave(s1, call.reg(s0) + call.reg(v0));
     // type: s1 EnvHeliAttractPoint
-    call.leave(a1, call.read<uint32_t>(call.reg(s1) + 0x10));
+    call.leave(a1, as<EnvHeliAttractPoint>(call.reg(s1))->neighbourCount);
     call.leave(v0, 1);
     if (call.reg64(a1) != 0)
         goto pick;
@@ -1180,18 +1186,18 @@ pick:
         goto random;
     }
     call.leave(v1, as<EnvHeli>(call.reg(s0))->prevAttractPoint);
-    call.leave(v0, call.read<uint32_t>(call.reg(s1) + 0x14));
+    call.leave(v0, as<EnvHeliAttractPoint>(call.reg(s1))->neighbours[0]);
     as<EnvHeli>(call.reg(s0))->prevAttractPoint = call.reg(a0);
     if (call.reg64(v1) != call.reg64(v0))
         goto takeFirst;
-    call.leave(v0, call.read<uint32_t>(call.reg(s1) + 0x18));
+    call.leave(v0, as<EnvHeliAttractPoint>(call.reg(s1))->neighbours[1]);
     as<EnvHeli>(call.reg(s0))->attractPoint = call.reg(v0);
     goto done;
 onlyOne:
     as<EnvHeli>(call.reg(s0))->prevAttractPoint = call.reg(a0);
 takeFirst:
     // type: s1 EnvHeliAttractPoint
-    call.leave(v0, call.read<uint32_t>(call.reg(s1) + 0x14));
+    call.leave(v0, as<EnvHeliAttractPoint>(call.reg(s1))->neighbours[0]);
     as<EnvHeli>(call.reg(s0))->attractPoint = call.reg(v0);
     goto done;
 random:
@@ -1210,7 +1216,7 @@ afterMathfRand:
         call.leave(v0, as<EnvHeli>(call.reg(s0))->attractPoint);
         goto take;
     }
-    call.leave(v0, call.read<uint32_t>(call.reg(s1) + 0x10));
+    call.leave(v0, as<EnvHeliAttractPoint>(call.reg(s1))->neighbourCount);
     call.leave(a1, call.reg(a1) + 1);
     call.leave(v0, static_cast<int64_t>(call.reg64(a1)) < static_cast<int64_t>(call.reg64(v0)));
     if (call.reg64(v0) == 0)
@@ -1304,7 +1310,7 @@ afterPlayDestructibleSound:
     call.leave64(s2, call.read<uint64_t>(call.sp() + 0x20));
     if (call.reg64(v0) == 0)
         goto doneNoCar;
-    call.write<uint32_t>(call.reg(v0) + 0x23a4, call.reg(v1));
+    as<Vehicle>(call.reg(v0))->envAttackTimer = call.reg(v1);
     call.leave(v0, 0x258);
     as<EnvHeli>(call.reg(s1))->attackFrames = call.reg(v0);
 done:
@@ -1374,26 +1380,26 @@ TMB_ROUTINE(0x12a0f0, "UpdateDeath__7EnvHeli", calls, none)
     // type: v0 HierCsPool
     call.leave(at, 0x3e800000); // 0.25f
     f[3] = call.reg(at);
-    f[1] = call.read<uint32_t>(call.reg(v0) + 0x18);
+    f[1] = as<HierCsPool>(call.reg(v0))->positionZ;
     call.leave(a1, call.reg(v0) + 0x60);
-    f[0] = call.read<uint32_t>(call.reg(v0) + 0x68);
+    f[0] = as<HierCsPool>(call.reg(v0))->yaw;
     call.leave(a0, call.reg(v0) + 0x20);
     f[2] = call.read<uint32_t>(0x4f7ddc); // 0.0523599f
     f[1] = bozo::fsub(ctx, f[1], f[3]);
     f[0] = bozo::fadd(ctx, f[0], f[2]);
-    call.write<uint32_t>(call.reg(v0) + 0x18, f[1]);
-    call.write<uint32_t>(call.reg(v0) + 0x68, f[0]);
+    as<HierCsPool>(call.reg(v0))->positionZ = f[1];
+    as<HierCsPool>(call.reg(v0))->yaw = f[0];
     if (call.callGuest(8, kMathfRotMatrixRPH, kAfterMathfRotMatrixRPH)) return;
 afterMathfRotMatrixRPH:
-    call.write<uint32_t>(call.reg(s0) + 0x30, 0);
+    as<EnvHeli>(call.reg(s0))->velocityX = 0;
     f[12] = as<EnvHeli>(call.reg(s0))->speed;
-    f[20] = call.read<uint32_t>(call.reg(s0) + 0x30);
+    f[20] = as<EnvHeli>(call.reg(s0))->velocityX;
     f[14] = call.read<uint32_t>(0x4f7de0); // 0.06f
     f[15] = call.read<uint32_t>(0x4f7de4); // 0.0001f
     f[13] = f[20];
     if (call.callGuest(8, kSmoothEasyIn, kAfterSmoothEasyIn)) return;
 afterSmoothEasyIn:
-    call.write<uint32_t>(call.reg(s0) + 0x38, f[20]);
+    as<EnvHeli>(call.reg(s0))->velocityZ = f[20];
     call.leave(a0, call.reg(s0) + 0x40);
     as<EnvHeli>(call.reg(s0))->speed = f[0];
     call.leave(a1, call.reg(s0) + 0x30);
@@ -1418,7 +1424,7 @@ checkExplode:
     call.leave(a0, sdata->game);
     call.leave(t1, 0x168);
     call.leave(a3, call.reg(a2) + 0x60);
-    call.leave(a1, call.read<uint32_t>(call.reg(s0) + 0x298));
+    call.leave(a1, std::bit_cast<uint32_t>(as<EnvHeli>(call.reg(s0))->debrisNode));
     f[12] = 0;
     call.leave(at, 0x3e800000); // 0.25f
     f[13] = call.reg(at);
@@ -1430,7 +1436,7 @@ afterBlowDebris:
     call.leave(v0, as<EnvHeli>(call.reg(s0))->cs);
     // type: v0 HierCsPool
     call.leave(a0, call.reg(s0) + 0x29c);
-    call.write<uint8_t>(call.reg(v0) + 0xc, 0);
+    as<HierCsPool>(call.reg(v0))->drawMe = 0;
     if (call.callGuest(8, kTerminateHelicopterSound, kAfterTerminateHelicopterSound)) return;
 afterTerminateHelicopterSound:
     call.leave(a0, as<EnvHeli>(call.reg(s0))->cs);
@@ -1518,7 +1524,7 @@ afterMathfCopyVector:
     f[12] = f[20];
     f[13] = f[20];
     f[14] = f[20];
-    call.write<uint32_t>(call.reg(v0) + 0x18, f[0]);
+    as<HierCsPool>(call.reg(v0))->positionZ = f[0];
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector1)) return;
 afterMathfSetFVector1:
     call.leave(a0, as<EnvHeli>(call.reg(s0))->cs);
@@ -1547,7 +1553,7 @@ afterMathfRotMatrixRPH2:
     call.leave(v0, as<EnvHeli>(call.reg(s0))->cs);
     // type: v0 HierCsPool
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0x20));
-    call.write<uint8_t>(call.reg(v0) + 0xc, call.reg(s1));
+    as<HierCsPool>(call.reg(v0))->drawMe = call.reg(s1);
     call.leave64(s1, call.read<uint64_t>(call.sp() + 0x10));
     call.leave64(s0, call.read<uint64_t>(call.sp()));
     f[20] = call.read<uint32_t>(call.sp() + 0x30);

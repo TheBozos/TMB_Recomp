@@ -466,7 +466,7 @@ afterMathfManhatDist:
             goto restartLoop;
     }
     call.leave(a0, as<JunkJet>(call.reg(s0))->cs);
-    call.write<uint32_t>(call.reg(s0) + 0x74, call.reg(v0));
+    as<JunkJet>(call.reg(s0))->waypoint = call.reg(v0);
     call.leave(a1, call.reg(s0) + 0xd0);
     call.leave(a0, call.reg(a0) + 0x10);
     if (call.callGuest(8, kMathfCopyVector, kAfterMathfCopyVector1)) return;
@@ -480,7 +480,7 @@ afterMathfCopyVector1:
 afterMathfSetFVector1:
     call.leave(v0, 1);
     as<JunkJet>(call.reg(s0))->crashing = call.reg(v0);
-    call.write<uint32_t>(call.reg(s1) + 0x14, call.reg(v0));
+    as<JunkJet>(call.reg(s1) - 0x104)->soundCrashing = call.reg(v0);
     goto afterMathfSetFVector2;
 restartLoop:
     call.leave(a0, as<TheGame>(call.reg(s0) - 0x1aa810)->jetCs);
@@ -594,12 +594,13 @@ afterIsInteractiveAVehicle:
         goto doneNotHit;
 aim:
     call.leave(v0, as<JunkJet>(call.reg(s0))->cs);
+    // type: v0 HierCsPool
     f[2] = as<JunkJet>(call.reg(s0))->crashPointY;
-    f[0] = call.read<uint32_t>(call.reg(v0) + 0x14);
+    f[0] = as<HierCsPool>(call.reg(v0))->positionY;
     f[3] = 0;
     f[13] = bozo::fsub(ctx, f[2], f[0]);
     f[1] = as<JunkJet>(call.reg(s0))->crashPointX;
-    f[0] = call.read<uint32_t>(call.reg(v0) + 0x10);
+    f[0] = as<HierCsPool>(call.reg(v0))->positionX;
     bozo::fcompare(ctx, bozo::ps2f::eq(f[13], f[3]));
     f[12] = bozo::fsub(ctx, f[1], f[0]);
     if (!bozo::fcond(ctx))
@@ -615,7 +616,8 @@ afterBoundFAngle1:
     call.leave(v0, as<JunkJet>(call.reg(s0))->cs);
     call.leave64(a0, call.reg64(sp) | 0x8ull);
     f[0] = call.read<uint32_t>(call.sp() + 4);
-    f[1] = call.read<uint32_t>(call.reg(v0) + 0x68);
+    // type: v0 HierCsPool
+    f[1] = as<HierCsPool>(call.reg(v0))->yaw;
     f[0] = bozo::fsub(ctx, f[0], f[1]);
     call.write<uint32_t>(call.sp() + 8, f[0]);
     if (call.callGuest(8, kBoundFAngle, kAfterBoundFAngle2)) return;
@@ -805,11 +807,12 @@ TMB_ROUTINE(0x143728, "UpdateDeath__7JunkJet", calls, none)
     call.write<uint32_t>(call.sp() + 0x50, f[20]);
     f[21] = 0;
     call.leave(v0, as<JunkJet>(call.reg(s0))->cs);
+    // type: v0 HierCsPool
     f[2] = as<JunkJet>(call.reg(s0))->crashPointY;
-    f[1] = call.read<uint32_t>(call.reg(v0) + 0x14);
+    f[1] = as<HierCsPool>(call.reg(v0))->positionY;
     f[3] = as<JunkJet>(call.reg(s0))->crashPointX;
     f[13] = bozo::fsub(ctx, f[2], f[1]);
-    f[0] = call.read<uint32_t>(call.reg(v0) + 0x10);
+    f[0] = as<HierCsPool>(call.reg(v0))->positionX;
     bozo::fcompare(ctx, bozo::ps2f::eq(f[13], f[21]));
     f[12] = bozo::fsub(ctx, f[3], f[0]);
     if (!bozo::fcond(ctx))
@@ -828,7 +831,8 @@ afterBoundFAngle1:
     f[14] = f[23];
     f[13] = call.read<uint32_t>(call.sp() + 0x10);
     f[15] = f[22];
-    f[12] = call.read<uint32_t>(call.reg(v0) + 0x68);
+    // type: v0 HierCsPool
+    f[12] = as<HierCsPool>(call.reg(v0))->yaw;
     if (call.callGuest(8, kSmoothEasyInAngle, kAfterSmoothEasyInAngle1)) return;
 afterSmoothEasyInAngle1:
     call.leave(v0, as<JunkJet>(call.reg(s0))->cs);
@@ -836,7 +840,7 @@ afterSmoothEasyInAngle1:
     call.write<uint32_t>(call.reg(v0) + 0x68, f[0]);
     call.leave(a1, call.reg(v0) + 0x10);
     f[1] = std::bit_cast<uint32_t>(as<FVector>(call.reg(v0) + 0x10)->z);
-    f[0] = call.read<uint32_t>(call.reg(s0) + 0xe8);
+    f[0] = std::bit_cast<uint32_t>(as<JunkJet>(call.reg(s0))->crashPointZ);
     f[20] = bozo::fsub(ctx, f[0], f[1]);
     if (call.callGuest(8, kMathfManhatDist, kAfterMathfManhatDist)) return;
 afterMathfManhatDist:
@@ -858,24 +862,27 @@ afterBoundFAngle2:
     f[14] = f[23];
     f[13] = call.read<uint32_t>(call.sp() + 0x14);
     f[15] = f[22];
-    f[12] = call.read<uint32_t>(call.reg(v0) + 0x60);
+    // type: v0 HierCsPool
+    f[12] = as<HierCsPool>(call.reg(v0))->pitch;
     if (call.callGuest(8, kSmoothEasyInAngle, kAfterSmoothEasyInAngle2)) return;
 afterSmoothEasyInAngle2:
     call.leave(v0, as<JunkJet>(call.reg(s0))->cs);
     f[14] = f[23];
     f[13] = call.read<uint32_t>(0x4f8280); // 0.0261799f
     f[15] = f[22];
-    call.write<uint32_t>(call.reg(v0) + 0x60, f[0]);
-    f[12] = call.read<uint32_t>(call.reg(s0) + 0x10);
+    // type: v0 HierCsPool
+    as<HierCsPool>(call.reg(v0))->pitch = f[0];
+    f[12] = std::bit_cast<uint32_t>(as<JunkJet>(call.reg(s0))->rollSpeed);
     if (call.callGuest(8, kSmoothEasyIn, kAfterSmoothEasyIn1)) return;
 afterSmoothEasyIn1:
     call.leave(v0, as<JunkJet>(call.reg(s0))->cs);
-    call.write<uint32_t>(call.reg(s0) + 0x10, f[0]);
+    as<JunkJet>(call.reg(s0))->rollSpeed = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
     call.leave(a1, call.reg(v0) + 0x60);
     call.leave(a0, call.reg(v0) + 0x20);
-    f[1] = call.read<uint32_t>(call.reg(v0) + 0x64);
+    // type: v0 HierCsPool
+    f[1] = as<HierCsPool>(call.reg(v0))->roll;
     f[1] = bozo::fadd(ctx, f[1], f[0]);
-    call.write<uint32_t>(call.reg(v0) + 0x64, f[1]);
+    as<HierCsPool>(call.reg(v0))->roll = f[1];
     if (call.callGuest(8, kMathfRotMatrixRPH, kAfterMathfRotMatrixRPH)) return;
 afterMathfRotMatrixRPH:
     call.leave(a0, as<JunkJet>(call.reg(s0))->cs);
@@ -893,18 +900,19 @@ afterMathfAddVector1:
     call.leave(a0, as<JunkJet>(call.reg(s0))->cs);
     call.leave(at, 0x42480000); // 50.0f
     f[0] = call.reg(at);
-    f[1] = call.read<uint32_t>(call.reg(a0) + 0x18);
+    // type: a0 HierCsPool
+    f[1] = as<HierCsPool>(call.reg(a0))->positionZ;
     bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
     f[14] = f[23];
     if (!bozo::fcond(ctx))
         goto checkGround;
-    f[12] = call.read<uint32_t>(call.reg(s0) + 0x24);
+    f[12] = std::bit_cast<uint32_t>(as<JunkJet>(call.reg(s0))->velocityY);
     call.leave(at, 0x41200000); // 10.0f
     f[13] = call.reg(at);
     f[15] = f[22];
     if (call.callGuest(8, kSmoothEasyIn, kAfterSmoothEasyIn2)) return;
 afterSmoothEasyIn2:
-    call.write<uint32_t>(call.reg(s0) + 0x24, f[0]);
+    as<JunkJet>(call.reg(s0))->velocityY = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
     call.leave(a0, 1);
     call.leave(a1, 7);
     if (call.callGuest(8, kMathfRand, kAfterMathfRand)) return;
@@ -1042,7 +1050,7 @@ afterBlowCarsInJetCrash:
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector)) return;
 afterMathfSetFVector:
     call.leave(v0, 1);
-    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0xf4));
+    call.leave(a0, as<JunkJet>(call.reg(s0))->crashSwitch);
     as<JunkJet>(call.reg(s0))->dead = call.reg(v0);
     call.leave(a1, 1);
     if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch)) return;
@@ -1052,13 +1060,14 @@ afterHierSetSwitch:
     call.leave(at, 0x3f800000); // 1.0f
     f[13] = call.reg(at);
     call.leave(t1, 0x168);
-    call.write<uint8_t>(call.reg(v0) + 0xc, 0);
+    // type: v0 HierCsPool
+    as<HierCsPool>(call.reg(v0))->drawMe = 0;
     f[12] = f[21];
     f[14] = call.read<uint32_t>(0x4f8284); // 0.05f
     call.leave(a2, as<JunkJet>(call.reg(s0))->cs);
     call.leave(a0, sdata->game);
     call.leave(a3, call.reg(a2) + 0x60);
-    call.leave(a1, call.read<uint32_t>(call.reg(s0) + 0xf8));
+    call.leave(a1, as<JunkJet>(call.reg(s0))->debrisNode);
     f[15] = call.read<uint32_t>(0x4f8288); // 0.02f
     call.leave(a2, call.reg(a2) + 0x10);
     if (call.callGuest(8, kBlowDebris, kAfterBlowDebris)) return;
@@ -1256,7 +1265,8 @@ clearFlags:
     }
     call.leave(v0, 0x1b0000);
     call.leave(v0, call.reg(a0) + call.reg(v0));
-    call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x3db8));
+    // type: v0 TheGame 0x1b0000
+    call.leave(v1, as<TheGame>(call.reg(v0) - 0x1b0000)->playerCount);
     call.leave(s4, 0);
     if (static_cast<int64_t>(call.reg64(v1)) <= 0)
         goto aiCars;
@@ -1390,7 +1400,8 @@ afterDispatchHit1:
 nextPlayer:
     call.leave(v1, call.reg(a0) + call.reg(s6));
     call.leave(s4, call.reg(s4) + 1);
-    call.leave(v0, call.read<uint32_t>(call.reg(v1) + 0x3db8));
+    // type: v1 TheGame 0x1b0000
+    call.leave(v0, as<TheGame>(call.reg(v1) - 0x1b0000)->playerCount);
     call.leave(v0, static_cast<int64_t>(call.reg64(s4)) < static_cast<int64_t>(call.reg64(v0)));
     call.leave(v1, call.reg(s4) << 2);
     if (call.reg64(v0) != 0)
@@ -1401,7 +1412,8 @@ nextPlayer:
 aiCars:
     call.leave(v0, 0x1b0000);
     call.leave(v0, call.reg(a0) + call.reg(v0));
-    call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x3dcc));
+    // type: v0 TheGame 0x1b0000
+    call.leave(v1, as<TheGame>(call.reg(v0) - 0x1b0000)->activeAiCount);
     call.leave(s4, 0);
     if (static_cast<int64_t>(call.reg64(v1)) <= 0)
         goto done;
@@ -1525,7 +1537,8 @@ afterDispatchHit2:
 nextAiCar:
     call.leave(v1, call.reg(a0) + call.reg(s6));
     call.leave(s4, call.reg(s4) + 1);
-    call.leave(v0, call.read<uint32_t>(call.reg(v1) + 0x3dcc));
+    // type: v1 TheGame 0x1b0000
+    call.leave(v0, as<TheGame>(call.reg(v1) - 0x1b0000)->activeAiCount);
     call.leave(v0, static_cast<int64_t>(call.reg64(s4)) < static_cast<int64_t>(call.reg64(v0)));
     call.leave(v1, call.reg(s4) << 2);
     if (call.reg64(v0) != 0)

@@ -460,9 +460,10 @@ TMB_ROUTINE(0x1f91e8, "texmParticleTexture__FiP6QwDataT1", calls, v0)
         call.leave(v0, sym::texInfo);
         const uint32_t used = sdata->texLastUsedCnt + 1;
         call.leave(s0, call.reg(a0) + sym::texInfo);
-        call.leave(a1, call.read<uint32_t>(call.reg(s0)));
+        // type: s0 TexInfo
+        call.leave(a1, as<TexInfo>(call.reg(s0))->uploadPacket);
         call.leave(v1, used);
-        call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x4));
+        call.leave(a0, as<TexInfo>(call.reg(s0))->vramWord);
         call.leave(s1, call.reg(a1) + 0x20);
         sdata->texLastUsedCnt = used;
         const uint32_t base = call.read<uint32_t>(call.reg(s1) + 0x14) & 0x3fff;
@@ -482,26 +483,28 @@ TMB_ROUTINE(0x1f91e8, "texmParticleTexture__FiP6QwDataT1", calls, v0)
             return;
     }
 found:
+    // type: s0 TexInfo
+    // type: s1 TexRecord 0x20
     {
         // v0 the slot's vram address.
         const uint32_t slot = call.reg(v0);
-        const uint64_t bits = (call.read<uint64_t>(call.reg(s1) + 0x10) & 0xffffc000ffffffffull) |
+        const uint64_t bits = (as<TexRecord>(call.reg(s1) - 0x20)->bitbltbuf & 0xffffc000ffffffffull) |
                               (static_cast<uint64_t>(slot & 0x3fff) << 32);
         sdata->nextVramAddr = slot;
-        call.write<uint64_t>(call.reg(s1) + 0x10, bits);
+        as<TexRecord>(call.reg(s1) - 0x20)->bitbltbuf = bits;
         const uint32_t low = call.read<uint16_t>(sym::nextVramAddr) & 0x3fffu;
         call.leave(a2, low);
-        const uint32_t marked = (call.read<uint32_t>(call.reg(s0) + 0x4) & 0xffffc000u) | (slot & 0x3fff);
-        call.write<uint32_t>(call.reg(s0) + 0x4, marked);
+        const uint32_t marked = (as<TexInfo>(call.reg(s0))->vramWord & 0xffffc000u) | (slot & 0x3fff);
+        as<TexInfo>(call.reg(s0))->vramWord = marked;
         call.leave(v0, 1);
         as<QwData>(call.reg(s2))->word0 = 0x50000000u;
-        const uint32_t header = call.read<uint32_t>(call.reg(s0));
+        const uint32_t header = as<TexInfo>(call.reg(s0))->uploadPacket;
         as<QwData>(call.reg(s2))->word3 = 0x11000000u;
         as<QwData>(call.reg(s2))->word2 = 0;
         const uint32_t address = (header + 0x10) & 0x0fffffffu;
         as<QwData>(call.reg(s2))->word1 = address;
-        const uint32_t resident = call.read<uint32_t>(call.reg(s0) + 0x4) | 0x80000000u;
-        call.write<uint32_t>(call.reg(s0) + 0x4, resident);
+        const uint32_t resident = as<TexInfo>(call.reg(s0))->vramWord | 0x80000000u;
+        as<TexInfo>(call.reg(s0))->vramWord = resident;
         const uint32_t half = (as<QwData>(call.reg(s3))->half0 & 0xc000u) | low;
         as<QwData>(call.reg(s3))->half0 = static_cast<uint16_t>(half);
 
@@ -834,7 +837,8 @@ activated:
     call.leave(a0, call.reg(id) << 4);
     call.leave(v0, call.reg(v0) + 0x1930); // texInfo
     call.leave(a0, call.reg(a0) + call.reg(v0));
-    call.leave(v1, call.read<uint32_t>(call.reg(a0) + 4));
+    // type: a0 TexInfo
+    call.leave(v1, as<TexInfo>(call.reg(a0))->vramWord);
     call.leave(v1, call.reg(v1) >> 25);
     call.leave64(v1, call.reg64(v1) & 0x7ull); // mipmap levels
     call.leave(v0, sdata->texmL);
@@ -2686,8 +2690,9 @@ entry:
     call.leave(v0, call.reg(v0) + 0x1930); // texInfo (v0 0x4d0000)
     call.leave(a0, 0xfff00000);
     call.leave(a3, call.reg(a3) + call.reg(v0));
+    // type: a3 TexInfo
     call.leave64(a2, call.reg64(s0) & 0x3full);
-    call.leave(v0, call.read<uint32_t>(call.reg(a3) + 4));
+    call.leave(v0, as<TexInfo>(call.reg(a3))->vramWord);
     call.leave64(a0, call.reg64(a0) | 0x3fffull);
     call.leave(a2, call.reg(a2) << 14);
     call.leave(v1, 0xf1ff0000);
@@ -2706,7 +2711,7 @@ entry:
     call.leave(v1, 0x7fff0000);
     call.leave64(v0, call.reg64(v0) | call.reg64(a0));
     call.leave64(v1, call.reg64(v1) | 0xffffull);
-    call.write<uint32_t>(call.reg(a3), call.reg(s1));
+    as<TexInfo>(call.reg(a3))->uploadPacket = call.reg(s1);
     call.leave64(v0, call.reg64(v0) & call.reg64(v1));
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0x50));
     call.leave64(s4, call.read<uint64_t>(call.sp() + 0x40));
@@ -2714,7 +2719,7 @@ entry:
     call.leave64(s2, call.read<uint64_t>(call.sp() + 0x20));
     call.leave64(s1, call.read<uint64_t>(call.sp() + 0x10));
     call.leave64(s0, call.read<uint64_t>(call.sp()));
-    call.write<uint32_t>(call.reg(a3) + 4, call.reg(v0));
+    as<TexInfo>(call.reg(a3))->vramWord = call.reg(v0);
     call.leave(sp, call.sp() + 0x60);
     return;
 }

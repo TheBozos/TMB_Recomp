@@ -22,11 +22,14 @@ namespace tmb::decomp::records
         uint8_t pad2[0x8];
         uint32_t cs;                             // +0x30 its cs record (InitBlimpAfter); position +0x10, angles +0x60
         uint32_t pathPoint;                      // +0x34 index of the path point it flies to (1..4; the points at +0x40, 16 bytes each)
-        uint8_t pad3[0x58];
+        uint8_t pad3[0x8];
+        uint32_t pathPointX;                     // +0x40 (float) path point 0 x (the points from +0x40, 16 bytes each, indexed by pathPoint: UpdateBlimp steers toward it)
+        uint32_t pathPointY;                     // +0x44 (float) path point 0 y
+        uint8_t pad4[0x48];
         uint32_t hier;                           // +0x90 its hierarchy; the cs's first word (InitBlimpAfter)
-        uint8_t pad4[0x4];
+        uint8_t pad5[0x4];
         uint32_t flameFx;                        // +0x98 the flame particle fx handle started by TakeHit; killed and -1 on landing (UpdateDeath)
-        uint8_t pad5[0x14];
+        uint8_t pad6[0x14];
     };
 #pragma pack(pop)
     static_assert(sizeof(Blimp) == 0xb0);
@@ -36,6 +39,8 @@ namespace tmb::decomp::records
     static_assert(offsetof(Blimp, speed) == 0x24);
     static_assert(offsetof(Blimp, cs) == 0x30);
     static_assert(offsetof(Blimp, pathPoint) == 0x34);
+    static_assert(offsetof(Blimp, pathPointX) == 0x40);
+    static_assert(offsetof(Blimp, pathPointY) == 0x44);
     static_assert(offsetof(Blimp, hier) == 0x90);
     static_assert(offsetof(Blimp, flameFx) == 0x98);
 }

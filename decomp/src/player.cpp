@@ -196,12 +196,13 @@ vehicleReady:
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(v0, call.reg(v1) + call.reg(v0));
     call.leave(a0, as<TheGame>(call.reg(v0) - 0x1a8000)->gameMode);
+    // type: v0 TheGame 0x1a8000
     if (call.reg64(a0) != call.reg64(s0))
     {
         call.leave(a0, as<Vehicle>(call.reg(s1))->controller);
         goto combo;
     }
-    call.leave(v0, call.read<uint32_t>(call.reg(v0) + 0x6654));
+    call.leave(v0, as<TheGame>(call.reg(v0) - 0x1a8000)->difficulty);
     call.leave(v0, static_cast<int64_t>(call.reg64(v0)) < 2);
     {
         const bool c = call.reg64(v0) == 0;
@@ -210,7 +211,8 @@ vehicleReady:
             goto noScale;
     }
     call.leave(v0, call.reg(v1) + call.reg(v0));
-    call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x3db0));
+    // type: v0 TheGame 0x1b0000
+    call.leave(v1, as<TheGame>(call.reg(v0) - 0x1b0000)->level);
     call.leave(v0, static_cast<int64_t>(call.reg64(v1)) < 2);
     if (call.reg64(v1) == call.reg64(a0))
         goto level1;
@@ -548,7 +550,8 @@ read594:
     if (call.reg64(v1) == 0)
         goto combo5Cleared;
     call.leave(v0, as<Vehicle>(call.reg(s0))->controller);
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x7b4));
+    // type: v0 Combo
+    call.leave(a0, as<Combo>(call.reg(v0))->padPort);
     if (call.callGuest(8, kInputUsingTypeAWheel, kWheelChecked)) return;
 wheelChecked:
     if (call.reg64(v0) == 0)
@@ -557,7 +560,8 @@ wheelChecked:
         goto checkShoulders;
     }
     call.leave(v0, as<Vehicle>(call.reg(s0))->controller);
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x7b4));
+    // type: v0 Combo
+    call.leave(a0, as<Combo>(call.reg(v0))->padPort);
     if (call.callGuest(8, kInputGetLogitechCombo, kComboRead)) return;
 comboRead:
     call.leave(v1, call.reg(v0) - 0x1);
@@ -580,19 +584,21 @@ comboRead:
     }
 combo1:
     call.leave(v0, as<Vehicle>(call.reg(s0))->controller);
+    // type: v0 Combo
     call.leave(v1, 3);
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x7b4));
-    call.write<uint32_t>(call.reg(v0), call.reg(v1));
+    call.leave(a0, as<Combo>(call.reg(v0))->padPort);
+    as<Combo>(call.reg(v0))->comboCode = call.reg(v1);
     if (call.callGuest(8, kInputClearLogitechCombo, kCombo1Cleared)) return;
 combo1Cleared:
     call.leave(v1, as<Vehicle>(call.reg(s0))->padButtonsByte1);
     goto checkShoulders;
 combo2:
     call.leave(v1, as<Vehicle>(call.reg(s0))->controller);
+    // type: v1 Combo
     call.leave(v0, 1);
-    call.write<uint32_t>(call.reg(v1), call.reg(v0));
+    as<Combo>(call.reg(v1))->comboCode = call.reg(v0);
     as<Vehicle>(call.reg(s0))->prevMask100 = call.reg(v0);
-    call.leave(a0, call.read<uint32_t>(call.reg(v1) + 0x7b4));
+    call.leave(a0, as<Combo>(call.reg(v1))->padPort);
     if (call.callGuest(8, kInputClearLogitechCombo, kCombo2Cleared)) return;
 combo2Cleared:
     call.leave(v1, as<Vehicle>(call.reg(s0))->padButtonsByte1);
@@ -605,10 +611,11 @@ combo4:
     call.leave(v0, as<Vehicle>(call.reg(s0))->controller);
     call.leave(v1, 4);
 comboSetKind:
+    // type: v0 Combo
     call.leave(a0, 1);
-    call.write<uint32_t>(call.reg(v0), call.reg(v1));
+    as<Combo>(call.reg(v0))->comboCode = call.reg(v1);
     as<Vehicle>(call.reg(s0))->prevMask100 = call.reg(a0);
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x7b4));
+    call.leave(a0, as<Combo>(call.reg(v0))->padPort);
     if (call.callGuest(8, kInputClearLogitechCombo, kCombo34Cleared)) return;
 combo34Cleared:
     call.leave(v1, as<Vehicle>(call.reg(s0))->padButtonsByte1);
@@ -617,12 +624,13 @@ combo5:
     call.leave(v0, sdata->DROP_MINE_CHARGE_UP);
     call.leave(a1, 4);
     call.leave(v1, as<Vehicle>(call.reg(s0))->controller);
+    // type: v1 Combo
     call.leave(a0, 1);
     call.leave(v0, call.reg(v0) + 1);
-    call.write<uint32_t>(call.reg(v1) + 0x20, call.reg(v0));
-    call.write<uint32_t>(call.reg(v1), call.reg(a1));
+    as<Combo>(call.reg(v1))->dropMineCharge = call.reg(v0);
+    as<Combo>(call.reg(v1))->comboCode = call.reg(a1);
     as<Vehicle>(call.reg(s0))->prevMask100 = call.reg(a0);
-    call.leave(a0, call.read<uint32_t>(call.reg(v1) + 0x7b4));
+    call.leave(a0, as<Combo>(call.reg(v1))->padPort);
     if (call.callGuest(8, kInputClearLogitechCombo, kCombo5Cleared)) return;
 combo5Cleared:
     call.leave(v1, as<Vehicle>(call.reg(s0))->padButtonsByte1);
@@ -1640,13 +1648,15 @@ readSplit:
     call.leave(v0, 0x1a0000);
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(v0, call.reg(a0) + call.reg(v0));
-    call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x6650));
+    // type: v0 TheGame 0x1a8000
+    call.leave(v1, as<TheGame>(call.reg(v0) - 0x1a8000)->gameMode);
     call.leave(v1, static_cast<int64_t>(call.reg64(v1)) < 4);
     call.leave(v0, 0x1b0000);
     if (call.reg64(v1) != 0)
         goto checkPause;
     call.leave(v0, call.reg(a0) + call.reg(v0));
-    call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x3db8));
+    // type: v0 TheGame 0x1b0000
+    call.leave(v1, as<TheGame>(call.reg(v0) - 0x1b0000)->playerCount);
     call.leave(v1, static_cast<int64_t>(call.reg64(v1)) < 3);
     call.leave(v0, 0x1b0000);
     if (call.reg64(v1) == 0)
@@ -1849,9 +1859,10 @@ released:
     call.leave(t0, call.reg(a3) + 0x7dc);
     if (call.reg64(v0) == 0)
         goto timeRelease;
-    call.write<uint8_t>(call.reg(a3) + 0x7dc, 0);
+    as<Combo>(call.reg(a3))->brakeDoubleTap = std::bit_cast<int8_t>(static_cast<uint8_t>(0));
     call.leave(v0, as<Vehicle>(call.reg(s0))->controller);
-    call.write<uint8_t>(call.reg(v0) + 0x7dd, 0);
+    // type: v0 Combo
+    as<Combo>(call.reg(v0))->brakeDoubleTapUsed = 0;
     as<Vehicle>(call.reg(s0))->flags478Byte3 = 0;
     call.leave(a3, as<Vehicle>(call.reg(s0))->controller);
     call.leave(t0, call.reg(a3) + 0x7dc);
@@ -1898,9 +1909,10 @@ checkSet:
         goto done;
 doubleTap:
     call.leave(v0, 1);
-    call.write<uint8_t>(call.reg(a0) + 0x7dd, call.reg(v0));
+    as<Combo>(call.reg(a0))->brakeDoubleTapUsed = call.reg(v0);
     call.leave(v1, as<Vehicle>(call.reg(s0))->controller);
-    call.leave(a0, call.read<uint32_t>(call.reg(v1) + 0x7b4));
+    // type: v1 Combo
+    call.leave(a0, as<Combo>(call.reg(v1))->padPort);
     if (call.callGuest(8, kInputGetPadType, kPadTyped)) return;
 padTyped:
     call.leave(v1, 7);
@@ -2063,9 +2075,10 @@ released:
     call.leave(t0, call.reg(a3) + 0x7d9);
     if (call.reg64(v0) == 0)
         goto timeRelease;
-    call.write<uint8_t>(call.reg(a3) + 0x7d9, 0);
+    as<Combo>(call.reg(a3))->turboDoubleTap = std::bit_cast<int8_t>(static_cast<uint8_t>(0));
     call.leave(v0, as<Vehicle>(call.reg(s1))->controller);
-    call.write<uint8_t>(call.reg(v0) + 0x7da, 0);
+    // type: v0 Combo
+    as<Combo>(call.reg(v0))->turboDoubleTapUsed = 0;
     call.leave(a3, as<Vehicle>(call.reg(s1))->controller);
     call.leave(t0, call.reg(a3) + 0x7d9);
 timeRelease:
@@ -2084,7 +2097,7 @@ result:
     call.leave(v0, 1);
     if (call.reg64(v1) == 0)
         goto done;
-    call.write<uint8_t>(call.reg(a0) + 0x7da, call.reg(v0));
+    as<Combo>(call.reg(a0))->turboDoubleTapUsed = call.reg(v0);
     goto done;
 notTapped:
     call.leave(v1, 0);
@@ -2125,7 +2138,8 @@ TMB_ROUTINE(0x157988, "playerCheckForXDoubleTap__7Vehicle", calls, none)
     call.move(s0, a0);
     call.leave(a0, 0x4000);
     call.leave(v0, as<Vehicle>(call.reg(s0))->controller);
-    call.leave(a1, call.read<uint32_t>(call.reg(v0) + 0x7b4));
+    // type: v0 Combo
+    call.leave(a1, as<Combo>(call.reg(v0))->padPort);
     if (call.callGuest(8, kInputGetInput, kRead)) return;
 read:
     call.move(s1, v0);
@@ -2143,13 +2157,15 @@ pressTimed:
     goto result;
 released:
     call.leave(a3, as<Vehicle>(call.reg(s0))->controller);
-    call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(call.read<uint8_t>(call.reg(a3) + 0x7e0))));
+    // type: a3 Combo
+    call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(as<Combo>(call.reg(a3))->xDoubleTapUsed)));
     call.leave(t0, call.reg(a3) + 0x7df);
     if (call.reg64(v0) == 0)
         goto timeRelease;
-    call.write<uint8_t>(call.reg(a3) + 0x7df, 0);
+    as<Combo>(call.reg(a3))->xDoubleTap = std::bit_cast<int8_t>(static_cast<uint8_t>(0));
     call.leave(v0, as<Vehicle>(call.reg(s0))->controller);
-    call.write<uint8_t>(call.reg(v0) + 0x7e0, 0);
+    // type: v0 Combo
+    as<Combo>(call.reg(v0))->xDoubleTapUsed = 0;
     call.leave(a3, as<Vehicle>(call.reg(s0))->controller);
     call.leave(t0, call.reg(a3) + 0x7df);
 timeRelease:
@@ -2161,14 +2177,15 @@ timeRelease:
 releaseTimed:
     call.leave(a0, as<Vehicle>(call.reg(s0))->controller);
 result:
-    call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(call.read<uint8_t>(call.reg(a0) + 0x7df))));
+    // type: a0 Combo
+    call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(std::bit_cast<uint8_t>(as<Combo>(call.reg(a0))->xDoubleTap))));
     call.leave(v1, 0 < call.reg64(s1));
     if (call.reg64(v0) == 0)
         goto notTapped;
     call.leave(v0, 1);
     if (call.reg64(v1) == 0)
         goto done;
-    call.write<uint8_t>(call.reg(a0) + 0x7e0, call.reg(v0));
+    as<Combo>(call.reg(a0))->xDoubleTapUsed = call.reg(v0);
     goto done;
 notTapped:
     call.leave(v1, 0);

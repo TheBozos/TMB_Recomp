@@ -4,12 +4,16 @@
 #include "smalldata.h"
 using tmb::decomp::sdata;
 #include "tmb/decomp/routine.h"
+#include "records/hierhead.h"
+#include "records/HierCsPool.h"
 #include "records/GasTank.h"
 #include "records/FVector.h"
 #include "bozo/recomp.h"
 
 namespace sym = tmb::decomp::symbols;
 using tmb::decomp::Call;
+using tmb::decomp::records::hierhead;
+using tmb::decomp::records::HierCsPool;
 using tmb::decomp::records::GasTank;
 using tmb::decomp::as;
 using tmb::decomp::records::FVector;
@@ -104,24 +108,27 @@ afterCsCreate:
     if (call.callGuest(8, kHierCsAddToCsList, kAfterHierCsAddToCsList)) return;
 afterHierCsAddToCsList:
     call.leave(v0, as<GasTank>(call.reg(s0))->cs);
+    // type: v0 HierCsPool
     call.leave(a1, 0xa);
     call.leave(v1, as<GasTank>(call.reg(s0))->hier);
     call.move(a2, s0);
     call.leave(a0, sdata->interactives);
     call.leave(a3, call.reg(v0) + 0x10);
-    call.write<uint32_t>(call.reg(v0), call.reg(v1));
+    as<HierCsPool>(call.reg(v0))->epNode = call.reg(v1);
     if (call.callGuest(8, kAdd, kAfterAdd)) return;
 afterAdd:
     call.leave(v1, as<GasTank>(call.reg(s0))->cs);
+    // type: v1 HierCsPool
     call.leave(a0, 0xfffc0000);
     call.leave64(a0, call.reg64(a0) | 0x7full);
     call.leave64(v0, call.reg64(v0) & 0x7ffull);
-    call.leave(a1, call.read<uint32_t>(call.reg(v1)));
+    call.leave(a1, as<HierCsPool>(call.reg(v1))->epNode);
+    // type: a1 hierhead
     call.leave(v0, call.reg(v0) << 7);
-    call.leave(v1, call.read<uint32_t>(call.reg(a1)));
+    call.leave(v1, as<hierhead>(call.reg(a1))->word);
     call.leave64(v1, call.reg64(v1) & call.reg64(a0));
     call.leave64(v1, call.reg64(v1) | call.reg64(v0));
-    call.write<uint32_t>(call.reg(a1), call.reg(v1));
+    as<hierhead>(call.reg(a1))->word = call.reg(v1);
     call.leave(a0, as<GasTank>(call.reg(s0))->cs);
 placeAtStart:
     if (call.reg64(s1) != 0)
@@ -157,10 +164,12 @@ afterMathfSetFVector5:
 afterMathfSetFVector6:
     call.leave(v1, as<GasTank>(call.reg(s0))->cs);
 placed:
+    // type: v1 HierCsPool
     call.leave(a0, 1);
-    call.write<uint8_t>(call.reg(v1) + 0xc, call.reg(a0));
+    as<HierCsPool>(call.reg(v1))->drawMe = call.reg(a0);
     call.leave(v0, as<GasTank>(call.reg(s0))->cs);
-    call.write<uint8_t>(call.reg(v0) + 0xd, call.reg(a0));
+    // type: v0 HierCsPool
+    as<HierCsPool>(call.reg(v0))->collideMe = call.reg(a0);
     call.leave(a0, as<GasTank>(call.reg(s0))->cs);
     call.leave(a1, call.reg(a0) + 0x60);
     call.leave(a0, call.reg(a0) + 0x20);
@@ -372,7 +381,8 @@ TMB_ROUTINE(0x135c20, "UpdateGasTank__7GasTank", calls, none)
     if (call.reg64(a2) != 0)
         goto done;
     call.leave(v0, as<GasTank>(call.reg(s0))->cs);
-    call.leave(v1, call.read<uint32_t>(call.reg(v0)));
+    // type: v0 HierCsPool
+    call.leave(v1, as<HierCsPool>(call.reg(v0))->epNode);
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0x80));
     if (call.reg64(v1) == 0)
         goto restoreS3;
@@ -481,7 +491,8 @@ afterMathfManhatDist2D:
     if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch)) return;
 afterHierSetSwitch:
     call.leave(v0, as<GasTank>(call.reg(s0))->cs);
-    call.write<uint8_t>(call.reg(v0) + 0xc, 0);
+    // type: v0 HierCsPool
+    as<HierCsPool>(call.reg(v0))->drawMe = 0;
     call.leave(v1, as<GasTank>(call.reg(s0))->which);
     call.move(a0, sp);
     if (call.reg64(v1) != 0)

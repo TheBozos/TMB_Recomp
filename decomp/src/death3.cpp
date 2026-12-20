@@ -3,12 +3,15 @@
 #include "smalldata.h"
 using tmb::decomp::sdata;
 #include "tmb/decomp/routine.h"
+#include "records/TheGame.h"
 #include "bozo/recomp.h"
 
 #include <cstdint>
 
 namespace sym = tmb::decomp::symbols;
 using tmb::decomp::Call;
+using tmb::decomp::as;
+using tmb::decomp::records::TheGame;
 
 // void Death3Update(void): the conductors' electric arcs in level death3. With the game's +0x1a8000 + 0x294c set,
 // arcs join the 12 conductor points (conductorPos, 16 bytes each) in a ring broken into three loops (point 3 back
@@ -62,7 +65,8 @@ TMB_ROUTINE(0x120078, "Death3Update__Fv", calls, none)
     call.write<uint32_t>(call.sp() + 0x80, f[22]);
     call.write<uint32_t>(call.sp() + 0x78, f[21]);
     call.write<uint32_t>(call.sp() + 0x70, f[20]);
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x294c));
+    // type: v0 TheGame 0x1a8000
+    call.leave(a0, as<TheGame>(call.reg(v0) - 0x1a8000)->transformerOn);
     call.leave(v0, 0x230000);
     if (call.reg64(a0) == 0)
         goto randomArc;

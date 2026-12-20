@@ -6,3 +6,5 @@ c uint32_t kind the fire's kind (CreateFire)
 20 uint32_t positionX (float) the fire's position (+0x20 vector; CreateFire)
 24 uint32_t positionY (float) y
 28 uint32_t positionZ (float) z
+8 uint32_t age the flame's age in frames: UpdateFlames counts it up while inUse, the flame ends past 300 (inUse, age, kind cleared)
+14 uint32_t fx the flame's particle fx handle: killed (particleKillFx) when the flame ends, then -1

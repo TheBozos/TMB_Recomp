@@ -27,7 +27,8 @@ TMB_ROUTINE(0x10e4d8, "axlePauseAll__7Vehicle", calls, none)
         kAnimationPause = 0x1be190, kTurningPaused = 0x10e508, kAirbornePaused = 0x10e520
     };
     const auto handle = [&](uint32_t table) {
-        const uint32_t index = call.read<uint32_t>(call.reg(s0) + 0x20a4);
+        // type: s0 Vehicle
+        const uint32_t index = as<Vehicle>(call.reg(s0))->carId;
         call.leave64(v0, bozo::mult(call.ctx->hi, call.ctx->lo, index, call.reg(s1)));
         return call.reg(v0) + table;
     };
@@ -76,7 +77,8 @@ TMB_ROUTINE(0x10e548, "axleForceAirborne__7Vehicle", calls, none)
         kIsRunning = 0x1be660, kPauseAll = 0x10e4d8, kStart = 0x1bde30, kLandingAsked = 0x10e57c,
         kAirborneAsked = 0x10e59c, kPaused = 0x10e5ac, kStarted = 0x10e5c0, kSetState = 0x10e5c4, kEnd = 0x10e5e0
     };
-    const auto index = [&] { return call.read<uint32_t>(call.reg(s0) + 0x20a4); };
+    // type: s0 Vehicle
+    const auto index = [&] { return as<Vehicle>(call.reg(s0))->carId; };
     const auto finish = [&] { call.close64(0x40, {{s2, 0x20}, {s1, 0x10}, {s0, 0}}); };
     switch (call.from)
     {

@@ -60,7 +60,8 @@ TYPE_NOTE = re.compile(r'//\s*type: (\w+) (\w+)(?: ([-+]?0x[0-9a-f]+))?')
 CONSTLOAD = re.compile(r'call\.leave\((\w+), (0x[0-9a-f]+)u?\);')
 SDLOAD = re.compile(r'call\.leave\((\w+), sdata->(\w+)\);')
 LOAD = re.compile(r'call\.leave\((\w+), as<(\w+)>\(call\.reg\(\w+\)(?:\s*[-+]\s*0x[0-9a-f]+)?\)->([\w\[\]\.]+)\);')
-ALIASES = {'_cs': 'HierCsPool', '_ParticleType': 'Fx', 'PedWorld': 'PedWorldManager'}
+ALIASES = {'_cs': 'HierCsPool', '_ParticleType': 'Fx', 'PedWorld': 'PedWorldManager', 'Corpse': 'CorpseSlot',
+           'Accessory': 'CorpseAccessorySlot', 'ieGsDBuffDc': 'IncognitoEntertainmentGs'}
 INT_REGS = 'a0 a1 a2 a3 t0 t1 t2 t3'.split()  # EABI integer argument registers; floats go to f12..
 
 
@@ -331,7 +332,7 @@ def main():
                             facts[root].add((t, k - d))
                     for m in TYPE_NOTE.finditer(l):  # a reader's fact: '// type: <reg> <Record> [k]' (reg = base + k)
                         r, t = m[1], m[2]
-                        k = int(m[3], 16) * (-1 if m[3].startswith('-') else 1) if m[3] else 0
+                        k = int(m[3], 16) if m[3] else 0
                         if r in at[i] and t in LAYOUTS:
                             root, d = find((r, at[i][r]))
                             facts[root].add((t, k - d))

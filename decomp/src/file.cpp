@@ -16,12 +16,14 @@ using tmb::decomp::records::Infile;
 #include "smalldata.h"
 using tmb::decomp::sdata;
 #include "tmb/decomp/routine.h"
+#include "records/CdFileSystemEntry.h"
 #include "records/SceCdlFile.h"
 #include "bozo/recomp.h"
 #include "tmb/decomp/lifted.h"
 
 namespace sym = tmb::decomp::symbols;
 using tmb::decomp::Call;
+using tmb::decomp::records::CdFileSystemEntry;
 using tmb::decomp::records::SceCdlFile;
 
 // getNgpFilesLoaded()
@@ -1290,7 +1292,8 @@ sizeRead:
         goto entryMade;
     if (call.reg64(v0) != 0)
     {
-        call.leave(v1, call.read<uint16_t>((call.reg(s5) + 0x16)));
+        // type: s5 CdFileSystemEntry
+        call.leave(v1, as<CdFileSystemEntry>(call.reg(s5))->childCount);
         goto addChild;
     }
     call.leave(v1, call.read<uint32_t>(call.sp() + 0x100c));
@@ -1324,7 +1327,8 @@ dotEntry:
     as<CdFileSystemToc>(call.reg(s3))->root[0].name[1] = 0;
     goto entryMade;
 childEntry:
-    call.leave(v1, call.read<uint16_t>((call.reg(s5) + 0x16)));
+    // type: s5 CdFileSystemEntry
+    call.leave(v1, as<CdFileSystemEntry>(call.reg(s5))->childCount);
 addChild:
     call.leave(v0, call.reg(s7) << 2);
     call.leave(v0, call.reg(s5) + call.reg(v0));
@@ -1336,6 +1340,7 @@ addChild:
     call.write<uint32_t>(call.sp() + 0x1010, call.reg(v0));
     call.leave(s7, call.reg(s7) + 1);
 entryMade:
+    // type: s3 CdFileSystemEntry
     call.leave(v0, call.reg(s1) + call.reg(t0));
     if (call.reg64(s0) == 0)
         goto nextRecord;
@@ -1344,10 +1349,10 @@ entryMade:
     call.leave(a1, call.read<uint8_t>((call.reg(v0) + 0x19)));
     call.leave64(a0, call.reg64(s6) << 32);
     call.leave64(a0, static_cast<uint64_t>(static_cast<int64_t>(call.reg64(a0)) >> 32));
-    call.write<uint32_t>(call.reg(s3) + 0x18, call.reg(v1));
-    call.write<uint32_t>(call.reg(s3) + 0x10, call.reg(a0));
+    as<CdFileSystemEntry>(call.reg(s3))->size = call.reg(v1);
+    as<CdFileSystemEntry>(call.reg(s3))->extent = call.reg(a0);
     call.leave(v1, 2);
-    call.write<uint16_t>(call.reg(s3) + 0x14, call.reg(a1));
+    as<CdFileSystemEntry>(call.reg(s3))->flags = call.reg(a1);
     if (call.reg64(a1) != call.reg64(v1))
         goto copyName;
     call.leave(v0, call.read<uint32_t>(call.sp() + 0x1010));
@@ -1396,10 +1401,11 @@ nameChar:
         goto nameChar;
     }
 nameDone:
+    // type: s3 CdFileSystemEntry
     call.leave(v0, call.reg(s3) + call.reg(a2));
     call.write<uint8_t>(call.reg(v0), 0);
     call.leave(v0, 2);
-    call.leave(v1, call.read<uint16_t>((call.reg(s3) + 0x14)));
+    call.leave(v1, as<CdFileSystemEntry>(call.reg(s3))->flags);
     if (call.reg64(v1) != call.reg64(v0))
     {
         call.leave(s3, call.reg(s3) + 0x20);
@@ -1597,7 +1603,8 @@ child:
 componentCompared:
     if (call.reg64(v0) == 0)
     {
-        call.leave(a0, call.read<uint16_t>((call.reg(s6) + 0x16)));
+        // type: s6 CdFileSystemEntry
+        call.leave(a0, as<CdFileSystemEntry>(call.reg(s6))->childCount);
         goto nextChild;
     }
     call.leave(v0, as<CdFileSystemToc>(call.reg(s6))->root[0].flags);
@@ -1608,12 +1615,13 @@ componentCompared:
         goto enterDirectory;
     }
     call.leave(v0, call.read<uint32_t>(call.reg(s0)));
+    // type: v0 CdFileSystemEntry
     call.leave(a2, call.reg(s3) + 0x1f);
     call.leave(a3, call.reg(s3) + 8);
     call.leave(a1, 7);
-    call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x10));
+    call.leave(v1, as<CdFileSystemEntry>(call.reg(v0))->extent);
     as<SceCdlFile>(call.reg(s3))->lsn = call.reg(v1);
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x18));
+    call.leave(a0, as<CdFileSystemEntry>(call.reg(v0))->size);
     as<SceCdlFile>(call.reg(s3))->size = call.reg(a0);
 clearName:
     call.write<uint8_t>(call.reg(a2), 0);
@@ -1645,7 +1653,8 @@ copyName:
 enterDirectory:
     call.leave(v0, 1);
     call.write<uint32_t>(call.sp() + 0x20, call.reg(v0));
-    call.leave(a0, call.read<uint16_t>((call.reg(s6) + 0x16)));
+    // type: s6 CdFileSystemEntry
+    call.leave(a0, as<CdFileSystemEntry>(call.reg(s6))->childCount);
 nextChild:
     call.leave(s1, call.reg(s1) + 1);
     call.leave(v0, static_cast<int64_t>(call.reg64(s1)) < static_cast<int64_t>(call.reg64(a0)));
@@ -1678,11 +1687,12 @@ restCompared:
     if (call.reg64(v0) == 0)
         goto nextRestChild;
     call.leave(v0, call.read<uint32_t>(call.reg(s0)));
+    // type: v0 CdFileSystemEntry
     call.leave(a3, call.reg(s3) + 8);
     call.leave(a1, 7);
-    call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x10));
+    call.leave(v1, as<CdFileSystemEntry>(call.reg(v0))->extent);
     as<Infile>(call.reg(s3) - 0x4)->lsn = call.reg(v1);
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x18));
+    call.leave(a0, as<CdFileSystemEntry>(call.reg(v0))->size);
     as<Infile>(call.reg(s3) - 0x4)->fileSize = call.reg(a0);
 clearName2:
     call.write<uint8_t>(call.reg(a2), 0);
@@ -1712,7 +1722,8 @@ copyName2:
     call.leave(v0, 1);
     goto done;
 nextRestChild:
-    call.leave(v0, call.read<uint16_t>((call.reg(s6) + 0x16)));
+    // type: s6 CdFileSystemEntry
+    call.leave(v0, as<CdFileSystemEntry>(call.reg(s6))->childCount);
     call.leave(s1, call.reg(s1) + 1);
     call.leave(v0, static_cast<int64_t>(call.reg64(s1)) < static_cast<int64_t>(call.reg64(v0)));
     call.leave(s4, call.reg(s1) << 2);
@@ -2437,7 +2448,8 @@ noIndent:
 entry:
     call.leave(v1, 2);
     call.leave(a1, call.read<uint32_t>(call.reg(s0)));
-    call.leave(v0, call.read<uint16_t>((call.reg(a1) + 0x14)));
+    // type: a1 CdFileSystemEntry
+    call.leave(v0, as<CdFileSystemEntry>(call.reg(a1))->flags);
     call.leave(a0, 0x500000);
     if (call.reg64(v0) != call.reg64(v1))
         goto file;
@@ -2462,10 +2474,11 @@ file:
     if (call.callGuest(8, kPrintf, kFileNamePrinted)) return;
 fileNamePrinted:
     call.leave(v1, call.read<uint32_t>(call.reg(s0)));
+    // type: v1 CdFileSystemEntry
     call.leave(a0, 0x4f0000);
     call.leave(a0, call.reg(a0) + 0x2200); // tab "SEC=%8i" tab "SIZ=%9i" newline
-    call.leave(a2, call.read<uint32_t>(call.reg(v1) + 0x18));
-    call.leave(a1, call.read<uint32_t>(call.reg(v1) + 0x10));
+    call.leave(a2, as<CdFileSystemEntry>(call.reg(v1))->size);
+    call.leave(a1, as<CdFileSystemEntry>(call.reg(v1))->extent);
     call.leave(a2, call.reg(a2) - 0x1);
     call.leave(a2, call.reg(a2) >> 11);
     call.leave(a2, call.reg(a2) + 1);

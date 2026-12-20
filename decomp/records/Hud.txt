@@ -111,3 +111,12 @@ member 8e4 WeaponRow 10 weaponRows
 view 7fc uint8_t weaponListModeByte weaponListMode's low byte, read alone
 9e8 uint32_t messageBlinkOn shown message's blink phase, toggled every 16 frames while the message has an arg; set: the message is not drawn this frame (UpdateMessage)
 9ec uint32_t messageBlinkCounter counts to 16 then toggles messageBlinkOn and restarts (UpdateMessage)
+830 uint32_t radarOffsetSplitX (float) radar CS offset from the camera with 2 players on display 1 (InitAfterDbLoad; updateHUDPosition uses it instead of radarOffsetX)
+834 uint32_t radarOffsetSplitY (float) see radarOffsetSplitX
+838 uint32_t radarOffsetSplitZ (float) see radarOffsetSplitX
+840 uint32_t weaponOffsetSplitX (float) weapon CS offset from the camera with 2 players on display 1 (InitAfterDbLoad; updateHUDPosition uses it instead of weaponOffsetX)
+844 uint32_t weaponOffsetSplitY (float) see weaponOffsetSplitX
+848 uint32_t weaponOffsetSplitZ (float) see weaponOffsetSplitX
+850 uint32_t element1f4a HUD hierarchy id 0x1f4a (ParseHudElements files it here); no reader seen
+854 uint32_t element1f4b HUD hierarchy id 0x1f4b (ParseHudElements files it here); no reader seen
+878 uint32_t element2018 HUD hierarchy id 0x2018 (ParseHudElements files it here; its label is shared with the 0x1f51 case in the lifted code); no reader seen

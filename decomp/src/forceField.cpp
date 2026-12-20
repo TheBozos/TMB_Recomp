@@ -5,11 +5,19 @@
 #include <bit>
 using tmb::decomp::sdata;
 #include "tmb/decomp/routine.h"
+#include "records/hierswitch.h"
+#include "records/hierscale.h"
+#include "records/Vehicle.h"
+#include "records/ShellInfo.h"
 #include "records/GameBss.h"
 #include "tmb/decomp/lifted.h"
 
 namespace sym = tmb::decomp::symbols;
 using tmb::decomp::Call;
+using tmb::decomp::records::hierswitch;
+using tmb::decomp::records::hierscale;
+using tmb::decomp::records::Vehicle;
+using tmb::decomp::records::ShellInfo;
 using tmb::decomp::as;
 using tmb::decomp::records::GameBss;
 
@@ -123,10 +131,10 @@ afterMulVec:
     call.write<uint32_t>(call.reg(s1) - 0x3c60, f[2]);
     call.write<uint32_t>(call.reg(dir) + 4, f[0]);
     call.write<uint32_t>(call.reg(dir) + 8, f[1]);
-    f[0] = call.read<uint32_t>(call.reg(v0) + 0x14);
+    f[0] = std::bit_cast<uint32_t>(as<hierscale>(call.reg(v0))->offsetY);
     f[0] = bozo::fdiv(ctx, f[0], f[3]);
     call.write<uint32_t>(call.sp() + 4, f[0]);
-    f[1] = call.read<uint32_t>(call.reg(v0) + 0x18);
+    f[1] = std::bit_cast<uint32_t>(as<hierscale>(call.reg(v0))->offsetZ);
     f[1] = bozo::fdiv(ctx, f[1], f[4]);
     call.write<uint32_t>(call.sp() + 8, f[1]);
     if (call.callGuest(8, kMathfNormalize, kAfterMathfNormalize)) return;
@@ -233,7 +241,7 @@ TMB_ROUTINE(0x12ce88, "forceFieldCreate__FPA3_A3_fP8_fvectorifffff", calls, none
     f[21] = f[14];
     f[22] = f[15];
     f[20] = f[16];
-    call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x2354));
+    call.leave(v1, as<ShellInfo>(call.reg(v0) - 0x18000)->level);
     call.leave(v0, 0xe);
     call.leave(a3, 0);
     if (call.reg64(v1) != call.reg64(v0))
@@ -318,17 +326,17 @@ shield:
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0x20));
     if (call.reg64(a3) == 0)
         goto done;
-    call.leave(v0, call.read<uint32_t>(call.reg(a3) + 0x204c));
+    call.leave(v0, as<Vehicle>(call.reg(a3))->shieldSwitch);
     // type: v0 hierswitch
     sdata->bossShieldModelSwitch = call.reg(v0);
     if (call.reg64(v0) == 0)
         goto noShield;
-    call.leave(v0, call.read<uint32_t>(call.reg(v0) + 0xc));
+    call.leave(v0, as<hierswitch>(call.reg(v0))->child);
     // type: v0 hierscale
-    call.write<uint32_t>(call.reg(v0) + 0x18, f[23]);
-    call.write<uint32_t>(call.reg(v0) + 0x14, f[24]);
+    as<hierscale>(call.reg(v0))->offsetZ = std::bit_cast<float>(static_cast<uint32_t>(f[23]));
+    as<hierscale>(call.reg(v0))->offsetY = std::bit_cast<float>(static_cast<uint32_t>(f[24]));
     call.write<uint32_t>(sym::bossShieldModelScale, call.reg(v0));
-    call.write<uint32_t>(call.reg(v0) + 0x10, 0);
+    as<hierscale>(call.reg(v0))->offsetX = std::bit_cast<float>(static_cast<uint32_t>(0));
     goto done;
 noShield:
     sdata->theBoss = 0;
@@ -653,16 +661,16 @@ byBoss:
     call.leave(v1, sdata->bossShieldModelSwitch);
     // type: v1 hierswitch
     call.leave(s3, 5);
-    call.write<uint8_t>(call.reg(v1) + 8, 0);
+    as<hierswitch>(call.reg(v1))->selected = 0;
     f[1] = call.read<uint32_t>(call.sp() + 0x20);
     call.leave(v0, call.read<uint32_t>(sym::bossShieldModelScale));
     // type: v0 hierscale
     call.leave(v1, sdata->state);
-    call.write<uint32_t>(call.reg(v0) + 0x20, f[1]);
+    as<hierscale>(call.reg(v0))->scaleX = std::bit_cast<float>(static_cast<uint32_t>(f[1]));
     f[0] = call.read<uint32_t>(call.sp() + 0x24);
-    call.write<uint32_t>(call.reg(v0) + 0x24, f[0]);
+    as<hierscale>(call.reg(v0))->scaleY = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
     f[1] = call.read<uint32_t>(call.sp() + 0x28);
-    call.write<uint32_t>(call.reg(v0) + 0x28, f[1]);
+    as<hierscale>(call.reg(v0))->scaleZ = std::bit_cast<float>(static_cast<uint32_t>(f[1]));
     if (call.reg64(v1) == 0)
         goto interval;
     call.leave(clut, sdata->theCLUT);
@@ -823,7 +831,7 @@ state7:
     call.leave(v1, call.reg64(a1) < 0x1f41ull);
     call.leave64(v1, call.reg64(v1) ^ 0x1ull);
     call.leave(a0, call.reg64(a1) < 0xfa1ull);
-    call.write<uint8_t>(call.reg(v0) + 8, call.reg(v1));
+    as<hierswitch>(call.reg(v0))->selected = call.reg(v1);
     if (call.reg64(a0) == 0)
         goto state7NoClut;
     call.leave(v0, sdata->theCLUT);
@@ -836,7 +844,7 @@ otherState:
     call.leave(v0, sdata->bossShieldModelSwitch);
     // type: v0 hierswitch
     call.leave(clut, 0);
-    call.write<uint8_t>(call.reg(v0) + 8, call.reg(s0));
+    as<hierswitch>(call.reg(v0))->selected = call.reg(s0);
 clearClutMod:
     sdata->clutMod_924 = 0;
     goto arcs;
@@ -845,7 +853,7 @@ otherBoss:
     // type: v1 hierswitch
     sdata->clutMod_924 = 0;
     call.leave(v0, 2);
-    call.write<uint8_t>(call.reg(v1) + 8, call.reg(s0));
+    as<hierswitch>(call.reg(v1))->selected = call.reg(s0);
     call.leave(v1, sdata->state);
     call.leave(s3, 0);
     if (call.reg64(v1) == call.reg64(v0))
@@ -861,7 +869,7 @@ otherBoss:
     // type: v0 hierswitch
     if (call.reg64(v1) == 0)
         goto arcs;
-    call.write<uint8_t>(call.reg(v0) + 8, 0);
+    as<hierswitch>(call.reg(v0))->selected = 0;
     goto hitClut;
 otherBossState:
     {
@@ -871,7 +879,7 @@ otherBossState:
         if (c)
             goto otherBossState7;
     }
-    call.write<uint8_t>(call.reg(v0) + 8, 0);
+    as<hierswitch>(call.reg(v0))->selected = 0;
     goto hitClut;
 otherBossState2:
     f[0] = call.read<uint32_t>(call.sp() + 0x20);
@@ -879,15 +887,15 @@ otherBossState2:
     call.leave(v1, call.read<uint32_t>(sym::bossShieldModelScale));
     // type: v1 hierscale
     call.leave(v0, sdata->theCLUT);
-    call.write<uint32_t>(call.reg(v1) + 0x20, f[0]);
+    as<hierscale>(call.reg(v1))->scaleX = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
     call.leave(clut, call.reg(v0) + 0x400);
     f[0] = call.read<uint32_t>(call.sp() + 0x24);
-    call.write<uint32_t>(call.reg(v1) + 0x24, f[0]);
+    as<hierscale>(call.reg(v1))->scaleY = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
     f[1] = call.read<uint32_t>(call.sp() + 0x28);
-    call.write<uint32_t>(call.reg(v1) + 0x28, f[1]);
+    as<hierscale>(call.reg(v1))->scaleZ = std::bit_cast<float>(static_cast<uint32_t>(f[1]));
     call.leave(v0, sdata->bossShieldModelSwitch);
     // type: v0 hierswitch
-    call.write<uint8_t>(call.reg(v0) + 8, 0);
+    as<hierswitch>(call.reg(v0))->selected = 0;
 hitClut:
     call.leave(v1, sdata->hitMemory);
     call.leave(v0, sdata->isHit);

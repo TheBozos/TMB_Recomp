@@ -15,20 +15,23 @@ namespace tmb::decomp::records
     {
         uint8_t pad0[0x4];
         uint32_t inUse;                          // +0x4 set by CreateFire (the first free slot, else slot 0)
-        uint8_t pad1[0x4];
+        uint32_t age;                            // +0x8 the flame's age in frames: UpdateFlames counts it up while inUse, the flame ends past 300 (inUse, age, kind cleared)
         uint32_t kind;                           // +0xc the fire's kind (CreateFire)
         uint32_t time;                           // +0x10 (float) the fire's time (CreateFire)
-        uint8_t pad2[0xc];
+        uint32_t fx;                             // +0x14 the flame's particle fx handle: killed (particleKillFx) when the flame ends, then -1
+        uint8_t pad1[0x8];
         uint32_t positionX;                      // +0x20 (float) the fire's position (+0x20 vector; CreateFire)
         uint32_t positionY;                      // +0x24 (float) y
         uint32_t positionZ;                      // +0x28 (float) z
-        uint8_t pad3[0x4];
+        uint8_t pad2[0x4];
     };
 #pragma pack(pop)
     static_assert(sizeof(WeaponsFireSlot) == 0x30);
     static_assert(offsetof(WeaponsFireSlot, inUse) == 0x4);
+    static_assert(offsetof(WeaponsFireSlot, age) == 0x8);
     static_assert(offsetof(WeaponsFireSlot, kind) == 0xc);
     static_assert(offsetof(WeaponsFireSlot, time) == 0x10);
+    static_assert(offsetof(WeaponsFireSlot, fx) == 0x14);
     static_assert(offsetof(WeaponsFireSlot, positionX) == 0x20);
     static_assert(offsetof(WeaponsFireSlot, positionY) == 0x24);
     static_assert(offsetof(WeaponsFireSlot, positionZ) == 0x28);

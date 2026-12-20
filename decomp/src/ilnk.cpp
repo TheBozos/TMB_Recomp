@@ -7,11 +7,13 @@ using tmb::decomp::as;
 using tmb::decomp::records::GameBss;
 #include "tmb/decomp/ps2float.h"
 #include "tmb/decomp/routine.h"
+#include "records/IlnkList.h"
 #include "bozo/recomp.h"
 
 namespace sym = tmb::decomp::symbols;
 namespace ps2 = tmb::decomp::ps2;
 using tmb::decomp::Call;
+using tmb::decomp::records::IlnkList;
 
 // ilnkListAdd(_ilnklist *, int, int *)
 TMB_ROUTINE(0x1d6af8, "ilnkListAdd__FP9_ilnklistiPi", leaf, v0)
@@ -190,10 +192,11 @@ TMB_ROUTINE(0x1d6a78, "ilnkListInit__FP9_ilnklistiPi", calls, none)
     if (static_cast<int64_t>(call.reg64(a1)) <= 0)
         goto setHead;
 nextNode:
-    call.write<uint32_t>(call.reg(a0), 0);
+    // type: a0 IlnkList
+    as<IlnkList>(call.reg(a0))->inUse = 0;
     call.leave(a1, call.reg(a1) - 0x1);
-    call.write<uint32_t>(call.reg(a0) + 8, call.reg(v0));
-    call.write<uint32_t>(call.reg(a0) + 4, call.reg(v0));
+    as<IlnkList>(call.reg(a0))->next = call.reg(v0);
+    as<IlnkList>(call.reg(a0))->prev = call.reg(v0);
     call.leave(a0, call.reg(a0) + 0xc);
     if (call.reg64(a1) != 0)
     {

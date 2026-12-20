@@ -1177,7 +1177,8 @@ TMB_ROUTINE(0x10b600, "standerUpdate__10AttractPed", calls, none)
     call.leave(a1, call.sp());
     call.move(s2, a0);
     call.leave(v0, as<AttractPed>(call.reg(s2))->pedestrian);
-    call.leave(s0, call.read<uint32_t>(call.reg(v0) + 4));
+    // type: v0 Pedestrian
+    call.leave(s0, as<Pedestrian>(call.reg(v0))->cs);
     if (call.callGuest(8, kClosestVehicle, kFound))
         return;
 found:
@@ -1540,7 +1541,8 @@ TMB_ROUTINE(0x10c8c8, "getRandNeighbor__10AttractPed", calls, none)
         call.open64(0x30, {{s0, 0}, {ra, 0x20}, {s1, 0x10}});
         call.move(s0, a0);
         call.leave(v1, as<AttractPed>(call.reg(s0))->currentPoint);
-        call.leave64(a1, neighbours(call.read<uint64_t>(call.reg(v1) + 0x10)));
+        // type: v1 PedAttractPoint
+        call.leave64(a1, neighbours(as<PedAttractPoint>(call.reg(v1))->bits));
         call.leave(v0, 1);
         if (call.reg64(a1) == 0)
         {
@@ -1568,9 +1570,10 @@ TMB_ROUTINE(0x10c8c8, "getRandNeighbor__10AttractPed", calls, none)
     case kRandom:
         call.leave(s1, 0xff);
         call.leave(a3, as<AttractPed>(call.reg(s0))->currentPoint);
+        // type: a3 PedAttractPoint
         call.leave64(v0, call.reg64(v0) & 0xff);
         call.move(a2, v0);
-        call.leave64(v1, (call.read<uint64_t>(call.reg(a3) + 0x10) >> 3) & 7u);
+        call.leave64(v1, (as<PedAttractPoint>(call.reg(a3))->bits >> 3) & 7u);
         call.leave(v0, call.reg(v0) + call.reg(v1));
         call.leave64(t0, call.reg64(v0) & 0xff);
         call.leave(t2, 0);
@@ -1581,7 +1584,7 @@ TMB_ROUTINE(0x10c8c8, "getRandNeighbor__10AttractPed", calls, none)
         }
         call.leave(t1, as<AttractPed>(call.reg(s0))->nextPoint);
         call.leave(a0, as<AttractPed>(call.reg(s0))->group);
-        call.leave64(v0, call.read<uint64_t>(call.reg(a3) + 0x10));
+        call.leave64(v0, as<PedAttractPoint>(call.reg(a3))->bits);
         break;
     case kNext:
         break;
@@ -1617,7 +1620,7 @@ TMB_ROUTINE(0x10c8c8, "getRandNeighbor__10AttractPed", calls, none)
         call.leave(v1, call.reg64(a2) < call.reg64(t0) ? 1 : 0);
         if (call.reg64(v1) == 0)
             break;
-        call.leave64(v0, call.read<uint64_t>(call.reg(a3) + 0x10));
+        call.leave64(v0, as<PedAttractPoint>(call.reg(a3))->bits);
         if (call.checkpoint(32, kNext))
             return;
     }
@@ -2333,8 +2336,9 @@ gotId:
     call.leave(a0, call.reg(a0) - 0x2d90);
     // Pedestrian_s_animConfig;
     call.leave(v1, as<AttractPed>(call.reg(s2))->pedestrian);
+    // type: v1 Pedestrian
     call.leave(s1, call.reg(s1) + call.reg(a0));
-    call.leave(s0, call.read<uint32_t>(call.reg(v1) + 4));
+    call.leave(s0, as<Pedestrian>(call.reg(v1))->cs);
     call.leave(s1, call.reg(v0) + call.reg(s1));
     call.leave(a1, call.reg(a1) + 0x10);
     call.leave(a0, call.reg(v1) + call.reg(a1));
@@ -2904,7 +2908,7 @@ inReach:
     if (call.reg64(v0) == 0)
         goto noVehicle;
     call.leave(s1, call.reg(s1) + 0x10);
-    call.leave(a1, call.read<uint32_t>(call.reg(s2) + 0x2018));
+    call.leave(a1, as<Vehicle>(call.reg(s2))->cs);
     call.move(a0, s0);
     call.move(a2, s1);
     if (call.callGuest(8, kIsTargetInFOV, kSeenByVehicle)) return;
@@ -2995,7 +2999,8 @@ atPoint:
     if (!bozo::fcond(ctx))
         goto arrived;
     call.leave(a2, as<AttractPed>(call.reg(s0))->currentPoint);
-    call.leave64(a0, call.read<uint64_t>(call.reg(a2) + 0x10));
+    // type: a2 PedAttractPoint
+    call.leave64(a0, as<PedAttractPoint>(call.reg(a2))->bits);
     call.leave64(v1, call.reg64(a0) & 0x7c0ull);
     call.leave(a3, 1);
     if (call.reg64(v1) != call.reg64(v0))
@@ -3145,9 +3150,11 @@ gotId:
     call.leave(a0, call.reg(a0) - 0x2d90);
     // Pedestrian_s_animConfig;
     call.leave(v1, as<AttractPed>(call.reg(s1))->pedestrian);
+    // type: v1 Pedestrian
     call.leave(s0, call.reg(s0) + call.reg(a0));
     call.leave(a1, call.reg64(a2) < 0x6ull);
-    call.leave(s2, call.read<uint32_t>(call.reg(v1) + 4));
+    call.leave(s2, as<Pedestrian>(call.reg(v1))->cs);
+    // type: s2 HierCsPool
     call.leave(s0, call.reg(v0) + call.reg(s0));
     if (call.reg64(a1) == 0)
         goto done;
@@ -3164,11 +3171,12 @@ gotId:
     }
 atTurn:
     call.leave(v0, as<AttractPed>(call.reg(s1))->currentPoint);
+    // type: v0 PedAttractPoint
     call.leave(v1, 8);
     call.leave64(v1, call.reg64(v1) << 32);
     call.leave64(v1, call.reg64(v1) | 0x7c0ull);
     call.leave(a0, 0x80);
-    call.leave64(a1, call.read<uint64_t>(call.reg(v0) + 0x10));
+    call.leave64(a1, as<PedAttractPoint>(call.reg(v0))->bits);
     call.leave64(v1, call.reg64(a1) & call.reg64(v1));
     if (call.reg64(v1) != call.reg64(a0))
         goto leavePoint;
@@ -3191,8 +3199,9 @@ bigDirection:
     f[0] = bozo::ps2f::fromInt(f[0]);
     f[0] = bozo::fadd(ctx, f[0], f[0]);
 face:
+    // type: s2 HierCsPool
     f[13] = call.read<uint32_t>(0x4f7328); // 0.7853f
-    f[12] = call.read<uint32_t>(call.reg(s2) + 0x68);
+    f[12] = as<HierCsPool>(call.reg(s2))->yaw;
     f[14] = call.read<uint32_t>(0x4f732c); // 0.03f
     f[15] = call.read<uint32_t>(0x4f7330); // 0.0001f
     f[13] = bozo::fmul(ctx, f[0], f[13]);
@@ -3200,7 +3209,7 @@ face:
 facing:
     call.leave(a0, call.reg(s2) + 0x20);
     f[12] = f[0];
-    call.write<uint32_t>(call.reg(s2) + 0x68, f[0]);
+    as<HierCsPool>(call.reg(s2))->yaw = f[0];
     if (call.callGuest(8, kMathfRotMatrixH, kFacingRotated)) return;
 facingRotated:
     call.leave(v0, as<AttractPed>(call.reg(s1))->stateFrames);
@@ -3396,7 +3405,8 @@ TMB_ROUTINE(0x10c058, "guardUpdateState__10AttractPed", calls, none)
     call.move(s0, a0);
     call.write<uint32_t>(call.sp() + 0x50, f[20]);
     call.leave(v0, as<AttractPed>(call.reg(s0))->pedestrian);
-    call.leave(s2, call.read<uint32_t>(call.reg(v0) + 4));
+    // type: v0 Pedestrian
+    call.leave(s2, as<Pedestrian>(call.reg(v0))->cs);
     if (call.callGuest(8, kGetClosestVehicle, kClosest)) return;
 closest:
     call.move(s1, v0);
@@ -3639,7 +3649,8 @@ atPoint:
     if (!bozo::fcond(ctx))
         goto arrived;
     call.leave(a2, as<AttractPed>(call.reg(s0))->currentPoint);
-    call.leave64(a0, call.read<uint64_t>(call.reg(a2) + 0x10));
+    // type: a2 PedAttractPoint
+    call.leave64(a0, as<PedAttractPoint>(call.reg(a2))->bits);
     call.leave64(v1, call.reg64(a0) & 0x7c0ull);
     call.leave(a3, 1);
     if (call.reg64(v1) != call.reg64(v0))
@@ -3780,10 +3791,12 @@ gotId:
     call.leave(v0, static_cast<uint32_t>(static_cast<int32_t>(call.reg(v0)) >> 3));
     call.leave(v1, 0x78);
     call.leave(a1, as<AttractPed>(call.reg(s1))->pedestrian);
+    // type: a1 Pedestrian
     call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(v0), call.reg(v1)));
     call.leave(a2, as<AttractPed>(call.reg(s1))->currentPoint);
     call.leave(v1, 0x240000);
-    call.leave(s2, call.read<uint32_t>(call.reg(a1) + 4));
+    call.leave(s2, as<Pedestrian>(call.reg(a1))->cs);
+    // type: s2 HierCsPool
     call.leave(v1, call.reg(v1) - 0x2d90);
     // Pedestrian_s_animConfig;
     call.move(a0, s1);
@@ -3793,7 +3806,7 @@ gotId:
     if (call.callGuest(8, kGetHeadingToTarget, kHeading)) return;
 heading:
     f[21] = f[0];
-    f[12] = call.read<uint32_t>(call.reg(s2) + 0x68);
+    f[12] = as<HierCsPool>(call.reg(s2))->yaw;
     call.move(a0, s1);
     f[13] = f[21];
     if (call.callGuest(8, kGetRelativeHeading, kOffBy)) return;
@@ -3815,14 +3828,15 @@ offBy:
     call.leave64(s2, call.read<uint64_t>(call.sp() + 0x20));
     goto restore;
 steer:
+    // type: s2 HierCsPool
     f[20] = call.read<uint32_t>(0x4f736c); // 0.0001f
-    f[12] = call.read<uint32_t>(call.reg(s2) + 0x68);
+    f[12] = as<HierCsPool>(call.reg(s2))->yaw;
     f[14] = call.read<uint32_t>(0x4f7370); // 0.03f
     f[15] = f[20];
     if (call.callGuest(8, kSmoothEasyInAngleTC, kTurned)) return;
 turned:
     call.leave(a0, call.reg(s2) + 0x20);
-    call.write<uint32_t>(call.reg(s2) + 0x68, f[0]);
+    as<HierCsPool>(call.reg(s2))->yaw = f[0];
     f[12] = f[0];
     if (call.callGuest(8, kMathfRotMatrixH, kRotated)) return;
 rotated:
@@ -3846,14 +3860,16 @@ sped:
     call.jumpGuest(kUpdateTrans);
     return;
 stateThree:
+    // type: s1 AttractPed
+    // type: s2 HierCsPool
     f[0] = call.read<uint32_t>(0x4f7378); // 0.436332f
     bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
     if (!bozo::fcond(ctx))
     {
-        f[1] = call.read<uint32_t>(call.reg(s1) + 0x7c);
+        f[1] = as<AttractPed>(call.reg(s1))->pointDistSq;
         goto pace;
     }
-    f[12] = call.read<uint32_t>(call.reg(s2) + 0x68);
+    f[12] = as<HierCsPool>(call.reg(s2))->yaw;
     f[14] = call.read<uint32_t>(0x4f737c); // 0.03f
     f[15] = call.read<uint32_t>(0x4f7380); // 0.0001f
     f[13] = f[21];
@@ -3861,10 +3877,10 @@ stateThree:
 turned3:
     call.leave(a0, call.reg(s2) + 0x20);
     f[12] = f[0];
-    call.write<uint32_t>(call.reg(s2) + 0x68, f[0]);
+    as<HierCsPool>(call.reg(s2))->yaw = f[0];
     if (call.callGuest(8, kMathfRotMatrixH, kRotated3)) return;
 rotated3:
-    f[1] = call.read<uint32_t>(call.reg(s1) + 0x7c);
+    f[1] = as<AttractPed>(call.reg(s1))->pointDistSq;
 pace:
     f[0] = call.read<uint32_t>(0x4f7384); // 2500.0f
     bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
@@ -3872,20 +3888,20 @@ pace:
     if (!bozo::fcond(ctx))
         goto far;
     f[13] = call.read<uint32_t>(call.reg(s0) + 8);
-    f[12] = call.read<uint32_t>(call.reg(s1) + 0x44);
+    f[12] = as<AttractPed>(call.reg(s1))->speed;
     f[14] = call.read<uint32_t>(0x4f7388); // 0.01f
     f[13] = bozo::fmul(ctx, f[13], f[0]);
     goto ease;
 far:
     f[13] = call.read<uint32_t>(call.reg(s0) + 4);
-    f[12] = call.read<uint32_t>(call.reg(s1) + 0x44);
+    f[12] = as<AttractPed>(call.reg(s1))->speed;
     f[13] = bozo::fmul(ctx, f[13], f[0]);
     f[14] = call.read<uint32_t>(0x4f738c); // 0.006f
 ease:
     f[15] = call.read<uint32_t>(0x4f7390); // 0.0001f
      if (call.callGuest(8, kSmoothEasyInTC, kSped3)) return;
 sped3:
-    call.write<uint32_t>(call.reg(s1) + 0x44, f[0]);
+    as<AttractPed>(call.reg(s1))->speed = f[0];
     call.move(a0, s1);
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0x30));
     call.leave64(s2, call.read<uint64_t>(call.sp() + 0x20));
@@ -4457,7 +4473,8 @@ burnCheck:
     call.leave(v0, 0x1a0000);
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(v0, call.reg(a1) + call.reg(v0));
-    call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x2ce0));
+    // type: v0 TheGame 0x1a8000
+    call.leave(v1, as<TheGame>(call.reg(v0) - 0x1a8000)->burnMan0Active);
     if (call.reg64(v1) == 0)
         goto burn;
      goto toHit;
@@ -4478,7 +4495,8 @@ modeTwo:
     call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(v1), call.reg(a0)));
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(v0, call.reg(a1) + call.reg(v0));
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x2ce0));
+    // type: v0 TheGame 0x1a8000
+    call.leave(a0, as<TheGame>(call.reg(v0) - 0x1a8000)->burnMan0Active);
     call.leave(s1, call.reg(a1) + call.reg(v1));
     if (call.reg64(a0) != 0)
         goto toHit;
@@ -4487,9 +4505,10 @@ burn:
     if (call.callGuest(8, kKillPed, kKilled)) return;
 killed:
     call.leave(v0, as<AttractPed>(call.reg(s0))->pedestrian);
+    // type: v0 Pedestrian
     call.move(a1, s1);
     call.leave(a0, sdata->game);
-    call.leave(a2, call.read<uint32_t>(call.reg(v0) + 4));
+    call.leave(a2, as<Pedestrian>(call.reg(v0))->cs);
     call.leave(a2, call.reg(a2) + 0x10);
     if (call.callGuest(8, kSpawnBurningPed, kBurning)) return;
 burning:
@@ -4512,10 +4531,11 @@ push:
     if (call.callGuest(8, kCorpseTakeHit, kHit)) return;
 hit:
     call.leave(v0, as<AttractPed>(call.reg(s0))->pedestrian);
+    // type: v0 Pedestrian
     f[13] = f[20];
     f[12] = call.read<uint32_t>(0x4f73b4); // 0.6f
     call.leave(a2, 0x3c);
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 4));
+    call.leave(a0, as<Pedestrian>(call.reg(v0))->cs);
     call.move(a3, sp);
     call.leave(t0, 0);
     call.leave(t1, 0);
@@ -4628,10 +4648,11 @@ debrisCheck:
     if (call.callGuest(8, kKillPed, kKilledDebris)) return;
 killedDebris:
     call.leave(a1, as<AttractPed>(call.reg(s0))->pedestrian);
+    // type: a1 Pedestrian
     call.leave(v0, 0x190000);
     call.leave(a0, sdata->game);
     call.leave64(v0, call.reg64(v0) | 0xc20ull);
-    call.leave(a2, call.read<uint32_t>(call.reg(a1) + 4));
+    call.leave(a2, as<Pedestrian>(call.reg(a1))->cs);
     call.leave64(v1, 0 | 0x8000ull);
     call.leave(v0, call.reg(a0) + call.reg(v0));
     f[12] = 0;

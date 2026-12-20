@@ -15,12 +15,14 @@ using tmb::decomp::records::TheGame;
 #include "smalldata.h"
 using tmb::decomp::sdata;
 #include "tmb/decomp/routine.h"
+#include "records/ShellInfo.h"
 #include "bozo/recomp.h"
 
 #include <cstdint>
 
 namespace sym = tmb::decomp::symbols;
 using tmb::decomp::Call;
+using tmb::decomp::records::ShellInfo;
 
 // _cs *dbGetCSForModel(_hierhead *model): csCreate(); when it gives one, its byte +0xc = 1,
 // hierSetCsEpNode(cs, model) and hierCsAddToCsList(cs). Returns the cs (or 0). s0 the cs, s1 the model.
@@ -373,7 +375,8 @@ playerCar:
     call.leave(a1, call.reg(a2) + call.reg(v0));
     call.leave(v1, 0);
 findCar180:
-    call.leave(v0, call.read<uint32_t>(call.reg(a1)));
+    // type: a1 ShellInfo 0x1a2c8
+    call.leave(v0, as<ShellInfo>(call.reg(a1) - 0x1a2c8)->carSelectId[0]);
     call.leave(a1, call.reg(a1) + 4);
     call.leave64(v0, call.reg64(v0) ^ 0x180ull);
     if (call.reg64(v0) == 0)
@@ -390,7 +393,8 @@ findCar180:
     call.leave64(v0, call.reg64(v0) | 0xa18cull);
     call.leave(v0, call.reg(a2) + call.reg(v0));
     call.leave(v0, call.reg(v0) + call.reg(a0));
-    call.leave(v1, call.read<uint32_t>(call.reg(v0)));
+    // type: v0 ShellInfo 0x1a18c
+    call.leave(v1, as<ShellInfo>(call.reg(v0) - 0x1a18c)->carLocked[0]);
     if (call.reg64(v1) == 0)
     {
         call.leave(v0, as<hierhead>(call.reg(s0))->word);
@@ -411,7 +415,8 @@ checkThreePlayers:
     call.leave(a1, call.reg(a2) + call.reg(v0));
     call.leave(v1, 0);
 findCar1c0:
-    call.leave(v0, call.read<uint32_t>(call.reg(a1)));
+    // type: a1 ShellInfo 0x1a2c8
+    call.leave(v0, as<ShellInfo>(call.reg(a1) - 0x1a2c8)->carSelectId[0]);
     call.leave(a1, call.reg(a1) + 4);
     call.leave64(v0, call.reg64(v0) ^ 0x1c0ull);
     if (call.reg64(v0) == 0)
@@ -428,7 +433,8 @@ findCar1c0:
     call.leave64(v0, call.reg64(v0) | 0xa18cull);
     call.leave(v0, call.reg(a2) + call.reg(v0));
     call.leave(v0, call.reg(v0) + call.reg(a0));
-    call.leave(v1, call.read<uint32_t>(call.reg(v0)));
+    // type: v0 ShellInfo 0x1a18c
+    call.leave(v1, as<ShellInfo>(call.reg(v0) - 0x1a18c)->carLocked[0]);
     if (call.reg64(v1) == 0)
     {
         call.leave(v0, as<hierhead>(call.reg(s0))->word);
@@ -446,7 +452,8 @@ checkOnePlayer:
     call.leave(a1, call.reg(a2) + call.reg(v0));
     call.leave(v1, 0);
 findCar40:
-    call.leave(v0, call.read<uint32_t>(call.reg(a1)));
+    // type: a1 ShellInfo 0x1a2c8
+    call.leave(v0, as<ShellInfo>(call.reg(a1) - 0x1a2c8)->carSelectId[0]);
     call.leave(a1, call.reg(a1) + 4);
     call.leave64(v0, call.reg64(v0) ^ 0x40ull);
     if (call.reg64(v0) == 0)
@@ -463,7 +470,8 @@ findCar40:
     call.leave64(v0, call.reg64(v0) | 0xa18cull);
     call.leave(v0, call.reg(a2) + call.reg(v0));
     call.leave(v0, call.reg(v0) + call.reg(a0));
-    call.leave(v1, call.read<uint32_t>(call.reg(v0)));
+    // type: v0 ShellInfo 0x1a18c
+    call.leave(v1, as<ShellInfo>(call.reg(v0) - 0x1a18c)->carLocked[0]);
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0x10));
     if (call.reg64(v1) != 0)
         goto done;
@@ -817,6 +825,7 @@ check0x297c:
     call.leave(v0, 0x1a0000);
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(v1, call.reg(v1) + call.reg(v0));
+    // type: v1 TheGame 0x1a8000
     call.write<uint32_t>(call.reg(v1) + 0x2b00, call.reg(s0));
     goto done;
 checkPrisonShip:

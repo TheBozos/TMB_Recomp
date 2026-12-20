@@ -1,14 +1,17 @@
 // TMB decompilation: drawc. Written by hand from the lifted routines; the rest stays lifted.
 #include "symbols.h"
 #include "tmb/decomp/routine.h"
+#include "records/FVector.h"
 #include "records/GameData.h"
 #include "bozo/recomp.h"
 #include "tmb/decomp/lifted.h"
 
+#include <bit>
 #include <cstdint>
 
 namespace sym = tmb::decomp::symbols;
 using tmb::decomp::Call;
+using tmb::decomp::records::FVector;
 using tmb::decomp::as;
 using tmb::decomp::records::GameData;
 
@@ -433,15 +436,15 @@ unit:
     if (call.callGuest(8, kViewGetWeTrans, kHaveTrans)) return;
 haveTrans:
     // type: v0 FVector
-    f[1] = call.read<uint32_t>(call.reg(v0));
+    f[1] = std::bit_cast<uint32_t>(as<FVector>(call.reg(v0))->x);
     call.move(a0, s1);
     call.leave(at, 0x3f800000); // 1.0f
     f[2] = call.reg(at);
     call.move(a1, s2);
     call.write<uint32_t>(call.sp() + 0x70, f[1]);
-    f[0] = call.read<uint32_t>(call.reg(v0) + 4);
+    f[0] = std::bit_cast<uint32_t>(as<FVector>(call.reg(v0))->y);
     call.write<uint32_t>(call.sp() + 0x74, f[0]);
-    f[1] = call.read<uint32_t>(call.reg(v0) + 8);
+    f[1] = std::bit_cast<uint32_t>(as<FVector>(call.reg(v0))->z);
     call.write<uint32_t>(call.sp() + 0x7c, f[2]);
     call.write<uint32_t>(call.sp() + 0x78, f[1]);
     if (call.callGuest(8, kDrawcSetupAsm, kSetUp)) return;
@@ -647,13 +650,13 @@ unit:
     if (call.callGuest(8, kViewGetWeTrans, kHaveTrans)) return;
 haveTrans:
     // type: v0 FVector
-    f[0] = call.read<uint32_t>(call.reg(v0));
+    f[0] = std::bit_cast<uint32_t>(as<FVector>(call.reg(v0))->x);
     call.leave(at, 0x3f800000); // 1.0f
     f[2] = call.reg(at);
     call.write<uint32_t>(call.sp() + 0x70, f[0]);
-    f[1] = call.read<uint32_t>(call.reg(v0) + 4);
+    f[1] = std::bit_cast<uint32_t>(as<FVector>(call.reg(v0))->y);
     call.write<uint32_t>(call.sp() + 0x74, f[1]);
-    f[0] = call.read<uint32_t>(call.reg(v0) + 8);
+    f[0] = std::bit_cast<uint32_t>(as<FVector>(call.reg(v0))->z);
     call.write<uint32_t>(call.sp() + 0x7c, f[2]);
     call.write<uint32_t>(call.sp() + 0x78, f[0]);
     tmb::decomp::lifted::ld128(call, call.reg(s3), &call.ctx->r[v1]);

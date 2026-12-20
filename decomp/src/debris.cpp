@@ -70,8 +70,9 @@ record:
     call.leave(a2, 0x3f);
     call.leave(v1, call.reg(v0) + call.reg(a0));
     call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(a1), call.reg(t3)));
-    call.write<uint32_t>(call.reg(v1) + 4, 0);
-    call.write<uint32_t>(call.reg(v1), 0);
+    // type: v1 Debris
+    as<Debris>(call.reg(v1))->frame = 0;
+    as<Debris>(call.reg(v1))->inUse = 0;
     call.leave(a1, call.reg(v0) + call.reg(t2));
     call.leave(v1, call.reg(v0) + call.reg(t1));
     call.leave(v0, call.reg(v0) + call.reg(a0));
@@ -79,7 +80,9 @@ piece:
     for (;;)
     {
         const uint32_t words = call.reg(v0);
-        call.write<uint32_t>(call.reg(a1), call.reg(t0));
+        // type: v1 Debris 0x920
+        // type: a1 Debris 0xa20
+        as<Debris>(call.reg(a1) - 0xa20)->fx[0] = call.reg(t0);
         call.leave(a2, call.reg(a2) - 1);
         call.write<uint32_t>(words + 0x120, 0);
         call.leave(a1, call.reg(a1) + 4);
@@ -88,7 +91,7 @@ piece:
         call.write<uint32_t>(words + 0x520, 0);
         call.write<uint32_t>(words + 0x524, 0);
         call.write<uint32_t>(words + 0x528, 0);
-        call.write<uint32_t>(call.reg(v1), 0);
+        as<Debris>(call.reg(v1) - 0x920)->pieces[0] = 0;
         call.leave(v0, words + 0x10);
         call.leave(v1, call.reg(v1) + 4);
         if (static_cast<int64_t>(call.reg64(a2)) < 0)
@@ -152,7 +155,8 @@ piece:
     if (call.callGuest(8, kCsCreate, kCreated))
         return;
 created:
-    call.write<uint32_t>(call.reg(s0), call.reg(v0));
+    // type: s0 Debris 0x920
+    as<Debris>(call.reg(s0) - 0x920)->pieces[0] = call.reg(v0);
     call.move(a0, v0);
     if (call.callGuest(8, kHierCsAddToCsList, kAdded))
         return;
@@ -217,8 +221,9 @@ record:
     call.leave(a3, 0x3f);
     call.leave(v1, call.reg(v0) + call.reg(a0));
     call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(a1), call.reg(t4)));
-    call.write<uint32_t>(call.reg(v1) + 4, 0);
-    call.write<uint32_t>(call.reg(v1), 0);
+    // type: v1 Debris
+    as<Debris>(call.reg(v1))->frame = 0;
+    as<Debris>(call.reg(v1))->inUse = 0;
     call.leave(a2, call.reg(v0) + call.reg(t3));
     call.leave(a1, call.reg(v0) + call.reg(t2));
     call.leave(v0, call.reg(v0) + call.reg(a0));
@@ -226,9 +231,11 @@ piece:
     for (;;)
     {
         const uint32_t words = call.reg(v0);
-        const uint32_t cs = call.read<uint32_t>(call.reg(a1));
+        // type: a2 Debris 0xa20
+        // type: a1 Debris 0x920
+        const uint32_t cs = as<Debris>(call.reg(a1) - 0x920)->pieces[0];
         call.leave(v1, cs);
-        call.write<uint32_t>(call.reg(a2), call.reg(t1));
+        as<Debris>(call.reg(a2) - 0xa20)->fx[0] = call.reg(t1);
         call.write<uint32_t>(words + 0x120, 0);
         call.write<uint32_t>(words + 0x124, 0);
         call.write<uint32_t>(words + 0x128, 0);
@@ -318,7 +325,8 @@ next:
         call.leave(v0, more);
         if (more)
         {
-            call.leave(v0, call.read<uint32_t>(call.reg(s0)));
+            // type: s0 Debris
+            call.leave(v0, as<Debris>(call.reg(s0))->inUse);
             if (call.checkpoint(32, kRecord))
                 return;
             goto record;
@@ -416,6 +424,8 @@ afterTimerGetFrameTime:
     call.move(s1, s4);
     call.leave(fp, 0);
 nextPiece:
+    // type: s1 Debris
+    // type: s3 Debris 0x920
     call.leave(at, 0x41700000); // 15.0f
     f[0] = call.reg(at);
     bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[25]));
@@ -425,69 +435,70 @@ nextPiece:
     call.leave(s5, call.reg(s6) << 2);
     if (call.reg64(v0) != 0)
         goto move;
-    call.leave(v1, call.read<uint32_t>(call.reg(s3)));
+    call.leave(v1, as<Debris>(call.reg(s3) - 0x920)->pieces[0]);
     call.leave(v0, call.reg(s4) + 0xa20);
     call.leave(s0, call.reg(v0) + call.reg(fp));
+    // type: s0 Debris 0xa20
     as<HierCsPool>(call.reg(v1))->drawMe = 0;
     call.leave(s2, 0xffffffff);
-    call.leave(a0, call.read<uint32_t>(call.reg(s0)));
+    call.leave(a0, as<Debris>(call.reg(s0) - 0xa20)->fx[0]);
     call.move(s5, fp);
     if (call.reg64(a0) == call.reg64(s2))
         goto move;
      if (call.callGuest(8, kParticleKillFx, kAfterParticleKillFx1)) return;
 afterParticleKillFx1:
-    call.write<uint32_t>(call.reg(s0), call.reg(s2));
+    as<Debris>(call.reg(s0) - 0xa20)->fx[0] = call.reg(s2);
     goto move;
 pieceIndex:
     call.leave(s5, call.reg(s6) << 2);
 move:
-    call.leave(v1, call.read<uint32_t>(call.reg(s3)));
+    call.leave(v1, as<Debris>(call.reg(s3) - 0x920)->pieces[0]);
     call.leave(v0, as<HierCsPool>(call.reg(v1))->drawMe);
     if (call.reg64(v0) == 0)
     {
         call.leave(s6, call.reg(s6) + 1);
         goto pieceDone;
     }
-    f[0] = call.read<uint32_t>(call.reg(s1) + 0x120);
+    f[0] = as<Debris>(call.reg(s1))->velocities[0];
     call.leave(a0, call.reg(v1) + 0x60);
     f[1] = as<HierCsPool>(call.reg(v1))->positionX;
     f[2] = as<HierCsPool>(call.reg(v1))->positionY;
     f[1] = bozo::fadd(ctx, f[1], f[0]);
     f[3] = as<HierCsPool>(call.reg(v1))->positionZ;
     as<HierCsPool>(call.reg(v1))->positionX = f[1];
-    f[0] = call.read<uint32_t>(call.reg(s1) + 0x124);
+    f[0] = as<Debris>(call.reg(s1))->velocities[1];
     f[2] = bozo::fadd(ctx, f[2], f[0]);
     as<HierCsPool>(call.reg(v1))->positionY = f[2];
-    f[0] = call.read<uint32_t>(call.reg(s1) + 0x128);
+    f[0] = as<Debris>(call.reg(s1))->velocities[2];
     f[3] = bozo::fadd(ctx, f[3], f[0]);
     as<HierCsPool>(call.reg(v1))->positionZ = f[3];
     f[1] = as<HierCsPool>(call.reg(s4) + 0xac)->roll;
-    f[0] = call.read<uint32_t>(call.reg(s1) + 0x128);
+    f[0] = as<Debris>(call.reg(s1))->velocities[2];
     f[4] = as<HierCsPool>(call.reg(s1) + 0x4b8)->yaw;
     f[0] = bozo::fsub(ctx, f[0], f[1]);
-    call.write<uint32_t>(call.reg(s1) + 0x128, f[0]);
+    as<Debris>(call.reg(s1))->velocities[2] = f[0];
     f[1] = as<HierCsPool>(call.reg(v1))->pitch;
     f[2] = as<HierCsPool>(call.reg(v1))->roll;
     f[1] = bozo::fadd(ctx, f[1], f[4]);
     f[3] = as<HierCsPool>(call.reg(v1))->yaw;
     as<HierCsPool>(call.reg(v1))->pitch = f[1];
-    f[0] = call.read<uint32_t>(call.reg(s1) + 0x524);
+    f[0] = as<Debris>(call.reg(s1))->spins[1];
     f[2] = bozo::fadd(ctx, f[2], f[0]);
     as<HierCsPool>(call.reg(v1))->roll = f[2];
-    f[0] = call.read<uint32_t>(call.reg(s1) + 0x528);
+    f[0] = as<Debris>(call.reg(s1))->spins[2];
     f[3] = bozo::fadd(ctx, f[3], f[0]);
     as<HierCsPool>(call.reg(v1))->yaw = f[3];
     if (call.callGuest(8, kBoundFAngle, kAfterBoundFAngle1)) return;
 afterBoundFAngle1:
-    call.leave(a0, call.read<uint32_t>(call.reg(s3)));
+    call.leave(a0, as<Debris>(call.reg(s3) - 0x920)->pieces[0]);
     call.leave(a0, call.reg(a0) + 0x64);
     if (call.callGuest(8, kBoundFAngle, kAfterBoundFAngle2)) return;
 afterBoundFAngle2:
-    call.leave(a0, call.read<uint32_t>(call.reg(s3)));
+    call.leave(a0, as<Debris>(call.reg(s3) - 0x920)->pieces[0]);
     call.leave(a0, call.reg(a0) + 0x68);
     if (call.callGuest(8, kBoundFAngle, kAfterBoundFAngle3)) return;
 afterBoundFAngle3:
-    call.leave(a0, call.read<uint32_t>(call.reg(s3)));
+    call.leave(a0, as<Debris>(call.reg(s3) - 0x920)->pieces[0]);
     call.leave(a1, call.reg(a0) + 0x60);
     call.leave(a0, call.reg(a0) + 0x20);
     if (call.callGuest(8, kMathfRotMatrixRPH, kAfterMathfRotMatrixRPH1)) return;
@@ -508,15 +519,15 @@ afterMathfRotMatrixRPH1:
     }
     if (call.reg64(v1) == 0)
     {
-        call.leave(a0, call.read<uint32_t>(call.reg(s3)));
+        call.leave(a0, as<Debris>(call.reg(s3) - 0x920)->pieces[0]);
         goto terrain;
     }
-    call.leave(v0, call.read<uint32_t>(call.reg(s3)));
+    call.leave(v0, as<Debris>(call.reg(s3) - 0x920)->pieces[0]);
     goto hatTest;
 checkMode2:
     if (call.reg64(v1) == call.reg64(v0))
         goto noGround;
-    call.leave(v0, call.read<uint32_t>(call.reg(s3)));
+    call.leave(v0, as<Debris>(call.reg(s3) - 0x920)->pieces[0]);
     goto hatTest;
 terrain:
     call.leave(a0, call.reg(a0) + 0x10);
@@ -525,9 +536,10 @@ afterTerrainGetQuickHAT:
     f[3] = f[0];
     goto checkGround;
 floor:
-    call.leave(v0, call.read<uint32_t>(call.reg(s3)));
+    call.leave(v0, as<Debris>(call.reg(s3) - 0x920)->pieces[0]);
+    // type: v0 HierCsPool
     f[1] = as<Debris>(call.reg(s4))->floorZ;
-    f[0] = call.read<uint32_t>(call.reg(v0) + 0x18);
+    f[0] = as<HierCsPool>(call.reg(v0))->positionZ;
     f[3] = bozo::fsub(ctx, f[0], f[1]);
     goto checkGround;
 noGround:
@@ -543,12 +555,13 @@ hatTest:
     as<FVector>(call.reg(v0) + 0x10)->z = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
     if (call.callGuest(8, kHdHatTest, kAfterHdHatTest)) return;
 afterHdHatTest:
-    call.leave(v0, call.read<uint32_t>(call.reg(s3)));
+    call.leave(v0, as<Debris>(call.reg(s3) - 0x920)->pieces[0]);
+    // type: v0 HierCsPool
     f[2] = call.read<uint32_t>(0x4f7998); // 5.2f
-    f[1] = call.read<uint32_t>(call.reg(v0) + 0x18);
+    f[1] = as<HierCsPool>(call.reg(v0))->positionZ;
     f[3] = bozo::fsub(ctx, f[0], f[2]);
     f[1] = bozo::fsub(ctx, f[1], f[24]);
-    call.write<uint32_t>(call.reg(v0) + 0x18, f[1]);
+    as<HierCsPool>(call.reg(v0))->positionZ = f[1];
 checkGround:
     f[20] = 0;
     bozo::fcompare(ctx, bozo::ps2f::lt(f[3], f[20]));
@@ -563,67 +576,71 @@ checkGround:
             goto afterMathfRotMatrixRPH2;
     }
     call.leave(a1, call.reg(v0) + call.reg(fp));
-    call.leave(v1, call.read<uint32_t>(call.reg(a1)));
+    // type: a1 Debris 0xc
+    call.leave(v1, as<Debris>(call.reg(a1) - 0xc)->bounces[0]);
     call.leave(v0, static_cast<int64_t>(call.reg64(v1)) < 2);
-    f[0] = call.read<uint32_t>(call.reg(s1) + 0x120);
+    f[0] = as<Debris>(call.reg(s1))->velocities[0];
     if (call.reg64(v0) == 0)
         goto settle;
-    f[1] = call.read<uint32_t>(call.reg(s1) + 0x124);
-    f[2] = call.read<uint32_t>(call.reg(s1) + 0x128);
+    f[1] = as<Debris>(call.reg(s1))->velocities[1];
+    f[2] = as<Debris>(call.reg(s1))->velocities[2];
     f[0] = bozo::fmul(ctx, f[0], f[23]);
     f[1] = bozo::fmul(ctx, f[1], f[23]);
     bozo::fcompare(ctx, bozo::ps2f::lt(f[2], f[20]));
-    call.write<uint32_t>(call.reg(s1) + 0x120, f[0]);
-    call.write<uint32_t>(call.reg(s1) + 0x124, f[1]);
+    as<Debris>(call.reg(s1))->velocities[0] = f[0];
+    as<Debris>(call.reg(s1))->velocities[1] = f[1];
     if (!bozo::fcond(ctx))
         goto halveSpin;
     f[1] = f[2] ^ 0x80000000;
     f[0] = call.read<uint32_t>(0x4f799c); // 0.4f
     call.leave(v0, call.reg(s7) + call.reg(s5));
+    // type: v0 Debris 0x920
     call.leave(v1, call.reg(v1) + 1);
-    call.leave(a0, call.read<uint32_t>(call.reg(v0)));
+    call.leave(a0, as<Debris>(call.reg(v0) - 0x920)->pieces[0]);
     f[1] = bozo::fmul(ctx, f[1], f[0]);
-    call.write<uint32_t>(call.reg(a1), call.reg(v1));
-    call.write<uint32_t>(call.reg(s1) + 0x128, f[1]);
+    as<Debris>(call.reg(a1) - 0xc)->bounces[0] = call.reg(v1);
+    as<Debris>(call.reg(s1))->velocities[2] = f[1];
     f[0] = as<HierCsPool>(call.reg(a0))->positionZ;
     f[0] = bozo::fsub(ctx, f[0], f[3]);
     as<HierCsPool>(call.reg(a0))->positionZ = f[0];
 halveSpin:
-    f[0] = call.read<uint32_t>(call.reg(s1) + 0x520);
-    f[1] = call.read<uint32_t>(call.reg(s1) + 0x524);
+    f[0] = as<Debris>(call.reg(s1))->spins[0];
+    f[1] = as<Debris>(call.reg(s1))->spins[1];
     f[0] = bozo::fmul(ctx, f[0], f[21]);
-    call.write<uint32_t>(call.reg(s1) + 0x528, f[20]);
+    as<Debris>(call.reg(s1))->spins[2] = f[20];
     f[1] = bozo::fmul(ctx, f[1], f[21]);
-    call.write<uint32_t>(call.reg(s1) + 0x520, f[0]);
-    call.write<uint32_t>(call.reg(s1) + 0x524, f[1]);
+    as<Debris>(call.reg(s1))->spins[0] = f[0];
+    as<Debris>(call.reg(s1))->spins[1] = f[1];
     goto afterMathfRotMatrixRPH2;
 settle:
-    f[1] = call.read<uint32_t>(call.reg(s1) + 0x124);
-    f[2] = call.read<uint32_t>(call.reg(s1) + 0x128);
+    f[1] = as<Debris>(call.reg(s1))->velocities[1];
+    f[2] = as<Debris>(call.reg(s1))->velocities[2];
     f[0] = bozo::fmul(ctx, f[0], f[21]);
     f[1] = bozo::fmul(ctx, f[1], f[21]);
     bozo::fcompare(ctx, bozo::ps2f::lt(f[2], f[20]));
-    call.write<uint32_t>(call.reg(s1) + 0x120, f[0]);
-    call.write<uint32_t>(call.reg(s1) + 0x124, f[1]);
+    as<Debris>(call.reg(s1))->velocities[0] = f[0];
+    as<Debris>(call.reg(s1))->velocities[1] = f[1];
     if (!bozo::fcond(ctx))
         goto stopSpin;
     call.leave(s0, call.reg(s7) + call.reg(s5));
-    call.write<uint32_t>(call.reg(s1) + 0x128, f[20]);
-    call.leave(v0, call.read<uint32_t>(call.reg(s0)));
+    // type: s0 Debris 0x920
+    as<Debris>(call.reg(s1))->velocities[2] = f[20];
+    call.leave(v0, as<Debris>(call.reg(s0) - 0x920)->pieces[0]);
     f[14] = call.read<uint32_t>(0x4f79a0); // 0.04f
     f[12] = as<HierCsPool>(call.reg(v0))->positionZ;
     f[15] = call.read<uint32_t>(0x4f79a4); // 0.001f
     f[13] = bozo::fsub(ctx, f[12], f[3]);
     if (call.callGuest(8, kSmoothEasyIn, kAfterSmoothEasyIn)) return;
 afterSmoothEasyIn:
-    call.leave(v0, call.read<uint32_t>(call.reg(s0)));
+    call.leave(v0, as<Debris>(call.reg(s0) - 0x920)->pieces[0]);
     as<HierCsPool>(call.reg(v0))->positionZ = f[0];
 stopSpin:
     call.leave(s0, call.reg(s7) + call.reg(s5));
-    call.write<uint32_t>(call.reg(s1) + 0x520, f[20]);
-    call.write<uint32_t>(call.reg(s1) + 0x524, f[20]);
-    call.write<uint32_t>(call.reg(s1) + 0x528, f[20]);
-    call.leave(v0, call.read<uint32_t>(call.reg(s0)));
+    // type: s0 Debris 0x920
+    as<Debris>(call.reg(s1))->spins[0] = f[20];
+    as<Debris>(call.reg(s1))->spins[1] = f[20];
+    as<Debris>(call.reg(s1))->spins[2] = f[20];
+    call.leave(v0, as<Debris>(call.reg(s0) - 0x920)->pieces[0]);
     f[12] = as<HierCsPool>(call.reg(v0))->pitch;
     f[0] = f[12] & 0x7FFFFFFFu;
     bozo::fcompare(ctx, bozo::ps2f::lt(f[22], f[0]));
@@ -639,9 +656,9 @@ easeRoll:
     f[15] = call.read<uint32_t>(0x4f79b4); // 0.01f
      if (call.callGuest(8, kSmoothEasyInAngle, kAfterSmoothEasyInAngle1)) return;
 afterSmoothEasyInAngle1:
-    call.leave(v0, call.read<uint32_t>(call.reg(s0)));
+    call.leave(v0, as<Debris>(call.reg(s0) - 0x920)->pieces[0]);
     as<HierCsPool>(call.reg(v0))->pitch = f[0];
-    call.leave(v0, call.read<uint32_t>(call.reg(s3)));
+    call.leave(v0, as<Debris>(call.reg(s3) - 0x920)->pieces[0]);
     f[12] = as<HierCsPool>(call.reg(v0))->roll;
     f[0] = f[12] & 0x7FFFFFFFu;
     bozo::fcompare(ctx, bozo::ps2f::lt(f[22], f[0]));
@@ -654,9 +671,9 @@ easePitch:
     f[15] = call.read<uint32_t>(0x4f79c0); // 0.01f
      if (call.callGuest(8, kSmoothEasyInAngle, kAfterSmoothEasyInAngle2)) return;
 afterSmoothEasyInAngle2:
-    call.leave(v0, call.read<uint32_t>(call.reg(s3)));
+    call.leave(v0, as<Debris>(call.reg(s3) - 0x920)->pieces[0]);
     as<HierCsPool>(call.reg(v0))->roll = f[0];
-    call.leave(a0, call.read<uint32_t>(call.reg(s3)));
+    call.leave(a0, as<Debris>(call.reg(s3) - 0x920)->pieces[0]);
     call.leave(a1, call.reg(a0) + 0x60);
     call.leave(a0, call.reg(a0) + 0x20);
     if (call.callGuest(8, kMathfRotMatrixRPH, kAfterMathfRotMatrixRPH2)) return;
@@ -682,16 +699,18 @@ expire:
     call.leave(s0, call.reg(s4) + 0xa20);
     call.leave(s6, 0x3f);
 clearPiece:
-    call.leave(v0, call.read<uint32_t>(call.reg(s1)));
+    // type: s0 Debris 0xa20
+    // type: s1 Debris 0x920
+    call.leave(v0, as<Debris>(call.reg(s1) - 0x920)->pieces[0]);
     as<HierCsPool>(call.reg(v0))->drawMe = 0;
-    call.leave(v0, call.read<uint32_t>(call.reg(s1)));
-    call.leave(a0, call.read<uint32_t>(call.reg(s0)));
+    call.leave(v0, as<Debris>(call.reg(s1) - 0x920)->pieces[0]);
+    call.leave(a0, as<Debris>(call.reg(s0) - 0xa20)->fx[0]);
     as<HierCsPool>(call.reg(v0))->epNode = 0;
     if (call.reg64(a0) == call.reg64(s2))
         goto clearNext;
      if (call.callGuest(8, kParticleKillFx, kAfterParticleKillFx2)) return;
 afterParticleKillFx2:
-    call.write<uint32_t>(call.reg(s0), call.reg(s2));
+    as<Debris>(call.reg(s0) - 0xa20)->fx[0] = call.reg(s2);
 clearNext:
     call.leave(s0, call.reg(s0) + 4);
     call.leave(s6, call.reg(s6) - 0x1);
@@ -918,17 +937,20 @@ useDebris:
     call.leave(a0, 1);
     call.leave(v0, call.reg(s7) + call.reg(v1));
     call.leave(s0, call.reg(v1) + call.reg(a1));
-    call.write<uint32_t>(call.reg(v0) + 0x110, f[15]);
-    call.write<uint32_t>(call.reg(v0), call.reg(a0));
-    call.write<uint32_t>(call.reg(v0) + 4, 0);
+    // type: s0 Debris 0xa20
+    // type: v0 Debris
+    as<Debris>(call.reg(v0))->gravity = f[15];
+    as<Debris>(call.reg(v0))->inUse = call.reg(a0);
+    as<Debris>(call.reg(v0))->frame = 0;
 killFx:
-    call.leave(a0, call.read<uint32_t>(call.reg(s0)));
+    // type: s0 Debris 0xa20
+    call.leave(a0, as<Debris>(call.reg(s0) - 0xa20)->fx[0]);
     call.leave(v0, call.read<uint32_t>(call.sp() + 0xc8));
     if (call.reg64(a0) == call.reg64(s1))
         goto nextFx;
      if (call.callGuest(8, kParticleKillFx, kAfterParticleKillFx)) return;
 afterParticleKillFx:
-    call.write<uint32_t>(call.reg(s0), call.reg(s1));
+    as<Debris>(call.reg(s0) - 0xa20)->fx[0] = call.reg(s1);
     call.leave(v0, call.read<uint32_t>(call.sp() + 0xc8));
 nextFx:
     call.leave(s0, call.reg(s0) + 4);
@@ -951,7 +973,8 @@ afterTimerGetFrameTime:
     call.leave(v1, 2);
     call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(a0), call.reg(v0)));
     call.leave(v0, call.reg(a0) + call.reg(s7));
-    call.write<uint32_t>(call.reg(v0) + 8, call.reg(v1));
+    // type: v0 Debris
+    as<Debris>(call.reg(v0))->groundMode = call.reg(v1);
     goto pieces;
 groundMode:
     call.leave(v1, 0xb20);
@@ -961,18 +984,22 @@ groundMode:
     call.leave(v0, call.reg(v0) >> 7);
     call.leave(v1, call.reg(a0) + call.reg(s7));
     call.leave64(v0, call.reg64(v0) & 0x7ffull);
-    call.write<uint32_t>(call.reg(v1) + 8, call.reg(v0));
+    // type: v1 Debris
+    as<Debris>(call.reg(v1))->groundMode = call.reg(v0);
 pieces:
     call.leave(a1, call.read<uint32_t>(call.sp() + 0xb4));
     call.leave(v0, 0xb20);
     call.leave(v1, call.read<uint32_t>(call.sp() + 0xc4));
-    f[0] = call.read<uint32_t>(call.reg(a1) + 8);
+    // type: a1 FVector
+    f[0] = std::bit_cast<uint32_t>(as<FVector>(call.reg(a1))->z);
     call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(v1), call.reg(v0)));
     call.leave(a1, call.read<uint32_t>(call.sp() + 0xb0));
+    // type: a1 hierhead
     call.leave(a0, call.read<uint16_t>((call.reg(a1) + 8)));
     call.write<uint32_t>(call.sp() + 0xc8, 0);
     call.leave(v0, call.reg(v1) + call.reg(s7));
-    call.write<uint32_t>(call.reg(v0) + 0x10c, f[0]);
+    // type: v0 Debris
+    as<Debris>(call.reg(v0))->floorZ = f[0];
     if (call.reg64(a0) == 0)
         goto noHier;
     call.leave(v0, call.reg(a1) + 0x20);
@@ -1050,10 +1077,11 @@ checkOpcode:
     f[21] = call.read<uint32_t>(0x4f7958); // 0.05f
     call.leave(s0, call.reg(a0) + call.reg(s0));
     f[20] = call.read<uint32_t>(0x4f795c); // 0.3f
-    call.leave(a0, call.read<uint32_t>(call.reg(s0)));
+    // type: s0 Debris 0x920
+    call.leave(a0, as<Debris>(call.reg(s0) - 0x920)->pieces[0]);
     if (call.callGuest(8, kHierSetCsEpNode, kAfterHierSetCsEpNode1)) return;
 afterHierSetCsEpNode1:
-    call.leave(v1, call.read<uint32_t>(call.reg(s0)));
+    call.leave(v1, as<Debris>(call.reg(s0) - 0x920)->pieces[0]);
     call.leave(v0, 1);
     call.leave(s6, call.sp() + 0x30);
     as<HierCsPool>(call.reg(v1))->drawMe = call.reg(v0);
@@ -1071,7 +1099,7 @@ afterTransform1:
     call.move(a0, sp);
     f[0] = call.read<uint32_t>(call.sp() + 0x10);
     f[1] = as<GameData>(call.reg(a1) - 0x1f6e60)->shellDestructibles[1288];
-    call.leave(v0, call.read<uint32_t>(call.reg(s0)));
+    call.leave(v0, as<Debris>(call.reg(s0) - 0x920)->pieces[0]);
     call.move(a1, s5);
     f[1] = bozo::fadd(ctx, f[1], f[0]);
     as<HierCsPool>(call.reg(v0))->positionX = f[1];
@@ -1116,7 +1144,7 @@ afterMathfRandf2:
     call.write<uint32_t>(call.sp() + 0x18, f[1]);
     if (call.callGuest(8, kTransform1da298, kAfterTransform2)) return;
 afterTransform2:
-    call.leave(a0, call.read<uint32_t>(call.reg(s0)));
+    call.leave(a0, as<Debris>(call.reg(s0) - 0x920)->pieces[0]);
     call.leave(a1, call.read<uint32_t>(call.sp() + 0xb8));
     call.leave(a0, call.reg(a0) + 0x60);
     if (call.callGuest(8, kMathfCopyVector, kAfterMathfCopyVector1)) return;
@@ -1140,10 +1168,11 @@ checkOpcode4:
     call.leave(s1, call.reg(v1) + call.reg(s2));
     f[21] = call.read<uint32_t>(0x4f796c); // 0.3f
     call.leave(s1, call.reg(a0) + call.reg(s1));
-    call.leave(a0, call.read<uint32_t>(call.reg(s1)));
+    // type: s1 Debris 0x920
+    call.leave(a0, as<Debris>(call.reg(s1) - 0x920)->pieces[0]);
     if (call.callGuest(8, kHierSetCsEpNode, kAfterHierSetCsEpNode2)) return;
 afterHierSetCsEpNode2:
-    call.leave(v1, call.read<uint32_t>(call.reg(s1)));
+    call.leave(v1, as<Debris>(call.reg(s1) - 0x920)->pieces[0]);
     call.leave(v0, 1);
     call.leave(a1, call.read<uint32_t>(call.sp() + 0xb8));
     call.leave(s6, call.sp() + 0x30);
@@ -1166,17 +1195,19 @@ afterTransform3:
     call.leave(a0, call.read<uint32_t>(call.sp() + 0xb4));
     call.move(a1, s5);
     f[0] = call.read<uint32_t>(call.sp() + 0x10);
-    f[1] = call.read<uint32_t>(call.reg(a0));
-    call.leave(v0, call.read<uint32_t>(call.reg(s1)));
+    // type: a0 FVector
+    f[1] = std::bit_cast<uint32_t>(as<FVector>(call.reg(a0))->x);
+    call.leave(v0, as<Debris>(call.reg(s1) - 0x920)->pieces[0]);
     call.move(a0, sp);
     f[1] = bozo::fadd(ctx, f[1], f[0]);
     as<HierCsPool>(call.reg(v0))->positionX = f[1];
     call.leave(v1, call.read<uint32_t>(call.sp() + 0xb4));
     f[1] = call.read<uint32_t>(call.sp() + 0x14);
-    f[0] = call.read<uint32_t>(call.reg(v1) + 4);
+    // type: v1 FVector
+    f[0] = std::bit_cast<uint32_t>(as<FVector>(call.reg(v1))->y);
     f[0] = bozo::fadd(ctx, f[0], f[1]);
     as<HierCsPool>(call.reg(v0))->positionY = f[0];
-    f[1] = call.read<uint32_t>(call.reg(v1) + 8);
+    f[1] = std::bit_cast<uint32_t>(as<FVector>(call.reg(v1))->z);
     f[0] = call.read<uint32_t>(call.sp() + 0x18);
     f[1] = bozo::fadd(ctx, f[1], f[0]);
     as<HierCsPool>(call.reg(v0))->positionZ = f[1];
@@ -1218,7 +1249,7 @@ afterMathfRandf4:
     call.write<uint32_t>(call.sp() + 0x18, f[1]);
     if (call.callGuest(8, kTransform1da298, kAfterTransform4)) return;
 afterTransform4:
-    call.leave(a1, call.read<uint32_t>(call.reg(s1)));
+    call.leave(a1, as<Debris>(call.reg(s1) - 0x920)->pieces[0]);
     call.move(a0, s3);
     call.leave(a1, call.reg(a1) + 0x60);
     if (call.callGuest(8, kMathfRPHFromMatrix, kAfterMathfRPHFromMatrix)) return;
@@ -1237,14 +1268,16 @@ randomPiece:
     f[22] = call.read<uint32_t>(0x4f797c); // 0.3f
     call.leave(s0, call.reg(v0) + call.reg(s1));
     call.leave(s0, call.reg(a0) + call.reg(s0));
-    call.leave(a0, call.read<uint32_t>(call.reg(s0)));
+    // type: s0 Debris 0x920
+    call.leave(a0, as<Debris>(call.reg(s0) - 0x920)->pieces[0]);
     if (call.callGuest(8, kHierSetCsEpNode, kAfterHierSetCsEpNode3)) return;
 afterHierSetCsEpNode3:
-    call.leave(v1, call.read<uint32_t>(call.reg(s0)));
+    call.leave(v1, as<Debris>(call.reg(s0) - 0x920)->pieces[0]);
+    // type: v1 HierCsPool
     call.leave(v0, 1);
     call.leave(at, 0x43b40000); // 360.0f
     f[13] = call.reg(at);
-    call.write<uint8_t>(call.reg(v1) + 0xc, call.reg(v0));
+    as<HierCsPool>(call.reg(v1))->drawMe = call.reg(v0);
     call.write<uint32_t>(call.sp(), 0);
     call.write<uint32_t>(call.sp() + 4, 0);
     f[20] = call.read<uint32_t>(call.sp());
@@ -1265,20 +1298,23 @@ afterMathfRandf5:
 afterMathfRotMatrixRPH5:
     call.leave(v1, call.read<uint32_t>(call.sp() + 0xb4));
     f[12] = f[21];
-    call.leave(v0, call.read<uint32_t>(call.reg(s0)));
+    call.leave(v0, as<Debris>(call.reg(s0) - 0x920)->pieces[0]);
     f[13] = f[22];
-    f[1] = call.read<uint32_t>(call.reg(v1));
-    call.write<uint32_t>(call.reg(v0) + 0x10, f[1]);
-    f[0] = call.read<uint32_t>(call.reg(v1) + 4);
-    call.write<uint32_t>(call.reg(v0) + 0x14, f[0]);
-    f[1] = call.read<uint32_t>(call.reg(v1) + 8);
-    call.write<uint32_t>(call.reg(v0) + 0x18, f[1]);
+    // type: v0 HierCsPool
+    // type: v1 FVector
+    f[1] = std::bit_cast<uint32_t>(as<FVector>(call.reg(v1))->x);
+    as<HierCsPool>(call.reg(v0))->positionX = f[1];
+    f[0] = std::bit_cast<uint32_t>(as<FVector>(call.reg(v1))->y);
+    as<HierCsPool>(call.reg(v0))->positionY = f[0];
+    f[1] = std::bit_cast<uint32_t>(as<FVector>(call.reg(v1))->z);
+    as<HierCsPool>(call.reg(v0))->positionZ = f[1];
     call.write<uint32_t>(call.sp() + 0x10, f[20]);
     if (call.callGuest(8, kMathfRandf, kAfterMathfRandf6)) return;
 afterMathfRandf6:
     f[1] = call.read<uint32_t>(0x4f7984); // 0.1f
     call.leave(s1, call.reg(s7) + call.reg(s1));
-    call.leave(v1, call.read<uint32_t>(call.reg(s1) + 8));
+    // type: s1 Debris
+    call.leave(v1, as<Debris>(call.reg(s1))->groundMode);
     call.leave(v0, 2);
     f[1] = bozo::fadd(ctx, f[24], f[1]);
     f[1] = bozo::fadd(ctx, f[1], f[25]);
@@ -1337,7 +1373,8 @@ afterTransform5:
     call.leave(a1, call.read<uint32_t>(call.sp() + 0xb8));
     call.leave(s0, call.reg(v0) + call.reg(s0));
     call.leave(s0, call.reg(s2) + call.reg(s0));
-    call.leave(a0, call.read<uint32_t>(call.reg(s0)));
+    // type: s0 Debris 0x920
+    call.leave(a0, as<Debris>(call.reg(s0) - 0x920)->pieces[0]);
     call.leave(a0, call.reg(a0) + 0x60);
     if (call.callGuest(8, kMathfCopyVector, kAfterMathfCopyVector2)) return;
 afterMathfCopyVector2:
@@ -1358,14 +1395,16 @@ createFx:
     call.leave(t1, 0);
     call.leave(s0, call.reg(a1) + call.reg(s1));
     call.leave(v0, call.reg(v1) + call.reg(s0));
-    call.leave(a0, call.read<uint32_t>(call.reg(v0)));
+    // type: v0 Debris 0x920
+    call.leave(a0, as<Debris>(call.reg(v0) - 0x920)->pieces[0]);
     call.leave(a1, call.reg(a0) + 0x20);
     call.leave(a0, call.reg(a0) + 0x10);
     if (call.callGuest(8, kParticleCreateFx, kAfterParticleCreateFx)) return;
 afterParticleCreateFx:
     call.leave(a0, call.read<uint32_t>(call.sp() + 0xd8));
     call.leave(s0, call.reg(a0) + call.reg(s0));
-    call.write<uint32_t>(call.reg(s0), call.reg(v0));
+    // type: s0 Debris 0xa20
+    as<Debris>(call.reg(s0) - 0xa20)->fx[0] = call.reg(v0);
     call.move(a0, v0);
     if (call.callGuest(8, kParticleGetParticle, kAfterParticleGetParticle)) return;
 afterParticleGetParticle:
@@ -1386,9 +1425,10 @@ rise:
     call.leave(at, 0x3f000000); // 0.5f
     f[1] = call.reg(at);
     call.leave(v0, call.reg(s7) + call.reg(v0));
-    f[0] = call.read<uint32_t>(call.reg(v0) + 0x128);
+    // type: v0 Debris
+    f[0] = as<Debris>(call.reg(v0))->velocities[2];
     f[0] = bozo::fadd(ctx, f[0], f[1]);
-    call.write<uint32_t>(call.reg(v0) + 0x128, f[0]);
+    as<Debris>(call.reg(v0))->velocities[2] = f[0];
     goto checkPush;
 noFxId:
     call.leave(a0, call.read<uint32_t>(call.sp() + 0xd0));
@@ -1399,7 +1439,8 @@ noFxId:
     call.leave(a0, call.read<uint32_t>(call.sp() + 0xc4));
     call.leave64(v0, bozo::madd(ctx->hi, ctx->lo, call.reg(a0), call.reg(v0)));
     call.leave(v0, call.reg(a1) + call.reg(v0));
-    call.write<uint32_t>(call.reg(v0), call.reg(v1));
+    // type: v0 Debris 0xa20
+    as<Debris>(call.reg(v0) - 0xa20)->fx[0] = call.reg(v1);
 checkPush:
     call.leave(v0, call.read<uint32_t>(call.sp() + 0xbc));
     call.move(a0, s6);
@@ -1420,12 +1461,13 @@ afterTransform6:
     f[2] = call.read<uint32_t>(call.sp() + 0x24);
     call.leave(v0, call.reg(v1) + call.reg(fp));
     call.leave(v0, call.reg(s7) + call.reg(v0));
-    f[0] = call.read<uint32_t>(call.reg(v0) + 0x120);
-    f[1] = call.read<uint32_t>(call.reg(v0) + 0x124);
+    // type: v0 Debris
+    f[0] = as<Debris>(call.reg(v0))->velocities[0];
+    f[1] = as<Debris>(call.reg(v0))->velocities[1];
     f[0] = bozo::fadd(ctx, f[0], f[3]);
     f[1] = bozo::fadd(ctx, f[1], f[2]);
-    call.write<uint32_t>(call.reg(v0) + 0x120, f[0]);
-    call.write<uint32_t>(call.reg(v0) + 0x124, f[1]);
+    as<Debris>(call.reg(v0))->velocities[0] = f[0];
+    as<Debris>(call.reg(v0))->velocities[1] = f[1];
 checkSpin:
     f[0] = 0;
     bozo::fcompare(ctx, bozo::ps2f::eq(f[23], f[0]));
@@ -1450,7 +1492,8 @@ afterMathfRandf10:
     call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(v1), call.reg(v0)));
     call.leave(v0, call.reg(v1) + call.reg(fp));
     call.leave(v0, call.reg(s7) + call.reg(v0));
-    call.write<uint32_t>(call.reg(v0) + 0x520, f[0]);
+    // type: v0 Debris
+    as<Debris>(call.reg(v0))->spins[0] = f[0];
     goto spinY;
 spinBackX:
     call.leave(at, 0x40400000); // 3.0f
@@ -1465,7 +1508,8 @@ afterMathfRandf11:
     f[1] = bozo::fsub(ctx, f[1], f[0]);
     call.leave(v0, call.reg(v1) + call.reg(fp));
     call.leave(v0, call.reg(s7) + call.reg(v0));
-    call.write<uint32_t>(call.reg(v0) + 0x520, f[1]);
+    // type: v0 Debris
+    as<Debris>(call.reg(v0))->spins[0] = f[1];
 spinY:
     call.leave(a0, 0);
     call.leave(a1, 1);
@@ -1485,7 +1529,8 @@ afterMathfRandf12:
     call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(v1), call.reg(v0)));
     call.leave(v0, call.reg(v1) + call.reg(fp));
     call.leave(v0, call.reg(s7) + call.reg(v0));
-    call.write<uint32_t>(call.reg(v0) + 0x524, f[0]);
+    // type: v0 Debris
+    as<Debris>(call.reg(v0))->spins[1] = f[0];
     goto resetPiece;
 spinBackY:
     call.leave(at, 0x40400000); // 3.0f
@@ -1500,28 +1545,33 @@ afterMathfRandf13:
     f[1] = bozo::fsub(ctx, f[1], f[0]);
     call.leave(v0, call.reg(v1) + call.reg(fp));
     call.leave(v0, call.reg(s7) + call.reg(v0));
-    call.write<uint32_t>(call.reg(v0) + 0x524, f[1]);
+    // type: v0 Debris
+    as<Debris>(call.reg(v0))->spins[1] = f[1];
     goto resetPiece;
 noSpin:
     call.leave(v0, 0xb20);
     call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(v1), call.reg(v0)));
     call.leave(v0, call.reg(v1) + call.reg(fp));
     call.leave(v0, call.reg(s7) + call.reg(v0));
-    call.write<uint32_t>(call.reg(v0) + 0x524, f[0]);
-    call.write<uint32_t>(call.reg(v0) + 0x520, f[0]);
+    // type: v0 Debris
+    as<Debris>(call.reg(v0))->spins[1] = f[0];
+    as<Debris>(call.reg(v0))->spins[0] = f[0];
 resetPiece:
     call.leave(v1, call.read<uint32_t>(call.sp() + 0xc4));
     call.leave(v0, 0xb20);
     call.leave(a1, call.read<uint32_t>(call.sp() + 0xb0));
     call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(v1), call.reg(v0)));
+    // type: a1 hierhead
     call.leave(a0, call.read<uint16_t>((call.reg(a1) + 8)));
     call.leave(a1, call.read<uint32_t>(call.sp() + 0xd0));
     call.leave(v1, call.reg(a1) + call.reg(v0));
     call.leave(v0, call.reg(fp) + call.reg(v0));
     call.leave(v1, call.reg(s7) + call.reg(v1));
     call.leave(v0, call.reg(s7) + call.reg(v0));
-    call.write<uint32_t>(call.reg(v1) + 0xc, 0);
-    call.write<uint32_t>(call.reg(v0) + 0x528, 0);
+    // type: v0 Debris
+    // type: v1 Debris
+    as<Debris>(call.reg(v1))->bounces[0] = 0;
+    as<Debris>(call.reg(v0))->spins[2] = 0;
     call.leave(v0, call.read<uint32_t>(call.sp() + 0xc8));
 nodeDone:
     call.leave(v0, call.reg(v0) + 1);

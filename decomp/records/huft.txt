@@ -3,3 +3,5 @@ instances 0 8 0
 0 uint8_t e extra bits / operation (inflate.c)
 4 uint32_t v v.n / v.t: base value or next table (link of malloc'd blocks)
 1 uint8_t b number of bits in this code or subcode (inflate.c huft.b; inflate_codes / inflate_fixed read it)
+view 4 uint16_t valueN v.n read as a halfword: the literal / length / distance base (zipInflateCodes, zipInflateBlockDynamic)
+view 4 uint8_t literal v.n's low byte, the literal written to the window (zipInflateCodes, e == 16)

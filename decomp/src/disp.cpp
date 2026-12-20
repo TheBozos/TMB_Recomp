@@ -14,6 +14,7 @@ using tmb::decomp::records::GifTag;
 using tmb::decomp::sdata;
 #include "tmb/decomp/ps2float.h"
 #include "tmb/decomp/routine.h"
+#include "records/VoTag.h"
 #include "records/VoBuf.h"
 #include "tmb/decomp/lifted.h"
 #include "bozo/recomp.h"
@@ -21,6 +22,7 @@ using tmb::decomp::sdata;
 namespace sym = tmb::decomp::symbols;
 namespace ps2 = tmb::decomp::ps2;
 using tmb::decomp::Call;
+using tmb::decomp::records::VoTag;
 using tmb::decomp::records::VoBuf;
 
 namespace
@@ -702,7 +704,8 @@ haveTag:
             goto flush;
     }
     call.leave(v1, 1);
-    call.write<uint32_t>(call.reg(s0), call.reg(v0));
+    // type: s0 VoTag
+    as<VoTag>(call.reg(s0))->status = call.reg(v0);
     sdata->tempflag_61 = call.reg(v1);
 flush:
     call.leave(a0, 0);
@@ -843,7 +846,8 @@ divide:
     sdata->lastWriteValue = call.reg(a0);
     if (call.reg64(a1) != 0)
         goto oddField;
-    call.leave(v1, call.read<uint32_t>(call.reg(s0)));
+    // type: s0 VoTag
+    call.leave(v1, as<VoTag>(call.reg(s0))->status);
     call.leave(v0, 2);
     call.leave(a0, 0x10000);
     if (call.reg64(v1) != call.reg64(v0))
@@ -858,7 +862,8 @@ secondSent:
     if (call.callGuest(8, kSceGsSyncPath, kSecondDone)) return;
 secondDone:
     call.leave(v1, 1);
-    call.write<uint32_t>(call.reg(s0), call.reg(v1));
+    // type: s0 VoTag
+    as<VoTag>(call.reg(s0))->status = call.reg(v1);
     goto playing;
 oddField:
     call.leave(v0, sdata->isUp);
@@ -868,7 +873,8 @@ oddField:
         if (c)
             goto playing;
     }
-    call.leave(s1, call.read<uint32_t>(call.reg(s0)));
+    // type: s0 VoTag
+    call.leave(s1, as<VoTag>(call.reg(s0))->status);
     call.leave(a0, call.reg(s0) + kFirstImage);
     if (call.reg64(s1) != call.reg64(v0))
         goto playing;
@@ -879,7 +885,8 @@ firstSent:
     call.leave(a1, 0);
     if (call.callGuest(8, kSceGsSyncPath, kFirstDone)) return;
 firstDone:
-    call.write<uint32_t>(call.reg(s0), 0);
+    // type: s0 VoTag
+    as<VoTag>(call.reg(s0))->status = 0;
     sdata->isFrameEnd = call.reg(s1);
 playing:
     call.leave(v0, 1);

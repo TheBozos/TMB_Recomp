@@ -3,12 +3,14 @@
 #include "symbols.h"
 #include "tmb/decomp/ps2float.h"
 #include "tmb/decomp/routine.h"
+#include "records/Vehicle.h"
 #include "records/Waypoint.h"
 #include "records/Highway.h"
 
 namespace sym = tmb::decomp::symbols;
 namespace ps2 = tmb::decomp::ps2;
 using tmb::decomp::Call;
+using tmb::decomp::records::Vehicle;
 using tmb::decomp::as;
 using tmb::decomp::records::Waypoint;
 using tmb::decomp::records::Highway;
@@ -103,11 +105,11 @@ TMB_ROUTINE(0x139740, "removeOccupant__Q27Highway8WaypointP7Vehicle", calls, non
     {
         call.leave(v1, call.read<uint32_t>(call.reg(a0)));
         // type: v1 Vehicle
-        call.leave(v0, call.read<uint32_t>(call.reg(v1) + 0x2014));
+        call.leave(v0, as<Vehicle>(call.reg(v1))->nextAtPoint);
         if (call.reg64(v1) == call.reg64(a1))
         {
             call.write<uint32_t>(call.reg(a0), call.reg(v0));
-            call.write<uint32_t>(call.reg(v1) + 0x2014, 0);
+            as<Vehicle>(call.reg(v1))->nextAtPoint = 0;
             return;
         }
         call.leave(a0, call.reg(v1) + 0x2014);
@@ -140,7 +142,7 @@ TMB_ROUTINE(0x139778, "getNumOccupants__Q27Highway8Waypoint", calls, none)
     for (;;)
     {
         // type: v1 Vehicle
-        call.leave(v1, call.read<uint32_t>(call.reg(v1) + 0x2014));
+        call.leave(v1, as<Vehicle>(call.reg(v1))->nextAtPoint);
         call.leave(v0, call.reg(v0) + 1);
         if (call.reg(v1) == 0)
             return;
@@ -278,7 +280,7 @@ TMB_ROUTINE(0x139890, "setRoadblock__7Highwayi", calls, none)
         const uint32_t self = call.reg(s0);
         call.leave(v0, self + (call.read<uint32_t>(self + 0x2448) << 2));
         // type: v0 Highway
-        call.write<uint32_t>(call.reg(v0) + 0x244c, call.reg(s1));
+        as<Highway>(call.reg(v0))->roadblocks[0] = call.reg(s1);
         call.leave(v1, call.read<uint32_t>(self + 0x2448) + 1);
         call.write<uint32_t>(self + 0x2448, call.reg(v1));
     }

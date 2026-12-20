@@ -5,11 +5,13 @@
 #include <bit>
 using tmb::decomp::sdata;
 #include "tmb/decomp/routine.h"
+#include "records/Fx.h"
 #include "records/GameData.h"
 #include "bozo/recomp.h"
 
 namespace sym = tmb::decomp::symbols;
 using tmb::decomp::Call;
+using tmb::decomp::records::Fx;
 using tmb::decomp::as;
 using tmb::decomp::records::GameData;
 
@@ -264,9 +266,11 @@ waves:
     f[0] = bozo::fmul(ctx, f[7], f[0]);
     f[0] = bozo::fadd(ctx, f[0], f[1]);
 setSize:
-    call.write<uint32_t>(call.reg(a3) + 0x2d88, f[0]);
+    // type: a3 Fx
+    // type: v1 Fx
+    as<Fx>(call.reg(a3))->emitRate = f[0];
     call.leave(v0, sdata->skyRocking);
-    call.write<uint32_t>(call.reg(v1) + 0x2d88, f[0]);
+    as<Fx>(call.reg(v1))->emitRate = f[0];
     if (call.reg64(v0) == 0)
         goto sound;
     call.leave64(v1, call.reg64(a2) & 0x1ffull);
@@ -334,8 +338,9 @@ afterSinf2:
 afterMathfRotMatrixRPH:
     call.leave(a3, sdata->portPartic);
 sound:
+    // type: a3 Fx
     call.leave(a0, 0x250000);
-    f[12] = call.read<uint32_t>(call.reg(a3) + 0x2d88);
+    f[12] = as<Fx>(call.reg(a3))->emitRate;
     call.leave(a0, call.reg(a0) - 0x3250);
     if (call.callGuest(8, kUpdateShipLevelSound, kAfterUpdateShipLevelSound)) return;
 afterUpdateShipLevelSound:

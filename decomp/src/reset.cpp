@@ -9,6 +9,8 @@ using tmb::decomp::records::Vehicle;
 #include "smalldata.h"
 using tmb::decomp::sdata;
 #include "tmb/decomp/routine.h"
+#include "records/TheGame.h"
+#include "records/HighwayDirector.h"
 #include "records/GameBss.h"
 #include "bozo/recomp.h"
 #include "tmb/decomp/lifted.h"
@@ -17,6 +19,8 @@ using tmb::decomp::sdata;
 
 namespace sym = tmb::decomp::symbols;
 using tmb::decomp::Call;
+using tmb::decomp::records::TheGame;
+using tmb::decomp::records::HighwayDirector;
 using tmb::decomp::records::GameBss;
 
 // reset::reset(CREATOR_KEY creator): resetcom::resetcom(this, creator), then the vtable pointer (+0x4094) = _vt$5reset.
@@ -117,17 +121,17 @@ nextPlayer:
     call.leave(v0, call.reg(v0) + call.reg(s6));
     call.leave(v0, call.reg(v0) + call.reg(v1));
     // type: v0 TheGame 0x1b0000
-    call.leave(v0, call.read<uint32_t>(call.reg(v0) + 0x28b0));
+    call.leave(v0, as<TheGame>(call.reg(v0) - 0x1b0000)->player0Vehicle);
     // type: v0 Vehicle
     call.leave(a1, call.reg(v0) + 0xd0);
     if (call.reg64(v0) == 0)
         goto noVehicle;
-    f[0] = call.read<uint32_t>(call.reg(v0) + 0x1d0);
+    f[0] = as<Vehicle>(call.reg(v0))->positionWord;
     call.move(a0, s1);
     call.write<uint32_t>(call.reg(s0) + 0x10, f[0]);
-    f[1] = call.read<uint32_t>(call.reg(v0) + 0x1d4);
+    f[1] = as<Vehicle>(call.reg(v0))->positionWord4;
     call.write<uint32_t>(call.reg(s0) + 0x14, f[1]);
-    f[0] = call.read<uint32_t>(call.reg(v0) + 0x1d8);
+    f[0] = as<Vehicle>(call.reg(v0))->positionWord8;
     call.write<uint32_t>(call.reg(s0) + 0x18, f[0]);
     if (call.callGuest(8, kMathfCopyMatrixNotAligned, kAfterMathfCopyMatrixNotAligned)) return;
 afterMathfCopyMatrixNotAligned:
@@ -169,7 +173,7 @@ afterSave:
     call.leave(t3, call.reg(s4) + call.reg(s2));
     call.leave(v0, call.reg(a2) + call.reg(v0));
     // type: v0 TheGame 0x1b0000
-    f[0] = call.read<uint32_t>(call.reg(v0) + 0x3d7c);
+    f[0] = as<TheGame>(call.reg(v0) - 0x1b0000)->gravity;
     call.leave(s2, call.reg(s2) + 0x18);
     call.leave(a3, call.reg(s4) + call.reg(s2));
     call.leave(a0, call.reg(a2) + call.reg(a0));
@@ -178,7 +182,7 @@ afterSave:
     call.leave(s2, call.reg(s2) + 0xc);
     call.leave(t0, call.reg(s4) + call.reg(s2));
     call.leave(t1, 0x7d1);
-    f[0] = call.read<uint32_t>(call.reg(v0) + 0x3d78);
+    f[0] = as<TheGame>(call.reg(v0) - 0x1b0000)->defaultGroundHeight;
     call.leave(s2, call.reg(s2) + 0xc);
     call.leave(v0, 0x18);
     call.leave(a1, call.reg(s4) + call.reg(s2));
@@ -186,7 +190,7 @@ afterSave:
     call.leave(v1, 0x150000);
     call.write<uint32_t>(call.reg(t3) + 4, call.reg(v0));
     call.leave64(v1, call.reg64(v1) | 0x5060ull);
-    f[0] = call.read<uint32_t>(call.reg(a0) + 0x1ec);
+    f[0] = as<HighwayDirector>(call.reg(a0))->density;
     call.leave(v0, 0x7d2);
     call.write<uint32_t>(call.reg(t3), call.reg(t1));
     call.leave(a2, call.reg(a2) + call.reg(v1));
@@ -197,7 +201,7 @@ afterSave:
     call.leave(v1, 0x7d3);
     call.write<uint32_t>(call.reg(a3) + 4, call.reg(t2));
     call.leave(v0, call.reg(s2) + 0x10);
-    f[0] = call.read<uint32_t>(call.reg(a2) + 0x1ec);
+    f[0] = as<HighwayDirector>(call.reg(a2))->density;
     call.leave(t1, 0x7d4);
     call.write<uint32_t>(call.reg(t0), call.reg(v1));
     call.leave(a0, 0x10);
@@ -329,7 +333,7 @@ nextPlayer:
     call.leave(v0, call.reg(v0) + call.reg(s3));
     call.leave(v0, call.reg(v0) + call.reg(v1));
     // type: v0 TheGame 0x1b0000
-    call.leave(v0, call.read<uint32_t>(call.reg(v0) + 0x28b0));
+    call.leave(v0, as<TheGame>(call.reg(v0) - 0x1b0000)->player0Vehicle);
     // type: v0 Vehicle
     call.leave(a0, call.reg(v0) + 0xd0);
     if (call.reg64(v0) == 0)
@@ -600,18 +604,18 @@ v10Player:
     call.leave(v0, call.reg(v0) + call.reg(s5));
     call.leave(v0, call.reg(v0) + call.reg(v1));
     // type: v0 TheGame 0x1b0000
-    call.leave(v0, call.read<uint32_t>(call.reg(v0) + 0x28b0));
+    call.leave(v0, as<TheGame>(call.reg(v0) - 0x1b0000)->player0Vehicle);
     // type: v0 Vehicle
     call.leave(a0, call.reg(v0) + 0xd0);
     if (call.reg64(v0) == 0)
         goto afterMathfCopyMatrixNotAligned1;
     f[0] = call.read<uint32_t>(call.reg(s1) + 0x10);
     call.move(a1, s2);
-    call.write<uint32_t>(call.reg(v0) + 0x1d0, f[0]);
+    as<Vehicle>(call.reg(v0))->positionWord = f[0];
     f[1] = call.read<uint32_t>(call.reg(s1) + 0x14);
-    call.write<uint32_t>(call.reg(v0) + 0x1d4, f[1]);
+    as<Vehicle>(call.reg(v0))->positionWord4 = f[1];
     f[0] = call.read<uint32_t>(call.reg(s1) + 0x18);
-    call.write<uint32_t>(call.reg(v0) + 0x1d8, f[0]);
+    as<Vehicle>(call.reg(v0))->positionWord8 = f[0];
     if (call.callGuest(8, kMathfCopyMatrixNotAligned, kAfterMathfCopyMatrixNotAligned1)) return;
 afterMathfCopyMatrixNotAligned1:
     call.leave(s3, call.reg(s3) + 1);
@@ -729,18 +733,18 @@ v11Player:
     call.leave(v0, call.reg(v0) + call.reg(s5));
     call.leave(v0, call.reg(v0) + call.reg(v1));
     // type: v0 TheGame 0x1b0000
-    call.leave(v0, call.read<uint32_t>(call.reg(v0) + 0x28b0));
+    call.leave(v0, as<TheGame>(call.reg(v0) - 0x1b0000)->player0Vehicle);
     // type: v0 Vehicle
     call.leave(a0, call.reg(v0) + 0xd0);
     if (call.reg64(v0) == 0)
         goto afterMathfCopyMatrixNotAligned2;
     f[0] = call.read<uint32_t>(call.reg(s1) + 0x10);
     call.move(a1, s2);
-    call.write<uint32_t>(call.reg(v0) + 0x1d0, f[0]);
+    as<Vehicle>(call.reg(v0))->positionWord = f[0];
     f[1] = call.read<uint32_t>(call.reg(s1) + 0x14);
-    call.write<uint32_t>(call.reg(v0) + 0x1d4, f[1]);
+    as<Vehicle>(call.reg(v0))->positionWord4 = f[1];
     f[0] = call.read<uint32_t>(call.reg(s1) + 0x18);
-    call.write<uint32_t>(call.reg(v0) + 0x1d8, f[0]);
+    as<Vehicle>(call.reg(v0))->positionWord8 = f[0];
     if (call.callGuest(8, kMathfCopyMatrixNotAligned, kAfterMathfCopyMatrixNotAligned2)) return;
 afterMathfCopyMatrixNotAligned2:
     call.leave(s3, call.reg(s3) + 1);
@@ -865,18 +869,18 @@ v12Player:
     call.leave(v0, call.reg(v0) + call.reg(s6));
     call.leave(v0, call.reg(v0) + call.reg(v1));
     // type: v0 TheGame 0x1b0000
-    call.leave(v0, call.read<uint32_t>(call.reg(v0) + 0x28b0));
+    call.leave(v0, as<TheGame>(call.reg(v0) - 0x1b0000)->player0Vehicle);
     // type: v0 Vehicle
     call.leave(a0, call.reg(v0) + 0xd0);
     if (call.reg64(v0) == 0)
         goto afterMathfCopyMatrixNotAligned3;
     f[0] = call.read<uint32_t>(call.reg(s1) + 0x10);
     call.move(a1, s2);
-    call.write<uint32_t>(call.reg(v0) + 0x1d0, f[0]);
+    as<Vehicle>(call.reg(v0))->positionWord = f[0];
     f[1] = call.read<uint32_t>(call.reg(s1) + 0x14);
-    call.write<uint32_t>(call.reg(v0) + 0x1d4, f[1]);
+    as<Vehicle>(call.reg(v0))->positionWord4 = f[1];
     f[0] = call.read<uint32_t>(call.reg(s1) + 0x18);
-    call.write<uint32_t>(call.reg(v0) + 0x1d8, f[0]);
+    as<Vehicle>(call.reg(v0))->positionWord8 = f[0];
     if (call.callGuest(8, kMathfCopyMatrixNotAligned, kAfterMathfCopyMatrixNotAligned3)) return;
 afterMathfCopyMatrixNotAligned3:
     call.leave(s3, call.reg(s3) + 1);
@@ -1001,18 +1005,18 @@ v13Player:
     call.leave(v0, call.reg(v0) + call.reg(s6));
     call.leave(v0, call.reg(v0) + call.reg(v1));
     // type: v0 TheGame 0x1b0000
-    call.leave(v0, call.read<uint32_t>(call.reg(v0) + 0x28b0));
+    call.leave(v0, as<TheGame>(call.reg(v0) - 0x1b0000)->player0Vehicle);
     // type: v0 Vehicle
     call.leave(a0, call.reg(v0) + 0xd0);
     if (call.reg64(v0) == 0)
         goto afterMathfCopyMatrixNotAligned4;
     f[0] = call.read<uint32_t>(call.reg(s1) + 0x10);
     call.move(a1, s2);
-    call.write<uint32_t>(call.reg(v0) + 0x1d0, f[0]);
+    as<Vehicle>(call.reg(v0))->positionWord = f[0];
     f[1] = call.read<uint32_t>(call.reg(s1) + 0x14);
-    call.write<uint32_t>(call.reg(v0) + 0x1d4, f[1]);
+    as<Vehicle>(call.reg(v0))->positionWord4 = f[1];
     f[0] = call.read<uint32_t>(call.reg(s1) + 0x18);
-    call.write<uint32_t>(call.reg(v0) + 0x1d8, f[0]);
+    as<Vehicle>(call.reg(v0))->positionWord8 = f[0];
     if (call.callGuest(8, kMathfCopyMatrixNotAligned, kAfterMathfCopyMatrixNotAligned4)) return;
 afterMathfCopyMatrixNotAligned4:
     call.leave(s3, call.reg(s3) + 1);
@@ -1137,18 +1141,18 @@ v14Player:
     call.leave(v0, call.reg(v0) + call.reg(s6));
     call.leave(v0, call.reg(v0) + call.reg(v1));
     // type: v0 TheGame 0x1b0000
-    call.leave(v0, call.read<uint32_t>(call.reg(v0) + 0x28b0));
+    call.leave(v0, as<TheGame>(call.reg(v0) - 0x1b0000)->player0Vehicle);
     // type: v0 Vehicle
     call.leave(a0, call.reg(v0) + 0xd0);
     if (call.reg64(v0) == 0)
         goto afterMathfCopyMatrixNotAligned5;
     f[0] = call.read<uint32_t>(call.reg(s1) + 0x10);
     call.move(a1, s2);
-    call.write<uint32_t>(call.reg(v0) + 0x1d0, f[0]);
+    as<Vehicle>(call.reg(v0))->positionWord = f[0];
     f[1] = call.read<uint32_t>(call.reg(s1) + 0x14);
-    call.write<uint32_t>(call.reg(v0) + 0x1d4, f[1]);
+    as<Vehicle>(call.reg(v0))->positionWord4 = f[1];
     f[0] = call.read<uint32_t>(call.reg(s1) + 0x18);
-    call.write<uint32_t>(call.reg(v0) + 0x1d8, f[0]);
+    as<Vehicle>(call.reg(v0))->positionWord8 = f[0];
     if (call.callGuest(8, kMathfCopyMatrixNotAligned, kAfterMathfCopyMatrixNotAligned5)) return;
 afterMathfCopyMatrixNotAligned5:
     call.leave(s3, call.reg(s3) + 1);

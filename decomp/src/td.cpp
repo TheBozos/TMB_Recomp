@@ -17,6 +17,11 @@ using tmb::decomp::records::hierhead;
 #include <bit>
 using tmb::decomp::sdata;
 #include "tmb/decomp/routine.h"
+#include "records/hiertranslate.h"
+#include "records/hierswitch.h"
+#include "records/animCharInstance.h"
+#include "records/Matrix4.h"
+#include "records/HierPointer.h"
 #include "records/GameBss.h"
 #include "records/hierlod.h"
 #include "records/animtransform.h"
@@ -24,6 +29,11 @@ using tmb::decomp::sdata;
 
 namespace sym = tmb::decomp::symbols;
 using tmb::decomp::Call;
+using tmb::decomp::records::hiertranslate;
+using tmb::decomp::records::hierswitch;
+using tmb::decomp::records::animCharInstance;
+using tmb::decomp::records::Matrix4;
+using tmb::decomp::records::HierPointer;
 using tmb::decomp::records::GameBss;
 using tmb::decomp::records::hierlod;
 using tmb::decomp::records::animtransform;
@@ -418,7 +428,8 @@ afterAnimationCheckDirty:
     call.leave(v0, 0xffffffff);
     if (call.reg64(a0) != call.reg64(v0))
     {
-        call.leave(v1, call.read<uint32_t>(call.reg(s0)));
+        // type: s0 animCharInstance 4
+        call.leave(v1, as<animCharInstance>(call.reg(s0))->flags);
         goto readWeight;
     }
     call.leave(at, 0x3f800000); // 1.0f
@@ -441,7 +452,8 @@ checkWeight:
     call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x20));
     call.leave(v1, call.reg(v1) << 6);
     call.leave(a1, as<animtransform>(call.reg(s1))->animated);
-    call.leave(v0, call.read<uint32_t>(call.reg(a0) + 0xc));
+    // type: a0 animCharInstance
+    call.leave(v0, as<animCharInstance>(call.reg(a0))->matrices);
     call.leave(s2, call.reg(v0) + call.reg(v1));
     if (call.reg64(a1) == 0)
         goto afterMathfAddVector;
@@ -452,7 +464,8 @@ checkWeight:
         if (c)
             goto angleY;
     }
-    call.leave(v0, call.read<uint32_t>(call.reg(s0)));
+    // type: s0 animCharInstance 4
+    call.leave(v0, as<animCharInstance>(call.reg(s0))->flags);
     call.leave(v1, call.reg(v1) + call.reg(v0));
     f[0] = call.read<uint32_t>(call.reg(v1));
     as<animtransform>(call.reg(s1))->angle0 = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
@@ -463,7 +476,8 @@ angleY:
     call.write<uint32_t>(call.sp() + 0x10, f[0]);
     if (static_cast<int64_t>(call.reg64(v1)) < 0)
         goto angleZ;
-    call.leave(v0, call.read<uint32_t>(call.reg(s0)));
+    // type: s0 animCharInstance 4
+    call.leave(v0, as<animCharInstance>(call.reg(s0))->flags);
     call.leave(v1, call.reg(v1) << 2);
     call.leave(v1, call.reg(v1) + call.reg(v0));
     f[0] = call.read<uint32_t>(call.reg(v1));
@@ -475,7 +489,8 @@ angleZ:
     call.write<uint32_t>(call.sp() + 0x14, f[0]);
     if (static_cast<int64_t>(call.reg64(v1)) < 0)
         goto offsetX;
-    call.leave(v0, call.read<uint32_t>(call.reg(s0)));
+    // type: s0 animCharInstance 4
+    call.leave(v0, as<animCharInstance>(call.reg(s0))->flags);
     call.leave(v1, call.reg(v1) << 2);
     call.leave(v1, call.reg(v1) + call.reg(v0));
     f[0] = call.read<uint32_t>(call.reg(v1));
@@ -487,7 +502,8 @@ offsetX:
     call.write<uint32_t>(call.sp() + 0x18, f[0]);
     if (static_cast<int64_t>(call.reg64(v1)) < 0)
         goto offsetY;
-    call.leave(v0, call.read<uint32_t>(call.reg(s0)));
+    // type: s0 animCharInstance 4
+    call.leave(v0, as<animCharInstance>(call.reg(s0))->flags);
     call.leave(v1, call.reg(v1) << 2);
     call.leave(v1, call.reg(v1) + call.reg(v0));
     f[0] = call.read<uint32_t>(call.reg(v1));
@@ -500,7 +516,8 @@ offsetY:
         if (c)
             goto offsetZ;
     }
-    call.leave(v0, call.read<uint32_t>(call.reg(s0)));
+    // type: s0 animCharInstance 4
+    call.leave(v0, as<animCharInstance>(call.reg(s0))->flags);
     call.leave(v1, call.reg(v1) + call.reg(v0));
     f[0] = call.read<uint32_t>(call.reg(v1));
     as<animtransform>(call.reg(s1))->translationY = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
@@ -512,7 +529,8 @@ offsetZ:
         if (c)
             goto buildMatrix;
     }
-    call.leave(v0, call.read<uint32_t>(call.reg(s0)));
+    // type: s0 animCharInstance 4
+    call.leave(v0, as<animCharInstance>(call.reg(s0))->flags);
     call.leave(v1, call.reg(v1) + call.reg(v0));
     f[0] = call.read<uint32_t>(call.reg(v1));
     as<animtransform>(call.reg(s1))->translationZ = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
@@ -583,7 +601,8 @@ afterMathfAddVector:
     call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x20));
     if (call.callGuest(8, kAnimationClearDirty, kAfterAnimationClearDirty)) return;
 afterAnimationClearDirty:
-    f[0] = call.read<uint32_t>(call.reg(s2) + 0x30);
+    // type: s2 Matrix4
+    f[0] = std::bit_cast<uint32_t>(as<Matrix4>(call.reg(s2))->m30);
     call.move(a0, sp);
     f[1] = call.read<uint32_t>(call.reg(s3) - 0x7b40);
     call.move(a1, s0);
@@ -591,10 +610,10 @@ afterAnimationClearDirty:
     f[1] = bozo::fsub(ctx, f[1], f[0]);
     f[3] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s0))->z);
     call.write<uint32_t>(call.reg(s3) - 0x7b40, f[1]);
-    f[0] = call.read<uint32_t>(call.reg(s2) + 0x34);
+    f[0] = std::bit_cast<uint32_t>(as<Matrix4>(call.reg(s2))->m31);
     f[2] = bozo::fsub(ctx, f[2], f[0]);
     as<FVector>(call.reg(s0))->y = std::bit_cast<float>(static_cast<uint32_t>(f[2]));
-    f[0] = call.read<uint32_t>(call.reg(s2) + 0x38);
+    f[0] = std::bit_cast<uint32_t>(as<Matrix4>(call.reg(s2))->m32);
     f[3] = bozo::fsub(ctx, f[3], f[0]);
     as<FVector>(call.reg(s0))->z = std::bit_cast<float>(static_cast<uint32_t>(f[3]));
     if (call.callGuest(8, kMathfCopyVector, kAfterMathfCopyVector)) return;
@@ -737,7 +756,8 @@ nextNode:
         return;
     }
 sphereGroup:
-    call.leave(v0, call.read<uint16_t>((call.reg(a2) + 8)));
+    // type: a2 hiergroup
+    call.leave(v0, as<hiergroup>(call.reg(a2))->childCount);
     call.leave(s1, call.reg(s2) - 0x7b40);
     if (call.reg64(v0) == 0)
         goto afterTdPush3;
@@ -792,35 +812,38 @@ afterTdLodNode:
     call.leave(a0, call.reg(s2) - 0x7b40);
     goto pop;
 translateGroup:
-    call.leave(v0, call.read<uint16_t>((call.reg(a2) + 8)));
+    // type: s0 hiertranslate
+    // type: a2 hiertranslate
+    call.leave(v0, as<hiertranslate>(call.reg(a2))->childCountHalf);
     call.leave(a1, call.reg(s2) - 0x7b40);
     if (call.reg64(v0) == 0)
         goto afterTdPush3;
-    f[0] = call.read<uint32_t>(call.reg(s0) + 0x10);
+    f[0] = std::bit_cast<uint32_t>(as<hiertranslate>(call.reg(s0))->x);
     f[1] = call.read<uint32_t>(call.reg(s2) - 0x7b40);
     call.leave(v0, 0xfffc0000);
     f[2] = std::bit_cast<uint32_t>(as<FVector>(call.reg(a1))->y);
     f[1] = bozo::fsub(ctx, f[1], f[0]);
     f[3] = std::bit_cast<uint32_t>(as<FVector>(call.reg(a1))->z);
     call.write<uint32_t>(call.reg(s2) - 0x7b40, f[1]);
-    f[0] = call.read<uint32_t>(call.reg(s0) + 0x14);
+    f[0] = std::bit_cast<uint32_t>(as<hiertranslate>(call.reg(s0))->y);
     f[2] = bozo::fsub(ctx, f[2], f[0]);
     as<FVector>(call.reg(a1))->y = std::bit_cast<float>(static_cast<uint32_t>(f[2]));
-    f[0] = call.read<uint32_t>(call.reg(s0) + 0x18);
+    f[0] = std::bit_cast<uint32_t>(as<hiertranslate>(call.reg(s0))->z);
     f[3] = bozo::fsub(ctx, f[3], f[0]);
     as<FVector>(call.reg(a1))->z = std::bit_cast<float>(static_cast<uint32_t>(f[3]));
-    call.leave(v1, call.read<uint32_t>(call.reg(s0)));
+    call.leave(v1, as<hiertranslate>(call.reg(s0))->word);
     call.leave64(v0, call.reg64(v1) & call.reg64(v0));
     call.leave(v1, call.reg(v1) >> 18);
     if (call.reg64(v0) == 0)
         goto translateChildren;
     call.write<uint16_t>(call.reg(a1) + 0x1a, call.reg(v1));
-    call.leave(v0, call.read<uint32_t>(call.reg(s0)));
+    call.leave(v0, as<hiertranslate>(call.reg(s0))->word);
     call.leave(v0, call.reg(v0) >> 7);
     call.write<uint8_t>(call.reg(a1) + 0x1e, call.reg(v0));
 translateChildren:
-    call.leave(v1, call.read<uint16_t>((call.reg(s0) + 8)));
-    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x1c));
+    // type: s0 hiertranslate
+    call.leave(v1, as<hiertranslate>(call.reg(s0))->childCountHalf);
+    call.leave(v0, as<hiertranslate>(call.reg(s0))->firstChild);
     call.leave(a2, call.reg(v1) - 0x1);
     call.write<uint32_t>(call.sp(), call.reg(v0));
     if (call.reg64(a2) == 0)
@@ -836,7 +859,9 @@ afterTdPush2:
     if (call.checkpoint(32, kNextNode)) return;
     goto nextNode;
 switchNode:
-    call.leave(a0, call.read<uint32_t>(call.reg(a2)));
+    // type: s0 hierswitch
+    // type: a2 hierswitch
+    call.leave(a0, as<hierswitch>(call.reg(a2))->word);
     call.leave(v0, 0xfffc0000);
     call.leave64(v0, call.reg64(a0) & call.reg64(v0));
     {
@@ -847,11 +872,12 @@ switchNode:
     }
     call.leave(a0, call.reg(s2) - 0x7b40);
     call.write<uint16_t>(call.reg(a0) + 0x1a, call.reg(v0));
-    call.leave(v1, call.read<uint32_t>(call.reg(s0)));
+    call.leave(v1, as<hierswitch>(call.reg(s0))->word);
     call.leave(v1, call.reg(v1) >> 7);
     call.write<uint8_t>(call.reg(a0) + 0x1e, call.reg(v1));
 pickChild:
-    call.leave(v0, call.read<uint8_t>((call.reg(s0) + 8)));
+    // type: s0 hierswitch
+    call.leave(v0, as<hierswitch>(call.reg(s0))->selected);
     call.leave(v0, call.reg(v0) << 2);
     call.leave(v0, call.reg(s0) + call.reg(v0));
     call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0xc));
@@ -880,7 +906,8 @@ afterTdAnimTransNode:
     call.leave(a0, call.reg(s2) - 0x7b40);
     goto pop;
 pointerNode:
-    call.leave(a2, call.read<uint32_t>(call.reg(a2) + 0x28));
+    // type: a2 HierPointer
+    call.leave(a2, as<HierPointer>(call.reg(a2))->count);
     call.move(a3, s0);
     if (call.reg64(a2) == 0)
         goto afterTdPush3;

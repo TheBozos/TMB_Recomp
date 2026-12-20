@@ -1,0 +1,16 @@
+# FerrisWheel: the suburb level's ferris wheel that breaks loose and rolls down the streets (the game's class FerrisWheel, TheGame +0x1aaa00): its state flags, the way point stage, the cs it drives, its animation and sound (InitFerrisWheelAfter, UpdateFerrisWheel, UpdateFalling). Size 0xb0: up to the next TheGame object (the DriveIn at +0x1aaab0).
+instances 0 b0 0
+4 uint32_t running set while the wheel rolls (UpdateFerrisWheel does nothing without it); cleared at init and when it stops (UpdateFalling)
+8 uint32_t falling set past the last way point: the wheel falls (UpdateFalling) instead of following the path
+c uint32_t stopped set when the fallen wheel comes to rest (UpdateFalling); UpdateFerrisWheel returns at once
+10 uint32_t stage the way point the wheel heads for (0..3; 4 and up: falling); picks the speed targets (table 0x4e5120)
+14 uint32_t speed (float) the roll speed, eased toward 1.5 / 2.0 / 3.0 by stage; the animation +0x9c runs at it
+member 20 FVector 1 resetVector  # zeroed by InitFerrisWheelAfter
+member 30 FVector 1 move  # the per-frame move, turned by the cs matrix (0x1da298) and added to the cs; y (+0x34) eased toward 1.206 / 1.608, z (+0x38) the fall's drop, 1.0 then -0.015 a frame (UpdateFalling)
+member 40 FVector 1 testPoint  # the random point around the cs tested for hits (hdPntSphereTest, UpdateFerrisWheel)
+member 50 FVector 4 wayPoints  # the path's four way points (InitFerrisWheelAfter); the cs heads for wayPoints[stage]
+90 uint32_t cs the wheel's _cs (csCreate in InitFerrisWheelAfter; InitFerrisWheelBefore clears)
+94 uint32_t hierNode the wheel's hierarchy (ep id 10401, AddEpNode), given to the cs at +0
+98 uint32_t node2 ep id 10402's node (AddEpNode)
+member 9c AnimHandle 1 anim  # the wheel's animation (id 0x28a4), run at speed
+member a8 FerrisWheelSound 1 sound  # the wheel's rolling sound (initFerrisWheelSound, updateFerrisWheelSound, terminateFerrisWheelSound)

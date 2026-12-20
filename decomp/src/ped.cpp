@@ -33,6 +33,8 @@ using tmb::decomp::records::Vehicle;
 using tmb::decomp::sdata;
 #include "tmb/decomp/ps2float.h"
 #include "tmb/decomp/routine.h"
+#include "records/CorpseSlot.h"
+#include "records/CorpseAccessorySlot.h"
 #include "records/RigidBody.h"
 #include "records/CorpseStrategy.h"
 #include "records/StreamingSound.h"
@@ -42,6 +44,8 @@ using tmb::decomp::sdata;
 namespace sym = tmb::decomp::symbols;
 namespace ps2 = tmb::decomp::ps2;
 using tmb::decomp::Call;
+using tmb::decomp::records::CorpseSlot;
+using tmb::decomp::records::CorpseAccessorySlot;
 using tmb::decomp::records::RigidBody;
 using tmb::decomp::records::CorpseStrategy;
 using tmb::decomp::records::StreamingSound;
@@ -1112,7 +1116,7 @@ TMB_ROUTINE(0x152c38, "init__Q214CorpseStrategy9AccessoryP9_hierheadR8_fvectorPA
         call.move(s4, a1);
         call.move(s3, a3);
         call.move(s0, a0);
-        const uint32_t cs = call.read<uint32_t>(call.reg(s0));
+        const uint32_t cs = as<CorpseAccessorySlot>(call.reg(s0))->cs;
         call.leave(a0, cs);
         call.move(s2, a2);
         call.leave(s1, call.reg(s0) + 0x10);
@@ -1130,37 +1134,37 @@ TMB_ROUTINE(0x152c38, "init__Q214CorpseStrategy9AccessoryP9_hierheadR8_fvectorPA
     }
     case kCreated:
         call.move(a0, v0);
-        call.write<uint32_t>(call.reg(s0), call.reg(v0));
+        as<CorpseAccessorySlot>(call.reg(s0))->cs = call.reg(v0);
         if (call.callGuest(8, kAddToCsList, kListed))
             return;
         [[fallthrough]];
     case kListed:
     {
-        const uint32_t cs = call.read<uint32_t>(call.reg(s0));
+        const uint32_t cs = as<CorpseAccessorySlot>(call.reg(s0))->cs;
         call.leave(v0, cs);
-        call.write<uint32_t>(call.reg(s1) + 0x30, cs);
+        as<CorpseAccessorySlot>(call.reg(s1) - 0x10)->bodyFrame = cs;
         call.move(a1, s2);
-        call.leave(a0, call.read<uint32_t>(call.reg(s0)) + 0x10);
+        call.leave(a0, as<CorpseAccessorySlot>(call.reg(s0))->cs + 0x10);
         if (call.callGuest(8, kCopyVector, kPlaced))
             return;
         [[fallthrough]];
     }
     case kPlaced:
     placed:
-        call.leave(a0, call.read<uint32_t>(call.reg(s0)) + 0x20);
+        call.leave(a0, as<CorpseAccessorySlot>(call.reg(s0))->cs + 0x20);
         call.move(a1, s3);
         if (call.callGuest(8, kCopyMatrix, kTurned))
             return;
         [[fallthrough]];
     case kTurned:
-        call.leave(a0, call.read<uint32_t>(call.reg(s0)));
+        call.leave(a0, as<CorpseAccessorySlot>(call.reg(s0))->cs);
         call.move(a1, s4);
         if (call.callGuest(8, kSetEpNode, kNoded))
             return;
         [[fallthrough]];
     case kNoded:
     {
-        const uint32_t cs = call.read<uint32_t>(call.reg(s0));
+        const uint32_t cs = as<CorpseAccessorySlot>(call.reg(s0))->cs;
         call.leave(v1, cs);
         call.leave(at, kFive);
         f[12] = kFive;
@@ -1168,7 +1172,7 @@ TMB_ROUTINE(0x152c38, "init__Q214CorpseStrategy9AccessoryP9_hierheadR8_fvectorPA
         call.write<uint8_t>(cs + 0xc, 1);
         f[15] = f[12];
         f[13] = f[12];
-        const uint32_t again = call.read<uint32_t>(call.reg(s0));
+        const uint32_t again = as<CorpseAccessorySlot>(call.reg(s0))->cs;
         call.leave(v0, again);
         f[14] = f[12];
         call.write<uint8_t>(again + 0xd, 0);
@@ -1439,9 +1443,11 @@ TMB_ROUTINE(0x152538, "init__Q214CorpseStrategy6CorpseP3_csff", calls, none)
         for (;;)
         {
             call.leave(v1, call.reg(a1) + call.reg(a0));
-            call.write<uint8_t>(call.reg(v0), 0);
+            // type: v0 CorpseSlot 0x148
+            as<CorpseSlot>(call.reg(v0) - 0x148)->pointActive[0] = 0;
             call.leave(a0, call.reg(a0) + 1);
-            call.write<uint8_t>(call.reg(v1), 0);
+            // type: v1 CorpseSlot 0x17a
+            as<CorpseSlot>(call.reg(v1) - 0x17a)->pointSkidPlate[0] = 0;
             const int32_t count = call.read<int32_t>(call.reg(s1) + 0x144);
             const bool more = static_cast<int64_t>(call.reg64(a0)) < count;
             call.leave(v0, call.reg(a2) + call.reg(a0));
@@ -1696,7 +1702,7 @@ TMB_ROUTINE(0x152758, "update__Q214CorpseStrategy6Corpse", calls, none)
     call.write<uint32_t>(call.sp() + 0x230, call.reg(v0));
     call.leave64(a1, as<GameConst>(call.reg(v1) - 0x2c70)->corpseForceZW);
     call.leave(v0, call.reg(s0) + 0x100);
-    call.leave(s3, call.read<uint32_t>(call.reg(s0) + 0x30));
+    call.leave(s3, as<CorpseSlot>(call.reg(s0))->frame);
     call.write<uint64_t>(call.sp(), call.reg64(a0));
     call.write<uint64_t>(call.sp() + 8, call.reg64(a1));
     call.move(a0, s0);
@@ -1733,7 +1739,7 @@ tested:
     f[14] = f[12];
     if (call.callGuest(8, kMathfSetFVector, kPushCleared)) return;
 pushCleared:
-    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x144));
+    call.leave(a0, as<CorpseSlot>(call.reg(s0))->testPointCount);
     call.leave(s5, call.reg(s3) + 0x10);
     if (static_cast<int64_t>(call.reg64(a0)) <= 0)
         goto noHits;
@@ -1806,18 +1812,18 @@ hitResolved:
 impact:
     if (call.reg64(v1) == 0)
     {
-        call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x144));
+        call.leave(a0, as<CorpseSlot>(call.reg(s0))->testPointCount);
         goto nextHit;
     }
     call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(call.read<uint8_t>(call.reg(s2) + 0x31))));
     if (call.reg64(v0) == 0)
     {
-        call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x144));
+        call.leave(a0, as<CorpseSlot>(call.reg(s0))->testPointCount);
         goto nextHit;
     }
      if (call.callGuest(8, kTimerGetFieldCount, kImpactClock)) return;
 impactClock:
-    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x4d4));
+    call.leave(a0, as<CorpseSlot>(call.reg(s0))->lastImpactField);
     call.leave(a0, call.reg(v0) - call.reg(a0));
     if (call.callGuest(8, kLitodp, kFieldsAsDouble)) return;
 fieldsAsDouble:
@@ -1845,7 +1851,7 @@ fieldsCompared:
     bozo::fcompare(ctx, bozo::ps2f::lt(f[3], f[0]));
     if (!bozo::fcond(ctx))
     {
-        call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x144));
+        call.leave(a0, as<CorpseSlot>(call.reg(s0))->testPointCount);
         goto nextHit;
     }
      if (call.callGuest(8, kTimerGetFieldCount, kImpactStamped)) return;
@@ -1854,7 +1860,7 @@ impactStamped:
     call.move(a0, s5);
     if (call.callGuest(8, kPlayPedImpactSound, kNextHitCount)) return;
 nextHitCount:
-    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x144));
+    call.leave(a0, as<CorpseSlot>(call.reg(s0))->testPointCount);
 nextHit:
     call.leave(s7, call.reg(s7) + 1);
 nextHitCounted:
@@ -1865,12 +1871,12 @@ nextHitCounted:
         if (call.checkpoint(32, kHit)) return;
         goto hit;
     }
-    f[0] = call.read<uint32_t>(call.reg(s0) + 0xc0);
+    f[0] = std::bit_cast<uint32_t>(as<CorpseSlot>(call.reg(s0))->spinX);
     goto spin;
 noHits:
     call.leave(s4, call.reg(s0) + 0xc0);
     call.leave(fp, call.reg(s3) + 0x20);
-    f[0] = call.read<uint32_t>(call.reg(s0) + 0xc0);
+    f[0] = std::bit_cast<uint32_t>(as<CorpseSlot>(call.reg(s0))->spinX);
 spin:
     f[2] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s4))->y);
     f[0] = bozo::fmul(ctx, f[0], f[0]);
@@ -1907,10 +1913,10 @@ pushed:
     if (call.callGuest(8, kMathfScaleVector, kVelocityDamped)) return;
 velocityDamped:
     call.leave(v0, call.reg(s0) + 0xb0);
-    f[0] = call.read<uint32_t>(call.reg(s0) + 0xb0);
-    f[2] = call.read<uint32_t>(call.reg(v0) + 4);
+    f[0] = as<CorpseSlot>(call.reg(s0))->velocityX;
+    f[2] = as<CorpseSlot>(call.reg(v0) - 0xb0)->velocityY;
     f[0] = bozo::fmul(ctx, f[0], f[0]);
-    f[1] = call.read<uint32_t>(call.reg(v0) + 8);
+    f[1] = as<CorpseSlot>(call.reg(v0) - 0xb0)->velocityZ;
     f[2] = bozo::fmul(ctx, f[2], f[2]);
     f[3] = call.read<uint32_t>(0x4f8d08); // 1.7f
     f[1] = bozo::fmul(ctx, f[1], f[1]);
@@ -1922,9 +1928,9 @@ velocityDamped:
         f[2] = as<HierCsPool>(call.reg(s3))->m12;
         goto righting;
     }
-    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x4d0));
+    call.leave(v0, std::bit_cast<uint32_t>(as<CorpseSlot>(call.reg(s0))->restTicks));
     call.leave(v0, call.reg(v0) + 1);
-    call.write<uint32_t>(call.reg(s0) + 0x4d0, call.reg(v0));
+    as<CorpseSlot>(call.reg(s0))->restTicks = std::bit_cast<int32_t>(static_cast<uint32_t>(call.reg(v0)));
     f[2] = as<HierCsPool>(call.reg(s3))->m12;
 righting:
     call.leave(s1, call.sp() + 0x220);
@@ -1953,14 +1959,14 @@ righted:
     call.leave(a0, call.read<uint32_t>(call.sp() + 0x230));
     goto copyBack;
 unresolved:
-    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x4d0));
+    call.leave(v0, std::bit_cast<uint32_t>(as<CorpseSlot>(call.reg(s0))->restTicks));
     {
         const bool c = static_cast<int64_t>(call.reg64(v0)) <= 0;
         call.leave(v0, call.reg(v0) - 0x1);
         if (c)
             goto countedDown;
     }
-    call.write<uint32_t>(call.reg(s0) + 0x4d0, call.reg(v0));
+    as<CorpseSlot>(call.reg(s0))->restTicks = std::bit_cast<int32_t>(static_cast<uint32_t>(call.reg(v0)));
 countedDown:
     call.leave(a0, call.read<uint32_t>(call.sp() + 0x230));
 copyBack:
@@ -1983,12 +1989,13 @@ matrixCopied:
 soundClock:
     call.leave(a2, sdata->game);
     call.leave(v1, call.reg(a2) + call.reg(s1));
-    call.leave(a0, call.read<uint32_t>(call.reg(v1) + 0x2a58));
+    // type: v1 TheGame 0x1b0000
+    call.leave(a0, as<TheGame>(call.reg(v1) - 0x1b0000)->ambientSound[0].lastCorpseScreamField);
     call.leave(v0, call.reg(v0) - call.reg(a0));
     call.leave(v0, static_cast<int64_t>(call.reg64(v0)) < 361);
     if (call.reg64(v0) != 0)
     {
-        call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x4d8));
+        call.leave(v0, as<CorpseSlot>(call.reg(s0))->screaming);
         goto soundFollow;
     }
     f[1] = as<HierCsPool>(call.reg(s3))->positionZ;
@@ -1997,7 +2004,7 @@ soundClock:
     bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
     if (!bozo::fcond(ctx))
     {
-        call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x4d8));
+        call.leave(v0, as<CorpseSlot>(call.reg(s0))->screaming);
         goto soundFollow;
     }
     f[0] = 0;
@@ -2016,14 +2023,15 @@ soundClock:
     if (call.callGuest(8, kSetState, kSoundStarted)) return;
 soundStarted:
     call.leave(v0, 1);
-    call.write<uint32_t>(call.reg(s0) + 0x4d8, call.reg(v0));
+    as<CorpseSlot>(call.reg(s0))->screaming = call.reg(v0);
     if (call.callGuest(8, kTimerGetFieldCount, kSoundStamped)) return;
 soundStamped:
     call.leave(a2, sdata->game);
     call.leave(v1, call.reg(a2) + call.reg(s1));
-    call.write<uint32_t>(call.reg(v1) + 0x2a58, call.reg(v0));
+    // type: v1 TheGame 0x1b0000
+    as<TheGame>(call.reg(v1) - 0x1b0000)->ambientSound[0].lastCorpseScreamField = call.reg(v0);
 soundOn:
-    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x4d8));
+    call.leave(v0, as<CorpseSlot>(call.reg(s0))->screaming);
 soundFollow:
     {
         const bool c = call.reg64(v0) == 0;
@@ -2041,7 +2049,7 @@ soundFollow:
     call.write<uint64_t>(call.reg(v0) + 0x38, call.reg64(v1));
     if (call.reg64(a0) != call.reg64(a1))
         goto reparent;
-    call.write<uint32_t>(call.reg(s0) + 0x4d8, 0);
+    as<CorpseSlot>(call.reg(s0))->screaming = 0;
 reparent:
     call.move(a0, s3);
     if (call.callGuest(8, kHdReparentCsGrid, kReparented)) return;
@@ -2243,7 +2251,8 @@ raised:
     call.leave(v0, sdata->game);
     call.leave(a0, 0x1b0000);
     call.leave(v0, call.reg(v0) + call.reg(a0));
-    call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x3db8));
+    // type: v0 TheGame 0x1b0000
+    call.leave(v1, as<TheGame>(call.reg(v0) - 0x1b0000)->playerCount);
     call.leave(v1, static_cast<int64_t>(call.reg64(v1)) < 3);
     call.leave(v0, sdata->numMercyHits);
     if (call.reg64(v1) == 0)
@@ -2434,7 +2443,7 @@ accessoryHit:
 stamped:
     call.leave(v1, as<CorpseStrategy>(call.reg(s2))->corpse);
     call.move(a0, s4);
-    call.write<uint32_t>(call.reg(v1) + 0x4d4, call.reg(v0));
+    as<CorpseSlot>(call.reg(v1))->lastImpactField = call.reg(v0);
     if (call.callGuest(8, kPlayPedImpactSound, kDone)) return;
 done:
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0xa0));

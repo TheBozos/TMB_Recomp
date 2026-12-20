@@ -2045,7 +2045,8 @@ steering:
     call.leave(v0, call.reg(v0) - 0x1f0);
     // usbDevicePosition;
     call.leave(v1, call.reg(v1) + call.reg(v0));
-    call.leave(a0, call.read<uint8_t>((call.reg(v1) + 2)));
+    // type: v1 LgDevPosition
+    call.leave(a0, as<LgDevPosition>(call.reg(v1))->wheel);
     call.leave(v1, call.reg(a0) - 0x80);
     call.leave(v0, static_cast<int64_t>(call.reg64(v1)) < 11);
     if (call.reg64(v0) == 0)

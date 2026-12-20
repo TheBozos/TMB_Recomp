@@ -1011,6 +1011,7 @@ TMB_ROUTINE(0x144800, "JunkyardPizzaBoyUpdate__Fv", calls, none)
     call.leave(s2, 0x1a0000);
     call.leave64(s2, call.reg64(s2) | 0x8000ull);
     call.leave(a0, call.reg(a1) + call.reg(s2));
+    // type: a0 TheGame 0x1a8000
     call.write<uint32_t>(call.sp() + 0x80, f[22]);
     call.write<uint32_t>(call.sp() + 0x78, f[21]);
     call.write<uint32_t>(call.sp() + 0x70, f[20]);
@@ -1018,10 +1019,10 @@ TMB_ROUTINE(0x144800, "JunkyardPizzaBoyUpdate__Fv", calls, none)
     call.leave(s3, as<TheGame>(call.reg(a0) - 0x1a8000)->pizzaManRecord);
     if (call.reg64(v0) == 0)
         goto doneIdle;
-    call.leave(v0, call.read<uint32_t>(call.reg(a0) + 0x2944));
+    call.leave(v0, as<TheGame>(call.reg(a0) - 0x1a8000)->pizzaHatFrame);
     call.leave(v1, 0x177);
     call.leave(v0, call.reg(v0) + 1);
-    call.write<uint32_t>(call.reg(a0) + 0x2944, call.reg(v0));
+    as<TheGame>(call.reg(a0) - 0x1a8000)->pizzaHatFrame = call.reg(v0);
     if (call.reg64(v0) != call.reg64(v1))
         goto checkFrame;
      if (call.callGuest(8, kPlayPizzaManHatSound, kAfterPlayPizzaManHatSound)) return;
@@ -1029,7 +1030,8 @@ afterPlayPizzaManHatSound:
     call.leave(a1, sdata->game);
 checkFrame:
     call.leave(v0, call.reg(a1) + call.reg(s2));
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x2944));
+    // type: v0 TheGame 0x1a8000
+    call.leave(a0, as<TheGame>(call.reg(v0) - 0x1a8000)->pizzaHatFrame);
     call.leave(v1, static_cast<int64_t>(call.reg64(a0)) < 240);
     call.leave(v0, 0xf0);
     if (call.reg64(v1) == 0)
@@ -1401,8 +1403,9 @@ afterParticleCreateFx12:
 afterCheckCarsInPizzaHat:
     call.leave(v0, sdata->game);
     call.leave(v0, call.reg(v0) + call.reg(s2));
-    call.write<uint32_t>(call.reg(v0) + 0x2944, 0);
-    call.write<uint32_t>(call.reg(v0) + 0x2940, 0);
+    // type: v0 TheGame 0x1a8000
+    as<TheGame>(call.reg(v0) - 0x1a8000)->pizzaHatFrame = 0;
+    as<TheGame>(call.reg(v0) - 0x1a8000)->pizzaHatActive = 0;
 doneIdle:
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0x60));
 done:
@@ -1465,8 +1468,9 @@ TMB_ROUTINE(0x144db0, "CheckCarsInPizzaHat__Fv", calls, none)
     call.write<uint64_t>(call.sp(), call.reg64(a1));
     call.write<uint64_t>(call.sp() + 8, call.reg64(a2));
     call.leave(v1, call.reg(a3) + call.reg(v1));
+    // type: v1 TheGame 0x1b0000
     f[20] = call.read<uint32_t>(0x4f82c4); // 7569.0f
-    call.leave(v0, call.read<uint32_t>(call.reg(v1) + 0x3db8));
+    call.leave(v0, as<TheGame>(call.reg(v1) - 0x1b0000)->playerCount);
     call.leave(s1, 0);
     if (static_cast<int64_t>(call.reg64(v0)) <= 0)
         goto aiCars;
@@ -1500,7 +1504,8 @@ afterVehicleInitJump1:
     call.leave(a3, sdata->game);
     call.leave(s1, call.reg(s1) + 1);
     call.leave(v1, call.reg(a3) + call.reg(s3));
-    call.leave(v0, call.read<uint32_t>(call.reg(v1) + 0x3db8));
+    // type: v1 TheGame 0x1b0000
+    call.leave(v0, as<TheGame>(call.reg(v1) - 0x1b0000)->playerCount);
     call.leave(v0, static_cast<int64_t>(call.reg64(s1)) < static_cast<int64_t>(call.reg64(v0)));
     call.leave(s3, 0x1b0000);
     if (call.reg64(v0) != 0)
@@ -1511,7 +1516,8 @@ afterVehicleInitJump1:
 aiCars:
     call.leave(v0, 0x1b0000);
     call.leave(v0, call.reg(a3) + call.reg(v0));
-    call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x3dcc));
+    // type: v0 TheGame 0x1b0000
+    call.leave(v1, as<TheGame>(call.reg(v0) - 0x1b0000)->activeAiCount);
     call.leave(s1, 0);
     if (static_cast<int64_t>(call.reg64(v1)) <= 0)
         goto done;
@@ -1546,7 +1552,8 @@ afterVehicleInitJump2:
     call.leave(s1, call.reg(s1) + 1);
     call.move(a3, v0);
     call.leave(v1, call.reg(a3) + call.reg(s3));
-    call.leave(v0, call.read<uint32_t>(call.reg(v1) + 0x3dcc));
+    // type: v1 TheGame 0x1b0000
+    call.leave(v0, as<TheGame>(call.reg(v1) - 0x1b0000)->activeAiCount);
     call.leave(v0, static_cast<int64_t>(call.reg64(s1)) < static_cast<int64_t>(call.reg64(v0)));
     call.leave(s3, 0x1b0000);
     if (call.reg64(v0) != 0)

@@ -1,0 +1,3 @@
+# FerrisWheelSound: the ferris wheel's rolling sound (the game's class FerrisWheelSound, FerrisWheel +0xa8): one positional loop handle (initFerrisWheelSound clears +0; updateFerrisWheelSound plays and moves it; terminateFerrisWheelSound ends it). Size 4: its one field.
+instances 0 4 0
+0 uint32_t loopHandle the positional loop's handle (terminateLoop(&this->+0))

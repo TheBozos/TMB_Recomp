@@ -9,3 +9,10 @@ instances 0 40 0
 20 float m20 
 24 float m21 
 28 float m22 
+c float m03 row 0 w (mathfDumpMatrix prints all 16)
+1c float m13 row 1 w
+2c float m23 row 2 w
+30 float m30 row 3 x (the translation row)
+34 float m31 row 3 y
+38 float m32 row 3 z
+3c float m33 row 3 w

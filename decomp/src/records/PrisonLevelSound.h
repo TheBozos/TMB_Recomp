@@ -39,7 +39,7 @@ namespace tmb::decomp::records
         uint32_t blimpWeaponNear;                // +0x5c +0x5c: updateBlimpWeaponState arg 2; set: mix 2500/5000, else 1000/2500 (updatePrisonLevelSound)
         uint32_t lowAmountSignalled;             // +0x60 +0x60: set once the amount drops under 900 (setState(game+0x1b3040, 3)) (updatePrisonLevelSound)
         uint32_t engineLastLevel;                // +0x64 +0x64: (float) last f21 level of the +0x10/+0x14 pair; 0.0 restarts them (updatePrisonLevelSound)
-        uint8_t pad1[0x4];
+        uint32_t islandSpeed;                    // +0x68 (float) the island's sinking speed, as Prison +0xfc: 4/3 at prisonInitBefore, eased with it (prisonUpdateIslandTrans writes Prison +0x184)
         uint32_t enginePeriod;                   // +0x6c +0x6c: (float) seconds between restarts, mathfRandf(4, 6) (updatePrisonLevelSound)
     };
 #pragma pack(pop)
@@ -69,5 +69,6 @@ namespace tmb::decomp::records
     static_assert(offsetof(PrisonLevelSound, blimpWeaponNear) == 0x5c);
     static_assert(offsetof(PrisonLevelSound, lowAmountSignalled) == 0x60);
     static_assert(offsetof(PrisonLevelSound, engineLastLevel) == 0x64);
+    static_assert(offsetof(PrisonLevelSound, islandSpeed) == 0x68);
     static_assert(offsetof(PrisonLevelSound, enginePeriod) == 0x6c);
 }

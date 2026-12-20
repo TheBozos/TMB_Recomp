@@ -46,6 +46,7 @@ using tmb::decomp::records::hierswitch;
 #include <bit>
 using tmb::decomp::sdata;
 #include "tmb/decomp/routine.h"
+#include "records/HdResult.h"
 #include "records/hierlod.h"
 #include "records/FVector.h"
 #include "tmb/decomp/lifted.h"
@@ -55,6 +56,7 @@ using tmb::decomp::sdata;
 
 namespace sym = tmb::decomp::symbols;
 using tmb::decomp::Call;
+using tmb::decomp::records::HdResult;
 using tmb::decomp::records::hierlod;
 using tmb::decomp::records::FVector;
 
@@ -240,7 +242,7 @@ TMB_ROUTINE(0x1d0190, "hdBspNode__FP12_hierbspnode", calls, none)
         call.leave(v0, 1);
         call.leave(a1, sp + 0x30);
         // type: v1 HdResult
-        call.write<uint8_t>(call.reg(v1) + 0x30, 1);
+        as<HdResult>(call.reg(v1))->hit = 1;
         call.leave(s0, sym::hdMatStack_53cc70);
         call.leave(a0, matrix());
         call.leave(a2, sdata->hdResult_4fbebc + 0x10);
@@ -341,7 +343,7 @@ TMB_ROUTINE(0x1cfa60, "hdLodNode__FP8_hierlodPP9_hierhead", calls, none)
     {
         call.leave(v0, call.reg(v1) + call.reg(a0));
         // type: v0 hierlod 0x24
-        f[0] = call.read<uint32_t>(call.reg(v0));
+        f[0] = std::bit_cast<uint32_t>(as<hierlod>(call.reg(v0) - 0x24)->levelRangeSq);
         bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
         const bool nearer = bozo::fcond(ctx);
         call.leave(a0, call.reg(s1) + call.reg(a0));
@@ -349,7 +351,7 @@ TMB_ROUTINE(0x1cfa60, "hdLodNode__FP8_hierlodPP9_hierhead", calls, none)
         {
             call.leave(v0, 1);
             // type: a0 hierlod
-            call.leave(v1, call.read<uint32_t>(call.reg(a0) + 0x28));
+            call.leave(v1, as<hierlod>(call.reg(a0))->levelHead);
             call.write<uint32_t>(call.reg(s2), call.reg(v1));
             return finish();
         }
@@ -871,7 +873,7 @@ item:
     as<HdCurStack>(call.reg(s0))->nodeFields = call.reg64(v0);
     call.leave(s6, 0);
     // type: s0 HdCurStack
-    call.write<uint16_t>(call.reg(s0) + 0x28, 0);
+    as<HdCurStack>(call.reg(s0))->matrixIndex = 0;
     call.leave(s2, 0);
     if (call.callGuest(8, kMathfUnitMatrix, kMatrixReset)) return;
 matrixReset:
@@ -976,7 +978,7 @@ endMoved:
     goto nextReload;
 translateEmpty:
     // type: t0 HierNodeList
-    call.leave(s2, call.read<uint32_t>(call.reg(t0) + 4));
+    call.leave(s2, as<HierNodeList>(call.reg(t0))->count);
     call.leave(s6, 1);
     goto case1cf2ec;
 case1cf11c:
@@ -1048,7 +1050,7 @@ matrixStacked:
     call.leave(t0, as<HierGridCell>(call.reg(s5))->nodes);
     call.leave(s6, 1);
     // type: t0 HierNodeList
-    call.leave(s2, call.read<uint32_t>(call.reg(t0) + 4));
+    call.leave(s2, as<HierNodeList>(call.reg(t0))->count);
     goto case1cf2ec;
 case1cf214:
     call.leave(v1, call.reg(t0) + 8);
@@ -1058,7 +1060,7 @@ case1cf214:
     call.leave(a1, call.reg(s0) << 2);
     call.leave(v1, call.reg(v1) + call.reg(a1));
     // type: a0 hierswitch
-    call.leave(v0, call.read<uint8_t>((call.reg(a0) + 8)));
+    call.leave(v0, as<hierswitch>(call.reg(a0))->selected);
     call.leave(a2, as<HierNodeList>(call.reg(v1) - 0x8)->nodes);
     call.leave(v0, call.reg(v0) << 2);
     call.leave(a0, call.reg(a0) + call.reg(v0));
@@ -1082,7 +1084,7 @@ case1cf254:
     call.leave(a3, 0x14);
     call.leave(a2, as<HierNodeList>(call.reg(a0) - 0x8)->nodes);
     // type: a1 HierTableSwitch
-    call.leave(v1, call.read<uint8_t>((call.reg(a1) + 8)));
+    call.leave(v1, as<HierTableSwitch>(call.reg(a1))->choice);
     call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(v1), call.reg(a3)));
     call.leave(v1, call.reg(v0) + call.reg(a1));
     call.leave(v0, as<HierTableSwitch>(call.reg(v1))->child);
@@ -1104,7 +1106,7 @@ animTransDone:
         goto case1cf2ec;
     call.leave(s6, 1);
     // type: t0 HierNodeList
-    call.leave(s2, call.read<uint32_t>(call.reg(t0) + 4));
+    call.leave(s2, as<HierNodeList>(call.reg(t0))->count);
     goto case1cf2ec;
 case1cf2c0:
     call.leave(v0, call.reg(t0) + call.reg(a1));
@@ -1182,7 +1184,7 @@ pushed:
 traversed:
     call.leave(a0, sdata->hdResult_4fbebc);
     // type: a0 HdResult
-    call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(call.read<uint8_t>(call.reg(a0) + 0x30))));
+    call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(as<HdResult>(call.reg(a0))->hit)));
     call.leave(v1, 0x540000);
     if (call.reg64(v0) == 0)
         goto nextItem;
@@ -1193,7 +1195,7 @@ traversed:
         call.leave64(v0, call.read<uint64_t>(call.reg(a0)));
         goto keepHit;
     }
-    f[1] = call.read<uint32_t>(call.reg(a0) + 8);
+    f[1] = as<HdResult>(call.reg(a0))->pointZ;
     f[0] = as<GameBss>(call.reg(a1) - 0x3e670)->hdClosestResult[0].pointZ;
     bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
     if (!bozo::fcond(ctx))
@@ -1451,7 +1453,7 @@ endMoved:
     call.move(a1, s2);
     call.leave(a0, call.reg(s1) + 0x20);
     // type: a1 HdCurStack
-    call.leave(t0, call.read<uint32_t>(call.reg(a1) + 0x30));
+    call.leave(t0, as<HdCurStack>(call.reg(a1))->animInst);
     call.move(a2, s3);
     if (call.callGuest(8, kHdPush, kTranslatePushed)) return;
 translatePushed:
@@ -1460,36 +1462,36 @@ translatePushed:
     goto node;
 transformNode:
     // type: s0 hierrotate
-    f[3] = call.read<uint32_t>(call.reg(s0) + 0x40);
+    f[3] = std::bit_cast<uint32_t>(as<hierrotate>(call.reg(s0))->translationX);
     call.leave(s2, call.reg(s4) - 0x33d0);
     f[0] = call.read<uint32_t>(call.reg(s4) - 0x33d0);
     call.move(a0, sp);
     // type: s2 HdCurStack
-    f[1] = call.read<uint32_t>(call.reg(s2) + 4);
+    f[1] = as<HdCurStack>(call.reg(s2))->fromY;
     call.move(a1, s2);
     f[0] = bozo::fsub(ctx, f[0], f[3]);
-    f[2] = call.read<uint32_t>(call.reg(s2) + 8);
-    f[3] = call.read<uint32_t>(call.reg(s2) + 0x10);
+    f[2] = as<HdCurStack>(call.reg(s2))->fromZ;
+    f[3] = as<HdCurStack>(call.reg(s2))->pointX;
     call.leave(s3, call.reg(s0) + 0x10);
-    f[4] = call.read<uint32_t>(call.reg(s2) + 0x14);
+    f[4] = as<HdCurStack>(call.reg(s2))->pointY;
     call.leave(s5, call.reg(s2) + 0x10);
     call.write<uint32_t>(call.reg(s4) - 0x33d0, f[0]);
-    f[0] = call.read<uint32_t>(call.reg(s0) + 0x44);
-    f[5] = call.read<uint32_t>(call.reg(s2) + 0x18);
+    f[0] = std::bit_cast<uint32_t>(as<hierrotate>(call.reg(s0))->translationY);
+    f[5] = as<HdCurStack>(call.reg(s2))->pointZ;
     f[1] = bozo::fsub(ctx, f[1], f[0]);
-    call.write<uint32_t>(call.reg(s2) + 4, f[1]);
-    f[0] = call.read<uint32_t>(call.reg(s0) + 0x48);
+    as<HdCurStack>(call.reg(s2))->fromY = f[1];
+    f[0] = std::bit_cast<uint32_t>(as<hierrotate>(call.reg(s0))->translationZ);
     f[2] = bozo::fsub(ctx, f[2], f[0]);
-    call.write<uint32_t>(call.reg(s2) + 8, f[2]);
-    f[0] = call.read<uint32_t>(call.reg(s0) + 0x40);
+    as<HdCurStack>(call.reg(s2))->fromZ = f[2];
+    f[0] = std::bit_cast<uint32_t>(as<hierrotate>(call.reg(s0))->translationX);
     f[3] = bozo::fsub(ctx, f[3], f[0]);
-    call.write<uint32_t>(call.reg(s2) + 0x10, f[3]);
-    f[0] = call.read<uint32_t>(call.reg(s0) + 0x44);
+    as<HdCurStack>(call.reg(s2))->pointX = f[3];
+    f[0] = std::bit_cast<uint32_t>(as<hierrotate>(call.reg(s0))->translationY);
     f[4] = bozo::fsub(ctx, f[4], f[0]);
-    call.write<uint32_t>(call.reg(s2) + 0x14, f[4]);
-    f[0] = call.read<uint32_t>(call.reg(s0) + 0x48);
+    as<HdCurStack>(call.reg(s2))->pointY = f[4];
+    f[0] = std::bit_cast<uint32_t>(as<hierrotate>(call.reg(s0))->translationZ);
     f[5] = bozo::fsub(ctx, f[5], f[0]);
-    call.write<uint32_t>(call.reg(s2) + 0x18, f[5]);
+    as<HdCurStack>(call.reg(s2))->pointZ = f[5];
     if (call.callGuest(8, kMathfCopyVector, kStartCopied)) return;
 startCopied:
     call.move(a0, s3);
@@ -1512,7 +1514,7 @@ endTurned:
     if (call.reg64(v0) == 0)
         goto matrixStacked;
     // type: s2 HdCurStack
-    call.leave(a1, call.read<uint16_t>((call.reg(s2) + 0x28)));
+    call.leave(a1, as<HdCurStack>(call.reg(s2))->matrixIndex);
     call.leave(v0, call.reg(s7) - 0x3390);
     call.leave(a0, call.reg(v1) << 6);
     call.leave(a1, call.reg(a1) << 6);
@@ -1523,13 +1525,13 @@ endTurned:
     if (call.callGuest(8, kMathfMulMatrix3x3, kMatrixStacked)) return;
 matrixStacked:
     // type: s1 hierrotate
-    call.leave(v1, call.read<uint32_t>(call.reg(s1) + 0x50));
-    call.leave(v0, call.read<uint16_t>((call.reg(s1) + 8)));
+    call.leave(v1, as<hierrotate>(call.reg(s1))->firstChild);
+    call.leave(v0, as<hierrotate>(call.reg(s1))->childCountHalf);
     call.leave(a0, call.read<uint16_t>(sym::hdMatIdx_4fbec4));
     call.write<uint32_t>(call.sp() + 0x10, call.reg(v1));
     call.leave(a3, call.reg(v0) - 0x1);
     // type: s2 HdCurStack
-    call.write<uint16_t>(call.reg(s2) + 0x28, call.reg(a0));
+    as<HdCurStack>(call.reg(s2))->matrixIndex = call.reg(a0);
     if (call.reg64(a3) == 0)
     {
         if (call.checkpoint(32, kChild)) return;
@@ -1548,7 +1550,7 @@ restPushed:
     goto node;
 switchNode:
     // type: s0 hierswitch
-    call.leave(v0, call.read<uint8_t>((call.reg(s0) + 8)));
+    call.leave(v0, as<hierswitch>(call.reg(s0))->selected);
     call.leave(v0, call.reg(v0) << 2);
     call.leave(v0, call.reg(s0) + call.reg(v0));
     call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0xc));
@@ -1557,7 +1559,7 @@ switchNode:
     goto child;
 switchRecordNode:
     // type: s0 HierTableSwitch
-    call.leave(v0, call.read<uint8_t>((call.reg(s0) + 8)));
+    call.leave(v0, as<HierTableSwitch>(call.reg(s0))->choice);
     call.leave(v1, 0x14);
     call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(v0), call.reg(v1)));
     call.leave(v0, call.reg(a0) + call.reg(s0));
@@ -1569,7 +1571,7 @@ groupNode:
     call.leave(a1, call.reg(s4) - 0x33d0);
     call.leave(v0, call.read<uint32_t>(call.reg(s0) + 4));
     // type: a1 HdCurStack
-    call.leave(t0, call.read<uint32_t>(call.reg(a1) + 0x30));
+    call.leave(t0, as<HdCurStack>(call.reg(a1))->animInst);
     call.leave(a0, call.reg(s0) + 8);
     call.leave(a2, call.reg(a1) + 0x10);
     call.write<uint32_t>(call.sp() + 0x10, call.reg(v0));
@@ -1832,7 +1834,7 @@ hit:
     call.leave(s2, call.reg(s6) - 0x33d0);
     call.leave(s7, 0x540000);
     // type: v1 HdResult
-    call.write<uint8_t>(call.reg(v1) + 0x30, call.reg(v0));
+    as<HdResult>(call.reg(v1))->hit = call.reg(v0);
     call.move(a0, s2);
     call.leave(s4, 0);
     call.leave64(v1, static_cast<uint64_t>(static_cast<int8_t>(std::bit_cast<uint8_t>(as<hiercollisionvolume>(call.reg(s3))->pushPlane))));
@@ -1846,7 +1848,7 @@ hit:
     if (call.callGuest(8, kMathfDotProduct, kHitDistance)) return;
 hitDistance:
     // type: s2 HdCurStack
-    call.leave(a0, call.read<uint16_t>((call.reg(s2) + 0x28)));
+    call.leave(a0, as<HdCurStack>(call.reg(s2))->matrixIndex);
     call.leave(s1, call.reg(s3) + call.reg(s1));
     f[1] = std::bit_cast<uint32_t>(as<hiercollisionvolume>(call.reg(s1))->planeDistance);
     call.leave(v0, call.reg(s7) - 0x3390);
@@ -1917,7 +1919,7 @@ place:
     if (call.callGuest(8, kMathfSubVector, kOffsetFound)) return;
 offsetFound:
     // type: s0 HdCurStack
-    call.leave(a0, call.read<uint16_t>((call.reg(s0) + 0x28)));
+    call.leave(a0, as<HdCurStack>(call.reg(s0))->matrixIndex);
     call.leave(v0, call.reg(s7) - 0x3390);
     call.leave(s0, call.sp() + 0x40);
     call.move(a1, s1);
@@ -2240,7 +2242,7 @@ endTurned:
     if (call.reg64(v0) == 0)
         goto matrixStacked;
     // type: s2 HdCurStack
-    call.leave(a1, call.read<uint16_t>((call.reg(s2) + 0x28)));
+    call.leave(a1, as<HdCurStack>(call.reg(s2))->matrixIndex);
     call.leave(v0, 0x540000);
     call.leave(a0, call.reg(v1) << 6);
     call.leave(v0, call.reg(v0) - 0x3390);
@@ -2259,7 +2261,7 @@ matrixStacked:
             goto pushRest;
     }
     // type: s2 HdCurStack
-    call.write<uint16_t>(call.reg(s2) + 0x28, call.reg(v0));
+    as<HdCurStack>(call.reg(s2))->matrixIndex = call.reg(v0);
     goto pushed;
 pushRest:
     call.leave(v0, as<animtransform>(call.reg(s1))->firstChild);
@@ -2268,13 +2270,13 @@ pushRest:
     call.leave(a3, call.reg(v1) - 0x1);
     call.leave(v0, call.read<uint16_t>(sym::hdMatIdx_4fbec4));
     // type: s2 HdCurStack
-    call.write<uint16_t>(call.reg(s2) + 0x28, call.reg(v0));
+    as<HdCurStack>(call.reg(s2))->matrixIndex = call.reg(v0);
     if (call.reg64(a3) == 0)
         goto pushed;
     call.move(a1, s2);
     call.leave(a0, call.reg(s1) + 0xd0);
     // type: a1 HdCurStack
-    call.leave(t0, call.read<uint32_t>(call.reg(a1) + 0x30));
+    call.leave(t0, as<HdCurStack>(call.reg(a1))->animInst);
     call.move(a2, s4);
     if (call.callGuest(8, kHdPush, kPushed)) return;
 pushed:

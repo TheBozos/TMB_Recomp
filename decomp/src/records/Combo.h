@@ -46,14 +46,19 @@ namespace tmb::decomp::records
         int32_t turboReleaseTime;                // +0x7bc frame time since turbo was released (playerTimeButtonReleased)
         int32_t brakePressTime;                  // +0x7c0 playerCheckForBrakeDoubleTap: frame time the brake button has been held
         int32_t brakeReleaseTime;                // +0x7c4 frame time since brake was released
-        uint8_t pad0[0x10];
+        int32_t xPressTime;                      // +0x7c8 playerCheckForXDoubleTap: frame time the X button has been held (playerTimeButtonPressed)
+        int32_t xReleaseTime;                    // +0x7cc frame time since X was released (playerTimeButtonReleased)
+        uint8_t pad0[0x8];
         int8_t turboTapped;                      // +0x7d8 a short turbo press seen (under 20), awaiting release
         int8_t turboDoubleTap;                   // +0x7d9 turbo tapped and released within 20: the next press is a double tap (returned)
         uint8_t turboDoubleTapUsed;              // +0x7da set when the double tap is acted on; a pending one clears turboDoubleTap and itself on release
         int8_t brakeTapped;                      // +0x7db a short brake press seen, awaiting release
         int8_t brakeDoubleTap;                   // +0x7dc brake tapped and released quickly: double tap (reverse)
         uint8_t brakeDoubleTapUsed;              // +0x7dd set when the brake double tap is acted on; a pending one clears brakeDoubleTap on release
-        uint8_t pad1[0x6];
+        int8_t xTapped;                          // +0x7de playerCheckForXDoubleTap: a short X (0x4000) press seen, awaiting release
+        int8_t xDoubleTap;                       // +0x7df X tapped and released quickly: the next press is a double tap (returned)
+        uint8_t xDoubleTapUsed;                  // +0x7e0 set when the X double tap is acted on; a pending one clears xDoubleTap and itself on release
+        uint8_t pad1[0x3];
     };
 #pragma pack(pop)
     static_assert(sizeof(Combo) == 0x7e4);
@@ -84,10 +89,15 @@ namespace tmb::decomp::records
     static_assert(offsetof(Combo, turboReleaseTime) == 0x7bc);
     static_assert(offsetof(Combo, brakePressTime) == 0x7c0);
     static_assert(offsetof(Combo, brakeReleaseTime) == 0x7c4);
+    static_assert(offsetof(Combo, xPressTime) == 0x7c8);
+    static_assert(offsetof(Combo, xReleaseTime) == 0x7cc);
     static_assert(offsetof(Combo, turboTapped) == 0x7d8);
     static_assert(offsetof(Combo, turboDoubleTap) == 0x7d9);
     static_assert(offsetof(Combo, turboDoubleTapUsed) == 0x7da);
     static_assert(offsetof(Combo, brakeTapped) == 0x7db);
     static_assert(offsetof(Combo, brakeDoubleTap) == 0x7dc);
     static_assert(offsetof(Combo, brakeDoubleTapUsed) == 0x7dd);
+    static_assert(offsetof(Combo, xTapped) == 0x7de);
+    static_assert(offsetof(Combo, xDoubleTap) == 0x7df);
+    static_assert(offsetof(Combo, xDoubleTapUsed) == 0x7e0);
 }

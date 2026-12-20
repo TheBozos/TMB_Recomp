@@ -9,6 +9,7 @@ using tmb::decomp::records::Vt_reset;
 #include "smalldata.h"
 using tmb::decomp::sdata;
 #include "tmb/decomp/routine.h"
+#include "records/HoserInfo.h"
 #include "records/ResetCom.h"
 #include "bozo/recomp.h"
 #include "tmb/decomp/lifted.h"
@@ -17,6 +18,7 @@ using tmb::decomp::sdata;
 
 namespace sym = tmb::decomp::symbols;
 using tmb::decomp::Call;
+using tmb::decomp::records::HoserInfo;
 using tmb::decomp::records::ResetCom;
 
 // resetcom::resetcom(void): the vtable pointer (+0x4094) = _vt$8resetcom; setReset(this) (the global resetPtr); creator
@@ -261,14 +263,14 @@ TMB_ROUTINE(0x1ec920, "write__8resetcomPc", calls, none)
     f[0] = call.read<uint32_t>(0x4fa7a8); // 1.2631e+09f
     f[2] = as<ResetCom>(call.reg(s0))->creator;
     f[2] = bozo::ps2f::fromInt(f[2]);
-    call.write<uint32_t>(call.reg(s2) + 4, f[1]);
-    call.write<uint32_t>(call.reg(s2), f[0]);
+    as<ResetObj>(call.reg(s2))->fileVersion = f[1];
+    as<ResetObj>(call.reg(s2))->magic = f[0];
     call.leave(v1, as<ResetCom>(call.reg(s0))->vtable);
     // type: v1 Vt_reset
-    call.write<uint32_t>(call.reg(s2) + 8, f[2]);
+    as<ResetObj>(call.reg(s2))->fileCreator = f[2];
     as<ResetCom>(call.reg(s0))->version = f[1];
-    call.leave(v0, call.read<uint32_t>(call.reg(v1) + 0xc));
-    call.leave64(a0, static_cast<uint64_t>(static_cast<int16_t>(call.read<uint16_t>(call.reg(v1) + 8))));
+    call.leave(v0, as<Vt_reset>(call.reg(v1))->writeKeysFn);
+    call.leave64(a0, static_cast<uint64_t>(static_cast<int16_t>(as<Vt_reset>(call.reg(v1))->writeKeysDelta)));
     {
         const uint32_t target = call.reg(v0);
         call.leave(a0, call.reg(s0) + call.reg(a0));
@@ -287,7 +289,7 @@ afterWriteKeys:
     call.write<uint32_t>(call.reg(a0), call.reg(a1));
     if (call.callGuest(8, kFptodp, kAfterFptodp1)) return;
 afterFptodp1:
-    f[12] = call.read<uint32_t>(call.reg(s2) + 8);
+    f[12] = as<ResetObj>(call.reg(s2))->fileCreator;
     call.move(s1, v0);
     if (call.callGuest(8, kFptodp, kAfterFptodp2)) return;
 afterFptodp2:
@@ -481,7 +483,7 @@ copyHoser:
      if (call.callGuest(8, kHoserGetHoserInfo, kAfterHoserGetHoserInfo2)) return;
 afterHoserGetHoserInfo2:
     // type: v0 HoserInfo
-    call.leave(v1, call.read<uint32_t>(call.reg(v0) + 4));
+    call.leave(v1, as<HoserInfo>(call.reg(v0))->settings[1]);
     call.leave(a1, 0x1750);
     if (call.reg64(v1) != 0)
         goto finish;
@@ -579,8 +581,8 @@ TMB_ROUTINE(0x1ecbb0, "read__8resetcomPc", calls, none)
         goto isVersion2;
     call.leave(v1, as<ResetCom>(call.reg(s1))->vtable);
     // type: v1 Vt_reset
-    call.leave64(a0, static_cast<uint64_t>(static_cast<int16_t>(call.read<uint16_t>(call.reg(v1) + 0x18))));
-    call.leave(v0, call.read<uint32_t>(call.reg(v1) + 0x1c));
+    call.leave64(a0, static_cast<uint64_t>(static_cast<int16_t>(as<Vt_reset>(call.reg(v1))->oldStyleReadDelta)));
+    call.leave(v0, as<Vt_reset>(call.reg(v1))->oldStyleReadFn);
     {
         const uint32_t target = call.reg(v0);
         call.leave(a0, call.reg(s1) + call.reg(a0));
@@ -588,7 +590,7 @@ TMB_ROUTINE(0x1ecbb0, "read__8resetcomPc", calls, none)
     }
 afterOldStyleRead:
     // type: s2 ResetObj
-    f[12] = call.read<uint32_t>(call.reg(s2) + 4);
+    f[12] = as<ResetObj>(call.reg(s2))->fileVersion;
     goto report;
 below1:
     call.leave(at, 0x40000000); // 2.0f

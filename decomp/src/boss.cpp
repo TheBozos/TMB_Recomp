@@ -3,6 +3,12 @@
 #include "smalldata.h"
 using tmb::decomp::sdata;
 #include "tmb/decomp/routine.h"
+#include "records/hierhead.h"
+#include "records/TakeHitDat.h"
+#include "records/PointLight.h"
+#include "records/HierCsPool.h"
+#include "records/Destructible.h"
+#include "records/BossWaypoint.h"
 #include "records/GameData.h"
 #include "records/TheGame.h"
 #include "records/HdResult.h"
@@ -16,6 +22,12 @@ using tmb::decomp::sdata;
 
 namespace sym = tmb::decomp::symbols;
 using tmb::decomp::Call;
+using tmb::decomp::records::hierhead;
+using tmb::decomp::records::TakeHitDat;
+using tmb::decomp::records::PointLight;
+using tmb::decomp::records::HierCsPool;
+using tmb::decomp::records::Destructible;
+using tmb::decomp::records::BossWaypoint;
 using tmb::decomp::records::GameData;
 using tmb::decomp::records::TheGame;
 using tmb::decomp::records::HdResult;
@@ -107,7 +119,8 @@ TMB_ROUTINE(0x111980, "GetClosestAttractPt__9FinalBoss", calls, none)
     uint32_t *f = ctx->fu;
     // a0 the body's position.
     const auto position = [&] {
-        call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0xe0));
+        // type: s0 FinalBoss
+        call.leave(a0, as<FinalBoss>(call.reg(s0))->cs);
         call.leave(a0, call.reg(a0) + 0x10);
     };
     uint32_t at = call.from;
@@ -117,6 +130,7 @@ TMB_ROUTINE(0x111980, "GetClosestAttractPt__9FinalBoss", calls, none)
         call.leave(s2, 1);
         call.write<uint32_t>(call.sp() + 0x40, f[20]);
         call.move(s0, a0);
+        // type: s0 FinalBoss
         call.leave(a1, call.reg(s0) + 0x100);
         call.leave(s1, call.reg(s0) + 0x130);
         position();
@@ -126,7 +140,7 @@ TMB_ROUTINE(0x111980, "GetClosestAttractPt__9FinalBoss", calls, none)
     }
     if (at == kFirstMeasured)
     {
-        call.write<uint32_t>(call.reg(s0) + 0xf0, 0);
+        as<FinalBoss>(call.reg(s0))->waypoint = 0;
         f[20] = f[0];
         at = kNextPoint;
     }
@@ -144,7 +158,8 @@ TMB_ROUTINE(0x111980, "GetClosestAttractPt__9FinalBoss", calls, none)
         bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[20]));
         if (bozo::fcond(ctx))
         {
-            call.write<uint32_t>(call.reg(s0) + 0xf0, call.reg(s2));
+            // type: s0 FinalBoss
+            as<FinalBoss>(call.reg(s0))->waypoint = call.reg(s2);
             f[20] = f[0];
         }
         call.leave(s2, call.reg(s2) + 1);
@@ -341,7 +356,8 @@ TMB_ROUTINE(0x111e80, "RegenBoss__9FinalBoss", calls, none)
         f[13] = f[20];
         f[14] = f[20];
     };
-    const auto body = [&] { return call.read<uint32_t>(call.reg(s0) + 0xe0); };
+    // type: s0 FinalBoss
+    const auto body = [&] { return as<FinalBoss>(call.reg(s0))->cs; };
     switch (call.from)
     {
     case 0:
@@ -420,7 +436,8 @@ TMB_ROUTINE(0x111e80, "RegenBoss__9FinalBoss", calls, none)
         [[fallthrough]];
     case kTurned:
         call.leave(v0, body());
-        call.write<uint8_t>(call.reg(v0) + 0xc, static_cast<uint8_t>(call.reg(s1)));
+        // type: v0 HierCsPool
+        as<HierCsPool>(call.reg(v0))->drawMe = static_cast<uint8_t>(call.reg(s1));
         f[20] = call.read<uint32_t>(call.sp() + 0x30);
         call.close64(0x40, {{ra, 0x20}, {s1, 0x10}, {s0, 0}});
         break;
@@ -504,6 +521,7 @@ TMB_ROUTINE(0x111870, "GetNextAttractPt__9FinalBoss", calls, none)
     else if (call.from != kChosen)
         return;
     const uint32_t self = call.reg(s0);
+    // type: s1 BossWaypoint
     call.move(a1, v0);
     call.leave(a3, call.reg(s1) + 0x14);
     call.leave(a2, call.reg(a1) << 2);
@@ -513,7 +531,7 @@ TMB_ROUTINE(0x111870, "GetNextAttractPt__9FinalBoss", calls, none)
     if (call.reg64(a0) == call.reg64(v0))
     {
         // Where the boss came from: the next one, wrapping to the first.
-        call.leave(v0, call.read<uint32_t>(call.reg(s1) + 0x10));
+        call.leave(v0, as<BossWaypoint>(call.reg(s1))->nextCount);
         call.leave(a1, call.reg(a1) + 1);
         const bool inside = static_cast<int32_t>(call.reg(a1)) < static_cast<int32_t>(call.reg(v0));
         call.leave(v0, inside);
@@ -568,7 +586,8 @@ TMB_ROUTINE(0x111a70, "TakeHit__9FinalBossP8_fvectorii", calls, none)
     const auto game = [&] { return sdata->game; };
     // a0 the boss sound, a1 the body's position.
     const auto soundAtBody = [&] {
-        call.leave(a1, call.read<uint32_t>(call.reg(s0) + 0xe0));
+        // type: s0 FinalBoss
+        call.leave(a1, as<FinalBoss>(call.reg(s0))->cs);
         call.leave(a0, call.reg(s0) + 0x9e4);
         call.leave(a1, call.reg(a1) + 0x10);
     };
@@ -587,11 +606,12 @@ TMB_ROUTINE(0x111a70, "TakeHit__9FinalBossP8_fvectorii", calls, none)
         call.move(s3, a1);
         call.move(s2, a3);
         call.move(s0, a0);
-        call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x1c));
+        // type: s0 FinalBoss
+        call.leave(v0, as<FinalBoss>(call.reg(s0))->health);
         call.move(s1, a2);
         if (static_cast<int32_t>(call.reg(v0)) <= 0)
             return finish();
-        call.leave(v1, call.read<uint32_t>(call.reg(s0) + 0x3c));
+        call.leave(v1, as<FinalBoss>(call.reg(s0))->shieldHits);
         const bool shield = static_cast<int32_t>(call.reg(v1)) < 3;
         call.leave(v0, kSpecial);
         if (!shield)
@@ -627,9 +647,10 @@ TMB_ROUTINE(0x111a70, "TakeHit__9FinalBossP8_fvectorii", calls, none)
             }
             else
             {
+                // type: s0 FinalBoss
                 call.leave(s1, call.reg(v1) + 1);
                 call.leave(v0, 1);
-                call.write<uint32_t>(call.reg(s0) + 0x3c, call.reg(s1));
+                as<FinalBoss>(call.reg(s0))->shieldHits = call.reg(s1);
                 const uint32_t hits = call.reg(s1);
                 if (hits == 1 || hits == 2)
                 {
@@ -683,9 +704,10 @@ TMB_ROUTINE(0x111a70, "TakeHit__9FinalBossP8_fvectorii", calls, none)
             return;
         [[fallthrough]];
     case kOffMessaged:
-        call.leave(a1, call.read<uint32_t>(call.reg(s0) + 0xe0));
+        // type: s0 FinalBoss
+        call.leave(a1, as<FinalBoss>(call.reg(s0))->cs);
         call.leave(a0, call.reg(s0) + 0x9e4);
-        call.write<uint32_t>(call.reg(s0) + 0x10, call.reg(s1));
+        as<FinalBoss>(call.reg(s0))->phase = call.reg(s1);
         call.leave(a1, call.reg(a1) + 0x10);
         if (call.callGuest(8, kKillShieldSound, kKillSounded))
             return;
@@ -729,12 +751,13 @@ TMB_ROUTINE(0x111a70, "TakeHit__9FinalBossP8_fvectorii", calls, none)
     }
         [[fallthrough]];
     case kDamaged:
-        call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x1c));
+        // type: s0 FinalBoss
+        call.leave(v0, as<FinalBoss>(call.reg(s0))->health);
         if (static_cast<int32_t>(call.reg(v0)) > 0)
             return finish();
         call.leave(v0, 1);
-        call.write<uint32_t>(call.reg(s0) + 0x24, 0);
-        call.write<uint32_t>(call.reg(s0) + 0x20, 1);
+        as<FinalBoss>(call.reg(s0))->deathTimer = 0;
+        as<FinalBoss>(call.reg(s0))->dying = 1;
         call.leave(a0, call.reg(s0) + 0x700);
         if (call.callGuest(8, kTerminateHelicopterSound, kSilenced))
             return;
@@ -792,7 +815,8 @@ TMB_ROUTINE(0x111c50, "UpdateDeath__9FinalBoss", calls, none)
         f[20] = call.read<uint32_t>(sp + 0x30);
         call.close64(0x50, {{ra, 0x20}, {s0, 0x10}});
     };
-    const auto body = [&] { return call.read<uint32_t>(call.reg(s0) + 0xe0); };
+    // type: s0 FinalBoss
+    const auto body = [&] { return as<FinalBoss>(call.reg(s0))->cs; };
     // mathfRandf(lo, hi), the bounds' bits through at.
     const auto bounds = [&](uint32_t lo, uint32_t hi) {
         call.leave(at, lo);
@@ -819,6 +843,7 @@ TMB_ROUTINE(0x111c50, "UpdateDeath__9FinalBoss", calls, none)
     {
         call.open64(0x50, {{s0, 0x10}, {ra, 0x20}});
         call.move(s0, a0);
+        // type: s0 FinalBoss
         const uint32_t sp = call.sp();
         call.write<uint32_t>(sp + 0x40, f[22]);
         call.write<uint32_t>(sp + 0x38, f[21]);
@@ -831,7 +856,8 @@ TMB_ROUTINE(0x111c50, "UpdateDeath__9FinalBoss", calls, none)
         if (!falling)
         {
             call.leave(v0, body());
-            call.write<uint8_t>(call.reg(v0) + 0xc, 0);
+            // type: v0 HierCsPool
+            as<HierCsPool>(call.reg(v0))->drawMe = 0;
             return finish();
         }
         call.leave(v0, body());
@@ -876,7 +902,7 @@ TMB_ROUTINE(0x111c50, "UpdateDeath__9FinalBoss", calls, none)
         bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[22]));
         call.leave(v0, 0x78);
         if (bozo::fcond(ctx))
-            call.write<uint32_t>(call.reg(s0) + 0x24, 0x78);
+            as<FinalBoss>(call.reg(s0))->deathTimer = 0x78;
         call.leave(a0, 0);
         call.leave(a1, 0xf);
         if (call.callGuest(8, kRand, kDiced))
@@ -896,9 +922,10 @@ TMB_ROUTINE(0x111c50, "UpdateDeath__9FinalBoss", calls, none)
         call.leave(at, 0x41700000);
         f[20] = 0x41700000; // 15
         call.leave(v0, body());
+        // type: v0 HierCsPool
         call.leave(at, 0xc3160000); // -150
         f[12] = 0xc3160000;
-        f[1] = call.read<uint32_t>(call.reg(v0) + 0x10);
+        f[1] = as<HierCsPool>(call.reg(v0))->positionX;
         call.leave(at, 0x43160000); // 150
         f[13] = 0x43160000;
         f[1] = bozo::fadd(ctx, f[1], f[0]);
@@ -908,9 +935,10 @@ TMB_ROUTINE(0x111c50, "UpdateDeath__9FinalBoss", calls, none)
         [[fallthrough]];
     case kX:
         call.leave(v0, body());
+        // type: v0 HierCsPool
         call.leave(at, 0xc2480000); // -50
         f[12] = 0xc2480000;
-        f[1] = call.read<uint32_t>(call.reg(v0) + 0x14);
+        f[1] = as<HierCsPool>(call.reg(v0))->positionY;
         call.leave(at, 0x42480000); // 50
         f[13] = 0x42480000;
         f[1] = bozo::fadd(ctx, f[1], f[0]);
@@ -920,8 +948,9 @@ TMB_ROUTINE(0x111c50, "UpdateDeath__9FinalBoss", calls, none)
         [[fallthrough]];
     case kY:
         call.leave(v0, body());
+        // type: v0 HierCsPool
         size();
-        f[1] = call.read<uint32_t>(call.reg(v0) + 0x18);
+        f[1] = as<HierCsPool>(call.reg(v0))->positionZ;
         f[1] = bozo::fadd(ctx, f[1], f[0]);
         call.write<uint32_t>(call.sp() + 8, f[1]);
         if (call.callGuest(8, kRandf, kZ))
@@ -1022,24 +1051,28 @@ TMB_ROUTINE(0x111340, "UpdateRot__9FinalBossf", calls, none)
         bozo::fcompare(ctx, bozo::ps2f::lt(x, y));
         return bozo::fcond(ctx);
     };
-    const auto body = [&] { return call.read<uint32_t>(call.reg(s0) + 0xe0); };
+    // type: s0 FinalBoss
+    const auto body = [&] { return as<FinalBoss>(call.reg(s0))->cs; };
     switch (call.from)
     {
     case 0:
         call.open64(0x40, {{s0, 0x10}, {ra, 0x20}});
         call.write<uint32_t>(call.sp() + 0x30, f[20]);
         call.move(s0, a0);
+        // type: s0 FinalBoss
         f[20] = f[12];
         call.leave(a0, call.reg(s0) + 0xa0);
         call.leave(v0, body());
-        f[12] = call.read<uint32_t>(call.reg(v0) + 0x68);
+        // type: v0 HierCsPool
+        f[12] = as<HierCsPool>(call.reg(v0))->yaw;
         if (call.callGuest(8, kRotMatrixH, kTurned))
             return;
         [[fallthrough]];
     case kTurned:
         call.leave(v0, body());
+        // type: v0 HierCsPool
         call.leave(a0, call.sp());
-        f[0] = call.read<uint32_t>(call.reg(v0) + 0x68);
+        f[0] = as<HierCsPool>(call.reg(v0))->yaw;
         f[20] = bozo::fsub(ctx, f[20], f[0]);
         call.write<uint32_t>(call.sp(), f[20]);
         if (call.callGuest(8, kBoundFAngle, kBounded))
@@ -1062,9 +1095,10 @@ TMB_ROUTINE(0x111340, "UpdateRot__9FinalBossf", calls, none)
                 if (less(f[0], f[1]))
                 {
                     call.leave(v0, body());
+                    // type: v0 HierCsPool
                     f[13] = sdata->rollWhenHover;
                     f[14] = call.read<uint32_t>(kHoverRollRate);
-                    f[12] = call.read<uint32_t>(call.reg(v0) + 0x64);
+                    f[12] = as<HierCsPool>(call.reg(v0))->roll;
                     set = true;
                 }
                 else
@@ -1100,9 +1134,10 @@ TMB_ROUTINE(0x111340, "UpdateRot__9FinalBossf", calls, none)
                 f[14] = call.read<uint32_t>(kFlyLevelRate);
             else if (left)
             {
+                // type: v0 HierCsPool
                 f[13] = sdata->rollWhenFly;
                 f[14] = call.read<uint32_t>(kFlyRollRate);
-                f[12] = call.read<uint32_t>(call.reg(v0) + 0x64);
+                f[12] = as<HierCsPool>(call.reg(v0))->roll;
                 set = true;
             }
             else
@@ -1112,8 +1147,9 @@ TMB_ROUTINE(0x111340, "UpdateRot__9FinalBossf", calls, none)
                 f[13] ^= kSign;
             }
         }
+        // type: v0 HierCsPool
         if (!set)
-            f[12] = call.read<uint32_t>(call.reg(v0) + 0x64);
+            f[12] = as<HierCsPool>(call.reg(v0))->roll;
         f[15] = call.read<uint32_t>(kRollEase);
         if (call.callGuest(8, kSmoothEasyIn, kRolled))
             return;
@@ -1121,10 +1157,11 @@ TMB_ROUTINE(0x111340, "UpdateRot__9FinalBossf", calls, none)
         [[fallthrough]];
     case kRolled:
     {
+        // type: s0 FinalBoss
         call.leave(a0, body());
         const uint32_t b = call.reg(a0);
         call.write<uint32_t>(b + 0x64, f[0]);
-        call.leave(v1, call.read<uint32_t>(call.reg(s0) + 0x8));
+        call.leave(v1, as<FinalBoss>(call.reg(s0))->state);
         call.leave(a1, 4);
         const uint32_t state = call.reg(v1);
         if (state == 4 || state == 6 || state == 7)
@@ -1141,9 +1178,10 @@ TMB_ROUTINE(0x111340, "UpdateRot__9FinalBossf", calls, none)
         }
         else
         {
+            // type: s0 FinalBoss
             // The pitch: f12 the body's, f13 the target, f14 the rate.
             call.leave(v0, 7);
-            call.leave(v1, call.read<uint32_t>(call.reg(s0) + 0xc));
+            call.leave(v1, as<FinalBoss>(call.reg(s0))->flightMode);
             const uint32_t mode = call.reg(v1);
             call.leave(v0, 1);
             if (mode == 0)
@@ -1181,7 +1219,8 @@ TMB_ROUTINE(0x111340, "UpdateRot__9FinalBossf", calls, none)
             if (call.callGuest(8, kSmoothEasyIn, kPitched))
                 return;
             call.leave(a0, body());
-            call.write<uint32_t>(call.reg(a0) + 0x60, f[0]);
+            // type: a0 HierCsPool
+            as<HierCsPool>(call.reg(a0))->pitch = f[0];
         }
     }
         [[fallthrough]];
@@ -1189,7 +1228,8 @@ TMB_ROUTINE(0x111340, "UpdateRot__9FinalBossf", calls, none)
         if (call.from == kPitched)
         {
             call.leave(a0, body());
-            call.write<uint32_t>(call.reg(a0) + 0x60, f[0]);
+            // type: a0 HierCsPool
+            as<HierCsPool>(call.reg(a0))->pitch = f[0];
         }
         call.leave(a1, call.reg(a0) + 0x60);
         call.leave(a0, call.reg(a0) + 0x20);
@@ -1267,10 +1307,11 @@ checkState5:
         goto checkState3;
     call.leave(v0, as<FinalBoss>(call.reg(s0))->cs);
 rise350:
+    // type: v0 HierCsPool
     call.leave(at, 0x43af0000); // 350.0f
     f[13] = call.reg(at);
     f[14] = call.read<uint32_t>(0x4f75e8); // 0.005f
-    f[12] = call.read<uint32_t>(call.reg(v0) + 0x18);
+    f[12] = as<HierCsPool>(call.reg(v0))->positionZ;
     goto easeHeightRate;
 checkState3:
     {
@@ -1291,9 +1332,10 @@ checkState4:
             goto checkState6;
     }
     call.leave(v0, as<FinalBoss>(call.reg(s0))->cs);
+    // type: v0 HierCsPool
     call.leave(at, 0x437a0000); // 250.0f
     f[1] = call.reg(at);
-    f[0] = call.read<uint32_t>(call.reg(v0) + 0x18);
+    f[0] = as<HierCsPool>(call.reg(v0))->positionZ;
     bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
     f[13] = sdata->deltaVertical;
     if (!bozo::fcond(ctx))
@@ -1328,9 +1370,10 @@ checkState6:
 afterSmoothEasyIn1:
     f[12] = f[0];
     call.leave(v0, as<FinalBoss>(call.reg(s0))->cs);
+    // type: v0 HierCsPool
     as<FinalBoss>(call.reg(s0))->climbSpeed = f[12];
     f[1] = call.read<uint32_t>(0x4f75fc); // 265.0f
-    f[0] = call.read<uint32_t>(call.reg(v0) + 0x18);
+    f[0] = as<HierCsPool>(call.reg(v0))->positionZ;
     bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
     f[13] = sdata->deltaVertical;
     if (!bozo::fcond(ctx))
@@ -1361,10 +1404,11 @@ checkState7:
 afterSmoothEasyIn2:
     f[12] = f[0];
     call.leave(v0, as<FinalBoss>(call.reg(s0))->cs);
+    // type: v0 HierCsPool
     as<FinalBoss>(call.reg(s0))->climbSpeed = f[12];
     call.leave(at, 0x43610000); // 225.0f
     f[1] = call.reg(at);
-    f[0] = call.read<uint32_t>(call.reg(v0) + 0x18);
+    f[0] = as<HierCsPool>(call.reg(v0))->positionZ;
     bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
     f[13] = sdata->deltaVertical;
     if (!bozo::fcond(ctx))
@@ -1384,9 +1428,10 @@ checkState8:
         goto checkState1;
     as<FinalBoss>(call.reg(s0))->climbSpeed = 0;
     call.leave(v0, as<FinalBoss>(call.reg(s0))->cs);
+    // type: v0 HierCsPool
     f[13] = call.read<uint32_t>(0x4f7610); // 275.0f
     f[14] = call.read<uint32_t>(0x4f7614); // 0.03f
-    f[12] = call.read<uint32_t>(call.reg(v0) + 0x18);
+    f[12] = as<HierCsPool>(call.reg(v0))->positionZ;
     goto easeHeightRate;
 checkState1:
     {
@@ -1399,14 +1444,16 @@ checkState1:
     call.leave(at, 0x43c80000); // 400.0f
     f[13] = call.reg(at);
 easeHeight:
-    f[12] = call.read<uint32_t>(call.reg(v0) + 0x18);
+    // type: v0 HierCsPool
+    f[12] = as<HierCsPool>(call.reg(v0))->positionZ;
     f[14] = call.read<uint32_t>(0x4f7618); // 0.01f
 easeHeightRate:
     f[15] = call.read<uint32_t>(0x4f761c); // 0.001f
      if (call.callGuest(8, kSmoothEasyIn, kAfterSmoothEasyIn3)) return;
 afterSmoothEasyIn3:
     call.leave(v0, as<FinalBoss>(call.reg(s0))->cs);
-    call.write<uint32_t>(call.reg(v0) + 0x18, f[0]);
+    // type: v0 HierCsPool
+    as<HierCsPool>(call.reg(v0))->positionZ = f[0];
     goto move;
 checkState2:
     if (call.reg64(v1) != call.reg64(v0))
@@ -1568,11 +1615,13 @@ afterTransform:
     if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector)) return;
 afterMathfAddVector:
     call.leave(v1, as<FinalBoss>(call.reg(s0))->cs);
+    // type: v1 HierCsPool
     call.move(a0, sp);
     call.move(a1, s5);
     call.move(a2, s1);
-    call.leave(v0, call.read<uint32_t>(call.reg(v1)));
-    call.leave(a3, call.read<uint32_t>(call.reg(v0)));
+    call.leave(v0, as<HierCsPool>(call.reg(v1))->epNode);
+    // type: v0 hierhead
+    call.leave(a3, as<hierhead>(call.reg(v0))->word);
     call.leave(a3, call.reg(a3) >> 7);
     call.leave64(a3, call.reg64(a3) & 0x7ffull);
     if (call.callGuest(8, kHdPntSphereTest, kAfterHdPntSphereTest)) return;
@@ -1615,21 +1664,24 @@ afterIsInteractiveAVehicle:
     as<FinalBoss>(call.reg(s0))->state = call.reg(v0);
     if (call.callGuest(8, kInitTakeHitInfo, kAfterInitTakeHitInfo1)) return;
 afterInitTakeHitInfo1:
+    // type: v0 TakeHitDat
     call.leave(a1, as<FinalBoss>(call.reg(s0))->cs);
     call.move(a0, sp);
-    call.write<uint32_t>(call.reg(v0) + 8, 0);
+    as<TakeHitDat>(call.reg(v0))->special = 0;
     call.move(a2, s5);
     call.leave(a1, call.reg(a1) + 0x10);
-    call.write<uint32_t>(call.reg(v0), call.reg(s1));
+    as<TakeHitDat>(call.reg(v0))->point = call.reg(s1);
     if (call.callGuest(8, kMathfSubVector, kAfterMathfSubVector1)) return;
 afterMathfSubVector1:
     call.leave(v1, as<FinalBoss>(call.reg(s0))->cs);
+    // type: v1 HierCsPool
     call.move(a1, sp);
     call.leave(a0, sdata->interactives);
     call.leave(a2, 1);
-    call.leave(v0, call.read<uint32_t>(call.reg(v1)));
+    call.leave(v0, as<HierCsPool>(call.reg(v1))->epNode);
+    // type: v0 hierhead
     call.leave(t0, as<HdResult>(call.reg(s1))->handle);
-    call.leave(a3, call.read<uint32_t>(call.reg(v0)));
+    call.leave(a3, as<hierhead>(call.reg(v0))->word);
     call.leave(a3, call.reg(a3) >> 7);
     call.leave64(a3, call.reg64(a3) & 0x7ffull);
     if (call.callGuest(8, kDispatchHit, kAfterDispatchHit1)) return;
@@ -1652,26 +1704,29 @@ afterInverseTransform:
     if (call.callGuest(8, kMathfRandf, kAfterMathfRandf1)) return;
 afterMathfRandf1:
     call.leave(v0, as<FinalBoss>(call.reg(s0))->closestPlayer);
+    // type: v0 Vehicle
     f[12] = f[21];
     f[13] = f[20];
-    f[1] = call.read<uint32_t>(call.reg(v0) + 0x1d0);
+    f[1] = as<Vehicle>(call.reg(v0))->positionWord;
     f[1] = bozo::fadd(ctx, f[1], f[0]);
     call.write<uint32_t>(call.sp(), f[1]);
     if (call.callGuest(8, kMathfRandf, kAfterMathfRandf2)) return;
 afterMathfRandf2:
     call.leave(v0, as<FinalBoss>(call.reg(s0))->closestPlayer);
+    // type: v0 Vehicle
     f[12] = f[21];
     f[13] = f[20];
-    f[1] = call.read<uint32_t>(call.reg(v0) + 0x1d4);
+    f[1] = as<Vehicle>(call.reg(v0))->positionWord4;
     f[1] = bozo::fadd(ctx, f[1], f[0]);
     call.write<uint32_t>(call.sp() + 4, f[1]);
     if (call.callGuest(8, kMathfRandf, kAfterMathfRandf3)) return;
 afterMathfRandf3:
     call.leave(v0, as<FinalBoss>(call.reg(s0))->closestPlayer);
+    // type: v0 Vehicle
     call.move(a0, sp);
     call.leave(a1, 0x1a);
     f[12] = f[23];
-    f[1] = call.read<uint32_t>(call.reg(v0) + 0x1d8);
+    f[1] = as<Vehicle>(call.reg(v0))->positionWord8;
     call.leave(a2, 0);
     f[13] = f[22];
     f[1] = bozo::fadd(ctx, f[1], f[0]);
@@ -1683,26 +1738,29 @@ afterParticleCreateFx1:
     if (call.callGuest(8, kMathfRandf, kAfterMathfRandf4)) return;
 afterMathfRandf4:
     call.leave(v0, as<FinalBoss>(call.reg(s0))->closestPlayer);
+    // type: v0 Vehicle
     f[12] = f[21];
     f[13] = f[20];
-    f[1] = call.read<uint32_t>(call.reg(v0) + 0x1d0);
+    f[1] = as<Vehicle>(call.reg(v0))->positionWord;
     f[1] = bozo::fadd(ctx, f[1], f[0]);
     call.write<uint32_t>(call.sp(), f[1]);
     if (call.callGuest(8, kMathfRandf, kAfterMathfRandf5)) return;
 afterMathfRandf5:
     call.leave(v0, as<FinalBoss>(call.reg(s0))->closestPlayer);
+    // type: v0 Vehicle
     f[12] = f[21];
     f[13] = f[20];
-    f[1] = call.read<uint32_t>(call.reg(v0) + 0x1d4);
+    f[1] = as<Vehicle>(call.reg(v0))->positionWord4;
     f[1] = bozo::fadd(ctx, f[1], f[0]);
     call.write<uint32_t>(call.sp() + 4, f[1]);
     if (call.callGuest(8, kMathfRandf, kAfterMathfRandf6)) return;
 afterMathfRandf6:
     call.leave(v0, as<FinalBoss>(call.reg(s0))->closestPlayer);
+    // type: v0 Vehicle
     call.move(a0, sp);
     call.leave(a1, 0x1a);
     f[12] = f[23];
-    f[1] = call.read<uint32_t>(call.reg(v0) + 0x1d8);
+    f[1] = as<Vehicle>(call.reg(v0))->positionWord8;
     call.leave(a2, 0);
     f[13] = f[22];
     f[1] = bozo::fadd(ctx, f[1], f[0]);
@@ -1714,26 +1772,29 @@ afterParticleCreateFx2:
     if (call.callGuest(8, kMathfRandf, kAfterMathfRandf7)) return;
 afterMathfRandf7:
     call.leave(v0, as<FinalBoss>(call.reg(s0))->closestPlayer);
+    // type: v0 Vehicle
     f[12] = f[21];
     f[13] = f[20];
-    f[1] = call.read<uint32_t>(call.reg(v0) + 0x1d0);
+    f[1] = as<Vehicle>(call.reg(v0))->positionWord;
     f[1] = bozo::fadd(ctx, f[1], f[0]);
     call.write<uint32_t>(call.sp(), f[1]);
     if (call.callGuest(8, kMathfRandf, kAfterMathfRandf8)) return;
 afterMathfRandf8:
     call.leave(v0, as<FinalBoss>(call.reg(s0))->closestPlayer);
+    // type: v0 Vehicle
     f[12] = f[21];
     f[13] = f[20];
-    f[1] = call.read<uint32_t>(call.reg(v0) + 0x1d4);
+    f[1] = as<Vehicle>(call.reg(v0))->positionWord4;
     f[1] = bozo::fadd(ctx, f[1], f[0]);
     call.write<uint32_t>(call.sp() + 4, f[1]);
     if (call.callGuest(8, kMathfRandf, kAfterMathfRandf9)) return;
 afterMathfRandf9:
     call.leave(v0, as<FinalBoss>(call.reg(s0))->closestPlayer);
+    // type: v0 Vehicle
     call.move(a0, sp);
     call.leave(a1, 0x1a);
     f[12] = f[23];
-    f[1] = call.read<uint32_t>(call.reg(v0) + 0x1d8);
+    f[1] = as<Vehicle>(call.reg(v0))->positionWord8;
     call.leave(a2, 0);
     f[13] = f[22];
     f[1] = bozo::fadd(ctx, f[1], f[0]);
@@ -1754,21 +1815,24 @@ hitOther:
     call.leave(a0, sdata->game);
     if (call.callGuest(8, kInitTakeHitInfo, kAfterInitTakeHitInfo2)) return;
 afterInitTakeHitInfo2:
+    // type: v0 TakeHitDat
     call.leave(a1, as<FinalBoss>(call.reg(s0))->cs);
     call.move(a0, sp);
-    call.write<uint32_t>(call.reg(v0) + 8, call.reg(s6));
+    as<TakeHitDat>(call.reg(v0))->special = call.reg(s6);
     call.move(a2, s5);
     call.leave(a1, call.reg(a1) + 0x10);
-    call.write<uint32_t>(call.reg(v0), call.reg(s1));
+    as<TakeHitDat>(call.reg(v0))->point = call.reg(s1);
     if (call.callGuest(8, kMathfSubVector, kAfterMathfSubVector3)) return;
 afterMathfSubVector3:
     call.leave(v1, as<FinalBoss>(call.reg(s0))->cs);
+    // type: v1 HierCsPool
     call.move(a1, sp);
     call.leave(a0, sdata->interactives);
     call.leave(a2, 0x64);
-    call.leave(v0, call.read<uint32_t>(call.reg(v1)));
+    call.leave(v0, as<HierCsPool>(call.reg(v1))->epNode);
+    // type: v0 hierhead
     call.leave(t0, as<HdResult>(call.reg(s1))->handle);
-    call.leave(a3, call.read<uint32_t>(call.reg(v0)));
+    call.leave(a3, as<hierhead>(call.reg(v0))->word);
     call.leave(a3, call.reg(a3) >> 7);
     call.leave64(a3, call.reg64(a3) & 0x7ffull);
     if (call.callGuest(8, kDispatchHit, kAfterDispatchHit2)) return;
@@ -1952,88 +2016,88 @@ afterGetVehicleFromName:
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector1)) return;
 afterMathfSetFVector1:
     f[23] = call.read<uint32_t>(0x4f743c); // 1898.0f
-    call.write<uint32_t>(call.reg(s4) + 0x10, call.reg(s0));
+    as<FinalBoss>(call.reg(s4) - 0x100)->waypoints[0].nextCount = call.reg(s0);
     call.move(a0, s2);
-    call.write<uint32_t>(call.reg(s4) + 0x14, call.reg(s0));
+    as<FinalBoss>(call.reg(s4) - 0x100)->waypoints[0].next[0] = call.reg(s0);
     f[12] = f[22];
-    call.write<uint32_t>(call.reg(s4) + 0x18, call.reg(s1));
+    as<FinalBoss>(call.reg(s4) - 0x100)->waypoints[0].next[1] = call.reg(s1);
     f[13] = f[25];
     f[14] = f[20];
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector2)) return;
 afterMathfSetFVector2:
-    call.write<uint32_t>(call.reg(s2) + 0x18, call.reg(s0));
+    as<FinalBoss>(call.reg(s2) - 0x130)->waypoints[1].next[1] = call.reg(s0);
     f[12] = f[22];
-    call.write<uint32_t>(call.reg(s2) + 0x10, call.reg(s0));
+    as<FinalBoss>(call.reg(s2) - 0x130)->waypoints[1].nextCount = call.reg(s0);
     f[13] = f[21];
-    call.write<uint32_t>(call.reg(s2) + 0x14, 0);
+    as<FinalBoss>(call.reg(s2) - 0x130)->waypoints[1].next[0] = 0;
     f[14] = f[20];
     call.leave(s2, call.reg(s3) + 0x160);
     f[22] = call.read<uint32_t>(0x4f7440); // 2854.0f
     call.move(a0, s2);
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector3)) return;
 afterMathfSetFVector3:
-    call.write<uint32_t>(call.reg(s2) + 0x18, call.reg(s6));
+    as<FinalBoss>(call.reg(s2) - 0x160)->waypoints[2].next[1] = call.reg(s6);
     f[12] = f[23];
-    call.write<uint32_t>(call.reg(s2) + 0x10, call.reg(s0));
+    as<FinalBoss>(call.reg(s2) - 0x160)->waypoints[2].nextCount = call.reg(s0);
     f[13] = f[21];
-    call.write<uint32_t>(call.reg(s2) + 0x14, 0);
+    as<FinalBoss>(call.reg(s2) - 0x160)->waypoints[2].next[0] = 0;
     f[14] = f[20];
     call.leave(s2, call.reg(s3) + 0x190);
     call.move(a0, s2);
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector4)) return;
 afterMathfSetFVector4:
-    call.write<uint32_t>(call.reg(s2) + 0x18, call.reg(s6));
+    as<FinalBoss>(call.reg(s2) - 0x190)->waypoints[3].next[1] = call.reg(s6);
     f[13] = f[21];
-    call.write<uint32_t>(call.reg(s2) + 0x10, call.reg(s0));
+    as<FinalBoss>(call.reg(s2) - 0x190)->waypoints[3].nextCount = call.reg(s0);
     f[12] = f[22];
-    call.write<uint32_t>(call.reg(s2) + 0x14, call.reg(s0));
+    as<FinalBoss>(call.reg(s2) - 0x190)->waypoints[3].next[0] = call.reg(s0);
     f[14] = f[20];
     call.leave(s2, call.reg(s3) + 0x1c0);
     call.move(a0, s2);
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector5)) return;
 afterMathfSetFVector5:
-    call.write<uint32_t>(call.reg(s2) + 0x18, call.reg(s1));
+    as<FinalBoss>(call.reg(s2) - 0x1c0)->waypoints[4].next[1] = call.reg(s1);
     f[12] = f[22];
-    call.write<uint32_t>(call.reg(s2) + 0x10, call.reg(s0));
+    as<FinalBoss>(call.reg(s2) - 0x1c0)->waypoints[4].nextCount = call.reg(s0);
     f[13] = f[25];
-    call.write<uint32_t>(call.reg(s2) + 0x14, call.reg(s0));
+    as<FinalBoss>(call.reg(s2) - 0x1c0)->waypoints[4].next[0] = call.reg(s0);
     f[14] = f[20];
     call.leave(s2, call.reg(s3) + 0x1f0);
     call.move(a0, s2);
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector6)) return;
 afterMathfSetFVector6:
-    call.write<uint32_t>(call.reg(s2) + 0x18, call.reg(s1));
+    as<FinalBoss>(call.reg(s2) - 0x1f0)->waypoints[5].next[1] = call.reg(s1);
     f[12] = f[22];
-    call.write<uint32_t>(call.reg(s2) + 0x10, call.reg(s0));
+    as<FinalBoss>(call.reg(s2) - 0x1f0)->waypoints[5].nextCount = call.reg(s0);
     f[13] = f[24];
-    call.write<uint32_t>(call.reg(s2) + 0x14, call.reg(s6));
+    as<FinalBoss>(call.reg(s2) - 0x1f0)->waypoints[5].next[0] = call.reg(s6);
     f[14] = f[20];
     call.leave(s2, call.reg(s3) + 0x220);
     call.move(a0, s2);
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector7)) return;
 afterMathfSetFVector7:
-    call.write<uint32_t>(call.reg(s2) + 0x18, call.reg(s6));
+    as<FinalBoss>(call.reg(s2) - 0x220)->waypoints[6].next[1] = call.reg(s6);
     f[13] = f[24];
-    call.write<uint32_t>(call.reg(s2) + 0x10, call.reg(s0));
+    as<FinalBoss>(call.reg(s2) - 0x220)->waypoints[6].nextCount = call.reg(s0);
     f[14] = f[20];
-    call.write<uint32_t>(call.reg(s2) + 0x14, 0);
+    as<FinalBoss>(call.reg(s2) - 0x220)->waypoints[6].next[0] = 0;
     f[12] = f[23];
     call.leave(s2, call.reg(s3) + 0x250);
     call.move(a0, s2);
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector8)) return;
 afterMathfSetFVector8:
-    call.write<uint32_t>(call.reg(s2) + 0x18, call.reg(s1));
+    as<FinalBoss>(call.reg(s2) - 0x250)->waypoints[7].next[1] = call.reg(s1);
     f[12] = f[23];
-    call.write<uint32_t>(call.reg(s2) + 0x10, call.reg(s0));
+    as<FinalBoss>(call.reg(s2) - 0x250)->waypoints[7].nextCount = call.reg(s0);
     f[13] = f[25];
-    call.write<uint32_t>(call.reg(s2) + 0x14, 0);
+    as<FinalBoss>(call.reg(s2) - 0x250)->waypoints[7].next[0] = 0;
     call.leave(s2, call.reg(s3) + 0x280);
     call.leave(at, 0x43570000); // 215.0f
     f[14] = call.reg(at);
     call.move(a0, s2);
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector9)) return;
 afterMathfSetFVector9:
-    call.write<uint32_t>(call.reg(s2) + 0x10, 0);
+    as<FinalBoss>(call.reg(s2) - 0x280)->waypoints[8].nextCount = 0;
     call.leave(v0, 9);
     call.write<uint32_t>(call.reg(s3) + 0xec, call.reg(v0));
     if (call.callGuest(8, kCsCreate, kAfterCsCreate)) return;
@@ -2048,15 +2112,17 @@ afterHierCsAddToCsList:
     call.leave(at, 0xc2480000); // -50.0f
     f[27] = call.reg(at);
     call.leave(v1, as<FinalBoss>(call.reg(s3))->cs);
+    // type: v1 HierCsPool
     call.leave(a3, 1);
-    call.leave(a0, call.read<uint32_t>(call.reg(s3) + 0x9c));
+    call.leave(a0, as<FinalBoss>(call.reg(s3))->epNode);
     call.leave(a1, 0xc);
-    call.write<uint8_t>(call.reg(v1) + 0xc, call.reg(a3));
+    as<HierCsPool>(call.reg(v1))->drawMe = call.reg(a3);
     call.move(a2, s3);
-    call.write<uint32_t>(call.reg(v1), call.reg(a0));
+    as<HierCsPool>(call.reg(v1))->epNode = call.reg(a0);
     call.leave(v0, as<FinalBoss>(call.reg(s3))->cs);
+    // type: v0 HierCsPool
     f[24] = call.read<uint32_t>(0x4f7444); // 120.134f
-    call.write<uint8_t>(call.reg(v0) + 0xd, call.reg(a3));
+    as<HierCsPool>(call.reg(v0))->collideMe = call.reg(a3);
     f[23] = call.read<uint32_t>(0x4f7448); // -22.534f
     call.leave(a3, as<FinalBoss>(call.reg(s3))->cs);
     call.leave(a0, sdata->interactives);
@@ -2066,18 +2132,20 @@ afterHierCsAddToCsList:
 afterInteractivesAdd:
     f[21] = call.read<uint32_t>(0x4f7450); // -13.358f
     call.leave(v1, as<FinalBoss>(call.reg(s3))->cs);
+    // type: v1 HierCsPool
     call.leave(a0, 0xfffc0000);
     call.leave64(a0, call.reg64(a0) | 0x7full);
     call.leave64(v0, call.reg64(v0) & 0x7ffull);
-    call.leave(a2, call.read<uint32_t>(call.reg(v1)));
+    call.leave(a2, as<HierCsPool>(call.reg(v1))->epNode);
+    // type: a2 hierhead
     call.leave(v0, call.reg(v0) << 7);
     call.move(a1, s4);
     f[26] = call.read<uint32_t>(0x4f7454); // 56.207f
-    call.leave(v1, call.read<uint32_t>(call.reg(a2)));
+    call.leave(v1, as<hierhead>(call.reg(a2))->word);
     f[25] = call.read<uint32_t>(0x4f7458); // -41.346f
     call.leave64(v1, call.reg64(v1) & call.reg64(a0));
     call.leave64(v1, call.reg64(v1) | call.reg64(v0));
-    call.write<uint32_t>(call.reg(a2), call.reg(v1));
+    as<hierhead>(call.reg(a2))->word = call.reg(v1);
     call.leave(a0, as<FinalBoss>(call.reg(s3))->cs);
     call.leave(a0, call.reg(a0) + 0x10);
     if (call.callGuest(8, kMathfCopyVector, kAfterMathfCopyVector)) return;
@@ -2088,14 +2156,15 @@ afterPlightCreateBossLight:
     call.leave(at, 0xbf800000); // -1.0f
     f[14] = call.reg(at);
     call.move(a0, v0);
-    call.write<uint32_t>(call.reg(s3) + 0x9e0, call.reg(v0));
+    as<FinalBoss>(call.reg(s3))->light = call.reg(v0);
     f[12] = f[20];
     f[13] = f[20];
     if (call.callGuest(8, kPlightSetDirection, kAfterPlightSetDirection)) return;
 afterPlightSetDirection:
     call.leave(a0, as<FinalBoss>(call.reg(s3))->cs);
     call.leave(v1, 1);
-    call.leave(v0, call.read<uint32_t>(call.reg(s3) + 0x9e0));
+    call.leave(v0, as<FinalBoss>(call.reg(s3))->light);
+    // type: v0 PointLight
     call.leave(a2, 0);
     call.leave(a1, call.reg(a0) + 0x10);
     call.leave(at, 0x43480000); // 200.0f
@@ -2106,7 +2175,7 @@ afterPlightSetDirection:
     call.leave(at, 0x42c80000); // 100.0f
     f[14] = call.reg(at);
     f[13] = f[20];
-    call.write<uint32_t>(call.reg(v0) + 0x34, call.reg(v1));
+    as<PointLight>(call.reg(v0))->positional = call.reg(v1);
     call.leave(a0, call.reg(a0) + 0x20);
     if (call.callGuest(8, kForceFieldCreate, kAfterForceFieldCreate)) return;
 afterForceFieldCreate:
@@ -2177,7 +2246,8 @@ afterRegisterFodderLock:
     call.leave(v0, 0x1a0000);
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(v1, call.reg(v1) + call.reg(v0));
-    call.leave(a0, call.read<uint32_t>(call.reg(v1) + 0x6650));
+    // type: v1 TheGame 0x1a8000
+    call.leave(a0, as<TheGame>(call.reg(v1) - 0x1a8000)->gameMode);
     if (call.reg64(a0) != call.reg64(s6))
         goto normalHealth;
     f[0] = sdata->BLACK_RAZOR_INITIAL_HEALTH;
@@ -2188,12 +2258,14 @@ normalHealth:
     f[0] = sdata->BLACK_RAZOR_INITIAL_HEALTH;
     f[0] = bozo::ps2f::fromInt(f[0]);
 setHealth:
-    call.write<uint32_t>(call.reg(s5) + 0x3f0, f[0]);
-    call.write<uint32_t>(call.reg(s5) + 0x3f4, f[0]);
-    call.leave(v0, call.read<uint32_t>(call.reg(s5) + 0x2068));
+    // type: s5 Vehicle
+    as<Vehicle>(call.reg(s5))->maxHealth = f[0];
+    as<Vehicle>(call.reg(s5))->health = f[0];
+    call.leave(v0, as<Vehicle>(call.reg(s5))->destructible0);
+    // type: v0 Destructible
     if (call.reg64(v0) == 0)
         goto sounds;
-    call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x10));
+    call.leave(v1, as<Destructible>(call.reg(v0))->node);
     call.leave(v0, call.read<uint16_t>(sym::BLACK_RAZOR_INITIAL_HEALTH));
     call.write<uint16_t>(call.reg(v1) + 0xa, call.reg(v0));
 sounds:
@@ -2208,7 +2280,8 @@ afterInitHelicopterSound:
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(a0, 1);
     call.leave(v1, call.reg(v1) + call.reg(v0));
-    call.leave(v1, call.read<uint32_t>(call.reg(v1) + 0x6654));
+    // type: v1 TheGame 0x1a8000
+    call.leave(v1, as<TheGame>(call.reg(v1) - 0x1a8000)->difficulty);
     call.leave(v0, static_cast<int64_t>(call.reg64(v1)) < 2);
     if (call.reg64(v1) == call.reg64(a0))
         goto medium;
@@ -2722,7 +2795,7 @@ TMB_ROUTINE(0x10f7c0, "UpdateBoss__9FinalBoss", calls, none)
     call.leave(a1, call.reg(a1) + 0x10);
     if (call.callGuest(8, kMathfCopyVector, kAfterMathfCopyVector)) return;
 afterMathfCopyVector:
-    call.leave(v0, call.read<uint32_t>(call.reg(s1) + 0x20));
+    call.leave(v0, as<FinalBoss>(call.reg(s1))->dying);
     call.move(a0, s1);
     if (call.reg64(v0) == 0)
         goto alive;
@@ -2735,7 +2808,7 @@ alive:
     call.move(a0, s1);
     if (call.callGuest(8, kGetClosestPlayer, kAfterGetClosestPlayer)) return;
 afterGetClosestPlayer:
-    call.leave(v0, call.read<uint32_t>(call.reg(s1) + 0xf0));
+    call.leave(v0, as<FinalBoss>(call.reg(s1))->waypoint);
     call.leave(v1, 0x30);
     call.leave(a1, as<FinalBoss>(call.reg(s1))->state);
     call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(v0), call.reg(v1)));
@@ -2764,9 +2837,10 @@ state0:
     if (call.callGuest(8, kGetHeading, kAfterGetHeading1)) return;
 afterGetHeading1:
     call.leave(v0, as<FinalBoss>(call.reg(s1))->cs);
+    // type: v0 HierCsPool
     f[21] = f[0];
     call.leave(a0, call.sp() + 0x30);
-    f[0] = call.read<uint32_t>(call.reg(v0) + 0x68);
+    f[0] = as<HierCsPool>(call.reg(v0))->yaw;
     f[0] = bozo::fsub(ctx, f[0], f[21]);
     call.write<uint32_t>(call.sp() + 0x30, f[0]);
     if (call.callGuest(8, kBoundFAngle, kAfterBoundFAngle1)) return;
@@ -2781,11 +2855,12 @@ afterBoundFAngle1:
     if (call.callGuest(8, kSmoothEasyIn, kAfterSmoothEasyIn1)) return;
 afterSmoothEasyIn1:
     call.leave(v0, as<FinalBoss>(call.reg(s1))->cs);
+    // type: v0 HierCsPool
     f[14] = f[0];
     call.write<uint32_t>(call.reg(s1) + 0x94, f[0]);
     f[13] = f[21];
     f[15] = f[22];
-    f[12] = call.read<uint32_t>(call.reg(v0) + 0x68);
+    f[12] = as<HierCsPool>(call.reg(v0))->yaw;
     if (call.callGuest(8, kSmoothEasyInAngle, kAfterSmoothEasyInAngle1)) return;
 afterSmoothEasyInAngle1:
     call.leave(a0, as<FinalBoss>(call.reg(s1))->cs);
@@ -2867,9 +2942,10 @@ state1:
 afterGetHeading2:
     f[20] = call.read<uint32_t>(0x4f74a0); // 0.0001f
     call.leave(v0, as<FinalBoss>(call.reg(s1))->cs);
+    // type: v0 HierCsPool
     f[21] = f[0];
     call.leave(a0, call.sp() + 0x30);
-    f[0] = call.read<uint32_t>(call.reg(v0) + 0x68);
+    f[0] = as<HierCsPool>(call.reg(v0))->yaw;
     f[0] = bozo::fsub(ctx, f[0], f[21]);
     call.write<uint32_t>(call.sp() + 0x30, f[0]);
     if (call.callGuest(8, kBoundFAngle, kAfterBoundFAngle2)) return;
@@ -2884,23 +2960,26 @@ afterBoundFAngle2:
     if (call.callGuest(8, kSmoothEasyIn, kAfterSmoothEasyIn4)) return;
 afterSmoothEasyIn4:
     call.leave(v0, as<FinalBoss>(call.reg(s1))->cs);
+    // type: v0 HierCsPool
     f[14] = f[0];
     call.write<uint32_t>(call.reg(s1) + 0x94, f[0]);
     f[13] = f[21];
     f[15] = f[20];
-    f[12] = call.read<uint32_t>(call.reg(v0) + 0x68);
+    f[12] = as<HierCsPool>(call.reg(v0))->yaw;
     if (call.callGuest(8, kSmoothEasyInAngle, kAfterSmoothEasyInAngle2)) return;
 afterSmoothEasyInAngle2:
     call.leave(v0, as<FinalBoss>(call.reg(s1))->cs);
+    // type: v0 HierCsPool
     f[12] = f[21];
     call.move(a0, s1);
-    call.write<uint32_t>(call.reg(v0) + 0x68, f[0]);
+    as<HierCsPool>(call.reg(v0))->yaw = f[0];
     if (call.callGuest(8, kUpdateRot, kAfterUpdateRot2)) return;
 afterUpdateRot2:
     call.leave(v0, as<FinalBoss>(call.reg(s1))->cs);
+    // type: v0 HierCsPool
     call.leave(at, 0x43960000); // 300.0f
     f[1] = call.reg(at);
-    f[0] = call.read<uint32_t>(call.reg(v0) + 0x18);
+    f[0] = as<HierCsPool>(call.reg(v0))->positionZ;
     bozo::fcompare(ctx, bozo::ps2f::le(f[1], f[0]));
     if (!bozo::fcond(ctx))
     {
@@ -2919,9 +2998,10 @@ state1Part1:
     if (call.callGuest(8, kUpdateTrans, kAfterUpdateTrans1)) return;
 afterUpdateTrans1:
     call.leave(v0, as<FinalBoss>(call.reg(s1))->cs);
+    // type: v0 HierCsPool
     call.leave(at, 0x43af0000); // 350.0f
     f[1] = call.reg(at);
-    f[0] = call.read<uint32_t>(call.reg(v0) + 0x18);
+    f[0] = as<HierCsPool>(call.reg(v0))->positionZ;
     bozo::fcompare(ctx, bozo::ps2f::le(f[1], f[0]));
     call.leave(v0, sdata->firstField);
     if (!bozo::fcond(ctx))
@@ -2932,7 +3012,7 @@ afterUpdateTrans1:
         goto state1Part2;
     call.leave(v0, 8);
     call.leave(v1, 3);
-    call.write<uint32_t>(call.reg(s1) + 0xf0, call.reg(v0));
+    as<FinalBoss>(call.reg(s1))->waypoint = call.reg(v0);
     call.leave(s2, call.reg(s1) + 0x9e4);
     as<FinalBoss>(call.reg(s1))->state = call.reg(v1);
     goto state8Part3;
@@ -2976,7 +3056,7 @@ state1Part6:
     call.leave(v0, 8);
     call.leave(v1, 7);
 state1Part7:
-    call.write<uint32_t>(call.reg(s1) + 0xf0, call.reg(v0));
+    as<FinalBoss>(call.reg(s1))->waypoint = call.reg(v0);
     call.leave(s2, call.reg(s1) + 0x9e4);
     call.write<uint32_t>(call.reg(s1) + 0x94, f[20]);
     as<FinalBoss>(call.reg(s1))->state = call.reg(v1);
@@ -2992,9 +3072,10 @@ state2:
 afterGetHeading3:
     f[22] = 0;
     call.leave(v0, as<FinalBoss>(call.reg(s1))->cs);
+    // type: v0 HierCsPool
     f[21] = f[0];
     call.leave(a0, call.sp() + 0x30);
-    f[0] = call.read<uint32_t>(call.reg(v0) + 0x68);
+    f[0] = as<HierCsPool>(call.reg(v0))->yaw;
     f[0] = bozo::fsub(ctx, f[0], f[21]);
     call.write<uint32_t>(call.sp() + 0x30, f[0]);
     if (call.callGuest(8, kBoundFAngle, kAfterBoundFAngle3)) return;
@@ -3009,17 +3090,19 @@ afterBoundFAngle3:
     if (call.callGuest(8, kSmoothEasyIn, kAfterSmoothEasyIn6)) return;
 afterSmoothEasyIn6:
     call.leave(v0, as<FinalBoss>(call.reg(s1))->cs);
+    // type: v0 HierCsPool
     f[14] = f[0];
     call.write<uint32_t>(call.reg(s1) + 0x94, f[0]);
     f[13] = f[21];
     f[15] = f[20];
-    f[12] = call.read<uint32_t>(call.reg(v0) + 0x68);
+    f[12] = as<HierCsPool>(call.reg(v0))->yaw;
     if (call.callGuest(8, kSmoothEasyInAngle, kAfterSmoothEasyInAngle3)) return;
 afterSmoothEasyInAngle3:
     call.leave(v0, as<FinalBoss>(call.reg(s1))->cs);
+    // type: v0 HierCsPool
     f[12] = f[21];
     call.move(a0, s1);
-    call.write<uint32_t>(call.reg(v0) + 0x68, f[0]);
+    as<HierCsPool>(call.reg(v0))->yaw = f[0];
     if (call.callGuest(8, kUpdateRot, kAfterUpdateRot3)) return;
 afterUpdateRot3:
     f[12] = as<FinalBoss>(call.reg(s1))->speed;
@@ -3033,15 +3116,16 @@ afterSmoothEasyIn7:
     if (call.callGuest(8, kUpdateTrans, kAfterUpdateTrans2)) return;
 afterUpdateTrans2:
     call.leave(v0, as<FinalBoss>(call.reg(s1))->cs);
+    // type: v0 HierCsPool
     call.leave(at, 0xc3480000); // -200.0f
     f[1] = call.reg(at);
-    f[0] = call.read<uint32_t>(call.reg(v0) + 0x18);
+    f[0] = as<HierCsPool>(call.reg(v0))->positionZ;
     bozo::fcompare(ctx, bozo::ps2f::le(f[0], f[1]));
     call.leave(s2, call.reg(s1) + 0x9e4);
     if (!bozo::fcond(ctx))
         goto collide;
     as<FinalBoss>(call.reg(s1))->climbSpeed = f[22];
-    call.write<uint32_t>(call.reg(v0) + 0x18, f[1]);
+    as<HierCsPool>(call.reg(v0))->positionZ = f[1];
     call.write<uint32_t>(call.reg(s1) + 0x94, f[20]);
     as<FinalBoss>(call.reg(s1))->state = 0;
     goto state8Part3;
@@ -3054,9 +3138,10 @@ state3:
     if (call.callGuest(8, kGetHeading, kAfterGetHeading4)) return;
 afterGetHeading4:
     call.leave(v0, as<FinalBoss>(call.reg(s1))->cs);
+    // type: v0 HierCsPool
     f[21] = f[0];
     call.leave(a0, call.sp() + 0x30);
-    f[0] = call.read<uint32_t>(call.reg(v0) + 0x68);
+    f[0] = as<HierCsPool>(call.reg(v0))->yaw;
     f[0] = bozo::fsub(ctx, f[0], f[21]);
     call.write<uint32_t>(call.sp() + 0x30, f[0]);
     if (call.callGuest(8, kBoundFAngle, kAfterBoundFAngle4)) return;
@@ -3071,18 +3156,20 @@ afterBoundFAngle4:
     if (call.callGuest(8, kSmoothEasyIn, kAfterSmoothEasyIn8)) return;
 afterSmoothEasyIn8:
     call.leave(v0, as<FinalBoss>(call.reg(s1))->cs);
+    // type: v0 HierCsPool
     f[15] = f[20];
     call.write<uint32_t>(call.reg(s1) + 0x94, f[0]);
     f[14] = f[0];
     f[13] = f[21];
-    f[20] = call.read<uint32_t>(call.reg(v0) + 0x68);
+    f[20] = as<HierCsPool>(call.reg(v0))->yaw;
     f[12] = f[20];
     if (call.callGuest(8, kSmoothEasyInAngle, kAfterSmoothEasyInAngle4)) return;
 afterSmoothEasyInAngle4:
     call.leave(v0, as<FinalBoss>(call.reg(s1))->cs);
+    // type: v0 HierCsPool
     f[1] = bozo::fsub(ctx, f[0], f[20]);
     call.leave(a0, call.sp() + 0x34);
-    call.write<uint32_t>(call.reg(v0) + 0x68, f[0]);
+    as<HierCsPool>(call.reg(v0))->yaw = f[0];
     call.write<uint32_t>(call.sp() + 0x34, f[1]);
     if (call.callGuest(8, kBoundFAngle, kAfterBoundFAngle5)) return;
 afterBoundFAngle5:
@@ -3105,7 +3192,8 @@ afterBoundFAngle5:
     f[0] = bozo::fsub(ctx, f[20], f[12]);
 state3Part1:
     call.leave(v1, as<FinalBoss>(call.reg(s1))->cs);
-    call.write<uint32_t>(call.reg(v1) + 0x68, f[0]);
+    // type: v1 HierCsPool
+    as<HierCsPool>(call.reg(v1))->yaw = f[0];
 state3Part2:
     call.leave(a0, call.reg(v1) + 0x10);
     call.move(a1, s0);
@@ -3230,13 +3318,14 @@ afterMathfSetFVector1:
     call.leave(a0, as<FinalBoss>(call.reg(s1))->cs);
     goto state3Part7;
 state3Part6:
+    // type: v0 GameData -0x4d00
     call.leave(s0, call.sp() + 0x10);
-    f[12] = call.read<uint32_t>(call.reg(v0) + 0x5080);
+    f[12] = as<GameData>(call.reg(v0) + 0x4d00)->missileLauncher[0];
     call.move(a0, s0);
     call.leave(v0, call.reg(v0) + 0x5080);
     f[12] = f[12] ^ 0x80000000;
-    f[14] = call.read<uint32_t>(call.reg(v0) + 8);
-    f[13] = call.read<uint32_t>(call.reg(v0) + 4);
+    f[14] = as<GameData>(call.reg(v0) - 0x380)->missileLauncher[2];
+    f[13] = as<GameData>(call.reg(v0) - 0x380)->missileLauncher[1];
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector2)) return;
 afterMathfSetFVector2:
     call.leave(a0, as<FinalBoss>(call.reg(s1))->cs);
@@ -3264,13 +3353,15 @@ afterMathfRotationFromPointToPoint1:
     if (call.reg64(v0) == 0)
         goto state3Part8;
     call.leave(v0, as<FinalBoss>(call.reg(s1))->cs);
+    // type: v0 HierCsPool
     call.leave(a1, sdata->game);
     call.leave64(a0, call.reg64(a0) | 0xc20ull);
-    call.leave(v1, call.read<uint32_t>(call.reg(v0)));
+    call.leave(v1, as<HierCsPool>(call.reg(v0))->epNode);
+    // type: v1 hierhead
     call.move(t0, s0);
     call.leave(a0, call.reg(a1) + call.reg(a0));
     call.leave(a3, as<FinalBoss>(call.reg(s1))->closestPlayer);
-    call.leave(t2, call.read<uint32_t>(call.reg(v1)));
+    call.leave(t2, as<hierhead>(call.reg(v1))->word);
     call.leave(a1, 2);
     call.leave(a2, 0);
     call.move(t1, sp);
@@ -3311,9 +3402,10 @@ afterMathfRotationFromPointToPoint2:
     }
 state4Part1:
     call.leave(v0, as<FinalBoss>(call.reg(s1))->cs);
+    // type: v0 HierCsPool
     call.leave(a0, call.sp() + 0x30);
     f[1] = call.read<uint32_t>(call.sp() + 8);
-    f[0] = call.read<uint32_t>(call.reg(v0) + 0x68);
+    f[0] = as<HierCsPool>(call.reg(v0))->yaw;
     f[20] = call.read<uint32_t>(0x4f74fc); // 0.0001f
     f[0] = bozo::fsub(ctx, f[0], f[1]);
     f[21] = 0;
@@ -3332,22 +3424,25 @@ afterSmoothEasyIn12:
     call.write<uint32_t>(call.reg(s1) + 0x94, f[0]);
     f[14] = f[0];
     call.leave(v0, as<FinalBoss>(call.reg(s1))->cs);
+    // type: v0 HierCsPool
     f[15] = f[20];
     f[13] = call.read<uint32_t>(call.sp() + 8);
-    f[12] = call.read<uint32_t>(call.reg(v0) + 0x68);
+    f[12] = as<HierCsPool>(call.reg(v0))->yaw;
     if (call.callGuest(8, kSmoothEasyInAngle, kAfterSmoothEasyInAngle5)) return;
 afterSmoothEasyInAngle5:
     call.leave(v0, as<FinalBoss>(call.reg(s1))->cs);
+    // type: v0 HierCsPool
     f[15] = f[20];
     f[14] = call.read<uint32_t>(0x4f7508); // 0.01f
-    call.write<uint32_t>(call.reg(v0) + 0x68, f[0]);
-    f[12] = call.read<uint32_t>(call.reg(v0) + 0x60);
+    as<HierCsPool>(call.reg(v0))->yaw = f[0];
+    f[12] = as<HierCsPool>(call.reg(v0))->pitch;
     f[13] = call.read<uint32_t>(call.sp());
     if (call.callGuest(8, kSmoothEasyInAngle, kAfterSmoothEasyInAngle6)) return;
 afterSmoothEasyInAngle6:
     call.leave(v0, as<FinalBoss>(call.reg(s1))->cs);
+    // type: v0 HierCsPool
     call.move(a0, s1);
-    call.write<uint32_t>(call.reg(v0) + 0x60, f[0]);
+    as<HierCsPool>(call.reg(v0))->pitch = f[0];
     f[12] = call.read<uint32_t>(call.sp() + 8);
     if (call.callGuest(8, kUpdateRot, kAfterUpdateRot5)) return;
 afterUpdateRot5:
@@ -3363,9 +3458,10 @@ afterSmoothEasyIn13:
     if (call.callGuest(8, kUpdateTrans, kAfterUpdateTrans4)) return;
 afterUpdateTrans4:
     call.leave(v1, as<FinalBoss>(call.reg(s1))->cs);
+    // type: v1 HierCsPool
     call.leave(at, 0x43610000); // 225.0f
     f[13] = call.reg(at);
-    f[0] = call.read<uint32_t>(call.reg(v1) + 0x18);
+    f[0] = as<HierCsPool>(call.reg(v1))->positionZ;
     bozo::fcompare(ctx, bozo::ps2f::le(f[0], f[13]));
     if (!bozo::fcond(ctx))
     {
@@ -3375,13 +3471,15 @@ afterUpdateTrans4:
     as<FinalBoss>(call.reg(s1))->climbSpeed = f[21];
     f[14] = call.read<uint32_t>(0x4f7510); // 0.08f
     f[15] = call.read<uint32_t>(0x4f7514); // 0.001f
-    f[12] = call.read<uint32_t>(call.reg(v1) + 0x18);
+    f[12] = as<HierCsPool>(call.reg(v1))->positionZ;
     if (call.callGuest(8, kSmoothEasyIn, kAfterSmoothEasyIn14)) return;
 afterSmoothEasyIn14:
     call.leave(v1, as<FinalBoss>(call.reg(s1))->cs);
-    call.write<uint32_t>(call.reg(v1) + 0x18, f[0]);
+    // type: v1 HierCsPool
+    as<HierCsPool>(call.reg(v1))->positionZ = f[0];
     call.leave(v0, call.read<uint32_t>(call.reg(s1) + 0x28));
 state4Part2:
+    // type: v1 HierCsPool
     if (static_cast<int64_t>(call.reg64(v0)) > 0)
     {
         call.write<uint32_t>(call.reg(s1) + 0x30, 0);
@@ -3395,7 +3493,7 @@ state4Part2:
         call.write<uint32_t>(call.reg(s1) + 0x30, 0);
         goto state4Part5;
     }
-    f[0] = call.read<uint32_t>(call.reg(v1) + 0x60);
+    f[0] = as<HierCsPool>(call.reg(v1))->pitch;
     bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[21]));
     if (!bozo::fcond(ctx))
     {
@@ -3447,13 +3545,15 @@ afterMathfAddVector2:
     if (call.reg64(v0) == 0)
         goto afterCreateStaticWeapon2;
     call.leave(v0, as<FinalBoss>(call.reg(s1))->cs);
+    // type: v0 HierCsPool
     call.leave(a2, sdata->game);
     call.leave64(a0, call.reg64(a0) | 0xc20ull);
-    call.leave(v1, call.read<uint32_t>(call.reg(v0)));
+    call.leave(v1, as<HierCsPool>(call.reg(v0))->epNode);
+    // type: v1 hierhead
     call.leave(a1, 0xd);
     call.leave(a0, call.reg(a2) + call.reg(a0));
     call.leave(a3, as<FinalBoss>(call.reg(s1))->closestPlayer);
-    call.leave(t2, call.read<uint32_t>(call.reg(v1)));
+    call.leave(t2, as<hierhead>(call.reg(v1))->word);
     call.leave(a2, 0);
     call.move(t0, s0);
     call.move(t1, sp);
@@ -3496,13 +3596,15 @@ afterMathfAddVector3:
     if (call.reg64(v0) == 0)
         goto afterAnimationSetToBeginning2;
     call.leave(v0, as<FinalBoss>(call.reg(s1))->cs);
+    // type: v0 HierCsPool
     call.leave(v1, sdata->game);
     call.leave64(a0, call.reg64(a0) | 0xc20ull);
-    call.leave(a2, call.read<uint32_t>(call.reg(v0)));
+    call.leave(a2, as<HierCsPool>(call.reg(v0))->epNode);
+    // type: a2 hierhead
     call.move(t0, s0);
     call.leave(a0, call.reg(v1) + call.reg(a0));
     call.leave(a1, 0x22);
-    call.leave(t2, call.read<uint32_t>(call.reg(a2)));
+    call.leave(t2, as<hierhead>(call.reg(a2))->word);
     call.leave(a3, 0);
     call.leave(a2, 0);
     call.move(t1, sp);
@@ -3596,8 +3698,9 @@ afterMathfManhatDist2D3:
 state5Part1:
     as<FinalBoss>(call.reg(s1))->flightMode = call.reg(v0);
     call.leave(v0, as<FinalBoss>(call.reg(s1))->cs);
+    // type: v0 HierCsPool
     call.move(a0, s1);
-    f[12] = call.read<uint32_t>(call.reg(v0) + 0x68);
+    f[12] = as<HierCsPool>(call.reg(v0))->yaw;
     if (call.callGuest(8, kUpdateRot, kAfterUpdateRot6)) return;
 afterUpdateRot6:
     f[12] = as<FinalBoss>(call.reg(s1))->speed;
@@ -3617,7 +3720,7 @@ afterUpdateTrans5:
         if (c)
             goto afterCreateStaticWeapon5;
     }
-    call.leave(v1, call.read<uint32_t>(call.reg(s1) + 0x10));
+    call.leave(v1, as<FinalBoss>(call.reg(s1))->phase);
     {
         const bool c = call.reg64(v1) != call.reg64(v0);
         call.leave(v0, call.read<uint32_t>(sym::o_fbss));
@@ -3653,13 +3756,14 @@ afterMathfSetFVector3:
     call.leave(a0, as<FinalBoss>(call.reg(s1))->cs);
     goto state5Part3;
 state5Part2:
+    // type: v0 GameData -0x4d00
     call.leave(s0, call.sp() + 0x10);
-    f[12] = call.read<uint32_t>(call.reg(v0) + 0x5080);
+    f[12] = as<GameData>(call.reg(v0) + 0x4d00)->missileLauncher[0];
     call.move(a0, s0);
     call.leave(v0, call.reg(v0) + 0x5080);
     f[12] = f[12] ^ 0x80000000;
-    f[14] = call.read<uint32_t>(call.reg(v0) + 8);
-    f[13] = call.read<uint32_t>(call.reg(v0) + 4);
+    f[14] = as<GameData>(call.reg(v0) - 0x380)->missileLauncher[2];
+    f[13] = as<GameData>(call.reg(v0) - 0x380)->missileLauncher[1];
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector4)) return;
 afterMathfSetFVector4:
     call.leave(a0, as<FinalBoss>(call.reg(s1))->cs);
@@ -3688,13 +3792,15 @@ afterMathfRotationFromPointToPoint3:
     if (call.reg64(v0) == 0)
         goto afterCreateStaticWeapon5;
     call.leave(v0, as<FinalBoss>(call.reg(s1))->cs);
+    // type: v0 HierCsPool
     call.leave(a1, sdata->game);
     call.leave64(a0, call.reg64(a0) | 0xc20ull);
-    call.leave(v1, call.read<uint32_t>(call.reg(v0)));
+    call.leave(v1, as<HierCsPool>(call.reg(v0))->epNode);
+    // type: v1 hierhead
     call.move(t0, s0);
     call.leave(a0, call.reg(a1) + call.reg(a0));
     call.leave(a3, as<FinalBoss>(call.reg(s1))->closestPlayer);
-    call.leave(t2, call.read<uint32_t>(call.reg(v1)));
+    call.leave(t2, as<hierhead>(call.reg(v1))->word);
     call.move(t1, s2);
     call.leave(a1, 3);
     call.leave(a2, 0);
@@ -3733,13 +3839,14 @@ afterMathfSetFVector5:
     call.leave(a0, as<FinalBoss>(call.reg(s1))->cs);
     goto state5Part6;
 state5Part5:
+    // type: v0 GameData -0x4d00
     call.leave(s0, call.sp() + 0x10);
-    f[12] = call.read<uint32_t>(call.reg(v0) + 0x5080);
+    f[12] = as<GameData>(call.reg(v0) + 0x4d00)->missileLauncher[0];
     call.move(a0, s0);
     call.leave(v0, call.reg(v0) + 0x5080);
     f[12] = f[12] ^ 0x80000000;
-    f[14] = call.read<uint32_t>(call.reg(v0) + 8);
-    f[13] = call.read<uint32_t>(call.reg(v0) + 4);
+    f[14] = as<GameData>(call.reg(v0) - 0x380)->missileLauncher[2];
+    f[13] = as<GameData>(call.reg(v0) - 0x380)->missileLauncher[1];
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector6)) return;
 afterMathfSetFVector6:
     call.leave(a0, as<FinalBoss>(call.reg(s1))->cs);
@@ -3768,13 +3875,15 @@ afterMathfRotationFromPointToPoint4:
     if (call.reg64(v0) == 0)
         goto afterCreateStaticWeapon5;
     call.leave(v0, as<FinalBoss>(call.reg(s1))->cs);
+    // type: v0 HierCsPool
     call.leave(a1, sdata->game);
     call.leave64(a0, call.reg64(a0) | 0xc20ull);
-    call.leave(v1, call.read<uint32_t>(call.reg(v0)));
+    call.leave(v1, as<HierCsPool>(call.reg(v0))->epNode);
+    // type: v1 hierhead
     call.move(t0, s0);
     call.leave(a0, call.reg(a1) + call.reg(a0));
     call.leave(a3, as<FinalBoss>(call.reg(s1))->closestPlayer);
-    call.leave(t2, call.read<uint32_t>(call.reg(v1)));
+    call.leave(t2, as<hierhead>(call.reg(v1))->word);
     call.move(t1, s2);
     call.leave(a1, 2);
     call.leave(a2, 0);
@@ -3855,7 +3964,7 @@ state5Part13:
 state5Part14:
     call.leave(v1, 7);
 state5Part15:
-    call.write<uint32_t>(call.reg(s1) + 0xf0, call.reg(v0));
+    as<FinalBoss>(call.reg(s1))->waypoint = call.reg(v0);
     as<FinalBoss>(call.reg(s1))->state = call.reg(v1);
     goto state8Part3;
 state6:
@@ -3868,9 +3977,10 @@ state6:
     if (call.callGuest(8, kMathfRotationFromPointToPoint, kAfterMathfRotationFromPointToPoint5)) return;
 afterMathfRotationFromPointToPoint5:
     call.leave(v0, as<FinalBoss>(call.reg(s1))->cs);
+    // type: v0 HierCsPool
     call.leave(a0, call.sp() + 0x30);
     f[21] = call.read<uint32_t>(call.sp() + 8);
-    f[0] = call.read<uint32_t>(call.reg(v0) + 0x68);
+    f[0] = as<HierCsPool>(call.reg(v0))->yaw;
     f[0] = bozo::fsub(ctx, f[0], f[21]);
     call.write<uint32_t>(call.sp() + 0x30, f[0]);
     if (call.callGuest(8, kBoundFAngle, kAfterBoundFAngle7)) return;
@@ -3885,18 +3995,20 @@ afterBoundFAngle7:
     if (call.callGuest(8, kSmoothEasyIn, kAfterSmoothEasyIn16)) return;
 afterSmoothEasyIn16:
     call.leave(v0, as<FinalBoss>(call.reg(s1))->cs);
+    // type: v0 HierCsPool
     f[15] = f[20];
     call.write<uint32_t>(call.reg(s1) + 0x94, f[0]);
     f[14] = f[0];
     f[13] = f[21];
-    f[20] = call.read<uint32_t>(call.reg(v0) + 0x68);
+    f[20] = as<HierCsPool>(call.reg(v0))->yaw;
     f[12] = f[20];
     if (call.callGuest(8, kSmoothEasyInAngle, kAfterSmoothEasyInAngle7)) return;
 afterSmoothEasyInAngle7:
     call.leave(v0, as<FinalBoss>(call.reg(s1))->cs);
+    // type: v0 HierCsPool
     f[1] = bozo::fsub(ctx, f[0], f[20]);
     call.leave(a0, call.sp() + 0x34);
-    call.write<uint32_t>(call.reg(v0) + 0x68, f[0]);
+    as<HierCsPool>(call.reg(v0))->yaw = f[0];
     call.write<uint32_t>(call.sp() + 0x34, f[1]);
     if (call.callGuest(8, kBoundFAngle, kAfterBoundFAngle8)) return;
 afterBoundFAngle8:
@@ -3919,7 +4031,8 @@ afterBoundFAngle8:
     f[0] = bozo::fsub(ctx, f[20], f[12]);
 state6Part1:
     call.leave(v0, as<FinalBoss>(call.reg(s1))->cs);
-    call.write<uint32_t>(call.reg(v0) + 0x68, f[0]);
+    // type: v0 HierCsPool
+    as<HierCsPool>(call.reg(v0))->yaw = f[0];
     f[1] = call.read<uint32_t>(call.sp() + 0x30);
 state6Part2:
     f[0] = call.read<uint32_t>(0x4f7538); // 0.261799f
@@ -3938,9 +4051,10 @@ afterSmoothEasyIn17:
     as<FinalBoss>(call.reg(s1))->speed = f[0];
     f[15] = f[20];
     call.leave(v0, as<FinalBoss>(call.reg(s1))->cs);
+    // type: v0 HierCsPool
     f[13] = sdata->pitchWhenHover;
     f[14] = call.read<uint32_t>(0x4f7544); // 0.04f
-    f[12] = call.read<uint32_t>(call.reg(v0) + 0x60);
+    f[12] = as<HierCsPool>(call.reg(v0))->pitch;
     goto state6Part4;
 state6Part3:
     f[20] = call.read<uint32_t>(0x4f7548); // 0.0001f
@@ -3954,14 +4068,16 @@ afterSmoothEasyIn18:
     as<FinalBoss>(call.reg(s1))->speed = f[0];
     f[15] = f[20];
     call.leave(v0, as<FinalBoss>(call.reg(s1))->cs);
+    // type: v0 HierCsPool
     f[13] = call.read<uint32_t>(call.sp());
-    f[12] = call.read<uint32_t>(call.reg(v0) + 0x60);
+    f[12] = as<HierCsPool>(call.reg(v0))->pitch;
     f[14] = call.read<uint32_t>(0x4f7550); // 0.06f
 state6Part4:
      if (call.callGuest(8, kSmoothEasyIn, kAfterSmoothEasyIn19)) return;
 afterSmoothEasyIn19:
     call.leave(v0, as<FinalBoss>(call.reg(s1))->cs);
-    call.write<uint32_t>(call.reg(v0) + 0x60, f[0]);
+    // type: v0 HierCsPool
+    as<HierCsPool>(call.reg(v0))->pitch = f[0];
     f[12] = f[21];
     call.move(a0, s1);
     if (call.callGuest(8, kUpdateRot, kAfterUpdateRot7)) return;
@@ -4048,13 +4164,15 @@ afterMathfAddVector6:
     if (call.reg64(v0) == 0)
         goto afterCreateStaticWeapon6;
     call.leave(v0, as<FinalBoss>(call.reg(s1))->cs);
+    // type: v0 HierCsPool
     call.leave(v1, sdata->game);
     call.leave64(a0, call.reg64(a0) | 0xc20ull);
-    call.leave(a3, call.read<uint32_t>(call.reg(v0)));
+    call.leave(a3, as<HierCsPool>(call.reg(v0))->epNode);
+    // type: a3 hierhead
     call.leave(a1, 0xd);
     call.leave(a0, call.reg(v1) + call.reg(a0));
     call.leave(a2, 0);
-    call.leave(t2, call.read<uint32_t>(call.reg(a3)));
+    call.leave(t2, as<hierhead>(call.reg(a3))->word);
     call.move(t0, s0);
     call.leave(a3, 0);
     call.move(t1, sp);
@@ -4075,7 +4193,7 @@ state6Part8:
 afterMathfRand11:
     if (call.reg64(v0) != 0)
     {
-        call.leave(v1, call.read<uint32_t>(call.reg(s1) + 0x10));
+        call.leave(v1, as<FinalBoss>(call.reg(s1))->phase);
         goto state6Part9;
     }
     call.leave(a0, as<FinalBoss>(call.reg(s1))->cs);
@@ -4097,13 +4215,15 @@ afterMathfAddVector7:
     if (call.reg64(v0) == 0)
         goto afterCreateStaticWeapon7;
     call.leave(v0, as<FinalBoss>(call.reg(s1))->cs);
+    // type: v0 HierCsPool
     call.leave(v1, sdata->game);
     call.leave64(a0, call.reg64(a0) | 0xc20ull);
-    call.leave(a2, call.read<uint32_t>(call.reg(v0)));
+    call.leave(a2, as<HierCsPool>(call.reg(v0))->epNode);
+    // type: a2 hierhead
     call.move(t0, s0);
     call.leave(a0, call.reg(v1) + call.reg(a0));
     call.leave(a1, 0x22);
-    call.leave(t2, call.read<uint32_t>(call.reg(a2)));
+    call.leave(t2, as<hierhead>(call.reg(a2))->word);
     call.leave(a3, 0);
     call.leave(a2, 0);
     call.move(t1, sp);
@@ -4111,7 +4231,7 @@ afterMathfAddVector7:
     call.leave64(t2, call.reg64(t2) & 0x7ffull);
     if (call.callGuest(8, kCreateStaticWeapon, kAfterCreateStaticWeapon7)) return;
 afterCreateStaticWeapon7:
-    call.leave(v1, call.read<uint32_t>(call.reg(s1) + 0x10));
+    call.leave(v1, as<FinalBoss>(call.reg(s1))->phase);
 state6Part9:
     call.leave(v0, 3);
     {
@@ -4152,13 +4272,14 @@ afterMathfSetFVector7:
     call.leave(a0, as<FinalBoss>(call.reg(s1))->cs);
     goto state6Part11;
 state6Part10:
+    // type: v0 GameData -0x4d00
     call.leave(s0, call.sp() + 0x10);
-    f[12] = call.read<uint32_t>(call.reg(v0) + 0x5080);
+    f[12] = as<GameData>(call.reg(v0) + 0x4d00)->missileLauncher[0];
     call.move(a0, s0);
     call.leave(v0, call.reg(v0) + 0x5080);
     f[12] = f[12] ^ 0x80000000;
-    f[14] = call.read<uint32_t>(call.reg(v0) + 8);
-    f[13] = call.read<uint32_t>(call.reg(v0) + 4);
+    f[14] = as<GameData>(call.reg(v0) - 0x380)->missileLauncher[2];
+    f[13] = as<GameData>(call.reg(v0) - 0x380)->missileLauncher[1];
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector8)) return;
 afterMathfSetFVector8:
     call.leave(a0, as<FinalBoss>(call.reg(s1))->cs);
@@ -4179,13 +4300,15 @@ afterMathfAddVector8:
     if (call.reg64(v0) == 0)
         goto afterAnimationSetToBeginning4;
     call.leave(v0, as<FinalBoss>(call.reg(s1))->cs);
+    // type: v0 HierCsPool
     call.leave(a1, sdata->game);
     call.leave64(a0, call.reg64(a0) | 0xc20ull);
-    call.leave(v1, call.read<uint32_t>(call.reg(v0)));
+    call.leave(v1, as<HierCsPool>(call.reg(v0))->epNode);
+    // type: v1 hierhead
     call.move(t0, s0);
     call.leave(a0, call.reg(a1) + call.reg(a0));
     call.leave(a3, as<FinalBoss>(call.reg(s1))->closestPlayer);
-    call.leave(t2, call.read<uint32_t>(call.reg(v1)));
+    call.leave(t2, as<hierhead>(call.reg(v1))->word);
     call.leave(a1, 3);
     goto state6Part15;
 state6Part12:
@@ -4221,13 +4344,14 @@ afterMathfSetFVector9:
     call.leave(a0, as<FinalBoss>(call.reg(s1))->cs);
     goto state6Part14;
 state6Part13:
+    // type: v0 GameData -0x4d00
     call.leave(s0, call.sp() + 0x10);
-    f[12] = call.read<uint32_t>(call.reg(v0) + 0x5080);
+    f[12] = as<GameData>(call.reg(v0) + 0x4d00)->missileLauncher[0];
     call.move(a0, s0);
     call.leave(v0, call.reg(v0) + 0x5080);
     f[12] = f[12] ^ 0x80000000;
-    f[14] = call.read<uint32_t>(call.reg(v0) + 8);
-    f[13] = call.read<uint32_t>(call.reg(v0) + 4);
+    f[14] = as<GameData>(call.reg(v0) - 0x380)->missileLauncher[2];
+    f[13] = as<GameData>(call.reg(v0) - 0x380)->missileLauncher[1];
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector10)) return;
 afterMathfSetFVector10:
     call.leave(a0, as<FinalBoss>(call.reg(s1))->cs);
@@ -4248,13 +4372,15 @@ afterMathfAddVector9:
     if (call.reg64(v0) == 0)
         goto afterAnimationSetToBeginning4;
     call.leave(v0, as<FinalBoss>(call.reg(s1))->cs);
+    // type: v0 HierCsPool
     call.leave(a1, sdata->game);
     call.leave64(a0, call.reg64(a0) | 0xc20ull);
-    call.leave(v1, call.read<uint32_t>(call.reg(v0)));
+    call.leave(v1, as<HierCsPool>(call.reg(v0))->epNode);
+    // type: v1 hierhead
     call.move(t0, s0);
     call.leave(a0, call.reg(a1) + call.reg(a0));
     call.leave(a3, as<FinalBoss>(call.reg(s1))->closestPlayer);
-    call.leave(t2, call.read<uint32_t>(call.reg(v1)));
+    call.leave(t2, as<hierhead>(call.reg(v1))->word);
     call.leave(a1, 2);
 state6Part15:
     call.leave(a2, 0);
@@ -4320,9 +4446,10 @@ afterMathfRotationFromPointToPoint7:
     }
 state7Part1:
     call.leave(v0, as<FinalBoss>(call.reg(s1))->cs);
+    // type: v0 HierCsPool
     call.leave(a0, call.sp() + 0x30);
     f[21] = call.read<uint32_t>(call.sp() + 8);
-    f[0] = call.read<uint32_t>(call.reg(v0) + 0x68);
+    f[0] = as<HierCsPool>(call.reg(v0))->yaw;
     f[20] = call.read<uint32_t>(0x4f7560); // 0.0001f
     f[0] = bozo::fsub(ctx, f[0], f[21]);
     call.write<uint32_t>(call.sp() + 0x30, f[0]);
@@ -4338,18 +4465,20 @@ afterBoundFAngle9:
     if (call.callGuest(8, kSmoothEasyIn, kAfterSmoothEasyIn20)) return;
 afterSmoothEasyIn20:
     call.leave(v0, as<FinalBoss>(call.reg(s1))->cs);
+    // type: v0 HierCsPool
     f[15] = f[20];
     call.write<uint32_t>(call.reg(s1) + 0x94, f[0]);
     f[14] = f[0];
     f[13] = f[21];
-    f[20] = call.read<uint32_t>(call.reg(v0) + 0x68);
+    f[20] = as<HierCsPool>(call.reg(v0))->yaw;
     f[12] = f[20];
     if (call.callGuest(8, kSmoothEasyInAngle, kAfterSmoothEasyInAngle8)) return;
 afterSmoothEasyInAngle8:
     call.leave(v0, as<FinalBoss>(call.reg(s1))->cs);
+    // type: v0 HierCsPool
     f[1] = bozo::fsub(ctx, f[0], f[20]);
     call.leave(a0, call.sp() + 0x34);
-    call.write<uint32_t>(call.reg(v0) + 0x68, f[0]);
+    as<HierCsPool>(call.reg(v0))->yaw = f[0];
     call.write<uint32_t>(call.sp() + 0x34, f[1]);
     if (call.callGuest(8, kBoundFAngle, kAfterBoundFAngle10)) return;
 afterBoundFAngle10:
@@ -4372,7 +4501,8 @@ afterBoundFAngle10:
     f[0] = bozo::fsub(ctx, f[20], f[12]);
 state7Part2:
     call.leave(v0, as<FinalBoss>(call.reg(s1))->cs);
-    call.write<uint32_t>(call.reg(v0) + 0x68, f[0]);
+    // type: v0 HierCsPool
+    as<HierCsPool>(call.reg(v0))->yaw = f[0];
     f[1] = call.read<uint32_t>(call.sp() + 0x30);
 state7Part3:
     f[0] = call.read<uint32_t>(0x4f756c); // 0.261799f
@@ -4391,13 +4521,15 @@ afterSmoothEasyIn21:
     as<FinalBoss>(call.reg(s1))->speed = f[0];
     f[15] = f[20];
     call.leave(v0, as<FinalBoss>(call.reg(s1))->cs);
+    // type: v0 HierCsPool
     f[13] = sdata->pitchWhenHover;
     f[14] = call.read<uint32_t>(0x4f7578); // 0.04f
-    f[12] = call.read<uint32_t>(call.reg(v0) + 0x60);
+    f[12] = as<HierCsPool>(call.reg(v0))->pitch;
     if (call.callGuest(8, kSmoothEasyIn, kAfterSmoothEasyIn22)) return;
 afterSmoothEasyIn22:
     call.leave(v0, as<FinalBoss>(call.reg(s1))->cs);
-    call.write<uint32_t>(call.reg(v0) + 0x60, f[0]);
+    // type: v0 HierCsPool
+    as<HierCsPool>(call.reg(v0))->pitch = f[0];
     goto afterCreateStaticWeapon11;
 state7Part4:
     f[20] = call.read<uint32_t>(0x4f757c); // 0.0001f
@@ -4411,9 +4543,10 @@ afterSmoothEasyIn23:
     as<FinalBoss>(call.reg(s1))->speed = f[0];
     f[15] = f[20];
     call.leave(v0, as<FinalBoss>(call.reg(s1))->cs);
+    // type: v0 HierCsPool
     f[13] = call.read<uint32_t>(call.sp());
     f[14] = call.read<uint32_t>(0x4f7584); // 0.06f
-    f[12] = call.read<uint32_t>(call.reg(v0) + 0x60);
+    f[12] = as<HierCsPool>(call.reg(v0))->pitch;
     if (call.callGuest(8, kSmoothEasyIn, kAfterSmoothEasyIn24)) return;
 afterSmoothEasyIn24:
     call.leave(a1, as<FinalBoss>(call.reg(s1))->cs);
@@ -4436,7 +4569,7 @@ afterMathfRotationFromPointToPoint8:
 afterMathfRand16:
     if (call.reg64(v0) != 0)
     {
-        call.leave(v1, call.read<uint32_t>(call.reg(s1) + 0x10));
+        call.leave(v1, as<FinalBoss>(call.reg(s1))->phase);
         goto state7Part5;
     }
     call.leave(a0, as<FinalBoss>(call.reg(s1))->cs);
@@ -4458,13 +4591,15 @@ afterMathfAddVector10:
     if (call.reg64(v0) == 0)
         goto afterCreateStaticWeapon9;
     call.leave(v0, as<FinalBoss>(call.reg(s1))->cs);
+    // type: v0 HierCsPool
     call.leave(v1, sdata->game);
     call.leave64(a0, call.reg64(a0) | 0xc20ull);
-    call.leave(a2, call.read<uint32_t>(call.reg(v0)));
+    call.leave(a2, as<HierCsPool>(call.reg(v0))->epNode);
+    // type: a2 hierhead
     call.move(t0, s0);
     call.leave(a0, call.reg(v1) + call.reg(a0));
     call.leave(a1, 0x22);
-    call.leave(t2, call.read<uint32_t>(call.reg(a2)));
+    call.leave(t2, as<hierhead>(call.reg(a2))->word);
     call.leave(a3, 0);
     call.leave(a2, 0);
     call.move(t1, sp);
@@ -4472,7 +4607,7 @@ afterMathfAddVector10:
     call.leave64(t2, call.reg64(t2) & 0x7ffull);
     if (call.callGuest(8, kCreateStaticWeapon, kAfterCreateStaticWeapon9)) return;
 afterCreateStaticWeapon9:
-    call.leave(v1, call.read<uint32_t>(call.reg(s1) + 0x10));
+    call.leave(v1, as<FinalBoss>(call.reg(s1))->phase);
 state7Part5:
     call.leave(v0, 3);
     {
@@ -4511,13 +4646,14 @@ afterMathfSetFVector11:
     call.leave(a0, as<FinalBoss>(call.reg(s1))->cs);
     goto state7Part7;
 state7Part6:
+    // type: v0 GameData -0x4d00
     call.leave(s0, call.sp() + 0x10);
-    f[12] = call.read<uint32_t>(call.reg(v0) + 0x5080);
+    f[12] = as<GameData>(call.reg(v0) + 0x4d00)->missileLauncher[0];
     call.move(a0, s0);
     call.leave(v0, call.reg(v0) + 0x5080);
     f[12] = f[12] ^ 0x80000000;
-    f[14] = call.read<uint32_t>(call.reg(v0) + 8);
-    f[13] = call.read<uint32_t>(call.reg(v0) + 4);
+    f[14] = as<GameData>(call.reg(v0) - 0x380)->missileLauncher[2];
+    f[13] = as<GameData>(call.reg(v0) - 0x380)->missileLauncher[1];
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector12)) return;
 afterMathfSetFVector12:
     call.leave(a0, as<FinalBoss>(call.reg(s1))->cs);
@@ -4538,13 +4674,15 @@ afterMathfAddVector11:
     if (call.reg64(v0) == 0)
         goto afterCreateStaticWeapon11;
     call.leave(v0, as<FinalBoss>(call.reg(s1))->cs);
+    // type: v0 HierCsPool
     call.leave(a1, sdata->game);
     call.leave64(a0, call.reg64(a0) | 0xc20ull);
-    call.leave(v1, call.read<uint32_t>(call.reg(v0)));
+    call.leave(v1, as<HierCsPool>(call.reg(v0))->epNode);
+    // type: v1 hierhead
     call.move(t0, s0);
     call.leave(a0, call.reg(a1) + call.reg(a0));
     call.leave(a3, as<FinalBoss>(call.reg(s1))->closestPlayer);
-    call.leave(t2, call.read<uint32_t>(call.reg(v1)));
+    call.leave(t2, as<hierhead>(call.reg(v1))->word);
     call.leave(a1, 3);
     call.leave(a2, 0);
     call.move(t1, sp);
@@ -4585,13 +4723,14 @@ afterMathfSetFVector13:
     call.leave(a0, as<FinalBoss>(call.reg(s1))->cs);
     goto state7Part10;
 state7Part9:
+    // type: v0 GameData -0x4d00
     call.leave(s0, call.sp() + 0x10);
-    f[12] = call.read<uint32_t>(call.reg(v0) + 0x5080);
+    f[12] = as<GameData>(call.reg(v0) + 0x4d00)->missileLauncher[0];
     call.move(a0, s0);
     call.leave(v0, call.reg(v0) + 0x5080);
     f[12] = f[12] ^ 0x80000000;
-    f[14] = call.read<uint32_t>(call.reg(v0) + 8);
-    f[13] = call.read<uint32_t>(call.reg(v0) + 4);
+    f[14] = as<GameData>(call.reg(v0) - 0x380)->missileLauncher[2];
+    f[13] = as<GameData>(call.reg(v0) - 0x380)->missileLauncher[1];
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector14)) return;
 afterMathfSetFVector14:
     call.leave(a0, as<FinalBoss>(call.reg(s1))->cs);
@@ -4612,13 +4751,15 @@ afterMathfAddVector12:
     if (call.reg64(v0) == 0)
         goto afterCreateStaticWeapon11;
     call.leave(v0, as<FinalBoss>(call.reg(s1))->cs);
+    // type: v0 HierCsPool
     call.leave(a1, sdata->game);
     call.leave64(a0, call.reg64(a0) | 0xc20ull);
-    call.leave(v1, call.read<uint32_t>(call.reg(v0)));
+    call.leave(v1, as<HierCsPool>(call.reg(v0))->epNode);
+    // type: v1 hierhead
     call.move(t0, s0);
     call.leave(a0, call.reg(a1) + call.reg(a0));
     call.leave(a3, as<FinalBoss>(call.reg(s1))->closestPlayer);
-    call.leave(t2, call.read<uint32_t>(call.reg(v1)));
+    call.leave(t2, as<hierhead>(call.reg(v1))->word);
     call.leave(a1, 2);
     call.leave(a2, 0);
     call.move(t1, sp);
@@ -4683,9 +4824,10 @@ afterMathfManhatDist2D6:
 state8Part1:
     as<FinalBoss>(call.reg(s1))->flightMode = call.reg(v0);
     call.leave(v0, as<FinalBoss>(call.reg(s1))->cs);
+    // type: v0 HierCsPool
     call.move(a0, s1);
     f[21] = call.read<uint32_t>(0x4f7590); // 0.0001f
-    f[12] = call.read<uint32_t>(call.reg(v0) + 0x68);
+    f[12] = as<HierCsPool>(call.reg(v0))->yaw;
     if (call.callGuest(8, kUpdateRot, kAfterUpdateRot9)) return;
 afterUpdateRot9:
     f[12] = as<FinalBoss>(call.reg(s1))->speed;
@@ -4705,15 +4847,17 @@ afterUpdateTrans8:
     if (!bozo::fcond(ctx))
         goto state8Part2;
     call.leave(a0, as<FinalBoss>(call.reg(s1))->cs);
+    // type: a0 HierCsPool
     as<FinalBoss>(call.reg(s1))->rammed = 0;
-    call.write<uint8_t>(call.reg(a0) + 0xd, call.reg(v1));
+    as<HierCsPool>(call.reg(a0))->collideMe = call.reg(v1);
     call.leave(v0, as<FinalBoss>(call.reg(s1))->closestPlayer);
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x2b14));
+    // type: v0 Vehicle
+    call.leave(a0, as<Vehicle>(call.reg(v0))->fireFx);
     if (call.callGuest(8, kParticleKillFx, kAfterParticleKillFx)) return;
 afterParticleKillFx:
     call.leave(v0, 8);
     call.leave(v1, 3);
-    call.write<uint32_t>(call.reg(s1) + 0xf0, call.reg(v0));
+    as<FinalBoss>(call.reg(s1))->waypoint = call.reg(v0);
     call.write<uint32_t>(call.reg(s1) + 0x94, f[21]);
     as<FinalBoss>(call.reg(s1))->state = call.reg(v1);
 state8Part2:
@@ -4734,18 +4878,21 @@ afterTransform8:
     if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector13)) return;
 afterMathfAddVector13:
     call.leave(v0, as<FinalBoss>(call.reg(s1))->closestPlayer);
+    // type: v0 Vehicle
     call.leave64(a1, 0 | 0xffffull);
     call.leave64(a1, call.reg64(a1) << 40);
     f[1] = call.read<uint32_t>(call.sp() + 0x10);
     call.leave(a0, as<FinalBoss>(call.reg(s1))->cs);
-    call.write<uint32_t>(call.reg(v0) + 0x1d0, f[1]);
+    // type: a0 HierCsPool
+    as<Vehicle>(call.reg(v0))->positionWord = f[1];
     f[0] = call.read<uint32_t>(call.sp() + 0x14);
-    call.write<uint32_t>(call.reg(v0) + 0x1d4, f[0]);
+    as<Vehicle>(call.reg(v0))->positionWord4 = f[0];
     f[1] = call.read<uint32_t>(call.sp() + 0x18);
-    call.write<uint32_t>(call.reg(v0) + 0x1d8, f[1]);
-    call.write<uint8_t>(call.reg(a0) + 0xd, 0);
+    as<Vehicle>(call.reg(v0))->positionWord8 = f[1];
+    as<HierCsPool>(call.reg(a0))->collideMe = 0;
     call.leave(v1, as<FinalBoss>(call.reg(s1))->closestPlayer);
-    call.leave64(v0, call.read<uint64_t>(call.reg(v1) + 0x588));
+    // type: v1 Vehicle
+    call.leave64(v0, as<Vehicle>(call.reg(v1))->padDrive);
     call.leave64(v0, call.reg64(v0) & call.reg64(a1));
     if (call.reg64(v0) != 0)
     {
@@ -4764,7 +4911,8 @@ common:
     call.leave(v1, as<FinalBoss>(call.reg(s1))->cs);
     call.leave(s3, 0);
     call.leave(a1, call.reg(a0) + call.reg(v0));
-    call.leave(v0, call.read<uint32_t>(call.reg(a1) + 0x4b0));
+    // type: a1 TheGame 0x150000
+    call.leave(v0, as<TheGame>(call.reg(a1) - 0x150000)->camera[0].viewCount);
     call.leave(s5, call.reg(v1) + 0x10);
     if (static_cast<int64_t>(call.reg64(v0)) <= 0)
         goto commonPart1;
@@ -4782,7 +4930,8 @@ repeat1111c0:
     call.leave(s3, call.reg(s3) + 1);
     if (call.callGuest(8, kAddRadarSignal, kAfterAddRadarSignal)) return;
 afterAddRadarSignal:
-    call.leave(v0, call.read<uint32_t>(call.reg(s4) + 0x4b0));
+    // type: s4 TheGame 0x150000
+    call.leave(v0, as<TheGame>(call.reg(s4) - 0x150000)->camera[0].viewCount);
     call.leave(v0, static_cast<int64_t>(call.reg64(s3)) < static_cast<int64_t>(call.reg64(v0)));
     call.leave(s0, call.reg(s0) + 0xa00);
     if (call.reg64(v0) != 0)
@@ -4792,7 +4941,7 @@ afterAddRadarSignal:
     }
     call.leave(v1, as<FinalBoss>(call.reg(s1))->cs);
 commonPart1:
-    call.leave(v0, call.read<uint32_t>(call.reg(s1) + 0x20));
+    call.leave(v0, as<FinalBoss>(call.reg(s1))->dying);
     f[0] = std::bit_cast<uint32_t>(as<FVector>(call.reg(v1) + 0x10)->z);
     if (call.reg64(v0) != 0)
         goto commonPart2;
@@ -4804,10 +4953,11 @@ commonPart1:
     if (call.callGuest(8, kUpdateHelicopterSound, kAfterUpdateHelicopterSound)) return;
 afterUpdateHelicopterSound:
     call.leave(v1, as<FinalBoss>(call.reg(s1))->cs);
-    f[0] = call.read<uint32_t>(call.reg(v1) + 0x18);
+    // type: v1 HierCsPool
+    f[0] = as<HierCsPool>(call.reg(v1))->positionZ;
 commonPart2:
     call.move(a0, s2);
-    call.leave(a2, call.read<uint32_t>(call.reg(s1) + 0x3c));
+    call.leave(a2, as<FinalBoss>(call.reg(s1))->shieldHits);
     call.leave(a1, call.reg(v1) + 0x10);
     f[1] = bozo::ps2f::toInt(f[0]);
     call.leave(t0, f[1]);
@@ -4823,12 +4973,13 @@ afterGetVehicleFromName2:
     call.leave(at, 0x42c80000); // 100.0f
     f[1] = call.reg(at);
     call.leave(v0, as<Vehicle>(call.reg(s0))->cs);
-    f[0] = call.read<uint32_t>(call.reg(v0) + 0x18);
+    // type: v0 HierCsPool
+    f[0] = as<HierCsPool>(call.reg(v0))->positionZ;
     bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
     call.leave(v0, 3);
     if (!bozo::fcond(ctx))
         goto afterDriverSetDrivingMode2;
-    call.leave(v1, call.read<uint32_t>(call.reg(s1) + 0x10));
+    call.leave(v1, as<FinalBoss>(call.reg(s1))->phase);
     call.leave(a0, call.sp() + 0x10);
     if (call.reg64(v1) == call.reg64(v0))
         goto afterDriverSetDrivingMode2;
@@ -4857,10 +5008,11 @@ afterVehicleEnable2:
     if (call.callGuest(8, kDriverSetDrivingMode, kAfterDriverSetDrivingMode2)) return;
 afterDriverSetDrivingMode2:
     call.leave(v0, as<FinalBoss>(call.reg(s1))->cs);
-    call.leave(a0, call.read<uint32_t>(call.reg(s1) + 0x9e0));
-    f[14] = call.read<uint32_t>(call.reg(v0) + 0x18);
-    f[12] = call.read<uint32_t>(call.reg(v0) + 0x10);
-    f[13] = call.read<uint32_t>(call.reg(v0) + 0x14);
+    // type: v0 HierCsPool
+    call.leave(a0, as<FinalBoss>(call.reg(s1))->light);
+    f[14] = as<HierCsPool>(call.reg(v0))->positionZ;
+    f[12] = as<HierCsPool>(call.reg(v0))->positionX;
+    f[13] = as<HierCsPool>(call.reg(v0))->positionY;
     if (call.callGuest(8, kPlightSetPosition, kAfterPlightSetPosition)) return;
 afterPlightSetPosition:
     call.leave(v0, call.read<uint32_t>(call.reg(s1) + 0x28));
@@ -4873,7 +5025,8 @@ afterPlightSetPosition:
     call.write<uint32_t>(call.reg(s1) + 0x28, call.reg(v0));
 commonPart3:
     call.leave(v0, as<FinalBoss>(call.reg(s1))->closestPlayer);
-    call.leave64(v1, static_cast<uint64_t>(static_cast<int8_t>(call.read<uint8_t>(call.reg(v0) + 0x475))));
+    // type: v0 Vehicle
+    call.leave64(v1, static_cast<uint64_t>(static_cast<int8_t>(as<Vehicle>(call.reg(v0))->dead)));
     {
         const bool c = call.reg64(v1) == 0;
         call.leave(v1, 0x258);

@@ -8,3 +8,5 @@ c uint32_t deathFrames frames since it started going down (UpdateDeath)
 34 uint32_t pathPoint index of the path point it flies to (1..4; the points at +0x40, 16 bytes each)
 90 uint32_t hier its hierarchy; the cs's first word (InitBlimpAfter)
 98 uint32_t flameFx the flame particle fx handle started by TakeHit; killed and -1 on landing (UpdateDeath)
+40 uint32_t pathPointX (float) path point 0 x (the points from +0x40, 16 bytes each, indexed by pathPoint: UpdateBlimp steers toward it)
+44 uint32_t pathPointY (float) path point 0 y

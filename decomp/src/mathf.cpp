@@ -1161,7 +1161,8 @@ TMB_ROUTINE(0x1dbc60, "mathfRPHFromMatrix__FPA3_fP8_fvector", calls, none)
             bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
             const bool up = bozo::fcond(ctx);
             f[0] = call.read<uint32_t>(up ? kUp : kDown);
-            call.write<uint32_t>(call.reg(s1), f[0]);
+            // type: s1 FVector
+            as<FVector>(call.reg(s1))->x = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
             f[12] = call.read<uint32_t>(m + 4);
             f[13] = call.read<uint32_t>(m + 0x24);
             if (up)
@@ -1178,27 +1179,28 @@ TMB_ROUTINE(0x1dbc60, "mathfRPHFromMatrix__FPA3_fP8_fvector", calls, none)
         [[fallthrough]];
     }
     case kRooted:
-        f[12] = call.read<uint32_t>(call.reg(s0) + 0x18);
+    // type: s0 Matrix4
+        f[12] = std::bit_cast<uint32_t>(as<Matrix4>(call.reg(s0))->m12);
         f[13] = f[0];
         if (atan2(kRoll))
             return;
         [[fallthrough]];
     case kRoll:
-        call.write<uint32_t>(call.reg(s1), f[0]);
-        f[12] = call.read<uint32_t>(call.reg(s0) + 8) ^ kSign;
-        f[13] = call.read<uint32_t>(call.reg(s0) + 0x28);
+        as<FVector>(call.reg(s1))->x = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
+        f[12] = std::bit_cast<uint32_t>(as<Matrix4>(call.reg(s0))->m02) ^ kSign;
+        f[13] = std::bit_cast<uint32_t>(as<Matrix4>(call.reg(s0))->m22);
         if (atan2(kPitch))
             return;
         [[fallthrough]];
     case kPitch:
-        call.write<uint32_t>(call.reg(s1) + 4, f[0]);
-        f[13] = call.read<uint32_t>(call.reg(s0) + 0x14);
-        f[12] = call.read<uint32_t>(call.reg(s0) + 0x10);
+        as<FVector>(call.reg(s1))->y = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
+        f[13] = std::bit_cast<uint32_t>(as<Matrix4>(call.reg(s0))->m11);
+        f[12] = std::bit_cast<uint32_t>(as<Matrix4>(call.reg(s0))->m10);
         if (atan2(kHeading))
             return;
         [[fallthrough]];
     case kHeading:
-        call.write<uint32_t>(call.reg(s1) + 8, f[0]);
+        as<FVector>(call.reg(s1))->z = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
         goto done;
     case kFlatHeading:
         goto flatHeading;
@@ -1206,8 +1208,9 @@ TMB_ROUTINE(0x1dbc60, "mathfRPHFromMatrix__FPA3_fP8_fvector", calls, none)
         goto done;
     }
 flatHeading:
-    call.write<uint32_t>(call.reg(s1) + 8, f[0]);
-    call.write<uint32_t>(call.reg(s1) + 4, 0);
+    // type: s1 FVector
+    as<FVector>(call.reg(s1))->z = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
+    as<FVector>(call.reg(s1))->y = std::bit_cast<float>(static_cast<uint32_t>(0));
 done:
     call.close64(0x30, {{ra, 0x20}, {s1, 0x10}, {s0, 0}});
 }
@@ -2627,15 +2630,18 @@ TMB_ROUTINE(0x1dcad8, "mathfUnitizeQuaternion__FP8_fvectorT0f", calls, none)
         f[4] = f[0];
     else
         return;
-    f[1] = call.read<uint32_t>(call.reg(s1) + 0xc);
+        // type: s1 FVector
+    f[1] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s1))->w);
     f[0] = 0;
     bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
     if (bozo::fcond(ctx))
-        call.write<uint32_t>(call.reg(s0) + 0xc, f[4]);
+    // type: s0 FVector
+        as<FVector>(call.reg(s0))->w = std::bit_cast<float>(static_cast<uint32_t>(f[4]));
     else
     {
         f[0] = f[4] ^ 0x80000000u;
-        call.write<uint32_t>(call.reg(s0) + 0xc, f[0]);
+        // type: s0 FVector
+        as<FVector>(call.reg(s0))->w = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
     }
     call.close64(0x30, {{ra, 0x20}, {s1, 0x10}, {s0, 0}});
 }
@@ -2671,24 +2677,25 @@ TMB_ROUTINE(0x1db180, "mathfRotMatrixPH__FPA3_fP8_fvector", calls, none)
             return;
         [[fallthrough]];
     case kUnit:
-        f[12] = call.read<uint32_t>(call.reg(s1) + 8);
+    // type: s1 FVector
+        f[12] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s1))->z);
         if (call.callGuest(8, kSinf, kSinZ))
             return;
         [[fallthrough]];
     case kSinZ:
-        f[12] = call.read<uint32_t>(call.reg(s1) + 8);
+        f[12] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s1))->z);
         f[21] = f[0];
         if (call.callGuest(8, kCosf, kCosZ))
             return;
         [[fallthrough]];
     case kCosZ:
-        f[12] = call.read<uint32_t>(call.reg(s1));
+        f[12] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s1))->x);
         f[22] = f[0];
         if (call.callGuest(8, kSinf, kSinX))
             return;
         [[fallthrough]];
     case kSinX:
-        f[12] = call.read<uint32_t>(call.reg(s1));
+        f[12] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s1))->x);
         f[20] = f[0];
         if (call.callGuest(8, kCosf, kCosX))
             return;
@@ -2772,7 +2779,8 @@ TMB_ROUTINE(0x1dc6c0, "mathfNormalizeQuaternion__FP8_fvectorT0", calls, none)
         }
     }
     else if (call.from == kRooted)
-        f[5] = call.read<uint32_t>(call.reg(s0));
+    // type: s0 FVector
+        f[5] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s0))->x);
     else
         return;
     const uint32_t q = call.reg(s0), out = call.reg(s1);
@@ -3687,18 +3695,19 @@ TMB_ROUTINE(0x1db878, "mathfDumpMatrix__FPA3_f", calls, none)
     call.leave(s3, 0x4f0000);
     call.leave(s3, call.reg(s3) + 0x2d30);
     call.move(s0, a0);
-    f[12] = call.read<uint32_t>(call.reg(s0));
+    // type: s0 Matrix4
+    f[12] = std::bit_cast<uint32_t>(as<Matrix4>(call.reg(s0))->m00);
     if (call.callGuest(8, kFptodp, kRow0X)) return;
 row0X:
-    f[12] = call.read<uint32_t>(call.reg(s0) + 4);
+    f[12] = std::bit_cast<uint32_t>(as<Matrix4>(call.reg(s0))->m01);
     call.move(s4, v0);
     if (call.callGuest(8, kFptodp, kRow0Y)) return;
 row0Y:
-    f[12] = call.read<uint32_t>(call.reg(s0) + 8);
+    f[12] = std::bit_cast<uint32_t>(as<Matrix4>(call.reg(s0))->m02);
     call.move(s2, v0);
     if (call.callGuest(8, kFptodp, kRow0Z)) return;
 row0Z:
-    f[12] = call.read<uint32_t>(call.reg(s0) + 0xc);
+    f[12] = std::bit_cast<uint32_t>(as<Matrix4>(call.reg(s0))->m03);
     call.move(s1, v0);
     if (call.callGuest(8, kFptodp, kRow0W)) return;
 row0W:
@@ -3709,18 +3718,18 @@ row0W:
     call.move(t0, v0);
     if (call.callGuest(8, kPrintf, kRow0Printed)) return;
 row0Printed:
-    f[12] = call.read<uint32_t>(call.reg(s0) + 0x10);
+    f[12] = std::bit_cast<uint32_t>(as<Matrix4>(call.reg(s0))->m10);
     if (call.callGuest(8, kFptodp, kRow1X)) return;
 row1X:
-    f[12] = call.read<uint32_t>(call.reg(s0) + 0x14);
+    f[12] = std::bit_cast<uint32_t>(as<Matrix4>(call.reg(s0))->m11);
     call.move(s4, v0);
     if (call.callGuest(8, kFptodp, kRow1Y)) return;
 row1Y:
-    f[12] = call.read<uint32_t>(call.reg(s0) + 0x18);
+    f[12] = std::bit_cast<uint32_t>(as<Matrix4>(call.reg(s0))->m12);
     call.move(s2, v0);
     if (call.callGuest(8, kFptodp, kRow1Z)) return;
 row1Z:
-    f[12] = call.read<uint32_t>(call.reg(s0) + 0x1c);
+    f[12] = std::bit_cast<uint32_t>(as<Matrix4>(call.reg(s0))->m13);
     call.move(s1, v0);
     if (call.callGuest(8, kFptodp, kRow1W)) return;
 row1W:
@@ -3731,18 +3740,18 @@ row1W:
     call.move(t0, v0);
     if (call.callGuest(8, kPrintf, kRow1Printed)) return;
 row1Printed:
-    f[12] = call.read<uint32_t>(call.reg(s0) + 0x20);
+    f[12] = std::bit_cast<uint32_t>(as<Matrix4>(call.reg(s0))->m20);
     if (call.callGuest(8, kFptodp, kRow2X)) return;
 row2X:
-    f[12] = call.read<uint32_t>(call.reg(s0) + 0x24);
+    f[12] = std::bit_cast<uint32_t>(as<Matrix4>(call.reg(s0))->m21);
     call.move(s4, v0);
     if (call.callGuest(8, kFptodp, kRow2Y)) return;
 row2Y:
-    f[12] = call.read<uint32_t>(call.reg(s0) + 0x28);
+    f[12] = std::bit_cast<uint32_t>(as<Matrix4>(call.reg(s0))->m22);
     call.move(s2, v0);
     if (call.callGuest(8, kFptodp, kRow2Z)) return;
 row2Z:
-    f[12] = call.read<uint32_t>(call.reg(s0) + 0x2c);
+    f[12] = std::bit_cast<uint32_t>(as<Matrix4>(call.reg(s0))->m23);
     call.move(s1, v0);
     if (call.callGuest(8, kFptodp, kRow2W)) return;
 row2W:
@@ -3753,20 +3762,20 @@ row2W:
     call.move(t0, v0);
     if (call.callGuest(8, kPrintf, kRow2Printed)) return;
 row2Printed:
-    f[12] = call.read<uint32_t>(call.reg(s0) + 0x30);
+    f[12] = std::bit_cast<uint32_t>(as<Matrix4>(call.reg(s0))->m30);
     call.leave(s1, 0x4f0000);
     call.leave(s1, call.reg(s1) + 0x2d50);
     if (call.callGuest(8, kFptodp, kRow3X)) return;
 row3X:
-    f[12] = call.read<uint32_t>(call.reg(s0) + 0x34);
+    f[12] = std::bit_cast<uint32_t>(as<Matrix4>(call.reg(s0))->m31);
     call.move(s4, v0);
     if (call.callGuest(8, kFptodp, kRow3Y)) return;
 row3Y:
-    f[12] = call.read<uint32_t>(call.reg(s0) + 0x38);
+    f[12] = std::bit_cast<uint32_t>(as<Matrix4>(call.reg(s0))->m32);
     call.move(s3, v0);
     if (call.callGuest(8, kFptodp, kRow3Z)) return;
 row3Z:
-    f[12] = call.read<uint32_t>(call.reg(s0) + 0x3c);
+    f[12] = std::bit_cast<uint32_t>(as<Matrix4>(call.reg(s0))->m33);
     call.move(s2, v0);
     if (call.callGuest(8, kFptodp, kRow3W)) return;
 row3W:
@@ -3846,10 +3855,11 @@ normalCopied:
     call.move(a2, s2);
     if (call.callGuest(8, kMathfCrossProduct, kRow0Crossed)) return;
 row0Crossed:
-    f[0] = call.read<uint32_t>(call.reg(s0));
-    f[2] = call.read<uint32_t>(call.reg(s0) + 4);
+    // type: s0 Matrix4
+    f[0] = std::bit_cast<uint32_t>(as<Matrix4>(call.reg(s0))->m00);
+    f[2] = std::bit_cast<uint32_t>(as<Matrix4>(call.reg(s0))->m01);
     f[0] = f[0] & 0x7FFFFFFFu;
-    f[1] = call.read<uint32_t>(call.reg(s0) + 8);
+    f[1] = std::bit_cast<uint32_t>(as<Matrix4>(call.reg(s0))->m02);
     f[2] = f[2] & 0x7FFFFFFFu;
     f[3] = call.read<uint32_t>(0x4fa67c); // 0.96f
     f[1] = f[1] & 0x7FFFFFFFu;
@@ -3876,7 +3886,7 @@ tempCrossed:
     f[0] = call.read<uint32_t>(call.sp() + 8);
     call.move(a0, s0);
     call.move(a1, s0);
-    call.write<uint32_t>(call.reg(s0) + 8, f[0]);
+    as<Matrix4>(call.reg(s0))->m02 = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
     if (call.callGuest(8, kMathfNormalize, kRow0Normalized)) return;
 row0Normalized:
     call.move(a1, s0);
@@ -3902,7 +3912,8 @@ tempCrossed2:
     f[0] = call.read<uint32_t>(call.sp() + 8);
     call.move(a0, s1);
     call.move(a1, s1);
-    call.write<uint32_t>(call.reg(s0) + 0x18, f[0]);
+    // type: s0 Matrix4
+    as<Matrix4>(call.reg(s0))->m12 = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
     if (call.callGuest(8, kMathfNormalize, kRow1Normalized2)) return;
 row1Normalized2:
     call.move(a1, s1);

@@ -6,3 +6,8 @@ fc uint32_t islandSpeed (float) the island's sinking speed, 4/3 at prisonInitBef
 104 uint32_t craneFlags cranes destroyed: bit 0 the right one, bit 1 the left (prisonTriggerCraneDestruct, prisonUpdateCraneDestruct)
 108 uint32_t craneRightCounter frames since the right crane fell; its dust puffs by time, switch on past 320 (prisonUpdateCraneDestruct)
 118 uint32_t craneSwitch the crane switch turned on once any crane fell (prisonTriggerCraneDestruct)
+member d4 ElectrocutionPeds 1 electrocutionPeds
+10c uint32_t craneLeftCounter frames since the left crane fell; its dust puffs by time, its switch on past 320 (prisonUpdateCraneDestruct)
+110 uint32_t craneRightSwitchNode the right crane's switch, hierSetSwitch(.., 1) once craneRightCounter passes 320 (prisonUpdateCraneDestruct)
+114 uint32_t craneLeftSwitchNode the left crane's switch, hierSetSwitch(.., 1) once craneLeftCounter passes 320 (prisonUpdateCraneDestruct)
+member 11c PrisonLevelSound 1 levelSound

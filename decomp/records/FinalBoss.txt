@@ -8,3 +8,17 @@ c uint32_t flightMode 0 hover, 1 accelerating, 2 flying: picks the pitch (Update
 e0 uint32_t cs its cs record (InitBossAfter): position +0x10, the height +0x18
 e4 uint32_t closestPlayerDistance (float) distance to the nearest player's vehicle (GetClosestPlayer)
 e8 uint32_t closestPlayer the nearest player's vehicle (GetClosestPlayer); sparks at its +0x1d0 (CheckCollision)
+4 uint32_t started 1 once (re)started (InitBossBefore, RegenBoss)
+10 uint32_t phase 2 at InitBossBefore, 3 once the shield is down (TakeHit); in phases 2 and 3 GetNextAttractPt heads for waypoint 8 and sets +0x8 1
+18 uint32_t initialHealth BLACK_RAZOR_INITIAL_HEALTH (InitBossBefore)
+1c uint32_t health the health: nothing hurts it at 0 or less (TakeHit); 3 at RegenBoss
+20 uint32_t dying set when the boss is shot down (TakeHit): UpdateBoss then only runs UpdateDeath
+24 uint32_t deathTimer frames since the boss was shot down (UpdateDeath): the body hidden at 120
+3c uint32_t shieldHits shield hits taken (TakeHit): the third switches the shield off
+9c uint32_t epNode the boss's hierarchy node (AddEpNode), drawn by its cs (InitBossAfter)
+f0 uint32_t waypoint the current waypoint (index into +0x100; GetClosestAttractPt, GetNextAttractPt)
+f4 uint32_t previousWaypoint the waypoint before (-1 at start; GetNextAttractPt avoids going back to it)
+member 100 BossWaypoint 9 waypoints
+member 700 HelicopterSound 1 helicopterSound
+9e0 uint32_t light the boss light (InitBossAfter: pointing down, its +0x34 = 1); follows the cs (UpdateBoss)
+member 9e4 FinalBossSound 1 bossSound

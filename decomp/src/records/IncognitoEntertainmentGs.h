@@ -13,7 +13,14 @@ namespace tmb::decomp::records
 #pragma pack(push, 1)
     struct IncognitoEntertainmentGs
     {
-        uint64_t disp0Pmode;                     // +0x0 buffer 0's display env: PMODE (ieGsPutDispEnv sets EN1 = field > 0 and EN2; sceGsSetDefDispEnv)
+        union
+        {
+            uint64_t disp0Pmode;                 // +0x0 buffer 0's display env: PMODE (ieGsPutDispEnv sets EN1 = field > 0 and EN2; sceGsSetDefDispEnv)
+            struct
+            {
+                uint32_t disp0PmodeLow;          // +0x0 PMODE's low word (ieGsPutDispEnv reads and rewrites it with EN1/EN2 for the buffer's display env, db + 0x40 * id)
+            };
+        };
         uint64_t disp0Smode2;                    // +0x8 buffer 0's SMODE2
         uint64_t disp0Dispfb2;                   // +0x10 buffer 0's DISPFB2 (ieGsSetDefDBuffDc fills the frame-buffer page)
         uint64_t disp0Display2;                  // +0x18 buffer 0's DISPLAY2 (ieGsSetDefDBuffDc)
@@ -125,6 +132,7 @@ namespace tmb::decomp::records
 #pragma pack(pop)
     static_assert(sizeof(IncognitoEntertainmentGs) == 0x360);
     static_assert(offsetof(IncognitoEntertainmentGs, disp0Pmode) == 0x0);
+    static_assert(offsetof(IncognitoEntertainmentGs, disp0PmodeLow) == 0x0);
     static_assert(offsetof(IncognitoEntertainmentGs, disp0Smode2) == 0x8);
     static_assert(offsetof(IncognitoEntertainmentGs, disp0Dispfb2) == 0x10);
     static_assert(offsetof(IncognitoEntertainmentGs, disp0Display2) == 0x18);

@@ -16,11 +16,13 @@ using tmb::decomp::records::hierhead;
 #include <bit>
 using tmb::decomp::sdata;
 #include "tmb/decomp/routine.h"
+#include "records/TodInfo14.h"
 #include "records/CTODLinkList.h"
 #include "bozo/recomp.h"
 
 namespace sym = tmb::decomp::symbols;
 using tmb::decomp::Call;
+using tmb::decomp::records::TodInfo14;
 using tmb::decomp::records::CTODLinkList;
 
 // todDisable()
@@ -1052,112 +1054,120 @@ TMB_ROUTINE(0x1f7c10, "todGetTOD__FPiPfP10_todInfo14", calls, none)
     call.write<uint32_t>(call.reg(a1), f[0]);
     call.write<uint32_t>(call.sp(), 0);
 nextInfo:
+    // type: fp TodInfo14
     call.leave(v0, call.read<uint32_t>(call.sp() + 0x10));
+    // type: v0 TodInfo14
     call.leave(v1, call.read<uint32_t>(call.sp()));
-    f[0] = call.read<uint32_t>(call.reg(v0));
+    f[0] = as<TodInfo14>(call.reg(v0))->hour;
     call.leave(v0, call.reg(v1) << 7);
-    call.write<uint32_t>(call.reg(fp), f[0]);
+    as<TodInfo14>(call.reg(fp))->hour = f[0];
     call.leave(v1, call.reg(t9) + call.reg(v0));
+    // type: v1 TodInfo14
     call.move(a0, v1);
     call.move(a1, v1);
-    f[0] = call.read<uint32_t>(call.reg(v1) + 4);
+    f[0] = as<TodInfo14>(call.reg(v1))->ambientRed;
     call.move(a2, v1);
     call.move(t8, v1);
     call.move(a3, v1);
-    call.write<uint32_t>(call.reg(fp) + 4, f[0]);
+    as<TodInfo14>(call.reg(fp))->ambientRed = f[0];
     call.move(t0, v1);
     call.move(t1, v1);
     call.move(t2, v1);
-    f[0] = call.read<uint32_t>(call.reg(a0) + 8);
+    f[0] = as<TodInfo14>(call.reg(a0))->ambientGreen;
     call.move(t3, v1);
     call.move(t4, v1);
     call.move(t5, v1);
-    call.write<uint32_t>(call.reg(fp) + 8, f[0]);
+    as<TodInfo14>(call.reg(fp))->ambientGreen = f[0];
     call.move(t6, v1);
     call.move(t7, v1);
     call.move(s0, v1);
-    f[0] = call.read<uint32_t>(call.reg(a1) + 0xc);
+    f[0] = as<TodInfo14>(call.reg(a1))->ambientBlue;
     call.move(s1, v1);
     call.move(s2, v1);
     call.move(s3, v1);
-    call.write<uint32_t>(call.reg(fp) + 0xc, f[0]);
+    as<TodInfo14>(call.reg(fp))->ambientBlue = f[0];
     call.move(s4, v1);
     call.move(s5, v1);
     call.move(s6, v1);
-    f[0] = call.read<uint32_t>(call.reg(a2) + 0x10);
+    f[0] = as<TodInfo14>(call.reg(a2))->fogMin;
     call.move(s7, v1);
     call.write<uint32_t>(call.sp() + 0x20, call.reg(t8));
     call.move(v0, v1);
-    call.write<uint32_t>(call.reg(fp) + 0x10, f[0]);
+    as<TodInfo14>(call.reg(fp))->fogMin = f[0];
     call.write<uint32_t>(call.sp() + 4, call.reg(t8));
     call.write<uint32_t>(call.sp() + 8, call.reg(t8));
     call.write<uint32_t>(call.sp() + 0xc, call.reg(t8));
-    f[0] = call.read<uint32_t>(call.reg(a3) + 0x14);
+    f[0] = as<TodInfo14>(call.reg(a3))->fogMax;
     call.leave(a3, call.read<uint32_t>(call.sp()));
     call.leave(a3, call.reg(a3) + 1);
     call.write<uint32_t>(call.sp(), call.reg(a3));
-    call.write<uint32_t>(call.reg(fp) + 0x14, f[0]);
-    f[0] = call.read<uint32_t>(call.reg(t0) + 0x18);
+    as<TodInfo14>(call.reg(fp))->fogMax = f[0];
+    f[0] = as<TodInfo14>(call.reg(t0))->fogMost;
     call.leave(t8, call.read<uint32_t>(call.sp()));
-    call.write<uint32_t>(call.reg(fp) + 0x18, f[0]);
+    as<TodInfo14>(call.reg(fp))->fogMost = f[0];
     call.leave(a3, static_cast<int64_t>(call.reg64(t8)) < 12);
-    f[1] = call.read<uint32_t>(call.reg(v1) + 0x1c);
-    call.write<uint32_t>(call.reg(fp) + 0x1c, f[1]);
-    f[0] = call.read<uint32_t>(call.reg(t1) + 0x20);
-    call.write<uint32_t>(call.reg(fp) + 0x20, f[0]);
-    f[1] = call.read<uint32_t>(call.reg(t2) + 0x24);
-    call.write<uint32_t>(call.reg(fp) + 0x24, f[1]);
-    f[0] = call.read<uint32_t>(call.reg(t3) + 0x28);
-    call.write<uint32_t>(call.reg(fp) + 0x28, f[0]);
-    f[1] = call.read<uint32_t>(call.reg(t4) + 0x2c);
-    call.write<uint32_t>(call.reg(fp) + 0x2c, f[1]);
-    f[0] = call.read<uint32_t>(call.reg(t5) + 0x30);
-    call.write<uint32_t>(call.reg(fp) + 0x30, f[0]);
-    f[1] = call.read<uint32_t>(call.reg(a0) + 0x34);
-    call.write<uint32_t>(call.reg(fp) + 0x34, f[1]);
-    f[0] = call.read<uint32_t>(call.reg(t6) + 0x38);
-    call.write<uint32_t>(call.reg(fp) + 0x38, f[0]);
-    f[1] = call.read<uint32_t>(call.reg(t7) + 0x3c);
-    call.write<uint32_t>(call.reg(fp) + 0x3c, f[1]);
-    f[0] = call.read<uint32_t>(call.reg(s0) + 0x40);
-    call.write<uint32_t>(call.reg(fp) + 0x40, f[0]);
-    f[1] = call.read<uint32_t>(call.reg(s1) + 0x44);
-    call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x5c));
-    call.write<uint32_t>(call.reg(fp) + 0x44, f[1]);
-    call.write<uint32_t>(call.reg(fp) + 0x5c, call.reg(v1));
-    f[0] = call.read<uint32_t>(call.reg(s2) + 0x48);
-    call.write<uint32_t>(call.reg(fp) + 0x48, f[0]);
-    f[1] = call.read<uint32_t>(call.reg(a1) + 0x4c);
-    call.write<uint32_t>(call.reg(fp) + 0x4c, f[1]);
-    f[0] = call.read<uint32_t>(call.reg(s3) + 0x50);
-    call.write<uint32_t>(call.reg(fp) + 0x50, f[0]);
-    f[1] = call.read<uint32_t>(call.reg(s4) + 0x54);
-    call.write<uint32_t>(call.reg(fp) + 0x54, f[1]);
-    f[0] = call.read<uint32_t>(call.reg(s5) + 0x58);
-    call.write<uint32_t>(call.reg(fp) + 0x58, f[0]);
-    f[1] = call.read<uint32_t>(call.reg(s6) + 0x60);
-    call.write<uint32_t>(call.reg(fp) + 0x60, f[1]);
-    f[0] = call.read<uint32_t>(call.reg(s7) + 0x64);
-    call.write<uint32_t>(call.reg(fp) + 0x64, f[0]);
-    f[1] = call.read<uint32_t>(call.reg(a2) + 0x68);
-    call.write<uint32_t>(call.reg(fp) + 0x68, f[1]);
+    f[1] = as<TodInfo14>(call.reg(v1))->fogFarClip;
+    as<TodInfo14>(call.reg(fp))->fogFarClip = f[1];
+    f[0] = as<TodInfo14>(call.reg(t1))->fogRed;
+    as<TodInfo14>(call.reg(fp))->fogRed = f[0];
+    f[1] = as<TodInfo14>(call.reg(t2))->fogGreen;
+    as<TodInfo14>(call.reg(fp))->fogGreen = f[1];
+    f[0] = as<TodInfo14>(call.reg(t3))->fogBlue;
+    as<TodInfo14>(call.reg(fp))->fogBlue = f[0];
+    f[1] = as<TodInfo14>(call.reg(t4))->bgRed;
+    as<TodInfo14>(call.reg(fp))->bgRed = f[1];
+    f[0] = as<TodInfo14>(call.reg(t5))->bgGreen;
+    as<TodInfo14>(call.reg(fp))->bgGreen = f[0];
+    f[1] = as<TodInfo14>(call.reg(a0))->bgBlue;
+    as<TodInfo14>(call.reg(fp))->bgBlue = f[1];
+    f[0] = as<TodInfo14>(call.reg(t6))->dirHeading;
+    as<TodInfo14>(call.reg(fp))->dirHeading = f[0];
+    f[1] = as<TodInfo14>(call.reg(t7))->dirPitch;
+    as<TodInfo14>(call.reg(fp))->dirPitch = f[1];
+    f[0] = as<TodInfo14>(call.reg(s0))->dirRed;
+    as<TodInfo14>(call.reg(fp))->dirRed = f[0];
+    f[1] = as<TodInfo14>(call.reg(s1))->dirGreen;
+    call.leave(v1, as<TodInfo14>(call.reg(v0))->skyMode);
+    as<TodInfo14>(call.reg(fp))->dirGreen = f[1];
+    as<TodInfo14>(call.reg(fp))->skyMode = call.reg(v1);
+    f[0] = as<TodInfo14>(call.reg(s2))->dirBlue;
+    as<TodInfo14>(call.reg(fp))->dirBlue = f[0];
+    f[1] = as<TodInfo14>(call.reg(a1))->backIntensity;
+    as<TodInfo14>(call.reg(fp))->backIntensity = f[1];
+    f[0] = as<TodInfo14>(call.reg(s3))->backRed;
+    as<TodInfo14>(call.reg(fp))->backRed = f[0];
+    f[1] = as<TodInfo14>(call.reg(s4))->backGreen;
+    as<TodInfo14>(call.reg(fp))->backGreen = f[1];
+    f[0] = as<TodInfo14>(call.reg(s5))->backBlue;
+    as<TodInfo14>(call.reg(fp))->backBlue = f[0];
+    f[1] = as<TodInfo14>(call.reg(s6))->skyMod0;
+    as<TodInfo14>(call.reg(fp))->skyMod0 = f[1];
+    f[0] = as<TodInfo14>(call.reg(s7))->skyMod1;
+    as<TodInfo14>(call.reg(fp))->skyMod1 = f[0];
+    f[1] = as<TodInfo14>(call.reg(a2))->skyMod2;
+    as<TodInfo14>(call.reg(fp))->skyMod2 = f[1];
     call.leave(v0, call.read<uint32_t>(call.sp() + 0x20));
-    f[0] = call.read<uint32_t>(call.reg(v0) + 0x6c);
-    call.write<uint32_t>(call.reg(fp) + 0x6c, f[0]);
+    // type: v0 TodInfo14
+    f[0] = as<TodInfo14>(call.reg(v0))->skyMod3;
+    as<TodInfo14>(call.reg(fp))->skyMod3 = f[0];
     call.leave(v1, call.read<uint32_t>(call.sp() + 4));
-    f[1] = call.read<uint32_t>(call.reg(v1) + 0x70);
-    call.write<uint32_t>(call.reg(fp) + 0x70, f[1]);
+    // type: v1 TodInfo14
+    f[1] = as<TodInfo14>(call.reg(v1))->skyMod4;
+    as<TodInfo14>(call.reg(fp))->skyMod4 = f[1];
     call.leave(t8, call.read<uint32_t>(call.sp() + 8));
-    f[0] = call.read<uint32_t>(call.reg(t8) + 0x74);
-    call.write<uint32_t>(call.reg(fp) + 0x74, f[0]);
+    // type: t8 TodInfo14
+    f[0] = as<TodInfo14>(call.reg(t8))->skyMod5;
+    as<TodInfo14>(call.reg(fp))->skyMod5 = f[0];
     call.leave(v0, call.read<uint32_t>(call.sp() + 0xc));
-    f[1] = call.read<uint32_t>(call.reg(v0) + 0x78);
-    call.write<uint32_t>(call.reg(fp) + 0x78, f[1]);
+    // type: v0 TodInfo14
+    f[1] = as<TodInfo14>(call.reg(v0))->skyMod6;
+    as<TodInfo14>(call.reg(fp))->skyMod6 = f[1];
     call.leave(v1, call.read<uint32_t>(call.sp() + 0x10));
-    f[0] = call.read<uint32_t>(call.reg(v1) + 0x7c);
+    // type: v1 TodInfo14
+    f[0] = as<TodInfo14>(call.reg(v1))->skyMod7;
     call.leave(v1, call.reg(v1) + 0x80);
     call.write<uint32_t>(call.sp() + 0x10, call.reg(v1));
-    call.write<uint32_t>(call.reg(fp) + 0x7c, f[0]);
+    as<TodInfo14>(call.reg(fp))->skyMod7 = f[0];
     call.leave(fp, call.reg(fp) + 0x80);
     if (call.reg64(a3) != 0)
     {
@@ -1249,11 +1259,12 @@ version10:
     call.leave(t0, 0xb);
     call.leave(a0, call.reg(v0) + 0x5c);
 next10:
+    // type: a0 TodInfo14 0x5c
     f[0] = call.read<uint32_t>(call.reg(v1) + 4);
     call.leave(t0, call.reg(t0) - 0x1);
     call.leave(v0, call.read<uint32_t>(call.reg(v1) + 0x20));
     call.write<uint32_t>(call.reg(a0) - 0x58, f[0]);
-    call.write<uint32_t>(call.reg(a0), call.reg(v0));
+    as<TodInfo14>(call.reg(a0) - 0x5c)->skyMode = call.reg(v0);
     f[0] = call.read<uint32_t>(call.reg(v1) + 8);
     call.write<uint32_t>(call.reg(a0) - 0x54, f[0]);
     f[1] = call.read<uint32_t>(call.reg(v1) + 0xc);
@@ -1284,6 +1295,7 @@ version11:
     call.leave(t0, 0xb);
     call.leave(a0, call.reg(v0) + 0x6c);
 next11:
+    // type: a0 TodInfo14 0x6c
     f[0] = call.read<uint32_t>(call.reg(v1) + 4);
     call.leave(t0, call.reg(t0) - 0x1);
     call.leave(v0, call.read<uint32_t>(call.reg(v1) + 0x20));
@@ -1309,7 +1321,7 @@ next11:
     call.write<uint32_t>(call.reg(a0) - 0x4, f[0]);
     f[1] = call.read<uint32_t>(call.reg(v1) + 0x38);
     call.leave(v1, call.reg(v1) + 0x3c);
-    call.write<uint32_t>(call.reg(a0), f[1]);
+    as<TodInfo14>(call.reg(a0) - 0x6c)->skyMod3 = f[1];
     call.leave(a0, call.reg(a0) + 0x80);
     if (static_cast<int64_t>(call.reg64(t0)) >= 0)
     {
@@ -1328,6 +1340,8 @@ version12:
     call.leave(a2, call.reg(v0) + 0x68);
     call.leave(a1, call.reg(v0) + 0x6c);
 next12:
+    // type: a2 TodInfo14 0x68
+    // type: a1 TodInfo14 0x6c
     f[0] = call.read<uint32_t>(call.reg(a0) + 4);
     call.leave(t0, call.reg(t0) + 1);
     call.leave(v0, call.read<uint32_t>(call.reg(a0) + 0x40));
@@ -1367,11 +1381,11 @@ next12:
     f[1] = call.read<uint32_t>(call.reg(a0) + 0x50);
     call.write<uint32_t>(call.reg(a2) - 0x4, f[1]);
     f[0] = call.read<uint32_t>(call.reg(a0) + 0x54);
-    call.write<uint32_t>(call.reg(a2), f[0]);
+    as<TodInfo14>(call.reg(a2) - 0x68)->skyMod2 = f[0];
     call.leave(a2, call.reg(a2) + 0x80);
     f[0] = call.read<uint32_t>(call.reg(a0) + 0x58);
     call.leave(a0, call.reg(a0) + 0x5c);
-    call.write<uint32_t>(call.reg(a1), f[0]);
+    as<TodInfo14>(call.reg(a1) - 0x6c)->skyMod3 = f[0];
     call.leave(a1, call.reg(a1) + 0x80);
     if (call.reg64(v1) != 0)
     {
@@ -1390,9 +1404,12 @@ version13:
     call.leave(s0, call.reg(t7) + 0x7c);
     call.leave(t6, call.reg(t7) + 0x48);
 next13:
+    // type: t6 TodInfo14 0x48
+    // type: s0 TodInfo14 0x7c
     f[0] = call.read<uint32_t>(call.reg(t5) + 4);
     call.leave(v0, call.reg(t0) << 7);
     call.leave(a0, call.reg(t7) + call.reg(v0));
+    // type: a0 TodInfo14
     call.leave(s1, call.read<uint32_t>(call.reg(t5) + 0x44));
     call.write<uint32_t>(call.reg(s0) - 0x78, f[0]);
     call.move(v1, a0);
@@ -1432,28 +1449,28 @@ next13:
     f[0] = call.read<uint32_t>(call.reg(t5) + 0x38);
     call.write<uint32_t>(call.reg(t6) - 0x4, f[0]);
     f[1] = call.read<uint32_t>(call.reg(t5) + 0x3c);
-    call.write<uint32_t>(call.reg(t6), f[1]);
+    as<TodInfo14>(call.reg(t6) - 0x48)->dirBlue = f[1];
     call.leave(t6, call.reg(t6) + 0x80);
     f[0] = call.read<uint32_t>(call.reg(t5) + 0x40);
-    call.write<uint32_t>(call.reg(a0) + 0x4c, f[0]);
-    call.write<uint32_t>(call.reg(v1) + 0x5c, call.reg(s1));
+    as<TodInfo14>(call.reg(a0))->backIntensity = f[0];
+    as<TodInfo14>(call.reg(v1))->skyMode = call.reg(s1);
     f[0] = call.read<uint32_t>(call.reg(t5) + 0x48);
-    call.write<uint32_t>(call.reg(a1) + 0x60, f[0]);
+    as<TodInfo14>(call.reg(a1))->skyMod0 = f[0];
     f[1] = call.read<uint32_t>(call.reg(t5) + 0x4c);
-    call.write<uint32_t>(call.reg(a2) + 0x64, f[1]);
+    as<TodInfo14>(call.reg(a2))->skyMod1 = f[1];
     f[0] = call.read<uint32_t>(call.reg(t5) + 0x50);
-    call.write<uint32_t>(call.reg(a3) + 0x68, f[0]);
+    as<TodInfo14>(call.reg(a3))->skyMod2 = f[0];
     f[1] = call.read<uint32_t>(call.reg(t5) + 0x54);
-    call.write<uint32_t>(call.reg(t1) + 0x6c, f[1]);
+    as<TodInfo14>(call.reg(t1))->skyMod3 = f[1];
     f[0] = call.read<uint32_t>(call.reg(t5) + 0x58);
-    call.write<uint32_t>(call.reg(t2) + 0x70, f[0]);
+    as<TodInfo14>(call.reg(t2))->skyMod4 = f[0];
     f[1] = call.read<uint32_t>(call.reg(t5) + 0x5c);
-    call.write<uint32_t>(call.reg(t3) + 0x74, f[1]);
+    as<TodInfo14>(call.reg(t3))->skyMod5 = f[1];
     f[0] = call.read<uint32_t>(call.reg(t5) + 0x60);
-    call.write<uint32_t>(call.reg(v0) + 0x78, f[0]);
+    as<TodInfo14>(call.reg(v0))->skyMod6 = f[0];
     f[1] = call.read<uint32_t>(call.reg(t5) + 0x64);
     call.leave(t5, call.reg(t5) + 0x68);
-    call.write<uint32_t>(call.reg(s0), f[1]);
+    as<TodInfo14>(call.reg(s0) - 0x7c)->skyMod7 = f[1];
     call.leave(s0, call.reg(s0) + 0x80);
     if (call.reg64(t4) != 0)
     {
@@ -1801,38 +1818,48 @@ nextSlot:
     call.leave(v0, call.reg(s7) + 0xe70);
     // todInfo;
     call.leave(v0, call.reg(s5) + call.reg(v0));
-    f[3] = call.read<uint32_t>(call.reg(v0));
+    // type: v0 TodInfo14
+    f[3] = as<TodInfo14>(call.reg(v0))->hour;
 blend:
     call.leave(s4, call.reg(a0) << 7);
     call.leave(s0, call.reg(s7) + 0xe70);
     call.leave(v0, call.reg(s4) + call.reg(s0));
+    // type: v0 TodInfo14
     call.leave(v1, call.reg(s0) + 4);
-    f[0] = call.read<uint32_t>(call.reg(v0));
+    f[0] = as<TodInfo14>(call.reg(v0))->hour;
     call.leave(a0, call.reg(s0) + 8);
     call.leave(a1, call.reg(s0) + 0xc);
     call.leave(a2, call.reg(s5) + call.reg(v1));
+    // type: a2 TodInfo14 0x4
     f[1] = bozo::fsub(ctx, f[2], f[0]);
     call.leave(a3, call.reg(s5) + call.reg(a0));
+    // type: a3 TodInfo14 0x8
     f[0] = bozo::fsub(ctx, f[3], f[0]);
     call.leave(t0, call.reg(s5) + call.reg(a1));
+    // type: t0 TodInfo14 0xc
     call.leave(v1, call.reg(s4) + call.reg(v1));
+    // type: v1 TodInfo14 0x4
     call.leave(a0, call.reg(s4) + call.reg(a0));
+    // type: a0 TodInfo14 0x8
     call.leave(a1, call.reg(s4) + call.reg(a1));
-    f[6] = call.read<uint32_t>(call.reg(v1));
+    // type: a1 TodInfo14 0xc
+    f[6] = as<TodInfo14>(call.reg(v1) - 0x4)->ambientRed;
     f[22] = bozo::fdiv(ctx, f[1], f[0]);
-    f[7] = call.read<uint32_t>(call.reg(a0));
-    f[5] = call.read<uint32_t>(call.reg(a1));
+    f[7] = as<TodInfo14>(call.reg(a0) - 0x8)->ambientGreen;
+    f[5] = as<TodInfo14>(call.reg(a1) - 0xc)->ambientBlue;
     call.leave(v0, call.reg(s0) + 0x38);
-    f[1] = call.read<uint32_t>(call.reg(a2));
+    f[1] = as<TodInfo14>(call.reg(a2) - 0x4)->ambientRed;
     call.leave(v1, call.reg(s5) + call.reg(v0));
-    f[2] = call.read<uint32_t>(call.reg(a3));
+    // type: v1 TodInfo14 0x38
+    f[2] = as<TodInfo14>(call.reg(a3) - 0x8)->ambientGreen;
     call.leave(v0, call.reg(s4) + call.reg(v0));
-    f[0] = call.read<uint32_t>(call.reg(t0));
+    // type: v0 TodInfo14 0x38
+    f[0] = as<TodInfo14>(call.reg(t0) - 0xc)->ambientBlue;
     f[1] = bozo::fsub(ctx, f[1], f[6]);
     f[2] = bozo::fsub(ctx, f[2], f[7]);
-    f[3] = call.read<uint32_t>(call.reg(v0));
+    f[3] = as<TodInfo14>(call.reg(v0) - 0x38)->dirHeading;
     f[0] = bozo::fsub(ctx, f[0], f[5]);
-    f[4] = call.read<uint32_t>(call.reg(v1));
+    f[4] = as<TodInfo14>(call.reg(v1) - 0x38)->dirHeading;
     f[1] = bozo::fmul(ctx, f[22], f[1]);
     call.write<uint32_t>(call.sp() + 0x20, f[3]);
     f[2] = bozo::fmul(ctx, f[22], f[2]);
@@ -1870,11 +1897,13 @@ afterTodBoundAngle3:
     call.leave(v0, call.reg(s0) + 0x3c);
     f[1] = call.read<uint32_t>(call.sp() + 0x20);
     call.leave(v1, call.reg(s5) + call.reg(v0));
+    // type: v1 TodInfo14 0x3c
     f[0] = bozo::fmul(ctx, f[22], f[0]);
     call.leave(v0, call.reg(s4) + call.reg(v0));
-    f[3] = call.read<uint32_t>(call.reg(v0));
+    // type: v0 TodInfo14 0x3c
+    f[3] = as<TodInfo14>(call.reg(v0) - 0x3c)->dirPitch;
     call.move(a0, s3);
-    f[2] = call.read<uint32_t>(call.reg(v1));
+    f[2] = as<TodInfo14>(call.reg(v1) - 0x3c)->dirPitch;
     f[1] = bozo::fadd(ctx, f[1], f[0]);
     call.write<uint32_t>(call.sp() + 0x20, f[3]);
     call.write<uint32_t>(call.sp() + 0x24, f[2]);
@@ -1917,27 +1946,35 @@ afterMathfRotationFromVector:
     call.leave(s1, call.reg(s0) + 0x4c);
     call.leave(v1, call.reg(s0) + 0x48);
     call.leave(s2, call.reg(s5) + call.reg(s1));
+    // type: s2 TodInfo14 0x4c
     call.leave(v0, call.reg(s0) + 0x40);
     call.leave(s1, call.reg(s4) + call.reg(s1));
-    f[0] = call.read<uint32_t>(call.reg(s2));
-    f[10] = call.read<uint32_t>(call.reg(s1));
+    // type: s1 TodInfo14 0x4c
+    f[0] = as<TodInfo14>(call.reg(s2) - 0x4c)->backIntensity;
+    f[10] = as<TodInfo14>(call.reg(s1) - 0x4c)->backIntensity;
     call.leave(s0, call.reg(s0) + 0x44);
     call.leave(a1, call.reg(s5) + call.reg(v0));
+    // type: a1 TodInfo14 0x40
     call.leave(a2, call.reg(s5) + call.reg(s0));
+    // type: a2 TodInfo14 0x44
     f[0] = bozo::fsub(ctx, f[0], f[10]);
     call.leave(a3, call.reg(s5) + call.reg(v1));
+    // type: a3 TodInfo14 0x48
     call.leave(v0, call.reg(s4) + call.reg(v0));
+    // type: v0 TodInfo14 0x40
     call.leave(s0, call.reg(s4) + call.reg(s0));
+    // type: s0 TodInfo14 0x44
     call.leave(v1, call.reg(s4) + call.reg(v1));
-    f[11] = call.read<uint32_t>(call.reg(v0));
+    // type: v1 TodInfo14 0x48
+    f[11] = as<TodInfo14>(call.reg(v0) - 0x40)->dirRed;
     f[0] = bozo::fmul(ctx, f[22], f[0]);
-    f[8] = call.read<uint32_t>(call.reg(s0));
-    f[9] = call.read<uint32_t>(call.reg(v1));
+    f[8] = as<TodInfo14>(call.reg(s0) - 0x44)->dirGreen;
+    f[9] = as<TodInfo14>(call.reg(v1) - 0x48)->dirBlue;
     call.leave(a0, 0);
-    f[3] = call.read<uint32_t>(call.reg(a1));
+    f[3] = as<TodInfo14>(call.reg(a1) - 0x40)->dirRed;
     f[10] = bozo::fadd(ctx, f[10], f[0]);
-    f[4] = call.read<uint32_t>(call.reg(a2));
-    f[2] = call.read<uint32_t>(call.reg(a3));
+    f[4] = as<TodInfo14>(call.reg(a2) - 0x44)->dirGreen;
+    f[2] = as<TodInfo14>(call.reg(a3) - 0x48)->dirBlue;
     f[3] = bozo::fsub(ctx, f[3], f[11]);
     call.leave(at, 0x43340000); // 180.0f
     f[6] = call.reg(at);
@@ -1972,12 +2009,12 @@ afterMathfRotationFromVector:
     sdata->todDirBlue = f[9];
     if (call.callGuest(8, kPlightSetTODParaLight, kAfterPlightSetTODParaLight1)) return;
 afterPlightSetTODParaLight1:
-    f[0] = call.read<uint32_t>(call.reg(s1));
+    f[0] = as<TodInfo14>(call.reg(s1) - 0x4c)->backIntensity;
     bozo::fcompare(ctx, bozo::ps2f::eq(f[0], f[20]));
     call.leave(a2, call.reg(s7) + 0xe70);
     if (bozo::fcond(ctx))
         goto checkIntensity;
-    f[0] = call.read<uint32_t>(call.reg(s2));
+    f[0] = as<TodInfo14>(call.reg(s2) - 0x4c)->backIntensity;
     bozo::fcompare(ctx, bozo::ps2f::eq(f[0], f[20]));
     f[0] = sdata->todBackIntensity;
     if (bozo::fcond(ctx))
@@ -2008,22 +2045,28 @@ checkIntensity:
     f[0] = call.read<uint32_t>(call.reg(v0));
     bozo::fcompare(ctx, bozo::ps2f::eq(f[0], f[2]));
     call.leave(v0, call.reg(a2) + call.reg(s4));
+    // type: v0 TodInfo14
     if (!bozo::fcond(ctx))
         goto checkNextIntensity;
     call.leave(at, 0x42c80000); // 100.0f
     f[4] = call.reg(at);
     call.move(v1, v0);
+    // type: v1 TodInfo14
     call.move(a0, v0);
+    // type: a0 TodInfo14
     f[4] = bozo::fdiv(ctx, f[1], f[4]);
-    f[2] = call.read<uint32_t>(call.reg(v1) + 0x44);
-    f[1] = call.read<uint32_t>(call.reg(v0) + 0x40);
+    f[2] = as<TodInfo14>(call.reg(v1))->dirGreen;
+    f[1] = as<TodInfo14>(call.reg(v0))->dirRed;
     call.leave(a1, call.reg(a2) + call.reg(s5));
-    f[0] = call.read<uint32_t>(call.reg(a0) + 0x48);
+    // type: a1 TodInfo14
+    f[0] = as<TodInfo14>(call.reg(a0))->dirBlue;
     call.move(v0, a1);
+    // type: v0 TodInfo14
     call.move(v1, v0);
-    f[5] = call.read<uint32_t>(call.reg(v0) + 0x50);
-    f[6] = call.read<uint32_t>(call.reg(v1) + 0x54);
-    f[3] = call.read<uint32_t>(call.reg(a1) + 0x58);
+    // type: v1 TodInfo14
+    f[5] = as<TodInfo14>(call.reg(v0))->backRed;
+    f[6] = as<TodInfo14>(call.reg(v1))->backGreen;
+    f[3] = as<TodInfo14>(call.reg(a1))->backBlue;
     f[0] = bozo::fmul(ctx, f[0], f[4]);
     f[1] = bozo::fmul(ctx, f[1], f[4]);
     f[2] = bozo::fmul(ctx, f[2], f[4]);
@@ -2161,49 +2204,63 @@ afterPlightUpdateParaLights2:
     call.leave(v0, call.reg(s3) + 0x20);
     call.leave(v1, call.reg(s3) + 0x24);
     call.leave(a1, call.reg(s5) + call.reg(v0));
+    // type: a1 TodInfo14 0x20
     call.leave(a2, call.reg(s5) + call.reg(v1));
+    // type: a2 TodInfo14 0x24
     call.leave(v0, call.reg(s6) + call.reg(v0));
-    f[0] = call.read<uint32_t>(call.reg(a1));
-    f[9] = call.read<uint32_t>(call.reg(v0));
+    // type: v0 TodInfo14 0x20
+    f[0] = as<TodInfo14>(call.reg(a1) - 0x20)->fogRed;
+    f[9] = as<TodInfo14>(call.reg(v0) - 0x20)->fogRed;
     call.leave(v1, call.reg(s6) + call.reg(v1));
-    f[10] = call.read<uint32_t>(call.reg(v1));
+    // type: v1 TodInfo14 0x24
+    f[10] = as<TodInfo14>(call.reg(v1) - 0x24)->fogGreen;
     call.leave(a0, call.reg(s3) + 0x28);
-    f[1] = call.read<uint32_t>(call.reg(a2));
+    f[1] = as<TodInfo14>(call.reg(a2) - 0x24)->fogGreen;
     f[0] = bozo::fsub(ctx, f[0], f[9]);
     call.leave(a3, call.reg(s5) + call.reg(a0));
+    // type: a3 TodInfo14 0x28
     call.leave(a1, call.reg(s3) + 0x1c);
     f[1] = bozo::fsub(ctx, f[1], f[10]);
     call.leave(a0, call.reg(s6) + call.reg(a0));
+    // type: a0 TodInfo14 0x28
     f[0] = bozo::fmul(ctx, f[22], f[0]);
-    f[11] = call.read<uint32_t>(call.reg(a0));
+    f[11] = as<TodInfo14>(call.reg(a0) - 0x28)->fogBlue;
     call.leave(t1, call.reg(s5) + call.reg(a1));
-    f[4] = call.read<uint32_t>(call.reg(a3));
+    // type: t1 TodInfo14 0x1c
+    f[4] = as<TodInfo14>(call.reg(a3) - 0x28)->fogBlue;
     f[1] = bozo::fmul(ctx, f[22], f[1]);
     call.leave(a1, call.reg(s6) + call.reg(a1));
+    // type: a1 TodInfo14 0x1c
     f[9] = bozo::fadd(ctx, f[9], f[0]);
     call.leave(v0, call.reg(s3) + 0x10);
     call.leave(v1, call.reg(s3) + 0x14);
     call.leave(a0, call.reg(s3) + 0x18);
-    f[5] = call.read<uint32_t>(call.reg(a1));
+    f[5] = as<TodInfo14>(call.reg(a1) - 0x1c)->fogFarClip;
     call.leave(a2, call.reg(s5) + call.reg(v0));
-    f[0] = call.read<uint32_t>(call.reg(t1));
+    // type: a2 TodInfo14 0x10
+    f[0] = as<TodInfo14>(call.reg(t1) - 0x1c)->fogFarClip;
     call.leave(a3, call.reg(s5) + call.reg(v1));
+    // type: a3 TodInfo14 0x14
     call.leave(t0, call.reg(s5) + call.reg(a0));
+    // type: t0 TodInfo14 0x18
     call.leave(v0, call.reg(s6) + call.reg(v0));
+    // type: v0 TodInfo14 0x10
     call.leave(a0, call.reg(s6) + call.reg(a0));
+    // type: a0 TodInfo14 0x18
     f[4] = bozo::fsub(ctx, f[4], f[11]);
     call.leave(v1, call.reg(s6) + call.reg(v1));
+    // type: v1 TodInfo14 0x14
     f[10] = bozo::fadd(ctx, f[10], f[1]);
-    f[6] = call.read<uint32_t>(call.reg(v0));
+    f[6] = as<TodInfo14>(call.reg(v0) - 0x10)->fogMin;
     f[0] = bozo::fsub(ctx, f[0], f[5]);
-    f[8] = call.read<uint32_t>(call.reg(a0));
+    f[8] = as<TodInfo14>(call.reg(a0) - 0x18)->fogMost;
     f[4] = bozo::fmul(ctx, f[22], f[4]);
-    f[7] = call.read<uint32_t>(call.reg(v1));
-    f[3] = call.read<uint32_t>(call.reg(a2));
+    f[7] = as<TodInfo14>(call.reg(v1) - 0x14)->fogMax;
+    f[3] = as<TodInfo14>(call.reg(a2) - 0x10)->fogMin;
     f[0] = bozo::fmul(ctx, f[22], f[0]);
-    f[2] = call.read<uint32_t>(call.reg(a3));
+    f[2] = as<TodInfo14>(call.reg(a3) - 0x14)->fogMax;
     f[11] = bozo::fadd(ctx, f[11], f[4]);
-    f[1] = call.read<uint32_t>(call.reg(t0));
+    f[1] = as<TodInfo14>(call.reg(t0) - 0x18)->fogMost;
     f[3] = bozo::fsub(ctx, f[3], f[6]);
     f[2] = bozo::fsub(ctx, f[2], f[7]);
     f[1] = bozo::fsub(ctx, f[1], f[8]);
@@ -2240,18 +2297,24 @@ afterFogSetTODFogParms:
     call.leave(v1, call.reg(s3) + 0x30);
     call.leave(a0, call.reg(s3) + 0x34);
     call.leave(a2, call.reg(s5) + call.reg(v0));
+    // type: a2 TodInfo14 0x2c
     call.leave(a1, call.reg(s6) + call.reg(a0));
+    // type: a1 TodInfo14 0x34
     call.leave(t0, call.reg(s5) + call.reg(v1));
+    // type: t0 TodInfo14 0x30
     call.leave(v0, call.reg(s6) + call.reg(v0));
+    // type: v0 TodInfo14 0x2c
     call.leave(a0, call.reg(s5) + call.reg(a0));
+    // type: a0 TodInfo14 0x34
     call.leave(v1, call.reg(s6) + call.reg(v1));
-    f[4] = call.read<uint32_t>(call.reg(v0));
-    f[3] = call.read<uint32_t>(call.reg(a1));
+    // type: v1 TodInfo14 0x30
+    f[4] = as<TodInfo14>(call.reg(v0) - 0x2c)->bgRed;
+    f[3] = as<TodInfo14>(call.reg(a1) - 0x34)->bgBlue;
     call.leave(a3, 0);
-    f[5] = call.read<uint32_t>(call.reg(v1));
-    f[0] = call.read<uint32_t>(call.reg(a2));
-    f[2] = call.read<uint32_t>(call.reg(a0));
-    f[1] = call.read<uint32_t>(call.reg(t0));
+    f[5] = as<TodInfo14>(call.reg(v1) - 0x30)->bgGreen;
+    f[0] = as<TodInfo14>(call.reg(a2) - 0x2c)->bgRed;
+    f[2] = as<TodInfo14>(call.reg(a0) - 0x34)->bgBlue;
+    f[1] = as<TodInfo14>(call.reg(t0) - 0x30)->bgGreen;
     f[0] = bozo::fsub(ctx, f[0], f[4]);
     f[2] = bozo::fsub(ctx, f[2], f[3]);
     f[1] = bozo::fsub(ctx, f[1], f[5]);
@@ -2288,44 +2351,60 @@ afterViewSetTODBgColor:
     call.leave(t1, call.reg(s3) + 0x78);
     call.leave(t2, call.reg(s3) + 0x7c);
     call.leave(s0, call.reg(s5) + call.reg(t0));
+    // type: s0 TodInfo14 0x74
     call.leave(t3, call.reg(s5) + call.reg(v0));
+    // type: t3 TodInfo14 0x64
     call.leave(t4, call.reg(s5) + call.reg(v1));
+    // type: t4 TodInfo14 0x68
     call.leave(t5, call.reg(s5) + call.reg(a1));
+    // type: t5 TodInfo14 0x6c
     call.leave(t6, call.reg(s5) + call.reg(a2));
+    // type: t6 TodInfo14 0x60
     call.leave(t7, call.reg(s5) + call.reg(a3));
+    // type: t7 TodInfo14 0x70
     call.leave(s1, call.reg(s5) + call.reg(t1));
+    // type: s1 TodInfo14 0x78
     call.leave(s2, call.reg(s5) + call.reg(t2));
+    // type: s2 TodInfo14 0x7c
     call.leave(v0, call.reg(s4) + call.reg(v0));
+    // type: v0 TodInfo14 0x64
     call.leave(v1, call.reg(s4) + call.reg(v1));
+    // type: v1 TodInfo14 0x68
     call.leave(a1, call.reg(s4) + call.reg(a1));
+    // type: a1 TodInfo14 0x6c
     call.leave(a2, call.reg(s4) + call.reg(a2));
+    // type: a2 TodInfo14 0x60
     call.leave(a3, call.reg(s4) + call.reg(a3));
+    // type: a3 TodInfo14 0x70
     call.leave(t0, call.reg(s4) + call.reg(t0));
+    // type: t0 TodInfo14 0x74
     call.leave(t1, call.reg(s4) + call.reg(t1));
+    // type: t1 TodInfo14 0x78
     call.leave(t2, call.reg(s4) + call.reg(t2));
-    f[21] = call.read<uint32_t>(call.reg(v0));
+    // type: t2 TodInfo14 0x7c
+    f[21] = as<TodInfo14>(call.reg(v0) - 0x64)->skyMod1;
     call.leave(a0, 4);
-    f[20] = call.read<uint32_t>(call.reg(v1));
+    f[20] = as<TodInfo14>(call.reg(v1) - 0x68)->skyMod2;
     f[13] = f[24];
-    f[18] = call.read<uint32_t>(call.reg(a1));
-    f[19] = call.read<uint32_t>(call.reg(a2));
-    f[8] = call.read<uint32_t>(call.reg(a3));
-    f[9] = call.read<uint32_t>(call.reg(t0));
-    f[10] = call.read<uint32_t>(call.reg(t1));
-    f[11] = call.read<uint32_t>(call.reg(t2));
-    f[2] = call.read<uint32_t>(call.reg(s0));
-    f[4] = call.read<uint32_t>(call.reg(t3));
-    f[5] = call.read<uint32_t>(call.reg(t4));
+    f[18] = as<TodInfo14>(call.reg(a1) - 0x6c)->skyMod3;
+    f[19] = as<TodInfo14>(call.reg(a2) - 0x60)->skyMod0;
+    f[8] = as<TodInfo14>(call.reg(a3) - 0x70)->skyMod4;
+    f[9] = as<TodInfo14>(call.reg(t0) - 0x74)->skyMod5;
+    f[10] = as<TodInfo14>(call.reg(t1) - 0x78)->skyMod6;
+    f[11] = as<TodInfo14>(call.reg(t2) - 0x7c)->skyMod7;
+    f[2] = as<TodInfo14>(call.reg(s0) - 0x74)->skyMod5;
+    f[4] = as<TodInfo14>(call.reg(t3) - 0x64)->skyMod1;
+    f[5] = as<TodInfo14>(call.reg(t4) - 0x68)->skyMod2;
     f[2] = bozo::fsub(ctx, f[2], f[9]);
-    f[6] = call.read<uint32_t>(call.reg(t5));
+    f[6] = as<TodInfo14>(call.reg(t5) - 0x6c)->skyMod3;
     f[4] = bozo::fsub(ctx, f[4], f[21]);
-    f[7] = call.read<uint32_t>(call.reg(t6));
+    f[7] = as<TodInfo14>(call.reg(t6) - 0x60)->skyMod0;
     f[5] = bozo::fsub(ctx, f[5], f[20]);
-    f[3] = call.read<uint32_t>(call.reg(t7));
+    f[3] = as<TodInfo14>(call.reg(t7) - 0x70)->skyMod4;
     f[6] = bozo::fsub(ctx, f[6], f[18]);
-    f[1] = call.read<uint32_t>(call.reg(s1));
+    f[1] = as<TodInfo14>(call.reg(s1) - 0x78)->skyMod6;
     f[7] = bozo::fsub(ctx, f[7], f[19]);
-    f[0] = call.read<uint32_t>(call.reg(s2));
+    f[0] = as<TodInfo14>(call.reg(s2) - 0x7c)->skyMod7;
     f[3] = bozo::fsub(ctx, f[3], f[8]);
     f[1] = bozo::fsub(ctx, f[1], f[10]);
     call.leave(at, 0x3f800000); // 1.0f
@@ -2364,9 +2443,11 @@ afterViewSetTODBgColor:
 afterTodSetSkyObjects3:
     call.leave(v0, call.reg(s3) + 0x5c);
     call.leave(v1, call.reg(s5) + call.reg(v0));
+    // type: v1 TodInfo14 0x5c
     call.leave(v0, call.reg(s4) + call.reg(v0));
-    call.leave(s0, call.read<uint32_t>(call.reg(v1)));
-    call.leave(a0, call.read<uint32_t>(call.reg(v0)));
+    // type: v0 TodInfo14 0x5c
+    call.leave(s0, as<TodInfo14>(call.reg(v1) - 0x5c)->skyMode);
+    call.leave(a0, as<TodInfo14>(call.reg(v0) - 0x5c)->skyMode);
     if (call.reg64(a0) != call.reg64(s0))
     {
         f[12] = bozo::fsub(ctx, f[23], f[22]);

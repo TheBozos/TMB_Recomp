@@ -1607,7 +1607,8 @@ compared:
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(a1, 0xe);
     call.leave(a0, call.reg(a0) + call.reg(v0));
-    call.leave(v1, call.read<uint32_t>(call.reg(a0) + 0x2354));
+    // type: a0 ShellInfo 0x18000
+    call.leave(v1, as<ShellInfo>(call.reg(a0) - 0x18000)->level);
     {
         const bool c = call.reg64(v1) != call.reg64(a1);
         call.move(a1, s4);
@@ -1945,7 +1946,8 @@ silenced:
     call.leave(v0, 0x10000);
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(v0, call.reg(s0) + call.reg(v0));
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x2354));
+    // type: v0 ShellInfo 0x18000
+    call.leave(a0, as<ShellInfo>(call.reg(v0) - 0x18000)->level);
     call.leave(v1, call.reg64(a0) < 0x5ull);
     call.leave(v0, 0x4e0000);
     if (call.reg64(v1) == 0)
@@ -1978,19 +1980,23 @@ mode4:
 setMode:
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(v0, call.reg(s0) + call.reg(v0));
-    call.write<uint32_t>(call.reg(v0) + 0x2354, call.reg(v1));
+    // type: v0 ShellInfo 0x18000
+    as<ShellInfo>(call.reg(v0) - 0x18000)->level = call.reg(v1);
     goto clearFlags;
 mode0:
     call.leave(v0, 0x10000);
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(v0, call.reg(s0) + call.reg(v0));
-    call.write<uint32_t>(call.reg(v0) + 0x2354, 0);
+    // type: v0 ShellInfo 0x18000
+    as<ShellInfo>(call.reg(v0) - 0x18000)->level = 0;
 clearFlags:
     call.leave(v0, 0x10000);
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(v0, call.reg(s0) + call.reg(v0));
-    call.write<uint32_t>(call.reg(v0) + 0x2384, 0);
-    call.write<uint32_t>(call.reg(v0) + 0x2380, 0);
+    // type: v0 ShellInfo 0x18000
+    as<ShellInfo>(call.reg(v0) - 0x18000)->stayInGame = 0;
+    // type: v0 ShellInfo 0x18000
+    as<ShellInfo>(call.reg(v0) - 0x18000)->gameRunning = 0;
     goto evaluated;
 toStory:
     call.move(a0, s0);
@@ -2024,7 +2030,8 @@ toBattle:
     call.leave(v0, sdata->game);
     call.leave(a0, 0x1b0000);
     call.leave(v0, call.reg(v0) + call.reg(a0));
-    call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x3db8));
+    // type: v0 TheGame 0x1b0000
+    call.leave(v1, as<TheGame>(call.reg(v0) - 0x1b0000)->playerCount);
     call.leave(v1, static_cast<int64_t>(call.reg64(v1)) < 3);
     call.move(a0, s0);
     if (call.reg64(v1) != 0)
@@ -2112,12 +2119,14 @@ TMB_ROUTINE(0x15f860, "EvaluateEnduranceStatus__5Shelli", calls, none)
     call.leave(v0, 0x140000);
     call.leave(a0, call.reg(s0) + call.reg(a0));
     call.leave64(v0, call.reg64(v0) | 0xc0d0ull);
-    call.leave(v1, call.read<uint32_t>(call.reg(a0) + 0x2370));
+    // type: a0 ShellInfo 0x18000
+    call.leave(v1, as<ShellInfo>(call.reg(a0) - 0x18000)->playerLives[0]);
     call.leave(a2, call.reg(a1) + call.reg(v0));
     call.leave(a1, as<Camera>(call.reg(a2))->pov[0]);
     call.leave(v0, 6);
     call.leave(v1, call.reg(v1) - 0x1);
-    call.write<uint32_t>(call.reg(a0) + 0x2370, call.reg(v1));
+    // type: a0 ShellInfo 0x18000
+    as<ShellInfo>(call.reg(a0) - 0x18000)->playerLives[0] = call.reg(v1);
     if (call.reg64(a1) != call.reg64(v0))
         goto cameraReset;
     call.move(a0, a2);
@@ -2164,13 +2173,15 @@ checkWave10:
     call.leave(v0, sdata->shell);
     call.leave(a0, 0xc);
     call.leave(v0, call.reg(v0) + call.reg(a2));
-    call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x2354));
+    // type: v0 ShellInfo 0x18000
+    call.leave(v1, as<ShellInfo>(call.reg(v0) - 0x18000)->level);
     if (call.reg64(v1) != call.reg64(a0))
     {
         call.leave(a1, 0x10000);
         goto checkWave15;
     }
-    call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x2214));
+    // type: v0 ShellInfo 0x18000
+    call.leave(v1, as<ShellInfo>(call.reg(v0) - 0x18000)->levelLocked[18]);
     if (call.reg64(v1) != call.reg64(a3))
     {
         call.leave(a1, 0x10000);
@@ -2178,9 +2189,11 @@ checkWave10:
     }
     call.leave(a0, sdata->game);
     call.leave(a1, 0xde);
-    call.write<uint32_t>(call.reg(v0) + 0x2188, call.reg(v1));
+    // type: v0 ShellInfo 0x18000
+    as<ShellInfo>(call.reg(v0) - 0x18000)->unlockPending = call.reg(v1);
     call.leave(a2, 0);
-    call.write<uint32_t>(call.reg(v0) + 0x2214, 0);
+    // type: v0 ShellInfo 0x18000
+    as<ShellInfo>(call.reg(v0) - 0x18000)->levelLocked[18] = 0;
     call.leave(a3, 0);
     call.leave(t0, 1);
     if (call.callGuest(8, kAddMessage, kMessageMode12)) return;
@@ -2304,10 +2317,12 @@ nextCar:
     call.leave(a0, 1);
     call.leave(v0, call.reg(v0) + call.reg(s1));
     call.write<uint32_t>(call.reg(s0) + 0x2380, call.reg(a0));
-    call.leave(a1, call.read<uint32_t>(call.reg(v0) + 0x2368));
+    // type: v0 ShellInfo 0x18000
+    call.leave(a1, as<ShellInfo>(call.reg(v0) - 0x18000)->numAiCars);
     call.leave(v1, call.reg(v1) + call.reg(a2));
     call.write<uint32_t>(call.reg(s0) + 0x2384, 0);
-    call.write<uint32_t>(call.reg(v1) + 0x3dc0, call.reg(a1));
+    // type: v1 TheGame 0x1b0000
+    as<TheGame>(call.reg(v1) - 0x1b0000)->aiCarCount = call.reg(a1);
     goto restoreRa;
 notKill:
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0x20));
@@ -2389,32 +2404,40 @@ TMB_ROUTINE(0x15fb20, "EvaluateMultiPlayerLastManStatus__5Shelli", calls, none)
     call.leave(a0, 0x2d00);
     f[1] = 0;
     call.leave(v0, call.reg(a1) + call.reg(v0));
-    call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x3dd4));
+    // type: v0 TheGame 0x1b0000
+    call.leave(v1, as<TheGame>(call.reg(v0) - 0x1b0000)->viewVehicle0);
     call.leave64(a2, bozo::mult(ctx->hi, ctx->lo, call.reg(v1), call.reg(a0)));
     call.leave(v1, call.reg(a2) + call.reg(a1));
-    f[0] = call.read<uint32_t>(call.reg(v1) + 0x3f4);
+    // type: v1 Vehicle
+    f[0] = as<Vehicle>(call.reg(v1))->health;
     bozo::fcompare(ctx, bozo::ps2f::le(f[0], f[1]));
     call.leave(s2, 0);
     if (!bozo::fcond(ctx))
         goto player;
-    call.leave(v0, call.read<uint32_t>(call.reg(v0) + 0x3dd8));
+    call.leave(v0, as<TheGame>(call.reg(v0) - 0x1b0000)->viewVehicle1);
     call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(v0), call.reg(a0)));
     call.leave(v0, call.reg(v1) + call.reg(a1));
-    f[0] = call.read<uint32_t>(call.reg(v0) + 0x3f4);
+    // type: v0 Vehicle
+    f[0] = as<Vehicle>(call.reg(v0))->health;
     bozo::fcompare(ctx, bozo::ps2f::le(f[0], f[1]));
     call.leave(v0, 0x10000);
     if (!bozo::fcond(ctx))
         goto player;
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(a2, call.reg(s4) + call.reg(v0));
-    call.leave(v0, call.read<uint32_t>(call.reg(a2) + 0x1e40));
-    call.leave(v1, call.read<uint32_t>(call.reg(a2) + 0x1e44));
-    call.leave(a3, call.read<uint32_t>(call.reg(a2) + 0x238c));
+    // type: a2 ShellInfo 0x18000
+    call.leave(v0, std::bit_cast<uint32_t>(as<ShellInfo>(call.reg(a2) - 0x18000)->lastManRounds[0]));
+    // type: a2 ShellInfo 0x18000
+    call.leave(v1, std::bit_cast<uint32_t>(as<ShellInfo>(call.reg(a2) - 0x18000)->lastManRounds[1]));
+    // type: a2 ShellInfo 0x18000
+    call.leave(a3, as<ShellInfo>(call.reg(a2) - 0x18000)->lastManStandingRounds);
     call.leave(v0, call.reg(v0) + 1);
     call.leave(v1, call.reg(v1) + 1);
-    call.write<uint32_t>(call.reg(a2) + 0x1e40, call.reg(v0));
+    // type: a2 ShellInfo 0x18000
+    as<ShellInfo>(call.reg(a2) - 0x18000)->lastManRounds[0] = std::bit_cast<int32_t>(static_cast<uint32_t>(call.reg(v0)));
     call.leave(a0, static_cast<int64_t>(call.reg64(v0)) < static_cast<int64_t>(call.reg64(a3)));
-    call.write<uint32_t>(call.reg(a2) + 0x1e44, call.reg(v1));
+    // type: a2 ShellInfo 0x18000
+    as<ShellInfo>(call.reg(a2) - 0x18000)->lastManRounds[1] = std::bit_cast<int32_t>(static_cast<uint32_t>(call.reg(v1)));
     if (call.reg64(a0) != 0)
         goto toNewRound;
     call.leave(v0, static_cast<int64_t>(call.reg64(v1)) < static_cast<int64_t>(call.reg64(a3)));
@@ -2430,7 +2453,8 @@ TMB_ROUTINE(0x15fb20, "EvaluateMultiPlayerLastManStatus__5Shelli", calls, none)
     call.leave64(s1, call.read<uint64_t>(call.sp() + 0x10));
     call.leave64(s0, call.read<uint64_t>(call.sp()));
     f[20] = call.read<uint32_t>(call.sp() + 0x70);
-    call.write<uint32_t>(call.reg(a2) + 0x23a4, call.reg(v0));
+    // type: a2 ShellInfo 0x18000
+    as<ShellInfo>(call.reg(a2) - 0x18000)->roundWinner = call.reg(v0);
     call.leave(sp, call.sp() + 0x80);
     call.jumpOriginal(0x163500);
     return;
@@ -2443,7 +2467,8 @@ secondWins:
     call.leave64(s1, call.read<uint64_t>(call.sp() + 0x10));
     call.leave64(s0, call.read<uint64_t>(call.sp()));
     f[20] = call.read<uint32_t>(call.sp() + 0x70);
-    call.write<uint32_t>(call.reg(a2) + 0x23a4, call.reg(t0));
+    // type: a2 ShellInfo 0x18000
+    as<ShellInfo>(call.reg(a2) - 0x18000)->roundWinner = call.reg(t0);
     call.leave(sp, call.sp() + 0x80);
     call.jumpOriginal(0x163500);
     return;
@@ -2451,9 +2476,11 @@ toNewRound:
     call.leave(v0, 0x10000);
     call.leave(s3, 0x140000);
     call.leave64(v0, call.reg64(v0) | 0x9da4ull);
-    call.write<uint32_t>(call.reg(a2) + 0x2380, call.reg(t0));
+    // type: a2 ShellInfo 0x18000
+    as<ShellInfo>(call.reg(a2) - 0x18000)->gameRunning = call.reg(t0);
     call.leave(s2, call.reg(s4) + call.reg(v0));
-    call.write<uint32_t>(call.reg(a2) + 0x2384, 0);
+    // type: a2 ShellInfo 0x18000
+    as<ShellInfo>(call.reg(a2) - 0x18000)->stayInGame = 0;
     call.leave(s4, call.reg(a2) + 0x1db4);
     call.leave(s1, 0);
     call.leave64(s3, call.reg64(s3) | 0xc0d0ull);
@@ -2591,10 +2618,12 @@ notFirst:
     }
     call.leave(a0, sdata->game);
     call.leave(v1, call.reg(a0) + call.reg(s5));
-    call.leave(v0, call.read<uint32_t>(call.reg(v1) + 0x3dd4));
+    // type: v1 TheGame 0x1b0000
+    call.leave(v0, as<TheGame>(call.reg(v1) - 0x1b0000)->viewVehicle0);
     call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(v0), call.reg(s3)));
     call.leave(v0, call.reg(v1) + call.reg(a0));
-    f[0] = call.read<uint32_t>(call.reg(v0) + 0x3f4);
+    // type: v0 Vehicle
+    f[0] = as<Vehicle>(call.reg(v0))->health;
     bozo::fcompare(ctx, bozo::ps2f::le(f[0], f[20]));
     call.leave(a0, 0);
     if (!bozo::fcond(ctx))
@@ -2696,7 +2725,8 @@ TMB_ROUTINE(0x15feb0, "EvaluateOnePlayerStoryStatus__5Shelli", calls, none)
     call.move(s1, a0);
     call.leave(s0, call.reg(s1) + call.reg(v0));
     call.leave(v1, 0x14);
-    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x2354));
+    // type: s0 ShellInfo 0x18000
+    call.leave(v0, as<ShellInfo>(call.reg(s0) - 0x18000)->level);
     call.move(a0, a1);
     if (call.reg64(v0) != call.reg64(v1))
         goto checkLoss;
@@ -2710,7 +2740,8 @@ TMB_ROUTINE(0x15feb0, "EvaluateOnePlayerStoryStatus__5Shelli", calls, none)
     call.leave(v1, 0x1a0000);
     call.leave64(v1, call.reg64(v1) | 0x8000ull);
     call.leave(v0, call.reg(v0) + call.reg(v1));
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x343c));
+    // type: v0 TheGame 0x1a8000
+    call.leave(a0, as<TheGame>(call.reg(v0) - 0x1a8000)->finalBossHealth);
     call.leave(a0, int64_t{0} < static_cast<int64_t>(call.reg64(a0)));
     if (call.reg64(a0) == 0)
         call.leave64(a1, 0);
@@ -2724,27 +2755,32 @@ checkLoss:
             goto notLoss;
     }
     call.leave(a0, sdata->game);
-    call.leave(v1, call.read<uint32_t>(call.reg(s0) + 0x2370));
+    // type: s0 ShellInfo 0x18000
+    call.leave(v1, as<ShellInfo>(call.reg(s0) - 0x18000)->playerLives[0]);
     call.leave64(v0, call.reg64(v0) | 0xc0d0ull);
     call.leave(a0, call.reg(a0) + call.reg(v0));
     call.leave(a1, 6);
     call.leave(v1, call.reg(v1) - 0x1);
     call.leave(v0, as<Camera>(call.reg(a0))->pov[0]);
-    call.write<uint32_t>(call.reg(s0) + 0x2370, call.reg(v1));
+    // type: s0 ShellInfo 0x18000
+    as<ShellInfo>(call.reg(s0) - 0x18000)->playerLives[0] = call.reg(v1);
     if (call.reg64(v0) != call.reg64(a1))
         goto lostCamera;
     call.leave(a1, 0);
     call.leave(a2, 2);
     if (call.callGuest(8, kSetCameraPOV, kLostCamera)) return;
 lostCamera:
-    call.leave(v1, call.read<uint32_t>(call.reg(s0) + 0x235c));
+    // type: s0 ShellInfo 0x18000
+    call.leave(v1, as<ShellInfo>(call.reg(s0) - 0x18000)->gameMode);
     call.leave(v0, 4);
     if (call.reg64(v1) != call.reg64(v0))
     {
-        call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x2370));
+        // type: s0 ShellInfo 0x18000
+        call.leave(v0, as<ShellInfo>(call.reg(s0) - 0x18000)->playerLives[0]);
         goto lives;
     }
-    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x2378));
+    // type: s0 ShellInfo 0x18000
+    call.leave(v0, as<ShellInfo>(call.reg(s0) - 0x18000)->playerLives[2]);
 lives:
     call.leave(a1, sdata->game);
     if (static_cast<int64_t>(call.reg64(v0)) <= 0)
@@ -2752,7 +2788,8 @@ lives:
     call.leave(v0, 0x1b0000);
     call.leave(v1, 0x2d00);
     call.leave(v0, call.reg(a1) + call.reg(v0));
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x3dd4));
+    // type: v0 TheGame 0x1b0000
+    call.leave(a0, as<TheGame>(call.reg(v0) - 0x1b0000)->viewVehicle0);
     call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(a0), call.reg(v1)));
     call.leave(a0, call.reg(v0) + call.reg(a1));
     if (call.callGuest(8, kPlayerInit, kRestarted)) return;
@@ -2761,7 +2798,8 @@ restarted:
     call.leave(v1, 1);
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(v0, call.reg(s1) + call.reg(v0));
-    call.write<uint32_t>(call.reg(v0) + 0x2380, call.reg(v1));
+    // type: v0 ShellInfo 0x18000
+    as<ShellInfo>(call.reg(v0) - 0x18000)->gameRunning = call.reg(v1);
     goto restoreRa;
 gameOver:
     call.leave(a0, 1);
@@ -2791,14 +2829,16 @@ toWonDialog:
     call.leave(v1, 0x14);
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(s0, call.reg(s1) + call.reg(v0));
-    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x2354));
+    // type: s0 ShellInfo 0x18000
+    call.leave(a0, as<ShellInfo>(call.reg(s0) - 0x18000)->level);
     call.leave(v0, call.reg64(a0) < 0x15ull);
     if (call.reg64(a0) == call.reg64(v1))
         goto byMode;
     call.leave(a0, 2);
     if (call.callGuest(8, kDisplayDialog, kWonDialog)) return;
 wonDialog:
-    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x2354));
+    // type: s0 ShellInfo 0x18000
+    call.leave(a0, as<ShellInfo>(call.reg(s0) - 0x18000)->level);
     call.leave(v0, call.reg64(a0) < 0x15ull);
 byMode:
     {
@@ -2821,7 +2861,8 @@ mode1:
     call.leave(v0, 0x10000);
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(v0, call.reg(s1) + call.reg(v0));
-    call.write<uint32_t>(call.reg(v0) + 0x2308, 0);
+    // type: v0 ShellInfo 0x18000
+    as<ShellInfo>(call.reg(v0) - 0x18000)->storyBeaten = 0;
 toModeDialog:
     call.leave(a0, 0xf);
     if (call.callGuest(8, kDisplayDialog, kModeDialog)) return;
@@ -2846,14 +2887,16 @@ toMode14:
 setMode:
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(v0, call.reg(s1) + call.reg(v0));
-    call.write<uint32_t>(call.reg(v0) + 0x2354, call.reg(v1));
+    // type: v0 ShellInfo 0x18000
+    as<ShellInfo>(call.reg(v0) - 0x18000)->level = call.reg(v1);
     goto final;
 mode14:
     call.leave(v0, 0x10000);
     call.leave(v1, 1);
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(v0, call.reg(s1) + call.reg(v0));
-    call.write<uint32_t>(call.reg(v0) + 0x2308, call.reg(v1));
+    // type: v0 ShellInfo 0x18000
+    as<ShellInfo>(call.reg(v0) - 0x18000)->storyBeaten = call.reg(v1);
     if (call.callGuest(8, kSndStopAllSounds, kFinal)) return;
 final:
     call.leave(v0, 0x10000);
@@ -2861,13 +2904,17 @@ checkFinal:
     call.leave(v1, 1);
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(v0, call.reg(s1) + call.reg(v0));
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x2308));
+    // type: v0 ShellInfo 0x18000
+    call.leave(a0, as<ShellInfo>(call.reg(v0) - 0x18000)->storyBeaten);
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0x20));
     if (call.reg64(a0) != call.reg64(v1))
         goto done;
-    call.write<uint32_t>(call.reg(v0) + 0x2364, call.reg(a0));
-    call.write<uint32_t>(call.reg(v0) + 0x2380, 0);
-    call.write<uint32_t>(call.reg(v0) + 0x2384, 0);
+    // type: v0 ShellInfo 0x18000
+    as<ShellInfo>(call.reg(v0) - 0x18000)->backFromGame = call.reg(a0);
+    // type: v0 ShellInfo 0x18000
+    as<ShellInfo>(call.reg(v0) - 0x18000)->gameRunning = 0;
+    // type: v0 ShellInfo 0x18000
+    as<ShellInfo>(call.reg(v0) - 0x18000)->stayInGame = 0;
     goto done;
 notWon:
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0x20));
@@ -2876,8 +2923,10 @@ notWon:
     call.leave(v0, 0x10000);
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(v0, call.reg(s1) + call.reg(v0));
-    call.write<uint32_t>(call.reg(v0) + 0x2384, 0);
-    call.write<uint32_t>(call.reg(v0) + 0x2380, 0);
+    // type: v0 ShellInfo 0x18000
+    as<ShellInfo>(call.reg(v0) - 0x18000)->stayInGame = 0;
+    // type: v0 ShellInfo 0x18000
+    as<ShellInfo>(call.reg(v0) - 0x18000)->gameRunning = 0;
 restoreRa:
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0x20));
 done:
@@ -2949,7 +2998,8 @@ TMB_ROUTINE(0x160248, "EvaluateTwoPlayerCoopStatus__5Shelli", calls, none)
     call.move(s1, a0);
     call.leave(s0, call.reg(s1) + call.reg(v0));
     call.leave(v1, 0x14);
-    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x2354));
+    // type: s0 ShellInfo 0x18000
+    call.leave(v0, as<ShellInfo>(call.reg(s0) - 0x18000)->level);
     call.move(a0, a1);
     if (call.reg64(v0) != call.reg64(v1))
         goto checkLoss;
@@ -2963,7 +3013,8 @@ TMB_ROUTINE(0x160248, "EvaluateTwoPlayerCoopStatus__5Shelli", calls, none)
     call.leave(v1, 0x1a0000);
     call.leave64(v1, call.reg64(v1) | 0x8000ull);
     call.leave(v0, call.reg(v0) + call.reg(v1));
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x343c));
+    // type: v0 TheGame 0x1a8000
+    call.leave(a0, as<TheGame>(call.reg(v0) - 0x1a8000)->finalBossHealth);
     call.leave(a0, int64_t{0} < static_cast<int64_t>(call.reg64(a0)));
     if (call.reg64(a0) == 0)
         call.leave64(a1, 0);
@@ -2977,21 +3028,25 @@ checkLoss:
     call.leave(a0, 0x2d00);
     f[1] = 0;
     call.leave(v1, call.reg(a1) + call.reg(v1));
-    call.leave(v0, call.read<uint32_t>(call.reg(v1) + 0x3dd4));
+    // type: v1 TheGame 0x1b0000
+    call.leave(v0, as<TheGame>(call.reg(v1) - 0x1b0000)->viewVehicle0);
     call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(v0), call.reg(a0)));
     call.leave(v0, call.reg(v1) + call.reg(a1));
-    f[0] = call.read<uint32_t>(call.reg(v0) + 0x3f4);
+    // type: v0 Vehicle
+    f[0] = as<Vehicle>(call.reg(v0))->health;
     bozo::fcompare(ctx, bozo::ps2f::le(f[0], f[1]));
     call.leave(v0, 0x140000);
     if (!bozo::fcond(ctx))
         goto second;
-    call.leave(v1, call.read<uint32_t>(call.reg(s0) + 0x2378));
+    // type: s0 ShellInfo 0x18000
+    call.leave(v1, as<ShellInfo>(call.reg(s0) - 0x18000)->playerLives[2]);
     call.leave64(v0, call.reg64(v0) | 0xc0d0ull);
     call.leave(a0, 6);
     call.leave(a2, call.reg(a1) + call.reg(v0));
     call.leave(v1, call.reg(v1) - 0x1);
     call.leave(v0, as<Camera>(call.reg(a2))->pov[0]);
-    call.write<uint32_t>(call.reg(s0) + 0x2378, call.reg(v1));
+    // type: s0 ShellInfo 0x18000
+    as<ShellInfo>(call.reg(s0) - 0x18000)->playerLives[2] = call.reg(v1);
     if (call.reg64(v0) != call.reg64(a0))
         goto firstLives;
     call.move(a0, a2);
@@ -3002,14 +3057,17 @@ firstCamera:
     call.leave(a1, sdata->game);
 firstLives:
     call.leave(v0, 4);
-    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x2378));
-    call.leave(v1, call.read<uint32_t>(call.reg(s0) + 0x235c));
+    // type: s0 ShellInfo 0x18000
+    call.leave(v0, as<ShellInfo>(call.reg(s0) - 0x18000)->playerLives[2]);
+    // type: s0 ShellInfo 0x18000
+    call.leave(v1, as<ShellInfo>(call.reg(s0) - 0x18000)->gameMode);
     if (static_cast<int64_t>(call.reg64(v0)) <= 0)
         goto toFirstOver;
     call.leave(v0, 0x1b0000);
     call.leave(v1, 0x2d00);
     call.leave(v0, call.reg(a1) + call.reg(v0));
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x3dd4));
+    // type: v0 TheGame 0x1b0000
+    call.leave(a0, as<TheGame>(call.reg(v0) - 0x1b0000)->viewVehicle0);
     call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(a0), call.reg(v1)));
     call.leave(a0, call.reg(v0) + call.reg(a1));
     if (call.callGuest(8, kPlayerInit, kFirstRestarted)) return;
@@ -3019,7 +3077,8 @@ firstRestarted:
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(a1, sdata->game);
     call.leave(v0, call.reg(s1) + call.reg(v0));
-    call.write<uint32_t>(call.reg(v0) + 0x2380, call.reg(v1));
+    // type: v0 ShellInfo 0x18000
+    as<ShellInfo>(call.reg(v0) - 0x18000)->gameRunning = call.reg(v1);
     goto second;
 toFirstOver:
     call.leave(s0, 0x140000);
@@ -3038,7 +3097,8 @@ toFirstOver:
 firstOverCamera0:
     call.leave(a1, sdata->game);
     call.leave(a0, call.reg(a1) + call.reg(s0));
-    call.leave(v0, call.read<uint32_t>(call.reg(a0) + 4));
+    // type: a0 TheGame 0x14c0d0
+    call.leave(v0, as<TheGame>(call.reg(a0) - 0x14c0d0)->camera[0].pov[1]);
 firstOverSecondCamera:
     {
         const bool c = call.reg64(v0) != call.reg64(s2);
@@ -3055,7 +3115,8 @@ firstOverDialog:
     call.leave(a0, 1);
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(v0, call.reg(s1) + call.reg(v0));
-    call.write<uint32_t>(call.reg(v0) + 0x2370, 0);
+    // type: v0 ShellInfo 0x18000
+    as<ShellInfo>(call.reg(v0) - 0x18000)->playerLives[0] = 0;
     if (call.callGuest(8, kDisplayDialog, kFirstOver)) return;
 firstOver:
     call.leave(a1, sdata->game);
@@ -3064,10 +3125,12 @@ second:
     call.leave(a0, 0x2d00);
     call.leave(v1, call.reg(a1) + call.reg(v1));
     f[1] = 0;
-    call.leave(v0, call.read<uint32_t>(call.reg(v1) + 0x3dd8));
+    // type: v1 TheGame 0x1b0000
+    call.leave(v0, as<TheGame>(call.reg(v1) - 0x1b0000)->viewVehicle1);
     call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(v0), call.reg(a0)));
     call.leave(v0, call.reg(v1) + call.reg(a1));
-    f[0] = call.read<uint32_t>(call.reg(v0) + 0x3f4);
+    // type: v0 Vehicle
+    f[0] = as<Vehicle>(call.reg(v0))->health;
     bozo::fcompare(ctx, bozo::ps2f::le(f[0], f[1]));
     call.leave(v0, 0x10000);
     if (!bozo::fcond(ctx))
@@ -3077,11 +3140,13 @@ second:
     call.leave64(v1, call.reg64(v1) | 0xc0d0ull);
     call.leave(s0, call.reg(s1) + call.reg(v0));
     call.leave(a2, call.reg(a1) + call.reg(v1));
-    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x2378));
+    // type: s0 ShellInfo 0x18000
+    call.leave(v0, as<ShellInfo>(call.reg(s0) - 0x18000)->playerLives[2]);
     call.leave(a0, 6);
     call.leave(v1, as<Camera>(call.reg(a2))->pov[1]);
     call.leave(v0, call.reg(v0) - 0x1);
-    call.write<uint32_t>(call.reg(s0) + 0x2378, call.reg(v0));
+    // type: s0 ShellInfo 0x18000
+    as<ShellInfo>(call.reg(s0) - 0x18000)->playerLives[2] = call.reg(v0);
     if (call.reg64(v1) != call.reg64(a0))
         goto secondLives;
     call.move(a0, a2);
@@ -3092,14 +3157,17 @@ secondCamera:
     call.leave(a1, sdata->game);
 secondLives:
     call.leave(v0, 4);
-    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x2378));
-    call.leave(v1, call.read<uint32_t>(call.reg(s0) + 0x235c));
+    // type: s0 ShellInfo 0x18000
+    call.leave(v0, as<ShellInfo>(call.reg(s0) - 0x18000)->playerLives[2]);
+    // type: s0 ShellInfo 0x18000
+    call.leave(v1, as<ShellInfo>(call.reg(s0) - 0x18000)->gameMode);
     if (static_cast<int64_t>(call.reg64(v0)) <= 0)
         goto secondOver;
     call.leave(v0, 0x1b0000);
     call.leave(v1, 0x2d00);
     call.leave(v0, call.reg(a1) + call.reg(v0));
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x3dd8));
+    // type: v0 TheGame 0x1b0000
+    call.leave(a0, as<TheGame>(call.reg(v0) - 0x1b0000)->viewVehicle1);
     call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(a0), call.reg(v1)));
     call.leave(a0, call.reg(v0) + call.reg(a1));
     if (call.callGuest(8, kPlayerInit, kSecondRestarted)) return;
@@ -3108,7 +3176,8 @@ secondRestarted:
     call.leave(v1, 1);
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(v0, call.reg(s1) + call.reg(v0));
-    call.write<uint32_t>(call.reg(v0) + 0x2380, call.reg(v1));
+    // type: v0 ShellInfo 0x18000
+    as<ShellInfo>(call.reg(v0) - 0x18000)->gameRunning = call.reg(v1);
     goto restoreRa;
 secondOver:
     call.leave(s0, 0x140000);
@@ -3127,7 +3196,8 @@ secondOver:
 secondOverCamera0:
     call.leave(a1, sdata->game);
     call.leave(a0, call.reg(a1) + call.reg(s0));
-    call.leave(v0, call.read<uint32_t>(call.reg(a0) + 4));
+    // type: a0 TheGame 0x14c0d0
+    call.leave(v0, as<TheGame>(call.reg(a0) - 0x14c0d0)->camera[0].pov[1]);
 secondOverSecondCamera:
     {
         const bool c = call.reg64(v0) != call.reg64(s2);
@@ -3144,7 +3214,8 @@ secondOverDialog:
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(v0, call.reg(s1) + call.reg(v0));
     call.leave(a0, 1);
-    call.write<uint32_t>(call.reg(v0) + 0x2374, 0);
+    // type: v0 ShellInfo 0x18000
+    as<ShellInfo>(call.reg(v0) - 0x18000)->playerLives[1] = 0;
     finish();
     call.jumpOriginal(0x163500);
     return;
@@ -3156,14 +3227,16 @@ notLoss:
     call.leave(v1, 0x14);
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(s0, call.reg(s1) + call.reg(v0));
-    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x2354));
+    // type: s0 ShellInfo 0x18000
+    call.leave(a0, as<ShellInfo>(call.reg(s0) - 0x18000)->level);
     call.leave(v0, call.reg64(a0) < 0x15ull);
     if (call.reg64(a0) == call.reg64(v1))
         goto byMode;
     call.leave(a0, 2);
     if (call.callGuest(8, kDisplayDialog, kWonDialog)) return;
 wonDialog:
-    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x2354));
+    // type: s0 ShellInfo 0x18000
+    call.leave(a0, as<ShellInfo>(call.reg(s0) - 0x18000)->level);
     call.leave(v0, call.reg64(a0) < 0x15ull);
 byMode:
     {
@@ -3186,7 +3259,8 @@ mode1:
     call.leave(v0, 0x10000);
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(v0, call.reg(s1) + call.reg(v0));
-    call.write<uint32_t>(call.reg(v0) + 0x2308, 0);
+    // type: v0 ShellInfo 0x18000
+    as<ShellInfo>(call.reg(v0) - 0x18000)->storyBeaten = 0;
 toModeDialog:
     call.leave(a0, 0xf);
     if (call.callGuest(8, kDisplayDialog, kModeDialog)) return;
@@ -3211,14 +3285,16 @@ toMode14:
 setMode:
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(v0, call.reg(s1) + call.reg(v0));
-    call.write<uint32_t>(call.reg(v0) + 0x2354, call.reg(v1));
+    // type: v0 ShellInfo 0x18000
+    as<ShellInfo>(call.reg(v0) - 0x18000)->level = call.reg(v1);
     goto final;
 mode14:
     call.leave(v0, 0x10000);
     call.leave(v1, 1);
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(v0, call.reg(s1) + call.reg(v0));
-    call.write<uint32_t>(call.reg(v0) + 0x2308, call.reg(v1));
+    // type: v0 ShellInfo 0x18000
+    as<ShellInfo>(call.reg(v0) - 0x18000)->storyBeaten = call.reg(v1);
     if (call.callGuest(8, kSndStopAllSounds, kFinal)) return;
 final:
     call.leave(v0, 0x10000);
@@ -3226,13 +3302,17 @@ checkFinal:
     call.leave(v1, 1);
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(v0, call.reg(s1) + call.reg(v0));
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x2308));
+    // type: v0 ShellInfo 0x18000
+    call.leave(a0, as<ShellInfo>(call.reg(v0) - 0x18000)->storyBeaten);
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0x30));
     if (call.reg64(a0) != call.reg64(v1))
         goto done;
-    call.write<uint32_t>(call.reg(v0) + 0x2364, call.reg(a0));
-    call.write<uint32_t>(call.reg(v0) + 0x2380, 0);
-    call.write<uint32_t>(call.reg(v0) + 0x2384, 0);
+    // type: v0 ShellInfo 0x18000
+    as<ShellInfo>(call.reg(v0) - 0x18000)->backFromGame = call.reg(a0);
+    // type: v0 ShellInfo 0x18000
+    as<ShellInfo>(call.reg(v0) - 0x18000)->gameRunning = 0;
+    // type: v0 ShellInfo 0x18000
+    as<ShellInfo>(call.reg(v0) - 0x18000)->stayInGame = 0;
     goto done;
 notWon:
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0x30));
@@ -3241,8 +3321,10 @@ notWon:
     call.leave(v0, 0x10000);
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(v0, call.reg(s1) + call.reg(v0));
-    call.write<uint32_t>(call.reg(v0) + 0x2384, 0);
-    call.write<uint32_t>(call.reg(v0) + 0x2380, 0);
+    // type: v0 ShellInfo 0x18000
+    as<ShellInfo>(call.reg(v0) - 0x18000)->stayInGame = 0;
+    // type: v0 ShellInfo 0x18000
+    as<ShellInfo>(call.reg(v0) - 0x18000)->gameRunning = 0;
 restoreRa:
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0x30));
 done:
@@ -3319,7 +3401,8 @@ TMB_ROUTINE(0x160610, "EvaluateMultiPlayerBattleStatus__5Shelli", calls, none)
     call.leave(s7, 0);
     call.leave(s0, 0);
     call.write<uint32_t>(call.sp() + 0xd0, f[20]);
-    call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x2360));
+    // type: v0 ShellInfo 0x18000
+    call.leave(v1, as<ShellInfo>(call.reg(v0) - 0x18000)->numPlayers);
     call.write<uint32_t>(call.sp() + 0x20, 0);
     if (static_cast<int64_t>(call.reg64(v1)) <= 0)
         goto saved;
@@ -3339,7 +3422,8 @@ save:
     call.leave(s0, call.reg(s0) + 1);
     call.write<uint32_t>(call.reg(t0), call.reg(a2));
     call.write<uint32_t>(call.reg(a3), call.reg(a0));
-    call.leave(v0, call.read<uint32_t>(call.reg(a1) + 0x2360));
+    // type: a1 ShellInfo 0x18000
+    call.leave(v0, as<ShellInfo>(call.reg(a1) - 0x18000)->numPlayers);
     call.leave(v0, static_cast<int64_t>(call.reg64(s0)) < static_cast<int64_t>(call.reg64(v0)));
     call.leave(a1, 0x10000);
     if (call.reg64(v0) != 0)
@@ -3358,7 +3442,8 @@ saved:
     call.leave(v0, 0x10000);
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(v0, call.reg(t2) + call.reg(v0));
-    call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x2360));
+    // type: v0 ShellInfo 0x18000
+    call.leave(v1, as<ShellInfo>(call.reg(v0) - 0x18000)->numPlayers);
     call.leave(s0, 0);
     if (static_cast<int64_t>(call.reg64(v1)) <= 0)
         goto counted;
@@ -3465,7 +3550,8 @@ counted:
     call.leave(v1, 3);
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(v0, call.reg(s4) + call.reg(v0));
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x2398));
+    // type: v0 ShellInfo 0x18000
+    call.leave(a0, as<ShellInfo>(call.reg(v0) - 0x18000)->twoPlayerBestOf);
     call.leave(v0, 5);
     if (call.reg64(a0) != call.reg64(v1))
         goto notThree;
@@ -3484,15 +3570,18 @@ checkWin:
     call.leave(v0, 0x10000);
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(a0, call.reg(s4) + call.reg(v0));
-    call.leave(v1, call.read<uint32_t>(call.reg(a0) + 0x2398));
+    // type: a0 ShellInfo 0x18000
+    call.leave(v1, as<ShellInfo>(call.reg(a0) - 0x18000)->twoPlayerBestOf);
     call.leave(v0, 0x10000);
     if (call.reg64(v1) == 0)
         goto nextLevel;
-    call.leave(v0, call.read<uint32_t>(call.reg(a0) + 0x2330));
+    // type: a0 ShellInfo 0x18000
+    call.leave(v0, as<ShellInfo>(call.reg(a0) - 0x18000)->playerScore[0]);
     call.leave(v0, static_cast<int64_t>(call.reg64(v0)) < static_cast<int64_t>(call.reg64(a1)));
     if (call.reg64(v0) == 0)
         goto toRoundDialog;
-    call.leave(v0, call.read<uint32_t>(call.reg(a0) + 0x2334));
+    // type: a0 ShellInfo 0x18000
+    call.leave(v0, as<ShellInfo>(call.reg(a0) - 0x18000)->playerScore[1]);
     call.leave(v0, static_cast<int64_t>(call.reg64(v0)) < static_cast<int64_t>(call.reg64(a1)));
     {
         const bool c = call.reg64(v0) != 0;
@@ -3559,7 +3648,8 @@ drawnOther:
     call.leave(v0, 0x10000);
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(v0, call.reg(s4) + call.reg(v0));
-    call.write<uint32_t>(call.reg(v0) + 0x23a4, call.reg(a1));
+    // type: v0 ShellInfo 0x18000
+    as<ShellInfo>(call.reg(v0) - 0x18000)->roundWinner = call.reg(a1);
     goto toNextDialog;
 random:
     call.leave(a1, call.read<uint32_t>(call.reg(s0) + 0x2360));
@@ -3637,8 +3727,10 @@ notDeath:
     call.leave(v0, 0x10000);
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(v0, call.reg(s4) + call.reg(v0));
-    call.write<uint32_t>(call.reg(v0) + 0x2384, 0);
-    call.write<uint32_t>(call.reg(v0) + 0x2380, 0);
+    // type: v0 ShellInfo 0x18000
+    as<ShellInfo>(call.reg(v0) - 0x18000)->stayInGame = 0;
+    // type: v0 ShellInfo 0x18000
+    as<ShellInfo>(call.reg(v0) - 0x18000)->gameRunning = 0;
 done:
     call.leave64(fp, call.read<uint64_t>(call.sp() + 0xb0));
     call.leave64(s7, call.read<uint64_t>(call.sp() + 0xa0));
@@ -3738,7 +3830,8 @@ evaluate:
     call.leave(v0, 0x10000);
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(v0, call.reg(t0) + call.reg(v0));
-    call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x2360));
+    // type: v0 ShellInfo 0x18000
+    call.leave(v1, as<ShellInfo>(call.reg(v0) - 0x18000)->numPlayers);
     call.leave(s1, 0);
     if (static_cast<int64_t>(call.reg64(v1)) <= 0)
         goto counted;
@@ -3748,14 +3841,15 @@ evaluate:
     call.leave(s7, 0x1b0000);
     call.leave(s5, call.reg(fp) + call.reg(s4));
     call.leave(s6, 0x2d00);
-    call.leave(v0, call.read<uint32_t>(call.reg(s5) + 0x230c));
+    // type: s5 ShellInfo 0x18000
+    call.leave(v0, as<ShellInfo>(call.reg(s5) - 0x18000)->fourPlayerDmMode);
 player:
     call.leave(a0, sdata->game);
     if (call.reg64(v0) != 0)
         goto teams;
     call.leave(a1, sdata->game);
     call.leave(a0, call.reg(s1) << 2);
-    call.leave(a2, call.read<uint32_t>(call.reg(s5) + 0x2310));
+    call.leave(a2, as<ShellInfo>(call.reg(s5) - 0x18000)->killsToWin);
     call.leave(s2, call.reg(s1) + 1);
     call.leave(v0, call.reg(a1) + call.reg(s7));
     call.leave(v0, call.reg(v0) + call.reg(a0));
@@ -3795,7 +3889,7 @@ teams:
     call.write<uint32_t>(call.reg(v1), call.reg(v0));
     if (static_cast<int64_t>(call.reg64(v0)) >= 0)
         goto teammates;
-    call.write<uint32_t>(call.reg(s5) + 0x2350, call.reg(s3));
+    as<ShellInfo>(call.reg(s5) - 0x18000)->losingTeam = call.reg(s3);
 teammates:
     call.leave(v1, call.reg(t0) + call.reg(s4));
     call.leave(v0, call.read<uint32_t>(call.reg(v1) + 0x2360));
@@ -3860,7 +3954,8 @@ nextPlayer:
     call.leave(v0, static_cast<int64_t>(call.reg64(s1)) < static_cast<int64_t>(call.reg64(v0)));
     if (call.reg64(v0) != 0)
     {
-        call.leave(v0, call.read<uint32_t>(call.reg(s5) + 0x230c));
+        // type: s5 ShellInfo 0x18000
+        call.leave(v0, as<ShellInfo>(call.reg(s5) - 0x18000)->fourPlayerDmMode);
         if (call.checkpoint(32, kPlayer)) return;
         goto player;
     }
@@ -3868,10 +3963,12 @@ counted:
     call.leave(v1, 0x10000);
     call.leave64(v1, call.reg64(v1) | 0x8000ull);
     call.leave(a0, call.reg(fp) + call.reg(v1));
-    call.leave(v0, call.read<uint32_t>(call.reg(a0) + 0x230c));
+    // type: a0 ShellInfo 0x18000
+    call.leave(v0, as<ShellInfo>(call.reg(a0) - 0x18000)->fourPlayerDmMode);
     if (call.reg64(v0) != 0)
     {
-        call.leave(v0, call.read<uint32_t>(call.reg(a0) + 0x2350));
+        // type: a0 ShellInfo 0x18000
+        call.leave(v0, as<ShellInfo>(call.reg(a0) - 0x18000)->losingTeam);
         goto teamResult;
     }
     call.leave(a1, call.read<uint32_t>(call.sp() + 0x14));
@@ -3918,7 +4015,7 @@ restart:
      if (call.callGuest(8, kPlayerInit, kRestarted)) return;
 restarted:
     call.leave(v0, sdata->game);
-    call.write<uint32_t>(call.reg(s4) + 0x2380, call.reg(s6));
+    as<ShellInfo>(call.reg(s4) - 0x18000)->gameRunning = call.reg(s6);
     call.leave(a0, call.reg(v0) + call.reg(s2));
     call.leave(v1, call.reg(a0) + call.reg(s0));
     call.leave(v0, call.read<uint32_t>(call.reg(v1)));
@@ -4988,7 +5085,8 @@ isSuburb:
     call.leave(v0, 0x10000);
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(v1, call.reg(v1) + call.reg(v0));
-    call.write<uint32_t>(call.reg(v1) + 0x2354, 0);
+    // type: v1 ShellInfo 0x18000
+    as<ShellInfo>(call.reg(v1) - 0x18000)->level = 0;
     goto selected;
 notSuburb:
     call.move(a0, s0);
@@ -5258,7 +5356,8 @@ none:
     call.leave(a0, 0x15);
 setMode:
     call.leave(v0, call.reg(v0) + call.reg(v1));
-    call.write<uint32_t>(call.reg(v0) + 0x2354, call.reg(a0));
+    // type: v0 ShellInfo 0x18000
+    as<ShellInfo>(call.reg(v0) - 0x18000)->level = call.reg(a0);
 selected:
     call.leave(v0, 1);
     sdata->commandLineLevelSelected = call.reg(v0);
@@ -5434,7 +5533,8 @@ levelNoted:
     call.leave(fp, 0x4e0000);
     call.leave(v1, call.reg(a3) + call.reg(s2));
 round:
-    call.leave(v0, call.read<uint32_t>(call.reg(v1) + 0x238c));
+    // type: v1 ShellInfo 0x18000
+    call.leave(v0, as<ShellInfo>(call.reg(v1) - 0x18000)->lastManStandingRounds);
     call.leave(s1, 0);
     if (static_cast<int64_t>(call.reg64(v0)) <= 0)
         goto noRounds;
@@ -5897,7 +5997,8 @@ levelNoted:
     call.leave(fp, 0x4e0000);
     call.leave(v1, call.reg(a3) + call.reg(s2));
 round:
-    call.leave(v0, call.read<uint32_t>(call.reg(v1) + 0x238c));
+    // type: v1 ShellInfo 0x18000
+    call.leave(v0, as<ShellInfo>(call.reg(v1) - 0x18000)->lastManStandingRounds);
     call.leave(s1, 0);
     if (static_cast<int64_t>(call.reg64(v0)) <= 0)
         goto noRounds;
@@ -6311,7 +6412,8 @@ TMB_ROUTINE(0x162040, "LoadCarsDB__5Shell", calls, none)
     call.leave(fp, 0x4e0000);
     call.leave(v1, call.reg(a3) + call.reg(s2));
 round:
-    call.leave(v0, call.read<uint32_t>(call.reg(v1) + 0x238c));
+    // type: v1 ShellInfo 0x18000
+    call.leave(v0, as<ShellInfo>(call.reg(v1) - 0x18000)->lastManStandingRounds);
     call.leave(s1, 0);
     if (static_cast<int64_t>(call.reg64(v0)) <= 0)
         goto noRounds;

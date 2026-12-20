@@ -4,11 +4,17 @@
 #include "smalldata.h"
 using tmb::decomp::sdata;
 #include "tmb/decomp/routine.h"
+#include "records/TakeHitDat.h"
+#include "records/HierCsPool.h"
+#include "records/FerrisWheel.h"
 #include "records/FVector.h"
 #include "bozo/recomp.h"
 
 namespace sym = tmb::decomp::symbols;
 using tmb::decomp::Call;
+using tmb::decomp::records::TakeHitDat;
+using tmb::decomp::records::HierCsPool;
+using tmb::decomp::records::FerrisWheel;
 using tmb::decomp::as;
 using tmb::decomp::records::FVector;
 
@@ -99,16 +105,17 @@ TMB_ROUTINE(0x12a3c8, "InitFerrisWheelAfter__11FerrisWheel", calls, none)
         return;
     }
     call.open64(0x40, {{s0, 0}, {ra, 0x20}, {s1, 0x10}});
+    // type: a0 FerrisWheel
     call.write<uint32_t>(call.sp() + 0x30, f[20]);
     call.move(s0, a0);
     f[20] = 0;
     call.leave(a0, call.reg(s0) + 0x20);
     f[12] = f[20];
-    call.write<uint32_t>(call.reg(s0) + 4, 0);
+    as<FerrisWheel>(call.reg(s0))->running = 0;
     f[13] = f[20];
-    call.write<uint32_t>(call.reg(s0) + 0xc, 0);
+    as<FerrisWheel>(call.reg(s0))->stopped = 0;
     f[14] = f[20];
-    call.write<uint32_t>(call.reg(s0) + 8, 0);
+    as<FerrisWheel>(call.reg(s0))->falling = 0;
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector1)) return;
 afterMathfSetFVector1:
     call.leave(a0, call.reg(s0) + 0x30);
@@ -117,7 +124,7 @@ afterMathfSetFVector1:
     f[14] = f[20];
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector2)) return;
 afterMathfSetFVector2:
-    call.write<uint32_t>(call.reg(s0) + 0x10, 0);
+    as<FerrisWheel>(call.reg(s0))->stage = 0;
     f[12] = call.read<uint32_t>(0x4f7df4); // -2794.0f
     f[13] = call.read<uint32_t>(0x4f7df8); // 534.0f
     call.leave(at, 0x42f20000); // 121.0f
@@ -149,18 +156,18 @@ afterMathfSetFVector5:
     call.leave(a0, call.reg(s0) + 0x80);
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector6)) return;
 afterMathfSetFVector6:
-    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x90));
+    call.leave(a0, as<FerrisWheel>(call.reg(s0))->cs);
     if (call.reg64(a0) != 0)
         goto placeCs;
      if (call.callGuest(8, kCsCreate, kAfterCsCreate)) return;
 afterCsCreate:
-    call.write<uint32_t>(call.reg(s0) + 0x90, call.reg(v0));
+    as<FerrisWheel>(call.reg(s0))->cs = call.reg(v0);
     if (call.reg64(v0) == 0)
         goto noCs;
     call.move(a0, v0);
     if (call.callGuest(8, kHierCsAddToCsList, kAfterHierCsAddToCsList)) return;
 afterHierCsAddToCsList:
-    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x90));
+    call.leave(a0, as<FerrisWheel>(call.reg(s0))->cs);
 placeCs:
     f[12] = call.read<uint32_t>(0x4f7e08); // -3654.77f
     call.leave(a0, call.reg(a0) + 0x10);
@@ -169,26 +176,28 @@ placeCs:
     call.leave(s1, call.reg(s0) + 0x9c);
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector7)) return;
 afterMathfSetFVector7:
-    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x90));
+    call.leave(a0, as<FerrisWheel>(call.reg(s0))->cs);
     f[12] = f[20];
     f[14] = call.read<uint32_t>(0x4f7e14); // 2.39197f
     f[13] = f[12];
     call.leave(a0, call.reg(a0) + 0x60);
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector8)) return;
 afterMathfSetFVector8:
-    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x90));
+    call.leave(a0, as<FerrisWheel>(call.reg(s0))->cs);
     call.leave(a1, call.reg(a0) + 0x60);
     call.leave(a0, call.reg(a0) + 0x20);
     if (call.callGuest(8, kMathfRotMatrixRPH, kAfterMathfRotMatrixRPH)) return;
 afterMathfRotMatrixRPH:
-    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x90));
+    call.leave(a0, as<FerrisWheel>(call.reg(s0))->cs);
     call.leave(a1, 1);
-    call.leave(v1, call.read<uint32_t>(call.reg(s0) + 0x94));
-    call.write<uint8_t>(call.reg(a0) + 0xc, call.reg(a1));
-    call.write<uint32_t>(call.reg(a0), call.reg(v1));
-    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x90));
-    call.write<uint8_t>(call.reg(v0) + 0xd, call.reg(a1));
-    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x90));
+    call.leave(v1, as<FerrisWheel>(call.reg(s0))->hierNode);
+    // type: a0 HierCsPool
+    as<HierCsPool>(call.reg(a0))->drawMe = call.reg(a1);
+    as<HierCsPool>(call.reg(a0))->epNode = call.reg(v1);
+    call.leave(v0, as<FerrisWheel>(call.reg(s0))->cs);
+    // type: v0 HierCsPool
+    as<HierCsPool>(call.reg(v0))->collideMe = call.reg(a1);
+    call.leave(a0, as<FerrisWheel>(call.reg(s0))->cs);
     if (call.callGuest(8, kHdReparentCsGrid, kAfterHdReparentCsGrid)) return;
 afterHdReparentCsGrid:
     call.leave(a2, 0);
@@ -268,28 +277,30 @@ TMB_ROUTINE(0x12aa98, "UpdateFalling__11FerrisWheel", calls, none)
         return;
     }
     call.open64(0x60, {{s0, 0x20}, {ra, 0x40}, {s1, 0x30}});
+    // type: a0 FerrisWheel
     f[1] = call.read<uint32_t>(0x4f7e54); // 0.015f
     call.move(a2, sp);
     call.move(s0, a0);
     call.leave(a1, call.reg(s0) + 0x30);
     call.write<uint32_t>(call.sp() + 0x50, f[20]);
-    f[0] = call.read<uint32_t>(call.reg(s0) + 0x38);
-    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x90));
+    f[0] = std::bit_cast<uint32_t>(as<FerrisWheel>(call.reg(s0))->move[0].z);
+    call.leave(a0, as<FerrisWheel>(call.reg(s0))->cs);
     f[0] = bozo::fsub(ctx, f[0], f[1]);
     call.leave(a0, call.reg(a0) + 0x20);
-    call.write<uint32_t>(call.reg(s0) + 0x38, f[0]);
+    as<FerrisWheel>(call.reg(s0))->move[0].z = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
     if (call.callGuest(8, kTransform1da298, kAfterTransform)) return;
 afterTransform:
-    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x90));
+    call.leave(a0, as<FerrisWheel>(call.reg(s0))->cs);
     call.move(a2, sp);
     call.leave(a0, call.reg(a0) + 0x10);
     call.move(a1, a0);
     if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector)) return;
 afterMathfAddVector:
-    call.leave(a3, call.read<uint32_t>(call.reg(s0) + 0x90));
+    call.leave(a3, as<FerrisWheel>(call.reg(s0))->cs);
     call.leave(at, 0x41200000); // 10.0f
     f[1] = call.reg(at);
-    f[0] = call.read<uint32_t>(call.reg(a3) + 0x18);
+    // type: a3 HierCsPool
+    f[0] = as<HierCsPool>(call.reg(a3))->positionZ;
     bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
     call.leave(v1, sdata->state_798);
     if (!bozo::fcond(ctx))
@@ -320,7 +331,8 @@ stateTwo:
         call.leave(v0, 4);
         goto stateFour;
     }
-    f[1] = call.read<uint32_t>(call.reg(a3) + 0x18);
+    // type: a3 HierCsPool
+    f[1] = as<HierCsPool>(call.reg(a3))->positionZ;
     call.leave(at, 0xc2b40000); // -90.0f
     f[0] = call.reg(at);
     bozo::fcompare(ctx, bozo::ps2f::le(f[1], f[0]));
@@ -335,7 +347,8 @@ stateFour:
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0x40));
     if (call.reg64(a0) != call.reg64(v0))
         goto done;
-    f[1] = call.read<uint32_t>(call.reg(a3) + 0x18);
+    // type: a3 HierCsPool
+    f[1] = as<HierCsPool>(call.reg(a3))->positionZ;
     call.leave(at, 0xc33e0000); // -190.0f
     f[0] = call.reg(at);
     bozo::fcompare(ctx, bozo::ps2f::le(f[1], f[0]));
@@ -345,7 +358,8 @@ stateFour:
     sdata->state_798 = call.reg(v1);
     goto done;
 oddState:
-    f[0] = call.read<uint32_t>(call.reg(a3) + 0x10);
+    // type: a3 HierCsPool
+    f[0] = as<HierCsPool>(call.reg(a3))->positionX;
     call.leave(s1, call.sp() + 0x10);
     call.leave(at, 0x40f00000); // 7.5f
     f[1] = call.reg(at);
@@ -355,7 +369,8 @@ oddState:
     call.leave(at, 0x3f800000); // 1.0f
     f[20] = call.reg(at);
     call.leave(a2, 0);
-    f[0] = call.read<uint32_t>(call.reg(a3) + 0x14);
+    // type: a3 HierCsPool
+    f[0] = as<HierCsPool>(call.reg(a3))->positionY;
     f[13] = 0;
     f[12] = f[20];
     call.write<uint32_t>(call.sp() + 0x14, f[0]);
@@ -393,13 +408,14 @@ checkStop:
             goto nextState;
     }
     call.leave(v0, 1);
-    call.write<uint32_t>(call.reg(s0) + 4, 0);
-    call.write<uint32_t>(call.reg(s0) + 0xc, call.reg(v0));
+    as<FerrisWheel>(call.reg(s0))->running = 0;
+    as<FerrisWheel>(call.reg(s0))->stopped = call.reg(v0);
     call.leave(a0, call.reg(s0) + 0x9c);
     if (call.callGuest(8, kAnimationPause, kAfterAnimationPause)) return;
 afterAnimationPause:
-    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x90));
-    call.write<uint8_t>(call.reg(v0) + 0xc, 0);
+    call.leave(v0, as<FerrisWheel>(call.reg(s0))->cs);
+    // type: v0 HierCsPool
+    as<HierCsPool>(call.reg(v0))->drawMe = 0;
     call.leave(v1, sdata->state_798);
     call.leave(v1, call.reg(v1) + 1);
 nextState:
@@ -535,6 +551,7 @@ TMB_ROUTINE(0x12a580, "UpdateFerrisWheel__11FerrisWheel", calls, none)
         return;
     }
     call.open64(0xd0, {{s0, 0x80}, {ra, 0xb0}, {s2, 0xa0}, {s1, 0x90}});
+    // type: a0 FerrisWheel
     call.leave(v0, 0x4e0000);
     call.leave(a1, call.reg(v0) + 0x5100);
     call.leave(v1, 0x4e0000);
@@ -552,20 +569,20 @@ TMB_ROUTINE(0x12a580, "UpdateFerrisWheel__11FerrisWheel", calls, none)
     call.write<uint64_t>(call.sp() + 0x28, call.reg64(a1));
     if (call.callGuest(8, kInitTakeHitInfo, kAfterInitTakeHitInfo1)) return;
 afterInitTakeHitInfo1:
-    call.leave(v1, call.read<uint32_t>(call.reg(s0) + 0xc));
+    call.leave(v1, as<FerrisWheel>(call.reg(s0))->stopped);
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0xb0));
     if (call.reg64(v1) != 0)
         goto done;
-    call.leave(a1, call.read<uint32_t>(call.reg(s0) + 0x90));
+    call.leave(a1, as<FerrisWheel>(call.reg(s0))->cs);
     call.leave(v0, call.read<uint32_t>(call.reg(a1)));
     call.leave64(s2, call.read<uint64_t>(call.sp() + 0xa0));
     if (call.reg64(v0) == 0)
         goto noHier;
-    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 4));
+    call.leave(v0, as<FerrisWheel>(call.reg(s0))->running);
     call.leave64(s1, call.read<uint64_t>(call.sp() + 0x90));
     if (call.reg64(v0) == 0)
         goto notRunning;
-    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 8));
+    call.leave(v0, as<FerrisWheel>(call.reg(s0))->falling);
     call.leave(s1, call.reg(s0) + 0xa8);
     if (call.reg64(v0) != 0)
         goto falling;
@@ -573,16 +590,17 @@ afterInitTakeHitInfo1:
     call.move(a0, s1);
     if (call.callGuest(8, kUpdateFerrisWheelSound, kAfterUpdateFerrisWheelSound)) return;
 afterUpdateFerrisWheelSound:
-    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x10));
-    call.leave(v1, call.read<uint32_t>(call.reg(s0) + 0x90));
+    call.leave(v0, as<FerrisWheel>(call.reg(s0))->stage);
+    call.leave(v1, as<FerrisWheel>(call.reg(s0))->cs);
     call.leave(v0, call.reg(v0) << 4);
     f[4] = 0;
     call.leave(v0, call.reg(s0) + call.reg(v0));
-    f[2] = call.read<uint32_t>(call.reg(v1) + 0x14);
+    // type: v1 HierCsPool
+    f[2] = as<HierCsPool>(call.reg(v1))->positionY;
     f[1] = call.read<uint32_t>(call.reg(v0) + 0x54);
     f[3] = call.read<uint32_t>(call.reg(v0) + 0x50);
     f[13] = bozo::fsub(ctx, f[1], f[2]);
-    f[0] = call.read<uint32_t>(call.reg(v1) + 0x10);
+    f[0] = as<HierCsPool>(call.reg(v1))->positionX;
     bozo::fcompare(ctx, bozo::ps2f::eq(f[13], f[4]));
     f[12] = bozo::fsub(ctx, f[3], f[0]);
     if (!bozo::fcond(ctx))
@@ -598,45 +616,48 @@ afterAtan2f:
 afterBoundFAngle1:
     call.leave(at, 0x41a00000); // 20.0f
     f[20] = call.reg(at);
-    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x90));
+    call.leave(v0, as<FerrisWheel>(call.reg(s0))->cs);
     call.leave(a0, call.sp() + 0x74);
     f[0] = call.read<uint32_t>(call.sp() + 0x70);
-    f[1] = call.read<uint32_t>(call.reg(v0) + 0x68);
+    // type: v0 HierCsPool
+    f[1] = as<HierCsPool>(call.reg(v0))->yaw;
     f[0] = bozo::fsub(ctx, f[0], f[1]);
     call.write<uint32_t>(call.sp() + 0x74, f[0]);
     if (call.callGuest(8, kBoundFAngle, kAfterBoundFAngle2)) return;
 afterBoundFAngle2:
-    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x90));
+    call.leave(v0, as<FerrisWheel>(call.reg(s0))->cs);
     f[13] = call.read<uint32_t>(call.sp() + 0x70);
     f[14] = call.read<uint32_t>(0x4f7e1c); // 0.005f
     f[15] = call.read<uint32_t>(0x4f7e20); // 0.001f
-    f[12] = call.read<uint32_t>(call.reg(v0) + 0x68);
+    // type: v0 HierCsPool
+    f[12] = as<HierCsPool>(call.reg(v0))->yaw;
     if (call.callGuest(8, kSmoothEasyInAngle, kAfterSmoothEasyInAngle)) return;
 afterSmoothEasyInAngle:
-    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x90));
-    call.write<uint32_t>(call.reg(a0) + 0x68, f[0]);
+    call.leave(a0, as<FerrisWheel>(call.reg(s0))->cs);
+    // type: a0 HierCsPool
+    as<HierCsPool>(call.reg(a0))->yaw = f[0];
     call.leave(a1, call.reg(a0) + 0x60);
     call.leave(a0, call.reg(a0) + 0x20);
     if (call.callGuest(8, kMathfRotMatrixRPH, kAfterMathfRotMatrixRPH)) return;
 afterMathfRotMatrixRPH:
-    call.leave(a1, call.read<uint32_t>(call.reg(s0) + 0x90));
+    call.leave(a1, as<FerrisWheel>(call.reg(s0))->cs);
     call.move(a0, s2);
     call.leave(a1, call.reg(a1) + 0x10);
     if (call.callGuest(8, kMathfCopyVector, kAfterMathfCopyVector)) return;
 afterMathfCopyVector:
-    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x90));
+    call.leave(a0, as<FerrisWheel>(call.reg(s0))->cs);
     call.leave(a1, call.reg(s0) + 0x30);
     call.move(a2, sp);
     call.leave(a0, call.reg(a0) + 0x20);
     if (call.callGuest(8, kTransform1da298, kAfterTransform1)) return;
 afterTransform1:
-    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x90));
+    call.leave(a0, as<FerrisWheel>(call.reg(s0))->cs);
     call.move(a2, sp);
     call.leave(a0, call.reg(a0) + 0x10);
     call.move(a1, a0);
     if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector1)) return;
 afterMathfAddVector1:
-    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x90));
+    call.leave(v0, as<FerrisWheel>(call.reg(s0))->cs);
     call.leave(a1, 0);
     call.leave(a2, 0);
     f[0] = std::bit_cast<uint32_t>(as<FVector>(call.reg(v0) + 0x10)->z);
@@ -645,8 +666,8 @@ afterMathfAddVector1:
     as<FVector>(call.reg(v0) + 0x10)->z = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
     if (call.callGuest(8, kHdHatTest, kAfterHdHatTest)) return;
 afterHdHatTest:
-    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x90));
-    call.leave(a1, call.read<uint32_t>(call.reg(s0) + 0x10));
+    call.leave(a0, as<FerrisWheel>(call.reg(s0))->cs);
+    call.leave(a1, as<FerrisWheel>(call.reg(s0))->stage);
     f[1] = std::bit_cast<uint32_t>(as<FVector>(call.reg(a0) + 0x10)->z);
     call.leave(v0, static_cast<int64_t>(call.reg64(a1)) < 4);
     f[1] = bozo::fsub(ctx, f[1], f[0]);
@@ -673,20 +694,20 @@ afterMathfManhatDist2D:
     bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
     if (!bozo::fcond(ctx))
         goto afterTerminateFerrisWheelSound;
-    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x10));
+    call.leave(v0, as<FerrisWheel>(call.reg(s0))->stage);
     call.leave(v0, call.reg(v0) + 1);
     call.leave(v1, static_cast<int64_t>(call.reg64(v0)) < 4);
-    call.write<uint32_t>(call.reg(s0) + 0x10, call.reg(v0));
+    as<FerrisWheel>(call.reg(s0))->stage = call.reg(v0);
     if (call.reg64(v1) != 0)
         goto afterTerminateFerrisWheelSound;
-    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x90));
+    call.leave(a0, as<FerrisWheel>(call.reg(s0))->cs);
     call.leave(v0, 1);
     call.leave(at, 0x3f800000); // 1.0f
     f[0] = call.reg(at);
     call.leave(a1, 4);
-    call.write<uint32_t>(call.reg(s0) + 8, call.reg(v0));
+    as<FerrisWheel>(call.reg(s0))->falling = call.reg(v0);
     call.leave(a0, call.reg(a0) + 0x10);
-    call.write<uint32_t>(call.reg(s0) + 0x38, f[0]);
+    as<FerrisWheel>(call.reg(s0))->move[0].z = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
     call.leave(a2, 0xf);
     call.leave(a3, 0x1f4);
     call.leave(t0, 0x3e8);
@@ -695,17 +716,17 @@ afterPlayDestructibleSound:
     call.move(a0, s1);
     if (call.callGuest(8, kTerminateFerrisWheelSound, kAfterTerminateFerrisWheelSound)) return;
 afterTerminateFerrisWheelSound:
-    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x90));
+    call.leave(a0, as<FerrisWheel>(call.reg(s0))->cs);
     if (call.callGuest(8, kHdReparentCsGrid, kAfterHdReparentCsGrid)) return;
 afterHdReparentCsGrid:
-    call.leave(v1, call.read<uint32_t>(call.reg(s0) + 0x10));
+    call.leave(v1, as<FerrisWheel>(call.reg(s0))->stage);
     goto byStage;
 falling:
     call.move(a0, s0);
     if (call.callGuest(8, kUpdateFalling, kAfterUpdateFalling)) return;
 afterUpdateFalling:
     call.leave(s2, call.reg(s0) + 0x40);
-    call.leave(v1, call.read<uint32_t>(call.reg(s0) + 0x10));
+    call.leave(v1, as<FerrisWheel>(call.reg(s0))->stage);
 byStage:
     call.leave(v0, call.reg64(v1) < 0x5ull);
     {
@@ -726,7 +747,7 @@ byStage:
     }
 stage0:
     f[20] = call.read<uint32_t>(0x4f7e24); // 0.001f
-    f[12] = call.read<uint32_t>(call.reg(s0) + 0x14);
+    f[12] = as<FerrisWheel>(call.reg(s0))->speed;
     call.leave(at, 0x3fc00000); // 1.5f
     f[13] = call.reg(at);
     f[14] = call.read<uint32_t>(0x4f7e28); // 0.04f
@@ -735,16 +756,16 @@ stage0:
 afterSmoothEasyIn1:
     call.leave(a0, call.reg(s0) + 0x9c);
     f[12] = f[0];
-    call.write<uint32_t>(call.reg(s0) + 0x14, f[0]);
+    as<FerrisWheel>(call.reg(s0))->speed = f[0];
     if (call.callGuest(8, kAnimationSetSpeed, kAfterAnimationSetSpeed1)) return;
 afterAnimationSetSpeed1:
-    f[12] = call.read<uint32_t>(call.reg(s0) + 0x34);
+    f[12] = std::bit_cast<uint32_t>(as<FerrisWheel>(call.reg(s0))->move[0].y);
     f[13] = call.read<uint32_t>(0x4f7e2c); // 1.206f
     f[15] = f[20];
     goto easeLift;
 stage2:
     f[20] = call.read<uint32_t>(0x4f7e30); // 0.001f
-    f[12] = call.read<uint32_t>(call.reg(s0) + 0x14);
+    f[12] = as<FerrisWheel>(call.reg(s0))->speed;
     call.leave(at, 0x3fc00000); // 1.5f
     f[13] = call.reg(at);
     f[14] = call.read<uint32_t>(0x4f7e34); // 0.04f
@@ -753,16 +774,16 @@ stage2:
 afterSmoothEasyIn2:
     call.leave(a0, call.reg(s0) + 0x9c);
     f[12] = f[0];
-    call.write<uint32_t>(call.reg(s0) + 0x14, f[0]);
+    as<FerrisWheel>(call.reg(s0))->speed = f[0];
     if (call.callGuest(8, kAnimationSetSpeed, kAfterAnimationSetSpeed2)) return;
 afterAnimationSetSpeed2:
-    f[12] = call.read<uint32_t>(call.reg(s0) + 0x34);
+    f[12] = std::bit_cast<uint32_t>(as<FerrisWheel>(call.reg(s0))->move[0].y);
     f[13] = call.read<uint32_t>(0x4f7e38); // 1.206f
     f[15] = f[20];
     goto easeLift;
 stage1:
     f[20] = call.read<uint32_t>(0x4f7e3c); // 0.001f
-    f[12] = call.read<uint32_t>(call.reg(s0) + 0x14);
+    f[12] = as<FerrisWheel>(call.reg(s0))->speed;
     call.leave(at, 0x40000000); // 2.0f
     f[13] = call.reg(at);
     f[14] = call.read<uint32_t>(0x4f7e40); // 0.04f
@@ -771,29 +792,29 @@ stage1:
 afterSmoothEasyIn3:
     call.leave(a0, call.reg(s0) + 0x9c);
     f[12] = f[0];
-    call.write<uint32_t>(call.reg(s0) + 0x14, f[0]);
+    as<FerrisWheel>(call.reg(s0))->speed = f[0];
     if (call.callGuest(8, kAnimationSetSpeed, kAfterAnimationSetSpeed3)) return;
 afterAnimationSetSpeed3:
-    f[12] = call.read<uint32_t>(call.reg(s0) + 0x34);
+    f[12] = std::bit_cast<uint32_t>(as<FerrisWheel>(call.reg(s0))->move[0].y);
     f[15] = f[20];
     f[13] = call.read<uint32_t>(0x4f7e44); // 1.608f
 easeLift:
     f[14] = call.read<uint32_t>(0x4f7e48); // 0.01f
      if (call.callGuest(8, kSmoothEasyIn, kAfterSmoothEasyIn4)) return;
 afterSmoothEasyIn4:
-    call.write<uint32_t>(call.reg(s0) + 0x34, f[0]);
+    as<FerrisWheel>(call.reg(s0))->move[0].y = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
     goto afterAnimationSetSpeed4;
 stage4:
     call.leave(at, 0x40400000); // 3.0f
     f[13] = call.reg(at);
     f[14] = call.read<uint32_t>(0x4f7e4c); // 0.02f
     f[15] = call.read<uint32_t>(0x4f7e50); // 0.001f
-    f[12] = call.read<uint32_t>(call.reg(s0) + 0x14);
+    f[12] = as<FerrisWheel>(call.reg(s0))->speed;
     if (call.callGuest(8, kSmoothEasyIn, kAfterSmoothEasyIn5)) return;
 afterSmoothEasyIn5:
     call.leave(a0, call.reg(s0) + 0x9c);
     f[12] = f[0];
-    call.write<uint32_t>(call.reg(s0) + 0x14, f[0]);
+    as<FerrisWheel>(call.reg(s0))->speed = f[0];
     if (call.callGuest(8, kAnimationSetSpeed, kAfterAnimationSetSpeed4)) return;
 afterAnimationSetSpeed4:
     call.leave(at, 0xc1200000); // -10.0f
@@ -808,14 +829,14 @@ afterMathfRandf1:
     call.write<uint32_t>(call.sp() + 0x10, f[0]);
     if (call.callGuest(8, kMathfRandf, kAfterMathfRandf2)) return;
 afterMathfRandf2:
-    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x90));
+    call.leave(a0, as<FerrisWheel>(call.reg(s0))->cs);
     call.leave(a1, call.sp() + 0x10);
     call.write<uint32_t>(call.sp() + 0x18, f[0]);
     call.move(a2, sp);
     call.leave(a0, call.reg(a0) + 0x20);
     if (call.callGuest(8, kTransform1da298, kAfterTransform2)) return;
 afterTransform2:
-    call.leave(a1, call.read<uint32_t>(call.reg(s0) + 0x90));
+    call.leave(a1, as<FerrisWheel>(call.reg(s0))->cs);
     call.move(a0, sp);
     call.move(a2, sp);
     call.leave(a1, call.reg(a1) + 0x10);
@@ -837,19 +858,20 @@ afterHdPntSphereTest1:
     }
     if (call.reg64(v0) == 0)
     {
-        call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x10));
+        call.leave(v0, as<FerrisWheel>(call.reg(s0))->stage);
         goto secondPoint;
     }
     call.leave(a0, sdata->game);
     if (call.callGuest(8, kInitTakeHitInfo, kAfterInitTakeHitInfo2)) return;
 afterInitTakeHitInfo2:
-    call.leave(v1, call.read<uint32_t>(call.reg(s0) + 0x90));
+    // type: v0 TakeHitDat
+    call.leave(v1, as<FerrisWheel>(call.reg(s0))->cs);
     call.move(a0, sp);
-    call.write<uint32_t>(call.reg(v0) + 8, 0);
+    as<TakeHitDat>(call.reg(v0))->special = 0;
     call.move(a2, s2);
     call.leave(v1, call.reg(v1) + 0x10);
     call.move(a1, v1);
-    call.write<uint32_t>(call.reg(v0), call.reg(v1));
+    as<TakeHitDat>(call.reg(v0))->point = call.reg(v1);
     if (call.callGuest(8, kMathfSubVector, kAfterMathfSubVector1)) return;
 afterMathfSubVector1:
     call.leave(a0, sdata->game);
@@ -867,18 +889,18 @@ afterIsInteractiveAVehicle1:
     call.leave(a3, 0);
     if (call.callGuest(8, kDispatchHit, kAfterDispatchHit1)) return;
 afterDispatchHit1:
-    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x10));
+    call.leave(v0, as<FerrisWheel>(call.reg(s0))->stage);
 secondPoint:
     call.leave(v0, static_cast<int64_t>(call.reg64(v0)) < 2);
     call.leave(a1, call.sp() + 0x20);
     if (call.reg64(v0) == 0)
         goto afterDispatchHit2;
-    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x90));
+    call.leave(a0, as<FerrisWheel>(call.reg(s0))->cs);
     call.move(a2, sp);
     call.leave(a0, call.reg(a0) + 0x20);
     if (call.callGuest(8, kTransform1da298, kAfterTransform3)) return;
 afterTransform3:
-    call.leave(a1, call.read<uint32_t>(call.reg(s0) + 0x90));
+    call.leave(a1, as<FerrisWheel>(call.reg(s0))->cs);
     call.move(a0, sp);
     call.move(a2, sp);
     call.leave(a1, call.reg(a1) + 0x10);
@@ -903,13 +925,14 @@ afterHdPntSphereTest2:
     call.leave(a0, sdata->game);
     if (call.callGuest(8, kInitTakeHitInfo, kAfterInitTakeHitInfo3)) return;
 afterInitTakeHitInfo3:
-    call.leave(v1, call.read<uint32_t>(call.reg(s0) + 0x90));
+    // type: v0 TakeHitDat
+    call.leave(v1, as<FerrisWheel>(call.reg(s0))->cs);
     call.move(a2, s2);
-    call.write<uint32_t>(call.reg(v0) + 8, 0);
+    as<TakeHitDat>(call.reg(v0))->special = 0;
     call.move(a0, sp);
     call.leave(v1, call.reg(v1) + 0x10);
     call.move(a1, v1);
-    call.write<uint32_t>(call.reg(v0), call.reg(v1));
+    as<TakeHitDat>(call.reg(v0))->point = call.reg(v1);
     if (call.callGuest(8, kMathfSubVector, kAfterMathfSubVector2)) return;
 afterMathfSubVector2:
     call.leave(a0, sdata->game);

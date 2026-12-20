@@ -1,0 +1,11 @@
+# MpegPes: a PES packet header as the SDK libmpeg's _PES_packet reads it (struct PES)
+instances 0 2c 0
+0 uint64_t streamId the stream id << 32 (private streams 0xbd/0xbf: a 32-bit sub id ored in)
+view 0 uint32_t subId the low word: the private stream's sub id
+8 uint32_t length the packet length (16 bits)
+c uint32_t scrambling the scrambling control (2 bits)
+10 uint64_t pts the presentation time stamp, -1 none
+18 uint64_t dts the decoding time stamp, -1 none
+20 uint32_t payloadPos the payload's bit position (the Sysbit position)
+24 uint32_t payloadLength the packet length - header length - 3 (private stream 0xbd: 4 fewer)
+28 uint32_t startPos the bit position at the start code (the Sysbit position)

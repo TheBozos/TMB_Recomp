@@ -1,0 +1,8 @@
+# BossWaypoint: one of the final boss's waypoints (FinalBoss +0x100, 9 of 0x30 bytes; InitBossAfter places six and the goal, index 8): the point and the indices of the waypoints that may follow it (GetNextAttractPt)
+instances 0 30 0
+0 uint32_t x (float) the point x
+4 uint32_t y (float) the point y
+8 uint32_t z (float) the point z
+c uint32_t w (float) the point w
+10 uint32_t nextCount how many waypoints may follow: 0 restarts the boss (RegenBoss), 1 the first, 2 the first unless it is the one the boss came from, more a random one
+array 14 uint32_t next 7 the indices of the waypoints that may follow

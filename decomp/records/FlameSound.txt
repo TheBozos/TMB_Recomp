@@ -1,0 +1,3 @@
+# FlameSound: a burning vehicle's fire sound (the game's class FlameSound, Vehicle +0x2b18): one loop handle (initFlameSound clears it, updateFlameSound / terminateFlameSound use it).
+instances 0 4 0
+0 uint32_t loopHandle the fire loop's sound handle, 0 none (initFlameSound, updateFlameSound, terminateFlameSound)

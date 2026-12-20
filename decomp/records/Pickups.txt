@@ -1,3 +1,12 @@
 # Pickups: the level's pickups, their slots, by-type lists and regen timers (the game's class Pickups, TheGame +0x19be40); size up to the next TheGame member (HealthStands at +0x19e0c0); its last word seen, +0x2270, ends at +0x2274.
 instances 0 2280 0
 2158 uint32_t slotCount live pickup slots (12 bytes each from +0x44, under 105); KillPickup lowers it, cleared at InitPickupsBefore
+array 0 uint32_t kindEpNode 17 per kind the hierarchy node new pickups of the kind are attached under (hierSetCsEpNode(cs, this[kind]), CreatePickup); cleared by InitPickupsBefore
+member 44 PickupSlot 105 slots
+array 530 uint32_t byTypeList 1785 the by-type lists: 105 rows of 17 slot numbers (0x44 bytes a row, the column the kind; row i the kind's i-th slot), -1 when free (Add/Remove/ChangePickupsByTypeEntry, RegenPickup, GetClosestPickup)
+array 2114 uint32_t byTypeCount 17 per kind the number of slots in its by-type list
+array 215c uint32_t regenCounter 17 per kind the regen timer, counted up each frame (UpdatePickups), cleared on a regen; TakeHit clears [8]
+array 21a0 uint32_t regenMin 17 per kind the least regen time in frames (MIN_REGEN_COUNT * 60, LoadRegenTimes / InitPickupsAfter)
+array 21e4 uint32_t regenMax 17 per kind the most regen time in frames (MAX_REGEN_COUNT * 60)
+array 2228 uint32_t regenNext 17 per kind the frame count the next regen happens at, drawn between regenMin and regenMax (UpdatePickups), 0 at load
+2270 uint32_t resetWord (purpose unknown) cleared by InitPickupsBefore

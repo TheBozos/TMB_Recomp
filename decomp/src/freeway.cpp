@@ -382,8 +382,9 @@ slotNext:
         if (call.checkpoint(32, kNextSlot)) return;
         goto nextSlot;
     }
+    // type: s0 Freeway
     call.leave(v0, 1);
-    call.write<uint32_t>(call.reg(s0) + 8, call.reg(v0));
+    as<Freeway>(call.reg(s0))->carUnlockGiven = call.reg(v0);
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0x10));
 tooEarly:
     call.leave64(s0, call.read<uint64_t>(call.sp()));
@@ -553,21 +554,25 @@ TMB_ROUTINE(0x12df20, "bridgeDust__7Freewayb", calls, none)
         goto done;
     call.leave(s3, 0x230000);
     call.leave(s0, call.reg(s3) + 0x5310);
+    // type: s0 GameData 0x610
     // dustMinMax_927;
 nextPuff:
+    // type: s0 GameData 0x610
     f[12] = as<GameData>(call.reg(s3) + 0x4d00)->dustMinMax_927[0];
-    f[13] = call.read<uint32_t>(call.reg(s0) + 4);
+    f[13] = as<GameData>(call.reg(s0) - 0x610)->dustMinMax_927[1];
     call.leave(s1, call.reg(s1) + 1);
     if (call.callGuest(8, kMathfRandf, kAfterMathfRandf1)) return;
 afterMathfRandf1:
-    f[12] = call.read<uint32_t>(call.reg(s0) + 8);
+    // type: s0 GameData 0x610
+    f[12] = as<GameData>(call.reg(s0) - 0x610)->dustMinMax_927[2];
     f[21] = f[0];
-    f[13] = call.read<uint32_t>(call.reg(s0) + 0xc);
+    f[13] = as<GameData>(call.reg(s0) - 0x610)->dustMinMax_927[3];
     if (call.callGuest(8, kMathfRandf, kAfterMathfRandf2)) return;
 afterMathfRandf2:
-    f[13] = call.read<uint32_t>(call.reg(s0) + 0x14);
+    // type: s0 GameData 0x610
+    f[13] = as<GameData>(call.reg(s0) - 0x610)->dustMinMax_927[5];
     f[20] = f[0];
-    f[12] = call.read<uint32_t>(call.reg(s0) + 0x10);
+    f[12] = as<GameData>(call.reg(s0) - 0x610)->dustMinMax_927[4];
     if (call.callGuest(8, kMathfRandf, kAfterMathfRandf3)) return;
 afterMathfRandf3:
     f[14] = f[0];
@@ -690,6 +695,7 @@ TMB_ROUTINE(0x12da30, "updateTrainWreck__7Freeway", calls, none)
     call.leave(a1, 0x17dd);
     call.leave(v0, call.sp() + 0x10);
     call.move(s3, a0);
+    // type: s3 Freeway
     call.move(a0, v0);
     call.leave(a2, 0);
     call.leave(a3, 0);
@@ -703,7 +709,8 @@ afterAnimationGetHandle1:
     call.leave(a3, 0);
     if (call.callGuest(8, kAnimationGetHandle, kAfterAnimationGetHandle2)) return;
 afterAnimationGetHandle2:
-    call.leave(v1, call.read<uint32_t>(call.reg(s3) + 0x24));
+    // type: s3 Freeway
+    call.leave(v1, as<Freeway>(call.reg(s3))->wreckStep);
     call.leave(v0, 0xa);
     if (static_cast<int64_t>(call.reg64(v1)) < 0)
         goto stepDone;
@@ -717,8 +724,9 @@ afterAnimationGetHandle2:
     call.leave(s0, call.reg(s3) + 0x30);
     if (call.callGuest(8, kBridgeDust, kAfterBridgeDust1)) return;
 afterBridgeDust1:
+    // type: s3 Freeway
     call.leave(s1, call.reg(s3) + 0x50);
-    call.leave(v0, call.read<uint32_t>(call.reg(s3) + 0x20));
+    call.leave(v0, as<Freeway>(call.reg(s3))->bridge);
     call.leave(t1, 0x168);
     f[14] = call.read<uint32_t>(0x4f7ebc); // 0.02f
     call.move(a2, s0);
@@ -748,7 +756,8 @@ checkStep70:
     call.leave(a0, 0);
     if (call.callGuest(8, kBridgeDust, kAfterBridgeDust2)) return;
 afterBridgeDust2:
-    call.leave(a0, call.read<uint32_t>(call.reg(s3) + 0x20));
+    // type: s3 Freeway
+    call.leave(a0, as<Freeway>(call.reg(s3))->bridge);
     call.leave(a1, 1);
     if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch)) return;
 afterHierSetSwitch:
@@ -764,10 +773,12 @@ playSound:
     call.leave(t0, 0x9c4);
     if (call.callGuest(8, kPlayDestructibleSound, kAfterPlayDestructibleSound)) return;
 afterPlayDestructibleSound:
-    call.leave(v1, call.read<uint32_t>(call.reg(s3) + 0x24));
+    // type: s3 Freeway
+    call.leave(v1, as<Freeway>(call.reg(s3))->wreckStep);
 nextStep:
+    // type: s3 Freeway
     call.leave(v0, call.reg(v1) + 1);
-    call.write<uint32_t>(call.reg(s3) + 0x24, call.reg(v0));
+    as<Freeway>(call.reg(s3))->wreckStep = call.reg(v0);
     goto chunks;
 stepDone:
     call.leave(s1, call.reg(s3) + 0x50);
@@ -797,6 +808,7 @@ nextChunk:
     call.leave(a2, 0);
     if (call.callGuest(8, kParticleCreateFx, kAfterParticleCreateFx1)) return;
 afterParticleCreateFx1:
+    // type: s3 Freeway
     call.leave(s0, call.reg(s0) + 0x10);
     call.leave(s2, call.reg(s2) - 0x1);
     call.leave(s1, call.reg(s1) + 4);
@@ -805,14 +817,14 @@ afterParticleCreateFx1:
         if (call.checkpoint(32, kNextChunk)) return;
         goto nextChunk;
     }
-    call.leave(v0, call.read<uint32_t>(call.reg(s3) + 0x14));
+    call.leave(v0, as<Freeway>(call.reg(s3))->wreckDone);
     {
         const bool c = call.reg64(v0) != 0;
         call.leave(v0, 0x4e0000);
         if (c)
             goto wrecked;
     }
-    call.write<uint32_t>(call.reg(s3) + 0x10, 0);
+    as<Freeway>(call.reg(s3))->trainInWindow = 0;
     call.leave(v0, 0x4e0000);
     call.leave(s1, call.reg(v0) + 0x5298);
     // s_trainsStartEnd;
@@ -838,13 +850,14 @@ afterAnimationGetCurrentFrame2:
         goto windowChecked;
     }
 windowChecked:
-    call.leave(v0, call.read<uint32_t>(call.reg(s3) + 0x10));
+    // type: s3 Freeway
+    call.leave(v0, as<Freeway>(call.reg(s3))->trainInWindow);
     call.leave(s1, call.reg(s1) + 8);
     call.leave(s0, call.reg(s0) + 0xc);
     call.leave(s2, call.reg(s2) - 0x1);
     call.leave64(v0, call.reg64(v0) | call.reg64(v1));
     call.leave(v0, 0 < call.reg64(v0));
-    call.write<uint32_t>(call.reg(s3) + 0x10, call.reg(v0));
+    as<Freeway>(call.reg(s3))->trainInWindow = call.reg(v0);
     if (static_cast<int64_t>(call.reg64(s2)) >= 0)
     {
         if (call.checkpoint(32, kNextTrainWindow)) return;

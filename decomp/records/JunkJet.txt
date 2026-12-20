@@ -9,3 +9,10 @@ e4 uint32_t crashPointY (float) its y
 fc uint32_t smokeFx0 smoke fx handle (0x36) started by TakeHit; killed and -1 at the crash (UpdateDeath)
 100 uint32_t smokeFx1 smoke fx handle (0x37) started by TakeHit; killed and -1 at the crash
 11c uint32_t soundShotDown the jet sound's (+0x104) +0x18: set with shotDown (TakeHit)
+10 float rollSpeed the crash dive's roll speed: 0 at InitJetAfter, eased toward 0.02618 and added to the cs roll (+0x64) each frame (UpdateDeath)
+24 float velocityY the velocity's (+0x20, (0, 4.4, 0) at InitJetAfter) y: the forward speed, eased toward 10 above z 50 in the crash dive (UpdateDeath)
+74 uint32_t waypoint the loop waypoint flown to (1 at InitJetAfter; +0x80 + 0x10 * n); 6 once the crash starts (UpdateJet)
+e8 float crashPointZ (float) the crash point's z (-60; InitJetAfter): the dive angle's target height (UpdateDeath)
+f4 uint32_t crashSwitch the hierswitch node set to 1 at the crash (hierSetSwitch(+0xf4, 1), UpdateDeath)
+f8 uint32_t debrisNode the debris passed to blowDebris at the crash (UpdateDeath)
+118 uint32_t soundCrashing the jet sound's (+0x104) +0x14: set to 1 when the crash starts (UpdateJet)

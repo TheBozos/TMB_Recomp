@@ -1,14 +1,17 @@
 // TMB decompilation: read. Written by hand from the lifted routines; the rest stays lifted.
 #include "symbols.h"
 #include "tmb/decomp/routine.h"
+#include "records/ReadBuf.h"
 #include "records/SceMpegCbDataStr.h"
 #include "bozo/recomp.h"
 #include "tmb/decomp/lifted.h"
 
+#include <bit>
 #include <cstdint>
 
 namespace sym = tmb::decomp::symbols;
 using tmb::decomp::Call;
+using tmb::decomp::records::ReadBuf;
 using tmb::decomp::as;
 using tmb::decomp::records::SceMpegCbDataStr;
 
@@ -46,12 +49,13 @@ TMB_ROUTINE(0x1ec3e8, "pcmCallback__FP7sceMpegP16sceMpegCbDataStrPv", calls, non
     call.leave64(a3, call.reg64(sp) | 0x8ull);
     call.move(s3, a2);
     call.leave(v0, call.reg(s3) + call.reg(v0));
+    // type: v0 ReadBuf 0x50000
     call.leave(s4, 0x4c0000);
     call.leave(s4, call.reg(s4) + 0x4b48); // audioDec
     call.move(a0, s4);
     call.leave(s1, as<SceMpegCbDataStr>(call.reg(a1))->len);
     call.leave64(a2, call.reg64(sp) | 0x4ull);
-    call.leave(v1, call.read<uint32_t>(call.reg(v0) + 8));
+    call.leave(v1, std::bit_cast<uint32_t>(as<ReadBuf>(call.reg(v0) - 0x50000)->size));
     call.leave64(t0, call.reg64(sp) | 0xcull);
     call.leave(s2, as<SceMpegCbDataStr>(call.reg(a1))->data);
     call.leave(s1, call.reg(s1) - 0x4);

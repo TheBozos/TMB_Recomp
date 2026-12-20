@@ -9,6 +9,8 @@ using tmb::decomp::records::ShellInfo;
 #include <bit>
 using tmb::decomp::sdata;
 #include "tmb/decomp/routine.h"
+#include "records/Vehicle.h"
+#include "records/TheGame.h"
 #include "records/GameData.h"
 #include "records/GameConst.h"
 #include "records/McStatus.h"
@@ -19,6 +21,8 @@ using tmb::decomp::sdata;
 
 namespace sym = tmb::decomp::symbols;
 using tmb::decomp::Call;
+using tmb::decomp::records::Vehicle;
+using tmb::decomp::records::TheGame;
 using tmb::decomp::records::GameData;
 using tmb::decomp::records::GameConst;
 using tmb::decomp::records::McStatus;
@@ -1085,7 +1089,7 @@ TMB_ROUTINE(0x19f4f0, "ErrorScreen__9UiMemCardPcT1", calls, none)
         call.leave(a0, 0);
         if (call.reg64(s2) == 0)
             goto prompt;
-        const uint32_t height = call.read<uint32_t>(call.reg(s1) + 0x11c);
+        const uint32_t height = as<UiMemCard>(call.reg(s1))->lineHeight;
         call.leave(v0, height);
         cursor(height);
         if (call.callGuest(8, memo_kFontSetCursor, kCursor2))
@@ -1107,7 +1111,7 @@ TMB_ROUTINE(0x19f4f0, "ErrorScreen__9UiMemCardPcT1", calls, none)
         [[fallthrough]];
     case kFormatted:
     {
-        const uint32_t twoLines = call.read<uint32_t>(call.reg(s1) + 0x11c) << 1;
+        const uint32_t twoLines = as<UiMemCard>(call.reg(s1))->lineHeight << 1;
         call.leave(v1, twoLines);
         cursor(twoLines);
         if (call.callGuest(8, memo_kFontSetCursor, kCursor3))
@@ -1173,18 +1177,18 @@ TMB_ROUTINE(0x19f4f0, "ErrorScreen__9UiMemCardPcT1", calls, none)
         call.leave(v0, more);
         if (!more)
             break;
-        call.leave(v0, call.read<int32_t>(call.reg(s1) + 0x11c));
+        call.leave(v0, std::bit_cast<int32_t>(as<UiMemCard>(call.reg(s1))->lineHeight));
         if (call.checkpoint(32, kNext))
             return;
     }
-    call.leave(v0, call.read<int32_t>(call.reg(s1) + 0x144));
+    call.leave(v0, std::bit_cast<int32_t>(as<UiMemCard>(call.reg(s1))->selectPressed));
     if (call.reg64(v0) != 0)
     {
         call.move(a0, s1);
         if (call.callGuest(8, memo_kPrep, kPrepped))
             return;
     prepped:
-        call.write<uint32_t>(call.reg(s1), 0);
+        as<UiMemCard>(call.reg(s1))->state = 0;
     }
     call.close64(0x80, {{ra, 0x70}, {s2, 0x60}, {s1, 0x50}, {s0, 0x40}});
 }
@@ -2453,7 +2457,7 @@ TMB_ROUTINE(0x19ea48, "saveEndurance__9UiMemCardi", calls, none)
         call.leave(v1, draf_uimemcardShellPart);
         call.leave(v0, call.reg(v0) + draf_uimemcardShellPart);
         // type: v0 ShellInfo 0x18000
-        call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x1e3c));
+        call.leave(a0, as<ShellInfo>(call.reg(v0) - 0x18000)->enduranceBest);
         call.leave(a0, static_cast<int64_t>(call.reg64(a1)) < static_cast<int64_t>(call.reg64(a0)) ? 1 : 0);
         if (call.reg64(a0) != 0)
         {
@@ -2549,7 +2553,7 @@ TMB_ROUTINE(0x19eb78, "saveGame__9UiMemCardi", calls, none)
         call.leave(a0, 1);
         call.leave(v0, call.reg(a2) + draf_uimemcardShellPart);
         // type: v0 ShellInfo 0x18000
-        call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x235c));
+        call.leave(v1, as<ShellInfo>(call.reg(v0) - 0x18000)->gameMode);
         call.leave(v0, call.reg64(v1) != call.reg64(a0) ? 4 : 3);
         call.write<uint32_t>(self + 4, call.reg(v0));
         draf_uimemcardStep(call, 0, draf_uimemcardChooseToSave, v0, a2, v1);
@@ -2960,7 +2964,7 @@ TMB_ROUTINE(0x1a2e78, "askToSaveEndurance__9UiMemCard", calls, none)
             call.leave(v1, sdata->shell + 0x18000);
             // type: v1 ShellInfo 0x18000
             call.leave(v0, 0x18000);
-            call.write<uint32_t>(call.reg(v1) + 0x2188, 0);
+            as<ShellInfo>(call.reg(v1) - 0x18000)->unlockPending = 0;
         }
         call.leave(v0, 0);
         break;
@@ -4049,26 +4053,26 @@ checkChosen:
     call.leave64(t2, call.reg64(t2) | 0x28f4ull);
     call.leave(v0, call.reg(v0) << 5);
     call.leave(t4, 0);
-    call.write<uint32_t>(call.reg(a1) + 0x1da4, call.reg(v0));
+    as<ShellInfo>(call.reg(a1) - 0x18000)->playerCar[0] = call.reg(v0);
     call.leave(t5, 0x14);
     call.leave(v0, as<UiMemCard>(call.reg(s0))->selectionValue);
     call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(v0), call.reg(a3)));
     call.leave(v0, call.reg(v1) + call.reg(s2));
     call.leave(v1, call.read<uint32_t>(call.reg(v0)));
-    call.write<uint32_t>(call.reg(a1) + 0x2360, call.reg(t3));
+    as<ShellInfo>(call.reg(a1) - 0x18000)->numPlayers = call.reg(t3);
     call.leave(v1, call.reg(v1) >> 11);
-    call.write<uint32_t>(call.reg(a1) + 0x235c, call.reg(t3));
+    as<ShellInfo>(call.reg(a1) - 0x18000)->gameMode = call.reg(t3);
     call.leave(a0, as<UiMemCard>(call.reg(s0))->selectionValue);
     call.leave64(v1, call.reg64(v1) & 0x1full);
-    call.write<uint32_t>(call.reg(a1) + 0x2354, call.reg(v1));
+    as<ShellInfo>(call.reg(a1) - 0x18000)->level = call.reg(v1);
     call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(a0), call.reg(a3)));
     call.leave(a0, call.reg(v0) + call.reg(s2));
     call.leave(v0, call.read<uint16_t>((call.reg(a0) + 2)));
     call.leave64(v0, call.reg64(v0) & 0x3ull);
-    call.write<uint32_t>(call.reg(a2) + 0x6654, call.reg(v0));
+    as<TheGame>(call.reg(a2) - 0x1a8000)->difficulty = call.reg(v0);
     call.leave(v1, call.read<uint32_t>(call.reg(a0) + 4));
     call.leave64(v1, call.reg64(v1) & 0x1ull);
-    call.write<uint8_t>(call.reg(t0) + 0x28ec, call.reg(v1));
+    as<TheGame>(call.reg(t0) - 0x1b0000)->savedPlayer0GodMode = call.reg(v1);
     call.leave(a0, as<UiMemCard>(call.reg(s0))->selectionValue);
     call.leave(a1, sdata->game);
     call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(a0), call.reg(a3)));
@@ -4078,7 +4082,7 @@ checkChosen:
     call.leave(v0, call.read<uint32_t>(call.reg(a0) + 4));
     call.leave(v0, call.reg(v0) >> 1);
     call.leave64(v0, call.reg64(v0) & 0x1ull);
-    call.write<uint8_t>(call.reg(a1) + 0x28ee, call.reg(v0));
+    as<TheGame>(call.reg(a1) - 0x1b0000)->savedPlayer0Vulnerable = call.reg(v0);
     call.leave(v1, as<UiMemCard>(call.reg(s0))->selectionValue);
     call.leave(a0, sdata->game);
     call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(v1), call.reg(a3)));
@@ -4088,7 +4092,7 @@ checkChosen:
     call.leave(v0, call.read<uint32_t>(call.reg(v1) + 4));
     call.leave(v0, call.reg(v0) >> 2);
     call.leave64(v0, call.reg64(v0) & 0x1ull);
-    call.write<uint8_t>(call.reg(a0) + 0x28ef, call.reg(v0));
+    as<TheGame>(call.reg(a0) - 0x1b0000)->savedPlayer0Cheat48c = call.reg(v0);
     call.leave(v1, as<UiMemCard>(call.reg(s0))->selectionValue);
     call.leave(a0, sdata->game);
     call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(v1), call.reg(a3)));
@@ -4098,7 +4102,7 @@ checkChosen:
     call.leave(v0, call.read<uint32_t>(call.reg(v1) + 4));
     call.leave(v0, call.reg(v0) >> 3);
     call.leave64(v0, call.reg64(v0) & 0x1ull);
-    call.write<uint8_t>(call.reg(a0) + 0x28f0, call.reg(v0));
+    as<TheGame>(call.reg(a0) - 0x1b0000)->savedPlayer0Cheat48d = call.reg(v0);
     call.leave(v1, as<UiMemCard>(call.reg(s0))->selectionValue);
     call.leave(a0, sdata->game);
     call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(v1), call.reg(a3)));
@@ -4108,7 +4112,7 @@ checkChosen:
     call.leave(v0, call.read<uint32_t>(call.reg(v1) + 4));
     call.leave(v0, call.reg(v0) >> 4);
     call.leave64(v0, call.reg64(v0) & 0x1ull);
-    call.write<uint8_t>(call.reg(a0) + 0x28f1, call.reg(v0));
+    as<TheGame>(call.reg(a0) - 0x1b0000)->savedPlayer0Cheat48e = call.reg(v0);
     call.leave(v1, as<UiMemCard>(call.reg(s0))->selectionValue);
     call.leave(a0, sdata->game);
     call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(v1), call.reg(a3)));
@@ -4118,7 +4122,7 @@ checkChosen:
     call.leave(v0, call.read<uint32_t>(call.reg(v1) + 4));
     call.leave(v0, call.reg(v0) >> 5);
     call.leave64(v0, call.reg64(v0) & 0x1ull);
-    call.write<uint8_t>(call.reg(a0) + 0x28f2, call.reg(v0));
+    as<TheGame>(call.reg(a0) - 0x1b0000)->savedPlayer0MegaGuns = std::bit_cast<int8_t>(static_cast<uint8_t>(call.reg(v0)));
     call.leave(v1, sdata->game);
     as<UiMemCard>(call.reg(s0))->gameLoaded = call.reg(t3);
     call.leave(a1, call.reg(v1) + call.reg(t2));
@@ -4161,13 +4165,13 @@ coop:
     call.leave(t5, 0);
     call.leave64(v1, call.reg64(v1) & 0x1full);
     call.leave(v1, call.reg(v1) << 5);
-    call.write<uint32_t>(call.reg(a0) + 0x1da4, call.reg(v1));
+    as<ShellInfo>(call.reg(a0) - 0x18000)->playerCar[0] = call.reg(v1);
     call.leave(v0, as<UiMemCard>(call.reg(s0))->selectionValue);
     call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(v0), call.reg(a2)));
     call.leave(v0, call.reg(v1) + call.reg(s1));
     call.leave(v1, call.read<uint32_t>(call.reg(v0) + 8));
     call.leave64(v1, call.reg64(v1) & 0x1ull);
-    call.write<uint8_t>(call.reg(a1) + 0x28ec, call.reg(v1));
+    as<TheGame>(call.reg(a1) - 0x1b0000)->savedPlayer0GodMode = call.reg(v1);
     call.leave(a0, as<UiMemCard>(call.reg(s0))->selectionValue);
     call.leave(a1, sdata->game);
     call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(a0), call.reg(a2)));
@@ -4177,7 +4181,7 @@ coop:
     call.leave(v0, call.read<uint32_t>(call.reg(a0) + 8));
     call.leave(v0, call.reg(v0) >> 1);
     call.leave64(v0, call.reg64(v0) & 0x1ull);
-    call.write<uint8_t>(call.reg(a1) + 0x28ee, call.reg(v0));
+    as<TheGame>(call.reg(a1) - 0x1b0000)->savedPlayer0Vulnerable = call.reg(v0);
     call.leave(v1, as<UiMemCard>(call.reg(s0))->selectionValue);
     call.leave(a0, sdata->game);
     call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(v1), call.reg(a2)));
@@ -4187,7 +4191,7 @@ coop:
     call.leave(v0, call.read<uint32_t>(call.reg(v1) + 8));
     call.leave(v0, call.reg(v0) >> 2);
     call.leave64(v0, call.reg64(v0) & 0x1ull);
-    call.write<uint8_t>(call.reg(a0) + 0x28ef, call.reg(v0));
+    as<TheGame>(call.reg(a0) - 0x1b0000)->savedPlayer0Cheat48c = call.reg(v0);
     call.leave(v1, as<UiMemCard>(call.reg(s0))->selectionValue);
     call.leave(a0, sdata->game);
     call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(v1), call.reg(a2)));
@@ -4197,7 +4201,7 @@ coop:
     call.leave(v0, call.read<uint32_t>(call.reg(v1) + 8));
     call.leave(v0, call.reg(v0) >> 3);
     call.leave64(v0, call.reg64(v0) & 0x1ull);
-    call.write<uint8_t>(call.reg(a0) + 0x28f0, call.reg(v0));
+    as<TheGame>(call.reg(a0) - 0x1b0000)->savedPlayer0Cheat48d = call.reg(v0);
     call.leave(v1, as<UiMemCard>(call.reg(s0))->selectionValue);
     call.leave(a0, sdata->game);
     call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(v1), call.reg(a2)));
@@ -4207,7 +4211,7 @@ coop:
     call.leave(v0, call.read<uint32_t>(call.reg(v1) + 8));
     call.leave(v0, call.reg(v0) >> 4);
     call.leave64(v0, call.reg64(v0) & 0x1ull);
-    call.write<uint8_t>(call.reg(a0) + 0x28f1, call.reg(v0));
+    as<TheGame>(call.reg(a0) - 0x1b0000)->savedPlayer0Cheat48e = call.reg(v0);
     call.leave(v1, as<UiMemCard>(call.reg(s0))->selectionValue);
     call.leave(a0, sdata->game);
     call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(v1), call.reg(a2)));
@@ -4217,7 +4221,7 @@ coop:
     call.leave(v0, call.read<uint32_t>(call.reg(v1) + 8));
     call.leave(v0, call.reg(v0) >> 5);
     call.leave64(v0, call.reg64(v0) & 0x1ull);
-    call.write<uint8_t>(call.reg(a0) + 0x28f2, call.reg(v0));
+    as<TheGame>(call.reg(a0) - 0x1b0000)->savedPlayer0MegaGuns = std::bit_cast<int8_t>(static_cast<uint8_t>(call.reg(v0)));
     call.leave(v1, as<UiMemCard>(call.reg(s0))->selectionValue);
     call.leave(a0, sdata->shell);
     call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(v1), call.reg(a2)));
@@ -4230,14 +4234,14 @@ coop:
     call.leave(v0, call.read<uint32_t>(call.reg(v1) + 4));
     call.leave(v0, call.reg(v0) >> 9);
     call.leave64(v0, call.reg64(v0) & 0x3e0ull);
-    call.write<uint32_t>(call.reg(a0) + 0x1da8, call.reg(v0));
+    as<ShellInfo>(call.reg(a0) - 0x18000)->playerCar[1] = call.reg(v0);
     call.leave(v1, as<UiMemCard>(call.reg(s0))->selectionValue);
     call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(v1), call.reg(a2)));
     call.leave(v1, call.reg(v0) + call.reg(s1));
     call.leave(v0, call.read<uint32_t>(call.reg(v1) + 8));
     call.leave(v0, call.reg(v0) >> 6);
     call.leave64(v0, call.reg64(v0) & 0x1ull);
-    call.write<uint8_t>(call.reg(a1) + 0x2940, call.reg(v0));
+    as<TheGame>(call.reg(a1) - 0x1b0000)->savedPlayer1GodMode = call.reg(v0);
     call.leave(v1, as<UiMemCard>(call.reg(s0))->selectionValue);
     call.leave(a0, sdata->game);
     call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(v1), call.reg(a2)));
@@ -4246,7 +4250,7 @@ coop:
     call.leave(v1, call.reg(v0) + call.reg(s1));
     call.leave(v0, call.read<uint8_t>((call.reg(v1) + 8)));
     call.leave64(v0, call.reg64(v0) >> 7);
-    call.write<uint8_t>(call.reg(a0) + 0x2942, call.reg(v0));
+    as<TheGame>(call.reg(a0) - 0x1b0000)->savedPlayer1Vulnerable = call.reg(v0);
     call.leave(v1, as<UiMemCard>(call.reg(s0))->selectionValue);
     call.leave(a0, sdata->game);
     call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(v1), call.reg(a2)));
@@ -4256,7 +4260,7 @@ coop:
     call.leave(v0, call.read<uint32_t>(call.reg(v1) + 8));
     call.leave(v0, call.reg(v0) >> 8);
     call.leave64(v0, call.reg64(v0) & 0x1ull);
-    call.write<uint8_t>(call.reg(a0) + 0x2943, call.reg(v0));
+    as<TheGame>(call.reg(a0) - 0x1b0000)->savedPlayer1Cheat48c = call.reg(v0);
     call.leave(v1, as<UiMemCard>(call.reg(s0))->selectionValue);
     call.leave(a0, sdata->game);
     call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(v1), call.reg(a2)));
@@ -4266,7 +4270,7 @@ coop:
     call.leave(v0, call.read<uint32_t>(call.reg(v1) + 8));
     call.leave(v0, call.reg(v0) >> 9);
     call.leave64(v0, call.reg64(v0) & 0x1ull);
-    call.write<uint8_t>(call.reg(a0) + 0x2944, call.reg(v0));
+    as<TheGame>(call.reg(a0) - 0x1b0000)->savedPlayer1Cheat48d = call.reg(v0);
     call.leave(v1, as<UiMemCard>(call.reg(s0))->selectionValue);
     call.leave(a0, sdata->game);
     call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(v1), call.reg(a2)));
@@ -4276,7 +4280,7 @@ coop:
     call.leave(v0, call.read<uint32_t>(call.reg(v1) + 8));
     call.leave(v0, call.reg(v0) >> 10);
     call.leave64(v0, call.reg64(v0) & 0x1ull);
-    call.write<uint8_t>(call.reg(a0) + 0x2945, call.reg(v0));
+    as<TheGame>(call.reg(a0) - 0x1b0000)->savedPlayer1Cheat48e = call.reg(v0);
     call.leave(v1, as<UiMemCard>(call.reg(s0))->selectionValue);
     call.leave(a0, sdata->game);
     call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(v1), call.reg(a2)));
@@ -4286,26 +4290,26 @@ coop:
     call.leave(v0, call.read<uint32_t>(call.reg(v1) + 8));
     call.leave(v0, call.reg(v0) >> 11);
     call.leave64(v0, call.reg64(v0) & 0x1ull);
-    call.write<uint8_t>(call.reg(a0) + 0x2946, call.reg(v0));
+    as<TheGame>(call.reg(a0) - 0x1b0000)->savedPlayer1MegaGuns = std::bit_cast<int8_t>(static_cast<uint8_t>(call.reg(v0)));
     as<UiMemCard>(call.reg(s0))->gameLoaded = call.reg(t2);
     call.leave(a0, sdata->shell);
     call.leave(t2, sdata->game);
     call.leave(a0, call.reg(a0) + call.reg(t0));
     // type: a0 ShellInfo 0x18000
-    call.write<uint32_t>(call.reg(a0) + 0x2360, call.reg(t4));
+    as<ShellInfo>(call.reg(a0) - 0x18000)->numPlayers = call.reg(t4);
     call.leave(t1, call.reg(t2) + call.reg(t1));
     // type: t1 TheGame 0x1a8000
-    call.write<uint32_t>(call.reg(a0) + 0x235c, call.reg(t3));
+    as<ShellInfo>(call.reg(a0) - 0x18000)->gameMode = call.reg(t3);
     call.leave(t0, as<UiMemCard>(call.reg(s0))->selectionValue);
     call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(t0), call.reg(a2)));
     call.leave(a2, call.reg(v0) + call.reg(s1));
     call.leave(v0, call.read<uint32_t>(call.reg(a2)));
     call.leave64(v0, call.reg64(v0) & 0x1full);
-    call.write<uint32_t>(call.reg(a0) + 0x2354, call.reg(v0));
+    as<ShellInfo>(call.reg(a0) - 0x18000)->level = call.reg(v0);
     call.leave(v1, call.read<uint32_t>(call.reg(a2)));
     call.leave(v1, call.reg(v1) >> 5);
     call.leave64(v1, call.reg64(v1) & 0x3ull);
-    call.write<uint32_t>(call.reg(t1) + 0x6654, call.reg(v1));
+    as<TheGame>(call.reg(t1) - 0x1a8000)->difficulty = call.reg(v1);
     goto coopBytes;
 coopByte:
     call.leave(t0, as<UiMemCard>(call.reg(s0))->selectionValue);
@@ -6431,7 +6435,7 @@ checked:
     call.leave(t0, call.reg(t6) + call.reg(t0));
     // type: t0 ShellInfo 0x18000
     as<UiMemCard>(call.reg(s2))->stepCounter = call.reg(v0);
-    call.write<uint32_t>(call.reg(t0) + 0x2188, 0);
+    as<ShellInfo>(call.reg(t0) - 0x18000)->unlockPending = 0;
     call.leave(v1, 0x480000);
     call.leave(a2, call.reg(v1) + 0x6b60);
     // uiControls;
@@ -6494,7 +6498,7 @@ checked:
     call.leave(a1, call.reg(a1) + call.reg(v1));
     // type: a1 TheGame 0x1a8000
     call.leave64(a0, sdata->uiDifficulty);
-    call.leave(v1, call.read<uint32_t>(call.reg(a1) + 0x6668));
+    call.leave(v1, as<TheGame>(call.reg(a1) - 0x1a8000)->mono);
     call.leave64(v0, call.reg64(v0) & call.reg64(a2));
     call.leave(a2, 0xfffffffc);
     call.leave64(a2, call.reg64(a2) << 16);
@@ -6517,9 +6521,9 @@ checked:
     call.leave64(v0, call.reg64(v0) & call.reg64(t1));
     call.leave(a2, 0xfffc0000);
     call.leave64(a2, call.reg64(a2) | 0x3ull);
-    call.leave(a0, call.read<uint32_t>(call.reg(t0) + 0x2170));
+    call.leave(a0, as<ShellInfo>(call.reg(t0) - 0x18000)->musicVolume);
     call.leave64(a3, call.reg64(a3) & call.reg64(a2));
-    f[0] = call.read<uint32_t>(call.reg(t0) + 0x2174);
+    f[0] = as<ShellInfo>(call.reg(t0) - 0x18000)->brightness;
     call.move(t5, t6);
     call.leave64(a0, call.reg64(a0) & 0xfffull);
     call.leave64(t4, call.read<uint64_t>(call.sp() + 0x60));
@@ -6531,7 +6535,7 @@ checked:
     call.leave(a0, 0);
     call.leave64(v0, call.reg64(v0) & call.reg64(t2));
     call.leave(t7, call.sp() + 0x34);
-    call.leave(v1, call.read<uint32_t>(call.reg(t0) + 0x216c));
+    call.leave(v1, as<ShellInfo>(call.reg(t0) - 0x18000)->sfxVolume);
     call.leave(t2, call.sp() + 0x44);
     call.leave(a2, call.sp() + 0x54);
     call.leave(s0, call.sp() + 0x20);
@@ -6539,7 +6543,7 @@ checked:
     call.leave64(v1, call.reg64(v1) << 14);
     call.leave64(v0, call.reg64(v0) | call.reg64(v1));
     call.write<uint64_t>(call.sp() + 0x28, call.reg64(v0));
-    call.leave(v1, call.read<uint32_t>(call.reg(t0) + 0x1e3c));
+    call.leave(v1, as<ShellInfo>(call.reg(t0) - 0x18000)->enduranceBest);
     call.leave(v0, static_cast<int64_t>(call.reg64(a1)) < static_cast<int64_t>(call.reg64(v1)));
     if (call.reg64(v0) != 0)
         call.leave64(a1, call.reg64(v1));
@@ -7251,30 +7255,30 @@ loadOk:
     // type: a0 TheGame 0x1a8000
     call.leave64(v0, call.reg64(v0) << 32);
     call.leave64(v0, static_cast<uint64_t>(static_cast<int64_t>(call.reg64(v0)) >> 32));
-    call.write<uint32_t>(call.reg(a0) + 0x6654, call.reg(v0));
+    as<TheGame>(call.reg(a0) - 0x1a8000)->difficulty = call.reg(v0);
     call.leave64(v1, call.read<uint64_t>(call.sp() + 0x58));
     call.leave64(v1, call.reg64(v1) & 0x3ull);
     call.leave64(v1, call.reg64(v1) << 32);
     call.leave64(v1, static_cast<uint64_t>(static_cast<int64_t>(call.reg64(v1)) >> 32));
-    call.write<uint32_t>(call.reg(a0) + 0x6658, call.reg(v1));
+    as<TheGame>(call.reg(a0) - 0x1a8000)->controls[0] = call.reg(v1);
     call.leave64(v0, call.read<uint64_t>(call.sp() + 0x58));
     call.leave64(v0, call.reg64(v0) >> 39);
     call.leave64(v0, call.reg64(v0) & 0x3ull);
     call.leave64(v0, call.reg64(v0) << 32);
     call.leave64(v0, static_cast<uint64_t>(static_cast<int64_t>(call.reg64(v0)) >> 32));
-    call.write<uint32_t>(call.reg(a0) + 0x665c, call.reg(v0));
+    as<TheGame>(call.reg(a0) - 0x1a8000)->controls[1] = call.reg(v0);
     call.leave64(v1, call.read<uint64_t>(call.sp() + 0x58));
     call.leave64(v1, call.reg64(v1) >> 41);
     call.leave64(v1, call.reg64(v1) & 0x3ull);
     call.leave64(v1, call.reg64(v1) << 32);
     call.leave64(v1, static_cast<uint64_t>(static_cast<int64_t>(call.reg64(v1)) >> 32));
-    call.write<uint32_t>(call.reg(a0) + 0x6660, call.reg(v1));
+    as<TheGame>(call.reg(a0) - 0x1a8000)->controls[2] = call.reg(v1);
     call.leave64(v0, call.read<uint64_t>(call.sp() + 0x58));
     call.leave64(v0, call.reg64(v0) >> 43);
     call.leave64(v0, call.reg64(v0) & 0x3ull);
     call.leave64(v0, call.reg64(v0) << 32);
     call.leave64(v0, static_cast<uint64_t>(static_cast<int64_t>(call.reg64(v0)) >> 32));
-    call.write<uint32_t>(call.reg(a0) + 0x6664, call.reg(v0));
+    as<TheGame>(call.reg(a0) - 0x1a8000)->controls[3] = call.reg(v0);
 settingsCommon:
     call.leave64(v0, call.read<uint64_t>(call.sp() + 0x58));
     call.leave(v1, 0x1a0000);
@@ -7288,7 +7292,7 @@ settingsCommon:
     call.leave64(v0, call.reg64(v0) << 32);
     call.leave64(v0, static_cast<uint64_t>(static_cast<int64_t>(call.reg64(v0)) >> 32));
     call.leave64(a0, call.reg64(a0) | 0x8000ull);
-    call.write<uint32_t>(call.reg(v1) + 0x6668, call.reg(v0));
+    as<TheGame>(call.reg(v1) - 0x1a8000)->mono = call.reg(v0);
     call.leave(a0, call.reg(t0) + call.reg(a0));
     // type: a0 ShellInfo 0x18000
     call.leave(v0, 0x10000);
@@ -7301,14 +7305,14 @@ settingsCommon:
     call.leave64(v1, call.reg64(v1) & 0xfffull);
     call.leave64(v1, call.reg64(v1) << 32);
     call.leave64(v1, static_cast<uint64_t>(static_cast<int64_t>(call.reg64(v1)) >> 32));
-    call.write<uint32_t>(call.reg(a0) + 0x216c, call.reg(v1));
+    as<ShellInfo>(call.reg(a0) - 0x18000)->sfxVolume = call.reg(v1);
     call.leave64(v0, call.read<uint64_t>(call.sp() + 0x58));
-    call.write<uint32_t>(call.reg(a0) + 0x2174, f[0]);
+    as<ShellInfo>(call.reg(a0) - 0x18000)->brightness = f[0];
     call.leave64(v0, call.reg64(v0) >> 2);
     call.leave64(v0, call.reg64(v0) & 0xfffull);
     call.leave64(v0, call.reg64(v0) << 32);
     call.leave64(v0, static_cast<uint64_t>(static_cast<int64_t>(call.reg64(v0)) >> 32));
-    call.write<uint32_t>(call.reg(a0) + 0x2170, call.reg(v0));
+    as<ShellInfo>(call.reg(a0) - 0x18000)->musicVolume = call.reg(v0);
 unpackBits27:
     call.leave64(v0, call.read<uint64_t>(call.sp() + 0x58));
     call.leave64(v0, call.reg64(v0) >> 27);
@@ -7572,7 +7576,7 @@ unpackBit37:
     call.leave64(v0, call.reg64(v0) << 30);
     call.leave64(v0, static_cast<uint64_t>(static_cast<int64_t>(call.reg64(v0)) >> 32));
     call.leave64(v0, call.reg64(v0) & 0xffffull);
-    call.write<uint32_t>(call.reg(a1) + 0x1e3c, call.reg(v0));
+    as<ShellInfo>(call.reg(a1) - 0x18000)->enduranceBest = call.reg(v0);
 applied:
     call.move(a0, s2);
     call.leave(a1, 1);
@@ -7970,7 +7974,7 @@ findButton1e0:
     call.move(t2, t7);
     call.move(t1, s0);
     call.leave(t0, 0);
-    call.leave(v0, call.read<uint32_t>(call.reg(a1) + 0x1e3c));
+    call.leave(v0, as<ShellInfo>(call.reg(a1) - 0x18000)->enduranceBest);
     call.leave(v1, static_cast<int64_t>(call.reg64(t5)) < static_cast<int64_t>(call.reg64(v0)));
     if (call.reg64(v1) == 0)
         call.leave64(v0, call.reg64(t5));
@@ -8054,7 +8058,7 @@ globalSaved:
     call.leave64(s0, call.reg64(s0) | 0x8000ull);
     call.leave(v1, call.reg(v0) + call.reg(s0));
     // type: v1 ShellInfo 0x18000
-    call.write<uint32_t>(call.reg(v1) + 0x2188, 0);
+    as<ShellInfo>(call.reg(v1) - 0x18000)->unlockPending = 0;
     call.leave(v0, as<UiMemCard>(call.reg(s2))->unlockPrompt);
     {
         const bool c = call.reg64(v0) != 0;
@@ -8062,7 +8066,7 @@ globalSaved:
         if (c)
             goto saveDone;
     }
-    call.leave(v1, call.read<uint32_t>(call.reg(v1) + 0x235c));
+    call.leave(v1, as<ShellInfo>(call.reg(v1) - 0x18000)->gameMode);
     {
         const bool c = call.reg64(v1) != call.reg64(v0);
         call.leave(v0, 4);
@@ -8093,7 +8097,7 @@ spLevel:
     call.leave64(a0, call.read<uint64_t>(call.sp() + 0x70));
     call.leave(v1, call.reg(t6) + call.reg(s0));
     // type: v1 ShellInfo 0x18000
-    call.leave64(v0, call.read<uint32_t>(call.reg(v1) + 0x2354));
+    call.leave64(v0, as<ShellInfo>(call.reg(v1) - 0x18000)->level);
     call.leave64(a0, call.reg64(a0) & call.reg64(a1));
     call.leave64(v0, call.reg64(v0) & 0x1full);
     call.leave64(v0, call.reg64(v0) << 11);
@@ -8107,7 +8111,7 @@ spFields:
     call.leave(v0, call.reg(t6) + call.reg(v0));
     // type: v0 ShellInfo 0x18000
     call.leave(a1, 0xfffff800);
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x1da4));
+    call.leave(a0, as<ShellInfo>(call.reg(v0) - 0x18000)->playerCar[0]);
     call.leave64(v1, call.reg64(v1) & call.reg64(a1));
     call.leave(t0, sdata->game);
     call.leave(a3, 0x1a0000);
@@ -8133,7 +8137,7 @@ spFields:
     call.leave64(v1, call.reg64(v1) & call.reg64(a1));
     call.leave(t0, call.reg(t0) + call.reg(a0));
     // type: t0 TheGame 0x1b0000
-    call.leave64(v0, call.read<uint32_t>(call.reg(a3) + 0x6654));
+    call.leave64(v0, as<TheGame>(call.reg(a3) - 0x1a8000)->difficulty);
     call.leave(a1, 0xfffffffe);
     call.leave64(a1, call.reg64(a1) << 16);
     call.leave64(a1, call.reg64(a1) | 0xffffull);
@@ -8171,7 +8175,7 @@ spFields:
     call.move(t7, t0);
     // type: t7 TheGame 0x1b0000
     call.leave64(v1, call.reg64(v1) & call.reg64(a2));
-    call.leave64(v0, call.read<uint32_t>(call.reg(a3) + 0x6658));
+    call.leave64(v0, as<TheGame>(call.reg(a3) - 0x1a8000)->controls[0]);
     call.leave(a2, 0);
     call.leave(a3, call.sp() + 0x78);
     call.leave64(v0, call.reg64(v0) & 0x3ull);
@@ -8179,55 +8183,55 @@ spFields:
     call.leave64(v1, call.reg64(v1) | call.reg64(v0));
     call.write<uint64_t>(call.sp() + 0x70, call.reg64(v1));
     call.leave64(v1, call.reg64(v1) & call.reg64(a1));
-    call.leave(a0, call.read<uint32_t>(call.reg(t0) + 0x28b0));
+    call.leave(a0, as<TheGame>(call.reg(t0) - 0x1b0000)->player0Vehicle);
     // type: a0 Vehicle
-    call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(call.read<uint8_t>(call.reg(a0) + 0x489))));
+    call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(as<Vehicle>(call.reg(a0))->flags488Byte1)));
     call.leave64(v0, call.reg64(v0) & 0x1ull);
     call.leave64(v0, call.reg64(v0) << 32);
     call.leave64(v1, call.reg64(v1) | call.reg64(v0));
     call.write<uint64_t>(call.sp() + 0x70, call.reg64(v1));
     call.leave64(v1, call.reg64(v1) & call.reg64(t1));
-    call.leave(a0, call.read<uint32_t>(call.reg(t0) + 0x28b0));
+    call.leave(a0, as<TheGame>(call.reg(t0) - 0x1b0000)->player0Vehicle);
     // type: a0 Vehicle
-    call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(call.read<uint8_t>(call.reg(a0) + 0x48b))));
+    call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(as<Vehicle>(call.reg(a0))->flags488Byte3)));
     call.leave64(v0, call.reg64(v0) & 0x1ull);
     call.leave64(v0, call.reg64(v0) << 33);
     call.leave64(v1, call.reg64(v1) | call.reg64(v0));
     call.write<uint64_t>(call.sp() + 0x70, call.reg64(v1));
     call.leave64(v1, call.reg64(v1) & call.reg64(t2));
-    call.leave(a0, call.read<uint32_t>(call.reg(t0) + 0x28b0));
+    call.leave(a0, as<TheGame>(call.reg(t0) - 0x1b0000)->player0Vehicle);
     // type: a0 Vehicle
-    call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(call.read<uint8_t>(call.reg(a0) + 0x48c))));
+    call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(as<Vehicle>(call.reg(a0))->flags488Byte4)));
     call.leave64(v0, call.reg64(v0) & 0x1ull);
     call.leave64(v0, call.reg64(v0) << 34);
     call.leave64(v1, call.reg64(v1) | call.reg64(v0));
     call.write<uint64_t>(call.sp() + 0x70, call.reg64(v1));
     call.leave64(v1, call.reg64(v1) & call.reg64(t3));
-    call.leave(a0, call.read<uint32_t>(call.reg(t0) + 0x28b0));
+    call.leave(a0, as<TheGame>(call.reg(t0) - 0x1b0000)->player0Vehicle);
     // type: a0 Vehicle
-    call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(call.read<uint8_t>(call.reg(a0) + 0x48d))));
+    call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(as<Vehicle>(call.reg(a0))->flags488Byte5)));
     call.leave64(v0, call.reg64(v0) & 0x1ull);
     call.leave64(v0, call.reg64(v0) << 35);
     call.leave64(v1, call.reg64(v1) | call.reg64(v0));
     call.write<uint64_t>(call.sp() + 0x70, call.reg64(v1));
     call.leave64(v1, call.reg64(v1) & call.reg64(t4));
-    call.leave(a0, call.read<uint32_t>(call.reg(t0) + 0x28b0));
+    call.leave(a0, as<TheGame>(call.reg(t0) - 0x1b0000)->player0Vehicle);
     // type: a0 Vehicle
-    call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(call.read<uint8_t>(call.reg(a0) + 0x48e))));
+    call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(as<Vehicle>(call.reg(a0))->flags488Byte6)));
     call.leave64(v0, call.reg64(v0) & 0x1ull);
     call.leave64(v0, call.reg64(v0) << 36);
     call.leave64(v1, call.reg64(v1) | call.reg64(v0));
     call.write<uint64_t>(call.sp() + 0x70, call.reg64(v1));
     call.leave64(v1, call.reg64(v1) & call.reg64(t5));
-    call.leave(a0, call.read<uint32_t>(call.reg(t0) + 0x28b0));
+    call.leave(a0, as<TheGame>(call.reg(t0) - 0x1b0000)->player0Vehicle);
     // type: a0 Vehicle
-    call.leave64(v0, call.read<uint32_t>(call.reg(a0) + 0x2234));
+    call.leave64(v0, as<Vehicle>(call.reg(a0))->megaGunsCheat);
     call.leave64(v0, call.reg64(v0) & 0x1ull);
     call.leave64(v0, call.reg64(v0) << 37);
     call.leave64(v1, call.reg64(v1) | call.reg64(v0));
     call.write<uint64_t>(call.sp() + 0x70, call.reg64(v1));
 spBytes:
-    call.leave(v0, call.read<uint32_t>(call.reg(t7) + 0x28b0));
+    call.leave(v0, as<TheGame>(call.reg(t7) - 0x1b0000)->player0Vehicle);
     call.leave(v1, call.reg(a2) << 2);
     call.leave(a1, call.reg(a3) + call.reg(a2));
     call.leave(v0, call.reg(v0) + call.reg(v1));
@@ -8274,7 +8278,7 @@ coopLevel:
     call.leave64(v1, call.read<uint64_t>(call.sp() + 0x90));
     call.leave(a0, call.reg(t6) + call.reg(s0));
     // type: a0 ShellInfo 0x18000
-    call.leave64(v0, call.read<uint32_t>(call.reg(a0) + 0x2354));
+    call.leave64(v0, as<ShellInfo>(call.reg(a0) - 0x18000)->level);
     call.leave64(v1, call.reg64(v1) & call.reg64(a1));
     call.leave64(v0, call.reg64(v0) & 0x1full);
     call.leave64(v1, call.reg64(v1) | call.reg64(v0));
@@ -8287,7 +8291,7 @@ coopFields:
     call.leave(t1, call.reg(t7) + call.reg(t1));
     // type: t1 TheGame 0x1a8000
     call.leave(v1, 0xffffff9f);
-    call.leave64(v0, call.read<uint32_t>(call.reg(t1) + 0x6654));
+    call.leave64(v0, as<TheGame>(call.reg(t1) - 0x1a8000)->difficulty);
     call.leave64(a1, call.reg64(a1) & call.reg64(v1));
     call.leave(a0, 0x10000);
     call.leave(v1, 0xffffffe0);
@@ -8310,7 +8314,7 @@ coopFields:
     call.leave64(t2, call.reg64(t2) | 0xffffull);
     call.leave64(a1, call.reg64(a1) & call.reg64(v1));
     call.leave(a3, 0x1b0000);
-    call.leave(v1, call.read<uint32_t>(call.reg(a0) + 0x1da4));
+    call.leave(v1, as<ShellInfo>(call.reg(a0) - 0x18000)->playerCar[0]);
     call.leave(a3, call.reg(t7) + call.reg(a3));
     // type: a3 TheGame 0x1b0000
     call.leave64(a0, call.read<uint64_t>(call.sp() + 0x98));
@@ -8333,7 +8337,7 @@ coopFields:
     // type: t5 TheGame 0x1b0000
     call.leave64(a1, call.reg64(a1) & call.reg64(t2));
     call.leave(s1, call.sp() + 0x9c);
-    call.leave64(v0, call.read<uint32_t>(call.reg(t1) + 0x6658));
+    call.leave64(v0, as<TheGame>(call.reg(t1) - 0x1a8000)->controls[0]);
     call.leave(t2, 0xffffffdf);
     call.leave(t1, 0);
     call.leave(s0, call.sp() + 0xa8);
@@ -8341,54 +8345,54 @@ coopFields:
     call.leave64(v0, call.reg64(v0) << 44);
     call.leave64(a1, call.reg64(a1) | call.reg64(v0));
     call.write<uint64_t>(call.sp() + 0x90, call.reg64(a1));
-    call.leave(v1, call.read<uint32_t>(call.reg(a3) + 0x28b0));
+    call.leave(v1, as<TheGame>(call.reg(a3) - 0x1b0000)->player0Vehicle);
     // type: v1 Vehicle
-    call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(call.read<uint8_t>(call.reg(v1) + 0x489))));
+    call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(as<Vehicle>(call.reg(v1))->flags488Byte1)));
     call.leave64(v0, call.reg64(v0) & 0x1ull);
     call.leave64(a0, call.reg64(a0) | call.reg64(v0));
     call.write<uint64_t>(call.sp() + 0x98, call.reg64(a0));
     call.leave64(a0, call.reg64(a0) & call.reg64(a2));
-    call.leave(v1, call.read<uint32_t>(call.reg(a3) + 0x28b0));
+    call.leave(v1, as<TheGame>(call.reg(a3) - 0x1b0000)->player0Vehicle);
     // type: v1 Vehicle
-    call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(call.read<uint8_t>(call.reg(v1) + 0x48b))));
+    call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(as<Vehicle>(call.reg(v1))->flags488Byte3)));
     call.leave64(v0, call.reg64(v0) & 0x1ull);
     call.leave64(v0, call.reg64(v0) << 1);
     call.leave64(a0, call.reg64(a0) | call.reg64(v0));
     call.write<uint64_t>(call.sp() + 0x98, call.reg64(a0));
     call.leave64(a0, call.reg64(a0) & call.reg64(t0));
-    call.leave(v1, call.read<uint32_t>(call.reg(a3) + 0x28b0));
+    call.leave(v1, as<TheGame>(call.reg(a3) - 0x1b0000)->player0Vehicle);
     // type: v1 Vehicle
-    call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(call.read<uint8_t>(call.reg(v1) + 0x48c))));
+    call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(as<Vehicle>(call.reg(v1))->flags488Byte4)));
     call.leave64(v0, call.reg64(v0) & 0x1ull);
     call.leave64(v0, call.reg64(v0) << 2);
     call.leave64(a0, call.reg64(a0) | call.reg64(v0));
     call.write<uint64_t>(call.sp() + 0x98, call.reg64(a0));
     call.leave64(a0, call.reg64(a0) & call.reg64(t3));
-    call.leave(v1, call.read<uint32_t>(call.reg(a3) + 0x28b0));
+    call.leave(v1, as<TheGame>(call.reg(a3) - 0x1b0000)->player0Vehicle);
     // type: v1 Vehicle
-    call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(call.read<uint8_t>(call.reg(v1) + 0x48d))));
+    call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(as<Vehicle>(call.reg(v1))->flags488Byte5)));
     call.leave64(v0, call.reg64(v0) & 0x1ull);
     call.leave64(v0, call.reg64(v0) << 3);
     call.leave64(a0, call.reg64(a0) | call.reg64(v0));
     call.write<uint64_t>(call.sp() + 0x98, call.reg64(a0));
     call.leave64(a0, call.reg64(a0) & call.reg64(t4));
-    call.leave(v1, call.read<uint32_t>(call.reg(a3) + 0x28b0));
+    call.leave(v1, as<TheGame>(call.reg(a3) - 0x1b0000)->player0Vehicle);
     // type: v1 Vehicle
-    call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(call.read<uint8_t>(call.reg(v1) + 0x48e))));
+    call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(as<Vehicle>(call.reg(v1))->flags488Byte6)));
     call.leave64(v0, call.reg64(v0) & 0x1ull);
     call.leave64(v0, call.reg64(v0) << 4);
     call.leave64(a0, call.reg64(a0) | call.reg64(v0));
     call.write<uint64_t>(call.sp() + 0x98, call.reg64(a0));
     call.leave64(a0, call.reg64(a0) & call.reg64(t2));
-    call.leave(v1, call.read<uint32_t>(call.reg(a3) + 0x28b0));
+    call.leave(v1, as<TheGame>(call.reg(a3) - 0x1b0000)->player0Vehicle);
     // type: v1 Vehicle
-    call.leave64(v0, call.read<uint32_t>(call.reg(v1) + 0x2234));
+    call.leave64(v0, as<Vehicle>(call.reg(v1))->megaGunsCheat);
     call.leave64(v0, call.reg64(v0) & 0x1ull);
     call.leave64(v0, call.reg64(v0) << 5);
     call.leave64(a0, call.reg64(a0) | call.reg64(v0));
     call.write<uint64_t>(call.sp() + 0x98, call.reg64(a0));
 coopBytes:
-    call.leave(v0, call.read<uint32_t>(call.reg(t5) + 0x28b0));
+    call.leave(v0, as<TheGame>(call.reg(t5) - 0x1b0000)->player0Vehicle);
     call.leave(a0, call.reg(t1) << 2);
     call.leave(a1, call.reg(s1) + call.reg(t1));
     call.leave(a3, call.reg(s0) + call.reg(t1));
@@ -8397,7 +8401,7 @@ coopBytes:
     call.leave(v1, call.read<uint8_t>((call.reg(v0) + 0x22c4)));
     call.leave(a2, static_cast<int64_t>(call.reg64(t1)) < 9);
     call.write<uint8_t>(call.reg(a1), call.reg(v1));
-    call.leave(v0, call.read<uint32_t>(call.reg(t5) + 0x28b4));
+    call.leave(v0, as<TheGame>(call.reg(t5) - 0x1b0000)->player1Vehicle);
     call.leave(v0, call.reg(v0) + call.reg(a0));
     call.leave(v1, call.read<uint8_t>((call.reg(v0) + 0x22c4)));
     call.write<uint8_t>(call.reg(a3), call.reg(v1));
@@ -8418,7 +8422,7 @@ coopBytes:
     call.leave64(a0, call.reg64(a0) | 0xffffull);
     call.leave64(a0, call.reg64(a0) << 16);
     call.leave64(a0, call.reg64(a0) | 0xffffull);
-    call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x1da8));
+    call.leave(v1, as<ShellInfo>(call.reg(v0) - 0x18000)->playerCar[1]);
     call.leave64(a1, call.reg64(a1) & call.reg64(a0));
     call.leave(a3, 0x1a0000);
     call.leave(t1, 0xf3ff0000);
@@ -8446,7 +8450,7 @@ coopBytes:
     call.leave(a0, 0xffffffbf);
     call.leave64(a1, call.reg64(a1) & call.reg64(t1));
     call.leave64(v1, call.reg64(v1) & call.reg64(a0));
-    call.leave64(v0, call.read<uint32_t>(call.reg(a3) + 0x665c));
+    call.leave64(v0, as<TheGame>(call.reg(a3) - 0x1a8000)->controls[1]);
     call.leave(t1, 0xffffff7f);
     call.leave(t2, 0xfffffeff);
     call.leave(t3, 0xfffffdff);
@@ -8460,50 +8464,50 @@ coopBytes:
     call.leave64(a0, call.reg64(a0) | 0x9e48ull);
     call.leave(a1, as<UiMemCard>(call.reg(s2))->saveSlot);
     call.leave(a0, call.reg(t6) + call.reg(a0));
-    call.leave(a3, call.read<uint32_t>(call.reg(t0) + 0x28b4));
+    call.leave(a3, as<TheGame>(call.reg(t0) - 0x1b0000)->player1Vehicle);
     call.move(a2, s3);
     // type: a3 Vehicle
-    call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(call.read<uint8_t>(call.reg(a3) + 0x489))));
+    call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(as<Vehicle>(call.reg(a3))->flags488Byte1)));
     call.leave64(v0, call.reg64(v0) & 0x1ull);
     call.leave64(v0, call.reg64(v0) << 6);
     call.leave64(v1, call.reg64(v1) | call.reg64(v0));
     call.write<uint64_t>(call.sp() + 0x98, call.reg64(v1));
     call.leave64(v1, call.reg64(v1) & call.reg64(t1));
-    call.leave(a3, call.read<uint32_t>(call.reg(t0) + 0x28b4));
+    call.leave(a3, as<TheGame>(call.reg(t0) - 0x1b0000)->player1Vehicle);
     // type: a3 Vehicle
-    call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(call.read<uint8_t>(call.reg(a3) + 0x48b))));
+    call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(as<Vehicle>(call.reg(a3))->flags488Byte3)));
     call.leave64(v0, call.reg64(v0) & 0x1ull);
     call.leave64(v0, call.reg64(v0) << 7);
     call.leave64(v1, call.reg64(v1) | call.reg64(v0));
     call.write<uint64_t>(call.sp() + 0x98, call.reg64(v1));
     call.leave64(v1, call.reg64(v1) & call.reg64(t2));
-    call.leave(a3, call.read<uint32_t>(call.reg(t0) + 0x28b4));
+    call.leave(a3, as<TheGame>(call.reg(t0) - 0x1b0000)->player1Vehicle);
     // type: a3 Vehicle
-    call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(call.read<uint8_t>(call.reg(a3) + 0x48c))));
+    call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(as<Vehicle>(call.reg(a3))->flags488Byte4)));
     call.leave64(v0, call.reg64(v0) & 0x1ull);
     call.leave64(v0, call.reg64(v0) << 8);
     call.leave64(v1, call.reg64(v1) | call.reg64(v0));
     call.write<uint64_t>(call.sp() + 0x98, call.reg64(v1));
     call.leave64(v1, call.reg64(v1) & call.reg64(t3));
-    call.leave(a3, call.read<uint32_t>(call.reg(t0) + 0x28b4));
+    call.leave(a3, as<TheGame>(call.reg(t0) - 0x1b0000)->player1Vehicle);
     // type: a3 Vehicle
-    call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(call.read<uint8_t>(call.reg(a3) + 0x48d))));
+    call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(as<Vehicle>(call.reg(a3))->flags488Byte5)));
     call.leave64(v0, call.reg64(v0) & 0x1ull);
     call.leave64(v0, call.reg64(v0) << 9);
     call.leave64(v1, call.reg64(v1) | call.reg64(v0));
     call.write<uint64_t>(call.sp() + 0x98, call.reg64(v1));
     call.leave64(v1, call.reg64(v1) & call.reg64(t4));
-    call.leave(a3, call.read<uint32_t>(call.reg(t0) + 0x28b4));
+    call.leave(a3, as<TheGame>(call.reg(t0) - 0x1b0000)->player1Vehicle);
     // type: a3 Vehicle
-    call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(call.read<uint8_t>(call.reg(a3) + 0x48e))));
+    call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(as<Vehicle>(call.reg(a3))->flags488Byte6)));
     call.leave64(v0, call.reg64(v0) & 0x1ull);
     call.leave64(v0, call.reg64(v0) << 10);
     call.leave64(v1, call.reg64(v1) | call.reg64(v0));
     call.write<uint64_t>(call.sp() + 0x98, call.reg64(v1));
     call.leave64(v1, call.reg64(v1) & call.reg64(t5));
-    call.leave(a3, call.read<uint32_t>(call.reg(t0) + 0x28b0));
+    call.leave(a3, as<TheGame>(call.reg(t0) - 0x1b0000)->player0Vehicle);
     // type: a3 Vehicle
-    call.leave64(v0, call.read<uint32_t>(call.reg(a3) + 0x2234));
+    call.leave64(v0, as<Vehicle>(call.reg(a3))->megaGunsCheat);
     call.leave64(v0, call.reg64(v0) & 0x1ull);
     call.leave64(v0, call.reg64(v0) << 11);
     call.leave64(v1, call.reg64(v1) | call.reg64(v0));

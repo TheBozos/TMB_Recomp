@@ -5,11 +5,13 @@
 #include <bit>
 using tmb::decomp::sdata;
 #include "tmb/decomp/routine.h"
+#include "records/HierCsPool.h"
 #include "records/FreewayTrainCar.h"
 #include "bozo/recomp.h"
 
 namespace sym = tmb::decomp::symbols;
 using tmb::decomp::Call;
+using tmb::decomp::records::HierCsPool;
 using tmb::decomp::as;
 using tmb::decomp::records::FreewayTrainCar;
 
@@ -451,7 +453,7 @@ checkIdle:
     f[12] = call.reg(at);
     call.leave(v0, as<FreewayTrainCar>(call.reg(s0))->hier);
     // type: v0 HierCsPool
-    call.write<uint8_t>(call.reg(v0) + 0xc, call.reg(v1));
+    as<HierCsPool>(call.reg(v0))->drawMe = call.reg(v1);
     call.leave(a1, as<FreewayTrainCar>(call.reg(s0))->node);
     call.leave(a1, call.reg(a1) + 0x20);
     if (call.callGuest(8, kMathfScaleVector, kAfterMathfScaleVector)) return;
@@ -530,11 +532,11 @@ haveHier:
     f[14] = f[12];
     call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0xc));
     as<FreewayTrainCar>(call.reg(s0))->cs = call.reg(v0);
-    call.write<uint8_t>(call.reg(a1) + 0xc, 0);
-    call.write<uint32_t>(call.reg(a1), call.reg(v1));
+    as<HierCsPool>(call.reg(a1))->drawMe = 0;
+    as<HierCsPool>(call.reg(a1))->epNode = call.reg(v1);
     call.leave(v0, as<FreewayTrainCar>(call.reg(s0))->hier);
     // type: v0 HierCsPool
-    call.write<uint8_t>(call.reg(v0) + 0xd, 0);
+    as<HierCsPool>(call.reg(v0))->collideMe = 0;
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector)) return;
 afterMathfSetFVector:
     call.leave(a1, as<FreewayTrainCar>(call.reg(s0))->node);
@@ -600,7 +602,7 @@ TMB_ROUTINE(0x12e788, "finishExplosion__15FreewayTrainCarP8_fvectorb", calls, no
     // type: v0 HierCsPool
     as<FreewayTrainCar>(call.reg(s2))->state = call.reg(v1);
     f[12] = f[20];
-    call.write<uint8_t>(call.reg(v0) + 0xc, 0);
+    as<HierCsPool>(call.reg(v0))->drawMe = 0;
     f[13] = f[20];
     f[14] = f[20];
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector)) return;

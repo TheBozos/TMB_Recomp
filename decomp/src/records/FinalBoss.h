@@ -4,6 +4,9 @@
 #pragma once
 
 #include "tmb/decomp/guest.h"
+#include "BossWaypoint.h"
+#include "FinalBossSound.h"
+#include "HelicopterSound.h"
 
 #include <cstddef>
 #include <cstdint>
@@ -13,28 +16,62 @@ namespace tmb::decomp::records
 #pragma pack(push, 1)
     struct FinalBoss
     {
-        uint8_t pad0[0x8];
+        uint8_t pad0[0x4];
+        uint32_t started;                        // +0x4 1 once (re)started (InitBossBefore, RegenBoss)
         uint32_t state;                          // +0x8 the boss's state 0..8 (UpdateBoss's table at 0x4e4c40; CheckCollision sets 8 after a ram)
         uint32_t flightMode;                     // +0xc 0 hover, 1 accelerating, 2 flying: picks the pitch (UpdateRot); states 6/7 climb only while set (UpdateTrans)
-        uint8_t pad1[0x28];
+        uint32_t phase;                          // +0x10 2 at InitBossBefore, 3 once the shield is down (TakeHit); in phases 2 and 3 GetNextAttractPt heads for waypoint 8 and sets +0x8 1
+        uint8_t pad1[0x4];
+        uint32_t initialHealth;                  // +0x18 BLACK_RAZOR_INITIAL_HEALTH (InitBossBefore)
+        uint32_t health;                         // +0x1c the health: nothing hurts it at 0 or less (TakeHit); 3 at RegenBoss
+        uint32_t dying;                          // +0x20 set when the boss is shot down (TakeHit): UpdateBoss then only runs UpdateDeath
+        uint32_t deathTimer;                     // +0x24 frames since the boss was shot down (UpdateDeath): the body hidden at 120
+        uint8_t pad2[0x10];
         uint32_t rammed;                         // +0x38 set when the ram (state 7) first hits a vehicle (CheckCollision); cleared in state 8 (UpdateBoss)
-        uint8_t pad2[0x18];
+        uint32_t shieldHits;                     // +0x3c shield hits taken (TakeHit): the third switches the shield off
+        uint8_t pad3[0x14];
         uint32_t speed;                          // +0x54 (float) the velocity (+0x50) y: forward speed; past a mark the boss banks as flying (UpdateRot)
         uint32_t climbSpeed;                     // +0x58 (float) the velocity z: eased toward -deltaVertical below the state's height (UpdateTrans)
-        uint8_t pad3[0x84];
+        uint8_t pad4[0x40];
+        uint32_t epNode;                         // +0x9c the boss's hierarchy node (AddEpNode), drawn by its cs (InitBossAfter)
+        uint8_t pad5[0x40];
         uint32_t cs;                             // +0xe0 its cs record (InitBossAfter): position +0x10, the height +0x18
         uint32_t closestPlayerDistance;          // +0xe4 (float) distance to the nearest player's vehicle (GetClosestPlayer)
         uint32_t closestPlayer;                  // +0xe8 the nearest player's vehicle (GetClosestPlayer); sparks at its +0x1d0 (CheckCollision)
-        uint8_t pad4[0x944];
+        uint8_t pad6[0x4];
+        uint32_t waypoint;                       // +0xf0 the current waypoint (index into +0x100; GetClosestAttractPt, GetNextAttractPt)
+        uint32_t previousWaypoint;               // +0xf4 the waypoint before (-1 at start; GetNextAttractPt avoids going back to it)
+        uint8_t pad7[0x8];
+        BossWaypoint waypoints[9];               // +0x100
+        uint8_t pad8[0x450];
+        HelicopterSound helicopterSound[1];      // +0x700
+        uint8_t pad9[0x2d8];
+        uint32_t light;                          // +0x9e0 the boss light (InitBossAfter: pointing down, its +0x34 = 1); follows the cs (UpdateBoss)
+        FinalBossSound bossSound[1];             // +0x9e4
+        uint8_t pad10[0x34];
     };
 #pragma pack(pop)
     static_assert(sizeof(FinalBoss) == 0xa30);
+    static_assert(offsetof(FinalBoss, started) == 0x4);
     static_assert(offsetof(FinalBoss, state) == 0x8);
     static_assert(offsetof(FinalBoss, flightMode) == 0xc);
+    static_assert(offsetof(FinalBoss, phase) == 0x10);
+    static_assert(offsetof(FinalBoss, initialHealth) == 0x18);
+    static_assert(offsetof(FinalBoss, health) == 0x1c);
+    static_assert(offsetof(FinalBoss, dying) == 0x20);
+    static_assert(offsetof(FinalBoss, deathTimer) == 0x24);
     static_assert(offsetof(FinalBoss, rammed) == 0x38);
+    static_assert(offsetof(FinalBoss, shieldHits) == 0x3c);
     static_assert(offsetof(FinalBoss, speed) == 0x54);
     static_assert(offsetof(FinalBoss, climbSpeed) == 0x58);
+    static_assert(offsetof(FinalBoss, epNode) == 0x9c);
     static_assert(offsetof(FinalBoss, cs) == 0xe0);
     static_assert(offsetof(FinalBoss, closestPlayerDistance) == 0xe4);
     static_assert(offsetof(FinalBoss, closestPlayer) == 0xe8);
+    static_assert(offsetof(FinalBoss, waypoint) == 0xf0);
+    static_assert(offsetof(FinalBoss, previousWaypoint) == 0xf4);
+    static_assert(offsetof(FinalBoss, waypoints) == 0x100);
+    static_assert(offsetof(FinalBoss, helicopterSound) == 0x700);
+    static_assert(offsetof(FinalBoss, light) == 0x9e0);
+    static_assert(offsetof(FinalBoss, bossSound) == 0x9e4);
 }

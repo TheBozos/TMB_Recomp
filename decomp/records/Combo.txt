@@ -34,3 +34,8 @@ array 3f4 uint32_t stickUpHistory 60
 array 4e4 uint32_t stickDownHistory 60
 array 5d4 uint32_t stickLeftHistory 60
 array 6c4 uint32_t stickRightHistory 60
+7c8 int32_t xPressTime playerCheckForXDoubleTap: frame time the X button has been held (playerTimeButtonPressed)
+7cc int32_t xReleaseTime frame time since X was released (playerTimeButtonReleased)
+7de int8_t xTapped playerCheckForXDoubleTap: a short X (0x4000) press seen, awaiting release
+7df int8_t xDoubleTap X tapped and released quickly: the next press is a double tap (returned)
+7e0 uint8_t xDoubleTapUsed set when the X double tap is acted on; a pending one clears xDoubleTap and itself on release

@@ -17,6 +17,7 @@ using tmb::decomp::records::hierhead;
 using tmb::decomp::sdata;
 #include "tmb/decomp/ps2float.h"
 #include "tmb/decomp/routine.h"
+#include "records/ViewportDef.h"
 #include "records/IncognitoEntertainmentGs.h"
 #include "bozo/recomp.h"
 
@@ -26,6 +27,7 @@ namespace g = tmb::decomp::globals;
 namespace sym = tmb::decomp::symbols;
 namespace ps2 = tmb::decomp::ps2;
 using tmb::decomp::Call;
+using tmb::decomp::records::ViewportDef;
 using tmb::decomp::records::IncognitoEntertainmentGs;
 
 namespace
@@ -1032,7 +1034,8 @@ TMB_ROUTINE(0x1fdea0, "viewTweakSetFov__Fv", calls, none)
         if (call.callGuest(8, kViewGetDef, kGotDef))
             return;
     gotDef:
-        call.ctx->fu[13] = call.read<uint32_t>(call.reg(v0) + 0x20);
+    // type: v0 ViewportDef
+        call.ctx->fu[13] = std::bit_cast<uint32_t>(as<ViewportDef>(call.reg(v0))->fov);
         call.move(a0, s0);
         call.ctx->fu[12] = sdata->viewFovH;
         call.leave(s0, call.reg(s0) + 1);
@@ -1241,6 +1244,7 @@ haveCs:
     as<GameData>(call.reg(s0) - 0x2aafd0)->viewInfo[2] = call.reg(s1);
     call.leave(a2, static_cast<int64_t>(call.reg64(s1)) < 9);
     call.leave(s3, call.reg(a0) + call.reg(v0));
+    // type: s3 ViewportDef
     call.leave(s4, call.reg(a1) + call.reg(v1));
     as<GameData>(call.reg(s0) - 0x2aafd0)->viewInfo[1] = call.reg(s3);
     if (call.reg64(a2) == 0)
@@ -1322,26 +1326,26 @@ storeBackground:
 rectangles:
     call.leave(v0, as<ViewDefRec>(call.reg(s3) + 0x4)->highHalf);
     call.move(a0, s2);
-    call.leave(v1, call.read<uint16_t>((call.reg(s3) + 4)));
+    call.leave(v1, as<ViewportDef>(call.reg(s3))->width);
     call.leave(t3, as<ViewDefRec>(call.reg(s3) + 0xc)->highHalf);
     call.move(t4, v0);
-    call.leave(t2, call.read<uint16_t>((call.reg(s3) + 0xc)));
+    call.leave(t2, as<ViewportDef>(call.reg(s3))->offsetX);
     call.move(t0, v1);
     call.leave(t1, as<ViewDefRec>(call.reg(s3) + 0xc)->highHalf);
     call.leave(t3, call.reg(t3) + call.reg(v0));
-    call.leave(a3, call.read<uint16_t>((call.reg(s3) + 0xc)));
+    call.leave(a3, as<ViewportDef>(call.reg(s3))->offsetX);
     call.leave(t2, call.reg(t2) + call.reg(v1));
     call.leave(a2, as<ViewDefRec>(call.reg(s3) + 0xc)->highHalf);
     call.leave(t1, call.reg(t1) + call.reg(v0));
     call.leave(a3, call.reg(a3) + call.reg(v1));
     call.leave(s2, as<ViewDefRec>(call.reg(s3) + 0xc)->highHalf);
     call.leave(a2, call.reg(a2) + call.reg(v0));
-    call.leave(s1, call.read<uint16_t>((call.reg(s3) + 0xc)));
-    call.leave(a1, call.read<uint16_t>((call.reg(s3) + 0xc)));
+    call.leave(s1, as<ViewportDef>(call.reg(s3))->offsetX);
+    call.leave(a1, as<ViewportDef>(call.reg(s3))->offsetX);
     call.move(t6, s2);
     call.leave(v1, as<ViewDefRec>(call.reg(s3) + 0xc)->highHalf);
     call.move(s0, s1);
-    call.leave(v0, call.read<uint16_t>((call.reg(s3) + 0xc)));
+    call.leave(v0, as<ViewportDef>(call.reg(s3))->offsetX);
     call.leave(a1, call.reg(a1) + call.reg(t0));
     call.leave(v1, call.reg(v1) + call.reg(t4));
     call.move(t5, s0);
@@ -2233,10 +2237,11 @@ cleared:
     call.leave(s2, call.sp() + 0x30);
     call.leave(s1, call.sp() + 0x40);
     call.leave(s0, as<GameData>(call.reg(v0) - 0x2aafd0)->viewInfo[1]);
+    // type: s0 ViewportDef
     call.move(a2, s2);
     call.move(a3, s1);
     call.leave(a1, call.sp() + 0x20);
-    call.leave(v0, call.read<uint16_t>((call.reg(s0) + 4)));
+    call.leave(v0, as<ViewportDef>(call.reg(s0))->width);
     call.leave(a0, call.reg(s0) + 0x40);
     as<ViewDefRec>(call.reg(s0))->word = std::bit_cast<int32_t>(static_cast<uint32_t>(f[20]));
     call.leave(s4, call.reg(s0) + 0x70);
@@ -2253,7 +2258,7 @@ cleared:
     call.write<uint32_t>(call.sp() + 0x48, 0);
     if (call.callGuest(8, kViewComputeNormal, kRightPlane)) return;
 rightPlane:
-    call.leave(v0, call.read<uint16_t>((call.reg(s0) + 4)));
+    call.leave(v0, as<ViewportDef>(call.reg(s0))->width);
     call.leave(a0, call.reg(s0) + 0x50);
     call.write<uint32_t>(call.sp() + 0x44, f[20]);
     call.move(a2, s1);
@@ -2267,7 +2272,7 @@ rightPlane:
     call.write<uint32_t>(call.sp() + 0x40, f[0]);
     if (call.callGuest(8, kViewComputeNormal, kLeftPlane)) return;
 leftPlane:
-    call.leave(v0, call.read<uint16_t>((call.reg(s0) + 4)));
+    call.leave(v0, as<ViewportDef>(call.reg(s0))->width);
     call.move(a0, s4);
     call.leave(v1, as<ViewDefRec>(call.reg(s0) + 0x4)->highHalf);
     call.move(a2, s2);
@@ -2287,7 +2292,7 @@ leftPlane:
     call.write<uint32_t>(call.sp() + 0x30, f[1]);
     if (call.callGuest(8, kViewComputeNormal, kTopPlane)) return;
 topPlane:
-    call.leave(v0, call.read<uint16_t>((call.reg(s0) + 4)));
+    call.leave(v0, as<ViewportDef>(call.reg(s0))->width);
     call.move(a2, s1);
     call.leave(v1, as<ViewDefRec>(call.reg(s0) + 0x4)->highHalf);
     call.move(a3, s2);
@@ -2308,7 +2313,7 @@ topPlane:
     call.write<uint32_t>(call.sp() + 0x48, f[1]);
     if (call.callGuest(8, kViewComputeNormal, kBottomPlane)) return;
 bottomPlane:
-    call.leave(v0, call.read<uint16_t>((call.reg(s0) + 4)));
+    call.leave(v0, as<ViewportDef>(call.reg(s0))->width);
     call.leave(at, 0xbf800000); // -1.0f
     f[0] = call.reg(at);
     call.leave(v0, call.reg(v0) >> 1);
@@ -2331,7 +2336,7 @@ halfAngle:
     call.leave(a2, 0x4e0000);
     f[0] = bozo::fmul(ctx, f[0], f[2]);
     f[3] = call.read<uint32_t>(0x4fa878); // 3.14159f
-    call.leave(v0, call.read<uint16_t>((call.reg(s0) + 4)));
+    call.leave(v0, as<ViewportDef>(call.reg(s0))->width);
     call.leave(s3, call.reg(s3) << 6);
     f[13] = f[21];
     call.leave(a0, call.reg(a0) - 0x2d0);

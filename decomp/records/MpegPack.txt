@@ -1,0 +1,6 @@
+# MpegPack: an MPEG-2 pack header as the SDK libmpeg's _pack_header reads it (struct PACK)
+instances 0 10 0
+0 uint32_t scrExtension the SCR extension (9 bits)
+4 uint32_t scrLow the SCR's low 32 bits
+8 uint32_t scrHigh the SCR's top bit
+c uint32_t hasSystemHeader 1 when a system header (0x1bb) follows (_systemheader reads it), else 0

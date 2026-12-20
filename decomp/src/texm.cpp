@@ -2299,7 +2299,7 @@ shareStart:
     call.move(s0, s6);
     call.move(s2, sp);
 shareBins:
-    call.leave(v0, call.read<uint32_t>(call.reg(s2)));
+    call.leave(v0, element<&GameData::texAllBins>(call.reg(s2)));
     call.leave(v1, call.reg(v0) >> 1);
     if (static_cast<int64_t>(call.reg64(v0)) < 0)
         goto countHigh;

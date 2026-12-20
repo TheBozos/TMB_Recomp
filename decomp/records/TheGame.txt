@@ -5,7 +5,6 @@ window
 member 0 Vehicle 8 vehicles
 member 1466d0 Driver 8 drivers
 member 190cc0 Weapon 32 weapons
-member 1a63a0 AttractPed 96 attractPeds
 member 1aa250 Helicopter 3 helicopters
 member 1abe50 Hud 4 huds
 member 140a00 Combo 4 combos
@@ -73,15 +72,6 @@ member 1b3bb0 CarRevealSound 1 carRevealSound
 19bbf8 uint32_t specialMarkerNode Weapons +0xafd8: node of the HUD's special marker cs (Hud::InitAfterDbLoad)
 19bc2c uint32_t reticleShape3Node Weapons +0xb00c: model of the third reticle shapes (InitWeaponsAfter)
 19bc50 uint32_t spectreLockOnNode Weapons +0xb030: node of the HUD's spectre lock-on cs (Hud::InitAfterDbLoad)
-19e2d0 uint8_t pedGroupCount PedWorld/PedWorldManager (at +0x19e2d0) +0: number of ped groups
-19e2e0 uint8_t pedGroup0PointCount ped group 0 (0x670 bytes each from +0x10, 20) +0: point count
-19e2e1 uint8_t pedGroup0SpawnCount ped group 0 +1: spawn count (readPointsFromDisk, activateGroup)
-1a9a00 uint8_t freeAttractPedCount PedWorldManager +0xb730: free AttractPed count (free list bytes at +0xb6d0)
-1a9a10 uint8_t pedGroup0PedCount PedWorldManager +0xb740: group 0's spawned ped count (20 bytes)
-1a9a24 uint8_t pedGroup0PedIds PedWorldManager +0xb754: group 0's ped ids (0x18 bytes per group)
-1a9c04 uint32_t activePedGroupCount PedWorldManager +0xb934: active group count
-1a9c08 uint8_t activePedGroups PedWorldManager +0xb938: active group list, first byte
-1a9c14 uint32_t pedWorldOn PedWorldManager +0xb944: on (init sets 1, update checks)
 1a9c20 uint32_t helisActive Helicopters (at +0x1a9c20) +0: set by InitHelisBefore, checked by UpdateHelis
 1a9c33 uint8_t heliPointCount Helicopters +0x13: point count (HeliPTool::loadPoints)
 1aa550 uint32_t heliCount Helicopters +0x930: helicopter count (AddHeliEpNode, InitHelisAfter)
@@ -139,8 +129,6 @@ array 162ad0 uint32_t groupIndirection 72 AttractPointGroups +0x7080: the group 
 162ec4 uint32_t smasherAnim2Word2 Smashers +0x34: second animation handle's third word (copied with it to updateSmasherSound)
 190c48 uint32_t kind10Node Weapons +0x28: node of weapon kind 0xa (ep id 0xfb9; AddWeaponEpNode)
 array 19bbe8 uint32_t specialAimNode 4 Weapons +0xafc8: per player, the node of the HUD's special aim cs (ep ids 0xfce..0xfd1; AddWeaponEpNode; Hud::InitAfterDbLoad +0x2fc8[player])
-19e500 uint64_t pedPointFlags a ped point's doubleword +0x10 (group 0's point here): masked with 0x8000007c0 equal to 0x80 is a turning point, bits 32..34 its direction (AttractPed::runnerUpdate)
-19e926 uint8_t pedSpawnPedType a spawn's ped type byte (spawns 3 bytes each from group +0x630: point, ped type, behaviour; this one group 0 spawn 7) (PedWorldManager::activateGroup)
 member 1aadd0 FleeSpot 50 fleeSpots
 member 1b3b20 FireSound 4 fireSounds
 1b4030 uint32_t aiLosCheckValue given to the round-robin AI car's losCheckThisFrame (gameUpdateAIFlags); set at InitBeforeDbLoad
@@ -221,3 +209,4 @@ member 17ac70 IlnkList 1500 skidMarksUsedNodes  # SkidMarks +0x17700: the used l
 member 17f2c0 IlnkList 1500 skidMarksFreeNodes  # SkidMarks +0x1bd50: the free list's nodes (skidmarkInit; skidmarkAddSkidMark takes the first; head skidMarksFreeHead)
 array 1b3be0 uint32_t lockOnPoints 100  # _fvector* each (GetLockOn; lockOnPointCount of them; RegisterFodderLock appends)
 array 1b3fe0 uint32_t playerCruiseGroup 4  # (int32_t) per player: the attractor group (gamePickCruiseZone)
+member 19e2d0 PedWorldManager 1 pedWorldManager

@@ -39671,7 +39671,7 @@ firstPlaying:
         if (c)
             goto firstEnd;
     }
-    call.leave(a3, call.read<uint32_t>(call.reg(fp) + 0x14));
+    call.leave(a3, as<WindSound>(call.reg(fp) - 0xc)->longPitchHighest);
     if (call.reg64(a0) == 0)
         goto firstEnd;
     call.leave(a1, 5);
@@ -39944,7 +39944,7 @@ doorPlaying:
     call.leave64(v0, call.reg64(v0) | 0xffffull);
     if (call.reg64(a0) == call.reg64(v0))
         goto doorDone;
-    call.leave(a3, call.read<uint32_t>(call.reg(fp) + 0x14));
+    call.leave(a3, fieldAt<&Camera::viewCount>(call.reg(fp) + 0x14));
     if (call.reg64(a0) == 0)
         goto doorDone;
     call.leave(a1, 5);
@@ -41689,7 +41689,7 @@ sfxPickEvaluate:
     call.move(a0, s1);
     if (call.callGuest(8, kEvaluateSFXState, kSfxPickEvaluated)) return;
 sfxPickEvaluated:
-    call.leave(a0, call.read<uint32_t>(call.reg(s1) + 0xa40));
+    call.leave(a0, fieldAt<&AmbientSoundManager::rhythmFadingOut>(call.reg(s1) + 0xa40));
     goto sfxRepick;
 sfxPick3:
     call.leave(a0, as<AmbientSoundManagerUpdateAmbientSoundFrame>(call.sp())->sfxAc0);

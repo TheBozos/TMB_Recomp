@@ -10263,7 +10263,7 @@ bodyFrozen:
 secondSwitched:
     call.leave(a1, call.read<uint32_t>(call.reg(s0) + 0x20a8));
     call.move(a0, s1);
-    call.leave(a2, call.read<uint32_t>(call.reg(s0) + 0x20a4));
+    call.leave(a2, as<Weapon>(call.reg(s0) + 0x20a0)->age);
     call.leave(a3, 1);
     call.leave(a1, call.reg(a1) + 0xe);
     if (call.callGuest(8, kAnimationGetHandle, kSecondHandle)) return;
@@ -10286,7 +10286,7 @@ freezeOther:
     call.write<uint8_t>(call.reg(s0) + 0x483, call.reg(v0));
     if (call.callGuest(8, kHierSetSwitch, kSwitched)) return;
 switched:
-    call.leave(a1, call.read<uint32_t>(call.reg(s0) + 0x20a8));
+    call.leave(a1, as<Weapon>(call.reg(s0) + 0x2074)->warningShot);
     call.leave(v0, 0xc0);
     call.leave(s1, call.sp() + offsetof(WeaponFreezeHDFrame, animHandle));
     if (call.reg64(a1) != call.reg64(v0))
@@ -10527,14 +10527,14 @@ leadDistance:
     as<WeaponUpdateLockAheadOfVehicleFrame>(call.sp())->aimX = f[2];
     f[3] = as<Vehicle>(call.reg(a0))->speed;
     f[1] = as<Vehicle>(call.reg(a0))->orientationForwardWord4;
-    f[2] = call.read<uint32_t>(call.reg(a0) + 0x1d4);
+    f[2] = as<Vehicle>(call.reg(a0))->positionWord4;
     f[1] = bozo::fmul(ctx, f[1], f[3]);
     f[1] = bozo::fmul(ctx, f[1], f[0]);
     f[2] = bozo::fadd(ctx, f[2], f[1]);
     as<WeaponUpdateLockAheadOfVehicleFrame>(call.sp())->aimY = f[2];
     f[1] = as<Vehicle>(call.reg(a0))->orientationForwardWord8;
     f[3] = as<Vehicle>(call.reg(a0))->speed;
-    f[2] = call.read<uint32_t>(call.reg(a0) + 0x1d8);
+    f[2] = as<Vehicle>(call.reg(a0))->positionWord8;
     f[1] = bozo::fmul(ctx, f[1], f[3]);
     f[1] = bozo::fmul(ctx, f[1], f[0]);
     f[2] = bozo::fadd(ctx, f[2], f[1]);

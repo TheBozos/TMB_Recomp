@@ -176,7 +176,7 @@ TMB_ROUTINE(0x10dd38, "isGroupActive__15PedWorldManagerUc", calls, v0)
     {
         call.leave(a1, call.reg(a1) & 0xff);
         call.leave(v0, call.arg(0) + 0x8000);
-        call.leave(v1, fieldAt<&TheGame::activePedGroupCount>(call.reg(v0) + 0x3934));
+        call.leave(v1, fieldAt<&PedWorldManager::activeGroupCount>(call.reg(v0) + 0x3934));
         call.leave(a2, 0);
         if (static_cast<int32_t>(call.reg(v1)) <= 0)
             return call.ret(0);
@@ -186,7 +186,7 @@ TMB_ROUTINE(0x10dd38, "isGroupActive__15PedWorldManagerUc", calls, v0)
     }
     for (;;)
     {
-        call.leave(v1, fieldAt<&TheGame::activePedGroups>(call.reg(v0)));
+        call.leave(v1, element<&PedWorldManager::activeGroups>(call.reg(v0)));
         call.leave(a2, call.reg(a2) + 1);
         if (call.reg64(v1) == call.reg64(a1))
             return call.ret(1);
@@ -635,8 +635,8 @@ clear:
     call.leave(v0, call.reg(a1) + 0x8000);
     call.leave(a0, 1);
     call.leave(a1, call.reg(a1) + 0x80d0);
-    fieldAt<&TheGame::pedWorldOn>(call.reg(v0) + 0x3944) = 1;
-    fieldAt<&TheGame::activePedGroupCount>(call.reg(v0) + 0x3934) = 0;
+    fieldAt<&PedWorldManager::on>(call.reg(v0) + 0x3944) = 1;
+    fieldAt<&PedWorldManager::activeGroupCount>(call.reg(v0) + 0x3934) = 0;
     call.leave(v1, 0x5f);
     call.leave(v0, call.reg(a1) + 0x365f);
 number:
@@ -649,7 +649,7 @@ number:
             return;
         goto number;
     }
-    fieldAt<&TheGame::freeAttractPedCount>(call.reg(a1) + 0x3660) = 0;
+    fieldAt<&PedWorldManager::freeAttractPedCount>(call.reg(a1) + 0x3660) = 0;
 }
 TMB_RESUMES(0x10d538, 0x10d548u, 0x10d588u);
 
@@ -1323,13 +1323,13 @@ TMB_ROUTINE(0x10d5b0, "update__15PedWorldManager", calls, none)
     call.leave(v0, 0x8000);
     call.move(s4, a0);
     call.leave(s0, call.reg(s4) + 0x8000);
-    call.leave(v1, fieldAt<&TheGame::pedWorldOn>(call.reg(s0) + 0x3944));
+    call.leave(v1, fieldAt<&PedWorldManager::on>(call.reg(s0) + 0x3944));
     if (call.reg64(v1) == 0)
         goto done;
     if (call.callGuest(8, kManage, kManaged))
         return;
 managed:
-    call.leave(v0, fieldAt<&TheGame::activePedGroupCount>(call.reg(s0) + 0x3934));
+    call.leave(v0, fieldAt<&PedWorldManager::activeGroupCount>(call.reg(s0) + 0x3934));
     call.leave(a1, 0);
     if (static_cast<int64_t>(call.reg64(v0)) <= 0)
         goto done;
@@ -1340,10 +1340,10 @@ managed:
     call.leave(s7, 0xb754);
     call.leave(v0, call.reg(s6) + call.reg(a1));
 group:
-    call.leave(v1, fieldAt<&TheGame::activePedGroups>(call.reg(v0)));
+    call.leave(v1, element<&PedWorldManager::activeGroups>(call.reg(v0)));
     call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(v1), call.reg(fp)));
     call.leave(v1, call.reg(s5) + call.reg(v1));
-    call.leave(s0, fieldAt<&TheGame::pedGroup0PedCount>(call.reg(v1)));
+    call.leave(s0, element<&PedWorldManager::groupPedCount>(call.reg(v1)));
     call.leave(a0, call.reg(v0) + call.reg(s7));
     call.leave(s1, call.reg(s4) + call.reg(a0));
     if (call.reg64(s0) == 0)
@@ -1383,7 +1383,7 @@ counted:
             goto ped;
         }
     }
-    call.leave(v0, fieldAt<&TheGame::activePedGroupCount>(call.reg(s3) + 0x3934));
+    call.leave(v0, fieldAt<&PedWorldManager::activeGroupCount>(call.reg(s3) + 0x3934));
 nextGroup:
     call.move(a1, s2);
     {
@@ -1694,7 +1694,7 @@ TMB_ROUTINE(0x10d6c8, "managePedGroups__15PedWorldManager", calls, none)
         call.leave(v0, sdata->game + call.reg(v1));
         call.leave(s2, call.reg(s3) + 0x10);
         call.leave(s0, 0);
-        call.leave64(a0, fieldAt<&TheGame::pedGroupCount>(call.reg(s3)));
+        call.leave64(a0, fieldAt<&PedWorldManager::groupCount>(call.reg(s3)));
         call.leave(s7, fieldAt<&Camera::viewCount>(call.reg(v0) + 0x4b0));
         if (call.reg64(a0) == 0)
             goto done;
@@ -1784,7 +1784,7 @@ inactiveAsked:
     }
 deactivated:
 next:
-    call.leave64(v0, fieldAt<&TheGame::pedGroupCount>(call.reg(s3)));
+    call.leave64(v0, fieldAt<&PedWorldManager::groupCount>(call.reg(s3)));
     call.leave64(s0, call.reg64(s5) & 0xff);
     call.leave(v0, call.reg64(s0) < call.reg64(v0) ? 1 : 0);
     call.move(s2, s6);
@@ -1840,12 +1840,12 @@ TMB_ROUTINE(0x10d800, "activateGroup__15PedWorldManagerUc", calls, none)
         call.leave(a0, call.reg(a0) + 0x10);
         call.leave(s6, call.reg(s5) + call.reg(a0));
         // type: s6 PedAttractGroup
-        call.leave(v0, fieldAt<&TheGame::activePedGroupCount>(call.reg(a2) + 0x3934));
+        call.leave(v0, fieldAt<&PedWorldManager::activeGroupCount>(call.reg(a2) + 0x3934));
         call.leave(v1, call.reg(a2) + call.reg(v0));
-        fieldAt<&TheGame::activePedGroups>(call.reg(v1) + 0x3938) = static_cast<uint8_t>(call.reg(a1));
+        element<&PedWorldManager::activeGroups>(call.reg(v1) + 0x3938) = static_cast<uint8_t>(call.reg(a1));
         call.leave(v0, call.reg(v0) + 1);
-        fieldAt<&TheGame::activePedGroupCount>(call.reg(a2) + 0x3934) = call.reg(v0);
-        call.leave64(s3, fieldAt<&TheGame::pedGroup0SpawnCount>(call.reg(s6) + 0x1));
+        fieldAt<&PedWorldManager::activeGroupCount>(call.reg(a2) + 0x3934) = call.reg(v0);
+        call.leave64(s3, fieldAt<&PedAttractGroup::spawnCount>(call.reg(s6) + 0x1));
         call.leave(s2, call.reg(s6) + 0x630);
         if (call.reg64(s3) == 0)
             goto done;
@@ -1878,7 +1878,7 @@ allocated:
     call.leave(v0, kAttractPeds);
     if (call.reg64(s1) == 0)
     {
-        call.leave64(a1, fieldAt<&TheGame::pedSpawnPedType>(call.reg(s2) + 0x1));
+        call.leave64(a1, element<&PedAttractGroup::spawns>(call.reg(s2) + 0x1));
         call.move(a0, s5);
         if (call.callGuest(8, kStealPed, kStolen))
             return;
@@ -1891,7 +1891,7 @@ allocated:
     {
         // The next free AttractPed (s0; 0 when the free count is 0x60 or more).
         call.leave(a1, call.reg(s5) + call.reg(v0));
-        call.leave64(v1, fieldAt<&TheGame::freeAttractPedCount>(call.reg(a1) + 0x3660));
+        call.leave64(v1, fieldAt<&PedWorldManager::freeAttractPedCount>(call.reg(a1) + 0x3660));
         call.leave64(a0, call.reg64(v1) & 0xff);
         call.leave(v0, call.reg64(a0) < 0x60 ? 1 : 0);
         const bool free = call.reg64(v0) != 0;
@@ -1900,7 +1900,7 @@ allocated:
         {
             call.leave(a0, call.reg(a1) + call.reg(a0));
             // type: a0 PedWorldManager 0x80d0
-            fieldAt<&TheGame::freeAttractPedCount>(call.reg(a1) + 0x3660) = static_cast<uint8_t>(call.reg(v0));
+            fieldAt<&PedWorldManager::freeAttractPedCount>(call.reg(a1) + 0x3660) = static_cast<uint8_t>(call.reg(v0));
             call.leave(v0, 0x90);
             call.leave64(v1, as<PedWorldManager>(call.reg(a0) - 0x80d0)->freeAttractPeds[0]);
             call.leave64(v0, bozo::mult(call.ctx->hi, call.ctx->lo, call.reg(v1), call.reg(v0)));
@@ -1922,11 +1922,11 @@ initialised:
     if (call.callGuest(8, kGetPedIndex, kIndexed))
         return;
 indexed:
-    call.leave64(v1, fieldAt<&TheGame::pedGroup0PedCount>(call.reg(s4)));
+    call.leave64(v1, element<&PedWorldManager::groupPedCount>(call.reg(s4)));
     call.leave64(a0, call.reg64(v1) & 0xff);
     call.leave(v1, call.reg(v1) + 1);
     call.leave(a0, call.reg(a0) + call.reg(fp));
-    fieldAt<&TheGame::pedGroup0PedCount>(call.reg(s4)) = static_cast<uint8_t>(call.reg(v1));
+    element<&PedWorldManager::groupPedCount>(call.reg(s4)) = static_cast<uint8_t>(call.reg(v1));
     call.leave(a0, call.reg(s7) + call.reg(a0));
     // type: a0 PedWorldManager 0xb754
     element<&PedWorldManager::groupPedIds>(call.reg(a0)) = static_cast<uint8_t>(call.reg(v0));
@@ -1968,7 +1968,7 @@ TMB_ROUTINE(0x10db38, "deactivateGroup__15PedWorldManagerUc", calls, none)
         kPed = 0x10dc50, kPointed = 0x10dc5c, kShut = 0x10dc6c, kFreed = 0x10dc98
     };
     constexpr uint32_t kFrame = 0xa0;
-    const auto activeCount = [&](int base) { return fieldAt<&TheGame::activePedGroupCount>(call.reg(base) + 0x3934); };
+    const auto activeCount = [&](int base) { return fieldAt<&PedWorldManager::activeGroupCount>(call.reg(base) + 0x3934); };
     switch (call.from)
     {
     case 0:
@@ -2061,9 +2061,9 @@ removed:
     call.leave(a2, call.reg(v1) + call.reg(s7));
     call.leave(a1, 0xb754);
     call.leave(v0, call.reg(v0) - 1);
-    fieldAt<&TheGame::activePedGroupCount>(call.reg(v1) + 0x3934) = call.reg(v0);
+    fieldAt<&PedWorldManager::activeGroupCount>(call.reg(v1) + 0x3934) = call.reg(v0);
     call.leave(a0, call.reg(a0) + call.reg(a1));
-    call.leave64(s3, fieldAt<&TheGame::pedGroup0PedCount>(call.reg(a2) + 0x3740));
+    call.leave64(s3, element<&PedWorldManager::groupPedCount>(call.reg(a2) + 0x3740));
     call.leave(s4, call.reg(s6) + call.reg(a0));
     if (call.reg64(s3) == 0)
         goto done;
@@ -2071,7 +2071,7 @@ removed:
     call.leave(s5, 0x38e38e39);
     call.leave(s2, call.reg(s6) + call.reg(v0));
     call.leave(fp, call.reg(s2) + 0x3600);
-    call.leave64(a0, fieldAt<&TheGame::pedGroup0PedIds>(call.reg(s4)));
+    call.leave64(a0, element<&PedWorldManager::groupPedIds>(call.reg(s4)));
 ped:
     call.leave(s3, call.reg(s3) - 1);
     call.leave(s4, call.reg(s4) + 1);
@@ -2085,12 +2085,12 @@ pointed:
         return;
 shut:
     call.leave(s0, call.reg(s0) - call.reg(s2));
-    call.leave64(v0, fieldAt<&TheGame::freeAttractPedCount>(call.reg(s2) + 0x3660));
+    call.leave64(v0, fieldAt<&PedWorldManager::freeAttractPedCount>(call.reg(s2) + 0x3660));
     call.leave64(s0, bozo::mult(call.ctx->hi, call.ctx->lo, call.reg(s0), call.reg(s5)));
     call.move(a0, s1);
     call.leave(v0, call.reg(v0) - 1);
     call.leave64(v1, call.reg64(v0) & 0xff);
-    fieldAt<&TheGame::freeAttractPedCount>(call.reg(s2) + 0x3660) = static_cast<uint8_t>(call.reg(v0));
+    fieldAt<&PedWorldManager::freeAttractPedCount>(call.reg(s2) + 0x3660) = static_cast<uint8_t>(call.reg(v0));
     call.leave(v1, call.reg(fp) + call.reg(v1));
     // type: v1 PedWorldManager 0xb6d0
     call.leave(s0, static_cast<uint32_t>(static_cast<int32_t>(call.reg(s0)) >> 4));
@@ -2142,7 +2142,7 @@ TMB_ROUTINE(0x10d960, "stealPedFromOldGroup__15PedWorldManageri", calls, none)
     constexpr uint32_t kFrame = 0xc0;
     const auto local = [&](uint32_t offset) { return call.read<uint32_t>(call.sp() + offset); };
     const auto lastGroups = [&] { // the active count less one (v0)
-        call.leave(v0, fieldAt<&TheGame::activePedGroupCount>(call.reg(v1) + 0x3934) - 1);
+        call.leave(v0, fieldAt<&PedWorldManager::activeGroupCount>(call.reg(v1) + 0x3934) - 1);
     };
     switch (call.from)
     {
@@ -2596,7 +2596,7 @@ atTurn:
     call.leave64(v1, call.reg64(v1) << 32);
     call.leave64(v1, call.reg64(v1) | 0x7c0ull);
     call.leave(a0, 0x80);
-    call.leave64(a1, fieldAt<&TheGame::pedPointFlags>(call.reg(v0) + 0x10));
+    call.leave64(a1, fieldAt<&PedAttractPoint::bits>(call.reg(v0) + 0x10));
     call.leave64(v1, call.reg64(a1) & call.reg64(v1));
     if (call.reg64(v1) != call.reg64(a0))
         goto leavePoint;

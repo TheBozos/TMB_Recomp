@@ -13040,7 +13040,7 @@ clearTables:
 clearSlot:
     call.write<uint32_t>(call.reg(a1), call.reg(v1));
     call.leave(s3, call.reg(s3) - 0x1);
-    call.write<uint32_t>(call.reg(a0), 0);
+    element<&GameBss::displayList>(call.reg(a0)) = 0;
     call.leave(a1, call.reg(a1) + 4);
     call.leave(a0, call.reg(a0) + 4);
     if (static_cast<int64_t>(call.reg64(s3)) >= 0)

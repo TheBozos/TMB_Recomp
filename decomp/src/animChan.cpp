@@ -3933,7 +3933,7 @@ fromNotControl:
         goto toChild;
     }
     // type: s0 AnimTransitionNode
-    call.leave(a0, call.read<uint32_t>(call.reg(inst) + 0x20));
+    call.leave(a0, element<&GameData::blendStack>(call.reg(inst) + 0x20));
     // type: a0 AnimTable
     call.leave(a3, call.reg(blendPage) - 0x5960);
     // type: a3 GameData 0x2559a0

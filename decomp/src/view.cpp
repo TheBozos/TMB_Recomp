@@ -1538,7 +1538,7 @@ rearRotated:
     as<HierCsPool>(call.reg(s0))->positionZ = f[0];
     if (call.reg64(a0) != call.reg64(v1))
         goto placeRear;
-    f[0] = call.read<uint32_t>(call.reg(s0) + 0x20);
+    f[0] = as<HierCsPool>(call.reg(s0) + 0x8)->positionZ;
     f[1] = as<HierCsPool>(call.reg(s0) + 0x10)->positionY;
     f[2] = as<HierCsPool>(call.reg(s0) + 0x10)->positionZ;
     f[0] = f[0] ^ 0x80000000;

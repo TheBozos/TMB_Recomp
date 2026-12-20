@@ -2591,7 +2591,7 @@ copyArg:
     call.leave(v0, call.read<uint32_t>(call.reg(a2)));
     call.leave(a1, call.reg(a1) - 0x1);
     call.leave(a2, call.reg(a2) + 4);
-    call.write<uint32_t>(call.reg(a0), call.reg(v0));
+    element<&SndCommand::args>(call.reg(a0)) = call.reg(v0);
     call.leave(a0, call.reg(a0) + 4);
     if (call.reg64(a1) != 0)
     {

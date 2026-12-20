@@ -11,6 +11,7 @@ using tmb::decomp::records::TheGame;
 #include "smalldata.h"
 using tmb::decomp::sdata;
 #include "tmb/decomp/routine.h"
+#include "records/PedAttractGroup.h"
 #include "frames/pedptool.h"
 #include "records/PedWorldManager.h"
 #include "bozo/recomp.h"
@@ -20,6 +21,7 @@ using tmb::decomp::sdata;
 
 namespace sym = tmb::decomp::symbols;
 using tmb::decomp::Call;
+using tmb::decomp::records::PedAttractGroup;
 using tmb::decomp::fieldAt;
 using namespace tmb::decomp::frames;
 using tmb::decomp::records::PedWorldManager;
@@ -185,7 +187,7 @@ checkVersion:
     call.leave64(v0, call.reg64(v0) | 0x2000ull);
     if (call.reg64(version) != call.reg64(v0))
     {
-        fieldAt<&TheGame::pedGroupCount>(call.reg(s1)) = 0;
+        fieldAt<&PedWorldManager::groupCount>(call.reg(s1)) = 0;
         goto wrongVersion;
     }
     call.leave(a0, 0x4e0000);
@@ -238,7 +240,7 @@ groups:
     call.leave64(s2, call.reg64(s2) | 0x5ull);
     call.move(v0, v1);
     call.leave(v0, call.reg64(v0) < 0x15ull);
-    fieldAt<&TheGame::pedGroupCount>(call.reg(s1)) = call.reg(v1);
+    fieldAt<&PedWorldManager::groupCount>(call.reg(s1)) = call.reg(v1);
     if (call.reg64(v0) != 0)
         goto groupCount;
     call.leave(a0, 0x4e0000);
@@ -249,9 +251,9 @@ groups:
 groupsTrimmed:
     call.leave(v1, 0x14);
     // type: s1 TheGame 0x19e2d0
-    fieldAt<&TheGame::pedGroupCount>(call.reg(s1)) = call.reg(v1);
+    fieldAt<&PedWorldManager::groupCount>(call.reg(s1)) = call.reg(v1);
 groupCount:
-    call.leave(groupsLeft, fieldAt<&TheGame::pedGroupCount>(call.reg(s1)));
+    call.leave(groupsLeft, fieldAt<&PedWorldManager::groupCount>(call.reg(s1)));
     call.leave(s1, call.reg(s1) + 0x10);
     if (call.reg64(groupsLeft) == 0)
         goto done;
@@ -262,7 +264,7 @@ groupLoop:
     call.leave(s2, call.reg(s2) + 1);
     call.move(v0, v1);
     call.leave(v0, call.reg64(v0) < 0x31ull);
-    fieldAt<&TheGame::pedGroup0PointCount>(call.reg(s1)) = call.reg(v1);
+    fieldAt<&PedAttractGroup::pointCount>(call.reg(s1)) = call.reg(v1);
     if (call.reg64(v0) != 0)
         goto spawnCount;
     call.leave64(a1, call.reg64(v1) & 0xffull);
@@ -272,13 +274,13 @@ groupLoop:
 pointsTrimmed:
     call.leave(v1, 0x30);
     // type: s1 TheGame 0x19e2e0
-    fieldAt<&TheGame::pedGroup0PointCount>(call.reg(s1)) = call.reg(v1);
+    fieldAt<&PedAttractGroup::pointCount>(call.reg(s1)) = call.reg(v1);
 spawnCount:
     call.leave(v1, as<PedPointFileGroup>(call.reg(s2) - 0x1)->spawnCount);
     call.leave(s2, call.reg(s2) + 1);
     call.move(v0, v1);
     call.leave(v0, call.reg64(v0) < 0x13ull);
-    fieldAt<&TheGame::pedGroup0SpawnCount>(call.reg(s1) + 0x1) = call.reg(v1);
+    fieldAt<&PedAttractGroup::spawnCount>(call.reg(s1) + 0x1) = call.reg(v1);
     if (call.reg64(v0) != 0)
         goto copyGroup;
     call.leave64(a1, call.reg64(v1) & 0xffull);
@@ -288,7 +290,7 @@ spawnCount:
 spawnTrimmed:
     call.leave(v1, 0x12);
     // type: s1 TheGame 0x19e2e0
-    fieldAt<&TheGame::pedGroup0SpawnCount>(call.reg(s1) + 0x1) = call.reg(v1);
+    fieldAt<&PedAttractGroup::spawnCount>(call.reg(s1) + 0x1) = call.reg(v1);
 copyGroup:
     call.leave64(v0, tmb::decomp::lifted::ldl(call, (call.reg(s2) + 7), call.reg64(v0)));
     call.leave64(v0, tmb::decomp::lifted::ldr(call, call.reg(s2), call.reg64(v0)));
@@ -309,7 +311,7 @@ copyGroup:
     tmb::decomp::lifted::sdl(call, (call.reg(s1) + 0x2f), call.reg64(v0));
     tmb::decomp::lifted::sdr(call, (call.reg(s1) + 0x28), call.reg64(v0));
     call.leave(s2, call.reg(s2) + 0x10);
-    call.leave(v0, fieldAt<&TheGame::pedGroup0PointCount>(call.reg(s1)));
+    call.leave(v0, fieldAt<&PedAttractGroup::pointCount>(call.reg(s1)));
     call.move(a1, s2);
     call.leave(s0, call.reg(v0) << 5);
     call.move(a2, s0);
@@ -320,11 +322,11 @@ pointsCopied:
     call.leave64(v1, call.reg64(v1) | 0x2000ull);
     if (call.reg64(version) != call.reg64(v1))
     {
-        call.leave(v1, fieldAt<&TheGame::pedGroup0SpawnCount>(call.reg(s1) + 0x1));
+        call.leave(v1, fieldAt<&PedAttractGroup::spawnCount>(call.reg(s1) + 0x1));
         goto spawnCopy;
     }
     // type: s1 TheGame 0x19e2e0
-    call.leave(s3, fieldAt<&TheGame::pedGroup0SpawnCount>(call.reg(s1) + 0x1));
+    call.leave(s3, fieldAt<&PedAttractGroup::spawnCount>(call.reg(s1) + 0x1));
     call.leave(s0, call.reg(s1) + 0x630);
     if (call.reg64(s3) == 0)
         goto noSpawn;
@@ -338,8 +340,8 @@ oldSpawnLoop:
     if (call.callGuest(8, kMemcpy, kOldSpawnCopied)) return;
 oldSpawnCopied:
     call.leave(s3, call.reg(s3) - 0x1);
-    call.write<uint8_t>(call.reg(s0) + 1, 0);
-    call.write<uint8_t>(call.reg(s0) + 2, 0);
+    as<PedAttractGroup>(call.reg(s0) - 0x630)->spawns[1] = 0;
+    as<PedAttractGroup>(call.reg(s0) - 0x630)->spawns[2] = 0;
     call.leave(s0, call.reg(s0) + 3);
     if (call.reg64(s3) != 0) { if (call.checkpoint(32, kOldSpawnLoop)) { return; } goto oldSpawnLoop; }
     goto nextGroup;

@@ -1862,18 +1862,18 @@ TMB_ROUTINE(0x1402a0, "AddRadarSignal__3HudiP8_fvector9_bliptypef", calls, none)
     f[3] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s2))->y);
     if (!bozo::fcond(ctx))
         goto relativeFromY;
-    f[0] = call.read<uint32_t>(call.reg(v1) + 0x1d4);
+    f[0] = as<Vehicle>(call.reg(v1))->positionWord4;
     bozo::fcompare(ctx, bozo::ps2f::eq(f[0], f[3]));
     call.leave64(ra, as<HudAddRadarSignalFrame>(call.sp())->savedRa);
     if (bozo::fcond(ctx))
         goto done;
-    f[1] = call.read<uint32_t>(call.reg(v1) + 0x1d0);
+    f[1] = as<Vehicle>(call.reg(v1))->positionWord;
     goto relative;
 otherVehicle:
     f[3] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s2))->y);
 relativeFromY:
     // type: v1 Vehicle
-    f[1] = call.read<uint32_t>(call.reg(v1) + 0x1d0);
+    f[1] = as<Vehicle>(call.reg(v1))->positionWord;
 relative:
     call.leave(a0, call.reg(v1) + 0xd0);
     f[2] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s2))->z);
@@ -1882,10 +1882,10 @@ relative:
     call.leave(a2, call.sp() + offsetof(HudAddRadarSignalFrame, radarX));
     call.leave(s3, call.reg(s1) + 0x534);
     as<HudAddRadarSignalFrame>(call.sp())->offsetX = f[1];
-    f[0] = call.read<uint32_t>(call.reg(v1) + 0x1d4);
+    f[0] = as<Vehicle>(call.reg(v1))->positionWord4;
     f[0] = bozo::fsub(ctx, f[3], f[0]);
     as<HudAddRadarSignalFrame>(call.sp())->offsetY = f[0];
-    f[1] = call.read<uint32_t>(call.reg(v1) + 0x1d8);
+    f[1] = as<Vehicle>(call.reg(v1))->positionWord8;
     f[2] = bozo::fsub(ctx, f[2], f[1]);
     as<HudAddRadarSignalFrame>(call.sp())->offsetZ = f[2];
     if (call.callGuest(8, kTransform, kTransformed)) return;
@@ -11192,10 +11192,10 @@ blipVisible:
     f[0] = bozo::fsub(ctx, f[0], f[1]);
     as<HudBuildRadarStuffFrame>(call.sp())->pointX = f[0];
     f[0] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s0) + 0x1d0)->y);
-    f[1] = call.read<uint32_t>(call.reg(a0) + 0x1d4);
+    f[1] = as<Vehicle>(call.reg(a0))->positionWord4;
     f[1] = bozo::fsub(ctx, f[1], f[0]);
     as<HudBuildRadarStuffFrame>(call.sp())->pointY = f[1];
-    f[0] = call.read<uint32_t>(call.reg(a0) + 0x1d8);
+    f[0] = as<Vehicle>(call.reg(a0))->positionWord8;
     f[1] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s0) + 0x1d0)->z);
     f[0] = bozo::fsub(ctx, f[0], f[1]);
     as<HudBuildRadarStuffFrame>(call.sp())->pointZ = f[0];
@@ -11640,10 +11640,10 @@ barOffscreenTest:
     f[0] = bozo::fsub(ctx, f[0], f[1]);
     as<HudBuildRadarStuffFrame>(call.sp())->pointX = f[0];
     f[0] = as<Vehicle>(call.reg(s0))->positionWord4;
-    f[1] = call.read<uint32_t>(call.reg(a1) + 0x1d4);
+    f[1] = as<Vehicle>(call.reg(a1))->positionWord4;
     f[1] = bozo::fsub(ctx, f[1], f[0]);
     as<HudBuildRadarStuffFrame>(call.sp())->pointY = f[1];
-    f[0] = call.read<uint32_t>(call.reg(a1) + 0x1d8);
+    f[0] = as<Vehicle>(call.reg(a1))->positionWord8;
     f[1] = as<Vehicle>(call.reg(s0))->positionWord8;
     f[0] = bozo::fsub(ctx, f[0], f[1]);
     as<HudBuildRadarStuffFrame>(call.sp())->pointZ = f[0];

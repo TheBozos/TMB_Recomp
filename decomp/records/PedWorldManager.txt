@@ -8,3 +8,5 @@ array b754 uint8_t groupPedIds 480  # per group 0x18 bytes: its peds' PedPimp in
 b934 uint32_t activeGroupCount number of active groups (init clears; activateGroup, deactivateGroup, deactivateAllGroups, update)
 array b938 uint8_t activeGroups 12  # active group indexes, activeGroupCount of them (activateGroup appends, deactivateGroup removes)
 b944 uint32_t on the manager runs: init sets 1, update checks it
+member 10 PedAttractGroup 20 groups  # the level's pedestrian groups (readPointsFromDisk; groupCount of them)
+member 80d0 AttractPed 96 attractPeds  # the AttractPed pool (free list freeAttractPeds)

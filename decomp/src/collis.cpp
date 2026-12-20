@@ -7923,13 +7923,13 @@ tire:
     if (call.reg64(v1) == 0)
         goto noTireHit;
     call.leave(v1, 0x2914);
-    call.leave(v0, call.read<uint16_t>((call.reg(s2) + 0x2e)));
+    call.leave(v0, as<Vehicle>(call.reg(s2) - 0x1e80)->steepHitResult[0].surface);
     if (call.reg64(v0) != call.reg64(v1))
     {
-        call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(call.read<uint8_t>(call.reg(s2) + 0x32))));
+        call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(as<Vehicle>(call.reg(s2) - 0x1e80)->steepHitResult[0].terrainHit)));
         goto checkPushOut;
     }
-    call.write<uint8_t>(call.reg(s2) + 0x30, 0);
+    as<Vehicle>(call.reg(s2) - 0x1e80)->steepHitResult[0].hit = 0;
     call.leave(s7, call.reg(s3) + 1);
     goto checkSpin;
 checkPushOut:
@@ -7939,7 +7939,7 @@ checkPushOut:
     call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(as<Vehicle>(call.reg(s0))->rolledOver)));
     if (call.reg64(v0) == 0)
     {
-        f[1] = call.read<uint32_t>(call.reg(s2) + 0x24);
+        f[1] = as<Vehicle>(call.reg(s2) - 0x1e80)->steepHitResult[0].depth;
         goto pushOut;
     }
 copyOrPush:
@@ -7982,7 +7982,7 @@ copyResult:
     as<HitResult>(call.reg(a0))->flags = call.reg64(v0);
     call.leave64(v1, as<Vehicle>(call.reg(s2) - 0x1e80)->steepHitResult[0].tail38);
     as<HitResult>(call.reg(a0))->tail38 = call.reg64(v1);
-    call.write<uint32_t>(call.reg(a1), call.reg(a2));
+    element<&Vehicle::pointCounted>(call.reg(a1)) = call.reg(a2);
     call.leave(v0, as<Vehicle>(call.reg(s0))->envHitCount);
     call.leave(v1, as<Vehicle>(call.reg(s0))->testPointCount);
     call.leave(v0, call.reg(v0) + 1);
@@ -8008,7 +8008,7 @@ nextSlot:
     call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(as<Vehicle>(call.reg(s0))->steering)));
     goto spin;
 getOut:
-    f[12] = call.read<uint32_t>(call.reg(s2) + 0x24);
+    f[12] = as<Vehicle>(call.reg(s2) - 0x1e80)->steepHitResult[0].depth;
     call.move(a0, s0);
     call.leave(a1, call.reg(s0) + 0x1e90);
     call.leave(s7, call.reg(s3) + 1);
@@ -8020,7 +8020,7 @@ pushOut:
     f[0] = call.read<uint32_t>(0x4f7824); // 1.1f
     f[12] = bozo::fsub(ctx, f[1], f[0]);
     bozo::fcompare(ctx, bozo::ps2f::lt(f[20], f[12]));
-    call.write<uint32_t>(call.reg(s2) + 0x24, f[12]);
+    as<Vehicle>(call.reg(s2) - 0x1e80)->steepHitResult[0].depth = f[12];
     if (!bozo::fcond(ctx))
         goto slidOut;
     call.leave(s1, call.reg(s0) + 0x1e90);
@@ -8029,7 +8029,7 @@ pushOut:
     call.move(a1, s1);
     if (call.callGuest(8, kCollisSlideVehicle, kSlid)) return;
 slid:
-    f[12] = call.read<uint32_t>(call.reg(s2) + 0x24);
+    f[12] = as<Vehicle>(call.reg(s2) - 0x1e80)->steepHitResult[0].depth;
     call.leave(at, 0x40000000); // 2.0f
     f[0] = call.reg(at);
     bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[12]));
@@ -8060,11 +8060,11 @@ upDot:
     f[5] = as<VehicleCollisAverageEnvironmentCollisionsFrame>(call.sp())->upZ;
     as<VehicleCollisAverageEnvironmentCollisionsFrame>(call.sp())->projectionX = f[2];
     f[4] = bozo::fsub(ctx, f[4], f[2]);
-    f[1] = call.read<uint32_t>(call.reg(s2) + 0x14);
+    f[1] = as<Vehicle>(call.reg(s2) - 0x1e80)->steepHitResult[0].normalY;
     f[1] = bozo::fmul(ctx, f[0], f[1]);
     as<VehicleCollisAverageEnvironmentCollisionsFrame>(call.sp())->projectionY = f[1];
     f[3] = bozo::fsub(ctx, f[3], f[1]);
-    f[2] = call.read<uint32_t>(call.reg(s2) + 0x18);
+    f[2] = as<Vehicle>(call.reg(s2) - 0x1e80)->steepHitResult[0].normalZ;
     as<VehicleCollisAverageEnvironmentCollisionsFrame>(call.sp())->slopeX = f[4];
     f[0] = bozo::fmul(ctx, f[0], f[2]);
     as<VehicleCollisAverageEnvironmentCollisionsFrame>(call.sp())->slopeY = f[3];

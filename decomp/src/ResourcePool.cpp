@@ -15,6 +15,7 @@ using tmb::decomp::records::TheGame;
 #include "records/CorpseStrategy_s_corpsePool.h"
 #include "records/BurnMan.h"
 #include "records/GameData.h"
+#include "records/PedAttractGroup.h"
 #include "bozo/recomp.h"
 
 #include <cstdint>
@@ -29,6 +30,7 @@ using tmb::decomp::fieldAt;
 using tmb::decomp::records::CorpseStrategy_s_corpsePool;
 using tmb::decomp::records::BurnMan;
 using tmb::decomp::records::GameData;
+using tmb::decomp::records::PedAttractGroup;
 
 // _GLOBAL_$D$gShipHasDocked: the static destructor of gErrantLoopManager, a tail jump to
 // ErrantLoopManager::~ErrantLoopManager(&gErrantLoopManager, 2).
@@ -525,13 +527,13 @@ afterGameBody:
     call.leave64(v0, call.reg64(v0) | 0xe2d0ull);
     call.leave(v1, 0x13);
     call.leave(a0, call.reg(s2) + call.reg(v0));
-    fieldAt<&TheGame::pedGroupCount>(call.reg(a0)) = 0;
+    fieldAt<&PedWorldManager::groupCount>(call.reg(a0)) = 0;
     call.leave(v0, call.reg(a0) + 0x10);
 nextEntry:
     // type: v0 TheGame 0x19e2e0
-    fieldAt<&TheGame::pedGroup0PointCount>(call.reg(v0)) = 0;
+    fieldAt<&PedAttractGroup::pointCount>(call.reg(v0)) = 0;
     call.leave(v1, call.reg(v1) - 0x1);
-    fieldAt<&TheGame::pedGroup0SpawnCount>(call.reg(v0) + 0x1) = 0;
+    fieldAt<&PedAttractGroup::spawnCount>(call.reg(v0) + 0x1) = 0;
     call.leave(v0, call.reg(v0) + 0x670);
     if (call.reg64(v1) != call.reg64(a1))
     {
@@ -569,7 +571,7 @@ nextPedSlot:
         goto nextPedSlot;
     }
     call.leave(v1, 0x1a0000);
-    fieldAt<&TheGame::freeAttractPedCount>(call.reg(a1) + 0x3660) = 0;
+    fieldAt<&PedWorldManager::freeAttractPedCount>(call.reg(a1) + 0x3660) = 0;
     call.leave64(v1, call.reg64(v1) | 0xace0ull);
     call.leave(v0, 0x4e0000);
     call.leave(v0, call.reg(v0) + 0x7410);

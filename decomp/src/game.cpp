@@ -40,6 +40,7 @@ using tmb::decomp::sdata;
 #include "records/BurnMan.h"
 #include "records/HierCsPool.h"
 #include "records/FinalBoss.h"
+#include "records/PedWorldManager.h"
 #include "bozo/recomp.h"
 
 namespace sym = tmb::decomp::symbols;
@@ -60,6 +61,7 @@ using tmb::decomp::records::HierFogVolume;
 using tmb::decomp::records::BurnMan;
 using tmb::decomp::records::HierCsPool;
 using tmb::decomp::records::FinalBoss;
+using tmb::decomp::records::PedWorldManager;
 
 // GetCameraMaxHeight__7TheGameP8_fvector
 TMB_ROUTINE(0x131a00, "GetCameraMaxHeight__7TheGameP8_fvector", leaf, f0)
@@ -9418,7 +9420,7 @@ clearWord:
     call.leave64(v0, call.reg64(v0) | 0xe2d0ull);
     call.leave(v0, call.reg(s2) + call.reg(v0));
     call.leave(v0, call.reg(v0) + call.reg(v1));
-    fieldAt<&TheGame::pedWorldOn>(call.reg(v0) + 0x3944) = 0;
+    fieldAt<&PedWorldManager::on>(call.reg(v0) + 0x3944) = 0;
     call.leave(s0, 0x1b0000);
     call.leave(a0, 0x1b0000);
 sound:

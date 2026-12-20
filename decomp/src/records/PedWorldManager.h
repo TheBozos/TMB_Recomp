@@ -4,6 +4,8 @@
 #pragma once
 
 #include "tmb/decomp/guest.h"
+#include "AttractPed.h"
+#include "PedAttractGroup.h"
 
 #include <cstddef>
 #include <cstdint>
@@ -14,7 +16,9 @@ namespace tmb::decomp::records
     struct PedWorldManager
     {
         uint8_t groupCount;                      // +0x0 number of ped groups (PedPTool::readPointsFromDisk, at most 20; managePedGroups); 20 groups of 0x670 bytes from +0x10, 96 AttractPeds of 0x90 from +0x80d0
-        uint8_t pad0[0xb6cf];
+        uint8_t pad0[0xf];
+        PedAttractGroup groups[20];              // +0x10
+        AttractPed attractPeds[96];              // +0x80d0
         uint8_t freeAttractPeds[96];             // +0xb6d0
         uint8_t freeAttractPedCount;             // +0xb730 free AttractPed count (init clears it; activateGroup takes while under 0x60)
         uint8_t pad1[0xf];
@@ -27,6 +31,8 @@ namespace tmb::decomp::records
 #pragma pack(pop)
     static_assert(sizeof(PedWorldManager) == 0xb948);
     static_assert(offsetof(PedWorldManager, groupCount) == 0x0);
+    static_assert(offsetof(PedWorldManager, groups) == 0x10);
+    static_assert(offsetof(PedWorldManager, attractPeds) == 0x80d0);
     static_assert(offsetof(PedWorldManager, freeAttractPeds) == 0xb6d0);
     static_assert(offsetof(PedWorldManager, freeAttractPedCount) == 0xb730);
     static_assert(offsetof(PedWorldManager, groupPedCount) == 0xb740);

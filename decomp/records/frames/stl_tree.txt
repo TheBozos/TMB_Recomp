@@ -1,3 +1,0 @@
-frame find__t8_Rb_tree5ZUsZt4pair2ZCUsZUsZt10_Select1st1Zt4pair2ZCUsZUsZt4less1ZUsZt9allocator1ZUsRCUs FindFrame 20
-0 uint32_t candidate the lowest node not below the key (a3)
-10 uint32_t header the tree's header (a1)

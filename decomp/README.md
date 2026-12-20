@@ -154,7 +154,7 @@ counts): the terrain's height queries (`terrainGetHATflat`, `terrainGetQuickHAT`
 stacks (`hdhat`, `hdlos`), the BSP point test (`bsp`), libgcc's software doubles and floats (`dp_bit`, `fp_bit`:
 unpack, pack, add, subtract, compare, conversions; `__muldi3`), the rotation matrices and vector helpers (`mathf`),
 the HUD's player colours, animation time and dirty bits, input, sound volume, particles and vehicle checks.
-3,303 routines: 2,745 hand-written, 558 BozoEngine's shared library routines, 0 lifted. Every routine of the game
+3,303 routines: 2,706 hand-written, 597 BozoEngine's shared library routines, 0 lifted. Every routine of the game
 is hand-written C++; every library routine it links runs BozoEngine's shared code.
 
 **How they are bound.** In the on and off modes every routine and label goes straight into the engine's function
@@ -191,9 +191,11 @@ shared routine carries the masked signature of the function it was written from 
 masked: `jal` targets, `%hi`/`%lo` pairs, gp offsets), and names no address: the game's globals, callees and labels
 come from the binding, decoded from TMB's own bytes. It binds wherever a function's signature is exactly its own.
 
-558 of TMB's functions bind one: 452 that were lifted, and since 2026-12-20 the 104 library routines TMB had
+597 of TMB's functions bind one: 452 that were lifted, and since 2026-12-20 the 143 library routines TMB had
 written by hand (libgcc's frame unwinder and soft float/double, newlib's glue, stdio and math pieces, Sony's SIF,
-file and memory card stubs) whose hand-written copies were dropped for the engine's. Since BozoEngine 0.7.90 the engine also carries the
+file and memory card stubs; from BozoEngine 0.7.92 also gcc's RTTI `tinfo`/`tinfo2`, the exception constructors,
+placement new, `atexit`, `finitef` and two STL instantiations, written into the engine from TMB's code) whose
+hand-written copies were dropped for the engine's. Since BozoEngine 0.7.90 the engine also carries the
 libraries Dark Cloud does not link, written from TMB's own (libmpeg and its motion compensation and colour conversion,
 libipu, the Logitech wheel library liblgdev, SDK 2130's libcdvd/libpad/libkernel pieces, gcc's C++ runtime and STL,
 libgcc2, newlib's powf/rint). From Dark Cloud's set: Sony's CD, SIF, RPC, file and memory card libraries, the kernel's syscall stubs, newlib's stdio,

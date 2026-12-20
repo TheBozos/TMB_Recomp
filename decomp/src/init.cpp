@@ -382,6 +382,16 @@ TMB_RESUMES(0x209d70, 0x209d90u, 0x209d9cu, 0x209db0u, 0x209dc0u, 0x209dd0u, 0x2
 // t6 0x0fffffff, s3 0x20000000, s1/t7/v1 the three buffers, t4/t5/v0 the bottom fields, s2 0x180.
 TMB_ROUTINE(0x209a60, "_initRefImages", leaf, none)
 {
+    uint32_t buf0;
+    uint32_t buf1;
+    uint32_t buf2;
+    uint32_t picHeight;
+    uint32_t picWidth;
+    uint32_t s0Value;
+    uint64_t s1Value;
+    uint32_t t4Value;
+    uint64_t t6Value;
+    uint64_t t7Value2;
     enum
     {
         v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8, t1 = 9, t2 = 10, t3 = 11, t4 = 12, t5 = 13, t6 = 14, t7 = 15, s0 = 16, s1 = 17, s2 = 18, s3 = 19, s4 = 20, sp = 29
@@ -397,7 +407,7 @@ TMB_ROUTINE(0x209a60, "_initRefImages", leaf, none)
     // type: t2 MpegRefImage
     // type: t3 MpegRefImage
     {
-        const uint32_t picWidth = fieldAt<&GameData::picWidth>(0x4e0000u + 0x21cc);
+        picWidth = fieldAt<&GameData::picWidth>(0x4e0000u + 0x21cc);
         call.leave(v0, 0x4e0000);
         call.leave(v1, picWidth);
         call.leave(t4, 0x4e0000);
@@ -405,40 +415,40 @@ TMB_ROUTINE(0x209a60, "_initRefImages", leaf, none)
     // o_picWidth;
     call.leave(sp, call.sp() - 0x50);
     {
-        const uint32_t picHeight = fieldAt<&GameData::picHeight>(call.reg(t4) + 0x21d0);
+        picHeight = fieldAt<&GameData::picHeight>(0x4e0000u + 0x21d0);
         // o_picHeight;
         as<_initRefImagesFrame>(call.sp())->savedS0 = call.reg64(s0);
-        const uint64_t t6Value = 0xfff0000ull | 0xffffull;
+        t6Value = 0xfff0000ull | 0xffffull;
         call.leave(v0, picHeight);
         call.leave64(t6, t6Value);
     }
-    call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(v1), call.reg(v0)));
+    call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, picWidth, picHeight));
     {
         as<_initRefImagesFrame>(call.sp())->savedS2 = call.reg64(s2);
-        const uint32_t buf0 = as<_initRefImagesFrame>(call.sp())->buf0;
+        buf0 = as<_initRefImagesFrame>(call.sp())->buf0;
         as<_initRefImagesFrame>(call.sp())->savedS1 = call.reg64(s1);
-        const uint32_t s0Value = static_cast<int64_t>(0xffffffffffffffffull) < static_cast<int64_t>(call.reg64(v1));
+        s0Value = static_cast<int64_t>(0xffffffffffffffffull) < static_cast<int64_t>(call.reg64(v1));
         const uint32_t v0Value = call.reg(v1) + 0x1ff;
         call.leave(v0, v0Value);
         call.leave(t4, buf0);
         call.leave(s0, s0Value);
         call.leave(s2, 0x180);
     }
-    if (call.reg64(s0) != 0)
+    if (wide(s0Value) != 0)
         call.leave64(v0, call.reg64(v1));
-    call.leave64(s1, call.reg64(t4) & call.reg64(t6));
+    call.leave64(s1, wide(buf0) & t6Value);
     call.leave(v0, static_cast<uint32_t>(static_cast<int32_t>(call.reg(v0)) >> 9));
     as<_initRefImagesFrame>(call.sp())->savedS3 = call.reg64(s3);
-    call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(v0), call.reg(s2)));
+    call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(v0), 0x180u));
     {
-        const uint32_t buf1 = as<_initRefImagesFrame>(call.sp())->buf1;
+        buf1 = as<_initRefImagesFrame>(call.sp())->buf1;
         as<_initRefImagesFrame>(call.sp())->savedS4 = call.reg64(s4);
-        const uint32_t buf2 = as<_initRefImagesFrame>(call.sp())->buf2;
-        const uint64_t s1Value = call.reg64(s1) | 0x20000000ull;
-        const uint64_t t7Value = wide(buf1) & call.reg64(t6);
+        buf2 = as<_initRefImagesFrame>(call.sp())->buf2;
+        s1Value = call.reg64(s1) | 0x20000000ull;
+        const uint64_t t7Value = wide(buf1) & t6Value;
         as<MpegRefImage>(call.reg(a0))->buffer = static_cast<uint32_t>(s1Value);
-        const uint32_t t4Value = call.reg(v1) + call.reg(t4);
-        const uint64_t t7Value2 = t7Value | 0x20000000ull;
+        t4Value = call.reg(v1) + buf0;
+        t7Value2 = t7Value | 0x20000000ull;
         call.leave(t4, t4Value);
         call.leave(t5, buf1);
         call.leave64(t7, t7Value2);
@@ -446,25 +456,25 @@ TMB_ROUTINE(0x209a60, "_initRefImages", leaf, none)
         call.leave(s3, 0x20000000);
         call.leave(s4, buf2);
     }
-    call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(v0), call.reg(s2)));
-    call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(v0), call.reg(s2)));
+    call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(v0), 0x180u));
+    call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(v0), 0x180u));
     {
-        as<MpegRefImage>(call.reg(a1))->buffer = call.reg(t7);
-        const uint64_t t4Value2 = call.reg64(t4) & call.reg64(t6);
-        const uint64_t t4Value3 = t4Value2 | call.reg64(s3);
+        as<MpegRefImage>(call.reg(a1))->buffer = static_cast<uint32_t>(t7Value2);
+        const uint64_t t4Value2 = wide(t4Value) & t6Value;
+        const uint64_t t4Value3 = t4Value2 | 0x20000000ull;
         const uint64_t savedS2 = as<_initRefImagesFrame>(call.sp())->savedS2;
         const uint64_t savedS0 = as<_initRefImagesFrame>(call.sp())->savedS0;
-        const uint32_t t5Value = call.reg(v1) + call.reg(t5);
-        const uint32_t v0Value2 = call.reg(a0) + call.reg(s4);
-        const uint64_t v1Value = call.reg64(s4) & call.reg64(t6);
-        const uint64_t t5Value2 = wide(t5Value) & call.reg64(t6);
-        const uint64_t v1Value2 = v1Value | call.reg64(s3);
-        const uint64_t v0Value3 = wide(v0Value2) & call.reg64(t6);
+        const uint32_t t5Value = call.reg(v1) + buf1;
+        const uint32_t v0Value2 = call.reg(a0) + buf2;
+        const uint64_t v1Value = wide(buf2) & t6Value;
+        const uint64_t t5Value2 = wide(t5Value) & t6Value;
+        const uint64_t v1Value2 = v1Value | 0x20000000ull;
+        const uint64_t v0Value3 = wide(v0Value2) & t6Value;
         as<MpegRefImage>(call.reg(a2))->buffer = static_cast<uint32_t>(v1Value2);
-        const uint64_t t5Value3 = t5Value2 | call.reg64(s3);
-        as<MpegRefImage>(call.reg(a3))->buffer = call.reg(s1);
-        const uint64_t v0Value4 = v0Value3 | call.reg64(s3);
-        as<MpegRefImage>(call.reg(t0))->buffer = call.reg(t7);
+        const uint64_t t5Value3 = t5Value2 | 0x20000000ull;
+        as<MpegRefImage>(call.reg(a3))->buffer = static_cast<uint32_t>(s1Value);
+        const uint64_t v0Value4 = v0Value3 | 0x20000000ull;
+        as<MpegRefImage>(call.reg(t0))->buffer = static_cast<uint32_t>(t7Value2);
         as<MpegRefImage>(call.reg(t1))->buffer = static_cast<uint32_t>(v1Value2);
         as<MpegRefImage>(call.reg(t2))->buffer = static_cast<uint32_t>(t4Value3);
         const uint32_t mpegRefImage = as<_initRefImagesFrame>(call.sp())->bot2;
@@ -498,6 +508,8 @@ TMB_ROUTINE(0x209a60, "_initRefImages", leaf, none)
 // s1 the bits, s4 the bit rate extension, s3/s2 the size extensions, s0 then the vbv extension.
 TMB_ROUTINE(0x209c08, "_sequenceExtension", calls, none)
 {
+    uint32_t profile_and_level_indication;
+    uint64_t v0Value3;
     enum
     {
         v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8, t1 = 9, t2 = 10, t3 = 11, t4 = 12, t5 = 13, s0 = 16, s1 = 17, s2 = 18, s3 = 19, s4 = 20, sp = 29, ra = 31
@@ -541,7 +553,7 @@ afterNextBit1:
         const uint32_t v1Value = static_cast<uint32_t>(v0Value) >> 1;
         const uint32_t v0Value2 = static_cast<uint32_t>(v0Value) >> 17;
         const uint64_t s4Value = wide(v1Value) & 0xfffull;
-        const uint64_t v0Value3 = wide(v0Value2) & 0x3ull;
+        v0Value3 = wide(v0Value2) & 0x3ull;
         const uint32_t a0Value = static_cast<uint32_t>(v0Value) >> 13;
         const uint32_t v1Value2 = static_cast<uint32_t>(v0Value) >> 15;
         const uint64_t s3Value = wide(a0Value) & 0x3ull;
@@ -556,7 +568,7 @@ afterNextBit1:
         call.leave64(s3, s3Value);
         call.leave64(s4, s4Value);
     }
-    if (call.reg64(v0) == call.reg64(s0))
+    if (v0Value3 == call.reg64(s0))
         goto afterError1;
     {
         call.leave(a0, 0x4f4af0u);
@@ -583,7 +595,7 @@ afterNextBit2:
         const uint64_t v0Value7 = v0Value6 & 0x1full;
         const uint32_t v1Value3 = static_cast<uint32_t>(v0Value6) >> 5;
         const uint32_t a0Value3 = static_cast<uint32_t>(v0Value6) >> 7;
-        const uint32_t profile_and_level_indication = fieldAt<&GameData::profile_and_level_indication>(call.reg(s0) + 0x2204);
+        profile_and_level_indication = fieldAt<&GameData::profile_and_level_indication>(call.reg(s0) + 0x2204);
         const uint64_t v1Value4 = wide(v1Value3) & 0x3ull;
         const uint64_t a0Value4 = wide(a0Value3) & 0x1ull;
         fieldAt<&GameData::frame_rate_extension_d>(0x4e0000u + 0x2218) = static_cast<uint32_t>(v0Value7);
@@ -602,11 +614,11 @@ afterNextBit2:
         call.leave(s0, s0Value);
         call.leave64(s1, v0Value6);
     }
-    if (call.reg64(t0) == call.reg64(v0))
+    if (wide(profile_and_level_indication) == 0x48ull)
         goto afterError2;
     call.leave(v0, 0x58);
     call.leave(a0, 0x4f0000);
-    if (call.reg64(t0) == call.reg64(v0))
+    if (call.reg64(t0) == 0x58ull)
         goto afterError2;
     call.leave(a0, call.reg(a0) + 0x4b18);
     if (call.callGuest(8, kError, kAfterError2)) return;
@@ -665,6 +677,7 @@ TMB_RESUMES(0x209c08, 0x209c38u, 0x209c40u, 0x209c7cu, 0x209ca0u, 0x209cf4u);
 // s1 0x4e0000, s0 0x4e0000.
 TMB_ROUTINE(0x2095c0, "_sequenceHeader", calls, none)
 {
+    uint32_t a0Value2;
     enum
     {
         v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8, t1 = 9, s0 = 16, s1 = 17, sp = 29, ra = 31
@@ -736,7 +749,7 @@ afterNextBit1:
         // o_frame_rate_code;
         fieldAt<&GameData::aspect_ratio_information>(0x4e0000u + 0x21f0) = static_cast<uint32_t>(v1Value2);
         // o_aspect_ratio_information;
-        const uint32_t a0Value2 = static_cast<int64_t>(v0Value3) < 2801;
+        a0Value2 = static_cast<int64_t>(v0Value3) < 2801;
         fieldAt<&GameData::horizontal_size>(0x4e0000u + 0x21e0) = t0Value;
         // o_horizontal_size;
         fieldAt<&GameData::vertical_size>(0x4e0000u + 0x21e4) = static_cast<uint32_t>(v0Value3);
@@ -749,7 +762,7 @@ afterNextBit1:
         call.leave(t0, t0Value);
         call.leave(t1, 0x4e0000);
     }
-    if (call.reg64(a0) != 0)
+    if (wide(a0Value2) != 0)
         goto afterError;
     {
         call.leave(a0, 0x4f4ad8u);
@@ -842,6 +855,11 @@ TMB_RESUMES(0x2095c0, 0x2095e8u, 0x209638u, 0x209644u, 0x209678u, 0x209688u, 0x2
 // t3 mp, fp mp's +0x40, t4 o_isMpeg2, s6/s7 0x4e0000, s0..s5 the reference images.
 TMB_ROUTINE(0x209718, "_initSeq", calls, none)
 {
+    uint32_t a1Value;
+    uint32_t a2Value;
+    uint32_t isMpeg2;
+    uint32_t progressive_sequence;
+    uint32_t width;
     enum
     {
         v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8, t1 = 9, t2 = 10, t3 = 11, t4 = 12, s0 = 16, s1 = 17, s2 = 18, s3 = 19, s4 = 20, s5 = 21, s6 = 22, s7 = 23, sp = 29, fp = 30, ra = 31
@@ -890,7 +908,7 @@ TMB_ROUTINE(0x209718, "_initSeq", calls, none)
     call.open64(0xc0, {{ra, 0xb0}, {s7, 0x90}, {s6, 0x80}, {s5, 0x70}, {s4, 0x60}, {s3, 0x50}, {s2, 0x40}, {s1, 0x30}, {s0, 0x20}, {fp, 0xa0}});
     {
         const uint64_t a0Value = call.reg64(a0);
-        const uint32_t isMpeg2 = fieldAt<&GameData::isMpeg2>(0x4e0000u + 0x2970);
+        isMpeg2 = fieldAt<&GameData::isMpeg2>(0x4e0000u + 0x2970);
         // o_isMpeg2;
         // type: a0Value SceMpeg
         const uint32_t sys = as<SceMpeg>(static_cast<uint32_t>(a0Value))->sys;
@@ -901,7 +919,7 @@ TMB_ROUTINE(0x209718, "_initSeq", calls, none)
         sceMpegSys = call.reg(fp);
     }
     // type: fp SceMpegSys
-    if (call.reg64(t4) != 0)
+    if (wide(isMpeg2) != 0)
         goto sizes;
     {
         fieldAt<&GameData::picture_structure>(0x4e0000u + 0x226c) = 3u;
@@ -938,13 +956,13 @@ sizes:
     if (call.reg64(t4) == 0)
         goto progressiveHeight;
     {
-        const uint32_t progressive_sequence = fieldAt<&GameData::progressive_sequence>(0x4e0000u + 0x2208);
+        progressive_sequence = fieldAt<&GameData::progressive_sequence>(0x4e0000u + 0x2208);
         call.leave(v0, 0x4e0000);
         call.leave(v1, progressive_sequence);
     }
     // o_progressive_sequence;
     {
-        const bool c = call.reg64(v1) != 0;
+        const bool c = wide(progressive_sequence) != 0;
         call.leave(v1, 0x4e0000);
         if (c)
             goto readHeight;
@@ -973,8 +991,8 @@ storeHeight:
         const uint32_t widthMB = fieldAt<&GameData::widthMB>(call.reg(a0) + 0x21e8);
         const uint32_t heightMB = fieldAt<&GameData::heightMB>(call.reg(a1) + 0x21ec);
         // type: t3 SceMpeg
-        const uint32_t width = as<SceMpeg>(call.reg(t3))->width;
-        const uint32_t a2Value = widthMB << 4;
+        width = as<SceMpeg>(call.reg(t3))->width;
+        a2Value = widthMB << 4;
         const uint32_t v1Value = heightMB << 4;
         fieldAt<&GameData::picWidth>(0x4e0000u + 0x21cc) = a2Value;
         // o_picWidth;
@@ -986,7 +1004,7 @@ storeHeight:
         call.leave(s6, 0x4e0000);
         call.leave(s7, 0x4e0000);
     }
-    if (call.reg64(a2) != call.reg64(a0))
+    if (wide(a2Value) != wide(width))
         goto resize;
     // type: t3 SceMpeg
     call.leave(v0, as<SceMpeg>(call.reg(t3))->height);
@@ -997,11 +1015,11 @@ resize:
     call.leave(s0, 0x180);
     // type: t3 SceMpeg
     as<SceMpeg>(call.reg(t3))->height = call.reg(v1);
-    call.leave64(s0, bozo::mult(ctx->hi, ctx->lo, call.reg(v1), call.reg(s0)));
+    call.leave64(s0, bozo::mult(ctx->hi, ctx->lo, call.reg(v1), 0x180u));
     {
         as<SceMpeg>(call.reg(t3))->width = call.reg(a2);
         const uint32_t a0Value2 = static_cast<uint32_t>(static_cast<int32_t>(call.reg(a2)) >> 1);
-        const uint32_t a1Value = static_cast<uint32_t>(static_cast<int32_t>(call.reg(v1)) >> 1);
+        a1Value = static_cast<uint32_t>(static_cast<int32_t>(call.reg(v1)) >> 1);
         const uint32_t s1Value = sceMpegSys + 0x108;
         fieldAt<&GameData::cWidth>(0x4e0000u + 0x21d4) = a0Value2;
         call.leave(v0, 0x4e0000);
@@ -1013,7 +1031,7 @@ resize:
     // o_cWidth;
     call.leave64(s0, bozo::mult(ctx->hi, ctx->lo, call.reg(a2), call.reg(s0)));
     call.move(a0, s1);
-    fieldAt<&GameData::cHeight>(call.reg(v1) + 0x21d8) = call.reg(a1);
+    fieldAt<&GameData::cHeight>(0x4e0000u + 0x21d8) = a1Value;
     // o_cHeight;
     call.leave(s0, call.reg(s0) >> 8);
     if (call.callGuest(8, kAlalcFree, kAfterAlalcFree)) return;
@@ -1240,7 +1258,7 @@ waitEie:
     call.leave(v1, 0x10000000);
     call.leave(a0, 0x10000000);
     call.leave64(v0, call.reg64(v0) | call.reg64(suspendBit));
-    call.leave64(v1, call.reg64(v1) | 0xb000ull);
+    call.leave64(v1, 0x10000000ull | 0xb000ull);
     tmb::decomp::lifted::st<uint32_t>(call, call.reg(a1), call.reg(v0)); // D_ENABLEW
     call.leave64(a0, call.reg64(a0) | 0xb400ull);
     tmb::decomp::lifted::st<uint32_t>(call, call.reg(v1), 0); // D3_CHCR
@@ -1289,6 +1307,9 @@ TMB_RESUMES(0x209360, 0x209378u);
 // the tag pointer, t1 = 0xff40, t4 = 0x0fffffff, t6 = 3 (REF), t5 = -1, t7 the buffers' page (0x750000).
 TMB_ROUTINE(0x2094c8, "_sendDataToIPU", calls, none)
 {
+    uint64_t a0Value2;
+    uint64_t v0Value4;
+    uint64_t v1Value;
     enum
     {
         v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, left = 8, maxChunk = 9, data = 10, tag = 11, physMask = 12, minusOne = 13, refId = 14, page = 15
@@ -1312,13 +1333,13 @@ TMB_ROUTINE(0x2094c8, "_sendDataToIPU", calls, none)
     call.leave(v0, 0xfff0000);
     call.leave(v1, call.reg(page) - 0x4000); // o_bstag
     {
-        const uint64_t v0Value = call.reg64(v0) | 0xffffull;
-        const uint64_t v1Value = call.reg64(v1) & v0Value;
+        const uint64_t v0Value = 0xfff0000ull | 0xffffull;
+        v1Value = call.reg64(v1) & v0Value;
         call.leave64(v0, v0Value);
         call.leave64(v1, v1Value);
         call.leave(a2, 0x20000000);
     }
-    call.leave64(tag, call.reg64(v1) | call.reg64(a2));
+    call.leave64(tag, v1Value | 0x20000000ull);
     call.move(left, a1);
     call.move(data, a0);
     if (static_cast<int64_t>(call.reg64(left)) <= 0)
@@ -1349,14 +1370,14 @@ tagLoop:
         const uint64_t a0Value = call.reg64(a0) << 32;
         const uint64_t v1Value2 = call.reg64(v1) << 28;
         const uint64_t v0Value3 = wide(v0Value2) << 32;
-        const uint64_t a0Value2 = a0Value | v1Value2;
-        const uint64_t v0Value4 = v0Value3 >> 32;
+        a0Value2 = a0Value | v1Value2;
+        v0Value4 = v0Value3 >> 32;
         call.leave64(v0, v0Value4);
         call.leave64(v1, v1Value2);
         call.leave64(a0, a0Value2);
     }
     call.leave(data, call.reg(data) + call.reg(a3));
-    call.leave64(a0, call.reg64(a0) | call.reg64(v0));
+    call.leave64(a0, a0Value2 | v0Value4);
     call.write<uint64_t>(call.reg(tag), call.reg64(a0));
     call.leave(tag, call.reg(tag) + 0x10);
     if (static_cast<int64_t>(call.reg64(left)) > 0) { if (call.checkpoint(32, kTagLoop)) { return; } goto tagLoop; }
@@ -1364,7 +1385,7 @@ start:
     call.leave(v0, 0xfff0000);
     call.leave(a0, call.reg(page) - 0x4000);
     {
-        const uint64_t v0Value5 = call.reg64(v0) | 0xffffull;
+        const uint64_t v0Value5 = 0xfff0000ull | 0xffffull;
         const uint64_t a0Value3 = call.reg64(a0) & v0Value5;
         const uint64_t v1Value3 = 0x10000000ull | 0xb430ull;
         call.leave(v0, 0x10000000);
@@ -1389,6 +1410,7 @@ TMB_RESUMES(0x2094c8, 0x209508u, 0x209560u);
 // o_theSceMpeg, {3}) (end). s2 = mp, s0 = matrices, s1 the libmpeg page (0x4e0000).
 TMB_ROUTINE(0x209b48, "_setDefaultQM", calls, none)
 {
+    uint64_t v0Value2;
     enum
     {
         v0 = 2, v1 = 3, a0 = 4, a1 = 5, matrices = 16, page = 17, mp = 18, sp = 29, ra = 31
@@ -1423,7 +1445,7 @@ TMB_ROUTINE(0x209b48, "_setDefaultQM", calls, none)
     call.leave(page, 0x4e0000);
     call.move(matrices, a1);
     call.leave(a0, call.read<uint32_t>(call.reg(page) + 0x20ac)); // o_theSceMpeg
-    as<_setDefaultQMFrame>(call.sp())->callbackKind = call.reg(v0);
+    as<_setDefaultQMFrame>(call.sp())->callbackKind = 2u;
     call.move(a1, sp);
     if (call.callGuest(8, kDispatchMpegCallback, kBegan)) return;
 began:
@@ -1438,12 +1460,12 @@ idle1:
     if (call.callGuest(8, kWaitIpuIdle, kIdle2)) return;
 idle2:
     {
-        const uint64_t v0Value2 = 0xfff0000ull | 0xffffull;
+        v0Value2 = 0xfff0000ull | 0xffffull;
         const uint64_t v1Value = 0x10000000ull | 0xb410ull;
         call.leave64(v0, v0Value2);
         call.leave64(v1, v1Value);
     }
-    call.leave64(matrices, call.reg64(matrices) & call.reg64(v0));
+    call.leave64(matrices, call.reg64(matrices) & v0Value2);
     call.leave(a0, 0x10000000);
     tmb::decomp::lifted::st<uint32_t>(call, call.reg(v1), call.reg(matrices)); // D4_MADR
     call.leave64(a0, call.reg64(a0) | 0xb420ull);

@@ -396,11 +396,11 @@ TMB_ROUTINE(0x1c36f8, "fogInit__Fv", calls, none)
     sdata->fogColorGreen = call.reg(sixty);
     call.leave(a1, sym::fogFB);
     sdata->fogColorBlue = call.reg(sixty);
-    sdata->fogChanged = call.reg(v0);
+    sdata->fogChanged = 1u;
     sdata->fogMaxRange = f[0];
     sdata->fogMaxVal = f[1];
     sdata->fogFarClip = f[0];
-    sdata->fogBackgroundColorIsSlaved = call.reg(v0);
+    sdata->fogBackgroundColorIsSlaved = 1u;
     if (call.callGuest(8, kFogCalcFogValues, kFogSet)) return;
 fogSet:
     {
@@ -472,6 +472,9 @@ TMB_RESUMES(0x1c36f8, 0x1c3764u, 0x1c37a8u, 0x1c37b0u);
 // their page (0x230000).
 TMB_ROUTINE(0x1c3850, "fogUpdate__Fi", calls, none)
 {
+    uint32_t fogBackgroundColorIsSlaved;
+    uint32_t s_fogVolChanged2;
+    uint64_t v1Value6;
     enum
     {
         at = 1, v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8, s0 = 16, s1 = 17, s2 = 18, s3 = 19, constants = 20, s5 = 21, s6 = 22, sp = 29, ra = 31
@@ -524,22 +527,22 @@ TMB_ROUTINE(0x1c3850, "fogUpdate__Fi", calls, none)
     call.leave(s6, 0x230000);
     // type: s6 Vu1Constants
     call.leave(s5, 0x230000);
-    call.leave(constants, call.reg(s6) + 0x4040);
-    call.leave(s2, call.reg(s5) + 0x3720);
+    call.leave(constants, 0x230000u + 0x4040);
+    call.leave(s2, 0x230000u + 0x3720);
     as<FogUpdateFrame>(call.sp())->savedF20 = f[20];
     if (call.reg64(v0) != 0)
         goto changed;
     {
         const uint32_t a2Value = call.reg(a0) << 2;
         const uint32_t v0Value = a2Value + sym::s_fogVolChanged.address;
-        const uint32_t s_fogVolChanged2 = element<&GameBss::s_fogVolChanged>(v0Value);
+        s_fogVolChanged2 = element<&GameBss::s_fogVolChanged>(v0Value);
         f[12] = sdata->fogMaxRange;
         call.leave(v0, v0Value);
         call.leave(v1, s_fogVolChanged2);
         call.leave(a1, 0x500000);
         call.leave(a2, a2Value);
     }
-    if (call.reg64(v1) == 0)
+    if (wide(s_fogVolChanged2) == 0)
         goto clip;
     call.leave(v0, call.reg(a1) + 0x4468);
     goto clear; // s_fogVolChanged
@@ -642,7 +645,7 @@ haveValues:
         as<Vu1Constants>(v0Value3)->fogFA = f[0];
         const uint32_t v0Value4 = 0x230000u;
         // type: v0Value4 Vu1Constants
-        const uint32_t fogBackgroundColorIsSlaved = sdata->fogBackgroundColorIsSlaved;
+        fogBackgroundColorIsSlaved = sdata->fogBackgroundColorIsSlaved;
         as<Vu1Constants>(v1Value3)->fogFB = f[1];
         as<Vu1Constants>(v0Value4)->fogMaxVal = f[2];
         as<Vu1Constants>(call.reg(s6))->fogConstants[0].word0 = f[3];
@@ -653,7 +656,7 @@ haveValues:
     call.write<uint32_t>(call.reg(constants) + 0xc, f[5]);
     call.write<uint32_t>(call.reg(constants) + 4, f[4]);
     call.write<uint32_t>(call.reg(constants) + 8, f[20]);
-    if (call.reg64(a0) == 0)
+    if (wide(fogBackgroundColorIsSlaved) == 0)
         goto notSlaved;
     call.move(s2, s0);
     call.move(s0, s3);
@@ -706,13 +709,13 @@ flushed:
 clip:
     {
         const uint32_t count_4fb9c8 = sdata->count_4fb9c8;
-        const uint64_t v1Value6 = wide(count_4fb9c8) & 0x7full;
+        v1Value6 = wide(count_4fb9c8) & 0x7full;
         const uint32_t a0Value2 = call.reg(s5) + 0x3720;
         call.leave(v0, count_4fb9c8);
         call.leave64(v1, v1Value6);
         call.leave(a0, a0Value2);
     }
-    if (static_cast<int64_t>(call.reg64(v1)) < 0)
+    if (static_cast<int64_t>(v1Value6) < 0)
         goto unsignedCount;
     f[2] = call.reg(v1);
     f[2] = bozo::ps2f::fromInt(f[2]);

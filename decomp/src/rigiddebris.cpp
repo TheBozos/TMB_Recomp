@@ -1654,6 +1654,7 @@ TMB_WAITS(0x15a198);
 // set for RigidDebris type %d". State +8 = 2.
 TMB_ROUTINE(0x159e90, "initFromDestructible__11RigidDebrisP12Destructible", calls, none)
 {
+    uint32_t a0Value3;
     enum
     {
         at = 1, v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8, t1 = 9, s0 = 16, s1 = 17, sp = 29, ra = 31
@@ -1745,14 +1746,14 @@ afterInitCS:
         const uint32_t hierhead2 = as<Destructible>(destructible)->node;
         // type: hierhead2 hierhead
         const uint32_t word4 = as<hierhead>(hierhead2)->word;
-        const uint32_t a0Value3 = word4 >> 18;
+        a0Value3 = word4 >> 18;
         const uint32_t v0Value4 = wide(a0Value3) < 0x1a92ull;
         call.leave(v0, v0Value4);
         call.leave(v1, 0x1a91);
         call.leave(a0, a0Value3);
         call.leave(a1, hierhead2);
     }
-    if (call.reg64(a0) == call.reg64(v1))
+    if (wide(a0Value3) == 0x1a91ull)
         goto box1;
     {
         const bool c = call.reg64(v0) == 0;
@@ -1772,7 +1773,7 @@ afterInitCS:
 checkBox2:
     call.leave(v0, 0x1a92);
     {
-        const bool c = call.reg64(a0) == call.reg64(v0);
+        const bool c = call.reg64(a0) == 0x1a92ull;
         call.leave(v0, 0x1a93);
         if (c)
             goto box2;
@@ -1832,7 +1833,7 @@ box2:
     f[17] = call.read<uint32_t>(0x4f8e38); // 2.72f
 configBox:
     call.leave(at, 0x40a00000); // 5.0f
-    f[18] = call.reg(at);
+    f[18] = 0x40a00000u;
      if (call.callGuest(8, kConfigBox, kAfterConfigBox)) return;
 afterConfigBox:
     f[12] = call.read<uint32_t>(0x4f8e3c); // 0.2f
@@ -1886,7 +1887,7 @@ unknown:
     if (call.callGuest(8, kPrintf21d1c8, kAfterReport)) return;
 afterReport:
     call.leave(v0, 2);
-    as<RigidDebris>(self)->state = call.reg(v0);
+    as<RigidDebris>(self)->state = 2u;
     return finish();
 }
 TMB_RESUMES(0x159e90, 0x159f18u, 0x159f94u, 0x159fa4u, 0x15a000u, 0x15a010u, 0x15a028u, 0x15a050u, 0x15a064u, 0x15a080u);
@@ -1898,6 +1899,8 @@ TMB_RESUMES(0x159e90, 0x159f18u, 0x159f94u, 0x159fa4u, 0x15a000u, 0x15a010u, 0x1
 // +0x1aa.. cleared. f20..f26 saved at sp+0x50..sp+0x80.
 TMB_ROUTINE(0x15ab30, "configCylinder__11RigidDebrisfffP8_fvector", calls, none)
 {
+    uint32_t a0Value2;
+    uint32_t v0Value3;
     enum
     {
         at = 1, v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, s0 = 16, s1 = 17, s2 = 18, s3 = 19, sp = 29, ra = 31
@@ -2110,17 +2113,17 @@ clearFlag:
     {
         const uint32_t v1Value = call.reg(a1) + call.reg(a0);
         call.write<uint8_t>(call.reg(v0), 0);
-        const uint32_t a0Value2 = call.reg(a0) + 1;
+        a0Value2 = call.reg(a0) + 1;
         element<&RigidDebris::contactFlags>(v1Value) = 0;
         const uint32_t pointCount = as<RigidDebris>(call.reg(s2))->pointCount;
-        const uint32_t v0Value3 = static_cast<int64_t>(wide(a0Value2)) < static_cast<int64_t>(wide(pointCount));
+        v0Value3 = static_cast<int64_t>(wide(a0Value2)) < static_cast<int64_t>(wide(pointCount));
         call.leave(v0, v0Value3);
         call.leave(v1, v1Value);
         call.leave(a0, a0Value2);
     }
     {
-        const bool c = call.reg64(v0) != 0;
-        call.leave(v0, call.reg(a2) + call.reg(a0));
+        const bool c = wide(v0Value3) != 0;
+        call.leave(v0, call.reg(a2) + a0Value2);
         if (c)
         {
             if (call.checkpoint(32, kClearFlag)) return;
@@ -2157,6 +2160,9 @@ TMB_RESUMES(0x15ab30, 0x15aba8u, 0x15abb4u, 0x15abd8u, 0x15abecu, 0x15abf4u, 0x1
 // cs copies the body (+0x110 +0x10 / +0x20), is reparented and the forces cleared. f20 saved at sp+0xd0.
 TMB_ROUTINE(0x15afe8, "update__11RigidDebris", calls, none)
 {
+    uint64_t delta;
+    uint32_t function;
+    uint32_t v0Value3;
     enum
     {
         at = 1, v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, s0 = 16, s1 = 17, s2 = 18, s3 = 19, s4 = 20, s5 = 21, s6 = 22, s7 = 23, sp = 29, fp = 30, ra = 31
@@ -2266,16 +2272,16 @@ afterResolveForces:
         const uint32_t v1Value = kind << 3;
         const uint32_t a1Value = v1Value + sym::RigidDebris_COLLIS_FUNK.address;
         const uint32_t v0Value = sym::RigidDebris_COLLIS_FUNK.address + v1Value;
-        const uint64_t delta = static_cast<uint64_t>(static_cast<int16_t>(std::bit_cast<uint16_t>(as<GccMemberFnPtr>(a1Value)->delta)));
-        const uint32_t function = as<GccMemberFnPtr>(v0Value)->function;
+        delta = static_cast<uint64_t>(static_cast<int16_t>(std::bit_cast<uint16_t>(as<GccMemberFnPtr>(a1Value)->delta)));
+        function = as<GccMemberFnPtr>(v0Value)->function;
         call.leave(v0, v0Value);
         call.leave(v1, function);
         call.leave64(a0, delta);
         call.leave(a1, a1Value);
     }
     {
-        const uint32_t target = call.reg(v1);
-        call.leave(a0, call.reg(s2) + call.reg(a0));
+        const uint32_t target = function;
+        call.leave(a0, call.reg(s2) + static_cast<uint32_t>(delta));
         if (call.callGuest(8, target, kAfterCollide)) return;
     }
 afterCollide:
@@ -2422,12 +2428,12 @@ nextContact:
     {
         const uint32_t surface = as<HdResult>(hdResult)->surface;
         const uint32_t v0Value2 = surface - 0x1a90;
-        const uint32_t v0Value3 = wide(v0Value2) < 0xc8ull;
+        v0Value3 = wide(v0Value2) < 0xc8ull;
         const uint32_t interactives = sdata->interactives;
         call.leave(v0, v0Value3);
         call.leave(a0, interactives);
     }
-    if (call.reg64(v0) == 0)
+    if (wide(v0Value3) == 0)
         goto bounce;
     call.leave(a1, as<HdResult>(hdResult)->handle);
     if (call.callGuest(8, kGetInteractive, kAfterGetInteractive)) return;
@@ -2465,7 +2471,7 @@ afterInitFromDestructible:
 afterResolveCollisionBodies:
     call.write<uint32_t>(call.reg(s0) + 0x10, 0);
     call.leave(v0, 1);
-    call.write<uint32_t>(call.reg(s0) + 8, call.reg(v0));
+    call.write<uint32_t>(call.reg(s0) + 8, 1u);
     goto afterResolveCollisionWorld;
 bounce:
     call.leave(v0, as<RigidDebris>(call.reg(s2))->restCount);

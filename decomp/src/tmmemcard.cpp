@@ -1442,6 +1442,13 @@ TMB_WAITS(0x18caf8);
 // is the status >= 0. s0 data, s1 this, s2 1, s3 0x4c0000, s4 unlocks, s5 records; t4 the old +0x40 doubleword.
 TMB_ROUTINE(0x18c038, "saveGlobalData__17TwistedMemoryCardP19TmGlobalMemCardDatabb", calls, none)
 {
+    uint32_t v0Value14;
+    uint64_t v0Value22;
+    uint64_t v0Value25;
+    uint64_t v0Value28;
+    uint64_t v0Value31;
+    uint64_t v0Value34;
+    uint32_t v1Value10;
     enum
     {
         v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8, t1 = 9, t2 = 10, t3 = 11, t4 = 12, t5 = 13, t6 = 14, t7 = 15, s0 = 16, s1 = 17, s2 = 18, s3 = 19, s4 = 20, s5 = 21, sp = 29, ra = 31
@@ -1508,7 +1515,7 @@ statusChecked:
     call.move(s2, v0);
     call.leave(v0, 1);
     {
-        const bool c = call.reg64(s2) != call.reg64(v0);
+        const bool c = call.reg64(s2) != 1ull;
         call.leave(v0, 0);
         if (c)
             goto done;
@@ -1625,7 +1632,7 @@ oldRead:
         const uint64_t v0Value12 = static_cast<uint64_t>(static_cast<int64_t>(v0Value11) >> 32);
         const uint64_t v1Value6 = a1Value4 & 0xffffull;
         const uint64_t v0Value13 = v0Value12 & 0xffffull;
-        const uint32_t v0Value14 = v0Value13 < v1Value6;
+        v0Value14 = v0Value13 < v1Value6;
         as<TmGlobalMemCardData>(call.reg(s0))->header = a0Value6;
         call.leave(v0, v0Value14);
         call.leave64(v1, v1Value6);
@@ -1634,7 +1641,7 @@ oldRead:
         call.leave(a2, 0xfffffffeu);
         call.leave(a3, 0xfffffffdu);
     }
-    if (call.reg64(v0) == 0)
+    if (wide(v0Value14) == 0)
         goto masks;
     {
         const uint64_t v0Value15 = 0xfffffffffffc0000ull | 0x3ull;
@@ -1665,7 +1672,7 @@ mergeMasks:
         element<&TmGlobalMemCardData::storyMovie1Mask>(call.reg(t0)) = static_cast<uint32_t>(a0Value7);
         const uint32_t t3Value = call.reg(t3) + 1;
         const uint32_t t0Value = call.reg(t0) + 1;
-        const uint32_t v1Value10 = static_cast<int64_t>(wide(t3Value)) < 16;
+        v1Value10 = static_cast<int64_t>(wide(t3Value)) < 16;
         const uint32_t storyMovie2Mask = element<&TmGlobalMemCardData::storyMovie2Mask>(call.reg(t1));
         const uint64_t v0Value19 = wide(storyMovie2Mask) & wide(a2Value);
         element<&TmGlobalMemCardData::storyMovie2Mask>(call.reg(t1)) = static_cast<uint32_t>(v0Value19);
@@ -1685,17 +1692,17 @@ mergeMasks:
         call.leave(t2, t2Value);
         call.leave(t3, t3Value);
     }
-    if (call.reg64(v1) != 0)
+    if (wide(v1Value10) != 0)
     {
         if (call.checkpoint(32, kMergeMasks)) return;
         goto mergeMasks;
     }
     {
         const uint64_t v0Value21 = static_cast<uint64_t>(static_cast<int64_t>(call.reg64(t4)) >> 32);
-        const uint64_t v0Value22 = v0Value21 & 0x1ull;
+        v0Value22 = v0Value21 & 0x1ull;
         call.leave64(v0, v0Value22);
     }
-    if (call.reg64(v0) == 0)
+    if (v0Value22 == 0)
         goto bit33;
     {
         const uint64_t lockBits = as<TmGlobalMemCardData>(call.reg(s0))->lockBits;
@@ -1708,10 +1715,10 @@ mergeMasks:
 bit33:
     {
         const uint64_t v0Value24 = call.reg64(t4) >> 33;
-        const uint64_t v0Value25 = v0Value24 & 0x1ull;
+        v0Value25 = v0Value24 & 0x1ull;
         call.leave64(v0, v0Value25);
     }
-    if (call.reg64(v0) == 0)
+    if (v0Value25 == 0)
         goto bit34;
     {
         const uint64_t lockBits2 = as<TmGlobalMemCardData>(call.reg(s0))->lockBits;
@@ -1724,10 +1731,10 @@ bit33:
 bit34:
     {
         const uint64_t v0Value27 = call.reg64(t4) >> 34;
-        const uint64_t v0Value28 = v0Value27 & 0x1ull;
+        v0Value28 = v0Value27 & 0x1ull;
         call.leave64(v0, v0Value28);
     }
-    if (call.reg64(v0) == 0)
+    if (v0Value28 == 0)
         goto bit35;
     {
         const uint64_t lockBits3 = as<TmGlobalMemCardData>(call.reg(s0))->lockBits;
@@ -1740,10 +1747,10 @@ bit34:
 bit35:
     {
         const uint64_t v0Value30 = call.reg64(t4) >> 35;
-        const uint64_t v0Value31 = v0Value30 & 0x1ull;
+        v0Value31 = v0Value30 & 0x1ull;
         call.leave64(v0, v0Value31);
     }
-    if (call.reg64(v0) == 0)
+    if (v0Value31 == 0)
         goto bit36;
     {
         const uint64_t lockBits4 = as<TmGlobalMemCardData>(call.reg(s0))->lockBits;
@@ -1756,10 +1763,10 @@ bit35:
 bit36:
     {
         const uint64_t v0Value33 = call.reg64(t4) >> 36;
-        const uint64_t v0Value34 = v0Value33 & 0x1ull;
+        v0Value34 = v0Value33 & 0x1ull;
         call.leave64(v0, v0Value34);
     }
-    if (call.reg64(v0) == 0)
+    if (v0Value34 == 0)
     {
         call.leave64(a1, as<TmGlobalMemCardData>(call.reg(s0))->lockBits);
         goto field37;

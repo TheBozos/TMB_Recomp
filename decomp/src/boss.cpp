@@ -510,6 +510,10 @@ TMB_WAITS(0x111e80);
 // one after it (wrapping) when the random one is where the boss came from. s0 this, s1 the point's record.
 TMB_ROUTINE(0x111870, "GetNextAttractPt__9FinalBoss", calls, none)
 {
+    uint32_t a3Value;
+    uint32_t next3;
+    uint32_t previousWaypoint2;
+    uint64_t v0Value2;
     enum
     {
         v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, s0 = 16, s1 = 17, ra = 31
@@ -531,7 +535,7 @@ TMB_ROUTINE(0x111870, "GetNextAttractPt__9FinalBoss", calls, none)
         const uint32_t self = finalBoss;
         call.leave(a0, as<FinalBoss>(self)->waypoint);
         call.leave(v0, as<FinalBoss>(self)->phase);
-        call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(a0), call.reg(v1)));
+        call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(a0), 0x30u));
         call.leave(v0, call.reg(v0) - 2);
         const bool ending = call.reg(v0) < 2;
         {
@@ -592,12 +596,12 @@ TMB_ROUTINE(0x111870, "GetNextAttractPt__9FinalBoss", calls, none)
     {
         // type: self FinalBoss
         // type: s1 BossWaypoint
-        const uint64_t v0Value2 = call.reg64(v0);
-        const uint32_t a3Value = bossWaypoint + 0x14;
+        v0Value2 = call.reg64(v0);
+        a3Value = bossWaypoint + 0x14;
         const uint32_t a2Value = static_cast<uint32_t>(v0Value2) << 2;
-        const uint32_t previousWaypoint2 = as<FinalBoss>(self)->previousWaypoint;
+        previousWaypoint2 = as<FinalBoss>(self)->previousWaypoint;
         const uint32_t v1Value2 = a3Value + a2Value;
-        const uint32_t next3 = element<&BossWaypoint::next>(v1Value2);
+        next3 = element<&BossWaypoint::next>(v1Value2);
         call.leave(v0, previousWaypoint2);
         call.leave(v1, v1Value2);
         call.leave(a0, next3);
@@ -605,11 +609,11 @@ TMB_ROUTINE(0x111870, "GetNextAttractPt__9FinalBoss", calls, none)
         call.leave(a2, a2Value);
         call.leave(a3, a3Value);
     }
-    if (call.reg64(a0) == call.reg64(v0))
+    if (wide(next3) == wide(previousWaypoint2))
     {
         // Where the boss came from: the next one, wrapping to the first.
         call.leave(v0, as<BossWaypoint>(bossWaypoint)->nextCount);
-        call.leave(a1, call.reg(a1) + 1);
+        call.leave(a1, static_cast<uint32_t>(v0Value2) + 1);
         const bool inside = static_cast<int32_t>(call.reg(a1)) < static_cast<int32_t>(call.reg(v0));
         call.leave(v0, inside);
         if (!inside)
@@ -618,7 +622,7 @@ TMB_ROUTINE(0x111870, "GetNextAttractPt__9FinalBoss", calls, none)
     }
     {
         const uint32_t waypoint = as<FinalBoss>(self)->waypoint;
-        const uint32_t a0Value = call.reg(a3) + call.reg(a2);
+        const uint32_t a0Value = a3Value + call.reg(a2);
         as<FinalBoss>(self)->previousWaypoint = waypoint;
         const uint32_t next4 = element<&BossWaypoint::next>(a0Value);
         as<FinalBoss>(self)->waypoint = next4;
@@ -644,6 +648,9 @@ TMB_WAITS(0x111870);
 // at the body's position. s0 this, s1 the damage (then the hits), s2 how, s3 where.
 TMB_ROUTINE(0x111a70, "TakeHit__9FinalBossP8_fvectorii", calls, none)
 {
+    uint32_t a0Value4;
+    uint32_t health;
+    uint32_t s1Value;
     enum
     {
         v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8, t1 = 9, t2 = 10, s0 = 16, s1 = 17, s2 = 18, s3 = 19,
@@ -695,7 +702,7 @@ TMB_ROUTINE(0x111a70, "TakeHit__9FinalBossP8_fvectorii", calls, none)
             const uint64_t a3Value = call.reg64(a3);
             const uint64_t a0Value2 = call.reg64(a0);
             // type: a0Value2 FinalBoss
-            const uint32_t health = as<FinalBoss>(static_cast<uint32_t>(a0Value2))->health;
+            health = as<FinalBoss>(static_cast<uint32_t>(a0Value2))->health;
             const uint64_t a2Value = call.reg64(a2);
             call.leave(v0, health);
             call.leave64(s0, a0Value2);
@@ -704,7 +711,7 @@ TMB_ROUTINE(0x111a70, "TakeHit__9FinalBossP8_fvectorii", calls, none)
             call.leave64(s2, a3Value);
             call.leave64(s3, a1Value2);
         }
-        if (static_cast<int32_t>(call.reg(v0)) <= 0)
+        if (static_cast<int32_t>(health) <= 0)
             return finish();
         call.leave(v1, as<FinalBoss>(finalBoss)->shieldHits);
         const bool shield = static_cast<int32_t>(call.reg(v1)) < 3;
@@ -750,12 +757,12 @@ TMB_ROUTINE(0x111a70, "TakeHit__9FinalBossP8_fvectorii", calls, none)
             {
                 // type: s0 FinalBoss
                 {
-                    const uint32_t s1Value = call.reg(v1) + 1;
+                    s1Value = call.reg(v1) + 1;
                     as<FinalBoss>(finalBoss)->shieldHits = s1Value;
                     call.leave(v0, 1);
                     call.leave(s1, s1Value);
                 }
-                const uint32_t hits = call.reg(s1);
+                const uint32_t hits = s1Value;
                 if (hits == 1 || hits == 2)
                 {
                     if (hits == 2)
@@ -770,7 +777,7 @@ TMB_ROUTINE(0x111a70, "TakeHit__9FinalBossP8_fvectorii", calls, none)
                     {
                         call.leave(v0, 3);
                     }
-                    const bool off = call.reg64(s1) == call.reg64(v0);
+                    const bool off = call.reg64(s1) == 3ull;
                     call.leave(v1, game());
                     if (off)
                     {
@@ -843,7 +850,7 @@ TMB_ROUTINE(0x111a70, "TakeHit__9FinalBossP8_fvectorii", calls, none)
         {
             // type: self FinalBoss
             const uint32_t health2 = as<FinalBoss>(self)->health;
-            const uint32_t a0Value4 = call.read<uint32_t>(vehicle + 0x2068);
+            a0Value4 = call.read<uint32_t>(vehicle + 0x2068);
             const uint32_t a2Value2 = health2 - call.reg(s1);
             f[0] = bozo::ps2f::fromInt(a2Value2);
             as<FinalBoss>(self)->health = a2Value2;
@@ -852,7 +859,7 @@ TMB_ROUTINE(0x111a70, "TakeHit__9FinalBossP8_fvectorii", calls, none)
             call.leave(a0, a0Value4);
             call.leave(a2, a2Value2);
         }
-        if (call.reg64(a0) != 0)
+        if (wide(a0Value4) != 0)
         {
             {
                 const uint32_t cs3 = as<FinalBoss>(self)->cs;
@@ -1393,6 +1400,7 @@ TMB_RESUMES(0x111340, 0x111368u, 0x111380u, 0x11148cu, 0x111524u, 0x111538u);
 // reparented (hdReparentCsGrid). f20/f21 saved at sp+0x30/sp+0x38.
 TMB_ROUTINE(0x111550, "UpdateTrans__9FinalBoss", calls, none)
 {
+    uint32_t state;
     enum
     {
         at = 1, v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, s0 = 16, sp = 29, ra = 31
@@ -1429,12 +1437,12 @@ TMB_ROUTINE(0x111550, "UpdateTrans__9FinalBoss", calls, none)
         const uint64_t a0Value = call.reg64(a0);
         as<FinalBossUpdateTransFrame>(call.sp())->savedF21 = f[21];
         as<FinalBossUpdateTransFrame>(call.sp())->savedF20 = f[20];
-        const uint32_t state = as<FinalBoss>(static_cast<uint32_t>(a0Value))->state;
+        state = as<FinalBoss>(static_cast<uint32_t>(a0Value))->state;
         call.leave(v0, 5);
         call.leave(v1, state);
         call.leave64(s0, a0Value);
     }
-    if (call.reg64(v1) != 0)
+    if (wide(state) != 0)
         goto checkState5;
     {
         f[13] = 0xc2c80000u;
@@ -1451,13 +1459,13 @@ checkState5:
     }
     call.leave(a0, 8);
     call.leave(v0, 3);
-    if (call.reg64(v1) != call.reg64(a0))
+    if (call.reg64(v1) != 8ull)
         goto checkState3;
     call.leave(v0, as<FinalBoss>(call.reg(s0))->cs);
 rise350:
     // type: v0 HierCsPool
     call.leave(at, 0x43af0000); // 350.0f
-    f[13] = call.reg(at);
+    f[13] = 0x43af0000u;
     f[14] = call.read<uint32_t>(0x4f75e8); // 0.005f
     f[12] = as<HierCsPool>(call.reg(v0))->positionZ;
     goto easeHeightRate;
@@ -2146,6 +2154,8 @@ TMB_WAITS(0x111f80);
 // sp+0x80..sp+0xb8.
 TMB_ROUTINE(0x10f288, "InitBossAfter__9FinalBoss", calls, none)
 {
+    uint32_t difficulty;
+    uint32_t gameMode;
     enum
     {
         at = 1, v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, s0 = 16, s1 = 17, s2 = 18, s3 = 19, s4 = 20, s5 = 21, s6 = 22, sp = 29, ra = 31
@@ -2360,7 +2370,7 @@ afterMathfSetFVector8:
 afterMathfSetFVector9:
     as<FinalBoss>(call.reg(s2) - 0x280)->waypoints[8].nextCount = 0;
     call.leave(v0, 9);
-    call.write<uint32_t>(call.reg(s3) + 0xec, call.reg(v0));
+    call.write<uint32_t>(call.reg(s3) + 0xec, 9u);
     if (call.callGuest(8, kCsCreate, kAfterCsCreate)) return;
 afterCsCreate:
     as<FinalBoss>(call.reg(s3))->cs = call.reg(v0);
@@ -2533,12 +2543,12 @@ afterRegisterFodderLock:
         const uint64_t v0Value5 = 0x1a0000ull | 0x8000ull;
         const uint32_t v1Value3 = game3 + static_cast<uint32_t>(v0Value5);
         // type: v1Value3 TheGame 0x1a8000
-        const uint32_t gameMode = fieldAt<&TheGame::gameMode>(v1Value3 + 0x6650);
+        gameMode = fieldAt<&TheGame::gameMode>(v1Value3 + 0x6650);
         call.leave64(v0, v0Value5);
         call.leave(v1, v1Value3);
         call.leave(a0, gameMode);
     }
-    if (call.reg64(a0) != call.reg64(s6))
+    if (wide(gameMode) != call.reg64(s6))
         goto normalHealth;
     f[0] = sdata->BLACK_RAZOR_INITIAL_HEALTH;
     f[0] = bozo::ps2f::fromInt(f[0]);
@@ -2575,13 +2585,13 @@ afterInitHelicopterSound:
         const uint64_t v0Value7 = 0x1a0000ull | 0x8000ull;
         const uint32_t v1Value4 = game4 + static_cast<uint32_t>(v0Value7);
         // type: v1Value4 TheGame 0x1a8000
-        const uint32_t difficulty = fieldAt<&TheGame::difficulty>(v1Value4 + 0x6654);
+        difficulty = fieldAt<&TheGame::difficulty>(v1Value4 + 0x6654);
         const uint32_t v0Value8 = static_cast<int64_t>(wide(difficulty)) < 2;
         call.leave(v0, v0Value8);
         call.leave(v1, difficulty);
         call.leave(a0, 1);
     }
-    if (call.reg64(v1) == call.reg64(a0))
+    if (wide(difficulty) == 1ull)
         goto medium;
     {
         const bool c = call.reg64(v0) == 0;
@@ -2604,11 +2614,11 @@ checkHard:
     goto handleId;
 easy:
     call.leave(v0, 3);
-    call.write<uint32_t>(sym::o_fbss, call.reg(v0));
+    call.write<uint32_t>(sym::o_fbss, 3u);
     goto handles;
 medium:
     call.leave(v0, 2);
-    call.write<uint32_t>(sym::o_fbss, call.reg(v0));
+    call.write<uint32_t>(sym::o_fbss, 2u);
 handles:
     call.leave(a0, call.reg(s3) + 0x9fc);
 handleId:
@@ -2688,6 +2698,16 @@ TMB_WAITS(0x10f288);
 // sp+0xb0..sp+0xc0.
 TMB_ROUTINE(0x10f7c0, "UpdateBoss__9FinalBoss", calls, none)
 {
+    uint32_t a0Value3;
+    uint64_t dead;
+    uint32_t updateBossJumps;
+    uint64_t v0Value10;
+    uint32_t v0Value16;
+    uint64_t v0Value19;
+    uint32_t v0Value21;
+    uint64_t v0Value8;
+    uint32_t v1Value4;
+    uint32_t viewCount;
     enum
     {
         at = 1, v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8, t1 = 9, t2 = 10, s0 = 16, s1 = 17, s2 = 18, s3 = 19, s4 = 20, s5 = 21, sp = 29, ra = 31
@@ -3116,27 +3136,27 @@ afterGetClosestPlayer:
     call.leave(v0, as<FinalBoss>(call.reg(s1))->waypoint);
     call.leave(v1, 0x30);
     call.leave(a1, as<FinalBoss>(call.reg(s1))->state);
-    call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(v0), call.reg(v1)));
+    call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(v0), 0x30u));
     {
-        const uint32_t a0Value3 = call.reg64(a1) < 0x9ull;
+        a0Value3 = call.reg64(a1) < 0x9ull;
         const uint32_t v0Value = call.reg(v0) + 0x100;
         const uint32_t s0Value = call.reg(s1) + v0Value;
         call.leave(v0, v0Value);
         call.leave(a0, a0Value3);
         call.leave(s0, s0Value);
     }
-    if (call.reg64(a0) == 0)
+    if (wide(a0Value3) == 0)
         goto collide;
     {
         const uint32_t v1Value = call.reg(a1) << 2;
         const uint32_t v1Value2 = v1Value + 0x4e4c40u;
-        const uint32_t updateBossJumps = element<&GameConst::updateBossJumps>(v1Value2);
+        updateBossJumps = element<&GameConst::updateBossJumps>(v1Value2);
         call.leave(v0, 0x4e4c40u);
         call.leave(v1, v1Value2);
         call.leave(a0, updateBossJumps);
     }
     {
-        const uint32_t target = call.reg(a0);
+        const uint32_t target = updateBossJumps;
         switch (target) { case 0x10f860: goto state0; case 0x10f9c0: goto state1; case 0x10fb48: goto state2; case 0x10fc28: goto state3; case 0x10ff58: goto state4; case 0x1102e0: goto state5; case 0x110644: goto state6; case 0x110bc0: goto state7; case 0x111058: goto state8; default: break; }
         call.jumpGuest(target);
         return;
@@ -3196,7 +3216,7 @@ afterSmoothEasyInAngle1:
     if (call.callGuest(8, kMathfManhatDist2D, kAfterMathfManhatDist2D1)) return;
 afterMathfManhatDist2D1:
     call.leave(at, 0x42c80000); // 100.0f
-    f[1] = call.reg(at);
+    f[1] = 0x42c80000u;
     f[20] = f[0];
     bozo::fcompare(ctx, bozo::ps2f::lt(f[20], f[1]));
     if (!bozo::fcond(ctx))
@@ -3208,7 +3228,7 @@ afterGetNextAttractPt:
     goto state0Part7;
 state0Part1:
     call.leave(at, 0x437a0000); // 250.0f
-    f[0] = call.reg(at);
+    f[0] = 0x437a0000u;
     bozo::fcompare(ctx, bozo::ps2f::lt(f[20], f[0]));
     f[15] = f[22];
     if (!bozo::fcond(ctx))
@@ -3372,7 +3392,7 @@ afterMathfRand1:
     call.move(v1, v0);
     call.leave(v0, 1);
     {
-        const bool c = call.reg64(v1) == call.reg64(v0);
+        const bool c = call.reg64(v1) == 1ull;
         call.leave(v0, static_cast<int64_t>(call.reg64(v1)) < 2);
         if (c)
             goto state1Part5;
@@ -3577,7 +3597,7 @@ state3Part2:
     if (call.callGuest(8, kMathfManhatDist2D, kAfterMathfManhatDist2D2)) return;
 afterMathfManhatDist2D2:
     call.leave(at, 0x42c80000); // 100.0f
-    f[1] = call.reg(at);
+    f[1] = 0x42c80000u;
     f[20] = f[0];
     bozo::fcompare(ctx, bozo::ps2f::lt(f[20], f[1]));
     call.leave(v0, 4);
@@ -3613,7 +3633,7 @@ afterPlayRicoReloadSound:
     goto state3Part10;
 state3Part3:
     call.leave(at, 0x437a0000); // 250.0f
-    f[0] = call.reg(at);
+    f[0] = 0x437a0000u;
     bozo::fcompare(ctx, bozo::ps2f::lt(f[20], f[0]));
     f[1] = as<FinalBossUpdateBossFrame>(call.sp())->headingError;
     if (!bozo::fcond(ctx))
@@ -3668,7 +3688,7 @@ state3Part5:
     f[13] = sdata->maxSpeed;
     f[14] = call.read<uint32_t>(0x4f74f0); // 0.01f
     f[15] = call.read<uint32_t>(0x4f74f4); // 0.0001f
-    as<FinalBoss>(call.reg(s1))->flightMode = call.reg(v0);
+    as<FinalBoss>(call.reg(s1))->flightMode = 2u;
     if (call.callGuest(8, kSmoothEasyIn, kAfterSmoothEasyIn11)) return;
 afterSmoothEasyIn11:
     call.leave(v0, call.read<uint32_t>(call.reg(s1) + 0x28));
@@ -3677,7 +3697,7 @@ afterSmoothEasyIn11:
         goto state3Part8;
     call.leave(v0, call.read<uint32_t>(sym::o_fbss));
     call.leave(a1, 0x1b);
-    bozo::mult(ctx->hi, ctx->lo, call.reg(v0), call.reg(a1));
+    bozo::mult(ctx->hi, ctx->lo, call.reg(v0), 0x1bu);
     call.leave64(a1, ctx->lo);
     call.leave(a0, 0);
     if (call.callGuest(8, kMathfRand, kAfterMathfRand2)) return;
@@ -3938,13 +3958,13 @@ state4Part2:
     }
     {
         const uint32_t v0Value4 = call.read<uint32_t>(call.reg(s1) + 0x2c);
-        const uint32_t v1Value4 = call.read<uint32_t>(call.reg(s1) + 0x30);
+        v1Value4 = call.read<uint32_t>(call.reg(s1) + 0x30);
         const uint32_t v0Value5 = v0Value4 + 1;
         call.write<uint32_t>(call.reg(s1) + 0x2c, v0Value5);
         call.leave(v0, v0Value5);
         call.leave(v1, v1Value4);
     }
-    if (call.reg64(v1) != 0)
+    if (wide(v1Value4) != 0)
         goto afterAnimationStart3;
     {
         const uint32_t a0Value16 = call.reg(s1) + 0xa14;
@@ -3957,7 +3977,7 @@ state4Part2:
 afterAnimationStart3:
     call.leave(a0, call.read<uint32_t>(call.reg(s1) + 0x2c));
     call.leave(v0, 0x1e);
-    if (call.reg64(v0) == 0)
+    if (0x1eull == 0)
     {
         ctx->pc = 0x1100e4;
         bozo_break(rdram, ctx, rt, 0x7);
@@ -4027,7 +4047,7 @@ afterPlayHelicopterMachineGunSound1:
     call.leave(v0, call.read<uint32_t>(sym::o_fbss));
 state4Part4:
     call.leave(a1, 0x36);
-    bozo::mult(ctx->hi, ctx->lo, call.reg(v0), call.reg(a1));
+    bozo::mult(ctx->hi, ctx->lo, call.reg(v0), 0x36u);
     call.leave64(a1, ctx->lo);
     call.leave(a0, 0);
     if (call.callGuest(8, kMathfRand, kAfterMathfRand4)) return;
@@ -4171,7 +4191,7 @@ state5:
     if (call.callGuest(8, kMathfManhatDist2D, kAfterMathfManhatDist2D3)) return;
 afterMathfManhatDist2D3:
     call.leave(at, 0x437a0000); // 250.0f
-    f[1] = call.reg(at);
+    f[1] = 0x437a0000u;
     f[20] = f[0];
     bozo::fcompare(ctx, bozo::ps2f::lt(f[20], f[1]));
     call.leave(v0, 1);
@@ -4215,7 +4235,7 @@ afterUpdateTrans5:
             goto state5Part4;
     }
     call.leave(a1, 0x1b);
-    bozo::mult(ctx->hi, ctx->lo, call.reg(v0), call.reg(a1));
+    bozo::mult(ctx->hi, ctx->lo, call.reg(v0), 0x1bu);
     call.leave64(a1, ctx->lo);
     call.leave(a0, 0);
     if (call.callGuest(8, kMathfRand, kAfterMathfRand5)) return;
@@ -4325,7 +4345,7 @@ afterCreateStaticWeapon4:
      goto afterCreateStaticWeapon5;
 state5Part4:
     call.leave(a1, 0x1b);
-    bozo::mult(ctx->hi, ctx->lo, call.reg(v0), call.reg(a1));
+    bozo::mult(ctx->hi, ctx->lo, call.reg(v0), 0x1bu);
     call.leave64(a1, ctx->lo);
     call.leave(a0, 0);
     if (call.callGuest(8, kMathfRand, kAfterMathfRand7)) return;
@@ -4433,7 +4453,7 @@ afterMathfRotationFromPointToPoint4:
     if (call.callGuest(8, kCreateStaticWeapon, kAfterCreateStaticWeapon5)) return;
 afterCreateStaticWeapon5:
     call.leave(at, 0x44480000); // 800.0f
-    f[0] = call.reg(at);
+    f[0] = 0x44480000u;
     bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[20]));
     call.leave(s2, call.reg(s1) + 0x9e4);
     if (!bozo::fcond(ctx))
@@ -4455,12 +4475,12 @@ afterPlayCreakySound:
     if (call.callGuest(8, kMathfRand, kAfterMathfRand9)) return;
 afterMathfRand9:
     {
-        const uint64_t v0Value8 = call.reg64(v0);
+        v0Value8 = call.reg64(v0);
         const uint32_t v0Value9 = static_cast<int64_t>(v0Value8) < 2;
         call.leave(v0, v0Value9);
         call.leave64(s0, v0Value8);
     }
-    if (call.reg64(s0) == call.reg64(s3))
+    if (v0Value8 == call.reg64(s3))
         goto state5Part9;
     {
         const bool c = call.reg64(v0) == 0;
@@ -4489,12 +4509,12 @@ state5Part10:
     if (call.callGuest(8, kMathfRand, kAfterMathfRand10)) return;
 afterMathfRand10:
     {
-        const uint64_t v0Value10 = call.reg64(v0);
+        v0Value10 = call.reg64(v0);
         const uint32_t v0Value11 = static_cast<int64_t>(v0Value10) < 2;
         call.leave(v0, v0Value11);
         call.leave64(v1, v0Value10);
     }
-    if (call.reg64(v1) == call.reg64(s3))
+    if (v0Value10 == call.reg64(s3))
         goto state5Part13;
     if (call.reg64(v0) == 0)
         goto state5Part11;
@@ -4714,7 +4734,7 @@ afterAnimationStart4:
     call.leave(a0, call.read<uint32_t>(call.reg(s1) + 0x2c));
 state6Part6:
     call.leave(v0, 0x1e);
-    if (call.reg64(v0) == 0)
+    if (0x1eull == 0)
     {
         ctx->pc = 0x110850;
         bozo_break(rdram, ctx, rt, 0x7);
@@ -4783,7 +4803,7 @@ afterPlayHelicopterMachineGunSound2:
     call.leave(v0, call.read<uint32_t>(sym::o_fbss));
 state6Part8:
     call.leave(a1, 0x1b);
-    bozo::mult(ctx->hi, ctx->lo, call.reg(v0), call.reg(a1));
+    bozo::mult(ctx->hi, ctx->lo, call.reg(v0), 0x1bu);
     call.leave64(a1, ctx->lo);
     call.leave(a0, 0);
     if (call.callGuest(8, kMathfRand, kAfterMathfRand11)) return;
@@ -4848,13 +4868,13 @@ afterCreateStaticWeapon7:
 state6Part9:
     call.leave(v0, 3);
     {
-        const bool c = call.reg64(v1) != call.reg64(v0);
+        const bool c = call.reg64(v1) != 3ull;
         call.leave(v0, call.read<uint32_t>(sym::o_fbss));
         if (c)
             goto state6Part12;
     }
     call.leave(a1, 0x36);
-    bozo::mult(ctx->hi, ctx->lo, call.reg(v0), call.reg(a1));
+    bozo::mult(ctx->hi, ctx->lo, call.reg(v0), 0x36u);
     call.leave64(a1, ctx->lo);
     call.leave(a0, 0);
     if (call.callGuest(8, kMathfRand, kAfterMathfRand12)) return;
@@ -4947,7 +4967,7 @@ afterMathfAddVector8:
     goto state6Part15;
 state6Part12:
     call.leave(a1, 0x36);
-    bozo::mult(ctx->hi, ctx->lo, call.reg(v0), call.reg(a1));
+    bozo::mult(ctx->hi, ctx->lo, call.reg(v0), 0x36u);
     call.leave64(a1, ctx->lo);
     call.leave(a0, 0);
     if (call.callGuest(8, kMathfRand, kAfterMathfRand14)) return;
@@ -5072,7 +5092,7 @@ state6Part17:
     if (call.callGuest(8, kMathfManhatDist2D, kAfterMathfManhatDist2D4)) return;
 afterMathfManhatDist2D4:
     call.leave(at, 0x43480000); // 200.0f
-    f[1] = call.reg(at);
+    f[1] = 0x43480000u;
     bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
     call.leave(s2, call.reg(s1) + 0x9e4);
     if (!bozo::fcond(ctx))
@@ -5231,12 +5251,12 @@ afterSmoothEasyIn23:
 afterSmoothEasyIn24:
     {
         const uint32_t cs32 = as<FinalBoss>(call.reg(s1))->cs;
-        const uint32_t v0Value16 = call.read<uint32_t>(call.reg(s1) + 0x28);
+        v0Value16 = call.read<uint32_t>(call.reg(s1) + 0x28);
         call.write<uint32_t>(cs32 + 0x60, f[0]);
         call.leave(v0, v0Value16);
         call.leave(a1, cs32);
     }
-    if (static_cast<int64_t>(call.reg64(v0)) > 0)
+    if (static_cast<int64_t>(wide(v0Value16)) > 0)
         goto afterCreateStaticWeapon11;
     {
         const uint32_t closestPlayer15 = as<FinalBoss>(call.reg(s1))->closestPlayer;
@@ -5251,7 +5271,7 @@ afterSmoothEasyIn24:
 afterMathfRotationFromPointToPoint8:
     call.leave(v0, call.read<uint32_t>(sym::o_fbss));
     call.leave(a1, 0x1b);
-    bozo::mult(ctx->hi, ctx->lo, call.reg(v0), call.reg(a1));
+    bozo::mult(ctx->hi, ctx->lo, call.reg(v0), 0x1bu);
     call.leave64(a1, ctx->lo);
     call.leave(a0, 0);
     if (call.callGuest(8, kMathfRand, kAfterMathfRand16)) return;
@@ -5316,13 +5336,13 @@ afterCreateStaticWeapon9:
 state7Part5:
     call.leave(v0, 3);
     {
-        const bool c = call.reg64(v1) != call.reg64(v0);
+        const bool c = call.reg64(v1) != 3ull;
         call.leave(v0, call.read<uint32_t>(sym::o_fbss));
         if (c)
             goto state7Part8;
     }
     call.leave(a1, 0x36);
-    bozo::mult(ctx->hi, ctx->lo, call.reg(v0), call.reg(a1));
+    bozo::mult(ctx->hi, ctx->lo, call.reg(v0), 0x36u);
     call.leave64(a1, ctx->lo);
     call.leave(a0, 0);
     if (call.callGuest(8, kMathfRand, kAfterMathfRand17)) return;
@@ -5421,7 +5441,7 @@ afterCreateStaticWeapon10:
     goto state7Part11;
 state7Part8:
     call.leave(a1, 0x36);
-    bozo::mult(ctx->hi, ctx->lo, call.reg(v0), call.reg(a1));
+    bozo::mult(ctx->hi, ctx->lo, call.reg(v0), 0x36u);
     call.leave64(a1, ctx->lo);
     call.leave(a0, 0);
     if (call.callGuest(8, kMathfRand, kAfterMathfRand19)) return;
@@ -5573,7 +5593,7 @@ state8:
     if (call.callGuest(8, kMathfManhatDist2D, kAfterMathfManhatDist2D6)) return;
 afterMathfManhatDist2D6:
     call.leave(at, 0x442f0000); // 700.0f
-    f[1] = call.reg(at);
+    f[1] = 0x442f0000u;
     f[20] = f[0];
     bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[20]));
     call.leave(v0, 4);
@@ -5604,7 +5624,7 @@ afterSmoothEasyIn25:
     if (call.callGuest(8, kUpdateTrans, kAfterUpdateTrans8)) return;
 afterUpdateTrans8:
     call.leave(at, 0x44480000); // 800.0f
-    f[0] = call.reg(at);
+    f[0] = 0x44480000u;
     bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[20]));
     call.leave(v1, 1);
     if (!bozo::fcond(ctx))
@@ -5671,13 +5691,13 @@ afterMathfAddVector13:
         const uint32_t vehicle3 = as<FinalBoss>(call.reg(s1))->closestPlayer;
         // type: vehicle3 Vehicle
         const uint64_t padDrive = as<Vehicle>(vehicle3)->padDrive;
-        const uint64_t v0Value19 = padDrive & a1Value33;
+        v0Value19 = padDrive & a1Value33;
         call.leave64(v0, v0Value19);
         call.leave(v1, vehicle3);
         call.leave(a0, hierCsPool35);
         call.leave64(a1, a1Value33);
     }
-    if (call.reg64(v0) != 0)
+    if (v0Value19 != 0)
     {
         as<FinalBoss>(call.reg(s1))->rammed = 0;
         goto collide;
@@ -5694,7 +5714,7 @@ common:
         const uint32_t cs40 = as<FinalBoss>(call.reg(s1))->cs;
         const uint32_t a1Value34 = call.reg(a0) + 0x150000u;
         // type: a1Value34 TheGame 0x150000
-        const uint32_t viewCount = element<&TheGame::camera>(a1Value34 - 0x3f30).viewCount;
+        viewCount = element<&TheGame::camera>(a1Value34 - 0x3f30).viewCount;
         const uint32_t s5Value = cs40 + 0x10;
         call.leave(v0, viewCount);
         call.leave(v1, cs40);
@@ -5702,7 +5722,7 @@ common:
         call.leave(s3, 0);
         call.leave(s5, s5Value);
     }
-    if (static_cast<int64_t>(call.reg64(v0)) <= 0)
+    if (static_cast<int64_t>(wide(viewCount)) <= 0)
         goto commonPart1;
     {
         const uint64_t a1Value35 = call.reg64(a1);
@@ -5730,12 +5750,12 @@ afterAddRadarSignal:
     // type: s4 TheGame 0x150000
     {
         const uint32_t viewCount2 = element<&TheGame::camera>(call.reg(s4) - 0x3f30).viewCount;
-        const uint32_t v0Value21 = static_cast<int64_t>(call.reg64(s3)) < static_cast<int64_t>(wide(viewCount2));
+        v0Value21 = static_cast<int64_t>(call.reg64(s3)) < static_cast<int64_t>(wide(viewCount2));
         const uint32_t s0Value68 = call.reg(s0) + 0xa00;
         call.leave(v0, v0Value21);
         call.leave(s0, s0Value68);
     }
-    if (call.reg64(v0) != 0)
+    if (wide(v0Value21) != 0)
     {
         if (call.checkpoint(32, kRepeat1111c0)) return;
         goto repeat1111c0;
@@ -5838,18 +5858,18 @@ commonPart3:
     {
         const uint32_t vehicle4 = as<FinalBoss>(call.reg(s1))->closestPlayer;
         // type: vehicle4 Vehicle
-        const uint64_t dead = static_cast<uint64_t>(static_cast<int8_t>(as<Vehicle>(vehicle4)->dead));
+        dead = static_cast<uint64_t>(static_cast<int8_t>(as<Vehicle>(vehicle4)->dead));
         call.leave(v0, vehicle4);
         call.leave64(v1, dead);
     }
     {
-        const bool c = call.reg64(v1) == 0;
+        const bool c = dead == 0;
         call.leave(v1, 0x258);
         if (c)
             goto commonPart4;
     }
     call.leave(v0, 0xb4);
-    call.write<uint32_t>(call.reg(s1) + 0x28, call.reg(v0));
+    call.write<uint32_t>(call.reg(s1) + 0x28, 0xb4u);
     call.write<uint32_t>(call.reg(s1) + 0x2c, call.reg(v1));
 commonPart4:
     call.leave64(ra, as<FinalBossUpdateBossFrame>(call.sp())->savedRa);

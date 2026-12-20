@@ -59,7 +59,7 @@ TMB_ROUTINE(0x201ed0, "hierFovTest2Asm", leaf, none)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] Vu0Vector *vf = ctx->vu0_vf;
     call.leave(v1, 0xc); // 12 quadwords a matrix-stack entry
-    call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(a1), call.reg(v1)));
+    call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(a1), 0xcu));
     if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x201ed8))
         ctx->vi[10] = call.reg(v0) & 0xFFFFu;
     if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x201edc))
@@ -86,12 +86,12 @@ TMB_ROUTINE(0x201eec, "hierGetMatStackAsm", leaf, none)
     [[maybe_unused]] Vu0Vector *vf = ctx->vu0_vf;
     call.leave(v1, 0xc); // 12 quadwords a matrix-stack entry
     call.leave(v0, 0x70000000);
-    call.leave64(t0, bozo::mult(ctx->hi, ctx->lo, call.reg(a0), call.reg(v1)));
+    call.leave64(t0, bozo::mult(ctx->hi, ctx->lo, call.reg(a0), 0xcu));
     call.leave(v1, 0x3b); // the matrix stack's first quadword in VU0 memory
     if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x201efc))
         ctx->vi[10] = call.reg(t0) & 0xFFFFu;
     if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x201f00))
-        ctx->vi[11] = call.reg(v1) & 0xFFFFu;
+        ctx->vi[11] = 0x3bu & 0xFFFFu;
     if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x201f04))
         ctx->vi[10] = (ctx->vi[10] + ctx->vi[11]) & 0xFFFFu;
     if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x201f08))
@@ -132,12 +132,12 @@ TMB_ROUTINE(0x201f28, "hierGetFovMatAsm", leaf, none)
     [[maybe_unused]] Vu0Vector *vf = ctx->vu0_vf;
     call.leave(v1, 0xc); // 12 quadwords an entry
     call.leave(v0, 0x70000000);
-    call.leave64(t0, bozo::mult(ctx->hi, ctx->lo, call.reg(a0), call.reg(v1)));
+    call.leave64(t0, bozo::mult(ctx->hi, ctx->lo, call.reg(a0), 0xcu));
     call.leave(v1, 0x32); // the field-of-view matrices' first quadword in VU0 memory
     if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x201f38))
         ctx->vi[10] = call.reg(t0) & 0xFFFFu;
     if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x201f3c))
-        ctx->vi[11] = call.reg(v1) & 0xFFFFu;
+        ctx->vi[11] = 0x32u & 0xFFFFu;
     if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x201f40))
         ctx->vi[10] = (ctx->vi[10] + ctx->vi[11]) & 0xFFFFu;
     if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x201f44))
@@ -178,12 +178,12 @@ TMB_ROUTINE(0x201f64, "hierGetFov1MatAsm", leaf, none)
     [[maybe_unused]] Vu0Vector *vf = ctx->vu0_vf;
     call.leave(v1, 0xc); // 12 quadwords an entry
     call.leave(v0, 0x70000000);
-    call.leave64(t0, bozo::mult(ctx->hi, ctx->lo, call.reg(a0), call.reg(v1)));
+    call.leave64(t0, bozo::mult(ctx->hi, ctx->lo, call.reg(a0), 0xcu));
     call.leave(v1, 0x35); // the second field-of-view matrices' first quadword in VU0 memory
     if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x201f74))
         ctx->vi[10] = call.reg(t0) & 0xFFFFu;
     if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x201f78))
-        ctx->vi[11] = call.reg(v1) & 0xFFFFu;
+        ctx->vi[11] = 0x35u & 0xFFFFu;
     if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x201f7c))
         ctx->vi[10] = (ctx->vi[10] + ctx->vi[11]) & 0xFFFFu;
     if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x201f80))
@@ -224,12 +224,12 @@ TMB_ROUTINE(0x201fa0, "hierGetLightDirMatAsm", leaf, none)
     [[maybe_unused]] Vu0Vector *vf = ctx->vu0_vf;
     call.leave(v1, 0xc); // 12 quadwords an entry
     call.leave(v0, 0x70000000);
-    call.leave64(t0, bozo::mult(ctx->hi, ctx->lo, call.reg(a0), call.reg(v1)));
+    call.leave64(t0, bozo::mult(ctx->hi, ctx->lo, call.reg(a0), 0xcu));
     call.leave(v1, 0x38); // the light-direction matrices' first quadword in VU0 memory
     if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x201fb0))
         ctx->vi[10] = call.reg(t0) & 0xFFFFu;
     if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x201fb4))
-        ctx->vi[11] = call.reg(v1) & 0xFFFFu;
+        ctx->vi[11] = 0x38u & 0xFFFFu;
     if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x201fb8))
         ctx->vi[10] = (ctx->vi[10] + ctx->vi[11]) & 0xFFFFu;
     if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x201fbc))
@@ -271,7 +271,7 @@ TMB_ROUTINE(0x201fdc, "hierPutMatStackAsm", leaf, none)
     [[maybe_unused]] Vu0Vector *vf = ctx->vu0_vf;
     call.leave(v1, 0xc); // 12 quadwords a matrix-stack entry
     call.leave(v0, 0x70000000);
-    call.leave64(t0, bozo::mult(ctx->hi, ctx->lo, call.reg(a1), call.reg(v1)));
+    call.leave64(t0, bozo::mult(ctx->hi, ctx->lo, call.reg(a1), 0xcu));
     call.leave(v1, 0x3b); // the matrix stack's first quadword in VU0 memory
     if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x201fec))
         tmb::decomp::lifted::ld128(call, call.reg(a0), &vf[10]);
@@ -440,7 +440,7 @@ TMB_ROUTINE(0x202090, "hierPutLightDirMatAsm", leaf, none)
     [[maybe_unused]] Vu0Vector *vf = ctx->vu0_vf;
     call.leave(v1, 0xc); // 12 quadwords an entry
     call.leave(v0, 0x70000000);
-    call.leave64(t0, bozo::mult(ctx->hi, ctx->lo, call.reg(a1), call.reg(v1)));
+    call.leave64(t0, bozo::mult(ctx->hi, ctx->lo, call.reg(a1), 0xcu));
     call.leave(v1, 0x38); // the light-direction matrices' first quadword in VU0 memory
     if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x2020a0))
         tmb::decomp::lifted::ld128(call, call.reg(a0), &vf[10]);
@@ -483,7 +483,7 @@ TMB_ROUTINE(0x2020cc, "hierMulEoForObjAsm", leaf, none)
     };
     [[maybe_unused]] auto *ctx = call.ctx;
     call.leave(v1, 0xc); // 12 quadwords an entry
-    call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(a0), call.reg(v1)));
+    call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(a0), 0xcu));
     if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x2020d4))
         ctx->vi[10] = call.reg(v0) & 0xFFFFu;
     if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x2020d8))

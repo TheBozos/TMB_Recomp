@@ -53,6 +53,7 @@ TMB_WAITS(0x1515d8);
 // light step) = 0; tail jump hdReparentCsGrid(cs). s2 this, s0 waypoint 0, s1 the body, f20 0.0f (saved at sp+0x40).
 TMB_ROUTINE(0x1515e8, "InitLoopTankAfter__8LoopTank", calls, none)
 {
+    uint32_t cs;
     enum
     {
         at = 1, v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, s0 = 16, s1 = 17, s2 = 18, sp = 29, ra = 31
@@ -103,7 +104,7 @@ TMB_ROUTINE(0x1515e8, "InitLoopTankAfter__8LoopTank", calls, none)
         const uint64_t a0Value = call.reg64(a0);
         as<LoopTankInitLoopTankAfterFrame>(call.sp())->savedF20 = f[20];
         as<LoopTank>(static_cast<uint32_t>(a0Value))->hitPoints = 0xau;
-        const uint32_t cs = as<LoopTank>(static_cast<uint32_t>(a0Value))->cs;
+        cs = as<LoopTank>(static_cast<uint32_t>(a0Value))->cs;
         as<LoopTank>(static_cast<uint32_t>(a0Value))->rolling = 0;
         as<LoopTank>(static_cast<uint32_t>(a0Value))->dead = 0;
         as<LoopTank>(static_cast<uint32_t>(a0Value))->waypoint = 0;
@@ -111,7 +112,7 @@ TMB_ROUTINE(0x1515e8, "InitLoopTankAfter__8LoopTank", calls, none)
         call.leave(v1, cs);
         call.leave64(s2, a0Value);
     }
-    if (call.reg64(v1) != 0)
+    if (wide(cs) != 0)
         goto setWaypoints;
      if (call.callGuest(8, kCsCreate, kAfterCsCreate)) return;
 afterCsCreate:
@@ -283,6 +284,13 @@ TMB_WAITS(0x1515e8);
 // heights and colours (saved at sp+0x250/0x258).
 TMB_ROUTINE(0x1517a8, "update__8LoopTank", calls, none)
 {
+    uint32_t dead;
+    uint32_t epNode;
+    uint32_t lightStep;
+    uint32_t state;
+    uint32_t v0Value4;
+    uint32_t v0Value5;
+    uint32_t v0Value9;
     enum
     {
         at = 1, v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8, s0 = 16, s1 = 17, s2 = 18, s3 = 19, s4 = 20, s5 = 21, s6 = 22, s7 = 23, sp = 29, fp = 30, ra = 31
@@ -391,24 +399,24 @@ TMB_ROUTINE(0x1517a8, "update__8LoopTank", calls, none)
         const uint64_t a0Value = call.reg64(a0);
         as<LoopTankUpdateFrame>(call.sp())->savedF21 = f[21];
         as<LoopTankUpdateFrame>(call.sp())->savedF20 = f[20];
-        const uint32_t dead = as<LoopTank>(static_cast<uint32_t>(a0Value))->dead;
+        dead = as<LoopTank>(static_cast<uint32_t>(a0Value))->dead;
         const uint64_t savedRa = as<LoopTankUpdateFrame>(call.sp())->savedRa;
         call.leave(v0, dead);
         call.leave64(s2, a0Value);
         call.leave64(ra, savedRa);
     }
-    if (call.reg64(v0) != 0)
+    if (wide(dead) != 0)
         goto done;
     {
         const uint32_t hierCsPool = as<LoopTank>(call.reg(s2))->cs;
         // type: hierCsPool HierCsPool
-        const uint32_t epNode = as<HierCsPool>(hierCsPool)->epNode;
+        epNode = as<HierCsPool>(hierCsPool)->epNode;
         const uint64_t savedFp = as<LoopTankUpdateFrame>(call.sp())->savedFp;
         call.leave(v0, hierCsPool);
         call.leave(v1, epNode);
         call.leave64(fp, savedFp);
     }
-    if (call.reg64(v1) == 0)
+    if (wide(epNode) == 0)
         goto doneNoCs;
     call.leave(v0, as<LoopTank>(call.reg(s2))->rolling);
     {
@@ -492,7 +500,7 @@ afterMathfCopyVector2:
 afterHdHatTest:
     f[20] = f[0];
     call.leave(at, 0x41f00000); // 30.0f
-    f[0] = call.reg(at);
+    f[0] = 0x41f00000u;
     bozo::fcompare(ctx, bozo::ps2f::lt(f[20], f[0]));
     call.move(a0, fp);
     if (!bozo::fcond(ctx))
@@ -513,7 +521,7 @@ afterDeltaTrans:
 afterMathfSubVector1:
     f[20] = as<LoopTank>(call.reg(s0) - 0x140)->body[0].velocityZ;
     call.leave(at, 0xc1700000); // -15.0f
-    f[0] = call.reg(at);
+    f[0] = 0xc1700000u;
     bozo::fcompare(ctx, bozo::ps2f::lt(f[20], f[0]));
     if (!bozo::fcond(ctx))
     {
@@ -548,7 +556,7 @@ checkAirborne:
     if (call.callGuest(8, kMathfRand, kAfterMathfRand)) return;
 afterMathfRand:
     call.leave(v1, 5);
-    if (call.reg64(v0) == call.reg64(v1))
+    if (call.reg64(v0) == 5ull)
         goto spark;
     {
         const uint32_t airFrames2 = as<LoopTank>(call.reg(s2))->airFrames;
@@ -560,7 +568,7 @@ checkFall:
     if (call.reg64(v0) != 0)
         goto collide;
     call.leave(at, 0xc0400000); // -3.0f
-    f[0] = call.reg(at);
+    f[0] = 0xc0400000u;
     bozo::fcompare(ctx, bozo::ps2f::lt(f[20], f[0]));
     if (!bozo::fcond(ctx))
         goto collide;
@@ -639,18 +647,18 @@ afterSqrtf:
     f[2] = f[0];
 checkWaypoint:
     call.leave(at, 0x41f00000); // 30.0f
-    f[0] = call.reg(at);
+    f[0] = 0x41f00000u;
     bozo::fcompare(ctx, bozo::ps2f::lt(f[2], f[0]));
     call.leave(v1, 5);
     if (!bozo::fcond(ctx))
         goto afterGiveImpulse;
     {
         const uint32_t waypoint2 = as<LoopTank>(call.reg(s2))->waypoint;
-        const uint32_t v0Value4 = waypoint2 + 1;
+        v0Value4 = waypoint2 + 1;
         as<LoopTank>(call.reg(s2))->waypoint = v0Value4;
         call.leave(v0, v0Value4);
     }
-    if (call.reg64(v0) != call.reg64(v1))
+    if (wide(v0Value4) != call.reg64(v1))
         goto nextImpulse;
     call.move(a0, s2);
     if (call.callGuest(8, kKillBall, kAfterKillBall)) return;
@@ -738,7 +746,7 @@ copySegments:
         call.write<uint64_t>(call.reg(v1) + 8, a1Value8); // block copy
         call.write<uint64_t>(call.reg(v1) + 0x10, a2Value4); // block copy
         call.write<uint64_t>(call.reg(v1) + 0x18, a3Value2); // block copy
-        const uint32_t v0Value5 = call.reg(v0) + 0x20;
+        v0Value5 = call.reg(v0) + 0x20;
         const uint32_t v1Value2 = call.reg(v1) + 0x20;
         call.leave(v0, v0Value5);
         call.leave(v1, v1Value2);
@@ -747,7 +755,7 @@ copySegments:
         call.leave64(a3, a3Value2);
         call.leave64(t0, t0Value);
     }
-    if (call.reg64(v0) != call.reg64(a0))
+    if (wide(v0Value5) != call.reg64(a0))
     {
         if (call.checkpoint(32, kCopySegments)) return;
         goto copySegments;
@@ -807,18 +815,18 @@ afterMathfAddVector1:
 afterMathfAddVector2:
     {
         const uint32_t v0Value7 = call.reg(s3) >> 31;
-        const uint32_t lightStep = as<LoopTank>(call.reg(s2))->lightStep;
+        lightStep = as<LoopTank>(call.reg(s2))->lightStep;
         const uint32_t v0Value8 = call.reg(s3) + v0Value7;
-        const uint32_t v0Value9 = static_cast<uint32_t>(static_cast<int32_t>(v0Value8) >> 1);
+        v0Value9 = static_cast<uint32_t>(static_cast<int32_t>(v0Value8) >> 1);
         const uint64_t s6Value2 = call.reg64(s6);
         call.leave(v0, v0Value9);
         call.leave(v1, lightStep);
         call.leave64(a0, s6Value2);
     }
-    if (call.reg64(v0) != call.reg64(v1))
+    if (wide(v0Value9) != wide(lightStep))
         goto redLight;
     call.leave(at, 0x437f0000); // 255.0f
-    f[15] = call.reg(at);
+    f[15] = 0x437f0000u;
     f[12] = f[20];
     f[13] = f[20];
     f[14] = f[20];
@@ -905,11 +913,11 @@ afterIsInteractiveAVehicle:
     {
         const uint32_t vehicle = call.reg(v0) + call.reg(a0);
         // type: vehicle Vehicle
-        const uint32_t state = as<Vehicle>(vehicle)->state;
+        state = as<Vehicle>(vehicle)->state;
         call.leave(v0, 0x4e0000);
         call.leave(v1, state);
     }
-    if (call.reg64(v1) != call.reg64(a1))
+    if (wide(state) != 3ull)
         goto hit;
     {
         const uint64_t fpValue4 = call.reg64(fp);
@@ -957,7 +965,7 @@ afterInitTakeHitInfo:
 afterDispatchHit:
     call.leave(v1, as<LoopTank>(call.reg(s2))->lightStep);
     call.leave(a2, 0xc);
-    if (call.reg64(a2) == 0)
+    if (0xcull == 0)
     {
         ctx->pc = 0x151db4;
         bozo_break(rdram, ctx, rt, 0x7);
@@ -1099,10 +1107,10 @@ afterMathfScaleVector:
     call.leave(v1, as<LoopTank>(self)->waypoint);
     call.leave(v0, 2);
     call.move(a0, s2);
-    if (call.reg64(v1) != call.reg64(v0))
+    if (call.reg64(v1) != 2ull)
         goto push;
     call.leave(at, 0x41200000); // 10.0f
-    f[0] = call.reg(at);
+    f[0] = 0x41200000u;
     as<LoopTankGiveImpulseFrame>(call.sp())->impulseZ = f[0];
 push:
     call.move(a1, sp);
@@ -1272,6 +1280,10 @@ TMB_WAITS(0x151f28);
 // who). s0 this, s1 who, s2 where, s3 the damage passed on; f20/f21 saved at sp+0x70/0x78.
 TMB_ROUTINE(0x152058, "TakeHit__8LoopTankP8_fvectorii", calls, none)
 {
+    uint32_t hitInfoByWeapon;
+    uint32_t state;
+    uint32_t v0Value;
+    uint32_t v1Value2;
     enum
     {
         at = 1, v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8, s0 = 16, s1 = 17, s2 = 18, s3 = 19, sp = 29, ra = 31
@@ -1319,14 +1331,14 @@ TMB_ROUTINE(0x152058, "TakeHit__8LoopTankP8_fvectorii", calls, none)
         as<LoopTankTakeHitFrame>(call.sp())->savedF21 = f[21];
         as<LoopTankTakeHitFrame>(call.sp())->savedF20 = f[20];
         const uint32_t hitPoints = as<LoopTank>(static_cast<uint32_t>(a0Value))->hitPoints;
-        const uint32_t v0Value = hitPoints - call.reg(a2);
+        v0Value = hitPoints - call.reg(a2);
         as<LoopTank>(static_cast<uint32_t>(a0Value))->hitPoints = v0Value;
         call.leave(v0, v0Value);
         call.leave64(s0, a0Value);
         call.leave64(s1, a3Value);
         call.leave64(s2, a1Value);
     }
-    if (static_cast<int64_t>(call.reg64(v0)) > 0)
+    if (static_cast<int64_t>(wide(v0Value)) > 0)
         goto afterDispatchHit;
     call.leave(v0, as<LoopTank>(call.reg(s0))->dead);
     call.leave64(ra, as<LoopTankTakeHitFrame>(call.sp())->savedRa);
@@ -1346,16 +1358,16 @@ afterIsInteractiveAVehicle1:
     call.leave(a0, 0x2d00);
     call.leave(v0, sdata->game);
     call.leave(a1, 1);
-    call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(v1), call.reg(a0)));
+    call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(v1), 0x2d00u));
     {
         const uint32_t vehicle = call.reg(v0) + call.reg(v1);
         // type: vehicle Vehicle
-        const uint32_t state = as<Vehicle>(vehicle)->state;
+        state = as<Vehicle>(vehicle)->state;
         const uint64_t savedRa = as<LoopTankTakeHitFrame>(call.sp())->savedRa;
         call.leave(v0, state);
         call.leave64(ra, savedRa);
     }
-    if (call.reg64(v0) != call.reg64(a1))
+    if (wide(state) != 1ull)
         goto done;
     {
         f[21] = 0x40a00000u;
@@ -1447,29 +1459,29 @@ afterIsInteractiveAVehicle2:
         const uint64_t v0Value2 = 0x150000ull | 0x560ull;
         const uint32_t v0Value3 = call.reg(a1) + static_cast<uint32_t>(v0Value2);
         // type: v0Value3 TheGame 0x150560
-        const uint32_t hitInfoByWeapon = fieldAt<&TheGame::hitInfoByWeapon>(v0Value3 + 0x8);
+        hitInfoByWeapon = fieldAt<&TheGame::hitInfoByWeapon>(v0Value3 + 0x8);
         const uint32_t interactives = sdata->interactives;
         call.leave(v0, v0Value3);
         call.leave(v1, hitInfoByWeapon);
         call.leave(a0, interactives);
     }
-    if (call.reg64(v1) != 0)
+    if (wide(hitInfoByWeapon) != 0)
         goto dispatch;
     call.leave(v0, as<LoopTankTakeHitFrame>(call.sp())->vehicleIndex);
     call.leave(a0, 0x2d00);
-    call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(v0), call.reg(a0)));
+    call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(v0), 0x2d00u));
     {
         const uint32_t vehicle2 = call.reg(v1) + call.reg(a1);
         // type: vehicle2 Vehicle
         const uint32_t state2 = as<Vehicle>(vehicle2)->state;
         const uint32_t v1Value = state2 - 0x1;
-        const uint32_t v1Value2 = wide(v1Value) < 0x2ull;
+        v1Value2 = wide(v1Value) < 0x2ull;
         const uint32_t interactives2 = sdata->interactives;
         call.leave(v0, vehicle2);
         call.leave(v1, v1Value2);
         call.leave(a0, interactives2);
     }
-    if (call.reg64(v1) == 0)
+    if (wide(v1Value2) == 0)
         goto dispatch;
     call.leave(v0, as<LoopTank>(call.reg(s0))->waypoint);
     call.move(a0, s0);

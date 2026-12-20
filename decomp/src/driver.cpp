@@ -768,7 +768,7 @@ TMB_ROUTINE(0x127d88, "driverGetNewPointThisSideOfPlane__6DriverP8_fvector", cal
     case kClosest:
         call.leave(v1, 0xffffffffu);
         as<Driver>(self)->nextPoint = call.reg(v0);
-        if (call.reg64(v0) == call.reg64(v1))
+        if (call.reg64(v0) == 0xffffffffffffffffull)
         {
             if (closest(0xffffffffu, false, kAnyGroup))
                 return;
@@ -903,7 +903,7 @@ TMB_ROUTINE(0x1269d8, "driverGetNextPoint__6Driveri", calls, none)
             call.leave(v0, 0xffffffffu);
             call.leave64(s0, a0Value2);
         }
-        if (call.reg64(a1) == call.reg64(v0))
+        if (call.reg64(a1) == 0xffffffffffffffffull)
         {
             call.move(a0, s0);
             if (call.callGuest(8, kDriverGetInitialGuess, kGuessed))
@@ -974,6 +974,7 @@ TMB_RESUMES(0x1269d8, 0x126a00u, 0x126a2cu, 0x126a48u);
 // +0x258 = 0. s1 this, s2 the index, s0 the point record.
 TMB_ROUTINE(0x125f38, "driverInitToPoint__6Driveri", calls, none)
 {
+    uint64_t s2Value;
     enum
     {
         v0 = 2, v1 = 3, a0 = 4, a1 = 5, s0 = 16, s1 = 17, s2 = 18, ra = 31
@@ -1016,12 +1017,12 @@ TMB_ROUTINE(0x125f38, "driverInitToPoint__6Driveri", calls, none)
             as<Driver>(static_cast<uint32_t>(a0Value))->initCleared28c = 0;
             const uint64_t s1Value2 = a0Value;
             self = static_cast<uint32_t>(s1Value2);
-            const uint64_t s2Value = a1Value;
+            s2Value = a1Value;
             call.leave64(s1, s1Value2);
             call.leave64(s2, s2Value);
         }
     }
-    if (static_cast<int64_t>(call.reg64(s2)) < 0)
+    if (static_cast<int64_t>(s2Value) < 0)
         goto L_125fd4;
     {
         {
@@ -1212,6 +1213,8 @@ TMB_RESUMES(0x128320, 0x12836cu);
 // between them. Returns the last point index (v0).
 TMB_ROUTINE(0x1274e0, "driverGetLongRangePoint__6DriverP8_fvectorii", calls, none)
 {
+    uint32_t v1Value;
+    uint32_t width;
     enum
     {
         v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, s0 = 16, s1 = 17, s2 = 18, s3 = 19, s4 = 20, s5 = 21,
@@ -1257,14 +1260,14 @@ afterDriverGetNextClosestPointToLookAheadPos:
         const uint32_t attractPoints = fieldAt<&TheGame::attractPoints>(attractorPoints);
         const uint32_t attractPoint = attractPoints + s0Value;
         // type: attractPoint AttractPoint
-        const uint32_t width = as<AttractPoint>(attractPoint)->width;
+        width = as<AttractPoint>(attractPoint)->width;
         call.leave64(v0, v0Value);
         call.leave(v1, width);
         call.leave(a0, 5);
         call.leave(s0, attractPoint);
         call.leave64(s2, v0Value);
     }
-    if (call.reg64(v1) != call.reg64(a0))
+    if (wide(width) != 5ull)
         goto L_1275bc;
     call.move(a1, s0);
     call.move(a0, s3);
@@ -1283,14 +1286,14 @@ loop1:
         const uint32_t a0Value = call.reg(s2) << 5;
         const uint32_t points = as<AttractorPoints>(call.reg(v1))->points;
         const uint32_t s0Value2 = points + a0Value;
-        const uint32_t v1Value = call.read<int8_t>(s0Value2 + 0x1c);
+        v1Value = call.read<int8_t>(s0Value2 + 0x1c);
         call.leave(v0, points);
         call.leave(v1, v1Value);
         call.leave(a0, a0Value);
         call.leave(s0, s0Value2);
         call.leave(s5, 1);
     }
-    if (call.reg64(v1) != call.reg64(s6))
+    if (wide(v1Value) != call.reg64(s6))
         goto L_1275b0;
     call.move(a0, s4);
     call.move(a1, s3);
@@ -1472,6 +1475,7 @@ TMB_RESUMES(0x126850, 0x126880u, 0x12689cu, 0x1268ccu, 0x1268f0u, 0x1268fcu, 0x1
 // s0 this.
 TMB_ROUTINE(0x125bb8, "driverInit__6DriverP7VehicleP15AttractorPoints13AttractDriver", calls, none)
 {
+    uint32_t gameMode;
     enum
     {
         at = 1, v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8, s0 = 16, ra = 31
@@ -1499,7 +1503,7 @@ TMB_ROUTINE(0x125bb8, "driverInit__6DriverP7VehicleP15AttractorPoints13AttractDr
             const uint64_t a0Value = call.reg64(a0);
             const uint32_t v1Value = game + static_cast<uint32_t>(v0Value);
             const uint32_t cs = as<Vehicle>(static_cast<uint32_t>(a1Value))->cs;
-            const uint32_t gameMode = fieldAt<&TheGame::gameMode>(v1Value + 0x6650);
+            gameMode = fieldAt<&TheGame::gameMode>(v1Value + 0x6650);
             as<Driver>(static_cast<uint32_t>(a0Value))->vehicleCs = cs;
             as<Driver>(static_cast<uint32_t>(a0Value))->attractorPoints = call.reg(a2);
             as<Driver>(static_cast<uint32_t>(a0Value))->attractKind = call.reg(a3);
@@ -1517,12 +1521,12 @@ TMB_ROUTINE(0x125bb8, "driverInit__6DriverP7VehicleP15AttractorPoints13AttractDr
             call.leave64(s0, s0Value);
         }
     }
-    if (call.reg64(a0) == 0)
+    if (wide(gameMode) == 0)
         goto L_125c1c;
     call.leave(a1, as<Vehicle>(call.reg(t0))->vehicleKind);
     call.leave(v0, 0x140);
     {
-        const bool taken = call.reg64(a1) == call.reg64(v0);
+        const bool taken = call.reg64(a1) == 0x140ull;
         call.leave(v0, 0x80);
         if (taken)
             goto L_125c1c;
@@ -1594,6 +1598,9 @@ TMB_WAITS(0x125bb8);
 // driverGetNewPointInFrontOfVehicle. s0 this.
 TMB_ROUTINE(0x128520, "driverSetDrivingMode__6Driver12_drivingMode", calls, none)
 {
+    uint32_t ai;
+    uint32_t drivingMode;
+    uint32_t level;
     enum
     {
         at = 1, v0 = 2, v1 = 3, a0 = 4, a1 = 5, s0 = 16, ra = 31
@@ -1616,7 +1623,7 @@ TMB_ROUTINE(0x128520, "driverSetDrivingMode__6Driver12_drivingMode", calls, none
     {
         {
             const uint64_t a0Value = call.reg64(a0);
-            const uint32_t drivingMode = as<Driver>(static_cast<uint32_t>(a0Value))->drivingMode;
+            drivingMode = as<Driver>(static_cast<uint32_t>(a0Value))->drivingMode;
             const uint64_t s0Value = a0Value;
             self = static_cast<uint32_t>(s0Value);
             call.leave(v0, drivingMode);
@@ -1624,7 +1631,7 @@ TMB_ROUTINE(0x128520, "driverSetDrivingMode__6Driver12_drivingMode", calls, none
         }
     }
     {
-        const bool taken = call.reg64(v0) == call.reg64(a1);
+        const bool taken = wide(drivingMode) == call.reg64(a1);
         call.leave(v0, 6);
         if (taken)
             goto L_128628;
@@ -1644,25 +1651,25 @@ TMB_ROUTINE(0x128520, "driverSetDrivingMode__6Driver12_drivingMode", calls, none
 L_128558:
     call.leave(v0, 5);
     as<Driver>(self)->drivingState = 0;
-    if (call.reg64(a1) != call.reg64(v0))
+    if (call.reg64(a1) != 5ull)
         goto L_128570;
     call.leave(v0, 4);
-    as<Driver>(self)->drivingState = call.reg(v0);
+    as<Driver>(self)->drivingState = 4u;
     goto L_12858c;
 L_128570:
     call.leave(v0, 4);
-    if (call.reg64(a1) != call.reg64(v0))
+    if (call.reg64(a1) != 4ull)
     {
         call.leave(v0, as<Driver>(self)->turning);
         goto L_128590;
     }
     {
         const uint32_t vehicle = as<Driver>(self)->vehicle;
-        const uint32_t ai = as<Vehicle>(vehicle)->ai;
+        ai = as<Vehicle>(vehicle)->ai;
         call.leave(v0, ai);
     }
-    if (call.reg64(v0) != 0)
-        as<AiRecord>(call.reg(v0))->baitWaitClock = 0;
+    if (wide(ai) != 0)
+        as<AiRecord>(ai)->baitWaitClock = 0;
 L_12858c:
     call.leave(v0, as<Driver>(self)->turning);
 L_128590:
@@ -1687,7 +1694,7 @@ afterDriverGetNewPointInFrontOfVehicle:
         const uint32_t game = sdata->game;
         f[0] = as<Vehicle>(vehicle2)->topSpeed;
         const uint32_t v0Value = game + 0x1b0000u;
-        const uint32_t level = fieldAt<&TheGame::level>(v0Value + 0x3db0);
+        level = fieldAt<&TheGame::level>(v0Value + 0x3db0);
         as<Driver>(self)->desiredSpeed = f[0];
         as<Driver>(self)->speedLimit = f[0];
         call.leave(v0, v0Value);
@@ -1695,7 +1702,7 @@ afterDriverGetNewPointInFrontOfVehicle:
         call.leave(a0, 8);
         call.leave(a1, vehicle2);
     }
-    if (call.reg64(v1) == call.reg64(a0))
+    if (wide(level) == 8ull)
         goto L_128604;
     call.leave(v0, static_cast<int64_t>(call.reg64(v1)) < 9);
     {
@@ -1715,7 +1722,7 @@ afterDriverGetNewPointInFrontOfVehicle:
 L_1285f8:
     call.leave(v0, 0x14);
     {
-        const bool taken = call.reg64(v1) != call.reg64(v0);
+        const bool taken = call.reg64(v1) != 0x14ull;
         call.leave(v0, 0x64);
         if (taken)
             goto L_128624;
@@ -1723,7 +1730,7 @@ L_1285f8:
 L_128604:
     f[0] = as<Vehicle>(call.reg(a1))->topSpeed;
     call.leave(at, 0x3f000000); // 0.5f
-    f[1] = call.reg(at);
+    f[1] = 0x3f000000u;
     f[0] = bozo::fmul(ctx, f[0], f[1]);
     as<Driver>(self)->desiredSpeed = f[0];
     as<Driver>(self)->speedLimit = f[0];
@@ -1744,6 +1751,7 @@ TMB_WAITS(0x128520);
 // vector. s1 this.
 TMB_ROUTINE(0x1275e8, "driverCalcLookahead__6DriverP8_fvector", calls, none)
 {
+    uint32_t targetVehicle;
     enum
     {
         at = 1, v0 = 2, a0 = 4, a1 = 5, a2 = 6, s0 = 16, s1 = 17, s2 = 18, sp = 29, ra = 31
@@ -1778,13 +1786,13 @@ TMB_ROUTINE(0x1275e8, "driverCalcLookahead__6DriverP8_fvector", calls, none)
     {
         const uint64_t a0Value = call.reg64(a0);
         as<DriverDriverCalcLookaheadFrame>(call.sp())->savedF20 = f[20];
-        const uint32_t targetVehicle = as<Driver>(static_cast<uint32_t>(a0Value))->targetVehicle;
+        targetVehicle = as<Driver>(static_cast<uint32_t>(a0Value))->targetVehicle;
         const uint64_t a1Value = call.reg64(a1);
         call.leave(a0, targetVehicle);
         call.leave64(s1, a0Value);
         call.leave64(s2, a1Value);
     }
-    if (call.reg64(a0) == 0)
+    if (wide(targetVehicle) == 0)
         goto L_1276d8;
     f[0] = as<Vehicle>(call.reg(a0))->absSpeed;
     f[20] = 0;
@@ -1806,7 +1814,7 @@ TMB_ROUTINE(0x1275e8, "driverCalcLookahead__6DriverP8_fvector", calls, none)
 afterMathfManhatDist:
     f[2] = f[0];
     call.leave(at, 0x447a0000); // 1000.0f
-    f[0] = call.reg(at);
+    f[0] = 0x447a0000u;
     bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[2]));
     f[12] = f[20];
     if (!bozo::fcond(ctx))
@@ -1896,6 +1904,11 @@ TMB_RESUMES(0x1275e8, 0x12763cu, 0x12768cu, 0x1276a4u, 0x1276b8u, 0x1276d0u, 0x1
 // +0x58. Returns the point index (v0). s4 this.
 TMB_ROUTINE(0x126b20, "driverGetRandomNextPoint__6Driverb", calls, none)
 {
+    uint32_t links;
+    uint32_t occupants;
+    uint32_t prevPoint2;
+    uint32_t v0Value2;
+    uint64_t v1Value;
     enum
     {
         v0 = 2, v1 = 3, a0 = 4, a1 = 5, s0 = 16, s1 = 17, s2 = 18, s3 = 19, s4 = 20, s5 = 21, s6 = 22, sp = 29,
@@ -1940,7 +1953,7 @@ TMB_ROUTINE(0x126b20, "driverGetRandomNextPoint__6Driverb", calls, none)
             const uint32_t attractPoint = attractPoints + v0Value;
             // type: attractPoint AttractPoint
             const uint32_t linkCount = as<AttractPoint>(attractPoint)->linkCount;
-            const uint32_t v0Value2 = static_cast<int64_t>(wide(linkCount)) < 2;
+            v0Value2 = static_cast<int64_t>(wide(linkCount)) < 2;
             const uint32_t a1Value = linkCount - 0x1;
             attractPointSaved = attractPoint;
             const uint64_t s4Value = a0Value;
@@ -1953,7 +1966,7 @@ TMB_ROUTINE(0x126b20, "driverGetRandomNextPoint__6Driverb", calls, none)
             call.leave64(s4, s4Value);
         }
     }
-    if (call.reg64(v0) == 0)
+    if (wide(v0Value2) == 0)
         goto L_126b7c;
     call.leave(v0, as<AttractPoint>(attractPointSaved)->links[0]);
     goto L_126c70;
@@ -1983,13 +1996,13 @@ loop2:
         const uint32_t v0Value3 = call.reg(s5) + call.reg(v0);
         // type: v0Value3 AttractPoint 0x10
         const uint32_t prevPoint = as<Driver>(self)->prevPoint;
-        const uint32_t links = element<&AttractPoint::links>(v0Value3);
+        links = element<&AttractPoint::links>(v0Value3);
         const uint32_t attractPoints2 = fieldAt<&TheGame::attractPoints>(attractorPoints2);
         const uint32_t v0Value4 = links << 5;
-        const uint64_t v1Value = wide(links) ^ wide(prevPoint);
+        v1Value = wide(links) ^ wide(prevPoint);
         const uint32_t attractPoint2 = attractPoints2 + v0Value4;
         // type: attractPoint2 AttractPoint
-        const uint32_t occupants = as<AttractPoint>(attractPoint2)->occupants;
+        occupants = as<AttractPoint>(attractPoint2)->occupants;
         call.leave(v0, occupants);
         call.leave64(v1, v1Value);
         call.leave(a0, attractPoint2);
@@ -1997,18 +2010,18 @@ loop2:
         call.leave(s0, links);
     }
     // type: v0 Vehicle
-    if (call.reg64(v1) != 0)
-        call.leave64(s6, call.reg64(s0));
-    if (call.reg64(v0) == 0)
+    if (v1Value != 0)
+        call.leave64(s6, wide(links));
+    if (wide(occupants) == 0)
         goto L_126bdc;
     {
         const uint32_t driver = as<Vehicle>(call.reg(v0))->driver;
         // type: driver Driver
-        const uint32_t prevPoint2 = as<Driver>(driver)->prevPoint;
+        prevPoint2 = as<Driver>(driver)->prevPoint;
         call.leave(v0, driver);
         call.leave(v1, prevPoint2);
     }
-    if (call.reg64(v1) == call.reg64(a1))
+    if (wide(prevPoint2) == call.reg64(a1))
     {
         call.leave(s1, call.reg(s1) - 0x1);
         goto L_126c54;
@@ -2095,6 +2108,9 @@ TMB_RESUMES(0x126b20, 0x126b74u, 0x126b84u, 0x126ba0u, 0x126c14u, 0x126c20u, 0x1
 // point and the driver's excluded points (+0x21c, +0x220); a checkpoint per link. Returns the best link (v0).
 TMB_ROUTINE(0x1270a0, "driverGetNextClosestPointToLookAheadVector__6DriverP8_fvectorii", calls, none)
 {
+    uint32_t s4Value;
+    uint32_t v0Value3;
+    uint32_t v0Value4;
     enum
     {
         at = 1, v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, s0 = 16, s1 = 17, s2 = 18, s3 = 19, s4 = 20, s5 = 21,
@@ -2244,11 +2260,11 @@ L_1271a8:
     {
         const uint32_t backtrackCount = as<Driver>(call.reg(s5))->backtrackCount;
         const uint32_t backtrackLimit = as<Driver>(call.reg(s5))->backtrackLimit;
-        const uint32_t v0Value3 = static_cast<int64_t>(wide(backtrackCount)) < static_cast<int64_t>(wide(backtrackLimit));
+        v0Value3 = static_cast<int64_t>(wide(backtrackCount)) < static_cast<int64_t>(wide(backtrackLimit));
         call.leave(v0, v0Value3);
         call.leave(v1, backtrackLimit);
     }
-    if (call.reg64(v0) == 0)
+    if (wide(v0Value3) == 0)
     {
         call.leave(v0, as<AttractPoint>(call.reg(s3))->linkCount);
         goto L_1271e4;
@@ -2261,14 +2277,14 @@ L_1271dc:
 L_1271e4:
     // type: s3 AttractPoint
     {
-        const uint32_t s4Value = call.reg(s4) + 0x1;
-        const uint32_t v0Value4 = static_cast<int64_t>(wide(s4Value)) < static_cast<int64_t>(call.reg64(v0));
+        s4Value = call.reg(s4) + 0x1;
+        v0Value4 = static_cast<int64_t>(wide(s4Value)) < static_cast<int64_t>(call.reg64(v0));
         call.leave(v0, v0Value4);
         call.leave(s4, s4Value);
     }
     {
-        const bool taken = call.reg64(v0) != 0;
-        call.leave(v0, call.reg(s4) << 1);
+        const bool taken = wide(v0Value4) != 0;
+        call.leave(v0, s4Value << 1);
         if (taken)
         {
             if (call.checkpoint(32, kLoop1))
@@ -2507,6 +2523,9 @@ TMB_WAITS(0x125cd8);
 // original. s0 this.
 TMB_ROUTINE(0x1262d0, "driverUpdateNextPoint__6DriverP8_fvector", calls, none)
 {
+    uint32_t kind;
+    uint32_t level;
+    uint32_t nextPoint;
     enum
     {
         at = 1, v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, s0 = 16, s1 = 17, s2 = 18, ra = 31
@@ -2572,7 +2591,7 @@ afterMathfCopyVector:
         as<Driver>(self)->legHeading = f[0];
         const uint32_t attractPoint = attractPoints + v0Value;
         // type: attractPoint AttractPoint
-        const uint32_t nextPoint = as<Driver>(self)->nextPoint;
+        nextPoint = as<Driver>(self)->nextPoint;
         const uint32_t group = as<AttractPoint>(attractPoint)->group;
         as<Driver>(self)->currentGroup = group;
         call.leave(v0, group);
@@ -2581,7 +2600,7 @@ afterMathfCopyVector:
         call.leave(a1, nextPoint);
         call.leave(s1, attractPoint);
     }
-    if (static_cast<int64_t>(call.reg64(a1)) >= 0)
+    if (static_cast<int64_t>(wide(nextPoint)) >= 0)
         goto L_126344;
     call.leave(a1, as<Driver>(self)->vehicle);
     call.move(a0, s0);
@@ -2601,7 +2620,7 @@ L_126344:
         const uint32_t v0Value2 = game + 0x1b0000u;
         const uint32_t attractPoints2 = fieldAt<&TheGame::attractPoints>(call.reg(a0));
         const uint32_t a1Value3 = call.reg(a1) << 5;
-        const uint32_t level = fieldAt<&TheGame::level>(v0Value2 + 0x3db0);
+        level = fieldAt<&TheGame::level>(v0Value2 + 0x3db0);
         const uint32_t s1Value = attractPoints2 + a1Value3;
         call.leave(v0, v0Value2);
         call.leave(v1, 8);
@@ -2611,7 +2630,7 @@ L_126344:
         call.leave(s1, s1Value);
     }
     // type: s1 AttractPoint
-    if (call.reg64(a2) == call.reg64(v1))
+    if (wide(level) == 8ull)
         goto L_126394;
     call.leave(v0, static_cast<int64_t>(call.reg64(a2)) < 9);
     {
@@ -2627,7 +2646,7 @@ L_126344:
 L_126388:
     // type: s1 AttractPoint
     call.leave(v0, 0x14);
-    if (call.reg64(a2) != call.reg64(v0))
+    if (call.reg64(a2) != 0x14ull)
     {
         call.leave(v0, as<AttractPoint>(call.reg(s1))->width);
         goto L_1263a4;
@@ -2635,13 +2654,13 @@ L_126388:
 L_126394:
     // type: s1 AttractPoint
     call.leave(at, 0x41000000); // 8.0f
-    f[0] = call.reg(at);
+    f[0] = 0x41000000u;
     as<Driver>(self)->roadWidth = f[0];
     goto L_1263c0;
 L_1263a4:
     // type: s1 AttractPoint
     call.leave(at, 0x41000000); // 8.0f
-    f[1] = call.reg(at);
+    f[1] = 0x41000000u;
     f[0] = call.reg(v0);
     f[0] = bozo::ps2f::fromInt(f[0]);
     f[0] = bozo::fmul(ctx, f[0], f[1]);
@@ -2681,13 +2700,13 @@ afterDriverUpdatePointInfo:
         as<Driver>(self)->pointType3 = 0;
         as<Driver>(self)->pointType4 = 0;
         as<Driver>(self)->closestDistToPoint = f[0];
-        const uint32_t kind = as<AttractPoint>(call.reg(s1))->kind;
+        kind = as<AttractPoint>(call.reg(s1))->kind;
         const uint32_t v0Value3 = static_cast<int64_t>(wide(kind)) < 2;
         call.leave(at, 0x3f800000);
         call.leave(v0, v0Value3);
         call.leave(v1, kind);
     }
-    if (static_cast<int64_t>(call.reg64(v1)) <= 0)
+    if (static_cast<int64_t>(wide(kind)) <= 0)
         goto L_126458;
     {
         const bool taken = call.reg64(v0) == 0;
@@ -2701,13 +2720,13 @@ L_126430:
     // type: s1 AttractPoint
     call.leave(v0, 3);
     {
-        const bool taken = call.reg64(v1) != call.reg64(v0);
+        const bool taken = call.reg64(v1) != 3ull;
         call.leave(v0, 4);
         if (taken)
             goto L_126448;
     }
     call.leave(v0, 1);
-    as<Driver>(self)->pointType3 = call.reg(v0);
+    as<Driver>(self)->pointType3 = 1u;
     goto L_126458;
 L_126448:
     // type: s1 AttractPoint
@@ -2717,7 +2736,7 @@ L_126448:
         goto L_12645c;
     }
     call.leave(v0, 1);
-    as<Driver>(self)->pointType4 = call.reg(v0);
+    as<Driver>(self)->pointType4 = 1u;
 L_126458:
     // type: s1 AttractPoint
     call.leave(v0, as<AttractPoint>(call.reg(s1))->width);
@@ -2778,7 +2797,7 @@ L_1264b8:
         goto L_1264e8;
     }
     call.leave(at, 0x3f800000); // 1.0f
-    f[0] = call.reg(at);
+    f[0] = 0x3f800000u;
     f[0] = bozo::fsub(ctx, f[1], f[0]);
     as<Driver>(self)->jumpCheckHeight = f[0];
 L_1264e8:
@@ -2795,6 +2814,11 @@ TMB_WAITS(0x1262d0);
 // previous point and the excluded ones (+0x21c, +0x220); a checkpoint per link. Returns the link (v0). s2 this.
 TMB_ROUTINE(0x127230, "driverGetNextClosestPointToLookAheadPos__6DriverP8_fvectorii", calls, none)
 {
+    uint32_t drivingState;
+    uint32_t s1Value2;
+    uint32_t v0Value4;
+    uint32_t v0Value7;
+    uint32_t v0Value9;
     enum
     {
         at = 1, v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, s0 = 16, s1 = 17, s2 = 18, s3 = 19, s4 = 20, s5 = 21,
@@ -2841,7 +2865,7 @@ TMB_ROUTINE(0x127230, "driverGetNextClosestPointToLookAheadPos__6DriverP8_fvecto
         f[22] = 0;
         const uint32_t attractorPoints = as<Driver>(static_cast<uint32_t>(a0Value))->attractorPoints;
         // type: attractorPoints AttractorPoints
-        const uint32_t drivingState = as<Driver>(static_cast<uint32_t>(a0Value))->drivingState;
+        drivingState = as<Driver>(static_cast<uint32_t>(a0Value))->drivingState;
         const uint32_t attractPoints = fieldAt<&TheGame::attractPoints>(attractorPoints);
         f[20] = call.read<uint32_t>(0x4f7c6c); // 1600000000.0f
         const uint32_t attractPoint = attractPoints + a2Value;
@@ -2858,10 +2882,10 @@ TMB_ROUTINE(0x127230, "driverGetNextClosestPointToLookAheadPos__6DriverP8_fvecto
         call.leave(s7, links);
         call.leave64(fp, a3Value);
     }
-    if (call.reg64(a0) != call.reg64(v0))
+    if (wide(drivingState) != 4ull)
         goto L_12737c;
     call.leave(v0, 0xffffffffu);
-    if (call.reg64(fp) != call.reg64(v0))
+    if (call.reg64(fp) != 0xffffffffffffffffull)
     {
         call.leave(a2, std::bit_cast<uint8_t>(as<AttractPoint>(call.reg(s3))->linkCount));
         goto L_127380;
@@ -2946,13 +2970,13 @@ L_127360:
     {
         const uint32_t linkCount = as<AttractPoint>(call.reg(s3))->linkCount;
         const uint32_t s1Value = call.reg(s1) + 0x1;
-        const uint32_t v0Value4 = static_cast<int64_t>(wide(s1Value)) < static_cast<int64_t>(wide(linkCount));
+        v0Value4 = static_cast<int64_t>(wide(s1Value)) < static_cast<int64_t>(wide(linkCount));
         const uint32_t linkCount2 = std::bit_cast<uint8_t>(as<AttractPoint>(call.reg(s3))->linkCount);
         call.leave(v0, v0Value4);
         call.leave(a2, linkCount2);
         call.leave(s1, s1Value);
     }
-    if (call.reg64(v0) != 0)
+    if (wide(v0Value4) != 0)
     {
         if (call.checkpoint(32, kLoop1))
             return;
@@ -3056,12 +3080,12 @@ L_12745c:
     // type: s3 AttractPoint
     {
         const uint32_t backtrackLimit = as<Driver>(call.reg(s2))->backtrackLimit;
-        const uint32_t v0Value7 = static_cast<int64_t>(call.reg64(v0)) < static_cast<int64_t>(wide(backtrackLimit));
+        v0Value7 = static_cast<int64_t>(call.reg64(v0)) < static_cast<int64_t>(wide(backtrackLimit));
         call.leave(v0, v0Value7);
         call.leave(v1, backtrackLimit);
     }
     {
-        const bool taken = call.reg64(v0) == 0;
+        const bool taken = wide(v0Value7) == 0;
         call.leave(v0, call.reg(a2) << 24);
         if (taken)
             goto L_12748c;
@@ -3071,7 +3095,7 @@ L_12745c:
     if (call.reg64(s6) != 0)
         goto L_12748c;
     call.leave(at, 0x41c80000); // 25.0f
-    f[0] = call.reg(at);
+    f[0] = 0x41c80000u;
     f[20] = bozo::fadd(ctx, f[2], f[0]);
 L_127488:
     // type: s3 AttractPoint
@@ -3079,15 +3103,15 @@ L_127488:
 L_12748c:
     // type: s3 AttractPoint
     {
-        const uint32_t s1Value2 = call.reg(s1) + 0x1;
+        s1Value2 = call.reg(s1) + 0x1;
         const uint32_t v0Value8 = static_cast<uint32_t>(static_cast<int32_t>(call.reg(v0)) >> 24);
-        const uint32_t v0Value9 = static_cast<int64_t>(wide(s1Value2)) < static_cast<int64_t>(wide(v0Value8));
+        v0Value9 = static_cast<int64_t>(wide(s1Value2)) < static_cast<int64_t>(wide(v0Value8));
         call.leave(v0, v0Value9);
         call.leave(s1, s1Value2);
     }
     {
-        const bool taken = call.reg64(v0) != 0;
-        call.leave(v0, call.reg(s1) << 1);
+        const bool taken = wide(v0Value9) != 0;
+        call.leave(v0, s1Value2 << 1);
         if (taken)
         {
             if (call.checkpoint(32, kLoop2))
@@ -3123,6 +3147,12 @@ TMB_RESUMES(0x127230, 0x1272c8u, 0x1272e0u, 0x12733cu, 0x12735cu, 0x127398u, 0x1
 // original. s0 this.
 TMB_ROUTINE(0x126008, "driverUpdate__6Driver", calls, none)
 {
+    uint32_t drivingMode;
+    uint32_t frameTime2;
+    uint32_t level;
+    uint32_t repathTimer;
+    uint32_t sniping;
+    uint32_t state;
     enum
     {
         at = 1, v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, s0 = 16, s1 = 17, ra = 31
@@ -3162,7 +3192,7 @@ TMB_ROUTINE(0x126008, "driverUpdate__6Driver", calls, none)
     {
         {
             const uint64_t a0Value = call.reg64(a0);
-            const uint32_t drivingMode = as<Driver>(static_cast<uint32_t>(a0Value))->drivingMode;
+            drivingMode = as<Driver>(static_cast<uint32_t>(a0Value))->drivingMode;
             const uint64_t savedRa = as<DriverDriverUpdateFrame>(call.sp())->savedRa;
             const uint64_t s0Value = a0Value;
             self = static_cast<uint32_t>(s0Value);
@@ -3172,7 +3202,7 @@ TMB_ROUTINE(0x126008, "driverUpdate__6Driver", calls, none)
             call.leave64(ra, raValue);
         }
     }
-    if (call.reg64(v0) == 0)
+    if (wide(drivingMode) == 0)
         goto L_1262c0;
     {
         const uint32_t vehicle = as<Driver>(self)->vehicle;
@@ -3183,14 +3213,14 @@ TMB_ROUTINE(0x126008, "driverUpdate__6Driver", calls, none)
         f[1] = call.read<uint32_t>(0x4f7c34); // 0.2f
         as<Driver>(self)->modeTime = v0Value;
         f[0] = f[0] & 0x7FFFFFFFu;
-        const uint32_t repathTimer = as<Driver>(self)->repathTimer;
-        const uint32_t frameTime2 = as<Vehicle>(vehicle)->frameTime;
+        repathTimer = as<Driver>(self)->repathTimer;
+        frameTime2 = as<Vehicle>(vehicle)->frameTime;
         call.leave(v0, repathTimer);
         call.leave(v1, frameTime2);
         call.leave(a0, vehicle);
     }
     bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
-    call.leave(v0, call.reg(v0) + call.reg(v1));
+    call.leave(v0, repathTimer + frameTime2);
     as<Driver>(self)->repathTimer = call.reg(v0);
     if (!bozo::fcond(ctx))
         goto L_12607c;
@@ -3208,12 +3238,12 @@ L_12607c:
 afterDriverUpdatePointInfo:
     {
         const uint32_t vehicle2 = as<Driver>(self)->vehicle;
-        const uint32_t state = as<Vehicle>(vehicle2)->state;
+        state = as<Vehicle>(vehicle2)->state;
         call.leave(v0, state);
         call.leave(v1, 2);
         call.leave(a2, vehicle2);
     }
-    if (call.reg64(v0) != call.reg64(v1))
+    if (wide(state) != 2ull)
     {
         f[2] = as<Driver>(self)->distToTarget;
         goto L_126198;
@@ -3225,7 +3255,7 @@ afterDriverUpdatePointInfo:
             const uint64_t v0Value2 = 0x1b0000ull | 0x3fe0ull;
             const uint32_t playerIndex = as<Vehicle>(targetVehicle)->playerIndex;
             const uint32_t a0Value2 = game + static_cast<uint32_t>(v0Value2);
-            const uint32_t sniping = as<Driver>(self)->sniping;
+            sniping = as<Driver>(self)->sniping;
             const uint32_t v1Value = playerIndex << 2;
             const uint32_t a0Value3 = a0Value2 + v1Value;
             const uint32_t playerCruiseGroup = element<&TheGame::playerCruiseGroup>(a0Value3);
@@ -3238,11 +3268,11 @@ afterDriverUpdatePointInfo:
             call.leave(s1, playerCruiseGroup);
         }
     }
-    if (call.reg64(a1) == 0)
+    if (wide(sniping) == 0)
         goto L_1260e4;
     call.leave(v1, as<Driver>(self)->drivingMode);
     call.leave(v0, 5);
-    if (call.reg64(v1) != call.reg64(v0))
+    if (call.reg64(v1) != 5ull)
     {
         as<Driver>(self)->sniping = 0;
         goto L_1260e4;
@@ -3263,13 +3293,13 @@ L_1260e4:
     {
         const uint32_t game2 = sdata->game;
         const uint32_t v0Value3 = game2 + 0x1b0000u;
-        const uint32_t level = fieldAt<&TheGame::level>(v0Value3 + 0x3db0);
+        level = fieldAt<&TheGame::level>(v0Value3 + 0x3db0);
         const uint32_t v0Value4 = static_cast<int64_t>(wide(level)) < 9;
         call.leave(v0, v0Value4);
         call.leave(v1, level);
         call.leave(a0, 8);
     }
-    if (call.reg64(v1) == call.reg64(a0))
+    if (wide(level) == 8ull)
         goto L_126130;
     {
         const bool taken = call.reg64(v0) == 0;
@@ -3283,7 +3313,7 @@ L_1260e4:
     goto L_126160;
 L_126124:
     call.leave(v0, 0x14);
-    if (call.reg64(v1) != call.reg64(v0))
+    if (call.reg64(v1) != 0x14ull)
     {
         call.leave(a0, as<Driver>(self)->currentGroup);
         goto L_126160;
@@ -3295,7 +3325,7 @@ L_126130:
         goto L_126194;
     f[1] = std::bit_cast<uint32_t>(as<Vehicle>(call.reg(a2))->mass);
     call.leave(at, 0x3e800000); // 0.25f
-    f[0] = call.reg(at);
+    f[0] = 0x3e800000u;
     bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
     call.leave(v0, 1);
     if (!bozo::fcond(ctx))
@@ -3310,7 +3340,7 @@ L_126160:
         goto L_126174;
     }
     call.leave(v0, 1);
-    as<Driver>(self)->targetGroupVisible = call.reg(v0);
+    as<Driver>(self)->targetGroupVisible = 1u;
     goto L_126190;
 L_126174:
     {
@@ -3349,7 +3379,7 @@ L_126198:
         goto L_1261f0;
     }
     call.leave(at, 0x40a00000); // 5.0f
-    f[0] = call.reg(at);
+    f[0] = 0x40a00000u;
     f[0] = bozo::fadd(ctx, f[3], f[0]);
     bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[2]));
     call.leave(v0, 1);
@@ -3463,6 +3493,13 @@ TMB_WAITS(0x126008);
 // copied to out (mathfCopyVector). A loop with a checkpoint. s1 this.
 TMB_ROUTINE(0x126d90, "driverGetLookAheadPos__6DriverP8_fvectori", calls, none)
 {
+    uint32_t cloaked;
+    uint32_t group3;
+    uint32_t linkCount;
+    uint32_t s2Value;
+    uint64_t v0Value2;
+    uint32_t v0Value4;
+    uint32_t v0Value7;
     enum
     {
         at = 1, v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8, t1 = 9, t2 = 10, t3 = 11, s0 = 16, s1 = 17,
@@ -3540,7 +3577,7 @@ TMB_ROUTINE(0x126d90, "driverGetLookAheadPos__6DriverP8_fvectori", calls, none)
         call.leave64(s5, a1Value);
         call.leave(s6, group2);
     }
-    if (call.reg64(a2) != call.reg64(t1))
+    if (call.reg64(a2) != 0xffffffffffffffffull)
         goto L_126e04;
     call.leave(a1, 0xffffffffu);
     call.leave(s7, 0xffffffffu);
@@ -3568,31 +3605,31 @@ L_126e18:
         const uint32_t attractGroup3 = attractGroup + a1Value2;
         // type: attractGroup3 AttractGroup
         const uint32_t pathPoint = as<AttractGroup>(attractGroup3)->pathPoint[0];
-        const uint64_t v0Value2 = ~(wide(pathNextGroup));
+        v0Value2 = ~(wide(pathNextGroup));
         call.leave64(v0, v0Value2);
         call.leave(v1, attractGroup3);
         call.leave(a0, attractGroup2);
         call.leave(a1, pathPoint);
         call.leave(s7, pathNextGroup);
     }
-    if (call.reg64(v0) == 0)
+    if (v0Value2 == 0)
         call.leave64(s6, call.reg64(t1));
 L_126e3c:
     // type: s4 AttractPoint
     call.leave(a0, as<Driver>(call.reg(s1))->drivingMode);
     call.leave(v0, 5);
     call.move(t1, a0);
-    if (call.reg64(a0) != call.reg64(v0))
+    if (call.reg64(a0) != 5ull)
         goto L_126e74;
     {
         const uint32_t targetVehicle = as<Driver>(call.reg(s1))->targetVehicle;
-        const uint32_t cloaked = std::bit_cast<int8_t>(as<Vehicle>(targetVehicle)->cloaked);
+        cloaked = std::bit_cast<int8_t>(as<Vehicle>(targetVehicle)->cloaked);
         const uint32_t a2Value = call.reg(t3) << 24;
         call.leave(v0, targetVehicle);
         call.leave(v1, cloaked);
         call.leave(a2, a2Value);
     }
-    if (call.reg64(v1) == 0)
+    if (wide(cloaked) == 0)
         goto L_126e74;
     call.leave(a0, as<Driver>(call.reg(s1))->attractorPoints);
     // type: a0 AttractorPoints
@@ -3624,7 +3661,7 @@ L_126e74:
     }
     {
         const uint32_t links = as<AttractPoint>(call.reg(s4))->links[0];
-        const uint32_t linkCount = as<AttractPoint>(call.reg(s4))->linkCount;
+        linkCount = as<AttractPoint>(call.reg(s4))->linkCount;
         as<DriverDriverGetLookAheadPosFrame>(call.sp())->bestLink = links;
         f[21] = call.read<uint32_t>(0x4f7c68); // 100000000.0f
         const uint32_t linkCount2 = std::bit_cast<uint8_t>(as<AttractPoint>(call.reg(s4))->linkCount);
@@ -3633,7 +3670,7 @@ L_126e74:
         call.leave(a1, linkCount2);
         call.leave(s2, 0);
     }
-    if (static_cast<int64_t>(call.reg64(v0)) <= 0)
+    if (static_cast<int64_t>(wide(linkCount)) <= 0)
         goto L_126f58;
     call.leave(fp, call.reg(s4) + 0x10);
     call.leave(v0, call.reg(s2) << 1);
@@ -3647,7 +3684,7 @@ loop1:
         const uint32_t v1Value = links2 << 5;
         const uint32_t attractPoint2 = attractPoints2 + v1Value;
         // type: attractPoint2 AttractPoint
-        const uint32_t group3 = as<AttractPoint>(attractPoint2)->group;
+        group3 = as<AttractPoint>(attractPoint2)->group;
         call.leave(v0, group3);
         call.leave(v1, v1Value);
         call.leave(a0, attractPoints2);
@@ -3655,7 +3692,7 @@ loop1:
         call.leave(s3, links2);
     }
     {
-        const bool taken = call.reg64(v0) != call.reg64(s7);
+        const bool taken = wide(group3) != call.reg64(s7);
         call.leave(v0, call.reg(a1) << 24);
         if (taken)
             goto L_126f44;
@@ -3669,11 +3706,11 @@ afterMathfDist2Squared:
     // type: s4 AttractPoint
     {
         const uint32_t width = as<AttractPoint>(call.reg(s0))->width;
-        const uint32_t v0Value4 = static_cast<int64_t>(wide(width)) < 2;
+        v0Value4 = static_cast<int64_t>(wide(width)) < 2;
         f[20] = f[0];
         call.leave(v0, v0Value4);
     }
-    if (call.reg64(v0) == 0)
+    if (wide(v0Value4) == 0)
         goto L_126f1c;
     {
         const uint32_t vehicleCs = as<Driver>(call.reg(s1))->vehicleCs;
@@ -3688,7 +3725,7 @@ afterMathfDist2:
     // type: s0 AttractPoint
     // type: s4 AttractPoint
     call.leave(at, 0x3f000000); // 0.5f
-    f[1] = call.reg(at);
+    f[1] = 0x3f000000u;
     f[0] = bozo::fmul(ctx, f[0], f[1]);
     f[0] = bozo::fmul(ctx, f[0], f[0]);
     f[20] = bozo::fadd(ctx, f[20], f[0]);
@@ -3720,15 +3757,15 @@ L_126f44:
     // type: s0 AttractPoint
     // type: s4 AttractPoint
     {
-        const uint32_t s2Value = call.reg(s2) + 0x1;
+        s2Value = call.reg(s2) + 0x1;
         const uint32_t v0Value6 = static_cast<uint32_t>(static_cast<int32_t>(call.reg(v0)) >> 24);
-        const uint32_t v0Value7 = static_cast<int64_t>(wide(s2Value)) < static_cast<int64_t>(wide(v0Value6));
+        v0Value7 = static_cast<int64_t>(wide(s2Value)) < static_cast<int64_t>(wide(v0Value6));
         call.leave(v0, v0Value7);
         call.leave(s2, s2Value);
     }
     {
-        const bool taken = call.reg64(v0) != 0;
-        call.leave(v0, call.reg(s2) << 1);
+        const bool taken = wide(v0Value7) != 0;
+        call.leave(v0, s2Value << 1);
         if (taken)
         {
             if (call.checkpoint(32, kLoop1))
@@ -3786,7 +3823,7 @@ L_126f9c:
         goto L_126fbc;
     call.leave(a1, as<Driver>(call.reg(s1))->goalPoint);
     call.leave(v0, 0xffffffffu);
-    if (call.reg64(a1) != call.reg64(v0))
+    if (call.reg64(a1) != 0xffffffffffffffffull)
     {
         call.leave(v0, fieldAt<&TheGame::attractPoints>(call.reg(t0)));
         goto L_126fd8;
@@ -3801,7 +3838,7 @@ L_126fbc:
         goto L_127004;
     call.leave(a1, as<Driver>(call.reg(s1))->goalPoint);
     call.leave(v0, 0xffffffffu);
-    if (call.reg64(a1) == call.reg64(v0))
+    if (call.reg64(a1) == 0xffffffffffffffffull)
     {
         call.leave(a2, as<Driver>(call.reg(s1))->goalGroup);
         goto L_126ff0;
@@ -3926,6 +3963,7 @@ TMB_RESUMES(0x126d90, 0x126e6cu, 0x126eb8u, 0x126ee4u, 0x126f04u, 0x126f6cu, 0x1
 // s1 this.
 TMB_ROUTINE(0x126500, "driverGetOffsetFromPoint__6Driver", calls, none)
 {
+    uint32_t targetGroupVisible;
     enum
     {
         at = 1, v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, s0 = 16, s1 = 17, s2 = 18, s3 = 19, s4 = 20, s5 = 21,
@@ -3997,7 +4035,7 @@ TMB_ROUTINE(0x126500, "driverGetOffsetFromPoint__6Driver", calls, none)
         const uint32_t currentPoint = as<Driver>(static_cast<uint32_t>(a0Value))->currentPoint;
         const uint32_t attractPoints = fieldAt<&TheGame::attractPoints>(attractorPoints);
         const uint32_t v0Value = currentPoint << 5;
-        const uint32_t targetGroupVisible = as<Driver>(static_cast<uint32_t>(a0Value))->targetGroupVisible;
+        targetGroupVisible = as<Driver>(static_cast<uint32_t>(a0Value))->targetGroupVisible;
         const uint32_t s4Value = attractPoints + v0Value;
         call.leave(v0, v0Value);
         call.leave(v1, targetGroupVisible);
@@ -4007,7 +4045,7 @@ TMB_ROUTINE(0x126500, "driverGetOffsetFromPoint__6Driver", calls, none)
         call.leave(s5, 1);
     }
     // type: s4 AttractPoint
-    if (call.reg64(v1) == 0)
+    if (wide(targetGroupVisible) == 0)
         goto L_1266a0;
     call.leave(v0, as<Driver>(call.reg(s1))->usingLaneOffset);
     call.leave(s3, call.sp() + offsetof(DriverDriverGetOffsetFromPointFrame, sideOffset));
@@ -4134,7 +4172,7 @@ afterMathfAddVector:
 afterMathfManhatDist2D:
     // type: s4 AttractPoint
     call.leave(at, 0x42c80000); // 100.0f
-    f[1] = call.reg(at);
+    f[1] = 0x42c80000u;
     bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
     f[0] = as<DriverDriverGetOffsetFromPointFrame>(call.sp())->sidePointZ;
     if (!bozo::fcond(ctx))
@@ -4336,6 +4374,8 @@ TMB_WAITS(0x126500);
 // (mathfCopyVector). s0 this.
 TMB_ROUTINE(0x128638, "driverCheckDrivingLOS__6Driver", calls, none)
 {
+    uint32_t v0Value;
+    uint64_t v0Value4;
     enum
     {
         at = 1, v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, s0 = 16, s1 = 17, s2 = 18, s3 = 19, s4 = 20, sp = 29,
@@ -4411,16 +4451,16 @@ TMB_ROUTINE(0x128638, "driverCheckDrivingLOS__6Driver", calls, none)
         f[20] = 0;
         const uint32_t losProbeIndex = as<Driver>(static_cast<uint32_t>(a0Value))->losProbeIndex;
         const uint32_t v1Value = losProbeIndex + 0x1;
-        const uint32_t v0Value = static_cast<int64_t>(wide(v1Value)) < 4;
+        v0Value = static_cast<int64_t>(wide(v1Value)) < 4;
         as<Driver>(static_cast<uint32_t>(a0Value))->losProbeIndex = v1Value;
         call.leave(v0, v0Value);
         call.leave(v1, v1Value);
         call.leave64(s0, a0Value);
     }
-    if (call.reg64(v0) != 0)
+    if (wide(v0Value) != 0)
         goto L_1286c4;
     call.leave(v0, 4);
-    if (call.reg64(v1) != call.reg64(v0))
+    if (call.reg64(v1) != 4ull)
     {
         as<Driver>(call.reg(s0))->losProbeIndex = 0;
         goto L_1286c4;
@@ -4460,7 +4500,7 @@ L_1286c4:
 L_1286c8:
     call.leave(v0, 4);
     {
-        const bool taken = call.reg64(v1) != call.reg64(v0);
+        const bool taken = call.reg64(v1) != 4ull;
         call.leave(v0, call.reg(v1) << 2);
         if (taken)
             goto L_12870c;
@@ -4554,7 +4594,7 @@ afterMathfAddVector:
 L_1287b0:
     call.leave(v0, 4);
     call.leave(s2, call.sp() + offsetof(DriverDriverCheckDrivingLOSFrame, probeEndX));
-    if (call.reg64(v1) != call.reg64(v0))
+    if (call.reg64(v1) != 4ull)
         goto L_1287fc;
     f[0] = as<DriverDriverCheckDrivingLOSFrame>(call.sp())->probeOffsetY;
     bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[20]));
@@ -4614,7 +4654,7 @@ afterHdLosTest:
     call.leave(s1, 0 < call.reg64(v0));
     call.leave(v1, as<Driver>(call.reg(s0))->losProbeIndex);
     call.leave(v0, 4);
-    if (call.reg64(v1) != call.reg64(v0))
+    if (call.reg64(v1) != 4ull)
         goto L_128914;
     if (call.reg64(s1) != 0)
     {
@@ -4628,7 +4668,7 @@ afterHdLosTest:
 afterTireIsDrivableSlope:
     call.leave(v1, 1);
     if (call.reg64(v0) != 0)
-        call.leave64(s1, call.reg64(v1));
+        call.leave64(s1, 1ull);
     call.leave(v1, as<Driver>(call.reg(s0))->losBlockedMask);
 L_128880:
     as<Driver>(call.reg(s0))->losProbeResult = call.reg(s1);
@@ -4700,12 +4740,12 @@ L_128914:
     {
         const uint32_t losBlockedMask = as<Driver>(call.reg(s0))->losBlockedMask;
         const uint32_t v0Value3 = static_cast<uint32_t>(static_cast<int32_t>(losBlockedMask) >> (call.reg(v1) & 31));
-        const uint64_t v0Value4 = wide(v0Value3) & 0x1ull;
+        v0Value4 = wide(v0Value3) & 0x1ull;
         call.leave64(v0, v0Value4);
         call.leave(a0, losBlockedMask);
     }
     {
-        const bool taken = call.reg64(v0) == 0;
+        const bool taken = v0Value4 == 0;
         call.leave(v0, 1);
         if (taken)
             goto afterMathfCopyVector2;
@@ -4777,6 +4817,15 @@ TMB_WAITS(0x128638);
 // (hdLosTest) and the slope (tireIsDrivableSlope). Returns the point index (v0). s3 this.
 TMB_ROUTINE(0x127eb8, "driverGetPointInFrontOfVehicle__6DriverP7Vehicle", calls, none)
 {
+    uint32_t a0Value2;
+    uint32_t group2;
+    uint32_t linkCount;
+    uint32_t s4Value;
+    uint64_t v0Value13;
+    uint32_t v0Value16;
+    uint64_t v0Value3;
+    uint64_t v0Value6;
+    uint32_t v0Value9;
     enum
     {
         at = 1, v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8, s0 = 16, s1 = 17, s2 = 18, s3 = 19, s4 = 20,
@@ -4905,7 +4954,7 @@ afterAttractGetClosestPointInGroup:
     // type: s1 AttractPoint
     call.move(s2, v0);
     call.leave(v0, 0xffffffffu);
-    if (call.reg64(s2) == call.reg64(v0))
+    if (call.reg64(s2) == 0xffffffffffffffffull)
     {
         call.leave(a0, as<Driver>(call.reg(s3))->vehicle);
         goto L_127f8c;
@@ -4928,14 +4977,14 @@ afterAttractGetClosestPointInGroup:
         const uint32_t attractGroup2 = attractGroup + group;
         // type: attractGroup2 AttractGroup
         const uint32_t visibleGroup = as<AttractGroup>(attractGroup2)->visibleGroup[0];
-        const uint64_t v0Value3 = wide(visibleGroup) & 0x1ull;
+        v0Value3 = wide(visibleGroup) & 0x1ull;
         call.leave64(v0, v0Value3);
         call.leave(v1, attractGroup2);
         call.leave(a0, group);
         call.leave(a1, attractPoint);
         call.leave(s5, s5Value);
     }
-    if (call.reg64(v0) != 0)
+    if (v0Value3 != 0)
     {
         call.leave(a0, as<Driver>(call.reg(s3))->vehicle);
         goto L_127f8c;
@@ -4963,7 +5012,7 @@ afterMathfSubVector:
         return;
 afterMathfDist2:
     call.leave(at, 0x42c80000); // 100.0f
-    f[1] = call.reg(at);
+    f[1] = 0x42c80000u;
     bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
     call.leave(a0, call.reg(s0) + 0x1e0);
     if (!bozo::fcond(ctx))
@@ -5011,13 +5060,13 @@ loop1:
         // type: attractorPoints6 AttractorPoints
         const uint32_t v0Value4 = call.reg(s6) + call.reg(v0);
         // type: v0Value4 AttractPoint 0x10
-        const uint32_t a0Value2 = call.read<int8_t>(call.reg(s1) + 0x1d);
+        a0Value2 = call.read<int8_t>(call.reg(s1) + 0x1d);
         const uint32_t links = element<&AttractPoint::links>(v0Value4);
         const uint32_t attractPoints3 = fieldAt<&TheGame::attractPoints>(attractorPoints6);
         const uint32_t v0Value5 = links << 5;
         const uint32_t attractPoint2 = attractPoints3 + v0Value5;
         // type: attractPoint2 AttractPoint
-        const uint32_t group2 = as<AttractPoint>(attractPoint2)->group;
+        group2 = as<AttractPoint>(attractPoint2)->group;
         const uint32_t s5Value2 = call.reg(fp) << 2;
         call.leave(v0, v0Value5);
         call.leave(v1, attractPoints3);
@@ -5028,7 +5077,7 @@ loop1:
         call.leave(s2, links);
         call.leave(s5, s5Value2);
     }
-    if (call.reg64(a2) == call.reg64(a0))
+    if (wide(group2) == wide(a0Value2))
         goto L_128084;
     {
         const uint32_t attractorPoints7 = call.reg(t0) + call.reg(s5);
@@ -5038,12 +5087,12 @@ loop1:
         const uint32_t attractGroup4 = attractGroup3 + call.reg(a2);
         // type: attractGroup4 AttractGroup
         const uint32_t visibleGroup2 = as<AttractGroup>(attractGroup4)->visibleGroup[0];
-        const uint64_t v0Value6 = wide(visibleGroup2) & 0x1ull;
+        v0Value6 = wide(visibleGroup2) & 0x1ull;
         call.leave64(v0, v0Value6);
         call.leave(v1, attractGroup4);
     }
     {
-        const bool taken = call.reg64(v0) == 0;
+        const bool taken = v0Value6 == 0;
         call.leave(v0, call.reg(a3) << 24);
         if (taken)
             goto L_128158;
@@ -5107,7 +5156,7 @@ afterHdLosTest:
         return;
 afterMathfManhatDist2D:
     call.leave(at, 0x43480000); // 200.0f
-    f[1] = call.reg(at);
+    f[1] = 0x43480000u;
     bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
     if (!bozo::fcond(ctx))
         goto L_12813c;
@@ -5118,7 +5167,7 @@ afterMathfManhatDist2D:
 afterTireIsDrivableSlope:
     call.leave(v1, 1);
     if (call.reg64(v0) != 0)
-        call.leave64(s0, call.reg64(v1));
+        call.leave64(s0, 1ull);
 L_12813c:
     f[0] = as<DriverDriverGetPointInFrontOfVehicleFrame>(call.sp())->angleOff;
     if (call.reg64(s0) == 0)
@@ -5136,15 +5185,15 @@ L_128150:
     }
 L_128158:
     {
-        const uint32_t s4Value = call.reg(s4) + 0x1;
+        s4Value = call.reg(s4) + 0x1;
         const uint32_t v0Value8 = static_cast<uint32_t>(static_cast<int32_t>(call.reg(v0)) >> 24);
-        const uint32_t v0Value9 = static_cast<int64_t>(wide(s4Value)) < static_cast<int64_t>(wide(v0Value8));
+        v0Value9 = static_cast<int64_t>(wide(s4Value)) < static_cast<int64_t>(wide(v0Value8));
         call.leave(v0, v0Value9);
         call.leave(s4, s4Value);
     }
     {
-        const bool taken = call.reg64(v0) != 0;
-        call.leave(v0, call.reg(s4) << 1);
+        const bool taken = wide(v0Value9) != 0;
+        call.leave(v0, s4Value << 1);
         if (taken)
         {
             if (call.checkpoint(32, kLoop1))
@@ -5166,7 +5215,7 @@ L_12816c:
         const uint32_t attractPoints4 = fieldAt<&TheGame::attractPoints>(attractorPoints8);
         const uint32_t attractPoint3 = attractPoints4 + call.reg(v0);
         // type: attractPoint3 AttractPoint
-        const uint32_t linkCount = as<AttractPoint>(attractPoint3)->linkCount;
+        linkCount = as<AttractPoint>(attractPoint3)->linkCount;
         const uint32_t linkCount2 = std::bit_cast<uint8_t>(as<AttractPoint>(attractPoint3)->linkCount);
         call.leave(v1, attractPoints4);
         call.leave(a0, linkCount);
@@ -5175,7 +5224,7 @@ L_12816c:
         call.leave(s1, attractPoint3);
         call.leave(s4, 0);
     }
-    if (static_cast<int64_t>(call.reg64(a0)) <= 0)
+    if (static_cast<int64_t>(wide(linkCount)) <= 0)
         goto L_128298;
     call.leave(s5, call.reg(fp) << 2);
     call.leave(s6, call.reg(s1) + 0x10);
@@ -5198,7 +5247,7 @@ loop2:
         const uint32_t attractGroup6 = attractGroup5 + group3;
         // type: attractGroup6 AttractGroup
         const uint32_t visibleGroup3 = as<AttractGroup>(attractGroup6)->visibleGroup[0];
-        const uint64_t v0Value13 = wide(visibleGroup3) & 0x1ull;
+        v0Value13 = wide(visibleGroup3) & 0x1ull;
         call.leave64(v0, v0Value13);
         call.leave(v1, group3);
         call.leave(a0, attractGroup6);
@@ -5206,7 +5255,7 @@ loop2:
         call.leave(s2, links2);
     }
     {
-        const bool taken = call.reg64(v0) == 0;
+        const bool taken = v0Value13 == 0;
         call.leave(v0, call.reg(a3) << 24);
         if (taken)
             goto L_128284;
@@ -5293,11 +5342,11 @@ L_128284:
     {
         const uint32_t s4Value2 = call.reg(s4) + 0x1;
         const uint32_t v0Value15 = static_cast<uint32_t>(static_cast<int32_t>(call.reg(v0)) >> 24);
-        const uint32_t v0Value16 = static_cast<int64_t>(wide(s4Value2)) < static_cast<int64_t>(wide(v0Value15));
+        v0Value16 = static_cast<int64_t>(wide(s4Value2)) < static_cast<int64_t>(wide(v0Value15));
         call.leave(v0, v0Value16);
         call.leave(s4, s4Value2);
     }
-    if (call.reg64(v0) != 0)
+    if (wide(v0Value16) != 0)
     {
         call.leave(a2, as<Driver>(call.reg(s3))->attractorPoints);
         // type: a2 AttractorPoints
@@ -5330,6 +5379,8 @@ TMB_WAITS(0x127eb8);
 // 0x4f7c74..0x4f7cc4), sinf / cosf of it, and the results +0x194, +0x198, +0x19c, +0x1a8, +0x290. s0 this.
 TMB_ROUTINE(0x127708, "driverCalcNextPointTurn__6Driver", calls, none)
 {
+    uint64_t a0Value;
+    uint32_t speedCapped;
     enum
     {
         at = 1, v0 = 2, v1 = 3, a0 = 4, s0 = 16, sp = 29, ra = 31
@@ -5354,17 +5405,17 @@ TMB_ROUTINE(0x127708, "driverCalcNextPointTurn__6Driver", calls, none)
     }
     call.open64(0x50, {{s0, 0x10}, {ra, 0x20}});
     {
-        const uint64_t a0Value = call.reg64(a0);
+        a0Value = call.reg64(a0);
         as<DriverDriverCalcNextPointTurnFrame>(call.sp())->savedF22 = f[22];
         as<DriverDriverCalcNextPointTurnFrame>(call.sp())->savedF21 = f[21];
         as<DriverDriverCalcNextPointTurnFrame>(call.sp())->savedF20 = f[20];
-        const uint32_t speedCapped = as<Driver>(static_cast<uint32_t>(a0Value))->speedCapped;
+        speedCapped = as<Driver>(static_cast<uint32_t>(a0Value))->speedCapped;
         call.leave(v0, speedCapped);
         call.leave64(s0, a0Value);
     }
-    if (call.reg64(v0) != 0)
+    if (wide(speedCapped) != 0)
     {
-        call.leave(v0, as<Driver>(call.reg(s0))->vehicleCs);
+        call.leave(v0, as<Driver>(static_cast<uint32_t>(a0Value))->vehicleCs);
         goto L_1277c8;
     }
     call.leave(v1, as<Driver>(call.reg(s0))->cornerBoostHigh);
@@ -5437,13 +5488,13 @@ afterBoundFAngle:
         f[21] = f[1];
     f[0] = call.read<uint32_t>(0x4f7c80); // 1.832596f
     call.leave(at, 0x3f800000); // 1.0f
-    f[1] = call.reg(at);
+    f[1] = 0x3f800000u;
     bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[21]));
     as<Driver>(call.reg(s0))->desiredSpeed = f[1];
     if (!bozo::fcond(ctx))
         goto L_12782c;
     call.leave(at, 0x40400000); // 3.0f
-    f[7] = call.reg(at);
+    f[7] = 0x40400000u;
     goto L_127858;
 L_12782c:
     {
@@ -5728,7 +5779,7 @@ L_127bec:
     f[1] = as<Driver>(call.reg(s0))->desiredSpeed;
     f[0] = bozo::fadd(ctx, f[0], f[2]);
     call.leave(at, 0x40e00000); // 7.0f
-    f[2] = call.reg(at);
+    f[2] = 0x40e00000u;
     f[0] = bozo::fmul(ctx, f[0], f[1]);
     bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[2]));
     as<Driver>(call.reg(s0))->turnStartDist = f[0];

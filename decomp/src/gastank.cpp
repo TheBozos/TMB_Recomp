@@ -267,7 +267,7 @@ TMB_ROUTINE(0x135b88, "InitForReplay__7GasTanki", calls, none)
     }
     call.leave(v0, 0x90);
     call.leave(sp, call.sp() - 0x40);
-    call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(a1), call.reg(v0)));
+    call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(a1), 0x90u));
     {
         const uint64_t v1Value = 0x1a0000ull | 0xabc0ull;
         const uint32_t game = sdata->game;
@@ -333,6 +333,9 @@ TMB_WAITS(0x135b88);
 // f23 -150, f24 0 (f20..f24 saved at sp+0x90..0xb0).
 TMB_ROUTINE(0x135c20, "UpdateGasTank__7GasTank", calls, none)
 {
+    uint32_t dead;
+    uint32_t epNode;
+    uint32_t which;
     enum
     {
         at = 1, v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, s0 = 16, s1 = 17, s2 = 18, s3 = 19, sp = 29, ra = 31
@@ -416,7 +419,7 @@ TMB_ROUTINE(0x135c20, "UpdateGasTank__7GasTank", calls, none)
         const uint64_t gasTankLandingPoints2 = element<&GameConst::gasTankLandingPoints>(0x4e55e0u + 0x18);
         const uint64_t gasTankLandingPoints3 = element<&GameConst::gasTankLandingPoints>(0x4e55e0u + 0x8);
         const uint64_t gasTankLandingPoints4 = element<&GameConst::gasTankLandingPoints>(0x4e55e0u + 0x10);
-        const uint32_t dead = as<GasTank>(static_cast<uint32_t>(a0Value))->dead;
+        dead = as<GasTank>(static_cast<uint32_t>(a0Value))->dead;
         as<GasTankUpdateGasTankFrame>(call.sp())->landing0 = gasTankLandingPoints;
         as<GasTankUpdateGasTankFrame>(call.sp())->landing1 = gasTankLandingPoints3;
         as<GasTankUpdateGasTankFrame>(call.sp())->landing2 = gasTankLandingPoints4;
@@ -429,18 +432,18 @@ TMB_ROUTINE(0x135c20, "UpdateGasTank__7GasTank", calls, none)
         call.leave64(a3, gasTankLandingPoints2);
         call.leave64(s0, a0Value);
     }
-    if (call.reg64(a2) != 0)
+    if (wide(dead) != 0)
         goto done;
     {
         const uint32_t hierCsPool = as<GasTank>(call.reg(s0))->cs;
         // type: hierCsPool HierCsPool
-        const uint32_t epNode = as<HierCsPool>(hierCsPool)->epNode;
+        epNode = as<HierCsPool>(hierCsPool)->epNode;
         const uint64_t savedRa = as<GasTankUpdateGasTankFrame>(call.sp())->savedRa;
         call.leave(v0, hierCsPool);
         call.leave(v1, epNode);
         call.leave64(ra, savedRa);
     }
-    if (call.reg64(v1) == 0)
+    if (wide(epNode) == 0)
         goto restoreS3;
     call.leave(v0, as<GasTank>(call.reg(s0))->falling);
     call.leave64(s3, as<GasTankUpdateGasTankFrame>(call.sp())->savedS3);
@@ -559,7 +562,7 @@ checkLanding:
     if (call.callGuest(8, kMathfManhatDist2D, kAfterMathfManhatDist2D)) return;
 afterMathfManhatDist2D:
     call.leave(at, 0x41a00000); // 20.0f
-    f[1] = call.reg(at);
+    f[1] = 0x41a00000u;
     bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
     call.leave(v0, 1);
     if (!bozo::fcond(ctx))
@@ -573,13 +576,13 @@ afterHierSetSwitch:
         const uint32_t hierCsPool2 = as<GasTank>(call.reg(s0))->cs;
         // type: hierCsPool2 HierCsPool
         as<HierCsPool>(hierCsPool2)->drawMe = 0;
-        const uint32_t which = as<GasTank>(call.reg(s0))->which;
+        which = as<GasTank>(call.reg(s0))->which;
         const uint64_t a0Value6 = call.reg64(sp);
         call.leave(v0, hierCsPool2);
         call.leave(v1, which);
         call.leave64(a0, a0Value6);
     }
-    if (call.reg64(v1) != 0)
+    if (wide(which) != 0)
         goto secondAnimation;
     call.leave(a1, 0x28d6);
     call.leave(a2, 0);
@@ -896,7 +899,7 @@ afterAnimationGetHandle2:
     if (call.callGuest(8, kAnimationGetCurrentPercent, kAfterAnimationGetCurrentPercent)) return;
 afterAnimationGetCurrentPercent:
     call.leave(at, 0x3f400000); // 0.75f
-    f[1] = call.reg(at);
+    f[1] = 0x3f400000u;
     bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
     call.leave(v0, sdata->game);
     if (!bozo::fcond(ctx))
@@ -1004,7 +1007,7 @@ afterMathfRand1:
     f[20] = 0;
     f[13] = call.read<uint32_t>(0x4f7f84); // 6.28f
     call.leave(at, 0x41200000); // 10.0f
-    f[22] = call.reg(at);
+    f[22] = 0x41200000u;
     f[12] = f[20];
     if (call.callGuest(8, kMathfRandf, kAfterMathfRandf5)) return;
 afterMathfRandf5:
@@ -1046,7 +1049,7 @@ afterMulTransVec1:
     if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector1)) return;
 afterMathfAddVector1:
     call.leave(at, 0x43480000); // 200.0f
-    f[13] = call.reg(at);
+    f[13] = 0x43480000u;
     f[12] = f[20];
     if (call.callGuest(8, kMathfRandf, kAfterMathfRandf6)) return;
 afterMathfRandf6:
@@ -1093,7 +1096,7 @@ afterMathfRand2:
     f[20] = 0;
     f[13] = call.read<uint32_t>(0x4f7f88); // 6.28f
     call.leave(at, 0x42480000); // 50.0f
-    f[21] = call.reg(at);
+    f[21] = 0x42480000u;
     f[12] = f[20];
     if (call.callGuest(8, kMathfRandf, kAfterMathfRandf9)) return;
 afterMathfRandf9:
@@ -1130,7 +1133,7 @@ afterMulTransVec2:
     if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector2)) return;
 afterMathfAddVector2:
     call.leave(at, 0xc1200000); // -10.0f
-    f[12] = call.reg(at);
+    f[12] = 0xc1200000u;
     f[13] = f[21];
     if (call.callGuest(8, kMathfRandf, kAfterMathfRandf10)) return;
 afterMathfRandf10:
@@ -1176,6 +1179,7 @@ TMB_WAITS(0x135fd8);
 // sp+0x20/0x28).
 TMB_ROUTINE(0x136378, "TakeHit__7GasTankP8_fvectorii", calls, none)
 {
+    uint32_t hitPoints;
     enum
     {
         at = 1, v0 = 2, a0 = 4, a1 = 5, a2 = 6, s0 = 16, sp = 29, ra = 31
@@ -1204,13 +1208,13 @@ TMB_ROUTINE(0x136378, "TakeHit__7GasTankP8_fvectorii", calls, none)
         const uint64_t a0Value = call.reg64(a0);
         as<GasTankTakeHitFrame>(call.sp())->savedF21 = f[21];
         as<GasTankTakeHitFrame>(call.sp())->savedF20 = f[20];
-        const uint32_t hitPoints = as<GasTank>(static_cast<uint32_t>(a0Value))->hitPoints;
+        hitPoints = as<GasTank>(static_cast<uint32_t>(a0Value))->hitPoints;
         call.leave(v0, hitPoints);
         call.leave64(s0, a0Value);
     }
     {
-        const bool c = static_cast<int64_t>(call.reg64(v0)) <= 0;
-        call.leave(v0, call.reg(v0) - call.reg(a2));
+        const bool c = static_cast<int64_t>(wide(hitPoints)) <= 0;
+        call.leave(v0, hitPoints - call.reg(a2));
         if (c)
             goto done;
     }

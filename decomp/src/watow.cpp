@@ -9,6 +9,7 @@ using tmb::decomp::sdata;
 #include "records/WaterTower.h"
 #include "records/FVector.h"
 #include "bozo/recomp.h"
+using tmb::decomp::wide;
 
 namespace sym = tmb::decomp::symbols;
 using tmb::decomp::Call;
@@ -189,6 +190,7 @@ TMB_WAITS(0x1b08f0);
 // a0 this, a1 leg 0, v1 leg 1.
 TMB_ROUTINE(0x1b0a08, "UpdateWaterTower__10WaterTower", calls, none)
 {
+    uint32_t epNode;
     enum
     {
         v0 = 2, v1 = 3, a0 = 4, a1 = 5, sp = 29, ra = 31
@@ -216,11 +218,11 @@ TMB_ROUTINE(0x1b0a08, "UpdateWaterTower__10WaterTower", calls, none)
     {
         const uint32_t hierCsPool = as<WaterTower>(call.reg(a0))->cs;
         // type: hierCsPool HierCsPool
-        const uint32_t epNode = as<HierCsPool>(hierCsPool)->epNode;
+        epNode = as<HierCsPool>(hierCsPool)->epNode;
         call.leave(v0, hierCsPool);
         call.leave(v1, epNode);
     }
-    if (call.reg64(v1) == 0)
+    if (wide(epNode) == 0)
         goto done;
     call.leave(v0, as<WaterTower>(call.reg(a0))->falling);
     if (call.reg64(v0) != 0)
@@ -342,6 +344,7 @@ TMB_WAITS(0x1b0a08);
 // s0 this, s1 the spin +0x40, f1 the limit.
 TMB_ROUTINE(0x1b0b40, "UpdateFalling__10WaterTower", calls, none)
 {
+    uint32_t tipSide;
     enum
     {
         v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8, s0 = 16, s1 = 17, sp = 29, ra = 31
@@ -464,14 +467,14 @@ afterMathfRotMatrixRPH:
         f[1] = call.read<uint32_t>(0x4fa2e0); // 0.15f
         f[0] = as<HierCsPool>(hierCsPool)->positionZ;
         // type: hierCsPool HierCsPool
-        const uint32_t tipSide = as<WaterTower>(call.reg(s0))->tipSide;
+        tipSide = as<WaterTower>(call.reg(s0))->tipSide;
         f[0] = bozo::fsub(ctx, f[0], f[1]);
         as<HierCsPool>(hierCsPool)->positionZ = f[0];
         call.leave(v0, tipSide);
         call.leave(v1, hierCsPool);
         call.leave(a0, hierCsPool);
     }
-    if (call.reg64(v0) == 0)
+    if (wide(tipSide) == 0)
         goto sideLimit;
     f[1] = call.read<uint32_t>(0x4fa2e4); // 0.959931f
     f[0] = as<HierCsPool>(call.reg(a0))->pitch;

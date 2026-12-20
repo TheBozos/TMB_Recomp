@@ -190,6 +190,7 @@ TMB_WAITS(0x159970);
 // a3 portPartic, a2/t0 the count, f7 t, f20 b, f21 sin(a).
 TMB_ROUTINE(0x159aa0, "prisonShipUpdate__Fv", calls, none)
 {
+    uint32_t v0Value3;
     enum
     {
         at = 1, v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8, sp = 29, ra = 31
@@ -227,12 +228,12 @@ TMB_ROUTINE(0x159aa0, "prisonShipUpdate__Fv", calls, none)
         const uint32_t count_4fb9c8 = sdata->count_4fb9c8;
         const uint64_t v0Value = ~(0 | wide(count_4fb9c8));
         const uint64_t v0Value2 = v0Value & 0x1ffull;
-        const uint32_t v0Value3 = static_cast<uint32_t>(v0Value2) << 2;
+        v0Value3 = static_cast<uint32_t>(v0Value2) << 2;
         call.leave(v0, v0Value3);
         call.leave(a2, count_4fb9c8);
         call.leave(t0, count_4fb9c8);
     }
-    if (static_cast<int64_t>(call.reg64(v0)) < 0)
+    if (static_cast<int64_t>(wide(v0Value3)) < 0)
         goto waveUnsigned;
     f[7] = call.reg(v0);
     f[7] = bozo::ps2f::fromInt(f[7]);
@@ -273,7 +274,7 @@ waves:
         call.leave(a1, 0x250000);
     }
     bozo::fcompare(ctx, bozo::ps2f::lt(f[6], f[4]));
-    call.write<uint32_t>(call.reg(v1) - 0x3260, f[4]);
+    call.write<uint32_t>(0x250000u - 0x3260, f[4]);
     // starbWave_24cda0;
     element<&GameData::starbWave_24cda0>(call.reg(v0) + 0x4) = f[5];
     element<&GameData::portWave_24cd90>(call.reg(a0) + 0x4) = f[5];
@@ -283,7 +284,7 @@ waves:
         goto setSize;
     f[0] = call.read<uint32_t>(0x4f8de0); // 9.76563e-05f
     call.leave(at, 0x3e800000); // 0.25f
-    f[1] = call.reg(at);
+    f[1] = 0x3e800000u;
     f[0] = bozo::fmul(ctx, f[7], f[0]);
     f[0] = bozo::fadd(ctx, f[0], f[1]);
 setSize:

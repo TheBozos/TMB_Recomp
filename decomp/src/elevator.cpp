@@ -104,6 +104,8 @@ TMB_WAITS(0x1292f0);
 // clear. s1 the slot's address, s0 the point; f21/f20 keep the two constants (saved in the frame).
 TMB_ROUTINE(0x1294a0, "ElevatorSuckCar__8Elevatori", calls, none)
 {
+    uint32_t level;
+    uint32_t vehicle;
     enum
     {
         v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, s0 = 16, s1 = 17, ra = 31
@@ -133,7 +135,7 @@ TMB_ROUTINE(0x1294a0, "ElevatorSuckCar__8Elevatori", calls, none)
             const uint32_t v1Value = slot << 2;
             const uint32_t v0Value = call.reg(a3) + 0x40;
             const uint32_t s1Value = v0Value + v1Value;
-            const uint32_t vehicle = element<&Elevator::cars>(s1Value);
+            vehicle = element<&Elevator::cars>(s1Value);
             // type: vehicle Vehicle
             const uint32_t game = sdata->game;
             call.leave(v0, game);
@@ -141,16 +143,16 @@ TMB_ROUTINE(0x1294a0, "ElevatorSuckCar__8Elevatori", calls, none)
             call.leave(a2, vehicle);
             call.leave(s1, s1Value);
         }
-        if (call.reg64(a2) == 0)
+        if (wide(vehicle) == 0)
             return finish();
         {
             const uint32_t v0Value2 = call.reg(v0) + 0x1b0000u;
             // type: v0Value2 TheGame 0x1b0000
-            const uint32_t level = fieldAt<&TheGame::level>(v0Value2 + 0x3db0);
+            level = fieldAt<&TheGame::level>(v0Value2 + 0x3db0);
             call.leave(v1, level);
             call.leave(a0, 5);
         }
-        const uint32_t mode = call.reg(v1);
+        const uint32_t mode = level;
         call.leave(v0, 0x11);
         if (mode != 5)
         {
@@ -207,6 +209,10 @@ TMB_RESUMES(0x1294a0, 0x129524u, 0x129540u);
 // s0 = s2 = slot * 4.
 TMB_ROUTINE(0x1291d8, "ElevatorTriggerHit__8ElevatorP9_tdResultP7Vehicle", calls, none)
 {
+    uint32_t a1Value2;
+    uint32_t states;
+    uint32_t v0Value;
+    uint32_t v1Value;
     enum
     {
         v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, s0 = 16, s1 = 17, s2 = 18, ra = 31
@@ -238,19 +244,19 @@ TMB_ROUTINE(0x1291d8, "ElevatorTriggerHit__8ElevatorP9_tdResultP7Vehicle", calls
         {
             const uint32_t a1Value = id - base;
             const uint32_t s0Value = a1Value << 2;
-            const uint32_t v0Value = elevator + 0x40 + s0Value;
-            const uint32_t v1Value = call.read<uint32_t>(v0Value);
+            v0Value = elevator + 0x40 + s0Value;
+            v1Value = call.read<uint32_t>(v0Value);
             call.leave(v0, v0Value);
             call.leave(v1, v1Value);
             call.leave(a1, a1Value);
             call.leave(s0, s0Value);
             call.leave(s2, s0Value);
         }
-        if (call.reg64(v1) == 0)
-            call.write<uint32_t>(call.reg(v0), call.arg(2));
+        if (wide(v1Value) == 0)
+            call.write<uint32_t>(v0Value, call.arg(2));
         else
         {
-            const bool same = call.reg64(v1) == call.reg64(a2);
+            const bool same = wide(v1Value) == call.reg64(a2);
             call.leave(v0, 0x1b0000);
             if (!same)
             {
@@ -274,18 +280,18 @@ TMB_ROUTINE(0x1291d8, "ElevatorTriggerHit__8ElevatorP9_tdResultP7Vehicle", calls
         // type: self Elevator
         const uint32_t v0Value2 = self + 0x1d0;
         // type: v0Value2 Elevator 0x1d0
-        const uint32_t a1Value2 = v0Value2 + call.reg(s2);
-        const uint32_t states = element<&Elevator::states>(a1Value2);
+        a1Value2 = v0Value2 + call.reg(s2);
+        states = element<&Elevator::states>(a1Value2);
         call.leave(v0, 3);
         call.leave(v1, states);
         call.leave(a1, a1Value2);
     }
-    if (call.reg64(v1) == 0)
+    if (wide(states) == 0)
     {
         {
             const uint32_t v0Value3 = self + call.reg(s0);
             call.write<uint32_t>(v0Value3 + 0x1e0, 15u);
-            element<&Elevator::states>(call.reg(a1)) = 1u;
+            element<&Elevator::states>(a1Value2) = 1u;
             call.leave(v0, v0Value3);
             call.leave(v1, 15);
             call.leave(a0, 1);
@@ -324,6 +330,8 @@ TMB_WAITS(0x1291d8);
 // (+0x1f0). f20..f24 saved at sp+0xb0..sp+0xd0; sp+0 counts down, sp+8/sp+0xc walk +0x1a0/+0x170.
 TMB_ROUTINE(0x128a78, "Init__8Elevator", calls, none)
 {
+    uint32_t level;
+    uint32_t v0Value7;
     enum
     {
         at = 1, v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, s0 = 16, s1 = 17, s2 = 18, s3 = 19, s4 = 20, s5 = 21, s6 = 22, s7 = 23, sp = 29, fp = 30, ra = 31
@@ -419,13 +427,13 @@ nextElevator:
         const uint32_t v0Value4 = game + 0x1b0000u;
         // type: v0Value4 TheGame 0x1b0000
         element<&Elevator::cars>(call.reg(s4)) = 0;
-        const uint32_t level = fieldAt<&TheGame::level>(v0Value4 + 0x3db0);
+        level = fieldAt<&TheGame::level>(v0Value4 + 0x3db0);
         element<&Elevator::states>(call.reg(s6)) = 0;
         call.leave(v0, v0Value4);
         call.leave(v1, level);
         call.leave(a0, 7);
     }
-    if (call.reg64(v1) == call.reg64(a0))
+    if (wide(level) == 7ull)
         goto level7;
     call.leave(v0, static_cast<int64_t>(call.reg64(v1)) < 8);
     {
@@ -442,7 +450,7 @@ nextElevator:
 checkLevel10:
     call.leave(v0, 0xa);
     {
-        const bool c = call.reg64(v1) == call.reg64(v0);
+        const bool c = call.reg64(v1) == 0xaull;
         call.leave(v0, 0x11);
         if (c)
             goto level10;
@@ -581,7 +589,7 @@ next:
         const uint32_t v0Value6 = clearCursor1a0 + 0xc;
         as<ElevatorInitFrame>(call.sp())->clearCursor1a0 = v0Value6;
         const uint32_t elevatorsLeft = as<ElevatorInitFrame>(call.sp())->elevatorsLeft;
-        const uint32_t v0Value7 = elevatorsLeft - 0x1;
+        v0Value7 = elevatorsLeft - 0x1;
         as<ElevatorInitFrame>(call.sp())->elevatorsLeft = v0Value7;
         call.leave(v0, v0Value7);
         call.leave(s0, s0Value2);
@@ -593,7 +601,7 @@ next:
         call.leave(s7, s7Value2);
         call.leave(fp, fpValue2);
     }
-    if (static_cast<int64_t>(call.reg64(v0)) >= 0)
+    if (static_cast<int64_t>(wide(v0Value7)) >= 0)
     {
         if (call.checkpoint(32, kNextElevator)) return;
         goto nextElevator;
@@ -631,6 +639,21 @@ TMB_RESUMES(0x128a78, 0x128b18u, 0x128b88u, 0x128b9cu, 0x128bb0u, 0x128bc4u, 0x1
 // resumed, state 4 with 120, else "ELEVATOR FREE after overload" is printed and the state cleared.
 TMB_ROUTINE(0x128da0, "ElevatorCheck__8Elevator", calls, none)
 {
+    uint32_t cars;
+    uint32_t cars2;
+    uint32_t charInstance;
+    uint32_t charInstance2;
+    uint32_t elevatorCheckJumps;
+    uint32_t level;
+    uint32_t level2;
+    uint32_t level3;
+    uint32_t level4;
+    uint32_t level5;
+    uint32_t v1Value2;
+    uint32_t v1Value3;
+    uint32_t v1Value4;
+    uint32_t v1Value6;
+    uint32_t v1Value7;
     enum
     {
         at = 1, v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, s0 = 16, s1 = 17, s2 = 18, s3 = 19, s4 = 20, s5 = 21, s6 = 22, s7 = 23, sp = 29, fp = 30, ra = 31
@@ -745,24 +768,24 @@ nextElevator:
     {
         const uint32_t v0Value2 = call.reg(s5) + call.reg(s2);
         const uint32_t states = element<&Elevator::states>(v0Value2);
-        const uint32_t v1Value2 = wide(states) < 0x7ull;
+        v1Value2 = wide(states) < 0x7ull;
         const uint64_t s2Value = call.reg64(s2);
         call.leave(v0, states);
         call.leave(v1, v1Value2);
         call.leave64(s0, s2Value);
     }
-    if (call.reg64(v1) == 0)
+    if (wide(v1Value2) == 0)
         goto next;
     {
         const uint32_t v0Value3 = call.reg(v0) << 2;
         const uint32_t v0Value4 = v0Value3 + 0x4e5090u;
-        const uint32_t elevatorCheckJumps = element<&GameConst::elevatorCheckJumps>(v0Value4);
+        elevatorCheckJumps = element<&GameConst::elevatorCheckJumps>(v0Value4);
         call.leave(v0, v0Value4);
         call.leave(v1, 0x4e5090u);
         call.leave(a0, elevatorCheckJumps);
     }
     {
-        const uint32_t target = call.reg(a0);
+        const uint32_t target = elevatorCheckJumps;
         if (call.checkpoint(8, target))
             return;
         if (bozo_jump(rdram, ctx, rt, target))
@@ -774,12 +797,12 @@ nextElevator:
 stateCalled:
     {
         const uint32_t v0Value5 = call.reg(fp) + call.reg(s0);
-        const uint32_t cars = element<&Elevator::cars>(v0Value5);
+        cars = element<&Elevator::cars>(v0Value5);
         call.leave(v0, v0Value5);
         call.leave(v1, cars);
     }
     {
-        const bool c = call.reg64(v1) == 0;
+        const bool c = wide(cars) == 0;
         call.leave(v1, call.reg(s7) + call.reg(s2));
         if (c)
             goto notCalled;
@@ -789,15 +812,15 @@ stateCalled:
 afterTimerGetFieldsLastFrame1:
     {
         const uint32_t timers = element<&Elevator::timers>(call.reg(s1));
-        const uint32_t v1Value3 = timers - call.reg(v0);
+        v1Value3 = timers - call.reg(v0);
         element<&Elevator::timers>(call.reg(s1)) = v1Value3;
         call.leave(v1, v1Value3);
     }
-    if (static_cast<int64_t>(call.reg64(v1)) > 0)
+    if (static_cast<int64_t>(wide(v1Value3)) > 0)
         goto waiting;
     call.leave(s0, 0xc);
     call.leave(a1, 1);
-    call.leave64(s0, bozo::mult(ctx->hi, ctx->lo, call.reg(s4), call.reg(s0)));
+    call.leave64(s0, bozo::mult(ctx->hi, ctx->lo, call.reg(s4), 0xcu));
     {
         const uint32_t a0Value2 = call.reg(s0) + 0x50;
         const uint32_t a0Value3 = self + a0Value2;
@@ -820,7 +843,7 @@ afterAnimationStart2:
         const uint32_t a1Value = call.reg(s5) + call.reg(s2);
         const uint32_t v0Value6 = game + 0x1b0000u;
         // type: v0Value6 TheGame 0x1b0000
-        const uint32_t level = fieldAt<&TheGame::level>(v0Value6 + 0x3db0);
+        level = fieldAt<&TheGame::level>(v0Value6 + 0x3db0);
         element<&Elevator::states>(a1Value) = 2u;
         call.leave(v0, v0Value6);
         call.leave(v1, 5);
@@ -828,11 +851,11 @@ afterAnimationStart2:
         call.leave(a1, a1Value);
         call.leave(a2, level);
     }
-    if (call.reg64(a2) == call.reg64(v1))
+    if (wide(level) == 5ull)
         goto risingSound;
     call.leave(v0, 0x11);
     call.leave(a1, call.reg(s4) << 4);
-    if (call.reg64(a2) == call.reg64(v0))
+    if (call.reg64(a2) == 0x11ull)
         goto risingSound;
     call.move(a0, s6);
     call.leave(a1, self + call.reg(a1));
@@ -854,7 +877,7 @@ notCalled:
     goto clearState;
 stateRising:
     call.leave(a0, 0xc);
-    call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(s4), call.reg(a0)));
+    call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(s4), 0xcu));
     {
         const uint32_t a0Value5 = call.reg(a0) + 0x50;
         const uint32_t a0Value6 = self + a0Value5;
@@ -871,7 +894,7 @@ afterAnimationIsRunning:
         const uint32_t a1Value2 = call.reg(s5) + call.reg(s0);
         const uint32_t v0Value7 = call.reg(a3) + 0x1b0000u;
         // type: v0Value7 TheGame 0x1b0000
-        const uint32_t level2 = fieldAt<&TheGame::level>(v0Value7 + 0x3db0);
+        level2 = fieldAt<&TheGame::level>(v0Value7 + 0x3db0);
         element<&Elevator::states>(a1Value2) = 3u;
         call.leave(v0, v0Value7);
         call.leave(v1, 5);
@@ -879,11 +902,11 @@ afterAnimationIsRunning:
         call.leave(a1, a1Value2);
         call.leave(a2, level2);
     }
-    if (call.reg64(a2) == call.reg64(v1))
+    if (wide(level2) == 5ull)
         goto suck;
     call.leave(v0, 0x11);
     call.move(a0, s6);
-    if (call.reg64(a2) == call.reg64(v0))
+    if (call.reg64(a2) == 0x11ull)
         goto checkSuck;
     {
         const uint32_t a1Value3 = call.reg(s4) << 4;
@@ -897,12 +920,12 @@ checkSuck:
     {
         const uint32_t v0Value8 = call.reg(a3) + 0x1b0000u;
         // type: v0Value8 TheGame 0x1b0000
-        const uint32_t level3 = fieldAt<&TheGame::level>(v0Value8 + 0x3db0);
+        level3 = fieldAt<&TheGame::level>(v0Value8 + 0x3db0);
         call.leave(v0, 0x11);
         call.leave(v1, 5);
         call.leave(a0, level3);
     }
-    if (call.reg64(a0) == call.reg64(v1))
+    if (wide(level3) == 5ull)
         goto suck;
     if (call.reg64(a0) != call.reg64(v0))
     {
@@ -911,7 +934,7 @@ checkSuck:
     }
 suck:
     call.leave(a0, 0xc);
-    call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(s4), call.reg(a0)));
+    call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(s4), 0xcu));
     {
         const uint32_t a0Value8 = call.reg(a0) + 0x50;
         const uint32_t a0Value9 = self + a0Value8;
@@ -956,15 +979,15 @@ stateTop:
 afterTimerGetFieldsLastFrame2:
     {
         const uint32_t timers2 = element<&Elevator::timers>(call.reg(s1));
-        const uint32_t v1Value4 = timers2 - call.reg(v0);
+        v1Value4 = timers2 - call.reg(v0);
         element<&Elevator::timers>(call.reg(s1)) = v1Value4;
         call.leave(v1, v1Value4);
     }
-    if (static_cast<int64_t>(call.reg64(v1)) > 0)
+    if (static_cast<int64_t>(wide(v1Value4)) > 0)
         goto next;
     call.leave(s0, 0xc);
     call.leave(a1, 1);
-    call.leave64(s0, bozo::mult(ctx->hi, ctx->lo, call.reg(s4), call.reg(s0)));
+    call.leave64(s0, bozo::mult(ctx->hi, ctx->lo, call.reg(s4), 0xcu));
     {
         const uint32_t a0Value10 = call.reg(s0) + 0x80;
         const uint32_t a0Value11 = self + a0Value10;
@@ -987,18 +1010,18 @@ afterAnimationStart4:
         const uint32_t v1Value5 = game2 + 0x1b0000u;
         // type: v1Value5 TheGame 0x1b0000
         const uint32_t a0Value13 = call.reg(s5) + call.reg(s2);
-        const uint32_t level4 = fieldAt<&TheGame::level>(v1Value5 + 0x3db0);
+        level4 = fieldAt<&TheGame::level>(v1Value5 + 0x3db0);
         element<&Elevator::states>(a0Value13) = 4u;
         call.leave(v0, 4);
         call.leave(v1, 5);
         call.leave(a0, a0Value13);
         call.leave(a1, level4);
     }
-    if (call.reg64(a1) == call.reg64(v1))
+    if (wide(level4) == 5ull)
         goto fallingSound;
     call.leave(v0, 0x11);
     {
-        const bool c = call.reg64(a1) == call.reg64(v0);
+        const bool c = call.reg64(a1) == 0x11ull;
         call.leave(a1, call.reg(s4) << 4);
         if (c)
             goto fallingSound;
@@ -1023,12 +1046,12 @@ afterTimerGetFieldsLastFrame3:
     {
         const uint32_t a0Value14 = call.reg(s7) + call.reg(s0);
         const uint32_t timers3 = element<&Elevator::timers>(a0Value14);
-        const uint32_t v1Value6 = timers3 - call.reg(v0);
+        v1Value6 = timers3 - call.reg(v0);
         element<&Elevator::timers>(a0Value14) = v1Value6;
         call.leave(v1, v1Value6);
         call.leave(a0, a0Value14);
     }
-    if (static_cast<int64_t>(call.reg64(v1)) > 0)
+    if (static_cast<int64_t>(wide(v1Value6)) > 0)
         goto lowering;
     call.leave(v0, call.reg(s5) + call.reg(s2));
     element<&Elevator::timers>(call.reg(a0)) = 0;
@@ -1038,12 +1061,12 @@ lowering:
         const uint32_t game3 = sdata->game;
         const uint32_t v0Value10 = game3 + 0x1b0000u;
         // type: v0Value10 TheGame 0x1b0000
-        const uint32_t level5 = fieldAt<&TheGame::level>(v0Value10 + 0x3db0);
+        level5 = fieldAt<&TheGame::level>(v0Value10 + 0x3db0);
         call.leave(v0, 0x11);
         call.leave(v1, level5);
         call.leave(a0, 5);
     }
-    if (call.reg64(v1) == call.reg64(a0))
+    if (wide(level5) == 5ull)
         goto loweringSound;
     if (call.reg64(v1) != call.reg64(v0))
     {
@@ -1059,18 +1082,18 @@ afterUpdateElevatorLoweringSound:
 stateOverload:
     {
         const uint32_t v0Value11 = call.reg(fp) + call.reg(s0);
-        const uint32_t cars2 = element<&Elevator::cars>(v0Value11);
+        cars2 = element<&Elevator::cars>(v0Value11);
         call.leave(v0, v0Value11);
         call.leave(v1, cars2);
     }
     {
-        const bool c = call.reg64(v1) == 0;
+        const bool c = wide(cars2) == 0;
         call.leave(v1, call.reg(s7) + call.reg(s2));
         if (c)
             goto overloadTimer;
     }
     call.leave(v0, 0x3c);
-    element<&Elevator::timers>(call.reg(v1)) = call.reg(v0);
+    element<&Elevator::timers>(call.reg(v1)) = 0x3cu;
     goto next;
 overloadTimer:
     call.leave(s1, call.reg(s7) + call.reg(s2));
@@ -1078,24 +1101,24 @@ overloadTimer:
 afterTimerGetFieldsLastFrame4:
     {
         const uint32_t timers4 = element<&Elevator::timers>(call.reg(s1));
-        const uint32_t v1Value7 = timers4 - call.reg(v0);
+        v1Value7 = timers4 - call.reg(v0);
         element<&Elevator::timers>(call.reg(s1)) = v1Value7;
         call.leave(v1, v1Value7);
     }
-    if (static_cast<int64_t>(call.reg64(v1)) > 0)
+    if (static_cast<int64_t>(wide(v1Value7)) > 0)
         goto next;
     call.leave(v0, 0xc);
-    call.leave64(s0, bozo::mult(ctx->hi, ctx->lo, call.reg(s4), call.reg(v0)));
+    call.leave64(s0, bozo::mult(ctx->hi, ctx->lo, call.reg(s4), 0xcu));
     {
         const uint32_t savedLift = as<ElevatorElevatorCheckFrame>(call.sp())->savedLift;
         const uint32_t v1Value8 = savedLift + call.reg(s0);
-        const uint32_t charInstance = as<AnimHandle>(v1Value8)->charInstance;
+        charInstance = as<AnimHandle>(v1Value8)->charInstance;
         const uint32_t a0Value15 = call.reg(s0) + 0xb0;
         call.leave(v0, charInstance);
         call.leave(v1, v1Value8);
         call.leave(a0, a0Value15);
     }
-    if (call.reg64(v0) == 0)
+    if (wide(charInstance) == 0)
         goto checkResume;
     call.leave(a1, 0);
     call.leave(a0, self + call.reg(a0));
@@ -1115,13 +1138,13 @@ checkResume:
     {
         const uint32_t savedDrop = as<ElevatorElevatorCheckFrame>(call.sp())->savedDrop;
         const uint32_t v0Value12 = savedDrop + call.reg(s0);
-        const uint32_t charInstance2 = as<AnimHandle>(v0Value12)->charInstance;
+        charInstance2 = as<AnimHandle>(v0Value12)->charInstance;
         const uint32_t a0Value18 = call.reg(s0) + 0xe0;
         call.leave(v0, v0Value12);
         call.leave(v1, charInstance2);
         call.leave(a0, a0Value18);
     }
-    if (call.reg64(v1) == 0)
+    if (wide(charInstance2) == 0)
         goto free;
     call.leave(a0, self + call.reg(a0));
     if (call.callGuest(8, kAnimationResume, kAfterAnimationResume1)) return;
@@ -1173,6 +1196,7 @@ TMB_WAITS(0x128da0);
 // ldl/ldr/sdl/sdr); else a dropping one (+0x80, +0x140) to +0xe0 / +0x1a0; else the saves are cleared. State 5.
 TMB_ROUTINE(0x129358, "ElevatorOverload__8Elevatori", calls, none)
 {
+    uint32_t states;
     enum
     {
         v0 = 2, v1 = 3, a0 = 4, a1 = 5, s0 = 16, s1 = 17, s2 = 18, s3 = 19, s4 = 20, sp = 29, ra = 31
@@ -1209,7 +1233,7 @@ TMB_ROUTINE(0x129358, "ElevatorOverload__8Elevatori", calls, none)
             const uint32_t s4Value = call.reg(a1) << 2;
             const uint32_t s3Value = static_cast<uint32_t>(a0Value) + 0x1d0;
             const uint32_t v0Value = s3Value + s4Value;
-            const uint32_t states = element<&Elevator::states>(v0Value);
+            states = element<&Elevator::states>(v0Value);
             const uint64_t s1Value = a0Value;
             self = static_cast<uint32_t>(s1Value);
             call.leave(v0, 0xc);
@@ -1220,7 +1244,7 @@ TMB_ROUTINE(0x129358, "ElevatorOverload__8Elevatori", calls, none)
             call.leave(s4, s4Value);
         }
     }
-    if (call.reg64(v1) == call.reg64(a0))
+    if (wide(states) == 5ull)
         goto done;
     call.leave64(s0, bozo::mult(ctx->hi, ctx->lo, call.reg(a1), call.reg(v0)));
     {
@@ -1316,7 +1340,7 @@ noLift:
     }
 overloaded:
     call.leave(v0, 5);
-    call.write<uint32_t>(call.reg(v1), call.reg(v0));
+    call.write<uint32_t>(call.reg(v1), 5u);
 done:
     return finish();
 }

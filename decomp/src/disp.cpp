@@ -524,6 +524,9 @@ TMB_WAITS(0x1c19d8);
 // word +0 << 2 in bits 32 on) | 0x180027c | (videoDec +4 - 1) << 44 | (a3 + 0x32) << 12.
 TMB_ROUTINE(0x1c1770, "setPMODE__F12PMODESetting", leaf, none)
 {
+    uint64_t a1Value;
+    uint64_t a2Value;
+    uint32_t height;
     enum
     {
         v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, yOffset = 7, t0 = 8
@@ -566,14 +569,14 @@ TMB_ROUTINE(0x1c1770, "setPMODE__F12PMODESetting", leaf, none)
     sdata->movieHasPlayed_45 = call.reg(v0);
 checkPlayed:
     {
-        const uint32_t height = as<VideoDec>(sym::videoDec.address)->height;
+        height = as<VideoDec>(sym::videoDec.address)->height;
         call.leave(v0, height);
         call.leave(v1, 0x170);
         call.leave(a2, 0x4c0000);
     }
     {
-        const bool c = call.reg64(v0) != call.reg64(v1);
-        call.leave64(v0, call.reg64(v0) ^ 0x1b0ull);
+        const bool c = wide(height) != 0x170ull;
+        call.leave64(v0, wide(height) ^ 0x1b0ull);
         if (c)
             goto not0x170;
     }
@@ -622,7 +625,7 @@ write:
         tmb::decomp::lifted::st<uint64_t>(call, call.reg(v0), call.reg64(v1)); // GS_PMODE
     call.leave(a1, 0x12000000);
     call.leave(a0, call.reg(yOffset) + 0x32);
-    call.leave64(a1, call.reg64(a1) | 0x70ull);
+    call.leave64(a1, 0x12000000ull | 0x70ull);
     call.leave(v0, 0x1573);
     call.leave(a2, call.reg(a2) << 2);
     if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1c181c))
@@ -634,16 +637,16 @@ write:
         const uint64_t v0Value4 = v0Value3 | 0x183ull;
         const uint64_t v0Value5 = v0Value4 << 16;
         const uint64_t v0Value6 = v0Value5 | 0x227cull;
-        const uint64_t a1Value = 0x1800000ull | 0x27cull;
+        a1Value = 0x1800000ull | 0x27cull;
         const uint32_t t0Value = call.reg(t0) - 0x1;
-        const uint64_t a2Value = call.reg64(a2) << 32;
+        a2Value = call.reg64(a2) << 32;
         call.leave64(v0, v0Value6);
         call.leave64(a1, a1Value);
         call.leave64(a2, a2Value);
         call.leave(t0, t0Value);
     }
     call.leave64(yOffset, call.reg64(yOffset) | 0x80ull);
-    call.leave64(a2, call.reg64(a2) | call.reg64(a1));
+    call.leave64(a2, a2Value | a1Value);
     if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1c1854))
         tmb::decomp::lifted::st<uint64_t>(call, call.reg(yOffset), call.reg64(v0)); // GS_DISPLAY1
     {
@@ -750,7 +753,7 @@ haveTag:
     call.leave(v1, 1);
     // type: s0 VoTag
     as<VoTag>(call.reg(s0))->status = call.reg(v0);
-    sdata->tempflag_61 = call.reg(v1);
+    sdata->tempflag_61 = 1u;
 flush:
     call.leave(a0, 0);
     if (call.callGuest(8, kFlushCache, kFlushed)) return;
@@ -789,6 +792,8 @@ TMB_WAITS(0x1c1a58);
 // Then ei and return 0. s0 the tag, s1 &voBuf then the tag's state, s2 whether an image went out.
 TMB_ROUTINE(0x1c1890, "vblankHandler__Fi", calls, none)
 {
+    uint32_t isCountVblank;
+    uint32_t size;
     enum : uint32_t
     {
         kFieldBit = 13,
@@ -849,12 +854,12 @@ TMB_ROUTINE(0x1c1890, "vblankHandler__Fi", calls, none)
         const uint64_t v1Value3 = v1Value2 << 32;
         const uint64_t v1Value4 = static_cast<uint64_t>(static_cast<int64_t>(v1Value3) >> 32);
         sdata->isUp = static_cast<uint32_t>(v1Value4);
-        const uint32_t isCountVblank = sdata->isCountVblank;
+        isCountVblank = sdata->isCountVblank;
         call.leave(v0, isCountVblank);
         call.leave64(v1, v1Value4);
         call.leave(a0, 1);
     }
-    if (call.reg64(v0) == 0)
+    if (wide(isCountVblank) == 0)
         goto playing;
     call.leave(a1, 0);
     if (call.callGuest(8, kSceGsSyncPath, kPathsChecked)) return;
@@ -881,13 +886,13 @@ gotTag:
 haveTag:
     {
         const uint32_t write = as<VoBuf>(call.reg(s1))->write;
-        const uint32_t size = as<VoBuf>(call.reg(s1))->size;
+        size = as<VoBuf>(call.reg(s1))->size;
         const uint32_t v0Value = write - 0x1;
         const uint32_t v0Value2 = v0Value + size;
         call.leave(v0, v0Value2);
         call.leave(v1, size);
     }
-    if (call.reg64(v1) == 0)
+    if (wide(size) == 0)
     {
         ctx->pc = 0x1c1924;
         bozo_break(call.ram, call.ctx, call.rt, 0x7);
@@ -904,7 +909,7 @@ divide:
     call.leave(v1, as<VoTag>(call.reg(s0))->status);
     call.leave(v0, 2);
     call.leave(a0, 0x10000);
-    if (call.reg64(v1) != call.reg64(v0))
+    if (call.reg64(v1) != 2ull)
         goto oddField;
     {
         const uint64_t a0Value = call.reg64(a0) | 0xab40ull; // kSecondImage
@@ -920,7 +925,7 @@ secondSent:
 secondDone:
     call.leave(v1, 1);
     // type: s0 VoTag
-    as<VoTag>(call.reg(s0))->status = call.reg(v1);
+    as<VoTag>(call.reg(s0))->status = 1u;
     goto playing;
 oddField:
     call.leave(v0, sdata->isUp);

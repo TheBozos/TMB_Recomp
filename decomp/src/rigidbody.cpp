@@ -1760,7 +1760,7 @@ afterMathfNormalize:
     if (call.callGuest(8, kMathfScaleVector, kAfterMathfScaleVector3)) return;
 afterMathfScaleVector3:
     call.leave(at, 0x40d00000); // 6.5f
-    f[0] = call.reg(at);
+    f[0] = 0x40d00000u;
     bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[22]));
     f[13] = f[24];
     if (!bozo::fcond(ctx))

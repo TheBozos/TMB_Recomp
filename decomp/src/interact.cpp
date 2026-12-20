@@ -139,6 +139,18 @@ TMB_WAITS(0x142d88);
 // 8 Destructible::TakeHit, 9 nothing, 10 GasTank (player only), 11 LoopTank (any vehicle), 12 FinalBoss.
 TMB_ROUTINE(0x142d98, "DispatchHit__12InteractivesP8_fvectoriii", calls, none)
 {
+    uint64_t a0Value;
+    uint32_t dispatchHitJumps;
+    uint64_t flags488Byte5;
+    uint32_t state;
+    uint32_t state2;
+    uint32_t state3;
+    uint32_t state4;
+    uint32_t state5;
+    uint32_t v0Value4;
+    uint32_t v0Value5;
+    uint64_t v1Value;
+    uint32_t v1Value6;
     enum
     {
         v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8, s0 = 16, s1 = 17, s2 = 18, s3 = 19, s4 = 20, sp = 29, ra = 31
@@ -211,38 +223,38 @@ afterIsInteractiveAVehicle1:
     }
     call.leave(v1, 0x2d00);
     call.leave(a1, sdata->game);
-    call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(v0), call.reg(v1)));
+    call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(v0), 0x2d00u));
     {
         const uint32_t v0Value = call.reg(a1) + call.reg(v0);
-        const uint64_t flags488Byte5 = static_cast<uint64_t>(static_cast<int8_t>(as<Vehicle>(v0Value)->flags488Byte5));
+        flags488Byte5 = static_cast<uint64_t>(static_cast<int8_t>(as<Vehicle>(v0Value)->flags488Byte5));
         call.leave(v0, 0x150000);
         call.leave64(v1, flags488Byte5);
     }
-    if (call.reg64(v1) == 0)
+    if (flags488Byte5 == 0)
         goto checkIndex;
     {
         const uint64_t v0Value2 = call.reg64(v0) | 0x560ull;
         const uint32_t v0Value3 = call.reg(a1) + static_cast<uint32_t>(v0Value2);
         // type: v0Value3 TheGame 0x150560
         const uint32_t hitInfoByWeapon = fieldAt<&TheGame::hitInfoByWeapon>(v0Value3 + 0x8);
-        const uint64_t v1Value = wide(hitInfoByWeapon) ^ 0x1ull;
+        v1Value = wide(hitInfoByWeapon) ^ 0x1ull;
         call.leave(v0, v0Value3);
         call.leave64(v1, v1Value);
         call.leave(a0, 0x3e8);
     }
-    if (call.reg64(v1) == 0)
-        call.leave64(s2, call.reg64(a0));
+    if (v1Value == 0)
+        call.leave64(s2, 0x3e8ull);
 checkIndex:
     call.leave64(ra, as<InteractivesDispatchHitFrame>(call.sp())->savedRa);
     if (static_cast<int64_t>(call.reg64(s1)) <= 0)
         goto done;
     {
         const uint32_t shellInteractives = element<&GameData::shellInteractives>(call.reg(s4) + 0x4000);
-        const uint32_t v0Value4 = static_cast<int64_t>(call.reg64(s1)) < static_cast<int64_t>(wide(shellInteractives));
+        v0Value4 = static_cast<int64_t>(call.reg64(s1)) < static_cast<int64_t>(wide(shellInteractives));
         call.leave(v0, v0Value4);
     }
     {
-        const bool c = call.reg64(v0) == 0;
+        const bool c = wide(v0Value4) == 0;
         call.leave(v0, call.reg(s1) << 2);
         if (c)
             goto done;
@@ -252,14 +264,14 @@ checkIndex:
         const uint32_t shellInteractives2 = element<&GameData::shellInteractives>(v1Value2 + 0x2000);
         const uint32_t shellInteractives3 = element<&GameData::shellInteractives>(v1Value2);
         const uint32_t v1Value3 = shellInteractives2 - 0x1;
-        const uint32_t v0Value5 = wide(v1Value3) < 0xcull;
+        v0Value5 = wide(v1Value3) < 0xcull;
         call.leave(v0, v0Value5);
         call.leave(v1, v1Value3);
         call.leave(a0, shellInteractives2);
         call.leave(s1, shellInteractives3);
     }
     {
-        const bool c = call.reg64(v0) == 0;
+        const bool c = wide(v0Value5) == 0;
         call.leave(v0, 0x4e0000);
         if (c)
             goto done;
@@ -268,13 +280,13 @@ checkIndex:
         const uint32_t v1Value4 = call.reg(v1) << 2;
         const uint32_t v0Value6 = call.reg(v0) + 0x6f40;
         const uint32_t v1Value5 = v1Value4 + v0Value6;
-        const uint32_t dispatchHitJumps = element<&GameConst::dispatchHitJumps>(v1Value5);
+        dispatchHitJumps = element<&GameConst::dispatchHitJumps>(v1Value5);
         call.leave(v0, v0Value6);
         call.leave(v1, v1Value5);
         call.leave(a0, dispatchHitJumps);
     }
     {
-        const uint32_t target = call.reg(a0);
+        const uint32_t target = dispatchHitJumps;
         switch (target) { case 0x142e64: goto vehicle; case 0x142e80: goto fodder; case 0x142e9c: goto virtualHit; case 0x142ecc: goto helicopter; case 0x142f20: goto envHeli; case 0x142f74: goto junkJet; case 0x142fc8: goto blimp; case 0x14301c: goto destructible; case 0x1430d0: goto afterFinalBossTakeHit; case 0x143038: goto gasTank; case 0x14308c: goto loopTank; case 0x1430bc: goto finalBoss; default: break; }
         call.jumpGuest(target);
         return;
@@ -306,8 +318,8 @@ virtualHit:
         const uint32_t v0Value7 = call.read<uint32_t>(call.reg(t0));
         const uint64_t s2Value = call.reg64(s2);
         const uint64_t s0Value = call.reg64(s0);
-        const uint64_t a0Value = static_cast<uint64_t>(static_cast<int16_t>(call.read<uint16_t>(v0Value7 + 0x10)));
-        const uint32_t v1Value6 = call.read<uint32_t>(v0Value7 + 0x14);
+        a0Value = static_cast<uint64_t>(static_cast<int16_t>(call.read<uint16_t>(v0Value7 + 0x10)));
+        v1Value6 = call.read<uint32_t>(v0Value7 + 0x14);
         call.leave(v0, v0Value7);
         call.leave(v1, v1Value6);
         call.leave64(a0, a0Value);
@@ -315,8 +327,8 @@ virtualHit:
         call.leave64(a3, s0Value);
     }
     {
-        const uint32_t target = call.reg(v1);
-        call.leave(a0, call.reg(t0) + call.reg(a0));
+        const uint32_t target = v1Value6;
+        call.leave(a0, call.reg(t0) + static_cast<uint32_t>(a0Value));
         if (call.callGuest(8, target, kAfterVirtualHit)) return;
     }
 afterVirtualHit:
@@ -334,16 +346,16 @@ afterIsInteractiveAVehicle2:
     call.leave(v1, 0x2d00);
     call.leave(v0, sdata->game);
     call.leave(a1, 1);
-    call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(a0), call.reg(v1)));
+    call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(a0), 0x2d00u));
     {
         const uint32_t v0Value8 = call.reg(v0) + call.reg(a0);
-        const uint32_t state = as<Vehicle>(v0Value8)->state;
+        state = as<Vehicle>(v0Value8)->state;
         const uint64_t savedRa = as<InteractivesDispatchHitFrame>(call.sp())->savedRa;
         call.leave(v0, v0Value8);
         call.leave(v1, state);
         call.leave64(ra, savedRa);
     }
-    if (call.reg64(v1) != call.reg64(a1))
+    if (wide(state) != 1ull)
         goto done;
     call.move(a0, s1);
     call.move(a1, s3);
@@ -365,16 +377,16 @@ afterIsInteractiveAVehicle3:
     call.leave(v1, 0x2d00);
     call.leave(v0, sdata->game);
     call.leave(a1, 1);
-    call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(a0), call.reg(v1)));
+    call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(a0), 0x2d00u));
     {
         const uint32_t v0Value9 = call.reg(v0) + call.reg(a0);
-        const uint32_t state2 = as<Vehicle>(v0Value9)->state;
+        state2 = as<Vehicle>(v0Value9)->state;
         const uint64_t savedRa2 = as<InteractivesDispatchHitFrame>(call.sp())->savedRa;
         call.leave(v0, v0Value9);
         call.leave(v1, state2);
         call.leave64(ra, savedRa2);
     }
-    if (call.reg64(v1) != call.reg64(a1))
+    if (wide(state2) != 1ull)
         goto done;
     call.move(a0, s1);
     call.move(a1, s3);
@@ -396,16 +408,16 @@ afterIsInteractiveAVehicle4:
     call.leave(v1, 0x2d00);
     call.leave(v0, sdata->game);
     call.leave(a1, 1);
-    call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(a0), call.reg(v1)));
+    call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(a0), 0x2d00u));
     {
         const uint32_t v0Value10 = call.reg(v0) + call.reg(a0);
-        const uint32_t state3 = as<Vehicle>(v0Value10)->state;
+        state3 = as<Vehicle>(v0Value10)->state;
         const uint64_t savedRa3 = as<InteractivesDispatchHitFrame>(call.sp())->savedRa;
         call.leave(v0, v0Value10);
         call.leave(v1, state3);
         call.leave64(ra, savedRa3);
     }
-    if (call.reg64(v1) != call.reg64(a1))
+    if (wide(state3) != 1ull)
         goto done;
     call.move(a0, s1);
     call.move(a1, s3);
@@ -427,16 +439,16 @@ afterIsInteractiveAVehicle5:
     call.leave(v1, 0x2d00);
     call.leave(v0, sdata->game);
     call.leave(a1, 1);
-    call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(a0), call.reg(v1)));
+    call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(a0), 0x2d00u));
     {
         const uint32_t v0Value11 = call.reg(v0) + call.reg(a0);
-        const uint32_t state4 = as<Vehicle>(v0Value11)->state;
+        state4 = as<Vehicle>(v0Value11)->state;
         const uint64_t savedRa4 = as<InteractivesDispatchHitFrame>(call.sp())->savedRa;
         call.leave(v0, v0Value11);
         call.leave(v1, state4);
         call.leave64(ra, savedRa4);
     }
-    if (call.reg64(v1) != call.reg64(a1))
+    if (wide(state4) != 1ull)
         goto done;
     call.move(a0, s1);
     call.move(a1, s3);
@@ -467,16 +479,16 @@ afterIsInteractiveAVehicle6:
     call.leave(v1, 0x2d00);
     call.leave(v0, sdata->game);
     call.leave(a1, 1);
-    call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(a0), call.reg(v1)));
+    call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(a0), 0x2d00u));
     {
         const uint32_t v0Value12 = call.reg(v0) + call.reg(a0);
-        const uint32_t state5 = as<Vehicle>(v0Value12)->state;
+        state5 = as<Vehicle>(v0Value12)->state;
         const uint64_t savedRa5 = as<InteractivesDispatchHitFrame>(call.sp())->savedRa;
         call.leave(v0, v0Value12);
         call.leave(v1, state5);
         call.leave64(ra, savedRa5);
     }
-    if (call.reg64(v1) != call.reg64(a1))
+    if (wide(state5) != 1ull)
         goto done;
     call.move(a0, s1);
     call.move(a1, s3);

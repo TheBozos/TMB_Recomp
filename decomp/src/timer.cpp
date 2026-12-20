@@ -128,6 +128,7 @@ TMB_WAITS(0x1f6868);
 // keep the last one's).
 TMB_ROUTINE(0x1f6a68, "timerSetMinUpdateRate__Fi", calls, none)
 {
+    uint32_t v0Value;
     enum
     {
         v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6
@@ -158,11 +159,11 @@ TMB_ROUTINE(0x1f6a68, "timerSetMinUpdateRate__Fi", calls, none)
         return set(a2);
     {
         const uint32_t v1Value = rate + 3;
-        const uint32_t v0Value = static_cast<int64_t>(0xffffffffffffffffull) < static_cast<int64_t>(call.reg64(a1));
+        v0Value = static_cast<int64_t>(0xffffffffffffffffull) < static_cast<int64_t>(call.reg64(a1));
         call.leave(v0, v0Value);
         call.leave(v1, v1Value);
     }
-    if (call.reg64(v0) != 0)
+    if (wide(v0Value) != 0)
         call.move(v1, a1);
     call.leave(v1, static_cast<uint32_t>(static_cast<int32_t>(call.reg(v1)) >> 2));
     const bool belowQuarter = under(v1);
@@ -190,6 +191,7 @@ TMB_RESUMES(0x1f6a68, 0x1f6ab8u);
 // 0.0005) (f12..f15); else it drops straight to t.
 TMB_ROUTINE(0x1f67f0, "timerEndOfRealTimeProcessing__Fv", calls, none)
 {
+    uint32_t v1Value;
     enum
     {
         v0 = 2, v1 = 3, sp = 29, ra = 31
@@ -222,7 +224,7 @@ gotTics:
     {
         const uint32_t begFrameTics = sdata->begFrameTics;
         f[1] = call.read<uint32_t>(0x4fa838); // 9601.92f
-        const uint32_t v1Value = call.reg(v0) - begFrameTics;
+        v1Value = call.reg(v0) - begFrameTics;
         f[12] = sdata->overloadScaleValue;
         f[0] = v1Value;
         f[0] = bozo::ps2f::fromInt(f[0]);
@@ -231,7 +233,7 @@ gotTics:
         call.leave(v1, v1Value);
     }
     bozo::fcompare(ctx, bozo::ps2f::lt(f[12], f[13]));
-    sdata->lastFrameTics = call.reg(v1);
+    sdata->lastFrameTics = v1Value;
     if (!bozo::fcond(ctx))
         goto drop;
     f[14] = call.read<uint32_t>(0x4fa83c); // 0.08f
@@ -327,6 +329,8 @@ TMB_RESUMES(0x1f6788, 0x1f67c8u);
 // divide. Frame 0x30: s0 at +0, s1 +0x10, ra +0x20, saved by hand where the original saves them. s1 = vsyncOdd.
 TMB_ROUTINE(0x1f6918, "timerWaitForMinUpdateRate__FPUi", calls, none)
 {
+    uint32_t v0Value;
+    uint32_t v0Value2;
     enum
     {
         v0 = 2, v1 = 3, a0 = 4, waitsLeft = 16, vsyncOdd = 17, sp = 29, ra = 31
@@ -379,16 +383,16 @@ TMB_ROUTINE(0x1f6918, "timerWaitForMinUpdateRate__FPUi", calls, none)
     if (static_cast<int64_t>(call.reg64(v1)) > 0)
         goto fieldsClamped;
     call.leave(v1, 1);
-    sdata->fieldsLastFrame = call.reg(v1);
+    sdata->fieldsLastFrame = 1u;
 fieldsClamped:
     {
         const uint32_t fieldsLastFrame = sdata->fieldsLastFrame;
-        const uint32_t v0Value = static_cast<int64_t>(wide(fieldsLastFrame)) < 16;
+        v0Value = static_cast<int64_t>(wide(fieldsLastFrame)) < 16;
         call.leave(v0, v0Value);
         call.leave(v1, fieldsLastFrame);
     }
     {
-        const bool c = call.reg64(v0) != 0;
+        const bool c = wide(v0Value) != 0;
         call.leave(v0, sdata->updateRate);
         if (c)
             goto divideRate;
@@ -410,17 +414,17 @@ rateDivide:
     if (static_cast<int64_t>(call.reg64(v0)) > 0)
         goto waitLoop;
     call.leave(v0, 1);
-    sdata->lastFrameHZ = call.reg(v0);
+    sdata->lastFrameHZ = 1u;
 waitLoop:
     {
         const uint32_t lastFrameHZ = sdata->lastFrameHZ;
         const uint32_t minUpdateRate = sdata->minUpdateRate;
-        const uint32_t v0Value2 = static_cast<int64_t>(wide(minUpdateRate)) < static_cast<int64_t>(wide(lastFrameHZ));
+        v0Value2 = static_cast<int64_t>(wide(minUpdateRate)) < static_cast<int64_t>(wide(lastFrameHZ));
         call.leave(v0, v0Value2);
         call.leave(v1, lastFrameHZ);
     }
     {
-        const bool c = call.reg64(v0) == 0;
+        const bool c = wide(v0Value2) == 0;
         call.leave(v0, 0x10000000);
         if (c)
             goto addTics;

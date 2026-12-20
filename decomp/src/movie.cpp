@@ -291,6 +291,7 @@ TMB_WAITS(0x1deda0);
 // decoder drained.
 TMB_ROUTINE(0x1dee30, "updateMpegMovieDecoding__Fb", calls, none)
 {
+    uint32_t gAllowInteruption;
     enum
     {
         v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8, s0 = 16, s1 = 17, s2 = 18, s3 = 19, s4 = 20, sp = 29, ra = 31
@@ -394,7 +395,7 @@ TMB_ROUTINE(0x1dee30, "updateMpegMovieDecoding__Fb", calls, none)
     }
     call.open64(0x70, {{s4, 0x50}, {s2, 0x30}, {s0, 0x10}, {s1, 0x20}});
     {
-        const uint32_t gAllowInteruption = sdata->gAllowInteruption;
+        gAllowInteruption = sdata->gAllowInteruption;
         call.leave(v0, gAllowInteruption);
         call.leave(s0, 1);
         call.leave(s1, sym::videoDec.address);
@@ -402,7 +403,7 @@ TMB_ROUTINE(0x1dee30, "updateMpegMovieDecoding__Fb", calls, none)
         call.leave(s4, 1);
     }
     // videoDec;
-    if (call.reg64(v0) != 0)
+    if (wide(gAllowInteruption) != 0)
         call.leave64(s0, call.reg64(a0));
     as<UpdateMpegMovieDecodingFrame>(call.sp())->savedS3 = call.reg64(s3);
     call.move(a0, s1);
@@ -528,7 +529,7 @@ checkRest:
 afterVideoDecGetState4:
     call.leave(v1, 3);
     call.leave(a0, sdata->readBuf);
-    if (call.reg64(v0) == call.reg64(v1))
+    if (call.reg64(v0) == 3ull)
         goto ended;
     call.move(a1, sp);
     if (call.callGuest(8, kReadBufBeginPut, kAfterReadBufBeginPut)) return;
@@ -639,7 +640,7 @@ afterStartDisplay2:
     if (call.callGuest(8, kAudioDecStart, kAfterAudioDecStart2)) return;
 afterAudioDecStart2:
     call.leave(v0, 1);
-    sdata->isStarted = call.reg(v0);
+    sdata->isStarted = 1u;
     goto afterSwitchThread6;
 ended:
     call.leave(v0, sdata->isStarted);
@@ -661,7 +662,7 @@ afterStartDisplay3:
     if (call.callGuest(8, kAudioDecStart, kAfterAudioDecStart3)) return;
 afterAudioDecStart3:
     call.leave(v0, 1);
-    sdata->isStarted = call.reg(v0);
+    sdata->isStarted = 1u;
     goto drain;
 checkFlushed:
     call.leave(s0, call.reg(s2) + 0x4a30);
@@ -709,7 +710,7 @@ afterVideoDecIsFlushed3:
 afterVideoDecGetState6:
     call.leave(v1, 3);
     call.leave64(ra, as<UpdateMpegMovieDecodingFrame>(call.sp())->savedRa);
-    if (call.reg64(v0) == call.reg64(v1))
+    if (call.reg64(v0) == 3ull)
         goto done;
      if (call.callGuest(8, kSwitchThread, kAfterSwitchThread6)) return;
 afterSwitchThread6:
@@ -735,6 +736,9 @@ TMB_WAITS(0x1dee30);
 // videoDecIsFlushed), ends the display and resets the audio. Returns 1.
 TMB_ROUTINE(0x1df1a0, "readMpeg__FP8VideoDecP7ReadBufP7StrFile", calls, none)
 {
+    uint32_t v0Value5;
+    uint32_t v0Value7;
+    uint64_t v1Value2;
     enum
     {
         v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8, t1 = 9, s0 = 16, s1 = 17, s2 = 18, s3 = 19, s4 = 20, s5 = 21, s6 = 22, s7 = 23, sp = 29, fp = 30, ra = 31
@@ -874,20 +878,20 @@ checkButtons:
         const uint32_t controller_val = sdata->controller_val;
         const uint64_t v1Value = call.reg64(fp) ^ wide(controller_val);
         const uint64_t a0Value2 = v1Value & wide(controller_val);
-        const uint64_t v1Value2 = a0Value2 & 0xe0ull;
+        v1Value2 = a0Value2 & 0xe0ull;
         call.leave(v0, controller_val);
         call.leave64(v1, v1Value2);
         call.leave64(a0, a0Value2);
         call.leave(fp, controller_val);
     }
-    if (call.reg64(v1) == 0)
+    if (v1Value2 == 0)
         goto afterVideoDecAbort;
     {
         const uint32_t frameCount = as<VideoDec>(call.reg(s1))->frameCount;
-        const uint32_t v0Value5 = static_cast<int64_t>(wide(frameCount)) < 11;
+        v0Value5 = static_cast<int64_t>(wide(frameCount)) < 11;
         call.leave(v0, v0Value5);
     }
-    if (call.reg64(v0) != 0)
+    if (wide(v0Value5) != 0)
     {
         call.move(a0, s0);
         goto fill;
@@ -961,12 +965,12 @@ afterReadBufBeginPut:
         goto afterReadBufEndPut;
     {
         const uint64_t v0Value6 = 0 | 0xffffull;
-        const uint32_t v0Value7 = static_cast<int64_t>(v0Value6) < static_cast<int64_t>(call.reg64(v1));
+        v0Value7 = static_cast<int64_t>(v0Value6) < static_cast<int64_t>(call.reg64(v1));
         const uint32_t putPtr2 = as<ReadMpegFrame>(call.sp())->putPtr;
         call.leave(v0, v0Value7);
         call.leave(a1, putPtr2);
     }
-    if (call.reg64(v0) == 0)
+    if (wide(v0Value7) == 0)
         goto afterReadBufEndPut;
     call.move(a0, s5);
     call.leave(a2, 0x10000);
@@ -1047,7 +1051,7 @@ checkLoop:
 afterVideoDecGetState1:
     call.leave(v1, 3);
     {
-        const bool c = call.reg64(v0) != call.reg64(v1);
+        const bool c = call.reg64(v0) != 3ull;
         call.leave(v0, 0x4f0000);
         if (c)
         {
@@ -1231,7 +1235,7 @@ audioDecFreed:
 fileClosed:
     call.leave(v1, 1);
     sdata->movieIsPlaying = 0;
-    sdata->movieIsCompletelyFinished = call.reg(v1);
+    sdata->movieIsCompletelyFinished = 1u;
     sdata->movieRequested = 0;
     return finish();
 }
@@ -1327,11 +1331,11 @@ readBufMade:
 mpegReady:
     call.leave(v0, 0x4c0000);
     call.leave(t0, 0x670000);
-    call.leave(videoDecP, call.reg(v0) + 0x4a30); // videoDec
+    call.leave(videoDecP, 0x4c0000u + 0x4a30); // videoDec
     {
         const uint32_t mpegWork = sdata->mpegWork;
         const uint32_t viBufData = sdata->viBufData;
-        const uint32_t t0Value = call.reg(t0) + 0x5a40; // viBufTag
+        const uint32_t t0Value = 0x670000u + 0x5a40; // viBufTag
         call.leave(a1, mpegWork);
         call.leave(a2, 0x130000);
         call.leave(a3, viBufData);
@@ -1341,7 +1345,7 @@ mpegReady:
         call.leave(t3, 0x200);
     }
     call.move(a0, videoDecP);
-    call.leave64(a2, call.reg64(a2) | 0xb800ull);
+    call.leave64(a2, 0x130000ull | 0xb800ull);
     if (call.callGuest(8, kVideoDecCreate, kVideoDecMade)) return;
 videoDecMade:
     {
@@ -1397,7 +1401,7 @@ voBufMade:
     call.leave(gpValue, 0x500000);
     call.leave(gpValue, call.reg(gpValue) - 0x1190); // o_gp
     {
-        element<&GameData::th_param01>(call.reg(v0) + 0x4) = call.reg(v1);
+        element<&GameData::th_param01>(call.reg(v0) + 0x4) = 0x1df7e8u;
         const uint64_t v0Value2 = call.reg64(v0);
         element<&GameData::th_param01>(call.reg(v0) + 0x8) = call.reg(a1);
         element<&GameData::th_param01>(call.reg(v0) + 0xc) = 0x800u;
@@ -1435,7 +1439,7 @@ decoderThreadMade:
 decoderThreadStarted:
     call.leave(a0, 0x4c0000);
     call.move(a1, file);
-    call.leave(a0, call.reg(a0) + 0x4b20);
+    call.leave(a0, 0x4c0000u + 0x4b20);
     if (call.callGuest(8, kStrFileOpen, kOpened)) return;
 opened:
     call.leave(a1, 0x1c0000);

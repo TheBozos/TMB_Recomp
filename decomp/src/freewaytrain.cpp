@@ -448,6 +448,7 @@ TMB_WAITS(0x12e280);
 // s0 this, s1 n.
 TMB_ROUTINE(0x12e8b0, "blowUpCar__15FreewayTrainCarP9_hierheadfP8_fvectori", calls, none)
 {
+    uint32_t state;
     enum
     {
         at = 1, v0 = 2, v1 = 3, a0 = 4, a1 = 5, a3 = 7, s0 = 16, s1 = 17, sp = 29, ra = 31
@@ -472,14 +473,14 @@ TMB_ROUTINE(0x12e8b0, "blowUpCar__15FreewayTrainCarP9_hierheadfP8_fvectori", cal
     call.open64(0x30, {{s1, 0x10}, {s0, 0}, {ra, 0x20}});
     {
         const uint64_t a0Value = call.reg64(a0);
-        const uint32_t state = as<FreewayTrainCar>(static_cast<uint32_t>(a0Value))->state;
+        state = as<FreewayTrainCar>(static_cast<uint32_t>(a0Value))->state;
         const uint64_t a3Value = call.reg64(a3);
         call.leave(v0, 2);
         call.leave(v1, state);
         call.leave64(s0, a0Value);
         call.leave64(s1, a3Value);
     }
-    if (call.reg64(v1) != call.reg64(v0))
+    if (wide(state) != 2ull)
         goto checkIdle;
     as<FreewayTrainCar>(call.reg(s0))->state = 0;
     call.leave(v1, 0);
@@ -535,6 +536,7 @@ TMB_RESUMES(0x12e8b0, 0x12e918u, 0x12e92cu);
 // s0 this.
 TMB_ROUTINE(0x12e968, "initAfter__15FreewayTrainCar", calls, none)
 {
+    uint32_t hier;
     enum
     {
         v0 = 2, v1 = 3, a0 = 4, a1 = 5, s0 = 16, sp = 29, ra = 31
@@ -563,12 +565,12 @@ TMB_ROUTINE(0x12e968, "initAfter__15FreewayTrainCar", calls, none)
     call.open64(0x20, {{s0, 0}, {ra, 0x10}});
     {
         const uint64_t a0Value = call.reg64(a0);
-        const uint32_t hier = as<FreewayTrainCar>(static_cast<uint32_t>(a0Value))->hier;
+        hier = as<FreewayTrainCar>(static_cast<uint32_t>(a0Value))->hier;
         call.leave(a1, hier);
         call.leave64(s0, a0Value);
         self = call.reg(s0);
     }
-    if (call.reg64(a1) != 0)
+    if (wide(hier) != 0)
     {
         call.leave(v1, as<FreewayTrainCar>(self)->node);
         goto haveHier;
@@ -775,6 +777,11 @@ TMB_WAITS(0x12e788);
 // s2 this, s0 a vector, s1 +0x10, s3 +0x20, f20-f22 constants.
 TMB_ROUTINE(0x12e408, "update__15FreewayTrainCar", calls, none)
 {
+    uint32_t a0Value8;
+    uint32_t frames;
+    uint32_t g_explodeWait2;
+    uint32_t state;
+    uint32_t v1Value3;
     enum
     {
         at = 1, v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8, t1 = 9, s0 = 16, s1 = 17, s2 = 18, s3 = 19, sp = 29, ra = 31
@@ -844,12 +851,12 @@ TMB_ROUTINE(0x12e408, "update__15FreewayTrainCar", calls, none)
         as<FreewayTrainCarUpdateFrame>(call.sp())->savedF22 = f[22];
         as<FreewayTrainCarUpdateFrame>(call.sp())->savedF21 = f[21];
         as<FreewayTrainCarUpdateFrame>(call.sp())->savedF20 = f[20];
-        const uint32_t state = as<FreewayTrainCar>(static_cast<uint32_t>(a0Value))->state;
+        state = as<FreewayTrainCar>(static_cast<uint32_t>(a0Value))->state;
         call.leave(v0, 1);
         call.leave(v1, state);
         call.leave64(s2, a0Value);
     }
-    if (call.reg64(v1) != 0)
+    if (wide(state) != 0)
         goto checkBlown;
     {
         const uint32_t node = as<FreewayTrainCar>(call.reg(s2))->node;
@@ -989,10 +996,10 @@ afterMathfRandf1:
         const uint32_t carIndex2 = as<FreewayTrainCar>(call.reg(s2))->carIndex;
         // g_explodeWait;
         f[1] = bozo::fadd(ctx, f[1], f[0]);
-        const uint32_t frames = as<FreewayTrainCar>(call.reg(s2))->frames;
+        frames = as<FreewayTrainCar>(call.reg(s2))->frames;
         const uint32_t v1Value = carIndex2 << 2;
         const uint32_t v0Value3 = v1Value + sym::g_explodeWait.address;
-        const uint32_t g_explodeWait2 = element<&GameData::g_explodeWait>(v0Value3);
+        g_explodeWait2 = element<&GameData::g_explodeWait>(v0Value3);
         as<FreewayTrainCarUpdateFrame>(call.sp())->explodePosY = f[1];
         call.leave(v0, v0Value3);
         call.leave(v1, v1Value);
@@ -1000,7 +1007,7 @@ afterMathfRandf1:
         call.leave(a1, frames);
         call.leave(a2, g_explodeWait2);
     }
-    if (call.reg64(a2) != call.reg64(a1))
+    if (wide(g_explodeWait2) != wide(frames))
         goto notExplodeFrame;
     {
         f[0] = as<FreewayTrainCar>(call.reg(s2))->velocityZ;
@@ -1087,13 +1094,13 @@ notExplodeFrame:
         const uint32_t v0Value5 = call.reg(v1) + sym::g_endWait.address;
         const uint32_t g_endWait2 = element<&GameData::g_endWait>(v0Value5);
         const uint32_t v1Value2 = g_endWait2 - 0x14;
-        const uint32_t v1Value3 = static_cast<int64_t>(wide(v1Value2)) < static_cast<int64_t>(call.reg64(a2));
+        v1Value3 = static_cast<int64_t>(wide(v1Value2)) < static_cast<int64_t>(call.reg64(a2));
         call.leave(v0, v0Value5);
         call.leave(v1, v1Value3);
         call.leave(s1, 0x230000);
     }
     {
-        const bool c = call.reg64(v1) == 0;
+        const bool c = wide(v1Value3) == 0;
         call.leave(v1, call.reg(a0) << 2);
         if (c)
             goto checkEnd;
@@ -1103,7 +1110,7 @@ notExplodeFrame:
     if (call.callGuest(8, kMathfRand, kAfterMathfRand2)) return;
 afterMathfRand2:
     call.leave(v1, 0x14);
-    if (call.reg64(v0) != call.reg64(v1))
+    if (call.reg64(v0) != 0x14ull)
     {
         call.leave(a0, as<FreewayTrainCar>(call.reg(s2))->carIndex);
         goto readCounter;
@@ -1143,13 +1150,13 @@ checkEnd:
         const uint32_t v0Value6 = call.reg(s1) + 0x5398;
         const uint32_t v1Value4 = call.reg(v1) + v0Value6;
         const uint32_t g_endWait3 = element<&GameData::g_endWait>(v1Value4);
-        const uint32_t a0Value8 = static_cast<int64_t>(wide(g_endWait3)) < static_cast<int64_t>(call.reg64(a1));
+        a0Value8 = static_cast<int64_t>(wide(g_endWait3)) < static_cast<int64_t>(call.reg64(a1));
         call.leave(v0, v0Value6);
         call.leave(v1, v1Value4);
         call.leave(a0, a0Value8);
     }
     {
-        const bool c = call.reg64(a0) == 0;
+        const bool c = wide(a0Value8) == 0;
         call.move(a0, s2);
         if (c)
             goto countFrame;

@@ -75,6 +75,9 @@ TMB_ROUTINE(0x1d6a38, "ieGsInitAA__24IncognitoEntertainmentGSb", leaf, v0)
 // zero), b (t1) = 2 * a, c (t2) = 0. 16-bit stores, c first.
 TMB_ROUTINE(0x1d61a8, "calcFrameBufferPositions__24IncognitoEntertainmentGSPQ224IncognitoEntertainmentGS11ieGsDBuffDcsssRsT5T5", leaf, none)
 {
+    uint32_t a1Value2;
+    uint32_t a2Value2;
+    uint32_t v1Value;
     const uint32_t incognitoEntertainmentGs = call.arg(1);
     // type: incognitoEntertainmentGs IncognitoEntertainmentGs
     enum
@@ -88,20 +91,20 @@ TMB_ROUTINE(0x1d61a8, "calcFrameBufferPositions__24IncognitoEntertainmentGSPQ224
     {
         const uint32_t a1Value = incognitoEntertainmentGs << 16;
         const uint32_t a2Value = call.reg(a2) << 16;
-        const uint32_t a1Value2 = static_cast<uint32_t>(static_cast<int32_t>(a1Value) >> 16);
-        const uint32_t a2Value2 = static_cast<uint32_t>(static_cast<int32_t>(a2Value) >> 16);
+        a1Value2 = static_cast<uint32_t>(static_cast<int32_t>(a1Value) >> 16);
+        a2Value2 = static_cast<uint32_t>(static_cast<int32_t>(a2Value) >> 16);
         call.leave(a1, a1Value2);
         call.leave(a2, a2Value2);
     }
-    call.leave64(a1, bozo::mult(ctx->hi, ctx->lo, call.reg(a1), call.reg(a2)));
+    call.leave64(a1, bozo::mult(ctx->hi, ctx->lo, a1Value2, a2Value2));
     {
         as<ShortCell>(call.reg(t2))->value = std::bit_cast<int16_t>(static_cast<uint16_t>(0));
-        const uint32_t v1Value = static_cast<int64_t>(0xffffffffffffffffull) < static_cast<int64_t>(call.reg64(a1));
+        v1Value = static_cast<int64_t>(0xffffffffffffffffull) < static_cast<int64_t>(call.reg64(a1));
         const uint32_t v0Value = call.reg(a1) + 0x7ff;
         call.leave(v0, v0Value);
         call.leave(v1, v1Value);
     }
-    if (call.reg64(v1) != 0)
+    if (wide(v1Value) != 0)
         call.leave64(v0, call.reg64(a1));
     {
         const uint32_t v0Value2 = static_cast<uint32_t>(static_cast<int32_t>(call.reg(v0)) >> 11);
@@ -121,6 +124,7 @@ TMB_ROUTINE(0x1d61a8, "calcFrameBufferPositions__24IncognitoEntertainmentGSPQ224
 // por/sq, then its two halves), the TEST/ZBUF bits by ztest, sceGsSetDefClear.
 TMB_ROUTINE(0x1d61e8, "ieGsSetDefDBuffDc__24IncognitoEntertainmentGSPQ224IncognitoEntertainmentGS11ieGsDBuffDcsP8_viewdefsss", calls, none)
 {
+    uint32_t v0Value;
     enum
     {
         v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8, t1 = 9, t2 = 10, t3 = 11, s0 = 16, s1 = 17, s2 = 18, s3 = 19, s4 = 20, s5 = 21, s6 = 22, s7 = 23, sp = 29, fp = 30, ra = 31
@@ -178,7 +182,7 @@ TMB_ROUTINE(0x1d61e8, "ieGsSetDefDBuffDc__24IncognitoEntertainmentGSPQ224Incogni
         const uint64_t a2Value = call.reg64(a2);
         const uint32_t s4Value = static_cast<uint32_t>(static_cast<int32_t>(t0Value) >> 16);
         const uint32_t highHalf = as<ViewDefRec>(static_cast<uint32_t>(a2Value) + 0x8)->highHalf;
-        const uint32_t v0Value = wide(highHalf) < 0x105ull;
+        v0Value = wide(highHalf) < 0x105ull;
         const uint64_t a0Value = call.reg64(a0);
         call.leave(v0, v0Value);
         call.leave(a1, a1Value);
@@ -191,12 +195,12 @@ TMB_ROUTINE(0x1d61e8, "ieGsSetDefDBuffDc__24IncognitoEntertainmentGSPQ224Incogni
         call.leave(s3, s3Value);
         call.leave(s4, s4Value);
     }
-    if (call.reg64(v0) != 0)
+    if (wide(v0Value) != 0)
         goto sized;
     call.leave(v0, 0x173);
     as<IncognitoEntertainmentGSIeGsSetDefDBuffDcFrame>(call.sp())->zbufPage = 0;
-    as<IncognitoEntertainmentGSIeGsSetDefDBuffDcFrame>(call.sp())->framePage1 = call.reg(v0);
-    as<IncognitoEntertainmentGSIeGsSetDefDBuffDcFrame>(call.sp())->framePage0 = call.reg(v0);
+    as<IncognitoEntertainmentGSIeGsSetDefDBuffDcFrame>(call.sp())->framePage1 = 0x173u;
+    as<IncognitoEntertainmentGSIeGsSetDefDBuffDcFrame>(call.sp())->framePage0 = 0x173u;
     goto firstBuffer;
 sized:
     {
@@ -656,14 +660,19 @@ TMB_RESUMES(0x1d6708, 0x1d679cu);
 // ? db + 0x1f0 : db + 0x80).
 TMB_ROUTINE(0x1d67a8, "ieGsPutDrawEnv__24IncognitoEntertainmentGSPQ224IncognitoEntertainmentGS11ieGsDBuffDcii", calls, none)
 {
+    uint64_t giftag0Lo;
+    uint64_t giftag1Lo;
+    uint64_t incognitoEntertainmentGS;
+    uint64_t t0Value2;
+    uint32_t v0Value;
     enum
     {
         v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8, t1 = 9
     };
     {
-        const uint64_t incognitoEntertainmentGS = call.reg64(a0);
-        const uint64_t giftag1Lo = as<IncognitoEntertainmentGs>(static_cast<uint32_t>(incognitoEntertainmentGS))->giftag1Lo;
-        const uint64_t giftag0Lo = as<IncognitoEntertainmentGs>(static_cast<uint32_t>(incognitoEntertainmentGS))->giftag0Lo;
+        incognitoEntertainmentGS = call.reg64(a0);
+        giftag1Lo = as<IncognitoEntertainmentGs>(static_cast<uint32_t>(incognitoEntertainmentGS))->giftag1Lo;
+        giftag0Lo = as<IncognitoEntertainmentGs>(static_cast<uint32_t>(incognitoEntertainmentGS))->giftag0Lo;
         call.leave(v0, 0x16);
         call.leave(v1, 0x10);
         call.leave(a0, 0xffff8000u);
@@ -672,23 +681,23 @@ TMB_ROUTINE(0x1d67a8, "ieGsPutDrawEnv__24IncognitoEntertainmentGSPQ224IncognitoE
         call.leave64(t1, incognitoEntertainmentGS);
     }
     if (call.reg64(a2) != 0)
-        call.leave64(v1, call.reg64(v0));
+        call.leave64(v1, 0x16ull);
     {
-        const uint64_t a3Value = call.reg64(a3) & call.reg64(a0);
-        const uint64_t t0Value = call.reg64(t0) & call.reg64(a0);
-        const uint32_t v0Value = call.reg(t1) + 0x80;
-        const uint64_t t0Value2 = t0Value | call.reg64(v1);
+        const uint64_t a3Value = giftag1Lo & 0xffffffffffff8000ull;
+        const uint64_t t0Value = giftag0Lo & 0xffffffffffff8000ull;
+        v0Value = static_cast<uint32_t>(incognitoEntertainmentGS) + 0x80;
+        t0Value2 = t0Value | call.reg64(v1);
         const uint64_t a3Value2 = a3Value | call.reg64(v1);
-        const uint32_t a0Value2 = call.reg(t1) + 0x1f0;
-        as<IncognitoEntertainmentGs>(call.reg(t1))->giftag1Lo = a3Value2;
+        const uint32_t a0Value2 = static_cast<uint32_t>(incognitoEntertainmentGS) + 0x1f0;
+        as<IncognitoEntertainmentGs>(static_cast<uint32_t>(incognitoEntertainmentGS))->giftag1Lo = a3Value2;
         call.leave(v0, v0Value);
         call.leave(a0, a0Value2);
         call.leave64(a3, a3Value2);
         call.leave64(t0, t0Value2);
     }
     if (call.reg64(a1) == 0)
-        call.leave64(a0, call.reg64(v0));
-    as<IncognitoEntertainmentGs>(call.reg(t1))->giftag0Lo = call.reg64(t0);
+        call.leave64(a0, wide(v0Value));
+    as<IncognitoEntertainmentGs>(static_cast<uint32_t>(incognitoEntertainmentGS))->giftag0Lo = t0Value2;
     call.tailGuest(0x203a98);
     return;
 }
@@ -746,6 +755,9 @@ TMB_WAITS(0x1d67f0);
 // (timerGetUpdateRate() == 60) both y offsets + 8 (half a line).
 TMB_ROUTINE(0x1d6848, "ieGsSetHalfOffsetDc__24IncognitoEntertainmentGSiPQ224IncognitoEntertainmentGS11ieGsDBuffDcUiii", calls, none)
 {
+    uint64_t s1Value;
+    uint32_t v0Value14;
+    uint32_t v1Value11;
     enum
     {
         v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8, s0 = 16, s1 = 17, s2 = 18, s3 = 19, s4 = 20, s5 = 21, s6 = 22, sp = 29, ra = 31
@@ -804,9 +816,9 @@ afterViewGetDef:
     {
         const uint64_t v0Value13 = call.reg64(v0);
         viewportDef = static_cast<uint32_t>(v0Value13);
-        const uint32_t v1Value11 = call.reg(s0) + 0x110;
-        const uint32_t v0Value14 = call.reg(s0) + 0x90;
-        const uint64_t s1Value = call.reg64(s1) & 0x1ull;
+        v1Value11 = call.reg(s0) + 0x110;
+        v0Value14 = call.reg(s0) + 0x90;
+        s1Value = call.reg64(s1) & 0x1ull;
         const uint32_t s0Value = call.reg(s0) + 0x280;
         call.leave(v0, v0Value14);
         call.leave(v1, v1Value11);
@@ -814,11 +826,11 @@ afterViewGetDef:
         call.leave64(s1, s1Value);
         call.leave64(s3, v0Value13);
     }
-    if (call.reg64(s1) != 0)
-        call.leave64(s4, call.reg64(v0));
+    if (s1Value != 0)
+        call.leave64(s4, wide(v0Value14));
     call.leave(s2, static_cast<int64_t>(call.reg64(s2)) < 3);
-    if (call.reg64(s1) != 0)
-        call.leave64(s0, call.reg64(v1));
+    if (s1Value != 0)
+        call.leave64(s0, wide(v1Value11));
     if (call.reg64(s2) != 0)
         goto manyViews;
     call.leave(v0, 1);
@@ -953,7 +965,7 @@ halfLine:
 afterTimerGetUpdateRate:
     call.leave(v1, 0x3c);
     call.leave64(ra, as<IncognitoEntertainmentGSIeGsSetHalfOffsetDcFrame>(call.sp())->savedRa);
-    if (call.reg64(v0) != call.reg64(v1))
+    if (call.reg64(v0) != 0x3cull)
         goto finish;
     {
         const uint32_t half4 = as<ViewDb>(call.reg(s4) + 0x20)->half4;

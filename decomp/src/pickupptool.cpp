@@ -15,6 +15,7 @@ using tmb::decomp::sdata;
 
 #include <cstddef>
 #include <cstdint>
+using tmb::decomp::wide;
 
 namespace sym = tmb::decomp::symbols;
 using tmb::decomp::Call;
@@ -28,6 +29,9 @@ using namespace tmb::decomp::frames;
 // ldl/ldr/sdl/sdr and lwl/lwr/swl/swr) becomes a pickup (createPickup(pickups, type, point)).
 TMB_ROUTINE(0x1565d8, "readPointsFromDisk__11PickupPToolP7Pickups", calls, none)
 {
+    uint32_t count;
+    uint64_t v0Value2;
+    uint32_t version;
     enum
     {
         v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, s0 = 16, s1 = 17, s2 = 18, s3 = 19, s4 = 20, sp = 29, ra = 31
@@ -80,13 +84,13 @@ afterName:
     if (call.callGuest(8, kReadFile1c21d0, kAfterRead)) return;
 afterRead:
     {
-        const uint32_t version = as<PickupPointFile>(0x900000u)->version;
-        const uint64_t v0Value2 = 0x8150000ull | 0x2000ull;
+        version = as<PickupPointFile>(0x900000u)->version;
+        v0Value2 = 0x8150000ull | 0x2000ull;
         call.leave64(v0, v0Value2);
         call.leave(a0, 0x4e0000);
         call.leave(a1, version);
     }
-    if (call.reg64(a1) == call.reg64(v0))
+    if (wide(version) == v0Value2)
         goto readPoints;
     {
         const uint32_t a0Value2 = call.reg(a0) + 0x76e8;
@@ -100,13 +104,13 @@ afterReport:
     goto badVersion;
 readPoints:
     {
-        const uint32_t count = as<PickupPointFile>(0x900000u)->count;
+        count = as<PickupPointFile>(0x900000u)->count;
         const uint64_t s0Value = 0x900000ull | 0x8ull;
         call.leave64(s0, s0Value);
         call.leave(s1, 0);
         call.leave(s3, count);
     }
-    if (static_cast<int64_t>(call.reg64(s3)) <= 0)
+    if (static_cast<int64_t>(wide(count)) <= 0)
         goto done;
     call.leave(s2, call.sp() + offsetof(PickupPToolReadPointsFromDiskFrame, point));
 nextPoint:

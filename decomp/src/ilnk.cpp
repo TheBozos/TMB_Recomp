@@ -211,7 +211,7 @@ nextNode:
     }
 setHead:
     call.leave(v0, 0xffffffff);
-    as<IntCell>(call.reg(a2))->value = call.reg(v0);
+    as<IntCell>(call.reg(a2))->value = 0xffffffffu;
     return;
 }
 TMB_RESUMES(0x1d6a78, 0x1d6a80u, 0x1d6a9cu);
@@ -221,6 +221,7 @@ TMB_RESUMES(0x1d6a78, 0x1d6a80u, 0x1d6a9cu);
 // count <= 1, only node 0 is written, as the head ({inUse, -1, -1}), and *head = 0.
 TMB_ROUTINE(0x1d6aa8, "ilnkListFill__FP9_ilnklistiPib", calls, none)
 {
+    uint32_t v1Value2;
     enum
     {
         v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8
@@ -250,7 +251,7 @@ nextNode:
         const uint32_t v0Value = call.reg(t0) + 1;
         as<IlnkList>(call.reg(a0))->next = v1Value;
         as<IlnkList>(call.reg(a0))->inUse = call.reg(a3);
-        const uint32_t v1Value2 = static_cast<int64_t>(wide(v0Value)) < static_cast<int64_t>(call.reg64(a1));
+        v1Value2 = static_cast<int64_t>(wide(v0Value)) < static_cast<int64_t>(call.reg64(a1));
         as<IlnkList>(call.reg(a0))->prev = v0Value;
         const uint32_t a0Value = call.reg(a0) + 0xc;
         call.leave(v0, v0Value);
@@ -258,7 +259,7 @@ nextNode:
         call.leave(a0, a0Value);
         call.leave(t0, v0Value);
     }
-    if (call.reg64(v1) != 0)
+    if (wide(v1Value2) != 0)
     {
         if (call.checkpoint(32, kNextNode)) return;
         goto nextNode;

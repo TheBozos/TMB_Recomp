@@ -115,6 +115,8 @@ TMB_RESUMES(0x1fee98, 0x1feeacu);
 // 0x85740) cleared. Returns 1.
 TMB_ROUTINE(0x1fed98, "voBufCreate__FP5VoBufP6VoDataP5VoTagi", calls, none)
 {
+    uint64_t v0Value;
+    uint32_t v1Value;
     enum
     {
         v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7
@@ -145,20 +147,20 @@ TMB_ROUTINE(0x1fed98, "voBufCreate__FP5VoBufP6VoDataP5VoTagi", calls, none)
         goto done;
 clearTag:
     {
-        const uint64_t v0Value = 0x80000ull | 0x5740ull;
+        v0Value = 0x80000ull | 0x5740ull;
         call.leave64(v0, v0Value);
     }
-    call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(a1), call.reg(v0)));
+    call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(a1), static_cast<uint32_t>(v0Value)));
     {
         const uint32_t a1Value = call.reg(a1) + 1;
         const uint32_t v0Value2 = call.reg(v1) + call.reg(a2);
-        const uint32_t v1Value = static_cast<int64_t>(wide(a1Value)) < static_cast<int64_t>(call.reg64(a3));
+        v1Value = static_cast<int64_t>(wide(a1Value)) < static_cast<int64_t>(call.reg64(a3));
         as<VoTag>(v0Value2)->status = 0;
         call.leave(v0, v0Value2);
         call.leave(v1, v1Value);
         call.leave(a1, a1Value);
     }
-    if (call.reg64(v1) != 0)
+    if (wide(v1Value) != 0)
     {
         if (call.checkpoint(32, kClearTag)) return;
         goto clearTag;
@@ -174,6 +176,10 @@ TMB_RESUMES(0x1fed98, 0x1fedb8u, 0x1fedd8u);
 // (+0xc) + 1; write index = (write index + 1) % size (+0x10; a zero size traps: break 7); `ei`.
 TMB_ROUTINE(0x1fee18, "voBufIncCount__FP5VoBuf", calls, none)
 {
+    uint64_t v0Value;
+    uint32_t v0Value3;
+    uint32_t voBuf2;
+    uint32_t voBuf4;
     enum
     {
         v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7
@@ -215,25 +221,25 @@ disableInterrupts:
         goto disableInterrupts;
     }
     {
-        const uint32_t voBuf2 = element<&GameData::voBuf>(call.reg(a1) + 0x8);
-        const uint64_t v0Value = 0x80000ull | 0x5740ull;
+        voBuf2 = element<&GameData::voBuf>(call.reg(a1) + 0x8);
+        v0Value = 0x80000ull | 0x5740ull;
         call.leave64(v0, v0Value);
         call.leave(v1, voBuf2);
         call.leave(a0, 2);
     }
-    call.leave64(a3, bozo::mult(ctx->hi, ctx->lo, call.reg(v1), call.reg(v0)));
+    call.leave64(a3, bozo::mult(ctx->hi, ctx->lo, voBuf2, static_cast<uint32_t>(v0Value)));
     {
         const uint32_t v1Value = call.reg(a3) + call.reg(a2);
-        as<VoTag>(v1Value)->status = call.reg(a0);
+        as<VoTag>(v1Value)->status = 2u;
         const uint32_t voBuf3 = element<&GameData::voBuf>(call.reg(a1) + 0xc);
-        const uint32_t voBuf4 = element<&GameData::voBuf>(call.reg(a1) + 0x10);
+        voBuf4 = element<&GameData::voBuf>(call.reg(a1) + 0x10);
         const uint32_t v0Value2 = voBuf3 + 1;
         element<&GameData::voBuf>(call.reg(a1) + 0xc) = v0Value2;
         call.leave(v0, v0Value2);
         call.leave(v1, v1Value);
         call.leave(a0, voBuf4);
     }
-    if (call.reg64(a0) == 0)
+    if (wide(voBuf4) == 0)
     {
         ctx->pc = 0x1fee74;
         bozo_break(call.ram, call.ctx, call.rt, 0x7);
@@ -242,10 +248,10 @@ disableInterrupts:
 advance:
     {
         const uint32_t voBuf5 = element<&GameData::voBuf>(call.reg(a1) + 0x8);
-        const uint32_t v0Value3 = voBuf5 + 1;
+        v0Value3 = voBuf5 + 1;
         call.leave(v0, v0Value3);
     }
-    bozo::div(ctx->hi, ctx->lo, call.reg(v0), call.reg(a0));
+    bozo::div(ctx->hi, ctx->lo, v0Value3, call.reg(a0));
     call.leave64(v1, ctx->hi);
     element<&GameData::voBuf>(call.reg(a1) + 0x8) = call.reg(v1);
     ctx->pc = 0x1fee8c;
@@ -258,6 +264,7 @@ TMB_RESUMES(0x1fee18, 0x1fee28u, 0x1fee78u);
 // (+8) - count (+0xc) + size (+0x10)) % size) * 0x85740 (a zero size traps: break 7).
 TMB_ROUTINE(0x1feef0, "voBufGetTag__FP5VoBuf", calls, none)
 {
+    uint32_t size;
     enum
     {
         v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, s0 = 16, sp = 29, ra = 31
@@ -298,7 +305,7 @@ afterVoBufIsEmpty:
         const uint32_t write = as<VoBuf>(voBuf)->write;
         const uint32_t count = as<VoBuf>(voBuf)->count;
         const uint64_t a2Value = 0x80000ull | 0x5740ull;
-        const uint32_t size = as<VoBuf>(voBuf)->size;
+        size = as<VoBuf>(voBuf)->size;
         const uint32_t a0Value = write - count;
         const uint32_t a0Value2 = a0Value + size;
         call.leave(v0, count);
@@ -306,7 +313,7 @@ afterVoBufIsEmpty:
         call.leave(a0, a0Value2);
         call.leave64(a2, a2Value);
     }
-    if (call.reg64(v1) == 0)
+    if (wide(size) == 0)
     {
         ctx->pc = 0x1fef2c;
         bozo_break(call.ram, call.ctx, call.rt, 0x7);

@@ -67,6 +67,10 @@ namespace sym = tmb::decomp::symbols;
 // sceCdStStart(fp.lsn (+4), mode {0, 0, 0} at sp + 0x240); returns 1.
 TMB_ROUTINE(0x1ee8d8, "strFileOpen__FP7StrFilePc", calls, none)
 {
+    uint32_t a1Value2;
+    uint32_t t2Value;
+    uint64_t v0Value;
+    uint32_t v0Value2;
     enum
     {
         v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8, t1 = 9, t2 = 10, t3 = 11, t4 = 12, s0 = 16, s1 = 17, s2 = 18, s3 = 19, sp = 29, ra = 31
@@ -155,7 +159,7 @@ nextChar:
     call.leave(v1, 0x2f);
     call.leave64(t1, static_cast<uint64_t>(static_cast<int8_t>(call.read<uint8_t>(call.reg(v0)))));
     {
-        const bool c = call.reg64(t1) != call.reg64(v1);
+        const bool c = call.reg64(t1) != 0x2full;
         call.leave(v1, 0x4f0000);
         if (c)
             goto notSlash;
@@ -173,30 +177,30 @@ notSlash:
     {
         const uint32_t a0Value2 = call.reg(t1) - 0x20;
         const uint32_t v1Value3 = call.reg(v1) + 0x6211;
-        const uint32_t a1Value2 = call.reg(a3) + call.reg(s0);
+        a1Value2 = call.reg(a3) + call.reg(s0);
         const uint32_t v1Value4 = call.reg(t1) + v1Value3;
         const uint32_t s0Value2 = call.reg(s0) + 1;
         const uint32_t ctype = element<&GameConst::ctype>(v1Value4);
-        const uint64_t v0Value = wide(ctype) & 0x2ull;
+        v0Value = wide(ctype) & 0x2ull;
         call.leave64(v0, v0Value);
         call.leave(v1, v1Value4);
         call.leave(a0, a0Value2);
         call.leave(a1, a1Value2);
         call.leave(s0, s0Value2);
     }
-    if (call.reg64(v0) == 0)
+    if (v0Value == 0)
         call.leave64(a0, call.reg64(t1));
-    call.write<uint8_t>(call.reg(a1), call.reg(a0));
+    call.write<uint8_t>(a1Value2, call.reg(a0));
 charDone:
     {
-        const uint32_t t2Value = call.reg(t2) + 1;
-        const uint32_t v0Value2 = static_cast<int64_t>(wide(t2Value)) < static_cast<int64_t>(call.reg64(t3));
+        t2Value = call.reg(t2) + 1;
+        v0Value2 = static_cast<int64_t>(wide(t2Value)) < static_cast<int64_t>(call.reg64(t3));
         call.leave(v0, v0Value2);
         call.leave(t2, t2Value);
     }
     {
-        const bool c = call.reg64(v0) != 0;
-        call.leave(v0, call.reg(s2) + call.reg(t2));
+        const bool c = wide(v0Value2) != 0;
+        call.leave(v0, call.reg(s2) + t2Value);
         if (c)
         {
             if (call.checkpoint(32, kNextChar)) return;

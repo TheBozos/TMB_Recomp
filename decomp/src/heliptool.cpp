@@ -35,6 +35,10 @@ using namespace tmb::decomp::frames;
 // route (+5) and is regenerated (regen).
 TMB_ROUTINE(0x139580, "loadPoints__9HeliPTool", calls, none)
 {
+    uint64_t a0Value2;
+    uint64_t s0Value2;
+    uint64_t v0Value3;
+    uint32_t version;
     enum
     {
         v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, s0 = 16, s1 = 17, s2 = 18, s3 = 19, s4 = 20, s5 = 21, sp = 29, ra = 31
@@ -98,7 +102,7 @@ afterFormatFilename:
 afterRead:
     call.leave(v1, 0xfffffffe);
     {
-        const bool c = call.reg64(v0) != call.reg64(v1);
+        const bool c = call.reg64(v0) != 0xfffffffffffffffeull;
         call.leave(v0, sdata->game);
         if (c)
             goto checkVersion;
@@ -113,15 +117,15 @@ afterReportMissing:
 checkVersion:
     {
         const uint64_t v1Value = 0x1a0000ull | 0x9c20ull;
-        const uint32_t version = as<HeliPointFile>(0x900000u)->version;
-        const uint64_t a0Value2 = 0x1020000ull | 0x2001ull;
+        version = as<HeliPointFile>(0x900000u)->version;
+        a0Value2 = 0x1020000ull | 0x2001ull;
         const uint32_t s4Value = call.reg(v0) + static_cast<uint32_t>(v1Value);
         call.leave64(v1, v1Value);
         call.leave64(a0, a0Value2);
         call.leave(a1, version);
         call.leave(s4, s4Value);
     }
-    if (call.reg64(a1) == call.reg64(a0))
+    if (wide(version) == a0Value2)
         goto readPoints;
     {
         const uint64_t a2Value = 0x1020000ull | 0x2001ull;
@@ -138,10 +142,10 @@ readPoints:
         // type: v0Value2 HeliPointFile
         const uint32_t pointCount = as<HeliPointFile>(v0Value2)->pointCount;
         fieldAt<&Helicopters::pointCount>(call.reg(s4) + 0x13) = pointCount;
-        const uint64_t s0Value2 = 0x900000ull | 0x5ull;
+        s0Value2 = 0x900000ull | 0x5ull;
         const uint32_t a0Value3 = call.reg(s4) + 0x20;
         const uint64_t a1Value = 0x900000ull | 0x5ull;
-        const uint64_t v0Value3 = wide(pointCount) & 0xffull;
+        v0Value3 = wide(pointCount) & 0xffull;
         const uint32_t s5Value = call.reg(s4) + 4;
         call.leave64(v0, v0Value3);
         call.leave(v1, 0x30);
@@ -150,9 +154,9 @@ readPoints:
         call.leave64(s0, s0Value2);
         call.leave(s5, s5Value);
     }
-    call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(v0), call.reg(v1)));
+    call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, static_cast<uint32_t>(v0Value3), 0x30u));
     call.leave(s3, call.reg(s4) + 0x630);
-    call.leave(s0, call.reg(v0) + call.reg(s0));
+    call.leave(s0, call.reg(v0) + static_cast<uint32_t>(s0Value2));
     call.move(a2, v0);
     if (call.callGuest(8, kMemcpy21d008, kAfterCopyPoints)) return;
 afterCopyPoints:

@@ -159,6 +159,9 @@ TMB_RESUMES(0x2080c0, 0x2080dcu, 0x2080ecu, 0x2080f8u, 0x208104u, 0x208110u);
 // v1 the entry, t1 its index, t2 found, a3 the mask.
 TMB_ROUTINE(0x207968, "_id2type", calls, none)
 {
+    uint64_t t0Value;
+    uint64_t v0Value3;
+    uint64_t v0Value5;
     enum
     {
         v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8, t1 = 9, t2 = 10, t3 = 11, t4 = 12, t5 = 13, t6 = 14, t7 = 15, s0 = 16, s1 = 17, s2 = 18, s3 = 19, s4 = 20, s5 = 21, s6 = 22, s7 = 23, t8 = 24, t9 = 25, sp = 29
@@ -266,15 +269,15 @@ checkAllMask:
 checkMasked:
     // type: v1 StrmapEntry
     {
-        const uint64_t t0Value = call.read<uint64_t>(call.reg(v1));
+        t0Value = call.read<uint64_t>(call.reg(v1));
         const uint64_t v0Value2 = 0 | 0xbd88ull;
-        const uint64_t v0Value3 = v0Value2 << 24;
+        v0Value3 = v0Value2 << 24;
         call.leave64(v0, v0Value3);
         call.leave64(t0, t0Value);
     }
     {
-        const bool c = call.reg64(t0) == call.reg64(v0);
-        call.leave(v0, call.reg64(v0) < call.reg64(t0));
+        const bool c = t0Value == v0Value3;
+        call.leave(v0, v0Value3 < t0Value);
         if (c)
             goto mpegStream;
     }
@@ -315,10 +318,10 @@ compareMasked:
 checkVideo:
     {
         const uint64_t v0Value4 = 0 | 0xe000ull;
-        const uint64_t v0Value5 = v0Value4 << 24;
+        v0Value5 = v0Value4 << 24;
         call.leave64(v0, v0Value5);
     }
-    if (call.reg64(t0) != call.reg64(v0))
+    if (call.reg64(t0) != v0Value5)
         goto checkAudio;
     call.leave64(a3, call.reg64(a2) & call.reg64(t8));
     call.leave(v0, 0xf);
@@ -374,6 +377,8 @@ TMB_RESUMES(0x207968, 0x207a18u);
 // +0xc = 0. Returns 1.
 TMB_ROUTINE(0x207f70, "_pack_header", calls, none)
 {
+    uint64_t v0Value;
+    uint32_t v0Value5;
     enum
     {
         v0 = 2, v1 = 3, a0 = 4, a1 = 5, s0 = 16, s1 = 17, s2 = 18, s3 = 19, s4 = 20, s5 = 21, s6 = 22, sp = 29, ra = 31
@@ -465,7 +470,7 @@ afterSysbitGet6:
     if (call.callGuest(8, kSysbitGet, kAfterSysbitGet7)) return;
 afterSysbitGet7:
     {
-        const uint64_t v0Value = call.reg64(v0);
+        v0Value = call.reg64(v0);
         const uint32_t s1Value = call.reg(s1) << 15;
         const uint32_t v0Value2 = call.reg(s0) << 30;
         const uint32_t s0Value = call.reg(s0) >> 2;
@@ -480,7 +485,7 @@ afterSysbitGet7:
         call.leave(s1, s1Value);
         call.leave64(s4, v0Value);
     }
-    if (call.reg64(s4) == 0)
+    if (v0Value == 0)
         goto checkSystemHeader;
     call.move(a0, s3);
 skipStuffing:
@@ -489,13 +494,13 @@ skipStuffing:
 afterSysbitGet8:
     {
         const uint32_t s5Value = call.reg(s5) + 1;
-        const uint32_t v0Value5 = wide(s5Value) < call.reg64(s4);
+        v0Value5 = wide(s5Value) < call.reg64(s4);
         const uint64_t s3Value = call.reg64(s3);
         call.leave(v0, v0Value5);
         call.leave64(a0, s3Value);
         call.leave(s5, s5Value);
     }
-    if (call.reg64(v0) != 0)
+    if (wide(v0Value5) != 0)
     {
         if (call.checkpoint(32, kSkipStuffing)) return;
         goto skipStuffing;
@@ -506,7 +511,7 @@ checkSystemHeader:
     if (call.callGuest(8, kSysbitNext, kAfterSysbitNext)) return;
 afterSysbitNext:
     call.leave(v1, 0x1bb);
-    if (call.reg64(v0) != call.reg64(v1))
+    if (call.reg64(v0) != 0x1bbull)
     {
         // type: s6 MpegPack
         as<MpegPack>(mpegPack)->hasSystemHeader = 0;
@@ -553,6 +558,28 @@ TMB_RESUMES(0x207f70, 0x207fa8u, 0x207fb4u, 0x207fc0u, 0x207fccu, 0x207fd8u, 0x2
 // ored into +0 and 4 more bytes off), +0x20 = the payload's bit position. Returns 1.
 TMB_ROUTINE(0x208130, "_PES_packet", calls, none)
 {
+    uint64_t a0Value3;
+    uint32_t a1Value2;
+    uint64_t streamId;
+    uint64_t streamId2;
+    uint64_t v0Value11;
+    uint64_t v0Value13;
+    uint64_t v0Value15;
+    uint64_t v0Value17;
+    uint64_t v0Value3;
+    uint32_t v0Value30;
+    uint64_t v0Value37;
+    uint64_t v0Value39;
+    uint64_t v0Value41;
+    uint64_t v0Value43;
+    uint64_t v0Value45;
+    uint64_t v0Value47;
+    uint64_t v0Value49;
+    uint64_t v0Value5;
+    uint64_t v0Value55;
+    uint64_t v0Value7;
+    uint64_t v0Value9;
+    uint64_t v1Value;
     enum
     {
         v0 = 2, v1 = 3, a0 = 4, a1 = 5, s0 = 16, s1 = 17, s2 = 18, s3 = 19, s4 = 20, s5 = 21, s6 = 22, s7 = 23, sp = 29, fp = 30, ra = 31
@@ -702,10 +729,10 @@ afterSysbitGet2:
 afterSysbitGet3:
     // type: s4 MpegPes
     {
-        const uint64_t streamId = as<MpegPes>(mpegPes)->streamId;
+        streamId = as<MpegPes>(mpegPes)->streamId;
         as<MpegPes>(mpegPes)->length = call.reg(v0);
         const uint64_t v0Value2 = 0 | 0xbc00ull;
-        const uint64_t v0Value3 = v0Value2 << 24;
+        v0Value3 = v0Value2 << 24;
         as<MpegPes>(mpegPes)->pts = 0xffffffffffffffffull;
         as<MpegPes>(mpegPes)->dts = 0xffffffffffffffffull;
         call.leave64(v0, v0Value3);
@@ -713,56 +740,56 @@ afterSysbitGet3:
         call.leave64(a0, streamId);
         call.leave64(a1, streamId);
     }
-    if (call.reg64(a0) == call.reg64(v0))
+    if (streamId == v0Value3)
         goto skipLength;
     {
         const uint64_t v0Value4 = 0 | 0xbe00ull;
-        const uint64_t v0Value5 = v0Value4 << 24;
+        v0Value5 = v0Value4 << 24;
         call.leave64(v0, v0Value5);
     }
-    if (call.reg64(a0) == call.reg64(v0))
+    if (call.reg64(a0) == v0Value5)
         goto noHeader;
     {
         const uint64_t v0Value6 = 0 | 0xbf00ull;
-        const uint64_t v0Value7 = v0Value6 << 24;
+        v0Value7 = v0Value6 << 24;
         call.leave64(v0, v0Value7);
     }
-    if (call.reg64(a0) == call.reg64(v0))
+    if (call.reg64(a0) == v0Value7)
         goto noHeader;
     {
         const uint64_t v0Value8 = 0 | 0xf000ull;
-        const uint64_t v0Value9 = v0Value8 << 24;
+        v0Value9 = v0Value8 << 24;
         call.leave64(v0, v0Value9);
     }
-    if (call.reg64(a0) == call.reg64(v0))
+    if (call.reg64(a0) == v0Value9)
         goto noHeader;
     {
         const uint64_t v0Value10 = 0 | 0xf100ull;
-        const uint64_t v0Value11 = v0Value10 << 24;
+        v0Value11 = v0Value10 << 24;
         call.leave64(v0, v0Value11);
     }
-    if (call.reg64(a0) == call.reg64(v0))
+    if (call.reg64(a0) == v0Value11)
         goto noHeader;
     {
         const uint64_t v0Value12 = 0 | 0xff00ull;
-        const uint64_t v0Value13 = v0Value12 << 24;
+        v0Value13 = v0Value12 << 24;
         call.leave64(v0, v0Value13);
     }
-    if (call.reg64(a0) == call.reg64(v0))
+    if (call.reg64(a0) == v0Value13)
         goto noHeader;
     {
         const uint64_t v0Value14 = 0 | 0xf200ull;
-        const uint64_t v0Value15 = v0Value14 << 24;
+        v0Value15 = v0Value14 << 24;
         call.leave64(v0, v0Value15);
     }
-    if (call.reg64(a0) == call.reg64(v0))
+    if (call.reg64(a0) == v0Value15)
         goto noHeader;
     {
         const uint64_t v0Value16 = 0 | 0xf800ull;
-        const uint64_t v0Value17 = v0Value16 << 24;
+        v0Value17 = v0Value16 << 24;
         call.leave64(v0, v0Value17);
     }
-    if (call.reg64(a0) == call.reg64(v0))
+    if (call.reg64(a0) == v0Value17)
         goto noHeader;
     call.move(a0, s3);
     call.leave(a1, 2);
@@ -804,7 +831,7 @@ afterSysbitGet10:
 afterSysbitGet11:
     {
         as<_PES_packetFrame>(call.sp())->headerDataLength = call.reg(v0);
-        const uint64_t v1Value = call.reg64(s7) & 0x2ull;
+        v1Value = call.reg64(s7) & 0x2ull;
         // type: s3 Sysbit
         const uint64_t position = as<Sysbit>(sysbit)->position;
         const uint64_t s6Value = position << 32;
@@ -813,7 +840,7 @@ afterSysbitGet11:
         call.leave64(v1, v1Value);
         call.leave64(s6, s6Value2);
     }
-    if (call.reg64(v1) == 0)
+    if (v1Value == 0)
         goto checkDts;
     call.move(a0, s3);
     call.leave(a1, 4);
@@ -915,7 +942,7 @@ afterSysbitMarker6:
 checkEscr:
     call.leave(s0, 1);
     call.move(a0, s3);
-    if (call.reg64(v0) != call.reg64(s0))
+    if (call.reg64(v0) != 1ull)
         goto afterSysbitGet20;
     call.leave(a1, 0x30);
     if (call.callGuest(8, kSysbitGet, kAfterSysbitGet20)) return;
@@ -1023,13 +1050,13 @@ skipExtension:
 afterSysbitGet34:
     {
         const uint32_t s0Value9 = call.reg(s0) + 1;
-        const uint32_t v0Value30 = wide(s0Value9) < call.reg64(s1);
+        v0Value30 = wide(s0Value9) < call.reg64(s1);
         const uint64_t s3Value3 = call.reg64(s3);
         call.leave(v0, v0Value30);
         call.leave64(a0, s3Value3);
         call.leave(s0, s0Value9);
     }
-    if (call.reg64(v0) != 0)
+    if (wide(v0Value30) != 0)
     {
         if (call.checkpoint(32, kSkipExtension)) return;
         goto skipExtension;
@@ -1046,12 +1073,12 @@ skipHeader:
         const uint64_t v0Value31 = call.reg64(v0) - call.reg64(s2);
         const uint64_t v0Value32 = v0Value31 << 29;
         const uint64_t v0Value33 = static_cast<uint64_t>(static_cast<int64_t>(v0Value32) >> 32);
-        const uint32_t a1Value2 = headerDataLength - static_cast<uint32_t>(v0Value33);
+        a1Value2 = headerDataLength - static_cast<uint32_t>(v0Value33);
         call.leave64(v0, v0Value33);
         call.leave(v1, headerDataLength);
         call.leave(a1, a1Value2);
     }
-    if (call.reg64(a1) == 0)
+    if (wide(a1Value2) == 0)
     {
         call.leave(a1, as<_PES_packetFrame>(call.sp())->headerDataLength);
         goto payload;
@@ -1063,10 +1090,10 @@ afterSysbitJump1:
 payload:
     {
         const uint64_t a0Value2 = 0 | 0xbd00ull;
-        const uint64_t a0Value3 = a0Value2 << 24;
+        a0Value3 = a0Value2 << 24;
         // type: s4 MpegPes
         const uint32_t length = as<MpegPes>(mpegPes)->length;
-        const uint64_t streamId2 = as<MpegPes>(mpegPes)->streamId;
+        streamId2 = as<MpegPes>(mpegPes)->streamId;
         const uint32_t s0Value10 = length - call.reg(a1);
         const uint32_t a1Value3 = s0Value10 - 0x3;
         as<MpegPes>(mpegPes)->payloadLength = a1Value3;
@@ -1079,7 +1106,7 @@ payload:
         call.leave(a1, a1Value3);
         call.leave(s0, s0Value10);
     }
-    if (call.reg64(v1) != call.reg64(a0))
+    if (streamId2 != a0Value3)
         goto skipPayload;
     call.move(a0, s3);
     call.leave(a1, 0x20);
@@ -1108,52 +1135,52 @@ afterSysbitJump2:
 noHeader:
     {
         const uint64_t v0Value36 = 0 | 0xbc00ull;
-        const uint64_t v0Value37 = v0Value36 << 24;
+        v0Value37 = v0Value36 << 24;
         call.leave64(v0, v0Value37);
     }
-    if (call.reg64(a1) == call.reg64(v0))
+    if (call.reg64(a1) == v0Value37)
         goto skipLength;
     {
         const uint64_t v0Value38 = 0 | 0xbf00ull;
-        const uint64_t v0Value39 = v0Value38 << 24;
+        v0Value39 = v0Value38 << 24;
         call.leave64(v0, v0Value39);
     }
-    if (call.reg64(a0) == call.reg64(v0))
+    if (call.reg64(a0) == v0Value39)
         goto checkPrivate2;
     {
         const uint64_t v0Value40 = 0 | 0xf000ull;
-        const uint64_t v0Value41 = v0Value40 << 24;
+        v0Value41 = v0Value40 << 24;
         call.leave64(v0, v0Value41);
     }
-    if (call.reg64(a0) == call.reg64(v0))
+    if (call.reg64(a0) == v0Value41)
         goto skipLength;
     {
         const uint64_t v0Value42 = 0 | 0xf100ull;
-        const uint64_t v0Value43 = v0Value42 << 24;
+        v0Value43 = v0Value42 << 24;
         call.leave64(v0, v0Value43);
     }
-    if (call.reg64(a0) == call.reg64(v0))
+    if (call.reg64(a0) == v0Value43)
         goto skipLength;
     {
         const uint64_t v0Value44 = 0 | 0xff00ull;
-        const uint64_t v0Value45 = v0Value44 << 24;
+        v0Value45 = v0Value44 << 24;
         call.leave64(v0, v0Value45);
     }
-    if (call.reg64(a0) == call.reg64(v0))
+    if (call.reg64(a0) == v0Value45)
         goto skipLength;
     {
         const uint64_t v0Value46 = 0 | 0xf200ull;
-        const uint64_t v0Value47 = v0Value46 << 24;
+        v0Value47 = v0Value46 << 24;
         call.leave64(v0, v0Value47);
     }
-    if (call.reg64(a0) == call.reg64(v0))
+    if (call.reg64(a0) == v0Value47)
         goto skipLength;
     {
         const uint64_t v0Value48 = 0 | 0xf800ull;
-        const uint64_t v0Value49 = v0Value48 << 24;
+        v0Value49 = v0Value48 << 24;
         call.leave64(v0, v0Value49);
     }
-    if (call.reg64(a0) != call.reg64(v0))
+    if (call.reg64(a0) != v0Value49)
         goto checkPadding;
 skipLength:
     {
@@ -1194,11 +1221,11 @@ afterSysbitJump3:
 checkPadding:
     {
         const uint64_t v0Value54 = 0 | 0xbe00ull;
-        const uint64_t v0Value55 = v0Value54 << 24;
+        v0Value55 = v0Value54 << 24;
         call.leave64(v0, v0Value55);
     }
     {
-        const bool c = call.reg64(a0) != call.reg64(v0);
+        const bool c = call.reg64(a0) != v0Value55;
         call.leave(v0, 1);
         if (c)
             goto done;

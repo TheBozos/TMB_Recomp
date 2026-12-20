@@ -10,6 +10,7 @@ using tmb::decomp::sdata;
 #include "records/DriveIn.h"
 #include "records/FVector.h"
 #include "bozo/recomp.h"
+using tmb::decomp::wide;
 
 namespace sym = tmb::decomp::symbols;
 namespace ps2 = tmb::decomp::ps2;
@@ -52,6 +53,8 @@ TMB_WAITS(0x125748);
 // a2 this.
 TMB_ROUTINE(0x125860, "UpdateDriveIn__7DriveIn", calls, none)
 {
+    uint32_t epNode;
+    uint32_t fallen;
     enum
     {
         v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, sp = 29, ra = 31
@@ -78,22 +81,22 @@ TMB_ROUTINE(0x125860, "UpdateDriveIn__7DriveIn", calls, none)
     call.open64(0x10, {{ra, 0}});
     {
         const uint64_t a0Value = call.reg64(a0);
-        const uint32_t fallen = as<DriveIn>(static_cast<uint32_t>(a0Value))->fallen;
+        fallen = as<DriveIn>(static_cast<uint32_t>(a0Value))->fallen;
         const uint64_t savedRa = as<DriveInUpdateDriveInFrame>(call.sp())->savedRa;
         call.leave(v0, fallen);
         call.leave64(a2, a0Value);
         call.leave64(ra, savedRa);
     }
-    if (call.reg64(v0) != 0)
+    if (wide(fallen) != 0)
         goto done;
     {
         const uint32_t cs = as<DriveIn>(call.reg(a2))->cs;
-        const uint32_t epNode = as<HierCsPool>(cs)->epNode;
+        epNode = as<HierCsPool>(cs)->epNode;
         call.leave(v0, cs);
         call.leave(v1, epNode);
     }
     // type: v0 HierCsPool
-    if (call.reg64(v1) == 0)
+    if (wide(epNode) == 0)
         goto done;
     call.leave(v0, as<DriveIn>(call.reg(a2))->falling);
     if (call.reg64(v0) != 0)
@@ -320,6 +323,8 @@ TMB_WAITS(0x125758);
 // s0 this, s1 the spin +0x30, f20/f21 the easing constants (f20 zero later).
 TMB_ROUTINE(0x125940, "UpdateFalling__7DriveIn", calls, none)
 {
+    uint32_t hierCsPool;
+    uint32_t legHit0;
     enum
     {
         at = 1, v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8, s0 = 16, s1 = 17, sp = 29, ra = 31
@@ -445,7 +450,7 @@ afterBoundFAngle3:
     if (call.callGuest(8, kMathfRotMatrixRPH, kAfterMathfRotMatrixRPH)) return;
 afterMathfRotMatrixRPH:
     {
-        const uint32_t hierCsPool = as<DriveIn>(call.reg(s0))->cs;
+        hierCsPool = as<DriveIn>(call.reg(s0))->cs;
         // type: hierCsPool HierCsPool
         f[0] = 0x41880000u;
         f[1] = as<HierCsPool>(hierCsPool)->positionZ;
@@ -455,7 +460,7 @@ afterMathfRotMatrixRPH:
     bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
     if (!bozo::fcond(ctx))
     {
-        f[1] = as<HierCsPool>(call.reg(v0))->pitch;
+        f[1] = as<HierCsPool>(hierCsPool)->pitch;
         goto checkTilt;
     }
     f[0] = call.read<uint32_t>(0x4f7bfc); // 0.15f
@@ -527,13 +532,13 @@ checkDown:
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector)) return;
 afterMathfSetFVector:
     {
-        const uint32_t legHit0 = as<DriveIn>(call.reg(s0))->legHit0;
+        legHit0 = as<DriveIn>(call.reg(s0))->legHit0;
         as<DriveIn>(call.reg(s0))->fallen = 1u;
         as<DriveIn>(call.reg(s0))->falling = 0;
         call.leave(v0, 1);
         call.leave(v1, legHit0);
     }
-    if (call.reg64(v1) != 0)
+    if (wide(legHit0) != 0)
         goto afterDispatchHit1;
     call.leave(a0, sdata->interactives);
     call.move(a1, sp);

@@ -105,7 +105,7 @@ TMB_ROUTINE(0x112dd8, "Terminate__7BurnMan", calls, none)
         [[fallthrough]];
     case kKilled:
         call.leave(v0, 0xffffffff);
-        as<BurnMan>(self)->fireFx = call.reg(v0);
+        as<BurnMan>(self)->fireFx = 0xffffffffu;
         [[fallthrough]];
     case kFxDone:
     deactivate:
@@ -148,6 +148,7 @@ TMB_WAITS(0x112dd8);
 // f20 0.0f, f21 the height (f20/f21 saved at sp+0xa0/0xa8).
 TMB_ROUTINE(0x112378, "Spawn__7BurnManP7Vehicle", calls, none)
 {
+    uint32_t word;
     enum
     {
         at = 1, v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, s0 = 16, s1 = 17, s2 = 18, s3 = 19, s4 = 20, s5 = 21, s6 = 22, sp = 29, ra = 31
@@ -221,7 +222,7 @@ TMB_ROUTINE(0x112378, "Spawn__7BurnManP7Vehicle", calls, none)
 afterHdHatTest:
     f[21] = f[0];
     call.leave(at, 0x41200000); // 10.0f
-    f[0] = call.reg(at);
+    f[0] = 0x41200000u;
     bozo::fcompare(ctx, bozo::ps2f::lt(f[21], f[0]));
     call.leave64(ra, as<BurnManSpawnFrame>(call.sp())->savedRa);
     if (!bozo::fcond(ctx))
@@ -239,12 +240,12 @@ afterAllocPedDbId:
 corpseReady:
     {
         const uint32_t ped = fieldAt<&BurnMan::ped>(call.reg(s5) + 0x30);
-        const uint32_t word = as<PedPimp_s_ped>(ped + 0x4)->word;
+        word = as<PedPimp_s_ped>(ped + 0x4)->word;
         as<PedPimp_s_ped>(ped + 0x88)->word = call.reg(s0);
         call.leave(v0, ped);
         call.leave(s6, word);
     }
-    if (call.reg64(s6) == 0)
+    if (wide(word) == 0)
         goto afterRequestScream;
     call.move(a0, s6);
     call.leave(a1, 1);
@@ -431,6 +432,7 @@ TMB_WAITS(0x112378);
 // target, f20 0.0f (saved at sp+0x70).
 TMB_ROUTINE(0x1125d0, "SpawnLoc__7BurnManP7VehicleP8_fvector", calls, none)
 {
+    uint32_t cs;
     enum
     {
         at = 1, v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, s0 = 16, s1 = 17, s2 = 18, s3 = 19, s4 = 20, sp = 29, ra = 31
@@ -501,12 +503,12 @@ corpseReady:
     {
         const uint32_t pedestrian = as<BurnMan>(call.reg(s2))->ped;
         // type: pedestrian Pedestrian
-        const uint32_t cs = as<Pedestrian>(pedestrian)->cs;
+        cs = as<Pedestrian>(pedestrian)->cs;
         as<Pedestrian>(pedestrian)->strategy = call.reg(s0);
         call.leave(v0, pedestrian);
         call.leave(s3, cs);
     }
-    if (call.reg64(s3) == 0)
+    if (wide(cs) == 0)
         goto afterAnimationStart;
     call.move(a0, s3);
     call.leave(a1, 1);
@@ -617,6 +619,7 @@ TMB_WAITS(0x1125d0);
 // is set, else +0 = 0. When +0 ends 0, tail jump Terminate(this). s0 this, s1 this + 4 (the strategy).
 TMB_ROUTINE(0x112750, "Update__7BurnMan", calls, none)
 {
+    uint32_t v0Value;
     enum
     {
         at = 1, v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, s0 = 16, s1 = 17, sp = 29, ra = 31
@@ -654,12 +657,12 @@ counted:
     {
         const uint32_t fields = fieldAt<&BurnMan::fields>(call.reg(s0) + 0x48);
         const uint32_t v1Value = fields + call.reg(v0);
-        const uint32_t v0Value = static_cast<int64_t>(wide(v1Value)) < 1200;
+        v0Value = static_cast<int64_t>(wide(v1Value)) < 1200;
         fieldAt<&BurnMan::fields>(call.reg(s0) + 0x48) = v1Value;
         call.leave(v0, v0Value);
         call.leave(v1, v1Value);
     }
-    if (call.reg64(v0) == 0)
+    if (wide(v0Value) == 0)
         goto expired;
     call.leave(v0, fieldAt<&BurnMan::ped>(call.reg(s0) + 0x30));
     call.leave(s1, call.reg(s0) + 4);
@@ -708,7 +711,7 @@ noPed:
     f[1] = call.reg(v1);
     f[1] = bozo::ps2f::fromInt(f[1]);
     call.leave(at, 0x41f00000); // 30.0f
-    f[0] = call.reg(at);
+    f[0] = 0x41f00000u;
     bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
     if (!bozo::fcond(ctx))
     {
@@ -761,6 +764,8 @@ TMB_WAITS(0x112750);
 // f20 5.0f then the height above ground (saved at sp+0x90), f12 the speed.
 TMB_ROUTINE(0x112870, "Move__7BurnMan", calls, none)
 {
+    uint32_t v0Value;
+    uint32_t word;
     enum
     {
         at = 1, v0 = 2, a0 = 4, a1 = 5, a2 = 6, s0 = 16, s1 = 17, s2 = 18, s3 = 19, s4 = 20, s5 = 21, sp = 29, ra = 31
@@ -819,14 +824,14 @@ TMB_ROUTINE(0x112870, "Move__7BurnMan", calls, none)
         const uint64_t a0Value = call.reg64(a0);
         as<BurnManMoveFrame>(call.sp())->savedF20 = f[20];
         const uint32_t ped = fieldAt<&BurnMan::ped>(static_cast<uint32_t>(a0Value) + 0x30);
-        const uint32_t word = as<PedPimp_s_ped>(ped + 0x4)->word;
+        word = as<PedPimp_s_ped>(ped + 0x4)->word;
         const uint32_t s5Value = word + 0x10;
         call.leave(v0, ped);
         call.leave64(s2, a0Value);
         call.leave(s3, word);
         call.leave(s5, s5Value);
     }
-    if (call.reg64(s3) == 0)
+    if (wide(word) == 0)
         goto done;
     {
         const uint64_t a0Value2 = call.reg64(sp);
@@ -850,7 +855,7 @@ afterHdHatTest:
     f[1] = f[0];
     f[20] = bozo::fsub(ctx, f[1], f[20]);
     call.leave(at, 0x40000000); // 2.0f
-    f[0] = call.reg(at);
+    f[0] = 0x40000000u;
     bozo::fcompare(ctx, bozo::ps2f::lt(f[20], f[0]));
     f[0] = as<BurnManMoveFrame>(call.sp())->savedF0;
     if (!bozo::fcond(ctx))
@@ -882,7 +887,7 @@ frames3:
     f[6] = call.read<uint32_t>(0x4f7654); // -16.1f
     f[0] = bozo::fadd(ctx, f[2], f[2]);
     call.leave(at, 0x45610000); // 3600.0f
-    f[7] = call.reg(at);
+    f[7] = 0x45610000u;
     f[1] = bozo::fadd(ctx, f[2], f[1]);
     f[5] = as<HierCsPool>(call.reg(s3))->positionZ;
     f[3] = bozo::fadd(ctx, f[2], f[3]);
@@ -908,11 +913,11 @@ frames3:
 checkSpeed:
     {
         const uint32_t fields = fieldAt<&BurnMan::fields>(call.reg(s2) + 0x48);
-        const uint32_t v0Value = static_cast<int64_t>(wide(fields)) < 601;
+        v0Value = static_cast<int64_t>(wide(fields)) < 601;
         f[12] = fieldAt<&BurnMan::speed>(call.reg(s2) + 0x44);
         call.leave(v0, v0Value);
     }
-    if (call.reg64(v0) != 0)
+    if (wide(v0Value) != 0)
         goto step;
     f[20] = 0;
     f[14] = call.read<uint32_t>(0x4f7658); // 0.02f
@@ -1024,6 +1029,7 @@ TMB_WAITS(0x112870);
 // the position, s4 game + 0x155290; sp+0 the difference / rotation, sp+0x10 the angle.
 TMB_ROUTINE(0x112ad8, "UpdateHeading__7BurnMan", calls, none)
 {
+    uint32_t word;
     enum
     {
         at = 1, v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, s0 = 16, s1 = 17, s2 = 18, s3 = 19, s4 = 20, sp = 29, ra = 31
@@ -1069,7 +1075,7 @@ TMB_ROUTINE(0x112ad8, "UpdateHeading__7BurnMan", calls, none)
         {
             const uint64_t a0Value = call.reg64(a0);
             const uint32_t ped = fieldAt<&BurnMan::ped>(static_cast<uint32_t>(a0Value) + 0x30);
-            const uint32_t word = as<PedPimp_s_ped>(ped + 0x4)->word;
+            word = as<PedPimp_s_ped>(ped + 0x4)->word;
             const uint32_t game = sdata->game;
             wordSaved = word;
             const uint64_t s2Value = a0Value;
@@ -1079,7 +1085,7 @@ TMB_ROUTINE(0x112ad8, "UpdateHeading__7BurnMan", calls, none)
             call.leave64(s2, s2Value);
         }
     }
-    if (call.reg64(s0) == 0)
+    if (wide(word) == 0)
         goto done;
     {
         const uint64_t v1Value = 0x150000ull | 0x5290ull;
@@ -1102,7 +1108,7 @@ difference:
     if (call.callGuest(8, kMathfDist2, kMeasured)) return;
 measured:
     call.leave(at, 0x41200000); // 10.0f
-    f[1] = call.reg(at);
+    f[1] = 0x41200000u;
     bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
     if (!bozo::fcond(ctx))
     {
@@ -1224,6 +1230,8 @@ TMB_WAITS(0x112ad8);
 // normal, s4 the cs matrix, s0 sp+0x40 (the rotation) then cs + 0x60; sp+0 a matrix copy, sp+0x10 the vector.
 TMB_ROUTINE(0x112cb8, "UpdateTippingOver__7BurnManP8_fvector", calls, none)
 {
+    uint32_t cs;
+    uint32_t v0Value;
     enum
     {
         v0 = 2, a0 = 4, a1 = 5, a2 = 6, s0 = 16, s1 = 17, s2 = 18, s3 = 19, s4 = 20, sp = 29, ra = 31
@@ -1266,7 +1274,7 @@ TMB_ROUTINE(0x112cb8, "UpdateTippingOver__7BurnManP8_fvector", calls, none)
             const uint64_t a0Value = call.reg64(a0);
             const uint32_t pedestrian = as<BurnMan>(static_cast<uint32_t>(a0Value))->ped;
             // type: pedestrian Pedestrian
-            const uint32_t cs = as<Pedestrian>(pedestrian)->cs;
+            cs = as<Pedestrian>(pedestrian)->cs;
             const uint64_t a1Value = call.reg64(a1);
             csSaved = cs;
             const uint64_t s2Value = a0Value;
@@ -1278,7 +1286,7 @@ TMB_ROUTINE(0x112cb8, "UpdateTippingOver__7BurnManP8_fvector", calls, none)
             call.leave64(s3, s3Value);
         }
     }
-    if (call.reg64(s1) == 0)
+    if (wide(cs) == 0)
         goto done;
     call.leave(s0, call.sp() + offsetof(BurnManUpdateTippingOverFrame, savedF0));
     call.leave(a1, csSaved + 0x10);
@@ -1330,11 +1338,11 @@ rotated:
 landed:
     {
         const uint32_t fields = as<BurnMan>(self)->fields;
-        const uint32_t v0Value = static_cast<int64_t>(wide(fields)) < 1180;
+        v0Value = static_cast<int64_t>(wide(fields)) < 1180;
         call.leave(v0, v0Value);
     }
     {
-        const bool c = call.reg64(v0) == 0;
+        const bool c = wide(v0Value) == 0;
         call.leave(v0, 0x49c);
         if (c)
             goto lift;

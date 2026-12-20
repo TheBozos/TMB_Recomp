@@ -429,6 +429,7 @@ TMB_WAITS(0x1fe798);
 // videoDecEndPut(&videoDec, copied), viBufFlush(vd + 0x48); when state (+0xa8) is 0 it becomes 2 (flushed). Returns 1.
 TMB_ROUTINE(0x1fe7d0, "videoDecFlush__FP8VideoDec", calls, none)
 {
+    uint32_t v0Value2;
     enum
     {
         v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8, t1 = 9, t2 = 10, t3 = 11, s0 = 16, sp = 29, ra = 31
@@ -488,13 +489,13 @@ afterVideoDecBeginPut:
         const uint32_t len02 = as<VideoDecFlushFrame>(call.sp())->len0;
         const uint32_t len12 = as<VideoDecFlushFrame>(call.sp())->len1;
         const uint32_t v0Value = len02 + len12;
-        const uint32_t v0Value2 = static_cast<int64_t>(wide(v0Value)) < 4;
+        v0Value2 = static_cast<int64_t>(wide(v0Value)) < 4;
         call.leave(v0, v0Value2);
         call.leave(a1, len02);
         call.leave(a3, len12);
     }
     {
-        const bool c = call.reg64(v0) != 0;
+        const bool c = wide(v0Value2) != 0;
         call.leave(v0, 0);
         if (c)
             goto finish;
@@ -667,6 +668,8 @@ TMB_WAITS(0x1fe8e8);
 // sceMpegReset(vd) either way.
 TMB_ROUTINE(0x1fe958, "decBs0__FP8VideoDec", calls, none)
 {
+    uint32_t a0Value;
+    uint32_t voBuf2;
     enum
     {
         v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8, t1 = 9, t2 = 10, t3 = 11, s0 = 16, s1 = 17, s2 = 18, s3 = 19, s4 = 20, s5 = 21, s6 = 22, s7 = 23, sp = 29, fp = 30, ra = 31
@@ -724,7 +727,7 @@ TMB_ROUTINE(0x1fe958, "decBs0__FP8VideoDec", calls, none)
     call.open64(0xc0, {{ra, 0xb0}, {fp, 0xa0}, {s7, 0x90}, {s6, 0x80}, {s5, 0x70}, {s4, 0x60}, {s3, 0x50}, {s2, 0x40}, {s1, 0x30}, {s0, 0x20}});
     call.leave(v0, 1);
     as<DecBs0Frame>(call.sp())->savedVd = call.reg(a0);
-    as<DecBs0Frame>(call.sp())->result = call.reg(v0);
+    as<DecBs0Frame>(call.sp())->result = 1u;
     goto afterYield;
 waitTag:
      if (call.callGuest(8, kSwitchThread, kAfterWaitTag)) return;
@@ -770,7 +773,7 @@ gotPicture:
             const uint32_t v0Value = 0x280u - width;
             const uint32_t s7Value = static_cast<uint32_t>(static_cast<int32_t>(v1Value) >> 2);
             const uint32_t fpValue = static_cast<uint32_t>(static_cast<int32_t>(height) >> 1);
-            const uint32_t voBuf2 = element<&GameData::voBuf>(sym::voBuf.address + 0x10);
+            voBuf2 = element<&GameData::voBuf>(sym::voBuf.address + 0x10);
             const uint32_t s5Value = static_cast<uint32_t>(static_cast<int32_t>(v0Value) >> 1);
             widthSaved = width;
             heightSaved = height;
@@ -785,7 +788,7 @@ gotPicture:
             call.leave(fp, fpValue);
         }
     }
-    if (static_cast<int64_t>(call.reg64(v1)) <= 0)
+    if (static_cast<int64_t>(wide(voBuf2)) <= 0)
         goto tagsSet;
     {
         const uint64_t s3Value = 0x10000ull | 0xab40ull;
@@ -851,7 +854,7 @@ afterSetBottomTags:
         const uint64_t v0Value2 = 0x110000ull | 0x8000ull;
         const uint64_t v1Value2 = 0x80000ull | 0x5740ull;
         const uint32_t s6Value = call.reg(s6) + static_cast<uint32_t>(v0Value2);
-        const uint32_t a0Value = static_cast<int64_t>(call.reg64(s1)) < static_cast<int64_t>(wide(voBuf7));
+        a0Value = static_cast<int64_t>(call.reg64(s1)) < static_cast<int64_t>(wide(voBuf7));
         const uint32_t s4Value = call.reg(s4) + static_cast<uint32_t>(v1Value2);
         call.leave64(v0, v0Value2);
         call.leave64(v1, v1Value2);
@@ -860,7 +863,7 @@ afterSetBottomTags:
         call.leave(s4, s4Value);
         call.leave(s6, s6Value);
     }
-    if (call.reg64(a0) != 0)
+    if (wide(a0Value) != 0)
     {
         if (call.checkpoint(32, kNextTagPair)) return;
         goto nextTagPair;
@@ -883,7 +886,7 @@ afterSceMpegIsEnd:
 afterVideoDecGetState:
     call.leave(v1, 1);
     {
-        const bool c = call.reg64(v0) != call.reg64(v1);
+        const bool c = call.reg64(v0) != 1ull;
         call.leave(v1, 0x4c0000);
         if (c)
         {
@@ -892,7 +895,7 @@ afterVideoDecGetState:
         }
     }
     call.leave(v1, 0xffffffff);
-    as<DecBs0Frame>(call.sp())->result = call.reg(v1);
+    as<DecBs0Frame>(call.sp())->result = 0xffffffffu;
 stop:
     call.leave(a0, as<DecBs0Frame>(call.sp())->savedVd);
     if (call.callGuest(8, kSceMpegReset, kAfterSceMpegReset)) return;
@@ -1100,6 +1103,7 @@ TMB_WAITS(0x1fec18);
 // (nothing copied) when they do not fit in d0 + d1, else s0 + s1.
 TMB_ROUTINE(0x1fec60, "cpy2area__FPUciT0iT0iT0i", calls, none)
 {
+    uint32_t a3Value2;
     enum
     {
         v0 = 2, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8, t1 = 9, t2 = 10, t3 = 11, s0 = 16, s1 = 17, s2 = 18, s3 = 19, s4 = 20, s5 = 21, s6 = 22, s7 = 23, sp = 29, fp = 30, ra = 31
@@ -1149,7 +1153,7 @@ TMB_ROUTINE(0x1fec60, "cpy2area__FPUciT0iT0iT0i", calls, none)
         const uint64_t a0Value = call.reg64(a0);
         const uint64_t t0Value = call.reg64(t0);
         const uint64_t t2Value = call.reg64(t2);
-        const uint32_t a3Value2 = static_cast<int64_t>(wide(a3Value)) < static_cast<int64_t>(wide(fpValue));
+        a3Value2 = static_cast<int64_t>(wide(a3Value)) < static_cast<int64_t>(wide(fpValue));
         call.leave(v0, 0);
         call.leave(a3, a3Value2);
         call.leave64(s0, t1Value);
@@ -1161,7 +1165,7 @@ TMB_ROUTINE(0x1fec60, "cpy2area__FPUciT0iT0iT0i", calls, none)
         call.leave64(s7, a2Value);
         call.leave(fp, fpValue);
     }
-    if (call.reg64(a3) != 0)
+    if (wide(a3Value2) != 0)
         goto finish;
     call.leave(v0, static_cast<int64_t>(call.reg64(s0)) < static_cast<int64_t>(call.reg64(s1)));
     call.leave(s3, call.reg(s1) - call.reg(s0));

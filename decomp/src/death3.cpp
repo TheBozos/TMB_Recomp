@@ -8,6 +8,7 @@ using tmb::decomp::sdata;
 #include "bozo/recomp.h"
 
 #include <cstdint>
+using tmb::decomp::wide;
 
 namespace sym = tmb::decomp::symbols;
 using tmb::decomp::Call;
@@ -23,6 +24,7 @@ using tmb::decomp::records::TheGame;
 // at sp+0x70..sp+0x80.
 TMB_ROUTINE(0x120078, "Death3Update__Fv", calls, none)
 {
+    uint32_t transformerOn;
     enum
     {
         at = 1, v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8, t1 = 9, t2 = 10, s0 = 16, s1 = 17, s2 = 18, s3 = 19, s4 = 20, sp = 29, ra = 31
@@ -69,12 +71,12 @@ TMB_ROUTINE(0x120078, "Death3Update__Fv", calls, none)
         as<Death3UpdateFrame>(call.sp())->savedF21 = f[21];
         as<Death3UpdateFrame>(call.sp())->savedF20 = f[20];
         // type: v0Value TheGame 0x1a8000
-        const uint32_t transformerOn = fieldAt<&TheGame::transformerOn>(v0Value + 0x294c);
+        transformerOn = fieldAt<&TheGame::transformerOn>(v0Value + 0x294c);
         call.leave(v0, 0x230000);
         call.leave64(v1, v1Value);
         call.leave(a0, transformerOn);
     }
-    if (call.reg64(a0) == 0)
+    if (wide(transformerOn) == 0)
         goto randomArc;
     {
         f[20] = 0;

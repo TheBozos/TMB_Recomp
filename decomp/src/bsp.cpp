@@ -17,6 +17,7 @@ using tmb::decomp::sdata;
 
 #include <cstddef>
 #include <cstdint>
+using tmb::decomp::wide;
 
 namespace sym = tmb::decomp::symbols;
 using tmb::decomp::Call;
@@ -58,6 +59,7 @@ TMB_ROUTINE(0x201650, "bspVecTest__FP8_hierbspP12_linesegmentP10_bspresult", cal
 // its value (0x200 with no tree). s0 the node, s1 the point, f20 zero.
 TMB_ROUTINE(0x2015c8, "bspPointTest__FP8_hierbspP8_fvector", calls, v0)
 {
+    uint32_t s0Value;
     enum : uint32_t
     {
         kNode = 0x2015f8, kTested = 0x201600
@@ -91,14 +93,14 @@ tested:
             const uint32_t v1Value = back;
             const uint32_t at = call.reg(s0);
             const uint32_t v0Value = call.read<uint16_t>(at + (back ? 0xe : 0xc));
-            const uint32_t s0Value = call.read<uint32_t>(at + (back ? 4 : 0));
+            s0Value = call.read<uint32_t>(at + (back ? 4 : 0));
             const uint32_t a0Value = s0Value + 0x10;
             call.leave(v0, v0Value);
             call.leave(v1, v1Value);
             call.leave(a0, a0Value);
             call.leave(s0, s0Value);
         }
-        if (call.reg64(s0) != 0)
+        if (wide(s0Value) != 0)
         {
             if (call.checkpoint(32, kNode))
                 return;
@@ -432,7 +434,7 @@ farTraced:
     call.leave(a0, call.read<uint16_t>((call.reg(result) + 0x2c)));
     call.leave(v1, 0x200);
     call.leave(v0, call.reg64(v0) < 0x1ull);
-    if (call.reg64(a0) != call.reg64(v1))
+    if (call.reg64(a0) != 0x200ull)
         goto fromSolid;
     call.leave64(v0, call.reg64(v0) ^ 0x1ull);
     {

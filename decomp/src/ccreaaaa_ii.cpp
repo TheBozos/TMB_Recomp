@@ -58,6 +58,8 @@ TMB_WAITS(0x1d5150);
 // queued object; returns 1 (the handler chain goes on). The argument is kept at fp+0 as the original does.
 TMB_ROUTINE(0x1d5190, "hierDmaHandler__Fi", calls, none)
 {
+    uint32_t channel;
+    uint32_t v1Value;
     enum
     {
         v0 = 2, v1 = 3, a0 = 4, sp = 29, fp = 30, ra = 31
@@ -82,13 +84,13 @@ TMB_ROUTINE(0x1d5190, "hierDmaHandler__Fi", calls, none)
     {
         const uint64_t fpValue = call.reg64(sp);
         as<HierDmaHandlerFrame>(static_cast<uint32_t>(fpValue))->channel = call.reg(a0);
-        const uint32_t channel = as<HierDmaHandlerFrame>(static_cast<uint32_t>(fpValue))->channel;
-        const uint32_t v1Value = kVif1Channel;
+        channel = as<HierDmaHandlerFrame>(static_cast<uint32_t>(fpValue))->channel;
+        v1Value = kVif1Channel;
         call.leave(v0, channel);
         call.leave(v1, v1Value);
         call.leave64(fp, fpValue);
     }
-    if (call.reg64(v0) != call.reg64(v1))
+    if (wide(channel) != wide(v1Value))
         goto notVif1;
      if (call.callGuest(8, kHierFlushObjQ, kNotVif1)) return;
 notVif1:
@@ -108,6 +110,8 @@ TMB_WAITS(0x1d5190);
 // saved at sp+0, fp = sp).
 TMB_ROUTINE(0x1d50b0, "hierFlushObjQ__Fv", leaf, none)
 {
+    uint32_t objsInAlphaPacket;
+    uint32_t objsInPacket;
     enum : uint32_t
     {
         kChainStart = 0x145,
@@ -136,17 +140,17 @@ TMB_ROUTINE(0x1d50b0, "hierFlushObjQ__Fv", leaf, none)
     call.open64(0x10, {{fp, 0}});
     {
         const uint64_t fpValue = call.reg64(sp);
-        const uint32_t objsInPacket = sdata->objsInPacket;
+        objsInPacket = sdata->objsInPacket;
         call.leave(v0, objsInPacket);
         call.leave64(fp, fpValue);
     }
-    if (call.reg64(v0) != 0)
+    if (wide(objsInPacket) != 0)
         goto kick;
     {
-        const uint32_t objsInAlphaPacket = sdata->objsInAlphaPacket;
+        objsInAlphaPacket = sdata->objsInAlphaPacket;
         call.leave(v0, objsInAlphaPacket);
     }
-    if (call.reg64(v0) != 0)
+    if (wide(objsInAlphaPacket) != 0)
         goto kick;
      goto done;
 kick:

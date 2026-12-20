@@ -842,6 +842,10 @@ TMB_RESUMES(0x1ebac8, 0x1ebaf8u, 0x1ebb0cu, 0x1ebba0u, 0x1ebbb8u, 0x1ebbccu);
 // sp+0x110..sp+0x120.
 TMB_ROUTINE(0x1eb328, "plightInObject__FPA3_fP9_fvector4T1fT1P3_cs", calls, none)
 {
+    uint32_t v0Value12;
+    uint32_t v0Value7;
+    uint32_t v1Value;
+    uint32_t v1Value2;
     enum
     {
         at = 1, v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8, s0 = 16, s1 = 17, s2 = 18, s3 = 19, s4 = 20, s5 = 21, s6 = 22, s7 = 23, sp = 29, fp = 30, ra = 31
@@ -894,7 +898,7 @@ TMB_ROUTINE(0x1eb328, "plightInObject__FPA3_fP9_fvector4T1fT1P3_cs", calls, none
     }
 checkRadius:
     call.leave(at, 0x457a0000); // 4000.0f
-    f[0] = call.reg(at);
+    f[0] = 0x457a0000u;
     bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[21]));
     if (bozo::fcond(ctx))
     {
@@ -953,7 +957,7 @@ nextLight:
         const uint32_t closestLights2 = element<&GameData::closestLights>(v0Value2);
         // pLights;
         const uint32_t v0Value3 = closestLights2 << 6;
-        const uint32_t v1Value = static_cast<int64_t>(call.reg64(s4)) < 4;
+        v1Value = static_cast<int64_t>(call.reg64(s4)) < 4;
         const uint32_t s0Value = v0Value3 + sym::pLights.address;
         call.leave(v0, v0Value3);
         call.leave(v1, v1Value);
@@ -961,7 +965,7 @@ nextLight:
         call.leave(a2, closestLights2);
         call.leave(s0, s0Value);
     }
-    if (call.reg64(v1) == 0)
+    if (wide(v1Value) == 0)
         goto lightDone;
     call.leave(a0, as<PlightInObjectFrame>(call.sp())->lightOffset);
     // type: a0 FVector
@@ -1067,7 +1071,7 @@ afterInverseTransform2:
             goto spot;
     }
     {
-        const uint32_t v1Value2 = static_cast<int64_t>(call.reg64(s4)) < 3;
+        v1Value2 = static_cast<int64_t>(call.reg64(s4)) < 3;
         element<&GameData::plightOut>(call.reg(v0)) = f[20];
         const uint32_t out10Cursor = as<PlightInObjectFrame>(call.sp())->out10Cursor;
         // type: out10Cursor GameData 0x295560
@@ -1082,7 +1086,7 @@ afterInverseTransform2:
         call.leave(v1, v1Value2);
         call.leave(a0, out30Cursor);
     }
-    if (call.reg64(v1) == 0)
+    if (wide(v1Value2) == 0)
         goto fourthDirectional;
     {
         f[2] = call.read<uint32_t>(call.reg(s0) + 0x20);
@@ -1112,7 +1116,7 @@ fourthDirectional:
     element<&GameData::plightOut>(call.reg(s3) + 0x9c) = f[3];
 directionalDone:
     call.leave(v1, 1);
-    sdata->plightRender = call.reg(v1);
+    sdata->plightRender = 1u;
     goto kept;
 spot:
     call.move(a0, s1);
@@ -1148,7 +1152,7 @@ afterMathfDotProduct:
         // type: a2Value2 GameData 0x295550
         // type: v1Value3 GameData 0x295570
         element<&GameData::plightOut>(a2Value2) = f[4];
-        const uint32_t v0Value7 = static_cast<int64_t>(call.reg64(s4)) < 3;
+        v0Value7 = static_cast<int64_t>(call.reg64(s4)) < 3;
         element<&GameData::plightOut>(a1Value2) = f[3];
         element<&GameData::plightOut>(v1Value3) = f[1];
         element<&GameData::plightOut>(a0Value) = f[2];
@@ -1158,7 +1162,7 @@ afterMathfDotProduct:
         call.leave(a1, a1Value2);
         call.leave(a2, a2Value2);
     }
-    if (call.reg64(v0) == 0)
+    if (wide(v0Value7) == 0)
         goto fourthSpot;
     {
         f[2] = call.read<uint32_t>(call.reg(s0) + 0x20);
@@ -1191,7 +1195,7 @@ fourthSpot:
     element<&GameData::plightOut>(call.reg(s3) + 0x9c) = f[3];
 spotDone:
     call.leave(v0, 1);
-    sdata->plightRender = call.reg(v0);
+    sdata->plightRender = 1u;
 kept:
     {
         const uint32_t out30Cursor2 = as<PlightInObjectFrame>(call.sp())->out30Cursor;
@@ -1225,7 +1229,7 @@ lightDone:
         const uint32_t s5Value = call.reg(s5) + 1;
         const uint32_t fpValue = call.reg(fp) + 4;
         const uint32_t s7Value = call.reg(s7) + 4;
-        const uint32_t v0Value12 = static_cast<int64_t>(wide(s5Value)) < 8;
+        v0Value12 = static_cast<int64_t>(wide(s5Value)) < 8;
         const uint32_t s6Value = call.reg(s6) + 4;
         call.leave(v0, v0Value12);
         call.leave(s5, s5Value);
@@ -1233,7 +1237,7 @@ lightDone:
         call.leave(s7, s7Value);
         call.leave(fp, fpValue);
     }
-    if (call.reg64(v0) != 0)
+    if (wide(v0Value12) != 0)
     {
         if (call.checkpoint(32, kNextLight)) return;
         goto nextLight;
@@ -1266,6 +1270,7 @@ TMB_RESUMES(0x1eb328, 0x1eb3c0u, 0x1eb450u, 0x1eb4d4u, 0x1eb58cu, 0x1eb628u);
 // sp+0xb0..sp+0xc0.
 TMB_ROUTINE(0x1ebc00, "plightUpdateParaLights__Fv", calls, none)
 {
+    uint32_t v0Value2;
     enum
     {
         at = 1, v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, s0 = 16, s1 = 17, s2 = 18, s3 = 19, s4 = 20, s5 = 21, s6 = 22, s7 = 23, sp = 29, fp = 30, ra = 31
@@ -1460,13 +1465,13 @@ afterSinf2:
         element<&GameData::paraL>(call.reg(s2) + 0x20) = f[0];
         const uint32_t v0Value = call.reg(s6) + 0xc;
         const uint32_t s2Value = call.reg(s2) + 4;
-        const uint32_t v0Value2 = static_cast<int64_t>(wide(s2Value)) < static_cast<int64_t>(wide(v0Value));
+        v0Value2 = static_cast<int64_t>(wide(s2Value)) < static_cast<int64_t>(wide(v0Value));
         const uint64_t savedRa = as<PlightUpdateParaLightsFrame>(call.sp())->savedRa;
         call.leave(v0, v0Value2);
         call.leave(s2, s2Value);
         call.leave64(ra, savedRa);
     }
-    if (call.reg64(v0) != 0)
+    if (wide(v0Value2) != 0)
     {
         if (call.checkpoint(32, kNextDirection)) return;
         goto nextDirection;
@@ -1501,6 +1506,9 @@ TMB_RESUMES(0x1ebc00, 0x1ebc44u, 0x1ebd70u, 0x1ebd78u, 0x1ebdc4u, 0x1ebdd4u, 0x1
 // slots with a light, its three quadwords (+0, +0x10, +0x20) go to VU0 +0x160.., +0x1e0.., +0x260.. (a2, a1, a0).
 TMB_ROUTINE(0x1ebf88, "plightClosestPts__Fi", calls, none)
 {
+    uint32_t pLights2;
+    uint32_t takenFlags2;
+    uint32_t v0Value7;
     enum
     {
         at = 1, v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8, t1 = 9, t2 = 10, distance = 16, taken = 17, light = 18, omniMask = 19, s4 = 20, slotEntry = 21, slot = 22, s7 = 23, sp = 29, count = 30, ra = 31
@@ -1653,7 +1661,7 @@ firstFound:
     call.leave(count, 1);
     call.leave(v0, call.reg(v1) + call.reg(v0));
     call.leave(slot, 1);
-    call.write<uint32_t>(call.reg(v0), call.reg(a0));
+    call.write<uint32_t>(call.reg(v0), 1u);
     call.leave(omniMask, sdata->omniDirMask);
     call.leave(a0, 0x4d0000);
 slotLoop:
@@ -1712,13 +1720,13 @@ nextCandidate:
         const uint32_t v0Value5 = call.reg(v0) << 6;
         const uint32_t a0Value2 = call.reg(a0) - 0x6630;
         const uint32_t v0Value6 = v0Value5 + a0Value2;
-        const uint32_t pLights2 = element<&GameData::pLights>(v0Value6 + 0x38);
+        pLights2 = element<&GameData::pLights>(v0Value6 + 0x38);
         call.leave(v0, v0Value6);
         call.leave(v1, pLights2);
         call.leave(a0, a0Value2);
     }
     {
-        const bool c = call.reg64(v1) == 0;
+        const bool c = wide(pLights2) == 0;
         call.leave(v1, 1);
         if (c)
             goto notOmni;
@@ -1731,20 +1739,20 @@ notOmni:
 slotTaken:
     call.leave(a0, 0x4d0000);
     call.move(omniMask, v0);
-    call.leave(a0, call.reg(a0) - 0x5dd0); // closestLights
+    call.leave(a0, 0x4d0000u - 0x5dd0); // closestLights
     call.leave(count, call.reg(count) + 1);
     {
         const uint32_t v1Value3 = call.reg(s4) + call.reg(a0);
         const uint32_t closestLights3 = element<&GameData::closestLights>(v1Value3);
-        const uint32_t takenFlags2 = as<PlightClosestPtsFrame>(call.sp())->takenFlags;
-        const uint32_t v0Value7 = closestLights3 << 2;
+        takenFlags2 = as<PlightClosestPtsFrame>(call.sp())->takenFlags;
+        v0Value7 = closestLights3 << 2;
         call.leave(v0, v0Value7);
         call.leave(v1, takenFlags2);
         call.leave(a0, 1);
     }
     sdata->omniDirMask = call.reg(omniMask);
-    call.leave(v0, call.reg(v1) + call.reg(v0));
-    call.write<uint32_t>(call.reg(v0), call.reg(a0));
+    call.leave(v0, takenFlags2 + v0Value7);
+    call.write<uint32_t>(call.reg(v0), 1u);
 nextSlot:
     call.move(slot, s7);
     call.leave(v0, static_cast<int64_t>(call.reg64(slot)) < 8);

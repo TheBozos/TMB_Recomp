@@ -696,6 +696,7 @@ TMB_WAITS(0x18e890);
 // as pruneSegment's is disabled. s0 the vehicle, s1 the vehicles left, s2 this.
 TMB_ROUTINE(0x18e7e8, "pruneAllVehicles__15HighwayDirector", calls, none)
 {
+    uint32_t vehicleCount;
     using namespace drr_r;
     constexpr uint32_t kLoop = 0x18e810, kDisabled = 0x18e848, kDisabled2 = 0x18e868;
     const auto finish = [&] { call.close64(0x40, {{ra, 0x30}, {s2, 0x20}, {s1, 0x10}, {s0, 0}}); };
@@ -705,13 +706,13 @@ TMB_ROUTINE(0x18e7e8, "pruneAllVehicles__15HighwayDirector", calls, none)
         {
             const uint64_t highwayDirector = call.reg64(a0);
             const uint32_t director = static_cast<uint32_t>(highwayDirector);
-            const uint32_t vehicleCount = as<HighwayDirector>(director)->vehicleCount;
+            vehicleCount = as<HighwayDirector>(director)->vehicleCount;
             const uint32_t vehicles = as<HighwayDirector>(director)->vehicles;
             call.leave(s0, vehicles);
             call.leave(s1, vehicleCount);
             call.leave64(s2, highwayDirector);
         }
-        if (call.reg64(s1) == 0)
+        if (wide(vehicleCount) == 0)
             return finish();
     }
     else if (call.from != kLoop && call.from != kDisabled && call.from != kDisabled2)
@@ -900,6 +901,9 @@ TMB_RESUMES(0x18e410, 0x18e460u, 0x18e46cu);
 // highway, s5 vehicles, s4 count / 2, s7 the rest; s0/s1 the players.
 TMB_ROUTINE(0x18cd68, "init__15TrafficDirectorP7HighwayP7Vehiclei", calls, none)
 {
+    uint32_t v0Value2;
+    uint32_t viewVehicle;
+    uint32_t viewVehicle2;
     using namespace drr_r;
     enum : uint32_t
     {
@@ -924,7 +928,7 @@ TMB_ROUTINE(0x18cd68, "init__15TrafficDirectorP7HighwayP7Vehiclei", calls, none)
         const uint32_t game = sdata->game;
         {
             // type: v0 TheGame 0x150000
-            const uint32_t v0Value2 = game + 0x150000;
+            v0Value2 = game + 0x150000;
             const uint64_t a1Value = call.reg64(a1);
             highway = static_cast<uint32_t>(a1Value);
             const uint64_t a2Value = call.reg64(a2);
@@ -938,7 +942,7 @@ TMB_ROUTINE(0x18cd68, "init__15TrafficDirectorP7HighwayP7Vehiclei", calls, none)
             call.leave64(s5, a2Value);
             call.leave64(s6, a1Value);
         }
-        const uint32_t mode = element<&TheGame::camera>(call.reg(v0) - 0x3f30).viewCount;
+        const uint32_t mode = element<&TheGame::camera>(v0Value2 - 0x3f30).viewCount;
         call.leave(v1, mode);
         as<TrafficDirector>(self)->playerMode = mode;
         if (call.callGuest(8, kInitAnim, kAnimated))
@@ -980,9 +984,9 @@ TMB_ROUTINE(0x18cd68, "init__15TrafficDirectorP7HighwayP7Vehiclei", calls, none)
             const uint32_t s2Value = drr_kVehicleSize;
             drr_kVehicleSizeSaved = s2Value;
             // type: v0 TheGame 0x1b0000
-            const uint32_t viewVehicle = element<&TheGame::viewVehicle>(call.reg(v0) + 0x3dd8);
+            viewVehicle = element<&TheGame::viewVehicle>(call.reg(v0) + 0x3dd8);
             const uint64_t s5Value = call.reg64(s5);
-            const uint32_t viewVehicle2 = element<&TheGame::viewVehicle>(call.reg(v0) + 0x3dd4);
+            viewVehicle2 = element<&TheGame::viewVehicle>(call.reg(v0) + 0x3dd4);
             const uint64_t s4Value2 = call.reg64(s4);
             call.leave64(t0, s5Value);
             call.leave64(t1, s4Value2);
@@ -990,9 +994,9 @@ TMB_ROUTINE(0x18cd68, "init__15TrafficDirectorP7HighwayP7Vehiclei", calls, none)
             call.leave(s1, viewVehicle);
             call.leave(s2, s2Value);
         }
-        call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(s1), drr_kVehicleSize));
+        call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, viewVehicle, drr_kVehicleSize));
         call.leave(s1, call.reg(v0) + game);
-        call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(s0), drr_kVehicleSize));
+        call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, viewVehicle2, drr_kVehicleSize));
         call.move(a3, s1);
         call.leave(s0, call.reg(v0) + game);
         call.move(a2, s0);
@@ -1341,6 +1345,8 @@ TMB_WAITS(0x18d3e0);
 // s2 the rows left, f20 the threshold.
 TMB_ROUTINE(0x18e4b8, "getSegmentDensityMask__15HighwayDirectorif", calls, none)
 {
+    uint32_t v0Value;
+    uint32_t v0Value3;
     enum
     {
         at = 1, v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8, t1 = 9, t2 = 10,
@@ -1434,7 +1440,7 @@ TMB_ROUTINE(0x18e4b8, "getSegmentDensityMask__15HighwayDirectorif", calls, none)
                     const uint32_t v1Value2 = call.read<uint32_t>(a0Value) + call.reg(v0);
                     call.write<uint32_t>(a0Value, v1Value2);
                     const uint32_t lanes2 = as<Highway>(highway)->lanes;
-                    const uint32_t v0Value = static_cast<int64_t>(wide(s0Value2)) < static_cast<int64_t>(wide(lanes2));
+                    v0Value = static_cast<int64_t>(wide(s0Value2)) < static_cast<int64_t>(wide(lanes2));
                     const uint32_t s1Value2 = call.reg(s1) + 0x10;
                     call.leave(v0, v0Value);
                     call.leave(v1, v1Value2);
@@ -1443,7 +1449,7 @@ TMB_ROUTINE(0x18e4b8, "getSegmentDensityMask__15HighwayDirectorif", calls, none)
                     call.leave(s0, s0Value2);
                     call.leave(s1, s1Value2);
                 }
-                if (call.reg64(v0) == 0)
+                if (wide(v0Value) == 0)
                     break;
                 if (call.checkpoint(32, kLane))
                     return;
@@ -1505,13 +1511,13 @@ TMB_ROUTINE(0x18e4b8, "getSegmentDensityMask__15HighwayDirectorif", calls, none)
             }
             {
                 const uint32_t a2Value = call.reg(a2) + 1;
-                const uint32_t v0Value3 = static_cast<int64_t>(wide(a2Value)) < static_cast<int64_t>(call.reg64(t1));
+                v0Value3 = static_cast<int64_t>(wide(a2Value)) < static_cast<int64_t>(call.reg64(t1));
                 const uint32_t a0Value2 = call.reg(a0) + 4;
                 call.leave(v0, v0Value3);
                 call.leave(a0, a0Value2);
                 call.leave(a2, a2Value);
             }
-            if (call.reg64(v0) == 0)
+            if (wide(v0Value3) == 0)
                 break;
             if (call.checkpoint(32, kBit))
                 return;
@@ -1695,6 +1701,7 @@ TMB_WAITS(0x18e648);
 // the squared distance.
 TMB_ROUTINE(0x18e1d0, "notifyOfOncoming__15HighwayDirectorP7Vehicle", calls, none)
 {
+    uint32_t v0Value;
     enum
     {
         at = 1, v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, s0 = 16, s1 = 17, s2 = 18, s3 = 19, ra = 31
@@ -1766,7 +1773,7 @@ TMB_ROUTINE(0x18e1d0, "notifyOfOncoming__15HighwayDirectorP7Vehicle", calls, non
             const uint32_t s2Value = highway + a0Value; // the last row's first waypoint
             const uint32_t v1Value = call.reg(v1) << 4;
             const uint32_t v1Value2 = highway + v1Value; // the first row's
-            const uint32_t v0Value = wide(v1Value2) < wide(s2Value);
+            v0Value = wide(v1Value2) < wide(s2Value);
             const uint64_t savedRa = as<HighwayDirectorNotifyOfOncomingFrame>(call.sp())->savedRa;
             call.leave(v0, v0Value);
             call.leave(v1, v1Value2);
@@ -1774,7 +1781,7 @@ TMB_ROUTINE(0x18e1d0, "notifyOfOncoming__15HighwayDirectorP7Vehicle", calls, non
             call.leave(s2, s2Value);
             call.leave64(ra, savedRa);
         }
-        if (call.reg64(v0) == 0)
+        if (wide(v0Value) == 0)
             return finish();
         f[20] = call.read<uint32_t>(call.gpRelative(static_cast<int16_t>(0xa648))); // 0x4f94b8
         // type: v1 Waypoint
@@ -1859,6 +1866,9 @@ TMB_WAITS(0x18e1d0);
 // s3 this, s4 the position, s2 the row, s1 the rows left to walk, s0 the waypoint, f20 the best squared distance.
 TMB_ROUTINE(0x18d770, "getVehicleSection__15HighwayDirectorP7Vehicle", calls, none)
 {
+    uint32_t lanes2;
+    uint32_t s2Value;
+    uint32_t v1Value;
     enum
     {
         v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, s0 = 16, s1 = 17, s2 = 18, s3 = 19, s4 = 20, ra = 31
@@ -1918,10 +1928,10 @@ TMB_ROUTINE(0x18d770, "getVehicleSection__15HighwayDirectorP7Vehicle", calls, no
         const uint32_t highway = as<HighwayDirector>(self)->highway;
         {
             const uint32_t s4Value = call.reg(v1) + 0x10;
-            const uint32_t lanes2 = as<Highway>(highway)->lanes;
+            lanes2 = as<Highway>(highway)->lanes;
             f[1] = bozo::ps2f::toInt(f[0]);
-            const uint32_t s2Value = f[1];
-            const uint32_t v1Value = static_cast<int32_t>(lanes2) >> 1;
+            s2Value = f[1];
+            v1Value = static_cast<int32_t>(lanes2) >> 1;
             call.leave(v0, lanes2);
             call.leave(v1, v1Value);
             call.leave(a0, s4Value);
@@ -1929,9 +1939,9 @@ TMB_ROUTINE(0x18d770, "getVehicleSection__15HighwayDirectorP7Vehicle", calls, no
             call.leave(s2, s2Value);
             call.leave(s4, s4Value);
         }
-        call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(s2), call.reg(v0)));
+        call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, s2Value, lanes2));
         {
-            const uint32_t v0Value = call.reg(v0) + call.reg(v1);
+            const uint32_t v0Value = call.reg(v0) + v1Value;
             const uint32_t v0Value2 = v0Value << 4;
             const uint32_t s0Value = highway + v0Value2; // the row's middle lane
             call.leave(v0, v0Value2);
@@ -2097,6 +2107,15 @@ TMB_RESUMES(0x18d770, 0x18d7acu, 0x18d7b8u, 0x18d7f8u, 0x18d818u, 0x18d858u, 0x1
 // f20/f21 the distances along the two.
 TMB_ROUTINE(0x18d030, "update__15TrafficDirector", calls, none)
 {
+    uint32_t game;
+    uint32_t game2;
+    uint32_t playerMode;
+    uint32_t v0Value2;
+    uint32_t v0Value4;
+    uint32_t v0Value6;
+    uint32_t viewVehicle;
+    uint32_t viewVehicle2;
+    uint32_t viewVehicle3;
     enum
     {
         v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, s0 = 16, s1 = 17, s2 = 18, s3 = 19, sp = 29, ra = 31
@@ -2168,28 +2187,28 @@ TMB_ROUTINE(0x18d030, "update__15TrafficDirector", calls, none)
         const uint64_t a0Value = call.reg64(a0);
         as<TrafficDirectorUpdateFrame>(call.sp())->savedF21 = f[21];
         as<TrafficDirectorUpdateFrame>(call.sp())->savedF20 = f[20];
-        const uint32_t playerMode = as<TrafficDirector>(static_cast<uint32_t>(a0Value))->playerMode;
+        playerMode = as<TrafficDirector>(static_cast<uint32_t>(a0Value))->playerMode;
         call.leave(v0, 1);
         call.leave(v1, playerMode);
         call.leave64(s0, a0Value);
         call.leave(s3, 0);
     }
-    if (call.reg64(v1) != call.reg64(v0))
+    if (wide(playerMode) != 1ull)
         goto twoPlayers;
     {
-        const uint32_t game = sdata->game;
+        game = sdata->game;
         const uint32_t v1Value = game + 0x1b0000u;
         // type: v1Value TheGame 0x1b0000
         const uint32_t s2Value = call.reg(s0) + 0x230;
-        const uint32_t viewVehicle = element<&TheGame::viewVehicle>(v1Value + 0x3dd4);
+        viewVehicle = element<&TheGame::viewVehicle>(v1Value + 0x3dd4);
         call.leave(v0, viewVehicle);
         call.leave(v1, v1Value);
         call.leave(a1, game);
         call.leave(a2, 0x2d00);
         call.leave(s2, s2Value);
     }
-    call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(v0), call.reg(a2)));
-    call.leave(s1, call.reg(v1) + call.reg(a1));
+    call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, viewVehicle, 0x2d00u));
+    call.leave(s1, call.reg(v1) + game);
     vehicle = call.reg(s1);
     call.move(a1, s1);
     if (call.callGuest(8, kDirectorUpdate, kFirstDirected)) return;
@@ -2202,13 +2221,13 @@ secondDirected:
     goto ranges;
 twoPlayers:
     {
-        const uint32_t game2 = sdata->game;
+        game2 = sdata->game;
         const uint64_t s0Value = call.reg64(s0);
         const uint32_t v0Value = game2 + 0x1b0000u;
         // type: v0Value TheGame 0x1b0000
         const uint32_t s2Value2 = call.reg(s0) + 0x230;
-        const uint32_t viewVehicle2 = element<&TheGame::viewVehicle>(v0Value + 0x3dd8);
-        const uint32_t viewVehicle3 = element<&TheGame::viewVehicle>(v0Value + 0x3dd4);
+        viewVehicle2 = element<&TheGame::viewVehicle>(v0Value + 0x3dd8);
+        viewVehicle3 = element<&TheGame::viewVehicle>(v0Value + 0x3dd4);
         call.leave(v0, v0Value);
         call.leave(v1, viewVehicle2);
         call.leave64(a0, s0Value);
@@ -2217,10 +2236,10 @@ twoPlayers:
         call.leave(a3, 0x2d00);
         call.leave(s2, s2Value2);
     }
-    call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(v1), call.reg(a3)));
-    call.leave(s3, call.reg(v0) + call.reg(a2));
-    call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(a1), call.reg(a3)));
-    call.leave(s1, call.reg(v0) + call.reg(a2));
+    call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, viewVehicle2, 0x2d00u));
+    call.leave(s3, call.reg(v0) + game2);
+    call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, viewVehicle3, 0x2d00u));
+    call.leave(s1, call.reg(v0) + game2);
     vehicle = call.reg(s1);
     call.move(a2, s3);
     call.move(a1, s1);
@@ -2250,11 +2269,11 @@ rangeFirst:
 rangeSecond:
     {
         const uint32_t playerMode2 = as<TrafficDirector>(call.reg(s0))->playerMode;
-        const uint32_t v0Value2 = static_cast<int64_t>(wide(playerMode2)) < 2;
+        v0Value2 = static_cast<int64_t>(wide(playerMode2)) < 2;
         f[21] = f[0];
         call.leave(v0, v0Value2);
     }
-    if (call.reg64(v0) != 0)
+    if (wide(v0Value2) != 0)
         goto firstGate;
     // type: s3 Vehicle
     {
@@ -2316,10 +2335,10 @@ firstFar:
     {
         const uint32_t firstGateState = as<TrafficDirector>(call.reg(s0))->firstGateState;
         const uint32_t v0Value3 = firstGateState - 0x2;
-        const uint32_t v0Value4 = wide(v0Value3) < 0x2ull;
+        v0Value4 = wide(v0Value3) < 0x2ull;
         call.leave(v0, v0Value4);
     }
-    if (call.reg64(v0) != 0)
+    if (wide(v0Value4) != 0)
     {
         as<TrafficDirector>(call.reg(s0))->firstGateState = 0;
         goto secondGate;
@@ -2356,10 +2375,10 @@ secondFar:
     {
         const uint32_t secondGateState = as<TrafficDirector>(call.reg(s0))->secondGateState;
         const uint32_t v0Value5 = secondGateState - 0x2;
-        const uint32_t v0Value6 = wide(v0Value5) < 0x2ull;
+        v0Value6 = wide(v0Value5) < 0x2ull;
         call.leave(v0, v0Value6);
     }
-    if (call.reg64(v0) != 0)
+    if (wide(v0Value6) != 0)
     {
         as<TrafficDirector>(call.reg(s0))->secondGateState = 0;
         goto gates;
@@ -2369,7 +2388,7 @@ gates:
 firstState:
     call.leave(v0, 2);
     call.move(a0, s0);
-    if (call.reg64(v1) != call.reg64(v0))
+    if (call.reg64(v1) != 2ull)
         goto firstNotBlocked;
     call.leave(a1, as<TrafficDirector>(call.reg(s0))->firstDirector[0].highway);
     call.leave(a2, as<TrafficDirector>(call.reg(s0))->secondDirector[0].highway);
@@ -2423,7 +2442,7 @@ firstClosing2:
 secondState:
     call.leave(v0, 2);
     call.move(a0, s0);
-    if (call.reg64(v1) != call.reg64(v0))
+    if (call.reg64(v1) != 2ull)
         goto secondNotBlocked;
     call.leave(a1, as<TrafficDirector>(call.reg(s0))->secondDirector[0].highway);
     call.leave(a2, as<TrafficDirector>(call.reg(s0))->firstDirector[0].highway);
@@ -2515,6 +2534,18 @@ TMB_WAITS(0x18d030);
 // the lane.
 TMB_ROUTINE(0x18d9c8, "update__15HighwayDirectorP7Vehicle", calls, none)
 {
+    uint32_t a0Value;
+    uint32_t a1Value;
+    uint32_t lanes;
+    uint64_t v0Value;
+    uint32_t v0Value10;
+    uint32_t v0Value2;
+    uint32_t v0Value3;
+    uint32_t v0Value4;
+    uint32_t v0Value5;
+    uint32_t v0Value7;
+    uint32_t v0Value8;
+    uint32_t v1Value;
     enum
     {
         at = 1, v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, s0 = 16, s1 = 17, s2 = 18, s3 = 19, s4 = 20, s5 = 21, s6 = 22, s7 = 23, sp = 29, fp = 30, ra = 31
@@ -2569,13 +2600,13 @@ TMB_ROUTINE(0x18d9c8, "update__15HighwayDirectorP7Vehicle", calls, none)
     if (call.callGuest(8, kGetVehicleSegment, kSegment)) return;
 segment:
     {
-        const uint64_t v0Value = call.reg64(v0);
+        v0Value = call.reg64(v0);
         const uint32_t numSegments = as<HighwayDirector>(call.reg(s1))->numSegments;
-        const uint32_t a1Value = static_cast<uint32_t>(v0Value) + 1;
-        const uint32_t a0Value = static_cast<uint32_t>(v0Value) - 0x1;
-        const uint32_t v1Value = static_cast<int64_t>(v0Value) < 1;
+        a1Value = static_cast<uint32_t>(v0Value) + 1;
+        a0Value = static_cast<uint32_t>(v0Value) - 0x1;
+        v1Value = static_cast<int64_t>(v0Value) < 1;
         const uint32_t s5Value = numSegments - 0x1;
-        const uint32_t v0Value2 = static_cast<int64_t>(wide(a1Value)) < static_cast<int64_t>(wide(numSegments));
+        v0Value2 = static_cast<int64_t>(wide(a1Value)) < static_cast<int64_t>(wide(numSegments));
         call.leave(v0, v0Value2);
         call.leave(v1, v1Value);
         call.leave(a0, a0Value);
@@ -2584,11 +2615,11 @@ segment:
         call.leave64(s4, v0Value);
         call.leave(s5, s5Value);
     }
-    if (call.reg64(v1) == 0)
-        call.leave64(s7, call.reg64(a0));
-    if (call.reg64(v0) != 0)
-        call.leave64(s5, call.reg64(a1));
-    if (static_cast<int64_t>(call.reg64(s4)) < 0)
+    if (wide(v1Value) == 0)
+        call.leave64(s7, wide(a0Value));
+    if (wide(v0Value2) != 0)
+        call.leave64(s5, wide(a1Value));
+    if (static_cast<int64_t>(v0Value) < 0)
         goto offHighway;
     call.leave(v0, static_cast<int64_t>(call.reg64(a2)) < static_cast<int64_t>(call.reg64(s4)));
     call.leave(s2, call.reg(s4) - 0x2);
@@ -2624,12 +2655,12 @@ pruneBehind:
 prunedBehind:
     {
         const uint32_t s0Value = call.reg(s0) + 1;
-        const uint32_t v0Value3 = static_cast<int64_t>(wide(s0Value)) < static_cast<int64_t>(call.reg64(s2));
+        v0Value3 = static_cast<int64_t>(wide(s0Value)) < static_cast<int64_t>(call.reg64(s2));
         call.leave(v0, v0Value3);
         call.leave(a1, s0Value);
         call.leave(s0, s0Value);
     }
-    if (call.reg64(v0) != 0)
+    if (wide(v0Value3) != 0)
     {
         if (call.checkpoint(32, kPruneBehind)) return;
         goto pruneBehind;
@@ -2642,13 +2673,13 @@ noneBehind:
 ahead:
     {
         const uint64_t s3Value = call.reg64(s3);
-        const uint32_t v0Value4 = static_cast<int64_t>(s3Value) < static_cast<int64_t>(call.reg64(a2));
+        v0Value4 = static_cast<int64_t>(s3Value) < static_cast<int64_t>(call.reg64(a2));
         const uint64_t fpValue = call.reg64(fp);
         call.leave(v0, v0Value4);
         call.leave64(a1, fpValue);
         call.leave64(s0, s3Value);
     }
-    if (call.reg64(v0) == 0)
+    if (wide(v0Value4) == 0)
         goto notify;
     call.move(a1, s0);
 pruneAhead:
@@ -2658,12 +2689,12 @@ prunedAhead:
     {
         const uint32_t s0Value2 = call.reg(s0) + 1;
         const uint32_t numSegments2 = as<HighwayDirector>(call.reg(s1))->numSegments;
-        const uint32_t v0Value5 = static_cast<int64_t>(wide(s0Value2)) < static_cast<int64_t>(wide(numSegments2));
+        v0Value5 = static_cast<int64_t>(wide(s0Value2)) < static_cast<int64_t>(wide(numSegments2));
         call.leave(v0, v0Value5);
         call.leave(a1, s0Value2);
         call.leave(s0, s0Value2);
     }
-    if (call.reg64(v0) != 0)
+    if (wide(v0Value5) != 0)
     {
         if (call.checkpoint(32, kPruneAhead)) return;
         goto pruneAhead;
@@ -2677,15 +2708,15 @@ notified:
         const uint32_t numSegments3 = as<HighwayDirector>(call.reg(s1))->numSegments;
         f[20] = 0x3f000000u;
         const uint32_t v0Value6 = numSegments3 - 0x1;
-        const uint32_t v0Value7 = static_cast<int64_t>(call.reg64(s5)) < static_cast<int64_t>(wide(v0Value6));
+        v0Value7 = static_cast<int64_t>(call.reg64(s5)) < static_cast<int64_t>(wide(v0Value6));
         call.leave(at, 0x3f000000);
         call.leave(v0, v0Value7);
         call.leave(s3, 0);
     }
-    if (call.reg64(v0) == 0)
+    if (wide(v0Value7) == 0)
         goto masks;
     call.leave(at, 0x3fc00000); // 1.5f
-    f[20] = call.reg(at);
+    f[20] = 0x3fc00000u;
 masks:
     call.move(s0, s7);
     if (call.reg64(s6) != 0)
@@ -2722,12 +2753,12 @@ segmentChanged:
     }
     {
         const uint32_t numSegments4 = as<HighwayDirector>(call.reg(s1))->numSegments;
-        const uint32_t v0Value8 = static_cast<int64_t>(call.reg64(a1)) < static_cast<int64_t>(wide(numSegments4));
+        v0Value8 = static_cast<int64_t>(call.reg64(a1)) < static_cast<int64_t>(wide(numSegments4));
         const uint64_t s3Value2 = call.reg64(s3);
         call.leave(v0, v0Value8);
         call.leave64(a2, s3Value2);
     }
-    if (call.reg64(v0) == 0)
+    if (wide(v0Value8) == 0)
         goto populated;
     call.move(a0, s1);
     if (call.callGuest(8, kPopulateSegment, kPopulated)) return;
@@ -2736,7 +2767,7 @@ populated:
 newSegment:
     as<HighwayDirector>(call.reg(s1))->carSpawns[0].segment = call.reg(s4);
     call.leave(at, 0x3f800000); // 1.0f
-    f[13] = call.reg(at);
+    f[13] = 0x3f800000u;
     f[12] = as<HighwayDirector>(call.reg(s1))->carSpawns[0].spawnClock;
     if (call.callGuest(8, kMathfRandf, kCredited)) return;
 credited:
@@ -2747,7 +2778,7 @@ sameSegment:
     if (static_cast<int64_t>(call.reg64(s7)) <= 0)
         goto tick;
     call.leave(at, 0x42680000); // 58.0f
-    f[0] = call.reg(at);
+    f[0] = 0x42680000u;
     bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
     call.leave(s2, 0);
     if (!bozo::fcond(ctx))
@@ -2758,11 +2789,11 @@ sameSegment:
     {
         f[21] = 0x3f800000u;
         // type: a0 Highway
-        const uint32_t lanes = as<Highway>(call.reg(a0))->lanes;
+        lanes = as<Highway>(call.reg(a0))->lanes;
         call.leave(at, 0x3f800000);
         call.leave(v1, lanes);
     }
-    call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(v0), call.reg(v1)));
+    call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(v0), lanes));
     {
         const uint32_t v0Value9 = call.reg(v0) << 4;
         const uint32_t s0Value3 = call.reg(a0) + v0Value9;
@@ -2782,11 +2813,11 @@ lane:
     // type: a0 Highway
     {
         const uint32_t lanes2 = as<Highway>(call.reg(a0))->lanes;
-        const uint32_t v0Value10 = static_cast<int64_t>(call.reg64(s2)) < static_cast<int64_t>(wide(lanes2));
+        v0Value10 = static_cast<int64_t>(call.reg64(s2)) < static_cast<int64_t>(wide(lanes2));
         call.leave(v0, v0Value10);
     }
     {
-        const bool c = call.reg64(v0) == 0;
+        const bool c = wide(v0Value10) == 0;
         call.leave(v0, static_cast<uint32_t>(static_cast<int32_t>(call.reg(s3)) >> (call.reg(s2) & 31u)));
         if (c)
             goto clockReset;
@@ -2810,7 +2841,7 @@ lane:
     goto creditKept;
 credit:
     call.leave(at, 0x3f800000); // 1.0f
-    f[20] = call.reg(at);
+    f[20] = 0x3f800000u;
     bozo::fcompare(ctx, bozo::ps2f::le(f[20], f[0]));
     if (!bozo::fcond(ctx))
     {
@@ -2833,7 +2864,7 @@ clockReset:
     goto done;
 tick:
     call.leave(at, 0x3f800000); // 1.0f
-    f[0] = call.reg(at);
+    f[0] = 0x3f800000u;
     f[0] = bozo::fadd(ctx, f[1], f[0]);
     as<HighwayDirector>(call.reg(s1))->carSpawns[0].spawnClock = f[0];
 done:
@@ -2865,6 +2896,31 @@ TMB_WAITS(0x18d9c8);
 // s5 the car index, s0 the record offset (then the waypoint), s1 the waypoint, s2 the lane.
 TMB_ROUTINE(0x18dcc0, "update__15HighwayDirectorP7VehicleT1", calls, none)
 {
+    uint32_t a0Value5;
+    uint32_t a1Value2;
+    uint32_t a1Value3;
+    uint32_t a1Value4;
+    uint32_t a2Value;
+    uint32_t s1Value2;
+    uint32_t segment3;
+    uint32_t v0Value10;
+    uint32_t v0Value12;
+    uint32_t v0Value13;
+    uint32_t v0Value14;
+    uint32_t v0Value19;
+    uint32_t v0Value2;
+    uint32_t v0Value21;
+    uint32_t v0Value23;
+    uint32_t v0Value28;
+    uint32_t v0Value3;
+    uint64_t v0Value32;
+    uint32_t v0Value33;
+    uint32_t v0Value4;
+    uint32_t v0Value6;
+    uint32_t v0Value8;
+    uint32_t v0Value9;
+    uint32_t v1Value10;
+    uint32_t v1Value2;
     enum
     {
         at = 1, v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, s0 = 16, s1 = 17, s2 = 18, s3 = 19, s4 = 20, s5 = 21, s6 = 22, s7 = 23, sp = 29, fp = 30, ra = 31
@@ -2939,14 +2995,14 @@ segment2:
         const uint32_t carSegment = as<HighwayDirectorUpdate2Frame>(call.sp())->carSegment;
         const uint64_t v0Value = call.reg64(v0);
         as<HighwayDirectorUpdate2Frame>(call.sp())->car2Segment = static_cast<uint32_t>(v0Value);
-        const uint32_t v0Value2 = static_cast<int64_t>(wide(carSegment)) < static_cast<int64_t>(v0Value);
+        v0Value2 = static_cast<int64_t>(wide(carSegment)) < static_cast<int64_t>(v0Value);
         call.leave(v0, v0Value2);
         call.leave64(v1, v0Value);
         call.leave(a0, carSegment);
         call.leave(a1, carSegment);
         call.leave(a2, carSegment);
     }
-    if (call.reg64(v0) != 0)
+    if (wide(v0Value2) != 0)
         goto checkFirst;
     goto ordered;
 ordered:
@@ -2960,24 +3016,24 @@ checkFirst:
     }
     {
         const uint32_t numSegments = as<HighwayDirector>(call.reg(s3))->numSegments;
-        const uint32_t v0Value3 = static_cast<int64_t>(wide(numSegments)) < static_cast<int64_t>(call.reg64(a0));
+        v0Value3 = static_cast<int64_t>(wide(numSegments)) < static_cast<int64_t>(call.reg64(a0));
         const uint32_t car2Segment = as<HighwayDirectorUpdate2Frame>(call.sp())->car2Segment;
         call.leave(v0, v0Value3);
         call.leave(a0, car2Segment);
     }
-    if (call.reg64(v0) == 0)
+    if (wide(v0Value3) == 0)
         goto onHighway;
 checkSecond:
     if (static_cast<int64_t>(call.reg64(a0)) < 0)
         goto offHighway;
     {
         const uint32_t numSegments2 = as<HighwayDirector>(call.reg(s3))->numSegments;
-        const uint32_t v0Value4 = static_cast<int64_t>(wide(numSegments2)) < static_cast<int64_t>(call.reg64(a0));
+        v0Value4 = static_cast<int64_t>(wide(numSegments2)) < static_cast<int64_t>(call.reg64(a0));
         const uint32_t s1Value = call.reg(a1) - 0x2;
         call.leave(v0, v0Value4);
         call.leave(s1, s1Value);
     }
-    if (call.reg64(v0) == 0)
+    if (wide(v0Value4) == 0)
         goto prune;
 offHighway:
     call.move(a0, s3);
@@ -3015,12 +3071,12 @@ pruneBehind:
 prunedBehind:
     {
         const uint32_t s0Value2 = call.reg(s0) + 1;
-        const uint32_t v0Value6 = static_cast<int64_t>(wide(s0Value2)) < static_cast<int64_t>(call.reg64(s1));
+        v0Value6 = static_cast<int64_t>(wide(s0Value2)) < static_cast<int64_t>(call.reg64(s1));
         call.leave(v0, v0Value6);
         call.leave(a1, s0Value2);
         call.leave(s0, s0Value2);
     }
-    if (call.reg64(v0) != 0)
+    if (wide(v0Value6) != 0)
     {
         if (call.checkpoint(32, kPruneBehind)) return;
         goto pruneBehind;
@@ -3058,12 +3114,12 @@ pruneBetween:
 prunedBetween:
     {
         const uint32_t s0Value3 = call.reg(s0) + 1;
-        const uint32_t v0Value8 = static_cast<int64_t>(wide(s0Value3)) < static_cast<int64_t>(call.reg64(s2));
+        v0Value8 = static_cast<int64_t>(wide(s0Value3)) < static_cast<int64_t>(call.reg64(s2));
         call.leave(v0, v0Value8);
         call.leave(a1, s0Value3);
         call.leave(s0, s0Value3);
     }
-    if (call.reg64(v0) != 0)
+    if (wide(v0Value8) != 0)
     {
         if (call.checkpoint(32, kPruneBetween)) return;
         goto pruneBetween;
@@ -3072,13 +3128,13 @@ prunedBetween:
 ahead:
     {
         const uint64_t s5Value3 = call.reg64(s5);
-        const uint32_t v0Value9 = static_cast<int64_t>(s5Value3) < static_cast<int64_t>(call.reg64(v0));
+        v0Value9 = static_cast<int64_t>(s5Value3) < static_cast<int64_t>(call.reg64(v0));
         const uint64_t s6Value = call.reg64(s6);
         call.leave(v0, v0Value9);
         call.leave64(a1, s6Value);
         call.leave64(s0, s5Value3);
     }
-    if (call.reg64(v0) == 0)
+    if (wide(v0Value9) == 0)
         goto notify;
     call.move(a1, s0);
 pruneAhead:
@@ -3088,12 +3144,12 @@ prunedAhead:
     {
         const uint32_t s0Value4 = call.reg(s0) + 1;
         const uint32_t numSegments3 = as<HighwayDirector>(call.reg(s3))->numSegments;
-        const uint32_t v0Value10 = static_cast<int64_t>(wide(s0Value4)) < static_cast<int64_t>(wide(numSegments3));
+        v0Value10 = static_cast<int64_t>(wide(s0Value4)) < static_cast<int64_t>(wide(numSegments3));
         call.leave(v0, v0Value10);
         call.leave(a1, s0Value4);
         call.leave(s0, s0Value4);
     }
-    if (call.reg64(v0) != 0)
+    if (wide(v0Value10) != 0)
     {
         if (call.checkpoint(32, kPruneAhead)) return;
         goto pruneAhead;
@@ -3123,11 +3179,11 @@ carMask:
         const uint32_t v0Value11 = call.sp() + call.reg(s4);
         f[20] = 0x3f000000u;
         const uint32_t a0Value = call.read<uint32_t>(v0Value11);
-        const uint32_t s1Value2 = numSegments4 - 0x1;
-        const uint32_t a2Value = a0Value + 1;
+        s1Value2 = numSegments4 - 0x1;
+        a2Value = a0Value + 1;
         const uint32_t a0Value2 = a0Value - 0x1;
-        const uint32_t v1Value2 = static_cast<int64_t>(wide(a2Value)) < static_cast<int64_t>(wide(numSegments4));
-        const uint32_t v0Value12 = static_cast<int64_t>(call.reg64(s5)) < static_cast<int64_t>(wide(a0Value2));
+        v1Value2 = static_cast<int64_t>(wide(a2Value)) < static_cast<int64_t>(wide(numSegments4));
+        v0Value12 = static_cast<int64_t>(call.reg64(s5)) < static_cast<int64_t>(wide(a0Value2));
         call.leave(at, 0x3f000000);
         call.leave(v0, v0Value12);
         call.leave(v1, v1Value2);
@@ -3136,25 +3192,25 @@ carMask:
         call.leave(a2, a2Value);
         call.leave(s1, s1Value2);
     }
-    if (call.reg64(v1) != 0)
-        call.leave64(s1, call.reg64(a2));
-    call.leave(a1, static_cast<int64_t>(call.reg64(s1)) < static_cast<int64_t>(call.reg64(a1)));
-    if (call.reg64(v0) == 0)
+    if (wide(v1Value2) != 0)
+        call.leave64(s1, wide(a2Value));
+    call.leave(a1, static_cast<int64_t>(call.reg64(s1)) < static_cast<int64_t>(wide(s1Value2)));
+    if (wide(v0Value12) == 0)
         call.leave64(a0, 0);
     if (call.reg64(a1) == 0)
         goto masks;
     call.leave(at, 0x3fc00000); // 1.5f
-    f[20] = call.reg(at);
+    f[20] = 0x3fc00000u;
 masks:
     {
         const uint64_t a0Value3 = call.reg64(a0);
-        const uint32_t v0Value13 = static_cast<int64_t>(call.reg64(s1)) < static_cast<int64_t>(a0Value3);
+        v0Value13 = static_cast<int64_t>(call.reg64(s1)) < static_cast<int64_t>(a0Value3);
         const uint32_t s2Value3 = call.reg(a3) - 0x1;
         call.leave(v0, v0Value13);
         call.leave64(s0, a0Value3);
         call.leave(s2, s2Value3);
     }
-    if (call.reg64(v0) != 0)
+    if (wide(v0Value13) != 0)
         goto noMask;
 mask:
     f[12] = as<HighwayDirector>(call.reg(s3))->density;
@@ -3166,7 +3222,7 @@ mask:
 masked:
     {
         const uint32_t a0Value4 = call.reg(fp) + call.reg(s4);
-        const uint32_t a1Value2 = static_cast<int64_t>(call.reg64(s1)) < static_cast<int64_t>(call.reg64(s0));
+        a1Value2 = static_cast<int64_t>(call.reg64(s1)) < static_cast<int64_t>(call.reg64(s0));
         const uint32_t v1Value3 = call.read<uint32_t>(a0Value4);
         const uint64_t v1Value4 = wide(v1Value3) | call.reg64(v0);
         call.write<uint32_t>(a0Value4, static_cast<uint32_t>(v1Value4));
@@ -3174,7 +3230,7 @@ masked:
         call.leave(a0, a0Value4);
         call.leave(a1, a1Value2);
     }
-    if (call.reg64(a1) == 0)
+    if (wide(a1Value2) == 0)
     {
         if (call.checkpoint(32, kMask)) return;
         goto mask;
@@ -3193,12 +3249,12 @@ nextCarMask:
     {
         const uint32_t carSegment2 = as<HighwayDirectorUpdate2Frame>(call.sp())->carSegment;
         const uint32_t car2Segment2 = as<HighwayDirectorUpdate2Frame>(call.sp())->car2Segment;
-        const uint32_t v0Value14 = static_cast<int64_t>(wide(carSegment2)) < static_cast<int64_t>(wide(car2Segment2));
+        v0Value14 = static_cast<int64_t>(wide(carSegment2)) < static_cast<int64_t>(wide(car2Segment2));
         call.leave(v0, v0Value14);
         call.leave(v1, car2Segment2);
     }
     {
-        const bool c = call.reg64(v0) == 0;
+        const bool c = wide(v0Value14) == 0;
         call.leave(v0, as<HighwayDirectorUpdate2Frame>(call.sp())->carMask);
         if (c)
             goto secondAhead;
@@ -3236,33 +3292,33 @@ car:
     call.leave64(v1, bozo::madd(ctx->hi, ctx->lo, call.reg(s5), call.reg(s7)));
     {
         const uint32_t v0Value17 = call.sp() + call.reg(s6);
-        const uint32_t a0Value5 = call.read<uint32_t>(v0Value17);
+        a0Value5 = call.read<uint32_t>(v0Value17);
         // type: v1 HighwayCarSpawn
-        const uint32_t segment3 = as<HighwayCarSpawn>(call.reg(v1))->segment;
+        segment3 = as<HighwayCarSpawn>(call.reg(v1))->segment;
         const uint32_t a2Value2 = call.reg64(s5) < 0x1ull;
         call.leave(v0, v0Value17);
         call.leave(v1, segment3);
         call.leave(a0, a0Value5);
         call.leave(a2, a2Value2);
     }
-    if (call.reg64(a0) == call.reg64(v1))
+    if (wide(a0Value5) == wide(segment3))
         goto sameSegment;
     {
         const uint32_t v0Value18 = call.reg(a0) - call.reg(v1);
-        const uint32_t a1Value3 = call.reg(a0) + v0Value18;
+        a1Value3 = call.reg(a0) + v0Value18;
         call.leave(v0, v0Value18);
         call.leave(a1, a1Value3);
     }
     call.leave64(s0, bozo::mult(ctx->hi, ctx->lo, call.reg(s5), call.reg(s7)));
-    if (static_cast<int64_t>(call.reg64(a1)) < 0)
+    if (static_cast<int64_t>(wide(a1Value3)) < 0)
         goto newSegment;
     {
         const uint32_t numSegments5 = as<HighwayDirector>(call.reg(s3))->numSegments;
-        const uint32_t v0Value19 = static_cast<int64_t>(call.reg64(a1)) < static_cast<int64_t>(wide(numSegments5));
+        v0Value19 = static_cast<int64_t>(call.reg64(a1)) < static_cast<int64_t>(wide(numSegments5));
         call.leave(v0, v0Value19);
     }
     {
-        const bool c = call.reg64(v0) == 0;
+        const bool c = wide(v0Value19) == 0;
         call.leave(v0, call.reg(a2) << 2);
         if (c)
             goto populated;
@@ -3271,23 +3327,23 @@ car:
         const uint32_t v1Value6 = call.sp() + call.reg(v0);
         const uint32_t v1Value7 = call.read<uint32_t>(v1Value6);
         const uint32_t v0Value20 = v1Value7 - 0x1;
-        const uint32_t v0Value21 = static_cast<int64_t>(call.reg64(a1)) < static_cast<int64_t>(wide(v0Value20));
+        v0Value21 = static_cast<int64_t>(call.reg64(a1)) < static_cast<int64_t>(wide(v0Value20));
         call.leave(v0, v0Value21);
         call.leave(v1, v1Value7);
     }
     {
-        const bool c = call.reg64(v0) != 0;
+        const bool c = wide(v0Value21) != 0;
         call.leave(v0, call.reg(fp) + call.reg(s6));
         if (c)
             goto populate;
     }
     {
         const uint32_t v0Value22 = call.reg(v1) + 1;
-        const uint32_t v0Value23 = static_cast<int64_t>(wide(v0Value22)) < static_cast<int64_t>(call.reg64(a1));
+        v0Value23 = static_cast<int64_t>(wide(v0Value22)) < static_cast<int64_t>(call.reg64(a1));
         call.leave(v0, v0Value23);
     }
     {
-        const bool c = call.reg64(v0) == 0;
+        const bool c = wide(v0Value23) == 0;
         call.leave(v0, call.reg(fp) + call.reg(s6));
         if (c)
             goto populated;
@@ -3334,27 +3390,27 @@ credited:
 sameSegment:
     {
         const uint32_t v0Value26 = call.reg(a2) << 2;
-        const uint32_t a1Value4 = static_cast<int64_t>(call.reg64(a0)) < 1;
+        a1Value4 = static_cast<int64_t>(call.reg64(a0)) < 1;
         const uint32_t v1Value9 = call.sp() + v0Value26;
         const uint32_t a0Value7 = call.reg(a0) - 0x1;
-        const uint32_t v1Value10 = call.read<uint32_t>(v1Value9);
+        v1Value10 = call.read<uint32_t>(v1Value9);
         call.leave(v0, v0Value26);
         call.leave(v1, v1Value10);
         call.leave(a0, a0Value7);
         call.leave(a1, a1Value4);
     }
-    if (call.reg64(a1) != 0)
+    if (wide(a1Value4) != 0)
         call.leave64(a0, 0);
-    call.leave(v0, static_cast<int64_t>(call.reg64(a0)) < static_cast<int64_t>(call.reg64(v1)));
+    call.leave(v0, static_cast<int64_t>(call.reg64(a0)) < static_cast<int64_t>(wide(v1Value10)));
     call.leave(a1, 0);
     if (call.reg64(v0) != 0)
         goto ownSegment;
     {
         const uint32_t v0Value27 = call.reg(v1) + 1;
-        const uint32_t v0Value28 = static_cast<int64_t>(wide(v0Value27)) < static_cast<int64_t>(call.reg64(a0));
+        v0Value28 = static_cast<int64_t>(wide(v0Value27)) < static_cast<int64_t>(call.reg64(a0));
         call.leave(v0, v0Value28);
     }
-    if (call.reg64(v0) == 0)
+    if (wide(v0Value28) == 0)
         goto spawnCheck;
 ownSegment:
     call.leave(a1, 1);
@@ -3366,7 +3422,7 @@ spawnCheck:
     if (static_cast<int64_t>(call.reg64(a0)) <= 0)
         goto tick;
     call.leave(at, 0x42680000); // 58.0f
-    f[1] = call.reg(at);
+    f[1] = 0x42680000u;
     ctx->lo = call.reg64(v1);
     call.leave64(v0, bozo::madd(ctx->hi, ctx->lo, call.reg(s5), call.reg(s7)));
     // type: v0 HighwayCarSpawn 0x4
@@ -3395,11 +3451,11 @@ lane:
         const uint32_t v1Value11 = call.reg(fp) + call.reg(s6);
         const uint32_t v0Value30 = call.read<uint32_t>(v1Value11);
         const uint32_t v0Value31 = static_cast<uint32_t>(static_cast<int32_t>(v0Value30) >> (call.reg(s2) & 31u));
-        const uint64_t v0Value32 = wide(v0Value31) & 0x1ull;
+        v0Value32 = wide(v0Value31) & 0x1ull;
         call.leave64(v0, v0Value32);
         call.leave(v1, v1Value11);
     }
-    if (call.reg64(v0) != 0)
+    if (v0Value32 != 0)
     {
         // type: a2 Highway
         call.leave(v0, as<Highway>(call.reg(a2))->lanes);
@@ -3422,7 +3478,7 @@ credit:
     // type: s0 HighwayCarSpawn 0x8
     f[0] = as<HighwayCarSpawn>(call.reg(s0) - 0x8)->spawnCredit;
     call.leave(at, 0x3f800000); // 1.0f
-    f[20] = call.reg(at);
+    f[20] = 0x3f800000u;
     bozo::fcompare(ctx, bozo::ps2f::le(f[20], f[0]));
     call.move(a0, s3);
     if (!bozo::fcond(ctx))
@@ -3444,13 +3500,13 @@ nextLaneLoaded:
 nextLane:
     {
         const uint32_t s2Value4 = call.reg(s2) + 1;
-        const uint32_t v0Value33 = static_cast<int64_t>(wide(s2Value4)) < static_cast<int64_t>(call.reg64(v0));
+        v0Value33 = static_cast<int64_t>(wide(s2Value4)) < static_cast<int64_t>(call.reg64(v0));
         const uint32_t s1Value4 = call.reg(s1) + 0x10;
         call.leave(v0, v0Value33);
         call.leave(s1, s1Value4);
         call.leave(s2, s2Value4);
     }
-    if (call.reg64(v0) != 0)
+    if (wide(v0Value33) != 0)
     {
         if (call.checkpoint(32, kLane)) return;
         goto lane;

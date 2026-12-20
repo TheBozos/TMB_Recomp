@@ -806,6 +806,7 @@ TMB_RESUMES(0x1c2a78, 0x1c2a90u, 0x1c2ad0u);
 // s2 the refused tries, s3 bytes + 0x7ff, s4 the bytes, s5 the start lsn.
 TMB_ROUTINE(0x1c2318, "fileReads__FPcPvUi", calls, none)
 {
+    uint32_t v0Value2;
     enum
     {
         v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, s0 = 16, s1 = 17, s2 = 18, s3 = 19, s4 = 20, s5 = 21, s6 = 22, sp = 29, ra = 31
@@ -878,12 +879,12 @@ found:
     {
         const uint32_t cdFileSize = as<FileReadsFrame>(call.sp())->cdFileSize;
         const uint32_t v0Value = call.reg(v0) << 19;
-        const uint32_t v0Value2 = wide(v0Value) < wide(cdFileSize);
+        v0Value2 = wide(v0Value) < wide(cdFileSize);
         call.leave(v0, v0Value2);
         call.leave(v1, cdFileSize);
         call.leave(s4, 0x80000);
     }
-    if (call.reg64(v0) != 0)
+    if (wide(v0Value2) != 0)
         goto sized;
     {
         const uint32_t v0Value3 = call.reg(s0) << 19;
@@ -934,11 +935,11 @@ refused:
     call.leave(s2, call.reg(s2) + 1);
     call.leave(v0, 1);
     call.leave(s1, 0);
-    if (call.reg64(s2) == call.reg64(v0))
+    if (call.reg64(s2) == 1ull)
         goto printRefused;
     call.leave(v0, 0xc8);
-    bozo::div(ctx->hi, ctx->lo, call.reg(s2), call.reg(v0));
-    if (call.reg64(v0) == 0)
+    bozo::div(ctx->hi, ctx->lo, call.reg(s2), 0xc8u);
+    if (0xc8ull == 0)
     {
         ctx->pc = 0x1c2430;
         bozo_break(rdram, ctx, rt, 0x7);
@@ -1065,7 +1066,7 @@ readyTried:
     if (call.callGuest(8, kFileMakeDirTree, kTreeMade)) return;
 treeMade:
     call.leave(v0, 1);
-    sdata->cdHasBeenInitialized = call.reg(v0);
+    sdata->cdHasBeenInitialized = 1u;
 readyAgain:
     call.leave(a0, 0);
     if (call.callGuest(8, kLib2124b8, kReadyAgainTried)) return;
@@ -1102,6 +1103,23 @@ TMB_WAITS(0x1c24e8);
 // next queue slot, sp+0x1020 the queue entry being walked.
 TMB_ROUTINE(0x1c2c30, "fileMakeDirTree__Fv", calls, none)
 {
+    uint64_t a0Value4;
+    uint32_t a1Value;
+    uint32_t cdSectorBuffer3;
+    uint32_t flags;
+    uint32_t flags2;
+    uint32_t length2;
+    uint32_t nameLength;
+    uint32_t queueNext;
+    uint32_t queuedCount;
+    uint32_t s7Value;
+    uint32_t s7Value3;
+    uint32_t v0Value19;
+    uint32_t v0Value26;
+    uint32_t v0Value30;
+    uint32_t v0Value34;
+    uint32_t v0Value35;
+    uint32_t v1Value;
     enum
     {
         v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8, s0 = 16, s1 = 17, s2 = 18, s3 = 19, s4 = 20, s5 = 21, s6 = 22, s7 = 23, sp = 29, fp = 30, ra = 31
@@ -1152,7 +1170,7 @@ TMB_ROUTINE(0x1c2c30, "fileMakeDirTree__Fv", calls, none)
     call.leave(v0, 0x14);
     call.leave(sp, call.sp() - 0x10e0);
     {
-        call.write<uint8_t>(sym::cdReadMode, call.reg(v0));
+        call.write<uint8_t>(sym::cdReadMode, 0x14u);
         as<FileMakeDirTreeFrame>(call.sp())->savedS3 = call.reg64(s3);
         // cdSectorBuffer;
         as<FileMakeDirTreeFrame>(call.sp())->savedS0 = call.reg64(s0);
@@ -1180,11 +1198,11 @@ clearSector:
     {
         const uint32_t v0Value2 = call.reg(s7) + call.reg(v1);
         element<&GameData::cdSectorBuffer>(v0Value2) = 0;
-        const uint32_t s7Value = call.reg(s7) - 0x1;
+        s7Value = call.reg(s7) - 0x1;
         call.leave(v0, v0Value2);
         call.leave(s7, s7Value);
     }
-    if (static_cast<int64_t>(call.reg64(s7)) >= 0)
+    if (static_cast<int64_t>(wide(s7Value)) >= 0)
     {
         if (call.checkpoint(32, kClearSector)) return;
         goto clearSector;
@@ -1199,11 +1217,11 @@ clearToc:
     {
         const uint32_t v0Value3 = call.reg(s7) + call.reg(v1);
         element<&CdFileSystemEntry::name>(v0Value3) = 0;
-        const uint32_t s7Value3 = call.reg(s7) - 0x1;
+        s7Value3 = call.reg(s7) - 0x1;
         call.leave(v0, v0Value3);
         call.leave(s7, s7Value3);
     }
-    if (static_cast<int64_t>(call.reg64(s7)) >= 0)
+    if (static_cast<int64_t>(wide(s7Value3)) >= 0)
     {
         if (call.checkpoint(32, kClearToc)) return;
         goto clearToc;
@@ -1227,15 +1245,15 @@ rootExtent:
     if (call.callGuest(8, kFourCharsToInt, kRootSize)) return;
 rootSize:
     {
-        const uint32_t a1Value = call.reg(v0) + 0x7ff;
-        const uint32_t v1Value = static_cast<int64_t>(0xffffffffffffffffull) < static_cast<int64_t>(wide(a1Value));
+        a1Value = call.reg(v0) + 0x7ff;
+        v1Value = static_cast<int64_t>(0xffffffffffffffffull) < static_cast<int64_t>(wide(a1Value));
         const uint32_t v0Value4 = call.reg(v0) + 0xffe;
         call.leave(v0, v0Value4);
         call.leave(v1, v1Value);
         call.leave(a1, a1Value);
     }
-    if (call.reg64(v1) != 0)
-        call.leave64(v0, call.reg64(a1));
+    if (wide(v1Value) != 0)
+        call.leave64(v0, wide(a1Value));
     {
         const uint32_t a0Value = call.sp() + call.reg(s0);
         const uint32_t dirStart = as<FileMakeDirTreeFrame>(call.sp())->dirStart;
@@ -1246,14 +1264,14 @@ rootSize:
         const uint32_t v0Value6 = countColumn + call.reg(s0);
         const uint32_t dirSectorCount = as<FileMakeDirTreeFrame>(call.sp())->dirSectorCount;
         call.write<uint64_t>(v0Value6, wide(dirSectorCount));
-        const uint32_t queueNext = as<FileMakeDirTreeFrame>(call.sp())->queueNext;
-        const uint32_t queuedCount = as<FileMakeDirTreeFrame>(call.sp())->queuedCount;
+        queueNext = as<FileMakeDirTreeFrame>(call.sp())->queueNext;
+        queuedCount = as<FileMakeDirTreeFrame>(call.sp())->queuedCount;
         call.leave(v0, queueNext);
         call.leave(v1, queuedCount);
         call.leave(a0, a0Value);
     }
     {
-        const bool c = call.reg64(v0) == call.reg64(v1);
+        const bool c = wide(queueNext) == wide(queuedCount);
         call.leave(v1, as<FileMakeDirTreeFrame>(call.sp())->countColumn);
         if (c)
             goto done;
@@ -1274,7 +1292,7 @@ directory:
         const uint32_t v1Value2 = call.sp() + v0Value9;
         const uint32_t queueEntry2 = as<FileMakeDirTreeFrame>(call.sp())->queueEntry;
         const uint64_t a0Value3 = a0Value2 << 32;
-        const uint64_t a0Value4 = static_cast<uint64_t>(static_cast<int64_t>(a0Value3) >> 32);
+        a0Value4 = static_cast<uint64_t>(static_cast<int64_t>(a0Value3) >> 32);
         const uint32_t v0Value10 = queueEntry2 + 0x10;
         as<FileMakeDirTreeFrame>(call.sp())->queueEntry = v0Value10;
         const uint64_t v0Value11 = call.read<uint64_t>(v1Value2);
@@ -1292,7 +1310,7 @@ directory:
         call.leave64(s5, s3Value);
         call.leave(s7, 0);
     }
-    if (static_cast<int64_t>(call.reg64(a0)) <= 0)
+    if (static_cast<int64_t>(a0Value4) <= 0)
         goto nextDirectory;
     {
         const uint32_t queuedCount2 = as<FileMakeDirTreeFrame>(call.sp())->queuedCount;
@@ -1360,12 +1378,12 @@ sizeRead:
         goto childEntry;
     {
         const uint32_t v0Value18 = call.reg(s1) + call.reg(a0);
-        const uint32_t cdSectorBuffer3 = element<&GameData::cdSectorBuffer>(v0Value18 + 0x21);
+        cdSectorBuffer3 = element<&GameData::cdSectorBuffer>(v0Value18 + 0x21);
         call.leave(v0, cdSectorBuffer3);
         call.leave(v1, 1);
         call.leave(s0, 0);
     }
-    if (call.reg64(v0) == call.reg64(v1))
+    if (wide(cdSectorBuffer3) == 1ull)
         goto entryMade;
     if (call.reg64(v0) != 0)
     {
@@ -1375,12 +1393,12 @@ sizeRead:
     }
     {
         const uint32_t queueNext4 = as<FileMakeDirTreeFrame>(call.sp())->queueNext;
-        const uint32_t v0Value19 = static_cast<int64_t>(wide(queueNext4)) < 2;
+        v0Value19 = static_cast<int64_t>(wide(queueNext4)) < 2;
         call.leave(v0, v0Value19);
         call.leave(v1, queueNext4);
     }
     {
-        const bool c = call.reg64(v0) != 0;
+        const bool c = wide(v0Value19) != 0;
         call.leave(v0, 0x2e);
         if (c)
             goto dotEntry;
@@ -1435,7 +1453,7 @@ entryMade:
     {
         const uint64_t v1Value6 = call.reg64(s4) << 32;
         const uint64_t v1Value7 = static_cast<uint64_t>(static_cast<int64_t>(v1Value6) >> 32);
-        const uint32_t flags = as<IsoDirRecord>(call.reg(v0))->flags;
+        flags = as<IsoDirRecord>(call.reg(v0))->flags;
         const uint64_t a0Value6 = call.reg64(s6) << 32;
         const uint64_t a0Value7 = static_cast<uint64_t>(static_cast<int64_t>(a0Value6) >> 32);
         as<CdFileSystemEntry>(call.reg(s3))->size = static_cast<uint32_t>(v1Value7);
@@ -1445,7 +1463,7 @@ entryMade:
         call.leave64(a0, a0Value7);
         call.leave(a1, flags);
     }
-    if (call.reg64(a1) != call.reg64(v1))
+    if (wide(flags) != 2ull)
         goto copyName;
     call.leave(v0, as<FileMakeDirTreeFrame>(call.sp())->childAdded);
     call.leave(v1, as<FileMakeDirTreeFrame>(call.sp())->queuedCount);
@@ -1472,12 +1490,12 @@ copyName:
     {
         const uint32_t v1Value10 = call.reg(fp) + call.reg(t0);
         // type: v1Value10 IsoDirRecord 0x20
-        const uint32_t nameLength = as<IsoDirRecord>(v1Value10 - 0x20)->nameLength;
+        nameLength = as<IsoDirRecord>(v1Value10 - 0x20)->nameLength;
         call.leave(v0, nameLength);
         call.leave(v1, v1Value10);
         call.leave(a2, 0);
     }
-    if (call.reg64(v0) == 0)
+    if (wide(nameLength) == 0)
         goto nameDone;
     {
         // cdSectorBuffer;
@@ -1495,14 +1513,14 @@ nameChar:
         const uint32_t a2Value = call.reg(a2) + 1;
         const uint32_t a1Value4 = call.reg(a1) + 1;
         element<&CdFileSystemEntry::name>(a0Value9) = v1Value11;
-        const uint32_t v0Value26 = static_cast<int64_t>(wide(a2Value)) < static_cast<int64_t>(call.reg64(a3));
+        v0Value26 = static_cast<int64_t>(wide(a2Value)) < static_cast<int64_t>(call.reg64(a3));
         call.leave(v0, v0Value26);
         call.leave(v1, v1Value11);
         call.leave(a0, a0Value9);
         call.leave(a1, a1Value4);
         call.leave(a2, a2Value);
     }
-    if (call.reg64(v0) != 0)
+    if (wide(v0Value26) != 0)
     {
         if (call.checkpoint(32, kNameChar)) return;
         goto nameChar;
@@ -1512,11 +1530,11 @@ nameDone:
     {
         const uint32_t v0Value27 = call.reg(s3) + call.reg(a2);
         element<&CdFileSystemEntry::name>(v0Value27) = 0;
-        const uint32_t flags2 = as<CdFileSystemEntry>(call.reg(s3))->flags;
+        flags2 = as<CdFileSystemEntry>(call.reg(s3))->flags;
         call.leave(v0, 2);
         call.leave(v1, flags2);
     }
-    if (call.reg64(v1) != call.reg64(v0))
+    if (wide(flags2) != 2ull)
     {
         call.leave(s3, call.reg(s3) + 0x20);
         goto nextRecord;
@@ -1525,12 +1543,12 @@ nameDone:
         const uint32_t a0Value10 = call.read<uint32_t>(call.reg(s3) + 0x18);
         const uint32_t v0Value28 = a0Value10 - 0x1;
         const uint32_t v0Value29 = v0Value28 >> 11;
-        const uint32_t v0Value30 = v0Value29 + 1;
+        v0Value30 = v0Value29 + 1;
         call.leave(v0, v0Value30);
         call.leave(v1, 0);
         call.leave(a0, a0Value10);
     }
-    if (call.reg64(v0) == 0)
+    if (wide(v0Value30) == 0)
         goto reserved;
 reserveSector:
     {
@@ -1539,12 +1557,12 @@ reserveSector:
         const uint32_t v0Value32 = v0Value31 >> 11;
         const uint32_t s3Value2 = call.reg(s3) + 0xa0;
         const uint32_t v0Value33 = v0Value32 + 1;
-        const uint32_t v0Value34 = wide(v1Value12) < wide(v0Value33);
+        v0Value34 = wide(v1Value12) < wide(v0Value33);
         call.leave(v0, v0Value34);
         call.leave(v1, v1Value12);
         call.leave(s3, s3Value2);
     }
-    if (call.reg64(v0) != 0)
+    if (wide(v0Value34) != 0)
     {
         if (call.checkpoint(32, kReserveSector)) return;
         goto reserveSector;
@@ -1559,14 +1577,14 @@ nextRecord:
         const uint32_t s1Value = call.reg(s1) + length;
         const uint32_t isoDirRecord2 = s1Value + call.reg(t0);
         // type: isoDirRecord2 IsoDirRecord
-        const uint32_t length2 = as<IsoDirRecord>(isoDirRecord2)->length;
+        length2 = as<IsoDirRecord>(isoDirRecord2)->length;
         const uint32_t a0Value11 = s1Value + 2;
         call.leave(v0, isoDirRecord2);
         call.leave(v1, length2);
         call.leave(a0, a0Value11);
         call.leave(s1, s1Value);
     }
-    if (call.reg64(v1) != 0)
+    if (wide(length2) != 0)
     {
         if (call.checkpoint(32, kRecord)) return;
         goto record;
@@ -1583,12 +1601,12 @@ emptySector:
 nextSector:
     {
         const uint32_t dirSectorCount2 = as<FileMakeDirTreeFrame>(call.sp())->dirSectorCount;
-        const uint32_t v0Value35 = static_cast<int64_t>(call.reg64(s0)) < static_cast<int64_t>(wide(dirSectorCount2));
+        v0Value35 = static_cast<int64_t>(call.reg64(s0)) < static_cast<int64_t>(wide(dirSectorCount2));
         call.leave(v0, v0Value35);
         call.leave(v1, dirSectorCount2);
     }
     {
-        const bool c = call.reg64(v0) != 0;
+        const bool c = wide(v0Value35) != 0;
         call.leave(v0, as<FileMakeDirTreeFrame>(call.sp())->dirStart);
         if (c)
         {
@@ -1637,6 +1655,16 @@ TMB_WAITS(0x1c2c30);
 // s5/s4 its offset, s2 the child list, s0 the child slot.
 TMB_ROUTINE(0x1c3148, "fileCdSearchFile__FP10sceCdlFILEPCc", calls, none)
 {
+    uint64_t a0Value2;
+    uint64_t a1Value5;
+    uint32_t childCount;
+    uint32_t v0Value11;
+    uint32_t v0Value12;
+    uint64_t v0Value3;
+    uint64_t v0Value4;
+    uint32_t v0Value7;
+    uint32_t v0Value8;
+    uint32_t v1Value2;
     enum
     {
         v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8, s0 = 16, s1 = 17, s2 = 18, s3 = 19, s4 = 20, s5 = 21, s6 = 22, s7 = 23, sp = 29, fp = 30, ra = 31
@@ -1684,7 +1712,7 @@ TMB_ROUTINE(0x1c3148, "fileCdSearchFile__FP10sceCdlFILEPCc", calls, none)
             const uint64_t a0Value = call.reg64(a0);
             const uint64_t a1Value2 = static_cast<uint64_t>(static_cast<int8_t>(call.read<uint8_t>(static_cast<uint32_t>(a1Value))));
             as<FileCdSearchFileFrame>(call.sp())->enteredDirectory = 0;
-            const uint64_t a1Value5 = a1Value2;
+            a1Value5 = a1Value2;
             const uint64_t s3Value = a0Value;
             sceCdlFILE = static_cast<uint32_t>(s3Value);
             const uint64_t s4Value5 = s4Value;
@@ -1698,7 +1726,7 @@ TMB_ROUTINE(0x1c3148, "fileCdSearchFile__FP10sceCdlFILEPCc", calls, none)
             call.leave(fp, fpValue);
         }
     }
-    if (call.reg64(a1) != call.reg64(v0))
+    if (a1Value5 != 0x5cull)
         goto missPrinted;
     call.leave64(a0, static_cast<uint64_t>(static_cast<int8_t>(call.read<uint8_t>(call.reg(s7) + 1))));
     call.leave(v1, call.reg(s7) + 1);
@@ -1713,14 +1741,14 @@ componentChar:
     {
         const uint32_t v1Value = call.reg(v1) + 1;
         const uint32_t s4Value2 = call.reg(s4) + 1;
-        const uint64_t a0Value2 = static_cast<uint64_t>(static_cast<int8_t>(call.read<uint8_t>(v1Value)));
+        a0Value2 = static_cast<uint64_t>(static_cast<int8_t>(call.read<uint8_t>(v1Value)));
         call.leave(v0, 0x5c);
         call.leave(v1, v1Value);
         call.leave64(a0, a0Value2);
         call.leave64(a1, a0Value2);
         call.leave(s4, s4Value2);
     }
-    if (call.reg64(a0) == call.reg64(v0))
+    if (a0Value2 == 0x5cull)
         goto endComponent;
     if (call.reg64(a0) != 0)
     {
@@ -1738,18 +1766,18 @@ componentDone:
     {
         const uint32_t v0Value = call.reg(a1) << 24;
         const uint32_t v0Value2 = static_cast<uint32_t>(static_cast<int32_t>(v0Value) >> 24);
-        const uint32_t v1Value2 = call.reg(v1) + 1;
-        const uint64_t v0Value3 = wide(v0Value2) ^ 0x5cull;
-        const uint32_t childCount = as<CdFileSystemEntry>(call.reg(s6))->childCount;
+        v1Value2 = call.reg(v1) + 1;
+        v0Value3 = wide(v0Value2) ^ 0x5cull;
+        childCount = as<CdFileSystemEntry>(call.reg(s6))->childCount;
         call.leave64(v0, v0Value3);
         call.leave(v1, v1Value2);
         call.leave(a0, childCount);
     }
-    if (call.reg64(v0) == 0)
-        call.leave64(fp, call.reg64(v1));
+    if (v0Value3 == 0)
+        call.leave64(fp, wide(v1Value2));
     call.move(s4, sp);
     call.leave(s1, 0);
-    if (call.reg64(a0) == 0)
+    if (wide(childCount) == 0)
         goto tryRest;
     call.leave(s5, 0);
 child:
@@ -1773,10 +1801,10 @@ componentCompared:
     }
     {
         const uint32_t flags = as<CdFileSystemEntry>(call.reg(s6))->flags;
-        const uint64_t v0Value4 = wide(flags) & 0x2ull;
+        v0Value4 = wide(flags) & 0x2ull;
         call.leave64(v0, v0Value4);
     }
-    if (call.reg64(v0) != 0)
+    if (v0Value4 != 0)
     {
         call.leave(s6, call.read<uint32_t>(call.reg(s0)));
         goto enterDirectory;
@@ -1816,14 +1844,14 @@ copyName:
         const uint32_t v0Value6 = v0Value5 + call.reg(a1);
         const uint32_t v1Value3 = call.read<uint8_t>(v0Value6);
         const uint32_t a1Value3 = call.reg(a1) + 1;
-        const uint32_t v0Value7 = static_cast<int64_t>(wide(a1Value3)) < 16;
+        v0Value7 = static_cast<int64_t>(wide(a1Value3)) < 16;
         element<&SceCdlFile::name>(a0Value4) = v1Value3;
         call.leave(v0, v0Value7);
         call.leave(v1, v1Value3);
         call.leave(a0, a0Value4);
         call.leave(a1, a1Value3);
     }
-    if (call.reg64(v0) != 0)
+    if (wide(v0Value7) != 0)
     {
         if (call.checkpoint(32, kCopyName)) return;
         goto copyName;
@@ -1840,13 +1868,13 @@ enterDirectory:
 nextChild:
     {
         const uint32_t s1Value = call.reg(s1) + 1;
-        const uint32_t v0Value8 = static_cast<int64_t>(wide(s1Value)) < static_cast<int64_t>(call.reg64(a0));
+        v0Value8 = static_cast<int64_t>(wide(s1Value)) < static_cast<int64_t>(call.reg64(a0));
         const uint32_t s5Value = call.reg(s5) + 4;
         call.leave(v0, v0Value8);
         call.leave(s1, s1Value);
         call.leave(s5, s5Value);
     }
-    if (call.reg64(v0) != 0)
+    if (wide(v0Value8) != 0)
     {
         if (call.checkpoint(32, kChild)) return;
         goto child;
@@ -1911,14 +1939,14 @@ copyName2:
         const uint32_t v0Value10 = v0Value9 + call.reg(a1);
         const uint32_t v1Value4 = call.read<uint8_t>(v0Value10);
         const uint32_t a1Value4 = call.reg(a1) + 1;
-        const uint32_t v0Value11 = static_cast<int64_t>(wide(a1Value4)) < 16;
+        v0Value11 = static_cast<int64_t>(wide(a1Value4)) < 16;
         element<&SceCdlFile::name>(a0Value6) = v1Value4;
         call.leave(v0, v0Value11);
         call.leave(v1, v1Value4);
         call.leave(a0, a0Value6);
         call.leave(a1, a1Value4);
     }
-    if (call.reg64(v0) != 0)
+    if (wide(v0Value11) != 0)
     {
         if (call.checkpoint(32, kCopyName2)) return;
         goto copyName2;
@@ -1930,13 +1958,13 @@ nextRestChild:
     {
         const uint32_t childCount3 = as<CdFileSystemEntry>(call.reg(s6))->childCount;
         const uint32_t s1Value2 = call.reg(s1) + 1;
-        const uint32_t v0Value12 = static_cast<int64_t>(wide(s1Value2)) < static_cast<int64_t>(wide(childCount3));
+        v0Value12 = static_cast<int64_t>(wide(s1Value2)) < static_cast<int64_t>(wide(childCount3));
         const uint32_t s4Value4 = s1Value2 << 2;
         call.leave(v0, v0Value12);
         call.leave(s1, s1Value2);
         call.leave(s4, s4Value4);
     }
-    if (call.reg64(v0) != 0)
+    if (wide(v0Value12) != 0)
     {
         if (call.checkpoint(32, kRestChild)) return;
         goto restChild;
@@ -1964,6 +1992,9 @@ TMB_RESUMES(0x1c3148, 0x1c31b8u, 0x1c3210u, 0x1c3224u, 0x1c3260u, 0x1c3288u, 0x1
 // t2/t4 shortFileName.126, t1 '.', t3 backslash.
 TMB_ROUTINE(0x1c35c0, "fileTrimPath__FPc", calls, none)
 {
+    uint64_t v0Value2;
+    uint64_t v0Value5;
+    uint64_t v1Value;
     enum
     {
         v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8, t1 = 9, t2 = 10, t3 = 11, t4 = 12, sp = 29
@@ -2003,19 +2034,19 @@ clear:
     call.leave64(v1, static_cast<uint64_t>(static_cast<int8_t>(call.read<uint8_t>(call.reg(a0) + 1))));
     call.leave(v0, 0x5c);
     call.leave(a3, 1);
-    if (call.reg64(v1) == call.reg64(v0))
+    if (call.reg64(v1) == 0x5cull)
         goto nameStart;
     call.leave(a1, 0x5c);
 skipDirectory:
     {
         const uint32_t a3Value = call.reg(a3) + 1;
         const uint32_t v0Value = call.reg(a0) + a3Value;
-        const uint64_t v1Value = static_cast<uint64_t>(static_cast<int8_t>(call.read<uint8_t>(v0Value)));
+        v1Value = static_cast<uint64_t>(static_cast<int8_t>(call.read<uint8_t>(v0Value)));
         call.leave(v0, v0Value);
         call.leave64(v1, v1Value);
         call.leave(a3, a3Value);
     }
-    if (call.reg64(v1) != call.reg64(a1))
+    if (v1Value != call.reg64(a1))
     {
         if (call.checkpoint(32, kSkipDirectory)) return;
         goto skipDirectory;
@@ -2024,7 +2055,7 @@ nameStart:
     {
         const uint32_t a3Value2 = call.reg(a3) + 1;
         const uint32_t a2Value = call.reg(a0) + a3Value2;
-        const uint64_t v0Value2 = static_cast<uint64_t>(static_cast<int8_t>(call.read<uint8_t>(a2Value)));
+        v0Value2 = static_cast<uint64_t>(static_cast<int8_t>(call.read<uint8_t>(a2Value)));
         call.leave64(v0, v0Value2);
         call.leave(v1, 0x2e);
         call.leave(a1, a2Value);
@@ -2032,7 +2063,7 @@ nameStart:
         call.leave(a3, a3Value2);
         call.leave(t0, 0);
     }
-    if (call.reg64(v0) == call.reg64(v1))
+    if (v0Value2 == 0x2eull)
         goto done;
     {
         // shortFileName_126;
@@ -2063,14 +2094,14 @@ store:
         const uint32_t t0Value = call.reg(t0) + 1;
         element<&GameBss::shortFileName_126>(v0Value4) = call.reg(v1);
         const uint32_t a1Value = call.reg(a0) + a3Value4;
-        const uint64_t v0Value5 = static_cast<uint64_t>(static_cast<int8_t>(call.read<uint8_t>(a1Value)));
+        v0Value5 = static_cast<uint64_t>(static_cast<int8_t>(call.read<uint8_t>(a1Value)));
         call.leave64(v0, v0Value5);
         call.leave(a1, a1Value);
         call.leave(a2, a1Value);
         call.leave(a3, a3Value4);
         call.leave(t0, t0Value);
     }
-    if (call.reg64(v0) != call.reg64(t1))
+    if (v0Value5 != call.reg64(t1))
     {
         if (call.checkpoint(32, kCopy)) return;
         goto copy;
@@ -2092,6 +2123,7 @@ TMB_RESUMES(0x1c35c0, 0x1c35d0u, 0x1c3600u, 0x1c3650u);
 // then 0x80 more is added. a2 fileStatus, a3 the list.
 TMB_ROUTINE(0x1c28a0, "fileAddNgpFile__FPci", leaf, none)
 {
+    uint64_t a0Value3;
     enum
     {
         v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7
@@ -2130,7 +2162,7 @@ TMB_ROUTINE(0x1c28a0, "fileAddNgpFile__FPci", leaf, none)
         const uint32_t v1Value7 = static_cast<uint32_t>(fileStatus4) << 2;
         const uint32_t v1Value8 = v1Value7 + (sym::fileStatus.address + 0x3c);
         const uint32_t offset2 = as<FileStatus>(v1Value8)->offset;
-        const uint64_t a0Value3 = wide(offset2) & 0x7full;
+        a0Value3 = wide(offset2) & 0x7full;
         call.leave(v0, 0x80);
         call.leave(v1, v1Value8);
         call.leave64(a0, a0Value3);
@@ -2138,7 +2170,7 @@ TMB_ROUTINE(0x1c28a0, "fileAddNgpFile__FPci", leaf, none)
         call.leave(a2, sym::fileStatus.address);
         call.leave(a3, (sym::fileStatus.address + 0x3c));
     }
-    if (call.reg64(a0) == 0)
+    if (a0Value3 == 0)
         goto done;
     {
         const uint32_t v0Value3 = call.reg(v0) - call.reg(a0);
@@ -2166,6 +2198,7 @@ TMB_PORT_ORIGINAL(0x1c28a0);
 // (the next multiple of 0x80, plus 0x80) when not a multiple of 0x80.
 TMB_ROUTINE(0x1c2b18, "fileOnlyNgpFile__FPci", leaf, none)
 {
+    uint64_t a1Value;
     enum
     {
         v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6
@@ -2185,7 +2218,7 @@ TMB_ROUTINE(0x1c2b18, "fileOnlyNgpFile__FPci", leaf, none)
     }
     {
         const uint32_t v1Value = call.reg(a0) + call.reg(a1);
-        const uint64_t a1Value = wide(v1Value) & 0x7full;
+        a1Value = wide(v1Value) & 0x7full;
         as<FileStatus>(sym::fileStatus.address + 0x3c)->offset = call.reg(a0);
         element<&GameData::fileStatus>(sym::fileStatus.address + 0x74).lowByte = std::bit_cast<int8_t>(static_cast<uint8_t>(1u));
         as<FileStatus>(sym::fileStatus.address + 0x40)->offset = v1Value;
@@ -2194,7 +2227,7 @@ TMB_ROUTINE(0x1c2b18, "fileOnlyNgpFile__FPci", leaf, none)
         call.leave64(a1, a1Value);
         call.leave(a2, sym::fileStatus.address);
     }
-    if (call.reg64(a1) == 0)
+    if (a1Value == 0)
         goto done;
     {
         const uint32_t v0Value = 0x80u - call.reg(a1);
@@ -2217,6 +2250,7 @@ TMB_PORT_ORIGINAL(0x1c2b18);
 // then 0x70 more is added. a2 fileStatus.
 TMB_ROUTINE(0x1c2940, "fileAddTexFile__FPci", leaf, none)
 {
+    uint64_t a0Value3;
     enum
     {
         v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6
@@ -2255,14 +2289,14 @@ TMB_ROUTINE(0x1c2940, "fileAddTexFile__FPci", leaf, none)
         const uint32_t v1Value7 = static_cast<uint32_t>(fileStatus4) << 2;
         const uint32_t v1Value8 = v1Value7 + sym::fileStatus.address;
         const uint32_t offset2 = as<FileStatus>(v1Value8)->offset;
-        const uint64_t a0Value3 = wide(offset2) & 0x7full;
+        a0Value3 = wide(offset2) & 0x7full;
         call.leave(v0, 0x80);
         call.leave(v1, v1Value8);
         call.leave64(a0, a0Value3);
         call.leave(a1, offset2);
         call.leave(a2, sym::fileStatus.address);
     }
-    if (call.reg64(a0) == 0)
+    if (a0Value3 == 0)
         goto done;
     {
         const uint32_t v0Value3 = call.reg(v0) - call.reg(a0);
@@ -2290,6 +2324,7 @@ TMB_PORT_ORIGINAL(0x1c2940);
 // (the next multiple of 0x80, plus 0x70) when not a multiple of 0x80.
 TMB_ROUTINE(0x1c2b60, "fileOnlyTexFile__FPci", leaf, none)
 {
+    uint64_t a2Value;
     enum
     {
         v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7
@@ -2310,7 +2345,7 @@ TMB_ROUTINE(0x1c2b60, "fileOnlyTexFile__FPci", leaf, none)
     {
         const uint32_t a1Value = call.reg(a0) + call.reg(a1);
         call.write<uint32_t>(0x4a0000u - 0xbf0, call.reg(a0)); // fileStatus
-        const uint64_t a2Value = wide(a1Value) & 0x7full;
+        a2Value = wide(a1Value) & 0x7full;
         element<&GameData::fileStatus>(sym::fileStatus.address + 0x38).lowByte = std::bit_cast<int8_t>(static_cast<uint8_t>(1u));
         as<FileStatus>(sym::fileStatus.address + 0x4)->offset = a1Value;
         call.leave(v0, 1);
@@ -2319,7 +2354,7 @@ TMB_ROUTINE(0x1c2b60, "fileOnlyTexFile__FPci", leaf, none)
         call.leave64(a2, a2Value);
         call.leave(a3, sym::fileStatus.address);
     }
-    if (call.reg64(a2) == 0)
+    if (a2Value == 0)
         goto done;
     {
         const uint32_t v0Value = 0x80u - call.reg(a2);
@@ -2342,6 +2377,7 @@ TMB_PORT_ORIGINAL(0x1c2b60);
 // then 0x70 more is added. a2 fileStatus, a3 the list.
 TMB_ROUTINE(0x1c29d8, "fileAddResFile__FPci", leaf, none)
 {
+    uint64_t a0Value3;
     enum
     {
         v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7
@@ -2380,7 +2416,7 @@ TMB_ROUTINE(0x1c29d8, "fileAddResFile__FPci", leaf, none)
         const uint32_t v1Value7 = static_cast<uint32_t>(fileStatus4) << 2;
         const uint32_t v1Value8 = v1Value7 + (sym::fileStatus.address + 0x78);
         const uint32_t offset2 = as<FileStatus>(v1Value8)->offset;
-        const uint64_t a0Value3 = wide(offset2) & 0x7full;
+        a0Value3 = wide(offset2) & 0x7full;
         call.leave(v0, 0x80);
         call.leave(v1, v1Value8);
         call.leave64(a0, a0Value3);
@@ -2388,7 +2424,7 @@ TMB_ROUTINE(0x1c29d8, "fileAddResFile__FPci", leaf, none)
         call.leave(a2, sym::fileStatus.address);
         call.leave(a3, (sym::fileStatus.address + 0x78));
     }
-    if (call.reg64(a0) == 0)
+    if (a0Value3 == 0)
         goto done;
     {
         const uint32_t v0Value3 = call.reg(v0) - call.reg(a0);
@@ -2416,6 +2452,7 @@ TMB_PORT_ORIGINAL(0x1c29d8);
 // (the next multiple of 0x80, plus 0x70) when not a multiple of 0x80.
 TMB_ROUTINE(0x1c2ba8, "fileOnlyResFile__FPci", leaf, none)
 {
+    uint64_t a1Value;
     enum
     {
         v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6
@@ -2435,7 +2472,7 @@ TMB_ROUTINE(0x1c2ba8, "fileOnlyResFile__FPci", leaf, none)
     }
     {
         const uint32_t v1Value = call.reg(a0) + call.reg(a1);
-        const uint64_t a1Value = wide(v1Value) & 0x7full;
+        a1Value = wide(v1Value) & 0x7full;
         as<FileStatus>(sym::fileStatus.address + 0x78)->offset = call.reg(a0);
         element<&GameData::fileStatus>(sym::fileStatus.address + 0xb0).lowByte = std::bit_cast<int8_t>(static_cast<uint8_t>(1u));
         as<FileStatus>(sym::fileStatus.address + 0x7c)->offset = v1Value;
@@ -2444,7 +2481,7 @@ TMB_ROUTINE(0x1c2ba8, "fileOnlyResFile__FPci", leaf, none)
         call.leave64(a1, a1Value);
         call.leave(a2, sym::fileStatus.address);
     }
-    if (call.reg64(a1) == 0)
+    if (a1Value == 0)
         goto done;
     {
         const uint32_t v0Value = 0x80u - call.reg(a1);
@@ -2633,6 +2670,7 @@ TMB_WAITS(0x1c21d0);
 // Frame 0x80, saved by hand as the original orders it.
 TMB_ROUTINE(0x1c3420, "filePrintCdFiles__FP13_cdFileSystemi", calls, none)
 {
+    uint32_t flags;
     enum
     {
         v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, s0 = 16, s1 = 17, s2 = 18, depth = 19, dir = 20, next = 21, entries = 22, sp = 29, ra = 31
@@ -2698,7 +2736,7 @@ TMB_ROUTINE(0x1c3420, "filePrintCdFiles__FP13_cdFileSystemi", calls, none)
     if (call.reg64(dir) != 0)
         goto haveDir;
     call.leave(v0, 0x490000);
-    call.leave(dir, call.reg(v0) + 0x6c00); // cdFileSystemToc
+    call.leave(dir, 0x490000u + 0x6c00); // cdFileSystemToc
 haveDir:
     if (call.reg64(depth) != 0)
     {
@@ -2744,13 +2782,13 @@ entry:
     {
         const uint32_t cdFileSystemEntry = call.read<uint32_t>(call.reg(s0));
         // type: cdFileSystemEntry CdFileSystemEntry
-        const uint32_t flags = as<CdFileSystemEntry>(cdFileSystemEntry)->flags;
+        flags = as<CdFileSystemEntry>(cdFileSystemEntry)->flags;
         call.leave(v0, flags);
         call.leave(v1, 2);
         call.leave(a0, 0x500000);
         call.leave(a1, cdFileSystemEntry);
     }
-    if (call.reg64(v0) != call.reg64(v1))
+    if (wide(flags) != 2ull)
         goto file;
     {
         call.leave(a0, 0x4fb7d8u);

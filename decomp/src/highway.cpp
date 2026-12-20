@@ -6,6 +6,7 @@
 #include "records/Vehicle.h"
 #include "records/Waypoint.h"
 #include "records/Highway.h"
+using tmb::decomp::wide;
 
 namespace sym = tmb::decomp::symbols;
 namespace ps2 = tmb::decomp::ps2;
@@ -92,6 +93,8 @@ TMB_ROUTINE(0x13aaa8, "getWaypointIndex__7HighwayPQ27Highway8Waypoint", leaf, v0
 // v0 its next.
 TMB_ROUTINE(0x139740, "removeOccupant__Q27Highway8WaypointP7Vehicle", calls, none)
 {
+    uint32_t nextAtPoint;
+    uint32_t vehicle;
     const uint32_t waypoint = call.arg(0);
     enum
     {
@@ -110,16 +113,16 @@ TMB_ROUTINE(0x139740, "removeOccupant__Q27Highway8WaypointP7Vehicle", calls, non
     for (;;)
     {
         {
-            const uint32_t vehicle = call.read<uint32_t>(call.reg(a0));
+            vehicle = call.read<uint32_t>(call.reg(a0));
             // type: vehicle Vehicle
-            const uint32_t nextAtPoint = as<Vehicle>(vehicle)->nextAtPoint;
+            nextAtPoint = as<Vehicle>(vehicle)->nextAtPoint;
             call.leave(v0, nextAtPoint);
             call.leave(v1, vehicle);
         }
-        if (call.reg64(v1) == call.reg64(a1))
+        if (wide(vehicle) == call.reg64(a1))
         {
-            call.write<uint32_t>(call.reg(a0), call.reg(v0));
-            as<Vehicle>(call.reg(v1))->nextAtPoint = 0;
+            call.write<uint32_t>(call.reg(a0), nextAtPoint);
+            as<Vehicle>(vehicle)->nextAtPoint = 0;
             return;
         }
         call.leave(a0, call.reg(v1) + 0x2014);
@@ -168,6 +171,7 @@ TMB_RESUMES(0x139778, 0x139788u);
 // next one, s2 / v1 the waypoints left.
 TMB_ROUTINE(0x1397b0, "clearWaypoints__7Highway", calls, none)
 {
+    uint32_t waypointCount;
     enum
     {
         v0 = 2, v1 = 3, a0 = 4, a1 = 5, s0 = 16, s1 = 17, s2 = 18, ra = 31
@@ -182,11 +186,11 @@ TMB_ROUTINE(0x1397b0, "clearWaypoints__7Highway", calls, none)
         call.open64(0x40, {{s0, 0}, {ra, 0x30}, {s2, 0x20}, {s1, 0x10}});
         {
             const uint64_t a0Value = call.reg64(a0);
-            const uint32_t waypointCount = as<Highway>(static_cast<uint32_t>(a0Value))->waypointCount;
+            waypointCount = as<Highway>(static_cast<uint32_t>(a0Value))->waypointCount;
             call.leave(v1, waypointCount);
             call.leave64(s0, a0Value);
         }
-        if (call.reg(v1) == 0)
+        if (waypointCount == 0)
             goto done;
         goto waypoint;
     case kWaypoint:

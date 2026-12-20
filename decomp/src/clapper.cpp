@@ -108,6 +108,7 @@ TMB_WAITS(0x115490);
 // f20/f21 saved at sp+0x30/sp+0x38.
 TMB_ROUTINE(0x115240, "Init__8Clappers", calls, none)
 {
+    uint32_t level;
     enum
     {
         at = 1, v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, s0 = 16, s1 = 17, sp = 29, ra = 31
@@ -159,14 +160,14 @@ TMB_ROUTINE(0x115240, "Init__8Clappers", calls, none)
         const uint64_t a0Value = call.reg64(a0);
         as<ClappersInitFrame>(call.sp())->savedF21 = f[21];
         as<ClappersInitFrame>(call.sp())->savedF20 = f[20];
-        const uint32_t level = fieldAt<&TheGame::level>(v0Value + 0x3db0);
+        level = fieldAt<&TheGame::level>(v0Value + 0x3db0);
         const uint32_t v0Value2 = static_cast<int64_t>(wide(level)) < 8;
         call.leave(v0, v0Value2);
         call.leave(v1, level);
         call.leave(a0, 7);
         call.leave64(s0, a0Value);
     }
-    if (call.reg64(v1) == call.reg64(a0))
+    if (wide(level) == 7ull)
         goto level7;
     {
         const bool c = call.reg64(v0) == 0;
@@ -180,7 +181,7 @@ TMB_ROUTINE(0x115240, "Init__8Clappers", calls, none)
     goto noClapper;
 checkLevel19:
     call.leave(v0, 0x13);
-    if (call.reg64(v1) != call.reg64(v0))
+    if (call.reg64(v1) != 0x13ull)
     {
         as<Clappers>(call.reg(s0))->anim1[0].charInstance = 0;
         goto noClapper;
@@ -361,6 +362,12 @@ TMB_WAITS(0x115240);
 // stage 1 with 180 and the hit vehicles released.
 TMB_ROUTINE(0x1154a0, "ClapperCheck__8Clappers", calls, none)
 {
+    uint32_t clapperCheckJumps;
+    uint32_t v0Value2;
+    uint32_t v1Value;
+    uint32_t v1Value4;
+    uint32_t v1Value5;
+    uint32_t v1Value7;
     enum
     {
         v0 = 2, v1 = 3, a0 = 4, a1 = 5, s0 = 16, s1 = 17, s2 = 18, sp = 29, ra = 31
@@ -411,25 +418,25 @@ TMB_ROUTINE(0x1154a0, "ClapperCheck__8Clappers", calls, none)
         const uint64_t a0Value = call.reg64(a0);
         const uint32_t stage = fieldAt<&Clappers::stage>(static_cast<uint32_t>(a0Value) + 0x58);
         const uint32_t a0Value2 = stage - 0x1;
-        const uint32_t v1Value = wide(a0Value2) < 0x6ull;
+        v1Value = wide(a0Value2) < 0x6ull;
         call.leave(v0, 0x4e0000);
         call.leave(v1, v1Value);
         call.leave(a0, a0Value2);
         call.leave64(s2, a0Value);
     }
-    if (call.reg64(v1) == 0)
+    if (wide(v1Value) == 0)
         goto done;
     {
         const uint32_t v1Value2 = call.reg(a0) << 2;
         const uint32_t v0Value = call.reg(v0) + 0x4ce0;
         const uint32_t v1Value3 = v1Value2 + v0Value;
-        const uint32_t clapperCheckJumps = element<&GameConst::clapperCheckJumps>(v1Value3);
+        clapperCheckJumps = element<&GameConst::clapperCheckJumps>(v1Value3);
         call.leave(v0, v0Value);
         call.leave(v1, v1Value3);
         call.leave(a0, clapperCheckJumps);
     }
     {
-        const uint32_t target = call.reg(a0);
+        const uint32_t target = clapperCheckJumps;
         switch (target) { case 0x1154e4: goto stage1; case 0x11559c: goto stage2; case 0x1155b8: goto stage3; case 0x115608: goto stage4; case 0x11562c: goto stage5; case 0x115660: goto stage6; default: break; }
         call.jumpGuest(target);
         return;
@@ -439,11 +446,11 @@ stage1:
 afterTimerGetFieldsLastFrame1:
     {
         const uint32_t timer = fieldAt<&Clappers::timer>(call.reg(s2) + 0x6c);
-        const uint32_t v1Value4 = timer - call.reg(v0);
+        v1Value4 = timer - call.reg(v0);
         fieldAt<&Clappers::timer>(call.reg(s2) + 0x6c) = v1Value4;
         call.leave(v1, v1Value4);
     }
-    if (static_cast<int64_t>(call.reg64(v1)) > 0)
+    if (static_cast<int64_t>(wide(v1Value4)) > 0)
         goto giveBack;
     call.leave(s0, call.reg(s2) + 0x40);
     call.move(a0, s0);
@@ -478,13 +485,13 @@ afterReattachCamera:
 cameraDone:
     {
         const uint32_t s1Value = call.reg(s1) + 1;
-        const uint32_t v0Value2 = static_cast<int64_t>(wide(s1Value)) < 4;
+        v0Value2 = static_cast<int64_t>(wide(s1Value)) < 4;
         const uint32_t s0Value = call.reg(s0) + 4;
         call.leave(v0, v0Value2);
         call.leave(s0, s0Value);
         call.leave(s1, s1Value);
     }
-    if (call.reg64(v0) != 0)
+    if (wide(v0Value2) != 0)
     {
         if (call.checkpoint(32, kNextCamera)) return;
         goto nextCamera;
@@ -523,11 +530,11 @@ stage3:
 afterTimerGetFieldsLastFrame2:
     {
         const uint32_t timer2 = fieldAt<&Clappers::timer>(call.reg(s2) + 0x6c);
-        const uint32_t v1Value5 = timer2 - call.reg(v0);
+        v1Value5 = timer2 - call.reg(v0);
         fieldAt<&Clappers::timer>(call.reg(s2) + 0x6c) = v1Value5;
         call.leave(v1, v1Value5);
     }
-    if (static_cast<int64_t>(call.reg64(v1)) > 0)
+    if (static_cast<int64_t>(wide(v1Value5)) > 0)
         goto done;
     call.leave(a0, call.reg(s2) + 0x4c);
     call.leave(a1, 1);
@@ -562,11 +569,11 @@ stage5:
 afterTimerGetFieldsLastFrame3:
     {
         const uint32_t v1Value6 = call.read<uint32_t>(call.reg(s2) + 0x6c);
-        const uint32_t v1Value7 = v1Value6 - call.reg(v0);
+        v1Value7 = v1Value6 - call.reg(v0);
         call.write<uint32_t>(call.reg(s2) + 0x6c, v1Value7);
         call.leave(v1, v1Value7);
     }
-    if (static_cast<int64_t>(call.reg64(v1)) > 0)
+    if (static_cast<int64_t>(wide(v1Value7)) > 0)
         goto done;
     call.leave(a0, call.reg(s2) + 0x4c);
     call.leave(a1, 1);
@@ -574,7 +581,7 @@ afterTimerGetFieldsLastFrame3:
 afterAnimationStart3:
     call.leave(v0, 6);
     call.write<uint32_t>(call.reg(s2) + 0x6c, 0);
-    call.write<uint32_t>(call.reg(s2) + 0x58, call.reg(v0));
+    call.write<uint32_t>(call.reg(s2) + 0x58, 6u);
     goto done;
 stage6:
     call.leave(a0, call.reg(s2) + 0x4c);
@@ -627,6 +634,8 @@ TMB_WAITS(0x1154a0);
 // sp+0x70/sp+0x78.
 TMB_ROUTINE(0x1156c0, "ClapperHit__8ClappersP9_hdResultP7Vehicle", calls, none)
 {
+    uint32_t closed2;
+    uint32_t v0Value;
     enum
     {
         at = 1, v0 = 2, v1 = 3, a0 = 4, a1 = 5, s0 = 16, s1 = 17, s2 = 18, s3 = 19, s4 = 20, s5 = 21, sp = 29, ra = 31
@@ -688,12 +697,12 @@ TMB_ROUTINE(0x1156c0, "ClapperHit__8ClappersP9_hdResultP7Vehicle", calls, none)
         const uint64_t a0Value = call.reg64(a0);
         as<ClappersClapperHitFrame>(call.sp())->savedF21 = f[21];
         as<ClappersClapperHitFrame>(call.sp())->savedF20 = f[20];
-        const uint32_t closed2 = as<Clappers>(static_cast<uint32_t>(a0Value))->closed;
+        closed2 = as<Clappers>(static_cast<uint32_t>(a0Value))->closed;
         call.leave(v0, closed2);
         call.leave64(s1, a0Value);
         call.leave(s5, 0);
     }
-    if (call.reg64(v0) != 0)
+    if (wide(closed2) != 0)
         goto result;
     f[0] = as<HdResult>(call.reg(a1))->normalZ;
     f[21] = call.read<uint32_t>(0x4f7768); // 0.3f
@@ -704,12 +713,12 @@ TMB_ROUTINE(0x1156c0, "ClapperHit__8ClappersP9_hdResultP7Vehicle", calls, none)
         goto done;
     {
         const uint32_t stage = as<Clappers>(call.reg(s1))->stage;
-        const uint32_t v0Value = static_cast<int64_t>(wide(stage)) < 2;
+        v0Value = static_cast<int64_t>(wide(stage)) < 2;
         call.leave(v0, v0Value);
         call.leave(s3, stage);
         call.leave(s4, stage);
     }
-    if (call.reg64(v0) != 0)
+    if (wide(v0Value) != 0)
         goto result;
     call.leave(v1, as<HdResult>(call.reg(a1))->surface);
     call.leave(v0, as<Clappers>(call.reg(s1))->hitId1);
@@ -786,7 +795,7 @@ afterDpcmp3:
         goto firstSlow;
 firstHeld:
     call.leave(v0, 1);
-    as<Clappers>(call.reg(s1))->side2Pressed = call.reg(v0);
+    as<Clappers>(call.reg(s1))->side2Pressed = 1u;
     goto firstDone;
 firstSlow:
     call.leave(a0, call.reg(s1) + 0x40);
@@ -868,7 +877,7 @@ afterDpcmp6:
         goto otherSlow;
 otherHeld:
     call.leave(v0, 1);
-    as<Clappers>(call.reg(s1))->side1Pressed = call.reg(v0);
+    as<Clappers>(call.reg(s1))->side1Pressed = 1u;
     goto otherDone;
 otherSlow:
     f[12] = call.read<uint32_t>(0x4f776c); // 0.1f
@@ -886,7 +895,7 @@ closed:
 afterClearHits:
     call.leave(v0, 1);
     as<Clappers>(call.reg(s1))->side1Pressed = 0;
-    as<Clappers>(call.reg(s1))->closed = call.reg(v0);
+    as<Clappers>(call.reg(s1))->closed = 1u;
     as<Clappers>(call.reg(s1))->side2Pressed = 0;
 result:
     call.move(v0, s5);
@@ -914,6 +923,10 @@ TMB_WAITS(0x1156c0);
 // Then each hit slot holding the car stuns it (vehicleStunCar(car, 6)).
 TMB_ROUTINE(0x115910, "ClapperUpdate__8ClappersP7Vehicle", calls, none)
 {
+    uint32_t cameraSlots;
+    uint32_t closed2;
+    uint32_t v0Value3;
+    uint32_t v1Value;
     enum
     {
         v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8, s0 = 16, s1 = 17, s2 = 18, s3 = 19, s4 = 20, s5 = 21, s6 = 22, sp = 29, ra = 31
@@ -958,7 +971,7 @@ TMB_ROUTINE(0x115910, "ClapperUpdate__8ClappersP7Vehicle", calls, none)
     {
         {
             const uint64_t a0Value = call.reg64(a0);
-            const uint32_t closed2 = as<Clappers>(static_cast<uint32_t>(a0Value))->closed;
+            closed2 = as<Clappers>(static_cast<uint32_t>(a0Value))->closed;
             const uint64_t a1Value = call.reg64(a1);
             const uint64_t s0Value = a0Value;
             const uint64_t s1Value = a1Value;
@@ -968,7 +981,7 @@ TMB_ROUTINE(0x115910, "ClapperUpdate__8ClappersP7Vehicle", calls, none)
             call.leave64(s1, s1Value);
         }
     }
-    if (call.reg64(v0) != 0)
+    if (wide(closed2) != 0)
         goto closed;
     call.leave(v0, as<Clappers>(call.reg(s0))->side1Pressed);
     call.leave(s2, call.reg(s0) + 0x30);
@@ -1048,12 +1061,12 @@ findSlot:
 nextSlot:
     {
         const uint32_t v0Value = call.reg(a0) << 2;
-        const uint32_t v1Value = static_cast<int64_t>(call.reg64(a0)) < 4;
+        v1Value = static_cast<int64_t>(call.reg64(a0)) < 4;
         const uint32_t v0Value2 = call.reg(s2) + v0Value;
         call.leave(v0, v0Value2);
         call.leave(v1, v1Value);
     }
-    if (call.reg64(v1) == 0)
+    if (wide(v1Value) == 0)
         goto placed;
     call.leave(v0, element<&Clappers::hitSlots>(call.reg(v0)));
     if (call.reg64(v0) != call.reg64(s1))
@@ -1074,7 +1087,7 @@ placed:
     call.move(a1, s2);
 freeSlot:
     {
-        const uint32_t v0Value3 = call.read<uint32_t>(call.reg(a0));
+        v0Value3 = call.read<uint32_t>(call.reg(a0));
         const uint32_t a2Value = call.reg(a2) + 1;
         const uint32_t a0Value2 = call.reg(a0) + 4;
         const uint32_t v1Value2 = static_cast<int64_t>(wide(a2Value)) < 4;
@@ -1083,7 +1096,7 @@ freeSlot:
         call.leave(a0, a0Value2);
         call.leave(a2, a2Value);
     }
-    if (call.reg64(v0) == 0)
+    if (wide(v0Value3) == 0)
     {
         if (call.checkpoint(32, kTakeSlot)) return;
         goto takeSlot;
@@ -1106,12 +1119,12 @@ camera:
         const uint32_t viewIndex = as<Vehicle>(vehicle)->viewIndex;
         const uint32_t v0Value4 = viewIndex << 2;
         const uint32_t v0Value5 = call.reg(s5) + v0Value4;
-        const uint32_t cameraSlots = element<&Clappers::cameraSlots>(v0Value5);
+        cameraSlots = element<&Clappers::cameraSlots>(v0Value5);
         call.leave(v0, v0Value5);
         call.leave(v1, cameraSlots);
         call.leave(a1, viewIndex);
     }
-    if (call.reg64(v1) != 0)
+    if (wide(cameraSlots) != 0)
     {
         call.move(s0, s2);
         goto stun;

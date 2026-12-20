@@ -126,6 +126,10 @@ TMB_WAITS(0x202160);
 // The original reaches every global through a lui page (0x4e0000 / 0x500000 / 0x10010000 left in v0, v1, at).
 TMB_ROUTINE(0x202238, "updateBarVSyncCallback__Fi", calls, none)
 {
+    uint32_t globalPercentDone3;
+    uint32_t lastWord3;
+    uint32_t qwData3;
+    uint32_t v1Value5;
     enum : uint32_t
     {
         kUncached = 0x20000000,
@@ -266,12 +270,12 @@ sent:
         const uint32_t v1Value4 = globalPercentDone + 1;
         sdata->globalPercentDone = v1Value4;
         const uint32_t globalPercentDone2 = sdata->globalPercentDone;
-        const uint32_t v1Value5 = static_cast<int64_t>(wide(globalPercentDone2)) < 1025;
+        v1Value5 = static_cast<int64_t>(wide(globalPercentDone2)) < 1025;
         call.leave(at, 0x500000);
         call.leave(v0, globalPercentDone2);
         call.leave(v1, v1Value5);
     }
-    if (call.reg64(v1) != 0)
+    if (wide(v1Value5) != 0)
         goto percent;
     {
         const uint32_t v0Value9 = kMaxPercent;
@@ -280,20 +284,20 @@ sent:
     }
 percent:
     {
-        const uint32_t qwData3 = as<UpdateBarVSyncCallbackFrame>(call.reg(fp))->lastQwUncached;
+        qwData3 = as<UpdateBarVSyncCallbackFrame>(call.reg(fp))->lastQwUncached;
         // type: qwData3 QwData
-        const uint32_t globalPercentDone3 = sdata->globalPercentDone;
-        const uint32_t lastWord3 = as<UpdateBarVSyncCallbackFrame>(call.reg(fp))->lastWord3;
+        globalPercentDone3 = sdata->globalPercentDone;
+        lastWord3 = as<UpdateBarVSyncCallbackFrame>(call.reg(fp))->lastWord3;
         call.leave(v0, qwData3);
         call.leave(v1, globalPercentDone3);
         call.leave(a0, lastWord3);
     }
-    call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(v1), call.reg(a0)));
+    call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, globalPercentDone3, lastWord3));
     {
         const uint32_t a0Value = static_cast<uint32_t>(static_cast<int32_t>(call.reg(v1)) >> 6);
         const uint32_t lastWord0 = as<UpdateBarVSyncCallbackFrame>(call.reg(fp))->lastWord0;
         const uint32_t a0Value2 = lastWord0 + a0Value;
-        as<QwData>(call.reg(v0))->word0 = a0Value2;
+        as<QwData>(qwData3)->word0 = a0Value2;
         call.leave(v0, 0);
         call.leave(v1, lastWord0);
         call.leave(a0, a0Value2);

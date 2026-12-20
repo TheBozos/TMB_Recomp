@@ -70,6 +70,13 @@ TMB_ROUTINE(0x15bb58, "rtReturnToShell__F14RtReturnReasoni", leaf, v0)
 // TheGame::CleanUpVehicles, animationRunGlobal. Returns the reason; gRtReturn (+0) cleared.
 TMB_ROUTINE(0x15b450, "rtMain__Fi", calls, none)
 {
+    uint32_t gRtReturn2;
+    uint32_t playerCount;
+    uint32_t playerVehicles;
+    uint32_t v0Value10;
+    uint32_t v0Value8;
+    uint32_t viewCount;
+    uint32_t viewVehicle;
     enum
     {
         at = 1, v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8, s0 = 16, s1 = 17, s2 = 18, s3 = 19, s4 = 20, s5 = 21, s6 = 22, s7 = 23, sp = 29, fp = 30, ra = 31
@@ -326,14 +333,14 @@ afterSceGsSyncV:
         const uint64_t v1Value = 0x140000ull | 0xc0d0ull;
         as<RtMainFrame>(call.sp())->evenField = v0Value3;
         const uint32_t a0Value = game2 + static_cast<uint32_t>(v1Value);
-        const uint32_t viewCount = fieldAt<&Camera::viewCount>(a0Value + 0x43e0);
+        viewCount = fieldAt<&Camera::viewCount>(a0Value + 0x43e0);
         call.leave(v0, v0Value3);
         call.leave64(v1, v1Value);
         call.leave(a0, a0Value);
         call.leave(s1, viewCount);
         call.leave(s2, viewCount);
     }
-    if (static_cast<int64_t>(call.reg64(s2)) <= 0)
+    if (static_cast<int64_t>(wide(viewCount)) <= 0)
         goto primeTimer;
     call.leave(a0, sdata->game);
 resetCamera:
@@ -370,14 +377,14 @@ afterInputUpdate1:
     {
         const uint32_t game3 = sdata->game;
         const uint32_t v0Value4 = game3 + 0x1b0000u;
-        const uint32_t playerCount = fieldAt<&TheGame::playerCount>(v0Value4 + 0x3db8);
+        playerCount = fieldAt<&TheGame::playerCount>(v0Value4 + 0x3db8);
         call.leave(v0, v0Value4);
         call.leave(v1, playerCount);
         call.leave(a0, game3);
         call.leave(a1, game3);
         call.leave(s2, 0x1b0000);
     }
-    if (static_cast<int64_t>(call.reg64(v1)) <= 0)
+    if (static_cast<int64_t>(wide(playerCount)) <= 0)
         goto springViews;
     call.leave(s4, 1);
     call.leave(v0, call.reg(a0) + call.reg(s2));
@@ -386,14 +393,14 @@ nextPlayerInput:
     {
         const uint32_t s1Value = call.reg(s0) << 2;
         const uint32_t v0Value5 = call.reg(v0) + s1Value;
-        const uint32_t playerVehicles = element<&TheGame::playerVehicles>(v0Value5 + 0x28b0);
+        playerVehicles = element<&TheGame::playerVehicles>(v0Value5 + 0x28b0);
         const uint64_t a1Value = call.reg64(a1);
         call.leave(v0, v0Value5);
         call.leave(v1, playerVehicles);
         call.leave64(a0, a1Value);
         call.leave(s1, s1Value);
     }
-    if (call.reg64(v1) == 0)
+    if (wide(playerVehicles) == 0)
         goto nextPlayer;
     call.move(a0, s0);
     if (call.callGuest(8, kInputGetPlayerPad, kAfterInputGetPlayerPad)) return;
@@ -424,13 +431,13 @@ nextPlayer:
         const uint32_t s0Value = call.reg(s0) + 1;
         const uint32_t v1Value2 = call.reg(a0) + call.reg(s2);
         const uint32_t playerCount2 = fieldAt<&TheGame::playerCount>(v1Value2 + 0x3db8);
-        const uint32_t v0Value8 = static_cast<int64_t>(wide(s0Value)) < static_cast<int64_t>(wide(playerCount2));
+        v0Value8 = static_cast<int64_t>(wide(s0Value)) < static_cast<int64_t>(wide(playerCount2));
         call.leave(v0, v0Value8);
         call.leave(v1, v1Value2);
         call.leave(s0, s0Value);
     }
     {
-        const bool c = call.reg64(v0) != 0;
+        const bool c = wide(v0Value8) != 0;
         call.leave(v0, call.reg(a0) + call.reg(s2));
         if (c)
         {
@@ -464,12 +471,12 @@ nextSpring:
 afterInputSetSpringSaturation:
     {
         const uint32_t s0Value2 = call.reg(s0) + 1;
-        const uint32_t v0Value10 = static_cast<int64_t>(wide(s0Value2)) < static_cast<int64_t>(call.reg64(s2));
+        v0Value10 = static_cast<int64_t>(wide(s0Value2)) < static_cast<int64_t>(call.reg64(s2));
         call.leave(v0, v0Value10);
         call.leave(a0, s0Value2);
         call.leave(s0, s0Value2);
     }
-    if (call.reg64(v0) != 0)
+    if (wide(v0Value10) != 0)
     {
         if (call.checkpoint(32, kNextSpring)) return;
         goto nextSpring;
@@ -550,7 +557,7 @@ swapped:
     if (call.callGuest(8, kSceGsSyncPath, kAfterSceGsSyncPath2)) return;
 afterSceGsSyncPath2:
     call.leave(v0, 3);
-    if (call.reg64(s2) != call.reg64(v0))
+    if (call.reg64(s2) != 3ull)
         goto halfOffset;
     if (call.reg64(s0) == call.reg64(s2))
     {
@@ -676,7 +683,7 @@ secondPair:
         goto viewDrawn;
     call.leave(v0, 2);
     call.move(s4, s1);
-    if (call.reg64(s0) != call.reg64(v0))
+    if (call.reg64(s0) != 2ull)
         goto afterScene;
     call.leave(a0, 3);
     if (call.callGuest(8, kViewUpdate, kAfterViewUpdate4)) return;
@@ -744,14 +751,14 @@ viewParticles:
         // type: v0Value13 TheGame 0x1b3dd4
         const uint32_t v0Value14 = v0Value13 + v1Value4;
         const uint64_t s0Value5 = call.reg64(s0);
-        const uint32_t viewVehicle = element<&TheGame::viewVehicle>(v0Value14);
+        viewVehicle = element<&TheGame::viewVehicle>(v0Value14);
         call.leave(v0, v0Value14);
         call.leave(v1, viewVehicle);
         call.leave64(a0, s0Value5);
         call.leave(a2, 1);
         call.leave(a3, 0x2d00);
     }
-    call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(v1), call.reg(a3)));
+    call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, viewVehicle, 0x2d00u));
     {
         const uint32_t v1Value5 = call.reg(v0) + call.reg(a1);
         const uint32_t cs = as<Vehicle>(v1Value5)->cs;
@@ -850,12 +857,12 @@ afterRtTimeToReturnToShell2:
     }
     {
         const uint32_t v0Value16 = call.reg(v1) + 0x5b10;
-        const uint32_t gRtReturn2 = element<&GameData::gRtReturn>(v0Value16 + 0x8);
+        gRtReturn2 = element<&GameData::gRtReturn>(v0Value16 + 0x8);
         call.leave(v0, 6);
         call.leave(v1, 2);
         call.leave(a0, gRtReturn2);
     }
-    if (call.reg64(a0) == call.reg64(v1))
+    if (wide(gRtReturn2) == 2ull)
         goto afterAnimationRunGlobal2;
     {
         const bool c = call.reg64(a0) == call.reg64(v0);
@@ -912,6 +919,9 @@ TMB_WAITS(0x15b450);
 // rtReturnToShell(1, 1), or rtReturnToShell(2, 0) when game + 0x1ae650 is set (tail jumps).
 TMB_ROUTINE(0x15ba28, "rtPauseRT__Fv", calls, none)
 {
+    uint32_t gameMode;
+    uint32_t pauseSelect;
+    uint32_t v0Value5;
     enum
     {
         v0 = 2, v1 = 3, a0 = 4, a1 = 5, s0 = 16, s1 = 17, s2 = 18, s3 = 19, sp = 29, ra = 31
@@ -983,13 +993,13 @@ afterInputGetInput:
     {
         const uint32_t v1Value = call.reg(s1) << 2;
         const uint32_t s0Value = v1Value + call.reg(v0);
-        const uint32_t pauseSelect = element<&GameData::pauseSelect>(s0Value);
+        pauseSelect = element<&GameData::pauseSelect>(s0Value);
         call.leave(v1, v1Value);
         call.leave(a0, pauseSelect);
         call.leave(s0, s0Value);
     }
     {
-        const bool c = call.reg64(a0) != 0;
+        const bool c = wide(pauseSelect) != 0;
         call.leave(a0, sdata->game);
         if (c)
             goto playerDone;
@@ -1015,12 +1025,12 @@ playerDone:
         const uint32_t s1Value = call.reg(s1) + 1;
         const uint32_t v1Value4 = call.reg(a0) + static_cast<uint32_t>(v1Value3);
         const uint32_t viewCount = fieldAt<&Camera::viewCount>(v1Value4 + 0x43e0);
-        const uint32_t v0Value5 = static_cast<int64_t>(wide(s1Value)) < static_cast<int64_t>(wide(viewCount));
+        v0Value5 = static_cast<int64_t>(wide(s1Value)) < static_cast<int64_t>(wide(viewCount));
         call.leave(v0, v0Value5);
         call.leave(v1, v1Value4);
         call.leave(s1, s1Value);
     }
-    if (call.reg64(v0) != 0)
+    if (wide(v0Value5) != 0)
     {
         if (call.checkpoint(32, kNextPlayer)) return;
         goto nextPlayer;
@@ -1033,13 +1043,13 @@ playersDone:
         const uint64_t v0Value6 = call.reg64(v0) | 0x8000ull;
         const uint32_t v0Value7 = call.reg(a0) + static_cast<uint32_t>(v0Value6);
         // type: v0Value7 TheGame 0x1a8000
-        const uint32_t gameMode = fieldAt<&TheGame::gameMode>(v0Value7 + 0x6650);
+        gameMode = fieldAt<&TheGame::gameMode>(v0Value7 + 0x6650);
         const uint64_t savedRa = as<RtPauseRTFrame>(call.sp())->savedRa;
         call.leave(v0, v0Value7);
         call.leave(v1, gameMode);
         call.leave64(ra, savedRa);
     }
-    if (call.reg64(v1) != 0)
+    if (wide(gameMode) != 0)
         goto returnReason2;
     call.leave(a0, 1);
     call.leave64(s3, as<RtPauseRTFrame>(call.sp())->savedS3);
@@ -1065,6 +1075,8 @@ TMB_RESUMES(0x15ba28, 0x15ba50u, 0x15ba68u, 0x15ba70u, 0x15ba7cu, 0x15baa4u, 0x1
 // returns 1. A hand-made frame (no open64: the saves follow the sp adjust).
 TMB_ROUTINE(0x15bb80, "rtTimeToReturnToShell__Fi", calls, none)
 {
+    uint32_t v1Value2;
+    uint32_t viewCount;
     enum
     {
         v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, s0 = 16, s1 = 17, s2 = 18, sp = 29, ra = 31
@@ -1106,8 +1118,8 @@ TMB_ROUTINE(0x15bb80, "rtTimeToReturnToShell__Fi", calls, none)
     }
     call.leave(v1, 0x250000);
     call.leave(sp, call.sp() - 0x40);
-    call.leave(v0, element<&GameData::gRtReturn>(call.reg(v1) + 0x5b10)); // gRtReturn
-    call.leave(a1, call.reg(v1) + 0x5b10); // gRtReturn
+    call.leave(v0, element<&GameData::gRtReturn>(0x250000u + 0x5b10)); // gRtReturn
+    call.leave(a1, 0x250000u + 0x5b10); // gRtReturn
     as<RtTimeToReturnToShellFrame>(call.sp())->savedRa = call.reg64(ra);
     as<RtTimeToReturnToShellFrame>(call.sp())->savedS2 = call.reg64(s2);
     as<RtTimeToReturnToShellFrame>(call.sp())->savedS1 = call.reg64(s1);
@@ -1134,13 +1146,13 @@ checkDelay:
         const uint32_t game = sdata->game;
         const uint64_t v1Value = 0x140000ull | 0xc0d0ull;
         const uint32_t v0Value2 = game + static_cast<uint32_t>(v1Value);
-        const uint32_t viewCount = fieldAt<&Camera::viewCount>(v0Value2 + 0x43e0);
+        viewCount = fieldAt<&Camera::viewCount>(v0Value2 + 0x43e0);
         call.leave(v0, v0Value2);
         call.leave64(v1, v1Value);
         call.leave(a0, viewCount);
         call.leave(s1, 0);
     }
-    if (static_cast<int64_t>(call.reg64(a0)) <= 0)
+    if (static_cast<int64_t>(wide(viewCount)) <= 0)
         goto return1;
     goto pads;
 firstPad:
@@ -1176,11 +1188,11 @@ afterInputSetSpringSaturation:
         const uint32_t game2 = sdata->game;
         const uint32_t v0Value3 = game2 + call.reg(s2);
         const uint32_t viewCount2 = fieldAt<&Camera::viewCount>(v0Value3 + 0x43e0);
-        const uint32_t v1Value2 = static_cast<int64_t>(call.reg64(s1)) < static_cast<int64_t>(wide(viewCount2));
+        v1Value2 = static_cast<int64_t>(call.reg64(s1)) < static_cast<int64_t>(wide(viewCount2));
         call.leave(v0, v0Value3);
         call.leave(v1, v1Value2);
     }
-    if (call.reg64(v1) != 0)
+    if (wide(v1Value2) != 0)
     {
         if (call.checkpoint(32, kNextPad)) return;
         goto nextPad;
@@ -1206,6 +1218,7 @@ TMB_RESUMES(0x15bb80, 0x15bbb8u, 0x15bbd8u, 0x15bbdcu, 0x15bbe8u, 0x15bbf0u, 0x1
 // Prison::cleanupOnShutdown(game + 0x162ee0); any other level returns.
 TMB_ROUTINE(0x15bc68, "rtShutdown__Fv", calls, none)
 {
+    uint32_t level;
     enum
     {
         v0 = 2, v1 = 3, a0 = 4, a1 = 5, sp = 29, ra = 31
@@ -1253,14 +1266,14 @@ afterSavePlayerState:
         const uint32_t game = sdata->game;
         const uint32_t v0Value = game + 0x1b0000u;
         // type: v0Value TheGame 0x1b0000
-        const uint32_t level = fieldAt<&TheGame::level>(v0Value + 0x3db0);
+        level = fieldAt<&TheGame::level>(v0Value + 0x3db0);
         const uint32_t v0Value2 = static_cast<int64_t>(wide(level)) < 2;
         call.leave(v0, v0Value2);
         call.leave(v1, 1);
         call.leave(a0, level);
         call.leave(a1, game);
     }
-    if (call.reg64(a0) == call.reg64(v1))
+    if (wide(level) == 1ull)
         goto junkyard;
     if (call.reg64(v0) == 0)
     {

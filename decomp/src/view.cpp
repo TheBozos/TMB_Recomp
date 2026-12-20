@@ -479,6 +479,7 @@ TMB_ROUTINE(0x1fdf88, "viewGetFov__FiPfT1", leaf, v0)
 // bool viewGameIsInRearViewMode(void): a view in either rear-view mode (a1 the next view, a2 the count).
 TMB_ROUTINE(0x1fdbb0, "viewGameIsInRearViewMode__Fv", calls, v0)
 {
+    uint32_t v0Value;
     enum
     {
         v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7
@@ -497,11 +498,11 @@ TMB_ROUTINE(0x1fdbb0, "viewGameIsInRearViewMode__Fv", calls, v0)
     {
         {
             const uint32_t a0Value = call.reg(a1) << 4;
-            const uint32_t v0Value = call.reg(v0) + a0Value;
+            v0Value = call.reg(v0) + a0Value;
             call.leave(v0, v0Value);
             call.leave(a0, a0Value);
         }
-        const int32_t mode = call.read<int32_t>(call.reg(v0) + offsetof(ViewInfo, mode));
+        const int32_t mode = call.read<int32_t>(v0Value + offsetof(ViewInfo, mode));
         const bool rear = static_cast<uint32_t>(mode - kRearSmall) < 2;
         call.leave(v1, rear);
         call.leave(a1, call.reg(a1) + 1);
@@ -1224,6 +1225,8 @@ TMB_RESUMES(0x1fda48, 0x1fda74u, 0x1fdac8u);
 // viewSetFov(view, def +0, def +0x20). s1 viewport, s2 view, s0 the viewInfo entry, s3 the definition, s4 the db.
 TMB_ROUTINE(0x1fca00, "viewCreate__F10_viewportsi", calls, none)
 {
+    uint32_t a2Value;
+    uint32_t viewInfo3;
     enum
     {
         v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8, t1 = 9, t2 = 10, t3 = 11, t4 = 12, t5 = 13, t6 = 14, t7 = 15, s0 = 16, s1 = 17, s2 = 18, s3 = 19, s4 = 20, sp = 29, ra = 31
@@ -1261,7 +1264,7 @@ TMB_ROUTINE(0x1fca00, "viewCreate__F10_viewportsi", calls, none)
         const uint32_t s0Value = v1Value + sym::viewInfo.address;
         const uint64_t a0Value = call.reg64(a0);
         const uint32_t viewInfo2 = element<&GameData::viewInfo>(s0Value + 0x8);
-        const uint32_t viewInfo3 = element<&GameData::viewInfo>(s0Value);
+        viewInfo3 = element<&GameData::viewInfo>(s0Value);
         element<&GameData::viewInfo>(s0Value + 0xc) = viewInfo2;
         call.leave(v0, viewInfo2);
         call.leave(v1, viewInfo3);
@@ -1269,7 +1272,7 @@ TMB_ROUTINE(0x1fca00, "viewCreate__F10_viewportsi", calls, none)
         call.leave64(s1, a0Value);
         call.leave64(s2, a1Value);
     }
-    if (call.reg64(v1) != 0)
+    if (wide(viewInfo3) != 0)
         goto haveCs;
      if (call.callGuest(8, kCsCreate, kCsMade)) return;
 csMade:
@@ -1277,13 +1280,13 @@ csMade:
 haveCs:
     call.leave(a0, 0xb0);
     call.leave(a1, 0x360);
-    call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(s1), call.reg(a0)));
-    call.leave64(a1, bozo::mult(ctx->hi1, ctx->lo1, call.reg(s2), call.reg(a1)));
+    call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(s1), 0xb0u));
+    call.leave64(a1, bozo::mult(ctx->hi1, ctx->lo1, call.reg(s2), 0x360u));
     {
         // viewDef;
         // viewDb;
         element<&GameData::viewInfo>(call.reg(s0) + 0x8) = call.reg(s1);
-        const uint32_t a2Value = static_cast<int64_t>(call.reg64(s1)) < 9;
+        a2Value = static_cast<int64_t>(call.reg64(s1)) < 9;
         const uint32_t viewportDef = call.reg(a0) + sym::viewDef.address;
         // type: viewportDef ViewportDef
         const uint32_t s4Value = call.reg(a1) + sym::viewDb.address;
@@ -1295,7 +1298,7 @@ haveCs:
         viewportDefSaved = call.reg(s3);
         call.leave(s4, s4Value);
     }
-    if (call.reg64(a2) == 0)
+    if (wide(a2Value) == 0)
         goto noAa;
     call.leave(v0, static_cast<int64_t>(call.reg64(s1)) < 5);
     if (call.reg64(v0) != 0)
@@ -1320,7 +1323,7 @@ setDb:
     if (call.callGuest(8, kIeGsSetDefDBuffDc, kDbSet)) return;
 dbSet:
     call.leave(v0, 0x11);
-    if (call.reg64(s1) != call.reg64(v0))
+    if (call.reg64(s1) != 0x11ull)
         goto background;
     {
         const uint64_t v0Value = 0x3f800000ull << 16;
@@ -1491,6 +1494,10 @@ TMB_WAITS(0x1fca00);
 // cs, s2 its matrix, s4 ctx + 0x30, s3 view * 0x40, f20 1 - blend (saved at sp+0xa0).
 TMB_ROUTINE(0x1fccb8, "viewUpdate__Fi", calls, none)
 {
+    uint64_t a0Value;
+    uint32_t s7Value;
+    uint32_t v1Value3;
+    uint32_t viewInfo4;
     enum
     {
         at = 1, v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, s0 = 16, s1 = 17, s2 = 18, s3 = 19, s4 = 20, s5 = 21, s6 = 22, s7 = 23, sp = 29, fp = 30, ra = 31
@@ -1541,31 +1548,31 @@ TMB_ROUTINE(0x1fccb8, "viewUpdate__Fi", calls, none)
     call.open64(0xb0, {{fp, 0x80}, {s7, 0x70}, {s1, 0x10}, {ra, 0x90}, {s6, 0x60}, {s5, 0x50}, {s4, 0x40}, {s3, 0x30}, {s2, 0x20}, {s0, 0}});
     {
         // viewInfo;
-        const uint64_t a0Value = call.reg64(a0);
+        a0Value = call.reg64(a0);
         const uint32_t v1Value = static_cast<uint32_t>(a0Value) << 4;
-        const uint32_t s7Value = v1Value + sym::viewInfo.address;
+        s7Value = v1Value + sym::viewInfo.address;
         call.leave(v0, sym::viewInfo.address);
         call.leave(v1, v1Value);
         call.leave(a0, 0xf0);
         call.leave(s7, s7Value);
         call.leave64(fp, a0Value);
     }
-    call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(fp), call.reg(a0)));
+    call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, static_cast<uint32_t>(a0Value), 0xf0u));
     {
         // worldCtx;
         const uint32_t s1Value = call.reg(a0) + sym::worldCtx.address;
         as<ViewUpdateFrame>(call.sp())->savedF20 = f[20];
-        sdata->viewCurView = call.reg(fp);
-        const uint32_t viewInfo2 = element<&GameData::viewInfo>(call.reg(s7) + 0x8);
+        sdata->viewCurView = static_cast<uint32_t>(a0Value);
+        const uint32_t viewInfo2 = element<&GameData::viewInfo>(s7Value + 0x8);
         const uint32_t v1Value2 = viewInfo2 - 0xe;
-        const uint32_t v1Value3 = wide(v1Value2) < 0x2ull;
-        const uint32_t viewInfo3 = element<&GameData::viewInfo>(call.reg(s7));
+        v1Value3 = wide(v1Value2) < 0x2ull;
+        const uint32_t viewInfo3 = element<&GameData::viewInfo>(s7Value);
         call.leave(v0, sym::worldCtx.address);
         call.leave(v1, v1Value3);
         call.leave(s0, viewInfo3);
         call.leave(s1, s1Value);
     }
-    if (call.reg64(v1) == 0)
+    if (wide(v1Value3) == 0)
         goto notRear;
     {
         f[0] = call.read<uint32_t>(0x4fa86c); // 0.0349066f
@@ -1594,7 +1601,7 @@ rearRotated:
         f[0] = call.read<uint32_t>(0x4e0000u - 0x2f0);
         // rearViewPos;
         // rearViewPos;
-        const uint32_t viewInfo4 = element<&GameData::viewInfo>(call.reg(s7) + 0x8);
+        viewInfo4 = element<&GameData::viewInfo>(call.reg(s7) + 0x8);
         as<HierCsPool>(call.reg(s0))->positionX = f[0];
         f[1] = element<&GameData::rearViewPos>(sym::rearViewPos.address + 0x4);
         as<HierCsPool>(call.reg(s0))->positionY = f[1];
@@ -1606,7 +1613,7 @@ rearRotated:
         call.leave(v1, 0xe);
         call.leave(a0, viewInfo4);
     }
-    if (call.reg64(a0) != call.reg64(v1))
+    if (wide(viewInfo4) != 0xeull)
         goto placeRear;
     f[0] = as<HierCsPool>(call.reg(s0) + 0x8)->positionZ;
     f[1] = as<HierCsPool>(call.reg(s0) + 0x10)->positionY;
@@ -1905,6 +1912,9 @@ TMB_WAITS(0x1fccb8);
 // s2 view, s0 the context.
 TMB_ROUTINE(0x1fd318, "viewSetSkyEntry__FP9_hierheadi", calls, none)
 {
+    uint64_t a1Value;
+    uint64_t v0Value;
+    uint32_t worldCtx2;
     enum
     {
         v0 = 2, v1 = 3, a0 = 4, a1 = 5, s0 = 16, s1 = 17, s2 = 18, sp = 29, ra = 31
@@ -1931,21 +1941,21 @@ TMB_ROUTINE(0x1fd318, "viewSetSkyEntry__FP9_hierheadi", calls, none)
     call.open64(0x40, {{s2, 0x20}, {s1, 0x10}, {s0, 0}, {ra, 0x30}});
     {
         // worldCtx;
-        const uint64_t a1Value = call.reg64(a1);
+        a1Value = call.reg64(a1);
         call.leave(v0, sym::worldCtx.address);
         call.leave(a1, 0xf0);
         call.leave64(s2, a1Value);
     }
-    call.leave64(a1, bozo::mult(ctx->hi, ctx->lo, call.reg(s2), call.reg(a1)));
+    call.leave64(a1, bozo::mult(ctx->hi, ctx->lo, static_cast<uint32_t>(a1Value), 0xf0u));
     {
         const uint32_t s0Value = call.reg(a1) + call.reg(v0);
-        const uint32_t worldCtx2 = element<&GameData::worldCtx>(s0Value + 0x4);
+        worldCtx2 = element<&GameData::worldCtx>(s0Value + 0x4);
         const uint64_t a0Value = call.reg64(a0);
         call.leave(v1, worldCtx2);
         call.leave(s0, s0Value);
         call.leave64(s1, a0Value);
     }
-    if (call.reg64(v1) != 0)
+    if (wide(worldCtx2) != 0)
         goto haveSkyCs;
      if (call.callGuest(8, kCsCreate, kSkyCs)) return;
 skyCs:
@@ -1974,13 +1984,13 @@ thirdCs:
 classify:
     {
         const uint64_t a0Value2 = 0x30000ull | 0xff80ull;
-        const uint64_t v0Value = call.reg64(v1) & a0Value2;
+        v0Value = call.reg64(v1) & a0Value2;
         const uint64_t v1Value = call.reg64(v1) & a0Value2;
         call.leave64(v0, v0Value);
         call.leave64(v1, v1Value);
         call.leave64(a0, a0Value2);
     }
-    if (call.reg64(v0) != 0)
+    if (v0Value != 0)
         goto checkSpecial;
     {
         const uint32_t worldCtx3 = element<&GameData::worldCtx>(call.reg(s0) + 0x4);
@@ -1993,7 +2003,7 @@ classify:
     }
 checkSpecial:
     call.leave(v0, 0x200);
-    if (call.reg64(v1) != call.reg64(v0))
+    if (call.reg64(v1) != 0x200ull)
         goto checkView;
     call.leave(v0, element<&GameData::worldCtx>(call.reg(s0) + 0xc));
     // type: v0 HierCsPool
@@ -2024,6 +2034,9 @@ TMB_RESUMES(0x1fd318, 0x1fd358u, 0x1fd370u, 0x1fd388u);
 // s3 0x4a0000.
 TMB_ROUTINE(0x1fd428, "viewSetSkyTrans__FP8_fvectori", calls, none)
 {
+    uint32_t worldCtx2;
+    uint32_t worldCtx3;
+    uint32_t worldCtx5;
     enum
     {
         v0 = 2, a0 = 4, a1 = 5, s0 = 16, s1 = 17, s2 = 18, s3 = 19, sp = 29, ra = 31
@@ -2050,18 +2063,18 @@ TMB_ROUTINE(0x1fd428, "viewSetSkyTrans__FP8_fvectori", calls, none)
     call.open64(0x50, {{s1, 0x10}, {s3, 0x30}, {s2, 0x20}, {s0, 0}, {ra, 0x40}});
     call.leave(v0, 0xf0);
     call.move(s1, a1);
-    call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(s1), call.reg(v0)));
+    call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(s1), 0xf0u));
     {
         // worldCtx;
         const uint32_t v0Value = call.reg(v0) + sym::worldCtx.address;
-        const uint32_t worldCtx2 = element<&GameData::worldCtx>(v0Value + 0x4);
+        worldCtx2 = element<&GameData::worldCtx>(v0Value + 0x4);
         const uint64_t a0Value = call.reg64(a0);
         call.leave(v0, worldCtx2);
         call.leave64(s0, a0Value);
         call.leave(s2, sym::worldCtx.address);
         call.leave(s3, 0x4a0000);
     }
-    if (call.reg64(v0) == 0)
+    if (wide(worldCtx2) == 0)
         goto second;
     f[0] = as<HierCsPool>(call.reg(s0) - 0x10)->positionX;
     as<HierCsPool>(call.reg(v0))->positionX = f[0];
@@ -2097,10 +2110,10 @@ secondBase:
     call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(s1), call.reg(v0)));
     {
         const uint32_t v0Value2 = call.reg(v0) + call.reg(s2);
-        const uint32_t worldCtx3 = element<&GameData::worldCtx>(v0Value2 + 0x8);
+        worldCtx3 = element<&GameData::worldCtx>(v0Value2 + 0x8);
         call.leave(v0, worldCtx3);
     }
-    if (call.reg64(v0) == 0)
+    if (wide(worldCtx3) == 0)
     {
         call.leave(v0, 0xf0);
         goto third;
@@ -2140,12 +2153,12 @@ thirdBase:
     call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(s1), call.reg(v0)));
     {
         const uint32_t v0Value3 = call.reg(v0) + call.reg(s2);
-        const uint32_t worldCtx5 = element<&GameData::worldCtx>(v0Value3 + 0xc);
+        worldCtx5 = element<&GameData::worldCtx>(v0Value3 + 0xc);
         const uint64_t savedRa = as<ViewSetSkyTransFrame>(call.sp())->savedRa;
         call.leave(v0, worldCtx5);
         call.leave64(ra, savedRa);
     }
-    if (call.reg64(v0) == 0)
+    if (wide(worldCtx5) == 0)
         goto noThird;
     f[0] = as<HierCsPool>(call.reg(s0) - 0x10)->positionX;
     as<HierCsPool>(call.reg(v0))->positionX = f[0];
@@ -2230,7 +2243,7 @@ cleared:
         goto done;
     call.leave(v1, sdata->viewRearViewConfig);
     call.leave(v0, 1);
-    if (call.reg64(v1) != call.reg64(v0))
+    if (call.reg64(v1) != 1ull)
     {
         f[0] = bozo::fadd(ctx, f[20], f[20]);
         goto configNormal;
@@ -2588,6 +2601,8 @@ TMB_RESUMES(0x1fdfc8, 0x1fe010u, 0x1fe09cu, 0x1fe0d4u, 0x1fe128u, 0x1fe180u, 0x1
 // MotionBlurAA::motionBlurInit(viewNumViews, 40.0f, 0.0f).
 TMB_ROUTINE(0x1fe348, "viewToggleSplitScreen__Fbb", calls, none)
 {
+    uint32_t a0Value;
+    uint32_t viewRearViewConfig;
     enum
     {
         at = 1, v0 = 2, v1 = 3, a0 = 4, a1 = 5, sp = 29, ra = 31
@@ -2650,12 +2665,12 @@ TMB_ROUTINE(0x1fe348, "viewToggleSplitScreen__Fbb", calls, none)
     if (call.reg64(v1) != call.reg64(a0))
         goto toSingle;
     {
-        const uint32_t viewRearViewConfig = sdata->viewRearViewConfig;
+        viewRearViewConfig = sdata->viewRearViewConfig;
         sdata->viewNumViews = 2u;
         call.leave(v0, 2);
         call.leave(v1, viewRearViewConfig);
     }
-    if (call.reg64(v1) != 0)
+    if (wide(viewRearViewConfig) != 0)
         goto makeLargeRear;
     sdata->viewRearSmallActive = call.reg(a0);
     call.leave(a1, 1);
@@ -2696,13 +2711,13 @@ blurInit:
     return;
 split:
     {
-        const uint32_t a0Value = call.read<uint32_t>(0x4e0000u - 0x328);
+        a0Value = call.read<uint32_t>(0x4e0000u - 0x328);
         // viewInfo+0x8;
         call.leave(v0, 2);
         call.leave(v1, 1);
         call.leave(a0, a0Value);
     }
-    if (call.reg64(a0) != call.reg64(v1))
+    if (wide(a0Value) != 1ull)
         goto split2;
     call.leave(a0, 3);
     call.leave(a1, 0);

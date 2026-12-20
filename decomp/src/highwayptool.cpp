@@ -32,6 +32,12 @@ using tmb::decomp::records::Highway;
 // (memcpy-like 0x21d008), each point's +0xc cleared; returns the number read.
 TMB_ROUTINE(0x13aab8, "readHighwaysFromDisk__12HighwayPToolP7Highwayi", calls, none)
 {
+    uint64_t v0Value2;
+    uint32_t v0Value3;
+    uint32_t v1Value2;
+    uint32_t v1Value3;
+    uint32_t version;
+    uint32_t wayCount;
     enum
     {
         v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, s0 = 16, s1 = 17, s2 = 18, s3 = 19, s4 = 20, s5 = 21, s6 = 22, sp = 29, ra = 31
@@ -102,7 +108,7 @@ afterName:
 afterRead:
     call.leave(v1, 0xfffffffe);
     {
-        const bool c = call.reg64(v0) != call.reg64(v1);
+        const bool c = call.reg64(v0) != 0xfffffffffffffffeull;
         call.leave(v0, 0x6100000);
         if (c)
             goto checkVersion;
@@ -113,19 +119,19 @@ afterRead:
     call.leave(a0, 0x4e0000);
 emptyMissing:
     call.leave(v0, 0x2454);
-    call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(a1), call.reg(v0)));
+    call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(a1), 0x2454u));
     {
         const uint32_t a1Value3 = call.reg(a1) + 1;
         const uint32_t highway = call.reg(v1) + self;
         // type: highway Highway
-        const uint32_t v1Value2 = static_cast<int64_t>(wide(a1Value3)) < static_cast<int64_t>(call.reg64(s0));
+        v1Value2 = static_cast<int64_t>(wide(a1Value3)) < static_cast<int64_t>(call.reg64(s0));
         as<Highway>(highway)->lanes = 0;
         as<Highway>(highway)->waypointCount = 0;
         call.leave(v0, highway);
         call.leave(v1, v1Value2);
         call.leave(a1, a1Value3);
     }
-    if (call.reg64(v1) != 0)
+    if (wide(v1Value2) != 0)
     {
         if (call.checkpoint(32, kEmptyMissing)) return;
         goto emptyMissing;
@@ -141,13 +147,13 @@ afterReportMissing:
     goto finished;
 checkVersion:
     {
-        const uint32_t version = as<HighwayPointFile>(0x900000u)->version;
-        const uint64_t v0Value2 = call.reg64(v0) | 0x2000ull;
+        version = as<HighwayPointFile>(0x900000u)->version;
+        v0Value2 = call.reg64(v0) | 0x2000ull;
         call.leave64(v0, v0Value2);
         call.leave(a1, version);
         call.leave(s2, 0x900000);
     }
-    if (call.reg64(a1) == call.reg64(v0))
+    if (wide(version) == v0Value2)
         goto readWays;
     call.leave(a2, 0);
     if (static_cast<int64_t>(call.reg64(s0)) <= 0)
@@ -155,19 +161,19 @@ checkVersion:
     call.leave(a0, 0x4e0000);
 emptyVersion:
     call.leave(v0, 0x2454);
-    call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(a2), call.reg(v0)));
+    call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(a2), 0x2454u));
     {
         const uint32_t a2Value = call.reg(a2) + 1;
         const uint32_t highway2 = call.reg(v1) + self;
         // type: highway2 Highway
-        const uint32_t v1Value3 = static_cast<int64_t>(wide(a2Value)) < static_cast<int64_t>(call.reg64(s0));
+        v1Value3 = static_cast<int64_t>(wide(a2Value)) < static_cast<int64_t>(call.reg64(s0));
         as<Highway>(highway2)->lanes = 0;
         as<Highway>(highway2)->waypointCount = 0;
         call.leave(v0, highway2);
         call.leave(v1, v1Value3);
         call.leave(a2, a2Value);
     }
-    if (call.reg64(v1) != 0)
+    if (wide(v1Value3) != 0)
     {
         if (call.checkpoint(32, kEmptyVersion)) return;
         goto emptyVersion;
@@ -186,16 +192,16 @@ afterReportVersion:
     goto finished;
 readWays:
     {
-        const uint32_t wayCount = as<HighwayPointFile>(0x900000u)->wayCount;
+        wayCount = as<HighwayPointFile>(0x900000u)->wayCount;
         const uint64_t s2Value = call.reg64(s2) | 0x8ull;
         call.leave64(s2, s2Value);
         call.leave(s3, 0);
         call.leave(s5, wayCount);
     }
-    if (static_cast<int64_t>(call.reg64(s5)) <= 0)
+    if (static_cast<int64_t>(wide(wayCount)) <= 0)
         goto done;
     call.leave(s6, 0x2454);
-    call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(s3), call.reg(s6)));
+    call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(s3), 0x2454u));
 nextWay:
     {
         const uint32_t highway3 = call.reg(v0) + self;
@@ -233,14 +239,14 @@ clearPoint:
         const uint32_t highway4 = call.reg(v0) + self;
         // type: highway4 Highway
         const uint32_t waypointCount = as<Highway>(highway4)->waypointCount;
-        const uint32_t v0Value3 = static_cast<int64_t>(wide(a0Value3)) < static_cast<int64_t>(wide(waypointCount));
+        v0Value3 = static_cast<int64_t>(wide(a0Value3)) < static_cast<int64_t>(wide(waypointCount));
         const uint32_t s1Value = call.reg(s1) + 0x10;
         call.leave(v0, v0Value3);
         call.leave(v1, highway4);
         call.leave(a0, a0Value3);
         call.leave(s1, s1Value);
     }
-    if (call.reg64(v0) != 0)
+    if (wide(v0Value3) != 0)
     {
         if (call.checkpoint(32, kClearPoint)) return;
         goto clearPoint;

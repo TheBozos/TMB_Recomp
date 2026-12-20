@@ -160,7 +160,7 @@ afterCarUnlockInit:
 checkDebris:
     call.leave(v0, 0x28a6);
     call.leave64(ra, as<SuburbInitFrame>(call.sp())->savedRa);
-    if (call.reg64(s0) == call.reg64(v0))
+    if (call.reg64(s0) == 0x28a6ull)
         goto debrisNode;
     call.leave64(s1, as<SuburbInitFrame>(call.sp())->savedS1);
     goto done;
@@ -227,6 +227,8 @@ TMB_WAITS(0x1870a0);
 // 360)); +0x29c0 is cleared. f20..f24 saved at sp+0xa0..sp+0xc0.
 TMB_ROUTINE(0x1871e0, "SuburbUpdate__Fv", calls, none)
 {
+    uint32_t levelAnimOn29c0;
+    uint32_t v0Value2;
     enum
     {
         at = 1, v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8, t1 = 9, t2 = 10, s0 = 16, s1 = 17, s2 = 18, sp = 29, ra = 31
@@ -309,12 +311,12 @@ afterCarUnlockUpdate:
         const uint32_t game = sdata->game;
         const uint32_t a0Value = game + call.reg(s2);
         // type: a0Value TheGame 0x1a8000
-        const uint32_t levelAnimOn29c0 = fieldAt<&TheGame::levelAnimOn29c0>(a0Value + 0x29c0);
+        levelAnimOn29c0 = fieldAt<&TheGame::levelAnimOn29c0>(a0Value + 0x29c0);
         call.leave(v0, 0x4f0000);
         call.leave(v1, levelAnimOn29c0);
         call.leave(a0, a0Value);
     }
-    if (call.reg64(v1) == 0)
+    if (wide(levelAnimOn29c0) == 0)
         goto afterBlowDebris;
     {
         const uint32_t a3Value = call.reg(v0) - 0x53e0;
@@ -349,13 +351,13 @@ afterTimerGetFieldsLastFrame:
         // type: a0Value2 TheGame 0x1a8000
         fieldAt<&TheGame::levelAnimWord29c8>(a0Value2 + 0x29c8) = v1Value2;
         const uint32_t v0Value = call.read<uint32_t>(a1Value);
-        const uint32_t v0Value2 = static_cast<int64_t>(wide(v0Value)) < static_cast<int64_t>(wide(v1Value2));
+        v0Value2 = static_cast<int64_t>(wide(v0Value)) < static_cast<int64_t>(wide(v1Value2));
         call.leave(v0, v0Value2);
         call.leave(v1, 0x4f0000);
         call.leave(a0, a0Value2);
         call.leave(a1, a1Value);
     }
-    if (call.reg64(v0) == 0)
+    if (wide(v0Value2) == 0)
         goto afterBlowDebris;
     {
         f[24] = 0x41200000u;

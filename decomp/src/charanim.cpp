@@ -128,6 +128,13 @@ TMB_ROUTINE(0x201708, "skeletonPush__FPP9_hierheadsPA3_A3_f", calls, none)
 // fp skel, s4 inst, s3 the channel values, s1 the node, s0 its matrix, s2 sp+0x40, s7 sp+0x90, s5/s6 node indexes.
 TMB_ROUTINE(0x2017b8, "skeletonTraverse", calls, none)
 {
+    uint64_t a0Value4;
+    uint32_t animated;
+    uint64_t skinIndex;
+    uint64_t skinIndex2;
+    uint64_t skinIndex3;
+    uint64_t skinIndex4;
+    uint64_t v0Value5;
     enum
     {
         at = 1, v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, s0 = 16, s1 = 17, s2 = 18, s3 = 19, s4 = 20, s5 = 21, s6 = 22, s7 = 23, sp = 29, fp = 30, ra = 31
@@ -246,13 +253,13 @@ afterSkeletonPush1:
 nextNode:
     {
         const uint32_t word = as<hierhead>(call.reg(s1))->word;
-        const uint64_t a0Value4 = wide(word) & 0x3full;
+        a0Value4 = wide(word) & 0x3full;
         const uint32_t v0Value3 = a0Value4 < 0x4ull;
         call.leave(v0, v0Value3);
         call.leave(v1, 3);
         call.leave64(a0, a0Value4);
     }
-    if (call.reg64(a0) == call.reg64(v1))
+    if (a0Value4 == 3ull)
         goto translateNode;
     {
         const bool c = call.reg64(v0) == 0;
@@ -270,7 +277,7 @@ nextNode:
 checkOpcode4:
     call.leave(v0, 4);
     {
-        const bool c = call.reg64(a0) == call.reg64(v0);
+        const bool c = call.reg64(a0) == 4ull;
         call.leave(v0, 0x11);
         if (c)
             goto multiplyNode;
@@ -292,7 +299,7 @@ afterAnimationCheckDirty:
         goto weight;
     }
     call.leave(at, 0x3f800000); // 1.0f
-    f[1] = call.reg(at);
+    f[1] = 0x3f800000u;
      goto checkWeight;
 weight:
     {
@@ -312,14 +319,14 @@ checkWeight:
         const uint32_t matrixIndex = as<animtransform>(call.reg(s1))->matrixIndex;
         const uint32_t matrices = as<animCharInstance>(call.reg(s4))->matrices;
         const uint32_t v0Value4 = matrixIndex << 6;
-        const uint32_t animated = as<animtransform>(call.reg(s1))->animated;
+        animated = as<animtransform>(call.reg(s1))->animated;
         const uint32_t s0Value2 = matrices + v0Value4;
         call.leave(v0, v0Value4);
         call.leave(v1, animated);
         call.leave(a0, matrices);
         call.leave(s0, s0Value2);
     }
-    if (call.reg64(v1) == 0)
+    if (wide(animated) == 0)
         goto afterMathfAddVector1;
     call.leave64(v1, static_cast<uint64_t>(static_cast<int16_t>(std::bit_cast<uint16_t>(as<animtransform>(call.reg(s1))->angleChannel0))));
     if (static_cast<int64_t>(call.reg64(v1)) < 0)
@@ -451,12 +458,12 @@ rotate:
 afterMathfRotMatrixPRH:
     {
         const uint64_t flags = as<animtransform>(call.reg(s1))->flags;
-        const uint64_t v0Value5 = flags & 0x10000ull;
+        v0Value5 = flags & 0x10000ull;
         call.leave64(v0, v0Value5);
         call.leave64(v1, flags);
     }
     {
-        const bool c = call.reg64(v0) == 0;
+        const bool c = v0Value5 == 0;
         call.leave(v0, 0x20000);
         if (c)
             goto checkSecondBind;
@@ -526,14 +533,14 @@ afterMathfMulMatrix5:
     {
         const uint32_t skinIndexBase = as<SkeletonTraverseFrame>(call.sp())->skinIndexBase;
         const uint32_t v0Value6 = skinIndexBase + call.reg(s6);
-        const uint64_t skinIndex = static_cast<uint64_t>(static_cast<int8_t>(std::bit_cast<uint8_t>(as<Skeleton>(v0Value6 - 0x8)->skinIndex)));
+        skinIndex = static_cast<uint64_t>(static_cast<int8_t>(std::bit_cast<uint8_t>(as<Skeleton>(v0Value6 - 0x8)->skinIndex)));
         call.leave(v0, v0Value6);
         call.leave(v1, skinIndexBase);
         call.leave64(a0, skinIndex);
     }
     {
-        const bool c = static_cast<int64_t>(call.reg64(a0)) < 0;
-        call.leave(a0, call.reg(a0) << 6);
+        const bool c = static_cast<int64_t>(skinIndex) < 0;
+        call.leave(a0, static_cast<uint32_t>(skinIndex) << 6);
         if (c)
             goto afterMathfMulMatrix6;
     }
@@ -586,14 +593,14 @@ afterMathfCopyMatrix3:
         const uint32_t skinIndexBase2 = as<SkeletonTraverseFrame>(call.sp())->skinIndexBase;
         const uint32_t v0Value7 = skinIndexBase2 + call.reg(s6);
         // type: v0Value7 Skeleton 0x8
-        const uint64_t skinIndex2 = static_cast<uint64_t>(static_cast<int8_t>(std::bit_cast<uint8_t>(as<Skeleton>(v0Value7 - 0x8)->skinIndex)));
+        skinIndex2 = static_cast<uint64_t>(static_cast<int8_t>(std::bit_cast<uint8_t>(as<Skeleton>(v0Value7 - 0x8)->skinIndex)));
         call.leave(v0, v0Value7);
         call.leave(v1, skinIndexBase2);
         call.leave64(a0, skinIndex2);
     }
     {
-        const bool c = static_cast<int64_t>(call.reg64(a0)) < 0;
-        call.leave(a0, call.reg(a0) << 6);
+        const bool c = static_cast<int64_t>(skinIndex2) < 0;
+        call.leave(a0, static_cast<uint32_t>(skinIndex2) << 6);
         if (c)
             goto afterMathfMulMatrix7;
     }
@@ -656,14 +663,14 @@ afterMathfMulMatrix8:
     {
         const uint32_t skinIndexBase3 = as<SkeletonTraverseFrame>(call.sp())->skinIndexBase;
         const uint32_t v0Value9 = skinIndexBase3 + call.reg(s6);
-        const uint64_t skinIndex3 = static_cast<uint64_t>(static_cast<int8_t>(std::bit_cast<uint8_t>(as<Skeleton>(v0Value9 - 0x8)->skinIndex)));
+        skinIndex3 = static_cast<uint64_t>(static_cast<int8_t>(std::bit_cast<uint8_t>(as<Skeleton>(v0Value9 - 0x8)->skinIndex)));
         call.leave(v0, v0Value9);
         call.leave(v1, skinIndexBase3);
         call.leave64(a0, skinIndex3);
     }
     {
-        const bool c = static_cast<int64_t>(call.reg64(a0)) < 0;
-        call.leave(a0, call.reg(a0) << 6);
+        const bool c = static_cast<int64_t>(skinIndex3) < 0;
+        call.leave(a0, static_cast<uint32_t>(skinIndex3) << 6);
         if (c)
             goto afterMathfMulMatrix9;
     }
@@ -715,14 +722,14 @@ afterMathfMulMatrix10:
     {
         const uint32_t skinIndexBase4 = as<SkeletonTraverseFrame>(call.sp())->skinIndexBase;
         const uint32_t v0Value10 = skinIndexBase4 + call.reg(s6);
-        const uint64_t skinIndex4 = static_cast<uint64_t>(static_cast<int8_t>(std::bit_cast<uint8_t>(as<Skeleton>(v0Value10 - 0x8)->skinIndex)));
+        skinIndex4 = static_cast<uint64_t>(static_cast<int8_t>(std::bit_cast<uint8_t>(as<Skeleton>(v0Value10 - 0x8)->skinIndex)));
         call.leave(v0, v0Value10);
         call.leave(v1, skinIndexBase4);
         call.leave64(a0, skinIndex4);
     }
     {
-        const bool c = static_cast<int64_t>(call.reg64(a0)) < 0;
-        call.leave(a0, call.reg(a0) << 6);
+        const bool c = static_cast<int64_t>(skinIndex4) < 0;
+        call.leave(a0, static_cast<uint32_t>(skinIndex4) << 6);
         if (c)
             goto afterMathfMulMatrix11;
     }

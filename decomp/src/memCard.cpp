@@ -1565,7 +1565,7 @@ TMB_ROUTINE(0x1ddbc8, "getUserDirectoryListing__10MemoryCardPA31_cPi", calls, v0
             break;
         }
         call.leave(s1, 0x670000);
-        call.leave(v0, call.reg(s0) << 6);
+        call.leave(v0, 0u << 6);
         [[fallthrough]];
     }
     case kEntry:

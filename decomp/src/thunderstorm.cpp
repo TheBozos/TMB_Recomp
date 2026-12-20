@@ -170,6 +170,16 @@ TMB_RESUMES(0x189050, 0x189088u, 0x1890a4u, 0x1890d0u);
 // less 60 * cos(shapeCount * 0.00613592 or 0.00204531), into the cloud entry (0x4861e0 +8).
 TMB_ROUTINE(0x189160, "thunderstormUpdate__Fv", calls, none)
 {
+    uint32_t count;
+    uint32_t lightningTarget;
+    uint32_t shapeCount;
+    uint32_t thunderstormHandle;
+    uint64_t v0Value13;
+    uint32_t v0Value14;
+    uint32_t v0Value16;
+    uint32_t v0Value19;
+    uint64_t v0Value21;
+    uint32_t v1Value;
     enum
     {
         at = 1, v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8, t1 = 9, t2 = 10, s0 = 16, s1 = 17, s2 = 18, s3 = 19, s4 = 20, s5 = 21, s6 = 22, sp = 29, ra = 31
@@ -236,7 +246,7 @@ TMB_ROUTINE(0x189160, "thunderstormUpdate__Fv", calls, none)
     {
         as<ThunderstormUpdateFrame>(call.sp())->savedS2 = call.reg64(s2);
         const uint32_t v0Value = call.reg(v0) + 1;
-        const uint32_t thunderstormHandle = sdata->ThunderstormHandle;
+        thunderstormHandle = sdata->ThunderstormHandle;
         as<ThunderstormUpdateFrame>(call.sp())->savedRa = call.reg64(ra);
         as<ThunderstormUpdateFrame>(call.sp())->savedS6 = call.reg64(s6);
         as<ThunderstormUpdateFrame>(call.sp())->savedS5 = call.reg64(s5);
@@ -249,7 +259,7 @@ TMB_ROUTINE(0x189160, "thunderstormUpdate__Fv", calls, none)
         call.leave(a0, thunderstormHandle);
         call.leave(s2, 0xffffffffu);
     }
-    if (call.reg64(a0) == call.reg64(s2))
+    if (wide(thunderstormHandle) == 0xffffffffffffffffull)
         goto done;
      if (call.callGuest(8, kParticleGetParticle, kAfterParticleGetParticle1)) return;
 afterParticleGetParticle1:
@@ -258,11 +268,11 @@ afterParticleGetParticle1:
 afterTimerGetFieldsLastFrame:
     {
         const uint32_t lightningStrikeTime = sdata->LightningStrikeTime;
-        const uint32_t v1Value = lightningStrikeTime - call.reg(v0);
+        v1Value = lightningStrikeTime - call.reg(v0);
         sdata->LightningStrikeTime = v1Value;
         call.leave(v1, v1Value);
     }
-    if (static_cast<int64_t>(call.reg64(v1)) > 0)
+    if (static_cast<int64_t>(wide(v1Value)) > 0)
         goto afterTerminateCloudSound;
     {
         const uint32_t attachAt = as<Fx>(call.reg(s5))->attachAt;
@@ -286,7 +296,7 @@ afterMathfCopyVector:
 afterMathfAddVector1:
     f[0] = element<&GameBss::lightningStart_805>(call.reg(s1) + 0x8);
     call.leave(at, 0x42c80000); // 100.0f
-    f[1] = call.reg(at);
+    f[1] = 0x42c80000u;
     f[0] = bozo::fadd(ctx, f[0], f[1]);
     element<&GameBss::lightningStart_805>(call.reg(s1) + 0x8) = f[0];
     if (call.callGuest(8, kRand21d228, kAfterRandDelay)) return;
@@ -396,18 +406,18 @@ nextTarget:
         const uint32_t v0Value12 = call.reg(s4) + 0x61f0;
         const uint32_t v1Value5 = call.reg(v1) + v0Value12;
         f[3] = as<ThunderstormUpdateFrame>(call.sp())->cloudX;
-        const uint32_t lightningTarget = element<&GameData::lightningTarget>(v1Value5);
+        lightningTarget = element<&GameData::lightningTarget>(v1Value5);
         f[5] = call.read<uint32_t>(0x4f93cc); // 0.2f
-        const uint64_t v0Value13 = 0x41c60000ull | 0x4e6dull;
+        v0Value13 = 0x41c60000ull | 0x4e6dull;
         f[0] = std::bit_cast<uint32_t>(as<FVector>(lightningTarget)->x);
         call.leave64(v0, v0Value13);
         call.leave(v1, v1Value5);
         call.leave(t0, lightningTarget);
     }
-    call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(s1), call.reg(v0)));
+    call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(s1), static_cast<uint32_t>(v0Value13)));
     {
         f[2] = as<ThunderstormUpdateFrame>(call.sp())->cloudY;
-        const uint64_t t0Value = call.reg64(t0);
+        const uint64_t t0Value = wide(lightningTarget);
         f[0] = bozo::fsub(ctx, f[0], f[3]);
         f[1] = as<ThunderstormUpdateFrame>(call.sp())->cloudZ;
         f[4] = 0x42480000u;
@@ -419,7 +429,7 @@ nextTarget:
         const uint32_t s0Value2 = call.reg(s0) + 1;
         f[3] = bozo::fadd(ctx, f[3], f[0]);
         as<ThunderstormUpdateFrame>(call.sp())->targetX = f[3];
-        f[0] = std::bit_cast<uint32_t>(as<FVector>(call.reg(t0))->y);
+        f[0] = std::bit_cast<uint32_t>(as<FVector>(lightningTarget)->y);
         as<ThunderstormUpdateFrame>(call.sp())->targetZ = f[1];
         f[0] = bozo::fsub(ctx, f[0], f[2]);
         f[0] = bozo::fmul(ctx, f[0], f[5]);
@@ -437,12 +447,12 @@ nextTarget:
 afterParticleElectricArcAddPair:
     {
         const uint32_t lightningNumTargets = sdata->LightningNumTargets;
-        const uint32_t v0Value14 = static_cast<int64_t>(call.reg64(s0)) < static_cast<int64_t>(wide(lightningNumTargets));
+        v0Value14 = static_cast<int64_t>(call.reg64(s0)) < static_cast<int64_t>(wide(lightningNumTargets));
         const uint32_t v1Value6 = call.reg(s0) << 2;
         call.leave(v0, v0Value14);
         call.leave(v1, v1Value6);
     }
-    if (call.reg64(v0) != 0)
+    if (wide(v0Value14) != 0)
     {
         if (call.checkpoint(32, kNextTarget)) return;
         goto nextTarget;
@@ -456,12 +466,12 @@ sendPairs:
 afterParticleGetParticle2:
     {
         const uint64_t v0Value15 = call.reg64(v0);
-        const uint32_t count = as<Fx>(static_cast<uint32_t>(v0Value15))->count;
+        count = as<Fx>(static_cast<uint32_t>(v0Value15))->count;
         call.leave(v0, count);
         call.leave64(a0, v0Value15);
         call.leave(a1, 0);
     }
-    if (static_cast<int64_t>(call.reg64(v0)) <= 0)
+    if (static_cast<int64_t>(wide(count)) <= 0)
         goto noPairCount;
     call.move(a2, sp);
     if (call.callGuest(8, kF1e22f0, kAfterF1e22f0)) return;
@@ -471,11 +481,11 @@ afterF1e22f0:
 single:
     {
         const uint32_t lightningStrikeDuration2 = sdata->LightningStrikeDuration;
-        const uint32_t v0Value16 = static_cast<int64_t>(call.reg64(v1)) < static_cast<int64_t>(wide(lightningStrikeDuration2));
+        v0Value16 = static_cast<int64_t>(call.reg64(v1)) < static_cast<int64_t>(wide(lightningStrikeDuration2));
         call.leave(v0, v0Value16);
         call.leave(s6, 0x480000);
     }
-    if (call.reg64(v0) == 0)
+    if (wide(v0Value16) == 0)
         goto checkGlowTime;
      if (call.callGuest(8, kRand21d228, kAfterRandArcColor)) return;
 afterRandArcColor:
@@ -512,11 +522,11 @@ noPairCount:
 checkGlow:
     {
         const uint32_t lightningStrikeDuration3 = sdata->LightningStrikeDuration;
-        const uint32_t v0Value19 = static_cast<int64_t>(call.reg64(v1)) < static_cast<int64_t>(wide(lightningStrikeDuration3));
+        v0Value19 = static_cast<int64_t>(call.reg64(v1)) < static_cast<int64_t>(wide(lightningStrikeDuration3));
         call.leave(v0, v0Value19);
     }
     {
-        const bool c = call.reg64(v0) != 0;
+        const bool c = wide(v0Value19) != 0;
         call.leave(v0, 0x80);
         if (c)
             goto setGlow;
@@ -551,14 +561,14 @@ setGlow:
     as<Fx>(call.reg(s5))->colorSequence = call.reg(v0);
 bob:
     {
-        const uint32_t shapeCount = sdata->shapeCount;
-        const uint64_t v0Value21 = wide(shapeCount) & 0x600ull;
+        shapeCount = sdata->shapeCount;
+        v0Value21 = wide(shapeCount) & 0x600ull;
         call.leave64(v0, v0Value21);
         call.leave(a0, shapeCount);
     }
     {
-        const bool c = call.reg64(v0) != 0;
-        call.leave64(v0, call.reg64(a0) & 0x7ffull);
+        const bool c = v0Value21 != 0;
+        call.leave64(v0, wide(shapeCount) & 0x7ffull);
         if (c)
             goto bobFast;
     }
@@ -611,7 +621,7 @@ cosine:
     if (call.callGuest(8, kCosf, kAfterCosf)) return;
 afterCosf:
     call.leave(at, 0x42700000); // 60.0f
-    f[2] = call.reg(at);
+    f[2] = 0x42700000u;
     f[1] = element<&GameData::cloudPosDeath2>(call.reg(s0) + 0x8);
     f[0] = bozo::fmul(ctx, f[0], f[2]);
     f[1] = bozo::fsub(ctx, f[1], f[0]);

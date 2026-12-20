@@ -25,6 +25,11 @@ using tmb::decomp::records::SceMpegCbDataStr;
 // audioDecEndPut(&audioDec, copied). Returns copied > 0.
 TMB_ROUTINE(0x1ec3e8, "pcmCallback__FP7sceMpegP16sceMpegCbDataStrPv", calls, none)
 {
+    uint32_t s0Value;
+    uint32_t s1Value;
+    uint32_t v0Value2;
+    uint32_t v0Value3;
+    uint32_t v1Value;
     enum
     {
         v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8, t1 = 9, t2 = 10, t3 = 11, s0 = 16, s1 = 17, s2 = 18, s3 = 19, s4 = 20, sp = 29, ra = 31
@@ -58,12 +63,12 @@ TMB_ROUTINE(0x1ec3e8, "pcmCallback__FP7sceMpegP16sceMpegCbDataStrPv", calls, non
         const uint32_t size = std::bit_cast<uint32_t>(as<ReadBuf>(v0Value - 0x50000)->size);
         const uint64_t t0Value = call.reg64(sp) | 0xcull;
         const uint32_t data = as<SceMpegCbDataStr>(call.reg(a1))->data;
-        const uint32_t s1Value = len - 0x4;
-        const uint32_t s0Value = static_cast<uint32_t>(a2Value) + size;
+        s1Value = len - 0x4;
+        s0Value = static_cast<uint32_t>(a2Value) + size;
         const uint64_t a1Value = call.reg64(sp);
         const uint32_t s2Value = data + 4;
-        const uint32_t v0Value2 = wide(s2Value) < wide(s0Value);
-        const uint32_t v1Value = s2Value - size;
+        v0Value2 = wide(s2Value) < wide(s0Value);
+        v1Value = s2Value - size;
         call.leave(v0, v0Value2);
         call.leave(v1, v1Value);
         call.leave(a0, sym::audioDec.address);
@@ -77,17 +82,17 @@ TMB_ROUTINE(0x1ec3e8, "pcmCallback__FP7sceMpegP16sceMpegCbDataStrPv", calls, non
         call.leave64(s3, a2Value);
         call.leave(s4, sym::audioDec.address);
     }
-    if (call.reg64(v0) == 0)
-        call.leave64(s2, call.reg64(v1));
+    if (wide(v0Value2) == 0)
+        call.leave64(s2, wide(v1Value));
     {
-        const uint32_t s0Value2 = call.reg(s0) - call.reg(s2);
-        const uint32_t v0Value3 = static_cast<int64_t>(call.reg64(s1)) < static_cast<int64_t>(wide(s0Value2));
+        const uint32_t s0Value2 = s0Value - call.reg(s2);
+        v0Value3 = static_cast<int64_t>(wide(s1Value)) < static_cast<int64_t>(wide(s0Value2));
         call.leave(v0, v0Value3);
         call.leave(s0, s0Value2);
     }
-    if (call.reg64(v0) != 0)
-        call.leave64(s0, call.reg64(s1));
-    call.leave(s1, call.reg(s1) - call.reg(s0));
+    if (wide(v0Value3) != 0)
+        call.leave64(s0, wide(s1Value));
+    call.leave(s1, s1Value - call.reg(s0));
     if (call.callGuest(8, kAudioDecBeginPut, kAfterAudioDecBeginPut)) return;
 afterAudioDecBeginPut:
     call.leave(a1, as<PcmCallbackFrame>(call.sp())->putSize0);
@@ -116,6 +121,7 @@ TMB_PORT_ORIGINAL(0x1ec3e8);
 // (nothing copied) when they do not fit in d0 + d1, else s0 + s1.
 TMB_ROUTINE(0x1ec4c0, "copy2area__FPUciT0iT0iT0i", calls, none)
 {
+    uint32_t a3Value2;
     enum
     {
         v0 = 2, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8, t1 = 9, t2 = 10, t3 = 11, s0 = 16, s1 = 17, s2 = 18, s3 = 19, s4 = 20, s5 = 21, s6 = 22, s7 = 23, sp = 29, fp = 30, ra = 31
@@ -165,7 +171,7 @@ TMB_ROUTINE(0x1ec4c0, "copy2area__FPUciT0iT0iT0i", calls, none)
         const uint64_t a0Value = call.reg64(a0);
         const uint64_t t0Value = call.reg64(t0);
         const uint64_t t2Value = call.reg64(t2);
-        const uint32_t a3Value2 = static_cast<int64_t>(wide(a3Value)) < static_cast<int64_t>(wide(fpValue));
+        a3Value2 = static_cast<int64_t>(wide(a3Value)) < static_cast<int64_t>(wide(fpValue));
         call.leave(v0, 0);
         call.leave(a3, a3Value2);
         call.leave64(s0, t1Value);
@@ -177,7 +183,7 @@ TMB_ROUTINE(0x1ec4c0, "copy2area__FPUciT0iT0iT0i", calls, none)
         call.leave64(s7, a2Value);
         call.leave(fp, fpValue);
     }
-    if (call.reg64(a3) != 0)
+    if (wide(a3Value2) != 0)
         goto finish;
     call.leave(v0, static_cast<int64_t>(call.reg64(s0)) < static_cast<int64_t>(call.reg64(s1)));
     call.leave(s3, call.reg(s1) - call.reg(s0));

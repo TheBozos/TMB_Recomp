@@ -827,6 +827,15 @@ TMB_RESUMES(0x10a028, 0x10a070u, 0x10a080u, 0x10a090u, 0x10a0a0u, 0x10a0b0u, 0x1
 // to -1 from 50 on (never), the second cleared) and 0x7080 bytes to +0x15ba50; then attractiCheckGroups(+0x15ba50).
 TMB_ROUTINE(0x109bb0, "attractiReadPointsFromDisk__Fv", calls, none)
 {
+    uint64_t a1Value4;
+    uint32_t level;
+    uint32_t s0Value;
+    uint32_t v0Value2;
+    uint64_t v0Value4;
+    uint32_t v0Value5;
+    uint32_t v0Value6;
+    uint32_t v0Value7;
+    uint32_t v1Value2;
     enum
     {
         v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8, t1 = 9, t2 = 10, t3 = 11, t4 = 12, s0 = 16, s1 = 17, s2 = 18, s3 = 19, s4 = 20, s5 = 21, sp = 29, ra = 31
@@ -885,14 +894,14 @@ TMB_ROUTINE(0x109bb0, "attractiReadPointsFromDisk__Fv", calls, none)
         const uint32_t v0Value = game + 0x1b0000u;
         const uint64_t a0Value = 0x150000ull | 0xba50ull;
         const uint64_t v1Value = 0x150000ull | 0x91b0ull;
-        const uint32_t v1Value2 = game + static_cast<uint32_t>(v1Value);
+        v1Value2 = game + static_cast<uint32_t>(v1Value);
         const uint32_t s5Value = game + static_cast<uint32_t>(a0Value);
-        const uint32_t level = fieldAt<&TheGame::level>(v0Value + 0x3db0);
+        level = fieldAt<&TheGame::level>(v0Value + 0x3db0);
         // dbFilenames_234d88;
         const uint64_t a3Value = 0x150000ull | 0x5290ull;
         const uint32_t s4Value = v1Value2 + 0x27e0;
-        const uint32_t v0Value2 = static_cast<int64_t>(wide(level)) < 22;
-        const uint32_t s0Value = game + static_cast<uint32_t>(a3Value);
+        v0Value2 = static_cast<int64_t>(wide(level)) < 22;
+        s0Value = game + static_cast<uint32_t>(a3Value);
         call.leave(v0, v0Value2);
         call.leave(v1, v1Value2);
         call.leave64(a0, a0Value);
@@ -904,14 +913,14 @@ TMB_ROUTINE(0x109bb0, "attractiReadPointsFromDisk__Fv", calls, none)
         call.leave(s4, s4Value);
         call.leave(s5, s5Value);
     }
-    if (call.reg64(v0) != 0)
-        call.leave64(a2, call.reg64(t0));
+    if (wide(v0Value2) != 0)
+        call.leave64(a2, wide(level));
     {
-        const uint32_t s3Value = call.reg(v1) + 0x260;
+        const uint32_t s3Value = v1Value2 + 0x260;
         const uint32_t a2Value = call.reg(a2) << 5;
         const uint64_t a0Value2 = call.reg64(sp);
         const uint32_t a1Value = a2Value + call.reg(a1);
-        const uint32_t s1Value = call.reg(s0) + 0x260;
+        const uint32_t s1Value = s0Value + 0x260;
         call.leave64(a0, a0Value2);
         call.leave(a1, a1Value);
         call.leave(a2, a2Value);
@@ -998,15 +1007,15 @@ compareStart:
         const uint32_t startPoint = call.reg(v1) + call.reg(s2);
         // type: startPoint StartPoint
         // type: a0Value3 StartPoint
-        const uint64_t a1Value4 = static_cast<uint64_t>(static_cast<int16_t>(as<StartPoint>(a0Value3)->entries[0].point));
-        const uint64_t v0Value4 = static_cast<uint64_t>(static_cast<int16_t>(as<StartPoint>(startPoint)->entries[0].point));
+        a1Value4 = static_cast<uint64_t>(static_cast<int16_t>(as<StartPoint>(a0Value3)->entries[0].point));
+        v0Value4 = static_cast<uint64_t>(static_cast<int16_t>(as<StartPoint>(startPoint)->entries[0].point));
         call.leave64(v0, v0Value4);
         call.leave(v1, startPoint);
         call.leave(a0, a0Value3);
         call.leave64(a1, a1Value4);
     }
     {
-        const bool c = call.reg64(a1) != call.reg64(v0);
+        const bool c = a1Value4 != v0Value4;
         call.leave(a1, call.reg(a2) + 1);
         if (c)
             goto different;
@@ -1032,13 +1041,13 @@ shift:
 shifted:
     {
         const uint32_t a0Value4 = call.reg(a0) + 1;
-        const uint32_t v0Value5 = static_cast<int64_t>(wide(a0Value4)) < static_cast<int64_t>(call.reg64(t0));
+        v0Value5 = static_cast<int64_t>(wide(a0Value4)) < static_cast<int64_t>(call.reg64(t0));
         const uint64_t a1Value5 = call.reg64(a1);
         call.leave(v0, v0Value5);
         call.leave(a0, a0Value4);
         call.leave64(a2, a1Value5);
     }
-    if (call.reg64(v0) != 0)
+    if (wide(v0Value5) != 0)
     {
         if (call.checkpoint(32, kShiftStart)) return;
         goto shiftStart;
@@ -1062,13 +1071,13 @@ nextCompare:
 startDone:
     {
         const uint64_t t1Value = call.reg64(t1);
-        const uint32_t v0Value6 = static_cast<int64_t>(t1Value) < static_cast<int64_t>(call.reg64(t0));
+        v0Value6 = static_cast<int64_t>(t1Value) < static_cast<int64_t>(call.reg64(t0));
         const uint32_t t1Value2 = static_cast<uint32_t>(t1Value) + 1;
         call.leave(v0, v0Value6);
         call.leave64(a1, t1Value);
         call.leave(t1, t1Value2);
     }
-    if (call.reg64(v0) != 0)
+    if (wide(v0Value6) != 0)
     {
         if (call.checkpoint(32, kNextStart)) return;
         goto nextStart;
@@ -1118,13 +1127,13 @@ indexSet:
     {
         call.write<uint16_t>(call.reg(a0) + 2, 0);
         const uint32_t a1Value8 = call.reg(a1) + 1;
-        const uint32_t v0Value7 = static_cast<int64_t>(wide(a1Value8)) < 48;
+        v0Value7 = static_cast<int64_t>(wide(a1Value8)) < 48;
         const uint32_t a0Value5 = call.reg(a0) + 4;
         call.leave(v0, v0Value7);
         call.leave(a0, a0Value5);
         call.leave(a1, a1Value8);
     }
-    if (call.reg64(v0) != 0)
+    if (wide(v0Value7) != 0)
     {
         if (call.checkpoint(32, kResetIndex)) return;
         goto resetIndex;
@@ -1149,6 +1158,9 @@ TMB_WAITS(0x109bb0);
 // 0x900000, 0xd300 bytes)).
 TMB_ROUTINE(0x109e48, "attractiWritePointsToDisk__Fv", calls, none)
 {
+    uint32_t level;
+    uint32_t v0Value2;
+    uint32_t v1Value2;
     enum
     {
         v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8, s0 = 16, s1 = 17, s2 = 18, s3 = 19, s4 = 20, sp = 29, ra = 31
@@ -1189,13 +1201,13 @@ TMB_ROUTINE(0x109e48, "attractiWritePointsToDisk__Fv", calls, none)
         const uint32_t v0Value = game + 0x1b0000u;
         const uint64_t a0Value = 0x150000ull | 0xba50ull;
         const uint64_t v1Value = 0x150000ull | 0x91b0ull;
-        const uint32_t v1Value2 = game + static_cast<uint32_t>(v1Value);
+        v1Value2 = game + static_cast<uint32_t>(v1Value);
         // type: v0Value TheGame 0x1b0000
-        const uint32_t level = fieldAt<&TheGame::level>(v0Value + 0x3db0);
+        level = fieldAt<&TheGame::level>(v0Value + 0x3db0);
         const uint32_t s4Value = game + static_cast<uint32_t>(a0Value);
         // dbFilenames_234d88;
         const uint64_t a3Value = 0x150000ull | 0x5290ull;
-        const uint32_t v0Value2 = static_cast<int64_t>(wide(level)) < 22;
+        v0Value2 = static_cast<int64_t>(wide(level)) < 22;
         const uint32_t s0Value = game + static_cast<uint32_t>(a3Value);
         call.leave(v0, v0Value2);
         call.leave(v1, v1Value2);
@@ -1207,12 +1219,12 @@ TMB_ROUTINE(0x109e48, "attractiWritePointsToDisk__Fv", calls, none)
         call.leave(s0, s0Value);
         call.leave(s4, s4Value);
     }
-    if (call.reg64(v0) != 0)
-        call.leave64(a2, call.reg64(t0));
+    if (wide(v0Value2) != 0)
+        call.leave64(a2, wide(level));
     {
-        const uint32_t s3Value = call.reg(v1) + 0x27e0;
+        const uint32_t s3Value = v1Value2 + 0x27e0;
         const uint32_t a2Value = call.reg(a2) << 5;
-        const uint32_t s2Value = call.reg(v1) + 0x260;
+        const uint32_t s2Value = v1Value2 + 0x260;
         const uint32_t a1Value = a2Value + call.reg(a1);
         const uint64_t a0Value2 = call.reg64(sp);
         call.leave64(a0, a0Value2);
@@ -1309,6 +1321,8 @@ TMB_WAITS(0x109e48);
 // only the comparisons (the FPU condition) remain, nothing is written.
 TMB_ROUTINE(0x10a130, "attractiCheckGroups__FP8GroupDat", calls, none)
 {
+    uint32_t attractiCheckGroupsJumps;
+    uint32_t v1Value;
     enum
     {
         at = 1, v0 = 2, v1 = 3, a0 = 4, a1 = 5, sp = 29
@@ -1320,25 +1334,25 @@ TMB_ROUTINE(0x10a130, "attractiCheckGroups__FP8GroupDat", calls, none)
         const uint64_t attractGroup = call.reg64(a0);
         const uint32_t v0Value = game + 0x1b0000u;
         const uint32_t level = fieldAt<&TheGame::level>(v0Value + 0x3db0);
-        const uint32_t v1Value = wide(level) < 0xeull;
+        v1Value = wide(level) < 0xeull;
         call.leave(v0, 0x4e0000);
         call.leave(v1, v1Value);
         call.leave(a0, level);
         call.leave64(a1, attractGroup);
     }
-    if (call.reg64(v1) == 0)
+    if (wide(v1Value) == 0)
         goto done;
     {
         const uint32_t v1Value2 = call.reg(a0) << 2;
         const uint32_t v0Value2 = call.reg(v0) + 0x4ad0;
         const uint32_t v1Value3 = v1Value2 + v0Value2;
-        const uint32_t attractiCheckGroupsJumps = element<&GameConst::attractiCheckGroupsJumps>(v1Value3);
+        attractiCheckGroupsJumps = element<&GameConst::attractiCheckGroupsJumps>(v1Value3);
         call.leave(v0, v0Value2);
         call.leave(v1, v1Value3);
         call.leave(a0, attractiCheckGroupsJumps);
     }
     {
-        const uint32_t target = call.reg(a0);
+        const uint32_t target = attractiCheckGroupsJumps;
         switch (target) { case 0x10a168: goto level0; case 0x10a1d4: goto level1; case 0x10a240: goto level2; case 0x10a2ac: goto level3; case 0x10a320: goto level4; case 0x10a38c: goto level5; case 0x10a3f8: goto level6; case 0x10a55c: goto differs; case 0x10a46c: goto level8; case 0x10a4e8: goto level12; default: break; }
         call.jumpGuest(target);
         return;
@@ -1352,13 +1366,13 @@ level0:
         goto differs;
     f[1] = as<AttractGroup>(call.reg(a1))->y;
     call.leave(at, 0xc2820000); // -65.0f
-    f[0] = call.reg(at);
+    f[0] = 0xc2820000u;
     bozo::fcompare(ctx, bozo::ps2f::eq(f[1], f[0]));
     if (!bozo::fcond(ctx))
         goto differs;
     f[1] = as<AttractGroup>(call.reg(a1))->z;
     call.leave(at, 0x42480000); // 50.0f
-    f[0] = call.reg(at);
+    f[0] = 0x42480000u;
     bozo::fcompare(ctx, bozo::ps2f::eq(f[1], f[0]));
     if (!bozo::fcond(ctx))
         goto differs;
@@ -1376,13 +1390,13 @@ level1:
         goto differs;
     f[1] = element<&TheGame::attractGroups>(call.reg(a1)).y;
     call.leave(at, 0xc3900000); // -288.0f
-    f[0] = call.reg(at);
+    f[0] = 0xc3900000u;
     bozo::fcompare(ctx, bozo::ps2f::eq(f[1], f[0]));
     if (!bozo::fcond(ctx))
         goto differs;
     f[1] = element<&TheGame::attractGroups>(call.reg(a1)).z;
     call.leave(at, 0x42480000); // 50.0f
-    f[0] = call.reg(at);
+    f[0] = 0x42480000u;
     bozo::fcompare(ctx, bozo::ps2f::eq(f[1], f[0]));
     if (!bozo::fcond(ctx))
         goto differs;
@@ -1404,20 +1418,20 @@ level2:
         goto differs;
     f[1] = as<AttractGroup>(call.reg(a1))->z;
     call.leave(at, 0x42f00000); // 120.0f
-    f[0] = call.reg(at);
+    f[0] = 0x42f00000u;
     bozo::fcompare(ctx, bozo::ps2f::eq(f[1], f[0]));
     if (!bozo::fcond(ctx))
         goto differs;
     f[1] = as<AttractGroup>(call.reg(a1))->width;
     call.leave(at, 0x43af0000); // 350.0f
-    f[0] = call.reg(at);
+    f[0] = 0x43af0000u;
     bozo::fcompare(ctx, bozo::ps2f::eq(f[1], f[0]));
     return;
 level3:
     // type: a1 AttractGroup
     f[1] = as<AttractGroup>(call.reg(a1))->x;
     call.leave(at, 0xc2bc0000); // -94.0f
-    f[0] = call.reg(at);
+    f[0] = 0xc2bc0000u;
     bozo::fcompare(ctx, bozo::ps2f::eq(f[1], f[0]));
     if (!bozo::fcond(ctx))
         goto differs;
@@ -1428,13 +1442,13 @@ level3:
         goto differs;
     f[1] = as<AttractGroup>(call.reg(a1))->z;
     call.leave(at, 0x43000000); // 128.0f
-    f[0] = call.reg(at);
+    f[0] = 0x43000000u;
     bozo::fcompare(ctx, bozo::ps2f::eq(f[1], f[0]));
     if (!bozo::fcond(ctx))
         goto differs;
     f[1] = as<AttractGroup>(call.reg(a1))->width;
     call.leave(at, 0x433e0000); // 190.0f
-    f[0] = call.reg(at);
+    f[0] = 0x433e0000u;
     bozo::fcompare(ctx, bozo::ps2f::eq(f[1], f[0]));
     return;
 level4:
@@ -1451,13 +1465,13 @@ level4:
         goto differs;
     f[1] = as<AttractGroup>(call.reg(a1))->z;
     call.leave(at, 0x430c0000); // 140.0f
-    f[0] = call.reg(at);
+    f[0] = 0x430c0000u;
     bozo::fcompare(ctx, bozo::ps2f::eq(f[1], f[0]));
     if (!bozo::fcond(ctx))
         goto differs;
     f[1] = as<AttractGroup>(call.reg(a1))->width;
     call.leave(at, 0x43870000); // 270.0f
-    f[0] = call.reg(at);
+    f[0] = 0x43870000u;
     bozo::fcompare(ctx, bozo::ps2f::eq(f[1], f[0]));
     return;
 level5:
@@ -1474,32 +1488,32 @@ level5:
         goto differs;
     f[1] = as<AttractGroup>(call.reg(a1))->z;
     call.leave(at, 0xc1200000); // -10.0f
-    f[0] = call.reg(at);
+    f[0] = 0xc1200000u;
     bozo::fcompare(ctx, bozo::ps2f::eq(f[1], f[0]));
     if (!bozo::fcond(ctx))
         goto differs;
     f[1] = as<AttractGroup>(call.reg(a1))->width;
     call.leave(at, 0x44870000); // 1080.0f
-    f[0] = call.reg(at);
+    f[0] = 0x44870000u;
     bozo::fcompare(ctx, bozo::ps2f::eq(f[1], f[0]));
     return;
 level6:
     // type: a1 AttractGroup
     f[1] = as<AttractGroup>(call.reg(a1))->x;
     call.leave(at, 0x44af0000); // 1400.0f
-    f[0] = call.reg(at);
+    f[0] = 0x44af0000u;
     bozo::fcompare(ctx, bozo::ps2f::eq(f[1], f[0]));
     if (!bozo::fcond(ctx))
         goto differs;
     f[1] = as<AttractGroup>(call.reg(a1))->y;
     call.leave(at, 0xc4480000); // -800.0f
-    f[0] = call.reg(at);
+    f[0] = 0xc4480000u;
     bozo::fcompare(ctx, bozo::ps2f::eq(f[1], f[0]));
     if (!bozo::fcond(ctx))
         goto differs;
     f[1] = as<AttractGroup>(call.reg(a1))->z;
     call.leave(at, 0x43480000); // 200.0f
-    f[0] = call.reg(at);
+    f[0] = 0x43480000u;
     bozo::fcompare(ctx, bozo::ps2f::eq(f[1], f[0]));
     if (!bozo::fcond(ctx))
         goto differs;
@@ -1511,50 +1525,50 @@ level8:
     // type: a1 AttractGroup
     f[1] = element<&TheGame::attractGroups>(call.reg(a1)).x;
     call.leave(at, 0x44160000); // 600.0f
-    f[0] = call.reg(at);
+    f[0] = 0x44160000u;
     bozo::fcompare(ctx, bozo::ps2f::eq(f[1], f[0]));
     if (!bozo::fcond(ctx))
         goto differs;
     f[1] = element<&TheGame::attractGroups>(call.reg(a1)).y;
     call.leave(at, 0xc3c80000); // -400.0f
-    f[0] = call.reg(at);
+    f[0] = 0xc3c80000u;
     bozo::fcompare(ctx, bozo::ps2f::eq(f[1], f[0]));
     if (!bozo::fcond(ctx))
         goto differs;
     f[1] = element<&TheGame::attractGroups>(call.reg(a1)).z;
     call.leave(at, 0x44020000); // 520.0f
-    f[0] = call.reg(at);
+    f[0] = 0x44020000u;
     bozo::fcompare(ctx, bozo::ps2f::eq(f[1], f[0]));
     if (!bozo::fcond(ctx))
         goto differs;
     f[1] = element<&TheGame::attractGroups>(call.reg(a1)).width;
     call.leave(at, 0x43960000); // 300.0f
-    f[0] = call.reg(at);
+    f[0] = 0x43960000u;
     bozo::fcompare(ctx, bozo::ps2f::eq(f[1], f[0]));
     return;
 level12:
     // type: a1 AttractGroup
     f[1] = as<AttractGroup>(call.reg(a1))->x;
     call.leave(at, 0xc2c80000); // -100.0f
-    f[0] = call.reg(at);
+    f[0] = 0xc2c80000u;
     bozo::fcompare(ctx, bozo::ps2f::eq(f[1], f[0]));
     if (!bozo::fcond(ctx))
         goto differs;
     f[1] = as<AttractGroup>(call.reg(a1))->y;
     call.leave(at, 0xc4180000); // -608.0f
-    f[0] = call.reg(at);
+    f[0] = 0xc4180000u;
     bozo::fcompare(ctx, bozo::ps2f::eq(f[1], f[0]));
     if (!bozo::fcond(ctx))
         goto differs;
     f[1] = as<AttractGroup>(call.reg(a1))->z;
     call.leave(at, 0x420c0000); // 35.0f
-    f[0] = call.reg(at);
+    f[0] = 0x420c0000u;
     bozo::fcompare(ctx, bozo::ps2f::eq(f[1], f[0]));
     if (!bozo::fcond(ctx))
         goto differs;
     f[1] = as<AttractGroup>(call.reg(a1))->width;
     call.leave(at, 0x43c80000); // 400.0f
-    f[0] = call.reg(at);
+    f[0] = 0x43c80000u;
     bozo::fcompare(ctx, bozo::ps2f::eq(f[1], f[0]));
 differs:
     return;
@@ -1567,6 +1581,8 @@ differs:
 // of each as a tail call.
 TMB_ROUTINE(0x10a6e0, "attractiInitGroupIndirection__FPii", calls, none)
 {
+    uint32_t jtAttractGroupIndirection;
+    uint32_t v1Value;
     enum
     {
         v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, s0 = 16, s1 = 17, sp = 29, ra = 31
@@ -1659,24 +1675,24 @@ setIndex:
     {
         const uint32_t v0Value2 = call.reg(a0) + 0x1b0000u;
         const uint32_t level = fieldAt<&TheGame::level>(v0Value2 + 0x3db0);
-        const uint32_t v1Value = wide(level) < 0x7ull;
+        v1Value = wide(level) < 0x7ull;
         call.leave(v0, 0x4e0000);
         call.leave(v1, v1Value);
         call.leave(a0, level);
     }
-    if (call.reg64(v1) == 0)
+    if (wide(v1Value) == 0)
         goto done;
     {
         const uint32_t v1Value2 = call.reg(a0) << 2;
         const uint32_t v0Value3 = call.reg(v0) + 0x4b10;
         const uint32_t v1Value3 = v1Value2 + v0Value3;
-        const uint32_t jtAttractGroupIndirection = fieldAt<&GameConst::jtAttractGroupIndirection>(v1Value3);
+        jtAttractGroupIndirection = fieldAt<&GameConst::jtAttractGroupIndirection>(v1Value3);
         call.leave(v0, v0Value3);
         call.leave(v1, v1Value3);
         call.leave(a0, jtAttractGroupIndirection);
     }
     {
-        const uint32_t target = call.reg(a0);
+        const uint32_t target = jtAttractGroupIndirection;
         switch (target) { case 0x10a754: goto level0; case 0x10a8b8: goto level1; case 0x10a9fc: goto done; case 0x10a8dc: goto level3; case 0x10a928: goto level5; case 0x10a9d8: goto level6; default: break; }
         call.jumpGuest(target);
         return;

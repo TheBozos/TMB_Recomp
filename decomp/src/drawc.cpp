@@ -88,8 +88,8 @@ TMB_ROUTINE(0x1c20c0, "drawcFirstLineAsm__Fv", leaf, none)
     [[maybe_unused]] auto *ctx = call.ctx;
     call.leave(v1, 0xfff);
     call.leave(a0, 0);
-    ctx->vi[7] = call.reg(v1) & 0xFFFFu;
-    ctx->vi[2] = call.reg(a0) & 0xFFFFu;
+    ctx->vi[7] = 0xfffu & 0xFFFFu;
+    ctx->vi[2] = 0u & 0xFFFFu;
     if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1c20d4))
     {
         ctx->pc = 0x1c20d4;
@@ -270,7 +270,7 @@ synced:
     call.leave(v1, 0x10000000);
     call.leave(chain, 0x230000);
     {
-        const uint64_t v1Value = call.reg64(v1) | 0x8020ull;
+        const uint64_t v1Value = 0x10000000ull | 0x8020ull;
         const uint64_t v0Value = 0xfff0000ull | 0xffffull;
         call.leave64(v0, v0Value);
         call.leave64(v1, v1Value);
@@ -378,7 +378,7 @@ TMB_ROUTINE(0x1c1b98, "drawNonTexSprite__FiG6QwDataP6QwDataT2", calls, none)
     call.leave(a0, 0x490000);
     call.leave(twoN, call.reg(n) << 1);
     {
-        const uint32_t s3Value = call.reg(a0) - 0x2100; // drawGifBuf
+        const uint32_t s3Value = 0x490000u - 0x2100; // drawGifBuf
         f[0] = 0x3f800000u;
         const uint64_t dword0 = as<QwData>(call.reg(s7))->dword0;
         f[1] = 0xbf800000u;
@@ -482,7 +482,7 @@ setUp:
 firstPoint:
     call.leave(v0, 0x70000000);
     call.leave(v1, call.reg(fourN) + call.reg(twoN));
-    call.leave64(v0, call.reg64(v0) | 0x1ull);
+    call.leave64(v0, 0x70000000ull | 0x1ull);
     call.leaveCopy(a0, 0);
     tmb::decomp::lifted::st128(call, call.reg(s3), &call.ctx->r[a0]);
     call.leave64(v1, call.reg64(v1) | call.reg64(v0));
@@ -689,7 +689,7 @@ haveTrans:
     // type: v0 FVector
     f[0] = std::bit_cast<uint32_t>(as<FVector>(call.reg(v0))->x);
     call.leave(at, 0x3f800000); // 1.0f
-    f[2] = call.reg(at);
+    f[2] = 0x3f800000u;
     as<DrawLinesFrame>(call.sp())->transX = f[0];
     f[1] = std::bit_cast<uint32_t>(as<FVector>(call.reg(v0))->y);
     as<DrawLinesFrame>(call.sp())->transY = f[1];

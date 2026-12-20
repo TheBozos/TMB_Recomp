@@ -720,6 +720,10 @@ TMB_WAITS(0x1c4ad8);
 // (fontBuildPrim(font, c, packetBuf)). Centring (+0x1c) is cleared at the end.
 TMB_ROUTINE(0x1c47d8, "fontSpritePrint__FiPc", calls, none)
 {
+    uint32_t a1Value2;
+    uint32_t centred;
+    uint32_t s0Value;
+    uint32_t v1Value2;
     enum
     {
         v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, s0 = 16, s1 = 17, s2 = 18, sp = 29, ra = 31
@@ -748,8 +752,8 @@ TMB_ROUTINE(0x1c47d8, "fontSpritePrint__FiPc", calls, none)
         const uint64_t a0Value = call.reg64(a0);
         const uint64_t a1Value = call.reg64(a1);
         const uint32_t v1Value = static_cast<uint32_t>(a0Value) << 5;
-        const uint32_t s0Value = v1Value + sym::fontInfo.address;
-        const uint32_t a1Value2 = call.read<uint8_t>(static_cast<uint32_t>(a1Value));
+        s0Value = v1Value + sym::fontInfo.address;
+        a1Value2 = call.read<uint8_t>(static_cast<uint32_t>(a1Value));
         call.leave(v0, a1Value2);
         call.leave(v1, v1Value);
         call.leave(a1, a1Value2);
@@ -757,9 +761,9 @@ TMB_ROUTINE(0x1c47d8, "fontSpritePrint__FiPc", calls, none)
         call.leave64(s1, a1Value);
         call.leave64(s2, a0Value);
     }
-    if (call.reg64(v0) == 0)
+    if (wide(a1Value2) == 0)
     {
-        as<FontInfo>(call.reg(s0))->centred = 0;
+        as<FontInfo>(s0Value)->centred = 0;
         goto done;
     }
 nextChar:
@@ -767,24 +771,24 @@ nextChar:
         const uint32_t v0Value = call.reg(v0) - 0x8;
         const uint32_t v0Value2 = v0Value << 24;
         const uint32_t a0Value2 = static_cast<uint32_t>(static_cast<int32_t>(v0Value2) >> 24);
-        const uint32_t v1Value2 = wide(a0Value2) < 0x19ull;
+        v1Value2 = wide(a0Value2) < 0x19ull;
         call.leave(v0, 0x4f0000);
         call.leave(v1, v1Value2);
         call.leave(a0, a0Value2);
     }
-    if (call.reg64(v1) == 0)
+    if (wide(v1Value2) == 0)
         goto draw;
     {
         const uint32_t v1Value3 = call.reg(a0) << 2;
         const uint32_t v0Value3 = call.reg(v0) + 0x2230;
         const uint32_t v1Value4 = v1Value3 + v0Value3;
-        const uint32_t centred = as<FontInfo>(v1Value4 - 0x1c)->centred;
+        centred = as<FontInfo>(v1Value4 - 0x1c)->centred;
         call.leave(v0, v0Value3);
         call.leave(v1, v1Value4);
         call.leave(a0, centred);
     }
     {
-        const uint32_t target = call.reg(a0);
+        const uint32_t target = centred;
         switch (target) { case 0x1c4860: goto backspace; case 0x1c48d4: goto draw; case 0x1c4870: goto newline; case 0x1c48bc: goto verticalTab; case 0x1c4880: goto carriageReturn; case 0x1c4848: goto space; default: break; }
         call.jumpGuest(target);
         return;
@@ -989,6 +993,10 @@ TMB_PORT_ORIGINAL(0x1c44d8);
 // s0 the font record (then the CLUT block), s1 0x100, s2 addrs, s3 0xc0, s4 0xf0, s5 0x1400.
 TMB_ROUTINE(0x1c3e48, "fontInit__F10_vramAddrs", calls, none)
 {
+    uint32_t a0Value2;
+    uint32_t a2Value;
+    uint32_t v0Value;
+    uint32_t v1Value;
     enum
     {
         v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8, t1 = 9, t2 = 10, t3 = 11, s0 = 16, s1 = 17, s2 = 18, s3 = 19, s4 = 20, s5 = 21, sp = 29, ra = 31
@@ -1063,10 +1071,10 @@ font1Colored:
     if (call.callGuest(8, kFontSetDefaultSize, kFont1Sized)) return;
 font1Sized:
     {
-        const uint32_t a2Value = call.reg(s2) - 0x840;
-        const uint32_t a0Value2 = static_cast<int64_t>(0xffffffffffffffffull) < static_cast<int64_t>(wide(a2Value));
-        const uint32_t v1Value = call.reg(s2) - 0x40;
-        const uint32_t v0Value = static_cast<int64_t>(0xffffffffffffffffull) < static_cast<int64_t>(wide(v1Value));
+        a2Value = call.reg(s2) - 0x840;
+        a0Value2 = static_cast<int64_t>(0xffffffffffffffffull) < static_cast<int64_t>(wide(a2Value));
+        v1Value = call.reg(s2) - 0x40;
+        v0Value = static_cast<int64_t>(0xffffffffffffffffull) < static_cast<int64_t>(wide(v1Value));
         const uint32_t a1Value = call.reg(s2) - 0x801;
         const uint32_t s0Value = call.reg(s2) - 0x1;
         call.leave(v0, v0Value);
@@ -1076,10 +1084,10 @@ font1Sized:
         call.leave(a2, a2Value);
         call.leave(s0, s0Value);
     }
-    if (call.reg64(a0) != 0)
-        call.leave64(a1, call.reg64(a2));
-    if (call.reg64(v0) != 0)
-        call.leave64(s0, call.reg64(v1));
+    if (wide(a0Value2) != 0)
+        call.leave64(a1, wide(a2Value));
+    if (wide(v0Value) != 0)
+        call.leave64(s0, wide(v1Value));
     {
         const uint32_t a1Value2 = call.reg(a1) << 10;
         const uint32_t s0Value2 = call.reg(s0) << 10;
@@ -1131,6 +1139,12 @@ TMB_WAITS(0x1c3e48);
 // s0 the record, s1 c, s2 packet; t6/t5 ox/oy, a3/t0 u/v, a1/a2 x/y.
 TMB_ROUTINE(0x1c4918, "fontBuildPrim__FicP6QwData", calls, none)
 {
+    uint32_t a0Value4;
+    uint32_t a2Value3;
+    uint32_t cellStepU;
+    uint32_t cellStepV;
+    uint32_t quadCnt;
+    uint32_t v0Value7;
     enum
     {
         v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8, t1 = 9, t2 = 10, t3 = 11, t4 = 12, t5 = 13, t6 = 14, s0 = 16, s1 = 17, s2 = 18, sp = 29, ra = 31
@@ -1198,7 +1212,7 @@ gotSize:
         const uint32_t centerX = as<FontBuildPrimFrame>(call.sp())->centerX;
         const uint32_t a2Value2 = call.reg(s1) - 0x61;
         const uint32_t viewWidth = as<FontBuildPrimFrame>(call.sp())->viewWidth;
-        const uint32_t a2Value3 = wide(a2Value2) < 0x1aull;
+        a2Value3 = wide(a2Value2) < 0x1aull;
         const uint32_t centerY = as<FontBuildPrimFrame>(call.sp())->centerY;
         const uint32_t a1Value2 = centerX << 4;
         const uint32_t viewHeight = as<FontBuildPrimFrame>(call.sp())->viewHeight;
@@ -1215,7 +1229,7 @@ gotSize:
         call.leave(t5, t5Value);
         call.leave(t6, t6Value);
     }
-    if (call.reg64(a2) == 0)
+    if (wide(a2Value3) == 0)
         goto tag;
     {
         const uint32_t v0Value3 = call.reg(s1) - 0x20;
@@ -1227,7 +1241,7 @@ tag:
     call.leave(v0, sdata->previousGifTagType);
     call.leave(a0, 2);
     call.leave(v1, sdata->QuadCnt);
-    if (call.reg64(v0) == call.reg64(a0))
+    if (call.reg64(v0) == 2ull)
         goto sprite;
     {
         const uint64_t a1Value3 = 0x44000000ull << 32;
@@ -1248,12 +1262,12 @@ sprite:
     {
         const uint32_t v0Value6 = call.reg(s1) - 0x21;
         // type: s0 FontInfo
-        const uint32_t cellStepU = as<FontInfo>(fontInfo)->cellStepU;
-        const uint32_t a0Value4 = static_cast<uint32_t>(static_cast<int32_t>(v0Value6) >> 3);
-        const uint32_t cellStepV = as<FontInfo>(fontInfo)->cellStepV;
+        cellStepU = as<FontInfo>(fontInfo)->cellStepU;
+        a0Value4 = static_cast<uint32_t>(static_cast<int32_t>(v0Value6) >> 3);
+        cellStepV = as<FontInfo>(fontInfo)->cellStepV;
         const uint32_t v1Value3 = a0Value4 << 3;
-        const uint32_t quadCnt = sdata->QuadCnt;
-        const uint32_t v0Value7 = v0Value6 - v1Value3;
+        quadCnt = sdata->QuadCnt;
+        v0Value7 = v0Value6 - v1Value3;
         call.leave(v0, v0Value7);
         call.leave(v1, v1Value3);
         call.leave(a0, a0Value4);
@@ -1261,21 +1275,21 @@ sprite:
         call.leave(t0, cellStepV);
         call.leave(t2, quadCnt);
     }
-    call.leave64(t0, bozo::mult(ctx->hi, ctx->lo, call.reg(t0), call.reg(a0)));
-    call.leave64(a3, bozo::mult(ctx->hi1, ctx->lo1, call.reg(a3), call.reg(v0)));
+    call.leave64(t0, bozo::mult(ctx->hi, ctx->lo, cellStepV, a0Value4));
+    call.leave64(a3, bozo::mult(ctx->hi1, ctx->lo1, cellStepU, v0Value7));
     {
-        const uint32_t v1Value4 = call.reg(t2) << 4;
+        const uint32_t v1Value4 = quadCnt << 4;
         const uint32_t v1Value5 = v1Value4 + call.reg(s2);
         const uint32_t numFontSprites = sdata->numFontSprites;
         const uint64_t t1Value = 0xff0000ull | 0xffffull;
         const uint32_t t0Value = call.reg(t0) + 8;
-        const uint32_t t4Value = call.reg(t2) + 1;
+        const uint32_t t4Value = quadCnt + 1;
         const uint32_t a3Value = call.reg(a3) + 8;
         call.write<uint16_t>(v1Value5 + 2, t0Value);
         as<QwData>(v1Value5)->half0 = a3Value;
         const uint32_t a0Value5 = t4Value << 4;
         const uint32_t a0Value6 = a0Value5 + call.reg(s2);
-        const uint32_t t2Value = call.reg(t2) + 2;
+        const uint32_t t2Value = quadCnt + 2;
         const uint32_t penX = as<FontInfo>(fontInfo)->penX;
         const uint32_t t3Value = numFontSprites + 1;
         const uint32_t penY = as<FontInfo>(fontInfo)->penY;
@@ -1425,7 +1439,7 @@ patchTag:
     call.leave(v1, sdata->previousGifTagType);
     call.leave(v0, 2);
     call.leave(s0, 0x500000);
-    if (call.reg64(v1) != call.reg64(v0))
+    if (call.reg64(v1) != 2ull)
         goto closePacket;
     {
         const uint32_t previousGifTagLocation = sdata->previousGifTagLocation;

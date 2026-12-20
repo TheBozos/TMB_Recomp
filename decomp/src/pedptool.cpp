@@ -45,6 +45,11 @@ using tmb::decomp::records::PedWorldManager;
 // keep their names. Frame 0xc0, f20 at sp +0xb0.
 TMB_ROUTINE(0x153a20, "readPointsFromDisk__8PedPToolP8PedWorld", calls, none)
 {
+    uint32_t s2Value7;
+    uint32_t v0Value2;
+    uint32_t v0Value3;
+    uint32_t v0Value4;
+    uint64_t v1Value3;
     enum
     {
         v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, s0 = 16, s1 = 17, s2 = 18, s3 = 19, groupsLeft = 20, version = 21, s6 = 22, s7 = 23, sp = 29, ra = 31
@@ -146,7 +151,7 @@ named:
 read:
     call.leave(v1, 0xfffffffe);
     {
-        const bool c = call.reg64(v0) != call.reg64(v1);
+        const bool c = call.reg64(v0) != 0xfffffffffffffffeull;
         call.leave(v0, 0x10240000);
         if (c)
             goto checkVersion;
@@ -248,13 +253,13 @@ groups:
         // type: v1Value PedPointFile
         const uint32_t groupCount2 = as<PedPointFile>(v1Value)->groupCount;
         const uint64_t s2Value = 0x900000ull | 0x5ull;
-        const uint32_t v0Value2 = wide(groupCount2) < 0x15ull;
+        v0Value2 = wide(groupCount2) < 0x15ull;
         fieldAt<&PedWorldManager::groupCount>(call.reg(s1)) = groupCount2;
         call.leave(v0, v0Value2);
         call.leave(v1, groupCount2);
         call.leave64(s2, s2Value);
     }
-    if (call.reg64(v0) != 0)
+    if (wide(v0Value2) != 0)
         goto groupCount;
     {
         const uint64_t a1Value4 = call.reg64(v1) & 0xffull;
@@ -266,7 +271,7 @@ groups:
 groupsTrimmed:
     call.leave(v1, 0x14);
     // type: s1 TheGame 0x19e2d0
-    fieldAt<&PedWorldManager::groupCount>(call.reg(s1)) = call.reg(v1);
+    fieldAt<&PedWorldManager::groupCount>(call.reg(s1)) = 0x14u;
 groupCount:
     call.leave(groupsLeft, fieldAt<&PedWorldManager::groupCount>(call.reg(s1)));
     call.leave(s1, call.reg(s1) + 0x10);
@@ -279,12 +284,12 @@ groupLoop:
     {
         const uint32_t s2Value2 = call.reg(s2) + 1;
         const uint64_t v1Value2 = call.reg64(v1);
-        const uint32_t v0Value3 = v1Value2 < 0x31ull;
+        v0Value3 = v1Value2 < 0x31ull;
         fieldAt<&PedAttractGroup::pointCount>(call.reg(s1)) = call.reg(v1);
         call.leave(v0, v0Value3);
         call.leave(s2, s2Value2);
     }
-    if (call.reg64(v0) != 0)
+    if (wide(v0Value3) != 0)
         goto spawnCount;
     call.leave64(a1, call.reg64(v1) & 0xffull);
     call.leave(a0, call.reg(s7) + 0x7548);
@@ -293,18 +298,18 @@ groupLoop:
 pointsTrimmed:
     call.leave(v1, 0x30);
     // type: s1 TheGame 0x19e2e0
-    fieldAt<&PedAttractGroup::pointCount>(call.reg(s1)) = call.reg(v1);
+    fieldAt<&PedAttractGroup::pointCount>(call.reg(s1)) = 0x30u;
 spawnCount:
     {
         const uint32_t spawnCount2 = as<PedPointFileGroup>(call.reg(s2) - 0x1)->spawnCount;
         const uint32_t s2Value3 = call.reg(s2) + 1;
-        const uint32_t v0Value4 = wide(spawnCount2) < 0x13ull;
+        v0Value4 = wide(spawnCount2) < 0x13ull;
         fieldAt<&PedAttractGroup::spawnCount>(call.reg(s1) + 0x1) = spawnCount2;
         call.leave(v0, v0Value4);
         call.leave(v1, spawnCount2);
         call.leave(s2, s2Value3);
     }
-    if (call.reg64(v0) != 0)
+    if (wide(v0Value4) != 0)
         goto copyGroup;
     call.leave64(a1, call.reg64(v1) & 0xffull);
     call.leave(a0, call.reg(s6) + 0x7580);
@@ -313,7 +318,7 @@ spawnCount:
 spawnTrimmed:
     call.leave(v1, 0x12);
     // type: s1 TheGame 0x19e2e0
-    fieldAt<&PedAttractGroup::spawnCount>(call.reg(s1) + 0x1) = call.reg(v1);
+    fieldAt<&PedAttractGroup::spawnCount>(call.reg(s1) + 0x1) = 0x12u;
 copyGroup:
     {
         const uint64_t v0Value6 = tmb::decomp::lifted::ldl(call, (call.reg(s2) + 7), call.reg64(v0));
@@ -324,7 +329,7 @@ copyGroup:
         tmb::decomp::lifted::sdr(call, (call.reg(s1) + 0x10), v0Value7);
         tmb::decomp::lifted::sdl(call, (call.reg(s1) + 0x1f), v1Value5);
         tmb::decomp::lifted::sdr(call, (call.reg(s1) + 0x18), v1Value5);
-        const uint32_t s2Value7 = call.reg(s2) + 0x10;
+        s2Value7 = call.reg(s2) + 0x10;
         const uint32_t a0Value3 = call.reg(s1) + 0x30;
         const uint64_t a2Value2 = tmb::decomp::lifted::ldl(call, (s2Value7 + 7), call.reg64(a2));
         const uint64_t a2Value3 = tmb::decomp::lifted::ldr(call, s2Value7, a2Value2);
@@ -339,7 +344,7 @@ copyGroup:
         call.leave(s2, s2Value7);
     }
     {
-        const uint32_t s2Value4 = call.reg(s2) + 0x10;
+        const uint32_t s2Value4 = s2Value7 + 0x10;
         const uint32_t pointCount = fieldAt<&PedAttractGroup::pointCount>(call.reg(s1));
         const uint32_t s0Value = pointCount << 5;
         const uint32_t s2Value5 = s2Value4 + s0Value;
@@ -352,10 +357,10 @@ copyGroup:
     if (call.callGuest(8, kMemcpy, kPointsCopied)) return;
 pointsCopied:
     {
-        const uint64_t v1Value3 = 0x7150000ull | 0x2000ull;
+        v1Value3 = 0x7150000ull | 0x2000ull;
         call.leave64(v1, v1Value3);
     }
-    if (call.reg64(version) != call.reg64(v1))
+    if (call.reg64(version) != v1Value3)
     {
         call.leave(v1, fieldAt<&PedAttractGroup::spawnCount>(call.reg(s1) + 0x1));
         goto spawnCopy;

@@ -334,6 +334,9 @@ TMB_WAITS(0x143108);
 // hdReparentCsGrid(cs). s0 this, s1 the sound (+0x104), f20 0.0f (saved at sp+0x50).
 TMB_ROUTINE(0x143310, "UpdateJet__7JunkJet", calls, none)
 {
+    uint32_t dead;
+    uint32_t epNode;
+    uint32_t v1Value;
     enum
     {
         at = 1, v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, s0 = 16, s1 = 17, sp = 29, ra = 31
@@ -393,23 +396,23 @@ TMB_ROUTINE(0x143310, "UpdateJet__7JunkJet", calls, none)
     {
         const uint64_t a0Value = call.reg64(a0);
         as<JunkJetUpdateJetFrame>(call.sp())->savedF20 = f[20];
-        const uint32_t dead = fieldAt<&JunkJet::dead>(static_cast<uint32_t>(a0Value) + 0xc);
+        dead = fieldAt<&JunkJet::dead>(static_cast<uint32_t>(a0Value) + 0xc);
         const uint64_t savedRa = as<JunkJetUpdateJetFrame>(call.sp())->savedRa;
         call.leave(v0, dead);
         call.leave64(s0, a0Value);
         call.leave64(ra, savedRa);
     }
-    if (call.reg64(v0) != 0)
+    if (wide(dead) != 0)
         goto done;
     {
         const uint32_t cs = fieldAt<&JunkJet::cs>(call.reg(s0) + 0x70);
-        const uint32_t epNode = as<HierCsPool>(cs)->epNode;
+        epNode = as<HierCsPool>(cs)->epNode;
         const uint64_t savedS1 = as<JunkJetUpdateJetFrame>(call.sp())->savedS1;
         call.leave(v0, epNode);
         call.leave(a1, cs);
         call.leave64(s1, savedS1);
     }
-    if (call.reg64(v0) == 0)
+    if (wide(epNode) == 0)
         goto doneNoCs;
     call.leave(v0, fieldAt<&JunkJet::crashing>(call.reg(s0) + 0x4));
     if (call.reg64(v0) == 0)
@@ -536,7 +539,7 @@ afterMathfAddVector:
     if (call.callGuest(8, kMathfManhatDist, kAfterMathfManhatDist)) return;
 afterMathfManhatDist:
     call.leave(at, 0x43960000); // 300.0f
-    f[1] = call.reg(at);
+    f[1] = 0x43960000u;
     bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
     call.leave(s1, call.reg(s0) + 0x104);
     if (!bozo::fcond(ctx))
@@ -544,12 +547,12 @@ afterMathfManhatDist:
     {
         const uint32_t waypoint2 = fieldAt<&JunkJet::waypoint>(call.reg(s0) + 0x74);
         const uint32_t v0Value3 = waypoint2 + 1;
-        const uint32_t v1Value = static_cast<int64_t>(wide(v0Value3)) < 5;
+        v1Value = static_cast<int64_t>(wide(v0Value3)) < 5;
         fieldAt<&JunkJet::waypoint>(call.reg(s0) + 0x74) = v0Value3;
         call.leave(v0, v0Value3);
         call.leave(v1, v1Value);
     }
-    if (call.reg64(v1) != 0)
+    if (wide(v1Value) != 0)
         goto sound;
     call.leave(v0, fieldAt<&JunkJet::shotDown>(call.reg(s0) + 0x8));
     {
@@ -579,8 +582,8 @@ afterMathfCopyVector1:
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector1)) return;
 afterMathfSetFVector1:
     call.leave(v0, 1);
-    as<JunkJet>(call.reg(s0))->crashing = call.reg(v0);
-    as<JunkJet>(call.reg(s1) - 0x104)->soundCrashing = call.reg(v0);
+    as<JunkJet>(call.reg(s0))->crashing = 1u;
+    as<JunkJet>(call.reg(s1) - 0x104)->soundCrashing = 1u;
     goto afterMathfSetFVector2;
 restartLoop:
     {
@@ -649,6 +652,8 @@ TMB_WAITS(0x143310);
 // s0 this; f20 0, f21 1 (saved at sp+0x30/0x38).
 TMB_ROUTINE(0x143588, "TakeHit__7JunkJetP8_fvectorii", calls, none)
 {
+    uint32_t crashing;
+    uint32_t state;
     enum
     {
         at = 1, v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8, t1 = 9, s0 = 16, sp = 29, ra = 31
@@ -685,13 +690,13 @@ TMB_ROUTINE(0x143588, "TakeHit__7JunkJetP8_fvectorii", calls, none)
         const uint64_t a0Value = call.reg64(a0);
         as<JunkJetTakeHitFrame>(call.sp())->savedF21 = f[21];
         as<JunkJetTakeHitFrame>(call.sp())->savedF20 = f[20];
-        const uint32_t crashing = as<JunkJet>(static_cast<uint32_t>(a0Value))->crashing;
+        crashing = as<JunkJet>(static_cast<uint32_t>(a0Value))->crashing;
         const uint64_t a3Value = call.reg64(a3);
         call.leave(v0, crashing);
         call.leave64(a1, a3Value);
         call.leave64(s0, a0Value);
     }
-    if (call.reg64(v0) != 0)
+    if (wide(crashing) != 0)
         goto done;
     call.leave(v0, as<JunkJet>(call.reg(s0))->shotDown);
     call.leave64(ra, as<JunkJetTakeHitFrame>(call.sp())->savedRa);
@@ -707,16 +712,16 @@ afterIsInteractiveAVehicle:
     call.leave(v1, 0x2d00);
     call.leave(v0, sdata->game);
     call.leave(a1, 1);
-    call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(a0), call.reg(v1)));
+    call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(a0), 0x2d00u));
     {
         const uint32_t v0Value = call.reg(v0) + call.reg(a0);
-        const uint32_t state = as<Vehicle>(v0Value)->state;
+        state = as<Vehicle>(v0Value)->state;
         const uint64_t savedRa = as<JunkJetTakeHitFrame>(call.sp())->savedRa;
         call.leave(v0, v0Value);
         call.leave(v1, state);
         call.leave64(ra, savedRa);
     }
-    if (call.reg64(v1) != call.reg64(a1))
+    if (wide(state) != 1ull)
         goto doneNotHit;
 aim:
     call.leave(v0, as<JunkJet>(call.reg(s0))->cs);
@@ -842,6 +847,7 @@ TMB_WAITS(0x143588);
 // at sp+0x50..0x68); the work vector at sp.
 TMB_ROUTINE(0x143728, "UpdateDeath__7JunkJet", calls, none)
 {
+    uint32_t v0Value2;
     enum
     {
         at = 1, v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8, t1 = 9, s0 = 16, s1 = 17, sp = 29, ra = 31
@@ -1076,7 +1082,7 @@ afterMathfAddVector1:
         goto checkGround;
     f[12] = std::bit_cast<uint32_t>(as<JunkJet>(call.reg(s0))->velocityY);
     call.leave(at, 0x41200000); // 10.0f
-    f[13] = call.reg(at);
+    f[13] = 0x41200000u;
     f[15] = f[22];
     if (call.callGuest(8, kSmoothEasyIn, kAfterSmoothEasyIn2)) return;
 afterSmoothEasyIn2:
@@ -1087,23 +1093,23 @@ afterSmoothEasyIn2:
 afterMathfRand:
     call.leave(v1, 1);
     call.leave64(ra, as<JunkJetUpdateDeathFrame>(call.sp())->savedRa);
-    if (call.reg64(v0) != call.reg64(v1))
+    if (call.reg64(v0) != 1ull)
         goto done;
      if (call.callGuest(8, kRand, kAfterRand)) return;
 afterRand:
     {
         const uint64_t v0Value = call.reg64(v0) & 0xffffull;
-        const uint32_t v0Value2 = static_cast<int64_t>(v0Value) < 32767;
+        v0Value2 = static_cast<int64_t>(v0Value) < 32767;
         call.leave(v0, v0Value2);
     }
-    if (call.reg64(v0) == 0)
+    if (wide(v0Value2) == 0)
         goto leftSide;
     call.leave(at, 0x42a00000); // 80.0f
-    f[0] = call.reg(at);
+    f[0] = 0x42a00000u;
      goto sidePoint;
 leftSide:
     call.leave(at, 0xc2a00000); // -80.0f
-    f[0] = call.reg(at);
+    f[0] = 0xc2a00000u;
 sidePoint:
     {
         f[12] = 0xc2c80000u;
@@ -1387,8 +1393,8 @@ afterParticleKillFx1:
     if (call.callGuest(8, kParticleKillFx, kAfterParticleKillFx2)) return;
 afterParticleKillFx2:
     call.leave(v0, 0xffffffff);
-    as<JunkJet>(call.reg(s0))->smokeFx1 = call.reg(v0);
-    as<JunkJet>(call.reg(s0))->smokeFx0 = call.reg(v0);
+    as<JunkJet>(call.reg(s0))->smokeFx1 = 0xffffffffu;
+    as<JunkJet>(call.reg(s0))->smokeFx0 = 0xffffffffu;
     if (call.callGuest(8, kJunkyardAddPointsAfterJetCrash, kAfterJunkyardAddPointsAfterJetCrash)) return;
 afterJunkyardAddPointsAfterJetCrash:
     call.leave64(ra, as<JunkJetUpdateDeathFrame>(call.sp())->savedRa);
@@ -1417,6 +1423,13 @@ TMB_WAITS(0x143728);
 // s5 the hit info, s6 0x1b0000; f20 8100, f21 16900 (saved at sp+0xd0/0xd8).
 TMB_ROUTINE(0x143c38, "BlowCarsInJetCrash__Fv", calls, none)
 {
+    uint32_t a0Value3;
+    uint32_t a0Value6;
+    uint32_t activeAiCount;
+    uint32_t playerCount;
+    uint32_t v0Value14;
+    uint64_t v0Value5;
+    uint32_t v0Value8;
     enum
     {
         at = 1, v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8, s0 = 16, s1 = 17, s2 = 18, s3 = 19, s4 = 20, s5 = 21, s6 = 22, sp = 29, ra = 31
@@ -1518,12 +1531,12 @@ clearFlags:
     {
         const uint32_t v0Value2 = call.reg(a0) + 0x1b0000u;
         // type: v0Value2 TheGame 0x1b0000
-        const uint32_t playerCount = fieldAt<&TheGame::playerCount>(v0Value2 + 0x3db8);
+        playerCount = fieldAt<&TheGame::playerCount>(v0Value2 + 0x3db8);
         call.leave(v0, v0Value2);
         call.leave(v1, playerCount);
         call.leave(s4, 0);
     }
-    if (static_cast<int64_t>(call.reg64(v1)) <= 0)
+    if (static_cast<int64_t>(wide(playerCount)) <= 0)
         goto aiCars;
     call.leave(s6, 0x1b0000);
     call.leave(v1, call.reg(s4) << 2);
@@ -1597,11 +1610,11 @@ checkPlayerNear:
     {
         const uint64_t flags488 = as<Vehicle>(call.reg(s0))->flags488;
         const uint64_t v1Value = 0xff0000ull | 0xff00ull;
-        const uint64_t v0Value5 = flags488 & v1Value;
+        v0Value5 = flags488 & v1Value;
         call.leave64(v0, v0Value5);
         call.leave64(v1, v1Value);
     }
-    if (call.reg64(v0) == 0)
+    if (v0Value5 == 0)
     {
         call.leave(a3, as<Vehicle>(call.reg(s0))->viewIndex);
         goto playerHit;
@@ -1639,12 +1652,12 @@ playerHit:
     {
         const uint32_t v0Value6 = call.reg(a3) << 2;
         const uint32_t v1Value2 = call.sp() + v0Value6;
-        const uint32_t a0Value3 = call.read<uint32_t>(v1Value2);
+        a0Value3 = call.read<uint32_t>(v1Value2);
         call.leave(v0, v0Value6);
         call.leave(v1, v1Value2);
         call.leave(a0, a0Value3);
     }
-    if (call.reg64(a0) != 0)
+    if (wide(a0Value3) != 0)
     {
         call.leave(t0, as<Vehicle>(call.reg(s0))->ownerId);
         goto playerDispatch;
@@ -1679,13 +1692,13 @@ nextPlayer:
         const uint32_t s4Value = call.reg(s4) + 1;
         // type: v1Value4 TheGame 0x1b0000
         const uint32_t playerCount2 = fieldAt<&TheGame::playerCount>(v1Value4 + 0x3db8);
-        const uint32_t v0Value8 = static_cast<int64_t>(wide(s4Value)) < static_cast<int64_t>(wide(playerCount2));
+        v0Value8 = static_cast<int64_t>(wide(s4Value)) < static_cast<int64_t>(wide(playerCount2));
         const uint32_t v1Value5 = s4Value << 2;
         call.leave(v0, v0Value8);
         call.leave(v1, v1Value5);
         call.leave(s4, s4Value);
     }
-    if (call.reg64(v0) != 0)
+    if (wide(v0Value8) != 0)
     {
         if (call.checkpoint(32, kPlayer)) return;
         goto player;
@@ -1694,12 +1707,12 @@ aiCars:
     {
         const uint32_t v0Value9 = call.reg(a0) + 0x1b0000u;
         // type: v0Value9 TheGame 0x1b0000
-        const uint32_t activeAiCount = fieldAt<&TheGame::activeAiCount>(v0Value9 + 0x3dcc);
+        activeAiCount = fieldAt<&TheGame::activeAiCount>(v0Value9 + 0x3dcc);
         call.leave(v0, v0Value9);
         call.leave(v1, activeAiCount);
         call.leave(s4, 0);
     }
-    if (static_cast<int64_t>(call.reg64(v1)) <= 0)
+    if (static_cast<int64_t>(wide(activeAiCount)) <= 0)
         goto done;
     call.leave(s6, 0x1b0000);
     call.leave(v1, call.reg(s4) << 2);
@@ -1802,12 +1815,12 @@ aiHit:
     {
         const uint32_t v0Value12 = call.reg(a3) << 2;
         const uint32_t v1Value6 = call.sp() + v0Value12;
-        const uint32_t a0Value6 = call.read<uint32_t>(v1Value6);
+        a0Value6 = call.read<uint32_t>(v1Value6);
         call.leave(v0, v0Value12);
         call.leave(v1, v1Value6);
         call.leave(a0, a0Value6);
     }
-    if (call.reg64(a0) != 0)
+    if (wide(a0Value6) != 0)
     {
         call.leave(t0, as<Vehicle>(call.reg(s0))->ownerId);
         goto aiDispatch;
@@ -1842,13 +1855,13 @@ nextAiCar:
         const uint32_t s4Value2 = call.reg(s4) + 1;
         // type: v1Value8 TheGame 0x1b0000
         const uint32_t activeAiCount2 = fieldAt<&TheGame::activeAiCount>(v1Value8 + 0x3dcc);
-        const uint32_t v0Value14 = static_cast<int64_t>(wide(s4Value2)) < static_cast<int64_t>(wide(activeAiCount2));
+        v0Value14 = static_cast<int64_t>(wide(s4Value2)) < static_cast<int64_t>(wide(activeAiCount2));
         const uint32_t v1Value9 = s4Value2 << 2;
         call.leave(v0, v0Value14);
         call.leave(v1, v1Value9);
         call.leave(s4, s4Value2);
     }
-    if (call.reg64(v0) != 0)
+    if (wide(v0Value14) != 0)
     {
         if (call.checkpoint(32, kAiCar)) return;
         goto aiCar;

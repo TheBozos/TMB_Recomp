@@ -71,6 +71,7 @@ TMB_WAITS(0x10e8d0);
 // s0 this, f20 zero, f21 10.
 TMB_ROUTINE(0x10ed38, "TakeHit__5BlimpP8_fvectorii", calls, none)
 {
+    uint32_t state;
     enum
     {
         at = 1, v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8, t1 = 9, s0 = 16, sp = 29, ra = 31
@@ -109,17 +110,17 @@ afterIsInteractiveAVehicle:
     call.leave(v1, 0x2d00);
     call.leave(v0, sdata->game);
     call.leave(a1, 1);
-    call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(a0), call.reg(v1)));
+    call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(a0), 0x2d00u));
     {
         const uint32_t vehicle = call.reg(v0) + call.reg(a0);
         // type: vehicle Vehicle
-        const uint32_t state = as<Vehicle>(vehicle)->state;
+        state = as<Vehicle>(vehicle)->state;
         const uint64_t savedRa = as<BlimpTakeHitFrame>(call.sp())->savedRa;
         call.leave(v0, vehicle);
         call.leave(v1, state);
         call.leave64(ra, savedRa);
     }
-    if (call.reg64(v1) != call.reg64(a1))
+    if (wide(state) != 1ull)
         goto done;
 counted:
     call.leave(v0, as<Blimp>(call.reg(s0))->dying);
@@ -419,6 +420,8 @@ TMB_WAITS(0x10e8e0);
 // s0 this, f20 zero.
 TMB_ROUTINE(0x10eae8, "UpdateBlimp__5Blimp", calls, none)
 {
+    uint32_t epNode;
+    uint32_t v1Value;
     enum
     {
         at = 1, v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, s0 = 16, sp = 29, ra = 31
@@ -476,14 +479,14 @@ TMB_ROUTINE(0x10eae8, "UpdateBlimp__5Blimp", calls, none)
         as<BlimpUpdateBlimpFrame>(call.sp())->savedF20 = f[20];
         const uint32_t hierCsPool = as<Blimp>(static_cast<uint32_t>(a0Value))->cs;
         // type: hierCsPool HierCsPool
-        const uint32_t epNode = as<HierCsPool>(hierCsPool)->epNode;
+        epNode = as<HierCsPool>(hierCsPool)->epNode;
         const uint64_t savedRa = as<BlimpUpdateBlimpFrame>(call.sp())->savedRa;
         call.leave(v0, epNode);
         call.leave(v1, hierCsPool);
         call.leave64(s0, a0Value);
         call.leave64(ra, savedRa);
     }
-    if (call.reg64(v0) == 0)
+    if (wide(epNode) == 0)
         goto done;
     call.leave(v0, as<Blimp>(call.reg(s0))->active);
     if (call.reg64(v0) == 0)
@@ -591,7 +594,7 @@ afterMathfRotMatrixRPH:
     if (!bozo::fcond(ctx))
         goto slowDown;
     call.leave(at, 0x3f800000); // 1.0f
-    f[13] = call.reg(at);
+    f[13] = 0x3f800000u;
     f[14] = call.read<uint32_t>(0x4f7414); // 0.005f
     f[15] = call.read<uint32_t>(0x4f7418); // 0.001f
     f[12] = call.read<uint32_t>(call.reg(s0) + 0x24);
@@ -616,7 +619,7 @@ afterDpsub:
     if (call.callGuest(8, kDptofp, kAfterDptofp)) return;
 afterDptofp:
     call.leave(at, 0x3f000000); // 0.5f
-    f[1] = call.reg(at);
+    f[1] = 0x3f000000u;
     bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
     call.write<uint32_t>(call.reg(s0) + 0x24, f[0]);
     if (!bozo::fcond(ctx))
@@ -657,22 +660,22 @@ afterMathfAddVector:
     if (call.callGuest(8, kMathfManhatDist, kAfterMathfManhatDist)) return;
 afterMathfManhatDist:
     call.leave(at, 0x42c80000); // 100.0f
-    f[1] = call.reg(at);
+    f[1] = 0x42c80000u;
     bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
     if (!bozo::fcond(ctx))
         goto reparent;
     {
         const uint32_t v0Value4 = call.read<uint32_t>(call.reg(s0) + 0x34);
         const uint32_t v0Value5 = v0Value4 + 1;
-        const uint32_t v1Value = static_cast<int64_t>(wide(v0Value5)) < 5;
+        v1Value = static_cast<int64_t>(wide(v0Value5)) < 5;
         call.write<uint32_t>(call.reg(s0) + 0x34, v0Value5);
         call.leave(v0, v0Value5);
         call.leave(v1, v1Value);
     }
-    if (call.reg64(v1) != 0)
+    if (wide(v1Value) != 0)
         goto reparent;
     call.leave(v0, 1);
-    call.write<uint32_t>(call.reg(s0) + 0x34, call.reg(v0));
+    call.write<uint32_t>(call.reg(s0) + 0x34, 1u);
 reparent:
     call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x30));
     if (call.callGuest(8, kHdReparentCsGrid, kAfterHdReparentCsGrid)) return;
@@ -710,6 +713,9 @@ TMB_WAITS(0x10eae8);
 // s2 this, s0 the point / the car, s1 the car index (0x500000 base before), s3 the car count, f20 150 or zero.
 TMB_ROUTINE(0x10ee18, "UpdateDeath__5Blimp", calls, none)
 {
+    uint32_t aiCarCount;
+    uint32_t playerCount;
+    uint32_t v0Value3;
     enum
     {
         at = 1, v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, s0 = 16, s1 = 17, s2 = 18, s3 = 19, s4 = 20, sp = 29, ra = 31
@@ -797,7 +803,7 @@ TMB_ROUTINE(0x10ee18, "UpdateDeath__5Blimp", calls, none)
     if (call.callGuest(8, kHdHatTest, kAfterHdHatTest)) return;
 afterHdHatTest:
     call.leave(at, 0x42c80000); // 100.0f
-    f[1] = call.reg(at);
+    f[1] = 0x42c80000u;
     bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
     call.leave(a1, 0x17);
     if (!bozo::fcond(ctx))
@@ -873,18 +879,18 @@ afterMathfRand:
 afterRand:
     {
         const uint64_t v0Value2 = call.reg64(v0) & 0xffffull;
-        const uint32_t v0Value3 = static_cast<int64_t>(v0Value2) < 32767;
+        v0Value3 = static_cast<int64_t>(v0Value2) < 32767;
         call.leave(v0, v0Value3);
     }
-    if (call.reg64(v0) == 0)
+    if (wide(v0Value3) == 0)
         goto left;
     call.leave(at, 0x42a00000); // 80.0f
-    f[0] = call.reg(at);
+    f[0] = 0x42a00000u;
     call.write<uint32_t>(call.reg(s1) - 0x3e00, f[0]);
     goto explode;
 left:
     call.leave(at, 0xc2a00000); // -80.0f
-    f[0] = call.reg(at);
+    f[0] = 0xc2a00000u;
     call.write<uint32_t>(call.reg(s1) - 0x3e00, f[0]);
 explode:
     {
@@ -957,12 +963,12 @@ burnCars:
     {
         const uint32_t v0Value4 = call.reg(v1) + 0x1b0000u;
         // type: v0Value4 TheGame 0x1b0000
-        const uint32_t aiCarCount = fieldAt<&TheGame::aiCarCount>(v0Value4 + 0x3dc0);
+        aiCarCount = fieldAt<&TheGame::aiCarCount>(v0Value4 + 0x3dc0);
         call.leave(v0, v0Value4);
         call.leave(s1, 0);
         call.leave(s3, aiCarCount);
     }
-    if (static_cast<int64_t>(call.reg64(s3)) <= 0)
+    if (static_cast<int64_t>(wide(aiCarCount)) <= 0)
         goto burnCars2;
     {
         f[20] = 0x43160000u;
@@ -1009,12 +1015,12 @@ burnCars2:
     {
         const uint32_t v0Value7 = call.reg(v1) + 0x1b0000u;
         // type: v0Value7 TheGame 0x1b0000
-        const uint32_t playerCount = fieldAt<&TheGame::playerCount>(v0Value7 + 0x3db8);
+        playerCount = fieldAt<&TheGame::playerCount>(v0Value7 + 0x3db8);
         call.leave(v0, v0Value7);
         call.leave(s1, 0);
         call.leave(s3, playerCount);
     }
-    if (static_cast<int64_t>(call.reg64(s3)) <= 0)
+    if (static_cast<int64_t>(wide(playerCount)) <= 0)
         goto done;
     {
         f[20] = 0x43160000u;

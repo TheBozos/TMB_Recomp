@@ -530,7 +530,7 @@ yPositiveTire0:
 lastTire3:
     call.leave(v0, 3);
     if (call.reg64(v1) == 0)
-        call.leave64(a1, call.reg64(v0));
+        call.leave64(a1, 3ull);
     goto store;
 yNegative:
     bozo::fcompare(ctx, bozo::ps2f::lt(f[2], f[0]));
@@ -564,7 +564,7 @@ yNegativeTire1:
 lastTire2:
     call.leave(v0, 2);
     if (call.reg64(v1) == 0)
-        call.leave64(a1, call.reg64(v0));
+        call.leave64(a1, 2ull);
     goto store;
 noPivot:
     call.leave(a1, 0xffffffff);
@@ -669,6 +669,7 @@ TMB_RESUMES(0x18ba10, 0x18ba34u, 0x18ba4cu, 0x18ba68u, 0x18ba70u, 0x18ba84u);
 // s2 this, s1/s0 the converted x/y, f3 lo, f4 hi, v1/a0 the tire, a1 the count.
 TMB_ROUTINE(0x18bab0, "tireCheckInitialDeltaZ__7Vehicle", calls, none)
 {
+    uint32_t v0Value;
     enum
     {
         at = 1, v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8, s0 = 16, s1 = 17, s2 = 18, s3 = 19, sp = 29, ra = 31
@@ -754,13 +755,13 @@ checkHigh:
 nextRangeTire:
     {
         const uint32_t a1Value = call.reg(a1) + 1;
-        const uint32_t v0Value = static_cast<int64_t>(wide(a1Value)) < 4;
+        v0Value = static_cast<int64_t>(wide(a1Value)) < 4;
         const uint32_t v1Value2 = call.reg(v1) + 0xf0;
         call.leave(v0, v0Value);
         call.leave(v1, v1Value2);
         call.leave(a1, a1Value);
     }
-    if (call.reg64(v0) != 0)
+    if (wide(v0Value) != 0)
     {
         if (call.checkpoint(32, kRangeTire)) return;
         goto rangeTire;
@@ -851,14 +852,14 @@ TMB_ROUTINE(0x18bbe8, "tireCalcLastRotChange__7Vehicleb", calls, none)
         goto measure;
     call.leave(v1, as<Vehicle>(call.reg(s3))->state);
     call.leave(v0, 1);
-    if (call.reg64(v1) != call.reg64(v0))
+    if (call.reg64(v1) != 1ull)
     {
         f[1] = as<Vehicle>(call.reg(s3))->absSpeed;
         goto checkRoll;
     }
     call.leave(v1, as<Vehicle>(call.reg(s3))->contactMode);
     call.leave(v0, 2);
-    if (call.reg64(v1) != call.reg64(v0))
+    if (call.reg64(v1) != 2ull)
     {
         f[1] = as<Vehicle>(call.reg(s3))->absSpeed;
         goto checkRoll;
@@ -1046,7 +1047,7 @@ eased:
     goto done;
 clampDrop:
     call.leave(at, 0xc0400000); // -3.0f
-    f[0] = call.reg(at);
+    f[0] = 0xc0400000u;
     bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[13]));
     if (!bozo::fcond(ctx))
     {
@@ -1232,6 +1233,12 @@ TMB_RESUMES(0x18b570, 0x18b5a4u, 0x18b5b4u, 0x18b5f8u, 0x18b604u, 0x18b614u, 0x1
 // s7 +0xf0, sp+0x94/0x98 +0x1ca0/+0x1d90, sp+0x9c sp+0x60.
 TMB_ROUTINE(0x18adb8, "tireUpdateCarRotation__7Vehicle", calls, none)
 {
+    uint32_t contactMode;
+    uint32_t keepLastRot;
+    uint32_t prevContactMode;
+    uint32_t state;
+    uint32_t v0Value3;
+    uint32_t v0Value4;
     enum
     {
         at = 1, v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, s0 = 16, s1 = 17, s2 = 18, s3 = 19, s4 = 20, s5 = 21, s6 = 22, s7 = 23, sp = 29, fp = 30, ra = 31
@@ -1320,15 +1327,15 @@ TMB_ROUTINE(0x18adb8, "tireUpdateCarRotation__7Vehicle", calls, none)
     call.open64(0x140, {{s2, 0xc0}, {ra, 0x130}, {fp, 0x120}, {s7, 0x110}, {s6, 0x100}, {s5, 0xf0}, {s4, 0xe0}, {s3, 0xd0}, {s1, 0xb0}, {s0, 0xa0}});
     {
         const uint64_t a0Value = call.reg64(a0);
-        const uint32_t prevContactMode = as<Vehicle>(static_cast<uint32_t>(a0Value))->prevContactMode;
-        const uint32_t contactMode = as<Vehicle>(static_cast<uint32_t>(a0Value))->contactMode;
+        prevContactMode = as<Vehicle>(static_cast<uint32_t>(a0Value))->prevContactMode;
+        contactMode = as<Vehicle>(static_cast<uint32_t>(a0Value))->contactMode;
         call.leave(v0, contactMode);
         call.leave(v1, prevContactMode);
         call.leave64(s2, a0Value);
     }
     {
-        const bool c = call.reg64(v1) == call.reg64(v0);
-        call.leave(v0, static_cast<int64_t>(call.reg64(v1)) < 3);
+        const bool c = wide(prevContactMode) == wide(contactMode);
+        call.leave(v0, static_cast<int64_t>(wide(prevContactMode)) < 3);
         if (c)
             goto lastChange;
     }
@@ -1382,7 +1389,7 @@ tiltState:
     {
         f[0] = as<Vehicle>(call.reg(s2))->rollRateX;
         as<VehicleTireUpdateCarRotationFrame>(call.sp())->keepLastRot = 1u;
-        const uint32_t state = as<Vehicle>(call.reg(s2))->state;
+        state = as<Vehicle>(call.reg(s2))->state;
         f[1] = as<Vehicle>(call.reg(s2))->rollRateY;
         as<Vehicle>(call.reg(s2))->angularStepWord = f[0];
         f[2] = 0x42700000u;
@@ -1391,10 +1398,10 @@ tiltState:
         call.leave(v0, state);
         call.leave(v1, 2);
     }
-    if (call.reg64(v0) != call.reg64(v1))
+    if (wide(state) != 2ull)
         goto checkSpeed;
     call.leave(at, 0x43340000); // 180.0f
-    f[2] = call.reg(at);
+    f[2] = 0x43340000u;
 checkSpeed:
     call.leave(v0, as<Vehicle>(call.reg(s2))->airborne);
     {
@@ -1440,7 +1447,7 @@ rowsSet:
         const uint32_t v0Value = call.reg(s2) + 0x1d90;
         const uint32_t s4Value = call.reg(s2) + 0xe0;
         as<VehicleTireUpdateCarRotationFrame>(call.sp())->tire3Point = v0Value;
-        const uint32_t keepLastRot = as<VehicleTireUpdateCarRotationFrame>(call.sp())->keepLastRot;
+        keepLastRot = as<VehicleTireUpdateCarRotationFrame>(call.sp())->keepLastRot;
         const uint32_t s7Value = call.reg(s2) + 0xf0;
         call.leave(v0, keepLastRot);
         call.leave(s4, s4Value);
@@ -1448,7 +1455,7 @@ rowsSet:
         call.leave(s6, s6Value);
         call.leave(s7, s7Value);
     }
-    if (call.reg64(v0) == 0)
+    if (wide(keepLastRot) == 0)
         goto diagonals;
     call.leave(v0, as<Vehicle>(call.reg(s2))->rotationSettle);
     call.leave(a1, call.reg(s2) + 0x110);
@@ -1545,7 +1552,7 @@ secondDiagonal:
     f[1] = bozo::fadd(ctx, f[1], f[0]);
     f[2] = bozo::fadd(ctx, f[2], f[4]);
     call.leave(at, 0x3f000000); // 0.5f
-    f[0] = call.reg(at);
+    f[0] = 0x3f000000u;
     f[3] = bozo::fadd(ctx, f[3], f[5]);
     f[1] = bozo::fmul(ctx, f[1], f[0]);
     f[2] = bozo::fmul(ctx, f[2], f[0]);
@@ -1574,13 +1581,13 @@ normalizeForward:
 forwardNormalized:
     {
         const uint32_t contactMode2 = as<Vehicle>(call.reg(s2))->contactMode;
-        const uint32_t v0Value3 = static_cast<int64_t>(wide(contactMode2)) < 3;
+        v0Value3 = static_cast<int64_t>(wide(contactMode2)) < 3;
         const uint32_t tire3Point2 = as<VehicleTireUpdateCarRotationFrame>(call.sp())->tire3Point;
         call.leave(v0, v0Value3);
         call.leave(v1, contactMode2);
         call.leave(a2, tire3Point2);
     }
-    if (call.reg64(v0) != 0)
+    if (wide(v0Value3) != 0)
         goto side;
     f[12] = as<Vehicle>(call.reg(s2))->tireDiagonal03Z;
     f[0] = 0;
@@ -1592,7 +1599,7 @@ forwardNormalized:
     }
     call.leave(v0, 6);
     {
-        const bool c = call.reg64(v1) != call.reg64(v0);
+        const bool c = call.reg64(v1) != 6ull;
         call.leave(v0, static_cast<int64_t>(call.reg64(v1)) < 4);
         if (c)
             goto frontState;
@@ -1642,7 +1649,7 @@ checkRear:
     call.leave(v1, as<Vehicle>(call.reg(s2))->contactMode);
     call.leave(v0, 3);
     {
-        const bool c = call.reg64(v1) != call.reg64(v0);
+        const bool c = call.reg64(v1) != 3ull;
         call.leave(v0, static_cast<int64_t>(call.reg64(v1)) < 6);
         if (c)
             goto rearState;
@@ -1736,11 +1743,11 @@ forwardCrossed:
 forwardRenormalized:
     {
         const uint32_t contactMode3 = as<Vehicle>(call.reg(s2))->contactMode;
-        const uint32_t v0Value4 = static_cast<int64_t>(wide(contactMode3)) < 3;
+        v0Value4 = static_cast<int64_t>(wide(contactMode3)) < 3;
         call.leave(v0, v0Value4);
     }
     {
-        const bool c = call.reg64(v0) != 0;
+        const bool c = wide(v0Value4) != 0;
         call.leave(v0, 1);
         if (c)
             goto lowState;
@@ -1755,7 +1762,7 @@ rphCleared:
     call.leave(a2, as<Vehicle>(call.reg(s2))->contactMode);
     call.leave(v0, 4);
     {
-        const bool c = call.reg64(a2) == call.reg64(v0);
+        const bool c = call.reg64(a2) == 4ull;
         call.leave(v0, 5);
         if (c)
             goto stateFlip;
@@ -1851,7 +1858,7 @@ tiltApplied:
     if (call.callGuest(8, kMathfCopyMatrix, kTiltCopied)) return;
 tiltCopied:
     call.leave(v0, 1);
-    as<Vehicle>(call.reg(s2))->fixedRotation = call.reg(v0);
+    as<Vehicle>(call.reg(s2))->fixedRotation = 1u;
     goto checkPad;
 noTilt:
     call.leave(v0, as<Vehicle>(call.reg(s2))->fixedRotation);
@@ -1870,7 +1877,7 @@ checkPad:
 checkPlayer:
     call.leave(v0, 1);
     call.leave64(ra, as<VehicleTireUpdateCarRotationFrame>(call.sp())->savedRa);
-    if (call.reg64(v1) != call.reg64(v0))
+    if (call.reg64(v1) != 1ull)
         goto done;
     call.leave(a0, as<Vehicle>(call.reg(s2))->controller);
     call.leave64(fp, as<VehicleTireUpdateCarRotationFrame>(call.sp())->savedFp);
@@ -1882,7 +1889,7 @@ checkPlayer:
         goto doneNoPad;
     f[0] = as<Vehicle>(call.reg(s2))->orientationRightWord8;
     call.leave(at, 0xc3340000); // -180.0f
-    f[1] = call.reg(at);
+    f[1] = 0xc3340000u;
     f[2] = 0;
     f[1] = bozo::fmul(ctx, f[0], f[1]);
     bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[2]));
@@ -1938,6 +1945,20 @@ TMB_RESUMES(0x18adb8, 0x18ae08u, 0x18ae1cu, 0x18aef4u, 0x18af48u, 0x18af98u, 0x1
 // the state changed, tireCalcLastRotChange(this, 1). Floats f20..f28 saved at sp+0x100..0x140; s3 this, s7 1.
 TMB_ROUTINE(0x189c90, "tireUpdateTires__7Vehicle", calls, none)
 {
+    uint32_t skidPlateContact;
+    uint64_t v0Value11;
+    uint32_t v0Value14;
+    uint32_t v0Value19;
+    uint64_t v0Value2;
+    uint32_t v0Value22;
+    uint32_t v0Value25;
+    uint32_t v0Value32;
+    uint32_t v0Value35;
+    uint32_t v0Value37;
+    uint32_t v0Value38;
+    uint64_t v0Value39;
+    uint32_t v0Value6;
+    uint32_t v0Value8;
     enum
     {
         at = 1, v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8, t1 = 9, t2 = 10, t3 = 11, s0 = 16, s1 = 17, s2 = 18, s3 = 19, s4 = 20, s5 = 21, s6 = 22, s7 = 23, sp = 29, fp = 30, ra = 31
@@ -2086,7 +2107,7 @@ TMB_ROUTINE(0x189c90, "tireUpdateTires__7Vehicle", calls, none)
 tire:
     call.leave(v0, 0xf0);
     call.move(a1, s6);
-    call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(s5), call.reg(v0)));
+    call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(s5), 0xf0u));
     {
         const uint32_t v0Value = call.reg(v0) + 0x1a90;
         const uint32_t s0Value = call.reg(s3) + v0Value;
@@ -2094,13 +2115,13 @@ tire:
         as<Vehicle>(s0Value - 0x1a90)->tires[0].steepContact = 0;
         as<Vehicle>(s0Value - 0x1a90)->tires[0].wasTestOnly = v1Value;
         as<Vehicle>(s0Value - 0x1a90)->tires[0].testOnly = 0;
-        const uint64_t v0Value2 = static_cast<uint64_t>(static_cast<int8_t>(std::bit_cast<uint8_t>(as<Vehicle>(call.reg(a1) - 0xb10)->hitResults[0].testPass)));
+        v0Value2 = static_cast<uint64_t>(static_cast<int8_t>(std::bit_cast<uint8_t>(as<Vehicle>(call.reg(a1) - 0xb10)->hitResults[0].testPass)));
         call.leave64(v0, v0Value2);
         call.leave(v1, v1Value);
         call.leave(a0, 2);
         call.leave(s0, s0Value);
     }
-    if (call.reg64(v0) != call.reg64(a0))
+    if (v0Value2 != 2ull)
     {
         call.leave(v1, as<Vehicle>(call.reg(a1) - 0xb10)->hitResults[0].surface);
         goto L189e60;
@@ -2183,22 +2204,22 @@ L189e60:
     // type: a1 HitResult
     {
         const uint32_t v0Value5 = call.reg(v1) - 0x1388;
-        const uint32_t v0Value6 = wide(v0Value5) < 0x5aull;
+        v0Value6 = wide(v0Value5) < 0x5aull;
         call.leave(v0, v0Value6);
     }
-    if (call.reg64(v0) != 0)
+    if (wide(v0Value6) != 0)
     {
         as<HitResult>(call.reg(a1))->hit = 0;
         goto L189e84;
     }
     {
         const uint32_t v0Value7 = call.reg(v1) - 0xbb8;
-        const uint32_t v0Value8 = wide(v0Value7) < 0x3e8ull;
+        v0Value8 = wide(v0Value7) < 0x3e8ull;
         const uint32_t game2 = sdata->game;
         call.leave(v0, v0Value8);
         call.leave(a2, game2);
     }
-    if (call.reg64(v0) == 0)
+    if (wide(v0Value8) == 0)
         goto L189e88;
     as<HitResult>(call.reg(a1))->hit = 0;
 L189e84:
@@ -2223,11 +2244,11 @@ L189e88:
         const uint64_t v0Value10 = call.read<uint64_t>(call.reg(s3) + 0x470);
         const uint64_t v1Value2 = 0 | 0xffffull;
         const uint64_t v1Value3 = v1Value2 << 40;
-        const uint64_t v0Value11 = v0Value10 & v1Value3;
+        v0Value11 = v0Value10 & v1Value3;
         call.leave64(v0, v0Value11);
         call.leave64(v1, v1Value3);
     }
-    if (call.reg64(v0) != 0)
+    if (v0Value11 != 0)
         goto L189f48;
     call.leave(v0, as<Vehicle>(call.reg(s3))->state);
     call.leave(a0, 0x150000);
@@ -2259,7 +2280,7 @@ pointFound:
 restarted:
     f[0] = as<Vehicle>(call.reg(s3))->positionWord8;
     call.leave(at, 0x41700000); // 15.0f
-    f[1] = call.reg(at);
+    f[1] = 0x41700000u;
     f[0] = bozo::fadd(ctx, f[0], f[1]);
     as<Vehicle>(call.reg(s3))->positionWord8 = f[0];
     goto changeNoted;
@@ -2289,10 +2310,10 @@ L189f74:
     {
         const uint32_t v0Value12 = as<Vehicle>(call.reg(s4) - 0xb20)->hitResults[0].surface;
         const uint32_t v0Value13 = v0Value12 - 0x2775;
-        const uint32_t v0Value14 = wide(v0Value13) < 0x2ull;
+        v0Value14 = wide(v0Value13) < 0x2ull;
         call.leave(v0, v0Value14);
     }
-    if (call.reg64(v0) != 0)
+    if (wide(v0Value14) != 0)
     {
         f[5] = as<TireDat>(call.reg(s0))->fallTime;
         goto L189fd4;
@@ -2357,12 +2378,12 @@ L18a010:
     }
     {
         const uint32_t oldTiresTouching = as<VehicleTireUpdateTiresFrame>(call.sp())->oldTiresTouching;
-        const uint32_t v0Value19 = static_cast<int64_t>(wide(oldTiresTouching)) < 3;
+        v0Value19 = static_cast<int64_t>(wide(oldTiresTouching)) < 3;
         call.leave(v0, v0Value19);
         call.leave(v1, 0);
         call.leave(a0, oldTiresTouching);
     }
-    if (call.reg64(v0) != 0)
+    if (wide(v0Value19) != 0)
         goto L18a058;
     call.leave(v0, as<Vehicle>(call.reg(s3))->highestTire);
     if (call.reg64(v0) != call.reg64(s5))
@@ -2414,11 +2435,11 @@ L18a0a0:
         const uint32_t v0Value20 = as<Vehicle>(call.reg(s4) - 0xba0)->hitResults[2].surface;
         as<Vehicle>(call.reg(s0) - 0x1c70)->tires[2].testOnly = call.reg(s7);
         const uint32_t v0Value21 = v0Value20 - 0x12c9;
-        const uint32_t v0Value22 = wide(v0Value21) < 0x2ull;
+        v0Value22 = wide(v0Value21) < 0x2ull;
         as<Vehicle>(call.reg(s3))->tireTestOnly = call.reg(s7);
         call.leave(v0, v0Value22);
     }
-    if (call.reg64(v0) == 0)
+    if (wide(v0Value22) == 0)
         goto L18a1ac;
     as<TireDat>(call.reg(s0))->positionZ = f[2];
     goto L18a1ac;
@@ -2502,11 +2523,11 @@ L18a1b0:
         const uint32_t v0Value23 = as<Vehicle>(call.reg(s4) - 0xb20)->hitResults[0].surface;
         f[0] = call.read<uint32_t>(call.reg(s4) - 0x8);
         const uint32_t v0Value24 = v0Value23 - 0x20;
-        const uint32_t v0Value25 = wide(v0Value24) < 0xb98ull;
+        v0Value25 = wide(v0Value24) < 0xb98ull;
         as<Vehicle>(call.reg(s0) - 0x1a90)->tires[0].groundZ = f[0];
         call.leave(v0, v0Value25);
     }
-    if (call.reg64(v0) == 0)
+    if (wide(v0Value25) == 0)
         goto L18a1e0;
     {
         as<VehicleTireUpdateTiresFrame>(call.sp())->objectGround = 1u;
@@ -2598,7 +2619,7 @@ L18a270:
 L18a2c4:
     f[0] = as<TireDat>(call.reg(s0))->positionZ;
     call.leave(at, 0x41200000); // 10.0f
-    f[1] = call.reg(at);
+    f[1] = 0x41200000u;
     f[0] = bozo::fsub(ctx, f[0], f[1]);
     as<TireDat>(call.reg(s0))->groundZ = f[0];
 L18a2dc:
@@ -2611,14 +2632,14 @@ L18a2e0:
     }
     {
         const uint32_t tiresInAir = as<Vehicle>(call.reg(s3))->tiresInAir;
-        const uint32_t skidPlateContact = as<Vehicle>(call.reg(s3))->skidPlateContact;
+        skidPlateContact = as<Vehicle>(call.reg(s3))->skidPlateContact;
         const uint32_t v0Value30 = tiresInAir + 1;
         as<Vehicle>(call.reg(s0) - 0x1a90)->tires[0].groundedTime = 0;
         as<Vehicle>(call.reg(s3))->tiresInAir = v0Value30;
         call.leave(v0, v0Value30);
         call.leave(v1, skidPlateContact);
     }
-    if (call.reg64(v1) == 0)
+    if (wide(skidPlateContact) == 0)
         goto L18a368;
     call.leave(v0, as<Vehicle>(call.reg(s3))->simpleTireTest);
     if (call.reg64(v0) != 0)
@@ -2644,7 +2665,7 @@ L18a334:
     if (!bozo::fcond(ctx))
         goto L18a34c;
     call.leave(at, 0x3f800000); // 1.0f
-    f[2] = call.reg(at);
+    f[2] = 0x3f800000u;
 L18a34c:
     f[1] = as<Vehicle>(call.reg(s0) - 0x1b80)->tires[1].deltaZ;
     f[0] = bozo::fmul(ctx, f[0], f[2]);
@@ -2757,7 +2778,7 @@ L18a4ac:
     call.leave(v0, as<Vehicle>(call.reg(s3))->highestTire);
     call.leave(v1, 0xf0);
     f[1] = as<Vehicle>(call.reg(s0) - 0x1a90)->tires[0].positionZ;
-    call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(v0), call.reg(v1)));
+    call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(v0), 0xf0u));
     call.leave(v0, call.reg(a0) + call.reg(s3));
     f[0] = as<Vehicle>(call.reg(v0))->tires[0].positionZ;
     bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
@@ -2836,13 +2857,13 @@ L18a57c:
 L18a598:
     {
         const uint32_t s5Value2 = call.reg(s5) + 1;
-        const uint32_t v0Value32 = static_cast<int64_t>(wide(s5Value2)) < 4;
+        v0Value32 = static_cast<int64_t>(wide(s5Value2)) < 4;
         const uint32_t v1Value8 = call.reg(v1) + 0xf0;
         call.leave(v0, v0Value32);
         call.leave(v1, v1Value8);
         call.leave(s5, s5Value2);
     }
-    if (call.reg64(v0) != 0)
+    if (wide(v0Value32) != 0)
     {
         if (call.checkpoint(32, kExtremeTire)) return;
         goto extremeTire;
@@ -2879,7 +2900,7 @@ countTire:
         call.leave(v1, 1);
         call.leave(s0, s0Value3);
     }
-    if (call.reg64(t2) != call.reg64(v1))
+    if (call.reg64(t2) != 1ull)
         goto L18a68c;
     call.leave(v0, as<Vehicle>(call.reg(s0) - 0x1a90)->tires[0].inAir);
     if (call.reg64(v0) == 0)
@@ -2919,7 +2940,7 @@ L18a674:
 L18a68c:
     call.leave(v0, 2);
     {
-        const bool c = call.reg64(a3) != call.reg64(v0);
+        const bool c = call.reg64(a3) != 2ull;
         call.leave(v0, 3);
         if (c)
             goto L18a724;
@@ -2950,7 +2971,7 @@ L18a6e0:
         goto L18a704;
     f[1] = as<Vehicle>(call.reg(s3))->speedRatio;
     call.leave(at, 0xbe000000); // -0.125f
-    f[0] = call.reg(at);
+    f[0] = 0xbe000000u;
     f[3] = bozo::fmul(ctx, f[1], f[0]);
 L18a704:
     f[0] = as<Vehicle>(call.reg(s3))->frameTime;
@@ -2978,7 +2999,7 @@ L18a724:
     f[1] = bozo::ps2f::fromInt(f[1]);
     f[4] = as<Vehicle>(call.reg(s3))->speedRatio;
     call.leave(at, 0x3f000000); // 0.5f
-    f[3] = call.reg(at);
+    f[3] = 0x3f000000u;
     f[2] = as<Vehicle>(call.reg(s0) - 0x1a90)->tires[0].fallTime;
     f[0] = bozo::fmul(ctx, f[1], f[5]);
     f[1] = bozo::fmul(ctx, f[1], f[3]);
@@ -3011,7 +3032,7 @@ L18a79c:
     }
     call.leave(v1, as<Vehicle>(call.reg(s3))->suspSmcSetting);
     call.leave(v0, 0xffffffff);
-    if (call.reg64(v1) != call.reg64(v0))
+    if (call.reg64(v1) != 0xffffffffffffffffull)
     {
         call.leave64(a0, static_cast<uint64_t>(static_cast<int16_t>(as<Vehicle>(call.reg(s0) - 0x1b80)->tires[1].material)));
         goto L18a7c4;
@@ -3039,11 +3060,11 @@ L18a7e8:
         goto L18a818;
     {
         const uint32_t a2Value = call.reg(a2) + 1;
-        const uint32_t v0Value35 = static_cast<int64_t>(call.reg64(a1)) < static_cast<int64_t>(wide(a2Value));
+        v0Value35 = static_cast<int64_t>(call.reg64(a1)) < static_cast<int64_t>(wide(a2Value));
         call.leave(v0, v0Value35);
         call.leave(a2, a2Value);
     }
-    if (call.reg64(v0) == 0)
+    if (wide(v0Value35) == 0)
     {
         call.leave(s5, call.reg(s5) + 1);
         goto L18a844;
@@ -3192,7 +3213,7 @@ L18a970:
         goto L18abb0;
     }
     call.leave(at, 0x42700000); // 60.0f
-    f[0] = call.reg(at);
+    f[0] = 0x42700000u;
     bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[28]));
     call.leave(v1, call.reg(s3) + 0x1a90);
     if (!bozo::fcond(ctx))
@@ -3325,7 +3346,7 @@ afterTireCheckFallTimeAndDeltaZ2:
     call.leave(v1, as<Vehicle>(call.reg(s3))->vehicleKind);
     call.leave(v0, 0x140);
     call.move(a0, s3);
-    if (call.reg64(v1) != call.reg64(v0))
+    if (call.reg64(v1) != 0x140ull)
         goto afterTireCheckFallTimeAndDeltaZ6;
     call.move(a1, s2);
     call.move(a2, s4);
@@ -3351,7 +3372,7 @@ afterTireCheckFallTimeAndDeltaZ6:
 deltaZChecked:
     call.leave(v1, as<Vehicle>(call.reg(s3))->state);
     call.leave(v0, 1);
-    if (call.reg64(v1) != call.reg64(v0))
+    if (call.reg64(v1) != 1ull)
     {
         call.leave(v0, as<Vehicle>(call.reg(s3))->groundedLatch);
         goto L18abb0;
@@ -3388,10 +3409,10 @@ L18abb0:
     }
     {
         const uint32_t tiresInAir4 = as<Vehicle>(call.reg(s3))->tiresInAir;
-        const uint32_t v0Value37 = static_cast<int64_t>(wide(tiresInAir4)) < 3;
+        v0Value37 = static_cast<int64_t>(wide(tiresInAir4)) < 3;
         call.leave(v0, v0Value37);
     }
-    if (call.reg64(v0) == 0)
+    if (wide(v0Value37) == 0)
     {
         as<Vehicle>(call.reg(s3))->groundedLatch = 0;
         goto L18abf0;
@@ -3405,11 +3426,11 @@ L18abd0:
         goto L18abf4;
     {
         const uint32_t tiresInAir5 = as<Vehicle>(call.reg(s3))->tiresInAir;
-        const uint32_t v0Value38 = static_cast<int64_t>(wide(tiresInAir5)) < 2;
+        v0Value38 = static_cast<int64_t>(wide(tiresInAir5)) < 2;
         call.leave(v0, v0Value38);
     }
     {
-        const bool c = call.reg64(v0) == 0;
+        const bool c = wide(v0Value38) == 0;
         call.leave(v0, 1);
         if (c)
             goto L18abf4;
@@ -3443,12 +3464,12 @@ L18ac10:
     {
         const uint64_t padButtons = as<Vehicle>(call.reg(s3))->padButtons;
         const uint64_t v1Value10 = 0xff0000ull | 0xff00ull;
-        const uint64_t v0Value39 = padButtons & v1Value10;
+        v0Value39 = padButtons & v1Value10;
         call.leave64(v0, v0Value39);
         call.leave64(v1, v1Value10);
     }
     {
-        const bool c = call.reg64(v0) != 0;
+        const bool c = v0Value39 != 0;
         call.leave(v0, 1);
         if (c)
             goto L18ac4c;

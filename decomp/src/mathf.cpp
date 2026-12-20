@@ -2296,7 +2296,7 @@ TMB_ROUTINE(0x1dc180, "mathfRandInit__Fi", calls, none)
         {
             call.leave(v1, 60);
             call.leave(a0, as<MathfRandInitFrame>(call.sp())->clockSecond); // second
-            call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(v0), call.reg(v1)));
+            call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(v0), 60u));
             call.leave(s0, call.reg(a0) + call.reg(v0));
         }
         goto seed;
@@ -3476,7 +3476,7 @@ checkSmall:
     if (!bozo::fcond(ctx))
         goto rotate;
     call.leave(at, 0x3f800000); // 1.0f
-    f[0] = call.reg(at);
+    f[0] = 0x3f800000u;
     as<FVector>(call.reg(s4))->w = std::bit_cast<float>(static_cast<uint32_t>(0));
     as<FVector>(call.reg(s4))->z = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
     as<FVector>(call.reg(s4))->x = std::bit_cast<float>(static_cast<uint32_t>(0));

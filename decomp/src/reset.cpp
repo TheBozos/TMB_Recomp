@@ -75,6 +75,7 @@ TMB_WAITS(0x15bd90);
 // directors' traffic densities, (game + 0x154e30)+0x1ec and (game + 0x155060)+0x1ec). Returns the bytes written.
 TMB_ROUTINE(0x15bdc8, "writeKeys__5resetPc", calls, none)
 {
+    uint32_t vehicle;
     enum
     {
         at = 1, v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8, t1 = 9, t2 = 10, t3 = 11, s0 = 16, s1 = 17, s2 = 18, s3 = 19, s4 = 20, s5 = 21, s6 = 22, sp = 29, ra = 31
@@ -135,14 +136,14 @@ nextPlayer:
         const uint32_t v0Value2 = game + call.reg(s6);
         const uint32_t v0Value3 = v0Value2 + v1Value;
         // type: v0Value3 TheGame 0x1b0000
-        const uint32_t vehicle = element<&TheGame::playerVehicles>(v0Value3 + 0x28b0);
+        vehicle = element<&TheGame::playerVehicles>(v0Value3 + 0x28b0);
         // type: vehicle Vehicle
         const uint32_t a1Value = vehicle + 0xd0;
         call.leave(v0, vehicle);
         call.leave(v1, v1Value);
         call.leave(a1, a1Value);
     }
-    if (call.reg64(v0) == 0)
+    if (wide(vehicle) == 0)
         goto noVehicle;
     f[0] = as<Vehicle>(call.reg(v0))->positionWord;
     call.move(a0, s1);
@@ -253,6 +254,9 @@ TMB_WAITS(0x15bdc8);
 // -1; any other type goes to resetcom::readKey(key). Returns the key's size.
 TMB_ROUTINE(0x15bf88, "readKey__5resetPc", calls, none)
 {
+    uint32_t playersKeyType;
+    uint32_t v0Value3;
+    uint32_t vehicle;
     enum
     {
         v0 = 2, v1 = 3, a0 = 4, a1 = 5, s0 = 16, s1 = 17, s2 = 18, s3 = 19, sp = 29, ra = 31
@@ -310,13 +314,13 @@ TMB_ROUTINE(0x15bf88, "readKey__5resetPc", calls, none)
     call.open64(0x50, {{s1, 0x10}, {s0, 0}, {ra, 0x40}, {s3, 0x30}, {s2, 0x20}});
     {
         const uint64_t a1Value = call.reg64(a1);
-        const uint32_t playersKeyType = as<ResetObj>(static_cast<uint32_t>(a1Value) - 0xb14)->playersKeyType;
+        playersKeyType = as<ResetObj>(static_cast<uint32_t>(a1Value) - 0xb14)->playersKeyType;
         call.leave(v0, 0x7d1);
         call.leave(v1, playersKeyType);
         call.leave(s0, 0xffffffffu);
         call.leave64(s1, a1Value);
     }
-    if (call.reg64(v1) == call.reg64(v0))
+    if (wide(playersKeyType) == 0x7d1ull)
         goto gravitySize;
     call.leave(v0, call.reg64(v1) < 0x7d2ull);
     {
@@ -340,7 +344,7 @@ TMB_ROUTINE(0x15bf88, "readKey__5resetPc", calls, none)
 above2001:
     call.leave(v0, 0x7d3);
     {
-        const bool c = call.reg64(v1) == call.reg64(v0);
+        const bool c = call.reg64(v1) == 0x7d3ull;
         call.leave(v0, call.reg64(v1) < 0x7d3ull);
         if (c)
             goto groundHeight;
@@ -352,7 +356,7 @@ above2001:
     }
     call.leave(v0, 0x7d4);
     {
-        const bool c = call.reg64(v1) == call.reg64(v0);
+        const bool c = call.reg64(v1) == 0x7d4ull;
         call.leave(v0, sdata->game);
         if (c)
             goto traffic;
@@ -371,14 +375,14 @@ nextPlayer:
         const uint32_t v0Value = game + call.reg(s3);
         const uint32_t v0Value2 = v0Value + v1Value;
         // type: v0Value2 TheGame 0x1b0000
-        const uint32_t vehicle = element<&TheGame::playerVehicles>(v0Value2 + 0x28b0);
+        vehicle = element<&TheGame::playerVehicles>(v0Value2 + 0x28b0);
         // type: vehicle Vehicle
         const uint32_t a0Value = vehicle + 0xd0;
         call.leave(v0, vehicle);
         call.leave(v1, v1Value);
         call.leave(a0, a0Value);
     }
-    if (call.reg64(v0) == 0)
+    if (wide(vehicle) == 0)
         goto afterMathfCopyMatrixNotAligned;
     f[0] = element<&ResetObj::playerPosition>(call.reg(s0) + 0x10);
     call.move(a1, s1);
@@ -392,14 +396,14 @@ afterMathfCopyMatrixNotAligned:
     {
         const uint32_t s2Value = call.reg(s2) + 1;
         const uint32_t s1Value = call.reg(s1) + 0x40;
-        const uint32_t v0Value3 = static_cast<int64_t>(wide(s2Value)) < 2;
+        v0Value3 = static_cast<int64_t>(wide(s2Value)) < 2;
         const uint32_t s0Value = call.reg(s0) + 0x10;
         call.leave(v0, v0Value3);
         call.leave(s0, s0Value);
         call.leave(s1, s1Value);
         call.leave(s2, s2Value);
     }
-    if (call.reg64(v0) != 0)
+    if (wide(v0Value3) != 0)
     {
         if (call.checkpoint(32, kNextPlayer)) return;
         goto nextPlayer;
@@ -470,6 +474,25 @@ TMB_WAITS(0x15bf88);
 // bytes a step), and in 1.4 the colors (CsColor::load). Returns 1, or 0 for any other version.
 TMB_ROUTINE(0x15c108, "oldStyleRead__5resetPc", calls, none)
 {
+    uint64_t a1Value;
+    uint32_t hoserEndV11;
+    uint32_t hoserEndV12;
+    uint32_t hoserEndV13;
+    uint32_t hoserEndV14;
+    uint32_t v0Value12;
+    uint32_t v0Value17;
+    uint32_t v0Value21;
+    uint32_t v0Value3;
+    uint32_t v0Value7;
+    uint32_t v1Value3;
+    uint32_t v1Value5;
+    uint32_t v1Value7;
+    uint32_t v1Value9;
+    uint32_t vehicle;
+    uint32_t vehicle2;
+    uint32_t vehicle3;
+    uint32_t vehicle4;
+    uint32_t vehicle5;
     enum
     {
         at = 1, v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, s0 = 16, s1 = 17, s2 = 18, s3 = 19, s4 = 20, s5 = 21, s6 = 22, s7 = 23, sp = 29, fp = 30, ra = 31
@@ -632,14 +655,14 @@ TMB_ROUTINE(0x15c108, "oldStyleRead__5resetPc", calls, none)
     call.open64(0xf0, {{s0, 0x40}, {ra, 0xd0}, {fp, 0xc0}, {s7, 0xb0}, {s6, 0xa0}, {s5, 0x90}, {s4, 0x80}, {s3, 0x70}, {s2, 0x60}, {s1, 0x50}});
     {
         f[0] = 0x3f800000u;
-        const uint64_t a1Value = call.reg64(a1);
+        a1Value = call.reg64(a1);
         as<ResetOldStyleReadFrame>(call.sp())->savedF20 = f[20];
         f[20] = call.read<uint32_t>(static_cast<uint32_t>(a1Value) + 4);
         call.leave(at, 0x3f800000);
         call.leave64(s0, a1Value);
     }
     bozo::fcompare(ctx, bozo::ps2f::eq(f[20], f[0]));
-    call.leave(v0, call.reg(s0) + 0x110);
+    call.leave(v0, static_cast<uint32_t>(a1Value) + 0x110);
     if (!bozo::fcond(ctx))
         goto notV10;
     {
@@ -669,14 +692,14 @@ v10Player:
         const uint32_t v0Value = game + call.reg(s5);
         const uint32_t v0Value2 = v0Value + v1Value;
         // type: v0Value2 TheGame 0x1b0000
-        const uint32_t vehicle = element<&TheGame::playerVehicles>(v0Value2 + 0x28b0);
+        vehicle = element<&TheGame::playerVehicles>(v0Value2 + 0x28b0);
         // type: vehicle Vehicle
         const uint32_t a0Value2 = vehicle + 0xd0;
         call.leave(v0, vehicle);
         call.leave(v1, v1Value);
         call.leave(a0, a0Value2);
     }
-    if (call.reg64(v0) == 0)
+    if (wide(vehicle) == 0)
         goto afterMathfCopyMatrixNotAligned1;
     f[0] = call.read<uint32_t>(call.reg(s1) + 0x10);
     call.move(a1, s2);
@@ -690,14 +713,14 @@ afterMathfCopyMatrixNotAligned1:
     {
         const uint32_t s3Value = call.reg(s3) + 1;
         const uint32_t s2Value2 = call.reg(s2) + 0x40;
-        const uint32_t v0Value3 = static_cast<int64_t>(wide(s3Value)) < 2;
+        v0Value3 = static_cast<int64_t>(wide(s3Value)) < 2;
         const uint32_t s1Value = call.reg(s1) + 0x10;
         call.leave(v0, v0Value3);
         call.leave(s1, s1Value);
         call.leave(s2, s2Value2);
         call.leave(s3, s3Value);
     }
-    if (call.reg64(v0) != 0)
+    if (wide(v0Value3) != 0)
     {
         if (call.checkpoint(32, kV10Player)) return;
         goto v10Player;
@@ -824,14 +847,14 @@ v11Player:
         const uint32_t v0Value5 = game4 + call.reg(s5);
         const uint32_t v0Value6 = v0Value5 + v1Value2;
         // type: v0Value6 TheGame 0x1b0000
-        const uint32_t vehicle2 = element<&TheGame::playerVehicles>(v0Value6 + 0x28b0);
+        vehicle2 = element<&TheGame::playerVehicles>(v0Value6 + 0x28b0);
         // type: vehicle2 Vehicle
         const uint32_t a0Value8 = vehicle2 + 0xd0;
         call.leave(v0, vehicle2);
         call.leave(v1, v1Value2);
         call.leave(a0, a0Value8);
     }
-    if (call.reg64(v0) == 0)
+    if (wide(vehicle2) == 0)
         goto afterMathfCopyMatrixNotAligned2;
     f[0] = call.read<uint32_t>(call.reg(s1) + 0x10);
     call.move(a1, s2);
@@ -845,14 +868,14 @@ afterMathfCopyMatrixNotAligned2:
     {
         const uint32_t s3Value2 = call.reg(s3) + 1;
         const uint32_t s2Value4 = call.reg(s2) + 0x40;
-        const uint32_t v0Value7 = static_cast<int64_t>(wide(s3Value2)) < 2;
+        v0Value7 = static_cast<int64_t>(wide(s3Value2)) < 2;
         const uint32_t s1Value2 = call.reg(s1) + 0x10;
         call.leave(v0, v0Value7);
         call.leave(s1, s1Value2);
         call.leave(s2, s2Value4);
         call.leave(s3, s3Value2);
     }
-    if (call.reg64(v0) != 0)
+    if (wide(v0Value7) != 0)
     {
         if (call.checkpoint(32, kV11Player)) return;
         goto v11Player;
@@ -934,8 +957,8 @@ v11Hoser:
         call.write<uint64_t>(call.reg(v0) + 8, a3Value2); // block copy
         call.write<uint64_t>(call.reg(v0) + 0x10, a0Value9); // block copy
         call.write<uint64_t>(call.reg(v0) + 0x18, a1Value4); // block copy
-        const uint32_t hoserEndV11 = as<ResetOldStyleReadFrame>(call.sp())->hoserEndV11;
-        const uint32_t v1Value3 = call.reg(v1) + 0x20;
+        hoserEndV11 = as<ResetOldStyleReadFrame>(call.sp())->hoserEndV11;
+        v1Value3 = call.reg(v1) + 0x20;
         const uint32_t v0Value8 = call.reg(v0) + 0x20;
         call.leave(v0, v0Value8);
         call.leave(v1, v1Value3);
@@ -944,7 +967,7 @@ v11Hoser:
         call.leave(a2, hoserEndV11);
         call.leave64(a3, a3Value2);
     }
-    if (call.reg64(v1) != call.reg64(a2))
+    if (wide(v1Value3) != wide(hoserEndV11))
     {
         if (call.checkpoint(32, kV11Hoser)) return;
         goto v11Hoser;
@@ -988,14 +1011,14 @@ v12Player:
         const uint32_t v0Value10 = game5 + call.reg(s6);
         const uint32_t v0Value11 = v0Value10 + v1Value4;
         // type: v0Value11 TheGame 0x1b0000
-        const uint32_t vehicle3 = element<&TheGame::playerVehicles>(v0Value11 + 0x28b0);
+        vehicle3 = element<&TheGame::playerVehicles>(v0Value11 + 0x28b0);
         // type: vehicle3 Vehicle
         const uint32_t a0Value11 = vehicle3 + 0xd0;
         call.leave(v0, vehicle3);
         call.leave(v1, v1Value4);
         call.leave(a0, a0Value11);
     }
-    if (call.reg64(v0) == 0)
+    if (wide(vehicle3) == 0)
         goto afterMathfCopyMatrixNotAligned3;
     f[0] = call.read<uint32_t>(call.reg(s1) + 0x10);
     call.move(a1, s2);
@@ -1009,14 +1032,14 @@ afterMathfCopyMatrixNotAligned3:
     {
         const uint32_t s3Value3 = call.reg(s3) + 1;
         const uint32_t s2Value6 = call.reg(s2) + 0x40;
-        const uint32_t v0Value12 = static_cast<int64_t>(wide(s3Value3)) < 2;
+        v0Value12 = static_cast<int64_t>(wide(s3Value3)) < 2;
         const uint32_t s1Value3 = call.reg(s1) + 0x10;
         call.leave(v0, v0Value12);
         call.leave(s1, s1Value3);
         call.leave(s2, s2Value6);
         call.leave(s3, s3Value3);
     }
-    if (call.reg64(v0) != 0)
+    if (wide(v0Value12) != 0)
     {
         if (call.checkpoint(32, kV12Player)) return;
         goto v12Player;
@@ -1098,8 +1121,8 @@ v12Hoser:
         call.write<uint64_t>(call.reg(v0) + 8, a3Value3); // block copy
         call.write<uint64_t>(call.reg(v0) + 0x10, a0Value12); // block copy
         call.write<uint64_t>(call.reg(v0) + 0x18, a1Value6); // block copy
-        const uint32_t hoserEndV12 = as<ResetOldStyleReadFrame>(call.sp())->hoserEndV12;
-        const uint32_t v1Value5 = call.reg(v1) + 0x20;
+        hoserEndV12 = as<ResetOldStyleReadFrame>(call.sp())->hoserEndV12;
+        v1Value5 = call.reg(v1) + 0x20;
         const uint32_t v0Value13 = call.reg(v0) + 0x20;
         call.leave(v0, v0Value13);
         call.leave(v1, v1Value5);
@@ -1108,7 +1131,7 @@ v12Hoser:
         call.leave(a2, hoserEndV12);
         call.leave64(a3, a3Value3);
     }
-    if (call.reg64(v1) != call.reg64(a2))
+    if (wide(v1Value5) != wide(hoserEndV12))
     {
         if (call.checkpoint(32, kV12Hoser)) return;
         goto v12Hoser;
@@ -1152,14 +1175,14 @@ v13Player:
         const uint32_t v0Value15 = game6 + call.reg(s6);
         const uint32_t v0Value16 = v0Value15 + v1Value6;
         // type: v0Value16 TheGame 0x1b0000
-        const uint32_t vehicle4 = element<&TheGame::playerVehicles>(v0Value16 + 0x28b0);
+        vehicle4 = element<&TheGame::playerVehicles>(v0Value16 + 0x28b0);
         // type: vehicle4 Vehicle
         const uint32_t a0Value14 = vehicle4 + 0xd0;
         call.leave(v0, vehicle4);
         call.leave(v1, v1Value6);
         call.leave(a0, a0Value14);
     }
-    if (call.reg64(v0) == 0)
+    if (wide(vehicle4) == 0)
         goto afterMathfCopyMatrixNotAligned4;
     f[0] = call.read<uint32_t>(call.reg(s1) + 0x10);
     call.move(a1, s2);
@@ -1173,14 +1196,14 @@ afterMathfCopyMatrixNotAligned4:
     {
         const uint32_t s3Value4 = call.reg(s3) + 1;
         const uint32_t s2Value8 = call.reg(s2) + 0x40;
-        const uint32_t v0Value17 = static_cast<int64_t>(wide(s3Value4)) < 2;
+        v0Value17 = static_cast<int64_t>(wide(s3Value4)) < 2;
         const uint32_t s1Value4 = call.reg(s1) + 0x10;
         call.leave(v0, v0Value17);
         call.leave(s1, s1Value4);
         call.leave(s2, s2Value8);
         call.leave(s3, s3Value4);
     }
-    if (call.reg64(v0) != 0)
+    if (wide(v0Value17) != 0)
     {
         if (call.checkpoint(32, kV13Player)) return;
         goto v13Player;
@@ -1261,8 +1284,8 @@ v13Hoser:
         call.write<uint64_t>(call.reg(v0) + 8, a3Value4); // block copy
         call.write<uint64_t>(call.reg(v0) + 0x10, a0Value15); // block copy
         call.write<uint64_t>(call.reg(v0) + 0x18, a1Value8); // block copy
-        const uint32_t hoserEndV13 = as<ResetOldStyleReadFrame>(call.sp())->hoserEndV13;
-        const uint32_t v1Value7 = call.reg(v1) + 0x20;
+        hoserEndV13 = as<ResetOldStyleReadFrame>(call.sp())->hoserEndV13;
+        v1Value7 = call.reg(v1) + 0x20;
         const uint32_t v0Value18 = call.reg(v0) + 0x20;
         call.leave(v0, v0Value18);
         call.leave(v1, v1Value7);
@@ -1271,7 +1294,7 @@ v13Hoser:
         call.leave(a2, hoserEndV13);
         call.leave64(a3, a3Value4);
     }
-    if (call.reg64(v1) != call.reg64(a2))
+    if (wide(v1Value7) != wide(hoserEndV13))
     {
         if (call.checkpoint(32, kV13Hoser)) return;
         goto v13Hoser;
@@ -1317,14 +1340,14 @@ v14Player:
         const uint32_t v0Value19 = game7 + call.reg(s6);
         const uint32_t v0Value20 = v0Value19 + v1Value8;
         // type: v0Value20 TheGame 0x1b0000
-        const uint32_t vehicle5 = element<&TheGame::playerVehicles>(v0Value20 + 0x28b0);
+        vehicle5 = element<&TheGame::playerVehicles>(v0Value20 + 0x28b0);
         // type: vehicle5 Vehicle
         const uint32_t a0Value17 = vehicle5 + 0xd0;
         call.leave(v0, vehicle5);
         call.leave(v1, v1Value8);
         call.leave(a0, a0Value17);
     }
-    if (call.reg64(v0) == 0)
+    if (wide(vehicle5) == 0)
         goto afterMathfCopyMatrixNotAligned5;
     f[0] = call.read<uint32_t>(call.reg(s1) + 0x10);
     call.move(a1, s2);
@@ -1338,14 +1361,14 @@ afterMathfCopyMatrixNotAligned5:
     {
         const uint32_t s3Value5 = call.reg(s3) + 1;
         const uint32_t s2Value10 = call.reg(s2) + 0x40;
-        const uint32_t v0Value21 = static_cast<int64_t>(wide(s3Value5)) < 2;
+        v0Value21 = static_cast<int64_t>(wide(s3Value5)) < 2;
         const uint32_t s1Value5 = call.reg(s1) + 0x10;
         call.leave(v0, v0Value21);
         call.leave(s1, s1Value5);
         call.leave(s2, s2Value10);
         call.leave(s3, s3Value5);
     }
-    if (call.reg64(v0) != 0)
+    if (wide(v0Value21) != 0)
     {
         if (call.checkpoint(32, kV14Player)) return;
         goto v14Player;
@@ -1426,8 +1449,8 @@ v14Hoser:
         call.write<uint64_t>(call.reg(v0) + 8, a0Value18); // block copy
         call.write<uint64_t>(call.reg(v0) + 0x10, a1Value10); // block copy
         call.write<uint64_t>(call.reg(v0) + 0x18, a2Value5); // block copy
-        const uint32_t hoserEndV14 = as<ResetOldStyleReadFrame>(call.sp())->hoserEndV14;
-        const uint32_t v1Value9 = call.reg(v1) + 0x20;
+        hoserEndV14 = as<ResetOldStyleReadFrame>(call.sp())->hoserEndV14;
+        v1Value9 = call.reg(v1) + 0x20;
         const uint32_t v0Value22 = call.reg(v0) + 0x20;
         call.leave(v0, v0Value22);
         call.leave(v1, v1Value9);
@@ -1436,7 +1459,7 @@ v14Hoser:
         call.leave64(a2, a2Value5);
         call.leave(a3, hoserEndV14);
     }
-    if (call.reg64(v1) != call.reg64(a3))
+    if (wide(v1Value9) != wide(hoserEndV14))
     {
         if (call.checkpoint(32, kV14Hoser)) return;
         goto v14Hoser;
@@ -1470,6 +1493,7 @@ TMB_WAITS(0x15c108);
 // "5reset", &__ti8resetcom); returns &__ti5reset.
 TMB_ROUTINE(0x15ca20, "__tf5reset", calls, none)
 {
+    uint32_t ti5reset;
     enum
     {
         v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, s0 = 16, sp = 29, ra = 31
@@ -1492,13 +1516,13 @@ TMB_ROUTINE(0x15ca20, "__tf5reset", calls, none)
     }
     call.open64(0x20, {{s0, 0}});
     {
-        const uint32_t ti5reset = element<&GameBss::ti5reset>(0x750000u + 0x1a30); // o__ti5reset
+        ti5reset = element<&GameBss::ti5reset>(0x750000u + 0x1a30); // o__ti5reset
         as<Ctor3Frame>(call.sp())->savedRa = call.reg64(ra);
         call.leave(v0, ti5reset);
         call.leave(v1, 0x750000);
         call.leave(s0, sym::o__ti5reset.address);
     }
-    if (call.reg64(v0) != 0)
+    if (wide(ti5reset) != 0)
         goto afterRttisi;
      if (call.callGuest(8, kTf8resetcom, kAfterTf8resetcom)) return;
 afterTf8resetcom:

@@ -439,6 +439,7 @@ TMB_RESUMES(0x1f08f0, 0x1f08fcu, 0x1f0a24u);
 // terrain. The result's kind (2 a hit, 1 the grid) is kept at sp + 0x82, the height at sp + 0x74. s0 p.
 TMB_ROUTINE(0x1f02b8, "terrainGetQuickHAT__FP8_fvector", calls, f0)
 {
+    uint32_t noTerrain;
     enum
     {
         v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8, s0 = 16, ra = 31
@@ -462,7 +463,7 @@ TMB_ROUTINE(0x1f02b8, "terrainGetQuickHAT__FP8_fvector", calls, f0)
     {
         call.open64(kFrame, {{s0, 0x90}, {ra, 0xa0}});
         {
-            const uint32_t noTerrain = sdata->noTerrain;
+            noTerrain = sdata->noTerrain;
             const uint64_t a0Value = call.reg64(a0);
             fvector = static_cast<uint32_t>(a0Value);
             call.leave(v0, noTerrain);
@@ -470,7 +471,7 @@ TMB_ROUTINE(0x1f02b8, "terrainGetQuickHAT__FP8_fvector", calls, f0)
         }
         const uint32_t sp = call.sp();
         call.write<uint32_t>(sp + kF20, f[20]);
-        if (call.reg64(v0) != 0)
+        if (wide(noTerrain) != 0)
         {
             f[0] = 0;
             return leaveFrame();
@@ -799,6 +800,7 @@ TMB_RESUMES(0x1f0b50, 0x1f0b5cu);
 // w 1 in terrainLinePtBuf.91, the colour twice in terrainLineColorBuf.92, then drawLines(2, tag, points, colours).
 TMB_ROUTINE(0x1f4d60, "terrainDrawLine__FP8_fvectorT0T0", calls, none)
 {
+    uint64_t a2Value;
     enum
     {
         at = 1, v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8, t1 = 9, t2 = 10, t3 = 11, t4 = 12, sp = 29,
@@ -825,7 +827,7 @@ TMB_ROUTINE(0x1f4d60, "terrainDrawLine__FP8_fvectorT0T0", calls, none)
             f[0] = std::bit_cast<uint32_t>(as<FVector>(from)->x);
             const uint64_t a1Value = call.reg64(a1);
             as<TerrainDrawLineFrame>(call.sp())->gifTag = kTag;
-            const uint64_t a2Value = call.reg64(a2);
+            a2Value = call.reg64(a2);
             call.write<uint32_t>(points, f[0]);
             const uint32_t v1Value = colours;
             const uint32_t a2Value2 = points;
@@ -858,7 +860,7 @@ TMB_ROUTINE(0x1f4d60, "terrainDrawLine__FP8_fvectorT0T0", calls, none)
             call.leave(t3, 0x750000);
             call.leave(t4, 0x41);
         }
-        const uint32_t colour = call.reg(t0);
+        const uint32_t colour = static_cast<uint32_t>(a2Value);
         for (uint32_t end = 0; end < 2; ++end)
             for (uint32_t i = 0; i < 4; ++i)
             {
@@ -1045,6 +1047,11 @@ TMB_WAITS(0x1f55a0);
 // 0x800 is (inputGetInput(button, 1)). s0 the cell.
 TMB_ROUTINE(0x1f5678, "terrainModify__FP8_fvector", calls, none)
 {
+    uint32_t a0Value3;
+    uint32_t cells;
+    uint32_t rowStride;
+    uint32_t v0Value;
+    uint32_t v1Value2;
     enum
     {
         v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, s0 = 16, sp = 29, ra = 31
@@ -1103,18 +1110,18 @@ TMB_ROUTINE(0x1f5678, "terrainModify__FP8_fvector", calls, none)
             const uint32_t context = collisionContext;
             f[1] = as<TerrainModifyFrame>(sp0)->gridX;
             f[0] = std::bit_cast<uint32_t>(as<terraincontext>(context)->invTransX);
-            const uint32_t rowStride = as<terraincontext>(context)->rowStride;
+            rowStride = as<terraincontext>(context)->rowStride;
             f[1] = bozo::fadd(ctx, f[1], f[0]);
-            const uint32_t cells = as<terraincontext>(context)->cells;
+            cells = as<terraincontext>(context)->cells;
             f[2] = as<TerrainModifyFrame>(sp0)->gridY;
             f[3] = as<TerrainModifyFrame>(sp0)->gridZ;
             as<TerrainModifyFrame>(sp0)->gridX = f[1];
             f[0] = bozo::ps2f::toInt(f[1]);
-            const uint32_t a0Value3 = f[0]; // x
+            a0Value3 = f[0]; // x
             f[0] = std::bit_cast<uint32_t>(as<terraincontext>(context)->invTransY);
             f[2] = bozo::fadd(ctx, f[2], f[0]);
             f[0] = bozo::ps2f::toInt(f[2]);
-            const uint32_t v1Value2 = f[0]; // y
+            v1Value2 = f[0]; // y
             as<TerrainModifyFrame>(sp0)->gridY = f[2];
             f[0] = std::bit_cast<uint32_t>(as<terraincontext>(context)->invTransZ);
             call.leave(v0, collisionContext);
@@ -1123,21 +1130,21 @@ TMB_ROUTINE(0x1f5678, "terrainModify__FP8_fvector", calls, none)
             call.leave(a1, rowStride);
             call.leave(a2, cells);
         }
-        call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(v1), call.reg(a1)));
+        call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, v1Value2, rowStride));
         {
             f[3] = bozo::fadd(ctx, f[3], f[0]);
-            const uint32_t v1Value3 = call.reg(v1) + call.reg(a0);
+            const uint32_t v1Value3 = call.reg(v1) + a0Value3;
             as<TerrainModifyFrame>(sp0)->gridZ = f[3];
             const uint32_t v1Value4 = v1Value3 << 3;
-            const uint32_t terrainCell = call.reg(a2) + v1Value4;
+            const uint32_t terrainCell = cells + v1Value4;
             // type: terrainCell TerrainCell
-            const uint32_t v0Value = call.read<uint16_t>(terrainCell + 6) & kFixed;
+            v0Value = call.read<uint16_t>(terrainCell + 6) & kFixed;
             call.leave(v0, v0Value);
             call.leave(v1, v1Value4);
             call.leave(s0, terrainCell);
             terrainCellSaved = call.reg(s0);
         }
-        if (call.reg64(v0) != 0)
+        if (wide(v0Value) != 0)
             return finish();
         call.leave(a0, kLower);
         call.leave(a1, 1);
@@ -1352,6 +1359,8 @@ TMB_WAITS(0x1f54b8);
 // saved at +0x64 + i * 0x28 + j * 2. t1 the row, a3 the column, t0 the wave, t4 its offset in twave, t6 twave + 0x64.
 TMB_ROUTINE(0x1f5798, "terrainRestoreGrid__Fi", calls, none)
 {
+    uint32_t rowStride;
+    uint32_t v0Value;
     enum
     {
         v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8, t1 = 9, t2 = 10, t3 = 11, t4 = 12, t5 = 13, t6 = 14
@@ -1419,14 +1428,14 @@ cell:
         {
             // type: wave TerrainWave
             // type: grid terraincontext
-            const uint32_t rowStride = as<terraincontext>(grid)->rowStride;
+            rowStride = as<terraincontext>(grid)->rowStride;
             const uint32_t a1Value = std::bit_cast<uint32_t>(as<TerrainWave>(wave)->firstColumn) + column;
             f[0] = as<TerrainWave>(wave)->radius;
             const uint32_t a0Value = call.reg(v0) + call.reg(t3) + call.reg(t4) + call.reg(t6);
             const uint32_t a3Value = column + 1;
             f[0] = bozo::fadd(ctx, f[0], f[0]);
             f[1] = bozo::ps2f::fromInt(a3Value);
-            const uint32_t v0Value = std::bit_cast<uint32_t>(as<TerrainWave>(wave)->firstRow) + row;
+            v0Value = std::bit_cast<uint32_t>(as<TerrainWave>(wave)->firstRow) + row;
             call.leave(v0, v0Value);
             call.leave(v1, rowStride);
             call.leave(a0, a0Value);
@@ -1434,7 +1443,7 @@ cell:
             call.leave(a2, grid);
             call.leave(a3, a3Value);
         }
-        call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(v0), call.reg(v1)));
+        call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, v0Value, rowStride));
         call.leave(v1, as<terraincontext>(grid)->cells);
         const bool more = less(f[1], f[0]);
         {
@@ -2512,6 +2521,7 @@ done:
 // s1 the cell.
 TMB_ROUTINE(0x1f5ea0, "terrainUpdateLinearWave__Fi", calls, none)
 {
+    uint32_t active;
     enum
     {
         v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, s0 = 16, s1 = 17, s2 = 18, s3 = 19, s4 = 20, s5 = 21, s6 = 22, s7 = 23,
@@ -2559,12 +2569,12 @@ TMB_ROUTINE(0x1f5ea0, "terrainUpdateLinearWave__Fi", calls, none)
         const uint32_t s3Value = sym::twave;
         const uint32_t terrainWave = call.reg(s1) + sym::twave;
         // type: terrainWave TerrainWave
-        const uint32_t active = as<TerrainWave>(terrainWave)->active;
+        active = as<TerrainWave>(terrainWave)->active;
         call.leave(v0, active);
         call.leave(s0, terrainWave);
         call.leave(s3, s3Value);
     }
-    if (call.reg64(v0) == 0)
+    if (wide(active) == 0)
         return finish();
     if (call.callGuest(8, kCurTics, kTimed))
         return;
@@ -2694,6 +2704,10 @@ TMB_RESUMES(0x1f5ea0, 0x1f5f00u, 0x1f5f60u, 0x1f5f80u, 0x1f5fd4u);
 // the slot, t1/t2 the column and row ends, t6 the first column, t5 TerrainMap, s0 limits.
 TMB_ROUTINE(0x1ef848, "terrainInitialize__Fv", calls, none)
 {
+    uint32_t t1Value;
+    uint32_t v0Value;
+    uint32_t v1Value;
+    uint32_t v1Value2;
     enum
     {
         at = 1, v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8, t1 = 9, t2 = 10, t3 = 11, t4 = 12, t5 = 13,
@@ -2792,19 +2806,19 @@ node:
             f[9] = bozo::ps2f::toInt(f[0]);
             const uint32_t t2Value = f[9];
             f[0] = bozo::ps2f::toInt(f[1]);
-            const uint32_t t1Value = f[0];
+            t1Value = f[0];
             f[0] = bozo::ps2f::toInt(f[2]);
             const uint32_t a0Value = f[0];
             f[3] = bozo::fmul(ctx, f[3], f[5]);
-            const uint32_t v0Value = static_cast<int64_t>(wide(t2Value)) < 17;
+            v0Value = static_cast<int64_t>(wide(t2Value)) < 17;
             call.leave(v0, v0Value);
             call.leave(a0, a0Value);
             call.leave(t1, t1Value);
             call.leave(t2, t2Value);
         }
-        if (call.reg64(v0) == 0)
+        if (wide(v0Value) == 0)
             call.move(t2, t7);
-        call.leave(v1, static_cast<int64_t>(call.reg64(t1)) < 17);
+        call.leave(v1, static_cast<int64_t>(wide(t1Value)) < 17);
         f[0] = bozo::ps2f::toInt(f[3]);
         call.leave(t6, f[0]);
         call.leave(v0, less(a0, t2));
@@ -2829,7 +2843,7 @@ column:
     {
         const uint32_t a0Value2 = call.reg(a1) << 2;
         const uint32_t v0Value2 = call.reg(a3) + a0Value2 + call.reg(t5);
-        const uint32_t v1Value = call.read<uint8_t>(v0Value2);
+        v1Value = call.read<uint8_t>(v0Value2);
         const uint32_t a1Value = call.reg(a1) + 1;
         call.leave(v0, v0Value2);
         call.leave(v1, v1Value);
@@ -2837,7 +2851,7 @@ column:
         call.leave(a1, a1Value);
         call.leave(a2, 0);
     }
-    if (call.reg64(v1) != 0)
+    if (wide(v1Value) != 0)
     {
         call.leave(a2, 1);
     slot:
@@ -2848,11 +2862,11 @@ column:
         {
             {
                 const uint32_t v0Value3 = call.reg(v0) + call.reg(a2) + call.reg(t5);
-                const uint32_t v1Value2 = call.read<uint8_t>(v0Value3);
+                v1Value2 = call.read<uint8_t>(v0Value3);
                 call.leave(v0, v0Value3);
                 call.leave(v1, v1Value2);
             }
-            if (call.reg64(v1) != 0)
+            if (wide(v1Value2) != 0)
             {
                 call.leave(a2, call.reg(a2) + 1);
                 if (call.checkpoint(32, kSlot))
@@ -2904,6 +2918,7 @@ TMB_RESUMES(0x1ef848, 0x1ef878u, 0x1ef8f0u, 0x1ef970u, 0x1ef980u, 0x1ef9a0u);
 // s6 x + 1, s7 the wave's offset in twave, fp twave, s0 the height, s1 the cell.
 TMB_ROUTINE(0x1f5c98, "terrainUpdateSimpleSine__Fi", calls, none)
 {
+    uint32_t active;
     enum
     {
         v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, s0 = 16, s1 = 17, s2 = 18, s3 = 19, s4 = 20, s5 = 21, s6 = 22, s7 = 23,
@@ -2961,12 +2976,12 @@ TMB_ROUTINE(0x1f5c98, "terrainUpdateSimpleSine__Fi", calls, none)
         const uint32_t s2Value = sym::twave;
         const uint32_t terrainWave = terrainCell + sym::twave;
         // type: terrainWave TerrainWave
-        const uint32_t active = as<TerrainWave>(terrainWave)->active;
+        active = as<TerrainWave>(terrainWave)->active;
         call.leave(v0, active);
         call.leave(s0, terrainWave);
         call.leave(s2, s2Value);
     }
-    if (call.reg64(v0) == 0)
+    if (wide(active) == 0)
         return finish();
     if (call.callGuest(8, kCurTics, kTimed))
         return;
@@ -3120,6 +3135,9 @@ TMB_RESUMES(0x1f5c98, 0x1f5d00u, 0x1f5d60u, 0x1f5d80u, 0x1f5ddcu);
 // its height, f20 the first sine.
 TMB_ROUTINE(0x1f6060, "terrainUpdateLinearAdaptiveWave__Fi", calls, none)
 {
+    uint32_t active;
+    uint32_t startTics;
+    uint64_t v0Value;
     enum
     {
         v0 = 2, v1 = 3, a0 = 4, s0 = 16, s1 = 17, s2 = 18, s3 = 19, s4 = 20, s5 = 21, s6 = 22, s7 = 23, ra = 31
@@ -3170,13 +3188,13 @@ TMB_ROUTINE(0x1f6060, "terrainUpdateLinearAdaptiveWave__Fi", calls, none)
         const uint32_t v1Value = sym::twave;
         const uint32_t terrainWave = call.reg(v0) + sym::twave;
         // type: terrainWave TerrainWave
-        const uint32_t active = as<TerrainWave>(terrainWave)->active;
+        active = as<TerrainWave>(terrainWave)->active;
         call.leave(v1, v1Value);
         call.leave(a0, active);
         call.leave(s0, terrainWave);
         call.leave(s7, 0x4d0000);
     }
-    if (call.reg64(a0) == 0)
+    if (wide(active) == 0)
         return finish();
     if (call.callGuest(8, kCurTics, kTimed))
         return;
@@ -3184,18 +3202,18 @@ timed:
     {
         const uint32_t wave = call.reg(s0);
         {
-            const uint64_t v0Value = call.reg64(v0);
+            v0Value = call.reg64(v0);
             f[3] = as<TerrainWave>(wave)->period;
-            const uint32_t startTics = static_cast<uint32_t>(v0Value) - as<TerrainWave>(wave)->startTics;
+            startTics = static_cast<uint32_t>(v0Value) - as<TerrainWave>(wave)->startTics;
             f[0] = bozo::ps2f::fromInt(startTics);
             call.leave(v0, startTics);
             call.leave64(v1, v0Value);
         }
         bozo::fcompare(ctx, bozo::ps2f::lt(f[3], f[0]));
-        as<TerrainWave>(wave)->elapsedTics = call.reg(v0);
+        as<TerrainWave>(wave)->elapsedTics = startTics;
         if (bozo::fcond(ctx)) // past the period: start over
         {
-            as<TerrainWave>(wave)->startTics = call.reg(v1);
+            as<TerrainWave>(wave)->startTics = static_cast<uint32_t>(v0Value);
             as<TerrainWave>(wave)->elapsedTics = 0;
         }
         {
@@ -3330,6 +3348,8 @@ TMB_RESUMES(0x1f6060, 0x1f60c4u, 0x1f6138u, 0x1f6158u, 0x1f6188u, 0x1f6198u);
 // 4 terrainUpdateEarthQuake, 5 terrainUpdateDeform; past 5 the linear wave. s1 the wave, s0 its record.
 TMB_ROUTINE(0x1f6540, "terrainUpdate__Fv", calls, none)
 {
+    uint32_t active;
+    uint32_t v0Value2;
     enum
     {
         v0 = 2, v1 = 3, a0 = 4, a1 = 5, s0 = 16, s1 = 17, s2 = 18, s3 = 19, ra = 31
@@ -3379,13 +3399,13 @@ TMB_ROUTINE(0x1f6540, "terrainUpdate__Fv", calls, none)
                 {
                     const uint32_t terrainWave = call.reg(v0) + sym::twave;
                     // type: terrainWave TerrainWave
-                    const uint32_t active = as<TerrainWave>(terrainWave)->active;
+                    active = as<TerrainWave>(terrainWave)->active;
                     terrainWaveSaved = terrainWave;
                     call.leave(v1, active);
                     call.leave(s0, terrainWave);
                 }
             }
-            if (call.reg64(v1) == 0)
+            if (wide(active) == 0)
                 next = true;
             else
             {
@@ -3463,11 +3483,11 @@ TMB_ROUTINE(0x1f6540, "terrainUpdate__Fv", calls, none)
             return;
         {
             const uint32_t s1Value = call.reg(s1) + 1;
-            const uint32_t v0Value2 = static_cast<int64_t>(wide(s1Value)) < 10;
+            v0Value2 = static_cast<int64_t>(wide(s1Value)) < 10;
             call.leave(v0, v0Value2);
             call.leave(s1, s1Value);
         }
-        if (call.reg64(v0) == 0)
+        if (wide(v0Value2) == 0)
             break;
         call.leave(v0, 0x3b0);
         if (call.checkpoint(32, kLoop))
@@ -3908,6 +3928,8 @@ TMB_RESUMES(0x1f0e60, 0x1f0ec8u, 0x1f10b0u);
 // result (64 bytes). Returns 1 if a node was hit, else 0.
 TMB_ROUTINE(0x1f2140, "terrainCollision__FP8_fvectorT0P9_hdResult", calls, v0)
 {
+    uint32_t v0Value;
+    uint32_t v0Value2;
     enum
     {
         v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, s0 = 16, s1 = 17, s2 = 18, s3 = 19, s4 = 20, s5 = 21, s6 = 22,
@@ -4078,12 +4100,12 @@ TMB_ROUTINE(0x1f2140, "terrainCollision__FP8_fvectorT0P9_hdResult", calls, v0)
         {
             const uint32_t numParsedNodes = sdata->numParsedNodes;
             const uint32_t s5Value = call.reg(s5) + 1;
-            const uint32_t v0Value = static_cast<int64_t>(wide(numParsedNodes)) < static_cast<int64_t>(wide(s5Value));
+            v0Value = static_cast<int64_t>(wide(numParsedNodes)) < static_cast<int64_t>(wide(s5Value));
             call.leave(v0, v0Value);
             call.leave(v1, numParsedNodes);
             call.leave(s5, s5Value);
         }
-        if (call.reg64(v0) != 0)
+        if (wide(v0Value) != 0)
         {
             from = kHitLoop - 1;
             break;
@@ -4139,12 +4161,12 @@ TMB_ROUTINE(0x1f2140, "terrainCollision__FP8_fvectorT0P9_hdResult", calls, v0)
         }
         {
             const uint32_t s5Value2 = call.reg(s5) + 1;
-            const uint32_t v0Value2 = static_cast<int64_t>(call.reg64(v1)) < static_cast<int64_t>(wide(s5Value2));
+            v0Value2 = static_cast<int64_t>(call.reg64(v1)) < static_cast<int64_t>(wide(s5Value2));
             call.leave(v0, v0Value2);
             call.leave(a1, 0x4d0000);
             call.leave(s5, s5Value2);
         }
-        if (call.reg64(v0) != 0)
+        if (wide(v0Value2) != 0)
             break;
         if (call.checkpoint(32, kHitLoop))
             return;
@@ -4165,6 +4187,7 @@ TMB_WAITS(0x1f2140);
 // segment (terrainDrawLine) red on a hit, green otherwise, each when its terrainDraw* flag is set.
 TMB_ROUTINE(0x1efb98, "terrainGetHAT2__FP8_fvectorfP9_hdResultP14ColorUnionType", calls, v0)
 {
+    uint32_t v0Value;
     enum
     {
         at = 1, v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8, t1 = 9, s0 = 16, s1 = 17, s2 = 18, s3 = 19,
@@ -4334,11 +4357,11 @@ TMB_ROUTINE(0x1efb98, "terrainGetHAT2__FP8_fvectorfP9_hdResultP14ColorUnionType"
             as<HdResult>(result)->hit = bozo::fcond(ctx) ? 1 : 0;
             const uint32_t numParsedNodes = sdata->numParsedNodes;
             const uint32_t s1Value = call.reg(s1) + 1;
-            const uint32_t v0Value = static_cast<int64_t>(wide(numParsedNodes)) < static_cast<int64_t>(wide(s1Value));
+            v0Value = static_cast<int64_t>(wide(numParsedNodes)) < static_cast<int64_t>(wide(s1Value));
             call.leave(v0, v0Value);
             call.leave(s1, s1Value);
         }
-        if (call.reg64(v0) != 0)
+        if (wide(v0Value) != 0)
         {
             from = kNodeLoop - 1;
             break;
@@ -4435,6 +4458,18 @@ TMB_WAITS(0x1efb98);
 // radius, else 0; and its colour byte (+5) = colorVal. Past the duration (int at +0x5c) the wave goes inactive.
 TMB_ROUTINE(0x1f6248, "terrainUpdateShockWave__Fi", calls, none)
 {
+    uint32_t active;
+    uint32_t cells;
+    uint32_t firstRow2;
+    uint32_t rowStride;
+    uint32_t s0Value2;
+    uint32_t s1Value2;
+    uint32_t v0Value14;
+    uint32_t v0Value3;
+    uint32_t v0Value6;
+    uint32_t v1Value2;
+    uint32_t v1Value3;
+    uint32_t v1Value5;
     enum
     {
         at = 1, v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, s0 = 16, s1 = 17, s2 = 18, s3 = 19, s4 = 20, s5 = 21,
@@ -4480,14 +4515,14 @@ TMB_ROUTINE(0x1f6248, "terrainUpdateShockWave__Fi", calls, none)
             const uint32_t s3Value = sym::twave;
             const uint32_t terrainWave = call.reg(s1) + sym::twave;
             // type: terrainWave TerrainWave
-            const uint32_t active = as<TerrainWave>(terrainWave)->active;
+            active = as<TerrainWave>(terrainWave)->active;
             call.leave(v0, active);
             call.leave(s0, terrainWave);
             call.leave(s3, s3Value);
             terrainCell = call.reg(s3);
             call.leave(s8, 0x4d0000);
         }
-        if (call.reg64(v0) == 0)
+        if (wide(active) == 0)
             return finish();
         if (call.callGuest(8, kTics, kStarted))
             return;
@@ -4511,7 +4546,7 @@ TMB_ROUTINE(0x1f6248, "terrainUpdateShockWave__Fi", calls, none)
             const uint32_t v1Value = firstColumn + columns;
             as<TerrainWave>(wave)->elapsedTics = v0Value;
             f[21] = bozo::fdiv(ctx, f[4], f[2]);
-            const uint32_t v1Value2 = static_cast<int32_t>(firstColumn) < static_cast<int32_t>(v1Value);
+            v1Value2 = static_cast<int32_t>(firstColumn) < static_cast<int32_t>(v1Value);
             f[1] = bozo::fmul(ctx, f[1], f[3]);
             f[0] = bozo::fadd(ctx, f[0], f[1]);
             as<TerrainWave>(wave)->phase = f[0];
@@ -4520,7 +4555,7 @@ TMB_ROUTINE(0x1f6248, "terrainUpdateShockWave__Fi", calls, none)
             call.leave(v1, v1Value2);
             call.leave(s2, firstColumn);
         }
-        if (call.reg64(v1) == 0)
+        if (wide(v1Value2) == 0)
         {
             label = kDone;
         }
@@ -4548,12 +4583,12 @@ TMB_ROUTINE(0x1f6248, "terrainUpdateShockWave__Fi", calls, none)
             {
                 const uint32_t rows = std::bit_cast<uint32_t>(as<TerrainWave>(waves)->rows);
                 const uint32_t v0Value2 = call.reg(s1) + rows;
-                const uint32_t v0Value3 = static_cast<int32_t>(call.reg(s1)) < static_cast<int32_t>(v0Value2);
+                v0Value3 = static_cast<int32_t>(call.reg(s1)) < static_cast<int32_t>(v0Value2);
                 const uint32_t s5Value = call.reg(s2) + 1;
                 call.leave(v0, v0Value3);
                 call.leave(s5, s5Value);
             }
-            if (call.reg64(v0) == 0)
+            if (wide(v0Value3) == 0)
             {
                 call.leave(v1, std::bit_cast<uint32_t>(as<TerrainWave>(waves)->firstColumn));
                 label = kNextRow;
@@ -4570,10 +4605,10 @@ TMB_ROUTINE(0x1f6248, "terrainUpdateShockWave__Fi", calls, none)
             {
                 f[2] = bozo::ps2f::fromInt(call.reg(s1));
                 const uint32_t v0Value4 = call.reg(v0) - 0x1770;
-                const uint32_t s0Value2 = call.reg(s7) + v0Value4;
+                s0Value2 = call.reg(s7) + v0Value4;
                 call.leave(s0, s0Value2);
             }
-            const uint32_t wave = call.reg(s0);
+            const uint32_t wave = s0Value2;
             {
                 // type: wave TerrainWave
                 f[0] = as<TerrainWave>(wave)->centerX;
@@ -4582,26 +4617,26 @@ TMB_ROUTINE(0x1f6248, "terrainUpdateShockWave__Fi", calls, none)
                 const uint32_t terraincontext2 = as<TerrainWave>(wave)->map;
                 f[1] = bozo::fsub(ctx, f[1], f[2]);
                 // type: terraincontext2 terraincontext
-                const uint32_t rowStride = as<terraincontext>(terraincontext2)->rowStride;
+                rowStride = as<terraincontext>(terraincontext2)->rowStride;
                 f[3] = bozo::fmul(ctx, f[0], f[0]);
-                const uint32_t cells = as<terraincontext>(terraincontext2)->cells;
+                cells = as<terraincontext>(terraincontext2)->cells;
                 f[2] = bozo::fmul(ctx, f[1], f[1]);
                 call.leave(v0, rowStride);
                 call.leave(v1, terraincontext2);
                 call.leave(a0, cells);
             }
-            call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(s1), call.reg(v0)));
+            call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(s1), rowStride));
             {
                 as<TerrainUpdateShockWaveFrame>(call.sp())->deltaX = f[0];
                 as<TerrainUpdateShockWaveFrame>(call.sp())->deltaY = f[1];
                 f[12] = bozo::fadd(ctx, f[3], f[2]);
                 const uint32_t v0Value5 = call.reg(v1) + call.reg(s2);
-                const uint32_t v0Value6 = v0Value5 << 3;
+                v0Value6 = v0Value5 << 3;
                 f[4] = bozo::fsqrt(ctx, f[12]);
                 call.leave(v0, v0Value6);
             }
             bozo::fcompare(ctx, bozo::ps2f::eq(f[4], f[4]));
-            call.leave(s3, call.reg(a0) + call.reg(v0));
+            call.leave(s3, cells + v0Value6);
             terrainCell = call.reg(s3);
             if (!bozo::fcond(ctx))
             {
@@ -4665,15 +4700,15 @@ TMB_ROUTINE(0x1f6248, "terrainUpdateShockWave__Fi", calls, none)
                     {
                         f[1] = bozo::fdiv(ctx, f[2], f[0]);
                         const uint32_t firstColumn2 = std::bit_cast<uint32_t>(as<TerrainWave>(wave)->firstColumn);
-                        const uint32_t firstRow2 = std::bit_cast<uint32_t>(as<TerrainWave>(wave)->firstRow);
-                        const uint32_t v1Value3 = call.reg(s2) - firstColumn2;
+                        firstRow2 = std::bit_cast<uint32_t>(as<TerrainWave>(wave)->firstRow);
+                        v1Value3 = call.reg(s2) - firstColumn2;
                         f[12] = as<TerrainWave>(wave)->phaseRate;
                         call.leave(v0, firstRow2);
                         call.leave(v1, v1Value3);
                     }
-                    call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(v1), 0x28));
+                    call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, v1Value3, 0x28));
                     {
-                        const uint32_t v0Value7 = call.reg(s1) - call.reg(v0);
+                        const uint32_t v0Value7 = call.reg(s1) - firstRow2;
                         const uint32_t v0Value8 = v0Value7 << 1;
                         f[0] = as<TerrainWave>(wave)->phaseStart;
                         f[12] = bozo::fmul(ctx, f[12], f[1]);
@@ -4716,14 +4751,14 @@ TMB_ROUTINE(0x1f6248, "terrainUpdateShockWave__Fi", calls, none)
         if (label == kNextCell)
         {
             {
-                const uint32_t s1Value2 = call.reg(s1) + 1;
+                s1Value2 = call.reg(s1) + 1;
                 const uint32_t rows2 = std::bit_cast<uint32_t>(as<TerrainWave>(waves)->rows);
-                const uint32_t v0Value14 = call.reg(v0) + rows2;
+                v0Value14 = call.reg(v0) + rows2;
                 call.leave(v0, v0Value14);
                 call.leave(v1, rows2);
                 call.leave(s1, s1Value2);
             }
-            const bool more = static_cast<int32_t>(call.reg(s1)) < static_cast<int32_t>(call.reg(v0));
+            const bool more = static_cast<int32_t>(s1Value2) < static_cast<int32_t>(v0Value14);
             call.leave(v0, 0x4d0000);
             if (more)
             {
@@ -4741,12 +4776,12 @@ TMB_ROUTINE(0x1f6248, "terrainUpdateShockWave__Fi", calls, none)
                 const uint64_t s5Value2 = call.reg64(s5);
                 const uint32_t columns2 = std::bit_cast<uint32_t>(as<TerrainWave>(waves)->columns);
                 const uint32_t v1Value4 = call.reg(v1) + columns2;
-                const uint32_t v1Value5 = static_cast<int32_t>(static_cast<uint32_t>(s5Value2)) < static_cast<int32_t>(v1Value4);
+                v1Value5 = static_cast<int32_t>(static_cast<uint32_t>(s5Value2)) < static_cast<int32_t>(v1Value4);
                 call.leave(v0, columns2);
                 call.leave(v1, v1Value5);
                 call.leave64(s2, s5Value2);
             }
-            if (call.reg64(v1) != 0)
+            if (wide(v1Value5) != 0)
             {
                 call.leave(s1, std::bit_cast<uint32_t>(as<TerrainWave>(waves)->firstRow));
                 if (call.checkpoint(32, kRow))
@@ -5048,6 +5083,17 @@ TMB_WAITS(0x1f46e8);
 // + 0x64, t6 0x28.
 TMB_ROUTINE(0x1f5898, "terrainCreateWave__FP8_fvectoriffi", calls, none)
 {
+    uint32_t a0Value5;
+    uint32_t cells;
+    uint32_t rowStride;
+    uint32_t terrainCreateWaveJumps;
+    uint32_t v0Value;
+    uint32_t v0Value2;
+    uint32_t v0Value4;
+    uint32_t v0Value5;
+    uint32_t v1Value2;
+    uint32_t v1Value5;
+    uint32_t v1Value6;
     enum
     {
         v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8, t1 = 9, t2 = 10, t3 = 11, t4 = 12, t5 = 13, t6 = 14, t7 = 15, s0 = 16, s1 = 17, s2 = 18, s3 = 19, s4 = 20, sp = 29, ra = 31
@@ -5083,10 +5129,10 @@ TMB_ROUTINE(0x1f5898, "terrainCreateWave__FP8_fvectoriffi", calls, none)
     call.leave(v0, 0x4d0000);
     call.move(s2, a2);
     call.leave(a2, 0x3b0);
-    call.leave64(a2, bozo::mult(ctx->hi, ctx->lo, call.reg(s2), call.reg(a2)));
+    call.leave64(a2, bozo::mult(ctx->hi, ctx->lo, call.reg(s2), 0x3b0u));
     {
         // twave;
-        const uint32_t v1Value = call.read<uint32_t>(call.reg(v0) - 0x1cf8);
+        const uint32_t v1Value = call.read<uint32_t>(0x4d0000u - 0x1cf8);
         // limits+0x78;
         const uint64_t a1Value = call.reg64(a1);
         as<TerrainCreateWaveFrame>(call.sp())->savedF21 = f[21];
@@ -5113,7 +5159,7 @@ TMB_ROUTINE(0x1f5898, "terrainCreateWave__FP8_fvectoriffi", calls, none)
 placed:
     {
         const uint32_t map = as<TerrainWave>(call.reg(s0))->map;
-        const uint32_t v1Value2 = call.reg64(s1) < 0x6ull;
+        v1Value2 = call.reg64(s1) < 0x6ull;
         f[1] = as<TerrainWave>(call.reg(s0))->centerX;
         // type: map terraincontext
         f[0] = std::bit_cast<uint32_t>(as<terraincontext>(map)->invTransX);
@@ -5130,18 +5176,18 @@ placed:
         call.leave(v0, map);
         call.leave(v1, v1Value2);
     }
-    if (call.reg64(v1) == 0)
+    if (wide(v1Value2) == 0)
         goto shocked;
     {
         const uint32_t v1Value3 = call.reg(s1) << 2;
         const uint32_t v1Value4 = v1Value3 + 0x4f34d0u;
-        const uint32_t terrainCreateWaveJumps = element<&GameConst::terrainCreateWaveJumps>(v1Value4);
+        terrainCreateWaveJumps = element<&GameConst::terrainCreateWaveJumps>(v1Value4);
         call.leave(v0, 0x4f34d0u);
         call.leave(v1, v1Value4);
         call.leave(a0, terrainCreateWaveJumps);
     }
     {
-        const uint32_t target = call.reg(a0);
+        const uint32_t target = terrainCreateWaveJumps;
         switch (target) { case kShocked: goto shocked; case 0x1f595c: goto undulate; case 0x1f5974: goto shockWave; /* the table at 0x4f34d0 */ default: break; }
         call.jumpGuest(target);
         return;
@@ -5175,7 +5221,7 @@ gridBounds:
         f[0] = as<TerrainWave>(terrainWave)->centerX;
         f[0] = bozo::fsub(ctx, f[0], f[20]);
         f[1] = bozo::ps2f::toInt(f[0]);
-        const uint32_t v0Value = f[1];
+        v0Value = f[1];
         f[1] = v0Value;
         f[1] = bozo::ps2f::fromInt(f[1]);
         call.leave(v0, v0Value);
@@ -5184,7 +5230,7 @@ gridBounds:
     bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
     if (bozo::fcond(ctx))
     {
-        call.leave(v0, call.reg(v0) + 1);
+        call.leave(v0, v0Value + 1);
         goto storeLeft;
     }
 storeLeft:
@@ -5192,7 +5238,7 @@ storeLeft:
     as<TerrainWave>(call.reg(v1))->left = std::bit_cast<int32_t>(static_cast<uint32_t>(call.reg(v0)));
     call.leave(v0, 0x3b0);
     call.leave(v1, call.reg(s4) - 0x1770);
-    call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(s2), call.reg(v0)));
+    call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(s2), 0x3b0u));
     {
         const uint32_t terrainWave2 = call.reg(v0) + call.reg(v1);
         // type: terrainWave2 TerrainWave
@@ -5201,7 +5247,7 @@ storeLeft:
         f[2] = bozo::fsub(ctx, f[2], f[20]);
         f[0] = bozo::fadd(ctx, f[0], f[20]);
         f[1] = bozo::ps2f::toInt(f[2]);
-        const uint32_t v0Value2 = f[1];
+        v0Value2 = f[1];
         f[1] = bozo::ps2f::toInt(f[0]);
         as<TerrainWave>(terrainWave2)->right = std::bit_cast<int32_t>(static_cast<uint32_t>(f[1]));
         f[1] = v0Value2;
@@ -5212,7 +5258,7 @@ storeLeft:
     bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[2]));
     if (bozo::fcond(ctx))
     {
-        call.leave(v0, call.reg(v0) + 1);
+        call.leave(v0, v0Value2 + 1);
         goto storeTop;
     }
 storeTop:
@@ -5220,7 +5266,7 @@ storeTop:
     as<TerrainWave>(call.reg(v1))->top = std::bit_cast<int32_t>(static_cast<uint32_t>(call.reg(v0)));
     call.leave(v0, 0x3b0);
     f[21] = bozo::fadd(ctx, f[20], f[20]);
-    call.leave64(s1, bozo::mult(ctx->hi, ctx->lo, call.reg(s2), call.reg(v0)));
+    call.leave64(s1, bozo::mult(ctx->hi, ctx->lo, call.reg(s2), 0x3b0u));
     {
         const uint32_t s3Value = call.reg(s4) - 0x1770;
         f[0] = bozo::ps2f::toInt(f[21]);
@@ -5245,26 +5291,26 @@ timed:
         const uint32_t columns = std::bit_cast<uint32_t>(as<TerrainWave>(call.reg(s0))->columns);
         as<TerrainWave>(call.reg(s0))->startTics = call.reg(v0);
         as<TerrainWave>(call.reg(s0))->firstColumn = std::bit_cast<int32_t>(static_cast<uint32_t>(left));
-        const uint32_t v1Value5 = static_cast<int64_t>(wide(columns)) < 21;
+        v1Value5 = static_cast<int64_t>(wide(columns)) < 21;
         as<TerrainWave>(call.reg(s0))->firstRow = std::bit_cast<int32_t>(static_cast<uint32_t>(top));
         as<TerrainWave>(call.reg(s0))->elapsedTics = 0;
         call.leave(v1, v1Value5);
         call.leave(a0, left);
         call.leave(a1, top);
     }
-    if (call.reg64(v1) == 0)
+    if (wide(v1Value5) == 0)
         goto restoreRa;
     {
         const uint32_t rows = std::bit_cast<uint32_t>(as<TerrainWave>(call.reg(s0))->rows);
-        const uint32_t v0Value4 = static_cast<int64_t>(wide(rows)) < 21;
+        v0Value4 = static_cast<int64_t>(wide(rows)) < 21;
         const uint64_t savedRa = as<TerrainCreateWaveFrame>(call.sp())->savedRa;
         call.leave(v0, v0Value4);
         call.leave64(ra, savedRa);
     }
-    if (call.reg64(v0) == 0)
+    if (wide(v0Value4) == 0)
         goto restore;
     call.leave(t2, 0);
-    f[0] = call.reg(t2);
+    f[0] = 0u;
     f[0] = bozo::ps2f::fromInt(f[0]);
     bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[21]));
     call.leave(v0, 0x3b0);
@@ -5290,17 +5336,17 @@ column:
         const uint32_t terraincontext2 = as<TerrainWave>(call.reg(t1))->map;
         const uint32_t firstColumn = std::bit_cast<uint32_t>(as<TerrainWave>(call.reg(t1))->firstColumn);
         // type: terraincontext2 terraincontext
-        const uint32_t rowStride = as<terraincontext>(terraincontext2)->rowStride;
-        const uint32_t v1Value6 = firstColumn + call.reg(t0);
-        const uint32_t cells = as<terraincontext>(terraincontext2)->cells;
+        rowStride = as<terraincontext>(terraincontext2)->rowStride;
+        v1Value6 = firstColumn + call.reg(t0);
+        cells = as<terraincontext>(terraincontext2)->cells;
         const uint32_t a0Value3 = call.reg(v0) + call.reg(t4);
         const uint32_t t0Value = call.reg(t0) + 1;
         const uint32_t firstRow = std::bit_cast<uint32_t>(as<TerrainWave>(call.reg(t1))->firstRow);
         f[0] = t0Value;
         f[0] = bozo::ps2f::fromInt(f[0]);
         const uint32_t a0Value4 = a0Value3 + call.reg(t5);
-        const uint32_t v0Value5 = firstRow + call.reg(t2);
-        const uint32_t a0Value5 = a0Value4 + call.reg(t7);
+        v0Value5 = firstRow + call.reg(t2);
+        a0Value5 = a0Value4 + call.reg(t7);
         call.leave(v0, v0Value5);
         call.leave(v1, v1Value6);
         call.leave(a0, a0Value5);
@@ -5309,15 +5355,15 @@ column:
         call.leave(a3, cells);
         call.leave(t0, t0Value);
     }
-    call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(v0), call.reg(a1)));
+    call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, v0Value5, rowStride));
     bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[21]));
     {
-        const uint32_t v0Value6 = call.reg(v0) + call.reg(v1);
+        const uint32_t v0Value6 = call.reg(v0) + v1Value6;
         const uint32_t v0Value7 = v0Value6 << 3;
-        const uint32_t terrainCell = call.reg(a3) + v0Value7;
+        const uint32_t terrainCell = cells + v0Value7;
         // type: terrainCell TerrainCell
         const uint32_t height = as<TerrainCell>(terrainCell)->height;
-        element<&TerrainWave::savedHeights>(call.reg(a0)) = height;
+        element<&TerrainWave::savedHeights>(a0Value5) = height;
         call.leave(v0, height);
         call.leave(a3, terrainCell);
     }
@@ -5381,6 +5427,10 @@ TMB_RESUMES(0x1f5898, 0x1f5904u, 0x1f596cu, 0x1f5980u, 0x1f5994u, 0x1f5a64u, 0x1
 // fp - 0x5c70), s4 gridPos, s2 the context, s1 / s0 the cell column / row, f20 gridPos.x.
 TMB_ROUTINE(0x1f0550, "terrainGetMaterial__FP8_fvectorT0P10_bspresultP14ColorUnionType", calls, none)
 {
+    uint32_t terrainMap;
+    uint32_t v0Value;
+    uint64_t v0Value12;
+    uint64_t v0Value13;
     enum
     {
         at = 1, v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, s0 = 16, s1 = 17, s2 = 18, s3 = 19, s4 = 20, s5 = 21, s6 = 22, s7 = 23, sp = 29, fp = 30, ra = 31
@@ -5435,7 +5485,7 @@ TMB_ROUTINE(0x1f0550, "terrainGetMaterial__FP8_fvectorT0P10_bspresultP14ColorUni
         f[2] = bozo::ps2f::toInt(f[1]);
         const uint32_t s1Value = f[2];
         f[0] = bozo::fmul(ctx, f[0], f[3]);
-        const uint32_t v0Value = wide(s1Value) < 0x10ull;
+        v0Value = wide(s1Value) < 0x10ull;
         f[1] = bozo::ps2f::toInt(f[0]);
         const uint32_t s0Value = f[1];
         call.leave(v0, v0Value);
@@ -5444,7 +5494,7 @@ TMB_ROUTINE(0x1f0550, "terrainGetMaterial__FP8_fvectorT0P10_bspresultP14ColorUni
         call.leave(s1, s1Value);
     }
     {
-        const bool c = call.reg64(v0) == 0;
+        const bool c = wide(v0Value) == 0;
         call.leave(v0, 0);
         if (c)
             goto done;
@@ -5470,18 +5520,18 @@ map:
         const uint32_t v0Value3 = mapListOffset + call.reg(s6);
         // type: v1Value2 GameData 0x299190
         const uint32_t v0Value4 = v0Value3 + v1Value2;
-        const uint32_t terrainMap = element<&GameData::terrainMap>(v0Value4);
+        terrainMap = element<&GameData::terrainMap>(v0Value4);
         call.leave(v0, v0Value4);
         call.leave(v1, terrainMap);
         call.leave(a0, 0x4d0000);
     }
-    if (call.reg64(v1) == 0)
+    if (wide(terrainMap) == 0)
         goto none;
     call.leave(v0, 0x60);
     call.leave(a0, call.reg(a0) - 0x1d70);
     f[1] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s3))->x);
     ctx->lo = call.reg64(a0);
-    call.leave64(v0, bozo::madd(ctx->hi, ctx->lo, call.reg(v1), call.reg(v0)));
+    call.leave64(v0, bozo::madd(ctx->hi, ctx->lo, call.reg(v1), 0x60u));
     // type: v0 TerrainNodeLimits
     f[0] = as<TerrainNodeLimits>(call.reg(v0))->minX;
     bozo::fcompare(ctx, bozo::ps2f::le(f[0], f[1]));
@@ -5601,14 +5651,14 @@ cellOffset:
         // type: terrainCell TerrainCell
         const uint32_t v0Value11 = call.read<uint16_t>((terrainCell + 6));
         sdata->there = terrainCell;
-        const uint64_t v0Value12 = wide(v0Value11) & 0x100ull;
+        v0Value12 = wide(v0Value11) & 0x100ull;
         sdata->xOffs = f[1];
         sdata->yOffs = f[0];
         call.leave64(v0, v0Value12);
         call.leave(v1, cells);
         call.leave(a0, terrainCell);
     }
-    if (call.reg64(v0) == 0)
+    if (v0Value12 == 0)
         goto heightCell;
     {
         f[4] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s7))->z);
@@ -5660,11 +5710,11 @@ heightCell:
     // type: a0 TerrainCell
     {
         const uint32_t flags2 = as<TerrainCell>(call.reg(a0))->flags;
-        const uint64_t v0Value13 = wide(flags2) & 0x8000ull;
+        v0Value13 = wide(flags2) & 0x8000ull;
         call.leave64(v0, v0Value13);
         call.leave(v1, flags2);
     }
-    if (call.reg64(v0) == 0)
+    if (v0Value13 == 0)
     {
         f[1] = bozo::fadd(ctx, f[1], f[0]);
         goto splitSum;
@@ -5677,7 +5727,7 @@ heightCell:
     goto haveMaterial;
 splitSum:
     call.leave(at, 0x3f800000); // 1.0f
-    f[0] = call.reg(at);
+    f[0] = 0x3f800000u;
     bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
     call.leave(v0, call.reg(v1) >> 5);
     if (!bozo::fcond(ctx))
@@ -6118,6 +6168,8 @@ TMB_WAITS(0x1f4928);
 // gridPos, s1 the context, t0 the cell, f20 gridPos.x (later 10000), f7 / f8 xOffs / yOffs.
 TMB_ROUTINE(0x1efe10, "terrainGetQuickHAT2__FP8_fvector", calls, none)
 {
+    uint64_t v0Value7;
+    uint64_t v0Value9;
     enum
     {
         at = 1, v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8, s0 = 16, s1 = 17, s2 = 18, s3 = 19, s4 = 20, s5 = 21, sp = 29, ra = 31
@@ -6280,13 +6332,13 @@ cellOffset:
         const uint32_t terrainCell = cells + v0Value6;
         // type: terrainCell TerrainCell
         const uint32_t flags = as<TerrainCell>(terrainCell)->flags;
-        const uint64_t v0Value7 = wide(flags) & 0x3ffull;
+        v0Value7 = wide(flags) & 0x3ffull;
         sdata->there = terrainCell;
         call.leave64(v0, v0Value7);
         call.leave(v1, flags);
         call.leave(t0, terrainCell);
     }
-    if (call.reg64(v0) == 0)
+    if (v0Value7 == 0)
         goto none;
     {
         f[0] = bspResult;
@@ -6296,13 +6348,13 @@ cellOffset:
         f[1] = bozo::ps2f::fromInt(f[1]);
         const uint32_t v0Value8 = call.read<uint16_t>((call.reg(t0) + 6));
         f[7] = bozo::fsub(ctx, f[20], f[0]);
-        const uint64_t v0Value9 = wide(v0Value8) & 0x100ull;
+        v0Value9 = wide(v0Value8) & 0x100ull;
         f[8] = bozo::fsub(ctx, f[2], f[1]);
         sdata->xOffs = f[7];
         sdata->yOffs = f[8];
         call.leave64(v0, v0Value9);
     }
-    if (call.reg64(v0) == 0)
+    if (v0Value9 == 0)
         goto heightCell;
     {
         f[0] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s3))->z);
@@ -6424,7 +6476,7 @@ lowerTriangle:
     goto fromFarCorner;
 splitSum:
     call.leave(at, 0x3f800000); // 1.0f
-    f[3] = call.reg(at);
+    f[3] = 0x3f800000u;
     bozo::fcompare(ctx, bozo::ps2f::lt(f[3], f[0]));
     call.leave64(v0, call.reg64(v1) & 0x3e0ull);
     if (!bozo::fcond(ctx))
@@ -6562,6 +6614,9 @@ TMB_RESUMES(0x1efe10, 0x1efe50u, 0x1efe70u, 0x1efef8u, 0x1effacu, 0x1f0064u);
 // the row, a1 the column, a3 the cell, t2 the lowest height, t4 / t3 / t1 the rows, row stride and columns.
 TMB_ROUTINE(0x1ef3c0, "terrainAddTerrainNode__FP12_terrainnode", calls, none)
 {
+    uint32_t v0Value5;
+    uint32_t v0Value6;
+    uint32_t v1Value;
     enum
     {
         v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8, t1 = 9, t2 = 10, t3 = 11, t4 = 12, s0 = 16, s1 = 17, s2 = 18, s3 = 19, s4 = 20, s5 = 21, s6 = 22, sp = 29, ra = 31
@@ -6788,16 +6843,16 @@ cell:
         goto nextCellSkipped;
     {
         const uint32_t cells = as<terrainnode>(call.reg(s0))->cells;
-        const uint32_t v1Value = call.reg(v1) + cells;
+        v1Value = call.reg(v1) + cells;
         const uint32_t height = as<TerrainCell>(v1Value)->height;
-        const uint32_t v0Value5 = static_cast<int64_t>(wide(height)) < static_cast<int64_t>(call.reg64(t2));
+        v0Value5 = static_cast<int64_t>(wide(height)) < static_cast<int64_t>(call.reg64(t2));
         call.leave(v0, v0Value5);
         call.leave(v1, v1Value);
         call.leave(a0, height);
     }
-    if (call.reg64(v0) == 0)
+    if (wide(v0Value5) == 0)
     {
-        call.leave(v1, as<TerrainCell>(call.reg(v1))->height);
+        call.leave(v1, as<TerrainCell>(v1Value)->height);
         goto checkHighest;
     }
     as<TerrainAddTerrainNodeFrame>(call.sp())->lowestColumn = call.reg(a1);
@@ -6808,10 +6863,10 @@ cell:
 checkHighest:
     {
         const uint32_t highestHeight = as<TerrainAddTerrainNodeFrame>(call.sp())->highestHeight;
-        const uint32_t v0Value6 = static_cast<int64_t>(wide(highestHeight)) < static_cast<int64_t>(call.reg64(v1));
+        v0Value6 = static_cast<int64_t>(wide(highestHeight)) < static_cast<int64_t>(call.reg64(v1));
         call.leave(v0, v0Value6);
     }
-    if (call.reg64(v0) == 0)
+    if (wide(v0Value6) == 0)
     {
         call.leave(a1, call.reg(a1) + 1);
         goto nextCell;
@@ -6888,7 +6943,7 @@ highest:
     call.leave(v0, 0x60);
     f[1] = as<TerrainAddTerrainNodeFrame>(call.sp())->highestZ;
     call.leave(v1, call.reg(s4) - 0x1d70);
-    call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(a0), call.reg(v0)));
+    call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(a0), 0x60u));
     call.leave(v0, call.reg(v0) + call.reg(v1));
     as<Limits>(call.reg(v0) - 0x68)->nodes[1].minY = f[21];
     as<Limits>(call.reg(v0) - 0x68)->nodes[1].maxY = f[20];
@@ -6905,7 +6960,7 @@ highest:
         goto readMaxX;
     }
     call.leave(v0, 1);
-    if (call.reg64(a0) != call.reg64(v0))
+    if (call.reg64(a0) != 1ull)
     {
         f[0] = element<&GameData::limits>(call.reg(v1)).nodes[0].maxX;
         goto widenMaxX;
@@ -6924,7 +6979,7 @@ widenMaxX:
         goto readMinY;
     }
     call.leave(v0, 1);
-    if (call.reg64(a0) != call.reg64(v0))
+    if (call.reg64(a0) != 1ull)
     {
         call.leave(v1, call.reg(s4) - 0x1d70);
         goto widenMinY;
@@ -6942,7 +6997,7 @@ widenMinY:
         goto readMaxY;
     }
     call.leave(v0, 1);
-    if (call.reg64(a0) != call.reg64(v0))
+    if (call.reg64(a0) != 1ull)
     {
         call.leave(v1, call.reg(s4) - 0x1d70);
         goto widenMaxY;
@@ -6960,7 +7015,7 @@ widenMaxY:
         goto readMinZ;
     }
     call.leave(v0, 1);
-    if (call.reg64(a0) != call.reg64(v0))
+    if (call.reg64(a0) != 1ull)
     {
         call.leave(v1, call.reg(s4) - 0x1d70);
         goto widenMinZ;
@@ -6978,7 +7033,7 @@ widenMinZ:
         goto readMaxZ;
     }
     call.leave(v0, 1);
-    if (call.reg64(a0) != call.reg64(v0))
+    if (call.reg64(a0) != 1ull)
     {
         call.leave(v1, call.reg(s4) - 0x1d70);
         goto widenMaxZ;
@@ -6997,7 +7052,7 @@ widenMaxZ:
     }
     call.leave(v0, 1);
     call.leave64(ra, as<TerrainAddTerrainNodeFrame>(call.sp())->savedRa);
-    if (call.reg64(a0) != call.reg64(v0))
+    if (call.reg64(a0) != 1ull)
         goto restore;
     as<Limits>(call.reg(v1))->nodes[0].maxZ = f[1];
 restoreRa:
@@ -7042,6 +7097,15 @@ TMB_RESUMES(0x1ef3c0, 0x1ef44cu, 0x1ef45cu, 0x1ef484u, 0x1ef494u, 0x1ef4c0u, 0x1
 // s6 from, sp+0x140 to, s7 res, s4 tc, s5 the cell, f20 / f21 the cell's x / y (then the squared distances).
 TMB_ROUTINE(0x1f2370, "terrainTestCell__FP8_fvectorT0P9_hdResultP15_terraincontextii", calls, none)
 {
+    uint32_t a1Value2;
+    uint32_t a2Value;
+    uint32_t rowStride;
+    uint32_t terrainDrawNormals;
+    uint32_t v0Value;
+    uint64_t v0Value14;
+    uint32_t v0Value2;
+    uint64_t v0Value4;
+    uint32_t v1Value2;
     enum
     {
         at = 1, v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8, t1 = 9, t2 = 10, s0 = 16, s1 = 17, s2 = 18, s3 = 19, s4 = 20, s5 = 21, s6 = 22, s7 = 23, sp = 29, fp = 30, ra = 31
@@ -7175,22 +7239,22 @@ TMB_ROUTINE(0x1f2370, "terrainTestCell__FP8_fvectorT0P9_hdResultP15_terrainconte
         goto restore;
     {
         const uint32_t gridWidth = as<terraincontext>(call.reg(s4))->gridWidth;
-        const uint32_t v0Value = static_cast<int64_t>(wide(gridWidth)) < static_cast<int64_t>(call.reg64(t0));
+        v0Value = static_cast<int64_t>(wide(gridWidth)) < static_cast<int64_t>(call.reg64(t0));
         call.leave(v0, v0Value);
     }
     {
-        const bool c = call.reg64(v0) != 0;
+        const bool c = wide(v0Value) != 0;
         call.leave(v0, 0);
         if (c)
             goto restore;
     }
     {
         const uint32_t gridHeight = as<terraincontext>(call.reg(s4))->gridHeight;
-        const uint32_t v0Value2 = static_cast<int64_t>(wide(gridHeight)) < static_cast<int64_t>(call.reg64(t1));
+        v0Value2 = static_cast<int64_t>(wide(gridHeight)) < static_cast<int64_t>(call.reg64(t1));
         call.leave(v0, v0Value2);
     }
     {
-        const bool c = call.reg64(v0) != 0;
+        const bool c = wide(v0Value2) != 0;
         call.leave(v0, 0);
         if (c)
             goto restore;
@@ -7205,13 +7269,13 @@ TMB_ROUTINE(0x1f2370, "terrainTestCell__FP8_fvectorT0P9_hdResultP15_terrainconte
         const uint32_t terrainCell = cells + v1Value;
         // type: terrainCell TerrainCell
         const uint32_t flags = as<TerrainCell>(terrainCell)->flags;
-        const uint64_t v0Value4 = wide(flags) & 0x3ffull;
+        v0Value4 = wide(flags) & 0x3ffull;
         call.leave64(v0, v0Value4);
         call.leave(v1, v1Value);
         call.leave(t2, cells);
         call.leave(s5, terrainCell);
     }
-    if (call.reg64(v0) == 0)
+    if (v0Value4 == 0)
     {
         call.leave(v0, 0);
         goto restore;
@@ -7388,15 +7452,15 @@ heightCell:
         f[20] = bozo::ps2f::fromInt(f[20]);
         f[4] = v0Value5;
         f[4] = bozo::ps2f::fromInt(f[4]);
-        const uint32_t rowStride = as<terraincontext>(call.reg(s4))->rowStride;
+        rowStride = as<terraincontext>(call.reg(s4))->rowStride;
         f[0] = bozo::ps2f::toInt(f[21]);
-        const uint32_t v1Value2 = f[0];
+        v1Value2 = f[0];
         as<TerrainTestCellFrame>(call.sp())->boxMinY = f[21];
         f[0] = bozo::ps2f::toInt(f[20]);
-        const uint32_t a2Value = f[0];
+        a2Value = f[0];
         as<TerrainTestCellFrame>(call.sp())->boxMinX = f[20];
         f[0] = bozo::ps2f::toInt(f[4]);
-        const uint32_t a1Value2 = f[0];
+        a1Value2 = f[0];
         as<TerrainTestCellFrame>(call.sp())->corner00X = f[20];
         call.leave(v0, v0Value5);
         call.leave(v1, v1Value2);
@@ -7404,16 +7468,16 @@ heightCell:
         call.leave(a2, a2Value);
         call.leave(t0, rowStride);
     }
-    call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(v1), call.reg(a0)));
+    call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, v1Value2, call.reg(a0)));
     as<TerrainTestCellFrame>(call.sp())->corner00Y = f[21];
-    call.leave64(v1, bozo::mult(ctx->hi1, ctx->lo1, call.reg(v1), call.reg(t0)));
+    call.leave64(v1, bozo::mult(ctx->hi1, ctx->lo1, v1Value2, rowStride));
     {
         as<TerrainTestCellFrame>(call.sp())->corner10X = f[4];
         as<TerrainTestCellFrame>(call.sp())->corner10Y = f[21];
-        const uint32_t v0Value6 = call.reg(a0) + call.reg(a2);
+        const uint32_t v0Value6 = call.reg(a0) + a2Value;
         const uint32_t v0Value7 = v0Value6 << 3;
         const uint32_t s5Value = call.reg(t2) + v0Value7;
-        const uint32_t v0Value8 = call.reg(v1) + call.reg(a1);
+        const uint32_t v0Value8 = call.reg(v1) + a1Value2;
         const uint32_t height = as<TerrainCell>(s5Value)->height;
         const uint32_t v0Value9 = v0Value8 << 3;
         const uint32_t s5Value2 = call.reg(t2) + v0Value9;
@@ -7559,11 +7623,11 @@ boxDrawn:
         as<TerrainTestCellFrame>(call.sp())->firstMaterial = 0;
         f[25] = f[22];
         f[23] = f[22];
-        const uint64_t v0Value14 = wide(flags3) & 0x8000ull;
+        v0Value14 = wide(flags3) & 0x8000ull;
         f[24] = f[22];
         call.leave64(v0, v0Value14);
     }
-    if (call.reg64(v0) == 0)
+    if (v0Value14 == 0)
         goto splitB;
     call.leave(v0, sdata->terrainDrawTris);
     call.leave(s0, 0x4d0000);
@@ -7807,7 +7871,7 @@ testB:
     f[1] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s6))->y);
     f[3] = bozo::fsub(ctx, f[0], f[20]);
     call.leave(at, 0x3f800000); // 1.0f
-    f[2] = call.reg(at);
+    f[2] = 0x3f800000u;
     f[0] = bozo::fsub(ctx, f[1], f[21]);
     f[0] = bozo::fadd(ctx, f[3], f[0]);
     bozo::fcompare(ctx, bozo::ps2f::lt(f[2], f[0]));
@@ -7996,7 +8060,7 @@ bothSecond:
 oneHit:
     call.leave(v0, 2);
     {
-        const bool c = call.reg64(fp) != call.reg64(v0);
+        const bool c = call.reg64(fp) != 2ull;
         call.leave(v0, 1);
         if (c)
             goto firstOnly;
@@ -8139,12 +8203,12 @@ hitFilled:
     {
         as<HdResult>(call.reg(s7))->terrainHit = 1u;
         as<HdResult>(call.reg(s7))->hit = 1u;
-        const uint32_t terrainDrawNormals = sdata->terrainDrawNormals;
+        terrainDrawNormals = sdata->terrainDrawNormals;
         call.leave(v0, terrainDrawNormals);
         call.leave(v1, 1);
         call.leave(a2, 0x4d0000);
     }
-    if (call.reg64(v0) == 0)
+    if (wide(terrainDrawNormals) == 0)
         goto hitNormalDrawn;
     {
         f[12] = 0x41200000u;
@@ -8453,16 +8517,16 @@ delta:
     if (!bozo::fcond(ctx))
         goto stepY;
     call.leave(v0, 1);
-    as<TerrainRayTestFrame>(call.sp())->stepX = call.reg(v0);
+    as<TerrainRayTestFrame>(call.sp())->stepX = 1u;
 stepY:
     f[0] = bozo::fsub(ctx, f[7], f[5]);
     call.leave(v1, 0xffffffff);
     bozo::fcompare(ctx, bozo::ps2f::le(f[4], f[0]));
-    as<TerrainRayTestFrame>(call.sp())->stepY = call.reg(v1);
+    as<TerrainRayTestFrame>(call.sp())->stepY = 0xffffffffu;
     if (!bozo::fcond(ctx))
         goto startPoint;
     call.leave(a0, 1);
-    as<TerrainRayTestFrame>(call.sp())->stepY = call.reg(a0);
+    as<TerrainRayTestFrame>(call.sp())->stepY = 1u;
 startPoint:
     call.leave(v0, as<TerrainRayTestFrame>(call.sp())->prevPointPtr);
     as<TerrainRayTestFrame>(call.sp())->prevPointX = f[6];
@@ -9570,6 +9634,19 @@ TMB_WAITS(0x1f30a0);
 // hit, sp+0x188 / +0x18c their materials, f20 / f21 the squared distances.
 TMB_ROUTINE(0x1f10c0, "terrainGetLOS__FP8_fvectorT0P9_hdResult", calls, none)
 {
+    uint32_t a2Value5;
+    uint32_t cells;
+    uint32_t cells2;
+    uint32_t rowStride;
+    uint32_t rowStride2;
+    uint32_t t1Value;
+    uint32_t terrainDrawBoxes;
+    uint64_t v0Value16;
+    uint64_t v0Value17;
+    uint64_t v0Value27;
+    uint32_t v0Value28;
+    uint32_t v1Value14;
+    uint32_t v1Value4;
     enum
     {
         at = 1, v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8, t1 = 9, t2 = 10, s0 = 16, s1 = 17, s2 = 18, s3 = 19, s4 = 20, s5 = 21, s6 = 22, s7 = 23, sp = 29, fp = 30, ra = 31
@@ -9754,7 +9831,7 @@ nodes:
 node:
     call.leave(v0, 0x60);
     call.leave(v1, call.reg(a0) - 0x1d70);
-    call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(s0), call.reg(v0)));
+    call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(s0), 0x60u));
     {
         const uint32_t res = as<TerrainGetLOSFrame>(call.sp())->res;
         const uint32_t s0Value = call.reg(s0) + 1;
@@ -9869,13 +9946,13 @@ cell:
         const uint32_t v0Value4 = call.reg(v0) + 1;
         as<TerrainGetLOSFrame>(call.sp())->cellXPlus1 = v0Value4;
         f[1] = bozo::ps2f::toInt(f[0]);
-        const uint32_t v1Value4 = f[1];
-        const uint32_t rowStride = as<terraincontext>(collisionContext3)->rowStride;
+        v1Value4 = f[1];
+        rowStride = as<terraincontext>(collisionContext3)->rowStride;
         f[1] = bozo::ps2f::toInt(f[5]);
-        const uint32_t t1Value = f[1];
+        t1Value = f[1];
         f[4] = as<TerrainGetLOSFrame>(call.sp())->cellXPlus1;
         f[4] = bozo::ps2f::fromInt(f[4]);
-        const uint32_t cells = as<terraincontext>(collisionContext3)->cells;
+        cells = as<terraincontext>(collisionContext3)->cells;
         as<TerrainGetLOSFrame>(call.sp())->corner10Y = f[0];
         call.leave(v0, rowStride);
         call.leave(v1, v1Value4);
@@ -9884,24 +9961,24 @@ cell:
         call.leave(a3, collisionContext3);
         call.leave(t1, t1Value);
     }
-    call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(v1), call.reg(v0)));
+    call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, v1Value4, rowStride));
     as<TerrainGetLOSFrame>(call.sp())->boxMinY = f[0];
-    call.leave64(v1, bozo::mult(ctx->hi1, ctx->lo1, call.reg(v1), call.reg(a0)));
+    call.leave64(v1, bozo::mult(ctx->hi1, ctx->lo1, v1Value4, call.reg(a0)));
     {
         f[1] = bozo::ps2f::toInt(f[4]);
         const uint32_t t0Value = f[1];
         as<TerrainGetLOSFrame>(call.sp())->corner00Y = f[0];
         as<TerrainGetLOSFrame>(call.sp())->boxMinX = f[5];
-        const uint32_t v0Value5 = call.reg(v0) + call.reg(t1);
+        const uint32_t v0Value5 = call.reg(v0) + t1Value;
         as<TerrainGetLOSFrame>(call.sp())->corner00X = f[5];
         const uint32_t v0Value6 = v0Value5 << 3;
         as<TerrainGetLOSFrame>(call.sp())->corner10X = f[4];
-        const uint32_t terrainCell = call.reg(a1) + v0Value6;
+        const uint32_t terrainCell = cells + v0Value6;
         const uint32_t v0Value7 = call.reg(v1) + t0Value;
         // type: terrainCell TerrainCell
         const uint32_t height = as<TerrainCell>(terrainCell)->height;
         const uint32_t v0Value8 = v0Value7 << 3;
-        const uint32_t s4Value = call.reg(a1) + v0Value8;
+        const uint32_t s4Value = cells + v0Value8;
         f[0] = height;
         f[0] = bozo::ps2f::fromInt(f[0]);
         // type: s4Value TerrainCell
@@ -9939,10 +10016,10 @@ corner11:
         f[2] = v0Value9;
         f[2] = bozo::ps2f::fromInt(f[2]);
         as<TerrainGetLOSFrame>(call.sp())->cellYPlus1 = v0Value9;
-        const uint32_t rowStride2 = as<terraincontext>(call.reg(a3))->rowStride;
+        rowStride2 = as<terraincontext>(call.reg(a3))->rowStride;
         f[0] = bozo::ps2f::toInt(f[2]);
-        const uint32_t a2Value5 = f[0];
-        const uint32_t cells2 = as<terraincontext>(call.reg(a3))->cells;
+        a2Value5 = f[0];
+        cells2 = as<terraincontext>(call.reg(a3))->cells;
         as<TerrainGetLOSFrame>(call.sp())->corner11X = f[4];
         as<TerrainGetLOSFrame>(call.sp())->boxMaxX = f[4];
         call.leave(v0, v0Value9);
@@ -9950,13 +10027,13 @@ corner11:
         call.leave(a0, cells2);
         call.leave(a2, a2Value5);
     }
-    call.leave64(a1, bozo::mult(ctx->hi, ctx->lo, call.reg(a2), call.reg(v1)));
+    call.leave64(a1, bozo::mult(ctx->hi, ctx->lo, a2Value5, rowStride2));
     {
         as<TerrainGetLOSFrame>(call.sp())->boxMaxY = f[2];
         as<TerrainGetLOSFrame>(call.sp())->corner11Y = f[2];
         const uint32_t v0Value10 = call.reg(a1) + call.reg(t0);
         const uint32_t v0Value11 = v0Value10 << 3;
-        const uint32_t terrainCell2 = call.reg(a0) + v0Value11;
+        const uint32_t terrainCell2 = cells2 + v0Value11;
         // type: terrainCell2 TerrainCell
         const uint32_t height3 = as<TerrainCell>(terrainCell2)->height;
         f[0] = height3;
@@ -10028,14 +10105,14 @@ cellKind:
         const uint32_t terrainCell4 = call.reg(a1) + v1Value5;
         // type: terrainCell4 TerrainCell
         const uint32_t v0Value15 = call.read<uint16_t>((terrainCell4 + 6));
-        const uint64_t v0Value16 = wide(v0Value15) & 0x100ull;
+        v0Value16 = wide(v0Value15) & 0x100ull;
         call.leave64(v0, v0Value16);
         call.leave(v1, v1Value5);
         call.leave(a0, a0Value6);
         call.leave(s4, terrainCell4);
     }
     {
-        const bool c = call.reg64(v0) == 0;
+        const bool c = v0Value16 == 0;
         call.leave(v0, as<TerrainGetLOSFrame>(call.sp())->to);
         // type: v0 FVector
         if (c)
@@ -10124,13 +10201,13 @@ bspFacing:
         const uint32_t hdResult2 = as<TerrainGetLOSFrame>(call.sp())->res;
         // type: hdResult2 HdResult
         f[0] = bozo::fsub(ctx, f[0], f[1]);
-        const uint32_t terrainDrawBoxes = sdata->terrainDrawBoxes;
+        terrainDrawBoxes = sdata->terrainDrawBoxes;
         f[0] = f[0] ^ 0x80000000;
         as<HdResult>(hdResult2)->depth = f[0];
         call.leave(v0, terrainDrawBoxes);
         call.leave(a2, hdResult2);
     }
-    if (call.reg64(v0) == 0)
+    if (wide(terrainDrawBoxes) == 0)
         goto bspBoxDrawn;
     {
         const uint32_t collisionContext4 = sdata->collisionContext;
@@ -10219,11 +10296,11 @@ boxDrawn:
     // type: s4 TerrainCell
     {
         const uint32_t flags2 = as<TerrainCell>(call.reg(s4))->flags;
-        const uint64_t v0Value17 = wide(flags2) & 0x8000ull;
+        v0Value17 = wide(flags2) & 0x8000ull;
         call.leave64(v0, v0Value17);
     }
     {
-        const bool c = call.reg64(v0) == 0;
+        const bool c = v0Value17 == 0;
         call.leave(v0, sdata->terrainDrawTris);
         if (c)
             goto splitB;
@@ -10565,14 +10642,14 @@ choose:
         const uint32_t trianglesHit5 = as<TerrainGetLOSFrame>(call.sp())->trianglesHit;
         const uint32_t hdResult3 = as<TerrainGetLOSFrame>(call.sp())->res;
         // type: hdResult3 HdResult
-        const uint32_t v1Value14 = static_cast<int64_t>(wide(trianglesHit5)) < 3;
+        v1Value14 = static_cast<int64_t>(wide(trianglesHit5)) < 3;
         as<HdResult>(hdResult3)->hit = 1u;
         call.leave(v0, 1);
         call.leave(v1, v1Value14);
         call.leave(a0, trianglesHit5);
         call.leave(a1, hdResult3);
     }
-    if (call.reg64(v1) != 0)
+    if (wide(v1Value14) != 0)
         goto oneHit;
     call.leave(a0, call.sp() + offsetof(TerrainGetLOSFrame, firstHitDeltaX));
     call.move(a1, sp);
@@ -10605,7 +10682,7 @@ oneHit:
     call.leave(a2, as<TerrainGetLOSFrame>(call.sp())->trianglesHit);
     call.leave(v0, 2);
     call.leave(v1, as<TerrainGetLOSFrame>(call.sp())->trianglesHit);
-    if (call.reg64(a2) != call.reg64(v0))
+    if (call.reg64(a2) != 2ull)
         goto firstOnly;
     call.leave(a0, call.sp() + offsetof(TerrainGetLOSFrame, secondHitDeltaX));
     call.move(a1, sp);
@@ -10618,7 +10695,7 @@ onlySecond:
     f[1] = as<TerrainGetLOSFrame>(call.sp())->secondHitDeltaZ;
     f[2] = bozo::fmul(ctx, f[2], f[2]);
     call.leave(at, 0x3f800000); // 1.0f
-    f[3] = call.reg(at);
+    f[3] = 0x3f800000u;
     f[1] = bozo::fmul(ctx, f[1], f[1]);
     f[0] = bozo::fadd(ctx, f[0], f[2]);
     f[20] = bozo::fadd(ctx, f[0], f[1]);
@@ -10627,7 +10704,7 @@ onlySecond:
 firstOnly:
     call.leave(v0, 1);
     call.leave(a0, call.sp() + offsetof(TerrainGetLOSFrame, firstHitDeltaX));
-    if (call.reg64(v1) != call.reg64(v0))
+    if (call.reg64(v1) != 1ull)
         goto nearer;
     call.move(a1, sp);
     call.move(a2, s7);
@@ -10639,7 +10716,7 @@ onlyFirst:
     f[1] = as<TerrainGetLOSFrame>(call.sp())->firstHitDeltaZ;
     f[2] = bozo::fmul(ctx, f[2], f[2]);
     call.leave(at, 0x3f800000); // 1.0f
-    f[3] = call.reg(at);
+    f[3] = 0x3f800000u;
     f[1] = bozo::fmul(ctx, f[1], f[1]);
     f[0] = bozo::fadd(ctx, f[0], f[2]);
     f[21] = bozo::fadd(ctx, f[0], f[1]);
@@ -10839,14 +10916,14 @@ checkEnd:
         f[1] = bozo::ps2f::toInt(f[0]);
         const uint32_t v0Value26 = f[1];
         const uint32_t cellY = as<TerrainGetLOSFrame>(call.sp())->cellY;
-        const uint64_t v0Value27 = wide(cellY) ^ wide(v0Value26);
+        v0Value27 = wide(cellY) ^ wide(v0Value26);
         call.leave64(v0, v0Value27);
         call.leave(v1, 1);
         call.leave(a0, cellY);
         call.leave(a1, walkDone);
     }
-    if (call.reg64(v0) == 0)
-        call.leave64(a1, call.reg64(v1));
+    if (v0Value27 == 0)
+        call.leave64(a1, 1ull);
     as<TerrainGetLOSFrame>(call.sp())->walkDone = call.reg(a1);
     call.leave(a2, as<TerrainGetLOSFrame>(call.sp())->walkDone);
 step:
@@ -11147,12 +11224,12 @@ endDrawn:
     {
         const uint32_t numParsedNodes = sdata->numParsedNodes;
         const uint32_t nextNode = as<TerrainGetLOSFrame>(call.sp())->nextNode;
-        const uint32_t v0Value28 = static_cast<int64_t>(wide(numParsedNodes)) < static_cast<int64_t>(wide(nextNode));
+        v0Value28 = static_cast<int64_t>(wide(numParsedNodes)) < static_cast<int64_t>(wide(nextNode));
         call.leave(v0, v0Value28);
         call.leave(a0, 0x4d0000);
         call.leave(s0, nextNode);
     }
-    if (call.reg64(v0) == 0)
+    if (wide(v0Value28) == 0)
     {
         if (call.checkpoint(32, kNode)) return;
         goto node;

@@ -347,6 +347,13 @@ routine's top from the register (what a resume re-entering there finds), and set
 everywhere: one write, not in a braceless body; the frame's restore only where the routine returns or tail-calls; no
 helper given `call` (the memory helpers aside); lambdas only capturing by reference.
 
+`tools/tmb_decomp_forward.py` carries a name forward. After `call.leave(r, name);` (or a constant), the reads of r on
+the path that follows read the name, up to the next write of r: conditions, `if` bodies and their `else`, the
+statements after them. It stops at a label, loop, switch, call, checkpoint, lambda, `goto` or `return`, and when
+leaving a body that another path joins after (an `if` the write sits in, a braceless body). v60's first run read
+past both, and the check caught them in `AddEpNode` and `uiFadeCSAlpha`. A name whose reads lie outside its block is
+declared at the routine's top with no initialiser (a goto or case may jump past it) and assigned where it was.
+
 | Pass | What | Verify |
 |---|---|---|
 | locals | 12,751 runs, 44,918 register writes as locals (16,780 constants folded) | v54 |
@@ -354,6 +361,8 @@ helper given `call` (the memory helpers aside); lambdas only capturing by refere
 | params | 343 parameters, 79 entry copies renamed | v56 |
 | saved | 449 saved registers | v57 |
 | locals, deadregs again | 439 more runs (across the unaligned memory helpers), 43 dead writes | v58 |
+| saved, more than one write | 220 more saved registers (669 in all) | v59 |
+| forward | 9,589 reads after a write named (5,626 locals declared at the top) | v60 |
 
 ## Done
 

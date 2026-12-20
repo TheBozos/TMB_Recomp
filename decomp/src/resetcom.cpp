@@ -128,6 +128,7 @@ TMB_WAITS(0x1ec748);
 // lights; 7 (0xa14) +8 = 1.4f, viewGetTOD(+0xc, +0x10, +0x14). Returns the bytes written.
 TMB_ROUTINE(0x1ec790, "writeKeys__8resetcomPc", calls, none)
 {
+    uint32_t v0Value;
     enum
     {
         v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8, t1 = 9, t2 = 10, s0 = 16, s1 = 17, s2 = 18, s3 = 19, s4 = 20, s5 = 21, s6 = 22, s7 = 23, sp = 29, fp = 30, ra = 31
@@ -265,7 +266,7 @@ afterPlightGetParaLight:
         const uint32_t s4Value2 = call.reg(s4) + 4;
         const uint32_t s3Value2 = call.reg(s3) + 4;
         const uint32_t s2Value2 = call.reg(s2) + 4;
-        const uint32_t v0Value = static_cast<int64_t>(wide(fpValue)) < 3;
+        v0Value = static_cast<int64_t>(wide(fpValue)) < 3;
         const uint32_t s1Value2 = call.reg(s1) + 4;
         call.leave(v0, v0Value);
         call.leave(s1, s1Value2);
@@ -275,7 +276,7 @@ afterPlightGetParaLight:
         call.leave(s5, s5Value2);
         call.leave(fp, fpValue);
     }
-    if (call.reg64(v0) != 0)
+    if (wide(v0Value) != 0)
     {
         if (call.checkpoint(32, kNextLight)) return;
         goto nextLight;
@@ -318,6 +319,9 @@ TMB_RESUMES(0x1ec790, 0x1ec7e8u, 0x1ec80cu, 0x1ec848u, 0x1ec878u, 0x1ec894u, 0x1
 // = %d\n", version, creator (doubles by fptodp), keys + 0x14) as a tail call.
 TMB_ROUTINE(0x1ec920, "write__8resetcomPc", calls, none)
 {
+    uint64_t a0Value;
+    uint64_t writeKeysDelta;
+    uint32_t writeKeysFn;
     enum
     {
         at = 1, v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, s0 = 16, s1 = 17, s2 = 18, s3 = 19, sp = 29, ra = 31
@@ -348,7 +352,7 @@ TMB_ROUTINE(0x1ec920, "write__8resetcomPc", calls, none)
         const uint64_t a1Value = call.reg64(a1);
         // type: a1Value ResetObj
         const uint32_t a1Value2 = static_cast<uint32_t>(a1Value) + 0xc;
-        const uint64_t a0Value = call.reg64(a0);
+        a0Value = call.reg64(a0);
         f[0] = call.read<uint32_t>(0x4fa7a8); // 1.2631e+09f
         f[2] = as<ResetCom>(static_cast<uint32_t>(a0Value))->creator;
         f[2] = bozo::ps2f::fromInt(f[2]);
@@ -358,8 +362,8 @@ TMB_ROUTINE(0x1ec920, "write__8resetcomPc", calls, none)
         // type: vt_reset Vt_reset
         as<ResetObj>(static_cast<uint32_t>(a1Value))->fileCreator = f[2];
         as<ResetCom>(static_cast<uint32_t>(a0Value))->version = f[1];
-        const uint32_t writeKeysFn = as<Vt_reset>(vt_reset)->writeKeysFn;
-        const uint64_t writeKeysDelta = static_cast<uint64_t>(static_cast<int16_t>(as<Vt_reset>(vt_reset)->writeKeysDelta));
+        writeKeysFn = as<Vt_reset>(vt_reset)->writeKeysFn;
+        writeKeysDelta = static_cast<uint64_t>(static_cast<int16_t>(as<Vt_reset>(vt_reset)->writeKeysDelta));
         call.leave(at, 0x40000000);
         call.leave(v0, writeKeysFn);
         call.leave(v1, vt_reset);
@@ -369,8 +373,8 @@ TMB_ROUTINE(0x1ec920, "write__8resetcomPc", calls, none)
         call.leave64(s2, a1Value);
     }
     {
-        const uint32_t target = call.reg(v0);
-        call.leave(a0, call.reg(s0) + call.reg(a0));
+        const uint32_t target = writeKeysFn;
+        call.leave(a0, static_cast<uint32_t>(a0Value) + static_cast<uint32_t>(writeKeysDelta));
         if (call.callGuest(8, target, 0x1ec97c)) return;
     }
 afterWriteKeys:
@@ -413,6 +417,9 @@ TMB_RESUMES(0x1ec920, 0x1ec97cu, 0x1ec9a8u, 0x1ec9b4u);
 // or -1 for type 6 or a type outside 2..8.
 TMB_ROUTINE(0x1ec9e0, "readKey__8resetcomPc", calls, none)
 {
+    uint32_t readKeyJumps;
+    uint32_t v0Value;
+    uint32_t v1Value;
     enum
     {
         v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8, s0 = 16, s1 = 17, s2 = 18, s3 = 19, s4 = 20, s5 = 21, sp = 29, ra = 31
@@ -475,25 +482,25 @@ TMB_ROUTINE(0x1ec9e0, "readKey__8resetcomPc", calls, none)
         // type: a1Value ResetKey
         const uint32_t type2 = as<ResetKey>(static_cast<uint32_t>(a1Value))->type;
         const uint32_t a0Value = type2 - 0x2;
-        const uint32_t v1Value = wide(a0Value) < 0x7ull;
+        v1Value = wide(a0Value) < 0x7ull;
         call.leave(v0, type2);
         call.leave(v1, v1Value);
         call.leave(a0, a0Value);
         call.leave(a1, 0xffffffffu);
         call.leave64(s0, a1Value);
     }
-    if (call.reg64(v1) == 0)
+    if (wide(v1Value) == 0)
         goto finish;
     {
         const uint32_t v1Value2 = call.reg(a0) << 2;
         const uint32_t v1Value3 = v1Value2 + 0x4f3230u;
-        const uint32_t readKeyJumps = element<&GameConst::readKeyJumps>(v1Value3);
+        readKeyJumps = element<&GameConst::readKeyJumps>(v1Value3);
         call.leave(v0, 0x4f3230u);
         call.leave(v1, v1Value3);
         call.leave(a0, readKeyJumps);
     }
     {
-        const uint32_t target = call.reg(a0);
+        const uint32_t target = readKeyJumps;
         switch (target) { case kBgColor: goto bgColor; case kAmbient: goto ambient; case kFog: goto fog; case kParaLights: goto paraLights; case kFinish: goto finish; case kTimeOfDay: goto timeOfDay; case kHoserInfo: goto hoserInfo; default: break; }
         call.jumpGuest(target);
         return;
@@ -592,7 +599,7 @@ copyHoser:
         call.write<uint64_t>(call.reg(v1) + 8, a2Value); // block copy
         call.write<uint64_t>(call.reg(v1) + 0x10, a3Value); // block copy
         call.write<uint64_t>(call.reg(v1) + 0x18, t0Value); // block copy
-        const uint32_t v0Value = call.reg(v0) + 0x20;
+        v0Value = call.reg(v0) + 0x20;
         const uint32_t v1Value4 = call.reg(v1) + 0x20;
         call.leave(v0, v0Value);
         call.leave(v1, v1Value4);
@@ -601,7 +608,7 @@ copyHoser:
         call.leave64(a3, a3Value);
         call.leave64(t0, t0Value);
     }
-    if (call.reg64(v0) != call.reg64(a0))
+    if (wide(v0Value) != call.reg64(a0))
     {
         if (call.checkpoint(32, kCopyHoser)) return;
         goto copyHoser;
@@ -633,6 +640,11 @@ TMB_RESUMES(0x1ec9e0, 0x1eca34u, 0x1eca48u, 0x1eca50u, 0x1eca60u, 0x1eca68u, 0x1
 // Creator: %f, Size: %d, Num Keys: %d, Num Unknown: %d\n", ...).
 TMB_ROUTINE(0x1ecbb0, "read__8resetcomPc", calls, none)
 {
+    uint64_t oldStyleReadDelta;
+    uint32_t oldStyleReadFn;
+    uint64_t readKeyDelta;
+    uint32_t readKeyFn;
+    uint32_t type2;
     enum
     {
         at = 1, v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8, t1 = 9, s0 = 16, s1 = 17, s2 = 18, s3 = 19, s4 = 20, s5 = 21, s6 = 22, sp = 29, ra = 31
@@ -697,13 +709,13 @@ TMB_ROUTINE(0x1ecbb0, "read__8resetcomPc", calls, none)
         goto notResetFile;
     f[12] = as<ResetObj>(call.reg(s2))->fileVersion;
     call.leave(at, 0x3f800000); // 1.0f
-    f[0] = call.reg(at);
+    f[0] = 0x3f800000u;
     bozo::fcompare(ctx, bozo::ps2f::le(f[0], f[12]));
     f[1] = f[12];
     if (!bozo::fcond(ctx))
         goto below1;
     call.leave(at, 0x40000000); // 2.0f
-    f[0] = call.reg(at);
+    f[0] = 0x40000000u;
     bozo::fcompare(ctx, bozo::ps2f::lt(f[12], f[0]));
     call.leave(s6, 0x4f0000);
     if (!bozo::fcond(ctx))
@@ -711,15 +723,15 @@ TMB_ROUTINE(0x1ecbb0, "read__8resetcomPc", calls, none)
     {
         const uint32_t vt_reset = as<ResetCom>(call.reg(s1))->vtable;
         // type: vt_reset Vt_reset
-        const uint64_t oldStyleReadDelta = static_cast<uint64_t>(static_cast<int16_t>(as<Vt_reset>(vt_reset)->oldStyleReadDelta));
-        const uint32_t oldStyleReadFn = as<Vt_reset>(vt_reset)->oldStyleReadFn;
+        oldStyleReadDelta = static_cast<uint64_t>(static_cast<int16_t>(as<Vt_reset>(vt_reset)->oldStyleReadDelta));
+        oldStyleReadFn = as<Vt_reset>(vt_reset)->oldStyleReadFn;
         call.leave(v0, oldStyleReadFn);
         call.leave(v1, vt_reset);
         call.leave64(a0, oldStyleReadDelta);
     }
     {
-        const uint32_t target = call.reg(v0);
-        call.leave(a0, call.reg(s1) + call.reg(a0));
+        const uint32_t target = oldStyleReadFn;
+        call.leave(a0, call.reg(s1) + static_cast<uint32_t>(oldStyleReadDelta));
         if (call.callGuest(8, target, 0x1ecc4c)) return;
     }
 afterOldStyleRead:
@@ -728,7 +740,7 @@ afterOldStyleRead:
     goto report;
 below1:
     call.leave(at, 0x40000000); // 2.0f
-    f[0] = call.reg(at);
+    f[0] = 0x40000000u;
 isVersion2:
     bozo::fcompare(ctx, bozo::ps2f::eq(f[1], f[0]));
     call.leave(v0, 1);
@@ -743,15 +755,15 @@ isVersion2:
 nextKey:
     {
         const uint32_t vtable = as<ResetObj>(call.reg(s1))->vtable;
-        const uint64_t readKeyDelta = static_cast<uint64_t>(static_cast<int16_t>(as<Vt_reset>(vtable)->readKeyDelta));
-        const uint32_t readKeyFn = as<Vt_reset>(vtable)->readKeyFn;
+        readKeyDelta = static_cast<uint64_t>(static_cast<int16_t>(as<Vt_reset>(vtable)->readKeyDelta));
+        readKeyFn = as<Vt_reset>(vtable)->readKeyFn;
         call.leave(v0, readKeyFn);
         call.leave(v1, vtable);
         call.leave64(a0, readKeyDelta);
     }
     {
-        const uint32_t target = call.reg(v0);
-        call.leave(a0, call.reg(s1) + call.reg(a0));
+        const uint32_t target = readKeyFn;
+        call.leave(a0, call.reg(s1) + static_cast<uint32_t>(readKeyDelta));
         if (call.callGuest(8, target, 0x1ecc9c)) return;
     }
 afterReadKey:
@@ -768,14 +780,14 @@ counted:
         const uint32_t s3Value = call.reg(s3) + size;
         const uint32_t resetKey = call.reg(s2) + s3Value;
         // type: resetKey ResetKey
-        const uint32_t type2 = as<ResetKey>(resetKey)->type;
+        type2 = as<ResetKey>(resetKey)->type;
         call.leave(v0, type2);
         call.leave(v1, 1);
         call.leave(a1, resetKey);
         call.leave(s0, resetKey);
         call.leave(s3, s3Value);
     }
-    if (call.reg64(v0) != call.reg64(v1))
+    if (wide(type2) != 1ull)
     {
         if (call.checkpoint(32, kNextKey)) return;
         goto nextKey;
@@ -858,6 +870,7 @@ TMB_WAITS(0x1ecd68);
 // reset file named : %s\n", name), write(buffer), fileWritef(path, buffer, 0x4000), the flag cleared.
 TMB_ROUTINE(0x1ecd70, "update__8resetcom", calls, none)
 {
+    uint32_t creator;
     enum
     {
         v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, s0 = 16, s1 = 17, s2 = 18, sp = 29, ra = 31
@@ -915,7 +928,7 @@ TMB_ROUTINE(0x1ecd70, "update__8resetcom", calls, none)
         {
             const uint64_t a0Value = call.reg64(a0);
             as<ResetObj>(static_cast<uint32_t>(a0Value))->buffer = static_cast<uint32_t>(a0Value);
-            const uint32_t creator = as<ResetObj>(static_cast<uint32_t>(a0Value))->creator;
+            creator = as<ResetObj>(static_cast<uint32_t>(a0Value))->creator;
             const uint64_t s0Value = a0Value;
             self = static_cast<uint32_t>(s0Value);
             call.leave(v0, 2);
@@ -924,7 +937,7 @@ TMB_ROUTINE(0x1ecd70, "update__8resetcom", calls, none)
         }
     }
     {
-        const bool c = call.reg64(v1) != call.reg64(v0);
+        const bool c = wide(creator) != 2ull;
         call.leave(v0, 3);
         if (c)
             goto notMdr;
@@ -982,7 +995,7 @@ afterSprintf2:
     call.leave(v0, as<ResetCom>(self)->readPending);
 pathMade:
     call.leave(v1, 1);
-    if (call.reg64(v0) != call.reg64(v1))
+    if (call.reg64(v0) != 1ull)
     {
         call.leave(v0, as<ResetCom>(self)->writePending);
         goto checkWrite;

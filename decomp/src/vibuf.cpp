@@ -234,7 +234,7 @@ TMB_ROUTINE(0x202580, "viBufCreate__FP5ViBufPUI80T1iP9TimeStampi", calls, none)
     call.leave(v0, 0xfff0000);
     call.leave(sp, call.sp() - 0x40);
     {
-        const uint64_t v0Value = call.reg64(v0) | 0xffffull;
+        const uint64_t v0Value = 0xfff0000ull | 0xffffull;
         as<ViBufCreateFrame>(call.sp())->savedS0 = call.reg64(s0);
         const uint64_t a2Value = call.reg64(a2) & v0Value;
         const uint64_t a0Value = call.reg64(a0);
@@ -278,6 +278,9 @@ TMB_WAITS(0x202580);
 // data, D4_TADR (0x1000b430) = tag (both & 0x0fffffff); setD4_CHCR(5). Returns 1.
 TMB_ROUTINE(0x2025f8, "viBufReset__FP5ViBuf", calls, none)
 {
+    uint32_t tsCount;
+    uint32_t v0Value;
+    uint32_t v1Value;
     enum
     {
         v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, s0 = 16, s1 = 17, s2 = 18, sp = 29, ra = 31
@@ -315,7 +318,7 @@ TMB_ROUTINE(0x2025f8, "viBufReset__FP5ViBuf", calls, none)
     {
         const uint64_t a0Value = call.reg64(a0);
         as<VideoDec>(static_cast<uint32_t>(a0Value) - 0x48)->isActive = 1u;
-        const uint32_t tsCount = as<VideoDec>(static_cast<uint32_t>(a0Value) - 0x48)->tsCount;
+        tsCount = as<VideoDec>(static_cast<uint32_t>(a0Value) - 0x48)->tsCount;
         as<VideoDec>(static_cast<uint32_t>(a0Value) - 0x48)->dmaStart = 0;
         as<VideoDec>(static_cast<uint32_t>(a0Value) - 0x48)->dmaN = 0;
         as<VideoDec>(static_cast<uint32_t>(a0Value) - 0x48)->readBytes = 0;
@@ -326,29 +329,29 @@ TMB_ROUTINE(0x2025f8, "viBufReset__FP5ViBuf", calls, none)
         call.leave(s1, 0);
         call.leave64(s2, a0Value);
     }
-    if (static_cast<int64_t>(call.reg64(v1)) <= 0)
+    if (static_cast<int64_t>(wide(tsCount)) <= 0)
         goto noTs;
     call.leave(a1, as<VideoDec>(call.reg(s2) - 0x48)->ts);
     call.leave(a3, as<VideoDec>(call.reg(s2) - 0x48)->bufTag);
 clearTs:
     call.leave(v0, 0x18);
     call.leave(a0, 0xffffffff);
-    call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(s1), call.reg(v0)));
+    call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(s1), 0x18u));
     {
         const uint32_t s1Value = call.reg(s1) + 1;
         const uint32_t timeStamp = call.reg(v1) + call.reg(a1);
         // type: timeStamp TimeStamp
         as<TimeStamp>(timeStamp)->len = 0;
         as<TimeStamp>(timeStamp)->pos = 0;
-        as<TimeStamp>(timeStamp)->dts = call.reg64(a0);
+        as<TimeStamp>(timeStamp)->dts = 0xffffffffffffffffull;
         const uint32_t tsCount2 = as<VideoDec>(call.reg(s2) - 0x48)->tsCount;
-        const uint32_t v1Value = static_cast<int64_t>(wide(s1Value)) < static_cast<int64_t>(wide(tsCount2));
-        as<TimeStamp>(timeStamp)->pts = call.reg64(a0);
+        v1Value = static_cast<int64_t>(wide(s1Value)) < static_cast<int64_t>(wide(tsCount2));
+        as<TimeStamp>(timeStamp)->pts = 0xffffffffffffffffull;
         call.leave(v0, timeStamp);
         call.leave(v1, v1Value);
         call.leave(s1, s1Value);
     }
-    if (call.reg64(v1) != 0)
+    if (wide(v1Value) != 0)
     {
         if (call.checkpoint(32, kClearTs)) return;
         goto clearTs;
@@ -385,13 +388,13 @@ afterRefTag:
     {
         const uint32_t s1Value2 = call.reg(s1) + 1;
         const uint32_t bufBlocks = as<VideoDec>(call.reg(s2) - 0x48)->bufBlocks;
-        const uint32_t v0Value = static_cast<int64_t>(wide(s1Value2)) < static_cast<int64_t>(wide(bufBlocks));
+        v0Value = static_cast<int64_t>(wide(s1Value2)) < static_cast<int64_t>(wide(bufBlocks));
         const uint32_t bufTag = as<VideoDec>(call.reg(s2) - 0x48)->bufTag;
         call.leave(v0, v0Value);
         call.leave(a3, bufTag);
         call.leave(s1, s1Value2);
     }
-    if (call.reg64(v0) != 0)
+    if (wide(v0Value) != 0)
     {
         if (call.checkpoint(32, kNextTag)) return;
         goto nextTag;
@@ -445,6 +448,10 @@ TMB_WAITS(0x2025f8);
 // ptr0/len0 and ptr1/len1 (ptr1 = data, or len1 = 0 when it does not wrap).
 TMB_ROUTINE(0x202740, "viBufBeginPut__FP5ViBufPPUcPiT1T2", calls, none)
 {
+    uint32_t a0Value2;
+    uint32_t a1Value2;
+    uint32_t buffSize;
+    uint32_t v0Value4;
     enum
     {
         v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8, s0 = 16, s1 = 17, s2 = 18, s3 = 19, s4 = 20, sp = 29, ra = 31
@@ -495,7 +502,7 @@ afterWaitSema:
         const uint32_t readBytes = as<VideoDec>(call.reg(s0) - 0x48)->readBytes;
         const uint32_t a2Value2 = dmaN + 2;
         const uint32_t v0Value = dmaStart + dmaN;
-        const uint32_t buffSize = as<VideoDec>(call.reg(s0) - 0x48)->buffSize;
+        buffSize = as<VideoDec>(call.reg(s0) - 0x48)->buffSize;
         const uint32_t v0Value2 = v0Value << 11;
         const uint32_t bufBlocks = as<VideoDec>(call.reg(s0) - 0x48)->bufBlocks;
         const uint32_t v0Value3 = v0Value2 + readBytes;
@@ -505,7 +512,7 @@ afterWaitSema:
         call.leave(a1, readBytes);
         call.leave(a2, a2Value2);
     }
-    if (call.reg64(a0) == 0)
+    if (wide(buffSize) == 0)
     {
         ctx->pc = 0x2027a0;
         bozo_break(call.ram, call.ctx, call.rt, 0x7);
@@ -516,20 +523,20 @@ divided:
     {
         const uint32_t v1Value = call.reg(v1) - call.reg(a2);
         const uint32_t v1Value2 = v1Value << 11;
-        const uint32_t a1Value2 = v1Value2 - call.reg(a1);
+        a1Value2 = v1Value2 - call.reg(a1);
         call.leave(v1, v1Value2);
         call.leave(a1, a1Value2);
     }
     call.leave64(a3, ctx->hi);
     {
-        const uint32_t a0Value2 = call.reg(a0) - call.reg(a3);
-        const uint32_t v0Value4 = static_cast<int64_t>(wide(a0Value2)) < static_cast<int64_t>(call.reg64(a1));
+        a0Value2 = call.reg(a0) - call.reg(a3);
+        v0Value4 = static_cast<int64_t>(wide(a0Value2)) < static_cast<int64_t>(wide(a1Value2));
         call.leave(v0, v0Value4);
         call.leave(a0, a0Value2);
     }
-    if (call.reg64(v0) != 0)
+    if (wide(v0Value4) != 0)
     {
-        as<IntCell>(call.reg(s1))->value = call.reg(a0);
+        as<IntCell>(call.reg(s1))->value = a0Value2;
         goto wraps;
     }
     {
@@ -625,6 +632,14 @@ TMB_WAITS(0x202828);
 // & 0x0fffffff) when tags were added. Returns 1. Divides by n trap.
 TMB_ROUTINE(0x202878, "viBufAddDMA__FP5ViBuf", calls, none)
 {
+    uint32_t a2Value;
+    uint32_t bufBlocks;
+    uint32_t n;
+    uint32_t readBytes;
+    uint32_t s3Value;
+    uint32_t v0Value4;
+    uint32_t v1Value2;
+    uint32_t v1Value3;
     enum
     {
         v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8, s0 = 16, s1 = 17, s2 = 18, s3 = 19, s4 = 20, s5 = 21, s6 = 22, sp = 29, ra = 31
@@ -711,7 +726,7 @@ afterStop:
      if (call.callGuest(8, kGetFIFOindex, kAfterGetFIFOindex)) return;
 afterGetFIFOindex:
     {
-        const uint32_t bufBlocks = as<VideoDec>(call.reg(s2) - 0x48)->bufBlocks;
+        bufBlocks = as<VideoDec>(call.reg(s2) - 0x48)->bufBlocks;
         const uint32_t dmaStart = as<VideoDec>(call.reg(s2) - 0x48)->dmaStart;
         const uint32_t v0Value2 = call.reg(v0) + bufBlocks;
         call.leave(v0, v0Value2);
@@ -719,7 +734,7 @@ afterGetFIFOindex:
         call.leave(a2, 0xffffffffu);
         call.leave(a3, bufBlocks);
     }
-    if (call.reg64(a3) == 0)
+    if (wide(bufBlocks) == 0)
     {
         ctx->pc = 0x202908;
         bozo_break(call.ram, call.ctx, call.rt, 0x7);
@@ -739,26 +754,26 @@ retire:
     as<VideoDec>(call.reg(s2) - 0x48)->dmaStart = call.reg(a1);
     bozo::div(ctx->hi, ctx->lo, call.reg(t0), call.reg(a3));
     {
-        const uint32_t readBytes = as<VideoDec>(call.reg(s2) - 0x48)->readBytes;
-        const uint32_t a2Value = static_cast<int64_t>(call.reg64(a2)) < static_cast<int64_t>(wide(readBytes));
+        readBytes = as<VideoDec>(call.reg(s2) - 0x48)->readBytes;
+        a2Value = static_cast<int64_t>(call.reg64(a2)) < static_cast<int64_t>(wide(readBytes));
         const uint32_t v0Value3 = readBytes + 0x7ff;
         call.leave(v0, v0Value3);
         call.leave(v1, readBytes);
         call.leave(a2, a2Value);
     }
-    if (call.reg64(a2) != 0)
-        call.leave64(v0, call.reg64(v1));
+    if (wide(a2Value) != 0)
+        call.leave64(v0, wide(readBytes));
     {
-        const uint32_t s3Value = static_cast<uint32_t>(static_cast<int32_t>(call.reg(v0)) >> 11);
+        s3Value = static_cast<uint32_t>(static_cast<int32_t>(call.reg(v0)) >> 11);
         const uint32_t a0Value2 = s3Value << 11;
-        const uint32_t v1Value2 = call.reg(v1) - a0Value2;
+        v1Value2 = readBytes - a0Value2;
         call.leave(v1, v1Value2);
         call.leave(a0, a0Value2);
         call.leave(s3, s3Value);
     }
     call.leave64(s0, ctx->hi);
-    as<VideoDec>(call.reg(s2) - 0x48)->readBytes = call.reg(v1);
-    if (static_cast<int64_t>(call.reg64(s3)) <= 0)
+    as<VideoDec>(call.reg(s2) - 0x48)->readBytes = v1Value2;
+    if (static_cast<int64_t>(wide(s3Value)) <= 0)
         goto afterPrevTag;
     call.leave(v0, call.reg(a3) - 0x1);
     if (call.reg64(a3) == 0)
@@ -806,16 +821,16 @@ nextBlock:
 afterBlockTag:
     {
         const uint32_t s1Value = call.reg(s1) + 1;
-        const uint32_t n = as<ViBuf>(call.reg(s2))->n;
-        const uint32_t v1Value3 = call.reg(s0) + 1;
+        n = as<ViBuf>(call.reg(s2))->n;
+        v1Value3 = call.reg(s0) + 1;
         const uint32_t a1Value3 = static_cast<int64_t>(wide(s1Value)) < static_cast<int64_t>(call.reg64(s3));
         call.leave(v0, n);
         call.leave(v1, v1Value3);
         call.leave(a1, a1Value3);
         call.leave(s1, s1Value);
     }
-    bozo::div(ctx->hi, ctx->lo, call.reg(v1), call.reg(v0));
-    if (call.reg64(v0) == 0)
+    bozo::div(ctx->hi, ctx->lo, v1Value3, n);
+    if (wide(n) == 0)
     {
         ctx->pc = 0x2029f4;
         bozo_break(call.ram, call.ctx, call.rt, 0x7);
@@ -832,11 +847,11 @@ blockTagged:
 blocksAdded:
     {
         const uint32_t dmaN = as<VideoDec>(call.reg(s2) - 0x48)->dmaN;
-        const uint32_t v0Value4 = dmaN + call.reg(s3);
+        v0Value4 = dmaN + call.reg(s3);
         as<VideoDec>(call.reg(s2) - 0x48)->dmaN = v0Value4;
         call.leave(v0, v0Value4);
     }
-    if (call.reg64(v0) == 0)
+    if (wide(v0Value4) == 0)
         goto afterStart;
     call.leave(v0, 0xfff0000);
     if (call.reg64(s6) == 0)
@@ -984,6 +999,20 @@ TMB_WAITS(0x202a68);
 // 0; IPU_CTRL = the saved one; isActive = 1. Returns 1.
 TMB_ROUTINE(0x202b68, "viBufRestartDMA__FP5ViBuf", calls, none)
 {
+    uint64_t a0Value2;
+    uint64_t a0Value3;
+    uint32_t a1Value;
+    uint64_t a1Value2;
+    uint32_t a3Value;
+    uint32_t envD4Madr2;
+    uint64_t t1Value;
+    uint32_t tag2;
+    uint32_t v0Value4;
+    uint64_t v0Value7;
+    uint32_t v0Value8;
+    uint32_t v0Value9;
+    uint64_t v1Value5;
+    uint32_t v1Value6;
     enum
     {
         v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8, t1 = 9, t2 = 10, t3 = 11, t4 = 12, t5 = 13, t6 = 14, s0 = 16, s1 = 17, s2 = 18, s3 = 19, s4 = 20, s5 = 21, s6 = 22, sp = 29, ra = 31
@@ -1083,12 +1112,12 @@ TMB_ROUTINE(0x202b68, "viBufRestartDMA__FP5ViBuf", calls, none)
 afterWaitSema:
     {
         const uint32_t data = as<ViBuf>(call.reg(s0))->data;
-        const uint32_t v0Value4 = call.reg64(s2) < wide(data);
+        v0Value4 = call.reg64(s2) < wide(data);
         call.leave(v0, v0Value4);
         call.leave(a3, data);
         call.leave(t0, 0xfff0000);
     }
-    if (call.reg64(v0) == 0)
+    if (wide(v0Value4) == 0)
         goto otherBlock;
     {
         const uint32_t n = as<ViBuf>(call.reg(s0))->n;
@@ -1096,7 +1125,7 @@ afterWaitSema:
         const uint32_t v0Value5 = call.reg(a3) - call.reg(s2);
         const uint32_t a2Value = n << 11;
         const uint64_t t0Value = call.reg64(t0) | 0xffffull;
-        const uint32_t envD4Madr2 = as<ViBuf>(call.reg(s0))->envD4Madr;
+        envD4Madr2 = as<ViBuf>(call.reg(s0))->envD4Madr;
         const uint32_t s5Value2 = v0Value5 >> 4;
         const uint64_t s4Value = wide(tag) & t0Value;
         const uint32_t s2Value2 = call.reg(s2) + a2Value;
@@ -1111,15 +1140,15 @@ afterWaitSema:
         call.leave64(s4, s4Value);
         call.leave(s5, s5Value2);
     }
-    if (call.reg64(t1) == call.reg64(a3))
+    if (wide(envD4Madr2) == call.reg64(a3))
         goto tagId;
     {
         const uint32_t v0Value6 = call.reg(a3) + call.reg(a2);
-        const uint64_t v0Value7 = call.reg64(t1) ^ wide(v0Value6);
+        v0Value7 = call.reg64(t1) ^ wide(v0Value6);
         call.leave64(v0, v0Value7);
         call.leave(a0, 3);
     }
-    if (call.reg64(v0) == 0)
+    if (v0Value7 == 0)
         call.leave64(a0, 0);
 tagId:
     call.leave(v0, as<ViBuf>(call.reg(s0))->dmaStart);
@@ -1136,11 +1165,11 @@ blockDivided:
     bozo::div(ctx->hi, ctx->lo, call.reg(v0), call.reg(a1));
     {
         const uint64_t v1Value4 = call.reg64(v1) & call.reg64(t0);
-        const uint64_t v1Value5 = v1Value4 | call.reg64(a0);
+        v1Value5 = v1Value4 | call.reg64(a0);
         call.leave64(v1, v1Value5);
     }
     call.leave64(v0, ctx->hi);
-    call.leave64(s3, call.reg64(v1) | 0x100ull);
+    call.leave64(s3, v1Value5 | 0x100ull);
     if (static_cast<int64_t>(call.reg64(v0)) < 0)
         goto backOne;
     if (call.reg64(a1) == 0)
@@ -1152,11 +1181,11 @@ blockDivided:
 checkBlocks:
     {
         const uint32_t dmaN = as<ViBuf>(call.reg(s0))->dmaN;
-        const uint32_t v0Value8 = static_cast<int64_t>(call.reg64(v0)) < static_cast<int64_t>(wide(dmaN));
+        v0Value8 = static_cast<int64_t>(call.reg64(v0)) < static_cast<int64_t>(wide(dmaN));
         call.leave(v0, v0Value8);
         call.leave(v1, dmaN);
     }
-    if (call.reg64(v0) != 0)
+    if (wide(v0Value8) != 0)
     {
         call.leave(v1, as<ViBuf>(call.reg(s0))->envD3Madr);
         goto haveD3Qwc;
@@ -1189,14 +1218,14 @@ afterIndexOfStart:
         const uint32_t n2 = as<ViBuf>(call.reg(s0))->n;
         const uint32_t data2 = as<ViBuf>(call.reg(s0))->data;
         const uint32_t envD4Madr3 = as<ViBuf>(call.reg(s0))->envD4Madr;
-        const uint32_t v1Value6 = n2 << 11;
+        v1Value6 = n2 << 11;
         call.leave(v0, envD4Madr3);
         call.leave(v1, v1Value6);
         call.leave(t0, data2);
         call.leave(t3, 3);
         call.leave(t4, n2);
     }
-    if (call.reg64(v1) == 0)
+    if (wide(v1Value6) == 0)
     {
         ctx->pc = 0x202cc8;
         bozo_break(call.ram, call.ctx, call.rt, 0x7);
@@ -1209,16 +1238,16 @@ sizeDivided:
     bozo::divu(ctx->hi, ctx->lo, call.reg(v0), call.reg(v1));
     {
         const uint32_t dmaN2 = as<ViBuf>(call.reg(s0))->dmaN;
-        const uint32_t a3Value = call.reg(a3) - call.reg(a0);
+        a3Value = call.reg(a3) - call.reg(a0);
         const uint32_t v1Value7 = call.reg(s1) << 11;
-        const uint32_t v0Value9 = call.reg(a0) + dmaN2;
+        v0Value9 = call.reg(a0) + dmaN2;
         const uint32_t v1Value8 = call.reg(t0) + v1Value7;
-        const uint64_t t1Value = call.reg64(t1) | 0xffffull;
+        t1Value = call.reg64(t1) | 0xffffull;
         const uint32_t envD4Chcr2 = as<ViBuf>(call.reg(s0))->envD4Chcr;
         const uint32_t v1Value9 = v1Value8 - call.reg(s2);
-        const uint32_t tag2 = as<ViBuf>(call.reg(s0))->tag;
+        tag2 = as<ViBuf>(call.reg(s0))->tag;
         const uint32_t s5Value3 = v1Value9 >> 4;
-        const uint64_t a0Value2 = wide(envD4Chcr2) & t1Value;
+        a0Value2 = wide(envD4Chcr2) & t1Value;
         call.leave(v0, v0Value9);
         call.leave(v1, v1Value9);
         call.leave64(a0, a0Value2);
@@ -1229,36 +1258,36 @@ sizeDivided:
         call.leave(s5, s5Value3);
     }
     call.leave64(a1, ctx->hi);
-    bozo::div(ctx->hi, ctx->lo, call.reg(v0), call.reg(t4));
+    bozo::div(ctx->hi, ctx->lo, v0Value9, call.reg(t4));
     {
-        const uint32_t a1Value = call.reg(t0) + call.reg(a1);
+        a1Value = call.reg(t0) + call.reg(a1);
         const uint32_t v0Value10 = call.reg(s1) << 4;
-        const uint32_t v0Value11 = v0Value10 + call.reg(t2);
-        const uint64_t s4Value2 = wide(v0Value11) & call.reg64(t1);
+        const uint32_t v0Value11 = v0Value10 + tag2;
+        const uint64_t s4Value2 = wide(v0Value11) & t1Value;
         call.leave(v0, v0Value11);
         call.leave(a1, a1Value);
         call.leave64(s4, s4Value2);
     }
     call.leave64(a2, ctx->hi);
-    bozo::div(ctx->hi, ctx->lo, call.reg(a3), call.reg(t4));
+    bozo::div(ctx->hi, ctx->lo, a3Value, call.reg(t4));
     {
         const uint32_t a2Value2 = call.reg(a2) << 11;
         const uint32_t t0Value2 = call.reg(t0) + a2Value2;
-        const uint64_t a1Value2 = call.reg64(a1) ^ wide(t0Value2);
+        a1Value2 = wide(a1Value) ^ wide(t0Value2);
         call.leave64(a1, a1Value2);
         call.leave(a2, a2Value2);
         call.leave(t0, t0Value2);
     }
-    if (call.reg64(a1) == 0)
+    if (a1Value2 == 0)
         call.leave64(t3, 0);
     {
         const uint32_t t3Value = call.reg(t3) << 28;
-        const uint64_t a0Value3 = call.reg64(a0) | wide(t3Value);
+        a0Value3 = a0Value2 | wide(t3Value);
         call.leave64(a0, a0Value3);
         call.leave(t3, t3Value);
     }
     call.leave64(v0, ctx->hi);
-    call.leave64(s3, call.reg64(a0) | 0x100ull);
+    call.leave64(s3, a0Value3 | 0x100ull);
     if (static_cast<int64_t>(call.reg64(v0)) < 0)
         goto storeStart2;
     if (call.reg64(t4) == 0)
@@ -1530,6 +1559,8 @@ TMB_WAITS(0x202f20);
 // is the tail call.
 TMB_ROUTINE(0x202f70, "viBufFlush__FP5ViBuf", calls, none)
 {
+    uint32_t a1Value;
+    uint32_t v0Value;
     enum
     {
         v0 = 2, v1 = 3, a0 = 4, a1 = 5, s0 = 16, sp = 29, ra = 31
@@ -1561,9 +1592,9 @@ afterWaitSema:
     {
         const uint32_t readBytes = as<VideoDec>(viBuf - 0x48)->readBytes;
         const uint32_t sema2 = as<VideoDec>(viBuf - 0x48)->sema;
-        const uint32_t a1Value = readBytes + 0x7ff;
+        a1Value = readBytes + 0x7ff;
         const uint64_t savedRa = as<ViBufFlushFrame>(call.sp())->savedRa;
-        const uint32_t v0Value = static_cast<int64_t>(0xffffffffffffffffull) < static_cast<int64_t>(wide(a1Value));
+        v0Value = static_cast<int64_t>(0xffffffffffffffffull) < static_cast<int64_t>(wide(a1Value));
         const uint32_t v1Value = readBytes + 0xffe;
         call.leave(v0, v0Value);
         call.leave(v1, v1Value);
@@ -1571,8 +1602,8 @@ afterWaitSema:
         call.leave(a1, a1Value);
         call.leave64(ra, savedRa);
     }
-    if (call.reg64(v0) != 0)
-        call.leave64(v1, call.reg64(a1));
+    if (wide(v0Value) != 0)
+        call.leave64(v1, wide(a1Value));
     {
         const uint32_t v1Value2 = static_cast<uint32_t>(static_cast<int32_t>(call.reg(v1)) >> 11);
         const uint32_t v1Value3 = v1Value2 << 11;
@@ -1593,6 +1624,13 @@ TMB_WAITS(0x202f70);
 // Stops at the first stamp that does not overlap. Returns 0. A hand-made frame (s0 saved at sp).
 TMB_ROUTINE(0x202fc0, "viBufModifyPts__FP5ViBufP9TimeStamp", calls, none)
 {
+    uint32_t len;
+    uint32_t len2;
+    uint32_t nTs;
+    uint32_t pos;
+    uint32_t v0Value4;
+    uint32_t v1Value;
+    uint32_t v1Value2;
     enum
     {
         v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8, t1 = 9, t2 = 10, t3 = 11, t4 = 12, t5 = 13, t6 = 14, t7 = 15, s0 = 16, t8 = 24, t9 = 25, sp = 29
@@ -1639,7 +1677,7 @@ TMB_ROUTINE(0x202fc0, "viBufModifyPts__FP5ViBufP9TimeStamp", calls, none)
         const uint64_t a1Value = call.reg64(a1);
         const uint32_t wtTs = as<ViBuf>(static_cast<uint32_t>(a0Value))->wtTs;
         const uint32_t countTs = as<ViBuf>(static_cast<uint32_t>(a0Value))->countTs;
-        const uint32_t nTs = as<ViBuf>(static_cast<uint32_t>(a0Value))->nTs;
+        nTs = as<ViBuf>(static_cast<uint32_t>(a0Value))->nTs;
         const uint32_t v0Value = wtTs - countTs;
         const uint32_t v0Value2 = v0Value + nTs;
         call.leave(v0, v0Value2);
@@ -1649,7 +1687,7 @@ TMB_ROUTINE(0x202fc0, "viBufModifyPts__FP5ViBufP9TimeStamp", calls, none)
         call.leave64(t5, a1Value);
         call.leave(t8, 1);
     }
-    if (call.reg64(t1) == 0)
+    if (wide(nTs) == 0)
     {
         ctx->pc = 0x202fec;
         bozo_break(call.ram, call.ctx, call.rt, 0x7);
@@ -1669,17 +1707,17 @@ oldest:
         goto restore;
     call.leave(v0, 0x18);
     call.leave(v1, as<ViBuf>(call.reg(t3))->ts);
-    call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(t4), call.reg(v0)));
+    call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(t4), 0x18u));
     {
         const uint32_t timeStamp = call.reg(v1) + call.reg(v0);
         // type: timeStamp TimeStamp
-        const uint32_t len = as<TimeStamp>(timeStamp)->len;
+        len = as<TimeStamp>(timeStamp)->len;
         const uint64_t savedS0 = as<ViBufModifyPtsFrame>(call.sp())->savedS0;
         call.leave(a1, timeStamp);
         call.leave(t0, len);
         call.leave64(s0, savedS0);
     }
-    if (call.reg64(t0) == 0)
+    if (wide(len) == 0)
         goto finish;
     call.leave(a3, as<TimeStamp>(call.reg(t5))->len);
     call.move(s0, v1);
@@ -1699,16 +1737,16 @@ nextTs:
     }
 overlap:
     {
-        const uint32_t pos = as<TimeStamp>(call.reg(t5))->pos;
+        pos = as<TimeStamp>(call.reg(t5))->pos;
         const uint32_t v0Value3 = call.reg(a0) + call.reg(t2);
-        const uint32_t v0Value4 = v0Value3 - pos;
+        v0Value4 = v0Value3 - pos;
         call.leave(v0, v0Value4);
         call.leave(a2, pos);
     }
-    bozo::div(ctx->hi, ctx->lo, call.reg(v0), call.reg(t2));
+    bozo::div(ctx->hi, ctx->lo, v0Value4, call.reg(t2));
     call.leave64(v1, ctx->hi);
     call.leave(v1, static_cast<int64_t>(call.reg64(v1)) < static_cast<int64_t>(call.reg64(a3)));
-    call.leave(v0, call.reg(a2) + call.reg(a3));
+    call.leave(v0, pos + call.reg(a3));
     if (call.reg64(v1) == 0)
         goto noOverlap;
     if (call.reg64(t2) == call.reg64(t7))
@@ -1720,11 +1758,11 @@ overlap:
 cut:
     {
         const uint32_t v0Value5 = call.reg(v0) - call.reg(a0);
-        const uint32_t v1Value = static_cast<int64_t>(call.reg64(t0)) < static_cast<int64_t>(wide(v0Value5));
+        v1Value = static_cast<int64_t>(call.reg64(t0)) < static_cast<int64_t>(wide(v0Value5));
         call.leave(v0, v0Value5);
         call.leave(v1, v1Value);
     }
-    if (call.reg64(v1) != 0)
+    if (wide(v1Value) != 0)
         call.leave64(v0, call.reg64(t0));
     call.leave(a0, call.reg(a0) + call.reg(v0));
     bozo::div(ctx->hi, ctx->lo, call.reg(a0), call.reg(t2));
@@ -1750,12 +1788,12 @@ dropOne:
     {
         const uint32_t nTs2 = as<ViBuf>(call.reg(t3))->nTs;
         const uint32_t v0Value6 = call.reg(v0) - 0x1;
-        const uint32_t v1Value2 = static_cast<int64_t>(call.reg64(t6)) < static_cast<int64_t>(wide(v0Value6));
+        v1Value2 = static_cast<int64_t>(call.reg64(t6)) < static_cast<int64_t>(wide(v0Value6));
         call.leave(v0, v0Value6);
         call.leave(v1, v1Value2);
         call.leave(t1, nTs2);
     }
-    if (call.reg64(v1) == 0)
+    if (wide(v1Value2) == 0)
         call.leave64(v0, 0);
     as<ViBuf>(call.reg(t3))->countTs = call.reg(v0);
     goto advance;
@@ -1782,12 +1820,12 @@ advanced:
     {
         const uint32_t timeStamp2 = call.reg(v0) + call.reg(s0);
         // type: timeStamp2 TimeStamp
-        const uint32_t len2 = as<TimeStamp>(timeStamp2)->len;
+        len2 = as<TimeStamp>(timeStamp2)->len;
         call.leave(v0, len2);
         call.leave(a1, timeStamp2);
         call.leave(t0, len2);
     }
-    if (call.reg64(v0) == 0)
+    if (wide(len2) == 0)
         goto restore;
     call.leave(v0, as<TimeStamp>(call.reg(t5))->len);
     call.move(a3, v0);
@@ -1810,6 +1848,13 @@ TMB_RESUMES(0x202fc0, 0x202ff0u, 0x203040u, 0x20304cu, 0x203074u, 0x2030bcu, 0x2
 // count_ts + 1, wt_ts = (wt_ts + 1) % n_ts; returns 1 when stored (or both negative), else 0.
 TMB_ROUTINE(0x203130, "viBufPutTs__FP5ViBufP9TimeStamp", calls, none)
 {
+    uint32_t countTs2;
+    uint32_t len;
+    uint32_t nTs2;
+    uint32_t timeStamp;
+    uint32_t v1Value;
+    uint32_t v1Value2;
+    uint32_t wtTs;
     enum
     {
         v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, s0 = 16, s1 = 17, s2 = 18, sp = 29, ra = 31
@@ -1862,13 +1907,13 @@ afterWaitSema:
     {
         const uint32_t countTs = as<ViBuf>(viBuf)->countTs;
         const uint32_t nTs = as<ViBuf>(viBuf)->nTs;
-        const uint32_t v1Value = static_cast<int64_t>(wide(countTs)) < static_cast<int64_t>(wide(nTs));
+        v1Value = static_cast<int64_t>(wide(countTs)) < static_cast<int64_t>(wide(nTs));
         const uint64_t s0Value = call.reg64(s0);
         call.leave(v0, nTs);
         call.leave(v1, v1Value);
         call.leave64(a0, s0Value);
     }
-    if (call.reg64(v1) == 0)
+    if (wide(v1Value) == 0)
         goto release;
     call.move(a1, s1);
     if (call.callGuest(8, kViBufModifyPts, kAfterViBufModifyPts)) return;
@@ -1887,39 +1932,39 @@ afterViBufModifyPts:
 store:
     call.leave(a3, 0x18);
     call.leave(a2, as<ViBuf>(viBuf)->ts);
-    call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(v0), call.reg(a3)));
+    call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(v0), 0x18u));
     {
         const uint32_t pos = as<TimeStamp>(call.reg(s1))->pos;
-        const uint32_t timeStamp = call.reg(v0) + call.reg(a2);
+        timeStamp = call.reg(v0) + call.reg(a2);
         // type: timeStamp TimeStamp
         as<TimeStamp>(timeStamp)->pos = pos;
         as<TimeStamp>(timeStamp)->pts = call.reg64(a0);
-        const uint32_t wtTs = as<ViBuf>(viBuf)->wtTs;
-        const uint32_t len = as<TimeStamp>(call.reg(s1))->len;
+        wtTs = as<ViBuf>(viBuf)->wtTs;
+        len = as<TimeStamp>(call.reg(s1))->len;
         call.leave(v0, timeStamp);
         call.leave(v1, pos);
         call.leave(a0, wtTs);
         call.leave(a1, len);
     }
-    call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(a0), call.reg(a3)));
+    call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, wtTs, 0x18u));
     {
         const uint32_t timeStamp2 = call.reg(v1) + call.reg(a2);
         const uint64_t dts = as<TimeStamp>(call.reg(s1))->dts;
         // type: timeStamp2 TimeStamp
-        as<TimeStamp>(timeStamp2)->len = call.reg(a1);
-        as<TimeStamp>(call.reg(v0))->dts = dts;
+        as<TimeStamp>(timeStamp2)->len = len;
+        as<TimeStamp>(timeStamp)->dts = dts;
         const uint32_t wtTs2 = as<ViBuf>(viBuf)->wtTs;
-        const uint32_t nTs2 = as<ViBuf>(viBuf)->nTs;
-        const uint32_t v1Value2 = wtTs2 + 1;
-        const uint32_t countTs2 = as<ViBuf>(viBuf)->countTs;
+        nTs2 = as<ViBuf>(viBuf)->nTs;
+        v1Value2 = wtTs2 + 1;
+        countTs2 = as<ViBuf>(viBuf)->countTs;
         call.leave(v0, countTs2);
         call.leave(v1, v1Value2);
         call.leave(a0, nTs2);
     }
-    bozo::div(ctx->hi, ctx->lo, call.reg(v1), call.reg(a0));
-    call.leave(v0, call.reg(v0) + 1);
+    bozo::div(ctx->hi, ctx->lo, v1Value2, nTs2);
+    call.leave(v0, countTs2 + 1);
     as<ViBuf>(viBuf)->countTs = call.reg(v0);
-    if (call.reg64(a0) == 0)
+    if (wide(nTs2) == 0)
     {
         ctx->pc = 0x2031e8;
         bozo_break(call.ram, call.ctx, call.rt, 0x7);
@@ -1945,6 +1990,12 @@ TMB_WAITS(0x203130);
 // position is returned in ts (pts, dts) and removed (pts/dts = -1, count_ts - 1). Returns 1.
 TMB_ROUTINE(0x203220, "viBufGetTs__FP5ViBufP9TimeStamp", calls, none)
 {
+    uint32_t countTs;
+    uint64_t dts;
+    uint32_t len;
+    uint32_t v0Value7;
+    uint32_t v1Value4;
+    uint32_t v1Value5;
     enum
     {
         v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8, t1 = 9, t2 = 10, t3 = 11, t4 = 12, s0 = 16, s1 = 17, s2 = 18, s3 = 19, s4 = 20, s5 = 21, sp = 29, ra = 31
@@ -2070,45 +2121,45 @@ tsDivided:
         const uint32_t timeStamp = call.reg(v0) + call.reg(t3);
         // type: timeStamp TimeStamp
         const uint32_t pos = as<TimeStamp>(timeStamp)->pos;
-        const uint32_t len = as<TimeStamp>(timeStamp)->len;
-        const uint32_t v1Value4 = call.reg(s0) - pos;
+        len = as<TimeStamp>(timeStamp)->len;
+        v1Value4 = call.reg(s0) - pos;
         call.leave(v1, v1Value4);
         call.leave(a0, len);
         call.leave(a3, timeStamp);
     }
-    bozo::div(ctx->hi, ctx->lo, call.reg(v1), call.reg(s3));
+    bozo::div(ctx->hi, ctx->lo, v1Value4, call.reg(s3));
     call.leave64(v0, ctx->hi);
-    call.leave(v0, static_cast<int64_t>(call.reg64(v0)) < static_cast<int64_t>(call.reg64(a0)));
+    call.leave(v0, static_cast<int64_t>(call.reg64(v0)) < static_cast<int64_t>(wide(len)));
     call.leave(a2, 0xffffffff);
     if (call.reg64(v0) == 0)
         goto tsDone;
     {
         const uint64_t pts = as<TimeStamp>(call.reg(a3))->pts;
-        const uint32_t countTs = as<ViBuf>(call.reg(s2))->countTs;
+        countTs = as<ViBuf>(call.reg(s2))->countTs;
         as<TimeStamp>(call.reg(s5))->pts = pts;
-        const uint32_t v1Value5 = static_cast<int64_t>(wide(countTs)) < 2;
-        const uint64_t dts = as<TimeStamp>(call.reg(a3))->dts;
+        v1Value5 = static_cast<int64_t>(wide(countTs)) < 2;
+        dts = as<TimeStamp>(call.reg(a3))->dts;
         call.leave(v0, countTs);
         call.leave(v1, v1Value5);
         call.leave(a0, countTs);
         call.leave64(a1, dts);
         call.leave(s4, 1);
     }
-    if (call.reg64(v1) == 0)
-        call.leave64(v0, call.reg64(s4));
-    call.leave(a0, call.reg(a0) - call.reg(v0));
-    as<TimeStamp>(call.reg(s5))->dts = call.reg64(a1);
+    if (wide(v1Value5) == 0)
+        call.leave64(v0, 1ull);
+    call.leave(a0, countTs - call.reg(v0));
+    as<TimeStamp>(call.reg(s5))->dts = dts;
     as<TimeStamp>(call.reg(a3))->dts = call.reg64(a2);
     as<ViBuf>(call.reg(s2))->countTs = call.reg(a0);
     as<TimeStamp>(call.reg(a3))->pts = call.reg64(a2);
 tsDone:
     {
         const uint32_t t1Value = call.reg(t1) + 1;
-        const uint32_t v0Value7 = static_cast<int64_t>(wide(t1Value)) < static_cast<int64_t>(call.reg64(t2));
+        v0Value7 = static_cast<int64_t>(wide(t1Value)) < static_cast<int64_t>(call.reg64(t2));
         call.leave(v0, v0Value7);
         call.leave(t1, t1Value);
     }
-    if (call.reg64(v0) == 0)
+    if (wide(v0Value7) == 0)
         goto release;
     call.leave(v0, call.reg(t4) + call.reg(t0));
     if (call.reg64(s4) == 0)

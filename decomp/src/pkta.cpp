@@ -146,6 +146,8 @@ TMB_PORT_ORIGINAL(0x1eaf84);
 // a1 the write pointer, a2 the quadword count, t0 the matrix set's list (0 without), t5 the MSCAL word.
 TMB_ROUTINE(0x1eaae8, "pktAddVu1ObjAsm", calls, none)
 {
+    uint64_t chanColorR;
+    uint64_t lightCount;
     enum
     {
         v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8, t1 = 9, t2 = 10, t3 = 11, t4 = 12, t5 = 13, t6 = 14, t7 = 15, s0 = 16, s4 = 20, s5 = 21, s6 = 22, s7 = 23, t8 = 24, t9 = 25, fp = 30
@@ -289,13 +291,13 @@ noMatrices:
     call.leave(a2, 1);
 lights:
     {
-        const uint64_t lightCount = static_cast<uint64_t>(static_cast<int16_t>(std::bit_cast<uint16_t>(as<hierobject>(call.reg(s5))->lightCount)));
+        lightCount = static_cast<uint64_t>(static_cast<int16_t>(std::bit_cast<uint16_t>(as<hierobject>(call.reg(s5))->lightCount)));
         const uint32_t t2Value = call.reg(fp) >> 10;
         const uint64_t t2Value2 = wide(t2Value) & 0x1ull;
         call.leave64(t1, lightCount);
         call.leave64(t2, t2Value2);
     }
-    if (call.reg64(t1) == 0)
+    if (lightCount == 0)
         goto base;
     tmb::decomp::lifted::ld128(call, (call.reg(s0) + 0x100), &call.ctx->r[t3]);
     call.leave(t4, 0 + 0);
@@ -432,7 +434,7 @@ scale:
     if (call.reg64(t0) == 0)
         goto tint;
     {
-        const uint64_t chanColorR = static_cast<uint64_t>(static_cast<int16_t>(std::bit_cast<uint16_t>(as<hierobject>(call.reg(s5))->chanColorR)));
+        chanColorR = static_cast<uint64_t>(static_cast<int16_t>(std::bit_cast<uint16_t>(as<hierobject>(call.reg(s5))->chanColorR)));
         const uint32_t channelValues4 = as<animCharInstance>(call.reg(t0) - 0x4)->channelValues;
         const uint32_t t5Value = static_cast<uint32_t>(chanColorR) << 2;
         const uint64_t chanColorG = static_cast<uint64_t>(static_cast<int16_t>(std::bit_cast<uint16_t>(as<hierobject>(call.reg(s5))->chanColorG)));
@@ -442,7 +444,7 @@ scale:
         call.leave64(t2, chanColorG);
         call.leave(t5, t5Value2);
     }
-    if (static_cast<int64_t>(call.reg64(v1)) < 0)
+    if (static_cast<int64_t>(chanColorR) < 0)
         goto colorG;
     f[1] = std::bit_cast<uint32_t>(as<animchannel>(call.reg(t5))->value);
     // type: a1 QwData

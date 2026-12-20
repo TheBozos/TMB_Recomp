@@ -168,23 +168,27 @@ TMB_ROUTINE(0x137bd8, "Init__5CableP10Helicopter", calls, none)
     {
         call.open64(0x30, {{s1, 0x10}, {s0, 0}, {ra, 0x20}});
         {
-            const uint64_t helicopter = call.reg64(a1);
-            const uint64_t cable = call.reg64(a0);
-            const uint32_t pICKUP_CYCLE = element<&GameBss::PICKUP_CYCLE>(sym::PICKUP_CYCLE);
-            const uint32_t model = as<Helicopter>(static_cast<uint32_t>(helicopter))->model;
-            const uint32_t game = sdata->game;
-            as<Helicopter>(static_cast<uint32_t>(cable) - 0xe8)->cableCycleIndex = 0;
-            const uint32_t a2Value = model + 0x10;
-            const uint32_t a0Value2 = game + kPickups;
-            call.leave(v0, 0x500000);
-            call.leave(v1, game);
-            call.leave(a0, a0Value2);
-            call.leave(a1, pICKUP_CYCLE);
-            call.leave(a2, a2Value);
-            call.leave64(s0, cable);
-            cableSaved = call.reg(s0);
-            call.leave64(s1, helicopter);
-            helicopterSaved = call.reg(s1);
+            {
+                const uint64_t helicopter = call.reg64(a1);
+                const uint64_t cable = call.reg64(a0);
+                const uint32_t pICKUP_CYCLE = element<&GameBss::PICKUP_CYCLE>(sym::PICKUP_CYCLE);
+                const uint32_t model = as<Helicopter>(static_cast<uint32_t>(helicopter))->model;
+                const uint32_t game = sdata->game;
+                as<Helicopter>(static_cast<uint32_t>(cable) - 0xe8)->cableCycleIndex = 0;
+                const uint32_t a2Value = model + 0x10;
+                const uint32_t a0Value2 = game + kPickups;
+                const uint64_t s0Value = cable;
+                cableSaved = static_cast<uint32_t>(s0Value);
+                const uint64_t s1Value = helicopter;
+                helicopterSaved = static_cast<uint32_t>(s1Value);
+                call.leave(v0, 0x500000);
+                call.leave(v1, game);
+                call.leave(a0, a0Value2);
+                call.leave(a1, pICKUP_CYCLE);
+                call.leave(a2, a2Value);
+                call.leave64(s0, s0Value);
+                call.leave64(s1, s1Value);
+            }
         }
         if (call.callGuest(8, kCreatePickup, kCreated))
             return;
@@ -335,14 +339,20 @@ TMB_ROUTINE(0x138eb8, "GetClosestPlayer__10Helicopter", calls, none)
     }
     {
         call.open64(0x60, {{s1, 0x10}, {ra, 0x50}, {s4, 0x40}, {s3, 0x30}, {s2, 0x20}, {s0, 0}});
-        const uint32_t game = sdata->game;
-        call.leave(v1, game);
-        call.leave(v0, game + kGamePage);
-        call.move(s1, a0);
-        self = call.reg(s1);
-        // type: s1 Helicopter
-        call.leave(s0, call.read<uint32_t>(game + kGamePage + kPlayers));
-        call.leave(s3, call.read<uint32_t>(game + kGamePage + kPlayerCount));
+        {
+            const uint32_t game = sdata->game;
+            const uint32_t v0Value2 = game + kGamePage;
+            const uint64_t a0Value2 = call.reg64(a0);
+            self = static_cast<uint32_t>(a0Value2);
+            // type: a0Value2 Helicopter
+            const uint32_t s0Value = call.read<uint32_t>(game + kGamePage + kPlayers);
+            const uint32_t s3Value = call.read<uint32_t>(game + kGamePage + kPlayerCount);
+            call.leave(v0, v0Value2);
+            call.leave(v1, game);
+            call.leave(s0, s0Value);
+            call.leave64(s1, a0Value2);
+            call.leave(s3, s3Value);
+        }
         if (call.reg64(s0) == 0)
         {
             call.move(s0, v1);
@@ -367,9 +377,13 @@ firstMeasured:
 compare:
     {
         const bool any = more();
-        call.leave(v0, any ? 1 : 0);
-        call.leave(s4, kGamePage);
-        kGamePageSaved = call.reg(s4);
+        {
+            const uint32_t v0Value3 = any ? 1 : 0;
+            const uint32_t s4Value = kGamePage;
+            kGamePageSaved = s4Value;
+            call.leave(v0, v0Value3);
+            call.leave(s4, s4Value);
+        }
         if (!any)
             goto done;
         call.leave(v0, sdata->game);
@@ -721,10 +735,14 @@ TMB_ROUTINE(0x137c58, "Update__5CableP10Helicopter", calls, none)
     case 0:
     {
         call.open64(0x40, {{s1, 0x20}, {s0, 0x10}});
-        call.leave(v0, 0x4e0000);
-        call.leave(v1, kOffset);
-        call.move(s1, a0);
-        self = call.reg(s1);
+        {
+            const uint32_t v1Value = kOffset;
+            const uint64_t a0Value3 = call.reg64(a0);
+            self = static_cast<uint32_t>(a0Value3);
+            call.leave(v0, 0x4e0000);
+            call.leave(v1, v1Value);
+            call.leave64(s1, a0Value3);
+        }
         call.open64(0, {{ra, 0x30}});
         {
             const uint64_t a0Value = call.read<uint64_t>(kOffset);
@@ -849,9 +867,12 @@ TMB_ROUTINE(0x138fa0, "GetNextAttractPt__10Helicopter", calls, none)
     case 0:
     {
         call.open64(0x30, {{s1, 0x10}, {s0, 0}});
-        call.leave(v0, 0x30);
-        call.move(s1, a0);
-        helicopter = call.reg(s1);
+        {
+            const uint64_t a0Value2 = call.reg64(a0);
+            helicopter = static_cast<uint32_t>(a0Value2);
+            call.leave(v0, 0x30);
+            call.leave64(s1, a0Value2);
+        }
         call.open64(0, {{ra, 0x20}});
         const uint32_t self = helicopter;
         call.leave(a0, as<Helicopter>(self)->currentPoint);
@@ -1564,17 +1585,24 @@ TMB_ROUTINE(0x137d78, "InitHelisBefore__11Helicopters", calls, none)
         call.open64(0xc0, {{s3, 0x30}, {fp, 0x80}, {s7, 0x70}, {s6, 0x60}, {s5, 0x50}, {s4, 0x40}, {s2, 0x20},
                            {s1, 0x10}, {s0, 0}});
         const uint32_t self = call.reg(a0);
-        call.leave(v0, 1);
-        call.leave(s3, self);
-        selfSaved = call.reg(s3);
-        call.leave(fp, 0xb);
-        call.leave(s7, self + 7);
-        call.leave(s6, self + 4);
-        call.leave(s5, 0);
-        call.leave(s4, self + 0x620);
-        call.leave(s2, self + 0x660);
-        call.leave(s1, 2);
-        call.leave(s0, self + 0x630);
+        {
+            selfSaved = self;
+            const uint32_t s7Value = self + 7;
+            const uint32_t s6Value = self + 4;
+            const uint32_t s4Value = self + 0x620;
+            const uint32_t s2Value = self + 0x660;
+            const uint32_t s0Value = self + 0x630;
+            call.leave(v0, 1);
+            call.leave(s0, s0Value);
+            call.leave(s1, 2);
+            call.leave(s2, s2Value);
+            call.leave(s3, self);
+            call.leave(s4, s4Value);
+            call.leave(s5, 0);
+            call.leave(s6, s6Value);
+            call.leave(s7, s7Value);
+            call.leave(fp, 0xb);
+        }
         const uint32_t sp = call.sp();
         as<HelicoptersInitHelisBeforeFrame>(sp)->savedF23 = f[23];
         as<HelicoptersInitHelisBeforeFrame>(sp)->savedF22 = f[22];

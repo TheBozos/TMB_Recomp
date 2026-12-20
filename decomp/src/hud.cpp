@@ -574,10 +574,13 @@ TMB_ROUTINE(0x13d4d8, "InitBeforeDbLoad__3Hudi", calls, none)
     case 0:
     {
         call.open64(0x30, {{s0, 0x10}, {ra, 0x20}});
-        call.leave(v1, 0x68);
-        call.leave(v0, 0x2f);
-        call.move(s0, a0);
-        self = call.reg(s0);
+        {
+            const uint64_t a0Value2 = call.reg64(a0);
+            self = static_cast<uint32_t>(a0Value2);
+            call.leave(v0, 0x2f);
+            call.leave(v1, 0x68);
+            call.leave64(s0, a0Value2);
+        }
         const uint32_t hud = self;
         as<Hud>(hud)->vehicle = 0;
         as<Hud>(hud)->weapon4BlinkOn = 0;
@@ -991,16 +994,19 @@ TMB_ROUTINE(0x13d660, "InitAfterDbLoad__3Hud", calls, none)
     }
     call.open64(0x50, {{s2, 0x30}, {ra, 0x40}, {s1, 0x20}, {s0, 0x10}});
     {
-        const uint32_t shell = sdata->shell;
-        const uint64_t v1Value = 0x10000ull | 0x8000ull;
-        const uint32_t v0Value = shell + static_cast<uint32_t>(v1Value);
-        const uint64_t a0Value = call.reg64(a0);
-        const uint32_t numPlayers = fieldAt<&ShellInfo::numPlayers>(v0Value + 0x2360);
-        call.leave(v0, v0Value);
-        call.leave(v1, numPlayers);
-        call.leave(a0, 1);
-        call.leave64(s2, a0Value);
-        self = call.reg(s2);
+        {
+            const uint32_t shell = sdata->shell;
+            const uint64_t v1Value = 0x10000ull | 0x8000ull;
+            const uint32_t v0Value = shell + static_cast<uint32_t>(v1Value);
+            const uint64_t a0Value = call.reg64(a0);
+            const uint32_t numPlayers = fieldAt<&ShellInfo::numPlayers>(v0Value + 0x2360);
+            const uint64_t s2Value = a0Value;
+            self = static_cast<uint32_t>(s2Value);
+            call.leave(v0, v0Value);
+            call.leave(v1, numPlayers);
+            call.leave(a0, 1);
+            call.leave64(s2, s2Value);
+        }
     }
     if (call.reg64(v1) == call.reg64(a0))
         goto L_13d6a4;
@@ -1607,13 +1613,16 @@ TMB_ROUTINE(0x142918, "UpdateMessage__3Hud", calls, none)
     }
     call.open64(0x30, {{s0, 0x10}, {ra, 0x20}});
     {
-        const uint64_t a0Value = call.reg64(a0);
-        const uint32_t messageTime = as<Hud>(static_cast<uint32_t>(a0Value))->messageTime;
-        const uint32_t v0Value = messageTime - 0x1;
-        as<Hud>(static_cast<uint32_t>(a0Value))->messageTime = v0Value;
-        call.leave(v0, v0Value);
-        call.leave64(s0, a0Value);
-        self = call.reg(s0);
+        {
+            const uint64_t a0Value = call.reg64(a0);
+            const uint32_t messageTime = as<Hud>(static_cast<uint32_t>(a0Value))->messageTime;
+            const uint32_t v0Value = messageTime - 0x1;
+            as<Hud>(static_cast<uint32_t>(a0Value))->messageTime = v0Value;
+            const uint64_t s0Value = a0Value;
+            self = static_cast<uint32_t>(s0Value);
+            call.leave(v0, v0Value);
+            call.leave64(s0, s0Value);
+        }
     }
     if (static_cast<int64_t>(call.reg64(v0)) > 0)
         goto L_142984;
@@ -4261,22 +4270,25 @@ TMB_ROUTINE(0x13b880, "updateCounters__3Hud", calls, none)
     }
     call.open64(0x50, {{s2, 0x30}, {s0, 0x10}, {ra, 0x40}, {s1, 0x20}});
     {
-        const uint32_t shell = sdata->shell;
-        const uint64_t v0Value = 0x10000ull | 0x8000ull;
-        const uint64_t a0Value = call.reg64(a0);
-        const uint32_t a0Value2 = shell + static_cast<uint32_t>(v0Value);
-        const uint32_t vehicle = as<Hud>(static_cast<uint32_t>(a0Value))->vehicle;
-        const uint32_t gameMode = fieldAt<&ShellInfo::gameMode>(a0Value2 + 0x235c);
-        const uint32_t playerIndex = as<Vehicle>(vehicle)->playerIndex;
-        call.leave(v0, 4);
-        call.leave(v1, gameMode);
-        call.leave(a0, a0Value2);
-        call.leave(a1, playerIndex);
-        call.leave(a2, vehicle);
-        call.leave(t0, shell);
-        call.leave64(s0, a0Value);
-        self = call.reg(s0);
-        call.leave(s2, 0);
+        {
+            const uint32_t shell = sdata->shell;
+            const uint64_t v0Value = 0x10000ull | 0x8000ull;
+            const uint64_t a0Value = call.reg64(a0);
+            const uint32_t a0Value2 = shell + static_cast<uint32_t>(v0Value);
+            const uint32_t vehicle = as<Hud>(static_cast<uint32_t>(a0Value))->vehicle;
+            const uint32_t gameMode = fieldAt<&ShellInfo::gameMode>(a0Value2 + 0x235c);
+            const uint32_t playerIndex = as<Vehicle>(vehicle)->playerIndex;
+            const uint64_t s0Value = a0Value;
+            self = static_cast<uint32_t>(s0Value);
+            call.leave(v0, 4);
+            call.leave(v1, gameMode);
+            call.leave(a0, a0Value2);
+            call.leave(a1, playerIndex);
+            call.leave(a2, vehicle);
+            call.leave(t0, shell);
+            call.leave64(s0, s0Value);
+            call.leave(s2, 0);
+        }
     }
     if (call.reg64(v1) != call.reg64(v0))
         goto nByVehicle;

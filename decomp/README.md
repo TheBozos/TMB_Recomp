@@ -332,6 +332,29 @@ is the low word. A declaration whose name is used after its run splits the run, 
 
 First pass, verify v53: 12,819 runs, 45,251 register writes made locals, 16,818 of them constants folded away.
 
+`tools/tmb_decomp_deadregs.py` then drops a register write that dies: on the one path the code takes after it (plain
+statements, labels, the braces of plain blocks and of an `if` without an `else`), the register is written again before
+anything reads it, with no call, checkpoint, branch, loop end or exit in between, and the value has no side effect.
+
+`tools/tmb_decomp_params.py` names the arguments. An argument register read straight from the entry (before any label,
+loop, call, lambda or write of it) reads a parameter named after its class from the mangled name, declared at the
+routine's top (`const uint32_t hud = call.arg(0);`).
+
+`tools/tmb_decomp_saved.py` names the saved registers. A callee-saved register (s0..s7, fp) the routine writes once
+holds one thing from there on, since the callees keep it. It gets a named local that mirrors it: declared at the
+routine's top from the register (what a resume re-entering there finds), and set again right after the write
+(`self = call.reg(s1);`). Its 32-bit reads then read the name. This needs the mirror to equal the register's low word
+everywhere: one write, not in a braceless body; the frame's restore only where the routine returns or tail-calls; no
+helper given `call` (the memory helpers aside); lambdas only capturing by reference.
+
+| Pass | What | Verify |
+|---|---|---|
+| locals | 12,751 runs, 44,918 register writes as locals (16,780 constants folded) | v54 |
+| deadregs | 855 dead writes | v55 |
+| params | 343 parameters, 79 entry copies renamed | v56 |
+| saved | 449 saved registers | v57 |
+| locals, deadregs again | 439 more runs (across the unaligned memory helpers), 43 dead writes | v58 |
+
 ## Done
 
 | File | Routines |

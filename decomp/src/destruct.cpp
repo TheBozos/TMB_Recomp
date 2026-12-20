@@ -181,16 +181,20 @@ TMB_ROUTINE(0x1254e8, "init__9CarUnlockfffii", calls, none)
     {
         call.open64(0x30, {{s1, 0x10}, {s0, 0}, {ra, 0x20}});
         {
-            const uint64_t a1Value = call.reg64(a1);
-            const uint64_t carUnlock = call.reg64(a0);
-            const uint32_t self = static_cast<uint32_t>(carUnlock);
-            as<CarUnlock>(self)->delay = static_cast<uint32_t>(a1Value);
-            const uint32_t a0Value2 = self + 0x10;
-            as<CarUnlock>(self)->active = 0;
-            call.leave(a0, a0Value2);
-            call.leave64(s0, carUnlock);
-            carUnlockSaved = call.reg(s0);
-            call.leave64(s1, a1Value);
+            {
+                const uint64_t a1Value = call.reg64(a1);
+                const uint64_t carUnlock = call.reg64(a0);
+                const uint32_t self = static_cast<uint32_t>(carUnlock);
+                as<CarUnlock>(self)->delay = static_cast<uint32_t>(a1Value);
+                const uint32_t a0Value2 = self + 0x10;
+                as<CarUnlock>(self)->active = 0;
+                const uint64_t s0Value = carUnlock;
+                carUnlockSaved = static_cast<uint32_t>(s0Value);
+                const uint64_t s1Value = a1Value;
+                call.leave(a0, a0Value2);
+                call.leave64(s0, s0Value);
+                call.leave64(s1, s1Value);
+            }
         }
         if (call.callGuest(8, kSetFVector, kSet))
             return;
@@ -606,36 +610,40 @@ TMB_ROUTINE(0x125028, "GenericTakeHit__12DestructibleP8_fvectoriiii", calls, non
     }
     call.open64(0xd0, {{fp, 0xb0}, {s6, 0x90}, {s3, 0x60}, {s1, 0x40}, {s0, 0x30}, {ra, 0xc0}, {s7, 0xa0}, {s5, 0x80}, {s4, 0x70}, {s2, 0x50}});
     {
-        const uint64_t v0Value = 0x150000ull | 0x560ull;
-        const uint64_t a0Value = call.reg64(a0);
-        const uint64_t a2Value = call.reg64(a2);
-        const uint32_t destructNode = element<&GameData::shellDestructibles>(static_cast<uint32_t>(a0Value) + 0x10);
-        const uint32_t game = sdata->game;
-        // type: destructNode DestructNode
-        const uint32_t damagePerStage = as<DestructNode>(destructNode)->damagePerStage;
-        as<DestructibleGenericTakeHitFrame>(call.sp())->at = call.reg(a1);
-        const uint32_t a0Value2 = game + static_cast<uint32_t>(v0Value);
-        const uint32_t stage = as<DestructNode>(destructNode)->stage;
-        as<DestructibleGenericTakeHitFrame>(call.sp())->hitDat = a0Value2;
-        const uint32_t a0Value3 = stage + 1;
-        const uint32_t stageCount = as<DestructNode>(destructNode)->stageCount;
-        as<DestructibleGenericTakeHitFrame>(call.sp())->by = call.reg(a3);
-        const uint32_t s0Value = stageCount - 0x1;
-        as<DestructibleGenericTakeHitFrame>(call.sp())->damage = call.reg(t1);
-        const uint32_t v0Value2 = static_cast<int64_t>(wide(a0Value3)) < static_cast<int64_t>(wide(s0Value));
-        call.leave(v0, v0Value2);
-        call.leave(v1, 1);
-        call.leave(a0, a0Value3);
-        call.leave(a1, stage);
-        call.leave(t0, 0x14);
-        call.leave(s0, s0Value);
-        call.leave64(s1, a2Value);
-        call.leave(s2, destructNode);
-        call.leave64(s3, a0Value);
-        self = call.reg(s3);
-        call.leave(s4, damagePerStage);
-        damagePerStageSaved = call.reg(s4);
-        call.leave(fp, 0);
+        {
+            const uint64_t v0Value = 0x150000ull | 0x560ull;
+            const uint64_t a0Value = call.reg64(a0);
+            const uint64_t a2Value = call.reg64(a2);
+            const uint32_t destructNode = element<&GameData::shellDestructibles>(static_cast<uint32_t>(a0Value) + 0x10);
+            const uint32_t game = sdata->game;
+            // type: destructNode DestructNode
+            const uint32_t damagePerStage = as<DestructNode>(destructNode)->damagePerStage;
+            as<DestructibleGenericTakeHitFrame>(call.sp())->at = call.reg(a1);
+            const uint32_t a0Value2 = game + static_cast<uint32_t>(v0Value);
+            const uint32_t stage = as<DestructNode>(destructNode)->stage;
+            as<DestructibleGenericTakeHitFrame>(call.sp())->hitDat = a0Value2;
+            const uint32_t a0Value3 = stage + 1;
+            const uint32_t stageCount = as<DestructNode>(destructNode)->stageCount;
+            as<DestructibleGenericTakeHitFrame>(call.sp())->by = call.reg(a3);
+            const uint32_t s0Value = stageCount - 0x1;
+            as<DestructibleGenericTakeHitFrame>(call.sp())->damage = call.reg(t1);
+            const uint32_t v0Value2 = static_cast<int64_t>(wide(a0Value3)) < static_cast<int64_t>(wide(s0Value));
+            const uint64_t s1Value = a2Value;
+            const uint64_t s3Value2 = a0Value;
+            self = static_cast<uint32_t>(s3Value2);
+            damagePerStageSaved = damagePerStage;
+            call.leave(v0, v0Value2);
+            call.leave(v1, 1);
+            call.leave(a0, a0Value3);
+            call.leave(a1, stage);
+            call.leave(t0, 0x14);
+            call.leave(s0, s0Value);
+            call.leave64(s1, s1Value);
+            call.leave(s2, destructNode);
+            call.leave64(s3, s3Value2);
+            call.leave(s4, damagePerStage);
+            call.leave(fp, 0);
+        }
     }
     if (call.reg64(v0) != 0)
         call.leave64(s0, call.reg64(a0));
@@ -1293,25 +1301,32 @@ TMB_ROUTINE(0x1212d0, "AddDestruct__13DestructiblesiP9_hierheadP8_fvectorPA3_f",
     }
     call.open64(0xd0, {{s6, 0xb0}, {s5, 0xa0}, {s4, 0x90}, {s2, 0x70}, {s1, 0x60}, {s0, 0x50}, {ra, 0xc0}, {s3, 0x80}});
     {
-        const uint64_t v0Value = 0x10000ull | 0x8000ull;
-        const uint64_t a0Value = call.reg64(a0);
-        const uint64_t t0Value = call.reg64(t0);
-        const uint64_t a2Value = call.reg64(a2);
-        const uint64_t a3Value = call.reg64(a3);
-        const uint32_t s1Value = static_cast<uint32_t>(a0Value) + static_cast<uint32_t>(v0Value);
-        const uint32_t shellDestructibles = element<&GameData::shellDestructibles>(s1Value + 0x3d54);
-        const uint32_t v0Value2 = static_cast<int64_t>(wide(shellDestructibles)) < 1500;
-        const uint64_t a1Value = call.reg64(a1);
-        call.leave(v0, v0Value2);
-        call.leave(a0, shellDestructibles);
-        call.leave64(s0, a1Value);
-        call.leave(s1, s1Value);
-        call.leave64(s2, a3Value);
-        fvector = call.reg(s2);
-        call.leave64(s4, a2Value);
-        call.leave64(s5, t0Value);
-        call.leave64(s6, a0Value);
-        self = call.reg(s6);
+        {
+            const uint64_t v0Value = 0x10000ull | 0x8000ull;
+            const uint64_t a0Value = call.reg64(a0);
+            const uint64_t t0Value = call.reg64(t0);
+            const uint64_t a2Value = call.reg64(a2);
+            const uint64_t a3Value = call.reg64(a3);
+            const uint32_t s1Value = static_cast<uint32_t>(a0Value) + static_cast<uint32_t>(v0Value);
+            const uint32_t shellDestructibles = element<&GameData::shellDestructibles>(s1Value + 0x3d54);
+            const uint32_t v0Value2 = static_cast<int64_t>(wide(shellDestructibles)) < 1500;
+            const uint64_t a1Value = call.reg64(a1);
+            const uint64_t s0Value = a1Value;
+            const uint64_t s2Value = a3Value;
+            fvector = static_cast<uint32_t>(s2Value);
+            const uint64_t s4Value = a2Value;
+            const uint64_t s5Value2 = t0Value;
+            const uint64_t s6Value = a0Value;
+            self = static_cast<uint32_t>(s6Value);
+            call.leave(v0, v0Value2);
+            call.leave(a0, shellDestructibles);
+            call.leave64(s0, s0Value);
+            call.leave(s1, s1Value);
+            call.leave64(s2, s2Value);
+            call.leave64(s4, s4Value);
+            call.leave64(s5, s5Value2);
+            call.leave64(s6, s6Value);
+        }
     }
     if (call.reg64(v0) == 0)
         goto done;

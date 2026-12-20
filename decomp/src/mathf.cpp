@@ -1089,11 +1089,16 @@ TMB_ROUTINE(0x1dc3a8, "mathfTransform3dTo2d__FiP8_fvectorT1", calls, none)
     {
     case 0:
         call.open64(kFrame, {{s0, 0x20}, {s3, 0x50}, {s1, 0x30}, {s2, 0x40}, {ra, 0x60}});
-        call.move(s0, a0);
-        call.move(s3, a2);
-        call.move(s1, a1);
-        fvector = call.reg(s1);
-        call.write<uint32_t>(call.sp() + kF20, f[20]);
+        {
+            const uint64_t a0Value = call.reg64(a0);
+            const uint64_t a2Value = call.reg64(a2);
+            const uint64_t a1Value = call.reg64(a1);
+            fvector = static_cast<uint32_t>(a1Value);
+            call.write<uint32_t>(call.sp() + kF20, f[20]);
+            call.leave64(s0, a0Value);
+            call.leave64(s1, a1Value);
+            call.leave64(s3, a2Value);
+        }
         if (call.callGuest(8, kGetWeTrans, kTranslation))
             return;
         [[fallthrough]];
@@ -1751,9 +1756,12 @@ TMB_ROUTINE(0x1dbea0, "mathfPitchFromVector__FP8_fvector", calls, f0)
     {
     case 0:
         call.open64(0x20, {{s0, 0}, {ra, 0x10}});
-        call.leave(a1, 0);
-        call.move(s0, a0);
-        fvector = call.reg(s0);
+        {
+            const uint64_t a0Value = call.reg64(a0);
+            fvector = static_cast<uint32_t>(a0Value);
+            call.leave(a1, 0);
+            call.leave64(s0, a0Value);
+        }
         if (call.callGuest(8, kManhatDist, kMeasured))
             return;
         [[fallthrough]];
@@ -2614,15 +2622,19 @@ TMB_ROUTINE(0x1db5d0, "mathfHPtoVector__FP8_fvectorff", calls, none)
         call.open64(0x50, {{s0, 0}, {ra, 0x10}});
         for (const auto &k : kFloats)
             call.write<uint32_t>(call.sp() + k.offset, f[k.reg]);
-        f[22] = call.read<uint32_t>(call.reg(28) + 0xffffb7f0u); // 0x4fa660
-        f[20] = bozo::fmul(ctx, f[12], f[22]);
-        call.leave(at, k180);
-        f[23] = k180;
-        f[20] = bozo::fdiv(ctx, f[20], f[23]);
-        call.move(s0, a0);
-        fvector = call.reg(s0);
-        f[21] = f[13];
-        f[12] = f[20];
+        {
+            f[22] = call.read<uint32_t>(call.reg(28) + 0xffffb7f0u); // 0x4fa660
+            f[20] = bozo::fmul(ctx, f[12], f[22]);
+            const uint32_t atValue = k180;
+            f[23] = k180;
+            f[20] = bozo::fdiv(ctx, f[20], f[23]);
+            const uint64_t a0Value = call.reg64(a0);
+            fvector = static_cast<uint32_t>(a0Value);
+            f[21] = f[13];
+            f[12] = f[20];
+            call.leave(at, atValue);
+            call.leave64(s0, a0Value);
+        }
         if (call.callGuest(8, kSinf, kSinH))
             return;
         [[fallthrough]];
@@ -2682,12 +2694,17 @@ TMB_ROUTINE(0x1dcad8, "mathfUnitizeQuaternion__FP8_fvectorT0f", calls, none)
     if (call.from == 0)
     {
         call.open64(0x30, {{s1, 0x10}, {s0, 0}, {ra, 0x20}});
-        call.leave(at, kOne);
-        f[3] = kOne;
-        call.move(s1, a1);
-        fvector = call.reg(s1);
-        call.move(s0, a0);
-        fVector = call.reg(s0);
+        {
+            const uint32_t atValue = kOne;
+            f[3] = kOne;
+            const uint64_t a1Value = call.reg64(a1);
+            fvector = static_cast<uint32_t>(a1Value);
+            const uint64_t a0Value = call.reg64(a0);
+            fVector = static_cast<uint32_t>(a0Value);
+            call.leave(at, atValue);
+            call.leave64(s0, a0Value);
+            call.leave64(s1, a1Value);
+        }
         const uint32_t q = fVector, src = fvector;
         // type: src FVector
         // type: q FVector
@@ -3013,10 +3030,13 @@ TMB_ROUTINE(0x1dc2a8, "mathfRandVector__FP8_fvectorf", calls, none)
         call.open64(0x50, {{s1, 0x10}, {s0, 0}, {ra, 0x20}});
         for (const auto &k : kFloats)
             call.write<uint32_t>(call.sp() + k.offset, f[k.reg]);
-        call.move(s1, a0);
-        fvector = call.reg(s1);
-        f[20] = f[12];
-        call.leave(s0, 0x7fffff);
+        {
+            const uint64_t a0Value = call.reg64(a0);
+            fvector = static_cast<uint32_t>(a0Value);
+            f[20] = f[12];
+            call.leave(s0, 0x7fffff);
+            call.leave64(s1, a0Value);
+        }
         if (call.callGuest(8, kRand, kFirst))
             return;
         [[fallthrough]];

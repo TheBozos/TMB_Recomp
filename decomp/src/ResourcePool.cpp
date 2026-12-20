@@ -509,15 +509,18 @@ TMB_ROUTINE(0x1632c0, "__7TheGame", calls, none)
     }
     call.open64(0x50, {{s2, 0x20}, {ra, 0x40}, {s3, 0x30}, {s1, 0x10}, {s0, 0}});
     {
-        const uint64_t v0Value = 0x150000ull | 0x57cull;
-        const uint64_t a0Value = call.reg64(a0);
-        const uint32_t v0Value2 = static_cast<uint32_t>(a0Value) + static_cast<uint32_t>(v0Value);
-        call.leave(v0, v0Value2);
-        call.leave(v1, 1);
-        call.leave(a0, 0xffffffffu);
-        call.leave(a1, 1);
-        call.leave64(s2, a0Value);
-        self = call.reg(s2);
+        {
+            const uint64_t v0Value = 0x150000ull | 0x57cull;
+            const uint64_t a0Value = call.reg64(a0);
+            const uint32_t v0Value2 = static_cast<uint32_t>(a0Value) + static_cast<uint32_t>(v0Value);
+            const uint64_t s2Value = a0Value;
+            self = static_cast<uint32_t>(s2Value);
+            call.leave(v0, v0Value2);
+            call.leave(v1, 1);
+            call.leave(a0, 0xffffffffu);
+            call.leave(a1, 1);
+            call.leave64(s2, s2Value);
+        }
     }
 nextRecord:
     // type: v0 Highway

@@ -1163,19 +1163,22 @@ TMB_ROUTINE(0x1c4918, "fontBuildPrim__FicP6QwData", calls, none)
     }
     call.open64(0x50, {{s2, 0x30}, {s1, 0x20}, {s0, 0x10}, {ra, 0x40}});
     {
-        const uint32_t a1Value = call.reg(a1) << 24;
-        const uint32_t a0Value = call.reg(a0) << 5;
-        const uint32_t v0Value = sym::fontInfo;
-        const uint32_t s1Value = static_cast<uint32_t>(static_cast<int32_t>(a1Value) >> 24);
-        const uint32_t s0Value = a0Value + v0Value;
-        const uint64_t a2Value = call.reg64(a2);
-        call.leave(v0, v0Value);
-        call.leave(a0, a0Value);
-        call.leave(a1, a1Value);
-        call.leave(s0, s0Value);
-        fontInfo = call.reg(s0);
-        call.leave(s1, s1Value);
-        call.leave64(s2, a2Value);
+        {
+            const uint32_t a1Value = call.reg(a1) << 24;
+            const uint32_t a0Value = call.reg(a0) << 5;
+            const uint32_t v0Value = sym::fontInfo;
+            const uint32_t s1Value = static_cast<uint32_t>(static_cast<int32_t>(a1Value) >> 24);
+            const uint32_t s0Value = a0Value + v0Value;
+            const uint64_t a2Value = call.reg64(a2);
+            fontInfo = s0Value;
+            const uint64_t s2Value = a2Value;
+            call.leave(v0, v0Value);
+            call.leave(a0, a0Value);
+            call.leave(a1, a1Value);
+            call.leave(s0, s0Value);
+            call.leave(s1, s1Value);
+            call.leave64(s2, s2Value);
+        }
     }
     if (call.callGuest(8, kViewGetCurView, kGotView)) return;
 gotView:

@@ -133,11 +133,14 @@ TMB_ROUTINE(0x12adf0, "highwayFodderInit__7Vehicle", calls, none)
     case 0:
         call.open64(0x20, {{s0, 0}, {ra, 0x10}});
         {
-            const uint64_t a0Value = call.reg64(a0);
-            as<Vehicle>(static_cast<uint32_t>(a0Value))->state = 3;
-            call.leave(v0, 3);
-            call.leave64(s0, a0Value);
-            self = call.reg(s0);
+            {
+                const uint64_t a0Value = call.reg64(a0);
+                as<Vehicle>(static_cast<uint32_t>(a0Value))->state = 3;
+                const uint64_t s0Value = a0Value;
+                self = static_cast<uint32_t>(s0Value);
+                call.leave(v0, 3);
+                call.leave64(s0, s0Value);
+            }
         }
         if (call.callGuest(8, kVehicleInit, kInited))
             return;

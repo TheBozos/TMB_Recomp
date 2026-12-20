@@ -1676,21 +1676,27 @@ TMB_ROUTINE(0x1c3148, "fileCdSearchFile__FP10sceCdlFILEPCc", calls, none)
     }
     call.open64(0xd0, {{fp, 0xb0}, {s7, 0xa0}, {s6, 0x90}, {s4, 0x70}, {s3, 0x60}, {ra, 0xc0}, {s5, 0x80}, {s2, 0x50}, {s1, 0x40}, {s0, 0x30}});
     {
-        const uint32_t fpValue = call.sp() + offsetof(FileCdSearchFileFrame, restDefault);
-        const uint64_t a1Value = call.reg64(a1);
-        // cdFileSystemToc;
-        const uint64_t s4Value = call.reg64(sp);
-        const uint64_t a0Value = call.reg64(a0);
-        const uint64_t a1Value2 = static_cast<uint64_t>(static_cast<int8_t>(call.read<uint8_t>(static_cast<uint32_t>(a1Value))));
-        as<FileCdSearchFileFrame>(call.sp())->enteredDirectory = 0;
-        call.leave(v0, 0x5c);
-        call.leave64(a1, a1Value2);
-        call.leave64(s3, a0Value);
-        sceCdlFILE = call.reg(s3);
-        call.leave64(s4, s4Value);
-        call.leave(s6, sym::cdFileSystemToc.address);
-        call.leave64(s7, a1Value);
-        call.leave(fp, fpValue);
+        {
+            const uint32_t fpValue = call.sp() + offsetof(FileCdSearchFileFrame, restDefault);
+            const uint64_t a1Value = call.reg64(a1);
+            // cdFileSystemToc;
+            const uint64_t s4Value = call.reg64(sp);
+            const uint64_t a0Value = call.reg64(a0);
+            const uint64_t a1Value2 = static_cast<uint64_t>(static_cast<int8_t>(call.read<uint8_t>(static_cast<uint32_t>(a1Value))));
+            as<FileCdSearchFileFrame>(call.sp())->enteredDirectory = 0;
+            const uint64_t a1Value5 = a1Value2;
+            const uint64_t s3Value = a0Value;
+            sceCdlFILE = static_cast<uint32_t>(s3Value);
+            const uint64_t s4Value5 = s4Value;
+            const uint64_t s7Value2 = a1Value;
+            call.leave(v0, 0x5c);
+            call.leave64(a1, a1Value5);
+            call.leave64(s3, s3Value);
+            call.leave64(s4, s4Value5);
+            call.leave(s6, sym::cdFileSystemToc.address);
+            call.leave64(s7, s7Value2);
+            call.leave(fp, fpValue);
+        }
     }
     if (call.reg64(a1) != call.reg64(v0))
         goto missPrinted;
@@ -2541,12 +2547,16 @@ found:
     call.leave(a0, 0);
     if (call.callGuest(8, kSceCdSync, kSynced)) return;
 synced:
-    call.leave(s6, 0x4f0000);
-    call.leave(s5, 1);
-    call.leave(s2, kRetryEvery);
-    kRetryEverySaved = call.reg(s2);
-    call.leave(s4, 0x4f0000);
-    call.leave(a1, as<FileReadfFrame>(call.sp())->cdFileSize);
+    {
+        const uint32_t s2Value = kRetryEvery;
+        kRetryEverySaved = s2Value;
+        const uint32_t cdFileSize = as<FileReadfFrame>(call.sp())->cdFileSize;
+        call.leave(a1, cdFileSize);
+        call.leave(s2, s2Value);
+        call.leave(s4, 0x4f0000);
+        call.leave(s5, 1);
+        call.leave(s6, 0x4f0000);
+    }
 read:
     {
         const uint64_t s3Value = call.reg64(s3);

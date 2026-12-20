@@ -251,16 +251,19 @@ TMB_ROUTINE(0x168280, "skidmarkUpdate__9SkidMarks", calls, none)
     }
     call.open64(0xa0, {{s1, 0x10}, {ra, 0x90}, {fp, 0x80}, {s7, 0x70}, {s6, 0x60}, {s5, 0x50}, {s4, 0x40}, {s3, 0x30}, {s2, 0x20}, {s0, 0}});
     {
-        const uint64_t v0Value = 0x20000ull | 0x8000ull;
-        const uint64_t a0Value = call.reg64(a0);
-        const uint32_t v0Value2 = static_cast<uint32_t>(a0Value) + static_cast<uint32_t>(v0Value);
-        const uint32_t skidMarksUsedHead = fieldAt<&TheGame::skidMarksUsedHead>(v0Value2 + 0x27b8);
-        fieldAt<&TheGame::skidMarksVisible>(v0Value2 + 0x27c0) = 0;
-        call.leave(v0, v0Value2);
-        call.leave(v1, 0xffffffffu);
-        call.leave(s0, skidMarksUsedHead);
-        call.leave64(s1, a0Value);
-        self = call.reg(s1);
+        {
+            const uint64_t v0Value = 0x20000ull | 0x8000ull;
+            const uint64_t a0Value = call.reg64(a0);
+            const uint32_t v0Value2 = static_cast<uint32_t>(a0Value) + static_cast<uint32_t>(v0Value);
+            const uint32_t skidMarksUsedHead = fieldAt<&TheGame::skidMarksUsedHead>(v0Value2 + 0x27b8);
+            fieldAt<&TheGame::skidMarksVisible>(v0Value2 + 0x27c0) = 0;
+            const uint64_t s1Value = a0Value;
+            self = static_cast<uint32_t>(s1Value);
+            call.leave(v0, v0Value2);
+            call.leave(v1, 0xffffffffu);
+            call.leave(s0, skidMarksUsedHead);
+            call.leave64(s1, s1Value);
+        }
     }
     if (call.reg64(s0) == call.reg64(v1))
         goto done;

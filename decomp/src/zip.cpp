@@ -1840,10 +1840,13 @@ resume1ffc54:
         call.leave(a1, a1Value8);
         call.leave(s0, s0Value8);
     }
-    call.leave64(a0, tmb::decomp::lifted::ldl(call, (call.sp() + offsetof(ZipBuildHuffmanTableFrame, entrySdlEnd)), call.reg64(a0)));
-    call.leave64(a0, tmb::decomp::lifted::ldr(call, (call.sp() + offsetof(ZipBuildHuffmanTableFrame, entryExtra)), call.reg64(a0)));
-    tmb::decomp::lifted::sdl(call, (call.reg(v0) + 7), call.reg64(a0));
-    tmb::decomp::lifted::sdr(call, call.reg(v0), call.reg64(a0));
+    {
+        const uint64_t a0Value12 = tmb::decomp::lifted::ldl(call, (call.sp() + offsetof(ZipBuildHuffmanTableFrame, entrySdlEnd)), call.reg64(a0));
+        const uint64_t a0Value13 = tmb::decomp::lifted::ldr(call, (call.sp() + offsetof(ZipBuildHuffmanTableFrame, entryExtra)), a0Value12);
+        tmb::decomp::lifted::sdl(call, (call.reg(v0) + 7), a0Value13);
+        tmb::decomp::lifted::sdr(call, call.reg(v0), a0Value13);
+        call.leave64(a0, a0Value13);
+    }
 resume1ffcdc:
     {
         const uint32_t v0Value38 = call.read<uint32_t>(call.reg(s2));
@@ -1945,10 +1948,13 @@ loop1ffda8:
         call.leave(v1, v1Value23);
         call.leave(s0, s0Value10);
     }
-    call.leave64(s7, tmb::decomp::lifted::ldl(call, (call.sp() + offsetof(ZipBuildHuffmanTableFrame, entrySdlEnd)), call.reg64(s7)));
-    call.leave64(s7, tmb::decomp::lifted::ldr(call, (call.sp() + offsetof(ZipBuildHuffmanTableFrame, entryExtra)), call.reg64(s7)));
-    tmb::decomp::lifted::sdl(call, (call.reg(v0) + 7), call.reg64(s7));
-    tmb::decomp::lifted::sdr(call, call.reg(v0), call.reg64(s7));
+    {
+        const uint64_t s7Value3 = tmb::decomp::lifted::ldl(call, (call.sp() + offsetof(ZipBuildHuffmanTableFrame, entrySdlEnd)), call.reg64(s7));
+        const uint64_t s7Value4 = tmb::decomp::lifted::ldr(call, (call.sp() + offsetof(ZipBuildHuffmanTableFrame, entryExtra)), s7Value3);
+        tmb::decomp::lifted::sdl(call, (call.reg(v0) + 7), s7Value4);
+        tmb::decomp::lifted::sdr(call, call.reg(v0), s7Value4);
+        call.leave64(s7, s7Value4);
+    }
     if (call.reg64(v1) != 0)
     {
         if (call.checkpoint(32, kLoop1ffda8)) return;
@@ -3439,10 +3445,15 @@ TMB_ROUTINE(0x2008f0, "zipInflateBlock__FPi", calls, none)
         return;
     }
     call.open64(0x50, {{s0, 0}, {s2, 0x20}, {s1, 0x10}, {ra, 0x40}, {s3, 0x30}});
-    call.move(s2, a0);
-    intCell = call.reg(s2);
-    call.leave(s0, sdata->G_bitCount);
-    call.leave64(s1, sdata->G_bitBucket);
+    {
+        const uint64_t a0Value3 = call.reg64(a0);
+        intCell = static_cast<uint32_t>(a0Value3);
+        const uint32_t g_bitCount = sdata->G_bitCount;
+        const uint64_t g_bitBucket = sdata->G_bitBucket;
+        call.leave(s0, g_bitCount);
+        call.leave64(s1, g_bitBucket);
+        call.leave64(s2, a0Value3);
+    }
     if (call.reg64(s0) != 0)
         goto haveBits;
     call.leave(s3, 0x4f0000);

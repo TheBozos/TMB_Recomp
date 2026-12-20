@@ -994,14 +994,20 @@ TMB_ROUTINE(0x15adf8, "takeHit__11RigidDebrisfP8_fvectorP10TakeHitDat", calls, n
     {
     case 0:
         call.open64(0x90, {{s4, 0x60}, {s3, 0x50}, {s2, 0x40}, {ra, 0x70}, {s1, 0x30}, {s0, 0x20}});
-        call.move(s4, a1);
-        call.move(s3, a0);
-        self = call.reg(s3);
-        as<RigidDebrisTakeHit2Frame>(call.sp())->savedF20 = f[20];
-        call.move(s2, a2);
-        takeHitDat = call.reg(s2);
-        f[20] = f[12];
-        call.move(a0, 29);
+        {
+            const uint64_t a1Value = call.reg64(a1);
+            const uint64_t a0Value = call.reg64(a0);
+            self = static_cast<uint32_t>(a0Value);
+            as<RigidDebrisTakeHit2Frame>(call.sp())->savedF20 = f[20];
+            const uint64_t a2Value = call.reg64(a2);
+            takeHitDat = static_cast<uint32_t>(a2Value);
+            f[20] = f[12];
+            const uint64_t a0Value2 = call.reg64(29);
+            call.leave64(a0, a0Value2);
+            call.leave64(s2, a2Value);
+            call.leave64(s3, a0Value);
+            call.leave64(s4, a1Value);
+        }
         if (call.callGuest(8, drr_kCopyVector, kCopied))
             return;
         [[fallthrough]];
@@ -1251,16 +1257,20 @@ TMB_ROUTINE(0x15a0a0, "initFromCS__11RigidDebrisP3_cs", calls, none)
     case 0:
         call.open64(0x40, {{s1, 0x10}, {s0, 0}, {ra, 0x20}});
         {
-            const uint64_t a0Value = call.reg64(a0);
-            const uint64_t a1Value = call.reg64(a1);
-            as<RigidDebrisInitFromCSFrame>(call.sp())->savedF21 = f[21];
-            as<RigidDebrisInitFromCSFrame>(call.sp())->savedF20 = f[20];
-            const uint32_t a2Value = static_cast<uint32_t>(a1Value) + 0x10;
-            call.leave(a2, a2Value);
-            call.leave64(s0, a1Value);
-            hierCsPool = call.reg(s0);
-            call.leave64(s1, a0Value);
-            self = call.reg(s1);
+            {
+                const uint64_t a0Value = call.reg64(a0);
+                const uint64_t a1Value = call.reg64(a1);
+                as<RigidDebrisInitFromCSFrame>(call.sp())->savedF21 = f[21];
+                as<RigidDebrisInitFromCSFrame>(call.sp())->savedF20 = f[20];
+                const uint32_t a2Value = static_cast<uint32_t>(a1Value) + 0x10;
+                const uint64_t s0Value = a1Value;
+                hierCsPool = static_cast<uint32_t>(s0Value);
+                const uint64_t s1Value = a0Value;
+                self = static_cast<uint32_t>(s1Value);
+                call.leave(a2, a2Value);
+                call.leave64(s0, s0Value);
+                call.leave64(s1, s1Value);
+            }
         }
         call.write<uint32_t>(debris() + 0xc, 0);
         call.leave(a3, hierCsPool + 0x60);
@@ -1514,14 +1524,18 @@ TMB_ROUTINE(0x15a198, "debrisDestructible__11RigidDebrisP12DestructiblefP8_fvect
     case 0:
     {
         call.open64(0x50, {{s1, 0x20}, {ra, 0x30}, {s0, 0x10}});
-        call.leave(v1, 1);
-        as<RigidDebrisDebrisDestructibleFrame>(call.sp())->savedF21 = f[21];
-        call.move(s1, a0);
-        self = call.reg(s1);
-        as<RigidDebrisDebrisDestructibleFrame>(call.sp())->savedF20 = f[20];
-        f[21] = f[12];
-        call.move(a0, a1);
-        f[20] = 0;
+        {
+            as<RigidDebrisDebrisDestructibleFrame>(call.sp())->savedF21 = f[21];
+            const uint64_t a0Value = call.reg64(a0);
+            self = static_cast<uint32_t>(a0Value);
+            as<RigidDebrisDebrisDestructibleFrame>(call.sp())->savedF20 = f[20];
+            f[21] = f[12];
+            const uint64_t a1Value = call.reg64(a1);
+            f[20] = 0;
+            call.leave(v1, 1);
+            call.leave64(a0, a1Value);
+            call.leave64(s1, a0Value);
+        }
         const uint32_t node = call.read<uint32_t>(self + 0x10);
         // type: node hierswitch
         call.leave(v0, node);
@@ -1670,42 +1684,50 @@ TMB_ROUTINE(0x159e90, "initFromDestructible__11RigidDebrisP12Destructible", call
     }
     call.open64(0x40, {{s1, 0x20}, {s0, 0x10}, {ra, 0x30}});
     {
-        const uint64_t a0Value = call.reg64(a0);
-        const uint64_t a1Value = call.reg64(a1);
-        as<RigidDebris>(static_cast<uint32_t>(a0Value))->destructible = static_cast<uint32_t>(a1Value);
-        const uint32_t hierswitch2 = as<Destructible>(static_cast<uint32_t>(a1Value))->node;
-        // type: hierswitch2 hierswitch
-        const uint64_t a1Value2 = 0x30000ull | 0xffffull;
-        const uint64_t t1Value = 0x30000ull | 0xff80ull;
-        as<hierswitch>(hierswitch2)->selected = 1u;
-        const uint64_t a0Value2 = 0xfffffffffffc0000ull | 0x7full;
-        const uint32_t children = as<hierswitch>(hierswitch2)->children[0];
-        const uint32_t a2Value = static_cast<uint32_t>(a1Value) + 0x20;
-        const uint32_t word = as<hierswitch>(hierswitch2)->word;
-        const uint32_t word2 = as<hierhead>(children)->word;
-        const uint32_t v0Value = word >> 18;
-        const uint64_t v1Value = wide(word2) & a1Value2;
-        const uint32_t v0Value2 = v0Value << 18;
-        const uint64_t v1Value2 = v1Value | wide(v0Value2);
-        as<hierhead>(children)->word = static_cast<uint32_t>(v1Value2);
-        const uint64_t v1Value3 = v1Value2 & a0Value2;
-        const uint32_t word3 = as<hierswitch>(hierswitch2)->word;
-        const uint32_t a3Value = static_cast<uint32_t>(a1Value) + 0x30;
-        const uint64_t v0Value3 = wide(word3) & t1Value;
-        const uint64_t v1Value4 = v1Value3 | v0Value3;
-        as<hierhead>(children)->word = static_cast<uint32_t>(v1Value4);
-        call.leave64(v0, v0Value3);
-        call.leave64(v1, v1Value4);
-        call.leave64(a0, a0Value);
-        call.leave(a1, children);
-        call.leave(a2, a2Value);
-        call.leave(a3, a3Value);
-        call.leave(t0, children);
-        call.leave64(t1, t1Value);
-        call.leave64(s0, a1Value);
-        destructible = call.reg(s0);
-        call.leave64(s1, a0Value);
-        self = call.reg(s1);
+        {
+            const uint64_t a0Value = call.reg64(a0);
+            const uint64_t a1Value = call.reg64(a1);
+            as<RigidDebris>(static_cast<uint32_t>(a0Value))->destructible = static_cast<uint32_t>(a1Value);
+            const uint32_t hierswitch2 = as<Destructible>(static_cast<uint32_t>(a1Value))->node;
+            // type: hierswitch2 hierswitch
+            const uint64_t a1Value2 = 0x30000ull | 0xffffull;
+            const uint64_t t1Value = 0x30000ull | 0xff80ull;
+            as<hierswitch>(hierswitch2)->selected = 1u;
+            const uint64_t a0Value2 = 0xfffffffffffc0000ull | 0x7full;
+            const uint32_t children = as<hierswitch>(hierswitch2)->children[0];
+            const uint32_t a2Value = static_cast<uint32_t>(a1Value) + 0x20;
+            const uint32_t word = as<hierswitch>(hierswitch2)->word;
+            const uint32_t word2 = as<hierhead>(children)->word;
+            const uint32_t v0Value = word >> 18;
+            const uint64_t v1Value = wide(word2) & a1Value2;
+            const uint32_t v0Value2 = v0Value << 18;
+            const uint64_t v1Value2 = v1Value | wide(v0Value2);
+            as<hierhead>(children)->word = static_cast<uint32_t>(v1Value2);
+            const uint64_t v1Value3 = v1Value2 & a0Value2;
+            const uint32_t word3 = as<hierswitch>(hierswitch2)->word;
+            const uint32_t a3Value = static_cast<uint32_t>(a1Value) + 0x30;
+            const uint64_t v0Value3 = wide(word3) & t1Value;
+            const uint64_t v1Value4 = v1Value3 | v0Value3;
+            as<hierhead>(children)->word = static_cast<uint32_t>(v1Value4);
+            const uint64_t v0Value5 = v0Value3;
+            const uint64_t v1Value6 = v1Value4;
+            const uint64_t a0Value5 = a0Value;
+            const uint64_t t1Value2 = t1Value;
+            const uint64_t s0Value = a1Value;
+            destructible = static_cast<uint32_t>(s0Value);
+            const uint64_t s1Value4 = a0Value;
+            self = static_cast<uint32_t>(s1Value4);
+            call.leave64(v0, v0Value5);
+            call.leave64(v1, v1Value6);
+            call.leave64(a0, a0Value5);
+            call.leave(a1, children);
+            call.leave(a2, a2Value);
+            call.leave(a3, a3Value);
+            call.leave(t0, children);
+            call.leave64(t1, t1Value2);
+            call.leave64(s0, s0Value);
+            call.leave64(s1, s1Value4);
+        }
     }
     if (call.callGuest(8, kInitCS, kAfterInitCS)) return;
 afterInitCS:

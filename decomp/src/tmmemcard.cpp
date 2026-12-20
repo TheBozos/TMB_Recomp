@@ -217,9 +217,13 @@ TMB_ROUTINE(0x18bd68, "doesTwistedDirectoryExist__17TwistedMemoryCardR9_MCStatus
     {
     case 0:
         call.open64(0x690, {{s0, 0x650}, {s2, 0x670}, {ra, 0x680}, {s1, 0x660}});
-        call.move(s0, a0);
-        call.move(s2, a1);
-        mCStatus = call.reg(s2);
+        {
+            const uint64_t a0Value = call.reg64(a0);
+            const uint64_t a1Value = call.reg64(a1);
+            mCStatus = static_cast<uint32_t>(a1Value);
+            call.leave64(s0, a0Value);
+            call.leave64(s2, a1Value);
+        }
         if (call.callGuest(8, memo_kTwistedPrep, kPrepped))
             return;
         [[fallthrough]];
@@ -434,10 +438,14 @@ TMB_ROUTINE(0x18c4a8, "loadGlobalData__17TwistedMemoryCardP19TmGlobalMemCardData
     {
     case 0:
         call.open64(0x70, {{s0, 0x30}, {s1, 0x40}, {s2, 0x50}, {ra, 0x60}});
-        call.move(s0, a0);
-        self = call.reg(s0);
-        call.move(s1, a1);
-        tmGlobalMemCardData = call.reg(s1);
+        {
+            const uint64_t a0Value = call.reg64(a0);
+            self = static_cast<uint32_t>(a0Value);
+            const uint64_t a1Value = call.reg64(a1);
+            tmGlobalMemCardData = static_cast<uint32_t>(a1Value);
+            call.leave64(s0, a0Value);
+            call.leave64(s1, a1Value);
+        }
         if (call.callGuest(8, memo_kCheckStatus, kStatus))
             return;
         [[fallthrough]];
@@ -968,11 +976,16 @@ TMB_ROUTINE(0x18c740, "spSaveGame__17TwistedMemoryCardUiP15TmSpMemCardData", cal
     {
     case 0:
         call.open64(kFrame, {{s3, 0x80}, {s5, 0xa0}, {s4, 0x90}, {s1, 0x60}, {ra, 0xb0}, {s2, 0x70}, {s0, 0x50}});
-        call.move(s3, a0);
-        self = call.reg(s3);
-        call.move(s5, a1);
-        call.move(s4, a2);
-        tmSpMemCardData = call.reg(s4);
+        {
+            const uint64_t a0Value = call.reg64(a0);
+            self = static_cast<uint32_t>(a0Value);
+            const uint64_t a1Value = call.reg64(a1);
+            const uint64_t a2Value = call.reg64(a2);
+            tmSpMemCardData = static_cast<uint32_t>(a2Value);
+            call.leave64(s3, a0Value);
+            call.leave64(s4, a2Value);
+            call.leave64(s5, a1Value);
+        }
         if (call.callGuest(8, memo_kCheckStatus, kStatus))
             return;
         [[fallthrough]];
@@ -1193,11 +1206,16 @@ TMB_ROUTINE(0x18caf8, "coopSaveGame__17TwistedMemoryCardUiP17TmCoopMemCardData",
     {
     case 0:
         call.open64(kFrame, {{s1, 0x60}, {s4, 0x90}, {s3, 0x80}, {s0, 0x50}, {ra, 0xa0}, {s2, 0x70}});
-        call.move(s1, a0);
-        self = call.reg(s1);
-        call.move(s4, a1);
-        call.move(s3, a2);
-        tmCoopMemCardData = call.reg(s3);
+        {
+            const uint64_t a0Value = call.reg64(a0);
+            self = static_cast<uint32_t>(a0Value);
+            const uint64_t a1Value = call.reg64(a1);
+            const uint64_t a2Value = call.reg64(a2);
+            tmCoopMemCardData = static_cast<uint32_t>(a2Value);
+            call.leave64(s1, a0Value);
+            call.leave64(s3, a2Value);
+            call.leave64(s4, a1Value);
+        }
         if (call.callGuest(8, memo_kCheckStatus, kStatus))
             return;
         [[fallthrough]];

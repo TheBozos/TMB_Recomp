@@ -446,9 +446,13 @@ TMB_ROUTINE(0x1df890, "utilGenerateRandomNormalizedVector__FP8_fvectorf", calls,
     {
     case 0:
         call.open64(kFrame, {{s0, 0}, {s1, 0x10}, {ra, 0x20}});
-        call.leave(a1, kMultiplier);
-        call.move(s0, a0);
-        fvector = call.reg(s0);
+        {
+            const uint32_t a1Value = kMultiplier;
+            const uint64_t a0Value2 = call.reg64(a0);
+            fvector = static_cast<uint32_t>(a0Value2);
+            call.leave(a1, a1Value);
+            call.leave64(s0, a0Value2);
+        }
         for (const auto &k : kFloats)
             call.write<uint32_t>(call.sp() + k.offset, f[k.reg]);
         call.leave64(a0, sdata->seed);
@@ -831,17 +835,21 @@ TMB_ROUTINE(0x1e1d00, "kitePacketBuild__FP13_ParticleType", calls, none)
     {
         call.open64(0x30, {{s0, 0}, {ra, 0x20}, {s1, 0x10}});
         {
-            const uint64_t fx = call.reg64(a0);
-            const uint32_t texList = as<Fx>(static_cast<uint32_t>(fx))->texList;
-            const uint32_t a0Value2 = texList + 0x94;
-            call.leave(a0, a0Value2);
-            call.leave64(a1, fx);
-            call.leave(a2, 0);
-            call.leave(a3, 1);
-            call.leave64(s0, fx);
-            fxSaved = call.reg(s0);
-            call.leave(s1, texList);
-            texListSaved = call.reg(s1);
+            {
+                const uint64_t fx = call.reg64(a0);
+                const uint32_t texList = as<Fx>(static_cast<uint32_t>(fx))->texList;
+                const uint32_t a0Value2 = texList + 0x94;
+                const uint64_t a1Value = fx;
+                const uint64_t s0Value = fx;
+                fxSaved = static_cast<uint32_t>(s0Value);
+                texListSaved = texList;
+                call.leave(a0, a0Value2);
+                call.leave64(a1, a1Value);
+                call.leave(a2, 0);
+                call.leave(a3, 1);
+                call.leave64(s0, s0Value);
+                call.leave(s1, texList);
+            }
         }
         if (call.callGuest(8, kLoadMatrix, kLoaded))
             return;
@@ -4012,11 +4020,14 @@ TMB_ROUTINE(0x1e7c00, "particleFlatArcs__FP8_fvectorT0", calls, none)
         call.leave64(t4, a1Value);
         call.leave64(s3, a0Value);
     }
-    call.leave64(v1, tmb::decomp::lifted::ldl(call, (call.reg(a2) + 7), call.reg64(v1)));
-    call.leave64(v1, tmb::decomp::lifted::ldr(call, call.reg(a2), call.reg64(v1)));
-    tmb::decomp::lifted::sdl(call, (call.sp() + offsetof(ParticleFlatArcsFrame, coloursLastByte)), call.reg64(v1));
-    tmb::decomp::lifted::sdr(call, (call.sp() + offsetof(ParticleFlatArcsFrame, colours)), call.reg64(v1));
-    call.leave(t3, 0xc);
+    {
+        const uint64_t v1Value10 = tmb::decomp::lifted::ldl(call, (call.reg(a2) + 7), call.reg64(v1));
+        const uint64_t v1Value11 = tmb::decomp::lifted::ldr(call, call.reg(a2), v1Value10);
+        tmb::decomp::lifted::sdl(call, (call.sp() + offsetof(ParticleFlatArcsFrame, coloursLastByte)), v1Value11);
+        tmb::decomp::lifted::sdr(call, (call.sp() + offsetof(ParticleFlatArcsFrame, colours)), v1Value11);
+        call.leave64(v1, v1Value11);
+        call.leave(t3, 0xc);
+    }
     if (call.reg64(t2) == call.reg64(a3))
         goto built;
     call.leave(v1, 0x740000);
@@ -6909,7 +6920,6 @@ noActive:
         const uint32_t a1Value = a2Value + 0x40;
         const uint32_t a0Value = fx2 + 0x2dc0;
         const uint32_t a3Value2 = call.reg(s2) << 5;
-        call.leave(v0, 1);
         call.leave(v1, v1Value3);
         call.leave(a0, a0Value);
         call.leave(a1, a1Value);
@@ -6918,38 +6928,42 @@ noActive:
         call.leave(t0, t0Value);
         call.leave(s0, fx2);
     }
-    call.leave64(t0, tmb::decomp::lifted::ldl(call, (call.reg(v1) + 7), call.reg64(t0)));
-    call.leave64(t0, tmb::decomp::lifted::ldr(call, call.reg(v1), call.reg64(t0)));
-    call.leave64(t1, tmb::decomp::lifted::ldl(call, (call.reg(v1) + 0xf), call.reg64(t1)));
-    call.leave64(t1, tmb::decomp::lifted::ldr(call, (call.reg(v1) + 8), call.reg64(t1)));
-    call.leave64(t2, tmb::decomp::lifted::ldl(call, (call.reg(v1) + 0x17), call.reg64(t2)));
-    call.leave64(t2, tmb::decomp::lifted::ldr(call, (call.reg(v1) + 0x10), call.reg64(t2)));
-    call.leave64(t3, tmb::decomp::lifted::ldl(call, (call.reg(v1) + 0x1f), call.reg64(t3)));
-    call.leave64(t3, tmb::decomp::lifted::ldr(call, (call.reg(v1) + 0x18), call.reg64(t3)));
-    tmb::decomp::lifted::sdl(call, (call.reg(s0) + 0x2d77), call.reg64(t0));
-    tmb::decomp::lifted::sdr(call, (call.reg(s0) + 0x2d70), call.reg64(t0));
-    tmb::decomp::lifted::sdl(call, (call.reg(s0) + 0x2d7f), call.reg64(t1));
-    tmb::decomp::lifted::sdr(call, (call.reg(s0) + 0x2d78), call.reg64(t1));
-    tmb::decomp::lifted::sdl(call, (call.reg(s0) + 0x2d87), call.reg64(t2));
-    tmb::decomp::lifted::sdr(call, (call.reg(s0) + 0x2d80), call.reg64(t2));
-    tmb::decomp::lifted::sdl(call, (call.reg(s0) + 0x2d8f), call.reg64(t3));
-    tmb::decomp::lifted::sdr(call, (call.reg(s0) + 0x2d88), call.reg64(t3));
-    call.leave64(t0, tmb::decomp::lifted::ldl(call, (call.reg(v1) + 0x27), call.reg64(t0)));
-    call.leave64(t0, tmb::decomp::lifted::ldr(call, (call.reg(v1) + 0x20), call.reg64(t0)));
-    call.leave64(t1, tmb::decomp::lifted::ldl(call, (call.reg(v1) + 0x2f), call.reg64(t1)));
-    call.leave64(t1, tmb::decomp::lifted::ldr(call, (call.reg(v1) + 0x28), call.reg64(t1)));
-    call.leave64(t2, tmb::decomp::lifted::ldl(call, (call.reg(v1) + 0x37), call.reg64(t2)));
-    call.leave64(t2, tmb::decomp::lifted::ldr(call, (call.reg(v1) + 0x30), call.reg64(t2)));
-    call.leave64(t3, tmb::decomp::lifted::ldl(call, (call.reg(v1) + 0x3f), call.reg64(t3)));
-    call.leave64(t3, tmb::decomp::lifted::ldr(call, (call.reg(v1) + 0x38), call.reg64(t3)));
-    tmb::decomp::lifted::sdl(call, (call.reg(s0) + 0x2d97), call.reg64(t0));
-    tmb::decomp::lifted::sdr(call, (call.reg(s0) + 0x2d90), call.reg64(t0));
-    tmb::decomp::lifted::sdl(call, (call.reg(s0) + 0x2d9f), call.reg64(t1));
-    tmb::decomp::lifted::sdr(call, (call.reg(s0) + 0x2d98), call.reg64(t1));
-    tmb::decomp::lifted::sdl(call, (call.reg(s0) + 0x2da7), call.reg64(t2));
-    tmb::decomp::lifted::sdr(call, (call.reg(s0) + 0x2da0), call.reg64(t2));
-    tmb::decomp::lifted::sdl(call, (call.reg(s0) + 0x2daf), call.reg64(t3));
-    tmb::decomp::lifted::sdr(call, (call.reg(s0) + 0x2da8), call.reg64(t3));
+    {
+        const uint64_t t0Value2 = tmb::decomp::lifted::ldl(call, (call.reg(v1) + 7), call.reg64(t0));
+        const uint64_t t0Value3 = tmb::decomp::lifted::ldr(call, call.reg(v1), t0Value2);
+        const uint64_t t1Value = tmb::decomp::lifted::ldl(call, (call.reg(v1) + 0xf), call.reg64(t1));
+        const uint64_t t1Value2 = tmb::decomp::lifted::ldr(call, (call.reg(v1) + 8), t1Value);
+        const uint64_t t2Value2 = tmb::decomp::lifted::ldl(call, (call.reg(v1) + 0x17), call.reg64(t2));
+        const uint64_t t2Value3 = tmb::decomp::lifted::ldr(call, (call.reg(v1) + 0x10), t2Value2);
+        const uint64_t t3Value2 = tmb::decomp::lifted::ldl(call, (call.reg(v1) + 0x1f), call.reg64(t3));
+        const uint64_t t3Value3 = tmb::decomp::lifted::ldr(call, (call.reg(v1) + 0x18), t3Value2);
+        tmb::decomp::lifted::sdl(call, (call.reg(s0) + 0x2d77), t0Value3);
+        tmb::decomp::lifted::sdr(call, (call.reg(s0) + 0x2d70), t0Value3);
+        tmb::decomp::lifted::sdl(call, (call.reg(s0) + 0x2d7f), t1Value2);
+        tmb::decomp::lifted::sdr(call, (call.reg(s0) + 0x2d78), t1Value2);
+        tmb::decomp::lifted::sdl(call, (call.reg(s0) + 0x2d87), t2Value3);
+        tmb::decomp::lifted::sdr(call, (call.reg(s0) + 0x2d80), t2Value3);
+        tmb::decomp::lifted::sdl(call, (call.reg(s0) + 0x2d8f), t3Value3);
+        tmb::decomp::lifted::sdr(call, (call.reg(s0) + 0x2d88), t3Value3);
+        const uint64_t t0Value4 = tmb::decomp::lifted::ldl(call, (call.reg(v1) + 0x27), t0Value3);
+        const uint64_t t0Value5 = tmb::decomp::lifted::ldr(call, (call.reg(v1) + 0x20), t0Value4);
+        const uint64_t t1Value3 = tmb::decomp::lifted::ldl(call, (call.reg(v1) + 0x2f), t1Value2);
+        const uint64_t t1Value4 = tmb::decomp::lifted::ldr(call, (call.reg(v1) + 0x28), t1Value3);
+        const uint64_t t2Value4 = tmb::decomp::lifted::ldl(call, (call.reg(v1) + 0x37), t2Value3);
+        const uint64_t t2Value5 = tmb::decomp::lifted::ldr(call, (call.reg(v1) + 0x30), t2Value4);
+        const uint64_t t3Value4 = tmb::decomp::lifted::ldl(call, (call.reg(v1) + 0x3f), t3Value3);
+        const uint64_t t3Value5 = tmb::decomp::lifted::ldr(call, (call.reg(v1) + 0x38), t3Value4);
+        tmb::decomp::lifted::sdl(call, (call.reg(s0) + 0x2d97), t0Value5);
+        tmb::decomp::lifted::sdr(call, (call.reg(s0) + 0x2d90), t0Value5);
+        tmb::decomp::lifted::sdl(call, (call.reg(s0) + 0x2d9f), t1Value4);
+        tmb::decomp::lifted::sdr(call, (call.reg(s0) + 0x2d98), t1Value4);
+        tmb::decomp::lifted::sdl(call, (call.reg(s0) + 0x2da7), t2Value5);
+        tmb::decomp::lifted::sdr(call, (call.reg(s0) + 0x2da0), t2Value5);
+        tmb::decomp::lifted::sdl(call, (call.reg(s0) + 0x2daf), t3Value5);
+        tmb::decomp::lifted::sdr(call, (call.reg(s0) + 0x2da8), t3Value5);
+        call.leave64(t2, t2Value5);
+        call.leave64(t3, t3Value5);
+    }
 fieldCopy:
     // type: s0 Fx
     {
@@ -6996,47 +7010,57 @@ fieldCopy:
         call.leave(a0, 7);
         call.leave(a1, a1Value2);
     }
-    call.leave64(t2, tmb::decomp::lifted::ldl(call, (call.reg(v0) + 7), call.reg64(t2)));
-    call.leave64(t2, tmb::decomp::lifted::ldr(call, call.reg(v0), call.reg64(t2)));
-    call.leave64(t3, tmb::decomp::lifted::ldl(call, (call.reg(v0) + 0xf), call.reg64(t3)));
-    call.leave64(t3, tmb::decomp::lifted::ldr(call, (call.reg(v0) + 8), call.reg64(t3)));
-    call.leave64(a1, tmb::decomp::lifted::ldl(call, (call.reg(v0) + 0x17), call.reg64(a1)));
-    call.leave64(a1, tmb::decomp::lifted::ldr(call, (call.reg(v0) + 0x10), call.reg64(a1)));
-    call.leave64(a2, tmb::decomp::lifted::ldl(call, (call.reg(v0) + 0x1f), call.reg64(a2)));
-    call.leave64(a2, tmb::decomp::lifted::ldr(call, (call.reg(v0) + 0x18), call.reg64(a2)));
-    tmb::decomp::lifted::sdl(call, (call.reg(s0) + 0x2e17), call.reg64(t2));
-    tmb::decomp::lifted::sdr(call, (call.reg(s0) + 0x2e10), call.reg64(t2));
-    tmb::decomp::lifted::sdl(call, (call.reg(s0) + 0x2e1f), call.reg64(t3));
-    tmb::decomp::lifted::sdr(call, (call.reg(s0) + 0x2e18), call.reg64(t3));
-    tmb::decomp::lifted::sdl(call, (call.reg(s0) + 0x2e27), call.reg64(a1));
-    tmb::decomp::lifted::sdr(call, (call.reg(s0) + 0x2e20), call.reg64(a1));
-    tmb::decomp::lifted::sdl(call, (call.reg(s0) + 0x2e2f), call.reg64(a2));
-    tmb::decomp::lifted::sdr(call, (call.reg(s0) + 0x2e28), call.reg64(a2));
-    call.leave64(t2, tmb::decomp::lifted::ldl(call, (call.reg(v0) + 0x27), call.reg64(t2)));
-    call.leave64(t2, tmb::decomp::lifted::ldr(call, (call.reg(v0) + 0x20), call.reg64(t2)));
-    call.leave64(t3, tmb::decomp::lifted::ldl(call, (call.reg(v0) + 0x2f), call.reg64(t3)));
-    call.leave64(t3, tmb::decomp::lifted::ldr(call, (call.reg(v0) + 0x28), call.reg64(t3)));
-    tmb::decomp::lifted::sdl(call, (call.reg(s0) + 0x2e37), call.reg64(t2));
-    tmb::decomp::lifted::sdr(call, (call.reg(s0) + 0x2e30), call.reg64(t2));
-    tmb::decomp::lifted::sdl(call, (call.reg(s0) + 0x2e3f), call.reg64(t3));
-    tmb::decomp::lifted::sdr(call, (call.reg(s0) + 0x2e38), call.reg64(t3));
-    call.leave64(a3, tmb::decomp::lifted::ldl(call, (call.reg(v1) + 7), call.reg64(a3)));
-    call.leave64(a3, tmb::decomp::lifted::ldr(call, call.reg(v1), call.reg64(a3)));
-    call.leave64(t0, tmb::decomp::lifted::ldl(call, (call.reg(v1) + 0xf), call.reg64(t0)));
-    call.leave64(t0, tmb::decomp::lifted::ldr(call, (call.reg(v1) + 8), call.reg64(t0)));
-    call.leave64(t1, tmb::decomp::lifted::ldl(call, (call.reg(v1) + 0x17), call.reg64(t1)));
-    call.leave64(t1, tmb::decomp::lifted::ldr(call, (call.reg(v1) + 0x10), call.reg64(t1)));
-    call.leave64(t2, tmb::decomp::lifted::ldl(call, (call.reg(v1) + 0x1f), call.reg64(t2)));
-    call.leave64(t2, tmb::decomp::lifted::ldr(call, (call.reg(v1) + 0x18), call.reg64(t2)));
-    tmb::decomp::lifted::sdl(call, (call.reg(s0) + 0x2e47), call.reg64(a3));
-    tmb::decomp::lifted::sdr(call, (call.reg(s0) + 0x2e40), call.reg64(a3));
-    tmb::decomp::lifted::sdl(call, (call.reg(s0) + 0x2e4f), call.reg64(t0));
-    tmb::decomp::lifted::sdr(call, (call.reg(s0) + 0x2e48), call.reg64(t0));
-    tmb::decomp::lifted::sdl(call, (call.reg(s0) + 0x2e57), call.reg64(t1));
-    tmb::decomp::lifted::sdr(call, (call.reg(s0) + 0x2e50), call.reg64(t1));
-    tmb::decomp::lifted::sdl(call, (call.reg(s0) + 0x2e5f), call.reg64(t2));
-    tmb::decomp::lifted::sdr(call, (call.reg(s0) + 0x2e58), call.reg64(t2));
-    call.leave(v0, as<Fx>(call.reg(s0))->kind);
+    {
+        const uint64_t t2Value6 = tmb::decomp::lifted::ldl(call, (call.reg(v0) + 7), call.reg64(t2));
+        const uint64_t t2Value7 = tmb::decomp::lifted::ldr(call, call.reg(v0), t2Value6);
+        const uint64_t t3Value6 = tmb::decomp::lifted::ldl(call, (call.reg(v0) + 0xf), call.reg64(t3));
+        const uint64_t t3Value7 = tmb::decomp::lifted::ldr(call, (call.reg(v0) + 8), t3Value6);
+        const uint64_t a1Value3 = tmb::decomp::lifted::ldl(call, (call.reg(v0) + 0x17), call.reg64(a1));
+        const uint64_t a1Value4 = tmb::decomp::lifted::ldr(call, (call.reg(v0) + 0x10), a1Value3);
+        const uint64_t a2Value3 = tmb::decomp::lifted::ldl(call, (call.reg(v0) + 0x1f), call.reg64(a2));
+        const uint64_t a2Value4 = tmb::decomp::lifted::ldr(call, (call.reg(v0) + 0x18), a2Value3);
+        tmb::decomp::lifted::sdl(call, (call.reg(s0) + 0x2e17), t2Value7);
+        tmb::decomp::lifted::sdr(call, (call.reg(s0) + 0x2e10), t2Value7);
+        tmb::decomp::lifted::sdl(call, (call.reg(s0) + 0x2e1f), t3Value7);
+        tmb::decomp::lifted::sdr(call, (call.reg(s0) + 0x2e18), t3Value7);
+        tmb::decomp::lifted::sdl(call, (call.reg(s0) + 0x2e27), a1Value4);
+        tmb::decomp::lifted::sdr(call, (call.reg(s0) + 0x2e20), a1Value4);
+        tmb::decomp::lifted::sdl(call, (call.reg(s0) + 0x2e2f), a2Value4);
+        tmb::decomp::lifted::sdr(call, (call.reg(s0) + 0x2e28), a2Value4);
+        const uint64_t t2Value8 = tmb::decomp::lifted::ldl(call, (call.reg(v0) + 0x27), t2Value7);
+        const uint64_t t2Value9 = tmb::decomp::lifted::ldr(call, (call.reg(v0) + 0x20), t2Value8);
+        const uint64_t t3Value8 = tmb::decomp::lifted::ldl(call, (call.reg(v0) + 0x2f), t3Value7);
+        const uint64_t t3Value9 = tmb::decomp::lifted::ldr(call, (call.reg(v0) + 0x28), t3Value8);
+        tmb::decomp::lifted::sdl(call, (call.reg(s0) + 0x2e37), t2Value9);
+        tmb::decomp::lifted::sdr(call, (call.reg(s0) + 0x2e30), t2Value9);
+        tmb::decomp::lifted::sdl(call, (call.reg(s0) + 0x2e3f), t3Value9);
+        tmb::decomp::lifted::sdr(call, (call.reg(s0) + 0x2e38), t3Value9);
+        const uint64_t a3Value3 = tmb::decomp::lifted::ldl(call, (call.reg(v1) + 7), call.reg64(a3));
+        const uint64_t a3Value4 = tmb::decomp::lifted::ldr(call, call.reg(v1), a3Value3);
+        const uint64_t t0Value6 = tmb::decomp::lifted::ldl(call, (call.reg(v1) + 0xf), call.reg64(t0));
+        const uint64_t t0Value7 = tmb::decomp::lifted::ldr(call, (call.reg(v1) + 8), t0Value6);
+        const uint64_t t1Value5 = tmb::decomp::lifted::ldl(call, (call.reg(v1) + 0x17), call.reg64(t1));
+        const uint64_t t1Value6 = tmb::decomp::lifted::ldr(call, (call.reg(v1) + 0x10), t1Value5);
+        const uint64_t t2Value10 = tmb::decomp::lifted::ldl(call, (call.reg(v1) + 0x1f), t2Value9);
+        const uint64_t t2Value11 = tmb::decomp::lifted::ldr(call, (call.reg(v1) + 0x18), t2Value10);
+        tmb::decomp::lifted::sdl(call, (call.reg(s0) + 0x2e47), a3Value4);
+        tmb::decomp::lifted::sdr(call, (call.reg(s0) + 0x2e40), a3Value4);
+        tmb::decomp::lifted::sdl(call, (call.reg(s0) + 0x2e4f), t0Value7);
+        tmb::decomp::lifted::sdr(call, (call.reg(s0) + 0x2e48), t0Value7);
+        tmb::decomp::lifted::sdl(call, (call.reg(s0) + 0x2e57), t1Value6);
+        tmb::decomp::lifted::sdr(call, (call.reg(s0) + 0x2e50), t1Value6);
+        tmb::decomp::lifted::sdl(call, (call.reg(s0) + 0x2e5f), t2Value11);
+        tmb::decomp::lifted::sdr(call, (call.reg(s0) + 0x2e58), t2Value11);
+        const uint32_t kind = as<Fx>(call.reg(s0))->kind;
+        call.leave(v0, kind);
+        call.leave64(a1, a1Value4);
+        call.leave64(a2, a2Value4);
+        call.leave64(a3, a3Value4);
+        call.leave64(t0, t0Value7);
+        call.leave64(t1, t1Value6);
+        call.leave64(t2, t2Value11);
+        call.leave64(t3, t3Value9);
+    }
     if (call.reg64(v0) != call.reg64(a0))
         goto checkScale;
      if (call.callGuest(8, kTimerGetOverloadScale, kTypeOverload)) return;
@@ -14015,59 +14039,70 @@ TMB_ROUTINE(0x1e2e00, "lensFlarePacketInit__FP13_ParticleTypei", calls, none)
         call.leave(a2, 0x4f0000);
     }
     call.move(type, a0);
-    as<LensFlarePacketInitFrame>(call.sp())->savedS5 = call.reg64(s5);
-    call.leave64(v0, call.reg64(a3) & 0x7ull);
-    as<LensFlarePacketInitFrame>(call.sp())->savedS3 = call.reg64(s3);
-    as<LensFlarePacketInitFrame>(call.sp())->savedS2 = call.reg64(s2);
-    as<LensFlarePacketInitFrame>(call.sp())->savedS1 = call.reg64(s1);
-    as<LensFlarePacketInitFrame>(call.sp())->savedS0 = call.reg64(s0);
-    call.leave(t3, call.reg(v1) + 0x2ff0);
-    call.leave64(t0, tmb::decomp::lifted::ldl(call, (call.reg(t3) + 7), call.reg64(t0)));
-    call.leave64(t0, tmb::decomp::lifted::ldr(call, call.reg(t3), call.reg64(t0)));
-    call.leave64(t1, tmb::decomp::lifted::ldl(call, (call.reg(t3) + 0xf), call.reg64(t1)));
-    call.leave64(t1, tmb::decomp::lifted::ldr(call, (call.reg(t3) + 8), call.reg64(t1)));
-    call.leave64(t2, tmb::decomp::lifted::ldl(call, (call.reg(t3) + 0x17), call.reg64(t2)));
-    call.leave64(t2, tmb::decomp::lifted::ldr(call, (call.reg(t3) + 0x10), call.reg64(t2)));
-    tmb::decomp::lifted::sdl(call, (call.sp() + 7), call.reg64(t0));
-    tmb::decomp::lifted::sdr(call, call.sp(), call.reg64(t0));
-    tmb::decomp::lifted::sdl(call, (call.sp() + 0xf), call.reg64(t1));
-    tmb::decomp::lifted::sdr(call, (call.sp() + 8), call.reg64(t1));
-    tmb::decomp::lifted::sdl(call, (call.sp() + 0x17), call.reg64(t2));
-    tmb::decomp::lifted::sdr(call, (call.sp() + 0x10), call.reg64(t2));
-    call.leave64(t0, tmb::decomp::lifted::ldl(call, (call.reg(t3) + 0x1f), call.reg64(t0)));
-    call.leave64(t0, tmb::decomp::lifted::ldr(call, (call.reg(t3) + 0x18), call.reg64(t0)));
-    call.leave64(t1, tmb::decomp::lifted::ldl(call, (call.reg(t3) + 0x27), call.reg64(t1)));
-    call.leave64(t1, tmb::decomp::lifted::ldr(call, (call.reg(t3) + 0x20), call.reg64(t1)));
-    call.leave64(t2, tmb::decomp::lifted::ldl(call, (call.reg(t3) + 0x2f), call.reg64(t2)));
-    call.leave64(t2, tmb::decomp::lifted::ldr(call, (call.reg(t3) + 0x28), call.reg64(t2)));
-    tmb::decomp::lifted::sdl(call, (call.sp() + 0x1f), call.reg64(t0));
-    tmb::decomp::lifted::sdr(call, (call.sp() + 0x18), call.reg64(t0));
-    tmb::decomp::lifted::sdl(call, (call.sp() + 0x27), call.reg64(t1));
-    tmb::decomp::lifted::sdr(call, (call.sp() + 0x20), call.reg64(t1));
-    tmb::decomp::lifted::sdl(call, (call.sp() + 0x2f), call.reg64(t2));
-    tmb::decomp::lifted::sdr(call, (call.sp() + 0x28), call.reg64(t2));
-    call.leave64(t0, tmb::decomp::lifted::lwl(call, (call.reg(t3) + 0x33), call.reg64(t0)));
-    call.leave64(t0, tmb::decomp::lifted::lwr(call, (call.reg(t3) + 0x30), call.reg64(t0)));
-    call.leave64(t1, static_cast<uint64_t>(static_cast<int8_t>(element<&GameConst::lensFlareColours>(call.reg(t3) + 0x34))));
-    call.leave64(t2, static_cast<uint64_t>(static_cast<int8_t>(element<&GameConst::lensFlareColours>(call.reg(t3) + 0x35))));
-    tmb::decomp::lifted::swl(call, (call.sp() + 0x33), call.reg64(t0));
-    tmb::decomp::lifted::swr(call, (call.sp() + 0x30), call.reg64(t0));
-    as<LensFlarePacketInitFrame>(call.sp())->flareTableByte34 = call.reg(t1);
-    as<LensFlarePacketInitFrame>(call.sp())->flareTableByte35 = call.reg(t2);
-    call.leave(t0, as<LensFlarePacketInitFrame>(call.sp())->floatTable);
-    call.leave(a0, call.reg(a2) + 0x3028);
-    call.leave64(t4, tmb::decomp::lifted::ldl(call, (call.reg(a0) + 7), call.reg64(t4)));
-    call.leave64(t4, tmb::decomp::lifted::ldr(call, call.reg(a0), call.reg64(t4)));
-    call.leave64(t5, tmb::decomp::lifted::ldl(call, (call.reg(a0) + 0xf), call.reg64(t5)));
-    call.leave64(t5, tmb::decomp::lifted::ldr(call, (call.reg(a0) + 8), call.reg64(t5)));
-    call.leave64(v1, static_cast<uint64_t>(static_cast<int8_t>(element<&GameConst::lensFlareTextures>(call.reg(a0) + 0x10))));
-    tmb::decomp::lifted::sdl(call, (call.sp() + 0x47), call.reg64(t4));
-    tmb::decomp::lifted::sdr(call, (call.sp() + 0x40), call.reg64(t4));
-    tmb::decomp::lifted::sdl(call, (call.sp() + 0x4f), call.reg64(t5));
-    tmb::decomp::lifted::sdr(call, (call.sp() + 0x48), call.reg64(t5));
-    as<LensFlarePacketInitFrame>(call.sp())->secondTableByte10 = call.reg(v1);
-    call.leave64(t4, static_cast<uint64_t>(static_cast<int8_t>(element<&GameConst::lensFlareTextures>(call.reg(a0) + 0x11))));
-    as<LensFlarePacketInitFrame>(call.sp())->secondTableByte11 = call.reg(t4);
+    {
+        as<LensFlarePacketInitFrame>(call.sp())->savedS5 = call.reg64(s5);
+        const uint64_t v0Value8 = call.reg64(a3) & 0x7ull;
+        as<LensFlarePacketInitFrame>(call.sp())->savedS3 = call.reg64(s3);
+        as<LensFlarePacketInitFrame>(call.sp())->savedS2 = call.reg64(s2);
+        as<LensFlarePacketInitFrame>(call.sp())->savedS1 = call.reg64(s1);
+        as<LensFlarePacketInitFrame>(call.sp())->savedS0 = call.reg64(s0);
+        const uint32_t t3Value3 = call.reg(v1) + 0x2ff0;
+        const uint64_t t0Value3 = tmb::decomp::lifted::ldl(call, (t3Value3 + 7), call.reg64(t0));
+        const uint64_t t0Value4 = tmb::decomp::lifted::ldr(call, t3Value3, t0Value3);
+        const uint64_t t1Value2 = tmb::decomp::lifted::ldl(call, (t3Value3 + 0xf), call.reg64(t1));
+        const uint64_t t1Value3 = tmb::decomp::lifted::ldr(call, (t3Value3 + 8), t1Value2);
+        const uint64_t t2Value = tmb::decomp::lifted::ldl(call, (t3Value3 + 0x17), call.reg64(t2));
+        const uint64_t t2Value2 = tmb::decomp::lifted::ldr(call, (t3Value3 + 0x10), t2Value);
+        tmb::decomp::lifted::sdl(call, (call.sp() + 7), t0Value4);
+        tmb::decomp::lifted::sdr(call, call.sp(), t0Value4);
+        tmb::decomp::lifted::sdl(call, (call.sp() + 0xf), t1Value3);
+        tmb::decomp::lifted::sdr(call, (call.sp() + 8), t1Value3);
+        tmb::decomp::lifted::sdl(call, (call.sp() + 0x17), t2Value2);
+        tmb::decomp::lifted::sdr(call, (call.sp() + 0x10), t2Value2);
+        const uint64_t t0Value5 = tmb::decomp::lifted::ldl(call, (t3Value3 + 0x1f), t0Value4);
+        const uint64_t t0Value6 = tmb::decomp::lifted::ldr(call, (t3Value3 + 0x18), t0Value5);
+        const uint64_t t1Value4 = tmb::decomp::lifted::ldl(call, (t3Value3 + 0x27), t1Value3);
+        const uint64_t t1Value5 = tmb::decomp::lifted::ldr(call, (t3Value3 + 0x20), t1Value4);
+        const uint64_t t2Value3 = tmb::decomp::lifted::ldl(call, (t3Value3 + 0x2f), t2Value2);
+        const uint64_t t2Value4 = tmb::decomp::lifted::ldr(call, (t3Value3 + 0x28), t2Value3);
+        tmb::decomp::lifted::sdl(call, (call.sp() + 0x1f), t0Value6);
+        tmb::decomp::lifted::sdr(call, (call.sp() + 0x18), t0Value6);
+        tmb::decomp::lifted::sdl(call, (call.sp() + 0x27), t1Value5);
+        tmb::decomp::lifted::sdr(call, (call.sp() + 0x20), t1Value5);
+        tmb::decomp::lifted::sdl(call, (call.sp() + 0x2f), t2Value4);
+        tmb::decomp::lifted::sdr(call, (call.sp() + 0x28), t2Value4);
+        const uint64_t t0Value7 = tmb::decomp::lifted::lwl(call, (t3Value3 + 0x33), t0Value6);
+        const uint64_t t0Value8 = tmb::decomp::lifted::lwr(call, (t3Value3 + 0x30), t0Value7);
+        const uint64_t lensFlareColours = static_cast<uint64_t>(static_cast<int8_t>(element<&GameConst::lensFlareColours>(t3Value3 + 0x34)));
+        const uint64_t lensFlareColours2 = static_cast<uint64_t>(static_cast<int8_t>(element<&GameConst::lensFlareColours>(t3Value3 + 0x35)));
+        tmb::decomp::lifted::swl(call, (call.sp() + 0x33), t0Value8);
+        tmb::decomp::lifted::swr(call, (call.sp() + 0x30), t0Value8);
+        as<LensFlarePacketInitFrame>(call.sp())->flareTableByte34 = static_cast<uint32_t>(lensFlareColours);
+        as<LensFlarePacketInitFrame>(call.sp())->flareTableByte35 = static_cast<uint32_t>(lensFlareColours2);
+        const uint32_t floatTable = as<LensFlarePacketInitFrame>(call.sp())->floatTable;
+        const uint32_t a0Value6 = call.reg(a2) + 0x3028;
+        const uint64_t t4Value4 = tmb::decomp::lifted::ldl(call, (a0Value6 + 7), call.reg64(t4));
+        const uint64_t t4Value5 = tmb::decomp::lifted::ldr(call, a0Value6, t4Value4);
+        const uint64_t t5Value4 = tmb::decomp::lifted::ldl(call, (a0Value6 + 0xf), call.reg64(t5));
+        const uint64_t t5Value5 = tmb::decomp::lifted::ldr(call, (a0Value6 + 8), t5Value4);
+        const uint64_t lensFlareTextures = static_cast<uint64_t>(static_cast<int8_t>(element<&GameConst::lensFlareTextures>(a0Value6 + 0x10)));
+        tmb::decomp::lifted::sdl(call, (call.sp() + 0x47), t4Value5);
+        tmb::decomp::lifted::sdr(call, (call.sp() + 0x40), t4Value5);
+        tmb::decomp::lifted::sdl(call, (call.sp() + 0x4f), t5Value5);
+        tmb::decomp::lifted::sdr(call, (call.sp() + 0x48), t5Value5);
+        as<LensFlarePacketInitFrame>(call.sp())->secondTableByte10 = static_cast<uint32_t>(lensFlareTextures);
+        const uint64_t lensFlareTextures2 = static_cast<uint64_t>(static_cast<int8_t>(element<&GameConst::lensFlareTextures>(a0Value6 + 0x11)));
+        as<LensFlarePacketInitFrame>(call.sp())->secondTableByte11 = static_cast<uint32_t>(lensFlareTextures2);
+        call.leave64(v0, v0Value8);
+        call.leave64(v1, lensFlareTextures);
+        call.leave(a0, a0Value6);
+        call.leave(t0, floatTable);
+        call.leave64(t1, lensFlareColours);
+        call.leave64(t2, lensFlareColours2);
+        call.leave(t3, t3Value3);
+        call.leave64(t4, lensFlareTextures2);
+        call.leave64(t5, t5Value5);
+    }
     call.leave(a2, call.reg(type) + 0x2c40);
     if (call.reg64(v0) == 0)
         goto copyTableAligned;
@@ -14091,24 +14126,32 @@ TMB_ROUTINE(0x1e2e00, "lensFlarePacketInit__FP13_ParticleTypei", calls, none)
     call.leave(s7, call.sp() + 0x24);
     call.leave(s2, call.sp() + 0x150);
 copyTableUnaligned:
-    call.leave64(t3, tmb::decomp::lifted::ldl(call, (call.reg(a3) + 7), call.reg64(t3)));
-    call.leave64(t3, tmb::decomp::lifted::ldr(call, call.reg(a3), call.reg64(t3)));
-    call.leave64(t4, tmb::decomp::lifted::ldl(call, (call.reg(a3) + 0xf), call.reg64(t4)));
-    call.leave64(t4, tmb::decomp::lifted::ldr(call, (call.reg(a3) + 8), call.reg64(t4)));
-    call.leave64(t5, tmb::decomp::lifted::ldl(call, (call.reg(a3) + 0x17), call.reg64(t5)));
-    call.leave64(t5, tmb::decomp::lifted::ldr(call, (call.reg(a3) + 0x10), call.reg64(t5)));
-    call.leave64(a0, tmb::decomp::lifted::ldl(call, (call.reg(a3) + 0x1f), call.reg64(a0)));
-    call.leave64(a0, tmb::decomp::lifted::ldr(call, (call.reg(a3) + 0x18), call.reg64(a0)));
-    tmb::decomp::lifted::sdl(call, (call.reg(t0) + 7), call.reg64(t3));
-    tmb::decomp::lifted::sdr(call, call.reg(t0), call.reg64(t3));
-    tmb::decomp::lifted::sdl(call, (call.reg(t0) + 0xf), call.reg64(t4));
-    tmb::decomp::lifted::sdr(call, (call.reg(t0) + 8), call.reg64(t4));
-    tmb::decomp::lifted::sdl(call, (call.reg(t0) + 0x17), call.reg64(t5));
-    tmb::decomp::lifted::sdr(call, (call.reg(t0) + 0x10), call.reg64(t5));
-    tmb::decomp::lifted::sdl(call, (call.reg(t0) + 0x1f), call.reg64(a0));
-    tmb::decomp::lifted::sdr(call, (call.reg(t0) + 0x18), call.reg64(a0));
-    call.leave(a3, call.reg(a3) + 0x20);
-    call.leave(t0, call.reg(t0) + 0x20);
+    {
+        const uint64_t t3Value4 = tmb::decomp::lifted::ldl(call, (call.reg(a3) + 7), call.reg64(t3));
+        const uint64_t t3Value5 = tmb::decomp::lifted::ldr(call, call.reg(a3), t3Value4);
+        const uint64_t t4Value6 = tmb::decomp::lifted::ldl(call, (call.reg(a3) + 0xf), call.reg64(t4));
+        const uint64_t t4Value7 = tmb::decomp::lifted::ldr(call, (call.reg(a3) + 8), t4Value6);
+        const uint64_t t5Value6 = tmb::decomp::lifted::ldl(call, (call.reg(a3) + 0x17), call.reg64(t5));
+        const uint64_t t5Value7 = tmb::decomp::lifted::ldr(call, (call.reg(a3) + 0x10), t5Value6);
+        const uint64_t a0Value7 = tmb::decomp::lifted::ldl(call, (call.reg(a3) + 0x1f), call.reg64(a0));
+        const uint64_t a0Value8 = tmb::decomp::lifted::ldr(call, (call.reg(a3) + 0x18), a0Value7);
+        tmb::decomp::lifted::sdl(call, (call.reg(t0) + 7), t3Value5);
+        tmb::decomp::lifted::sdr(call, call.reg(t0), t3Value5);
+        tmb::decomp::lifted::sdl(call, (call.reg(t0) + 0xf), t4Value7);
+        tmb::decomp::lifted::sdr(call, (call.reg(t0) + 8), t4Value7);
+        tmb::decomp::lifted::sdl(call, (call.reg(t0) + 0x17), t5Value7);
+        tmb::decomp::lifted::sdr(call, (call.reg(t0) + 0x10), t5Value7);
+        tmb::decomp::lifted::sdl(call, (call.reg(t0) + 0x1f), a0Value8);
+        tmb::decomp::lifted::sdr(call, (call.reg(t0) + 0x18), a0Value8);
+        const uint32_t a3Value4 = call.reg(a3) + 0x20;
+        const uint32_t t0Value9 = call.reg(t0) + 0x20;
+        call.leave64(a0, a0Value8);
+        call.leave(a3, a3Value4);
+        call.leave(t0, t0Value9);
+        call.leave64(t3, t3Value5);
+        call.leave64(t4, t4Value7);
+        call.leave64(t5, t5Value7);
+    }
     if (call.reg64(a3) != call.reg64(v1)) { if (call.checkpoint(32, kCopyTableUnaligned)) { return; } goto copyTableUnaligned; }
     call.leave(a0, call.reg(v0) + 0x3088);
     goto copySecond;
@@ -14154,34 +14197,47 @@ copyTableAlignedLoop:
     if (call.reg64(a3) != call.reg64(v1)) { if (call.checkpoint(32, kCopyTableAlignedLoop)) { return; } goto copyTableAlignedLoop; }
     call.leave(a0, call.reg(v0) + 0x3088);
 copySecond:
-    call.leave64(a2, tmb::decomp::lifted::ldl(call, (call.reg(a3) + 7), call.reg64(a2)));
-    call.leave64(a2, tmb::decomp::lifted::ldr(call, call.reg(a3), call.reg64(a2)));
-    tmb::decomp::lifted::sdl(call, (call.reg(t0) + 7), call.reg64(a2));
-    call.move(v1, t9);
-    call.leave64(v0, call.reg64(a0) & 0x7ull);
-    tmb::decomp::lifted::sdr(call, call.reg(t0), call.reg64(a2));
+    {
+        const uint64_t a2Value4 = tmb::decomp::lifted::ldl(call, (call.reg(a3) + 7), call.reg64(a2));
+        const uint64_t a2Value5 = tmb::decomp::lifted::ldr(call, call.reg(a3), a2Value4);
+        tmb::decomp::lifted::sdl(call, (call.reg(t0) + 7), a2Value5);
+        const uint64_t t9Value4 = call.reg64(t9);
+        const uint64_t v0Value9 = call.reg64(a0) & 0x7ull;
+        tmb::decomp::lifted::sdr(call, call.reg(t0), a2Value5);
+        call.leave64(v0, v0Value9);
+        call.leave64(v1, t9Value4);
+        call.leave64(a2, a2Value5);
+    }
     if (call.reg64(v0) == 0)
         goto copySecondAligned;
     call.leave(v0, call.reg(a0) + 0x40);
 copySecondUnaligned:
-    call.leave64(a2, tmb::decomp::lifted::ldl(call, (call.reg(a0) + 7), call.reg64(a2)));
-    call.leave64(a2, tmb::decomp::lifted::ldr(call, call.reg(a0), call.reg64(a2)));
-    call.leave64(a3, tmb::decomp::lifted::ldl(call, (call.reg(a0) + 0xf), call.reg64(a3)));
-    call.leave64(a3, tmb::decomp::lifted::ldr(call, (call.reg(a0) + 8), call.reg64(a3)));
-    call.leave64(t0, tmb::decomp::lifted::ldl(call, (call.reg(a0) + 0x17), call.reg64(t0)));
-    call.leave64(t0, tmb::decomp::lifted::ldr(call, (call.reg(a0) + 0x10), call.reg64(t0)));
-    call.leave64(t3, tmb::decomp::lifted::ldl(call, (call.reg(a0) + 0x1f), call.reg64(t3)));
-    call.leave64(t3, tmb::decomp::lifted::ldr(call, (call.reg(a0) + 0x18), call.reg64(t3)));
-    tmb::decomp::lifted::sdl(call, (call.reg(v1) + 7), call.reg64(a2));
-    tmb::decomp::lifted::sdr(call, call.reg(v1), call.reg64(a2));
-    tmb::decomp::lifted::sdl(call, (call.reg(v1) + 0xf), call.reg64(a3));
-    tmb::decomp::lifted::sdr(call, (call.reg(v1) + 8), call.reg64(a3));
-    tmb::decomp::lifted::sdl(call, (call.reg(v1) + 0x17), call.reg64(t0));
-    tmb::decomp::lifted::sdr(call, (call.reg(v1) + 0x10), call.reg64(t0));
-    tmb::decomp::lifted::sdl(call, (call.reg(v1) + 0x1f), call.reg64(t3));
-    tmb::decomp::lifted::sdr(call, (call.reg(v1) + 0x18), call.reg64(t3));
-    call.leave(a0, call.reg(a0) + 0x20);
-    call.leave(v1, call.reg(v1) + 0x20);
+    {
+        const uint64_t a2Value6 = tmb::decomp::lifted::ldl(call, (call.reg(a0) + 7), call.reg64(a2));
+        const uint64_t a2Value7 = tmb::decomp::lifted::ldr(call, call.reg(a0), a2Value6);
+        const uint64_t a3Value5 = tmb::decomp::lifted::ldl(call, (call.reg(a0) + 0xf), call.reg64(a3));
+        const uint64_t a3Value6 = tmb::decomp::lifted::ldr(call, (call.reg(a0) + 8), a3Value5);
+        const uint64_t t0Value10 = tmb::decomp::lifted::ldl(call, (call.reg(a0) + 0x17), call.reg64(t0));
+        const uint64_t t0Value11 = tmb::decomp::lifted::ldr(call, (call.reg(a0) + 0x10), t0Value10);
+        const uint64_t t3Value6 = tmb::decomp::lifted::ldl(call, (call.reg(a0) + 0x1f), call.reg64(t3));
+        const uint64_t t3Value7 = tmb::decomp::lifted::ldr(call, (call.reg(a0) + 0x18), t3Value6);
+        tmb::decomp::lifted::sdl(call, (call.reg(v1) + 7), a2Value7);
+        tmb::decomp::lifted::sdr(call, call.reg(v1), a2Value7);
+        tmb::decomp::lifted::sdl(call, (call.reg(v1) + 0xf), a3Value6);
+        tmb::decomp::lifted::sdr(call, (call.reg(v1) + 8), a3Value6);
+        tmb::decomp::lifted::sdl(call, (call.reg(v1) + 0x17), t0Value11);
+        tmb::decomp::lifted::sdr(call, (call.reg(v1) + 0x10), t0Value11);
+        tmb::decomp::lifted::sdl(call, (call.reg(v1) + 0x1f), t3Value7);
+        tmb::decomp::lifted::sdr(call, (call.reg(v1) + 0x18), t3Value7);
+        const uint32_t a0Value9 = call.reg(a0) + 0x20;
+        const uint32_t v1Value8 = call.reg(v1) + 0x20;
+        call.leave(v1, v1Value8);
+        call.leave(a0, a0Value9);
+        call.leave64(a2, a2Value7);
+        call.leave64(a3, a3Value6);
+        call.leave64(t0, t0Value11);
+        call.leave64(t3, t3Value7);
+    }
     if (call.reg64(a0) != call.reg64(v0)) { if (call.checkpoint(32, kCopySecondUnaligned)) { return; } goto copySecondUnaligned; }
     call.leave(a2, call.reg(a1) + 0x30d0);
     goto copyThird;
@@ -14209,34 +14265,47 @@ copySecondAlignedLoop:
     if (call.reg64(a0) != call.reg64(v0)) { if (call.checkpoint(32, kCopySecondAlignedLoop)) { return; } goto copySecondAlignedLoop; }
     call.leave(a2, call.reg(a1) + 0x30d0);
 copyThird:
-    call.leave64(t0, tmb::decomp::lifted::ldl(call, (call.reg(a0) + 7), call.reg64(t0)));
-    call.leave64(t0, tmb::decomp::lifted::ldr(call, call.reg(a0), call.reg64(t0)));
-    tmb::decomp::lifted::sdl(call, (call.reg(v1) + 7), call.reg64(t0));
-    call.move(a1, s1);
-    call.leave64(v0, call.reg64(a2) & 0x7ull);
-    tmb::decomp::lifted::sdr(call, call.reg(v1), call.reg64(t0));
+    {
+        const uint64_t t0Value12 = tmb::decomp::lifted::ldl(call, (call.reg(a0) + 7), call.reg64(t0));
+        const uint64_t t0Value13 = tmb::decomp::lifted::ldr(call, call.reg(a0), t0Value12);
+        tmb::decomp::lifted::sdl(call, (call.reg(v1) + 7), t0Value13);
+        const uint64_t s1Value4 = call.reg64(s1);
+        const uint64_t v0Value10 = call.reg64(a2) & 0x7ull;
+        tmb::decomp::lifted::sdr(call, call.reg(v1), t0Value13);
+        call.leave64(v0, v0Value10);
+        call.leave64(a1, s1Value4);
+        call.leave64(t0, t0Value13);
+    }
     if (call.reg64(v0) == 0)
         goto copyThirdAligned;
     call.leave(v0, call.reg(a2) + 0x40);
 copyThirdUnaligned:
-    call.leave64(v1, tmb::decomp::lifted::ldl(call, (call.reg(a2) + 7), call.reg64(v1)));
-    call.leave64(v1, tmb::decomp::lifted::ldr(call, call.reg(a2), call.reg64(v1)));
-    call.leave64(a0, tmb::decomp::lifted::ldl(call, (call.reg(a2) + 0xf), call.reg64(a0)));
-    call.leave64(a0, tmb::decomp::lifted::ldr(call, (call.reg(a2) + 8), call.reg64(a0)));
-    call.leave64(a3, tmb::decomp::lifted::ldl(call, (call.reg(a2) + 0x17), call.reg64(a3)));
-    call.leave64(a3, tmb::decomp::lifted::ldr(call, (call.reg(a2) + 0x10), call.reg64(a3)));
-    call.leave64(t0, tmb::decomp::lifted::ldl(call, (call.reg(a2) + 0x1f), call.reg64(t0)));
-    call.leave64(t0, tmb::decomp::lifted::ldr(call, (call.reg(a2) + 0x18), call.reg64(t0)));
-    tmb::decomp::lifted::sdl(call, (call.reg(a1) + 7), call.reg64(v1));
-    tmb::decomp::lifted::sdr(call, call.reg(a1), call.reg64(v1));
-    tmb::decomp::lifted::sdl(call, (call.reg(a1) + 0xf), call.reg64(a0));
-    tmb::decomp::lifted::sdr(call, (call.reg(a1) + 8), call.reg64(a0));
-    tmb::decomp::lifted::sdl(call, (call.reg(a1) + 0x17), call.reg64(a3));
-    tmb::decomp::lifted::sdr(call, (call.reg(a1) + 0x10), call.reg64(a3));
-    tmb::decomp::lifted::sdl(call, (call.reg(a1) + 0x1f), call.reg64(t0));
-    tmb::decomp::lifted::sdr(call, (call.reg(a1) + 0x18), call.reg64(t0));
-    call.leave(a2, call.reg(a2) + 0x20);
-    call.leave(a1, call.reg(a1) + 0x20);
+    {
+        const uint64_t v1Value9 = tmb::decomp::lifted::ldl(call, (call.reg(a2) + 7), call.reg64(v1));
+        const uint64_t v1Value10 = tmb::decomp::lifted::ldr(call, call.reg(a2), v1Value9);
+        const uint64_t a0Value10 = tmb::decomp::lifted::ldl(call, (call.reg(a2) + 0xf), call.reg64(a0));
+        const uint64_t a0Value11 = tmb::decomp::lifted::ldr(call, (call.reg(a2) + 8), a0Value10);
+        const uint64_t a3Value7 = tmb::decomp::lifted::ldl(call, (call.reg(a2) + 0x17), call.reg64(a3));
+        const uint64_t a3Value8 = tmb::decomp::lifted::ldr(call, (call.reg(a2) + 0x10), a3Value7);
+        const uint64_t t0Value14 = tmb::decomp::lifted::ldl(call, (call.reg(a2) + 0x1f), call.reg64(t0));
+        const uint64_t t0Value15 = tmb::decomp::lifted::ldr(call, (call.reg(a2) + 0x18), t0Value14);
+        tmb::decomp::lifted::sdl(call, (call.reg(a1) + 7), v1Value10);
+        tmb::decomp::lifted::sdr(call, call.reg(a1), v1Value10);
+        tmb::decomp::lifted::sdl(call, (call.reg(a1) + 0xf), a0Value11);
+        tmb::decomp::lifted::sdr(call, (call.reg(a1) + 8), a0Value11);
+        tmb::decomp::lifted::sdl(call, (call.reg(a1) + 0x17), a3Value8);
+        tmb::decomp::lifted::sdr(call, (call.reg(a1) + 0x10), a3Value8);
+        tmb::decomp::lifted::sdl(call, (call.reg(a1) + 0x1f), t0Value15);
+        tmb::decomp::lifted::sdr(call, (call.reg(a1) + 0x18), t0Value15);
+        const uint32_t a2Value8 = call.reg(a2) + 0x20;
+        const uint32_t a1Value6 = call.reg(a1) + 0x20;
+        call.leave64(v1, v1Value10);
+        call.leave64(a0, a0Value11);
+        call.leave(a1, a1Value6);
+        call.leave(a2, a2Value8);
+        call.leave64(a3, a3Value8);
+        call.leave64(t0, t0Value15);
+    }
     if (call.reg64(a2) != call.reg64(v0)) { if (call.checkpoint(32, kCopyThirdUnaligned)) { return; } goto copyThirdUnaligned; }
     goto packet;
 copyThirdAligned:
@@ -14262,26 +14331,34 @@ copyThirdAlignedLoop:
     }
     if (call.reg64(a2) != call.reg64(v0)) { if (call.checkpoint(32, kCopyThirdAlignedLoop)) { return; } goto copyThirdAlignedLoop; }
 packet:
-    call.leave64(a3, tmb::decomp::lifted::ldl(call, (call.reg(a2) + 7), call.reg64(a3)));
-    call.leave64(a3, tmb::decomp::lifted::ldr(call, call.reg(a2), call.reg64(a3)));
-    tmb::decomp::lifted::sdl(call, (call.reg(a1) + 7), call.reg64(a3));
-    call.leave(v0, 0xffff0000);
-    tmb::decomp::lifted::sdr(call, call.reg(a1), call.reg64(a3));
-    call.leave(a0, 0x4a);
-    call.leave64(v0, call.reg64(v0) | 0xfff0ull);
+    {
+        const uint64_t a3Value9 = tmb::decomp::lifted::ldl(call, (call.reg(a2) + 7), call.reg64(a3));
+        const uint64_t a3Value10 = tmb::decomp::lifted::ldr(call, call.reg(a2), a3Value9);
+        tmb::decomp::lifted::sdl(call, (call.reg(a1) + 7), a3Value10);
+        tmb::decomp::lifted::sdr(call, call.reg(a1), a3Value10);
+        const uint64_t v0Value11 = 0xffffffffffff0000ull | 0xfff0ull;
+        call.leave64(v0, v0Value11);
+        call.leave(a0, 0x4a);
+        call.leave64(a3, a3Value10);
+    }
     as<Fx>(call.reg(type))->capacity = call.reg(a0);
     call.leave64(cursor, call.reg64(t1) & call.reg64(v0));
-    call.leave(v1, 0x6c040000);
-    call.leave(a1, call.reg(t2) + 0x3118);
-    call.leave64(t5, tmb::decomp::lifted::ldl(call, (call.reg(a1) + 7), call.reg64(t5)));
-    call.leave64(t5, tmb::decomp::lifted::ldr(call, call.reg(a1), call.reg64(t5)));
-    call.leave64(v0, tmb::decomp::lifted::ldl(call, (call.reg(a1) + 0xf), call.reg64(v0)));
-    call.leave64(v0, tmb::decomp::lifted::ldr(call, (call.reg(a1) + 8), call.reg64(v0)));
-    call.leave64(a0, static_cast<uint64_t>(static_cast<int8_t>(element<&GameConst::lensFlareFlags>(call.reg(a1) + 0x10))));
-    tmb::decomp::lifted::sdl(call, (call.sp() + 0x157), call.reg64(t5));
-    tmb::decomp::lifted::sdr(call, (call.sp() + 0x150), call.reg64(t5));
-    tmb::decomp::lifted::sdl(call, (call.sp() + 0x15f), call.reg64(v0));
-    tmb::decomp::lifted::sdr(call, (call.sp() + 0x158), call.reg64(v0));
+    {
+        const uint32_t a1Value7 = call.reg(t2) + 0x3118;
+        const uint64_t t5Value8 = tmb::decomp::lifted::ldl(call, (a1Value7 + 7), call.reg64(t5));
+        const uint64_t t5Value9 = tmb::decomp::lifted::ldr(call, a1Value7, t5Value8);
+        const uint64_t v0Value12 = tmb::decomp::lifted::ldl(call, (a1Value7 + 0xf), call.reg64(v0));
+        const uint64_t v0Value13 = tmb::decomp::lifted::ldr(call, (a1Value7 + 8), v0Value12);
+        const uint64_t lensFlareFlags2 = static_cast<uint64_t>(static_cast<int8_t>(element<&GameConst::lensFlareFlags>(a1Value7 + 0x10)));
+        tmb::decomp::lifted::sdl(call, (call.sp() + 0x157), t5Value9);
+        tmb::decomp::lifted::sdr(call, (call.sp() + 0x150), t5Value9);
+        tmb::decomp::lifted::sdl(call, (call.sp() + 0x15f), v0Value13);
+        tmb::decomp::lifted::sdr(call, (call.sp() + 0x158), v0Value13);
+        call.leave64(v0, v0Value13);
+        call.leave(v1, 0x6c040000);
+        call.leave64(a0, lensFlareFlags2);
+        call.leave(a1, a1Value7);
+    }
     {
         as<LensFlarePacketInitFrame>(call.sp())->lastTableByte10 = call.reg(a0);
         const uint64_t lensFlareFlags = static_cast<uint64_t>(static_cast<int8_t>(element<&GameConst::lensFlareFlags>(call.reg(a1) + 0x11)));

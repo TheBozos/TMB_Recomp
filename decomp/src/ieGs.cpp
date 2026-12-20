@@ -801,12 +801,19 @@ TMB_ROUTINE(0x1d6848, "ieGsSetHalfOffsetDc__24IncognitoEntertainmentGSiPQ224Inco
     }
     if (call.callGuest(8, kViewGetDef, kAfterViewGetDef)) return;
 afterViewGetDef:
-    call.move(s3, v0);
-    viewportDef = call.reg(s3);
-    call.leave(v1, call.reg(s0) + 0x110);
-    call.leave(v0, call.reg(s0) + 0x90);
-    call.leave64(s1, call.reg64(s1) & 0x1ull);
-    call.leave(s0, call.reg(s0) + 0x280);
+    {
+        const uint64_t v0Value13 = call.reg64(v0);
+        viewportDef = static_cast<uint32_t>(v0Value13);
+        const uint32_t v1Value11 = call.reg(s0) + 0x110;
+        const uint32_t v0Value14 = call.reg(s0) + 0x90;
+        const uint64_t s1Value = call.reg64(s1) & 0x1ull;
+        const uint32_t s0Value = call.reg(s0) + 0x280;
+        call.leave(v0, v0Value14);
+        call.leave(v1, v1Value11);
+        call.leave(s0, s0Value);
+        call.leave64(s1, s1Value);
+        call.leave64(s3, v0Value13);
+    }
     if (call.reg64(s1) != 0)
         call.leave64(s4, call.reg64(v0));
     call.leave(s2, static_cast<int64_t>(call.reg64(s2)) < 3);

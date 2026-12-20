@@ -87,13 +87,21 @@ TMB_ROUTINE(0x1fe590, "videoDecCreate__FP8VideoDecPUciPUI80T3iP9TimeStampi", cal
         return;
     }
     call.open64(0x70, {{s0, 0}, {s5, 0x50}, {s4, 0x40}, {s3, 0x30}, {s2, 0x20}, {s1, 0x10}, {ra, 0x60}});
-    call.move(s0, a0);
-    videoDec = call.reg(s0);
-    call.move(s5, t3);
-    call.move(s4, t2);
-    call.move(s3, t1);
-    call.move(s2, t0);
-    call.move(s1, a3);
+    {
+        const uint64_t a0Value = call.reg64(a0);
+        videoDec = static_cast<uint32_t>(a0Value);
+        const uint64_t t3Value = call.reg64(t3);
+        const uint64_t t2Value = call.reg64(t2);
+        const uint64_t t1Value = call.reg64(t1);
+        const uint64_t t0Value = call.reg64(t0);
+        const uint64_t a3Value = call.reg64(a3);
+        call.leave64(s0, a0Value);
+        call.leave64(s1, a3Value);
+        call.leave64(s2, t0Value);
+        call.leave64(s3, t1Value);
+        call.leave64(s4, t2Value);
+        call.leave64(s5, t3Value);
+    }
     if (call.callGuest(8, kSceMpegCreate, kAfterSceMpegCreate)) return;
 afterSceMpegCreate:
     {
@@ -450,23 +458,30 @@ TMB_ROUTINE(0x1fe7d0, "videoDecFlush__FP8VideoDec", calls, none)
     }
     call.open64(0x40, {{s0, 0x20}, {ra, 0x30}});
     {
-        const uint32_t a1Value = call.sp() + offsetof(VideoDecFlushFrame, ptr0);
-        const uint64_t a0Value = call.reg64(a0);
-        const uint32_t a2Value = call.sp() + offsetof(VideoDecFlushFrame, len0);
-        const uint32_t a3Value = call.sp() + offsetof(VideoDecFlushFrame, ptr1);
-        call.leave(v0, 0x500000);
-        call.leave(a1, a1Value);
-        call.leave(a2, a2Value);
-        call.leave(a3, a3Value);
-        call.leave(t3, 0x4fbc58u);
-        call.leave64(s0, a0Value);
-        videoDec = call.reg(s0);
+        {
+            const uint32_t a1Value = call.sp() + offsetof(VideoDecFlushFrame, ptr0);
+            const uint64_t a0Value = call.reg64(a0);
+            const uint32_t a2Value = call.sp() + offsetof(VideoDecFlushFrame, len0);
+            const uint32_t a3Value = call.sp() + offsetof(VideoDecFlushFrame, ptr1);
+            const uint64_t s0Value = a0Value;
+            videoDec = static_cast<uint32_t>(s0Value);
+            call.leave(v0, 0x500000);
+            call.leave(a1, a1Value);
+            call.leave(a2, a2Value);
+            call.leave(a3, a3Value);
+            call.leave(t3, 0x4fbc58u);
+            call.leave64(s0, s0Value);
+        }
     }
-    call.leave64(v1, tmb::decomp::lifted::lwl(call, (call.reg(t3) + 3), call.reg64(v1)));
-    call.leave64(v1, tmb::decomp::lifted::lwr(call, call.reg(t3), call.reg64(v1)));
-    tmb::decomp::lifted::swl(call, (call.sp() + offsetof(VideoDecFlushFrame, endCodeEnd)), call.reg64(v1));
-    tmb::decomp::lifted::swr(call, call.sp(), call.reg64(v1));
-    call.leave(t0, call.sp() + offsetof(VideoDecFlushFrame, len1));
+    {
+        const uint64_t v1Value = tmb::decomp::lifted::lwl(call, (call.reg(t3) + 3), call.reg64(v1));
+        const uint64_t v1Value2 = tmb::decomp::lifted::lwr(call, call.reg(t3), v1Value);
+        tmb::decomp::lifted::swl(call, (call.sp() + offsetof(VideoDecFlushFrame, endCodeEnd)), v1Value2);
+        tmb::decomp::lifted::swr(call, call.sp(), v1Value2);
+        const uint32_t t0Value2 = call.sp() + offsetof(VideoDecFlushFrame, len1);
+        call.leave64(v1, v1Value2);
+        call.leave(t0, t0Value2);
+    }
     if (call.callGuest(8, kVideoDecBeginPut, kAfterVideoDecBeginPut)) return;
 afterVideoDecBeginPut:
     {
@@ -748,25 +763,27 @@ gotPicture:
             goto pictureDone;
     }
     {
-        const uint32_t height = as<VideoDec>(call.reg(v1))->height;
-        const uint32_t width = as<VideoDec>(call.reg(v1))->width;
-        const uint32_t v1Value = 0x1c0u - height;
-        const uint32_t v0Value = 0x280u - width;
-        const uint32_t s7Value = static_cast<uint32_t>(static_cast<int32_t>(v1Value) >> 2);
-        const uint32_t fpValue = static_cast<uint32_t>(static_cast<int32_t>(height) >> 1);
-        const uint32_t voBuf2 = element<&GameData::voBuf>(sym::voBuf.address + 0x10);
-        const uint32_t s5Value = static_cast<uint32_t>(static_cast<int32_t>(v0Value) >> 1);
-        call.leave(v0, v0Value);
-        call.leave(v1, voBuf2);
-        call.leave(a1, sym::voBuf.address);
-        call.leave(s0, width);
-        widthSaved = call.reg(s0);
-        call.leave(s1, 0);
-        call.leave(s2, height);
-        heightSaved = call.reg(s2);
-        call.leave(s5, s5Value);
-        call.leave(s7, s7Value);
-        call.leave(fp, fpValue);
+        {
+            const uint32_t height = as<VideoDec>(call.reg(v1))->height;
+            const uint32_t width = as<VideoDec>(call.reg(v1))->width;
+            const uint32_t v1Value = 0x1c0u - height;
+            const uint32_t v0Value = 0x280u - width;
+            const uint32_t s7Value = static_cast<uint32_t>(static_cast<int32_t>(v1Value) >> 2);
+            const uint32_t fpValue = static_cast<uint32_t>(static_cast<int32_t>(height) >> 1);
+            const uint32_t voBuf2 = element<&GameData::voBuf>(sym::voBuf.address + 0x10);
+            const uint32_t s5Value = static_cast<uint32_t>(static_cast<int32_t>(v0Value) >> 1);
+            widthSaved = width;
+            heightSaved = height;
+            call.leave(v0, v0Value);
+            call.leave(v1, voBuf2);
+            call.leave(a1, sym::voBuf.address);
+            call.leave(s0, width);
+            call.leave(s1, 0);
+            call.leave(s2, height);
+            call.leave(s5, s5Value);
+            call.leave(s7, s7Value);
+            call.leave(fp, fpValue);
+        }
     }
     if (static_cast<int64_t>(call.reg64(v1)) <= 0)
         goto tagsSet;
@@ -1051,12 +1068,16 @@ TMB_ROUTINE(0x1fec18, "mpegTS__FP7sceMpegP22sceMpegCbDataTimeStampPv", calls, no
     }
     call.open64(0x40, {{s0, 0x20}, {ra, 0x30}});
     {
-        const uint64_t a1Value = call.reg64(a1);
-        const uint64_t a1Value2 = call.reg64(sp);
-        call.leave(a0, (sym::videoDec.address + 0x48));
-        call.leave64(a1, a1Value2);
-        call.leave64(s0, a1Value);
-        sceMpegCbDataTimeStamp = call.reg(s0);
+        {
+            const uint64_t a1Value = call.reg64(a1);
+            const uint64_t a1Value2 = call.reg64(sp);
+            const uint64_t a1Value3 = a1Value2;
+            const uint64_t s0Value = a1Value;
+            sceMpegCbDataTimeStamp = static_cast<uint32_t>(s0Value);
+            call.leave(a0, (sym::videoDec.address + 0x48));
+            call.leave64(a1, a1Value3);
+            call.leave64(s0, s0Value);
+        }
     }
     if (call.callGuest(8, kViBufGetTs, kAfterViBufGetTs)) return;
 afterViBufGetTs:

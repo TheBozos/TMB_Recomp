@@ -461,9 +461,13 @@ TMB_ROUTINE(0x1f02b8, "terrainGetQuickHAT__FP8_fvector", calls, f0)
     case 0:
     {
         call.open64(kFrame, {{s0, 0x90}, {ra, 0xa0}});
-        call.leave(v0, sdata->noTerrain);
-        call.move(s0, a0);
-        fvector = call.reg(s0);
+        {
+            const uint32_t noTerrain = sdata->noTerrain;
+            const uint64_t a0Value = call.reg64(a0);
+            fvector = static_cast<uint32_t>(a0Value);
+            call.leave(v0, noTerrain);
+            call.leave64(s0, a0Value);
+        }
         const uint32_t sp = call.sp();
         call.write<uint32_t>(sp + kF20, f[20]);
         if (call.reg64(v0) != 0)
@@ -1272,14 +1276,22 @@ TMB_ROUTINE(0x1f54b8, "terrainDrawGridSpaceGSLine__FP8_fvectorT0T0T0P15_terrainc
         return;
     }
     call.open64(0x80, {{s1, 0x30}, {s3, 0x50}, {s0, 0x20}, {s4, 0x60}, {s2, 0x40}, {ra, 0x70}});
-    call.move(s1, a1);
-    call.move(s3, a2);
-    call.move(s0, t0);
-    terraincontext = call.reg(s0);
-    call.move(a1, a0);
-    call.move(a0, s0);
-    call.move(s4, a3);
-    call.move(a2, sp);
+    {
+        const uint64_t a1Value = call.reg64(a1);
+        const uint64_t a2Value = call.reg64(a2);
+        const uint64_t t0Value = call.reg64(t0);
+        terraincontext = static_cast<uint32_t>(t0Value);
+        const uint64_t a0Value = call.reg64(a0);
+        const uint64_t a3Value = call.reg64(a3);
+        const uint64_t a2Value2 = call.reg64(sp);
+        call.leave64(a0, t0Value);
+        call.leave64(a1, a0Value);
+        call.leave64(a2, a2Value2);
+        call.leave64(s0, t0Value);
+        call.leave64(s1, a1Value);
+        call.leave64(s3, a2Value);
+        call.leave64(s4, a3Value);
+    }
     if (call.callGuest(8, kMulVec, kFromTurned))
         return;
 fromTurned:
@@ -3216,16 +3228,18 @@ cell:
         f[12] = bozo::fadd(ctx, f[12], f[21]);
         call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(s3), call.reg(v0)));
         {
-            const uint32_t s3Value = call.reg(s3) + 1;
-            const uint32_t v0Value2 = (call.reg(v1) + call.reg(s4)) << 3;
-            const uint32_t terrainCell = call.read<uint32_t>(grid + 0x80) + v0Value2;
-            // type: terrainCell TerrainCell
-            const uint32_t height = as<TerrainCell>(terrainCell)->height;
-            call.leave(v0, v0Value2);
-            call.leave(s0, height);
-            call.leave(s1, terrainCell);
-            terrainCellSaved = call.reg(s1);
-            call.leave(s3, s3Value);
+            {
+                const uint32_t s3Value = call.reg(s3) + 1;
+                const uint32_t v0Value2 = (call.reg(v1) + call.reg(s4)) << 3;
+                const uint32_t terrainCell = call.read<uint32_t>(grid + 0x80) + v0Value2;
+                // type: terrainCell TerrainCell
+                const uint32_t height = as<TerrainCell>(terrainCell)->height;
+                terrainCellSaved = terrainCell;
+                call.leave(v0, v0Value2);
+                call.leave(s0, height);
+                call.leave(s1, terrainCell);
+                call.leave(s3, s3Value);
+            }
         }
         if (call.callGuest(8, kSinf, kNewSine))
             return;
@@ -3352,12 +3366,14 @@ TMB_ROUTINE(0x1f6540, "terrainUpdate__Fv", calls, none)
             call.leave(a0, sym::twave);
             call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(s1), call.reg(v0)));
             {
-                const uint32_t terrainWave = call.reg(v0) + sym::twave;
-                // type: terrainWave TerrainWave
-                const uint32_t active = as<TerrainWave>(terrainWave)->active;
-                call.leave(v1, active);
-                call.leave(s0, terrainWave);
-                terrainWaveSaved = call.reg(s0);
+                {
+                    const uint32_t terrainWave = call.reg(v0) + sym::twave;
+                    // type: terrainWave TerrainWave
+                    const uint32_t active = as<TerrainWave>(terrainWave)->active;
+                    terrainWaveSaved = terrainWave;
+                    call.leave(v1, active);
+                    call.leave(s0, terrainWave);
+                }
             }
             if (call.reg64(v1) == 0)
                 next = true;
@@ -3910,10 +3926,15 @@ TMB_ROUTINE(0x1f2140, "terrainCollision__FP8_fvectorT0P9_hdResult", calls, v0)
         call.leave(v0, static_cast<uint32_t>(none));
         call.open64(0xe0, {{fp, 0xc0}, {s7, 0xb0}, {s1, 0x50}, {ra, 0xd0}, {s6, 0xa0}, {s5, 0x90}, {s4, 0x80},
                            {s3, 0x70}, {s2, 0x60}, {s0, 0x40}});
-        call.move(fp, a0);
-        call.move(s7, a1);
-        call.move(s1, a2);
-        hdResult = call.reg(s1);
+        {
+            const uint64_t a0Value2 = call.reg64(a0);
+            const uint64_t a1Value = call.reg64(a1);
+            const uint64_t a2Value = call.reg64(a2);
+            hdResult = static_cast<uint32_t>(a2Value);
+            call.leave64(s1, a2Value);
+            call.leave64(s7, a1Value);
+            call.leave64(fp, a0Value2);
+        }
         if (none != 0)
         {
             call.leave(v0, 0);
@@ -3940,19 +3961,21 @@ TMB_ROUTINE(0x1f2140, "terrainCollision__FP8_fvectorT0P9_hdResult", calls, v0)
             call.leave(v1, 0x4d0000);
             call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(s5), call.reg(v0)));
             {
-                const uint32_t a0Value = sym::limits + 0x20;
-                const uint32_t terrainNodeLimits = call.reg(v0) + sym::limits;
-                const uint32_t s6Value = call.reg(v0) + sym::limits + 0x20;
-                // type: terrainNodeLimits TerrainNodeLimits
-                const uint32_t context = as<TerrainNodeLimits>(terrainNodeLimits)->context;
-                sdata->collisionContext = context;
-                call.leave(v1, context);
-                call.leave(a0, s6Value);
-                call.leave(a1, 0);
-                call.leave(a2, 0x40);
-                call.leave(s0, terrainNodeLimits);
-                terrainNodeLimitsSaved = call.reg(s0);
-                call.leave(s6, s6Value);
+                {
+                    const uint32_t a0Value = sym::limits + 0x20;
+                    const uint32_t terrainNodeLimits = call.reg(v0) + sym::limits;
+                    const uint32_t s6Value = call.reg(v0) + sym::limits + 0x20;
+                    // type: terrainNodeLimits TerrainNodeLimits
+                    const uint32_t context = as<TerrainNodeLimits>(terrainNodeLimits)->context;
+                    sdata->collisionContext = context;
+                    terrainNodeLimitsSaved = terrainNodeLimits;
+                    call.leave(v1, context);
+                    call.leave(a0, s6Value);
+                    call.leave(a1, 0);
+                    call.leave(a2, 0x40);
+                    call.leave(s0, terrainNodeLimits);
+                    call.leave(s6, s6Value);
+                }
             }
             if (call.callGuest(8, kClear, kCleared))
                 return;
@@ -4162,10 +4185,14 @@ TMB_ROUTINE(0x1efb98, "terrainGetHAT2__FP8_fvectorfP9_hdResultP14ColorUnionType"
         call.leave(v0, static_cast<uint32_t>(none));
         call.open64(0xd0, {{s2, 0x60}, {s0, 0x40}, {ra, 0xc0}, {s7, 0xb0}, {s6, 0xa0}, {s5, 0x90}, {s4, 0x80},
                            {s3, 0x70}, {s1, 0x50}});
-        call.move(s2, a0);
-        fVector = call.reg(s2);
-        call.move(s0, a1);
-        hdResult = call.reg(s0);
+        {
+            const uint64_t a0Value2 = call.reg64(a0);
+            fVector = static_cast<uint32_t>(a0Value2);
+            const uint64_t a1Value2 = call.reg64(a1);
+            hdResult = static_cast<uint32_t>(a1Value2);
+            call.leave64(s0, a1Value2);
+            call.leave64(s2, a0Value2);
+        }
         if (none != 0)
         {
             call.leave(v0, 0);

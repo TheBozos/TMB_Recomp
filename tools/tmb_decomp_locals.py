@@ -55,6 +55,8 @@ def simple(line):
     if not s or s.startswith('//'):
         return True
     code = s.split('//')[0].strip()
+    # the unaligned and quadword memory accessors take `call` for memory only
+    code = re.sub(r'\b(?:(?:tmb::decomp::)?lifted::)?(?:ldl|ldr|sdl|sdr|lwl|lwr|swl|swr)\(call,', 'mem(', code)
     if not code.endswith(';') or '{' in code or '}' in code or not balanced(code):
         return False
     if KEYWORDS.search(code) or re.match(r'^\w+:', code):

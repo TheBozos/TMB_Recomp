@@ -178,11 +178,15 @@ TMB_ROUTINE(0x18e320, "disable__15HighwayDirectorP7Vehicle", calls, none)
     {
     case 0:
         call.open64(0x30, {{s1, 0x10}, {s0, 0}, {ra, 0x20}});
-        call.move(s1, a1);
-        vehicle = call.reg(s1);
-        call.move(s0, a0);
-        self = call.reg(s0);
-        call.move(a0, s1);
+        {
+            const uint64_t a1Value = call.reg64(a1);
+            vehicle = static_cast<uint32_t>(a1Value);
+            const uint64_t a0Value = call.reg64(a0);
+            self = static_cast<uint32_t>(a0Value);
+            call.leave64(a0, a1Value);
+            call.leave64(s0, a0Value);
+            call.leave64(s1, a1Value);
+        }
         if (call.callGuest(8, drr_kVehicleDisable, kDisabled))
             return;
         [[fallthrough]];
@@ -284,19 +288,24 @@ TMB_ROUTINE(0x18cfa0, "changeFodder__15TrafficDirectorP7Vehiclei", calls, none)
     {
         call.open64(0x50, {{s1, 0x10}, {s0, 0}, {s3, 0x30}, {s2, 0x20}, {ra, 0x40}});
         {
-            const uint64_t a2Value = call.reg64(a2);
-            const uint32_t count = static_cast<uint32_t>(a2Value);
-            const uint32_t s0Value = count + (count >> 31);
-            const uint32_t s0Value2 = static_cast<uint32_t>(static_cast<int32_t>(s0Value) >> 1);
-            const uint64_t trafficDirector = call.reg64(a0);
-            const uint64_t vehicle = call.reg64(a1);
-            call.leave(a2, s0Value2);
-            call.leave(s0, s0Value2);
-            call.leave64(s1, a2Value);
-            call.leave64(s2, vehicle);
-            vehicleSaved = call.reg(s2);
-            call.leave64(s3, trafficDirector);
-            trafficDirectorSaved = call.reg(s3);
+            {
+                const uint64_t a2Value = call.reg64(a2);
+                const uint32_t count = static_cast<uint32_t>(a2Value);
+                const uint32_t s0Value = count + (count >> 31);
+                const uint32_t s0Value2 = static_cast<uint32_t>(static_cast<int32_t>(s0Value) >> 1);
+                const uint64_t trafficDirector = call.reg64(a0);
+                const uint64_t vehicle = call.reg64(a1);
+                const uint64_t s1Value = a2Value;
+                const uint64_t s2Value = vehicle;
+                vehicleSaved = static_cast<uint32_t>(s2Value);
+                const uint64_t s3Value = trafficDirector;
+                trafficDirectorSaved = static_cast<uint32_t>(s3Value);
+                call.leave(a2, s0Value2);
+                call.leave(s0, s0Value2);
+                call.leave64(s1, s1Value);
+                call.leave64(s2, s2Value);
+                call.leave64(s3, s3Value);
+            }
         }
         if (call.callGuest(8, kChangeFodder, kChanged))
             return;
@@ -327,13 +336,19 @@ TMB_ROUTINE(0x18d640, "init__15HighwayDirectorP7HighwayP7VehicleT2i", calls, non
     {
     case 0:
         call.open64(0x30, {{s1, 0x10}, {s0, 0}, {ra, 0x20}});
-        f[12] = call.read<uint32_t>(kDensity);
-        call.move(s1, a2);
-        call.move(a2, a3);
-        call.move(s0, a0);
-        self = call.reg(s0);
-        call.move(a3, t0);
-        call.leave(t0, 0xc);
+        {
+            f[12] = call.read<uint32_t>(kDensity);
+            const uint64_t a2Value = call.reg64(a2);
+            const uint64_t a3Value = call.reg64(a3);
+            const uint64_t a0Value = call.reg64(a0);
+            self = static_cast<uint32_t>(a0Value);
+            const uint64_t t0Value = call.reg64(t0);
+            call.leave64(a2, a3Value);
+            call.leave64(a3, t0Value);
+            call.leave(t0, 0xc);
+            call.leave64(s0, a0Value);
+            call.leave64(s1, a2Value);
+        }
         if (call.callGuest(8, drr_kInitDirector, kInitialised))
             return;
         [[fallthrough]];
@@ -374,14 +389,21 @@ TMB_ROUTINE(0x18d6a8, "init__15HighwayDirectorP7HighwayP7VehicleT2T2i", calls, n
     {
     case 0:
         call.open64(0x40, {{s1, 0x10}, {s2, 0x20}, {s0, 0}, {ra, 0x30}});
-        f[12] = call.read<uint32_t>(kDensity);
-        call.move(s1, a2);
-        call.move(s2, a3);
-        call.move(s0, a0);
-        self = call.reg(s0);
-        call.move(a2, t0);
-        call.move(a3, t1);
-        call.leave(t0, 0xc);
+        {
+            f[12] = call.read<uint32_t>(kDensity);
+            const uint64_t a2Value = call.reg64(a2);
+            const uint64_t a3Value = call.reg64(a3);
+            const uint64_t a0Value = call.reg64(a0);
+            self = static_cast<uint32_t>(a0Value);
+            const uint64_t t0Value = call.reg64(t0);
+            const uint64_t t1Value = call.reg64(t1);
+            call.leave64(a2, t0Value);
+            call.leave64(a3, t1Value);
+            call.leave(t0, 0xc);
+            call.leave64(s0, a0Value);
+            call.leave64(s1, a2Value);
+            call.leave64(s2, a3Value);
+        }
         if (call.callGuest(8, drr_kInitDirector, kInitialised))
             return;
         [[fallthrough]];
@@ -514,16 +536,19 @@ TMB_ROUTINE(0x18d958, "getRangeFromStart__15HighwayDirectorP8_fvector", calls, f
     case 0:
         call.open64(0x30, {{s0, 0x10}, {ra, 0x20}});
         {
-            const uint32_t atValue = kFifty;
-            f[2] = kFifty;
-            const uint64_t a0Value = call.reg64(a0);
-            f[0] = as<HighwayDirector>(static_cast<uint32_t>(a0Value))->startZ;
-            f[1] = std::bit_cast<uint32_t>(as<FVector>(call.arg(1))->z);
-            f[0] = bozo::fsub(ctx, f[0], f[1]);
-            f[0] &= 0x7fffffffu;
-            call.leave(at, atValue);
-            call.leave64(s0, a0Value);
-            self = call.reg(s0);
+            {
+                const uint32_t atValue = kFifty;
+                f[2] = kFifty;
+                const uint64_t a0Value = call.reg64(a0);
+                f[0] = as<HighwayDirector>(static_cast<uint32_t>(a0Value))->startZ;
+                f[1] = std::bit_cast<uint32_t>(as<FVector>(call.arg(1))->z);
+                f[0] = bozo::fsub(ctx, f[0], f[1]);
+                f[0] &= 0x7fffffffu;
+                const uint64_t s0Value = a0Value;
+                self = static_cast<uint32_t>(s0Value);
+                call.leave(at, atValue);
+                call.leave64(s0, s0Value);
+            }
         }
         bozo::fcompare(ctx, bozo::ps2f::lt(f[2], f[0]));
         if (bozo::fcond(ctx))
@@ -895,15 +920,22 @@ TMB_ROUTINE(0x18cd68, "init__15TrafficDirectorP7HighwayP7Vehiclei", calls, none)
         call.open64(0x90, {{s7, 0x70}, {s6, 0x60}, {s5, 0x50}, {s4, 0x40}, {s3, 0x30}, {s0, 0}, {ra, 0x80},
                            {s2, 0x20}, {s1, 0x10}});
         const uint32_t game = sdata->game;
-        // type: v0 TheGame 0x150000
-        call.leave(v0, game + 0x150000);
-        call.move(s6, a1);
-        highway = call.reg(s6);
-        call.move(s5, a2);
-        vehicle = call.reg(s5);
-        call.move(s3, a0);
-        self = call.reg(s3);
-        call.move(s0, a3);
+        {
+            // type: v0 TheGame 0x150000
+            const uint32_t v0Value2 = game + 0x150000;
+            const uint64_t a1Value = call.reg64(a1);
+            highway = static_cast<uint32_t>(a1Value);
+            const uint64_t a2Value = call.reg64(a2);
+            vehicle = static_cast<uint32_t>(a2Value);
+            const uint64_t a0Value = call.reg64(a0);
+            self = static_cast<uint32_t>(a0Value);
+            const uint64_t a3Value = call.reg64(a3);
+            call.leave(v0, v0Value2);
+            call.leave64(s0, a3Value);
+            call.leave64(s3, a0Value);
+            call.leave64(s5, a2Value);
+            call.leave64(s6, a1Value);
+        }
         const uint32_t mode = element<&TheGame::camera>(call.reg(v0) - 0x3f30).viewCount;
         call.leave(v1, mode);
         as<TrafficDirector>(self)->playerMode = mode;
@@ -942,13 +974,20 @@ TMB_ROUTINE(0x18cd68, "init__15TrafficDirectorP7HighwayP7Vehiclei", calls, none)
                 return;
             goto one;
         }
-        call.leave(s2, drr_kVehicleSize);
-        drr_kVehicleSizeSaved = call.reg(s2);
-        // type: v0 TheGame 0x1b0000
-        call.leave(s1, element<&TheGame::viewVehicle>(call.reg(v0) + 0x3dd8));
-        call.move(t0, s5);
-        call.leave(s0, element<&TheGame::viewVehicle>(call.reg(v0) + 0x3dd4));
-        call.move(t1, s4);
+        {
+            const uint32_t s2Value = drr_kVehicleSize;
+            drr_kVehicleSizeSaved = s2Value;
+            // type: v0 TheGame 0x1b0000
+            const uint32_t viewVehicle = element<&TheGame::viewVehicle>(call.reg(v0) + 0x3dd8);
+            const uint64_t s5Value = call.reg64(s5);
+            const uint32_t viewVehicle2 = element<&TheGame::viewVehicle>(call.reg(v0) + 0x3dd4);
+            const uint64_t s4Value2 = call.reg64(s4);
+            call.leave64(t0, s5Value);
+            call.leave64(t1, s4Value2);
+            call.leave(s0, viewVehicle2);
+            call.leave(s1, viewVehicle);
+            call.leave(s2, s2Value);
+        }
         call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(s1), drr_kVehicleSize));
         call.leave(s1, call.reg(v0) + game);
         call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(s0), drr_kVehicleSize));
@@ -1018,10 +1057,15 @@ TMB_ROUTINE(0x18d550, "changeFodder__15HighwayDirectorP7Vehiclei", calls, none)
     case 0:
     {
         call.open64(0x60, {{s4, 0x40}, {s3, 0x30}, {s2, 0x20}, {s0, 0}, {ra, 0x50}, {s1, 0x10}});
-        call.move(s4, a1);
-        call.move(s3, a2);
-        call.move(s0, a0);
-        self = call.reg(s0);
+        {
+            const uint64_t a1Value = call.reg64(a1);
+            const uint64_t a2Value = call.reg64(a2);
+            const uint64_t a0Value = call.reg64(a0);
+            self = static_cast<uint32_t>(a0Value);
+            call.leave64(s0, a0Value);
+            call.leave64(s3, a2Value);
+            call.leave64(s4, a1Value);
+        }
         const int32_t count = call.read<int32_t>(director() + 0x8);
         call.leave(v0, static_cast<uint32_t>(count));
         call.leave(s2, 0);
@@ -1146,12 +1190,19 @@ TMB_ROUTINE(0x18d3e0, "init__15HighwayDirectorP7HighwayP7Vehicleiif", calls, non
     {
         call.open64(0xa0, {{s6, 0x60}, {s4, 0x40}, {s7, 0x70}, {s5, 0x50}, {s3, 0x30}, {s2, 0x20}, {s1, 0x10},
                            {ra, 0x80}, {s0, 0}});
-        call.move(s6, a3);
-        call.move(s4, a0);
-        self = call.reg(s4);
-        call.move(s7, a2);
-        call.move(s5, a1);
-        call.move(s3, t0);
+        {
+            const uint64_t a3Value = call.reg64(a3);
+            const uint64_t a0Value = call.reg64(a0);
+            self = static_cast<uint32_t>(a0Value);
+            const uint64_t a2Value = call.reg64(a2);
+            const uint64_t a1Value = call.reg64(a1);
+            const uint64_t t0Value = call.reg64(t0);
+            call.leave64(s3, t0Value);
+            call.leave64(s4, a0Value);
+            call.leave64(s5, a1Value);
+            call.leave64(s6, a3Value);
+            call.leave64(s7, a2Value);
+        }
         call.leave(s2, director() + 0x1c0);
         as<HighwayDirectorInitFrame>(call.sp())->savedF20 = f[20];
         call.move(a0, s2);
@@ -1308,14 +1359,19 @@ TMB_ROUTINE(0x18e4b8, "getSegmentDensityMask__15HighwayDirectorif", calls, none)
     if (from == 0)
     {
         call.open64(0x80, {{s3, 0x50}, {s0, 0x20}, {s1, 0x30}, {ra, 0x60}, {s2, 0x40}});
-        as<HighwayDirectorGetSegmentDensityMaskFrame>(call.sp())->savedF20 = f[20];
-        call.leave(a2, 0x18);
-        call.move(s3, a0);
-        self = call.reg(s3);
-        call.move(s0, a1);
-        f[20] = f[12];
-        call.leave64(a0, call.reg64(29));
-        call.leave(a1, 0);
+        {
+            as<HighwayDirectorGetSegmentDensityMaskFrame>(call.sp())->savedF20 = f[20];
+            const uint64_t a0Value3 = call.reg64(a0);
+            self = static_cast<uint32_t>(a0Value3);
+            const uint64_t a1Value = call.reg64(a1);
+            f[20] = f[12];
+            const uint64_t a0Value4 = call.reg64(29);
+            call.leave64(a0, a0Value4);
+            call.leave(a1, 0);
+            call.leave(a2, 0x18);
+            call.leave64(s0, a1Value);
+            call.leave64(s3, a0Value3);
+        }
         if (call.callGuest(8, kClear, kCleared))
             return;
         from = kCleared;
@@ -1815,18 +1871,23 @@ TMB_ROUTINE(0x18d770, "getVehicleSection__15HighwayDirectorP7Vehicle", calls, no
     {
         call.open64(0x80, {{s4, 0x50}, {s3, 0x40}, {s2, 0x30}, {s0, 0x10}, {ra, 0x60}, {s1, 0x20}});
         {
-            const uint64_t highwayDirector = call.reg64(a0);
-            const uint32_t a2Value = static_cast<uint32_t>(highwayDirector) + 0x1c0;
-            as<HighwayDirectorGetVehicleSectionFrame>(call.sp())->savedF20 = f[20];
-            const uint64_t vehicle = call.reg64(a1);
-            const uint64_t a0Value2 = call.reg64(29);
-            const uint32_t a1Value2 = as<Vehicle>(static_cast<uint32_t>(vehicle))->cs + 0x10;
-            call.leave64(a0, a0Value2);
-            call.leave(a1, a1Value2);
-            call.leave(a2, a2Value);
-            call.leave64(s0, vehicle);
-            call.leave64(s3, highwayDirector);
-            self = call.reg(s3);
+            {
+                const uint64_t highwayDirector = call.reg64(a0);
+                const uint32_t a2Value = static_cast<uint32_t>(highwayDirector) + 0x1c0;
+                as<HighwayDirectorGetVehicleSectionFrame>(call.sp())->savedF20 = f[20];
+                const uint64_t vehicle = call.reg64(a1);
+                const uint64_t a0Value2 = call.reg64(29);
+                const uint32_t a1Value2 = as<Vehicle>(static_cast<uint32_t>(vehicle))->cs + 0x10;
+                const uint64_t a0Value = a0Value2;
+                const uint64_t s0Value6 = vehicle;
+                const uint64_t s3Value = highwayDirector;
+                self = static_cast<uint32_t>(s3Value);
+                call.leave64(a0, a0Value);
+                call.leave(a1, a1Value2);
+                call.leave(a2, a2Value);
+                call.leave64(s0, s0Value6);
+                call.leave64(s3, s3Value);
+            }
         }
         if (call.callGuest(8, kSubVector, kSubtracted))
             return;

@@ -105,10 +105,14 @@ TMB_ROUTINE(0x201dd8, "pushCsFront__6CsListP3_cs", calls, none)
     if (call.from != kAllocated)
     {
         call.open64(0x30, {{s1, 0x10}, {s0, 0}, {ra, 0x20}});
-        call.move(s1, a0); // this
-        self = call.reg(s1);
-        call.move(s0, a1); // cs
-        hierCsPool = call.reg(s0);
+        {
+            const uint64_t a0Value = call.reg64(a0); // this
+            self = static_cast<uint32_t>(a0Value);
+            const uint64_t a1Value = call.reg64(a1); // cs
+            hierCsPool = static_cast<uint32_t>(a1Value);
+            call.leave64(s0, a1Value);
+            call.leave64(s1, a0Value);
+        }
         if (call.callGuest(8, kAllocate, kAllocated))
             return;
     }

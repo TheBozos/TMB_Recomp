@@ -1033,25 +1033,29 @@ TMB_ROUTINE(0x151e18, "giveImpulse__8LoopTank", calls, none)
     }
     call.open64(0x50, {{s0, 0x10}, {s2, 0x30}, {s1, 0x20}, {ra, 0x40}});
     {
-        const uint64_t a1Value = call.reg64(sp);
-        const uint64_t a0Value = call.reg64(a0);
-        const uint32_t s2Value = static_cast<uint32_t>(a0Value) + 0x90;
-        const uint32_t s1Value = static_cast<uint32_t>(a0Value) + 0x140;
-        f[2] = as<LoopTank>(static_cast<uint32_t>(a0Value))->body[0].velocityX;
-        f[0] = as<LoopTank>(s1Value - 0x140)->body[0].velocityY;
-        f[1] = as<LoopTank>(s1Value - 0x140)->body[0].velocityZ;
-        f[2] = f[2] ^ 0x80000000;
-        f[0] = f[0] ^ 0x80000000;
-        f[1] = f[1] ^ 0x80000000;
-        as<LoopTankGiveImpulseFrame>(call.sp())->impulseX = f[2];
-        as<LoopTankGiveImpulseFrame>(call.sp())->impulseY = f[0];
-        as<LoopTankGiveImpulseFrame>(call.sp())->impulseZ = f[1];
-        call.leave(a0, s2Value);
-        call.leave64(a1, a1Value);
-        call.leave64(s0, a0Value);
-        self = call.reg(s0);
-        call.leave(s1, s1Value);
-        call.leave(s2, s2Value);
+        {
+            const uint64_t a1Value = call.reg64(sp);
+            const uint64_t a0Value = call.reg64(a0);
+            const uint32_t s2Value = static_cast<uint32_t>(a0Value) + 0x90;
+            const uint32_t s1Value = static_cast<uint32_t>(a0Value) + 0x140;
+            f[2] = as<LoopTank>(static_cast<uint32_t>(a0Value))->body[0].velocityX;
+            f[0] = as<LoopTank>(s1Value - 0x140)->body[0].velocityY;
+            f[1] = as<LoopTank>(s1Value - 0x140)->body[0].velocityZ;
+            f[2] = f[2] ^ 0x80000000;
+            f[0] = f[0] ^ 0x80000000;
+            f[1] = f[1] ^ 0x80000000;
+            as<LoopTankGiveImpulseFrame>(call.sp())->impulseX = f[2];
+            as<LoopTankGiveImpulseFrame>(call.sp())->impulseY = f[0];
+            as<LoopTankGiveImpulseFrame>(call.sp())->impulseZ = f[1];
+            const uint64_t a1Value6 = a1Value;
+            const uint64_t s0Value = a0Value;
+            self = static_cast<uint32_t>(s0Value);
+            call.leave(a0, s2Value);
+            call.leave64(a1, a1Value6);
+            call.leave64(s0, s0Value);
+            call.leave(s1, s1Value);
+            call.leave(s2, s2Value);
+        }
     }
     if (call.callGuest(8, kApplyWorldImpulse, kAfterApplyWorldImpulse1)) return;
 afterApplyWorldImpulse1:

@@ -386,9 +386,12 @@ TMB_ROUTINE(0x1d4f48, "hierInitCs__FP3_cs", calls, none)
     if (call.from != kUnit)
     {
         call.open64(kFrame, {{s0, 0}, {ra, 0x10}});
-        call.leave(v0, 0x80);
-        call.move(s0, a0);
-        hierCsPool = call.reg(s0);
+        {
+            const uint64_t a0Value = call.reg64(a0);
+            hierCsPool = static_cast<uint32_t>(a0Value);
+            call.leave(v0, 0x80);
+            call.leave64(s0, a0Value);
+        }
         const uint32_t cs = hierCsPool;
         as<HierCsPool>(cs)->epNode = 0;
         call.leave(a0, cs + 0x20);
@@ -699,16 +702,21 @@ TMB_ROUTINE(0x1d3d58, "hierTranslateNode__FP14_hiertranslateP14_hierstackinfoP10
     }
     call.open64(kFrame, {{s2, 0x20}, {s1, 0x10}, {s0, 0}, {ra, 0x30}});
     {
-        const uint64_t a3Value = call.reg64(a3);
-        const uint64_t a0Value = call.reg64(a0);
-        const uint32_t childCountHalf = as<hiertranslate>(static_cast<uint32_t>(a0Value))->childCountHalf;
-        const uint64_t a2Value = call.reg64(a2);
-        call.leave(v0, childCountHalf);
-        call.leave64(s0, a0Value);
-        call.leave64(s1, a2Value);
-        hierstack = call.reg(s1);
-        call.leave64(s2, a3Value);
-        hierHeadRef = call.reg(s2);
+        {
+            const uint64_t a3Value = call.reg64(a3);
+            const uint64_t a0Value = call.reg64(a0);
+            const uint32_t childCountHalf = as<hiertranslate>(static_cast<uint32_t>(a0Value))->childCountHalf;
+            const uint64_t a2Value = call.reg64(a2);
+            const uint64_t s0Value = a0Value;
+            const uint64_t s1Value = a2Value;
+            hierstack = static_cast<uint32_t>(s1Value);
+            const uint64_t s2Value = a3Value;
+            hierHeadRef = static_cast<uint32_t>(s2Value);
+            call.leave(v0, childCountHalf);
+            call.leave64(s0, s0Value);
+            call.leave64(s1, s1Value);
+            call.leave64(s2, s2Value);
+        }
     }
     if (call.reg64(v0) == 0)
         goto done;
@@ -793,16 +801,21 @@ TMB_ROUTINE(0x1d3e00, "hierRotateNode__FP11_hierrotateP10_hierstackPP9_hierhead"
     }
     call.open64(kFrame, {{s3, 0x30}, {s1, 0x10}, {s0, 0}, {ra, 0x40}, {s2, 0x20}});
     {
-        const uint64_t a2Value = call.reg64(a2);
-        const uint64_t a0Value = call.reg64(a0);
-        const uint32_t childCountHalf = as<hierrotate>(static_cast<uint32_t>(a0Value))->childCountHalf;
-        const uint64_t a1Value = call.reg64(a1);
-        call.leave(v0, childCountHalf);
-        call.leave64(s0, a1Value);
-        hierstack = call.reg(s0);
-        call.leave64(s1, a0Value);
-        call.leave64(s3, a2Value);
-        hierHeadRef = call.reg(s3);
+        {
+            const uint64_t a2Value = call.reg64(a2);
+            const uint64_t a0Value = call.reg64(a0);
+            const uint32_t childCountHalf = as<hierrotate>(static_cast<uint32_t>(a0Value))->childCountHalf;
+            const uint64_t a1Value = call.reg64(a1);
+            const uint64_t s0Value = a1Value;
+            hierstack = static_cast<uint32_t>(s0Value);
+            const uint64_t s1Value = a0Value;
+            const uint64_t s3Value = a2Value;
+            hierHeadRef = static_cast<uint32_t>(s3Value);
+            call.leave(v0, childCountHalf);
+            call.leave64(s0, s0Value);
+            call.leave64(s1, s1Value);
+            call.leave64(s3, s3Value);
+        }
     }
     if (call.reg64(v0) == 0)
         goto done;
@@ -902,22 +915,28 @@ TMB_ROUTINE(0x1d3878, "hierGroupNode__FP10_hiergroupP10_hierstackPP9_hierheadi",
     }
     call.open64(kFrame, {{s3, 0x30}, {s2, 0x20}, {s1, 0x10}, {s0, 0}, {ra, 0x40}});
     {
-        const uint32_t v0Value = kBurnManGroup;
-        const uint64_t a2Value = call.reg64(a2);
-        const uint64_t a3Value = call.reg64(a3);
-        const uint64_t a0Value = call.reg64(a0);
-        const uint32_t a0Value2 = kTypeMask;
-        const uint32_t v1Value = as<hiergroup>(static_cast<uint32_t>(a0Value))->word & kTypeMask;
-        const uint64_t a1Value = call.reg64(a1);
-        call.leave(v0, v0Value);
-        call.leave(v1, v1Value);
-        call.leave(a0, a0Value2);
-        call.leave64(s0, a0Value);
-        call.leave64(s1, a1Value);
-        hierstack = call.reg(s1);
-        call.leave64(s2, a3Value);
-        call.leave64(s3, a2Value);
-        hierHeadRef = call.reg(s3);
+        {
+            const uint32_t v0Value = kBurnManGroup;
+            const uint64_t a2Value = call.reg64(a2);
+            const uint64_t a3Value = call.reg64(a3);
+            const uint64_t a0Value = call.reg64(a0);
+            const uint32_t a0Value2 = kTypeMask;
+            const uint32_t v1Value = as<hiergroup>(static_cast<uint32_t>(a0Value))->word & kTypeMask;
+            const uint64_t a1Value = call.reg64(a1);
+            const uint64_t s0Value = a0Value;
+            const uint64_t s1Value = a1Value;
+            hierstack = static_cast<uint32_t>(s1Value);
+            const uint64_t s2Value = a3Value;
+            const uint64_t s3Value = a2Value;
+            hierHeadRef = static_cast<uint32_t>(s3Value);
+            call.leave(v0, v0Value);
+            call.leave(v1, v1Value);
+            call.leave(a0, a0Value2);
+            call.leave64(s0, s0Value);
+            call.leave64(s1, s1Value);
+            call.leave64(s2, s2Value);
+            call.leave64(s3, s3Value);
+        }
     }
     if (call.reg64(v1) != call.reg64(v0))
         goto group;

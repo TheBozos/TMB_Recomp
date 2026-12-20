@@ -645,15 +645,18 @@ TMB_ROUTINE(0x169ab8, "SmasherCheck__8Smashers", calls, none)
     }
     call.open64(0xa0, {{s1, 0x30}, {ra, 0x90}, {s6, 0x80}, {s5, 0x70}, {s4, 0x60}, {s3, 0x50}, {s2, 0x40}, {s0, 0x20}});
     {
-        const uint64_t a0Value = call.reg64(a0);
-        const uint32_t smasherState = fieldAt<&TheGame::smasherState>(static_cast<uint32_t>(a0Value) + 0x38);
-        const uint32_t a0Value2 = smasherState - 0x1;
-        const uint32_t v1Value = wide(a0Value2) < 0x6ull;
-        call.leave(v0, 0x4f0000);
-        call.leave(v1, v1Value);
-        call.leave(a0, a0Value2);
-        call.leave64(s1, a0Value);
-        self = call.reg(s1);
+        {
+            const uint64_t a0Value = call.reg64(a0);
+            const uint32_t smasherState = fieldAt<&TheGame::smasherState>(static_cast<uint32_t>(a0Value) + 0x38);
+            const uint32_t a0Value2 = smasherState - 0x1;
+            const uint32_t v1Value = wide(a0Value2) < 0x6ull;
+            const uint64_t s1Value = a0Value;
+            self = static_cast<uint32_t>(s1Value);
+            call.leave(v0, 0x4f0000);
+            call.leave(v1, v1Value);
+            call.leave(a0, a0Value2);
+            call.leave64(s1, s1Value);
+        }
     }
     if (call.reg64(v1) == 0)
         goto otherState;
@@ -863,21 +866,30 @@ otherState:
 sound:
     call.leave(a1, fieldAt<&TheGame::smasherState>(self + 0x38));
 soundState:
-    call.move(a0, s4);
-    call.leave64(v0, tmb::decomp::lifted::ldl(call, (self + 0x33), call.reg64(v0)));
-    call.leave64(v0, tmb::decomp::lifted::ldr(call, (self + 0x2c), call.reg64(v0)));
-    call.leave(v1, fieldAt<&TheGame::smasherAnim2Word2>(self + 0x34));
-    tmb::decomp::lifted::sdl(call, (call.sp() + offsetof(SmashersSmasherCheckFrame, secondAnimEnd)), call.reg64(v0));
-    tmb::decomp::lifted::sdr(call, call.sp(), call.reg64(v0));
-    as<SmashersSmasherCheckFrame>(call.sp())->secondAnimTail = call.reg(v1);
-    call.move(a3, s3);
-    call.leave64(t0, tmb::decomp::lifted::ldl(call, (self + 0x27), call.reg64(t0)));
-    call.leave64(t0, tmb::decomp::lifted::ldr(call, (self + 0x20), call.reg64(t0)));
-    call.leave(t1, fieldAt<&TheGame::smasherAnim1Word2>(self + 0x28));
-    tmb::decomp::lifted::sdl(call, (call.sp() + offsetof(SmashersSmasherCheckFrame, firstAnimEnd)), call.reg64(t0));
-    tmb::decomp::lifted::sdr(call, (call.sp() + offsetof(SmashersSmasherCheckFrame, firstAnim)), call.reg64(t0));
-    as<SmashersSmasherCheckFrame>(call.sp())->firstAnimTail = call.reg(t1);
-    call.move(a2, sp);
+    {
+        const uint64_t s4Value = call.reg64(s4);
+        const uint64_t v0Value4 = tmb::decomp::lifted::ldl(call, (self + 0x33), call.reg64(v0));
+        const uint64_t v0Value5 = tmb::decomp::lifted::ldr(call, (self + 0x2c), v0Value4);
+        const uint32_t smasherAnim2Word2 = fieldAt<&TheGame::smasherAnim2Word2>(self + 0x34);
+        tmb::decomp::lifted::sdl(call, (call.sp() + offsetof(SmashersSmasherCheckFrame, secondAnimEnd)), v0Value5);
+        tmb::decomp::lifted::sdr(call, call.sp(), v0Value5);
+        as<SmashersSmasherCheckFrame>(call.sp())->secondAnimTail = smasherAnim2Word2;
+        const uint64_t s3Value2 = call.reg64(s3);
+        const uint64_t t0Value = tmb::decomp::lifted::ldl(call, (self + 0x27), call.reg64(t0));
+        const uint64_t t0Value2 = tmb::decomp::lifted::ldr(call, (self + 0x20), t0Value);
+        const uint32_t smasherAnim1Word2 = fieldAt<&TheGame::smasherAnim1Word2>(self + 0x28);
+        tmb::decomp::lifted::sdl(call, (call.sp() + offsetof(SmashersSmasherCheckFrame, firstAnimEnd)), t0Value2);
+        tmb::decomp::lifted::sdr(call, (call.sp() + offsetof(SmashersSmasherCheckFrame, firstAnim)), t0Value2);
+        as<SmashersSmasherCheckFrame>(call.sp())->firstAnimTail = smasherAnim1Word2;
+        const uint64_t a2Value = call.reg64(sp);
+        call.leave64(v0, v0Value5);
+        call.leave(v1, smasherAnim2Word2);
+        call.leave64(a0, s4Value);
+        call.leave64(a2, a2Value);
+        call.leave64(a3, s3Value2);
+        call.leave64(t0, t0Value2);
+        call.leave(t1, smasherAnim1Word2);
+    }
     if (call.callGuest(8, kUpdateSmasherSound, kAfterUpdateSmasherSound)) return;
 afterUpdateSmasherSound:
     return finish();

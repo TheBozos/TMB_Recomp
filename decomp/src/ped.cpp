@@ -330,12 +330,17 @@ TMB_ROUTINE(0x1524e0, "snapToGround__10Pedestrian", calls, none)
     if (call.from == 0)
     {
         call.open64(0x30, {{s0, 0x10}, {ra, 0x20}});
-        call.leave(at, kFive);
-        f[1] = kFive;
-        call.leave(a1, call.sp());
-        call.move(s0, a0);
-        self = call.reg(s0);
-        call.leave(a2, 0);
+        {
+            const uint32_t atValue = kFive;
+            f[1] = kFive;
+            const uint32_t a1Value = call.sp();
+            const uint64_t a0Value = call.reg64(a0);
+            self = static_cast<uint32_t>(a0Value);
+            call.leave(at, atValue);
+            call.leave(a1, a1Value);
+            call.leave(a2, 0);
+            call.leave64(s0, a0Value);
+        }
         const uint32_t cs = as<PedPimp_s_ped>(self + 0x4)->word;
         // type: cs HierCsPool
         call.leave(v0, cs);
@@ -1066,18 +1071,22 @@ TMB_ROUTINE(0x1523c0, "init__10PedestrianP9_hierhead", calls, none)
     {
         call.open64(0x50, {{s1, 0x10}, {s3, 0x30}, {s2, 0x20}, {s0, 0}, {ra, 0x40}});
         {
-            const uint64_t a0Value = call.reg64(a0);
-            const uint64_t a1Value = call.reg64(a1);
-            const uint32_t ped = static_cast<uint32_t>(a0Value);
-            const uint32_t s0Value = ped + 0x10;
-            call.write<uint32_t>(ped + 0x8, 0);
-            call.write<uint32_t>(ped + 0xc, 0);
-            as<Pedestrian>(ped)->strategy = 0;
-            call.leave(s0, s0Value);
-            call.leave64(s1, a0Value);
-            self = call.reg(s1);
-            call.leave(s2, 0);
-            call.leave64(s3, a1Value);
+            {
+                const uint64_t a0Value = call.reg64(a0);
+                const uint64_t a1Value = call.reg64(a1);
+                const uint32_t ped = static_cast<uint32_t>(a0Value);
+                const uint32_t s0Value = ped + 0x10;
+                call.write<uint32_t>(ped + 0x8, 0);
+                call.write<uint32_t>(ped + 0xc, 0);
+                as<Pedestrian>(ped)->strategy = 0;
+                const uint64_t s1Value = a0Value;
+                self = static_cast<uint32_t>(s1Value);
+                const uint64_t s3Value = a1Value;
+                call.leave(s0, s0Value);
+                call.leave64(s1, s1Value);
+                call.leave(s2, 0);
+                call.leave64(s3, s3Value);
+            }
         }
         if (call.callGuest(8, kCsCreate, kCreated))
             return;
@@ -1409,33 +1418,37 @@ TMB_ROUTINE(0x152538, "init__Q214CorpseStrategy6CorpseP3_csff", calls, none)
     {
         call.open64(0x70, {{s1, 0x10}, {s2, 0x20}, {s0, 0}, {ra, 0x30}});
         {
-            const uint32_t sp = call.sp();
-            as<InitFrame>(sp)->savedF21 = f[21];
-            const uint64_t a0Value = call.reg64(a0);
-            const uint32_t self = static_cast<uint32_t>(a0Value);
-            const uint32_t a0Value2 = self + 0xf0;
-            const uint32_t s2Value = self + 0x1c0;
-            as<InitFrame>(sp)->savedF25 = f[25];
-            const uint64_t a1Value = call.reg64(a1);
-            as<InitFrame>(sp)->savedF24 = f[24];
-            const uint32_t a1Value2 = static_cast<uint32_t>(a1Value) + 0x10;
-            as<InitFrame>(sp)->savedF23 = f[23];
-            f[24] = f[12];
-            as<InitFrame>(sp)->savedF22 = f[22];
-            as<InitFrame>(sp)->savedF20 = f[20];
-            const uint32_t atValue = kHalf;
-            f[21] = kHalf;
-            call.write<uint32_t>(self + 0x4d0, 0);
-            f[23] = 0;
-            f[20] = bozo::fmul(ctx, f[13], f[21]);
-            call.leave(at, atValue);
-            call.leave(a0, a0Value2);
-            call.leave(a1, a1Value2);
-            call.leave64(s0, a1Value);
-            hierCsPool = call.reg(s0);
-            call.leave64(s1, a0Value);
-            corpseSlot = call.reg(s1);
-            call.leave(s2, s2Value);
+            {
+                const uint32_t sp = call.sp();
+                as<InitFrame>(sp)->savedF21 = f[21];
+                const uint64_t a0Value = call.reg64(a0);
+                const uint32_t self = static_cast<uint32_t>(a0Value);
+                const uint32_t a0Value2 = self + 0xf0;
+                const uint32_t s2Value = self + 0x1c0;
+                as<InitFrame>(sp)->savedF25 = f[25];
+                const uint64_t a1Value = call.reg64(a1);
+                as<InitFrame>(sp)->savedF24 = f[24];
+                const uint32_t a1Value2 = static_cast<uint32_t>(a1Value) + 0x10;
+                as<InitFrame>(sp)->savedF23 = f[23];
+                f[24] = f[12];
+                as<InitFrame>(sp)->savedF22 = f[22];
+                as<InitFrame>(sp)->savedF20 = f[20];
+                const uint32_t atValue = kHalf;
+                f[21] = kHalf;
+                call.write<uint32_t>(self + 0x4d0, 0);
+                f[23] = 0;
+                f[20] = bozo::fmul(ctx, f[13], f[21]);
+                const uint64_t s0Value = a1Value;
+                hierCsPool = static_cast<uint32_t>(s0Value);
+                const uint64_t s1Value = a0Value;
+                corpseSlot = static_cast<uint32_t>(s1Value);
+                call.leave(at, atValue);
+                call.leave(a0, a0Value2);
+                call.leave(a1, a1Value2);
+                call.leave64(s0, s0Value);
+                call.leave64(s1, s1Value);
+                call.leave(s2, s2Value);
+            }
         }
         if (call.callGuest(8, kCopyVector, kPlaced))
             return;

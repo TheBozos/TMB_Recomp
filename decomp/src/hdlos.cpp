@@ -110,16 +110,20 @@ TMB_ROUTINE(0x1d1bc0, "hdPush__FPP9_hierheadiP8_fvectorT2UiP17_animCharInstance"
         call.leave(v1, index << 6);
         call.leave(v0, sym::hdStack_54f8c0);
         const uint32_t entry = (index << 6) + sym::hdStack_54f8c0;
-        // type: entry HdStack
-        call.leave(s1, entry);
-        entrySaved = call.reg(s1);
-        call.move(s0, a3);
-        as<HdStack>(entry)->nodes = call.reg(a0);
-        as<HdStack>(entry)->matrixIndex = static_cast<uint16_t>(call.reg(a1));
-        call.move(a0, s1);
-        as<HdStack>(entry)->nodeCount = call.reg(t0);
-        call.move(a1, a2);
-        as<HdStack>(entry)->animInst = call.reg(t1);
+        {
+            // type: entry HdStack
+            entrySaved = entry;
+            const uint64_t a3Value = call.reg64(a3);
+            as<HdStack>(entry)->nodes = call.reg(a0);
+            as<HdStack>(entry)->matrixIndex = static_cast<uint16_t>(call.reg(a1));
+            as<HdStack>(entry)->nodeCount = call.reg(t0);
+            const uint64_t a2Value = call.reg64(a2);
+            as<HdStack>(entry)->animInst = call.reg(t1);
+            call.leave(a0, entry);
+            call.leave64(a1, a2Value);
+            call.leave64(s0, a3Value);
+            call.leave(s1, entry);
+        }
         if (call.callGuest(8, kCopyVector, kFrom))
             return;
         [[fallthrough]];
@@ -188,12 +192,19 @@ TMB_ROUTINE(0x1d1c98, "hdPop__FP8_hdstackPP9_hierhead", calls, v0)
         const uint32_t index = sdata->hdStackIdx_4fbee0;
         call.leave(a2, index);
         call.open64(kFrame, {{s1, 0x10}, {s0, 0}, {ra, 0x20}});
-        call.leave(v0, sym::hdStack_54f8c0 - 0x40);
-        call.leave(v1, index << 6);
-        call.move(s1, a0);
-        hdstack = call.reg(s1);
-        call.leave(s0, (index << 6) + sym::hdStack_54f8c0 - 0x40);
-        call.move(a3, a1);
+        {
+            const uint32_t v0Value = sym::hdStack_54f8c0 - 0x40;
+            const uint32_t v1Value2 = index << 6;
+            const uint64_t a0Value = call.reg64(a0);
+            hdstack = static_cast<uint32_t>(a0Value);
+            const uint32_t s0Value2 = (index << 6) + sym::hdStack_54f8c0 - 0x40;
+            const uint64_t a1Value = call.reg64(a1);
+            call.leave(v0, v0Value);
+            call.leave(v1, v1Value2);
+            call.leave64(a3, a1Value);
+            call.leave(s0, s0Value2);
+            call.leave64(s1, a0Value);
+        }
         if (static_cast<int32_t>(index) <= 0)
         {
             sdata->hdStackIdx_4fbee0 = 0xffffffffu;
@@ -3463,19 +3474,24 @@ TMB_ROUTINE(0x1d2178, "hdAnimTransNode__FP14_animtransformPP9_hierhead", calls, 
     }
     call.open64(0xd0, {{s2, 0x80}, {s5, 0xb0}, {s1, 0x70}, {s0, 0x60}, {ra, 0xc0}, {s4, 0xa0}, {s3, 0x90}});
     {
-        const uint64_t a0Value = call.reg64(a0);
-        const uint64_t a1Value = call.reg64(a1);
-        const uint32_t animInst = element<&GameBss::hdCurStack_551e40>(sym::hdCurStack_551e40.address).animInst;
-        const uint32_t v1Value = animInst + 4;
-        call.leave(v0, animInst);
-        call.leave(v1, v1Value);
-        call.leave(a0, animInst);
-        call.leave64(a1, a0Value);
-        call.leave(s0, 0);
-        call.leave64(s1, a0Value);
-        call.leave(s2, 0x550000);
-        call.leave64(s5, a1Value);
-        hierHeadRef = call.reg(s5);
+        {
+            const uint64_t a0Value = call.reg64(a0);
+            const uint64_t a1Value = call.reg64(a1);
+            const uint32_t animInst = element<&GameBss::hdCurStack_551e40>(sym::hdCurStack_551e40.address).animInst;
+            const uint32_t v1Value = animInst + 4;
+            const uint64_t a1Value4 = a0Value;
+            const uint64_t s1Value = a0Value;
+            const uint64_t s5Value = a1Value;
+            hierHeadRef = static_cast<uint32_t>(s5Value);
+            call.leave(v0, animInst);
+            call.leave(v1, v1Value);
+            call.leave(a0, animInst);
+            call.leave64(a1, a1Value4);
+            call.leave(s0, 0);
+            call.leave64(s1, s1Value);
+            call.leave(s2, 0x550000);
+            call.leave64(s5, s5Value);
+        }
     }
     if (call.reg64(v0) != 0)
         call.leave64(s0, call.reg64(v1));

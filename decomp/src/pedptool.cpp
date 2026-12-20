@@ -315,24 +315,29 @@ spawnTrimmed:
     // type: s1 TheGame 0x19e2e0
     fieldAt<&PedAttractGroup::spawnCount>(call.reg(s1) + 0x1) = call.reg(v1);
 copyGroup:
-    call.leave64(v0, tmb::decomp::lifted::ldl(call, (call.reg(s2) + 7), call.reg64(v0)));
-    call.leave64(v0, tmb::decomp::lifted::ldr(call, call.reg(s2), call.reg64(v0)));
-    call.leave64(v1, tmb::decomp::lifted::ldl(call, (call.reg(s2) + 0xf), call.reg64(v1)));
-    call.leave64(v1, tmb::decomp::lifted::ldr(call, (call.reg(s2) + 8), call.reg64(v1)));
-    tmb::decomp::lifted::sdl(call, (call.reg(s1) + 0x17), call.reg64(v0));
-    tmb::decomp::lifted::sdr(call, (call.reg(s1) + 0x10), call.reg64(v0));
-    tmb::decomp::lifted::sdl(call, (call.reg(s1) + 0x1f), call.reg64(v1));
-    tmb::decomp::lifted::sdr(call, (call.reg(s1) + 0x18), call.reg64(v1));
-    call.leave(s2, call.reg(s2) + 0x10);
-    call.leave(a0, call.reg(s1) + 0x30);
-    call.leave64(a2, tmb::decomp::lifted::ldl(call, (call.reg(s2) + 7), call.reg64(a2)));
-    call.leave64(a2, tmb::decomp::lifted::ldr(call, call.reg(s2), call.reg64(a2)));
-    call.leave64(v0, tmb::decomp::lifted::ldl(call, (call.reg(s2) + 0xf), call.reg64(v0)));
-    call.leave64(v0, tmb::decomp::lifted::ldr(call, (call.reg(s2) + 8), call.reg64(v0)));
-    tmb::decomp::lifted::sdl(call, (call.reg(s1) + 0x27), call.reg64(a2));
-    tmb::decomp::lifted::sdr(call, (call.reg(s1) + 0x20), call.reg64(a2));
-    tmb::decomp::lifted::sdl(call, (call.reg(s1) + 0x2f), call.reg64(v0));
-    tmb::decomp::lifted::sdr(call, (call.reg(s1) + 0x28), call.reg64(v0));
+    {
+        const uint64_t v0Value6 = tmb::decomp::lifted::ldl(call, (call.reg(s2) + 7), call.reg64(v0));
+        const uint64_t v0Value7 = tmb::decomp::lifted::ldr(call, call.reg(s2), v0Value6);
+        const uint64_t v1Value4 = tmb::decomp::lifted::ldl(call, (call.reg(s2) + 0xf), call.reg64(v1));
+        const uint64_t v1Value5 = tmb::decomp::lifted::ldr(call, (call.reg(s2) + 8), v1Value4);
+        tmb::decomp::lifted::sdl(call, (call.reg(s1) + 0x17), v0Value7);
+        tmb::decomp::lifted::sdr(call, (call.reg(s1) + 0x10), v0Value7);
+        tmb::decomp::lifted::sdl(call, (call.reg(s1) + 0x1f), v1Value5);
+        tmb::decomp::lifted::sdr(call, (call.reg(s1) + 0x18), v1Value5);
+        const uint32_t s2Value7 = call.reg(s2) + 0x10;
+        const uint32_t a0Value3 = call.reg(s1) + 0x30;
+        const uint64_t a2Value2 = tmb::decomp::lifted::ldl(call, (s2Value7 + 7), call.reg64(a2));
+        const uint64_t a2Value3 = tmb::decomp::lifted::ldr(call, s2Value7, a2Value2);
+        const uint64_t v0Value8 = tmb::decomp::lifted::ldl(call, (s2Value7 + 0xf), v0Value7);
+        const uint64_t v0Value9 = tmb::decomp::lifted::ldr(call, (s2Value7 + 8), v0Value8);
+        tmb::decomp::lifted::sdl(call, (call.reg(s1) + 0x27), a2Value3);
+        tmb::decomp::lifted::sdr(call, (call.reg(s1) + 0x20), a2Value3);
+        tmb::decomp::lifted::sdl(call, (call.reg(s1) + 0x2f), v0Value9);
+        tmb::decomp::lifted::sdr(call, (call.reg(s1) + 0x28), v0Value9);
+        call.leave64(v1, v1Value5);
+        call.leave(a0, a0Value3);
+        call.leave(s2, s2Value7);
+    }
     {
         const uint32_t s2Value4 = call.reg(s2) + 0x10;
         const uint32_t pointCount = fieldAt<&PedAttractGroup::pointCount>(call.reg(s1));

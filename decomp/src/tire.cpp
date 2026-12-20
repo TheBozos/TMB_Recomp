@@ -194,11 +194,16 @@ TMB_ROUTINE(0x18b6b8, "tireIsDrivableSlope__7VehicleP8_fvector", calls, v0)
     {
     case 0:
         call.open64(kFrame, {{s2, 0x30}, {s0, 0x10}, {s1, 0x20}, {ra, 0x40}});
-        call.move(s2, a1);
-        call.move(s0, a0);
-        self = call.reg(s0);
-        call.leave(a0, call.sp());
-        call.leave(s1, 1);
+        {
+            const uint64_t a1Value = call.reg64(a1);
+            const uint64_t a0Value = call.reg64(a0);
+            self = static_cast<uint32_t>(a0Value);
+            const uint32_t a0Value2 = call.sp();
+            call.leave(a0, a0Value2);
+            call.leave64(s0, a0Value);
+            call.leave(s1, 1);
+            call.leave64(s2, a1Value);
+        }
         if (call.callGuest(8, kCopyVector, kCopied))
             return;
         [[fallthrough]];
@@ -261,14 +266,17 @@ TMB_ROUTINE(0x18ad58, "tireInitJump__7Vehicleif", calls, none)
         call.leave(v0, kTireSize);
         call.leave64(s0, bozo::mult(call.ctx->hi, call.ctx->lo, call.reg(a1), kTireSize));
         {
-            const uint64_t vehicle = call.reg64(a0);
-            as<VehicleTireInitJumpFrame>(call.sp())->savedF20 = f[20];
-            f[20] = f[12];
-            const uint32_t s0Value = static_cast<uint32_t>(vehicle) + call.reg(s0) + 0x1a90;
-            call.leave(a1, s0Value);
-            call.leave(s0, s0Value);
-            call.leave64(s1, vehicle);
-            vehicleSaved = call.reg(s1);
+            {
+                const uint64_t vehicle = call.reg64(a0);
+                as<VehicleTireInitJumpFrame>(call.sp())->savedF20 = f[20];
+                f[20] = f[12];
+                const uint32_t s0Value = static_cast<uint32_t>(vehicle) + call.reg(s0) + 0x1a90;
+                const uint64_t s1Value = vehicle;
+                vehicleSaved = static_cast<uint32_t>(s1Value);
+                call.leave(a1, s0Value);
+                call.leave(s0, s0Value);
+                call.leave64(s1, s1Value);
+            }
         }
         if (call.callGuest(8, kInitializeFreeFall, kFalling))
             return;
@@ -601,12 +609,17 @@ TMB_ROUTINE(0x18ba10, "tirePlaneNormRotation__7VehicleP8_fvectorT1", calls, none
         return;
     }
     call.open64(0x40, {{s1, 0x20}, {s0, 0x10}, {ra, 0x30}});
-    call.move(s1, a0);
-    self = call.reg(s1);
-    call.move(s0, a1);
-    fvector = call.reg(s0);
-    call.move(a0, s0);
-    call.move(a1, a2);
+    {
+        const uint64_t a0Value2 = call.reg64(a0);
+        self = static_cast<uint32_t>(a0Value2);
+        const uint64_t a1Value = call.reg64(a1);
+        fvector = static_cast<uint32_t>(a1Value);
+        const uint64_t a2Value = call.reg64(a2);
+        call.leave64(a0, a1Value);
+        call.leave64(a1, a2Value);
+        call.leave64(s0, a1Value);
+        call.leave64(s1, a0Value2);
+    }
     if (call.callGuest(8, kMathfRotationFromVector, kRotationMade)) return;
 rotationMade:
     f[0] = std::bit_cast<uint32_t>(as<FVector>(fvector)->x);
@@ -945,15 +958,18 @@ TMB_ROUTINE(0x18b420, "tireUpdateCarHeight__7Vehicle", calls, none)
     }
     call.open64(0x80, {{s1, 0x30}, {s4, 0x60}, {s3, 0x50}, {s2, 0x40}, {s0, 0x20}, {ra, 0x70}});
     {
-        const uint64_t a0Value = call.reg64(a0);
-        const uint32_t s4Value = static_cast<uint32_t>(a0Value) + 0x240;
-        const uint32_t s2Value = static_cast<uint32_t>(a0Value) + 0x1d0;
-        const uint32_t s0Value = static_cast<uint32_t>(a0Value) + 0x1a90;
-        call.leave(s0, s0Value);
-        call.leave64(s1, a0Value);
-        self = call.reg(s1);
-        call.leave(s2, s2Value);
-        call.leave(s4, s4Value);
+        {
+            const uint64_t a0Value = call.reg64(a0);
+            const uint32_t s4Value = static_cast<uint32_t>(a0Value) + 0x240;
+            const uint32_t s2Value = static_cast<uint32_t>(a0Value) + 0x1d0;
+            const uint32_t s0Value = static_cast<uint32_t>(a0Value) + 0x1a90;
+            const uint64_t s1Value = a0Value;
+            self = static_cast<uint32_t>(s1Value);
+            call.leave(s0, s0Value);
+            call.leave64(s1, s1Value);
+            call.leave(s2, s2Value);
+            call.leave(s4, s4Value);
+        }
     }
     if (call.callGuest(8, kTireGetPivotPointTire, kPivotPicked)) return;
 pivotPicked:

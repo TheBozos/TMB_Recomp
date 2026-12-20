@@ -137,10 +137,14 @@ TMB_ROUTINE(0x1202c0, "InitAfter__11DebrisStuff", calls, none)
     {
     case 0:
         call.open64(0x60, {{s4, 0x40}, {s3, 0x30}, {ra, 0x50}, {s2, 0x20}, {s1, 0x10}, {s0, 0}});
-        call.leave(v1, 0);
-        call.leave(s4, kRecordSize);
-        kRecordSizeSaved = call.reg(s4);
-        call.leave(s3, call.reg(a0) + 0x920);
+        {
+            const uint32_t s4Value = kRecordSize;
+            kRecordSizeSaved = s4Value;
+            const uint32_t s3Value = call.reg(a0) + 0x920;
+            call.leave(v1, 0);
+            call.leave(s3, s3Value);
+            call.leave(s4, s4Value);
+        }
         call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(v1), kRecordSizeSaved));
         break;
     case kRecord:

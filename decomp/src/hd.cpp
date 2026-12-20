@@ -261,9 +261,13 @@ TMB_ROUTINE(0x1c4ca8, "hdCsTest__FP12_hdCsTestPtsP8_fvectorPA3_A3_fP9_hdResult",
     case 0:
     {
         call.open64(0x30, {{s1, 0x10}, {ra, 0x20}, {s0, 0}});
-        call.move(t1, a1);
-        call.move(s1, a0);
-        hdCsTestPts = call.reg(s1);
+        {
+            const uint64_t a1Value = call.reg64(a1);
+            const uint64_t a0Value2 = call.reg64(a0);
+            hdCsTestPts = static_cast<uint32_t>(a0Value2);
+            call.leave64(t1, a1Value);
+            call.leave64(s1, a0Value2);
+        }
         const uint32_t cs = as<HdCsTestPts>(hdCsTestPts)->cs;
         // type: cs HierCsPool
         call.leave(a0, cs);
@@ -447,10 +451,14 @@ TMB_ROUTINE(0x1c4ec0, "hdCsToCsTest__FP12_hdCsTestPtsP3_csP8_fvectorPA3_A3_fP9_h
         return;
     }
     call.open64(0x60, {{s3, 0x40}, {s2, 0x30}, {ra, 0x50}, {s1, 0x20}, {s0, 0x10}});
-    call.move(s3, a0);
-    hdCsTestPts = call.reg(s3);
-    call.move(s2, a1);
-    hierCsPool = call.reg(s2);
+    {
+        const uint64_t a0Value = call.reg64(a0);
+        hdCsTestPts = static_cast<uint32_t>(a0Value);
+        const uint64_t a1Value2 = call.reg64(a1);
+        hierCsPool = static_cast<uint32_t>(a1Value2);
+        call.leave64(s2, a1Value2);
+        call.leave64(s3, a0Value);
+    }
     {
         const uint32_t cs = as<HdCsTestPts>(hdCsTestPts)->cs;
         // type: cs HierCsPool
@@ -1674,15 +1682,19 @@ TMB_ROUTINE(0x1c5470, "hdColGrid__Fv", calls, none)
         call.leave(a0, csTest);
         call.leave(t0, 0x4f22d8u);
     }
-    call.leave64(a1, tmb::decomp::lifted::ldl(call, (call.reg(t0) + 7), call.reg64(a1)));
-    call.leave64(a1, tmb::decomp::lifted::ldr(call, call.reg(t0), call.reg64(a1)));
-    call.leave64(a2, tmb::decomp::lifted::ldl(call, (call.reg(t0) + 0xf), call.reg64(a2)));
-    call.leave64(a2, tmb::decomp::lifted::ldr(call, (call.reg(t0) + 8), call.reg64(a2)));
-    tmb::decomp::lifted::sdl(call, (call.sp() + 7), call.reg64(a1));
-    tmb::decomp::lifted::sdr(call, call.sp(), call.reg64(a1));
-    tmb::decomp::lifted::sdl(call, (call.sp() + 0xf), call.reg64(a2));
-    tmb::decomp::lifted::sdr(call, (call.sp() + offsetof(HdColGrid4Frame, cellList2)), call.reg64(a2));
-    sdata->hdTraceId_4fb854 = call.reg(v0);
+    {
+        const uint64_t a1Value23 = tmb::decomp::lifted::ldl(call, (call.reg(t0) + 7), call.reg64(a1));
+        const uint64_t a1Value24 = tmb::decomp::lifted::ldr(call, call.reg(t0), a1Value23);
+        const uint64_t a2Value5 = tmb::decomp::lifted::ldl(call, (call.reg(t0) + 0xf), call.reg64(a2));
+        const uint64_t a2Value6 = tmb::decomp::lifted::ldr(call, (call.reg(t0) + 8), a2Value5);
+        tmb::decomp::lifted::sdl(call, (call.sp() + 7), a1Value24);
+        tmb::decomp::lifted::sdr(call, call.sp(), a1Value24);
+        tmb::decomp::lifted::sdl(call, (call.sp() + 0xf), a2Value6);
+        tmb::decomp::lifted::sdr(call, (call.sp() + offsetof(HdColGrid4Frame, cellList2)), a2Value6);
+        sdata->hdTraceId_4fb854 = call.reg(v0);
+        call.leave64(a1, a1Value24);
+        call.leave64(a2, a2Value6);
+    }
     if (call.reg64(a0) == 0)
         goto singlePoint;
     {
@@ -4520,19 +4532,24 @@ TMB_ROUTINE(0x1c73a0, "hdAnimTransNode__FP14_animtransformPP9_hierhead", calls, 
     call.open64(0xd0, {{s3, 0x90}, {s5, 0xb0}, {s1, 0x70}, {s0, 0x60}, {ra, 0xc0}, {s4, 0xa0}, {s2, 0x80}});
     {
         // hdCurStack_512730;
-        const uint64_t a0Value = call.reg64(a0);
-        const uint64_t a1Value = call.reg64(a1);
-        const uint32_t animInst = as<HdCurStack>(sym::hdCurStack_512730.address)->animInst;
-        const uint32_t v1Value = animInst + 4;
-        call.leave(v0, animInst);
-        call.leave(v1, v1Value);
-        call.leave(a0, animInst);
-        call.leave64(a1, a0Value);
-        call.leave(s0, 0);
-        call.leave64(s1, a0Value);
-        call.leave(s3, 0x510000);
-        call.leave64(s5, a1Value);
-        hierHeadRef = call.reg(s5);
+        {
+            const uint64_t a0Value = call.reg64(a0);
+            const uint64_t a1Value = call.reg64(a1);
+            const uint32_t animInst = as<HdCurStack>(sym::hdCurStack_512730.address)->animInst;
+            const uint32_t v1Value = animInst + 4;
+            const uint64_t a1Value5 = a0Value;
+            const uint64_t s1Value = a0Value;
+            const uint64_t s5Value = a1Value;
+            hierHeadRef = static_cast<uint32_t>(s5Value);
+            call.leave(v0, animInst);
+            call.leave(v1, v1Value);
+            call.leave(a0, animInst);
+            call.leave64(a1, a1Value5);
+            call.leave(s0, 0);
+            call.leave64(s1, s1Value);
+            call.leave(s3, 0x510000);
+            call.leave64(s5, s5Value);
+        }
     }
     if (call.reg64(v0) != 0)
         call.leave64(s0, call.reg64(v1));
@@ -6804,16 +6821,20 @@ TMB_ROUTINE(0x1c89e8, "hdReparentCsGrid__FP3_cs", calls, none)
         if (c)
             goto done;
     }
-    call.leave(a0, as<HierCsPool>(call.reg(s3))->epNode);
-    call.leave(a3, call.reg(v0) + 0x22d8);
-    call.leave64(v1, tmb::decomp::lifted::ldl(call, (call.reg(a3) + 7), call.reg64(v1)));
-    call.leave64(v1, tmb::decomp::lifted::ldr(call, call.reg(a3), call.reg64(v1)));
-    call.leave64(a1, tmb::decomp::lifted::ldl(call, (call.reg(a3) + 0xf), call.reg64(a1)));
-    call.leave64(a1, tmb::decomp::lifted::ldr(call, (call.reg(a3) + 8), call.reg64(a1)));
-    tmb::decomp::lifted::sdl(call, (call.sp() + offsetof(HdReparentCsGridFrame, keptCellsSdl0)), call.reg64(v1));
-    tmb::decomp::lifted::sdr(call, (call.sp() + offsetof(HdReparentCsGridFrame, keptCells)), call.reg64(v1));
-    tmb::decomp::lifted::sdl(call, (call.sp() + offsetof(HdReparentCsGridFrame, keptCellsSdl1)), call.reg64(a1));
-    tmb::decomp::lifted::sdr(call, (call.sp() + offsetof(HdReparentCsGridFrame, keptCellsHigh)), call.reg64(a1));
+    {
+        const uint32_t epNode = as<HierCsPool>(call.reg(s3))->epNode;
+        const uint32_t a3Value2 = call.reg(v0) + 0x22d8;
+        const uint64_t v1Value9 = tmb::decomp::lifted::ldl(call, (a3Value2 + 7), call.reg64(v1));
+        const uint64_t v1Value10 = tmb::decomp::lifted::ldr(call, a3Value2, v1Value9);
+        const uint64_t a1Value3 = tmb::decomp::lifted::ldl(call, (a3Value2 + 0xf), call.reg64(a1));
+        const uint64_t a1Value4 = tmb::decomp::lifted::ldr(call, (a3Value2 + 8), a1Value3);
+        tmb::decomp::lifted::sdl(call, (call.sp() + offsetof(HdReparentCsGridFrame, keptCellsSdl0)), v1Value10);
+        tmb::decomp::lifted::sdr(call, (call.sp() + offsetof(HdReparentCsGridFrame, keptCells)), v1Value10);
+        tmb::decomp::lifted::sdl(call, (call.sp() + offsetof(HdReparentCsGridFrame, keptCellsSdl1)), a1Value4);
+        tmb::decomp::lifted::sdr(call, (call.sp() + offsetof(HdReparentCsGridFrame, keptCellsHigh)), a1Value4);
+        call.leave(a0, epNode);
+        call.leave(a3, a3Value2);
+    }
     {
         const uint32_t word = as<hierhead>(call.reg(a0))->word;
         const uint64_t a1Value = wide(word) & 0x3full;

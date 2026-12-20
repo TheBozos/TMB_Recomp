@@ -206,13 +206,17 @@ TMB_ROUTINE(0x1eeff0, "tdColTriggerNode__FP21_hiercollisiontriggerP8_fvectorP9_t
     {
         call.open64(0x30, {{s1, 0x10}, {s0, 0}, {ra, 0x20}});
         {
-            const uint64_t tdResult = call.reg64(a2);
-            const uint64_t a0Value = call.reg64(a0);
-            const uint32_t tree = as<hiercollisiontrigger>(static_cast<uint32_t>(a0Value))->tree;
-            call.leave(a0, tree);
-            call.leave64(s0, a0Value);
-            call.leave64(s1, tdResult);
-            tdResultSaved = call.reg(s1);
+            {
+                const uint64_t tdResult = call.reg64(a2);
+                const uint64_t a0Value = call.reg64(a0);
+                const uint32_t tree = as<hiercollisiontrigger>(static_cast<uint32_t>(a0Value))->tree;
+                const uint64_t s0Value = a0Value;
+                const uint64_t s1Value = tdResult;
+                tdResultSaved = static_cast<uint32_t>(s1Value);
+                call.leave(a0, tree);
+                call.leave64(s0, s0Value);
+                call.leave64(s1, s1Value);
+            }
         }
         if (call.callGuest(8, kPointTest, kTested)) // bspPointTest
             return;
@@ -461,19 +465,24 @@ TMB_ROUTINE(0x1ef090, "tdAnimTransNode__FP14_animtransformPP9_hierhead", calls, 
     call.open64(0xc0, {{s3, 0x90}, {s4, 0xa0}, {s1, 0x70}, {s0, 0x60}, {ra, 0xb0}, {s2, 0x80}});
     {
         // tdCurStack;
-        const uint64_t a0Value = call.reg64(a0);
-        const uint64_t a1Value = call.reg64(a1);
-        const uint32_t v0Value = call.read<uint32_t>(sym::tdCurStack.address + 0x20);
-        const uint32_t v1Value = v0Value + 4;
-        call.leave(v0, v0Value);
-        call.leave(v1, v1Value);
-        call.leave(a0, v0Value);
-        call.leave64(a1, a0Value);
-        call.leave(s0, 0);
-        call.leave64(s1, a0Value);
-        call.leave(s3, 0x750000);
-        call.leave64(s4, a1Value);
-        hierHeadRef = call.reg(s4);
+        {
+            const uint64_t a0Value = call.reg64(a0);
+            const uint64_t a1Value = call.reg64(a1);
+            const uint32_t v0Value = call.read<uint32_t>(sym::tdCurStack.address + 0x20);
+            const uint32_t v1Value = v0Value + 4;
+            const uint64_t a1Value2 = a0Value;
+            const uint64_t s1Value2 = a0Value;
+            const uint64_t s4Value = a1Value;
+            hierHeadRef = static_cast<uint32_t>(s4Value);
+            call.leave(v0, v0Value);
+            call.leave(v1, v1Value);
+            call.leave(a0, v0Value);
+            call.leave64(a1, a1Value2);
+            call.leave(s0, 0);
+            call.leave64(s1, s1Value2);
+            call.leave(s3, 0x750000);
+            call.leave64(s4, s4Value);
+        }
     }
     if (call.reg64(v0) != 0)
         call.leave64(s0, call.reg64(v1));
@@ -508,19 +517,21 @@ checkWeight:
     if (call.reg64(s0) == 0)
         goto noValues;
     {
-        const uint32_t matrixIndex = as<animtransform>(call.reg(s1))->matrixIndex;
-        const uint32_t a0Value2 = call.read<uint32_t>(call.reg(v0) + 0x20);
-        const uint32_t v1Value2 = matrixIndex << 6;
-        const uint32_t animated = as<animtransform>(call.reg(s1))->animated;
-        // type: a0Value2 animCharInstance
-        const uint32_t matrices = as<animCharInstance>(a0Value2)->matrices;
-        const uint32_t s2Value = matrices + v1Value2;
-        call.leave(v0, matrices);
-        call.leave(v1, v1Value2);
-        call.leave(a0, a0Value2);
-        call.leave(a1, animated);
-        call.leave(s2, s2Value);
-        matrix4 = call.reg(s2);
+        {
+            const uint32_t matrixIndex = as<animtransform>(call.reg(s1))->matrixIndex;
+            const uint32_t a0Value2 = call.read<uint32_t>(call.reg(v0) + 0x20);
+            const uint32_t v1Value2 = matrixIndex << 6;
+            const uint32_t animated = as<animtransform>(call.reg(s1))->animated;
+            // type: a0Value2 animCharInstance
+            const uint32_t matrices = as<animCharInstance>(a0Value2)->matrices;
+            const uint32_t s2Value = matrices + v1Value2;
+            matrix4 = s2Value;
+            call.leave(v0, matrices);
+            call.leave(v1, v1Value2);
+            call.leave(a0, a0Value2);
+            call.leave(a1, animated);
+            call.leave(s2, s2Value);
+        }
     }
     if (call.reg64(a1) == 0)
         goto afterMathfAddVector;

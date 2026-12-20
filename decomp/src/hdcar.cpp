@@ -270,18 +270,22 @@ TMB_ROUTINE(0x1cafa0, "hdLodNode__FP8_hierlodPP9_hierhead", calls, none)
     case 0:
         call.open64(0x50, {{s2, 0x30}, {s1, 0x20}, {s0, 0x10}, {ra, 0x40}});
         {
-            const uint64_t a1Value = call.reg64(a1);
-            const uint64_t a0Value = call.reg64(a0);
-            const uint32_t a2Value = static_cast<uint32_t>(a0Value) + 0x10;
-            const uint32_t a1Value2 = stack + 0x10;
-            const uint32_t a0Value2 = call.sp();
-            call.leave(a0, a0Value2);
-            call.leave(a1, a1Value2);
-            call.leave(a2, a2Value);
-            call.leave(s0, 0);
-            call.leave64(s1, a0Value);
-            call.leave64(s2, a1Value);
-            hierHeadRef = call.reg(s2);
+            {
+                const uint64_t a1Value = call.reg64(a1);
+                const uint64_t a0Value = call.reg64(a0);
+                const uint32_t a2Value = static_cast<uint32_t>(a0Value) + 0x10;
+                const uint32_t a1Value2 = stack + 0x10;
+                const uint32_t a0Value2 = call.sp();
+                const uint64_t s1Value = a0Value;
+                const uint64_t s2Value = a1Value;
+                hierHeadRef = static_cast<uint32_t>(s2Value);
+                call.leave(a0, a0Value2);
+                call.leave(a1, a1Value2);
+                call.leave(a2, a2Value);
+                call.leave(s0, 0);
+                call.leave64(s1, s1Value);
+                call.leave64(s2, s2Value);
+            }
         }
         if (call.callGuest(8, kSubVector, kDifference))
             return;
@@ -951,26 +955,29 @@ TMB_ROUTINE(0x1cc588, "hdLineResult__FP20_hiercollisionvolumei", calls, none)
         [[fallthrough]];
     case kStartDotted:
         {
-            const uint32_t v1Value = sdata->hdCsPtIndex << 6;
-            const uint32_t hdCurStack = sym::hdCurStack_527a00;
-            // type: hdCurStack HdCurStack
-            const uint32_t s0Value2 = call.reg(s7) + call.reg(s0);
-            const uint32_t a0Value = static_cast<uint32_t>(as<HdCurStack>(hdCurStack)->matrixIndex) << 6;
-            const uint32_t a2Value = sdata->hdResult_4fbe88 + v1Value + 0x10;
-            const uint32_t s3Value = sym::hdMatStack_527a40;
-            f[1] = std::bit_cast<uint32_t>(as<hiercollisionvolume>(s0Value2)->planeDistance);
-            f[20] = bozo::fsub(ctx, f[0], f[1]);
-            const uint64_t s1Value2 = call.reg64(s1);
-            const uint32_t a0Value2 = a0Value + s3Value;
-            call.leave(v0, 0x520000);
-            call.leave(v1, v1Value);
-            call.leave(a0, a0Value2);
-            call.leave64(a1, s1Value2);
-            call.leave(a2, a2Value);
-            call.leave(s0, s0Value2);
-            call.leave(s3, s3Value);
-            call.leave(fp, hdCurStack);
-            hdCurStackSaved = call.reg(fp);
+            {
+                const uint32_t v1Value = sdata->hdCsPtIndex << 6;
+                const uint32_t hdCurStack = sym::hdCurStack_527a00;
+                // type: hdCurStack HdCurStack
+                const uint32_t s0Value2 = call.reg(s7) + call.reg(s0);
+                const uint32_t a0Value = static_cast<uint32_t>(as<HdCurStack>(hdCurStack)->matrixIndex) << 6;
+                const uint32_t a2Value = sdata->hdResult_4fbe88 + v1Value + 0x10;
+                const uint32_t s3Value = sym::hdMatStack_527a40;
+                f[1] = std::bit_cast<uint32_t>(as<hiercollisionvolume>(s0Value2)->planeDistance);
+                f[20] = bozo::fsub(ctx, f[0], f[1]);
+                const uint64_t s1Value2 = call.reg64(s1);
+                const uint32_t a0Value2 = a0Value + s3Value;
+                const uint64_t a1Value = s1Value2;
+                hdCurStackSaved = hdCurStack;
+                call.leave(v0, 0x520000);
+                call.leave(v1, v1Value);
+                call.leave(a0, a0Value2);
+                call.leave64(a1, a1Value);
+                call.leave(a2, a2Value);
+                call.leave(s0, s0Value2);
+                call.leave(s3, s3Value);
+                call.leave(fp, hdCurStack);
+            }
         }
         if (call.callGuest(8, kTransform, kNormalTurned))
             return;
@@ -1116,9 +1123,13 @@ TMB_ROUTINE(0x1ce738, "hdStartOut__FP8_fvectorT0i", calls, none)
     if (from == 0)
     {
         call.open64(0x70, {{s2, 0x40}, {s1, 0x30}, {ra, 0x60}, {s3, 0x50}, {s0, 0x20}});
-        call.move(s2, a1);
-        fvector = call.reg(s2);
-        call.move(s1, a2);
+        {
+            const uint64_t a1Value = call.reg64(a1);
+            fvector = static_cast<uint32_t>(a1Value);
+            const uint64_t a2Value2 = call.reg64(a2);
+            call.leave64(s1, a2Value2);
+            call.leave64(s2, a1Value);
+        }
         const uint32_t corner = call.reg(s1);
         if (corner == 4)
         {
@@ -1312,11 +1323,16 @@ TMB_ROUTINE(0x1ce958, "hdEndOut__FP8_fvectorT0iP9_hierhead", calls, none)
     if (from == 0)
     {
         call.open64(0xa0, {{s4, 0x80}, {s3, 0x70}, {s2, 0x60}, {ra, 0x90}, {s1, 0x50}, {s0, 0x40}});
-        call.move(s4, a3);
-        call.move(s3, a2);
-        call.move(s2, a0);
-        fvector = call.reg(s2);
-        from = kPoint;
+        {
+            const uint64_t a3Value = call.reg64(a3);
+            const uint64_t a2Value2 = call.reg64(a2);
+            const uint64_t a0Value2 = call.reg64(a0);
+            fvector = static_cast<uint32_t>(a0Value2);
+            from = kPoint;
+            call.leave64(s2, a0Value2);
+            call.leave64(s3, a2Value2);
+            call.leave64(s4, a3Value);
+        }
         if (call.reg64(s4) != 0)
         {
             call.leave(v0, as<hierhead>(call.reg(s4))->word & 0x3f);
@@ -1557,15 +1573,21 @@ TMB_ROUTINE(0x1cba48, "hdPunt__FP8_fvectorT0PA3_A3_fP20_hiercollisionvolume", ca
     }
     call.open64(0xc0, {{s6, 0x90}, {s5, 0x80}, {s2, 0x50}, {ra, 0xb0}, {s7, 0xa0}, {s4, 0x70}, {s3, 0x60}, {s1, 0x40}, {s0, 0x30}});
     {
-        const uint64_t a2Value = call.reg64(a2);
-        const uint64_t a3Value = call.reg64(a3);
-        const uint64_t pushPlane = static_cast<uint64_t>(static_cast<int8_t>(std::bit_cast<uint8_t>(as<hiercollisionvolume>(static_cast<uint32_t>(a3Value))->pushPlane)));
-        const uint64_t a0Value = call.reg64(a0);
-        call.leave64(s0, pushPlane);
-        call.leave64(s2, a3Value);
-        call.leave64(s5, a0Value);
-        fvector = call.reg(s5);
-        call.leave64(s6, a2Value);
+        {
+            const uint64_t a2Value = call.reg64(a2);
+            const uint64_t a3Value = call.reg64(a3);
+            const uint64_t pushPlane = static_cast<uint64_t>(static_cast<int8_t>(std::bit_cast<uint8_t>(as<hiercollisionvolume>(static_cast<uint32_t>(a3Value))->pushPlane)));
+            const uint64_t a0Value = call.reg64(a0);
+            const uint64_t s0Value4 = pushPlane;
+            const uint64_t s2Value = a3Value;
+            const uint64_t s5Value = a0Value;
+            fvector = static_cast<uint32_t>(s5Value);
+            const uint64_t s6Value2 = a2Value;
+            call.leave64(s0, s0Value4);
+            call.leave64(s2, s2Value);
+            call.leave64(s5, s5Value);
+            call.leave64(s6, s6Value2);
+        }
     }
     if (static_cast<int64_t>(call.reg64(s0)) >= 0)
         goto givenFace;
@@ -2538,19 +2560,24 @@ TMB_ROUTINE(0x1cd180, "hdAnimTransNode__FP14_animtransformPP9_hierhead", calls, 
     call.open64(0xd0, {{s3, 0x90}, {s5, 0xb0}, {s1, 0x70}, {s0, 0x60}, {ra, 0xc0}, {s4, 0xa0}, {s2, 0x80}});
     {
         // hdCurStack_527a00;
-        const uint64_t a0Value = call.reg64(a0);
-        const uint64_t a1Value = call.reg64(a1);
-        const uint32_t animInst = as<HdCurStack>(sym::hdCurStack_527a00.address)->animInst;
-        const uint32_t v1Value = animInst + 4;
-        call.leave(v0, animInst);
-        call.leave(v1, v1Value);
-        call.leave(a0, animInst);
-        call.leave64(a1, a0Value);
-        call.leave(s0, 0);
-        call.leave64(s1, a0Value);
-        call.leave(s3, 0x520000);
-        call.leave64(s5, a1Value);
-        hierHeadRef = call.reg(s5);
+        {
+            const uint64_t a0Value = call.reg64(a0);
+            const uint64_t a1Value = call.reg64(a1);
+            const uint32_t animInst = as<HdCurStack>(sym::hdCurStack_527a00.address)->animInst;
+            const uint32_t v1Value = animInst + 4;
+            const uint64_t a1Value4 = a0Value;
+            const uint64_t s1Value = a0Value;
+            const uint64_t s5Value = a1Value;
+            hierHeadRef = static_cast<uint32_t>(s5Value);
+            call.leave(v0, animInst);
+            call.leave(v1, v1Value);
+            call.leave(a0, animInst);
+            call.leave64(a1, a1Value4);
+            call.leave(s0, 0);
+            call.leave64(s1, s1Value);
+            call.leave(s3, 0x520000);
+            call.leave64(s5, s5Value);
+        }
     }
     if (call.reg64(v0) != 0)
         call.leave64(s0, call.reg64(v1));
@@ -7865,17 +7892,18 @@ TMB_ROUTINE(0x1c9bf8, "hdColGrid__Fv", calls, none)
         as<HdColGridFrame>(call.sp())->savedF22 = f[22];
         as<HdColGridFrame>(call.sp())->savedF21 = f[21];
         as<HdColGridFrame>(call.sp())->savedF20 = f[20];
-        call.leave(v0, 0x4f0000);
         call.leave(a3, 0x4f2510u);
     }
-    call.leave64(v1, tmb::decomp::lifted::ldl(call, (call.reg(a3) + 7), call.reg64(v1)));
-    call.leave64(v1, tmb::decomp::lifted::ldr(call, call.reg(a3), call.reg64(v1)));
-    call.leave64(a1, tmb::decomp::lifted::ldl(call, (call.reg(a3) + 0xf), call.reg64(a1)));
-    call.leave64(a1, tmb::decomp::lifted::ldr(call, (call.reg(a3) + 8), call.reg64(a1)));
-    tmb::decomp::lifted::sdl(call, (call.sp() + offsetof(HdColGridFrame, cellListTop0)), call.reg64(v1));
-    tmb::decomp::lifted::sdr(call, call.sp(), call.reg64(v1));
-    tmb::decomp::lifted::sdl(call, (call.sp() + offsetof(HdColGridFrame, cellListTop1)), call.reg64(a1));
-    tmb::decomp::lifted::sdr(call, (call.sp() + offsetof(HdColGridFrame, cell2)), call.reg64(a1));
+    {
+        const uint64_t v1Value47 = tmb::decomp::lifted::ldl(call, (call.reg(a3) + 7), call.reg64(v1));
+        const uint64_t v1Value48 = tmb::decomp::lifted::ldr(call, call.reg(a3), v1Value47);
+        const uint64_t a1Value25 = tmb::decomp::lifted::ldl(call, (call.reg(a3) + 0xf), call.reg64(a1));
+        const uint64_t a1Value26 = tmb::decomp::lifted::ldr(call, (call.reg(a3) + 8), a1Value25);
+        tmb::decomp::lifted::sdl(call, (call.sp() + offsetof(HdColGridFrame, cellListTop0)), v1Value48);
+        tmb::decomp::lifted::sdr(call, call.sp(), v1Value48);
+        tmb::decomp::lifted::sdl(call, (call.sp() + offsetof(HdColGridFrame, cellListTop1)), a1Value26);
+        tmb::decomp::lifted::sdr(call, (call.sp() + offsetof(HdColGridFrame, cell2)), a1Value26);
+    }
     {
         as<HdColGridFrame>(call.sp())->cellCount = 0;
         const uint32_t hdCsTestPts_4fbe78 = sdata->hdCsTestPts_4fbe78;

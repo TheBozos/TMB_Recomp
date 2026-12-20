@@ -297,18 +297,21 @@ TMB_ROUTINE(0x137b30, "cleanup__12HealthStands", calls, none)
     case 0:
         call.open64(0x70, {{s5, 0x50}, {s4, 0x40}, {s3, 0x30}, {s2, 0x20}, {s1, 0x10}, {s0, 0}, {ra, 0x60}});
         {
-            const uint64_t a0Value = call.reg64(a0);
-            const uint32_t s0Value = static_cast<uint32_t>(a0Value) + 0x10;
-            const uint32_t inertSeconds = fieldAt<&HealthStands::inertSeconds>(static_cast<uint32_t>(a0Value) + 0x4);
-            part = 0;
-            call.leave(a0, inertSeconds);
-            call.leave(s0, s0Value);
-            call.leave64(s1, a0Value);
-            self = call.reg(s1);
-            call.leave(s2, 4);
-            call.leave(s3, 0x3c);
-            call.leave(s4, 1);
-            call.leave(s5, 2);
+            {
+                const uint64_t a0Value = call.reg64(a0);
+                const uint32_t s0Value = static_cast<uint32_t>(a0Value) + 0x10;
+                const uint32_t inertSeconds = fieldAt<&HealthStands::inertSeconds>(static_cast<uint32_t>(a0Value) + 0x4);
+                part = 0;
+                const uint64_t s1Value = a0Value;
+                self = static_cast<uint32_t>(s1Value);
+                call.leave(a0, inertSeconds);
+                call.leave(s0, s0Value);
+                call.leave64(s1, s1Value);
+                call.leave(s2, 4);
+                call.leave(s3, 0x3c);
+                call.leave(s4, 1);
+                call.leave(s5, 2);
+            }
         }
         break;
     case kLoop: part = 0; break;

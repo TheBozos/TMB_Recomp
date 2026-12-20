@@ -846,12 +846,16 @@ TMB_ROUTINE(0x1ddd08, "readSaveDataSinglePlayer__10MemoryCardP14MemoryCardData",
     {
     case 0:
         call.open64(0x30, {{s1, 0x10}, {s0, 0}, {ra, 0x20}});
-        call.leave(a2, 0x10);
-        call.move(s1, a0);
-        call.move(s0, a1);
-        memoryCardData = call.reg(s0);
-        call.move(a0, s0);
-        call.leave(a1, 0);
+        {
+            const uint64_t a0Value = call.reg64(a0);
+            const uint64_t a1Value = call.reg64(a1);
+            memoryCardData = static_cast<uint32_t>(a1Value);
+            call.leave64(a0, a1Value);
+            call.leave(a1, 0);
+            call.leave(a2, 0x10);
+            call.leave64(s0, a1Value);
+            call.leave64(s1, a0Value);
+        }
         if (call.callGuest(8, memp_memset, kCleared))
             return;
         [[fallthrough]];
@@ -969,12 +973,18 @@ TMB_ROUTINE(0x1dcf30, "initialize__10MemoryCardPcT1T1", calls, v0)
     {
     case 0:
         call.open64(0x50, {{s1, 0x10}, {s0, 0}, {s3, 0x30}, {s2, 0x20}, {ra, 0x40}});
-        call.move(s1, a1);
-        call.move(s0, a0);
-        self = call.reg(s0);
-        call.move(s3, a3);
-        call.move(s2, a2);
-        call.move(a0, s1);
+        {
+            const uint64_t a1Value = call.reg64(a1);
+            const uint64_t a0Value = call.reg64(a0);
+            self = static_cast<uint32_t>(a0Value);
+            const uint64_t a3Value = call.reg64(a3);
+            const uint64_t a2Value = call.reg64(a2);
+            call.leave64(a0, a1Value);
+            call.leave64(s0, a0Value);
+            call.leave64(s1, a1Value);
+            call.leave64(s2, a2Value);
+            call.leave64(s3, a3Value);
+        }
         if (call.callGuest(8, memp_strlen, kLengthA))
             return;
         [[fallthrough]];
@@ -2817,10 +2827,14 @@ TMB_ROUTINE(0x1dda20, "deleteUserDirectory__10MemoryCardPc", calls, none)
     {
     case 0:
         call.open64(kFrame, {{s0, 0x60}, {s1, 0x70}, {s3, 0x90}, {s2, 0x80}, {ra, 0xc0}, {s5, 0xb0}, {s4, 0xa0}});
-        call.move(s0, a0);
-        memoryCard = call.reg(s0);
-        call.move(s1, a1);
-        call.leave(s2, 1);
+        {
+            const uint64_t a0Value2 = call.reg64(a0);
+            memoryCard = static_cast<uint32_t>(a0Value2);
+            const uint64_t a1Value = call.reg64(a1);
+            call.leave64(s0, a0Value2);
+            call.leave64(s1, a1Value);
+            call.leave(s2, 1);
+        }
         if (call.callGuest(8, memp_checkMemoryCardStatus, kStatus))
             return;
         [[fallthrough]];
@@ -3056,23 +3070,30 @@ TMB_ROUTINE(0x1dd148, "createIconFiles__10MemoryCard", calls, none)
     }
     call.open64(0x5b0, {{fp, 0x590}, {s7, 0x580}, {s6, 0x570}, {s5, 0x560}, {s4, 0x550}, {s3, 0x540}, {s2, 0x530}, {s1, 0x520}, {s0, 0x510}, {ra, 0x5a0}});
     {
-        const uint32_t v0Value = call.sp() + offsetof(MemoryCardCreateIconFilesFrame, memcrdPrefixText);
-        const uint64_t a0Value = call.reg64(a0);
-        // MemoryCard_m_directoryName;
-        as<MemoryCardCreateIconFilesFrame>(call.sp())->memcrdPrefix = v0Value;
-        call.leave(v0, 0x4f2de8u);
-        call.leave(v1, 0x4f0000);
-        call.leave(a0, sym::MemoryCard_m_directoryName.address);
-        call.leave64(fp, a0Value);
-        self = call.reg(fp);
+        {
+            const uint32_t v0Value = call.sp() + offsetof(MemoryCardCreateIconFilesFrame, memcrdPrefixText);
+            const uint64_t a0Value = call.reg64(a0);
+            // MemoryCard_m_directoryName;
+            as<MemoryCardCreateIconFilesFrame>(call.sp())->memcrdPrefix = v0Value;
+            const uint64_t fpValue = a0Value;
+            self = static_cast<uint32_t>(fpValue);
+            call.leave(v0, 0x4f2de8u);
+            call.leave(v1, 0x4f0000);
+            call.leave(a0, sym::MemoryCard_m_directoryName.address);
+            call.leave64(fp, fpValue);
+        }
     }
-    call.leave64(a1, tmb::decomp::lifted::ldl(call, (call.reg(v0) + 7), call.reg64(a1)));
-    call.leave64(a1, tmb::decomp::lifted::ldr(call, call.reg(v0), call.reg64(a1)));
-    call.leave64(a2, static_cast<uint64_t>(static_cast<int8_t>(call.read<uint8_t>(call.reg(v0) + 8))));
-    tmb::decomp::lifted::sdl(call, (call.sp() + offsetof(MemoryCardCreateIconFilesFrame, memcrdPrefixByte7)), call.reg64(a1));
-    tmb::decomp::lifted::sdr(call, (call.sp() + offsetof(MemoryCardCreateIconFilesFrame, memcrdPrefixText)), call.reg64(a1));
-    as<MemoryCardCreateIconFilesFrame>(call.sp())->memcrdPrefixEnd = call.reg(a2);
-    call.leave(s3, 0x4f0000);
+    {
+        const uint64_t a1Value = tmb::decomp::lifted::ldl(call, (call.reg(v0) + 7), call.reg64(a1));
+        const uint64_t a1Value2 = tmb::decomp::lifted::ldr(call, call.reg(v0), a1Value);
+        const uint64_t a2Value4 = static_cast<uint64_t>(static_cast<int8_t>(call.read<uint8_t>(call.reg(v0) + 8)));
+        tmb::decomp::lifted::sdl(call, (call.sp() + offsetof(MemoryCardCreateIconFilesFrame, memcrdPrefixByte7)), a1Value2);
+        tmb::decomp::lifted::sdr(call, (call.sp() + offsetof(MemoryCardCreateIconFilesFrame, memcrdPrefixText)), a1Value2);
+        as<MemoryCardCreateIconFilesFrame>(call.sp())->memcrdPrefixEnd = static_cast<uint32_t>(a2Value4);
+        call.leave64(a1, a1Value2);
+        call.leave64(a2, a2Value4);
+        call.leave(s3, 0x4f0000);
+    }
     if (call.callGuest(8, kStrlen, kDirectoryLength)) return;
 directoryLength:
     {

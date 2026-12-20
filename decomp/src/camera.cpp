@@ -341,25 +341,32 @@ TMB_ROUTINE(0x1134b8, "DetachCamera__6CameraiP8_fvector", calls, none)
     case 0:
     {
         call.open64(0x60, {{s1, 0x10}, {s0, 0}, {s3, 0x30}, {ra, 0x50}, {s4, 0x40}, {s2, 0x20}});
-        call.move(s1, a0);
-        self = call.reg(s1);
-        call.leave(s0, call.reg(a1) << 2);
+        {
+            const uint64_t a0Value = call.reg64(a0);
+            self = static_cast<uint32_t>(a0Value);
+            const uint32_t s0Value = call.reg(a1) << 2;
+            call.leave(s0, s0Value);
+            call.leave64(s1, a0Value);
+        }
         const uint32_t slot = self + call.reg(s0);
         {
             // type: slot Camera
-            const uint64_t a2Value = call.reg64(a2);
-            const uint32_t cs = element<&Camera::cs>(slot + 0x42a0);
-            const uint32_t csFollowed = element<&Camera::csFollowed>(slot + 0x42b0);
-            const uint32_t s3Value = cs + 0x10;
-            call.leave(v0, slot);
-            call.leave(v1, slot);
-            call.leave(a0, s3Value);
-            call.leave64(a1, a2Value);
-            call.leave(s2, cs);
-            hierCsPool = call.reg(s2);
-            call.leave(s3, s3Value);
-            call.leave(s4, csFollowed);
-            csFollowedSaved = call.reg(s4);
+            {
+                const uint64_t a2Value = call.reg64(a2);
+                const uint32_t cs = element<&Camera::cs>(slot + 0x42a0);
+                const uint32_t csFollowed = element<&Camera::csFollowed>(slot + 0x42b0);
+                const uint32_t s3Value = cs + 0x10;
+                const uint64_t a1Value = a2Value;
+                hierCsPool = cs;
+                csFollowedSaved = csFollowed;
+                call.leave(v0, slot);
+                call.leave(v1, slot);
+                call.leave(a0, s3Value);
+                call.leave64(a1, a1Value);
+                call.leave(s2, cs);
+                call.leave(s3, s3Value);
+                call.leave(s4, csFollowed);
+            }
         }
         if (call.callGuest(8, kCopyVector, kCopied))
             return;
@@ -430,9 +437,13 @@ TMB_ROUTINE(0x113050, "SetCameraToFollowVehicle__6CameraiP7VehicleP3_cs", calls,
     case 0:
     {
         call.open64(0x80, {{s4, 0x40}, {s3, 0x30}, {s5, 0x50}, {ra, 0x60}, {s2, 0x20}, {s1, 0x10}, {s0, 0}});
-        call.move(s4, a1);
-        call.move(s3, a0);
-        camera = call.reg(s3);
+        {
+            const uint64_t a1Value = call.reg64(a1);
+            const uint64_t a0Value2 = call.reg64(a0);
+            camera = static_cast<uint32_t>(a0Value2);
+            call.leave64(s3, a0Value2);
+            call.leave64(s4, a1Value);
+        }
         const uint32_t self = camera, cam = call.reg(s4);
         {
             const uint32_t s5Value = cam << 2;
@@ -1140,17 +1151,20 @@ TMB_ROUTINE(0x114940, "TogglePOV__6Camerai", calls, none)
     }
     call.open64(0x60, {{s3, 0x30}, {s0, 0}, {s4, 0x40}, {ra, 0x50}, {s2, 0x20}, {s1, 0x10}});
     {
-        const uint32_t s3Value = call.reg(a1) << 2;
-        const uint64_t a0Value = call.reg64(a0);
-        const uint32_t camera = static_cast<uint32_t>(a0Value) + s3Value;
-        // type: camera Camera
-        const uint32_t pov = element<&Camera::pov>(camera);
-        call.leave(v1, pov);
-        call.leave(a2, camera);
-        call.leave64(s0, a0Value);
-        self = call.reg(s0);
-        call.leave(s3, s3Value);
-        call.leave(s4, s3Value);
+        {
+            const uint32_t s3Value = call.reg(a1) << 2;
+            const uint64_t a0Value = call.reg64(a0);
+            const uint32_t camera = static_cast<uint32_t>(a0Value) + s3Value;
+            // type: camera Camera
+            const uint32_t pov = element<&Camera::pov>(camera);
+            const uint64_t s0Value2 = a0Value;
+            self = static_cast<uint32_t>(s0Value2);
+            call.leave(v1, pov);
+            call.leave(a2, camera);
+            call.leave64(s0, s0Value2);
+            call.leave(s3, s3Value);
+            call.leave(s4, s3Value);
+        }
     }
     if (call.reg64(v1) != 0)
         goto fromOne;
@@ -1285,14 +1299,17 @@ povStored:
     call.leave(s1, self + 0x4414);
 apply:
     {
-        const uint32_t camera3 = self + call.reg(s4);
-        const uint64_t s0Value = call.reg64(s0);
-        // type: camera3 Camera
-        const uint32_t pov2 = element<&Camera::pov>(camera3);
-        call.leave64(a0, s0Value);
-        call.leave(a2, pov2);
-        call.leave(s2, camera3);
-        camera3Saved = call.reg(s2);
+        {
+            const uint32_t camera3 = self + call.reg(s4);
+            const uint64_t s0Value = call.reg64(s0);
+            // type: camera3 Camera
+            const uint32_t pov2 = element<&Camera::pov>(camera3);
+            const uint64_t a0Value2 = s0Value;
+            camera3Saved = camera3;
+            call.leave64(a0, a0Value2);
+            call.leave(a2, pov2);
+            call.leave(s2, camera3);
+        }
     }
     if (call.callGuest(8, kSetCameraPOV, kPovSet)) return;
 povSet:

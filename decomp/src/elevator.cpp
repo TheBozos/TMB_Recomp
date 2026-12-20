@@ -718,23 +718,26 @@ TMB_ROUTINE(0x128da0, "ElevatorCheck__8Elevator", calls, none)
     }
     call.open64(0xb0, {{s3, 0x40}, {fp, 0x90}, {s7, 0x80}, {s6, 0x70}, {s5, 0x60}, {s4, 0x50}, {ra, 0xa0}, {s2, 0x30}, {s1, 0x20}, {s0, 0x10}});
     {
-        const uint64_t a0Value = call.reg64(a0);
-        const uint32_t v0Value = static_cast<uint32_t>(a0Value) + 0xb0;
-        const uint32_t v1Value = static_cast<uint32_t>(a0Value) + 0xe0;
-        const uint32_t fpValue = static_cast<uint32_t>(a0Value) + 0x40;
-        const uint32_t s7Value = static_cast<uint32_t>(a0Value) + 0x1e0;
-        const uint32_t s6Value = static_cast<uint32_t>(a0Value) + 0x1f0;
-        const uint32_t s5Value = static_cast<uint32_t>(a0Value) + 0x1d0;
-        as<ElevatorElevatorCheckFrame>(call.sp())->savedLift = v0Value;
-        as<ElevatorElevatorCheckFrame>(call.sp())->savedDrop = v1Value;
-        call.leave(s2, 0x0u);
-        call.leave64(s3, a0Value);
-        self = call.reg(s3);
-        call.leave(s4, 0);
-        call.leave(s5, s5Value);
-        call.leave(s6, s6Value);
-        call.leave(s7, s7Value);
-        call.leave(fp, fpValue);
+        {
+            const uint64_t a0Value = call.reg64(a0);
+            const uint32_t v0Value = static_cast<uint32_t>(a0Value) + 0xb0;
+            const uint32_t v1Value = static_cast<uint32_t>(a0Value) + 0xe0;
+            const uint32_t fpValue = static_cast<uint32_t>(a0Value) + 0x40;
+            const uint32_t s7Value = static_cast<uint32_t>(a0Value) + 0x1e0;
+            const uint32_t s6Value = static_cast<uint32_t>(a0Value) + 0x1f0;
+            const uint32_t s5Value = static_cast<uint32_t>(a0Value) + 0x1d0;
+            as<ElevatorElevatorCheckFrame>(call.sp())->savedLift = v0Value;
+            as<ElevatorElevatorCheckFrame>(call.sp())->savedDrop = v1Value;
+            const uint64_t s3Value = a0Value;
+            self = static_cast<uint32_t>(s3Value);
+            call.leave(s2, 0x0u);
+            call.leave64(s3, s3Value);
+            call.leave(s4, 0);
+            call.leave(s5, s5Value);
+            call.leave(s6, s6Value);
+            call.leave(s7, s7Value);
+            call.leave(fp, fpValue);
+        }
     }
 nextElevator:
     {
@@ -1199,18 +1202,21 @@ TMB_ROUTINE(0x129358, "ElevatorOverload__8Elevatori", calls, none)
     }
     call.open64(0x60, {{s1, 0x10}, {s4, 0x40}, {s3, 0x30}, {ra, 0x50}, {s2, 0x20}, {s0, 0}});
     {
-        const uint64_t a0Value = call.reg64(a0);
-        const uint32_t s4Value = call.reg(a1) << 2;
-        const uint32_t s3Value = static_cast<uint32_t>(a0Value) + 0x1d0;
-        const uint32_t v0Value = s3Value + s4Value;
-        const uint32_t states = element<&Elevator::states>(v0Value);
-        call.leave(v0, 0xc);
-        call.leave(v1, states);
-        call.leave(a0, 5);
-        call.leave64(s1, a0Value);
-        self = call.reg(s1);
-        call.leave(s3, s3Value);
-        call.leave(s4, s4Value);
+        {
+            const uint64_t a0Value = call.reg64(a0);
+            const uint32_t s4Value = call.reg(a1) << 2;
+            const uint32_t s3Value = static_cast<uint32_t>(a0Value) + 0x1d0;
+            const uint32_t v0Value = s3Value + s4Value;
+            const uint32_t states = element<&Elevator::states>(v0Value);
+            const uint64_t s1Value = a0Value;
+            self = static_cast<uint32_t>(s1Value);
+            call.leave(v0, 0xc);
+            call.leave(v1, states);
+            call.leave(a0, 5);
+            call.leave64(s1, s1Value);
+            call.leave(s3, s3Value);
+            call.leave(s4, s4Value);
+        }
     }
     if (call.reg64(v1) == call.reg64(a0))
         goto done;
@@ -1230,19 +1236,24 @@ afterAnimationIsRunning1:
         if (c)
             goto checkDrop;
     }
-    call.leave64(v1, tmb::decomp::lifted::ldl(call, (call.reg(v0) + 0x57), call.reg64(v1)));
-    call.leave64(v1, tmb::decomp::lifted::ldr(call, (call.reg(v0) + 0x50), call.reg64(v1)));
-    call.leave(a1, as<AnimHandle>(call.reg(v0) + 0x50)->indexWord);
-    tmb::decomp::lifted::sdl(call, (call.reg(v0) + 0xb7), call.reg64(v1));
-    tmb::decomp::lifted::sdr(call, (call.reg(v0) + 0xb0), call.reg64(v1));
-    as<AnimHandle>(call.reg(v0) + 0xb0)->indexWord = call.reg(a1);
-    call.leave64(v1, tmb::decomp::lifted::ldl(call, (call.reg(v0) + 0x117), call.reg64(v1)));
-    call.leave64(v1, tmb::decomp::lifted::ldr(call, (call.reg(v0) + 0x110), call.reg64(v1)));
-    call.leave(a1, as<AnimHandle>(call.reg(v0) + 0x110)->indexWord);
-    tmb::decomp::lifted::sdl(call, (call.reg(v0) + 0x177), call.reg64(v1));
-    tmb::decomp::lifted::sdr(call, (call.reg(v0) + 0x170), call.reg64(v1));
-    as<AnimHandle>(call.reg(v0) + 0x170)->indexWord = call.reg(a1);
-    call.move(a0, s2);
+    {
+        const uint64_t v1Value3 = tmb::decomp::lifted::ldl(call, (call.reg(v0) + 0x57), call.reg64(v1));
+        const uint64_t v1Value4 = tmb::decomp::lifted::ldr(call, (call.reg(v0) + 0x50), v1Value3);
+        const uint32_t indexWord = as<AnimHandle>(call.reg(v0) + 0x50)->indexWord;
+        tmb::decomp::lifted::sdl(call, (call.reg(v0) + 0xb7), v1Value4);
+        tmb::decomp::lifted::sdr(call, (call.reg(v0) + 0xb0), v1Value4);
+        as<AnimHandle>(call.reg(v0) + 0xb0)->indexWord = indexWord;
+        const uint64_t v1Value5 = tmb::decomp::lifted::ldl(call, (call.reg(v0) + 0x117), v1Value4);
+        const uint64_t v1Value6 = tmb::decomp::lifted::ldr(call, (call.reg(v0) + 0x110), v1Value5);
+        const uint32_t indexWord2 = as<AnimHandle>(call.reg(v0) + 0x110)->indexWord;
+        tmb::decomp::lifted::sdl(call, (call.reg(v0) + 0x177), v1Value6);
+        tmb::decomp::lifted::sdr(call, (call.reg(v0) + 0x170), v1Value6);
+        as<AnimHandle>(call.reg(v0) + 0x170)->indexWord = indexWord2;
+        const uint64_t s2Value3 = call.reg64(s2);
+        call.leave64(v1, v1Value6);
+        call.leave64(a0, s2Value3);
+        call.leave(a1, indexWord2);
+    }
     if (call.callGuest(8, kAnimationPause, kAfterAnimationPause1)) return;
 afterAnimationPause1:
     call.leave(a0, call.reg(s0) + 0x110);
@@ -1263,19 +1274,24 @@ afterAnimationIsRunning2:
         if (c)
             goto noLift;
     }
-    call.leave64(v1, tmb::decomp::lifted::ldl(call, (call.reg(v0) + 0x87), call.reg64(v1)));
-    call.leave64(v1, tmb::decomp::lifted::ldr(call, (call.reg(v0) + 0x80), call.reg64(v1)));
-    call.leave(a1, as<AnimHandle>(call.reg(v0) + 0x80)->indexWord);
-    tmb::decomp::lifted::sdl(call, (call.reg(v0) + 0xe7), call.reg64(v1));
-    tmb::decomp::lifted::sdr(call, (call.reg(v0) + 0xe0), call.reg64(v1));
-    as<AnimHandle>(call.reg(v0) + 0xe0)->indexWord = call.reg(a1);
-    call.leave64(v1, tmb::decomp::lifted::ldl(call, (call.reg(v0) + 0x147), call.reg64(v1)));
-    call.leave64(v1, tmb::decomp::lifted::ldr(call, (call.reg(v0) + 0x140), call.reg64(v1)));
-    call.leave(a1, as<AnimHandle>(call.reg(v0) + 0x140)->indexWord);
-    tmb::decomp::lifted::sdl(call, (call.reg(v0) + 0x1a7), call.reg64(v1));
-    tmb::decomp::lifted::sdr(call, (call.reg(v0) + 0x1a0), call.reg64(v1));
-    as<AnimHandle>(call.reg(v0) + 0x1a0)->indexWord = call.reg(a1);
-    call.move(a0, s2);
+    {
+        const uint64_t v1Value7 = tmb::decomp::lifted::ldl(call, (call.reg(v0) + 0x87), call.reg64(v1));
+        const uint64_t v1Value8 = tmb::decomp::lifted::ldr(call, (call.reg(v0) + 0x80), v1Value7);
+        const uint32_t indexWord3 = as<AnimHandle>(call.reg(v0) + 0x80)->indexWord;
+        tmb::decomp::lifted::sdl(call, (call.reg(v0) + 0xe7), v1Value8);
+        tmb::decomp::lifted::sdr(call, (call.reg(v0) + 0xe0), v1Value8);
+        as<AnimHandle>(call.reg(v0) + 0xe0)->indexWord = indexWord3;
+        const uint64_t v1Value9 = tmb::decomp::lifted::ldl(call, (call.reg(v0) + 0x147), v1Value8);
+        const uint64_t v1Value10 = tmb::decomp::lifted::ldr(call, (call.reg(v0) + 0x140), v1Value9);
+        const uint32_t indexWord4 = as<AnimHandle>(call.reg(v0) + 0x140)->indexWord;
+        tmb::decomp::lifted::sdl(call, (call.reg(v0) + 0x1a7), v1Value10);
+        tmb::decomp::lifted::sdr(call, (call.reg(v0) + 0x1a0), v1Value10);
+        as<AnimHandle>(call.reg(v0) + 0x1a0)->indexWord = indexWord4;
+        const uint64_t s2Value4 = call.reg64(s2);
+        call.leave64(v1, v1Value10);
+        call.leave64(a0, s2Value4);
+        call.leave(a1, indexWord4);
+    }
     if (call.callGuest(8, kAnimationPause, kAfterAnimationPause2)) return;
 afterAnimationPause2:
     call.leave(a0, call.reg(s0) + 0x140);

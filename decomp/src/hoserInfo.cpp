@@ -186,14 +186,17 @@ TMB_ROUTINE(0x1d5c08, "hoserInfoInit__FP9HoserInfo", calls, none)
     }
     call.open64(0x60, {{s0, 0}, {s4, 0x40}, {s3, 0x30}, {s2, 0x20}, {s1, 0x10}, {ra, 0x50}});
     {
-        const uint64_t a0Value = call.reg64(a0);
-        const uint32_t s4Value = static_cast<uint32_t>(a0Value) + 0x12c0;
-        call.leave(a0, 0x4f2a30u);
-        call.leave(a1, 0x1340);
-        call.leave64(s0, a0Value);
-        hoserInfo = call.reg(s0);
-        call.leave(s3, 0xffffffffu);
-        call.leave(s4, s4Value);
+        {
+            const uint64_t a0Value = call.reg64(a0);
+            const uint32_t s4Value = static_cast<uint32_t>(a0Value) + 0x12c0;
+            const uint64_t s0Value = a0Value;
+            hoserInfo = static_cast<uint32_t>(s0Value);
+            call.leave(a0, 0x4f2a30u);
+            call.leave(a1, 0x1340);
+            call.leave64(s0, s0Value);
+            call.leave(s3, 0xffffffffu);
+            call.leave(s4, s4Value);
+        }
     }
     if (call.callGuest(8, kPrintf, kPrinted)) return;
 printed:
@@ -315,10 +318,15 @@ TMB_ROUTINE(0x1d5db8, "hoserAddBookmark__FP9HoserInfoPA3_fP8_fvector", calls, no
         return;
     }
     call.open64(0x50, {{s1, 0x10}, {s3, 0x30}, {s0, 0}, {s2, 0x20}, {ra, 0x40}});
-    call.move(s1, a0);
-    hoserInfo = call.reg(s1);
-    call.move(s3, a1);
-    call.move(s0, a2);
+    {
+        const uint64_t a0Value2 = call.reg64(a0);
+        hoserInfo = static_cast<uint32_t>(a0Value2);
+        const uint64_t a1Value = call.reg64(a1);
+        const uint64_t a2Value = call.reg64(a2);
+        call.leave64(s0, a2Value);
+        call.leave64(s1, a0Value2);
+        call.leave64(s3, a1Value);
+    }
     if (call.callGuest(8, kHoserFindFreeBookmark, kFound)) return;
 found:
     call.move(s2, v0);
@@ -418,12 +426,15 @@ TMB_ROUTINE(0x1d5ea0, "hoserDeleteBookmark__FP9HoserInfo", calls, none)
     }
     call.open64(0x30, {{s0, 0}, {ra, 0x20}, {s1, 0x10}});
     {
-        const uint64_t a0Value = call.reg64(a0);
-        const uint32_t currentBookmark = as<HoserInfo>(static_cast<uint32_t>(a0Value))->currentBookmark;
-        call.leave(v0, currentBookmark);
-        call.leave(a1, 0xffffffffu);
-        call.leave64(s0, a0Value);
-        hoserInfo = call.reg(s0);
+        {
+            const uint64_t a0Value = call.reg64(a0);
+            const uint32_t currentBookmark = as<HoserInfo>(static_cast<uint32_t>(a0Value))->currentBookmark;
+            const uint64_t s0Value = a0Value;
+            hoserInfo = static_cast<uint32_t>(s0Value);
+            call.leave(v0, currentBookmark);
+            call.leave(a1, 0xffffffffu);
+            call.leave64(s0, s0Value);
+        }
     }
     if (call.reg64(v0) == 0)
         goto done;
@@ -552,28 +563,31 @@ TMB_ROUTINE(0x1d5f98, "hoserDeleteAllBookmarks__FP9HoserInfo", calls, none)
     }
     call.open64(0x60, {{s0, 0}, {s4, 0x40}, {s3, 0x30}, {s2, 0x20}, {s1, 0x10}, {ra, 0x50}});
     {
-        const uint64_t a0Value = call.reg64(a0);
-        const uint32_t a0Value2 = static_cast<uint32_t>(a0Value) + 0x90;
-        const uint32_t s4Value = static_cast<uint32_t>(a0Value) + 0x12c0;
-        const uint32_t s2Value = static_cast<uint32_t>(a0Value) + 0xf0;
-        as<HoserInfo>(static_cast<uint32_t>(a0Value))->currentBookmark = 0;
-        const uint32_t s1Value = static_cast<uint32_t>(a0Value) + 0x60;
-        as<HoserInfo>(static_cast<uint32_t>(a0Value))->vectorX = 0;
-        as<HoserInfo>(static_cast<uint32_t>(a0Value))->vectorY = 0;
-        as<HoserInfo>(static_cast<uint32_t>(a0Value))->vectorZ = 0;
-        as<HoserInfo>(static_cast<uint32_t>(a0Value))->bookmarks[0].used = 1u;
-        as<HoserInfo>(static_cast<uint32_t>(a0Value))->bookmarks[0].prev = 0xffffffffu;
-        as<HoserInfo>(static_cast<uint32_t>(a0Value))->bookmarkCount = 1u;
-        as<HoserInfo>(static_cast<uint32_t>(a0Value))->bookmarks[0].next = 0xffffffffu;
-        call.leave(v0, 0xffffffffu);
-        call.leave(v1, 1);
-        call.leave(a0, a0Value2);
-        call.leave64(s0, a0Value);
-        hoserInfo = call.reg(s0);
-        call.leave(s1, s1Value);
-        call.leave(s2, s2Value);
-        call.leave(s3, 0xffffffffu);
-        call.leave(s4, s4Value);
+        {
+            const uint64_t a0Value = call.reg64(a0);
+            const uint32_t a0Value2 = static_cast<uint32_t>(a0Value) + 0x90;
+            const uint32_t s4Value = static_cast<uint32_t>(a0Value) + 0x12c0;
+            const uint32_t s2Value = static_cast<uint32_t>(a0Value) + 0xf0;
+            as<HoserInfo>(static_cast<uint32_t>(a0Value))->currentBookmark = 0;
+            const uint32_t s1Value = static_cast<uint32_t>(a0Value) + 0x60;
+            as<HoserInfo>(static_cast<uint32_t>(a0Value))->vectorX = 0;
+            as<HoserInfo>(static_cast<uint32_t>(a0Value))->vectorY = 0;
+            as<HoserInfo>(static_cast<uint32_t>(a0Value))->vectorZ = 0;
+            as<HoserInfo>(static_cast<uint32_t>(a0Value))->bookmarks[0].used = 1u;
+            as<HoserInfo>(static_cast<uint32_t>(a0Value))->bookmarks[0].prev = 0xffffffffu;
+            as<HoserInfo>(static_cast<uint32_t>(a0Value))->bookmarkCount = 1u;
+            as<HoserInfo>(static_cast<uint32_t>(a0Value))->bookmarks[0].next = 0xffffffffu;
+            const uint64_t s0Value = a0Value;
+            hoserInfo = static_cast<uint32_t>(s0Value);
+            call.leave(v0, 0xffffffffu);
+            call.leave(v1, 1);
+            call.leave(a0, a0Value2);
+            call.leave64(s0, s0Value);
+            call.leave(s1, s1Value);
+            call.leave(s2, s2Value);
+            call.leave(s3, 0xffffffffu);
+            call.leave(s4, s4Value);
+        }
     }
     if (call.callGuest(8, kMathfUnitMatrix, kFirstMatrix)) return;
 firstMatrix:

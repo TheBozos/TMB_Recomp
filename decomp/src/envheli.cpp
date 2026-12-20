@@ -202,22 +202,25 @@ TMB_ROUTINE(0x129568, "InitBefore__7EnvHeli", calls, none)
     {
         call.open64(0x20, {{s0, 0}, {ra, 0x10}});
         {
-            f[12] = 0;
-            const uint64_t envHeli = call.reg64(a0);
-            const uint32_t self = static_cast<uint32_t>(envHeli);
-            as<EnvHeli>(self)->hier = 0;
-            const uint32_t a0Value2 = self + 0x30;
-            as<EnvHeli>(self)->dying = 0;
-            f[13] = f[12];
-            as<EnvHeli>(self)->deathFrame = 0;
-            f[14] = f[12];
-            as<EnvHeli>(self)->attackFrames = 0;
-            as<EnvHeli>(self)->cs = 0;
-            as<EnvHeli>(self)->hitPoints = 3;
-            call.leave(v0, 3);
-            call.leave(a0, a0Value2);
-            call.leave64(s0, envHeli);
-            envHeliSaved = call.reg(s0);
+            {
+                f[12] = 0;
+                const uint64_t envHeli = call.reg64(a0);
+                const uint32_t self = static_cast<uint32_t>(envHeli);
+                as<EnvHeli>(self)->hier = 0;
+                const uint32_t a0Value2 = self + 0x30;
+                as<EnvHeli>(self)->dying = 0;
+                f[13] = f[12];
+                as<EnvHeli>(self)->deathFrame = 0;
+                f[14] = f[12];
+                as<EnvHeli>(self)->attackFrames = 0;
+                as<EnvHeli>(self)->cs = 0;
+                as<EnvHeli>(self)->hitPoints = 3;
+                const uint64_t s0Value = envHeli;
+                envHeliSaved = static_cast<uint32_t>(s0Value);
+                call.leave(v0, 3);
+                call.leave(a0, a0Value2);
+                call.leave64(s0, s0Value);
+            }
         }
         if (call.callGuest(8, kSetFVector, kSet))
             return;
@@ -325,20 +328,25 @@ TMB_ROUTINE(0x129f90, "GetClosestAttractPt__7EnvHeli", calls, none)
     case 0:
         call.open64(0x60, {{s1, 0x10}, {s3, 0x30}, {s2, 0x20}, {s0, 0}, {ra, 0x40}});
         {
-            as<EnvHeliGetClosestAttractPtFrame>(call.sp())->savedF20 = f[20];
-            const uint64_t a0Value = call.reg64(a0);
-            const uint32_t s3Value = static_cast<uint32_t>(a0Value) + 0xa0;
-            const uint64_t s2Value = 0;
-            const uint64_t s0Value = 0;
-            f[20] = call.read<uint32_t>(kFarthest);
-            const uint32_t cs = as<EnvHeli>(static_cast<uint32_t>(a0Value))->cs;
-            part = 0;
-            call.leave(a0, cs);
-            call.leave64(s0, s0Value);
-            call.leave64(s1, a0Value);
-            self = call.reg(s1);
-            call.leave64(s2, s2Value);
-            call.leave(s3, s3Value);
+            {
+                as<EnvHeliGetClosestAttractPtFrame>(call.sp())->savedF20 = f[20];
+                const uint64_t a0Value = call.reg64(a0);
+                const uint32_t s3Value = static_cast<uint32_t>(a0Value) + 0xa0;
+                const uint64_t s2Value = 0;
+                const uint64_t s0Value = 0;
+                f[20] = call.read<uint32_t>(kFarthest);
+                const uint32_t cs = as<EnvHeli>(static_cast<uint32_t>(a0Value))->cs;
+                part = 0;
+                const uint64_t s0Value2 = s0Value;
+                const uint64_t s1Value = a0Value;
+                self = static_cast<uint32_t>(s1Value);
+                const uint64_t s2Value2 = s2Value;
+                call.leave(a0, cs);
+                call.leave64(s0, s0Value2);
+                call.leave64(s1, s1Value);
+                call.leave64(s2, s2Value2);
+                call.leave(s3, s3Value);
+            }
         }
         break;
     case kLoop: part = 0; break;

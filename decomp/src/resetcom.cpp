@@ -54,11 +54,14 @@ TMB_ROUTINE(0x1ec708, "__8resetcom", calls, none)
     }
     call.open64(0x20, {{s0, 0}, {ra, 0x10}});
     {
-        const uint64_t a0Value = call.reg64(a0);
-        as<ResetCom>(static_cast<uint32_t>(a0Value))->vtable = sym::o_vt_8resetcom.address;
-        call.leave(v0, sym::o_vt_8resetcom.address);
-        call.leave64(s0, a0Value);
-        self = call.reg(s0);
+        {
+            const uint64_t a0Value = call.reg64(a0);
+            as<ResetCom>(static_cast<uint32_t>(a0Value))->vtable = sym::o_vt_8resetcom.address;
+            const uint64_t s0Value2 = a0Value;
+            self = static_cast<uint32_t>(s0Value2);
+            call.leave(v0, sym::o_vt_8resetcom.address);
+            call.leave64(s0, s0Value2);
+        }
     }
     if (call.callGuest(8, kSetReset, kAfterSetReset)) return;
 afterSetReset:
@@ -98,13 +101,17 @@ TMB_ROUTINE(0x1ec748, "__8resetcom11CREATOR_KEY", calls, none)
     }
     call.open64(0x30, {{s0, 0}, {s1, 0x10}, {ra, 0x20}});
     {
-        const uint64_t a0Value = call.reg64(a0);
-        const uint64_t a1Value = call.reg64(a1);
-        as<ResetObj>(static_cast<uint32_t>(a0Value))->vtable = sym::o_vt_8resetcom.address;
-        call.leave(v0, sym::o_vt_8resetcom.address);
-        call.leave64(s0, a0Value);
-        self = call.reg(s0);
-        call.leave64(s1, a1Value);
+        {
+            const uint64_t a0Value = call.reg64(a0);
+            const uint64_t a1Value = call.reg64(a1);
+            as<ResetObj>(static_cast<uint32_t>(a0Value))->vtable = sym::o_vt_8resetcom.address;
+            const uint64_t s0Value = a0Value;
+            self = static_cast<uint32_t>(s0Value);
+            const uint64_t s1Value = a1Value;
+            call.leave(v0, sym::o_vt_8resetcom.address);
+            call.leave64(s0, s0Value);
+            call.leave64(s1, s1Value);
+        }
     }
     if (call.callGuest(8, kSetReset, kAfterSetReset)) return;
 afterSetReset:
@@ -905,13 +912,16 @@ TMB_ROUTINE(0x1ecd70, "update__8resetcom", calls, none)
     }
     call.open64(0x40, {{s0, 0}, {ra, 0x30}, {s2, 0x20}, {s1, 0x10}});
     {
-        const uint64_t a0Value = call.reg64(a0);
-        as<ResetObj>(static_cast<uint32_t>(a0Value))->buffer = static_cast<uint32_t>(a0Value);
-        const uint32_t creator = as<ResetObj>(static_cast<uint32_t>(a0Value))->creator;
-        call.leave(v0, 2);
-        call.leave(v1, creator);
-        call.leave64(s0, a0Value);
-        self = call.reg(s0);
+        {
+            const uint64_t a0Value = call.reg64(a0);
+            as<ResetObj>(static_cast<uint32_t>(a0Value))->buffer = static_cast<uint32_t>(a0Value);
+            const uint32_t creator = as<ResetObj>(static_cast<uint32_t>(a0Value))->creator;
+            const uint64_t s0Value = a0Value;
+            self = static_cast<uint32_t>(s0Value);
+            call.leave(v0, 2);
+            call.leave(v1, creator);
+            call.leave64(s0, s0Value);
+        }
     }
     {
         const bool c = call.reg64(v1) != call.reg64(v0);

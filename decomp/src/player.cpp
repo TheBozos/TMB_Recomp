@@ -197,13 +197,16 @@ TMB_ROUTINE(0x1566f8, "playerInit__7Vehicle", calls, none)
     }
     call.open64(0x30, {{s1, 0x10}, {s0, 0}, {ra, 0x20}});
     {
-        const uint64_t a0Value = call.reg64(a0);
-        as<Vehicle>(static_cast<uint32_t>(a0Value))->state = 1u;
-        const uint32_t playerIndex = as<Vehicle>(static_cast<uint32_t>(a0Value))->playerIndex;
-        call.leave(a0, playerIndex);
-        call.leave(s0, 1);
-        call.leave64(s1, a0Value);
-        self = call.reg(s1);
+        {
+            const uint64_t a0Value = call.reg64(a0);
+            as<Vehicle>(static_cast<uint32_t>(a0Value))->state = 1u;
+            const uint32_t playerIndex = as<Vehicle>(static_cast<uint32_t>(a0Value))->playerIndex;
+            const uint64_t s1Value2 = a0Value;
+            self = static_cast<uint32_t>(s1Value2);
+            call.leave(a0, playerIndex);
+            call.leave(s0, 1);
+            call.leave64(s1, s1Value2);
+        }
     }
     if (call.callGuest(8, kInputGetPlayerPad, kPadFound)) return;
 padFound:
@@ -2223,14 +2226,17 @@ TMB_ROUTINE(0x157878, "playerCheckForTurboDoubleTap__7Vehicle", calls, none)
     }
     call.open64(0x30, {{s1, 0x10}, {s0, 0}, {ra, 0x20}});
     {
-        const uint64_t a0Value = call.reg64(a0);
-        const uint32_t controller = as<Vehicle>(static_cast<uint32_t>(a0Value))->controller;
-        const uint32_t padPort = as<Combo>(controller)->padPort;
-        call.leave(v0, controller);
-        call.leave(a0, 0x8000);
-        call.leave(a1, padPort);
-        call.leave64(s1, a0Value);
-        self = call.reg(s1);
+        {
+            const uint64_t a0Value = call.reg64(a0);
+            const uint32_t controller = as<Vehicle>(static_cast<uint32_t>(a0Value))->controller;
+            const uint32_t padPort = as<Combo>(controller)->padPort;
+            const uint64_t s1Value = a0Value;
+            self = static_cast<uint32_t>(s1Value);
+            call.leave(v0, controller);
+            call.leave(a0, 0x8000);
+            call.leave(a1, padPort);
+            call.leave64(s1, s1Value);
+        }
     }
     if (call.callGuest(8, kInputGetAnalogButton, kAnalogRead)) return;
 analogRead:
@@ -2362,15 +2368,18 @@ TMB_ROUTINE(0x157988, "playerCheckForXDoubleTap__7Vehicle", calls, none)
     }
     call.open64(0x30, {{s1, 0x10}, {s0, 0}, {ra, 0x20}});
     {
-        const uint64_t a0Value = call.reg64(a0);
-        const uint32_t combo = as<Vehicle>(static_cast<uint32_t>(a0Value))->controller;
-        // type: combo Combo
-        const uint32_t padPort = as<Combo>(combo)->padPort;
-        call.leave(v0, combo);
-        call.leave(a0, 0x4000);
-        call.leave(a1, padPort);
-        call.leave64(s0, a0Value);
-        self = call.reg(s0);
+        {
+            const uint64_t a0Value = call.reg64(a0);
+            const uint32_t combo = as<Vehicle>(static_cast<uint32_t>(a0Value))->controller;
+            // type: combo Combo
+            const uint32_t padPort = as<Combo>(combo)->padPort;
+            const uint64_t s0Value = a0Value;
+            self = static_cast<uint32_t>(s0Value);
+            call.leave(v0, combo);
+            call.leave(a0, 0x4000);
+            call.leave(a1, padPort);
+            call.leave64(s0, s0Value);
+        }
     }
     if (call.callGuest(8, kInputGetInput, kRead)) return;
 read:

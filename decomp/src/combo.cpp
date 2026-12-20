@@ -1505,20 +1505,24 @@ TMB_ROUTINE(0x11c750, "Update__5ComboP7Vehicle", calls, none)
     }
     call.open64(0x30, {{s1, 0x10}, {s0, 0}, {ra, 0x20}});
     {
-        const uint64_t a1Value = call.reg64(a1);
-        const uint64_t a0Value = call.reg64(a0);
-        as<Combo>(static_cast<uint32_t>(a0Value))->comboCode = 0;
-        const uint32_t framesSinceClear = as<Combo>(static_cast<uint32_t>(a0Value))->framesSinceClear;
-        const uint32_t inputPad = as<Combo>(static_cast<uint32_t>(a0Value))->inputPad;
-        const uint32_t v0Value = framesSinceClear + 1;
-        as<Combo>(static_cast<uint32_t>(a0Value))->framesSinceClear = v0Value;
-        call.leave(v0, v0Value);
-        call.leave(a0, 0x10);
-        call.leave(a1, inputPad);
-        call.leave64(s0, a0Value);
-        self = call.reg(s0);
-        call.leave64(s1, a1Value);
-        vehicle = call.reg(s1);
+        {
+            const uint64_t a1Value = call.reg64(a1);
+            const uint64_t a0Value = call.reg64(a0);
+            as<Combo>(static_cast<uint32_t>(a0Value))->comboCode = 0;
+            const uint32_t framesSinceClear = as<Combo>(static_cast<uint32_t>(a0Value))->framesSinceClear;
+            const uint32_t inputPad = as<Combo>(static_cast<uint32_t>(a0Value))->inputPad;
+            const uint32_t v0Value = framesSinceClear + 1;
+            as<Combo>(static_cast<uint32_t>(a0Value))->framesSinceClear = v0Value;
+            const uint64_t s0Value = a0Value;
+            self = static_cast<uint32_t>(s0Value);
+            const uint64_t s1Value = a1Value;
+            vehicle = static_cast<uint32_t>(s1Value);
+            call.leave(v0, v0Value);
+            call.leave(a0, 0x10);
+            call.leave(a1, inputPad);
+            call.leave64(s0, s0Value);
+            call.leave64(s1, s1Value);
+        }
     }
     if (call.callGuest(8, kInputGetInput, kAfterInputGetInput1)) return;
 afterInputGetInput1:

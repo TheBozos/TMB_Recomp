@@ -145,16 +145,19 @@ TMB_ROUTINE(0x111980, "GetClosestAttractPt__9FinalBoss", calls, none)
     {
         call.open64(0x50, {{s2, 0x20}, {s1, 0x10}, {s0, 0}, {ra, 0x30}});
         {
-            as<FinalBossGetClosestAttractPtFrame>(call.sp())->savedF20 = f[20];
-            const uint64_t a0Value2 = call.reg64(a0);
-            // type: a0Value2 FinalBoss
-            const uint32_t a1Value = static_cast<uint32_t>(a0Value2) + 0x100;
-            const uint32_t s1Value = static_cast<uint32_t>(a0Value2) + 0x130;
-            call.leave(a1, a1Value);
-            call.leave64(s0, a0Value2);
-            self = call.reg(s0);
-            call.leave(s1, s1Value);
-            call.leave(s2, 1);
+            {
+                as<FinalBossGetClosestAttractPtFrame>(call.sp())->savedF20 = f[20];
+                const uint64_t a0Value2 = call.reg64(a0);
+                // type: a0Value2 FinalBoss
+                const uint32_t a1Value = static_cast<uint32_t>(a0Value2) + 0x100;
+                const uint32_t s1Value = static_cast<uint32_t>(a0Value2) + 0x130;
+                const uint64_t s0Value = a0Value2;
+                self = static_cast<uint32_t>(s0Value);
+                call.leave(a1, a1Value);
+                call.leave64(s0, s0Value);
+                call.leave(s1, s1Value);
+                call.leave(s2, 1);
+            }
         }
         position();
         if (call.callGuest(8, kManhatDist, kFirstMeasured))
@@ -227,19 +230,22 @@ TMB_ROUTINE(0x1117c0, "GetClosestPlayer__9FinalBoss", calls, none)
     {
         call.open64(0x60, {{s2, 0x20}, {s1, 0x10}, {ra, 0x50}, {s4, 0x40}, {s0, 0}, {s3, 0x30}});
         {
-            const uint32_t game = sdata->game;
-            const uint32_t v0Value = game + 0x1b0000;
-            const uint64_t finalBoss = call.reg64(a0);
-            f[0] = call.read<uint32_t>(kFar);
-            const uint32_t playerCount = fieldAt<&TheGame::playerCount>(v0Value + 0x3db8);
-            as<FinalBoss>(static_cast<uint32_t>(finalBoss))->closestPlayerDistance = f[0];
-            call.leave(v0, v0Value);
-            call.leave(v1, game);
-            call.leave64(s1, finalBoss);
-            finalBossSaved = call.reg(s1);
-            call.leave(s2, 0);
-            call.leave(s3, playerCount);
-            playerCountSaved = call.reg(s3);
+            {
+                const uint32_t game = sdata->game;
+                const uint32_t v0Value = game + 0x1b0000;
+                const uint64_t finalBoss = call.reg64(a0);
+                f[0] = call.read<uint32_t>(kFar);
+                const uint32_t playerCount = fieldAt<&TheGame::playerCount>(v0Value + 0x3db8);
+                as<FinalBoss>(static_cast<uint32_t>(finalBoss))->closestPlayerDistance = f[0];
+                const uint64_t s1Value = finalBoss;
+                finalBossSaved = static_cast<uint32_t>(s1Value);
+                playerCountSaved = playerCount;
+                call.leave(v0, v0Value);
+                call.leave(v1, game);
+                call.leave64(s1, s1Value);
+                call.leave(s2, 0);
+                call.leave(s3, playerCount);
+            }
         }
         if (static_cast<int32_t>(playerCountSaved) <= 0)
             return finish();
@@ -251,19 +257,21 @@ TMB_ROUTINE(0x1117c0, "GetClosestPlayer__9FinalBoss", calls, none)
         if (at == kNextPlayer)
         {
             {
-                const uint32_t v1Value = call.reg(v1) + call.reg(s4);
-                const uint32_t v0Value2 = call.reg(s2) << 2;
-                const uint32_t v1Value2 = v1Value + v0Value2;
-                const uint32_t cs = as<FinalBoss>(finalBossSaved)->cs;
-                const uint32_t playerVehicles = element<&TheGame::playerVehicles>(v1Value2 + 0x28b0);
-                const uint32_t a0Value2 = cs + 0x10;
-                const uint32_t a1Value = playerVehicles + 0x1d0;
-                call.leave(v0, v0Value2);
-                call.leave(v1, v1Value2);
-                call.leave(a0, a0Value2);
-                call.leave(a1, a1Value);
-                call.leave(s0, playerVehicles);
-                playerVehiclesSaved = call.reg(s0);
+                {
+                    const uint32_t v1Value = call.reg(v1) + call.reg(s4);
+                    const uint32_t v0Value2 = call.reg(s2) << 2;
+                    const uint32_t v1Value2 = v1Value + v0Value2;
+                    const uint32_t cs = as<FinalBoss>(finalBossSaved)->cs;
+                    const uint32_t playerVehicles = element<&TheGame::playerVehicles>(v1Value2 + 0x28b0);
+                    const uint32_t a0Value2 = cs + 0x10;
+                    const uint32_t a1Value = playerVehicles + 0x1d0;
+                    playerVehiclesSaved = playerVehicles;
+                    call.leave(v0, v0Value2);
+                    call.leave(v1, v1Value2);
+                    call.leave(a0, a0Value2);
+                    call.leave(a1, a1Value);
+                    call.leave(s0, playerVehicles);
+                }
             }
             if (call.callGuest(8, kManhatDist, kMeasured))
                 return;
@@ -1177,14 +1185,17 @@ TMB_ROUTINE(0x111340, "UpdateRot__9FinalBossf", calls, none)
     case 0:
         call.open64(0x40, {{s0, 0x10}, {ra, 0x20}});
         {
-            as<FinalBossUpdateRotFrame>(call.sp())->savedF20 = f[20];
-            const uint64_t a0Value = call.reg64(a0);
-            // type: a0Value FinalBoss
-            f[20] = f[12];
-            const uint32_t a0Value2 = static_cast<uint32_t>(a0Value) + 0xa0;
-            call.leave(a0, a0Value2);
-            call.leave64(s0, a0Value);
-            self = call.reg(s0);
+            {
+                as<FinalBossUpdateRotFrame>(call.sp())->savedF20 = f[20];
+                const uint64_t a0Value = call.reg64(a0);
+                // type: a0Value FinalBoss
+                f[20] = f[12];
+                const uint32_t a0Value2 = static_cast<uint32_t>(a0Value) + 0xa0;
+                const uint64_t s0Value = a0Value;
+                self = static_cast<uint32_t>(s0Value);
+                call.leave(a0, a0Value2);
+                call.leave64(s0, s0Value);
+            }
         }
         call.leave(v0, body());
         // type: v0 HierCsPool

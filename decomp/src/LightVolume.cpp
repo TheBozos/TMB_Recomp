@@ -89,15 +89,20 @@ TMB_ROUTINE(0x1da110, "doFogVolume__FiP14_hierfogvolumeP8_fvector", calls, none)
     {
         call.open64(0x30, {{s1, 0x10}, {s0, 0}, {ra, 0x20}});
         {
-            const uint64_t a0Value = call.reg64(a0);
-            const uint64_t hierfogvolume = call.reg64(a1);
-            const uint64_t fvector = call.reg64(a2);
-            const uint32_t lightVolume = as<HierFogVolume>(static_cast<uint32_t>(hierfogvolume))->lightVolume;
-            call.leave(a0, lightVolume);
-            call.leave64(a1, fvector);
-            call.leave64(s0, hierfogvolume);
-            hierfogvolumeSaved = call.reg(s0);
-            call.leave64(s1, a0Value);
+            {
+                const uint64_t a0Value = call.reg64(a0);
+                const uint64_t hierfogvolume = call.reg64(a1);
+                const uint64_t fvector = call.reg64(a2);
+                const uint32_t lightVolume = as<HierFogVolume>(static_cast<uint32_t>(hierfogvolume))->lightVolume;
+                const uint64_t a1Value = fvector;
+                const uint64_t s0Value = hierfogvolume;
+                hierfogvolumeSaved = static_cast<uint32_t>(s0Value);
+                const uint64_t s1Value = a0Value;
+                call.leave(a0, lightVolume);
+                call.leave64(a1, a1Value);
+                call.leave64(s0, s0Value);
+                call.leave64(s1, s1Value);
+            }
         }
         if (call.callGuest(8, kGetLightVolWeight, kWeighed))
             return;
@@ -138,15 +143,20 @@ TMB_ROUTINE(0x1da170, "doAmbientVolume__FiP18_hierambientvolumeP8_fvector", call
     {
         call.open64(0x30, {{s1, 0x10}, {s0, 0}, {ra, 0x20}});
         {
-            const uint64_t a0Value = call.reg64(a0);
-            const uint64_t hierambientvolume = call.reg64(a1);
-            const uint64_t fvector = call.reg64(a2);
-            const uint32_t lightVolume = as<HierAmbientVolume>(static_cast<uint32_t>(hierambientvolume))->lightVolume;
-            call.leave(a0, lightVolume);
-            call.leave64(a1, fvector);
-            call.leave64(s0, hierambientvolume);
-            hierambientvolumeSaved = call.reg(s0);
-            call.leave64(s1, a0Value);
+            {
+                const uint64_t a0Value = call.reg64(a0);
+                const uint64_t hierambientvolume = call.reg64(a1);
+                const uint64_t fvector = call.reg64(a2);
+                const uint32_t lightVolume = as<HierAmbientVolume>(static_cast<uint32_t>(hierambientvolume))->lightVolume;
+                const uint64_t a1Value = fvector;
+                const uint64_t s0Value = hierambientvolume;
+                hierambientvolumeSaved = static_cast<uint32_t>(s0Value);
+                const uint64_t s1Value = a0Value;
+                call.leave(a0, lightVolume);
+                call.leave64(a1, a1Value);
+                call.leave64(s0, s0Value);
+                call.leave64(s1, s1Value);
+            }
         }
         if (call.callGuest(8, kGetLightVolWeight, kWeighed))
             return;

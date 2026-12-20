@@ -115,26 +115,31 @@ TMB_ROUTINE(0x200c08, "audioDecCreate__FP8AudioDecPUcii", calls, none)
     }
     call.open64(0x20, {{s0, 0}, {ra, 0x10}});
     {
-        const uint64_t a3Value = call.reg64(a3);
-        const uint64_t a0Value = call.reg64(a0);
-        element<&GameData::audioDec>(static_cast<uint32_t>(a0Value) + 0x30) = call.reg(a1);
-        element<&GameData::audioDec>(static_cast<uint32_t>(a0Value) + 0x3c) = call.reg(a2);
-        element<&GameData::audioDec>(static_cast<uint32_t>(a0Value)) = 0;
-        element<&GameData::audioDec>(static_cast<uint32_t>(a0Value) + 0x2c) = 0;
-        element<&GameData::audioDec>(static_cast<uint32_t>(a0Value) + 0x34) = 0;
-        element<&GameData::audioDec>(static_cast<uint32_t>(a0Value) + 0x38) = 0;
-        element<&GameData::audioDec>(static_cast<uint32_t>(a0Value) + 0x40) = 0;
-        element<&GameData::audioDec>(static_cast<uint32_t>(a0Value) + 0x54) = 0;
-        element<&GameData::audioDec>(static_cast<uint32_t>(a0Value) + 0x4c) = 0;
-        element<&GameData::audioDec>(static_cast<uint32_t>(a0Value) + 0x50) = 0;
-        element<&GameData::audioDec>(static_cast<uint32_t>(a0Value) + 0x48) = static_cast<uint32_t>(a3Value);
-        call.leave64(v0, a3Value);
-        call.leave64(a0, a3Value);
-        call.leave(a1, 0x400);
-        call.leave(a2, 0);
-        call.leave(a3, 6);
-        call.leave64(s0, a0Value);
-        audioDec = call.reg(s0);
+        {
+            const uint64_t a3Value = call.reg64(a3);
+            const uint64_t a0Value = call.reg64(a0);
+            element<&GameData::audioDec>(static_cast<uint32_t>(a0Value) + 0x30) = call.reg(a1);
+            element<&GameData::audioDec>(static_cast<uint32_t>(a0Value) + 0x3c) = call.reg(a2);
+            element<&GameData::audioDec>(static_cast<uint32_t>(a0Value)) = 0;
+            element<&GameData::audioDec>(static_cast<uint32_t>(a0Value) + 0x2c) = 0;
+            element<&GameData::audioDec>(static_cast<uint32_t>(a0Value) + 0x34) = 0;
+            element<&GameData::audioDec>(static_cast<uint32_t>(a0Value) + 0x38) = 0;
+            element<&GameData::audioDec>(static_cast<uint32_t>(a0Value) + 0x40) = 0;
+            element<&GameData::audioDec>(static_cast<uint32_t>(a0Value) + 0x54) = 0;
+            element<&GameData::audioDec>(static_cast<uint32_t>(a0Value) + 0x4c) = 0;
+            element<&GameData::audioDec>(static_cast<uint32_t>(a0Value) + 0x50) = 0;
+            element<&GameData::audioDec>(static_cast<uint32_t>(a0Value) + 0x48) = static_cast<uint32_t>(a3Value);
+            const uint64_t v0Value3 = a3Value;
+            const uint64_t a0Value2 = a3Value;
+            const uint64_t s0Value = a0Value;
+            audioDec = static_cast<uint32_t>(s0Value);
+            call.leave64(v0, v0Value3);
+            call.leave64(a0, a0Value2);
+            call.leave(a1, 0x400);
+            call.leave(a2, 0);
+            call.leave(a3, 6);
+            call.leave64(s0, s0Value);
+        }
     }
     if (call.callGuest(8, kSndInitMovieSound, kAfterSndInitMovieSound)) return;
 afterSndInitMovieSound:
@@ -1010,11 +1015,14 @@ TMB_ROUTINE(0x2012b0, "audioDecPause__FP8AudioDec", calls, none)
     }
     call.open64(0x20, {{s0, 0}, {ra, 0x10}});
     {
-        const uint64_t a0Value = call.reg64(a0);
-        as<AudioDec>(static_cast<uint32_t>(a0Value))->state = 3u;
-        call.leave(v0, 3);
-        call.leave64(s0, a0Value);
-        audioDec = call.reg(s0);
+        {
+            const uint64_t a0Value = call.reg64(a0);
+            as<AudioDec>(static_cast<uint32_t>(a0Value))->state = 3u;
+            const uint64_t s0Value = a0Value;
+            audioDec = static_cast<uint32_t>(s0Value);
+            call.leave(v0, 3);
+            call.leave64(s0, s0Value);
+        }
     }
     if (call.callGuest(8, kSndPauseMovieSound, kAfterSndPauseMovieSound)) return;
 afterSndPauseMovieSound:

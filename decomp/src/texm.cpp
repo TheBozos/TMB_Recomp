@@ -658,20 +658,23 @@ bookmark:
         return;
 firstRecord:
     {
-        const uint64_t v0Value = call.reg64(v0);
-        const uint32_t v0Value2 = as<texfile>(static_cast<uint32_t>(v0Value))->recordOffset << 4;
-        const uint32_t t1Value = call.reg(s0) + 0xffffedb0u; // texAllBins
-        const uint32_t texBinE = sym::texBinE;
-        // type: texBinE TexBinE
-        sdata->texBins = t1Value;
-        const uint32_t s7Value = sym::jBookmark;
-        const uint32_t s4Value = call.reg(s2) + v0Value2;
-        call.leave(t1, t1Value);
-        call.leave(s4, s4Value);
-        call.leave64(s6, v0Value);
-        call.leave(s7, s7Value);
-        call.leave(fp, texBinE);
-        texBinESaved = call.reg(fp);
+        {
+            const uint64_t v0Value = call.reg64(v0);
+            const uint32_t v0Value2 = as<texfile>(static_cast<uint32_t>(v0Value))->recordOffset << 4;
+            const uint32_t t1Value = call.reg(s0) + 0xffffedb0u; // texAllBins
+            const uint32_t texBinE = sym::texBinE;
+            // type: texBinE TexBinE
+            sdata->texBins = t1Value;
+            const uint32_t s7Value = sym::jBookmark;
+            const uint32_t s4Value = call.reg(s2) + v0Value2;
+            const uint64_t s6Value = v0Value;
+            texBinESaved = texBinE;
+            call.leave(t1, t1Value);
+            call.leave(s4, s4Value);
+            call.leave64(s6, s6Value);
+            call.leave(s7, s7Value);
+            call.leave(fp, texBinE);
+        }
     }
 record:
     {

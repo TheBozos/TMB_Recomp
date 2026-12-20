@@ -46,9 +46,12 @@ TMB_ROUTINE(0x136878, "grimPauseAll__7Vehicle", calls, none)
     {
     case 0:
         call.open64(0x30, {{s1, 0x10}, {s0, 0}, {ra, 0x20}});
-        call.leave(s1, 12);
-        call.move(s0, a0);
-        self = call.reg(s0);
+        {
+            const uint64_t a0Value = call.reg64(a0);
+            self = static_cast<uint32_t>(a0Value);
+            call.leave64(s0, a0Value);
+            call.leave(s1, 12);
+        }
         handle(sym::grimHandlebar);
         if (call.callGuest(8, kAnimationPause, kHandlebarPaused))
             return;
@@ -93,14 +96,16 @@ TMB_ROUTINE(0x136bc8, "grimSetLandingSpeed__7Vehicle", calls, none)
     case 0:
         call.open64(0x20, {{ra, 0x10}, {s0, 0}});
         {
-            const uint32_t v1Value = sym::grimFallTime;
-            const uint32_t carId = as<Vehicle>(call.arg(0))->carId;
-            const uint32_t v0Value = (carId << 2) + v1Value;
-            f[12] = element<&GameBss::grimFallTime>(v0Value);
-            call.leave(v0, v0Value);
-            call.leave(v1, v1Value);
-            call.leave(s0, carId);
-            carIdSaved = call.reg(s0);
+            {
+                const uint32_t v1Value = sym::grimFallTime;
+                const uint32_t carId = as<Vehicle>(call.arg(0))->carId;
+                const uint32_t v0Value = (carId << 2) + v1Value;
+                f[12] = element<&GameBss::grimFallTime>(v0Value);
+                carIdSaved = carId;
+                call.leave(v0, v0Value);
+                call.leave(v1, v1Value);
+                call.leave(s0, carId);
+            }
         }
         if (call.callGuest(8, kFpToDp, kWidened))
             return;
@@ -377,14 +382,17 @@ TMB_ROUTINE(0x136a90, "grimForceLanding__7Vehicle", calls, none)
     call.open64(0x40, {{s2, 0x20}, {s1, 0x10}, {s0, 0}, {ra, 0x30}});
     {
         // grimAirborne;
-        const uint64_t a0Value = call.reg64(a0);
-        const uint32_t carId = as<Vehicle>(static_cast<uint32_t>(a0Value))->carId;
-        call.leave(v0, 0x500000);
-        call.leave(a0, carId);
-        call.leave64(s0, a0Value);
-        self = call.reg(s0);
-        call.leave(s1, 0xc);
-        call.leave(s2, sym::grimAirborne.address);
+        {
+            const uint64_t a0Value = call.reg64(a0);
+            const uint32_t carId = as<Vehicle>(static_cast<uint32_t>(a0Value))->carId;
+            const uint64_t s0Value = a0Value;
+            self = static_cast<uint32_t>(s0Value);
+            call.leave(v0, 0x500000);
+            call.leave(a0, carId);
+            call.leave64(s0, s0Value);
+            call.leave(s1, 0xc);
+            call.leave(s2, sym::grimAirborne.address);
+        }
     }
     call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(a0), call.reg(s1)));
     call.leave(a0, call.reg(a0) + call.reg(s2));

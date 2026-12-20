@@ -183,12 +183,16 @@ TMB_ROUTINE(0x14bfc0, "ComputeWarningShot__8LauncherP7VehicleT1f", calls, none)
     case 0:
     {
         call.open64(0x50, {{s1, 0x20}, {s0, 0x10}, {ra, 0x30}});
-        as<LauncherComputeWarningShotFrame>(call.sp())->savedF20 = f[20];
-        call.move(s1, a0);
-        self = call.reg(s1);
-        call.move(s0, a2);
-        vehicle = call.reg(s0);
-        f[20] = f[12];
+        {
+            as<LauncherComputeWarningShotFrame>(call.sp())->savedF20 = f[20];
+            const uint64_t a0Value2 = call.reg64(a0);
+            self = static_cast<uint32_t>(a0Value2);
+            const uint64_t a2Value = call.reg64(a2);
+            vehicle = static_cast<uint32_t>(a2Value);
+            f[20] = f[12];
+            call.leave64(s0, a2Value);
+            call.leave64(s1, a0Value2);
+        }
         if (call.reg64(a1) == 0)
             break;
         call.leave(a0, call.sp());
@@ -345,23 +349,28 @@ TMB_ROUTINE(0x14bea0, "GetClosestCar__8LauncherP8_fvectorP7Vehicle", calls, v0)
                            {s2, 0x20}, {s0, 0}, {s3, 0x30}});
         const uint32_t game = sdata->game;
         {
-            const uint32_t v0Value = game + 0x1b0000;
-            const uint64_t a0Value = call.reg64(a0);
-            const uint64_t a1Value = call.reg64(a1);
-            const uint64_t a2Value = call.reg64(a2);
-            as<LauncherGetClosestCarFrame>(call.sp())->savedF20 = f[20];
-            const uint32_t vehicleCount = fieldAt<&TheGame::vehicleCount>(v0Value + 0x3db4);
-            f[20] = call.read<uint32_t>(kFarthest);
-            call.leave(v0, v0Value);
-            call.leave(v1, game);
-            call.leave(s1, 0);
-            call.leave(s3, vehicleCount);
-            vehicleCountSaved = call.reg(s3);
-            call.leave(s4, 0);
-            call.leave64(s5, a2Value);
-            call.leave64(s6, a1Value);
-            call.leave64(fp, a0Value);
-            self = call.reg(fp);
+            {
+                const uint32_t v0Value = game + 0x1b0000;
+                const uint64_t a0Value = call.reg64(a0);
+                const uint64_t a1Value = call.reg64(a1);
+                const uint64_t a2Value = call.reg64(a2);
+                as<LauncherGetClosestCarFrame>(call.sp())->savedF20 = f[20];
+                const uint32_t vehicleCount = fieldAt<&TheGame::vehicleCount>(v0Value + 0x3db4);
+                f[20] = call.read<uint32_t>(kFarthest);
+                vehicleCountSaved = vehicleCount;
+                const uint64_t s5Value = a2Value;
+                const uint64_t s6Value = a1Value;
+                const uint64_t fpValue = a0Value;
+                self = static_cast<uint32_t>(fpValue);
+                call.leave(v0, v0Value);
+                call.leave(v1, game);
+                call.leave(s1, 0);
+                call.leave(s3, vehicleCount);
+                call.leave(s4, 0);
+                call.leave64(s5, s5Value);
+                call.leave64(s6, s6Value);
+                call.leave64(fp, fpValue);
+            }
         }
         if (static_cast<int32_t>(vehicleCountSaved) <= 0)
             break; // from stays 0: no vehicle to look at
@@ -710,19 +719,24 @@ TMB_ROUTINE(0x150e68, "UpdateHearse__8LauncherP7Vehicle", calls, none)
     {
         call.open64(0xa0, {{s2, 0x50}, {s3, 0x60}, {s1, 0x40}, {ra, 0x70}, {s0, 0x30}});
         {
-            const uint64_t a1Value = call.reg64(a1);
-            const uint32_t s3Value = static_cast<uint32_t>(a1Value) + 0x1d0;
-            const uint64_t a0Value = call.reg64(a0);
-            as<LauncherUpdateHearseFrame>(call.sp())->savedF22 = f[22];
-            as<LauncherUpdateHearseFrame>(call.sp())->savedF21 = f[21];
-            as<LauncherUpdateHearseFrame>(call.sp())->savedF20 = f[20];
-            call.leave(a1, s3Value);
-            call.leave64(a2, a1Value);
-            call.leave64(s1, a0Value);
-            self = call.reg(s1);
-            call.leave64(s2, a1Value);
-            vehicle = call.reg(s2);
-            call.leave(s3, s3Value);
+            {
+                const uint64_t a1Value = call.reg64(a1);
+                const uint32_t s3Value = static_cast<uint32_t>(a1Value) + 0x1d0;
+                const uint64_t a0Value = call.reg64(a0);
+                as<LauncherUpdateHearseFrame>(call.sp())->savedF22 = f[22];
+                as<LauncherUpdateHearseFrame>(call.sp())->savedF21 = f[21];
+                as<LauncherUpdateHearseFrame>(call.sp())->savedF20 = f[20];
+                const uint64_t a2Value = a1Value;
+                const uint64_t s1Value = a0Value;
+                self = static_cast<uint32_t>(s1Value);
+                const uint64_t s2Value = a1Value;
+                vehicle = static_cast<uint32_t>(s2Value);
+                call.leave(a1, s3Value);
+                call.leave64(a2, a2Value);
+                call.leave64(s1, s1Value);
+                call.leave64(s2, s2Value);
+                call.leave(s3, s3Value);
+            }
         }
         if (call.callGuest(8, kGetClosestCar, kFound))
             return;
@@ -949,18 +963,23 @@ TMB_ROUTINE(0x151358, "UpdateTanker__8LauncherP7Vehicle", calls, none)
     case 0:
         call.open64(0xf0, {{s2, 0xa0}, {s4, 0xc0}, {s3, 0xb0}, {ra, 0xd0}, {s1, 0x90}, {s0, 0x80}});
         {
-            const uint64_t a1Value = call.reg64(a1);
-            const uint32_t s4Value = static_cast<uint32_t>(a1Value) + 0x1d0;
-            const uint64_t a0Value = call.reg64(a0);
-            as<LauncherUpdateTankerFrame>(call.sp())->savedF21 = f[21];
-            as<LauncherUpdateTankerFrame>(call.sp())->savedF20 = f[20];
-            call.leave(a1, s4Value);
-            call.leave64(a2, a1Value);
-            call.leave64(s2, a1Value);
-            vehicle = call.reg(s2);
-            call.leave64(s3, a0Value);
-            self = call.reg(s3);
-            call.leave(s4, s4Value);
+            {
+                const uint64_t a1Value = call.reg64(a1);
+                const uint32_t s4Value = static_cast<uint32_t>(a1Value) + 0x1d0;
+                const uint64_t a0Value = call.reg64(a0);
+                as<LauncherUpdateTankerFrame>(call.sp())->savedF21 = f[21];
+                as<LauncherUpdateTankerFrame>(call.sp())->savedF20 = f[20];
+                const uint64_t a2Value = a1Value;
+                const uint64_t s2Value = a1Value;
+                vehicle = static_cast<uint32_t>(s2Value);
+                const uint64_t s3Value = a0Value;
+                self = static_cast<uint32_t>(s3Value);
+                call.leave(a1, s4Value);
+                call.leave64(a2, a2Value);
+                call.leave64(s2, s2Value);
+                call.leave64(s3, s3Value);
+                call.leave(s4, s4Value);
+            }
         }
         if (call.callGuest(8, kGetClosestCar, kFound))
             return;
@@ -1185,17 +1204,21 @@ TMB_ROUTINE(0x150538, "UpdateSweetTooth__8LauncherP7Vehicle", calls, none)
     {
         call.open64(0x50, {{s1, 0x20}, {s0, 0x10}, {ra, 0x30}});
         {
-            const uint64_t a1Value = call.reg64(a1);
-            const uint64_t a0Value = call.reg64(a0);
-            as<LauncherUpdateSweetToothFrame>(call.sp())->savedF20 = f[20];
-            const uint32_t sweetToothArmed = as<Launcher>(static_cast<uint32_t>(a0Value))->sweetToothArmed;
-            as<LauncherUpdateSweetToothFrame>(call.sp())->target = 0;
-            as<LauncherUpdateSweetToothFrame>(call.sp())->lockPoint = 0;
-            call.leave(v0, sweetToothArmed);
-            call.leave64(s0, a0Value);
-            launcher = call.reg(s0);
-            call.leave64(s1, a1Value);
-            vehicle = call.reg(s1);
+            {
+                const uint64_t a1Value = call.reg64(a1);
+                const uint64_t a0Value = call.reg64(a0);
+                as<LauncherUpdateSweetToothFrame>(call.sp())->savedF20 = f[20];
+                const uint32_t sweetToothArmed = as<Launcher>(static_cast<uint32_t>(a0Value))->sweetToothArmed;
+                as<LauncherUpdateSweetToothFrame>(call.sp())->target = 0;
+                as<LauncherUpdateSweetToothFrame>(call.sp())->lockPoint = 0;
+                const uint64_t s0Value = a0Value;
+                launcher = static_cast<uint32_t>(s0Value);
+                const uint64_t s1Value = a1Value;
+                vehicle = static_cast<uint32_t>(s1Value);
+                call.leave(v0, sweetToothArmed);
+                call.leave64(s0, s0Value);
+                call.leave64(s1, s1Value);
+            }
         }
         if (call.reg64(v0) == 0)
         {
@@ -1458,15 +1481,19 @@ TMB_ROUTINE(0x150b60, "UpdateTowTruck__8LauncherP7Vehicle", calls, none)
         call.open64(0x120, {{s4, 0xb0}, {s1, 0x80}, {ra, 0x100}, {fp, 0xf0}, {s7, 0xe0}, {s6, 0xd0}, {s5, 0xc0},
                             {s3, 0xa0}, {s2, 0x90}, {s0, 0x70}});
         {
-            const uint64_t a1Value = call.reg64(a1);
-            as<LauncherUpdateTowTruckFrame>(call.sp())->savedF21 = f[21];
-            as<LauncherUpdateTowTruckFrame>(call.sp())->savedF20 = f[20];
-            const uint32_t dead = static_cast<int8_t>(as<Vehicle>(static_cast<uint32_t>(a1Value))->dead);
-            const uint64_t a0Value = call.reg64(a0);
-            call.leave(v0, dead);
-            call.leave64(s1, a0Value);
-            launcher = call.reg(s1);
-            call.leave64(s4, a1Value);
+            {
+                const uint64_t a1Value = call.reg64(a1);
+                as<LauncherUpdateTowTruckFrame>(call.sp())->savedF21 = f[21];
+                as<LauncherUpdateTowTruckFrame>(call.sp())->savedF20 = f[20];
+                const uint32_t dead = static_cast<int8_t>(as<Vehicle>(static_cast<uint32_t>(a1Value))->dead);
+                const uint64_t a0Value = call.reg64(a0);
+                const uint64_t s1Value = a0Value;
+                launcher = static_cast<uint32_t>(s1Value);
+                const uint64_t s4Value = a1Value;
+                call.leave(v0, dead);
+                call.leave64(s1, s1Value);
+                call.leave64(s4, s4Value);
+            }
         }
         if (call.reg64(v0) != 0)
             break;
@@ -1776,16 +1803,23 @@ TMB_ROUTINE(0x151060, "UpdateMinion__8LauncherP7Vehicle", calls, none)
     case 0:
     {
         call.open64(0x100, {{s3, 0xb0}, {s2, 0xa0}, {ra, 0xd0}, {s4, 0xc0}, {s1, 0x90}, {s0, 0x80}});
-        call.leave(v0, 5);
-        as<LauncherUpdateMinionFrame>(call.sp())->savedF20 = f[20];
-        call.move(s2, a0);
-        self = call.reg(s2);
-        as<LauncherUpdateMinionFrame>(call.sp())->savedF22 = f[22];
-        as<LauncherUpdateMinionFrame>(call.sp())->savedF21 = f[21];
+        {
+            as<LauncherUpdateMinionFrame>(call.sp())->savedF20 = f[20];
+            const uint64_t a0Value2 = call.reg64(a0);
+            self = static_cast<uint32_t>(a0Value2);
+            as<LauncherUpdateMinionFrame>(call.sp())->savedF22 = f[22];
+            as<LauncherUpdateMinionFrame>(call.sp())->savedF21 = f[21];
+            call.leave(v0, 5);
+            call.leave64(s2, a0Value2);
+        }
         f[20] = lit(kFar);
-        call.leave(v1, as<Launcher>(self)->weapon);
-        call.move(s3, a1);
-        vehicle = call.reg(s3);
+        {
+            const uint32_t weapon = as<Launcher>(self)->weapon;
+            const uint64_t a1Value2 = call.reg64(a1);
+            vehicle = static_cast<uint32_t>(a1Value2);
+            call.leave(v1, weapon);
+            call.leave64(s3, a1Value2);
+        }
         bool resting = call.reg64(v1) == 5;
         if (resting)
         {
@@ -2151,17 +2185,21 @@ TMB_ROUTINE(0x14b760, "FireMachineGun__8LauncherP7Vehicle", calls, none)
     {
         call.open64(0x60, {{s2, 0x30}, {s1, 0x20}, {s0, 0x10}, {ra, 0x50}, {s3, 0x40}});
         {
-            const uint64_t a0Value = call.reg64(a0);
-            const uint64_t a1Value2 = call.reg64(a1);
-            const uint32_t s2Value = static_cast<uint32_t>(a1Value2) + 0x596;
-            const uint32_t padButtonsByte4 = as<Vehicle>(static_cast<uint32_t>(a1Value2))->padButtonsByte4;
-            as<LauncherFireMachineGunFrame>(call.sp())->target = 0;
-            as<LauncherFireMachineGunFrame>(call.sp())->lockPoint = 0;
-            call.leave(v0, padButtonsByte4);
-            call.leave64(s0, a1Value2);
-            call.leave64(s1, a0Value);
-            self = call.reg(s1);
-            call.leave(s2, s2Value);
+            {
+                const uint64_t a0Value = call.reg64(a0);
+                const uint64_t a1Value2 = call.reg64(a1);
+                const uint32_t s2Value = static_cast<uint32_t>(a1Value2) + 0x596;
+                const uint32_t padButtonsByte4 = as<Vehicle>(static_cast<uint32_t>(a1Value2))->padButtonsByte4;
+                as<LauncherFireMachineGunFrame>(call.sp())->target = 0;
+                as<LauncherFireMachineGunFrame>(call.sp())->lockPoint = 0;
+                const uint64_t s0Value2 = a1Value2;
+                const uint64_t s1Value = a0Value;
+                self = static_cast<uint32_t>(s1Value);
+                call.leave(v0, padButtonsByte4);
+                call.leave64(s0, s0Value2);
+                call.leave64(s1, s1Value);
+                call.leave(s2, s2Value);
+            }
         }
         if (call.reg64(v0) == 0)
         {
@@ -5048,15 +5086,18 @@ state0:
             goto spark;
     }
     call.move(a0, multiView);
-    call.leave(at, 0x40000000); // 2.0f
-    f[12] = call.reg(at);
-    as<LauncherUpdateDerbyFrame>(call.sp())->arcColorB = call.reg(v0);
-    as<LauncherUpdateDerbyFrame>(call.sp())->arcColorA = call.reg(v0);
-    f[13] = call.read<uint32_t>(0x4f8c5c); // 0.1f
-    call.leave64(v0, tmb::decomp::lifted::ldl(call, (call.sp() + offsetof(LauncherUpdateDerbyFrame, arcColorBLastByte)), call.reg64(v0)));
-    call.leave64(v0, tmb::decomp::lifted::ldr(call, (call.sp() + offsetof(LauncherUpdateDerbyFrame, arcColorA)), call.reg64(v0)));
-    tmb::decomp::lifted::sdl(call, (call.sp() + offsetof(LauncherUpdateDerbyFrame, arcColorsLastByte)), call.reg64(v0));
-    tmb::decomp::lifted::sdr(call, (call.sp() + offsetof(LauncherUpdateDerbyFrame, arcColors)), call.reg64(v0));
+    {
+        f[12] = 0x40000000u;
+        as<LauncherUpdateDerbyFrame>(call.sp())->arcColorB = call.reg(v0);
+        as<LauncherUpdateDerbyFrame>(call.sp())->arcColorA = call.reg(v0);
+        f[13] = call.read<uint32_t>(0x4f8c5c); // 0.1f
+        const uint64_t v0Value5 = tmb::decomp::lifted::ldl(call, (call.sp() + offsetof(LauncherUpdateDerbyFrame, arcColorBLastByte)), call.reg64(v0));
+        const uint64_t v0Value6 = tmb::decomp::lifted::ldr(call, (call.sp() + offsetof(LauncherUpdateDerbyFrame, arcColorA)), v0Value5);
+        tmb::decomp::lifted::sdl(call, (call.sp() + offsetof(LauncherUpdateDerbyFrame, arcColorsLastByte)), v0Value6);
+        tmb::decomp::lifted::sdr(call, (call.sp() + offsetof(LauncherUpdateDerbyFrame, arcColors)), v0Value6);
+        call.leave(at, 0x40000000);
+        call.leave64(v0, v0Value6);
+    }
     call.leave(matrix, call.sp() + offsetof(LauncherUpdateDerbyFrame, arcColors));
     if (call.callGuest(8, kParticleElectricArcPairs, kAfterParticleElectricArcPairs)) return;
 afterParticleElectricArcPairs:
@@ -8878,21 +8919,25 @@ TMB_ROUTINE(0x147260, "UpdateLauncher__8LauncherP7Vehicle", calls, none)
     }
     call.open64(0xd0, {{s6, 0x90}, {s3, 0x60}, {s1, 0x40}, {s0, 0x30}, {ra, 0xc0}, {fp, 0xb0}, {s7, 0xa0}, {s5, 0x80}, {s4, 0x70}, {s2, 0x50}});
     {
-        const uint64_t a1Value = call.reg64(a1);
-        const uint64_t a0Value = call.reg64(a0);
-        const uint32_t s6Value = static_cast<uint32_t>(a1Value) + 0x584;
-        const uint32_t s0Value = static_cast<uint32_t>(a1Value) + 0x596;
-        const uint32_t state = as<Vehicle>(static_cast<uint32_t>(a1Value))->state;
-        as<LauncherUpdateLauncherFrame>(call.sp())->firePressed = 0;
-        as<LauncherUpdateLauncherFrame>(call.sp())->fireHeldBefore = 0;
-        call.leave(v0, 1);
-        call.leave(s0, s0Value);
-        call.leave64(s1, a0Value);
-        self = call.reg(s1);
-        call.leave(s2, state);
-        call.leave64(s3, a1Value);
-        vehicle = call.reg(s3);
-        call.leave(s6, s6Value);
+        {
+            const uint64_t a1Value = call.reg64(a1);
+            const uint64_t a0Value = call.reg64(a0);
+            const uint32_t s6Value = static_cast<uint32_t>(a1Value) + 0x584;
+            const uint32_t s0Value = static_cast<uint32_t>(a1Value) + 0x596;
+            const uint32_t state = as<Vehicle>(static_cast<uint32_t>(a1Value))->state;
+            as<LauncherUpdateLauncherFrame>(call.sp())->firePressed = 0;
+            as<LauncherUpdateLauncherFrame>(call.sp())->fireHeldBefore = 0;
+            const uint64_t s1Value8 = a0Value;
+            self = static_cast<uint32_t>(s1Value8);
+            const uint64_t s3Value13 = a1Value;
+            vehicle = static_cast<uint32_t>(s3Value13);
+            call.leave(v0, 1);
+            call.leave(s0, s0Value);
+            call.leave64(s1, s1Value8);
+            call.leave(s2, state);
+            call.leave64(s3, s3Value13);
+            call.leave(s6, s6Value);
+        }
     }
     if (call.reg64(s2) != call.reg64(v0))
         goto readFireNoLock;
@@ -11273,16 +11318,24 @@ backWeapon4Mapped:
     call.leave(v1, 0xc);
     call.leave(a3, as<Launcher>(call.reg(s2))->weapon);
     call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(v0), call.reg(v1)));
-    call.move(a1, s4);
-    call.move(a2, sp);
-    call.leave(v0, call.reg(a0) + call.reg(s2));
-    call.leave64(t0, tmb::decomp::lifted::ldl(call, (call.reg(v0) + 0x827), call.reg64(t0)));
-    call.leave64(t0, tmb::decomp::lifted::ldr(call, (call.reg(v0) + 0x820), call.reg64(t0)));
-    call.leave(t1, as<AnimHandle>(call.reg(v0) + 0x820)->indexWord);
-    tmb::decomp::lifted::sdl(call, (call.sp() + offsetof(LauncherUpdateWeaponToggleFrame, animHeadLastByte)), call.reg64(t0));
-    tmb::decomp::lifted::sdr(call, call.sp(), call.reg64(t0));
-    as<LauncherUpdateWeaponToggleFrame>(call.sp())->animTail = call.reg(t1);
-    call.move(a0, s0);
+    {
+        const uint64_t s4Value9 = call.reg64(s4);
+        const uint64_t a2Value = call.reg64(sp);
+        const uint32_t v0Value19 = call.reg(a0) + call.reg(s2);
+        const uint64_t t0Value = tmb::decomp::lifted::ldl(call, (v0Value19 + 0x827), call.reg64(t0));
+        const uint64_t t0Value2 = tmb::decomp::lifted::ldr(call, (v0Value19 + 0x820), t0Value);
+        const uint32_t indexWord = as<AnimHandle>(v0Value19 + 0x820)->indexWord;
+        tmb::decomp::lifted::sdl(call, (call.sp() + offsetof(LauncherUpdateWeaponToggleFrame, animHeadLastByte)), t0Value2);
+        tmb::decomp::lifted::sdr(call, call.sp(), t0Value2);
+        as<LauncherUpdateWeaponToggleFrame>(call.sp())->animTail = indexWord;
+        const uint64_t s0Value5 = call.reg64(s0);
+        call.leave(v0, v0Value19);
+        call.leave64(a0, s0Value5);
+        call.leave64(a1, s4Value9);
+        call.leave64(a2, a2Value);
+        call.leave64(t0, t0Value2);
+        call.leave(t1, indexWord);
+    }
     if (call.callGuest(8, kStartAnimationSound, kBackWeapon4Sound)) return;
 backWeapon4Sound:
     call.leave(s3, as<Launcher>(call.reg(s2))->weapon);
@@ -11307,16 +11360,24 @@ backMapped:
     call.leave(v1, 0xc);
     call.leave(a3, as<Launcher>(call.reg(s2))->weapon);
     call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(v0), call.reg(v1)));
-    call.move(a1, s4);
-    call.move(a2, sp);
-    call.leave(v0, call.reg(a0) + call.reg(s2));
-    call.leave64(t0, tmb::decomp::lifted::ldl(call, (call.reg(v0) + 0x827), call.reg64(t0)));
-    call.leave64(t0, tmb::decomp::lifted::ldr(call, (call.reg(v0) + 0x820), call.reg64(t0)));
-    call.leave(t1, as<AnimHandle>(call.reg(v0) + 0x820)->indexWord);
-    tmb::decomp::lifted::sdl(call, (call.sp() + offsetof(LauncherUpdateWeaponToggleFrame, animHeadLastByte)), call.reg64(t0));
-    tmb::decomp::lifted::sdr(call, call.sp(), call.reg64(t0));
-    as<LauncherUpdateWeaponToggleFrame>(call.sp())->animTail = call.reg(t1);
-    call.move(a0, s0);
+    {
+        const uint64_t s4Value10 = call.reg64(s4);
+        const uint64_t a2Value2 = call.reg64(sp);
+        const uint32_t v0Value20 = call.reg(a0) + call.reg(s2);
+        const uint64_t t0Value3 = tmb::decomp::lifted::ldl(call, (v0Value20 + 0x827), call.reg64(t0));
+        const uint64_t t0Value4 = tmb::decomp::lifted::ldr(call, (v0Value20 + 0x820), t0Value3);
+        const uint32_t indexWord2 = as<AnimHandle>(v0Value20 + 0x820)->indexWord;
+        tmb::decomp::lifted::sdl(call, (call.sp() + offsetof(LauncherUpdateWeaponToggleFrame, animHeadLastByte)), t0Value4);
+        tmb::decomp::lifted::sdr(call, call.sp(), t0Value4);
+        as<LauncherUpdateWeaponToggleFrame>(call.sp())->animTail = indexWord2;
+        const uint64_t s0Value6 = call.reg64(s0);
+        call.leave(v0, v0Value20);
+        call.leave64(a0, s0Value6);
+        call.leave64(a1, s4Value10);
+        call.leave64(a2, a2Value2);
+        call.leave64(t0, t0Value4);
+        call.leave(t1, indexWord2);
+    }
     if (call.callGuest(8, kStartAnimationSound, kBackSound)) return;
 backSound:
     call.leave(s3, as<Launcher>(call.reg(s2))->weapon);
@@ -11686,16 +11747,24 @@ fwdWeapon4Mapped:
     call.leave(v1, 0xc);
     call.leave(a3, as<Launcher>(call.reg(s2))->weapon);
     call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(v0), call.reg(v1)));
-    call.move(a1, s4);
-    call.move(a2, sp);
-    call.leave(v0, call.reg(a0) + call.reg(s2));
-    call.leave64(t0, tmb::decomp::lifted::ldl(call, (call.reg(v0) + 0x827), call.reg64(t0)));
-    call.leave64(t0, tmb::decomp::lifted::ldr(call, (call.reg(v0) + 0x820), call.reg64(t0)));
-    call.leave(t1, as<AnimHandle>(call.reg(v0) + 0x820)->indexWord);
-    tmb::decomp::lifted::sdl(call, (call.sp() + offsetof(LauncherUpdateWeaponToggleFrame, animHeadLastByte)), call.reg64(t0));
-    tmb::decomp::lifted::sdr(call, call.sp(), call.reg64(t0));
-    as<LauncherUpdateWeaponToggleFrame>(call.sp())->animTail = call.reg(t1);
-    call.move(a0, s0);
+    {
+        const uint64_t s4Value11 = call.reg64(s4);
+        const uint64_t a2Value3 = call.reg64(sp);
+        const uint32_t v0Value21 = call.reg(a0) + call.reg(s2);
+        const uint64_t t0Value5 = tmb::decomp::lifted::ldl(call, (v0Value21 + 0x827), call.reg64(t0));
+        const uint64_t t0Value6 = tmb::decomp::lifted::ldr(call, (v0Value21 + 0x820), t0Value5);
+        const uint32_t indexWord3 = as<AnimHandle>(v0Value21 + 0x820)->indexWord;
+        tmb::decomp::lifted::sdl(call, (call.sp() + offsetof(LauncherUpdateWeaponToggleFrame, animHeadLastByte)), t0Value6);
+        tmb::decomp::lifted::sdr(call, call.sp(), t0Value6);
+        as<LauncherUpdateWeaponToggleFrame>(call.sp())->animTail = indexWord3;
+        const uint64_t s0Value7 = call.reg64(s0);
+        call.leave(v0, v0Value21);
+        call.leave64(a0, s0Value7);
+        call.leave64(a1, s4Value11);
+        call.leave64(a2, a2Value3);
+        call.leave64(t0, t0Value6);
+        call.leave(t1, indexWord3);
+    }
     if (call.callGuest(8, kStartAnimationSound, kFwdWeapon4Sound)) return;
 fwdWeapon4Sound:
     call.leave(s3, as<Launcher>(call.reg(s2))->weapon);
@@ -11720,16 +11789,24 @@ fwdMapped:
     call.leave(v1, 0xc);
     call.leave(a3, as<Launcher>(call.reg(s2))->weapon);
     call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(v0), call.reg(v1)));
-    call.move(a1, s4);
-    call.move(a2, sp);
-    call.leave(v0, call.reg(a0) + call.reg(s2));
-    call.leave64(t0, tmb::decomp::lifted::ldl(call, (call.reg(v0) + 0x827), call.reg64(t0)));
-    call.leave64(t0, tmb::decomp::lifted::ldr(call, (call.reg(v0) + 0x820), call.reg64(t0)));
-    call.leave(t1, as<AnimHandle>(call.reg(v0) + 0x820)->indexWord);
-    tmb::decomp::lifted::sdl(call, (call.sp() + offsetof(LauncherUpdateWeaponToggleFrame, animHeadLastByte)), call.reg64(t0));
-    tmb::decomp::lifted::sdr(call, call.sp(), call.reg64(t0));
-    as<LauncherUpdateWeaponToggleFrame>(call.sp())->animTail = call.reg(t1);
-    call.move(a0, s0);
+    {
+        const uint64_t s4Value12 = call.reg64(s4);
+        const uint64_t a2Value4 = call.reg64(sp);
+        const uint32_t v0Value22 = call.reg(a0) + call.reg(s2);
+        const uint64_t t0Value7 = tmb::decomp::lifted::ldl(call, (v0Value22 + 0x827), call.reg64(t0));
+        const uint64_t t0Value8 = tmb::decomp::lifted::ldr(call, (v0Value22 + 0x820), t0Value7);
+        const uint32_t indexWord4 = as<AnimHandle>(v0Value22 + 0x820)->indexWord;
+        tmb::decomp::lifted::sdl(call, (call.sp() + offsetof(LauncherUpdateWeaponToggleFrame, animHeadLastByte)), t0Value8);
+        tmb::decomp::lifted::sdr(call, call.sp(), t0Value8);
+        as<LauncherUpdateWeaponToggleFrame>(call.sp())->animTail = indexWord4;
+        const uint64_t s0Value8 = call.reg64(s0);
+        call.leave(v0, v0Value22);
+        call.leave64(a0, s0Value8);
+        call.leave64(a1, s4Value12);
+        call.leave64(a2, a2Value4);
+        call.leave64(t0, t0Value8);
+        call.leave(t1, indexWord4);
+    }
     if (call.callGuest(8, kStartAnimationSound, kFwdSound)) return;
 fwdSound:
     call.leave(s3, as<Launcher>(call.reg(s2))->weapon);

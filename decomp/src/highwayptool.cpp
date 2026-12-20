@@ -71,23 +71,28 @@ TMB_ROUTINE(0x13aab8, "readHighwaysFromDisk__12HighwayPToolP7Highwayi", calls, n
     }
     call.open64(0xa0, {{s4, 0x60}, {s0, 0x20}, {ra, 0x90}, {s6, 0x80}, {s5, 0x70}, {s3, 0x50}, {s2, 0x40}, {s1, 0x30}});
     {
-        const uint32_t game = sdata->game;
-        const uint32_t v1Value = game + 0x1b0000u;
-        // dbFilenames_239680;
-        const uint64_t a0Value = call.reg64(a0);
-        const uint64_t a1Value = call.reg64(a1);
-        const uint64_t a0Value2 = call.reg64(sp);
-        const uint32_t level = fieldAt<&TheGame::level>(v1Value + 0x3db0);
-        const uint32_t v0Value = level << 5;
-        const uint32_t a1Value2 = v0Value + sym::dbFilenames_239680.address;
-        call.leave(v0, v0Value);
-        call.leave(v1, v1Value);
-        call.leave64(a0, a0Value2);
-        call.leave(a1, a1Value2);
-        call.leave(a2, sym::dbFilenames_239680.address);
-        call.leave64(s0, a1Value);
-        call.leave64(s4, a0Value);
-        self = call.reg(s4);
+        {
+            const uint32_t game = sdata->game;
+            const uint32_t v1Value = game + 0x1b0000u;
+            // dbFilenames_239680;
+            const uint64_t a0Value = call.reg64(a0);
+            const uint64_t a1Value = call.reg64(a1);
+            const uint64_t a0Value2 = call.reg64(sp);
+            const uint32_t level = fieldAt<&TheGame::level>(v1Value + 0x3db0);
+            const uint32_t v0Value = level << 5;
+            const uint32_t a1Value2 = v0Value + sym::dbFilenames_239680.address;
+            const uint64_t a0Value4 = a0Value2;
+            const uint64_t s0Value2 = a1Value;
+            const uint64_t s4Value = a0Value;
+            self = static_cast<uint32_t>(s4Value);
+            call.leave(v0, v0Value);
+            call.leave(v1, v1Value);
+            call.leave64(a0, a0Value4);
+            call.leave(a1, a1Value2);
+            call.leave(a2, sym::dbFilenames_239680.address);
+            call.leave64(s0, s0Value2);
+            call.leave64(s4, s4Value);
+        }
     }
     if (call.callGuest(8, kStrcpy21dcd0, kAfterName)) return;
 afterName:

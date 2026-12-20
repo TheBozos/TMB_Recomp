@@ -157,15 +157,18 @@ TMB_ROUTINE(0x126960, "driverUpdatePointInfo__6Driver", calls, none)
     case 0:
         call.open64(0x30, {{s0, 0x10}, {ra, 0x20}});
         {
-            const uint64_t a0Value = call.reg64(a0);
-            const uint32_t a0Value2 = call.sp();
-            const uint32_t a1Value = static_cast<uint32_t>(a0Value) + 0x10;
-            const uint32_t a2Value = as<Driver>(static_cast<uint32_t>(a0Value))->vehicleCs + 0x10;
-            call.leave(a0, a0Value2);
-            call.leave(a1, a1Value);
-            call.leave(a2, a2Value);
-            call.leave64(s0, a0Value);
-            self = call.reg(s0);
+            {
+                const uint64_t a0Value = call.reg64(a0);
+                const uint32_t a0Value2 = call.sp();
+                const uint32_t a1Value = static_cast<uint32_t>(a0Value) + 0x10;
+                const uint32_t a2Value = as<Driver>(static_cast<uint32_t>(a0Value))->vehicleCs + 0x10;
+                const uint64_t s0Value = a0Value;
+                self = static_cast<uint32_t>(s0Value);
+                call.leave(a0, a0Value2);
+                call.leave(a1, a1Value);
+                call.leave(a2, a2Value);
+                call.leave64(s0, s0Value);
+            }
         }
         if (call.callGuest(8, kSubVector, kWay))
             return;
@@ -222,11 +225,16 @@ TMB_ROUTINE(0x128420, "driverSmoothlyTurn__6Driverf", calls, none)
     if (call.from != kBounded)
     {
         call.open64(0x30, {{s0, 0x10}, {ra, 0x20}});
-        call.leave(at, kFour);
-        f[2] = kFour;
-        call.move(s0, a0);
-        self = call.reg(s0);
-        call.leave(a0, call.sp());
+        {
+            const uint32_t atValue = kFour;
+            f[2] = kFour;
+            const uint64_t a0Value = call.reg64(a0);
+            self = static_cast<uint32_t>(a0Value);
+            const uint32_t a0Value2 = call.sp();
+            call.leave(at, atValue);
+            call.leave(a0, a0Value2);
+            call.leave64(s0, a0Value);
+        }
         const uint32_t driver = self;
         {
             const uint32_t vehicle2 = as<Driver>(driver)->vehicle;
@@ -378,14 +386,17 @@ TMB_ROUTINE(0x128a48, "driverGetSnipePoint__6Driver", calls, v0)
     {
         call.open64(0x20, {{s0, 0}, {ra, 0x10}});
         {
-            const uint64_t a0Value = call.reg64(a0);
-            const uint32_t driver = static_cast<uint32_t>(a0Value);
-            const uint32_t attractorPoints = as<Driver>(driver)->attractorPoints;
-            const uint32_t currentGroup = as<Driver>(driver)->currentGroup;
-            call.leave(a0, attractorPoints);
-            call.leave(a1, currentGroup);
-            call.leave64(s0, a0Value);
-            self = call.reg(s0);
+            {
+                const uint64_t a0Value = call.reg64(a0);
+                const uint32_t driver = static_cast<uint32_t>(a0Value);
+                const uint32_t attractorPoints = as<Driver>(driver)->attractorPoints;
+                const uint32_t currentGroup = as<Driver>(driver)->currentGroup;
+                const uint64_t s0Value = a0Value;
+                self = static_cast<uint32_t>(s0Value);
+                call.leave(a0, attractorPoints);
+                call.leave(a1, currentGroup);
+                call.leave64(s0, s0Value);
+            }
         }
         if (call.callGuest(8, kAttractGetSnipePoint, kFound))
             return;
@@ -880,9 +891,12 @@ TMB_ROUTINE(0x1269d8, "driverGetNextPoint__6Driveri", calls, none)
     {
     case 0:
         call.open64(0x30, {{s0, 0x10}, {ra, 0x20}});
-        call.leave(v0, 0xffffffffu);
-        call.move(s0, a0);
-        self = call.reg(s0);
+        {
+            const uint64_t a0Value2 = call.reg64(a0);
+            self = static_cast<uint32_t>(a0Value2);
+            call.leave(v0, 0xffffffffu);
+            call.leave64(s0, a0Value2);
+        }
         if (call.reg64(a1) == call.reg64(v0))
         {
             call.move(a0, s0);
@@ -983,37 +997,43 @@ TMB_ROUTINE(0x125f38, "driverInitToPoint__6Driveri", calls, none)
     }
     call.open64(0x40, {{s1, 0x10}, {s2, 0x20}, {ra, 0x30}, {s0, 0x0}});
     {
-        f[1] = call.read<uint32_t>(0x4f7c2c); // 0.33f
-        f[0] = call.read<uint32_t>(0x4f7c30); // 1.173333f
-        const uint64_t a0Value = call.reg64(a0);
-        const uint64_t a1Value = call.reg64(a1);
-        as<Driver>(static_cast<uint32_t>(a0Value))->laneOffsetScale = f[1];
-        as<Driver>(static_cast<uint32_t>(a0Value))->speedLimit = f[0];
-        as<Driver>(static_cast<uint32_t>(a0Value))->cornerBoostLow = 0;
-        as<Driver>(static_cast<uint32_t>(a0Value))->cornerBoostHigh = 0;
-        as<Driver>(static_cast<uint32_t>(a0Value))->speedCapped = 0;
-        as<Driver>(static_cast<uint32_t>(a0Value))->initCleared28c = 0;
-        call.leave64(s1, a0Value);
-        self = call.reg(s1);
-        call.leave64(s2, a1Value);
+        {
+            f[1] = call.read<uint32_t>(0x4f7c2c); // 0.33f
+            f[0] = call.read<uint32_t>(0x4f7c30); // 1.173333f
+            const uint64_t a0Value = call.reg64(a0);
+            const uint64_t a1Value = call.reg64(a1);
+            as<Driver>(static_cast<uint32_t>(a0Value))->laneOffsetScale = f[1];
+            as<Driver>(static_cast<uint32_t>(a0Value))->speedLimit = f[0];
+            as<Driver>(static_cast<uint32_t>(a0Value))->cornerBoostLow = 0;
+            as<Driver>(static_cast<uint32_t>(a0Value))->cornerBoostHigh = 0;
+            as<Driver>(static_cast<uint32_t>(a0Value))->speedCapped = 0;
+            as<Driver>(static_cast<uint32_t>(a0Value))->initCleared28c = 0;
+            const uint64_t s1Value2 = a0Value;
+            self = static_cast<uint32_t>(s1Value2);
+            const uint64_t s2Value = a1Value;
+            call.leave64(s1, s1Value2);
+            call.leave64(s2, s2Value);
+        }
     }
     if (static_cast<int64_t>(call.reg64(s2)) < 0)
         goto L_125fd4;
     {
-        const uint32_t attractorPoints = as<Driver>(self)->attractorPoints;
-        // type: attractorPoints AttractorPoints
-        const uint32_t v1Value = call.reg(s2) << 5;
-        const uint32_t vehicleCs = as<Driver>(self)->vehicleCs;
-        const uint32_t attractPoints = fieldAt<&TheGame::attractPoints>(attractorPoints);
-        const uint32_t a0Value2 = vehicleCs + 0x10;
-        const uint32_t attractPoint = attractPoints + v1Value;
-        // type: attractPoint AttractPoint
-        call.leave(v0, attractorPoints);
-        call.leave(v1, v1Value);
-        call.leave(a0, a0Value2);
-        call.leave(a1, attractPoint);
-        call.leave(s0, attractPoint);
-        attractPointSaved = call.reg(s0);
+        {
+            const uint32_t attractorPoints = as<Driver>(self)->attractorPoints;
+            // type: attractorPoints AttractorPoints
+            const uint32_t v1Value = call.reg(s2) << 5;
+            const uint32_t vehicleCs = as<Driver>(self)->vehicleCs;
+            const uint32_t attractPoints = fieldAt<&TheGame::attractPoints>(attractorPoints);
+            const uint32_t a0Value2 = vehicleCs + 0x10;
+            const uint32_t attractPoint = attractPoints + v1Value;
+            // type: attractPoint AttractPoint
+            attractPointSaved = attractPoint;
+            call.leave(v0, attractorPoints);
+            call.leave(v1, v1Value);
+            call.leave(a0, a0Value2);
+            call.leave(a1, attractPoint);
+            call.leave(s0, attractPoint);
+        }
     }
     if (call.callGuest(8, kMathfCopyVector, kAfterMathfCopyVector))
         return;
@@ -1095,12 +1115,15 @@ TMB_ROUTINE(0x128320, "driverIsVehicleDoneTurning__6Driver", calls, none)
     }
     call.open64(0x40, {{s1, 0x20}, {s0, 0x10}, {ra, 0x30}});
     {
-        f[1] = 0x41c80000u;
-        const uint64_t a0Value = call.reg64(a0);
-        f[0] = as<Driver>(static_cast<uint32_t>(a0Value))->distToTarget;
-        call.leave(at, 0x41c80000);
-        call.leave64(s0, a0Value);
-        self = call.reg(s0);
+        {
+            f[1] = 0x41c80000u;
+            const uint64_t a0Value = call.reg64(a0);
+            f[0] = as<Driver>(static_cast<uint32_t>(a0Value))->distToTarget;
+            const uint64_t s0Value = a0Value;
+            self = static_cast<uint32_t>(s0Value);
+            call.leave(at, 0x41c80000);
+            call.leave64(s0, s0Value);
+        }
     }
     bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
     call.leave(s1, 0);
@@ -1463,26 +1486,30 @@ TMB_ROUTINE(0x125bb8, "driverInit__6DriverP7VehicleP15AttractorPoints13AttractDr
     }
     call.open64(0x20, {{s0, 0x0}, {ra, 0x10}});
     {
-        const uint32_t game = sdata->game;
-        const uint64_t a1Value = call.reg64(a1);
-        const uint64_t v0Value = 0x1a0000ull | 0x8000ull;
-        const uint64_t a0Value = call.reg64(a0);
-        const uint32_t v1Value = game + static_cast<uint32_t>(v0Value);
-        const uint32_t cs = as<Vehicle>(static_cast<uint32_t>(a1Value))->cs;
-        const uint32_t gameMode = fieldAt<&TheGame::gameMode>(v1Value + 0x6650);
-        as<Driver>(static_cast<uint32_t>(a0Value))->vehicleCs = cs;
-        as<Driver>(static_cast<uint32_t>(a0Value))->attractorPoints = call.reg(a2);
-        as<Driver>(static_cast<uint32_t>(a0Value))->attractKind = call.reg(a3);
-        as<Driver>(static_cast<uint32_t>(a0Value))->steerStrength = 0x64u;
-        as<Driver>(static_cast<uint32_t>(a0Value))->vehicle = static_cast<uint32_t>(a1Value);
-        as<Driver>(static_cast<uint32_t>(a0Value))->drivingMode = 0;
-        call.leave(v0, 0x64);
-        call.leave(v1, v1Value);
-        call.leave(a0, gameMode);
-        call.leave(a1, cs);
-        call.leave64(t0, a1Value);
-        call.leave64(s0, a0Value);
-        self = call.reg(s0);
+        {
+            const uint32_t game = sdata->game;
+            const uint64_t a1Value = call.reg64(a1);
+            const uint64_t v0Value = 0x1a0000ull | 0x8000ull;
+            const uint64_t a0Value = call.reg64(a0);
+            const uint32_t v1Value = game + static_cast<uint32_t>(v0Value);
+            const uint32_t cs = as<Vehicle>(static_cast<uint32_t>(a1Value))->cs;
+            const uint32_t gameMode = fieldAt<&TheGame::gameMode>(v1Value + 0x6650);
+            as<Driver>(static_cast<uint32_t>(a0Value))->vehicleCs = cs;
+            as<Driver>(static_cast<uint32_t>(a0Value))->attractorPoints = call.reg(a2);
+            as<Driver>(static_cast<uint32_t>(a0Value))->attractKind = call.reg(a3);
+            as<Driver>(static_cast<uint32_t>(a0Value))->steerStrength = 0x64u;
+            as<Driver>(static_cast<uint32_t>(a0Value))->vehicle = static_cast<uint32_t>(a1Value);
+            as<Driver>(static_cast<uint32_t>(a0Value))->drivingMode = 0;
+            const uint64_t t0Value = a1Value;
+            const uint64_t s0Value = a0Value;
+            self = static_cast<uint32_t>(s0Value);
+            call.leave(v0, 0x64);
+            call.leave(v1, v1Value);
+            call.leave(a0, gameMode);
+            call.leave(a1, cs);
+            call.leave64(t0, t0Value);
+            call.leave64(s0, s0Value);
+        }
     }
     if (call.reg64(a0) == 0)
         goto L_125c1c;
@@ -1581,11 +1608,14 @@ TMB_ROUTINE(0x128520, "driverSetDrivingMode__6Driver12_drivingMode", calls, none
     }
     call.open64(0x20, {{s0, 0x0}, {ra, 0x10}});
     {
-        const uint64_t a0Value = call.reg64(a0);
-        const uint32_t drivingMode = as<Driver>(static_cast<uint32_t>(a0Value))->drivingMode;
-        call.leave(v0, drivingMode);
-        call.leave64(s0, a0Value);
-        self = call.reg(s0);
+        {
+            const uint64_t a0Value = call.reg64(a0);
+            const uint32_t drivingMode = as<Driver>(static_cast<uint32_t>(a0Value))->drivingMode;
+            const uint64_t s0Value = a0Value;
+            self = static_cast<uint32_t>(s0Value);
+            call.leave(v0, drivingMode);
+            call.leave64(s0, s0Value);
+        }
     }
     {
         const bool taken = call.reg64(v0) == call.reg64(a1);
@@ -1894,25 +1924,28 @@ TMB_ROUTINE(0x126b20, "driverGetRandomNextPoint__6Driverb", calls, none)
     }
     call.open64(0x90, {{s4, 0x50}, {s2, 0x30}, {ra, 0x80}, {s6, 0x70}, {s5, 0x60}, {s3, 0x40}, {s1, 0x20}, {s0, 0x10}});
     {
-        const uint64_t a0Value = call.reg64(a0);
-        const uint32_t attractorPoints = as<Driver>(static_cast<uint32_t>(a0Value))->attractorPoints;
-        // type: attractorPoints AttractorPoints
-        const uint32_t currentPoint = as<Driver>(static_cast<uint32_t>(a0Value))->currentPoint;
-        const uint32_t attractPoints = fieldAt<&TheGame::attractPoints>(attractorPoints);
-        const uint32_t v0Value = currentPoint << 5;
-        const uint32_t attractPoint = attractPoints + v0Value;
-        // type: attractPoint AttractPoint
-        const uint32_t linkCount = as<AttractPoint>(attractPoint)->linkCount;
-        const uint32_t v0Value2 = static_cast<int64_t>(wide(linkCount)) < 2;
-        const uint32_t a1Value = linkCount - 0x1;
-        call.leave(v0, v0Value2);
-        call.leave(v1, attractorPoints);
-        call.leave(a0, attractPoints);
-        call.leave(a1, a1Value);
-        call.leave(s2, attractPoint);
-        attractPointSaved = call.reg(s2);
-        call.leave64(s4, a0Value);
-        self = call.reg(s4);
+        {
+            const uint64_t a0Value = call.reg64(a0);
+            const uint32_t attractorPoints = as<Driver>(static_cast<uint32_t>(a0Value))->attractorPoints;
+            // type: attractorPoints AttractorPoints
+            const uint32_t currentPoint = as<Driver>(static_cast<uint32_t>(a0Value))->currentPoint;
+            const uint32_t attractPoints = fieldAt<&TheGame::attractPoints>(attractorPoints);
+            const uint32_t v0Value = currentPoint << 5;
+            const uint32_t attractPoint = attractPoints + v0Value;
+            // type: attractPoint AttractPoint
+            const uint32_t linkCount = as<AttractPoint>(attractPoint)->linkCount;
+            const uint32_t v0Value2 = static_cast<int64_t>(wide(linkCount)) < 2;
+            const uint32_t a1Value = linkCount - 0x1;
+            attractPointSaved = attractPoint;
+            const uint64_t s4Value = a0Value;
+            self = static_cast<uint32_t>(s4Value);
+            call.leave(v0, v0Value2);
+            call.leave(v1, attractorPoints);
+            call.leave(a0, attractPoints);
+            call.leave(a1, a1Value);
+            call.leave(s2, attractPoint);
+            call.leave64(s4, s4Value);
+        }
     }
     if (call.reg64(v0) == 0)
         goto L_126b7c;
@@ -2503,18 +2536,22 @@ TMB_ROUTINE(0x1262d0, "driverUpdateNextPoint__6DriverP8_fvector", calls, none)
     }
     call.open64(0x40, {{s2, 0x20}, {s1, 0x10}, {s0, 0x0}, {ra, 0x30}});
     {
-        const uint64_t a1Value = call.reg64(a1);
-        const uint64_t a0Value = call.reg64(a0);
-        const uint32_t a0Value2 = static_cast<uint32_t>(a0Value) + 0x20;
-        const uint32_t a1Value2 = static_cast<uint32_t>(a0Value) + 0x10;
-        const uint32_t currentPoint = as<Driver>(static_cast<uint32_t>(a0Value))->currentPoint;
-        as<Driver>(static_cast<uint32_t>(a0Value))->prevPoint = currentPoint;
-        call.leave(v0, currentPoint);
-        call.leave(a0, a0Value2);
-        call.leave(a1, a1Value2);
-        call.leave64(s0, a0Value);
-        self = call.reg(s0);
-        call.leave64(s2, a1Value);
+        {
+            const uint64_t a1Value = call.reg64(a1);
+            const uint64_t a0Value = call.reg64(a0);
+            const uint32_t a0Value2 = static_cast<uint32_t>(a0Value) + 0x20;
+            const uint32_t a1Value2 = static_cast<uint32_t>(a0Value) + 0x10;
+            const uint32_t currentPoint = as<Driver>(static_cast<uint32_t>(a0Value))->currentPoint;
+            as<Driver>(static_cast<uint32_t>(a0Value))->prevPoint = currentPoint;
+            const uint64_t s0Value = a0Value;
+            self = static_cast<uint32_t>(s0Value);
+            const uint64_t s2Value = a1Value;
+            call.leave(v0, currentPoint);
+            call.leave(a0, a0Value2);
+            call.leave(a1, a1Value2);
+            call.leave64(s0, s0Value);
+            call.leave64(s2, s2Value);
+        }
     }
     if (call.callGuest(8, kMathfCopyVector, kAfterMathfCopyVector))
         return;
@@ -3117,13 +3154,17 @@ TMB_ROUTINE(0x126008, "driverUpdate__6Driver", calls, none)
     }
     call.open64(0x30, {{s0, 0x0}, {ra, 0x20}, {s1, 0x10}});
     {
-        const uint64_t a0Value = call.reg64(a0);
-        const uint32_t drivingMode = as<Driver>(static_cast<uint32_t>(a0Value))->drivingMode;
-        const uint64_t savedRa = as<DriverDriverUpdateFrame>(call.sp())->savedRa;
-        call.leave(v0, drivingMode);
-        call.leave64(s0, a0Value);
-        self = call.reg(s0);
-        call.leave64(ra, savedRa);
+        {
+            const uint64_t a0Value = call.reg64(a0);
+            const uint32_t drivingMode = as<Driver>(static_cast<uint32_t>(a0Value))->drivingMode;
+            const uint64_t savedRa = as<DriverDriverUpdateFrame>(call.sp())->savedRa;
+            const uint64_t s0Value = a0Value;
+            self = static_cast<uint32_t>(s0Value);
+            const uint64_t raValue = savedRa;
+            call.leave(v0, drivingMode);
+            call.leave64(s0, s0Value);
+            call.leave64(ra, raValue);
+        }
     }
     if (call.reg64(v0) == 0)
         goto L_1262c0;
@@ -3172,21 +3213,24 @@ afterDriverUpdatePointInfo:
         goto L_126198;
     }
     {
-        const uint32_t targetVehicle = as<Driver>(self)->targetVehicle;
-        const uint32_t game = sdata->game;
-        const uint64_t v0Value2 = 0x1b0000ull | 0x3fe0ull;
-        const uint32_t playerIndex = as<Vehicle>(targetVehicle)->playerIndex;
-        const uint32_t a0Value2 = game + static_cast<uint32_t>(v0Value2);
-        const uint32_t sniping = as<Driver>(self)->sniping;
-        const uint32_t v1Value = playerIndex << 2;
-        const uint32_t a0Value3 = a0Value2 + v1Value;
-        const uint32_t playerCruiseGroup = element<&TheGame::playerCruiseGroup>(a0Value3);
-        call.leave64(v0, v0Value2);
-        call.leave(v1, v1Value);
-        call.leave(a0, a0Value3);
-        call.leave(a1, sniping);
-        call.leave(s1, playerCruiseGroup);
-        playerCruiseGroupSaved = call.reg(s1);
+        {
+            const uint32_t targetVehicle = as<Driver>(self)->targetVehicle;
+            const uint32_t game = sdata->game;
+            const uint64_t v0Value2 = 0x1b0000ull | 0x3fe0ull;
+            const uint32_t playerIndex = as<Vehicle>(targetVehicle)->playerIndex;
+            const uint32_t a0Value2 = game + static_cast<uint32_t>(v0Value2);
+            const uint32_t sniping = as<Driver>(self)->sniping;
+            const uint32_t v1Value = playerIndex << 2;
+            const uint32_t a0Value3 = a0Value2 + v1Value;
+            const uint32_t playerCruiseGroup = element<&TheGame::playerCruiseGroup>(a0Value3);
+            const uint64_t v0Value7 = v0Value2;
+            playerCruiseGroupSaved = playerCruiseGroup;
+            call.leave64(v0, v0Value7);
+            call.leave(v1, v1Value);
+            call.leave(a0, a0Value3);
+            call.leave(a1, sniping);
+            call.leave(s1, playerCruiseGroup);
+        }
     }
     if (call.reg64(a1) == 0)
         goto L_1260e4;

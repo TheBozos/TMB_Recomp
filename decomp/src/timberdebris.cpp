@@ -368,21 +368,25 @@ TMB_ROUTINE(0x1897b8, "Init__12TimberDebrisP12Destructible", calls, none)
     case 0:
         call.open64(0x60, {{s4, 0x40}, {s3, 0x30}, {s1, 0x10}, {s0, 0}, {ra, 0x50}, {s2, 0x20}});
         {
-            const uint64_t a1Value = call.reg64(a1);
-            const uint64_t a0Value = call.reg64(a0);
-            const uint32_t s3Value = static_cast<uint32_t>(a0Value) + 0x10;
-            const uint32_t hierswitch2 = as<Destructible>(static_cast<uint32_t>(a1Value))->node;
-            // type: hierswitch2 hierswitch
-            const uint32_t children = as<hierswitch>(hierswitch2)->children[2];
-            call.leave(a0, children);
-            call.leave64(s0, a0Value);
-            timberDebris = call.reg(s0);
-            call.leave64(s1, a1Value);
-            destructible = call.reg(s1);
-            call.leave(s2, hierswitch2);
-            hierswitch2Saved = call.reg(s2);
-            call.leave(s3, s3Value);
-            call.leave(s4, 1);
+            {
+                const uint64_t a1Value = call.reg64(a1);
+                const uint64_t a0Value = call.reg64(a0);
+                const uint32_t s3Value = static_cast<uint32_t>(a0Value) + 0x10;
+                const uint32_t hierswitch2 = as<Destructible>(static_cast<uint32_t>(a1Value))->node;
+                // type: hierswitch2 hierswitch
+                const uint32_t children = as<hierswitch>(hierswitch2)->children[2];
+                const uint64_t s0Value = a0Value;
+                timberDebris = static_cast<uint32_t>(s0Value);
+                const uint64_t s1Value = a1Value;
+                destructible = static_cast<uint32_t>(s1Value);
+                hierswitch2Saved = hierswitch2;
+                call.leave(a0, children);
+                call.leave64(s0, s0Value);
+                call.leave64(s1, s1Value);
+                call.leave(s2, hierswitch2);
+                call.leave(s3, s3Value);
+                call.leave(s4, 1);
+            }
         }
         if (call.callGuest(8, kSkipInstanceProxy, kSkipped))
             return;

@@ -316,15 +316,19 @@ afterCarUnlockUpdate:
     }
     if (call.reg64(v1) == 0)
         goto afterBlowDebris;
-    call.leave(a3, call.reg(v0) - 0x53e0);
-    call.leave64(v1, tmb::decomp::lifted::ldl(call, (call.reg(a3) + 7), call.reg64(v1)));
-    call.leave64(v1, tmb::decomp::lifted::ldr(call, call.reg(a3), call.reg64(v1)));
-    call.leave64(a1, tmb::decomp::lifted::ldl(call, (call.reg(a3) + 0xf), call.reg64(a1)));
-    call.leave64(a1, tmb::decomp::lifted::ldr(call, (call.reg(a3) + 8), call.reg64(a1)));
-    tmb::decomp::lifted::sdl(call, (call.sp() + offsetof(SuburbUpdateFrame, animDelaysTop0)), call.reg64(v1));
-    tmb::decomp::lifted::sdr(call, call.sp(), call.reg64(v1));
-    tmb::decomp::lifted::sdl(call, (call.sp() + offsetof(SuburbUpdateFrame, animDelaysTop1)), call.reg64(a1));
-    tmb::decomp::lifted::sdr(call, (call.sp() + offsetof(SuburbUpdateFrame, animDelaysHigh)), call.reg64(a1));
+    {
+        const uint32_t a3Value = call.reg(v0) - 0x53e0;
+        const uint64_t v1Value4 = tmb::decomp::lifted::ldl(call, (a3Value + 7), call.reg64(v1));
+        const uint64_t v1Value5 = tmb::decomp::lifted::ldr(call, a3Value, v1Value4);
+        const uint64_t a1Value2 = tmb::decomp::lifted::ldl(call, (a3Value + 0xf), call.reg64(a1));
+        const uint64_t a1Value3 = tmb::decomp::lifted::ldr(call, (a3Value + 8), a1Value2);
+        tmb::decomp::lifted::sdl(call, (call.sp() + offsetof(SuburbUpdateFrame, animDelaysTop0)), v1Value5);
+        tmb::decomp::lifted::sdr(call, call.sp(), v1Value5);
+        tmb::decomp::lifted::sdl(call, (call.sp() + offsetof(SuburbUpdateFrame, animDelaysTop1)), a1Value3);
+        tmb::decomp::lifted::sdr(call, (call.sp() + offsetof(SuburbUpdateFrame, animDelaysHigh)), a1Value3);
+        call.leave64(a1, a1Value3);
+        call.leave(a3, a3Value);
+    }
     // type: a0 TheGame 0x1a8000
     {
         const uint32_t levelAnimIndex29cc = fieldAt<&TheGame::levelAnimIndex29cc>(call.reg(a0) + 0x29cc);

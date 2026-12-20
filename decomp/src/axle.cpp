@@ -90,9 +90,12 @@ TMB_ROUTINE(0x10e548, "axleForceAirborne__7Vehicle", calls, none)
     {
     case 0:
         call.open64(0x40, {{s1, 0x10}, {s0, 0}, {ra, 0x30}, {s2, 0x20}});
-        call.leave(s1, 0xc);
-        call.move(s0, a0);
-        self = call.reg(s0);
+        {
+            const uint64_t a0Value = call.reg64(a0);
+            self = static_cast<uint32_t>(a0Value);
+            call.leave64(s0, a0Value);
+            call.leave(s1, 0xc);
+        }
         call.leave64(v0, bozo::mult(call.ctx->hi, call.ctx->lo, index(), call.reg(s1)));
         call.leave(a0, call.reg(v0) + sym::axleLanding);
         if (call.callGuest(8, kIsRunning, kLandingAsked))
@@ -398,14 +401,17 @@ TMB_ROUTINE(0x10e6f0, "axleForceLanding__7Vehicle", calls, none)
     call.open64(0x40, {{s2, 0x20}, {s1, 0x10}, {s0, 0}, {ra, 0x30}});
     {
         // axleAirborne;
-        const uint64_t a0Value = call.reg64(a0);
-        const uint32_t carId = as<Vehicle>(static_cast<uint32_t>(a0Value))->carId;
-        call.leave(v0, 0x500000);
-        call.leave(a0, carId);
-        call.leave64(s0, a0Value);
-        self = call.reg(s0);
-        call.leave(s1, 0xc);
-        call.leave(s2, sym::axleAirborne.address);
+        {
+            const uint64_t a0Value = call.reg64(a0);
+            const uint32_t carId = as<Vehicle>(static_cast<uint32_t>(a0Value))->carId;
+            const uint64_t s0Value = a0Value;
+            self = static_cast<uint32_t>(s0Value);
+            call.leave(v0, 0x500000);
+            call.leave(a0, carId);
+            call.leave64(s0, s0Value);
+            call.leave(s1, 0xc);
+            call.leave(s2, sym::axleAirborne.address);
+        }
     }
     call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(a0), call.reg(s1)));
     call.leave(a0, call.reg(a0) + call.reg(s2));

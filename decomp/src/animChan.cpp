@@ -877,20 +877,22 @@ TMB_ROUTINE(0x1be128, "animationGetCurrentPercent__FR11_animHandle", calls, f0)
         if (call.reg64(v0) == 0)
             break;
         {
-            const uint32_t index = static_cast<uint32_t>(static_cast<int16_t>(as<AnimHandle>(handle)->index));
-            const uint32_t v1Value = index << 2;
-            // type: v0 animCharInstance
-            const uint32_t animTable = as<animCharInstance>(call.reg(v0))->animTable + v1Value;
-            // type: animTable AnimTable
-            const uint32_t animation2 = as<AnimTable>(animTable)->animations;
-            // type: animation2 animation
-            f[20] = std::bit_cast<uint32_t>(as<animation>(animation2)->endTime);
-            f[0] = std::bit_cast<uint32_t>(as<animation>(animation2)->startTime);
-            f[20] = bozo::fsub(ctx, f[20], f[0]);
-            call.leave(v0, animTable);
-            call.leave(v1, v1Value);
-            call.leave(s0, animation2);
-            animation2Saved = call.reg(s0);
+            {
+                const uint32_t index = static_cast<uint32_t>(static_cast<int16_t>(as<AnimHandle>(handle)->index));
+                const uint32_t v1Value = index << 2;
+                // type: v0 animCharInstance
+                const uint32_t animTable = as<animCharInstance>(call.reg(v0))->animTable + v1Value;
+                // type: animTable AnimTable
+                const uint32_t animation2 = as<AnimTable>(animTable)->animations;
+                // type: animation2 animation
+                f[20] = std::bit_cast<uint32_t>(as<animation>(animation2)->endTime);
+                f[0] = std::bit_cast<uint32_t>(as<animation>(animation2)->startTime);
+                f[20] = bozo::fsub(ctx, f[20], f[0]);
+                animation2Saved = animation2;
+                call.leave(v0, animTable);
+                call.leave(v1, v1Value);
+                call.leave(s0, animation2);
+            }
         }
         if (call.callGuest(8, kGetCurrentTime, kTimed))
             return;
@@ -1214,11 +1216,14 @@ TMB_ROUTINE(0x1be190, "animationPause__FR11_animHandle", calls, none)
     case 0:
         call.open64(0x30, {{s1, 0x10}, {ra, 0x20}, {s0, 0}});
         {
-            const uint64_t a0Value = call.reg64(a0);
-            const uint32_t charInstance = as<AnimHandle>(static_cast<uint32_t>(a0Value))->charInstance;
-            call.leave(v0, charInstance);
-            call.leave64(s1, a0Value);
-            animHandle = call.reg(s1);
+            {
+                const uint64_t a0Value = call.reg64(a0);
+                const uint32_t charInstance = as<AnimHandle>(static_cast<uint32_t>(a0Value))->charInstance;
+                const uint64_t s1Value2 = a0Value;
+                animHandle = static_cast<uint32_t>(s1Value2);
+                call.leave(v0, charInstance);
+                call.leave64(s1, s1Value2);
+            }
         }
         if (call.reg64(v0) == 0)
             break;

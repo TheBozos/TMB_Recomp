@@ -501,13 +501,18 @@ TMB_ROUTINE(0x157b00, "InitForReplay__6Prison", calls, none)
     {
     case 0:
         call.open64(0xa0, {{s1, 0x60}, {s2, 0x70}, {s0, 0x50}, {ra, 0x80}});
-        call.leave64(a1, 0);
-        call.leave(a2, 0x10);
-        call.move(s1, a0);
-        self = call.reg(s1);
-        call.write<uint32_t>(call.sp() + kF21, f[21]);
-        call.write<uint32_t>(call.sp() + kF20, f[20]);
-        call.move(a0, sp);
+        {
+            const uint64_t a1Value = 0;
+            const uint64_t a0Value = call.reg64(a0);
+            self = static_cast<uint32_t>(a0Value);
+            call.write<uint32_t>(call.sp() + kF21, f[21]);
+            call.write<uint32_t>(call.sp() + kF20, f[20]);
+            const uint64_t a0Value2 = call.reg64(sp);
+            call.leave64(a0, a0Value2);
+            call.leave64(a1, a1Value);
+            call.leave(a2, 0x10);
+            call.leave64(s1, a0Value);
+        }
         if (call.callGuest(8, kMemset, kCleared))
             return;
         [[fallthrough]];
@@ -810,13 +815,16 @@ TMB_ROUTINE(0x158578, "prisonUpdateIslandTrans__6Prison", calls, none)
     }
     call.open64(0x40, {{s0, 0}, {ra, 0x20}, {s1, 0x10}});
     {
-        const uint64_t a0Value = call.reg64(a0);
-        as<PrisonPrisonUpdateIslandTransFrame>(call.sp())->savedF20 = f[20];
-        island = as<Prison>(static_cast<uint32_t>(a0Value))->islandNode;
-        const uint32_t v0Value = island;
-        call.leave(v0, v0Value);
-        call.leave64(s0, a0Value);
-        self = call.reg(s0);
+        {
+            const uint64_t a0Value = call.reg64(a0);
+            as<PrisonPrisonUpdateIslandTransFrame>(call.sp())->savedF20 = f[20];
+            island = as<Prison>(static_cast<uint32_t>(a0Value))->islandNode;
+            const uint32_t v0Value = island;
+            const uint64_t s0Value = a0Value;
+            self = static_cast<uint32_t>(s0Value);
+            call.leave(v0, v0Value);
+            call.leave64(s0, s0Value);
+        }
     }
     if (island == 0)
         goto done;
@@ -934,20 +942,24 @@ TMB_ROUTINE(0x159010, "prisonTriggerCraneDestruct__6Prisonb", calls, v0)
     }
     call.open64(0x60, {{s1, 0x40}, {s0, 0x30}, {ra, 0x50}});
     {
-        f[4] = 0xc3240000u; // -164
-        const uint64_t a1Value = call.reg64(a1);
-        const uint64_t a0Value = call.reg64(a0);
-        f[3] = 0xc3600000u; // -224
-        flags = as<Prison>(static_cast<uint32_t>(a0Value))->craneFlags;
-        const uint32_t a0Value2 = flags;
-        f[2] = call.read<uint32_t>(0x4f8d98); // 2477
-        f[1] = 0x43600000u;                   // 224
-        f[0] = call.read<uint32_t>(0x4f8d9c); // 2474
-        call.leave(at, 0x43600000u);
-        call.leave(a0, a0Value2);
-        call.leave64(s0, a0Value);
-        self = call.reg(s0);
-        call.leave64(s1, a1Value);
+        {
+            f[4] = 0xc3240000u; // -164
+            const uint64_t a1Value = call.reg64(a1);
+            const uint64_t a0Value = call.reg64(a0);
+            f[3] = 0xc3600000u; // -224
+            flags = as<Prison>(static_cast<uint32_t>(a0Value))->craneFlags;
+            const uint32_t a0Value2 = flags;
+            f[2] = call.read<uint32_t>(0x4f8d98); // 2477
+            f[1] = 0x43600000u;                   // 224
+            f[0] = call.read<uint32_t>(0x4f8d9c); // 2474
+            const uint64_t s0Value = a0Value;
+            self = static_cast<uint32_t>(s0Value);
+            const uint64_t s1Value = a1Value;
+            call.leave(at, 0x43600000u);
+            call.leave(a0, a0Value2);
+            call.leave64(s0, s0Value);
+            call.leave64(s1, s1Value);
+        }
     }
     {
         const bool early = static_cast<int32_t>(as<Prison>(self)->craneRightCounter) < 320;
@@ -1416,27 +1428,35 @@ TMB_ROUTINE(0x1580b8, "prisonUpdate__6Prison", calls, none)
     }
     call.open64(0x70, {{s5, 0x50}, {s4, 0x40}, {s3, 0x30}, {s2, 0x20}, {s1, 0x10}, {s0, 0}, {ra, 0x60}});
     {
-        const uint64_t a0Value = call.reg64(a0);
-        const uint32_t a0Value2 = static_cast<uint32_t>(a0Value) + 0x20;
-        const uint32_t s3Value = static_cast<uint32_t>(a0Value) + 0x11c;
-        const uint32_t s5Value = static_cast<uint32_t>(a0Value) + 0xd4;
-        call.leave(a0, a0Value2);
-        call.leave(s3, s3Value);
-        call.leave64(s4, a0Value);
-        self = call.reg(s4);
-        call.leave(s5, s5Value);
+        {
+            const uint64_t a0Value = call.reg64(a0);
+            const uint32_t a0Value2 = static_cast<uint32_t>(a0Value) + 0x20;
+            const uint32_t s3Value = static_cast<uint32_t>(a0Value) + 0x11c;
+            const uint32_t s5Value = static_cast<uint32_t>(a0Value) + 0xd4;
+            const uint64_t s4Value2 = a0Value;
+            self = static_cast<uint32_t>(s4Value2);
+            call.leave(a0, a0Value2);
+            call.leave(s3, s3Value);
+            call.leave64(s4, s4Value2);
+            call.leave(s5, s5Value);
+        }
     }
     {
-        const uint32_t handle = sdata->portHandle;
-        const uint32_t island = as<Prison>(self)->islandNode;
-        // type: island hiertranslate
-        call.leave(v0, island);
-        call.leave(s2, sdata->portPartic_4fbdf4);
-        fx = call.reg(s2);
-        f[0] = std::bit_cast<uint32_t>(as<hiertranslate>(island)->y);
-        f[1] = bozo::ps2f::toInt(f[0]);
-        call.leave(s1, f[1]);
-        call.leave(s0, handle != 0xffffffffu ? 1 : 0);
+        {
+            const uint32_t handle = sdata->portHandle;
+            const uint32_t island = as<Prison>(self)->islandNode;
+            // type: island hiertranslate
+            const uint32_t portPartic_4fbdf4 = sdata->portPartic_4fbdf4;
+            fx = portPartic_4fbdf4;
+            f[0] = std::bit_cast<uint32_t>(as<hiertranslate>(island)->y);
+            f[1] = bozo::ps2f::toInt(f[0]);
+            const uint32_t s1Value = f[1];
+            const uint32_t s0Value = handle != 0xffffffffu ? 1 : 0;
+            call.leave(v0, island);
+            call.leave(s0, s0Value);
+            call.leave(s1, s1Value);
+            call.leave(s2, portPartic_4fbdf4);
+        }
     }
     if (call.callGuest(8, kAnimationIsRunning, kChecked))
         return;
@@ -2090,19 +2110,22 @@ TMB_ROUTINE(0x157c58, "prisonInitAfter__6Prison", calls, none)
     }
     call.open64(0x80, {{s1, 0x10}, {s0, 0}, {ra, 0x70}, {s6, 0x60}, {s5, 0x50}, {s4, 0x40}, {s3, 0x30}, {s2, 0x20}});
     {
-        const uint64_t a0Value = call.reg64(a0);
-        const uint32_t a0Value2 = static_cast<uint32_t>(a0Value) + 0x14;
-        const uint32_t s0Value = static_cast<uint32_t>(a0Value) + 0x68;
-        as<Prison>(static_cast<uint32_t>(a0Value))->craneFlags = 0;
-        as<Prison>(static_cast<uint32_t>(a0Value))->craneRightCounter = 0;
-        as<Prison>(static_cast<uint32_t>(a0Value))->craneLeftCounter = 0;
-        call.leave(a0, a0Value2);
-        call.leave(a1, 0x1450);
-        call.leave(a2, 0);
-        call.leave(a3, 1);
-        call.leave(s0, s0Value);
-        call.leave64(s1, a0Value);
-        self = call.reg(s1);
+        {
+            const uint64_t a0Value = call.reg64(a0);
+            const uint32_t a0Value2 = static_cast<uint32_t>(a0Value) + 0x14;
+            const uint32_t s0Value = static_cast<uint32_t>(a0Value) + 0x68;
+            as<Prison>(static_cast<uint32_t>(a0Value))->craneFlags = 0;
+            as<Prison>(static_cast<uint32_t>(a0Value))->craneRightCounter = 0;
+            as<Prison>(static_cast<uint32_t>(a0Value))->craneLeftCounter = 0;
+            const uint64_t s1Value = a0Value;
+            self = static_cast<uint32_t>(s1Value);
+            call.leave(a0, a0Value2);
+            call.leave(a1, 0x1450);
+            call.leave(a2, 0);
+            call.leave(a3, 1);
+            call.leave(s0, s0Value);
+            call.leave64(s1, s1Value);
+        }
     }
     if (call.callGuest(8, kAnimationGetHandle, kHandle1)) return;
 handle1:

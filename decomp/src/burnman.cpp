@@ -1066,15 +1066,18 @@ TMB_ROUTINE(0x112ad8, "UpdateHeading__7BurnMan", calls, none)
     }
     call.open64(0x80, {{s2, 0x40}, {ra, 0x70}, {s4, 0x60}, {s3, 0x50}, {s1, 0x30}, {s0, 0x20}});
     {
-        const uint64_t a0Value = call.reg64(a0);
-        const uint32_t ped = fieldAt<&BurnMan::ped>(static_cast<uint32_t>(a0Value) + 0x30);
-        const uint32_t word = as<PedPimp_s_ped>(ped + 0x4)->word;
-        const uint32_t game = sdata->game;
-        call.leave(v0, game);
-        call.leave(s0, word);
-        wordSaved = call.reg(s0);
-        call.leave64(s2, a0Value);
-        self = call.reg(s2);
+        {
+            const uint64_t a0Value = call.reg64(a0);
+            const uint32_t ped = fieldAt<&BurnMan::ped>(static_cast<uint32_t>(a0Value) + 0x30);
+            const uint32_t word = as<PedPimp_s_ped>(ped + 0x4)->word;
+            const uint32_t game = sdata->game;
+            wordSaved = word;
+            const uint64_t s2Value = a0Value;
+            self = static_cast<uint32_t>(s2Value);
+            call.leave(v0, game);
+            call.leave(s0, word);
+            call.leave64(s2, s2Value);
+        }
     }
     if (call.reg64(s0) == 0)
         goto done;
@@ -1259,17 +1262,21 @@ TMB_ROUTINE(0x112cb8, "UpdateTippingOver__7BurnManP8_fvector", calls, none)
     }
     call.open64(0xb0, {{s3, 0x80}, {s2, 0x70}, {ra, 0xa0}, {s4, 0x90}, {s1, 0x60}, {s0, 0x50}});
     {
-        const uint64_t a0Value = call.reg64(a0);
-        const uint32_t pedestrian = as<BurnMan>(static_cast<uint32_t>(a0Value))->ped;
-        // type: pedestrian Pedestrian
-        const uint32_t cs = as<Pedestrian>(pedestrian)->cs;
-        const uint64_t a1Value = call.reg64(a1);
-        call.leave(v0, pedestrian);
-        call.leave(s1, cs);
-        csSaved = call.reg(s1);
-        call.leave64(s2, a0Value);
-        self = call.reg(s2);
-        call.leave64(s3, a1Value);
+        {
+            const uint64_t a0Value = call.reg64(a0);
+            const uint32_t pedestrian = as<BurnMan>(static_cast<uint32_t>(a0Value))->ped;
+            // type: pedestrian Pedestrian
+            const uint32_t cs = as<Pedestrian>(pedestrian)->cs;
+            const uint64_t a1Value = call.reg64(a1);
+            csSaved = cs;
+            const uint64_t s2Value = a0Value;
+            self = static_cast<uint32_t>(s2Value);
+            const uint64_t s3Value = a1Value;
+            call.leave(v0, pedestrian);
+            call.leave(s1, cs);
+            call.leave64(s2, s2Value);
+            call.leave64(s3, s3Value);
+        }
     }
     if (call.reg64(s1) == 0)
         goto done;

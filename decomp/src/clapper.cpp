@@ -956,13 +956,17 @@ TMB_ROUTINE(0x115910, "ClapperUpdate__8ClappersP7Vehicle", calls, none)
     call.open64(0x80, {{s1, 0x10}, {s0, 0}, {ra, 0x70}, {s6, 0x60}, {s5, 0x50}, {s4, 0x40}, {s3, 0x30}, {s2, 0x20}});
     // type: a0 Clappers
     {
-        const uint64_t a0Value = call.reg64(a0);
-        const uint32_t closed2 = as<Clappers>(static_cast<uint32_t>(a0Value))->closed;
-        const uint64_t a1Value = call.reg64(a1);
-        call.leave(v0, closed2);
-        call.leave64(s0, a0Value);
-        call.leave64(s1, a1Value);
-        vehicle = call.reg(s1);
+        {
+            const uint64_t a0Value = call.reg64(a0);
+            const uint32_t closed2 = as<Clappers>(static_cast<uint32_t>(a0Value))->closed;
+            const uint64_t a1Value = call.reg64(a1);
+            const uint64_t s0Value = a0Value;
+            const uint64_t s1Value = a1Value;
+            vehicle = static_cast<uint32_t>(s1Value);
+            call.leave(v0, closed2);
+            call.leave64(s0, s0Value);
+            call.leave64(s1, s1Value);
+        }
     }
     if (call.reg64(v0) != 0)
         goto closed;

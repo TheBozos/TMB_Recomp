@@ -150,11 +150,14 @@ TMB_ROUTINE(0x187570, "suspCheckSMC__7Vehicle", calls, none)
     }
     call.open64(0x20, {{s0, 0}, {ra, 0x10}});
     {
-        const uint64_t a0Value = call.reg64(a0);
-        const uint32_t suspSmcSetting = as<Vehicle>(static_cast<uint32_t>(a0Value))->suspSmcSetting;
-        call.leave(v1, suspSmcSetting);
-        call.leave64(s0, a0Value);
-        self = call.reg(s0);
+        {
+            const uint64_t a0Value = call.reg64(a0);
+            const uint32_t suspSmcSetting = as<Vehicle>(static_cast<uint32_t>(a0Value))->suspSmcSetting;
+            const uint64_t s0Value = a0Value;
+            self = static_cast<uint32_t>(s0Value);
+            call.leave(v1, suspSmcSetting);
+            call.leave64(s0, s0Value);
+        }
     }
     if (static_cast<int64_t>(call.reg64(v1)) > 0)
     {

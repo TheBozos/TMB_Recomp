@@ -303,13 +303,19 @@ TMB_ROUTINE(0x12e390, "BlowUpCar__12FreewayTrainP9_hierheadifP8_fvector", calls,
     if (call.from == 0)
     {
         call.open64(0x60, {{s3, 0x30}, {s2, 0x20}, {s1, 0x10}, {s0, 0}, {ra, 0x40}});
-        as<FreewayTrainBlowUpCarFrame>(call.sp())->savedF20 = f[20];
-        call.move(s3, a1);
-        hierhead = call.reg(s3);
-        call.move(s2, a3);
-        call.move(s1, a0);
-        call.leave64(s0, 0);
-        f[20] = f[12];
+        {
+            as<FreewayTrainBlowUpCarFrame>(call.sp())->savedF20 = f[20];
+            const uint64_t a1Value = call.reg64(a1);
+            hierhead = static_cast<uint32_t>(a1Value);
+            const uint64_t a3Value = call.reg64(a3);
+            const uint64_t a0Value = call.reg64(a0);
+            const uint64_t s0Value = 0;
+            f[20] = f[12];
+            call.leave64(s0, s0Value);
+            call.leave64(s1, a0Value);
+            call.leave64(s2, a3Value);
+            call.leave64(s3, a1Value);
+        }
     }
     else if (call.from != kLoop && !resumed)
         return;

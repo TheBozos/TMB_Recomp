@@ -9211,6 +9211,7 @@ TMB_ROUTINE(0x194c60, "uiLoadLevel__Fv", calls, none)
     {
         kPlayShellSFXSound = 0x179720, kSetPov = 0x18f658, kUiGetInput = 0x199880, kGetCarSelNumFromID = 0x19dda0, kLevelLoadCharBlurb = 0x19ded0, kReset = 0x19e388, kFontClearCutOut = 0x1c4280, kFontSetCutOut = 0x1c42c8, kFontSetCharWidth = 0x1c4380, kHierSetSwitch = 0x1d4ff8, kSmoothEasyIn = 0x1ee1c8, kTimerGetFieldCount = 0x1f6a48, kMemCardReset = 0x194cb0, kTimed = 0x194cbc, kCarSelNumGot = 0x194cf4, kCharacterShown = 0x194d18, kInputRead = 0x194d20, kPovSet = 0x194d3c, kCutOutSet = 0x194db4, kMilepostShown = 0x194e9c, kAEased = 0x194f10, kBEased = 0x194f30, kBlurbSlid = 0x194f9c, kBlurbEased = 0x194fd0, kBlurbDrawn = 0x194fe4, kWidthSet = 0x1950fc, kCutOutCleared = 0x195104
     };
+    uint32_t menuItemEntry = call.reg(s1); // what s1 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
     switch (call.from)
@@ -9345,6 +9346,7 @@ povSet:
         call.leave(a1, gameMode);
         call.leave(s0, s0Value3);
         call.leave(s1, s1Value);
+        menuItemEntry = call.reg(s1);
     }
     // type: s0 ShellInfo 0x171d0
     if (call.reg64(a1) != call.reg64(v0))
@@ -9476,7 +9478,7 @@ showMilepost:
     if (call.callGuest(8, kHierSetSwitch, kMilepostShown)) return;
 milepostShown:
     {
-        const uint32_t hierCsPool2 = as<MenuSwitchRow>(call.reg(s1))->item[8];
+        const uint32_t hierCsPool2 = as<MenuSwitchRow>(menuItemEntry)->item[8];
         // type: hierCsPool2 HierCsPool
         const uint32_t levelLoadCounter2 = sdata->levelLoadCounter;
         const uint32_t v0Value8 = static_cast<int64_t>(0x5aull) < static_cast<int64_t>(wide(levelLoadCounter2));
@@ -9520,7 +9522,7 @@ aEased:
         const uint32_t hierCsPool4 = element<&ShellInfo::entries>(call.reg(s0) - 0xc0).item[4].cs;
         // type: hierCsPool4 HierCsPool
         f[15] = f[20];
-        const uint32_t hierCsPool5 = as<MenuSwitchRow>(call.reg(s1))->item[8];
+        const uint32_t hierCsPool5 = as<MenuSwitchRow>(menuItemEntry)->item[8];
         // type: hierCsPool5 HierCsPool
         as<HierCsPool>(hierCsPool4)->positionX = f[0];
         f[13] = call.read<uint32_t>(0x4f9544); // -706.0f
@@ -9532,7 +9534,7 @@ aEased:
     if (call.callGuest(8, kSmoothEasyIn, kBEased)) return;
 bEased:
     {
-        const uint32_t hierCsPool6 = as<MenuSwitchRow>(call.reg(s1))->item[8];
+        const uint32_t hierCsPool6 = as<MenuSwitchRow>(menuItemEntry)->item[8];
         // type: hierCsPool6 HierCsPool
         const uint32_t levelLoadCounter3 = sdata->levelLoadCounter;
         as<HierCsPool>(hierCsPool6)->positionX = f[0];
@@ -9680,6 +9682,7 @@ slid:
         call.leave(a1, 0xd);
         call.leave64(s0, savedS0);
         call.leave64(s1, savedS1);
+        menuItemEntry = call.reg(s1);
         call.leave64(s2, savedS2);
         call.leave64(s3, savedS3);
         call.leave64(s4, savedS4);
@@ -9711,7 +9714,7 @@ widthSet:
      if (call.callGuest(8, kFontClearCutOut, kCutOutCleared)) return;
 cutOutCleared:
     // type: s1 MenuItemEntry
-    call.leave(v0, as<MenuItemEntry>(call.reg(s1))->cs);
+    call.leave(v0, as<MenuItemEntry>(menuItemEntry)->cs);
     // type: v0 HierCsPool
     f[0] = call.read<uint32_t>(0x4f954c); // 3000.0f
     as<HierCsPool>(call.reg(v0))->positionX = 0;
@@ -9723,6 +9726,7 @@ restore:
     call.leave64(s3, as<UiLoadLevelFrame>(call.sp())->savedS3);
     call.leave64(s2, as<UiLoadLevelFrame>(call.sp())->savedS2);
     call.leave64(s1, as<UiLoadLevelFrame>(call.sp())->savedS1);
+    menuItemEntry = call.reg(s1);
     call.leave64(s0, as<UiLoadLevelFrame>(call.sp())->savedS0);
     f[22] = as<UiLoadLevelFrame>(call.sp())->savedF22;
     f[21] = as<UiLoadLevelFrame>(call.sp())->savedF21;

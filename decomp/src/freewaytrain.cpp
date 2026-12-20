@@ -543,6 +543,7 @@ TMB_ROUTINE(0x12e968, "initAfter__15FreewayTrainCar", calls, none)
     {
         kCsCreate = 0x1d4e58, kHierCsAddToCsList = 0x1d4eb8, kMathfCopyVector = 0x1daf88, kMathfSetFVector = 0x1dc008, kAfterCsCreate = 0x12e98c, kAfterHierCsAddToCsList = 0x12e99c, kAfterMathfSetFVector = 0x12e9d4
     };
+    uint32_t self = call.reg(s0); // what s0 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
     const auto finish = [&] { call.close64(0x20, {{s0, 0}, {ra, 0x10}}); };
@@ -565,35 +566,36 @@ TMB_ROUTINE(0x12e968, "initAfter__15FreewayTrainCar", calls, none)
         const uint32_t hier = as<FreewayTrainCar>(static_cast<uint32_t>(a0Value))->hier;
         call.leave(a1, hier);
         call.leave64(s0, a0Value);
+        self = call.reg(s0);
     }
     if (call.reg64(a1) != 0)
     {
-        call.leave(v1, as<FreewayTrainCar>(call.reg(s0))->node);
+        call.leave(v1, as<FreewayTrainCar>(self)->node);
         goto haveHier;
     }
      if (call.callGuest(8, kCsCreate, kAfterCsCreate)) return;
 afterCsCreate:
-    as<FreewayTrainCar>(call.reg(s0))->hier = call.reg(v0);
+    as<FreewayTrainCar>(self)->hier = call.reg(v0);
     if (call.reg64(v0) == 0)
         goto noHier;
     call.move(a0, v0);
     if (call.callGuest(8, kHierCsAddToCsList, kAfterHierCsAddToCsList)) return;
 afterHierCsAddToCsList:
-    call.leave(a1, as<FreewayTrainCar>(call.reg(s0))->hier);
-    call.leave(v1, as<FreewayTrainCar>(call.reg(s0))->node);
+    call.leave(a1, as<FreewayTrainCar>(self)->hier);
+    call.leave(v1, as<FreewayTrainCar>(self)->node);
 haveHier:
     // type: a1 HierCsPool
     {
-        const uint32_t a0Value2 = call.reg(s0) + 0x10;
+        const uint32_t a0Value2 = self + 0x10;
         f[12] = 0;
         const uint32_t v0Value = call.read<uint32_t>(call.reg(v1) + 0xcc);
         f[13] = f[12];
         f[14] = f[12];
         const uint32_t v1Value = call.read<uint32_t>(v0Value + 0xc);
-        as<FreewayTrainCar>(call.reg(s0))->cs = v0Value;
+        as<FreewayTrainCar>(self)->cs = v0Value;
         as<HierCsPool>(call.reg(a1))->drawMe = 0;
         as<HierCsPool>(call.reg(a1))->epNode = v1Value;
-        const uint32_t hierCsPool = as<FreewayTrainCar>(call.reg(s0))->hier;
+        const uint32_t hierCsPool = as<FreewayTrainCar>(self)->hier;
         // type: hierCsPool HierCsPool
         as<HierCsPool>(hierCsPool)->collideMe = 0;
         call.leave(v0, hierCsPool);
@@ -603,8 +605,8 @@ haveHier:
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector)) return;
 afterMathfSetFVector:
     {
-        const uint32_t node = as<FreewayTrainCar>(call.reg(s0))->node;
-        const uint32_t a0Value3 = call.reg(s0) + 0x20;
+        const uint32_t node = as<FreewayTrainCar>(self)->node;
+        const uint32_t a0Value3 = self + 0x20;
         const uint32_t a1Value = node + 0x30;
         call.leave(a0, a0Value3);
         call.leave(a1, a1Value);

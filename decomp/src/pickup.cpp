@@ -965,6 +965,7 @@ TMB_ROUTINE(0x1564d0, "hidePickupsOutsideOfBoat__7Pickupsb", calls, none)
         kGroupTestPointIsIn = 0x108c60, kNext = 0x156530, kFound = 0x156544
     };
     constexpr uint32_t kAttractorPoints = 0x155290;
+    uint32_t pickupSlot = call.reg(s1); // what s1 holds (a resume re-enters here)
     switch (call.from)
     {
     case 0:
@@ -993,6 +994,7 @@ TMB_ROUTINE(0x1564d0, "hidePickupsOutsideOfBoat__7Pickupsb", calls, none)
             call.leave(v1, v1Value);
             call.leave(s0, s0Value);
             call.leave(s1, s1Value);
+            pickupSlot = call.reg(s1);
             call.leave64(s2, a1Value);
             call.leave64(s3, s3Value);
             call.leave(s4, s4Value);
@@ -1028,7 +1030,8 @@ found:
         call.leave(v0, range);
         if (range || call.reg64(v1) == call.reg64(s7) || call.reg64(v1) == call.reg64(s6))
         {
-            call.leave(s1, call.reg(s1) + 0xc);
+            call.leave(s1, pickupSlot + 0xc);
+            pickupSlot = call.reg(s1);
             goto advance;
         }
     }
@@ -1036,9 +1039,10 @@ found:
     call.leave(v0, as<PickupSlot>(call.reg(s0) - 0x8)->cs);
     // type: v0 HierCsPool
     as<HierCsPool>(call.reg(v0))->drawMe = static_cast<uint8_t>(call.reg(s2));
-    call.write<uint32_t>(call.reg(s1), call.reg(s3));
+    call.write<uint32_t>(pickupSlot, call.reg(s3));
 skip:
-    call.leave(s1, call.reg(s1) + 0xc);
+    call.leave(s1, pickupSlot + 0xc);
+    pickupSlot = call.reg(s1);
 advance:
     {
         const bool more = static_cast<int64_t>(call.reg64(s1)) < static_cast<int64_t>(call.reg64(s5));
@@ -4034,6 +4038,7 @@ TMB_ROUTINE(0x155c10, "TakeHit__7PickupsP7VehicleP3_csb", calls, none)
     {
         kAddMessage = 0x112358, kStartAnimation = 0x14c1f8, kSoundPlayPickupSound = 0x186920, kVehicleRestoreHealth = 0x1ae0c8, kMathfRand = 0x1dc248, kPickupMessage = 0x155cc4, kWeaponAnimated = 0x155d78, kFullMessage = 0x155dcc, kSpecialFullMessage = 0x155e90, kSpecialPicked = 0x155f04, kSpecialMessage = 0x155f38, kSpecialAnimated = 0x155f8c, kHealthRestored = 0x156040, kSounded = 0x156290, kWeaponTotal = 0x155d38, kSpecialTotal = 0x155e28, kSpecialCount = 0x155f48, kKindSlot0 = 0x155ce4, kKindWeapon = 0x155d1c, kKindSpecial = 0x155dec, kKindHealth = 0x155f9c, kKindRepair = 0x155fec, kKindUnlock10 = 0x156048, kKindUnlock11 = 0x156098, kKindUnlock12 = 0x1560ec, kKindUnlock13 = 0x15613c, kKindUnlock14 = 0x15618c, kKindUnlock15 = 0x1561dc, kKindUnlock16 = 0x15622c
     };
+    uint32_t self = call.reg(s0); // what s0 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
     switch (call.from)
@@ -4103,6 +4108,7 @@ TMB_ROUTINE(0x155c10, "TakeHit__7PickupsP7VehicleP3_csb", calls, none)
         call.leave(v0, v0Value2);
         call.leave(t0, state);
         call.leave64(s0, a0Value);
+        self = call.reg(s0);
         call.leave64(s1, a1Value);
         call.leave64(fp, a2Value);
     }
@@ -4201,6 +4207,7 @@ kindSlot0:
     goto taken;
 kindWeapon:
     call.leave(s0, 0);
+    self = call.reg(s0);
     call.leave(s5, 0x250000);
     call.leave(s4, call.reg(s1) + 0x22c4);
     call.leave(s6, call.reg(s3) << 2);
@@ -4211,11 +4218,12 @@ weaponTotal:
         const uint32_t weaponAmmo2 = as<Launcher>(call.reg(v1) - 0x188)->weaponAmmo[1];
         const uint32_t a0Value2 = call.reg(a0) - 0x1;
         const uint32_t v1Value4 = call.reg(v1) + 4;
-        const uint32_t s0Value = call.reg(s0) + weaponAmmo2;
+        const uint32_t s0Value = self + weaponAmmo2;
         call.leave(v0, weaponAmmo2);
         call.leave(v1, v1Value4);
         call.leave(a0, a0Value2);
         call.leave(s0, s0Value);
+        self = call.reg(s0);
     }
     if (static_cast<int64_t>(call.reg64(a0)) >= 0)
     {
@@ -4245,7 +4253,7 @@ addWeapon:
         // type: v0 GameData 0x17a10
         const uint32_t v0Value10 = call.reg(s2) + call.reg(v0);
         const uint32_t pICKUP_COUNT = element<&GameData::PICKUP_COUNT>(v0Value10);
-        const uint32_t s0Value2 = call.reg(s0) - weaponAmmo3;
+        const uint32_t s0Value2 = self - weaponAmmo3;
         const uint32_t s0Value3 = 0x1eu - s0Value2;
         const uint32_t v0Value11 = static_cast<int64_t>(wide(pICKUP_COUNT)) < static_cast<int64_t>(wide(s0Value3));
         call.leave(v0, v0Value11);
@@ -4253,6 +4261,7 @@ addWeapon:
         call.leave(a0, weaponAmmo3);
         call.leave(a1, pICKUP_COUNT);
         call.leave(s0, s0Value3);
+        self = call.reg(s0);
     }
     if (call.reg64(v0) == 0)
     {
@@ -4260,6 +4269,7 @@ addWeapon:
         goto weaponFull;
     }
     call.move(s0, a1);
+    self = call.reg(s0);
     goto fullMessage;
 weaponFull:
     call.leave(v0, 1);
@@ -4284,7 +4294,7 @@ storeWeapon:
     {
         as<PickupsTakeHitFrame>(call.sp())->taken = call.reg(v0);
         const uint32_t weaponAmmo4 = as<Launcher>(call.reg(v1) - 0x190)->weaponAmmo[3];
-        const uint32_t v0Value12 = weaponAmmo4 + call.reg(s0);
+        const uint32_t v0Value12 = weaponAmmo4 + self;
         as<Launcher>(call.reg(v1) - 0x190)->weaponAmmo[3] = v0Value12;
         call.leave(v0, v0Value12);
     }
@@ -4310,6 +4320,7 @@ kindSpecial:
     }
     call.leave(a1, as<Vehicle>(call.reg(s1))->weaponAmmo[1]);
     call.leave(s0, 0);
+    self = call.reg(s0);
     call.leave(s5, 0x250000);
     call.leave(s4, call.reg(s1) + 0x22c4);
     call.leave(v1, call.reg(s1) + 0x22c8);
@@ -4319,11 +4330,12 @@ specialTotal:
         const uint32_t weaponAmmo5 = as<Launcher>(call.reg(v1) - 0x188)->weaponAmmo[1];
         const uint32_t a0Value4 = call.reg(a0) - 0x1;
         const uint32_t v1Value5 = call.reg(v1) + 4;
-        const uint32_t s0Value4 = call.reg(s0) + weaponAmmo5;
+        const uint32_t s0Value4 = self + weaponAmmo5;
         call.leave(v0, weaponAmmo5);
         call.leave(v1, v1Value5);
         call.leave(a0, a0Value4);
         call.leave(s0, s0Value4);
+        self = call.reg(s0);
     }
     if (static_cast<int64_t>(call.reg64(a0)) >= 0)
     {
@@ -4332,7 +4344,7 @@ specialTotal:
     }
     {
         const uint32_t v0Value13 = call.reg(s5) - 0x38f0;
-        const uint32_t s0Value5 = call.reg(s0) - call.reg(a1);
+        const uint32_t s0Value5 = self - call.reg(a1);
         const uint32_t v0Value14 = call.reg(s2) + v0Value13;
         const uint32_t skillShotCharging2 = as<Launcher>(v0Value14 - 0x214)->skillShotCharging;
         const uint32_t s0Value6 = 0x1eu - s0Value5;
@@ -4341,6 +4353,7 @@ specialTotal:
         call.leave(v1, 0x1e);
         call.leave(a0, skillShotCharging2);
         call.leave(s0, s0Value6);
+        self = call.reg(s0);
     }
     if (call.reg64(v0) == 0)
     {
@@ -4348,6 +4361,7 @@ specialTotal:
         goto specialFull;
     }
     call.move(s0, a0);
+    self = call.reg(s0);
     goto specialFullMessage;
 specialFull:
     call.leave(v0, 1);
@@ -4366,7 +4380,7 @@ specialFullMessage:
     {
         const uint32_t a0Value5 = call.reg(s4) + call.reg(v0);
         const uint32_t weaponAmmo6 = as<Launcher>(a0Value5 - 0x198)->weaponAmmo[5];
-        const uint32_t v1Value6 = weaponAmmo6 + call.reg(s0);
+        const uint32_t v1Value6 = weaponAmmo6 + self;
         const uint32_t v0Value16 = static_cast<int64_t>(wide(v1Value6)) < 2;
         as<Launcher>(a0Value5 - 0x198)->weaponAmmo[5] = v1Value6;
         call.leave(v0, v0Value16);
@@ -4445,17 +4459,19 @@ specialMessage:
     call.leave(v1, call.reg(s4) + 4);
 countSpecial:
     call.leave(s0, 0);
+    self = call.reg(s0);
     call.leave(a0, 7);
 specialCount:
     {
         const uint32_t weaponAmmo7 = as<Launcher>(call.reg(v1) - 0x188)->weaponAmmo[1];
         const uint32_t a0Value6 = call.reg(a0) - 0x1;
         const uint32_t v1Value7 = call.reg(v1) + 4;
-        const uint32_t s0Value7 = call.reg(s0) + weaponAmmo7;
+        const uint32_t s0Value7 = self + weaponAmmo7;
         call.leave(v0, weaponAmmo7);
         call.leave(v1, v1Value7);
         call.leave(a0, a0Value6);
         call.leave(s0, s0Value7);
+        self = call.reg(s0);
     }
     if (static_cast<int64_t>(call.reg64(a0)) >= 0)
     {
@@ -4528,7 +4544,7 @@ kindRepair:
             goto repair;
     }
     // type: s0 Pickups
-    as<Pickups>(call.reg(s0))->regenCounter[8] = 0;
+    as<Pickups>(self)->regenCounter[8] = 0;
     goto taken;
 repair:
     {
@@ -4545,7 +4561,7 @@ repair:
     }
     if (call.callGuest(8, kVehicleRestoreHealth, kHealthRestored)) return;
 healthRestored:
-    element<&Pickups::regenCounter>(call.reg(s0) + 0x217c) = 0;
+    element<&Pickups::regenCounter>(self + 0x217c) = 0;
     goto taken;
 kindUnlock10:
     {
@@ -4812,6 +4828,7 @@ done:
     call.leave64(s2, as<PickupsTakeHitFrame>(call.sp())->savedS2);
     call.leave64(s1, as<PickupsTakeHitFrame>(call.sp())->savedS1);
     call.leave64(s0, as<PickupsTakeHitFrame>(call.sp())->savedS0);
+    self = call.reg(s0);
     call.leave(sp, call.sp() + 0xb0);
     return;
 }
@@ -4833,6 +4850,7 @@ TMB_ROUTINE(0x1562c0, "GetClosestPickup__7PickupsP8_fvectori", calls, none)
     {
         kMathfDist3Squared = 0x1dbae8, kSlotMeasured = 0x156330, kKindMeasured = 0x1563bc, kSlot = 0x156318, kKindSlot = 0x156388
     };
+    uint32_t pickupSlot = call.reg(s1); // what s1 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
     switch (call.from)
@@ -4861,13 +4879,14 @@ TMB_ROUTINE(0x1562c0, "GetClosestPickup__7PickupsP8_fvectori", calls, none)
         goto byKind;
     call.leave(v1, fieldAt<&Pickups::slotCount>(call.reg(s2) + 0x2158));
     call.leave(s1, call.reg(s2) + 0x44);
+    pickupSlot = call.reg(s1);
     call.leave(s0, 0);
     if (static_cast<int64_t>(call.reg64(v1)) <= 0)
         goto result;
 slot:
     // type: s1 PickupSlot
     {
-        const uint32_t cs = as<PickupSlot>(call.reg(s1))->cs;
+        const uint32_t cs = as<PickupSlot>(pickupSlot)->cs;
         const uint32_t drawMe = as<HierCsPool>(cs)->drawMe;
         const uint32_t a1Value = cs + 0x10;
         call.leave(v0, drawMe);
@@ -4888,10 +4907,11 @@ nextSlot:
     {
         const uint32_t s0Value = call.reg(s0) + 1;
         const uint32_t v0Value = static_cast<int64_t>(wide(s0Value)) < static_cast<int64_t>(call.reg64(v1));
-        const uint32_t s1Value = call.reg(s1) + 0xc;
+        const uint32_t s1Value = pickupSlot + 0xc;
         call.leave(v0, v0Value);
         call.leave(s0, s0Value);
         call.leave(s1, s1Value);
+        pickupSlot = call.reg(s1);
     }
     if (call.reg64(v0) != 0)
     {
@@ -4926,8 +4946,9 @@ kindSlot:
         const uint32_t byTypeList = element<&Pickups::byTypeList>(v0Value4);
         call.leave(v0, v0Value4);
         call.leave(s1, byTypeList);
+        pickupSlot = call.reg(s1);
     }
-    call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(s1), call.reg(v1)));
+    call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, pickupSlot, call.reg(v1)));
     {
         const uint32_t v1Value = call.reg(v0) + call.reg(s3);
         // type: v1Value PickupSlot 0x8
@@ -4996,6 +5017,7 @@ done:
     call.leave64(s3, as<PickupsGetClosestPickupFrame>(call.sp())->savedS3);
     call.leave64(s2, as<PickupsGetClosestPickupFrame>(call.sp())->savedS2);
     call.leave64(s1, as<PickupsGetClosestPickupFrame>(call.sp())->savedS1);
+    pickupSlot = call.reg(s1);
     call.leave64(s0, as<PickupsGetClosestPickupFrame>(call.sp())->savedS0);
     f[20] = as<PickupsGetClosestPickupFrame>(call.sp())->savedF20;
     call.leave(sp, call.sp() + 0xb0);

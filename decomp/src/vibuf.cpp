@@ -1538,6 +1538,7 @@ TMB_ROUTINE(0x202f70, "viBufFlush__FP5ViBuf", calls, none)
     {
         kWaitSema = 0x2235e0, kAfterWaitSema = 0x202f88
     };
+    uint32_t viBuf = call.reg(s0); // what s0 holds (a resume re-enters here)
     switch (call.from)
     {
     case 0:
@@ -1553,12 +1554,13 @@ TMB_ROUTINE(0x202f70, "viBufFlush__FP5ViBuf", calls, none)
         const uint32_t sema = as<VideoDec>(static_cast<uint32_t>(a0Value) - 0x48)->sema;
         call.leave(a0, sema);
         call.leave64(s0, a0Value);
+        viBuf = call.reg(s0);
     }
     if (call.callGuest(8, kWaitSema, kAfterWaitSema)) return;
 afterWaitSema:
     {
-        const uint32_t readBytes = as<VideoDec>(call.reg(s0) - 0x48)->readBytes;
-        const uint32_t sema2 = as<VideoDec>(call.reg(s0) - 0x48)->sema;
+        const uint32_t readBytes = as<VideoDec>(viBuf - 0x48)->readBytes;
+        const uint32_t sema2 = as<VideoDec>(viBuf - 0x48)->sema;
         const uint32_t a1Value = readBytes + 0x7ff;
         const uint64_t savedRa = as<ViBufFlushFrame>(call.sp())->savedRa;
         const uint32_t v0Value = static_cast<int64_t>(0xffffffffffffffffull) < static_cast<int64_t>(wide(a1Value));
@@ -1574,7 +1576,7 @@ afterWaitSema:
     {
         const uint32_t v1Value2 = static_cast<uint32_t>(static_cast<int32_t>(call.reg(v1)) >> 11);
         const uint32_t v1Value3 = v1Value2 << 11;
-        as<VideoDec>(call.reg(s0) - 0x48)->readBytes = v1Value3;
+        as<VideoDec>(viBuf - 0x48)->readBytes = v1Value3;
         call.leave(v1, v1Value3);
     }
     call.close64(0x20, {{s0, 0}});

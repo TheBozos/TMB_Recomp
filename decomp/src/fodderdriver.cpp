@@ -337,6 +337,8 @@ TMB_ROUTINE(0x12c540, "reattach__12FodderDriverP12AttractPoint", calls, none)
 {
     using namespace drs_fodderdriver;
     constexpr uint32_t kRemoved = 0x12c56c;
+    uint32_t self = call.reg(s0); // what s0 holds (a resume re-enters here)
+    uint32_t attractPoint = call.reg(s1); // what s1 holds (a resume re-enters here)
     switch (call.from)
     {
     case 0:
@@ -347,11 +349,13 @@ TMB_ROUTINE(0x12c540, "reattach__12FodderDriverP12AttractPoint", calls, none)
             const uint32_t attachedPoint = as<FodderDriver>(static_cast<uint32_t>(a0Value))->attachedPoint;
             call.leave(a0, attachedPoint);
             call.leave64(s0, a0Value);
+            self = call.reg(s0);
             call.leave64(s1, a1Value);
+            attractPoint = call.reg(s1);
         }
         if (call.reg64(a0) == call.reg64(s1))
             return call.close64(0x30, {{ra, 0x20}, {s1, 0x10}, {s0, 0}});
-        call.leave(a1, as<FodderDriver>(call.reg(s0))->vehicle);
+        call.leave(a1, as<FodderDriver>(self)->vehicle);
         if (call.callGuest(8, kRemoveOccupant, kRemoved))
             return;
         break;
@@ -360,9 +364,9 @@ TMB_ROUTINE(0x12c540, "reattach__12FodderDriverP12AttractPoint", calls, none)
     default:
         return;
     }
-    as<FodderDriver>(call.reg(s0))->attachedPoint = call.reg(s1);
+    as<FodderDriver>(self)->attachedPoint = attractPoint;
     call.move(a0, s1);
-    call.leave(a1, as<FodderDriver>(call.reg(s0))->vehicle);
+    call.leave(a1, as<FodderDriver>(self)->vehicle);
     call.close64(0x30, {{ra, 0x20}, {s1, 0x10}, {s0, 0}});
     call.jumpGuest(kAddOccupant);
 }
@@ -502,6 +506,7 @@ TMB_ROUTINE(0x12cb70, "isIntersectionClear__12FodderDriverP12AttractPoint", call
         kWidth1 = 0x12cb90, kWidth2 = 0x12cba0, kLoop = 0x12cbc0, kMeasured = 0x12cbcc
     };
     constexpr uint32_t kF20 = 0x30;
+    uint32_t vehicle = call.reg(s0); // what s0 holds (a resume re-enters here)
     uint32_t attractPoint = call.reg(s1); // what s1 holds (a resume re-enters here)
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
@@ -516,6 +521,7 @@ TMB_ROUTINE(0x12cb70, "isIntersectionClear__12FodderDriverP12AttractPoint", call
             call.write<uint32_t>(call.sp() + kF20, f[20]);
             const uint64_t a0Value = call.reg64(a0);
             call.leave64(s0, a0Value);
+            vehicle = call.reg(s0);
             call.leave64(s1, a1Value);
         }
         if (call.callGuest(8, kGetHalfLaneWidth, kWidth1))
@@ -535,6 +541,7 @@ TMB_ROUTINE(0x12cb70, "isIntersectionClear__12FodderDriverP12AttractPoint", call
         const uint32_t occupant = std::bit_cast<uint32_t>(as<FVector>(attractPoint)->w);
         // type: occupant Vehicle
         call.leave(s0, occupant);
+        vehicle = call.reg(s0);
         // type: s0 Vehicle
         f[0] = bozo::fmul(ctx, f[0], f[1]);
         f[20] = bozo::fmul(ctx, f[20], f[1]);
@@ -571,8 +578,9 @@ TMB_ROUTINE(0x12cb70, "isIntersectionClear__12FodderDriverP12AttractPoint", call
         call.leave64(v0, 0);
         if (bozo::fcond(ctx))
             break;
-        const uint32_t occupant = as<Vehicle>(call.reg(s0))->nextAtPoint;
+        const uint32_t occupant = as<Vehicle>(vehicle)->nextAtPoint;
         call.leave(s0, occupant);
+        vehicle = call.reg(s0);
         // type: s0 Vehicle
         if (occupant == 0)
         {
@@ -995,6 +1003,7 @@ TMB_ROUTINE(0x12bde8, "initToPoint__12FodderDriverP7Vehiclei", calls, none)
         kNormalized = 0x12bebc, kPicked = 0x12bec8, kCrossed = 0x12bed8, kWidth = 0x12bee4, kScaled = 0x12bef4,
         kAdded = 0x12bf04, kLaned = 0x12bf0c, kHeading = 0x12bf14, kPlaced = 0x12bf24
     };
+    uint32_t attractPoint = call.reg(s0); // what s0 holds (a resume re-enters here)
     uint32_t self = call.reg(s1); // what s1 holds (a resume re-enters here)
     uint32_t *f = call.ctx->fu;
     switch (call.from)
@@ -1040,6 +1049,7 @@ TMB_ROUTINE(0x12bde8, "initToPoint__12FodderDriverP7Vehiclei", calls, none)
         const uint32_t record = as<AttractorPoints>(points)->points + offset;
         // type: record AttractPoint
         call.leave(s0, record);
+        attractPoint = call.reg(s0);
         as<FodderDriver>(self)->currentPoint = record;
         call.leave(a1, static_cast<uint32_t>(static_cast<int32_t>(as<AttractPoint>(record)->linkCount)) - 1);
         if (call.callGuest(8, kMathfRand, kRolled))
@@ -1054,7 +1064,7 @@ TMB_ROUTINE(0x12bde8, "initToPoint__12FodderDriverP7Vehiclei", calls, none)
             const uint32_t points = sdata->FodderDriver_s_points;
             // type: points AttractorPoints
             // type: s0 AttractPoint
-            const uint32_t s0Value = call.reg(s0) + v0Value;
+            const uint32_t s0Value = attractPoint + v0Value;
             const uint32_t current = as<FodderDriver>(driver)->currentPoint;
             const uint32_t link = static_cast<uint32_t>(static_cast<int32_t>(element<&AttractPoint::links>(s0Value + 0x10))) << 5;
             const uint64_t s2Value = call.reg64(s2);
@@ -1067,6 +1077,7 @@ TMB_ROUTINE(0x12bde8, "initToPoint__12FodderDriverP7Vehiclei", calls, none)
             call.leave64(a1, s2Value);
             call.leave(a2, current);
             call.leave(s0, s0Value);
+            attractPoint = call.reg(s0);
         }
         if (call.callGuest(8, kAddOccupant, kOccupied))
             return;

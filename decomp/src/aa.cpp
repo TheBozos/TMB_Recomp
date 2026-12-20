@@ -97,6 +97,7 @@ TMB_ROUTINE(0x1bd330, "setEnlarge__12MotionBlurAAfi", calls, none)
     {
         kViewGetDef = 0x1fe560, kAfterViewGetDef = 0x1bd394
     };
+    uint32_t motionBlurPacket = call.reg(s1); // what s1 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
     switch (call.from)
@@ -119,8 +120,10 @@ TMB_ROUTINE(0x1bd330, "setEnlarge__12MotionBlurAAfi", calls, none)
         call.leave(at, 0x42c80000);
         call.leave(v0, 0x500000);
         call.leave(s1, 0x140);
+        motionBlurPacket = call.reg(s1);
     }
-    call.leave64(s1, bozo::mult(ctx->hi, ctx->lo, call.reg(a0), call.reg(s1)));
+    call.leave64(s1, bozo::mult(ctx->hi, ctx->lo, call.reg(a0), motionBlurPacket));
+    motionBlurPacket = call.reg(s1);
     {
         f[12] = bozo::fdiv(ctx, f[12], f[1]);
         // fb1Packet;
@@ -128,8 +131,8 @@ TMB_ROUTINE(0x1bd330, "setEnlarge__12MotionBlurAAfi", calls, none)
         // fb0Packet;
         as<MotionBlurAASetEnlargeFrame>(call.sp())->savedS0 = call.reg64(s0);
         as<MotionBlurAASetEnlargeFrame>(call.sp())->savedRa = call.reg64(ra);
-        const uint32_t s2Value = call.reg(s1) + sym::fb1Packet.address;
-        const uint32_t s1Value = call.reg(s1) + v0Value;
+        const uint32_t s2Value = motionBlurPacket + sym::fb1Packet.address;
+        const uint32_t s1Value = motionBlurPacket + v0Value;
         f[0] = bozo::ps2f::toInt(f[12]);
         const uint32_t s0Value = f[0];
         const uint32_t s0Value2 = s0Value << 16;
@@ -137,6 +140,7 @@ TMB_ROUTINE(0x1bd330, "setEnlarge__12MotionBlurAAfi", calls, none)
         call.leave(v0, v0Value);
         call.leave(s0, s0Value3);
         call.leave(s1, s1Value);
+        motionBlurPacket = call.reg(s1);
         call.leave(s2, s2Value);
     }
     if (call.callGuest(8, kViewGetDef, kAfterViewGetDef)) return;
@@ -151,12 +155,12 @@ afterViewGetDef:
         const uint32_t v1Value = offsetX << 4;
         const uint32_t v1Value2 = v1Value + 8;
         const uint32_t v1Value3 = call.reg(s0) + v1Value2;
-        as<MotionBlurPacket>(call.reg(s1))->uv0U = v1Value3;
+        as<MotionBlurPacket>(motionBlurPacket)->uv0U = v1Value3;
         const uint32_t offsetY = as<ViewportDef>(call.reg(v0))->offsetY;
         const uint32_t a0Value = offsetY << 4;
         const uint32_t a0Value2 = a0Value + 8;
         const uint32_t a0Value3 = call.reg(s0) + a0Value2;
-        as<MotionBlurPacket>(call.reg(s1))->uv0V = a0Value3;
+        as<MotionBlurPacket>(motionBlurPacket)->uv0V = a0Value3;
         const uint32_t offsetX2 = as<ViewportDef>(call.reg(v0))->offsetX;
         const uint32_t v1Value4 = offsetX2 << 4;
         const uint32_t v1Value5 = v1Value4 + 8;
@@ -174,14 +178,14 @@ afterViewGetDef:
         const uint32_t a0Value6 = a1Value + a0Value5;
         const uint32_t v1Value8 = v1Value7 + 8;
         const uint32_t a0Value7 = a0Value6 + v1Value8;
-        as<MotionBlurPacket>(call.reg(s1))->uv1U = a0Value7;
+        as<MotionBlurPacket>(motionBlurPacket)->uv1U = a0Value7;
         const uint32_t height = as<ViewportDef>(call.reg(v0))->height;
         const uint32_t offsetY3 = as<ViewportDef>(call.reg(v0))->offsetY;
         const uint32_t v1Value9 = height << 4;
         const uint32_t v1Value10 = a1Value + v1Value9;
         const uint32_t a0Value8 = offsetY3 << 4;
         const uint32_t v1Value11 = v1Value10 + a0Value8;
-        as<MotionBlurPacket>(call.reg(s1))->uv1V = v1Value11;
+        as<MotionBlurPacket>(motionBlurPacket)->uv1V = v1Value11;
         const uint64_t savedS1 = as<MotionBlurAASetEnlargeFrame>(call.sp())->savedS1;
         const uint32_t width2 = as<ViewportDef>(call.reg(v0))->width;
         const uint32_t offsetX4 = as<ViewportDef>(call.reg(v0))->offsetX;
@@ -205,6 +209,7 @@ afterViewGetDef:
         call.leave(a1, a1Value3);
         call.leave64(s0, savedS0);
         call.leave64(s1, savedS1);
+        motionBlurPacket = call.reg(s1);
         call.leave64(s2, savedS2);
         call.leave64(ra, savedRa);
     }

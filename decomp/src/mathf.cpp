@@ -2846,6 +2846,8 @@ TMB_ROUTINE(0x1dc6c0, "mathfNormalizeQuaternion__FP8_fvectorT0", calls, none)
         s0 = 16, s1 = 17, ra = 31
     };
     constexpr uint32_t kSqrtf = 0x2142d0, kRooted = 0x1dc744, kOne = 0x3f800000;
+    uint32_t fVector = call.reg(s0); // what s0 holds (a resume re-enters here)
+    uint32_t fvector = call.reg(s1); // what s1 holds (a resume re-enters here)
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
     const auto close = [&] { call.close64(0x30, {{ra, 0x20}, {s1, 0x10}, {s0, 0}}); };
@@ -2854,7 +2856,8 @@ TMB_ROUTINE(0x1dc6c0, "mathfNormalizeQuaternion__FP8_fvectorT0", calls, none)
         call.open64(0x30, {{s1, 0x10}, {s0, 0}, {ra, 0x20}});
         f[4] = call.read<uint32_t>(call.reg(28) + 0xffffb814u); // 0x4fa684
         call.move(s0, a1);
-        const uint32_t q = call.reg(s0);
+        fVector = call.reg(s0);
+        const uint32_t q = fVector;
         f[5] = std::bit_cast<uint32_t>(as<FVector>(q)->x);
         f[3] = std::bit_cast<uint32_t>(as<FVector>(q)->y);
         f[2] = bozo::fmul(ctx, f[5], f[5]);
@@ -2868,6 +2871,7 @@ TMB_ROUTINE(0x1dc6c0, "mathfNormalizeQuaternion__FP8_fvectorT0", calls, none)
         f[12] = bozo::fadd(ctx, f[2], f[0]);
         bozo::fcompare(ctx, bozo::ps2f::le(f[4], f[12]));
         call.move(s1, a0);
+        fvector = call.reg(s1);
         if (!bozo::fcond(ctx))
         {
             f[0] = call.read<uint32_t>(call.reg(28) + 0xffffb818u); // 0x4fa688
@@ -2881,15 +2885,15 @@ TMB_ROUTINE(0x1dc6c0, "mathfNormalizeQuaternion__FP8_fvectorT0", calls, none)
         {
             if (call.callGuest(8, kSqrtf, kRooted))
                 return;
-            f[5] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s0))->x);
+            f[5] = std::bit_cast<uint32_t>(as<FVector>(fVector)->x);
         }
     }
     else if (call.from == kRooted)
     // type: s0 FVector
-        f[5] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s0))->x);
+        f[5] = std::bit_cast<uint32_t>(as<FVector>(fVector)->x);
     else
         return;
-    const uint32_t q = call.reg(s0), out = call.reg(s1);
+    const uint32_t q = fVector, out = fvector;
     // type: out FVector
     // type: q FVector
     call.leave(at, kOne);
@@ -3981,6 +3985,7 @@ TMB_ROUTINE(0x1dc488, "mathfMatrixFromCsAndPlane__FPA3_fP3_csP8_fvector", calls,
     {
         kMathfCrossProduct = 0x1da6a8, kMathfNormalize = 0x1da778, kMathfCopyVector = 0x1daf88, kNormalCopied = 0x1dc4bc, kRow0Crossed = 0x1dc4cc, kRow1FromCs = 0x1dc510, kRow1Normalized = 0x1dc51c, kTempCrossed = 0x1dc52c, kRow0Normalized = 0x1dc540, kRow1Again = 0x1dc550, kRow1Done = 0x1dc55c, kRow0Kept = 0x1dc56c, kTempCrossed2 = 0x1dc57c, kRow1Normalized2 = 0x1dc590, kRow0Again = 0x1dc5a0, kRow0Done = 0x1dc5ac
     };
+    uint32_t matrix4 = call.reg(s0); // what s0 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
     switch (call.from)
@@ -4026,6 +4031,7 @@ TMB_ROUTINE(0x1dc488, "mathfMatrixFromCsAndPlane__FPA3_fP3_csP8_fvector", calls,
         call.leave(a0, s2Value);
         call.leave64(a1, a2Value);
         call.leave64(s0, a0Value);
+        matrix4 = call.reg(s0);
         call.leave(s1, s1Value);
         call.leave(s2, s2Value);
         call.leave64(s3, a1Value);
@@ -4038,10 +4044,10 @@ normalCopied:
     if (call.callGuest(8, kMathfCrossProduct, kRow0Crossed)) return;
 row0Crossed:
     // type: s0 Matrix4
-    f[0] = std::bit_cast<uint32_t>(as<Matrix4>(call.reg(s0))->m00);
-    f[2] = std::bit_cast<uint32_t>(as<Matrix4>(call.reg(s0))->m01);
+    f[0] = std::bit_cast<uint32_t>(as<Matrix4>(matrix4)->m00);
+    f[2] = std::bit_cast<uint32_t>(as<Matrix4>(matrix4)->m01);
     f[0] = f[0] & 0x7FFFFFFFu;
-    f[1] = std::bit_cast<uint32_t>(as<Matrix4>(call.reg(s0))->m02);
+    f[1] = std::bit_cast<uint32_t>(as<Matrix4>(matrix4)->m02);
     f[2] = f[2] & 0x7FFFFFFFu;
     f[3] = call.read<uint32_t>(0x4fa67c); // 0.96f
     f[1] = f[1] & 0x7FFFFFFFu;
@@ -4068,7 +4074,7 @@ tempCrossed:
     f[0] = as<MathfMatrixFromCsAndPlaneFrame>(call.sp())->crossZ;
     call.move(a0, s0);
     call.move(a1, s0);
-    as<Matrix4>(call.reg(s0))->m02 = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
+    as<Matrix4>(matrix4)->m02 = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
     if (call.callGuest(8, kMathfNormalize, kRow0Normalized)) return;
 row0Normalized:
     call.move(a1, s0);
@@ -4095,7 +4101,7 @@ tempCrossed2:
     call.move(a0, s1);
     call.move(a1, s1);
     // type: s0 Matrix4
-    as<Matrix4>(call.reg(s0))->m12 = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
+    as<Matrix4>(matrix4)->m12 = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
     if (call.callGuest(8, kMathfNormalize, kRow1Normalized2)) return;
 row1Normalized2:
     call.move(a1, s1);
@@ -4113,6 +4119,7 @@ done:
     call.leave64(s2, as<MathfMatrixFromCsAndPlaneFrame>(call.sp())->savedS2);
     call.leave64(s1, as<MathfMatrixFromCsAndPlaneFrame>(call.sp())->savedS1);
     call.leave64(s0, as<MathfMatrixFromCsAndPlaneFrame>(call.sp())->savedS0);
+    matrix4 = call.reg(s0);
     call.leave(sp, call.sp() + 0x60);
     return;
 }

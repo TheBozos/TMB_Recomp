@@ -99,6 +99,7 @@ TMB_ROUTINE(0x189050, "thunderstormCreate__FP8_fvectorf", calls, none)
         kMemset = 0x21d0b8, kCopyVector = 0x1daf88, kParticleCreateFx = 0x1e67d0, kCleared = 0x189088,
         kCopied = 0x1890a4, kCreated = 0x1890d0, kOne = 0x3f800000, kStormFx = 0x24
     };
+    uint32_t fvector = call.reg(s1); // what s1 holds (a resume re-enters here)
     uint32_t *f = call.ctx->fu;
     switch (call.from)
     {
@@ -110,6 +111,7 @@ TMB_ROUTINE(0x189050, "thunderstormCreate__FP8_fvectorf", calls, none)
         as<ThunderstormCreateFrame>(call.sp())->savedF20 = f[20];
         call.leave(v0, 0xffffffffu);
         call.move(s1, a0);
+        fvector = call.reg(s1);
         f[20] = f[12];
         if (handle != 0xffffffffu)
             goto done;
@@ -124,7 +126,7 @@ TMB_ROUTINE(0x189050, "thunderstormCreate__FP8_fvectorf", calls, none)
         call.leave(s0, sym::smoothCloudPos);
         as<ThunderstormCreateFrame>(call.sp())->paramSize = f[20];
         call.move(a1, s1);
-        sdata->cloudPos_4fbe10 = call.reg(s1);
+        sdata->cloudPos_4fbe10 = fvector;
         call.move(a0, s0);
         if (call.callGuest(8, kCopyVector, kCopied))
             return;

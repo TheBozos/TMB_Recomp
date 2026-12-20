@@ -21,7 +21,7 @@ from tmb_decomp_propagate import signature  # noqa: E402
 
 SAVED = [16, 17, 18, 19, 20, 21, 22, 23, 30]
 WRITE = re.compile(r'\bcall\.(?:leave|leave64|move|leaveQuad|leaveCopy)\((\w+),\s*(.*)\);')
-CLOSE = re.compile(r'\bcall\.close(?:64)?\(\s*0x[0-9a-f]+\s*,\s*\{(.*)\}\s*\)')
+CLOSE = re.compile(r'\bcall\.close(?:64)?\(\s*[^,{}]+,\s*\{(.*)\}\s*\)')
 LAMBDA = re.compile(r'\bauto\s*&?\s*(\w+)\s*=\s*\[([^\]]*)\]')
 
 
@@ -65,46 +65,94 @@ def process(path, stats):
         for r in SAVED:
             toks = reg_tokens(r)
             wpat = re.compile(r'\bcall\.(?:leave|leave64|move|leaveQuad|leaveCopy)\((?:%s),' % toks)
+            if re.search(r'^\s*uint32_t \w+ = call\.reg\((?:%s)\); // what' % toks, body, re.M):
+                continue  # mirrored already
             ws = [k for k in range(o + 1, b) if wpat.search(code[k])]
-            if len(ws) != 1:
+            if not ws:
                 continue
             w = ws[0]
-            p = w - 1
-            while p > o and not code[p].strip():
-                p -= 1
-            if not code[p].rstrip().endswith((';', '{', '}', ':')):
+            braceless = False
+            for w_ in ws:
+                p = w_ - 1
+                while p > o and not code[p].strip():
+                    p -= 1
+                if not code[p].rstrip().endswith((';', '{', '}', ':')):
+                    braceless = True
+            if braceless:
                 stats['x_brace'] += 1
                 continue
-            # the restores: only where the routine returns
+            # the restores: only where the routine returns (nothing reads the register after one)
             ok = True
             closers = set()
+            reads0 = re.compile(r'\bcall\.reg\((?:%s)\)' % toks)
+            spans = []  # the lambdas' bodies: (definition line, last line, name)
+            for q in range(o + 1, b):
+                lm = LAMBDA.search(code[q])
+                if lm:
+                    depth, e2 = 0, q
+                    seen = False
+                    while e2 < b:
+                        depth += code[e2].count('{') - code[e2].count('}')
+                        seen = seen or '{' in code[e2]
+                        if seen and depth <= 0:
+                            break
+                        e2 += 1
+                    spans.append((q, e2, lm[1]))
             for k in range(o + 1, b):
-                c = CLOSE.search(code[k])
-                if c and re.search(r'\{\s*(?:%s)\s*,' % toks, c[1]):
-                    nxt = k + 1
-                    while nxt < b and not code[nxt].strip():
-                        nxt += 1
-                    rest = code[k][c.end():].strip().lstrip(';').strip()
-                    if rest.startswith('}'):  # a one-line lambda: `[&] { ...close...; };`
-                        lm = LAMBDA.search(code[k])
-                        if lm:
-                            closers.add(lm[1])
-                            continue
-                    if re.match(r'^\s*call\.jump\w*\(', code[nxt]):  # a tail call
-                        nxt += 1
-                        while nxt < b and not code[nxt].strip():
-                            nxt += 1
-                    if re.match(r'^\s*(?:return\b|\};?\s*$|\}\s*$)', code[nxt]):
-                        # the end of a lambda (its name from the definition above) or a return
-                        if re.match(r'^\s*\};', code[nxt]):
-                            q = k
-                            while q > o and not LAMBDA.search(code[q]):
-                                q -= 1
-                            lm = LAMBDA.search(code[q])
-                            if lm:
-                                closers.add(lm[1])
+                if not re.search(r'\bcall\.close(?:64)?\(', code[k]):
+                    continue
+                inside = [sp_ for sp_ in spans if sp_[0] <= k <= sp_[1]]
+                if inside:  # a restore in a lambda: every call of it must return
+                    q, e2, n = inside[-1]
+                    if not any(reads0_ := re.search(r'\bcall\.reg\((?:%s)\)' % toks, code[j]) for j in range(k + 1, e2 + 1)):
+                        closers.add(n)
                         continue
                     ok = False
+                    break
+                e, stmt = k, code[k]
+                while stmt.count('(') > stmt.count(')') and e + 1 < b:
+                    e += 1
+                    stmt += ' ' + code[e].strip()
+                c = CLOSE.search(stmt)
+                if not c:
+                    ok = False  # a restore we cannot read
+                    break
+                if not re.search(r'\{\s*(?:%s)\s*,' % toks, c[1]):
+                    continue
+                if re.search(r'\breturn\s+call\.close', stmt):
+                    continue
+                rest = stmt[c.end():].strip().lstrip(';').strip()
+                if rest.startswith('}'):  # a one-line lambda: `[&] { ...close...; };`
+                    lm = LAMBDA.search(stmt)
+                    if lm:
+                        closers.add(lm[1])
+                        continue
+                nxt = e + 1
+                while nxt < b and not code[nxt].strip():
+                    nxt += 1
+                if nxt < b and re.match(r'^\s*\};', code[nxt]):  # the end of a lambda
+                    q = k
+                    while q > o and not LAMBDA.search(code[q]):
+                        q -= 1
+                    lm = LAMBDA.search(code[q])
+                    if lm:
+                        closers.add(lm[1])
+                        continue
+                    ok = False
+                    break
+                # straight on to the return, the routine's end or a tail call: no label, no read of it, no lambda
+                j = e + 1
+                while j < b:
+                    t = code[j].strip()
+                    if re.match(r'^return\b|^call\.jump\w*\(', t):
+                        break
+                    if re.match(r'^\w+:$|^case\b|^default:', t) or reads0.search(t) or \
+                            any(re.search(r'\b%s\s*\(' % re.escape(n), t) for n in lambdas):
+                        ok = False
+                        break
+                    j += 1
+                if not ok:
+                    break
             for k in range(o + 1, b):
                 for n in closers:
                     if re.search(r'\b%s\s*\(' % re.escape(n), code[k]) and not LAMBDA.search(code[k]):
@@ -112,26 +160,31 @@ def process(path, stats):
                             nxt = k + 1
                             while nxt < b and not code[nxt].strip():
                                 nxt += 1
-                            if not re.match(r'^\s*return\b', code[nxt]):
+                            if nxt < b and re.match(r'^\s*call\.jump\w*\(', code[nxt]):  # a tail call
+                                nxt += 1
+                                while nxt < b and not code[nxt].strip():
+                                    nxt += 1
+                            if nxt < b and not re.match(r'^\s*return\b', code[nxt]):
                                 ok = False
             if not ok:
                 stats['x_close'] += 1
                 continue
             reads = re.compile(r'\bcall\.reg\((?:%s)\)' % toks)
-            if not any(reads.search(code[k]) for k in range(o + 1, b) if k != w):
+            if not any(reads.search(code[k]) for k in range(o + 1, b) if k not in ws):
                 continue
             # the name
             facts = set(re.findall(r'//\s*type:\s*(?:%s)\s+(\w+)\s*$' % toks, body, re.M))
             wexpr = WRITE.search(code[w])[2].strip()
             cands = []
+            many = len(ws) > 1  # written more than once: named only by its type
             if own and facts == {own}:
                 cands.append('self')
             if len(facts) == 1:
                 cands.append(camel(next(iter(facts)).lstrip('_')))
-            fm = re.search(r'->(\w+)\)*$', wexpr) or re.search(r'::(\w+)>\([^()]*\)\)*$', wexpr)
+            fm = None if many else re.search(r'->(\w+)\)*$', wexpr) or re.search(r'::(\w+)>\([^()]*\)\)*$', wexpr)
             if fm:
                 cands.append(camel(fm[1]))
-            if re.fullmatch(r'[A-Za-z_]\w*', wexpr) and not re.fullmatch(r'(?:[a-z]\d|fp|s8)Value\d*', wexpr) \
+            if not many and re.fullmatch(r'[A-Za-z_]\w*', wexpr) and not re.fullmatch(r'(?:[a-z]\d|fp|s8)Value\d*', wexpr) \
                     and wexpr not in REGNO:
                 cands.append(wexpr + 'Saved')
             # a copy of an argument: its class from the mangled name
@@ -140,7 +193,7 @@ def process(path, stats):
                 if re.fullmatch(r'\w+', wexpr) else None
             if dm:
                 src = dm[1]
-            if src in REGNO:
+            if src in REGNO and not many:
                 try:
                     sig = signature(m[1])
                 except Exception:
@@ -159,9 +212,13 @@ def process(path, stats):
             tok = WRITE.search(code[w])[1]
             ind = re.match(r'^(\s*)', lines[w])[1]
             for k in range(o + 1, b):
-                if k != w:
-                    lines[k] = reads.sub(name, lines[k])
-            lines[w] = lines[w] + '\n' + '%s%s = call.reg(%s);' % (ind, name, tok)
+                lines[k] = reads.sub(name, lines[k]) if k not in ws else lines[k]
+            for w_ in ws:
+                t_ = WRITE.search(code[w_])[1]
+                i_ = re.match(r'^(\s*)', lines[w_])[1]
+                lines[w_] = reads.sub(name, lines[w_]) + '\n' + '%s%s = call.reg(%s);' % (i_, name, t_)
+            if many:
+                stats['many'] += 1
             decls.append('    uint32_t %s = call.reg(%s); // %s' % (name, tok, 'what ' + tok + ' holds (a resume re-enters here)'))
             stats['saved'] += 1
         if decls:
@@ -194,5 +251,5 @@ def process(path, stats):
 if __name__ == '__main__':
     os.chdir(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
     files = sys.argv[1:] or sorted(glob.glob('decomp/src/*.cpp'))
-    stats = {'saved': 0, 'bail': 0, 'x_brace': 0, 'x_close': 0, 'x_name': 0}
+    stats = {'many': 0, 'saved': 0, 'bail': 0, 'x_brace': 0, 'x_close': 0, 'x_name': 0}
     print('files', sum(process(f, stats) for f in files), stats)

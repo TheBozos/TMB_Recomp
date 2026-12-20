@@ -672,6 +672,7 @@ TMB_ROUTINE(0x153318, "deactivate__14CorpseStrategy", calls, none)
     };
     constexpr uint32_t kKillFx = 0x1e70b0, kCorpseFxKilled = 0x15333c, kAccessoryFxKilled = 0x15339c;
     constexpr uint32_t kDivide39 = 0x96f96f97; // the inverse of 39 modulo 2^32: an exact division by 0x4e0 with >> 5
+    uint32_t corpseStrategy = call.reg(s0); // what s0 holds (a resume re-enters here)
     auto *ctx = call.ctx;
     const uint32_t corpses = sym::CorpseStrategy_s_corpsePool, accessories = sym::CorpseStrategy_s_accessoryPool;
     const auto finish = [&] { call.close64(0x20, {{ra, 0x10}, {s0, 0}}); };
@@ -681,21 +682,22 @@ TMB_ROUTINE(0x153318, "deactivate__14CorpseStrategy", calls, none)
     {
         call.open64(0x20, {{s0, 0}, {ra, 0x10}});
         call.move(s0, a0);
-        const uint32_t corpse = as<CorpseStrategy>(call.reg(s0))->corpse;
+        corpseStrategy = call.reg(s0);
+        const uint32_t corpse = as<CorpseStrategy>(corpseStrategy)->corpse;
         call.leave(v0, corpse);
         if (corpse == 0)
         {
-            call.leave(v0, as<CorpseStrategy>(call.reg(s0))->accessory);
+            call.leave(v0, as<CorpseStrategy>(corpseStrategy)->accessory);
             break;
         }
-        call.leave(a0, as<CorpseStrategy>(call.reg(s0))->fx);
+        call.leave(a0, as<CorpseStrategy>(corpseStrategy)->fx);
         if (call.callGuest(8, kKillFx, kCorpseFxKilled))
             return;
         [[fallthrough]];
     }
     case kCorpseFxKilled:
     {
-        const uint32_t self = call.reg(s0);
+        const uint32_t self = corpseStrategy;
         {
             const uint32_t corpse2 = as<CorpseStrategy>(self)->corpse;
             as<CorpseStrategy>(self)->fx = 0xffffffffu;
@@ -732,12 +734,12 @@ TMB_ROUTINE(0x153318, "deactivate__14CorpseStrategy", calls, none)
     {
         if (call.reg64(v0) == 0)
             return finish();
-        call.leave(a0, as<CorpseStrategy>(call.reg(s0))->fx);
+        call.leave(a0, as<CorpseStrategy>(corpseStrategy)->fx);
         if (call.callGuest(8, kKillFx, kAccessoryFxKilled))
             return;
     }
     {
-        const uint32_t self = call.reg(s0);
+        const uint32_t self = corpseStrategy;
         const uint32_t accessory = as<CorpseStrategy>(self)->accessory;
         // type: accessory CorpseAccessorySlot
         as<CorpseStrategy>(self)->fx = 0xffffffffu;
@@ -1186,6 +1188,7 @@ TMB_ROUTINE(0x152c38, "init__Q214CorpseStrategy9AccessoryP9_hierheadR8_fvectorPA
     constexpr uint32_t kCreated = 0x152c74, kListed = 0x152c80, kPlaced = 0x152ca0, kTurned = 0x152cb0,
                        kNoded = 0x152cbc, kShaped = 0x152cec, kCentred = 0x152d00;
     constexpr uint32_t kFive = 0x40a00000;
+    uint32_t corpseAccessorySlot = call.reg(s0); // what s0 holds (a resume re-enters here)
     uint32_t *f = call.ctx->fu;
     switch (call.from)
     {
@@ -1195,10 +1198,11 @@ TMB_ROUTINE(0x152c38, "init__Q214CorpseStrategy9AccessoryP9_hierheadR8_fvectorPA
         call.move(s4, a1);
         call.move(s3, a3);
         call.move(s0, a0);
-        const uint32_t cs = as<CorpseAccessorySlot>(call.reg(s0))->cs;
+        corpseAccessorySlot = call.reg(s0);
+        const uint32_t cs = as<CorpseAccessorySlot>(corpseAccessorySlot)->cs;
         call.leave(a0, cs);
         call.move(s2, a2);
-        call.leave(s1, call.reg(s0) + 0x10);
+        call.leave(s1, corpseAccessorySlot + 0x10);
         if (cs != 0)
         {
             call.move(a1, s2);
@@ -1213,37 +1217,37 @@ TMB_ROUTINE(0x152c38, "init__Q214CorpseStrategy9AccessoryP9_hierheadR8_fvectorPA
     }
     case kCreated:
         call.move(a0, v0);
-        as<CorpseAccessorySlot>(call.reg(s0))->cs = call.reg(v0);
+        as<CorpseAccessorySlot>(corpseAccessorySlot)->cs = call.reg(v0);
         if (call.callGuest(8, kAddToCsList, kListed))
             return;
         [[fallthrough]];
     case kListed:
     {
-        const uint32_t cs = as<CorpseAccessorySlot>(call.reg(s0))->cs;
+        const uint32_t cs = as<CorpseAccessorySlot>(corpseAccessorySlot)->cs;
         call.leave(v0, cs);
         as<CorpseAccessorySlot>(call.reg(s1) - 0x10)->bodyFrame = cs;
         call.move(a1, s2);
-        call.leave(a0, as<CorpseAccessorySlot>(call.reg(s0))->cs + 0x10);
+        call.leave(a0, as<CorpseAccessorySlot>(corpseAccessorySlot)->cs + 0x10);
         if (call.callGuest(8, kCopyVector, kPlaced))
             return;
         [[fallthrough]];
     }
     case kPlaced:
     placed:
-        call.leave(a0, as<CorpseAccessorySlot>(call.reg(s0))->cs + 0x20);
+        call.leave(a0, as<CorpseAccessorySlot>(corpseAccessorySlot)->cs + 0x20);
         call.move(a1, s3);
         if (call.callGuest(8, kCopyMatrix, kTurned))
             return;
         [[fallthrough]];
     case kTurned:
-        call.leave(a0, as<CorpseAccessorySlot>(call.reg(s0))->cs);
+        call.leave(a0, as<CorpseAccessorySlot>(corpseAccessorySlot)->cs);
         call.move(a1, s4);
         if (call.callGuest(8, kSetEpNode, kNoded))
             return;
         [[fallthrough]];
     case kNoded:
     {
-        const uint32_t cs = as<CorpseAccessorySlot>(call.reg(s0))->cs;
+        const uint32_t cs = as<CorpseAccessorySlot>(corpseAccessorySlot)->cs;
         call.leave(v1, cs);
         call.leave(at, kFive);
         f[12] = kFive;
@@ -1251,7 +1255,7 @@ TMB_ROUTINE(0x152c38, "init__Q214CorpseStrategy9AccessoryP9_hierheadR8_fvectorPA
         as<HierCsPool>(cs)->drawMe = 1;
         f[15] = f[12];
         f[13] = f[12];
-        const uint32_t again = as<CorpseAccessorySlot>(call.reg(s0))->cs;
+        const uint32_t again = as<CorpseAccessorySlot>(corpseAccessorySlot)->cs;
         call.leave(v0, again);
         f[14] = f[12];
         as<HierCsPool>(again)->collideMe = 0;

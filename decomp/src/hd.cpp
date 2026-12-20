@@ -344,13 +344,15 @@ TMB_ROUTINE(0x1c4d68, "hdCsSphereTest__FP12_hdCsTestPtsP9_hdResult", calls, none
     };
     constexpr uint32_t kHier = 0x1c50a0, kPrintf = 0x21d1c8, kBadCs = 0x4f22a0;
     constexpr uint32_t kTested = 0x1c4df8;
+    uint32_t hdCsTestPts = call.reg(s1); // what s1 holds (a resume re-enters here)
     switch (call.from)
     {
     case 0:
     {
         call.open64(0x30, {{s1, 0x10}, {ra, 0x20}, {s0, 0}});
         call.move(s1, a0);
-        const uint32_t cs = as<HdCsTestPts>(call.reg(s1))->cs;
+        hdCsTestPts = call.reg(s1);
+        const uint32_t cs = as<HdCsTestPts>(hdCsTestPts)->cs;
         // type: cs HierCsPool
         call.leave(a2, cs);
         if (call.reg64(a2) == 0)
@@ -379,7 +381,7 @@ TMB_ROUTINE(0x1c4d68, "hdCsSphereTest__FP12_hdCsTestPtsP9_hdResult", calls, none
         sdata->csSphereTest = 1;
         sdata->hdIgnoreInteractive_4fbe60 = id;
         sdata->csTest = 1;
-        sdata->hdCsTestPts_4fbe48 = call.reg(s1);
+        sdata->hdCsTestPts_4fbe48 = hdCsTestPts;
         if (call.callGuest(8, kHier, kTested))
             return;
         break;
@@ -393,7 +395,7 @@ TMB_ROUTINE(0x1c4d68, "hdCsSphereTest__FP12_hdCsTestPtsP9_hdResult", calls, none
         call.leave(v0, sdata->csEpNodeNull_4fb864);
         if (call.reg64(v0) == call.reg64(s0))
         {
-            const uint32_t cs = as<HdCsTestPts>(call.reg(s1))->cs;
+            const uint32_t cs = as<HdCsTestPts>(hdCsTestPts)->cs;
             // type: cs HierCsPool
             call.leave(v0, cs);
             sdata->csEpNodeNull_4fb864 = 0;
@@ -4912,6 +4914,7 @@ TMB_ROUTINE(0x1c7758, "hdBspNode__FP12_hierbspnode", calls, none)
     {
         kMulVec = 0x1da1e8, kMulTransVec = 0x1da298, kMathfDotProduct = 0x1da710, kMathfNormalize = 0x1da778, kMathfAddVector = 0x1daef0, kMathfSubVector = 0x1daf28, kMathfCopyVector = 0x1daf88, kMathfSetFVector = 0x1dc008, kBspVecTest = 0x201650, kMemset = 0x21d0b8, kOffsetInPoint = 0x1c7818, kWorldPoint = 0x1c783c, kLocalPoint = 0x1c7860, kPointPlaced = 0x1c7874, kAbovePoint = 0x1c78a8, kOffsetInPrev = 0x1c78c4, kWorldPrev = 0x1c78d8, kStep = 0x1c78ec, kLocalStep = 0x1c7904, kStillPoint = 0x1c7990, kStepClamped = 0x1c79a4, kClampedPrev = 0x1c79b8, kShortPrev = 0x1c79d4, kPrevPlaced = 0x1c79e4, kResultCleared = 0x1c7a28, kTested = 0x1c7a3c, kMirrorOffset = 0x1c7a90, kMirrorWorld = 0x1c7aa4, kMirrorStep = 0x1c7abc, kMirrorLocal = 0x1c7ae4, kMirrorPlaced = 0x1c7af4, kMirrorCleared = 0x1c7b1c, kMirrorTested = 0x1c7b30, kHitDepth = 0x1c7b90, kHitNormal = 0x1c7bc8, kHitOffset = 0x1c7bd8, kHitWorldOffset = 0x1c7bf8, kHitPoint = 0x1c7c10, kRayDir = 0x1c7d00, kRayCleared = 0x1c7d50, kRayTested = 0x1c7d64, kRayDepth = 0x1c7dbc, kRayNormal = 0x1c7de8, kRayOffset = 0x1c7dfc, kRayWorldOffset = 0x1c7e14, kRayHitPoint = 0x1c7e24, kPoint = 0x1c77d8
     };
+    uint32_t hdCurStack = call.reg(s0); // what s0 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
     switch (call.from)
@@ -5083,6 +5086,7 @@ offsetInPoint:
         call.leave(a1, hdTestPt_4fbe4c);
         call.leave64(a2, s2Value2);
         call.leave(s0, sym::hdCurStack_512730.address);
+        hdCurStack = call.reg(s0);
         call.leave(s5, sym::hdWsTestPt.address);
         call.leave(fp, (sym::hdCurStack_512730.address + 0x10));
     }
@@ -5090,7 +5094,7 @@ offsetInPoint:
 worldPoint:
     // type: s0 HdCurStack
     {
-        const uint32_t matrixIndex = as<HdCurStack>(call.reg(s0))->matrixIndex;
+        const uint32_t matrixIndex = as<HdCurStack>(hdCurStack)->matrixIndex;
         const uint32_t s1Value = call.sp() + offsetof(HdBspNodeFrame, stepX);
         // hdMatStack_512770;
         const uint32_t a0Value2 = matrixIndex << 6;
@@ -5131,6 +5135,7 @@ pointPlaced:
         call.leave(at, 0x40a00000);
         call.leave(a0, prevPtr);
         call.leave(s0, prevPtr);
+        hdCurStack = call.reg(s0);
     }
     if (call.callGuest(8, kMathfSetFVector, kAbovePoint)) return;
 abovePoint:
@@ -5171,7 +5176,7 @@ worldPrev:
 step:
     // type: s0 HdCurStack
     {
-        const uint32_t matrixIndex2 = as<HdCurStack>(call.reg(s0))->matrixIndex;
+        const uint32_t matrixIndex2 = as<HdCurStack>(hdCurStack)->matrixIndex;
         const uint64_t s2Value7 = call.reg64(s2);
         const uint64_t s1Value2 = call.reg64(s1);
         const uint32_t a0Value4 = matrixIndex2 << 6;
@@ -5200,6 +5205,7 @@ localStep:
     if (!bozo::fcond(ctx))
     {
         call.leave(s0, as<HdBspNodeFrame>(call.sp())->prevPtr);
+        hdCurStack = call.reg(s0);
         goto shortStep;
     }
     f[0] = 0;
@@ -5217,6 +5223,7 @@ localStep:
     }
     bozo::fcompare(ctx, bozo::ps2f::eq(f[1], f[0]));
     call.leave(s0, as<HdBspNodeFrame>(call.sp())->prevPtr);
+    hdCurStack = call.reg(s0);
     if (!bozo::fcond(ctx))
         goto normalizeStep;
     call.move(a1, fp);
@@ -5232,6 +5239,7 @@ clampStep:
     if (call.callGuest(8, kMathfNormalize, kStepClamped)) return;
 stepClamped:
     call.leave(s0, as<HdBspNodeFrame>(call.sp())->prevPtr);
+    hdCurStack = call.reg(s0);
     call.move(a1, s3);
     call.move(a2, s1);
     call.move(a0, s0);
@@ -5241,6 +5249,7 @@ clampedPrev:
     goto prevReady;
 shortStepReload:
     call.leave(s0, as<HdBspNodeFrame>(call.sp())->prevPtr);
+    hdCurStack = call.reg(s0);
 shortStep:
     call.move(a1, s3);
     call.move(a2, s1);
@@ -5426,6 +5435,7 @@ hit:
         call.leave(a1, normalPtr);
         call.leave(a2, 0x510000);
         call.leave(s0, sym::hdCurStack_512730.address);
+        hdCurStack = call.reg(s0);
     }
     if (call.callGuest(8, kMathfDotProduct, kHitDepth)) return;
 hitDepth:
@@ -5434,7 +5444,7 @@ hitDepth:
         const uint32_t hdResult_4fbe582 = sdata->hdResult_4fbe58;
         // hdMatStack_512770;
         f[0] = bozo::fsub(ctx, f[0], f[1]);
-        const uint32_t matrixIndex4 = element<&GameBss::hdCurStack>(call.reg(s0)).matrixIndex;
+        const uint32_t matrixIndex4 = element<&GameBss::hdCurStack>(hdCurStack).matrixIndex;
         const uint32_t v0Value7 = call.reg(s6) + hdResult_4fbe582;
         const uint32_t normalPtr2 = as<HdBspNodeFrame>(call.sp())->normalPtr;
         const uint32_t a0Value8 = matrixIndex4 << 6;
@@ -5456,7 +5466,7 @@ hitNormal:
     if (call.callGuest(8, kMathfSubVector, kHitOffset)) return;
 hitOffset:
     {
-        const uint32_t matrixIndex5 = element<&GameBss::hdCurStack>(call.reg(s0)).matrixIndex;
+        const uint32_t matrixIndex5 = element<&GameBss::hdCurStack>(hdCurStack).matrixIndex;
         // hdMatStack_512770;
         const uint64_t s2Value11 = call.reg64(s2);
         const uint32_t a0Value10 = matrixIndex5 << 6;
@@ -5510,7 +5520,7 @@ hitPoint:
     goto storeFields;
 fieldsFromStack:
     {
-        const uint64_t nodeId = as<HdCurStack>(call.reg(s0))->nodeId;
+        const uint64_t nodeId = as<HdCurStack>(hdCurStack)->nodeId;
         const uint32_t resultOffset2 = as<HdBspNodeFrame>(call.sp())->resultOffset;
         const uint32_t hdResult_4fbe585 = sdata->hdResult_4fbe58;
         const uint64_t v0Value9 = nodeId << 32;
@@ -5519,7 +5529,7 @@ fieldsFromStack:
         const uint32_t hdResult4 = resultOffset2 + hdResult_4fbe585;
         // type: hdResult4 HdResult
         as<HdResult>(hdResult4)->surface = static_cast<uint32_t>(v0Value11);
-        const uint64_t nodeFields = as<HdCurStack>(call.reg(s0))->nodeFields;
+        const uint64_t nodeFields = as<HdCurStack>(hdCurStack)->nodeFields;
         const uint64_t v1Value3 = nodeFields << 16;
         const uint64_t v1Value4 = static_cast<uint64_t>(static_cast<int64_t>(v1Value3) >> 32);
         call.leave64(v1, v1Value4);
@@ -5663,6 +5673,7 @@ rayTested:
     }
 rayHit:
     call.leave(s0, call.sp() + offsetof(HdBspNodeFrame, resultNormal));
+    hdCurStack = call.reg(s0);
     call.leave(a0, call.sp() + offsetof(HdBspNodeFrame, pointX));
     call.move(a1, s0);
     if (call.callGuest(8, kMathfDotProduct, kRayDepth)) return;
@@ -5686,6 +5697,7 @@ rayDepth:
     if (call.callGuest(8, kMulTransVec, kRayNormal)) return;
 rayNormal:
     call.leave(s0, call.sp() + offsetof(HdBspNodeFrame, mirrorX));
+    hdCurStack = call.reg(s0);
     call.move(a1, s2);
     call.move(a0, s0);
     call.leave(a2, call.reg(s1) + 0x10);
@@ -5762,6 +5774,7 @@ pointsDone:
     call.leave64(s2, as<HdBspNodeFrame>(call.sp())->savedS2);
     call.leave64(s1, as<HdBspNodeFrame>(call.sp())->savedS1);
     call.leave64(s0, as<HdBspNodeFrame>(call.sp())->savedS0);
+    hdCurStack = call.reg(s0);
     call.leave(sp, call.sp() + 0x150);
     return;
 }

@@ -621,6 +621,7 @@ TMB_ROUTINE(0x19e6f8, "showButtonPrompt__9UiMemCard", calls, none)
         kSized = 0x19e724, kPromptPov = 0x19e778, kSavePov = 0x19e7c8, kPov = 0x19e7ec
     };
     constexpr uint32_t kHierSwitch = 0x1e8; // in the shell
+    uint32_t uiMemCard = call.reg(s0); // what s0 holds (a resume re-enters here)
     uint32_t position = 0;
     switch (call.from)
     {
@@ -628,7 +629,8 @@ TMB_ROUTINE(0x19e6f8, "showButtonPrompt__9UiMemCard", calls, none)
     {
         call.open64(0x20, {{s0, 0}, {ra, 0x10}});
         call.move(s0, a0);
-        const uint32_t self = call.reg(s0);
+        uiMemCard = call.reg(s0);
+        const uint32_t self = uiMemCard;
         call.leave(v0, std::bit_cast<int32_t>(as<UiMemCard>(self)->interruptState));
         if (call.reg64(v0) != 0)
         {
@@ -685,7 +687,7 @@ TMB_ROUTINE(0x19e6f8, "showButtonPrompt__9UiMemCard", calls, none)
     }
     case kSized:
     sized:
-        call.leave(a3, call.reg(s0) + 0x168);
+        call.leave(a3, uiMemCard + 0x168);
         call.close64(0x20, {{ra, 0x10}, {s0, 0}});
         call.leave(a0, 0);
         call.leave(a1, 0x140);
@@ -5029,6 +5031,7 @@ TMB_ROUTINE(0x1a3230, "printSavedGameList__9UiMemCardRbP17TmCoopMemCardDataP15Tm
     {
         kDoesTwistedSaveExist = 0x18be18, kDoesCoopSaveExist = 0x18bf98, kSpGetGameListing = 0x18c5a8, kCoopGetGameListing = 0x18c958, kTextSize = 0x19f118, kGetLevelNames = 0x1a3650, kDoStandardAccessChecks = 0x1a39e8, kSetMaxSelect = 0x1a3b50, kFontSpritePrintXY = 0x1c44a8, kFontSpritePrintCenteredXY = 0x1c44d8, kFontSetCursorAtSubPixel = 0x1c47b8, kFptodp = 0x219b38, kSprintf = 0x21d6f0, kCountSet = 0x1a3290, kChecked = 0x1a32b8, kSpExists = 0x1a32e4, kSpListed = 0x1a3314, kCoopExists = 0x1a332c, kCoopListed = 0x1a3350, kCursorSet = 0x1a3398, kSaveTitled = 0x1a33c4, kLoadTitled = 0x1a33e4, kCurrentSized = 0x1a3420, kRowSized = 0x1a3438, kCoopNamed = 0x1a345c, kSpNamed = 0x1a348c, kEmptyFormatted = 0x1a34b0, kSpNumbered = 0x1a3504, kSpFormatted = 0x1a3534, kCoopNumbered = 0x1a357c, kCoopFormatted = 0x1a35bc, kRowPrinted = 0x1a35f4, kListDone = 0x1a3618, kNoneFound = 0x1a3338, kRow = 0x1a3408
     };
+    uint32_t intCell = call.reg(s2); // what s2 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
     switch (call.from)
@@ -5098,6 +5101,7 @@ TMB_ROUTINE(0x1a3230, "printSavedGameList__9UiMemCardRbP17TmCoopMemCardDataP15Tm
         call.leave64(s0, t0Value);
         call.leave64(s1, a0Value);
         call.leave64(s2, a1Value);
+        intCell = call.reg(s2);
     }
     if (call.reg64(v1) != 0)
         call.leave64(a1, call.reg64(v0));
@@ -5128,7 +5132,7 @@ countSet:
 checked:
     if (call.reg64(v0) == 0)
     {
-        as<IntCell>(call.reg(s2))->value = 0;
+        as<IntCell>(intCell)->value = 0;
         goto noneFound;
     }
     call.leave(v0, as<UiMemCard>(call.reg(s1))->coopSave);
@@ -5189,7 +5193,7 @@ coopExists:
     if (call.reg64(v0) != 0)
         goto coopListing;
 noSave:
-    as<IntCell>(call.reg(s2))->value = 0;
+    as<IntCell>(intCell)->value = 0;
 noneFound:
     call.leave(v0, 0);
     goto done;
@@ -5206,7 +5210,7 @@ listed:
     if (call.reg64(v0) == call.reg64(v1))
     {
         // type: s2 IntCell
-        as<IntCell>(call.reg(s2))->value = call.reg(v0);
+        as<IntCell>(intCell)->value = call.reg(v0);
         goto found;
     }
     as<UiMemCard>(call.reg(s1))->state = call.reg(v1);
@@ -5221,7 +5225,7 @@ list:
         const uint32_t textX = as<UiMemCard>(call.reg(s1))->textX;
         const uint32_t a2Value2 = textY - call.reg(v1);
         // type: s2 IntCell
-        as<IntCell>(call.reg(s2))->value = 1u;
+        as<IntCell>(intCell)->value = 1u;
         const uint32_t a1Value3 = textX << 4;
         const uint32_t a2Value3 = a2Value2 << 4;
         call.leave(v0, 1);
@@ -5368,6 +5372,7 @@ used:
     {
         call.leave(v0, 0x4f0000);
         call.leave(s2, 0x4f1800u);
+        intCell = call.reg(s2);
     }
     if (static_cast<int64_t>(call.reg64(s0)) < 0)
         goto spNumberHigh;
@@ -5416,6 +5421,7 @@ spFormatted:
     goto printRow;
 coopEntry:
     call.leave(s2, call.reg(v0) + 0x1818);
+    intCell = call.reg(s2);
     if (static_cast<int64_t>(call.reg64(s0)) < 0)
         goto coopNumberHigh;
     f[12] = call.reg(s0);
@@ -5511,6 +5517,7 @@ done:
     call.leave64(s4, as<UiMemCardPrintSavedGameListFrame>(call.sp())->savedS4);
     call.leave64(s3, as<UiMemCardPrintSavedGameListFrame>(call.sp())->savedS3);
     call.leave64(s2, as<UiMemCardPrintSavedGameListFrame>(call.sp())->savedS2);
+    intCell = call.reg(s2);
     call.leave64(s1, as<UiMemCardPrintSavedGameListFrame>(call.sp())->savedS1);
     call.leave64(s0, as<UiMemCardPrintSavedGameListFrame>(call.sp())->savedS0);
     f[20] = as<UiMemCardPrintSavedGameListFrame>(call.sp())->savedF20;

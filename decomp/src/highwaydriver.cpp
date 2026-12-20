@@ -513,6 +513,8 @@ TMB_ROUTINE(0x13aa48, "handleEndOfHighway__13HighwayDriver", calls, none)
         kIndexed = 0x13aa6c,
         kDivided = 0x13aa80,
     };
+    uint32_t self = call.reg(s0); // what s0 holds (a resume re-enters here)
+    uint32_t highway2Saved = call.reg(s1); // what s1 holds (a resume re-enters here)
     auto *ctx = call.ctx;
     if (call.from == 0)
     {
@@ -524,7 +526,9 @@ TMB_ROUTINE(0x13aa48, "handleEndOfHighway__13HighwayDriver", calls, none)
             call.leave(a0, highway2);
             call.leave(a1, waypoint);
             call.leave64(s0, highwayDriver);
+            self = call.reg(s0);
             call.leave(s1, highway2);
+            highway2Saved = call.reg(s1);
         }
         if (call.callGuest(8, kGetWaypointIndex, kIndexed))
             return;
@@ -534,7 +538,7 @@ TMB_ROUTINE(0x13aa48, "handleEndOfHighway__13HighwayDriver", calls, none)
     if (call.from != kDivided)
     {
         // type: s1 Highway
-        const uint32_t lanes = as<Highway>(call.reg(s1))->lanes;
+        const uint32_t lanes = as<Highway>(highway2Saved)->lanes;
         call.leave(v1, lanes);
         call.move(a0, s0);
         bozo::div(ctx->hi, ctx->lo, call.reg(v0), lanes);
@@ -545,7 +549,7 @@ TMB_ROUTINE(0x13aa48, "handleEndOfHighway__13HighwayDriver", calls, none)
         }
     }
     // type: s0 HighwayDriver
-    const uint32_t highway = as<HighwayDriver>(call.reg(s0))->highway;
+    const uint32_t highway = as<HighwayDriver>(self)->highway;
     call.leave(v0, highway);
     call.close64(0x30, {{ra, 0x20}, {s1, 0x10}, {s0, 0}});
     call.leave(a1, highway + (static_cast<uint32_t>(ctx->hi) << 4));

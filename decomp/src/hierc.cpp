@@ -2258,6 +2258,7 @@ TMB_ROUTINE(0x1d29b0, "hier2p__Fi", calls, none)
     {
         kFogUpdate = 0x1c3850, kFogGetFarClipRange = 0x1c3cc8, kFogAdjust = 0x1c3da8, kHierCsGetList = 0x1d4f20, kHierTraverseAsm = 0x1d51e0, kParticleGetLensFlareInfo = 0x1dfc10, kParticleSetLensFlareNumEntries = 0x1dfc58, kPktInitVu1Dma = 0x1e9ad8, kPktInitReverseAlphaOT = 0x1ea710, kPktAttachAlphaOT = 0x1ea760, kPktCacheForAsm = 0x1ea778, kPlightIsActive = 0x1eb170, kPlightGetParaLight = 0x1eb318, kPlightClosestPts = 0x1ebf88, kTexmGetTextureAddrs = 0x1f90b0, kTexmCacheForAsm = 0x1fa7f0, kTexmRestoreCache = 0x1fa820, kViewGetNumViews = 0x1fdb80, kViewIsRearView = 0x1fdb90, kCtxGetDefaultGSCtx = 0x201d60, kHierCsUpdateAsm = 0x201e98, kHierCacheForAsm = 0x2020e4, kAfterViewIsRearView1 = 0x1d2a18, kAfterFogRear = 0x1d2a2c, kAfterViewGetNumViews1 = 0x1d2a3c, kFogReady = 0x1d2a54, kAfterFogUpdate = 0x1d2a5c, kAfterParticleGetLensFlareInfo = 0x1d2a6c, kAfterPlightIsActive1 = 0x1d2a74, kAfterPlightClosestPts = 0x1d2a84, kAfterOpaqueDma = 0x1d2a9c, kAfterAlphaDma = 0x1d2ab4, kAfterPktInitReverseAlphaOT = 0x1d2ad0, kAfterPktCacheForAsm = 0x1d2ad8, kAfterTexmCacheForAsm = 0x1d2ae0, kAfterPlightGetParaLight = 0x1d2b08, kAfterFogGetFarClipRange = 0x1d2b10, kAfterHierCacheForAsm = 0x1d2b24, kAfterCtxGetDefaultGSCtx = 0x1d2b2c, kAfterPlightIsActive2 = 0x1d2b3c, kAfterTree1Update = 0x1d2b90, kAfterTree1 = 0x1d2ba0, kAfterTree2Update = 0x1d2bcc, kAfterTree2 = 0x1d2bdc, kAfterTree3Update = 0x1d2c08, kAfterTree3 = 0x1d2c18, kCsObjects = 0x1d2c3c, kAfterHierCsGetList = 0x1d2c44, kAfterObjectUpdate = 0x1d2c84, kAfterObject = 0x1d2ccc, kAfterOverrideTexture = 0x1d2d84, kAfterObjectTexture = 0x1d2db8, kFogBack = 0x1d2e18, kAfterViewIsRearView2 = 0x1d2e20, kAfterFogBackRear = 0x1d2e38, kAfterViewGetNumViews2 = 0x1d2e48, kAfterFogBackViews = 0x1d2e64, kAfterParticleSetLensFlareNumEntries = 0x1d2e70, kAfterTexmRestoreCache = 0x1d2e78, kNextCsObject = 0x1d2c68, kNextTexture = 0x1d2d48, kNextAlphaEntry = 0x1d2d20, kNotRearView = 0x1d2a34, kPackets = 0x1d2a88, kTree2 = 0x1d2ba8, kTree3 = 0x1d2be4, kRoot = 0x1d2c20, kObjectLod = 0x1d2ca4, kTraverseObject = 0x1d2cac, kObjectLinked = 0x1d2cd0, kAlphaList = 0x1d2cd8, kAlphaCount = 0x1d2d00, kAlphaEntries = 0x1d2d08, kObjectTexture = 0x1d2d8c, kTextureDone = 0x1d2dbc, kEmptyEntry = 0x1d2df0, kEntryDone = 0x1d2df8, kAttachAlpha = 0x1d2e04, kFogBackViews = 0x1d2e40, kLensFlares = 0x1d2e68
     };
+    uint32_t hierCsPool = call.reg(s0); // what s0 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
     switch (call.from)
@@ -2494,6 +2495,7 @@ afterTexmCacheForAsm:
     if (call.callGuest(8, kPlightGetParaLight, kAfterPlightGetParaLight)) return;
 afterPlightGetParaLight:
     call.move(s0, v0);
+    hierCsPool = call.reg(s0);
     if (call.callGuest(8, kFogGetFarClipRange, kAfterFogGetFarClipRange)) return;
 afterFogGetFarClipRange:
     f[13] = sdata->hierKlod;
@@ -2653,6 +2655,7 @@ csObjects:
     if (call.callGuest(8, kHierCsGetList, kAfterHierCsGetList)) return;
 afterHierCsGetList:
     call.move(s0, v0);
+    hierCsPool = call.reg(s0);
     call.leave(v0, 1);
     if (call.reg64(s0) == 0)
         goto alphaList;
@@ -2660,30 +2663,32 @@ afterHierCsGetList:
     f[20] = call.reg(at);
     call.leave(v0, call.reg(v0) << (call.reg(view) & 31u));
     call.leave64(s2, ~(0 | call.reg64(v0)));
-    call.leave(v0, as<HierCsPool>(call.reg(s0))->drawMe);
+    call.leave(v0, as<HierCsPool>(hierCsPool)->drawMe);
 nextCsObject:
     if (call.reg64(v0) == 0)
     {
         // type: s0 HierCsPool
-        call.leave(s0, as<HierCsPool>(call.reg(s0))->next);
+        call.leave(s0, as<HierCsPool>(hierCsPool)->next);
+        hierCsPool = call.reg(s0);
         goto objectLinked;
     }
     // type: s0 HierCsPool
-    call.leave(v0, as<HierCsPool>(call.reg(s0))->epNode);
+    call.leave(v0, as<HierCsPool>(hierCsPool)->epNode);
     if (call.reg64(v0) == 0)
     {
-        call.leave(s0, as<HierCsPool>(call.reg(s0))->next);
+        call.leave(s0, as<HierCsPool>(hierCsPool)->next);
+        hierCsPool = call.reg(s0);
         goto objectLinked;
     }
     call.move(a0, s0);
     if (call.callGuest(8, kHierCsUpdateAsm, kAfterObjectUpdate)) return;
 afterObjectUpdate:
-    call.leave(v0, call.reg(s0) + call.reg(view));
+    call.leave(v0, hierCsPool + call.reg(view));
     call.leave64(v1, static_cast<uint64_t>(static_cast<int8_t>(call.read<uint8_t>(call.reg(v0) + 0x9c))));
     if (call.reg64(v1) != call.reg64(view))
     {
         // type: s0 HierCsPool
-        f[0] = as<HierCsPool>(call.reg(s0))->otherViewScale;
+        f[0] = as<HierCsPool>(hierCsPool)->otherViewScale;
         goto objectLod;
     }
     call.leave(at, 0x70000000); // the scratchpad
@@ -2698,28 +2703,29 @@ traverseObject:
     {
         const uint32_t atValue11 = 0x70000000u;
         // type: atValue11 HierScratchpad
-        as<HierScratchpad>(atValue11)->extraBlock = call.reg(s0);
+        as<HierScratchpad>(atValue11)->extraBlock = hierCsPool;
         const uint64_t s0Value = call.reg64(s0);
         call.leave(at, atValue11);
         call.leave64(a0, s0Value);
     }
     call.move(a1, view);
     {
-        const uint32_t viewBits = as<HierCsPool>(call.reg(s0))->viewBits;
+        const uint32_t viewBits = as<HierCsPool>(hierCsPool)->viewBits;
         const uint64_t v0Value3 = wide(viewBits) & call.reg64(s2);
         // type: s0 HierCsPool
-        as<HierCsPool>(call.reg(s0))->viewBits = static_cast<uint32_t>(v0Value3);
+        as<HierCsPool>(hierCsPool)->viewBits = static_cast<uint32_t>(v0Value3);
         call.leave64(v0, v0Value3);
     }
     if (call.callGuest(8, kHierTraverseAsm, kAfterObject)) return;
 afterObject:
     // type: s0 HierCsPool
-    call.leave(s0, as<HierCsPool>(call.reg(s0))->next);
+    call.leave(s0, as<HierCsPool>(hierCsPool)->next);
+    hierCsPool = call.reg(s0);
 objectLinked:
     if (call.reg64(s0) != 0)
     {
         // type: s0 HierCsPool
-        call.leave(v0, as<HierCsPool>(call.reg(s0))->drawMe);
+        call.leave(v0, as<HierCsPool>(hierCsPool)->drawMe);
         if (call.checkpoint(32, kNextCsObject)) return;
         goto nextCsObject;
     }
@@ -2769,6 +2775,7 @@ nextAlphaEntry:
         call.leave(a0, lightCount);
         call.leave(a2, a2Value);
         call.leave(s0, 0);
+        hierCsPool = call.reg(s0);
         call.leave(s3, a2Value);
     }
     if (call.reg64(a0) == 0)
@@ -2777,7 +2784,7 @@ nextAlphaEntry:
     call.leave(t0, call.reg(t0) + 0xa78);
 nextTexture:
     {
-        const uint32_t a1Value2 = call.reg(s0) << 4;
+        const uint32_t a1Value2 = hierCsPool << 4;
         const uint32_t v0Value7 = call.reg(t0) + call.reg(a2);
         const uint32_t hierAlpList2 = call.reg(a2) + call.reg(t0);
         const uint32_t packetSlots = as<HierAlpList>(v0Value7)->packetSlots;
@@ -2796,7 +2803,7 @@ nextTexture:
     call.leave(a1, 0x30);
     // type: v0 HierAlpList
     call.leave(v1, as<HierAlpList>(call.reg(v0))->textureRecords);
-    call.leave64(a1, bozo::mult(ctx->hi, ctx->lo, call.reg(s0), call.reg(a1)));
+    call.leave64(a1, bozo::mult(ctx->hi, ctx->lo, hierCsPool, call.reg(a1)));
     call.leave(a0, as<HierAlpList>(call.reg(a3))->textureOverrideId);
     call.move(a2, sp);
     call.leave(a1, call.reg(v1) + call.reg(a1));
@@ -2807,10 +2814,10 @@ afterOverrideTexture:
 objectTexture:
     call.leave(a1, 0x30);
     call.leave(a3, as<HierAlpList>(call.reg(a3))->object);
-    call.leave64(a1, bozo::mult(ctx->hi, ctx->lo, call.reg(s0), call.reg(a1)));
+    call.leave64(a1, bozo::mult(ctx->hi, ctx->lo, hierCsPool, call.reg(a1)));
     {
         const uint32_t v0Value8 = call.reg(t0) + call.reg(a2);
-        const uint32_t v1Value4 = call.reg(s0) << 1;
+        const uint32_t v1Value4 = hierCsPool << 1;
         const uint32_t textureRecords = as<HierAlpList>(v0Value8)->textureRecords;
         const uint32_t hierobject3 = call.reg(a3) + v1Value4;
         const uint64_t a2Value2 = call.reg64(sp);
@@ -2832,7 +2839,7 @@ textureDone:
     {
         const uint64_t s3Value = call.reg64(s3);
         const uint32_t v0Value9 = call.reg(t0) + 0xa78;
-        const uint32_t s0Value2 = call.reg(s0) + 1;
+        const uint32_t s0Value2 = hierCsPool + 1;
         const uint32_t v0Value10 = static_cast<uint32_t>(s3Value) + v0Value9;
         const uint32_t hierobject4 = as<HierAlpList>(v0Value10)->object;
         // type: hierobject4 hierobject
@@ -2845,6 +2852,7 @@ textureDone:
         call.leave64(a2, s3Value);
         call.leave(t0, t0Value);
         call.leave(s0, s0Value2);
+        hierCsPool = call.reg(s0);
     }
     if (call.reg64(v1) != 0)
     {
@@ -2918,6 +2926,7 @@ afterTexmRestoreCache:
     call.leave64(s2, as<Hier2pFrame>(call.sp())->savedS2);
     call.leave64(view, as<Hier2pFrame>(call.sp())->savedView);
     call.leave64(s0, as<Hier2pFrame>(call.sp())->savedS0);
+    hierCsPool = call.reg(s0);
     f[20] = as<Hier2pFrame>(call.sp())->savedF20;
     call.leave(sp, call.sp() + 0x90);
     return;

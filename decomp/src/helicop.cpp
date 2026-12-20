@@ -1753,6 +1753,7 @@ TMB_ROUTINE(0x137f40, "InitHelisAfter__11Helicopters", calls, none)
         kRegened = 0x138088,
         kSounded = 0x138090,
     };
+    uint32_t helicopters = call.reg(s2); // what s2 holds (a resume re-enters here)
     const auto finish = [&] {
         call.close64(0x70, {{ra, 0x60}, {s5, 0x50}, {s4, 0x40}, {s3, 0x30}, {s2, 0x20}, {s1, 0x10}, {s0, 0}});
     };
@@ -1784,9 +1785,10 @@ TMB_ROUTINE(0x137f40, "InitHelisAfter__11Helicopters", calls, none)
         call.leave(s3, 0);
         call.open64(0, {{s1, 0x10}});
         call.move(s2, a0);
+        helicopters = call.reg(s2);
         call.open64(0, {{ra, 0x60}, {s5, 0x50}, {s4, 0x40}, {s0, 0}});
-        call.leave(v1, fieldAt<&Helicopters::count>(call.reg(s2) + 0x930));
-        call.leave(s1, call.reg(s2) + 0x630);
+        call.leave(v1, fieldAt<&Helicopters::count>(helicopters + 0x930));
+        call.leave(s1, helicopters + 0x630);
         if (static_cast<int64_t>(call.reg64(v1)) <= 0)
             goto pickups;
         call.leave(s5, 1);
@@ -1813,7 +1815,7 @@ listed:
         const uint32_t heli = call.reg(s1);
         {
             const uint32_t v0Value = call.reg(s3) << 2;
-            const uint32_t s0Value = call.reg(s2) + 0x620 + v0Value;
+            const uint32_t s0Value = helicopters + 0x620 + v0Value;
             const uint32_t model = as<Helicopter>(heli)->model;
             const uint32_t v1Value = call.read<uint32_t>(s0Value);
             const uint64_t s4Value = call.reg64(s4);
@@ -1888,7 +1890,7 @@ cabled:
     {
         {
             const uint32_t heli = call.reg(s1);
-            const uint32_t self = call.reg(s2);
+            const uint32_t self = helicopters;
             const uint32_t kind = static_cast<uint32_t>(static_cast<int8_t>(as<Helicopter>(heli)->kind));
             const uint32_t v0Value3 = self + 0x20;
             as<Helicopter>(heli)->points = self + 0x20;
@@ -1913,7 +1915,7 @@ regened:
     if (call.callGuest(8, kInitSound, kSounded))
         return;
 sounded:
-    call.leave(v1, fieldAt<&Helicopters::count>(call.reg(s2) + 0x930));
+    call.leave(v1, fieldAt<&Helicopters::count>(helicopters + 0x930));
     call.leave(s3, call.reg(s3) + 1);
 step:
     {

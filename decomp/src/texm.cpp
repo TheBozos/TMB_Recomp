@@ -471,6 +471,8 @@ TMB_ROUTINE(0x1f91e8, "texmParticleTexture__FiP6QwDataT1", calls, v0)
     };
     constexpr uint32_t kFindVramSpace = 0x1f98e8;
     constexpr uint32_t kFound = 0x1f92a8;
+    uint32_t texInfoSaved = call.reg(s0); // what s0 holds (a resume re-enters here)
+    uint32_t qwData = call.reg(s2); // what s2 holds (a resume re-enters here)
     const auto finish = [&] { call.close64(0x50, {{ra, 0x40}, {s3, 0x30}, {s2, 0x20}, {s1, 0x10}, {s0, 0}}); };
     switch (call.from)
     {
@@ -490,6 +492,7 @@ TMB_ROUTINE(0x1f91e8, "texmParticleTexture__FiP6QwDataT1", calls, v0)
         call.leave(v0, v0Value);
         call.leave64(a3, a0Value);
         call.leave64(s2, a2Value);
+        qwData = call.reg(s2);
         call.leave64(s3, a1Value);
     }
     if (call.reg64(v0) == 0)
@@ -522,6 +525,7 @@ TMB_ROUTINE(0x1f91e8, "texmParticleTexture__FiP6QwDataT1", calls, v0)
             call.leave(v1, used);
             call.leave(a0, vramWord);
             call.leave(s0, texInfo);
+            texInfoSaved = call.reg(s0);
             call.leave(s1, s1Value);
         }
         const uint32_t base = call.read<uint32_t>(call.reg(s1) + 0x14) & 0x3fff;
@@ -551,17 +555,17 @@ found:
         as<TexRecord>(call.reg(s1) - 0x20)->bitbltbuf = bits;
         const uint32_t low = call.read<uint16_t>(sym::nextVramAddr) & 0x3fffu;
         call.leave(a2, low);
-        const uint32_t marked = (as<TexInfo>(call.reg(s0))->vramWord & 0xffffc000u) | (slot & 0x3fff);
-        as<TexInfo>(call.reg(s0))->vramWord = marked;
+        const uint32_t marked = (as<TexInfo>(texInfoSaved)->vramWord & 0xffffc000u) | (slot & 0x3fff);
+        as<TexInfo>(texInfoSaved)->vramWord = marked;
         call.leave(v0, 1);
-        as<QwData>(call.reg(s2))->word0 = 0x50000000u;
-        const uint32_t header = as<TexInfo>(call.reg(s0))->uploadPacket;
-        as<QwData>(call.reg(s2))->word3 = 0x11000000u;
-        as<QwData>(call.reg(s2))->word2 = 0;
+        as<QwData>(qwData)->word0 = 0x50000000u;
+        const uint32_t header = as<TexInfo>(texInfoSaved)->uploadPacket;
+        as<QwData>(qwData)->word3 = 0x11000000u;
+        as<QwData>(qwData)->word2 = 0;
         const uint32_t address = (header + 0x10) & 0x0fffffffu;
-        as<QwData>(call.reg(s2))->word1 = address;
-        const uint32_t resident = as<TexInfo>(call.reg(s0))->vramWord | 0x80000000u;
-        as<TexInfo>(call.reg(s0))->vramWord = resident;
+        as<QwData>(qwData)->word1 = address;
+        const uint32_t resident = as<TexInfo>(texInfoSaved)->vramWord | 0x80000000u;
+        as<TexInfo>(texInfoSaved)->vramWord = resident;
         const uint32_t half = (as<QwData>(call.reg(s3))->half0 & 0xc000u) | low;
         as<QwData>(call.reg(s3))->half0 = static_cast<uint16_t>(half);
 

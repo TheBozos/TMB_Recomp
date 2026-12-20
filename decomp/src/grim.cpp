@@ -164,15 +164,17 @@ TMB_ROUTINE(0x1368e8, "grimForceAirborne__7Vehicle", calls, none)
         kIsRunning = 0x1be660, kPauseAll = 0x136878, kStart = 0x1bde30,
         kLandingAsked = 0x13691c, kAirborneAsked = 0x13693c, kPaused = 0x13694c, kStarted = 0x136960
     };
+    uint32_t self = call.reg(s0); // what s0 holds (a resume re-enters here)
     auto *ctx = call.ctx;
     const auto finish = [&] { call.close64(0x40, {{ra, 0x30}, {s2, 0x20}, {s1, 0x10}, {s0, 0}}); };
-    const auto index = [&] { return as<Vehicle>(call.reg(s0))->carId; };
+    const auto index = [&] { return as<Vehicle>(self)->carId; };
     switch (call.from)
     {
     case 0:
         call.open64(0x40, {{s1, 0x10}, {s0, 0}, {ra, 0x30}, {s2, 0x20}});
         call.leave(s1, 12);
         call.move(s0, a0);
+        self = call.reg(s0);
         call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, index(), call.reg(s1)));
         call.leave(a0, call.reg(v0) + sym::grimLanding);
         if (call.callGuest(8, kIsRunning, kLandingAsked))
@@ -242,17 +244,19 @@ TMB_ROUTINE(0x136998, "grimCheckAirborneStart__7Vehicle", calls, none)
         kStarted = 0x136a5c
     };
     constexpr uint32_t kTwenty = 0x41a00000, kThree = 0x40400000;
+    uint32_t vehicle = call.reg(s0); // what s0 holds (a resume re-enters here)
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
     const auto finish = [&] { call.close64(0x50, {{ra, 0x40}, {s2, 0x30}, {s1, 0x20}, {s0, 0x10}}); };
     // type: s0 Vehicle
-    const auto index = [&] { return as<Vehicle>(call.reg(s0))->carId; };
+    const auto index = [&] { return as<Vehicle>(vehicle)->carId; };
     switch (call.from)
     {
     case 0:
         call.open64(0x50, {{s1, 0x20}, {s0, 0x10}, {ra, 0x40}, {s2, 0x30}});
         call.leave(s1, 12);
         call.move(s0, a0);
+        vehicle = call.reg(s0);
         call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, index(), call.reg(s1)));
         call.leave(a0, call.reg(v0) + sym::grimLanding);
         if (call.callGuest(8, kIsRunning, kLandingAsked))
@@ -274,7 +278,7 @@ TMB_ROUTINE(0x136998, "grimCheckAirborneStart__7Vehicle", calls, none)
             call.leave(v0, index());
             break;
         }
-        call.leave(a0, call.reg(s0) + 0x1d0);
+        call.leave(a0, vehicle + 0x1d0);
         call.move(a1, sp);
         call.leave(a2, 0);
         if (call.callGuest(8, kHatTest, kHeightKnown))
@@ -282,7 +286,7 @@ TMB_ROUTINE(0x136998, "grimCheckAirborneStart__7Vehicle", calls, none)
         [[fallthrough]];
     case kHeightKnown:
     {
-        const uint32_t self = call.reg(s0);
+        const uint32_t self = vehicle;
         f[1] = as<Vehicle>(self)->tires[1].fallTime;
         call.leave(at, kTwenty);
         f[2] = kTwenty;

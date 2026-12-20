@@ -98,6 +98,7 @@ TMB_ROUTINE(0x1699c0, "Init__8Smashers", calls, none)
     {
         kInitSmasherSound = 0x177d70, kAnimationGetHandle = 0x1bdc20, kAnimationStart = 0x1bde30, kAnimationSetToFrame = 0x1bdf90, kAnimationResetSpeed = 0x1be3a0, kAfterAnimationGetHandle1 = 0x1699f4, kAfterAnimationGetHandle2 = 0x169a08, kAfterAnimationSetToFrame = 0x169a2c, kAfterAnimationResetSpeed = 0x169a34, kAfterAnimationStart = 0x169a40, kNextCar = 0x169a60, kNextCar2 = 0x169a88
     };
+    uint32_t self = call.reg(s0); // what s0 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
     const auto finish = [&] { call.close64(0x30, {{s0, 0}, {s1, 0x10}, {ra, 0x20}}); };
@@ -134,6 +135,7 @@ TMB_ROUTINE(0x1699c0, "Init__8Smashers", calls, none)
         call.leave(a2, 0);
         call.leave(a3, 4);
         call.leave64(s0, a0Value);
+        self = call.reg(s0);
         call.leave(s1, s1Value);
     }
     if (call.callGuest(8, kAnimationGetHandle, kAfterAnimationGetHandle1)) return;
@@ -144,16 +146,16 @@ afterAnimationGetHandle1:
     call.leave(a3, 3);
     if (call.callGuest(8, kAnimationGetHandle, kAfterAnimationGetHandle2)) return;
 afterAnimationGetHandle2:
-    call.leave(v0, fieldAt<&TheGame::smasherAnim1>(call.reg(s0) + 0x20));
+    call.leave(v0, fieldAt<&TheGame::smasherAnim1>(self + 0x20));
     if (call.reg64(v0) == 0)
     {
-        as<Smashers>(call.reg(s0))->state = 0;
+        as<Smashers>(self)->state = 0;
         goto clearCars;
     }
-    call.leave(v0, fieldAt<&TheGame::smasherAnim2>(call.reg(s0) + 0x2c));
+    call.leave(v0, fieldAt<&TheGame::smasherAnim2>(self + 0x2c));
     if (call.reg64(v0) == 0)
     {
-        as<Smashers>(call.reg(s0))->state = 0;
+        as<Smashers>(self)->state = 0;
         goto clearCars;
     }
     f[12] = 0;
@@ -168,13 +170,13 @@ afterAnimationResetSpeed:
     if (call.callGuest(8, kAnimationStart, kAfterAnimationStart)) return;
 afterAnimationStart:
     {
-        fieldAt<&TheGame::smasherTimer>(call.reg(s0) + 0x3c) = 0x78u;
-        fieldAt<&TheGame::smasherState>(call.reg(s0) + 0x38) = 1u;
+        fieldAt<&TheGame::smasherTimer>(self + 0x3c) = 0x78u;
+        fieldAt<&TheGame::smasherState>(self + 0x38) = 1u;
     }
 clearCars:
-    call.leave(v0, call.reg(s0) + 0xc);
-    call.leave(a1, call.reg(s0) + 0x10);
-    call.leave(a0, call.reg(s0) + 0x44);
+    call.leave(v0, self + 0xc);
+    call.leave(a1, self + 0x10);
+    call.leave(a0, self + 0x44);
     call.leave(v1, 3);
 nextCar:
     element<&Smashers::cameraCars>(call.reg(v0)) = 0;

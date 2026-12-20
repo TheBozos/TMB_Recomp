@@ -1232,6 +1232,7 @@ TMB_ROUTINE(0x1fca00, "viewCreate__F10_viewportsi", calls, none)
     {
         kCsCreate = 0x1d4e58, kIeGsSetDefDBuffDc = 0x1d61e8, kIeGsInitAA = 0x1d6a38, kTodActive = 0x1f7c00, kViewSetFov = 0x1fdfc8, kCsMade = 0x1fca4c, kAaOn = 0x1fca9c, kAaOff = 0x1fcaac, kDbSet = 0x1fcacc, kTodChecked = 0x1fcafc
     };
+    uint32_t viewportDefSaved = call.reg(s3); // what s3 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
     const auto finish = [&] { call.close64(0x60, {{s2, 0x20}, {s1, 0x10}, {s0, 0}, {ra, 0x50}, {s4, 0x40}, {s3, 0x30}}); };
@@ -1291,6 +1292,7 @@ haveCs:
         call.leave(v1, sym::viewDb.address);
         call.leave(a2, a2Value);
         call.leave(s3, viewportDef);
+        viewportDefSaved = call.reg(s3);
         call.leave(s4, s4Value);
     }
     if (call.reg64(a2) == 0)
@@ -1389,24 +1391,24 @@ storeBackground:
     }
 rectangles:
     {
-        const uint32_t highHalf = as<ViewDefRec>(call.reg(s3) + 0x4)->highHalf;
+        const uint32_t highHalf = as<ViewDefRec>(viewportDefSaved + 0x4)->highHalf;
         const uint64_t s2Value = call.reg64(s2);
-        const uint32_t width = as<ViewportDef>(call.reg(s3))->width;
-        const uint32_t highHalf2 = as<ViewDefRec>(call.reg(s3) + 0xc)->highHalf;
-        const uint32_t offsetX = as<ViewportDef>(call.reg(s3))->offsetX;
-        const uint32_t highHalf3 = as<ViewDefRec>(call.reg(s3) + 0xc)->highHalf;
+        const uint32_t width = as<ViewportDef>(viewportDefSaved)->width;
+        const uint32_t highHalf2 = as<ViewDefRec>(viewportDefSaved + 0xc)->highHalf;
+        const uint32_t offsetX = as<ViewportDef>(viewportDefSaved)->offsetX;
+        const uint32_t highHalf3 = as<ViewDefRec>(viewportDefSaved + 0xc)->highHalf;
         const uint32_t t3Value = highHalf2 + highHalf;
-        const uint32_t offsetX2 = as<ViewportDef>(call.reg(s3))->offsetX;
+        const uint32_t offsetX2 = as<ViewportDef>(viewportDefSaved)->offsetX;
         const uint32_t t2Value5 = offsetX + width;
-        const uint32_t highHalf4 = as<ViewDefRec>(call.reg(s3) + 0xc)->highHalf;
+        const uint32_t highHalf4 = as<ViewDefRec>(viewportDefSaved + 0xc)->highHalf;
         const uint32_t t1Value4 = highHalf3 + highHalf;
         const uint32_t a3Value2 = offsetX2 + width;
-        const uint32_t highHalf5 = as<ViewDefRec>(call.reg(s3) + 0xc)->highHalf;
+        const uint32_t highHalf5 = as<ViewDefRec>(viewportDefSaved + 0xc)->highHalf;
         const uint32_t a2Value4 = highHalf4 + highHalf;
-        const uint32_t offsetX3 = as<ViewportDef>(call.reg(s3))->offsetX;
-        const uint32_t offsetX4 = as<ViewportDef>(call.reg(s3))->offsetX;
-        const uint32_t highHalf6 = as<ViewDefRec>(call.reg(s3) + 0xc)->highHalf;
-        const uint32_t offsetX5 = as<ViewportDef>(call.reg(s3))->offsetX;
+        const uint32_t offsetX3 = as<ViewportDef>(viewportDefSaved)->offsetX;
+        const uint32_t offsetX4 = as<ViewportDef>(viewportDefSaved)->offsetX;
+        const uint32_t highHalf6 = as<ViewDefRec>(viewportDefSaved + 0xc)->highHalf;
+        const uint32_t offsetX5 = as<ViewportDef>(viewportDefSaved)->offsetX;
         const uint32_t a1Value3 = offsetX4 + width;
         const uint32_t v1Value6 = highHalf6 + highHalf;
         const uint32_t v0Value7 = offsetX5 + width;
@@ -1444,8 +1446,8 @@ rectangles:
         const uint64_t t0Value4 = t0Value3 | t4Value2;
         as<IncognitoEntertainmentGs>(call.reg(s4))->draw01Scissor = s1Value2;
         as<IncognitoEntertainmentGs>(call.reg(s4))->draw11Scissor = s0Value3;
-        f[13] = std::bit_cast<uint32_t>(as<ViewDefRec>(call.reg(s3) + 0x20)->word);
-        f[12] = std::bit_cast<uint32_t>(as<ViewDefRec>(call.reg(s3))->word);
+        f[13] = std::bit_cast<uint32_t>(as<ViewDefRec>(viewportDefSaved + 0x20)->word);
+        f[12] = std::bit_cast<uint32_t>(as<ViewDefRec>(viewportDefSaved)->word);
         as<IncognitoEntertainmentGs>(call.reg(s4))->draw12Scissor = t0Value4;
         as<IncognitoEntertainmentGs>(call.reg(s4))->draw02Scissor = t5Value2;
         call.leave64(v0, v0Value9);

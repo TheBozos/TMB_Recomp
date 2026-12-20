@@ -212,6 +212,7 @@ TMB_ROUTINE(0x1588c8, "prisonUpdateGatesOpenBridgeUp__6Prison", calls, none)
 {
     using namespace drs_prison;
     constexpr uint32_t kAsked = 0x1588e0;
+    uint32_t self = call.reg(s0); // what s0 holds (a resume re-enters here)
     switch (call.from)
     {
     case 0:
@@ -221,6 +222,7 @@ TMB_ROUTINE(0x1588c8, "prisonUpdateGatesOpenBridgeUp__6Prison", calls, none)
             const uint32_t a0Value2 = static_cast<uint32_t>(a0Value) + kGuardGate;
             call.leave(a0, a0Value2);
             call.leave64(s0, a0Value);
+            self = call.reg(s0);
         }
         if (call.callGuest(8, kAnimationIsRunning, kAsked))
             return;
@@ -232,7 +234,7 @@ TMB_ROUTINE(0x1588c8, "prisonUpdateGatesOpenBridgeUp__6Prison", calls, none)
     }
     const bool running = call.reg64(v0) != 0;
     if (running)
-        call.leave(a0, call.reg(s0) + kLevelSound);
+        call.leave(a0, self + kLevelSound);
     call.close64(0x20, {{ra, 0x10}, {s0, 0}});
     if (running)
         call.jumpGuest(kUpdateSideGates);
@@ -250,12 +252,13 @@ TMB_ROUTINE(0x158f90, "prisonGuardTowerDestroyed__6Prison", calls, none)
     {
         kReversed = 0x158fd0, kLeftStarted = 0x158fe4, kRightStarted = 0x158ff8
     };
+    uint32_t self = call.reg(s0); // what s0 holds (a resume re-enters here)
     const auto close = [&] { call.close64(0x20, {{ra, 0x10}, {s0, 0}}); };
     // An animation handle that is set, started (forward or in reverse): true when the routine left.
     const auto start = [&](uint32_t handle, uint32_t callee, uint32_t back) {
-        const uint32_t set = call.read<uint32_t>(call.reg(s0) + handle);
+        const uint32_t set = call.read<uint32_t>(self + handle);
         call.leave(v0, set);
-        call.leave(a0, call.reg(s0) + handle);
+        call.leave(a0, self + handle);
         if (set == 0)
             return false;
         call.leave(a1, 1);
@@ -267,11 +270,12 @@ TMB_ROUTINE(0x158f90, "prisonGuardTowerDestroyed__6Prison", calls, none)
     {
         call.open64(0x20, {{s0, 0}, {ra, 0x10}});
         call.move(s0, a0);
-        const uint32_t bridge = call.read<uint32_t>(call.reg(s0) + kBridge);
+        self = call.reg(s0);
+        const uint32_t bridge = call.read<uint32_t>(self + kBridge);
         call.leave(v0, bridge);
         if (bridge == 0)
             return close();
-        const bool early = static_cast<int32_t>(call.read<uint32_t>(call.reg(s0) + kState)) < 4;
+        const bool early = static_cast<int32_t>(call.read<uint32_t>(self + kState)) < 4;
         call.leave(v0, early);
         if (!early)
             return close();
@@ -289,7 +293,7 @@ TMB_ROUTINE(0x158f90, "prisonGuardTowerDestroyed__6Prison", calls, none)
         [[fallthrough]];
     case kRightStarted:
         call.leave(v0, 4);
-        call.write<uint32_t>(call.reg(s0) + kState, 4);
+        call.write<uint32_t>(self + kState, 4);
         break;
     default:
         return;
@@ -311,17 +315,18 @@ TMB_ROUTINE(0x158908, "prisonUpdateGatesOpenBridgeMovingDown__6Prison", calls, n
         kSideAsked = 0x158930, kLeftAsked = 0x158950, kLeftPaused = 0x158960, kRightAsked = 0x158978,
         kRightPaused = 0x158988, kBridgeStarted = 0x15899c, kBridge2Started = 0x1589b0, kRampStarted = 0x1589c4
     };
+    uint32_t self = call.reg(s0); // what s0 holds (a resume re-enters here)
     const auto close = [&] { call.close64(0x30, {{ra, 0x20}, {s1, 0x10}, {s0, 0}}); };
     // A gate's handle, when set and running: true when the routine left (in the question or the pause).
     // `asked`: resumed after the question (v0 its answer).
     const auto pause = [&](uint32_t handle, uint32_t askBack, uint32_t pauseBack, bool asked) {
         if (!asked)
         {
-            const uint32_t set = call.read<uint32_t>(call.reg(s0) + handle);
+            const uint32_t set = call.read<uint32_t>(self + handle);
             call.leave(v0, set);
             if (set == 0)
                 return false;
-            call.leave(s1, call.reg(s0) + handle);
+            call.leave(s1, self + handle);
             call.move(a0, s1);
             if (call.callGuest(8, kAnimationIsRunning, askBack))
                 return true;
@@ -332,9 +337,9 @@ TMB_ROUTINE(0x158908, "prisonUpdateGatesOpenBridgeMovingDown__6Prison", calls, n
         return call.callGuest(8, kAnimationPause, pauseBack);
     };
     const auto start = [&](uint32_t handle, uint32_t back) {
-        const uint32_t set = call.read<uint32_t>(call.reg(s0) + handle);
+        const uint32_t set = call.read<uint32_t>(self + handle);
         call.leave(v0, set);
-        call.leave(a0, call.reg(s0) + handle);
+        call.leave(a0, self + handle);
         if (set == 0)
             return false;
         call.leave(a1, 1);
@@ -346,11 +351,12 @@ TMB_ROUTINE(0x158908, "prisonUpdateGatesOpenBridgeMovingDown__6Prison", calls, n
     {
         call.open64(0x30, {{s0, 0}, {ra, 0x20}, {s1, 0x10}});
         call.move(s0, a0);
-        const uint32_t side = call.read<uint32_t>(call.reg(s0) + kSideGates);
+        self = call.reg(s0);
+        const uint32_t side = call.read<uint32_t>(self + kSideGates);
         call.leave(v0, side);
         if (side == 0)
             return close();
-        call.leave(a0, call.reg(s0) + kSideGates);
+        call.leave(a0, self + kSideGates);
         if (call.callGuest(8, kAnimationIsRunning, kSideAsked))
             return;
         [[fallthrough]];
@@ -402,7 +408,7 @@ TMB_ROUTINE(0x158908, "prisonUpdateGatesOpenBridgeMovingDown__6Prison", calls, n
     }
     call.leave(v0, 5);
     call.move(a0, s0);
-    call.write<uint32_t>(call.reg(s0) + kState, 5);
+    call.write<uint32_t>(self + kState, 5);
     close();
     call.jumpGuest(kUpdateTransitionPoints);
 }
@@ -1584,6 +1590,7 @@ TMB_ROUTINE(0x159128, "prisonUpdateCraneDestruct__6Prison", calls, none)
         kCenterLoop = 0x159270,
         kCenterPuffed = 0x159298,
     };
+    uint32_t self = call.reg(s1); // what s1 holds (a resume re-enters here)
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
     uint32_t flags = 0, counter = 0;
@@ -1620,14 +1627,15 @@ TMB_ROUTINE(0x159128, "prisonUpdateCraneDestruct__6Prison", calls, none)
         call.leave(v1, v1Value);
         call.leave(a0, a0Value2);
         call.leave64(s1, a0Value);
+        self = call.reg(s1);
     }
     if (flags == 0)
         goto done;
     {
         // type: s1 Prison
-        const int32_t right = std::bit_cast<int32_t>(as<Prison>(call.reg(s1))->craneRightCounter);
+        const int32_t right = std::bit_cast<int32_t>(as<Prison>(self)->craneRightCounter);
         // type: s1 Prison
-        const int32_t left = std::bit_cast<int32_t>(as<Prison>(call.reg(s1))->craneLeftCounter);
+        const int32_t left = std::bit_cast<int32_t>(as<Prison>(self)->craneLeftCounter);
         call.leave(a1, left);
         call.leave(a2, right);
         call.leave(v0, right < left ? 1 : 0);
@@ -1649,7 +1657,7 @@ rightLoop:
         if (call.callGuest(8, kParticleCreateFx, kRightPuffed))
             return;
     rightPuffed:
-        call.leave(a2, as<Prison>(call.reg(s1))->craneRightCounter);
+        call.leave(a2, as<Prison>(self)->craneRightCounter);
     }
     call.leave(s3, call.reg(s3) + 0x10);
     call.leave(s0, call.reg(s0) - 1);
@@ -1663,23 +1671,23 @@ rightLoop:
     counter = call.reg(a2) + 1;
     call.leave(v0, counter);
     call.leave(v1, static_cast<int32_t>(counter) < 321 ? 1 : 0);
-    as<Prison>(call.reg(s1))->craneRightCounter = counter;
+    as<Prison>(self)->craneRightCounter = counter;
     if (call.reg(v1) == 0)
     {
-        call.leave(a0, as<Prison>(call.reg(s1))->craneRightSwitchNode);
+        call.leave(a0, as<Prison>(self)->craneRightSwitchNode);
         call.leave(a1, 1);
         if (call.callGuest(8, kHierSetSwitch, kRightSwitched))
             return;
     }
 rightSwitched:
-    call.leave(a0, as<Prison>(call.reg(s1))->craneFlags);
+    call.leave(a0, as<Prison>(self)->craneFlags);
 left:
     call.leave(v0, call.reg(a0) & 2u);
     call.leave(v1, 0x250000);
     if (call.reg(v0) == 0)
         goto center;
     // The left crane.
-    call.leave(a1, as<Prison>(call.reg(s1))->craneLeftCounter);
+    call.leave(a1, as<Prison>(self)->craneLeftCounter);
     call.leave(s3, sym::s_craneDustPointsLeft);
     call.leave(s2, sym::s_craneDustTimesLeft);
     // type: s2 GameData 0x17ed0
@@ -1692,7 +1700,7 @@ leftLoop:
         if (call.callGuest(8, kParticleCreateFx, kLeftPuffed))
             return;
     leftPuffed:
-        call.leave(a1, as<Prison>(call.reg(s1))->craneLeftCounter);
+        call.leave(a1, as<Prison>(self)->craneLeftCounter);
     }
     call.leave(s3, call.reg(s3) + 0x10);
     call.leave(s0, call.reg(s0) - 1);
@@ -1706,10 +1714,10 @@ leftLoop:
     counter = call.reg(a1) + 1;
     call.leave(v0, counter);
     call.leave(v1, static_cast<int32_t>(counter) < 321 ? 1 : 0);
-    as<Prison>(call.reg(s1))->craneLeftCounter = counter;
+    as<Prison>(self)->craneLeftCounter = counter;
     if (call.reg(v1) == 0)
     {
-        call.leave(a0, as<Prison>(call.reg(s1))->craneLeftSwitchNode);
+        call.leave(a0, as<Prison>(self)->craneLeftSwitchNode);
         call.leave(a1, 1);
         if (call.callGuest(8, kHierSetSwitch, kLeftSwitched))
             return;
@@ -1719,10 +1727,11 @@ center:
     call.leave(v1, 0x250000);
     call.leave(s2, sym::s_craneDustPointsCenter);
     call.leave(s1, sym::s_craneDustTimesCenter);
+    self = call.reg(s1);
     // type: s1 GameData 0x17f50
     call.leave(s0, 7);
 centerLoop:
-    call.leave(v0, element<&GameData::s_craneDustTimesCenter>(call.reg(s1)));
+    call.leave(v0, element<&GameData::s_craneDustTimesCenter>(self));
     if (call.reg(s4) == call.reg(v0))
     {
         puff(s2);
@@ -1732,7 +1741,8 @@ centerLoop:
 centerPuffed:
     call.leave(s2, call.reg(s2) + 0x10);
     call.leave(s0, call.reg(s0) - 1);
-    call.leave(s1, call.reg(s1) + 4);
+    call.leave(s1, self + 4);
+    self = call.reg(s1);
     if (static_cast<int64_t>(call.reg64(s0)) >= 0)
     {
         if (call.checkpoint(32, kCenterLoop))

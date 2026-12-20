@@ -1009,6 +1009,7 @@ TMB_ROUTINE(0x144800, "JunkyardPizzaBoyUpdate__Fv", calls, none)
     {
         kBlowDebris = 0x10de38, kCheckCarsInPizzaHat = 0x144db0, kSetPizzaManDead = 0x177a38, kPlayPizzaManHatSound = 0x17dd68, kPlayPizzaManExplosion = 0x185ae8, kAnimationGetHandle = 0x1bdc20, kAnimationStart = 0x1bde30, kMathfSetFVector = 0x1dc008, kMathfRandf = 0x1dc1d0, kMathfRand = 0x1dc248, kParticleCreateFx = 0x1e6610, kAfterPlayPizzaManHatSound = 0x14485c, kAfterMathfRand1 = 0x144880, kAfterMathfRand2 = 0x144894, kAfterMathfRand3 = 0x1448c0, kAfterMathfRand4 = 0x1448e4, kAfterMathfRandf1 = 0x144910, kAfterParticleCreateFx1 = 0x144928, kAfterPlayPizzaManExplosion1 = 0x144940, kAfterMathfRand5 = 0x14494c, kAfterMathfRand6 = 0x144960, kAfterMathfRand7 = 0x14498c, kAfterMathfRand8 = 0x1449b0, kAfterMathfRandf2 = 0x1449dc, kAfterParticleCreateFx2 = 0x1449f4, kAfterPlayPizzaManExplosion2 = 0x144a0c, kAfterParticleCreateFx3 = 0x144a4c, kAfterParticleCreateFx4 = 0x144a70, kAfterParticleCreateFx5 = 0x144a88, kAfterParticleCreateFx6 = 0x144aa0, kAfterMathfRand9 = 0x144aac, kAfterMathfRand10 = 0x144ad0, kAfterMathfRand11 = 0x144af4, kAfterMathfRandf3 = 0x144b18, kAfterParticleCreateFx7 = 0x144b30, kAfterMathfSetFVector1 = 0x144b48, kAfterMathfRandf4 = 0x144b54, kAfterParticleCreateFx8 = 0x144b6c, kAfterMathfSetFVector2 = 0x144b8c, kAfterBlowDebris = 0x144bc0, kAfterSetPizzaManDead = 0x144bd4, kAfterAnimationGetHandle = 0x144bec, kAfterAnimationStart = 0x144bf8, kAfterMathfRand12 = 0x144c14, kAfterMathfRand13 = 0x144c4c, kAfterParticleCreateFx9 = 0x144c84, kAfterMathfRand14 = 0x144c90, kAfterMathfRand15 = 0x144cb4, kAfterParticleCreateFx10 = 0x144cec, kAfterMathfRand16 = 0x144cf8, kAfterMathfRand17 = 0x144d1c, kAfterParticleCreateFx11 = 0x144d54, kAfterParticleCreateFx12 = 0x144d6c, kAfterCheckCarsInPizzaHat = 0x144d74
     };
+    uint32_t destructible = call.reg(s3); // what s3 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
     switch (call.from)
@@ -1120,6 +1121,7 @@ TMB_ROUTINE(0x144800, "JunkyardPizzaBoyUpdate__Fv", calls, none)
         call.leave(a1, game);
         call.leave64(s2, s2Value);
         call.leave(s3, pizzaManRecord);
+        destructible = call.reg(s3);
     }
     // type: s3 Destructible
     if (call.reg64(v0) == 0)
@@ -1390,7 +1392,7 @@ afterMathfRandf4:
     if (call.callGuest(8, kParticleCreateFx, kAfterParticleCreateFx8)) return;
 afterParticleCreateFx8:
     {
-        const uint32_t node = as<Destructible>(call.reg(s3))->node;
+        const uint32_t node = as<Destructible>(destructible)->node;
         f[12] = call.read<uint32_t>(0x4f82b8); // 1.5708f
         const uint64_t a0Value7 = call.reg64(sp);
         call.write<uint8_t>(node + 8, 1u);
@@ -1403,16 +1405,16 @@ afterParticleCreateFx8:
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector2)) return;
 afterMathfSetFVector2:
     {
-        const uint32_t node2 = as<Destructible>(call.reg(s3))->node;
+        const uint32_t node2 = as<Destructible>(destructible)->node;
         const uint64_t t0Value = call.reg64(sp);
         f[15] = call.read<uint32_t>(0x4f82bc); // 0.02f
         const uint32_t game4 = sdata->game;
-        const uint32_t a3Value = call.reg(s3) + 0x30;
+        const uint32_t a3Value = destructible + 0x30;
         const uint32_t a1Value3 = call.read<uint32_t>(node2 + 0x14);
         f[12] = f[20];
         f[13] = 0x3f800000u;
         f[14] = call.read<uint32_t>(0x4f82c0); // 0.005f
-        const uint32_t a2Value = call.reg(s3) + 0x20;
+        const uint32_t a2Value = destructible + 0x20;
         call.leave(at, 0x3f800000);
         call.leave(v0, node2);
         call.leave(a0, game4);
@@ -1561,6 +1563,7 @@ doneIdle:
     call.leave64(ra, as<JunkyardPizzaBoyUpdateFrame>(call.sp())->savedRa);
 done:
     call.leave64(s3, as<JunkyardPizzaBoyUpdateFrame>(call.sp())->savedS3);
+    destructible = call.reg(s3);
     call.leave64(s2, as<JunkyardPizzaBoyUpdateFrame>(call.sp())->savedS2);
     call.leave64(s1, as<JunkyardPizzaBoyUpdateFrame>(call.sp())->savedS1);
     call.leave64(s0, as<JunkyardPizzaBoyUpdateFrame>(call.sp())->savedS0);

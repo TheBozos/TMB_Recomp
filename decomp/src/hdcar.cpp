@@ -3408,6 +3408,7 @@ TMB_ROUTINE(0x1cdeb8, "hdBspNodeCheckPt__FiP12_hierbspnode", calls, none)
     {
         kToNode = 0x1da1e8, kTransform = 0x1da298, kMathfDotProduct = 0x1da710, kMathfNormalize = 0x1da778, kMathfAddVector = 0x1daef0, kMathfSubVector = 0x1daf28, kMathfCopyVector = 0x1daf88, kMathfSetFVector = 0x1dc008, kSysZeroQBuf = 0x1eeafc, kBspVecTest = 0x201650, kFptodp = 0x219b38, kPrint = 0x21d1c8, kEndTurned = 0x1cdf40, kEndPlaced = 0x1cdf5c, kEndInNode = 0x1cdf80, kEndOffset = 0x1cdf98, kStartAbove = 0x1cdfcc, kStartTurned = 0x1cdfe4, kStartPlaced = 0x1cdffc, kOffset = 0x1ce010, kOffsetInNode = 0x1ce028, kStartAtEnd = 0x1ce0b8, kNormalized = 0x1ce0cc, kStartNear = 0x1ce0e0, kStartFar = 0x1ce0fc, kHitCleared = 0x1ce13c, kTested = 0x1ce150, kMissPrinted = 0x1ce190, kMirrorTurned = 0x1ce1cc, kMirrorPlaced = 0x1ce1e4, kMirrorOffset = 0x1ce1f8, kMirrorInNode = 0x1ce220, kMirrorStart = 0x1ce230, kMirrorCleared = 0x1ce254, kMirrorTested = 0x1ce268, kMirrorMissPrinted = 0x1ce2a4, kDot = 0x1ce2dc, kDepth = 0x1ce320, kDepthPrinted = 0x1ce32c, kPlaneTurned = 0x1ce37c, kHitOffset = 0x1ce38c, kHitTurned = 0x1ce3a4, kHitPlaced = 0x1ce3bc
     };
+    uint32_t hdCurStack = call.reg(s1); // what s1 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
     switch (call.from)
@@ -3536,11 +3537,12 @@ endTurned:
         call.leave(a1, hdEndPt_4fbe7c);
         call.leave64(a2, s3Value2);
         call.leave(s1, sym::hdCurStack_527a00.address);
+        hdCurStack = call.reg(s1);
     }
     if (call.callGuest(8, kMathfAddVector, kEndPlaced)) return;
 endPlaced:
     {
-        const uint32_t matrixIndex = element<&GameBss::hdCurStack_527a00>(call.reg(s1)).matrixIndex;
+        const uint32_t matrixIndex = element<&GameBss::hdCurStack_527a00>(hdCurStack).matrixIndex;
         const uint32_t s2Value = call.sp() + offsetof(HdBspNodeCheckPtFrame, offsetX);
         // hdMatStack_527a40;
         const uint32_t a0Value3 = matrixIndex << 6;
@@ -3586,6 +3588,7 @@ endOffset:
         call.leave(at, 0x40d00000);
         call.leave(a0, s1Value);
         call.leave(s1, s1Value);
+        hdCurStack = call.reg(s1);
     }
     if (call.callGuest(8, kMathfSetFVector, kStartAbove)) return;
 startAbove:
@@ -3620,7 +3623,7 @@ startPlaced:
 offset:
     // type: s1 HdCurStack
     {
-        const uint32_t matrixIndex2 = as<HdCurStack>(call.reg(s1))->matrixIndex;
+        const uint32_t matrixIndex2 = as<HdCurStack>(hdCurStack)->matrixIndex;
         const uint64_t s3Value6 = call.reg64(s3);
         const uint64_t s2Value3 = call.reg64(s2);
         const uint32_t a0Value5 = matrixIndex2 << 6;
@@ -3649,6 +3652,7 @@ offsetInNode:
     if (!bozo::fcond(ctx))
     {
         call.leave(s1, call.sp() + offsetof(HdBspNodeCheckPtFrame, startX));
+        hdCurStack = call.reg(s1);
         goto farStart;
     }
     f[0] = 0;
@@ -3666,6 +3670,7 @@ offsetInNode:
     }
     bozo::fcompare(ctx, bozo::ps2f::eq(f[2], f[0]));
     call.leave(s1, call.sp() + offsetof(HdBspNodeCheckPtFrame, startX));
+    hdCurStack = call.reg(s1);
     if (!bozo::fcond(ctx))
         goto normalizeZ;
     {
@@ -3685,6 +3690,7 @@ normalize:
     if (call.callGuest(8, kMathfNormalize, kNormalized)) return;
 normalized:
     call.leave(s1, call.sp() + offsetof(HdBspNodeCheckPtFrame, startX));
+    hdCurStack = call.reg(s1);
     call.move(a1, s7);
     call.move(a0, s1);
     call.move(a2, s2);
@@ -3694,6 +3700,7 @@ startNear:
     goto test;
 far:
     call.leave(s1, call.sp() + offsetof(HdBspNodeCheckPtFrame, startX));
+    hdCurStack = call.reg(s1);
 farStart:
     call.move(a1, s7);
     call.move(a0, s1);
@@ -3965,6 +3972,7 @@ hitPlane:
         call.leave(a2, a2Value2);
         call.leave(s0, sym::hdMatStack_527a40.address);
         call.leave(s1, s1Value3);
+        hdCurStack = call.reg(s1);
     }
     if (call.callGuest(8, kTransform, kPlaneTurned)) return;
 planeTurned:
@@ -3974,7 +3982,7 @@ planeTurned:
     if (call.callGuest(8, kMathfSubVector, kHitOffset)) return;
 hitOffset:
     {
-        const uint32_t matrixIndex5 = element<&GameBss::hdCurStack_527a00>(call.reg(s1)).matrixIndex;
+        const uint32_t matrixIndex5 = element<&GameBss::hdCurStack_527a00>(hdCurStack).matrixIndex;
         const uint64_t s3Value10 = call.reg64(s3);
         const uint64_t s2Value7 = call.reg64(s2);
         const uint32_t a0Value11 = matrixIndex5 << 6;
@@ -4025,13 +4033,13 @@ hitPlaced:
     goto lowBits;
 fromStack:
     {
-        const uint64_t nodeId = as<HdCurStack>(call.reg(s1))->nodeId;
+        const uint64_t nodeId = as<HdCurStack>(hdCurStack)->nodeId;
         const uint64_t v0Value8 = nodeId << 32;
         const uint64_t v0Value9 = static_cast<uint64_t>(static_cast<int64_t>(v0Value8) >> 32);
         const uint32_t a0Value14 = call.reg(fp) + call.reg(a2);
         const uint64_t v0Value10 = v0Value9 & 0x3fffull;
         as<Vehicle>(a0Value14 - 0x1150)->hitResults[25].surface = static_cast<uint32_t>(v0Value10);
-        const uint64_t nodeFields = as<HdCurStack>(call.reg(s1))->nodeFields;
+        const uint64_t nodeFields = as<HdCurStack>(hdCurStack)->nodeFields;
         const uint64_t v1Value2 = nodeFields << 16;
         const uint64_t v1Value3 = static_cast<uint64_t>(static_cast<int64_t>(v1Value2) >> 32);
         call.leave64(v1, v1Value3);
@@ -4058,6 +4066,7 @@ skip:
     call.leave64(s3, as<HdBspNodeCheckPtFrame>(call.sp())->savedS3);
     call.leave64(s2, as<HdBspNodeCheckPtFrame>(call.sp())->savedS2);
     call.leave64(s1, as<HdBspNodeCheckPtFrame>(call.sp())->savedS1);
+    hdCurStack = call.reg(s1);
     call.leave64(s0, as<HdBspNodeCheckPtFrame>(call.sp())->savedS0);
     call.leave(sp, call.sp() + 0x140);
     return;

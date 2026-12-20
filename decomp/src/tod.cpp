@@ -287,6 +287,7 @@ TMB_ROUTINE(0x1f8748, "AddEntry__12CTODLinkList", calls, v0)
     {
         kFound = 0x1f8770
     };
+    uint32_t cTODLinkList = call.reg(s0); // what s0 holds (a resume re-enters here)
     const auto finish = [&] {
         call.leave(v0, 0);
         call.close64(0x20, {{ra, 0x10}, {s0, 0}});
@@ -295,7 +296,8 @@ TMB_ROUTINE(0x1f8748, "AddEntry__12CTODLinkList", calls, v0)
     {
         call.open64(0x20, {{s0, 0}, {ra, 0x10}});
         call.move(s0, a0);
-        const bool room = as<CTODLinkList>(call.reg(s0))->count < drw_kTodNodes;
+        cTODLinkList = call.reg(s0);
+        const bool room = as<CTODLinkList>(cTODLinkList)->count < drw_kTodNodes;
         call.leave(v0, room);
         if (!room)
             return finish();
@@ -304,7 +306,7 @@ TMB_ROUTINE(0x1f8748, "AddEntry__12CTODLinkList", calls, v0)
     }
     else if (call.from != kFound)
         return;
-    const uint32_t self = call.reg(s0);
+    const uint32_t self = cTODLinkList;
     // type: self CTODLinkList
     call.move(v1, v0);
     call.leave(a0, 0xffffffffu);
@@ -1316,6 +1318,7 @@ TMB_ROUTINE(0x1f7e40, "todSetTOD__FifPvf", calls, none)
     {
         kNext10 = 0x1f7ef8, kNext11 = 0x1f7f70, kNext12 = 0x1f8008, kNext13 = 0x1f80e8, kNext14 = 0x1f8220
     };
+    uint32_t resetTodSlot = call.reg(fp); // what fp holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
     switch (call.from)
@@ -1659,90 +1662,91 @@ version14:
         call.leave(t0, 0);
         call.leave(t9, t9Value);
         call.leave64(fp, s2Value5);
+        resetTodSlot = call.reg(fp);
     }
 next14:
     // type: fp ResetTodSlot
     {
-        f[0] = as<ResetTodSlot>(call.reg(fp))->ambientRed;
+        f[0] = as<ResetTodSlot>(resetTodSlot)->ambientRed;
         const uint32_t v0Value6 = call.reg(t0) << 7;
         const uint32_t ambientCursor = as<TodSetTODFrame>(call.sp())->ambientCursor;
         const uint32_t v1Value4 = call.reg(t9) + v0Value6;
         element<&GameData::todInfo>(ambientCursor) = f[0];
-        f[0] = as<ResetTodSlot>(call.reg(fp))->ambientGreen;
+        f[0] = as<ResetTodSlot>(resetTodSlot)->ambientGreen;
         const uint32_t t0Value5 = call.reg(t0) + 1;
         as<TodSetTODFrame>(call.sp())->slotSaved = v1Value4;
         element<&GameData::todInfo>(v1Value4 + 0x8) = f[0];
-        f[0] = as<ResetTodSlot>(call.reg(fp) - 0x1c)->fogBlue;
+        f[0] = as<ResetTodSlot>(resetTodSlot - 0x1c)->fogBlue;
         element<&GameData::todInfo>(v1Value4 + 0xc) = f[0];
-        f[0] = as<ResetTodSlot>(call.reg(fp) - 0x28)->dirHeading;
+        f[0] = as<ResetTodSlot>(resetTodSlot - 0x28)->dirHeading;
         element<&GameData::todInfo>(v1Value4 + 0x10) = f[0];
-        f[0] = as<ResetTodSlot>(call.reg(fp) - 0x34)->dirBlue;
+        f[0] = as<ResetTodSlot>(resetTodSlot - 0x34)->dirBlue;
         as<TodSetTODFrame>(call.sp())->slotCopy4 = v1Value4;
         as<TodSetTODFrame>(call.sp())->slotCopy8 = v1Value4;
         element<&GameData::todInfo>(v1Value4 + 0x14) = f[0];
         as<TodSetTODFrame>(call.sp())->slotCopyC = v1Value4;
         const uint32_t ambientCursor2 = as<TodSetTODFrame>(call.sp())->ambientCursor;
-        f[1] = as<ResetTodSlot>(call.reg(fp) - 0x38)->backRed;
+        f[1] = as<ResetTodSlot>(resetTodSlot - 0x38)->backRed;
         const uint32_t t8Value = ambientCursor2 + 0x80;
         as<TodSetTODFrame>(call.sp())->ambientCursor = t8Value;
         const uint32_t t8Value2 = static_cast<int64_t>(wide(t0Value5)) < 12;
         as<TodSetTODFrame>(call.sp())->moreSlots = t8Value2;
         element<&GameData::todInfo>(v1Value4 + 0x18) = f[1];
         const uint32_t slotSaved = as<TodSetTODFrame>(call.sp())->slotSaved;
-        f[0] = as<ResetTodSlot>(call.reg(fp) - 0x4)->fogRed;
+        f[0] = as<ResetTodSlot>(resetTodSlot - 0x4)->fogRed;
         element<&GameData::todInfo>(slotSaved + 0x1c) = f[0];
-        f[1] = as<ResetTodSlot>(call.reg(fp) - 0x4)->fogGreen;
+        f[1] = as<ResetTodSlot>(resetTodSlot - 0x4)->fogGreen;
         element<&GameData::todInfo>(v1Value4 + 0x20) = f[1];
-        f[0] = as<ResetTodSlot>(call.reg(fp) - 0x4)->fogBlue;
+        f[0] = as<ResetTodSlot>(resetTodSlot - 0x4)->fogBlue;
         element<&GameData::todInfo>(v1Value4 + 0x24) = f[0];
-        f[1] = as<ResetTodSlot>(call.reg(fp) - 0x4)->bgRed;
+        f[1] = as<ResetTodSlot>(resetTodSlot - 0x4)->bgRed;
         element<&GameData::todInfo>(v1Value4 + 0x28) = f[1];
-        f[0] = as<ResetTodSlot>(call.reg(fp) - 0x4)->bgGreen;
+        f[0] = as<ResetTodSlot>(resetTodSlot - 0x4)->bgGreen;
         element<&GameData::todInfo>(v1Value4 + 0x2c) = f[0];
-        f[1] = as<ResetTodSlot>(call.reg(fp) - 0x4)->bgBlue;
+        f[1] = as<ResetTodSlot>(resetTodSlot - 0x4)->bgBlue;
         element<&GameData::todInfo>(v1Value4 + 0x30) = f[1];
-        f[0] = as<ResetTodSlot>(call.reg(fp) - 0x4)->dirHeading;
+        f[0] = as<ResetTodSlot>(resetTodSlot - 0x4)->dirHeading;
         element<&GameData::todInfo>(v1Value4 + 0x34) = f[0];
-        f[1] = as<ResetTodSlot>(call.reg(fp) - 0x4)->dirPitch;
+        f[1] = as<ResetTodSlot>(resetTodSlot - 0x4)->dirPitch;
         element<&GameData::todInfo>(v1Value4 + 0x38) = f[1];
-        f[0] = as<ResetTodSlot>(call.reg(fp) - 0x4)->dirRed;
+        f[0] = as<ResetTodSlot>(resetTodSlot - 0x4)->dirRed;
         element<&GameData::todInfo>(v1Value4 + 0x3c) = f[0];
-        f[1] = as<ResetTodSlot>(call.reg(fp) - 0x4)->dirGreen;
+        f[1] = as<ResetTodSlot>(resetTodSlot - 0x4)->dirGreen;
         element<&GameData::todInfo>(v1Value4 + 0x40) = f[1];
-        f[0] = as<ResetTodSlot>(call.reg(fp) - 0x4)->dirBlue;
+        f[0] = as<ResetTodSlot>(resetTodSlot - 0x4)->dirBlue;
         element<&GameData::todInfo>(v1Value4 + 0x44) = f[0];
-        f[1] = as<ResetTodSlot>(call.reg(fp))->dirBlue;
-        const uint32_t skyMode5 = as<ResetTodSlot>(call.reg(fp))->skyMode;
+        f[1] = as<ResetTodSlot>(resetTodSlot)->dirBlue;
+        const uint32_t skyMode5 = as<ResetTodSlot>(resetTodSlot)->skyMode;
         element<&GameData::todInfo>(v1Value4 + 0x48) = f[1];
         element<&GameData::todInfo>(v1Value4 + 0x5c) = skyMode5;
-        f[0] = as<ResetTodSlot>(call.reg(fp) - 0x4)->backRed;
+        f[0] = as<ResetTodSlot>(resetTodSlot - 0x4)->backRed;
         element<&GameData::todInfo>(v1Value4 + 0x4c) = f[0];
-        f[1] = as<ResetTodSlot>(call.reg(fp) - 0x4)->backGreen;
+        f[1] = as<ResetTodSlot>(resetTodSlot - 0x4)->backGreen;
         element<&GameData::todInfo>(v1Value4 + 0x50) = f[1];
-        f[0] = as<ResetTodSlot>(call.reg(fp) - 0x4)->backBlue;
+        f[0] = as<ResetTodSlot>(resetTodSlot - 0x4)->backBlue;
         element<&GameData::todInfo>(v1Value4 + 0x54) = f[0];
-        f[1] = as<ResetTodSlot>(call.reg(fp) - 0x8)->skyMod0;
+        f[1] = as<ResetTodSlot>(resetTodSlot - 0x8)->skyMod0;
         element<&GameData::todInfo>(v1Value4 + 0x58) = f[1];
-        f[0] = as<ResetTodSlot>(call.reg(fp) - 0x4)->skyMod1;
+        f[0] = as<ResetTodSlot>(resetTodSlot - 0x4)->skyMod1;
         element<&GameData::todInfo>(v1Value4 + 0x60) = f[0];
-        f[1] = as<ResetTodSlot>(call.reg(fp) - 0x4)->skyMod2;
+        f[1] = as<ResetTodSlot>(resetTodSlot - 0x4)->skyMod2;
         element<&GameData::todInfo>(v1Value4 + 0x64) = f[1];
-        f[0] = as<ResetTodSlot>(call.reg(fp) - 0x4)->skyMod3;
+        f[0] = as<ResetTodSlot>(resetTodSlot - 0x4)->skyMod3;
         element<&GameData::todInfo>(v1Value4 + 0x68) = f[0];
-        f[1] = as<ResetTodSlot>(call.reg(fp))->skyMod3;
+        f[1] = as<ResetTodSlot>(resetTodSlot)->skyMod3;
         const uint32_t slotCopy4 = as<TodSetTODFrame>(call.sp())->slotCopy4;
         element<&GameData::todInfo>(slotCopy4 + 0x6c) = f[1];
-        f[0] = as<ResetTodSlot>(call.reg(fp))->skyMod4;
+        f[0] = as<ResetTodSlot>(resetTodSlot)->skyMod4;
         const uint32_t slotCopy8 = as<TodSetTODFrame>(call.sp())->slotCopy8;
         element<&GameData::todInfo>(slotCopy8 + 0x70) = f[0];
-        f[1] = as<ResetTodSlot>(call.reg(fp))->skyMod5;
+        f[1] = as<ResetTodSlot>(resetTodSlot)->skyMod5;
         element<&GameData::todInfo>(v1Value4 + 0x74) = f[1];
         const uint32_t slotCopyC = as<TodSetTODFrame>(call.sp())->slotCopyC;
-        f[0] = as<ResetTodSlot>(call.reg(fp) - 0x4)->skyMod7;
+        f[0] = as<ResetTodSlot>(resetTodSlot - 0x4)->skyMod7;
         element<&GameData::todInfo>(slotCopyC + 0x78) = f[0];
-        f[1] = as<ResetTodSlot>(call.reg(fp))->skyMod7;
+        f[1] = as<ResetTodSlot>(resetTodSlot)->skyMod7;
         const uint32_t skyMod7Cursor = as<TodSetTODFrame>(call.sp())->skyMod7Cursor;
-        const uint32_t fpValue = call.reg(fp) + 0x80;
+        const uint32_t fpValue = resetTodSlot + 0x80;
         element<&GameData::todInfo>(skyMod7Cursor) = f[1];
         const uint32_t skyMod7Cursor2 = as<TodSetTODFrame>(call.sp())->skyMod7Cursor;
         const uint32_t moreSlots = as<TodSetTODFrame>(call.sp())->moreSlots;
@@ -1772,6 +1776,7 @@ next14:
         call.leave(s7, v1Value4);
         call.leave(t8, slotCopy8);
         call.leave(fp, fpValue);
+        resetTodSlot = call.reg(fp);
     }
     if (call.reg64(a3) != 0)
     {
@@ -1780,6 +1785,7 @@ next14:
     }
 done:
     call.leave64(fp, as<TodSetTODFrame>(call.sp())->savedFp);
+    resetTodSlot = call.reg(fp);
     call.leave64(s7, as<TodSetTODFrame>(call.sp())->savedS7);
     call.leave64(s6, as<TodSetTODFrame>(call.sp())->savedS6);
     call.leave64(s5, as<TodSetTODFrame>(call.sp())->savedS5);

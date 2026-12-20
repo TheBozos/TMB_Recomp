@@ -216,6 +216,7 @@ TMB_ROUTINE(0x1291d8, "ElevatorTriggerHit__8ElevatorP9_tdResultP7Vehicle", calls
         kOverload = 0x129358, kOverloaded = 0x129270
     };
     constexpr uint32_t kModeOffset = 0x1b3db0;
+    uint32_t elevator = call.reg(s1); // what s1 holds (a resume re-enters here)
     const auto finish = [&] { call.close64(0x40, {{ra, 0x30}, {s2, 0x20}, {s1, 0x10}, {s0, 0}}); };
     if (call.from == 0)
     {
@@ -224,6 +225,7 @@ TMB_ROUTINE(0x1291d8, "ElevatorTriggerHit__8ElevatorP9_tdResultP7Vehicle", calls
         call.leave(a3, game);
         call.leave(v1, fieldAt<&TheGame::level>(game + 0x1b3db0));
         call.move(s1, a0);
+        elevator = call.reg(s1);
         // type: s1 Elevator
         const uint32_t mode = call.reg(v1);
         const uint32_t id = as<TdResult>(call.arg(1))->id;
@@ -236,7 +238,7 @@ TMB_ROUTINE(0x1291d8, "ElevatorTriggerHit__8ElevatorP9_tdResultP7Vehicle", calls
         {
             const uint32_t a1Value = id - base;
             const uint32_t s0Value = a1Value << 2;
-            const uint32_t v0Value = call.reg(s1) + 0x40 + s0Value;
+            const uint32_t v0Value = elevator + 0x40 + s0Value;
             const uint32_t v1Value = call.read<uint32_t>(v0Value);
             call.leave(v0, v0Value);
             call.leave(v1, v1Value);
@@ -255,7 +257,7 @@ TMB_ROUTINE(0x1291d8, "ElevatorTriggerHit__8ElevatorP9_tdResultP7Vehicle", calls
                 call.leave(a0, 5);
                 call.leave(v1, fieldAt<&TheGame::level>(game + 0x1b3db0));
                 const bool five = call.reg(v1) == 5;
-                call.leave(v0, call.reg(s1) + 0x1d0);
+                call.leave(v0, elevator + 0x1d0);
                 if (!five)
                 {
                     call.move(a0, s1);
@@ -267,7 +269,7 @@ TMB_ROUTINE(0x1291d8, "ElevatorTriggerHit__8ElevatorP9_tdResultP7Vehicle", calls
     }
     else if (call.from != kOverloaded)
         return;
-    const uint32_t self = call.reg(s1);
+    const uint32_t self = elevator;
     {
         // type: self Elevator
         const uint32_t v0Value2 = self + 0x1d0;

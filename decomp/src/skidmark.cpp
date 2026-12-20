@@ -113,6 +113,7 @@ TMB_ROUTINE(0x168180, "skidmarkInit__9SkidMarks", calls, none)
     {
         kHierCsAddToCsList = 0x1d4eb8, kHierInitCs = 0x1d4f48, kIlnkListInit = 0x1d6a78, kIlnkListAdd = 0x1d6af8, kUsedListReady = 0x1681cc, kFreeListReady = 0x1681f4, kMarkFreed = 0x16821c, kCsReady = 0x168244, kMark = 0x168208
     };
+    uint32_t self = call.reg(s2); // what s2 holds (a resume re-enters here)
     const auto finish = [&] { call.close64(0x70, {{s2, 0x20}, {s5, 0x50}, {s4, 0x40}, {s3, 0x30}, {s1, 0x10}, {s0, 0}, {ra, 0x60}}); };
     switch (call.from)
     {
@@ -143,6 +144,7 @@ TMB_ROUTINE(0x168180, "skidmarkInit__9SkidMarks", calls, none)
         call.leave(a1, 0x5dc);
         call.leave(a2, a2Value2);
         call.leave64(s2, a0Value);
+        self = call.reg(s2);
         call.leave(s3, 0x20000);
         call.leave(s4, 0x10000);
     }
@@ -151,8 +153,8 @@ usedListReady:
     {
         const uint64_t a0Value3 = 0x10000ull | 0xbd50ull;
         const uint64_t a2Value3 = 0x20000ull | 0xa7bcull;
-        const uint32_t a0Value4 = call.reg(s2) + static_cast<uint32_t>(a0Value3);
-        const uint32_t a2Value4 = call.reg(s2) + static_cast<uint32_t>(a2Value3);
+        const uint32_t a0Value4 = self + static_cast<uint32_t>(a0Value3);
+        const uint32_t a2Value4 = self + static_cast<uint32_t>(a2Value3);
         call.leave(a0, a0Value4);
         call.leave(a1, 0x5dc);
         call.leave(a2, a2Value4);
@@ -165,7 +167,7 @@ freeListReady:
         const uint64_t s4Value = call.reg64(s4) | 0xbd50ull;
         const uint64_t s3Value = call.reg64(s3) | 0xa7bcull;
         const uint64_t v0Value2 = 0x20000ull | 0x9048ull;
-        const uint32_t s0Value = call.reg(s2) + static_cast<uint32_t>(v0Value2);
+        const uint32_t s0Value = self + static_cast<uint32_t>(v0Value2);
         call.leave64(v0, v0Value2);
         call.leave(s0, s0Value);
         call.leave64(s3, s3Value);
@@ -174,8 +176,8 @@ freeListReady:
 mark:
     fieldAt<&TheGame::skidMarksNode>(call.reg(s0)) = 0;
     call.move(a1, s1);
-    call.leave(a0, call.reg(s2) + call.reg(s4));
-    call.leave(a2, call.reg(s2) + call.reg(s3));
+    call.leave(a0, self + call.reg(s4));
+    call.leave(a2, self + call.reg(s3));
     if (call.callGuest(8, kIlnkListAdd, kMarkFreed)) return;
 markFreed:
     {
@@ -193,7 +195,7 @@ markFreed:
     }
     {
         const uint32_t s1Value2 = call.reg(s5) + 0x6770;
-        const uint32_t s0Value3 = call.reg(s2) + 0x20000u;
+        const uint32_t s0Value3 = self + 0x20000u;
         fieldAt<&TheGame::skidMarksNode>(s0Value3 + 0x3a0) = 0;
         call.leave(a0, s1Value2);
         call.leave(s0, s0Value3);

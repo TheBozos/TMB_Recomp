@@ -947,6 +947,7 @@ TMB_ROUTINE(0x1c0300, "dbsTraverse__FPP9_hierheadPFP9_hierheadP8_fvectorPA3_f_vP
     {
         kDbsPush = 0x1c01d0, kDbsPop = 0x1c0248, kHdSaveColGrid = 0x1c8780, kHierRegisterLocator = 0x1d4400, kInverseTransform1da1e8 = 0x1da1e8, kMathfMulMatrix = 0x1da318, kMathfMulMatrix3x3 = 0x1da428, kMathfMulMatrixTP3x3 = 0x1da4e0, kMathfAddVector = 0x1daef0, kMathfCopyVector = 0x1daf88, kMathfCopyMatrix = 0x1daff8, kMathfUnitMatrix = 0x1db098, kMathfRotMatrixPRH = 0x1db370, kParticleLensFlareAddToDeBounceList = 0x1dfba0, kParticleCreateModeledFx = 0x1e6980, kTerrainAddTerrainNode = 0x1ef3c0, kPrintf21d1c8 = 0x21d1c8, kAfterMathfUnitMatrix1 = 0x1c0348, kAfterDbsPush1 = 0x1c0360, kAfterPrintf1 = 0x1c0488, kAfterPrintf2 = 0x1c04b8, kAfterDbsPush2 = 0x1c05c0, kAfterInverseTransform1 = 0x1c0684, kAfterMathfCopyMatrix1 = 0x1c0690, kAfterMathfMulMatrixTP3x31 = 0x1c06a0, kAfterMathfRotMatrixPRH = 0x1c07d8, kAfterMathfMulMatrix1 = 0x1c0804, kAfterMathfMulMatrix2 = 0x1c0814, kAfterMathfMulMatrix3 = 0x1c0828, kAfterMathfCopyMatrix2 = 0x1c0834, kAfterMathfCopyMatrix3 = 0x1c0850, kAfterMathfMulMatrix4 = 0x1c0860, kAfterMathfAddVector1 = 0x1c0874, kAfterInverseTransform2 = 0x1c0884, kAfterMathfCopyMatrix4 = 0x1c0890, kAfterMathfMulMatrixTP3x32 = 0x1c08a0, kAfterDbsPush3 = 0x1c09ac, kAfterTerrainAddTerrainNode = 0x1c09e8, kAfterHdSaveColGrid = 0x1c0a10, kAfterDbsPush4 = 0x1c0a40, kAfterInverseTransform3 = 0x1c0a70, kAfterMathfAddVector2 = 0x1c0a80, kAfterParticleCreateModeledFx = 0x1c0a8c, kAfterHierRegisterLocator = 0x1c0ab0, kAfterMathfCopyVector = 0x1c0ad0, kAfterMathfUnitMatrix2 = 0x1c0ae0, kAfterMathfCopyMatrix5 = 0x1c0b6c, kAfterMathfMulMatrix3x3 = 0x1c0b7c, kAfterDbsPush5 = 0x1c0bd4, kAfterParticleLensFlareAddToDeBounceList = 0x1c0be4, kAfterDbsPop = 0x1c0bf0, kAfterVisit1 = 0x1c04dc, kAfterVisit2 = 0x1c0538, kAfterVisit3 = 0x1c0584, kAfterVisit4 = 0x1c0624, kAfterVisit5 = 0x1c06c4, kAfterVisit6 = 0x1c08c4, kAfterVisit7 = 0x1c0904, kAfterVisit8 = 0x1c0944, kAfterVisit9 = 0x1c0980, kAfterVisit10 = 0x1c0ba0, kNextNode = 0x1c03a0, kPushSibling = 0x1c05a8, kNode = 0x1c03a4, kPushStage = 0x1c0990, kOpcode0 = 0x1c03d4, kOpcode1 = 0x1c04e4, kOpcode2 = 0x1c0558, kOpcode3 = 0x1c05d4, kOpcode4 = 0x1c0644, kOpcode5 = 0x1c0bdc, kOpcode6 = 0x1c08e4, kOpcode8 = 0x1c09c4, kOpcode13 = 0x1c09e0, kOpcode15 = 0x1c0a08, kOpcode17 = 0x1c06e4, kOpcode22 = 0x1c0a48, kOpcode23 = 0x1c0a18, kOpcode25 = 0x1c0a24, kOpcode30 = 0x1c0ad8, kOpcode31 = 0x1c0924
     };
+    uint32_t hierLink = call.reg(s1); // what s1 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
     [[maybe_unused]] uint8_t *const rdram = call.ram;
@@ -1093,6 +1094,7 @@ TMB_ROUTINE(0x1c0300, "dbsTraverse__FPP9_hierheadPFP9_hierheadP8_fvectorPA3_f_vP
     call.leave(s0, call.sp() + offsetof(DbsTraverseFrame, rootMatrix));
     call.move(s5, a1);
     call.move(s1, a2);
+    hierLink = call.reg(s1);
     call.move(a0, s0);
     if (call.callGuest(8, kMathfUnitMatrix, kAfterMathfUnitMatrix1)) return;
 afterMathfUnitMatrix1:
@@ -1129,9 +1131,10 @@ afterDbsPush1:
     goto afterParticleLensFlareAddToDeBounceList;
 nextNode:
     call.leave(s1, as<DbsTraverseFrame>(call.sp())->node);
+    hierLink = call.reg(s1);
 node:
     {
-        const uint32_t word2 = as<hierhead>(call.reg(s1))->word;
+        const uint32_t word2 = as<hierhead>(hierLink)->word;
         const uint64_t v0Value5 = wide(word2) & 0x3full;
         const uint32_t v1Value = v0Value5 < 0x20ull;
         const uint64_t s1Value = call.reg64(s1);
@@ -1160,8 +1163,8 @@ node:
         return;
     }
 opcode0:
-    call.leave64(v0, static_cast<uint64_t>(static_cast<int16_t>(std::bit_cast<uint16_t>(as<hierobject>(call.reg(s1))->chanOffsetX))));
-    call.leave(a0, as<animtransform>(call.reg(s1))->translationXHalf);
+    call.leave64(v0, static_cast<uint64_t>(static_cast<int16_t>(std::bit_cast<uint16_t>(as<hierobject>(hierLink)->chanOffsetX))));
+    call.leave(a0, as<animtransform>(hierLink)->translationXHalf);
     if (static_cast<int64_t>(call.reg64(v0)) >= 0)
         goto setFlag;
     call.leave64(v0, static_cast<uint64_t>(static_cast<int16_t>(std::bit_cast<uint16_t>(as<hierobject>(call.reg(s2))->chanOffsetY))));
@@ -1294,7 +1297,7 @@ afterVisit1:
     goto pop;
 opcode1:
     {
-        const uint32_t boundsHalf2 = as<animtransform>(call.reg(s1))->boundsHalf2;
+        const uint32_t boundsHalf2 = as<animtransform>(hierLink)->boundsHalf2;
         const uint32_t g_dbsDisableNodeMask = sdata->g_dbsDisableNodeMask;
         const uint64_t v0Value11 = wide(g_dbsDisableNodeMask) & wide(boundsHalf2);
         call.leave64(v0, v0Value11);
@@ -1350,7 +1353,7 @@ afterVisit2:
     call.leave(a0, call.reg(s2) + 0x24);
     goto push;
 opcode2:
-    call.leave(s3, std::bit_cast<uint16_t>(as<animtransform>(call.reg(s1))->childCountLow));
+    call.leave(s3, std::bit_cast<uint16_t>(as<animtransform>(hierLink)->childCountLow));
     call.leave(a1, as<DbsTraverseFrame>(call.sp())->nodeOut);
     if (call.reg64(s3) == 0)
         goto pop;
@@ -1378,6 +1381,7 @@ afterVisit3:
         call.leave(v0, v0Value16);
         call.leave(v1, levelHead);
         call.leave(s1, 1);
+        hierLink = call.reg(s1);
     }
     if (call.reg64(v0) == 0)
     {
@@ -1386,6 +1390,7 @@ afterVisit3:
     }
     call.leave(s0, call.reg(s2) + 0x38);
     call.leave(s1, call.reg(s3) - 0x1);
+    hierLink = call.reg(s1);
     call.leave(t0, as<DbsTraverseFrame>(call.sp())->context);
 pushSibling:
     call.move(a0, s0);
@@ -1395,7 +1400,8 @@ pushSibling:
     call.leave(s0, call.reg(s0) + 0x10);
     if (call.callGuest(8, kDbsPush, kAfterDbsPush2)) return;
 afterDbsPush2:
-    call.leave(s1, call.reg(s1) - 0x1);
+    call.leave(s1, hierLink - 0x1);
+    hierLink = call.reg(s1);
     call.leave(t0, as<DbsTraverseFrame>(call.sp())->context);
     if (call.reg64(s1) != 0)
     {
@@ -1403,23 +1409,24 @@ afterDbsPush2:
         goto pushSibling;
     }
     call.leave(s1, as<DbsTraverseFrame>(call.sp())->node);
+    hierLink = call.reg(s1);
     if (call.checkpoint(32, kNode)) return;
     goto node;
 opcode3:
     {
-        f[0] = std::bit_cast<uint32_t>(as<hiertranslate>(call.reg(s1))->x);
+        f[0] = std::bit_cast<uint32_t>(as<hiertranslate>(hierLink)->x);
         f[1] = as<DbsTraverseFrame>(call.sp())->positionX;
         f[2] = as<DbsTraverseFrame>(call.sp())->positionY;
         f[1] = bozo::fadd(ctx, f[1], f[0]);
         f[3] = as<DbsTraverseFrame>(call.sp())->positionZ;
         as<DbsTraverseFrame>(call.sp())->positionX = f[1];
-        f[0] = std::bit_cast<uint32_t>(as<hiertranslate>(call.reg(s1))->y);
+        f[0] = std::bit_cast<uint32_t>(as<hiertranslate>(hierLink)->y);
         f[2] = bozo::fadd(ctx, f[2], f[0]);
         as<DbsTraverseFrame>(call.sp())->positionY = f[2];
-        f[0] = std::bit_cast<uint32_t>(as<hiertranslate>(call.reg(s1))->z);
+        f[0] = std::bit_cast<uint32_t>(as<hiertranslate>(hierLink)->z);
         f[3] = bozo::fadd(ctx, f[3], f[0]);
         as<DbsTraverseFrame>(call.sp())->positionZ = f[3];
-        const uint32_t word6 = as<hiertranslate>(call.reg(s1))->word;
+        const uint32_t word6 = as<hiertranslate>(hierLink)->word;
         const uint64_t v0Value17 = wide(word6) & 0xfffffffffffc0000ull;
         const uint64_t s2Value5 = call.reg64(s2);
         call.leave64(v0, v0Value17);
@@ -1453,7 +1460,7 @@ afterVisit4:
     call.leave(a0, call.reg(s2) + 0x20);
     goto push;
 opcode4:
-    f[0] = std::bit_cast<uint32_t>(as<hierrotate>(call.reg(s1))->translationX);
+    f[0] = std::bit_cast<uint32_t>(as<hierrotate>(hierLink)->translationX);
     call.move(a0, s4);
     f[1] = as<DbsTraverseFrame>(call.sp())->positionX;
     call.move(a1, s6);
@@ -1462,10 +1469,10 @@ opcode4:
     f[1] = bozo::fadd(ctx, f[1], f[0]);
     f[3] = as<DbsTraverseFrame>(call.sp())->positionZ;
     as<DbsTraverseFrame>(call.sp())->offsetX = f[1];
-    f[0] = std::bit_cast<uint32_t>(as<hierrotate>(call.reg(s1))->translationY);
+    f[0] = std::bit_cast<uint32_t>(as<hierrotate>(hierLink)->translationY);
     f[2] = bozo::fadd(ctx, f[2], f[0]);
     as<DbsTraverseFrame>(call.sp())->offsetY = f[2];
-    f[0] = std::bit_cast<uint32_t>(as<hierrotate>(call.reg(s1))->translationZ);
+    f[0] = std::bit_cast<uint32_t>(as<hierrotate>(hierLink)->translationZ);
     f[3] = bozo::fadd(ctx, f[3], f[0]);
     as<DbsTraverseFrame>(call.sp())->offsetZ = f[3];
     if (call.callGuest(8, kInverseTransform1da1e8, kAfterInverseTransform1)) return;
@@ -1476,11 +1483,11 @@ afterInverseTransform1:
 afterMathfCopyMatrix1:
     call.move(a0, s4);
     call.move(a1, fp);
-    call.leave(a2, call.reg(s1) + 0x10);
+    call.leave(a2, hierLink + 0x10);
     if (call.callGuest(8, kMathfMulMatrixTP3x3, kAfterMathfMulMatrixTP3x31)) return;
 afterMathfMulMatrixTP3x31:
     {
-        const uint64_t headWords2 = as<hierrotate>(call.reg(s1))->headWords;
+        const uint64_t headWords2 = as<hierrotate>(hierLink)->headWords;
         const uint64_t v1Value10 = 0 | 0xfffcull;
         const uint64_t v1Value11 = v1Value10 << 16;
         const uint64_t v0Value18 = headWords2 & v1Value11;
@@ -1518,12 +1525,12 @@ afterVisit5:
 opcode17:
     {
         const uint32_t context = as<DbsTraverseFrame>(call.sp())->context;
-        const uint32_t matrixIndex = as<animtransform>(call.reg(s1))->matrixIndex;
+        const uint32_t matrixIndex = as<animtransform>(hierLink)->matrixIndex;
         const uint32_t matrices = as<animCharInstance>(context)->matrices;
         const uint32_t a0Value2 = context + 4;
         const uint32_t v1Value12 = matrixIndex << 6;
         const uint32_t s3Value = matrices + v1Value12;
-        const uint64_t angleChannel0 = static_cast<uint64_t>(static_cast<int16_t>(std::bit_cast<uint16_t>(as<animtransform>(call.reg(s1))->angleChannel0)));
+        const uint64_t angleChannel0 = static_cast<uint64_t>(static_cast<int16_t>(std::bit_cast<uint16_t>(as<animtransform>(hierLink)->angleChannel0)));
         call.leave(v0, context);
         call.leave64(v1, angleChannel0);
         call.leave(a0, a0Value2);
@@ -1742,7 +1749,7 @@ afterVisit6:
     goto push;
 opcode6:
     {
-        const uint32_t word7 = as<hierswitch>(call.reg(s1))->word;
+        const uint32_t word7 = as<hierswitch>(hierLink)->word;
         const uint64_t v0Value21 = wide(word7) & 0xfffffffffffc0000ull;
         const uint64_t s2Value8 = call.reg64(s2);
         call.leave64(v0, v0Value21);
@@ -1778,7 +1785,7 @@ afterVisit7:
     goto push;
 opcode31:
     {
-        const uint32_t word8 = as<hierswitch>(call.reg(s1))->word;
+        const uint32_t word8 = as<hierswitch>(hierLink)->word;
         const uint64_t v0Value22 = wide(word8) & 0xfffffffffffc0000ull;
         const uint64_t s2Value9 = call.reg64(s2);
         call.leave64(v0, v0Value22);
@@ -1825,6 +1832,7 @@ afterVisit9:
     call.leave(v0, as<animtransform>(call.reg(s2))->boundsByte1);
 stages:
     call.leave(s1, 0);
+    hierLink = call.reg(s1);
     if (call.reg64(v0) == 0)
         goto afterParticleLensFlareAddToDeBounceList;
     call.leave(s0, call.reg(s2) + 0xc);
@@ -1834,7 +1842,8 @@ pushStage:
     call.move(a1, sp);
     call.leave(a2, 1);
     call.move(a3, s4);
-    call.leave(s1, call.reg(s1) + 1);
+    call.leave(s1, hierLink + 1);
+    hierLink = call.reg(s1);
     if (call.callGuest(8, kDbsPush, kAfterDbsPush3)) return;
 afterDbsPush3:
     {
@@ -1853,8 +1862,8 @@ afterDbsPush3:
     goto pop;
 opcode8:
     {
-        const uint32_t next = as<HierLink>(call.reg(s1))->next;
-        const uint32_t a0Value3 = call.reg(s1) + 8;
+        const uint32_t next = as<HierLink>(hierLink)->next;
+        const uint32_t a0Value3 = hierLink + 8;
         const uint32_t context3 = as<DbsTraverseFrame>(call.sp())->context;
         const uint64_t a1Value2 = call.reg64(sp);
         as<DbsTraverseFrame>(call.sp())->node = next;
@@ -1870,8 +1879,8 @@ opcode13:
     if (call.callGuest(8, kTerrainAddTerrainNode, kAfterTerrainAddTerrainNode)) return;
 afterTerrainAddTerrainNode:
     {
-        const uint32_t childCount2 = as<terrainnode>(call.reg(s1))->childCount;
-        const uint32_t firstChild5 = as<terrainnode>(call.reg(s1))->firstChild;
+        const uint32_t childCount2 = as<terrainnode>(hierLink)->childCount;
+        const uint32_t firstChild5 = as<terrainnode>(hierLink)->firstChild;
         const uint32_t a2Value9 = childCount2 - 0x1;
         as<DbsTraverseFrame>(call.sp())->node = firstChild5;
         call.leave(v0, childCount2);
@@ -1894,12 +1903,12 @@ afterHdSaveColGrid:
     goto pop;
 opcode23:
     // type: s1 HierLink
-    call.leave(v0, as<HierLink>(call.reg(s1))->next);
+    call.leave(v0, as<HierLink>(hierLink)->next);
     as<DbsTraverseFrame>(call.sp())->node = call.reg(v0);
     if (call.checkpoint(32, kNextNode)) return;
     goto nextNode;
 opcode25:
-    call.leave(a2, as<HierPointer>(call.reg(s1))->count);
+    call.leave(a2, as<HierPointer>(hierLink)->count);
     call.move(t0, s2);
     if (call.reg64(a2) == 0)
         goto afterParticleLensFlareAddToDeBounceList;
@@ -1912,7 +1921,7 @@ afterDbsPush4:
     goto pop;
 opcode22:
     {
-        const uint64_t flags2 = as<HierModeledFx>(call.reg(s1))->flags;
+        const uint64_t flags2 = as<HierModeledFx>(hierLink)->flags;
         const uint64_t v1Value22 = 0 | 0x8000ull;
         const uint64_t v1Value23 = v1Value22 << 20;
         const uint64_t v0Value27 = flags2 & v1Value23;
@@ -1975,36 +1984,36 @@ opcode30:
     if (call.callGuest(8, kMathfUnitMatrix, kAfterMathfUnitMatrix2)) return;
 afterMathfUnitMatrix2:
     {
-        f[0] = std::bit_cast<uint32_t>(as<hierscale>(call.reg(s1))->scaleX);
+        f[0] = std::bit_cast<uint32_t>(as<hierscale>(hierLink)->scaleX);
         const uint64_t s4Value3 = call.reg64(s4);
         f[2] = as<DbsTraverseFrame>(call.sp())->positionX;
         as<DbsTraverseFrame>(call.sp())->offsetX = f[0];
         f[3] = as<DbsTraverseFrame>(call.sp())->positionY;
-        f[0] = std::bit_cast<uint32_t>(as<hierscale>(call.reg(s1))->scaleY);
+        f[0] = std::bit_cast<uint32_t>(as<hierscale>(hierLink)->scaleY);
         f[4] = as<DbsTraverseFrame>(call.sp())->positionZ;
         as<DbsTraverseFrame>(call.sp())->scaleY = f[0];
         f[5] = 0x3f800000u;
-        f[0] = std::bit_cast<uint32_t>(as<hierscale>(call.reg(s1))->scaleZ);
+        f[0] = std::bit_cast<uint32_t>(as<hierscale>(hierLink)->scaleZ);
         const uint32_t anglesPtr = as<DbsTraverseFrame>(call.sp())->anglesPtr;
         as<DbsTraverseFrame>(call.sp())->scaleZ = f[0];
-        f[1] = std::bit_cast<uint32_t>(as<hierscale>(call.reg(s1))->offsetX);
+        f[1] = std::bit_cast<uint32_t>(as<hierscale>(hierLink)->offsetX);
         f[2] = bozo::fadd(ctx, f[2], f[1]);
         as<DbsTraverseFrame>(call.sp())->positionX = f[2];
-        f[0] = std::bit_cast<uint32_t>(as<hierscale>(call.reg(s1))->offsetY);
+        f[0] = std::bit_cast<uint32_t>(as<hierscale>(hierLink)->offsetY);
         f[3] = bozo::fadd(ctx, f[3], f[0]);
         as<DbsTraverseFrame>(call.sp())->positionY = f[3];
-        f[0] = std::bit_cast<uint32_t>(as<hierscale>(call.reg(s1))->offsetZ);
+        f[0] = std::bit_cast<uint32_t>(as<hierscale>(hierLink)->offsetZ);
         f[4] = bozo::fadd(ctx, f[4], f[0]);
         as<DbsTraverseFrame>(call.sp())->positionZ = f[4];
-        f[0] = std::bit_cast<uint32_t>(as<hierscale>(call.reg(s1))->scaleX);
+        f[0] = std::bit_cast<uint32_t>(as<hierscale>(hierLink)->scaleX);
         f[0] = bozo::fdiv(ctx, f[5], f[0]);
         f[2] = bozo::fmul(ctx, f[2], f[0]);
         as<DbsTraverseFrame>(call.sp())->positionX = f[2];
-        f[0] = std::bit_cast<uint32_t>(as<hierscale>(call.reg(s1))->scaleY);
+        f[0] = std::bit_cast<uint32_t>(as<hierscale>(hierLink)->scaleY);
         f[0] = bozo::fdiv(ctx, f[5], f[0]);
         f[3] = bozo::fmul(ctx, f[3], f[0]);
         as<DbsTraverseFrame>(call.sp())->positionY = f[3];
-        f[0] = std::bit_cast<uint32_t>(as<hierscale>(call.reg(s1))->scaleZ);
+        f[0] = std::bit_cast<uint32_t>(as<hierscale>(hierLink)->scaleZ);
         f[5] = bozo::fdiv(ctx, f[5], f[0]);
         f[4] = bozo::fmul(ctx, f[4], f[5]);
         as<DbsTraverseFrame>(call.sp())->positionZ = f[4];
@@ -2020,7 +2029,7 @@ afterMathfCopyMatrix5:
     if (call.callGuest(8, kMathfMulMatrix3x3, kAfterMathfMulMatrix3x3)) return;
 afterMathfMulMatrix3x3:
     {
-        const uint64_t word10 = as<hierscale>(call.reg(s1))->word;
+        const uint64_t word10 = as<hierscale>(hierLink)->word;
         const uint64_t v1Value26 = 0 | 0xfffcull;
         const uint64_t v1Value27 = v1Value26 << 16;
         const uint64_t v0Value29 = word10 & v1Value27;
@@ -2040,6 +2049,7 @@ afterMathfMulMatrix3x3:
 afterVisit10:
     call.leave(v0, as<animtransform>(call.reg(s2))->boundsHalf);
     call.leave(s1, as<DbsTraverseFrame>(call.sp())->node);
+    hierLink = call.reg(s1);
     if (call.reg64(v0) == 0)
     {
         if (call.checkpoint(32, kNode)) return;
@@ -2068,6 +2078,7 @@ pushContext:
     if (call.callGuest(8, kDbsPush, kAfterDbsPush5)) return;
 afterDbsPush5:
     call.leave(s1, as<DbsTraverseFrame>(call.sp())->node);
+    hierLink = call.reg(s1);
     if (call.checkpoint(32, kNode)) return;
     goto node;
 opcode5:
@@ -2080,6 +2091,7 @@ pop:
     if (call.callGuest(8, kDbsPop, kAfterDbsPop)) return;
 afterDbsPop:
     call.leave(s1, as<DbsTraverseFrame>(call.sp())->node);
+    hierLink = call.reg(s1);
     if (static_cast<int64_t>(call.reg64(v0)) >= 0)
     {
         if (call.checkpoint(32, kNode)) return;

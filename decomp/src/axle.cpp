@@ -31,9 +31,10 @@ TMB_ROUTINE(0x10e4d8, "axlePauseAll__7Vehicle", calls, none)
     {
         kAnimationPause = 0x1be190, kTurningPaused = 0x10e508, kAirbornePaused = 0x10e520
     };
+    uint32_t self = call.reg(s0); // what s0 holds (a resume re-enters here)
     const auto handle = [&](uint32_t table) {
         // type: s0 Vehicle
-        const uint32_t index = as<Vehicle>(call.reg(s0))->carId;
+        const uint32_t index = as<Vehicle>(self)->carId;
         call.leave64(v0, bozo::mult(call.ctx->hi, call.ctx->lo, index, call.reg(s1)));
         return call.reg(v0) + table;
     };
@@ -43,6 +44,7 @@ TMB_ROUTINE(0x10e4d8, "axlePauseAll__7Vehicle", calls, none)
         call.open64(0x30, {{s1, 0x10}, {s0, 0}, {ra, 0x20}});
         call.leave(s1, 0xc);
         call.move(s0, a0);
+        self = call.reg(s0);
         call.leave(a0, handle(sym::axleTurning));
         if (call.callGuest(8, kAnimationPause, kTurningPaused))
             return;
@@ -170,6 +172,7 @@ TMB_ROUTINE(0x10e828, "axleSetLandingSpeed__7Vehicle", calls, none)
         kScaled = 0x10e860, kNarrowed = 0x10e868, kHeld = 0x10e8a4, kSet = 0x10e8a8
     };
     constexpr uint32_t kScale = 0x4e4bf8, kOne = 0x3f800000, kThree = 0x40400000;
+    uint32_t carIdSaved = call.reg(s0); // what s0 holds (a resume re-enters here)
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
     switch (call.from)
@@ -184,6 +187,7 @@ TMB_ROUTINE(0x10e828, "axleSetLandingSpeed__7Vehicle", calls, none)
             call.leave(v0, v0Value);
             call.leave(v1, v1Value);
             call.leave(s0, carId);
+            carIdSaved = call.reg(s0);
         }
         if (call.callGuest(8, kFpToDp, kWidened))
             return;
@@ -219,7 +223,7 @@ TMB_ROUTINE(0x10e828, "axleSetLandingSpeed__7Vehicle", calls, none)
         call.leave(v0, 0xc);
         [[fallthrough]];
     case kSet:
-        call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(s0), call.reg(v0)));
+        call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, carIdSaved, call.reg(v0)));
         call.leave(a0, call.reg(v0) + sym::axleLanding);
         f[12] = f[0];
         call.close64(0x20, {{ra, 0x10}, {s0, 0}});

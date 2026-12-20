@@ -636,6 +636,7 @@ TMB_ROUTINE(0x1d60d0, "hoserClosestBookmark__FP9HoserInfoP8_fvector", calls, non
     {
         kMathfDist3 = 0x1dba40, kMeasured = 0x1d612c, kBookmark = 0x1d6118
     };
+    uint32_t hoserBookmark = call.reg(s0); // what s0 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
     switch (call.from)
@@ -658,6 +659,7 @@ TMB_ROUTINE(0x1d60d0, "hoserClosestBookmark__FP9HoserInfoP8_fvector", calls, non
         const uint32_t s0Value = static_cast<uint32_t>(a0Value) + 0x80;
         f[20] = call.read<uint32_t>(0x4fa644); // 1e+07f
         call.leave(s0, s0Value);
+        hoserBookmark = call.reg(s0);
         call.leave(s1, s1Value);
         call.leave(s2, 0);
         call.leave64(s3, a0Value);
@@ -667,7 +669,7 @@ TMB_ROUTINE(0x1d60d0, "hoserClosestBookmark__FP9HoserInfoP8_fvector", calls, non
     }
 bookmark:
     // type: s0 HoserBookmark
-    call.leave(v0, as<HoserBookmark>(call.reg(s0))->used);
+    call.leave(v0, as<HoserBookmark>(hoserBookmark)->used);
     call.move(a0, s5);
     if (call.reg64(v0) == call.reg64(s6))
         goto next;
@@ -687,7 +689,8 @@ next:
 advance:
     call.leave(s1, call.reg(s1) + 0x60);
     call.leave(v0, static_cast<int64_t>(call.reg64(s2)) < 50);
-    call.leave(s0, call.reg(s0) + 0x60);
+    call.leave(s0, hoserBookmark + 0x60);
+    hoserBookmark = call.reg(s0);
     if (call.reg64(v0) != 0)
     {
         if (call.checkpoint(32, kBookmark)) return;
@@ -709,6 +712,7 @@ done:
     call.leave64(s2, as<HoserClosestBookmarkFrame>(call.sp())->savedS2);
     call.leave64(s1, as<HoserClosestBookmarkFrame>(call.sp())->savedS1);
     call.leave64(s0, as<HoserClosestBookmarkFrame>(call.sp())->savedS0);
+    hoserBookmark = call.reg(s0);
     f[20] = as<HoserClosestBookmarkFrame>(call.sp())->savedF20;
     call.leave(sp, call.sp() + 0x90);
     return;

@@ -305,6 +305,7 @@ TMB_ROUTINE(0x13c088, "updateEnergyAndTurbo__3Hud", calls, none)
         kSetSwitch = 0x1d4ff8, kEnergyShown = 0x13c0d8, kEnergyHidden = 0x13c110, kTurboShown = 0x13c14c
     };
     constexpr uint32_t kHundred = 0x42c80000, kF20 = 0x20;
+    uint32_t self = call.reg(s0); // what s0 holds (a resume re-enters here)
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
     const auto finish = [&] {
@@ -313,7 +314,7 @@ TMB_ROUTINE(0x13c088, "updateEnergyAndTurbo__3Hud", calls, none)
     };
     // The bar element's x (and +0x18) from the fraction in f20.
     const auto place = [&](uint32_t element, uint32_t width, uint32_t right) {
-        const uint32_t hud = call.reg(s0);
+        const uint32_t hud = self;
         f[0] = call.read<uint32_t>(hud + width);
         f[2] = call.read<uint32_t>(hud + right);
         f[1] = bozo::fmul(ctx, f[20], f[0]);
@@ -330,7 +331,8 @@ TMB_ROUTINE(0x13c088, "updateEnergyAndTurbo__3Hud", calls, none)
     {
         call.open64(0x30, {{s0, 0}, {ra, 0x10}});
         call.move(s0, a0);
-        const uint32_t hud = call.reg(s0);
+        self = call.reg(s0);
+        const uint32_t hud = self;
         call.write<uint32_t>(call.sp() + kF20, f[20]);
         if (as<Hud>(hud)->turboBar == 0)
             break;
@@ -369,7 +371,7 @@ TMB_ROUTINE(0x13c088, "updateEnergyAndTurbo__3Hud", calls, none)
     }
 
     // The turbo bar.
-    const uint32_t hud = call.reg(s0);
+    const uint32_t hud = self;
     const uint32_t element = as<Hud>(hud)->energyBar;
     call.leave(v0, element);
     if (element == 0)
@@ -416,6 +418,7 @@ TMB_ROUTINE(0x13c4d0, "updateMachineGunOverheat__3Hud", calls, none)
     };
     constexpr uint64_t kThreeQuarters = 0x3fe8000000000000ull; // 0.75 as a double (0xffa0 << 46)
     constexpr uint32_t k576 = 0x44100000;
+    uint32_t self = call.reg(s1); // what s1 holds (a resume re-enters here)
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
     const auto finish = [&] { call.close64(0x40, {{ra, 0x30}, {s2, 0x20}, {s1, 0x10}, {s0, 0}}); };
@@ -433,11 +436,12 @@ TMB_ROUTINE(0x13c4d0, "updateMachineGunOverheat__3Hud", calls, none)
             call.leave(v1, 250);
             call.leave(s0, vehicle);
             call.leave64(s1, a0Value);
+            self = call.reg(s1);
             call.leave(s2, 1);
         }
         if (call.reg64(v0) == call.reg64(s2))
         {
-            call.leave(v0, as<Hud>(call.reg(s1))->overheatElement);
+            call.leave(v0, as<Hud>(self)->overheatElement);
             as<hierswitch>(call.reg(v0))->selected = 1;
             return finish();
         }
@@ -467,7 +471,7 @@ TMB_ROUTINE(0x13c4d0, "updateMachineGunOverheat__3Hud", calls, none)
     case kCompared:
         if (static_cast<int64_t>(call.reg64(v0)) <= 0)
         {
-            call.leave(v0, as<Hud>(call.reg(s1))->overheatElement);
+            call.leave(v0, as<Hud>(self)->overheatElement);
             as<hierswitch>(call.reg(v0))->selected = 0;
             return finish();
         }
@@ -476,7 +480,7 @@ TMB_ROUTINE(0x13c4d0, "updateMachineGunOverheat__3Hud", calls, none)
         [[fallthrough]];
     case kNow:
     {
-        const uint32_t hud = call.reg(s1);
+        const uint32_t hud = self;
         {
             const uint32_t overheatFlashTics = as<Hud>(hud)->overheatFlashTics;
             f[2] = bozo::ps2f::fromInt(sdata->mOverheatFlashDelay);
@@ -501,7 +505,7 @@ TMB_ROUTINE(0x13c4d0, "updateMachineGunOverheat__3Hud", calls, none)
     }
     case kAgain:
     {
-        const uint32_t hud = call.reg(s1);
+        const uint32_t hud = self;
         const uint32_t phase = as<Hud>(hud)->overheatFlashPhase;
         as<Hud>(hud)->overheatFlashTics = call.reg(v0);
         as<Hud>(hud)->overheatFlashPhase = phase != 1 ? 1u : 0u;
@@ -517,7 +521,7 @@ TMB_ROUTINE(0x13c4d0, "updateMachineGunOverheat__3Hud", calls, none)
     {
         // type: s1 Hud
         {
-            const uint32_t hierswitch2 = as<Hud>(call.reg(s1))->overheatElement;
+            const uint32_t hierswitch2 = as<Hud>(self)->overheatElement;
             // type: hierswitch2 hierswitch
             as<hierswitch>(hierswitch2)->selected = 2;
             call.leave(v0, 2);
@@ -527,7 +531,7 @@ TMB_ROUTINE(0x13c4d0, "updateMachineGunOverheat__3Hud", calls, none)
     else
     {
         // type: s1 Hud
-        call.leave(v0, as<Hud>(call.reg(s1))->overheatElement);
+        call.leave(v0, as<Hud>(self)->overheatElement);
         // type: v0 hierswitch
         as<hierswitch>(call.reg(v0))->selected = static_cast<uint8_t>(call.reg(v1));
     }

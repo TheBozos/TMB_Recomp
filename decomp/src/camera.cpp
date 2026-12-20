@@ -772,6 +772,7 @@ TMB_ROUTINE(0x113180, "SetCameraPOV__6Camerai10_cameraPOV", calls, none)
     {
         kMathfCopyVector = 0x1daf88, kMathfSetFVector = 0x1dc008, kViewGetScreenDisplay = 0x1fe510, kSqrtf = 0x2142d0, kLayoutFull = 0x1131e0, kLayoutTwo = 0x1132a0, kLayoutOther = 0x1132fc, kTargetCopied = 0x113370, kVectorCleared = 0x113410, kRooted = 0x113450
     };
+    uint32_t camFullPov = call.reg(s1); // what s1 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
     switch (call.from)
@@ -807,6 +808,7 @@ TMB_ROUTINE(0x113180, "SetCameraPOV__6Camerai10_cameraPOV", calls, none)
         call.leave(v1, v0Value);
         call.leave(s0, vehicle);
         call.leave(s1, 0);
+        camFullPov = call.reg(s1);
         call.leave64(s2, a2Value);
         call.leave64(s4, a0Value);
         call.leave(s5, s5Value);
@@ -846,6 +848,7 @@ layoutFull:
             goto fullFewPov3;
     }
     call.leave(s1, call.reg(s0) + 0x1ff4);
+    camFullPov = call.reg(s1);
     if (call.reg64(s2) == call.reg64(v0))
         goto fullFewPov1;
     call.leave(s3, call.reg(s6) << 4);
@@ -853,18 +856,22 @@ layoutFull:
 fullFewPov3:
     call.leave(v0, 3);
     call.leave(s1, call.reg(s0) + 0x1ff4);
+    camFullPov = call.reg(s1);
     if (call.reg64(s2) == call.reg64(v0))
         goto fullFewPov3Set;
     call.leave(s3, call.reg(s6) << 4);
     goto setTarget;
 fullFewPov1:
     call.leave(s1, call.reg(s0) + 0x1fd0);
+    camFullPov = call.reg(s1);
     goto pairChosen;
 fullFewPov2:
     call.leave(s1, call.reg(s0) + 0x1fdc);
+    camFullPov = call.reg(s1);
     goto pairChosen;
 fullFewPov3Set:
     call.leave(s1, call.reg(s0) + 0x1fe8);
+    camFullPov = call.reg(s1);
     goto pairChosen;
 fullMany:
     {
@@ -880,6 +887,7 @@ fullMany:
             goto fullManyPov3;
     }
     call.leave(s1, call.reg(s0) + 0x1f64);
+    camFullPov = call.reg(s1);
     if (call.reg64(s2) == call.reg64(v0))
         goto fullManyPov1;
     call.leave(s3, call.reg(s6) << 4);
@@ -887,18 +895,22 @@ fullMany:
 fullManyPov3:
     call.leave(v0, 3);
     call.leave(s1, call.reg(s0) + 0x1f64);
+    camFullPov = call.reg(s1);
     if (call.reg64(s2) == call.reg64(v0))
         goto fullManyPov3Set;
     call.leave(s3, call.reg(s6) << 4);
     goto setTarget;
 fullManyPov1:
     call.leave(s1, call.reg(s0) + 0x1f40);
+    camFullPov = call.reg(s1);
     goto pairChosen;
 fullManyPov2:
     call.leave(s1, call.reg(s0) + 0x1f4c);
+    camFullPov = call.reg(s1);
     goto pairChosen;
 fullManyPov3Set:
     call.leave(s1, call.reg(s0) + 0x1f58);
+    camFullPov = call.reg(s1);
     goto pairChosen;
 notFull:
     call.leave(s3, 2);
@@ -916,6 +928,7 @@ layoutTwo:
             goto twoPov3;
     }
     call.leave(s1, call.reg(s0) + 0x1f94);
+    camFullPov = call.reg(s1);
     if (call.reg64(s2) == call.reg64(v0))
         goto twoPov1;
     call.leave(s3, call.reg(s6) << 4);
@@ -923,18 +936,22 @@ layoutTwo:
 twoPov3:
     call.leave(v0, 3);
     call.leave(s1, call.reg(s0) + 0x1f94);
+    camFullPov = call.reg(s1);
     if (call.reg64(s2) == call.reg64(v0))
         goto twoPov3Set;
     call.leave(s3, call.reg(s6) << 4);
     goto setTarget;
 twoPov1:
     call.leave(s1, call.reg(s0) + 0x1f70);
+    camFullPov = call.reg(s1);
     goto pairChosen;
 twoPov2:
     call.leave(s1, call.reg(s0) + 0x1f7c);
+    camFullPov = call.reg(s1);
     goto pairChosen;
 twoPov3Set:
     call.leave(s1, call.reg(s0) + 0x1f88);
+    camFullPov = call.reg(s1);
     goto pairChosen;
 notTwo:
      if (call.callGuest(8, kViewGetScreenDisplay, kLayoutOther)) return;
@@ -956,24 +973,29 @@ layoutOther:
             goto otherPov3;
     }
     call.leave(s1, call.reg(s0) + 0x1fc4);
+    camFullPov = call.reg(s1);
     if (call.reg64(s2) == call.reg64(v1))
         goto otherPov1;
     call.leave(s3, call.reg(s6) << 4);
     goto setTarget;
 otherPov3:
     call.leave(s1, call.reg(s0) + 0x1fc4);
+    camFullPov = call.reg(s1);
     if (call.reg64(s2) == call.reg64(v0))
         goto otherPov3Set;
     call.leave(s3, call.reg(s6) << 4);
     goto setTarget;
 otherPov1:
     call.leave(s1, call.reg(s0) + 0x1fa0);
+    camFullPov = call.reg(s1);
     goto pairChosen;
 otherPov2:
     call.leave(s1, call.reg(s0) + 0x1fac);
+    camFullPov = call.reg(s1);
     goto pairChosen;
 otherPov3Set:
     call.leave(s1, call.reg(s0) + 0x1fb8);
+    camFullPov = call.reg(s1);
 pairChosen:
     call.leave(s3, call.reg(s6) << 4);
 setTarget:
@@ -1005,10 +1027,10 @@ applyPair:
     if (call.reg64(s1) == 0)
         goto checkLowered;
     // type: s1 CamFullPov
-    f[1] = as<CamFullPov>(call.reg(s1))->camLayout1PovOtherDist;
+    f[1] = as<CamFullPov>(camFullPov)->camLayout1PovOtherDist;
     call.move(v1, v0);
     element<&Camera::wantedOffsetY>(call.reg(v0) + 0x42d0) = f[1];
-    f[0] = as<CamFullPov>(call.reg(s1))->camLayout1PovOtherHeight;
+    f[0] = as<CamFullPov>(camFullPov)->camLayout1PovOtherHeight;
     element<&Camera::wantedOffsetZ>(call.reg(v1) + 0x4300) = f[0];
 checkLowered:
     if (call.reg64(s0) == 0)
@@ -1115,6 +1137,7 @@ done:
     call.leave64(s3, as<CameraSetCameraPOVFrame>(call.sp())->savedS3);
     call.leave64(s2, as<CameraSetCameraPOVFrame>(call.sp())->savedS2);
     call.leave64(s1, as<CameraSetCameraPOVFrame>(call.sp())->savedS1);
+    camFullPov = call.reg(s1);
     call.leave64(s0, as<CameraSetCameraPOVFrame>(call.sp())->savedS0);
     f[20] = as<CameraSetCameraPOVFrame>(call.sp())->savedF20;
     call.leave(sp, call.sp() + 0xa0);
@@ -1349,6 +1372,7 @@ TMB_ROUTINE(0x114ad0, "SetCameraOffsets__6Cameraiffffff", calls, none)
     {
         kSetCameraPOV = 0x113180, kViewGetScreenDisplay = 0x1fe510, kLayoutFull = 0x114b3c, kLayoutTwo = 0x114c0c, kLayoutOther = 0x114c6c, kPovSet = 0x114ce8
     };
+    uint32_t camFullPov = call.reg(s1); // what s1 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
     switch (call.from)
@@ -1387,6 +1411,7 @@ TMB_ROUTINE(0x114ad0, "SetCameraOffsets__6Cameraiffffff", calls, none)
         call.leave(v0, v0Value);
         call.leave(s0, vehicle);
         call.leave(s1, 0);
+        camFullPov = call.reg(s1);
         call.leave64(s3, a0Value);
         call.leave(s4, s4Value);
         call.leave64(s5, a1Value);
@@ -1432,6 +1457,7 @@ layoutFull:
     if (call.reg64(a0) == call.reg64(v0))
     {
         call.leave(s1, call.reg(s0) + 0x1fd0);
+        camFullPov = call.reg(s1);
         goto setTriple;
     }
      goto setTriple;
@@ -1446,14 +1472,17 @@ fullFewPov3:
     if (call.reg64(a0) == call.reg64(v0))
     {
         call.leave(s1, call.reg(s0) + 0x1ff4);
+        camFullPov = call.reg(s1);
         goto setTriple;
     }
      goto setTriple;
 fullFewPov2:
     call.leave(s1, call.reg(s0) + 0x1fdc);
+    camFullPov = call.reg(s1);
     goto setTriple;
 fullFewPov4:
     call.leave(s1, call.reg(s0) + 0x1fe8);
+    camFullPov = call.reg(s1);
     goto setTriple;
 fullMany:
     {
@@ -1475,6 +1504,7 @@ fullMany:
     if (call.reg64(a0) == call.reg64(v0))
     {
         call.leave(s1, call.reg(s0) + 0x1f40);
+        camFullPov = call.reg(s1);
         goto setTriple;
     }
      goto setTriple;
@@ -1489,14 +1519,17 @@ fullManyPov3:
     if (call.reg64(a0) == call.reg64(v0))
     {
         call.leave(s1, call.reg(s0) + 0x1f64);
+        camFullPov = call.reg(s1);
         goto setTriple;
     }
      goto setTriple;
 fullManyPov2:
     call.leave(s1, call.reg(s0) + 0x1f4c);
+    camFullPov = call.reg(s1);
     goto setTriple;
 fullManyPov4:
     call.leave(s1, call.reg(s0) + 0x1f58);
+    camFullPov = call.reg(s1);
     goto setTriple;
 notFull:
     call.leave(s2, 2);
@@ -1526,6 +1559,7 @@ layoutTwo:
     if (call.reg64(v1) == call.reg64(v0))
     {
         call.leave(s1, call.reg(s0) + 0x1f70);
+        camFullPov = call.reg(s1);
         goto setTriple;
     }
      goto setTriple;
@@ -1540,14 +1574,17 @@ twoPov3:
     if (call.reg64(v1) == call.reg64(v0))
     {
         call.leave(s1, call.reg(s0) + 0x1f94);
+        camFullPov = call.reg(s1);
         goto setTriple;
     }
      goto setTriple;
 twoPov2:
     call.leave(s1, call.reg(s0) + 0x1f7c);
+    camFullPov = call.reg(s1);
     goto setTriple;
 twoPov4:
     call.leave(s1, call.reg(s0) + 0x1f88);
+    camFullPov = call.reg(s1);
     goto setTriple;
 notTwo:
      if (call.callGuest(8, kViewGetScreenDisplay, kLayoutOther)) return;
@@ -1577,6 +1614,7 @@ layoutOther:
     if (call.reg64(v1) == call.reg64(a0))
     {
         call.leave(s1, call.reg(s0) + 0x1fa0);
+        camFullPov = call.reg(s1);
         goto setTriple;
     }
      goto setTriple;
@@ -1590,22 +1628,25 @@ otherPov3:
     if (call.reg64(v1) == call.reg64(v0))
     {
         call.leave(s1, call.reg(s0) + 0x1fc4);
+        camFullPov = call.reg(s1);
         goto setTriple;
     }
      goto setTriple;
 otherPov2:
     call.leave(s1, call.reg(s0) + 0x1fac);
+    camFullPov = call.reg(s1);
     goto setTriple;
 otherPov4:
     call.leave(s1, call.reg(s0) + 0x1fb8);
+    camFullPov = call.reg(s1);
 setTriple:
     call.leave(v0, call.reg(s3) + call.reg(s4));
     if (call.reg64(s1) == 0)
         goto applyPov;
     // type: s1 CamFullPov
-    as<CamFullPov>(call.reg(s1))->camLayout1PovOtherAngle = f[20];
-    as<CamFullPov>(call.reg(s1))->camLayout1PovOtherDist = f[22];
-    as<CamFullPov>(call.reg(s1))->camLayout1PovOtherHeight = f[21];
+    as<CamFullPov>(camFullPov)->camLayout1PovOtherAngle = f[20];
+    as<CamFullPov>(camFullPov)->camLayout1PovOtherDist = f[22];
+    as<CamFullPov>(camFullPov)->camLayout1PovOtherHeight = f[21];
 applyPov:
     call.move(a1, s5);
     // type: v0 Camera
@@ -1636,6 +1677,7 @@ storeScalars:
         call.leave64(v1, v0Value8);
         call.leave64(s0, savedS0);
         call.leave64(s1, savedS1);
+        camFullPov = call.reg(s1);
         call.leave64(s2, savedS2);
         call.leave64(s3, savedS3);
         call.leave64(s4, savedS4);
@@ -1970,6 +2012,7 @@ TMB_ROUTINE(0x1135d0, "Update__6Camera", calls, none)
     {
         kCameraCheckForcePOV = 0x114d38, kUpdateMotionBlur = 0x114de0, kUpdateDeathPullBack = 0x115078, kCameraIsValidLOSResult = 0x1150d0, kTireIsDrivableSlope = 0x18b6b8, kHdHatTest = 0x1cec90, kHdLosTest = 0x1d02b8, kMathfMulTransVec = 0x1da298, kMathfMulMatrix = 0x1da318, kMathfNormalize = 0x1da778, kMathfAddVector = 0x1daef0, kMathfSubVector = 0x1daf28, kMathfScaleVector = 0x1daf60, kMathfCopyVector = 0x1daf88, kMathfCopyMatrix = 0x1daff8, kMathfRotMatrixRPH = 0x1db230, kMathfDist3 = 0x1dba40, kMathfRotationFromPointToPoint = 0x1dbd58, kMathfRotationFromVector = 0x1dbd98, kMathfSetFVector = 0x1dc008, kSmoothEasyIn = 0x1ee1c8, kSmoothEasyInAngle = 0x1ee258, kViewSetSkyTrans = 0x1fd428, kViewSetRearViewPos = 0x1fdc90, kSqrtf = 0x2142d0, kAfterCameraCheckForcePOV = 0x113690, kAfterUpdateMotionBlur = 0x11369c, kAfterUpdateDeathPullBack = 0x1136a8, kAfterMathfCopyVector1 = 0x1136d4, kAfterMathfRotationFromPointToPoint1 = 0x113708, kAfterSmoothEasyInAngle1 = 0x11372c, kAfterSmoothEasyInAngle2 = 0x113744, kAfterSmoothEasyInAngle3 = 0x11375c, kAfterMathfRotMatrixRPH1 = 0x113774, kAfterF1da2981 = 0x1137cc, kAfterMathfAddVector1 = 0x1137dc, kAfterHdHatTest1 = 0x1137f0, kAfterSmoothEasyIn1 = 0x11384c, kAfterSmoothEasyIn2 = 0x113868, kAfterHdLosTest1 = 0x1138b4, kAfterCameraIsValidLOSResult1 = 0x1138d4, kAfterMathfCopyVector2 = 0x1138e4, kAfterMathfMulMatrix = 0x113978, kAfterF1da2982 = 0x11398c, kAfterMathfSetFVector1 = 0x113a0c, kAfterMathfRotMatrixRPH2 = 0x113a20, kAfterMathfSetFVector2 = 0x113a50, kAfterF1da2983 = 0x113a78, kAfterMathfAddVector2 = 0x113a90, kAfterMathfCopyVector3 = 0x113aa0, kAfterMathfCopyVector4 = 0x113ab0, kAfterF1da2984 = 0x113b28, kAfterMathfAddVector3 = 0x113b50, kAfterMathfRotationFromPointToPoint2 = 0x113b6c, kAfterSmoothEasyInAngle4 = 0x113b88, kAfterSmoothEasyInAngle5 = 0x113ba0, kAfterMathfRotMatrixRPH3 = 0x113bb0, kAfterMathfSubVector1 = 0x113bc8, kAfterMathfAddVector4 = 0x113bd8, kAfterMathfCopyVector5 = 0x113be4, kAfterMathfSubVector2 = 0x113bf4, kAfterMathfSetFVector3 = 0x113c1c, kAfterF1da2985 = 0x113c2c, kAfterMathfAddVector5 = 0x113c3c, kAfterSmoothEasyIn3 = 0x113c50, kAfterSmoothEasyIn4 = 0x113c68, kAfterSmoothEasyIn5 = 0x113c80, kAfterMathfCopyVector6 = 0x113c98, kAfterMathfCopyVector7 = 0x113ca8, kAfterMathfSetFVector4 = 0x113cdc, kAfterSmoothEasyIn6 = 0x113d98, kAfterMathfRotMatrixRPH4 = 0x113db0, kAfterSmoothEasyIn7 = 0x113df0, kAfterSqrtf1 = 0x113e2c, kAfterSmoothEasyIn8 = 0x113e7c, kAfterSqrtf2 = 0x113eb0, kAfterF1da2986 = 0x113f28, kAfterMathfAddVector6 = 0x113f38, kAfterMathfSubVector3 = 0x113f84, kAfterMathfAddVector7 = 0x113f9c, kAfterMathfCopyVector8 = 0x113fa8, kAfterSmoothEasyIn9 = 0x114068, kAfterSmoothEasyIn10 = 0x114080, kAfterSmoothEasyIn11 = 0x114098, kAfterSmoothEasyIn12 = 0x114130, kAfterMathfCopyVector9 = 0x11415c, kAfterHdLosTest2 = 0x1141a0, kAfterCameraIsValidLOSResult2 = 0x1141b8, kAfterMathfDist31 = 0x1141d8, kAfterHdLosTest3 = 0x114258, kAfterCameraIsValidLOSResult3 = 0x114270, kAfterMathfDist32 = 0x114280, kAfterMathfSetFVector5 = 0x1142c4, kAfterF1da2987 = 0x1142d8, kAfterMathfAddVector8 = 0x1142e8, kAfterHdLosTest4 = 0x114304, kAfterCameraIsValidLOSResult4 = 0x11431c, kAfterMathfDist33 = 0x11432c, kAfterMathfDist34 = 0x114344, kAfterMathfSetFVector6 = 0x114380, kAfterF1da2988 = 0x114394, kAfterMathfAddVector9 = 0x1143a4, kAfterHdLosTest5 = 0x1143c0, kAfterCameraIsValidLOSResult5 = 0x1143d8, kAfterMathfDist35 = 0x1143e8, kAfterMathfDist36 = 0x114400, kAfterSmoothEasyIn13 = 0x1144a4, kAfterMathfCopyVector10 = 0x1144e8, kAfterMathfSubVector4 = 0x114508, kAfterMathfNormalize = 0x11451c, kAfterMathfScaleVector = 0x11452c, kAfterMathfAddVector10 = 0x11453c, kAfterMathfCopyVector11 = 0x1145c8, kAfterHdHatTest2 = 0x11461c, kAfterTireIsDrivableSlope = 0x114640, kAfterSmoothEasyIn14 = 0x1146e0, kAfterMathfSubVector5 = 0x11474c, kAfterSmoothEasyIn15 = 0x1147ac, kAfterSmoothEasyIn16 = 0x114824, kAfterMathfRotationFromVector = 0x114890, kCopyViewMatrix = 0x1148ac, kViewDone = 0x1148c4, kAfterViewSetRearViewPos = 0x1148d8, kAfterViewSetSkyTrans = 0x1148e4, kNextView = 0x113638, kMode6Angles = 0x11374c, kOrbitMatrix = 0x113760, kOrbitGround = 0x1137e0, kOrbitMode = 0x11381c, kOrbitLos = 0x113880, kNotOrbit = 0x11392c, kChaseModes = 0x1139cc, kNoReset = 0x113ae0, kChase = 0x113cbc, kPitchTarget = 0x113d10, kPitchUp = 0x113d34, kPitchClamp = 0x113d44, kPitchEase = 0x113d4c, kPitchSlow = 0x113d7c, kPitchStore = 0x113d8c, kChaseMatrix = 0x113da0, kHeightSteady = 0x113e34, kDistance = 0x113e40, kDistanceStored = 0x113eb4, kCameraPoint = 0x113eb8, kLookSpeedFromPoints = 0x113fd8, kLookSpeedLimit = 0x11400c, kLookSpeedFull = 0x11403c, kEaseLook = 0x114044, kZoomRate = 0x114110, kZoomRateClamped = 0x114114, kZoomEase = 0x114118, kCentreProbeDone = 0x114214, kCentreBlocked = 0x11421c, kCentreHit = 0x114230, kSideProbes = 0x114238, kLeftProbeDone = 0x114294, kRightProbe = 0x114298, kRightProbeDone = 0x114358, kThirdProbe = 0x11435c, kThirdProbeDone = 0x114414, kProbesDone = 0x114418, kShorten = 0x114430, kLengthen = 0x114454, kNoProbeHit = 0x114470, kEaseDistance = 0x114498, kPullCamera = 0x1144ac, kPullAlongLook = 0x1144f0, kLiftBySpeed = 0x11457c, kLift = 0x114580, kNoLosTests = 0x1145b0, kGround = 0x1145d0, kGroundFlags = 0x1145d4, kGroundTest = 0x114608, kGroundHat = 0x114610, kAboveGround = 0x114690, kNoGroundTest = 0x1146a0, kGroundEase = 0x1146ac, kGroundEaseStore = 0x1146d8, kNotDrivable = 0x1146e8, kGroundBump = 0x1146ec, kBumpUp = 0x1146fc, kLookVector = 0x11471c, kZoomByPitch = 0x1147d8, kZoomScaled = 0x1147fc, kZoomEase2 = 0x114810, kZoomDefault = 0x11482c, kAngles = 0x114838, kRearView = 0x1148c8, kSkipView = 0x1148e8, kNextIndex = 0x1148ec, kLoopTest = 0x1148f0, kRestore = 0x1148fc
     };
+    uint32_t camera = call.reg(s4); // what s4 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
     [[maybe_unused]] Vu0Vector *vf = ctx->vu0_vf;
@@ -2367,6 +2410,7 @@ nextView:
     call.leave(a1, as<CameraUpdateFrame>(call.sp())->viewIndex);
     call.move(a0, self);
     call.leave(s4, call.reg(self) + call.reg(fp));
+    camera = call.reg(s4);
     if (call.callGuest(8, kCameraCheckForcePOV, kAfterCameraCheckForcePOV)) return;
 afterCameraCheckForcePOV:
     call.leave(a1, as<CameraUpdateFrame>(call.sp())->viewIndex);
@@ -2378,7 +2422,7 @@ afterUpdateMotionBlur:
     if (call.callGuest(8, kUpdateDeathPullBack, kAfterUpdateDeathPullBack)) return;
 afterUpdateDeathPullBack:
     {
-        const uint32_t pov = element<&Camera::pov>(call.reg(s4));
+        const uint32_t pov = element<&Camera::pov>(camera);
         const uint32_t v0Value3 = pov - 0x5;
         const uint32_t v0Value4 = wide(v0Value3) < 0x2ull;
         call.leave(v0, v0Value4);
@@ -2422,7 +2466,7 @@ afterMathfCopyVector1:
     if (call.callGuest(8, kMathfRotationFromPointToPoint, kAfterMathfRotationFromPointToPoint1)) return;
 afterMathfRotationFromPointToPoint1:
     // type: s4 Camera
-    call.leave(v1, element<&Camera::pov>(call.reg(s4)));
+    call.leave(v1, element<&Camera::pov>(camera));
     call.leave(v0, 5);
     f[12] = call.read<uint32_t>(call.reg(s7) + 0x60);
     if (call.reg64(v1) != call.reg64(v0))
@@ -2671,7 +2715,7 @@ afterF1da2982:
     if (!bozo::fcond(ctx))
         goto viewDone;
     // type: s4 Camera
-    element<&Camera::pov>(call.reg(s4)) = call.reg(v0);
+    element<&Camera::pov>(camera) = call.reg(v0);
     goto viewDone;
 chaseModes:
     {
@@ -2718,9 +2762,10 @@ afterMathfSetFVector1:
     if (call.callGuest(8, kMathfRotMatrixRPH, kAfterMathfRotMatrixRPH2)) return;
 afterMathfRotMatrixRPH2:
     call.leave(s4, call.reg(self) + 0x42d0);
+    camera = call.reg(s4);
     call.leave(s3, call.reg(self) + 0x4300);
     {
-        const uint32_t s4Value = call.reg(s4) + call.reg(fp);
+        const uint32_t s4Value = camera + call.reg(fp);
         const uint32_t s3Value3 = call.reg(s3) + call.reg(fp);
         const uint32_t vehicle5 = as<CameraUpdateFrame>(call.sp())->vehicle;
         const uint64_t s0Value4 = call.reg64(s0);
@@ -2733,6 +2778,7 @@ afterMathfRotMatrixRPH2:
         call.leave64(a0, s0Value4);
         call.leave(s3, s3Value3);
         call.leave(s4, s4Value);
+        camera = call.reg(s4);
         call.leave(s5, s5Value);
     }
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector2)) return;
@@ -2780,7 +2826,7 @@ afterMathfCopyVector4:
         element<&Camera::clippedChaseRange>(static_cast<uint32_t>(v0Value9) + 0x42f0) = f[1];
         f[0] = element<&Camera::wantedOffsetZ>(call.reg(s3));
         element<&Camera::offsetZ>(static_cast<uint32_t>(v0Value10) + 0x43d0) = f[0];
-        f[1] = element<&Camera::wantedOffsetY>(call.reg(s4));
+        f[1] = element<&Camera::wantedOffsetY>(camera);
         element<&Camera::offsetY>(call.reg(v0) + 0x43c0) = f[1];
         call.leave64(v1, v0Value9);
         call.leave64(a0, v0Value10);
@@ -2809,6 +2855,7 @@ noReset:
         call.leave(a1, s4Value2);
         call.leave64(a2, s1Value4);
         call.leave(s4, s4Value2);
+        camera = call.reg(s4);
     }
     if (call.callGuest(8, kMathfMulTransVec, kAfterF1da2984)) return;
 afterF1da2984:
@@ -2975,7 +3022,7 @@ afterMathfSetFVector4:
     if (call.reg64(v1) == 0)
         goto chaseMatrix;
     // type: s4 Camera
-    call.leave(v1, element<&Camera::pov>(call.reg(s4)));
+    call.leave(v1, element<&Camera::pov>(camera));
     call.leave(a1, as<CameraUpdateFrame>(call.sp())->vehicle);
     if (call.reg64(v1) == call.reg64(v0))
         goto chaseMatrix;
@@ -3170,6 +3217,7 @@ cameraPoint:
         call.leave64(a0, a0Value5);
         call.leave64(a2, s0Value7);
         call.leave64(s4, a0Value4);
+        camera = call.reg(s4);
     }
     call.leave(v0, call.reg(self) + 0x4340);
     as<CameraUpdateFrame>(call.sp())->workX = f[2];
@@ -3382,7 +3430,7 @@ afterMathfCopyVector9:
     f[1] = as<CameraUpdateFrame>(call.sp())->offsetZ;
     call.move(a0, s2);
     f[0] = as<Vehicle>(call.reg(a1))->topHeightMid;
-    call.leave(a1, call.reg(s4) + 0x41a0);
+    call.leave(a1, camera + 0x41a0);
     f[1] = bozo::fadd(ctx, f[1], f[0]);
     call.leave(v0, call.reg(v0) + 0xe60);
     call.leave(s0, call.reg(self) + call.reg(v0));
@@ -3497,6 +3545,7 @@ rightProbe:
         call.leave(a0, workVector);
         call.leave(a1, vehicle12);
         call.leave(s4, s4Value4);
+        camera = call.reg(s4);
     }
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector5)) return;
 afterMathfSetFVector5:
@@ -3793,7 +3842,7 @@ lift:
 noLosTests:
     {
         const uint32_t v0Value25 = call.reg(s7) + 0x10;
-        const uint32_t a1Value10 = call.reg(s4) + 0x41a0;
+        const uint32_t a1Value10 = camera + 0x41a0;
         as<CameraUpdateFrame>(call.sp())->csPosition = v0Value25;
         call.leave(v0, v0Value25);
         call.leave(a1, a1Value10);
@@ -4113,6 +4162,7 @@ restore:
     call.leave64(self, as<CameraUpdateFrame>(call.sp())->savedSelf);
     call.leave64(s5, as<CameraUpdateFrame>(call.sp())->savedS5);
     call.leave64(s4, as<CameraUpdateFrame>(call.sp())->savedS4);
+    camera = call.reg(s4);
     call.leave64(s3, as<CameraUpdateFrame>(call.sp())->savedS3);
     call.leave64(s2, as<CameraUpdateFrame>(call.sp())->savedS2);
     call.leave64(s1, as<CameraUpdateFrame>(call.sp())->savedS1);

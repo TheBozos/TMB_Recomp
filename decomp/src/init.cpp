@@ -850,6 +850,7 @@ TMB_ROUTINE(0x209718, "_initSeq", calls, none)
     {
         kAlalcFree = 0x208d30, kAlalcAlloc = 0x208d40, kRefImageInit = 0x2095a0, kInitRefImages = 0x209a60, kAfterAlalcFree = 0x209860, kAfterAlalcAlloc1 = 0x209870, kAfterAlalcAlloc2 = 0x209884, kAfterAlalcAlloc3 = 0x209898, kAfterInitRefImages = 0x209920, kAfterRefImageInit1 = 0x209930, kAfterRefImageInit2 = 0x209940, kAfterRefImageInit3 = 0x209950, kAfterRefImageInit4 = 0x20996c, kAfterRefImageInit5 = 0x209988, kAfterRefImageInit6 = 0x2099a4, kAfterRefImageInit7 = 0x2099c4, kAfterRefImageInit8 = 0x2099e4
     };
+    uint32_t sceMpegSys = call.reg(fp); // what fp holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
     const auto finish = [&] { call.close64(0xc0, {{ra, 0xb0}, {s7, 0x90}, {s6, 0x80}, {s5, 0x70}, {s4, 0x60}, {s3, 0x50}, {s2, 0x40}, {s1, 0x30}, {s0, 0x20}, {fp, 0xa0}}); };
@@ -897,6 +898,7 @@ TMB_ROUTINE(0x209718, "_initSeq", calls, none)
         call.leave64(t3, a0Value);
         call.leave(t4, isMpeg2);
         call.leave(fp, sys);
+        sceMpegSys = call.reg(fp);
     }
     // type: fp SceMpegSys
     if (call.reg64(t4) != 0)
@@ -1000,7 +1002,7 @@ resize:
         as<SceMpeg>(call.reg(t3))->width = call.reg(a2);
         const uint32_t a0Value2 = static_cast<uint32_t>(static_cast<int32_t>(call.reg(a2)) >> 1);
         const uint32_t a1Value = static_cast<uint32_t>(static_cast<int32_t>(call.reg(v1)) >> 1);
-        const uint32_t s1Value = call.reg(fp) + 0x108;
+        const uint32_t s1Value = sceMpegSys + 0x108;
         fieldAt<&GameData::cWidth>(0x4e0000u + 0x21d4) = a0Value2;
         call.leave(v0, 0x4e0000);
         call.leave(v1, 0x4e0000);
@@ -1022,14 +1024,14 @@ afterAlalcFree:
     if (call.callGuest(8, kAlalcAlloc, kAfterAlalcAlloc1)) return;
 afterAlalcAlloc1:
     // type: fp SceMpegSys
-    as<SceMpegSys>(call.reg(fp))->refBuffer0 = call.reg(v0);
+    as<SceMpegSys>(sceMpegSys)->refBuffer0 = call.reg(v0);
     call.move(a0, s1);
     call.move(a1, s0);
     call.leave(a2, 0x40);
     if (call.callGuest(8, kAlalcAlloc, kAfterAlalcAlloc2)) return;
 afterAlalcAlloc2:
     // type: fp SceMpegSys
-    as<SceMpegSys>(call.reg(fp))->refBuffer1 = call.reg(v0);
+    as<SceMpegSys>(sceMpegSys)->refBuffer1 = call.reg(v0);
     call.move(a0, s1);
     call.move(a1, s0);
     call.leave(a2, 0x40);
@@ -1037,20 +1039,20 @@ afterAlalcAlloc2:
 afterAlalcAlloc3:
     // type: fp SceMpegSys
     {
-        as<SceMpegSys>(call.reg(fp))->refBuffer2 = call.reg(v0);
+        as<SceMpegSys>(sceMpegSys)->refBuffer2 = call.reg(v0);
         as<_initSeqFrame>(call.sp())->argRefBot2 = sym::o_refBot2.address;
         // type: fp SceMpegSys
-        const uint32_t refBuffer0 = as<SceMpegSys>(call.reg(fp))->refBuffer0;
+        const uint32_t refBuffer0 = as<SceMpegSys>(sceMpegSys)->refBuffer0;
         // o_refFrame0;
         // o_refFrame1;
         as<_initSeqFrame>(call.sp())->argBuffer0 = refBuffer0;
         // o_refFrame2;
         // o_refTop0;
         // o_refTop1;
-        const uint32_t refBuffer1 = as<SceMpegSys>(call.reg(fp))->refBuffer1;
+        const uint32_t refBuffer1 = as<SceMpegSys>(sceMpegSys)->refBuffer1;
         // o_refTop2;
         as<_initSeqFrame>(call.sp())->argBuffer1 = refBuffer1;
-        const uint32_t refBuffer2 = as<SceMpegSys>(call.reg(fp))->refBuffer2;
+        const uint32_t refBuffer2 = as<SceMpegSys>(sceMpegSys)->refBuffer2;
         // o_refBot0;
         // o_refBot1;
         as<_initSeqFrame>(call.sp())->argBuffer2 = refBuffer2;
@@ -1174,6 +1176,7 @@ afterRefImageInit8:
     return;
 sameSize:
     call.leave64(fp, as<_initSeqFrame>(call.sp())->savedFp);
+    sceMpegSys = call.reg(fp);
     call.leave64(s7, as<_initSeqFrame>(call.sp())->savedS7);
     call.leave64(s6, as<_initSeqFrame>(call.sp())->savedS6);
     call.leave64(s5, as<_initSeqFrame>(call.sp())->savedS5);

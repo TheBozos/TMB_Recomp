@@ -142,18 +142,20 @@ TMB_ROUTINE(0x18d920, "getVehicleSegment__15HighwayDirectorP7Vehicle", calls, v0
 {
     using namespace drr_r;
     constexpr uint32_t kGetSection = 0x18d770, kSectioned = 0x18d934;
+    uint32_t self = call.reg(s0); // what s0 holds (a resume re-enters here)
     auto *ctx = call.ctx;
     if (call.from == 0)
     {
         call.open64(0x20, {{s0, 0}, {ra, 0x10}});
         call.move(s0, a0);
+        self = call.reg(s0);
         if (call.callGuest(8, kGetSection, kSectioned))
             return;
     }
     else if (call.from != kSectioned)
         return;
     // type: s0 HighwayDirector
-    const uint32_t rows = as<HighwayDirector>(call.reg(s0))->rowsPerSegment;
+    const uint32_t rows = as<HighwayDirector>(self)->rowsPerSegment;
     call.leave(v1, rows);
     bozo::div(ctx->hi, ctx->lo, call.reg(v0), rows);
     if (rows == 0)
@@ -1554,6 +1556,7 @@ TMB_ROUTINE(0x18e648, "populateSegment__15HighwayDirectorii", calls, none)
         kRow = 0x18e6b0, kSpawnedNext = 0x18e6c0, kCountedNext = 0x18e6c4, kNext = 0x18e6c8, kSpawned = 0x18e728,
         kFirst = 0x18e6b8, // (no resume: the first row)
     };
+    uint32_t self = call.reg(s1); // what s1 holds (a resume re-enters here)
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
     constexpr uint32_t kOne = 0x3f800000; // 1.0f
@@ -1572,10 +1575,11 @@ TMB_ROUTINE(0x18e648, "populateSegment__15HighwayDirectorii", calls, none)
         as<HighwayDirectorPopulateSegmentFrame>(call.sp())->savedF20 = f[20];
         call.move(s4, a2);
         call.move(s1, a0);
+        self = call.reg(s1);
         f[21] = 0;
-        const uint32_t rows = as<HighwayDirector>(call.reg(s1))->rowsPerSegment;
+        const uint32_t rows = as<HighwayDirector>(self)->rowsPerSegment;
         call.leave(v0, rows);
-        const uint32_t highway = as<HighwayDirector>(call.reg(s1))->highway;
+        const uint32_t highway = as<HighwayDirector>(self)->highway;
         call.leave(a0, highway);
         call.leave64(a1, bozo::mult(ctx->hi, ctx->lo, call.reg(a1), rows));
         call.leave(v1, as<Highway>(highway)->lanes);
@@ -1606,7 +1610,7 @@ TMB_ROUTINE(0x18e648, "populateSegment__15HighwayDirectorii", calls, none)
                 call.leave(s3, call.reg(v0) - 1);
                 break;
             case kSpawnedNext:
-                call.leave(a0, as<HighwayDirector>(call.reg(s1))->highway);
+                call.leave(a0, as<HighwayDirector>(self)->highway);
                 [[fallthrough]];
             case kCountedNext:
                 call.leave(s2, call.reg(s2) + 1);
@@ -1631,7 +1635,7 @@ TMB_ROUTINE(0x18e648, "populateSegment__15HighwayDirectorii", calls, none)
                     from = kNext;
                     continue;
                 }
-                const uint32_t step = as<HighwayDirector>(call.reg(s1))->density;
+                const uint32_t step = as<HighwayDirector>(self)->density;
                 f[0] = step;
                 call.leave(v0, as<Waypoint>(call.reg(s0))->occupants);
                 f[21] = bozo::fadd(ctx, f[21], step);
@@ -1673,7 +1677,7 @@ TMB_ROUTINE(0x18e648, "populateSegment__15HighwayDirectorii", calls, none)
         call.move(v0, s3);
         if (call.reg64(v0) == 0)
             break;
-        call.leave(a0, as<HighwayDirector>(call.reg(s1))->highway);
+        call.leave(a0, as<HighwayDirector>(self)->highway);
         if (call.checkpoint(32, kRow))
             return;
         from = kRow;
@@ -1701,6 +1705,7 @@ TMB_ROUTINE(0x18e1d0, "notifyOfOncoming__15HighwayDirectorP7Vehicle", calls, non
         kDodgeVehicle = 0x13a380,      // dodgeVehicle__13HighwayDriverP7Vehicle
         kSection = 0x18e1f8, kWaypoint = 0x18e288, kDodge = 0x18e2d0, kDodged = 0x18e2d8,
     };
+    uint32_t vehicle = call.reg(s0); // what s0 holds (a resume re-enters here)
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
     const auto finish = [&] {
@@ -1717,6 +1722,7 @@ TMB_ROUTINE(0x18e1d0, "notifyOfOncoming__15HighwayDirectorP7Vehicle", calls, non
         call.open64(0x60, {{s3, 0x30}, {s0, 0}, {ra, 0x40}, {s2, 0x20}, {s1, 0x10}});
         call.move(s3, a1);
         call.move(s0, a0);
+        vehicle = call.reg(s0);
         as<HighwayDirectorNotifyOfOncomingFrame>(call.sp())->savedF20 = f[20];
         if (call.callGuest(8, kGetVehicleSection, kSection))
             return;
@@ -1724,14 +1730,14 @@ TMB_ROUTINE(0x18e1d0, "notifyOfOncoming__15HighwayDirectorP7Vehicle", calls, non
     }
     if (from == kSection)
     {
-        const uint32_t highway = as<HighwayDirector>(call.reg(s0))->highway;
+        const uint32_t highway = as<HighwayDirector>(vehicle)->highway;
         call.leave(a2, highway);
         call.leave(at, 0x43960000);
         f[1] = 0x43960000; // 300.0f
         const uint32_t lanes = as<Highway>(highway)->lanes;
         call.leave(a1, lanes);
         call.leave(v1, as<Highway>(highway)->waypointCount);
-        f[0] = as<HighwayDirector>(call.reg(s0))->rowsPerUnit;
+        f[0] = as<HighwayDirector>(vehicle)->rowsPerUnit;
         if (lanes == 0)
             trap(0x18e214u);
         bozo::div(ctx->hi, ctx->lo, call.reg(v1), lanes);
@@ -1773,6 +1779,7 @@ TMB_ROUTINE(0x18e1d0, "notifyOfOncoming__15HighwayDirectorP7Vehicle", calls, non
         f[20] = call.read<uint32_t>(call.gpRelative(static_cast<int16_t>(0xa648))); // 0x4f94b8
         // type: v1 Waypoint
         call.leave(s0, as<Waypoint>(call.reg(v1))->occupants);
+        vehicle = call.reg(s0);
         from = kWaypoint;
     }
     for (;;)
@@ -1800,7 +1807,7 @@ TMB_ROUTINE(0x18e1d0, "notifyOfOncoming__15HighwayDirectorP7Vehicle", calls, non
                 call.move(v1, s1);
                 if (bozo::fcond(ctx))
                 {
-                    call.leave(a0, as<Vehicle>(call.reg(s0))->highwayDriver);
+                    call.leave(a0, as<Vehicle>(vehicle)->highwayDriver);
                     from = kDodge;
                 }
             }
@@ -1817,14 +1824,15 @@ TMB_ROUTINE(0x18e1d0, "notifyOfOncoming__15HighwayDirectorP7Vehicle", calls, non
                     return;
             }
             // type: s0 Vehicle
-            call.leave(s0, as<Vehicle>(call.reg(s0))->nextAtPoint);
+            call.leave(s0, as<Vehicle>(vehicle)->nextAtPoint);
+            vehicle = call.reg(s0);
             if (call.reg64(s0) == 0)
             {
                 call.move(v1, s1);
                 break;
             }
             // type: s0 Vehicle
-            call.leave(a0, as<Vehicle>(call.reg(s0))->highwayDriver);
+            call.leave(a0, as<Vehicle>(vehicle)->highwayDriver);
             if (call.checkpoint(32, kDodge))
                 return;
             from = kDodge;
@@ -1834,6 +1842,7 @@ TMB_ROUTINE(0x18e1d0, "notifyOfOncoming__15HighwayDirectorP7Vehicle", calls, non
             break;
         // type: v1 Waypoint
         call.leave(s0, as<Waypoint>(call.reg(v1))->occupants);
+        vehicle = call.reg(s0);
         if (call.checkpoint(32, kWaypoint))
             return;
         from = kWaypoint;
@@ -2096,6 +2105,7 @@ TMB_ROUTINE(0x18d030, "update__15TrafficDirector", calls, none)
     {
         kClearRoadblock = 0x139838, kSetRoadblock = 0x139890, kIsTollClear = 0x18d380, kGetRangeFromStart = 0x18d958, kDirectorUpdate = 0x18d9c8, kDirectorUpdateTwo = 0x18dcc0, kAnimationStart = 0x1bde30, kFirstDirected = 0x18d08c, kSecondDirected = 0x18d098, kFirstDirectedTwo = 0x18d0dc, kSecondDirectedTwo = 0x18d0ec, kRangeFirst = 0x18d0fc, kRangeSecond = 0x18d110, kRangeFirstCar2 = 0x18d130, kRangeSecondCar2 = 0x18d150, kFirstBlocked = 0x18d190, kFirstBlockedOther = 0x18d19c, kSecondBlocked = 0x18d1ec, kSecondBlockedOther = 0x18d1f8, kFirstToll = 0x18d230, kFirstOpening = 0x18d248, kFirstOpening2 = 0x18d254, kFirstCleared = 0x18d278, kFirstClearedOther = 0x18d284, kFirstClosing = 0x18d290, kFirstClosing2 = 0x18d29c, kSecondToll = 0x18d2b8, kSecondOpening = 0x18d2d4, kSecondCleared = 0x18d31c, kSecondClearedOther = 0x18d328, kSecondClosing = 0x18d334
     };
+    uint32_t vehicle = call.reg(s1); // what s1 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
     switch (call.from)
@@ -2180,6 +2190,7 @@ TMB_ROUTINE(0x18d030, "update__15TrafficDirector", calls, none)
     }
     call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(v0), call.reg(a2)));
     call.leave(s1, call.reg(v1) + call.reg(a1));
+    vehicle = call.reg(s1);
     call.move(a1, s1);
     if (call.callGuest(8, kDirectorUpdate, kFirstDirected)) return;
 firstDirected:
@@ -2187,7 +2198,7 @@ firstDirected:
     call.move(a1, s1);
     if (call.callGuest(8, kDirectorUpdate, kSecondDirected)) return;
 secondDirected:
-    call.leave(a1, as<Vehicle>(call.reg(s1))->cs);
+    call.leave(a1, as<Vehicle>(vehicle)->cs);
     goto ranges;
 twoPlayers:
     {
@@ -2210,6 +2221,7 @@ twoPlayers:
     call.leave(s3, call.reg(v0) + call.reg(a2));
     call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(a1), call.reg(a3)));
     call.leave(s1, call.reg(v0) + call.reg(a2));
+    vehicle = call.reg(s1);
     call.move(a2, s3);
     call.move(a1, s1);
     if (call.callGuest(8, kDirectorUpdateTwo, kFirstDirectedTwo)) return;
@@ -2219,7 +2231,7 @@ firstDirectedTwo:
     call.move(a2, s3);
     if (call.callGuest(8, kDirectorUpdateTwo, kSecondDirectedTwo)) return;
 secondDirectedTwo:
-    call.leave(a1, as<Vehicle>(call.reg(s1))->cs);
+    call.leave(a1, as<Vehicle>(vehicle)->cs);
 ranges:
     call.move(a0, s0);
     call.leave(a1, call.reg(a1) + 0x10);
@@ -2227,7 +2239,7 @@ ranges:
 rangeFirst:
     // type: s1 Vehicle
     {
-        const uint32_t cs = as<Vehicle>(call.reg(s1))->cs;
+        const uint32_t cs = as<Vehicle>(vehicle)->cs;
         f[20] = f[0];
         const uint64_t s2Value3 = call.reg64(s2);
         const uint32_t a1Value = cs + 0x10;
@@ -2435,6 +2447,7 @@ secondOpening:
     call.leave(a1, 1);
     call.leave64(s2, as<TrafficDirectorUpdateFrame>(call.sp())->savedS2);
     call.leave64(s1, as<TrafficDirectorUpdateFrame>(call.sp())->savedS1);
+    vehicle = call.reg(s1);
     call.leave64(s0, as<TrafficDirectorUpdateFrame>(call.sp())->savedS0);
     f[21] = as<TrafficDirectorUpdateFrame>(call.sp())->savedF21;
     f[20] = as<TrafficDirectorUpdateFrame>(call.sp())->savedF20;
@@ -2468,6 +2481,7 @@ secondClosing:
     call.leave(a1, 1);
     call.leave64(s2, as<TrafficDirectorUpdateFrame>(call.sp())->savedS2);
     call.leave64(s1, as<TrafficDirectorUpdateFrame>(call.sp())->savedS1);
+    vehicle = call.reg(s1);
     call.leave64(s0, as<TrafficDirectorUpdateFrame>(call.sp())->savedS0);
     f[21] = as<TrafficDirectorUpdateFrame>(call.sp())->savedF21;
     f[20] = as<TrafficDirectorUpdateFrame>(call.sp())->savedF20;
@@ -2478,6 +2492,7 @@ done:
     call.leave64(s3, as<TrafficDirectorUpdateFrame>(call.sp())->savedS3);
     call.leave64(s2, as<TrafficDirectorUpdateFrame>(call.sp())->savedS2);
     call.leave64(s1, as<TrafficDirectorUpdateFrame>(call.sp())->savedS1);
+    vehicle = call.reg(s1);
     call.leave64(s0, as<TrafficDirectorUpdateFrame>(call.sp())->savedS0);
     f[21] = as<TrafficDirectorUpdateFrame>(call.sp())->savedF21;
     f[20] = as<TrafficDirectorUpdateFrame>(call.sp())->savedF20;

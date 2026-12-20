@@ -101,12 +101,14 @@ TMB_ROUTINE(0x1895b0, "InitAfter__16TimberDebrisPool", calls, none)
         kCsCreate = 0x1d4e58, kAddToCsList = 0x1d4eb8, kNext = 0x1895c8, kCreated = 0x1895d0, kAdded = 0x1895dc
     };
     constexpr uint32_t kDebrisSize = 0x110;
+    uint32_t timberDebris = call.reg(s0); // what s0 holds (a resume re-enters here)
     uint32_t from = call.from;
     if (from == 0)
     {
         call.open64(0x30, {{s1, 0x10}, {s0, 0}, {ra, 0x20}});
         call.leave(s1, 10);
         call.move(s0, a0);
+        timberDebris = call.reg(s0);
     }
     else if (from != kNext && from != kCreated && from != kAdded)
         return;
@@ -122,13 +124,14 @@ TMB_ROUTINE(0x1895b0, "InitAfter__16TimberDebrisPool", calls, none)
         if (from == kCreated)
         {
             // type: s0 TimberDebris
-            as<TimberDebris>(call.reg(s0))->cs = call.reg(v0);
+            as<TimberDebris>(timberDebris)->cs = call.reg(v0);
             call.move(a0, v0);
             if (call.callGuest(8, kAddToCsList, kAdded))
                 return;
         }
         const bool more = call.reg64(s1) != 0;
-        call.leave(s0, call.reg(s0) + kDebrisSize);
+        call.leave(s0, timberDebris + kDebrisSize);
+        timberDebris = call.reg(s0);
         if (!more)
             break;
         if (call.checkpoint(32, kNext))

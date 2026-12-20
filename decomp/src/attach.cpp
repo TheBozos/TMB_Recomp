@@ -522,6 +522,7 @@ TMB_ROUTINE(0x1083f8, "attachAdd__7VehicleiP9_hierhead", calls, none)
     {
         kAttachAddTire = 0x108778, kAttachAddShadow = 0x108808, kAttachAddFodderParts = 0x108908, kAttachAddTurbo = 0x108998, kAddVehicleDestruct = 0x1253e0, kAfterAddVehicleDestruct1 = 0x1084c0, kAfterAddVehicleDestruct2 = 0x1084f8
     };
+    uint32_t self = call.reg(s0); // what s0 holds (a resume re-enters here)
     const auto finish = [&] { call.close64(0x20, {{s0, 0}, {ra, 0x10}}); };
     switch (call.from)
     {
@@ -537,6 +538,7 @@ TMB_ROUTINE(0x1083f8, "attachAdd__7VehicleiP9_hierhead", calls, none)
     call.open64(0x20, {{s0, 0}, {ra, 0x10}});
     call.leave(v0, static_cast<int64_t>(call.reg64(a1)) < 5);
     call.move(s0, a0);
+    self = call.reg(s0);
     if (call.reg64(v0) == 0)
         goto checkShadow;
     finish();
@@ -576,7 +578,7 @@ checkKind7:
     {
         const uint32_t v0Value2 = call.reg(a0) >> 5;
         const uint64_t v0Value3 = wide(v0Value2) & 0x1ffcull;
-        const uint32_t v0Value4 = call.reg(s0) + static_cast<uint32_t>(v0Value3);
+        const uint32_t v0Value4 = self + static_cast<uint32_t>(v0Value3);
         as<Launcher>(v0Value4 + 0x2140)->weaponNode[0] = call.reg(a2);
         call.leave(v0, v0Value4);
     }
@@ -615,7 +617,7 @@ checkKind17:
     call.move(a1, a2);
     if (call.callGuest(8, kAddVehicleDestruct, kAfterAddVehicleDestruct1)) return;
 afterAddVehicleDestruct1:
-    as<Vehicle>(call.reg(s0))->destructible0 = call.reg(v0);
+    as<Vehicle>(self)->destructible0 = call.reg(v0);
     goto done;
 checkKind18:
     {
@@ -640,7 +642,7 @@ checkKind18:
     call.move(a1, a2);
     if (call.callGuest(8, kAddVehicleDestruct, kAfterAddVehicleDestruct2)) return;
 afterAddVehicleDestruct2:
-    as<Vehicle>(call.reg(s0))->destructible1 = call.reg(v0);
+    as<Vehicle>(self)->destructible1 = call.reg(v0);
     goto done;
 checkKind19:
     {
@@ -649,7 +651,7 @@ checkKind19:
         if (c)
             goto checkKind20;
     }
-    call.leave(v1, as<Vehicle>(call.reg(s0))->vehicleKind);
+    call.leave(v1, as<Vehicle>(self)->vehicleKind);
     call.leave(v0, 0x1e0);
     call.leave64(ra, as<VehicleAttachAddFrame>(call.sp())->savedRa);
     if (call.reg64(v1) != call.reg64(v0))
@@ -662,10 +664,11 @@ checkKind19:
     }
     if (call.reg64(v0) == call.reg64(v1))
     {
-        as<Vehicle>(call.reg(s0))->minionShieldSwitch[0] = call.reg(a2);
+        as<Vehicle>(self)->minionShieldSwitch[0] = call.reg(a2);
         goto skip;
     }
     call.leave64(s0, as<VehicleAttachAddFrame>(call.sp())->savedS0);
+    self = call.reg(s0);
     goto exit;
 checkKind20:
     // type: s0 Vehicle
@@ -675,7 +678,7 @@ checkKind20:
         if (c)
             goto checkKind21;
     }
-    call.leave(v1, as<Vehicle>(call.reg(s0))->vehicleKind);
+    call.leave(v1, as<Vehicle>(self)->vehicleKind);
     call.leave(v0, 0x1e0);
     call.leave64(ra, as<VehicleAttachAddFrame>(call.sp())->savedRa);
     if (call.reg64(v1) != call.reg64(v0))
@@ -688,10 +691,11 @@ checkKind20:
     }
     if (call.reg64(v0) == call.reg64(v1))
     {
-        as<Vehicle>(call.reg(s0))->minionShieldSwitch[1] = call.reg(a2);
+        as<Vehicle>(self)->minionShieldSwitch[1] = call.reg(a2);
         goto skip;
     }
     call.leave64(s0, as<VehicleAttachAddFrame>(call.sp())->savedS0);
+    self = call.reg(s0);
     goto exit;
 checkKind21:
     // type: s0 Vehicle
@@ -701,7 +705,7 @@ checkKind21:
         if (c)
             goto checkKind24;
     }
-    call.leave(v1, as<Vehicle>(call.reg(s0))->vehicleKind);
+    call.leave(v1, as<Vehicle>(self)->vehicleKind);
     call.leave(v0, 0x1e0);
     call.leave64(ra, as<VehicleAttachAddFrame>(call.sp())->savedRa);
     if (call.reg64(v1) != call.reg64(v0))
@@ -714,10 +718,11 @@ checkKind21:
     }
     if (call.reg64(v0) == call.reg64(v1))
     {
-        as<Vehicle>(call.reg(s0))->minionShieldSwitch[2] = call.reg(a2);
+        as<Vehicle>(self)->minionShieldSwitch[2] = call.reg(a2);
         goto skip;
     }
     call.leave64(s0, as<VehicleAttachAddFrame>(call.sp())->savedS0);
+    self = call.reg(s0);
     goto exit;
 checkKind24:
     // type: s0 Vehicle
@@ -727,7 +732,7 @@ checkKind24:
         if (c)
             goto checkKind13;
     }
-    call.leave(v1, as<Vehicle>(call.reg(s0))->vehicleKind);
+    call.leave(v1, as<Vehicle>(self)->vehicleKind);
     call.leave(v0, 0x1e0);
     call.leave64(ra, as<VehicleAttachAddFrame>(call.sp())->savedRa);
     if (call.reg64(v1) != call.reg64(v0))
@@ -740,10 +745,11 @@ checkKind24:
     }
     if (call.reg64(v0) == call.reg64(v1))
     {
-        as<Vehicle>(call.reg(s0))->minionShieldSwitch[3] = call.reg(a2);
+        as<Vehicle>(self)->minionShieldSwitch[3] = call.reg(a2);
         goto skip;
     }
     call.leave64(s0, as<VehicleAttachAddFrame>(call.sp())->savedS0);
+    self = call.reg(s0);
     goto exit;
 checkKind13:
     {
@@ -760,7 +766,7 @@ checkKind13:
     }
     if (call.reg64(v0) == call.reg64(v1))
     {
-        as<Vehicle>(call.reg(s0))->weaponNode[13] = call.reg(a2);
+        as<Vehicle>(self)->weaponNode[13] = call.reg(a2);
         goto done;
     }
     call.leave64(ra, as<VehicleAttachAddFrame>(call.sp())->savedRa);
@@ -794,10 +800,10 @@ checkKind15:
     }
     if (call.reg64(v0) != call.reg64(a0))
     {
-        as<Vehicle>(call.reg(s0))->freezeSwitch = call.reg(a2);
+        as<Vehicle>(self)->freezeSwitch = call.reg(a2);
         goto done;
     }
-    as<Vehicle>(call.reg(s0))->freezeSwitch2 = call.reg(a2);
+    as<Vehicle>(self)->freezeSwitch2 = call.reg(a2);
     goto clearFlagBits;
 checkKind25:
     {
@@ -816,10 +822,10 @@ checkKind25:
     }
     if (call.reg64(v0) != call.reg64(a0))
     {
-        as<Vehicle>(call.reg(s0))->shieldSwitch = call.reg(a2);
+        as<Vehicle>(self)->shieldSwitch = call.reg(a2);
         goto done;
     }
-    as<Vehicle>(call.reg(s0))->shieldSwitch2 = call.reg(a2);
+    as<Vehicle>(self)->shieldSwitch2 = call.reg(a2);
 clearFlagBits:
     {
         const uint64_t v1Value5 = 0xfffffffffffc0000ull | 0x7full;
@@ -837,7 +843,7 @@ checkKind26:
         if (c)
             goto checkKind28;
     }
-    call.leave(v1, as<Vehicle>(call.reg(s0))->vehicleKind);
+    call.leave(v1, as<Vehicle>(self)->vehicleKind);
     call.leave(v0, 0x120);
     {
         const bool c = call.reg64(v1) == call.reg64(v0);
@@ -852,7 +858,7 @@ checkKind26:
             goto checkKind28;
     }
 store2430:
-    as<Vehicle>(call.reg(s0))->specialSwitchNode = call.reg(a2);
+    as<Vehicle>(self)->specialSwitchNode = call.reg(a2);
     goto done;
 checkKind28:
     {
@@ -861,7 +867,7 @@ checkKind28:
         if (c)
             goto checkKind30;
     }
-    call.leave(v1, as<Vehicle>(call.reg(s0))->vehicleKind);
+    call.leave(v1, as<Vehicle>(self)->vehicleKind);
     call.leave(v0, 0x120);
     {
         const bool c = call.reg64(v1) != call.reg64(v0);
@@ -869,7 +875,7 @@ checkKind28:
         if (c)
             goto checkKind30;
     }
-    as<Vehicle>(call.reg(s0))->kind28Node = call.reg(a2);
+    as<Vehicle>(self)->kind28Node = call.reg(a2);
     goto done;
 checkKind30:
     {
@@ -878,7 +884,7 @@ checkKind30:
         if (c)
             goto checkKind31;
     }
-    call.leave(v1, as<Vehicle>(call.reg(s0))->vehicleKind);
+    call.leave(v1, as<Vehicle>(self)->vehicleKind);
     call.leave(v0, 0x1c0);
     {
         const bool c = call.reg64(v1) == call.reg64(v0);
@@ -899,7 +905,7 @@ checkKind30:
             goto check23e0;
     }
 store1ec8:
-    as<Vehicle>(call.reg(s0))->turretNode_1ec8 = call.reg(a2);
+    as<Vehicle>(self)->turretNode_1ec8 = call.reg(a2);
     goto done;
 check23e0:
     {
@@ -917,7 +923,7 @@ check23e0:
     call.leave64(ra, as<VehicleAttachAddFrame>(call.sp())->savedRa);
     if (call.reg64(v1) != call.reg64(v0))
         goto skip;
-    as<Vehicle>(call.reg(s0))->turretNode_23e0 = call.reg(a2);
+    as<Vehicle>(self)->turretNode_23e0 = call.reg(a2);
     goto skip;
 checkKind31:
     {
@@ -928,9 +934,9 @@ checkKind31:
     }
     {
         const uint32_t v1Value6 = call.read<uint32_t>(call.reg(a2) + 0x10);
-        as<Vehicle>(call.reg(s0))->debrisId = v1Value6;
+        as<Vehicle>(self)->debrisId = v1Value6;
         const uint32_t v0Value15 = call.read<uint32_t>(v1Value6 + 0x20);
-        as<Vehicle>(call.reg(s0))->debrisId = v0Value15;
+        as<Vehicle>(self)->debrisId = v0Value15;
         call.leave(v0, v0Value15);
         call.leave(v1, v1Value6);
     }
@@ -939,7 +945,7 @@ checkKind32:
     call.leave64(ra, as<VehicleAttachAddFrame>(call.sp())->savedRa);
     if (call.reg64(a1) != call.reg64(v0))
         goto skip;
-    call.leave(v1, as<Vehicle>(call.reg(s0))->vehicleKind);
+    call.leave(v1, as<Vehicle>(self)->vehicleKind);
     call.leave(v0, 0x100);
     {
         const bool c = call.reg64(v1) != call.reg64(v0);
@@ -947,22 +953,23 @@ checkKind32:
         if (c)
             goto kind32Other;
     }
-    as<Vehicle>(call.reg(s0))->towCableNode = call.reg(a2);
+    as<Vehicle>(self)->towCableNode = call.reg(a2);
     goto skip;
 kind32Other:
     if (call.reg64(v1) != call.reg64(v0))
     {
-        as<Vehicle>(call.reg(s0))->turretNode_23e0 = call.reg(a2);
+        as<Vehicle>(self)->turretNode_23e0 = call.reg(a2);
         goto done;
     }
-    as<Vehicle>(call.reg(s0))->kind32Node = call.reg(a2);
+    as<Vehicle>(self)->kind32Node = call.reg(a2);
     goto done;
 store23e0:
-    as<Vehicle>(call.reg(s0))->turretNode_23e0 = call.reg(a2);
+    as<Vehicle>(self)->turretNode_23e0 = call.reg(a2);
 done:
     call.leave64(ra, as<VehicleAttachAddFrame>(call.sp())->savedRa);
 skip:
     call.leave64(s0, as<VehicleAttachAddFrame>(call.sp())->savedS0);
+    self = call.reg(s0);
 exit:
     call.leave(sp, call.sp() + 0x20);
     return;

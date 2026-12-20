@@ -382,6 +382,7 @@ TMB_ROUTINE(0x207f70, "_pack_header", calls, none)
     {
         kSystemheader = 0x2080c0, kSysbitNext = 0x20f0d0, kSysbitGet = 0x20f188, kSysbitMarker = 0x20f1d8, kAfterSysbitGet1 = 0x207fa8, kAfterSysbitGet2 = 0x207fb4, kAfterSysbitMarker1 = 0x207fc0, kAfterSysbitGet3 = 0x207fcc, kAfterSysbitMarker2 = 0x207fd8, kAfterSysbitGet4 = 0x207fe4, kAfterSysbitMarker3 = 0x207ff0, kAfterSysbitGet5 = 0x207ffc, kAfterSysbitGet6 = 0x20800c, kAfterSysbitGet7 = 0x208018, kAfterSysbitGet8 = 0x208050, kAfterSysbitNext = 0x20806c, kAfterSystemheader = 0x20808c, kSkipStuffing = 0x208048
     };
+    uint32_t mpegPack = call.reg(s6); // what s6 holds (a resume re-enters here)
     switch (call.from)
     {
     case 0:
@@ -419,6 +420,7 @@ TMB_ROUTINE(0x207f70, "_pack_header", calls, none)
     }
     call.open64(0x80, {{s6, 0x60}, {s3, 0x30}, {s5, 0x50}, {s4, 0x40}, {s2, 0x20}, {s1, 0x10}, {s0, 0}, {ra, 0x70}});
     call.move(s6, a1);
+    mpegPack = call.reg(s6);
     call.move(s3, a0);
     call.leave(a1, 0x22);
     call.leave(s5, 0);
@@ -453,7 +455,7 @@ afterSysbitMarker3:
     if (call.callGuest(8, kSysbitGet, kAfterSysbitGet5)) return;
 afterSysbitGet5:
     // type: s6 MpegPack
-    as<MpegPack>(call.reg(s6))->scrExtension = call.reg(v0);
+    as<MpegPack>(mpegPack)->scrExtension = call.reg(v0);
     call.move(a0, s3);
     call.leave(a1, 0x1e);
     if (call.callGuest(8, kSysbitGet, kAfterSysbitGet6)) return;
@@ -471,8 +473,8 @@ afterSysbitGet7:
         const uint64_t s0Value2 = wide(s0Value) & 0x1ull;
         const uint64_t v0Value4 = v0Value3 | call.reg64(s2);
         // type: s6 MpegPack
-        as<MpegPack>(call.reg(s6))->scrHigh = static_cast<uint32_t>(s0Value2);
-        as<MpegPack>(call.reg(s6))->scrLow = static_cast<uint32_t>(v0Value4);
+        as<MpegPack>(mpegPack)->scrHigh = static_cast<uint32_t>(s0Value2);
+        as<MpegPack>(mpegPack)->scrLow = static_cast<uint32_t>(v0Value4);
         call.leave64(v0, v0Value4);
         call.leave64(s0, s0Value2);
         call.leave(s1, s1Value);
@@ -507,12 +509,12 @@ afterSysbitNext:
     if (call.reg64(v0) != call.reg64(v1))
     {
         // type: s6 MpegPack
-        as<MpegPack>(call.reg(s6))->hasSystemHeader = 0;
+        as<MpegPack>(mpegPack)->hasSystemHeader = 0;
         goto noSystemHeader;
     }
     {
         const uint64_t s3Value2 = call.reg64(s3);
-        as<MpegPack>(call.reg(s6))->hasSystemHeader = 1u;
+        as<MpegPack>(mpegPack)->hasSystemHeader = 1u;
         const uint64_t s6Value = call.reg64(s6);
         call.leave(v0, 1);
         call.leave64(a0, s3Value2);
@@ -527,6 +529,7 @@ noSystemHeader:
 done:
     call.leave(v0, 1);
     call.leave64(s6, as<_pack_headerFrame>(call.sp())->savedS6);
+    mpegPack = call.reg(s6);
     call.leave64(s5, as<_pack_headerFrame>(call.sp())->savedS5);
     call.leave64(s4, as<_pack_headerFrame>(call.sp())->savedS4);
     call.leave64(s3, as<_pack_headerFrame>(call.sp())->savedS3);
@@ -558,6 +561,8 @@ TMB_ROUTINE(0x208130, "_PES_packet", calls, none)
     {
         kError = 0x209470, kSysbitGet = 0x20f188, kSysbitMarker = 0x20f1d8, kSysbitJump = 0x20f220, kAfterSysbitGet1 = 0x208174, kAfterSysbitGet2 = 0x208180, kAfterSysbitGet3 = 0x208194, kAfterSysbitGet4 = 0x208234, kAfterSysbitGet5 = 0x208240, kAfterSysbitGet6 = 0x208250, kAfterSysbitGet7 = 0x20825c, kAfterSysbitGet8 = 0x20826c, kAfterSysbitGet9 = 0x20827c, kAfterSysbitGet10 = 0x20828c, kAfterSysbitGet11 = 0x20829c, kAfterSysbitGet12 = 0x2082c4, kAfterSysbitGet13 = 0x2082d0, kAfterSysbitMarker1 = 0x2082dc, kAfterSysbitGet14 = 0x2082e8, kAfterSysbitMarker2 = 0x2082f4, kAfterSysbitGet15 = 0x208300, kAfterSysbitMarker3 = 0x20830c, kAfterSysbitGet16 = 0x208350, kAfterSysbitGet17 = 0x20835c, kAfterSysbitMarker4 = 0x208368, kAfterSysbitGet18 = 0x208374, kAfterSysbitMarker5 = 0x208380, kAfterSysbitGet19 = 0x20838c, kAfterSysbitMarker6 = 0x208398, kAfterSysbitGet20 = 0x2083dc, kAfterSysbitGet21 = 0x2083f8, kAfterSysbitGet22 = 0x20840c, kAfterSysbitGet23 = 0x20841c, kAfterSysbitGet24 = 0x20842c, kAfterSysbitGet25 = 0x20843c, kAfterSysbitGet26 = 0x20844c, kAfterSysbitGet27 = 0x208458, kAfterSysbitGet28 = 0x20846c, kAfterSysbitGet29 = 0x208478, kAfterSysbitGet30 = 0x208484, kAfterError = 0x208494, kAfterSysbitGet31 = 0x2084ac, kAfterSysbitGet32 = 0x2084bc, kAfterSysbitMarker7 = 0x2084d0, kAfterSysbitGet33 = 0x2084dc, kAfterSysbitGet34 = 0x2084f8, kAfterSysbitJump1 = 0x208538, kAfterSysbitGet35 = 0x208570, kAfterSysbitJump2 = 0x208598, kAfterSysbitGet36 = 0x20862c, kAfterSysbitJump3 = 0x208658, kAfterSysbitJump4 = 0x208684, kSkipExtension = 0x2084f0
     };
+    uint32_t sysbit = call.reg(s3); // what s3 holds (a resume re-enters here)
+    uint32_t mpegPes = call.reg(s4); // what s4 holds (a resume re-enters here)
     switch (call.from)
     {
     case 0:
@@ -674,7 +679,9 @@ TMB_ROUTINE(0x208130, "_PES_packet", calls, none)
         call.leave(v0, positionLow);
         call.leave(a1, 0x18);
         call.leave64(s3, a0Value);
+        sysbit = call.reg(s3);
         call.leave64(s4, a1Value);
+        mpegPes = call.reg(s4);
     }
     if (call.callGuest(8, kSysbitGet, kAfterSysbitGet1)) return;
 afterSysbitGet1:
@@ -686,7 +693,7 @@ afterSysbitGet2:
         const uint64_t v0Value = call.reg64(v0) << 32;
         const uint64_t s3Value = call.reg64(s3);
         // type: s4 MpegPes
-        as<MpegPes>(call.reg(s4))->streamId = v0Value;
+        as<MpegPes>(mpegPes)->streamId = v0Value;
         call.leave64(v0, v0Value);
         call.leave64(a0, s3Value);
         call.leave(a1, 0x10);
@@ -695,12 +702,12 @@ afterSysbitGet2:
 afterSysbitGet3:
     // type: s4 MpegPes
     {
-        const uint64_t streamId = as<MpegPes>(call.reg(s4))->streamId;
-        as<MpegPes>(call.reg(s4))->length = call.reg(v0);
+        const uint64_t streamId = as<MpegPes>(mpegPes)->streamId;
+        as<MpegPes>(mpegPes)->length = call.reg(v0);
         const uint64_t v0Value2 = 0 | 0xbc00ull;
         const uint64_t v0Value3 = v0Value2 << 24;
-        as<MpegPes>(call.reg(s4))->pts = 0xffffffffffffffffull;
-        as<MpegPes>(call.reg(s4))->dts = 0xffffffffffffffffull;
+        as<MpegPes>(mpegPes)->pts = 0xffffffffffffffffull;
+        as<MpegPes>(mpegPes)->dts = 0xffffffffffffffffull;
         call.leave64(v0, v0Value3);
         call.leave(v1, 0xffffffffu);
         call.leave64(a0, streamId);
@@ -766,7 +773,7 @@ afterSysbitGet4:
     if (call.callGuest(8, kSysbitGet, kAfterSysbitGet5)) return;
 afterSysbitGet5:
     // type: s4 MpegPes
-    as<MpegPes>(call.reg(s4))->scrambling = call.reg(v0);
+    as<MpegPes>(mpegPes)->scrambling = call.reg(v0);
     call.move(a0, s3);
     call.leave(a1, 4);
     if (call.callGuest(8, kSysbitGet, kAfterSysbitGet6)) return;
@@ -799,7 +806,7 @@ afterSysbitGet11:
         as<_PES_packetFrame>(call.sp())->headerDataLength = call.reg(v0);
         const uint64_t v1Value = call.reg64(s7) & 0x2ull;
         // type: s3 Sysbit
-        const uint64_t position = as<Sysbit>(call.reg(s3))->position;
+        const uint64_t position = as<Sysbit>(sysbit)->position;
         const uint64_t s6Value = position << 32;
         const uint64_t s6Value2 = static_cast<uint64_t>(static_cast<int64_t>(s6Value) >> 32);
         call.leave(v0, 3);
@@ -848,7 +855,7 @@ afterSysbitMarker3:
         const uint64_t v0Value22 = v0Value21 >> 32;
         const uint64_t s0Value4 = s0Value3 | v0Value22;
         // type: s4 MpegPes
-        as<MpegPes>(call.reg(s4))->pts = s0Value4;
+        as<MpegPes>(mpegPes)->pts = s0Value4;
         call.leave(v0, 3);
         call.leave64(s0, s0Value4);
         call.leave(s1, s1Value);
@@ -900,7 +907,7 @@ afterSysbitMarker6:
         const uint64_t v0Value27 = v0Value26 >> 32;
         const uint64_t s0Value8 = s0Value7 | v0Value27;
         // type: s4 MpegPes
-        as<MpegPes>(call.reg(s4))->dts = s0Value8;
+        as<MpegPes>(mpegPes)->dts = s0Value8;
         const uint32_t escrFlag = as<_PES_packetFrame>(call.sp())->escrFlag;
         call.leave(v0, escrFlag);
         call.leave(s1, s1Value2);
@@ -1028,11 +1035,11 @@ afterSysbitGet34:
         goto skipExtension;
     }
     // type: s3 Sysbit
-    call.leave64(v0, as<Sysbit>(call.reg(s3))->position);
+    call.leave64(v0, as<Sysbit>(sysbit)->position);
     goto skipHeader;
 headerEnd:
     // type: s3 Sysbit
-    call.leave64(v0, as<Sysbit>(call.reg(s3))->position);
+    call.leave64(v0, as<Sysbit>(sysbit)->position);
 skipHeader:
     {
         const uint32_t headerDataLength = as<_PES_packetFrame>(call.sp())->headerDataLength;
@@ -1058,14 +1065,14 @@ payload:
         const uint64_t a0Value2 = 0 | 0xbd00ull;
         const uint64_t a0Value3 = a0Value2 << 24;
         // type: s4 MpegPes
-        const uint32_t length = as<MpegPes>(call.reg(s4))->length;
-        const uint64_t streamId2 = as<MpegPes>(call.reg(s4))->streamId;
+        const uint32_t length = as<MpegPes>(mpegPes)->length;
+        const uint64_t streamId2 = as<MpegPes>(mpegPes)->streamId;
         const uint32_t s0Value10 = length - call.reg(a1);
         const uint32_t a1Value3 = s0Value10 - 0x3;
-        as<MpegPes>(call.reg(s4))->payloadLength = a1Value3;
+        as<MpegPes>(mpegPes)->payloadLength = a1Value3;
         // type: s3 Sysbit
-        const uint32_t positionLow2 = as<Sysbit>(call.reg(s3))->positionLow;
-        as<MpegPes>(call.reg(s4))->payloadPos = positionLow2;
+        const uint32_t positionLow2 = as<Sysbit>(sysbit)->positionLow;
+        as<MpegPes>(mpegPes)->payloadPos = positionLow2;
         call.leave(v0, positionLow2);
         call.leave64(v1, streamId2);
         call.leave64(a0, a0Value3);
@@ -1080,12 +1087,12 @@ payload:
 afterSysbitGet35:
     // type: s4 MpegPes
     {
-        const uint64_t streamId3 = as<MpegPes>(call.reg(s4))->streamId;
+        const uint64_t streamId3 = as<MpegPes>(mpegPes)->streamId;
         const uint64_t v0Value34 = call.reg64(v0) << 32;
         const uint64_t v0Value35 = v0Value34 >> 32;
         const uint32_t a1Value4 = call.reg(s0) - 0x7;
         const uint64_t v1Value2 = streamId3 | v0Value35;
-        as<MpegPes>(call.reg(s4))->streamId = v1Value2;
+        as<MpegPes>(mpegPes)->streamId = v1Value2;
         call.leave64(v1, v1Value2);
         call.leave(a1, a1Value4);
     }
@@ -1156,7 +1163,7 @@ skipLength:
     }
 checkPrivate2:
     // type: s4 MpegPes
-    call.leave(s0, as<MpegPes>(call.reg(s4))->length);
+    call.leave(s0, as<MpegPes>(mpegPes)->length);
     if (call.reg64(a1) != call.reg64(v0))
         goto skipRest;
     call.move(a0, s3);
@@ -1166,11 +1173,11 @@ afterSysbitGet36:
     {
         const uint32_t s0Value11 = call.reg(s0) - 0x4;
         // type: s4 MpegPes
-        const uint64_t streamId4 = as<MpegPes>(call.reg(s4))->streamId;
+        const uint64_t streamId4 = as<MpegPes>(mpegPes)->streamId;
         const uint64_t v0Value52 = call.reg64(v0) << 32;
         const uint64_t v0Value53 = v0Value52 >> 32;
         const uint64_t v1Value3 = streamId4 | v0Value53;
-        as<MpegPes>(call.reg(s4))->streamId = v1Value3;
+        as<MpegPes>(mpegPes)->streamId = v1Value3;
         call.leave64(v1, v1Value3);
         call.leave(s0, s0Value11);
     }
@@ -1197,7 +1204,7 @@ checkPadding:
             goto done;
     }
     // type: s4 MpegPes
-    call.leave(a1, as<MpegPes>(call.reg(s4))->length);
+    call.leave(a1, as<MpegPes>(mpegPes)->length);
     call.leave64(ra, as<_PES_packetFrame>(call.sp())->savedRa);
     if (call.reg64(a1) == 0)
         goto doneEmpty;
@@ -1213,7 +1220,9 @@ doneEmpty:
     call.leave64(s6, as<_PES_packetFrame>(call.sp())->savedS6);
     call.leave64(s5, as<_PES_packetFrame>(call.sp())->savedS5);
     call.leave64(s4, as<_PES_packetFrame>(call.sp())->savedS4);
+    mpegPes = call.reg(s4);
     call.leave64(s3, as<_PES_packetFrame>(call.sp())->savedS3);
+    sysbit = call.reg(s3);
     call.leave64(s2, as<_PES_packetFrame>(call.sp())->savedS2);
     call.leave64(s1, as<_PES_packetFrame>(call.sp())->savedS1);
     call.leave64(s0, as<_PES_packetFrame>(call.sp())->savedS0);

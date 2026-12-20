@@ -459,18 +459,22 @@ TMB_ROUTINE(0x1504c8, "UpdateSpectre__8LauncherP7Vehicle", calls, none)
         v0 = 2, a0 = 4, a2 = 6, a3 = 7, s0 = 16, s1 = 17, ra = 31
     };
     constexpr uint32_t kGetLockOn = 0x14ba40, kLocked = 0x150514;
+    uint32_t launcher = call.reg(s0); // what s0 holds (a resume re-enters here)
+    uint32_t weapon = call.reg(s1); // what s1 holds (a resume re-enters here)
     uint32_t *f = call.ctx->fu;
     if (call.from == 0)
     {
         call.open64(0x40, {{s0, 0x10}, {ra, 0x30}, {s1, 0x20}});
         call.move(s0, a0);
-        const uint32_t self = call.reg(s0);
+        launcher = call.reg(s0);
+        const uint32_t self = launcher;
         const uint32_t locked = as<Launcher>(self)->specialTarget;
         // type: locked Vehicle
         call.leave(v0, locked);
         if (locked != 0)
             as<Vehicle>(locked)->targeted = 0;
         call.leave(s1, as<Launcher>(self)->weapon);
+        weapon = call.reg(s1);
         call.leave(v0, 1);
         if (call.reg64(s1) != 1)
             return call.close64(0x40, {{ra, 0x30}, {s1, 0x20}, {s0, 0x10}});
@@ -487,11 +491,11 @@ TMB_ROUTINE(0x1504c8, "UpdateSpectre__8LauncherP7Vehicle", calls, none)
     else if (call.from != kLocked)
         return;
     // type: s0 Launcher
-    const uint32_t locked = as<Launcher>(call.reg(s0))->specialTarget;
+    const uint32_t locked = as<Launcher>(launcher)->specialTarget;
     // type: locked Vehicle
     call.leave(a0, locked);
     if (locked != 0)
-        as<Vehicle>(locked)->targeted = call.reg(s1);
+        as<Vehicle>(locked)->targeted = weapon;
     call.close64(0x40, {{ra, 0x30}, {s1, 0x20}, {s0, 0x10}});
 }
 TMB_RESUMES(0x1504c8, 0x150514u);

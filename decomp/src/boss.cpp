@@ -518,6 +518,8 @@ TMB_ROUTINE(0x111870, "GetNextAttractPt__9FinalBoss", calls, none)
     {
         kRand = 0x1dc248, kRegenBoss = 0x111e80, kChosen = 0x111924
     };
+    uint32_t finalBoss = call.reg(s0); // what s0 holds (a resume re-enters here)
+    uint32_t bossWaypoint = call.reg(s1); // what s1 holds (a resume re-enters here)
     auto *ctx = call.ctx;
     const auto finish = [&] { call.close64(0x30, {{ra, 0x20}, {s1, 0x10}, {s0, 0}}); };
     if (call.from == 0)
@@ -525,7 +527,8 @@ TMB_ROUTINE(0x111870, "GetNextAttractPt__9FinalBoss", calls, none)
         call.open64(0x30, {{s1, 0x10}, {s0, 0}, {ra, 0x20}});
         call.leave(v1, 0x30);
         call.move(s0, a0);
-        const uint32_t self = call.reg(s0);
+        finalBoss = call.reg(s0);
+        const uint32_t self = finalBoss;
         call.leave(a0, as<FinalBoss>(self)->waypoint);
         call.leave(v0, as<FinalBoss>(self)->phase);
         call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(a0), call.reg(v1)));
@@ -538,6 +541,7 @@ TMB_ROUTINE(0x111870, "GetNextAttractPt__9FinalBoss", calls, none)
             call.leave(v0, v0Value);
             call.leave(v1, v1Value);
             call.leave(s1, s1Value);
+            bossWaypoint = call.reg(s1);
         }
         if (ending)
         {
@@ -547,7 +551,7 @@ TMB_ROUTINE(0x111870, "GetNextAttractPt__9FinalBoss", calls, none)
             as<FinalBoss>(self)->state = 1;
             return finish();
         }
-        const uint32_t point = call.reg(s1);
+        const uint32_t point = bossWaypoint;
         // type: point BossWaypoint
         call.leave(a1, as<BossWaypoint>(point)->nextCount);
         call.leave(v0, 1);
@@ -584,12 +588,12 @@ TMB_ROUTINE(0x111870, "GetNextAttractPt__9FinalBoss", calls, none)
     }
     else if (call.from != kChosen)
         return;
-    const uint32_t self = call.reg(s0);
+    const uint32_t self = finalBoss;
     {
         // type: self FinalBoss
         // type: s1 BossWaypoint
         const uint64_t v0Value2 = call.reg64(v0);
-        const uint32_t a3Value = call.reg(s1) + 0x14;
+        const uint32_t a3Value = bossWaypoint + 0x14;
         const uint32_t a2Value = static_cast<uint32_t>(v0Value2) << 2;
         const uint32_t previousWaypoint2 = as<FinalBoss>(self)->previousWaypoint;
         const uint32_t v1Value2 = a3Value + a2Value;
@@ -604,7 +608,7 @@ TMB_ROUTINE(0x111870, "GetNextAttractPt__9FinalBoss", calls, none)
     if (call.reg64(a0) == call.reg64(v0))
     {
         // Where the boss came from: the next one, wrapping to the first.
-        call.leave(v0, as<BossWaypoint>(call.reg(s1))->nextCount);
+        call.leave(v0, as<BossWaypoint>(bossWaypoint)->nextCount);
         call.leave(a1, call.reg(a1) + 1);
         const bool inside = static_cast<int32_t>(call.reg(a1)) < static_cast<int32_t>(call.reg(v0));
         call.leave(v0, inside);
@@ -659,6 +663,7 @@ TMB_ROUTINE(0x111a70, "TakeHit__9FinalBossP8_fvectorii", calls, none)
     };
     constexpr uint32_t kStrafingSpeed = 0x4f7630, kHitInfo = 0x150560;
     constexpr uint32_t kSpecial = 0x29a, kSpecial2 = 0x3e8;
+    uint32_t finalBoss = call.reg(s0); // what s0 holds (a resume re-enters here)
     uint32_t *f = call.ctx->fu;
     const auto finish = [&] { call.close64(0x50, {{ra, 0x40}, {s3, 0x30}, {s2, 0x20}, {s1, 0x10}, {s0, 0}}); };
     const auto game = [&] { return sdata->game; };
@@ -666,8 +671,8 @@ TMB_ROUTINE(0x111a70, "TakeHit__9FinalBossP8_fvectorii", calls, none)
     const auto soundAtBody = [&] {
         // type: s0 FinalBoss
         {
-            const uint32_t cs = as<FinalBoss>(call.reg(s0))->cs;
-            const uint32_t a0Value = call.reg(s0) + 0x9e4;
+            const uint32_t cs = as<FinalBoss>(finalBoss)->cs;
+            const uint32_t a0Value = finalBoss + 0x9e4;
             const uint32_t a1Value = cs + 0x10;
             call.leave(a0, a0Value);
             call.leave(a1, a1Value);
@@ -694,13 +699,14 @@ TMB_ROUTINE(0x111a70, "TakeHit__9FinalBossP8_fvectorii", calls, none)
             const uint64_t a2Value = call.reg64(a2);
             call.leave(v0, health);
             call.leave64(s0, a0Value2);
+            finalBoss = call.reg(s0);
             call.leave64(s1, a2Value);
             call.leave64(s2, a3Value);
             call.leave64(s3, a1Value2);
         }
         if (static_cast<int32_t>(call.reg(v0)) <= 0)
             return finish();
-        call.leave(v1, as<FinalBoss>(call.reg(s0))->shieldHits);
+        call.leave(v1, as<FinalBoss>(finalBoss)->shieldHits);
         const bool shield = static_cast<int32_t>(call.reg(v1)) < 3;
         call.leave(v0, kSpecial);
         if (!shield)
@@ -745,7 +751,7 @@ TMB_ROUTINE(0x111a70, "TakeHit__9FinalBossP8_fvectorii", calls, none)
                 // type: s0 FinalBoss
                 {
                     const uint32_t s1Value = call.reg(v1) + 1;
-                    as<FinalBoss>(call.reg(s0))->shieldHits = s1Value;
+                    as<FinalBoss>(finalBoss)->shieldHits = s1Value;
                     call.leave(v0, 1);
                     call.leave(s1, s1Value);
                 }
@@ -805,9 +811,9 @@ TMB_ROUTINE(0x111a70, "TakeHit__9FinalBossP8_fvectorii", calls, none)
     case kOffMessaged:
         // type: s0 FinalBoss
         {
-            const uint32_t cs2 = as<FinalBoss>(call.reg(s0))->cs;
-            const uint32_t a0Value3 = call.reg(s0) + 0x9e4;
-            as<FinalBoss>(call.reg(s0))->phase = call.reg(s1);
+            const uint32_t cs2 = as<FinalBoss>(finalBoss)->cs;
+            const uint32_t a0Value3 = finalBoss + 0x9e4;
+            as<FinalBoss>(finalBoss)->phase = call.reg(s1);
             const uint32_t a1Value3 = cs2 + 0x10;
             call.leave(a0, a0Value3);
             call.leave(a1, a1Value3);
@@ -833,7 +839,7 @@ TMB_ROUTINE(0x111a70, "TakeHit__9FinalBossP8_fvectorii", calls, none)
     case kVehicleFound:
     {
         // v0 the vehicle.
-        const uint32_t self = call.reg(s0), vehicle = call.reg(v0);
+        const uint32_t self = finalBoss, vehicle = call.reg(v0);
         {
             // type: self FinalBoss
             const uint32_t health2 = as<FinalBoss>(self)->health;
@@ -867,13 +873,13 @@ TMB_ROUTINE(0x111a70, "TakeHit__9FinalBossP8_fvectorii", calls, none)
         [[fallthrough]];
     case kDamaged:
         // type: s0 FinalBoss
-        call.leave(v0, as<FinalBoss>(call.reg(s0))->health);
+        call.leave(v0, as<FinalBoss>(finalBoss)->health);
         if (static_cast<int32_t>(call.reg(v0)) > 0)
             return finish();
         call.leave(v0, 1);
-        as<FinalBoss>(call.reg(s0))->deathTimer = 0;
-        as<FinalBoss>(call.reg(s0))->dying = 1;
-        call.leave(a0, call.reg(s0) + 0x700);
+        as<FinalBoss>(finalBoss)->deathTimer = 0;
+        as<FinalBoss>(finalBoss)->dying = 1;
+        call.leave(a0, finalBoss + 0x700);
         if (call.callGuest(8, kTerminateHelicopterSound, kSilenced))
             return;
         [[fallthrough]];
@@ -2148,6 +2154,7 @@ TMB_ROUTINE(0x10f288, "InitBossAfter__9FinalBoss", calls, none)
     {
         kForceFieldCreate = 0x12ce88, kForceFieldSetState = 0x12d030, kGetVehicleFromName = 0x130e48, kRegisterFodderLock = 0x133eb0, kInteractivesAdd = 0x142d40, kInitFinalBossSound = 0x171c10, kInitHelicopterSound = 0x178838, kAnimationGetHandle = 0x1bdc20, kCsCreate = 0x1d4e58, kHierCsAddToCsList = 0x1d4eb8, kMathfCopyVector = 0x1daf88, kMathfSetFVector = 0x1dc008, kPlightSetDirection = 0x1eb1a0, kPlightCreateBossLight = 0x1eb900, kAfterGetVehicleFromName = 0x10f308, kAfterMathfSetFVector1 = 0x10f32c, kAfterMathfSetFVector2 = 0x10f350, kAfterMathfSetFVector3 = 0x10f378, kAfterMathfSetFVector4 = 0x10f39c, kAfterMathfSetFVector5 = 0x10f3c0, kAfterMathfSetFVector6 = 0x10f3e4, kAfterMathfSetFVector7 = 0x10f408, kAfterMathfSetFVector8 = 0x10f42c, kAfterMathfSetFVector9 = 0x10f454, kAfterCsCreate = 0x10f464, kAfterHierCsAddToCsList = 0x10f478, kAfterInteractivesAdd = 0x10f4c0, kAfterMathfCopyVector = 0x10f504, kAfterPlightCreateBossLight = 0x10f50c, kAfterPlightSetDirection = 0x10f528, kAfterForceFieldCreate = 0x10f568, kAfterForceFieldSetState = 0x10f570, kAfterMathfSetFVector10 = 0x10f584, kAfterMathfSetFVector11 = 0x10f598, kAfterMathfSetFVector12 = 0x10f5ac, kAfterMathfSetFVector13 = 0x10f5c0, kAfterMathfSetFVector14 = 0x10f5d4, kAfterMathfSetFVector15 = 0x10f5e8, kAfterMathfSetFVector16 = 0x10f600, kAfterMathfSetFVector17 = 0x10f614, kAfterMathfSetFVector18 = 0x10f628, kAfterRegisterFodderLock = 0x10f638, kAfterInitFinalBossSound = 0x10f694, kAfterInitHelicopterSound = 0x10f69c, kAfterAnimationGetHandle1 = 0x10f70c, kAfterAnimationGetHandle2 = 0x10f720
     };
+    uint32_t vehicle = call.reg(s5); // what s5 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
     switch (call.from)
@@ -2262,6 +2269,7 @@ afterGetVehicleFromName:
         call.leave(at, 0xc42a0000u);
         call.leave64(a0, s4Value);
         call.leave64(s5, v0Value);
+        vehicle = call.reg(s5);
     }
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector1)) return;
 afterMathfSetFVector1:
@@ -2541,9 +2549,9 @@ normalHealth:
     f[0] = bozo::ps2f::fromInt(f[0]);
 setHealth:
     // type: s5 Vehicle
-    as<Vehicle>(call.reg(s5))->maxHealth = f[0];
-    as<Vehicle>(call.reg(s5))->health = f[0];
-    call.leave(v0, as<Vehicle>(call.reg(s5))->destructible0);
+    as<Vehicle>(vehicle)->maxHealth = f[0];
+    as<Vehicle>(vehicle)->health = f[0];
+    call.leave(v0, as<Vehicle>(vehicle)->destructible0);
     // type: v0 Destructible
     if (call.reg64(v0) == 0)
         goto sounds;
@@ -2621,6 +2629,7 @@ afterAnimationGetHandle2:
     call.leave64(s6, as<FinalBossInitBossAfterFrame>(call.sp())->savedS6);
     call.leave(a1, 0x206);
     call.leave64(s5, as<FinalBossInitBossAfterFrame>(call.sp())->savedS5);
+    vehicle = call.reg(s5);
     call.leave(a2, 0);
     call.leave64(s4, as<FinalBossInitBossAfterFrame>(call.sp())->savedS4);
     call.leave(a3, 0);
@@ -2643,6 +2652,7 @@ noCs:
     call.leave64(ra, as<FinalBossInitBossAfterFrame>(call.sp())->savedRa);
     call.leave64(s6, as<FinalBossInitBossAfterFrame>(call.sp())->savedS6);
     call.leave64(s5, as<FinalBossInitBossAfterFrame>(call.sp())->savedS5);
+    vehicle = call.reg(s5);
     call.leave64(s4, as<FinalBossInitBossAfterFrame>(call.sp())->savedS4);
     call.leave64(s3, as<FinalBossInitBossAfterFrame>(call.sp())->savedS3);
     call.leave64(s2, as<FinalBossInitBossAfterFrame>(call.sp())->savedS2);

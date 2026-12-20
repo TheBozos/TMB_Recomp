@@ -163,6 +163,7 @@ TMB_ROUTINE(0x12b9e0, "fodderUpdateBrakeLights__7Vehicle", calls, none)
 {
     using namespace drs_fodder;
     constexpr uint32_t kRightOff = 0x12ba3c;
+    uint32_t self = call.reg(s0); // what s0 holds (a resume re-enters here)
     const auto close = [&] { call.close64(0x20, {{ra, 0x10}, {s0, 0}}); };
     switch (call.from)
     {
@@ -170,7 +171,8 @@ TMB_ROUTINE(0x12b9e0, "fodderUpdateBrakeLights__7Vehicle", calls, none)
     {
         call.open64(0x20, {{s0, 0}, {ra, 0x10}});
         call.move(s0, a0);
-        const uint32_t vehicle = call.reg(s0);
+        self = call.reg(s0);
+        const uint32_t vehicle = self;
         const uint32_t timer = as<Vehicle>(vehicle)->brakeLightTimer;
         call.leave(v1, timer);
         if (timer == 0)
@@ -206,7 +208,7 @@ TMB_ROUTINE(0x12b9e0, "fodderUpdateBrakeLights__7Vehicle", calls, none)
     default:
         return;
     }
-    const uint32_t left = call.read<uint32_t>(call.reg(s0) + kLeftSwitch);
+    const uint32_t left = call.read<uint32_t>(self + kLeftSwitch);
     // type: left hierswitch
     call.leave(a0, left);
     if (left == 0)
@@ -417,6 +419,7 @@ TMB_ROUTINE(0x12b7a8, "fodderUpdateBlinkers__7Vehicle", calls, none)
         kRightOff = 0x12b80c, kRightOn = 0x12b81c, kRightCleared = 0x12b830, kLeftOff = 0x12b898, kLeftOn = 0x12b8a8,
         kLeftCleared = 0x12b8bc
     };
+    uint32_t self = call.reg(s0); // what s0 holds (a resume re-enters here)
     const auto close = [&] { call.close64(0x20, {{ra, 0x10}, {s0, 0}}); };
     // One side's count down (in v1, not 0).
     enum Outcome
@@ -426,7 +429,7 @@ TMB_ROUTINE(0x12b7a8, "fodderUpdateBlinkers__7Vehicle", calls, none)
         kCalled  // the state came back (v0): the switch is set
     };
     const auto side = [&](uint32_t timerAt, uint32_t switchAt, uint32_t off, uint32_t on, uint32_t cleared) {
-        const uint32_t vehicle = call.reg(s0);
+        const uint32_t vehicle = self;
         // type: vehicle Vehicle
         const uint32_t left = call.reg(v1) - as<Vehicle>(vehicle)->frameTime;
         call.leave(v0, left);
@@ -470,7 +473,8 @@ TMB_ROUTINE(0x12b7a8, "fodderUpdateBlinkers__7Vehicle", calls, none)
     {
         call.open64(0x20, {{s0, 0}, {ra, 0x10}});
         call.move(s0, a0);
-        const uint32_t vehicle = call.reg(s0);
+        self = call.reg(s0);
+        const uint32_t vehicle = self;
         // type: vehicle Vehicle
         const uint32_t right = as<Vehicle>(vehicle)->rightBlinkTimer;
         call.leave(v1, right);
@@ -506,7 +510,7 @@ TMB_ROUTINE(0x12b7a8, "fodderUpdateBlinkers__7Vehicle", calls, none)
     default:
         return;
     }
-    call.leave(a0, call.read<uint32_t>(call.reg(s0) + switchAt));
+    call.leave(a0, call.read<uint32_t>(self + switchAt));
     call.move(a1, v0);
     close();
     call.jumpGuest(kHierSetSwitch);
@@ -526,18 +530,20 @@ TMB_ROUTINE(0x12b560, "fodderUpdateInputs__7Vehicle", calls, none)
     {
         kSaved = 0x12b574, kBlinked = 0x12b594, kSteered = 0x12b5c0
     };
+    uint32_t self = call.reg(s0); // what s0 holds (a resume re-enters here)
     bool steered = false;
     switch (call.from)
     {
     case 0:
         call.open64(0x20, {{s0, 0}, {ra, 0x10}});
         call.move(s0, a0);
+        self = call.reg(s0);
         if (call.callGuest(8, kVehicleSaveAndClearPadFlags, kSaved))
             return;
         [[fallthrough]];
     case kSaved:
     {
-        const uint32_t vehicle = call.reg(s0);
+        const uint32_t vehicle = self;
         uint32_t timer = as<Vehicle>(vehicle)->leftBlinkTimer;
         call.leave(v0, timer);
         if (timer == 0)
@@ -561,7 +567,7 @@ TMB_ROUTINE(0x12b560, "fodderUpdateInputs__7Vehicle", calls, none)
     default:
         return;
     }
-    const uint32_t vehicle = call.reg(s0);
+    const uint32_t vehicle = self;
     if (!steered)
     {
         const uint32_t ahead = as<Vehicle>(vehicle)->wallSpin;
@@ -1202,6 +1208,9 @@ TMB_ROUTINE(0x12b418, "fodderRespawn__7Vehicle", calls, none)
     constexpr uint32_t kPoints = 0x1591b0, kVehicles = 0x14c0d0;
     constexpr uint32_t kTooClose = 0x4f7e5c; // 1000000.0f
     constexpr uint32_t kF20 = 0x70;
+    uint32_t kVehiclesSaved = call.reg(s1); // what s1 holds (a resume re-enters here)
+    uint32_t attractPointSaved = call.reg(s2); // what s2 holds (a resume re-enters here)
+    uint32_t self = call.reg(s3); // what s3 holds (a resume re-enters here)
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
     const auto close = [&] {
@@ -1233,6 +1242,7 @@ TMB_ROUTINE(0x12b418, "fodderRespawn__7Vehicle", calls, none)
         call.leave(s0, kPoints);
         call.leave(v0, game + kPoints);
         call.move(s3, a0);
+        self = call.reg(s3);
         call.leave64(a0, 0);
         call.write<uint32_t>(call.sp() + kF20, f[20]);
         call.leave(a1, call.read<uint32_t>(game + kPoints + 0x248) - 1);
@@ -1256,9 +1266,10 @@ TMB_ROUTINE(0x12b418, "fodderRespawn__7Vehicle", calls, none)
             call.leave(a2, game);
             call.leave(s0, s0Value);
             call.leave(s2, attractPoint);
+            attractPointSaved = call.reg(s2);
             call.leave64(s4, v0Value);
         }
-        const uint32_t occupant = as<AttractPoint>(call.reg(s2))->occupants;
+        const uint32_t occupant = as<AttractPoint>(attractPointSaved)->occupants;
         call.leave(v1, occupant);
         if (occupant != 0)
             return close();
@@ -1273,6 +1284,7 @@ TMB_ROUTINE(0x12b418, "fodderRespawn__7Vehicle", calls, none)
             break;
         }
         call.leave(s1, kVehicles);
+        kVehiclesSaved = call.reg(s1);
         f[20] = call.read<uint32_t>(kTooClose);
         call.leave(v1, game + kVehicles);
         call.leave(v0, 0);
@@ -1313,7 +1325,7 @@ TMB_ROUTINE(0x12b418, "fodderRespawn__7Vehicle", calls, none)
             return close(); // too close
         call.leave(s0, call.reg(s0) + 1);
         call.leave(a2, game);
-        call.leave(v1, game + call.reg(s1));
+        call.leave(v1, game + kVehiclesSaved);
         // type: v1 TheGame 0x14c0d0
         const bool more = static_cast<int32_t>(call.reg(s0)) < static_cast<int32_t>(element<&TheGame::camera>(call.reg(v1)).viewCount);
         call.leave(v0, call.reg(s0) << 2);
@@ -1341,7 +1353,7 @@ TMB_ROUTINE(0x12b418, "fodderRespawn__7Vehicle", calls, none)
             return;
         [[fallthrough]];
     case kReset:
-        call.leave(a0, as<Vehicle>(call.reg(s3))->fodderDriver);
+        call.leave(a0, as<Vehicle>(self)->fodderDriver);
         call.move(a1, s3);
         call.move(a2, s4);
         if (call.callGuest(8, kInitToPoint, kStarted))
@@ -1369,6 +1381,7 @@ TMB_ROUTINE(0x12b380, "fodderInit__7Vehicle", calls, none)
     {
         kInitToPoint = 0x12bde8, kVehicleInit = 0x1a3ef8, kAfterVehicleInit = 0x12b39c
     };
+    uint32_t self = call.reg(s0); // what s0 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
     [[maybe_unused]] uint8_t *const rdram = call.ram;
@@ -1389,6 +1402,7 @@ TMB_ROUTINE(0x12b380, "fodderInit__7Vehicle", calls, none)
         as<Vehicle>(static_cast<uint32_t>(a0Value))->state = 3u;
         call.leave(v0, 3);
         call.leave64(s0, a0Value);
+        self = call.reg(s0);
     }
     if (call.callGuest(8, kVehicleInit, kAfterVehicleInit)) return;
 afterVehicleInit:
@@ -1396,9 +1410,9 @@ afterVehicleInit:
         const uint32_t game = sdata->game;
         const uint64_t v0Value = 0x150000ull | 0x91b0ull;
         const uint32_t v1Value = game + 0x1b0000u;
-        as<Vehicle>(call.reg(s0))->fullCollisionTest = 0;
+        as<Vehicle>(self)->fullCollisionTest = 0;
         const uint32_t a0Value2 = game + static_cast<uint32_t>(v0Value);
-        as<Vehicle>(call.reg(s0))->lightState = 0;
+        as<Vehicle>(self)->lightState = 0;
         // type: a0Value2 TheGame 0x1591b0
         const uint32_t a1Value = call.read<uint32_t>(a0Value2 + 0x248);
         // type: v1Value TheGame 0x1b0000
@@ -1411,7 +1425,7 @@ afterVehicleInit:
     }
     if (call.reg64(v0) == 0)
     {
-        call.leave(v0, as<Vehicle>(call.reg(s0))->playerIndex);
+        call.leave(v0, as<Vehicle>(self)->playerIndex);
         goto wrap;
     }
     bozo::div(ctx->hi, ctx->lo, call.reg(a1), call.reg(a0));
@@ -1422,7 +1436,7 @@ afterVehicleInit:
         goto spread;
     }
 spread:
-    call.leave(v0, as<Vehicle>(call.reg(s0))->playerIndex);
+    call.leave(v0, as<Vehicle>(self)->playerIndex);
     call.leave64(v1, ctx->lo);
     call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(v0), call.reg(v1)));
     goto place;
@@ -1437,7 +1451,7 @@ remainder:
     bozo::div(ctx->hi, ctx->lo, call.reg(v0), call.reg(a1));
     call.leave64(v1, ctx->hi);
 place:
-    call.leave(a0, as<Vehicle>(call.reg(s0))->fodderDriver);
+    call.leave(a0, as<Vehicle>(self)->fodderDriver);
     call.move(a1, s0);
     call.move(a2, v1);
     finish();

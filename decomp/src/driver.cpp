@@ -434,13 +434,15 @@ TMB_ROUTINE(0x126d18, "driverGetHuntNextPoint__6Driver", calls, v0)
     {
         kGroupA = 0x126d3c, kAheadA = 0x126d4c, kGroupB = 0x126d5c, kAheadB = 0x126d6c, kFound = 0x126d80
     };
+    uint32_t self = call.reg(s0); // what s0 holds (a resume re-enters here)
     switch (call.from)
     {
     case 0:
     {
         call.open64(0x30, {{s0, 0x10}, {ra, 0x20}});
         call.move(s0, a0);
-        const uint32_t driver = call.reg(s0);
+        self = call.reg(s0);
+        const uint32_t driver = self;
         const uint32_t which = as<Driver>(driver)->huntLeadPos;
         call.leave(v0, which);
         call.leave(a0, as<Driver>(driver)->attractorPoints);
@@ -654,13 +656,15 @@ TMB_ROUTINE(0x127e38, "driverGetNewPointInFrontOfVehicle__6DriverP7Vehicle", cal
     {
         kInFront = 0x127e60, kNext = 0x127e70, kTurn = 0x127e78, kOffset = 0x127e84, kUpdated = 0x127e90
     };
+    uint32_t self = call.reg(s0); // what s0 holds (a resume re-enters here)
     switch (call.from)
     {
     case 0:
     {
         call.open64(0x20, {{s0, 0}, {ra, 0x10}});
         call.move(s0, a0);
-        const int32_t count = std::bit_cast<int32_t>(as<Driver>(call.reg(s0))->repathTimer);
+        self = call.reg(s0);
+        const int32_t count = std::bit_cast<int32_t>(as<Driver>(self)->repathTimer);
         call.leave(v0, count < 121);
         if (count < 121)
             return call.close64(0x20, {{ra, 0x10}, {s0, 0}});
@@ -671,7 +675,7 @@ TMB_ROUTINE(0x127e38, "driverGetNewPointInFrontOfVehicle__6DriverP7Vehicle", cal
     case kInFront:
         call.move(a0, s0);
         call.move(a1, v0);
-        as<Driver>(call.reg(s0))->nextPoint = call.reg(v0);
+        as<Driver>(self)->nextPoint = call.reg(v0);
         if (call.callGuest(8, kDriverGetNextPoint, kNext))
             return;
         [[fallthrough]];
@@ -681,7 +685,7 @@ TMB_ROUTINE(0x127e38, "driverGetNewPointInFrontOfVehicle__6DriverP7Vehicle", cal
             return;
         [[fallthrough]];
     case kTurn:
-        as<Driver>(call.reg(s0))->usingLaneOffset = 0;
+        as<Driver>(self)->usingLaneOffset = 0;
         call.move(a0, s0);
         if (call.callGuest(8, kDriverGetOffsetFromPoint, kOffset))
             return;
@@ -694,7 +698,7 @@ TMB_ROUTINE(0x127e38, "driverGetNewPointInFrontOfVehicle__6DriverP7Vehicle", cal
         [[fallthrough]];
     case kUpdated:
     {
-        const uint32_t driver = call.reg(s0);
+        const uint32_t driver = self;
         call.leave(v0, 1);
         as<Driver>(driver)->repathTimer = 0;
         as<Driver>(driver)->turning = 1;
@@ -724,8 +728,9 @@ TMB_ROUTINE(0x127d88, "driverGetNewPointThisSideOfPlane__6DriverP8_fvector", cal
     {
         kGroup = 0x127dbc, kClosest = 0x127dd4, kAnyGroup = 0x127df8, kUpdated = 0x127e08
     };
+    uint32_t self = call.reg(s0); // what s0 holds (a resume re-enters here)
     const auto closest = [&](uint32_t group, bool fromV0, uint32_t back) {
-        const uint32_t driver = call.reg(s0);
+        const uint32_t driver = self;
         // type: driver Driver
         call.leave(a1, as<Driver>(driver)->vehicle);
         if (fromV0)
@@ -743,7 +748,8 @@ TMB_ROUTINE(0x127d88, "driverGetNewPointThisSideOfPlane__6DriverP8_fvector", cal
     {
         call.open64(0x30, {{s1, 0x10}, {s0, 0}, {ra, 0x20}});
         call.move(s0, a0);
-        const uint32_t driver = call.reg(s0);
+        self = call.reg(s0);
+        const uint32_t driver = self;
         const int32_t count = std::bit_cast<int32_t>(as<Driver>(driver)->repathTimer);
         call.leave(v0, count < 121);
         call.move(s1, a1);
@@ -761,16 +767,16 @@ TMB_ROUTINE(0x127d88, "driverGetNewPointThisSideOfPlane__6DriverP8_fvector", cal
         [[fallthrough]];
     case kClosest:
         call.leave(v1, 0xffffffffu);
-        as<Driver>(call.reg(s0))->nextPoint = call.reg(v0);
+        as<Driver>(self)->nextPoint = call.reg(v0);
         if (call.reg64(v0) == call.reg64(v1))
         {
             if (closest(0xffffffffu, false, kAnyGroup))
                 return;
-            as<Driver>(call.reg(s0))->nextPoint = call.reg(v0);
+            as<Driver>(self)->nextPoint = call.reg(v0);
         }
         break;
     case kAnyGroup:
-        as<Driver>(call.reg(s0))->nextPoint = call.reg(v0);
+        as<Driver>(self)->nextPoint = call.reg(v0);
         break;
     case kUpdated:
         break;
@@ -784,7 +790,7 @@ TMB_ROUTINE(0x127d88, "driverGetNewPointThisSideOfPlane__6DriverP8_fvector", cal
         if (call.callGuest(8, kDriverUpdateNextPoint, kUpdated))
             return;
     }
-    const uint32_t driver = call.reg(s0);
+    const uint32_t driver = self;
     call.leave(v0, 1);
     as<Driver>(driver)->targetGroupVisible = 0;
     as<Driver>(driver)->planePointPending = 1;

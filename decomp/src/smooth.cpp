@@ -341,13 +341,17 @@ TMB_ROUTINE(0x1ee460, "smoothEasyOutEasyIn__FP10_smoothDat", calls, none)
         return;
     }
     call.open64(0x20, {{s0, 0}, {ra, 0x10}});
-    f[2] = 0;
-    call.move(s0, a0);
-    call.leave(v0, as<SmoothDat>(call.reg(s0))->value);
-    // type: v0 FloatCell
-    f[1] = as<SmoothDat>(call.reg(s0))->target;
-    f[0] = as<FloatCell>(call.reg(v0))->value;
-    f[14] = bozo::fsub(ctx, f[1], f[0]);
+    {
+        f[2] = 0;
+        const uint64_t a0Value = call.reg64(a0);
+        const uint32_t floatCell = as<SmoothDat>(static_cast<uint32_t>(a0Value))->value;
+        // type: floatCell FloatCell
+        f[1] = as<SmoothDat>(static_cast<uint32_t>(a0Value))->target;
+        f[0] = as<FloatCell>(floatCell)->value;
+        f[14] = bozo::fsub(ctx, f[1], f[0]);
+        call.leave(v0, floatCell);
+        call.leave64(s0, a0Value);
+    }
     bozo::fcompare(ctx, bozo::ps2f::eq(f[14], f[2]));
     as<SmoothDat>(call.reg(s0))->gap = f[14];
     if (!bozo::fcond(ctx))

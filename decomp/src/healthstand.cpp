@@ -7,6 +7,7 @@ using tmb::decomp::records::HealthStand;
 using tmb::decomp::records::hierhead;
 #include "records/TheGame.h"
 using tmb::decomp::as;
+using tmb::decomp::wide;
 using tmb::decomp::records::TheGame;
 using tmb::decomp::records::Camera;
 #include "smalldata.h"
@@ -112,9 +113,13 @@ TMB_ROUTINE(0x137210, "InitBeforeDbLoad__12HealthStands", calls, none)
     if (call.from == 0)
     {
         call.open64(0x40, {{s2, 0x20}, {s1, 0x10}, {s0, 0}, {ra, 0x30}});
-        call.move(s2, a0);
-        call.leave(s1, 4);
-        call.leave(s0, call.reg(s2) + 0x10);
+        {
+            const uint64_t a0Value = call.reg64(a0);
+            const uint32_t s0Value = static_cast<uint32_t>(a0Value) + 0x10;
+            call.leave(s0, s0Value);
+            call.leave(s1, 4);
+            call.leave64(s2, a0Value);
+        }
     }
     else if (call.from != kLoop && !resumed)
         return;
@@ -216,18 +221,23 @@ TMB_ROUTINE(0x136d88, "healthStandSetFiring__FiP8_fvectori", calls, none)
         call.leave(v1, kRecordSize);
         call.leave64(a0, bozo::mult(call.ctx->hi, call.ctx->lo, call.reg(a0), kRecordSize));
         call.open64(0x30, {{s1, 0x10}, {s0, 0}, {ra, 0x20}});
-        call.leave(v1, sym::healthStand + 0x40);
-        call.leave(a3, 2);
-        call.leave(s1, 3);
-        const uint32_t record = call.reg(a0) + sym::healthStand;
-        // type: record HealthStandRecord
-        call.leave(v0, record);
-        call.leave64(t0, sdata->germ);
-        call.leave(s0, call.reg(a0) + call.reg(v1));
-        as<HealthStandRecord>(record)->arcLength = call.reg(a2);
-        as<HealthStandRecord>(record)->state = call.reg(a3);
-        as<HealthStandRecord>(record)->fireTarget = call.reg(a1);
-        as<HealthStandRecord>(record)->countdown = call.reg(a2);
+        {
+            const uint32_t v1Value = sym::healthStand + 0x40;
+            const uint32_t record = call.reg(a0) + sym::healthStand;
+            // type: record HealthStandRecord
+            const uint64_t germ = sdata->germ;
+            const uint32_t s0Value = call.reg(a0) + v1Value;
+            as<HealthStandRecord>(record)->arcLength = call.reg(a2);
+            as<HealthStandRecord>(record)->state = 2u;
+            as<HealthStandRecord>(record)->fireTarget = call.reg(a1);
+            as<HealthStandRecord>(record)->countdown = call.reg(a2);
+            call.leave(v0, record);
+            call.leave(v1, v1Value);
+            call.leave(a3, 2);
+            call.leave64(t0, germ);
+            call.leave(s0, s0Value);
+            call.leave(s1, 3);
+        }
     }
     else if (call.from != kLoop && !resumed)
         return;
@@ -240,13 +250,18 @@ TMB_ROUTINE(0x136d88, "healthStandSetFiring__FiP8_fvectori", calls, none)
             if (call.callGuest(8, kMulDi3, kStepped))
                 return;
         }
-        resumed = false;
-        call.leave(s1, call.reg(s1) - 1);
-        const uint64_t seed = call.reg64(v0) + 0x3039;
-        call.leave64(t0, seed);
-        call.leave(v0, static_cast<uint32_t>(seed));
-        sdata->germ = seed;
-        call.write<uint32_t>(call.reg(s0), call.reg(v0));
+        {
+            resumed = false;
+            const uint32_t s1Value = call.reg(s1) - 1;
+            const uint64_t seed = call.reg64(v0) + 0x3039;
+            const uint64_t t0Value = seed;
+            const uint32_t v0Value = static_cast<uint32_t>(seed);
+            sdata->germ = seed;
+            call.write<uint32_t>(call.reg(s0), v0Value);
+            call.leave(v0, v0Value);
+            call.leave64(t0, t0Value);
+            call.leave(s1, s1Value);
+        }
         const bool more = static_cast<int64_t>(call.reg64(s1)) >= 0;
         call.leave(s0, call.reg(s0) + 4);
         if (!more)
@@ -278,14 +293,19 @@ TMB_ROUTINE(0x137b30, "cleanup__12HealthStands", calls, none)
     {
     case 0:
         call.open64(0x70, {{s5, 0x50}, {s4, 0x40}, {s3, 0x30}, {s2, 0x20}, {s1, 0x10}, {s0, 0}, {ra, 0x60}});
-        call.leave(s5, 2);
-        call.leave(s4, 1);
-        call.leave(s3, 0x3c);
-        call.leave(s2, 4);
-        call.move(s1, a0);
-        call.leave(s0, call.reg(s1) + 0x10);
-        call.leave(a0, fieldAt<&HealthStands::inertSeconds>(call.reg(s1) + 0x4));
-        part = 0;
+        {
+            const uint64_t a0Value = call.reg64(a0);
+            const uint32_t s0Value = static_cast<uint32_t>(a0Value) + 0x10;
+            const uint32_t inertSeconds = fieldAt<&HealthStands::inertSeconds>(static_cast<uint32_t>(a0Value) + 0x4);
+            part = 0;
+            call.leave(a0, inertSeconds);
+            call.leave(s0, s0Value);
+            call.leave64(s1, a0Value);
+            call.leave(s2, 4);
+            call.leave(s3, 0x3c);
+            call.leave(s4, 1);
+            call.leave(s5, 2);
+        }
         break;
     case kLoop: part = 0; break;
     case kInert: part = 1; break;
@@ -427,22 +447,29 @@ TMB_ROUTINE(0x136c70, "healthStandInit__FP8_fvectorPA3_f", calls, none)
         call.leave(a2, kRecordSize);
         call.open64(0x80, {{s4, 0x50}, {s1, 0x20}, {s5, 0x60}, {s3, 0x40}, {s2, 0x30}, {s0, 0x10}, {ra, 0x70}});
         call.leave64(v0, bozo::mult(call.ctx->hi, call.ctx->lo, count, kRecordSize));
-        call.leave(v1, sym::healthStand);
-        call.move(s4, a0);
-        call.move(s1, a1);
-        const uint32_t record = call.reg(v0) + sym::healthStand;
-        // type: record HealthStandRecord
-        call.leave(v0, record);
-        call.leave(a0, 0x240000);
-        call.move(s3, v1);
-        as<HealthStandRecord>(record)->state = 0;
-        call.leave(s2, sym::points_789);
-        as<HealthStandRecord>(record)->at = call.reg(s4);
-        call.leave(s5, kRecordSize);
-        as<HealthStandRecord>(record)->mat = call.reg(s1);
-        call.leave(s0, 3);
-        call.move(a1, s2);
-        part = 0;
+        {
+            const uint32_t v1Value = sym::healthStand;
+            const uint64_t a0Value = call.reg64(a0);
+            const uint64_t a1Value = call.reg64(a1);
+            const uint32_t record = call.reg(v0) + sym::healthStand;
+            // type: record HealthStandRecord
+            as<HealthStandRecord>(record)->state = 0;
+            const uint32_t s2Value = sym::points_789;
+            as<HealthStandRecord>(record)->at = static_cast<uint32_t>(a0Value);
+            const uint32_t s5Value = kRecordSize;
+            as<HealthStandRecord>(record)->mat = static_cast<uint32_t>(a1Value);
+            part = 0;
+            call.leave(v0, record);
+            call.leave(v1, v1Value);
+            call.leave(a0, 0x240000);
+            call.leave(a1, s2Value);
+            call.leave(s0, 3);
+            call.leave64(s1, a1Value);
+            call.leave(s2, s2Value);
+            call.leave(s3, v1Value);
+            call.leave64(s4, a0Value);
+            call.leave(s5, s5Value);
+        }
         break;
     }
     case kLoop: part = 0; break;
@@ -521,14 +548,21 @@ TMB_ROUTINE(0x1379f8, "handleTrigger__12HealthStandsP9_tdResultP7Vehicleb", call
         return;
     }
     call.open64(0x50, {{s1, 0x10}, {s0, 0}, {ra, 0x40}, {s3, 0x30}, {s2, 0x20}});
-    call.move(t0, a2);
-    call.leave(v1, 1);
-    call.move(s0, a0);
-    call.leave(v0, as<TdResult>(call.reg(a1))->kind);
-    call.leave(a1, as<Vehicle>(call.reg(t0))->state);
-    call.leave(v0, call.reg(v0) << 7);
-    call.leave(v0, call.reg(v0) + 0x10);
-    call.leave(s1, call.reg(s0) + call.reg(v0));
+    {
+        const uint64_t a2Value = call.reg64(a2);
+        const uint64_t a0Value = call.reg64(a0);
+        const uint32_t kind = as<TdResult>(call.reg(a1))->kind;
+        const uint32_t state = as<Vehicle>(static_cast<uint32_t>(a2Value))->state;
+        const uint32_t v0Value = kind << 7;
+        const uint32_t v0Value2 = v0Value + 0x10;
+        const uint32_t s1Value = static_cast<uint32_t>(a0Value) + v0Value2;
+        call.leave(v0, v0Value2);
+        call.leave(v1, 1);
+        call.leave(a1, state);
+        call.leave64(t0, a2Value);
+        call.leave64(s0, a0Value);
+        call.leave(s1, s1Value);
+    }
     if (call.reg64(a1) != call.reg64(v1))
         goto done;
     if (call.reg64(a3) == 0)
@@ -571,21 +605,26 @@ checkArmed:
     f[0] = bozo::fsub(ctx, f[0], f[1]);
     call.leave(v0, call.reg(v0) - 0x1);
     call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(v1), call.reg(a0)));
-    as<HealthStands>(call.reg(s0))->charges = call.reg(v0);
-    call.leave(a1, as<Vehicle>(call.reg(t0))->cs);
-    call.leave(v0, 2);
-    // type: s1 HealthStandSlot
-    as<HealthStandSlot>(call.reg(s1))->radarPulse = 0;
-    call.leave(a0, as<HealthStandSlot>(call.reg(s1))->id);
-    call.leave(a1, call.reg(a1) + 0x10);
-    f[1] = call.reg(v1);
-    f[1] = bozo::ps2f::fromInt(f[1]);
-    as<HealthStandSlot>(call.reg(s1))->state = call.reg(v0);
-    call.move(a2, v1);
-    as<HealthStandSlot>(call.reg(s1))->car = call.reg(t0);
-    as<HealthStandSlot>(call.reg(s1))->timer = call.reg(v1);
-    f[0] = bozo::fdiv(ctx, f[0], f[1]);
-    as<HealthStandSlot>(call.reg(s1))->healthPerFrame = f[0];
+    {
+        as<HealthStands>(call.reg(s0))->charges = call.reg(v0);
+        const uint32_t cs = as<Vehicle>(call.reg(t0))->cs;
+        // type: s1 HealthStandSlot
+        as<HealthStandSlot>(call.reg(s1))->radarPulse = 0;
+        const uint32_t id = as<HealthStandSlot>(call.reg(s1))->id;
+        const uint32_t a1Value = cs + 0x10;
+        f[1] = call.reg(v1);
+        f[1] = bozo::ps2f::fromInt(f[1]);
+        as<HealthStandSlot>(call.reg(s1))->state = 2u;
+        const uint64_t v1Value = call.reg64(v1);
+        as<HealthStandSlot>(call.reg(s1))->car = call.reg(t0);
+        as<HealthStandSlot>(call.reg(s1))->timer = call.reg(v1);
+        f[0] = bozo::fdiv(ctx, f[0], f[1]);
+        as<HealthStandSlot>(call.reg(s1))->healthPerFrame = f[0];
+        call.leave(v0, 2);
+        call.leave(a0, id);
+        call.leave(a1, a1Value);
+        call.leave64(a2, v1Value);
+    }
     if (call.callGuest(8, kHealthStandSetFiring, kAfterHealthStandSetFiring)) return;
 afterHealthStandSetFiring:
     call.leave(v0, as<HealthStands>(call.reg(s0))->charges);
@@ -668,16 +707,21 @@ TMB_ROUTINE(0x137378, "InitAfterDbLoad__12HealthStandsi", calls, none)
         return;
     }
     call.open64(0x40, {{s0, 0}, {ra, 0x30}, {s2, 0x20}, {s1, 0x10}});
-    call.leave(a3, sdata->game);
-    call.leave(v0, 0x1a0000);
-    call.leave64(v0, call.reg64(v0) | 0x8000ull);
-    call.move(a2, a0);
-    call.leave(v0, call.reg(a3) + call.reg(v0));
-    call.leave(v1, 1);
-    call.leave(s0, call.reg(a2) + 0x10);
-    call.leave(a0, fieldAt<&TheGame::gameMode>(call.reg(v0) + 0x6650));
-    call.leave(v0, 3);
-    sdata->normalLevelOrPrisonShipDocked = call.reg(v1);
+    {
+        const uint32_t game = sdata->game;
+        const uint64_t v0Value = 0x1a0000ull | 0x8000ull;
+        const uint64_t a0Value = call.reg64(a0);
+        const uint32_t v0Value2 = game + static_cast<uint32_t>(v0Value);
+        const uint32_t s0Value = static_cast<uint32_t>(a0Value) + 0x10;
+        const uint32_t gameMode = fieldAt<&TheGame::gameMode>(v0Value2 + 0x6650);
+        sdata->normalLevelOrPrisonShipDocked = 1u;
+        call.leave(v0, 3);
+        call.leave(v1, 1);
+        call.leave(a0, gameMode);
+        call.leave64(a2, a0Value);
+        call.leave(a3, game);
+        call.leave(s0, s0Value);
+    }
     if (call.reg64(a0) != call.reg64(v0))
         goto byMode;
     as<HealthStands>(call.reg(a2))->charges = 0;
@@ -707,10 +751,15 @@ byMode:
         if (c)
             goto modeC;
     }
-    call.leave(v1, call.reg(a1) << 2);
-    call.leave(v0, call.reg(v0) + 0x5660);
-    call.leave(v1, call.reg(v1) + call.reg(v0));
-    call.leave(a0, element<&GameConst::initAfterDbLoadJumps3>(call.reg(v1)));
+    {
+        const uint32_t v1Value = call.reg(a1) << 2;
+        const uint32_t v0Value3 = call.reg(v0) + 0x5660;
+        const uint32_t v1Value2 = v1Value + v0Value3;
+        const uint32_t initAfterDbLoadJumps3 = element<&GameConst::initAfterDbLoadJumps3>(v1Value2);
+        call.leave(v0, v0Value3);
+        call.leave(v1, v1Value2);
+        call.leave(a0, initAfterDbLoadJumps3);
+    }
     {
         const uint32_t target = call.reg(a0);
         switch (target) { case 0x137410: goto modeA; case 0x1374ac: goto modeB; case 0x13753c: goto modeC; default: break; }
@@ -718,14 +767,16 @@ byMode:
         return;
     }
 modeA:
-    call.leave(v0, 0x1a0000);
-    call.leave(v1, 0x14);
-    call.leave64(v0, call.reg64(v0) | 0x8000ull);
-    fieldAt<&HealthStands::inertSeconds>(call.reg(a2) + 0x4) = call.reg(v1);
-    call.leave(v0, call.reg(a3) + call.reg(v0));
-    call.leave(a0, 1);
-    call.leave(v1, fieldAt<&TheGame::difficulty>(call.reg(v0) + 0x6654));
-    fieldAt<&HealthStands::fireSeconds>(call.reg(a2) + 0x8) = call.reg(a0);
+    {
+        const uint64_t v0Value4 = 0x1a0000ull | 0x8000ull;
+        fieldAt<&HealthStands::inertSeconds>(call.reg(a2) + 0x4) = 0x14u;
+        const uint32_t v0Value5 = call.reg(a3) + static_cast<uint32_t>(v0Value4);
+        const uint32_t difficulty = fieldAt<&TheGame::difficulty>(v0Value5 + 0x6654);
+        fieldAt<&HealthStands::fireSeconds>(call.reg(a2) + 0x8) = 1u;
+        call.leave(v0, v0Value5);
+        call.leave(v1, difficulty);
+        call.leave(a0, 1);
+    }
     if (call.reg64(v1) == call.reg64(a0))
         goto onePlayerA;
     call.leave(v0, static_cast<int64_t>(call.reg64(v1)) < 2);
@@ -777,17 +828,19 @@ afterHealthStandSetPrimed1:
     call.leave64(ra, as<HealthStandsInitAfterDbLoadFrame>(call.sp())->savedRa);
     goto done;
 modeB:
-    call.leave(v0, 0x1a0000);
-    call.leave(v1, 0x14);
-    call.leave64(v0, call.reg64(v0) | 0x8000ull);
-    // type: a2 HealthStands
-    as<HealthStands>(call.reg(a2))->inertSeconds = call.reg(v1);
-    call.leave(v0, call.reg(a3) + call.reg(v0));
-    call.leave(a0, 1);
-    // type: v0 TheGame 0x1a8000
-    call.leave(v1, fieldAt<&TheGame::difficulty>(call.reg(v0) + 0x6654));
-    // type: a2 HealthStands
-    as<HealthStands>(call.reg(a2))->fireSeconds = call.reg(a0);
+    {
+        const uint64_t v0Value6 = 0x1a0000ull | 0x8000ull;
+        // type: a2 HealthStands
+        as<HealthStands>(call.reg(a2))->inertSeconds = 0x14u;
+        const uint32_t v0Value7 = call.reg(a3) + static_cast<uint32_t>(v0Value6);
+        // type: v0Value7 TheGame 0x1a8000
+        const uint32_t difficulty2 = fieldAt<&TheGame::difficulty>(v0Value7 + 0x6654);
+        // type: a2 HealthStands
+        as<HealthStands>(call.reg(a2))->fireSeconds = 1u;
+        call.leave(v0, v0Value7);
+        call.leave(v1, difficulty2);
+        call.leave(a0, 1);
+    }
     if (call.reg64(v1) == call.reg64(a0))
         goto onePlayerB;
     call.leave(v0, static_cast<int64_t>(call.reg64(v1)) < 2);
@@ -835,17 +888,19 @@ afterHealthStandSetPrimed2:
     call.leave64(ra, as<HealthStandsInitAfterDbLoadFrame>(call.sp())->savedRa);
     goto done;
 modeC:
-    call.leave(v0, 0x1a0000);
-    call.leave(v1, 0x14);
-    call.leave64(v0, call.reg64(v0) | 0x8000ull);
-    // type: a2 HealthStands
-    as<HealthStands>(call.reg(a2))->inertSeconds = call.reg(v1);
-    call.leave(v0, call.reg(a3) + call.reg(v0));
-    call.leave(a0, 1);
-    // type: v0 TheGame 0x1a8000
-    call.leave(v1, fieldAt<&TheGame::difficulty>(call.reg(v0) + 0x6654));
-    // type: a2 HealthStands
-    as<HealthStands>(call.reg(a2))->fireSeconds = call.reg(a0);
+    {
+        const uint64_t v0Value8 = 0x1a0000ull | 0x8000ull;
+        // type: a2 HealthStands
+        as<HealthStands>(call.reg(a2))->inertSeconds = 0x14u;
+        const uint32_t v0Value9 = call.reg(a3) + static_cast<uint32_t>(v0Value8);
+        // type: v0Value9 TheGame 0x1a8000
+        const uint32_t difficulty3 = fieldAt<&TheGame::difficulty>(v0Value9 + 0x6654);
+        // type: a2 HealthStands
+        as<HealthStands>(call.reg(a2))->fireSeconds = 1u;
+        call.leave(v0, v0Value9);
+        call.leave(v1, difficulty3);
+        call.leave(a0, 1);
+    }
     if (call.reg64(v1) == call.reg64(a0))
         goto onePlayerC;
     call.leave(v0, static_cast<int64_t>(call.reg64(v1)) < 2);
@@ -954,14 +1009,17 @@ TMB_ROUTINE(0x136e18, "healthStandsUpdate__Fv", calls, none)
         return;
     }
     call.open64(0x90, {{s4, 0x40}, {s3, 0x30}, {s1, 0x10}, {ra, 0x60}, {s5, 0x50}, {s2, 0x20}, {s0, 0}});
-    call.leave(v0, 0x240000);
-    call.leave(s3, 0);
-    call.leave(s4, sdata->numHealthStands);
-    call.leave(s1, call.reg(v0) - 0x6b40);
-    // healthStand;
-    as<HealthStandsUpdateFrame>(call.sp())->savedF22 = f[22];
-    as<HealthStandsUpdateFrame>(call.sp())->savedF21 = f[21];
-    as<HealthStandsUpdateFrame>(call.sp())->savedF20 = f[20];
+    {
+        const uint32_t numHealthStands = sdata->numHealthStands;
+        // healthStand;
+        as<HealthStandsUpdateFrame>(call.sp())->savedF22 = f[22];
+        as<HealthStandsUpdateFrame>(call.sp())->savedF21 = f[21];
+        as<HealthStandsUpdateFrame>(call.sp())->savedF20 = f[20];
+        call.leave(v0, 0x240000);
+        call.leave(s1, sym::healthStand.address);
+        call.leave(s3, 0);
+        call.leave(s4, numHealthStands);
+    }
     if (static_cast<int64_t>(call.reg64(s4)) <= 0)
         goto done;
 nextStand:
@@ -981,74 +1039,105 @@ nextStand:
         if (c)
             goto countDown;
     }
-    call.leave64(a0, sdata->germ);
-    call.leave(v0, 7);
-    call.leave(a1, 0x41c60000);
-    call.leave64(a1, call.reg64(a1) | 0x4e6dull);
-    as<HealthStand>(call.reg(s1) + 0x60)->x = call.reg(v0);
+    {
+        const uint64_t germ = sdata->germ;
+        const uint64_t a1Value = 0x41c60000ull | 0x4e6dull;
+        as<HealthStand>(call.reg(s1) + 0x60)->x = 7u;
+        call.leave(v0, 7);
+        call.leave64(a0, germ);
+        call.leave64(a1, a1Value);
+    }
     if (call.callGuest(8, kMuldi3, kAfterMuldi31)) return;
 afterMuldi31:
-    call.leave64(v0, call.reg64(v0) + 0x3039ull);
-    call.leave(a1, 0x41c60000);
-    call.leave64(a1, call.reg64(a1) | 0x4e6dull);
-    call.leave64(v1, call.reg64(v0) & 0x3full);
-    call.move(a0, v0);
-    call.leave64(v1, call.reg64(v1) + 0x11ull);
-    sdata->germ = call.reg64(v0);
-    call.leave64(v1, call.reg64(v1) << 32);
-    call.leave64(v1, static_cast<uint64_t>(static_cast<int64_t>(call.reg64(v1)) >> 32));
-    as<HealthStand>(call.reg(s1) + 0x60)->y = call.reg(v1);
+    {
+        const uint64_t v0Value = call.reg64(v0) + 0x3039ull;
+        const uint64_t a1Value2 = 0x41c60000ull | 0x4e6dull;
+        const uint64_t v1Value = v0Value & 0x3full;
+        const uint64_t v1Value2 = v1Value + 0x11ull;
+        sdata->germ = v0Value;
+        const uint64_t v1Value3 = v1Value2 << 32;
+        const uint64_t v1Value4 = static_cast<uint64_t>(static_cast<int64_t>(v1Value3) >> 32);
+        as<HealthStand>(call.reg(s1) + 0x60)->y = static_cast<uint32_t>(v1Value4);
+        call.leave64(v0, v0Value);
+        call.leave64(v1, v1Value4);
+        call.leave64(a0, v0Value);
+        call.leave64(a1, a1Value2);
+    }
     if (call.callGuest(8, kMuldi3, kAfterMuldi32)) return;
 afterMuldi32:
-    call.leave64(v0, call.reg64(v0) + 0x3039ull);
-    call.leave(a1, 0x41c60000);
-    call.leave64(a1, call.reg64(a1) | 0x4e6dull);
-    call.leave64(v1, call.reg64(v0) << 32);
-    call.leave64(v1, static_cast<uint64_t>(static_cast<int64_t>(call.reg64(v1)) >> 32));
-    call.move(a0, v0);
-    as<HealthStand>(call.reg(s1) + 0x40)->x = call.reg(v1);
-    sdata->germ = call.reg64(v0);
+    {
+        const uint64_t v0Value2 = call.reg64(v0) + 0x3039ull;
+        const uint64_t a1Value3 = 0x41c60000ull | 0x4e6dull;
+        const uint64_t v1Value5 = v0Value2 << 32;
+        const uint64_t v1Value6 = static_cast<uint64_t>(static_cast<int64_t>(v1Value5) >> 32);
+        as<HealthStand>(call.reg(s1) + 0x40)->x = static_cast<uint32_t>(v1Value6);
+        sdata->germ = v0Value2;
+        call.leave64(v0, v0Value2);
+        call.leave64(v1, v1Value6);
+        call.leave64(a0, v0Value2);
+        call.leave64(a1, a1Value3);
+    }
     if (call.callGuest(8, kMuldi3, kAfterMuldi33)) return;
 afterMuldi33:
-    call.leave64(v0, call.reg64(v0) + 0x3039ull);
-    call.leave(a1, 0x41c60000);
-    call.leave64(a1, call.reg64(a1) | 0x4e6dull);
-    call.leave64(v1, call.reg64(v0) >> 16);
-    call.move(a0, v0);
-    call.leave64(v1, call.reg64(v1) & 0x3ull);
-    sdata->germ = call.reg64(v0);
-    call.leave64(s0, call.reg64(v1) & 0xffffull);
-    as<HealthStand>(call.reg(s1) + 0x60)->cornerA = call.reg(s0);
+    {
+        const uint64_t v0Value3 = call.reg64(v0) + 0x3039ull;
+        const uint64_t a1Value4 = 0x41c60000ull | 0x4e6dull;
+        const uint64_t v1Value7 = v0Value3 >> 16;
+        const uint64_t v1Value8 = v1Value7 & 0x3ull;
+        sdata->germ = v0Value3;
+        const uint64_t s0Value = v1Value8 & 0xffffull;
+        as<HealthStand>(call.reg(s1) + 0x60)->cornerA = static_cast<uint32_t>(s0Value);
+        call.leave64(v0, v0Value3);
+        call.leave64(v1, v1Value8);
+        call.leave64(a0, v0Value3);
+        call.leave64(a1, a1Value4);
+        call.leave64(s0, s0Value);
+    }
     if (call.callGuest(8, kMuldi3, kAfterMuldi34)) return;
 afterMuldi34:
-    call.leave64(v0, call.reg64(v0) + 0x3039ull);
-    call.leave64(v1, call.reg64(v0) >> 16);
-    sdata->germ = call.reg64(v0);
-    call.leave64(v1, call.reg64(v1) & 0x3ull);
-    call.leave64(v1, call.reg64(v1) & 0xffffull);
-    as<HealthStand>(call.reg(s1) + 0x60)->cornerB = call.reg(v1);
+    {
+        const uint64_t v0Value4 = call.reg64(v0) + 0x3039ull;
+        const uint64_t v1Value9 = v0Value4 >> 16;
+        sdata->germ = v0Value4;
+        const uint64_t v1Value10 = v1Value9 & 0x3ull;
+        const uint64_t v1Value11 = v1Value10 & 0xffffull;
+        as<HealthStand>(call.reg(s1) + 0x60)->cornerB = static_cast<uint32_t>(v1Value11);
+        call.leave64(v0, v0Value4);
+        call.leave64(v1, v1Value11);
+    }
     if (call.reg64(v1) != call.reg64(s0))
         goto checkArc;
-    call.leave(v0, call.reg(s0) + 1);
-    call.leave64(v0, call.reg64(v0) & 0x3ull);
-    as<HealthStand>(call.reg(s1) + 0x60)->cornerB = call.reg(v0);
+    {
+        const uint32_t v0Value5 = call.reg(s0) + 1;
+        const uint64_t v0Value6 = wide(v0Value5) & 0x3ull;
+        as<HealthStand>(call.reg(s1) + 0x60)->cornerB = static_cast<uint32_t>(v0Value6);
+        call.leave64(v0, v0Value6);
+    }
     goto checkArc;
 countDown:
     as<HealthStand>(call.reg(s1) + 0x60)->y = call.reg(v0);
 checkArc:
-    call.leave(t0, as<HealthStand>(call.reg(s1) + 0x60)->y);
-    call.leave(v0, as<HealthStand>(call.reg(s1) + 0x60)->x);
-    call.leave(v0, call.reg64(v0) < call.reg64(t0));
+    {
+        const uint32_t y = as<HealthStand>(call.reg(s1) + 0x60)->y;
+        const uint32_t x = as<HealthStand>(call.reg(s1) + 0x60)->x;
+        const uint32_t v0Value7 = wide(x) < wide(y);
+        call.leave(v0, v0Value7);
+        call.leave(t0, y);
+    }
     if (call.reg64(v0) != 0)
     {
         call.leave(s3, call.reg(s3) + 1);
         goto next;
     }
-    call.leave(v0, sdata->game);
-    call.leave(v1, 0x190000);
-    call.leave64(v1, call.reg64(v1) | 0x8000ull);
-    call.leave(v0, call.reg(v0) + call.reg(v1));
-    call.leave(a0, fieldAt<&HealthStands::healthStandCount>(call.reg(v0) + 0x60c0));
+    {
+        const uint32_t game = sdata->game;
+        const uint64_t v1Value12 = 0x190000ull | 0x8000ull;
+        const uint32_t v0Value8 = game + static_cast<uint32_t>(v1Value12);
+        const uint32_t healthStandCount = fieldAt<&HealthStands::healthStandCount>(v0Value8 + 0x60c0);
+        call.leave(v0, v0Value8);
+        call.leave64(v1, v1Value12);
+        call.leave(a0, healthStandCount);
+    }
     if (call.reg64(a0) != 0)
     {
         call.leave(s3, call.reg(s3) + 1);
@@ -1057,45 +1146,64 @@ checkArc:
     call.leave(a1, 0x13);
     call.leave(v1, as<HealthStand>(call.reg(s1) + 0x60)->cornerA);
     call.leave64(a1, bozo::mult(ctx->hi, ctx->lo, call.reg(t0), call.reg(a1)));
-    call.leave(v0, as<HealthStand>(call.reg(s1) + 0x60)->cornerB);
-    call.leave(a2, 0x85000000);
-    call.leave(a0, 0x800000);
-    call.leave64(a0, call.reg64(a0) | 0x4060ull);
-    call.leave(v1, call.reg(v1) << 4);
-    call.leave(v0, call.reg(v0) << 4);
-    call.leave(t1, call.reg(s1) + call.reg(v1));
-    call.leave(a1, call.reg(a1) << 24);
-    call.leave(t2, call.reg(s1) + call.reg(v0));
-    call.leave(a2, call.reg(a2) - call.reg(a1));
-    call.leave64(t3, call.reg64(a1) | call.reg64(a0));
-    call.leave64(a3, call.reg64(a2) | call.reg64(a0));
+    {
+        const uint32_t cornerB = as<HealthStand>(call.reg(s1) + 0x60)->cornerB;
+        const uint64_t a0Value = 0x800000ull | 0x4060ull;
+        const uint32_t v1Value13 = call.reg(v1) << 4;
+        const uint32_t v0Value9 = cornerB << 4;
+        const uint32_t t1Value = call.reg(s1) + v1Value13;
+        const uint32_t a1Value5 = call.reg(a1) << 24;
+        const uint32_t t2Value = call.reg(s1) + v0Value9;
+        const uint32_t a2Value = 0x85000000u - a1Value5;
+        const uint64_t t3Value = wide(a1Value5) | a0Value;
+        const uint64_t a3Value = wide(a2Value) | a0Value;
+        call.leave(v0, v0Value9);
+        call.leave(v1, v1Value13);
+        call.leave64(a0, a0Value);
+        call.leave(a1, a1Value5);
+        call.leave(a2, a2Value);
+        call.leave64(a3, a3Value);
+        call.leave(t1, t1Value);
+        call.leave(t2, t2Value);
+        call.leave64(t3, t3Value);
+    }
     if (static_cast<int64_t>(call.reg64(t0)) < 0)
         goto countUnsigned;
     f[1] = call.reg(t0);
     f[1] = bozo::ps2f::fromInt(f[1]);
      goto arc;
 countUnsigned:
-    call.leave(v1, call.reg(t0) >> 1);
-    call.leave64(v0, call.reg64(t0) & 0x1ull);
-    call.leave64(v0, call.reg64(v0) | call.reg64(v1));
-    f[1] = call.reg(v0);
-    f[1] = bozo::ps2f::fromInt(f[1]);
-    f[1] = bozo::fadd(ctx, f[1], f[1]);
+    {
+        const uint32_t v1Value14 = call.reg(t0) >> 1;
+        const uint64_t v0Value10 = call.reg64(t0) & 0x1ull;
+        const uint64_t v0Value11 = v0Value10 | wide(v1Value14);
+        f[1] = static_cast<uint32_t>(v0Value11);
+        f[1] = bozo::ps2f::fromInt(f[1]);
+        f[1] = bozo::fadd(ctx, f[1], f[1]);
+        call.leave64(v0, v0Value11);
+        call.leave(v1, v1Value14);
+    }
 arc:
-    f[15] = call.read<uint32_t>(0x4f7f9c); // 0.02f
-    call.move(a0, t1);
-    f[0] = call.read<uint32_t>(0x4f7fa0); // 0.4f
-    call.move(a1, t2);
-    f[15] = bozo::fmul(ctx, f[1], f[15]);
-    call.leave(at, 0x40000000); // 2.0f
-    f[13] = call.reg(at);
-    f[12] = 0;
-    call.move(a2, t3);
-    f[14] = call.read<uint32_t>(0x4f7fa4); // 0.0001f
-    call.leave(t0, 1);
-    f[15] = bozo::fsub(ctx, f[0], f[15]);
-    call.leave(t1, as<HealthStand>(call.reg(s1) + 0x40)->x);
-    call.leave(t2, 1);
+    {
+        f[15] = call.read<uint32_t>(0x4f7f9c); // 0.02f
+        const uint64_t t1Value2 = call.reg64(t1);
+        f[0] = call.read<uint32_t>(0x4f7fa0); // 0.4f
+        const uint64_t t2Value2 = call.reg64(t2);
+        f[15] = bozo::fmul(ctx, f[1], f[15]);
+        f[13] = 0x40000000u;
+        f[12] = 0;
+        const uint64_t t3Value2 = call.reg64(t3);
+        f[14] = call.read<uint32_t>(0x4f7fa4); // 0.0001f
+        f[15] = bozo::fsub(ctx, f[0], f[15]);
+        const uint32_t x2 = as<HealthStand>(call.reg(s1) + 0x40)->x;
+        call.leave(at, 0x40000000);
+        call.leave64(a0, t1Value2);
+        call.leave64(a1, t2Value2);
+        call.leave64(a2, t3Value2);
+        call.leave(t0, 1);
+        call.leave(t1, x2);
+        call.leave(t2, 1);
+    }
     if (call.callGuest(8, kParticleElectricArc, kAfterParticleElectricArc1)) return;
 afterParticleElectricArc1:
     call.leave(v1, as<HealthStand>(call.reg(s1) + 0x60)->y);
@@ -1103,10 +1211,14 @@ afterParticleElectricArc1:
     call.leave(s3, call.reg(s3) + 1);
     if (call.reg64(v1) != call.reg64(v0))
         goto nextAfterSound;
-    call.leave(a0, as<HealthStand>(call.reg(s1) + 0x60)->cornerA);
-    call.leave(s2, call.reg(s1) + 0x70);
-    call.leave(a0, call.reg(a0) << 4);
-    call.leave(a0, call.reg(s1) + call.reg(a0));
+    {
+        const uint32_t cornerA = as<HealthStand>(call.reg(s1) + 0x60)->cornerA;
+        const uint32_t s2Value = call.reg(s1) + 0x70;
+        const uint32_t a0Value2 = cornerA << 4;
+        const uint32_t a0Value3 = call.reg(s1) + a0Value2;
+        call.leave(a0, a0Value3);
+        call.leave(s2, s2Value);
+    }
     if (call.callGuest(8, kSoundPlayHealthStandSparky, kAfterSoundPlayHealthStandSparky)) return;
 afterSoundPlayHealthStandSparky:
     call.leave(s4, sdata->numHealthStands);
@@ -1117,10 +1229,14 @@ checkFading:
         call.leave(s3, call.reg(s3) + 1);
         goto next;
     }
-    call.leave(v0, as<HealthStandRecord>(call.reg(s1))->countdown);
-    call.leave(a0, call.reg(v0) - 0x1);
-    call.leave(v0, call.reg64(a0) < 0x2ull);
-    as<HealthStandRecord>(call.reg(s1))->countdown = call.reg(a0);
+    {
+        const uint32_t countdown = as<HealthStandRecord>(call.reg(s1))->countdown;
+        const uint32_t a0Value4 = countdown - 0x1;
+        const uint32_t v0Value12 = wide(a0Value4) < 0x2ull;
+        as<HealthStandRecord>(call.reg(s1))->countdown = a0Value4;
+        call.leave(v0, v0Value12);
+        call.leave(a0, a0Value4);
+    }
     if (call.reg64(v0) == 0)
         goto fraction;
     call.leave(at, 0x3f800000); // 1.0f
@@ -1135,12 +1251,15 @@ fraction:
     call.leave(v0, as<HealthStandRecord>(call.reg(s1))->arcLength);
     goto divide;
 fractionUnsigned:
-    call.leave64(v0, call.reg64(a0) & 0x1ull);
-    call.leave64(v0, call.reg64(v0) | call.reg64(v1));
-    f[14] = call.reg(v0);
-    f[14] = bozo::ps2f::fromInt(f[14]);
-    f[14] = bozo::fadd(ctx, f[14], f[14]);
-    call.leave(v0, as<HealthStandRecord>(call.reg(s1))->arcLength);
+    {
+        const uint64_t v0Value13 = call.reg64(a0) & 0x1ull;
+        const uint64_t v0Value14 = v0Value13 | call.reg64(v1);
+        f[14] = static_cast<uint32_t>(v0Value14);
+        f[14] = bozo::ps2f::fromInt(f[14]);
+        f[14] = bozo::fadd(ctx, f[14], f[14]);
+        const uint32_t arcLength = as<HealthStandRecord>(call.reg(s1))->arcLength;
+        call.leave(v0, arcLength);
+    }
 divide:
     call.leave(v1, call.reg(v0) >> 1);
     if (static_cast<int64_t>(call.reg64(v0)) < 0)
@@ -1150,50 +1269,69 @@ divide:
     f[20] = bozo::fdiv(ctx, f[14], f[0]);
     goto fadeArcs;
 divideUnsigned:
-    call.leave64(v0, call.reg64(v0) & 0x1ull);
-    call.leave64(v0, call.reg64(v0) | call.reg64(v1));
-    f[0] = call.reg(v0);
-    f[0] = bozo::ps2f::fromInt(f[0]);
-    f[0] = bozo::fadd(ctx, f[0], f[0]);
-    f[20] = bozo::fdiv(ctx, f[14], f[0]);
+    {
+        const uint64_t v0Value15 = call.reg64(v0) & 0x1ull;
+        const uint64_t v0Value16 = v0Value15 | call.reg64(v1);
+        f[0] = static_cast<uint32_t>(v0Value16);
+        f[0] = bozo::ps2f::fromInt(f[0]);
+        f[0] = bozo::fadd(ctx, f[0], f[0]);
+        f[20] = bozo::fdiv(ctx, f[14], f[0]);
+        call.leave64(v0, v0Value16);
+    }
 fadeArcs:
-    call.leave(at, 0x437f0000); // 255.0f
-    f[0] = call.reg(at);
-    call.leave(s3, call.reg(s3) + 1);
-    call.leave(at, 0x3e800000); // 0.25f
-    f[22] = call.reg(at);
-    call.leave(s2, call.reg(s1) + 0x70);
-    f[0] = bozo::fmul(ctx, f[20], f[0]);
-    call.leave(at, 0x3f000000); // 0.5f
-    f[21] = call.reg(at);
-    call.move(s0, s1);
-    call.leave(s4, 3);
-    f[1] = bozo::ps2f::toInt(f[0]);
-    call.leave(v0, f[1]);
-    call.leave(s5, call.reg(v0) << 16);
+    {
+        f[0] = 0x437f0000u;
+        const uint32_t s3Value = call.reg(s3) + 1;
+        f[22] = 0x3e800000u;
+        const uint32_t s2Value2 = call.reg(s1) + 0x70;
+        f[0] = bozo::fmul(ctx, f[20], f[0]);
+        f[21] = 0x3f000000u;
+        const uint64_t s1Value = call.reg64(s1);
+        f[1] = bozo::ps2f::toInt(f[0]);
+        const uint32_t v0Value17 = f[1];
+        const uint32_t s5Value = v0Value17 << 16;
+        call.leave(at, 0x3f000000);
+        call.leave(v0, v0Value17);
+        call.leave64(s0, s1Value);
+        call.leave(s2, s2Value2);
+        call.leave(s3, s3Value);
+        call.leave(s4, 3);
+        call.leave(s5, s5Value);
+    }
 nextArc:
-    call.leave64(a0, sdata->germ);
-    call.leave(a1, 0x41c60000);
-    call.leave64(a1, call.reg64(a1) | 0x4e6dull);
-    call.leave(s4, call.reg(s4) - 0x1);
+    {
+        const uint64_t germ2 = sdata->germ;
+        const uint64_t a1Value6 = 0x41c60000ull | 0x4e6dull;
+        const uint32_t s4Value = call.reg(s4) - 0x1;
+        call.leave64(a0, germ2);
+        call.leave64(a1, a1Value6);
+        call.leave(s4, s4Value);
+    }
     if (call.callGuest(8, kMuldi3, kAfterMuldi35)) return;
 afterMuldi35:
-    f[14] = bozo::fmul(ctx, f[20], f[22]);
-    call.leave64(v0, call.reg64(v0) + 0x3039ull);
-    f[15] = bozo::fmul(ctx, f[20], f[21]);
-    call.leave(a1, as<HealthStandRecord>(call.reg(s1))->fireTarget);
-    call.leave(a2, 0x80f00000);
-    f[12] = 0;
-    call.leave(at, 0x3f400000); // 0.75f
-    f[13] = call.reg(at);
-    call.move(a0, s0);
-    call.leave64(t1, call.reg64(v0) << 32);
-    call.leave64(t1, static_cast<uint64_t>(static_cast<int64_t>(call.reg64(t1)) >> 32));
-    sdata->germ = call.reg64(v0);
-    call.leave64(a2, call.reg64(a2) | 0x6060ull);
-    call.leave64(a3, call.reg64(s5) | 0xf0ull);
-    call.leave(t0, 5);
-    call.leave(t2, 2);
+    {
+        f[14] = bozo::fmul(ctx, f[20], f[22]);
+        const uint64_t v0Value18 = call.reg64(v0) + 0x3039ull;
+        f[15] = bozo::fmul(ctx, f[20], f[21]);
+        const uint32_t fireTarget = as<HealthStandRecord>(call.reg(s1))->fireTarget;
+        f[12] = 0;
+        f[13] = 0x3f400000u;
+        const uint64_t s0Value2 = call.reg64(s0);
+        const uint64_t t1Value3 = v0Value18 << 32;
+        const uint64_t t1Value4 = static_cast<uint64_t>(static_cast<int64_t>(t1Value3) >> 32);
+        sdata->germ = v0Value18;
+        const uint64_t a2Value2 = 0xffffffff80f00000ull | 0x6060ull;
+        const uint64_t a3Value2 = call.reg64(s5) | 0xf0ull;
+        call.leave(at, 0x3f400000);
+        call.leave64(v0, v0Value18);
+        call.leave64(a0, s0Value2);
+        call.leave(a1, fireTarget);
+        call.leave64(a2, a2Value2);
+        call.leave64(a3, a3Value2);
+        call.leave(t0, 5);
+        call.leave64(t1, t1Value4);
+        call.leave(t2, 2);
+    }
     if (call.callGuest(8, kParticleElectricArc, kAfterParticleElectricArc2)) return;
 afterParticleElectricArc2:
     call.leave(s0, call.reg(s0) + 0x10);
@@ -1321,14 +1459,17 @@ TMB_ROUTINE(0x1375f8, "update__12HealthStands", calls, none)
     as<HealthStandsUpdate2Frame>(call.sp())->savedF20 = f[20];
     if (call.reg64(v0) == 0)
         goto afterHealthStandsUpdate;
-    call.leave(v0, 0x1a0000);
-    f[22] = call.read<uint32_t>(0x4f7fa8); // 0.05f
-    as<HealthStandsUpdate2Frame>(call.sp())->playerBase = call.reg(v0);
-    call.leave(s1, call.reg(fp) + 0x10);
-    call.leave64(v0, call.reg64(v0) | 0xbe50ull);
-    f[21] = call.read<uint32_t>(0x4f7fac); // 0.01f
-    as<HealthStandsUpdate2Frame>(call.sp())->playerBase = call.reg(v0);
-    call.leave(s4, 4);
+    {
+        f[22] = call.read<uint32_t>(0x4f7fa8); // 0.05f
+        as<HealthStandsUpdate2Frame>(call.sp())->playerBase = 0x1a0000u;
+        const uint32_t s1Value = call.reg(fp) + 0x10;
+        const uint64_t v0Value = 0x1a0000ull | 0xbe50ull;
+        f[21] = call.read<uint32_t>(0x4f7fac); // 0.01f
+        as<HealthStandsUpdate2Frame>(call.sp())->playerBase = static_cast<uint32_t>(v0Value);
+        call.leave64(v0, v0Value);
+        call.leave(s1, s1Value);
+        call.leave(s4, 4);
+    }
 nextStand:
     call.leave(v1, call.read<uint32_t>(call.reg(s1)));
     call.leave(v0, 1);
@@ -1365,12 +1506,16 @@ primed:
     call.leave(s3, sdata->game);
     if (call.reg64(v0) == 0)
         goto noCharges;
-    call.leave(v1, 0x150000);
-    call.leave(s6, call.reg(s1) + 0x50);
-    call.leave(s0, 0);
-    call.leave(v0, call.reg(s3) + call.reg(v1));
-    call.leave(v1, fieldAt<&Camera::viewCount>(call.reg(v0) + 0x4b0));
-    call.move(s7, s6);
+    {
+        const uint32_t s6Value = call.reg(s1) + 0x50;
+        const uint32_t v0Value2 = call.reg(s3) + 0x150000u;
+        const uint32_t viewCount = fieldAt<&Camera::viewCount>(v0Value2 + 0x4b0);
+        call.leave(v0, v0Value2);
+        call.leave(v1, viewCount);
+        call.leave(s0, 0);
+        call.leave(s6, s6Value);
+        call.leave(s7, s6Value);
+    }
     if (static_cast<int64_t>(call.reg64(v1)) <= 0)
         goto noPlayers;
     call.leave(s5, call.reg(s4) - 0x1);
@@ -1378,10 +1523,13 @@ primed:
     call.leave(s4, call.reg(s1) + 0x60);
     call.leave(v0, as<HealthStandsUpdate2Frame>(call.sp())->playerBase);
 signalPrimed:
-    call.leave(a1, 0x13e2);
-    call.leave(at, 0x3f800000); // 1.0f
-    f[12] = call.reg(at);
-    call.move(a2, s7);
+    {
+        f[12] = 0x3f800000u;
+        const uint64_t s7Value = call.reg64(s7);
+        call.leave(at, 0x3f800000);
+        call.leave(a1, 0x13e2);
+        call.leave64(a2, s7Value);
+    }
     ctx->lo = call.reg64(v0);
     call.leave(a3, 2);
     call.leave(v0, 0xa00);
@@ -1390,10 +1538,13 @@ signalPrimed:
     call.leave(a0, call.reg(s3) + call.reg(a0));
     if (call.callGuest(8, kAddRadarSignal, kAfterAddRadarSignal1)) return;
 afterAddRadarSignal1:
-    call.leave(v0, 0x150000);
-    call.leave(v1, call.reg(s3) + call.reg(v0));
-    call.leave(v0, fieldAt<&Camera::viewCount>(call.reg(v1) + 0x4b0));
-    call.leave(v0, static_cast<int64_t>(call.reg64(s0)) < static_cast<int64_t>(call.reg64(v0)));
+    {
+        const uint32_t v1Value = call.reg(s3) + 0x150000u;
+        const uint32_t viewCount2 = fieldAt<&Camera::viewCount>(v1Value + 0x4b0);
+        const uint32_t v0Value3 = static_cast<int64_t>(call.reg64(s0)) < static_cast<int64_t>(wide(viewCount2));
+        call.leave(v0, v0Value3);
+        call.leave(v1, v1Value);
+    }
     {
         const bool c = call.reg64(v0) != 0;
         call.leave(v0, as<HealthStandsUpdate2Frame>(call.sp())->playerBase);
@@ -1406,12 +1557,16 @@ afterAddRadarSignal1:
     call.leave(a2, fieldAt<&HealthStandSlot::state>(call.reg(s1)));
     goto sound;
 inert:
-    call.leave(v0, call.read<uint32_t>(call.reg(s1) + 8));
-    call.leave(v1, call.read<uint32_t>(call.reg(s1) + 4));
-    call.leave(v0, call.reg(v0) - 0x1);
-    call.write<uint32_t>(call.reg(s1) + 8, call.reg(v0));
-    call.leave(v0, 0xffffffff);
-    call.leave(s5, call.reg(s4) - 0x1);
+    {
+        const uint32_t v0Value4 = call.read<uint32_t>(call.reg(s1) + 8);
+        const uint32_t v1Value2 = call.read<uint32_t>(call.reg(s1) + 4);
+        const uint32_t v0Value5 = v0Value4 - 0x1;
+        call.write<uint32_t>(call.reg(s1) + 8, v0Value5);
+        const uint32_t s5Value = call.reg(s4) - 0x1;
+        call.leave(v0, 0xffffffffu);
+        call.leave(v1, v1Value2);
+        call.leave(s5, s5Value);
+    }
     if (call.reg64(v1) == call.reg64(v0))
         goto inertNoCharges;
     call.leave(v0, as<HealthStands>(call.reg(fp))->charges);
@@ -1429,9 +1584,13 @@ afterFptodp:
     call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(a0), call.reg(v1)));
     if (call.callGuest(8, kLitodp, kAfterLitodp)) return;
 afterLitodp:
-    call.leave64(a0, 0 | 0xffc0ull);
-    call.leave64(a0, call.reg64(a0) << 46);
-    call.move(a1, v0);
+    {
+        const uint64_t a0Value = 0 | 0xffc0ull;
+        const uint64_t a0Value2 = a0Value << 46;
+        const uint64_t v0Value6 = call.reg64(v0);
+        call.leave64(a0, a0Value2);
+        call.leave64(a1, v0Value6);
+    }
     if (call.callGuest(8, kDpdiv, kAfterDpdiv)) return;
 afterDpdiv:
     call.move(a0, s0);
@@ -1441,14 +1600,19 @@ afterDpadd:
     call.move(a0, v0);
     if (call.callGuest(8, kDptofp, kAfterDptofp)) return;
 afterDptofp:
-    call.leave(s0, sdata->game);
-    call.leave(v1, 0x150000);
-    f[20] = f[0];
-    call.leave(v0, call.reg(s0) + call.reg(v1));
-    call.write<uint32_t>(call.reg(s1) + 0x74, f[20]);
-    // type: v0 TheGame 0x150000
-    call.leave(v1, element<&TheGame::camera>(call.reg(v0) - 0x3f30).viewCount);
-    call.leave(s5, call.reg(s4) - 0x1);
+    {
+        const uint32_t game = sdata->game;
+        f[20] = f[0];
+        const uint32_t v0Value7 = game + 0x150000u;
+        call.write<uint32_t>(call.reg(s1) + 0x74, f[20]);
+        // type: v0Value7 TheGame 0x150000
+        const uint32_t viewCount3 = element<&TheGame::camera>(v0Value7 - 0x3f30).viewCount;
+        const uint32_t s5Value2 = call.reg(s4) - 0x1;
+        call.leave(v0, v0Value7);
+        call.leave(v1, viewCount3);
+        call.leave(s0, game);
+        call.leave(s5, s5Value2);
+    }
     if (static_cast<int64_t>(call.reg64(v1)) <= 0)
         goto inertNoPlayers;
     call.leave(s2, call.reg(s1) + 0x80);
@@ -1466,11 +1630,14 @@ signalInert:
     call.leave(a0, call.reg(s0) + call.reg(a0));
     if (call.callGuest(8, kAddRadarSignal, kAfterAddRadarSignal2)) return;
 afterAddRadarSignal2:
-    call.leave(v0, 0x150000);
-    call.leave(v1, call.reg(s0) + call.reg(v0));
-    // type: v1 TheGame 0x150000
-    call.leave(v0, element<&TheGame::camera>(call.reg(v1) - 0x3f30).viewCount);
-    call.leave(v0, static_cast<int64_t>(call.reg64(s3)) < static_cast<int64_t>(call.reg64(v0)));
+    {
+        const uint32_t v1Value3 = call.reg(s0) + 0x150000u;
+        // type: v1Value3 TheGame 0x150000
+        const uint32_t viewCount4 = element<&TheGame::camera>(v1Value3 - 0x3f30).viewCount;
+        const uint32_t v0Value8 = static_cast<int64_t>(call.reg64(s3)) < static_cast<int64_t>(wide(viewCount4));
+        call.leave(v0, v0Value8);
+        call.leave(v1, v1Value3);
+    }
     {
         const bool c = call.reg64(v0) != 0;
         call.leave(v0, as<HealthStandsUpdate2Frame>(call.sp())->playerBase);
@@ -1508,16 +1675,21 @@ afterHealthStandSetPrimed:
     call.leave(a2, call.read<uint32_t>(call.reg(s1)));
     goto sound;
 firing:
-    call.leave(v1, call.read<uint32_t>(call.reg(s1) + 0xc));
-    f[1] = call.read<uint32_t>(call.reg(s1) + 0x70);
-    // type: v1 Vehicle
-    f[0] = as<Vehicle>(call.reg(v1))->health;
-    call.leave(v0, call.read<uint32_t>(call.reg(s1) + 8));
-    f[0] = bozo::fadd(ctx, f[0], f[1]);
-    call.leave(a0, as<Vehicle>(call.reg(v1))->destructible0);
-    call.leave(v0, call.reg(v0) - 0x1);
-    call.write<uint32_t>(call.reg(s1) + 8, call.reg(v0));
-    as<Vehicle>(call.reg(v1))->health = f[0];
+    {
+        const uint32_t vehicle = call.read<uint32_t>(call.reg(s1) + 0xc);
+        f[1] = call.read<uint32_t>(call.reg(s1) + 0x70);
+        // type: vehicle Vehicle
+        f[0] = as<Vehicle>(vehicle)->health;
+        const uint32_t v0Value9 = call.read<uint32_t>(call.reg(s1) + 8);
+        f[0] = bozo::fadd(ctx, f[0], f[1]);
+        const uint32_t destructible0 = as<Vehicle>(vehicle)->destructible0;
+        const uint32_t v0Value10 = v0Value9 - 0x1;
+        call.write<uint32_t>(call.reg(s1) + 8, v0Value10);
+        as<Vehicle>(vehicle)->health = f[0];
+        call.leave(v0, v0Value10);
+        call.leave(v1, vehicle);
+        call.leave(a0, destructible0);
+    }
     if (call.reg64(a0) == 0)
         goto afterVehicleTakeHit;
     call.move(a0, sp);
@@ -1525,24 +1697,35 @@ firing:
     call.leave(a2, 0x10);
     if (call.callGuest(8, kMemset21d0b8, kAfterClear)) return;
 afterClear:
-    call.leave(at, 0x3f800000); // 1.0f
-    f[0] = call.reg(at);
-    as<HealthStandsUpdate2Frame>(call.sp())->hitVectorY = f[0];
-    call.leave(s0, call.read<uint32_t>(call.reg(s1) + 0xc));
-    // type: s0 Vehicle
-    f[12] = as<Vehicle>(call.reg(s0))->health;
+    {
+        f[0] = 0x3f800000u;
+        as<HealthStandsUpdate2Frame>(call.sp())->hitVectorY = f[0];
+        const uint32_t vehicle2 = call.read<uint32_t>(call.reg(s1) + 0xc);
+        // type: vehicle2 Vehicle
+        f[12] = as<Vehicle>(vehicle2)->health;
+        call.leave(at, 0x3f800000);
+        call.leave(s0, vehicle2);
+    }
     if (call.callGuest(8, kCeilf, kAfterCeilf)) return;
 afterCeilf:
-    call.leave(t1, call.read<uint32_t>(call.reg(s1) + 0xc));
-    f[1] = bozo::ps2f::toInt(f[0]);
-    call.leave(a2, f[1]);
-    call.leave(a0, as<Vehicle>(call.reg(s0))->destructible0);
-    call.move(a1, sp);
-    // type: t1 Vehicle
-    call.leave(t0, as<Vehicle>(call.reg(t1))->carId);
-    call.leave(t2, call.reg(t1) + 0x220);
-    call.leave(a3, 0);
-    call.leave(t1, call.reg(t1) + 0x1d0);
+    {
+        const uint32_t t1Value = call.read<uint32_t>(call.reg(s1) + 0xc);
+        f[1] = bozo::ps2f::toInt(f[0]);
+        const uint32_t a2Value = f[1];
+        const uint32_t destructible02 = as<Vehicle>(call.reg(s0))->destructible0;
+        const uint64_t a1Value = call.reg64(sp);
+        // type: t1Value Vehicle
+        const uint32_t carId = as<Vehicle>(t1Value)->carId;
+        const uint32_t t2Value = t1Value + 0x220;
+        const uint32_t t1Value2 = t1Value + 0x1d0;
+        call.leave(a0, destructible02);
+        call.leave64(a1, a1Value);
+        call.leave(a2, a2Value);
+        call.leave(a3, 0);
+        call.leave(t0, carId);
+        call.leave(t1, t1Value2);
+        call.leave(t2, t2Value);
+    }
     if (call.callGuest(8, kVehicleTakeHit, kAfterVehicleTakeHit)) return;
 afterVehicleTakeHit:
     call.leave(v0, call.read<uint32_t>(call.reg(s1) + 8));
@@ -1551,20 +1734,29 @@ afterVehicleTakeHit:
         call.leave(v0, call.read<uint32_t>(call.reg(s1) + 0xc));
         goto holdCar;
     }
-    call.leave(a0, call.read<uint32_t>(call.reg(s1) + 0xc));
-    call.leave(s5, call.reg(s4) - 0x1);
-    call.leave(at, 0x3f800000); // 1.0f
-    f[12] = call.reg(at);
-    call.leave(s6, call.reg(s1) + 0x50);
-    call.leave(s4, call.reg(s1) + 0x60);
-    call.leave(s2, call.reg(s1) + 0x80);
+    {
+        const uint32_t a0Value3 = call.read<uint32_t>(call.reg(s1) + 0xc);
+        const uint32_t s5Value3 = call.reg(s4) - 0x1;
+        f[12] = 0x3f800000u;
+        const uint32_t s6Value2 = call.reg(s1) + 0x50;
+        const uint32_t s4Value = call.reg(s1) + 0x60;
+        const uint32_t s2Value = call.reg(s1) + 0x80;
+        call.leave(at, 0x3f800000);
+        call.leave(a0, a0Value3);
+        call.leave(s2, s2Value);
+        call.leave(s4, s4Value);
+        call.leave(s5, s5Value3);
+        call.leave(s6, s6Value2);
+    }
     if (call.callGuest(8, kVehicleRestoreHealth, kAfterVehicleRestoreHealth)) return;
 afterVehicleRestoreHealth:
-    call.leave(v1, 1);
-    call.leave(v0, as<HealthStands>(call.reg(fp))->inertSeconds);
-    call.write<uint32_t>(call.reg(s1), call.reg(v1));
-    call.leave(v1, 0x3c);
-    call.write<uint32_t>(call.reg(s1) + 0xc, 0);
+    {
+        const uint32_t inertSeconds = as<HealthStands>(call.reg(fp))->inertSeconds;
+        call.write<uint32_t>(call.reg(s1), 1u);
+        call.write<uint32_t>(call.reg(s1) + 0xc, 0);
+        call.leave(v0, inertSeconds);
+        call.leave(v1, 0x3c);
+    }
     call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(v0), call.reg(v1)));
     call.leave(a0, call.read<uint32_t>(call.reg(s1) + 4));
     call.write<uint32_t>(call.reg(s1) + 8, call.reg(v0));

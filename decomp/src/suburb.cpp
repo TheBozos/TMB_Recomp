@@ -23,6 +23,7 @@ using tmb::decomp::fieldAt;
 using namespace tmb::decomp::frames;
 using tmb::decomp::records::TheGame;
 using tmb::decomp::as;
+using tmb::decomp::wide;
 using tmb::decomp::records::hierhead;
 using tmb::decomp::records::FVector;
 
@@ -121,17 +122,21 @@ TMB_ROUTINE(0x1870a0, "SuburbInit__FP9_hierheadP8_fvector", calls, none)
         return;
     }
     call.open64(0x30, {{s1, 0x10}, {s0, 0}, {ra, 0x20}});
-    f[12] = call.read<uint32_t>(0x4f91d8); // -3360.84f
-    call.leave(a1, 0x12c);
-    call.move(s1, a0);
-    call.leave(a0, 0x500000);
-    f[13] = call.read<uint32_t>(0x4f91dc); // -296.824f
-    call.leave(a0, call.reg(a0) - 0x1d20);
-    // s_subCarUnlock;
-    call.leave(v0, as<hierhead>(call.reg(s1))->word);
-    call.leave(a2, 0x136);
-    f[14] = call.read<uint32_t>(0x4f91e0); // 97.091f
-    call.leave(s0, call.reg(v0) >> 18);
+    {
+        f[12] = call.read<uint32_t>(0x4f91d8); // -3360.84f
+        const uint64_t a0Value = call.reg64(a0);
+        f[13] = call.read<uint32_t>(0x4f91dc); // -296.824f
+        // s_subCarUnlock;
+        const uint32_t word = as<hierhead>(static_cast<uint32_t>(a0Value))->word;
+        f[14] = call.read<uint32_t>(0x4f91e0); // 97.091f
+        const uint32_t s0Value = word >> 18;
+        call.leave(v0, word);
+        call.leave(a0, sym::s_subCarUnlock.address);
+        call.leave(a1, 0x12c);
+        call.leave(a2, 0x136);
+        call.leave(s0, s0Value);
+        call.leave64(s1, a0Value);
+    }
     if (call.callGuest(8, kCarUnlockInit, kAfterCarUnlockInit)) return;
 afterCarUnlockInit:
     call.leave(v0, static_cast<int64_t>(call.reg64(s0)) < 10403);
@@ -160,36 +165,52 @@ checkDebris:
     call.leave64(s1, as<SuburbInitFrame>(call.sp())->savedS1);
     goto done;
 waterTower:
-    call.leave(v0, sdata->game);
-    call.move(a2, s1);
-    call.leave(a0, 0x1a0000);
-    call.leave64(a0, call.reg64(a0) | 0xa950ull);
-    call.leave64(s1, as<SuburbInitFrame>(call.sp())->savedS1);
-    call.leave64(s0, as<SuburbInitFrame>(call.sp())->savedS0);
-    call.leave(a0, call.reg(v0) + call.reg(a0));
-    call.leave(a1, 0x28a0);
+    {
+        const uint32_t game = sdata->game;
+        const uint64_t s1Value = call.reg64(s1);
+        const uint64_t a0Value2 = 0x1a0000ull | 0xa950ull;
+        const uint64_t savedS1 = as<SuburbInitFrame>(call.sp())->savedS1;
+        const uint64_t savedS0 = as<SuburbInitFrame>(call.sp())->savedS0;
+        const uint32_t a0Value3 = game + static_cast<uint32_t>(a0Value2);
+        call.leave(v0, game);
+        call.leave(a0, a0Value3);
+        call.leave(a1, 0x28a0);
+        call.leave64(a2, s1Value);
+        call.leave64(s0, savedS0);
+        call.leave64(s1, savedS1);
+    }
     call.leave(sp, call.sp() + 0x30);
     call.jumpGuest(kWaterTowerAddEpNode);
     return;
 ferrisWheel:
-    call.leave(v0, sdata->game);
-    call.move(a1, s0);
-    call.move(a2, s1);
-    call.leave(a0, 0x1a0000);
-    call.leave64(a0, call.reg64(a0) | 0xaa00ull);
-    call.leave(a0, call.reg(v0) + call.reg(a0));
+    {
+        const uint32_t game2 = sdata->game;
+        const uint64_t s0Value2 = call.reg64(s0);
+        const uint64_t s1Value2 = call.reg64(s1);
+        const uint64_t a0Value4 = 0x1a0000ull | 0xaa00ull;
+        const uint32_t a0Value5 = game2 + static_cast<uint32_t>(a0Value4);
+        call.leave(v0, game2);
+        call.leave(a0, a0Value5);
+        call.leave64(a1, s0Value2);
+        call.leave64(a2, s1Value2);
+    }
     finish();
     call.jumpGuest(kFerrisWheelAddEpNode);
     return;
 debrisNode:
-    call.leave(v0, sdata->game);
-    call.leave(v1, 0x1a0000);
-    call.leave(a0, call.read<uint32_t>(call.reg(s1) + 0x10));
-    call.leave64(v1, call.reg64(v1) | 0x8000ull);
-    call.leave(v0, call.reg(v0) + call.reg(v1));
-    // type: v0 TheGame 0x1a8000
-    fieldAt<&TheGame::suburbBlastNode>(call.reg(v0) + 0x29d0) = call.reg(a0);
-    call.leave64(s1, as<SuburbInitFrame>(call.sp())->savedS1);
+    {
+        const uint32_t game3 = sdata->game;
+        const uint32_t a0Value6 = call.read<uint32_t>(call.reg(s1) + 0x10);
+        const uint64_t v1Value = 0x1a0000ull | 0x8000ull;
+        const uint32_t v0Value = game3 + static_cast<uint32_t>(v1Value);
+        // type: v0Value TheGame 0x1a8000
+        fieldAt<&TheGame::suburbBlastNode>(v0Value + 0x29d0) = a0Value6;
+        const uint64_t savedS12 = as<SuburbInitFrame>(call.sp())->savedS1;
+        call.leave(v0, v0Value);
+        call.leave64(v1, v1Value);
+        call.leave(a0, a0Value6);
+        call.leave64(s1, savedS12);
+    }
 done:
     call.leave64(s0, as<SuburbInitFrame>(call.sp())->savedS0);
     call.leave(sp, call.sp() + 0x30);
@@ -268,24 +289,31 @@ TMB_ROUTINE(0x1871e0, "SuburbUpdate__Fv", calls, none)
         return;
     }
     call.open64(0xd0, {{s2, 0x80}, {ra, 0x90}, {s1, 0x70}, {s0, 0x60}});
-    call.leave(s2, 0x1a0000);
-    call.leave64(s2, call.reg64(s2) | 0x8000ull);
-    as<SuburbUpdateFrame>(call.sp())->savedF24 = f[24];
-    as<SuburbUpdateFrame>(call.sp())->savedF23 = f[23];
-    as<SuburbUpdateFrame>(call.sp())->savedF22 = f[22];
-    as<SuburbUpdateFrame>(call.sp())->savedF21 = f[21];
-    as<SuburbUpdateFrame>(call.sp())->savedF20 = f[20];
+    {
+        const uint64_t s2Value = 0x1a0000ull | 0x8000ull;
+        as<SuburbUpdateFrame>(call.sp())->savedF24 = f[24];
+        as<SuburbUpdateFrame>(call.sp())->savedF23 = f[23];
+        as<SuburbUpdateFrame>(call.sp())->savedF22 = f[22];
+        as<SuburbUpdateFrame>(call.sp())->savedF21 = f[21];
+        as<SuburbUpdateFrame>(call.sp())->savedF20 = f[20];
+        call.leave64(s2, s2Value);
+    }
     if (call.callGuest(8, kThunderstormUpdate, kAfterThunderstormUpdate)) return;
 afterThunderstormUpdate:
-    call.leave(a0, 0x500000);
-    call.leave(a0, call.reg(a0) - 0x1d20);
+    {
+        call.leave(a0, sym::s_subCarUnlock.address);
+    }
     if (call.callGuest(8, kCarUnlockUpdate, kAfterCarUnlockUpdate)) return;
 afterCarUnlockUpdate:
-    call.leave(v0, sdata->game);
-    call.leave(a0, call.reg(v0) + call.reg(s2));
-    // type: a0 TheGame 0x1a8000
-    call.leave(v1, fieldAt<&TheGame::levelAnimOn29c0>(call.reg(a0) + 0x29c0));
-    call.leave(v0, 0x4f0000);
+    {
+        const uint32_t game = sdata->game;
+        const uint32_t a0Value = game + call.reg(s2);
+        // type: a0Value TheGame 0x1a8000
+        const uint32_t levelAnimOn29c0 = fieldAt<&TheGame::levelAnimOn29c0>(a0Value + 0x29c0);
+        call.leave(v0, 0x4f0000);
+        call.leave(v1, levelAnimOn29c0);
+        call.leave(a0, a0Value);
+    }
     if (call.reg64(v1) == 0)
         goto afterBlowDebris;
     call.leave(a3, call.reg(v0) - 0x53e0);
@@ -298,70 +326,97 @@ afterCarUnlockUpdate:
     tmb::decomp::lifted::sdl(call, (call.sp() + offsetof(SuburbUpdateFrame, animDelaysTop1)), call.reg64(a1));
     tmb::decomp::lifted::sdr(call, (call.sp() + offsetof(SuburbUpdateFrame, animDelaysHigh)), call.reg64(a1));
     // type: a0 TheGame 0x1a8000
-    call.leave(v1, fieldAt<&TheGame::levelAnimIndex29cc>(call.reg(a0) + 0x29cc));
-    call.leave(s0, call.reg(v1) - 0x1);
+    {
+        const uint32_t levelAnimIndex29cc = fieldAt<&TheGame::levelAnimIndex29cc>(call.reg(a0) + 0x29cc);
+        const uint32_t s0Value = levelAnimIndex29cc - 0x1;
+        call.leave(v1, levelAnimIndex29cc);
+        call.leave(s0, s0Value);
+    }
     if (call.callGuest(8, kTimerGetFieldsLastFrame, kAfterTimerGetFieldsLastFrame)) return;
 afterTimerGetFieldsLastFrame:
-    call.leave(a0, sdata->game);
-    call.leave(v1, call.reg(s0) << 2);
-    call.leave(a1, call.sp() + call.reg(v1));
-    call.leave(a0, call.reg(a0) + call.reg(s2));
-    // type: a0 TheGame 0x1a8000
-    call.leave(v1, fieldAt<&TheGame::levelAnimWord29c8>(call.reg(a0) + 0x29c8));
-    call.leave(v1, call.reg(v1) + call.reg(v0));
-    // type: a0 TheGame 0x1a8000
-    fieldAt<&TheGame::levelAnimWord29c8>(call.reg(a0) + 0x29c8) = call.reg(v1);
-    call.leave(v0, call.read<uint32_t>(call.reg(a1)));
-    call.leave(v0, static_cast<int64_t>(call.reg64(v0)) < static_cast<int64_t>(call.reg64(v1)));
-    call.leave(v1, 0x4f0000);
+    {
+        const uint32_t game2 = sdata->game;
+        const uint32_t v1Value = call.reg(s0) << 2;
+        const uint32_t a1Value = call.sp() + v1Value;
+        const uint32_t a0Value2 = game2 + call.reg(s2);
+        // type: a0Value2 TheGame 0x1a8000
+        const uint32_t levelAnimWord29c8 = fieldAt<&TheGame::levelAnimWord29c8>(a0Value2 + 0x29c8);
+        const uint32_t v1Value2 = levelAnimWord29c8 + call.reg(v0);
+        // type: a0Value2 TheGame 0x1a8000
+        fieldAt<&TheGame::levelAnimWord29c8>(a0Value2 + 0x29c8) = v1Value2;
+        const uint32_t v0Value = call.read<uint32_t>(a1Value);
+        const uint32_t v0Value2 = static_cast<int64_t>(wide(v0Value)) < static_cast<int64_t>(wide(v1Value2));
+        call.leave(v0, v0Value2);
+        call.leave(v1, 0x4f0000);
+        call.leave(a0, a0Value2);
+        call.leave(a1, a1Value);
+    }
     if (call.reg64(v0) == 0)
         goto afterBlowDebris;
-    call.leave(at, 0x41200000); // 10.0f
-    f[24] = call.reg(at);
-    call.leave(v0, call.reg(v1) - 0x53d0);
-    call.leave64(t1, call.read<uint64_t>(call.reg(v1) - 0x53d0));
-    call.leave64(t2, element<&GameConst::suburbBlastPoints>(call.reg(v0) + 0x38));
-    call.leave64(v1, element<&GameConst::suburbBlastPoints>(call.reg(v0) + 0x8));
-    call.leave64(a0, element<&GameConst::suburbBlastPoints>(call.reg(v0) + 0x10));
-    call.leave64(a1, element<&GameConst::suburbBlastPoints>(call.reg(v0) + 0x18));
-    call.leave64(a2, element<&GameConst::suburbBlastPoints>(call.reg(v0) + 0x20));
-    call.leave64(a3, element<&GameConst::suburbBlastPoints>(call.reg(v0) + 0x28));
-    call.leave64(t0, element<&GameConst::suburbBlastPoints>(call.reg(v0) + 0x30));
-    as<SuburbUpdateFrame>(call.sp())->blastPoints0 = call.reg64(t1);
-    as<SuburbUpdateFrame>(call.sp())->blastPoints8 = call.reg64(v1);
-    as<SuburbUpdateFrame>(call.sp())->blastPoints10 = call.reg64(a0);
-    as<SuburbUpdateFrame>(call.sp())->blastPoints18 = call.reg64(a1);
-    as<SuburbUpdateFrame>(call.sp())->blastPoints20 = call.reg64(a2);
-    as<SuburbUpdateFrame>(call.sp())->blastPoints28 = call.reg64(a3);
-    as<SuburbUpdateFrame>(call.sp())->blastPoints30 = call.reg64(t0);
-    as<SuburbUpdateFrame>(call.sp())->blastPoints38 = call.reg64(t2);
+    {
+        f[24] = 0x41200000u;
+        const uint32_t v0Value3 = call.reg(v1) - 0x53d0;
+        const uint64_t t1Value = call.read<uint64_t>(call.reg(v1) - 0x53d0);
+        const uint64_t suburbBlastPoints = element<&GameConst::suburbBlastPoints>(v0Value3 + 0x38);
+        const uint64_t suburbBlastPoints2 = element<&GameConst::suburbBlastPoints>(v0Value3 + 0x8);
+        const uint64_t suburbBlastPoints3 = element<&GameConst::suburbBlastPoints>(v0Value3 + 0x10);
+        const uint64_t suburbBlastPoints4 = element<&GameConst::suburbBlastPoints>(v0Value3 + 0x18);
+        const uint64_t suburbBlastPoints5 = element<&GameConst::suburbBlastPoints>(v0Value3 + 0x20);
+        const uint64_t suburbBlastPoints6 = element<&GameConst::suburbBlastPoints>(v0Value3 + 0x28);
+        const uint64_t suburbBlastPoints7 = element<&GameConst::suburbBlastPoints>(v0Value3 + 0x30);
+        as<SuburbUpdateFrame>(call.sp())->blastPoints0 = t1Value;
+        as<SuburbUpdateFrame>(call.sp())->blastPoints8 = suburbBlastPoints2;
+        as<SuburbUpdateFrame>(call.sp())->blastPoints10 = suburbBlastPoints3;
+        as<SuburbUpdateFrame>(call.sp())->blastPoints18 = suburbBlastPoints4;
+        as<SuburbUpdateFrame>(call.sp())->blastPoints20 = suburbBlastPoints5;
+        as<SuburbUpdateFrame>(call.sp())->blastPoints28 = suburbBlastPoints6;
+        as<SuburbUpdateFrame>(call.sp())->blastPoints30 = suburbBlastPoints7;
+        as<SuburbUpdateFrame>(call.sp())->blastPoints38 = suburbBlastPoints;
+        call.leave(at, 0x41200000);
+        call.leave(v0, v0Value3);
+        call.leave64(v1, suburbBlastPoints2);
+        call.leave64(a0, suburbBlastPoints3);
+        call.leave64(a1, suburbBlastPoints4);
+        call.leave64(a2, suburbBlastPoints5);
+        call.leave64(a3, suburbBlastPoints6);
+        call.leave64(t0, suburbBlastPoints7);
+        call.leave64(t1, t1Value);
+        call.leave64(t2, suburbBlastPoints);
+    }
     if (call.callGuest(8, kTimerGetCurTics, kAfterTimerGetCurTics)) return;
 afterTimerGetCurTics:
-    call.leave(at, 0x41700000); // 15.0f
-    f[23] = call.reg(at);
-    f[21] = 0;
-    call.move(a0, v0);
+    {
+        f[23] = 0x41700000u;
+        f[21] = 0;
+        const uint64_t v0Value4 = call.reg64(v0);
+        call.leave(at, 0x41700000);
+        call.leave64(a0, v0Value4);
+    }
     if (call.callGuest(8, kMathfRandInit, kAfterMathfRandInit)) return;
 afterMathfRandInit:
-    call.leave(at, 0xc1f00000); // -30.0f
-    f[22] = call.reg(at);
-    call.leave(v0, call.reg(s0) << 4);
-    call.leave(s1, call.sp() + offsetof(SuburbUpdateFrame, effectX));
-    call.leave(s0, call.sp() + offsetof(SuburbUpdateFrame, blastPoints0));
-    call.move(a0, s1);
-    call.leave(s0, call.reg(s0) + call.reg(v0));
-    call.leave(a1, 0);
-    f[0] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s0))->x);
-    call.leave(a2, 0x41);
-    call.leave(a3, 0x15e);
-    call.leave(t0, 0x3e8);
-    as<SuburbUpdateFrame>(call.sp())->effectX = f[0];
-    call.leave(at, 0x41f00000); // 30.0f
-    f[20] = call.reg(at);
-    f[0] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s0))->y);
-    as<SuburbUpdateFrame>(call.sp())->effectY = f[0];
-    f[1] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s0))->z);
-    as<SuburbUpdateFrame>(call.sp())->effectZ = f[1];
+    {
+        f[22] = 0xc1f00000u;
+        const uint32_t v0Value5 = call.reg(s0) << 4;
+        const uint32_t s1Value = call.sp() + offsetof(SuburbUpdateFrame, effectX);
+        const uint32_t s0Value2 = call.sp() + offsetof(SuburbUpdateFrame, blastPoints0);
+        const uint32_t s0Value3 = s0Value2 + v0Value5;
+        f[0] = std::bit_cast<uint32_t>(as<FVector>(s0Value3)->x);
+        as<SuburbUpdateFrame>(call.sp())->effectX = f[0];
+        f[20] = 0x41f00000u;
+        f[0] = std::bit_cast<uint32_t>(as<FVector>(s0Value3)->y);
+        as<SuburbUpdateFrame>(call.sp())->effectY = f[0];
+        f[1] = std::bit_cast<uint32_t>(as<FVector>(s0Value3)->z);
+        as<SuburbUpdateFrame>(call.sp())->effectZ = f[1];
+        call.leave(at, 0x41f00000);
+        call.leave(v0, v0Value5);
+        call.leave(a0, s1Value);
+        call.leave(a1, 0);
+        call.leave(a2, 0x41);
+        call.leave(a3, 0x15e);
+        call.leave(t0, 0x3e8);
+        call.leave(s0, s0Value3);
+        call.leave(s1, s1Value);
+    }
     if (call.callGuest(8, kPlayDestructibleSound, kAfterPlayDestructibleSound)) return;
 afterPlayDestructibleSound:
     f[12] = f[24];
@@ -456,29 +511,40 @@ afterMathfRandf10:
     f[13] = f[21];
     if (call.callGuest(8, kParticleCreateFx, kAfterParticleCreateFx4)) return;
 afterParticleCreateFx4:
-    call.leave(v1, sdata->game);
-    call.move(a0, s1);
-    f[12] = call.read<uint32_t>(0x4f91e4); // -1.5708f
-    f[13] = f[21];
-    call.leave(v1, call.reg(v1) + call.reg(s2));
-    f[14] = f[21];
-    // type: v1 TheGame 0x1a8000
-    fieldAt<&TheGame::levelAnimOn29c0>(call.reg(v1) + 0x29c0) = 0;
+    {
+        const uint32_t game3 = sdata->game;
+        const uint64_t s1Value2 = call.reg64(s1);
+        f[12] = call.read<uint32_t>(0x4f91e4); // -1.5708f
+        f[13] = f[21];
+        const uint32_t v1Value3 = game3 + call.reg(s2);
+        f[14] = f[21];
+        // type: v1Value3 TheGame 0x1a8000
+        fieldAt<&TheGame::levelAnimOn29c0>(v1Value3 + 0x29c0) = 0;
+        call.leave(v1, v1Value3);
+        call.leave64(a0, s1Value2);
+    }
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector)) return;
 afterMathfSetFVector:
-    call.leave(a0, sdata->game);
-    call.move(a2, s0);
-    call.leave(at, 0x3f400000); // 0.75f
-    f[13] = call.reg(at);
-    call.move(a3, s1);
-    call.leave(v0, call.reg(a0) + call.reg(s2));
-    f[14] = call.read<uint32_t>(0x4f91e8); // 0.01f
-    // type: v0 TheGame 0x1a8000
-    call.leave(a1, fieldAt<&TheGame::suburbBlastNode>(call.reg(v0) + 0x29d0));
-    f[12] = f[21];
-    f[15] = call.read<uint32_t>(0x4f91ec); // 0.02f
-    call.leave(t0, 0);
-    call.leave(t1, 0x168);
+    {
+        const uint32_t game4 = sdata->game;
+        const uint64_t s0Value4 = call.reg64(s0);
+        f[13] = 0x3f400000u;
+        const uint64_t s1Value3 = call.reg64(s1);
+        const uint32_t v0Value6 = game4 + call.reg(s2);
+        f[14] = call.read<uint32_t>(0x4f91e8); // 0.01f
+        // type: v0Value6 TheGame 0x1a8000
+        const uint32_t suburbBlastNode = fieldAt<&TheGame::suburbBlastNode>(v0Value6 + 0x29d0);
+        f[12] = f[21];
+        f[15] = call.read<uint32_t>(0x4f91ec); // 0.02f
+        call.leave(at, 0x3f400000);
+        call.leave(v0, v0Value6);
+        call.leave(a0, game4);
+        call.leave(a1, suburbBlastNode);
+        call.leave64(a2, s0Value4);
+        call.leave64(a3, s1Value3);
+        call.leave(t0, 0);
+        call.leave(t1, 0x168);
+    }
     if (call.callGuest(8, kBlowDebris, kAfterBlowDebris)) return;
 afterBlowDebris:
     call.leave64(ra, as<SuburbUpdateFrame>(call.sp())->savedRa);

@@ -20,6 +20,7 @@ using tmb::decomp::records::SjisCodeEntry;
 using tmb::decomp::records::MemoryCardData;
 using namespace tmb::decomp::frames;
 using tmb::decomp::as;
+using tmb::decomp::wide;
 using tmb::decomp::records::MemoryCard;
 
 // setSlot__10MemoryCardii
@@ -168,8 +169,12 @@ TMB_ROUTINE(0x1de310, "mcSeek__10MemoryCardii", calls, none)
     {
     case 0:
         call.open64(0x30, {{s0, 0x10}, {ra, 0x20}});
-        call.move(s0, a0);
-        call.leave(a0, call.read<uint32_t>(call.reg(s0) + memp_fd));
+        {
+            const uint64_t a0Value = call.reg64(a0);
+            const uint32_t a0Value2 = call.read<uint32_t>(static_cast<uint32_t>(a0Value) + memp_fd);
+            call.leave(a0, a0Value2);
+            call.leave64(s0, a0Value);
+        }
         if (call.callGuest(8, memp_sceMcSeek, kSeeked))
             return;
         [[fallthrough]];
@@ -198,8 +203,12 @@ TMB_ROUTINE(0x1decb8, "mcRead__10MemoryCardPvi", calls, v0)
     {
     case 0:
         call.open64(0x30, {{s0, 0x10}, {ra, 0x20}});
-        call.move(s0, a0);
-        call.leave(a0, call.read<uint32_t>(call.reg(s0) + memp_fd));
+        {
+            const uint64_t a0Value = call.reg64(a0);
+            const uint32_t a0Value2 = call.read<uint32_t>(static_cast<uint32_t>(a0Value) + memp_fd);
+            call.leave(a0, a0Value2);
+            call.leave64(s0, a0Value);
+        }
         if (call.callGuest(8, memp_sceMcRead, kRead))
             return;
         [[fallthrough]];
@@ -230,8 +239,12 @@ TMB_ROUTINE(0x1dec70, "mcWrite__10MemoryCardPvi", calls, v0)
     {
     case 0:
         call.open64(0x30, {{s0, 0x10}, {ra, 0x20}});
-        call.move(s0, a0);
-        call.leave(a0, call.read<uint32_t>(call.reg(s0) + memp_fd));
+        {
+            const uint64_t a0Value = call.reg64(a0);
+            const uint32_t a0Value2 = call.read<uint32_t>(static_cast<uint32_t>(a0Value) + memp_fd);
+            call.leave(a0, a0Value2);
+            call.leave64(s0, a0Value);
+        }
         if (call.callGuest(8, memp_sceMcWrite, kWritten))
             return;
         [[fallthrough]];
@@ -382,16 +395,22 @@ TMB_ROUTINE(0x1dd990, "getFileAttr__10MemoryCardPc", calls, v0)
     case 0:
     {
         call.open64(0x70, {{s0, 0x50}, {ra, 0x60}});
-        const uint32_t sp = call.sp();
-        call.move(a2, a1);
-        call.leave(v0, 0xd);
-        call.move(s0, a0);
-        call.leave(a3, 0);
-        call.leave(t0, 1);
-        call.leave(a0, call.read<uint32_t>(call.reg(s0) + memp_port));
-        call.leave(t1, sp);
-        call.leave(a1, call.read<uint32_t>(call.reg(s0) + memp_slot));
-        as<MemoryCardGetFileAttrFrame>(sp)->syncCmd = 0xd;
+        {
+            const uint32_t sp = call.sp();
+            const uint64_t a1Value = call.reg64(a1);
+            const uint64_t a0Value = call.reg64(a0);
+            const uint32_t a0Value2 = call.read<uint32_t>(static_cast<uint32_t>(a0Value) + memp_port);
+            const uint32_t a1Value2 = call.read<uint32_t>(static_cast<uint32_t>(a0Value) + memp_slot);
+            as<MemoryCardGetFileAttrFrame>(sp)->syncCmd = 0xd;
+            call.leave(v0, 0xd);
+            call.leave(a0, a0Value2);
+            call.leave(a1, a1Value2);
+            call.leave64(a2, a1Value);
+            call.leave(a3, 0);
+            call.leave(t0, 1);
+            call.leave(t1, sp);
+            call.leave64(s0, a0Value);
+        }
         if (call.callGuest(8, memp_sceMcGetDir, kListed))
             return;
         [[fallthrough]];
@@ -430,13 +449,20 @@ TMB_ROUTINE(0x1dd928, "doesFileExist__10MemoryCardPc", calls, v0)
     {
     case 0:
         call.open64(0x70, {{s0, 0x50}, {ra, 0x60}});
-        call.move(a2, a1);
-        call.leave(a3, 0);
-        call.move(s0, a0);
-        call.leave(t0, 1);
-        call.leave(t1, call.sp());
-        call.leave(a0, call.read<uint32_t>(call.reg(s0) + memp_port));
-        call.leave(a1, call.read<uint32_t>(call.reg(s0) + memp_slot));
+        {
+            const uint64_t a1Value = call.reg64(a1);
+            const uint64_t a0Value = call.reg64(a0);
+            const uint32_t t1Value = call.sp();
+            const uint32_t a0Value2 = call.read<uint32_t>(static_cast<uint32_t>(a0Value) + memp_port);
+            const uint32_t a1Value2 = call.read<uint32_t>(static_cast<uint32_t>(a0Value) + memp_slot);
+            call.leave(a0, a0Value2);
+            call.leave(a1, a1Value2);
+            call.leave64(a2, a1Value);
+            call.leave(a3, 0);
+            call.leave(t0, 1);
+            call.leave(t1, t1Value);
+            call.leave64(s0, a0Value);
+        }
         if (call.callGuest(8, memp_sceMcGetDir, kListed))
             return;
         [[fallthrough]];
@@ -868,13 +894,21 @@ TMB_ROUTINE(0x1dcfe0, "getCardInfo__10MemoryCardPi", calls, v0)
     {
     case 0:
         call.open64(0x40, {{s1, 0x20}, {s0, 0x10}, {ra, 0x30}});
-        call.move(a3, a1);
-        call.leave(a2, call.sp());
-        call.leave(t0, call.sp() + offsetof(MemoryCardGetCardInfoFrame, cardFormat));
-        call.move(s0, a0);
-        call.leave(s1, 1);
-        call.leave(a0, call.read<uint32_t>(call.reg(s0) + memp_port));
-        call.leave(a1, call.read<uint32_t>(call.reg(s0) + memp_slot));
+        {
+            const uint64_t a1Value = call.reg64(a1);
+            const uint32_t a2Value = call.sp();
+            const uint32_t t0Value = call.sp() + offsetof(MemoryCardGetCardInfoFrame, cardFormat);
+            const uint64_t a0Value = call.reg64(a0);
+            const uint32_t a0Value2 = call.read<uint32_t>(static_cast<uint32_t>(a0Value) + memp_port);
+            const uint32_t a1Value2 = call.read<uint32_t>(static_cast<uint32_t>(a0Value) + memp_slot);
+            call.leave(a0, a0Value2);
+            call.leave(a1, a1Value2);
+            call.leave(a2, a2Value);
+            call.leave64(a3, a1Value);
+            call.leave(t0, t0Value);
+            call.leave64(s0, a0Value);
+            call.leave(s1, 1);
+        }
         if (call.callGuest(8, memp_sceMcGetInfo, kInfo))
             return;
         [[fallthrough]];
@@ -1010,22 +1044,28 @@ TMB_ROUTINE(0x1dce68, "__10MemoryCard", calls, v0)
     case 0:
     {
         call.open64(0x80, {{s4, 0x60}, {s3, 0x50}, {s2, 0x40}, {s1, 0x30}, {s0, 0x20}, {ra, 0x70}});
-        const uint32_t sp = call.sp();
-        call.leave(v0, 0xffffffffu);
-        call.leave(a2, sp);
-        call.leave(s4, sp + 8);
-        call.leave(s3, sp + 4);
-        call.move(a3, s3);
-        call.move(t0, s4);
-        call.move(s0, a0);
-        const uint32_t self = call.reg(s0);
-        call.write<uint32_t>(self + memp_fileOpen, 0);
-        call.leave(a0, 0);
-        call.write<uint32_t>(self + memp_field40, 0);
-        call.write<uint8_t>(self + memp_userDir, 0);
-        call.write<uint32_t>(self + memp_field3c, 0);
-        call.leave(a1, call.read<uint32_t>(self + memp_slot));
-        call.write<uint32_t>(self + memp_fd, 0xffffffffu);
+        {
+            const uint32_t sp = call.sp();
+            const uint32_t s4Value = sp + 8;
+            const uint32_t s3Value = sp + 4;
+            const uint64_t a0Value = call.reg64(a0);
+            const uint32_t self = static_cast<uint32_t>(a0Value);
+            call.write<uint32_t>(self + memp_fileOpen, 0);
+            call.write<uint32_t>(self + memp_field40, 0);
+            call.write<uint8_t>(self + memp_userDir, 0);
+            call.write<uint32_t>(self + memp_field3c, 0);
+            const uint32_t a1Value = call.read<uint32_t>(self + memp_slot);
+            call.write<uint32_t>(self + memp_fd, 0xffffffffu);
+            call.leave(v0, 0xffffffffu);
+            call.leave(a0, 0);
+            call.leave(a1, a1Value);
+            call.leave(a2, sp);
+            call.leave(a3, s3Value);
+            call.leave(t0, s4Value);
+            call.leave64(s0, a0Value);
+            call.leave(s3, s3Value);
+            call.leave(s4, s4Value);
+        }
         if (call.callGuest(8, memp_sceMcGetInfo, kInfo0))
             return;
         [[fallthrough]];
@@ -1304,9 +1344,14 @@ TMB_ROUTINE(0x1deac8, "AsciiString2Sjis__FPUcPUs", calls, none)
         [[fallthrough]];
     case kNext:
     next:
-        call.leave(v0, call.reg(s3) + call.reg(s0));
-        call.leave(a0, call.read<uint8_t>(call.reg(v0)));
-        call.leave(s0, call.reg(s0) + 1);
+        {
+            const uint32_t v0Value = call.reg(s3) + call.reg(s0);
+            const uint32_t a0Value = call.read<uint8_t>(v0Value);
+            const uint32_t s0Value = call.reg(s0) + 1;
+            call.leave(v0, v0Value);
+            call.leave(a0, a0Value);
+            call.leave(s0, s0Value);
+        }
         if (call.callGuest(8, memp_Ascii2Sjis, kConverted))
             return;
         [[fallthrough]];
@@ -1447,10 +1492,15 @@ TMB_ROUTINE(0x1ddbc8, "getUserDirectoryListing__10MemoryCardPA31_cPi", calls, v0
     case 0:
         call.open64(0x60, {{s1, 0x30}, {s2, 0x40}, {s0, 0x20}, {ra, 0x50}});
         // type: a2 IntCell
-        call.move(s1, a2);
-        call.move(s2, a1);
-        call.move(s0, a0);
-        as<IntCell>(call.reg(s1))->value = 0;
+        {
+            const uint64_t a2Value = call.reg64(a2);
+            const uint64_t a1Value = call.reg64(a1);
+            const uint64_t a0Value = call.reg64(a0);
+            as<IntCell>(static_cast<uint32_t>(a2Value))->value = 0;
+            call.leave64(s0, a0Value);
+            call.leave64(s1, a2Value);
+            call.leave64(s2, a1Value);
+        }
         if (call.callGuest(8, memp_checkMemoryCardStatus, kStatus))
             return;
         [[fallthrough]];
@@ -2272,11 +2322,17 @@ TMB_ROUTINE(0x1ddec8, "getDirNameFromUserName__10MemoryCardPcT1", calls, v0)
             break;
     }
     entry:
-        call.leave(v0, call.reg(s4) << 6);
-        call.leave(v1, call.reg(s7) + 0x1160); // directoryListing.73's first entry name
-        call.leave(s0, call.reg(v0) + call.reg(v1));
-        call.leave(a0, call.sp());
-        call.move(a1, s0);
+        {
+            const uint32_t v0Value = call.reg(s4) << 6;
+            const uint32_t v1Value = call.reg(s7) + 0x1160; // directoryListing.73's first entry name
+            const uint32_t s0Value = v0Value + v1Value;
+            const uint32_t a0Value = call.sp();
+            call.leave(v0, v0Value);
+            call.leave(v1, v1Value);
+            call.leave(a0, a0Value);
+            call.leave(a1, s0Value);
+            call.leave(s0, s0Value);
+        }
         if (call.callGuest(8, memp_strcpy, kNamed))
             return;
         [[fallthrough]];
@@ -2615,18 +2671,27 @@ TMB_ROUTINE(0x1ddcb0, "writeSaveDataSinglePlayer__10MemoryCardPiP14MemoryCardDat
     if (call.from == 0)
     {
         call.open64(0x10, {{ra, 0}});
-        call.move(v0, a2);
-        const uint32_t data = call.reg(v0), saved = call.reg(a1);
-        // type: data MemoryCardData
-        const uint64_t first = call.read<uint64_t>(data), second = call.read<uint64_t>(data + 8);
-        call.leave64(v1, first);
-        call.write<uint64_t>(saved, first);
-        call.write<uint64_t>(saved + 8, second);
-        call.leave(a2, as<MemoryCardData>(data)->level);
-        call.leave(t1, as<MemoryCardData>(data)->live);
-        call.leave(a0, draf_memCardStrSaved);
-        call.leave(a3, as<MemoryCardData>(data)->car);
-        call.leave(t0, as<MemoryCardData>(data)->gameMode);
+        {
+            const uint64_t a2Value = call.reg64(a2);
+            const uint32_t data = static_cast<uint32_t>(a2Value), saved = call.reg(a1);
+            // type: data MemoryCardData
+            const uint64_t first = call.read<uint64_t>(data), second = call.read<uint64_t>(data + 8);
+            const uint64_t v1Value = first;
+            call.write<uint64_t>(saved, first);
+            call.write<uint64_t>(saved + 8, second);
+            const uint32_t level = as<MemoryCardData>(data)->level;
+            const uint32_t live = as<MemoryCardData>(data)->live;
+            const uint32_t a0Value = draf_memCardStrSaved;
+            const uint32_t car = as<MemoryCardData>(data)->car;
+            const uint32_t gameMode = as<MemoryCardData>(data)->gameMode;
+            call.leave64(v0, a2Value);
+            call.leave64(v1, v1Value);
+            call.leave(a0, a0Value);
+            call.leave(a2, level);
+            call.leave(a3, car);
+            call.leave(t0, gameMode);
+            call.leave(t1, live);
+        }
         if (call.callGuest(8, memp_printf, kPrinted))
             return;
     }
@@ -2686,12 +2751,16 @@ TMB_ROUTINE(0x1de8c0, "Sjis2AsciiString__FPUcPc", calls, none)
         if (call.reg64(v1) == 0)
         {
             // No ASCII form: ".Kanji." over the whole string, its nul at ascii + 7.
-            call.leave(a1, call.reg(s4) + 0xffffb940u);
-            const uint64_t kanji = call.read<uint64_t>(call.reg(a1));
-            call.leave64(v0, kanji);
-            call.write<uint64_t>(call.reg(s2), kanji);
-            call.leave(s1, 7);
-            call.leave(v0, call.reg(s2) + call.reg(s1));
+            {
+                const uint32_t a1Value = call.reg(s4) + 0xffffb940u;
+                const uint64_t kanji = call.read<uint64_t>(a1Value);
+                const uint64_t v0Value = kanji;
+                call.write<uint64_t>(call.reg(s2), kanji);
+                const uint32_t v0Value2 = call.reg(s2) + 7u;
+                call.leave(v0, v0Value2);
+                call.leave(a1, a1Value);
+                call.leave(s1, 7);
+            }
             break;
         }
         if (call.checkpoint(32, kNext))
@@ -2813,24 +2882,34 @@ iconSys:
         call.leave(a0, call.read<uint32_t>(self() + memp_port));
         call.leave(v0, 0x4f0000);
         call.leave(a1, call.read<uint32_t>(self() + memp_slot));
-        call.leave(t1, draf_memCardStrIconSys);
-        const uint64_t text = call.read<uint64_t>(draf_memCardStrIconSys);
-        call.leave64(v1, text);
-        call.leave64(a3, static_cast<uint64_t>(static_cast<int64_t>(call.read<int8_t>(draf_memCardStrIconSys + 8))));
-        call.write<uint64_t>(call.reg(s1), text);
-        call.write<uint8_t>(call.reg(s1) + 8, static_cast<uint8_t>(call.reg(a3)));
-        call.leave(a2, call.sp());
+        {
+            const uint32_t t1Value = draf_memCardStrIconSys;
+            const uint64_t text = call.read<uint64_t>(draf_memCardStrIconSys);
+            const uint64_t v1Value = text;
+            const uint64_t a3Value = static_cast<uint64_t>(static_cast<int64_t>(call.read<int8_t>(draf_memCardStrIconSys + 8)));
+            call.write<uint64_t>(call.reg(s1), text);
+            call.write<uint8_t>(call.reg(s1) + 8, static_cast<uint8_t>(static_cast<uint32_t>(a3Value)));
+            const uint32_t a2Value = call.sp();
+            call.leave64(v1, v1Value);
+            call.leave(a2, a2Value);
+            call.leave64(a3, a3Value);
+            call.leave(t1, t1Value);
+        }
         if (call.callGuest(8, draf_memCardDelete, kIconSysDeleted))
             return;
     }
 iconSysDeleted:
-    call.leave(s4, call.sp() + kCommand);
-    call.leave(s2, call.sp() + kResult);
-    call.leave(v0, 0xf);
-    call.leave(a0, 0);
-    call.write<uint32_t>(call.sp() + kCommand, call.reg(v0));
-    call.move(a1, s4);
-    call.move(a2, s2);
+    {
+        const uint32_t s4Value = call.sp() + kCommand;
+        const uint32_t s2Value = call.sp() + kResult;
+        call.write<uint32_t>(call.sp() + kCommand, 0xfu);
+        call.leave(v0, 0xf);
+        call.leave(a0, 0);
+        call.leave(a1, s4Value);
+        call.leave(a2, s2Value);
+        call.leave(s2, s2Value);
+        call.leave(s4, s4Value);
+    }
     if (call.callGuest(8, memp_sceMcSync, kIconSysSynced))
         return;
 iconSysSynced:
@@ -2879,9 +2958,14 @@ dirDeleted:
     if (call.callGuest(8, memp_sceMcSync, kDirSynced))
         return;
 dirSynced:
-    call.leave(a0, call.read<uint32_t>(call.sp() + kResult));
-    call.leave(v1, -1 < static_cast<int32_t>(call.reg(a0)) ? 1 : 0);
-    call.leave64(v0, call.reg(v1) ? call.reg64(s3) : 0);
+    {
+        const uint32_t a0Value = call.read<uint32_t>(call.sp() + kResult);
+        const uint32_t v1Value2 = -1 < static_cast<int32_t>(a0Value) ? 1 : 0;
+        const uint64_t v0Value = v1Value2 ? call.reg64(s3) : 0;
+        call.leave64(v0, v0Value);
+        call.leave(v1, v1Value2);
+        call.leave(a0, a0Value);
+    }
     goto done;
 failed:
     call.leave(v0, 0);
@@ -2964,14 +3048,16 @@ TMB_ROUTINE(0x1dd148, "createIconFiles__10MemoryCard", calls, none)
         return;
     }
     call.open64(0x5b0, {{fp, 0x590}, {s7, 0x580}, {s6, 0x570}, {s5, 0x560}, {s4, 0x550}, {s3, 0x540}, {s2, 0x530}, {s1, 0x520}, {s0, 0x510}, {ra, 0x5a0}});
-    call.leave(v1, 0x4f0000);
-    call.leave(v0, call.sp() + offsetof(MemoryCardCreateIconFilesFrame, memcrdPrefixText));
-    call.move(fp, a0);
-    call.leave(a0, 0x4c0000);
-    call.leave(a0, call.reg(a0) + 0x4940);
-    // MemoryCard_m_directoryName;
-    as<MemoryCardCreateIconFilesFrame>(call.sp())->memcrdPrefix = call.reg(v0);
-    call.leave(v0, call.reg(v1) + 0x2de8);
+    {
+        const uint32_t v0Value = call.sp() + offsetof(MemoryCardCreateIconFilesFrame, memcrdPrefixText);
+        const uint64_t a0Value = call.reg64(a0);
+        // MemoryCard_m_directoryName;
+        as<MemoryCardCreateIconFilesFrame>(call.sp())->memcrdPrefix = v0Value;
+        call.leave(v0, 0x4f2de8u);
+        call.leave(v1, 0x4f0000);
+        call.leave(a0, sym::MemoryCard_m_directoryName.address);
+        call.leave64(fp, a0Value);
+    }
     call.leave64(a1, tmb::decomp::lifted::ldl(call, (call.reg(v0) + 7), call.reg64(a1)));
     call.leave64(a1, tmb::decomp::lifted::ldr(call, call.reg(v0), call.reg64(a1)));
     call.leave64(a2, static_cast<uint64_t>(static_cast<int8_t>(call.read<uint8_t>(call.reg(v0) + 8))));
@@ -2981,70 +3067,87 @@ TMB_ROUTINE(0x1dd148, "createIconFiles__10MemoryCard", calls, none)
     call.leave(s3, 0x4f0000);
     if (call.callGuest(8, kStrlen, kDirectoryLength)) return;
 directoryLength:
-    call.leave(v1, call.sp() + offsetof(MemoryCardCreateIconFilesFrame, pathText));
-    as<MemoryCardCreateIconFilesFrame>(call.sp())->directoryLength = call.reg(v0);
-    call.leave(a0, 0x4f0000);
-    call.leave(a2, 0x4f0000);
-    call.leave(v0, call.reg(a0) + 0x2e00);
-    call.leave(t1, call.reg(a2) + 0x2e70);
-    call.leave64(s5, call.read<uint64_t>(call.reg(a2) + 0x2e70));
-    call.leave(a1, 0x4f0000);
-    as<MemoryCardCreateIconFilesFrame>(call.sp())->path = call.reg(v1);
-    call.leave(v1, call.reg(a1) + 0x2e40);
-    call.leave64(a3, call.read<uint64_t>(call.reg(v0) + 8));
-    call.leave64(a2, call.read<uint64_t>(call.reg(v0) + 0x10));
-    call.leave(s7, call.reg(s3) + 0x2ea0);
-    call.leave64(t0, call.read<uint64_t>(call.reg(v0) + 0x18));
-    call.leave64(s4, call.read<uint64_t>(call.reg(v0) + 0x38));
-    call.leave64(t2, call.read<uint64_t>(call.reg(v0) + 0x20));
-    call.leave64(t3, call.read<uint64_t>(call.reg(v0) + 0x28));
-    call.leave64(t4, call.read<uint64_t>(call.reg(v0) + 0x30));
-    call.leave64(v0, call.read<uint64_t>(call.reg(v1) + 0x10));
-    call.leave64(s1, call.read<uint64_t>(call.reg(a0) + 0x2e00));
-    call.leave64(s2, call.read<uint64_t>(call.reg(a1) + 0x2e40));
-    call.leave64(t5, call.read<uint64_t>(call.reg(v1) + 8));
-    call.leave(a1, 0x4c0000);
-    call.leave(a1, call.reg(a1) + 0x4940);
-    // MemoryCard_m_directoryName;
-    call.leave64(t6, call.read<uint64_t>(call.reg(v1) + 0x18));
-    call.leave64(t7, call.read<uint64_t>(call.reg(v1) + 0x20));
-    call.leave64(s6, call.read<uint64_t>(call.reg(v1) + 0x28));
-    call.leave64(s0, call.read<uint64_t>(call.reg(t1) + 8));
-    call.leave64(v1, call.read<uint64_t>(call.reg(t1) + 0x10));
-    as<MemoryCardCreateIconFilesFrame>(call.sp())->lightsCopy08 = call.reg64(a3);
-    as<MemoryCardCreateIconFilesFrame>(call.sp())->lightsCopy10 = call.reg64(a2);
-    as<MemoryCardCreateIconFilesFrame>(call.sp())->lightsCopy18 = call.reg64(t0);
-    as<MemoryCardCreateIconFilesFrame>(call.sp())->lightsCopy50 = call.reg64(v0);
-    as<MemoryCardCreateIconFilesFrame>(call.sp())->lightsCopy00 = call.reg64(s1);
-    as<MemoryCardCreateIconFilesFrame>(call.sp())->lightsCopy20 = call.reg64(t2);
-    as<MemoryCardCreateIconFilesFrame>(call.sp())->lightsCopy28 = call.reg64(t3);
-    as<MemoryCardCreateIconFilesFrame>(call.sp())->lightsCopy30 = call.reg64(t4);
-    as<MemoryCardCreateIconFilesFrame>(call.sp())->lightsCopy38 = call.reg64(s4);
-    as<MemoryCardCreateIconFilesFrame>(call.sp())->lightsCopy40 = call.reg64(s2);
-    as<MemoryCardCreateIconFilesFrame>(call.sp())->lightsCopy48 = call.reg64(t5);
-    as<MemoryCardCreateIconFilesFrame>(call.sp())->lightsCopy58 = call.reg64(t6);
-    as<MemoryCardCreateIconFilesFrame>(call.sp())->lightsCopy60 = call.reg64(t7);
-    call.leave(a0, as<MemoryCardCreateIconFilesFrame>(call.sp())->path);
-    as<MemoryCardCreateIconFilesFrame>(call.sp())->lightsCopy68 = call.reg64(s6);
-    as<MemoryCardCreateIconFilesFrame>(call.sp())->lightsCopy70 = call.reg64(s5);
-    as<MemoryCardCreateIconFilesFrame>(call.sp())->lightsCopy78 = call.reg64(s0);
-    as<MemoryCardCreateIconFilesFrame>(call.sp())->lightsCopy80 = call.reg64(v1);
-    call.leave64(a2, call.read<uint64_t>(call.reg(t1) + 0x28));
-    call.leave64(a3, call.read<uint64_t>(call.reg(s3) + 0x2ea0));
-    call.leave64(t0, call.read<uint64_t>(call.reg(s7) + 8));
-    call.leave64(v0, call.read<uint64_t>(call.reg(t1) + 0x18));
-    call.leave64(v1, call.read<uint64_t>(call.reg(t1) + 0x20));
-    as<MemoryCardCreateIconFilesFrame>(call.sp())->lightsCopy88 = call.reg64(v0);
-    as<MemoryCardCreateIconFilesFrame>(call.sp())->lightsCopy90 = call.reg64(v1);
-    as<MemoryCardCreateIconFilesFrame>(call.sp())->lightsCopy98 = call.reg64(a2);
-    as<MemoryCardCreateIconFilesFrame>(call.sp())->lightsCopyA0 = call.reg64(a3);
-    as<MemoryCardCreateIconFilesFrame>(call.sp())->lightsCopyA8 = call.reg64(t0);
+    {
+        const uint32_t v1Value = call.sp() + offsetof(MemoryCardCreateIconFilesFrame, pathText);
+        as<MemoryCardCreateIconFilesFrame>(call.sp())->directoryLength = call.reg(v0);
+        const uint64_t s5Value = call.read<uint64_t>(0x4f0000u + 0x2e70);
+        as<MemoryCardCreateIconFilesFrame>(call.sp())->path = v1Value;
+        const uint64_t a3Value = call.read<uint64_t>(0x4f2e00u + 8);
+        const uint64_t a2Value = call.read<uint64_t>(0x4f2e00u + 0x10);
+        const uint32_t s7Value = call.reg(s3) + 0x2ea0;
+        const uint64_t t0Value = call.read<uint64_t>(0x4f2e00u + 0x18);
+        const uint64_t s4Value = call.read<uint64_t>(0x4f2e00u + 0x38);
+        const uint64_t t2Value = call.read<uint64_t>(0x4f2e00u + 0x20);
+        const uint64_t t3Value = call.read<uint64_t>(0x4f2e00u + 0x28);
+        const uint64_t t4Value = call.read<uint64_t>(0x4f2e00u + 0x30);
+        const uint64_t v0Value2 = call.read<uint64_t>(0x4f2e40u + 0x10);
+        const uint64_t s1Value = call.read<uint64_t>(0x4f0000u + 0x2e00);
+        const uint64_t s2Value = call.read<uint64_t>(0x4f0000u + 0x2e40);
+        const uint64_t t5Value = call.read<uint64_t>(0x4f2e40u + 8);
+        // MemoryCard_m_directoryName;
+        const uint64_t t6Value = call.read<uint64_t>(0x4f2e40u + 0x18);
+        const uint64_t t7Value = call.read<uint64_t>(0x4f2e40u + 0x20);
+        const uint64_t s6Value = call.read<uint64_t>(0x4f2e40u + 0x28);
+        const uint64_t s0Value = call.read<uint64_t>(0x4f2e70u + 8);
+        const uint64_t v1Value2 = call.read<uint64_t>(0x4f2e70u + 0x10);
+        as<MemoryCardCreateIconFilesFrame>(call.sp())->lightsCopy08 = a3Value;
+        as<MemoryCardCreateIconFilesFrame>(call.sp())->lightsCopy10 = a2Value;
+        as<MemoryCardCreateIconFilesFrame>(call.sp())->lightsCopy18 = t0Value;
+        as<MemoryCardCreateIconFilesFrame>(call.sp())->lightsCopy50 = v0Value2;
+        as<MemoryCardCreateIconFilesFrame>(call.sp())->lightsCopy00 = s1Value;
+        as<MemoryCardCreateIconFilesFrame>(call.sp())->lightsCopy20 = t2Value;
+        as<MemoryCardCreateIconFilesFrame>(call.sp())->lightsCopy28 = t3Value;
+        as<MemoryCardCreateIconFilesFrame>(call.sp())->lightsCopy30 = t4Value;
+        as<MemoryCardCreateIconFilesFrame>(call.sp())->lightsCopy38 = s4Value;
+        as<MemoryCardCreateIconFilesFrame>(call.sp())->lightsCopy40 = s2Value;
+        as<MemoryCardCreateIconFilesFrame>(call.sp())->lightsCopy48 = t5Value;
+        as<MemoryCardCreateIconFilesFrame>(call.sp())->lightsCopy58 = t6Value;
+        as<MemoryCardCreateIconFilesFrame>(call.sp())->lightsCopy60 = t7Value;
+        const uint32_t path = as<MemoryCardCreateIconFilesFrame>(call.sp())->path;
+        as<MemoryCardCreateIconFilesFrame>(call.sp())->lightsCopy68 = s6Value;
+        as<MemoryCardCreateIconFilesFrame>(call.sp())->lightsCopy70 = s5Value;
+        as<MemoryCardCreateIconFilesFrame>(call.sp())->lightsCopy78 = s0Value;
+        as<MemoryCardCreateIconFilesFrame>(call.sp())->lightsCopy80 = v1Value2;
+        const uint64_t a2Value2 = call.read<uint64_t>(0x4f2e70u + 0x28);
+        const uint64_t a3Value2 = call.read<uint64_t>(call.reg(s3) + 0x2ea0);
+        const uint64_t t0Value2 = call.read<uint64_t>(s7Value + 8);
+        const uint64_t v0Value3 = call.read<uint64_t>(0x4f2e70u + 0x18);
+        const uint64_t v1Value3 = call.read<uint64_t>(0x4f2e70u + 0x20);
+        as<MemoryCardCreateIconFilesFrame>(call.sp())->lightsCopy88 = v0Value3;
+        as<MemoryCardCreateIconFilesFrame>(call.sp())->lightsCopy90 = v1Value3;
+        as<MemoryCardCreateIconFilesFrame>(call.sp())->lightsCopy98 = a2Value2;
+        as<MemoryCardCreateIconFilesFrame>(call.sp())->lightsCopyA0 = a3Value2;
+        as<MemoryCardCreateIconFilesFrame>(call.sp())->lightsCopyA8 = t0Value2;
+        call.leave64(v0, v0Value3);
+        call.leave64(v1, v1Value3);
+        call.leave(a0, path);
+        call.leave(a1, sym::MemoryCard_m_directoryName.address);
+        call.leave64(a2, a2Value2);
+        call.leave64(a3, a3Value2);
+        call.leave64(t0, t0Value2);
+        call.leave(t1, 0x4f2e70u);
+        call.leave64(t2, t2Value);
+        call.leave64(t3, t3Value);
+        call.leave64(t4, t4Value);
+        call.leave64(t5, t5Value);
+        call.leave64(t6, t6Value);
+        call.leave64(t7, t7Value);
+        call.leave64(s0, s0Value);
+        call.leave64(s1, s1Value);
+        call.leave64(s2, s2Value);
+        call.leave64(s4, s4Value);
+        call.leave64(s5, s5Value);
+        call.leave64(s6, s6Value);
+        call.leave(s7, s7Value);
+    }
     if (call.callGuest(8, kStrcpy, kIconSysDirectory)) return;
 iconSysDirectory:
-    call.leave(a1, 0x4f0000);
-    call.leave(a0, as<MemoryCardCreateIconFilesFrame>(call.sp())->path);
-    call.leave(a1, call.reg(a1) + 0x2eb0);
-    call.leave(a2, 0x2c);
+    {
+        const uint32_t path2 = as<MemoryCardCreateIconFilesFrame>(call.sp())->path;
+        call.leave(a0, path2);
+        call.leave(a1, 0x4f2eb0u);
+        call.leave(a2, 0x2c);
+    }
     if (call.callGuest(8, kStrncat, kIconSysPath)) return;
 iconSysPath:
     call.leave(a1, as<MemoryCardCreateIconFilesFrame>(call.sp())->path);
@@ -3057,9 +3160,11 @@ iconSysOpened:
     call.leave(s0, call.sp() + offsetof(MemoryCardCreateIconFilesFrame, sjisTitle));
     if (static_cast<int64_t>(call.reg64(v0)) < 0)
         goto failed;
-    call.leave(a0, 0x4c0000);
-    call.move(a1, s0);
-    call.leave(a0, call.reg(a0) + 0x4960);
+    {
+        const uint64_t s0Value2 = call.reg64(s0);
+        call.leave(a0, sym::MemoryCard_m_gameName.address);
+        call.leave64(a1, s0Value2);
+    }
     if (call.callGuest(8, kAsciiString2Sjis, kTitleConverted)) return;
 titleConverted:
     call.leave(s7, call.reg(fp) + 0xc);
@@ -3069,66 +3174,92 @@ titleConverted:
     call.leave(a2, 0x3c4);
     if (call.callGuest(8, kMemset, kBlockCleared)) return;
 blockCleared:
-    call.leave(v1, 0x500000);
-    call.move(a1, s0);
-    call.leave(v0, call.reg(v1) - 0x46e8);
-    call.leave(a2, call.read<uint32_t>(call.reg(v1) - 0x46e8));
-    call.leave(a3, call.read<uint8_t>((call.reg(v0) + 4)));
-    call.leave(a0, call.sp() + offsetof(MemoryCardCreateIconFilesFrame, iconSysTitle));
-    as<MemoryCardCreateIconFilesFrame>(call.sp())->iconSysMagic = call.reg(a2);
-    as<MemoryCardCreateIconFilesFrame>(call.sp())->iconSysMagicEnd = call.reg(a3);
+    {
+        const uint64_t s0Value3 = call.reg64(s0);
+        const uint32_t a2Value3 = call.read<uint32_t>(0x500000u - 0x46e8);
+        const uint32_t a3Value3 = call.read<uint8_t>((0x4fb918u + 4));
+        const uint32_t a0Value2 = call.sp() + offsetof(MemoryCardCreateIconFilesFrame, iconSysTitle);
+        as<MemoryCardCreateIconFilesFrame>(call.sp())->iconSysMagic = a2Value3;
+        as<MemoryCardCreateIconFilesFrame>(call.sp())->iconSysMagicEnd = a3Value3;
+        call.leave(v0, 0x4fb918u);
+        call.leave(v1, 0x500000);
+        call.leave(a0, a0Value2);
+        call.leave64(a1, s0Value3);
+        call.leave(a2, a2Value3);
+        call.leave(a3, a3Value3);
+    }
     if (call.callGuest(8, kStrcpy, kTitleCopied)) return;
 titleCopied:
-    call.leave64(v1, as<MemoryCardCreateIconFilesFrame>(call.sp())->lightsCopy20);
-    call.leave(v0, 0x60);
-    call.leave64(a2, as<MemoryCardCreateIconFilesFrame>(call.sp())->lightsCopy28);
-    call.leave(s1, 0x18);
-    call.leave64(a3, as<MemoryCardCreateIconFilesFrame>(call.sp())->lightsCopy30);
-    call.leave(a0, call.sp() + offsetof(MemoryCardCreateIconFilesFrame, iconSysListIcon));
-    call.leave64(t0, as<MemoryCardCreateIconFilesFrame>(call.sp())->lightsCopy38);
-    call.move(a1, s7);
-    call.leave64(t1, as<MemoryCardCreateIconFilesFrame>(call.sp())->lightsCopy40);
-    call.leave64(s5, as<MemoryCardCreateIconFilesFrame>(call.sp())->lightsCopy00);
-    call.leave64(s4, as<MemoryCardCreateIconFilesFrame>(call.sp())->lightsCopy08);
-    call.leave64(s3, as<MemoryCardCreateIconFilesFrame>(call.sp())->lightsCopy10);
-    call.leave64(s2, as<MemoryCardCreateIconFilesFrame>(call.sp())->lightsCopy18);
-    call.leave64(t2, as<MemoryCardCreateIconFilesFrame>(call.sp())->lightsCopy48);
-    call.leave64(t3, as<MemoryCardCreateIconFilesFrame>(call.sp())->lightsCopy50);
-    call.leave64(t4, as<MemoryCardCreateIconFilesFrame>(call.sp())->lightsCopy58);
-    call.leave64(t5, as<MemoryCardCreateIconFilesFrame>(call.sp())->lightsCopy60);
-    call.leave64(t6, as<MemoryCardCreateIconFilesFrame>(call.sp())->lightsCopy68);
-    call.leave64(t7, as<MemoryCardCreateIconFilesFrame>(call.sp())->lightsCopy70);
-    call.leave64(s0, as<MemoryCardCreateIconFilesFrame>(call.sp())->lightsCopy78);
-    as<MemoryCardCreateIconFilesFrame>(call.sp())->iconSysOpacity = call.reg(v0);
-    as<MemoryCardCreateIconFilesFrame>(call.sp())->iconSysColours30 = call.reg64(v1);
-    as<MemoryCardCreateIconFilesFrame>(call.sp())->iconSysColours38 = call.reg64(a2);
-    as<MemoryCardCreateIconFilesFrame>(call.sp())->iconSysColours40 = call.reg64(a3);
-    as<MemoryCardCreateIconFilesFrame>(call.sp())->iconSysColours48 = call.reg64(t0);
-    as<MemoryCardCreateIconFilesFrame>(call.sp())->iconSysColours50 = call.reg64(t1);
-    as<MemoryCardCreateIconFilesFrame>(call.sp())->iconSysLineBreak = call.reg(s1);
-    as<MemoryCardCreateIconFilesFrame>(call.sp())->iconSysColours10 = call.reg64(s5);
-    as<MemoryCardCreateIconFilesFrame>(call.sp())->iconSysColours18 = call.reg64(s4);
-    as<MemoryCardCreateIconFilesFrame>(call.sp())->iconSysColours20 = call.reg64(s3);
-    as<MemoryCardCreateIconFilesFrame>(call.sp())->iconSysColours28 = call.reg64(s2);
-    as<MemoryCardCreateIconFilesFrame>(call.sp())->iconSysColours58 = call.reg64(t2);
-    as<MemoryCardCreateIconFilesFrame>(call.sp())->iconSysColours60 = call.reg64(t3);
-    as<MemoryCardCreateIconFilesFrame>(call.sp())->iconSysColours68 = call.reg64(t4);
-    as<MemoryCardCreateIconFilesFrame>(call.sp())->iconSysColours70 = call.reg64(t5);
-    as<MemoryCardCreateIconFilesFrame>(call.sp())->iconSysColours78 = call.reg64(t6);
-    as<MemoryCardCreateIconFilesFrame>(call.sp())->iconSysColours80 = call.reg64(t7);
-    as<MemoryCardCreateIconFilesFrame>(call.sp())->iconSysColours88 = call.reg64(s0);
-    call.leave64(v0, as<MemoryCardCreateIconFilesFrame>(call.sp())->lightsCopy80);
-    call.leave64(v1, as<MemoryCardCreateIconFilesFrame>(call.sp())->lightsCopy88);
-    call.leave64(a2, as<MemoryCardCreateIconFilesFrame>(call.sp())->lightsCopy90);
-    call.leave64(a3, as<MemoryCardCreateIconFilesFrame>(call.sp())->lightsCopy98);
-    call.leave64(t0, as<MemoryCardCreateIconFilesFrame>(call.sp())->lightsCopyA0);
-    call.leave64(t1, as<MemoryCardCreateIconFilesFrame>(call.sp())->lightsCopyA8);
-    as<MemoryCardCreateIconFilesFrame>(call.sp())->iconSysColours90 = call.reg64(v0);
-    as<MemoryCardCreateIconFilesFrame>(call.sp())->iconSysColours98 = call.reg64(v1);
-    as<MemoryCardCreateIconFilesFrame>(call.sp())->iconSysColoursA0 = call.reg64(a2);
-    as<MemoryCardCreateIconFilesFrame>(call.sp())->iconSysColoursA8 = call.reg64(a3);
-    as<MemoryCardCreateIconFilesFrame>(call.sp())->iconSysColoursB0 = call.reg64(t0);
-    as<MemoryCardCreateIconFilesFrame>(call.sp())->iconSysColoursB8 = call.reg64(t1);
+    {
+        const uint64_t lightsCopy20 = as<MemoryCardCreateIconFilesFrame>(call.sp())->lightsCopy20;
+        const uint64_t lightsCopy28 = as<MemoryCardCreateIconFilesFrame>(call.sp())->lightsCopy28;
+        const uint64_t lightsCopy30 = as<MemoryCardCreateIconFilesFrame>(call.sp())->lightsCopy30;
+        const uint32_t a0Value3 = call.sp() + offsetof(MemoryCardCreateIconFilesFrame, iconSysListIcon);
+        const uint64_t lightsCopy38 = as<MemoryCardCreateIconFilesFrame>(call.sp())->lightsCopy38;
+        const uint64_t s7Value2 = call.reg64(s7);
+        const uint64_t lightsCopy40 = as<MemoryCardCreateIconFilesFrame>(call.sp())->lightsCopy40;
+        const uint64_t lightsCopy00 = as<MemoryCardCreateIconFilesFrame>(call.sp())->lightsCopy00;
+        const uint64_t lightsCopy08 = as<MemoryCardCreateIconFilesFrame>(call.sp())->lightsCopy08;
+        const uint64_t lightsCopy10 = as<MemoryCardCreateIconFilesFrame>(call.sp())->lightsCopy10;
+        const uint64_t lightsCopy18 = as<MemoryCardCreateIconFilesFrame>(call.sp())->lightsCopy18;
+        const uint64_t lightsCopy48 = as<MemoryCardCreateIconFilesFrame>(call.sp())->lightsCopy48;
+        const uint64_t lightsCopy50 = as<MemoryCardCreateIconFilesFrame>(call.sp())->lightsCopy50;
+        const uint64_t lightsCopy58 = as<MemoryCardCreateIconFilesFrame>(call.sp())->lightsCopy58;
+        const uint64_t lightsCopy60 = as<MemoryCardCreateIconFilesFrame>(call.sp())->lightsCopy60;
+        const uint64_t lightsCopy68 = as<MemoryCardCreateIconFilesFrame>(call.sp())->lightsCopy68;
+        const uint64_t lightsCopy70 = as<MemoryCardCreateIconFilesFrame>(call.sp())->lightsCopy70;
+        const uint64_t lightsCopy78 = as<MemoryCardCreateIconFilesFrame>(call.sp())->lightsCopy78;
+        as<MemoryCardCreateIconFilesFrame>(call.sp())->iconSysOpacity = 0x60u;
+        as<MemoryCardCreateIconFilesFrame>(call.sp())->iconSysColours30 = lightsCopy20;
+        as<MemoryCardCreateIconFilesFrame>(call.sp())->iconSysColours38 = lightsCopy28;
+        as<MemoryCardCreateIconFilesFrame>(call.sp())->iconSysColours40 = lightsCopy30;
+        as<MemoryCardCreateIconFilesFrame>(call.sp())->iconSysColours48 = lightsCopy38;
+        as<MemoryCardCreateIconFilesFrame>(call.sp())->iconSysColours50 = lightsCopy40;
+        as<MemoryCardCreateIconFilesFrame>(call.sp())->iconSysLineBreak = 0x18u;
+        as<MemoryCardCreateIconFilesFrame>(call.sp())->iconSysColours10 = lightsCopy00;
+        as<MemoryCardCreateIconFilesFrame>(call.sp())->iconSysColours18 = lightsCopy08;
+        as<MemoryCardCreateIconFilesFrame>(call.sp())->iconSysColours20 = lightsCopy10;
+        as<MemoryCardCreateIconFilesFrame>(call.sp())->iconSysColours28 = lightsCopy18;
+        as<MemoryCardCreateIconFilesFrame>(call.sp())->iconSysColours58 = lightsCopy48;
+        as<MemoryCardCreateIconFilesFrame>(call.sp())->iconSysColours60 = lightsCopy50;
+        as<MemoryCardCreateIconFilesFrame>(call.sp())->iconSysColours68 = lightsCopy58;
+        as<MemoryCardCreateIconFilesFrame>(call.sp())->iconSysColours70 = lightsCopy60;
+        as<MemoryCardCreateIconFilesFrame>(call.sp())->iconSysColours78 = lightsCopy68;
+        as<MemoryCardCreateIconFilesFrame>(call.sp())->iconSysColours80 = lightsCopy70;
+        as<MemoryCardCreateIconFilesFrame>(call.sp())->iconSysColours88 = lightsCopy78;
+        const uint64_t lightsCopy80 = as<MemoryCardCreateIconFilesFrame>(call.sp())->lightsCopy80;
+        const uint64_t lightsCopy88 = as<MemoryCardCreateIconFilesFrame>(call.sp())->lightsCopy88;
+        const uint64_t lightsCopy90 = as<MemoryCardCreateIconFilesFrame>(call.sp())->lightsCopy90;
+        const uint64_t lightsCopy98 = as<MemoryCardCreateIconFilesFrame>(call.sp())->lightsCopy98;
+        const uint64_t lightsCopyA0 = as<MemoryCardCreateIconFilesFrame>(call.sp())->lightsCopyA0;
+        const uint64_t lightsCopyA8 = as<MemoryCardCreateIconFilesFrame>(call.sp())->lightsCopyA8;
+        as<MemoryCardCreateIconFilesFrame>(call.sp())->iconSysColours90 = lightsCopy80;
+        as<MemoryCardCreateIconFilesFrame>(call.sp())->iconSysColours98 = lightsCopy88;
+        as<MemoryCardCreateIconFilesFrame>(call.sp())->iconSysColoursA0 = lightsCopy90;
+        as<MemoryCardCreateIconFilesFrame>(call.sp())->iconSysColoursA8 = lightsCopy98;
+        as<MemoryCardCreateIconFilesFrame>(call.sp())->iconSysColoursB0 = lightsCopyA0;
+        as<MemoryCardCreateIconFilesFrame>(call.sp())->iconSysColoursB8 = lightsCopyA8;
+        call.leave64(v0, lightsCopy80);
+        call.leave64(v1, lightsCopy88);
+        call.leave(a0, a0Value3);
+        call.leave64(a1, s7Value2);
+        call.leave64(a2, lightsCopy90);
+        call.leave64(a3, lightsCopy98);
+        call.leave64(t0, lightsCopyA0);
+        call.leave64(t1, lightsCopyA8);
+        call.leave64(t2, lightsCopy48);
+        call.leave64(t3, lightsCopy50);
+        call.leave64(t4, lightsCopy58);
+        call.leave64(t5, lightsCopy60);
+        call.leave64(t6, lightsCopy68);
+        call.leave64(t7, lightsCopy70);
+        call.leave64(s0, lightsCopy78);
+        call.leave(s1, 0x18);
+        call.leave64(s2, lightsCopy18);
+        call.leave64(s3, lightsCopy10);
+        call.leave64(s4, lightsCopy08);
+        call.leave64(s5, lightsCopy00);
+    }
     if (call.callGuest(8, kStrcpy, kListIcon)) return;
 listIcon:
     call.leave(a0, call.sp() + offsetof(MemoryCardCreateIconFilesFrame, iconSysCopyIcon));
@@ -3163,30 +3294,40 @@ sourceDirectory:
     call.leave(a2, 0x20);
     if (call.callGuest(8, kStrncat, kSourceName)) return;
 sourceName:
-    call.leave(a1, 0x500000);
-    call.move(a0, sp);
-    call.leave(a1, call.reg(a1) - 0x46e0);
-    call.leave(a2, 2);
+    {
+        const uint64_t a0Value4 = call.reg64(sp);
+        call.leave64(a0, a0Value4);
+        call.leave(a1, 0x4fb920u);
+        call.leave(a2, 2);
+    }
     if (call.callGuest(8, kStrncat, kSourceVersion)) return;
 sourceVersion:
     call.leave(a1, sdata->memCardIconSpace);
     call.move(a0, sp);
     if (call.callGuest(8, kFileReadf, kIconRead)) return;
 iconRead:
-    call.leave(a0, as<MemoryCardCreateIconFilesFrame>(call.sp())->path);
-    call.leave(a1, 0x4c0000);
-    call.leave(a1, call.reg(a1) + 0x4940);
-    // MemoryCard_m_directoryName;
-    call.move(s0, v0);
+    {
+        const uint32_t path3 = as<MemoryCardCreateIconFilesFrame>(call.sp())->path;
+        // MemoryCard_m_directoryName;
+        const uint64_t v0Value4 = call.reg64(v0);
+        call.leave(a0, path3);
+        call.leave(a1, sym::MemoryCard_m_directoryName.address);
+        call.leave64(s0, v0Value4);
+    }
     if (call.callGuest(8, kStrcpy, kIconDirectory)) return;
 iconDirectory:
-    call.leave(a1, as<MemoryCardCreateIconFilesFrame>(call.sp())->path);
-    call.leave(v0, 0x2f);
-    call.leave(a2, as<MemoryCardCreateIconFilesFrame>(call.sp())->directoryLength);
-    call.leave(a0, call.reg(a1) + call.reg(a2));
-    call.write<uint8_t>(call.reg(a0), call.reg(v0));
-    call.move(a1, s7);
-    call.leave(a0, call.reg(a0) + 1);
+    {
+        const uint32_t path4 = as<MemoryCardCreateIconFilesFrame>(call.sp())->path;
+        const uint32_t directoryLength2 = as<MemoryCardCreateIconFilesFrame>(call.sp())->directoryLength;
+        const uint32_t a0Value5 = path4 + directoryLength2;
+        call.write<uint8_t>(a0Value5, 0x2fu);
+        const uint64_t s7Value3 = call.reg64(s7);
+        const uint32_t a0Value6 = a0Value5 + 1;
+        call.leave(v0, 0x2f);
+        call.leave(a0, a0Value6);
+        call.leave64(a1, s7Value3);
+        call.leave(a2, directoryLength2);
+    }
     if (call.callGuest(8, kStrcpy, kIconPath)) return;
 iconPath:
     call.leave(a1, as<MemoryCardCreateIconFilesFrame>(call.sp())->path);
@@ -3213,9 +3354,12 @@ closeIcon:
     call.move(a0, fp);
     if (call.callGuest(8, kMcClose, kIconClosed)) return;
 iconClosed:
-    call.leave(v1, as<MemoryCard>(call.reg(fp))->result);
-    call.leave(v0, 0xffffffff);
-    call.leave(v0, static_cast<int64_t>(call.reg64(v0)) < static_cast<int64_t>(call.reg64(v1)));
+    {
+        const uint32_t result = as<MemoryCard>(call.reg(fp))->result;
+        const uint32_t v0Value5 = static_cast<int64_t>(0xffffffffffffffffull) < static_cast<int64_t>(wide(result));
+        call.leave(v0, v0Value5);
+        call.leave(v1, result);
+    }
 done:
     return finish();
 }

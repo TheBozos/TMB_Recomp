@@ -9,6 +9,7 @@ using tmb::decomp::records::Camera;
 #include "records/Vehicle.h"
 #include <bit>
 using tmb::decomp::as;
+using tmb::decomp::wide;
 using tmb::decomp::records::Vehicle;
 #include "smalldata.h"
 using tmb::decomp::sdata;
@@ -299,29 +300,39 @@ TMB_ROUTINE(0x15b450, "rtMain__Fi", calls, none)
 afterViewGetNumViews1:
      if (call.callGuest(8, kViewGetNumViews, kAfterViewGetNumViews2)) return;
 afterViewGetNumViews2:
-    call.leave(at, 0x42200000); // 40.0f
-    f[12] = call.reg(at);
-    f[13] = 0;
-    call.move(a0, v0);
+    {
+        f[12] = 0x42200000u;
+        f[13] = 0;
+        const uint64_t v0Value = call.reg64(v0);
+        call.leave(at, 0x42200000);
+        call.leave64(a0, v0Value);
+    }
     if (call.callGuest(8, kMotionBlurInit, kAfterInit)) return;
 afterInit:
-    call.leave(v0, sdata->game);
-    call.leave(v1, 0x1b0000);
-    call.leave(a0, 0x250000);
-    element<&GameData::gRtReturn>(call.reg(a0) + 0x5b10) = 0; // gRtReturn
-    call.leave(v0, call.reg(v0) + call.reg(v1));
-    call.leave(a0, 0);
-    fieldAt<&TheGame::returningToShell>(call.reg(v0) + 0x4028) = 0;
+    {
+        const uint32_t game = sdata->game;
+        element<&GameData::gRtReturn>(0x250000u + 0x5b10) = 0; // gRtReturn
+        const uint32_t v0Value2 = game + 0x1b0000u;
+        fieldAt<&TheGame::returningToShell>(v0Value2 + 0x4028) = 0;
+        call.leave(v0, v0Value2);
+        call.leave(v1, 0x1b0000);
+        call.leave(a0, 0);
+    }
     if (call.callGuest(8, kSceGsSyncV, kAfterSceGsSyncV)) return;
 afterSceGsSyncV:
-    call.leave(a0, sdata->game);
-    call.leave(v1, 0x140000);
-    call.leave(v0, call.reg64(v0) < 0x1ull);
-    call.leave64(v1, call.reg64(v1) | 0xc0d0ull);
-    as<RtMainFrame>(call.sp())->evenField = call.reg(v0);
-    call.leave(a0, call.reg(a0) + call.reg(v1));
-    call.leave(s2, fieldAt<&Camera::viewCount>(call.reg(a0) + 0x43e0));
-    call.move(s1, s2);
+    {
+        const uint32_t game2 = sdata->game;
+        const uint32_t v0Value3 = call.reg64(v0) < 0x1ull;
+        const uint64_t v1Value = 0x140000ull | 0xc0d0ull;
+        as<RtMainFrame>(call.sp())->evenField = v0Value3;
+        const uint32_t a0Value = game2 + static_cast<uint32_t>(v1Value);
+        const uint32_t viewCount = fieldAt<&Camera::viewCount>(a0Value + 0x43e0);
+        call.leave(v0, v0Value3);
+        call.leave64(v1, v1Value);
+        call.leave(a0, a0Value);
+        call.leave(s1, viewCount);
+        call.leave(s2, viewCount);
+    }
     if (static_cast<int64_t>(call.reg64(s2)) <= 0)
         goto primeTimer;
     call.leave(a0, sdata->game);
@@ -356,22 +367,32 @@ afterTimerSetFrameStart:
     call.leave(s0, 0);
     if (call.callGuest(8, kInputUpdate, kAfterInputUpdate1)) return;
 afterInputUpdate1:
-    call.leave(a1, sdata->game);
-    call.leave(v0, 0x1b0000);
-    call.move(a0, a1);
-    call.leave(v0, call.reg(a0) + call.reg(v0));
-    call.leave(v1, fieldAt<&TheGame::playerCount>(call.reg(v0) + 0x3db8));
-    call.leave(s2, 0x1b0000);
+    {
+        const uint32_t game3 = sdata->game;
+        const uint32_t v0Value4 = game3 + 0x1b0000u;
+        const uint32_t playerCount = fieldAt<&TheGame::playerCount>(v0Value4 + 0x3db8);
+        call.leave(v0, v0Value4);
+        call.leave(v1, playerCount);
+        call.leave(a0, game3);
+        call.leave(a1, game3);
+        call.leave(s2, 0x1b0000);
+    }
     if (static_cast<int64_t>(call.reg64(v1)) <= 0)
         goto springViews;
     call.leave(s4, 1);
     call.leave(v0, call.reg(a0) + call.reg(s2));
 nextPlayerInput:
     // type: v0 TheGame 0x1b0000
-    call.leave(s1, call.reg(s0) << 2);
-    call.leave(v0, call.reg(v0) + call.reg(s1));
-    call.leave(v1, element<&TheGame::playerVehicles>(call.reg(v0) + 0x28b0));
-    call.move(a0, a1);
+    {
+        const uint32_t s1Value = call.reg(s0) << 2;
+        const uint32_t v0Value5 = call.reg(v0) + s1Value;
+        const uint32_t playerVehicles = element<&TheGame::playerVehicles>(v0Value5 + 0x28b0);
+        const uint64_t a1Value = call.reg64(a1);
+        call.leave(v0, v0Value5);
+        call.leave(v1, playerVehicles);
+        call.leave64(a0, a1Value);
+        call.leave(s1, s1Value);
+    }
     if (call.reg64(v1) == 0)
         goto nextPlayer;
     call.move(a0, s0);
@@ -387,20 +408,29 @@ afterInputGetInput:
         if (c)
             goto inputChecked;
     }
-    call.leave(v0, call.reg(v0) + call.reg(s2));
-    // type: v0 TheGame 0x1b0000
-    call.leave(v0, call.reg(v0) + call.reg(s1));
-    call.leave(v1, element<&TheGame::playerVehicles>(call.reg(v0) + 0x28b0));
-    // type: v1 Vehicle
-    as<Vehicle>(call.reg(v1))->padButtonsByte3 = call.reg(s4);
+    {
+        const uint32_t v0Value6 = call.reg(v0) + call.reg(s2);
+        // type: v0Value6 TheGame 0x1b0000
+        const uint32_t v0Value7 = v0Value6 + call.reg(s1);
+        const uint32_t vehicle = element<&TheGame::playerVehicles>(v0Value7 + 0x28b0);
+        // type: vehicle Vehicle
+        as<Vehicle>(vehicle)->padButtonsByte3 = call.reg(s4);
+        call.leave(v0, v0Value7);
+        call.leave(v1, vehicle);
+    }
 inputChecked:
     call.leave(a1, sdata->game);
     call.move(a0, a1);
 nextPlayer:
-    call.leave(s0, call.reg(s0) + 1);
-    call.leave(v1, call.reg(a0) + call.reg(s2));
-    call.leave(v0, fieldAt<&TheGame::playerCount>(call.reg(v1) + 0x3db8));
-    call.leave(v0, static_cast<int64_t>(call.reg64(s0)) < static_cast<int64_t>(call.reg64(v0)));
+    {
+        const uint32_t s0Value = call.reg(s0) + 1;
+        const uint32_t v1Value2 = call.reg(a0) + call.reg(s2);
+        const uint32_t playerCount2 = fieldAt<&TheGame::playerCount>(v1Value2 + 0x3db8);
+        const uint32_t v0Value8 = static_cast<int64_t>(wide(s0Value)) < static_cast<int64_t>(wide(playerCount2));
+        call.leave(v0, v0Value8);
+        call.leave(v1, v1Value2);
+        call.leave(s0, s0Value);
+    }
     {
         const bool c = call.reg64(v0) != 0;
         call.leave(v0, call.reg(a0) + call.reg(s2));
@@ -416,11 +446,15 @@ afterViewGameIsInRearViewMode1:
     call.leave(s2, 2);
     if (call.reg64(v0) != 0)
         goto springPads;
-    call.leave(v1, sdata->game);
-    call.leave(v0, 0x140000);
-    call.leave64(v0, call.reg64(v0) | 0xc0d0ull);
-    call.leave(v1, call.reg(v1) + call.reg(v0));
-    call.leave(s2, fieldAt<&Camera::viewCount>(call.reg(v1) + 0x43e0));
+    {
+        const uint32_t game4 = sdata->game;
+        const uint64_t v0Value9 = 0x140000ull | 0xc0d0ull;
+        const uint32_t v1Value3 = game4 + static_cast<uint32_t>(v0Value9);
+        const uint32_t viewCount2 = fieldAt<&Camera::viewCount>(v1Value3 + 0x43e0);
+        call.leave64(v0, v0Value9);
+        call.leave(v1, v1Value3);
+        call.leave(s2, viewCount2);
+    }
 springPads:
     call.leave(s0, 0);
     if (static_cast<int64_t>(call.reg64(s2)) <= 0)
@@ -430,17 +464,23 @@ nextSpring:
     call.leave(a1, 0x96);
     if (call.callGuest(8, kInputSetSpringSaturation, kAfterInputSetSpringSaturation)) return;
 afterInputSetSpringSaturation:
-    call.leave(s0, call.reg(s0) + 1);
-    call.leave(v0, static_cast<int64_t>(call.reg64(s0)) < static_cast<int64_t>(call.reg64(s2)));
-    call.move(a0, s0);
+    {
+        const uint32_t s0Value2 = call.reg(s0) + 1;
+        const uint32_t v0Value10 = static_cast<int64_t>(wide(s0Value2)) < static_cast<int64_t>(call.reg64(s2));
+        call.leave(v0, v0Value10);
+        call.leave(a0, s0Value2);
+        call.leave(s0, s0Value2);
+    }
     if (call.reg64(v0) != 0)
     {
         if (call.checkpoint(32, kNextSpring)) return;
         goto nextSpring;
     }
 startLoop:
-    call.leave(s6, 0x140000);
-    call.leave64(s6, call.reg64(s6) | 0xc0d0ull);
+    {
+        const uint64_t s6Value = 0x140000ull | 0xc0d0ull;
+        call.leave64(s6, s6Value);
+    }
     goto afterTimerWaitForMinUpdateRate2;
 nextFrame:
     call.leave64(s5, call.reg64(s3) & 0x1ull);
@@ -487,9 +527,12 @@ afterSceGsSyncPath1:
     call.move(a0, s1);
     if (call.reg64(s7) == 0)
         goto swapBuffers;
-    call.leave64(a1, call.reg64(s3) ^ 0x1ull);
-    call.leave64(a1, call.reg64(a1) & 0x1ull);
-    call.leave(a2, 1);
+    {
+        const uint64_t a1Value2 = call.reg64(s3) ^ 0x1ull;
+        const uint64_t a1Value3 = a1Value2 & 0x1ull;
+        call.leave64(a1, a1Value3);
+        call.leave(a2, 1);
+    }
     if (call.callGuest(8, kIeGsPutDrawEnv, kAfterIeGsPutDrawEnv)) return;
 afterIeGsPutDrawEnv:
     call.leave(a0, 0);
@@ -525,23 +568,38 @@ afterIeGsHalfTexelOffsetOnOff:
         if (c)
             goto wholeOffset;
     }
-    call.move(a1, s1);
-    call.leave(a3, as<RtMainFrame>(call.sp())->evenField);
-    call.move(a0, s0);
-    call.leave(v0, call.reg(v0) + call.reg(s6));
-    call.move(a2, s3);
-    call.leave(t0, fieldAt<&Camera::viewCount>(call.reg(v0) + 0x43e0));
+    {
+        const uint64_t s1Value2 = call.reg64(s1);
+        const uint32_t evenField = as<RtMainFrame>(call.sp())->evenField;
+        const uint64_t s0Value3 = call.reg64(s0);
+        const uint32_t v0Value11 = call.reg(v0) + call.reg(s6);
+        const uint64_t s3Value = call.reg64(s3);
+        const uint32_t viewCount3 = fieldAt<&Camera::viewCount>(v0Value11 + 0x43e0);
+        call.leave(v0, v0Value11);
+        call.leave64(a0, s0Value3);
+        call.leave64(a1, s1Value2);
+        call.leave64(a2, s3Value);
+        call.leave(a3, evenField);
+        call.leave(t0, viewCount3);
+    }
     if (call.callGuest(8, kIeGsSetHalfOffsetDc, kAfterIeGsSetHalfOffsetDc1)) return;
 afterIeGsSetHalfOffsetDc1:
      goto afterIeGsSetHalfOffsetDc2;
 wholeOffset:
-    call.move(a1, s1);
-    call.move(a0, s0);
-    call.move(a2, s3);
-    call.leave(v0, call.reg(v0) + call.reg(s6));
-    call.leave(a3, 0);
-    // type: v0 Camera
-    call.leave(t0, fieldAt<&Camera::viewCount>(call.reg(v0) + 0x43e0));
+    {
+        const uint64_t s1Value3 = call.reg64(s1);
+        const uint64_t s0Value4 = call.reg64(s0);
+        const uint64_t s3Value2 = call.reg64(s3);
+        const uint32_t camera = call.reg(v0) + call.reg(s6);
+        // type: camera Camera
+        const uint32_t viewCount4 = fieldAt<&Camera::viewCount>(camera + 0x43e0);
+        call.leave(v0, camera);
+        call.leave64(a0, s0Value4);
+        call.leave64(a1, s1Value3);
+        call.leave64(a2, s3Value2);
+        call.leave(a3, 0);
+        call.leave(t0, viewCount4);
+    }
     if (call.callGuest(8, kIeGsSetHalfOffsetDc, kAfterIeGsSetHalfOffsetDc2)) return;
 afterIeGsSetHalfOffsetDc2:
     call.move(a0, s0);
@@ -651,10 +709,13 @@ afterScene:
 afterAnimationRunGlobal1:
      if (call.callGuest(8, kSoundUpdate, kAfterSoundUpdate)) return;
 afterSoundUpdate:
-    call.leave(v0, sdata->game);
-    call.leave(a0, 0x1b0000);
-    call.leave64(a0, call.reg64(a0) | 0x37c0ull);
-    call.leave(a0, call.reg(v0) + call.reg(a0));
+    {
+        const uint32_t game5 = sdata->game;
+        const uint64_t a0Value2 = 0x1b0000ull | 0x37c0ull;
+        const uint32_t a0Value3 = game5 + static_cast<uint32_t>(a0Value2);
+        call.leave(v0, game5);
+        call.leave(a0, a0Value3);
+    }
     if (call.callGuest(8, kUpdateLevelObjectSound, kAfterUpdateLevelObjectSound)) return;
 afterUpdateLevelObjectSound:
     call.leave(v0, sdata->doTweaks);
@@ -678,19 +739,27 @@ updateGame:
 afterUpdate:
     call.leave(a1, sdata->game);
 viewParticles:
-    call.leave(v0, 0x1b0000);
-    call.leave64(v0, call.reg64(v0) | 0x3dd4ull);
-    call.leave(v1, call.reg(s0) << 2);
-    call.leave(v0, call.reg(a1) + call.reg(v0));
-    // type: v0 TheGame 0x1b3dd4
-    call.leave(a3, 0x2d00);
-    call.leave(v0, call.reg(v0) + call.reg(v1));
-    call.move(a0, s0);
-    call.leave(v1, element<&TheGame::viewVehicle>(call.reg(v0)));
-    call.leave(a2, 1);
+    {
+        const uint64_t v0Value12 = 0x1b0000ull | 0x3dd4ull;
+        const uint32_t v1Value4 = call.reg(s0) << 2;
+        const uint32_t v0Value13 = call.reg(a1) + static_cast<uint32_t>(v0Value12);
+        // type: v0Value13 TheGame 0x1b3dd4
+        const uint32_t v0Value14 = v0Value13 + v1Value4;
+        const uint64_t s0Value5 = call.reg64(s0);
+        const uint32_t viewVehicle = element<&TheGame::viewVehicle>(v0Value14);
+        call.leave(v0, v0Value14);
+        call.leave(v1, viewVehicle);
+        call.leave64(a0, s0Value5);
+        call.leave(a2, 1);
+        call.leave(a3, 0x2d00);
+    }
     call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(v1), call.reg(a3)));
-    call.leave(v1, call.reg(v0) + call.reg(a1));
-    call.leave(a1, as<Vehicle>(call.reg(v1))->cs);
+    {
+        const uint32_t v1Value5 = call.reg(v0) + call.reg(a1);
+        const uint32_t cs = as<Vehicle>(v1Value5)->cs;
+        call.leave(v1, v1Value5);
+        call.leave(a1, cs);
+    }
     if (call.callGuest(8, kParticleUpdateRainViewport, kAfterParticleUpdateRainViewport)) return;
 afterParticleUpdateRainViewport:
     call.move(a0, s0);
@@ -701,10 +770,13 @@ afterParticleDraw:
     call.leave(a0, sdata->game);
     if (call.callGuest(8, kGameUpdateShadow, kAfterUpdateShadow)) return;
 afterUpdateShadow:
-    call.leave(v0, sdata->game);
-    call.leave(a0, 0x160000);
-    call.leave64(a0, call.reg64(a0) | 0x3570ull);
-    call.leave(a0, call.reg(v0) + call.reg(a0));
+    {
+        const uint32_t game6 = sdata->game;
+        const uint64_t a0Value4 = 0x160000ull | 0x3570ull;
+        const uint32_t a0Value5 = game6 + static_cast<uint32_t>(a0Value4);
+        call.leave(v0, game6);
+        call.leave(a0, a0Value5);
+    }
     if (call.callGuest(8, kSkidMarksDraw, kAfterDraw)) return;
 afterDraw:
     call.leave(a0, sdata->game);
@@ -717,9 +789,13 @@ afterViewGameIsInRearViewMode2:
     call.leave(s2, 2);
     if (call.reg64(v0) != 0)
         goto viewCounted;
-    call.leave(v0, sdata->game);
-    call.leave(v0, call.reg(v0) + call.reg(s6));
-    call.leave(s2, fieldAt<&Camera::viewCount>(call.reg(v0) + 0x43e0));
+    {
+        const uint32_t game7 = sdata->game;
+        const uint32_t v0Value15 = game7 + call.reg(s6);
+        const uint32_t viewCount5 = fieldAt<&Camera::viewCount>(v0Value15 + 0x43e0);
+        call.leave(v0, v0Value15);
+        call.leave(s2, viewCount5);
+    }
 viewCounted:
     call.leave(a0, sdata->game);
 hud:
@@ -746,9 +822,12 @@ viewDone:
     }
      goto frameEnd;
 noViews:
-    call.leave(s3, call.reg(s3) + 1);
-    as<RtMainFrame>(call.sp())->nextFrameCount = call.reg(s3);
-    call.leave(a0, 0);
+    {
+        const uint32_t s3Value3 = call.reg(s3) + 1;
+        as<RtMainFrame>(call.sp())->nextFrameCount = s3Value3;
+        call.leave(a0, 0);
+        call.leave(s3, s3Value3);
+    }
 frameEnd:
     call.leave(a1, 0);
     if (call.callGuest(8, kSceGsSyncPath, kAfterSceGsSyncPath3)) return;
@@ -771,10 +850,13 @@ afterRtTimeToReturnToShell2:
         if (call.checkpoint(32, kNextFrame)) return;
         goto nextFrame;
     }
-    call.leave(v0, call.reg(v1) + 0x5b10);
-    call.leave(a0, element<&GameData::gRtReturn>(call.reg(v0) + 0x8));
-    call.leave(v1, 2);
-    call.leave(v0, 6);
+    {
+        const uint32_t v0Value16 = call.reg(v1) + 0x5b10;
+        const uint32_t gRtReturn2 = element<&GameData::gRtReturn>(v0Value16 + 0x8);
+        call.leave(v0, 6);
+        call.leave(v1, 2);
+        call.leave(a0, gRtReturn2);
+    }
     if (call.reg64(a0) == call.reg64(v1))
         goto afterAnimationRunGlobal2;
     {
@@ -793,19 +875,33 @@ afterCleanUpVehicles:
 afterAnimationRunGlobal2:
     call.leave(a0, 0x250000);
 leave:
-    call.leave64(ra, as<RtMainFrame>(call.sp())->savedRa);
-    call.leave(v1, call.reg(a0) + 0x5b10);
-    call.leave64(fp, as<RtMainFrame>(call.sp())->savedFp);
-    call.leave(v0, element<&GameData::gRtReturn>(call.reg(v1) + 0x8));
-    call.leave64(s7, as<RtMainFrame>(call.sp())->savedS7);
-    call.leave64(s6, as<RtMainFrame>(call.sp())->savedS6);
-    call.leave64(s5, as<RtMainFrame>(call.sp())->savedS5);
-    call.leave64(s4, as<RtMainFrame>(call.sp())->savedS4);
-    call.leave64(s3, as<RtMainFrame>(call.sp())->savedS3);
-    call.leave64(s2, as<RtMainFrame>(call.sp())->savedS2);
-    call.leave64(s1, as<RtMainFrame>(call.sp())->savedS1);
-    call.leave64(s0, as<RtMainFrame>(call.sp())->savedS0);
-    element<&GameData::gRtReturn>(call.reg(a0) + 0x5b10) = 0; // gRtReturn
+    {
+        const uint64_t savedRa = as<RtMainFrame>(call.sp())->savedRa;
+        const uint32_t v1Value6 = call.reg(a0) + 0x5b10;
+        const uint64_t savedFp = as<RtMainFrame>(call.sp())->savedFp;
+        const uint32_t gRtReturn3 = element<&GameData::gRtReturn>(v1Value6 + 0x8);
+        const uint64_t savedS7 = as<RtMainFrame>(call.sp())->savedS7;
+        const uint64_t savedS6 = as<RtMainFrame>(call.sp())->savedS6;
+        const uint64_t savedS5 = as<RtMainFrame>(call.sp())->savedS5;
+        const uint64_t savedS4 = as<RtMainFrame>(call.sp())->savedS4;
+        const uint64_t savedS3 = as<RtMainFrame>(call.sp())->savedS3;
+        const uint64_t savedS2 = as<RtMainFrame>(call.sp())->savedS2;
+        const uint64_t savedS1 = as<RtMainFrame>(call.sp())->savedS1;
+        const uint64_t savedS0 = as<RtMainFrame>(call.sp())->savedS0;
+        element<&GameData::gRtReturn>(call.reg(a0) + 0x5b10) = 0; // gRtReturn
+        call.leave(v0, gRtReturn3);
+        call.leave(v1, v1Value6);
+        call.leave64(s0, savedS0);
+        call.leave64(s1, savedS1);
+        call.leave64(s2, savedS2);
+        call.leave64(s3, savedS3);
+        call.leave64(s4, savedS4);
+        call.leave64(s5, savedS5);
+        call.leave64(s6, savedS6);
+        call.leave64(s7, savedS7);
+        call.leave64(fp, savedFp);
+        call.leave64(ra, savedRa);
+    }
     call.leave(sp, call.sp() + 0xb0);
     return;
 }
@@ -857,11 +953,14 @@ TMB_ROUTINE(0x15ba28, "rtPauseRT__Fv", calls, none)
         return;
     }
     call.open64(0x50, {{s2, 0x20}, {s1, 0x10}, {ra, 0x40}, {s3, 0x30}});
-    call.leave(a0, sdata->game);
-    call.leave(v0, 0x140000);
-    call.leave64(v0, call.reg64(v0) | 0xc0d0ull);
-    call.leave(v0, call.reg(a0) + call.reg(v0));
-    call.leave(s1, 0);
+    {
+        const uint32_t game = sdata->game;
+        const uint64_t v0Value = 0x140000ull | 0xc0d0ull;
+        const uint32_t v0Value2 = game + static_cast<uint32_t>(v0Value);
+        call.leave(v0, v0Value2);
+        call.leave(a0, game);
+        call.leave(s1, 0);
+    }
 count:
     as<RtPauseRTFrame>(call.sp())->savedS0 = call.reg64(s0); // s0's save sits after the resume label, as in the original
     call.leave(v1, fieldAt<&Camera::viewCount>(call.reg(v0) + 0x43e0));
@@ -883,9 +982,14 @@ afterInputGetInput:
         if (c)
             goto released;
     }
-    call.leave(v1, call.reg(s1) << 2);
-    call.leave(s0, call.reg(v1) + call.reg(v0));
-    call.leave(a0, element<&GameData::pauseSelect>(call.reg(s0)));
+    {
+        const uint32_t v1Value = call.reg(s1) << 2;
+        const uint32_t s0Value = v1Value + call.reg(v0);
+        const uint32_t pauseSelect = element<&GameData::pauseSelect>(s0Value);
+        call.leave(v1, v1Value);
+        call.leave(a0, pauseSelect);
+        call.leave(s0, s0Value);
+    }
     {
         const bool c = call.reg64(a0) != 0;
         call.leave(a0, sdata->game);
@@ -899,19 +1003,27 @@ afterShellSetPlayerThatPaused:
     element<&GameData::pauseSelect>(call.reg(s0)) = call.reg(s2);
     goto reloadGame;
 released:
-    call.leave(v1, call.reg(s3) + 0x5b00);
-    call.leave(v0, call.reg(s1) << 2);
-    call.leave(v0, call.reg(v0) + call.reg(v1));
-    element<&GameData::pauseSelect>(call.reg(v0)) = 0;
+    {
+        const uint32_t v1Value2 = call.reg(s3) + 0x5b00;
+        const uint32_t v0Value3 = call.reg(s1) << 2;
+        const uint32_t v0Value4 = v0Value3 + v1Value2;
+        element<&GameData::pauseSelect>(v0Value4) = 0;
+        call.leave(v0, v0Value4);
+        call.leave(v1, v1Value2);
+    }
 reloadGame:
     call.leave(a0, sdata->game);
 playerDone:
-    call.leave(v1, 0x140000);
-    call.leave64(v1, call.reg64(v1) | 0xc0d0ull);
-    call.leave(s1, call.reg(s1) + 1);
-    call.leave(v1, call.reg(a0) + call.reg(v1));
-    call.leave(v0, fieldAt<&Camera::viewCount>(call.reg(v1) + 0x43e0));
-    call.leave(v0, static_cast<int64_t>(call.reg64(s1)) < static_cast<int64_t>(call.reg64(v0)));
+    {
+        const uint64_t v1Value3 = 0x140000ull | 0xc0d0ull;
+        const uint32_t s1Value = call.reg(s1) + 1;
+        const uint32_t v1Value4 = call.reg(a0) + static_cast<uint32_t>(v1Value3);
+        const uint32_t viewCount = fieldAt<&Camera::viewCount>(v1Value4 + 0x43e0);
+        const uint32_t v0Value5 = static_cast<int64_t>(wide(s1Value)) < static_cast<int64_t>(wide(viewCount));
+        call.leave(v0, v0Value5);
+        call.leave(v1, v1Value4);
+        call.leave(s1, s1Value);
+    }
     if (call.reg64(v0) != 0)
     {
         if (call.checkpoint(32, kNextPlayer)) return;
@@ -921,11 +1033,16 @@ playersDone:
     call.leave(v0, 0x1a0000);
     if (call.reg64(s2) == 0)
         goto finish;
-    call.leave64(v0, call.reg64(v0) | 0x8000ull);
-    call.leave(v0, call.reg(a0) + call.reg(v0));
-    // type: v0 TheGame 0x1a8000
-    call.leave(v1, fieldAt<&TheGame::gameMode>(call.reg(v0) + 0x6650));
-    call.leave64(ra, as<RtPauseRTFrame>(call.sp())->savedRa);
+    {
+        const uint64_t v0Value6 = call.reg64(v0) | 0x8000ull;
+        const uint32_t v0Value7 = call.reg(a0) + static_cast<uint32_t>(v0Value6);
+        // type: v0Value7 TheGame 0x1a8000
+        const uint32_t gameMode = fieldAt<&TheGame::gameMode>(v0Value7 + 0x6650);
+        const uint64_t savedRa = as<RtPauseRTFrame>(call.sp())->savedRa;
+        call.leave(v0, v0Value7);
+        call.leave(v1, gameMode);
+        call.leave64(ra, savedRa);
+    }
     if (call.reg64(v1) != 0)
         goto returnReason2;
     call.leave(a0, 1);
@@ -1004,9 +1121,12 @@ TMB_ROUTINE(0x15bb80, "rtTimeToReturnToShell__Fi", calls, none)
     call.leave(v0, element<&GameData::gRtReturn>(call.reg(a1) + 0x4));
     if (call.reg64(a0) == 0)
         goto checkDelay;
-    call.leave(v0, call.reg(v0) - 0x1);
-    element<&GameData::gRtReturn>(call.reg(a1) + 0x4) = call.reg(v0);
-    call.leave(v0, element<&GameData::gRtReturn>(call.reg(a1) + 0x4));
+    {
+        const uint32_t v0Value = call.reg(v0) - 0x1;
+        element<&GameData::gRtReturn>(call.reg(a1) + 0x4) = v0Value;
+        const uint32_t gRtReturn2 = element<&GameData::gRtReturn>(call.reg(a1) + 0x4);
+        call.leave(v0, gRtReturn2);
+    }
 checkDelay:
     {
         const bool c = static_cast<int64_t>(call.reg64(v0)) >= 0;
@@ -1014,20 +1134,26 @@ checkDelay:
         if (c)
             goto finish;
     }
-    call.leave(v0, sdata->game);
-    call.leave(v1, 0x140000);
-    call.leave64(v1, call.reg64(v1) | 0xc0d0ull);
-    call.leave(v0, call.reg(v0) + call.reg(v1));
-    call.leave(a0, fieldAt<&Camera::viewCount>(call.reg(v0) + 0x43e0));
-    call.leave(s1, 0);
+    {
+        const uint32_t game = sdata->game;
+        const uint64_t v1Value = 0x140000ull | 0xc0d0ull;
+        const uint32_t v0Value2 = game + static_cast<uint32_t>(v1Value);
+        const uint32_t viewCount = fieldAt<&Camera::viewCount>(v0Value2 + 0x43e0);
+        call.leave(v0, v0Value2);
+        call.leave64(v1, v1Value);
+        call.leave(a0, viewCount);
+        call.leave(s1, 0);
+    }
     if (static_cast<int64_t>(call.reg64(a0)) <= 0)
         goto return1;
     goto pads;
 firstPad:
     call.leave(s1, 0);
 pads:
-    call.leave(s2, 0x140000);
-    call.leave64(s2, call.reg64(s2) | 0xc0d0ull);
+    {
+        const uint64_t s2Value = 0x140000ull | 0xc0d0ull;
+        call.leave64(s2, s2Value);
+    }
 nextPad:
     call.move(a0, s1);
     if (call.callGuest(8, kInputGetPlayerPad, kAfterInputGetPlayerPad)) return;
@@ -1050,10 +1176,14 @@ afterInputStopLgSmallActuatorEffect:
     call.leave(a1, 0);
     if (call.callGuest(8, kInputSetSpringSaturation, kAfterInputSetSpringSaturation)) return;
 afterInputSetSpringSaturation:
-    call.leave(v0, sdata->game);
-    call.leave(v0, call.reg(v0) + call.reg(s2));
-    call.leave(v1, fieldAt<&Camera::viewCount>(call.reg(v0) + 0x43e0));
-    call.leave(v1, static_cast<int64_t>(call.reg64(s1)) < static_cast<int64_t>(call.reg64(v1)));
+    {
+        const uint32_t game2 = sdata->game;
+        const uint32_t v0Value3 = game2 + call.reg(s2);
+        const uint32_t viewCount2 = fieldAt<&Camera::viewCount>(v0Value3 + 0x43e0);
+        const uint32_t v1Value2 = static_cast<int64_t>(call.reg64(s1)) < static_cast<int64_t>(wide(viewCount2));
+        call.leave(v0, v0Value3);
+        call.leave(v1, v1Value2);
+    }
     if (call.reg64(v1) != 0)
     {
         if (call.checkpoint(32, kNextPad)) return;
@@ -1123,13 +1253,17 @@ afterGameTerminateAllBurningMen:
     call.leave(a0, sdata->game);
     if (call.callGuest(8, kSavePlayerState, kAfterSavePlayerState)) return;
 afterSavePlayerState:
-    call.leave(a1, sdata->game);
-    call.leave(v0, 0x1b0000);
-    call.leave(v1, 1);
-    call.leave(v0, call.reg(a1) + call.reg(v0));
-    // type: v0 TheGame 0x1b0000
-    call.leave(a0, fieldAt<&TheGame::level>(call.reg(v0) + 0x3db0));
-    call.leave(v0, static_cast<int64_t>(call.reg64(a0)) < 2);
+    {
+        const uint32_t game = sdata->game;
+        const uint32_t v0Value = game + 0x1b0000u;
+        // type: v0Value TheGame 0x1b0000
+        const uint32_t level = fieldAt<&TheGame::level>(v0Value + 0x3db0);
+        const uint32_t v0Value2 = static_cast<int64_t>(wide(level)) < 2;
+        call.leave(v0, v0Value2);
+        call.leave(v1, 1);
+        call.leave(a0, level);
+        call.leave(a1, game);
+    }
     if (call.reg64(a0) == call.reg64(v1))
         goto junkyard;
     if (call.reg64(v0) == 0)
@@ -1157,16 +1291,20 @@ suburb:
     call.jumpGuest(kSuburbCleanupOnShutdown);
     return;
 freeway:
-    call.leave(a0, 0x160000);
-    call.leave64(a0, call.reg64(a0) | 0x3070ull);
-    call.leave(a0, call.reg(a1) + call.reg(a0));
+    {
+        const uint64_t a0Value = 0x160000ull | 0x3070ull;
+        const uint32_t a0Value2 = call.reg(a1) + static_cast<uint32_t>(a0Value);
+        call.leave(a0, a0Value2);
+    }
     finish();
     call.jumpGuest(kFreewayCleanupOnShutdown);
     return;
 prison:
-    call.leave(a0, 0x160000);
-    call.leave64(a0, call.reg64(a0) | 0x2ee0ull);
-    call.leave(a0, call.reg(a1) + call.reg(a0));
+    {
+        const uint64_t a0Value3 = 0x160000ull | 0x2ee0ull;
+        const uint32_t a0Value4 = call.reg(a1) + static_cast<uint32_t>(a0Value3);
+        call.leave(a0, a0Value4);
+    }
     call.leave(sp, call.sp() + 0x10);
     call.jumpGuest(kPrisonCleanupOnShutdown);
     return;

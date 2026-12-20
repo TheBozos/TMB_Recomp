@@ -4,6 +4,7 @@
 #include "records/FontInfo.h"
 #include <bit>
 using tmb::decomp::as;
+using tmb::decomp::wide;
 using tmb::decomp::records::FontInfo;
 #include "smalldata.h"
 using tmb::decomp::sdata;
@@ -477,11 +478,16 @@ TMB_ROUTINE(0x1c4568, "fontSpritePrintCentered__FiPc", calls, none)
     if (call.from != kMeasured)
     {
         call.open64(0x40, {{s1, 0x10}, {s0, 0}, {s2, 0x20}, {ra, 0x30}});
-        call.move(s1, a0);
-        call.leave(s0, sym::fontInfo + (call.reg(s1) << 5));
-        call.move(s2, a1);
-        call.leave(v0, 1);
-        as<FontInfo>(call.reg(s0))->centred = 1;
+        {
+            const uint64_t a0Value = call.reg64(a0);
+            const uint32_t s0Value = sym::fontInfo + (static_cast<uint32_t>(a0Value) << 5);
+            const uint64_t a1Value = call.reg64(a1);
+            as<FontInfo>(s0Value)->centred = 1;
+            call.leave(v0, 1);
+            call.leave(s0, s0Value);
+            call.leave64(s1, a0Value);
+            call.leave64(s2, a1Value);
+        }
         if (call.callGuest(8, kStringWidth, kMeasured))
             return;
     }
@@ -736,32 +742,46 @@ TMB_ROUTINE(0x1c47d8, "fontSpritePrint__FiPc", calls, none)
         return;
     }
     call.open64(0x40, {{s2, 0x20}, {s1, 0x10}, {s0, 0}, {ra, 0x30}});
-    call.leave(v0, 0x500000);
-    call.leave(v0, call.reg(v0) + 0x4540);
-    // fontInfo;
-    call.move(s2, a0);
-    call.move(s1, a1);
-    call.leave(v1, call.reg(s2) << 5);
-    call.leave(s0, call.reg(v1) + call.reg(v0));
-    call.leave(a1, call.read<uint8_t>(call.reg(s1)));
-    call.move(v0, a1);
+    {
+        // fontInfo;
+        const uint64_t a0Value = call.reg64(a0);
+        const uint64_t a1Value = call.reg64(a1);
+        const uint32_t v1Value = static_cast<uint32_t>(a0Value) << 5;
+        const uint32_t s0Value = v1Value + sym::fontInfo.address;
+        const uint32_t a1Value2 = call.read<uint8_t>(static_cast<uint32_t>(a1Value));
+        call.leave(v0, a1Value2);
+        call.leave(v1, v1Value);
+        call.leave(a1, a1Value2);
+        call.leave(s0, s0Value);
+        call.leave64(s1, a1Value);
+        call.leave64(s2, a0Value);
+    }
     if (call.reg64(v0) == 0)
     {
         as<FontInfo>(call.reg(s0))->centred = 0;
         goto done;
     }
 nextChar:
-    call.leave(v0, call.reg(v0) - 0x8);
-    call.leave(v0, call.reg(v0) << 24);
-    call.leave(a0, static_cast<uint32_t>(static_cast<int32_t>(call.reg(v0)) >> 24));
-    call.leave(v1, call.reg64(a0) < 0x19ull);
-    call.leave(v0, 0x4f0000);
+    {
+        const uint32_t v0Value = call.reg(v0) - 0x8;
+        const uint32_t v0Value2 = v0Value << 24;
+        const uint32_t a0Value2 = static_cast<uint32_t>(static_cast<int32_t>(v0Value2) >> 24);
+        const uint32_t v1Value2 = wide(a0Value2) < 0x19ull;
+        call.leave(v0, 0x4f0000);
+        call.leave(v1, v1Value2);
+        call.leave(a0, a0Value2);
+    }
     if (call.reg64(v1) == 0)
         goto draw;
-    call.leave(v1, call.reg(a0) << 2);
-    call.leave(v0, call.reg(v0) + 0x2230);
-    call.leave(v1, call.reg(v1) + call.reg(v0));
-    call.leave(a0, as<FontInfo>(call.reg(v1) - 0x1c)->centred);
+    {
+        const uint32_t v1Value3 = call.reg(a0) << 2;
+        const uint32_t v0Value3 = call.reg(v0) + 0x2230;
+        const uint32_t v1Value4 = v1Value3 + v0Value3;
+        const uint32_t centred = as<FontInfo>(v1Value4 - 0x1c)->centred;
+        call.leave(v0, v0Value3);
+        call.leave(v1, v1Value4);
+        call.leave(a0, centred);
+    }
     {
         const uint32_t target = call.reg(a0);
         switch (target) { case 0x1c4860: goto backspace; case 0x1c48d4: goto draw; case 0x1c4870: goto newline; case 0x1c48bc: goto verticalTab; case 0x1c4880: goto carriageReturn; case 0x1c4848: goto space; default: break; }
@@ -769,11 +789,16 @@ nextChar:
         return;
     }
 space:
-    call.leave(v1, as<FontInfo>(call.reg(s0))->penX);
-    call.leave(s1, call.reg(s1) + 1);
-    call.leave(v0, std::bit_cast<uint16_t>(as<FontInfo>(call.reg(s0))->advance));
-    call.leave(v1, call.reg(v1) + call.reg(v0));
-    as<FontInfo>(call.reg(s0))->penX = call.reg(v1);
+    {
+        const uint32_t penX = as<FontInfo>(call.reg(s0))->penX;
+        const uint32_t s1Value = call.reg(s1) + 1;
+        const uint32_t advance = std::bit_cast<uint16_t>(as<FontInfo>(call.reg(s0))->advance);
+        const uint32_t v1Value5 = penX + advance;
+        as<FontInfo>(call.reg(s0))->penX = v1Value5;
+        call.leave(v0, advance);
+        call.leave(v1, v1Value5);
+        call.leave(s1, s1Value);
+    }
     goto next;
 backspace:
     call.leave(v1, std::bit_cast<uint16_t>(as<FontInfo>(call.reg(s0) + 0x4)->lineHeight));
@@ -781,10 +806,14 @@ backspace:
     call.leave(v0, std::bit_cast<uint16_t>(as<FontInfo>(call.reg(s0) + 0x2)->lineHeight));
     goto setX;
 newline:
-    call.leave(v0, as<FontInfo>(call.reg(s0))->penY);
-    call.leave(v1, std::bit_cast<uint16_t>(as<FontInfo>(call.reg(s0))->lineHeight));
-    call.leave(v0, call.reg(v0) + call.reg(v1));
-    as<FontInfo>(call.reg(s0))->penY = call.reg(v0);
+    {
+        const uint32_t penY = as<FontInfo>(call.reg(s0))->penY;
+        const uint32_t lineHeight = std::bit_cast<uint16_t>(as<FontInfo>(call.reg(s0))->lineHeight);
+        const uint32_t v0Value4 = penY + lineHeight;
+        as<FontInfo>(call.reg(s0))->penY = v0Value4;
+        call.leave(v0, v0Value4);
+        call.leave(v1, lineHeight);
+    }
 carriageReturn:
     call.leave(v0, as<FontInfo>(call.reg(s0))->centred);
     call.move(a0, s2);
@@ -802,25 +831,37 @@ setX:
     goto next;
 toMargin:
     // type: s0 FontInfo
-    call.leave(v0, as<FontInfo>(call.reg(s0))->lineStartX);
-    call.leave(s1, call.reg(s1) + 1);
-    as<FontInfo>(call.reg(s0))->penX = call.reg(v0);
+    {
+        const uint32_t lineStartX = as<FontInfo>(call.reg(s0))->lineStartX;
+        const uint32_t s1Value2 = call.reg(s1) + 1;
+        as<FontInfo>(call.reg(s0))->penX = lineStartX;
+        call.leave(v0, lineStartX);
+        call.leave(s1, s1Value2);
+    }
     goto next;
 verticalTab:
     // type: s0 FontInfo
-    call.leave(v1, as<FontInfo>(call.reg(s0))->penY);
-    call.leave(s1, call.reg(s1) + 1);
-    call.leave(v0, std::bit_cast<uint16_t>(as<FontInfo>(call.reg(s0))->lineHeight));
-    call.leave(v1, call.reg(v1) + call.reg(v0));
-    as<FontInfo>(call.reg(s0))->penY = call.reg(v1);
+    {
+        const uint32_t penY2 = as<FontInfo>(call.reg(s0))->penY;
+        const uint32_t s1Value3 = call.reg(s1) + 1;
+        const uint32_t lineHeight2 = std::bit_cast<uint16_t>(as<FontInfo>(call.reg(s0))->lineHeight);
+        const uint32_t v1Value6 = penY2 + lineHeight2;
+        as<FontInfo>(call.reg(s0))->penY = v1Value6;
+        call.leave(v0, lineHeight2);
+        call.leave(v1, v1Value6);
+        call.leave(s1, s1Value3);
+    }
     goto next;
 draw:
-    call.leave(a1, call.reg(a1) << 24);
-    call.leave(a2, 0x500000);
-    call.leave(a1, static_cast<uint32_t>(static_cast<int32_t>(call.reg(a1)) >> 24));
-    call.leave(a2, call.reg(a2) + 0x4580);
-    // packetBuf_504580;
-    call.move(a0, s2);
+    {
+        const uint32_t a1Value3 = call.reg(a1) << 24;
+        const uint32_t a1Value4 = static_cast<uint32_t>(static_cast<int32_t>(a1Value3) >> 24);
+        // packetBuf_504580;
+        const uint64_t s2Value = call.reg64(s2);
+        call.leave64(a0, s2Value);
+        call.leave(a1, a1Value4);
+        call.leave(a2, sym::packetBuf_504580.address);
+    }
     if (call.callGuest(8, kFontBuildPrim, kAfterFontBuildPrim)) return;
 afterFontBuildPrim:
     call.leave(s1, call.reg(s1) + 1);
@@ -850,16 +891,23 @@ TMB_ROUTINE(0x1c44a8, "fontSpritePrintXY__FiiiPc", calls, none)
     {
         kFontSpritePrint = 0x1c47d8
     };
-    call.leave(v1, call.reg(a0) << 5);
-    call.leave(v0, sym::fontInfo);
-    call.leave(t0, call.reg(a1) << 4);
-    call.leave(v1, call.reg(v1) + call.reg(v0));
-    call.leave(a2, call.reg(a2) << 4);
-    as<FontInfo>(call.reg(v1))->penX = call.reg(t0);
-    call.move(a1, a3);
-    as<FontInfo>(call.reg(v1))->penY = call.reg(a2);
-    as<FontInfo>(call.reg(v1))->centred = 0;
-    as<FontInfo>(call.reg(v1))->lineStartX = call.reg(t0);
+    {
+        const uint32_t v1Value = call.reg(a0) << 5;
+        const uint32_t v0Value = sym::fontInfo;
+        const uint32_t t0Value = call.reg(a1) << 4;
+        const uint32_t v1Value2 = v1Value + v0Value;
+        const uint32_t a2Value = call.reg(a2) << 4;
+        as<FontInfo>(v1Value2)->penX = t0Value;
+        const uint64_t a3Value = call.reg64(a3);
+        as<FontInfo>(v1Value2)->penY = a2Value;
+        as<FontInfo>(v1Value2)->centred = 0;
+        as<FontInfo>(v1Value2)->lineStartX = t0Value;
+        call.leave(v0, v0Value);
+        call.leave(v1, v1Value2);
+        call.leave64(a1, a3Value);
+        call.leave(a2, a2Value);
+        call.leave(t0, t0Value);
+    }
     call.jumpGuest(kFontSpritePrint);
     return;
 }
@@ -890,27 +938,41 @@ TMB_ROUTINE(0x1c44d8, "fontSpritePrintCenteredXY__FiiiPc", calls, none)
         return;
     }
     call.open64(0x60, {{s3, 0x30}, {s1, 0x10}, {s4, 0x40}, {s0, 0}, {s2, 0x20}, {ra, 0x50}});
-    call.leave(v0, sym::fontInfo);
-    call.move(s3, a0);
-    call.leave(s1, call.reg(s3) << 5);
-    call.leave(s1, call.reg(s1) + call.reg(v0));
-    call.move(s4, a3);
-    call.move(s0, a1);
-    call.leave(v0, 1);
-    call.move(s2, a2);
-    as<FontInfo>(call.reg(s1))->centred = call.reg(v0);
-    call.move(a1, s4);
+    {
+        const uint32_t v0Value = sym::fontInfo;
+        const uint64_t a0Value = call.reg64(a0);
+        const uint32_t s1Value = static_cast<uint32_t>(a0Value) << 5;
+        const uint32_t s1Value2 = s1Value + v0Value;
+        const uint64_t a3Value = call.reg64(a3);
+        const uint64_t a1Value = call.reg64(a1);
+        const uint64_t a2Value = call.reg64(a2);
+        as<FontInfo>(s1Value2)->centred = 1u;
+        call.leave(v0, 1);
+        call.leave64(a1, a3Value);
+        call.leave64(s0, a1Value);
+        call.leave(s1, s1Value2);
+        call.leave64(s2, a2Value);
+        call.leave64(s3, a0Value);
+        call.leave64(s4, a3Value);
+    }
     if (call.callGuest(8, kFontStringWidth, kMeasured)) return;
 measured:
-    call.leave(s0, call.reg(s0) << 4);
-    call.leave(v0, static_cast<uint32_t>(static_cast<int32_t>(call.reg(v0)) >> 1));
-    call.leave(v0, call.reg(s0) - call.reg(v0));
-    call.leave(s2, call.reg(s2) << 4);
-    as<FontInfo>(call.reg(s1))->lineStartX = call.reg(s0);
-    call.move(a0, s3);
-    as<FontInfo>(call.reg(s1))->penY = call.reg(s2);
-    call.move(a1, s4);
-    as<FontInfo>(call.reg(s1))->penX = call.reg(v0);
+    {
+        const uint32_t s0Value = call.reg(s0) << 4;
+        const uint32_t v0Value2 = static_cast<uint32_t>(static_cast<int32_t>(call.reg(v0)) >> 1);
+        const uint32_t v0Value3 = s0Value - v0Value2;
+        const uint32_t s2Value = call.reg(s2) << 4;
+        as<FontInfo>(call.reg(s1))->lineStartX = s0Value;
+        const uint64_t s3Value = call.reg64(s3);
+        as<FontInfo>(call.reg(s1))->penY = s2Value;
+        const uint64_t s4Value = call.reg64(s4);
+        as<FontInfo>(call.reg(s1))->penX = v0Value3;
+        call.leave(v0, v0Value3);
+        call.leave64(a0, s3Value);
+        call.leave64(a1, s4Value);
+        call.leave(s0, s0Value);
+        call.leave(s2, s2Value);
+    }
     finish();
     call.jumpGuest(kFontSpritePrint);
     return;
@@ -958,25 +1020,27 @@ TMB_ROUTINE(0x1c3e48, "fontInit__F10_vramAddrs", calls, none)
         return;
     }
     call.open64(0x70, {{s1, 0x10}, {s0, 0}, {s5, 0x50}, {s4, 0x40}, {s3, 0x30}, {s2, 0x20}, {ra, 0x60}});
-    call.leave(v0, 1);
-    call.leave(s1, 0x100);
-    call.leave(s0, 0x500000);
-    call.leave(s5, 0x1400);
-    call.leave(s4, 0xf0);
-    call.leave(s3, 0xc0);
-    as<FontInfo>(call.reg(s0) + 0x4540)->cellStepU = call.reg(s1); // fontInfo
-    call.move(s2, a0);
-    call.leave(s0, call.reg(s0) + 0x4540); // fontInfo
-    sdata->fontFirstFrame = call.reg(v0);
-    call.leave(a0, 0);
-    as<FontInfo>(call.reg(s0))->cellStepV = call.reg(s1);
-    as<FontInfo>(call.reg(s0))->glyphSizeU = call.reg(s3);
-    as<FontInfo>(call.reg(s0))->glyphSizeV = call.reg(s4);
-    as<FontInfo>(call.reg(s0))->initLimit = call.reg(s5);
-    as<FontInfo>(call.reg(s0))->penX = 0;
-    as<FontInfo>(call.reg(s0))->penY = 0;
-    as<FontInfo>(call.reg(s0))->lineStartX = 0;
-    as<FontInfo>(call.reg(s0))->centred = 0;
+    {
+        as<FontInfo>(0x500000u + 0x4540)->cellStepU = 0x100u; // fontInfo
+        const uint64_t a0Value = call.reg64(a0);
+        sdata->fontFirstFrame = 1u;
+        as<FontInfo>(sym::fontInfo.address)->cellStepV = 0x100u;
+        as<FontInfo>(sym::fontInfo.address)->glyphSizeU = 0xc0u;
+        as<FontInfo>(sym::fontInfo.address)->glyphSizeV = 0xf0u;
+        as<FontInfo>(sym::fontInfo.address)->initLimit = 0x1400u;
+        as<FontInfo>(sym::fontInfo.address)->penX = 0;
+        as<FontInfo>(sym::fontInfo.address)->penY = 0;
+        as<FontInfo>(sym::fontInfo.address)->lineStartX = 0;
+        as<FontInfo>(sym::fontInfo.address)->centred = 0;
+        call.leave(v0, 1);
+        call.leave(a0, 0);
+        call.leave(s0, sym::fontInfo.address);
+        call.leave(s1, 0x100);
+        call.leave64(s2, a0Value);
+        call.leave(s3, 0xc0);
+        call.leave(s4, 0xf0);
+        call.leave(s5, 0x1400);
+    }
     if (call.callGuest(8, kFontSetDefaultColor, kFont0Colored)) return;
 font0Colored:
     call.leave(s0, call.reg(s0) + 0x20);
@@ -998,29 +1062,39 @@ font1Colored:
     call.leave(a0, 1);
     if (call.callGuest(8, kFontSetDefaultSize, kFont1Sized)) return;
 font1Sized:
-    call.leave(a2, call.reg(s2) - 0x840);
-    call.leave(v0, 0xffffffff);
-    call.leave(a0, static_cast<int64_t>(call.reg64(v0)) < static_cast<int64_t>(call.reg64(a2)));
-    call.leave(v1, call.reg(s2) - 0x40);
-    call.leave(v0, static_cast<int64_t>(call.reg64(v0)) < static_cast<int64_t>(call.reg64(v1)));
-    call.leave(a1, call.reg(s2) - 0x801);
-    call.leave(s0, call.reg(s2) - 0x1);
+    {
+        const uint32_t a2Value = call.reg(s2) - 0x840;
+        const uint32_t a0Value2 = static_cast<int64_t>(0xffffffffffffffffull) < static_cast<int64_t>(wide(a2Value));
+        const uint32_t v1Value = call.reg(s2) - 0x40;
+        const uint32_t v0Value = static_cast<int64_t>(0xffffffffffffffffull) < static_cast<int64_t>(wide(v1Value));
+        const uint32_t a1Value = call.reg(s2) - 0x801;
+        const uint32_t s0Value = call.reg(s2) - 0x1;
+        call.leave(v0, v0Value);
+        call.leave(v1, v1Value);
+        call.leave(a0, a0Value2);
+        call.leave(a1, a1Value);
+        call.leave(a2, a2Value);
+        call.leave(s0, s0Value);
+    }
     if (call.reg64(a0) != 0)
         call.leave64(a1, call.reg64(a2));
     if (call.reg64(v0) != 0)
         call.leave64(s0, call.reg64(v1));
-    call.leave(a1, call.reg(a1) << 10);
-    call.leave(s0, call.reg(s0) << 10);
-    call.leave(a0, 0x500000);
-    call.leave(s0, static_cast<uint32_t>(static_cast<int32_t>(call.reg(s0)) >> 16));
-    call.leave(a0, call.reg(a0) + 0x4480); // fontLoadImage
-    call.leave(a1, static_cast<uint32_t>(static_cast<int32_t>(call.reg(a1)) >> 16));
-    call.leave(a2, 2);
-    call.leave(a3, 0x14);
-    call.leave(t0, 0);
-    call.leave(t1, 0);
-    call.leave(t2, 0x80);
-    call.leave(t3, 0x80);
+    {
+        const uint32_t a1Value2 = call.reg(a1) << 10;
+        const uint32_t s0Value2 = call.reg(s0) << 10;
+        const uint32_t s0Value3 = static_cast<uint32_t>(static_cast<int32_t>(s0Value2) >> 16);
+        const uint32_t a1Value3 = static_cast<uint32_t>(static_cast<int32_t>(a1Value2) >> 16);
+        call.leave(a0, sym::fontLoadImage.address);
+        call.leave(a1, a1Value3);
+        call.leave(a2, 2);
+        call.leave(a3, 0x14);
+        call.leave(t0, 0);
+        call.leave(t1, 0);
+        call.leave(t2, 0x80);
+        call.leave(t3, 0x80);
+        call.leave(s0, s0Value3);
+    }
     if (call.callGuest(8, kSceGsSetDefLoadImage, kTextureSet)) return;
 textureSet:
     call.move(a1, s0);
@@ -1087,12 +1161,20 @@ TMB_ROUTINE(0x1c4918, "fontBuildPrim__FicP6QwData", calls, none)
         return;
     }
     call.open64(0x50, {{s2, 0x30}, {s1, 0x20}, {s0, 0x10}, {ra, 0x40}});
-    call.leave(a1, call.reg(a1) << 24);
-    call.leave(a0, call.reg(a0) << 5);
-    call.leave(v0, sym::fontInfo);
-    call.leave(s1, static_cast<uint32_t>(static_cast<int32_t>(call.reg(a1)) >> 24));
-    call.leave(s0, call.reg(a0) + call.reg(v0));
-    call.move(s2, a2);
+    {
+        const uint32_t a1Value = call.reg(a1) << 24;
+        const uint32_t a0Value = call.reg(a0) << 5;
+        const uint32_t v0Value = sym::fontInfo;
+        const uint32_t s1Value = static_cast<uint32_t>(static_cast<int32_t>(a1Value) >> 24);
+        const uint32_t s0Value = a0Value + v0Value;
+        const uint64_t a2Value = call.reg64(a2);
+        call.leave(v0, v0Value);
+        call.leave(a0, a0Value);
+        call.leave(a1, a1Value);
+        call.leave(s0, s0Value);
+        call.leave(s1, s1Value);
+        call.leave64(s2, a2Value);
+    }
     if (call.callGuest(8, kViewGetCurView, kGotView)) return;
 gotView:
     call.move(a0, v0);
@@ -1107,94 +1189,132 @@ gotViewAgain:
     call.leave64(a2, call.reg64(sp) | 0xcull);
     if (call.callGuest(8, kViewGetWH, kGotSize)) return;
 gotSize:
-    call.leave(a1, as<FontBuildPrimFrame>(call.sp())->centerX);
-    call.leave(a2, call.reg(s1) - 0x61);
-    call.leave(v1, as<FontBuildPrimFrame>(call.sp())->viewWidth);
-    call.leave(a2, call.reg64(a2) < 0x1aull);
-    call.leave(a0, as<FontBuildPrimFrame>(call.sp())->centerY);
-    call.leave(a1, call.reg(a1) << 4);
-    call.leave(v0, as<FontBuildPrimFrame>(call.sp())->viewHeight);
-    call.leave(v1, call.reg(v1) << 3);
-    call.leave(a0, call.reg(a0) << 4);
-    call.leave(t6, call.reg(a1) - call.reg(v1));
-    call.leave(v0, call.reg(v0) << 3);
-    call.leave(t5, call.reg(a0) - call.reg(v0));
+    {
+        const uint32_t centerX = as<FontBuildPrimFrame>(call.sp())->centerX;
+        const uint32_t a2Value2 = call.reg(s1) - 0x61;
+        const uint32_t viewWidth = as<FontBuildPrimFrame>(call.sp())->viewWidth;
+        const uint32_t a2Value3 = wide(a2Value2) < 0x1aull;
+        const uint32_t centerY = as<FontBuildPrimFrame>(call.sp())->centerY;
+        const uint32_t a1Value2 = centerX << 4;
+        const uint32_t viewHeight = as<FontBuildPrimFrame>(call.sp())->viewHeight;
+        const uint32_t v1Value = viewWidth << 3;
+        const uint32_t a0Value2 = centerY << 4;
+        const uint32_t t6Value = a1Value2 - v1Value;
+        const uint32_t v0Value2 = viewHeight << 3;
+        const uint32_t t5Value = a0Value2 - v0Value2;
+        call.leave(v0, v0Value2);
+        call.leave(v1, v1Value);
+        call.leave(a0, a0Value2);
+        call.leave(a1, a1Value2);
+        call.leave(a2, a2Value3);
+        call.leave(t5, t5Value);
+        call.leave(t6, t6Value);
+    }
     if (call.reg64(a2) == 0)
         goto tag;
-    call.leave(v0, call.reg(s1) - 0x20);
-    call.leave(v0, call.reg(v0) << 24);
-    call.leave(s1, static_cast<uint32_t>(static_cast<int32_t>(call.reg(v0)) >> 24));
+    {
+        const uint32_t v0Value3 = call.reg(s1) - 0x20;
+        const uint32_t v0Value4 = v0Value3 << 24;
+        const uint32_t s1Value2 = static_cast<uint32_t>(static_cast<int32_t>(v0Value4) >> 24);
+        call.leave(v0, v0Value4);
+        call.leave(s1, s1Value2);
+    }
 tag:
     call.leave(v0, sdata->previousGifTagType);
     call.leave(a0, 2);
     call.leave(v1, sdata->QuadCnt);
     if (call.reg64(v0) == call.reg64(a0))
         goto sprite;
-    call.leave(a1, 0x44000000);
-    call.leave64(a1, call.reg64(a1) << 32);
-    call.leave64(a1, call.reg64(a1) | 0x1ull);
-    sdata->previousGifTagType = call.reg(a0);
-    call.leave(v0, call.reg(v1) << 4);
-    sdata->previousGifTagLocation = call.reg(v1);
-    call.leave(v0, call.reg(v0) + call.reg(s2));
-    call.leave(a0, kTagRegs);
-    // type: v0 QwData
-    call.leave(v1, call.reg(v1) + 1);
-    as<QwData>(call.reg(v0))->dword1 = call.reg64(a0);
-    as<QwData>(call.reg(v0))->dword0 = call.reg64(a1);
-    sdata->QuadCnt = call.reg(v1);
+    {
+        const uint64_t a1Value3 = 0x44000000ull << 32;
+        const uint64_t a1Value4 = a1Value3 | 0x1ull;
+        sdata->previousGifTagType = call.reg(a0);
+        const uint32_t v0Value5 = call.reg(v1) << 4;
+        sdata->previousGifTagLocation = call.reg(v1);
+        const uint32_t qwData = v0Value5 + call.reg(s2);
+        const uint32_t a0Value3 = kTagRegs;
+        // type: qwData QwData
+        const uint32_t v1Value2 = call.reg(v1) + 1;
+        as<QwData>(qwData)->dword1 = wide(a0Value3);
+        as<QwData>(qwData)->dword0 = a1Value4;
+        sdata->QuadCnt = v1Value2;
+        call.leave(v0, qwData);
+        call.leave(v1, v1Value2);
+        call.leave(a0, a0Value3);
+        call.leave64(a1, a1Value4);
+    }
 sprite:
-    call.leave(v0, call.reg(s1) - 0x21);
-    // type: s0 FontInfo
-    call.leave(a3, as<FontInfo>(call.reg(s0))->cellStepU);
-    call.leave(a0, static_cast<uint32_t>(static_cast<int32_t>(call.reg(v0)) >> 3));
-    call.leave(t0, as<FontInfo>(call.reg(s0))->cellStepV);
-    call.leave(v1, call.reg(a0) << 3);
-    call.leave(t2, sdata->QuadCnt);
-    call.leave(v0, call.reg(v0) - call.reg(v1));
+    {
+        const uint32_t v0Value6 = call.reg(s1) - 0x21;
+        // type: s0 FontInfo
+        const uint32_t cellStepU = as<FontInfo>(call.reg(s0))->cellStepU;
+        const uint32_t a0Value4 = static_cast<uint32_t>(static_cast<int32_t>(v0Value6) >> 3);
+        const uint32_t cellStepV = as<FontInfo>(call.reg(s0))->cellStepV;
+        const uint32_t v1Value3 = a0Value4 << 3;
+        const uint32_t quadCnt = sdata->QuadCnt;
+        const uint32_t v0Value7 = v0Value6 - v1Value3;
+        call.leave(v0, v0Value7);
+        call.leave(v1, v1Value3);
+        call.leave(a0, a0Value4);
+        call.leave(a3, cellStepU);
+        call.leave(t0, cellStepV);
+        call.leave(t2, quadCnt);
+    }
     call.leave64(t0, bozo::mult(ctx->hi, ctx->lo, call.reg(t0), call.reg(a0)));
     call.leave64(a3, bozo::mult(ctx->hi1, ctx->lo1, call.reg(a3), call.reg(v0)));
-    call.leave(v1, call.reg(t2) << 4);
-    call.leave(v1, call.reg(v1) + call.reg(s2));
-    call.leave(t1, 0xff0000);
-    call.leave(t3, sdata->numFontSprites);
-    call.leave64(t1, call.reg64(t1) | 0xffffull);
-    call.leave(t0, call.reg(t0) + 8);
-    call.leave(t4, call.reg(t2) + 1);
-    call.leave(a3, call.reg(a3) + 8);
-    call.write<uint16_t>(call.reg(v1) + 2, call.reg(t0));
-    as<QwData>(call.reg(v1))->half0 = call.reg(a3);
-    call.leave(a0, call.reg(t4) << 4);
-    call.leave(a0, call.reg(a0) + call.reg(s2));
-    call.leave(t2, call.reg(t2) + 2);
-    call.leave(a1, as<FontInfo>(call.reg(s0))->penX);
-    call.leave(t3, call.reg(t3) + 1);
-    call.leave(a2, as<FontInfo>(call.reg(s0))->penY);
-    call.leave(a1, call.reg(a1) + call.reg(t6));
-    as<QwData>(call.reg(v1))->word3 = call.reg(t1);
-    call.leave(a2, call.reg(a2) + call.reg(t5));
-    call.write<uint16_t>(call.reg(v1) + 8, call.reg(a1));
-    call.write<uint16_t>(call.reg(v1) + 0xa, call.reg(a2));
-    sdata->QuadCnt = call.reg(t4);
-    call.leave(v0, as<FontInfo>(call.reg(s0))->glyphSizeU);
-    call.leave(v0, call.reg(v0) + call.reg(a3));
-    as<QwData>(call.reg(a0))->half0 = call.reg(v0);
-    call.leave(v1, as<FontInfo>(call.reg(s0))->glyphSizeV);
-    call.leave(v1, call.reg(v1) + call.reg(t0));
-    call.write<uint16_t>(call.reg(a0) + 2, call.reg(v1));
-    call.leave(v0, as<FontInfo>(call.reg(s0))->charWidth);
-    call.leave(v0, call.reg(v0) + call.reg(a1));
-    call.write<uint16_t>(call.reg(a0) + 8, call.reg(v0));
-    call.leave(v1, as<FontInfo>(call.reg(s0))->charHeight);
-    as<QwData>(call.reg(a0))->word3 = call.reg(t1);
-    call.leave(v1, call.reg(v1) + call.reg(a2));
-    call.write<uint16_t>(call.reg(a0) + 0xa, call.reg(v1));
-    sdata->QuadCnt = call.reg(t2);
-    call.leave(v0, as<FontInfo>(call.reg(s0))->penX);
-    call.leave(v1, std::bit_cast<uint16_t>(as<FontInfo>(call.reg(s0))->advance));
-    sdata->numFontSprites = call.reg(t3);
-    call.leave(v0, call.reg(v0) + call.reg(v1));
-    as<FontInfo>(call.reg(s0))->penX = call.reg(v0);
+    {
+        const uint32_t v1Value4 = call.reg(t2) << 4;
+        const uint32_t v1Value5 = v1Value4 + call.reg(s2);
+        const uint32_t numFontSprites = sdata->numFontSprites;
+        const uint64_t t1Value = 0xff0000ull | 0xffffull;
+        const uint32_t t0Value = call.reg(t0) + 8;
+        const uint32_t t4Value = call.reg(t2) + 1;
+        const uint32_t a3Value = call.reg(a3) + 8;
+        call.write<uint16_t>(v1Value5 + 2, t0Value);
+        as<QwData>(v1Value5)->half0 = a3Value;
+        const uint32_t a0Value5 = t4Value << 4;
+        const uint32_t a0Value6 = a0Value5 + call.reg(s2);
+        const uint32_t t2Value = call.reg(t2) + 2;
+        const uint32_t penX = as<FontInfo>(call.reg(s0))->penX;
+        const uint32_t t3Value = numFontSprites + 1;
+        const uint32_t penY = as<FontInfo>(call.reg(s0))->penY;
+        const uint32_t a1Value5 = penX + call.reg(t6);
+        as<QwData>(v1Value5)->word3 = static_cast<uint32_t>(t1Value);
+        const uint32_t a2Value4 = penY + call.reg(t5);
+        call.write<uint16_t>(v1Value5 + 8, a1Value5);
+        call.write<uint16_t>(v1Value5 + 0xa, a2Value4);
+        sdata->QuadCnt = t4Value;
+        const uint32_t glyphSizeU = as<FontInfo>(call.reg(s0))->glyphSizeU;
+        const uint32_t v0Value8 = glyphSizeU + a3Value;
+        as<QwData>(a0Value6)->half0 = v0Value8;
+        const uint32_t glyphSizeV = as<FontInfo>(call.reg(s0))->glyphSizeV;
+        const uint32_t v1Value6 = glyphSizeV + t0Value;
+        call.write<uint16_t>(a0Value6 + 2, v1Value6);
+        const uint32_t charWidth = as<FontInfo>(call.reg(s0))->charWidth;
+        const uint32_t v0Value9 = charWidth + a1Value5;
+        call.write<uint16_t>(a0Value6 + 8, v0Value9);
+        const uint32_t charHeight = as<FontInfo>(call.reg(s0))->charHeight;
+        as<QwData>(a0Value6)->word3 = static_cast<uint32_t>(t1Value);
+        const uint32_t v1Value7 = charHeight + a2Value4;
+        call.write<uint16_t>(a0Value6 + 0xa, v1Value7);
+        sdata->QuadCnt = t2Value;
+        const uint32_t penX2 = as<FontInfo>(call.reg(s0))->penX;
+        const uint32_t advance = std::bit_cast<uint16_t>(as<FontInfo>(call.reg(s0))->advance);
+        sdata->numFontSprites = t3Value;
+        const uint32_t v0Value10 = penX2 + advance;
+        as<FontInfo>(call.reg(s0))->penX = v0Value10;
+        call.leave(v0, v0Value10);
+        call.leave(v1, advance);
+        call.leave(a0, a0Value6);
+        call.leave(a1, a1Value5);
+        call.leave(a2, a2Value4);
+        call.leave(a3, a3Value);
+        call.leave(t0, t0Value);
+        call.leave64(t1, t1Value);
+        call.leave(t2, t2Value);
+        call.leave(t3, t3Value);
+        call.leave(t4, t4Value);
+    }
     return finish();
 }
 TMB_RESUMES(0x1c4918, 0x1c494cu, 0x1c495cu, 0x1c4964u, 0x1c4974u, 0x1c49b4u, 0x1c49f4u);
@@ -1270,10 +1390,10 @@ TMB_ROUTINE(0x1c3fb8, "fontDmaFontData__Fv", calls, none)
     call.leave(a1, 0);
     if (call.callGuest(8, kSceGsSyncPath, kSyncedForTexture)) return;
 syncedForTexture:
-    call.leave(a0, 0x500000);
-    call.leave(a1, 0x230000);
-    call.leave(a0, call.reg(a0) + 0x4480); // fontLoadImage
-    call.leave(a1, call.reg(a1) - 0x5460);
+    {
+        call.leave(a0, sym::fontLoadImage.address);
+        call.leave(a1, 0x22aba0u);
+    }
     if (call.callGuest(8, kSceGsExecLoadImage, kTextureSent)) return;
 textureSent:
     call.leave(a0, 0);
@@ -1288,9 +1408,11 @@ flushed:
     call.leave(a0, 0x500000);
     if (call.reg64(v0) == 0)
         goto patchTag;
-    call.leave(a1, 0x230000);
-    call.leave(a0, call.reg(a0) + 0x44e0); // fontLoadClut
-    call.leave(a1, call.reg(a1) - 0x54a0);
+    {
+        const uint32_t a0Value = call.reg(a0) + 0x44e0; // fontLoadClut
+        call.leave(a0, a0Value);
+        call.leave(a1, 0x22ab60u);
+    }
     if (call.callGuest(8, kSceGsExecLoadImage, kClutSent)) return;
 clutSent:
     call.leave(a0, 0);
@@ -1304,35 +1426,45 @@ patchTag:
     call.leave(s0, 0x500000);
     if (call.reg64(v1) != call.reg64(v0))
         goto closePacket;
-    call.leave(v0, sdata->previousGifTagLocation);
-    call.leave(v1, call.reg(s0) + 0x4580); // kFontPacket
-    call.leave(a0, call.read<uint16_t>(sym::numFontSprites));
-    call.leave(v0, call.reg(v0) << 4);
-    call.leave(v0, call.reg(v0) + call.reg(v1));
-    // type: v0 QwData
-    as<QwData>(call.reg(v0))->half0 = call.reg(a0);
+    {
+        const uint32_t previousGifTagLocation = sdata->previousGifTagLocation;
+        const uint32_t v1Value = call.reg(s0) + 0x4580; // kFontPacket
+        const uint32_t a0Value2 = call.read<uint16_t>(sym::numFontSprites);
+        const uint32_t qwData = previousGifTagLocation << 4;
+        const uint32_t qwData2 = qwData + v1Value;
+        // type: qwData2 QwData
+        as<QwData>(qwData2)->half0 = a0Value2;
+        call.leave(v0, qwData2);
+        call.leave(v1, v1Value);
+        call.leave(a0, a0Value2);
+    }
 closePacket:
-    call.leave(a0, sdata->QuadCnt);
-    call.leave(s0, call.reg(s0) + 0x4580); // kFontPacket
-    call.leave(a2, 0x10000000);
-    call.leave64(a2, call.reg64(a2) << 32);
-    call.leave64(a2, call.reg64(a2) | 0x8001ull);
-    call.leave(a1, 0xe);
-    call.leave(v0, call.reg(a0) << 4);
-    call.leave(v1, call.reg(a0) + 1);
-    call.leave(v0, call.reg(v0) + call.reg(s0));
-    call.leave(a0, call.reg(a0) + 2);
-    // type: v0 QwData
-    as<QwData>(call.reg(v0))->dword1 = call.reg64(a1);
-    call.leave(v1, call.reg(v1) << 4);
-    as<QwData>(call.reg(v0))->dword0 = call.reg64(a2);
-    call.leave(v1, call.reg(v1) + call.reg(s0));
-    sdata->QuadCnt = call.reg(a0);
-    call.leave(v0, kGsFinish);
-    // type: v1 QwData
-    as<QwData>(call.reg(v1))->dword1 = call.reg64(v0);
-    call.leave(a0, 0);
-    as<QwData>(call.reg(v1))->dword0 = 0;
+    {
+        const uint32_t quadCnt = sdata->QuadCnt;
+        const uint32_t s0Value = call.reg(s0) + 0x4580; // kFontPacket
+        const uint64_t a2Value = 0x10000000ull << 32;
+        const uint64_t a2Value2 = a2Value | 0x8001ull;
+        const uint32_t v0Value = quadCnt << 4;
+        const uint32_t v1Value2 = quadCnt + 1;
+        const uint32_t qwData3 = v0Value + s0Value;
+        const uint32_t a0Value3 = quadCnt + 2;
+        // type: qwData3 QwData
+        as<QwData>(qwData3)->dword1 = 0xeull;
+        const uint32_t v1Value3 = v1Value2 << 4;
+        as<QwData>(qwData3)->dword0 = a2Value2;
+        const uint32_t v1Value4 = v1Value3 + s0Value;
+        sdata->QuadCnt = a0Value3;
+        const uint32_t v0Value2 = kGsFinish;
+        // type: v1Value4 QwData
+        as<QwData>(v1Value4)->dword1 = wide(v0Value2);
+        as<QwData>(v1Value4)->dword0 = 0;
+        call.leave(v0, v0Value2);
+        call.leave(v1, v1Value4);
+        call.leave(a0, 0);
+        call.leave(a1, 0xe);
+        call.leave64(a2, a2Value2);
+        call.leave(s0, s0Value);
+    }
     if (call.callGuest(8, kFlushCache, kSend)) return;
 send:
     call.leave(a0, sdata->QuadCnt);
@@ -1351,13 +1483,17 @@ send:
     call.leave(v1, kNormalStart);
     if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1c40e4))
         tmb::decomp::lifted::st<uint32_t>(call, kD2Chcr, call.reg(v1));
-    call.leave(a0, 1);
-    sdata->previousGifTagType = call.reg(a0);
-    call.leave(v0, sdata->EndContext);
-    sdata->numFontSprites = 0;
-    call.leave(v1, call.reg(v0) - 0x2);
-    sdata->QuadCnt = call.reg(v0);
-    sdata->previousGifTagLocation = call.reg(v1);
+    {
+        sdata->previousGifTagType = 1u;
+        const uint32_t endContext = sdata->EndContext;
+        sdata->numFontSprites = 0;
+        const uint32_t v1Value5 = endContext - 0x2;
+        sdata->QuadCnt = endContext;
+        sdata->previousGifTagLocation = v1Value5;
+        call.leave(v0, endContext);
+        call.leave(v1, v1Value5);
+        call.leave(a0, 1);
+    }
 done:
     call.close64(0x20, {{ra, 0x10}, {s0, 0}});
     return;

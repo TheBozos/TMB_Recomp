@@ -315,6 +315,23 @@ decompiled code touches it, and its first megabyte; the decompiled routines'
 calling convention (the R5900 registers in `R5900Context`, the guest stack); the HUD, vehicle and contact fixtures
 (`native_original/`, copies of generated blocks), which only the `TMB_NATIVE_*_CHECK` diagnostics run.
 
+## Named locals
+
+`tools/tmb_decomp_locals.py` is the first naming pass. It takes each straight-line run of register statements (no label,
+branch, call, checkpoint, brace, or helper that takes `call`) and writes it as named C++ locals. A register the run
+writes becomes a `const` local. The local is named after what it holds: the field it was loaded from, the record a
+`// type:` fact gives it, or else the register and a count. The run's later reads use the local. A constant is folded
+into the expressions that read it, written as its symbol's address where it is one. The run's memory accesses keep
+their order.
+
+The check compares every register a routine leaves, and a resume needs its state in registers. So each run ends by
+writing every register it wrote back with its final value, inside its own block: a goto cannot jump past a local's
+initialisation, and the run's names stay out of the rest of the routine. A 32-bit local is what `call.leave` stores,
+so a 64-bit read of it is `wide(local)` (sign-extended). A `leave64`/`move` local is 64 bits, and a 32-bit read of it
+is the low word. A declaration whose name is used after its run splits the run, since the block would end its scope.
+
+First pass, verify v53: 12,819 runs, 45,251 register writes made locals, 16,818 of them constants folded away.
+
 ## Done
 
 | File | Routines |
@@ -325,5 +342,6 @@ calling convention (the R5900 registers in `R5900Context`, the guest stack); the
 
 ## Next
 
-- Naming: the lifted routines are first drafts, statement for statement; the typed views (`src/globals.h`) and named
-  routines replace them file by file.
+- Naming: past the straight-line runs (above), registers carried across branches and loops become named locals,
+  with the write-backs kept only where a register is read again (a label, a call, a resume, the exit); then the
+  routine's own names (parameters from the mangled signature, loop counters, results).

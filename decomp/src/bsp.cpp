@@ -85,11 +85,17 @@ tested:
     {
         bozo::fcompare(call.ctx, bozo::ps2f::lt(f[0], f[20]));
         const bool back = bozo::fcond(call.ctx);
-        call.leave(v1, back);
-        const uint32_t at = call.reg(s0);
-        call.leave(v0, call.read<uint16_t>(at + (back ? 0xe : 0xc)));
-        call.leave(s0, call.read<uint32_t>(at + (back ? 4 : 0)));
-        call.leave(a0, call.reg(s0) + 0x10);
+        {
+            const uint32_t v1Value = back;
+            const uint32_t at = call.reg(s0);
+            const uint32_t v0Value = call.read<uint16_t>(at + (back ? 0xe : 0xc));
+            const uint32_t s0Value = call.read<uint32_t>(at + (back ? 4 : 0));
+            const uint32_t a0Value = s0Value + 0x10;
+            call.leave(v0, v0Value);
+            call.leave(v1, v1Value);
+            call.leave(a0, a0Value);
+            call.leave(s0, s0Value);
+        }
         if (call.reg64(s0) != 0)
         {
             if (call.checkpoint(32, kNode))

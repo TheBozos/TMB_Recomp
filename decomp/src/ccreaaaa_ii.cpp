@@ -15,6 +15,7 @@ using tmb::decomp::Call;
 using namespace tmb::decomp::frames;
 using tmb::decomp::element;
 using tmb::decomp::as;
+using tmb::decomp::wide;
 using tmb::decomp::records::GameData;
 
 // void hierSetDmaIntHandler(void): installs hierDmaHandler as the handler of DMA channel 1 (VIF1):
@@ -78,10 +79,15 @@ TMB_ROUTINE(0x1d5190, "hierDmaHandler__Fi", calls, none)
         return;
     }
     call.open64(0x30, {{ra, 0x20}, {fp, 0x10}});
-    call.move(fp, sp);
-    as<HierDmaHandlerFrame>(call.reg(fp))->channel = call.reg(a0);
-    call.leave(v0, as<HierDmaHandlerFrame>(call.reg(fp))->channel);
-    call.leave(v1, kVif1Channel);
+    {
+        const uint64_t fpValue = call.reg64(sp);
+        as<HierDmaHandlerFrame>(static_cast<uint32_t>(fpValue))->channel = call.reg(a0);
+        const uint32_t channel = as<HierDmaHandlerFrame>(static_cast<uint32_t>(fpValue))->channel;
+        const uint32_t v1Value = kVif1Channel;
+        call.leave(v0, channel);
+        call.leave(v1, v1Value);
+        call.leave64(fp, fpValue);
+    }
     if (call.reg64(v0) != call.reg64(v1))
         goto notVif1;
      if (call.callGuest(8, kHierFlushObjQ, kNotVif1)) return;
@@ -128,13 +134,18 @@ TMB_ROUTINE(0x1d50b0, "hierFlushObjQ__Fv", leaf, none)
         return;
     }
     call.open64(0x10, {{fp, 0}});
-    call.move(fp, sp);
-    call.leave(v0, 0x500000);
-    call.leave(v0, sdata->objsInPacket);
+    {
+        const uint64_t fpValue = call.reg64(sp);
+        const uint32_t objsInPacket = sdata->objsInPacket;
+        call.leave(v0, objsInPacket);
+        call.leave64(fp, fpValue);
+    }
     if (call.reg64(v0) != 0)
         goto kick;
-    call.leave(v0, 0x500000);
-    call.leave(v0, sdata->objsInAlphaPacket);
+    {
+        const uint32_t objsInAlphaPacket = sdata->objsInAlphaPacket;
+        call.leave(v0, objsInAlphaPacket);
+    }
     if (call.reg64(v0) != 0)
         goto kick;
      goto done;
@@ -142,28 +153,28 @@ kick:
     call.leave(at, 0x10010000);
     if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1d50e8))
         tmb::decomp::lifted::st<uint32_t>(call, kD1Qwc, 0);
-    call.leave(v0, 0x4c0000);
-    call.leave(v0, element<&GameData::dmaVu1>(sym::dmaVu1 + 0xc));
-    call.move(v1, v0);
-    call.leave(v0, call.reg(v1) << 2);
-    call.leave(v1, 0x4c0000);
-    call.leave(v1, call.reg(v1) + 0x9e0); // dmaVu1
-    call.leave(v0, call.reg(v1) + call.reg(v0));
-    call.leave(v1, element<&GameData::dmaVu1>(call.reg(v0)));
-    call.leave(v0, 0x7fff0000);
-    call.leave64(v0, call.reg64(v0) | 0xffffull);
-    call.leave64(v1, call.reg64(v1) & call.reg64(v0));
-    call.leave(at, 0x10010000);
+    {
+        const uint32_t dmaVu12 = element<&GameData::dmaVu1>(sym::dmaVu1 + 0xc);
+        const uint32_t v0Value = dmaVu12 << 2;
+        const uint32_t v0Value2 = sym::dmaVu1.address + v0Value;
+        const uint32_t dmaVu13 = element<&GameData::dmaVu1>(v0Value2);
+        const uint64_t v0Value3 = 0x7fff0000ull | 0xffffull;
+        const uint64_t v1Value = wide(dmaVu13) & v0Value3;
+        call.leave(at, 0x10010000);
+        call.leave64(v0, v0Value3);
+        call.leave64(v1, v1Value);
+    }
     if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1d511c))
         tmb::decomp::lifted::st<uint32_t>(call, kD1Tadr, call.reg(v1));
     call.leave(v0, kChainStart);
     call.leave(at, 0x10010000);
     if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1d5128))
         tmb::decomp::lifted::st<uint32_t>(call, kD1Chcr, call.reg(v0));
-    call.leave(at, 0x500000);
-    sdata->objsInPacket = 0;
-    call.leave(at, 0x500000);
-    sdata->objsInAlphaPacket = 0;
+    {
+        sdata->objsInPacket = 0;
+        sdata->objsInAlphaPacket = 0;
+        call.leave(at, 0x500000);
+    }
 done:
     call.move(sp, fp);
     return finish();

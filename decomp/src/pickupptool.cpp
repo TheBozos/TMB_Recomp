@@ -60,42 +60,52 @@ TMB_ROUTINE(0x1565d8, "readPointsFromDisk__11PickupPToolP7Pickups", calls, none)
     as<PickupPToolReadPointsFromDiskFrame>(call.sp())->savedS0 = call.reg64(s0);
     if (call.callGuest(8, kKillPickups, kAfterKillPickups)) return;
 afterKillPickups:
-    call.leave(v0, sdata->game);
-    call.leave(a1, 0x1b0000);
-    call.leave(v1, 0x250000);
-    call.move(a0, sp);
-    call.leave(v0, call.reg(v0) + call.reg(a1));
-    call.leave(v1, call.reg(v1) - 0x37d0);
-    // dbFilenames_24c830;
-    call.leave(a1, fieldAt<&TheGame::level>(call.reg(v0) + 0x3db0));
-    call.leave(a1, call.reg(a1) << 5);
-    call.leave(a1, call.reg(a1) + call.reg(v1));
+    {
+        const uint32_t game = sdata->game;
+        const uint64_t a0Value = call.reg64(sp);
+        const uint32_t v0Value = game + 0x1b0000u;
+        // dbFilenames_24c830;
+        const uint32_t level = fieldAt<&TheGame::level>(v0Value + 0x3db0);
+        const uint32_t a1Value = level << 5;
+        const uint32_t a1Value2 = a1Value + sym::dbFilenames_24c830.address;
+        call.leave(v0, v0Value);
+        call.leave(v1, sym::dbFilenames_24c830.address);
+        call.leave64(a0, a0Value);
+        call.leave(a1, a1Value2);
+    }
     if (call.callGuest(8, kStrcpy21dcd0, kAfterName)) return;
 afterName:
     call.move(a0, sp);
     call.leave(a1, 0x900000);
     if (call.callGuest(8, kReadFile1c21d0, kAfterRead)) return;
 afterRead:
-    call.leave(v0, 0x8150000);
-    call.leave(a1, 0x900000);
-    call.leave(a1, as<PickupPointFile>(call.reg(a1))->version);
-    call.leave64(v0, call.reg64(v0) | 0x2000ull);
-    call.leave(a0, 0x4e0000);
+    {
+        const uint32_t version = as<PickupPointFile>(0x900000u)->version;
+        const uint64_t v0Value2 = 0x8150000ull | 0x2000ull;
+        call.leave64(v0, v0Value2);
+        call.leave(a0, 0x4e0000);
+        call.leave(a1, version);
+    }
     if (call.reg64(a1) == call.reg64(v0))
         goto readPoints;
-    call.leave(a2, 0x8150000);
-    call.leave(a0, call.reg(a0) + 0x76e8);
-    call.leave64(a2, call.reg64(a2) | 0x2000ull);
+    {
+        const uint32_t a0Value2 = call.reg(a0) + 0x76e8;
+        const uint64_t a2Value = 0x8150000ull | 0x2000ull;
+        call.leave(a0, a0Value2);
+        call.leave64(a2, a2Value);
+    }
     if (call.callGuest(8, kPrintf21d1c8, kAfterReport)) return;
 afterReport:
     call.leave64(ra, as<PickupPToolReadPointsFromDiskFrame>(call.sp())->savedRa);
     goto badVersion;
 readPoints:
-    call.leave(s0, 0x900000);
-    call.leave(s3, 0x900000);
-    call.leave(s3, as<PickupPointFile>(call.reg(s3))->count);
-    call.leave64(s0, call.reg64(s0) | 0x8ull);
-    call.leave(s1, 0);
+    {
+        const uint32_t count = as<PickupPointFile>(0x900000u)->count;
+        const uint64_t s0Value = 0x900000ull | 0x8ull;
+        call.leave64(s0, s0Value);
+        call.leave(s1, 0);
+        call.leave(s3, count);
+    }
     if (static_cast<int64_t>(call.reg64(s3)) <= 0)
         goto done;
     call.leave(s2, call.sp() + offsetof(PickupPToolReadPointsFromDiskFrame, point));

@@ -16,6 +16,7 @@ using tmb::decomp::records::TheGame;
 #include "records/Vehicle.h"
 #include <bit>
 using tmb::decomp::as;
+using tmb::decomp::wide;
 using tmb::decomp::records::Vehicle;
 #include "smalldata.h"
 using tmb::decomp::sdata;
@@ -174,12 +175,17 @@ TMB_ROUTINE(0x1254e8, "init__9CarUnlockfffii", calls, none)
     if (call.from == 0)
     {
         call.open64(0x30, {{s1, 0x10}, {s0, 0}, {ra, 0x20}});
-        call.move(s1, a1);
-        call.move(s0, a0);
-        const uint32_t self = call.reg(s0);
-        as<CarUnlock>(self)->delay = call.reg(s1);
-        call.leave(a0, self + 0x10);
-        as<CarUnlock>(self)->active = 0;
+        {
+            const uint64_t a1Value = call.reg64(a1);
+            const uint64_t a0Value = call.reg64(a0);
+            const uint32_t self = static_cast<uint32_t>(a0Value);
+            as<CarUnlock>(self)->delay = static_cast<uint32_t>(a1Value);
+            const uint32_t a0Value2 = self + 0x10;
+            as<CarUnlock>(self)->active = 0;
+            call.leave(a0, a0Value2);
+            call.leave64(s0, a0Value);
+            call.leave64(s1, a1Value);
+        }
         if (call.callGuest(8, kSetFVector, kSet))
             return;
     }
@@ -325,26 +331,35 @@ TMB_ROUTINE(0x121bd0, "TakeHit__12DestructibleP8_fvectorii", calls, none)
         return;
     }
     call.open64(0x80, {{s5, 0x60}, {s4, 0x50}, {s3, 0x40}, {s2, 0x30}, {s1, 0x20}, {s0, 0x10}, {ra, 0x70}});
-    call.leave(v0, 0x150000);
-    call.leave64(v0, call.reg64(v0) | 0x560ull);
-    call.leave(s5, 0);
-    call.move(s4, a1);
-    call.move(s3, a3);
-    call.move(s1, a2);
-    call.move(s0, a0);
-    call.leave(a0, sdata->game);
-    call.leave(v1, as<Destructible>(call.reg(s0))->health);
-    call.leave(s2, call.reg(a0) + call.reg(v0));
-    call.leave(t1, as<Destructible>(call.reg(s0))->node);
-    call.leave(v1, call.reg(v1) - call.reg(s1));
-    // type: s2 TakeHitDat
-    as<TakeHitDat>(call.reg(s2))->bounce = 0;
-    as<TakeHitDat>(call.reg(s2))->healthLeft = call.reg(v1);
-    call.leave(v1, 0x1f);
-    // type: t1 hierhead
-    call.leave(v0, as<hierhead>(call.reg(t1))->word);
-    call.leave64(a0, call.reg64(v0) & 0x3full);
-    call.move(a2, t1);
+    {
+        const uint64_t v0Value = 0x150000ull | 0x560ull;
+        const uint64_t a1Value = call.reg64(a1);
+        const uint64_t a3Value = call.reg64(a3);
+        const uint64_t a2Value = call.reg64(a2);
+        const uint64_t a0Value = call.reg64(a0);
+        const uint32_t game = sdata->game;
+        const uint32_t health = as<Destructible>(static_cast<uint32_t>(a0Value))->health;
+        const uint32_t s2Value = game + static_cast<uint32_t>(v0Value);
+        const uint32_t node = as<Destructible>(static_cast<uint32_t>(a0Value))->node;
+        const uint32_t v1Value = health - static_cast<uint32_t>(a2Value);
+        // type: s2Value TakeHitDat
+        as<TakeHitDat>(s2Value)->bounce = 0;
+        as<TakeHitDat>(s2Value)->healthLeft = v1Value;
+        // type: node hierhead
+        const uint32_t word = as<hierhead>(node)->word;
+        const uint64_t a0Value2 = wide(word) & 0x3full;
+        call.leave(v0, word);
+        call.leave(v1, 0x1f);
+        call.leave64(a0, a0Value2);
+        call.leave(a2, node);
+        call.leave(t1, node);
+        call.leave64(s0, a0Value);
+        call.leave64(s1, a2Value);
+        call.leave(s2, s2Value);
+        call.leave64(s3, a3Value);
+        call.leave64(s4, a1Value);
+        call.leave(s5, 0);
+    }
     if (call.reg64(a0) != call.reg64(v1))
         goto checkStaged;
     call.leave(v0, as<Destructible>(call.reg(s0))->health);
@@ -371,9 +386,14 @@ checkStaged:
         goto checkHealth;
     }
     // type: t1 hierswitch
-    call.leave(v1, as<hierswitch>(call.reg(t1))->childCount);
-    call.leave(v0, call.reg64(v1) < 0x2ull);
-    call.leave64(ra, as<DestructibleTakeHitFrame>(call.sp())->savedRa);
+    {
+        const uint32_t childCount = as<hierswitch>(call.reg(t1))->childCount;
+        const uint32_t v0Value2 = wide(childCount) < 0x2ull;
+        const uint64_t savedRa = as<DestructibleTakeHitFrame>(call.sp())->savedRa;
+        call.leave(v0, v0Value2);
+        call.leave(v1, childCount);
+        call.leave64(ra, savedRa);
+    }
     if (call.reg64(v0) != 0)
         goto done;
     call.leave(a1, as<Destructible>(call.reg(s0))->health);
@@ -386,13 +406,17 @@ checkStaged:
         call.leave(v0, as<hierhead>(call.reg(a2))->word);
         goto compareIds;
     }
-    call.leave(t0, as<hierswitch>(call.reg(t1))->children[2]);
-    // type: t0 hierhead
-    call.leave(v0, 0xfffc0000);
-    call.leave(a0, 0x68280000);
-    call.leave(v1, as<hierhead>(call.reg(t0))->word);
-    call.leave64(v1, call.reg64(v1) & call.reg64(v0));
-    call.move(s5, t0);
+    {
+        const uint32_t hierhead2 = as<hierswitch>(call.reg(t1))->children[2];
+        // type: hierhead2 hierhead
+        const uint32_t word2 = as<hierhead>(hierhead2)->word;
+        const uint64_t v1Value2 = wide(word2) & 0xfffffffffffc0000ull;
+        call.leave(v0, 0xfffc0000u);
+        call.leave64(v1, v1Value2);
+        call.leave(a0, 0x68280000);
+        call.leave(t0, hierhead2);
+        call.leave(s5, hierhead2);
+    }
     if (call.reg64(v1) != call.reg64(a0))
         goto checkIds;
     call.leave(s5, call.read<uint32_t>(call.reg(t0) + 0x20));
@@ -405,10 +429,12 @@ checkIds:
     // type: a2 hierhead
     call.leave(v0, as<hierhead>(call.reg(a2))->word);
 compareIds:
-    call.leave(v1, 0xfffc0000);
-    call.leave(a0, 0x5ed80000);
-    call.leave64(v1, call.reg64(v0) & call.reg64(v1));
-    call.leave(v0, 0x5edc0000);
+    {
+        const uint64_t v1Value3 = call.reg64(v0) & 0xfffffffffffc0000ull;
+        call.leave(v0, 0x5edc0000);
+        call.leave64(v1, v1Value3);
+        call.leave(a0, 0x5ed80000);
+    }
     if (call.reg64(v1) == call.reg64(a0))
         goto checkVehicle;
     {
@@ -463,35 +489,53 @@ afterIsInteractiveAVehicle:
     as<TakeHitDat>(call.reg(s2))->blocked = call.reg(v0);
     goto afterDoEffect2;
 effect:
-    call.move(a0, s0);
-    as<Destructible>(call.reg(s0))->damageTaken = 0;
-    call.move(a1, s4);
-    call.leave(v0, call.reg(v0) - call.reg(s1));
-    call.leave(v1, as<Destructible>(call.reg(s0))->node);
-    as<Destructible>(call.reg(s0))->health = call.reg(v0);
-    call.move(a2, s1);
-    call.move(a3, s3);
-    call.move(t0, s5);
-    // type: v1 hierhead
-    call.leave(t1, as<hierhead>(call.reg(v1))->word);
-    call.leave(t2, 1);
-    call.leave(t1, call.reg(t1) >> 18);
+    {
+        const uint64_t s0Value = call.reg64(s0);
+        as<Destructible>(call.reg(s0))->damageTaken = 0;
+        const uint64_t s4Value = call.reg64(s4);
+        const uint32_t v0Value3 = call.reg(v0) - call.reg(s1);
+        const uint32_t node2 = as<Destructible>(call.reg(s0))->node;
+        as<Destructible>(call.reg(s0))->health = v0Value3;
+        const uint64_t s1Value = call.reg64(s1);
+        const uint64_t s3Value = call.reg64(s3);
+        const uint64_t s5Value = call.reg64(s5);
+        // type: node2 hierhead
+        const uint32_t word3 = as<hierhead>(node2)->word;
+        const uint32_t t1Value = word3 >> 18;
+        call.leave(v0, v0Value3);
+        call.leave(v1, node2);
+        call.leave64(a0, s0Value);
+        call.leave64(a1, s4Value);
+        call.leave64(a2, s1Value);
+        call.leave64(a3, s3Value);
+        call.leave64(t0, s5Value);
+        call.leave(t1, t1Value);
+        call.leave(t2, 1);
+    }
     if (call.callGuest(8, kDoEffect, kAfterDoEffect1)) return;
 afterDoEffect1:
     call.leave64(ra, as<DestructibleTakeHitFrame>(call.sp())->savedRa);
     goto done;
 plainEffect:
-    as<Destructible>(call.reg(s0))->damageTaken = 0;
-    as<Destructible>(call.reg(s0))->health = call.reg(v0);
-    call.move(a0, s0);
-    call.move(a1, s4);
-    call.move(a2, s1);
-    // type: t1 hierhead
-    call.leave(t1, as<hierhead>(call.reg(t1))->word);
-    call.move(a3, s3);
-    call.move(t0, s5);
-    call.leave(t2, 1);
-    call.leave(t1, call.reg(t1) >> 18);
+    {
+        as<Destructible>(call.reg(s0))->damageTaken = 0;
+        as<Destructible>(call.reg(s0))->health = call.reg(v0);
+        const uint64_t s0Value2 = call.reg64(s0);
+        const uint64_t s4Value2 = call.reg64(s4);
+        const uint64_t s1Value2 = call.reg64(s1);
+        // type: t1 hierhead
+        const uint32_t word4 = as<hierhead>(call.reg(t1))->word;
+        const uint64_t s3Value2 = call.reg64(s3);
+        const uint64_t s5Value2 = call.reg64(s5);
+        const uint32_t t1Value2 = word4 >> 18;
+        call.leave64(a0, s0Value2);
+        call.leave64(a1, s4Value2);
+        call.leave64(a2, s1Value2);
+        call.leave64(a3, s3Value2);
+        call.leave64(t0, s5Value2);
+        call.leave(t1, t1Value2);
+        call.leave(t2, 1);
+    }
     if (call.callGuest(8, kDoEffect, kAfterDoEffect2)) return;
 afterDoEffect2:
     call.leave64(ra, as<DestructibleTakeHitFrame>(call.sp())->savedRa);
@@ -553,35 +597,48 @@ TMB_ROUTINE(0x125028, "GenericTakeHit__12DestructibleP8_fvectoriiii", calls, non
         return;
     }
     call.open64(0xd0, {{fp, 0xb0}, {s6, 0x90}, {s3, 0x60}, {s1, 0x40}, {s0, 0x30}, {ra, 0xc0}, {s7, 0xa0}, {s5, 0x80}, {s4, 0x70}, {s2, 0x50}});
-    call.leave(v0, 0x150000);
-    call.leave64(v0, call.reg64(v0) | 0x560ull);
-    call.leave(t0, 0x14);
-    call.leave(fp, 0);
-    call.move(s3, a0);
-    call.move(s1, a2);
-    call.leave(s2, element<&GameData::shellDestructibles>(call.reg(s3) + 0x10));
-    call.leave(a0, sdata->game);
-    // type: s2 DestructNode
-    call.leave(s4, as<DestructNode>(call.reg(s2))->damagePerStage);
-    as<DestructibleGenericTakeHitFrame>(call.sp())->at = call.reg(a1);
-    call.leave(a0, call.reg(a0) + call.reg(v0));
-    call.leave(a1, as<DestructNode>(call.reg(s2))->stage);
-    as<DestructibleGenericTakeHitFrame>(call.sp())->hitDat = call.reg(a0);
-    call.leave(a0, call.reg(a1) + 1);
-    call.leave(v1, as<DestructNode>(call.reg(s2))->stageCount);
-    as<DestructibleGenericTakeHitFrame>(call.sp())->by = call.reg(a3);
-    call.leave(s0, call.reg(v1) - 0x1);
-    as<DestructibleGenericTakeHitFrame>(call.sp())->damage = call.reg(t1);
-    call.leave(v0, static_cast<int64_t>(call.reg64(a0)) < static_cast<int64_t>(call.reg64(s0)));
-    call.leave(v1, 1);
+    {
+        const uint64_t v0Value = 0x150000ull | 0x560ull;
+        const uint64_t a0Value = call.reg64(a0);
+        const uint64_t a2Value = call.reg64(a2);
+        const uint32_t destructNode = element<&GameData::shellDestructibles>(static_cast<uint32_t>(a0Value) + 0x10);
+        const uint32_t game = sdata->game;
+        // type: destructNode DestructNode
+        const uint32_t damagePerStage = as<DestructNode>(destructNode)->damagePerStage;
+        as<DestructibleGenericTakeHitFrame>(call.sp())->at = call.reg(a1);
+        const uint32_t a0Value2 = game + static_cast<uint32_t>(v0Value);
+        const uint32_t stage = as<DestructNode>(destructNode)->stage;
+        as<DestructibleGenericTakeHitFrame>(call.sp())->hitDat = a0Value2;
+        const uint32_t a0Value3 = stage + 1;
+        const uint32_t stageCount = as<DestructNode>(destructNode)->stageCount;
+        as<DestructibleGenericTakeHitFrame>(call.sp())->by = call.reg(a3);
+        const uint32_t s0Value = stageCount - 0x1;
+        as<DestructibleGenericTakeHitFrame>(call.sp())->damage = call.reg(t1);
+        const uint32_t v0Value2 = static_cast<int64_t>(wide(a0Value3)) < static_cast<int64_t>(wide(s0Value));
+        call.leave(v0, v0Value2);
+        call.leave(v1, 1);
+        call.leave(a0, a0Value3);
+        call.leave(a1, stage);
+        call.leave(t0, 0x14);
+        call.leave(s0, s0Value);
+        call.leave64(s1, a2Value);
+        call.leave(s2, destructNode);
+        call.leave64(s3, a0Value);
+        call.leave(s4, damagePerStage);
+        call.leave(fp, 0);
+    }
     if (call.reg64(v0) != 0)
         call.leave64(s0, call.reg64(a0));
     as<DestructibleGenericTakeHitFrame>(call.sp())->first = call.reg(v1);
     call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(s0), call.reg(t0)));
-    call.leave(t0, call.reg(v0) + call.reg(s2));
-    call.leave(v1, as<DestructStage>(call.reg(t0) + 0xc)->effectId);
-    call.leave(v0, 0x1785);
-    call.leave(s6, 0);
+    {
+        const uint32_t t0Value = call.reg(v0) + call.reg(s2);
+        const uint32_t effectId2 = as<DestructStage>(t0Value + 0xc)->effectId;
+        call.leave(v0, 0x1785);
+        call.leave(v1, effectId2);
+        call.leave(t0, t0Value);
+        call.leave(s6, 0);
+    }
     if (call.reg64(v1) == call.reg64(v0))
         goto vehicleOnly;
     call.leave(v0, 0x1782);
@@ -640,11 +697,15 @@ afterIsInteractiveAVehicle1:
         as<Destructible>(call.reg(s3))->health = 0;
         goto clearDamage;
     }
-    call.leave(a0, as<DestructibleGenericTakeHitFrame>(call.sp())->hitDat);
-    call.leave(v1, 1);
-    call.leave(v0, as<Destructible>(call.reg(s3))->health);
-    // type: a0 TakeHitDat
-    as<TakeHitDat>(call.reg(a0))->blocked = call.reg(v1);
+    {
+        const uint32_t hitDat = as<DestructibleGenericTakeHitFrame>(call.sp())->hitDat;
+        const uint32_t health = as<Destructible>(call.reg(s3))->health;
+        // type: hitDat TakeHitDat
+        as<TakeHitDat>(hitDat)->blocked = 1u;
+        call.leave(v0, health);
+        call.leave(v1, 1);
+        call.leave(a0, hitDat);
+    }
     goto restoreHealth;
 clearDamage:
     call.leave(s1, 0);
@@ -652,11 +713,16 @@ checkCarIds:
     call.leave(v0, 0x14);
 carIds:
     call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(s0), call.reg(v0)));
-    call.leave(v0, call.reg(v1) + call.reg(s2));
-    call.leave(v0, as<DestructStage>(call.reg(v0) + 0xc)->effectId);
-    call.leave(v1, call.reg(v0) - 0x17b5);
-    call.leave(v1, call.reg64(v1) < 0x4ull);
-    call.leave(a0, sdata->game);
+    {
+        const uint32_t v0Value3 = call.reg(v1) + call.reg(s2);
+        const uint32_t effectId3 = as<DestructStage>(v0Value3 + 0xc)->effectId;
+        const uint32_t v1Value = effectId3 - 0x17b5;
+        const uint32_t v1Value2 = wide(v1Value) < 0x4ull;
+        const uint32_t game2 = sdata->game;
+        call.leave(v0, effectId3);
+        call.leave(v1, v1Value2);
+        call.leave(a0, game2);
+    }
     if (call.reg64(v1) != 0)
         goto carOnly;
     call.leave64(v1, call.reg64(v0) & 0xffffull);
@@ -687,28 +753,37 @@ afterIsInteractiveAVehicle2:
     call.leave(a1, sdata->game);
     if (call.reg64(v0) != 0)
         goto checkLevel;
-    call.leave(v1, 1);
-    call.leave(v0, as<Destructible>(call.reg(s3))->health);
-    as<TakeHitDat>(call.reg(a0))->blocked = call.reg(v1);
+    {
+        const uint32_t health2 = as<Destructible>(call.reg(s3))->health;
+        as<TakeHitDat>(call.reg(a0))->blocked = 1u;
+        call.leave(v0, health2);
+        call.leave(v1, 1);
+    }
     goto restoreHealth;
 otherLevel:
     call.leave(a1, sdata->game);
 checkLevel:
-    call.leave(v0, 0x1b0000);
-    call.leave(a0, 0x14);
-    call.leave(v0, call.reg(a1) + call.reg(v0));
-    // type: v0 TheGame 0x1b0000
-    call.leave(v1, fieldAt<&TheGame::level>(call.reg(v0) + 0x3db0));
-    call.leave(v0, call.reg(s1) << 16);
+    {
+        const uint32_t v0Value4 = call.reg(a1) + 0x1b0000u;
+        // type: v0Value4 TheGame 0x1b0000
+        const uint32_t level = fieldAt<&TheGame::level>(v0Value4 + 0x3db0);
+        const uint32_t v0Value5 = call.reg(s1) << 16;
+        call.leave(v0, v0Value5);
+        call.leave(v1, level);
+        call.leave(a0, 0x14);
+    }
     if (call.reg64(v1) != call.reg64(a0))
         goto stages;
-    call.leave(v0, 0x1a0000);
-    call.leave(v1, 1);
-    call.leave64(v0, call.reg64(v0) | 0x8000ull);
-    call.leave(a1, call.reg(a1) + call.reg(v0));
-    // type: a1 TheGame 0x1a8000
-    call.leave(a0, fieldAt<&TheGame::gameMode>(call.reg(a1) + 0x6650));
-    call.leave(v0, 4);
+    {
+        const uint64_t v0Value6 = 0x1a0000ull | 0x8000ull;
+        const uint32_t a1Value = call.reg(a1) + static_cast<uint32_t>(v0Value6);
+        // type: a1Value TheGame 0x1a8000
+        const uint32_t gameMode = fieldAt<&TheGame::gameMode>(a1Value + 0x6650);
+        call.leave(v0, 4);
+        call.leave(v1, 1);
+        call.leave(a0, gameMode);
+        call.leave(a1, a1Value);
+    }
     if (call.reg64(a0) == call.reg64(v1))
         goto checkPlayer;
     {
@@ -719,22 +794,31 @@ checkLevel:
     }
 checkPlayer:
     // type: a1 TheGame 0x1a8000
-    call.leave(v0, fieldAt<&FinalBoss::cs>(call.reg(a1) + 0x3500));
-    // type: v0 HierCsPool
-    call.leave(a0, as<HierCsPool>(call.reg(v0))->epNode);
-    // type: a0 hierhead
-    call.leave(v1, as<hierhead>(call.reg(a0))->word);
-    call.leave(a0, as<DestructibleGenericTakeHitFrame>(call.sp())->by);
-    call.leave(v1, call.reg(v1) >> 7);
-    call.leave64(v1, call.reg64(v1) & 0x7ffull);
-    call.leave(v0, call.reg(s1) << 16);
+    {
+        const uint32_t hierCsPool = fieldAt<&FinalBoss::cs>(call.reg(a1) + 0x3500);
+        // type: hierCsPool HierCsPool
+        const uint32_t hierhead2 = as<HierCsPool>(hierCsPool)->epNode;
+        // type: hierhead2 hierhead
+        const uint32_t word = as<hierhead>(hierhead2)->word;
+        const uint32_t by = as<DestructibleGenericTakeHitFrame>(call.sp())->by;
+        const uint32_t v1Value3 = word >> 7;
+        const uint64_t v1Value4 = wide(v1Value3) & 0x7ffull;
+        const uint32_t v0Value7 = call.reg(s1) << 16;
+        call.leave(v0, v0Value7);
+        call.leave64(v1, v1Value4);
+        call.leave(a0, by);
+    }
     if (call.reg64(a0) != call.reg64(v1))
         goto stages;
     call.leave(v0, as<Destructible>(call.reg(s3))->health);
 restoreHealth:
-    call.leave(v1, as<DestructibleGenericTakeHitFrame>(call.sp())->damage);
-    call.leave(v0, call.reg(v0) + call.reg(v1));
-    as<Destructible>(call.reg(s3))->health = call.reg(v0);
+    {
+        const uint32_t damage = as<DestructibleGenericTakeHitFrame>(call.sp())->damage;
+        const uint32_t v0Value8 = call.reg(v0) + damage;
+        as<Destructible>(call.reg(s3))->health = v0Value8;
+        call.leave(v0, v0Value8);
+        call.leave(v1, damage);
+    }
     goto done;
 stages:
     call.leave(s7, 1);
@@ -763,9 +847,13 @@ quotient:
 compareStage:
     call.leave(v0, 0x14);
     call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(s0), call.reg(v0)));
-    call.leave(v1, call.reg(v0) + call.reg(s2));
-    call.leave(v0, as<DestructStage>(call.reg(v1) + 0xc)->level);
-    call.leave(v0, static_cast<int64_t>(call.reg64(v0)) < static_cast<int64_t>(call.reg64(a0)));
+    {
+        const uint32_t v1Value5 = call.reg(v0) + call.reg(s2);
+        const uint32_t level2 = as<DestructStage>(v1Value5 + 0xc)->level;
+        const uint32_t v0Value9 = static_cast<int64_t>(wide(level2)) < static_cast<int64_t>(call.reg64(a0));
+        call.leave(v0, v0Value9);
+        call.leave(v1, v1Value5);
+    }
     if (call.reg64(v0) == 0)
     {
         call.leave(v0, as<DestructNode>(call.reg(s2))->stageCount);
@@ -774,9 +862,13 @@ compareStage:
     call.leave(s6, 1);
     goto checkFound;
 nextStage:
-    call.leave(s0, call.reg(s0) + 1);
-    call.leave(v0, call.reg(v0) - 0x1);
-    call.leave(v0, static_cast<int64_t>(call.reg64(s0)) < static_cast<int64_t>(call.reg64(v0)));
+    {
+        const uint32_t s0Value2 = call.reg(s0) + 1;
+        const uint32_t v0Value10 = call.reg(v0) - 0x1;
+        const uint32_t v0Value11 = static_cast<int64_t>(wide(s0Value2)) < static_cast<int64_t>(wide(v0Value10));
+        call.leave(v0, v0Value11);
+        call.leave(s0, s0Value2);
+    }
     if (call.reg64(v0) == 0)
         call.leave64(s6, call.reg64(s7));
 checkFound:
@@ -789,18 +881,27 @@ checkFound:
     call.leave(s6, 0);
     if (call.reg64(v0) == 0)
         goto notReached;
-    call.leave(v0, as<DestructNode>(call.reg(s2))->stageCount);
-    call.leave(v0, static_cast<int64_t>(call.reg64(s0)) < static_cast<int64_t>(call.reg64(v0)));
-    call.leave(a0, 0x14);
+    {
+        const uint32_t stageCount2 = as<DestructNode>(call.reg(s2))->stageCount;
+        const uint32_t v0Value12 = static_cast<int64_t>(call.reg64(s0)) < static_cast<int64_t>(wide(stageCount2));
+        call.leave(v0, v0Value12);
+        call.leave(a0, 0x14);
+    }
     if (call.reg64(v0) == 0)
         goto notReached;
     as<DestructNode>(call.reg(s2))->stage = call.reg(s0);
     call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(s0), call.reg(a0)));
-    call.leave(v1, call.reg(v1) + 0xc);
-    call.leave(s0, call.reg(s2) + call.reg(v1));
-    call.leave(v0, as<DestructStage>(call.reg(s0))->flags);
-    call.leave64(v0, call.reg64(v0) & 0x2ull);
-    call.move(a0, sp);
+    {
+        const uint32_t v1Value6 = call.reg(v1) + 0xc;
+        const uint32_t s0Value3 = call.reg(s2) + v1Value6;
+        const uint32_t flags = as<DestructStage>(s0Value3)->flags;
+        const uint64_t v0Value13 = wide(flags) & 0x2ull;
+        const uint64_t a0Value4 = call.reg64(sp);
+        call.leave64(v0, v0Value13);
+        call.leave(v1, v1Value6);
+        call.leave64(a0, a0Value4);
+        call.leave(s0, s0Value3);
+    }
     if (call.reg64(v0) == 0)
         goto afterAnimationStart;
     call.leave(a1, as<DestructStage>(call.reg(s0))->animKind);
@@ -821,10 +922,12 @@ afterAnimationStart:
         call.leave(t0, 0);
         goto effectId;
     }
-    call.leave(v0, as<hierhead>(call.reg(t0))->word);
-    call.leave(v1, 0xfffc0000);
-    call.leave64(v0, call.reg64(v0) & call.reg64(v1));
-    call.leave(v1, 0x68280000);
+    {
+        const uint32_t word2 = as<hierhead>(call.reg(t0))->word;
+        const uint64_t v0Value14 = wide(word2) & 0xfffffffffffc0000ull;
+        call.leave64(v0, v0Value14);
+        call.leave(v1, 0x68280000);
+    }
     if (call.reg64(v0) == call.reg64(v1))
     {
         call.leave(t0, call.read<uint32_t>(call.reg(t0) + 0x20));
@@ -835,15 +938,24 @@ afterAnimationStart:
 effectId:
     call.leave(t1, as<DestructStage>(call.reg(s0))->effectId);
 effect:
-    call.leave(v0, 0xffffffff);
-    call.leave(s1, element<&GameData::shellDestructibles>(call.reg(s3) + 0x4));
-    call.move(a0, s3);
-    call.leave(s0, as<DestructNode>(call.reg(s2))->stage);
-    call.leave(t2, as<DestructibleGenericTakeHitFrame>(call.sp())->first);
-    element<&GameData::shellDestructibles>(call.reg(s3) + 0x4) = call.reg(v0);
-    call.leave(a1, as<DestructibleGenericTakeHitFrame>(call.sp())->at);
-    call.leave(a2, as<DestructibleGenericTakeHitFrame>(call.sp())->damage);
-    call.leave(a3, as<DestructibleGenericTakeHitFrame>(call.sp())->by);
+    {
+        const uint32_t shellDestructibles = element<&GameData::shellDestructibles>(call.reg(s3) + 0x4);
+        const uint64_t s3Value = call.reg64(s3);
+        const uint32_t stage2 = as<DestructNode>(call.reg(s2))->stage;
+        const uint32_t first = as<DestructibleGenericTakeHitFrame>(call.sp())->first;
+        element<&GameData::shellDestructibles>(call.reg(s3) + 0x4) = 0xffffffffu;
+        const uint32_t atValue = as<DestructibleGenericTakeHitFrame>(call.sp())->at;
+        const uint32_t damage2 = as<DestructibleGenericTakeHitFrame>(call.sp())->damage;
+        const uint32_t by2 = as<DestructibleGenericTakeHitFrame>(call.sp())->by;
+        call.leave(v0, 0xffffffffu);
+        call.leave64(a0, s3Value);
+        call.leave(a1, atValue);
+        call.leave(a2, damage2);
+        call.leave(a3, by2);
+        call.leave(t2, first);
+        call.leave(s0, stage2);
+        call.leave(s1, shellDestructibles);
+    }
     if (call.callGuest(8, kDoEffect, kAfterDoEffect)) return;
 afterDoEffect:
     element<&GameData::shellDestructibles>(call.reg(s3) + 0x4) = call.reg(s1);
@@ -869,10 +981,14 @@ partDone:
     as<DestructibleGenericTakeHitFrame>(call.sp())->first = 0;
     if (call.reg64(v0) == 0)
         goto lastPart;
-    call.move(s2, v0);
-    call.leave(v0, as<DestructNode>(call.reg(s2))->word);
-    call.leave64(v0, call.reg64(v0) & 0x3full);
-    call.leave64(v0, call.reg64(v0) ^ 0x1full);
+    {
+        const uint64_t v0Value15 = call.reg64(v0);
+        const uint32_t word3 = as<DestructNode>(static_cast<uint32_t>(v0Value15))->word;
+        const uint64_t v0Value16 = wide(word3) & 0x3full;
+        const uint64_t v0Value17 = v0Value16 ^ 0x1full;
+        call.leave64(v0, v0Value17);
+        call.leave64(s2, v0Value15);
+    }
     if (call.reg64(v0) != 0)
         call.leave64(fp, call.reg64(s7));
     goto checkDone;
@@ -936,10 +1052,15 @@ TMB_ROUTINE(0x125530, "update__9CarUnlock", calls, none)
         return;
     }
     call.open64(0x30, {{s0, 0}, {ra, 0x10}});
-    call.move(s0, a0);
-    as<CarUnlockUpdateFrame>(call.sp())->savedF20 = f[20];
-    call.leave(v0, element<&GameBss::s_junkCarUnlock>(call.reg(s0) + 0xc));
-    call.leave64(ra, as<CarUnlockUpdateFrame>(call.sp())->savedRa);
+    {
+        const uint64_t a0Value = call.reg64(a0);
+        as<CarUnlockUpdateFrame>(call.sp())->savedF20 = f[20];
+        const uint32_t s_junkCarUnlock = element<&GameBss::s_junkCarUnlock>(static_cast<uint32_t>(a0Value) + 0xc);
+        const uint64_t savedRa = as<CarUnlockUpdateFrame>(call.sp())->savedRa;
+        call.leave(v0, s_junkCarUnlock);
+        call.leave64(s0, a0Value);
+        call.leave64(ra, savedRa);
+    }
     if (call.reg64(v0) == 0)
         goto done;
     call.leave(v0, as<CarUnlock>(call.reg(s0))->lit);
@@ -948,12 +1069,16 @@ TMB_ROUTINE(0x125530, "update__9CarUnlock", calls, none)
         call.leave(v0, as<CarUnlock>(call.reg(s0))->light);
         goto lit;
     }
-    call.leave(v1, as<CarUnlock>(call.reg(s0))->delay);
-    call.leave(v0, as<CarUnlock>(call.reg(s0))->frames);
-    call.leave(v1, call.reg(v1) - 0x1);
-    call.leave(v0, call.reg(v0) - 0x1);
-    as<CarUnlock>(call.reg(s0))->delay = call.reg(v1);
-    as<CarUnlock>(call.reg(s0))->frames = call.reg(v0);
+    {
+        const uint32_t delay = as<CarUnlock>(call.reg(s0))->delay;
+        const uint32_t frames = as<CarUnlock>(call.reg(s0))->frames;
+        const uint32_t v1Value = delay - 0x1;
+        const uint32_t v0Value = frames - 0x1;
+        as<CarUnlock>(call.reg(s0))->delay = v1Value;
+        as<CarUnlock>(call.reg(s0))->frames = v0Value;
+        call.leave(v0, v0Value);
+        call.leave(v1, v1Value);
+    }
     if (static_cast<int64_t>(call.reg64(v1)) > 0)
         goto afterPlightSetRange1;
     call.leave(v0, as<CarUnlock>(call.reg(s0))->light);
@@ -962,12 +1087,14 @@ TMB_ROUTINE(0x125530, "update__9CarUnlock", calls, none)
         call.leave(v0, as<CarUnlock>(call.reg(s0))->frames);
         goto checkEnd;
     }
-    call.leave(at, 0x43480000); // 200.0f
-    f[20] = call.reg(at);
-    call.leave(a0, 0);
-    f[12] = f[20];
-    f[13] = f[20];
-    f[14] = f[20];
+    {
+        f[20] = 0x43480000u;
+        f[12] = f[20];
+        f[13] = f[20];
+        f[14] = f[20];
+        call.leave(at, 0x43480000);
+        call.leave(a0, 0);
+    }
     if (call.callGuest(8, kPlightCreateWeapLight, kAfterPlightCreateWeapLight)) return;
 afterPlightCreateWeapLight:
     f[12] = as<CarUnlock>(call.reg(s0))->x;
@@ -1008,44 +1135,60 @@ lit:
     }
      if (call.callGuest(8, kPlightCreate, kAfterPlightCreate)) return;
 afterPlightCreate:
-    call.leave(at, 0x43480000); // 200.0f
-    f[12] = call.reg(at);
-    call.move(a0, v0);
-    // type: s0 CarUnlock
-    as<CarUnlock>(call.reg(s0))->light = call.reg(v0);
-    f[13] = f[12];
-    f[14] = f[12];
+    {
+        f[12] = 0x43480000u;
+        const uint64_t v0Value2 = call.reg64(v0);
+        // type: s0 CarUnlock
+        as<CarUnlock>(call.reg(s0))->light = call.reg(v0);
+        f[13] = f[12];
+        f[14] = f[12];
+        call.leave(at, 0x43480000);
+        call.leave64(a0, v0Value2);
+    }
     if (call.callGuest(8, kPlightSetColor, kAfterPlightSetColor)) return;
 afterPlightSetColor:
     // type: s0 CarUnlock
-    call.leave(v0, as<CarUnlock>(call.reg(s0))->light);
-    call.leave(v1, 1);
-    f[12] = as<CarUnlock>(call.reg(s0))->x;
-    f[13] = as<CarUnlock>(call.reg(s0))->y;
-    call.move(a0, v0);
-    f[14] = as<CarUnlock>(call.reg(s0))->z;
-    as<PointLight>(call.reg(v0))->positional = call.reg(v1);
+    {
+        const uint32_t light = as<CarUnlock>(call.reg(s0))->light;
+        f[12] = as<CarUnlock>(call.reg(s0))->x;
+        f[13] = as<CarUnlock>(call.reg(s0))->y;
+        f[14] = as<CarUnlock>(call.reg(s0))->z;
+        as<PointLight>(light)->positional = 1u;
+        call.leave(v0, light);
+        call.leave(v1, 1);
+        call.leave(a0, light);
+    }
     if (call.callGuest(8, kPlightSetPosition, kAfterPlightSetPosition2)) return;
 afterPlightSetPosition2:
-    f[12] = 0;
-    // type: s0 CarUnlock
-    call.leave(a0, as<CarUnlock>(call.reg(s0))->light);
-    call.leave(at, 0xbf800000); // -1.0f
-    f[14] = call.reg(at);
-    f[13] = f[12];
+    {
+        f[12] = 0;
+        // type: s0 CarUnlock
+        const uint32_t light2 = as<CarUnlock>(call.reg(s0))->light;
+        f[14] = 0xbf800000u;
+        f[13] = f[12];
+        call.leave(at, 0xbf800000u);
+        call.leave(a0, light2);
+    }
     if (call.callGuest(8, kPlightSetDirection, kAfterPlightSetDirection)) return;
 afterPlightSetDirection:
     // type: s0 CarUnlock
     call.leave(v0, as<CarUnlock>(call.reg(s0))->frames);
 pulse:
-    call.leave(v1, call.reg(v0) + 1);
-    call.leave(v0, static_cast<int64_t>(call.reg64(v1)) < 50);
-    // type: s0 CarUnlock
-    as<CarUnlock>(call.reg(s0))->frames = call.reg(v1);
+    {
+        const uint32_t v1Value2 = call.reg(v0) + 1;
+        const uint32_t v0Value3 = static_cast<int64_t>(wide(v1Value2)) < 50;
+        // type: s0 CarUnlock
+        as<CarUnlock>(call.reg(s0))->frames = v1Value2;
+        call.leave(v0, v0Value3);
+        call.leave(v1, v1Value2);
+    }
     if (call.reg64(v0) == 0)
         goto pulsing;
-    call.leave(v0, as<CarUnlock>(call.reg(s0))->delay);
-    call.leave(v0, call.reg(v0) + 0xa);
+    {
+        const uint32_t delay2 = as<CarUnlock>(call.reg(s0))->delay;
+        const uint32_t v0Value4 = delay2 + 0xa;
+        call.leave(v0, v0Value4);
+    }
     goto setRange;
 pulsing:
     call.leave(v0, 0x28);
@@ -1137,21 +1280,33 @@ TMB_ROUTINE(0x1212d0, "AddDestruct__13DestructiblesiP9_hierheadP8_fvectorPA3_f",
         return;
     }
     call.open64(0xd0, {{s6, 0xb0}, {s5, 0xa0}, {s4, 0x90}, {s2, 0x70}, {s1, 0x60}, {s0, 0x50}, {ra, 0xc0}, {s3, 0x80}});
-    call.leave(v0, 0x10000);
-    call.leave64(v0, call.reg64(v0) | 0x8000ull);
-    call.move(s6, a0);
-    call.move(s5, t0);
-    call.move(s4, a2);
-    call.move(s2, a3);
-    call.leave(s1, call.reg(s6) + call.reg(v0));
-    call.leave(a0, element<&GameData::shellDestructibles>(call.reg(s1) + 0x3d54));
-    call.leave(v0, static_cast<int64_t>(call.reg64(a0)) < 1500);
-    call.move(s0, a1);
+    {
+        const uint64_t v0Value = 0x10000ull | 0x8000ull;
+        const uint64_t a0Value = call.reg64(a0);
+        const uint64_t t0Value = call.reg64(t0);
+        const uint64_t a2Value = call.reg64(a2);
+        const uint64_t a3Value = call.reg64(a3);
+        const uint32_t s1Value = static_cast<uint32_t>(a0Value) + static_cast<uint32_t>(v0Value);
+        const uint32_t shellDestructibles = element<&GameData::shellDestructibles>(s1Value + 0x3d54);
+        const uint32_t v0Value2 = static_cast<int64_t>(wide(shellDestructibles)) < 1500;
+        const uint64_t a1Value = call.reg64(a1);
+        call.leave(v0, v0Value2);
+        call.leave(a0, shellDestructibles);
+        call.leave64(s0, a1Value);
+        call.leave(s1, s1Value);
+        call.leave64(s2, a3Value);
+        call.leave64(s4, a2Value);
+        call.leave64(s5, t0Value);
+        call.leave64(s6, a0Value);
+    }
     if (call.reg64(v0) == 0)
         goto done;
-    call.leave(v0, as<hierhead>(call.reg(s4))->word);
-    call.leave(v1, 0x1f);
-    call.leave64(v0, call.reg64(v0) & 0x3full);
+    {
+        const uint32_t word = as<hierhead>(call.reg(s4))->word;
+        const uint64_t v0Value3 = wide(word) & 0x3full;
+        call.leave64(v0, v0Value3);
+        call.leave(v1, 0x1f);
+    }
     if (call.reg64(v0) == call.reg64(v1))
     {
         call.leave(s0, as<DestructNode>(call.reg(s4))->damagePerStage);
@@ -1165,48 +1320,64 @@ checkIgnored:
         if (c)
             goto done;
     }
-    call.leave(a1, 8);
-    call.leave(v0, call.reg(s6) + call.reg(v0));
-    call.leave(a0, sdata->interactives);
-    call.move(a2, v0);
-    element<&GameData::shellDestructibles>(call.reg(v0) + 0x10) = call.reg(s4);
-    call.leave(a3, call.reg(a2) + 0x20);
-    call.leave(s3, 0x10000);
+    {
+        const uint32_t v0Value4 = call.reg(s6) + call.reg(v0);
+        const uint32_t interactives = sdata->interactives;
+        element<&GameData::shellDestructibles>(v0Value4 + 0x10) = call.reg(s4);
+        const uint32_t a3Value2 = v0Value4 + 0x20;
+        call.leave(v0, v0Value4);
+        call.leave(a0, interactives);
+        call.leave(a1, 8);
+        call.leave(a2, v0Value4);
+        call.leave(a3, a3Value2);
+        call.leave(s3, 0x10000);
+    }
     if (call.callGuest(8, kInteractivesAdd, kAfterInteractivesAdd)) return;
 afterInteractivesAdd:
-    call.leave64(s3, call.reg64(s3) | 0x8000ull);
-    call.leave(a2, as<hierhead>(call.reg(s4))->word);
-    call.leave(v1, 0xfffc0000);
-    call.leave64(v1, call.reg64(v1) | 0x7full);
-    call.leave64(v0, call.reg64(v0) & 0x7ffull);
-    call.leave64(a2, call.reg64(a2) & call.reg64(v1));
-    call.leave(v0, call.reg(v0) << 7);
-    call.leave64(a2, call.reg64(a2) | call.reg64(v0));
-    call.move(a1, s5);
-    as<hierhead>(call.reg(s4))->word = call.reg(a2);
-    call.move(a0, sp);
-    call.leave(a2, call.reg(a2) >> 7);
-    call.leave(v1, element<&GameData::shellDestructibles>(call.reg(s1) + 0x3d54));
-    call.leave64(a2, call.reg64(a2) & 0x7ffull);
-    f[1] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s2))->x);
-    call.leave(v1, call.reg(v1) << 6);
-    call.leave(v1, call.reg(s6) + call.reg(v1));
-    element<&GameData::shellDestructibles>(call.reg(v1) + 0x18) = call.reg(a2);
-    call.leave(v0, element<&GameData::shellDestructibles>(call.reg(s1) + 0x3d54));
-    call.leave(v0, call.reg(v0) << 6);
-    call.leave(v0, call.reg(s6) + call.reg(v0));
-    element<&GameData::shellDestructibles>(call.reg(v0) + 0x20) = f[1];
-    f[0] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s2))->y);
-    element<&GameData::shellDestructibles>(call.reg(v0) + 0x24) = f[0];
-    f[1] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s2))->z);
-    element<&GameData::shellDestructibles>(call.reg(v0) + 0x28) = f[1];
+    {
+        const uint64_t s3Value = call.reg64(s3) | 0x8000ull;
+        const uint32_t word2 = as<hierhead>(call.reg(s4))->word;
+        const uint64_t v1Value = 0xfffffffffffc0000ull | 0x7full;
+        const uint64_t v0Value5 = call.reg64(v0) & 0x7ffull;
+        const uint64_t a2Value2 = wide(word2) & v1Value;
+        const uint32_t v0Value6 = static_cast<uint32_t>(v0Value5) << 7;
+        const uint64_t a2Value3 = a2Value2 | wide(v0Value6);
+        const uint64_t s5Value = call.reg64(s5);
+        as<hierhead>(call.reg(s4))->word = static_cast<uint32_t>(a2Value3);
+        const uint64_t a0Value2 = call.reg64(sp);
+        const uint32_t a2Value4 = static_cast<uint32_t>(a2Value3) >> 7;
+        const uint32_t shellDestructibles2 = element<&GameData::shellDestructibles>(call.reg(s1) + 0x3d54);
+        const uint64_t a2Value5 = wide(a2Value4) & 0x7ffull;
+        f[1] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s2))->x);
+        const uint32_t v1Value2 = shellDestructibles2 << 6;
+        const uint32_t v1Value3 = call.reg(s6) + v1Value2;
+        element<&GameData::shellDestructibles>(v1Value3 + 0x18) = static_cast<uint32_t>(a2Value5);
+        const uint32_t shellDestructibles3 = element<&GameData::shellDestructibles>(call.reg(s1) + 0x3d54);
+        const uint32_t v0Value7 = shellDestructibles3 << 6;
+        const uint32_t v0Value8 = call.reg(s6) + v0Value7;
+        element<&GameData::shellDestructibles>(v0Value8 + 0x20) = f[1];
+        f[0] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s2))->y);
+        element<&GameData::shellDestructibles>(v0Value8 + 0x24) = f[0];
+        f[1] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s2))->z);
+        element<&GameData::shellDestructibles>(v0Value8 + 0x28) = f[1];
+        call.leave(v0, v0Value8);
+        call.leave(v1, v1Value3);
+        call.leave64(a0, a0Value2);
+        call.leave64(a1, s5Value);
+        call.leave64(a2, a2Value5);
+        call.leave64(s3, s3Value);
+    }
     if (call.callGuest(8, kMathfTransposeMatrix, kAfterMathfTransposeMatrix)) return;
 afterMathfTransposeMatrix:
-    call.leave(a1, element<&GameData::shellDestructibles>(call.reg(s1) + 0x3d54));
-    call.move(a0, sp);
-    call.leave(a1, call.reg(a1) << 6);
-    call.leave(a1, call.reg(s6) + call.reg(a1));
-    call.leave(a1, call.reg(a1) + 0x30);
+    {
+        const uint32_t shellDestructibles4 = element<&GameData::shellDestructibles>(call.reg(s1) + 0x3d54);
+        const uint64_t a0Value3 = call.reg64(sp);
+        const uint32_t a1Value2 = shellDestructibles4 << 6;
+        const uint32_t a1Value3 = call.reg(s6) + a1Value2;
+        const uint32_t a1Value4 = a1Value3 + 0x30;
+        call.leave64(a0, a0Value3);
+        call.leave(a1, a1Value4);
+    }
     if (call.callGuest(8, kMathfRPHFromMatrix, kAfterMathfRPHFromMatrix)) return;
 afterMathfRPHFromMatrix:
     call.leave(v0, static_cast<int64_t>(call.reg64(s0)) < 6055);
@@ -1862,125 +2033,165 @@ health1:
     call.leave(s1, 1);
     goto setHealth;
 slot2974:
-    call.leave(v1, 0x1a0000);
-    call.leave(a0, sdata->game);
-    call.leave64(v1, call.reg64(v1) | 0x8000ull);
-    call.leave(v0, call.reg(v0) >> 7);
-    call.leave(s1, 1);
-    call.leave(a0, call.reg(a0) + call.reg(v1));
-    call.leave64(v0, call.reg64(v0) & 0x7ffull);
-    // type: a0 TheGame 0x1a8000
-    fieldAt<&TheGame::levelNodeId2974>(call.reg(a0) + 0x2974) = call.reg(v0);
+    {
+        const uint32_t game = sdata->game;
+        const uint64_t v1Value4 = 0x1a0000ull | 0x8000ull;
+        const uint32_t v0Value9 = call.reg(v0) >> 7;
+        const uint32_t a0Value4 = game + static_cast<uint32_t>(v1Value4);
+        const uint64_t v0Value10 = wide(v0Value9) & 0x7ffull;
+        // type: a0Value4 TheGame 0x1a8000
+        fieldAt<&TheGame::levelNodeId2974>(a0Value4 + 0x2974) = static_cast<uint32_t>(v0Value10);
+        call.leave64(v0, v0Value10);
+        call.leave64(v1, v1Value4);
+        call.leave(a0, a0Value4);
+        call.leave(s1, 1);
+    }
     goto setHealth;
 slot2978:
-    call.leave(v0, as<DestructNode>(call.reg(s4))->word);
-    call.leave(v1, 0x1a0000);
-    call.leave(a0, sdata->game);
-    call.leave64(v1, call.reg64(v1) | 0x8000ull);
-    call.leave(v0, call.reg(v0) >> 7);
-    call.leave(s1, 1);
-    call.leave(a0, call.reg(a0) + call.reg(v1));
-    call.leave64(v0, call.reg64(v0) & 0x7ffull);
-    // type: a0 TheGame 0x1a8000
-    fieldAt<&TheGame::levelNodeId2978>(call.reg(a0) + 0x2978) = call.reg(v0);
+    {
+        const uint32_t word3 = as<DestructNode>(call.reg(s4))->word;
+        const uint32_t game2 = sdata->game;
+        const uint64_t v1Value5 = 0x1a0000ull | 0x8000ull;
+        const uint32_t v0Value11 = word3 >> 7;
+        const uint32_t a0Value5 = game2 + static_cast<uint32_t>(v1Value5);
+        const uint64_t v0Value12 = wide(v0Value11) & 0x7ffull;
+        // type: a0Value5 TheGame 0x1a8000
+        fieldAt<&TheGame::levelNodeId2978>(a0Value5 + 0x2978) = static_cast<uint32_t>(v0Value12);
+        call.leave64(v0, v0Value12);
+        call.leave64(v1, v1Value5);
+        call.leave(a0, a0Value5);
+        call.leave(s1, 1);
+    }
     goto setHealth;
 slot297c:
-    call.leave(v0, as<DestructNode>(call.reg(s4))->word);
-    call.leave(v1, 0x1a0000);
-    call.leave(a0, sdata->game);
-    call.leave64(v1, call.reg64(v1) | 0x8000ull);
-    call.leave(v0, call.reg(v0) >> 7);
-    call.leave(s1, 1);
-    call.leave(a0, call.reg(a0) + call.reg(v1));
-    call.leave64(v0, call.reg64(v0) & 0x7ffull);
-    // type: a0 TheGame 0x1a8000
-    fieldAt<&TheGame::levelNodeId297c>(call.reg(a0) + 0x297c) = call.reg(v0);
+    {
+        const uint32_t word4 = as<DestructNode>(call.reg(s4))->word;
+        const uint32_t game3 = sdata->game;
+        const uint64_t v1Value6 = 0x1a0000ull | 0x8000ull;
+        const uint32_t v0Value13 = word4 >> 7;
+        const uint32_t a0Value6 = game3 + static_cast<uint32_t>(v1Value6);
+        const uint64_t v0Value14 = wide(v0Value13) & 0x7ffull;
+        // type: a0Value6 TheGame 0x1a8000
+        fieldAt<&TheGame::levelNodeId297c>(a0Value6 + 0x297c) = static_cast<uint32_t>(v0Value14);
+        call.leave64(v0, v0Value14);
+        call.leave64(v1, v1Value6);
+        call.leave(a0, a0Value6);
+        call.leave(s1, 1);
+    }
     goto setHealth;
 slot2980:
-    call.leave(v0, as<DestructNode>(call.reg(s4))->word);
-    call.leave(v1, 0x1a0000);
-    call.leave(a0, sdata->game);
-    call.leave64(v1, call.reg64(v1) | 0x8000ull);
-    call.leave(v0, call.reg(v0) >> 7);
-    call.leave(s1, 1);
-    call.leave(a0, call.reg(a0) + call.reg(v1));
-    call.leave64(v0, call.reg64(v0) & 0x7ffull);
-    // type: a0 TheGame 0x1a8000
-    fieldAt<&TheGame::levelNodeId2980>(call.reg(a0) + 0x2980) = call.reg(v0);
+    {
+        const uint32_t word5 = as<DestructNode>(call.reg(s4))->word;
+        const uint32_t game4 = sdata->game;
+        const uint64_t v1Value7 = 0x1a0000ull | 0x8000ull;
+        const uint32_t v0Value15 = word5 >> 7;
+        const uint32_t a0Value7 = game4 + static_cast<uint32_t>(v1Value7);
+        const uint64_t v0Value16 = wide(v0Value15) & 0x7ffull;
+        // type: a0Value7 TheGame 0x1a8000
+        fieldAt<&TheGame::levelNodeId2980>(a0Value7 + 0x2980) = static_cast<uint32_t>(v0Value16);
+        call.leave64(v0, v0Value16);
+        call.leave64(v1, v1Value7);
+        call.leave(a0, a0Value7);
+        call.leave(s1, 1);
+    }
     goto setHealth;
 slot2984:
-    call.leave(v0, as<DestructNode>(call.reg(s4))->word);
-    call.leave(v1, 0x1a0000);
-    call.leave(a0, sdata->game);
-    call.leave64(v1, call.reg64(v1) | 0x8000ull);
-    call.leave(v0, call.reg(v0) >> 7);
-    call.leave(s1, 1);
-    call.leave(a0, call.reg(a0) + call.reg(v1));
-    call.leave64(v0, call.reg64(v0) & 0x7ffull);
-    // type: a0 TheGame 0x1a8000
-    fieldAt<&TheGame::levelNodeId2984>(call.reg(a0) + 0x2984) = call.reg(v0);
+    {
+        const uint32_t word6 = as<DestructNode>(call.reg(s4))->word;
+        const uint32_t game5 = sdata->game;
+        const uint64_t v1Value8 = 0x1a0000ull | 0x8000ull;
+        const uint32_t v0Value17 = word6 >> 7;
+        const uint32_t a0Value8 = game5 + static_cast<uint32_t>(v1Value8);
+        const uint64_t v0Value18 = wide(v0Value17) & 0x7ffull;
+        // type: a0Value8 TheGame 0x1a8000
+        fieldAt<&TheGame::levelNodeId2984>(a0Value8 + 0x2984) = static_cast<uint32_t>(v0Value18);
+        call.leave64(v0, v0Value18);
+        call.leave64(v1, v1Value8);
+        call.leave(a0, a0Value8);
+        call.leave(s1, 1);
+    }
     goto setHealth;
 health25:
     call.leave(s1, 0x19);
     goto setHealth;
 slot2ac8:
-    call.leave(v0, as<DestructNode>(call.reg(s4))->word);
-    call.leave(v1, 0x1a0000);
-    call.leave(a0, sdata->game);
-    call.leave64(v1, call.reg64(v1) | 0x8000ull);
-    call.leave(v0, call.reg(v0) >> 7);
-    call.leave(s1, 0xa);
-    call.leave(a0, call.reg(a0) + call.reg(v1));
-    call.leave64(v0, call.reg64(v0) & 0x7ffull);
-    // type: a0 TheGame 0x1a8000
-    fieldAt<&DriveIn::legId0>(call.reg(a0) + 0x2ac8) = call.reg(v0);
+    {
+        const uint32_t word7 = as<DestructNode>(call.reg(s4))->word;
+        const uint32_t game6 = sdata->game;
+        const uint64_t v1Value9 = 0x1a0000ull | 0x8000ull;
+        const uint32_t v0Value19 = word7 >> 7;
+        const uint32_t a0Value9 = game6 + static_cast<uint32_t>(v1Value9);
+        const uint64_t v0Value20 = wide(v0Value19) & 0x7ffull;
+        // type: a0Value9 TheGame 0x1a8000
+        fieldAt<&DriveIn::legId0>(a0Value9 + 0x2ac8) = static_cast<uint32_t>(v0Value20);
+        call.leave64(v0, v0Value20);
+        call.leave64(v1, v1Value9);
+        call.leave(a0, a0Value9);
+        call.leave(s1, 0xa);
+    }
     goto setHealth;
 slot2acc:
-    call.leave(v0, as<DestructNode>(call.reg(s4))->word);
-    call.leave(v1, 0x1a0000);
-    call.leave(a0, sdata->game);
-    call.leave64(v1, call.reg64(v1) | 0x8000ull);
-    call.leave(v0, call.reg(v0) >> 7);
-    call.leave(s1, 0xa);
-    call.leave(a0, call.reg(a0) + call.reg(v1));
-    call.leave64(v0, call.reg64(v0) & 0x7ffull);
-    // type: a0 TheGame 0x1a8000
-    fieldAt<&DriveIn::legId1>(call.reg(a0) + 0x2acc) = call.reg(v0);
+    {
+        const uint32_t word8 = as<DestructNode>(call.reg(s4))->word;
+        const uint32_t game7 = sdata->game;
+        const uint64_t v1Value10 = 0x1a0000ull | 0x8000ull;
+        const uint32_t v0Value21 = word8 >> 7;
+        const uint32_t a0Value10 = game7 + static_cast<uint32_t>(v1Value10);
+        const uint64_t v0Value22 = wide(v0Value21) & 0x7ffull;
+        // type: a0Value10 TheGame 0x1a8000
+        fieldAt<&DriveIn::legId1>(a0Value10 + 0x2acc) = static_cast<uint32_t>(v0Value22);
+        call.leave64(v0, v0Value22);
+        call.leave64(v1, v1Value10);
+        call.leave(a0, a0Value10);
+        call.leave(s1, 0xa);
+    }
     goto setHealth;
 slot2ad0:
-    call.leave(v0, as<DestructNode>(call.reg(s4))->word);
-    call.leave(v1, 0x1a0000);
-    call.leave(a0, sdata->game);
-    call.leave64(v1, call.reg64(v1) | 0x8000ull);
-    call.leave(v0, call.reg(v0) >> 7);
-    call.leave(s1, 0xa);
-    call.leave(a0, call.reg(a0) + call.reg(v1));
-    call.leave64(v0, call.reg64(v0) & 0x7ffull);
-    // type: a0 TheGame 0x1a8000
-    fieldAt<&DriveIn::legId2>(call.reg(a0) + 0x2ad0) = call.reg(v0);
+    {
+        const uint32_t word9 = as<DestructNode>(call.reg(s4))->word;
+        const uint32_t game8 = sdata->game;
+        const uint64_t v1Value11 = 0x1a0000ull | 0x8000ull;
+        const uint32_t v0Value23 = word9 >> 7;
+        const uint32_t a0Value11 = game8 + static_cast<uint32_t>(v1Value11);
+        const uint64_t v0Value24 = wide(v0Value23) & 0x7ffull;
+        // type: a0Value11 TheGame 0x1a8000
+        fieldAt<&DriveIn::legId2>(a0Value11 + 0x2ad0) = static_cast<uint32_t>(v0Value24);
+        call.leave64(v0, v0Value24);
+        call.leave64(v1, v1Value11);
+        call.leave(a0, a0Value11);
+        call.leave(s1, 0xa);
+    }
     goto setHealth;
 slot2ad4:
-    call.leave(v0, as<DestructNode>(call.reg(s4))->word);
-    call.leave(v1, 0x1a0000);
-    call.leave(a0, sdata->game);
-    call.leave64(v1, call.reg64(v1) | 0x8000ull);
-    call.leave(v0, call.reg(v0) >> 7);
-    call.leave(s1, 0xa);
-    call.leave(a0, call.reg(a0) + call.reg(v1));
-    call.leave64(v0, call.reg64(v0) & 0x7ffull);
-    // type: a0 TheGame 0x1a8000
-    fieldAt<&DriveIn::baseId>(call.reg(a0) + 0x2ad4) = call.reg(v0);
-    fieldAt<&DriveIn::hier>(call.reg(a0) + 0x2b08) = call.reg(s4);
+    {
+        const uint32_t word10 = as<DestructNode>(call.reg(s4))->word;
+        const uint32_t game9 = sdata->game;
+        const uint64_t v1Value12 = 0x1a0000ull | 0x8000ull;
+        const uint32_t v0Value25 = word10 >> 7;
+        const uint32_t a0Value12 = game9 + static_cast<uint32_t>(v1Value12);
+        const uint64_t v0Value26 = wide(v0Value25) & 0x7ffull;
+        // type: a0Value12 TheGame 0x1a8000
+        fieldAt<&DriveIn::baseId>(a0Value12 + 0x2ad4) = static_cast<uint32_t>(v0Value26);
+        fieldAt<&DriveIn::hier>(a0Value12 + 0x2b08) = call.reg(s4);
+        call.leave64(v0, v0Value26);
+        call.leave64(v1, v1Value12);
+        call.leave(a0, a0Value12);
+        call.leave(s1, 0xa);
+    }
     goto setHealth;
 craneTop:
     call.leave(v0, 0x17af);
     call.leave(s1, 0xa);
     if (call.reg64(s0) != call.reg64(v0))
         goto setHealth;
-    call.leave(v0, call.reg(s6) + call.reg(s3));
-    // type: v0 Destructibles 0x18000
-    call.leave(v1, as<Destructibles>(call.reg(v0) - 0x18000)->count);
-    sdata->craneTopInteractiveIndex = call.reg(v1);
+    {
+        const uint32_t v0Value27 = call.reg(s6) + call.reg(s3);
+        // type: v0Value27 Destructibles 0x18000
+        const uint32_t count2 = as<Destructibles>(v0Value27 - 0x18000)->count;
+        sdata->craneTopInteractiveIndex = count2;
+        call.leave(v0, v0Value27);
+        call.leave(v1, count2);
+    }
     goto setHealth;
 anim2910:
     call.leave(s0, call.sp() + 0x40);
@@ -1995,14 +2206,17 @@ afterAnimationGetHandle1:
     call.move(a0, s0);
     if (call.callGuest(8, kAnimationSetToFrame, kAfterAnimationSetToFrame1)) return;
 afterAnimationSetToFrame1:
-    call.leave(v1, sdata->game);
-    call.leave(v0, 0x1a0000);
-    call.leave64(v0, call.reg64(v0) | 0x8000ull);
-    call.leave(v1, call.reg(v1) + call.reg(v0));
-    // type: v1 TheGame 0x1a8000
-    fieldAt<&TheGame::rooftop0Fields>(call.reg(v1) + 0x29dc) = 0;
-    fieldAt<&TheGame::rooftop0State>(call.reg(v1) + 0x29d8) = 0;
-    fieldAt<&TheGame::rooftop0Active>(call.reg(v1) + 0x29d4) = 0;
+    {
+        const uint32_t game10 = sdata->game;
+        const uint64_t v0Value28 = 0x1a0000ull | 0x8000ull;
+        const uint32_t v1Value13 = game10 + static_cast<uint32_t>(v0Value28);
+        // type: v1Value13 TheGame 0x1a8000
+        fieldAt<&TheGame::rooftop0Fields>(v1Value13 + 0x29dc) = 0;
+        fieldAt<&TheGame::rooftop0State>(v1Value13 + 0x29d8) = 0;
+        fieldAt<&TheGame::rooftop0Active>(v1Value13 + 0x29d4) = 0;
+        call.leave64(v0, v0Value28);
+        call.leave(v1, v1Value13);
+    }
     goto setHealth;
 anim2911:
     call.leave(s0, call.sp() + 0x40);
@@ -2017,14 +2231,17 @@ afterAnimationGetHandle2:
     call.move(a0, s0);
     if (call.callGuest(8, kAnimationSetToFrame, kAfterAnimationSetToFrame2)) return;
 afterAnimationSetToFrame2:
-    call.leave(v1, sdata->game);
-    call.leave(v0, 0x1a0000);
-    call.leave64(v0, call.reg64(v0) | 0x8000ull);
-    call.leave(v1, call.reg(v1) + call.reg(v0));
-    // type: v1 TheGame 0x1a8000
-    fieldAt<&TheGame::rooftop1Fields>(call.reg(v1) + 0x29e8) = 0;
-    fieldAt<&TheGame::rooftop1State>(call.reg(v1) + 0x29e4) = 0;
-    fieldAt<&TheGame::rooftop1Active>(call.reg(v1) + 0x29e0) = 0;
+    {
+        const uint32_t game11 = sdata->game;
+        const uint64_t v0Value29 = 0x1a0000ull | 0x8000ull;
+        const uint32_t v1Value14 = game11 + static_cast<uint32_t>(v0Value29);
+        // type: v1Value14 TheGame 0x1a8000
+        fieldAt<&TheGame::rooftop1Fields>(v1Value14 + 0x29e8) = 0;
+        fieldAt<&TheGame::rooftop1State>(v1Value14 + 0x29e4) = 0;
+        fieldAt<&TheGame::rooftop1Active>(v1Value14 + 0x29e0) = 0;
+        call.leave64(v0, v0Value29);
+        call.leave(v1, v1Value14);
+    }
     goto setHealth;
 anim2912:
     call.leave(s0, call.sp() + 0x40);
@@ -2039,14 +2256,17 @@ afterAnimationGetHandle3:
     call.move(a0, s0);
     if (call.callGuest(8, kAnimationSetToFrame, kAfterAnimationSetToFrame3)) return;
 afterAnimationSetToFrame3:
-    call.leave(v1, sdata->game);
-    call.leave(v0, 0x1a0000);
-    call.leave64(v0, call.reg64(v0) | 0x8000ull);
-    call.leave(v1, call.reg(v1) + call.reg(v0));
-    // type: v1 TheGame 0x1a8000
-    fieldAt<&TheGame::rooftop2Fields>(call.reg(v1) + 0x29f4) = 0;
-    fieldAt<&TheGame::rooftop2State>(call.reg(v1) + 0x29f0) = 0;
-    fieldAt<&TheGame::rooftop2Active>(call.reg(v1) + 0x29ec) = 0;
+    {
+        const uint32_t game12 = sdata->game;
+        const uint64_t v0Value30 = 0x1a0000ull | 0x8000ull;
+        const uint32_t v1Value15 = game12 + static_cast<uint32_t>(v0Value30);
+        // type: v1Value15 TheGame 0x1a8000
+        fieldAt<&TheGame::rooftop2Fields>(v1Value15 + 0x29f4) = 0;
+        fieldAt<&TheGame::rooftop2State>(v1Value15 + 0x29f0) = 0;
+        fieldAt<&TheGame::rooftop2Active>(v1Value15 + 0x29ec) = 0;
+        call.leave64(v0, v0Value30);
+        call.leave(v1, v1Value15);
+    }
     goto setHealth;
 anim2909:
     call.leave(s0, call.sp() + 0x40);
@@ -2089,28 +2309,36 @@ health30:
 setHealth:
     call.leave(v1, 0x10000);
 storeHealth:
-    call.leave(a0, 0x1f);
-    call.leave64(v1, call.reg64(v1) | 0x8000ull);
-    call.leave(a1, call.reg(s6) + call.reg(v1));
-    call.leave(v0, element<&GameData::shellDestructibles>(call.reg(a1) + 0x3d54));
-    call.leave(v0, call.reg(v0) << 6);
-    call.leave(v0, call.reg(s6) + call.reg(v0));
-    element<&GameData::shellDestructibles>(call.reg(v0) + 0x4) = call.reg(s1);
-    call.leave(v1, element<&GameData::shellDestructibles>(call.reg(a1) + 0x3d54));
-    call.leave(v1, call.reg(v1) << 6);
-    call.leave(v1, call.reg(s6) + call.reg(v1));
-    element<&GameData::shellDestructibles>(call.reg(v1) + 0x8) = call.reg(s1);
-    call.leave(v0, as<hierhead>(call.reg(s4))->word);
-    call.leave64(v0, call.reg64(v0) & 0x3full);
+    {
+        const uint64_t v1Value16 = call.reg64(v1) | 0x8000ull;
+        const uint32_t a1Value5 = call.reg(s6) + static_cast<uint32_t>(v1Value16);
+        const uint32_t shellDestructibles5 = element<&GameData::shellDestructibles>(a1Value5 + 0x3d54);
+        const uint32_t v0Value31 = shellDestructibles5 << 6;
+        const uint32_t v0Value32 = call.reg(s6) + v0Value31;
+        element<&GameData::shellDestructibles>(v0Value32 + 0x4) = call.reg(s1);
+        const uint32_t shellDestructibles6 = element<&GameData::shellDestructibles>(a1Value5 + 0x3d54);
+        const uint32_t v1Value17 = shellDestructibles6 << 6;
+        const uint32_t v1Value18 = call.reg(s6) + v1Value17;
+        element<&GameData::shellDestructibles>(v1Value18 + 0x8) = call.reg(s1);
+        const uint32_t word11 = as<hierhead>(call.reg(s4))->word;
+        const uint64_t v0Value33 = wide(word11) & 0x3full;
+        call.leave64(v0, v0Value33);
+        call.leave(v1, v1Value18);
+        call.leave(a0, 0x1f);
+        call.leave(a1, a1Value5);
+    }
     if (call.reg64(v0) == call.reg64(a0))
     {
         as<DestructNode>(call.reg(s4))->damagePerStage = call.reg(s1);
         goto count;
     }
 count:
-    call.leave(v0, element<&GameData::shellDestructibles>(call.reg(a1) + 0x3d54));
-    call.leave(v0, call.reg(v0) + 1);
-    element<&GameData::shellDestructibles>(call.reg(a1) + 0x3d54) = call.reg(v0);
+    {
+        const uint32_t shellDestructibles7 = element<&GameData::shellDestructibles>(call.reg(a1) + 0x3d54);
+        const uint32_t v0Value34 = shellDestructibles7 + 1;
+        element<&GameData::shellDestructibles>(call.reg(a1) + 0x3d54) = v0Value34;
+        call.leave(v0, v0Value34);
+    }
 done:
     return finish();
 }
@@ -2660,28 +2888,39 @@ TMB_ROUTINE(0x121dc0, "DoEffect__12DestructibleP8_fvectoriiP9_hierheadii", calls
         return;
     }
     call.open64(0x180, {{fp, 0x130}, {s5, 0x100}, {s3, 0xe0}, {s1, 0xc0}, {s7, 0x120}, {s4, 0xf0}, {s0, 0xb0}, {ra, 0x140}, {s6, 0x110}, {s2, 0xd0}});
-    call.leave(v1, sdata->game);
-    call.leave(v0, 0x150000);
-    call.leave64(v0, call.reg64(v0) | 0x560ull);
-    call.move(s5, a2);
-    call.move(s3, a1);
-    as<DestructibleDoEffectFrame>(call.sp())->by = call.reg(a3);
-    call.move(s1, a0);
-    call.leave(fp, call.sp() + offsetof(DestructibleDoEffectFrame, vehicleIndex));
-    call.leave(s7, call.reg(v1) + call.reg(v0));
-    call.move(s4, t0);
-    call.move(s0, t1);
-    call.move(a0, v1);
-    call.move(a1, a3);
-    as<DestructibleDoEffectFrame>(call.sp())->savedF24 = f[24];
-    call.move(a2, fp);
-    as<DestructibleDoEffectFrame>(call.sp())->savedF23 = f[23];
-    as<DestructibleDoEffectFrame>(call.sp())->savedF22 = f[22];
-    as<DestructibleDoEffectFrame>(call.sp())->savedF21 = f[21];
-    as<DestructibleDoEffectFrame>(call.sp())->savedF20 = f[20];
-    as<DestructibleDoEffectFrame>(call.sp())->first = call.reg(t2);
-    as<DestructibleDoEffectFrame>(call.sp())->hitCar = 0;
-    as<DestructibleDoEffectFrame>(call.sp())->byVehicle = 0;
+    {
+        const uint32_t game = sdata->game;
+        const uint64_t v0Value = 0x150000ull | 0x560ull;
+        const uint64_t a2Value = call.reg64(a2);
+        const uint64_t a1Value = call.reg64(a1);
+        as<DestructibleDoEffectFrame>(call.sp())->by = call.reg(a3);
+        const uint64_t a0Value = call.reg64(a0);
+        const uint32_t fpValue = call.sp() + offsetof(DestructibleDoEffectFrame, vehicleIndex);
+        const uint32_t s7Value = game + static_cast<uint32_t>(v0Value);
+        const uint64_t t0Value = call.reg64(t0);
+        const uint64_t t1Value = call.reg64(t1);
+        const uint64_t a3Value = call.reg64(a3);
+        as<DestructibleDoEffectFrame>(call.sp())->savedF24 = f[24];
+        as<DestructibleDoEffectFrame>(call.sp())->savedF23 = f[23];
+        as<DestructibleDoEffectFrame>(call.sp())->savedF22 = f[22];
+        as<DestructibleDoEffectFrame>(call.sp())->savedF21 = f[21];
+        as<DestructibleDoEffectFrame>(call.sp())->savedF20 = f[20];
+        as<DestructibleDoEffectFrame>(call.sp())->first = call.reg(t2);
+        as<DestructibleDoEffectFrame>(call.sp())->hitCar = 0;
+        as<DestructibleDoEffectFrame>(call.sp())->byVehicle = 0;
+        call.leave64(v0, v0Value);
+        call.leave(v1, game);
+        call.leave(a0, game);
+        call.leave64(a1, a3Value);
+        call.leave(a2, fpValue);
+        call.leave64(s0, t1Value);
+        call.leave64(s1, a0Value);
+        call.leave64(s3, a1Value);
+        call.leave64(s4, t0Value);
+        call.leave64(s5, a2Value);
+        call.leave(s7, s7Value);
+        call.leave(fp, fpValue);
+    }
     if (call.callGuest(8, kIsInteractiveAVehicle, kAfterIsInteractiveAVehicle1)) return;
 afterIsInteractiveAVehicle1:
     call.leave(s2, call.sp() + offsetof(DestructibleDoEffectFrame, hitDirection));
@@ -2717,29 +2956,37 @@ afterMathfCopyVector2:
     call.move(s6, sp);
     goto effectPart4;
 effectPart1:
-    call.leave(a3, as<DestructibleDoEffectFrame>(call.sp())->hitCar);
-    call.move(a0, sp);
-    f[2] = call.read<uint32_t>(0x4f79c4); // 3.14159f
-    f[21] = f[21] & 0x7FFFFFFFu;
-    // type: a3 Vehicle
-    f[0] = as<Vehicle>(call.reg(a3))->driveAnglesWord;
-    f[0] = f[0] ^ 0x80000000;
-    as<DestructibleDoEffectFrame>(call.sp())->pushX = f[0];
-    f[1] = as<Vehicle>(call.reg(a3))->driveAnglesWord4;
-    as<DestructibleDoEffectFrame>(call.sp())->pushY = f[1];
-    f[0] = as<Vehicle>(call.reg(a3))->driveAnglesWord8;
-    f[0] = bozo::fadd(ctx, f[0], f[2]);
-    as<DestructibleDoEffectFrame>(call.sp())->pushZ = f[0];
+    {
+        const uint32_t hitCar = as<DestructibleDoEffectFrame>(call.sp())->hitCar;
+        const uint64_t a0Value2 = call.reg64(sp);
+        f[2] = call.read<uint32_t>(0x4f79c4); // 3.14159f
+        f[21] = f[21] & 0x7FFFFFFFu;
+        // type: hitCar Vehicle
+        f[0] = as<Vehicle>(hitCar)->driveAnglesWord;
+        f[0] = f[0] ^ 0x80000000;
+        as<DestructibleDoEffectFrame>(call.sp())->pushX = f[0];
+        f[1] = as<Vehicle>(hitCar)->driveAnglesWord4;
+        as<DestructibleDoEffectFrame>(call.sp())->pushY = f[1];
+        f[0] = as<Vehicle>(hitCar)->driveAnglesWord8;
+        f[0] = bozo::fadd(ctx, f[0], f[2]);
+        as<DestructibleDoEffectFrame>(call.sp())->pushZ = f[0];
+        call.leave64(a0, a0Value2);
+        call.leave(a3, hitCar);
+    }
     if (call.callGuest(8, kBoundFAngle, kAfterBoundFAngle1)) return;
 afterBoundFAngle1:
     call.leave64(a0, call.reg64(sp) | 0x8ull);
     if (call.callGuest(8, kBoundFAngle, kAfterBoundFAngle2)) return;
 afterBoundFAngle2:
-    call.leave(s2, call.sp() + offsetof(DestructibleDoEffectFrame, hitDirection));
-    call.leave(at, 0xbf800000); // -1.0f
-    f[12] = call.reg(at);
-    call.move(a1, s3);
-    call.move(a0, s2);
+    {
+        const uint32_t s2Value = call.sp() + offsetof(DestructibleDoEffectFrame, hitDirection);
+        f[12] = 0xbf800000u;
+        const uint64_t s3Value = call.reg64(s3);
+        call.leave(at, 0xbf800000u);
+        call.leave(a0, s2Value);
+        call.leave64(a1, s3Value);
+        call.leave(s2, s2Value);
+    }
     if (call.callGuest(8, kMathfScaleVector, kAfterMathfScaleVector)) return;
 afterMathfScaleVector:
     call.move(s6, sp);
@@ -2753,9 +3000,13 @@ effectPart3:
 afterMathfCopyVector3:
     call.leave(s6, 0);
 effectPart4:
-    call.leave(s3, call.reg(s0) - 0x1a90);
-    call.leave(v0, call.reg64(s3) < 0xc8ull);
-    f[12] = f[21];
+    {
+        const uint32_t s3Value2 = call.reg(s0) - 0x1a90;
+        const uint32_t v0Value2 = wide(s3Value2) < 0xc8ull;
+        f[12] = f[21];
+        call.leave(v0, v0Value2);
+        call.leave(s3, s3Value2);
+    }
     if (call.reg64(v0) == 0)
         goto effectPart5;
     call.move(a1, s2);
@@ -3053,10 +3304,14 @@ afterIsInteractiveAVehicle2:
     call.leave(v0, sdata->game);
     call.leave(a1, 1);
     call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(v1), call.reg(a0)));
-    call.leave(v0, call.reg(v0) + call.reg(v1));
-    // type: v0 Vehicle
-    call.leave(s2, as<Vehicle>(call.reg(v0))->state);
-    call.leave(v0, as<Destructible>(call.reg(s1))->health);
+    {
+        const uint32_t vehicle = call.reg(v0) + call.reg(v1);
+        // type: vehicle Vehicle
+        const uint32_t state = as<Vehicle>(vehicle)->state;
+        const uint32_t health = as<Destructible>(call.reg(s1))->health;
+        call.leave(v0, health);
+        call.leave(s2, state);
+    }
     if (call.reg64(s2) != call.reg64(a1))
         goto effectPart173;
     if (static_cast<int64_t>(call.reg64(v0)) > 0)
@@ -3114,11 +3369,15 @@ effectPart14:
     call.leave(a0, sdata->game);
     if (static_cast<int64_t>(call.reg64(v0)) > 0)
         goto effectPart147;
-    call.leave(v0, 0x160000);
-    call.leave64(a1, call.reg64(s0) ^ 0x17aeull);
-    call.leave64(v0, call.reg64(v0) | 0x2ee0ull);
-    call.leave(a0, call.reg(a0) + call.reg(v0));
-    call.leave(a1, call.reg64(a1) < 0x1ull);
+    {
+        const uint64_t a1Value2 = call.reg64(s0) ^ 0x17aeull;
+        const uint64_t v0Value3 = 0x160000ull | 0x2ee0ull;
+        const uint32_t a0Value3 = call.reg(a0) + static_cast<uint32_t>(v0Value3);
+        const uint32_t a1Value3 = a1Value2 < 0x1ull;
+        call.leave64(v0, v0Value3);
+        call.leave(a0, a0Value3);
+        call.leave(a1, a1Value3);
+    }
     if (call.callGuest(8, kPrisonTriggerCraneDestruct, kAfterPrisonTriggerCraneDestruct)) return;
 afterPrisonTriggerCraneDestruct:
     {
@@ -3368,35 +3627,45 @@ effectPart25:
         as<TakeHitDat>(call.reg(s7))->blocked = 0;
         goto effectPart159;
     }
-    call.leave(v0, as<Destructible>(call.reg(s1))->node);
-    call.leave(v1, 1);
-    f[12] = call.read<uint32_t>(0x4f79c8); // 0.075f
-    call.leave(s2, call.reg(s1) + 0x20);
-    // type: v0 hierswitch
-    as<hierswitch>(call.reg(v0))->selected = call.reg(v1);
-    call.move(a1, s4);
-    f[12] = bozo::fmul(ctx, f[21], f[12]);
-    f[13] = call.read<uint32_t>(0x4f79cc); // 0.1f
-    call.leave(a0, sdata->game);
-    call.leave(a3, call.reg(s1) + 0x30);
-    f[14] = call.read<uint32_t>(0x4f79d0); // 0.01f
-    call.move(t0, s6);
-    f[15] = call.read<uint32_t>(0x4f79d4); // 0.02f
-    call.move(a2, s2);
-    call.leave(t1, 0x168);
+    {
+        const uint32_t node = as<Destructible>(call.reg(s1))->node;
+        f[12] = call.read<uint32_t>(0x4f79c8); // 0.075f
+        const uint32_t s2Value2 = call.reg(s1) + 0x20;
+        // type: node hierswitch
+        as<hierswitch>(node)->selected = 1u;
+        const uint64_t s4Value = call.reg64(s4);
+        f[12] = bozo::fmul(ctx, f[21], f[12]);
+        f[13] = call.read<uint32_t>(0x4f79cc); // 0.1f
+        const uint32_t game2 = sdata->game;
+        const uint32_t a3Value2 = call.reg(s1) + 0x30;
+        f[14] = call.read<uint32_t>(0x4f79d0); // 0.01f
+        const uint64_t s6Value = call.reg64(s6);
+        f[15] = call.read<uint32_t>(0x4f79d4); // 0.02f
+        call.leave(v0, node);
+        call.leave(v1, 1);
+        call.leave(a0, game2);
+        call.leave64(a1, s4Value);
+        call.leave(a2, s2Value2);
+        call.leave(a3, a3Value2);
+        call.leave64(t0, s6Value);
+        call.leave(t1, 0x168);
+        call.leave(s2, s2Value2);
+    }
     if (call.callGuest(8, kGameBlowDebris, kAfterBlowDebris1)) return;
 afterBlowDebris1:
     call.leave(t1, as<DestructibleDoEffectFrame>(call.sp())->first);
     call.leave(v0, sdata->shell);
     if (call.reg64(t1) == 0)
         goto afterPlayDestructibleSound58;
-    call.leave(v1, 0x10000);
-    call.leave64(v1, call.reg64(v1) | 0x8000ull);
-    call.leave(a0, 4);
-    call.leave(v0, call.reg(v0) + call.reg(v1));
-    // type: v0 ShellInfo 0x18000
-    call.leave(v1, fieldAt<&ShellInfo::level>(call.reg(v0) + 0x2354));
-    call.leave(v0, 0xd);
+    {
+        const uint64_t v1Value = 0x10000ull | 0x8000ull;
+        const uint32_t v0Value4 = call.reg(v0) + static_cast<uint32_t>(v1Value);
+        // type: v0Value4 ShellInfo 0x18000
+        const uint32_t level = fieldAt<&ShellInfo::level>(v0Value4 + 0x2354);
+        call.leave(v0, 0xd);
+        call.leave(v1, level);
+        call.leave(a0, 4);
+    }
     if (call.reg64(v1) == call.reg64(a0))
         goto effectPart26;
     {
@@ -3406,11 +3675,15 @@ afterBlowDebris1:
             goto effectPart27;
     }
 effectPart26:
-    call.leave(v0, sdata->game);
-    call.leave(a0, 0x1b0000);
-    call.leave64(a0, call.reg64(a0) | 0x38c4ull);
-    call.move(a1, s0);
-    call.leave(a0, call.reg(v0) + call.reg(a0));
+    {
+        const uint32_t game3 = sdata->game;
+        const uint64_t a0Value4 = 0x1b0000ull | 0x38c4ull;
+        const uint64_t s0Value = call.reg64(s0);
+        const uint32_t a0Value5 = game3 + static_cast<uint32_t>(a0Value4);
+        call.leave(v0, game3);
+        call.leave(a0, a0Value5);
+        call.leave64(a1, s0Value);
+    }
     if (call.callGuest(8, kRooftopSetACUnitDestroyed, kAfterSetACUnitDestroyed1)) return;
 afterSetACUnitDestroyed1:
     call.leave(v0, 0x17c6);
@@ -3422,11 +3695,15 @@ effectPart27:
         if (c)
             goto effectPart28;
     }
-    call.leave(v0, sdata->game);
-    call.leave(a0, 0x160000);
-    call.leave64(a0, call.reg64(a0) | 0x2ffcull);
-    call.move(a1, s0);
-    call.leave(a0, call.reg(v0) + call.reg(a0));
+    {
+        const uint32_t game4 = sdata->game;
+        const uint64_t a0Value6 = 0x160000ull | 0x2ffcull;
+        const uint64_t s0Value2 = call.reg64(s0);
+        const uint32_t a0Value7 = game4 + static_cast<uint32_t>(a0Value6);
+        call.leave(v0, game4);
+        call.leave(a0, a0Value7);
+        call.leave64(a1, s0Value2);
+    }
     if (call.callGuest(8, kPrisonSetACUnitDestroyed, kAfterSetACUnitDestroyed2)) return;
 afterSetACUnitDestroyed2:
     call.leave(v0, 0x17c6);
@@ -3445,11 +3722,15 @@ effectPart28:
             goto effectPart30;
     }
 effectPart29:
-    call.leave(v0, sdata->game);
-    call.leave(a0, 0x1b0000);
-    call.leave64(a0, call.reg64(a0) | 0x3950ull);
-    call.move(a1, s0);
-    call.leave(a0, call.reg(v0) + call.reg(a0));
+    {
+        const uint32_t game5 = sdata->game;
+        const uint64_t a0Value8 = 0x1b0000ull | 0x3950ull;
+        const uint64_t s0Value3 = call.reg64(s0);
+        const uint32_t a0Value9 = game5 + static_cast<uint32_t>(a0Value8);
+        call.leave(v0, game5);
+        call.leave(a0, a0Value9);
+        call.leave64(a1, s0Value3);
+    }
     if (call.callGuest(8, kSetPhoneDestroyed, kAfterSetPhoneDestroyed)) return;
 afterSetPhoneDestroyed:
     call.leave(v0, 0x17c6);
@@ -3561,11 +3842,13 @@ effectPart39:
     call.move(a0, s2);
     if (call.reg64(s0) == call.reg64(v0))
         goto afterPlayDestructibleSound58;
-    call.leave(at, 0x3f000000); // 0.5f
-    f[12] = call.reg(at);
-    f[13] = 0;
-    call.leave(a1, 0x3f);
-    call.leave(a2, 0);
+    {
+        f[12] = 0x3f000000u;
+        f[13] = 0;
+        call.leave(at, 0x3f000000);
+        call.leave(a1, 0x3f);
+        call.leave(a2, 0);
+    }
     if (call.callGuest(8, kParticleCreateFx, kAfterParticleCreateFx1)) return;
 afterParticleCreateFx1:
     as<TakeHitDat>(call.reg(s7))->blocked = 0;
@@ -3587,19 +3870,26 @@ effectPart40:
     if (call.reg64(s0) != call.reg64(v0))
         goto effectPart42;
 effectPart41:
-    call.leave(v1, as<Destructible>(call.reg(s1))->node);
-    call.leave(v0, 1);
-    // type: v1 hierswitch
-    as<hierswitch>(call.reg(v1))->selected = call.reg(v0);
+    {
+        const uint32_t hierswitch2 = as<Destructible>(call.reg(s1))->node;
+        // type: hierswitch2 hierswitch
+        as<hierswitch>(hierswitch2)->selected = 1u;
+        call.leave(v0, 1);
+        call.leave(v1, hierswitch2);
+    }
 effectPart42:
-    f[0] = call.read<uint32_t>(0x4f79d8); // 0.075f
-    call.leave(s2, call.reg(s1) + 0x20);
-    call.leave(a3, call.reg(s1) + 0x30);
-    call.move(s3, s2);
-    call.leave(s1, 0x1795);
-    call.leave(at, 0x3e800000); // 0.25f
-    f[13] = call.reg(at);
-    f[12] = bozo::fmul(ctx, f[21], f[0]);
+    {
+        f[0] = call.read<uint32_t>(0x4f79d8); // 0.075f
+        const uint32_t s2Value3 = call.reg(s1) + 0x20;
+        const uint32_t a3Value3 = call.reg(s1) + 0x30;
+        f[13] = 0x3e800000u;
+        f[12] = bozo::fmul(ctx, f[21], f[0]);
+        call.leave(at, 0x3e800000);
+        call.leave(a3, a3Value3);
+        call.leave(s1, 0x1795);
+        call.leave(s2, s2Value3);
+        call.leave(s3, s2Value3);
+    }
     if (call.reg64(s0) != call.reg64(s1))
         goto effectPart43;
     f[13] = call.read<uint32_t>(0x4f79dc); // 0.4f
@@ -3674,24 +3964,32 @@ effectPart49:
         goto effectPart119;
     }
     // type: s1 Destructible
-    call.leave(v0, as<Destructible>(call.reg(s1))->node);
-    call.leave(v1, 1);
-    f[12] = call.read<uint32_t>(0x4f79f0); // 0.075f
-    call.leave(s2, call.reg(s1) + 0x20);
-    // type: v0 hierswitch
-    as<hierswitch>(call.reg(v0))->selected = call.reg(v1);
-    call.move(s3, s2);
-    f[12] = bozo::fmul(ctx, f[21], f[12]);
-    call.leave(at, 0x3f000000); // 0.5f
-    f[13] = call.reg(at);
-    call.leave(a0, sdata->game);
-    call.move(a1, s4);
-    f[14] = call.read<uint32_t>(0x4f79f4); // 0.01f
-    call.leave(a3, call.reg(s1) + 0x30);
-    f[15] = call.read<uint32_t>(0x4f79f8); // 0.02f
-    call.move(t0, s6);
-    call.move(a2, s2);
-    call.leave(t1, 0x168);
+    {
+        const uint32_t node2 = as<Destructible>(call.reg(s1))->node;
+        f[12] = call.read<uint32_t>(0x4f79f0); // 0.075f
+        const uint32_t s2Value4 = call.reg(s1) + 0x20;
+        // type: node2 hierswitch
+        as<hierswitch>(node2)->selected = 1u;
+        f[12] = bozo::fmul(ctx, f[21], f[12]);
+        f[13] = 0x3f000000u;
+        const uint32_t game6 = sdata->game;
+        const uint64_t s4Value2 = call.reg64(s4);
+        f[14] = call.read<uint32_t>(0x4f79f4); // 0.01f
+        const uint32_t a3Value4 = call.reg(s1) + 0x30;
+        f[15] = call.read<uint32_t>(0x4f79f8); // 0.02f
+        const uint64_t s6Value2 = call.reg64(s6);
+        call.leave(at, 0x3f000000);
+        call.leave(v0, node2);
+        call.leave(v1, 1);
+        call.leave(a0, game6);
+        call.leave64(a1, s4Value2);
+        call.leave(a2, s2Value4);
+        call.leave(a3, a3Value4);
+        call.leave64(t0, s6Value2);
+        call.leave(t1, 0x168);
+        call.leave(s2, s2Value4);
+        call.leave(s3, s2Value4);
+    }
     if (call.callGuest(8, kGameBlowDebris, kAfterBlowDebris3)) return;
 afterBlowDebris3:
     call.leave(a2, as<DestructibleDoEffectFrame>(call.sp())->first);
@@ -3802,18 +4100,25 @@ afterPlayDestructibleSound16:
         if (c)
             goto effectPart53;
     }
-    call.leave(v1, 0x1b0000);
-    call.leave(s1, 0xffffffd8);
-    call.leave(v0, call.reg(v0) + call.reg(v1));
-    // type: v0 TheGame 0x1b0000
-    fieldAt<&TheGame::levelEffectWord3a70>(call.reg(v0) + 0x3a70) = 0;
+    {
+        const uint32_t v0Value5 = call.reg(v0) + 0x1b0000u;
+        // type: v0Value5 TheGame 0x1b0000
+        fieldAt<&TheGame::levelEffectWord3a70>(v0Value5 + 0x3a70) = 0;
+        call.leave(v0, v0Value5);
+        call.leave(v1, 0x1b0000);
+        call.leave(s1, 0xffffffd8u);
+    }
     goto afterPlayDestructibleSound17;
 effectPart53:
-    call.leave(v1, 0x1b0000);
-    call.leave(s1, call.reg(s0) - 0x180f);
-    call.leave(v0, call.reg(v0) + call.reg(v1));
-    // type: v0 TheGame 0x1b0000
-    fieldAt<&TheGame::levelEffectWord3a50>(call.reg(v0) + 0x3a50) = 0;
+    {
+        const uint32_t s1Value = call.reg(s0) - 0x180f;
+        const uint32_t v0Value6 = call.reg(v0) + 0x1b0000u;
+        // type: v0Value6 TheGame 0x1b0000
+        fieldAt<&TheGame::levelEffectWord3a50>(v0Value6 + 0x3a50) = 0;
+        call.leave(v0, v0Value6);
+        call.leave(v1, 0x1b0000);
+        call.leave(s1, s1Value);
+    }
     goto afterPlayDestructibleSound17;
 effectPart54:
     call.leave(v0, 0x17c7);
@@ -3841,11 +4146,13 @@ effectPart56:
     call.move(a0, s3);
     if (call.reg64(s0) == call.reg64(v0))
         goto effectPart58;
-    call.leave(at, 0x40000000); // 2.0f
-    f[12] = call.reg(at);
-    f[13] = 0;
-    call.leave(a1, 0x3f);
-    call.leave(a2, 0);
+    {
+        f[12] = 0x40000000u;
+        f[13] = 0;
+        call.leave(at, 0x40000000);
+        call.leave(a1, 0x3f);
+        call.leave(a2, 0);
+    }
     if (call.callGuest(8, kParticleCreateFx, kAfterParticleCreateFx2)) return;
 afterParticleCreateFx2:
     call.leave(v0, call.reg64(s1) < 0x4ull);
@@ -3864,8 +4171,11 @@ afterGameOpenAsylum:
     as<TakeHitDat>(call.reg(s7))->blocked = 0;
     goto effectPart119;
 effectPart60:
-    call.leave(v0, call.reg(s0) - 0x17a3);
-    call.leave(v0, call.reg64(v0) < 0x4ull);
+    {
+        const uint32_t v0Value7 = call.reg(s0) - 0x17a3;
+        const uint32_t v0Value8 = wide(v0Value7) < 0x4ull;
+        call.leave(v0, v0Value8);
+    }
     if (call.reg64(v0) == 0)
     {
         as<TakeHitDat>(call.reg(s7))->blocked = 0;
@@ -3887,24 +4197,32 @@ effectPart62:
         goto effectPart134;
     }
     // type: s1 Destructible
-    call.leave(v0, as<Destructible>(call.reg(s1))->node);
-    call.leave(v1, 1);
-    f[12] = call.read<uint32_t>(0x4f79fc); // 0.075f
-    call.leave(s2, call.reg(s1) + 0x20);
-    // type: v0 hierswitch
-    as<hierswitch>(call.reg(v0))->selected = call.reg(v1);
-    call.move(s3, s2);
-    f[12] = bozo::fmul(ctx, f[21], f[12]);
-    call.leave(at, 0x3f400000); // 0.75f
-    f[13] = call.reg(at);
-    call.leave(a0, sdata->game);
-    call.move(a1, s4);
-    f[14] = call.read<uint32_t>(0x4f7a00); // 0.005f
-    call.leave(a3, call.reg(s1) + 0x30);
-    f[15] = call.read<uint32_t>(0x4f7a04); // 0.02f
-    call.move(t0, s6);
-    call.move(a2, s2);
-    call.leave(t1, 0x168);
+    {
+        const uint32_t node3 = as<Destructible>(call.reg(s1))->node;
+        f[12] = call.read<uint32_t>(0x4f79fc); // 0.075f
+        const uint32_t s2Value5 = call.reg(s1) + 0x20;
+        // type: node3 hierswitch
+        as<hierswitch>(node3)->selected = 1u;
+        f[12] = bozo::fmul(ctx, f[21], f[12]);
+        f[13] = 0x3f400000u;
+        const uint32_t game7 = sdata->game;
+        const uint64_t s4Value3 = call.reg64(s4);
+        f[14] = call.read<uint32_t>(0x4f7a00); // 0.005f
+        const uint32_t a3Value5 = call.reg(s1) + 0x30;
+        f[15] = call.read<uint32_t>(0x4f7a04); // 0.02f
+        const uint64_t s6Value3 = call.reg64(s6);
+        call.leave(at, 0x3f400000);
+        call.leave(v0, node3);
+        call.leave(v1, 1);
+        call.leave(a0, game7);
+        call.leave64(a1, s4Value3);
+        call.leave(a2, s2Value5);
+        call.leave(a3, a3Value5);
+        call.leave64(t0, s6Value3);
+        call.leave(t1, 0x168);
+        call.leave(s2, s2Value5);
+        call.leave(s3, s2Value5);
+    }
     if (call.callGuest(8, kGameBlowDebris, kAfterBlowDebris4)) return;
 afterBlowDebris4:
     call.leave(v0, as<DestructibleDoEffectFrame>(call.sp())->first);
@@ -3994,23 +4312,31 @@ effectPart67:
         as<TakeHitDat>(call.reg(s7))->blocked = 0;
         goto effectPart119;
     }
-    call.leave(v0, as<Destructible>(call.reg(s1))->node);
-    call.leave(v1, 1);
-    f[12] = call.read<uint32_t>(0x4f7a08); // 0.075f
-    call.leave(s0, call.reg(s1) + 0x20);
-    // type: v0 hierswitch
-    as<hierswitch>(call.reg(v0))->selected = call.reg(v1);
-    call.move(a1, s4);
-    f[12] = bozo::fmul(ctx, f[21], f[12]);
-    call.leave(at, 0x3f800000); // 1.0f
-    f[13] = call.reg(at);
-    call.leave(a0, sdata->game);
-    call.leave(a3, call.reg(s1) + 0x30);
-    f[14] = call.read<uint32_t>(0x4f7a0c); // 0.005f
-    call.move(t0, s6);
-    f[15] = call.read<uint32_t>(0x4f7a10); // 0.02f
-    call.move(a2, s0);
-    call.leave(t1, 0x168);
+    {
+        const uint32_t node4 = as<Destructible>(call.reg(s1))->node;
+        f[12] = call.read<uint32_t>(0x4f7a08); // 0.075f
+        const uint32_t s0Value4 = call.reg(s1) + 0x20;
+        // type: node4 hierswitch
+        as<hierswitch>(node4)->selected = 1u;
+        const uint64_t s4Value4 = call.reg64(s4);
+        f[12] = bozo::fmul(ctx, f[21], f[12]);
+        f[13] = 0x3f800000u;
+        const uint32_t game8 = sdata->game;
+        const uint32_t a3Value6 = call.reg(s1) + 0x30;
+        f[14] = call.read<uint32_t>(0x4f7a0c); // 0.005f
+        const uint64_t s6Value4 = call.reg64(s6);
+        f[15] = call.read<uint32_t>(0x4f7a10); // 0.02f
+        call.leave(at, 0x3f800000);
+        call.leave(v0, node4);
+        call.leave(v1, 1);
+        call.leave(a0, game8);
+        call.leave64(a1, s4Value4);
+        call.leave(a2, s0Value4);
+        call.leave(a3, a3Value6);
+        call.leave64(t0, s6Value4);
+        call.leave(t1, 0x168);
+        call.leave(s0, s0Value4);
+    }
     if (call.callGuest(8, kGameBlowDebris, kAfterBlowDebris5)) return;
 afterBlowDebris5:
     call.leave(a2, as<DestructibleDoEffectFrame>(call.sp())->first);
@@ -4041,10 +4367,14 @@ afterIsInteractiveAVehicle3:
     call.leave(a2, sdata->game);
     call.leave(a0, 1);
     call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(v0), call.reg(v1)));
-    call.leave(v0, call.reg(a2) + call.reg(v0));
-    // type: v0 Vehicle
-    call.leave(v1, as<Vehicle>(call.reg(v0))->state);
-    call.leave(v0, call.read<uint32_t>(call.reg(s1) + 4));
+    {
+        const uint32_t vehicle2 = call.reg(a2) + call.reg(v0);
+        // type: vehicle2 Vehicle
+        const uint32_t state2 = as<Vehicle>(vehicle2)->state;
+        const uint32_t v0Value9 = call.read<uint32_t>(call.reg(s1) + 4);
+        call.leave(v0, v0Value9);
+        call.leave(v1, state2);
+    }
     if (call.reg64(v1) != call.reg64(a0))
         goto effectPart70;
     {
@@ -4053,16 +4383,20 @@ afterIsInteractiveAVehicle3:
         if (c)
             goto effectPart71;
     }
-    call.leave(a0, call.reg(s1) + 0x20);
-    call.leave64(v0, call.reg64(v0) | 0x8000ull);
-    call.leave(a1, 0);
-    call.leave(v0, call.reg(a2) + call.reg(v0));
-    call.leave(a3, 0x46);
-    call.leave(a2, 0x41);
-    // type: v0 TheGame 0x1a8000
-    fieldAt<&JunkJet::pizzaHatActive>(call.reg(v0) + 0x2940) = call.reg(v1);
-    fieldAt<&JunkJet::pizzaManRecord>(call.reg(v0) + 0x2948) = call.reg(s1);
-    call.leave(t0, 0x2bc);
+    {
+        const uint32_t a0Value10 = call.reg(s1) + 0x20;
+        const uint64_t v0Value10 = call.reg64(v0) | 0x8000ull;
+        const uint32_t v0Value11 = call.reg(a2) + static_cast<uint32_t>(v0Value10);
+        // type: v0Value11 TheGame 0x1a8000
+        fieldAt<&JunkJet::pizzaHatActive>(v0Value11 + 0x2940) = call.reg(v1);
+        fieldAt<&JunkJet::pizzaManRecord>(v0Value11 + 0x2948) = call.reg(s1);
+        call.leave(v0, v0Value11);
+        call.leave(a0, a0Value10);
+        call.leave(a1, 0);
+        call.leave(a2, 0x41);
+        call.leave(a3, 0x46);
+        call.leave(t0, 0x2bc);
+    }
     if (call.callGuest(8, kPlayDestructibleSound, kAfterPlayDestructibleSound23)) return;
 afterPlayDestructibleSound23:
      goto effectPart71;
@@ -4099,14 +4433,20 @@ effectPart73:
         goto effectPart159;
     }
 effectPart74:
-    call.leave(v0, sdata->game);
-    call.leave(a0, 0x1b0000);
-    call.leave64(a0, call.reg64(a0) | 0x1e10ull);
-    f[12] = f[21];
-    call.leave(a0, call.reg(v0) + call.reg(a0));
-    call.move(a2, s2);
-    call.move(a1, s1);
-    call.move(a3, s7);
+    {
+        const uint32_t game9 = sdata->game;
+        const uint64_t a0Value11 = 0x1b0000ull | 0x1e10ull;
+        f[12] = f[21];
+        const uint32_t a0Value12 = game9 + static_cast<uint32_t>(a0Value11);
+        const uint64_t s2Value6 = call.reg64(s2);
+        const uint64_t s1Value2 = call.reg64(s1);
+        const uint64_t s7Value2 = call.reg64(s7);
+        call.leave(v0, game9);
+        call.leave(a0, a0Value12);
+        call.leave64(a1, s1Value2);
+        call.leave64(a2, s2Value6);
+        call.leave64(a3, s7Value2);
+    }
     if (call.callGuest(8, kTimberBlowDebris, kAfterBlowDebris6)) return;
 afterBlowDebris6:
     as<Destructible>(call.reg(s1))->health = 0;
@@ -4164,12 +4504,15 @@ afterPlayDestructibleSound26:
     call.leave(t0, 0x3e8);
     if (call.callGuest(8, kPlayDestructibleSound, kAfterPlayDestructibleSound27)) return;
 afterPlayDestructibleSound27:
-    call.leave(at, 0x3f800000); // 1.0f
-    f[12] = call.reg(at);
-    call.move(a0, s2);
-    f[13] = 0;
-    call.leave(a1, 0x3f);
-    call.leave(a2, 0);
+    {
+        f[12] = 0x3f800000u;
+        const uint64_t s2Value7 = call.reg64(s2);
+        f[13] = 0;
+        call.leave(at, 0x3f800000);
+        call.leave64(a0, s2Value7);
+        call.leave(a1, 0x3f);
+        call.leave(a2, 0);
+    }
     if (call.callGuest(8, kParticleCreateFx, kAfterParticleCreateFx4)) return;
 afterParticleCreateFx4:
     as<TakeHitDat>(call.reg(s7))->blocked = 0;
@@ -4187,24 +4530,32 @@ effectPart77:
         goto effectPart159;
     }
 effectPart78:
-    call.leave(v1, as<Destructible>(call.reg(s1))->node);
-    call.leave(v0, 1);
-    as<Destructible>(call.reg(s1))->health = 0;
-    call.leave(s0, call.reg(s1) + 0x20);
-    f[12] = call.read<uint32_t>(0x4f7a14); // 0.075f
-    call.move(a1, s4);
-    // type: v1 hierswitch
-    as<hierswitch>(call.reg(v1))->selected = call.reg(v0);
-    call.leave(a3, call.reg(s1) + 0x30);
-    f[20] = 0;
-    call.move(t0, s6);
-    f[12] = bozo::fmul(ctx, f[21], f[12]);
-    f[14] = call.read<uint32_t>(0x4f7a18); // 0.01f
-    call.leave(a0, sdata->game);
-    call.move(a2, s0);
-    f[15] = call.read<uint32_t>(0x4f7a1c); // 0.02f
-    f[13] = f[20];
-    call.leave(t1, 0x168);
+    {
+        const uint32_t node5 = as<Destructible>(call.reg(s1))->node;
+        as<Destructible>(call.reg(s1))->health = 0;
+        const uint32_t s0Value5 = call.reg(s1) + 0x20;
+        f[12] = call.read<uint32_t>(0x4f7a14); // 0.075f
+        const uint64_t s4Value5 = call.reg64(s4);
+        // type: node5 hierswitch
+        as<hierswitch>(node5)->selected = 1u;
+        const uint32_t a3Value7 = call.reg(s1) + 0x30;
+        f[20] = 0;
+        const uint64_t s6Value5 = call.reg64(s6);
+        f[12] = bozo::fmul(ctx, f[21], f[12]);
+        f[14] = call.read<uint32_t>(0x4f7a18); // 0.01f
+        const uint32_t game10 = sdata->game;
+        f[15] = call.read<uint32_t>(0x4f7a1c); // 0.02f
+        f[13] = f[20];
+        call.leave(v0, 1);
+        call.leave(v1, node5);
+        call.leave(a0, game10);
+        call.leave64(a1, s4Value5);
+        call.leave(a2, s0Value5);
+        call.leave(a3, a3Value7);
+        call.leave64(t0, s6Value5);
+        call.leave(t1, 0x168);
+        call.leave(s0, s0Value5);
+    }
     if (call.callGuest(8, kGameBlowDebris, kAfterBlowDebris7)) return;
 afterBlowDebris7:
     call.leave(v1, as<DestructibleDoEffectFrame>(call.sp())->first);
@@ -4224,12 +4575,15 @@ afterPlayDestructibleSound28:
     call.leave(t0, 0x2bc);
     if (call.callGuest(8, kPlayDestructibleSound, kAfterPlayDestructibleSound29)) return;
 afterPlayDestructibleSound29:
-    call.leave(at, 0x3f800000); // 1.0f
-    f[12] = call.reg(at);
-    call.move(a0, s0);
-    f[13] = f[20];
-    call.leave(a1, 0x3f);
-    call.leave(a2, 0);
+    {
+        f[12] = 0x3f800000u;
+        const uint64_t s0Value6 = call.reg64(s0);
+        f[13] = f[20];
+        call.leave(at, 0x3f800000);
+        call.leave64(a0, s0Value6);
+        call.leave(a1, 0x3f);
+        call.leave(a2, 0);
+    }
     if (call.callGuest(8, kParticleCreateFx, kAfterParticleCreateFx5)) return;
 afterParticleCreateFx5:
     as<TakeHitDat>(call.reg(s7))->blocked = 0;
@@ -4244,23 +4598,31 @@ effectPart80:
         goto effectPart159;
     }
     // type: s1 Destructible
-    call.leave(v0, as<Destructible>(call.reg(s1))->node);
-    call.leave(v1, 1);
-    f[12] = call.read<uint32_t>(0x4f7a20); // 0.075f
-    call.leave(s2, call.reg(s1) + 0x20);
-    // type: v0 hierswitch
-    as<hierswitch>(call.reg(v0))->selected = call.reg(v1);
-    call.move(s3, s2);
-    f[12] = bozo::fmul(ctx, f[21], f[12]);
-    f[13] = call.read<uint32_t>(0x4f7a24); // 0.2f
-    call.leave(a0, sdata->game);
-    call.move(a1, s4);
-    f[14] = call.read<uint32_t>(0x4f7a28); // 0.01f
-    call.leave(a3, call.reg(s1) + 0x30);
-    f[15] = call.read<uint32_t>(0x4f7a2c); // 0.02f
-    call.move(t0, s6);
-    call.move(a2, s2);
-    call.leave(t1, 0x168);
+    {
+        const uint32_t node6 = as<Destructible>(call.reg(s1))->node;
+        f[12] = call.read<uint32_t>(0x4f7a20); // 0.075f
+        const uint32_t s2Value8 = call.reg(s1) + 0x20;
+        // type: node6 hierswitch
+        as<hierswitch>(node6)->selected = 1u;
+        f[12] = bozo::fmul(ctx, f[21], f[12]);
+        f[13] = call.read<uint32_t>(0x4f7a24); // 0.2f
+        const uint32_t game11 = sdata->game;
+        const uint64_t s4Value6 = call.reg64(s4);
+        f[14] = call.read<uint32_t>(0x4f7a28); // 0.01f
+        const uint32_t a3Value8 = call.reg(s1) + 0x30;
+        f[15] = call.read<uint32_t>(0x4f7a2c); // 0.02f
+        const uint64_t s6Value6 = call.reg64(s6);
+        call.leave(v0, node6);
+        call.leave(v1, 1);
+        call.leave(a0, game11);
+        call.leave64(a1, s4Value6);
+        call.leave(a2, s2Value8);
+        call.leave(a3, a3Value8);
+        call.leave64(t0, s6Value6);
+        call.leave(t1, 0x168);
+        call.leave(s2, s2Value8);
+        call.leave(s3, s2Value8);
+    }
     if (call.callGuest(8, kGameBlowDebris, kAfterBlowDebris8)) return;
 afterBlowDebris8:
     call.leave(a0, as<DestructibleDoEffectFrame>(call.sp())->first);
@@ -4336,11 +4698,13 @@ effectPart86:
     call.move(a0, s3);
     if (call.reg64(s0) == call.reg64(v0))
         goto afterPlayDestructibleSound58;
-    call.leave(at, 0x3f800000); // 1.0f
-    f[12] = call.reg(at);
-    f[13] = 0;
-    call.leave(a1, 0x3f);
-    call.leave(a2, 0);
+    {
+        f[12] = 0x3f800000u;
+        f[13] = 0;
+        call.leave(at, 0x3f800000);
+        call.leave(a1, 0x3f);
+        call.leave(a2, 0);
+    }
     if (call.callGuest(8, kParticleCreateFx, kAfterParticleCreateFx6)) return;
 afterParticleCreateFx6:
     as<TakeHitDat>(call.reg(s7))->blocked = 0;
@@ -4353,22 +4717,30 @@ effectPart87:
         as<TakeHitDat>(call.reg(s7))->blocked = 0;
         goto effectPart159;
     }
-    call.leave(v0, as<Destructible>(call.reg(s1))->node);
-    call.leave(v1, 1);
-    f[12] = call.read<uint32_t>(0x4f7a30); // 0.075f
-    call.leave(s2, call.reg(s1) + 0x20);
-    // type: v0 hierswitch
-    as<hierswitch>(call.reg(v0))->selected = call.reg(v1);
-    call.move(a1, s4);
-    f[12] = bozo::fmul(ctx, f[21], f[12]);
-    f[13] = call.read<uint32_t>(0x4f7a34); // 0.1f
-    call.leave(a0, sdata->game);
-    call.leave(a3, call.reg(s1) + 0x30);
-    f[14] = call.read<uint32_t>(0x4f7a38); // 0.01f
-    call.move(t0, s6);
-    f[15] = call.read<uint32_t>(0x4f7a3c); // 0.02f
-    call.move(a2, s2);
-    call.leave(t1, 0x168);
+    {
+        const uint32_t node7 = as<Destructible>(call.reg(s1))->node;
+        f[12] = call.read<uint32_t>(0x4f7a30); // 0.075f
+        const uint32_t s2Value9 = call.reg(s1) + 0x20;
+        // type: node7 hierswitch
+        as<hierswitch>(node7)->selected = 1u;
+        const uint64_t s4Value7 = call.reg64(s4);
+        f[12] = bozo::fmul(ctx, f[21], f[12]);
+        f[13] = call.read<uint32_t>(0x4f7a34); // 0.1f
+        const uint32_t game12 = sdata->game;
+        const uint32_t a3Value9 = call.reg(s1) + 0x30;
+        f[14] = call.read<uint32_t>(0x4f7a38); // 0.01f
+        const uint64_t s6Value7 = call.reg64(s6);
+        f[15] = call.read<uint32_t>(0x4f7a3c); // 0.02f
+        call.leave(v0, node7);
+        call.leave(v1, 1);
+        call.leave(a0, game12);
+        call.leave64(a1, s4Value7);
+        call.leave(a2, s2Value9);
+        call.leave(a3, a3Value9);
+        call.leave64(t0, s6Value7);
+        call.leave(t1, 0x168);
+        call.leave(s2, s2Value9);
+    }
     if (call.callGuest(8, kGameBlowDebris, kAfterBlowDebris9)) return;
 afterBlowDebris9:
     call.leave(a1, as<DestructibleDoEffectFrame>(call.sp())->first);
@@ -4401,22 +4773,30 @@ effectPart89:
         as<TakeHitDat>(call.reg(s7))->blocked = 0;
         goto effectPart159;
     }
-    call.leave(v0, as<Destructible>(call.reg(s1))->node);
-    call.leave(v1, 1);
-    f[12] = call.read<uint32_t>(0x4f7a40); // 0.075f
-    call.leave(s0, call.reg(s1) + 0x20);
-    // type: v0 hierswitch
-    as<hierswitch>(call.reg(v0))->selected = call.reg(v1);
-    call.move(a1, s4);
-    f[12] = bozo::fmul(ctx, f[21], f[12]);
-    f[13] = call.read<uint32_t>(0x4f7a44); // 0.1f
-    call.leave(a0, sdata->game);
-    call.leave(a3, call.reg(s1) + 0x30);
-    f[14] = call.read<uint32_t>(0x4f7a48); // 0.01f
-    call.move(t0, s6);
-    f[15] = call.read<uint32_t>(0x4f7a4c); // 0.02f
-    call.move(a2, s0);
-    call.leave(t1, 0x168);
+    {
+        const uint32_t node8 = as<Destructible>(call.reg(s1))->node;
+        f[12] = call.read<uint32_t>(0x4f7a40); // 0.075f
+        const uint32_t s0Value7 = call.reg(s1) + 0x20;
+        // type: node8 hierswitch
+        as<hierswitch>(node8)->selected = 1u;
+        const uint64_t s4Value8 = call.reg64(s4);
+        f[12] = bozo::fmul(ctx, f[21], f[12]);
+        f[13] = call.read<uint32_t>(0x4f7a44); // 0.1f
+        const uint32_t game13 = sdata->game;
+        const uint32_t a3Value10 = call.reg(s1) + 0x30;
+        f[14] = call.read<uint32_t>(0x4f7a48); // 0.01f
+        const uint64_t s6Value8 = call.reg64(s6);
+        f[15] = call.read<uint32_t>(0x4f7a4c); // 0.02f
+        call.leave(v0, node8);
+        call.leave(v1, 1);
+        call.leave(a0, game13);
+        call.leave64(a1, s4Value8);
+        call.leave(a2, s0Value7);
+        call.leave(a3, a3Value10);
+        call.leave64(t0, s6Value8);
+        call.leave(t1, 0x168);
+        call.leave(s0, s0Value7);
+    }
     if (call.callGuest(8, kGameBlowDebris, kAfterBlowDebris10)) return;
 afterBlowDebris10:
     call.leave(a2, as<DestructibleDoEffectFrame>(call.sp())->first);
@@ -4435,22 +4815,30 @@ effectPart90:
         as<TakeHitDat>(call.reg(s7))->blocked = 0;
         goto effectPart159;
     }
-    call.leave(v0, as<Destructible>(call.reg(s1))->node);
-    call.leave(v1, 1);
-    f[12] = call.read<uint32_t>(0x4f7a50); // 0.075f
-    call.leave(s0, call.reg(s1) + 0x20);
-    // type: v0 hierswitch
-    as<hierswitch>(call.reg(v0))->selected = call.reg(v1);
-    call.move(a1, s4);
-    f[12] = bozo::fmul(ctx, f[21], f[12]);
-    f[13] = call.read<uint32_t>(0x4f7a54); // 0.1f
-    call.leave(a0, sdata->game);
-    call.leave(a3, call.reg(s1) + 0x30);
-    f[14] = call.read<uint32_t>(0x4f7a58); // 0.01f
-    call.move(t0, s6);
-    f[15] = call.read<uint32_t>(0x4f7a5c); // 0.02f
-    call.move(a2, s0);
-    call.leave(t1, 0x168);
+    {
+        const uint32_t node9 = as<Destructible>(call.reg(s1))->node;
+        f[12] = call.read<uint32_t>(0x4f7a50); // 0.075f
+        const uint32_t s0Value8 = call.reg(s1) + 0x20;
+        // type: node9 hierswitch
+        as<hierswitch>(node9)->selected = 1u;
+        const uint64_t s4Value9 = call.reg64(s4);
+        f[12] = bozo::fmul(ctx, f[21], f[12]);
+        f[13] = call.read<uint32_t>(0x4f7a54); // 0.1f
+        const uint32_t game14 = sdata->game;
+        const uint32_t a3Value11 = call.reg(s1) + 0x30;
+        f[14] = call.read<uint32_t>(0x4f7a58); // 0.01f
+        const uint64_t s6Value9 = call.reg64(s6);
+        f[15] = call.read<uint32_t>(0x4f7a5c); // 0.02f
+        call.leave(v0, node9);
+        call.leave(v1, 1);
+        call.leave(a0, game14);
+        call.leave64(a1, s4Value9);
+        call.leave(a2, s0Value8);
+        call.leave(a3, a3Value11);
+        call.leave64(t0, s6Value9);
+        call.leave(t1, 0x168);
+        call.leave(s0, s0Value8);
+    }
     if (call.callGuest(8, kGameBlowDebris, kAfterBlowDebris11)) return;
 afterBlowDebris11:
     call.leave(a3, as<DestructibleDoEffectFrame>(call.sp())->first);
@@ -4468,22 +4856,30 @@ effectPart91:
         goto effectPart159;
     }
     // type: s1 Destructible
-    call.leave(v0, as<Destructible>(call.reg(s1))->node);
-    call.leave(v1, 1);
-    f[12] = call.read<uint32_t>(0x4f7a60); // 0.075f
-    call.leave(s0, call.reg(s1) + 0x20);
-    // type: v0 hierswitch
-    as<hierswitch>(call.reg(v0))->selected = call.reg(v1);
-    call.move(a1, s4);
-    f[12] = bozo::fmul(ctx, f[21], f[12]);
-    f[13] = call.read<uint32_t>(0x4f7a64); // 0.2f
-    call.leave(a0, sdata->game);
-    call.leave(a3, call.reg(s1) + 0x30);
-    f[14] = call.read<uint32_t>(0x4f7a68); // 0.01f
-    call.move(t0, s6);
-    f[15] = call.read<uint32_t>(0x4f7a6c); // 0.02f
-    call.move(a2, s0);
-    call.leave(t1, 0x168);
+    {
+        const uint32_t node10 = as<Destructible>(call.reg(s1))->node;
+        f[12] = call.read<uint32_t>(0x4f7a60); // 0.075f
+        const uint32_t s0Value9 = call.reg(s1) + 0x20;
+        // type: node10 hierswitch
+        as<hierswitch>(node10)->selected = 1u;
+        const uint64_t s4Value10 = call.reg64(s4);
+        f[12] = bozo::fmul(ctx, f[21], f[12]);
+        f[13] = call.read<uint32_t>(0x4f7a64); // 0.2f
+        const uint32_t game15 = sdata->game;
+        const uint32_t a3Value12 = call.reg(s1) + 0x30;
+        f[14] = call.read<uint32_t>(0x4f7a68); // 0.01f
+        const uint64_t s6Value10 = call.reg64(s6);
+        f[15] = call.read<uint32_t>(0x4f7a6c); // 0.02f
+        call.leave(v0, node10);
+        call.leave(v1, 1);
+        call.leave(a0, game15);
+        call.leave64(a1, s4Value10);
+        call.leave(a2, s0Value9);
+        call.leave(a3, a3Value12);
+        call.leave64(t0, s6Value10);
+        call.leave(t1, 0x168);
+        call.leave(s0, s0Value9);
+    }
     if (call.callGuest(8, kGameBlowDebris, kAfterBlowDebris12)) return;
 afterBlowDebris12:
     call.leave(t1, as<DestructibleDoEffectFrame>(call.sp())->first);
@@ -4496,12 +4892,15 @@ afterBlowDebris12:
     call.leave(t0, 0x2bc);
     if (call.callGuest(8, kPlayDestructibleSound, kAfterPlayDestructibleSound35)) return;
 afterPlayDestructibleSound35:
-    call.leave(at, 0x3f800000); // 1.0f
-    f[12] = call.reg(at);
-    call.move(a0, s0);
-    f[13] = 0;
-    call.leave(a1, 0x3f);
-    call.leave(a2, 0);
+    {
+        f[12] = 0x3f800000u;
+        const uint64_t s0Value10 = call.reg64(s0);
+        f[13] = 0;
+        call.leave(at, 0x3f800000);
+        call.leave64(a0, s0Value10);
+        call.leave(a1, 0x3f);
+        call.leave(a2, 0);
+    }
     if (call.callGuest(8, kParticleCreateFx, kAfterParticleCreateFx7)) return;
 afterParticleCreateFx7:
     as<TakeHitDat>(call.reg(s7))->blocked = 0;
@@ -4514,22 +4913,30 @@ effectPart92:
         as<TakeHitDat>(call.reg(s7))->blocked = 0;
         goto effectPart159;
     }
-    call.leave(v0, as<Destructible>(call.reg(s1))->node);
-    call.leave(v1, 1);
-    f[12] = call.read<uint32_t>(0x4f7a70); // 0.075f
-    call.leave(s0, call.reg(s1) + 0x20);
-    // type: v0 hierswitch
-    as<hierswitch>(call.reg(v0))->selected = call.reg(v1);
-    call.move(a1, s4);
-    f[12] = bozo::fmul(ctx, f[21], f[12]);
-    f[13] = call.read<uint32_t>(0x4f7a74); // 0.1f
-    call.leave(a0, sdata->game);
-    call.leave(a3, call.reg(s1) + 0x30);
-    f[14] = call.read<uint32_t>(0x4f7a78); // 0.01f
-    call.move(t0, s6);
-    f[15] = call.read<uint32_t>(0x4f7a7c); // 0.02f
-    call.move(a2, s0);
-    call.leave(t1, 0x168);
+    {
+        const uint32_t node11 = as<Destructible>(call.reg(s1))->node;
+        f[12] = call.read<uint32_t>(0x4f7a70); // 0.075f
+        const uint32_t s0Value11 = call.reg(s1) + 0x20;
+        // type: node11 hierswitch
+        as<hierswitch>(node11)->selected = 1u;
+        const uint64_t s4Value11 = call.reg64(s4);
+        f[12] = bozo::fmul(ctx, f[21], f[12]);
+        f[13] = call.read<uint32_t>(0x4f7a74); // 0.1f
+        const uint32_t game16 = sdata->game;
+        const uint32_t a3Value13 = call.reg(s1) + 0x30;
+        f[14] = call.read<uint32_t>(0x4f7a78); // 0.01f
+        const uint64_t s6Value11 = call.reg64(s6);
+        f[15] = call.read<uint32_t>(0x4f7a7c); // 0.02f
+        call.leave(v0, node11);
+        call.leave(v1, 1);
+        call.leave(a0, game16);
+        call.leave64(a1, s4Value11);
+        call.leave(a2, s0Value11);
+        call.leave(a3, a3Value13);
+        call.leave64(t0, s6Value11);
+        call.leave(t1, 0x168);
+        call.leave(s0, s0Value11);
+    }
     if (call.callGuest(8, kGameBlowDebris, kAfterBlowDebris13)) return;
 afterBlowDebris13:
     call.leave(v0, as<DestructibleDoEffectFrame>(call.sp())->first);
@@ -4542,20 +4949,26 @@ afterBlowDebris13:
     call.leave(t0, 0x2bc);
     if (call.callGuest(8, kPlayDestructibleSound, kAfterPlayDestructibleSound36)) return;
 afterPlayDestructibleSound36:
-    call.leave(at, 0x40000000); // 2.0f
-    f[12] = call.reg(at);
-    call.move(a0, s0);
-    f[13] = 0;
-    call.leave(a1, 0x3f);
-    call.leave(a2, 0);
+    {
+        f[12] = 0x40000000u;
+        const uint64_t s0Value12 = call.reg64(s0);
+        f[13] = 0;
+        call.leave(at, 0x40000000);
+        call.leave64(a0, s0Value12);
+        call.leave(a1, 0x3f);
+        call.leave(a2, 0);
+    }
     if (call.callGuest(8, kParticleCreateFx, kAfterParticleCreateFx8)) return;
 afterParticleCreateFx8:
     as<TakeHitDat>(call.reg(s7))->blocked = 0;
     goto effectPart159;
 effectPart93:
-    call.leave(v0, as<hierhead>(call.reg(s4))->word);
-    call.leave(v1, 6);
-    call.leave64(v0, call.reg64(v0) & 0x3full);
+    {
+        const uint32_t word = as<hierhead>(call.reg(s4))->word;
+        const uint64_t v0Value12 = wide(word) & 0x3full;
+        call.leave64(v0, v0Value12);
+        call.leave(v1, 6);
+    }
     if (call.reg64(v0) != call.reg64(v1))
     {
         as<TakeHitDat>(call.reg(s7))->blocked = 0;
@@ -4575,14 +4988,20 @@ effectPart93:
             goto effectPart99;
     }
 effectPart94:
-    call.leave(v0, sdata->game);
-    call.leave(a0, 0x1b0000);
-    call.leave64(a0, call.reg64(a0) | 0x1e10ull);
-    f[12] = f[21];
-    call.leave(a0, call.reg(v0) + call.reg(a0));
-    call.move(a2, s2);
-    call.move(a1, s1);
-    call.move(a3, s7);
+    {
+        const uint32_t game17 = sdata->game;
+        const uint64_t a0Value13 = 0x1b0000ull | 0x1e10ull;
+        f[12] = f[21];
+        const uint32_t a0Value14 = game17 + static_cast<uint32_t>(a0Value13);
+        const uint64_t s2Value10 = call.reg64(s2);
+        const uint64_t s1Value3 = call.reg64(s1);
+        const uint64_t s7Value3 = call.reg64(s7);
+        call.leave(v0, game17);
+        call.leave(a0, a0Value14);
+        call.leave64(a1, s1Value3);
+        call.leave64(a2, s2Value10);
+        call.leave64(a3, s7Value3);
+    }
     if (call.callGuest(8, kTimberBlowDebris, kAfterBlowDebris14)) return;
 afterBlowDebris14:
     f[0] = call.read<uint32_t>(0x4f7a80); // 0.15f
@@ -4592,12 +5011,15 @@ afterBlowDebris14:
     call.leave(s2, call.reg(s1) + 0x20);
     if (call.reg64(v1) == 0)
         goto effectPart95;
-    call.leave(at, 0x3f800000); // 1.0f
-    f[12] = call.reg(at);
-    f[13] = 0;
-    call.move(a0, s2);
-    call.leave(a1, 0x40);
-    call.leave(a2, 0);
+    {
+        f[12] = 0x3f800000u;
+        f[13] = 0;
+        const uint64_t s2Value11 = call.reg64(s2);
+        call.leave(at, 0x3f800000);
+        call.leave64(a0, s2Value11);
+        call.leave(a1, 0x40);
+        call.leave(a2, 0);
+    }
     if (call.callGuest(8, kParticleCreateFx, kAfterParticleCreateFx9)) return;
 afterParticleCreateFx9:
     call.move(a0, s2);
@@ -4617,9 +5039,12 @@ afterPlayDestructibleSound37:
     if (call.checkpoint(32, kRepeat122ea0)) return;
     goto repeat122ea0;
 effectPart97:
-    call.leave(v0, as<hierhead>(call.reg(s4))->word);
-    call.leave(v1, 6);
-    call.leave64(v0, call.reg64(v0) & 0x3full);
+    {
+        const uint32_t word2 = as<hierhead>(call.reg(s4))->word;
+        const uint64_t v0Value13 = wide(word2) & 0x3full;
+        call.leave64(v0, v0Value13);
+        call.leave(v1, 6);
+    }
     if (call.reg64(v0) != call.reg64(v1))
     {
         as<TakeHitDat>(call.reg(s7))->blocked = 0;
@@ -4639,26 +5064,35 @@ effectPart97:
             goto effectPart99;
     }
 effectPart98:
-    call.leave(v0, sdata->game);
-    call.leave(a0, 0x1b0000);
-    call.leave64(a0, call.reg64(a0) | 0x1e10ull);
-    f[12] = f[21];
-    call.leave(a0, call.reg(v0) + call.reg(a0));
-    call.move(a2, s2);
-    call.move(a1, s1);
-    call.move(a3, s7);
+    {
+        const uint32_t game18 = sdata->game;
+        const uint64_t a0Value15 = 0x1b0000ull | 0x1e10ull;
+        f[12] = f[21];
+        const uint32_t a0Value16 = game18 + static_cast<uint32_t>(a0Value15);
+        const uint64_t s2Value12 = call.reg64(s2);
+        const uint64_t s1Value4 = call.reg64(s1);
+        const uint64_t s7Value4 = call.reg64(s7);
+        call.leave(v0, game18);
+        call.leave(a0, a0Value16);
+        call.leave64(a1, s1Value4);
+        call.leave64(a2, s2Value12);
+        call.leave64(a3, s7Value4);
+    }
     if (call.callGuest(8, kTimberBlowDebris, kAfterBlowDebris15)) return;
 afterBlowDebris15:
     call.leave(a0, as<DestructibleDoEffectFrame>(call.sp())->first);
     call.leave(s2, call.reg(s1) + 0x20);
     if (call.reg64(a0) == 0)
         goto afterParticleCreateFx10;
-    call.leave(at, 0x3f800000); // 1.0f
-    f[12] = call.reg(at);
-    f[13] = 0;
-    call.move(a0, s2);
-    call.leave(a1, 0x22);
-    call.leave(a2, 0);
+    {
+        f[12] = 0x3f800000u;
+        f[13] = 0;
+        const uint64_t s2Value13 = call.reg64(s2);
+        call.leave(at, 0x3f800000);
+        call.leave64(a0, s2Value13);
+        call.leave(a1, 0x22);
+        call.leave(a2, 0);
+    }
     if (call.callGuest(8, kParticleCreateFx, kAfterParticleCreateFx10)) return;
 afterParticleCreateFx10:
     f[0] = call.read<uint32_t>(0x4f7a84); // 0.15f
@@ -4716,12 +5150,15 @@ afterBlowDebris16:
     call.leave(t0, 0x2bc);
     if (call.callGuest(8, kPlayDestructibleSound, kAfterPlayDestructibleSound39)) return;
 afterPlayDestructibleSound39:
-    call.leave(at, 0x40000000); // 2.0f
-    f[12] = call.reg(at);
-    call.move(a0, s0);
-    f[13] = f[20];
-    call.leave(a1, 0x3f);
-    call.leave(a2, 0);
+    {
+        f[12] = 0x40000000u;
+        const uint64_t s0Value13 = call.reg64(s0);
+        f[13] = f[20];
+        call.leave(at, 0x40000000);
+        call.leave64(a0, s0Value13);
+        call.leave(a1, 0x3f);
+        call.leave(a2, 0);
+    }
     if (call.callGuest(8, kParticleCreateFx, kAfterParticleCreateFx11)) return;
 afterParticleCreateFx11:
     as<TakeHitDat>(call.reg(s7))->blocked = 0;
@@ -4760,13 +5197,15 @@ afterIsInteractiveAVehicle4:
     as<Destructible>(call.reg(s1))->health = 0;
     goto effectPart103;
 effectPart102:
-    call.leave(at, 0x3f800000); // 1.0f
-    f[0] = call.reg(at);
-    call.leave(v1, 0xa);
-    as<TakeHitDat>(call.reg(s7))->blocked = call.reg(v0);
-    as<FVector>(call.reg(s7))->w = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
-    // type: s1 Destructible
-    as<Destructible>(call.reg(s1))->health = call.reg(v1);
+    {
+        f[0] = 0x3f800000u;
+        as<TakeHitDat>(call.reg(s7))->blocked = call.reg(v0);
+        as<FVector>(call.reg(s7))->w = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
+        // type: s1 Destructible
+        as<Destructible>(call.reg(s1))->health = 0xau;
+        call.leave(at, 0x3f800000);
+        call.leave(v1, 0xa);
+    }
 effectPart103:
     // type: s1 Destructible
     call.leave(v0, as<Destructible>(call.reg(s1))->health);
@@ -4824,9 +5263,12 @@ effectPart106:
         if (c)
             goto effectPart107;
     }
-    call.leave(at, 0x40800000); // 4.0f
-    f[12] = call.reg(at);
-    call.move(a0, s3);
+    {
+        f[12] = 0x40800000u;
+        const uint64_t s3Value3 = call.reg64(s3);
+        call.leave(at, 0x40800000);
+        call.leave64(a0, s3Value3);
+    }
     goto effectPart109;
 effectPart107:
     {
@@ -4848,9 +5290,12 @@ effectPart107:
             goto effectPart110;
     }
 effectPart108:
-    call.leave(at, 0x41000000); // 8.0f
-    f[12] = call.reg(at);
-    call.move(a0, s3);
+    {
+        f[12] = 0x41000000u;
+        const uint64_t s3Value4 = call.reg64(s3);
+        call.leave(at, 0x41000000);
+        call.leave64(a0, s3Value4);
+    }
 effectPart109:
     f[13] = 0;
     call.leave(a1, 0x3f);
@@ -4865,12 +5310,15 @@ effectPart110:
         as<TakeHitDat>(call.reg(s7))->blocked = 0;
         goto effectPart111;
     }
-    call.leave(at, 0x41400000); // 12.0f
-    f[12] = call.reg(at);
-    call.move(a0, s3);
-    f[13] = 0;
-    call.leave(a1, 0x3f);
-    call.leave(a2, 0);
+    {
+        f[12] = 0x41400000u;
+        const uint64_t s3Value5 = call.reg64(s3);
+        f[13] = 0;
+        call.leave(at, 0x41400000);
+        call.leave64(a0, s3Value5);
+        call.leave(a1, 0x3f);
+        call.leave(a2, 0);
+    }
     if (call.callGuest(8, kParticleCreateFx, kAfterParticleCreateFx13)) return;
 afterParticleCreateFx13:
     as<TakeHitDat>(call.reg(s7))->blocked = 0;
@@ -4886,13 +5334,18 @@ afterPlayVehicleHitPoofableCollisionSound1:
     call.leave64(ra, as<DestructibleDoEffectFrame>(call.sp())->savedRa);
     goto effectPart195;
 effectPart112:
-    call.leave(v0, sdata->game);
-    call.leave(s2, 0x160000);
-    call.leave64(s2, call.reg64(s2) | 0x33e0ull);
-    call.leave(a0, as<DestructibleDoEffectFrame>(call.sp())->by);
-    call.leave(v0, call.reg(v0) + call.reg(s2));
-    // type: v0 TheGame 0x1633e0
-    call.leave(v1, fieldAt<&LoopTank::bodyInteractive>(call.reg(v0) + 0x180));
+    {
+        const uint32_t game19 = sdata->game;
+        const uint64_t s2Value14 = 0x160000ull | 0x33e0ull;
+        const uint32_t by = as<DestructibleDoEffectFrame>(call.sp())->by;
+        const uint32_t v0Value14 = game19 + static_cast<uint32_t>(s2Value14);
+        // type: v0Value14 TheGame 0x1633e0
+        const uint32_t bodyInteractive = fieldAt<&LoopTank::bodyInteractive>(v0Value14 + 0x180);
+        call.leave(v0, v0Value14);
+        call.leave(v1, bodyInteractive);
+        call.leave(a0, by);
+        call.leave64(s2, s2Value14);
+    }
     if (call.reg64(a0) != call.reg64(v1))
     {
         // type: s1 Destructible
@@ -4904,23 +5357,30 @@ effectPart112:
     call.leave(s0, call.reg(s1) + 0x20);
     if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch3)) return;
 afterHierSetSwitch3:
-    as<DestructibleDoEffectFrame>(call.sp())->fxVecX = 0;
-    call.move(a1, s4);
-    call.leave(at, 0x40400000); // 3.0f
-    f[12] = call.reg(at);
-    call.leave(a3, call.reg(s1) + 0x30);
-    f[20] = as<DestructibleDoEffectFrame>(call.sp())->fxVecX;
-    call.move(a2, s0);
-    f[0] = call.read<uint32_t>(0x4f7aa4); // 1.047f
-    f[12] = bozo::fmul(ctx, f[21], f[12]);
-    call.leave(a0, sdata->game);
-    call.leave(t0, call.sp() + offsetof(DestructibleDoEffectFrame, fxVec));
-    f[14] = call.read<uint32_t>(0x4f7aa8); // 0.001f
-    f[13] = f[20];
-    f[15] = call.read<uint32_t>(0x4f7aac); // 0.02f
-    call.leave(t1, 0x168);
-    as<DestructibleDoEffectFrame>(call.sp())->fxVecZ = f[0];
-    as<DestructibleDoEffectFrame>(call.sp())->fxVecY = 0;
+    {
+        as<DestructibleDoEffectFrame>(call.sp())->fxVecX = 0;
+        const uint64_t s4Value12 = call.reg64(s4);
+        f[12] = 0x40400000u;
+        const uint32_t a3Value14 = call.reg(s1) + 0x30;
+        f[20] = as<DestructibleDoEffectFrame>(call.sp())->fxVecX;
+        const uint64_t s0Value14 = call.reg64(s0);
+        f[0] = call.read<uint32_t>(0x4f7aa4); // 1.047f
+        f[12] = bozo::fmul(ctx, f[21], f[12]);
+        const uint32_t game20 = sdata->game;
+        const uint32_t t0Value2 = call.sp() + offsetof(DestructibleDoEffectFrame, fxVec);
+        f[14] = call.read<uint32_t>(0x4f7aa8); // 0.001f
+        f[13] = f[20];
+        f[15] = call.read<uint32_t>(0x4f7aac); // 0.02f
+        as<DestructibleDoEffectFrame>(call.sp())->fxVecZ = f[0];
+        as<DestructibleDoEffectFrame>(call.sp())->fxVecY = 0;
+        call.leave(at, 0x40400000);
+        call.leave(a0, game20);
+        call.leave64(a1, s4Value12);
+        call.leave64(a2, s0Value14);
+        call.leave(a3, a3Value14);
+        call.leave(t0, t0Value2);
+        call.leave(t1, 0x168);
+    }
     if (call.callGuest(8, kGameBlowDebris, kAfterBlowDebris18)) return;
 afterBlowDebris18:
     call.leave(a1, as<DestructibleDoEffectFrame>(call.sp())->first);
@@ -4933,27 +5393,36 @@ afterBlowDebris18:
     call.leave(t0, 0x2bc);
     if (call.callGuest(8, kPlayDestructibleSound, kAfterPlayDestructibleSound42)) return;
 afterPlayDestructibleSound42:
-    call.leave(at, 0x41a00000); // 20.0f
-    f[12] = call.reg(at);
-    call.move(a0, s0);
-    f[13] = f[20];
-    call.leave(a1, 0x3f);
-    call.leave(a2, 0);
+    {
+        f[12] = 0x41a00000u;
+        const uint64_t s0Value15 = call.reg64(s0);
+        f[13] = f[20];
+        call.leave(at, 0x41a00000);
+        call.leave64(a0, s0Value15);
+        call.leave(a1, 0x3f);
+        call.leave(a2, 0);
+    }
     if (call.callGuest(8, kParticleCreateFx, kAfterParticleCreateFx14)) return;
 afterParticleCreateFx14:
-    call.leave(a0, sdata->game);
-    call.leave(a0, call.reg(a0) + call.reg(s2));
+    {
+        const uint32_t game21 = sdata->game;
+        const uint32_t a0Value17 = game21 + call.reg(s2);
+        call.leave(a0, a0Value17);
+    }
     if (call.callGuest(8, kKillBall, kAfterKillBall)) return;
 afterKillBall:
-    call.leave(a0, sdata->game);
-    call.leave(v0, 0x150000);
-    call.leave64(v0, call.reg64(v0) | 0x5bb0ull);
-    call.leave(a1, 0x37);
-    call.leave(a0, call.reg(a0) + call.reg(v0));
-    call.leave(v1, 3);
-    // type: a0 TheGame 0x155bb0
-    fieldAt<&TheGame::killBallState>(call.reg(a0) + 0x1e) = call.reg(v1);
-    fieldAt<&TheGame::killBallWord14>(call.reg(a0) + 0x14) = call.reg(a1);
+    {
+        const uint32_t game22 = sdata->game;
+        const uint64_t v0Value15 = 0x150000ull | 0x5bb0ull;
+        const uint32_t a0Value18 = game22 + static_cast<uint32_t>(v0Value15);
+        // type: a0Value18 TheGame 0x155bb0
+        fieldAt<&TheGame::killBallState>(a0Value18 + 0x1e) = 3u;
+        fieldAt<&TheGame::killBallWord14>(a0Value18 + 0x14) = 0x37u;
+        call.leave64(v0, v0Value15);
+        call.leave(v1, 3);
+        call.leave(a0, a0Value18);
+        call.leave(a1, 0x37);
+    }
     goto effectPart193;
 effectPart113:
     if (static_cast<int64_t>(call.reg64(v0)) > 0)
@@ -4962,33 +5431,44 @@ effectPart113:
         goto effectPart119;
     }
     // type: s1 Destructible
-    call.leave(v0, as<Destructible>(call.reg(s1))->node);
-    call.leave(v1, 1);
-    f[12] = call.read<uint32_t>(0x4f7ab0); // 0.075f
-    call.leave(s2, call.reg(s1) + 0x20);
-    // type: v0 hierswitch
-    as<hierswitch>(call.reg(v0))->selected = call.reg(v1);
-    call.move(a1, s4);
-    f[12] = bozo::fmul(ctx, f[21], f[12]);
-    f[13] = call.read<uint32_t>(0x4f7ab4); // 0.2f
-    call.leave(a0, sdata->game);
-    call.leave(a3, call.reg(s1) + 0x30);
-    f[14] = call.read<uint32_t>(0x4f7ab8); // 0.01f
-    call.move(t0, s6);
-    f[15] = call.read<uint32_t>(0x4f7abc); // 0.02f
-    call.move(a2, s2);
-    call.leave(t1, 0x168);
+    {
+        const uint32_t node12 = as<Destructible>(call.reg(s1))->node;
+        f[12] = call.read<uint32_t>(0x4f7ab0); // 0.075f
+        const uint32_t s2Value15 = call.reg(s1) + 0x20;
+        // type: node12 hierswitch
+        as<hierswitch>(node12)->selected = 1u;
+        const uint64_t s4Value13 = call.reg64(s4);
+        f[12] = bozo::fmul(ctx, f[21], f[12]);
+        f[13] = call.read<uint32_t>(0x4f7ab4); // 0.2f
+        const uint32_t game23 = sdata->game;
+        const uint32_t a3Value15 = call.reg(s1) + 0x30;
+        f[14] = call.read<uint32_t>(0x4f7ab8); // 0.01f
+        const uint64_t s6Value12 = call.reg64(s6);
+        f[15] = call.read<uint32_t>(0x4f7abc); // 0.02f
+        call.leave(v0, node12);
+        call.leave(v1, 1);
+        call.leave(a0, game23);
+        call.leave64(a1, s4Value13);
+        call.leave(a2, s2Value15);
+        call.leave(a3, a3Value15);
+        call.leave64(t0, s6Value12);
+        call.leave(t1, 0x168);
+        call.leave(s2, s2Value15);
+    }
     if (call.callGuest(8, kGameBlowDebris, kAfterBlowDebris19)) return;
 afterBlowDebris19:
     call.leave(a2, as<DestructibleDoEffectFrame>(call.sp())->first);
     call.leave(a1, 0x18);
     if (call.reg64(a2) == 0)
         goto afterActivateTimedFireSound2;
-    call.leave(at, 0x3f800000); // 1.0f
-    f[12] = call.reg(at);
-    call.move(a0, s2);
-    f[13] = 0;
-    call.leave(a2, 0);
+    {
+        f[12] = 0x3f800000u;
+        const uint64_t s2Value16 = call.reg64(s2);
+        f[13] = 0;
+        call.leave(at, 0x3f800000);
+        call.leave64(a0, s2Value16);
+        call.leave(a2, 0);
+    }
     if (call.callGuest(8, kParticleCreateFx, kAfterParticleCreateFx15)) return;
 afterParticleCreateFx15:
     call.leave(a0, 0);
@@ -5030,9 +5510,12 @@ afterPlayDestructibleSound45:
             goto effectPart115;
     }
 effectPart114:
-    call.leave(v0, sdata->game);
-    call.leave(a0, 0x1b0000);
-    call.leave64(a0, call.reg64(a0) | 0x3a90ull);
+    {
+        const uint32_t game24 = sdata->game;
+        const uint64_t a0Value19 = 0x1b0000ull | 0x3a90ull;
+        call.leave(v0, game24);
+        call.leave64(a0, a0Value19);
+    }
     goto effectPart117;
 effectPart115:
     {
@@ -5048,9 +5531,12 @@ effectPart115:
             goto effectPart118;
     }
 effectPart116:
-    call.leave(v0, sdata->game);
-    call.leave(a0, 0x1b0000);
-    call.leave64(a0, call.reg64(a0) | 0x3ac0ull);
+    {
+        const uint32_t game25 = sdata->game;
+        const uint64_t a0Value20 = 0x1b0000ull | 0x3ac0ull;
+        call.leave(v0, game25);
+        call.leave64(a0, a0Value20);
+    }
 effectPart117:
     call.leave(a0, call.reg(v0) + call.reg(a0));
     if (call.callGuest(8, kActivateTimedFireSound, kAfterActivateTimedFireSound1)) return;
@@ -5063,10 +5549,13 @@ effectPart118:
         as<TakeHitDat>(call.reg(s7))->blocked = 0;
         goto effectPart119;
     }
-    call.leave(v0, sdata->game);
-    call.leave(a0, 0x1b0000);
-    call.leave64(a0, call.reg64(a0) | 0x3af0ull);
-    call.leave(a0, call.reg(v0) + call.reg(a0));
+    {
+        const uint32_t game26 = sdata->game;
+        const uint64_t a0Value21 = 0x1b0000ull | 0x3af0ull;
+        const uint32_t a0Value22 = game26 + static_cast<uint32_t>(a0Value21);
+        call.leave(v0, game26);
+        call.leave(a0, a0Value22);
+    }
     if (call.callGuest(8, kActivateTimedFireSound, kAfterActivateTimedFireSound2)) return;
 afterActivateTimedFireSound2:
     as<TakeHitDat>(call.reg(s7))->blocked = 0;
@@ -5089,22 +5578,30 @@ effectPart120:
         as<TakeHitDat>(call.reg(s7))->blocked = 0;
         goto effectPart134;
     }
-    call.leave(v0, as<Destructible>(call.reg(s1))->node);
-    call.leave(v1, 1);
-    f[12] = call.read<uint32_t>(0x4f7ac0); // 0.075f
-    call.leave(s0, call.reg(s1) + 0x20);
-    // type: v0 hierswitch
-    as<hierswitch>(call.reg(v0))->selected = call.reg(v1);
-    call.move(a1, s4);
-    f[12] = bozo::fmul(ctx, f[21], f[12]);
-    f[13] = call.read<uint32_t>(0x4f7ac4); // 0.2f
-    call.leave(a0, sdata->game);
-    call.leave(a3, call.reg(s1) + 0x30);
-    f[14] = call.read<uint32_t>(0x4f7ac8); // 0.01f
-    call.move(t0, s6);
-    f[15] = call.read<uint32_t>(0x4f7acc); // 0.02f
-    call.move(a2, s0);
-    call.leave(t1, 0x168);
+    {
+        const uint32_t node13 = as<Destructible>(call.reg(s1))->node;
+        f[12] = call.read<uint32_t>(0x4f7ac0); // 0.075f
+        const uint32_t s0Value16 = call.reg(s1) + 0x20;
+        // type: node13 hierswitch
+        as<hierswitch>(node13)->selected = 1u;
+        const uint64_t s4Value14 = call.reg64(s4);
+        f[12] = bozo::fmul(ctx, f[21], f[12]);
+        f[13] = call.read<uint32_t>(0x4f7ac4); // 0.2f
+        const uint32_t game27 = sdata->game;
+        const uint32_t a3Value16 = call.reg(s1) + 0x30;
+        f[14] = call.read<uint32_t>(0x4f7ac8); // 0.01f
+        const uint64_t s6Value13 = call.reg64(s6);
+        f[15] = call.read<uint32_t>(0x4f7acc); // 0.02f
+        call.leave(v0, node13);
+        call.leave(v1, 1);
+        call.leave(a0, game27);
+        call.leave64(a1, s4Value14);
+        call.leave(a2, s0Value16);
+        call.leave(a3, a3Value16);
+        call.leave64(t0, s6Value13);
+        call.leave(t1, 0x168);
+        call.leave(s0, s0Value16);
+    }
     if (call.callGuest(8, kGameBlowDebris, kAfterBlowDebris20)) return;
 afterBlowDebris20:
     call.leave(v0, as<DestructibleDoEffectFrame>(call.sp())->first);
@@ -5124,42 +5621,58 @@ effectPart121:
     if (static_cast<int64_t>(call.reg64(v0)) > 0)
         goto afterPlayDestructibleSound47;
     // type: s1 Destructible
-    call.leave(v0, as<Destructible>(call.reg(s1))->node);
-    f[12] = call.read<uint32_t>(0x4f7ad0); // 0.075f
-    call.leave(s2, call.reg(s1) + 0x20);
-    // type: v0 hierswitch
-    as<hierswitch>(call.reg(v0))->selected = call.reg(v1);
-    call.move(a1, s4);
-    f[20] = 0;
-    call.leave(a3, call.reg(s1) + 0x30);
-    f[12] = bozo::fmul(ctx, f[21], f[12]);
-    call.leave(at, 0x3f400000); // 0.75f
-    f[13] = call.reg(at);
-    call.leave(a0, sdata->game);
-    call.move(t0, s6);
-    f[15] = call.read<uint32_t>(0x4f7ad4); // 0.02f
-    call.move(a2, s2);
-    f[14] = f[20];
-    call.leave(t1, 0x168);
+    {
+        const uint32_t node14 = as<Destructible>(call.reg(s1))->node;
+        f[12] = call.read<uint32_t>(0x4f7ad0); // 0.075f
+        const uint32_t s2Value17 = call.reg(s1) + 0x20;
+        // type: node14 hierswitch
+        as<hierswitch>(node14)->selected = call.reg(v1);
+        const uint64_t s4Value15 = call.reg64(s4);
+        f[20] = 0;
+        const uint32_t a3Value17 = call.reg(s1) + 0x30;
+        f[12] = bozo::fmul(ctx, f[21], f[12]);
+        f[13] = 0x3f400000u;
+        const uint32_t game28 = sdata->game;
+        const uint64_t s6Value14 = call.reg64(s6);
+        f[15] = call.read<uint32_t>(0x4f7ad4); // 0.02f
+        f[14] = f[20];
+        call.leave(at, 0x3f400000);
+        call.leave(v0, node14);
+        call.leave(a0, game28);
+        call.leave64(a1, s4Value15);
+        call.leave(a2, s2Value17);
+        call.leave(a3, a3Value17);
+        call.leave64(t0, s6Value14);
+        call.leave(t1, 0x168);
+        call.leave(s2, s2Value17);
+    }
     if (call.callGuest(8, kGameBlowDebris, kAfterBlowDebris21)) return;
 afterBlowDebris21:
     call.leave(a2, as<DestructibleDoEffectFrame>(call.sp())->first);
     f[13] = f[20];
     if (call.reg64(a2) == 0)
         goto afterPlayDestructibleSound47;
-    call.leave(at, 0x3f800000); // 1.0f
-    f[12] = call.reg(at);
-    call.move(a0, s2);
-    call.leave(a1, 0x3f);
-    call.leave(a2, 0);
+    {
+        f[12] = 0x3f800000u;
+        const uint64_t s2Value18 = call.reg64(s2);
+        call.leave(at, 0x3f800000);
+        call.leave64(a0, s2Value18);
+        call.leave(a1, 0x3f);
+        call.leave(a2, 0);
+    }
     if (call.callGuest(8, kParticleCreateFx, kAfterParticleCreateFx16)) return;
 afterParticleCreateFx16:
-    call.leave(v1, sdata->game);
-    call.leave(a0, 0x190000);
-    call.leave64(a0, call.reg64(a0) | 0xe2d0ull);
-    call.leave(a2, as<DestructibleDoEffectFrame>(call.sp())->by);
-    call.move(a1, s0);
-    call.leave(a0, call.reg(v1) + call.reg(a0));
+    {
+        const uint32_t game29 = sdata->game;
+        const uint64_t a0Value23 = 0x190000ull | 0xe2d0ull;
+        const uint32_t by2 = as<DestructibleDoEffectFrame>(call.sp())->by;
+        const uint64_t s0Value17 = call.reg64(s0);
+        const uint32_t a0Value24 = game29 + static_cast<uint32_t>(a0Value23);
+        call.leave(v1, game29);
+        call.leave(a0, a0Value24);
+        call.leave64(a1, s0Value17);
+        call.leave(a2, by2);
+    }
     if (call.callGuest(8, kHandleDestruct, kAfterHandleDestruct)) return;
 afterHandleDestruct:
     call.move(a0, s2);
@@ -5194,21 +5707,27 @@ effectPart122:
     if (call.callGuest(8, kGameBlowDebris, kAfterBlowDebris22)) return;
 afterBlowDebris22:
     // type: s1 Destructible
-    f[0] = as<Destructible>(call.reg(s1))->positionZ;
-    call.leave(at, 0x40800000); // 4.0f
-    f[1] = call.reg(at);
-    f[0] = bozo::fsub(ctx, f[0], f[1]);
-    as<Destructible>(call.reg(s1))->positionZ = f[0];
-    call.leave(a3, as<DestructibleDoEffectFrame>(call.sp())->first);
-    call.move(a0, s0);
+    {
+        f[0] = as<Destructible>(call.reg(s1))->positionZ;
+        f[1] = 0x40800000u;
+        f[0] = bozo::fsub(ctx, f[0], f[1]);
+        as<Destructible>(call.reg(s1))->positionZ = f[0];
+        const uint32_t first = as<DestructibleDoEffectFrame>(call.sp())->first;
+        const uint64_t s0Value18 = call.reg64(s0);
+        call.leave(at, 0x40800000);
+        call.leave64(a0, s0Value18);
+        call.leave(a3, first);
+    }
     if (call.reg64(a3) == 0)
         goto effectPart194;
-    call.leave(at, 0x3f800000); // 1.0f
-    f[20] = call.reg(at);
-    f[13] = 0;
-    call.leave(a1, 0x14);
-    f[12] = f[20];
-    call.leave(a2, 0);
+    {
+        f[20] = 0x3f800000u;
+        f[13] = 0;
+        f[12] = f[20];
+        call.leave(at, 0x3f800000);
+        call.leave(a1, 0x14);
+        call.leave(a2, 0);
+    }
     if (call.callGuest(8, kParticleCreateFx, kAfterParticleCreateFx17)) return;
 afterParticleCreateFx17:
     f[12] = f[20];
@@ -5231,14 +5750,18 @@ afterPlayDestructibleSound48:
     call.leave64(ra, as<DestructibleDoEffectFrame>(call.sp())->savedRa);
     goto effectPart195;
 effectPart123:
-    call.leave(a0, sdata->game);
-    call.leave(v0, 0x160000);
-    f[22] = 0;
-    call.leave(v0, call.reg(a0) + call.reg(v0));
-    // type: v0 TheGame 0x160000
-    call.leave(v1, fieldAt<&Prison::islandNode>(call.reg(v0) + 0x2ee0));
-    // type: v1 hiertranslate
-    f[0] = std::bit_cast<uint32_t>(as<hiertranslate>(call.reg(v1))->y);
+    {
+        const uint32_t game30 = sdata->game;
+        f[22] = 0;
+        const uint32_t v0Value16 = game30 + 0x160000u;
+        // type: v0Value16 TheGame 0x160000
+        const uint32_t hiertranslate2 = fieldAt<&Prison::islandNode>(v0Value16 + 0x2ee0);
+        // type: hiertranslate2 hiertranslate
+        f[0] = std::bit_cast<uint32_t>(as<hiertranslate>(hiertranslate2)->y);
+        call.leave(v0, v0Value16);
+        call.leave(v1, hiertranslate2);
+        call.leave(a0, game30);
+    }
     bozo::fcompare(ctx, bozo::ps2f::le(f[0], f[22]));
     // type: s1 Destructible
     call.leave(v0, as<Destructible>(call.reg(s1))->health);
@@ -5263,12 +5786,15 @@ afterBlowDebris23:
     f[13] = f[22];
     if (call.reg64(t1) == 0)
         goto effectPart193;
-    call.leave(at, 0x3f800000); // 1.0f
-    f[20] = call.reg(at);
-    call.move(a0, s0);
-    call.leave(a1, 0x14);
-    f[12] = f[20];
-    call.leave(a2, 0);
+    {
+        f[20] = 0x3f800000u;
+        const uint64_t s0Value19 = call.reg64(s0);
+        f[12] = f[20];
+        call.leave(at, 0x3f800000);
+        call.leave64(a0, s0Value19);
+        call.leave(a1, 0x14);
+        call.leave(a2, 0);
+    }
     if (call.callGuest(8, kParticleCreateFx, kAfterParticleCreateFx18)) return;
 afterParticleCreateFx18:
     f[12] = f[20];
@@ -5292,14 +5818,18 @@ afterPrisonGuardTowerDestroyed1:
     call.leave(a2, 0x41);
     goto effectPart170;
 effectPart124:
-    call.leave(a0, sdata->game);
-    call.leave(v0, 0x160000);
-    f[22] = 0;
-    call.leave(v0, call.reg(a0) + call.reg(v0));
-    // type: v0 TheGame 0x160000
-    call.leave(v1, fieldAt<&Prison::islandNode>(call.reg(v0) + 0x2ee0));
-    // type: v1 hiertranslate
-    f[0] = std::bit_cast<uint32_t>(as<hiertranslate>(call.reg(v1))->y);
+    {
+        const uint32_t game31 = sdata->game;
+        f[22] = 0;
+        const uint32_t v0Value17 = game31 + 0x160000u;
+        // type: v0Value17 TheGame 0x160000
+        const uint32_t hiertranslate3 = fieldAt<&Prison::islandNode>(v0Value17 + 0x2ee0);
+        // type: hiertranslate3 hiertranslate
+        f[0] = std::bit_cast<uint32_t>(as<hiertranslate>(hiertranslate3)->y);
+        call.leave(v0, v0Value17);
+        call.leave(v1, hiertranslate3);
+        call.leave(a0, game31);
+    }
     bozo::fcompare(ctx, bozo::ps2f::le(f[0], f[22]));
     // type: s1 Destructible
     call.leave(v0, as<Destructible>(call.reg(s1))->health);
@@ -5324,12 +5854,15 @@ afterBlowDebris24:
     f[13] = f[22];
     if (call.reg64(v0) == 0)
         goto effectPart193;
-    call.leave(at, 0x3f800000); // 1.0f
-    f[20] = call.reg(at);
-    call.move(a0, s0);
-    call.leave(a1, 0x14);
-    f[12] = f[20];
-    call.leave(a2, 0);
+    {
+        f[20] = 0x3f800000u;
+        const uint64_t s0Value20 = call.reg64(s0);
+        f[12] = f[20];
+        call.leave(at, 0x3f800000);
+        call.leave64(a0, s0Value20);
+        call.leave(a1, 0x14);
+        call.leave(a2, 0);
+    }
     if (call.callGuest(8, kParticleCreateFx, kAfterParticleCreateFx19)) return;
 afterParticleCreateFx19:
     f[12] = f[20];
@@ -5358,12 +5891,17 @@ effectPart125:
     as<Destructible>(call.reg(s1))->health = call.reg(v0);
     goto effectPart194;
 effectPart126:
-    call.leave(a0, sdata->game);
-    call.leave(s2, 0x1a0000);
-    call.leave64(s2, call.reg64(s2) | 0x8000ull);
-    call.leave(v0, call.reg(a0) + call.reg(s2));
-    // type: v0 TheGame 0x1a8000
-    call.leave(v1, fieldAt<&TheGame::levelChainDone2954>(call.reg(v0) + 0x2954));
+    {
+        const uint32_t game32 = sdata->game;
+        const uint64_t s2Value19 = 0x1a0000ull | 0x8000ull;
+        const uint32_t v0Value18 = game32 + static_cast<uint32_t>(s2Value19);
+        // type: v0Value18 TheGame 0x1a8000
+        const uint32_t levelChainDone2954 = fieldAt<&TheGame::levelChainDone2954>(v0Value18 + 0x2954);
+        call.leave(v0, v0Value18);
+        call.leave(v1, levelChainDone2954);
+        call.leave(a0, game32);
+        call.leave64(s2, s2Value19);
+    }
     if (call.reg64(v1) != 0)
     {
         as<TakeHitDat>(call.reg(s7))->blocked = 0;
@@ -5380,11 +5918,15 @@ afterIsInteractiveAVehicle5:
     call.leave(v0, sdata->game);
     call.leave(a1, 1);
     call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(v1), call.reg(a0)));
-    call.leave(v0, call.reg(v0) + call.reg(v1));
-    // type: v0 Vehicle
-    call.leave(s3, as<Vehicle>(call.reg(v0))->state);
-    // type: s1 Destructible
-    call.leave(v0, as<Destructible>(call.reg(s1))->health);
+    {
+        const uint32_t vehicle3 = call.reg(v0) + call.reg(v1);
+        // type: vehicle3 Vehicle
+        const uint32_t state3 = as<Vehicle>(vehicle3)->state;
+        // type: s1 Destructible
+        const uint32_t health2 = as<Destructible>(call.reg(s1))->health;
+        call.leave(v0, health2);
+        call.leave(s3, state3);
+    }
     if (call.reg64(s3) != call.reg64(a1))
         goto effectPart132;
     if (static_cast<int64_t>(call.reg64(v0)) > 0)
@@ -5392,23 +5934,31 @@ afterIsInteractiveAVehicle5:
         as<TakeHitDat>(call.reg(s7))->blocked = 0;
         goto effectPart134;
     }
-    call.leave(v0, as<Destructible>(call.reg(s1))->node);
-    call.move(a1, s4);
-    f[12] = call.read<uint32_t>(0x4f7b08); // 0.075f
-    call.move(t0, s6);
-    // type: v0 hierswitch
-    as<hierswitch>(call.reg(v0))->selected = call.reg(s3);
-    call.leave(t1, 0x168);
-    f[12] = bozo::fmul(ctx, f[21], f[12]);
-    f[14] = call.read<uint32_t>(0x4f7b0c); // 0.01f
-    call.leave(a0, sdata->game);
-    f[13] = 0;
-    call.leave(v0, call.reg(a0) + call.reg(s2));
-    f[15] = call.read<uint32_t>(0x4f7b10); // 0.02f
-    // type: v0 TheGame 0x1a8000
-    call.leave(a2, fieldAt<&TheGame::levelDebrisNode29b0>(call.reg(v0) + 0x29b0));
-    call.leave(a3, call.reg(a2) + 0x60);
-    call.leave(a2, call.reg(a2) + 0x10);
+    {
+        const uint32_t node15 = as<Destructible>(call.reg(s1))->node;
+        const uint64_t s4Value16 = call.reg64(s4);
+        f[12] = call.read<uint32_t>(0x4f7b08); // 0.075f
+        const uint64_t s6Value15 = call.reg64(s6);
+        // type: node15 hierswitch
+        as<hierswitch>(node15)->selected = call.reg(s3);
+        f[12] = bozo::fmul(ctx, f[21], f[12]);
+        f[14] = call.read<uint32_t>(0x4f7b0c); // 0.01f
+        const uint32_t game33 = sdata->game;
+        f[13] = 0;
+        const uint32_t v0Value19 = game33 + call.reg(s2);
+        f[15] = call.read<uint32_t>(0x4f7b10); // 0.02f
+        // type: v0Value19 TheGame 0x1a8000
+        const uint32_t levelDebrisNode29b0 = fieldAt<&TheGame::levelDebrisNode29b0>(v0Value19 + 0x29b0);
+        const uint32_t a3Value18 = levelDebrisNode29b0 + 0x60;
+        const uint32_t a2Value2 = levelDebrisNode29b0 + 0x10;
+        call.leave(v0, v0Value19);
+        call.leave(a0, game33);
+        call.leave64(a1, s4Value16);
+        call.leave(a2, a2Value2);
+        call.leave(a3, a3Value18);
+        call.leave64(t0, s6Value15);
+        call.leave(t1, 0x168);
+    }
     if (call.callGuest(8, kGameBlowDebris, kAfterBlowDebris25)) return;
 afterBlowDebris25:
     call.leave(v0, 0x178f);
@@ -5418,10 +5968,14 @@ afterBlowDebris25:
         if (c)
             goto effectPart127;
     }
-    call.leave(a1, sdata->game);
-    call.leave(v0, call.reg(a1) + call.reg(s2));
-    // type: v0 TheGame 0x1a8000
-    fieldAt<&TheGame::levelChainHit2964>(call.reg(v0) + 0x2964) = call.reg(s3);
+    {
+        const uint32_t game34 = sdata->game;
+        const uint32_t v0Value20 = game34 + call.reg(s2);
+        // type: v0Value20 TheGame 0x1a8000
+        fieldAt<&TheGame::levelChainHit2964>(v0Value20 + 0x2964) = call.reg(s3);
+        call.leave(v0, v0Value20);
+        call.leave(a1, game34);
+    }
     goto effectPart130;
 effectPart127:
     {
@@ -5430,10 +5984,14 @@ effectPart127:
         if (c)
             goto effectPart128;
     }
-    call.leave(a1, sdata->game);
-    call.leave(v0, call.reg(a1) + call.reg(s2));
-    // type: v0 TheGame 0x1a8000
-    fieldAt<&TheGame::levelChainHit2968>(call.reg(v0) + 0x2968) = call.reg(s3);
+    {
+        const uint32_t game35 = sdata->game;
+        const uint32_t v0Value21 = game35 + call.reg(s2);
+        // type: v0Value21 TheGame 0x1a8000
+        fieldAt<&TheGame::levelChainHit2968>(v0Value21 + 0x2968) = call.reg(s3);
+        call.leave(v0, v0Value21);
+        call.leave(a1, game35);
+    }
     goto effectPart130;
 effectPart128:
     {
@@ -5442,10 +6000,14 @@ effectPart128:
         if (c)
             goto effectPart129;
     }
-    call.leave(a1, sdata->game);
-    call.leave(v0, call.reg(a1) + call.reg(s2));
-    // type: v0 TheGame 0x1a8000
-    fieldAt<&TheGame::levelChainHit296c>(call.reg(v0) + 0x296c) = call.reg(s3);
+    {
+        const uint32_t game36 = sdata->game;
+        const uint32_t v0Value22 = game36 + call.reg(s2);
+        // type: v0Value22 TheGame 0x1a8000
+        fieldAt<&TheGame::levelChainHit296c>(v0Value22 + 0x296c) = call.reg(s3);
+        call.leave(v0, v0Value22);
+        call.leave(a1, game36);
+    }
     goto effectPart130;
 effectPart129:
     call.leave(a1, sdata->game);
@@ -5455,22 +6017,28 @@ effectPart129:
     // type: v0 TheGame 0x1a8000
     fieldAt<&TheGame::levelChainHit2970>(call.reg(v0) + 0x2970) = call.reg(s3);
 effectPart130:
-    call.leave(v0, 0x1a0000);
-    call.leave64(v0, call.reg64(v0) | 0x8000ull);
-    call.leave(v0, call.reg(a1) + call.reg(v0));
-    // type: v0 TheGame 0x1a8000
-    call.leave(v1, fieldAt<&TheGame::levelChainDone2958>(call.reg(v0) + 0x2958));
+    {
+        const uint64_t v0Value23 = 0x1a0000ull | 0x8000ull;
+        const uint32_t v0Value24 = call.reg(a1) + static_cast<uint32_t>(v0Value23);
+        // type: v0Value24 TheGame 0x1a8000
+        const uint32_t levelChainDone2958 = fieldAt<&TheGame::levelChainDone2958>(v0Value24 + 0x2958);
+        call.leave(v0, v0Value24);
+        call.leave(v1, levelChainDone2958);
+    }
     if (call.reg64(v1) != 0)
     {
         as<TakeHitDat>(call.reg(s7))->blocked = 0;
         goto effectPart134;
     }
-    call.leave(a0, fieldAt<&TheGame::levelDebrisNode29b0>(call.reg(v0) + 0x29b0));
-    call.leave(a1, 0);
-    call.leave(a2, 0x45);
-    call.leave(a3, 0x1f4);
-    call.leave(a0, call.reg(a0) + 0x10);
-    call.leave(t0, 0x3e8);
+    {
+        const uint32_t levelDebrisNode29b02 = fieldAt<&TheGame::levelDebrisNode29b0>(call.reg(v0) + 0x29b0);
+        const uint32_t a0Value25 = levelDebrisNode29b02 + 0x10;
+        call.leave(a0, a0Value25);
+        call.leave(a1, 0);
+        call.leave(a2, 0x45);
+        call.leave(a3, 0x1f4);
+        call.leave(t0, 0x3e8);
+    }
     if (call.callGuest(8, kPlayDestructibleSound, kAfterPlayDestructibleSound49)) return;
 afterPlayDestructibleSound49:
     as<TakeHitDat>(call.reg(s7))->blocked = 0;
@@ -5496,12 +6064,16 @@ afterPlayVehicleHitPoofableCollisionSound3:
     call.leave64(ra, as<DestructibleDoEffectFrame>(call.sp())->savedRa);
     goto effectPart195;
 effectPart135:
-    call.leave(v0, sdata->game);
-    call.leave(s2, 0x1a0000);
-    call.leave64(s2, call.reg64(s2) | 0x8000ull);
-    call.leave(v0, call.reg(v0) + call.reg(s2));
-    // type: v0 TheGame 0x1a8000
-    call.leave(v1, fieldAt<&TheGame::levelChainDone2954>(call.reg(v0) + 0x2954));
+    {
+        const uint32_t game37 = sdata->game;
+        const uint64_t s2Value20 = 0x1a0000ull | 0x8000ull;
+        const uint32_t v0Value25 = game37 + static_cast<uint32_t>(s2Value20);
+        // type: v0Value25 TheGame 0x1a8000
+        const uint32_t levelChainDone29542 = fieldAt<&TheGame::levelChainDone2954>(v0Value25 + 0x2954);
+        call.leave(v0, v0Value25);
+        call.leave(v1, levelChainDone29542);
+        call.leave64(s2, s2Value20);
+    }
     if (call.reg64(v1) == 0)
         goto afterPlayLevelSpecificSound1;
     // type: s1 Destructible
@@ -5512,65 +6084,87 @@ effectPart135:
         if (c)
             goto afterPlayLevelSpecificSound1;
     }
-    call.leave(v1, as<Destructible>(call.reg(s1))->node);
-    f[12] = call.read<uint32_t>(0x4f7b14); // 0.075f
-    call.move(a1, s4);
-    // type: v1 hierswitch
-    as<hierswitch>(call.reg(v1))->selected = call.reg(v0);
-    call.move(t0, s6);
-    f[12] = bozo::fmul(ctx, f[21], f[12]);
-    f[13] = call.read<uint32_t>(0x4f7b18); // 0.2f
-    call.leave(a0, sdata->game);
-    call.leave(t1, 0x168);
-    f[14] = call.read<uint32_t>(0x4f7b1c); // 0.01f
-    call.leave(v0, call.reg(a0) + call.reg(s2));
-    f[15] = call.read<uint32_t>(0x4f7b20); // 0.02f
-    // type: v0 TheGame 0x1a8000
-    call.leave(a2, fieldAt<&TheGame::levelDebrisNode29b0>(call.reg(v0) + 0x29b0));
-    call.leave(a3, call.reg(a2) + 0x60);
-    call.leave(a2, call.reg(a2) + 0x10);
+    {
+        const uint32_t node16 = as<Destructible>(call.reg(s1))->node;
+        f[12] = call.read<uint32_t>(0x4f7b14); // 0.075f
+        const uint64_t s4Value17 = call.reg64(s4);
+        // type: node16 hierswitch
+        as<hierswitch>(node16)->selected = call.reg(v0);
+        const uint64_t s6Value16 = call.reg64(s6);
+        f[12] = bozo::fmul(ctx, f[21], f[12]);
+        f[13] = call.read<uint32_t>(0x4f7b18); // 0.2f
+        const uint32_t game38 = sdata->game;
+        f[14] = call.read<uint32_t>(0x4f7b1c); // 0.01f
+        const uint32_t v0Value26 = game38 + call.reg(s2);
+        f[15] = call.read<uint32_t>(0x4f7b20); // 0.02f
+        // type: v0Value26 TheGame 0x1a8000
+        const uint32_t levelDebrisNode29b03 = fieldAt<&TheGame::levelDebrisNode29b0>(v0Value26 + 0x29b0);
+        const uint32_t a3Value19 = levelDebrisNode29b03 + 0x60;
+        const uint32_t a2Value3 = levelDebrisNode29b03 + 0x10;
+        call.leave(v0, v0Value26);
+        call.leave(v1, node16);
+        call.leave(a0, game38);
+        call.leave64(a1, s4Value17);
+        call.leave(a2, a2Value3);
+        call.leave(a3, a3Value19);
+        call.leave64(t0, s6Value16);
+        call.leave(t1, 0x168);
+    }
     if (call.callGuest(8, kGameBlowDebris, kAfterBlowDebris26)) return;
 afterBlowDebris26:
-    call.leave(v0, 0x4e0000);
-    call.leave(a1, sdata->game);
-    call.leave(v1, call.reg(v0) + 0x4f40);
-    call.leave64(a0, element<&GameConst::doEffectFxVec41>(call.reg(v0) + 0x4f40));
-    call.leave64(a3, element<&GameConst::doEffectFxVec41>(call.reg(v1) + 0x8));
-    call.leave(a1, call.reg(a1) + call.reg(s2));
-    as<DestructibleDoEffectFrame>(call.sp())->fxVec = call.reg64(a0);
-    call.leave(a2, 0x41);
-    as<DestructibleDoEffectFrame>(call.sp())->fxVecHigh = call.reg64(a3);
-    call.leave(t0, 0);
-    call.leave(at, 0x3f800000); // 1.0f
-    f[12] = call.reg(at);
-    call.leave(a3, call.sp() + offsetof(DestructibleDoEffectFrame, fxVec));
-    // type: a1 TheGame 0x1a8000
-    call.leave(a0, fieldAt<&TheGame::levelDebrisNode29b0>(call.reg(a1) + 0x29b0));
-    call.leave(t1, 0);
-    f[13] = 0;
-    call.leave(a1, call.reg(a0) + 0x20);
-    call.leave(a0, call.reg(a0) + 0x10);
+    {
+        const uint32_t game39 = sdata->game;
+        const uint64_t doEffectFxVec41 = element<&GameConst::doEffectFxVec41>(0x4e0000u + 0x4f40);
+        const uint64_t doEffectFxVec412 = element<&GameConst::doEffectFxVec41>(0x4e4f40u + 0x8);
+        const uint32_t a1Value4 = game39 + call.reg(s2);
+        as<DestructibleDoEffectFrame>(call.sp())->fxVec = doEffectFxVec41;
+        as<DestructibleDoEffectFrame>(call.sp())->fxVecHigh = doEffectFxVec412;
+        f[12] = 0x3f800000u;
+        const uint32_t a3Value20 = call.sp() + offsetof(DestructibleDoEffectFrame, fxVec);
+        // type: a1Value4 TheGame 0x1a8000
+        const uint32_t levelDebrisNode29b04 = fieldAt<&TheGame::levelDebrisNode29b0>(a1Value4 + 0x29b0);
+        f[13] = 0;
+        const uint32_t a1Value5 = levelDebrisNode29b04 + 0x20;
+        const uint32_t a0Value26 = levelDebrisNode29b04 + 0x10;
+        call.leave(at, 0x3f800000);
+        call.leave(v0, 0x4e0000);
+        call.leave(v1, 0x4e4f40u);
+        call.leave(a0, a0Value26);
+        call.leave(a1, a1Value5);
+        call.leave(a2, 0x41);
+        call.leave(a3, a3Value20);
+        call.leave(t0, 0);
+        call.leave(t1, 0);
+    }
     if (call.callGuest(8, kParticleCreateFxMatrix, kAfterParticleCreateFx20)) return;
 afterParticleCreateFx20:
-    call.leave(v1, sdata->game);
-    call.leave(a1, 0);
-    call.leave(a2, 0x41);
-    call.leave(a3, 0x46);
-    call.leave(v1, call.reg(v1) + call.reg(s2));
-    call.leave(t0, 0x2bc);
-    // type: v1 TheGame 0x1a8000
-    call.leave(a0, fieldAt<&TheGame::levelDebrisNode29b0>(call.reg(v1) + 0x29b0));
-    call.leave(a0, call.reg(a0) + 0x10);
+    {
+        const uint32_t game40 = sdata->game;
+        const uint32_t v1Value2 = game40 + call.reg(s2);
+        // type: v1Value2 TheGame 0x1a8000
+        const uint32_t levelDebrisNode29b05 = fieldAt<&TheGame::levelDebrisNode29b0>(v1Value2 + 0x29b0);
+        const uint32_t a0Value27 = levelDebrisNode29b05 + 0x10;
+        call.leave(v1, v1Value2);
+        call.leave(a0, a0Value27);
+        call.leave(a1, 0);
+        call.leave(a2, 0x41);
+        call.leave(a3, 0x46);
+        call.leave(t0, 0x2bc);
+    }
     if (call.callGuest(8, kPlayDestructibleSound, kAfterPlayDestructibleSound50)) return;
 afterPlayDestructibleSound50:
-    call.leave(v0, sdata->game);
-    call.leave(a1, 0);
-    call.leave(a2, 0x1f4);
-    call.leave(a3, 0x3e8);
-    call.leave(v0, call.reg(v0) + call.reg(s2));
-    // type: v0 TheGame 0x1a8000
-    call.leave(a0, fieldAt<&TheGame::levelDebrisNode29b0>(call.reg(v0) + 0x29b0));
-    call.leave(a0, call.reg(a0) + 0x10);
+    {
+        const uint32_t game41 = sdata->game;
+        const uint32_t v0Value27 = game41 + call.reg(s2);
+        // type: v0Value27 TheGame 0x1a8000
+        const uint32_t levelDebrisNode29b06 = fieldAt<&TheGame::levelDebrisNode29b0>(v0Value27 + 0x29b0);
+        const uint32_t a0Value28 = levelDebrisNode29b06 + 0x10;
+        call.leave(v0, v0Value27);
+        call.leave(a0, a0Value28);
+        call.leave(a1, 0);
+        call.leave(a2, 0x1f4);
+        call.leave(a3, 0x3e8);
+    }
     if (call.callGuest(8, kPlayLevelSpecificSound, kAfterPlayLevelSpecificSound1)) return;
 afterPlayLevelSpecificSound1:
     f[0] = call.read<uint32_t>(0x4f7b24); // 0.3f
@@ -5589,104 +6183,140 @@ afterIsInteractiveAVehicle6:
     call.leave(v0, sdata->game);
     call.leave(a1, 1);
     call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(v1), call.reg(a0)));
-    call.leave(v0, call.reg(v0) + call.reg(v1));
-    // type: v0 Vehicle
-    call.leave(s2, as<Vehicle>(call.reg(v0))->state);
-    // type: s1 Destructible
-    call.leave(v0, as<Destructible>(call.reg(s1))->health);
+    {
+        const uint32_t vehicle4 = call.reg(v0) + call.reg(v1);
+        // type: vehicle4 Vehicle
+        const uint32_t state4 = as<Vehicle>(vehicle4)->state;
+        // type: s1 Destructible
+        const uint32_t health3 = as<Destructible>(call.reg(s1))->health;
+        call.leave(v0, health3);
+        call.leave(s2, state4);
+    }
     if (call.reg64(s2) != call.reg64(a1))
         goto effectPart173;
     call.leave(s0, 0x1a0000);
     if (static_cast<int64_t>(call.reg64(v0)) > 0)
         goto effectPart193;
-    call.leave(v0, as<Destructible>(call.reg(s1))->node);
-    call.leave64(s0, call.reg64(s0) | 0x8000ull);
-    f[12] = call.read<uint32_t>(0x4f7b28); // 0.075f
-    // type: v0 hierswitch
-    as<hierswitch>(call.reg(v0))->selected = call.reg(s2);
-    call.move(a1, s4);
-    f[12] = bozo::fmul(ctx, f[21], f[12]);
-    call.leave(at, 0x3f000000); // 0.5f
-    f[13] = call.reg(at);
-    call.leave(a0, sdata->game);
-    call.move(t0, s6);
-    f[14] = call.read<uint32_t>(0x4f7b2c); // 0.01f
-    call.leave(t1, 0x168);
-    call.leave(v0, call.reg(a0) + call.reg(s0));
-    f[15] = call.read<uint32_t>(0x4f7b30); // 0.02f
-    // type: v0 TheGame 0x1a8000
-    call.leave(a2, fieldAt<&FerrisWheel::cs>(call.reg(v0) + 0x2a90));
-    call.leave(a3, call.reg(a2) + 0x60);
-    call.leave(a2, call.reg(a2) + 0x10);
+    {
+        const uint32_t node17 = as<Destructible>(call.reg(s1))->node;
+        const uint64_t s0Value21 = call.reg64(s0) | 0x8000ull;
+        f[12] = call.read<uint32_t>(0x4f7b28); // 0.075f
+        // type: node17 hierswitch
+        as<hierswitch>(node17)->selected = call.reg(s2);
+        const uint64_t s4Value18 = call.reg64(s4);
+        f[12] = bozo::fmul(ctx, f[21], f[12]);
+        f[13] = 0x3f000000u;
+        const uint32_t game42 = sdata->game;
+        const uint64_t s6Value17 = call.reg64(s6);
+        f[14] = call.read<uint32_t>(0x4f7b2c); // 0.01f
+        const uint32_t v0Value28 = game42 + static_cast<uint32_t>(s0Value21);
+        f[15] = call.read<uint32_t>(0x4f7b30); // 0.02f
+        // type: v0Value28 TheGame 0x1a8000
+        const uint32_t cs = fieldAt<&FerrisWheel::cs>(v0Value28 + 0x2a90);
+        const uint32_t a3Value21 = cs + 0x60;
+        const uint32_t a2Value4 = cs + 0x10;
+        call.leave(at, 0x3f000000);
+        call.leave(v0, v0Value28);
+        call.leave(a0, game42);
+        call.leave64(a1, s4Value18);
+        call.leave(a2, a2Value4);
+        call.leave(a3, a3Value21);
+        call.leave64(t0, s6Value17);
+        call.leave(t1, 0x168);
+        call.leave64(s0, s0Value21);
+    }
     if (call.callGuest(8, kGameBlowDebris, kAfterBlowDebris27)) return;
 afterBlowDebris27:
-    call.leave(v0, sdata->game);
-    call.leave(a1, 0);
-    call.leave(a2, 0x41);
-    call.leave(a3, 0x46);
-    call.leave(v0, call.reg(v0) + call.reg(s0));
-    call.leave(t0, 0x2bc);
-    // type: v0 TheGame 0x1a8000
-    call.leave(a0, fieldAt<&FerrisWheel::cs>(call.reg(v0) + 0x2a90));
-    fieldAt<&FerrisWheel::running>(call.reg(v0) + 0x2a04) = call.reg(s2);
-    call.leave(a0, call.reg(a0) + 0x10);
+    {
+        const uint32_t game43 = sdata->game;
+        const uint32_t v0Value29 = game43 + call.reg(s0);
+        // type: v0Value29 TheGame 0x1a8000
+        const uint32_t cs2 = fieldAt<&FerrisWheel::cs>(v0Value29 + 0x2a90);
+        fieldAt<&FerrisWheel::running>(v0Value29 + 0x2a04) = call.reg(s2);
+        const uint32_t a0Value29 = cs2 + 0x10;
+        call.leave(v0, v0Value29);
+        call.leave(a0, a0Value29);
+        call.leave(a1, 0);
+        call.leave(a2, 0x41);
+        call.leave(a3, 0x46);
+        call.leave(t0, 0x2bc);
+    }
     if (call.callGuest(8, kPlayDestructibleSound, kAfterPlayDestructibleSound51)) return;
 afterPlayDestructibleSound51:
-    call.leave(v0, sdata->game);
-    call.leave(a1, 4);
-    call.leave(a2, 0x46);
-    call.leave(a3, 0x2bc);
-    call.leave(v0, call.reg(v0) + call.reg(s0));
-    // type: v0 TheGame 0x1a8000
-    call.leave(a0, fieldAt<&FerrisWheel::cs>(call.reg(v0) + 0x2a90));
-    call.leave(a0, call.reg(a0) + 0x10);
+    {
+        const uint32_t game44 = sdata->game;
+        const uint32_t v0Value30 = game44 + call.reg(s0);
+        // type: v0Value30 TheGame 0x1a8000
+        const uint32_t cs3 = fieldAt<&FerrisWheel::cs>(v0Value30 + 0x2a90);
+        const uint32_t a0Value30 = cs3 + 0x10;
+        call.leave(v0, v0Value30);
+        call.leave(a0, a0Value30);
+        call.leave(a1, 4);
+        call.leave(a2, 0x46);
+        call.leave(a3, 0x2bc);
+    }
     if (call.callGuest(8, kPlayLevelSpecificSound, kAfterPlayLevelSpecificSound2)) return;
 afterPlayLevelSpecificSound2:
-    call.leave(v1, sdata->game);
-    call.leave(v0, 0x1b0000);
-    call.leave(a0, 0x1b0000);
-    call.leave(a1, 0);
-    call.leave(v0, call.reg(v1) + call.reg(v0));
-    call.leave64(a0, call.reg64(a0) | 0x3130ull);
-    // type: v0 TheGame 0x1b0000
-    call.write<uint32_t>(call.reg(v0) + 0x3184, call.reg(s2));
-    call.leave(a0, call.reg(v1) + call.reg(a0));
+    {
+        const uint32_t game45 = sdata->game;
+        const uint32_t v0Value31 = game45 + 0x1b0000u;
+        const uint64_t a0Value31 = 0x1b0000ull | 0x3130ull;
+        // type: v0Value31 TheGame 0x1b0000
+        call.write<uint32_t>(v0Value31 + 0x3184, call.reg(s2));
+        const uint32_t a0Value32 = game45 + static_cast<uint32_t>(a0Value31);
+        call.leave(v0, v0Value31);
+        call.leave(v1, game45);
+        call.leave(a0, a0Value32);
+        call.leave(a1, 0);
+    }
     if (call.callGuest(8, kStreamingSoundSetState, kAfterSetState)) return;
 afterSetState:
-    call.leave(v0, 0x4e0000);
-    call.leave(at, 0x41f00000); // 30.0f
-    f[12] = call.reg(at);
-    call.leave64(a2, element<&GameConst::doEffectFxVec3f>(call.reg(v0) + 0x4f50));
-    call.leave(v1, call.reg(v0) + 0x4f50);
-    call.leave64(a3, element<&GameConst::doEffectFxVec3f>(call.reg(v1) + 0x8));
-    call.leave(a0, call.sp() + offsetof(DestructibleDoEffectFrame, fxVec));
-    as<DestructibleDoEffectFrame>(call.sp())->fxVec = call.reg64(a2);
-    call.leave(a1, 0x3f);
-    f[13] = 0;
-    call.leave(a2, 0);
-    as<DestructibleDoEffectFrame>(call.sp())->fxVecHigh = call.reg64(a3);
+    {
+        f[12] = 0x41f00000u;
+        const uint64_t doEffectFxVec3f = element<&GameConst::doEffectFxVec3f>(0x4e0000u + 0x4f50);
+        const uint64_t doEffectFxVec3f2 = element<&GameConst::doEffectFxVec3f>(0x4e4f50u + 0x8);
+        const uint32_t a0Value33 = call.sp() + offsetof(DestructibleDoEffectFrame, fxVec);
+        as<DestructibleDoEffectFrame>(call.sp())->fxVec = doEffectFxVec3f;
+        f[13] = 0;
+        as<DestructibleDoEffectFrame>(call.sp())->fxVecHigh = doEffectFxVec3f2;
+        call.leave(at, 0x41f00000);
+        call.leave(v0, 0x4e0000);
+        call.leave(v1, 0x4e4f50u);
+        call.leave(a0, a0Value33);
+        call.leave(a1, 0x3f);
+        call.leave(a2, 0);
+        call.leave64(a3, doEffectFxVec3f2);
+    }
     if (call.callGuest(8, kParticleCreateFx, kAfterParticleCreateFx21)) return;
 afterParticleCreateFx21:
      goto effectPart193;
 effectPart137:
-    call.move(a1, s4);
-    call.leave(s1, 0x1a0000);
-    f[12] = call.read<uint32_t>(0x4f7b34); // 0.075f
-    // type: v0 hierswitch
-    as<hierswitch>(call.reg(v0))->selected = call.reg(s2);
-    call.leave64(s1, call.reg64(s1) | 0x8000ull);
-    f[12] = bozo::fmul(ctx, f[21], f[12]);
-    f[14] = call.read<uint32_t>(0x4f7b38); // 0.01f
-    call.leave(a0, sdata->game);
-    call.move(t0, s6);
-    f[13] = 0;
-    call.leave(t1, 0x168);
-    call.leave(v0, call.reg(a0) + call.reg(s1));
-    f[15] = call.read<uint32_t>(0x4f7b3c); // 0.02f
-    // type: v0 TheGame 0x1a8000
-    call.leave(a2, fieldAt<&DriveIn::cs>(call.reg(v0) + 0x2b04));
-    call.leave(a3, call.reg(a2) + 0x60);
-    call.leave(a2, call.reg(a2) + 0x10);
+    {
+        const uint64_t s4Value19 = call.reg64(s4);
+        f[12] = call.read<uint32_t>(0x4f7b34); // 0.075f
+        // type: v0 hierswitch
+        as<hierswitch>(call.reg(v0))->selected = call.reg(s2);
+        const uint64_t s1Value5 = 0x1a0000ull | 0x8000ull;
+        f[12] = bozo::fmul(ctx, f[21], f[12]);
+        f[14] = call.read<uint32_t>(0x4f7b38); // 0.01f
+        const uint32_t game46 = sdata->game;
+        const uint64_t s6Value18 = call.reg64(s6);
+        f[13] = 0;
+        const uint32_t v0Value32 = game46 + static_cast<uint32_t>(s1Value5);
+        f[15] = call.read<uint32_t>(0x4f7b3c); // 0.02f
+        // type: v0Value32 TheGame 0x1a8000
+        const uint32_t cs4 = fieldAt<&DriveIn::cs>(v0Value32 + 0x2b04);
+        const uint32_t a3Value22 = cs4 + 0x60;
+        const uint32_t a2Value5 = cs4 + 0x10;
+        call.leave(v0, v0Value32);
+        call.leave(a0, game46);
+        call.leave64(a1, s4Value19);
+        call.leave(a2, a2Value5);
+        call.leave(a3, a3Value22);
+        call.leave64(t0, s6Value18);
+        call.leave(t1, 0x168);
+        call.leave64(s1, s1Value5);
+    }
     if (call.callGuest(8, kGameBlowDebris, kAfterBlowDebris28)) return;
 afterBlowDebris28:
     call.leave(v0, 0x179c);
@@ -5696,10 +6326,14 @@ afterBlowDebris28:
         if (c)
             goto effectPart138;
     }
-    call.leave(a1, sdata->game);
-    call.leave(v0, call.reg(a1) + call.reg(s1));
-    // type: v0 TheGame 0x1a8000
-    fieldAt<&DriveIn::legHit0>(call.reg(v0) + 0x2abc) = call.reg(s2);
+    {
+        const uint32_t game47 = sdata->game;
+        const uint32_t v0Value33 = game47 + call.reg(s1);
+        // type: v0Value33 TheGame 0x1a8000
+        fieldAt<&DriveIn::legHit0>(v0Value33 + 0x2abc) = call.reg(s2);
+        call.leave(v0, v0Value33);
+        call.leave(a1, game47);
+    }
     goto effectPart140;
 effectPart138:
     {
@@ -5708,10 +6342,14 @@ effectPart138:
         if (c)
             goto effectPart139;
     }
-    call.leave(a1, sdata->game);
-    call.leave(v0, call.reg(a1) + call.reg(s1));
-    // type: v0 TheGame 0x1a8000
-    fieldAt<&DriveIn::legHit1>(call.reg(v0) + 0x2ac0) = call.reg(s2);
+    {
+        const uint32_t game48 = sdata->game;
+        const uint32_t v0Value34 = game48 + call.reg(s1);
+        // type: v0Value34 TheGame 0x1a8000
+        fieldAt<&DriveIn::legHit1>(v0Value34 + 0x2ac0) = call.reg(s2);
+        call.leave(v0, v0Value34);
+        call.leave(a1, game48);
+    }
     goto effectPart140;
 effectPart139:
     call.leave(a1, sdata->game);
@@ -5721,19 +6359,25 @@ effectPart139:
     // type: v0 TheGame 0x1a8000
     fieldAt<&DriveIn::legHit2>(call.reg(v0) + 0x2ac4) = call.reg(s2);
 effectPart140:
-    call.leave(v0, 0x1a0000);
-    call.leave64(v0, call.reg64(v0) | 0x8000ull);
-    call.leave(v0, call.reg(a1) + call.reg(v0));
-    // type: v0 TheGame 0x1a8000
-    call.leave(v1, fieldAt<&DriveIn::fallen>(call.reg(v0) + 0x2ab8));
-    call.leave(a1, 0);
+    {
+        const uint64_t v0Value35 = 0x1a0000ull | 0x8000ull;
+        const uint32_t v0Value36 = call.reg(a1) + static_cast<uint32_t>(v0Value35);
+        // type: v0Value36 TheGame 0x1a8000
+        const uint32_t fallen = fieldAt<&DriveIn::fallen>(v0Value36 + 0x2ab8);
+        call.leave(v0, v0Value36);
+        call.leave(v1, fallen);
+        call.leave(a1, 0);
+    }
     if (call.reg64(v1) != 0)
         goto effectPart193;
-    call.leave(a0, fieldAt<&DriveIn::cs>(call.reg(v0) + 0x2b04));
-    call.leave(a2, 0x45);
-    call.leave(a3, 0xfa);
-    call.leave(a0, call.reg(a0) + 0x10);
-    call.leave(t0, 0x384);
+    {
+        const uint32_t cs5 = fieldAt<&DriveIn::cs>(call.reg(v0) + 0x2b04);
+        const uint32_t a0Value34 = cs5 + 0x10;
+        call.leave(a0, a0Value34);
+        call.leave(a2, 0x45);
+        call.leave(a3, 0xfa);
+        call.leave(t0, 0x384);
+    }
     if (call.callGuest(8, kPlayDestructibleSound, kAfterPlayDestructibleSound52)) return;
 afterPlayDestructibleSound52:
      goto effectPart193;
@@ -5745,38 +6389,42 @@ effectPart141:
         if (c)
             goto effectPart142;
     }
-    call.leave(v0, 0x4e0000);
-    // type: s1 Destructible
-    call.leave(a3, as<Destructible>(call.reg(s1))->node);
-    call.leave(v1, call.reg(v0) + 0x4f60);
-    call.leave64(a0, element<&GameConst::doEffectBase>(call.reg(v0) + 0x4f60));
-    call.leave64(a1, element<&GameConst::doEffectBase>(call.reg(v1) + 0x8));
-    call.leave(a2, 1);
-    as<DestructibleDoEffectFrame>(call.sp())->base = call.reg64(a0);
-    call.leave(v0, 0x1a0000);
-    as<DestructibleDoEffectFrame>(call.sp())->baseHigh = call.reg64(a1);
-    call.leave64(v0, call.reg64(v0) | 0x8000ull);
-    // type: a3 hierswitch
-    as<hierswitch>(call.reg(a3))->selected = call.reg(a2);
-    call.move(a1, s4);
-    f[12] = call.read<uint32_t>(0x4f7b40); // 0.075f
-    call.move(t0, s6);
-    call.leave(a0, sdata->game);
-    call.leave(t1, 0x168);
-    f[12] = bozo::fmul(ctx, f[21], f[12]);
-    f[13] = call.read<uint32_t>(0x4f7b44); // 0.2f
-    call.leave(v0, call.reg(a0) + call.reg(v0));
-    f[14] = call.read<uint32_t>(0x4f7b48); // 0.01f
-    // type: v0 TheGame 0x1a8000
-    call.leave(a2, fieldAt<&DriveIn::cs>(call.reg(v0) + 0x2b04));
-    call.leave(s0, 9);
-    f[15] = call.read<uint32_t>(0x4f7b4c); // 0.02f
-    call.leave(a3, call.reg(a2) + 0x60);
-    call.leave(at, 0xc2480000); // -50.0f
-    f[21] = call.reg(at);
-    call.leave(at, 0x42480000); // 50.0f
-    f[20] = call.reg(at);
-    call.leave(a2, call.reg(a2) + 0x10);
+    {
+        // type: s1 Destructible
+        const uint32_t node18 = as<Destructible>(call.reg(s1))->node;
+        const uint64_t doEffectBase = element<&GameConst::doEffectBase>(0x4e0000u + 0x4f60);
+        const uint64_t doEffectBase2 = element<&GameConst::doEffectBase>(0x4e4f60u + 0x8);
+        as<DestructibleDoEffectFrame>(call.sp())->base = doEffectBase;
+        as<DestructibleDoEffectFrame>(call.sp())->baseHigh = doEffectBase2;
+        const uint64_t v0Value37 = 0x1a0000ull | 0x8000ull;
+        // type: node18 hierswitch
+        as<hierswitch>(node18)->selected = 1u;
+        const uint64_t s4Value20 = call.reg64(s4);
+        f[12] = call.read<uint32_t>(0x4f7b40); // 0.075f
+        const uint64_t s6Value19 = call.reg64(s6);
+        const uint32_t game49 = sdata->game;
+        f[12] = bozo::fmul(ctx, f[21], f[12]);
+        f[13] = call.read<uint32_t>(0x4f7b44); // 0.2f
+        const uint32_t v0Value38 = game49 + static_cast<uint32_t>(v0Value37);
+        f[14] = call.read<uint32_t>(0x4f7b48); // 0.01f
+        // type: v0Value38 TheGame 0x1a8000
+        const uint32_t cs6 = fieldAt<&DriveIn::cs>(v0Value38 + 0x2b04);
+        f[15] = call.read<uint32_t>(0x4f7b4c); // 0.02f
+        const uint32_t a3Value23 = cs6 + 0x60;
+        f[21] = 0xc2480000u;
+        f[20] = 0x42480000u;
+        const uint32_t a2Value6 = cs6 + 0x10;
+        call.leave(at, 0x42480000);
+        call.leave(v0, v0Value38);
+        call.leave(v1, 0x4e4f60u);
+        call.leave(a0, game49);
+        call.leave64(a1, s4Value20);
+        call.leave(a2, a2Value6);
+        call.leave(a3, a3Value23);
+        call.leave64(t0, s6Value19);
+        call.leave(t1, 0x168);
+        call.leave(s0, 9);
+    }
     if (call.callGuest(8, kGameBlowDebris, kAfterBlowDebris29)) return;
 afterBlowDebris29:
     call.leave(s1, call.sp() + offsetof(DestructibleDoEffectFrame, fxVec));
@@ -5793,15 +6441,16 @@ afterMathfRandf1:
     as<DestructibleDoEffectFrame>(call.sp())->fxVecX = f[1];
     if (call.callGuest(8, kMathfRandf, kAfterMathfRandf2)) return;
 afterMathfRandf2:
-    f[1] = as<DestructibleDoEffectFrame>(call.sp())->baseY;
-    f[2] = as<DestructibleDoEffectFrame>(call.sp())->baseZ;
-    f[1] = bozo::fadd(ctx, f[1], f[0]);
-    call.leave(at, 0x41700000); // 15.0f
-    f[12] = call.reg(at);
-    call.leave(at, 0x41f00000); // 30.0f
-    f[13] = call.reg(at);
-    as<DestructibleDoEffectFrame>(call.sp())->fxVecZ = f[2];
-    as<DestructibleDoEffectFrame>(call.sp())->fxVecY = f[1];
+    {
+        f[1] = as<DestructibleDoEffectFrame>(call.sp())->baseY;
+        f[2] = as<DestructibleDoEffectFrame>(call.sp())->baseZ;
+        f[1] = bozo::fadd(ctx, f[1], f[0]);
+        f[12] = 0x41700000u;
+        f[13] = 0x41f00000u;
+        as<DestructibleDoEffectFrame>(call.sp())->fxVecZ = f[2];
+        as<DestructibleDoEffectFrame>(call.sp())->fxVecY = f[1];
+        call.leave(at, 0x41f00000);
+    }
     if (call.callGuest(8, kMathfRandf, kAfterMathfRandf3)) return;
 afterMathfRandf3:
     f[13] = 0;
@@ -5817,72 +6466,105 @@ afterParticleCreateFx22:
         if (call.checkpoint(32, kRepeat123ed8)) return;
         goto repeat123ed8;
     }
-    call.leave(v0, sdata->game);
-    call.leave(v1, 0x1a0000);
-    call.leave64(v1, call.reg64(v1) | 0x8000ull);
-    call.leave(a1, 0);
-    call.leave(v0, call.reg(v0) + call.reg(v1));
-    call.leave(a2, 0x41);
-    // type: v0 TheGame 0x1a8000
-    call.leave(a0, fieldAt<&DriveIn::cs>(call.reg(v0) + 0x2b04));
-    call.leave(a3, 0x384);
-    call.leave(t0, 0x708);
-    call.leave(a0, call.reg(a0) + 0x10);
+    {
+        const uint32_t game50 = sdata->game;
+        const uint64_t v1Value3 = 0x1a0000ull | 0x8000ull;
+        const uint32_t v0Value39 = game50 + static_cast<uint32_t>(v1Value3);
+        // type: v0Value39 TheGame 0x1a8000
+        const uint32_t cs7 = fieldAt<&DriveIn::cs>(v0Value39 + 0x2b04);
+        const uint32_t a0Value35 = cs7 + 0x10;
+        call.leave(v0, v0Value39);
+        call.leave64(v1, v1Value3);
+        call.leave(a0, a0Value35);
+        call.leave(a1, 0);
+        call.leave(a2, 0x41);
+        call.leave(a3, 0x384);
+        call.leave(t0, 0x708);
+    }
     if (call.callGuest(8, kPlayDestructibleSound, kAfterPlayDestructibleSound53)) return;
 afterPlayDestructibleSound53:
      goto afterDispatchHit3;
 effectPart142:
-    call.leave(a1, sdata->game);
-    call.leave(s0, 0x1a0000);
-    // type: s1 Destructible
-    as<Destructible>(call.reg(s1))->health = call.reg(v0);
-    call.leave64(s0, call.reg64(s0) | 0x8000ull);
-    call.leave(v1, call.reg(a1) + call.reg(s0));
-    // type: v1 TheGame 0x1a8000
-    call.leave(v0, fieldAt<&DriveIn::legHit0>(call.reg(v1) + 0x2abc));
+    {
+        const uint32_t game51 = sdata->game;
+        // type: s1 Destructible
+        as<Destructible>(call.reg(s1))->health = call.reg(v0);
+        const uint64_t s0Value22 = 0x1a0000ull | 0x8000ull;
+        const uint32_t v1Value4 = game51 + static_cast<uint32_t>(s0Value22);
+        // type: v1Value4 TheGame 0x1a8000
+        const uint32_t legHit0 = fieldAt<&DriveIn::legHit0>(v1Value4 + 0x2abc);
+        call.leave(v0, legHit0);
+        call.leave(v1, v1Value4);
+        call.leave(a1, game51);
+        call.leave64(s0, s0Value22);
+    }
     if (call.reg64(v0) != 0)
     {
         call.leave(v0, fieldAt<&DriveIn::legHit1>(call.reg(v1) + 0x2ac0));
         goto effectPart143;
     }
-    call.leave(a1, fieldAt<&DriveIn::cs>(call.reg(v1) + 0x2b04));
-    call.leave(a2, 0x64);
-    call.leave(t0, fieldAt<&DriveIn::legId0>(call.reg(v1) + 0x2ac8));
-    call.leave(a3, 0);
-    call.leave(a0, sdata->interactives);
-    call.leave(a1, call.reg(a1) + 0x10);
+    {
+        const uint32_t cs8 = fieldAt<&DriveIn::cs>(call.reg(v1) + 0x2b04);
+        const uint32_t legId0 = fieldAt<&DriveIn::legId0>(call.reg(v1) + 0x2ac8);
+        const uint32_t interactives = sdata->interactives;
+        const uint32_t a1Value6 = cs8 + 0x10;
+        call.leave(a0, interactives);
+        call.leave(a1, a1Value6);
+        call.leave(a2, 0x64);
+        call.leave(a3, 0);
+        call.leave(t0, legId0);
+    }
     if (call.callGuest(8, kDispatchHit, kAfterDispatchHit1)) return;
 afterDispatchHit1:
-    call.leave(a1, sdata->game);
-    call.leave(v1, call.reg(a1) + call.reg(s0));
-    // type: v1 TheGame 0x1a8000
-    call.leave(v0, fieldAt<&DriveIn::legHit1>(call.reg(v1) + 0x2ac0));
+    {
+        const uint32_t game52 = sdata->game;
+        const uint32_t v1Value5 = game52 + call.reg(s0);
+        // type: v1Value5 TheGame 0x1a8000
+        const uint32_t legHit1 = fieldAt<&DriveIn::legHit1>(v1Value5 + 0x2ac0);
+        call.leave(v0, legHit1);
+        call.leave(v1, v1Value5);
+        call.leave(a1, game52);
+    }
 effectPart143:
     call.leave(a0, call.reg(a1) + call.reg(s0));
     if (call.reg64(v0) != 0)
         goto effectPart144;
     // type: v1 TheGame 0x1a8000
-    call.leave(a1, fieldAt<&DriveIn::cs>(call.reg(v1) + 0x2b04));
-    call.leave(a2, 0x64);
-    call.leave(t0, fieldAt<&DriveIn::legId1>(call.reg(v1) + 0x2acc));
-    call.leave(a3, 0);
-    call.leave(a0, sdata->interactives);
-    call.leave(a1, call.reg(a1) + 0x10);
+    {
+        const uint32_t cs9 = fieldAt<&DriveIn::cs>(call.reg(v1) + 0x2b04);
+        const uint32_t legId1 = fieldAt<&DriveIn::legId1>(call.reg(v1) + 0x2acc);
+        const uint32_t interactives2 = sdata->interactives;
+        const uint32_t a1Value7 = cs9 + 0x10;
+        call.leave(a0, interactives2);
+        call.leave(a1, a1Value7);
+        call.leave(a2, 0x64);
+        call.leave(a3, 0);
+        call.leave(t0, legId1);
+    }
     if (call.callGuest(8, kDispatchHit, kAfterDispatchHit2)) return;
 afterDispatchHit2:
-    call.leave(a1, sdata->game);
-    call.leave(a0, call.reg(a1) + call.reg(s0));
+    {
+        const uint32_t game53 = sdata->game;
+        const uint32_t a0Value36 = game53 + call.reg(s0);
+        call.leave(a0, a0Value36);
+        call.leave(a1, game53);
+    }
 effectPart144:
     // type: a0 TheGame 0x1a8000
     call.leave(v0, fieldAt<&DriveIn::legHit2>(call.reg(a0) + 0x2ac4));
     call.leave(a2, 0x64);
     if (call.reg64(v0) != 0)
         goto afterDispatchHit3;
-    call.leave(a1, fieldAt<&DriveIn::cs>(call.reg(a0) + 0x2b04));
-    call.leave(t0, fieldAt<&DriveIn::legId2>(call.reg(a0) + 0x2ad0));
-    call.leave(a3, 0);
-    call.leave(a0, sdata->interactives);
-    call.leave(a1, call.reg(a1) + 0x10);
+    {
+        const uint32_t cs10 = fieldAt<&DriveIn::cs>(call.reg(a0) + 0x2b04);
+        const uint32_t legId2 = fieldAt<&DriveIn::legId2>(call.reg(a0) + 0x2ad0);
+        const uint32_t interactives3 = sdata->interactives;
+        const uint32_t a1Value8 = cs10 + 0x10;
+        call.leave(a0, interactives3);
+        call.leave(a1, a1Value8);
+        call.leave(a3, 0);
+        call.leave(t0, legId2);
+    }
     if (call.callGuest(8, kDispatchHit, kAfterDispatchHit3)) return;
 afterDispatchHit3:
     f[0] = call.read<uint32_t>(0x4f7b50); // 0.3f
@@ -5894,36 +6576,44 @@ effectPart145:
         as<TakeHitDat>(call.reg(s7))->blocked = 0;
         goto effectPart146;
     }
-    call.leave(v0, sdata->game);
-    call.leave(v1, 0x1a0000);
-    call.leave64(v1, call.reg64(v1) | 0x8000ull);
-    call.leave(t0, call.reg(v0) + call.reg(v1));
-    // type: t0 TheGame 0x1a8000
-    call.leave(a0, fieldAt<&TheGame::levelAnimStarted29c4>(call.reg(t0) + 0x29c4));
+    {
+        const uint32_t game54 = sdata->game;
+        const uint64_t v1Value6 = 0x1a0000ull | 0x8000ull;
+        const uint32_t t0Value3 = game54 + static_cast<uint32_t>(v1Value6);
+        // type: t0Value3 TheGame 0x1a8000
+        const uint32_t levelAnimStarted29c4 = fieldAt<&TheGame::levelAnimStarted29c4>(t0Value3 + 0x29c4);
+        call.leave(v0, game54);
+        call.leave64(v1, v1Value6);
+        call.leave(a0, levelAnimStarted29c4);
+        call.leave(t0, t0Value3);
+    }
     if (call.reg64(a0) != 0)
     {
         as<TakeHitDat>(call.reg(s7))->blocked = 0;
         goto effectPart146;
     }
-    f[0] = call.read<uint32_t>(0x4f7b54); // -2657.0f
-    call.leave(v1, call.reg(s0) - 0x17a6);
-    call.leave(at, 0xc2e40000); // -114.0f
-    f[1] = call.reg(at);
-    call.leave(s0, call.sp() + offsetof(DestructibleDoEffectFrame, fxVec));
-    call.leave(at, 0x42a80000); // 84.0f
-    f[2] = call.reg(at);
-    call.leave(v0, 1);
-    as<DestructibleDoEffectFrame>(call.sp())->baseX = f[0];
-    call.move(a3, v1);
-    as<DestructibleDoEffectFrame>(call.sp())->baseY = f[1];
-    call.move(a0, s0);
-    as<DestructibleDoEffectFrame>(call.sp())->baseZ = f[2];
-    call.leave(a1, 0x28a5);
-    fieldAt<&TheGame::levelAnimOn29c0>(call.reg(t0) + 0x29c0) = call.reg(v0);
-    call.leave(a2, 0);
-    fieldAt<&TheGame::levelAnimIndex29cc>(call.reg(t0) + 0x29cc) = call.reg(v1);
-    fieldAt<&TheGame::levelAnimStarted29c4>(call.reg(t0) + 0x29c4) = call.reg(v0);
-    fieldAt<&TheGame::levelAnimWord29c8>(call.reg(t0) + 0x29c8) = 0;
+    {
+        f[0] = call.read<uint32_t>(0x4f7b54); // -2657.0f
+        const uint32_t v1Value7 = call.reg(s0) - 0x17a6;
+        f[1] = 0xc2e40000u;
+        const uint32_t s0Value23 = call.sp() + offsetof(DestructibleDoEffectFrame, fxVec);
+        f[2] = 0x42a80000u;
+        as<DestructibleDoEffectFrame>(call.sp())->baseX = f[0];
+        as<DestructibleDoEffectFrame>(call.sp())->baseY = f[1];
+        as<DestructibleDoEffectFrame>(call.sp())->baseZ = f[2];
+        fieldAt<&TheGame::levelAnimOn29c0>(call.reg(t0) + 0x29c0) = 1u;
+        fieldAt<&TheGame::levelAnimIndex29cc>(call.reg(t0) + 0x29cc) = v1Value7;
+        fieldAt<&TheGame::levelAnimStarted29c4>(call.reg(t0) + 0x29c4) = 1u;
+        fieldAt<&TheGame::levelAnimWord29c8>(call.reg(t0) + 0x29c8) = 0;
+        call.leave(at, 0x42a80000);
+        call.leave(v0, 1);
+        call.leave(v1, v1Value7);
+        call.leave(a0, s0Value23);
+        call.leave(a1, 0x28a5);
+        call.leave(a2, 0);
+        call.leave(a3, v1Value7);
+        call.leave(s0, s0Value23);
+    }
     if (call.callGuest(8, kAnimationGetHandle, kAfterAnimationGetHandle1)) return;
 afterAnimationGetHandle1:
     call.move(a0, s0);
@@ -5963,22 +6653,29 @@ effectPart148:
         if (c)
             goto afterPlayRooftopSatSound1;
     }
-    call.leave(v1, 0x1a0000);
-    call.leave64(v1, call.reg64(v1) | 0x8000ull);
-    call.leave(v1, call.reg(v0) + call.reg(v1));
-    // type: v1 TheGame 0x1a8000
-    call.leave(a0, fieldAt<&TheGame::rooftop0State>(call.reg(v1) + 0x29d8));
-    call.leave(s0, call.sp() + offsetof(DestructibleDoEffectFrame, fxVec));
+    {
+        const uint64_t v1Value8 = 0x1a0000ull | 0x8000ull;
+        const uint32_t v1Value9 = call.reg(v0) + static_cast<uint32_t>(v1Value8);
+        // type: v1Value9 TheGame 0x1a8000
+        const uint32_t rooftop0State = fieldAt<&TheGame::rooftop0State>(v1Value9 + 0x29d8);
+        const uint32_t s0Value24 = call.sp() + offsetof(DestructibleDoEffectFrame, fxVec);
+        call.leave(v1, v1Value9);
+        call.leave(a0, rooftop0State);
+        call.leave(s0, s0Value24);
+    }
     if (call.reg64(a0) != 0)
         goto afterPlayRooftopSatSound1;
-    call.leave(v0, 1);
-    fieldAt<&TheGame::rooftop0Active>(call.reg(v1) + 0x29d4) = call.reg(v0);
-    call.move(a0, s0);
-    fieldAt<&TheGame::rooftop0Fields>(call.reg(v1) + 0x29dc) = 0;
-    call.leave(a1, 0x2910);
-    fieldAt<&TheGame::rooftop0State>(call.reg(v1) + 0x29d8) = call.reg(v0);
-    call.leave(a2, 0);
-    call.leave(a3, 1);
+    {
+        fieldAt<&TheGame::rooftop0Active>(call.reg(v1) + 0x29d4) = 1u;
+        const uint64_t s0Value25 = call.reg64(s0);
+        fieldAt<&TheGame::rooftop0Fields>(call.reg(v1) + 0x29dc) = 0;
+        fieldAt<&TheGame::rooftop0State>(call.reg(v1) + 0x29d8) = 1u;
+        call.leave(v0, 1);
+        call.leave64(a0, s0Value25);
+        call.leave(a1, 0x2910);
+        call.leave(a2, 0);
+        call.leave(a3, 1);
+    }
     if (call.callGuest(8, kAnimationGetHandle, kAfterAnimationGetHandle2)) return;
 afterAnimationGetHandle2:
     call.move(a0, s0);
@@ -6000,22 +6697,29 @@ effectPart149:
         if (c)
             goto afterPlayRooftopSatSound2;
     }
-    call.leave(v1, 0x1a0000);
-    call.leave64(v1, call.reg64(v1) | 0x8000ull);
-    call.leave(v1, call.reg(v0) + call.reg(v1));
-    // type: v1 TheGame 0x1a8000
-    call.leave(a0, fieldAt<&TheGame::rooftop1State>(call.reg(v1) + 0x29e4));
-    call.leave(s0, call.sp() + offsetof(DestructibleDoEffectFrame, fxVec));
+    {
+        const uint64_t v1Value10 = 0x1a0000ull | 0x8000ull;
+        const uint32_t v1Value11 = call.reg(v0) + static_cast<uint32_t>(v1Value10);
+        // type: v1Value11 TheGame 0x1a8000
+        const uint32_t rooftop1State = fieldAt<&TheGame::rooftop1State>(v1Value11 + 0x29e4);
+        const uint32_t s0Value26 = call.sp() + offsetof(DestructibleDoEffectFrame, fxVec);
+        call.leave(v1, v1Value11);
+        call.leave(a0, rooftop1State);
+        call.leave(s0, s0Value26);
+    }
     if (call.reg64(a0) != 0)
         goto afterPlayRooftopSatSound2;
-    call.leave(v0, 1);
-    fieldAt<&TheGame::rooftop1Active>(call.reg(v1) + 0x29e0) = call.reg(v0);
-    call.move(a0, s0);
-    fieldAt<&TheGame::rooftop1Fields>(call.reg(v1) + 0x29e8) = 0;
-    call.leave(a1, 0x2911);
-    fieldAt<&TheGame::rooftop1State>(call.reg(v1) + 0x29e4) = call.reg(v0);
-    call.leave(a2, 0);
-    call.leave(a3, 1);
+    {
+        fieldAt<&TheGame::rooftop1Active>(call.reg(v1) + 0x29e0) = 1u;
+        const uint64_t s0Value27 = call.reg64(s0);
+        fieldAt<&TheGame::rooftop1Fields>(call.reg(v1) + 0x29e8) = 0;
+        fieldAt<&TheGame::rooftop1State>(call.reg(v1) + 0x29e4) = 1u;
+        call.leave(v0, 1);
+        call.leave64(a0, s0Value27);
+        call.leave(a1, 0x2911);
+        call.leave(a2, 0);
+        call.leave(a3, 1);
+    }
     if (call.callGuest(8, kAnimationGetHandle, kAfterAnimationGetHandle3)) return;
 afterAnimationGetHandle3:
     call.move(a0, s0);
@@ -6037,22 +6741,29 @@ effectPart150:
         if (c)
             goto afterPlayRooftopSatSound3;
     }
-    call.leave(v1, 0x1a0000);
-    call.leave64(v1, call.reg64(v1) | 0x8000ull);
-    call.leave(v1, call.reg(v0) + call.reg(v1));
-    // type: v1 TheGame 0x1a8000
-    call.leave(a0, fieldAt<&TheGame::rooftop2State>(call.reg(v1) + 0x29f0));
-    call.leave(s0, call.sp() + offsetof(DestructibleDoEffectFrame, fxVec));
+    {
+        const uint64_t v1Value12 = 0x1a0000ull | 0x8000ull;
+        const uint32_t v1Value13 = call.reg(v0) + static_cast<uint32_t>(v1Value12);
+        // type: v1Value13 TheGame 0x1a8000
+        const uint32_t rooftop2State = fieldAt<&TheGame::rooftop2State>(v1Value13 + 0x29f0);
+        const uint32_t s0Value28 = call.sp() + offsetof(DestructibleDoEffectFrame, fxVec);
+        call.leave(v1, v1Value13);
+        call.leave(a0, rooftop2State);
+        call.leave(s0, s0Value28);
+    }
     if (call.reg64(a0) != 0)
         goto afterPlayRooftopSatSound3;
-    call.leave(v0, 1);
-    fieldAt<&TheGame::rooftop2Active>(call.reg(v1) + 0x29ec) = call.reg(v0);
-    call.move(a0, s0);
-    fieldAt<&TheGame::rooftop2Fields>(call.reg(v1) + 0x29f4) = 0;
-    call.leave(a1, 0x2912);
-    fieldAt<&TheGame::rooftop2State>(call.reg(v1) + 0x29f0) = call.reg(v0);
-    call.leave(a2, 0);
-    call.leave(a3, 1);
+    {
+        fieldAt<&TheGame::rooftop2Active>(call.reg(v1) + 0x29ec) = 1u;
+        const uint64_t s0Value29 = call.reg64(s0);
+        fieldAt<&TheGame::rooftop2Fields>(call.reg(v1) + 0x29f4) = 0;
+        fieldAt<&TheGame::rooftop2State>(call.reg(v1) + 0x29f0) = 1u;
+        call.leave(v0, 1);
+        call.leave64(a0, s0Value29);
+        call.leave(a1, 0x2912);
+        call.leave(a2, 0);
+        call.leave(a3, 1);
+    }
     if (call.callGuest(8, kAnimationGetHandle, kAfterAnimationGetHandle4)) return;
 afterAnimationGetHandle4:
     call.move(a0, s0);
@@ -6073,50 +6784,70 @@ effectPart151:
         as<TakeHitDat>(call.reg(s7))->blocked = 0;
         goto effectPart152;
     }
-    call.leave(v0, 0x4e0000);
-    call.leave(a0, as<Destructible>(call.reg(s1))->node);
-    call.leave(v1, call.reg(v0) + 0x4f70);
-    call.leave(s2, call.sp() + offsetof(DestructibleDoEffectFrame, fxPoints));
-    call.leave(v0, call.reg(v1) + 0x40);
-    call.move(t0, s2);
-    call.leave(s1, call.sp() + offsetof(DestructibleDoEffectFrame, fxVec));
+    {
+        const uint32_t node19 = as<Destructible>(call.reg(s1))->node;
+        const uint32_t s2Value21 = call.sp() + offsetof(DestructibleDoEffectFrame, fxPoints);
+        const uint32_t s1Value6 = call.sp() + offsetof(DestructibleDoEffectFrame, fxVec);
+        call.leave(v0, 0x4e4fb0u);
+        call.leave(v1, 0x4e4f70u);
+        call.leave(a0, node19);
+        call.leave(t0, s2Value21);
+        call.leave(s1, s1Value6);
+        call.leave(s2, s2Value21);
+    }
 repeat124248:
-    call.leave64(t1, call.read<uint64_t>(call.reg(v1))); // block copy
-    call.leave64(a1, call.read<uint64_t>(call.reg(v1) + 8)); // block copy
-    call.leave64(a2, call.read<uint64_t>(call.reg(v1) + 0x10)); // block copy
-    call.leave64(a3, call.read<uint64_t>(call.reg(v1) + 0x18)); // block copy
-    call.write<uint64_t>(call.reg(t0), call.reg64(t1)); // block copy
-    call.write<uint64_t>(call.reg(t0) + 8, call.reg64(a1)); // block copy
-    call.write<uint64_t>(call.reg(t0) + 0x10, call.reg64(a2)); // block copy
-    call.write<uint64_t>(call.reg(t0) + 0x18, call.reg64(a3)); // block copy
-    call.leave(v1, call.reg(v1) + 0x20);
-    call.leave(t0, call.reg(t0) + 0x20);
+    {
+        const uint64_t t1Value2 = call.read<uint64_t>(call.reg(v1)); // block copy
+        const uint64_t a1Value9 = call.read<uint64_t>(call.reg(v1) + 8); // block copy
+        const uint64_t a2Value7 = call.read<uint64_t>(call.reg(v1) + 0x10); // block copy
+        const uint64_t a3Value24 = call.read<uint64_t>(call.reg(v1) + 0x18); // block copy
+        call.write<uint64_t>(call.reg(t0), t1Value2); // block copy
+        call.write<uint64_t>(call.reg(t0) + 8, a1Value9); // block copy
+        call.write<uint64_t>(call.reg(t0) + 0x10, a2Value7); // block copy
+        call.write<uint64_t>(call.reg(t0) + 0x18, a3Value24); // block copy
+        const uint32_t v1Value14 = call.reg(v1) + 0x20;
+        const uint32_t t0Value4 = call.reg(t0) + 0x20;
+        call.leave(v1, v1Value14);
+        call.leave64(a1, a1Value9);
+        call.leave64(a2, a2Value7);
+        call.leave64(a3, a3Value24);
+        call.leave(t0, t0Value4);
+        call.leave64(t1, t1Value2);
+    }
     if (call.reg64(v1) != call.reg64(v0))
     {
         if (call.checkpoint(32, kRepeat124248)) return;
         goto repeat124248;
     }
-    call.leave64(t1, call.read<uint64_t>(call.reg(v1))); // block copy
-    call.leave64(a1, call.read<uint64_t>(call.reg(v1) + 8)); // block copy
-    call.write<uint64_t>(call.reg(t0), call.reg64(t1)); // block copy
-    call.leave(v0, 1);
-    call.write<uint64_t>(call.reg(t0) + 8, call.reg64(a1)); // block copy
-    call.move(s0, s2);
-    // type: a0 hierswitch
-    as<hierswitch>(call.reg(a0))->selected = call.reg(v0);
-    call.leave(a1, 0x2909);
-    call.move(a0, s1);
-    call.leave(a2, 0);
-    call.leave(at, 0x41c80000); // 25.0f
-    f[21] = call.reg(at);
-    call.leave(a3, 1);
+    {
+        const uint64_t t1Value3 = call.read<uint64_t>(call.reg(v1)); // block copy
+        const uint64_t a1Value10 = call.read<uint64_t>(call.reg(v1) + 8); // block copy
+        call.write<uint64_t>(call.reg(t0), t1Value3); // block copy
+        call.write<uint64_t>(call.reg(t0) + 8, a1Value10); // block copy
+        const uint64_t s2Value22 = call.reg64(s2);
+        // type: a0 hierswitch
+        as<hierswitch>(call.reg(a0))->selected = 1u;
+        const uint64_t s1Value7 = call.reg64(s1);
+        f[21] = 0x41c80000u;
+        call.leave(at, 0x41c80000);
+        call.leave(v0, 1);
+        call.leave64(a0, s1Value7);
+        call.leave(a1, 0x2909);
+        call.leave(a2, 0);
+        call.leave(a3, 1);
+        call.leave64(t1, t1Value3);
+        call.leave64(s0, s2Value22);
+    }
     if (call.callGuest(8, kAnimationGetHandle, kAfterAnimationGetHandle5)) return;
 afterAnimationGetHandle5:
-    f[20] = 0;
-    call.move(a0, s1);
-    call.leave(at, 0x432a0000); // 170.0f
-    f[22] = call.reg(at);
-    call.leave(a1, 1);
+    {
+        f[20] = 0;
+        const uint64_t s1Value8 = call.reg64(s1);
+        f[22] = 0x432a0000u;
+        call.leave(at, 0x432a0000);
+        call.leave64(a0, s1Value8);
+        call.leave(a1, 1);
+    }
     if (call.callGuest(8, kAnimationStart, kAfterAnimationStart5)) return;
 afterAnimationStart5:
     call.leave(s1, 4);
@@ -6134,13 +6865,14 @@ afterParticleCreateFx23:
     f[12] = f[20];
     if (call.callGuest(8, kMathfRandf, kAfterMathfRandf4)) return;
 afterMathfRandf4:
-    f[1] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s0))->x);
-    call.leave(at, 0xc2480000); // -50.0f
-    f[12] = call.reg(at);
-    f[1] = bozo::fadd(ctx, f[1], f[0]);
-    call.leave(at, 0x42480000); // 50.0f
-    f[13] = call.reg(at);
-    as<FVector>(call.reg(s0))->x = std::bit_cast<float>(static_cast<uint32_t>(f[1]));
+    {
+        f[1] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s0))->x);
+        f[12] = 0xc2480000u;
+        f[1] = bozo::fadd(ctx, f[1], f[0]);
+        f[13] = 0x42480000u;
+        as<FVector>(call.reg(s0))->x = std::bit_cast<float>(static_cast<uint32_t>(f[1]));
+        call.leave(at, 0x42480000);
+    }
     if (call.callGuest(8, kMathfRandf, kAfterMathfRandf5)) return;
 afterMathfRandf5:
     f[1] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s0))->y);
@@ -6194,82 +6926,111 @@ effectPart153:
         if (c)
             goto afterPlayDestructibleSound56;
     }
-    call.leave(a0, as<Destructible>(call.reg(s1))->node);
-    call.leave(v1, call.reg(v0) + 0x4fc0);
-    call.leave(s2, call.sp() + offsetof(DestructibleDoEffectFrame, fxPoints));
-    call.leave(v0, call.reg(v1) + 0x40);
-    call.move(t0, s2);
-    call.leave(s1, call.sp() + offsetof(DestructibleDoEffectFrame, fxVec));
-    call.leave(s0, call.sp() + offsetof(DestructibleDoEffectFrame, base));
+    {
+        const uint32_t node20 = as<Destructible>(call.reg(s1))->node;
+        const uint32_t v1Value15 = call.reg(v0) + 0x4fc0;
+        const uint32_t s2Value23 = call.sp() + offsetof(DestructibleDoEffectFrame, fxPoints);
+        const uint32_t v0Value40 = v1Value15 + 0x40;
+        const uint32_t s1Value9 = call.sp() + offsetof(DestructibleDoEffectFrame, fxVec);
+        const uint32_t s0Value30 = call.sp() + offsetof(DestructibleDoEffectFrame, base);
+        call.leave(v0, v0Value40);
+        call.leave(v1, v1Value15);
+        call.leave(a0, node20);
+        call.leave(t0, s2Value23);
+        call.leave(s0, s0Value30);
+        call.leave(s1, s1Value9);
+        call.leave(s2, s2Value23);
+    }
 repeat1243c8:
-    call.leave64(a1, call.read<uint64_t>(call.reg(v1))); // block copy
-    call.leave64(a2, call.read<uint64_t>(call.reg(v1) + 8)); // block copy
-    call.leave64(a3, call.read<uint64_t>(call.reg(v1) + 0x10)); // block copy
-    call.leave64(t1, call.read<uint64_t>(call.reg(v1) + 0x18)); // block copy
-    call.write<uint64_t>(call.reg(t0), call.reg64(a1)); // block copy
-    call.write<uint64_t>(call.reg(t0) + 8, call.reg64(a2)); // block copy
-    call.write<uint64_t>(call.reg(t0) + 0x10, call.reg64(a3)); // block copy
-    call.write<uint64_t>(call.reg(t0) + 0x18, call.reg64(t1)); // block copy
-    call.leave(v1, call.reg(v1) + 0x20);
-    call.leave(t0, call.reg(t0) + 0x20);
+    {
+        const uint64_t a1Value11 = call.read<uint64_t>(call.reg(v1)); // block copy
+        const uint64_t a2Value8 = call.read<uint64_t>(call.reg(v1) + 8); // block copy
+        const uint64_t a3Value25 = call.read<uint64_t>(call.reg(v1) + 0x10); // block copy
+        const uint64_t t1Value4 = call.read<uint64_t>(call.reg(v1) + 0x18); // block copy
+        call.write<uint64_t>(call.reg(t0), a1Value11); // block copy
+        call.write<uint64_t>(call.reg(t0) + 8, a2Value8); // block copy
+        call.write<uint64_t>(call.reg(t0) + 0x10, a3Value25); // block copy
+        call.write<uint64_t>(call.reg(t0) + 0x18, t1Value4); // block copy
+        const uint32_t v1Value16 = call.reg(v1) + 0x20;
+        const uint32_t t0Value5 = call.reg(t0) + 0x20;
+        call.leave(v1, v1Value16);
+        call.leave64(a1, a1Value11);
+        call.leave64(a2, a2Value8);
+        call.leave64(a3, a3Value25);
+        call.leave(t0, t0Value5);
+        call.leave64(t1, t1Value4);
+    }
     if (call.reg64(v1) != call.reg64(v0))
     {
         if (call.checkpoint(32, kRepeat1243c8)) return;
         goto repeat1243c8;
     }
-    call.leave64(a1, call.read<uint64_t>(call.reg(v1))); // block copy
-    call.leave64(a2, call.read<uint64_t>(call.reg(v1) + 8)); // block copy
-    call.write<uint64_t>(call.reg(t0), call.reg64(a1)); // block copy
-    call.leave(v0, 1);
-    call.write<uint64_t>(call.reg(t0) + 8, call.reg64(a2)); // block copy
-    call.leave(s3, 4);
-    // type: a0 hierswitch
-    as<hierswitch>(call.reg(a0))->selected = call.reg(v0);
-    call.leave(a1, 0x290a);
-    call.move(a0, s1);
-    call.leave(a2, 0);
-    call.leave(at, 0x40400000); // 3.0f
-    f[24] = call.reg(at);
-    call.leave(a3, 1);
+    {
+        const uint64_t a1Value12 = call.read<uint64_t>(call.reg(v1)); // block copy
+        const uint64_t a2Value9 = call.read<uint64_t>(call.reg(v1) + 8); // block copy
+        call.write<uint64_t>(call.reg(t0), a1Value12); // block copy
+        call.write<uint64_t>(call.reg(t0) + 8, a2Value9); // block copy
+        // type: a0 hierswitch
+        as<hierswitch>(call.reg(a0))->selected = 1u;
+        const uint64_t s1Value10 = call.reg64(s1);
+        f[24] = 0x40400000u;
+        call.leave(at, 0x40400000);
+        call.leave(v0, 1);
+        call.leave64(a0, s1Value10);
+        call.leave(a1, 0x290a);
+        call.leave(a2, 0);
+        call.leave(a3, 1);
+        call.leave(s3, 4);
+    }
     if (call.callGuest(8, kAnimationGetHandle, kAfterAnimationGetHandle6)) return;
 afterAnimationGetHandle6:
-    call.leave(at, 0x40c00000); // 6.0f
-    f[23] = call.reg(at);
-    call.move(a0, s1);
-    call.leave(a1, 1);
-    f[20] = 0;
-    call.leave(at, 0x40800000); // 4.0f
-    f[22] = call.reg(at);
-    call.move(s1, s0);
+    {
+        f[23] = 0x40c00000u;
+        const uint64_t s1Value11 = call.reg64(s1);
+        f[20] = 0;
+        f[22] = 0x40800000u;
+        const uint64_t s0Value31 = call.reg64(s0);
+        call.leave(at, 0x40800000);
+        call.leave64(a0, s1Value11);
+        call.leave(a1, 1);
+        call.leave64(s1, s0Value31);
+    }
     if (call.callGuest(8, kAnimationStart, kAfterAnimationStart6)) return;
 afterAnimationStart6:
-    call.leave(at, 0x41000000); // 8.0f
-    f[21] = call.reg(at);
-    call.move(s0, s2);
+    {
+        f[21] = 0x41000000u;
+        const uint64_t s2Value24 = call.reg64(s2);
+        call.leave(at, 0x41000000);
+        call.leave64(s0, s2Value24);
+    }
 repeat124468:
-    call.leave(at, 0xc28c0000); // -70.0f
-    f[12] = call.reg(at);
-    call.leave(at, 0x428c0000); // 70.0f
-    f[13] = call.reg(at);
-    call.leave(s3, call.reg(s3) - 0x1);
+    {
+        f[12] = 0xc28c0000u;
+        f[13] = 0x428c0000u;
+        const uint32_t s3Value6 = call.reg(s3) - 0x1;
+        call.leave(at, 0x428c0000);
+        call.leave(s3, s3Value6);
+    }
     if (call.callGuest(8, kMathfRandf, kAfterMathfRandf7)) return;
 afterMathfRandf7:
-    f[1] = call.read<uint32_t>(0x4f7b64); // -2717.0f
-    call.leave(at, 0xc1200000); // -10.0f
-    f[12] = call.reg(at);
-    f[0] = bozo::fadd(ctx, f[0], f[1]);
-    call.leave(at, 0x41200000); // 10.0f
-    f[13] = call.reg(at);
-    as<DestructibleDoEffectFrame>(call.sp())->baseX = f[0];
+    {
+        f[1] = call.read<uint32_t>(0x4f7b64); // -2717.0f
+        f[12] = 0xc1200000u;
+        f[0] = bozo::fadd(ctx, f[0], f[1]);
+        f[13] = 0x41200000u;
+        as<DestructibleDoEffectFrame>(call.sp())->baseX = f[0];
+        call.leave(at, 0x41200000);
+    }
     if (call.callGuest(8, kMathfRandf, kAfterMathfRandf8)) return;
 afterMathfRandf8:
-    f[1] = call.read<uint32_t>(0x4f7b68); // 511.0f
-    call.leave(at, 0xc2340000); // -45.0f
-    f[12] = call.reg(at);
-    f[0] = bozo::fadd(ctx, f[0], f[1]);
-    call.leave(at, 0x42340000); // 45.0f
-    f[13] = call.reg(at);
-    as<DestructibleDoEffectFrame>(call.sp())->baseY = f[0];
+    {
+        f[1] = call.read<uint32_t>(0x4f7b68); // 511.0f
+        f[12] = 0xc2340000u;
+        f[0] = bozo::fadd(ctx, f[0], f[1]);
+        f[13] = 0x42340000u;
+        as<DestructibleDoEffectFrame>(call.sp())->baseY = f[0];
+        call.leave(at, 0x42340000);
+    }
     if (call.callGuest(8, kMathfRandf, kAfterMathfRandf9)) return;
 afterMathfRandf9:
     call.leave(at, 0x42700000); // 60.0f
@@ -6342,18 +7103,25 @@ effectPart154:
     call.leave(s0, call.reg(s1) + 0x20);
     if (static_cast<int64_t>(call.reg64(v0)) > 0)
         goto effectPart193;
-    f[12] = call.read<uint32_t>(0x4f7b70); // 0.075f
-    call.leave(a0, sdata->game);
-    call.move(a1, s4);
-    f[12] = bozo::fmul(ctx, f[21], f[12]);
-    call.leave(at, 0x3f400000); // 0.75f
-    f[13] = call.reg(at);
-    f[14] = call.read<uint32_t>(0x4f7b74); // 0.01f
-    call.leave(a3, call.reg(s1) + 0x30);
-    f[15] = call.read<uint32_t>(0x4f7b78); // 0.02f
-    call.move(t0, s6);
-    call.move(a2, s0);
-    call.leave(t1, 0x1f4);
+    {
+        f[12] = call.read<uint32_t>(0x4f7b70); // 0.075f
+        const uint32_t game55 = sdata->game;
+        const uint64_t s4Value21 = call.reg64(s4);
+        f[12] = bozo::fmul(ctx, f[21], f[12]);
+        f[13] = 0x3f400000u;
+        f[14] = call.read<uint32_t>(0x4f7b74); // 0.01f
+        const uint32_t a3Value26 = call.reg(s1) + 0x30;
+        f[15] = call.read<uint32_t>(0x4f7b78); // 0.02f
+        const uint64_t s6Value20 = call.reg64(s6);
+        const uint64_t s0Value32 = call.reg64(s0);
+        call.leave(at, 0x3f400000);
+        call.leave(a0, game55);
+        call.leave64(a1, s4Value21);
+        call.leave64(a2, s0Value32);
+        call.leave(a3, a3Value26);
+        call.leave64(t0, s6Value20);
+        call.leave(t1, 0x1f4);
+    }
     if (call.callGuest(8, kGameBlowDebris, kAfterBlowDebris30)) return;
 afterBlowDebris30:
     call.leave(v0, as<DestructibleDoEffectFrame>(call.sp())->first);
@@ -6366,12 +7134,15 @@ afterBlowDebris30:
     call.leave(t0, 0x2bc);
     if (call.callGuest(8, kPlayDestructibleSound, kAfterPlayDestructibleSound57)) return;
 afterPlayDestructibleSound57:
-    call.leave(at, 0x41f00000); // 30.0f
-    f[12] = call.reg(at);
-    call.move(a0, s0);
-    f[13] = 0;
-    call.leave(a1, 0x3f);
-    call.leave(a2, 0);
+    {
+        f[12] = 0x41f00000u;
+        const uint64_t s0Value33 = call.reg64(s0);
+        f[13] = 0;
+        call.leave(at, 0x41f00000);
+        call.leave64(a0, s0Value33);
+        call.leave(a1, 0x3f);
+        call.leave(a2, 0);
+    }
     if (call.callGuest(8, kParticleCreateFx, kAfterParticleCreateFx29)) return;
 afterParticleCreateFx29:
      goto effectPart193;
@@ -6401,22 +7172,27 @@ afterHierSetSwitch6:
     call.leave(t1, 0x168);
     if (call.callGuest(8, kGameBlowDebris, kAfterBlowDebris31)) return;
 afterBlowDebris31:
-    call.leave(at, 0x40800000); // 4.0f
-    f[12] = call.reg(at);
-    f[13] = f[20];
-    call.move(a0, s2);
-    call.leave(a1, 0x3f);
-    call.leave(a2, 0);
+    {
+        f[12] = 0x40800000u;
+        f[13] = f[20];
+        const uint64_t s2Value25 = call.reg64(s2);
+        call.leave(at, 0x40800000);
+        call.leave64(a0, s2Value25);
+        call.leave(a1, 0x3f);
+        call.leave(a2, 0);
+    }
     if (call.callGuest(8, kParticleCreateFx, kAfterParticleCreateFx30)) return;
 afterParticleCreateFx30:
-    call.leave(v1, sdata->game);
-    call.leave(v0, 0x1a0000);
-    call.leave64(v0, call.reg64(v0) | 0x8000ull);
-    call.leave(a0, 1);
-    call.leave(v1, call.reg(v1) + call.reg(v0));
-    // type: v1 TheGame 0x1a8000
-    call.leave(v1, fieldAt<&TheGame::gameMode>(call.reg(v1) + 0x6650));
-    call.leave(v0, 4);
+    {
+        const uint32_t game56 = sdata->game;
+        const uint64_t v0Value41 = 0x1a0000ull | 0x8000ull;
+        const uint32_t v1Value17 = game56 + static_cast<uint32_t>(v0Value41);
+        // type: v1Value17 TheGame 0x1a8000
+        const uint32_t gameMode = fieldAt<&TheGame::gameMode>(v1Value17 + 0x6650);
+        call.leave(v0, 4);
+        call.leave(v1, gameMode);
+        call.leave(a0, 1);
+    }
     if (call.reg64(v1) == call.reg64(a0))
         goto effectPart156;
     if (call.reg64(v1) != call.reg64(v0))
@@ -6425,34 +7201,51 @@ afterParticleCreateFx30:
         goto effectPart159;
     }
 effectPart156:
-    call.leave(a2, sdata->shell);
-    call.leave(v0, 0x10000);
-    call.leave64(v0, call.reg64(v0) | 0xa2c8ull);
-    call.leave(a0, 0);
-    call.leave(a1, call.reg(a2) + call.reg(v0));
-    // type: a1 ShellInfo 0x1a2c8
-    call.leave(v1, 0);
+    {
+        const uint32_t shell = sdata->shell;
+        const uint64_t v0Value42 = 0x10000ull | 0xa2c8ull;
+        const uint32_t a1Value13 = shell + static_cast<uint32_t>(v0Value42);
+        // type: a1Value13 ShellInfo 0x1a2c8
+        call.leave64(v0, v0Value42);
+        call.leave(v1, 0);
+        call.leave(a0, 0);
+        call.leave(a1, a1Value13);
+        call.leave(a2, shell);
+    }
 repeat1246b8:
-    call.leave(v0, element<&ShellInfo::carSelectId>(call.reg(a1)));
-    call.leave(a1, call.reg(a1) + 4);
-    call.leave64(v0, call.reg64(v0) ^ 0x160ull);
+    {
+        const uint32_t carSelectId = element<&ShellInfo::carSelectId>(call.reg(a1));
+        const uint32_t a1Value14 = call.reg(a1) + 4;
+        const uint64_t v0Value43 = wide(carSelectId) ^ 0x160ull;
+        call.leave64(v0, v0Value43);
+        call.leave(a1, a1Value14);
+    }
     if (call.reg64(v0) == 0)
         call.leave64(a0, call.reg64(v1));
-    call.leave(v1, call.reg(v1) + 1);
-    call.leave(v0, static_cast<int64_t>(call.reg64(v1)) < 16);
+    {
+        const uint32_t v1Value18 = call.reg(v1) + 1;
+        const uint32_t v0Value44 = static_cast<int64_t>(wide(v1Value18)) < 16;
+        call.leave(v0, v0Value44);
+        call.leave(v1, v1Value18);
+    }
     if (call.reg64(v0) != 0)
     {
         if (call.checkpoint(32, kRepeat1246b8)) return;
         goto repeat1246b8;
     }
-    call.leave(v0, 0x10000);
-    call.leave(a0, call.reg(a0) << 2);
-    call.leave64(v0, call.reg64(v0) | 0xa18cull);
-    call.leave(v0, call.reg(a2) + call.reg(v0));
-    // type: v0 ShellInfo 0x1a18c
-    call.leave(v0, call.reg(v0) + call.reg(a0));
-    call.leave(v1, element<&ShellInfo::carLocked>(call.reg(v0)));
-    call.leave(s1, call.sp() + offsetof(DestructibleDoEffectFrame, fxVec));
+    {
+        const uint32_t a0Value37 = call.reg(a0) << 2;
+        const uint64_t v0Value45 = 0x10000ull | 0xa18cull;
+        const uint32_t v0Value46 = call.reg(a2) + static_cast<uint32_t>(v0Value45);
+        // type: v0Value46 ShellInfo 0x1a18c
+        const uint32_t v0Value47 = v0Value46 + a0Value37;
+        const uint32_t carLocked = element<&ShellInfo::carLocked>(v0Value47);
+        const uint32_t s1Value12 = call.sp() + offsetof(DestructibleDoEffectFrame, fxVec);
+        call.leave(v0, v0Value47);
+        call.leave(v1, carLocked);
+        call.leave(a0, a0Value37);
+        call.leave(s1, s1Value12);
+    }
     if (call.reg64(v1) == 0)
         goto afterPlayDestructibleSound58;
     call.leave(a1, 0x2849);
@@ -6467,25 +7260,32 @@ afterAnimationGetHandle7:
     call.leave(a1, 1);
     if (call.callGuest(8, kAnimationStart, kAfterAnimationStart7)) return;
 afterAnimationStart7:
-    call.leave(s1, 1);
-    call.leave(v0, sdata->game);
-    call.leave(v0, call.reg(v0) + call.reg(s0));
-    as<Vehicle>(call.reg(v0))->interactivePos = std::bit_cast<int32_t>(static_cast<uint32_t>(call.reg(s1)));
+    {
+        const uint32_t game57 = sdata->game;
+        const uint32_t v0Value48 = game57 + call.reg(s0);
+        as<Vehicle>(v0Value48)->interactivePos = std::bit_cast<int32_t>(static_cast<uint32_t>(1u));
+        call.leave(v0, v0Value48);
+        call.leave(s1, 1);
+    }
     if (call.callGuest(8, kTimerGetFieldCount, kAfterTimerGetFieldCount)) return;
 afterTimerGetFieldCount:
-    call.leave(a2, sdata->game);
-    call.leave(v1, 0x1b0000);
-    call.leave64(v1, call.reg64(v1) | 0x3bb0ull);
-    call.move(a0, s2);
-    call.leave(s0, call.reg(a2) + call.reg(s0));
-    // type: s0 TheGame 0x163070
-    call.leave(a1, 0);
-    call.leave(a2, call.reg(a2) + call.reg(v1));
-    fieldAt<&Freeway::startFieldCount>(call.reg(s0) + 0x4) = call.reg(v0);
-    // type: a2 TheGame 0x1b3bb0
-    element<&TheGame::carRevealSound>(call.reg(a2)).active = call.reg(s1);
-    call.leave(a3, 0x46);
-    call.leave(a2, 0x41);
+    {
+        const uint32_t game58 = sdata->game;
+        const uint64_t v1Value19 = 0x1b0000ull | 0x3bb0ull;
+        const uint64_t s2Value26 = call.reg64(s2);
+        const uint32_t s0Value34 = game58 + call.reg(s0);
+        // type: s0Value34 TheGame 0x163070
+        const uint32_t a2Value10 = game58 + static_cast<uint32_t>(v1Value19);
+        fieldAt<&Freeway::startFieldCount>(s0Value34 + 0x4) = call.reg(v0);
+        // type: a2Value10 TheGame 0x1b3bb0
+        element<&TheGame::carRevealSound>(a2Value10).active = call.reg(s1);
+        call.leave64(v1, v1Value19);
+        call.leave64(a0, s2Value26);
+        call.leave(a1, 0);
+        call.leave(a2, 0x41);
+        call.leave(a3, 0x46);
+        call.leave(s0, s0Value34);
+    }
 effectPart157:
     call.leave(t0, 0x2bc);
 effectPart158:
@@ -6496,12 +7296,16 @@ effectPart159:
     as<FVector>(call.reg(s7))->w = std::bit_cast<float>(static_cast<uint32_t>(0));
     goto effectPart194;
 effectPart160:
-    call.leave(v0, sdata->game);
-    call.leave(s0, 0x160000);
-    call.leave64(s0, call.reg64(s0) | 0x3070ull);
-    call.leave(v0, call.reg(v0) + call.reg(s0));
-    // type: v0 TheGame 0x163070
-    call.leave(v1, fieldAt<&Freeway::trainInWindow>(call.reg(v0) + 0x10));
+    {
+        const uint32_t game59 = sdata->game;
+        const uint64_t s0Value35 = 0x160000ull | 0x3070ull;
+        const uint32_t v0Value49 = game59 + static_cast<uint32_t>(s0Value35);
+        // type: v0Value49 TheGame 0x163070
+        const uint32_t trainInWindow = fieldAt<&Freeway::trainInWindow>(v0Value49 + 0x10);
+        call.leave(v0, v0Value49);
+        call.leave(v1, trainInWindow);
+        call.leave64(s0, s0Value35);
+    }
     if (call.reg64(v1) == 0)
     {
         // type: s1 Destructible
@@ -6520,12 +7324,18 @@ effectPart161:
     call.leave(a0, 0);
     if (call.callGuest(8, kBridgeDust, kAfterBridgeDust2)) return;
 afterBridgeDust2:
-    call.leave(a0, sdata->game);
-    call.leave(a3, call.reg(s1) + 0x30);
-    // type: s1 Destructible
-    call.leave(a1, as<Destructible>(call.reg(s1))->node);
-    call.leave(a2, call.reg(s1) + 0x20);
-    call.leave(a0, call.reg(a0) + call.reg(s0));
+    {
+        const uint32_t game60 = sdata->game;
+        const uint32_t a3Value27 = call.reg(s1) + 0x30;
+        // type: s1 Destructible
+        const uint32_t node21 = as<Destructible>(call.reg(s1))->node;
+        const uint32_t a2Value11 = call.reg(s1) + 0x20;
+        const uint32_t a0Value38 = game60 + call.reg(s0);
+        call.leave(a0, a0Value38);
+        call.leave(a1, node21);
+        call.leave(a2, a2Value11);
+        call.leave(a3, a3Value27);
+    }
     if (call.callGuest(8, kStartBridgeDestruct, kAfterStartBridgeDestruct)) return;
 afterStartBridgeDestruct:
      goto effectPart193;
@@ -6534,24 +7344,36 @@ effectPart162:
     call.leave(a0, 0x160000);
     if (call.reg64(v0) == 0)
         goto effectPart163;
-    f[12] = call.read<uint32_t>(0x4f7b88); // 0.075f
-    call.leave(v0, sdata->game);
-    call.leave64(a0, call.reg64(a0) | 0x30d0ull);
-    f[12] = bozo::fmul(ctx, f[21], f[12]);
-    // type: s1 Destructible
-    call.leave(a1, as<Destructible>(call.reg(s1))->node);
-    call.leave(a0, call.reg(v0) + call.reg(a0));
-    call.leave(a2, call.reg(s0) - 0x17cf);
+    {
+        f[12] = call.read<uint32_t>(0x4f7b88); // 0.075f
+        const uint32_t game61 = sdata->game;
+        const uint64_t a0Value39 = call.reg64(a0) | 0x30d0ull;
+        f[12] = bozo::fmul(ctx, f[21], f[12]);
+        // type: s1 Destructible
+        const uint32_t node22 = as<Destructible>(call.reg(s1))->node;
+        const uint32_t a0Value40 = game61 + static_cast<uint32_t>(a0Value39);
+        const uint32_t a2Value12 = call.reg(s0) - 0x17cf;
+        call.leave(v0, game61);
+        call.leave(a0, a0Value40);
+        call.leave(a1, node22);
+        call.leave(a2, a2Value12);
+    }
     goto effectPart164;
 effectPart163:
-    f[12] = call.read<uint32_t>(0x4f7b8c); // 0.075f
-    call.leave(v0, sdata->game);
-    call.leave64(a0, call.reg64(a0) | 0x3250ull);
-    f[12] = bozo::fmul(ctx, f[21], f[12]);
-    // type: s1 Destructible
-    call.leave(a1, as<Destructible>(call.reg(s1))->node);
-    call.leave(a0, call.reg(v0) + call.reg(a0));
-    call.leave(a2, call.reg(s0) - 0x17d4);
+    {
+        f[12] = call.read<uint32_t>(0x4f7b8c); // 0.075f
+        const uint32_t game62 = sdata->game;
+        const uint64_t a0Value41 = call.reg64(a0) | 0x3250ull;
+        f[12] = bozo::fmul(ctx, f[21], f[12]);
+        // type: s1 Destructible
+        const uint32_t node23 = as<Destructible>(call.reg(s1))->node;
+        const uint32_t a0Value42 = game62 + static_cast<uint32_t>(a0Value41);
+        const uint32_t a2Value13 = call.reg(s0) - 0x17d4;
+        call.leave(v0, game62);
+        call.leave(a0, a0Value42);
+        call.leave(a1, node23);
+        call.leave(a2, a2Value13);
+    }
 effectPart164:
     call.move(a3, s6);
     if (call.callGuest(8, kBlowUpCar, kAfterBlowUpCar)) return;
@@ -6571,11 +7393,15 @@ afterIsInteractiveAVehicle7:
     call.leave(v0, sdata->game);
     call.leave(a1, 1);
     call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(a0), call.reg(v1)));
-    call.leave(v0, call.reg(v0) + call.reg(a0));
-    // type: v0 Vehicle
-    call.leave(v1, as<Vehicle>(call.reg(v0))->state);
-    // type: s1 Destructible
-    call.leave(v0, as<Destructible>(call.reg(s1))->health);
+    {
+        const uint32_t vehicle5 = call.reg(v0) + call.reg(a0);
+        // type: vehicle5 Vehicle
+        const uint32_t state5 = as<Vehicle>(vehicle5)->state;
+        // type: s1 Destructible
+        const uint32_t health4 = as<Destructible>(call.reg(s1))->health;
+        call.leave(v0, health4);
+        call.leave(v1, state5);
+    }
     if (call.reg64(v1) != call.reg64(a1))
         goto effectPart173;
     if (static_cast<int64_t>(call.reg64(v0)) > 0)
@@ -6598,18 +7424,24 @@ afterHierSetSwitch7:
     call.leave(t1, 0x168);
     if (call.callGuest(8, kGameBlowDebris, kAfterBlowDebris32)) return;
 afterBlowDebris32:
-    call.leave(at, 0x40800000); // 4.0f
-    f[12] = call.reg(at);
-    f[13] = f[20];
-    call.move(a0, s0);
-    call.leave(a1, 0x3f);
-    call.leave(a2, 0);
+    {
+        f[12] = 0x40800000u;
+        f[13] = f[20];
+        const uint64_t s0Value36 = call.reg64(s0);
+        call.leave(at, 0x40800000);
+        call.leave64(a0, s0Value36);
+        call.leave(a1, 0x3f);
+        call.leave(a2, 0);
+    }
     if (call.callGuest(8, kParticleCreateFx, kAfterParticleCreateFx31)) return;
 afterParticleCreateFx31:
-    call.leave(v1, sdata->game);
-    call.leave(a0, 0x160000);
-    call.leave64(a0, call.reg64(a0) | 0x2ee0ull);
-    call.leave(a0, call.reg(v1) + call.reg(a0));
+    {
+        const uint32_t game63 = sdata->game;
+        const uint64_t a0Value43 = 0x160000ull | 0x2ee0ull;
+        const uint32_t a0Value44 = game63 + static_cast<uint32_t>(a0Value43);
+        call.leave(v1, game63);
+        call.leave(a0, a0Value44);
+    }
     if (call.callGuest(8, kStartShockingPed, kAfterStartShockingPed)) return;
 afterStartShockingPed:
     call.move(a0, s0);
@@ -6626,18 +7458,25 @@ effectPart166:
     call.leave(s2, call.reg(s1) + 0x20);
     if (static_cast<int64_t>(call.reg64(v0)) > 0)
         goto effectPart193;
-    f[12] = call.read<uint32_t>(0x4f7b9c); // 0.075f
-    call.leave(a0, sdata->game);
-    call.move(a1, s4);
-    f[12] = bozo::fmul(ctx, f[21], f[12]);
-    call.leave(at, 0x3e800000); // 0.25f
-    f[13] = call.reg(at);
-    f[14] = call.read<uint32_t>(0x4f7ba0); // 0.01f
-    call.leave(a3, call.reg(s1) + 0x30);
-    f[15] = call.read<uint32_t>(0x4f7ba4); // 0.02f
-    call.move(t0, s6);
-    call.move(a2, s2);
-    call.leave(t1, 0x168);
+    {
+        f[12] = call.read<uint32_t>(0x4f7b9c); // 0.075f
+        const uint32_t game64 = sdata->game;
+        const uint64_t s4Value22 = call.reg64(s4);
+        f[12] = bozo::fmul(ctx, f[21], f[12]);
+        f[13] = 0x3e800000u;
+        f[14] = call.read<uint32_t>(0x4f7ba0); // 0.01f
+        const uint32_t a3Value28 = call.reg(s1) + 0x30;
+        f[15] = call.read<uint32_t>(0x4f7ba4); // 0.02f
+        const uint64_t s6Value21 = call.reg64(s6);
+        const uint64_t s2Value27 = call.reg64(s2);
+        call.leave(at, 0x3e800000);
+        call.leave(a0, game64);
+        call.leave64(a1, s4Value22);
+        call.leave64(a2, s2Value27);
+        call.leave(a3, a3Value28);
+        call.leave64(t0, s6Value21);
+        call.leave(t1, 0x168);
+    }
     if (call.callGuest(8, kGameBlowDebris, kAfterBlowDebris33)) return;
 afterBlowDebris33:
     call.leave(v1, as<DestructibleDoEffectFrame>(call.sp())->first);
@@ -6651,12 +7490,15 @@ afterBlowDebris33:
         if (c)
             goto effectPart167;
     }
-    call.leave(v1, 0x1b0000);
-    call.leave(a0, 0);
-    call.leave(a1, 0x11);
-    call.leave(v0, call.reg(v0) + call.reg(v1));
-    // type: v0 TheGame 0x1b0000
-    element<&TheGame::houseSound>(call.reg(v0) + 0x38a0).active = 0;
+    {
+        const uint32_t v0Value50 = call.reg(v0) + 0x1b0000u;
+        // type: v0Value50 TheGame 0x1b0000
+        element<&TheGame::houseSound>(v0Value50 + 0x38a0).active = 0;
+        call.leave(v0, v0Value50);
+        call.leave(v1, 0x1b0000);
+        call.leave(a0, 0);
+        call.leave(a1, 0x11);
+    }
     if (call.callGuest(8, kMathfRand, kAfterMathfRand9)) return;
 afterMathfRand9:
     call.leave(a2, call.reg(v0) + 0x18);
@@ -6685,18 +7527,25 @@ effectPart168:
     call.leave(s0, call.reg(s1) + 0x20);
     if (static_cast<int64_t>(call.reg64(v0)) > 0)
         goto effectPart193;
-    f[12] = call.read<uint32_t>(0x4f7ba8); // 0.075f
-    call.leave(a0, sdata->game);
-    call.move(a1, s4);
-    f[12] = bozo::fmul(ctx, f[21], f[12]);
-    call.leave(at, 0x3f000000); // 0.5f
-    f[13] = call.reg(at);
-    f[14] = call.read<uint32_t>(0x4f7bac); // 0.01f
-    call.leave(a3, call.reg(s1) + 0x30);
-    f[15] = call.read<uint32_t>(0x4f7bb0); // 0.02f
-    call.move(t0, s6);
-    call.move(a2, s0);
-    call.leave(t1, 0x168);
+    {
+        f[12] = call.read<uint32_t>(0x4f7ba8); // 0.075f
+        const uint32_t game65 = sdata->game;
+        const uint64_t s4Value23 = call.reg64(s4);
+        f[12] = bozo::fmul(ctx, f[21], f[12]);
+        f[13] = 0x3f000000u;
+        f[14] = call.read<uint32_t>(0x4f7bac); // 0.01f
+        const uint32_t a3Value29 = call.reg(s1) + 0x30;
+        f[15] = call.read<uint32_t>(0x4f7bb0); // 0.02f
+        const uint64_t s6Value22 = call.reg64(s6);
+        const uint64_t s0Value37 = call.reg64(s0);
+        call.leave(at, 0x3f000000);
+        call.leave(a0, game65);
+        call.leave64(a1, s4Value23);
+        call.leave64(a2, s0Value37);
+        call.leave(a3, a3Value29);
+        call.leave64(t0, s6Value22);
+        call.leave(t1, 0x168);
+    }
     if (call.callGuest(8, kGameBlowDebris, kAfterBlowDebris34)) return;
 afterBlowDebris34:
     call.leave(a0, as<DestructibleDoEffectFrame>(call.sp())->first);
@@ -6715,18 +7564,25 @@ effectPart169:
     call.leave(s0, call.reg(s1) + 0x20);
     if (static_cast<int64_t>(call.reg64(v0)) > 0)
         goto effectPart193;
-    f[12] = call.read<uint32_t>(0x4f7bb4); // 0.075f
-    call.leave(a0, sdata->game);
-    call.move(a1, s4);
-    f[12] = bozo::fmul(ctx, f[21], f[12]);
-    call.leave(at, 0x3f400000); // 0.75f
-    f[13] = call.reg(at);
-    f[14] = 0;
-    call.leave(a3, call.reg(s1) + 0x30);
-    f[15] = call.read<uint32_t>(0x4f7bb8); // 0.02f
-    call.move(t0, s6);
-    call.move(a2, s0);
-    call.leave(t1, 0x168);
+    {
+        f[12] = call.read<uint32_t>(0x4f7bb4); // 0.075f
+        const uint32_t game66 = sdata->game;
+        const uint64_t s4Value24 = call.reg64(s4);
+        f[12] = bozo::fmul(ctx, f[21], f[12]);
+        f[13] = 0x3f400000u;
+        f[14] = 0;
+        const uint32_t a3Value30 = call.reg(s1) + 0x30;
+        f[15] = call.read<uint32_t>(0x4f7bb8); // 0.02f
+        const uint64_t s6Value23 = call.reg64(s6);
+        const uint64_t s0Value38 = call.reg64(s0);
+        call.leave(at, 0x3f400000);
+        call.leave(a0, game66);
+        call.leave64(a1, s4Value24);
+        call.leave64(a2, s0Value38);
+        call.leave(a3, a3Value30);
+        call.leave64(t0, s6Value23);
+        call.leave(t1, 0x168);
+    }
     if (call.callGuest(8, kGameBlowDebris, kAfterBlowDebris35)) return;
 afterBlowDebris35:
     call.leave(a1, as<DestructibleDoEffectFrame>(call.sp())->first);
@@ -6795,10 +7651,13 @@ afterAnimationGetHandle8:
     call.leave(a1, 0);
     if (call.callGuest(8, kAnimationStart, kAfterAnimationStart8)) return;
 afterAnimationStart8:
-    call.leave(v0, sdata->game);
-    call.leave(a0, 0x160000);
-    call.leave64(a0, call.reg64(a0) | 0x2ffcull);
-    call.leave(a0, call.reg(v0) + call.reg(a0));
+    {
+        const uint32_t game67 = sdata->game;
+        const uint64_t a0Value45 = 0x160000ull | 0x2ffcull;
+        const uint32_t a0Value46 = game67 + static_cast<uint32_t>(a0Value45);
+        call.leave(v0, game67);
+        call.leave(a0, a0Value46);
+    }
     if (call.callGuest(8, kStartSecretDoorSound, kAfterStartSecretDoorSound)) return;
 afterStartSecretDoorSound:
     call.leave(v0, 0xa);
@@ -6813,14 +7672,20 @@ effectPart174:
     as<Destructible>(call.reg(s1))->health = call.reg(v0);
     goto effectPart193;
 effectPart175:
-    call.leave(a0, sdata->game);
-    call.leave(v0, 0x1b0000);
-    call.leave(s2, call.sp() + offsetof(DestructibleDoEffectFrame, otherVehicleIndex));
-    call.leave(a1, as<DestructibleDoEffectFrame>(call.sp())->by);
-    call.leave(v0, call.reg(a0) + call.reg(v0));
-    call.move(a2, s2);
-    // type: v0 TheGame 0x1b0000
-    call.leave(s3, fieldAt<&TheGame::level>(call.reg(v0) + 0x3db0));
+    {
+        const uint32_t game68 = sdata->game;
+        const uint32_t s2Value28 = call.sp() + offsetof(DestructibleDoEffectFrame, otherVehicleIndex);
+        const uint32_t by3 = as<DestructibleDoEffectFrame>(call.sp())->by;
+        const uint32_t v0Value51 = game68 + 0x1b0000u;
+        // type: v0Value51 TheGame 0x1b0000
+        const uint32_t level2 = fieldAt<&TheGame::level>(v0Value51 + 0x3db0);
+        call.leave(v0, v0Value51);
+        call.leave(a0, game68);
+        call.leave(a1, by3);
+        call.leave(a2, s2Value28);
+        call.leave(s2, s2Value28);
+        call.leave(s3, level2);
+    }
     if (call.callGuest(8, kIsInteractiveAVehicle, kAfterIsInteractiveAVehicle8)) return;
 afterIsInteractiveAVehicle8:
     call.leave(v1, as<DestructibleDoEffectFrame>(call.sp())->otherVehicleIndex);
@@ -6830,10 +7695,15 @@ afterIsInteractiveAVehicle8:
     call.leave(a2, sdata->game);
     call.leave(s0, 1);
     call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(v1), call.reg(v0)));
-    call.leave(v1, call.reg(a0) + call.reg(a2));
-    // type: v1 Vehicle
-    call.leave(a0, as<Vehicle>(call.reg(v1))->state);
-    call.move(a1, a2);
+    {
+        const uint32_t vehicle6 = call.reg(a0) + call.reg(a2);
+        // type: vehicle6 Vehicle
+        const uint32_t state6 = as<Vehicle>(vehicle6)->state;
+        const uint64_t a2Value14 = call.reg64(a2);
+        call.leave(v1, vehicle6);
+        call.leave(a0, state6);
+        call.leave64(a1, a2Value14);
+    }
     if (call.reg64(a0) != call.reg64(s0))
         goto effectPart191;
     call.leave(a0, std::bit_cast<uint32_t>(as<FVector>(call.reg(s7))->z));
@@ -6877,12 +7747,15 @@ afterIsInteractiveAVehicle8:
         call.leave(v0, as<Destructible>(call.reg(s1))->health);
         goto effectPart176;
     }
-    call.leave(v0, 0x160000);
-    call.leave64(v0, call.reg64(v0) | 0x3070ull);
-    call.leave(v0, call.reg(a2) + call.reg(v0));
-    // type: v0 TheGame 0x163070
-    call.leave(v1, fieldAt<&Freeway::craneDustDone>(call.reg(v0) + 0xc));
-    call.leave(v0, as<Destructible>(call.reg(s1))->health);
+    {
+        const uint64_t v0Value52 = 0x160000ull | 0x3070ull;
+        const uint32_t v0Value53 = call.reg(a2) + static_cast<uint32_t>(v0Value52);
+        // type: v0Value53 TheGame 0x163070
+        const uint32_t craneDustDone = fieldAt<&Freeway::craneDustDone>(v0Value53 + 0xc);
+        const uint32_t health5 = as<Destructible>(call.reg(s1))->health;
+        call.leave(v0, health5);
+        call.leave(v1, craneDustDone);
+    }
     if (call.reg64(v1) == 0)
         goto effectPart190;
 effectPart176:
@@ -6897,64 +7770,85 @@ afterHierSetSwitch8:
     if (call.reg64(s3) != call.reg64(s0))
         goto effectPart177;
     // type: s1 Destructible
-    call.leave(v0, as<Destructible>(call.reg(s1))->node);
-    // type: v0 hierswitch
-    call.leave(s0, 0x230000);
-    f[12] = call.read<uint32_t>(0x4f7bbc); // 0.075f
-    call.leave(s0, call.reg(s0) + 0x51d0);
-    // s_craneDustPos_930;
-    call.leave(v1, as<hierswitch>(call.reg(v0))->children[2]);
-    call.move(t0, s6);
-    f[20] = 0;
-    call.move(a2, s0);
-    f[12] = bozo::fmul(ctx, f[21], f[12]);
-    call.leave(a0, sdata->game);
-    call.leave(a1, call.read<uint32_t>(call.reg(v1) + 0x1c));
-    call.leave(a3, call.reg(s1) + 0x30);
-    f[14] = call.read<uint32_t>(0x4f7bc0); // 0.01f
-    f[13] = f[20];
-    f[15] = call.read<uint32_t>(0x4f7bc4); // 0.02f
-    call.leave(t1, 0x168);
+    {
+        const uint32_t hierswitch3 = as<Destructible>(call.reg(s1))->node;
+        // type: hierswitch3 hierswitch
+        f[12] = call.read<uint32_t>(0x4f7bbc); // 0.075f
+        // s_craneDustPos_930;
+        const uint32_t children = as<hierswitch>(hierswitch3)->children[2];
+        const uint64_t s6Value24 = call.reg64(s6);
+        f[20] = 0;
+        f[12] = bozo::fmul(ctx, f[21], f[12]);
+        const uint32_t game69 = sdata->game;
+        const uint32_t a1Value15 = call.read<uint32_t>(children + 0x1c);
+        const uint32_t a3Value31 = call.reg(s1) + 0x30;
+        f[14] = call.read<uint32_t>(0x4f7bc0); // 0.01f
+        f[13] = f[20];
+        f[15] = call.read<uint32_t>(0x4f7bc4); // 0.02f
+        call.leave(v0, hierswitch3);
+        call.leave(v1, children);
+        call.leave(a0, game69);
+        call.leave(a1, a1Value15);
+        call.leave(a2, sym::s_craneDustPos_930.address);
+        call.leave(a3, a3Value31);
+        call.leave64(t0, s6Value24);
+        call.leave(t1, 0x168);
+        call.leave(s0, sym::s_craneDustPos_930.address);
+    }
     if (call.callGuest(8, kGameBlowDebris, kAfterBlowDebris36)) return;
 afterBlowDebris36:
-    call.leave(at, 0x41000000); // 8.0f
-    f[12] = call.reg(at);
-    call.move(a0, s0);
-    f[13] = f[20];
-    call.leave(a1, 0x3f);
-    call.leave(a2, 0);
+    {
+        f[12] = 0x41000000u;
+        const uint64_t s0Value39 = call.reg64(s0);
+        f[13] = f[20];
+        call.leave(at, 0x41000000);
+        call.leave64(a0, s0Value39);
+        call.leave(a1, 0x3f);
+        call.leave(a2, 0);
+    }
     if (call.callGuest(8, kParticleCreateFx, kAfterParticleCreateFx32)) return;
 afterParticleCreateFx32:
     call.leave(v1, sdata->game);
     goto effectPart178;
 effectPart177:
-    f[12] = call.read<uint32_t>(0x4f7bc8); // 0.075f
-    call.leave(a0, sdata->game);
-    call.move(a1, s4);
-    f[12] = bozo::fmul(ctx, f[21], f[12]);
-    call.leave(at, 0x3f400000); // 0.75f
-    f[13] = call.reg(at);
-    f[14] = call.read<uint32_t>(0x4f7bcc); // 0.01f
-    call.leave(a3, call.reg(s1) + 0x30);
-    f[15] = call.read<uint32_t>(0x4f7bd0); // 0.02f
-    call.move(t0, s6);
-    call.move(a2, s2);
-    call.leave(t1, 0x168);
+    {
+        f[12] = call.read<uint32_t>(0x4f7bc8); // 0.075f
+        const uint32_t game70 = sdata->game;
+        const uint64_t s4Value25 = call.reg64(s4);
+        f[12] = bozo::fmul(ctx, f[21], f[12]);
+        f[13] = 0x3f400000u;
+        f[14] = call.read<uint32_t>(0x4f7bcc); // 0.01f
+        const uint32_t a3Value32 = call.reg(s1) + 0x30;
+        f[15] = call.read<uint32_t>(0x4f7bd0); // 0.02f
+        const uint64_t s6Value25 = call.reg64(s6);
+        const uint64_t s2Value29 = call.reg64(s2);
+        call.leave(at, 0x3f400000);
+        call.leave(a0, game70);
+        call.leave64(a1, s4Value25);
+        call.leave64(a2, s2Value29);
+        call.leave(a3, a3Value32);
+        call.leave64(t0, s6Value25);
+        call.leave(t1, 0x168);
+    }
     if (call.callGuest(8, kGameBlowDebris, kAfterBlowDebris37)) return;
 afterBlowDebris37:
     call.leave(v1, sdata->game);
 effectPart178:
-    call.leave(v0, 0x1b0000);
-    call.leave64(v0, call.reg64(v0) | 0x3bb0ull);
-    call.leave(s1, 1);
-    call.leave(v1, call.reg(v1) + call.reg(v0));
-    call.move(a0, s2);
-    // type: v1 TheGame 0x1b3bb0
-    element<&TheGame::carRevealSound>(call.reg(v1)).active = call.reg(s1);
-    call.leave(a1, 0);
-    call.leave(a2, 0x45);
-    call.leave(a3, 0x46);
-    call.leave(t0, 0x2bc);
+    {
+        const uint64_t v0Value54 = 0x1b0000ull | 0x3bb0ull;
+        const uint32_t v1Value20 = call.reg(v1) + static_cast<uint32_t>(v0Value54);
+        const uint64_t s2Value30 = call.reg64(s2);
+        // type: v1Value20 TheGame 0x1b3bb0
+        element<&TheGame::carRevealSound>(v1Value20).active = 1u;
+        call.leave64(v0, v0Value54);
+        call.leave(v1, v1Value20);
+        call.leave64(a0, s2Value30);
+        call.leave(a1, 0);
+        call.leave(a2, 0x45);
+        call.leave(a3, 0x46);
+        call.leave(t0, 0x2bc);
+        call.leave(s1, 1);
+    }
     if (call.callGuest(8, kPlayDestructibleSound, kAfterPlayDestructibleSound63)) return;
 afterPlayDestructibleSound63:
     call.leave(s0, call.sp() + offsetof(DestructibleDoEffectFrame, fxVec));
@@ -6975,12 +7869,15 @@ afterAnimationStart9:
     call.leave(t0, 1);
     if (call.callGuest(8, kAddMessage, kAfterAddMessage1)) return;
 afterAddMessage1:
-    call.leave(v1, sdata->shell);
-    call.leave(v0, 0x10000);
-    call.leave64(v0, call.reg64(v0) | 0x8000ull);
-    call.leave(v1, call.reg(v1) + call.reg(v0));
-    // type: v1 ShellInfo 0x18000
-    fieldAt<&ShellInfo::unlockPending>(call.reg(v1) + 0x2188) = call.reg(s1);
+    {
+        const uint32_t shell2 = sdata->shell;
+        const uint64_t v0Value55 = 0x10000ull | 0x8000ull;
+        const uint32_t v1Value21 = shell2 + static_cast<uint32_t>(v0Value55);
+        // type: v1Value21 ShellInfo 0x18000
+        fieldAt<&ShellInfo::unlockPending>(v1Value21 + 0x2188) = call.reg(s1);
+        call.leave64(v0, v0Value55);
+        call.leave(v1, v1Value21);
+    }
     if (call.reg64(s3) == call.reg64(s1))
         goto effectPart185;
     call.leave(v0, static_cast<int64_t>(call.reg64(s3)) < 2);
@@ -7006,9 +7903,11 @@ effectPart179:
         if (c)
             goto effectPart193;
     }
-    call.leave(a0, 0x160000);
-    call.leave64(a0, call.reg64(a0) | 0x2ee0ull);
-    call.leave(a0, call.reg(v0) + call.reg(a0));
+    {
+        const uint64_t a0Value47 = 0x160000ull | 0x2ee0ull;
+        const uint32_t a0Value48 = call.reg(v0) + static_cast<uint32_t>(a0Value47);
+        call.leave(a0, a0Value48);
+    }
     if (call.callGuest(8, kUnlockCar, kAfterUnlockCar)) return;
 afterUnlockCar:
     call.leave(a0, sdata->game);
@@ -7018,13 +7917,16 @@ afterUnlockCar:
     call.leave(t0, 1);
     if (call.callGuest(8, kAddMessage, kAfterAddMessage2)) return;
 afterAddMessage2:
-    call.leave(v1, sdata->shell);
-    call.leave(v0, 0x10000);
-    call.leave64(v0, call.reg64(v0) | 0xa220ull);
-    call.leave(a2, 0x1c0);
-    call.leave(a1, 1);
-    call.leave(a0, 0xf);
-    call.leave(v1, call.reg(v1) + call.reg(v0));
+    {
+        const uint32_t shell3 = sdata->shell;
+        const uint64_t v0Value56 = 0x10000ull | 0xa220ull;
+        const uint32_t v1Value22 = shell3 + static_cast<uint32_t>(v0Value56);
+        call.leave64(v0, v0Value56);
+        call.leave(v1, v1Value22);
+        call.leave(a0, 0xf);
+        call.leave(a1, 1);
+        call.leave(a2, 0x1c0);
+    }
     // type: v1 ShellInfo 0x1a220
 repeat124d58:
     call.leave(v0, element<&ShellInfo::carSelectId>(call.reg(v1) + 0xa8));
@@ -7058,13 +7960,16 @@ afterSuburbUnlockCar:
     call.leave(t0, 1);
     if (call.callGuest(8, kAddMessage, kAfterAddMessage3)) return;
 afterAddMessage3:
-    call.leave(v1, sdata->shell);
-    call.leave(v0, 0x10000);
-    call.leave64(v0, call.reg64(v0) | 0xa220ull);
-    call.leave(a2, 0x180);
-    call.leave(a1, 1);
-    call.leave(a0, 0xf);
-    call.leave(v1, call.reg(v1) + call.reg(v0));
+    {
+        const uint32_t shell4 = sdata->shell;
+        const uint64_t v0Value57 = 0x10000ull | 0xa220ull;
+        const uint32_t v1Value23 = shell4 + static_cast<uint32_t>(v0Value57);
+        call.leave64(v0, v0Value57);
+        call.leave(v1, v1Value23);
+        call.leave(a0, 0xf);
+        call.leave(a1, 1);
+        call.leave(a2, 0x180);
+    }
     // type: v1 ShellInfo 0x1a220
 repeat124dc8:
     call.leave(v0, element<&ShellInfo::carSelectId>(call.reg(v1) + 0xa8));
@@ -7098,13 +8003,16 @@ afterJunkyardUnlockCar:
     call.leave(t0, 1);
     if (call.callGuest(8, kAddMessage, kAfterAddMessage4)) return;
 afterAddMessage4:
-    call.leave(v1, sdata->shell);
-    call.leave(v0, 0x10000);
-    call.leave64(v0, call.reg64(v0) | 0xa220ull);
-    call.leave(a2, 0x40);
-    call.leave(a1, 1);
-    call.leave(a0, 0xf);
-    call.leave(v1, call.reg(v1) + call.reg(v0));
+    {
+        const uint32_t shell5 = sdata->shell;
+        const uint64_t v0Value58 = 0x10000ull | 0xa220ull;
+        const uint32_t v1Value24 = shell5 + static_cast<uint32_t>(v0Value58);
+        call.leave64(v0, v0Value58);
+        call.leave(v1, v1Value24);
+        call.leave(a0, 0xf);
+        call.leave(a1, 1);
+        call.leave(a2, 0x40);
+    }
     // type: v1 ShellInfo 0x1a220
 repeat124e38:
     call.leave(v0, element<&ShellInfo::carSelectId>(call.reg(v1) + 0xa8));
@@ -7129,10 +8037,13 @@ effectPart187:
     }
      goto effectPart193;
 effectPart188:
-    call.leave(v0, sdata->game);
-    call.leave(a0, 0x160000);
-    call.leave64(a0, call.reg64(a0) | 0x3070ull);
-    call.leave(a0, call.reg(v0) + call.reg(a0));
+    {
+        const uint32_t game71 = sdata->game;
+        const uint64_t a0Value49 = 0x160000ull | 0x3070ull;
+        const uint32_t a0Value50 = game71 + static_cast<uint32_t>(a0Value49);
+        call.leave(v0, game71);
+        call.leave(a0, a0Value50);
+    }
     if (call.callGuest(8, kTriggerCarUnlock, kAfterTriggerCarUnlock)) return;
 afterTriggerCarUnlock:
      goto effectPart193;
@@ -7152,10 +8063,14 @@ effectPart190:
         if (c)
             goto effectPart193;
     }
-    call.leave64(v0, call.reg64(v0) | 0x3070ull);
-    call.leave(v0, call.reg(a2) + call.reg(v0));
-    // type: v0 TheGame 0x163070
-    call.leave(v1, element<&TheGame::freeway>(call.reg(v0)).craneRunning);
+    {
+        const uint64_t v0Value59 = call.reg64(v0) | 0x3070ull;
+        const uint32_t v0Value60 = call.reg(a2) + static_cast<uint32_t>(v0Value59);
+        // type: v0Value60 TheGame 0x163070
+        const uint32_t craneRunning = element<&TheGame::freeway>(v0Value60).craneRunning;
+        call.leave(v0, v0Value60);
+        call.leave(v1, craneRunning);
+    }
     if (call.reg64(v1) == 0)
         goto effectPart193;
     call.leave(v0, element<&TheGame::freeway>(call.reg(v0)).craneDustDone);
@@ -7169,20 +8084,27 @@ afterIsInteractiveAVehicle9:
     call.leave(a1, as<DestructibleDoEffectFrame>(call.sp())->hitCar);
     if (call.reg64(v0) == 0)
         goto effectPart193;
-    call.leave(v1, 1);
-    // type: a1 Vehicle
-    call.leave(v0, as<Vehicle>(call.reg(a1))->envHitCount);
-    as<Vehicle>(call.reg(a1))->weakPushHit = call.reg(v1);
-    call.leave(v0, call.reg(v0) + 1);
-    as<Vehicle>(call.reg(a1))->clapperHit = call.reg(v1);
-    as<Vehicle>(call.reg(a1))->envHitCount = call.reg(v0);
+    {
+        // type: a1 Vehicle
+        const uint32_t envHitCount = as<Vehicle>(call.reg(a1))->envHitCount;
+        as<Vehicle>(call.reg(a1))->weakPushHit = 1u;
+        const uint32_t v0Value61 = envHitCount + 1;
+        as<Vehicle>(call.reg(a1))->clapperHit = 1u;
+        as<Vehicle>(call.reg(a1))->envHitCount = v0Value61;
+        call.leave(v0, v0Value61);
+        call.leave(v1, 1);
+    }
     goto effectPart193;
 effectPart191:
     // type: s1 Destructible
-    call.leave(v0, as<Destructible>(call.reg(s1))->health);
-    call.leave(v1, std::bit_cast<uint32_t>(as<FVector>(call.reg(s7))->z));
-    call.leave(v0, call.reg(v0) + call.reg(s5));
-    as<Destructible>(call.reg(s1))->health = call.reg(v0);
+    {
+        const uint32_t health6 = as<Destructible>(call.reg(s1))->health;
+        const uint32_t z = std::bit_cast<uint32_t>(as<FVector>(call.reg(s7))->z);
+        const uint32_t v0Value62 = health6 + call.reg(s5);
+        as<Destructible>(call.reg(s1))->health = v0Value62;
+        call.leave(v0, v0Value62);
+        call.leave(v1, z);
+    }
     if (call.reg64(v1) != 0)
         goto effectPart193;
     call.leave(v0, 2);
@@ -7192,9 +8114,13 @@ effectPart191:
         if (c)
             goto effectPart193;
     }
-    call.leave64(v0, call.reg64(v0) | 0x3070ull);
-    call.leave(v0, call.reg(a2) + call.reg(v0));
-    call.leave(v1, std::bit_cast<uint32_t>(as<Vehicle>(call.reg(v0))->interactivePos));
+    {
+        const uint64_t v0Value63 = call.reg64(v0) | 0x3070ull;
+        const uint32_t v0Value64 = call.reg(a2) + static_cast<uint32_t>(v0Value63);
+        const uint32_t interactivePos = std::bit_cast<uint32_t>(as<Vehicle>(v0Value64)->interactivePos);
+        call.leave(v0, v0Value64);
+        call.leave(v1, interactivePos);
+    }
     if (call.reg64(v1) == 0)
         goto effectPart193;
     call.leave(v0, call.read<uint32_t>(call.reg(v0) + 0xc));
@@ -7207,31 +8133,42 @@ effectPart191:
 afterIsInteractiveAVehicle10:
     if (call.reg64(v0) == 0)
         goto effectPart193;
-    call.leave(a2, as<DestructibleDoEffectFrame>(call.sp())->hitCar);
-    // type: a2 Vehicle
-    call.leave(v0, as<Vehicle>(call.reg(a2))->envHitCount);
-    as<Vehicle>(call.reg(a2))->weakPushHit = call.reg(s0);
-    call.leave(v0, call.reg(v0) + 1);
-    as<Vehicle>(call.reg(a2))->clapperHit = call.reg(s0);
-    as<Vehicle>(call.reg(a2))->envHitCount = call.reg(v0);
+    {
+        const uint32_t vehicle7 = as<DestructibleDoEffectFrame>(call.sp())->hitCar;
+        // type: vehicle7 Vehicle
+        const uint32_t envHitCount2 = as<Vehicle>(vehicle7)->envHitCount;
+        as<Vehicle>(vehicle7)->weakPushHit = call.reg(s0);
+        const uint32_t v0Value65 = envHitCount2 + 1;
+        as<Vehicle>(vehicle7)->clapperHit = call.reg(s0);
+        as<Vehicle>(vehicle7)->envHitCount = v0Value65;
+        call.leave(v0, v0Value65);
+        call.leave(a2, vehicle7);
+    }
     goto effectPart193;
 effectPart192:
     // type: s1 Destructible
-    call.leave(v0, as<Destructible>(call.reg(s1))->health);
-    call.leave(v1, std::bit_cast<uint32_t>(as<FVector>(call.reg(s7))->z));
-    call.leave(v0, call.reg(v0) + call.reg(s5));
-    as<Destructible>(call.reg(s1))->health = call.reg(v0);
+    {
+        const uint32_t health7 = as<Destructible>(call.reg(s1))->health;
+        const uint32_t z2 = std::bit_cast<uint32_t>(as<FVector>(call.reg(s7))->z);
+        const uint32_t v0Value66 = health7 + call.reg(s5);
+        as<Destructible>(call.reg(s1))->health = v0Value66;
+        call.leave(v0, v0Value66);
+        call.leave(v1, z2);
+    }
     if (call.reg64(v1) != 0)
         goto effectPart193;
     call.leave(v0, 2);
     call.leave(a0, sdata->game);
     if (call.reg64(s3) != call.reg64(v0))
         goto effectPart193;
-    call.leave(v0, 0x160000);
-    call.leave64(v0, call.reg64(v0) | 0x3070ull);
-    call.leave(v0, call.reg(a0) + call.reg(v0));
-    // type: v0 TheGame 0x163070
-    call.leave(v1, fieldAt<&Freeway::craneRunning>(call.reg(v0)));
+    {
+        const uint64_t v0Value67 = 0x160000ull | 0x3070ull;
+        const uint32_t v0Value68 = call.reg(a0) + static_cast<uint32_t>(v0Value67);
+        // type: v0Value68 TheGame 0x163070
+        const uint32_t craneRunning2 = fieldAt<&Freeway::craneRunning>(v0Value68);
+        call.leave(v0, v0Value68);
+        call.leave(v1, craneRunning2);
+    }
     if (call.reg64(v1) == 0)
         goto effectPart193;
     call.leave(v0, fieldAt<&Freeway::craneDustDone>(call.reg(v0) + 0xc));
@@ -7244,19 +8181,24 @@ afterIsInteractiveAVehicle11:
     call.leave(a3, as<DestructibleDoEffectFrame>(call.sp())->hitCar);
     if (call.reg64(v0) == 0)
         goto effectPart193;
-    call.leave(v1, 1);
-    // type: a3 Vehicle
-    call.leave(v0, as<Vehicle>(call.reg(a3))->envHitCount);
-    as<Vehicle>(call.reg(a3))->weakPushHit = call.reg(v1);
-    call.leave(v0, call.reg(v0) + 1);
-    as<Vehicle>(call.reg(a3))->clapperHit = call.reg(v1);
-    as<Vehicle>(call.reg(a3))->envHitCount = call.reg(v0);
+    {
+        // type: a3 Vehicle
+        const uint32_t envHitCount3 = as<Vehicle>(call.reg(a3))->envHitCount;
+        as<Vehicle>(call.reg(a3))->weakPushHit = 1u;
+        const uint32_t v0Value69 = envHitCount3 + 1;
+        as<Vehicle>(call.reg(a3))->clapperHit = 1u;
+        as<Vehicle>(call.reg(a3))->envHitCount = v0Value69;
+        call.leave(v0, v0Value69);
+        call.leave(v1, 1);
+    }
 effectPart193:
-    call.leave(at, 0x3f800000); // 1.0f
-    f[0] = call.reg(at);
-    call.leave(v0, 1);
-    as<TakeHitDat>(call.reg(s7))->blocked = call.reg(v0);
-    as<FVector>(call.reg(s7))->w = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
+    {
+        f[0] = 0x3f800000u;
+        as<TakeHitDat>(call.reg(s7))->blocked = 1u;
+        as<FVector>(call.reg(s7))->w = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
+        call.leave(at, 0x3f800000);
+        call.leave(v0, 1);
+    }
 effectPart194:
     call.leave64(ra, as<DestructibleDoEffectFrame>(call.sp())->savedRa);
 effectPart195:

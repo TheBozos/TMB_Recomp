@@ -105,9 +105,13 @@ TMB_ROUTINE(0x139740, "removeOccupant__Q27Highway8WaypointP7Vehicle", calls, non
         return;
     for (;;)
     {
-        call.leave(v1, call.read<uint32_t>(call.reg(a0)));
-        // type: v1 Vehicle
-        call.leave(v0, as<Vehicle>(call.reg(v1))->nextAtPoint);
+        {
+            const uint32_t vehicle = call.read<uint32_t>(call.reg(a0));
+            // type: vehicle Vehicle
+            const uint32_t nextAtPoint = as<Vehicle>(vehicle)->nextAtPoint;
+            call.leave(v0, nextAtPoint);
+            call.leave(v1, vehicle);
+        }
         if (call.reg64(v1) == call.reg64(a1))
         {
             call.write<uint32_t>(call.reg(a0), call.reg(v0));
@@ -171,8 +175,12 @@ TMB_ROUTINE(0x1397b0, "clearWaypoints__7Highway", calls, none)
     {
     case 0:
         call.open64(0x40, {{s0, 0}, {ra, 0x30}, {s2, 0x20}, {s1, 0x10}});
-        call.move(s0, a0);
-        call.leave(v1, as<Highway>(call.reg(s0))->waypointCount);
+        {
+            const uint64_t a0Value = call.reg64(a0);
+            const uint32_t waypointCount = as<Highway>(static_cast<uint32_t>(a0Value))->waypointCount;
+            call.leave(v1, waypointCount);
+            call.leave64(s0, a0Value);
+        }
         if (call.reg(v1) == 0)
             goto done;
         goto waypoint;
@@ -280,13 +288,17 @@ TMB_ROUTINE(0x139890, "setRoadblock__7Highwayi", calls, none)
         return;
     if (call.reg64(v0) == 0)
     {
-        const uint32_t self = call.reg(s0);
-        // type: self Highway
-        call.leave(v0, self + (as<Highway>(self)->roadblockCount << 2));
-        // type: v0 Highway
-        as<Highway>(call.reg(v0))->roadblocks[0] = call.reg(s1);
-        call.leave(v1, as<Highway>(self)->roadblockCount + 1);
-        as<Highway>(self)->roadblockCount = call.reg(v1);
+        {
+            const uint32_t self = call.reg(s0);
+            // type: self Highway
+            const uint32_t highway = self + (as<Highway>(self)->roadblockCount << 2);
+            // type: highway Highway
+            as<Highway>(highway)->roadblocks[0] = call.reg(s1);
+            const uint32_t v1Value = as<Highway>(self)->roadblockCount + 1;
+            as<Highway>(self)->roadblockCount = v1Value;
+            call.leave(v0, highway);
+            call.leave(v1, v1Value);
+        }
     }
     call.close64(0x30, {{ra, 0x20}, {s1, 0x10}, {s0, 0}});
 }

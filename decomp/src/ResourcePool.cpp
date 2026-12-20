@@ -338,14 +338,15 @@ TMB_ROUTINE(0x153698, "_GLOBAL_$I$_10Pedestrian$s_animConfig", calls, none)
         return;
     }
     call.open64(0x60, {{ra, 0x50}, {s4, 0x40}, {s3, 0x30}, {s2, 0x20}, {s1, 0x10}, {s0, 0}});
-    call.leave(v0, 0x240000);
-    call.leave(v0, call.reg(v0) - 0x2d90);
-    // Pedestrian_s_animConfig;
-    call.leave(v1, 0x18);
-    call.leave(a2, 0xffffffff);
-    f[1] = call.read<uint32_t>(0x4f8d2c); // 0.1f
-    call.leave(at, 0x3f800000); // 1.0f
-    f[0] = call.reg(at);
+    {
+        // Pedestrian_s_animConfig;
+        f[1] = call.read<uint32_t>(0x4f8d2c); // 0.1f
+        f[0] = 0x3f800000u;
+        call.leave(at, 0x3f800000);
+        call.leave(v0, sym::Pedestrian_s_animConfig.address);
+        call.leave(v1, 0x18);
+        call.leave(a2, 0xffffffffu);
+    }
 nextGroup:
     call.leave(a1, call.reg(v1) - 0x1);
     call.leave(a0, call.reg(v0) + 0x78);
@@ -369,12 +370,14 @@ nextTriple:
         if (call.checkpoint(32, kNextGroup)) return;
         goto nextGroup;
     }
-    call.leave(v0, 0x240000);
-    call.leave(s1, 0x1d);
-    call.leave(s3, call.reg(v0) - 0x21d0);
-    // CorpseStrategy_s_corpsePool;
-    call.leave(s2, 0xffffffff);
-    call.move(s0, s3);
+    {
+        // CorpseStrategy_s_corpsePool;
+        call.leave(v0, 0x240000);
+        call.leave(s0, sym::CorpseStrategy_s_corpsePool.address);
+        call.leave(s1, 0x1d);
+        call.leave(s2, 0xffffffffu);
+        call.leave(s3, sym::CorpseStrategy_s_corpsePool.address);
+    }
 nextCorpse:
     call.move(a0, s0);
     call.leave(s1, call.reg(s1) - 0x1);
@@ -386,9 +389,12 @@ afterCorpseBody:
         if (call.checkpoint(32, kNextCorpse)) return;
         goto nextCorpse;
     }
-    call.leave64(v0, 0 | 0x925dull);
-    call.leave(v1, 0x1d);
-    call.leave(v0, call.reg(s3) + call.reg(v0));
+    {
+        const uint64_t v0Value = 0 | 0x925dull;
+        const uint32_t v0Value2 = call.reg(s3) + static_cast<uint32_t>(v0Value);
+        call.leave(v0, v0Value2);
+        call.leave(v1, 0x1d);
+    }
     // type: v0 CorpseStrategy_s_corpsePool 0x925d
 nextCorpseSlot:
     element<&CorpseStrategy_s_corpsePool::slotList>(call.reg(v0)) = call.reg(v1);
@@ -399,17 +405,20 @@ nextCorpseSlot:
         if (call.checkpoint(32, kNextCorpseSlot)) return;
         goto nextCorpseSlot;
     }
-    call.leave64(v1, 0 | 0x8000ull);
-    call.leave(v0, 0x240000);
-    call.leave(v1, call.reg(s3) + call.reg(v1));
-    call.leave(s4, call.reg(v0) + 0x7090);
-    // CorpseStrategy_s_accessoryPool;
-    // type: v1 CorpseStrategy_s_corpsePool 0x8000
-    as<CorpseStrategy_s_corpsePool>(call.reg(v1) - 0x8000)->usedCount = 0;
-    call.leave(s3, call.reg(s4) + 0x1e00);
-    call.move(s1, s4);
-    call.leave(s0, 0x1d);
-    call.leave(s2, 0xffffffff);
+    {
+        const uint64_t v1Value = 0 | 0x8000ull;
+        const uint32_t v1Value2 = call.reg(s3) + static_cast<uint32_t>(v1Value);
+        // CorpseStrategy_s_accessoryPool;
+        // type: v1Value2 CorpseStrategy_s_corpsePool 0x8000
+        as<CorpseStrategy_s_corpsePool>(v1Value2 - 0x8000)->usedCount = 0;
+        call.leave(v0, 0x240000);
+        call.leave(v1, v1Value2);
+        call.leave(s0, 0x1d);
+        call.leave(s1, sym::CorpseStrategy_s_accessoryPool.address);
+        call.leave(s2, 0xffffffffu);
+        call.leave(s3, (sym::CorpseStrategy_s_accessoryPool.address + 0x1e00));
+        call.leave(s4, sym::CorpseStrategy_s_accessoryPool.address);
+    }
 nextAccessory:
     call.leave(a0, call.reg(s1) + 0x10);
     call.leave(s0, call.reg(s0) - 0x1);
@@ -498,13 +507,16 @@ TMB_ROUTINE(0x1632c0, "__7TheGame", calls, none)
         return;
     }
     call.open64(0x50, {{s2, 0x20}, {ra, 0x40}, {s3, 0x30}, {s1, 0x10}, {s0, 0}});
-    call.leave(v0, 0x150000);
-    call.leave64(v0, call.reg64(v0) | 0x57cull);
-    call.move(s2, a0);
-    call.leave(v1, 1);
-    call.leave(v0, call.reg(s2) + call.reg(v0));
-    call.leave(a1, 1);
-    call.leave(a0, 0xffffffff);
+    {
+        const uint64_t v0Value = 0x150000ull | 0x57cull;
+        const uint64_t a0Value = call.reg64(a0);
+        const uint32_t v0Value2 = static_cast<uint32_t>(a0Value) + static_cast<uint32_t>(v0Value);
+        call.leave(v0, v0Value2);
+        call.leave(v1, 1);
+        call.leave(a0, 0xffffffffu);
+        call.leave(a1, 1);
+        call.leave64(s2, a0Value);
+    }
 nextRecord:
     // type: v0 Highway
     as<Highway>(call.reg(v0))->lanes = call.reg(a1);
@@ -517,18 +529,23 @@ nextRecord:
         if (call.checkpoint(32, kNextRecord)) return;
         goto nextRecord;
     }
-    call.leave(a0, 0x160000);
-    call.leave64(a0, call.reg64(a0) | 0x3470ull);
-    call.leave(a0, call.reg(s2) + call.reg(a0));
+    {
+        const uint64_t a0Value2 = 0x160000ull | 0x3470ull;
+        const uint32_t a0Value3 = call.reg(s2) + static_cast<uint32_t>(a0Value2);
+        call.leave(a0, a0Value3);
+    }
     if (call.callGuest(8, kRigidBodyCtor, kAfterGameBody)) return;
 afterGameBody:
-    call.leave(v0, 0x190000);
-    call.leave(a1, 0xffffffff);
-    call.leave64(v0, call.reg64(v0) | 0xe2d0ull);
-    call.leave(v1, 0x13);
-    call.leave(a0, call.reg(s2) + call.reg(v0));
-    fieldAt<&PedWorldManager::groupCount>(call.reg(a0)) = 0;
-    call.leave(v0, call.reg(a0) + 0x10);
+    {
+        const uint64_t v0Value3 = 0x190000ull | 0xe2d0ull;
+        const uint32_t a0Value4 = call.reg(s2) + static_cast<uint32_t>(v0Value3);
+        fieldAt<&PedWorldManager::groupCount>(a0Value4) = 0;
+        const uint32_t v0Value4 = a0Value4 + 0x10;
+        call.leave(v0, v0Value4);
+        call.leave(v1, 0x13);
+        call.leave(a0, a0Value4);
+        call.leave(a1, 0xffffffffu);
+    }
 nextEntry:
     // type: v0 TheGame 0x19e2e0
     fieldAt<&PedAttractGroup::pointCount>(call.reg(v0)) = 0;
@@ -540,15 +557,18 @@ nextEntry:
         if (call.checkpoint(32, kNextEntry)) return;
         goto nextEntry;
     }
-    call.leave64(v0, 0 | 0x80d0ull);
-    call.leave(v1, 0x4e0000);
-    call.leave(a1, call.reg(a0) + call.reg(v0));
-    call.leave(v1, call.reg(v1) + 0x4bb8);
-    // o_vt_10AttractPed;
-    call.leave(a3, call.reg(a1) + 0x3600);
-    call.move(v0, a1);
-    call.leave(a0, 0x5f);
-    call.leave(a2, 0xffffffff);
+    {
+        const uint64_t v0Value5 = 0 | 0x80d0ull;
+        const uint32_t a1Value = call.reg(a0) + static_cast<uint32_t>(v0Value5);
+        // o_vt_10AttractPed;
+        const uint32_t a3Value = a1Value + 0x3600;
+        call.leave(v0, a1Value);
+        call.leave(v1, sym::o_vt_10AttractPed.address);
+        call.leave(a0, 0x5f);
+        call.leave(a1, a1Value);
+        call.leave(a2, 0xffffffffu);
+        call.leave(a3, a3Value);
+    }
 nextPed:
     as<AttractPed>(call.reg(v0))->vtable = call.reg(v1);
     call.leave(a0, call.reg(a0) - 0x1);
@@ -570,15 +590,16 @@ nextPedSlot:
         if (call.checkpoint(32, kNextPedSlot)) return;
         goto nextPedSlot;
     }
-    call.leave(v1, 0x1a0000);
-    fieldAt<&PedWorldManager::freeAttractPedCount>(call.reg(a1) + 0x3660) = 0;
-    call.leave64(v1, call.reg64(v1) | 0xace0ull);
-    call.leave(v0, 0x4e0000);
-    call.leave(v0, call.reg(v0) + 0x7410);
-    // o_vt_14CorpseStrategy;
-    call.leave(v1, call.reg(s2) + call.reg(v1));
-    call.leave(a0, 2);
-    call.leave(a1, 0xffffffff);
+    {
+        fieldAt<&PedWorldManager::freeAttractPedCount>(call.reg(a1) + 0x3660) = 0;
+        const uint64_t v1Value = 0x1a0000ull | 0xace0ull;
+        // o_vt_14CorpseStrategy;
+        const uint32_t v1Value2 = call.reg(s2) + static_cast<uint32_t>(v1Value);
+        call.leave(v0, sym::o_vt_14CorpseStrategy.address);
+        call.leave(v1, v1Value2);
+        call.leave(a0, 2);
+        call.leave(a1, 0xffffffffu);
+    }
 nextStrategy:
     // type: v1 BurnMan
     as<BurnMan>(call.reg(v1))->strategy[0].vtable = call.reg(v0);
@@ -589,11 +610,14 @@ nextStrategy:
         if (call.checkpoint(32, kNextStrategy)) return;
         goto nextStrategy;
     }
-    call.leave(v0, 0x1a0000);
-    call.leave(s1, 3);
-    call.leave64(v0, call.reg64(v0) | 0xbe50ull);
-    call.leave(s3, 0xffffffff);
-    call.leave(s0, call.reg(s2) + call.reg(v0));
+    {
+        const uint64_t v0Value6 = 0x1a0000ull | 0xbe50ull;
+        const uint32_t s0Value = call.reg(s2) + static_cast<uint32_t>(v0Value6);
+        call.leave64(v0, v0Value6);
+        call.leave(s0, s0Value);
+        call.leave(s1, 3);
+        call.leave(s3, 0xffffffffu);
+    }
 nextHud:
     call.move(a0, s0);
     call.leave(s1, call.reg(s1) - 0x1);
@@ -605,11 +629,14 @@ afterHud:
         if (call.checkpoint(32, kNextHud)) return;
         goto nextHud;
     }
-    call.leave(v0, 0x1b0000);
-    call.leave(s1, 9);
-    call.leave64(v0, call.reg64(v0) | 0x1e10ull);
-    call.leave(s3, 0xffffffff);
-    call.leave(s0, call.reg(s2) + call.reg(v0));
+    {
+        const uint64_t v0Value7 = 0x1b0000ull | 0x1e10ull;
+        const uint32_t s0Value2 = call.reg(s2) + static_cast<uint32_t>(v0Value7);
+        call.leave64(v0, v0Value7);
+        call.leave(s0, s0Value2);
+        call.leave(s1, 9);
+        call.leave(s3, 0xffffffffu);
+    }
 nextBody:
     call.leave(a0, call.reg(s0) + 0x10);
     call.leave(s1, call.reg(s1) - 0x1);
@@ -621,14 +648,18 @@ afterDebrisBody:
         if (call.checkpoint(32, kNextBody)) return;
         goto nextBody;
     }
-    call.leave(a0, 0x1b0000);
-    call.leave64(a0, call.reg64(a0) | 0x2a50ull);
-    call.leave(a0, call.reg(s2) + call.reg(a0));
+    {
+        const uint64_t a0Value5 = 0x1b0000ull | 0x2a50ull;
+        const uint32_t a0Value6 = call.reg(s2) + static_cast<uint32_t>(a0Value5);
+        call.leave(a0, a0Value6);
+    }
     if (call.callGuest(8, kAmbientSoundManagerCtor, kAfterAmbientSoundManager)) return;
 afterAmbientSoundManager:
-    call.leave(a0, 0x1b0000);
-    call.leave64(a0, call.reg64(a0) | 0x3950ull);
-    call.leave(a0, call.reg(s2) + call.reg(a0));
+    {
+        const uint64_t a0Value7 = 0x1b0000ull | 0x3950ull;
+        const uint32_t a0Value8 = call.reg(s2) + static_cast<uint32_t>(a0Value7);
+        call.leave(a0, a0Value8);
+    }
     if (call.callGuest(8, kPhoneSoundCtor, kAfterPhoneSound)) return;
     goto afterPhoneSound;
     call.leave(a0, call.reg(s2) + call.reg(a0));

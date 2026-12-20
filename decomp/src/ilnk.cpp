@@ -4,6 +4,7 @@
 #include "records/GameBss.h"
 #include <bit>
 using tmb::decomp::as;
+using tmb::decomp::wide;
 using tmb::decomp::records::GameBss;
 #include "tmb/decomp/ps2float.h"
 #include "tmb/decomp/routine.h"
@@ -242,26 +243,34 @@ TMB_ROUTINE(0x1d6aa8, "ilnkListFill__FP9_ilnklistiPib", calls, none)
     if (static_cast<int64_t>(call.reg64(a1)) <= 0)
         goto lastNode;
 nextNode:
-    call.leave(v1, call.reg(t0) - 0x1);
-    call.leave(v0, call.reg(t0) + 1);
-    as<IlnkList>(call.reg(a0))->next = call.reg(v1);
-    call.move(t0, v0);
-    as<IlnkList>(call.reg(a0))->inUse = call.reg(a3);
-    call.leave(v1, static_cast<int64_t>(call.reg64(t0)) < static_cast<int64_t>(call.reg64(a1)));
-    as<IlnkList>(call.reg(a0))->prev = call.reg(v0);
-    call.leave(a0, call.reg(a0) + 0xc);
+    {
+        const uint32_t v1Value = call.reg(t0) - 0x1;
+        const uint32_t v0Value = call.reg(t0) + 1;
+        as<IlnkList>(call.reg(a0))->next = v1Value;
+        as<IlnkList>(call.reg(a0))->inUse = call.reg(a3);
+        const uint32_t v1Value2 = static_cast<int64_t>(wide(v0Value)) < static_cast<int64_t>(call.reg64(a1));
+        as<IlnkList>(call.reg(a0))->prev = v0Value;
+        const uint32_t a0Value = call.reg(a0) + 0xc;
+        call.leave(v0, v0Value);
+        call.leave(v1, v1Value2);
+        call.leave(a0, a0Value);
+        call.leave(t0, v0Value);
+    }
     if (call.reg64(v1) != 0)
     {
         if (call.checkpoint(32, kNextNode)) return;
         goto nextNode;
     }
 lastNode:
-    call.leave(v1, call.reg(t0) - 0x1);
-    call.leave(v0, 0xffffffff);
-    as<IlnkList>(call.reg(a0))->prev = call.reg(v0);
-    as<IlnkList>(call.reg(a0))->inUse = call.reg(a3);
-    as<IlnkList>(call.reg(a0))->next = call.reg(v1);
-    as<IntCell>(call.reg(a2))->value = call.reg(t0);
+    {
+        const uint32_t v1Value3 = call.reg(t0) - 0x1;
+        as<IlnkList>(call.reg(a0))->prev = 0xffffffffu;
+        as<IlnkList>(call.reg(a0))->inUse = call.reg(a3);
+        as<IlnkList>(call.reg(a0))->next = v1Value3;
+        as<IntCell>(call.reg(a2))->value = call.reg(t0);
+        call.leave(v0, 0xffffffffu);
+        call.leave(v1, v1Value3);
+    }
     return;
 }
 TMB_RESUMES(0x1d6aa8, 0x1d6ab8u, 0x1d6adcu);

@@ -51,6 +51,7 @@ TMB_ROUTINE(0x1eeafc, "sysZeroQBuf", calls, none)
 #include "records/Infile.h"
 #include <bit>
 using tmb::decomp::as;
+using tmb::decomp::wide;
 using tmb::decomp::records::GameConst;
 using tmb::decomp::records::Infile;
 #include "smalldata.h"
@@ -119,13 +120,18 @@ TMB_ROUTINE(0x1ee8d8, "strFileOpen__FP7StrFilePc", calls, none)
         return;
     }
     call.open64(0x2a0, {{s2, 0x270}, {s1, 0x260}, {s0, 0x250}, {ra, 0x290}, {s3, 0x280}});
-    call.leave(v0, 0x500000);
-    call.move(s2, a1);
-    call.leave(v1, call.read<uint16_t>((call.reg(v0) - 0x4590)));
-    call.move(s1, a0);
-    call.move(a0, s2);
-    call.leave(s0, 0);
-    as<StrFileOpenFrame>(call.sp())->backslashPrefix = call.reg(v1);
+    {
+        const uint64_t a1Value = call.reg64(a1);
+        const uint32_t v1Value = call.read<uint16_t>((0x500000u - 0x4590));
+        const uint64_t a0Value = call.reg64(a0);
+        as<StrFileOpenFrame>(call.sp())->backslashPrefix = v1Value;
+        call.leave(v0, 0x500000);
+        call.leave(v1, v1Value);
+        call.leave64(a0, a1Value);
+        call.leave(s0, 0);
+        call.leave64(s1, a0Value);
+        call.leave64(s2, a1Value);
+    }
     if (call.callGuest(8, kStrlen, kAfterStrlen)) return;
 afterStrlen:
     call.move(t3, v0);
@@ -147,25 +153,40 @@ nextChar:
         if (c)
             goto notSlash;
     }
-    call.leave(v1, call.reg(a3) + call.reg(s0));
-    call.leave(v0, 0x5c);
-    call.write<uint8_t>(call.reg(v1), call.reg(v0));
-    call.leave(s0, call.reg(s0) + 1);
+    {
+        const uint32_t v1Value2 = call.reg(a3) + call.reg(s0);
+        call.write<uint8_t>(v1Value2, 0x5cu);
+        const uint32_t s0Value = call.reg(s0) + 1;
+        call.leave(v0, 0x5c);
+        call.leave(v1, v1Value2);
+        call.leave(s0, s0Value);
+    }
     goto charDone;
 notSlash:
-    call.leave(a0, call.reg(t1) - 0x20);
-    call.leave(v1, call.reg(v1) + 0x6211);
-    call.leave(a1, call.reg(a3) + call.reg(s0));
-    call.leave(v1, call.reg(t1) + call.reg(v1));
-    call.leave(s0, call.reg(s0) + 1);
-    call.leave(v0, element<&GameConst::ctype>(call.reg(v1)));
-    call.leave64(v0, call.reg64(v0) & 0x2ull);
+    {
+        const uint32_t a0Value2 = call.reg(t1) - 0x20;
+        const uint32_t v1Value3 = call.reg(v1) + 0x6211;
+        const uint32_t a1Value2 = call.reg(a3) + call.reg(s0);
+        const uint32_t v1Value4 = call.reg(t1) + v1Value3;
+        const uint32_t s0Value2 = call.reg(s0) + 1;
+        const uint32_t ctype = element<&GameConst::ctype>(v1Value4);
+        const uint64_t v0Value = wide(ctype) & 0x2ull;
+        call.leave64(v0, v0Value);
+        call.leave(v1, v1Value4);
+        call.leave(a0, a0Value2);
+        call.leave(a1, a1Value2);
+        call.leave(s0, s0Value2);
+    }
     if (call.reg64(v0) == 0)
         call.leave64(a0, call.reg64(t1));
     call.write<uint8_t>(call.reg(a1), call.reg(a0));
 charDone:
-    call.leave(t2, call.reg(t2) + 1);
-    call.leave(v0, static_cast<int64_t>(call.reg64(t2)) < static_cast<int64_t>(call.reg64(t3)));
+    {
+        const uint32_t t2Value = call.reg(t2) + 1;
+        const uint32_t v0Value2 = static_cast<int64_t>(wide(t2Value)) < static_cast<int64_t>(call.reg64(t3));
+        call.leave(v0, v0Value2);
+        call.leave(t2, t2Value);
+    }
     {
         const bool c = call.reg64(v0) != 0;
         call.leave(v0, call.reg(s2) + call.reg(t2));
@@ -178,12 +199,18 @@ charDone:
     call.leave(v0, call.reg(a3) + call.reg(s0));
     goto terminate;
 emptyName:
-    call.leave(a3, call.sp() + offsetof(StrFileOpenFrame, discName));
-    call.leave(t4, 0x500000);
-    call.leave(a2, call.sp() + offsetof(StrFileOpenFrame, backslashPrefix));
-    call.leave(t0, 0x500000);
-    call.leave(s3, call.reg(s1) + 4);
-    call.leave(v0, call.reg(a3) + call.reg(s0));
+    {
+        const uint32_t a3Value = call.sp() + offsetof(StrFileOpenFrame, discName);
+        const uint32_t a2Value = call.sp() + offsetof(StrFileOpenFrame, backslashPrefix);
+        const uint32_t s3Value = call.reg(s1) + 4;
+        const uint32_t v0Value3 = a3Value + call.reg(s0);
+        call.leave(v0, v0Value3);
+        call.leave(a2, a2Value);
+        call.leave(a3, a3Value);
+        call.leave(t0, 0x500000);
+        call.leave(t4, 0x500000);
+        call.leave(s3, s3Value);
+    }
 terminate:
     call.leave(a1, call.reg(t4) - 0x4588);
     call.write<uint8_t>(call.reg(v0), 0);
@@ -206,19 +233,24 @@ afterSceSifInitIopHeap:
     call.leave(a0, 0);
     if (call.callGuest(8, kSceCdDiskReady, kAfterSceCdDiskReady)) return;
 afterSceCdDiskReady:
-    call.leave(v1, 1);
-    sdata->isStrFileInit = call.reg(v1);
-    call.leave(a0, 0x20000);
+    {
+        sdata->isStrFileInit = 1u;
+        call.leave(v1, 1);
+        call.leave(a0, 0x20000);
+    }
 allocIopBuf:
     call.leave64(a0, call.reg64(a0) | 0x8010ull);
     if (call.callGuest(8, kSceSifAllocIopHeap, kAfterSceSifAllocIopHeap)) return;
 afterSceSifAllocIopHeap:
-    call.leave(a2, call.reg(v0) + 0xf);
-    call.leave(a0, 0x50);
-    call.leave(a2, call.reg(a2) >> 4);
-    as<Infile>(call.reg(s1))->iopBuf = call.reg(v0);
-    call.leave(a1, 5);
-    call.leave(a2, call.reg(a2) << 4);
+    {
+        const uint32_t a2Value2 = call.reg(v0) + 0xf;
+        const uint32_t a2Value3 = a2Value2 >> 4;
+        as<Infile>(call.reg(s1))->iopBuf = call.reg(v0);
+        const uint32_t a2Value4 = a2Value3 << 4;
+        call.leave(a0, 0x50);
+        call.leave(a1, 5);
+        call.leave(a2, a2Value4);
+    }
     if (call.callGuest(8, kSceCdStInit, kAfterSceCdStInit)) return;
 afterSceCdStInit:
     call.move(a0, s3);
@@ -230,9 +262,11 @@ afterFileCdSearchFile:
         call.leave(v0, as<Infile>(call.reg(s1))->fileSize);
         goto found;
     }
-    call.leave(a0, 0x4f0000);
-    call.move(a1, sp);
-    call.leave(a0, call.reg(a0) + 0x33d0);
+    {
+        const uint64_t a1Value3 = call.reg64(sp);
+        call.leave(a0, 0x4f33d0u);
+        call.leave64(a1, a1Value3);
+    }
     if (call.callGuest(8, kPrintf, kAfterPrintf)) return;
 afterPrintf:
     call.leave(v0, 0);

@@ -4,6 +4,7 @@
 #include "records/GameData.h"
 #include <bit>
 using tmb::decomp::as;
+using tmb::decomp::wide;
 using tmb::decomp::records::GameData;
 #include "tmb/decomp/ps2float.h"
 #include "tmb/decomp/routine.h"
@@ -111,29 +112,36 @@ TMB_ROUTINE(0x200c08, "audioDecCreate__FP8AudioDecPUcii", calls, none)
         return;
     }
     call.open64(0x20, {{s0, 0}, {ra, 0x10}});
-    call.move(v0, a3);
-    call.leave(a3, 6);
-    call.move(s0, a0);
-    element<&GameData::audioDec>(call.reg(s0) + 0x30) = call.reg(a1);
-    call.move(a0, v0);
-    element<&GameData::audioDec>(call.reg(s0) + 0x3c) = call.reg(a2);
-    call.leave(a1, 0x400);
-    element<&GameData::audioDec>(call.reg(s0)) = 0;
-    call.leave(a2, 0);
-    element<&GameData::audioDec>(call.reg(s0) + 0x2c) = 0;
-    element<&GameData::audioDec>(call.reg(s0) + 0x34) = 0;
-    element<&GameData::audioDec>(call.reg(s0) + 0x38) = 0;
-    element<&GameData::audioDec>(call.reg(s0) + 0x40) = 0;
-    element<&GameData::audioDec>(call.reg(s0) + 0x54) = 0;
-    element<&GameData::audioDec>(call.reg(s0) + 0x4c) = 0;
-    element<&GameData::audioDec>(call.reg(s0) + 0x50) = 0;
-    element<&GameData::audioDec>(call.reg(s0) + 0x48) = call.reg(v0);
+    {
+        const uint64_t a3Value = call.reg64(a3);
+        const uint64_t a0Value = call.reg64(a0);
+        element<&GameData::audioDec>(static_cast<uint32_t>(a0Value) + 0x30) = call.reg(a1);
+        element<&GameData::audioDec>(static_cast<uint32_t>(a0Value) + 0x3c) = call.reg(a2);
+        element<&GameData::audioDec>(static_cast<uint32_t>(a0Value)) = 0;
+        element<&GameData::audioDec>(static_cast<uint32_t>(a0Value) + 0x2c) = 0;
+        element<&GameData::audioDec>(static_cast<uint32_t>(a0Value) + 0x34) = 0;
+        element<&GameData::audioDec>(static_cast<uint32_t>(a0Value) + 0x38) = 0;
+        element<&GameData::audioDec>(static_cast<uint32_t>(a0Value) + 0x40) = 0;
+        element<&GameData::audioDec>(static_cast<uint32_t>(a0Value) + 0x54) = 0;
+        element<&GameData::audioDec>(static_cast<uint32_t>(a0Value) + 0x4c) = 0;
+        element<&GameData::audioDec>(static_cast<uint32_t>(a0Value) + 0x50) = 0;
+        element<&GameData::audioDec>(static_cast<uint32_t>(a0Value) + 0x48) = static_cast<uint32_t>(a3Value);
+        call.leave64(v0, a3Value);
+        call.leave64(a0, a3Value);
+        call.leave(a1, 0x400);
+        call.leave(a2, 0);
+        call.leave(a3, 6);
+        call.leave64(s0, a0Value);
+    }
     if (call.callGuest(8, kSndInitMovieSound, kAfterSndInitMovieSound)) return;
 afterSndInitMovieSound:
-    call.move(v1, v0);
-    element<&GameData::audioDec>(call.reg(s0) + 0x44) = call.reg(v1);
-    call.leave(v0, 0xffffffff);
-    call.leave(v0, static_cast<int64_t>(call.reg64(v0)) < static_cast<int64_t>(call.reg64(v1)));
+    {
+        const uint64_t v0Value = call.reg64(v0);
+        element<&GameData::audioDec>(call.reg(s0) + 0x44) = static_cast<uint32_t>(v0Value);
+        const uint32_t v0Value2 = static_cast<int64_t>(0xffffffffffffffffull) < static_cast<int64_t>(v0Value);
+        call.leave(v0, v0Value2);
+        call.leave64(v1, v0Value);
+    }
     return finish();
 }
 TMB_RESUMES(0x200c08, 0x200c5cu);
@@ -244,23 +252,36 @@ TMB_ROUTINE(0x200d90, "audioDecEndPut__FP8AudioDeci", leaf, none)
     default:
         return;
     }
-    call.move(a2, a0);
-    call.leave(v0, as<AudioDec>(call.reg(a2))->state);
+    {
+        const uint64_t a0Value = call.reg64(a0);
+        const uint32_t state = as<AudioDec>(static_cast<uint32_t>(a0Value))->state;
+        call.leave(v0, state);
+        call.leave64(a2, a0Value);
+    }
     if (call.reg64(v0) != 0)
     {
         call.leave(v0, as<AudioDec>(call.reg(a2))->put);
         goto advance;
     }
-    call.leave(a0, as<AudioDec>(call.reg(a2))->hdrCount);
-    call.leave(v0, 0x28);
-    call.leave(v0, call.reg(v0) - call.reg(a0));
-    call.leave(v1, static_cast<int64_t>(call.reg64(v0)) < static_cast<int64_t>(call.reg64(a1)));
+    {
+        const uint32_t hdrCount = as<AudioDec>(call.reg(a2))->hdrCount;
+        const uint32_t v0Value = 0x28u - hdrCount;
+        const uint32_t v1Value = static_cast<int64_t>(wide(v0Value)) < static_cast<int64_t>(call.reg64(a1));
+        call.leave(v0, v0Value);
+        call.leave(v1, v1Value);
+        call.leave(a0, hdrCount);
+    }
     if (call.reg64(v1) == 0)
         call.leave64(v0, call.reg64(a1));
-    call.move(v1, v0);
-    call.leave(a0, call.reg(a0) + call.reg(v1));
-    call.leave(v0, static_cast<int64_t>(call.reg64(a0)) < 40);
-    as<AudioDec>(call.reg(a2))->hdrCount = call.reg(a0);
+    {
+        const uint64_t v0Value2 = call.reg64(v0);
+        const uint32_t a0Value2 = call.reg(a0) + static_cast<uint32_t>(v0Value2);
+        const uint32_t v0Value3 = static_cast<int64_t>(wide(a0Value2)) < 40;
+        as<AudioDec>(call.reg(a2))->hdrCount = a0Value2;
+        call.leave(v0, v0Value3);
+        call.leave64(v1, v0Value2);
+        call.leave(a0, a0Value2);
+    }
     if (call.reg64(v0) != 0)
         goto headerCounted;
     call.leave(v0, 1);
@@ -279,12 +300,16 @@ advance:
         goto divided;
     }
 divided:
-    call.leave(v0, as<AudioDec>(call.reg(a2))->count);
-    call.leave(v1, as<AudioDec>(call.reg(a2))->totalBytes);
-    call.leave(v0, call.reg(v0) + call.reg(a1));
-    call.leave(v1, call.reg(v1) + call.reg(a1));
-    as<AudioDec>(call.reg(a2))->count = call.reg(v0);
-    as<AudioDec>(call.reg(a2))->totalBytes = call.reg(v1);
+    {
+        const uint32_t count = as<AudioDec>(call.reg(a2))->count;
+        const uint32_t totalBytes = as<AudioDec>(call.reg(a2))->totalBytes;
+        const uint32_t v0Value4 = count + call.reg(a1);
+        const uint32_t v1Value2 = totalBytes + call.reg(a1);
+        as<AudioDec>(call.reg(a2))->count = v0Value4;
+        as<AudioDec>(call.reg(a2))->totalBytes = v1Value2;
+        call.leave(v0, v0Value4);
+        call.leave(v1, v1Value2);
+    }
     call.leave64(a0, ctx->hi);
     as<AudioDec>(call.reg(a2))->put = call.reg(a0);
     return;
@@ -299,10 +324,14 @@ TMB_ROUTINE(0x200e10, "audioDecIsPreset__FP8AudioDec", leaf, none)
     {
         v0 = 2, v1 = 3, a0 = 4
     };
-    call.leave(v1, element<&GameData::audioDec>(call.reg(a0) + 0x48));
-    call.leave(v0, element<&GameData::audioDec>(call.reg(a0) + 0x54));
-    call.leave(v0, static_cast<int64_t>(call.reg64(v0)) < static_cast<int64_t>(call.reg64(v1)));
-    call.leave64(v0, call.reg64(v0) ^ 0x1ull);
+    {
+        const uint32_t audioDec = element<&GameData::audioDec>(call.reg(a0) + 0x48);
+        const uint32_t audioDec2 = element<&GameData::audioDec>(call.reg(a0) + 0x54);
+        const uint32_t v0Value = static_cast<int64_t>(wide(audioDec2)) < static_cast<int64_t>(wide(audioDec));
+        const uint64_t v0Value2 = wide(v0Value) ^ 0x1ull;
+        call.leave64(v0, v0Value2);
+        call.leave(v1, audioDec);
+    }
     return;
 }
 
@@ -329,23 +358,36 @@ TMB_ROUTINE(0x200e28, "audioDecStart__FP8AudioDec", calls, none)
         return;
     }
     call.open64(0x20, {{s0, 0}, {ra, 0x10}});
-    call.leave(v1, 0xffffffff);
-    call.move(s0, a0);
-    call.leave(v0, element<&GameData::audioDec>(call.reg(s0) + 0x48));
-    call.leave(a0, element<&GameData::audioDec>(call.reg(s0) + 0x44));
-    call.leave(v1, static_cast<int64_t>(call.reg64(v1)) < static_cast<int64_t>(call.reg64(v0)));
-    call.leave(a1, call.reg(v0) + 0x3ff);
-    call.leave(a2, element<&GameData::audioDec>(call.reg(s0) + 0x50));
+    {
+        const uint64_t a0Value = call.reg64(a0);
+        const uint32_t audioDec = element<&GameData::audioDec>(static_cast<uint32_t>(a0Value) + 0x48);
+        const uint32_t audioDec2 = element<&GameData::audioDec>(static_cast<uint32_t>(a0Value) + 0x44);
+        const uint32_t v1Value = static_cast<int64_t>(0xffffffffffffffffull) < static_cast<int64_t>(wide(audioDec));
+        const uint32_t a1Value = audioDec + 0x3ff;
+        const uint32_t audioDec3 = element<&GameData::audioDec>(static_cast<uint32_t>(a0Value) + 0x50);
+        call.leave(v0, audioDec);
+        call.leave(v1, v1Value);
+        call.leave(a0, audioDec2);
+        call.leave(a1, a1Value);
+        call.leave(a2, audioDec3);
+        call.leave64(s0, a0Value);
+    }
     if (call.reg64(v1) != 0)
         call.leave64(a1, call.reg64(v0));
-    call.leave(a1, static_cast<uint32_t>(static_cast<int32_t>(call.reg(a1)) >> 10));
-    call.leave(a1, call.reg(a1) << 10);
-    call.leave(a2, call.reg(a0) + call.reg(a2));
+    {
+        const uint32_t a1Value2 = static_cast<uint32_t>(static_cast<int32_t>(call.reg(a1)) >> 10);
+        const uint32_t a1Value3 = a1Value2 << 10;
+        const uint32_t a2Value = call.reg(a0) + call.reg(a2);
+        call.leave(a1, a1Value3);
+        call.leave(a2, a2Value);
+    }
     if (call.callGuest(8, kSndStartMovieSound, kAfterSndStartMovieSound)) return;
 afterSndStartMovieSound:
-    call.leave(v1, 2);
-    element<&GameData::audioDec>(call.reg(s0)) = call.reg(v1);
-    call.leave(v0, 1);
+    {
+        element<&GameData::audioDec>(call.reg(s0)) = 2u;
+        call.leave(v0, 1);
+        call.leave(v1, 2);
+    }
     return finish();
 }
 TMB_RESUMES(0x200e28, 0x200e64u);
@@ -408,10 +450,14 @@ TMB_ROUTINE(0x200e80, "audioDecSendToIOP__FP8AudioDec", calls, none)
         return;
     }
     call.open64(0x40, {{s1, 0x20}, {s0, 0x10}, {ra, 0x30}});
-    call.leave(v0, 1);
-    call.move(s0, a0);
-    call.leave(v1, element<&GameData::audioDec>(call.reg(s0)));
-    call.leave(s1, 0);
+    {
+        const uint64_t a0Value = call.reg64(a0);
+        const uint32_t audioDec = element<&GameData::audioDec>(static_cast<uint32_t>(a0Value));
+        call.leave(v0, 1);
+        call.leave(v1, audioDec);
+        call.leave64(s0, a0Value);
+        call.leave(s1, 0);
+    }
     if (call.reg64(v1) == call.reg64(v0))
         goto preset;
     call.leave(v0, static_cast<int64_t>(call.reg64(v1)) < 2);
@@ -452,11 +498,15 @@ preset:
     }
 presetDivided:
     bozo::div(ctx->hi, ctx->lo, call.reg(v1), call.reg(v0));
-    call.leave(a0, element<&GameData::audioDec>(call.reg(s0) + 0x44));
-    call.leave(v0, call.reg(v0) - call.reg(v1));
-    as<AudioDecSendToIOPFrame>(call.sp())->iopArea1 = 0;
-    as<AudioDecSendToIOPFrame>(call.sp())->iopArea0Size = call.reg(v0);
-    as<AudioDecSendToIOPFrame>(call.sp())->iopArea1Size = 0;
+    {
+        const uint32_t audioDec2 = element<&GameData::audioDec>(call.reg(s0) + 0x44);
+        const uint32_t v0Value = call.reg(v0) - call.reg(v1);
+        as<AudioDecSendToIOPFrame>(call.sp())->iopArea1 = 0;
+        as<AudioDecSendToIOPFrame>(call.sp())->iopArea0Size = v0Value;
+        as<AudioDecSendToIOPFrame>(call.sp())->iopArea1Size = 0;
+        call.leave(v0, v0Value);
+        call.leave(a0, audioDec2);
+    }
     call.leave64(a1, ctx->hi);
     call.leave(a0, call.reg(a0) + call.reg(a1));
     as<AudioDecSendToIOPFrame>(call.sp())->iopArea0 = call.reg(a0);
@@ -464,16 +514,25 @@ presetDivided:
 playing:
      if (call.callGuest(8, kSndGetTransStatus, kAfterSndGetTransStatus)) return;
 afterSndGetTransStatus:
-    call.leave(v1, 0xff0000);
-    call.leave(t1, element<&GameData::audioDec>(call.reg(s0) + 0x44));
-    call.leave64(v1, call.reg64(v1) | 0xffffull);
-    call.move(a0, sp);
-    call.leave64(v0, call.reg64(v0) & call.reg64(v1));
-    call.leave64(a1, call.reg64(sp) | 0x4ull);
-    call.leave(t1, call.reg(v0) - call.reg(t1));
-    call.leave64(a2, call.reg64(sp) | 0x8ull);
-    call.leave64(a3, call.reg64(sp) | 0xcull);
-    call.move(t0, s0);
+    {
+        const uint32_t audioDec3 = element<&GameData::audioDec>(call.reg(s0) + 0x44);
+        const uint64_t v1Value = 0xff0000ull | 0xffffull;
+        const uint64_t a0Value2 = call.reg64(sp);
+        const uint64_t v0Value2 = call.reg64(v0) & v1Value;
+        const uint64_t a1Value = call.reg64(sp) | 0x4ull;
+        const uint32_t t1Value = static_cast<uint32_t>(v0Value2) - audioDec3;
+        const uint64_t a2Value = call.reg64(sp) | 0x8ull;
+        const uint64_t a3Value = call.reg64(sp) | 0xcull;
+        const uint64_t s0Value = call.reg64(s0);
+        call.leave64(v0, v0Value2);
+        call.leave64(v1, v1Value);
+        call.leave64(a0, a0Value2);
+        call.leave64(a1, a1Value);
+        call.leave64(a2, a2Value);
+        call.leave64(a3, a3Value);
+        call.leave64(t0, s0Value);
+        call.leave(t1, t1Value);
+    }
     if (call.callGuest(8, kIopGetArea, kAfterIopGetArea)) return;
 afterIopGetArea:
     call.leave(a3, element<&GameData::audioDec>(call.reg(s0) + 0x38));
@@ -481,13 +540,18 @@ afterIopGetArea:
 areaReady:
     call.leave(a3, element<&GameData::audioDec>(call.reg(s0) + 0x38));
 haveCount:
-    call.leave(a0, 0xffffffff);
-    call.leave(v0, element<&GameData::audioDec>(call.reg(s0) + 0x34));
-    call.leave(a1, element<&GameData::audioDec>(call.reg(s0) + 0x3c));
-    call.leave(a0, static_cast<int64_t>(call.reg64(a0)) < static_cast<int64_t>(call.reg64(a3)));
-    call.leave(v0, call.reg(v0) - call.reg(a3));
-    call.leave(v1, call.reg(a3) + 0x3ff);
-    call.leave(v0, call.reg(v0) + call.reg(a1));
+    {
+        const uint32_t audioDec4 = element<&GameData::audioDec>(call.reg(s0) + 0x34);
+        const uint32_t audioDec5 = element<&GameData::audioDec>(call.reg(s0) + 0x3c);
+        const uint32_t a0Value3 = static_cast<int64_t>(0xffffffffffffffffull) < static_cast<int64_t>(call.reg64(a3));
+        const uint32_t v0Value3 = audioDec4 - call.reg(a3);
+        const uint32_t v1Value2 = call.reg(a3) + 0x3ff;
+        const uint32_t v0Value4 = v0Value3 + audioDec5;
+        call.leave(v0, v0Value4);
+        call.leave(v1, v1Value2);
+        call.leave(a0, a0Value3);
+        call.leave(a1, audioDec5);
+    }
     if (call.reg64(a0) != 0)
         call.leave64(v1, call.reg64(a3));
     bozo::div(ctx->hi, ctx->lo, call.reg(v0), call.reg(a1));
@@ -498,24 +562,39 @@ haveCount:
         goto readDivided;
     }
 readDivided:
-    call.leave(v1, static_cast<uint32_t>(static_cast<int32_t>(call.reg(v1)) >> 10));
-    call.leave(t4, as<AudioDecSendToIOPFrame>(call.sp())->iopArea0Size);
-    call.leave(v1, call.reg(v1) << 10);
-    call.leave(t5, as<AudioDecSendToIOPFrame>(call.sp())->iopArea1Size);
-    call.leave(t2, element<&GameData::audioDec>(call.reg(s0) + 0x30));
-    call.leave(a0, call.reg(t4) + call.reg(t5));
-    call.leave(a0, static_cast<int64_t>(call.reg64(a0)) < 1024);
+    {
+        const uint32_t v1Value3 = static_cast<uint32_t>(static_cast<int32_t>(call.reg(v1)) >> 10);
+        const uint32_t iopArea0Size = as<AudioDecSendToIOPFrame>(call.sp())->iopArea0Size;
+        const uint32_t v1Value4 = v1Value3 << 10;
+        const uint32_t iopArea1Size = as<AudioDecSendToIOPFrame>(call.sp())->iopArea1Size;
+        const uint32_t audioDec6 = element<&GameData::audioDec>(call.reg(s0) + 0x30);
+        const uint32_t a0Value4 = iopArea0Size + iopArea1Size;
+        const uint32_t a0Value5 = static_cast<int64_t>(wide(a0Value4)) < 1024;
+        call.leave(v1, v1Value4);
+        call.leave(a0, a0Value5);
+        call.leave(t2, audioDec6);
+        call.leave(t4, iopArea0Size);
+        call.leave(t5, iopArea1Size);
+    }
     call.leave64(a2, ctx->hi);
-    call.leave(t1, call.reg(a1) - call.reg(a2));
-    call.leave(t0, call.reg(t2) + call.reg(a2));
-    call.leave(v0, static_cast<int64_t>(call.reg64(v1)) < static_cast<int64_t>(call.reg64(t1)));
+    {
+        const uint32_t t1Value2 = call.reg(a1) - call.reg(a2);
+        const uint32_t t0Value = call.reg(t2) + call.reg(a2);
+        const uint32_t v0Value5 = static_cast<int64_t>(call.reg64(v1)) < static_cast<int64_t>(wide(t1Value2));
+        call.leave(v0, v0Value5);
+        call.leave(t0, t0Value);
+        call.leave(t1, t1Value2);
+    }
     if (call.reg64(v0) != 0)
         call.leave64(t1, call.reg64(v1));
     call.leave(t3, call.reg(v1) - call.reg(t1));
     if (call.reg64(a0) != 0)
         goto sent;
-    call.leave(v0, call.reg(t1) + call.reg(t3));
-    call.leave(v0, static_cast<int64_t>(call.reg64(v0)) < 1024);
+    {
+        const uint32_t v0Value6 = call.reg(t1) + call.reg(t3);
+        const uint32_t v0Value7 = static_cast<int64_t>(wide(v0Value6)) < 1024;
+        call.leave(v0, v0Value7);
+    }
     if (call.reg64(v0) != 0)
     {
         call.leave(a0, as<AudioDec>(call.reg(s0))->iopLastPos);
@@ -586,12 +665,19 @@ TMB_ROUTINE(0x201030, "iopGetArea__FPiT0T0T0P8AudioDeci", leaf, none)
     default:
         return;
     }
-    call.move(t2, t0);
-    call.move(t4, a0);
-    call.leave(v1, element<&GameData::audioDec>(call.reg(t2) + 0x48));
-    call.leave(t0, 0xffffffff);
-    call.leave(t3, element<&GameData::audioDec>(call.reg(t2) + 0x4c));
-    call.leave(t1, call.reg(t1) + call.reg(v1));
+    {
+        const uint64_t t0Value = call.reg64(t0);
+        const uint64_t a0Value = call.reg64(a0);
+        const uint32_t audioDec = element<&GameData::audioDec>(static_cast<uint32_t>(t0Value) + 0x48);
+        const uint32_t audioDec2 = element<&GameData::audioDec>(static_cast<uint32_t>(t0Value) + 0x4c);
+        const uint32_t t1Value = call.reg(t1) + audioDec;
+        call.leave(v1, audioDec);
+        call.leave(t0, 0xffffffffu);
+        call.leave(t1, t1Value);
+        call.leave64(t2, t0Value);
+        call.leave(t3, audioDec2);
+        call.leave64(t4, a0Value);
+    }
     if (call.reg64(v1) == 0)
     {
         ctx->pc = 0x20104c;
@@ -599,20 +685,34 @@ TMB_ROUTINE(0x201030, "iopGetArea__FPiT0T0T0P8AudioDeci", leaf, none)
         goto divided;
     }
 divided:
-    call.leave(t1, call.reg(t1) - call.reg(t3));
-    call.leave(a0, call.reg(v1) - call.reg(t3));
-    call.leave(t1, call.reg(t1) - 0x400);
+    {
+        const uint32_t t1Value2 = call.reg(t1) - call.reg(t3);
+        const uint32_t a0Value2 = call.reg(v1) - call.reg(t3);
+        const uint32_t t1Value3 = t1Value2 - 0x400;
+        call.leave(a0, a0Value2);
+        call.leave(t1, t1Value3);
+    }
     bozo::div(ctx->hi, ctx->lo, call.reg(t1), call.reg(v1));
     call.leave64(v0, ctx->hi);
-    call.move(t1, v0);
-    call.leave(t0, static_cast<int64_t>(call.reg64(t0)) < static_cast<int64_t>(call.reg64(t1)));
-    call.leave(v0, call.reg(t1) + 0x3ff);
+    {
+        const uint64_t v0Value = call.reg64(v0);
+        const uint32_t t0Value2 = static_cast<int64_t>(call.reg64(t0)) < static_cast<int64_t>(v0Value);
+        const uint32_t v0Value2 = static_cast<uint32_t>(v0Value) + 0x3ff;
+        call.leave(v0, v0Value2);
+        call.leave(t0, t0Value2);
+        call.leave64(t1, v0Value);
+    }
     if (call.reg64(t0) != 0)
         call.leave64(v0, call.reg64(t1));
-    call.leave(v0, static_cast<uint32_t>(static_cast<int32_t>(call.reg(v0)) >> 10));
-    call.leave(t1, call.reg(v0) << 10);
-    call.leave(a0, static_cast<int64_t>(call.reg64(a0)) < static_cast<int64_t>(call.reg64(t1)));
-    call.leave(v0, element<&GameData::audioDec>(call.reg(t2) + 0x44));
+    {
+        const uint32_t v0Value3 = static_cast<uint32_t>(static_cast<int32_t>(call.reg(v0)) >> 10);
+        const uint32_t t1Value4 = v0Value3 << 10;
+        const uint32_t a0Value3 = static_cast<int64_t>(call.reg64(a0)) < static_cast<int64_t>(wide(t1Value4));
+        const uint32_t audioDec3 = element<&GameData::audioDec>(call.reg(t2) + 0x44);
+        call.leave(v0, audioDec3);
+        call.leave(a0, a0Value3);
+        call.leave(t1, t1Value4);
+    }
     if (call.reg64(a0) != 0)
         goto wraps;
     call.leave(v0, call.reg(v0) + call.reg(t3));
@@ -622,19 +722,23 @@ divided:
     as<IntCell>(call.reg(a3))->value = 0;
     return;
 wraps:
-    call.leave(v0, call.reg(v0) + call.reg(t3));
-    as<IntCell>(call.reg(t4))->value = call.reg(v0);
-    call.leave(v0, element<&GameData::audioDec>(call.reg(t2) + 0x4c));
-    call.leave(v1, element<&GameData::audioDec>(call.reg(t2) + 0x48));
-    call.leave(v1, call.reg(v1) - call.reg(v0));
-    as<IntCell>(call.reg(a1))->value = call.reg(v1);
-    call.leave(v0, element<&GameData::audioDec>(call.reg(t2) + 0x44));
-    as<IntCell>(call.reg(a2))->value = call.reg(v0);
-    call.leave(v1, element<&GameData::audioDec>(call.reg(t2) + 0x4c));
-    call.leave(v0, element<&GameData::audioDec>(call.reg(t2) + 0x48));
-    call.leave(v0, call.reg(v0) - call.reg(v1));
-    call.leave(v0, call.reg(t1) - call.reg(v0));
-    as<IntCell>(call.reg(a3))->value = call.reg(v0);
+    {
+        const uint32_t v0Value4 = call.reg(v0) + call.reg(t3);
+        as<IntCell>(call.reg(t4))->value = v0Value4;
+        const uint32_t audioDec4 = element<&GameData::audioDec>(call.reg(t2) + 0x4c);
+        const uint32_t audioDec5 = element<&GameData::audioDec>(call.reg(t2) + 0x48);
+        const uint32_t v1Value = audioDec5 - audioDec4;
+        as<IntCell>(call.reg(a1))->value = v1Value;
+        const uint32_t audioDec6 = element<&GameData::audioDec>(call.reg(t2) + 0x44);
+        as<IntCell>(call.reg(a2))->value = audioDec6;
+        const uint32_t audioDec7 = element<&GameData::audioDec>(call.reg(t2) + 0x4c);
+        const uint32_t audioDec8 = element<&GameData::audioDec>(call.reg(t2) + 0x48);
+        const uint32_t v0Value5 = audioDec8 - audioDec7;
+        const uint32_t v0Value6 = call.reg(t1) - v0Value5;
+        as<IntCell>(call.reg(a3))->value = v0Value6;
+        call.leave(v0, v0Value6);
+        call.leave(v1, audioDec7);
+    }
     return;
 }
 TMB_RESUMES(0x201030, 0x201050u, 0x2010a0u);
@@ -687,29 +791,49 @@ TMB_ROUTINE(0x2010d8, "sendToIOP2area__FiiiiPUciT4i", calls, none)
         return;
     }
     call.open64(0xa0, {{s3, 0x30}, {s1, 0x10}, {s0, 0}, {s7, 0x70}, {fp, 0x80}, {s6, 0x60}, {s5, 0x50}, {s4, 0x40}, {ra, 0x90}, {s2, 0x20}});
-    call.move(s3, a1);
-    call.move(s1, t3);
-    call.move(s0, t1);
-    call.leave(v1, call.reg(s3) + call.reg(a3));
-    call.leave(s7, call.reg(s0) + call.reg(s1));
-    call.move(fp, a2);
-    call.move(s5, a0);
-    call.move(s4, t0);
-    call.leave(v0, static_cast<int64_t>(call.reg64(v1)) < static_cast<int64_t>(call.reg64(s7)));
-    call.move(s6, t2);
+    {
+        const uint64_t a1Value = call.reg64(a1);
+        const uint64_t t3Value = call.reg64(t3);
+        const uint64_t t1Value = call.reg64(t1);
+        const uint32_t v1Value = static_cast<uint32_t>(a1Value) + call.reg(a3);
+        const uint32_t s7Value = static_cast<uint32_t>(t1Value) + static_cast<uint32_t>(t3Value);
+        const uint64_t a2Value = call.reg64(a2);
+        const uint64_t a0Value = call.reg64(a0);
+        const uint64_t t0Value = call.reg64(t0);
+        const uint32_t v0Value = static_cast<int64_t>(wide(v1Value)) < static_cast<int64_t>(wide(s7Value));
+        const uint64_t t2Value = call.reg64(t2);
+        call.leave(v0, v0Value);
+        call.leave(v1, v1Value);
+        call.leave64(s0, t1Value);
+        call.leave64(s1, t3Value);
+        call.leave64(s3, a1Value);
+        call.leave64(s4, t0Value);
+        call.leave64(s5, a0Value);
+        call.leave64(s6, t2Value);
+        call.leave(s7, s7Value);
+        call.leave64(fp, a2Value);
+    }
     if (call.reg64(v0) == 0)
         goto sized;
-    call.leave(v1, call.reg(s7) - call.reg(v1));
-    call.leave(v0, static_cast<int64_t>(call.reg64(v1)) < static_cast<int64_t>(call.reg64(s1)));
+    {
+        const uint32_t v1Value2 = call.reg(s7) - call.reg(v1);
+        const uint32_t v0Value2 = static_cast<int64_t>(wide(v1Value2)) < static_cast<int64_t>(call.reg64(s1));
+        call.leave(v0, v0Value2);
+        call.leave(v1, v1Value2);
+    }
     if (call.reg64(v0) != 0)
     {
         call.leave(s1, call.reg(s1) - call.reg(v1));
         goto fitsInS1;
     }
-    call.leave(v0, call.reg(v1) - call.reg(s1));
-    call.leave(s0, call.reg(s0) - call.reg(v0));
-    call.leave(s1, 0);
-    call.move(s7, s0);
+    {
+        const uint32_t v0Value3 = call.reg(v1) - call.reg(s1);
+        const uint32_t s0Value = call.reg(s0) - v0Value3;
+        call.leave(v0, v0Value3);
+        call.leave(s0, s0Value);
+        call.leave(s1, 0);
+        call.leave(s7, s0Value);
+    }
     goto sized;
 fitsInS1:
     call.leave(s7, call.reg(s0) + call.reg(s1));
@@ -728,10 +852,15 @@ afterSendToIOP1:
     call.leave(a2, call.reg(s0) - call.reg(s3));
     if (call.callGuest(8, kSendToIOP, kAfterSendToIOP2)) return;
 afterSendToIOP2:
-    call.leave(a0, call.reg(fp) + call.reg(s0));
-    call.move(a1, s6);
-    call.leave(a0, call.reg(a0) - call.reg(s3));
-    call.move(a2, s1);
+    {
+        const uint32_t a0Value2 = call.reg(fp) + call.reg(s0);
+        const uint64_t s6Value = call.reg64(s6);
+        const uint32_t a0Value3 = a0Value2 - call.reg(s3);
+        const uint64_t s1Value = call.reg64(s1);
+        call.leave(a0, a0Value3);
+        call.leave64(a1, s6Value);
+        call.leave64(a2, s1Value);
+    }
     if (call.callGuest(8, kSendToIOP, kAfterSendToIOP3)) return;
 afterSendToIOP3:
     call.move(v0, s7);
@@ -750,10 +879,15 @@ afterSendToIOP4:
     call.move(a2, s2);
     if (call.callGuest(8, kSendToIOP, kAfterSendToIOP5)) return;
 afterSendToIOP5:
-    call.leave(a1, call.reg(s6) + call.reg(s3));
-    call.leave(a2, call.reg(s1) - call.reg(s2));
-    call.leave(a1, call.reg(a1) - call.reg(s0));
-    call.move(a0, fp);
+    {
+        const uint32_t a1Value2 = call.reg(s6) + call.reg(s3);
+        const uint32_t a2Value2 = call.reg(s1) - call.reg(s2);
+        const uint32_t a1Value3 = a1Value2 - call.reg(s0);
+        const uint64_t fpValue = call.reg64(fp);
+        call.leave64(a0, fpValue);
+        call.leave(a1, a1Value3);
+        call.leave(a2, a2Value2);
+    }
     if (call.callGuest(8, kSendToIOP, kAfterSendToIOP6)) return;
 afterSendToIOP6:
     call.move(v0, s7);
@@ -869,15 +1003,21 @@ TMB_ROUTINE(0x2012b0, "audioDecPause__FP8AudioDec", calls, none)
         return;
     }
     call.open64(0x20, {{s0, 0}, {ra, 0x10}});
-    call.leave(v0, 3);
-    call.move(s0, a0);
-    as<AudioDec>(call.reg(s0))->state = call.reg(v0);
+    {
+        const uint64_t a0Value = call.reg64(a0);
+        as<AudioDec>(static_cast<uint32_t>(a0Value))->state = 3u;
+        call.leave(v0, 3);
+        call.leave64(s0, a0Value);
+    }
     if (call.callGuest(8, kSndPauseMovieSound, kAfterSndPauseMovieSound)) return;
 afterSndPauseMovieSound:
-    call.leave(v1, as<AudioDec>(call.reg(s0))->iopBuff);
-    call.leave(v0, call.reg(v0) - call.reg(v1));
-    as<AudioDec>(call.reg(s0))->iopPausePos = call.reg(v0);
-    call.leave(v0, 1);
+    {
+        const uint32_t iopBuff = as<AudioDec>(call.reg(s0))->iopBuff;
+        const uint32_t v0Value = call.reg(v0) - iopBuff;
+        as<AudioDec>(call.reg(s0))->iopPausePos = v0Value;
+        call.leave(v0, 1);
+        call.leave(v1, iopBuff);
+    }
     return finish();
 }
 TMB_RESUMES(0x2012b0, 0x2012ccu);

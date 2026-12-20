@@ -7,6 +7,7 @@ using tmb::decomp::records::VideoDec;
 #include "records/GifAdQword.h"
 #include "records/GifTag.h"
 using tmb::decomp::as;
+using tmb::decomp::wide;
 using tmb::decomp::records::GifAdQword;
 using tmb::decomp::records::GifTag;
 #include "smalldata.h"
@@ -241,11 +242,14 @@ TMB_ROUTINE(0x1c1310, "dispCreate__FP8_Displayii", calls, none)
     }
     else if (call.from != kSet)
         return;
-    const uint32_t display = call.reg(s0);
-    // type: display Display
-    call.leave(v1, 0xffff81ff);
-    call.leave(v0, (as<Display>(display)->dispFb & call.reg(v1)) | 0x1400);
-    as<Display>(display)->dispFb = call.reg(v0);
+    {
+        const uint32_t display = call.reg(s0);
+        // type: display Display
+        const uint32_t v0Value = (as<Display>(display)->dispFb & 0xffff81ffu) | 0x1400;
+        as<Display>(display)->dispFb = v0Value;
+        call.leave(v0, v0Value);
+        call.leave(v1, 0xffff81ffu);
+    }
     call.close64(0x20, {{ra, 0x10}, {s0, 0}});
 }
 TMB_RESUMES(0x1c1310, 0x1c1398u);
@@ -298,17 +302,24 @@ TMB_ROUTINE(0x1c13c0, "dispSetTags__FP8_DisplayPUiPviiiiiii", calls, none)
         return;
     }
     call.open64(0x70, {{s4, 0x40}, {s5, 0x50}, {s1, 0x10}, {ra, 0x60}, {s3, 0x30}, {s2, 0x20}});
-    call.leave(v0, 0xfff0000);
-    call.leave(a0, as<DispSetTagsFrame>(call.sp())->width);
-    call.leave64(v0, call.reg64(v0) | 0xffffull);
-    call.leave64(a1, call.reg64(a1) & call.reg64(v0));
-    call.leave(v1, as<DispSetTagsFrame>(call.sp())->height);
-    call.leave(s4, static_cast<uint32_t>(static_cast<int32_t>(call.reg(a0)) >> 4));
-    call.leave(v0, 0x20000000);
-    call.leave(s5, static_cast<uint32_t>(static_cast<int32_t>(call.reg(v1)) >> 4));
-    call.leave64(a0, call.reg64(a1) | call.reg64(v0));
-    call.move(s1, a2);
-    as<DispSetTagsFrame>(call.sp())->savedS0 = call.reg64(s0);
+    {
+        const uint32_t width = as<DispSetTagsFrame>(call.sp())->width;
+        const uint64_t v0Value = 0xfff0000ull | 0xffffull;
+        const uint64_t a1Value = call.reg64(a1) & v0Value;
+        const uint32_t height = as<DispSetTagsFrame>(call.sp())->height;
+        const uint32_t s4Value = static_cast<uint32_t>(static_cast<int32_t>(width) >> 4);
+        const uint32_t s5Value = static_cast<uint32_t>(static_cast<int32_t>(height) >> 4);
+        const uint64_t a0Value = a1Value | 0x20000000ull;
+        const uint64_t a2Value = call.reg64(a2);
+        as<DispSetTagsFrame>(call.sp())->savedS0 = call.reg64(s0);
+        call.leave(v0, 0x20000000);
+        call.leave(v1, height);
+        call.leave64(a0, a0Value);
+        call.leave64(a1, a1Value);
+        call.leave64(s1, a2Value);
+        call.leave(s4, s4Value);
+        call.leave(s5, s5Value);
+    }
     if (call.reg64(a3) != 0)
         goto finish;
     call.leave(a1, 0);
@@ -390,16 +401,20 @@ afterSetTRXDIR:
     call.leave(t3, 0x40);
     if (call.callGuest(8, kSetGIFtag, kAfterSetGIFtag3)) return;
 afterSetGIFtag3:
-    call.leave(a2, 0xfff0000);
-    call.move(a0, v0);
-    call.leave64(a2, call.reg64(a2) | 0xffffull);
-    call.leave(a1, 0);
-    call.leave64(a2, call.reg64(s1) & call.reg64(a2));
-    call.leave(a3, 0);
-    call.leave(t0, 3);
-    call.leave(t1, 0);
-    call.leave(t2, 0x40);
-    call.leave(s1, call.reg(s1) + 0x400);
+    {
+        const uint64_t v0Value2 = call.reg64(v0);
+        const uint64_t a2Value2 = 0xfff0000ull | 0xffffull;
+        const uint64_t a2Value3 = call.reg64(s1) & a2Value2;
+        const uint32_t s1Value = call.reg(s1) + 0x400;
+        call.leave64(a0, v0Value2);
+        call.leave(a1, 0);
+        call.leave64(a2, a2Value3);
+        call.leave(a3, 0);
+        call.leave(t0, 3);
+        call.leave(t1, 0);
+        call.leave(t2, 0x40);
+        call.leave(s1, s1Value);
+    }
     if (call.callGuest(8, kSetDMAscTag, kAfterSetDMAscTag3)) return;
 afterSetDMAscTag3:
     call.move(a0, v0);
@@ -483,8 +498,9 @@ TMB_ROUTINE(0x1c19d8, "handler_endimage__Fi", calls, none)
     as<Handler_endimageFrame>(call.sp())->savedRa = call.reg64(ra);
     if (call.reg64(v0) == 0)
         goto enableInterrupts;
-    call.leave(a0, 0x4c0000);
-    call.leave(a0, call.reg(a0) + 0x4a18);
+    {
+        call.leave(a0, sym::voBuf.address);
+    }
     if (call.callGuest(8, kVoBufDecCount, kCounted)) return;
 counted:
     sdata->isFrameEnd = 0;
@@ -549,10 +565,12 @@ TMB_ROUTINE(0x1c1770, "setPMODE__F12PMODESetting", leaf, none)
     }
     sdata->movieHasPlayed_45 = call.reg(v0);
 checkPlayed:
-    call.leave(a2, 0x4c0000);
-    call.leave(v1, 0x170);
-    call.leave(v0, call.reg(a2) + 0x4a30); // videoDec
-    call.leave(v0, as<VideoDec>(call.reg(v0))->height);
+    {
+        const uint32_t height = as<VideoDec>(sym::videoDec.address)->height;
+        call.leave(v0, height);
+        call.leave(v1, 0x170);
+        call.leave(a2, 0x4c0000);
+    }
     {
         const bool c = call.reg64(v0) != call.reg64(v1);
         call.leave64(v0, call.reg64(v0) ^ 0x1b0ull);
@@ -584,16 +602,22 @@ modeNot0:
 mode2:
     sdata->chan1 = 0;
 write:
-    call.leave(v0, sdata->chan2);
-    call.leave(a1, 0xff00);
-    call.leave(v1, sdata->chan1);
-    call.leave(a0, call.reg(a2) + 0x4a30);
-    call.leave64(v0, call.reg64(v0) << 1);
-    call.leave(t0, as<VideoDec>(call.reg(a0))->height);
-    call.leave64(v1, call.reg64(v1) | call.reg64(v0));
-    call.leave(a2, as<VideoDec>(call.reg(a2) + 0x4a30)->width);
-    call.leave64(v1, call.reg64(v1) | call.reg64(a1));
-    call.leave(v0, 0x12000000);
+    {
+        const uint32_t chan2 = sdata->chan2;
+        const uint32_t chan1 = sdata->chan1;
+        const uint32_t a0Value = call.reg(a2) + 0x4a30;
+        const uint64_t v0Value = wide(chan2) << 1;
+        const uint32_t height2 = as<VideoDec>(a0Value)->height;
+        const uint64_t v1Value = wide(chan1) | v0Value;
+        const uint32_t width = as<VideoDec>(call.reg(a2) + 0x4a30)->width;
+        const uint64_t v1Value2 = v1Value | 0xff00ull;
+        call.leave(v0, 0x12000000);
+        call.leave64(v1, v1Value2);
+        call.leave(a0, a0Value);
+        call.leave(a1, 0xff00);
+        call.leave(a2, width);
+        call.leave(t0, height2);
+    }
     if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1c1804))
         tmb::decomp::lifted::st<uint64_t>(call, call.reg(v0), call.reg64(v1)); // GS_PMODE
     call.leave(a1, 0x12000000);
@@ -604,27 +628,35 @@ write:
     if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1c181c))
         tmb::decomp::lifted::st<uint64_t>(call, call.reg(a1), call.reg64(v0)); // GS_DISPFB1
     call.leave(yOffset, 0x12000000);
-    call.leave(v0, 0x1b0000);
-    call.leave64(v0, call.reg64(v0) | 0xfa00ull);
-    call.leave64(v0, call.reg64(v0) << 16);
-    call.leave64(v0, call.reg64(v0) | 0x183ull);
-    call.leave64(v0, call.reg64(v0) << 16);
-    call.leave64(v0, call.reg64(v0) | 0x227cull);
-    call.leave(a1, 0x1800000);
-    call.leave64(a1, call.reg64(a1) | 0x27cull);
-    call.leave(t0, call.reg(t0) - 0x1);
-    call.leave64(a2, call.reg64(a2) << 32);
+    {
+        const uint64_t v0Value2 = 0x1b0000ull | 0xfa00ull;
+        const uint64_t v0Value3 = v0Value2 << 16;
+        const uint64_t v0Value4 = v0Value3 | 0x183ull;
+        const uint64_t v0Value5 = v0Value4 << 16;
+        const uint64_t v0Value6 = v0Value5 | 0x227cull;
+        const uint64_t a1Value = 0x1800000ull | 0x27cull;
+        const uint32_t t0Value = call.reg(t0) - 0x1;
+        const uint64_t a2Value = call.reg64(a2) << 32;
+        call.leave64(v0, v0Value6);
+        call.leave64(a1, a1Value);
+        call.leave64(a2, a2Value);
+        call.leave(t0, t0Value);
+    }
     call.leave64(yOffset, call.reg64(yOffset) | 0x80ull);
     call.leave64(a2, call.reg64(a2) | call.reg64(a1));
     if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1c1854))
         tmb::decomp::lifted::st<uint64_t>(call, call.reg(yOffset), call.reg64(v0)); // GS_DISPLAY1
-    call.leave64(a0, call.reg64(a0) << 12);
-    call.leave64(t0, call.reg64(t0) << 44);
-    call.leave(v1, 0x12000000);
-    call.leave64(a0, call.reg64(a0) | call.reg64(t0));
-    call.leave64(v1, call.reg64(v1) | 0x90ull);
-    call.leave(a1, 0x148c);
-    call.leave(v0, 0x12000000);
+    {
+        const uint64_t a0Value2 = call.reg64(a0) << 12;
+        const uint64_t t0Value2 = call.reg64(t0) << 44;
+        const uint64_t a0Value3 = a0Value2 | t0Value2;
+        const uint64_t v1Value3 = 0x12000000ull | 0x90ull;
+        call.leave(v0, 0x12000000);
+        call.leave64(v1, v1Value3);
+        call.leave64(a0, a0Value3);
+        call.leave(a1, 0x148c);
+        call.leave64(t0, t0Value2);
+    }
     if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1c1874))
         tmb::decomp::lifted::st<uint64_t>(call, call.reg(v1), call.reg64(a1)); // GS_DISPFB2
     call.leave64(a0, call.reg64(a0) | call.reg64(a2));
@@ -679,24 +711,28 @@ TMB_ROUTINE(0x1c1a58, "blitLastMovieFrame__Fv", calls, none)
         return;
     }
     call.open64(0x20, {{s0, 0}, {ra, 0x10}});
-    call.leave(v1, 0x12000000);
-    call.leave64(v1, call.reg64(v1) | 0x1000ull);
-    call.leave(s0, 0x4c0000);
-    call.leave(a2, sdata->lastWriteValue);
-    call.leave(s0, call.reg(s0) + 0x4a18); // voBuf
+    {
+        const uint64_t v1Value = 0x12000000ull | 0x1000ull;
+        const uint32_t lastWriteValue = sdata->lastWriteValue;
+        call.leave64(v1, v1Value);
+        call.leave(a2, lastWriteValue);
+        call.leave(s0, sym::voBuf.address);
+    }
     if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1c1a78))
         call.leave64(v0, tmb::decomp::lifted::ld<uint64_t>(call, call.reg(v1))); // GS_CSR
-    call.leave(a0, 0x4c0000);
-    call.leave(v1, 5);
-    call.leave(a0, call.reg(a0) + 0x4a30); // videoDec
-    call.leave64(v0, call.reg64(v0) >> 13);
-    call.leave(a1, 0);
-    call.leave64(v0, call.reg64(v0) & 0x1ull);
-    call.leave64(v0, call.reg64(v0) << 32);
-    call.leave64(v0, static_cast<uint64_t>(static_cast<int64_t>(call.reg64(v0)) >> 32));
-    sdata->isUp = call.reg(v0);
-    as<VoBuf>(call.reg(s0))->write = call.reg(a2);
-    as<VoBuf>(call.reg(s0))->count = call.reg(v1);
+    {
+        const uint64_t v0Value = call.reg64(v0) >> 13;
+        const uint64_t v0Value2 = v0Value & 0x1ull;
+        const uint64_t v0Value3 = v0Value2 << 32;
+        const uint64_t v0Value4 = static_cast<uint64_t>(static_cast<int64_t>(v0Value3) >> 32);
+        sdata->isUp = static_cast<uint32_t>(v0Value4);
+        as<VoBuf>(call.reg(s0))->write = call.reg(a2);
+        as<VoBuf>(call.reg(s0))->count = 5u;
+        call.leave64(v0, v0Value4);
+        call.leave(v1, 5);
+        call.leave(a0, sym::videoDec.address);
+        call.leave(a1, 0);
+    }
     if (call.callGuest(8, kVideoDecSetState, kStateSet))
         return;
 stateSet:
@@ -723,9 +759,11 @@ flushed:
     call.leave(a1, 0);
     if (call.callGuest(8, kSceGsSyncPath, kSynced)) return;
 synced:
-    call.leave(a0, 0x10000);
-    call.leave64(a0, call.reg64(a0) | 0xab40ull);
-    call.leave(a0, call.reg(s0) + call.reg(a0));
+    {
+        const uint64_t a0Value = 0x10000ull | 0xab40ull;
+        const uint32_t a0Value2 = call.reg(s0) + static_cast<uint32_t>(a0Value);
+        call.leave(a0, a0Value2);
+    }
     if (call.callGuest(8, kLoadImage, kFirstHalf)) return;
 firstHalf:
     call.leave(a0, call.reg(s0) + 0x40);
@@ -805,13 +843,17 @@ TMB_ROUTINE(0x1c1890, "vblankHandler__Fi", calls, none)
     call.leave(s2, 0);
     if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1c18b0))
         call.leave64(v1, tmb::decomp::lifted::ld<uint64_t>(call, kGsCsr));
-    call.leave64(v1, call.reg64(v1) >> kFieldBit);
-    call.leave64(v1, call.reg64(v1) & 0x1ull);
-    call.leave64(v1, call.reg64(v1) << 32);
-    call.leave64(v1, static_cast<uint64_t>(static_cast<int64_t>(call.reg64(v1)) >> 32));
-    sdata->isUp = call.reg(v1);
-    call.leave(v0, sdata->isCountVblank);
-    call.leave(a0, 1);
+    {
+        const uint64_t v1Value = call.reg64(v1) >> kFieldBit;
+        const uint64_t v1Value2 = v1Value & 0x1ull;
+        const uint64_t v1Value3 = v1Value2 << 32;
+        const uint64_t v1Value4 = static_cast<uint64_t>(static_cast<int64_t>(v1Value3) >> 32);
+        sdata->isUp = static_cast<uint32_t>(v1Value4);
+        const uint32_t isCountVblank = sdata->isCountVblank;
+        call.leave(v0, isCountVblank);
+        call.leave64(v1, v1Value4);
+        call.leave(a0, 1);
+    }
     if (call.reg64(v0) == 0)
         goto playing;
     call.leave(a1, 0);
@@ -837,10 +879,14 @@ gotTag:
     call.leave(v0, 0);
     goto done;
 haveTag:
-    call.leave(v0, as<VoBuf>(call.reg(s1))->write);
-    call.leave(v1, as<VoBuf>(call.reg(s1))->size);
-    call.leave(v0, call.reg(v0) - 0x1);
-    call.leave(v0, call.reg(v0) + call.reg(v1));
+    {
+        const uint32_t write = as<VoBuf>(call.reg(s1))->write;
+        const uint32_t size = as<VoBuf>(call.reg(s1))->size;
+        const uint32_t v0Value = write - 0x1;
+        const uint32_t v0Value2 = v0Value + size;
+        call.leave(v0, v0Value2);
+        call.leave(v1, size);
+    }
     if (call.reg64(v1) == 0)
     {
         ctx->pc = 0x1c1924;
@@ -860,9 +906,12 @@ divide:
     call.leave(a0, 0x10000);
     if (call.reg64(v1) != call.reg64(v0))
         goto oddField;
-    call.leave(s2, 1);
-    call.leave64(a0, call.reg64(a0) | 0xab40ull); // kSecondImage
-    call.leave(a0, call.reg(s0) + call.reg(a0));
+    {
+        const uint64_t a0Value = call.reg64(a0) | 0xab40ull; // kSecondImage
+        const uint32_t a0Value2 = call.reg(s0) + static_cast<uint32_t>(a0Value);
+        call.leave(a0, a0Value2);
+        call.leave(s2, 1);
+    }
     if (call.callGuest(8, kLoadImage, kSecondSent)) return;
 secondSent:
     call.leave(a0, 0);

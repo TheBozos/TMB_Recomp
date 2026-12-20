@@ -10,6 +10,7 @@ using tmb::decomp::sdata;
 using tmb::decomp::Call;
 using tmb::decomp::records::IntCell;
 using tmb::decomp::as;
+using tmb::decomp::wide;
 using namespace tmb::decomp::frames;
 #include "tmb/decomp/lifted.h"
 #include "bozo/recomp.h"
@@ -155,9 +156,12 @@ TMB_ROUTINE(0x1f6a68, "timerSetMinUpdateRate__Fi", calls, none)
     call.leave(v1, under(a2));
     if (call.reg64(v1) == 0)
         return set(a2);
-    call.leave(v0, 0xffffffff);
-    call.leave(v1, rate + 3);
-    call.leave(v0, static_cast<int64_t>(call.reg64(v0)) < static_cast<int64_t>(call.reg64(a1)));
+    {
+        const uint32_t v1Value = rate + 3;
+        const uint32_t v0Value = static_cast<int64_t>(0xffffffffffffffffull) < static_cast<int64_t>(call.reg64(a1));
+        call.leave(v0, v0Value);
+        call.leave(v1, v1Value);
+    }
     if (call.reg64(v0) != 0)
         call.move(v1, a1);
     call.leave(v1, static_cast<uint32_t>(static_cast<int32_t>(call.reg(v1)) >> 2));
@@ -215,14 +219,17 @@ TMB_ROUTINE(0x1f67f0, "timerEndOfRealTimeProcessing__Fv", calls, none)
     call.open64(0x10, {{ra, 0}});
      if (call.callGuest(8, kTimerGetCurTics, kGotTics)) return;
 gotTics:
-    call.leave(v1, sdata->begFrameTics);
-    f[1] = call.read<uint32_t>(0x4fa838); // 9601.92f
-    call.leave(v1, call.reg(v0) - call.reg(v1));
-    f[12] = sdata->overloadScaleValue;
-    f[0] = call.reg(v1);
-    f[0] = bozo::ps2f::fromInt(f[0]);
-    sdata->endFrameTics = call.reg(v0);
-    f[13] = bozo::fdiv(ctx, f[0], f[1]);
+    {
+        const uint32_t begFrameTics = sdata->begFrameTics;
+        f[1] = call.read<uint32_t>(0x4fa838); // 9601.92f
+        const uint32_t v1Value = call.reg(v0) - begFrameTics;
+        f[12] = sdata->overloadScaleValue;
+        f[0] = v1Value;
+        f[0] = bozo::ps2f::fromInt(f[0]);
+        sdata->endFrameTics = call.reg(v0);
+        f[13] = bozo::fdiv(ctx, f[0], f[1]);
+        call.leave(v1, v1Value);
+    }
     bozo::fcompare(ctx, bozo::ps2f::lt(f[12], f[13]));
     sdata->lastFrameTics = call.reg(v1);
     if (!bozo::fcond(ctx))
@@ -280,25 +287,29 @@ TMB_ROUTINE(0x1f6788, "timerInit__Fi", calls, none)
     }
     call.move(a1, a0);
     call.leave(sp, call.sp() - 0x10);
-    call.leave(v0, 1);
-    call.leave(v1, 0x3c);
-    as<TimerInitFrame>(call.sp())->savedRa = call.reg64(ra);
-    sdata->fieldsLastFrame = call.reg(v0);
-    sdata->updateRate = call.reg(v1);
-    sdata->totalTics = 0;
-    sdata->lastFrameTics = 0;
-    sdata->begFrameTics = 0;
-    sdata->endFrameTics = 0;
-    sdata->fieldCount = 0;
-    sdata->oldFieldCount = 0;
-    sdata->overloadScaleValue = 0;
-    sdata->lastFrameHZ = call.reg(a1);
+    {
+        as<TimerInitFrame>(call.sp())->savedRa = call.reg64(ra);
+        sdata->fieldsLastFrame = 1u;
+        sdata->updateRate = 0x3cu;
+        sdata->totalTics = 0;
+        sdata->lastFrameTics = 0;
+        sdata->begFrameTics = 0;
+        sdata->endFrameTics = 0;
+        sdata->fieldCount = 0;
+        sdata->oldFieldCount = 0;
+        sdata->overloadScaleValue = 0;
+        sdata->lastFrameHZ = call.reg(a1);
+        call.leave(v0, 1);
+        call.leave(v1, 0x3c);
+    }
     if (call.callGuest(8, kTimerSetMinUpdateRate, kRateSet)) return;
 rateSet:
-    call.leave(v0, 0x10000000);
-    call.leave(a0, 0x82);
-    call.leave64(v0, call.reg64(v0) | 0x10ull);
-    call.leave(v1, 0x10000000);
+    {
+        const uint64_t v0Value = 0x10000000ull | 0x10ull;
+        call.leave64(v0, v0Value);
+        call.leave(v1, 0x10000000);
+        call.leave(a0, 0x82);
+    }
     tmb::decomp::lifted::st<uint32_t>(call, call.reg(v0), call.reg(a0)); // T0_MODE
     call.leave64(ra, as<TimerInitFrame>(call.sp())->savedRa);
     tmb::decomp::lifted::st<uint32_t>(call, call.reg(v1), 0); // T0_COUNT
@@ -370,8 +381,12 @@ TMB_ROUTINE(0x1f6918, "timerWaitForMinUpdateRate__FPUi", calls, none)
     call.leave(v1, 1);
     sdata->fieldsLastFrame = call.reg(v1);
 fieldsClamped:
-    call.leave(v1, sdata->fieldsLastFrame);
-    call.leave(v0, static_cast<int64_t>(call.reg64(v1)) < 16);
+    {
+        const uint32_t fieldsLastFrame = sdata->fieldsLastFrame;
+        const uint32_t v0Value = static_cast<int64_t>(wide(fieldsLastFrame)) < 16;
+        call.leave(v0, v0Value);
+        call.leave(v1, fieldsLastFrame);
+    }
     {
         const bool c = call.reg64(v0) != 0;
         call.leave(v0, sdata->updateRate);
@@ -397,9 +412,13 @@ rateDivide:
     call.leave(v0, 1);
     sdata->lastFrameHZ = call.reg(v0);
 waitLoop:
-    call.leave(v1, sdata->lastFrameHZ);
-    call.leave(v0, sdata->minUpdateRate);
-    call.leave(v0, static_cast<int64_t>(call.reg64(v0)) < static_cast<int64_t>(call.reg64(v1)));
+    {
+        const uint32_t lastFrameHZ = sdata->lastFrameHZ;
+        const uint32_t minUpdateRate = sdata->minUpdateRate;
+        const uint32_t v0Value2 = static_cast<int64_t>(wide(minUpdateRate)) < static_cast<int64_t>(wide(lastFrameHZ));
+        call.leave(v0, v0Value2);
+        call.leave(v1, lastFrameHZ);
+    }
     {
         const bool c = call.reg64(v0) == 0;
         call.leave(v0, 0x10000000);

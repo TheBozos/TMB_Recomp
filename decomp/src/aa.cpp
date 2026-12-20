@@ -5,6 +5,7 @@
 #include "records/ViewDefRec.h"
 #include <bit>
 using tmb::decomp::as;
+using tmb::decomp::wide;
 using tmb::decomp::records::Fb1Packet;
 using tmb::decomp::records::GameData;
 using tmb::decomp::records::ViewDefRec;
@@ -33,9 +34,13 @@ TMB_ROUTINE(0x1bd318, "setEnable__12MotionBlurAAbi", leaf, none)
     {
         v0 = 2, a0 = 4, a1 = 5
     };
-    call.leave(v0, sym::stat_enabled);
-    call.leave(a1, (call.reg(a1) << 2) + sym::stat_enabled);
-    element<&GameData::stat_enabled>(call.reg(a1)) = call.reg(a0);
+    {
+        const uint32_t v0Value = sym::stat_enabled;
+        const uint32_t a1Value = (call.reg(a1) << 2) + sym::stat_enabled;
+        element<&GameData::stat_enabled>(a1Value) = call.reg(a0);
+        call.leave(v0, v0Value);
+        call.leave(a1, a1Value);
+    }
 }
 TMB_WAITS(0x1bd318);
 
@@ -104,88 +109,103 @@ TMB_ROUTINE(0x1bd330, "setEnlarge__12MotionBlurAAfi", calls, none)
     call.leave(at, 0x43000000); // 128.0f
     f[0] = call.reg(at);
     call.leave(sp, call.sp() - 0x40);
-    as<MotionBlurAASetEnlargeFrame>(call.sp())->savedS1 = call.reg64(s1);
-    call.leave(v0, 0x500000);
-    f[12] = bozo::fmul(ctx, f[12], f[0]);
-    call.leave(at, 0x42c80000); // 100.0f
-    f[1] = call.reg(at);
-    call.leave(s1, 0x140);
-    as<MotionBlurAASetEnlargeFrame>(call.sp())->savedS2 = call.reg64(s2);
+    {
+        as<MotionBlurAASetEnlargeFrame>(call.sp())->savedS1 = call.reg64(s1);
+        f[12] = bozo::fmul(ctx, f[12], f[0]);
+        f[1] = 0x42c80000u;
+        as<MotionBlurAASetEnlargeFrame>(call.sp())->savedS2 = call.reg64(s2);
+        call.leave(at, 0x42c80000);
+        call.leave(v0, 0x500000);
+        call.leave(s1, 0x140);
+    }
     call.leave64(s1, bozo::mult(ctx->hi, ctx->lo, call.reg(a0), call.reg(s1)));
-    call.leave(s2, 0x500000);
-    f[12] = bozo::fdiv(ctx, f[12], f[1]);
-    call.leave(s2, call.reg(s2) - 0x1160);
-    // fb1Packet;
-    call.leave(v0, call.reg(v0) - 0x1660);
-    // fb0Packet;
-    as<MotionBlurAASetEnlargeFrame>(call.sp())->savedS0 = call.reg64(s0);
-    as<MotionBlurAASetEnlargeFrame>(call.sp())->savedRa = call.reg64(ra);
-    call.leave(s2, call.reg(s1) + call.reg(s2));
-    call.leave(s1, call.reg(s1) + call.reg(v0));
-    f[0] = bozo::ps2f::toInt(f[12]);
-    call.leave(s0, f[0]);
-    call.leave(s0, call.reg(s0) << 16);
-    call.leave(s0, static_cast<uint32_t>(static_cast<int32_t>(call.reg(s0)) >> 16));
+    {
+        f[12] = bozo::fdiv(ctx, f[12], f[1]);
+        // fb1Packet;
+        const uint32_t v0Value = call.reg(v0) - 0x1660;
+        // fb0Packet;
+        as<MotionBlurAASetEnlargeFrame>(call.sp())->savedS0 = call.reg64(s0);
+        as<MotionBlurAASetEnlargeFrame>(call.sp())->savedRa = call.reg64(ra);
+        const uint32_t s2Value = call.reg(s1) + sym::fb1Packet.address;
+        const uint32_t s1Value = call.reg(s1) + v0Value;
+        f[0] = bozo::ps2f::toInt(f[12]);
+        const uint32_t s0Value = f[0];
+        const uint32_t s0Value2 = s0Value << 16;
+        const uint32_t s0Value3 = static_cast<uint32_t>(static_cast<int32_t>(s0Value2) >> 16);
+        call.leave(v0, v0Value);
+        call.leave(s0, s0Value3);
+        call.leave(s1, s1Value);
+        call.leave(s2, s2Value);
+    }
     if (call.callGuest(8, kViewGetDef, kAfterViewGetDef)) return;
 afterViewGetDef:
     // type: s2 MotionBlurPacket
     // type: s1 MotionBlurPacket
     // type: v0 ViewportDef
-    call.leave(v1, as<ViewportDef>(call.reg(v0))->offsetX);
-    call.leave(a1, 0 - call.reg(s0));
-    call.leave64(ra, as<MotionBlurAASetEnlargeFrame>(call.sp())->savedRa);
-    call.leave(v1, call.reg(v1) << 4);
-    call.leave(v1, call.reg(v1) + 8);
-    call.leave(v1, call.reg(s0) + call.reg(v1));
-    as<MotionBlurPacket>(call.reg(s1))->uv0U = call.reg(v1);
-    call.leave(a0, as<ViewportDef>(call.reg(v0))->offsetY);
-    call.leave(a0, call.reg(a0) << 4);
-    call.leave(a0, call.reg(a0) + 8);
-    call.leave(a0, call.reg(s0) + call.reg(a0));
-    as<MotionBlurPacket>(call.reg(s1))->uv0V = call.reg(a0);
-    call.leave(v1, as<ViewportDef>(call.reg(v0))->offsetX);
-    call.leave(v1, call.reg(v1) << 4);
-    call.leave(v1, call.reg(v1) + 8);
-    call.leave(v1, call.reg(s0) + call.reg(v1));
-    as<MotionBlurPacket>(call.reg(s2))->uv0U = call.reg(v1);
-    call.leave(a0, as<ViewportDef>(call.reg(v0))->offsetY);
-    call.leave(a0, call.reg(a0) << 4);
-    call.leave(s0, call.reg(s0) + call.reg(a0));
-    as<MotionBlurPacket>(call.reg(s2))->uv0V = call.reg(s0);
-    call.leave64(s0, as<MotionBlurAASetEnlargeFrame>(call.sp())->savedS0);
-    call.leave(a0, as<ViewportDef>(call.reg(v0))->width);
-    call.leave(v1, as<ViewportDef>(call.reg(v0))->offsetX);
-    call.leave(a0, call.reg(a0) << 4);
-    call.leave(v1, call.reg(v1) << 4);
-    call.leave(a0, call.reg(a1) + call.reg(a0));
-    call.leave(v1, call.reg(v1) + 8);
-    call.leave(a0, call.reg(a0) + call.reg(v1));
-    as<MotionBlurPacket>(call.reg(s1))->uv1U = call.reg(a0);
-    call.leave(v1, as<ViewportDef>(call.reg(v0))->height);
-    call.leave(a0, as<ViewportDef>(call.reg(v0))->offsetY);
-    call.leave(v1, call.reg(v1) << 4);
-    call.leave(v1, call.reg(a1) + call.reg(v1));
-    call.leave(a0, call.reg(a0) << 4);
-    call.leave(v1, call.reg(v1) + call.reg(a0));
-    as<MotionBlurPacket>(call.reg(s1))->uv1V = call.reg(v1);
-    call.leave64(s1, as<MotionBlurAASetEnlargeFrame>(call.sp())->savedS1);
-    call.leave(a0, as<ViewportDef>(call.reg(v0))->width);
-    call.leave(v1, as<ViewportDef>(call.reg(v0))->offsetX);
-    call.leave(a0, call.reg(a0) << 4);
-    call.leave(v1, call.reg(v1) << 4);
-    call.leave(a0, call.reg(a1) + call.reg(a0));
-    call.leave(v1, call.reg(v1) + 8);
-    call.leave(a0, call.reg(a0) + call.reg(v1));
-    as<MotionBlurPacket>(call.reg(s2))->uv1U = call.reg(a0);
-    call.leave(v1, as<ViewportDef>(call.reg(v0))->offsetY);
-    call.leave(a0, as<ViewportDef>(call.reg(v0))->height);
-    call.leave(v1, call.reg(v1) << 4);
-    call.leave(a0, call.reg(a0) << 4);
-    call.leave(v1, call.reg(v1) + 8);
-    call.leave(a1, call.reg(a1) + call.reg(a0));
-    call.leave(a1, call.reg(a1) + call.reg(v1));
-    as<MotionBlurPacket>(call.reg(s2))->uv1V = call.reg(a1);
-    call.leave64(s2, as<MotionBlurAASetEnlargeFrame>(call.sp())->savedS2);
+    {
+        const uint32_t offsetX = as<ViewportDef>(call.reg(v0))->offsetX;
+        const uint32_t a1Value = 0 - call.reg(s0);
+        const uint64_t savedRa = as<MotionBlurAASetEnlargeFrame>(call.sp())->savedRa;
+        const uint32_t v1Value = offsetX << 4;
+        const uint32_t v1Value2 = v1Value + 8;
+        const uint32_t v1Value3 = call.reg(s0) + v1Value2;
+        as<MotionBlurPacket>(call.reg(s1))->uv0U = v1Value3;
+        const uint32_t offsetY = as<ViewportDef>(call.reg(v0))->offsetY;
+        const uint32_t a0Value = offsetY << 4;
+        const uint32_t a0Value2 = a0Value + 8;
+        const uint32_t a0Value3 = call.reg(s0) + a0Value2;
+        as<MotionBlurPacket>(call.reg(s1))->uv0V = a0Value3;
+        const uint32_t offsetX2 = as<ViewportDef>(call.reg(v0))->offsetX;
+        const uint32_t v1Value4 = offsetX2 << 4;
+        const uint32_t v1Value5 = v1Value4 + 8;
+        const uint32_t v1Value6 = call.reg(s0) + v1Value5;
+        as<MotionBlurPacket>(call.reg(s2))->uv0U = v1Value6;
+        const uint32_t offsetY2 = as<ViewportDef>(call.reg(v0))->offsetY;
+        const uint32_t a0Value4 = offsetY2 << 4;
+        const uint32_t s0Value4 = call.reg(s0) + a0Value4;
+        as<MotionBlurPacket>(call.reg(s2))->uv0V = s0Value4;
+        const uint64_t savedS0 = as<MotionBlurAASetEnlargeFrame>(call.sp())->savedS0;
+        const uint32_t width = as<ViewportDef>(call.reg(v0))->width;
+        const uint32_t offsetX3 = as<ViewportDef>(call.reg(v0))->offsetX;
+        const uint32_t a0Value5 = width << 4;
+        const uint32_t v1Value7 = offsetX3 << 4;
+        const uint32_t a0Value6 = a1Value + a0Value5;
+        const uint32_t v1Value8 = v1Value7 + 8;
+        const uint32_t a0Value7 = a0Value6 + v1Value8;
+        as<MotionBlurPacket>(call.reg(s1))->uv1U = a0Value7;
+        const uint32_t height = as<ViewportDef>(call.reg(v0))->height;
+        const uint32_t offsetY3 = as<ViewportDef>(call.reg(v0))->offsetY;
+        const uint32_t v1Value9 = height << 4;
+        const uint32_t v1Value10 = a1Value + v1Value9;
+        const uint32_t a0Value8 = offsetY3 << 4;
+        const uint32_t v1Value11 = v1Value10 + a0Value8;
+        as<MotionBlurPacket>(call.reg(s1))->uv1V = v1Value11;
+        const uint64_t savedS1 = as<MotionBlurAASetEnlargeFrame>(call.sp())->savedS1;
+        const uint32_t width2 = as<ViewportDef>(call.reg(v0))->width;
+        const uint32_t offsetX4 = as<ViewportDef>(call.reg(v0))->offsetX;
+        const uint32_t a0Value9 = width2 << 4;
+        const uint32_t v1Value12 = offsetX4 << 4;
+        const uint32_t a0Value10 = a1Value + a0Value9;
+        const uint32_t v1Value13 = v1Value12 + 8;
+        const uint32_t a0Value11 = a0Value10 + v1Value13;
+        as<MotionBlurPacket>(call.reg(s2))->uv1U = a0Value11;
+        const uint32_t offsetY4 = as<ViewportDef>(call.reg(v0))->offsetY;
+        const uint32_t height2 = as<ViewportDef>(call.reg(v0))->height;
+        const uint32_t v1Value14 = offsetY4 << 4;
+        const uint32_t a0Value12 = height2 << 4;
+        const uint32_t v1Value15 = v1Value14 + 8;
+        const uint32_t a1Value2 = a1Value + a0Value12;
+        const uint32_t a1Value3 = a1Value2 + v1Value15;
+        as<MotionBlurPacket>(call.reg(s2))->uv1V = a1Value3;
+        const uint64_t savedS2 = as<MotionBlurAASetEnlargeFrame>(call.sp())->savedS2;
+        call.leave(v1, v1Value15);
+        call.leave(a0, a0Value12);
+        call.leave(a1, a1Value3);
+        call.leave64(s0, savedS0);
+        call.leave64(s1, savedS1);
+        call.leave64(s2, savedS2);
+        call.leave64(ra, savedRa);
+    }
     call.leave(sp, call.sp() + 0x40);
     return;
 }
@@ -225,12 +245,17 @@ TMB_ROUTINE(0x1bd478, "drawOverlay__12MotionBlurAAii", calls, none)
         return;
     }
     call.open64(0x30, {{view, 0}, {which, 0x10}, {ra, 0x20}});
-    call.leave(v0, 0x490000);
-    call.leave(v0, call.reg(v0) - 0x5970); // stat_enabled
+    {
+        call.leave(v0, sym::stat_enabled.address);
+    }
     call.move(view, a1);
     call.leave(v1, call.reg(view) << 2);
-    call.leave(v1, call.reg(v1) + call.reg(v0));
-    call.leave(v0, element<&GameData::stat_enabled>(call.reg(v1)));
+    {
+        const uint32_t v1Value = call.reg(v1) + call.reg(v0);
+        const uint32_t stat_enabled2 = element<&GameData::stat_enabled>(v1Value);
+        call.leave(v0, stat_enabled2);
+        call.leave(v1, v1Value);
+    }
     call.move(which, a0);
     if (call.reg64(v0) == 0)
         goto done;
@@ -241,8 +266,10 @@ synced:
     call.leave(a0, 0);
     if (call.callGuest(8, kFlushCache, kFlushed)) return;
 flushed:
-    call.leave(v0, 0x10000000);
-    call.leave64(v0, call.reg64(v0) | 0xa020ull);
+    {
+        const uint64_t v0Value = 0x10000000ull | 0xa020ull;
+        call.leave64(v0, v0Value);
+    }
     tmb::decomp::lifted::st<uint32_t>(call, call.reg(v0), 0); // D2_QWC
     call.leave(v1, 0x140);
     if (call.reg64(which) == 0)
@@ -263,9 +290,11 @@ send:
     call.leave64(v1, call.reg64(v1) | 0xe010ull);
     call.leave(a0, 4);
     tmb::decomp::lifted::st<uint32_t>(call, call.reg(v1), call.reg(a0)); // D_STAT
-    call.leave(v0, 0x10000000);
-    call.leave64(v0, call.reg64(v0) | 0xa000ull);
-    call.leave(v1, 0x145);
+    {
+        const uint64_t v0Value2 = 0x10000000ull | 0xa000ull;
+        call.leave64(v0, v0Value2);
+        call.leave(v1, 0x145);
+    }
     tmb::decomp::lifted::st<uint32_t>(call, call.reg(v0), call.reg(v1)); // D2_CHCR
 done:
     return finish();
@@ -332,18 +361,27 @@ TMB_ROUTINE(0x1bcec8, "init__12MotionBlurAAiff", calls, none)
     f[0] = bozo::ps2f::toInt(f[13]);
     call.leave(v0, f[0]);
     as<MotionBlurAAInitFrame>(call.sp())->savedS0 = call.reg64(packet0);
-    f[0] = bozo::ps2f::toInt(f[12]);
-    call.leave(v1, f[0]);
-    sdata->gNumViews = call.reg(a0);
-    call.leave(v0, call.reg(v0) << 16);
-    call.leave(v1, call.reg(v1) << 16);
-    call.leave(s6, static_cast<uint32_t>(static_cast<int32_t>(call.reg(v0)) >> 16));
-    call.leave(v1, static_cast<uint32_t>(static_cast<int32_t>(call.reg(v1)) >> 16));
+    {
+        f[0] = bozo::ps2f::toInt(f[12]);
+        const uint32_t v1Value = f[0];
+        sdata->gNumViews = call.reg(a0);
+        const uint32_t v0Value = call.reg(v0) << 16;
+        const uint32_t v1Value2 = v1Value << 16;
+        const uint32_t s6Value = static_cast<uint32_t>(static_cast<int32_t>(v0Value) >> 16);
+        const uint32_t v1Value3 = static_cast<uint32_t>(static_cast<int32_t>(v1Value2) >> 16);
+        call.leave(v0, v0Value);
+        call.leave(v1, v1Value3);
+        call.leave(s6, s6Value);
+    }
     if (static_cast<int64_t>(call.reg64(a0)) <= 0)
         goto done;
-    call.leave64(v1, call.reg64(v1) << 48);
-    call.leave(fp, 0 - call.reg(s6));
-    as<MotionBlurAAInitFrame>(call.sp())->alphaHigh = call.reg64(v1);
+    {
+        const uint64_t v1Value4 = call.reg64(v1) << 48;
+        const uint32_t fpValue = 0 - call.reg(s6);
+        as<MotionBlurAAInitFrame>(call.sp())->alphaHigh = v1Value4;
+        call.leave64(v1, v1Value4);
+        call.leave(fp, fpValue);
+    }
 viewLoop:
     call.leave(packet0, 0x140);
     call.leave(a0, 0x500000);
@@ -365,20 +403,25 @@ haveDef:
     tmb::decomp::lifted::st128(call, call.reg(packet1), &call.ctx->r[a2]);
     call.leave64(v1, call.reg64(v1) | 0xeull);
     tmb::decomp::lifted::st128(call, call.reg(packet0), &call.ctx->r[a2]);
-    call.leave(t0, 0x10000000);
-    call.leave64(t0, call.reg64(t0) << 32);
-    call.leave64(t0, call.reg64(t0) | 0x7ull);
-    call.leave(a2, 0xe);
+    {
+        const uint64_t t0Value = 0x10000000ull << 32;
+        const uint64_t t0Value2 = t0Value | 0x7ull;
+        call.leave(a2, 0xe);
+        call.leave64(t0, t0Value2);
+    }
     call.write<uint64_t>(call.reg(packet0) + 0x10, call.reg64(t0));
     call.write<uint64_t>(call.reg(packet0) + 0x18, call.reg64(a2));
     call.leave64(a1, bozo::mult(ctx->hi, ctx->lo, call.reg(a1), call.reg(a0)));
     call.write<uint32_t>(call.reg(packet0), call.reg(v1));
-    call.leave(a3, 0xffffffff);
-    call.leave(t3, 0xea81);
-    call.leave64(t3, call.reg64(t3) << 20);
-    call.leave(t2, 0x14);
-    call.leave64(a0, as<MotionBlurAAInitFrame>(call.sp())->alphaHigh);
-    call.leave(t6, 0x47);
+    {
+        const uint64_t t3Value = 0xea81ull << 20;
+        const uint64_t alphaHigh = as<MotionBlurAAInitFrame>(call.sp())->alphaHigh;
+        call.leave64(a0, alphaHigh);
+        call.leave(a3, 0xffffffffu);
+        call.leave(t2, 0x14);
+        call.leave64(t3, t3Value);
+        call.leave(t6, 0x47);
+    }
     as<Fb1Packet>(call.reg(packet1))->gifTag = call.reg64(t0);
     call.leave(a3, static_cast<int64_t>(call.reg64(a3)) < static_cast<int64_t>(call.reg64(a1)));
     as<Fb1Packet>(call.reg(packet1))->gifRegs = call.reg64(a2);
@@ -387,52 +430,76 @@ haveDef:
     call.leave(a0, call.reg(a1) + 0x1f);
     if (call.reg64(a3) != 0)
         call.leave64(a0, call.reg64(a1));
-    call.leave(a2, call.reg(a1) + 0x3f);
-    call.leave(v1, as<ViewportDef>(call.reg(v0))->bufferWidth);
-    call.leave(a0, static_cast<uint32_t>(static_cast<int32_t>(call.reg(a0)) >> 5));
-    call.leave64(a0, call.reg64(a0) << 32);
+    {
+        const uint32_t a2Value = call.reg(a1) + 0x3f;
+        const uint32_t bufferWidth = as<ViewportDef>(call.reg(v0))->bufferWidth;
+        const uint32_t a0Value = static_cast<uint32_t>(static_cast<int32_t>(call.reg(a0)) >> 5);
+        const uint64_t a0Value2 = wide(a0Value) << 32;
+        call.leave(v1, bufferWidth);
+        call.leave64(a0, a0Value2);
+        call.leave(a2, a2Value);
+    }
     if (call.reg64(a3) != 0)
         call.leave64(a2, call.reg64(a1));
-    call.leave(v1, call.reg(v1) >> 6);
-    call.leave64(a0, call.reg64(a0) >> 32);
-    call.leave64(v1, call.reg64(v1) & 0x3full);
-    call.leave(a2, static_cast<uint32_t>(static_cast<int32_t>(call.reg(a2)) >> 6));
-    call.leave64(v1, call.reg64(v1) << 14);
-    call.leave64(a2, call.reg64(a2) << 32);
-    call.leave64(a0, call.reg64(a0) | call.reg64(v1));
-    call.leave64(a2, call.reg64(a2) >> 32);
-    call.leave64(a0, call.reg64(a0) | call.reg64(t3));
-    call.leave(a3, 6);
+    {
+        const uint32_t v1Value5 = call.reg(v1) >> 6;
+        const uint64_t a0Value3 = call.reg64(a0) >> 32;
+        const uint64_t v1Value6 = wide(v1Value5) & 0x3full;
+        const uint32_t a2Value2 = static_cast<uint32_t>(static_cast<int32_t>(call.reg(a2)) >> 6);
+        const uint64_t v1Value7 = v1Value6 << 14;
+        const uint64_t a2Value3 = wide(a2Value2) << 32;
+        const uint64_t a0Value4 = a0Value3 | v1Value7;
+        const uint64_t a2Value4 = a2Value3 >> 32;
+        const uint64_t a0Value5 = a0Value4 | call.reg64(t3);
+        call.leave64(v1, v1Value7);
+        call.leave64(a0, a0Value5);
+        call.leave64(a2, a2Value4);
+        call.leave(a3, 6);
+    }
     as<Fb1Packet>(call.reg(packet0))->tex0 = call.reg64(a0);
-    call.leave(t0, 0x60);
-    call.leave(a1, 0x64);
-    call.leave(s2, 0x42);
-    call.leave(v1, as<ViewportDef>(call.reg(v0))->bufferWidth);
-    call.leave64(t1, call.reg64(t1) | call.reg64(a1));
+    {
+        const uint32_t bufferWidth2 = as<ViewportDef>(call.reg(v0))->bufferWidth;
+        const uint64_t t1Value = call.reg64(t1) | 0x64ull;
+        call.leave(v1, bufferWidth2);
+        call.leave(a1, 0x64);
+        call.leave(t0, 0x60);
+        call.leave64(t1, t1Value);
+        call.leave(s2, 0x42);
+    }
     call.write<uint64_t>(call.reg(packet0) + 0x28, call.reg64(a3));
-    call.leave(s3, 0x80);
-    call.leave64(s3, call.reg64(s3) << 32);
-    call.leave64(s3, call.reg64(s3) | 0x80ull);
-    call.leave(v1, call.reg(v1) >> 6);
+    {
+        const uint64_t s3Value = 0x80ull << 32;
+        const uint64_t s3Value2 = s3Value | 0x80ull;
+        const uint32_t v1Value8 = call.reg(v1) >> 6;
+        call.leave(v1, v1Value8);
+        call.leave64(s3, s3Value2);
+    }
     call.write<uint64_t>(call.reg(packet0) + 0x30, call.reg64(t0));
     call.leave64(v1, call.reg64(v1) & 0x3full);
     as<Fb1Packet>(call.reg(packet0) + 0x10)->tex0Reg = call.reg64(t2);
     call.leave64(v1, call.reg64(v1) << 14);
     as<Fb1Packet>(call.reg(packet0) + 0x18)->tex1 = call.reg64(t6);
-    call.leave64(a2, call.reg64(a2) | call.reg64(v1));
-    call.leave(t7, 0x3b);
-    call.leave64(a2, call.reg64(a2) | call.reg64(t3));
-    call.leave(t4, 0x49);
+    {
+        const uint64_t a2Value5 = call.reg64(a2) | call.reg64(v1);
+        const uint64_t a2Value6 = a2Value5 | call.reg64(t3);
+        call.leave64(a2, a2Value6);
+        call.leave(t4, 0x49);
+        call.leave(t7, 0x3b);
+    }
     as<Fb1Packet>(call.reg(packet1))->tex0 = call.reg64(a2);
     call.leave(t5, 0x4a);
     as<Fb1Packet>(call.reg(packet0) + 0x18)->tex1Reg = call.reg64(t1);
-    call.leave(a2, 0x50000);
-    call.leave64(a2, call.reg64(a2) | 0x3531ull);
+    {
+        const uint64_t a2Value7 = 0x50000ull | 0x3531ull;
+        call.leave64(a2, a2Value7);
+    }
     as<Fb1Packet>(call.reg(packet0) + 0x8)->alpha = call.reg64(s2);
-    call.leave(t3, 0x50ab0000);
-    call.leave64(t3, call.reg64(t3) | 0x4000ull);
-    call.leave64(t3, call.reg64(t3) << 32);
-    call.leave64(t3, call.reg64(t3) | 0x8001ull);
+    {
+        const uint64_t t3Value2 = 0x50ab0000ull | 0x4000ull;
+        const uint64_t t3Value3 = t3Value2 << 32;
+        const uint64_t t3Value4 = t3Value3 | 0x8001ull;
+        call.leave64(t3, t3Value4);
+    }
     as<Fb1Packet>(call.reg(packet0) + 0x28)->tex1Reg = call.reg64(s3);
     call.leave(a0, 0x80);
     as<Fb1Packet>(call.reg(packet0) + 0x28)->test = call.reg64(t7);
@@ -470,91 +537,137 @@ haveDef:
     as<Fb1Packet>(call.reg(packet1))->colorR = call.reg(a0);
     call.write<uint64_t>(call.reg(packet0) + 0x80, 0);
     as<Fb1Packet>(call.reg(packet0) - 0x14)->uv0V = call.reg(a0);
-    as<MotionBlurPacket>(call.reg(a1) - 0xa0)->colorA = call.reg(a0);
-    as<Fb1Packet>(call.reg(v1) - 0xa0)->colorA = call.reg(a0);
-    as<Fb1Packet>(call.reg(v1) - 0xa0)->colorG = call.reg(a0);
-    as<Fb1Packet>(call.reg(v1) - 0xa0)->colorB = call.reg(a0);
-    as<MotionBlurPacket>(call.reg(a1) - 0xa0)->colorG = call.reg(a0);
-    as<MotionBlurPacket>(call.reg(a1) - 0xa0)->colorB = call.reg(a0);
-    call.leave(v1, as<ViewportDef>(call.reg(v0))->offsetX);
-    call.leave(v1, call.reg(v1) << 4);
-    call.leave(v1, call.reg(s6) + call.reg(v1));
+    {
+        as<MotionBlurPacket>(call.reg(a1) - 0xa0)->colorA = call.reg(a0);
+        as<Fb1Packet>(call.reg(v1) - 0xa0)->colorA = call.reg(a0);
+        as<Fb1Packet>(call.reg(v1) - 0xa0)->colorG = call.reg(a0);
+        as<Fb1Packet>(call.reg(v1) - 0xa0)->colorB = call.reg(a0);
+        as<MotionBlurPacket>(call.reg(a1) - 0xa0)->colorG = call.reg(a0);
+        as<MotionBlurPacket>(call.reg(a1) - 0xa0)->colorB = call.reg(a0);
+        const uint32_t offsetX = as<ViewportDef>(call.reg(v0))->offsetX;
+        const uint32_t v1Value9 = offsetX << 4;
+        const uint32_t v1Value10 = call.reg(s6) + v1Value9;
+        call.leave(v1, v1Value10);
+    }
     as<Fb1Packet>(call.reg(packet0))->uv0U = call.reg(v1);
-    call.leave(a0, as<ViewDefRec>(call.reg(v0) + 0xc)->highHalf);
-    call.leave(a0, call.reg(a0) << 4);
-    call.leave(a0, call.reg(s6) + call.reg(a0));
+    {
+        const uint32_t highHalf = as<ViewDefRec>(call.reg(v0) + 0xc)->highHalf;
+        const uint32_t a0Value6 = highHalf << 4;
+        const uint32_t a0Value7 = call.reg(s6) + a0Value6;
+        call.leave(a0, a0Value7);
+    }
     as<Fb1Packet>(call.reg(packet0) - 0x14)->xyz0Z = call.reg(a0);
-    call.leave(a1, as<ViewportDef>(call.reg(v0))->offsetX);
-    call.leave(a1, call.reg(a1) << 4);
-    call.leave(a1, call.reg(s6) + call.reg(a1));
+    {
+        const uint32_t offsetX2 = as<ViewportDef>(call.reg(v0))->offsetX;
+        const uint32_t a1Value = offsetX2 << 4;
+        const uint32_t a1Value2 = call.reg(s6) + a1Value;
+        call.leave(a1, a1Value2);
+    }
     as<Fb1Packet>(call.reg(packet1))->uv0U = call.reg(a1);
-    call.leave(v1, as<ViewDefRec>(call.reg(v0) + 0xc)->highHalf);
-    call.leave(v1, call.reg(v1) << 4);
-    call.leave(v1, call.reg(v1) + 8);
-    call.leave(v1, call.reg(s6) + call.reg(v1));
+    {
+        const uint32_t highHalf2 = as<ViewDefRec>(call.reg(v0) + 0xc)->highHalf;
+        const uint32_t v1Value11 = highHalf2 << 4;
+        const uint32_t v1Value12 = v1Value11 + 8;
+        const uint32_t v1Value13 = call.reg(s6) + v1Value12;
+        call.leave(v1, v1Value13);
+    }
     as<Fb1Packet>(call.reg(packet1))->uv0V = call.reg(v1);
-    call.leave(a0, std::bit_cast<uint32_t>(as<ViewDefRec>(call.reg(v0) + 0x18)->word));
-    call.leave(v1, as<ViewportDef>(call.reg(v0))->width);
-    call.leave(a0, call.reg(a0) << 4);
-    call.leave(v1, call.reg(v1) << 3);
-    call.leave(a0, call.reg(a0) - call.reg(v1));
+    {
+        const uint32_t word = std::bit_cast<uint32_t>(as<ViewDefRec>(call.reg(v0) + 0x18)->word);
+        const uint32_t width = as<ViewportDef>(call.reg(v0))->width;
+        const uint32_t a0Value8 = word << 4;
+        const uint32_t v1Value14 = width << 3;
+        const uint32_t a0Value9 = a0Value8 - v1Value14;
+        call.leave(v1, v1Value14);
+        call.leave(a0, a0Value9);
+    }
     call.write<uint32_t>(call.reg(packet0) + 0xc0, call.reg(a0));
     as<Fb1Packet>(call.reg(packet1))->xyz0X = call.reg(a0);
-    call.leave(a1, std::bit_cast<uint32_t>(as<ViewDefRec>(call.reg(v0) + 0x1c)->word));
-    call.leave(v1, as<ViewDefRec>(call.reg(v0) + 0x4)->highHalf);
-    call.leave(a1, call.reg(a1) << 4);
-    call.leave(v1, call.reg(v1) << 3);
-    call.leave(a1, call.reg(a1) - call.reg(v1));
-    as<Fb1Packet>(call.reg(s4) - 0xc0)->xyz0Y = call.reg(a1);
-    as<MotionBlurPacket>(call.reg(t0) - 0xc0)->xyz0Y = call.reg(a1);
-    as<Fb1Packet>(call.reg(s4) - 0xc0)->xyz0Z = call.reg(a3);
-    as<MotionBlurPacket>(call.reg(t0) - 0xc0)->xyz0Z = call.reg(a3);
-    call.leave(a2, sdata->gNumViews);
-    call.leave(a0, as<ViewDefRec>(call.reg(v0) + 0x2)->highHalf);
-    call.leave(v1, as<ViewDefRec>(call.reg(v0) + 0xa)->highHalf);
+    {
+        const uint32_t word2 = std::bit_cast<uint32_t>(as<ViewDefRec>(call.reg(v0) + 0x1c)->word);
+        const uint32_t highHalf3 = as<ViewDefRec>(call.reg(v0) + 0x4)->highHalf;
+        const uint32_t a1Value3 = word2 << 4;
+        const uint32_t v1Value15 = highHalf3 << 3;
+        const uint32_t a1Value4 = a1Value3 - v1Value15;
+        as<Fb1Packet>(call.reg(s4) - 0xc0)->xyz0Y = a1Value4;
+        as<MotionBlurPacket>(call.reg(t0) - 0xc0)->xyz0Y = a1Value4;
+        as<Fb1Packet>(call.reg(s4) - 0xc0)->xyz0Z = call.reg(a3);
+        as<MotionBlurPacket>(call.reg(t0) - 0xc0)->xyz0Z = call.reg(a3);
+        const uint32_t gNumViews = sdata->gNumViews;
+        const uint32_t highHalf4 = as<ViewDefRec>(call.reg(v0) + 0x2)->highHalf;
+        const uint32_t highHalf5 = as<ViewDefRec>(call.reg(v0) + 0xa)->highHalf;
+        call.leave(v1, highHalf5);
+        call.leave(a0, highHalf4);
+        call.leave(a1, a1Value4);
+        call.leave(a2, gNumViews);
+    }
     call.leave(a2, static_cast<int64_t>(call.reg64(view)) < static_cast<int64_t>(call.reg64(a2)));
-    call.leave(a0, call.reg(a0) << 4);
-    call.leave(v1, call.reg(v1) << 4);
-    call.leave(a0, call.reg(fp) + call.reg(a0));
-    call.leave(a0, call.reg(a0) + call.reg(v1));
+    {
+        const uint32_t a0Value10 = call.reg(a0) << 4;
+        const uint32_t v1Value16 = call.reg(v1) << 4;
+        const uint32_t a0Value11 = call.reg(fp) + a0Value10;
+        const uint32_t a0Value12 = a0Value11 + v1Value16;
+        call.leave(v1, v1Value16);
+        call.leave(a0, a0Value12);
+    }
     call.write<uint32_t>(call.reg(packet0) + 0xd0, call.reg(a0));
-    call.leave(v1, as<ViewDefRec>(call.reg(v0) + 0x4)->highHalf);
-    call.leave(a0, as<ViewDefRec>(call.reg(v0) + 0xc)->highHalf);
-    call.leave(v1, call.reg(v1) << 4);
-    call.leave(a0, call.reg(a0) << 4);
-    call.leave(v1, call.reg(fp) + call.reg(v1));
-    call.leave(v1, call.reg(v1) + call.reg(a0));
+    {
+        const uint32_t highHalf6 = as<ViewDefRec>(call.reg(v0) + 0x4)->highHalf;
+        const uint32_t highHalf7 = as<ViewDefRec>(call.reg(v0) + 0xc)->highHalf;
+        const uint32_t v1Value17 = highHalf6 << 4;
+        const uint32_t a0Value13 = highHalf7 << 4;
+        const uint32_t v1Value18 = call.reg(fp) + v1Value17;
+        const uint32_t v1Value19 = v1Value18 + a0Value13;
+        call.leave(v1, v1Value19);
+        call.leave(a0, a0Value13);
+    }
     call.write<uint32_t>(call.reg(packet0) + 0xd4, call.reg(v1));
-    call.leave(a0, as<ViewDefRec>(call.reg(v0) + 0x2)->highHalf);
-    call.leave(v1, as<ViewportDef>(call.reg(v0))->offsetX);
-    call.leave(a0, call.reg(a0) << 4);
-    call.leave(v1, call.reg(v1) << 4);
-    call.leave(a0, call.reg(fp) + call.reg(a0));
-    call.leave(a0, call.reg(a0) + call.reg(v1));
+    {
+        const uint32_t highHalf8 = as<ViewDefRec>(call.reg(v0) + 0x2)->highHalf;
+        const uint32_t offsetX3 = as<ViewportDef>(call.reg(v0))->offsetX;
+        const uint32_t a0Value14 = highHalf8 << 4;
+        const uint32_t v1Value20 = offsetX3 << 4;
+        const uint32_t a0Value15 = call.reg(fp) + a0Value14;
+        const uint32_t a0Value16 = a0Value15 + v1Value20;
+        call.leave(v1, v1Value20);
+        call.leave(a0, a0Value16);
+    }
     as<Fb1Packet>(call.reg(packet1))->uv1U = call.reg(a0);
-    call.leave(v1, as<ViewDefRec>(call.reg(v0) + 0x4)->highHalf);
-    call.leave(a0, as<ViewDefRec>(call.reg(v0) + 0xc)->highHalf);
-    call.leave(v1, call.reg(v1) << 4);
-    call.leave(a0, call.reg(a0) << 4);
-    call.leave(v1, call.reg(fp) + call.reg(v1));
-    call.leave(v1, call.reg(v1) + call.reg(a0));
+    {
+        const uint32_t highHalf9 = as<ViewDefRec>(call.reg(v0) + 0x4)->highHalf;
+        const uint32_t highHalf10 = as<ViewDefRec>(call.reg(v0) + 0xc)->highHalf;
+        const uint32_t v1Value21 = highHalf9 << 4;
+        const uint32_t a0Value17 = highHalf10 << 4;
+        const uint32_t v1Value22 = call.reg(fp) + v1Value21;
+        const uint32_t v1Value23 = v1Value22 + a0Value17;
+        call.leave(v1, v1Value23);
+        call.leave(a0, a0Value17);
+    }
     as<Fb1Packet>(call.reg(packet1))->uv1V = call.reg(v1);
-    call.leave(a0, std::bit_cast<uint32_t>(as<ViewDefRec>(call.reg(v0) + 0x18)->word));
-    call.leave(v1, as<ViewportDef>(call.reg(v0))->width);
-    call.leave(a0, call.reg(a0) << 4);
-    call.leave(v1, call.reg(v1) << 3);
-    call.leave(a0, call.reg(a0) + call.reg(v1));
+    {
+        const uint32_t word3 = std::bit_cast<uint32_t>(as<ViewDefRec>(call.reg(v0) + 0x18)->word);
+        const uint32_t width2 = as<ViewportDef>(call.reg(v0))->width;
+        const uint32_t a0Value18 = word3 << 4;
+        const uint32_t v1Value24 = width2 << 3;
+        const uint32_t a0Value19 = a0Value18 + v1Value24;
+        call.leave(v1, v1Value24);
+        call.leave(a0, a0Value19);
+    }
     call.write<uint32_t>(call.reg(packet0) + 0xe0, call.reg(a0));
     as<Fb1Packet>(call.reg(packet1))->xyz1X = call.reg(a0);
-    call.leave(a1, as<ViewDefRec>(call.reg(v0) + 0x4)->highHalf);
-    call.leave(v1, std::bit_cast<uint32_t>(as<ViewDefRec>(call.reg(v0) + 0x1c)->word));
-    as<MotionBlurPacket>(call.reg(s5) - 0xe0)->xyz1Z = call.reg(a3);
-    call.leave(a1, call.reg(a1) << 3);
-    call.leave(v1, call.reg(v1) << 4);
-    as<Fb1Packet>(call.reg(t2) - 0xe0)->xyz1Z = call.reg(a3);
-    call.leave(v1, call.reg(v1) + call.reg(a1));
-    as<MotionBlurPacket>(call.reg(s5) - 0xe0)->xyz1Y = call.reg(v1);
-    as<Fb1Packet>(call.reg(t2) - 0xe0)->xyz1Y = call.reg(v1);
+    {
+        const uint32_t highHalf11 = as<ViewDefRec>(call.reg(v0) + 0x4)->highHalf;
+        const uint32_t word4 = std::bit_cast<uint32_t>(as<ViewDefRec>(call.reg(v0) + 0x1c)->word);
+        as<MotionBlurPacket>(call.reg(s5) - 0xe0)->xyz1Z = call.reg(a3);
+        const uint32_t a1Value5 = highHalf11 << 3;
+        const uint32_t v1Value25 = word4 << 4;
+        as<Fb1Packet>(call.reg(t2) - 0xe0)->xyz1Z = call.reg(a3);
+        const uint32_t v1Value26 = v1Value25 + a1Value5;
+        as<MotionBlurPacket>(call.reg(s5) - 0xe0)->xyz1Y = v1Value26;
+        as<Fb1Packet>(call.reg(t2) - 0xe0)->xyz1Y = v1Value26;
+        call.leave(v1, v1Value26);
+        call.leave(a1, a1Value5);
+    }
     if (call.reg64(a2) != 0) { if (call.checkpoint(32, kViewLoop)) { return; } goto viewLoop; }
 done:
     call.leave64(ra, as<MotionBlurAAInitFrame>(call.sp())->savedRa);

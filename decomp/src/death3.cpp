@@ -61,24 +61,31 @@ TMB_ROUTINE(0x120078, "Death3Update__Fv", calls, none)
         return;
     }
     call.open64(0x90, {{ra, 0x60}, {s4, 0x50}, {s3, 0x40}, {s2, 0x30}, {s1, 0x20}, {s0, 0x10}});
-    call.leave(v0, sdata->game);
-    call.leave(v1, 0x1a0000);
-    call.leave64(v1, call.reg64(v1) | 0x8000ull);
-    call.leave(v0, call.reg(v0) + call.reg(v1));
-    as<Death3UpdateFrame>(call.sp())->savedF22 = f[22];
-    as<Death3UpdateFrame>(call.sp())->savedF21 = f[21];
-    as<Death3UpdateFrame>(call.sp())->savedF20 = f[20];
-    // type: v0 TheGame 0x1a8000
-    call.leave(a0, fieldAt<&TheGame::transformerOn>(call.reg(v0) + 0x294c));
-    call.leave(v0, 0x230000);
+    {
+        const uint32_t game = sdata->game;
+        const uint64_t v1Value = 0x1a0000ull | 0x8000ull;
+        const uint32_t v0Value = game + static_cast<uint32_t>(v1Value);
+        as<Death3UpdateFrame>(call.sp())->savedF22 = f[22];
+        as<Death3UpdateFrame>(call.sp())->savedF21 = f[21];
+        as<Death3UpdateFrame>(call.sp())->savedF20 = f[20];
+        // type: v0Value TheGame 0x1a8000
+        const uint32_t transformerOn = fieldAt<&TheGame::transformerOn>(v0Value + 0x294c);
+        call.leave(v0, 0x230000);
+        call.leave64(v1, v1Value);
+        call.leave(a0, transformerOn);
+    }
     if (call.reg64(a0) == 0)
         goto randomArc;
-    f[20] = 0;
-    call.leave(s3, call.reg(v0) + 0x5110);
-    call.leave(s1, 0);
-    call.leave(s4, 4);
-    call.move(s2, s3);
-    call.leave64(v0, call.reg64(s1) ^ 0x3ull);
+    {
+        f[20] = 0;
+        const uint32_t s3Value = call.reg(v0) + 0x5110;
+        const uint64_t v0Value2 = 0ull ^ 0x3ull;
+        call.leave64(v0, v0Value2);
+        call.leave(s1, 0);
+        call.leave(s2, s3Value);
+        call.leave(s3, s3Value);
+        call.leave(s4, 4);
+    }
 nextArc:
     call.leave(s0, call.reg(s1) + 1);
     call.leave64(v1, call.reg64(s1) ^ 0xbull);
@@ -86,24 +93,35 @@ nextArc:
         call.leave64(s0, 0);
     if (call.reg64(v1) == 0)
         call.leave64(s0, call.reg64(s4));
-    call.leave(s1, call.reg(s1) + 1);
-    call.leave(s0, call.reg(s0) << 4);
-    call.leave(s0, call.reg(s0) + call.reg(s3));
+    {
+        const uint32_t s1Value = call.reg(s1) + 1;
+        const uint32_t s0Value = call.reg(s0) << 4;
+        const uint32_t s0Value2 = s0Value + call.reg(s3);
+        call.leave(s0, s0Value2);
+        call.leave(s1, s1Value);
+    }
     if (call.callGuest(8, kRand21d228, kAfterRand1)) return;
 afterRand1:
-    call.leave(a2, sdata->purple_4fa980);
-    call.move(a0, s2);
-    call.leave(at, 0x41200000); // 10.0f
-    f[13] = call.reg(at);
-    call.move(a1, s0);
-    f[15] = call.read<uint32_t>(0x4f7954); // 0.1f
-    call.move(t1, v0);
-    call.move(a3, a2);
-    f[12] = f[20];
-    f[14] = f[20];
-    call.leave(t0, 1);
-    call.leave(t2, 1);
-    call.leave(s2, call.reg(s2) + 0x10);
+    {
+        const uint32_t purple_4fa980 = sdata->purple_4fa980;
+        const uint64_t s2Value = call.reg64(s2);
+        f[13] = 0x41200000u;
+        const uint64_t s0Value3 = call.reg64(s0);
+        f[15] = call.read<uint32_t>(0x4f7954); // 0.1f
+        const uint64_t v0Value3 = call.reg64(v0);
+        f[12] = f[20];
+        f[14] = f[20];
+        const uint32_t s2Value2 = call.reg(s2) + 0x10;
+        call.leave(at, 0x41200000);
+        call.leave64(a0, s2Value);
+        call.leave64(a1, s0Value3);
+        call.leave(a2, purple_4fa980);
+        call.leave(a3, purple_4fa980);
+        call.leave(t0, 1);
+        call.leave64(t1, v0Value3);
+        call.leave(t2, 1);
+        call.leave(s2, s2Value2);
+    }
     if (call.callGuest(8, kParticleElectricArc, kAfterParticleElectricArc1)) return;
 afterParticleElectricArc1:
     call.leave(v1, static_cast<int64_t>(call.reg64(s1)) < 12);
@@ -116,13 +134,14 @@ afterParticleElectricArc1:
     call.leave64(ra, as<Death3UpdateFrame>(call.sp())->savedRa);
     goto done;
 randomArc:
-    call.leave(at, 0xc1200000); // -10.0f
-    f[20] = call.reg(at);
-    call.leave(at, 0x41200000); // 10.0f
-    f[21] = call.reg(at);
-    f[12] = f[20];
-    f[22] = 0;
-    f[13] = f[21];
+    {
+        f[20] = 0xc1200000u;
+        f[21] = 0x41200000u;
+        f[12] = f[20];
+        f[22] = 0;
+        f[13] = f[21];
+        call.leave(at, 0x41200000);
+    }
     if (call.callGuest(8, kMathfRandf, kAfterMathfRandf1)) return;
 afterMathfRandf1:
     as<Death3UpdateFrame>(call.sp())->offsetX = f[0];
@@ -140,31 +159,40 @@ afterMathfRandf3:
     call.leave(a1, 3);
     if (call.callGuest(8, kMathfRand, kAfterMathfRand)) return;
 afterMathfRand:
-    call.leave(v1, 0x230000);
-    call.leave(s0, call.reg(v0) << 4);
-    call.leave(v1, call.reg(v1) + 0x5110);
-    // conductorPos;
-    call.move(a0, sp);
-    call.leave(s0, call.reg(s0) + call.reg(v1));
-    call.move(a2, sp);
-    call.move(a1, s0);
+    {
+        const uint32_t s0Value4 = call.reg(v0) << 4;
+        // conductorPos;
+        const uint64_t a0Value = call.reg64(sp);
+        const uint32_t s0Value5 = s0Value4 + sym::conductorPos.address;
+        const uint64_t a2Value = call.reg64(sp);
+        call.leave(v1, sym::conductorPos.address);
+        call.leave64(a0, a0Value);
+        call.leave(a1, s0Value5);
+        call.leave64(a2, a2Value);
+        call.leave(s0, s0Value5);
+    }
     if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector)) return;
 afterMathfAddVector:
      if (call.callGuest(8, kRand21d228, kAfterRand2)) return;
 afterRand2:
-    call.leave(a2, sdata->blueWhite_4fa97c);
-    f[12] = f[22];
-    call.leave(at, 0x40a00000); // 5.0f
-    f[13] = call.reg(at);
-    call.move(a0, s0);
-    call.leave(at, 0x3f000000); // 0.5f
-    f[15] = call.reg(at);
-    call.move(t1, v0);
-    call.move(a1, sp);
-    call.move(a3, a2);
-    f[14] = f[12];
-    call.leave(t0, 1);
-    call.leave(t2, 1);
+    {
+        const uint32_t blueWhite_4fa97c = sdata->blueWhite_4fa97c;
+        f[12] = f[22];
+        f[13] = 0x40a00000u;
+        const uint64_t s0Value6 = call.reg64(s0);
+        f[15] = 0x3f000000u;
+        const uint64_t v0Value4 = call.reg64(v0);
+        const uint64_t a1Value = call.reg64(sp);
+        f[14] = f[12];
+        call.leave(at, 0x3f000000);
+        call.leave64(a0, s0Value6);
+        call.leave64(a1, a1Value);
+        call.leave(a2, blueWhite_4fa97c);
+        call.leave(a3, blueWhite_4fa97c);
+        call.leave(t0, 1);
+        call.leave64(t1, v0Value4);
+        call.leave(t2, 1);
+    }
     if (call.callGuest(8, kParticleElectricArc, kAfterParticleElectricArc2)) return;
 afterParticleElectricArc2:
     call.leave64(ra, as<Death3UpdateFrame>(call.sp())->savedRa);

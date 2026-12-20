@@ -29,6 +29,7 @@ using tmb::decomp::records::Vehicle;
 using tmb::decomp::records::GameData;
 using tmb::decomp::records::Freeway;
 using tmb::decomp::as;
+using tmb::decomp::wide;
 using tmb::decomp::records::FVector;
 
 // void Freeway::cleanupOnShutdown(void): the freeway's point light (+0x360), when there is one, destroyed
@@ -265,8 +266,12 @@ TMB_ROUTINE(0x12d8b0, "freewayInitAfter__7Freeway", calls, none)
     {
     case 0:
         call.open64(0x30, {{s0, 0x10}, {ra, 0x20}});
-        call.move(s0, a0);
-        call.leave(a0, call.reg(s0) + 0x60);
+        {
+            const uint64_t a0Value = call.reg64(a0);
+            const uint32_t a0Value2 = static_cast<uint32_t>(a0Value) + 0x60;
+            call.leave(a0, a0Value2);
+            call.leave64(s0, a0Value);
+        }
         if (call.callGuest(8, kTrainInitAfter, kFirstTrain))
             return;
         [[fallthrough]];
@@ -340,10 +345,15 @@ TMB_ROUTINE(0x12e008, "triggerCarUnlock__7Freeway", calls, none)
     call.move(s0, a0);
     if (call.callGuest(8, kTimerGetFieldCount, kAfterTimerGetFieldCount)) return;
 afterTimerGetFieldCount:
-    call.leave(v1, as<Freeway>(call.reg(s0))->startFieldCount);
-    call.leave(v0, call.reg(v0) - 0x190);
-    call.leave(v0, static_cast<int64_t>(call.reg64(v0)) < static_cast<int64_t>(call.reg64(v1)));
-    call.leave64(ra, as<FreewayTriggerCarUnlockFrame>(call.sp())->savedRa);
+    {
+        const uint32_t startFieldCount = as<Freeway>(call.reg(s0))->startFieldCount;
+        const uint32_t v0Value = call.reg(v0) - 0x190;
+        const uint32_t v0Value2 = static_cast<int64_t>(wide(v0Value)) < static_cast<int64_t>(wide(startFieldCount));
+        const uint64_t savedRa = as<FreewayTriggerCarUnlockFrame>(call.sp())->savedRa;
+        call.leave(v0, v0Value2);
+        call.leave(v1, startFieldCount);
+        call.leave64(ra, savedRa);
+    }
     if (call.reg64(v0) != 0)
         goto tooEarly;
     call.leave(v0, as<Freeway>(call.reg(s0))->carUnlockGiven);
@@ -366,13 +376,16 @@ afterAddMessage1:
     call.leave(t0, 1);
     if (call.callGuest(8, kAddMessage, kAfterAddMessage2)) return;
 afterAddMessage2:
-    call.leave(v1, sdata->shell);
-    call.leave(v0, 0x10000);
-    call.leave64(v0, call.reg64(v0) | 0xa220ull);
-    call.leave(a2, 0x160);
-    call.leave(a1, 1);
-    call.leave(a0, 0xf);
-    call.leave(v1, call.reg(v1) + call.reg(v0));
+    {
+        const uint32_t shell = sdata->shell;
+        const uint64_t v0Value3 = 0x10000ull | 0xa220ull;
+        const uint32_t v1Value = shell + static_cast<uint32_t>(v0Value3);
+        call.leave64(v0, v0Value3);
+        call.leave(v1, v1Value);
+        call.leave(a0, 0xf);
+        call.leave(a1, 1);
+        call.leave(a2, 0x160);
+    }
     // type: v1 ShellInfo 0x1a220
 nextSlot:
     call.leave(v0, element<&ShellInfo::carSelectId>(call.reg(v1) + 0xa8));
@@ -396,9 +409,12 @@ slotNext:
         goto nextSlot;
     }
     // type: s0 Freeway
-    call.leave(v0, 1);
-    as<Freeway>(call.reg(s0))->carUnlockGiven = call.reg(v0);
-    call.leave64(ra, as<FreewayTriggerCarUnlockFrame>(call.sp())->savedRa);
+    {
+        as<Freeway>(call.reg(s0))->carUnlockGiven = 1u;
+        const uint64_t savedRa2 = as<FreewayTriggerCarUnlockFrame>(call.sp())->savedRa;
+        call.leave(v0, 1);
+        call.leave64(ra, savedRa2);
+    }
 tooEarly:
     call.leave64(s0, as<FreewayTriggerCarUnlockFrame>(call.sp())->savedS0);
 done:
@@ -445,54 +461,75 @@ TMB_ROUTINE(0x12d950, "updateCraneAnim__7Freeway", calls, none)
         return;
     }
     call.open64(0x30, {{s1, 0x10}, {ra, 0x20}, {s0, 0}});
-    call.move(s1, a0);
-    call.leave(v0, as<Freeway>(call.reg(s1))->craneRunning);
-    call.leave64(ra, as<FreewayUpdateCraneAnimFrame>(call.sp())->savedRa);
+    {
+        const uint64_t a0Value = call.reg64(a0);
+        const uint32_t craneRunning = as<Freeway>(static_cast<uint32_t>(a0Value))->craneRunning;
+        const uint64_t savedRa = as<FreewayUpdateCraneAnimFrame>(call.sp())->savedRa;
+        call.leave(v0, craneRunning);
+        call.leave64(s1, a0Value);
+        call.leave64(ra, savedRa);
+    }
     if (call.reg64(v0) == 0)
         goto done;
      if (call.callGuest(8, kTimerGetFieldCount, kAfterTimerGetFieldCount)) return;
 afterTimerGetFieldCount:
-    call.move(v1, v0);
-    call.leave(a0, as<Freeway>(call.reg(s1))->startFieldCount);
-    call.leave(v0, call.reg(v1) - 0x316);
+    {
+        const uint64_t v0Value = call.reg64(v0);
+        const uint32_t startFieldCount = as<Freeway>(call.reg(s1))->startFieldCount;
+        const uint32_t v0Value2 = static_cast<uint32_t>(v0Value) - 0x316;
+        call.leave(v0, v0Value2);
+        call.leave64(v1, v0Value);
+        call.leave(a0, startFieldCount);
+    }
     {
         const bool c = call.reg64(a0) != call.reg64(v0);
         call.leave(v0, call.reg(v1) - 0x320);
         if (c)
             goto checkWiden;
     }
-    call.leave(at, 0x43480000); // 200.0f
-    f[12] = call.reg(at);
-    call.leave(a0, 0);
-    f[13] = f[12];
-    f[14] = f[12];
+    {
+        f[12] = 0x43480000u;
+        f[13] = f[12];
+        f[14] = f[12];
+        call.leave(at, 0x43480000);
+        call.leave(a0, 0);
+    }
     if (call.callGuest(8, kPlightCreateWeapLight, kAfterPlightCreateWeapLight)) return;
 afterPlightCreateWeapLight:
-    call.leave(v1, 0x230000);
-    call.leave(at, 0x42480000); // 50.0f
-    f[0] = call.reg(at);
-    call.leave(s0, call.reg(v1) + 0x52a0);
-    // s_craneDustPos;
-    f[12] = std::bit_cast<uint32_t>(as<FVector>(call.reg(v1) + 0x52a0)->x);
-    // s_craneDustPos;
-    f[14] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s0))->z);
-    call.move(a0, v0);
-    f[13] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s0))->y);
-    f[14] = bozo::fadd(ctx, f[14], f[0]);
-    as<Freeway>(call.reg(s1))->craneLight = call.reg(v0);
+    {
+        f[0] = 0x42480000u;
+        // s_craneDustPos;
+        f[12] = std::bit_cast<uint32_t>(as<FVector>(0x230000u + 0x52a0)->x);
+        // s_craneDustPos;
+        f[14] = std::bit_cast<uint32_t>(as<FVector>(sym::s_craneDustPos.address)->z);
+        const uint64_t v0Value3 = call.reg64(v0);
+        f[13] = std::bit_cast<uint32_t>(as<FVector>(sym::s_craneDustPos.address)->y);
+        f[14] = bozo::fadd(ctx, f[14], f[0]);
+        as<Freeway>(call.reg(s1))->craneLight = call.reg(v0);
+        call.leave(at, 0x42480000);
+        call.leave(v1, 0x230000);
+        call.leave64(a0, v0Value3);
+        call.leave(s0, sym::s_craneDustPos.address);
+    }
     if (call.callGuest(8, kPlightSetPosition, kAfterPlightSetPosition)) return;
 afterPlightSetPosition:
-    call.leave(at, 0x43af0000); // 350.0f
-    f[12] = call.reg(at);
-    call.leave(a0, as<Freeway>(call.reg(s1))->craneLight);
+    {
+        f[12] = 0x43af0000u;
+        const uint32_t craneLight = as<Freeway>(call.reg(s1))->craneLight;
+        call.leave(at, 0x43af0000);
+        call.leave(a0, craneLight);
+    }
     if (call.callGuest(8, kPlightSetRange, kAfterPlightSetRange1)) return;
 afterPlightSetRange1:
-    call.leave(at, 0x40c00000); // 6.0f
-    f[12] = call.reg(at);
-    call.move(a0, s0);
-    f[13] = 0;
-    call.leave(a1, 0x3f);
-    call.leave(a2, 0);
+    {
+        f[12] = 0x40c00000u;
+        const uint64_t s0Value = call.reg64(s0);
+        f[13] = 0;
+        call.leave(at, 0x40c00000);
+        call.leave64(a0, s0Value);
+        call.leave(a1, 0x3f);
+        call.leave(a2, 0);
+    }
     if (call.callGuest(8, kParticleCreateFx, kAfterParticleCreateFx)) return;
 afterParticleCreateFx:
     call.leave(v1, 1);
@@ -552,21 +589,30 @@ TMB_ROUTINE(0x12df20, "bridgeDust__7Freewayb", calls, none)
         return;
     }
     call.open64(0x80, {{s2, 0x30}, {s1, 0x20}, {ra, 0x50}, {s3, 0x40}, {s0, 0x10}});
-    call.leave64(a0, call.reg64(a0) ^ 0x1ull);
-    call.leave(v0, 0x14);
-    call.leave(s2, call.reg(a0) + 1);
+    {
+        const uint64_t a0Value = call.reg64(a0) ^ 0x1ull;
+        const uint32_t s2Value = static_cast<uint32_t>(a0Value) + 1;
+        call.leave(v0, 0x14);
+        call.leave64(a0, a0Value);
+        call.leave(s2, s2Value);
+    }
     call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(a0), call.reg(v0)));
-    as<FreewayBridgeDustFrame>(call.sp())->savedF22 = f[22];
-    call.leave(s1, 0);
-    call.leave(a0, call.reg(a0) + 0x1e);
-    as<FreewayBridgeDustFrame>(call.sp())->savedF21 = f[21];
-    f[22] = call.reg(a0);
-    f[22] = bozo::ps2f::fromInt(f[22]);
-    as<FreewayBridgeDustFrame>(call.sp())->savedF20 = f[20];
+    {
+        as<FreewayBridgeDustFrame>(call.sp())->savedF22 = f[22];
+        const uint32_t a0Value2 = call.reg(a0) + 0x1e;
+        as<FreewayBridgeDustFrame>(call.sp())->savedF21 = f[21];
+        f[22] = a0Value2;
+        f[22] = bozo::ps2f::fromInt(f[22]);
+        as<FreewayBridgeDustFrame>(call.sp())->savedF20 = f[20];
+        call.leave(a0, a0Value2);
+        call.leave(s1, 0);
+    }
     if (static_cast<int64_t>(call.reg64(s2)) <= 0)
         goto done;
-    call.leave(s3, 0x230000);
-    call.leave(s0, call.reg(s3) + 0x5310);
+    {
+        call.leave(s0, sym::dustMinMax_927.address);
+        call.leave(s3, 0x230000);
+    }
     // type: s0 GameData 0x610
     // dustMinMax_927;
 nextPuff:
@@ -705,15 +751,19 @@ TMB_ROUTINE(0x12da30, "updateTrainWreck__7Freeway", calls, none)
         return;
     }
     call.open64(0x130, {{s3, 0xb0}, {ra, 0x110}, {fp, 0x100}, {s7, 0xf0}, {s6, 0xe0}, {s5, 0xd0}, {s4, 0xc0}, {s2, 0xa0}, {s1, 0x90}, {s0, 0x80}});
-    call.leave(a1, 0x17dd);
-    call.leave(v0, call.sp() + offsetof(FreewayUpdateTrainWreckFrame, firstTrainHandle));
-    call.move(s3, a0);
-    // type: s3 Freeway
-    call.move(a0, v0);
-    call.leave(a2, 0);
-    call.leave(a3, 0);
-    as<FreewayUpdateTrainWreckFrame>(call.sp())->savedF20 = f[20];
-    as<FreewayUpdateTrainWreckFrame>(call.sp())->trainHandles = call.reg(v0);
+    {
+        const uint32_t v0Value = call.sp() + offsetof(FreewayUpdateTrainWreckFrame, firstTrainHandle);
+        const uint64_t a0Value = call.reg64(a0);
+        // type: a0Value Freeway
+        as<FreewayUpdateTrainWreckFrame>(call.sp())->savedF20 = f[20];
+        as<FreewayUpdateTrainWreckFrame>(call.sp())->trainHandles = v0Value;
+        call.leave(v0, v0Value);
+        call.leave(a0, v0Value);
+        call.leave(a1, 0x17dd);
+        call.leave(a2, 0);
+        call.leave(a3, 0);
+        call.leave64(s3, a0Value);
+    }
     if (call.callGuest(8, kAnimationGetHandle, kAfterAnimationGetHandle1)) return;
 afterAnimationGetHandle1:
     call.leave(a0, call.sp() + offsetof(FreewayUpdateTrainWreckFrame, secondTrainHandle));
@@ -738,29 +788,40 @@ afterAnimationGetHandle2:
     if (call.callGuest(8, kBridgeDust, kAfterBridgeDust1)) return;
 afterBridgeDust1:
     // type: s3 Freeway
-    call.leave(s1, call.reg(s3) + 0x50);
-    call.leave(v0, as<Freeway>(call.reg(s3))->bridge);
-    call.leave(t1, 0x168);
-    f[14] = call.read<uint32_t>(0x4f7ebc); // 0.02f
-    call.move(a2, s0);
-    call.leave(a1, as<hierswitch>(call.reg(v0))->children[2]);
-    call.leave(a3, call.reg(s3) + 0x40);
-    call.leave(a0, sdata->game);
-    f[15] = f[14];
-    f[12] = 0;
-    f[13] = call.read<uint32_t>(0x4f7ec0); // 0.1f
-    call.leave(t0, 0);
+    {
+        const uint32_t s1Value = call.reg(s3) + 0x50;
+        const uint32_t bridge = as<Freeway>(call.reg(s3))->bridge;
+        f[14] = call.read<uint32_t>(0x4f7ebc); // 0.02f
+        const uint64_t s0Value = call.reg64(s0);
+        const uint32_t children = as<hierswitch>(bridge)->children[2];
+        const uint32_t a3Value = call.reg(s3) + 0x40;
+        const uint32_t game = sdata->game;
+        f[15] = f[14];
+        f[12] = 0;
+        f[13] = call.read<uint32_t>(0x4f7ec0); // 0.1f
+        call.leave(v0, bridge);
+        call.leave(a0, game);
+        call.leave(a1, children);
+        call.leave64(a2, s0Value);
+        call.leave(a3, a3Value);
+        call.leave(t0, 0);
+        call.leave(t1, 0x168);
+        call.leave(s1, s1Value);
+    }
     if (call.callGuest(8, kBlowDebris, kAfterBlowDebris)) return;
 afterBlowDebris:
-    call.leave(v1, sdata->game);
-    call.leave(v0, 0x160000);
-    call.leave64(v0, call.reg64(v0) | 0x3070ull);
-    call.leave(a1, 1);
-    call.leave(v1, call.reg(v1) + call.reg(v0));
-    call.move(a0, s0);
-    as<Vehicle>(call.reg(v1))->prevOrientationR0Y = call.reg(a1);
-    call.leave(a2, 0x41);
-    call.leave(a1, 0);
+    {
+        const uint32_t game2 = sdata->game;
+        const uint64_t v0Value2 = 0x160000ull | 0x3070ull;
+        const uint32_t v1Value = game2 + static_cast<uint32_t>(v0Value2);
+        const uint64_t s0Value2 = call.reg64(s0);
+        as<Vehicle>(v1Value)->prevOrientationR0Y = 1u;
+        call.leave64(v0, v0Value2);
+        call.leave(v1, v1Value);
+        call.leave64(a0, s0Value2);
+        call.leave(a1, 0);
+        call.leave(a2, 0x41);
+    }
     goto playSound;
 checkStep70:
     call.leave(s1, call.reg(s3) + 0x50);
@@ -800,13 +861,16 @@ chunks:
     call.leave(s2, 5);
     if (call.callGuest(8, kAnimationGetCurrentFrame, kAfterAnimationGetCurrentFrame1)) return;
 afterAnimationGetCurrentFrame1:
-    call.leave(v0, 0x4e0000);
-    call.leave(v1, 0x230000);
-    f[20] = f[0];
-    call.leave(s1, call.reg(v0) + 0x52a8);
-    // s_bridgeChunkTimes;
-    // type: s1 GameConst 0xb28
-    call.leave(s0, call.reg(v1) + 0x52b0);
+    {
+        f[20] = f[0];
+        // s_bridgeChunkTimes;
+        const uint32_t s1Value2 = sym::s_bridgeChunkTimes.address;
+        // type: s1Value2 GameConst 0xb28
+        call.leave(v0, 0x4e0000);
+        call.leave(v1, 0x230000);
+        call.leave(s0, sym::s_bridgeChunkPos.address);
+        call.leave(s1, s1Value2);
+    }
     // s_bridgeChunkPos;
 nextChunk:
     f[0] = element<&GameConst::s_bridgeChunkTimes>(call.reg(s1));
@@ -815,11 +879,13 @@ nextChunk:
     call.move(a0, s0);
     if (!bozo::fcond(ctx))
         goto afterParticleCreateFx1;
-    call.leave(at, 0x41c80000); // 25.0f
-    f[12] = call.reg(at);
-    f[13] = 0;
-    call.leave(a1, 0x3f);
-    call.leave(a2, 0);
+    {
+        f[12] = 0x41c80000u;
+        f[13] = 0;
+        call.leave(at, 0x41c80000);
+        call.leave(a1, 0x3f);
+        call.leave(a2, 0);
+    }
     if (call.callGuest(8, kParticleCreateFx, kAfterParticleCreateFx1)) return;
 afterParticleCreateFx1:
     // type: s3 Freeway
@@ -838,13 +904,17 @@ afterParticleCreateFx1:
         if (c)
             goto wrecked;
     }
-    as<Freeway>(call.reg(s3))->trainInWindow = 0;
-    call.leave(v0, 0x4e0000);
-    call.leave(s1, call.reg(v0) + 0x5298);
-    // s_trainsStartEnd;
-    // type: s1 GameConst 0xb18
-    call.leave(s2, 1);
-    call.leave(s0, as<FreewayUpdateTrainWreckFrame>(call.sp())->trainHandles);
+    {
+        as<Freeway>(call.reg(s3))->trainInWindow = 0;
+        // s_trainsStartEnd;
+        const uint32_t s1Value3 = sym::s_trainsStartEnd.address;
+        // type: s1Value3 GameConst 0xb18
+        const uint32_t trainHandles = as<FreewayUpdateTrainWreckFrame>(call.sp())->trainHandles;
+        call.leave(v0, 0x4e0000);
+        call.leave(s0, trainHandles);
+        call.leave(s1, s1Value3);
+        call.leave(s2, 1);
+    }
 nextTrainWindow:
     call.move(a0, s0);
     if (call.callGuest(8, kAnimationGetCurrentFrame, kAfterAnimationGetCurrentFrame2)) return;
@@ -866,13 +936,19 @@ afterAnimationGetCurrentFrame2:
     }
 windowChecked:
     // type: s3 Freeway
-    call.leave(v0, as<Freeway>(call.reg(s3))->trainInWindow);
-    call.leave(s1, call.reg(s1) + 8);
-    call.leave(s0, call.reg(s0) + 0xc);
-    call.leave(s2, call.reg(s2) - 0x1);
-    call.leave64(v0, call.reg64(v0) | call.reg64(v1));
-    call.leave(v0, 0 < call.reg64(v0));
-    as<Freeway>(call.reg(s3))->trainInWindow = call.reg(v0);
+    {
+        const uint32_t trainInWindow = as<Freeway>(call.reg(s3))->trainInWindow;
+        const uint32_t s1Value4 = call.reg(s1) + 8;
+        const uint32_t s0Value3 = call.reg(s0) + 0xc;
+        const uint32_t s2Value = call.reg(s2) - 0x1;
+        const uint64_t v0Value3 = wide(trainInWindow) | call.reg64(v1);
+        const uint32_t v0Value4 = 0 < v0Value3;
+        as<Freeway>(call.reg(s3))->trainInWindow = v0Value4;
+        call.leave(v0, v0Value4);
+        call.leave(s0, s0Value3);
+        call.leave(s1, s1Value4);
+        call.leave(s2, s2Value);
+    }
     if (static_cast<int64_t>(call.reg64(s2)) >= 0)
     {
         if (call.checkpoint(32, kNextTrainWindow)) return;
@@ -917,9 +993,13 @@ wrecked:
     call.leave64(v0, tmb::decomp::lifted::ldr(call, (call.reg(a2) + 0x18), call.reg64(v0)));
     tmb::decomp::lifted::sdl(call, (call.sp() + offsetof(FreewayUpdateTrainWreckFrame, popFramesDw3End)), call.reg64(v0));
     tmb::decomp::lifted::sdr(call, (call.sp() + offsetof(FreewayUpdateTrainWreckFrame, popFramesTrain1Cars23)), call.reg64(v0));
-    call.leave(a3, call.reg(s3) + 0x18);
-    as<FreewayUpdateTrainWreckFrame>(call.sp())->trainFlags = call.reg(a3);
-    call.leave(v1, as<FreewayUpdateTrainWreckFrame>(call.sp())->trainHandles);
+    {
+        const uint32_t a3Value2 = call.reg(s3) + 0x18;
+        as<FreewayUpdateTrainWreckFrame>(call.sp())->trainFlags = a3Value2;
+        const uint32_t trainHandles2 = as<FreewayUpdateTrainWreckFrame>(call.sp())->trainHandles;
+        call.leave(v1, trainHandles2);
+        call.leave(a3, a3Value2);
+    }
 nextTrain:
     call.leave(v0, 0xc);
     ctx->lo = call.reg64(v1);
@@ -937,27 +1017,39 @@ afterAnimationGetCurrentFrame3:
     call.leave(a3, 1);
     if (call.callGuest(8, kAnimationGetHandle, kAfterAnimationGetHandle3)) return;
 afterAnimationGetHandle3:
-    call.leave(a0, as<FreewayUpdateTrainWreckFrame>(call.sp())->trainFlags);
-    // type: a0 Freeway 0x18
-    call.leave(v0, call.reg(s2) << 2);
-    call.leave(s1, call.reg(a0) + call.reg(v0));
-    call.leave(v1, element<&Freeway::trainHeld>(call.reg(s1)));
-    call.leave(v0, 0x4e0000);
+    {
+        const uint32_t trainFlags = as<FreewayUpdateTrainWreckFrame>(call.sp())->trainFlags;
+        // type: trainFlags Freeway 0x18
+        const uint32_t v0Value5 = call.reg(s2) << 2;
+        const uint32_t s1Value5 = trainFlags + v0Value5;
+        const uint32_t trainHeld = element<&Freeway::trainHeld>(s1Value5);
+        call.leave(v0, 0x4e0000);
+        call.leave(v1, trainHeld);
+        call.leave(a0, trainFlags);
+        call.leave(s1, s1Value5);
+    }
     if (call.reg64(v1) == 0)
         goto trainStopped;
-    call.leave(v1, call.reg(s2) << 3);
-    call.leave(a0, call.reg(v0) + 0x5298);
-    call.leave(v1, call.reg(v1) + call.reg(a0));
-    f[0] = element<&GameConst::s_trainsStartEnd>(call.reg(v1));
-    f[0] = bozo::ps2f::fromInt(f[0]);
+    {
+        const uint32_t v1Value2 = call.reg(s2) << 3;
+        const uint32_t a0Value2 = call.reg(v0) + 0x5298;
+        const uint32_t v1Value3 = v1Value2 + a0Value2;
+        f[0] = element<&GameConst::s_trainsStartEnd>(v1Value3);
+        f[0] = bozo::ps2f::fromInt(f[0]);
+        call.leave(v1, v1Value3);
+        call.leave(a0, a0Value2);
+    }
     bozo::fcompare(ctx, bozo::ps2f::le(f[0], f[20]));
     call.leave(v0, call.reg(s2) << 3);
     if (!bozo::fcond(ctx))
         goto trainNext;
-    call.leave64(v0, call.reg64(v0) | 0x4ull);
-    call.leave(v0, call.reg(v0) + call.reg(a0));
-    f[0] = element<&GameConst::s_trainsStartEnd>(call.reg(v0));
-    f[0] = bozo::ps2f::fromInt(f[0]);
+    {
+        const uint64_t v0Value6 = call.reg64(v0) | 0x4ull;
+        const uint32_t v0Value7 = static_cast<uint32_t>(v0Value6) + call.reg(a0);
+        f[0] = element<&GameConst::s_trainsStartEnd>(v0Value7);
+        f[0] = bozo::ps2f::fromInt(f[0]);
+        call.leave(v0, v0Value7);
+    }
     bozo::fcompare(ctx, bozo::ps2f::le(f[20], f[0]));
     call.move(a0, s0);
     if (!bozo::fcond(ctx))
@@ -981,13 +1073,19 @@ afterAnimationGetCurrentFrame4:
     call.leave(s6, call.reg(s2) + 1);
     if (bozo::fcond(ctx))
         goto trainAdvance;
-    call.leave(a1, call.reg(s2) << 4);
-    call.leave(s4, call.sp() + offsetof(FreewayUpdateTrainWreckFrame, puffFrames));
-    as<FreewayUpdateTrainWreckFrame>(call.sp())->carTableOffset = call.reg(a1);
-    call.leave(s0, 0);
-    call.leave(s7, call.sp() + offsetof(FreewayUpdateTrainWreckFrame, popFrames));
-    call.leave(fp, 0);
-    call.leave(s5, call.reg(a1) + call.reg(s4));
+    {
+        const uint32_t a1Value = call.reg(s2) << 4;
+        const uint32_t s4Value = call.sp() + offsetof(FreewayUpdateTrainWreckFrame, puffFrames);
+        as<FreewayUpdateTrainWreckFrame>(call.sp())->carTableOffset = a1Value;
+        const uint32_t s7Value = call.sp() + offsetof(FreewayUpdateTrainWreckFrame, popFrames);
+        const uint32_t s5Value = a1Value + s4Value;
+        call.leave(a1, a1Value);
+        call.leave(s0, 0);
+        call.leave(s4, s4Value);
+        call.leave(s5, s5Value);
+        call.leave(s7, s7Value);
+        call.leave(fp, 0);
+    }
 nextCar:
     call.leave(a2, as<FreewayUpdateTrainWreckFrame>(call.sp())->carTableOffset);
     if (call.reg64(s2) != 0)
@@ -1002,12 +1100,15 @@ nextCar:
     call.move(a2, sp);
     if (call.callGuest(8, kGetCarPos, kAfterGetCarPos1)) return;
 afterGetCarPos1:
-    call.leave(at, 0x40000000); // 2.0f
-    f[12] = call.reg(at);
-    call.move(a0, sp);
-    f[13] = 0;
-    call.leave(a1, 0x14);
-    call.leave(a2, 0);
+    {
+        f[12] = 0x40000000u;
+        const uint64_t a0Value3 = call.reg64(sp);
+        f[13] = 0;
+        call.leave(at, 0x40000000);
+        call.leave64(a0, a0Value3);
+        call.leave(a1, 0x14);
+        call.leave(a2, 0);
+    }
     if (call.callGuest(8, kParticleCreateFx, kAfterParticleCreateFx2)) return;
 afterParticleCreateFx2:
     call.leave(v0, call.reg(s7) + call.reg(fp));
@@ -1034,12 +1135,15 @@ secondTrainCar:
     call.move(a2, sp);
     if (call.callGuest(8, kGetCarPos, kAfterGetCarPos2)) return;
 afterGetCarPos2:
-    call.leave(at, 0x40000000); // 2.0f
-    f[12] = call.reg(at);
-    call.move(a0, sp);
-    f[13] = 0;
-    call.leave(a1, 0x14);
-    call.leave(a2, 0);
+    {
+        f[12] = 0x40000000u;
+        const uint64_t a0Value4 = call.reg64(sp);
+        f[13] = 0;
+        call.leave(at, 0x40000000);
+        call.leave64(a0, a0Value4);
+        call.leave(a1, 0x14);
+        call.leave(a2, 0);
+    }
     if (call.callGuest(8, kParticleCreateFx, kAfterParticleCreateFx3)) return;
 afterParticleCreateFx3:
     call.leave(v0, call.reg(s7) + call.reg(s1));

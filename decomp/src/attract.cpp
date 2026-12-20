@@ -6,6 +6,7 @@ using tmb::decomp::records::AttractGroup;
 #include "records/TheGame.h"
 #include <bit>
 using tmb::decomp::as;
+using tmb::decomp::wide;
 using tmb::decomp::records::TheGame;
 #include "smalldata.h"
 using tmb::decomp::sdata;
@@ -110,13 +111,20 @@ TMB_ROUTINE(0x1097c8, "attractGetCenterOfGroup__15AttractorPointsP8_fvectori", c
     case 0:
     {
         call.open64(kFrame, {{s2, 0x80}, {ra, 0x90}, {s0, 0x60}, {s1, 0x70}});
-        call.leave(a2, call.reg(a2) << 2);
-        call.leave(a0, call.reg(a0) + call.reg(a2));
-        call.write<uint32_t>(call.sp() + kF20, f[20]);
-        call.leave(s1, element<&AttractorPoints::groups>(call.reg(a0) + 0x8));
-        // type: s1 AttractGroup
-        call.leave(v0, as<AttractGroup>(call.reg(s1))->rotation);
-        call.move(s2, a1);
+        {
+            const uint32_t a2Value = call.reg(a2) << 2;
+            const uint32_t a0Value = call.reg(a0) + a2Value;
+            call.write<uint32_t>(call.sp() + kF20, f[20]);
+            const uint32_t attractGroup = element<&AttractorPoints::groups>(a0Value + 0x8);
+            // type: attractGroup AttractGroup
+            const uint32_t rotation = as<AttractGroup>(attractGroup)->rotation;
+            const uint64_t a1Value = call.reg64(a1);
+            call.leave(v0, rotation);
+            call.leave(a0, a0Value);
+            call.leave(a2, a2Value);
+            call.leave(s1, attractGroup);
+            call.leave64(s2, a1Value);
+        }
         if (call.reg64(v0) == 0)
         {
             // No heading: the position plus half the size.
@@ -227,19 +235,26 @@ TMB_ROUTINE(0x108e78, "attractGetClosestGroupToTestPoint__15AttractorPointsP8_fv
     case 0:
     {
         call.open64(0x80, {{s4, 0x50}, {s3, 0x40}, {s2, 0x30}, {s1, 0x20}, {s0, 0x10}, {ra, 0x60}});
-        const uint32_t game = sdata->game + 0x1b0000;
-        // type: game TheGame 0x1b0000
-        call.move(s3, a0);
-        call.move(s4, a1);
-        call.leave(s2, 0);
-        as<AttractorPointsAttractGetClosestGroupToTestPointFrame>(call.sp())->savedF20 = f[20];
-        f[20] = call.read<uint32_t>(kFar);
-        const uint32_t count = fieldAt<&TheGame::attractNumGroups>(call.reg(s3) + 0x250);
-        call.leave(a0, count);
-        call.leave64(v1, static_cast<uint64_t>(static_cast<int64_t>(std::bit_cast<int32_t>(fieldAt<&TheGame::level>(game + 0x3db0)))) ^ 4);
-        call.leave(v0, count - 2);
-        call.leave(s1, call.reg64(v1) == 0 ? count - 2 : count - 1);
-        call.leave(s0, 0);
+        {
+            const uint32_t game = sdata->game + 0x1b0000;
+            // type: game TheGame 0x1b0000
+            const uint64_t a0Value = call.reg64(a0);
+            const uint64_t a1Value = call.reg64(a1);
+            as<AttractorPointsAttractGetClosestGroupToTestPointFrame>(call.sp())->savedF20 = f[20];
+            f[20] = call.read<uint32_t>(kFar);
+            const uint32_t count = fieldAt<&TheGame::attractNumGroups>(static_cast<uint32_t>(a0Value) + 0x250);
+            const uint64_t v1Value = static_cast<uint64_t>(static_cast<int64_t>(std::bit_cast<int32_t>(fieldAt<&TheGame::level>(game + 0x3db0)))) ^ 4;
+            const uint32_t v0Value = count - 2;
+            const uint32_t s1Value = v1Value == 0 ? count - 2 : count - 1;
+            call.leave(v0, v0Value);
+            call.leave64(v1, v1Value);
+            call.leave(a0, count);
+            call.leave(s0, 0);
+            call.leave(s1, s1Value);
+            call.leave(s2, 0);
+            call.leave64(s3, a0Value);
+            call.leave64(s4, a1Value);
+        }
         if (static_cast<int32_t>(call.reg(s1)) <= 0)
         {
             call.move(v0, s2);
@@ -410,21 +425,30 @@ TMB_ROUTINE(0x108bb0, "attractInitAfterDbLoad__15AttractorPoints", calls, none)
     {
     case 0:
         call.open64(0x20, {{s0, 0}, {ra, 0x10}});
-        call.move(s0, a0);
-        call.leave(a0, as<AttractorPoints>(call.reg(s0))->points);
+        {
+            const uint64_t a0Value = call.reg64(a0);
+            const uint32_t points = as<AttractorPoints>(static_cast<uint32_t>(a0Value))->points;
+            call.leave(a0, points);
+            call.leave64(s0, a0Value);
+        }
         if (call.callGuest(8, kCountPoints, kCounted))
             return;
         [[fallthrough]];
     case kCounted:
     {
         const uint32_t self = call.reg(s0);
-        call.leave(t3, sdata->game);
-        call.leave(v1, call.reg(t3) + kGroups);
-        // type: v1 TheGame 0x15ba50
-        as<AttractorPoints>(self)->numPoints = call.reg(v0);
-        call.leave(t0, 0);
-        call.leave(v0, fieldAt<&TheGame::attractGroupCount>(call.reg(v1) + 0x71a0));
-        as<AttractorPoints>(self)->numGroups = call.reg(v0);
+        {
+            const uint32_t game = sdata->game;
+            const uint32_t v1Value = game + kGroups;
+            // type: v1Value TheGame 0x15ba50
+            as<AttractorPoints>(self)->numPoints = call.reg(v0);
+            const uint32_t attractGroupCount = fieldAt<&TheGame::attractGroupCount>(v1Value + 0x71a0);
+            as<AttractorPoints>(self)->numGroups = attractGroupCount;
+            call.leave(v0, attractGroupCount);
+            call.leave(v1, v1Value);
+            call.leave(t0, 0);
+            call.leave(t3, game);
+        }
         if (static_cast<int32_t>(call.reg(v0)) <= 0)
             break;
         call.leave(t2, self + 8);
@@ -442,15 +466,23 @@ TMB_ROUTINE(0x108bb0, "attractInitAfterDbLoad__15AttractorPoints", calls, none)
             call.leave(v1, call.reg(t3) + kGroups);
             // type: v1 TheGame 0x15ba50
             call.leave64(a1, bozo::mult(call.ctx->hi, call.ctx->lo, group, 0x190));
-            call.leave(v0, call.reg(v1) + call.reg(a0));
-            call.leave(a3, call.reg(t1) + call.reg(a0));
-            call.leave(a2, element<&TheGame::groupIndirection>(call.reg(v0) + 0x7080));
-            call.leave(a0, call.reg(t2) + call.reg(a0));
-            call.leave(t0, group + 1);
-            element<&AttractorPoints::groupOrder>(call.reg(a3)) = call.reg(a2);
-            call.leave(v1, call.reg(v1) + call.reg(a1));
-            element<&AttractorPoints::groups>(call.reg(a0)) = call.reg(v1);
-            call.leave(v0, as<AttractorPoints>(call.reg(s0))->numGroups);
+            {
+                const uint32_t v0Value = call.reg(v1) + call.reg(a0);
+                const uint32_t a3Value = call.reg(t1) + call.reg(a0);
+                const uint32_t groupIndirection = element<&TheGame::groupIndirection>(v0Value + 0x7080);
+                const uint32_t a0Value2 = call.reg(t2) + call.reg(a0);
+                const uint32_t t0Value = group + 1;
+                element<&AttractorPoints::groupOrder>(a3Value) = groupIndirection;
+                const uint32_t v1Value2 = call.reg(v1) + call.reg(a1);
+                element<&AttractorPoints::groups>(a0Value2) = v1Value2;
+                const uint32_t numGroups = as<AttractorPoints>(call.reg(s0))->numGroups;
+                call.leave(v0, numGroups);
+                call.leave(v1, v1Value2);
+                call.leave(a0, a0Value2);
+                call.leave(a2, groupIndirection);
+                call.leave(a3, a3Value);
+                call.leave(t0, t0Value);
+            }
             const bool more = static_cast<int32_t>(call.reg(t0)) < static_cast<int32_t>(call.reg(v0));
             call.leave(v0, more);
             call.leave(v1, kHigh);
@@ -552,10 +584,15 @@ link:
         goto link;
     }
     // type: t0 AttractPoint
-    as<AttractPoint>(call.reg(t0))->width = std::bit_cast<int8_t>(static_cast<uint8_t>(0));
-    call.move(v1, v0);
-    call.leave(v0, static_cast<int64_t>(call.reg64(v1)) < static_cast<int64_t>(call.reg64(a1)));
-    call.move(t0, t1);
+    {
+        as<AttractPoint>(call.reg(t0))->width = std::bit_cast<int8_t>(static_cast<uint8_t>(0));
+        const uint64_t v0Value = call.reg64(v0);
+        const uint32_t v0Value2 = static_cast<int64_t>(v0Value) < static_cast<int64_t>(call.reg64(a1));
+        const uint64_t t1Value = call.reg64(t1);
+        call.leave(v0, v0Value2);
+        call.leave64(v1, v0Value);
+        call.leave64(t0, t1Value);
+    }
     if (call.reg64(v0) != 0)
     {
         if (call.checkpoint(32, kPoint))
@@ -608,11 +645,15 @@ TMB_ROUTINE(0x1093f8, "attractClearStartPointTakenFlags__15AttractorPoints", cal
         return;
     for (;;)
     {
-        const uint32_t index = call.reg(a1);
-        call.leave(v0, (index << 2) + call.reg(a0));
-        call.leave(a1, index + 1);
-        // type: v0 StartPointEntry
-        as<StartPointEntry>(call.reg(v0))->taken = 0;
+        {
+            const uint32_t index = call.reg(a1);
+            const uint32_t startPointEntry = (index << 2) + call.reg(a0);
+            const uint32_t a1Value = index + 1;
+            // type: startPointEntry StartPointEntry
+            as<StartPointEntry>(startPointEntry)->taken = 0;
+            call.leave(v0, startPointEntry);
+            call.leave(a1, a1Value);
+        }
         const bool more = static_cast<int32_t>(call.reg(a1)) < static_cast<int32_t>(call.reg(a2));
         call.leave(v1, more);
         if (!more)
@@ -672,27 +713,41 @@ TMB_ROUTINE(0x109a10, "attractGetRandomTransPoint__15AttractorPointsi", calls, v
     case 0:
     {
         call.open64(0x30, {{s1, 0x10}, {ra, 0x20}, {s0, 0}});
-        call.move(s1, a0);
-        call.leave(v0, fieldAt<&TheGame::attractNumPoints>(call.reg(s1) + 0x248));
+        {
+            const uint64_t a0Value = call.reg64(a0);
+            const uint32_t attractNumPoints = fieldAt<&TheGame::attractNumPoints>(static_cast<uint32_t>(a0Value) + 0x248);
+            call.leave(v0, attractNumPoints);
+            call.leave64(s1, a0Value);
+        }
         const bool point = static_cast<int64_t>(call.reg64(a1)) < static_cast<int64_t>(call.reg64(v0));
         call.leave(v0, point);
         call.leave(s0, call.reg(a1) << 5);
         if (!point)
             break;
-        call.leave(v0, call.reg(s0) + fieldAt<&TheGame::attractPoints>(call.reg(s1)));
-        call.leave(a0, 0);
-        // type: v0 AttractPoint
-        call.leave(a1, static_cast<uint32_t>(static_cast<int32_t>(as<AttractPoint>(call.reg(v0))->linkCount)) - 1);
+        {
+            const uint32_t attractPoint = call.reg(s0) + fieldAt<&TheGame::attractPoints>(call.reg(s1));
+            // type: attractPoint AttractPoint
+            const uint32_t a1Value = static_cast<uint32_t>(static_cast<int32_t>(as<AttractPoint>(attractPoint)->linkCount)) - 1;
+            call.leave(v0, attractPoint);
+            call.leave(a0, 0);
+            call.leave(a1, a1Value);
+        }
         if (call.callGuest(8, kRand, kPicked))
             return;
         [[fallthrough]];
     }
     case kPicked:
-        call.leave(v1, fieldAt<&TheGame::attractPoints>(call.reg(s1)));
-        call.leave(v0, call.reg(v0) << 1);
-        call.leave(s0, call.reg(s0) + call.reg(v1) + call.reg(v0));
-        // type: s0 AttractPoint
-        call.leave(a1, static_cast<uint32_t>(static_cast<int32_t>(as<AttractPoint>(call.reg(s0))->links[0])));
+        {
+            const uint32_t attractPoints = fieldAt<&TheGame::attractPoints>(call.reg(s1));
+            const uint32_t v0Value = call.reg(v0) << 1;
+            const uint32_t attractPoint2 = call.reg(s0) + attractPoints + v0Value;
+            // type: attractPoint2 AttractPoint
+            const uint32_t links = static_cast<uint32_t>(static_cast<int32_t>(as<AttractPoint>(attractPoint2)->links[0]));
+            call.leave(v0, v0Value);
+            call.leave(v1, attractPoints);
+            call.leave(a1, links);
+            call.leave(s0, attractPoint2);
+        }
         break;
     default:
         return;
@@ -832,11 +887,15 @@ found:
     if (call.reg64(a1) == call.reg64(s0))
         goto count;
     {
-        const uint32_t records = call.reg(s1) + 8;
-        call.leave(a2, records);
-        call.leave(v0, records + (call.reg(s0) << 2));
-        call.leave(v1, call.read<uint32_t>(call.reg(v0)) + call.reg(a1));
-        call.leave(a0, 0xffffffffu);
+        {
+            const uint32_t records = call.reg(s1) + 8;
+            const uint32_t v0Value = records + (call.reg(s0) << 2);
+            const uint32_t v1Value = call.read<uint32_t>(v0Value) + call.reg(a1);
+            call.leave(v0, v0Value);
+            call.leave(v1, v1Value);
+            call.leave(a0, 0xffffffffu);
+            call.leave(a2, records);
+        }
         call.leave(s0, signedByte(call.reg(v1) + 0xb0));
         const bool none = call.reg64(s0) == call.reg64(a0);
         call.leave(s2, 1);
@@ -860,8 +919,12 @@ hop:
         if (there)
             goto finish;
     }
-    call.leave(v1, call.reg(a0) + call.reg(v1));
-    call.leave(v0, element<&AttractorPoints::groups>(call.reg(v1)) + call.reg(a1));
+    {
+        const uint32_t v1Value2 = call.reg(a0) + call.reg(v1);
+        const uint32_t groups2 = element<&AttractorPoints::groups>(v1Value2) + call.reg(a1);
+        call.leave(v0, groups2);
+        call.leave(v1, v1Value2);
+    }
     call.leave(s0, signedByte(call.reg(v0) + 0xb0));
     {
         const bool route = call.reg64(s0) != call.reg64(a2);
@@ -915,12 +978,17 @@ TMB_ROUTINE(0x108c60, "attractGetGroupTestPointIsIn__15AttractorPointsP8_fvector
         return;
     }
     call.open64(0x110, {{s6, 0xc0}, {s5, 0xb0}, {s3, 0x90}, {s2, 0x80}, {ra, 0xf0}, {fp, 0xe0}, {s7, 0xd0}, {s4, 0xa0}, {s1, 0x70}, {s0, 0x60}});
-    call.leave(s6, 0);
-    call.leave(s5, 0);
-    call.move(s2, a0);
-    as<AttractorPointsAttractGetGroupTestPointIsInFrame>(call.sp())->savedF20 = f[20];
-    call.leave(a0, fieldAt<&TheGame::attractNumGroups>(call.reg(s2) + 0x250));
-    call.move(s3, a1);
+    {
+        const uint64_t a0Value = call.reg64(a0);
+        as<AttractorPointsAttractGetGroupTestPointIsInFrame>(call.sp())->savedF20 = f[20];
+        const uint32_t attractNumGroups = fieldAt<&TheGame::attractNumGroups>(static_cast<uint32_t>(a0Value) + 0x250);
+        const uint64_t a1Value = call.reg64(a1);
+        call.leave(a0, attractNumGroups);
+        call.leave64(s2, a0Value);
+        call.leave64(s3, a1Value);
+        call.leave(s5, 0);
+        call.leave(s6, 0);
+    }
     if (static_cast<int64_t>(call.reg64(a0)) <= 0)
         goto done;
     call.leave(fp, call.reg(s2) + 0x128);
@@ -928,14 +996,20 @@ TMB_ROUTINE(0x108c60, "attractGetGroupTestPointIsIn__15AttractorPointsP8_fvector
     // type: s7 AttractorPoints 0x8
     call.leave(v0, call.reg(s5) << 2);
 group:
-    f[1] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s3))->z);
-    call.leave(v0, call.reg(fp) + call.reg(v0));
-    call.leave(s4, element<&AttractorPoints::groupOrder>(call.reg(v0)));
-    call.leave(v1, call.reg(s4) << 2);
-    call.leave(s1, call.reg(s7) + call.reg(v1));
-    call.leave(v1, element<&AttractorPoints::groups>(call.reg(s1)));
-    // type: v1 AttractGroup
-    f[0] = as<AttractGroup>(call.reg(v1))->z;
+    {
+        f[1] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s3))->z);
+        const uint32_t v0Value = call.reg(fp) + call.reg(v0);
+        const uint32_t groupOrder = element<&AttractorPoints::groupOrder>(v0Value);
+        const uint32_t v1Value = groupOrder << 2;
+        const uint32_t s1Value = call.reg(s7) + v1Value;
+        const uint32_t attractGroup = element<&AttractorPoints::groups>(s1Value);
+        // type: attractGroup AttractGroup
+        f[0] = as<AttractGroup>(attractGroup)->z;
+        call.leave(v0, v0Value);
+        call.leave(v1, attractGroup);
+        call.leave(s1, s1Value);
+        call.leave(s4, groupOrder);
+    }
     bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
     if (!bozo::fcond(ctx))
     {
@@ -946,38 +1020,47 @@ group:
     call.leave(s0, call.sp() + offsetof(AttractorPointsAttractGetGroupTestPointIsInFrame, vecX));
     if (call.reg64(v0) == 0)
         goto unrotated;
-    f[14] = call.reg(v0);
-    f[14] = bozo::ps2f::fromInt(f[14]);
-    f[0] = call.read<uint32_t>(0x4f725c); // 3.14159f
-    call.leave(at, 0x43340000); // 180.0f
-    f[1] = call.reg(at);
-    f[20] = 0;
-    call.move(a0, s0);
-    f[14] = bozo::fmul(ctx, f[14], f[0]);
-    f[12] = f[20];
-    f[13] = f[20];
-    f[14] = bozo::fdiv(ctx, f[14], f[1]);
+    {
+        f[14] = call.reg(v0);
+        f[14] = bozo::ps2f::fromInt(f[14]);
+        f[0] = call.read<uint32_t>(0x4f725c); // 3.14159f
+        f[1] = 0x43340000u;
+        f[20] = 0;
+        const uint64_t s0Value = call.reg64(s0);
+        f[14] = bozo::fmul(ctx, f[14], f[0]);
+        f[12] = f[20];
+        f[13] = f[20];
+        f[14] = bozo::fdiv(ctx, f[14], f[1]);
+        call.leave(at, 0x43340000);
+        call.leave64(a0, s0Value);
+    }
     if (call.callGuest(8, kMathfSetFVector, kAngleSet)) return;
 angleSet:
     call.move(a0, sp);
     call.move(a1, s0);
     if (call.callGuest(8, kMathfRotMatrixRPH, kRotated)) return;
 rotated:
-    call.leave(v0, element<&AttractorPoints::groups>(call.reg(s1)));
-    call.move(a1, s0);
-    f[1] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s3))->x);
-    call.move(a0, sp);
-    // type: v0 AttractGroup
-    f[0] = as<AttractGroup>(call.reg(v0))->x;
-    call.leave(a2, call.sp() + offsetof(AttractorPointsAttractGetGroupTestPointIsInFrame, localX));
-    f[2] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s3))->y);
-    f[1] = bozo::fsub(ctx, f[1], f[0]);
-    f[3] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s3))->z);
-    as<AttractorPointsAttractGetGroupTestPointIsInFrame>(call.sp())->vecX = f[1];
-    f[0] = as<AttractGroup>(call.reg(v0))->y;
-    as<AttractorPointsAttractGetGroupTestPointIsInFrame>(call.sp())->vecZ = f[3];
-    f[2] = bozo::fsub(ctx, f[2], f[0]);
-    as<AttractorPointsAttractGetGroupTestPointIsInFrame>(call.sp())->vecY = f[2];
+    {
+        const uint32_t groups = element<&AttractorPoints::groups>(call.reg(s1));
+        const uint64_t s0Value2 = call.reg64(s0);
+        f[1] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s3))->x);
+        const uint64_t a0Value2 = call.reg64(sp);
+        // type: groups AttractGroup
+        f[0] = as<AttractGroup>(groups)->x;
+        const uint32_t a2Value = call.sp() + offsetof(AttractorPointsAttractGetGroupTestPointIsInFrame, localX);
+        f[2] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s3))->y);
+        f[1] = bozo::fsub(ctx, f[1], f[0]);
+        f[3] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s3))->z);
+        as<AttractorPointsAttractGetGroupTestPointIsInFrame>(call.sp())->vecX = f[1];
+        f[0] = as<AttractGroup>(groups)->y;
+        as<AttractorPointsAttractGetGroupTestPointIsInFrame>(call.sp())->vecZ = f[3];
+        f[2] = bozo::fsub(ctx, f[2], f[0]);
+        as<AttractorPointsAttractGetGroupTestPointIsInFrame>(call.sp())->vecY = f[2];
+        call.leave(v0, groups);
+        call.leave64(a0, a0Value2);
+        call.leave64(a1, s0Value2);
+        call.leave(a2, a2Value);
+    }
     if (call.callGuest(8, kMathfMulVec, kLocal)) return;
 local:
     f[1] = as<AttractorPointsAttractGetGroupTestPointIsInFrame>(call.sp())->localX;
@@ -1100,15 +1183,22 @@ TMB_ROUTINE(0x108f90, "attractGetClosestPointInGroup__15AttractorPointsP8_fvecto
         return;
     }
     call.open64(0xa0, {{s5, 0x60}, {s4, 0x50}, {s3, 0x40}, {s2, 0x30}, {s0, 0x10}, {ra, 0x80}, {s6, 0x70}, {s1, 0x20}});
-    call.move(s5, a1);
-    call.leave(s4, 0xffffffff);
-    call.move(s3, a2);
-    call.move(s2, a0);
-    as<AttractorPointsAttractGetClosestPointInGroupFrame>(call.sp())->savedF20 = f[20];
-    call.leave(s0, 0);
-    f[20] = call.read<uint32_t>(0x4f7264); // 6.4e+07f
-    call.leave(v1, fieldAt<&TheGame::attractNumPoints>(call.reg(s2) + 0x248));
-    call.leave(s1, fieldAt<&TheGame::attractPoints>(call.reg(s2)));
+    {
+        const uint64_t a1Value = call.reg64(a1);
+        const uint64_t a2Value = call.reg64(a2);
+        const uint64_t a0Value = call.reg64(a0);
+        as<AttractorPointsAttractGetClosestPointInGroupFrame>(call.sp())->savedF20 = f[20];
+        f[20] = call.read<uint32_t>(0x4f7264); // 6.4e+07f
+        const uint32_t attractNumPoints = fieldAt<&TheGame::attractNumPoints>(static_cast<uint32_t>(a0Value) + 0x248);
+        const uint32_t attractPoints = fieldAt<&TheGame::attractPoints>(static_cast<uint32_t>(a0Value));
+        call.leave(v1, attractNumPoints);
+        call.leave(s0, 0);
+        call.leave(s1, attractPoints);
+        call.leave64(s2, a0Value);
+        call.leave64(s3, a2Value);
+        call.leave(s4, 0xffffffffu);
+        call.leave64(s5, a1Value);
+    }
     if (static_cast<int64_t>(call.reg64(v1)) <= 0)
         goto done;
     call.leave(s6, 0xffffffff);
@@ -1203,15 +1293,22 @@ TMB_ROUTINE(0x109080, "attractGetClosestPointInGroupWithPathToIt__15AttractorPoi
         return;
     }
     call.open64(0x90, {{s5, 0x60}, {s4, 0x50}, {s3, 0x40}, {s2, 0x30}, {s1, 0x20}, {ra, 0x70}, {s0, 0x10}});
-    call.move(s5, a1);
-    call.leave(s4, 0xffffffff);
-    call.move(s3, a2);
-    call.move(s2, a0);
-    as<AttractorPointsAttractGetClosestPointInGroupWithPathToItFrame>(call.sp())->savedF20 = f[20];
-    call.leave(s1, 0);
-    f[20] = call.read<uint32_t>(0x4f7268); // 6.4e+07f
-    call.leave(t3, fieldAt<&TheGame::attractNumPoints>(call.reg(s2) + 0x248));
-    call.leave(s0, fieldAt<&TheGame::attractPoints>(call.reg(s2)));
+    {
+        const uint64_t a1Value = call.reg64(a1);
+        const uint64_t a2Value = call.reg64(a2);
+        const uint64_t a0Value = call.reg64(a0);
+        as<AttractorPointsAttractGetClosestPointInGroupWithPathToItFrame>(call.sp())->savedF20 = f[20];
+        f[20] = call.read<uint32_t>(0x4f7268); // 6.4e+07f
+        const uint32_t attractNumPoints = fieldAt<&TheGame::attractNumPoints>(static_cast<uint32_t>(a0Value) + 0x248);
+        const uint32_t attractPoints = fieldAt<&TheGame::attractPoints>(static_cast<uint32_t>(a0Value));
+        call.leave(t3, attractNumPoints);
+        call.leave(s0, attractPoints);
+        call.leave(s1, 0);
+        call.leave64(s2, a0Value);
+        call.leave64(s3, a2Value);
+        call.leave(s4, 0xffffffffu);
+        call.leave64(s5, a1Value);
+    }
     if (static_cast<int64_t>(call.reg64(t3)) <= 0)
         goto done;
 point:
@@ -1253,31 +1350,44 @@ offset:
     call.leave(t1, call.reg(s1) + 1);
     call.leave(v0, call.reg(a2) << 1);
 link:
-    call.leave(a0, 0);
-    call.leave(v0, call.reg(a1) + call.reg(v0));
-    call.leave64(v1, static_cast<uint64_t>(static_cast<int16_t>(std::bit_cast<uint16_t>(element<&AttractPoint::links>(call.reg(v0))))));
-    call.leave(v1, call.reg(v1) << 5);
-    call.leave(v1, call.reg(t4) + call.reg(v1));
-    // type: v1 AttractPoint
-    call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(std::bit_cast<uint8_t>(as<AttractPoint>(call.reg(v1))->linkCount))));
-    call.leave(t0, std::bit_cast<uint8_t>(as<AttractPoint>(call.reg(v1))->linkCount));
+    {
+        const uint32_t v0Value = call.reg(a1) + call.reg(v0);
+        const uint64_t links = static_cast<uint64_t>(static_cast<int16_t>(std::bit_cast<uint16_t>(element<&AttractPoint::links>(v0Value))));
+        const uint32_t attractPoint = static_cast<uint32_t>(links) << 5;
+        const uint32_t attractPoint2 = call.reg(t4) + attractPoint;
+        // type: attractPoint2 AttractPoint
+        const uint64_t linkCount = static_cast<uint64_t>(static_cast<int8_t>(std::bit_cast<uint8_t>(as<AttractPoint>(attractPoint2)->linkCount)));
+        const uint32_t linkCount2 = std::bit_cast<uint8_t>(as<AttractPoint>(attractPoint2)->linkCount);
+        call.leave64(v0, linkCount);
+        call.leave(v1, attractPoint2);
+        call.leave(a0, 0);
+        call.leave(t0, linkCount2);
+    }
     if (static_cast<int64_t>(call.reg64(v0)) <= 0)
         goto noBackLinks;
     call.leave(a3, call.reg(v1) + 0x10);
     call.leave(a2, call.reg(a2) + 1);
     call.leave(v0, call.reg(a0) << 1);
 backLink:
-    call.leave(v0, call.reg(a3) + call.reg(v0));
-    call.leave64(v1, static_cast<uint64_t>(static_cast<int16_t>(std::bit_cast<uint16_t>(element<&AttractPoint::links>(call.reg(v0))))));
-    call.leave(v0, call.reg(t0) << 24);
+    {
+        const uint32_t v0Value2 = call.reg(a3) + call.reg(v0);
+        const uint64_t links2 = static_cast<uint64_t>(static_cast<int16_t>(std::bit_cast<uint16_t>(element<&AttractPoint::links>(v0Value2))));
+        const uint32_t v0Value3 = call.reg(t0) << 24;
+        call.leave(v0, v0Value3);
+        call.leave64(v1, links2);
+    }
     if (call.reg64(v1) != call.reg64(s1))
         goto nextBackLink;
     f[20] = f[0];
     call.move(s4, s1);
 nextBackLink:
-    call.leave(a0, call.reg(a0) + 1);
-    call.leave(v0, static_cast<uint32_t>(static_cast<int32_t>(call.reg(v0)) >> 24));
-    call.leave(v0, static_cast<int64_t>(call.reg64(a0)) < static_cast<int64_t>(call.reg64(v0)));
+    {
+        const uint32_t a0Value2 = call.reg(a0) + 1;
+        const uint32_t v0Value4 = static_cast<uint32_t>(static_cast<int32_t>(call.reg(v0)) >> 24);
+        const uint32_t v0Value5 = static_cast<int64_t>(wide(a0Value2)) < static_cast<int64_t>(wide(v0Value4));
+        call.leave(v0, v0Value5);
+        call.leave(a0, a0Value2);
+    }
     {
         const bool c = call.reg64(v0) != 0;
         call.leave(v0, call.reg(a0) << 1);
@@ -1293,8 +1403,11 @@ noBackLinks:
     call.leave(a2, call.reg(a2) + 1);
     call.leave(v0, call.reg(t5) << 24);
 linkTest:
-    call.leave(v0, static_cast<uint32_t>(static_cast<int32_t>(call.reg(v0)) >> 24));
-    call.leave(v0, static_cast<int64_t>(call.reg64(a2)) < static_cast<int64_t>(call.reg64(v0)));
+    {
+        const uint32_t v0Value6 = static_cast<uint32_t>(static_cast<int32_t>(call.reg(v0)) >> 24);
+        const uint32_t v0Value7 = static_cast<int64_t>(call.reg64(a2)) < static_cast<int64_t>(wide(v0Value6));
+        call.leave(v0, v0Value7);
+    }
     {
         const bool c = call.reg64(v0) != 0;
         call.leave(v0, call.reg(a2) << 1);
@@ -1372,18 +1485,26 @@ TMB_ROUTINE(0x109228, "attractGetClosestPointThisSideOfPlane__15AttractorPointsP
         return;
     }
     call.open64(0xc0, {{s6, 0x70}, {s5, 0x60}, {s4, 0x50}, {s3, 0x40}, {s2, 0x30}, {s1, 0x20}, {ra, 0x90}, {s7, 0x80}, {s0, 0x10}});
-    call.move(s6, a1);
-    call.move(s5, a3);
-    call.leave(s4, 0xffffffff);
-    call.move(s3, a2);
-    call.move(s2, a0);
-    as<AttractorPointsAttractGetClosestPointThisSideOfPlaneFrame>(call.sp())->savedF21 = f[21];
-    call.leave(s1, 0);
-    as<AttractorPointsAttractGetClosestPointThisSideOfPlaneFrame>(call.sp())->savedF22 = f[22];
-    as<AttractorPointsAttractGetClosestPointThisSideOfPlaneFrame>(call.sp())->savedF20 = f[20];
-    f[21] = call.read<uint32_t>(0x4f726c); // 6.4e+07f
-    call.leave(v1, fieldAt<&TheGame::attractNumPoints>(call.reg(s2) + 0x248));
-    call.leave(s0, fieldAt<&TheGame::attractPoints>(call.reg(s2)));
+    {
+        const uint64_t a1Value = call.reg64(a1);
+        const uint64_t a3Value = call.reg64(a3);
+        const uint64_t a2Value = call.reg64(a2);
+        const uint64_t a0Value = call.reg64(a0);
+        as<AttractorPointsAttractGetClosestPointThisSideOfPlaneFrame>(call.sp())->savedF21 = f[21];
+        as<AttractorPointsAttractGetClosestPointThisSideOfPlaneFrame>(call.sp())->savedF22 = f[22];
+        as<AttractorPointsAttractGetClosestPointThisSideOfPlaneFrame>(call.sp())->savedF20 = f[20];
+        f[21] = call.read<uint32_t>(0x4f726c); // 6.4e+07f
+        const uint32_t attractNumPoints = fieldAt<&TheGame::attractNumPoints>(static_cast<uint32_t>(a0Value) + 0x248);
+        const uint32_t attractPoints = fieldAt<&TheGame::attractPoints>(static_cast<uint32_t>(a0Value));
+        call.leave(v1, attractNumPoints);
+        call.leave(s0, attractPoints);
+        call.leave(s1, 0);
+        call.leave64(s2, a0Value);
+        call.leave64(s3, a2Value);
+        call.leave(s4, 0xffffffffu);
+        call.leave64(s5, a3Value);
+        call.leave64(s6, a1Value);
+    }
     if (static_cast<int64_t>(call.reg64(v1)) <= 0)
         goto done;
     f[22] = 0;
@@ -1486,23 +1607,30 @@ TMB_ROUTINE(0x109430, "attractGetStartPoint__15AttractorPoints", calls, none)
         return;
     }
     call.open64(0x20, {{s0, 0}, {ra, 0x10}});
-    call.leave(a1, sdata->game);
-    call.leave(v0, 0x1b0000);
-    call.leave(v0, call.reg(a1) + call.reg(v0));
-    call.move(s0, a0);
-    call.leave(v1, fieldAt<&TheGame::level>(call.reg(v0) + 0x3db0));
-    call.leave(a0, 3);
+    {
+        const uint32_t game = sdata->game;
+        const uint32_t v0Value = game + 0x1b0000u;
+        const uint64_t a0Value = call.reg64(a0);
+        const uint32_t level = fieldAt<&TheGame::level>(v0Value + 0x3db0);
+        call.leave(v0, v0Value);
+        call.leave(v1, level);
+        call.leave(a0, 3);
+        call.leave(a1, game);
+        call.leave64(s0, a0Value);
+    }
     if (call.reg64(v1) != call.reg64(a0))
     {
         call.leave(a2, fieldAt<&TheGame::attractNumStartPoints>(call.reg(s0) + 0x24c));
         goto wholeRange;
     }
-    call.leave(v0, 0x1a0000);
-    call.leave64(v0, call.reg64(v0) | 0x8000ull);
-    call.leave(v0, call.reg(a1) + call.reg(v0));
-    // type: v0 TheGame 0x1a8000
-    call.leave(v1, fieldAt<&TheGame::gameMode>(call.reg(v0) + 0x6650));
-    call.leave(v0, 0x160000);
+    {
+        const uint64_t v0Value2 = 0x1a0000ull | 0x8000ull;
+        const uint32_t v0Value3 = call.reg(a1) + static_cast<uint32_t>(v0Value2);
+        // type: v0Value3 TheGame 0x1a8000
+        const uint32_t gameMode = fieldAt<&TheGame::gameMode>(v0Value3 + 0x6650);
+        call.leave(v0, 0x160000);
+        call.leave(v1, gameMode);
+    }
     if (call.reg64(v1) != 0)
         goto byPlayers;
     call.move(a0, s0);
@@ -1510,10 +1638,13 @@ TMB_ROUTINE(0x109430, "attractGetStartPoint__15AttractorPoints", calls, none)
     call.leave(a2, 3);
     goto pick;
 byPlayers:
-    call.leave64(v0, call.reg64(v0) | 0x2ee0ull);
-    call.leave(v0, call.reg(a1) + call.reg(v0));
-    // type: v0 Prison
-    call.leave(v0, fieldAt<&TheGame::attractStartPoints>(call.reg(v0) + 0xf8));
+    {
+        const uint64_t prison = call.reg64(v0) | 0x2ee0ull;
+        const uint32_t prison2 = call.reg(a1) + static_cast<uint32_t>(prison);
+        // type: prison2 Prison
+        const uint32_t attractStartPoints = fieldAt<&TheGame::attractStartPoints>(prison2 + 0xf8);
+        call.leave(v0, attractStartPoints);
+    }
     {
         const bool c = call.reg64(v0) != 0;
         call.leave(v0, static_cast<int64_t>(call.reg64(v0)) < 3);
@@ -1532,9 +1663,12 @@ twoOrMore:
     call.leave(a2, 3);
     goto pick;
 manyPlayers:
-    call.leave(a2, as<AttractorPoints>(call.reg(s0))->numStartPoints);
-    call.leave(a1, 4);
-    call.leave(a2, call.reg(a2) - 0x1);
+    {
+        const uint32_t numStartPoints = as<AttractorPoints>(call.reg(s0))->numStartPoints;
+        const uint32_t a2Value = numStartPoints - 0x1;
+        call.leave(a1, 4);
+        call.leave(a2, a2Value);
+    }
 pick:
      if (call.callGuest(8, kAttractGetStartPointInRange, kModeThreePicked)) return;
 modeThreePicked:
@@ -1548,13 +1682,17 @@ wholeRange:
 picked:
     call.move(v1, v0);
 mark:
-    call.leave(v0, fieldAt<&TheGame::attractStartPoints>(call.reg(s0) + 0x4));
-    call.leave(v1, call.reg(v1) << 2);
-    call.leave(a0, 1);
-    call.leave(v1, call.reg(v1) + call.reg(v0));
-    // type: v1 StartPointEntry
-    call.leave64(v0, static_cast<uint64_t>(static_cast<int16_t>(as<StartPointEntry>(call.reg(v1))->point)));
-    as<StartPointEntry>(call.reg(v1))->taken = call.reg(a0);
+    {
+        const uint32_t attractStartPoints2 = fieldAt<&TheGame::attractStartPoints>(call.reg(s0) + 0x4);
+        const uint32_t v1Value = call.reg(v1) << 2;
+        const uint32_t startPointEntry = v1Value + attractStartPoints2;
+        // type: startPointEntry StartPointEntry
+        const uint64_t point = static_cast<uint64_t>(static_cast<int16_t>(as<StartPointEntry>(startPointEntry)->point));
+        as<StartPointEntry>(startPointEntry)->taken = 1u;
+        call.leave64(v0, point);
+        call.leave(v1, startPointEntry);
+        call.leave(a0, 1);
+    }
     return finish();
 }
 TMB_RESUMES(0x109430, 0x1094d0u, 0x1094e8u);
@@ -1589,31 +1727,46 @@ TMB_ROUTINE(0x109518, "attractGetClosestStartPoint__15AttractorPointsP8_fvector"
         return;
     }
     call.open64(0x70, {{s4, 0x40}, {s3, 0x30}, {s2, 0x20}, {s1, 0x10}, {ra, 0x50}, {s0, 0}});
-    call.move(s4, a1);
-    call.leave(s3, 0xffffffff);
-    call.move(s2, a0);
-    as<AttractorPointsAttractGetClosestStartPointFrame>(call.sp())->savedF20 = f[20];
-    f[20] = call.read<uint32_t>(0x4f7270); // 1.23457e+06f
-    call.leave(a1, fieldAt<&TheGame::attractNumStartPoints>(call.reg(s2) + 0x24c));
-    call.leave(s1, 0);
+    {
+        const uint64_t a1Value = call.reg64(a1);
+        const uint64_t a0Value = call.reg64(a0);
+        as<AttractorPointsAttractGetClosestStartPointFrame>(call.sp())->savedF20 = f[20];
+        f[20] = call.read<uint32_t>(0x4f7270); // 1.23457e+06f
+        const uint32_t attractNumStartPoints = fieldAt<&TheGame::attractNumStartPoints>(static_cast<uint32_t>(a0Value) + 0x24c);
+        call.leave(a1, attractNumStartPoints);
+        call.leave(s1, 0);
+        call.leave64(s2, a0Value);
+        call.leave(s3, 0xffffffffu);
+        call.leave64(s4, a1Value);
+    }
     if (static_cast<int64_t>(call.reg64(a1)) <= 0)
         goto checkFound;
     call.leave(v0, fieldAt<&TheGame::attractStartPoints>(call.reg(s2) + 0x4));
 entry:
-    call.leave(v1, call.reg(s1) << 2);
-    call.leave(v1, call.reg(v1) + call.reg(v0));
-    // type: v1 StartPointEntry
-    call.leave64(a0, static_cast<uint64_t>(static_cast<int16_t>(as<StartPointEntry>(call.reg(v1))->taken)));
+    {
+        const uint32_t startPointEntry = call.reg(s1) << 2;
+        const uint32_t startPointEntry2 = startPointEntry + call.reg(v0);
+        // type: startPointEntry2 StartPointEntry
+        const uint64_t taken = static_cast<uint64_t>(static_cast<int16_t>(as<StartPointEntry>(startPointEntry2)->taken));
+        call.leave(v1, startPointEntry2);
+        call.leave64(a0, taken);
+    }
     if (call.reg64(a0) != 0)
     {
         call.leave(s1, call.reg(s1) + 1);
         goto loopTest;
     }
-    call.leave64(s0, static_cast<uint64_t>(static_cast<int16_t>(as<StartPointEntry>(call.reg(v1))->point)));
-    call.move(a0, s4);
-    call.leave(v0, fieldAt<&TheGame::attractPoints>(call.reg(s2)));
-    call.leave(a1, call.reg(s0) << 5);
-    call.leave(a1, call.reg(v0) + call.reg(a1));
+    {
+        const uint64_t point = static_cast<uint64_t>(static_cast<int16_t>(as<StartPointEntry>(call.reg(v1))->point));
+        const uint64_t s4Value = call.reg64(s4);
+        const uint32_t attractPoints = fieldAt<&TheGame::attractPoints>(call.reg(s2));
+        const uint32_t a1Value2 = static_cast<uint32_t>(point) << 5;
+        const uint32_t a1Value3 = attractPoints + a1Value2;
+        call.leave(v0, attractPoints);
+        call.leave64(a0, s4Value);
+        call.leave(a1, a1Value3);
+        call.leave64(s0, point);
+    }
     if (call.callGuest(8, kMathfManhatDist, kMeasured)) return;
 measured:
     bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[20]));
@@ -1696,24 +1849,38 @@ TMB_ROUTINE(0x1095f0, "attractGetStartPointInRange__15AttractorPointsii", calls,
         return;
     }
     call.open64(0x60, {{s3, 0x30}, {s1, 0x10}, {s4, 0x40}, {ra, 0x50}, {s2, 0x20}});
-    call.move(s3, a1);
-    call.move(s1, a2);
-    call.move(s4, a0);
-    call.leave(v0, static_cast<int64_t>(call.reg64(s3)) < static_cast<int64_t>(call.reg64(s1)));
-    as<AttractorPointsAttractGetStartPointInRangeFrame>(call.sp())->savedS0 = call.reg64(s0);
+    {
+        const uint64_t a1Value = call.reg64(a1);
+        const uint64_t a2Value = call.reg64(a2);
+        const uint64_t a0Value = call.reg64(a0);
+        const uint32_t v0Value = static_cast<int64_t>(a1Value) < static_cast<int64_t>(a2Value);
+        as<AttractorPointsAttractGetStartPointInRangeFrame>(call.sp())->savedS0 = call.reg64(s0);
+        call.leave(v0, v0Value);
+        call.leave64(s1, a2Value);
+        call.leave64(s3, a1Value);
+        call.leave64(s4, a0Value);
+    }
     if (call.reg64(v0) == 0)
         goto singleEntry;
     call.move(a0, s3);
     call.move(a1, s1);
     if (call.callGuest(8, kMathfRand, kFirstDraw)) return;
 firstDraw:
-    call.move(s0, v0);
-    call.leave(a1, fieldAt<&TheGame::attractStartPoints>(call.reg(s4) + 0x4));
-    call.leave(a0, call.reg(s0) << 2);
-    call.leave(v0, call.reg(a0) + call.reg(a1));
-    // type: v0 StartPointEntry
-    call.leave64(v1, static_cast<uint64_t>(static_cast<int16_t>(as<StartPointEntry>(call.reg(v0))->taken)));
-    call.move(s2, s3);
+    {
+        const uint64_t v0Value2 = call.reg64(v0);
+        const uint32_t attractStartPoints = fieldAt<&TheGame::attractStartPoints>(call.reg(s4) + 0x4);
+        const uint32_t a0Value2 = static_cast<uint32_t>(v0Value2) << 2;
+        const uint32_t startPointEntry = a0Value2 + attractStartPoints;
+        // type: startPointEntry StartPointEntry
+        const uint64_t taken = static_cast<uint64_t>(static_cast<int16_t>(as<StartPointEntry>(startPointEntry)->taken));
+        const uint64_t s3Value = call.reg64(s3);
+        call.leave(v0, startPointEntry);
+        call.leave64(v1, taken);
+        call.leave(a0, a0Value2);
+        call.leave(a1, attractStartPoints);
+        call.leave64(s0, v0Value2);
+        call.leave64(s2, s3Value);
+    }
     if (call.reg64(v1) == 0)
         goto drawn;
     call.leave(v0, static_cast<int64_t>(call.reg64(s1)) < static_cast<int64_t>(call.reg64(s3)));
@@ -1725,13 +1892,21 @@ draw:
     call.move(a1, s1);
     if (call.callGuest(8, kMathfRand, kRedraw)) return;
 redraw:
-    call.move(s0, v0);
-    call.leave(a1, fieldAt<&TheGame::attractStartPoints>(call.reg(s4) + 0x4));
-    call.leave(a0, call.reg(s0) << 2);
-    call.leave(v0, call.reg(a0) + call.reg(a1));
-    // type: v0 StartPointEntry
-    call.leave64(v1, static_cast<uint64_t>(static_cast<int16_t>(as<StartPointEntry>(call.reg(v0))->taken)));
-    call.leave(s2, call.reg(s2) + 1);
+    {
+        const uint64_t v0Value3 = call.reg64(v0);
+        const uint32_t attractStartPoints2 = fieldAt<&TheGame::attractStartPoints>(call.reg(s4) + 0x4);
+        const uint32_t a0Value3 = static_cast<uint32_t>(v0Value3) << 2;
+        const uint32_t startPointEntry2 = a0Value3 + attractStartPoints2;
+        // type: startPointEntry2 StartPointEntry
+        const uint64_t taken2 = static_cast<uint64_t>(static_cast<int16_t>(as<StartPointEntry>(startPointEntry2)->taken));
+        const uint32_t s2Value = call.reg(s2) + 1;
+        call.leave(v0, startPointEntry2);
+        call.leave64(v1, taken2);
+        call.leave(a0, a0Value3);
+        call.leave(a1, attractStartPoints2);
+        call.leave64(s0, v0Value3);
+        call.leave(s2, s2Value);
+    }
     if (call.reg64(v1) == 0)
         goto drawn;
     call.leave(v0, static_cast<int64_t>(call.reg64(s1)) < static_cast<int64_t>(call.reg64(s2)));
@@ -1752,19 +1927,32 @@ checkTaken:
     call.leave(v0, call.reg(a0) + call.reg(a1));
     if (static_cast<int64_t>(call.reg64(s1)) < 0)
         goto checkEntry;
-    call.leave(s0, call.reg(s0) + 1);
-    call.leave(v0, static_cast<int64_t>(call.reg64(s1)) < static_cast<int64_t>(call.reg64(s0)));
+    {
+        const uint32_t s0Value = call.reg(s0) + 1;
+        const uint32_t v0Value4 = static_cast<int64_t>(call.reg64(s1)) < static_cast<int64_t>(wide(s0Value));
+        call.leave(v0, v0Value4);
+        call.leave(s0, s0Value);
+    }
     if (call.reg64(v0) != 0)
         call.leave64(s0, call.reg64(s3));
-    call.leave(a0, call.reg(s0) << 2);
-    call.leave(v0, call.reg(a0) + call.reg(a1));
-    // type: v0 StartPointEntry
-    call.leave64(v1, static_cast<uint64_t>(static_cast<int16_t>(as<StartPointEntry>(call.reg(v0))->taken)));
-    call.leave(v0, static_cast<int64_t>(call.reg64(s1)) < static_cast<int64_t>(call.reg64(s2)));
+    {
+        const uint32_t a0Value4 = call.reg(s0) << 2;
+        const uint32_t startPointEntry3 = a0Value4 + call.reg(a1);
+        // type: startPointEntry3 StartPointEntry
+        const uint64_t taken3 = static_cast<uint64_t>(static_cast<int16_t>(as<StartPointEntry>(startPointEntry3)->taken));
+        const uint32_t v0Value5 = static_cast<int64_t>(call.reg64(s1)) < static_cast<int64_t>(call.reg64(s2));
+        call.leave(v0, v0Value5);
+        call.leave64(v1, taken3);
+        call.leave(a0, a0Value4);
+    }
     if (call.reg64(v1) == 0)
         goto allTaken;
-    call.move(a2, a1);
-    call.leave(v1, call.reg(a0) + call.reg(a2));
+    {
+        const uint64_t a1Value2 = call.reg64(a1);
+        const uint32_t v1Value = call.reg(a0) + static_cast<uint32_t>(a1Value2);
+        call.leave(v1, v1Value);
+        call.leave64(a2, a1Value2);
+    }
 scan:
     // type: v1 StartPointEntry
     call.leave64(v0, static_cast<uint64_t>(static_cast<int16_t>(as<StartPointEntry>(call.reg(v1))->taken)));
@@ -1778,14 +1966,23 @@ scan:
         if (c)
             goto checkEntry;
     }
-    call.leave(s0, call.reg(s0) + 1);
-    call.leave(v0, static_cast<int64_t>(call.reg64(s1)) < static_cast<int64_t>(call.reg64(s0)));
+    {
+        const uint32_t s0Value2 = call.reg(s0) + 1;
+        const uint32_t v0Value6 = static_cast<int64_t>(call.reg64(s1)) < static_cast<int64_t>(wide(s0Value2));
+        call.leave(v0, v0Value6);
+        call.leave(s0, s0Value2);
+    }
     if (call.reg64(v0) != 0)
         call.leave64(s0, call.reg64(s3));
-    call.leave(a0, call.reg(s0) << 2);
-    call.leave(v0, call.reg(a0) + call.reg(a1));
-    // type: v0 StartPointEntry
-    call.leave64(v1, static_cast<uint64_t>(static_cast<int16_t>(as<StartPointEntry>(call.reg(v0))->taken)));
+    {
+        const uint32_t a0Value5 = call.reg(s0) << 2;
+        const uint32_t startPointEntry4 = a0Value5 + call.reg(a1);
+        // type: startPointEntry4 StartPointEntry
+        const uint64_t taken4 = static_cast<uint64_t>(static_cast<int16_t>(as<StartPointEntry>(startPointEntry4)->taken));
+        call.leave(v0, startPointEntry4);
+        call.leave64(v1, taken4);
+        call.leave(a0, a0Value5);
+    }
     {
         const bool c = call.reg64(v1) != 0;
         call.leave(v1, call.reg(a0) + call.reg(a2));
@@ -1828,19 +2025,27 @@ singleEntry:
     call.leave(a0, 0);
     if (call.callGuest(8, kMathfRand, kPointDrawn)) return;
 pointDrawn:
-    call.leave(a0, as<AttractorPoints>(call.reg(s4))->startPoints);
-    call.leave(v1, call.reg(s0) << 2);
-    call.leave(v1, call.reg(v1) + call.reg(a0));
-    // type: v1 StartPointEntry
-    as<StartPointEntry>(call.reg(v1))->point = call.reg(v0);
+    {
+        const uint32_t startPoints = as<AttractorPoints>(call.reg(s4))->startPoints;
+        const uint32_t startPointEntry5 = call.reg(s0) << 2;
+        const uint32_t startPointEntry6 = startPointEntry5 + startPoints;
+        // type: startPointEntry6 StartPointEntry
+        as<StartPointEntry>(startPointEntry6)->point = call.reg(v0);
+        call.leave(v1, startPointEntry6);
+        call.leave(a0, startPoints);
+    }
     goto result;
 noPoints:
-    call.leave(v0, as<AttractorPoints>(call.reg(s4))->startPoints);
-    call.leave(v1, call.reg(s0) << 2);
-    call.leave(a0, 0xffffffff);
-    call.leave(v1, call.reg(v1) + call.reg(v0));
-    // type: v1 StartPointEntry
-    as<StartPointEntry>(call.reg(v1))->point = call.reg(a0);
+    {
+        const uint32_t startPoints2 = as<AttractorPoints>(call.reg(s4))->startPoints;
+        const uint32_t v1Value2 = call.reg(s0) << 2;
+        const uint32_t startPointEntry7 = v1Value2 + startPoints2;
+        // type: startPointEntry7 StartPointEntry
+        as<StartPointEntry>(startPointEntry7)->point = 0xffffffffu;
+        call.leave(v0, startPoints2);
+        call.leave(v1, startPointEntry7);
+        call.leave(a0, 0xffffffffu);
+    }
 result:
     call.move(v0, s0);
 done:
@@ -1890,17 +2095,23 @@ TMB_ROUTINE(0x1098e8, "attractGetRandomPositionInGroup__15AttractorPointsP8_fvec
         return;
     }
     call.open64(0xc0, {{s2, 0x80}, {ra, 0x90}, {s0, 0x60}, {s1, 0x70}});
-    call.leave(a2, call.reg(a2) << 2);
-    call.leave(a0, call.reg(a0) + call.reg(a2));
-    as<AttractorPointsAttractGetRandomPositionInGroupFrame>(call.sp())->savedF22 = f[22];
-    call.move(s2, a1);
-    as<AttractorPointsAttractGetRandomPositionInGroupFrame>(call.sp())->savedF21 = f[21];
-    as<AttractorPointsAttractGetRandomPositionInGroupFrame>(call.sp())->savedF20 = f[20];
-    call.leave(s1, element<&AttractorPoints::groups>(call.reg(a0) + 0x8));
-    f[20] = 0;
-    // type: s1 AttractGroup
-    f[13] = as<AttractGroup>(call.reg(s1))->width;
-    f[12] = f[20];
+    {
+        const uint32_t a2Value = call.reg(a2) << 2;
+        const uint32_t a0Value = call.reg(a0) + a2Value;
+        as<AttractorPointsAttractGetRandomPositionInGroupFrame>(call.sp())->savedF22 = f[22];
+        const uint64_t a1Value = call.reg64(a1);
+        as<AttractorPointsAttractGetRandomPositionInGroupFrame>(call.sp())->savedF21 = f[21];
+        as<AttractorPointsAttractGetRandomPositionInGroupFrame>(call.sp())->savedF20 = f[20];
+        const uint32_t attractGroup = element<&AttractorPoints::groups>(a0Value + 0x8);
+        f[20] = 0;
+        // type: attractGroup AttractGroup
+        f[13] = as<AttractGroup>(attractGroup)->width;
+        f[12] = f[20];
+        call.leave(a0, a0Value);
+        call.leave(a2, a2Value);
+        call.leave(s1, attractGroup);
+        call.leave64(s2, a1Value);
+    }
     if (call.callGuest(8, kMathfRandf, kWidthDrawn)) return;
 widthDrawn:
     // type: s1 AttractGroup
@@ -1914,17 +2125,20 @@ depthDrawn:
     f[22] = f[0];
     if (call.reg64(v0) == 0)
         goto unrotated;
-    f[14] = call.reg(v0);
-    f[14] = bozo::ps2f::fromInt(f[14]);
-    f[0] = call.read<uint32_t>(0x4f7278); // 3.14159f
-    call.leave(at, 0x43340000); // 180.0f
-    f[1] = call.reg(at);
-    call.leave(s0, call.sp() + offsetof(AttractorPointsAttractGetRandomPositionInGroupFrame, offsetX));
-    call.move(a0, s0);
-    f[12] = f[20];
-    f[14] = bozo::fmul(ctx, f[14], f[0]);
-    f[13] = f[20];
-    f[14] = bozo::fdiv(ctx, f[14], f[1]);
+    {
+        f[14] = call.reg(v0);
+        f[14] = bozo::ps2f::fromInt(f[14]);
+        f[0] = call.read<uint32_t>(0x4f7278); // 3.14159f
+        f[1] = 0x43340000u;
+        const uint32_t s0Value = call.sp() + offsetof(AttractorPointsAttractGetRandomPositionInGroupFrame, offsetX);
+        f[12] = f[20];
+        f[14] = bozo::fmul(ctx, f[14], f[0]);
+        f[13] = f[20];
+        f[14] = bozo::fdiv(ctx, f[14], f[1]);
+        call.leave(at, 0x43340000);
+        call.leave(a0, s0Value);
+        call.leave(s0, s0Value);
+    }
     if (call.callGuest(8, kMathfSetFVector, kAngleSet)) return;
 angleSet:
     call.move(a0, sp);

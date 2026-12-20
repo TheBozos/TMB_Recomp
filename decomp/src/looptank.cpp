@@ -29,6 +29,7 @@ using tmb::decomp::records::HierCsPool;
 using tmb::decomp::records::GameData;
 using tmb::decomp::records::LoopTank;
 using tmb::decomp::as;
+using tmb::decomp::wide;
 using tmb::decomp::records::FVector;
 
 // void LoopTank::InitLoopTankBefore(): clears +0x10, +0x80 and +0x84.
@@ -97,14 +98,18 @@ TMB_ROUTINE(0x1515e8, "InitLoopTankAfter__8LoopTank", calls, none)
         return;
     }
     call.open64(0x50, {{s2, 0x20}, {ra, 0x30}, {s1, 0x10}, {s0, 0}});
-    call.leave(v0, 0xa);
-    call.move(s2, a0);
-    as<LoopTankInitLoopTankAfterFrame>(call.sp())->savedF20 = f[20];
-    as<LoopTank>(call.reg(s2))->hitPoints = call.reg(v0);
-    call.leave(v1, as<LoopTank>(call.reg(s2))->cs);
-    as<LoopTank>(call.reg(s2))->rolling = 0;
-    as<LoopTank>(call.reg(s2))->dead = 0;
-    as<LoopTank>(call.reg(s2))->waypoint = 0;
+    {
+        const uint64_t a0Value = call.reg64(a0);
+        as<LoopTankInitLoopTankAfterFrame>(call.sp())->savedF20 = f[20];
+        as<LoopTank>(static_cast<uint32_t>(a0Value))->hitPoints = 0xau;
+        const uint32_t cs = as<LoopTank>(static_cast<uint32_t>(a0Value))->cs;
+        as<LoopTank>(static_cast<uint32_t>(a0Value))->rolling = 0;
+        as<LoopTank>(static_cast<uint32_t>(a0Value))->dead = 0;
+        as<LoopTank>(static_cast<uint32_t>(a0Value))->waypoint = 0;
+        call.leave(v0, 0xa);
+        call.leave(v1, cs);
+        call.leave64(s2, a0Value);
+    }
     if (call.reg64(v1) != 0)
         goto setWaypoints;
      if (call.callGuest(8, kCsCreate, kAfterCsCreate)) return;
@@ -113,28 +118,40 @@ afterCsCreate:
     as<LoopTank>(call.reg(s2))->cs = call.reg(v0);
     if (call.callGuest(8, kHierCsAddToCsList, kAfterHierCsAddToCsList)) return;
 afterHierCsAddToCsList:
-    call.leave(v0, as<LoopTank>(call.reg(s2))->cs);
-    // type: v0 HierCsPool
-    call.leave(a1, 0xb);
-    call.leave(v1, as<LoopTank>(call.reg(s2))->hier);
-    call.move(a2, s2);
-    call.leave(a0, sdata->interactives);
-    call.leave(a3, call.reg(v0) + 0x10);
-    as<HierCsPool>(call.reg(v0))->epNode = call.reg(v1);
+    {
+        const uint32_t hierCsPool = as<LoopTank>(call.reg(s2))->cs;
+        // type: hierCsPool HierCsPool
+        const uint32_t hier = as<LoopTank>(call.reg(s2))->hier;
+        const uint64_t s2Value = call.reg64(s2);
+        const uint32_t interactives = sdata->interactives;
+        const uint32_t a3Value = hierCsPool + 0x10;
+        as<HierCsPool>(hierCsPool)->epNode = hier;
+        call.leave(v0, hierCsPool);
+        call.leave(v1, hier);
+        call.leave(a0, interactives);
+        call.leave(a1, 0xb);
+        call.leave64(a2, s2Value);
+        call.leave(a3, a3Value);
+    }
     if (call.callGuest(8, kAdd, kAfterAdd)) return;
 afterAdd:
-    call.leave(v1, as<LoopTank>(call.reg(s2))->cs);
-    // type: v1 HierCsPool
-    call.leave(a0, 0xfffc0000);
-    call.leave64(v0, call.reg64(v0) & 0x7ffull);
-    call.leave64(a0, call.reg64(a0) | 0x7full);
-    call.leave(a1, as<HierCsPool>(call.reg(v1))->epNode);
-    // type: a1 hierhead
-    call.leave(v0, call.reg(v0) << 7);
-    call.leave(v1, as<hierhead>(call.reg(a1))->word);
-    call.leave64(v1, call.reg64(v1) & call.reg64(a0));
-    call.leave64(v1, call.reg64(v1) | call.reg64(v0));
-    as<hierhead>(call.reg(a1))->word = call.reg(v1);
+    {
+        const uint32_t hierCsPool2 = as<LoopTank>(call.reg(s2))->cs;
+        // type: hierCsPool2 HierCsPool
+        const uint64_t v0Value = call.reg64(v0) & 0x7ffull;
+        const uint64_t a0Value2 = 0xfffffffffffc0000ull | 0x7full;
+        const uint32_t hierhead2 = as<HierCsPool>(hierCsPool2)->epNode;
+        // type: hierhead2 hierhead
+        const uint32_t v0Value2 = static_cast<uint32_t>(v0Value) << 7;
+        const uint32_t word = as<hierhead>(hierhead2)->word;
+        const uint64_t v1Value = wide(word) & a0Value2;
+        const uint64_t v1Value2 = v1Value | wide(v0Value2);
+        as<hierhead>(hierhead2)->word = static_cast<uint32_t>(v1Value2);
+        call.leave(v0, v0Value2);
+        call.leave64(v1, v1Value2);
+        call.leave64(a0, a0Value2);
+        call.leave(a1, hierhead2);
+    }
 setWaypoints:
     call.leave(s0, call.reg(s2) + 0x20);
     f[12] = call.read<uint32_t>(0x4f8cac); // 13.146f
@@ -169,48 +186,63 @@ afterMathfSetFVector4:
     f[14] = f[20];
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector5)) return;
 afterMathfSetFVector5:
-    call.leave(a0, as<LoopTank>(call.reg(s2))->cs);
-    call.move(a1, s0);
-    call.leave(a0, call.reg(a0) + 0x10);
+    {
+        const uint32_t cs2 = as<LoopTank>(call.reg(s2))->cs;
+        const uint64_t s0Value = call.reg64(s0);
+        const uint32_t a0Value3 = cs2 + 0x10;
+        call.leave(a0, a0Value3);
+        call.leave64(a1, s0Value);
+    }
     if (call.callGuest(8, kMathfCopyVector, kAfterMathfCopyVector1)) return;
 afterMathfCopyVector1:
     call.move(a1, s0);
     call.leave(a0, call.reg(s2) + 0x70);
     if (call.callGuest(8, kMathfCopyVector, kAfterMathfCopyVector2)) return;
 afterMathfCopyVector2:
-    call.leave(a0, as<LoopTank>(call.reg(s2))->cs);
-    f[12] = f[20];
-    f[13] = f[12];
-    f[14] = f[12];
-    call.leave(a0, call.reg(a0) + 0x60);
+    {
+        const uint32_t cs3 = as<LoopTank>(call.reg(s2))->cs;
+        f[12] = f[20];
+        f[13] = f[12];
+        f[14] = f[12];
+        const uint32_t a0Value4 = cs3 + 0x60;
+        call.leave(a0, a0Value4);
+    }
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector6)) return;
 afterMathfSetFVector6:
-    call.leave(a0, as<LoopTank>(call.reg(s2))->cs);
-    call.leave(a1, call.reg(a0) + 0x60);
-    call.leave(a0, call.reg(a0) + 0x20);
+    {
+        const uint32_t cs4 = as<LoopTank>(call.reg(s2))->cs;
+        const uint32_t a1Value = cs4 + 0x60;
+        const uint32_t a0Value5 = cs4 + 0x20;
+        call.leave(a0, a0Value5);
+        call.leave(a1, a1Value);
+    }
     if (call.callGuest(8, kMathfRotMatrixRPH, kAfterMathfRotMatrixRPH)) return;
 afterMathfRotMatrixRPH:
-    call.leave(v0, as<LoopTank>(call.reg(s2))->cs);
-    // type: v0 HierCsPool
-    call.leave(v1, 1);
-    call.leave(at, 0x41f00000); // 30.0f
-    f[12] = call.reg(at);
-    call.move(a0, s1);
-    as<HierCsPool>(call.reg(v0))->drawMe = call.reg(v1);
-    call.leave(at, 0x3f800000); // 1.0f
-    f[13] = call.reg(at);
-    call.leave(v0, as<LoopTank>(call.reg(s2))->cs);
-    // type: v0 HierCsPool
-    as<HierCsPool>(call.reg(v0))->collideMe = call.reg(v1);
-    call.leave(a1, as<LoopTank>(call.reg(s2))->cs);
-    // type: a1 HierCsPool
-    call.leave(v1, as<HierCsPool>(call.reg(a1))->epNode);
-    // type: v1 hierhead
-    call.leave(v0, as<hierhead>(call.reg(v1))->word);
-    as<LoopTank>(call.reg(s1) - 0x90)->body[0].frame = call.reg(a1);
-    call.leave(v0, call.reg(v0) >> 7);
-    call.leave64(v0, call.reg64(v0) & 0x7ffull);
-    as<LoopTank>(call.reg(s2))->bodyInteractive = call.reg(v0);
+    {
+        const uint32_t hierCsPool3 = as<LoopTank>(call.reg(s2))->cs;
+        // type: hierCsPool3 HierCsPool
+        f[12] = 0x41f00000u;
+        const uint64_t s1Value = call.reg64(s1);
+        as<HierCsPool>(hierCsPool3)->drawMe = 1u;
+        f[13] = 0x3f800000u;
+        const uint32_t hierCsPool4 = as<LoopTank>(call.reg(s2))->cs;
+        // type: hierCsPool4 HierCsPool
+        as<HierCsPool>(hierCsPool4)->collideMe = 1u;
+        const uint32_t hierCsPool5 = as<LoopTank>(call.reg(s2))->cs;
+        // type: hierCsPool5 HierCsPool
+        const uint32_t hierhead3 = as<HierCsPool>(hierCsPool5)->epNode;
+        // type: hierhead3 hierhead
+        const uint32_t word2 = as<hierhead>(hierhead3)->word;
+        as<LoopTank>(call.reg(s1) - 0x90)->body[0].frame = hierCsPool5;
+        const uint32_t v0Value3 = word2 >> 7;
+        const uint64_t v0Value4 = wide(v0Value3) & 0x7ffull;
+        as<LoopTank>(call.reg(s2))->bodyInteractive = static_cast<uint32_t>(v0Value4);
+        call.leave(at, 0x3f800000);
+        call.leave64(v0, v0Value4);
+        call.leave(v1, hierhead3);
+        call.leave64(a0, s1Value);
+        call.leave(a1, hierCsPool5);
+    }
     if (call.callGuest(8, kInitSphere, kAfterInitSphere)) return;
 afterInitSphere:
     call.move(a0, s1);
@@ -355,17 +387,27 @@ TMB_ROUTINE(0x1517a8, "update__8LoopTank", calls, none)
         return;
     }
     call.open64(0x260, {{s2, 0x1d0}, {ra, 0x240}, {fp, 0x230}, {s7, 0x220}, {s6, 0x210}, {s5, 0x200}, {s4, 0x1f0}, {s3, 0x1e0}, {s1, 0x1c0}, {s0, 0x1b0}});
-    call.move(s2, a0);
-    as<LoopTankUpdateFrame>(call.sp())->savedF21 = f[21];
-    as<LoopTankUpdateFrame>(call.sp())->savedF20 = f[20];
-    call.leave(v0, as<LoopTank>(call.reg(s2))->dead);
-    call.leave64(ra, as<LoopTankUpdateFrame>(call.sp())->savedRa);
+    {
+        const uint64_t a0Value = call.reg64(a0);
+        as<LoopTankUpdateFrame>(call.sp())->savedF21 = f[21];
+        as<LoopTankUpdateFrame>(call.sp())->savedF20 = f[20];
+        const uint32_t dead = as<LoopTank>(static_cast<uint32_t>(a0Value))->dead;
+        const uint64_t savedRa = as<LoopTankUpdateFrame>(call.sp())->savedRa;
+        call.leave(v0, dead);
+        call.leave64(s2, a0Value);
+        call.leave64(ra, savedRa);
+    }
     if (call.reg64(v0) != 0)
         goto done;
-    call.leave(v0, as<LoopTank>(call.reg(s2))->cs);
-    // type: v0 HierCsPool
-    call.leave(v1, as<HierCsPool>(call.reg(v0))->epNode);
-    call.leave64(fp, as<LoopTankUpdateFrame>(call.sp())->savedFp);
+    {
+        const uint32_t hierCsPool = as<LoopTank>(call.reg(s2))->cs;
+        // type: hierCsPool HierCsPool
+        const uint32_t epNode = as<HierCsPool>(hierCsPool)->epNode;
+        const uint64_t savedFp = as<LoopTankUpdateFrame>(call.sp())->savedFp;
+        call.leave(v0, hierCsPool);
+        call.leave(v1, epNode);
+        call.leave64(fp, savedFp);
+    }
     if (call.reg64(v1) == 0)
         goto doneNoCs;
     call.leave(v0, as<LoopTank>(call.reg(s2))->rolling);
@@ -375,24 +417,33 @@ TMB_ROUTINE(0x1517a8, "update__8LoopTank", calls, none)
         if (c)
             goto doneNoCs;
     }
-    call.leave(s7, call.sp() + offsetof(LoopTankUpdateFrame, workX));
-    call.leave64(a0, call.read<uint64_t>(call.reg(v0) + 0x7240));
-    call.leave(v1, call.reg(v0) + 0x7240);
-    call.leave64(a2, call.read<uint64_t>(call.reg(v1) + 8));
-    call.leave(a1, 0x240000);
-    as<LoopTankUpdateFrame>(call.sp())->forceLow = call.reg64(a0);
-    call.leave(a1, call.reg(a1) - 0x2da0);
-    // m_forcedVel;
-    as<LoopTankUpdateFrame>(call.sp())->forceHigh = call.reg64(a2);
-    call.move(a0, s7);
+    {
+        const uint32_t s7Value = call.sp() + offsetof(LoopTankUpdateFrame, workX);
+        const uint64_t a0Value2 = call.read<uint64_t>(call.reg(v0) + 0x7240);
+        const uint32_t v1Value = call.reg(v0) + 0x7240;
+        const uint64_t a2Value = call.read<uint64_t>(v1Value + 8);
+        as<LoopTankUpdateFrame>(call.sp())->forceLow = a0Value2;
+        // m_forcedVel;
+        as<LoopTankUpdateFrame>(call.sp())->forceHigh = a2Value;
+        call.leave(v1, v1Value);
+        call.leave(a0, s7Value);
+        call.leave(a1, sym::m_forcedVel.address);
+        call.leave64(a2, a2Value);
+        call.leave(s7, s7Value);
+    }
     if (call.callGuest(8, kMathfCopyVector, kAfterMathfCopyVector1)) return;
 afterMathfCopyVector1:
-    call.leave(s0, call.reg(s2) + 0x140);
-    f[0] = as<LoopTank>(call.reg(s0) - 0x140)->body[0].velocityZ;
-    call.leave(fp, call.reg(s2) + 0x90);
-    call.move(a0, fp);
-    call.move(a1, s7);
-    as<LoopTankUpdateFrame>(call.sp())->workZ = f[0];
+    {
+        const uint32_t s0Value = call.reg(s2) + 0x140;
+        f[0] = as<LoopTank>(s0Value - 0x140)->body[0].velocityZ;
+        const uint32_t fpValue = call.reg(s2) + 0x90;
+        const uint64_t s7Value2 = call.reg64(s7);
+        as<LoopTankUpdateFrame>(call.sp())->workZ = f[0];
+        call.leave(a0, fpValue);
+        call.leave64(a1, s7Value2);
+        call.leave(s0, s0Value);
+        call.leave(fp, fpValue);
+    }
     if (call.callGuest(8, kSetLinearVelocity, kAfterSetLinearVelocity)) return;
 afterSetLinearVelocity:
     call.move(a0, fp);
@@ -404,27 +455,39 @@ afterClearForces:
 afterApplyWorldForce:
      if (call.callGuest(8, kTimerGetFieldsLastFrame, kAfterTimerGetFieldsLastFrame)) return;
 afterTimerGetFieldsLastFrame:
-    f[0] = call.reg(v0);
-    f[0] = bozo::ps2f::fromInt(f[0]);
-    call.leave(at, 0x42700000); // 60.0f
-    f[12] = call.reg(at);
-    call.move(a0, fp);
-    f[12] = bozo::fdiv(ctx, f[0], f[12]);
+    {
+        f[0] = call.reg(v0);
+        f[0] = bozo::ps2f::fromInt(f[0]);
+        f[12] = 0x42700000u;
+        const uint64_t fpValue2 = call.reg64(fp);
+        f[12] = bozo::fdiv(ctx, f[0], f[12]);
+        call.leave(at, 0x42700000);
+        call.leave64(a0, fpValue2);
+    }
     if (call.callGuest(8, kResolveForces, kAfterResolveForces)) return;
 afterResolveForces:
-    call.leave(v0, call.sp() + offsetof(LoopTankUpdateFrame, tankPosition));
-    as<LoopTankUpdateFrame>(call.sp())->position = call.reg(v0);
-    call.move(a0, v0);
-    call.leave(a1, as<LoopTank>(call.reg(s2))->cs);
-    call.leave(a1, call.reg(a1) + 0x10);
+    {
+        const uint32_t v0Value = call.sp() + offsetof(LoopTankUpdateFrame, tankPosition);
+        as<LoopTankUpdateFrame>(call.sp())->position = v0Value;
+        const uint32_t cs = as<LoopTank>(call.reg(s2))->cs;
+        const uint32_t a1Value = cs + 0x10;
+        call.leave(v0, v0Value);
+        call.leave(a0, v0Value);
+        call.leave(a1, a1Value);
+    }
     if (call.callGuest(8, kMathfCopyVector, kAfterMathfCopyVector2)) return;
 afterMathfCopyVector2:
-    call.leave(v0, as<LoopTank>(call.reg(s2))->airFrames);
-    call.move(a1, sp);
-    call.leave(a0, as<LoopTankUpdateFrame>(call.sp())->position);
-    call.leave(a2, 0);
-    call.leave(v0, call.reg(v0) + 1);
-    as<LoopTank>(call.reg(s2))->airFrames = call.reg(v0);
+    {
+        const uint32_t airFrames = as<LoopTank>(call.reg(s2))->airFrames;
+        const uint64_t a1Value2 = call.reg64(sp);
+        const uint32_t position = as<LoopTankUpdateFrame>(call.sp())->position;
+        const uint32_t v0Value2 = airFrames + 1;
+        as<LoopTank>(call.reg(s2))->airFrames = v0Value2;
+        call.leave(v0, v0Value2);
+        call.leave(a0, position);
+        call.leave64(a1, a1Value2);
+        call.leave(a2, 0);
+    }
     if (call.callGuest(8, kHdHatTest, kAfterHdHatTest)) return;
 afterHdHatTest:
     f[20] = f[0];
@@ -457,10 +520,11 @@ afterMathfSubVector1:
         call.leave(v1, as<LoopTank>(call.reg(s2))->airFrames);
         goto checkAirborne;
     }
-    call.leave(at, 0x40a00000); // 5.0f
-    f[12] = call.reg(at);
-    call.leave(at, 0x41200000); // 10.0f
-    f[13] = call.reg(at);
+    {
+        f[12] = 0x40a00000u;
+        f[13] = 0x41200000u;
+        call.leave(at, 0x41200000);
+    }
      if (call.callGuest(8, kMathfRandf, kAfterMathfRandf)) return;
 afterMathfRandf:
     f[13] = 0;
@@ -486,8 +550,12 @@ afterMathfRand:
     call.leave(v1, 5);
     if (call.reg64(v0) == call.reg64(v1))
         goto spark;
-    call.leave(v1, as<LoopTank>(call.reg(s2))->airFrames);
-    call.leave(v0, static_cast<int64_t>(call.reg64(v1)) < 11);
+    {
+        const uint32_t airFrames2 = as<LoopTank>(call.reg(s2))->airFrames;
+        const uint32_t v0Value3 = static_cast<int64_t>(wide(airFrames2)) < 11;
+        call.leave(v0, v0Value3);
+        call.leave(v1, airFrames2);
+    }
 checkFall:
     if (call.reg64(v0) != 0)
         goto collide;
@@ -497,46 +565,64 @@ checkFall:
     if (!bozo::fcond(ctx))
         goto collide;
 spark:
-    call.leave(at, 0x3f800000); // 1.0f
-    f[12] = call.reg(at);
-    call.move(a0, s7);
-    f[13] = 0;
-    call.leave(a1, 0x1a);
-    call.leave(a2, 0);
+    {
+        f[12] = 0x3f800000u;
+        const uint64_t s7Value3 = call.reg64(s7);
+        f[13] = 0;
+        call.leave(at, 0x3f800000);
+        call.leave64(a0, s7Value3);
+        call.leave(a1, 0x1a);
+        call.leave(a2, 0);
+    }
     if (call.callGuest(8, kParticleCreateFx, kAfterParticleCreateFx2)) return;
 afterParticleCreateFx2:
     as<LoopTank>(call.reg(s2))->airFrames = 0;
 collide:
-    f[12] = call.read<uint32_t>(0x4f8cdc); // 0.1f
-    call.move(a0, fp);
-    call.leave(at, 0x3f000000); // 0.5f
-    f[13] = call.reg(at);
-    call.move(a1, s7);
-    call.leave(at, 0x3e800000); // 0.25f
-    f[14] = call.reg(at);
-    call.move(a2, sp);
+    {
+        f[12] = call.read<uint32_t>(0x4f8cdc); // 0.1f
+        const uint64_t fpValue3 = call.reg64(fp);
+        f[13] = 0x3f000000u;
+        const uint64_t s7Value4 = call.reg64(s7);
+        f[14] = 0x3e800000u;
+        const uint64_t a2Value2 = call.reg64(sp);
+        call.leave(at, 0x3e800000);
+        call.leave64(a0, fpValue3);
+        call.leave64(a1, s7Value4);
+        call.leave64(a2, a2Value2);
+    }
     if (call.callGuest(8, kResolveCollision, kAfterResolveCollision)) return;
 afterResolveCollision:
-    call.leave(a1, as<LoopTank>(call.reg(s2))->cs);
-    call.leave(at, 0x43010000); // 129.0f
-    f[1] = call.reg(at);
-    f[0] = std::bit_cast<uint32_t>(as<FVector>(call.reg(a1) + 0x10)->z);
+    {
+        const uint32_t cs2 = as<LoopTank>(call.reg(s2))->cs;
+        f[1] = 0x43010000u;
+        f[0] = std::bit_cast<uint32_t>(as<FVector>(cs2 + 0x10)->z);
+        call.leave(at, 0x43010000);
+        call.leave(a1, cs2);
+    }
     bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
     call.leave(v0, sdata->game);
     if (!bozo::fcond(ctx))
         goto afterStartRollingBallLoop;
-    call.leave(a0, 0x1b0000);
-    call.leave64(a0, call.reg64(a0) | 0x3bd4ull);
-    call.leave(a1, call.reg(a1) + 0x10);
-    call.leave(a0, call.reg(v0) + call.reg(a0));
+    {
+        const uint64_t a0Value3 = 0x1b0000ull | 0x3bd4ull;
+        const uint32_t a1Value3 = call.reg(a1) + 0x10;
+        const uint32_t a0Value4 = call.reg(v0) + static_cast<uint32_t>(a0Value3);
+        call.leave(a0, a0Value4);
+        call.leave(a1, a1Value3);
+    }
     if (call.callGuest(8, kStartRollingBallLoop, kAfterStartRollingBallLoop)) return;
 afterStartRollingBallLoop:
-    call.leave(a1, as<LoopTank>(call.reg(s2))->waypoint);
-    call.move(a0, s7);
-    call.leave(a2, as<LoopTankUpdateFrame>(call.sp())->position);
-    call.leave(a1, call.reg(a1) << 4);
-    call.leave(a1, call.reg(a1) + 0x20);
-    call.leave(a1, call.reg(s2) + call.reg(a1));
+    {
+        const uint32_t waypoint = as<LoopTank>(call.reg(s2))->waypoint;
+        const uint64_t s7Value5 = call.reg64(s7);
+        const uint32_t position2 = as<LoopTankUpdateFrame>(call.sp())->position;
+        const uint32_t a1Value4 = waypoint << 4;
+        const uint32_t a1Value5 = a1Value4 + 0x20;
+        const uint32_t a1Value6 = call.reg(s2) + a1Value5;
+        call.leave64(a0, s7Value5);
+        call.leave(a1, a1Value6);
+        call.leave(a2, position2);
+    }
     if (call.callGuest(8, kMathfSubVector, kAfterMathfSubVector2)) return;
 afterMathfSubVector2:
     f[1] = as<LoopTankUpdateFrame>(call.sp())->workX;
@@ -558,9 +644,12 @@ checkWaypoint:
     call.leave(v1, 5);
     if (!bozo::fcond(ctx))
         goto afterGiveImpulse;
-    call.leave(v0, as<LoopTank>(call.reg(s2))->waypoint);
-    call.leave(v0, call.reg(v0) + 1);
-    as<LoopTank>(call.reg(s2))->waypoint = call.reg(v0);
+    {
+        const uint32_t waypoint2 = as<LoopTank>(call.reg(s2))->waypoint;
+        const uint32_t v0Value4 = waypoint2 + 1;
+        as<LoopTank>(call.reg(s2))->waypoint = v0Value4;
+        call.leave(v0, v0Value4);
+    }
     if (call.reg64(v0) != call.reg64(v1))
         goto nextImpulse;
     call.move(a0, s2);
@@ -574,24 +663,30 @@ nextImpulse:
 afterGiveImpulse:
     call.leave(a1, as<LoopTank>(call.reg(s2))->cs);
 lights:
-    call.leave(s1, call.sp() + offsetof(LoopTankUpdateFrame, forwardRow));
-    call.leave(at, 0x3f800000); // 1.0f
-    f[20] = call.reg(at);
-    call.leave(a2, call.reg(s2) + 0x70);
-    as<LoopTankUpdateFrame>(call.sp())->lastPosition = call.reg(a2);
-    call.leave(s3, call.sp() + offsetof(LoopTankUpdateFrame, sideRow));
-    as<LoopTankUpdateFrame>(call.sp())->sideW = 0;
-    call.leave(a1, call.reg(a1) + 0x10);
-    as<LoopTankUpdateFrame>(call.sp())->forwardW = 0;
-    call.move(a0, s1);
-    as<LoopTankUpdateFrame>(call.sp())->upX = 0;
-    as<LoopTankUpdateFrame>(call.sp())->upY = 0;
-    as<LoopTankUpdateFrame>(call.sp())->upZ = f[20];
-    as<LoopTankUpdateFrame>(call.sp())->upW = 0;
-    as<LoopTankUpdateFrame>(call.sp())->transX = 0;
-    as<LoopTankUpdateFrame>(call.sp())->transY = 0;
-    as<LoopTankUpdateFrame>(call.sp())->transZ = 0;
-    as<LoopTankUpdateFrame>(call.sp())->transW = f[20];
+    {
+        const uint32_t s1Value = call.sp() + offsetof(LoopTankUpdateFrame, forwardRow);
+        f[20] = 0x3f800000u;
+        const uint32_t a2Value3 = call.reg(s2) + 0x70;
+        as<LoopTankUpdateFrame>(call.sp())->lastPosition = a2Value3;
+        const uint32_t s3Value = call.sp() + offsetof(LoopTankUpdateFrame, sideRow);
+        as<LoopTankUpdateFrame>(call.sp())->sideW = 0;
+        const uint32_t a1Value7 = call.reg(a1) + 0x10;
+        as<LoopTankUpdateFrame>(call.sp())->forwardW = 0;
+        as<LoopTankUpdateFrame>(call.sp())->upX = 0;
+        as<LoopTankUpdateFrame>(call.sp())->upY = 0;
+        as<LoopTankUpdateFrame>(call.sp())->upZ = f[20];
+        as<LoopTankUpdateFrame>(call.sp())->upW = 0;
+        as<LoopTankUpdateFrame>(call.sp())->transX = 0;
+        as<LoopTankUpdateFrame>(call.sp())->transY = 0;
+        as<LoopTankUpdateFrame>(call.sp())->transZ = 0;
+        as<LoopTankUpdateFrame>(call.sp())->transW = f[20];
+        call.leave(at, 0x3f800000);
+        call.leave(a0, s1Value);
+        call.leave(a1, a1Value7);
+        call.leave(a2, a2Value3);
+        call.leave(s1, s1Value);
+        call.leave(s3, s3Value);
+    }
     if (call.callGuest(8, kMathfSubVector, kAfterMathfSubVector3)) return;
 afterMathfSubVector3:
     call.move(a0, s1);
@@ -622,25 +717,37 @@ afterMathfNormalize2:
     call.move(a1, s3);
     if (call.callGuest(8, kMathfCrossProduct, kAfterMathfCrossProduct2)) return;
 afterMathfCrossProduct2:
-    call.leave(a3, call.sp() + offsetof(LoopTankUpdateFrame, losHitResult));
-    call.leave(v0, 0x4e0000);
-    call.leave(s4, call.sp() + offsetof(LoopTankUpdateFrame, segments));
-    call.leave(v0, call.reg(v0) + 0x7250);
-    as<LoopTankUpdateFrame>(call.sp())->losResult = call.reg(a3);
-    call.leave(s6, call.sp() + offsetof(LoopTankUpdateFrame, lightColorLow));
-    call.move(v1, s4);
-    call.leave(a0, call.reg(v0) + 0xc0);
+    {
+        const uint32_t a3Value = call.sp() + offsetof(LoopTankUpdateFrame, losHitResult);
+        const uint32_t s4Value = call.sp() + offsetof(LoopTankUpdateFrame, segments);
+        as<LoopTankUpdateFrame>(call.sp())->losResult = a3Value;
+        const uint32_t s6Value = call.sp() + offsetof(LoopTankUpdateFrame, lightColorLow);
+        call.leave(v0, 0x4e7250u);
+        call.leave(v1, s4Value);
+        call.leave(a0, 0x4e7310u);
+        call.leave(a3, a3Value);
+        call.leave(s4, s4Value);
+        call.leave(s6, s6Value);
+    }
 copySegments:
-    call.leave64(t0, call.read<uint64_t>(call.reg(v0))); // block copy
-    call.leave64(a1, call.read<uint64_t>(call.reg(v0) + 8)); // block copy
-    call.leave64(a2, call.read<uint64_t>(call.reg(v0) + 0x10)); // block copy
-    call.leave64(a3, call.read<uint64_t>(call.reg(v0) + 0x18)); // block copy
-    call.write<uint64_t>(call.reg(v1), call.reg64(t0)); // block copy
-    call.write<uint64_t>(call.reg(v1) + 8, call.reg64(a1)); // block copy
-    call.write<uint64_t>(call.reg(v1) + 0x10, call.reg64(a2)); // block copy
-    call.write<uint64_t>(call.reg(v1) + 0x18, call.reg64(a3)); // block copy
-    call.leave(v0, call.reg(v0) + 0x20);
-    call.leave(v1, call.reg(v1) + 0x20);
+    {
+        const uint64_t t0Value = call.read<uint64_t>(call.reg(v0)); // block copy
+        const uint64_t a1Value8 = call.read<uint64_t>(call.reg(v0) + 8); // block copy
+        const uint64_t a2Value4 = call.read<uint64_t>(call.reg(v0) + 0x10); // block copy
+        const uint64_t a3Value2 = call.read<uint64_t>(call.reg(v0) + 0x18); // block copy
+        call.write<uint64_t>(call.reg(v1), t0Value); // block copy
+        call.write<uint64_t>(call.reg(v1) + 8, a1Value8); // block copy
+        call.write<uint64_t>(call.reg(v1) + 0x10, a2Value4); // block copy
+        call.write<uint64_t>(call.reg(v1) + 0x18, a3Value2); // block copy
+        const uint32_t v0Value5 = call.reg(v0) + 0x20;
+        const uint32_t v1Value2 = call.reg(v1) + 0x20;
+        call.leave(v0, v0Value5);
+        call.leave(v1, v1Value2);
+        call.leave64(a1, a1Value8);
+        call.leave64(a2, a2Value4);
+        call.leave64(a3, a3Value2);
+        call.leave64(t0, t0Value);
+    }
     if (call.reg64(v0) != call.reg64(a0))
     {
         if (call.checkpoint(32, kCopySegments)) return;
@@ -649,18 +756,24 @@ copySegments:
     call.leave(s1, call.reg(s4) + 0x10);
     if (call.callGuest(8, kDrawInit, kAfterDrawInit)) return;
 afterDrawInit:
-    call.leave(at, 0x43480000); // 200.0f
-    f[20] = call.reg(at);
-    call.leave(v0, call.reg(s5) + 0x7310);
-    call.leave64(v1, call.read<uint64_t>(call.reg(s5) + 0x7310));
-    call.leave64(a0, call.read<uint64_t>(call.reg(v0) + 8));
-    call.move(s5, s3);
-    as<LoopTankUpdateFrame>(call.sp())->lightColorLow = call.reg64(v1);
-    call.leave(s3, 0);
-    as<LoopTankUpdateFrame>(call.sp())->lightColorHigh = call.reg64(a0);
-    call.leave(at, 0x42480000); // 50.0f
-    f[21] = call.reg(at);
-    call.move(s0, s4);
+    {
+        f[20] = 0x43480000u;
+        const uint32_t v0Value6 = call.reg(s5) + 0x7310;
+        const uint64_t v1Value3 = call.read<uint64_t>(call.reg(s5) + 0x7310);
+        const uint64_t a0Value5 = call.read<uint64_t>(v0Value6 + 8);
+        const uint64_t s3Value2 = call.reg64(s3);
+        as<LoopTankUpdateFrame>(call.sp())->lightColorLow = v1Value3;
+        as<LoopTankUpdateFrame>(call.sp())->lightColorHigh = a0Value5;
+        f[21] = 0x42480000u;
+        const uint64_t s4Value2 = call.reg64(s4);
+        call.leave(at, 0x42480000);
+        call.leave(v0, v0Value6);
+        call.leave64(v1, v1Value3);
+        call.leave64(a0, a0Value5);
+        call.leave64(s0, s4Value2);
+        call.leave(s3, 0);
+        call.leave64(s5, s3Value2);
+    }
 segment:
     call.move(a0, s5);
     call.move(a1, s0);
@@ -672,23 +785,38 @@ afterMulTransVec1:
     call.move(a2, s1);
     if (call.callGuest(8, kMulTransVec, kAfterMulTransVec2)) return;
 afterMulTransVec2:
-    call.leave(a2, as<LoopTank>(call.reg(s2))->cs);
-    call.move(a0, s0);
-    call.move(a1, s0);
-    call.leave(a2, call.reg(a2) + 0x10);
+    {
+        const uint32_t cs3 = as<LoopTank>(call.reg(s2))->cs;
+        const uint64_t s0Value2 = call.reg64(s0);
+        const uint64_t s0Value3 = call.reg64(s0);
+        const uint32_t a2Value5 = cs3 + 0x10;
+        call.leave64(a0, s0Value2);
+        call.leave64(a1, s0Value3);
+        call.leave(a2, a2Value5);
+    }
     if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector1)) return;
 afterMathfAddVector1:
-    call.leave(a2, as<LoopTank>(call.reg(s2))->cs);
-    call.move(a0, s1);
-    call.move(a1, s1);
-    call.leave(a2, call.reg(a2) + 0x10);
+    {
+        const uint32_t cs4 = as<LoopTank>(call.reg(s2))->cs;
+        const uint64_t s1Value2 = call.reg64(s1);
+        const uint64_t s1Value3 = call.reg64(s1);
+        const uint32_t a2Value6 = cs4 + 0x10;
+        call.leave64(a0, s1Value2);
+        call.leave64(a1, s1Value3);
+        call.leave(a2, a2Value6);
+    }
     if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector2)) return;
 afterMathfAddVector2:
-    call.leave(v0, call.reg(s3) >> 31);
-    call.leave(v1, as<LoopTank>(call.reg(s2))->lightStep);
-    call.leave(v0, call.reg(s3) + call.reg(v0));
-    call.leave(v0, static_cast<uint32_t>(static_cast<int32_t>(call.reg(v0)) >> 1));
-    call.move(a0, s6);
+    {
+        const uint32_t v0Value7 = call.reg(s3) >> 31;
+        const uint32_t lightStep = as<LoopTank>(call.reg(s2))->lightStep;
+        const uint32_t v0Value8 = call.reg(s3) + v0Value7;
+        const uint32_t v0Value9 = static_cast<uint32_t>(static_cast<int32_t>(v0Value8) >> 1);
+        const uint64_t s6Value2 = call.reg64(s6);
+        call.leave(v0, v0Value9);
+        call.leave(v1, lightStep);
+        call.leave64(a0, s6Value2);
+    }
     if (call.reg64(v0) != call.reg64(v1))
         goto redLight;
     call.leave(at, 0x437f0000); // 255.0f
@@ -701,12 +829,13 @@ afterMathfSetFVector1:
     call.leave(s3, call.reg(s3) + 2);
     goto nextSegment;
 redLight:
-    call.leave(at, 0x43480000); // 200.0f
-    f[12] = call.reg(at);
-    call.leave(at, 0x437f0000); // 255.0f
-    f[15] = call.reg(at);
-    f[13] = f[21];
-    f[14] = f[21];
+    {
+        f[12] = 0x43480000u;
+        f[15] = 0x437f0000u;
+        f[13] = f[21];
+        f[14] = f[21];
+        call.leave(at, 0x437f0000);
+    }
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector2)) return;
 afterMathfSetFVector2:
     call.leave(s3, call.reg(s3) + 2);
@@ -719,20 +848,28 @@ nextSegment:
         if (call.checkpoint(32, kSegment)) return;
         goto segment;
     }
-    call.leave(v1, as<LoopTank>(call.reg(s2))->cs);
-    // type: v1 HierCsPool
-    call.leave(t0, 0);
-    call.leave(a0, as<LoopTank>(call.reg(s2))->lightStep);
-    call.leave(v0, as<HierCsPool>(call.reg(v1))->epNode);
-    // type: v0 hierhead
-    call.leave(a0, call.reg(a0) << 4);
-    call.leave(a2, as<LoopTankUpdateFrame>(call.sp())->losResult);
-    call.leave(a3, as<hierhead>(call.reg(v0))->word);
-    call.leave(a1, call.reg(a0) + 0x10);
-    call.leave(a0, call.reg(s4) + call.reg(a0));
-    call.leave(a1, call.reg(s4) + call.reg(a1));
-    call.leave(a3, call.reg(a3) >> 7);
-    call.leave64(a3, call.reg64(a3) & 0x7ffull);
+    {
+        const uint32_t hierCsPool2 = as<LoopTank>(call.reg(s2))->cs;
+        // type: hierCsPool2 HierCsPool
+        const uint32_t lightStep2 = as<LoopTank>(call.reg(s2))->lightStep;
+        const uint32_t hierhead2 = as<HierCsPool>(hierCsPool2)->epNode;
+        // type: hierhead2 hierhead
+        const uint32_t a0Value6 = lightStep2 << 4;
+        const uint32_t losResult = as<LoopTankUpdateFrame>(call.sp())->losResult;
+        const uint32_t word = as<hierhead>(hierhead2)->word;
+        const uint32_t a1Value9 = a0Value6 + 0x10;
+        const uint32_t a0Value7 = call.reg(s4) + a0Value6;
+        const uint32_t a1Value10 = call.reg(s4) + a1Value9;
+        const uint32_t a3Value3 = word >> 7;
+        const uint64_t a3Value4 = wide(a3Value3) & 0x7ffull;
+        call.leave(v0, hierhead2);
+        call.leave(v1, hierCsPool2);
+        call.leave(a0, a0Value7);
+        call.leave(a1, a1Value10);
+        call.leave(a2, losResult);
+        call.leave64(a3, a3Value4);
+        call.leave(t0, 0);
+    }
     if (call.callGuest(8, kHdLosCsTest, kAfterHdLosCsTest)) return;
 afterHdLosCsTest:
     call.leave64(v1, static_cast<uint64_t>(static_cast<int8_t>(as<LoopTankUpdateFrame>(call.sp())->losHit)));
@@ -742,12 +879,17 @@ afterHdLosCsTest:
     call.leave(s0, 0);
     if (call.reg64(v0) == 0)
         goto afterDispatchHit;
-    call.leave(a1, as<LoopTank>(call.reg(s2))->lightStep);
-    call.move(a0, s7);
-    call.leave(a1, call.reg(a1) << 4);
-    call.leave(a2, call.reg(a1) + 0x10);
-    call.leave(a1, call.reg(s4) + call.reg(a1));
-    call.leave(a2, call.reg(s4) + call.reg(a2));
+    {
+        const uint32_t lightStep3 = as<LoopTank>(call.reg(s2))->lightStep;
+        const uint64_t s7Value6 = call.reg64(s7);
+        const uint32_t a1Value11 = lightStep3 << 4;
+        const uint32_t a2Value7 = a1Value11 + 0x10;
+        const uint32_t a1Value12 = call.reg(s4) + a1Value11;
+        const uint32_t a2Value8 = call.reg(s4) + a2Value7;
+        call.leave64(a0, s7Value6);
+        call.leave(a1, a1Value12);
+        call.leave(a2, a2Value8);
+    }
     if (call.callGuest(8, kMathfSubVector, kAfterMathfSubVector4)) return;
 afterMathfSubVector4:
     call.leave(a0, sdata->game);
@@ -762,20 +904,29 @@ afterIsInteractiveAVehicle:
     call.leave(v0, sdata->game);
     call.leave(a1, 3);
     call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(a0), call.reg(v1)));
-    call.leave(v0, call.reg(v0) + call.reg(a0));
-    // type: v0 Vehicle
-    call.leave(v1, as<Vehicle>(call.reg(v0))->state);
-    call.leave(v0, 0x4e0000);
+    {
+        const uint32_t vehicle = call.reg(v0) + call.reg(a0);
+        // type: vehicle Vehicle
+        const uint32_t state = as<Vehicle>(vehicle)->state;
+        call.leave(v0, 0x4e0000);
+        call.leave(v1, state);
+    }
     if (call.reg64(v1) != call.reg64(a1))
         goto hit;
-    call.move(a0, fp);
-    call.leave64(a1, call.read<uint64_t>(call.reg(v0) + 0x7320));
-    call.leave(v1, call.reg(v0) + 0x7320);
-    call.leave64(a2, call.read<uint64_t>(call.reg(v1) + 8));
-    call.leave(s0, 0x64);
-    as<LoopTankUpdateFrame>(call.sp())->impulseLow = call.reg64(a1);
-    call.leave(a1, call.sp() + offsetof(LoopTankUpdateFrame, impulseLow));
-    as<LoopTankUpdateFrame>(call.sp())->impulseHigh = call.reg64(a2);
+    {
+        const uint64_t fpValue4 = call.reg64(fp);
+        const uint64_t a1Value13 = call.read<uint64_t>(call.reg(v0) + 0x7320);
+        const uint32_t v1Value4 = call.reg(v0) + 0x7320;
+        const uint64_t a2Value9 = call.read<uint64_t>(v1Value4 + 8);
+        as<LoopTankUpdateFrame>(call.sp())->impulseLow = a1Value13;
+        const uint32_t a1Value14 = call.sp() + offsetof(LoopTankUpdateFrame, impulseLow);
+        as<LoopTankUpdateFrame>(call.sp())->impulseHigh = a2Value9;
+        call.leave(v1, v1Value4);
+        call.leave64(a0, fpValue4);
+        call.leave(a1, a1Value14);
+        call.leave64(a2, a2Value9);
+        call.leave(s0, 0x64);
+    }
     if (call.callGuest(8, kApplyWorldImpulse, kAfterApplyWorldImpulse)) return;
 afterApplyWorldImpulse:
      goto hit;
@@ -786,16 +937,24 @@ hit:
     if (call.callGuest(8, kInitTakeHitInfo, kAfterInitTakeHitInfo)) return;
 afterInitTakeHitInfo:
     // type: v0 TheGame 0x150560
-    call.leave(v1, as<LoopTank>(call.reg(s2))->lightStep);
-    call.move(a1, s7);
-    call.leave(t0, as<LoopTankUpdateFrame>(call.sp())->losHitId);
-    call.move(a2, s0);
-    call.leave(v1, call.reg(v1) << 4);
-    call.leave(a0, sdata->interactives);
-    call.leave(v1, call.reg(s4) + call.reg(v1));
-    call.leave(a3, as<LoopTank>(call.reg(s2))->bodyInteractive);
-    fieldAt<&TheGame::hitInfoFrom>(call.reg(v0)) = call.reg(v1);
-    fieldAt<&TheGame::hitInfoByWeapon>(call.reg(v0) + 0x8) = 0;
+    {
+        const uint32_t lightStep4 = as<LoopTank>(call.reg(s2))->lightStep;
+        const uint64_t s7Value7 = call.reg64(s7);
+        const uint32_t losHitId = as<LoopTankUpdateFrame>(call.sp())->losHitId;
+        const uint64_t s0Value4 = call.reg64(s0);
+        const uint32_t v1Value5 = lightStep4 << 4;
+        const uint32_t interactives = sdata->interactives;
+        const uint32_t v1Value6 = call.reg(s4) + v1Value5;
+        const uint32_t bodyInteractive = as<LoopTank>(call.reg(s2))->bodyInteractive;
+        fieldAt<&TheGame::hitInfoFrom>(call.reg(v0)) = v1Value6;
+        fieldAt<&TheGame::hitInfoByWeapon>(call.reg(v0) + 0x8) = 0;
+        call.leave(v1, v1Value6);
+        call.leave(a0, interactives);
+        call.leave64(a1, s7Value7);
+        call.leave64(a2, s0Value4);
+        call.leave(a3, bodyInteractive);
+        call.leave(t0, losHitId);
+    }
     if (call.callGuest(8, kDispatchHit, kAfterDispatchHit)) return;
 afterDispatchHit:
     call.leave(v1, as<LoopTank>(call.reg(s2))->lightStep);
@@ -874,29 +1033,40 @@ TMB_ROUTINE(0x151e18, "giveImpulse__8LoopTank", calls, none)
         return;
     }
     call.open64(0x50, {{s0, 0x10}, {s2, 0x30}, {s1, 0x20}, {ra, 0x40}});
-    call.move(a1, sp);
-    call.move(s0, a0);
-    call.leave(s2, call.reg(s0) + 0x90);
-    call.leave(s1, call.reg(s0) + 0x140);
-    call.move(a0, s2);
-    f[2] = as<LoopTank>(call.reg(s0))->body[0].velocityX;
-    f[0] = as<LoopTank>(call.reg(s1) - 0x140)->body[0].velocityY;
-    f[1] = as<LoopTank>(call.reg(s1) - 0x140)->body[0].velocityZ;
-    f[2] = f[2] ^ 0x80000000;
-    f[0] = f[0] ^ 0x80000000;
-    f[1] = f[1] ^ 0x80000000;
-    as<LoopTankGiveImpulseFrame>(call.sp())->impulseX = f[2];
-    as<LoopTankGiveImpulseFrame>(call.sp())->impulseY = f[0];
-    as<LoopTankGiveImpulseFrame>(call.sp())->impulseZ = f[1];
+    {
+        const uint64_t a1Value = call.reg64(sp);
+        const uint64_t a0Value = call.reg64(a0);
+        const uint32_t s2Value = static_cast<uint32_t>(a0Value) + 0x90;
+        const uint32_t s1Value = static_cast<uint32_t>(a0Value) + 0x140;
+        f[2] = as<LoopTank>(static_cast<uint32_t>(a0Value))->body[0].velocityX;
+        f[0] = as<LoopTank>(s1Value - 0x140)->body[0].velocityY;
+        f[1] = as<LoopTank>(s1Value - 0x140)->body[0].velocityZ;
+        f[2] = f[2] ^ 0x80000000;
+        f[0] = f[0] ^ 0x80000000;
+        f[1] = f[1] ^ 0x80000000;
+        as<LoopTankGiveImpulseFrame>(call.sp())->impulseX = f[2];
+        as<LoopTankGiveImpulseFrame>(call.sp())->impulseY = f[0];
+        as<LoopTankGiveImpulseFrame>(call.sp())->impulseZ = f[1];
+        call.leave(a0, s2Value);
+        call.leave64(a1, a1Value);
+        call.leave64(s0, a0Value);
+        call.leave(s1, s1Value);
+        call.leave(s2, s2Value);
+    }
     if (call.callGuest(8, kApplyWorldImpulse, kAfterApplyWorldImpulse1)) return;
 afterApplyWorldImpulse1:
-    call.leave(a1, as<LoopTank>(call.reg(s0))->waypoint);
-    call.move(a0, sp);
-    call.leave(a1, call.reg(a1) << 4);
-    call.leave(a2, call.reg(a1) + 0x10);
-    call.leave(a1, call.reg(a1) + 0x20);
-    call.leave(a2, call.reg(s0) + call.reg(a2));
-    call.leave(a1, call.reg(s0) + call.reg(a1));
+    {
+        const uint32_t waypoint = as<LoopTank>(call.reg(s0))->waypoint;
+        const uint64_t a0Value2 = call.reg64(sp);
+        const uint32_t a1Value2 = waypoint << 4;
+        const uint32_t a2Value = a1Value2 + 0x10;
+        const uint32_t a1Value3 = a1Value2 + 0x20;
+        const uint32_t a2Value2 = call.reg(s0) + a2Value;
+        const uint32_t a1Value4 = call.reg(s0) + a1Value3;
+        call.leave64(a0, a0Value2);
+        call.leave(a1, a1Value4);
+        call.leave(a2, a2Value2);
+    }
     if (call.callGuest(8, kMathfSubVector, kAfterMathfSubVector)) return;
 afterMathfSubVector:
     as<LoopTankGiveImpulseFrame>(call.sp())->impulseZ = 0;
@@ -904,16 +1074,22 @@ afterMathfSubVector:
     call.move(a1, sp);
     if (call.callGuest(8, kMathfNormalize, kAfterMathfNormalize)) return;
 afterMathfNormalize:
-    call.leave(a2, as<LoopTank>(call.reg(s0))->waypoint);
-    call.leave(v1, 5);
-    call.move(a0, sp);
-    call.leave(v1, call.reg(v1) - call.reg(a2));
-    call.leave(v0, call.reg(v1) << 4);
-    call.leave(v0, call.reg(v0) - call.reg(v1));
-    call.leave(v0, call.reg(v0) + 0x28);
-    f[12] = call.reg(v0);
-    f[12] = bozo::ps2f::fromInt(f[12]);
-    call.move(a1, sp);
+    {
+        const uint32_t waypoint2 = as<LoopTank>(call.reg(s0))->waypoint;
+        const uint64_t a0Value3 = call.reg64(sp);
+        const uint32_t v1Value = 5u - waypoint2;
+        const uint32_t v0Value = v1Value << 4;
+        const uint32_t v0Value2 = v0Value - v1Value;
+        const uint32_t v0Value3 = v0Value2 + 0x28;
+        f[12] = v0Value3;
+        f[12] = bozo::ps2f::fromInt(f[12]);
+        const uint64_t a1Value5 = call.reg64(sp);
+        call.leave(v0, v0Value3);
+        call.leave(v1, v1Value);
+        call.leave64(a0, a0Value3);
+        call.leave64(a1, a1Value5);
+        call.leave(a2, waypoint2);
+    }
     if (call.callGuest(8, kMathfScaleVector, kAfterMathfScaleVector)) return;
 afterMathfScaleVector:
     call.leave(v1, as<LoopTank>(call.reg(s0))->waypoint);
@@ -928,16 +1104,18 @@ push:
     call.move(a1, sp);
     if (call.callGuest(8, kApplyWorldImpulse, kAfterApplyWorldImpulse2)) return;
 afterApplyWorldImpulse2:
-    f[1] = as<LoopTank>(call.reg(s0))->body[0].velocityX;
-    call.leave(v0, 0x240000);
-    call.leave(v1, call.reg(v0) - 0x2da0);
-    // m_forcedVel;
-    call.write<uint32_t>(call.reg(v0) - 0x2da0, f[1]);
-    // m_forcedVel;
-    f[0] = as<LoopTank>(call.reg(s1) - 0x140)->body[0].velocityY;
-    element<&GameData::m_forcedVel>(call.reg(v1) + 0x4) = f[0];
-    f[1] = as<LoopTank>(call.reg(s1) - 0x140)->body[0].velocityZ;
-    element<&GameData::m_forcedVel>(call.reg(v1) + 0x8) = f[1];
+    {
+        f[1] = as<LoopTank>(call.reg(s0))->body[0].velocityX;
+        // m_forcedVel;
+        call.write<uint32_t>(0x240000u - 0x2da0, f[1]);
+        // m_forcedVel;
+        f[0] = as<LoopTank>(call.reg(s1) - 0x140)->body[0].velocityY;
+        element<&GameData::m_forcedVel>(sym::m_forcedVel.address + 0x4) = f[0];
+        f[1] = as<LoopTank>(call.reg(s1) - 0x140)->body[0].velocityZ;
+        element<&GameData::m_forcedVel>(sym::m_forcedVel.address + 0x8) = f[1];
+        call.leave(v0, 0x240000);
+        call.leave(v1, sym::m_forcedVel.address);
+    }
     return finish();
 }
 TMB_RESUMES(0x151e18, 0x151e68u, 0x151e88u, 0x151e98u, 0x151ec8u, 0x151ef0u);
@@ -979,70 +1157,89 @@ TMB_ROUTINE(0x151f28, "killBall__8LoopTank", calls, none)
         return;
     }
     call.open64(0x40, {{s1, 0x10}, {s0, 0}, {ra, 0x20}});
-    call.leave(at, 0x41200000); // 10.0f
-    f[12] = call.reg(at);
-    call.leave(a1, 0x17);
-    call.move(s1, a0);
-    as<LoopTankKillBallFrame>(call.sp())->savedF21 = f[21];
-    call.leave(a2, 0);
-    as<LoopTankKillBallFrame>(call.sp())->savedF20 = f[20];
-    as<LoopTank>(call.reg(s1))->rolling = 0;
-    call.leave(v0, as<LoopTank>(call.reg(s1))->cs);
-    // type: v0 HierCsPool
-    f[20] = 0;
-    as<HierCsPool>(call.reg(v0))->drawMe = 0;
-    f[13] = f[20];
-    call.leave(at, 0x40a00000); // 5.0f
-    f[21] = call.reg(at);
-    call.leave(a0, as<LoopTank>(call.reg(s1))->cs);
-    call.leave(a0, call.reg(a0) + 0x10);
+    {
+        f[12] = 0x41200000u;
+        const uint64_t a0Value = call.reg64(a0);
+        as<LoopTankKillBallFrame>(call.sp())->savedF21 = f[21];
+        as<LoopTankKillBallFrame>(call.sp())->savedF20 = f[20];
+        as<LoopTank>(static_cast<uint32_t>(a0Value))->rolling = 0;
+        const uint32_t hierCsPool = as<LoopTank>(static_cast<uint32_t>(a0Value))->cs;
+        // type: hierCsPool HierCsPool
+        f[20] = 0;
+        as<HierCsPool>(hierCsPool)->drawMe = 0;
+        f[13] = f[20];
+        f[21] = 0x40a00000u;
+        const uint32_t cs = as<LoopTank>(static_cast<uint32_t>(a0Value))->cs;
+        const uint32_t a0Value2 = cs + 0x10;
+        call.leave(at, 0x40a00000);
+        call.leave(v0, hierCsPool);
+        call.leave(a0, a0Value2);
+        call.leave(a1, 0x17);
+        call.leave(a2, 0);
+        call.leave64(s1, a0Value);
+    }
     if (call.callGuest(8, kParticleCreateFx, kAfterParticleCreateFx1)) return;
 afterParticleCreateFx1:
-    call.leave(a0, as<LoopTank>(call.reg(s1))->cs);
-    f[13] = f[20];
-    call.leave(at, 0x41000000); // 8.0f
-    f[12] = call.reg(at);
-    call.leave(a1, 3);
-    call.leave(a2, 0);
-    call.leave(a0, call.reg(a0) + 0x10);
+    {
+        const uint32_t cs2 = as<LoopTank>(call.reg(s1))->cs;
+        f[13] = f[20];
+        f[12] = 0x41000000u;
+        const uint32_t a0Value3 = cs2 + 0x10;
+        call.leave(at, 0x41000000);
+        call.leave(a0, a0Value3);
+        call.leave(a1, 3);
+        call.leave(a2, 0);
+    }
     if (call.callGuest(8, kParticleCreateFx, kAfterParticleCreateFx2)) return;
 afterParticleCreateFx2:
-    call.leave(a0, as<LoopTank>(call.reg(s1))->cs);
-    f[12] = f[21];
-    f[13] = f[20];
-    call.leave(a1, 8);
-    call.leave(a2, 0);
-    call.leave(a0, call.reg(a0) + 0x10);
+    {
+        const uint32_t cs3 = as<LoopTank>(call.reg(s1))->cs;
+        f[12] = f[21];
+        f[13] = f[20];
+        const uint32_t a0Value4 = cs3 + 0x10;
+        call.leave(a0, a0Value4);
+        call.leave(a1, 8);
+        call.leave(a2, 0);
+    }
     if (call.callGuest(8, kParticleCreateFx, kAfterParticleCreateFx3)) return;
 afterParticleCreateFx3:
-    call.leave(a0, as<LoopTank>(call.reg(s1))->cs);
-    f[12] = f[21];
-    f[13] = f[20];
-    call.leave(a1, 0x35);
-    call.leave(a0, call.reg(a0) + 0x10);
-    call.leave(a2, 0);
+    {
+        const uint32_t cs4 = as<LoopTank>(call.reg(s1))->cs;
+        f[12] = f[21];
+        f[13] = f[20];
+        const uint32_t a0Value5 = cs4 + 0x10;
+        call.leave(a0, a0Value5);
+        call.leave(a1, 0x35);
+        call.leave(a2, 0);
+    }
     if (call.callGuest(8, kParticleCreateFx, kAfterParticleCreateFx4)) return;
 afterParticleCreateFx4:
-    call.leave(a1, as<LoopTank>(call.reg(s1))->cs);
-    call.leave(a0, 0x190000);
-    call.leave(v1, sdata->game);
-    call.leave64(a0, call.reg64(a0) | 0xc20ull);
-    call.leave(v0, 1);
-    call.leave(at, 0x420c0000); // 35.0f
-    f[12] = call.reg(at);
-    call.leave(at, 0x40800000); // 4.0f
-    f[13] = call.reg(at);
-    call.leave(a0, call.reg(v1) + call.reg(a0));
-    as<LoopTank>(call.reg(s1))->dead = call.reg(v0);
-    call.leave(a1, call.reg(a1) + 0x10);
-    call.leave(a2, 0);
-    call.leave(a3, 0);
+    {
+        const uint32_t cs5 = as<LoopTank>(call.reg(s1))->cs;
+        const uint32_t game = sdata->game;
+        const uint64_t a0Value6 = 0x190000ull | 0xc20ull;
+        f[12] = 0x420c0000u;
+        f[13] = 0x40800000u;
+        const uint32_t a0Value7 = game + static_cast<uint32_t>(a0Value6);
+        as<LoopTank>(call.reg(s1))->dead = 1u;
+        const uint32_t a1Value = cs5 + 0x10;
+        call.leave(at, 0x40800000);
+        call.leave(v0, 1);
+        call.leave(v1, game);
+        call.leave(a0, a0Value7);
+        call.leave(a1, a1Value);
+        call.leave(a2, 0);
+        call.leave(a3, 0);
+    }
     if (call.callGuest(8, kCreateFire, kAfterCreateFire)) return;
 afterCreateFire:
-    call.leave(s0, as<LoopTank>(call.reg(s1))->cs);
-    call.leave(a0, 0);
-    call.leave(a1, 0x14);
-    call.leave(s0, call.reg(s0) + 0x10);
+    {
+        const uint32_t cs6 = as<LoopTank>(call.reg(s1))->cs;
+        const uint32_t s0Value = cs6 + 0x10;
+        call.leave(a0, 0);
+        call.leave(a1, 0x14);
+        call.leave(s0, s0Value);
+    }
     if (call.callGuest(8, kMathfRand, kAfterMathfRand)) return;
 afterMathfRand:
     call.move(a0, s0);
@@ -1111,14 +1308,20 @@ TMB_ROUTINE(0x152058, "TakeHit__8LoopTankP8_fvectorii", calls, none)
         return;
     }
     call.open64(0x80, {{s2, 0x40}, {s1, 0x30}, {s0, 0x20}, {ra, 0x60}, {s3, 0x50}});
-    call.move(s2, a1);
-    call.move(s1, a3);
-    call.move(s0, a0);
-    as<LoopTankTakeHitFrame>(call.sp())->savedF21 = f[21];
-    as<LoopTankTakeHitFrame>(call.sp())->savedF20 = f[20];
-    call.leave(v0, as<LoopTank>(call.reg(s0))->hitPoints);
-    call.leave(v0, call.reg(v0) - call.reg(a2));
-    as<LoopTank>(call.reg(s0))->hitPoints = call.reg(v0);
+    {
+        const uint64_t a1Value = call.reg64(a1);
+        const uint64_t a3Value = call.reg64(a3);
+        const uint64_t a0Value = call.reg64(a0);
+        as<LoopTankTakeHitFrame>(call.sp())->savedF21 = f[21];
+        as<LoopTankTakeHitFrame>(call.sp())->savedF20 = f[20];
+        const uint32_t hitPoints = as<LoopTank>(static_cast<uint32_t>(a0Value))->hitPoints;
+        const uint32_t v0Value = hitPoints - call.reg(a2);
+        as<LoopTank>(static_cast<uint32_t>(a0Value))->hitPoints = v0Value;
+        call.leave(v0, v0Value);
+        call.leave64(s0, a0Value);
+        call.leave64(s1, a3Value);
+        call.leave64(s2, a1Value);
+    }
     if (static_cast<int64_t>(call.reg64(v0)) > 0)
         goto afterDispatchHit;
     call.leave(v0, as<LoopTank>(call.reg(s0))->dead);
@@ -1140,46 +1343,62 @@ afterIsInteractiveAVehicle1:
     call.leave(v0, sdata->game);
     call.leave(a1, 1);
     call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(v1), call.reg(a0)));
-    call.leave(v0, call.reg(v0) + call.reg(v1));
-    // type: v0 Vehicle
-    call.leave(v0, as<Vehicle>(call.reg(v0))->state);
-    call.leave64(ra, as<LoopTankTakeHitFrame>(call.sp())->savedRa);
+    {
+        const uint32_t vehicle = call.reg(v0) + call.reg(v1);
+        // type: vehicle Vehicle
+        const uint32_t state = as<Vehicle>(vehicle)->state;
+        const uint64_t savedRa = as<LoopTankTakeHitFrame>(call.sp())->savedRa;
+        call.leave(v0, state);
+        call.leave64(ra, savedRa);
+    }
     if (call.reg64(v0) != call.reg64(a1))
         goto done;
-    call.leave(at, 0x40a00000); // 5.0f
-    f[21] = call.reg(at);
-    call.leave(a1, 0x17);
-    f[20] = 0;
-    call.leave(a2, 0);
-    call.leave(a0, as<LoopTank>(call.reg(s0))->cs);
-    f[12] = f[21];
-    as<LoopTank>(call.reg(s0))->rolling = call.reg(v0);
-    f[13] = f[20];
-    call.leave(a0, call.reg(a0) + 0x10);
+    {
+        f[21] = 0x40a00000u;
+        f[20] = 0;
+        const uint32_t cs = as<LoopTank>(call.reg(s0))->cs;
+        f[12] = f[21];
+        as<LoopTank>(call.reg(s0))->rolling = call.reg(v0);
+        f[13] = f[20];
+        const uint32_t a0Value2 = cs + 0x10;
+        call.leave(at, 0x40a00000);
+        call.leave(a0, a0Value2);
+        call.leave(a1, 0x17);
+        call.leave(a2, 0);
+    }
     if (call.callGuest(8, kParticleCreateFx, kAfterParticleCreateFx1)) return;
 afterParticleCreateFx1:
-    call.leave(a0, as<LoopTank>(call.reg(s0))->cs);
-    call.leave(a1, 3);
-    f[12] = f[21];
-    call.leave(a2, 0);
-    call.leave(a0, call.reg(a0) + 0x10);
-    f[13] = f[20];
+    {
+        const uint32_t cs2 = as<LoopTank>(call.reg(s0))->cs;
+        f[12] = f[21];
+        const uint32_t a0Value3 = cs2 + 0x10;
+        f[13] = f[20];
+        call.leave(a0, a0Value3);
+        call.leave(a1, 3);
+        call.leave(a2, 0);
+    }
     if (call.callGuest(8, kParticleCreateFx, kAfterParticleCreateFx2)) return;
 afterParticleCreateFx2:
-    call.leave(a0, as<LoopTank>(call.reg(s0))->cs);
-    call.leave(a1, 8);
-    f[12] = f[21];
-    call.leave(a2, 0);
-    call.leave(a0, call.reg(a0) + 0x10);
-    f[13] = f[20];
+    {
+        const uint32_t cs3 = as<LoopTank>(call.reg(s0))->cs;
+        f[12] = f[21];
+        const uint32_t a0Value4 = cs3 + 0x10;
+        f[13] = f[20];
+        call.leave(a0, a0Value4);
+        call.leave(a1, 8);
+        call.leave(a2, 0);
+    }
     if (call.callGuest(8, kParticleCreateFx, kAfterParticleCreateFx3)) return;
 afterParticleCreateFx3:
-    call.leave(a0, as<LoopTank>(call.reg(s0))->cs);
-    f[12] = f[21];
-    f[13] = f[20];
-    call.leave(a1, 0x35);
-    call.leave(a0, call.reg(a0) + 0x10);
-    call.leave(a2, 0);
+    {
+        const uint32_t cs4 = as<LoopTank>(call.reg(s0))->cs;
+        f[12] = f[21];
+        f[13] = f[20];
+        const uint32_t a0Value5 = cs4 + 0x10;
+        call.leave(a0, a0Value5);
+        call.leave(a1, 0x35);
+        call.leave(a2, 0);
+    }
     if (call.callGuest(8, kParticleCreateFx, kAfterParticleCreateFx4)) return;
 afterParticleCreateFx4:
     call.leave64(ra, as<LoopTankTakeHitFrame>(call.sp())->savedRa);
@@ -1188,10 +1407,13 @@ rolling:
     call.move(a0, sp);
     if (call.reg64(s1) == 0)
         goto afterDispatchHit;
-    call.leave(at, 0xbf800000); // -1.0f
-    f[12] = call.reg(at);
-    call.move(a1, s2);
-    call.leave(s3, 0);
+    {
+        f[12] = 0xbf800000u;
+        const uint64_t s2Value = call.reg64(s2);
+        call.leave(at, 0xbf800000u);
+        call.leave64(a1, s2Value);
+        call.leave(s3, 0);
+    }
     if (call.callGuest(8, kMathfScaleVector, kAfterMathfScaleVector1)) return;
 afterMathfScaleVector1:
     as<LoopTankTakeHitFrame>(call.sp())->directionZ = 0;
@@ -1199,10 +1421,14 @@ afterMathfScaleVector1:
     call.move(a1, sp);
     if (call.callGuest(8, kMathfNormalize, kAfterMathfNormalize)) return;
 afterMathfNormalize:
-    call.leave(at, 0x40a00000); // 5.0f
-    f[12] = call.reg(at);
-    call.move(a1, s2);
-    call.move(a0, sp);
+    {
+        f[12] = 0x40a00000u;
+        const uint64_t s2Value2 = call.reg64(s2);
+        const uint64_t a0Value6 = call.reg64(sp);
+        call.leave(at, 0x40a00000);
+        call.leave64(a0, a0Value6);
+        call.leave64(a1, s2Value2);
+    }
     if (call.callGuest(8, kMathfScaleVector, kAfterMathfScaleVector2)) return;
 afterMathfScaleVector2:
     call.leave(a0, sdata->game);
@@ -1213,23 +1439,32 @@ afterIsInteractiveAVehicle2:
     call.leave(a1, sdata->game);
     if (call.reg64(v0) == 0)
         goto afterKillBall;
-    call.leave(v0, 0x150000);
-    call.leave64(v0, call.reg64(v0) | 0x560ull);
-    call.leave(v0, call.reg(a1) + call.reg(v0));
-    // type: v0 TheGame 0x150560
-    call.leave(v1, fieldAt<&TheGame::hitInfoByWeapon>(call.reg(v0) + 0x8));
-    call.leave(a0, sdata->interactives);
+    {
+        const uint64_t v0Value2 = 0x150000ull | 0x560ull;
+        const uint32_t v0Value3 = call.reg(a1) + static_cast<uint32_t>(v0Value2);
+        // type: v0Value3 TheGame 0x150560
+        const uint32_t hitInfoByWeapon = fieldAt<&TheGame::hitInfoByWeapon>(v0Value3 + 0x8);
+        const uint32_t interactives = sdata->interactives;
+        call.leave(v0, v0Value3);
+        call.leave(v1, hitInfoByWeapon);
+        call.leave(a0, interactives);
+    }
     if (call.reg64(v1) != 0)
         goto dispatch;
     call.leave(v0, as<LoopTankTakeHitFrame>(call.sp())->vehicleIndex);
     call.leave(a0, 0x2d00);
     call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(v0), call.reg(a0)));
-    call.leave(v0, call.reg(v1) + call.reg(a1));
-    // type: v0 Vehicle
-    call.leave(v1, as<Vehicle>(call.reg(v0))->state);
-    call.leave(v1, call.reg(v1) - 0x1);
-    call.leave(v1, call.reg64(v1) < 0x2ull);
-    call.leave(a0, sdata->interactives);
+    {
+        const uint32_t vehicle2 = call.reg(v1) + call.reg(a1);
+        // type: vehicle2 Vehicle
+        const uint32_t state2 = as<Vehicle>(vehicle2)->state;
+        const uint32_t v1Value = state2 - 0x1;
+        const uint32_t v1Value2 = wide(v1Value) < 0x2ull;
+        const uint32_t interactives2 = sdata->interactives;
+        call.leave(v0, vehicle2);
+        call.leave(v1, v1Value2);
+        call.leave(a0, interactives2);
+    }
     if (call.reg64(v1) == 0)
         goto dispatch;
     call.leave(v0, as<LoopTank>(call.reg(s0))->waypoint);

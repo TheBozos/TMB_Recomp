@@ -57,22 +57,30 @@ TMB_ROUTINE(0x188bb0, "tankCarInit__7Vehicle", calls, none)
         return;
     }
     call.open64(0x40, {{s2, 0x20}, {s1, 0x10}, {s0, 0}, {ra, 0x30}});
-    call.leave(v0, 0x500000);
-    call.leave(a1, 0x180);
-    call.leave(s2, 0xc);
-    call.leave(s1, call.reg(v0) - 0x1cf0);
-    // leftTrackHandle;
-    call.move(s0, a0);
-    call.leave(a3, 0x1a);
-    call.leave(a2, as<Vehicle>(call.reg(s0))->carId);
+    {
+        // leftTrackHandle;
+        const uint64_t a0Value = call.reg64(a0);
+        const uint32_t carId = as<Vehicle>(static_cast<uint32_t>(a0Value))->carId;
+        call.leave(v0, 0x500000);
+        call.leave(a1, 0x180);
+        call.leave(a2, carId);
+        call.leave(a3, 0x1a);
+        call.leave64(s0, a0Value);
+        call.leave(s1, sym::leftTrackHandle.address);
+        call.leave(s2, 0xc);
+    }
     call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(a2), call.reg(s2)));
     call.leave(a0, call.reg(a0) + call.reg(s1));
     if (call.callGuest(8, kAnimationGetHandle, kAfterAnimationGetHandle1)) return;
 afterAnimationGetHandle1:
     call.leave(a0, as<Vehicle>(call.reg(s0))->carId);
     call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(a0), call.reg(s2)));
-    call.leave(v1, call.reg(v0) + call.reg(s1));
-    call.leave(v0, as<LeftTrackHandle>(call.reg(v1))->animSet);
+    {
+        const uint32_t v1Value = call.reg(v0) + call.reg(s1);
+        const uint32_t animSet = as<LeftTrackHandle>(v1Value)->animSet;
+        call.leave(v0, animSet);
+        call.leave(v1, v1Value);
+    }
     if (call.reg64(v0) == 0)
     {
         call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(a0), call.reg(s2)));
@@ -91,20 +99,28 @@ afterAnimationStart:
     call.leave(a0, as<Vehicle>(call.reg(s0))->carId);
     call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(a0), call.reg(s2)));
 rightTrack:
-    call.leave(v0, 0x500000);
-    call.leave(s1, call.reg(v0) - 0x1c78);
-    // rightTrackHandle;
-    call.leave(a1, 0x180);
-    call.leave(a2, 0);
-    call.leave(a3, 0x1b);
-    call.leave(a0, call.reg(a0) + call.reg(s1));
+    {
+        // rightTrackHandle;
+        const uint32_t a0Value2 = call.reg(a0) + sym::rightTrackHandle.address;
+        call.leave(v0, 0x500000);
+        call.leave(a0, a0Value2);
+        call.leave(a1, 0x180);
+        call.leave(a2, 0);
+        call.leave(a3, 0x1b);
+        call.leave(s1, sym::rightTrackHandle.address);
+    }
     if (call.callGuest(8, kAnimationGetHandle, kAfterAnimationGetHandle2)) return;
 afterAnimationGetHandle2:
     call.leave(v0, as<Vehicle>(call.reg(s0))->carId);
     call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(v0), call.reg(s2)));
-    call.leave(a0, call.reg(v1) + call.reg(s1));
-    call.leave(v1, as<RightTrackHandle>(call.reg(a0))->animSet);
-    call.leave64(ra, as<VehicleTankCarInitFrame>(call.sp())->savedRa);
+    {
+        const uint32_t a0Value3 = call.reg(v1) + call.reg(s1);
+        const uint32_t animSet2 = as<RightTrackHandle>(a0Value3)->animSet;
+        const uint64_t savedRa = as<VehicleTankCarInitFrame>(call.sp())->savedRa;
+        call.leave(v1, animSet2);
+        call.leave(a0, a0Value3);
+        call.leave64(ra, savedRa);
+    }
     if (call.reg64(v1) == 0)
         goto done;
     call.leave(a1, 1);
@@ -184,24 +200,38 @@ TMB_ROUTINE(0x188ca8, "tankCarUpdateTrack__7Vehicle", calls, none)
         return;
     }
     call.open64(0x80, {{s4, 0x40}, {s3, 0x30}, {s2, 0x20}, {s1, 0x10}, {ra, 0x60}, {s5, 0x50}, {s0, 0}});
-    call.leave(s4, 0x500000);
-    call.leave(s3, call.reg(s4) - 0x1cf0);
-    // leftTrackHandle;
-    call.leave(s2, 0xc);
-    call.move(s1, a0);
-    as<VehicleTankCarUpdateTrackFrame>(call.sp())->savedF21 = f[21];
-    as<VehicleTankCarUpdateTrackFrame>(call.sp())->savedF20 = f[20];
-    call.leave(v0, as<Vehicle>(call.reg(s1))->carId);
+    {
+        // leftTrackHandle;
+        const uint64_t a0Value = call.reg64(a0);
+        as<VehicleTankCarUpdateTrackFrame>(call.sp())->savedF21 = f[21];
+        as<VehicleTankCarUpdateTrackFrame>(call.sp())->savedF20 = f[20];
+        const uint32_t carId = as<Vehicle>(static_cast<uint32_t>(a0Value))->carId;
+        call.leave(v0, carId);
+        call.leave64(s1, a0Value);
+        call.leave(s2, 0xc);
+        call.leave(s3, sym::leftTrackHandle.address);
+        call.leave(s4, 0x500000);
+    }
     call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(v0), call.reg(s2)));
-    call.leave(a0, call.reg(v1) + call.reg(s3));
-    call.leave(v0, as<LeftTrackHandle>(call.reg(a0))->animSet);
-    call.leave(s5, 0x500000);
+    {
+        const uint32_t a0Value2 = call.reg(v1) + call.reg(s3);
+        const uint32_t animSet = as<LeftTrackHandle>(a0Value2)->animSet;
+        call.leave(v0, animSet);
+        call.leave(a0, a0Value2);
+        call.leave(s5, 0x500000);
+    }
     if (call.reg64(v0) == 0)
         goto noLeft;
-    call.leave(s0, call.reg(s5) - 0x1c78);
-    call.leave(v0, call.reg(v1) + call.reg(s0));
-    call.leave(v1, as<RightTrackHandle>(call.reg(v0))->animSet);
-    call.leave64(ra, as<VehicleTankCarUpdateTrackFrame>(call.sp())->savedRa);
+    {
+        const uint32_t s0Value = call.reg(s5) - 0x1c78;
+        const uint32_t v0Value = call.reg(v1) + s0Value;
+        const uint32_t animSet2 = as<RightTrackHandle>(v0Value)->animSet;
+        const uint64_t savedRa = as<VehicleTankCarUpdateTrackFrame>(call.sp())->savedRa;
+        call.leave(v0, v0Value);
+        call.leave(v1, animSet2);
+        call.leave(s0, s0Value);
+        call.leave64(ra, savedRa);
+    }
     if (call.reg64(v1) == 0)
         goto noRight;
     call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(as<Vehicle>(call.reg(s1))->flags478Byte4)));
@@ -261,47 +291,62 @@ checkAir:
     call.leave(s2, 0x500000);
     if (call.reg64(v0) == 0)
         goto checkBrake;
-    call.leave(v0, as<Vehicle>(call.reg(s1))->carId);
-    f[13] = as<Vehicle>(call.reg(s1))->topSpeed;
-    call.leave(s0, call.reg(s2) - 0x1c00);
-    call.leave(v0, call.reg(v0) << 2);
-    f[14] = call.read<uint32_t>(0x4f93ac); // 0.04f
-    call.leave(v0, call.reg(v0) + call.reg(s0));
-    f[13] = bozo::fadd(ctx, f[13], f[13]);
-    f[15] = call.read<uint32_t>(0x4f93b0); // 0.01f
-    f[12] = element<&GameBss::trackSpeed>(call.reg(v0));
+    {
+        const uint32_t carId2 = as<Vehicle>(call.reg(s1))->carId;
+        f[13] = as<Vehicle>(call.reg(s1))->topSpeed;
+        const uint32_t s0Value2 = call.reg(s2) - 0x1c00;
+        const uint32_t v0Value2 = carId2 << 2;
+        f[14] = call.read<uint32_t>(0x4f93ac); // 0.04f
+        const uint32_t v0Value3 = v0Value2 + s0Value2;
+        f[13] = bozo::fadd(ctx, f[13], f[13]);
+        f[15] = call.read<uint32_t>(0x4f93b0); // 0.01f
+        f[12] = element<&GameBss::trackSpeed>(v0Value3);
+        call.leave(v0, v0Value3);
+        call.leave(s0, s0Value2);
+    }
     goto ease;
 checkBrake:
     call.leave(v0, as<Vehicle>(call.reg(s1))->padDriveByte2);
     call.leave(s0, call.reg(s2) - 0x1c00);
     if (call.reg64(v0) == 0)
         goto checkStop;
-    call.leave(v0, as<Vehicle>(call.reg(s1))->carId);
-    f[13] = as<Vehicle>(call.reg(s1))->topSpeed;
-    call.leave(v0, call.reg(v0) << 2);
-    f[14] = call.read<uint32_t>(0x4f93b4); // 0.04f
-    call.leave(v0, call.reg(v0) + call.reg(s0));
-    f[13] = f[13] ^ 0x80000000;
-    f[15] = call.read<uint32_t>(0x4f93b8); // 0.01f
-    f[12] = element<&GameConst::EXCEPTION_TABLE_4f6e14>(call.reg(v0));
+    {
+        const uint32_t carId3 = as<Vehicle>(call.reg(s1))->carId;
+        f[13] = as<Vehicle>(call.reg(s1))->topSpeed;
+        const uint32_t v0Value4 = carId3 << 2;
+        f[14] = call.read<uint32_t>(0x4f93b4); // 0.04f
+        const uint32_t v0Value5 = v0Value4 + call.reg(s0);
+        f[13] = f[13] ^ 0x80000000;
+        f[15] = call.read<uint32_t>(0x4f93b8); // 0.01f
+        f[12] = element<&GameConst::EXCEPTION_TABLE_4f6e14>(v0Value5);
+        call.leave(v0, v0Value5);
+    }
     goto ease;
 checkStop:
     call.leave(v0, as<Vehicle>(call.reg(s1))->padDriveByte4);
     call.leave(s2, 0x500000);
     if (call.reg64(v0) == 0)
         goto coast;
-    call.leave(v0, as<Vehicle>(call.reg(s1))->carId);
-    call.leave(s0, call.reg(s2) - 0x1c00);
-    f[13] = 0;
-    f[14] = call.read<uint32_t>(0x4f93bc); // 0.15f
-    call.leave(v0, call.reg(v0) << 2);
+    {
+        const uint32_t carId4 = as<Vehicle>(call.reg(s1))->carId;
+        const uint32_t s0Value3 = call.reg(s2) - 0x1c00;
+        f[13] = 0;
+        f[14] = call.read<uint32_t>(0x4f93bc); // 0.15f
+        const uint32_t v0Value6 = carId4 << 2;
+        call.leave(v0, v0Value6);
+        call.leave(s0, s0Value3);
+    }
     goto easeZero;
 coast:
-    call.leave(v0, as<Vehicle>(call.reg(s1))->carId);
-    call.leave(s0, call.reg(s2) - 0x1c00);
-    f[13] = 0;
-    call.leave(v0, call.reg(v0) << 2);
-    f[14] = call.read<uint32_t>(0x4f93c0); // 0.002f
+    {
+        const uint32_t carId5 = as<Vehicle>(call.reg(s1))->carId;
+        const uint32_t s0Value4 = call.reg(s2) - 0x1c00;
+        f[13] = 0;
+        const uint32_t v0Value7 = carId5 << 2;
+        f[14] = call.read<uint32_t>(0x4f93c0); // 0.002f
+        call.leave(v0, v0Value7);
+        call.leave(s0, s0Value4);
+    }
 easeZero:
     call.leave(v0, call.reg(v0) + call.reg(s0));
     f[15] = call.read<uint32_t>(0x4f93c4); // 0.01f
@@ -309,15 +354,20 @@ easeZero:
 ease:
      if (call.callGuest(8, kSmoothEasyIn, kAfterSmoothEasyIn)) return;
 afterSmoothEasyIn:
-    call.leave(a0, as<Vehicle>(call.reg(s1))->carId);
-    call.leave(v0, call.reg(a0) << 2);
-    call.leave(v0, call.reg(v0) + call.reg(s0));
-    element<&GameBss::trackSpeed>(call.reg(v0)) = f[0];
-    call.leave(v1, call.reg(s2) - 0x1c00);
-    call.leave(v0, call.reg(a0) << 2);
-    call.leave(v0, call.reg(v0) + call.reg(v1));
-    f[20] = element<&GameBss::trackSpeed>(call.reg(v0));
-    f[21] = f[20];
+    {
+        const uint32_t carId6 = as<Vehicle>(call.reg(s1))->carId;
+        const uint32_t v0Value8 = carId6 << 2;
+        const uint32_t v0Value9 = v0Value8 + call.reg(s0);
+        element<&GameBss::trackSpeed>(v0Value9) = f[0];
+        const uint32_t v1Value = call.reg(s2) - 0x1c00;
+        const uint32_t v0Value10 = carId6 << 2;
+        const uint32_t v0Value11 = v0Value10 + v1Value;
+        f[20] = element<&GameBss::trackSpeed>(v0Value11);
+        f[21] = f[20];
+        call.leave(v0, v0Value11);
+        call.leave(v1, v1Value);
+        call.leave(a0, carId6);
+    }
     goto leftDirection;
 ground:
     call.leave(at, 0x40e00000); // 7.0f
@@ -334,13 +384,16 @@ ground:
     f[21] = bozo::fadd(ctx, f[20], f[0]);
     f[20] = bozo::fsub(ctx, f[20], f[0]);
 storeSpeed:
-    call.leave(a0, as<Vehicle>(call.reg(s1))->carId);
-    call.leave(v1, 0x500000);
-    call.leave(v1, call.reg(v1) - 0x1c00);
-    // trackSpeed;
-    call.leave(v0, call.reg(a0) << 2);
-    call.leave(v0, call.reg(v0) + call.reg(v1));
-    element<&GameBss::trackSpeed>(call.reg(v0)) = f[21];
+    {
+        const uint32_t carId7 = as<Vehicle>(call.reg(s1))->carId;
+        // trackSpeed;
+        const uint32_t v0Value12 = carId7 << 2;
+        const uint32_t v0Value13 = v0Value12 + sym::trackSpeed.address;
+        element<&GameBss::trackSpeed>(v0Value13) = f[21];
+        call.leave(v0, v0Value13);
+        call.leave(v1, sym::trackSpeed.address);
+        call.leave(a0, carId7);
+    }
 leftDirection:
     f[0] = 0;
     bozo::fcompare(ctx, bozo::ps2f::lt(f[21], f[0]));

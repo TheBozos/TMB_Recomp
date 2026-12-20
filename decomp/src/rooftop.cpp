@@ -24,6 +24,7 @@ using tmb::decomp::fieldAt;
 using namespace tmb::decomp::frames;
 using tmb::decomp::records::TheGame;
 using tmb::decomp::as;
+using tmb::decomp::wide;
 using tmb::decomp::records::Fx;
 
 // void RoofTopInitForReplay(void): puts the three rooftop animations 0x2910, 0x2911, 0x2912 (frame 1; handle in sp)
@@ -75,47 +76,60 @@ afterAnimationGetHandle1:
     call.move(a0, sp);
     if (call.callGuest(8, kAnimationSetToFrame, kAfterAnimationSetToFrame1)) return;
 afterAnimationSetToFrame1:
-    call.leave(v0, sdata->game);
-    call.move(a0, sp);
-    call.leave(a1, 0x2911);
-    call.leave(a2, 0);
-    call.leave(v0, call.reg(v0) + call.reg(s0));
-    // type: v0 TheGame 0x1a8000
-    call.leave(a3, 1);
-    fieldAt<&TheGame::rooftop0Fields>(call.reg(v0) + 0x29dc) = 0;
-    fieldAt<&TheGame::rooftop0State>(call.reg(v0) + 0x29d8) = 0;
-    fieldAt<&TheGame::rooftop0Active>(call.reg(v0) + 0x29d4) = 0;
+    {
+        const uint32_t game = sdata->game;
+        const uint64_t a0Value = call.reg64(sp);
+        const uint32_t v0Value = game + call.reg(s0);
+        // type: v0Value TheGame 0x1a8000
+        fieldAt<&TheGame::rooftop0Fields>(v0Value + 0x29dc) = 0;
+        fieldAt<&TheGame::rooftop0State>(v0Value + 0x29d8) = 0;
+        fieldAt<&TheGame::rooftop0Active>(v0Value + 0x29d4) = 0;
+        call.leave(v0, v0Value);
+        call.leave64(a0, a0Value);
+        call.leave(a1, 0x2911);
+        call.leave(a2, 0);
+        call.leave(a3, 1);
+    }
     if (call.callGuest(8, kAnimationGetHandle, kAfterAnimationGetHandle2)) return;
 afterAnimationGetHandle2:
     f[12] = f[20];
     call.move(a0, sp);
     if (call.callGuest(8, kAnimationSetToFrame, kAfterAnimationSetToFrame2)) return;
 afterAnimationSetToFrame2:
-    call.leave(v0, sdata->game);
-    call.move(a0, sp);
-    call.leave(a1, 0x2912);
-    call.leave(a2, 0);
-    call.leave(v0, call.reg(v0) + call.reg(s0));
-    // type: v0 TheGame 0x1a8000
-    call.leave(a3, 1);
-    fieldAt<&TheGame::rooftop1Fields>(call.reg(v0) + 0x29e8) = 0;
-    fieldAt<&TheGame::rooftop1State>(call.reg(v0) + 0x29e4) = 0;
-    fieldAt<&TheGame::rooftop1Active>(call.reg(v0) + 0x29e0) = 0;
+    {
+        const uint32_t game2 = sdata->game;
+        const uint64_t a0Value2 = call.reg64(sp);
+        const uint32_t v0Value2 = game2 + call.reg(s0);
+        // type: v0Value2 TheGame 0x1a8000
+        fieldAt<&TheGame::rooftop1Fields>(v0Value2 + 0x29e8) = 0;
+        fieldAt<&TheGame::rooftop1State>(v0Value2 + 0x29e4) = 0;
+        fieldAt<&TheGame::rooftop1Active>(v0Value2 + 0x29e0) = 0;
+        call.leave(v0, v0Value2);
+        call.leave64(a0, a0Value2);
+        call.leave(a1, 0x2912);
+        call.leave(a2, 0);
+        call.leave(a3, 1);
+    }
     if (call.callGuest(8, kAnimationGetHandle, kAfterAnimationGetHandle3)) return;
 afterAnimationGetHandle3:
     f[12] = f[20];
     call.move(a0, sp);
     if (call.callGuest(8, kAnimationSetToFrame, kAfterAnimationSetToFrame3)) return;
 afterAnimationSetToFrame3:
-    call.leave(v0, sdata->game);
-    call.leave64(ra, as<RoofTopInitForReplayFrame>(call.sp())->savedRa);
-    call.leave(v0, call.reg(v0) + call.reg(s0));
-    // type: v0 TheGame 0x1a8000
-    f[20] = as<RoofTopInitForReplayFrame>(call.sp())->savedF20;
-    call.leave64(s0, as<RoofTopInitForReplayFrame>(call.sp())->savedS0);
-    fieldAt<&TheGame::rooftop2Fields>(call.reg(v0) + 0x29f4) = 0;
-    fieldAt<&TheGame::rooftop2State>(call.reg(v0) + 0x29f0) = 0;
-    fieldAt<&TheGame::rooftop2Active>(call.reg(v0) + 0x29ec) = 0;
+    {
+        const uint32_t game3 = sdata->game;
+        const uint64_t savedRa = as<RoofTopInitForReplayFrame>(call.sp())->savedRa;
+        const uint32_t v0Value3 = game3 + call.reg(s0);
+        // type: v0Value3 TheGame 0x1a8000
+        f[20] = as<RoofTopInitForReplayFrame>(call.sp())->savedF20;
+        const uint64_t savedS0 = as<RoofTopInitForReplayFrame>(call.sp())->savedS0;
+        fieldAt<&TheGame::rooftop2Fields>(v0Value3 + 0x29f4) = 0;
+        fieldAt<&TheGame::rooftop2State>(v0Value3 + 0x29f0) = 0;
+        fieldAt<&TheGame::rooftop2Active>(v0Value3 + 0x29ec) = 0;
+        call.leave(v0, v0Value3);
+        call.leave64(s0, savedS0);
+        call.leave64(ra, savedRa);
+    }
     call.leave(sp, call.sp() + 0x40);
     return;
 }
@@ -504,46 +518,63 @@ TMB_ROUTINE(0x15ca70, "RoofTopUpdate__Fv", calls, none)
         return;
     }
     call.open64(0x160, {{ra, 0x130}, {fp, 0x120}, {s7, 0x110}, {s6, 0x100}, {s5, 0xf0}, {s4, 0xe0}, {s3, 0xd0}, {s2, 0xc0}, {s1, 0xb0}, {s0, 0xa0}});
-    call.leave(a0, sdata->game);
-    call.leave(v0, 0x1a0000);
-    call.leave64(v0, call.reg64(v0) | 0x8000ull);
-    call.leave(v0, call.reg(a0) + call.reg(v0));
-    // type: v0 TheGame 0x1a8000
-    as<RoofTopUpdateFrame>(call.sp())->savedF22 = f[22];
-    as<RoofTopUpdateFrame>(call.sp())->savedF21 = f[21];
-    as<RoofTopUpdateFrame>(call.sp())->savedF20 = f[20];
-    call.leave(v1, fieldAt<&TheGame::rooftop0Active>(call.reg(v0) + 0x29d4));
-    call.leave(v0, 0x4e0000);
+    {
+        const uint32_t game = sdata->game;
+        const uint64_t v0Value = 0x1a0000ull | 0x8000ull;
+        const uint32_t v0Value2 = game + static_cast<uint32_t>(v0Value);
+        // type: v0Value2 TheGame 0x1a8000
+        as<RoofTopUpdateFrame>(call.sp())->savedF22 = f[22];
+        as<RoofTopUpdateFrame>(call.sp())->savedF21 = f[21];
+        as<RoofTopUpdateFrame>(call.sp())->savedF20 = f[20];
+        const uint32_t rooftop0Active = fieldAt<&TheGame::rooftop0Active>(v0Value2 + 0x29d4);
+        call.leave(v0, 0x4e0000);
+        call.leave(v1, rooftop0Active);
+        call.leave(a0, game);
+    }
     // type: v0 GameConst -0x4780
     if (call.reg64(v1) == 0)
         goto inactive1;
-    call.leave(a1, 0x4e0000);
-    call.leave(v1, call.reg(v0) + 0x7910);
-    call.leave64(a0, element<&GameConst::rooftop0Centre>(call.reg(v0) + 0x7910));
-    call.leave64(a2, element<&GameConst::rooftop0Centre>(call.reg(v1) + 0x8));
-    call.leave(a1, call.reg(a1) + 0x7920);
-    call.leave(s5, call.sp() + offsetof(RoofTopUpdateFrame, firePoints));
-    as<RoofTopUpdateFrame>(call.sp())->centre = call.reg64(a0);
-    as<RoofTopUpdateFrame>(call.sp())->centreHigh = call.reg64(a2);
-    call.leave(v1, call.reg(a1) + 0x80);
-    call.move(v0, s5);
-    call.leave(s2, call.sp() + offsetof(RoofTopUpdateFrame, flameX));
-    call.leave(s6, 0x4e0000);
-    call.leave(fp, 0x4e0000);
-    call.leave(s7, sym::clutOffs);
+    {
+        const uint32_t v1Value = call.reg(v0) + 0x7910;
+        const uint64_t rooftop0Centre = element<&GameConst::rooftop0Centre>(call.reg(v0) + 0x7910);
+        const uint64_t rooftop0Centre2 = element<&GameConst::rooftop0Centre>(v1Value + 0x8);
+        const uint32_t s5Value = call.sp() + offsetof(RoofTopUpdateFrame, firePoints);
+        as<RoofTopUpdateFrame>(call.sp())->centre = rooftop0Centre;
+        as<RoofTopUpdateFrame>(call.sp())->centreHigh = rooftop0Centre2;
+        const uint32_t s2Value = call.sp() + offsetof(RoofTopUpdateFrame, flameX);
+        const uint32_t s7Value = sym::clutOffs;
+        call.leave(v0, s5Value);
+        call.leave(v1, 0x4e79a0u);
+        call.leave64(a0, rooftop0Centre);
+        call.leave(a1, 0x4e7920u);
+        call.leave64(a2, rooftop0Centre2);
+        call.leave(s2, s2Value);
+        call.leave(s5, s5Value);
+        call.leave(s6, 0x4e0000);
+        call.leave(s7, s7Value);
+        call.leave(fp, 0x4e0000);
+    }
     // type: s6 GameConst -0x4780
     // type: fp GameConst -0x4780
 copyPoints1:
-    call.leave64(a0, call.read<uint64_t>(call.reg(a1))); // block copy
-    call.leave64(a2, call.read<uint64_t>(call.reg(a1) + 8)); // block copy
-    call.leave64(a3, call.read<uint64_t>(call.reg(a1) + 0x10)); // block copy
-    call.leave64(t0, call.read<uint64_t>(call.reg(a1) + 0x18)); // block copy
-    call.write<uint64_t>(call.reg(v0), call.reg64(a0)); // block copy
-    call.write<uint64_t>(call.reg(v0) + 8, call.reg64(a2)); // block copy
-    call.write<uint64_t>(call.reg(v0) + 0x10, call.reg64(a3)); // block copy
-    call.write<uint64_t>(call.reg(v0) + 0x18, call.reg64(t0)); // block copy
-    call.leave(a1, call.reg(a1) + 0x20);
-    call.leave(v0, call.reg(v0) + 0x20);
+    {
+        const uint64_t a0Value = call.read<uint64_t>(call.reg(a1)); // block copy
+        const uint64_t a2Value = call.read<uint64_t>(call.reg(a1) + 8); // block copy
+        const uint64_t a3Value = call.read<uint64_t>(call.reg(a1) + 0x10); // block copy
+        const uint64_t t0Value = call.read<uint64_t>(call.reg(a1) + 0x18); // block copy
+        call.write<uint64_t>(call.reg(v0), a0Value); // block copy
+        call.write<uint64_t>(call.reg(v0) + 8, a2Value); // block copy
+        call.write<uint64_t>(call.reg(v0) + 0x10, a3Value); // block copy
+        call.write<uint64_t>(call.reg(v0) + 0x18, t0Value); // block copy
+        const uint32_t a1Value = call.reg(a1) + 0x20;
+        const uint32_t v0Value3 = call.reg(v0) + 0x20;
+        call.leave(v0, v0Value3);
+        call.leave64(a0, a0Value);
+        call.leave(a1, a1Value);
+        call.leave64(a2, a2Value);
+        call.leave64(a3, a3Value);
+        call.leave64(t0, t0Value);
+    }
     if (call.reg64(a1) != call.reg64(v1))
     {
         if (call.checkpoint(32, kCopyPoints1)) return;
@@ -552,34 +583,47 @@ copyPoints1:
     call.leave(s0, 0x1a0000);
     if (call.callGuest(8, kTimerGetFieldsLastFrame, kAfterTimerGetFieldsLastFrame1)) return;
 afterTimerGetFieldsLastFrame1:
-    call.leave(a0, sdata->game);
-    call.leave64(s0, call.reg64(s0) | 0x8000ull);
-    call.leave(a0, call.reg(a0) + call.reg(s0));
-    // type: a0 TheGame 0x1a8000
-    call.leave(v1, fieldAt<&TheGame::rooftop0Fields>(call.reg(a0) + 0x29dc));
-    call.leave(v1, call.reg(v1) + call.reg(v0));
-    fieldAt<&TheGame::rooftop0Fields>(call.reg(a0) + 0x29dc) = call.reg(v1);
+    {
+        const uint32_t game2 = sdata->game;
+        const uint64_t s0Value = call.reg64(s0) | 0x8000ull;
+        const uint32_t a0Value2 = game2 + static_cast<uint32_t>(s0Value);
+        // type: a0Value2 TheGame 0x1a8000
+        const uint32_t rooftop0Fields = fieldAt<&TheGame::rooftop0Fields>(a0Value2 + 0x29dc);
+        const uint32_t v1Value2 = rooftop0Fields + call.reg(v0);
+        fieldAt<&TheGame::rooftop0Fields>(a0Value2 + 0x29dc) = v1Value2;
+        call.leave(v1, v1Value2);
+        call.leave(a0, a0Value2);
+        call.leave64(s0, s0Value);
+    }
     if (call.callGuest(8, kTimerGetCurTics, kAfterTimerGetCurTics1)) return;
 afterTimerGetCurTics1:
     call.move(a0, v0);
     if (call.callGuest(8, kMathfRandInit, kAfterMathfRandInit1)) return;
 afterMathfRandInit1:
-    call.leave(v0, sdata->game);
-    call.leave(a2, call.reg(v0) + call.reg(s0));
-    // type: a2 TheGame 0x1a8000
-    call.leave(v1, fieldAt<&TheGame::rooftop0Fields>(call.reg(a2) + 0x29dc));
-    call.leave(v0, static_cast<int64_t>(call.reg64(v1)) < 30);
-    call.move(s1, s2);
+    {
+        const uint32_t game3 = sdata->game;
+        const uint32_t a2Value2 = game3 + call.reg(s0);
+        // type: a2Value2 TheGame 0x1a8000
+        const uint32_t rooftop0Fields2 = fieldAt<&TheGame::rooftop0Fields>(a2Value2 + 0x29dc);
+        const uint32_t v0Value4 = static_cast<int64_t>(wide(rooftop0Fields2)) < 30;
+        const uint64_t s2Value2 = call.reg64(s2);
+        call.leave(v0, v0Value4);
+        call.leave(v1, rooftop0Fields2);
+        call.leave(a2, a2Value2);
+        call.leave64(s1, s2Value2);
+    }
     if (call.reg64(v0) == 0)
         goto late1;
-    call.leave(at, 0xc1200000); // -10.0f
-    f[22] = call.reg(at);
-    call.leave(at, 0x41200000); // 10.0f
-    f[21] = call.reg(at);
-    call.move(s0, s5);
-    f[20] = 0;
-    call.leave(s3, 7);
-    call.leave(a0, 0);
+    {
+        f[22] = 0xc1200000u;
+        f[21] = 0x41200000u;
+        const uint64_t s5Value2 = call.reg64(s5);
+        f[20] = 0;
+        call.leave(at, 0x41200000);
+        call.leave(a0, 0);
+        call.leave64(s0, s5Value2);
+        call.leave(s3, 7);
+    }
 firePoint1:
     call.leave(a1, 5);
     if (call.callGuest(8, kMathfRand, kAfterMathfRand1)) return;
@@ -607,22 +651,24 @@ afterMathfRandf1:
     as<RoofTopUpdateFrame>(call.sp())->flameX = f[1];
     if (call.callGuest(8, kMathfRandf, kAfterMathfRandf2)) return;
 afterMathfRandf2:
-    f[1] = call.read<uint32_t>(call.reg(s0) + 4);
-    call.leave(at, 0xc1a00000); // -20.0f
-    f[12] = call.reg(at);
-    f[1] = bozo::fadd(ctx, f[1], f[0]);
-    call.leave(at, 0x40a00000); // 5.0f
-    f[13] = call.reg(at);
-    as<RoofTopUpdateFrame>(call.sp())->flameY = f[1];
+    {
+        f[1] = call.read<uint32_t>(call.reg(s0) + 4);
+        f[12] = 0xc1a00000u;
+        f[1] = bozo::fadd(ctx, f[1], f[0]);
+        f[13] = 0x40a00000u;
+        as<RoofTopUpdateFrame>(call.sp())->flameY = f[1];
+        call.leave(at, 0x40a00000);
+    }
     if (call.callGuest(8, kMathfRandf, kAfterMathfRandf3)) return;
 afterMathfRandf3:
-    f[1] = call.read<uint32_t>(call.reg(s0) + 8);
-    call.leave(at, 0x40400000); // 3.0f
-    f[12] = call.reg(at);
-    f[1] = bozo::fadd(ctx, f[1], f[0]);
-    call.leave(at, 0x40c00000); // 6.0f
-    f[13] = call.reg(at);
-    as<RoofTopUpdateFrame>(call.sp())->flameZ = f[1];
+    {
+        f[1] = call.read<uint32_t>(call.reg(s0) + 8);
+        f[12] = 0x40400000u;
+        f[1] = bozo::fadd(ctx, f[1], f[0]);
+        f[13] = 0x40c00000u;
+        as<RoofTopUpdateFrame>(call.sp())->flameZ = f[1];
+        call.leave(at, 0x40c00000);
+    }
     if (call.callGuest(8, kMathfRandf, kAfterMathfRandf4)) return;
 afterMathfRandf4:
     f[12] = f[0];
@@ -632,10 +678,11 @@ afterMathfRandf4:
     f[13] = f[20];
     if (call.callGuest(8, kParticleCreateFx, kAfterParticleCreateFx1)) return;
 afterParticleCreateFx1:
-    call.leave(at, 0x40800000); // 4.0f
-    f[12] = call.reg(at);
-    call.leave(at, 0x41000000); // 8.0f
-    f[13] = call.reg(at);
+    {
+        f[12] = 0x40800000u;
+        f[13] = 0x41000000u;
+        call.leave(at, 0x41000000);
+    }
      if (call.callGuest(8, kMathfRandf, kAfterMathfRandf5)) return;
 afterMathfRandf5:
     f[12] = f[0];
@@ -678,22 +725,24 @@ afterMathfRandf6:
     as<RoofTopUpdateFrame>(call.sp())->flameX = f[1];
     if (call.callGuest(8, kMathfRandf, kAfterMathfRandf7)) return;
 afterMathfRandf7:
-    f[1] = call.read<uint32_t>(call.reg(s0) + 4);
-    call.leave(at, 0xc1a00000); // -20.0f
-    f[12] = call.reg(at);
-    f[1] = bozo::fadd(ctx, f[1], f[0]);
-    call.leave(at, 0x40a00000); // 5.0f
-    f[13] = call.reg(at);
-    as<RoofTopUpdateFrame>(call.sp())->flameY = f[1];
+    {
+        f[1] = call.read<uint32_t>(call.reg(s0) + 4);
+        f[12] = 0xc1a00000u;
+        f[1] = bozo::fadd(ctx, f[1], f[0]);
+        f[13] = 0x40a00000u;
+        as<RoofTopUpdateFrame>(call.sp())->flameY = f[1];
+        call.leave(at, 0x40a00000);
+    }
     if (call.callGuest(8, kMathfRandf, kAfterMathfRandf8)) return;
 afterMathfRandf8:
-    f[1] = call.read<uint32_t>(call.reg(s0) + 8);
-    call.leave(at, 0x40800000); // 4.0f
-    f[12] = call.reg(at);
-    f[1] = bozo::fadd(ctx, f[1], f[0]);
-    call.leave(at, 0x41000000); // 8.0f
-    f[13] = call.reg(at);
-    as<RoofTopUpdateFrame>(call.sp())->flameZ = f[1];
+    {
+        f[1] = call.read<uint32_t>(call.reg(s0) + 8);
+        f[12] = 0x40800000u;
+        f[1] = bozo::fadd(ctx, f[1], f[0]);
+        f[13] = 0x41000000u;
+        as<RoofTopUpdateFrame>(call.sp())->flameZ = f[1];
+        call.leave(at, 0x41000000);
+    }
     if (call.callGuest(8, kMathfRandf, kAfterMathfRandf9)) return;
 afterMathfRandf9:
     f[12] = f[0];
@@ -703,10 +752,11 @@ afterMathfRandf9:
     f[13] = f[20];
     if (call.callGuest(8, kParticleCreateFx, kAfterParticleCreateFx3)) return;
 afterParticleCreateFx3:
-    call.leave(at, 0x3f000000); // 0.5f
-    f[12] = call.reg(at);
-    call.leave(at, 0x40000000); // 2.0f
-    f[13] = call.reg(at);
+    {
+        f[12] = 0x3f000000u;
+        f[13] = 0x40000000u;
+        call.leave(at, 0x40000000);
+    }
      if (call.callGuest(8, kMathfRandf, kAfterMathfRandf10)) return;
 afterMathfRandf10:
     f[12] = f[0];
@@ -758,13 +808,14 @@ afterMathfRand7:
     call.leave(a0, 0);
     if (call.reg64(v0) != 0)
         goto centreFlame1;
-    call.leave(at, 0xc2b40000); // -90.0f
-    f[20] = call.reg(at);
-    call.leave(at, 0x42b40000); // 90.0f
-    f[21] = call.reg(at);
-    f[12] = f[20];
-    f[22] = 0;
-    f[13] = f[21];
+    {
+        f[20] = 0xc2b40000u;
+        f[21] = 0x42b40000u;
+        f[12] = f[20];
+        f[22] = 0;
+        f[13] = f[21];
+        call.leave(at, 0x42b40000);
+    }
     if (call.callGuest(8, kMathfRandf, kAfterMathfRandf11)) return;
 afterMathfRandf11:
     f[1] = as<RoofTopUpdateFrame>(call.sp())->centreX;
@@ -782,13 +833,14 @@ afterMathfRandf12:
     as<RoofTopUpdateFrame>(call.sp())->flameY = f[1];
     if (call.callGuest(8, kMathfRandf, kAfterMathfRandf13)) return;
 afterMathfRandf13:
-    f[1] = as<RoofTopUpdateFrame>(call.sp())->centreZ;
-    call.leave(at, 0x40400000); // 3.0f
-    f[12] = call.reg(at);
-    f[1] = bozo::fadd(ctx, f[1], f[0]);
-    call.leave(at, 0x40c00000); // 6.0f
-    f[13] = call.reg(at);
-    as<RoofTopUpdateFrame>(call.sp())->flameZ = f[1];
+    {
+        f[1] = as<RoofTopUpdateFrame>(call.sp())->centreZ;
+        f[12] = 0x40400000u;
+        f[1] = bozo::fadd(ctx, f[1], f[0]);
+        f[13] = 0x40c00000u;
+        as<RoofTopUpdateFrame>(call.sp())->flameZ = f[1];
+        call.leave(at, 0x40c00000);
+    }
     if (call.callGuest(8, kMathfRandf, kAfterMathfRandf14)) return;
 afterMathfRandf14:
     f[12] = f[0];
@@ -798,10 +850,11 @@ afterMathfRandf14:
     f[13] = f[22];
     if (call.callGuest(8, kParticleCreateFx, kAfterParticleCreateFx5)) return;
 afterParticleCreateFx5:
-    call.leave(at, 0x40800000); // 4.0f
-    f[12] = call.reg(at);
-    call.leave(at, 0x41000000); // 8.0f
-    f[13] = call.reg(at);
+    {
+        f[12] = 0x40800000u;
+        f[13] = 0x41000000u;
+        call.leave(at, 0x41000000);
+    }
      if (call.callGuest(8, kMathfRandf, kAfterMathfRandf15)) return;
 afterMathfRandf15:
     f[12] = f[0];
@@ -837,13 +890,14 @@ afterMathfRand10:
     call.leave(a0, sdata->game);
     if (call.reg64(v0) != 0)
         goto rooftop2;
-    call.leave(at, 0xc2b40000); // -90.0f
-    f[20] = call.reg(at);
-    call.leave(at, 0x42b40000); // 90.0f
-    f[21] = call.reg(at);
-    f[12] = f[20];
-    f[22] = 0;
-    f[13] = f[21];
+    {
+        f[20] = 0xc2b40000u;
+        f[21] = 0x42b40000u;
+        f[12] = f[20];
+        f[22] = 0;
+        f[13] = f[21];
+        call.leave(at, 0x42b40000);
+    }
     if (call.callGuest(8, kMathfRandf, kAfterMathfRandf16)) return;
 afterMathfRandf16:
     f[1] = as<RoofTopUpdateFrame>(call.sp())->centreX;
@@ -861,13 +915,14 @@ afterMathfRandf17:
     as<RoofTopUpdateFrame>(call.sp())->flameY = f[1];
     if (call.callGuest(8, kMathfRandf, kAfterMathfRandf18)) return;
 afterMathfRandf18:
-    f[1] = as<RoofTopUpdateFrame>(call.sp())->centreZ;
-    call.leave(at, 0x40800000); // 4.0f
-    f[12] = call.reg(at);
-    f[1] = bozo::fadd(ctx, f[1], f[0]);
-    call.leave(at, 0x41000000); // 8.0f
-    f[13] = call.reg(at);
-    as<RoofTopUpdateFrame>(call.sp())->flameZ = f[1];
+    {
+        f[1] = as<RoofTopUpdateFrame>(call.sp())->centreZ;
+        f[12] = 0x40800000u;
+        f[1] = bozo::fadd(ctx, f[1], f[0]);
+        f[13] = 0x41000000u;
+        as<RoofTopUpdateFrame>(call.sp())->flameZ = f[1];
+        call.leave(at, 0x41000000);
+    }
     if (call.callGuest(8, kMathfRandf, kAfterMathfRandf19)) return;
 afterMathfRandf19:
     f[12] = f[0];
@@ -877,10 +932,11 @@ afterMathfRandf19:
     f[13] = f[22];
     if (call.callGuest(8, kParticleCreateFx, kAfterParticleCreateFx7)) return;
 afterParticleCreateFx7:
-    call.leave(at, 0x3f000000); // 0.5f
-    f[12] = call.reg(at);
-    call.leave(at, 0x40000000); // 2.0f
-    f[13] = call.reg(at);
+    {
+        f[12] = 0x3f000000u;
+        f[13] = 0x40000000u;
+        call.leave(at, 0x40000000);
+    }
      if (call.callGuest(8, kMathfRandf, kAfterMathfRandf20)) return;
 afterMathfRandf20:
     f[12] = f[0];
@@ -913,23 +969,27 @@ afterPlayDestructibleSound4:
     goto rooftop2;
 end1:
     // type: a2 TheGame 0x1a8000
-    fieldAt<&TheGame::rooftop0Active>(call.reg(a2) + 0x29d4) = 0;
-    call.move(a0, sp);
-    call.leave(at, 0x41f00000); // 30.0f
-    f[12] = call.reg(at);
-    call.leave(a1, 0x3f);
-    f[13] = 0;
-    call.leave(a2, 0);
-    call.leave(at, 0x42480000); // 50.0f
-    f[20] = call.reg(at);
-    call.leave(s3, 4);
+    {
+        fieldAt<&TheGame::rooftop0Active>(call.reg(a2) + 0x29d4) = 0;
+        const uint64_t a0Value3 = call.reg64(sp);
+        f[12] = 0x41f00000u;
+        f[13] = 0;
+        f[20] = 0x42480000u;
+        call.leave(at, 0x42480000);
+        call.leave64(a0, a0Value3);
+        call.leave(a1, 0x3f);
+        call.leave(a2, 0);
+        call.leave(s3, 4);
+    }
     if (call.callGuest(8, kParticleCreateFx, kBurst1)) return;
 burst1:
-    call.leave(at, 0xc2c80000); // -100.0f
-    f[12] = call.reg(at);
-    call.leave(at, 0x42c80000); // 100.0f
-    f[13] = call.reg(at);
-    call.leave(s3, call.reg(s3) - 0x1);
+    {
+        f[12] = 0xc2c80000u;
+        f[13] = 0x42c80000u;
+        const uint32_t s3Value = call.reg(s3) - 0x1;
+        call.leave(at, 0x42c80000);
+        call.leave(s3, s3Value);
+    }
     if (call.callGuest(8, kMathfRandf, kAfterMathfRandf21)) return;
 afterMathfRandf21:
     f[1] = as<RoofTopUpdateFrame>(call.sp())->centreX;
@@ -976,33 +1036,48 @@ inactive1:
 rooftop2:
     call.leave(v0, 0x1a0000);
 checkRooftop2:
-    call.leave64(v0, call.reg64(v0) | 0x8000ull);
-    call.leave(v0, call.reg(a0) + call.reg(v0));
-    // type: v0 TheGame 0x1a8000
-    call.leave(v1, fieldAt<&TheGame::rooftop1Active>(call.reg(v0) + 0x29e0));
-    // type: s6 GameConst -0x4780
-    call.leave(v0, call.reg(s6) + 0x79a0);
+    {
+        const uint64_t v0Value5 = call.reg64(v0) | 0x8000ull;
+        const uint32_t v0Value6 = call.reg(a0) + static_cast<uint32_t>(v0Value5);
+        // type: v0Value6 TheGame 0x1a8000
+        const uint32_t rooftop1Active = fieldAt<&TheGame::rooftop1Active>(v0Value6 + 0x29e0);
+        // type: s6 GameConst -0x4780
+        const uint32_t v0Value7 = call.reg(s6) + 0x79a0;
+        call.leave(v0, v0Value7);
+        call.leave(v1, rooftop1Active);
+    }
     if (call.reg64(v1) == 0)
         goto rooftop3;
-    call.leave64(v1, element<&GameConst::rooftop1Centre>(call.reg(s6) + 0x79a0));
-    call.leave64(a0, element<&GameConst::rooftop1Centre>(call.reg(v0) + 0x8));
-    call.leave(v0, 0x4e0000);
-    as<RoofTopUpdateFrame>(call.sp())->centre = call.reg64(v1);
-    call.leave(a1, call.reg(v0) + 0x79b0);
-    as<RoofTopUpdateFrame>(call.sp())->centreHigh = call.reg64(a0);
-    call.leave(v1, call.reg(a1) + 0x60);
-    call.move(v0, s5);
+    {
+        const uint64_t rooftop1Centre = element<&GameConst::rooftop1Centre>(call.reg(s6) + 0x79a0);
+        const uint64_t rooftop1Centre2 = element<&GameConst::rooftop1Centre>(call.reg(v0) + 0x8);
+        as<RoofTopUpdateFrame>(call.sp())->centre = rooftop1Centre;
+        as<RoofTopUpdateFrame>(call.sp())->centreHigh = rooftop1Centre2;
+        const uint64_t s5Value3 = call.reg64(s5);
+        call.leave64(v0, s5Value3);
+        call.leave(v1, 0x4e7a10u);
+        call.leave64(a0, rooftop1Centre2);
+        call.leave(a1, 0x4e79b0u);
+    }
 copyPoints2:
-    call.leave64(a0, call.read<uint64_t>(call.reg(a1))); // block copy
-    call.leave64(a2, call.read<uint64_t>(call.reg(a1) + 8)); // block copy
-    call.leave64(a3, call.read<uint64_t>(call.reg(a1) + 0x10)); // block copy
-    call.leave64(t0, call.read<uint64_t>(call.reg(a1) + 0x18)); // block copy
-    call.write<uint64_t>(call.reg(v0), call.reg64(a0)); // block copy
-    call.write<uint64_t>(call.reg(v0) + 8, call.reg64(a2)); // block copy
-    call.write<uint64_t>(call.reg(v0) + 0x10, call.reg64(a3)); // block copy
-    call.write<uint64_t>(call.reg(v0) + 0x18, call.reg64(t0)); // block copy
-    call.leave(a1, call.reg(a1) + 0x20);
-    call.leave(v0, call.reg(v0) + 0x20);
+    {
+        const uint64_t a0Value4 = call.read<uint64_t>(call.reg(a1)); // block copy
+        const uint64_t a2Value3 = call.read<uint64_t>(call.reg(a1) + 8); // block copy
+        const uint64_t a3Value2 = call.read<uint64_t>(call.reg(a1) + 0x10); // block copy
+        const uint64_t t0Value2 = call.read<uint64_t>(call.reg(a1) + 0x18); // block copy
+        call.write<uint64_t>(call.reg(v0), a0Value4); // block copy
+        call.write<uint64_t>(call.reg(v0) + 8, a2Value3); // block copy
+        call.write<uint64_t>(call.reg(v0) + 0x10, a3Value2); // block copy
+        call.write<uint64_t>(call.reg(v0) + 0x18, t0Value2); // block copy
+        const uint32_t a1Value2 = call.reg(a1) + 0x20;
+        const uint32_t v0Value8 = call.reg(v0) + 0x20;
+        call.leave(v0, v0Value8);
+        call.leave64(a0, a0Value4);
+        call.leave(a1, a1Value2);
+        call.leave64(a2, a2Value3);
+        call.leave64(a3, a3Value2);
+        call.leave64(t0, t0Value2);
+    }
     if (call.reg64(a1) != call.reg64(v1))
     {
         if (call.checkpoint(32, kCopyPoints2)) return;
@@ -1011,34 +1086,47 @@ copyPoints2:
     call.leave(s0, 0x1a0000);
     if (call.callGuest(8, kTimerGetFieldsLastFrame, kAfterTimerGetFieldsLastFrame2)) return;
 afterTimerGetFieldsLastFrame2:
-    call.leave(a0, sdata->game);
-    call.leave64(s0, call.reg64(s0) | 0x8000ull);
-    call.leave(a0, call.reg(a0) + call.reg(s0));
-    // type: a0 TheGame 0x1a8000
-    call.leave(v1, fieldAt<&TheGame::rooftop1Fields>(call.reg(a0) + 0x29e8));
-    call.leave(v1, call.reg(v1) + call.reg(v0));
-    fieldAt<&TheGame::rooftop1Fields>(call.reg(a0) + 0x29e8) = call.reg(v1);
+    {
+        const uint32_t game4 = sdata->game;
+        const uint64_t s0Value2 = call.reg64(s0) | 0x8000ull;
+        const uint32_t a0Value5 = game4 + static_cast<uint32_t>(s0Value2);
+        // type: a0Value5 TheGame 0x1a8000
+        const uint32_t rooftop1Fields = fieldAt<&TheGame::rooftop1Fields>(a0Value5 + 0x29e8);
+        const uint32_t v1Value3 = rooftop1Fields + call.reg(v0);
+        fieldAt<&TheGame::rooftop1Fields>(a0Value5 + 0x29e8) = v1Value3;
+        call.leave(v1, v1Value3);
+        call.leave(a0, a0Value5);
+        call.leave64(s0, s0Value2);
+    }
     if (call.callGuest(8, kTimerGetCurTics, kAfterTimerGetCurTics2)) return;
 afterTimerGetCurTics2:
     call.move(a0, v0);
     if (call.callGuest(8, kMathfRandInit, kAfterMathfRandInit2)) return;
 afterMathfRandInit2:
-    call.leave(v0, sdata->game);
-    call.leave(a2, call.reg(v0) + call.reg(s0));
-    // type: a2 TheGame 0x1a8000
-    call.leave(v1, fieldAt<&TheGame::rooftop1Fields>(call.reg(a2) + 0x29e8));
-    call.leave(v0, static_cast<int64_t>(call.reg64(v1)) < 30);
-    call.move(s1, s2);
+    {
+        const uint32_t game5 = sdata->game;
+        const uint32_t a2Value4 = game5 + call.reg(s0);
+        // type: a2Value4 TheGame 0x1a8000
+        const uint32_t rooftop1Fields2 = fieldAt<&TheGame::rooftop1Fields>(a2Value4 + 0x29e8);
+        const uint32_t v0Value9 = static_cast<int64_t>(wide(rooftop1Fields2)) < 30;
+        const uint64_t s2Value3 = call.reg64(s2);
+        call.leave(v0, v0Value9);
+        call.leave(v1, rooftop1Fields2);
+        call.leave(a2, a2Value4);
+        call.leave64(s1, s2Value3);
+    }
     if (call.reg64(v0) == 0)
         goto late2;
-    call.leave(at, 0xc1200000); // -10.0f
-    f[22] = call.reg(at);
-    call.leave(at, 0x41200000); // 10.0f
-    f[21] = call.reg(at);
-    call.move(s0, s5);
-    f[20] = 0;
-    call.leave(s3, 5);
-    call.leave(a0, 0);
+    {
+        f[22] = 0xc1200000u;
+        f[21] = 0x41200000u;
+        const uint64_t s5Value4 = call.reg64(s5);
+        f[20] = 0;
+        call.leave(at, 0x41200000);
+        call.leave(a0, 0);
+        call.leave64(s0, s5Value4);
+        call.leave(s3, 5);
+    }
 firePoint2:
     call.leave(a1, 0xa);
     if (call.callGuest(8, kMathfRand, kAfterMathfRand13)) return;
@@ -1066,22 +1154,24 @@ afterMathfRandf24:
     as<RoofTopUpdateFrame>(call.sp())->flameX = f[1];
     if (call.callGuest(8, kMathfRandf, kAfterMathfRandf25)) return;
 afterMathfRandf25:
-    f[1] = call.read<uint32_t>(call.reg(s0) + 4);
-    call.leave(at, 0xc1a00000); // -20.0f
-    f[12] = call.reg(at);
-    f[1] = bozo::fadd(ctx, f[1], f[0]);
-    call.leave(at, 0x40a00000); // 5.0f
-    f[13] = call.reg(at);
-    as<RoofTopUpdateFrame>(call.sp())->flameY = f[1];
+    {
+        f[1] = call.read<uint32_t>(call.reg(s0) + 4);
+        f[12] = 0xc1a00000u;
+        f[1] = bozo::fadd(ctx, f[1], f[0]);
+        f[13] = 0x40a00000u;
+        as<RoofTopUpdateFrame>(call.sp())->flameY = f[1];
+        call.leave(at, 0x40a00000);
+    }
     if (call.callGuest(8, kMathfRandf, kAfterMathfRandf26)) return;
 afterMathfRandf26:
-    f[1] = call.read<uint32_t>(call.reg(s0) + 8);
-    call.leave(at, 0x40400000); // 3.0f
-    f[12] = call.reg(at);
-    f[1] = bozo::fadd(ctx, f[1], f[0]);
-    call.leave(at, 0x40c00000); // 6.0f
-    f[13] = call.reg(at);
-    as<RoofTopUpdateFrame>(call.sp())->flameZ = f[1];
+    {
+        f[1] = call.read<uint32_t>(call.reg(s0) + 8);
+        f[12] = 0x40400000u;
+        f[1] = bozo::fadd(ctx, f[1], f[0]);
+        f[13] = 0x40c00000u;
+        as<RoofTopUpdateFrame>(call.sp())->flameZ = f[1];
+        call.leave(at, 0x40c00000);
+    }
     if (call.callGuest(8, kMathfRandf, kAfterMathfRandf27)) return;
 afterMathfRandf27:
     f[12] = f[0];
@@ -1091,10 +1181,11 @@ afterMathfRandf27:
     f[13] = f[20];
     if (call.callGuest(8, kParticleCreateFx, kAfterParticleCreateFx11)) return;
 afterParticleCreateFx11:
-    call.leave(at, 0x40800000); // 4.0f
-    f[12] = call.reg(at);
-    call.leave(at, 0x41000000); // 8.0f
-    f[13] = call.reg(at);
+    {
+        f[12] = 0x40800000u;
+        f[13] = 0x41000000u;
+        call.leave(at, 0x41000000);
+    }
      if (call.callGuest(8, kMathfRandf, kAfterMathfRandf28)) return;
 afterMathfRandf28:
     f[12] = f[0];
@@ -1137,22 +1228,24 @@ afterMathfRandf29:
     as<RoofTopUpdateFrame>(call.sp())->flameX = f[1];
     if (call.callGuest(8, kMathfRandf, kAfterMathfRandf30)) return;
 afterMathfRandf30:
-    f[1] = call.read<uint32_t>(call.reg(s0) + 4);
-    call.leave(at, 0xc1a00000); // -20.0f
-    f[12] = call.reg(at);
-    f[1] = bozo::fadd(ctx, f[1], f[0]);
-    call.leave(at, 0x40a00000); // 5.0f
-    f[13] = call.reg(at);
-    as<RoofTopUpdateFrame>(call.sp())->flameY = f[1];
+    {
+        f[1] = call.read<uint32_t>(call.reg(s0) + 4);
+        f[12] = 0xc1a00000u;
+        f[1] = bozo::fadd(ctx, f[1], f[0]);
+        f[13] = 0x40a00000u;
+        as<RoofTopUpdateFrame>(call.sp())->flameY = f[1];
+        call.leave(at, 0x40a00000);
+    }
     if (call.callGuest(8, kMathfRandf, kAfterMathfRandf31)) return;
 afterMathfRandf31:
-    f[1] = call.read<uint32_t>(call.reg(s0) + 8);
-    call.leave(at, 0x40800000); // 4.0f
-    f[12] = call.reg(at);
-    f[1] = bozo::fadd(ctx, f[1], f[0]);
-    call.leave(at, 0x41000000); // 8.0f
-    f[13] = call.reg(at);
-    as<RoofTopUpdateFrame>(call.sp())->flameZ = f[1];
+    {
+        f[1] = call.read<uint32_t>(call.reg(s0) + 8);
+        f[12] = 0x40800000u;
+        f[1] = bozo::fadd(ctx, f[1], f[0]);
+        f[13] = 0x41000000u;
+        as<RoofTopUpdateFrame>(call.sp())->flameZ = f[1];
+        call.leave(at, 0x41000000);
+    }
     if (call.callGuest(8, kMathfRandf, kAfterMathfRandf32)) return;
 afterMathfRandf32:
     f[12] = f[0];
@@ -1162,10 +1255,11 @@ afterMathfRandf32:
     f[13] = f[20];
     if (call.callGuest(8, kParticleCreateFx, kAfterParticleCreateFx13)) return;
 afterParticleCreateFx13:
-    call.leave(at, 0x3f000000); // 0.5f
-    f[12] = call.reg(at);
-    call.leave(at, 0x40000000); // 2.0f
-    f[13] = call.reg(at);
+    {
+        f[12] = 0x3f000000u;
+        f[13] = 0x40000000u;
+        call.leave(at, 0x40000000);
+    }
      if (call.callGuest(8, kMathfRandf, kAfterMathfRandf33)) return;
 afterMathfRandf33:
     f[12] = f[0];
@@ -1217,13 +1311,14 @@ afterMathfRand19:
     call.leave(a0, 0);
     if (call.reg64(v0) != 0)
         goto centreFlame2;
-    call.leave(at, 0x42200000); // 40.0f
-    f[20] = call.reg(at);
-    call.leave(at, 0xc2200000); // -40.0f
-    f[21] = call.reg(at);
-    f[13] = f[20];
-    f[22] = 0;
-    f[12] = f[21];
+    {
+        f[20] = 0x42200000u;
+        f[21] = 0xc2200000u;
+        f[13] = f[20];
+        f[22] = 0;
+        f[12] = f[21];
+        call.leave(at, 0xc2200000u);
+    }
     if (call.callGuest(8, kMathfRandf, kAfterMathfRandf34)) return;
 afterMathfRandf34:
     f[1] = as<RoofTopUpdateFrame>(call.sp())->centreX;
@@ -1240,13 +1335,14 @@ afterMathfRandf35:
     as<RoofTopUpdateFrame>(call.sp())->flameY = f[1];
     if (call.callGuest(8, kMathfRandf, kAfterMathfRandf36)) return;
 afterMathfRandf36:
-    f[1] = as<RoofTopUpdateFrame>(call.sp())->centreZ;
-    call.leave(at, 0x40400000); // 3.0f
-    f[12] = call.reg(at);
-    f[1] = bozo::fadd(ctx, f[1], f[0]);
-    call.leave(at, 0x40c00000); // 6.0f
-    f[13] = call.reg(at);
-    as<RoofTopUpdateFrame>(call.sp())->flameZ = f[1];
+    {
+        f[1] = as<RoofTopUpdateFrame>(call.sp())->centreZ;
+        f[12] = 0x40400000u;
+        f[1] = bozo::fadd(ctx, f[1], f[0]);
+        f[13] = 0x40c00000u;
+        as<RoofTopUpdateFrame>(call.sp())->flameZ = f[1];
+        call.leave(at, 0x40c00000);
+    }
     if (call.callGuest(8, kMathfRandf, kAfterMathfRandf37)) return;
 afterMathfRandf37:
     f[12] = f[0];
@@ -1256,10 +1352,11 @@ afterMathfRandf37:
     f[13] = f[22];
     if (call.callGuest(8, kParticleCreateFx, kAfterParticleCreateFx15)) return;
 afterParticleCreateFx15:
-    call.leave(at, 0x40800000); // 4.0f
-    f[12] = call.reg(at);
-    call.leave(at, 0x41000000); // 8.0f
-    f[13] = call.reg(at);
+    {
+        f[12] = 0x40800000u;
+        f[13] = 0x41000000u;
+        call.leave(at, 0x41000000);
+    }
      if (call.callGuest(8, kMathfRandf, kAfterMathfRandf38)) return;
 afterMathfRandf38:
     f[12] = f[0];
@@ -1295,13 +1392,14 @@ afterMathfRand22:
     call.leave(a0, sdata->game);
     if (call.reg64(v0) != 0)
         goto rooftop3;
-    call.leave(at, 0xc2200000); // -40.0f
-    f[20] = call.reg(at);
-    call.leave(at, 0x42200000); // 40.0f
-    f[21] = call.reg(at);
-    f[12] = f[20];
-    f[22] = 0;
-    f[13] = f[21];
+    {
+        f[20] = 0xc2200000u;
+        f[21] = 0x42200000u;
+        f[12] = f[20];
+        f[22] = 0;
+        f[13] = f[21];
+        call.leave(at, 0x42200000);
+    }
     if (call.callGuest(8, kMathfRandf, kAfterMathfRandf39)) return;
 afterMathfRandf39:
     f[1] = as<RoofTopUpdateFrame>(call.sp())->centreX;
@@ -1319,13 +1417,14 @@ afterMathfRandf40:
     as<RoofTopUpdateFrame>(call.sp())->flameY = f[1];
     if (call.callGuest(8, kMathfRandf, kAfterMathfRandf41)) return;
 afterMathfRandf41:
-    f[1] = as<RoofTopUpdateFrame>(call.sp())->centreZ;
-    call.leave(at, 0x40800000); // 4.0f
-    f[12] = call.reg(at);
-    f[1] = bozo::fadd(ctx, f[1], f[0]);
-    call.leave(at, 0x41000000); // 8.0f
-    f[13] = call.reg(at);
-    as<RoofTopUpdateFrame>(call.sp())->flameZ = f[1];
+    {
+        f[1] = as<RoofTopUpdateFrame>(call.sp())->centreZ;
+        f[12] = 0x40800000u;
+        f[1] = bozo::fadd(ctx, f[1], f[0]);
+        f[13] = 0x41000000u;
+        as<RoofTopUpdateFrame>(call.sp())->flameZ = f[1];
+        call.leave(at, 0x41000000);
+    }
     if (call.callGuest(8, kMathfRandf, kAfterMathfRandf42)) return;
 afterMathfRandf42:
     f[12] = f[0];
@@ -1335,10 +1434,11 @@ afterMathfRandf42:
     f[13] = f[22];
     if (call.callGuest(8, kParticleCreateFx, kAfterParticleCreateFx17)) return;
 afterParticleCreateFx17:
-    call.leave(at, 0x3f000000); // 0.5f
-    f[12] = call.reg(at);
-    call.leave(at, 0x40000000); // 2.0f
-    f[13] = call.reg(at);
+    {
+        f[12] = 0x3f000000u;
+        f[13] = 0x40000000u;
+        call.leave(at, 0x40000000);
+    }
      if (call.callGuest(8, kMathfRandf, kAfterMathfRandf43)) return;
 afterMathfRandf43:
     f[12] = f[0];
@@ -1371,18 +1471,19 @@ afterPlayDestructibleSound8:
     goto rooftop3;
 end2:
     // type: a2 TheGame 0x1a8000
-    fieldAt<&TheGame::rooftop1Active>(call.reg(a2) + 0x29e0) = 0;
-    call.move(a0, sp);
-    call.leave(at, 0x41f00000); // 30.0f
-    f[12] = call.reg(at);
-    call.leave(a1, 0x3f);
-    f[13] = 0;
-    call.leave(a2, 0);
-    call.leave(at, 0xc28c0000); // -70.0f
-    f[21] = call.reg(at);
-    call.leave(at, 0x428c0000); // 70.0f
-    f[20] = call.reg(at);
-    call.leave(s3, 4);
+    {
+        fieldAt<&TheGame::rooftop1Active>(call.reg(a2) + 0x29e0) = 0;
+        const uint64_t a0Value6 = call.reg64(sp);
+        f[12] = 0x41f00000u;
+        f[13] = 0;
+        f[21] = 0xc28c0000u;
+        f[20] = 0x428c0000u;
+        call.leave(at, 0x428c0000);
+        call.leave64(a0, a0Value6);
+        call.leave(a1, 0x3f);
+        call.leave(a2, 0);
+        call.leave(s3, 4);
+    }
     if (call.callGuest(8, kParticleCreateFx, kAfterParticleCreateFx19)) return;
 afterParticleCreateFx19:
     f[12] = f[21];
@@ -1398,15 +1499,16 @@ afterMathfRandf44:
     as<RoofTopUpdateFrame>(call.sp())->flameX = f[1];
     if (call.callGuest(8, kMathfRandf, kAfterMathfRandf45)) return;
 afterMathfRandf45:
-    f[1] = as<RoofTopUpdateFrame>(call.sp())->centreY;
-    f[2] = as<RoofTopUpdateFrame>(call.sp())->centreZ;
-    f[1] = bozo::fadd(ctx, f[1], f[0]);
-    call.leave(at, 0x41f00000); // 30.0f
-    f[12] = call.reg(at);
-    call.leave(at, 0x42480000); // 50.0f
-    f[13] = call.reg(at);
-    as<RoofTopUpdateFrame>(call.sp())->flameZ = f[2];
-    as<RoofTopUpdateFrame>(call.sp())->flameY = f[1];
+    {
+        f[1] = as<RoofTopUpdateFrame>(call.sp())->centreY;
+        f[2] = as<RoofTopUpdateFrame>(call.sp())->centreZ;
+        f[1] = bozo::fadd(ctx, f[1], f[0]);
+        f[12] = 0x41f00000u;
+        f[13] = 0x42480000u;
+        as<RoofTopUpdateFrame>(call.sp())->flameZ = f[2];
+        as<RoofTopUpdateFrame>(call.sp())->flameY = f[1];
+        call.leave(at, 0x42480000);
+    }
     if (call.callGuest(8, kMathfRandf, kAfterMathfRandf46)) return;
 afterMathfRandf46:
     f[13] = 0;
@@ -1424,34 +1526,48 @@ afterParticleCreateFx20:
     }
     call.leave(a0, sdata->game);
 rooftop3:
-    call.leave(v0, 0x1a0000);
-    call.leave64(v0, call.reg64(v0) | 0x8000ull);
-    call.leave(v0, call.reg(a0) + call.reg(v0));
-    // type: v0 TheGame 0x1a8000
-    call.leave(v1, fieldAt<&TheGame::rooftop2Active>(call.reg(v0) + 0x29ec));
-    // type: fp GameConst -0x4780
-    call.leave(v0, call.reg(fp) + 0x7a10);
+    {
+        const uint64_t v0Value10 = 0x1a0000ull | 0x8000ull;
+        const uint32_t v0Value11 = call.reg(a0) + static_cast<uint32_t>(v0Value10);
+        // type: v0Value11 TheGame 0x1a8000
+        const uint32_t rooftop2Active = fieldAt<&TheGame::rooftop2Active>(v0Value11 + 0x29ec);
+        // type: fp GameConst -0x4780
+        const uint32_t v0Value12 = call.reg(fp) + 0x7a10;
+        call.leave(v0, v0Value12);
+        call.leave(v1, rooftop2Active);
+    }
     if (call.reg64(v1) == 0)
         goto arcs;
-    call.leave64(v1, element<&GameConst::rooftop2Centre>(call.reg(fp) + 0x7a10));
-    call.leave64(a0, element<&GameConst::rooftop2Centre>(call.reg(v0) + 0x8));
-    call.leave(v0, 0x4e0000);
-    as<RoofTopUpdateFrame>(call.sp())->centre = call.reg64(v1);
-    call.leave(a1, call.reg(v0) + 0x7a20);
-    as<RoofTopUpdateFrame>(call.sp())->centreHigh = call.reg64(a0);
-    call.leave(v1, call.reg(a1) + 0x60);
-    call.move(v0, s5);
+    {
+        const uint64_t rooftop2Centre = element<&GameConst::rooftop2Centre>(call.reg(fp) + 0x7a10);
+        const uint64_t rooftop2Centre2 = element<&GameConst::rooftop2Centre>(call.reg(v0) + 0x8);
+        as<RoofTopUpdateFrame>(call.sp())->centre = rooftop2Centre;
+        as<RoofTopUpdateFrame>(call.sp())->centreHigh = rooftop2Centre2;
+        const uint64_t s5Value5 = call.reg64(s5);
+        call.leave64(v0, s5Value5);
+        call.leave(v1, 0x4e7a80u);
+        call.leave64(a0, rooftop2Centre2);
+        call.leave(a1, 0x4e7a20u);
+    }
 copyPoints3:
-    call.leave64(a0, call.read<uint64_t>(call.reg(a1))); // block copy
-    call.leave64(a2, call.read<uint64_t>(call.reg(a1) + 8)); // block copy
-    call.leave64(a3, call.read<uint64_t>(call.reg(a1) + 0x10)); // block copy
-    call.leave64(t0, call.read<uint64_t>(call.reg(a1) + 0x18)); // block copy
-    call.write<uint64_t>(call.reg(v0), call.reg64(a0)); // block copy
-    call.write<uint64_t>(call.reg(v0) + 8, call.reg64(a2)); // block copy
-    call.write<uint64_t>(call.reg(v0) + 0x10, call.reg64(a3)); // block copy
-    call.write<uint64_t>(call.reg(v0) + 0x18, call.reg64(t0)); // block copy
-    call.leave(a1, call.reg(a1) + 0x20);
-    call.leave(v0, call.reg(v0) + 0x20);
+    {
+        const uint64_t a0Value7 = call.read<uint64_t>(call.reg(a1)); // block copy
+        const uint64_t a2Value5 = call.read<uint64_t>(call.reg(a1) + 8); // block copy
+        const uint64_t a3Value3 = call.read<uint64_t>(call.reg(a1) + 0x10); // block copy
+        const uint64_t t0Value3 = call.read<uint64_t>(call.reg(a1) + 0x18); // block copy
+        call.write<uint64_t>(call.reg(v0), a0Value7); // block copy
+        call.write<uint64_t>(call.reg(v0) + 8, a2Value5); // block copy
+        call.write<uint64_t>(call.reg(v0) + 0x10, a3Value3); // block copy
+        call.write<uint64_t>(call.reg(v0) + 0x18, t0Value3); // block copy
+        const uint32_t a1Value3 = call.reg(a1) + 0x20;
+        const uint32_t v0Value13 = call.reg(v0) + 0x20;
+        call.leave(v0, v0Value13);
+        call.leave64(a0, a0Value7);
+        call.leave(a1, a1Value3);
+        call.leave64(a2, a2Value5);
+        call.leave64(a3, a3Value3);
+        call.leave64(t0, t0Value3);
+    }
     if (call.reg64(a1) != call.reg64(v1))
     {
         if (call.checkpoint(32, kCopyPoints3)) return;
@@ -1460,34 +1576,47 @@ copyPoints3:
     call.leave(s0, 0x1a0000);
     if (call.callGuest(8, kTimerGetFieldsLastFrame, kAfterTimerGetFieldsLastFrame3)) return;
 afterTimerGetFieldsLastFrame3:
-    call.leave(a0, sdata->game);
-    call.leave64(s0, call.reg64(s0) | 0x8000ull);
-    call.leave(a0, call.reg(a0) + call.reg(s0));
-    // type: a0 TheGame 0x1a8000
-    call.leave(v1, fieldAt<&TheGame::rooftop2Fields>(call.reg(a0) + 0x29f4));
-    call.leave(v1, call.reg(v1) + call.reg(v0));
-    fieldAt<&TheGame::rooftop2Fields>(call.reg(a0) + 0x29f4) = call.reg(v1);
+    {
+        const uint32_t game6 = sdata->game;
+        const uint64_t s0Value3 = call.reg64(s0) | 0x8000ull;
+        const uint32_t a0Value8 = game6 + static_cast<uint32_t>(s0Value3);
+        // type: a0Value8 TheGame 0x1a8000
+        const uint32_t rooftop2Fields = fieldAt<&TheGame::rooftop2Fields>(a0Value8 + 0x29f4);
+        const uint32_t v1Value4 = rooftop2Fields + call.reg(v0);
+        fieldAt<&TheGame::rooftop2Fields>(a0Value8 + 0x29f4) = v1Value4;
+        call.leave(v1, v1Value4);
+        call.leave(a0, a0Value8);
+        call.leave64(s0, s0Value3);
+    }
     if (call.callGuest(8, kTimerGetCurTics, kAfterTimerGetCurTics3)) return;
 afterTimerGetCurTics3:
     call.move(a0, v0);
     if (call.callGuest(8, kMathfRandInit, kAfterMathfRandInit3)) return;
 afterMathfRandInit3:
-    call.leave(v0, sdata->game);
-    call.leave(a2, call.reg(v0) + call.reg(s0));
-    // type: a2 TheGame 0x1a8000
-    call.leave(v1, fieldAt<&TheGame::rooftop2Fields>(call.reg(a2) + 0x29f4));
-    call.leave(v0, static_cast<int64_t>(call.reg64(v1)) < 30);
-    call.move(s0, s5);
+    {
+        const uint32_t game7 = sdata->game;
+        const uint32_t a2Value6 = game7 + call.reg(s0);
+        // type: a2Value6 TheGame 0x1a8000
+        const uint32_t rooftop2Fields2 = fieldAt<&TheGame::rooftop2Fields>(a2Value6 + 0x29f4);
+        const uint32_t v0Value14 = static_cast<int64_t>(wide(rooftop2Fields2)) < 30;
+        const uint64_t s5Value6 = call.reg64(s5);
+        call.leave(v0, v0Value14);
+        call.leave(v1, rooftop2Fields2);
+        call.leave(a2, a2Value6);
+        call.leave64(s0, s5Value6);
+    }
     if (call.reg64(v0) == 0)
         goto late3;
-    call.leave(at, 0xc1200000); // -10.0f
-    f[22] = call.reg(at);
-    call.leave(at, 0x41200000); // 10.0f
-    f[21] = call.reg(at);
-    call.move(s1, s2);
-    f[20] = 0;
-    call.leave(s3, 5);
-    call.leave(a0, 0);
+    {
+        f[22] = 0xc1200000u;
+        f[21] = 0x41200000u;
+        const uint64_t s2Value4 = call.reg64(s2);
+        f[20] = 0;
+        call.leave(at, 0x41200000);
+        call.leave(a0, 0);
+        call.leave64(s1, s2Value4);
+        call.leave(s3, 5);
+    }
 firePoint3:
     call.leave(a1, 0xa);
     if (call.callGuest(8, kMathfRand, kAfterMathfRand25)) return;
@@ -1515,22 +1644,24 @@ afterMathfRandf47:
     as<RoofTopUpdateFrame>(call.sp())->flameX = f[1];
     if (call.callGuest(8, kMathfRandf, kAfterMathfRandf48)) return;
 afterMathfRandf48:
-    f[1] = call.read<uint32_t>(call.reg(s0) + 4);
-    call.leave(at, 0xc1a00000); // -20.0f
-    f[12] = call.reg(at);
-    f[1] = bozo::fadd(ctx, f[1], f[0]);
-    call.leave(at, 0x40a00000); // 5.0f
-    f[13] = call.reg(at);
-    as<RoofTopUpdateFrame>(call.sp())->flameY = f[1];
+    {
+        f[1] = call.read<uint32_t>(call.reg(s0) + 4);
+        f[12] = 0xc1a00000u;
+        f[1] = bozo::fadd(ctx, f[1], f[0]);
+        f[13] = 0x40a00000u;
+        as<RoofTopUpdateFrame>(call.sp())->flameY = f[1];
+        call.leave(at, 0x40a00000);
+    }
     if (call.callGuest(8, kMathfRandf, kAfterMathfRandf49)) return;
 afterMathfRandf49:
-    f[1] = call.read<uint32_t>(call.reg(s0) + 8);
-    call.leave(at, 0x40400000); // 3.0f
-    f[12] = call.reg(at);
-    f[1] = bozo::fadd(ctx, f[1], f[0]);
-    call.leave(at, 0x40c00000); // 6.0f
-    f[13] = call.reg(at);
-    as<RoofTopUpdateFrame>(call.sp())->flameZ = f[1];
+    {
+        f[1] = call.read<uint32_t>(call.reg(s0) + 8);
+        f[12] = 0x40400000u;
+        f[1] = bozo::fadd(ctx, f[1], f[0]);
+        f[13] = 0x40c00000u;
+        as<RoofTopUpdateFrame>(call.sp())->flameZ = f[1];
+        call.leave(at, 0x40c00000);
+    }
     if (call.callGuest(8, kMathfRandf, kAfterMathfRandf50)) return;
 afterMathfRandf50:
     f[12] = f[0];
@@ -1540,10 +1671,11 @@ afterMathfRandf50:
     f[13] = f[20];
     if (call.callGuest(8, kParticleCreateFx, kAfterParticleCreateFx21)) return;
 afterParticleCreateFx21:
-    call.leave(at, 0x40800000); // 4.0f
-    f[12] = call.reg(at);
-    call.leave(at, 0x41000000); // 8.0f
-    f[13] = call.reg(at);
+    {
+        f[12] = 0x40800000u;
+        f[13] = 0x41000000u;
+        call.leave(at, 0x41000000);
+    }
      if (call.callGuest(8, kMathfRandf, kAfterMathfRandf51)) return;
 afterMathfRandf51:
     f[12] = f[0];
@@ -1586,22 +1718,24 @@ afterMathfRandf52:
     as<RoofTopUpdateFrame>(call.sp())->flameX = f[1];
     if (call.callGuest(8, kMathfRandf, kAfterMathfRandf53)) return;
 afterMathfRandf53:
-    f[1] = call.read<uint32_t>(call.reg(s0) + 4);
-    call.leave(at, 0xc1a00000); // -20.0f
-    f[12] = call.reg(at);
-    f[1] = bozo::fadd(ctx, f[1], f[0]);
-    call.leave(at, 0x40a00000); // 5.0f
-    f[13] = call.reg(at);
-    as<RoofTopUpdateFrame>(call.sp())->flameY = f[1];
+    {
+        f[1] = call.read<uint32_t>(call.reg(s0) + 4);
+        f[12] = 0xc1a00000u;
+        f[1] = bozo::fadd(ctx, f[1], f[0]);
+        f[13] = 0x40a00000u;
+        as<RoofTopUpdateFrame>(call.sp())->flameY = f[1];
+        call.leave(at, 0x40a00000);
+    }
     if (call.callGuest(8, kMathfRandf, kAfterMathfRandf54)) return;
 afterMathfRandf54:
-    f[1] = call.read<uint32_t>(call.reg(s0) + 8);
-    call.leave(at, 0x40800000); // 4.0f
-    f[12] = call.reg(at);
-    f[1] = bozo::fadd(ctx, f[1], f[0]);
-    call.leave(at, 0x41000000); // 8.0f
-    f[13] = call.reg(at);
-    as<RoofTopUpdateFrame>(call.sp())->flameZ = f[1];
+    {
+        f[1] = call.read<uint32_t>(call.reg(s0) + 8);
+        f[12] = 0x40800000u;
+        f[1] = bozo::fadd(ctx, f[1], f[0]);
+        f[13] = 0x41000000u;
+        as<RoofTopUpdateFrame>(call.sp())->flameZ = f[1];
+        call.leave(at, 0x41000000);
+    }
     if (call.callGuest(8, kMathfRandf, kAfterMathfRandf55)) return;
 afterMathfRandf55:
     f[12] = f[0];
@@ -1611,10 +1745,11 @@ afterMathfRandf55:
     f[13] = f[20];
     if (call.callGuest(8, kParticleCreateFx, kAfterParticleCreateFx23)) return;
 afterParticleCreateFx23:
-    call.leave(at, 0x3f000000); // 0.5f
-    f[12] = call.reg(at);
-    call.leave(at, 0x40000000); // 2.0f
-    f[13] = call.reg(at);
+    {
+        f[12] = 0x3f000000u;
+        f[13] = 0x40000000u;
+        call.leave(at, 0x40000000);
+    }
      if (call.callGuest(8, kMathfRandf, kAfterMathfRandf56)) return;
 afterMathfRandf56:
     f[12] = f[0];
@@ -1666,13 +1801,14 @@ afterMathfRand31:
     call.leave(a0, 0);
     if (call.reg64(v0) != 0)
         goto centreFlame3;
-    call.leave(at, 0xc2700000); // -60.0f
-    f[20] = call.reg(at);
-    call.leave(at, 0x42700000); // 60.0f
-    f[21] = call.reg(at);
-    f[12] = f[20];
-    f[22] = 0;
-    f[13] = f[21];
+    {
+        f[20] = 0xc2700000u;
+        f[21] = 0x42700000u;
+        f[12] = f[20];
+        f[22] = 0;
+        f[13] = f[21];
+        call.leave(at, 0x42700000);
+    }
     if (call.callGuest(8, kMathfRandf, kAfterMathfRandf57)) return;
 afterMathfRandf57:
     f[1] = as<RoofTopUpdateFrame>(call.sp())->centreX;
@@ -1690,13 +1826,14 @@ afterMathfRandf58:
     as<RoofTopUpdateFrame>(call.sp())->flameY = f[1];
     if (call.callGuest(8, kMathfRandf, kAfterMathfRandf59)) return;
 afterMathfRandf59:
-    f[1] = as<RoofTopUpdateFrame>(call.sp())->centreZ;
-    call.leave(at, 0x40400000); // 3.0f
-    f[12] = call.reg(at);
-    f[1] = bozo::fadd(ctx, f[1], f[0]);
-    call.leave(at, 0x40c00000); // 6.0f
-    f[13] = call.reg(at);
-    as<RoofTopUpdateFrame>(call.sp())->flameZ = f[1];
+    {
+        f[1] = as<RoofTopUpdateFrame>(call.sp())->centreZ;
+        f[12] = 0x40400000u;
+        f[1] = bozo::fadd(ctx, f[1], f[0]);
+        f[13] = 0x40c00000u;
+        as<RoofTopUpdateFrame>(call.sp())->flameZ = f[1];
+        call.leave(at, 0x40c00000);
+    }
     if (call.callGuest(8, kMathfRandf, kAfterMathfRandf60)) return;
 afterMathfRandf60:
     f[12] = f[0];
@@ -1706,10 +1843,11 @@ afterMathfRandf60:
     f[13] = f[22];
     if (call.callGuest(8, kParticleCreateFx, kAfterParticleCreateFx25)) return;
 afterParticleCreateFx25:
-    call.leave(at, 0x40800000); // 4.0f
-    f[12] = call.reg(at);
-    call.leave(at, 0x41000000); // 8.0f
-    f[13] = call.reg(at);
+    {
+        f[12] = 0x40800000u;
+        f[13] = 0x41000000u;
+        call.leave(at, 0x41000000);
+    }
      if (call.callGuest(8, kMathfRandf, kAfterMathfRandf61)) return;
 afterMathfRandf61:
     f[12] = f[0];
@@ -1748,13 +1886,14 @@ afterMathfRand34:
         if (c)
             goto arcSlot;
     }
-    call.leave(at, 0xc2700000); // -60.0f
-    f[20] = call.reg(at);
-    call.leave(at, 0x42700000); // 60.0f
-    f[21] = call.reg(at);
-    f[12] = f[20];
-    f[22] = 0;
-    f[13] = f[21];
+    {
+        f[20] = 0xc2700000u;
+        f[21] = 0x42700000u;
+        f[12] = f[20];
+        f[22] = 0;
+        f[13] = f[21];
+        call.leave(at, 0x42700000);
+    }
     if (call.callGuest(8, kMathfRandf, kAfterMathfRandf62)) return;
 afterMathfRandf62:
     f[1] = as<RoofTopUpdateFrame>(call.sp())->centreX;
@@ -1772,13 +1911,14 @@ afterMathfRandf63:
     as<RoofTopUpdateFrame>(call.sp())->flameY = f[1];
     if (call.callGuest(8, kMathfRandf, kAfterMathfRandf64)) return;
 afterMathfRandf64:
-    f[1] = as<RoofTopUpdateFrame>(call.sp())->centreZ;
-    call.leave(at, 0x40800000); // 4.0f
-    f[12] = call.reg(at);
-    f[1] = bozo::fadd(ctx, f[1], f[0]);
-    call.leave(at, 0x41000000); // 8.0f
-    f[13] = call.reg(at);
-    as<RoofTopUpdateFrame>(call.sp())->flameZ = f[1];
+    {
+        f[1] = as<RoofTopUpdateFrame>(call.sp())->centreZ;
+        f[12] = 0x40800000u;
+        f[1] = bozo::fadd(ctx, f[1], f[0]);
+        f[13] = 0x41000000u;
+        as<RoofTopUpdateFrame>(call.sp())->flameZ = f[1];
+        call.leave(at, 0x41000000);
+    }
     if (call.callGuest(8, kMathfRandf, kAfterMathfRandf65)) return;
 afterMathfRandf65:
     f[12] = f[0];
@@ -1788,10 +1928,11 @@ afterMathfRandf65:
     f[13] = f[22];
     if (call.callGuest(8, kParticleCreateFx, kAfterParticleCreateFx27)) return;
 afterParticleCreateFx27:
-    call.leave(at, 0x3f000000); // 0.5f
-    f[12] = call.reg(at);
-    call.leave(at, 0x40000000); // 2.0f
-    f[13] = call.reg(at);
+    {
+        f[12] = 0x3f000000u;
+        f[13] = 0x40000000u;
+        call.leave(at, 0x40000000);
+    }
      if (call.callGuest(8, kMathfRandf, kAfterMathfRandf66)) return;
 afterMathfRandf66:
     f[12] = f[0];
@@ -1827,18 +1968,19 @@ afterPlayDestructibleSound12:
     goto arcSlot;
 end3:
     // type: a2 TheGame 0x1a8000
-    fieldAt<&TheGame::rooftop2Active>(call.reg(a2) + 0x29ec) = 0;
-    call.move(a0, sp);
-    call.leave(at, 0x41f00000); // 30.0f
-    f[12] = call.reg(at);
-    call.leave(a1, 0x3f);
-    f[13] = 0;
-    call.leave(a2, 0);
-    call.leave(at, 0xc2a00000); // -80.0f
-    f[21] = call.reg(at);
-    call.leave(at, 0x42700000); // 60.0f
-    f[20] = call.reg(at);
-    call.leave(s3, 4);
+    {
+        fieldAt<&TheGame::rooftop2Active>(call.reg(a2) + 0x29ec) = 0;
+        const uint64_t a0Value9 = call.reg64(sp);
+        f[12] = 0x41f00000u;
+        f[13] = 0;
+        f[21] = 0xc2a00000u;
+        f[20] = 0x42700000u;
+        call.leave(at, 0x42700000);
+        call.leave64(a0, a0Value9);
+        call.leave(a1, 0x3f);
+        call.leave(a2, 0);
+        call.leave(s3, 4);
+    }
     if (call.callGuest(8, kParticleCreateFx, kAfterParticleCreateFx29)) return;
 afterParticleCreateFx29:
     f[12] = f[21];
@@ -1854,15 +1996,16 @@ afterMathfRandf67:
     as<RoofTopUpdateFrame>(call.sp())->flameX = f[1];
     if (call.callGuest(8, kMathfRandf, kAfterMathfRandf68)) return;
 afterMathfRandf68:
-    f[1] = as<RoofTopUpdateFrame>(call.sp())->centreY;
-    f[2] = as<RoofTopUpdateFrame>(call.sp())->centreZ;
-    f[1] = bozo::fadd(ctx, f[1], f[0]);
-    call.leave(at, 0x41f00000); // 30.0f
-    f[12] = call.reg(at);
-    call.leave(at, 0x42480000); // 50.0f
-    f[13] = call.reg(at);
-    as<RoofTopUpdateFrame>(call.sp())->flameZ = f[2];
-    as<RoofTopUpdateFrame>(call.sp())->flameY = f[1];
+    {
+        f[1] = as<RoofTopUpdateFrame>(call.sp())->centreY;
+        f[2] = as<RoofTopUpdateFrame>(call.sp())->centreZ;
+        f[1] = bozo::fadd(ctx, f[1], f[0]);
+        f[12] = 0x41f00000u;
+        f[13] = 0x42480000u;
+        as<RoofTopUpdateFrame>(call.sp())->flameZ = f[2];
+        as<RoofTopUpdateFrame>(call.sp())->flameY = f[1];
+        call.leave(at, 0x42480000);
+    }
     if (call.callGuest(8, kMathfRandf, kAfterMathfRandf69)) return;
 afterMathfRandf69:
     f[13] = 0;
@@ -1881,42 +2024,59 @@ afterParticleCreateFx30:
 arcs:
     call.leave(v0, sdata->count_4fb9c8);
 arcSlot:
-    call.leave(v1, 0x230000);
-    call.leave(s4, call.reg(v1) - 0x2a60);
-    call.leave64(s2, call.reg64(v0) & 0x7ull);
+    {
+        const uint64_t s2Value5 = call.reg64(v0) & 0x7ull;
+        call.leave(v1, 0x230000);
+        call.leave64(s2, s2Value5);
+        call.leave(s4, 0x22d5a0u);
+    }
     if (call.callGuest(8, kRand21d228, kAfterRand1)) return;
 afterRand1:
-    call.leave64(v0, call.reg64(v0) & 0xf0ull);
-    call.leave(v0, static_cast<int64_t>(call.reg64(v0)) < 64);
-    call.leave(t0, 0x500000);
+    {
+        const uint64_t v0Value15 = call.reg64(v0) & 0xf0ull;
+        const uint32_t v0Value16 = static_cast<int64_t>(v0Value15) < 64;
+        call.leave(v0, v0Value16);
+        call.leave(t0, 0x500000);
+    }
     if (call.reg64(v0) == 0)
         goto noArc;
      if (call.callGuest(8, kRand21d228, kAfterRand2)) return;
 afterRand2:
-    call.leave(v1, 0xff0000);
-    call.leave(a0, 0x4c);
-    call.leave64(v1, call.reg64(v1) | 0xffffull);
-    call.leave(at, 0x41400000); // 12.0f
-    f[12] = call.reg(at);
-    call.leave64(v0, call.reg64(v0) & call.reg64(v1));
-    f[13] = call.read<uint32_t>(0x4f8ed0); // 0.3f
+    {
+        const uint64_t v1Value5 = 0xff0000ull | 0xffffull;
+        f[12] = 0x41400000u;
+        const uint64_t v0Value17 = call.reg64(v0) & v1Value5;
+        f[13] = call.read<uint32_t>(0x4f8ed0); // 0.3f
+        call.leave(at, 0x41400000);
+        call.leave64(v0, v0Value17);
+        call.leave64(v1, v1Value5);
+        call.leave(a0, 0x4c);
+    }
     call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(v0), call.reg(a0)));
     call.leave(a0, 7);
     call.leave(s0, static_cast<uint32_t>(static_cast<int32_t>(call.reg(v0)) >> 24));
     if (call.callGuest(8, kParticleElectricArcPairs, kAfterParticleElectricArcPairs)) return;
 afterParticleElectricArcPairs:
-    call.move(s3, v0);
-    call.leave(a0, 0x500000);
-    call.leave(v1, call.reg(a0) - 0x1ea0);
-    // handle;
-    call.leave(v0, call.reg(s2) << 2);
-    call.leave(v0, call.reg(v0) + call.reg(v1));
-    element<&GameBss::handle>(call.reg(v0)) = call.reg(s3);
+    {
+        const uint64_t v0Value18 = call.reg64(v0);
+        // handle;
+        const uint32_t v0Value19 = call.reg(s2) << 2;
+        const uint32_t v0Value20 = v0Value19 + sym::handle.address;
+        element<&GameBss::handle>(v0Value20) = static_cast<uint32_t>(v0Value18);
+        call.leave(v0, v0Value20);
+        call.leave(v1, sym::handle.address);
+        call.leave(a0, 0x500000);
+        call.leave64(s3, v0Value18);
+    }
     if (call.callGuest(8, kRand21d228, kAfterRand3)) return;
 afterRand3:
-    call.leave64(v0, call.reg64(v0) & 0xffull);
-    call.leave(v0, static_cast<int64_t>(call.reg64(v0)) < 16);
-    call.leave(v1, call.reg(s2) + call.reg(s7));
+    {
+        const uint64_t v0Value21 = call.reg64(v0) & 0xffull;
+        const uint32_t v0Value22 = static_cast<int64_t>(v0Value21) < 16;
+        const uint32_t v1Value6 = call.reg(s2) + call.reg(s7);
+        call.leave(v0, v0Value22);
+        call.leave(v1, v1Value6);
+    }
     if (call.reg64(v0) != 0)
         goto clut40;
     call.leave(v0, call.reg(s2) + call.reg(s7));
@@ -1926,24 +2086,32 @@ clut40:
     call.leave(v0, 0x40);
     call.write<uint8_t>(call.reg(v1), call.reg(v0));
 connect:
-    call.leave(a2, 0x250000);
-    call.leave(v0, call.reg(s0) << 1);
-    call.leave(v1, call.reg(a2) + 0x5c10);
-    // churchArcsConnect;
-    call.leave(a0, call.reg(v1) + call.reg(v0));
-    call.leave(v0, call.reg(v0) + call.reg(v1));
-    call.leave64(s0, static_cast<uint64_t>(static_cast<int8_t>(element<&GameData::churchArcsConnect>(call.reg(a0) + 0x1))));
-    call.leave(v1, 0xffffffff);
-    call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(element<&GameData::churchArcsConnect>(call.reg(v0)))));
+    {
+        const uint32_t v0Value23 = call.reg(s0) << 1;
+        // churchArcsConnect;
+        const uint32_t a0Value10 = sym::churchArcsConnect.address + v0Value23;
+        const uint32_t v0Value24 = v0Value23 + sym::churchArcsConnect.address;
+        const uint64_t churchArcsConnect2 = static_cast<uint64_t>(static_cast<int8_t>(element<&GameData::churchArcsConnect>(a0Value10 + 0x1)));
+        const uint64_t churchArcsConnect3 = static_cast<uint64_t>(static_cast<int8_t>(element<&GameData::churchArcsConnect>(v0Value24)));
+        call.leave64(v0, churchArcsConnect3);
+        call.leave(v1, 0xffffffffu);
+        call.leave(a0, a0Value10);
+        call.leave(a2, 0x250000);
+        call.leave64(s0, churchArcsConnect2);
+    }
     if (call.reg64(s3) == call.reg64(v1))
         goto arcFailed;
-    call.leave(s1, call.reg(v0) << 4);
-    call.leave(a3, 0x250000);
-    call.leave(v0, call.reg(a3) + 0x5b20);
-    // churchArcs;
-    call.leave(s0, call.reg(s0) << 4);
-    call.leave(s1, call.reg(s1) + call.reg(v0));
-    call.leave(s0, call.reg(s0) + call.reg(v0));
+    {
+        const uint32_t s1Value = call.reg(v0) << 4;
+        // churchArcs;
+        const uint32_t s0Value4 = call.reg(s0) << 4;
+        const uint32_t s1Value2 = s1Value + sym::churchArcs.address;
+        const uint32_t s0Value5 = s0Value4 + sym::churchArcs.address;
+        call.leave(v0, sym::churchArcs.address);
+        call.leave(a3, 0x250000);
+        call.leave(s0, s0Value5);
+        call.leave(s1, s1Value2);
+    }
     if (call.callGuest(8, kRand21d228, kAfterRand4)) return;
 afterRand4:
     call.move(a2, s0);
@@ -1955,14 +2123,19 @@ afterParticleElectricArcAddPair:
     call.move(a0, s3);
     if (call.callGuest(8, kParticleGetParticle, kAfterParticleGetParticle)) return;
 afterParticleGetParticle:
-    call.leave(v1, 8);
-    call.leave(a3, call.reg(s2) + call.reg(s7));
-    as<Fx>(call.reg(v0))->colorCount = call.reg(v1);
-    call.move(a0, v0);
-    call.leave(a1, 0);
-    call.leave64(a2, static_cast<uint64_t>(static_cast<int8_t>(call.read<uint8_t>(call.reg(a3)))));
-    call.leave(a2, call.reg(a2) << 2);
-    call.leave(a2, call.reg(s4) + call.reg(a2));
+    {
+        const uint32_t a3Value4 = call.reg(s2) + call.reg(s7);
+        as<Fx>(call.reg(v0))->colorCount = 8u;
+        const uint64_t v0Value25 = call.reg64(v0);
+        const uint64_t a2Value7 = static_cast<uint64_t>(static_cast<int8_t>(call.read<uint8_t>(a3Value4)));
+        const uint32_t a2Value8 = static_cast<uint32_t>(a2Value7) << 2;
+        const uint32_t a2Value9 = call.reg(s4) + a2Value8;
+        call.leave(v1, 8);
+        call.leave64(a0, v0Value25);
+        call.leave(a1, 0);
+        call.leave(a2, a2Value9);
+        call.leave(a3, a3Value4);
+    }
     if (call.callGuest(8, kArcColor1e22f0, kAfterArcColor)) return;
 afterArcColor:
     call.move(a0, s1);
@@ -1971,38 +2144,58 @@ afterPlayRooftopSparkySound:
     call.leave(v0, 0x500000);
     goto updateArcs;
 noArc:
-    call.leave(v1, call.reg(s2) << 2);
-    call.leave(v0, call.reg(t0) - 0x1ea0);
-    // type: v0 GameBss 0x2160
-    call.leave(a0, 0xffffffff);
-    call.leave(v1, call.reg(v1) + call.reg(v0));
-    element<&GameBss::handle>(call.reg(v1)) = call.reg(a0);
+    {
+        const uint32_t v1Value7 = call.reg(s2) << 2;
+        const uint32_t v0Value26 = call.reg(t0) - 0x1ea0;
+        // type: v0Value26 GameBss 0x2160
+        const uint32_t v1Value8 = v1Value7 + v0Value26;
+        element<&GameBss::handle>(v1Value8) = 0xffffffffu;
+        call.leave(v0, v0Value26);
+        call.leave(v1, v1Value8);
+        call.leave(a0, 0xffffffffu);
+    }
 arcFailed:
     call.leave(v0, 0x500000);
 updateArcs:
-    call.leave(t1, sdata->count_4fb9c8);
-    call.leave(s3, call.reg(v0) - 0x1ea0);
-    // type: s3 GameBss 0x2160
-    call.leave(s0, 1);
-    call.leave(s1, 0xffffffff);
-    call.leave(v0, call.reg(t1) - call.reg(s0));
+    {
+        const uint32_t count_4fb9c8 = sdata->count_4fb9c8;
+        const uint32_t s3Value2 = call.reg(v0) - 0x1ea0;
+        // type: s3Value2 GameBss 0x2160
+        const uint32_t v0Value27 = count_4fb9c8 - 1u;
+        call.leave(v0, v0Value27);
+        call.leave(t1, count_4fb9c8);
+        call.leave(s0, 1);
+        call.leave(s1, 0xffffffffu);
+        call.leave(s3, s3Value2);
+    }
 updateArc:
-    call.leave(a2, 0);
-    call.leave64(s2, call.reg64(v0) & 0x7ull);
-    call.leave(a3, 0);
-    call.leave(v0, call.reg(s2) << 2);
-    call.leave(a1, call.reg(s2) + call.reg(s7));
-    call.leave(v0, call.reg(v0) + call.reg(s3));
-    call.leave(t0, 0);
-    call.leave(v1, element<&GameBss::handle>(call.reg(v0)));
-    call.leave(s0, call.reg(s0) + 1);
-    call.leave(s4, call.reg(s4) + 0x20);
-    call.move(a0, v1);
+    {
+        const uint64_t s2Value6 = call.reg64(v0) & 0x7ull;
+        const uint32_t v0Value28 = static_cast<uint32_t>(s2Value6) << 2;
+        const uint32_t a1Value4 = static_cast<uint32_t>(s2Value6) + call.reg(s7);
+        const uint32_t v0Value29 = v0Value28 + call.reg(s3);
+        const uint32_t handle2 = element<&GameBss::handle>(v0Value29);
+        const uint32_t s0Value6 = call.reg(s0) + 1;
+        const uint32_t s4Value = call.reg(s4) + 0x20;
+        call.leave(v0, v0Value29);
+        call.leave(v1, handle2);
+        call.leave(a0, handle2);
+        call.leave(a1, a1Value4);
+        call.leave(a2, 0);
+        call.leave(a3, 0);
+        call.leave(t0, 0);
+        call.leave(s0, s0Value6);
+        call.leave64(s2, s2Value6);
+        call.leave(s4, s4Value);
+    }
     if (call.reg64(v1) == call.reg64(s1))
         goto nextArc;
-    call.leave64(a1, static_cast<uint64_t>(static_cast<int8_t>(call.read<uint8_t>(call.reg(a1)))));
-    call.leave(a1, call.reg(a1) << 2);
-    call.leave(a1, call.reg(s4) + call.reg(a1));
+    {
+        const uint64_t a1Value5 = static_cast<uint64_t>(static_cast<int8_t>(call.read<uint8_t>(call.reg(a1))));
+        const uint32_t a1Value6 = static_cast<uint32_t>(a1Value5) << 2;
+        const uint32_t a1Value7 = call.reg(s4) + a1Value6;
+        call.leave(a1, a1Value7);
+    }
     if (call.callGuest(8, kArcUpdate1e2670, kAfterArcUpdate)) return;
 afterArcUpdate:
     call.leave(t1, sdata->count_4fb9c8);

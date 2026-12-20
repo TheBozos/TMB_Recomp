@@ -8,6 +8,7 @@ using tmb::decomp::records::hierhead;
 #include "records/TheGame.h"
 #include <bit>
 using tmb::decomp::as;
+using tmb::decomp::wide;
 using tmb::decomp::records::TheGame;
 #include "smalldata.h"
 using tmb::decomp::sdata;
@@ -128,52 +129,68 @@ TMB_ROUTINE(0x143108, "InitJetAfter__7JunkJet", calls, none)
         return;
     }
     call.open64(0x40, {{s0, 0}, {s1, 0x10}, {ra, 0x20}});
-    call.leave(at, 0x3f000000); // 0.5f
-    f[0] = call.reg(at);
-    call.move(s0, a0);
-    as<JunkJetInitJetAfterFrame>(call.sp())->savedF20 = f[20];
-    call.leave(s1, 1);
-    call.leave(a0, call.reg(s0) + 0x20);
-    as<JunkJetInitJetAfterFrame>(call.sp())->savedF21 = f[21];
-    fieldAt<&JunkJet::jetRollSpeed>(call.reg(s0) + 0x10) = 0;
-    fieldAt<&JunkJet::crashing>(call.reg(s0) + 0x4) = 0;
-    f[21] = fieldAt<&JunkJet::jetRollSpeed>(call.reg(s0) + 0x10);
-    fieldAt<&JunkJet::shotDown>(call.reg(s0) + 0x8) = 0;
-    fieldAt<&JunkJet::dead>(call.reg(s0) + 0xc) = 0;
-    f[12] = f[21];
-    fieldAt<&JunkJet::waypoint>(call.reg(s0) + 0x74) = call.reg(s1);
-    f[14] = f[21];
-    f[13] = call.read<uint32_t>(0x4f8208); // 4.4f
-    fieldAt<&JunkJet::jetHalf14>(call.reg(s0) + 0x14) = f[0];
+    {
+        f[0] = 0x3f000000u;
+        const uint64_t a0Value = call.reg64(a0);
+        as<JunkJetInitJetAfterFrame>(call.sp())->savedF20 = f[20];
+        const uint32_t a0Value2 = static_cast<uint32_t>(a0Value) + 0x20;
+        as<JunkJetInitJetAfterFrame>(call.sp())->savedF21 = f[21];
+        fieldAt<&JunkJet::jetRollSpeed>(static_cast<uint32_t>(a0Value) + 0x10) = 0;
+        fieldAt<&JunkJet::crashing>(static_cast<uint32_t>(a0Value) + 0x4) = 0;
+        f[21] = fieldAt<&JunkJet::jetRollSpeed>(static_cast<uint32_t>(a0Value) + 0x10);
+        fieldAt<&JunkJet::shotDown>(static_cast<uint32_t>(a0Value) + 0x8) = 0;
+        fieldAt<&JunkJet::dead>(static_cast<uint32_t>(a0Value) + 0xc) = 0;
+        f[12] = f[21];
+        fieldAt<&JunkJet::waypoint>(static_cast<uint32_t>(a0Value) + 0x74) = 1u;
+        f[14] = f[21];
+        f[13] = call.read<uint32_t>(0x4f8208); // 4.4f
+        fieldAt<&JunkJet::jetHalf14>(static_cast<uint32_t>(a0Value) + 0x14) = f[0];
+        call.leave(at, 0x3f000000);
+        call.leave(a0, a0Value2);
+        call.leave64(s0, a0Value);
+        call.leave(s1, 1);
+    }
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector1)) return;
 afterMathfSetFVector1:
-    call.leave(at, 0x43480000); // 200.0f
-    f[20] = call.reg(at);
-    f[12] = call.read<uint32_t>(0x4f820c); // -3640.0f
-    call.leave(a0, call.reg(s0) + 0x80);
-    f[13] = call.read<uint32_t>(0x4f8210); // -3518.0f
-    f[14] = f[20];
+    {
+        f[20] = 0x43480000u;
+        f[12] = call.read<uint32_t>(0x4f820c); // -3640.0f
+        const uint32_t a0Value3 = call.reg(s0) + 0x80;
+        f[13] = call.read<uint32_t>(0x4f8210); // -3518.0f
+        f[14] = f[20];
+        call.leave(at, 0x43480000);
+        call.leave(a0, a0Value3);
+    }
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector2)) return;
 afterMathfSetFVector2:
-    call.leave(at, 0xc2fc0000); // -126.0f
-    f[12] = call.reg(at);
-    call.leave(a0, call.reg(s0) + 0x90);
-    f[13] = call.read<uint32_t>(0x4f8214); // 1690.0f
-    f[14] = f[20];
+    {
+        f[12] = 0xc2fc0000u;
+        const uint32_t a0Value4 = call.reg(s0) + 0x90;
+        f[13] = call.read<uint32_t>(0x4f8214); // 1690.0f
+        f[14] = f[20];
+        call.leave(at, 0xc2fc0000u);
+        call.leave(a0, a0Value4);
+    }
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector3)) return;
 afterMathfSetFVector3:
-    f[12] = call.read<uint32_t>(0x4f8218); // 2429.0f
-    call.leave(a0, call.reg(s0) + 0xa0);
-    call.leave(at, 0x41980000); // 19.0f
-    f[13] = call.reg(at);
-    f[14] = f[20];
+    {
+        f[12] = call.read<uint32_t>(0x4f8218); // 2429.0f
+        const uint32_t a0Value5 = call.reg(s0) + 0xa0;
+        f[13] = 0x41980000u;
+        f[14] = f[20];
+        call.leave(at, 0x41980000);
+        call.leave(a0, a0Value5);
+    }
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector4)) return;
 afterMathfSetFVector4:
-    call.leave(at, 0x40000000); // 2.0f
-    f[12] = call.reg(at);
-    call.leave(a0, call.reg(s0) + 0xb0);
-    f[13] = call.read<uint32_t>(0x4f821c); // -1917.0f
-    f[14] = f[20];
+    {
+        f[12] = 0x40000000u;
+        const uint32_t a0Value6 = call.reg(s0) + 0xb0;
+        f[13] = call.read<uint32_t>(0x4f821c); // -1917.0f
+        f[14] = f[20];
+        call.leave(at, 0x40000000);
+        call.leave(a0, a0Value6);
+    }
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector5)) return;
 afterMathfSetFVector5:
     f[12] = call.read<uint32_t>(0x4f8220); // -2620.0f
@@ -182,20 +199,24 @@ afterMathfSetFVector5:
     f[14] = f[20];
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector6)) return;
 afterMathfSetFVector6:
-    f[12] = call.read<uint32_t>(0x4f8228); // -3190.0f
-    call.leave(at, 0xc3000000); // -128.0f
-    f[13] = call.reg(at);
-    call.leave(at, 0x44160000); // 600.0f
-    f[14] = call.reg(at);
-    call.leave(a0, call.reg(s0) + 0xd0);
+    {
+        f[12] = call.read<uint32_t>(0x4f8228); // -3190.0f
+        f[13] = 0xc3000000u;
+        f[14] = 0x44160000u;
+        const uint32_t a0Value7 = call.reg(s0) + 0xd0;
+        call.leave(at, 0x44160000);
+        call.leave(a0, a0Value7);
+    }
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector7)) return;
 afterMathfSetFVector7:
-    f[12] = call.read<uint32_t>(0x4f822c); // -846.0f
-    call.leave(at, 0x43a00000); // 320.0f
-    f[13] = call.reg(at);
-    call.leave(at, 0xc2700000); // -60.0f
-    f[14] = call.reg(at);
-    call.leave(a0, call.reg(s0) + 0xe0);
+    {
+        f[12] = call.read<uint32_t>(0x4f822c); // -846.0f
+        f[13] = 0x43a00000u;
+        f[14] = 0xc2700000u;
+        const uint32_t a0Value8 = call.reg(s0) + 0xe0;
+        call.leave(at, 0xc2700000u);
+        call.leave(a0, a0Value8);
+    }
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector8)) return;
 afterMathfSetFVector8:
      if (call.callGuest(8, kCsCreate, kAfterCsCreate)) return;
@@ -206,52 +227,75 @@ afterCsCreate:
     call.move(a0, v0);
     if (call.callGuest(8, kHierCsAddToCsList, kAfterHierCsAddToCsList)) return;
 afterHierCsAddToCsList:
-    call.leave(a0, fieldAt<&JunkJet::cs>(call.reg(s0) + 0x70));
-    f[14] = f[20];
-    f[12] = call.read<uint32_t>(0x4f8230); // -2632.0f
-    call.leave(at, 0xc4e00000); // -1792.0f
-    f[13] = call.reg(at);
-    call.leave(a0, call.reg(a0) + 0x10);
+    {
+        const uint32_t cs = fieldAt<&JunkJet::cs>(call.reg(s0) + 0x70);
+        f[14] = f[20];
+        f[12] = call.read<uint32_t>(0x4f8230); // -2632.0f
+        f[13] = 0xc4e00000u;
+        const uint32_t a0Value9 = cs + 0x10;
+        call.leave(at, 0xc4e00000u);
+        call.leave(a0, a0Value9);
+    }
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector9)) return;
 afterMathfSetFVector9:
-    call.leave(a0, fieldAt<&JunkJet::cs>(call.reg(s0) + 0x70));
-    f[12] = f[21];
-    f[14] = call.read<uint32_t>(0x4f8234); // 0.528486f
-    f[13] = f[12];
-    call.leave(a0, call.reg(a0) + 0x60);
+    {
+        const uint32_t cs2 = fieldAt<&JunkJet::cs>(call.reg(s0) + 0x70);
+        f[12] = f[21];
+        f[14] = call.read<uint32_t>(0x4f8234); // 0.528486f
+        f[13] = f[12];
+        const uint32_t a0Value10 = cs2 + 0x60;
+        call.leave(a0, a0Value10);
+    }
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector10)) return;
 afterMathfSetFVector10:
-    call.leave(a0, fieldAt<&JunkJet::cs>(call.reg(s0) + 0x70));
-    call.leave(a1, call.reg(a0) + 0x60);
-    call.leave(a0, call.reg(a0) + 0x20);
+    {
+        const uint32_t cs3 = fieldAt<&JunkJet::cs>(call.reg(s0) + 0x70);
+        const uint32_t a1Value = cs3 + 0x60;
+        const uint32_t a0Value11 = cs3 + 0x20;
+        call.leave(a0, a0Value11);
+        call.leave(a1, a1Value);
+    }
     if (call.callGuest(8, kMathfRotMatrixRPH, kAfterMathfRotMatrixRPH)) return;
 afterMathfRotMatrixRPH:
-    call.leave(v1, fieldAt<&JunkJet::cs>(call.reg(s0) + 0x70));
-    call.move(a2, s0);
-    call.leave(a0, std::bit_cast<uint32_t>(fieldAt<&JunkJet::jetNode>(call.reg(s0) + 0xf0)));
-    call.leave(a1, 6);
-    as<HierCsPool>(call.reg(v1))->drawMe = call.reg(s1);
-    as<HierCsPool>(call.reg(v1))->epNode = call.reg(a0);
-    call.leave(v0, fieldAt<&JunkJet::cs>(call.reg(s0) + 0x70));
-    as<HierCsPool>(call.reg(v0))->collideMe = call.reg(s1);
-    call.leave(a3, fieldAt<&JunkJet::cs>(call.reg(s0) + 0x70));
-    call.leave(a0, sdata->interactives);
-    call.leave(a3, call.reg(a3) + 0x10);
+    {
+        const uint32_t cs4 = fieldAt<&JunkJet::cs>(call.reg(s0) + 0x70);
+        const uint64_t s0Value = call.reg64(s0);
+        const uint32_t jetNode = std::bit_cast<uint32_t>(fieldAt<&JunkJet::jetNode>(call.reg(s0) + 0xf0));
+        as<HierCsPool>(cs4)->drawMe = call.reg(s1);
+        as<HierCsPool>(cs4)->epNode = jetNode;
+        const uint32_t cs5 = fieldAt<&JunkJet::cs>(call.reg(s0) + 0x70);
+        as<HierCsPool>(cs5)->collideMe = call.reg(s1);
+        const uint32_t cs6 = fieldAt<&JunkJet::cs>(call.reg(s0) + 0x70);
+        const uint32_t interactives = sdata->interactives;
+        const uint32_t a3Value = cs6 + 0x10;
+        call.leave(v0, cs5);
+        call.leave(v1, cs4);
+        call.leave(a0, interactives);
+        call.leave(a1, 6);
+        call.leave64(a2, s0Value);
+        call.leave(a3, a3Value);
+    }
     if (call.callGuest(8, kAdd, kAfterAdd)) return;
 afterAdd:
-    call.leave(v1, fieldAt<&JunkJet::cs>(call.reg(s0) + 0x70));
-    call.leave(a1, 0xfffc0000);
-    call.leave64(a1, call.reg64(a1) | 0x7full);
-    call.leave64(v0, call.reg64(v0) & 0x7ffull);
-    call.leave(a2, as<HierCsPool>(call.reg(v1))->epNode);
-    call.leave(v0, call.reg(v0) << 7);
-    call.leave(a0, sdata->game);
-    call.leave(v1, as<hierhead>(call.reg(a2))->word);
-    call.leave64(v1, call.reg64(v1) & call.reg64(a1));
-    call.leave64(v1, call.reg64(v1) | call.reg64(v0));
-    as<hierhead>(call.reg(a2))->word = call.reg(v1);
-    call.leave(a1, fieldAt<&JunkJet::cs>(call.reg(s0) + 0x70));
-    call.leave(a1, call.reg(a1) + 0x10);
+    {
+        const uint32_t cs7 = fieldAt<&JunkJet::cs>(call.reg(s0) + 0x70);
+        const uint64_t a1Value2 = 0xfffffffffffc0000ull | 0x7full;
+        const uint64_t v0Value = call.reg64(v0) & 0x7ffull;
+        const uint32_t epNode = as<HierCsPool>(cs7)->epNode;
+        const uint32_t v0Value2 = static_cast<uint32_t>(v0Value) << 7;
+        const uint32_t game = sdata->game;
+        const uint32_t word = as<hierhead>(epNode)->word;
+        const uint64_t v1Value = wide(word) & a1Value2;
+        const uint64_t v1Value2 = v1Value | wide(v0Value2);
+        as<hierhead>(epNode)->word = static_cast<uint32_t>(v1Value2);
+        const uint32_t cs8 = fieldAt<&JunkJet::cs>(call.reg(s0) + 0x70);
+        const uint32_t a1Value3 = cs8 + 0x10;
+        call.leave(v0, v0Value2);
+        call.leave64(v1, v1Value2);
+        call.leave(a0, game);
+        call.leave(a1, a1Value3);
+        call.leave(a2, epNode);
+    }
     if (call.callGuest(8, kRegisterFodderLock, kAfterRegisterFodderLock)) return;
 afterRegisterFodderLock:
     call.leave(a0, call.reg(s0) + 0x104);
@@ -343,15 +387,25 @@ TMB_ROUTINE(0x143310, "UpdateJet__7JunkJet", calls, none)
         return;
     }
     call.open64(0x60, {{s0, 0x20}, {ra, 0x40}, {s1, 0x30}});
-    call.move(s0, a0);
-    as<JunkJetUpdateJetFrame>(call.sp())->savedF20 = f[20];
-    call.leave(v0, fieldAt<&JunkJet::dead>(call.reg(s0) + 0xc));
-    call.leave64(ra, as<JunkJetUpdateJetFrame>(call.sp())->savedRa);
+    {
+        const uint64_t a0Value = call.reg64(a0);
+        as<JunkJetUpdateJetFrame>(call.sp())->savedF20 = f[20];
+        const uint32_t dead = fieldAt<&JunkJet::dead>(static_cast<uint32_t>(a0Value) + 0xc);
+        const uint64_t savedRa = as<JunkJetUpdateJetFrame>(call.sp())->savedRa;
+        call.leave(v0, dead);
+        call.leave64(s0, a0Value);
+        call.leave64(ra, savedRa);
+    }
     if (call.reg64(v0) != 0)
         goto done;
-    call.leave(a1, fieldAt<&JunkJet::cs>(call.reg(s0) + 0x70));
-    call.leave(v0, as<HierCsPool>(call.reg(a1))->epNode);
-    call.leave64(s1, as<JunkJetUpdateJetFrame>(call.sp())->savedS1);
+    {
+        const uint32_t cs = fieldAt<&JunkJet::cs>(call.reg(s0) + 0x70);
+        const uint32_t epNode = as<HierCsPool>(cs)->epNode;
+        const uint64_t savedS1 = as<JunkJetUpdateJetFrame>(call.sp())->savedS1;
+        call.leave(v0, epNode);
+        call.leave(a1, cs);
+        call.leave64(s1, savedS1);
+    }
     if (call.reg64(v0) == 0)
         goto doneNoCs;
     call.leave(v0, fieldAt<&JunkJet::crashing>(call.reg(s0) + 0x4));
@@ -369,14 +423,17 @@ afterUpdateJetSound1:
 afterUpdateDeath:
      goto afterUpdateJetSound2;
 fly:
-    f[3] = as<HierCsPool>(call.reg(a1))->positionY;
-    call.leave(v0, call.reg(v0) << 4);
-    f[20] = 0;
-    call.leave(v0, call.reg(s0) + call.reg(v0));
-    f[2] = as<HierCsPool>(call.reg(a1))->positionX;
-    f[0] = std::bit_cast<uint32_t>(as<FVector>(call.reg(v0) + 0x80)->y);
-    f[1] = std::bit_cast<uint32_t>(as<FVector>(call.reg(v0) + 0x80)->x);
-    f[13] = bozo::fsub(ctx, f[0], f[3]);
+    {
+        f[3] = as<HierCsPool>(call.reg(a1))->positionY;
+        const uint32_t v0Value = call.reg(v0) << 4;
+        f[20] = 0;
+        const uint32_t v0Value2 = call.reg(s0) + v0Value;
+        f[2] = as<HierCsPool>(call.reg(a1))->positionX;
+        f[0] = std::bit_cast<uint32_t>(as<FVector>(v0Value2 + 0x80)->y);
+        f[1] = std::bit_cast<uint32_t>(as<FVector>(v0Value2 + 0x80)->x);
+        f[13] = bozo::fsub(ctx, f[0], f[3]);
+        call.leave(v0, v0Value2);
+    }
     bozo::fcompare(ctx, bozo::ps2f::eq(f[13], f[20]));
     f[12] = bozo::fsub(ctx, f[1], f[2]);
     if (!bozo::fcond(ctx))
@@ -389,12 +446,16 @@ afterAtan2f:
     call.leave(a0, call.sp() + offsetof(JunkJetUpdateJetFrame, heading));
     if (call.callGuest(8, kBoundFAngle, kAfterBoundFAngle1)) return;
 afterBoundFAngle1:
-    call.leave(v0, fieldAt<&JunkJet::cs>(call.reg(s0) + 0x70));
-    call.leave(a0, call.sp() + offsetof(JunkJetUpdateJetFrame, turn));
-    f[0] = as<JunkJetUpdateJetFrame>(call.sp())->heading;
-    f[1] = as<HierCsPool>(call.reg(v0))->yaw;
-    f[0] = bozo::fsub(ctx, f[0], f[1]);
-    as<JunkJetUpdateJetFrame>(call.sp())->turn = f[0];
+    {
+        const uint32_t cs2 = fieldAt<&JunkJet::cs>(call.reg(s0) + 0x70);
+        const uint32_t a0Value2 = call.sp() + offsetof(JunkJetUpdateJetFrame, turn);
+        f[0] = as<JunkJetUpdateJetFrame>(call.sp())->heading;
+        f[1] = as<HierCsPool>(cs2)->yaw;
+        f[0] = bozo::fsub(ctx, f[0], f[1]);
+        as<JunkJetUpdateJetFrame>(call.sp())->turn = f[0];
+        call.leave(v0, cs2);
+        call.leave(a0, a0Value2);
+    }
     if (call.callGuest(8, kBoundFAngle, kAfterBoundFAngle2)) return;
 afterBoundFAngle2:
     call.leave(v0, fieldAt<&JunkJet::cs>(call.reg(s0) + 0x70));
@@ -421,10 +482,14 @@ roll:
     f[15] = call.read<uint32_t>(0x4f8250); // 0.0001f
      if (call.callGuest(8, kSmoothEasyIn, kAfterSmoothEasyIn1)) return;
 afterSmoothEasyIn1:
-    call.leave(a0, fieldAt<&JunkJet::cs>(call.reg(s0) + 0x70));
-    as<HierCsPool>(call.reg(a0))->roll = f[0];
-    call.leave(a1, call.reg(a0) + 0x60);
-    call.leave(a0, call.reg(a0) + 0x20);
+    {
+        const uint32_t cs3 = fieldAt<&JunkJet::cs>(call.reg(s0) + 0x70);
+        as<HierCsPool>(cs3)->roll = f[0];
+        const uint32_t a1Value = cs3 + 0x60;
+        const uint32_t a0Value3 = cs3 + 0x20;
+        call.leave(a0, a0Value3);
+        call.leave(a1, a1Value);
+    }
     if (call.callGuest(8, kMathfRotMatrixRPH, kAfterMathfRotMatrixRPH1)) return;
 afterMathfRotMatrixRPH1:
     f[13] = call.read<uint32_t>(0x4f8254); // 6.1f
@@ -433,25 +498,38 @@ afterMathfRotMatrixRPH1:
     f[12] = fieldAt<&JunkJet::jetSpeed>(call.reg(s0) + 0x24);
     if (call.callGuest(8, kSmoothEasyIn, kAfterSmoothEasyIn2)) return;
 afterSmoothEasyIn2:
-    call.leave(a0, fieldAt<&JunkJet::cs>(call.reg(s0) + 0x70));
-    call.leave(a1, call.reg(s0) + 0x20);
-    fieldAt<&JunkJet::jetSpeed>(call.reg(s0) + 0x24) = f[0];
-    call.move(a2, sp);
-    call.leave(a0, call.reg(a0) + 0x20);
+    {
+        const uint32_t cs4 = fieldAt<&JunkJet::cs>(call.reg(s0) + 0x70);
+        const uint32_t a1Value2 = call.reg(s0) + 0x20;
+        fieldAt<&JunkJet::jetSpeed>(call.reg(s0) + 0x24) = f[0];
+        const uint64_t a2Value = call.reg64(sp);
+        const uint32_t a0Value4 = cs4 + 0x20;
+        call.leave(a0, a0Value4);
+        call.leave(a1, a1Value2);
+        call.leave64(a2, a2Value);
+    }
     if (call.callGuest(8, kMulTransVec, kAfterMulTransVec)) return;
 afterMulTransVec:
-    call.leave(a0, fieldAt<&JunkJet::cs>(call.reg(s0) + 0x70));
-    call.move(a2, sp);
-    call.leave(a0, call.reg(a0) + 0x10);
-    call.move(a1, a0);
+    {
+        const uint32_t cs5 = fieldAt<&JunkJet::cs>(call.reg(s0) + 0x70);
+        const uint64_t a2Value2 = call.reg64(sp);
+        const uint32_t a0Value5 = cs5 + 0x10;
+        call.leave(a0, a0Value5);
+        call.leave(a1, a0Value5);
+        call.leave64(a2, a2Value2);
+    }
     if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector)) return;
 afterMathfAddVector:
-    call.leave(a1, fieldAt<&JunkJet::waypoint>(call.reg(s0) + 0x74));
-    call.leave(a0, fieldAt<&JunkJet::cs>(call.reg(s0) + 0x70));
-    call.leave(a1, call.reg(a1) << 4);
-    call.leave(a1, call.reg(a1) + 0x80);
-    call.leave(a0, call.reg(a0) + 0x10);
-    call.leave(a1, call.reg(s0) + call.reg(a1));
+    {
+        const uint32_t waypoint = fieldAt<&JunkJet::waypoint>(call.reg(s0) + 0x74);
+        const uint32_t cs6 = fieldAt<&JunkJet::cs>(call.reg(s0) + 0x70);
+        const uint32_t a1Value3 = waypoint << 4;
+        const uint32_t a1Value4 = a1Value3 + 0x80;
+        const uint32_t a0Value6 = cs6 + 0x10;
+        const uint32_t a1Value5 = call.reg(s0) + a1Value4;
+        call.leave(a0, a0Value6);
+        call.leave(a1, a1Value5);
+    }
     if (call.callGuest(8, kMathfManhatDist, kAfterMathfManhatDist)) return;
 afterMathfManhatDist:
     call.leave(at, 0x43960000); // 300.0f
@@ -460,10 +538,14 @@ afterMathfManhatDist:
     call.leave(s1, call.reg(s0) + 0x104);
     if (!bozo::fcond(ctx))
         goto sound;
-    call.leave(v0, fieldAt<&JunkJet::waypoint>(call.reg(s0) + 0x74));
-    call.leave(v0, call.reg(v0) + 1);
-    call.leave(v1, static_cast<int64_t>(call.reg64(v0)) < 5);
-    fieldAt<&JunkJet::waypoint>(call.reg(s0) + 0x74) = call.reg(v0);
+    {
+        const uint32_t waypoint2 = fieldAt<&JunkJet::waypoint>(call.reg(s0) + 0x74);
+        const uint32_t v0Value3 = waypoint2 + 1;
+        const uint32_t v1Value = static_cast<int64_t>(wide(v0Value3)) < 5;
+        fieldAt<&JunkJet::waypoint>(call.reg(s0) + 0x74) = v0Value3;
+        call.leave(v0, v0Value3);
+        call.leave(v1, v1Value);
+    }
     if (call.reg64(v1) != 0)
         goto sound;
     call.leave(v0, fieldAt<&JunkJet::shotDown>(call.reg(s0) + 0x8));
@@ -473,17 +555,24 @@ afterMathfManhatDist:
         if (c)
             goto restartLoop;
     }
-    call.leave(a0, as<JunkJet>(call.reg(s0))->cs);
-    as<JunkJet>(call.reg(s0))->waypoint = call.reg(v0);
-    call.leave(a1, call.reg(s0) + 0xd0);
-    call.leave(a0, call.reg(a0) + 0x10);
+    {
+        const uint32_t cs7 = as<JunkJet>(call.reg(s0))->cs;
+        as<JunkJet>(call.reg(s0))->waypoint = call.reg(v0);
+        const uint32_t a1Value6 = call.reg(s0) + 0xd0;
+        const uint32_t a0Value7 = cs7 + 0x10;
+        call.leave(a0, a0Value7);
+        call.leave(a1, a1Value6);
+    }
     if (call.callGuest(8, kMathfCopyVector, kAfterMathfCopyVector1)) return;
 afterMathfCopyVector1:
-    f[12] = 0;
-    call.leave(a0, as<JunkJet>(call.reg(s0))->cs);
-    f[14] = call.read<uint32_t>(0x4f8260); // 1.5708f
-    f[13] = f[12];
-    call.leave(a0, call.reg(a0) + 0x60);
+    {
+        f[12] = 0;
+        const uint32_t cs8 = as<JunkJet>(call.reg(s0))->cs;
+        f[14] = call.read<uint32_t>(0x4f8260); // 1.5708f
+        f[13] = f[12];
+        const uint32_t a0Value8 = cs8 + 0x60;
+        call.leave(a0, a0Value8);
+    }
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector1)) return;
 afterMathfSetFVector1:
     call.leave(v0, 1);
@@ -491,31 +580,47 @@ afterMathfSetFVector1:
     as<JunkJet>(call.reg(s1) - 0x104)->soundCrashing = call.reg(v0);
     goto afterMathfSetFVector2;
 restartLoop:
-    call.leave(a0, fieldAt<&JunkJet::cs>(call.reg(s0) + 0x70));
-    call.leave(v0, 1);
-    fieldAt<&JunkJet::waypoint>(call.reg(s0) + 0x74) = call.reg(v0);
-    call.leave(a1, call.reg(s0) + 0x80);
-    call.leave(a0, call.reg(a0) + 0x10);
+    {
+        const uint32_t cs9 = fieldAt<&JunkJet::cs>(call.reg(s0) + 0x70);
+        fieldAt<&JunkJet::waypoint>(call.reg(s0) + 0x74) = 1u;
+        const uint32_t a1Value7 = call.reg(s0) + 0x80;
+        const uint32_t a0Value9 = cs9 + 0x10;
+        call.leave(v0, 1);
+        call.leave(a0, a0Value9);
+        call.leave(a1, a1Value7);
+    }
     if (call.callGuest(8, kMathfCopyVector, kAfterMathfCopyVector2)) return;
 afterMathfCopyVector2:
-    call.leave(s1, call.reg(s0) + 0x104);
-    f[12] = 0;
-    call.leave(a0, fieldAt<&JunkJet::cs>(call.reg(s0) + 0x70));
-    f[14] = call.read<uint32_t>(0x4f8264); // 0.528486f
-    f[13] = f[12];
-    call.leave(a0, call.reg(a0) + 0x60);
+    {
+        const uint32_t s1Value = call.reg(s0) + 0x104;
+        f[12] = 0;
+        const uint32_t cs10 = fieldAt<&JunkJet::cs>(call.reg(s0) + 0x70);
+        f[14] = call.read<uint32_t>(0x4f8264); // 0.528486f
+        f[13] = f[12];
+        const uint32_t a0Value10 = cs10 + 0x60;
+        call.leave(a0, a0Value10);
+        call.leave(s1, s1Value);
+    }
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector2)) return;
 afterMathfSetFVector2:
-    call.leave(a0, fieldAt<&JunkJet::cs>(call.reg(s0) + 0x70));
-    call.leave(a1, call.reg(a0) + 0x60);
-    call.leave(a0, call.reg(a0) + 0x20);
+    {
+        const uint32_t cs11 = fieldAt<&JunkJet::cs>(call.reg(s0) + 0x70);
+        const uint32_t a1Value8 = cs11 + 0x60;
+        const uint32_t a0Value11 = cs11 + 0x20;
+        call.leave(a0, a0Value11);
+        call.leave(a1, a1Value8);
+    }
     if (call.callGuest(8, kMathfRotMatrixRPH, kAfterMathfRotMatrixRPH2)) return;
 afterMathfRotMatrixRPH2:
     fieldAt<&JunkJet::jetSpeed>(call.reg(s0) + 0x24) = 0;
 sound:
-    call.leave(a1, fieldAt<&JunkJet::cs>(call.reg(s0) + 0x70));
-    call.move(a0, s1);
-    call.leave(a1, call.reg(a1) + 0x10);
+    {
+        const uint32_t cs12 = fieldAt<&JunkJet::cs>(call.reg(s0) + 0x70);
+        const uint64_t s1Value2 = call.reg64(s1);
+        const uint32_t a1Value9 = cs12 + 0x10;
+        call.leave64(a0, s1Value2);
+        call.leave(a1, a1Value9);
+    }
     if (call.callGuest(8, kUpdateJetSound, kAfterUpdateJetSound2)) return;
 afterUpdateJetSound2:
     call.leave(a0, fieldAt<&JunkJet::cs>(call.reg(s0) + 0x70));
@@ -573,11 +678,16 @@ TMB_ROUTINE(0x143588, "TakeHit__7JunkJetP8_fvectorii", calls, none)
         return;
     }
     call.open64(0x40, {{s0, 0x10}, {ra, 0x20}});
-    call.move(s0, a0);
-    as<JunkJetTakeHitFrame>(call.sp())->savedF21 = f[21];
-    as<JunkJetTakeHitFrame>(call.sp())->savedF20 = f[20];
-    call.leave(v0, as<JunkJet>(call.reg(s0))->crashing);
-    call.move(a1, a3);
+    {
+        const uint64_t a0Value = call.reg64(a0);
+        as<JunkJetTakeHitFrame>(call.sp())->savedF21 = f[21];
+        as<JunkJetTakeHitFrame>(call.sp())->savedF20 = f[20];
+        const uint32_t crashing = as<JunkJet>(static_cast<uint32_t>(a0Value))->crashing;
+        const uint64_t a3Value = call.reg64(a3);
+        call.leave(v0, crashing);
+        call.leave64(a1, a3Value);
+        call.leave64(s0, a0Value);
+    }
     if (call.reg64(v0) != 0)
         goto done;
     call.leave(v0, as<JunkJet>(call.reg(s0))->shotDown);
@@ -595,9 +705,14 @@ afterIsInteractiveAVehicle:
     call.leave(v0, sdata->game);
     call.leave(a1, 1);
     call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(a0), call.reg(v1)));
-    call.leave(v0, call.reg(v0) + call.reg(a0));
-    call.leave(v1, as<Vehicle>(call.reg(v0))->state);
-    call.leave64(ra, as<JunkJetTakeHitFrame>(call.sp())->savedRa);
+    {
+        const uint32_t v0Value = call.reg(v0) + call.reg(a0);
+        const uint32_t state = as<Vehicle>(v0Value)->state;
+        const uint64_t savedRa = as<JunkJetTakeHitFrame>(call.sp())->savedRa;
+        call.leave(v0, v0Value);
+        call.leave(v1, state);
+        call.leave64(ra, savedRa);
+    }
     if (call.reg64(v1) != call.reg64(a1))
         goto doneNotHit;
 aim:
@@ -621,13 +736,17 @@ afterAtan2f:
     call.leave64(a0, call.reg64(sp) | 0x4ull);
     if (call.callGuest(8, kBoundFAngle, kAfterBoundFAngle1)) return;
 afterBoundFAngle1:
-    call.leave(v0, as<JunkJet>(call.reg(s0))->cs);
-    call.leave64(a0, call.reg64(sp) | 0x8ull);
-    f[0] = as<JunkJetTakeHitFrame>(call.sp())->heading;
-    // type: v0 HierCsPool
-    f[1] = as<HierCsPool>(call.reg(v0))->yaw;
-    f[0] = bozo::fsub(ctx, f[0], f[1]);
-    as<JunkJetTakeHitFrame>(call.sp())->turn = f[0];
+    {
+        const uint32_t cs = as<JunkJet>(call.reg(s0))->cs;
+        const uint64_t a0Value2 = call.reg64(sp) | 0x8ull;
+        f[0] = as<JunkJetTakeHitFrame>(call.sp())->heading;
+        // type: cs HierCsPool
+        f[1] = as<HierCsPool>(cs)->yaw;
+        f[0] = bozo::fsub(ctx, f[0], f[1]);
+        as<JunkJetTakeHitFrame>(call.sp())->turn = f[0];
+        call.leave(v0, cs);
+        call.leave64(a0, a0Value2);
+    }
     if (call.callGuest(8, kBoundFAngle, kAfterBoundFAngle2)) return;
 afterBoundFAngle2:
     f[0] = as<JunkJetTakeHitFrame>(call.sp())->turn;
@@ -644,42 +763,54 @@ crashLater:
     as<JunkJet>(call.reg(s0))->soundShotDown = call.reg(v0);
     as<JunkJet>(call.reg(s0))->shotDown = call.reg(v0);
 smoke:
-    call.leave(a0, as<JunkJet>(call.reg(s0))->cs);
-    call.leave(a2, 0x16);
-    f[20] = 0;
-    call.leave(a3, 0);
-    call.leave(a1, call.reg(a0) + 0x20);
-    call.leave(at, 0x40a00000); // 5.0f
-    f[12] = call.reg(at);
-    call.leave(a0, call.reg(a0) + 0x10);
-    call.leave(t0, 0);
-    call.leave(t1, 0);
-    f[13] = f[20];
+    {
+        const uint32_t cs2 = as<JunkJet>(call.reg(s0))->cs;
+        f[20] = 0;
+        const uint32_t a1Value = cs2 + 0x20;
+        f[12] = 0x40a00000u;
+        const uint32_t a0Value3 = cs2 + 0x10;
+        f[13] = f[20];
+        call.leave(at, 0x40a00000);
+        call.leave(a0, a0Value3);
+        call.leave(a1, a1Value);
+        call.leave(a2, 0x16);
+        call.leave(a3, 0);
+        call.leave(t0, 0);
+        call.leave(t1, 0);
+    }
     if (call.callGuest(8, kParticleCreateFx, kAfterParticleCreateFx1)) return;
 afterParticleCreateFx1:
-    call.leave(at, 0x3f800000); // 1.0f
-    f[21] = call.reg(at);
-    call.leave(a0, as<JunkJet>(call.reg(s0))->cs);
-    call.leave(a2, 0x36);
-    f[12] = f[21];
-    call.leave(a3, 0);
-    call.leave(a1, call.reg(a0) + 0x20);
-    call.leave(t0, 0);
-    call.leave(a0, call.reg(a0) + 0x10);
-    call.leave(t1, 0);
-    f[13] = f[20];
+    {
+        f[21] = 0x3f800000u;
+        const uint32_t cs3 = as<JunkJet>(call.reg(s0))->cs;
+        f[12] = f[21];
+        const uint32_t a1Value2 = cs3 + 0x20;
+        const uint32_t a0Value4 = cs3 + 0x10;
+        f[13] = f[20];
+        call.leave(at, 0x3f800000);
+        call.leave(a0, a0Value4);
+        call.leave(a1, a1Value2);
+        call.leave(a2, 0x36);
+        call.leave(a3, 0);
+        call.leave(t0, 0);
+        call.leave(t1, 0);
+    }
     if (call.callGuest(8, kParticleCreateFx, kAfterParticleCreateFx2)) return;
 afterParticleCreateFx2:
-    call.leave(a0, as<JunkJet>(call.reg(s0))->cs);
-    f[12] = f[21];
-    as<JunkJet>(call.reg(s0))->smokeFx0 = call.reg(v0);
-    f[13] = f[20];
-    call.leave(a1, call.reg(a0) + 0x20);
-    call.leave(a2, 0x37);
-    call.leave(a0, call.reg(a0) + 0x10);
-    call.leave(a3, 0);
-    call.leave(t0, 0);
-    call.leave(t1, 0);
+    {
+        const uint32_t cs4 = as<JunkJet>(call.reg(s0))->cs;
+        f[12] = f[21];
+        as<JunkJet>(call.reg(s0))->smokeFx0 = call.reg(v0);
+        f[13] = f[20];
+        const uint32_t a1Value3 = cs4 + 0x20;
+        const uint32_t a0Value5 = cs4 + 0x10;
+        call.leave(a0, a0Value5);
+        call.leave(a1, a1Value3);
+        call.leave(a2, 0x37);
+        call.leave(a3, 0);
+        call.leave(t0, 0);
+        call.leave(t1, 0);
+    }
     if (call.callGuest(8, kParticleCreateFx, kAfterParticleCreateFx3)) return;
 afterParticleCreateFx3:
     as<JunkJet>(call.reg(s0))->smokeFx1 = call.reg(v0);
@@ -808,19 +939,23 @@ TMB_ROUTINE(0x143728, "UpdateDeath__7JunkJet", calls, none)
         return;
     }
     call.open64(0x70, {{s0, 0x20}, {ra, 0x40}, {s1, 0x30}});
-    as<JunkJetUpdateDeathFrame>(call.sp())->savedF21 = f[21];
-    call.move(s0, a0);
-    as<JunkJetUpdateDeathFrame>(call.sp())->savedF23 = f[23];
-    as<JunkJetUpdateDeathFrame>(call.sp())->savedF22 = f[22];
-    as<JunkJetUpdateDeathFrame>(call.sp())->savedF20 = f[20];
-    f[21] = 0;
-    call.leave(v0, as<JunkJet>(call.reg(s0))->cs);
-    // type: v0 HierCsPool
-    f[2] = as<JunkJet>(call.reg(s0))->crashPointY;
-    f[1] = as<HierCsPool>(call.reg(v0))->positionY;
-    f[3] = as<JunkJet>(call.reg(s0))->crashPointX;
-    f[13] = bozo::fsub(ctx, f[2], f[1]);
-    f[0] = as<HierCsPool>(call.reg(v0))->positionX;
+    {
+        as<JunkJetUpdateDeathFrame>(call.sp())->savedF21 = f[21];
+        const uint64_t a0Value = call.reg64(a0);
+        as<JunkJetUpdateDeathFrame>(call.sp())->savedF23 = f[23];
+        as<JunkJetUpdateDeathFrame>(call.sp())->savedF22 = f[22];
+        as<JunkJetUpdateDeathFrame>(call.sp())->savedF20 = f[20];
+        f[21] = 0;
+        const uint32_t hierCsPool = as<JunkJet>(static_cast<uint32_t>(a0Value))->cs;
+        // type: hierCsPool HierCsPool
+        f[2] = as<JunkJet>(static_cast<uint32_t>(a0Value))->crashPointY;
+        f[1] = as<HierCsPool>(hierCsPool)->positionY;
+        f[3] = as<JunkJet>(static_cast<uint32_t>(a0Value))->crashPointX;
+        f[13] = bozo::fsub(ctx, f[2], f[1]);
+        f[0] = as<HierCsPool>(hierCsPool)->positionX;
+        call.leave(v0, hierCsPool);
+        call.leave64(s0, a0Value);
+    }
     bozo::fcompare(ctx, bozo::ps2f::eq(f[13], f[21]));
     f[12] = bozo::fsub(ctx, f[3], f[0]);
     if (!bozo::fcond(ctx))
@@ -843,13 +978,18 @@ afterBoundFAngle1:
     f[12] = as<HierCsPool>(call.reg(v0))->yaw;
     if (call.callGuest(8, kSmoothEasyInAngle, kAfterSmoothEasyInAngle1)) return;
 afterSmoothEasyInAngle1:
-    call.leave(v0, as<JunkJet>(call.reg(s0))->cs);
-    call.leave(a0, call.reg(s0) + 0xe0);
-    call.write<uint32_t>(call.reg(v0) + 0x68, f[0]);
-    call.leave(a1, call.reg(v0) + 0x10);
-    f[1] = std::bit_cast<uint32_t>(as<FVector>(call.reg(v0) + 0x10)->z);
-    f[0] = std::bit_cast<uint32_t>(as<JunkJet>(call.reg(s0))->crashPointZ);
-    f[20] = bozo::fsub(ctx, f[0], f[1]);
+    {
+        const uint32_t cs = as<JunkJet>(call.reg(s0))->cs;
+        const uint32_t a0Value2 = call.reg(s0) + 0xe0;
+        call.write<uint32_t>(cs + 0x68, f[0]);
+        const uint32_t a1Value = cs + 0x10;
+        f[1] = std::bit_cast<uint32_t>(as<FVector>(cs + 0x10)->z);
+        f[0] = std::bit_cast<uint32_t>(as<JunkJet>(call.reg(s0))->crashPointZ);
+        f[20] = bozo::fsub(ctx, f[0], f[1]);
+        call.leave(v0, cs);
+        call.leave(a0, a0Value2);
+        call.leave(a1, a1Value);
+    }
     if (call.callGuest(8, kMathfManhatDist, kAfterMathfManhatDist)) return;
 afterMathfManhatDist:
     bozo::fcompare(ctx, bozo::ps2f::eq(f[0], f[21]));
@@ -883,33 +1023,50 @@ afterSmoothEasyInAngle2:
     f[12] = std::bit_cast<uint32_t>(as<JunkJet>(call.reg(s0))->rollSpeed);
     if (call.callGuest(8, kSmoothEasyIn, kAfterSmoothEasyIn1)) return;
 afterSmoothEasyIn1:
-    call.leave(v0, as<JunkJet>(call.reg(s0))->cs);
-    as<JunkJet>(call.reg(s0))->rollSpeed = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
-    call.leave(a1, call.reg(v0) + 0x60);
-    call.leave(a0, call.reg(v0) + 0x20);
-    // type: v0 HierCsPool
-    f[1] = as<HierCsPool>(call.reg(v0))->roll;
-    f[1] = bozo::fadd(ctx, f[1], f[0]);
-    as<HierCsPool>(call.reg(v0))->roll = f[1];
+    {
+        const uint32_t cs2 = as<JunkJet>(call.reg(s0))->cs;
+        as<JunkJet>(call.reg(s0))->rollSpeed = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
+        const uint32_t a1Value2 = cs2 + 0x60;
+        const uint32_t a0Value3 = cs2 + 0x20;
+        // type: cs2 HierCsPool
+        f[1] = as<HierCsPool>(cs2)->roll;
+        f[1] = bozo::fadd(ctx, f[1], f[0]);
+        as<HierCsPool>(cs2)->roll = f[1];
+        call.leave(v0, cs2);
+        call.leave(a0, a0Value3);
+        call.leave(a1, a1Value2);
+    }
     if (call.callGuest(8, kMathfRotMatrixRPH, kAfterMathfRotMatrixRPH)) return;
 afterMathfRotMatrixRPH:
-    call.leave(a0, as<JunkJet>(call.reg(s0))->cs);
-    call.move(a1, s1);
-    call.move(a2, sp);
-    call.leave(a0, call.reg(a0) + 0x20);
+    {
+        const uint32_t cs3 = as<JunkJet>(call.reg(s0))->cs;
+        const uint64_t s1Value = call.reg64(s1);
+        const uint64_t a2Value = call.reg64(sp);
+        const uint32_t a0Value4 = cs3 + 0x20;
+        call.leave(a0, a0Value4);
+        call.leave64(a1, s1Value);
+        call.leave64(a2, a2Value);
+    }
     if (call.callGuest(8, kMulTransVec, kAfterMulTransVec1)) return;
 afterMulTransVec1:
-    call.leave(a0, as<JunkJet>(call.reg(s0))->cs);
-    call.move(a2, sp);
-    call.leave(a0, call.reg(a0) + 0x10);
-    call.move(a1, a0);
+    {
+        const uint32_t cs4 = as<JunkJet>(call.reg(s0))->cs;
+        const uint64_t a2Value2 = call.reg64(sp);
+        const uint32_t a0Value5 = cs4 + 0x10;
+        call.leave(a0, a0Value5);
+        call.leave(a1, a0Value5);
+        call.leave64(a2, a2Value2);
+    }
     if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector1)) return;
 afterMathfAddVector1:
-    call.leave(a0, as<JunkJet>(call.reg(s0))->cs);
-    call.leave(at, 0x42480000); // 50.0f
-    f[0] = call.reg(at);
-    // type: a0 HierCsPool
-    f[1] = as<HierCsPool>(call.reg(a0))->positionZ;
+    {
+        const uint32_t cs5 = as<JunkJet>(call.reg(s0))->cs;
+        f[0] = 0x42480000u;
+        // type: cs5 HierCsPool
+        f[1] = as<HierCsPool>(cs5)->positionZ;
+        call.leave(at, 0x42480000);
+        call.leave(a0, cs5);
+    }
     bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
     f[14] = f[23];
     if (!bozo::fcond(ctx))
@@ -931,8 +1088,11 @@ afterMathfRand:
         goto done;
      if (call.callGuest(8, kRand, kAfterRand)) return;
 afterRand:
-    call.leave64(v0, call.reg64(v0) & 0xffffull);
-    call.leave(v0, static_cast<int64_t>(call.reg64(v0)) < 32767);
+    {
+        const uint64_t v0Value = call.reg64(v0) & 0xffffull;
+        const uint32_t v0Value2 = static_cast<int64_t>(v0Value) < 32767;
+        call.leave(v0, v0Value2);
+    }
     if (call.reg64(v0) == 0)
         goto leftSide;
     call.leave(at, 0x42a00000); // 80.0f
@@ -942,37 +1102,50 @@ leftSide:
     call.leave(at, 0xc2a00000); // -80.0f
     f[0] = call.reg(at);
 sidePoint:
-    call.leave(at, 0xc2c80000); // -100.0f
-    f[12] = call.reg(at);
-    call.leave(at, 0x43960000); // 300.0f
-    f[13] = call.reg(at);
-    as<JunkJetUpdateDeathFrame>(call.sp())->workX = f[0];
+    {
+        f[12] = 0xc2c80000u;
+        f[13] = 0x43960000u;
+        as<JunkJetUpdateDeathFrame>(call.sp())->workX = f[0];
+        call.leave(at, 0x43960000);
+    }
     if (call.callGuest(8, kMathfRandf, kAfterMathfRandf1)) return;
 afterMathfRandf1:
-    call.leave(at, 0xc2200000); // -40.0f
-    f[12] = call.reg(at);
-    call.leave(at, 0x42200000); // 40.0f
-    f[13] = call.reg(at);
-    as<JunkJetUpdateDeathFrame>(call.sp())->workY = f[0];
+    {
+        f[12] = 0xc2200000u;
+        f[13] = 0x42200000u;
+        as<JunkJetUpdateDeathFrame>(call.sp())->workY = f[0];
+        call.leave(at, 0x42200000);
+    }
     if (call.callGuest(8, kMathfRandf, kAfterMathfRandf2)) return;
 afterMathfRandf2:
-    call.leave(a0, as<JunkJet>(call.reg(s0))->cs);
-    call.move(a1, sp);
-    as<JunkJetUpdateDeathFrame>(call.sp())->workZ = f[0];
-    call.move(a2, sp);
-    call.leave(a0, call.reg(a0) + 0x20);
+    {
+        const uint32_t cs6 = as<JunkJet>(call.reg(s0))->cs;
+        const uint64_t a1Value3 = call.reg64(sp);
+        as<JunkJetUpdateDeathFrame>(call.sp())->workZ = f[0];
+        const uint64_t a2Value3 = call.reg64(sp);
+        const uint32_t a0Value6 = cs6 + 0x20;
+        call.leave(a0, a0Value6);
+        call.leave64(a1, a1Value3);
+        call.leave64(a2, a2Value3);
+    }
     if (call.callGuest(8, kMulTransVec, kAfterMulTransVec2)) return;
 afterMulTransVec2:
-    call.leave(a1, as<JunkJet>(call.reg(s0))->cs);
-    call.move(a0, sp);
-    call.move(a2, sp);
-    call.leave(a1, call.reg(a1) + 0x10);
+    {
+        const uint32_t cs7 = as<JunkJet>(call.reg(s0))->cs;
+        const uint64_t a0Value7 = call.reg64(sp);
+        const uint64_t a2Value4 = call.reg64(sp);
+        const uint32_t a1Value4 = cs7 + 0x10;
+        call.leave64(a0, a0Value7);
+        call.leave(a1, a1Value4);
+        call.leave64(a2, a2Value4);
+    }
     if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector2)) return;
 afterMathfAddVector2:
-    call.leave(at, 0x40a00000); // 5.0f
-    f[12] = call.reg(at);
-    call.leave(at, 0x41400000); // 12.0f
-    f[13] = call.reg(at);
+    {
+        f[12] = 0x40a00000u;
+        f[13] = 0x41400000u;
+        call.leave(at, 0x41400000);
+    }
      if (call.callGuest(8, kMathfRandf, kAfterMathfRandf3)) return;
 afterMathfRandf3:
     f[13] = 0;
@@ -984,24 +1157,33 @@ checkGround:
     bozo::fcompare(ctx, bozo::ps2f::lt(f[21], f[1]));
     if (!bozo::fcond(ctx))
         goto crashed;
-    call.leave(at, 0x43960000); // 300.0f
-    f[0] = call.reg(at);
-    call.leave(a0, call.reg(a0) + 0x20);
-    call.leave(at, 0xc1a00000); // -20.0f
-    f[1] = call.reg(at);
-    call.move(a1, sp);
-    as<JunkJetUpdateDeathFrame>(call.sp())->workY = f[0];
-    call.move(a2, sp);
-    as<JunkJetUpdateDeathFrame>(call.sp())->workZ = f[1];
-    as<JunkJetUpdateDeathFrame>(call.sp())->workX = f[21];
+    {
+        f[0] = 0x43960000u;
+        const uint32_t a0Value8 = call.reg(a0) + 0x20;
+        f[1] = 0xc1a00000u;
+        const uint64_t a1Value5 = call.reg64(sp);
+        as<JunkJetUpdateDeathFrame>(call.sp())->workY = f[0];
+        const uint64_t a2Value5 = call.reg64(sp);
+        as<JunkJetUpdateDeathFrame>(call.sp())->workZ = f[1];
+        as<JunkJetUpdateDeathFrame>(call.sp())->workX = f[21];
+        call.leave(at, 0xc1a00000u);
+        call.leave(a0, a0Value8);
+        call.leave64(a1, a1Value5);
+        call.leave64(a2, a2Value5);
+    }
     if (call.callGuest(8, kMulTransVec, kAfterMulTransVec3)) return;
 afterMulTransVec3:
-    call.leave(at, 0x41400000); // 12.0f
-    f[20] = call.reg(at);
-    call.leave(a1, as<JunkJet>(call.reg(s0))->cs);
-    call.move(a0, sp);
-    call.move(a2, sp);
-    call.leave(a1, call.reg(a1) + 0x10);
+    {
+        f[20] = 0x41400000u;
+        const uint32_t cs8 = as<JunkJet>(call.reg(s0))->cs;
+        const uint64_t a0Value9 = call.reg64(sp);
+        const uint64_t a2Value6 = call.reg64(sp);
+        const uint32_t a1Value6 = cs8 + 0x10;
+        call.leave(at, 0x41400000);
+        call.leave64(a0, a0Value9);
+        call.leave(a1, a1Value6);
+        call.leave64(a2, a2Value6);
+    }
     if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector3)) return;
 afterMathfAddVector3:
     call.move(a0, sp);
@@ -1011,21 +1193,31 @@ afterMathfAddVector3:
     f[13] = f[21];
     if (call.callGuest(8, kParticleCreateFx, kAfterParticleCreateFx1)) return;
 afterParticleCreateFx1:
-    call.leave(a0, as<JunkJet>(call.reg(s0))->cs);
-    call.move(a1, sp);
-    call.leave(at, 0x43160000); // 150.0f
-    f[0] = call.reg(at);
-    call.move(a2, sp);
-    call.leave(a0, call.reg(a0) + 0x20);
-    as<JunkJetUpdateDeathFrame>(call.sp())->workX = f[21];
-    as<JunkJetUpdateDeathFrame>(call.sp())->workY = f[0];
-    as<JunkJetUpdateDeathFrame>(call.sp())->workZ = f[21];
+    {
+        const uint32_t cs9 = as<JunkJet>(call.reg(s0))->cs;
+        const uint64_t a1Value7 = call.reg64(sp);
+        f[0] = 0x43160000u;
+        const uint64_t a2Value7 = call.reg64(sp);
+        const uint32_t a0Value10 = cs9 + 0x20;
+        as<JunkJetUpdateDeathFrame>(call.sp())->workX = f[21];
+        as<JunkJetUpdateDeathFrame>(call.sp())->workY = f[0];
+        as<JunkJetUpdateDeathFrame>(call.sp())->workZ = f[21];
+        call.leave(at, 0x43160000);
+        call.leave(a0, a0Value10);
+        call.leave64(a1, a1Value7);
+        call.leave64(a2, a2Value7);
+    }
     if (call.callGuest(8, kMulTransVec, kAfterMulTransVec4)) return;
 afterMulTransVec4:
-    call.leave(a1, as<JunkJet>(call.reg(s0))->cs);
-    call.move(a0, sp);
-    call.move(a2, sp);
-    call.leave(a1, call.reg(a1) + 0x10);
+    {
+        const uint32_t cs10 = as<JunkJet>(call.reg(s0))->cs;
+        const uint64_t a0Value11 = call.reg64(sp);
+        const uint64_t a2Value8 = call.reg64(sp);
+        const uint32_t a1Value8 = cs10 + 0x10;
+        call.leave64(a0, a0Value11);
+        call.leave(a1, a1Value8);
+        call.leave64(a2, a2Value8);
+    }
     if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector4)) return;
 afterMathfAddVector4:
     call.move(a0, sp);
@@ -1035,11 +1227,14 @@ afterMathfAddVector4:
     f[13] = f[21];
     if (call.callGuest(8, kParticleCreateFx, kAfterParticleCreateFx2)) return;
 afterParticleCreateFx2:
-    call.leave(a0, as<JunkJet>(call.reg(s0))->cs);
-    f[12] = f[20];
-    f[13] = f[21];
-    call.leave(a1, 0x17);
-    call.leave(a0, call.reg(a0) + 0x10);
+    {
+        const uint32_t cs11 = as<JunkJet>(call.reg(s0))->cs;
+        f[12] = f[20];
+        f[13] = f[21];
+        const uint32_t a0Value12 = cs11 + 0x10;
+        call.leave(a0, a0Value12);
+        call.leave(a1, 0x17);
+    }
 explode:
     call.leave(a2, 0);
     if (call.callGuest(8, kParticleCreateFx, kAfterParticleCreateFx3)) return;
@@ -1049,54 +1244,76 @@ afterParticleCreateFx3:
 crashed:
      if (call.callGuest(8, kBlowCarsInJetCrash, kAfterBlowCarsInJetCrash)) return;
 afterBlowCarsInJetCrash:
-    call.leave(at, 0x41400000); // 12.0f
-    f[20] = call.reg(at);
-    call.move(a0, s1);
-    f[12] = f[21];
-    f[13] = f[21];
-    f[14] = f[21];
+    {
+        f[20] = 0x41400000u;
+        const uint64_t s1Value2 = call.reg64(s1);
+        f[12] = f[21];
+        f[13] = f[21];
+        f[14] = f[21];
+        call.leave(at, 0x41400000);
+        call.leave64(a0, s1Value2);
+    }
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector)) return;
 afterMathfSetFVector:
-    call.leave(v0, 1);
-    call.leave(a0, as<JunkJet>(call.reg(s0))->crashSwitch);
-    as<JunkJet>(call.reg(s0))->dead = call.reg(v0);
-    call.leave(a1, 1);
+    {
+        const uint32_t crashSwitch = as<JunkJet>(call.reg(s0))->crashSwitch;
+        as<JunkJet>(call.reg(s0))->dead = 1u;
+        call.leave(v0, 1);
+        call.leave(a0, crashSwitch);
+        call.leave(a1, 1);
+    }
     if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch)) return;
 afterHierSetSwitch:
-    call.leave(v0, as<JunkJet>(call.reg(s0))->cs);
-    call.leave(t0, 0);
-    call.leave(at, 0x3f800000); // 1.0f
-    f[13] = call.reg(at);
-    call.leave(t1, 0x168);
-    // type: v0 HierCsPool
-    as<HierCsPool>(call.reg(v0))->drawMe = 0;
-    f[12] = f[21];
-    f[14] = call.read<uint32_t>(0x4f8284); // 0.05f
-    call.leave(a2, as<JunkJet>(call.reg(s0))->cs);
-    call.leave(a0, sdata->game);
-    call.leave(a3, call.reg(a2) + 0x60);
-    call.leave(a1, as<JunkJet>(call.reg(s0))->debrisNode);
-    f[15] = call.read<uint32_t>(0x4f8288); // 0.02f
-    call.leave(a2, call.reg(a2) + 0x10);
+    {
+        const uint32_t cs12 = as<JunkJet>(call.reg(s0))->cs;
+        f[13] = 0x3f800000u;
+        // type: cs12 HierCsPool
+        as<HierCsPool>(cs12)->drawMe = 0;
+        f[12] = f[21];
+        f[14] = call.read<uint32_t>(0x4f8284); // 0.05f
+        const uint32_t cs13 = as<JunkJet>(call.reg(s0))->cs;
+        const uint32_t game = sdata->game;
+        const uint32_t a3Value = cs13 + 0x60;
+        const uint32_t debrisNode = as<JunkJet>(call.reg(s0))->debrisNode;
+        f[15] = call.read<uint32_t>(0x4f8288); // 0.02f
+        const uint32_t a2Value9 = cs13 + 0x10;
+        call.leave(at, 0x3f800000);
+        call.leave(v0, cs12);
+        call.leave(a0, game);
+        call.leave(a1, debrisNode);
+        call.leave(a2, a2Value9);
+        call.leave(a3, a3Value);
+        call.leave(t0, 0);
+        call.leave(t1, 0x168);
+    }
     if (call.callGuest(8, kBlowDebris, kAfterBlowDebris)) return;
 afterBlowDebris:
-    call.leave(a0, as<JunkJet>(call.reg(s0))->cs);
-    call.move(a1, sp);
-    call.leave(at, 0x43480000); // 200.0f
-    f[1] = call.reg(at);
-    call.move(a2, sp);
-    call.leave(at, 0xc1a00000); // -20.0f
-    f[0] = call.reg(at);
-    call.leave(a0, call.reg(a0) + 0x20);
-    as<JunkJetUpdateDeathFrame>(call.sp())->workY = f[1];
-    as<JunkJetUpdateDeathFrame>(call.sp())->workZ = f[0];
-    as<JunkJetUpdateDeathFrame>(call.sp())->workX = f[21];
+    {
+        const uint32_t cs14 = as<JunkJet>(call.reg(s0))->cs;
+        const uint64_t a1Value9 = call.reg64(sp);
+        f[1] = 0x43480000u;
+        const uint64_t a2Value10 = call.reg64(sp);
+        f[0] = 0xc1a00000u;
+        const uint32_t a0Value13 = cs14 + 0x20;
+        as<JunkJetUpdateDeathFrame>(call.sp())->workY = f[1];
+        as<JunkJetUpdateDeathFrame>(call.sp())->workZ = f[0];
+        as<JunkJetUpdateDeathFrame>(call.sp())->workX = f[21];
+        call.leave(at, 0xc1a00000u);
+        call.leave(a0, a0Value13);
+        call.leave64(a1, a1Value9);
+        call.leave64(a2, a2Value10);
+    }
     if (call.callGuest(8, kMulTransVec, kAfterMulTransVec5)) return;
 afterMulTransVec5:
-    call.leave(a1, as<JunkJet>(call.reg(s0))->cs);
-    call.move(a0, sp);
-    call.move(a2, sp);
-    call.leave(a1, call.reg(a1) + 0x10);
+    {
+        const uint32_t cs15 = as<JunkJet>(call.reg(s0))->cs;
+        const uint64_t a0Value14 = call.reg64(sp);
+        const uint64_t a2Value11 = call.reg64(sp);
+        const uint32_t a1Value10 = cs15 + 0x10;
+        call.leave64(a0, a0Value14);
+        call.leave(a1, a1Value10);
+        call.leave64(a2, a2Value11);
+    }
     if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector5)) return;
 afterMathfAddVector5:
     call.move(a0, sp);
@@ -1106,21 +1323,31 @@ afterMathfAddVector5:
     f[13] = f[21];
     if (call.callGuest(8, kParticleCreateFx, kAfterParticleCreateFx4)) return;
 afterParticleCreateFx4:
-    call.leave(a0, as<JunkJet>(call.reg(s0))->cs);
-    call.move(a1, sp);
-    call.leave(at, 0x42c80000); // 100.0f
-    f[0] = call.reg(at);
-    call.move(a2, sp);
-    call.leave(a0, call.reg(a0) + 0x20);
-    as<JunkJetUpdateDeathFrame>(call.sp())->workX = f[21];
-    as<JunkJetUpdateDeathFrame>(call.sp())->workY = f[0];
-    as<JunkJetUpdateDeathFrame>(call.sp())->workZ = f[21];
+    {
+        const uint32_t cs16 = as<JunkJet>(call.reg(s0))->cs;
+        const uint64_t a1Value11 = call.reg64(sp);
+        f[0] = 0x42c80000u;
+        const uint64_t a2Value12 = call.reg64(sp);
+        const uint32_t a0Value15 = cs16 + 0x20;
+        as<JunkJetUpdateDeathFrame>(call.sp())->workX = f[21];
+        as<JunkJetUpdateDeathFrame>(call.sp())->workY = f[0];
+        as<JunkJetUpdateDeathFrame>(call.sp())->workZ = f[21];
+        call.leave(at, 0x42c80000);
+        call.leave(a0, a0Value15);
+        call.leave64(a1, a1Value11);
+        call.leave64(a2, a2Value12);
+    }
     if (call.callGuest(8, kMulTransVec, kAfterMulTransVec6)) return;
 afterMulTransVec6:
-    call.leave(a1, as<JunkJet>(call.reg(s0))->cs);
-    call.move(a0, sp);
-    call.move(a2, sp);
-    call.leave(a1, call.reg(a1) + 0x10);
+    {
+        const uint32_t cs17 = as<JunkJet>(call.reg(s0))->cs;
+        const uint64_t a0Value16 = call.reg64(sp);
+        const uint64_t a2Value13 = call.reg64(sp);
+        const uint32_t a1Value12 = cs17 + 0x10;
+        call.leave64(a0, a0Value16);
+        call.leave(a1, a1Value12);
+        call.leave64(a2, a2Value13);
+    }
     if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector6)) return;
 afterMathfAddVector6:
     call.move(a0, sp);
@@ -1130,17 +1357,24 @@ afterMathfAddVector6:
     f[13] = f[21];
     if (call.callGuest(8, kParticleCreateFx, kAfterParticleCreateFx5)) return;
 afterParticleCreateFx5:
-    call.leave(a0, as<JunkJet>(call.reg(s0))->cs);
-    f[12] = f[20];
-    f[13] = f[21];
-    call.leave(a1, 0x17);
-    call.leave(a0, call.reg(a0) + 0x10);
-    call.leave(a2, 0);
+    {
+        const uint32_t cs18 = as<JunkJet>(call.reg(s0))->cs;
+        f[12] = f[20];
+        f[13] = f[21];
+        const uint32_t a0Value17 = cs18 + 0x10;
+        call.leave(a0, a0Value17);
+        call.leave(a1, 0x17);
+        call.leave(a2, 0);
+    }
     if (call.callGuest(8, kParticleCreateFx, kAfterParticleCreateFx6)) return;
 afterParticleCreateFx6:
-    call.leave(a1, as<JunkJet>(call.reg(s0))->cs);
-    call.leave(a0, call.reg(s0) + 0x104);
-    call.leave(a1, call.reg(a1) + 0x10);
+    {
+        const uint32_t cs19 = as<JunkJet>(call.reg(s0))->cs;
+        const uint32_t a0Value18 = call.reg(s0) + 0x104;
+        const uint32_t a1Value13 = cs19 + 0x10;
+        call.leave(a0, a0Value18);
+        call.leave(a1, a1Value13);
+    }
     if (call.callGuest(8, kTerminateJetSound, kAfterTerminateJetSound)) return;
 afterTerminateJetSound:
     call.leave(a0, as<JunkJet>(call.reg(s0))->smokeFx0);
@@ -1234,34 +1468,41 @@ TMB_ROUTINE(0x143c38, "BlowCarsInJetCrash__Fv", calls, none)
         return;
     }
     call.open64(0xe0, {{s5, 0xa0}, {s4, 0x90}, {ra, 0xc0}, {s6, 0xb0}, {s3, 0x80}, {s2, 0x70}, {s1, 0x60}, {s0, 0x50}});
-    call.leave(v0, 0x4e0000);
-    call.leave(v1, call.reg(v0) + 0x6f90);
-    call.leave(a1, 0x4e0000);
-    as<BlowCarsInJetCrashFrame>(call.sp())->savedF21 = f[21];
-    call.leave(a2, call.reg(a1) + 0x6fa0);
-    as<BlowCarsInJetCrashFrame>(call.sp())->savedF20 = f[20];
-    call.leave(s5, call.sp() + offsetof(BlowCarsInJetCrashFrame, hitInfo));
-    call.move(a0, s5);
-    call.leave(s4, 3);
-    call.leave64(a3, element<&GameConst::jetCrashBlastPoints>(call.reg(v0) + 0x6f90));
-    call.leave64(t0, element<&GameConst::jetCrashBlastPoints>(call.reg(v1) + 0x8));
-    call.leave64(v1, element<&GameConst::jetCrashBlastPoints>(call.reg(a1) + 0x6fa0));
-    call.leave64(v0, element<&GameConst::jetCrashBlastPoints>(call.reg(a2) + 0x8));
-    call.leave(a1, 0);
-    call.leave(a2, 0x10);
-    as<BlowCarsInJetCrashFrame>(call.sp())->crashPoint0XY = call.reg64(a3);
-    as<BlowCarsInJetCrashFrame>(call.sp())->crashPoint0ZW = call.reg64(t0);
-    as<BlowCarsInJetCrashFrame>(call.sp())->crashPoint1XY = call.reg64(v1);
-    as<BlowCarsInJetCrashFrame>(call.sp())->crashPoint1ZW = call.reg64(v0);
+    {
+        as<BlowCarsInJetCrashFrame>(call.sp())->savedF21 = f[21];
+        as<BlowCarsInJetCrashFrame>(call.sp())->savedF20 = f[20];
+        const uint32_t s5Value = call.sp() + offsetof(BlowCarsInJetCrashFrame, hitInfo);
+        const uint64_t jetCrashBlastPoints = element<&GameConst::jetCrashBlastPoints>(0x4e0000u + 0x6f90);
+        const uint64_t jetCrashBlastPoints2 = element<&GameConst::jetCrashBlastPoints>(0x4e6f90u + 0x8);
+        const uint64_t jetCrashBlastPoints3 = element<&GameConst::jetCrashBlastPoints>(0x4e0000u + 0x6fa0);
+        const uint64_t jetCrashBlastPoints4 = element<&GameConst::jetCrashBlastPoints>(0x4e6fa0u + 0x8);
+        as<BlowCarsInJetCrashFrame>(call.sp())->crashPoint0XY = jetCrashBlastPoints;
+        as<BlowCarsInJetCrashFrame>(call.sp())->crashPoint0ZW = jetCrashBlastPoints2;
+        as<BlowCarsInJetCrashFrame>(call.sp())->crashPoint1XY = jetCrashBlastPoints3;
+        as<BlowCarsInJetCrashFrame>(call.sp())->crashPoint1ZW = jetCrashBlastPoints4;
+        call.leave64(v0, jetCrashBlastPoints4);
+        call.leave64(v1, jetCrashBlastPoints3);
+        call.leave(a0, s5Value);
+        call.leave(a1, 0);
+        call.leave(a2, 0x10);
+        call.leave64(a3, jetCrashBlastPoints);
+        call.leave64(t0, jetCrashBlastPoints2);
+        call.leave(s4, 3);
+        call.leave(s5, s5Value);
+    }
     if (call.callGuest(8, kMemset, kAfterMemset)) return;
 afterMemset:
-    f[21] = call.read<uint32_t>(0x4f828c); // 16900.0f
-    call.leave(at, 0x3f800000); // 1.0f
-    f[0] = call.reg(at);
-    call.leave(v0, call.sp() + offsetof(BlowCarsInJetCrashFrame, messageFlag3));
-    f[20] = call.read<uint32_t>(0x4f8290); // 8100.0f
-    as<BlowCarsInJetCrashFrame>(call.sp())->hitInfoScale = f[0];
-    call.leave(a0, sdata->game);
+    {
+        f[21] = call.read<uint32_t>(0x4f828c); // 16900.0f
+        f[0] = 0x3f800000u;
+        const uint32_t v0Value = call.sp() + offsetof(BlowCarsInJetCrashFrame, messageFlag3);
+        f[20] = call.read<uint32_t>(0x4f8290); // 8100.0f
+        as<BlowCarsInJetCrashFrame>(call.sp())->hitInfoScale = f[0];
+        const uint32_t game = sdata->game;
+        call.leave(at, 0x3f800000);
+        call.leave(v0, v0Value);
+        call.leave(a0, game);
+    }
 clearFlags:
     call.write<uint32_t>(call.reg(v0), 0);
     call.leave(s4, call.reg(s4) - 0x1);
@@ -1271,23 +1512,30 @@ clearFlags:
         if (call.checkpoint(32, kClearFlags)) return;
         goto clearFlags;
     }
-    call.leave(v0, 0x1b0000);
-    call.leave(v0, call.reg(a0) + call.reg(v0));
-    // type: v0 TheGame 0x1b0000
-    call.leave(v1, fieldAt<&TheGame::playerCount>(call.reg(v0) + 0x3db8));
-    call.leave(s4, 0);
+    {
+        const uint32_t v0Value2 = call.reg(a0) + 0x1b0000u;
+        // type: v0Value2 TheGame 0x1b0000
+        const uint32_t playerCount = fieldAt<&TheGame::playerCount>(v0Value2 + 0x3db8);
+        call.leave(v0, v0Value2);
+        call.leave(v1, playerCount);
+        call.leave(s4, 0);
+    }
     if (static_cast<int64_t>(call.reg64(v1)) <= 0)
         goto aiCars;
     call.leave(s6, 0x1b0000);
     call.leave(v1, call.reg(s4) << 2);
 player:
-    call.leave(v0, call.reg(a0) + call.reg(s6));
-    call.leave(v0, call.reg(v0) + call.reg(v1));
-    // type: v0 TheGame 0x1b0000
-    call.leave(at, 0xc1a00000); // -20.0f
-    f[1] = call.reg(at);
-    call.leave(s0, element<&TheGame::playerVehicles>(call.reg(v0) + 0x28b0));
-    f[0] = as<Vehicle>(call.reg(s0))->positionWord8;
+    {
+        const uint32_t v0Value3 = call.reg(a0) + call.reg(s6);
+        const uint32_t v0Value4 = v0Value3 + call.reg(v1);
+        // type: v0Value4 TheGame 0x1b0000
+        f[1] = 0xc1a00000u;
+        const uint32_t playerVehicles = element<&TheGame::playerVehicles>(v0Value4 + 0x28b0);
+        f[0] = as<Vehicle>(playerVehicles)->positionWord8;
+        call.leave(at, 0xc1a00000u);
+        call.leave(v0, v0Value4);
+        call.leave(s0, playerVehicles);
+    }
     bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
     call.leave(s1, call.sp() + offsetof(BlowCarsInJetCrashFrame, differenceX));
     if (!bozo::fcond(ctx))
@@ -1343,10 +1591,13 @@ checkPlayerNear:
         call.leave(v0, as<Vehicle>(call.reg(s0))->hasCamera);
         goto playerPutBack;
     }
-    call.leave64(v0, as<Vehicle>(call.reg(s0))->flags488);
-    call.leave(v1, 0xff0000);
-    call.leave64(v1, call.reg64(v1) | 0xff00ull);
-    call.leave64(v0, call.reg64(v0) & call.reg64(v1));
+    {
+        const uint64_t flags488 = as<Vehicle>(call.reg(s0))->flags488;
+        const uint64_t v1Value = 0xff0000ull | 0xff00ull;
+        const uint64_t v0Value5 = flags488 & v1Value;
+        call.leave64(v0, v0Value5);
+        call.leave64(v1, v1Value);
+    }
     if (call.reg64(v0) == 0)
     {
         call.leave(a3, as<Vehicle>(call.reg(s0))->viewIndex);
@@ -1363,11 +1614,15 @@ playerPutBack:
     call.leave(t0, 0);
     if (call.callGuest(8, kAddMessage, kAfterAddMessage1)) return;
 afterAddMessage1:
-    call.leave(v0, sdata->game);
-    call.leave(a0, 0x150000);
-    call.leave64(a0, call.reg64(a0) | 0x5290ull);
-    call.leave(a1, call.reg(s0) + 0x1e70);
-    call.leave(a0, call.reg(v0) + call.reg(a0));
+    {
+        const uint32_t game2 = sdata->game;
+        const uint64_t a0Value = 0x150000ull | 0x5290ull;
+        const uint32_t a1Value = call.reg(s0) + 0x1e70;
+        const uint32_t a0Value2 = game2 + static_cast<uint32_t>(a0Value);
+        call.leave(v0, game2);
+        call.leave(a0, a0Value2);
+        call.leave(a1, a1Value);
+    }
     if (call.callGuest(8, kAttractGetClosestPoint, kAfterAttractGetClosestPoint1)) return;
 afterAttractGetClosestPoint1:
     call.leave(a0, sdata->game);
@@ -1378,9 +1633,14 @@ afterGameGetStartPoint1:
     call.leave(a0, sdata->game);
     goto nextPlayer;
 playerHit:
-    call.leave(v0, call.reg(a3) << 2);
-    call.leave(v1, call.sp() + call.reg(v0));
-    call.leave(a0, call.read<uint32_t>(call.reg(v1)));
+    {
+        const uint32_t v0Value6 = call.reg(a3) << 2;
+        const uint32_t v1Value2 = call.sp() + v0Value6;
+        const uint32_t a0Value3 = call.read<uint32_t>(v1Value2);
+        call.leave(v0, v0Value6);
+        call.leave(v1, v1Value2);
+        call.leave(a0, a0Value3);
+    }
     if (call.reg64(a0) != 0)
     {
         call.leave(t0, as<Vehicle>(call.reg(s0))->ownerId);
@@ -1392,12 +1652,17 @@ playerHit:
     call.leave(t0, 0);
     if (call.callGuest(8, kAddMessage, kAfterAddMessage2)) return;
 afterAddMessage2:
-    call.leave(v0, as<Vehicle>(call.reg(s0))->viewIndex);
-    call.leave(a0, 1);
-    call.leave(v0, call.reg(v0) << 2);
-    call.leave(v1, call.sp() + call.reg(v0));
-    call.write<uint32_t>(call.reg(v1), call.reg(a0));
-    call.leave(t0, as<Vehicle>(call.reg(s0))->ownerId);
+    {
+        const uint32_t viewIndex = as<Vehicle>(call.reg(s0))->viewIndex;
+        const uint32_t v0Value7 = viewIndex << 2;
+        const uint32_t v1Value3 = call.sp() + v0Value7;
+        call.write<uint32_t>(v1Value3, 1u);
+        const uint32_t ownerId = as<Vehicle>(call.reg(s0))->ownerId;
+        call.leave(v0, v0Value7);
+        call.leave(v1, v1Value3);
+        call.leave(a0, 1);
+        call.leave(t0, ownerId);
+    }
 playerDispatch:
     call.move(a1, s5);
     call.leave(a0, sdata->interactives);
@@ -1407,35 +1672,47 @@ playerDispatch:
 afterDispatchHit1:
     call.leave(a0, sdata->game);
 nextPlayer:
-    call.leave(v1, call.reg(a0) + call.reg(s6));
-    call.leave(s4, call.reg(s4) + 1);
-    // type: v1 TheGame 0x1b0000
-    call.leave(v0, fieldAt<&TheGame::playerCount>(call.reg(v1) + 0x3db8));
-    call.leave(v0, static_cast<int64_t>(call.reg64(s4)) < static_cast<int64_t>(call.reg64(v0)));
-    call.leave(v1, call.reg(s4) << 2);
+    {
+        const uint32_t v1Value4 = call.reg(a0) + call.reg(s6);
+        const uint32_t s4Value = call.reg(s4) + 1;
+        // type: v1Value4 TheGame 0x1b0000
+        const uint32_t playerCount2 = fieldAt<&TheGame::playerCount>(v1Value4 + 0x3db8);
+        const uint32_t v0Value8 = static_cast<int64_t>(wide(s4Value)) < static_cast<int64_t>(wide(playerCount2));
+        const uint32_t v1Value5 = s4Value << 2;
+        call.leave(v0, v0Value8);
+        call.leave(v1, v1Value5);
+        call.leave(s4, s4Value);
+    }
     if (call.reg64(v0) != 0)
     {
         if (call.checkpoint(32, kPlayer)) return;
         goto player;
     }
 aiCars:
-    call.leave(v0, 0x1b0000);
-    call.leave(v0, call.reg(a0) + call.reg(v0));
-    // type: v0 TheGame 0x1b0000
-    call.leave(v1, fieldAt<&TheGame::activeAiCount>(call.reg(v0) + 0x3dcc));
-    call.leave(s4, 0);
+    {
+        const uint32_t v0Value9 = call.reg(a0) + 0x1b0000u;
+        // type: v0Value9 TheGame 0x1b0000
+        const uint32_t activeAiCount = fieldAt<&TheGame::activeAiCount>(v0Value9 + 0x3dcc);
+        call.leave(v0, v0Value9);
+        call.leave(v1, activeAiCount);
+        call.leave(s4, 0);
+    }
     if (static_cast<int64_t>(call.reg64(v1)) <= 0)
         goto done;
     call.leave(s6, 0x1b0000);
     call.leave(v1, call.reg(s4) << 2);
 aiCar:
-    call.leave(v0, call.reg(a0) + call.reg(s6));
-    call.leave(v0, call.reg(v0) + call.reg(v1));
-    // type: v0 TheGame 0x1b0000
-    call.leave(at, 0xc1a00000); // -20.0f
-    f[1] = call.reg(at);
-    call.leave(s0, element<&TheGame::aiVehicles>(call.reg(v0) + 0x28c0));
-    f[0] = as<Vehicle>(call.reg(s0))->positionWord8;
+    {
+        const uint32_t v0Value10 = call.reg(a0) + call.reg(s6);
+        const uint32_t v0Value11 = v0Value10 + call.reg(v1);
+        // type: v0Value11 TheGame 0x1b0000
+        f[1] = 0xc1a00000u;
+        const uint32_t aiVehicles = element<&TheGame::aiVehicles>(v0Value11 + 0x28c0);
+        f[0] = as<Vehicle>(aiVehicles)->positionWord8;
+        call.leave(at, 0xc1a00000u);
+        call.leave(v0, v0Value11);
+        call.leave(s0, aiVehicles);
+    }
     bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
     call.leave(s1, call.sp() + offsetof(BlowCarsInJetCrashFrame, differenceX));
     if (!bozo::fcond(ctx))
@@ -1501,11 +1778,15 @@ aiPutBack:
     call.leave(t0, 0);
     if (call.callGuest(8, kAddMessage, kAfterAddMessage3)) return;
 afterAddMessage3:
-    call.leave(v0, sdata->game);
-    call.leave(a0, 0x150000);
-    call.leave64(a0, call.reg64(a0) | 0x5290ull);
-    call.leave(a1, call.reg(s0) + 0x1e70);
-    call.leave(a0, call.reg(v0) + call.reg(a0));
+    {
+        const uint32_t game3 = sdata->game;
+        const uint64_t a0Value4 = 0x150000ull | 0x5290ull;
+        const uint32_t a1Value2 = call.reg(s0) + 0x1e70;
+        const uint32_t a0Value5 = game3 + static_cast<uint32_t>(a0Value4);
+        call.leave(v0, game3);
+        call.leave(a0, a0Value5);
+        call.leave(a1, a1Value2);
+    }
     if (call.callGuest(8, kAttractGetClosestPoint, kAfterAttractGetClosestPoint2)) return;
 afterAttractGetClosestPoint2:
     call.leave(a0, sdata->game);
@@ -1516,9 +1797,14 @@ afterGameGetStartPoint2:
     call.leave(a0, sdata->game);
     goto nextAiCar;
 aiHit:
-    call.leave(v0, call.reg(a3) << 2);
-    call.leave(v1, call.sp() + call.reg(v0));
-    call.leave(a0, call.read<uint32_t>(call.reg(v1)));
+    {
+        const uint32_t v0Value12 = call.reg(a3) << 2;
+        const uint32_t v1Value6 = call.sp() + v0Value12;
+        const uint32_t a0Value6 = call.read<uint32_t>(v1Value6);
+        call.leave(v0, v0Value12);
+        call.leave(v1, v1Value6);
+        call.leave(a0, a0Value6);
+    }
     if (call.reg64(a0) != 0)
     {
         call.leave(t0, as<Vehicle>(call.reg(s0))->ownerId);
@@ -1530,12 +1816,17 @@ aiHit:
     call.leave(t0, 0);
     if (call.callGuest(8, kAddMessage, kAfterAddMessage4)) return;
 afterAddMessage4:
-    call.leave(v0, as<Vehicle>(call.reg(s0))->viewIndex);
-    call.leave(a0, 1);
-    call.leave(v0, call.reg(v0) << 2);
-    call.leave(v1, call.sp() + call.reg(v0));
-    call.write<uint32_t>(call.reg(v1), call.reg(a0));
-    call.leave(t0, as<Vehicle>(call.reg(s0))->ownerId);
+    {
+        const uint32_t viewIndex2 = as<Vehicle>(call.reg(s0))->viewIndex;
+        const uint32_t v0Value13 = viewIndex2 << 2;
+        const uint32_t v1Value7 = call.sp() + v0Value13;
+        call.write<uint32_t>(v1Value7, 1u);
+        const uint32_t ownerId2 = as<Vehicle>(call.reg(s0))->ownerId;
+        call.leave(v0, v0Value13);
+        call.leave(v1, v1Value7);
+        call.leave(a0, 1);
+        call.leave(t0, ownerId2);
+    }
 aiDispatch:
     call.move(a1, s5);
     call.leave(a0, sdata->interactives);
@@ -1545,12 +1836,17 @@ aiDispatch:
 afterDispatchHit2:
     call.leave(a0, sdata->game);
 nextAiCar:
-    call.leave(v1, call.reg(a0) + call.reg(s6));
-    call.leave(s4, call.reg(s4) + 1);
-    // type: v1 TheGame 0x1b0000
-    call.leave(v0, fieldAt<&TheGame::activeAiCount>(call.reg(v1) + 0x3dcc));
-    call.leave(v0, static_cast<int64_t>(call.reg64(s4)) < static_cast<int64_t>(call.reg64(v0)));
-    call.leave(v1, call.reg(s4) << 2);
+    {
+        const uint32_t v1Value8 = call.reg(a0) + call.reg(s6);
+        const uint32_t s4Value2 = call.reg(s4) + 1;
+        // type: v1Value8 TheGame 0x1b0000
+        const uint32_t activeAiCount2 = fieldAt<&TheGame::activeAiCount>(v1Value8 + 0x3dcc);
+        const uint32_t v0Value14 = static_cast<int64_t>(wide(s4Value2)) < static_cast<int64_t>(wide(activeAiCount2));
+        const uint32_t v1Value9 = s4Value2 << 2;
+        call.leave(v0, v0Value14);
+        call.leave(v1, v1Value9);
+        call.leave(s4, s4Value2);
+    }
     if (call.reg64(v0) != 0)
     {
         if (call.checkpoint(32, kAiCar)) return;

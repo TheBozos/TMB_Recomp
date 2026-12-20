@@ -21,6 +21,7 @@ using tmb::decomp::records::hierhead;
 using tmb::decomp::records::HierCsPool;
 using tmb::decomp::records::GasTank;
 using tmb::decomp::as;
+using tmb::decomp::wide;
 using tmb::decomp::records::FVector;
 
 // GasTank::InitGasTankBefore()
@@ -81,20 +82,25 @@ TMB_ROUTINE(0x135a00, "InitGasTankAfter__7GasTanki", calls, none)
         return;
     }
     call.open64(0x40, {{s1, 0x10}, {s0, 0}, {ra, 0x20}});
-    call.leave(v0, 0xa);
-    call.move(s1, a1);
-    as<GasTankInitGasTankAfterFrame>(call.sp())->savedF20 = f[20];
-    call.move(s0, a0);
-    call.leave(a0, call.reg(s0) + 0x20);
-    f[20] = 0;
-    as<GasTank>(call.reg(s0))->falling = 0;
-    as<GasTank>(call.reg(s0))->dead = 0;
-    f[12] = f[20];
-    as<GasTank>(call.reg(s0))->landed = 0;
-    f[13] = f[20];
-    as<GasTank>(call.reg(s0))->which = call.reg(s1);
-    f[14] = f[20];
-    as<GasTank>(call.reg(s0))->hitPoints = call.reg(v0);
+    {
+        const uint64_t a1Value = call.reg64(a1);
+        as<GasTankInitGasTankAfterFrame>(call.sp())->savedF20 = f[20];
+        const uint64_t a0Value = call.reg64(a0);
+        const uint32_t a0Value2 = static_cast<uint32_t>(a0Value) + 0x20;
+        f[20] = 0;
+        as<GasTank>(static_cast<uint32_t>(a0Value))->falling = 0;
+        as<GasTank>(static_cast<uint32_t>(a0Value))->dead = 0;
+        f[12] = f[20];
+        as<GasTank>(static_cast<uint32_t>(a0Value))->landed = 0;
+        f[13] = f[20];
+        as<GasTank>(static_cast<uint32_t>(a0Value))->which = static_cast<uint32_t>(a1Value);
+        f[14] = f[20];
+        as<GasTank>(static_cast<uint32_t>(a0Value))->hitPoints = 0xau;
+        call.leave(v0, 0xa);
+        call.leave(a0, a0Value2);
+        call.leave64(s0, a0Value);
+        call.leave64(s1, a1Value);
+    }
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector1)) return;
 afterMathfSetFVector1:
     call.leave(a0, call.reg(s0) + 0x30);
@@ -112,29 +118,41 @@ afterCsCreate:
     as<GasTank>(call.reg(s0))->cs = call.reg(v0);
     if (call.callGuest(8, kHierCsAddToCsList, kAfterHierCsAddToCsList)) return;
 afterHierCsAddToCsList:
-    call.leave(v0, as<GasTank>(call.reg(s0))->cs);
-    // type: v0 HierCsPool
-    call.leave(a1, 0xa);
-    call.leave(v1, as<GasTank>(call.reg(s0))->hier);
-    call.move(a2, s0);
-    call.leave(a0, sdata->interactives);
-    call.leave(a3, call.reg(v0) + 0x10);
-    as<HierCsPool>(call.reg(v0))->epNode = call.reg(v1);
+    {
+        const uint32_t hierCsPool = as<GasTank>(call.reg(s0))->cs;
+        // type: hierCsPool HierCsPool
+        const uint32_t hier = as<GasTank>(call.reg(s0))->hier;
+        const uint64_t s0Value = call.reg64(s0);
+        const uint32_t interactives = sdata->interactives;
+        const uint32_t a3Value = hierCsPool + 0x10;
+        as<HierCsPool>(hierCsPool)->epNode = hier;
+        call.leave(v0, hierCsPool);
+        call.leave(v1, hier);
+        call.leave(a0, interactives);
+        call.leave(a1, 0xa);
+        call.leave64(a2, s0Value);
+        call.leave(a3, a3Value);
+    }
     if (call.callGuest(8, kAdd, kAfterAdd)) return;
 afterAdd:
-    call.leave(v1, as<GasTank>(call.reg(s0))->cs);
-    // type: v1 HierCsPool
-    call.leave(a0, 0xfffc0000);
-    call.leave64(a0, call.reg64(a0) | 0x7full);
-    call.leave64(v0, call.reg64(v0) & 0x7ffull);
-    call.leave(a1, as<HierCsPool>(call.reg(v1))->epNode);
-    // type: a1 hierhead
-    call.leave(v0, call.reg(v0) << 7);
-    call.leave(v1, as<hierhead>(call.reg(a1))->word);
-    call.leave64(v1, call.reg64(v1) & call.reg64(a0));
-    call.leave64(v1, call.reg64(v1) | call.reg64(v0));
-    as<hierhead>(call.reg(a1))->word = call.reg(v1);
-    call.leave(a0, as<GasTank>(call.reg(s0))->cs);
+    {
+        const uint32_t hierCsPool2 = as<GasTank>(call.reg(s0))->cs;
+        // type: hierCsPool2 HierCsPool
+        const uint64_t a0Value3 = 0xfffffffffffc0000ull | 0x7full;
+        const uint64_t v0Value = call.reg64(v0) & 0x7ffull;
+        const uint32_t hierhead2 = as<HierCsPool>(hierCsPool2)->epNode;
+        // type: hierhead2 hierhead
+        const uint32_t v0Value2 = static_cast<uint32_t>(v0Value) << 7;
+        const uint32_t word = as<hierhead>(hierhead2)->word;
+        const uint64_t v1Value = wide(word) & a0Value3;
+        const uint64_t v1Value2 = v1Value | wide(v0Value2);
+        as<hierhead>(hierhead2)->word = static_cast<uint32_t>(v1Value2);
+        const uint32_t cs = as<GasTank>(call.reg(s0))->cs;
+        call.leave(v0, v0Value2);
+        call.leave64(v1, v1Value2);
+        call.leave(a0, cs);
+        call.leave(a1, hierhead2);
+    }
 placeAtStart:
     if (call.reg64(s1) != 0)
         goto secondTank;
@@ -144,11 +162,14 @@ placeAtStart:
     call.leave(a0, call.reg(a0) + 0x10);
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector3)) return;
 afterMathfSetFVector3:
-    call.leave(a0, as<GasTank>(call.reg(s0))->cs);
-    f[12] = f[20];
-    f[14] = call.read<uint32_t>(0x4f7f54); // 2.35619f
-    f[13] = f[12];
-    call.leave(a0, call.reg(a0) + 0x60);
+    {
+        const uint32_t cs2 = as<GasTank>(call.reg(s0))->cs;
+        f[12] = f[20];
+        f[14] = call.read<uint32_t>(0x4f7f54); // 2.35619f
+        f[13] = f[12];
+        const uint32_t a0Value4 = cs2 + 0x60;
+        call.leave(a0, a0Value4);
+    }
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector4)) return;
 afterMathfSetFVector4:
     call.leave(v1, as<GasTank>(call.reg(s0))->cs);
@@ -160,29 +181,40 @@ secondTank:
     call.leave(a0, call.reg(a0) + 0x10);
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector5)) return;
 afterMathfSetFVector5:
-    call.leave(a0, as<GasTank>(call.reg(s0))->cs);
-    f[12] = f[20];
-    f[14] = call.read<uint32_t>(0x4f7f64); // 2.32129f
-    f[13] = f[12];
-    call.leave(a0, call.reg(a0) + 0x60);
+    {
+        const uint32_t cs3 = as<GasTank>(call.reg(s0))->cs;
+        f[12] = f[20];
+        f[14] = call.read<uint32_t>(0x4f7f64); // 2.32129f
+        f[13] = f[12];
+        const uint32_t a0Value5 = cs3 + 0x60;
+        call.leave(a0, a0Value5);
+    }
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector6)) return;
 afterMathfSetFVector6:
     call.leave(v1, as<GasTank>(call.reg(s0))->cs);
 placed:
     // type: v1 HierCsPool
-    call.leave(a0, 1);
-    as<HierCsPool>(call.reg(v1))->drawMe = call.reg(a0);
-    call.leave(v0, as<GasTank>(call.reg(s0))->cs);
-    // type: v0 HierCsPool
-    as<HierCsPool>(call.reg(v0))->collideMe = call.reg(a0);
-    call.leave(a0, as<GasTank>(call.reg(s0))->cs);
-    call.leave(a1, call.reg(a0) + 0x60);
-    call.leave(a0, call.reg(a0) + 0x20);
+    {
+        as<HierCsPool>(call.reg(v1))->drawMe = 1u;
+        const uint32_t hierCsPool3 = as<GasTank>(call.reg(s0))->cs;
+        // type: hierCsPool3 HierCsPool
+        as<HierCsPool>(hierCsPool3)->collideMe = 1u;
+        const uint32_t cs4 = as<GasTank>(call.reg(s0))->cs;
+        const uint32_t a1Value2 = cs4 + 0x60;
+        const uint32_t a0Value6 = cs4 + 0x20;
+        call.leave(v0, hierCsPool3);
+        call.leave(a0, a0Value6);
+        call.leave(a1, a1Value2);
+    }
     if (call.callGuest(8, kMathfRotMatrixRPH, kAfterMathfRotMatrixRPH1)) return;
 afterMathfRotMatrixRPH1:
-    call.leave(a1, as<GasTank>(call.reg(s0))->cs);
-    call.leave(a0, call.reg(s0) + 0x40);
-    call.leave(a1, call.reg(a1) + 0x60);
+    {
+        const uint32_t cs5 = as<GasTank>(call.reg(s0))->cs;
+        const uint32_t a0Value7 = call.reg(s0) + 0x40;
+        const uint32_t a1Value3 = cs5 + 0x60;
+        call.leave(a0, a0Value7);
+        call.leave(a1, a1Value3);
+    }
     if (call.callGuest(8, kMathfRotMatrixRPH, kAfterMathfRotMatrixRPH2)) return;
 afterMathfRotMatrixRPH2:
     call.leave(a0, as<GasTank>(call.reg(s0))->cs);
@@ -235,16 +267,22 @@ TMB_ROUTINE(0x135b88, "InitForReplay__7GasTanki", calls, none)
     call.leave(v0, 0x90);
     call.leave(sp, call.sp() - 0x40);
     call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(a1), call.reg(v0)));
-    call.leave(v1, 0x1a0000);
-    call.leave64(v1, call.reg64(v1) | 0xabc0ull);
-    call.leave(a2, sdata->game);
-    as<GasTankInitForReplayFrame>(call.sp())->savedS0 = call.reg64(s0);
-    call.move(s0, a0);
-    as<GasTankInitForReplayFrame>(call.sp())->savedF20 = f[20];
-    call.leave(v0, call.reg(v0) + call.reg(v1));
-    as<GasTankInitForReplayFrame>(call.sp())->savedRa = call.reg64(ra);
-    f[20] = 0;
-    call.leave(a0, call.reg(a2) + call.reg(v0));
+    {
+        const uint64_t v1Value = 0x1a0000ull | 0xabc0ull;
+        const uint32_t game = sdata->game;
+        as<GasTankInitForReplayFrame>(call.sp())->savedS0 = call.reg64(s0);
+        const uint64_t a0Value = call.reg64(a0);
+        as<GasTankInitForReplayFrame>(call.sp())->savedF20 = f[20];
+        const uint32_t v0Value = call.reg(v0) + static_cast<uint32_t>(v1Value);
+        as<GasTankInitForReplayFrame>(call.sp())->savedRa = call.reg64(ra);
+        f[20] = 0;
+        const uint32_t a0Value2 = game + v0Value;
+        call.leave(v0, v0Value);
+        call.leave64(v1, v1Value);
+        call.leave(a0, a0Value2);
+        call.leave(a2, game);
+        call.leave64(s0, a0Value);
+    }
     if (call.callGuest(8, kInitGasTankAfter, kAfterInitGasTankAfter)) return;
 afterInitGasTankAfter:
     call.move(a0, sp);
@@ -366,29 +404,41 @@ TMB_ROUTINE(0x135c20, "UpdateGasTank__7GasTank", calls, none)
         return;
     }
     call.open64(0xc0, {{s0, 0x40}, {ra, 0x80}, {s3, 0x70}, {s2, 0x60}, {s1, 0x50}});
-    call.leave(v1, 0x4e0000);
-    call.leave(v0, call.reg(v1) + 0x55e0);
-    call.move(s0, a0);
-    as<GasTankUpdateGasTankFrame>(call.sp())->savedF24 = f[24];
-    as<GasTankUpdateGasTankFrame>(call.sp())->savedF23 = f[23];
-    as<GasTankUpdateGasTankFrame>(call.sp())->savedF22 = f[22];
-    as<GasTankUpdateGasTankFrame>(call.sp())->savedF21 = f[21];
-    as<GasTankUpdateGasTankFrame>(call.sp())->savedF20 = f[20];
-    call.leave64(a1, element<&GameConst::gasTankLandingPoints>(call.reg(v1) + 0x55e0));
-    call.leave64(a3, element<&GameConst::gasTankLandingPoints>(call.reg(v0) + 0x18));
-    call.leave64(v1, element<&GameConst::gasTankLandingPoints>(call.reg(v0) + 0x8));
-    call.leave64(a0, element<&GameConst::gasTankLandingPoints>(call.reg(v0) + 0x10));
-    call.leave(a2, as<GasTank>(call.reg(s0))->dead);
-    as<GasTankUpdateGasTankFrame>(call.sp())->landing0 = call.reg64(a1);
-    as<GasTankUpdateGasTankFrame>(call.sp())->landing1 = call.reg64(v1);
-    as<GasTankUpdateGasTankFrame>(call.sp())->landing2 = call.reg64(a0);
-    as<GasTankUpdateGasTankFrame>(call.sp())->landing3 = call.reg64(a3);
+    {
+        const uint64_t a0Value = call.reg64(a0);
+        as<GasTankUpdateGasTankFrame>(call.sp())->savedF24 = f[24];
+        as<GasTankUpdateGasTankFrame>(call.sp())->savedF23 = f[23];
+        as<GasTankUpdateGasTankFrame>(call.sp())->savedF22 = f[22];
+        as<GasTankUpdateGasTankFrame>(call.sp())->savedF21 = f[21];
+        as<GasTankUpdateGasTankFrame>(call.sp())->savedF20 = f[20];
+        const uint64_t gasTankLandingPoints = element<&GameConst::gasTankLandingPoints>(0x4e0000u + 0x55e0);
+        const uint64_t gasTankLandingPoints2 = element<&GameConst::gasTankLandingPoints>(0x4e55e0u + 0x18);
+        const uint64_t gasTankLandingPoints3 = element<&GameConst::gasTankLandingPoints>(0x4e55e0u + 0x8);
+        const uint64_t gasTankLandingPoints4 = element<&GameConst::gasTankLandingPoints>(0x4e55e0u + 0x10);
+        const uint32_t dead = as<GasTank>(static_cast<uint32_t>(a0Value))->dead;
+        as<GasTankUpdateGasTankFrame>(call.sp())->landing0 = gasTankLandingPoints;
+        as<GasTankUpdateGasTankFrame>(call.sp())->landing1 = gasTankLandingPoints3;
+        as<GasTankUpdateGasTankFrame>(call.sp())->landing2 = gasTankLandingPoints4;
+        as<GasTankUpdateGasTankFrame>(call.sp())->landing3 = gasTankLandingPoints2;
+        call.leave(v0, 0x4e55e0u);
+        call.leave64(v1, gasTankLandingPoints3);
+        call.leave64(a0, gasTankLandingPoints4);
+        call.leave64(a1, gasTankLandingPoints);
+        call.leave(a2, dead);
+        call.leave64(a3, gasTankLandingPoints2);
+        call.leave64(s0, a0Value);
+    }
     if (call.reg64(a2) != 0)
         goto done;
-    call.leave(v0, as<GasTank>(call.reg(s0))->cs);
-    // type: v0 HierCsPool
-    call.leave(v1, as<HierCsPool>(call.reg(v0))->epNode);
-    call.leave64(ra, as<GasTankUpdateGasTankFrame>(call.sp())->savedRa);
+    {
+        const uint32_t hierCsPool = as<GasTank>(call.reg(s0))->cs;
+        // type: hierCsPool HierCsPool
+        const uint32_t epNode = as<HierCsPool>(hierCsPool)->epNode;
+        const uint64_t savedRa = as<GasTankUpdateGasTankFrame>(call.sp())->savedRa;
+        call.leave(v0, hierCsPool);
+        call.leave(v1, epNode);
+        call.leave64(ra, savedRa);
+    }
     if (call.reg64(v1) == 0)
         goto restoreS3;
     call.leave(v0, as<GasTank>(call.reg(s0))->falling);
@@ -425,21 +475,33 @@ afterSmoothEasyIn:
     call.move(a2, s2);
     if (call.callGuest(8, kMulTransVec, kAfterMulTransVec)) return;
 afterMulTransVec:
-    call.leave(a0, as<GasTank>(call.reg(s0))->cs);
-    call.move(a2, s2);
-    call.leave(a0, call.reg(a0) + 0x10);
-    call.move(a1, a0);
+    {
+        const uint32_t cs = as<GasTank>(call.reg(s0))->cs;
+        const uint64_t s2Value = call.reg64(s2);
+        const uint32_t a0Value2 = cs + 0x10;
+        call.leave(a0, a0Value2);
+        call.leave(a1, a0Value2);
+        call.leave64(a2, s2Value);
+    }
     if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector1)) return;
 afterMathfAddVector1:
-    call.leave(a0, as<GasTank>(call.reg(s0))->cs);
-    call.leave(a2, call.reg(s0) + 0x20);
-    call.leave(a0, call.reg(a0) + 0x60);
-    call.move(a1, a0);
+    {
+        const uint32_t cs2 = as<GasTank>(call.reg(s0))->cs;
+        const uint32_t a2Value = call.reg(s0) + 0x20;
+        const uint32_t a0Value3 = cs2 + 0x60;
+        call.leave(a0, a0Value3);
+        call.leave(a1, a0Value3);
+        call.leave(a2, a2Value);
+    }
     if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector2)) return;
 afterMathfAddVector2:
-    call.leave(a0, as<GasTank>(call.reg(s0))->cs);
-    call.leave(a1, call.reg(a0) + 0x60);
-    call.leave(a0, call.reg(a0) + 0x20);
+    {
+        const uint32_t cs3 = as<GasTank>(call.reg(s0))->cs;
+        const uint32_t a1Value = cs3 + 0x60;
+        const uint32_t a0Value4 = cs3 + 0x20;
+        call.leave(a0, a0Value4);
+        call.leave(a1, a1Value);
+    }
     if (call.callGuest(8, kMathfRotMatrixRPH, kAfterMathfRotMatrixRPH)) return;
 afterMathfRotMatrixRPH:
     call.leave(a0, as<GasTank>(call.reg(s0))->cs);
@@ -451,25 +513,31 @@ afterMathfRotMatrixRPH:
         call.leave(a1, as<GasTank>(call.reg(s0))->which);
         goto checkLanding;
     }
-    call.leave(at, 0x3f400000); // 0.75f
-    f[0] = call.reg(at);
-    call.leave(a1, call.reg(a0) + 0x10);
-    as<FVector>(call.reg(a0) + 0x10)->z = std::bit_cast<float>(static_cast<uint32_t>(f[1]));
-    call.move(a0, s2);
-    as<GasTank>(call.reg(s0))->verticalSpeed = f[0];
+    {
+        f[0] = 0x3f400000u;
+        const uint32_t a1Value2 = call.reg(a0) + 0x10;
+        as<FVector>(call.reg(a0) + 0x10)->z = std::bit_cast<float>(static_cast<uint32_t>(f[1]));
+        const uint64_t s2Value2 = call.reg64(s2);
+        as<GasTank>(call.reg(s0))->verticalSpeed = f[0];
+        call.leave(at, 0x3f400000);
+        call.leave64(a0, s2Value2);
+        call.leave(a1, a1Value2);
+    }
     if (call.callGuest(8, kMathfCopyVector, kAfterMathfCopyVector)) return;
 afterMathfCopyVector:
-    f[0] = as<GasTankUpdateGasTankFrame>(call.sp())->workZ;
-    call.move(a0, s2);
-    call.leave(at, 0x42600000); // 56.0f
-    f[1] = call.reg(at);
-    call.leave(a1, 5);
-    call.leave(at, 0x40a00000); // 5.0f
-    f[12] = call.reg(at);
-    call.leave(a2, 0);
-    f[0] = bozo::fsub(ctx, f[0], f[1]);
-    f[13] = 0;
-    as<GasTankUpdateGasTankFrame>(call.sp())->workZ = f[0];
+    {
+        f[0] = as<GasTankUpdateGasTankFrame>(call.sp())->workZ;
+        const uint64_t s2Value3 = call.reg64(s2);
+        f[1] = 0x42600000u;
+        f[12] = 0x40a00000u;
+        f[0] = bozo::fsub(ctx, f[0], f[1]);
+        f[13] = 0;
+        as<GasTankUpdateGasTankFrame>(call.sp())->workZ = f[0];
+        call.leave(at, 0x40a00000);
+        call.leave64(a0, s2Value3);
+        call.leave(a1, 5);
+        call.leave(a2, 0);
+    }
     if (call.callGuest(8, kParticleCreateFx, kAfterParticleCreateFx1)) return;
 afterParticleCreateFx1:
     call.move(a0, s2);
@@ -478,10 +546,15 @@ afterPlayCityGasBallBounceSound:
     call.leave(a0, as<GasTank>(call.reg(s0))->cs);
     call.leave(a1, as<GasTank>(call.reg(s0))->which);
 checkLanding:
-    call.leave(s1, call.sp() + offsetof(GasTankUpdateGasTankFrame, landing0));
-    call.leave(a0, call.reg(a0) + 0x10);
-    call.leave(a1, call.reg(a1) << 4);
-    call.leave(a1, call.reg(s1) + call.reg(a1));
+    {
+        const uint32_t s1Value = call.sp() + offsetof(GasTankUpdateGasTankFrame, landing0);
+        const uint32_t a0Value5 = call.reg(a0) + 0x10;
+        const uint32_t a1Value3 = call.reg(a1) << 4;
+        const uint32_t a1Value4 = s1Value + a1Value3;
+        call.leave(a0, a0Value5);
+        call.leave(a1, a1Value4);
+        call.leave(s1, s1Value);
+    }
     if (call.callGuest(8, kMathfManhatDist2D, kAfterMathfManhatDist2D)) return;
 afterMathfManhatDist2D:
     call.leave(at, 0x41a00000); // 20.0f
@@ -495,11 +568,16 @@ afterMathfManhatDist2D:
     call.leave(a1, 1);
     if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch)) return;
 afterHierSetSwitch:
-    call.leave(v0, as<GasTank>(call.reg(s0))->cs);
-    // type: v0 HierCsPool
-    as<HierCsPool>(call.reg(v0))->drawMe = 0;
-    call.leave(v1, as<GasTank>(call.reg(s0))->which);
-    call.move(a0, sp);
+    {
+        const uint32_t hierCsPool2 = as<GasTank>(call.reg(s0))->cs;
+        // type: hierCsPool2 HierCsPool
+        as<HierCsPool>(hierCsPool2)->drawMe = 0;
+        const uint32_t which = as<GasTank>(call.reg(s0))->which;
+        const uint64_t a0Value6 = call.reg64(sp);
+        call.leave(v0, hierCsPool2);
+        call.leave(v1, which);
+        call.leave64(a0, a0Value6);
+    }
     if (call.reg64(v1) != 0)
         goto secondAnimation;
     call.leave(a1, 0x28d6);
@@ -525,57 +603,75 @@ afterAnimationGetHandle2:
 afterAnimationStart2:
     call.leave(v0, sdata->game);
 animationStarted:
-    call.leave(a0, 0x1b0000);
-    call.leave64(a0, call.reg64(a0) | 0x3938ull);
-    call.leave(a1, as<GasTank>(call.reg(s0))->which);
-    f[20] = 0;
-    call.leave(a0, call.reg(v0) + call.reg(a0));
+    {
+        const uint64_t a0Value7 = 0x1b0000ull | 0x3938ull;
+        const uint32_t which2 = as<GasTank>(call.reg(s0))->which;
+        f[20] = 0;
+        const uint32_t a0Value8 = call.reg(v0) + static_cast<uint32_t>(a0Value7);
+        call.leave(a0, a0Value8);
+        call.leave(a1, which2);
+    }
     if (call.callGuest(8, kStartBuildingFallingSound, kAfterStartBuildingFallingSound)) return;
 afterStartBuildingFallingSound:
-    call.leave(at, 0x41700000); // 15.0f
-    f[21] = call.reg(at);
-    f[12] = call.read<uint32_t>(0x4f7f80); // 1.5708f
-    call.move(a0, s2);
-    f[13] = f[20];
-    f[14] = f[20];
+    {
+        f[21] = 0x41700000u;
+        f[12] = call.read<uint32_t>(0x4f7f80); // 1.5708f
+        const uint64_t s2Value4 = call.reg64(s2);
+        f[13] = f[20];
+        f[14] = f[20];
+        call.leave(at, 0x41700000);
+        call.leave64(a0, s2Value4);
+    }
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector)) return;
 afterMathfSetFVector:
-    f[24] = f[20];
-    call.leave(a0, as<GasTank>(call.reg(s0))->cs);
-    call.leave(a1, 0x17);
-    f[12] = f[21];
-    call.leave(a2, 0);
-    call.leave(a0, call.reg(a0) + 0x10);
-    f[13] = f[20];
+    {
+        f[24] = f[20];
+        const uint32_t cs4 = as<GasTank>(call.reg(s0))->cs;
+        f[12] = f[21];
+        const uint32_t a0Value9 = cs4 + 0x10;
+        f[13] = f[20];
+        call.leave(a0, a0Value9);
+        call.leave(a1, 0x17);
+        call.leave(a2, 0);
+    }
     if (call.callGuest(8, kParticleCreateFx, kAfterParticleCreateFx2)) return;
 afterParticleCreateFx2:
-    call.leave(at, 0xc3160000); // -150.0f
-    f[23] = call.reg(at);
-    call.leave(a0, as<GasTank>(call.reg(s0))->cs);
-    call.leave(a1, 3);
-    f[12] = f[21];
-    call.leave(a2, 0);
-    call.leave(a0, call.reg(a0) + 0x10);
-    f[13] = f[20];
+    {
+        f[23] = 0xc3160000u;
+        const uint32_t cs5 = as<GasTank>(call.reg(s0))->cs;
+        f[12] = f[21];
+        const uint32_t a0Value10 = cs5 + 0x10;
+        f[13] = f[20];
+        call.leave(at, 0xc3160000u);
+        call.leave(a0, a0Value10);
+        call.leave(a1, 3);
+        call.leave(a2, 0);
+    }
     if (call.callGuest(8, kParticleCreateFx, kAfterParticleCreateFx3)) return;
 afterParticleCreateFx3:
-    call.leave(at, 0x43160000); // 150.0f
-    f[22] = call.reg(at);
-    call.leave(a0, as<GasTank>(call.reg(s0))->cs);
-    call.leave(a1, 8);
-    f[12] = f[21];
-    call.leave(a2, 0);
-    call.leave(a0, call.reg(a0) + 0x10);
-    f[13] = f[20];
+    {
+        f[22] = 0x43160000u;
+        const uint32_t cs6 = as<GasTank>(call.reg(s0))->cs;
+        f[12] = f[21];
+        const uint32_t a0Value11 = cs6 + 0x10;
+        f[13] = f[20];
+        call.leave(at, 0x43160000);
+        call.leave(a0, a0Value11);
+        call.leave(a1, 8);
+        call.leave(a2, 0);
+    }
     if (call.callGuest(8, kParticleCreateFx, kAfterParticleCreateFx4)) return;
 afterParticleCreateFx4:
-    call.leave(s3, 4);
-    call.leave(a0, as<GasTank>(call.reg(s0))->cs);
-    f[12] = f[21];
-    call.leave(a1, 0x35);
-    call.leave(a2, 0);
-    call.leave(a0, call.reg(a0) + 0x10);
-    f[13] = f[20];
+    {
+        const uint32_t cs7 = as<GasTank>(call.reg(s0))->cs;
+        f[12] = f[21];
+        const uint32_t a0Value12 = cs7 + 0x10;
+        f[13] = f[20];
+        call.leave(a0, a0Value12);
+        call.leave(a1, 0x35);
+        call.leave(a2, 0);
+        call.leave(s3, 4);
+    }
     if (call.callGuest(8, kParticleCreateFx, kAfterParticleCreateFx5)) return;
 afterParticleCreateFx5:
     f[12] = f[23];
@@ -583,38 +679,47 @@ debrisFx:
     f[13] = f[22];
     if (call.callGuest(8, kMathfRandf, kAfterMathfRandf1)) return;
 afterMathfRandf1:
-    call.leave(s3, call.reg(s3) - 0x1);
-    call.leave(v0, as<GasTank>(call.reg(s0))->which);
-    f[12] = f[23];
-    f[13] = f[22];
-    call.leave(v0, call.reg(v0) << 4);
-    call.leave(v0, call.reg(s1) + call.reg(v0));
-    f[1] = call.read<uint32_t>(call.reg(v0));
-    f[1] = bozo::fadd(ctx, f[1], f[0]);
-    as<GasTankUpdateGasTankFrame>(call.sp())->workX = f[1];
+    {
+        const uint32_t s3Value = call.reg(s3) - 0x1;
+        const uint32_t which3 = as<GasTank>(call.reg(s0))->which;
+        f[12] = f[23];
+        f[13] = f[22];
+        const uint32_t v0Value = which3 << 4;
+        const uint32_t v0Value2 = call.reg(s1) + v0Value;
+        f[1] = call.read<uint32_t>(v0Value2);
+        f[1] = bozo::fadd(ctx, f[1], f[0]);
+        as<GasTankUpdateGasTankFrame>(call.sp())->workX = f[1];
+        call.leave(v0, v0Value2);
+        call.leave(s3, s3Value);
+    }
     if (call.callGuest(8, kMathfRandf, kAfterMathfRandf2)) return;
 afterMathfRandf2:
-    call.leave(v0, as<GasTank>(call.reg(s0))->which);
-    f[12] = f[24];
-    call.leave(at, 0x42480000); // 50.0f
-    f[13] = call.reg(at);
-    call.leave(v0, call.reg(v0) << 4);
-    call.leave(v0, call.reg(s1) + call.reg(v0));
-    f[1] = call.read<uint32_t>(call.reg(v0) + 4);
-    f[1] = bozo::fadd(ctx, f[1], f[0]);
-    as<GasTankUpdateGasTankFrame>(call.sp())->workY = f[1];
+    {
+        const uint32_t which4 = as<GasTank>(call.reg(s0))->which;
+        f[12] = f[24];
+        f[13] = 0x42480000u;
+        const uint32_t v0Value3 = which4 << 4;
+        const uint32_t v0Value4 = call.reg(s1) + v0Value3;
+        f[1] = call.read<uint32_t>(v0Value4 + 4);
+        f[1] = bozo::fadd(ctx, f[1], f[0]);
+        as<GasTankUpdateGasTankFrame>(call.sp())->workY = f[1];
+        call.leave(at, 0x42480000);
+        call.leave(v0, v0Value4);
+    }
     if (call.callGuest(8, kMathfRandf, kAfterMathfRandf3)) return;
 afterMathfRandf3:
-    call.leave(v0, as<GasTank>(call.reg(s0))->which);
-    call.leave(at, 0x41700000); // 15.0f
-    f[12] = call.reg(at);
-    call.leave(v0, call.reg(v0) << 4);
-    call.leave(at, 0x41f00000); // 30.0f
-    f[13] = call.reg(at);
-    call.leave(v0, call.reg(s1) + call.reg(v0));
-    f[1] = call.read<uint32_t>(call.reg(v0) + 8);
-    f[1] = bozo::fadd(ctx, f[1], f[0]);
-    as<GasTankUpdateGasTankFrame>(call.sp())->workZ = f[1];
+    {
+        const uint32_t which5 = as<GasTank>(call.reg(s0))->which;
+        f[12] = 0x41700000u;
+        const uint32_t v0Value5 = which5 << 4;
+        f[13] = 0x41f00000u;
+        const uint32_t v0Value6 = call.reg(s1) + v0Value5;
+        f[1] = call.read<uint32_t>(v0Value6 + 8);
+        f[1] = bozo::fadd(ctx, f[1], f[0]);
+        as<GasTankUpdateGasTankFrame>(call.sp())->workZ = f[1];
+        call.leave(at, 0x41f00000);
+        call.leave(v0, v0Value6);
+    }
     if (call.callGuest(8, kMathfRandf, kAfterMathfRandf4)) return;
 afterMathfRandf4:
     f[12] = f[0];
@@ -742,24 +847,30 @@ TMB_ROUTINE(0x135fd8, "UpdateFalling__7GasTank", calls, none)
         return;
     }
     call.open64(0xe0, {{s2, 0xa0}, {s1, 0x90}, {ra, 0xb0}, {s0, 0x80}});
-    call.leave(v1, 0x4e0000);
-    call.leave(v0, call.reg(v1) + 0x5600);
-    call.leave(s2, call.sp() + offsetof(GasTankUpdateFallingFrame, workX));
-    call.move(s1, a0);
-    call.move(a0, s2);
-    as<GasTankUpdateFallingFrame>(call.sp())->savedF22 = f[22];
-    call.leave(a1, 0);
-    as<GasTankUpdateFallingFrame>(call.sp())->savedF21 = f[21];
-    as<GasTankUpdateFallingFrame>(call.sp())->savedF20 = f[20];
-    call.leave64(a2, element<&GameConst::gasTankFallPoints>(call.reg(v1) + 0x5600));
-    call.leave64(t0, element<&GameConst::gasTankFallPoints>(call.reg(v0) + 0x18));
-    call.leave64(a3, element<&GameConst::gasTankFallPoints>(call.reg(v0) + 0x8));
-    call.leave64(v1, element<&GameConst::gasTankFallPoints>(call.reg(v0) + 0x10));
-    as<GasTankUpdateFallingFrame>(call.sp())->landing0 = call.reg64(a2);
-    call.leave(a2, 0x10);
-    as<GasTankUpdateFallingFrame>(call.sp())->landing1 = call.reg64(a3);
-    as<GasTankUpdateFallingFrame>(call.sp())->landing2 = call.reg64(v1);
-    as<GasTankUpdateFallingFrame>(call.sp())->landing3 = call.reg64(t0);
+    {
+        const uint32_t s2Value = call.sp() + offsetof(GasTankUpdateFallingFrame, workX);
+        const uint64_t a0Value = call.reg64(a0);
+        as<GasTankUpdateFallingFrame>(call.sp())->savedF22 = f[22];
+        as<GasTankUpdateFallingFrame>(call.sp())->savedF21 = f[21];
+        as<GasTankUpdateFallingFrame>(call.sp())->savedF20 = f[20];
+        const uint64_t gasTankFallPoints = element<&GameConst::gasTankFallPoints>(0x4e0000u + 0x5600);
+        const uint64_t gasTankFallPoints2 = element<&GameConst::gasTankFallPoints>(0x4e5600u + 0x18);
+        const uint64_t gasTankFallPoints3 = element<&GameConst::gasTankFallPoints>(0x4e5600u + 0x8);
+        const uint64_t gasTankFallPoints4 = element<&GameConst::gasTankFallPoints>(0x4e5600u + 0x10);
+        as<GasTankUpdateFallingFrame>(call.sp())->landing0 = gasTankFallPoints;
+        as<GasTankUpdateFallingFrame>(call.sp())->landing1 = gasTankFallPoints3;
+        as<GasTankUpdateFallingFrame>(call.sp())->landing2 = gasTankFallPoints4;
+        as<GasTankUpdateFallingFrame>(call.sp())->landing3 = gasTankFallPoints2;
+        call.leave(v0, 0x4e5600u);
+        call.leave64(v1, gasTankFallPoints4);
+        call.leave(a0, s2Value);
+        call.leave(a1, 0);
+        call.leave(a2, 0x10);
+        call.leave64(a3, gasTankFallPoints3);
+        call.leave64(t0, gasTankFallPoints2);
+        call.leave64(s1, a0Value);
+        call.leave(s2, s2Value);
+    }
     if (call.callGuest(8, kMemset, kAfterMemset)) return;
 afterMemset:
     call.leave(v1, as<GasTank>(call.reg(s1))->which);
@@ -789,22 +900,28 @@ afterAnimationGetCurrentPercent:
     call.leave(v0, sdata->game);
     if (!bozo::fcond(ctx))
         goto checkDead;
-    call.leave(a0, 0x1b0000);
-    call.leave64(a0, call.reg64(a0) | 0x3938ull);
-    call.leave(a1, as<GasTank>(call.reg(s1))->which);
-    call.leave(at, 0xc3020000); // -130.0f
-    f[21] = call.reg(at);
-    call.leave(a0, call.reg(v0) + call.reg(a0));
+    {
+        const uint64_t a0Value2 = 0x1b0000ull | 0x3938ull;
+        const uint32_t which = as<GasTank>(call.reg(s1))->which;
+        f[21] = 0xc3020000u;
+        const uint32_t a0Value3 = call.reg(v0) + static_cast<uint32_t>(a0Value2);
+        call.leave(at, 0xc3020000u);
+        call.leave(a0, a0Value3);
+        call.leave(a1, which);
+    }
     if (call.callGuest(8, kTerminateBuildingFallingSound, kAfterTerminateBuildingFallingSound)) return;
 afterTerminateBuildingFallingSound:
-    call.leave(at, 0x43020000); // 130.0f
-    f[20] = call.reg(at);
-    call.leave(v0, 1);
-    as<GasTank>(call.reg(s1))->falling = 0;
-    call.leave(a0, as<GasTank>(call.reg(s1))->switchNode);
-    call.leave(a1, 2);
-    as<GasTank>(call.reg(s1))->dead = call.reg(v0);
-    call.leave(s0, 4);
+    {
+        f[20] = 0x43020000u;
+        as<GasTank>(call.reg(s1))->falling = 0;
+        const uint32_t switchNode = as<GasTank>(call.reg(s1))->switchNode;
+        as<GasTank>(call.reg(s1))->dead = 1u;
+        call.leave(at, 0x43020000);
+        call.leave(v0, 1);
+        call.leave(a0, switchNode);
+        call.leave(a1, 2);
+        call.leave(s0, 4);
+    }
     if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch)) return;
 afterHierSetSwitch:
     f[12] = f[21];
@@ -812,39 +929,50 @@ debrisFx:
     f[13] = f[20];
     if (call.callGuest(8, kMathfRandf, kAfterMathfRandf1)) return;
 afterMathfRandf1:
-    call.leave(s0, call.reg(s0) - 0x1);
-    call.leave(v1, as<GasTank>(call.reg(s1))->which);
-    f[12] = f[21];
-    f[13] = f[20];
-    call.leave(v1, call.reg(v1) << 4);
-    call.leave(v0, call.sp() + call.reg(v1));
-    f[1] = call.read<uint32_t>(call.reg(v0));
-    f[1] = bozo::fadd(ctx, f[1], f[0]);
-    as<GasTankUpdateFallingFrame>(call.sp())->workX = f[1];
+    {
+        const uint32_t s0Value = call.reg(s0) - 0x1;
+        const uint32_t which2 = as<GasTank>(call.reg(s1))->which;
+        f[12] = f[21];
+        f[13] = f[20];
+        const uint32_t v1Value = which2 << 4;
+        const uint32_t v0Value = call.sp() + v1Value;
+        f[1] = call.read<uint32_t>(v0Value);
+        f[1] = bozo::fadd(ctx, f[1], f[0]);
+        as<GasTankUpdateFallingFrame>(call.sp())->workX = f[1];
+        call.leave(v0, v0Value);
+        call.leave(v1, v1Value);
+        call.leave(s0, s0Value);
+    }
     if (call.callGuest(8, kMathfRandf, kAfterMathfRandf2)) return;
 afterMathfRandf2:
-    call.leave(v1, as<GasTank>(call.reg(s1))->which);
-    call.leave(at, 0xc1200000); // -10.0f
-    f[12] = call.reg(at);
-    call.leave(v1, call.reg(v1) << 4);
-    call.leave(at, 0x41a00000); // 20.0f
-    f[13] = call.reg(at);
-    call.leave(v0, call.sp() + call.reg(v1));
-    f[1] = call.read<uint32_t>(call.reg(v0) + 4);
-    f[1] = bozo::fadd(ctx, f[1], f[0]);
-    as<GasTankUpdateFallingFrame>(call.sp())->workY = f[1];
+    {
+        const uint32_t which3 = as<GasTank>(call.reg(s1))->which;
+        f[12] = 0xc1200000u;
+        const uint32_t v1Value2 = which3 << 4;
+        f[13] = 0x41a00000u;
+        const uint32_t v0Value2 = call.sp() + v1Value2;
+        f[1] = call.read<uint32_t>(v0Value2 + 4);
+        f[1] = bozo::fadd(ctx, f[1], f[0]);
+        as<GasTankUpdateFallingFrame>(call.sp())->workY = f[1];
+        call.leave(at, 0x41a00000);
+        call.leave(v0, v0Value2);
+        call.leave(v1, v1Value2);
+    }
     if (call.callGuest(8, kMathfRandf, kAfterMathfRandf3)) return;
 afterMathfRandf3:
-    call.leave(v1, as<GasTank>(call.reg(s1))->which);
-    call.leave(at, 0x41f00000); // 30.0f
-    f[12] = call.reg(at);
-    call.leave(v1, call.reg(v1) << 4);
-    call.leave(at, 0x42480000); // 50.0f
-    f[13] = call.reg(at);
-    call.leave(v0, call.sp() + call.reg(v1));
-    f[1] = call.read<uint32_t>(call.reg(v0) + 8);
-    f[1] = bozo::fadd(ctx, f[1], f[0]);
-    as<GasTankUpdateFallingFrame>(call.sp())->workZ = f[1];
+    {
+        const uint32_t which4 = as<GasTank>(call.reg(s1))->which;
+        f[12] = 0x41f00000u;
+        const uint32_t v1Value3 = which4 << 4;
+        f[13] = 0x42480000u;
+        const uint32_t v0Value3 = call.sp() + v1Value3;
+        f[1] = call.read<uint32_t>(v0Value3 + 8);
+        f[1] = bozo::fadd(ctx, f[1], f[0]);
+        as<GasTankUpdateFallingFrame>(call.sp())->workZ = f[1];
+        call.leave(at, 0x42480000);
+        call.leave(v0, v0Value3);
+        call.leave(v1, v1Value3);
+    }
     if (call.callGuest(8, kMathfRandf, kAfterMathfRandf4)) return;
 afterMathfRandf4:
     f[13] = 0;
@@ -879,18 +1007,24 @@ afterMathfRand1:
     f[12] = f[20];
     if (call.callGuest(8, kMathfRandf, kAfterMathfRandf5)) return;
 afterMathfRandf5:
-    call.leave(at, 0x41700000); // 15.0f
-    f[21] = call.reg(at);
-    call.leave(s0, call.sp() + offsetof(GasTankUpdateFallingFrame, headingMatrix));
-    f[12] = f[0];
-    call.move(a0, s0);
+    {
+        f[21] = 0x41700000u;
+        const uint32_t s0Value2 = call.sp() + offsetof(GasTankUpdateFallingFrame, headingMatrix);
+        f[12] = f[0];
+        call.leave(at, 0x41700000);
+        call.leave(a0, s0Value2);
+        call.leave(s0, s0Value2);
+    }
     if (call.callGuest(8, kMathfRotMatrixH, kAfterMathfRotMatrixH1)) return;
 afterMathfRotMatrixH1:
-    call.leave(at, 0x430c0000); // 140.0f
-    f[13] = call.reg(at);
-    call.move(a0, s2);
-    f[12] = f[20];
-    f[14] = f[20];
+    {
+        f[13] = 0x430c0000u;
+        const uint64_t s2Value2 = call.reg64(s2);
+        f[12] = f[20];
+        f[14] = f[20];
+        call.leave(at, 0x430c0000);
+        call.leave64(a0, s2Value2);
+    }
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector1)) return;
 afterMathfSetFVector1:
     call.move(a0, s0);
@@ -898,11 +1032,16 @@ afterMathfSetFVector1:
     call.move(a2, s2);
     if (call.callGuest(8, kMulTransVec, kAfterMulTransVec1)) return;
 afterMulTransVec1:
-    call.leave(a1, as<GasTank>(call.reg(s1))->which);
-    call.move(a0, s2);
-    call.move(a2, s2);
-    call.leave(a1, call.reg(a1) << 4);
-    call.leave(a1, call.sp() + call.reg(a1));
+    {
+        const uint32_t which5 = as<GasTank>(call.reg(s1))->which;
+        const uint64_t s2Value3 = call.reg64(s2);
+        const uint64_t s2Value4 = call.reg64(s2);
+        const uint32_t a1Value = which5 << 4;
+        const uint32_t a1Value2 = call.sp() + a1Value;
+        call.leave64(a0, s2Value3);
+        call.leave(a1, a1Value2);
+        call.leave64(a2, s2Value4);
+    }
     if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector1)) return;
 afterMathfAddVector1:
     call.leave(at, 0x43480000); // 200.0f
@@ -910,14 +1049,18 @@ afterMathfAddVector1:
     f[12] = f[20];
     if (call.callGuest(8, kMathfRandf, kAfterMathfRandf6)) return;
 afterMathfRandf6:
-    call.leave(v0, as<GasTank>(call.reg(s1))->which);
-    f[12] = f[22];
-    f[13] = f[21];
-    call.leave(v0, call.reg(v0) << 4);
-    call.leave(v1, call.sp() + call.reg(v0));
-    f[1] = call.read<uint32_t>(call.reg(v1) + 8);
-    f[1] = bozo::fadd(ctx, f[1], f[0]);
-    as<GasTankUpdateFallingFrame>(call.sp())->workZ = f[1];
+    {
+        const uint32_t which6 = as<GasTank>(call.reg(s1))->which;
+        f[12] = f[22];
+        f[13] = f[21];
+        const uint32_t v0Value4 = which6 << 4;
+        const uint32_t v1Value4 = call.sp() + v0Value4;
+        f[1] = call.read<uint32_t>(v1Value4 + 8);
+        f[1] = bozo::fadd(ctx, f[1], f[0]);
+        as<GasTankUpdateFallingFrame>(call.sp())->workZ = f[1];
+        call.leave(v0, v0Value4);
+        call.leave(v1, v1Value4);
+    }
     if (call.callGuest(8, kMathfRandf, kAfterMathfRandf7)) return;
 afterMathfRandf7:
     f[12] = f[0];
@@ -958,11 +1101,14 @@ afterMathfRandf9:
     call.move(a0, s0);
     if (call.callGuest(8, kMathfRotMatrixH, kAfterMathfRotMatrixH2)) return;
 afterMathfRotMatrixH2:
-    call.leave(at, 0x43160000); // 150.0f
-    f[13] = call.reg(at);
-    call.move(a0, s2);
-    f[12] = f[20];
-    f[14] = f[20];
+    {
+        f[13] = 0x43160000u;
+        const uint64_t s2Value5 = call.reg64(s2);
+        f[12] = f[20];
+        f[14] = f[20];
+        call.leave(at, 0x43160000);
+        call.leave64(a0, s2Value5);
+    }
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector2)) return;
 afterMathfSetFVector2:
     call.move(a0, s0);
@@ -970,11 +1116,16 @@ afterMathfSetFVector2:
     call.move(a2, s2);
     if (call.callGuest(8, kMulTransVec, kAfterMulTransVec2)) return;
 afterMulTransVec2:
-    call.leave(a1, as<GasTank>(call.reg(s1))->which);
-    call.move(a0, s2);
-    call.move(a2, s2);
-    call.leave(a1, call.reg(a1) << 4);
-    call.leave(a1, call.sp() + call.reg(a1));
+    {
+        const uint32_t which7 = as<GasTank>(call.reg(s1))->which;
+        const uint64_t s2Value6 = call.reg64(s2);
+        const uint64_t s2Value7 = call.reg64(s2);
+        const uint32_t a1Value3 = which7 << 4;
+        const uint32_t a1Value4 = call.sp() + a1Value3;
+        call.leave64(a0, s2Value6);
+        call.leave(a1, a1Value4);
+        call.leave64(a2, s2Value7);
+    }
     if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector2)) return;
 afterMathfAddVector2:
     call.leave(at, 0xc1200000); // -10.0f
@@ -982,15 +1133,19 @@ afterMathfAddVector2:
     f[13] = f[21];
     if (call.callGuest(8, kMathfRandf, kAfterMathfRandf10)) return;
 afterMathfRandf10:
-    call.leave(v0, as<GasTank>(call.reg(s1))->which);
-    f[13] = f[21];
-    call.leave(at, 0x41f00000); // 30.0f
-    f[12] = call.reg(at);
-    call.leave(v0, call.reg(v0) << 4);
-    call.leave(v1, call.sp() + call.reg(v0));
-    f[1] = call.read<uint32_t>(call.reg(v1) + 8);
-    f[1] = bozo::fadd(ctx, f[1], f[0]);
-    as<GasTankUpdateFallingFrame>(call.sp())->workZ = f[1];
+    {
+        const uint32_t which8 = as<GasTank>(call.reg(s1))->which;
+        f[13] = f[21];
+        f[12] = 0x41f00000u;
+        const uint32_t v0Value5 = which8 << 4;
+        const uint32_t v1Value5 = call.sp() + v0Value5;
+        f[1] = call.read<uint32_t>(v1Value5 + 8);
+        f[1] = bozo::fadd(ctx, f[1], f[0]);
+        as<GasTankUpdateFallingFrame>(call.sp())->workZ = f[1];
+        call.leave(at, 0x41f00000);
+        call.leave(v0, v0Value5);
+        call.leave(v1, v1Value5);
+    }
     if (call.callGuest(8, kMathfRandf, kAfterMathfRandf11)) return;
 afterMathfRandf11:
     call.move(a0, s2);
@@ -1044,10 +1199,14 @@ TMB_ROUTINE(0x136378, "TakeHit__7GasTankP8_fvectorii", calls, none)
         return;
     }
     call.open64(0x30, {{s0, 0}, {ra, 0x10}});
-    call.move(s0, a0);
-    as<GasTankTakeHitFrame>(call.sp())->savedF21 = f[21];
-    as<GasTankTakeHitFrame>(call.sp())->savedF20 = f[20];
-    call.leave(v0, as<GasTank>(call.reg(s0))->hitPoints);
+    {
+        const uint64_t a0Value = call.reg64(a0);
+        as<GasTankTakeHitFrame>(call.sp())->savedF21 = f[21];
+        as<GasTankTakeHitFrame>(call.sp())->savedF20 = f[20];
+        const uint32_t hitPoints = as<GasTank>(static_cast<uint32_t>(a0Value))->hitPoints;
+        call.leave(v0, hitPoints);
+        call.leave64(s0, a0Value);
+    }
     {
         const bool c = static_cast<int64_t>(call.reg64(v0)) <= 0;
         call.leave(v0, call.reg(v0) - call.reg(a2));
@@ -1057,49 +1216,62 @@ TMB_ROUTINE(0x136378, "TakeHit__7GasTankP8_fvectorii", calls, none)
     as<GasTank>(call.reg(s0))->hitPoints = call.reg(v0);
     if (static_cast<int64_t>(call.reg64(v0)) > 0)
         goto done;
-    call.leave(at, 0x41200000); // 10.0f
-    f[21] = call.reg(at);
-    call.leave(v0, 1);
-    f[20] = 0;
-    call.leave(a1, 0x17);
-    call.leave(a0, as<GasTank>(call.reg(s0))->cs);
-    f[12] = f[21];
-    call.leave(at, 0x3fc00000); // 1.5f
-    f[0] = call.reg(at);
-    f[13] = f[20];
-    as<GasTank>(call.reg(s0))->landed = 0;
-    call.leave(a2, 0);
-    as<GasTank>(call.reg(s0))->falling = call.reg(v0);
-    call.leave(a0, call.reg(a0) + 0x10);
-    as<GasTank>(call.reg(s0))->verticalSpeed = f[0];
+    {
+        f[21] = 0x41200000u;
+        f[20] = 0;
+        const uint32_t cs = as<GasTank>(call.reg(s0))->cs;
+        f[12] = f[21];
+        f[0] = 0x3fc00000u;
+        f[13] = f[20];
+        as<GasTank>(call.reg(s0))->landed = 0;
+        as<GasTank>(call.reg(s0))->falling = 1u;
+        const uint32_t a0Value2 = cs + 0x10;
+        as<GasTank>(call.reg(s0))->verticalSpeed = f[0];
+        call.leave(at, 0x3fc00000);
+        call.leave(v0, 1);
+        call.leave(a0, a0Value2);
+        call.leave(a1, 0x17);
+        call.leave(a2, 0);
+    }
     if (call.callGuest(8, kParticleCreateFx, kAfterParticleCreateFx1)) return;
 afterParticleCreateFx1:
-    call.leave(a0, as<GasTank>(call.reg(s0))->cs);
-    f[12] = f[21];
-    f[13] = f[20];
-    call.leave(a1, 3);
-    call.leave(a2, 0);
-    call.leave(a0, call.reg(a0) + 0x10);
+    {
+        const uint32_t cs2 = as<GasTank>(call.reg(s0))->cs;
+        f[12] = f[21];
+        f[13] = f[20];
+        const uint32_t a0Value3 = cs2 + 0x10;
+        call.leave(a0, a0Value3);
+        call.leave(a1, 3);
+        call.leave(a2, 0);
+    }
     if (call.callGuest(8, kParticleCreateFx, kAfterParticleCreateFx2)) return;
 afterParticleCreateFx2:
-    call.leave(a0, as<GasTank>(call.reg(s0))->cs);
-    f[12] = f[21];
-    f[13] = f[20];
-    call.leave(a1, 8);
-    call.leave(a2, 0);
-    call.leave(a0, call.reg(a0) + 0x10);
+    {
+        const uint32_t cs3 = as<GasTank>(call.reg(s0))->cs;
+        f[12] = f[21];
+        f[13] = f[20];
+        const uint32_t a0Value4 = cs3 + 0x10;
+        call.leave(a0, a0Value4);
+        call.leave(a1, 8);
+        call.leave(a2, 0);
+    }
     if (call.callGuest(8, kParticleCreateFx, kAfterParticleCreateFx3)) return;
 afterParticleCreateFx3:
-    call.leave(a0, as<GasTank>(call.reg(s0))->cs);
-    f[12] = f[21];
-    f[13] = f[20];
-    call.leave64(ra, as<GasTankTakeHitFrame>(call.sp())->savedRa);
-    call.leave64(s0, as<GasTankTakeHitFrame>(call.sp())->savedS0);
-    call.leave(a1, 0x35);
-    f[21] = as<GasTankTakeHitFrame>(call.sp())->savedF21;
-    call.leave(a0, call.reg(a0) + 0x10);
-    f[20] = as<GasTankTakeHitFrame>(call.sp())->savedF20;
-    call.leave(a2, 0);
+    {
+        const uint32_t cs4 = as<GasTank>(call.reg(s0))->cs;
+        f[12] = f[21];
+        f[13] = f[20];
+        const uint64_t savedRa = as<GasTankTakeHitFrame>(call.sp())->savedRa;
+        const uint64_t savedS0 = as<GasTankTakeHitFrame>(call.sp())->savedS0;
+        f[21] = as<GasTankTakeHitFrame>(call.sp())->savedF21;
+        const uint32_t a0Value5 = cs4 + 0x10;
+        f[20] = as<GasTankTakeHitFrame>(call.sp())->savedF20;
+        call.leave(a0, a0Value5);
+        call.leave(a1, 0x35);
+        call.leave(a2, 0);
+        call.leave64(s0, savedS0);
+        call.leave64(ra, savedRa);
+    }
     call.leave(sp, call.sp() + 0x30);
     call.jumpGuest(kParticleCreateFx);
     return;

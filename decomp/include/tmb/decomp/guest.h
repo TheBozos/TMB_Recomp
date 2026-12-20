@@ -73,6 +73,10 @@ namespace tmb::decomp
     template <typename T>
     inline As<T> as(uint32_t address) { return As<T>{address}; }
 
+    // A 32-bit value as a register holds it: sign-extended to 64 bits (what call.leave stores; the naming pass's
+    // 64-bit read of a local that stands for a register).
+    inline uint64_t wide(uint32_t v) { return static_cast<uint64_t>(static_cast<int64_t>(static_cast<int32_t>(v))); }
+
     // An element of a record's table reached through a pointer the routine made by adding an index to the table's
     // base: element<&Hud::blipX>(call.reg(v0)) is blipX's element at that address, whichever index it is.
     template <auto Member>

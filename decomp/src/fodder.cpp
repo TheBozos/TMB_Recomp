@@ -28,6 +28,7 @@ using tmb::decomp::records::hierswitch;
 using tmb::decomp::records::TheGame;
 using tmb::decomp::records::AttractPoint;
 using tmb::decomp::as;
+using tmb::decomp::wide;
 using tmb::decomp::records::Vehicle;
 
 namespace
@@ -131,9 +132,12 @@ TMB_ROUTINE(0x12adf0, "highwayFodderInit__7Vehicle", calls, none)
     {
     case 0:
         call.open64(0x20, {{s0, 0}, {ra, 0x10}});
-        call.leave(v0, 3);
-        call.move(s0, a0);
-        as<Vehicle>(call.reg(s0))->state = 3;
+        {
+            const uint64_t a0Value = call.reg64(a0);
+            as<Vehicle>(static_cast<uint32_t>(a0Value))->state = 3;
+            call.leave(v0, 3);
+            call.leave64(s0, a0Value);
+        }
         if (call.callGuest(8, kVehicleInit, kInited))
             return;
         break;
@@ -441,13 +445,16 @@ TMB_ROUTINE(0x12b7a8, "fodderUpdateBlinkers__7Vehicle", calls, none)
             call.write<uint32_t>(vehicle + timerAt, 0);
         else
         {
-            call.write<uint32_t>(vehicle + timerAt, 15);
-            const uint32_t child = as<hierswitch>(sw)->selected;
-            call.leave(v0, child - 1);
-            const bool lit = call.reg64(v0) < 2; // child 1 or 2
-            call.leave64(v0, lit);
-            callee = lit ? kBlinkerOffState : kBlinkerOnState;
-            back = lit ? off : on;
+            {
+                call.write<uint32_t>(vehicle + timerAt, 15);
+                const uint32_t child = as<hierswitch>(sw)->selected;
+                const uint32_t v0Value = child - 1;
+                const bool lit = wide(v0Value) < 2; // child 1 or 2
+                const uint64_t v0Value2 = lit;
+                callee = lit ? kBlinkerOffState : kBlinkerOnState;
+                back = lit ? off : on;
+                call.leave64(v0, v0Value2);
+            }
         }
         call.move(a0, s0);
         return call.callGuest(8, callee, back) ? kLeft : kCalled;
@@ -606,8 +613,10 @@ TMB_ROUTINE(0x12b560, "fodderUpdateInputs__7Vehicle", calls, none)
         // type: first hierhead
         call.leave(v1, first);
         const uint32_t top = as<hierhead>(first)->word >> 18;
-        call.leave(v0, top);
-        call.leave(v0, top < 0x400);
+        {
+            const uint32_t v0Value = top < 0x400;
+            call.leave(v0, v0Value);
+        }
         if (top < 0x400)
             call.leave(a1, 420);
         else
@@ -1197,10 +1206,16 @@ TMB_ROUTINE(0x12b418, "fodderRespawn__7Vehicle", calls, none)
     // The test of vehicle s0 (index): the difference of its cs and the record (at sp).
     const auto test = [&] {
         // type: v1 TheGame 0x14c0d0
-        call.leave(v1, call.reg(v1) + call.reg(v0));
-        call.move(a0, sp);
-        call.leave(a2, element<&Camera::cs>(call.reg(v1) + 0x42a0) + 0x10);
-        call.move(a1, s2);
+        {
+            const uint32_t v1Value = call.reg(v1) + call.reg(v0);
+            const uint64_t a0Value = call.reg64(sp);
+            const uint32_t a2Value = element<&Camera::cs>(v1Value + 0x42a0) + 0x10;
+            const uint64_t s2Value = call.reg64(s2);
+            call.leave(v1, v1Value);
+            call.leave64(a0, a0Value);
+            call.leave64(a1, s2Value);
+            call.leave(a2, a2Value);
+        }
         return call.callGuest(8, kMathfSubVector, kSubtracted);
     };
     bool clear = false;
@@ -1223,14 +1238,21 @@ TMB_ROUTINE(0x12b418, "fodderRespawn__7Vehicle", calls, none)
     case kRolled:
     {
         const uint32_t game = sdata->game;
-        call.leave(a2, game);
-        call.move(s4, v0);
-        call.leave(a0, call.reg(s4) << 5);
-        call.leave(s0, game + call.reg(s0));
-        // type: s0 TheGame 0x1591b0
-        call.leave(v0, call.read<uint32_t>(call.reg(s0)));
-        call.leave(s2, call.reg(v0) + call.reg(a0));
-        // type: s2 AttractPoint
+        {
+            const uint64_t v0Value = call.reg64(v0);
+            const uint32_t a0Value2 = static_cast<uint32_t>(v0Value) << 5;
+            const uint32_t s0Value = game + call.reg(s0);
+            // type: s0Value TheGame 0x1591b0
+            const uint32_t v0Value2 = call.read<uint32_t>(s0Value);
+            const uint32_t attractPoint = v0Value2 + a0Value2;
+            // type: attractPoint AttractPoint
+            call.leave(v0, v0Value2);
+            call.leave(a0, a0Value2);
+            call.leave(a2, game);
+            call.leave(s0, s0Value);
+            call.leave(s2, attractPoint);
+            call.leave64(s4, v0Value);
+        }
         const uint32_t occupant = as<AttractPoint>(call.reg(s2))->occupants;
         call.leave(v1, occupant);
         if (occupant != 0)
@@ -1357,24 +1379,31 @@ TMB_ROUTINE(0x12b380, "fodderInit__7Vehicle", calls, none)
         return;
     }
     call.open64(0x20, {{s0, 0}, {ra, 0x10}});
-    call.leave(v0, 3);
-    call.move(s0, a0);
-    as<Vehicle>(call.reg(s0))->state = call.reg(v0);
+    {
+        const uint64_t a0Value = call.reg64(a0);
+        as<Vehicle>(static_cast<uint32_t>(a0Value))->state = 3u;
+        call.leave(v0, 3);
+        call.leave64(s0, a0Value);
+    }
     if (call.callGuest(8, kVehicleInit, kAfterVehicleInit)) return;
 afterVehicleInit:
-    call.leave(a0, sdata->game);
-    call.leave(v0, 0x150000);
-    call.leave(v1, 0x1b0000);
-    call.leave64(v0, call.reg64(v0) | 0x91b0ull);
-    call.leave(v1, call.reg(a0) + call.reg(v1));
-    as<Vehicle>(call.reg(s0))->fullCollisionTest = 0;
-    call.leave(a0, call.reg(a0) + call.reg(v0));
-    as<Vehicle>(call.reg(s0))->lightState = 0;
-    // type: a0 TheGame 0x1591b0
-    call.leave(a1, call.read<uint32_t>(call.reg(a0) + 0x248));
-    // type: v1 TheGame 0x1b0000
-    call.leave(a0, fieldAt<&TheGame::fodderCount>(call.reg(v1) + 0x3dc8));
-    call.leave(v0, static_cast<int64_t>(call.reg64(a0)) < static_cast<int64_t>(call.reg64(a1)));
+    {
+        const uint32_t game = sdata->game;
+        const uint64_t v0Value = 0x150000ull | 0x91b0ull;
+        const uint32_t v1Value = game + 0x1b0000u;
+        as<Vehicle>(call.reg(s0))->fullCollisionTest = 0;
+        const uint32_t a0Value2 = game + static_cast<uint32_t>(v0Value);
+        as<Vehicle>(call.reg(s0))->lightState = 0;
+        // type: a0Value2 TheGame 0x1591b0
+        const uint32_t a1Value = call.read<uint32_t>(a0Value2 + 0x248);
+        // type: v1Value TheGame 0x1b0000
+        const uint32_t fodderCount = fieldAt<&TheGame::fodderCount>(v1Value + 0x3dc8);
+        const uint32_t v0Value2 = static_cast<int64_t>(wide(fodderCount)) < static_cast<int64_t>(wide(a1Value));
+        call.leave(v0, v0Value2);
+        call.leave(v1, v1Value);
+        call.leave(a0, fodderCount);
+        call.leave(a1, a1Value);
+    }
     if (call.reg64(v0) == 0)
     {
         call.leave(v0, as<Vehicle>(call.reg(s0))->playerIndex);
@@ -1639,12 +1668,17 @@ afterTimerGetFieldCount2:
     call.leave(v0, sdata->whichChild_796);
     if (call.reg64(a1) == call.reg64(s1))
         goto stepLeft;
-    call.leave(a0, as<Vehicle>(call.reg(s0))->rightSignalSwitch);
-    // type: a0 hierswitch
-    call.leave(v0, call.reg(v0) + 1);
-    sdata->whichChild_796 = call.reg(v0);
-    call.leave(v1, as<hierswitch>(call.reg(a0))->childCount);
-    call.leave(v0, static_cast<int64_t>(call.reg64(v0)) < static_cast<int64_t>(call.reg64(v1)));
+    {
+        const uint32_t hierswitch2 = as<Vehicle>(call.reg(s0))->rightSignalSwitch;
+        // type: hierswitch2 hierswitch
+        const uint32_t v0Value = call.reg(v0) + 1;
+        sdata->whichChild_796 = v0Value;
+        const uint32_t childCount = as<hierswitch>(hierswitch2)->childCount;
+        const uint32_t v0Value2 = static_cast<int64_t>(wide(v0Value)) < static_cast<int64_t>(wide(childCount));
+        call.leave(v0, v0Value2);
+        call.leave(v1, childCount);
+        call.leave(a0, hierswitch2);
+    }
     if (call.reg64(v0) != 0)
         goto showSwitch;
     sdata->whichChild_796 = 0;
@@ -1652,13 +1686,18 @@ afterTimerGetFieldCount2:
     sdata->whichSwitch_797 = 0;
     goto showSwitch;
 stepHeadlights:
-    call.leave(v0, sdata->whichChild_796);
-    call.leave(a0, as<Vehicle>(call.reg(s0))->headlightSwitch);
-    // type: a0 hierswitch
-    call.leave(v0, call.reg(v0) + 1);
-    sdata->whichChild_796 = call.reg(v0);
-    call.leave(v1, as<hierswitch>(call.reg(a0))->childCount);
-    call.leave(v0, static_cast<int64_t>(call.reg64(v0)) < static_cast<int64_t>(call.reg64(v1)));
+    {
+        const uint32_t whichChild_796 = sdata->whichChild_796;
+        const uint32_t hierswitch3 = as<Vehicle>(call.reg(s0))->headlightSwitch;
+        // type: hierswitch3 hierswitch
+        const uint32_t v0Value3 = whichChild_796 + 1;
+        sdata->whichChild_796 = v0Value3;
+        const uint32_t childCount2 = as<hierswitch>(hierswitch3)->childCount;
+        const uint32_t v0Value4 = static_cast<int64_t>(wide(v0Value3)) < static_cast<int64_t>(wide(childCount2));
+        call.leave(v0, v0Value4);
+        call.leave(v1, childCount2);
+        call.leave(a0, hierswitch3);
+    }
     if (call.reg64(v0) != 0)
         goto showSwitch;
     sdata->whichChild_796 = 0;
@@ -1666,12 +1705,17 @@ stepHeadlights:
     sdata->whichSwitch_797 = call.reg(s1);
     goto showSwitch;
 stepLeft:
-    call.leave(a0, as<Vehicle>(call.reg(s0))->leftSignalSwitch);
-    // type: a0 hierswitch
-    call.leave(v0, call.reg(v0) + 1);
-    sdata->whichChild_796 = call.reg(v0);
-    call.leave(v1, as<hierswitch>(call.reg(a0))->childCount);
-    call.leave(v0, static_cast<int64_t>(call.reg64(v0)) < static_cast<int64_t>(call.reg64(v1)));
+    {
+        const uint32_t hierswitch4 = as<Vehicle>(call.reg(s0))->leftSignalSwitch;
+        // type: hierswitch4 hierswitch
+        const uint32_t v0Value5 = call.reg(v0) + 1;
+        sdata->whichChild_796 = v0Value5;
+        const uint32_t childCount3 = as<hierswitch>(hierswitch4)->childCount;
+        const uint32_t v0Value6 = static_cast<int64_t>(wide(v0Value5)) < static_cast<int64_t>(wide(childCount3));
+        call.leave(v0, v0Value6);
+        call.leave(v1, childCount3);
+        call.leave(a0, hierswitch4);
+    }
     if (call.reg64(v0) != 0)
         goto showSwitch;
     call.leave(a1, 2);
@@ -1709,10 +1753,13 @@ afterHierSetSwitch4:
     as<Vehicle>(call.reg(s0))->flags478Byte1 = 0;
     if (call.reg64(s1) == 0)
         goto readBlinkers;
-    call.leave(v0, as<Vehicle>(call.reg(s0))->headlightSwitch);
-    call.leave(a0, 0x4e0000);
-    call.leave(a1, sdata->whichChild_796);
-    call.leave(a0, call.reg(a0) + 0x5150);
+    {
+        const uint32_t headlightSwitch = as<Vehicle>(call.reg(s0))->headlightSwitch;
+        const uint32_t whichChild_7962 = sdata->whichChild_796;
+        call.leave(v0, headlightSwitch);
+        call.leave(a0, 0x4e5150u);
+        call.leave(a1, whichChild_7962);
+    }
     goto printChild;
 checkRightSwitch:
     {
@@ -1749,10 +1796,13 @@ afterHierSetSwitch6:
     as<Vehicle>(call.reg(s0))->flags478Byte1 = 0;
     if (call.reg64(s1) == 0)
         goto readBlinkers;
-    call.leave(v0, as<Vehicle>(call.reg(s0))->rightSignalSwitch);
-    call.leave(a0, 0x4e0000);
-    call.leave(a1, sdata->whichChild_796);
-    call.leave(a0, call.reg(a0) + 0x5178);
+    {
+        const uint32_t rightSignalSwitch = as<Vehicle>(call.reg(s0))->rightSignalSwitch;
+        const uint32_t whichChild_7963 = sdata->whichChild_796;
+        call.leave(v0, rightSignalSwitch);
+        call.leave(a0, 0x4e5178u);
+        call.leave(a1, whichChild_7963);
+    }
 printChild:
     // type: v0 hierswitch
     call.leave(a2, as<hierswitch>(call.reg(v0))->childCount);
@@ -1794,12 +1844,16 @@ afterHierSetSwitch8:
     as<Vehicle>(call.reg(s0))->flags478Byte1 = 0;
     if (call.reg64(s1) == 0)
         goto readBlinkers;
-    call.leave(v0, as<Vehicle>(call.reg(s0))->leftSignalSwitch);
-    // type: v0 hierswitch
-    call.leave(a0, 0x4e0000);
-    call.leave(a1, sdata->whichChild_796);
-    call.leave(a0, call.reg(a0) + 0x51a8);
-    call.leave(a2, as<hierswitch>(call.reg(v0))->childCount);
+    {
+        const uint32_t hierswitch5 = as<Vehicle>(call.reg(s0))->leftSignalSwitch;
+        // type: hierswitch5 hierswitch
+        const uint32_t whichChild_7964 = sdata->whichChild_796;
+        const uint32_t childCount4 = as<hierswitch>(hierswitch5)->childCount;
+        call.leave(v0, hierswitch5);
+        call.leave(a0, 0x4e51a8u);
+        call.leave(a1, whichChild_7964);
+        call.leave(a2, childCount4);
+    }
     if (call.callGuest(8, kPrintf21d1c8, kAfterPrintLeft)) return;
 afterPrintLeft:
     call.leave(v1, sdata->whichChild_796);
@@ -1808,8 +1862,9 @@ afterPrintLeft:
         call.leave(v0, as<Vehicle>(call.reg(s0))->leftBlinkTimer);
         goto blinkers;
     }
-    call.leave(a0, 0x500000);
-    call.leave(a0, call.reg(a0) - 0x5660);
+    {
+        call.leave(a0, 0x4fa9a0u);
+    }
     if (call.callGuest(8, kPrintf21d1c8, kAfterPrintNewline)) return;
 afterPrintNewline:
     call.leave(v0, as<Vehicle>(call.reg(s0))->leftBlinkTimer);
@@ -1854,8 +1909,11 @@ afterFodderUpdateBrakeLights:
 checkHold:
     if (call.reg64(v0) == 0)
         goto steer;
-    call.leave(v0, as<Vehicle>(call.reg(s0))->framesSinceCarHit);
-    call.leave(v0, static_cast<int64_t>(call.reg64(v0)) < 121);
+    {
+        const uint32_t framesSinceCarHit = as<Vehicle>(call.reg(s0))->framesSinceCarHit;
+        const uint32_t v0Value7 = static_cast<int64_t>(wide(framesSinceCarHit)) < 121;
+        call.leave(v0, v0Value7);
+    }
     if (call.reg64(v0) == 0)
     {
         as<Vehicle>(call.reg(s0))->wallSpin = 0;
@@ -1867,9 +1925,13 @@ steer:
     call.leave(a0, as<Vehicle>(call.reg(s0))->highwayDriver);
     if (call.callGuest(8, kUpdateSteering, kAfterUpdateSteering)) return;
 afterUpdateSteering:
-    call.leave(v0, as<Vehicle>(call.reg(s0))->contactMode);
-    call.leave(v0, static_cast<int64_t>(call.reg64(v0)) < 3);
-    call.leave64(ra, as<VehicleHighwayFodderUpdateInputsFrame>(call.sp())->savedRa);
+    {
+        const uint32_t contactMode = as<Vehicle>(call.reg(s0))->contactMode;
+        const uint32_t v0Value8 = static_cast<int64_t>(wide(contactMode)) < 3;
+        const uint64_t savedRa = as<VehicleHighwayFodderUpdateInputsFrame>(call.sp())->savedRa;
+        call.leave(v0, v0Value8);
+        call.leave64(ra, savedRa);
+    }
     if (call.reg64(v0) != 0)
         goto exit;
     call.leave(v0, as<Vehicle>(call.reg(s0))->airborne);

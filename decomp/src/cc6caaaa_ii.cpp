@@ -17,6 +17,7 @@ using tmb::decomp::records::QwData;
 using namespace tmb::decomp::frames;
 using tmb::decomp::element;
 using tmb::decomp::as;
+using tmb::decomp::wide;
 using tmb::decomp::records::GameData;
 
 // int iLoadbarCB(int arg) (the load bar's vsync callback, compiled with a frame pointer): fp = sp; arg at fp +0;
@@ -82,12 +83,13 @@ havePacket:
     if (call.callGuest(8, kSceGsSyncPath, kSent))
         return;
 sent:
-    call.leave(a0, 0x4e0000);
-    call.leave(a0, call.reg(a0) + 0x340); // viewDb
-    call.leave(a1, 0x750000);
-    call.leave(a1, call.read<uint32_t>(call.reg(a1) - 0x5d60)); // oddOrEvenFrame_6
-    call.leave(a2, 0);
-    call.leave(a3, 1);
+    {
+        const uint32_t a1Value = call.read<uint32_t>(0x750000u - 0x5d60); // oddOrEvenFrame_6
+        call.leave(a0, sym::viewDb.address);
+        call.leave(a1, a1Value);
+        call.leave(a2, 0);
+        call.leave(a3, 1);
+    }
     if (call.callGuest(8, kIeGsSwapDBuffDc, kSwapped))
         return;
 swapped:
@@ -96,13 +98,15 @@ swapped:
     if (call.callGuest(8, kSceGsSyncPath, kSynced))
         return;
 synced:
-    call.leave(v0, 0x750000);
-    call.leave(v0, call.read<uint32_t>(call.reg(v0) - 0x5d60)); // oddOrEvenFrame_6
-    call.leave64(v1, call.reg64(v0) ^ 0x0ull);
-    call.leave(v0, call.reg64(v1) < 0x1ull);
-    call.leave(at, 0x750000);
-    call.write<uint32_t>(call.reg(at) - 0x5d60, call.reg(v0)); // oddOrEvenFrame_6
-    call.leave(v0, 0);
+    {
+        const uint32_t v0Value = call.read<uint32_t>(0x750000u - 0x5d60); // oddOrEvenFrame_6
+        const uint64_t v1Value = wide(v0Value) ^ 0x0ull;
+        const uint32_t v0Value2 = v1Value < 0x1ull;
+        call.write<uint32_t>(0x750000u - 0x5d60, v0Value2); // oddOrEvenFrame_6
+        call.leave(at, 0x750000);
+        call.leave(v0, 0);
+        call.leave64(v1, v1Value);
+    }
     goto epilogue;
 epilogue:
     call.move(sp, fp);
@@ -163,51 +167,42 @@ TMB_ROUTINE(0x202238, "updateBarVSyncCallback__Fi", calls, none)
         return;
     }
     call.open64(0x40, {{ra, 0x30}, {fp, 0x20}});
-    call.move(fp, sp);
-    as<UpdateBarVSyncCallbackFrame>(call.reg(fp))->cause = call.reg(a0);
-    call.leave(v0, 0x4e0000);
-    call.leave(v0, element<&GameData::loadbarBuf>(sym::loadbarBuf).qwordCount);
-    as<UpdateBarVSyncCallbackFrame>(call.reg(fp))->qwordCount = call.reg(v0);
-    call.leave(v1, as<UpdateBarVSyncCallbackFrame>(call.reg(fp))->qwordCount);
-    call.leave(v0, call.reg(v1) - 0x2);
-    call.move(v1, v0);
-    call.leave(v0, call.reg(v1) << 4);
-    call.leave(v1, 0x4e0000);
-    call.leave(v1, call.reg(v1) - 0x11d0); // loadbarBuf
-    call.leave(v0, call.reg(v0) + call.reg(v1));
-    // type: v0 QwData
-    call.leave(v1, as<QwData>(call.reg(v0))->word0);
-    as<UpdateBarVSyncCallbackFrame>(call.reg(fp))->lastWord0 = call.reg(v1);
-    call.leave(v1, as<UpdateBarVSyncCallbackFrame>(call.reg(fp))->qwordCount);
-    call.leave(v0, call.reg(v1) - 0x2);
-    call.move(v1, v0);
-    call.leave(v0, call.reg(v1) << 4);
-    call.leave(v1, 0x4e0000);
-    call.leave(v1, call.reg(v1) - 0x11d0); // loadbarBuf
-    call.leave(v0, call.reg(v0) + call.reg(v1));
-    // type: v0 QwData
-    call.leave(v1, as<QwData>(call.reg(v0))->word3);
-    as<UpdateBarVSyncCallbackFrame>(call.reg(fp))->lastWord3 = call.reg(v1);
-    call.leave(v1, 0x4e0000);
-    call.leave(v1, call.reg(v1) - 0x11d0); // loadbarBuf
-    call.leave(v0, call.reg(v1) - 0x10);
-    call.leave(v1, as<UpdateBarVSyncCallbackFrame>(call.reg(fp))->qwordCount);
-    call.move(a0, v1);
-    call.leave(v1, call.reg(a0) << 4);
-    call.leave(v0, call.reg(v0) + call.reg(v1));
-    call.leave(v1, 0xfff0000);
-    call.leave64(v1, call.reg64(v1) | 0xffffull);
-    call.leave64(v0, call.reg64(v0) & call.reg64(v1));
-    call.leave(v1, kUncached);
-    call.leave64(v0, call.reg64(v0) | call.reg64(v1));
-    as<UpdateBarVSyncCallbackFrame>(call.reg(fp))->lastQwUncached = call.reg(v0);
-    call.leave(v0, 1);
-    call.leave(v1, 0x500000);
-    call.leave(v1, sdata->evenOdd);
-    call.leave(v0, call.reg(v0) - call.reg(v1));
-    call.leave(at, 0x500000);
-    sdata->evenOdd = call.reg(v0);
-    call.leave(a0, 0);
+    {
+        const uint64_t fpValue = call.reg64(sp);
+        as<UpdateBarVSyncCallbackFrame>(static_cast<uint32_t>(fpValue))->cause = call.reg(a0);
+        const uint32_t qwordCount = element<&GameData::loadbarBuf>(sym::loadbarBuf).qwordCount;
+        as<UpdateBarVSyncCallbackFrame>(static_cast<uint32_t>(fpValue))->qwordCount = qwordCount;
+        const uint32_t qwordCount2 = as<UpdateBarVSyncCallbackFrame>(static_cast<uint32_t>(fpValue))->qwordCount;
+        const uint32_t v0Value = qwordCount2 - 0x2;
+        const uint32_t v0Value2 = v0Value << 4;
+        const uint32_t qwData = v0Value2 + sym::loadbarBuf.address;
+        // type: qwData QwData
+        const uint32_t word0 = as<QwData>(qwData)->word0;
+        as<UpdateBarVSyncCallbackFrame>(static_cast<uint32_t>(fpValue))->lastWord0 = word0;
+        const uint32_t qwordCount3 = as<UpdateBarVSyncCallbackFrame>(static_cast<uint32_t>(fpValue))->qwordCount;
+        const uint32_t v0Value3 = qwordCount3 - 0x2;
+        const uint32_t v0Value4 = v0Value3 << 4;
+        const uint32_t qwData2 = v0Value4 + sym::loadbarBuf.address;
+        // type: qwData2 QwData
+        const uint32_t word3 = as<QwData>(qwData2)->word3;
+        as<UpdateBarVSyncCallbackFrame>(static_cast<uint32_t>(fpValue))->lastWord3 = word3;
+        const uint32_t qwordCount4 = as<UpdateBarVSyncCallbackFrame>(static_cast<uint32_t>(fpValue))->qwordCount;
+        const uint32_t v1Value = qwordCount4 << 4;
+        const uint32_t v0Value5 = (sym::texAllBins.address + 0x70) + v1Value;
+        const uint64_t v1Value2 = 0xfff0000ull | 0xffffull;
+        const uint64_t v0Value6 = wide(v0Value5) & v1Value2;
+        const uint32_t v1Value3 = kUncached;
+        const uint64_t v0Value7 = v0Value6 | wide(v1Value3);
+        as<UpdateBarVSyncCallbackFrame>(static_cast<uint32_t>(fpValue))->lastQwUncached = static_cast<uint32_t>(v0Value7);
+        const uint32_t evenOdd = sdata->evenOdd;
+        const uint32_t v0Value8 = 1u - evenOdd;
+        sdata->evenOdd = v0Value8;
+        call.leave(at, 0x500000);
+        call.leave(v0, v0Value8);
+        call.leave(v1, evenOdd);
+        call.leave(a0, 0);
+        call.leave64(fp, fpValue);
+    }
      if (call.callGuest(8, kViewGetDb, kGotDb)) return;
 gotDb:
     as<UpdateBarVSyncCallbackFrame>(call.reg(fp))->db = call.reg(v0);
@@ -215,20 +210,26 @@ gotDb:
     call.leave(a1, 0);
      if (call.callGuest(8, kSceGsSyncPath, kSynced)) return;
 synced:
-    call.leave(a0, as<UpdateBarVSyncCallbackFrame>(call.reg(fp))->db);
-    call.leave(a1, 0x500000);
-    call.leave(a1, sdata->evenOdd);
-    call.leave(a2, 0);
-    call.leave(a3, 1);
+    {
+        const uint32_t db = as<UpdateBarVSyncCallbackFrame>(call.reg(fp))->db;
+        const uint32_t evenOdd2 = sdata->evenOdd;
+        call.leave(a0, db);
+        call.leave(a1, evenOdd2);
+        call.leave(a2, 0);
+        call.leave(a3, 1);
+    }
      if (call.callGuest(8, kIeGsSwapDBuffDc, kSwapped)) return;
 swapped:
-    call.leave(a0, 0);
-    call.leave(a1, as<UpdateBarVSyncCallbackFrame>(call.reg(fp))->db);
-    call.leave(a2, 0x500000);
-    call.leave(a2, sdata->evenOdd);
-    call.leave(a3, 0x500000);
-    call.leave(a3, sdata->evenOdd);
-    call.leave(t0, 1);
+    {
+        const uint32_t db2 = as<UpdateBarVSyncCallbackFrame>(call.reg(fp))->db;
+        const uint32_t evenOdd3 = sdata->evenOdd;
+        const uint32_t evenOdd4 = sdata->evenOdd;
+        call.leave(a0, 0);
+        call.leave(a1, db2);
+        call.leave(a2, evenOdd3);
+        call.leave(a3, evenOdd4);
+        call.leave(t0, 1);
+    }
      if (call.callGuest(8, kIeGsSetHalfOffsetDc, kOffsetSet)) return;
 offsetSet:
     call.leave(a0, 0);
@@ -239,9 +240,10 @@ send:
     call.leave(at, 0x10010000);
     if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x202364))
         tmb::decomp::lifted::st<uint32_t>(call, kD2Qwc, call.reg(v0));
-    call.leave(v0, 0x4e0000);
-    call.leave(v0, call.reg(v0) - 0x11d0); // loadbarBuf
-    call.leave(at, 0x10010000);
+    {
+        call.leave(at, 0x10010000);
+        call.leave(v0, sym::loadbarBuf.address);
+    }
     if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x202374))
         tmb::decomp::lifted::st<uint32_t>(call, kD2Madr, call.reg(v0));
     call.leave(at, 0x10010000);
@@ -259,31 +261,44 @@ send:
     call.leave(a1, 0);
      if (call.callGuest(8, kSceGsSyncPath, kSent)) return;
 sent:
-    call.leave(v0, 0x500000);
-    call.leave(v0, sdata->globalPercentDone);
-    call.leave(v1, call.reg(v0) + 1);
-    call.leave(at, 0x500000);
-    sdata->globalPercentDone = call.reg(v1);
-    call.leave(v0, 0x500000);
-    call.leave(v0, sdata->globalPercentDone);
-    call.leave(v1, static_cast<int64_t>(call.reg64(v0)) < 1025);
+    {
+        const uint32_t globalPercentDone = sdata->globalPercentDone;
+        const uint32_t v1Value4 = globalPercentDone + 1;
+        sdata->globalPercentDone = v1Value4;
+        const uint32_t globalPercentDone2 = sdata->globalPercentDone;
+        const uint32_t v1Value5 = static_cast<int64_t>(wide(globalPercentDone2)) < 1025;
+        call.leave(at, 0x500000);
+        call.leave(v0, globalPercentDone2);
+        call.leave(v1, v1Value5);
+    }
     if (call.reg64(v1) != 0)
         goto percent;
-    call.leave(v0, kMaxPercent);
-    call.leave(at, 0x500000);
-    sdata->globalPercentDone = call.reg(v0);
+    {
+        const uint32_t v0Value9 = kMaxPercent;
+        sdata->globalPercentDone = v0Value9;
+        call.leave(at, 0x500000);
+        call.leave(v0, v0Value9);
+    }
 percent:
-    call.leave(v0, as<UpdateBarVSyncCallbackFrame>(call.reg(fp))->lastQwUncached);
-    // type: v0 QwData
-    call.leave(v1, 0x500000);
-    call.leave(v1, sdata->globalPercentDone);
-    call.leave(a0, as<UpdateBarVSyncCallbackFrame>(call.reg(fp))->lastWord3);
+    {
+        const uint32_t qwData3 = as<UpdateBarVSyncCallbackFrame>(call.reg(fp))->lastQwUncached;
+        // type: qwData3 QwData
+        const uint32_t globalPercentDone3 = sdata->globalPercentDone;
+        const uint32_t lastWord3 = as<UpdateBarVSyncCallbackFrame>(call.reg(fp))->lastWord3;
+        call.leave(v0, qwData3);
+        call.leave(v1, globalPercentDone3);
+        call.leave(a0, lastWord3);
+    }
     call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(v1), call.reg(a0)));
-    call.leave(a0, static_cast<uint32_t>(static_cast<int32_t>(call.reg(v1)) >> 6));
-    call.leave(v1, as<UpdateBarVSyncCallbackFrame>(call.reg(fp))->lastWord0);
-    call.leave(a0, call.reg(v1) + call.reg(a0));
-    as<QwData>(call.reg(v0))->word0 = call.reg(a0);
-    call.leave(v0, 0);
+    {
+        const uint32_t a0Value = static_cast<uint32_t>(static_cast<int32_t>(call.reg(v1)) >> 6);
+        const uint32_t lastWord0 = as<UpdateBarVSyncCallbackFrame>(call.reg(fp))->lastWord0;
+        const uint32_t a0Value2 = lastWord0 + a0Value;
+        as<QwData>(call.reg(v0))->word0 = a0Value2;
+        call.leave(v0, 0);
+        call.leave(v1, lastWord0);
+        call.leave(a0, a0Value2);
+    }
 done:
     call.move(sp, fp);
     return finish();

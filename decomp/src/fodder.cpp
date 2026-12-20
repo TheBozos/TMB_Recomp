@@ -1239,13 +1239,20 @@ TMB_ROUTINE(0x12b418, "fodderRespawn__7Vehicle", calls, none)
     {
         call.open64(0x80, {{s0, 0x10}, {s4, 0x50}, {s3, 0x40}, {s2, 0x30}, {ra, 0x60}, {s1, 0x20}});
         const uint32_t game = sdata->game;
-        call.leave(s0, kPoints);
-        call.leave(v0, game + kPoints);
-        call.move(s3, a0);
-        self = call.reg(s3);
-        call.leave64(a0, 0);
-        call.write<uint32_t>(call.sp() + kF20, f[20]);
-        call.leave(a1, call.read<uint32_t>(game + kPoints + 0x248) - 1);
+        {
+            const uint32_t s0Value2 = kPoints;
+            const uint32_t v0Value3 = game + kPoints;
+            const uint64_t a0Value3 = call.reg64(a0);
+            self = static_cast<uint32_t>(a0Value3);
+            const uint64_t a0Value4 = 0;
+            call.write<uint32_t>(call.sp() + kF20, f[20]);
+            const uint32_t a1Value = call.read<uint32_t>(game + kPoints + 0x248) - 1;
+            call.leave(v0, v0Value3);
+            call.leave64(a0, a0Value4);
+            call.leave(a1, a1Value);
+            call.leave(s0, s0Value2);
+            call.leave64(s3, a0Value3);
+        }
         if (call.callGuest(8, kMathfRand, kRolled))
             return;
         [[fallthrough]];
@@ -1254,20 +1261,23 @@ TMB_ROUTINE(0x12b418, "fodderRespawn__7Vehicle", calls, none)
     {
         const uint32_t game = sdata->game;
         {
-            const uint64_t v0Value = call.reg64(v0);
-            const uint32_t a0Value2 = static_cast<uint32_t>(v0Value) << 5;
-            const uint32_t s0Value = game + call.reg(s0);
-            // type: s0Value TheGame 0x1591b0
-            const uint32_t v0Value2 = call.read<uint32_t>(s0Value);
-            const uint32_t attractPoint = v0Value2 + a0Value2;
-            // type: attractPoint AttractPoint
-            call.leave(v0, v0Value2);
-            call.leave(a0, a0Value2);
-            call.leave(a2, game);
-            call.leave(s0, s0Value);
-            call.leave(s2, attractPoint);
-            attractPointSaved = call.reg(s2);
-            call.leave64(s4, v0Value);
+            {
+                const uint64_t v0Value = call.reg64(v0);
+                const uint32_t a0Value2 = static_cast<uint32_t>(v0Value) << 5;
+                const uint32_t s0Value = game + call.reg(s0);
+                // type: s0Value TheGame 0x1591b0
+                const uint32_t v0Value2 = call.read<uint32_t>(s0Value);
+                const uint32_t attractPoint = v0Value2 + a0Value2;
+                // type: attractPoint AttractPoint
+                attractPointSaved = attractPoint;
+                const uint64_t s4Value = v0Value;
+                call.leave(v0, v0Value2);
+                call.leave(a0, a0Value2);
+                call.leave(a2, game);
+                call.leave(s0, s0Value);
+                call.leave(s2, attractPoint);
+                call.leave64(s4, s4Value);
+            }
         }
         const uint32_t occupant = as<AttractPoint>(attractPointSaved)->occupants;
         call.leave(v1, occupant);
@@ -1283,11 +1293,15 @@ TMB_ROUTINE(0x12b418, "fodderRespawn__7Vehicle", calls, none)
             clear = true;
             break;
         }
-        call.leave(s1, kVehicles);
-        kVehiclesSaved = call.reg(s1);
-        f[20] = call.read<uint32_t>(kTooClose);
-        call.leave(v1, game + kVehicles);
-        call.leave(v0, 0);
+        {
+            const uint32_t s1Value = kVehicles;
+            kVehiclesSaved = s1Value;
+            f[20] = call.read<uint32_t>(kTooClose);
+            const uint32_t v1Value2 = game + kVehicles;
+            call.leave(v0, 0);
+            call.leave(v1, v1Value2);
+            call.leave(s1, s1Value);
+        }
         if (test())
             return;
         break;
@@ -1399,11 +1413,14 @@ TMB_ROUTINE(0x12b380, "fodderInit__7Vehicle", calls, none)
     }
     call.open64(0x20, {{s0, 0}, {ra, 0x10}});
     {
-        const uint64_t a0Value = call.reg64(a0);
-        as<Vehicle>(static_cast<uint32_t>(a0Value))->state = 3u;
-        call.leave(v0, 3);
-        call.leave64(s0, a0Value);
-        self = call.reg(s0);
+        {
+            const uint64_t a0Value = call.reg64(a0);
+            as<Vehicle>(static_cast<uint32_t>(a0Value))->state = 3u;
+            const uint64_t s0Value = a0Value;
+            self = static_cast<uint32_t>(s0Value);
+            call.leave(v0, 3);
+            call.leave64(s0, s0Value);
+        }
     }
     if (call.callGuest(8, kVehicleInit, kAfterVehicleInit)) return;
 afterVehicleInit:
@@ -1903,7 +1920,6 @@ afterInputGetInput7:
         call.leave(v0, as<Vehicle>(call.reg(s0))->leftBlinkTimer);
         goto blinkers;
     }
-    call.leave(v0, 1);
     as<Vehicle>(call.reg(s0))->flags478Byte1 = 1u;
 readBlinkers:
     call.leave(v0, as<Vehicle>(call.reg(s0))->leftBlinkTimer);

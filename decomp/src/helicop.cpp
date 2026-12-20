@@ -1261,7 +1261,6 @@ TMB_ROUTINE(0x139390, "Regen__10Helicopter", calls, none)
             sdata->currentStartPt = start + 1;
             lives = static_cast<int8_t>(as<Helicopter>(self)->lives);
             call.leave(v0, lives);
-            call.leave(v1, v1Value);
             call.leave(a0, 0xffffffffu);
             call.leave(a1, 3);
             call.leave(a2, a2Value);
@@ -1881,7 +1880,6 @@ locked:
         {
             const uint32_t v1Value2 = call.read<uint32_t>(call.reg(s0));
             word2 = as<hierhead>(v1Value2)->word;
-            call.leave(v0, word2);
             call.leave(a0, 0x271e);
         }
         const uint32_t type = word2 >> 18;

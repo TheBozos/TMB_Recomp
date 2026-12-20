@@ -367,7 +367,6 @@ TMB_ROUTINE(0x1ec920, "write__8resetcomPc", calls, none)
         call.leave(at, 0x40000000);
         call.leave(v0, writeKeysFn);
         call.leave(v1, vt_reset);
-        call.leave64(a0, writeKeysDelta);
         call.leave(a1, a1Value2);
         call.leave64(s0, a0Value);
         call.leave64(s2, a1Value);
@@ -727,7 +726,6 @@ TMB_ROUTINE(0x1ecbb0, "read__8resetcomPc", calls, none)
         oldStyleReadFn = as<Vt_reset>(vt_reset)->oldStyleReadFn;
         call.leave(v0, oldStyleReadFn);
         call.leave(v1, vt_reset);
-        call.leave64(a0, oldStyleReadDelta);
     }
     {
         const uint32_t target = oldStyleReadFn;
@@ -759,7 +757,6 @@ nextKey:
         readKeyFn = as<Vt_reset>(vtable)->readKeyFn;
         call.leave(v0, readKeyFn);
         call.leave(v1, vtable);
-        call.leave64(a0, readKeyDelta);
     }
     {
         const uint32_t target = readKeyFn;
@@ -931,7 +928,6 @@ TMB_ROUTINE(0x1ecd70, "update__8resetcom", calls, none)
             creator = as<ResetObj>(static_cast<uint32_t>(a0Value))->creator;
             const uint64_t s0Value = a0Value;
             self = static_cast<uint32_t>(s0Value);
-            call.leave(v0, 2);
             call.leave(v1, creator);
             call.leave64(s0, s0Value);
         }

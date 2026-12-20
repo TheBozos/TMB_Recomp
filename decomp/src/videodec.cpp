@@ -490,7 +490,6 @@ afterVideoDecBeginPut:
         const uint32_t len12 = as<VideoDecFlushFrame>(call.sp())->len1;
         const uint32_t v0Value = len02 + len12;
         v0Value2 = static_cast<int64_t>(wide(v0Value)) < 4;
-        call.leave(v0, v0Value2);
         call.leave(a1, len02);
         call.leave(a3, len12);
     }
@@ -884,7 +883,6 @@ afterSceMpegIsEnd:
     call.leave(a0, as<DecBs0Frame>(call.sp())->savedVd);
     if (call.callGuest(8, kVideoDecGetState, kAfterVideoDecGetState)) return;
 afterVideoDecGetState:
-    call.leave(v1, 1);
     {
         const bool c = call.reg64(v0) != 1ull;
         call.leave(v1, 0x4c0000);

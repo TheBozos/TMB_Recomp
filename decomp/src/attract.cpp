@@ -501,7 +501,6 @@ TMB_ROUTINE(0x108bb0, "attractInitAfterDbLoad__15AttractorPoints", calls, none)
                 const uint32_t v1Value2 = call.reg(v1) + call.reg(a1);
                 element<&AttractorPoints::groups>(a0Value2) = v1Value2;
                 numGroups = as<AttractorPoints>(attractorPoints)->numGroups;
-                call.leave(v0, numGroups);
                 call.leave(a0, a0Value2);
                 call.leave(a2, groupIndirection);
                 call.leave(a3, a3Value);
@@ -751,7 +750,6 @@ TMB_ROUTINE(0x109a10, "attractGetRandomTransPoint__15AttractorPointsi", calls, v
                 attractNumPoints = fieldAt<&TheGame::attractNumPoints>(static_cast<uint32_t>(a0Value) + 0x248);
                 const uint64_t s1Value = a0Value;
                 self = static_cast<uint32_t>(s1Value);
-                call.leave(v0, attractNumPoints);
                 call.leave64(s1, s1Value);
             }
         }
@@ -1437,7 +1435,6 @@ nextBackLink:
         a0Value2 = call.reg(a0) + 1;
         const uint32_t v0Value4 = static_cast<uint32_t>(static_cast<int32_t>(call.reg(v0)) >> 24);
         v0Value5 = static_cast<int64_t>(wide(a0Value2)) < static_cast<int64_t>(wide(v0Value4));
-        call.leave(v0, v0Value5);
         call.leave(a0, a0Value2);
     }
     {
@@ -1458,7 +1455,6 @@ linkTest:
     {
         const uint32_t v0Value6 = static_cast<uint32_t>(static_cast<int32_t>(call.reg(v0)) >> 24);
         v0Value7 = static_cast<int64_t>(call.reg64(a2)) < static_cast<int64_t>(wide(v0Value6));
-        call.leave(v0, v0Value7);
     }
     {
         const bool c = wide(v0Value7) != 0;
@@ -1704,7 +1700,6 @@ byPlayers:
         const uint32_t prison2 = call.reg(a1) + static_cast<uint32_t>(prison);
         // type: prison2 Prison
         attractStartPoints = fieldAt<&TheGame::attractStartPoints>(prison2 + 0xf8);
-        call.leave(v0, attractStartPoints);
     }
     {
         const bool c = wide(attractStartPoints) != 0;
@@ -1849,7 +1844,6 @@ loopTest:
         goto entry;
     }
 checkFound:
-    call.leave(v0, 0xffffffff);
     {
         const bool c = call.reg64(s3) != 0xffffffffffffffffull;
         call.move(v0, s3);
@@ -2051,7 +2045,6 @@ scan:
         // type: startPointEntry4 StartPointEntry
         taken4 = static_cast<uint64_t>(static_cast<int16_t>(as<StartPointEntry>(startPointEntry4)->taken));
         call.leave(v0, startPointEntry4);
-        call.leave64(v1, taken4);
         call.leave(a0, a0Value5);
     }
     {

@@ -43,9 +43,12 @@ TMB_ROUTINE(0x10e4d8, "axlePauseAll__7Vehicle", calls, none)
     {
     case 0:
         call.open64(0x30, {{s1, 0x10}, {s0, 0}, {ra, 0x20}});
-        call.leave(s1, 0xc);
-        call.move(s0, a0);
-        self = call.reg(s0);
+        {
+            const uint64_t a0Value = call.reg64(a0);
+            self = static_cast<uint32_t>(a0Value);
+            call.leave64(s0, a0Value);
+            call.leave(s1, 0xc);
+        }
         call.leave(a0, handle(sym::axleTurning));
         if (call.callGuest(8, kAnimationPause, kTurningPaused))
             return;
@@ -181,14 +184,16 @@ TMB_ROUTINE(0x10e828, "axleSetLandingSpeed__7Vehicle", calls, none)
     case 0:
         call.open64(0x20, {{ra, 0x10}, {s0, 0}});
         {
-            const uint32_t v1Value = sym::axleFallTime;
-            const uint32_t carId = as<Vehicle>(call.reg(a0))->carId;
-            const uint32_t v0Value = (carId << 2) + sym::axleFallTime;
-            f[12] = element<&GameBss::axleFallTime>(v0Value);
-            call.leave(v0, v0Value);
-            call.leave(v1, v1Value);
-            call.leave(s0, carId);
-            carIdSaved = call.reg(s0);
+            {
+                const uint32_t v1Value = sym::axleFallTime;
+                const uint32_t carId = as<Vehicle>(call.reg(a0))->carId;
+                const uint32_t v0Value = (carId << 2) + sym::axleFallTime;
+                f[12] = element<&GameBss::axleFallTime>(v0Value);
+                carIdSaved = carId;
+                call.leave(v0, v0Value);
+                call.leave(v1, v1Value);
+                call.leave(s0, carId);
+            }
         }
         if (call.callGuest(8, kFpToDp, kWidened))
             return;

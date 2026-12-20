@@ -1329,7 +1329,6 @@ TMB_ROUTINE(0x18adb8, "tireUpdateCarRotation__7Vehicle", calls, none)
         const uint64_t a0Value = call.reg64(a0);
         prevContactMode = as<Vehicle>(static_cast<uint32_t>(a0Value))->prevContactMode;
         contactMode = as<Vehicle>(static_cast<uint32_t>(a0Value))->contactMode;
-        call.leave(v0, contactMode);
         call.leave(v1, prevContactMode);
         call.leave64(s2, a0Value);
     }
@@ -1597,7 +1596,6 @@ forwardNormalized:
         f[12] = as<Vehicle>(call.reg(s2))->tireDiagonal12Z;
         goto checkRear;
     }
-    call.leave(v0, 6);
     {
         const bool c = call.reg64(v1) != 6ull;
         call.leave(v0, static_cast<int64_t>(call.reg64(v1)) < 4);
@@ -1647,7 +1645,6 @@ checkRear:
     if (bozo::fcond(ctx))
         goto side;
     call.leave(v1, as<Vehicle>(call.reg(s2))->contactMode);
-    call.leave(v0, 3);
     {
         const bool c = call.reg64(v1) != 3ull;
         call.leave(v0, static_cast<int64_t>(call.reg64(v1)) < 6);
@@ -1744,7 +1741,6 @@ forwardRenormalized:
     {
         const uint32_t contactMode3 = as<Vehicle>(call.reg(s2))->contactMode;
         v0Value4 = static_cast<int64_t>(wide(contactMode3)) < 3;
-        call.leave(v0, v0Value4);
     }
     {
         const bool c = wide(v0Value4) != 0;
@@ -1760,7 +1756,6 @@ forwardRenormalized:
     if (call.callGuest(8, kMathfSetFVector, kRphCleared)) return;
 rphCleared:
     call.leave(a2, as<Vehicle>(call.reg(s2))->contactMode);
-    call.leave(v0, 4);
     {
         const bool c = call.reg64(a2) == 4ull;
         call.leave(v0, 5);
@@ -2938,7 +2933,6 @@ L18a674:
     f[0] = bozo::fmul(ctx, f[0], f[2]);
     goto L18a714;
 L18a68c:
-    call.leave(v0, 2);
     {
         const bool c = call.reg64(a3) != 2ull;
         call.leave(v0, 3);
@@ -3427,7 +3421,6 @@ L18abd0:
     {
         const uint32_t tiresInAir5 = as<Vehicle>(call.reg(s3))->tiresInAir;
         v0Value38 = static_cast<int64_t>(wide(tiresInAir5)) < 2;
-        call.leave(v0, v0Value38);
     }
     {
         const bool c = wide(v0Value38) == 0;
@@ -3465,7 +3458,6 @@ L18ac10:
         const uint64_t padButtons = as<Vehicle>(call.reg(s3))->padButtons;
         const uint64_t v1Value10 = 0xff0000ull | 0xff00ull;
         v0Value39 = padButtons & v1Value10;
-        call.leave64(v0, v0Value39);
         call.leave64(v1, v1Value10);
     }
     {

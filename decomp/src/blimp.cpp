@@ -889,7 +889,6 @@ afterRand:
     call.write<uint32_t>(call.reg(s1) - 0x3e00, f[0]);
     goto explode;
 left:
-    call.leave(at, 0xc2a00000); // -80.0f
     f[0] = 0xc2a00000u;
     call.write<uint32_t>(call.reg(s1) - 0x3e00, f[0]);
 explode:

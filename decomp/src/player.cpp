@@ -242,7 +242,6 @@ vehicleReady:
     {
         const uint32_t difficulty = fieldAt<&TheGame::difficulty>(call.reg(v0) + 0x6654);
         v0Value3 = static_cast<int64_t>(wide(difficulty)) < 2;
-        call.leave(v0, v0Value3);
     }
     {
         const bool c = wide(v0Value3) == 0;
@@ -654,7 +653,6 @@ comboRead:
     {
         const uint32_t v1Value = call.reg(v0) - 0x1;
         v0Value2 = wide(v1Value) < 0x5ull;
-        call.leave(v0, v0Value2);
         call.leave(v1, v1Value);
     }
     {
@@ -981,7 +979,6 @@ stick3:
         const uint32_t v0Value10 = call.reg(v0) - 0x33;
         const uint64_t v0Value11 = wide(v0Value10) & 0xffull;
         v0Value12 = v0Value11 < 0x4cull;
-        call.leave(v0, v0Value12);
     }
     {
         const bool c = wide(v0Value12) == 0;
@@ -1482,7 +1479,6 @@ accel7:
     {
         const uint32_t stickTapThreshold2 = as<Vehicle>(call.reg(s0))->stickTapThreshold;
         v0Value17 = static_cast<int64_t>(wide(stickTapThreshold2)) < static_cast<int64_t>(call.reg64(a0));
-        call.leave(v0, v0Value17);
     }
     {
         const bool c = wide(v0Value17) == 0;
@@ -1503,7 +1499,6 @@ scaled58a:
     as<Vehicle>(call.reg(s0))->padDriveByte2 = call.reg(v0);
     goto accel11;
 accel10:
-    call.leave(v0, 1);
     as<Vehicle>(call.reg(s0))->padDriveByte2 = 1u;
 accel11:
     as<Vehicle>(call.reg(s0))->padDriveByte = 0;
@@ -1608,7 +1603,6 @@ accel20:
         const uint64_t v0Value23 = v0Value22 << 16;
         const uint64_t v0Value24 = v0Value23 | 0xff00ull;
         v0Value25 = call.reg64(a0) & v0Value24;
-        call.leave64(v0, v0Value25);
     }
     {
         const bool c = v0Value25 == 0;
@@ -1651,7 +1645,6 @@ accel23:
     call.leave(v0, 2);
     if (call.reg64(v1) != 0)
         goto accel25;
-    call.leave(v0, 1);
     as<Vehicle>(call.reg(s0))->padDriveByte = 0;
     as<Vehicle>(call.reg(s0))->padDriveByte4 = 1u;
 accel24:

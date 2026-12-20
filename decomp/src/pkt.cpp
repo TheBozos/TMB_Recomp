@@ -828,7 +828,6 @@ gotEnabled:
         const uint64_t flags2 = as<hierobject>(call.reg(s1))->flags;
         const uint64_t v1Value9 = 0x8000ull << 21;
         v0Value15 = flags2 & v1Value9;
-        call.leave64(v0, v0Value15);
         call.leave64(v1, v1Value9);
     }
     {
@@ -1226,7 +1225,6 @@ objectProgram:
         // type: qwData35 QwData
         as<QwData>(qwData35)->word0 = 0;
         skeleton = as<hierobject>(call.reg(s1))->skeleton;
-        call.leave(v0, skeleton);
         call.leave(v1, qwData35);
         call.leave(a1, renderMode);
     }
@@ -1262,7 +1260,6 @@ matrixedNotBit40:
     {
         const uint64_t v0Value40 = 0x8000ull << 25;
         v0Value41 = call.reg64(a2) & v0Value40;
-        call.leave64(v0, v0Value41);
     }
     {
         const bool c = v0Value41 == 0;
@@ -1340,7 +1337,6 @@ plainBits37:
 plainBit38:
     {
         v0Value45 = 0x8000ull << 23;
-        call.leave64(v0, v0Value45);
     }
     {
         const bool c = call.reg64(a0) != v0Value45;
@@ -1362,7 +1358,6 @@ plainBit42:
     {
         const uint64_t v0Value48 = 0x8000ull << 25;
         v0Value49 = call.reg64(a2) & v0Value48;
-        call.leave64(v0, v0Value49);
     }
     {
         const bool c = v0Value49 == 0;
@@ -1401,7 +1396,6 @@ plainBit40:
     {
         const uint64_t v0Value50 = 0x8000ull << 25;
         v0Value51 = call.reg64(a2) & v0Value50;
-        call.leave64(v0, v0Value51);
     }
     {
         const bool c = v0Value51 == 0;
@@ -1552,7 +1546,6 @@ TMB_ROUTINE(0x1ea658, "pktLinkAlphaObj__FP9Vu1DmaPktP6QwDataf", leaf, none)
     bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[12]));
     if (!bozo::fcond(ctx))
         goto scale;
-    call.leave(at, 0x447e0000); // 1016.0f
     f[12] = 0x447e0000u;
 scale:
     {

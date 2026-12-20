@@ -1339,7 +1339,6 @@ landed:
     {
         const uint32_t fields = as<BurnMan>(self)->fields;
         v0Value = static_cast<int64_t>(wide(fields)) < 1180;
-        call.leave(v0, v0Value);
     }
     {
         const bool c = wide(v0Value) == 0;

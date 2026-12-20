@@ -275,7 +275,6 @@ nextNode:
     }
      goto popNext;
 checkOpcode4:
-    call.leave(v0, 4);
     {
         const bool c = call.reg64(a0) == 4ull;
         call.leave(v0, 0x11);
@@ -459,7 +458,6 @@ afterMathfRotMatrixPRH:
     {
         const uint64_t flags = as<animtransform>(call.reg(s1))->flags;
         v0Value5 = flags & 0x10000ull;
-        call.leave64(v0, v0Value5);
         call.leave64(v1, flags);
     }
     {
@@ -536,7 +534,6 @@ afterMathfMulMatrix5:
         skinIndex = static_cast<uint64_t>(static_cast<int8_t>(std::bit_cast<uint8_t>(as<Skeleton>(v0Value6 - 0x8)->skinIndex)));
         call.leave(v0, v0Value6);
         call.leave(v1, skinIndexBase);
-        call.leave64(a0, skinIndex);
     }
     {
         const bool c = static_cast<int64_t>(skinIndex) < 0;
@@ -596,7 +593,6 @@ afterMathfCopyMatrix3:
         skinIndex2 = static_cast<uint64_t>(static_cast<int8_t>(std::bit_cast<uint8_t>(as<Skeleton>(v0Value7 - 0x8)->skinIndex)));
         call.leave(v0, v0Value7);
         call.leave(v1, skinIndexBase2);
-        call.leave64(a0, skinIndex2);
     }
     {
         const bool c = static_cast<int64_t>(skinIndex2) < 0;
@@ -666,7 +662,6 @@ afterMathfMulMatrix8:
         skinIndex3 = static_cast<uint64_t>(static_cast<int8_t>(std::bit_cast<uint8_t>(as<Skeleton>(v0Value9 - 0x8)->skinIndex)));
         call.leave(v0, v0Value9);
         call.leave(v1, skinIndexBase3);
-        call.leave64(a0, skinIndex3);
     }
     {
         const bool c = static_cast<int64_t>(skinIndex3) < 0;
@@ -725,7 +720,6 @@ afterMathfMulMatrix10:
         skinIndex4 = static_cast<uint64_t>(static_cast<int8_t>(std::bit_cast<uint8_t>(as<Skeleton>(v0Value10 - 0x8)->skinIndex)));
         call.leave(v0, v0Value10);
         call.leave(v1, skinIndexBase4);
-        call.leave64(a0, skinIndex4);
     }
     {
         const bool c = static_cast<int64_t>(skinIndex4) < 0;

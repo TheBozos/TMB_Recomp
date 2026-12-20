@@ -344,7 +344,6 @@ TMB_ROUTINE(0x144140, "JunkyardInit__FP9_hierheadP8_fvector", calls, none)
         const uint32_t a1Value = word >> 18;
         const uint32_t v1Value = a1Value - 0x2713;
         v0Value = wide(v1Value) < 0x12ull;
-        call.leave(v0, v0Value);
         call.leave(v1, v1Value);
         call.leave(a1, a1Value);
         call.leave(a2, word);
@@ -956,7 +955,6 @@ open:
     {
         const uint32_t s0Value2 = call.reg(s1) - 0x3160;
         v0Value3 = call.read<uint32_t>(s0Value2 + 0x1c);
-        call.leave(v0, v0Value3);
         call.leave(s0, s0Value2);
     }
     {
@@ -1120,21 +1118,25 @@ TMB_ROUTINE(0x144800, "JunkyardPizzaBoyUpdate__Fv", calls, none)
     }
     call.open64(0x90, {{s2, 0x40}, {ra, 0x60}, {s3, 0x50}, {s1, 0x30}, {s0, 0x20}});
     {
-        const uint32_t game = sdata->game;
-        const uint64_t s2Value = 0x1a0000ull | 0x8000ull;
-        const uint32_t a0Value = game + static_cast<uint32_t>(s2Value);
-        // type: a0Value TheGame 0x1a8000
-        as<JunkyardPizzaBoyUpdateFrame>(call.sp())->savedF22 = f[22];
-        as<JunkyardPizzaBoyUpdateFrame>(call.sp())->savedF21 = f[21];
-        as<JunkyardPizzaBoyUpdateFrame>(call.sp())->savedF20 = f[20];
-        pizzaHatActive = fieldAt<&JunkJet::pizzaHatActive>(a0Value + 0x2940);
-        const uint32_t pizzaManRecord = fieldAt<&JunkJet::pizzaManRecord>(a0Value + 0x2948);
-        call.leave(v0, pizzaHatActive);
-        call.leave(a0, a0Value);
-        call.leave(a1, game);
-        call.leave64(s2, s2Value);
-        call.leave(s3, pizzaManRecord);
-        destructible = call.reg(s3);
+        {
+            const uint32_t game = sdata->game;
+            const uint64_t s2Value = 0x1a0000ull | 0x8000ull;
+            const uint32_t a0Value = game + static_cast<uint32_t>(s2Value);
+            // type: a0Value TheGame 0x1a8000
+            as<JunkyardPizzaBoyUpdateFrame>(call.sp())->savedF22 = f[22];
+            as<JunkyardPizzaBoyUpdateFrame>(call.sp())->savedF21 = f[21];
+            as<JunkyardPizzaBoyUpdateFrame>(call.sp())->savedF20 = f[20];
+            pizzaHatActive = fieldAt<&JunkJet::pizzaHatActive>(a0Value + 0x2940);
+            const uint32_t pizzaManRecord = fieldAt<&JunkJet::pizzaManRecord>(a0Value + 0x2948);
+            const uint32_t v0Value4 = pizzaHatActive;
+            const uint64_t s2Value2 = s2Value;
+            destructible = pizzaManRecord;
+            call.leave(v0, v0Value4);
+            call.leave(a0, a0Value);
+            call.leave(a1, game);
+            call.leave64(s2, s2Value2);
+            call.leave(s3, pizzaManRecord);
+        }
     }
     // type: s3 Destructible
     if (wide(pizzaHatActive) == 0)
@@ -1575,14 +1577,20 @@ afterCheckCarsInPizzaHat:
 doneIdle:
     call.leave64(ra, as<JunkyardPizzaBoyUpdateFrame>(call.sp())->savedRa);
 done:
-    call.leave64(s3, as<JunkyardPizzaBoyUpdateFrame>(call.sp())->savedS3);
-    destructible = call.reg(s3);
-    call.leave64(s2, as<JunkyardPizzaBoyUpdateFrame>(call.sp())->savedS2);
-    call.leave64(s1, as<JunkyardPizzaBoyUpdateFrame>(call.sp())->savedS1);
-    call.leave64(s0, as<JunkyardPizzaBoyUpdateFrame>(call.sp())->savedS0);
-    f[22] = as<JunkyardPizzaBoyUpdateFrame>(call.sp())->savedF22;
-    f[21] = as<JunkyardPizzaBoyUpdateFrame>(call.sp())->savedF21;
-    f[20] = as<JunkyardPizzaBoyUpdateFrame>(call.sp())->savedF20;
+    {
+        const uint64_t savedS3 = as<JunkyardPizzaBoyUpdateFrame>(call.sp())->savedS3;
+        destructible = static_cast<uint32_t>(savedS3);
+        const uint64_t savedS2 = as<JunkyardPizzaBoyUpdateFrame>(call.sp())->savedS2;
+        const uint64_t savedS1 = as<JunkyardPizzaBoyUpdateFrame>(call.sp())->savedS1;
+        const uint64_t savedS0 = as<JunkyardPizzaBoyUpdateFrame>(call.sp())->savedS0;
+        f[22] = as<JunkyardPizzaBoyUpdateFrame>(call.sp())->savedF22;
+        f[21] = as<JunkyardPizzaBoyUpdateFrame>(call.sp())->savedF21;
+        f[20] = as<JunkyardPizzaBoyUpdateFrame>(call.sp())->savedF20;
+        call.leave64(s0, savedS0);
+        call.leave64(s1, savedS1);
+        call.leave64(s2, savedS2);
+        call.leave64(s3, savedS3);
+    }
     call.leave(sp, call.sp() + 0x90);
     return;
 }

@@ -277,7 +277,6 @@ TMB_ROUTINE(0x108808, "attachAddShadow__7VehicleP9_hierhead", calls, none)
     return;
 shadowNode:
     call.leave(a0, as<Vehicle>(call.reg(s0))->vehicleKind);
-    call.leave(v0, 0x1c0);
     {
         const bool c = call.reg64(a0) != 0x1c0ull;
         call.leave(v0, 0x1e0);
@@ -287,7 +286,6 @@ shadowNode:
     {
         const uint64_t v0Value = 0x30000ull | 0xff80ull;
         v0Value2 = call.reg64(v1) & v0Value;
-        call.leave64(v0, v0Value2);
     }
     {
         const bool c = v0Value2 == 0;
@@ -519,6 +517,7 @@ TMB_RESUMES(0x108998, 0x108ab8u);
 // s0 this, a1 the kind, a2 the node, v1 the car id.
 TMB_ROUTINE(0x1083f8, "attachAdd__7VehicleiP9_hierhead", calls, none)
 {
+    uint32_t v0Value16;
     uint64_t v0Value;
     uint64_t v0Value10;
     uint64_t v0Value11;
@@ -551,16 +550,19 @@ TMB_ROUTINE(0x1083f8, "attachAdd__7VehicleiP9_hierhead", calls, none)
         return;
     }
     call.open64(0x20, {{s0, 0}, {ra, 0x10}});
-    call.leave(v0, static_cast<int64_t>(call.reg64(a1)) < 5);
-    call.move(s0, a0);
-    self = call.reg(s0);
-    if (call.reg64(v0) == 0)
+    {
+        v0Value16 = static_cast<int64_t>(call.reg64(a1)) < 5;
+        const uint64_t a0Value = call.reg64(a0);
+        self = static_cast<uint32_t>(a0Value);
+        call.leave(v0, v0Value16);
+        call.leave64(s0, a0Value);
+    }
+    if (wide(v0Value16) == 0)
         goto checkShadow;
     finish();
     call.jumpGuest(kAttachAddTire);
     return;
 checkShadow:
-    call.leave(v0, 5);
     {
         const bool c = call.reg64(a1) != 5ull;
         call.leave(v0, 7);
@@ -859,7 +861,6 @@ checkKind26:
             goto checkKind28;
     }
     call.leave(v1, as<Vehicle>(self)->vehicleKind);
-    call.leave(v0, 0x120);
     {
         const bool c = call.reg64(v1) == 0x120ull;
         call.leave(v0, 0xc0);
@@ -883,7 +884,6 @@ checkKind28:
             goto checkKind30;
     }
     call.leave(v1, as<Vehicle>(self)->vehicleKind);
-    call.leave(v0, 0x120);
     {
         const bool c = call.reg64(v1) != 0x120ull;
         call.leave(v0, 0x1c);
@@ -900,7 +900,6 @@ checkKind30:
             goto checkKind31;
     }
     call.leave(v1, as<Vehicle>(self)->vehicleKind);
-    call.leave(v0, 0x1c0);
     {
         const bool c = call.reg64(v1) == 0x1c0ull;
         call.leave(v0, 0x140);
@@ -961,7 +960,6 @@ checkKind32:
     if (call.reg64(a1) != call.reg64(v0))
         goto skip;
     call.leave(v1, as<Vehicle>(self)->vehicleKind);
-    call.leave(v0, 0x100);
     {
         const bool c = call.reg64(v1) != 0x100ull;
         call.leave(v0, 0x20);

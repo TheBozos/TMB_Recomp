@@ -206,7 +206,6 @@ nextQuad:
         v1Value2 = wide(word) & 0x3full;
         call.leave(v0, shadowCs);
         call.leave64(v1, v1Value2);
-        call.leave(a0, 1);
         call.leave(a1, epNode);
     }
     {
@@ -573,7 +572,6 @@ TMB_ROUTINE(0x15df38, "shadowUpdate__7Vehiclei", calls, none)
     if (call.reg64(a1) == 0)
         goto firstShadow;
     call.leave(v1, as<Vehicle>(call.reg(s0))->vehicleKind);
-    call.leave(v0, 0x1c0);
     {
         const bool c = call.reg64(v1) != 0x1c0ull;
         call.leave(v0, 0x1e0);

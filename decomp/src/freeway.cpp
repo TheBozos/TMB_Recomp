@@ -487,7 +487,6 @@ afterTimerGetFieldCount:
         v0Value = call.reg64(v0);
         startFieldCount = as<Freeway>(call.reg(s1))->startFieldCount;
         v0Value2 = static_cast<uint32_t>(v0Value) - 0x316;
-        call.leave(v0, v0Value2);
         call.leave64(v1, v0Value);
         call.leave(a0, startFieldCount);
     }
@@ -767,18 +766,21 @@ TMB_ROUTINE(0x12da30, "updateTrainWreck__7Freeway", calls, none)
     }
     call.open64(0x130, {{s3, 0xb0}, {ra, 0x110}, {fp, 0x100}, {s7, 0xf0}, {s6, 0xe0}, {s5, 0xd0}, {s4, 0xc0}, {s2, 0xa0}, {s1, 0x90}, {s0, 0x80}});
     {
-        const uint32_t v0Value = call.sp() + offsetof(FreewayUpdateTrainWreckFrame, firstTrainHandle);
-        const uint64_t a0Value = call.reg64(a0);
-        // type: a0Value Freeway
-        as<FreewayUpdateTrainWreckFrame>(call.sp())->savedF20 = f[20];
-        as<FreewayUpdateTrainWreckFrame>(call.sp())->trainHandles = v0Value;
-        call.leave(v0, v0Value);
-        call.leave(a0, v0Value);
-        call.leave(a1, 0x17dd);
-        call.leave(a2, 0);
-        call.leave(a3, 0);
-        call.leave64(s3, a0Value);
-        self = call.reg(s3);
+        {
+            const uint32_t v0Value = call.sp() + offsetof(FreewayUpdateTrainWreckFrame, firstTrainHandle);
+            const uint64_t a0Value = call.reg64(a0);
+            // type: a0Value Freeway
+            as<FreewayUpdateTrainWreckFrame>(call.sp())->savedF20 = f[20];
+            as<FreewayUpdateTrainWreckFrame>(call.sp())->trainHandles = v0Value;
+            const uint64_t s3Value = a0Value;
+            self = static_cast<uint32_t>(s3Value);
+            call.leave(v0, v0Value);
+            call.leave(a0, v0Value);
+            call.leave(a1, 0x17dd);
+            call.leave(a2, 0);
+            call.leave(a3, 0);
+            call.leave64(s3, s3Value);
+        }
     }
     if (call.callGuest(8, kAnimationGetHandle, kAfterAnimationGetHandle1)) return;
 afterAnimationGetHandle1:
@@ -1202,17 +1204,28 @@ trainCheck:
     }
     call.leave64(ra, as<FreewayUpdateTrainWreckFrame>(call.sp())->savedRa);
 done:
-    call.leave64(fp, as<FreewayUpdateTrainWreckFrame>(call.sp())->savedFp);
-    call.leave64(s7, as<FreewayUpdateTrainWreckFrame>(call.sp())->savedS7);
-    call.leave64(s6, as<FreewayUpdateTrainWreckFrame>(call.sp())->savedS6);
-    call.leave64(s5, as<FreewayUpdateTrainWreckFrame>(call.sp())->savedS5);
-    call.leave64(s4, as<FreewayUpdateTrainWreckFrame>(call.sp())->savedS4);
-    call.leave64(s3, as<FreewayUpdateTrainWreckFrame>(call.sp())->savedS3);
-    self = call.reg(s3);
-    call.leave64(s2, as<FreewayUpdateTrainWreckFrame>(call.sp())->savedS2);
-    call.leave64(s1, as<FreewayUpdateTrainWreckFrame>(call.sp())->savedS1);
-    call.leave64(s0, as<FreewayUpdateTrainWreckFrame>(call.sp())->savedS0);
-    f[20] = as<FreewayUpdateTrainWreckFrame>(call.sp())->savedF20;
+    {
+        const uint64_t savedFp = as<FreewayUpdateTrainWreckFrame>(call.sp())->savedFp;
+        const uint64_t savedS7 = as<FreewayUpdateTrainWreckFrame>(call.sp())->savedS7;
+        const uint64_t savedS6 = as<FreewayUpdateTrainWreckFrame>(call.sp())->savedS6;
+        const uint64_t savedS5 = as<FreewayUpdateTrainWreckFrame>(call.sp())->savedS5;
+        const uint64_t savedS4 = as<FreewayUpdateTrainWreckFrame>(call.sp())->savedS4;
+        const uint64_t savedS3 = as<FreewayUpdateTrainWreckFrame>(call.sp())->savedS3;
+        self = static_cast<uint32_t>(savedS3);
+        const uint64_t savedS2 = as<FreewayUpdateTrainWreckFrame>(call.sp())->savedS2;
+        const uint64_t savedS1 = as<FreewayUpdateTrainWreckFrame>(call.sp())->savedS1;
+        const uint64_t savedS0 = as<FreewayUpdateTrainWreckFrame>(call.sp())->savedS0;
+        f[20] = as<FreewayUpdateTrainWreckFrame>(call.sp())->savedF20;
+        call.leave64(s0, savedS0);
+        call.leave64(s1, savedS1);
+        call.leave64(s2, savedS2);
+        call.leave64(s3, savedS3);
+        call.leave64(s4, savedS4);
+        call.leave64(s5, savedS5);
+        call.leave64(s6, savedS6);
+        call.leave64(s7, savedS7);
+        call.leave64(fp, savedFp);
+    }
     call.leave(sp, call.sp() + 0x130);
     return;
 }

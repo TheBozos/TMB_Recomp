@@ -1285,18 +1285,21 @@ haveCs:
     {
         // viewDef;
         // viewDb;
-        element<&GameData::viewInfo>(call.reg(s0) + 0x8) = call.reg(s1);
-        a2Value = static_cast<int64_t>(call.reg64(s1)) < 9;
-        const uint32_t viewportDef = call.reg(a0) + sym::viewDef.address;
-        // type: viewportDef ViewportDef
-        const uint32_t s4Value = call.reg(a1) + sym::viewDb.address;
-        element<&GameData::viewInfo>(call.reg(s0) + 0x4) = viewportDef;
-        call.leave(v0, sym::viewDef.address);
-        call.leave(v1, sym::viewDb.address);
-        call.leave(a2, a2Value);
-        call.leave(s3, viewportDef);
-        viewportDefSaved = call.reg(s3);
-        call.leave(s4, s4Value);
+        {
+            element<&GameData::viewInfo>(call.reg(s0) + 0x8) = call.reg(s1);
+            a2Value = static_cast<int64_t>(call.reg64(s1)) < 9;
+            const uint32_t viewportDef = call.reg(a0) + sym::viewDef.address;
+            // type: viewportDef ViewportDef
+            const uint32_t s4Value = call.reg(a1) + sym::viewDb.address;
+            element<&GameData::viewInfo>(call.reg(s0) + 0x4) = viewportDef;
+            const uint32_t a2Value7 = a2Value;
+            viewportDefSaved = viewportDef;
+            call.leave(v0, sym::viewDef.address);
+            call.leave(v1, sym::viewDb.address);
+            call.leave(a2, a2Value7);
+            call.leave(s3, viewportDef);
+            call.leave(s4, s4Value);
+        }
     }
     if (wide(a2Value) == 0)
         goto noAa;

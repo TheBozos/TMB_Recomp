@@ -371,7 +371,6 @@ TMB_ROUTINE(0x11fa68, "dbProcInteractive__FP9_hierheadP8_fvectorPA3_f", calls, n
     if (wide(a2Value2) != 0)
         goto idNotZero;
     call.leave64(v1, call.reg64(a0) & 0x3full);
-    call.leave(v0, 0x1f);
     {
         const bool c = call.reg64(v1) != 0x1full;
         call.leave(v0, 0xd);
@@ -704,7 +703,6 @@ checkPickup:
     {
         const uint32_t a1Value8 = call.reg(a2) - 0x1388;
         v0Value22 = wide(a1Value8) < 0x5aull;
-        call.leave(v0, v0Value22);
         call.leave(a1, a1Value8);
     }
     {
@@ -725,7 +723,6 @@ afterAddPickupEpNode:
     call.leave64(ra, as<DbProcInteractiveFrame>(call.sp())->savedRa);
     goto done;
 checkStand:
-    call.leave(v0, 0x13e2);
     {
         const bool c = call.reg64(a2) != 0x13e2ull;
         call.leave(v0, static_cast<int64_t>(call.reg64(a2)) < 7000);
@@ -787,7 +784,6 @@ checkFlagged:
     {
         const uint64_t v0Value23 = call.reg64(v0) | 0xff80ull;
         v0Value24 = call.reg64(a0) & v0Value23;
-        call.leave64(v0, v0Value24);
     }
     {
         const bool c = v0Value24 == 0;

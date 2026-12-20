@@ -1196,10 +1196,15 @@ TMB_ROUTINE(0x152c38, "init__Q214CorpseStrategy9AccessoryP9_hierheadR8_fvectorPA
     case 0:
     {
         call.open64(0x60, {{s4, 0x40}, {s3, 0x30}, {s2, 0x20}, {s0, 0}, {ra, 0x50}, {s1, 0x10}});
-        call.move(s4, a1);
-        call.move(s3, a3);
-        call.move(s0, a0);
-        corpseAccessorySlot = call.reg(s0);
+        {
+            const uint64_t a1Value = call.reg64(a1);
+            const uint64_t a3Value = call.reg64(a3);
+            const uint64_t a0Value = call.reg64(a0);
+            corpseAccessorySlot = static_cast<uint32_t>(a0Value);
+            call.leave64(s0, a0Value);
+            call.leave64(s3, a3Value);
+            call.leave64(s4, a1Value);
+        }
         const uint32_t cs = as<CorpseAccessorySlot>(corpseAccessorySlot)->cs;
         call.leave(a0, cs);
         call.move(s2, a2);
@@ -2591,7 +2596,6 @@ speedSet:
         usedCount = as<CorpseStrategy_s_corpsePool>(a1Value2 - 0x8000)->usedCount;
         const uint64_t a0Value4 = wide(usedCount) & 0xffull;
         v0Value9 = a0Value4 < 0x1eull;
-        call.leave(v0, v0Value9);
         call.leave(v1, usedCount);
         call.leave64(a0, a0Value4);
         call.leave(a1, a1Value2);
@@ -2660,7 +2664,6 @@ accessory:
         usedCount2 = element<&GameData::corpseStrategy_s_accessoryPool>(sym::CorpseStrategy_s_accessoryPool.address).usedCount;
         const uint64_t a0Value6 = wide(usedCount2) & 0xffull;
         v0Value10 = a0Value6 < 0x1eull;
-        call.leave(v0, v0Value10);
         call.leave(v1, usedCount2);
         call.leave64(a0, a0Value6);
         call.leave(a2, sym::CorpseStrategy_s_accessoryPool.address);

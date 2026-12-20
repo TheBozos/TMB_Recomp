@@ -382,13 +382,11 @@ TMB_ROUTINE(0x1f6918, "timerWaitForMinUpdateRate__FPUi", calls, none)
     sdata->fieldsLastFrame = call.reg(v1);
     if (static_cast<int64_t>(call.reg64(v1)) > 0)
         goto fieldsClamped;
-    call.leave(v1, 1);
     sdata->fieldsLastFrame = 1u;
 fieldsClamped:
     {
         const uint32_t fieldsLastFrame = sdata->fieldsLastFrame;
         v0Value = static_cast<int64_t>(wide(fieldsLastFrame)) < 16;
-        call.leave(v0, v0Value);
         call.leave(v1, fieldsLastFrame);
     }
     {
@@ -413,14 +411,12 @@ rateDivide:
     sdata->lastFrameHZ = call.reg(v0);
     if (static_cast<int64_t>(call.reg64(v0)) > 0)
         goto waitLoop;
-    call.leave(v0, 1);
     sdata->lastFrameHZ = 1u;
 waitLoop:
     {
         const uint32_t lastFrameHZ = sdata->lastFrameHZ;
         const uint32_t minUpdateRate = sdata->minUpdateRate;
         v0Value2 = static_cast<int64_t>(wide(minUpdateRate)) < static_cast<int64_t>(wide(lastFrameHZ));
-        call.leave(v0, v0Value2);
         call.leave(v1, lastFrameHZ);
     }
     {

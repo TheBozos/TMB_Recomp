@@ -1267,7 +1267,6 @@ rootSize:
         queueNext = as<FileMakeDirTreeFrame>(call.sp())->queueNext;
         queuedCount = as<FileMakeDirTreeFrame>(call.sp())->queuedCount;
         call.leave(v0, queueNext);
-        call.leave(v1, queuedCount);
         call.leave(a0, a0Value);
     }
     {
@@ -1394,7 +1393,6 @@ sizeRead:
     {
         const uint32_t queueNext4 = as<FileMakeDirTreeFrame>(call.sp())->queueNext;
         v0Value19 = static_cast<int64_t>(wide(queueNext4)) < 2;
-        call.leave(v0, v0Value19);
         call.leave(v1, queueNext4);
     }
     {
@@ -1602,7 +1600,6 @@ nextSector:
     {
         const uint32_t dirSectorCount2 = as<FileMakeDirTreeFrame>(call.sp())->dirSectorCount;
         v0Value35 = static_cast<int64_t>(call.reg64(s0)) < static_cast<int64_t>(wide(dirSectorCount2));
-        call.leave(v0, v0Value35);
         call.leave(v1, dirSectorCount2);
     }
     {

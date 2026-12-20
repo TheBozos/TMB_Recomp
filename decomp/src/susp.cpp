@@ -190,7 +190,6 @@ checkSetting:
     as<Vehicle>(self)->suspensionSetting = call.reg(v1);
     if (call.reg64(v0) != 0)
         goto pickSetting;
-    call.leave(v0, 1);
     as<Vehicle>(self)->suspensionSetting = 1u;
 pickSetting:
     {
@@ -926,7 +925,6 @@ tire:
         const uint32_t v0Value = call.reg(v0) + 0x1a90;
         const uint32_t s0Value = call.reg(s1) + v0Value;
         v0Value2 = as<Vehicle>(s0Value - 0x1a90)->tires[0].node;
-        call.leave(v0, v0Value2);
         call.leave(s0, s0Value);
     }
     {

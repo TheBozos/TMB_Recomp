@@ -570,7 +570,6 @@ TMB_ROUTINE(0x1c1770, "setPMODE__F12PMODESetting", leaf, none)
 checkPlayed:
     {
         height = as<VideoDec>(sym::videoDec.address)->height;
-        call.leave(v0, height);
         call.leave(v1, 0x170);
         call.leave(a2, 0x4c0000);
     }

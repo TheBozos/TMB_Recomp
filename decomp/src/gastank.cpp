@@ -1209,7 +1209,6 @@ TMB_ROUTINE(0x136378, "TakeHit__7GasTankP8_fvectorii", calls, none)
         as<GasTankTakeHitFrame>(call.sp())->savedF21 = f[21];
         as<GasTankTakeHitFrame>(call.sp())->savedF20 = f[20];
         hitPoints = as<GasTank>(static_cast<uint32_t>(a0Value))->hitPoints;
-        call.leave(v0, hitPoints);
         call.leave64(s0, a0Value);
     }
     {

@@ -2016,7 +2016,6 @@ checkStream:
 streamSynced:
     {
         gSSReadDone2 = fieldAt<&GameData::gSSReadDone>(0x480000u + 0x6fd4);
-        call.leave(v0, gSSReadDone2);
         call.leave(v1, 0x480000);
     }
     // gSSReadDone;

@@ -593,7 +593,6 @@ TMB_ROUTINE(0x12d1c0, "forceFieldUpdate__Fv", calls, none)
     tmb::decomp::lifted::ld128(call, call.reg(a0), &vf[12]);
     bozo::vu0::add(ctx, vf[13], vf[11], vf[12], 14);
     tmb::decomp::lifted::st128(call, call.reg(a0), &vf[13]);
-    call.leave(v0, 1);
     {
         const bool c = call.reg64(a2) != 1ull;
         call.leave(v0, sdata->count_4fb9c8);
@@ -762,7 +761,6 @@ afterRandState:
         const uint64_t a1Value = call.reg64(v0) & 0x7fffull;
         const uint32_t v1Value = state3 - 0x2;
         v0Value8 = wide(v1Value) < 0x6ull;
-        call.leave(v0, v0Value8);
         call.leave(v1, v1Value);
         call.leave64(a1, a1Value);
     }

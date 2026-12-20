@@ -1995,7 +1995,6 @@ checkCode:
     }
     {
         v0Value26 = 0x50000ull | 0x505ull;
-        call.leave64(v0, v0Value26);
     }
     {
         const bool c = call.reg64(v1) == v0Value26;
@@ -2011,7 +2010,6 @@ checkCode:
     }
     {
         v0Value27 = 0x10000ull | 0x304ull;
-        call.leave64(v0, v0Value27);
     }
     {
         const bool c = call.reg64(v1) == v0Value27;
@@ -2057,7 +2055,6 @@ codesHigh:
     }
     {
         v0Value28 = 0x4030000ull | 0x705ull;
-        call.leave64(v0, v0Value28);
     }
     {
         const bool c = call.reg64(v1) == v0Value28;
@@ -2222,7 +2219,6 @@ afterCheckRearFireCombo:
     if (call.callGuest(8, kCheckDropMineCombo, kAfterCheckDropMineCombo)) return;
 afterCheckDropMineCombo:
     call.leave(v1, as<Vehicle>(vehicle)->launcherWeapon);
-    call.leave(v0, 4);
     {
         const bool c = call.reg64(v1) != 4ull;
         call.leave(v0, 1);

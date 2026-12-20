@@ -441,21 +441,24 @@ TMB_ROUTINE(0x1295d8, "InitAfter__7EnvHeli", calls, none)
     }
     call.open64(0x70, {{s4, 0x40}, {s3, 0x30}, {s5, 0x50}, {s2, 0x20}, {s1, 0x10}, {s0, 0}, {ra, 0x60}});
     {
-        f[12] = 0x42c80000u;
-        const uint64_t a0Value = call.reg64(a0);
-        const uint32_t s3Value = static_cast<uint32_t>(a0Value) + 0xa0;
-        f[13] = call.read<uint32_t>(0x4f7d00); // 453.0f
-        f[14] = sdata->HELI_HEIGHT;
-        call.leave(at, 0x42c80000);
-        call.leave(a0, s3Value);
-        call.leave(s0, 3);
-        call.leave(s1, 4);
-        self = call.reg(s1);
-        call.leave(s2, 2);
-        call.leave(s3, s3Value);
-        call.leave64(s4, a0Value);
-        envHeli = call.reg(s4);
-        call.leave(s5, 1);
+        {
+            f[12] = 0x42c80000u;
+            const uint64_t a0Value = call.reg64(a0);
+            const uint32_t s3Value = static_cast<uint32_t>(a0Value) + 0xa0;
+            f[13] = call.read<uint32_t>(0x4f7d00); // 453.0f
+            f[14] = sdata->HELI_HEIGHT;
+            self = 4u;
+            const uint64_t s4Value2 = a0Value;
+            envHeli = static_cast<uint32_t>(s4Value2);
+            call.leave(at, 0x42c80000);
+            call.leave(a0, s3Value);
+            call.leave(s0, 3);
+            call.leave(s1, 4);
+            call.leave(s2, 2);
+            call.leave(s3, s3Value);
+            call.leave64(s4, s4Value2);
+            call.leave(s5, 1);
+        }
     }
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector1)) return;
 afterMathfSetFVector1:
@@ -1325,23 +1328,30 @@ TMB_ROUTINE(0x129ea0, "GetNextAttractPt__7EnvHeli", calls, none)
     }
     call.open64(0x30, {{s1, 0x10}, {s0, 0}, {ra, 0x20}});
     {
-        const uint64_t a0Value = call.reg64(a0);
-        attractPoint = as<EnvHeli>(static_cast<uint32_t>(a0Value))->attractPoint;
-        call.leave(v0, 0x30);
-        call.leave(a0, attractPoint);
-        call.leave64(s0, a0Value);
-        self = call.reg(s0);
+        {
+            const uint64_t a0Value = call.reg64(a0);
+            attractPoint = as<EnvHeli>(static_cast<uint32_t>(a0Value))->attractPoint;
+            const uint32_t a0Value3 = attractPoint;
+            const uint64_t s0Value = a0Value;
+            self = static_cast<uint32_t>(s0Value);
+            call.leave(v0, 0x30);
+            call.leave(a0, a0Value3);
+            call.leave64(s0, s0Value);
+        }
     }
     call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, attractPoint, 0x30u));
     {
-        const uint32_t v0Value = call.reg(v0) + 0xa0;
-        const uint32_t envHeliAttractPoint = self + v0Value;
-        // type: envHeliAttractPoint EnvHeliAttractPoint
-        neighbourCount = as<EnvHeliAttractPoint>(envHeliAttractPoint)->neighbourCount;
-        call.leave(v0, 1);
-        call.leave(a1, neighbourCount);
-        call.leave(s1, envHeliAttractPoint);
-        envHeliAttractPointSaved = call.reg(s1);
+        {
+            const uint32_t v0Value = call.reg(v0) + 0xa0;
+            const uint32_t envHeliAttractPoint = self + v0Value;
+            // type: envHeliAttractPoint EnvHeliAttractPoint
+            neighbourCount = as<EnvHeliAttractPoint>(envHeliAttractPoint)->neighbourCount;
+            const uint32_t a1Value2 = neighbourCount;
+            envHeliAttractPointSaved = envHeliAttractPoint;
+            call.leave(v0, 1);
+            call.leave(a1, a1Value2);
+            call.leave(s1, envHeliAttractPoint);
+        }
     }
     if (wide(neighbourCount) != 0)
         goto pick;

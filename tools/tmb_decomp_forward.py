@@ -192,6 +192,7 @@ def process(path, stats):
                 code[k] = t.split('//')[0]
             stats['reads'] += len(subs)
             changed = True
+        hoist = {n: t for n, t in hoist.items() if not re.search(r'^\s*(?:uint32_t|uint64_t) %s;' % re.escape(n), body, re.M)}
         if hoist:
             decl = '\n'.join('    %s %s;' % (t, n) for n, t in sorted(hoist.items()))
             lines[o] = lines[o] + '\n' + decl

@@ -107,12 +107,15 @@ TMB_ROUTINE(0x189050, "thunderstormCreate__FP8_fvectorf", calls, none)
     {
         call.open64(0x50, {{s1, 0x20}, {ra, 0x30}, {s0, 0x10}});
         const uint32_t handle = sdata->ThunderstormHandle;
-        call.leave(v1, handle);
-        as<ThunderstormCreateFrame>(call.sp())->savedF20 = f[20];
-        call.leave(v0, 0xffffffffu);
-        call.move(s1, a0);
-        fvector = call.reg(s1);
-        f[20] = f[12];
+        {
+            as<ThunderstormCreateFrame>(call.sp())->savedF20 = f[20];
+            const uint64_t a0Value = call.reg64(a0);
+            fvector = static_cast<uint32_t>(a0Value);
+            f[20] = f[12];
+            call.leave(v0, 0xffffffffu);
+            call.leave(v1, handle);
+            call.leave64(s1, a0Value);
+        }
         if (handle != 0xffffffffu)
             goto done;
         call.leave(a0, call.sp());
@@ -523,7 +526,6 @@ checkGlow:
     {
         const uint32_t lightningStrikeDuration3 = sdata->LightningStrikeDuration;
         v0Value19 = static_cast<int64_t>(call.reg64(v1)) < static_cast<int64_t>(wide(lightningStrikeDuration3));
-        call.leave(v0, v0Value19);
     }
     {
         const bool c = wide(v0Value19) != 0;
@@ -563,7 +565,6 @@ bob:
     {
         shapeCount = sdata->shapeCount;
         v0Value21 = wide(shapeCount) & 0x600ull;
-        call.leave64(v0, v0Value21);
         call.leave(a0, shapeCount);
     }
     {

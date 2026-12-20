@@ -220,9 +220,9 @@ TMB_WAITS(0x1150d0);
 // SetCameraPOV(cam, saved). Both calls tail jumps. t0 this, a3 and t2 cam * 4, a2 this + 0x4414, t1 this + 0x4424.
 TMB_ROUTINE(0x114d38, "cameraCheckForcePOV__6Camerai", calls, none)
 {
+    uint32_t a3Value;
     uint64_t a0Value;
     uint32_t a2Value;
-    uint32_t a3Value;
     uint32_t forceRequest;
     uint32_t forcedPov;
     uint32_t forcedPov2;
@@ -255,12 +255,11 @@ TMB_ROUTINE(0x114d38, "cameraCheckForcePOV__6Camerai", calls, none)
             const uint32_t a0Value2 = t1Value + a3Value;
             // type: a0Value2 Camera 0x4424
             forcedPov = element<&Camera::forcedPov>(a0Value2);
-            call.leave(v0, forcedPov);
             call.leave(a0, a0Value2);
             call.leave(t1, t1Value);
         }
         const bool forced = wide(forcedPov) != 0;
-        call.leave(v0, a2Value + call.reg(t2));
+        call.leave(v0, a2Value + a3Value);
         if (!forced)
         {
             {
@@ -817,24 +816,30 @@ TMB_ROUTINE(0x113180, "SetCameraPOV__6Camerai10_cameraPOV", calls, none)
     }
     call.open64(0xa0, {{s6, 0x60}, {s5, 0x50}, {s4, 0x40}, {s7, 0x70}, {s2, 0x20}, {s1, 0x10}, {ra, 0x80}, {s3, 0x30}, {s0, 0}});
     {
-        const uint64_t a1Value = call.reg64(a1);
-        const uint32_t s5Value = static_cast<uint32_t>(a1Value) << 2;
-        const uint64_t a0Value = call.reg64(a0);
-        const uint32_t v0Value = static_cast<uint32_t>(a0Value) + s5Value;
-        const uint64_t a2Value = call.reg64(a2);
-        as<CameraSetCameraPOVFrame>(call.sp())->savedF20 = f[20];
-        vehicle = element<&Camera::vehicle>(v0Value + 0x42c0);
-        element<&Camera::pov>(v0Value) = static_cast<uint32_t>(a2Value);
-        call.leave(v0, v0Value);
-        call.leave(v1, v0Value);
-        call.leave(s0, vehicle);
-        call.leave(s1, 0);
-        camFullPov = call.reg(s1);
-        call.leave64(s2, a2Value);
-        call.leave64(s4, a0Value);
-        call.leave(s5, s5Value);
-        call.leave64(s6, a1Value);
-        call.leave(s7, s5Value);
+        {
+            const uint64_t a1Value = call.reg64(a1);
+            const uint32_t s5Value = static_cast<uint32_t>(a1Value) << 2;
+            const uint64_t a0Value = call.reg64(a0);
+            const uint32_t v0Value = static_cast<uint32_t>(a0Value) + s5Value;
+            const uint64_t a2Value = call.reg64(a2);
+            as<CameraSetCameraPOVFrame>(call.sp())->savedF20 = f[20];
+            vehicle = element<&Camera::vehicle>(v0Value + 0x42c0);
+            element<&Camera::pov>(v0Value) = static_cast<uint32_t>(a2Value);
+            const uint32_t s0Value = vehicle;
+            camFullPov = 0u;
+            const uint64_t s2Value = a2Value;
+            const uint64_t s4Value = a0Value;
+            const uint64_t s6Value = a1Value;
+            call.leave(v0, v0Value);
+            call.leave(v1, v0Value);
+            call.leave(s0, s0Value);
+            call.leave(s1, 0);
+            call.leave64(s2, s2Value);
+            call.leave64(s4, s4Value);
+            call.leave(s5, s5Value);
+            call.leave64(s6, s6Value);
+            call.leave(s7, s5Value);
+        }
     }
     if (wide(vehicle) == 0)
         goto noVehicle;
@@ -875,9 +880,12 @@ layoutFull:
     call.leave(s3, call.reg(s6) << 4);
     goto setTarget;
 fullFewPov3:
-    call.leave(v0, 3);
-    call.leave(s1, call.reg(s0) + 0x1ff4);
-    camFullPov = call.reg(s1);
+    {
+        const uint32_t s1Value = call.reg(s0) + 0x1ff4;
+        camFullPov = s1Value;
+        call.leave(v0, 3);
+        call.leave(s1, s1Value);
+    }
     if (call.reg64(s2) == 3ull)
         goto fullFewPov3Set;
     call.leave(s3, call.reg(s6) << 4);
@@ -914,9 +922,12 @@ fullMany:
     call.leave(s3, call.reg(s6) << 4);
     goto setTarget;
 fullManyPov3:
-    call.leave(v0, 3);
-    call.leave(s1, call.reg(s0) + 0x1f64);
-    camFullPov = call.reg(s1);
+    {
+        const uint32_t s1Value2 = call.reg(s0) + 0x1f64;
+        camFullPov = s1Value2;
+        call.leave(v0, 3);
+        call.leave(s1, s1Value2);
+    }
     if (call.reg64(s2) == 3ull)
         goto fullManyPov3Set;
     call.leave(s3, call.reg(s6) << 4);
@@ -955,9 +966,12 @@ layoutTwo:
     call.leave(s3, call.reg(s6) << 4);
     goto setTarget;
 twoPov3:
-    call.leave(v0, 3);
-    call.leave(s1, call.reg(s0) + 0x1f94);
-    camFullPov = call.reg(s1);
+    {
+        const uint32_t s1Value3 = call.reg(s0) + 0x1f94;
+        camFullPov = s1Value3;
+        call.leave(v0, 3);
+        call.leave(s1, s1Value3);
+    }
     if (call.reg64(s2) == 3ull)
         goto twoPov3Set;
     call.leave(s3, call.reg(s6) << 4);
@@ -1151,16 +1165,26 @@ copyOffsets:
         call.leave(a0, camera);
     }
 done:
-    call.leave64(s7, as<CameraSetCameraPOVFrame>(call.sp())->savedS7);
-    call.leave64(s6, as<CameraSetCameraPOVFrame>(call.sp())->savedS6);
-    call.leave64(s5, as<CameraSetCameraPOVFrame>(call.sp())->savedS5);
-    call.leave64(s4, as<CameraSetCameraPOVFrame>(call.sp())->savedS4);
-    call.leave64(s3, as<CameraSetCameraPOVFrame>(call.sp())->savedS3);
-    call.leave64(s2, as<CameraSetCameraPOVFrame>(call.sp())->savedS2);
-    call.leave64(s1, as<CameraSetCameraPOVFrame>(call.sp())->savedS1);
-    camFullPov = call.reg(s1);
-    call.leave64(s0, as<CameraSetCameraPOVFrame>(call.sp())->savedS0);
-    f[20] = as<CameraSetCameraPOVFrame>(call.sp())->savedF20;
+    {
+        const uint64_t savedS7 = as<CameraSetCameraPOVFrame>(call.sp())->savedS7;
+        const uint64_t savedS6 = as<CameraSetCameraPOVFrame>(call.sp())->savedS6;
+        const uint64_t savedS5 = as<CameraSetCameraPOVFrame>(call.sp())->savedS5;
+        const uint64_t savedS4 = as<CameraSetCameraPOVFrame>(call.sp())->savedS4;
+        const uint64_t savedS3 = as<CameraSetCameraPOVFrame>(call.sp())->savedS3;
+        const uint64_t savedS2 = as<CameraSetCameraPOVFrame>(call.sp())->savedS2;
+        const uint64_t savedS1 = as<CameraSetCameraPOVFrame>(call.sp())->savedS1;
+        camFullPov = static_cast<uint32_t>(savedS1);
+        const uint64_t savedS0 = as<CameraSetCameraPOVFrame>(call.sp())->savedS0;
+        f[20] = as<CameraSetCameraPOVFrame>(call.sp())->savedF20;
+        call.leave64(s0, savedS0);
+        call.leave64(s1, savedS1);
+        call.leave64(s2, savedS2);
+        call.leave64(s3, savedS3);
+        call.leave64(s4, savedS4);
+        call.leave64(s5, savedS5);
+        call.leave64(s6, savedS6);
+        call.leave64(s7, savedS7);
+    }
     call.leave(sp, call.sp() + 0xa0);
     return;
 }
@@ -1426,29 +1450,34 @@ TMB_ROUTINE(0x114ad0, "SetCameraOffsets__6Cameraiffffff", calls, none)
     }
     call.open64(0xa0, {{s5, 0x50}, {s4, 0x40}, {s3, 0x30}, {s1, 0x10}, {ra, 0x60}, {s2, 0x20}, {s0, 0}});
     {
-        const uint64_t a1Value = call.reg64(a1);
-        const uint32_t s4Value = static_cast<uint32_t>(a1Value) << 2;
-        const uint64_t a0Value = call.reg64(a0);
-        as<CameraSetCameraOffsetsFrame>(call.sp())->savedF24 = f[24];
-        const uint32_t v0Value = static_cast<uint32_t>(a0Value) + s4Value;
-        as<CameraSetCameraOffsetsFrame>(call.sp())->savedF23 = f[23];
-        f[24] = f[15];
-        as<CameraSetCameraOffsetsFrame>(call.sp())->savedF22 = f[22];
-        f[23] = f[17];
-        as<CameraSetCameraOffsetsFrame>(call.sp())->savedF21 = f[21];
-        f[22] = f[12];
-        as<CameraSetCameraOffsetsFrame>(call.sp())->savedF20 = f[20];
-        f[21] = f[13];
-        f[20] = f[16];
-        // type: v0Value Camera
-        vehicle = element<&Camera::vehicle>(v0Value + 0x42c0);
-        call.leave(v0, v0Value);
-        call.leave(s0, vehicle);
-        call.leave(s1, 0);
-        camFullPov = call.reg(s1);
-        call.leave64(s3, a0Value);
-        call.leave(s4, s4Value);
-        call.leave64(s5, a1Value);
+        {
+            const uint64_t a1Value = call.reg64(a1);
+            const uint32_t s4Value = static_cast<uint32_t>(a1Value) << 2;
+            const uint64_t a0Value = call.reg64(a0);
+            as<CameraSetCameraOffsetsFrame>(call.sp())->savedF24 = f[24];
+            const uint32_t v0Value = static_cast<uint32_t>(a0Value) + s4Value;
+            as<CameraSetCameraOffsetsFrame>(call.sp())->savedF23 = f[23];
+            f[24] = f[15];
+            as<CameraSetCameraOffsetsFrame>(call.sp())->savedF22 = f[22];
+            f[23] = f[17];
+            as<CameraSetCameraOffsetsFrame>(call.sp())->savedF21 = f[21];
+            f[22] = f[12];
+            as<CameraSetCameraOffsetsFrame>(call.sp())->savedF20 = f[20];
+            f[21] = f[13];
+            f[20] = f[16];
+            // type: v0Value Camera
+            vehicle = element<&Camera::vehicle>(v0Value + 0x42c0);
+            const uint32_t s0Value = vehicle;
+            camFullPov = 0u;
+            const uint64_t s3Value = a0Value;
+            const uint64_t s5Value = a1Value;
+            call.leave(v0, v0Value);
+            call.leave(s0, s0Value);
+            call.leave(s1, 0);
+            call.leave64(s3, s3Value);
+            call.leave(s4, s4Value);
+            call.leave64(s5, s5Value);
+        }
     }
     if (wide(vehicle) == 0)
         goto storeScalars;
@@ -1496,7 +1525,6 @@ layoutFull:
     }
      goto setTriple;
 fullFewPov3:
-    call.leave(v0, 3);
     {
         const bool c = call.reg64(a0) == 3ull;
         call.leave(v0, 4);
@@ -1543,7 +1571,6 @@ fullMany:
     }
      goto setTriple;
 fullManyPov3:
-    call.leave(v0, 3);
     {
         const bool c = call.reg64(a0) == 3ull;
         call.leave(v0, 4);
@@ -1598,7 +1625,6 @@ layoutTwo:
     }
      goto setTriple;
 twoPov3:
-    call.leave(v0, 3);
     {
         const bool c = call.reg64(v1) == 3ull;
         call.leave(v0, 4);
@@ -1624,7 +1650,6 @@ notTwo:
      if (call.callGuest(8, kViewGetScreenDisplay, kLayoutOther)) return;
 layoutOther:
     call.move(a0, v0);
-    call.leave(v0, 1);
     {
         const bool c = call.reg64(a0) != 1ull;
         call.leave(v0, call.reg(s3) + call.reg(s4));
@@ -1691,32 +1716,42 @@ povSet:
     call.leave(v0, call.reg(s3) + call.reg(s4));
 storeScalars:
     {
-        const uint64_t savedRa = as<CameraSetCameraOffsetsFrame>(call.sp())->savedRa;
-        // type: v0 Camera
-        element<&Camera::transSmoother>(call.reg(v0) + 0x4310) = f[24];
-        const uint64_t v0Value8 = call.reg64(v0);
-        // type: v0Value8 Camera
-        element<&Camera::spareOffset>(static_cast<uint32_t>(v0Value8) + 0x4350) = f[23];
-        const uint64_t savedS5 = as<CameraSetCameraOffsetsFrame>(call.sp())->savedS5;
-        const uint64_t savedS4 = as<CameraSetCameraOffsetsFrame>(call.sp())->savedS4;
-        const uint64_t savedS3 = as<CameraSetCameraOffsetsFrame>(call.sp())->savedS3;
-        const uint64_t savedS2 = as<CameraSetCameraOffsetsFrame>(call.sp())->savedS2;
-        const uint64_t savedS1 = as<CameraSetCameraOffsetsFrame>(call.sp())->savedS1;
-        const uint64_t savedS0 = as<CameraSetCameraOffsetsFrame>(call.sp())->savedS0;
-        f[24] = as<CameraSetCameraOffsetsFrame>(call.sp())->savedF24;
-        f[23] = as<CameraSetCameraOffsetsFrame>(call.sp())->savedF23;
-        f[22] = as<CameraSetCameraOffsetsFrame>(call.sp())->savedF22;
-        f[21] = as<CameraSetCameraOffsetsFrame>(call.sp())->savedF21;
-        f[20] = as<CameraSetCameraOffsetsFrame>(call.sp())->savedF20;
-        call.leave64(v1, v0Value8);
-        call.leave64(s0, savedS0);
-        call.leave64(s1, savedS1);
-        camFullPov = call.reg(s1);
-        call.leave64(s2, savedS2);
-        call.leave64(s3, savedS3);
-        call.leave64(s4, savedS4);
-        call.leave64(s5, savedS5);
-        call.leave64(ra, savedRa);
+        {
+            const uint64_t savedRa = as<CameraSetCameraOffsetsFrame>(call.sp())->savedRa;
+            // type: v0 Camera
+            element<&Camera::transSmoother>(call.reg(v0) + 0x4310) = f[24];
+            const uint64_t v0Value8 = call.reg64(v0);
+            // type: v0Value8 Camera
+            element<&Camera::spareOffset>(static_cast<uint32_t>(v0Value8) + 0x4350) = f[23];
+            const uint64_t savedS5 = as<CameraSetCameraOffsetsFrame>(call.sp())->savedS5;
+            const uint64_t savedS4 = as<CameraSetCameraOffsetsFrame>(call.sp())->savedS4;
+            const uint64_t savedS3 = as<CameraSetCameraOffsetsFrame>(call.sp())->savedS3;
+            const uint64_t savedS2 = as<CameraSetCameraOffsetsFrame>(call.sp())->savedS2;
+            const uint64_t savedS1 = as<CameraSetCameraOffsetsFrame>(call.sp())->savedS1;
+            const uint64_t savedS0 = as<CameraSetCameraOffsetsFrame>(call.sp())->savedS0;
+            f[24] = as<CameraSetCameraOffsetsFrame>(call.sp())->savedF24;
+            f[23] = as<CameraSetCameraOffsetsFrame>(call.sp())->savedF23;
+            f[22] = as<CameraSetCameraOffsetsFrame>(call.sp())->savedF22;
+            f[21] = as<CameraSetCameraOffsetsFrame>(call.sp())->savedF21;
+            f[20] = as<CameraSetCameraOffsetsFrame>(call.sp())->savedF20;
+            const uint64_t v1Value2 = v0Value8;
+            const uint64_t s0Value2 = savedS0;
+            const uint64_t s1Value = savedS1;
+            camFullPov = static_cast<uint32_t>(s1Value);
+            const uint64_t s2Value = savedS2;
+            const uint64_t s3Value2 = savedS3;
+            const uint64_t s4Value2 = savedS4;
+            const uint64_t s5Value2 = savedS5;
+            const uint64_t raValue = savedRa;
+            call.leave64(v1, v1Value2);
+            call.leave64(s0, s0Value2);
+            call.leave64(s1, s1Value);
+            call.leave64(s2, s2Value);
+            call.leave64(s3, s3Value2);
+            call.leave64(s4, s4Value2);
+            call.leave64(s5, s5Value2);
+            call.leave64(ra, raValue);
+        }
     }
     call.leave(sp, call.sp() + 0xa0);
     return;
@@ -2489,7 +2524,6 @@ afterUpdateDeathPullBack:
         const uint32_t pov = element<&Camera::pov>(camera);
         const uint32_t v0Value3 = pov - 0x5;
         v0Value4 = wide(v0Value3) < 0x2ull;
-        call.leave(v0, v0Value4);
         call.leave(v1, pov);
     }
     {
@@ -2787,7 +2821,6 @@ chaseModes:
         as<CameraUpdateFrame>(call.sp())->resetFlag = v0Value8;
         reset2 = element<&Camera::reset>(v0Value8);
         call.leave(v0, v0Value8);
-        call.leave(v1, reset2);
     }
     {
         const bool c = wide(reset2) == 0;
@@ -2829,21 +2862,24 @@ afterMathfRotMatrixRPH2:
     camera = call.reg(s4);
     call.leave(s3, call.reg(self) + 0x4300);
     {
-        const uint32_t s4Value = camera + call.reg(fp);
-        const uint32_t s3Value3 = call.reg(s3) + call.reg(fp);
-        const uint32_t vehicle5 = as<CameraUpdateFrame>(call.sp())->vehicle;
-        const uint64_t s0Value4 = call.reg64(s0);
-        f[13] = element<&Camera::wantedOffsetY>(s4Value);
-        f[12] = f[20];
-        f[14] = element<&Camera::wantedOffsetZ>(s3Value3);
-        const uint32_t s5Value = vehicle5 + 0x1d0;
-        as<CameraUpdateFrame>(call.sp())->csPosition = call.reg(s7);
-        call.leave(v1, vehicle5);
-        call.leave64(a0, s0Value4);
-        call.leave(s3, s3Value3);
-        call.leave(s4, s4Value);
-        camera = call.reg(s4);
-        call.leave(s5, s5Value);
+        {
+            const uint32_t s4Value = camera + call.reg(fp);
+            const uint32_t s3Value3 = call.reg(s3) + call.reg(fp);
+            const uint32_t vehicle5 = as<CameraUpdateFrame>(call.sp())->vehicle;
+            const uint64_t s0Value4 = call.reg64(s0);
+            f[13] = element<&Camera::wantedOffsetY>(s4Value);
+            f[12] = f[20];
+            f[14] = element<&Camera::wantedOffsetZ>(s3Value3);
+            const uint32_t s5Value = vehicle5 + 0x1d0;
+            as<CameraUpdateFrame>(call.sp())->csPosition = call.reg(s7);
+            const uint64_t a0Value9 = s0Value4;
+            camera = s4Value;
+            call.leave(v1, vehicle5);
+            call.leave64(a0, a0Value9);
+            call.leave(s3, s3Value3);
+            call.leave(s4, s4Value);
+            call.leave(s5, s5Value);
+        }
     }
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector2)) return;
 afterMathfSetFVector2:
@@ -2906,20 +2942,23 @@ noReset:
     if (!bozo::fcond(ctx))
         goto chase;
     {
-        const uint32_t cs4 = as<Vehicle>(call.reg(v0))->cs;
-        f[0] = 0x41a00000u;
-        const uint32_t s4Value2 = call.sp() + offsetof(CameraUpdateFrame, workX);
-        const uint32_t a0Value = cs4 + 0x20;
-        as<CameraUpdateFrame>(call.sp())->workX = f[23];
-        as<CameraUpdateFrame>(call.sp())->workY = f[0];
-        as<CameraUpdateFrame>(call.sp())->workZ = f[23];
-        const uint64_t s1Value4 = call.reg64(s1);
-        call.leave(at, 0x41a00000);
-        call.leave(a0, a0Value);
-        call.leave(a1, s4Value2);
-        call.leave64(a2, s1Value4);
-        call.leave(s4, s4Value2);
-        camera = call.reg(s4);
+        {
+            const uint32_t cs4 = as<Vehicle>(call.reg(v0))->cs;
+            f[0] = 0x41a00000u;
+            const uint32_t s4Value2 = call.sp() + offsetof(CameraUpdateFrame, workX);
+            const uint32_t a0Value = cs4 + 0x20;
+            as<CameraUpdateFrame>(call.sp())->workX = f[23];
+            as<CameraUpdateFrame>(call.sp())->workY = f[0];
+            as<CameraUpdateFrame>(call.sp())->workZ = f[23];
+            const uint64_t s1Value4 = call.reg64(s1);
+            const uint64_t a2Value6 = s1Value4;
+            camera = s4Value2;
+            call.leave(at, 0x41a00000);
+            call.leave(a0, a0Value);
+            call.leave(a1, s4Value2);
+            call.leave64(a2, a2Value6);
+            call.leave(s4, s4Value2);
+        }
     }
     if (call.callGuest(8, kMathfMulTransVec, kAfterF1da2984)) return;
 afterF1da2984:
@@ -3267,21 +3306,26 @@ cameraPoint:
     f[0] = element<&Camera::offsetY>(v0Value14);
     call.leave(s0, call.reg(self) + call.reg(s0));
     {
-        f[1] = std::bit_cast<uint32_t>(element<&Camera::blur>(call.reg(s1) + 0x4260).y);
-        const uint64_t a0Value4 = wide(a0Value3);
-        const uint32_t vehicle9 = as<CameraUpdateFrame>(call.sp())->vehicle;
-        const uint64_t s0Value7 = call.reg64(s0);
-        f[3] = std::bit_cast<uint32_t>(element<&Camera::blur>(call.reg(s1) + 0x4260).z);
-        f[0] = bozo::fadd(ctx, f[0], f[1]);
-        f[2] = std::bit_cast<uint32_t>(element<&Camera::blur>(call.reg(s1) + 0x4260).x);
-        const uint32_t v0Value15 = vehicle9 + 0x1d0;
-        as<CameraUpdateFrame>(call.sp())->vehiclePositionChase = v0Value15;
-        const uint64_t a0Value5 = call.reg64(sp);
-        call.leave(v0, v0Value15);
-        call.leave64(a0, a0Value5);
-        call.leave64(a2, s0Value7);
-        call.leave64(s4, a0Value4);
-        camera = call.reg(s4);
+        {
+            f[1] = std::bit_cast<uint32_t>(element<&Camera::blur>(call.reg(s1) + 0x4260).y);
+            const uint64_t a0Value4 = wide(a0Value3);
+            const uint32_t vehicle9 = as<CameraUpdateFrame>(call.sp())->vehicle;
+            const uint64_t s0Value7 = call.reg64(s0);
+            f[3] = std::bit_cast<uint32_t>(element<&Camera::blur>(call.reg(s1) + 0x4260).z);
+            f[0] = bozo::fadd(ctx, f[0], f[1]);
+            f[2] = std::bit_cast<uint32_t>(element<&Camera::blur>(call.reg(s1) + 0x4260).x);
+            const uint32_t v0Value15 = vehicle9 + 0x1d0;
+            as<CameraUpdateFrame>(call.sp())->vehiclePositionChase = v0Value15;
+            const uint64_t a0Value5 = call.reg64(sp);
+            const uint64_t a0Value10 = a0Value5;
+            const uint64_t a2Value7 = s0Value7;
+            const uint64_t s4Value5 = a0Value4;
+            camera = static_cast<uint32_t>(s4Value5);
+            call.leave(v0, v0Value15);
+            call.leave64(a0, a0Value10);
+            call.leave64(a2, a2Value7);
+            call.leave64(s4, s4Value5);
+        }
     }
     call.leave(v0, call.reg(self) + 0x4340);
     as<CameraUpdateFrame>(call.sp())->workX = f[2];
@@ -3596,20 +3640,22 @@ leftProbeDone:
     call.leave(a0, as<CameraUpdateFrame>(call.sp())->vehicle);
 rightProbe:
     {
-        f[0] = 0x3f000000u;
-        f[12] = as<Vehicle>(call.reg(a0))->bodyWidth;
-        const uint32_t vehicle12 = as<CameraUpdateFrame>(call.sp())->vehicle;
-        f[12] = f[12] ^ 0x80000000;
-        const uint32_t workVector = as<CameraUpdateFrame>(call.sp())->workVector;
-        f[13] = as<Vehicle>(vehicle12)->bodyRearY;
-        const uint32_t s4Value4 = vehicle12 + 0xd0;
-        f[14] = 0;
-        f[12] = bozo::fmul(ctx, f[12], f[0]);
-        call.leave(at, 0x3f000000);
-        call.leave(a0, workVector);
-        call.leave(a1, vehicle12);
-        call.leave(s4, s4Value4);
-        camera = call.reg(s4);
+        {
+            f[0] = 0x3f000000u;
+            f[12] = as<Vehicle>(call.reg(a0))->bodyWidth;
+            const uint32_t vehicle12 = as<CameraUpdateFrame>(call.sp())->vehicle;
+            f[12] = f[12] ^ 0x80000000;
+            const uint32_t workVector = as<CameraUpdateFrame>(call.sp())->workVector;
+            f[13] = as<Vehicle>(vehicle12)->bodyRearY;
+            const uint32_t s4Value4 = vehicle12 + 0xd0;
+            f[14] = 0;
+            f[12] = bozo::fmul(ctx, f[12], f[0]);
+            camera = s4Value4;
+            call.leave(at, 0x3f000000);
+            call.leave(a0, workVector);
+            call.leave(a1, vehicle12);
+            call.leave(s4, s4Value4);
+        }
     }
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector5)) return;
 afterMathfSetFVector5:
@@ -4224,17 +4270,25 @@ restore:
     call.leave64(fp, as<CameraUpdateFrame>(call.sp())->savedFp);
     call.leave64(s7, as<CameraUpdateFrame>(call.sp())->savedS7);
     call.leave64(self, as<CameraUpdateFrame>(call.sp())->savedSelf);
-    call.leave64(s5, as<CameraUpdateFrame>(call.sp())->savedS5);
-    call.leave64(s4, as<CameraUpdateFrame>(call.sp())->savedS4);
-    camera = call.reg(s4);
-    call.leave64(s3, as<CameraUpdateFrame>(call.sp())->savedS3);
-    call.leave64(s2, as<CameraUpdateFrame>(call.sp())->savedS2);
-    call.leave64(s1, as<CameraUpdateFrame>(call.sp())->savedS1);
-    call.leave64(s0, as<CameraUpdateFrame>(call.sp())->savedS0);
-    f[23] = as<CameraUpdateFrame>(call.sp())->savedF23;
-    f[22] = as<CameraUpdateFrame>(call.sp())->savedF22;
-    f[21] = as<CameraUpdateFrame>(call.sp())->savedF21;
-    f[20] = as<CameraUpdateFrame>(call.sp())->savedF20;
+    {
+        const uint64_t savedS5 = as<CameraUpdateFrame>(call.sp())->savedS5;
+        const uint64_t savedS4 = as<CameraUpdateFrame>(call.sp())->savedS4;
+        camera = static_cast<uint32_t>(savedS4);
+        const uint64_t savedS3 = as<CameraUpdateFrame>(call.sp())->savedS3;
+        const uint64_t savedS2 = as<CameraUpdateFrame>(call.sp())->savedS2;
+        const uint64_t savedS1 = as<CameraUpdateFrame>(call.sp())->savedS1;
+        const uint64_t savedS0 = as<CameraUpdateFrame>(call.sp())->savedS0;
+        f[23] = as<CameraUpdateFrame>(call.sp())->savedF23;
+        f[22] = as<CameraUpdateFrame>(call.sp())->savedF22;
+        f[21] = as<CameraUpdateFrame>(call.sp())->savedF21;
+        f[20] = as<CameraUpdateFrame>(call.sp())->savedF20;
+        call.leave64(s0, savedS0);
+        call.leave64(s1, savedS1);
+        call.leave64(s2, savedS2);
+        call.leave64(s3, savedS3);
+        call.leave64(s4, savedS4);
+        call.leave64(s5, savedS5);
+    }
     call.leave(sp, call.sp() + 0x1e0);
     return;
 }

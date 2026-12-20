@@ -1513,7 +1513,6 @@ TMB_ROUTINE(0x18c038, "saveGlobalData__17TwistedMemoryCardP19TmGlobalMemCardData
     if (call.callGuest(8, kCheckMemoryCardStatus, kStatusChecked)) return;
 statusChecked:
     call.move(s2, v0);
-    call.leave(v0, 1);
     {
         const bool c = call.reg64(s2) != 1ull;
         call.leave(v0, 0);

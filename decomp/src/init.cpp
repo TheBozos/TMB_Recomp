@@ -907,16 +907,20 @@ TMB_ROUTINE(0x209718, "_initSeq", calls, none)
     }
     call.open64(0xc0, {{ra, 0xb0}, {s7, 0x90}, {s6, 0x80}, {s5, 0x70}, {s4, 0x60}, {s3, 0x50}, {s2, 0x40}, {s1, 0x30}, {s0, 0x20}, {fp, 0xa0}});
     {
-        const uint64_t a0Value = call.reg64(a0);
-        isMpeg2 = fieldAt<&GameData::isMpeg2>(0x4e0000u + 0x2970);
-        // o_isMpeg2;
-        // type: a0Value SceMpeg
-        const uint32_t sys = as<SceMpeg>(static_cast<uint32_t>(a0Value))->sys;
-        call.leave(v0, 0x4e0000);
-        call.leave64(t3, a0Value);
-        call.leave(t4, isMpeg2);
-        call.leave(fp, sys);
-        sceMpegSys = call.reg(fp);
+        {
+            const uint64_t a0Value = call.reg64(a0);
+            isMpeg2 = fieldAt<&GameData::isMpeg2>(0x4e0000u + 0x2970);
+            // o_isMpeg2;
+            // type: a0Value SceMpeg
+            const uint32_t sys = as<SceMpeg>(static_cast<uint32_t>(a0Value))->sys;
+            const uint64_t t3Value = a0Value;
+            const uint32_t t4Value = isMpeg2;
+            sceMpegSys = sys;
+            call.leave(v0, 0x4e0000);
+            call.leave64(t3, t3Value);
+            call.leave(t4, t4Value);
+            call.leave(fp, sys);
+        }
     }
     // type: fp SceMpegSys
     if (wide(isMpeg2) != 0)
@@ -958,7 +962,6 @@ sizes:
     {
         progressive_sequence = fieldAt<&GameData::progressive_sequence>(0x4e0000u + 0x2208);
         call.leave(v0, 0x4e0000);
-        call.leave(v1, progressive_sequence);
     }
     // o_progressive_sequence;
     {
@@ -1193,16 +1196,27 @@ afterRefImageInit8:
     call.jumpGuest(kRefImageInit);
     return;
 sameSize:
-    call.leave64(fp, as<_initSeqFrame>(call.sp())->savedFp);
-    sceMpegSys = call.reg(fp);
-    call.leave64(s7, as<_initSeqFrame>(call.sp())->savedS7);
-    call.leave64(s6, as<_initSeqFrame>(call.sp())->savedS6);
-    call.leave64(s5, as<_initSeqFrame>(call.sp())->savedS5);
-    call.leave64(s4, as<_initSeqFrame>(call.sp())->savedS4);
-    call.leave64(s3, as<_initSeqFrame>(call.sp())->savedS3);
-    call.leave64(s2, as<_initSeqFrame>(call.sp())->savedS2);
-    call.leave64(s1, as<_initSeqFrame>(call.sp())->savedS1);
-    call.leave64(s0, as<_initSeqFrame>(call.sp())->savedS0);
+    {
+        const uint64_t savedFp = as<_initSeqFrame>(call.sp())->savedFp;
+        sceMpegSys = static_cast<uint32_t>(savedFp);
+        const uint64_t savedS7 = as<_initSeqFrame>(call.sp())->savedS7;
+        const uint64_t savedS6 = as<_initSeqFrame>(call.sp())->savedS6;
+        const uint64_t savedS5 = as<_initSeqFrame>(call.sp())->savedS5;
+        const uint64_t savedS4 = as<_initSeqFrame>(call.sp())->savedS4;
+        const uint64_t savedS3 = as<_initSeqFrame>(call.sp())->savedS3;
+        const uint64_t savedS2 = as<_initSeqFrame>(call.sp())->savedS2;
+        const uint64_t savedS1 = as<_initSeqFrame>(call.sp())->savedS1;
+        const uint64_t savedS0 = as<_initSeqFrame>(call.sp())->savedS0;
+        call.leave64(s0, savedS0);
+        call.leave64(s1, savedS1);
+        call.leave64(s2, savedS2);
+        call.leave64(s3, savedS3);
+        call.leave64(s4, savedS4);
+        call.leave64(s5, savedS5);
+        call.leave64(s6, savedS6);
+        call.leave64(s7, savedS7);
+        call.leave64(fp, savedFp);
+    }
     call.leave(sp, call.sp() + 0xc0);
     return;
 }

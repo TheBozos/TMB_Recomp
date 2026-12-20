@@ -494,15 +494,21 @@ TMB_ROUTINE(0x1f91e8, "texmParticleTexture__FiP6QwDataT1", calls, v0)
     }
     call.open64(0x50, {{s3, 0x30}, {s2, 0x20}, {ra, 0x40}, {s1, 0x10}, {s0, 0}});
     {
-        const uint64_t a0Value = call.reg64(a0);
-        v0Value = static_cast<int64_t>(a0Value) < 1000;
-        const uint64_t a1Value = call.reg64(a1);
-        const uint64_t a2Value = call.reg64(a2);
-        call.leave(v0, v0Value);
-        call.leave64(a3, a0Value);
-        call.leave64(s2, a2Value);
-        qwData = call.reg(s2);
-        call.leave64(s3, a1Value);
+        {
+            const uint64_t a0Value = call.reg64(a0);
+            v0Value = static_cast<int64_t>(a0Value) < 1000;
+            const uint64_t a1Value = call.reg64(a1);
+            const uint64_t a2Value = call.reg64(a2);
+            const uint32_t v0Value3 = v0Value;
+            const uint64_t a3Value = a0Value;
+            const uint64_t s2Value = a2Value;
+            qwData = static_cast<uint32_t>(s2Value);
+            const uint64_t s3Value = a1Value;
+            call.leave(v0, v0Value3);
+            call.leave64(a3, a3Value);
+            call.leave64(s2, s2Value);
+            call.leave64(s3, s3Value);
+        }
     }
     if (wide(v0Value) == 0)
     {
@@ -522,20 +528,24 @@ TMB_ROUTINE(0x1f91e8, "texmParticleTexture__FiP6QwDataT1", calls, v0)
     }
     {
         {
-            const uint32_t a0Value2 = call.reg(a3) << 4;
-            const uint32_t v0Value2 = sym::texInfo;
-            const uint32_t used = sdata->texLastUsedCnt + 1;
-            const uint32_t texInfo = a0Value2 + sym::texInfo;
-            // type: texInfo TexInfo
-            const uint32_t uploadPacket = as<TexInfo>(texInfo)->uploadPacket;
-            vramWord = as<TexInfo>(texInfo)->vramWord;
-            s1Value = uploadPacket + 0x20;
-            sdata->texLastUsedCnt = used;
-            call.leave(v1, used);
-            call.leave(a0, vramWord);
-            call.leave(s0, texInfo);
-            texInfoSaved = call.reg(s0);
-            call.leave(s1, s1Value);
+            {
+                const uint32_t a0Value2 = call.reg(a3) << 4;
+                const uint32_t v0Value2 = sym::texInfo;
+                const uint32_t used = sdata->texLastUsedCnt + 1;
+                const uint32_t texInfo = a0Value2 + sym::texInfo;
+                // type: texInfo TexInfo
+                const uint32_t uploadPacket = as<TexInfo>(texInfo)->uploadPacket;
+                vramWord = as<TexInfo>(texInfo)->vramWord;
+                s1Value = uploadPacket + 0x20;
+                sdata->texLastUsedCnt = used;
+                const uint32_t a0Value3 = vramWord;
+                texInfoSaved = texInfo;
+                const uint32_t s1Value2 = s1Value;
+                call.leave(v1, used);
+                call.leave(a0, a0Value3);
+                call.leave(s0, texInfo);
+                call.leave(s1, s1Value2);
+            }
         }
         const uint32_t base = call.read<uint32_t>(s1Value + 0x14) & 0x3fff;
         call.leave(a1, base);
@@ -779,7 +789,6 @@ slot:
             call.leave(a0, a0Value2);
             call.leave(a1, a2Value);
             call.leave(a2, a2Value);
-            call.leave(a3, 0xffff0);
             call.leave(s0, s0Value);
         }
         const bool overflow = 0xffff0ull < wide(a2Value);
@@ -798,7 +807,6 @@ slotDone:
             const uint64_t t1Value2 = call.reg64(t1);
             const uint32_t v1Value5 = call.reg(s3) + static_cast<uint32_t>(t1Value2);
             texAllBins4 = element<&GameData::texAllBins>(v1Value5);
-            call.leave(v0, texAllBins4);
             call.leave(v1, v1Value5);
             call.leave64(a2, t1Value2);
         }
@@ -936,7 +944,6 @@ TMB_ROUTINE(0x1f90b0, "texmGetTextureAddrs__FiP6QwDataP9Vu1DmaPkt", calls, none)
     call.move(id, a0);
     if (call.reg64(v1) == 0x1b00000ull)
         goto done;
-    call.leave(v0, 0x2c00000); // PSMT4HH
     {
         const bool c = call.reg64(v1) == 0x2c00000ull;
         call.leave(v0, 0x2400000); // PSMT4HL
@@ -1624,7 +1631,6 @@ nextBlock:
     if (call.callGuest(8, kTexmMatchingBlkSizeInFirstFile, kAfterTexmMatchingBlkSizeInFirstFile)) return;
 afterTexmMatchingBlkSizeInFirstFile:
     call.move(a2, v0);
-    call.leave(v0, 0xffffffff);
     {
         const bool c = call.reg64(a2) != 0xffffffffffffffffull;
         call.leave(v0, call.reg(s3) << 2);
@@ -1701,7 +1707,6 @@ afterGetIdxOfAddr:
     {
         const uint32_t s0Value3 = call.reg(s7) - 0x7870;
         nodeCount = as<IdMap_578>(s0Value3)->nodeCount;
-        call.leave(v0, nodeCount);
         call.leave(s0, s0Value3);
     }
     {
@@ -3315,7 +3320,6 @@ upload:
         const uint64_t format = as<TexRecord>(call.reg(s1))->format;
         const uint64_t v1Value2 = 0x8000ull << 23;
         v0Value2 = format & v1Value2;
-        call.leave64(v0, v0Value2);
         call.leave64(v1, v1Value2);
     }
     {

@@ -653,7 +653,6 @@ afterMathfRotMatrixPRH:
     {
         const uint64_t flags7 = as<animtransform>(call.reg(s1))->flags;
         v0Value2 = flags7 & 0x10000ull;
-        call.leave64(v0, v0Value2);
         call.leave64(v1, flags7);
     }
     {
@@ -1043,7 +1042,6 @@ switchNode:
     {
         word6 = as<hierswitch>(call.reg(a2))->word;
         v0Value9 = wide(word6) & 0xfffffffffffc0000ull;
-        call.leave64(v0, v0Value9);
         call.leave(a0, word6);
     }
     {

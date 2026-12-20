@@ -376,7 +376,6 @@ storeSection3:
         element<&GameBss::partWeight>(v0Value14 + 0xf0) = f[0];
         t4Value2 = call.reg(t4) + 1;
         v0Value15 = static_cast<int64_t>(wide(t4Value2)) < static_cast<int64_t>(call.reg64(s6));
-        call.leave(v0, v0Value15);
         call.leave(t4, t4Value2);
     }
     {

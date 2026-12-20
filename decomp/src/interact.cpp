@@ -251,7 +251,6 @@ checkIndex:
     {
         const uint32_t shellInteractives = element<&GameData::shellInteractives>(call.reg(s4) + 0x4000);
         v0Value4 = static_cast<int64_t>(call.reg64(s1)) < static_cast<int64_t>(wide(shellInteractives));
-        call.leave(v0, v0Value4);
     }
     {
         const bool c = wide(v0Value4) == 0;
@@ -265,7 +264,6 @@ checkIndex:
         const uint32_t shellInteractives3 = element<&GameData::shellInteractives>(v1Value2);
         const uint32_t v1Value3 = shellInteractives2 - 0x1;
         v0Value5 = wide(v1Value3) < 0xcull;
-        call.leave(v0, v0Value5);
         call.leave(v1, v1Value3);
         call.leave(a0, shellInteractives2);
         call.leave(s1, shellInteractives3);
@@ -322,7 +320,6 @@ virtualHit:
         v1Value6 = call.read<uint32_t>(v0Value7 + 0x14);
         call.leave(v0, v0Value7);
         call.leave(v1, v1Value6);
-        call.leave64(a0, a0Value);
         call.leave64(a2, s2Value);
         call.leave64(a3, s0Value);
     }

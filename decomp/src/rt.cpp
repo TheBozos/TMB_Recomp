@@ -432,7 +432,6 @@ nextPlayer:
         const uint32_t v1Value2 = call.reg(a0) + call.reg(s2);
         const uint32_t playerCount2 = fieldAt<&TheGame::playerCount>(v1Value2 + 0x3db8);
         v0Value8 = static_cast<int64_t>(wide(s0Value)) < static_cast<int64_t>(wide(playerCount2));
-        call.leave(v0, v0Value8);
         call.leave(v1, v1Value2);
         call.leave(s0, s0Value);
     }
@@ -995,7 +994,6 @@ afterInputGetInput:
         const uint32_t s0Value = v1Value + call.reg(v0);
         pauseSelect = element<&GameData::pauseSelect>(s0Value);
         call.leave(v1, v1Value);
-        call.leave(a0, pauseSelect);
         call.leave(s0, s0Value);
     }
     {

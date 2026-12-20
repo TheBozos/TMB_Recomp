@@ -1581,11 +1581,14 @@ TMB_ROUTINE(0x202f70, "viBufFlush__FP5ViBuf", calls, none)
     }
     call.open64(0x20, {{s0, 0}, {ra, 0x10}});
     {
-        const uint64_t a0Value = call.reg64(a0);
-        const uint32_t sema = as<VideoDec>(static_cast<uint32_t>(a0Value) - 0x48)->sema;
-        call.leave(a0, sema);
-        call.leave64(s0, a0Value);
-        viBuf = call.reg(s0);
+        {
+            const uint64_t a0Value = call.reg64(a0);
+            const uint32_t sema = as<VideoDec>(static_cast<uint32_t>(a0Value) - 0x48)->sema;
+            const uint64_t s0Value = a0Value;
+            viBuf = static_cast<uint32_t>(s0Value);
+            call.leave(a0, sema);
+            call.leave64(s0, s0Value);
+        }
     }
     if (call.callGuest(8, kWaitSema, kAfterWaitSema)) return;
 afterWaitSema:

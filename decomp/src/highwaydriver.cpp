@@ -522,15 +522,18 @@ TMB_ROUTINE(0x13aa48, "handleEndOfHighway__13HighwayDriver", calls, none)
     {
         call.open64(0x30, {{s0, 0}, {ra, 0x20}, {s1, 0x10}});
         {
-            const uint64_t highwayDriver = call.reg64(a0);
-            const uint32_t highway2 = as<HighwayDriver>(static_cast<uint32_t>(highwayDriver))->highway;
-            const uint32_t waypoint = as<HighwayDriver>(static_cast<uint32_t>(highwayDriver))->waypoint;
-            call.leave(a0, highway2);
-            call.leave(a1, waypoint);
-            call.leave64(s0, highwayDriver);
-            self = call.reg(s0);
-            call.leave(s1, highway2);
-            highway2Saved = call.reg(s1);
+            {
+                const uint64_t highwayDriver = call.reg64(a0);
+                const uint32_t highway2 = as<HighwayDriver>(static_cast<uint32_t>(highwayDriver))->highway;
+                const uint32_t waypoint = as<HighwayDriver>(static_cast<uint32_t>(highwayDriver))->waypoint;
+                const uint64_t s0Value = highwayDriver;
+                self = static_cast<uint32_t>(s0Value);
+                highway2Saved = highway2;
+                call.leave(a0, highway2);
+                call.leave(a1, waypoint);
+                call.leave64(s0, s0Value);
+                call.leave(s1, highway2);
+            }
         }
         if (call.callGuest(8, kGetWaypointIndex, kIndexed))
             return;
@@ -1032,7 +1035,6 @@ nextExit:
     {
         a2Value = call.reg(a2) + 1;
         v0Value5 = static_cast<int64_t>(wide(a2Value)) < static_cast<int64_t>(call.reg64(v0));
-        call.leave(v0, v0Value5);
         call.leave(a2, a2Value);
     }
     {
@@ -1174,7 +1176,6 @@ noneClose:
     as<HighwayDriver>(call.reg(s1))->state = call.reg(v0);
     goto gas;
 notChanging:
-    call.leave(v0, 5);
     {
         const bool c = call.reg64(v1) != 5ull;
         call.leave(v0, as<HighwayDriver>(call.reg(s1))->vehicle);

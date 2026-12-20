@@ -272,7 +272,6 @@ checkMasked:
         t0Value = call.read<uint64_t>(call.reg(v1));
         const uint64_t v0Value2 = 0 | 0xbd88ull;
         v0Value3 = v0Value2 << 24;
-        call.leave64(v0, v0Value3);
         call.leave64(t0, t0Value);
     }
     {
@@ -424,11 +423,15 @@ TMB_ROUTINE(0x207f70, "_pack_header", calls, none)
         return;
     }
     call.open64(0x80, {{s6, 0x60}, {s3, 0x30}, {s5, 0x50}, {s4, 0x40}, {s2, 0x20}, {s1, 0x10}, {s0, 0}, {ra, 0x70}});
-    call.move(s6, a1);
-    mpegPack = call.reg(s6);
-    call.move(s3, a0);
-    call.leave(a1, 0x22);
-    call.leave(s5, 0);
+    {
+        const uint64_t a1Value = call.reg64(a1);
+        mpegPack = static_cast<uint32_t>(a1Value);
+        const uint64_t a0Value = call.reg64(a0);
+        call.leave(a1, 0x22);
+        call.leave64(s3, a0Value);
+        call.leave(s5, 0);
+        call.leave64(s6, a1Value);
+    }
     if (call.callGuest(8, kSysbitGet, kAfterSysbitGet1)) return;
 afterSysbitGet1:
     call.move(a0, s3);
@@ -532,15 +535,24 @@ afterSystemheader:
 noSystemHeader:
     call.leave64(ra, as<_pack_headerFrame>(call.sp())->savedRa);
 done:
-    call.leave(v0, 1);
-    call.leave64(s6, as<_pack_headerFrame>(call.sp())->savedS6);
-    mpegPack = call.reg(s6);
-    call.leave64(s5, as<_pack_headerFrame>(call.sp())->savedS5);
-    call.leave64(s4, as<_pack_headerFrame>(call.sp())->savedS4);
-    call.leave64(s3, as<_pack_headerFrame>(call.sp())->savedS3);
-    call.leave64(s2, as<_pack_headerFrame>(call.sp())->savedS2);
-    call.leave64(s1, as<_pack_headerFrame>(call.sp())->savedS1);
-    call.leave64(s0, as<_pack_headerFrame>(call.sp())->savedS0);
+    {
+        const uint64_t savedS6 = as<_pack_headerFrame>(call.sp())->savedS6;
+        mpegPack = static_cast<uint32_t>(savedS6);
+        const uint64_t savedS5 = as<_pack_headerFrame>(call.sp())->savedS5;
+        const uint64_t savedS4 = as<_pack_headerFrame>(call.sp())->savedS4;
+        const uint64_t savedS3 = as<_pack_headerFrame>(call.sp())->savedS3;
+        const uint64_t savedS2 = as<_pack_headerFrame>(call.sp())->savedS2;
+        const uint64_t savedS1 = as<_pack_headerFrame>(call.sp())->savedS1;
+        const uint64_t savedS0 = as<_pack_headerFrame>(call.sp())->savedS0;
+        call.leave(v0, 1);
+        call.leave64(s0, savedS0);
+        call.leave64(s1, savedS1);
+        call.leave64(s2, savedS2);
+        call.leave64(s3, savedS3);
+        call.leave64(s4, savedS4);
+        call.leave64(s5, savedS5);
+        call.leave64(s6, savedS6);
+    }
     call.leave(sp, call.sp() + 0x80);
     return;
 }
@@ -697,18 +709,22 @@ TMB_ROUTINE(0x208130, "_PES_packet", calls, none)
     }
     call.open64(0xb0, {{s4, 0x50}, {s3, 0x40}, {ra, 0xa0}, {fp, 0x90}, {s7, 0x80}, {s6, 0x70}, {s5, 0x60}, {s2, 0x30}, {s1, 0x20}, {s0, 0x10}});
     {
-        const uint64_t a1Value = call.reg64(a1);
-        const uint64_t a0Value = call.reg64(a0);
-        // type: a0Value Sysbit
-        const uint32_t positionLow = as<Sysbit>(static_cast<uint32_t>(a0Value))->positionLow;
-        // type: a1Value MpegPes
-        as<MpegPes>(static_cast<uint32_t>(a1Value))->startPos = positionLow;
-        call.leave(v0, positionLow);
-        call.leave(a1, 0x18);
-        call.leave64(s3, a0Value);
-        sysbit = call.reg(s3);
-        call.leave64(s4, a1Value);
-        mpegPes = call.reg(s4);
+        {
+            const uint64_t a1Value = call.reg64(a1);
+            const uint64_t a0Value = call.reg64(a0);
+            // type: a0Value Sysbit
+            const uint32_t positionLow = as<Sysbit>(static_cast<uint32_t>(a0Value))->positionLow;
+            // type: a1Value MpegPes
+            as<MpegPes>(static_cast<uint32_t>(a1Value))->startPos = positionLow;
+            const uint64_t s3Value4 = a0Value;
+            sysbit = static_cast<uint32_t>(s3Value4);
+            const uint64_t s4Value = a1Value;
+            mpegPes = static_cast<uint32_t>(s4Value);
+            call.leave(v0, positionLow);
+            call.leave(a1, 0x18);
+            call.leave64(s3, s3Value4);
+            call.leave64(s4, s4Value);
+        }
     }
     if (call.callGuest(8, kSysbitGet, kAfterSysbitGet1)) return;
 afterSysbitGet1:
@@ -1222,7 +1238,6 @@ checkPadding:
     {
         const uint64_t v0Value54 = 0 | 0xbe00ull;
         v0Value55 = v0Value54 << 24;
-        call.leave64(v0, v0Value55);
     }
     {
         const bool c = call.reg64(a0) != v0Value55;
@@ -1242,17 +1257,28 @@ afterSysbitJump4:
 done:
     call.leave64(ra, as<_PES_packetFrame>(call.sp())->savedRa);
 doneEmpty:
-    call.leave64(fp, as<_PES_packetFrame>(call.sp())->savedFp);
-    call.leave64(s7, as<_PES_packetFrame>(call.sp())->savedS7);
-    call.leave64(s6, as<_PES_packetFrame>(call.sp())->savedS6);
-    call.leave64(s5, as<_PES_packetFrame>(call.sp())->savedS5);
-    call.leave64(s4, as<_PES_packetFrame>(call.sp())->savedS4);
-    mpegPes = call.reg(s4);
-    call.leave64(s3, as<_PES_packetFrame>(call.sp())->savedS3);
-    sysbit = call.reg(s3);
-    call.leave64(s2, as<_PES_packetFrame>(call.sp())->savedS2);
-    call.leave64(s1, as<_PES_packetFrame>(call.sp())->savedS1);
-    call.leave64(s0, as<_PES_packetFrame>(call.sp())->savedS0);
+    {
+        const uint64_t savedFp = as<_PES_packetFrame>(call.sp())->savedFp;
+        const uint64_t savedS7 = as<_PES_packetFrame>(call.sp())->savedS7;
+        const uint64_t savedS6 = as<_PES_packetFrame>(call.sp())->savedS6;
+        const uint64_t savedS5 = as<_PES_packetFrame>(call.sp())->savedS5;
+        const uint64_t savedS4 = as<_PES_packetFrame>(call.sp())->savedS4;
+        mpegPes = static_cast<uint32_t>(savedS4);
+        const uint64_t savedS3 = as<_PES_packetFrame>(call.sp())->savedS3;
+        sysbit = static_cast<uint32_t>(savedS3);
+        const uint64_t savedS2 = as<_PES_packetFrame>(call.sp())->savedS2;
+        const uint64_t savedS1 = as<_PES_packetFrame>(call.sp())->savedS1;
+        const uint64_t savedS0 = as<_PES_packetFrame>(call.sp())->savedS0;
+        call.leave64(s0, savedS0);
+        call.leave64(s1, savedS1);
+        call.leave64(s2, savedS2);
+        call.leave64(s3, savedS3);
+        call.leave64(s4, savedS4);
+        call.leave64(s5, savedS5);
+        call.leave64(s6, savedS6);
+        call.leave64(s7, savedS7);
+        call.leave64(fp, savedFp);
+    }
     call.leave(sp, call.sp() + 0xb0);
     return;
 }

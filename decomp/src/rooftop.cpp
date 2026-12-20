@@ -2092,7 +2092,6 @@ afterRand3:
     call.write<uint8_t>(call.reg(v0), 0);
     goto connect;
 clut40:
-    call.leave(v0, 0x40);
     call.write<uint8_t>(call.reg(v1), 0x40u);
 connect:
     {

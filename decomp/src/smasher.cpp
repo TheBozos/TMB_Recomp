@@ -125,18 +125,21 @@ TMB_ROUTINE(0x1699c0, "Init__8Smashers", calls, none)
     }
     call.open64(0x30, {{s0, 0}, {s1, 0x10}, {ra, 0x20}});
     {
-        const uint64_t a0Value = call.reg64(a0);
-        const uint32_t a0Value2 = static_cast<uint32_t>(a0Value) + 0x20;
-        fieldAt<&TheGame::smasherHitId>(static_cast<uint32_t>(a0Value) + 0x40) = 0x271bu;
-        const uint32_t s1Value = static_cast<uint32_t>(a0Value) + 0x2c;
-        call.leave(v0, 0x271b);
-        call.leave(a0, a0Value2);
-        call.leave(a1, 0x13ec);
-        call.leave(a2, 0);
-        call.leave(a3, 4);
-        call.leave64(s0, a0Value);
-        self = call.reg(s0);
-        call.leave(s1, s1Value);
+        {
+            const uint64_t a0Value = call.reg64(a0);
+            const uint32_t a0Value2 = static_cast<uint32_t>(a0Value) + 0x20;
+            fieldAt<&TheGame::smasherHitId>(static_cast<uint32_t>(a0Value) + 0x40) = 0x271bu;
+            const uint32_t s1Value = static_cast<uint32_t>(a0Value) + 0x2c;
+            const uint64_t s0Value = a0Value;
+            self = static_cast<uint32_t>(s0Value);
+            call.leave(v0, 0x271b);
+            call.leave(a0, a0Value2);
+            call.leave(a1, 0x13ec);
+            call.leave(a2, 0);
+            call.leave(a3, 4);
+            call.leave64(s0, s0Value);
+            call.leave(s1, s1Value);
+        }
     }
     if (call.callGuest(8, kAnimationGetHandle, kAfterAnimationGetHandle1)) return;
 afterAnimationGetHandle1:

@@ -4023,18 +4023,23 @@ TMB_ROUTINE(0x1dc488, "mathfMatrixFromCsAndPlane__FPA3_fP3_csP8_fvector", calls,
     }
     call.open64(0x60, {{s0, 0x10}, {s3, 0x40}, {s2, 0x30}, {s1, 0x20}, {ra, 0x50}});
     {
-        const uint64_t a0Value = call.reg64(a0);
-        const uint64_t a1Value = call.reg64(a1);
-        const uint32_t s2Value = static_cast<uint32_t>(a0Value) + 0x20;
-        const uint64_t a2Value = call.reg64(a2);
-        const uint32_t s1Value = static_cast<uint32_t>(a0Value) + 0x10;
-        call.leave(a0, s2Value);
-        call.leave64(a1, a2Value);
-        call.leave64(s0, a0Value);
-        matrix4 = call.reg(s0);
-        call.leave(s1, s1Value);
-        call.leave(s2, s2Value);
-        call.leave64(s3, a1Value);
+        {
+            const uint64_t a0Value = call.reg64(a0);
+            const uint64_t a1Value = call.reg64(a1);
+            const uint32_t s2Value = static_cast<uint32_t>(a0Value) + 0x20;
+            const uint64_t a2Value = call.reg64(a2);
+            const uint32_t s1Value = static_cast<uint32_t>(a0Value) + 0x10;
+            const uint64_t a1Value2 = a2Value;
+            const uint64_t s0Value = a0Value;
+            matrix4 = static_cast<uint32_t>(s0Value);
+            const uint64_t s3Value = a1Value;
+            call.leave(a0, s2Value);
+            call.leave64(a1, a1Value2);
+            call.leave64(s0, s0Value);
+            call.leave(s1, s1Value);
+            call.leave(s2, s2Value);
+            call.leave64(s3, s3Value);
+        }
     }
     if (call.callGuest(8, kMathfCopyVector, kNormalCopied)) return;
 normalCopied:
@@ -4115,11 +4120,17 @@ row0Again:
 row0Done:
     call.leave64(ra, as<MathfMatrixFromCsAndPlaneFrame>(call.sp())->savedRa);
 done:
-    call.leave64(s3, as<MathfMatrixFromCsAndPlaneFrame>(call.sp())->savedS3);
-    call.leave64(s2, as<MathfMatrixFromCsAndPlaneFrame>(call.sp())->savedS2);
-    call.leave64(s1, as<MathfMatrixFromCsAndPlaneFrame>(call.sp())->savedS1);
-    call.leave64(s0, as<MathfMatrixFromCsAndPlaneFrame>(call.sp())->savedS0);
-    matrix4 = call.reg(s0);
+    {
+        const uint64_t savedS3 = as<MathfMatrixFromCsAndPlaneFrame>(call.sp())->savedS3;
+        const uint64_t savedS2 = as<MathfMatrixFromCsAndPlaneFrame>(call.sp())->savedS2;
+        const uint64_t savedS1 = as<MathfMatrixFromCsAndPlaneFrame>(call.sp())->savedS1;
+        const uint64_t savedS0 = as<MathfMatrixFromCsAndPlaneFrame>(call.sp())->savedS0;
+        matrix4 = static_cast<uint32_t>(savedS0);
+        call.leave64(s0, savedS0);
+        call.leave64(s1, savedS1);
+        call.leave64(s2, savedS2);
+        call.leave64(s3, savedS3);
+    }
     call.leave(sp, call.sp() + 0x60);
     return;
 }

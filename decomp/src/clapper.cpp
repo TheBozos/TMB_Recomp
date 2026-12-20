@@ -893,7 +893,6 @@ closed:
     call.move(a0, s1);
     if (call.callGuest(8, kClapperClearHits, kAfterClearHits)) return;
 afterClearHits:
-    call.leave(v0, 1);
     as<Clappers>(call.reg(s1))->side1Pressed = 0;
     as<Clappers>(call.reg(s1))->closed = 1u;
     as<Clappers>(call.reg(s1))->side2Pressed = 0;

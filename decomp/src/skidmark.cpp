@@ -135,19 +135,23 @@ TMB_ROUTINE(0x168180, "skidmarkInit__9SkidMarks", calls, none)
     }
     call.open64(0x70, {{s2, 0x20}, {s5, 0x50}, {s4, 0x40}, {s3, 0x30}, {s1, 0x10}, {s0, 0}, {ra, 0x60}});
     {
-        const uint64_t a0Value = call.reg64(a0);
-        const uint64_t v0Value = 0x10000ull | 0x7700ull;
-        const uint64_t a2Value = 0x20000ull | 0xa7b8ull;
-        const uint32_t a0Value2 = static_cast<uint32_t>(a0Value) + static_cast<uint32_t>(v0Value);
-        const uint32_t a2Value2 = static_cast<uint32_t>(a0Value) + static_cast<uint32_t>(a2Value);
-        call.leave64(v0, v0Value);
-        call.leave(a0, a0Value2);
-        call.leave(a1, 0x5dc);
-        call.leave(a2, a2Value2);
-        call.leave64(s2, a0Value);
-        self = call.reg(s2);
-        call.leave(s3, 0x20000);
-        call.leave(s4, 0x10000);
+        {
+            const uint64_t a0Value = call.reg64(a0);
+            const uint64_t v0Value = 0x10000ull | 0x7700ull;
+            const uint64_t a2Value = 0x20000ull | 0xa7b8ull;
+            const uint32_t a0Value2 = static_cast<uint32_t>(a0Value) + static_cast<uint32_t>(v0Value);
+            const uint32_t a2Value2 = static_cast<uint32_t>(a0Value) + static_cast<uint32_t>(a2Value);
+            const uint64_t v0Value4 = v0Value;
+            const uint64_t s2Value = a0Value;
+            self = static_cast<uint32_t>(s2Value);
+            call.leave64(v0, v0Value4);
+            call.leave(a0, a0Value2);
+            call.leave(a1, 0x5dc);
+            call.leave(a2, a2Value2);
+            call.leave64(s2, s2Value);
+            call.leave(s3, 0x20000);
+            call.leave(s4, 0x10000);
+        }
     }
     if (call.callGuest(8, kIlnkListInit, kUsedListReady)) return;
 usedListReady:
@@ -896,7 +900,6 @@ splashesLoaded:
     if (call.callGuest(8, kMathfSetFVector, kSplashOffset)) return;
 splashOffset:
     call.leave(v1, as<Vehicle>(call.reg(s1))->vehicleKind);
-    call.leave(v0, 0x140);
     {
         const bool c = call.reg64(v1) != 0x140ull;
         call.leave(v0, 0x160);

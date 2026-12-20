@@ -209,6 +209,7 @@ TMB_RESUMES(0x1294a0, 0x129524u, 0x129540u);
 // s0 = s2 = slot * 4.
 TMB_ROUTINE(0x1291d8, "ElevatorTriggerHit__8ElevatorP9_tdResultP7Vehicle", calls, none)
 {
+    uint32_t level;
     uint32_t a1Value2;
     uint32_t states;
     uint32_t v0Value;
@@ -228,12 +229,16 @@ TMB_ROUTINE(0x1291d8, "ElevatorTriggerHit__8ElevatorP9_tdResultP7Vehicle", calls
     {
         call.open64(0x40, {{s1, 0x10}, {ra, 0x30}, {s2, 0x20}, {s0, 0}});
         const uint32_t game = sdata->game;
-        call.leave(a3, game);
-        call.leave(v1, fieldAt<&TheGame::level>(game + 0x1b3db0));
-        call.move(s1, a0);
-        elevator = call.reg(s1);
-        // type: s1 Elevator
-        const uint32_t mode = call.reg(v1);
+        {
+            level = fieldAt<&TheGame::level>(game + 0x1b3db0);
+            const uint64_t a0Value = call.reg64(a0);
+            elevator = static_cast<uint32_t>(a0Value);
+            // type: a0Value Elevator
+            call.leave(v1, level);
+            call.leave(a3, game);
+            call.leave64(s1, a0Value);
+        }
+        const uint32_t mode = level;
         const uint32_t id = as<TdResult>(call.arg(1))->id;
         call.leave(v0, id);
         uint32_t base = 0x12c9;
@@ -448,7 +453,6 @@ nextElevator:
     as<AnimHandle>(call.reg(s7))->charInstance = 0;
     goto next;
 checkLevel10:
-    call.leave(v0, 0xa);
     {
         const bool c = call.reg64(v1) == 0xaull;
         call.leave(v0, 0x11);
@@ -799,7 +803,6 @@ stateCalled:
         const uint32_t v0Value5 = call.reg(fp) + call.reg(s0);
         cars = element<&Elevator::cars>(v0Value5);
         call.leave(v0, v0Value5);
-        call.leave(v1, cars);
     }
     {
         const bool c = wide(cars) == 0;
@@ -1084,7 +1087,6 @@ stateOverload:
         const uint32_t v0Value11 = call.reg(fp) + call.reg(s0);
         cars2 = element<&Elevator::cars>(v0Value11);
         call.leave(v0, v0Value11);
-        call.leave(v1, cars2);
     }
     {
         const bool c = wide(cars2) == 0;

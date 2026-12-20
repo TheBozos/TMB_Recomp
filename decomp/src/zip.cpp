@@ -693,7 +693,6 @@ afterZipFlush1:
     if (call.checkpoint(32, kLoop1ff2f0)) return;
     goto loop1ff2f0;
 resume1ff428:
-    call.leave(v0, 0xf);
     {
         const bool c = call.reg64(s0) == 0xfull;
         call.leave(v0, call.reg64(s2) < call.reg64(s0));
@@ -894,7 +893,6 @@ afterZipGetChar6:
         const uint32_t s2Value10 = call.reg(s2) + 8;
         const uint64_t s3Value10 = call.reg64(s3) | v0Value44;
         v0Value45 = wide(s2Value10) < call.reg64(s0);
-        call.leave(v0, v0Value45);
         call.leave(s2, s2Value10);
         call.leave64(s3, s3Value10);
     }
@@ -1377,7 +1375,6 @@ loop1ff870:
     {
         s0Value = call.reg(s0) + 1;
         v0Value6 = wide(s0Value) < 0x11ull;
-        call.leave(v0, v0Value6);
         call.leave(s0, s0Value);
     }
     {
@@ -1446,7 +1443,6 @@ resume1ff8e4:
     {
         const uint64_t s5Value3 = call.reg64(s5);
         v0Value8 = s5Value3 < call.reg64(a3);
-        call.leave(v0, v0Value8);
         call.leave64(t5, s5Value3);
     }
     {
@@ -1937,7 +1933,6 @@ resume1ffd18:
         v1Value20 = call.read<uint32_t>(call.reg(s4));
         const uint32_t simpleCount = as<ZipBuildHuffmanTableFrame>(call.sp())->simpleCount;
         v0Value41 = wide(v1Value20) < wide(simpleCount);
-        call.leave(v0, v0Value41);
         call.leave(v1, v1Value20);
         call.leave(a0, simpleCount);
     }
@@ -2330,7 +2325,6 @@ afterZipGetChar3:
         const uint32_t s0Value6 = call.reg(s0) + 8;
         const uint64_t s1Value6 = call.reg64(s1) | v0Value17;
         v0Value18 = wide(s0Value6) < 0x8ull;
-        call.leave(v0, v0Value18);
         call.leave(s0, s0Value6);
         call.leave64(s1, s1Value6);
     }
@@ -2783,7 +2777,6 @@ afterZipGetChar1:
         const uint32_t s0Value = call.reg(s0) + 8;
         const uint64_t s1Value = call.reg64(s1) | v0Value3;
         v0Value4 = wide(s0Value) < 0x5ull;
-        call.leave(v0, v0Value4);
         call.leave(s0, s0Value);
         call.leave64(s1, s1Value);
     }
@@ -2831,7 +2824,6 @@ afterZipGetChar2:
         const uint32_t s0Value3 = call.reg(s0) + 8;
         const uint64_t s1Value3 = call.reg64(s1) | v0Value6;
         v0Value7 = wide(s0Value3) < 0x5ull;
-        call.leave(v0, v0Value7);
         call.leave(s0, s0Value3);
         call.leave64(s1, s1Value3);
     }
@@ -2905,7 +2897,6 @@ resume200384:
     {
         const uint32_t nd = as<ZipInflateBlockDynamicFrame>(call.sp())->nd;
         v0Value13 = wide(nd) < 0x1full;
-        call.leave(v0, v0Value13);
         call.leave(v1, nd);
     }
     {
@@ -2944,7 +2935,6 @@ afterZipGetChar4:
         const uint32_t s0Value6 = call.reg(s0) + 8;
         const uint64_t s1Value7 = call.reg64(s1) | v0Value16;
         v0Value17 = wide(s0Value6) < 0x3ull;
-        call.leave(v0, v0Value17);
         call.leave(s0, s0Value6);
         call.leave64(s1, s1Value7);
     }
@@ -3133,7 +3123,6 @@ resume200580:
         const uint64_t s1Value10 = call.reg64(s1) >> (b & 63u);
         const uint32_t valueN = as<huft>(huft2)->valueN;
         v0Value32 = wide(valueN) < 0x10ull;
-        call.leave(v0, v0Value32);
         call.leave(v1, huft2);
         call.leave(a2, valueN);
         call.leave(s0, s0Value9);
@@ -3180,7 +3169,6 @@ afterZipGetChar6:
         const uint32_t s0Value10 = call.reg(s0) + 8;
         const uint64_t s1Value11 = call.reg64(s1) | v0Value34;
         v0Value35 = wide(s0Value10) < 0x2ull;
-        call.leave(v0, v0Value35);
         call.leave(s0, s0Value10);
         call.leave64(s1, s1Value11);
     }
@@ -3637,7 +3625,6 @@ afterZipInflateBlockStored:
     call.leave64(ra, as<ZipInflateBlockFrame>(call.sp())->savedRa);
     goto finish;
 notStored:
-    call.leave(v0, 1);
     {
         const bool c = call.reg64(v1) != 1ull;
         call.leave(v0, 2);

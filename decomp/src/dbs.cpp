@@ -578,7 +578,6 @@ afterBaseName:
         const uint32_t v1Value = call.read<uint8_t>((call.reg(s1) + 3));
         const uint32_t v1Value2 = v1Value << 24;
         v1Value3 = static_cast<uint32_t>(static_cast<int32_t>(v1Value2) >> 24);
-        call.leave(v0, 0x50);
         call.leave(v1, v1Value3);
     }
     {
@@ -954,6 +953,8 @@ TMB_WAITS(0x1c0c28);
 // are leaves. Ends when the stack is empty.
 TMB_ROUTINE(0x1c0300, "dbsTraverse__FPP9_hierheadPFP9_hierheadP8_fvectorPA3_f_vP8_fvector", calls, none)
 {
+    uint32_t boundsHalf6;
+    uint32_t s1Value3;
     uint32_t a2Value10;
     uint32_t a2Value4;
     uint32_t a2Value5;
@@ -1130,13 +1131,19 @@ TMB_ROUTINE(0x1c0300, "dbsTraverse__FPP9_hierheadPFP9_hierheadP8_fvectorPA3_f_vP
         return;
     }
     call.open64(0x1e0, {{s2, 0x160}, {s0, 0x140}, {s5, 0x190}, {s1, 0x150}, {fp, 0x1c0}, {s7, 0x1b0}, {s6, 0x1a0}, {s4, 0x180}, {s3, 0x170}, {ra, 0x1d0}});
-    sdata->dbsStackIdx = 0;
-    call.move(s2, a0);
-    call.leave(s0, call.sp() + offsetof(DbsTraverseFrame, rootMatrix));
-    call.move(s5, a1);
-    call.move(s1, a2);
-    hierLink = call.reg(s1);
-    call.move(a0, s0);
+    {
+        sdata->dbsStackIdx = 0;
+        const uint64_t a0Value7 = call.reg64(a0);
+        const uint32_t s0Value4 = call.sp() + offsetof(DbsTraverseFrame, rootMatrix);
+        const uint64_t a1Value3 = call.reg64(a1);
+        const uint64_t a2Value11 = call.reg64(a2);
+        hierLink = static_cast<uint32_t>(a2Value11);
+        call.leave(a0, s0Value4);
+        call.leave(s0, s0Value4);
+        call.leave64(s1, a2Value11);
+        call.leave64(s2, a0Value7);
+        call.leave64(s5, a1Value3);
+    }
     if (call.callGuest(8, kMathfUnitMatrix, kAfterMathfUnitMatrix1)) return;
 afterMathfUnitMatrix1:
     call.move(a1, s1);
@@ -1416,23 +1423,31 @@ opcode2:
     }
 afterVisit3:
     {
-        const uint32_t levelHead = as<hierlod>(call.reg(s2))->levelHead;
-        v0Value16 = static_cast<int64_t>(1ull) < static_cast<int64_t>(call.reg64(s3));
-        as<DbsTraverseFrame>(call.sp())->node = levelHead;
-        call.leave(v0, v0Value16);
-        call.leave(v1, levelHead);
-        call.leave(s1, 1);
-        hierLink = call.reg(s1);
+        {
+            const uint32_t levelHead = as<hierlod>(call.reg(s2))->levelHead;
+            v0Value16 = static_cast<int64_t>(1ull) < static_cast<int64_t>(call.reg64(s3));
+            as<DbsTraverseFrame>(call.sp())->node = levelHead;
+            const uint32_t v0Value30 = v0Value16;
+            hierLink = 1u;
+            call.leave(v0, v0Value30);
+            call.leave(v1, levelHead);
+            call.leave(s1, 1);
+        }
     }
     if (wide(v0Value16) == 0)
     {
         if (call.checkpoint(32, kNextNode)) return;
         goto nextNode;
     }
-    call.leave(s0, call.reg(s2) + 0x38);
-    call.leave(s1, call.reg(s3) - 0x1);
-    hierLink = call.reg(s1);
-    call.leave(t0, as<DbsTraverseFrame>(call.sp())->context);
+    {
+        const uint32_t s0Value5 = call.reg(s2) + 0x38;
+        const uint32_t s1Value2 = call.reg(s3) - 0x1;
+        hierLink = s1Value2;
+        const uint32_t context4 = as<DbsTraverseFrame>(call.sp())->context;
+        call.leave(t0, context4);
+        call.leave(s0, s0Value5);
+        call.leave(s1, s1Value2);
+    }
 pushSibling:
     call.move(a0, s0);
     call.move(a1, sp);
@@ -1441,10 +1456,14 @@ pushSibling:
     call.leave(s0, call.reg(s0) + 0x10);
     if (call.callGuest(8, kDbsPush, kAfterDbsPush2)) return;
 afterDbsPush2:
-    call.leave(s1, hierLink - 0x1);
-    hierLink = call.reg(s1);
-    call.leave(t0, as<DbsTraverseFrame>(call.sp())->context);
-    if (call.reg64(s1) != 0)
+    {
+        s1Value3 = hierLink - 0x1;
+        hierLink = s1Value3;
+        const uint32_t context5 = as<DbsTraverseFrame>(call.sp())->context;
+        call.leave(t0, context5);
+        call.leave(s1, s1Value3);
+    }
+    if (wide(s1Value3) != 0)
     {
         if (call.checkpoint(32, kPushSibling)) return;
         goto pushSibling;
@@ -1683,7 +1702,6 @@ afterMathfRotMatrixPRH:
     {
         const uint64_t flags = as<animtransform>(call.reg(s2))->flags;
         v0Value19 = flags & 0x10000ull;
-        call.leave64(v0, v0Value19);
         call.leave64(v1, flags);
     }
     {
@@ -1878,13 +1896,20 @@ stages:
         goto afterParticleLensFlareAddToDeBounceList;
     call.leave(s0, call.reg(s2) + 0xc);
 pushStage:
-    call.leave(t0, as<DbsTraverseFrame>(call.sp())->context);
-    call.move(a0, s0);
-    call.move(a1, sp);
-    call.leave(a2, 1);
-    call.move(a3, s4);
-    call.leave(s1, hierLink + 1);
-    hierLink = call.reg(s1);
+    {
+        const uint32_t context6 = as<DbsTraverseFrame>(call.sp())->context;
+        const uint64_t s0Value6 = call.reg64(s0);
+        const uint64_t a1Value4 = call.reg64(sp);
+        const uint64_t s4Value4 = call.reg64(s4);
+        const uint32_t s1Value4 = hierLink + 1;
+        hierLink = s1Value4;
+        call.leave64(a0, s0Value6);
+        call.leave64(a1, a1Value4);
+        call.leave(a2, 1);
+        call.leave64(a3, s4Value4);
+        call.leave(t0, context6);
+        call.leave(s1, s1Value4);
+    }
     if (call.callGuest(8, kDbsPush, kAfterDbsPush3)) return;
 afterDbsPush3:
     {
@@ -2088,10 +2113,14 @@ afterMathfMulMatrix3x3:
         if (call.callGuest(8, target, kAfterVisit10)) return;
     }
 afterVisit10:
-    call.leave(v0, as<animtransform>(call.reg(s2))->boundsHalf);
-    call.leave(s1, as<DbsTraverseFrame>(call.sp())->node);
-    hierLink = call.reg(s1);
-    if (call.reg64(v0) == 0)
+    {
+        boundsHalf6 = as<animtransform>(call.reg(s2))->boundsHalf;
+        const uint32_t node2 = as<DbsTraverseFrame>(call.sp())->node;
+        hierLink = node2;
+        call.leave(v0, boundsHalf6);
+        call.leave(s1, node2);
+    }
+    if (wide(boundsHalf6) == 0)
     {
         if (call.checkpoint(32, kNode)) return;
         goto node;

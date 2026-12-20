@@ -218,11 +218,14 @@ TMB_ROUTINE(0x1588c8, "prisonUpdateGatesOpenBridgeUp__6Prison", calls, none)
     case 0:
         call.open64(0x20, {{s0, 0}, {ra, 0x10}});
         {
-            const uint64_t a0Value = call.reg64(a0);
-            const uint32_t a0Value2 = static_cast<uint32_t>(a0Value) + kGuardGate;
-            call.leave(a0, a0Value2);
-            call.leave64(s0, a0Value);
-            self = call.reg(s0);
+            {
+                const uint64_t a0Value = call.reg64(a0);
+                const uint32_t a0Value2 = static_cast<uint32_t>(a0Value) + kGuardGate;
+                const uint64_t s0Value = a0Value;
+                self = static_cast<uint32_t>(s0Value);
+                call.leave(a0, a0Value2);
+                call.leave64(s0, s0Value);
+            }
         }
         if (call.callGuest(8, kAnimationIsRunning, kAsked))
             return;
@@ -1573,6 +1576,7 @@ TMB_WAITS(0x1580b8);
 // (s2 for the center), s0 the count down, s4 the larger counter.
 TMB_ROUTINE(0x159128, "prisonUpdateCraneDestruct__6Prison", calls, none)
 {
+    uint32_t s0Value;
     enum
     {
         at = 1, v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, s0 = 16, s1 = 17, s2 = 18, s3 = 19, s4 = 20, ra = 31
@@ -1619,15 +1623,18 @@ TMB_ROUTINE(0x159128, "prisonUpdateCraneDestruct__6Prison", calls, none)
     }
     call.open64(0x60, {{s1, 0x10}, {ra, 0x50}, {s4, 0x40}, {s3, 0x30}, {s2, 0x20}, {s0, 0}});
     {
-        const uint64_t a0Value = call.reg64(a0);
-        // type: a0Value Prison
-        flags = as<Prison>(static_cast<uint32_t>(a0Value))->craneFlags;
-        const uint32_t a0Value2 = flags;
-        const uint32_t v1Value = flags & 1u;
-        call.leave(v1, v1Value);
-        call.leave(a0, a0Value2);
-        call.leave64(s1, a0Value);
-        self = call.reg(s1);
+        {
+            const uint64_t a0Value = call.reg64(a0);
+            // type: a0Value Prison
+            flags = as<Prison>(static_cast<uint32_t>(a0Value))->craneFlags;
+            const uint32_t a0Value2 = flags;
+            const uint32_t v1Value = flags & 1u;
+            const uint64_t s1Value = a0Value;
+            self = static_cast<uint32_t>(s1Value);
+            call.leave(v1, v1Value);
+            call.leave(a0, a0Value2);
+            call.leave64(s1, s1Value);
+        }
     }
     if (flags == 0)
         goto done;
@@ -1724,12 +1731,16 @@ leftLoop:
     }
 leftSwitched:
 center:
-    call.leave(v1, 0x250000);
-    call.leave(s2, sym::s_craneDustPointsCenter);
-    call.leave(s1, sym::s_craneDustTimesCenter);
-    self = call.reg(s1);
-    // type: s1 GameData 0x17f50
-    call.leave(s0, 7);
+    {
+        const uint32_t s2Value = sym::s_craneDustPointsCenter;
+        const uint32_t s1Value2 = sym::s_craneDustTimesCenter;
+        self = s1Value2;
+        // type: s1Value2 GameData 0x17f50
+        call.leave(v1, 0x250000);
+        call.leave(s0, 7);
+        call.leave(s1, s1Value2);
+        call.leave(s2, s2Value);
+    }
 centerLoop:
     call.leave(v0, element<&GameData::s_craneDustTimesCenter>(self));
     if (call.reg(s4) == call.reg(v0))
@@ -1739,11 +1750,16 @@ centerLoop:
             return;
     }
 centerPuffed:
-    call.leave(s2, call.reg(s2) + 0x10);
-    call.leave(s0, call.reg(s0) - 1);
-    call.leave(s1, self + 4);
-    self = call.reg(s1);
-    if (static_cast<int64_t>(call.reg64(s0)) >= 0)
+    {
+        const uint32_t s2Value2 = call.reg(s2) + 0x10;
+        s0Value = call.reg(s0) - 1;
+        const uint32_t s1Value3 = self + 4;
+        self = s1Value3;
+        call.leave(s0, s0Value);
+        call.leave(s1, s1Value3);
+        call.leave(s2, s2Value2);
+    }
+    if (static_cast<int64_t>(wide(s0Value)) >= 0)
     {
         if (call.checkpoint(32, kCenterLoop))
             return;
@@ -2435,7 +2451,6 @@ cheatChecked:
     call.leave(v1, sdata->game);
     if (call.reg64(v0) != 0)
         goto mode;
-    call.leave(v0, 0xe10);
     as<Prison>(call.reg(s2))->innerDoorClock = 0xe10u;
 readGame:
     call.leave(v1, sdata->game);
@@ -2456,7 +2471,6 @@ mode:
     {
         const uint32_t innerDoorClock2 = as<Prison>(call.reg(s2))->innerDoorClock;
         v0Value3 = static_cast<int64_t>(wide(innerDoorClock2)) < 3601;
-        call.leave(v0, v0Value3);
     }
     {
         const bool c = wide(v0Value3) == 0;
@@ -3600,7 +3614,6 @@ rangeSet:
     call.leave64(ra, as<ElectrocutionPedsUpdateFrame>(call.sp())->savedRa);
     goto restore;
 ended:
-    call.leave(v0, 2);
     {
         const bool c = call.reg64(a0) != 2ull;
         call.leave(v0, 3);

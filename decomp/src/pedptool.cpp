@@ -296,7 +296,6 @@ groupLoop:
     call.leave(a2, 0x30);
     if (call.callGuest(8, kPrintf, kPointsTrimmed)) return;
 pointsTrimmed:
-    call.leave(v1, 0x30);
     // type: s1 TheGame 0x19e2e0
     fieldAt<&PedAttractGroup::pointCount>(call.reg(s1)) = 0x30u;
 spawnCount:
@@ -341,7 +340,6 @@ copyGroup:
         tmb::decomp::lifted::sdr(call, (call.reg(s1) + 0x28), v0Value9);
         call.leave64(v1, v1Value5);
         call.leave(a0, a0Value3);
-        call.leave(s2, s2Value7);
     }
     {
         const uint32_t s2Value4 = s2Value7 + 0x10;

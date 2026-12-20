@@ -1108,7 +1108,6 @@ afterRand:
     f[0] = 0x42a00000u;
      goto sidePoint;
 leftSide:
-    call.leave(at, 0xc2a00000); // -80.0f
     f[0] = 0xc2a00000u;
 sidePoint:
     {

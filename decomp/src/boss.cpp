@@ -529,9 +529,12 @@ TMB_ROUTINE(0x111870, "GetNextAttractPt__9FinalBoss", calls, none)
     if (call.from == 0)
     {
         call.open64(0x30, {{s1, 0x10}, {s0, 0}, {ra, 0x20}});
-        call.leave(v1, 0x30);
-        call.move(s0, a0);
-        finalBoss = call.reg(s0);
+        {
+            const uint64_t a0Value2 = call.reg64(a0);
+            finalBoss = static_cast<uint32_t>(a0Value2);
+            call.leave(v1, 0x30);
+            call.leave64(s0, a0Value2);
+        }
         const uint32_t self = finalBoss;
         call.leave(a0, as<FinalBoss>(self)->waypoint);
         call.leave(v0, as<FinalBoss>(self)->phase);
@@ -539,13 +542,15 @@ TMB_ROUTINE(0x111870, "GetNextAttractPt__9FinalBoss", calls, none)
         call.leave(v0, call.reg(v0) - 2);
         const bool ending = call.reg(v0) < 2;
         {
-            const uint32_t v0Value = ending;
-            const uint32_t v1Value = call.reg(v1) + 0x100;
-            const uint32_t s1Value = self + v1Value;
-            call.leave(v0, v0Value);
-            call.leave(v1, v1Value);
-            call.leave(s1, s1Value);
-            bossWaypoint = call.reg(s1);
+            {
+                const uint32_t v0Value = ending;
+                const uint32_t v1Value = call.reg(v1) + 0x100;
+                const uint32_t s1Value = self + v1Value;
+                bossWaypoint = s1Value;
+                call.leave(v0, v0Value);
+                call.leave(v1, v1Value);
+                call.leave(s1, s1Value);
+            }
         }
         if (ending)
         {
@@ -698,18 +703,25 @@ TMB_ROUTINE(0x111a70, "TakeHit__9FinalBossP8_fvectorii", calls, none)
     {
         call.open64(0x50, {{s3, 0x30}, {s2, 0x20}, {s1, 0x10}, {s0, 0}, {ra, 0x40}});
         {
-            const uint64_t a1Value2 = call.reg64(a1);
-            const uint64_t a3Value = call.reg64(a3);
-            const uint64_t a0Value2 = call.reg64(a0);
-            // type: a0Value2 FinalBoss
-            health = as<FinalBoss>(static_cast<uint32_t>(a0Value2))->health;
-            const uint64_t a2Value = call.reg64(a2);
-            call.leave(v0, health);
-            call.leave64(s0, a0Value2);
-            finalBoss = call.reg(s0);
-            call.leave64(s1, a2Value);
-            call.leave64(s2, a3Value);
-            call.leave64(s3, a1Value2);
+            {
+                const uint64_t a1Value2 = call.reg64(a1);
+                const uint64_t a3Value = call.reg64(a3);
+                const uint64_t a0Value2 = call.reg64(a0);
+                // type: a0Value2 FinalBoss
+                health = as<FinalBoss>(static_cast<uint32_t>(a0Value2))->health;
+                const uint64_t a2Value = call.reg64(a2);
+                const uint32_t v0Value4 = health;
+                const uint64_t s0Value = a0Value2;
+                finalBoss = static_cast<uint32_t>(s0Value);
+                const uint64_t s1Value2 = a2Value;
+                const uint64_t s2Value2 = a3Value;
+                const uint64_t s3Value2 = a1Value2;
+                call.leave(v0, v0Value4);
+                call.leave64(s0, s0Value);
+                call.leave64(s1, s1Value2);
+                call.leave64(s2, s2Value2);
+                call.leave64(s3, s3Value2);
+            }
         }
         if (static_cast<int32_t>(health) <= 0)
             return finish();
@@ -2269,17 +2281,21 @@ TMB_ROUTINE(0x10f288, "InitBossAfter__9FinalBoss", calls, none)
     if (call.callGuest(8, kGetVehicleFromName, kAfterGetVehicleFromName)) return;
 afterGetVehicleFromName:
     {
-        f[25] = 0xc42a0000u;
-        f[12] = f[22];
-        const uint64_t v0Value = call.reg64(v0);
-        const uint64_t s4Value = call.reg64(s4);
-        f[13] = f[24];
-        f[21] = call.read<uint32_t>(0x4f7438); // 263.0f
-        f[14] = f[20];
-        call.leave(at, 0xc42a0000u);
-        call.leave64(a0, s4Value);
-        call.leave64(s5, v0Value);
-        vehicle = call.reg(s5);
+        {
+            f[25] = 0xc42a0000u;
+            f[12] = f[22];
+            const uint64_t v0Value = call.reg64(v0);
+            const uint64_t s4Value = call.reg64(s4);
+            f[13] = f[24];
+            f[21] = call.read<uint32_t>(0x4f7438); // 263.0f
+            f[14] = f[20];
+            const uint64_t a0Value6 = s4Value;
+            const uint64_t s5Value = v0Value;
+            vehicle = static_cast<uint32_t>(s5Value);
+            call.leave(at, 0xc42a0000u);
+            call.leave64(a0, a0Value6);
+            call.leave64(s5, s5Value);
+        }
     }
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector1)) return;
 afterMathfSetFVector1:
@@ -2634,48 +2650,69 @@ afterAnimationGetHandle1:
     call.leave(a3, 5);
     if (call.callGuest(8, kAnimationGetHandle, kAfterAnimationGetHandle2)) return;
 afterAnimationGetHandle2:
-    call.leave(a0, call.reg(s3) + 0xa14);
-    call.leave64(ra, as<FinalBossInitBossAfterFrame>(call.sp())->savedRa);
-    call.leave64(s6, as<FinalBossInitBossAfterFrame>(call.sp())->savedS6);
-    call.leave(a1, 0x206);
-    call.leave64(s5, as<FinalBossInitBossAfterFrame>(call.sp())->savedS5);
-    vehicle = call.reg(s5);
-    call.leave(a2, 0);
-    call.leave64(s4, as<FinalBossInitBossAfterFrame>(call.sp())->savedS4);
-    call.leave(a3, 0);
-    call.leave64(s3, as<FinalBossInitBossAfterFrame>(call.sp())->savedS3);
-    call.leave64(s2, as<FinalBossInitBossAfterFrame>(call.sp())->savedS2);
-    call.leave64(s1, as<FinalBossInitBossAfterFrame>(call.sp())->savedS1);
-    call.leave64(s0, as<FinalBossInitBossAfterFrame>(call.sp())->savedS0);
-    f[27] = as<FinalBossInitBossAfterFrame>(call.sp())->savedF27;
-    f[26] = as<FinalBossInitBossAfterFrame>(call.sp())->savedF26;
-    f[25] = as<FinalBossInitBossAfterFrame>(call.sp())->savedF25;
-    f[24] = as<FinalBossInitBossAfterFrame>(call.sp())->savedF24;
-    f[23] = as<FinalBossInitBossAfterFrame>(call.sp())->savedF23;
-    f[22] = as<FinalBossInitBossAfterFrame>(call.sp())->savedF22;
-    f[21] = as<FinalBossInitBossAfterFrame>(call.sp())->savedF21;
-    f[20] = as<FinalBossInitBossAfterFrame>(call.sp())->savedF20;
+    {
+        const uint32_t a0Value7 = call.reg(s3) + 0xa14;
+        const uint64_t savedRa = as<FinalBossInitBossAfterFrame>(call.sp())->savedRa;
+        const uint64_t savedS6 = as<FinalBossInitBossAfterFrame>(call.sp())->savedS6;
+        const uint64_t savedS5 = as<FinalBossInitBossAfterFrame>(call.sp())->savedS5;
+        vehicle = static_cast<uint32_t>(savedS5);
+        const uint64_t savedS4 = as<FinalBossInitBossAfterFrame>(call.sp())->savedS4;
+        const uint64_t savedS3 = as<FinalBossInitBossAfterFrame>(call.sp())->savedS3;
+        const uint64_t savedS2 = as<FinalBossInitBossAfterFrame>(call.sp())->savedS2;
+        const uint64_t savedS1 = as<FinalBossInitBossAfterFrame>(call.sp())->savedS1;
+        const uint64_t savedS0 = as<FinalBossInitBossAfterFrame>(call.sp())->savedS0;
+        f[27] = as<FinalBossInitBossAfterFrame>(call.sp())->savedF27;
+        f[26] = as<FinalBossInitBossAfterFrame>(call.sp())->savedF26;
+        f[25] = as<FinalBossInitBossAfterFrame>(call.sp())->savedF25;
+        f[24] = as<FinalBossInitBossAfterFrame>(call.sp())->savedF24;
+        f[23] = as<FinalBossInitBossAfterFrame>(call.sp())->savedF23;
+        f[22] = as<FinalBossInitBossAfterFrame>(call.sp())->savedF22;
+        f[21] = as<FinalBossInitBossAfterFrame>(call.sp())->savedF21;
+        f[20] = as<FinalBossInitBossAfterFrame>(call.sp())->savedF20;
+        call.leave(a0, a0Value7);
+        call.leave(a1, 0x206);
+        call.leave(a2, 0);
+        call.leave(a3, 0);
+        call.leave64(s0, savedS0);
+        call.leave64(s1, savedS1);
+        call.leave64(s2, savedS2);
+        call.leave64(s3, savedS3);
+        call.leave64(s4, savedS4);
+        call.leave64(s5, savedS5);
+        call.leave64(s6, savedS6);
+        call.leave64(ra, savedRa);
+    }
     call.leave(sp, call.sp() + 0xc0);
     call.jumpGuest(kAnimationGetHandle);
     return;
 noCs:
-    call.leave64(ra, as<FinalBossInitBossAfterFrame>(call.sp())->savedRa);
-    call.leave64(s6, as<FinalBossInitBossAfterFrame>(call.sp())->savedS6);
-    call.leave64(s5, as<FinalBossInitBossAfterFrame>(call.sp())->savedS5);
-    vehicle = call.reg(s5);
-    call.leave64(s4, as<FinalBossInitBossAfterFrame>(call.sp())->savedS4);
-    call.leave64(s3, as<FinalBossInitBossAfterFrame>(call.sp())->savedS3);
-    call.leave64(s2, as<FinalBossInitBossAfterFrame>(call.sp())->savedS2);
-    call.leave64(s1, as<FinalBossInitBossAfterFrame>(call.sp())->savedS1);
-    call.leave64(s0, as<FinalBossInitBossAfterFrame>(call.sp())->savedS0);
-    f[27] = as<FinalBossInitBossAfterFrame>(call.sp())->savedF27;
-    f[26] = as<FinalBossInitBossAfterFrame>(call.sp())->savedF26;
-    f[25] = as<FinalBossInitBossAfterFrame>(call.sp())->savedF25;
-    f[24] = as<FinalBossInitBossAfterFrame>(call.sp())->savedF24;
-    f[23] = as<FinalBossInitBossAfterFrame>(call.sp())->savedF23;
-    f[22] = as<FinalBossInitBossAfterFrame>(call.sp())->savedF22;
-    f[21] = as<FinalBossInitBossAfterFrame>(call.sp())->savedF21;
-    f[20] = as<FinalBossInitBossAfterFrame>(call.sp())->savedF20;
+    {
+        const uint64_t savedRa2 = as<FinalBossInitBossAfterFrame>(call.sp())->savedRa;
+        const uint64_t savedS62 = as<FinalBossInitBossAfterFrame>(call.sp())->savedS6;
+        const uint64_t savedS52 = as<FinalBossInitBossAfterFrame>(call.sp())->savedS5;
+        vehicle = static_cast<uint32_t>(savedS52);
+        const uint64_t savedS42 = as<FinalBossInitBossAfterFrame>(call.sp())->savedS4;
+        const uint64_t savedS32 = as<FinalBossInitBossAfterFrame>(call.sp())->savedS3;
+        const uint64_t savedS22 = as<FinalBossInitBossAfterFrame>(call.sp())->savedS2;
+        const uint64_t savedS12 = as<FinalBossInitBossAfterFrame>(call.sp())->savedS1;
+        const uint64_t savedS02 = as<FinalBossInitBossAfterFrame>(call.sp())->savedS0;
+        f[27] = as<FinalBossInitBossAfterFrame>(call.sp())->savedF27;
+        f[26] = as<FinalBossInitBossAfterFrame>(call.sp())->savedF26;
+        f[25] = as<FinalBossInitBossAfterFrame>(call.sp())->savedF25;
+        f[24] = as<FinalBossInitBossAfterFrame>(call.sp())->savedF24;
+        f[23] = as<FinalBossInitBossAfterFrame>(call.sp())->savedF23;
+        f[22] = as<FinalBossInitBossAfterFrame>(call.sp())->savedF22;
+        f[21] = as<FinalBossInitBossAfterFrame>(call.sp())->savedF21;
+        f[20] = as<FinalBossInitBossAfterFrame>(call.sp())->savedF20;
+        call.leave64(s0, savedS02);
+        call.leave64(s1, savedS12);
+        call.leave64(s2, savedS22);
+        call.leave64(s3, savedS32);
+        call.leave64(s4, savedS42);
+        call.leave64(s5, savedS52);
+        call.leave64(s6, savedS62);
+        call.leave64(ra, savedRa2);
+    }
     call.leave(sp, call.sp() + 0xc0);
     return;
 }
@@ -3390,7 +3427,6 @@ state1Part2:
     if (call.callGuest(8, kMathfRand, kAfterMathfRand1)) return;
 afterMathfRand1:
     call.move(v1, v0);
-    call.leave(v0, 1);
     {
         const bool c = call.reg64(v1) == 1ull;
         call.leave(v0, static_cast<int64_t>(call.reg64(v1)) < 2);
@@ -4866,7 +4902,6 @@ afterMathfAddVector7:
 afterCreateStaticWeapon7:
     call.leave(v1, as<FinalBoss>(call.reg(s1))->phase);
 state6Part9:
-    call.leave(v0, 3);
     {
         const bool c = call.reg64(v1) != 3ull;
         call.leave(v0, call.read<uint32_t>(sym::o_fbss));
@@ -5334,7 +5369,6 @@ afterMathfAddVector10:
 afterCreateStaticWeapon9:
     call.leave(v1, as<FinalBoss>(call.reg(s1))->phase);
 state7Part5:
-    call.leave(v0, 3);
     {
         const bool c = call.reg64(v1) != 3ull;
         call.leave(v0, call.read<uint32_t>(sym::o_fbss));
@@ -5860,7 +5894,6 @@ commonPart3:
         // type: vehicle4 Vehicle
         dead = static_cast<uint64_t>(static_cast<int8_t>(as<Vehicle>(vehicle4)->dead));
         call.leave(v0, vehicle4);
-        call.leave64(v1, dead);
     }
     {
         const bool c = dead == 0;

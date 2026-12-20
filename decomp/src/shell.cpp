@@ -1297,7 +1297,6 @@ made:
             const uint32_t v1Value3 = call.sp() + call.reg(s6);
             s2Value = call.reg(s2) + 1;
             v0Value3 = call.read<uint32_t>(v1Value3);
-            call.leave(v0, v0Value3);
             call.leave(v1, v1Value3);
             call.leave(s2, s2Value);
         }
@@ -1871,7 +1870,6 @@ compared:
         call.leave64(v0, v0Value2);
         call.leave(v1, level);
         call.leave(a0, a0Value3);
-        call.leave(a1, 0xe);
     }
     {
         const bool c = wide(level) != 0xeull;
@@ -2495,7 +2493,6 @@ cameraReset:
     call.jumpOriginal(0x163500);
     return;
 notLost:
-    call.leave(v0, 5);
     {
         const bool c = call.reg64(a1) != 5ull;
         call.leave(v0, 3);
@@ -2682,7 +2679,6 @@ toNextCar:
         // type: s0Value ShellInfo 0x18000
         enduranceAiIndex2 = fieldAt<&ShellInfo::enduranceAiIndex>(s0Value + 0x1e34);
         v0Value6 = static_cast<int64_t>(wide(enduranceAiIndex2)) < 8;
-        call.leave(v0, v0Value6);
         call.leave(v1, enduranceAiIndex2);
         call.leave(s0, s0Value);
     }
@@ -3012,7 +3008,6 @@ player:
         element<&ShellInfo::lastManRounds>(v1Value5) = std::bit_cast<int32_t>(static_cast<uint32_t>(a0Value3));
         const uint32_t lastManStandingRounds2 = fieldAt<&ShellInfo::lastManStandingRounds>(s0Value3 + 0x238c);
         v0Value8 = static_cast<int64_t>(wide(a0Value3)) < static_cast<int64_t>(wide(lastManStandingRounds2));
-        call.leave(v0, v0Value8);
         call.leave(v1, v1Value5);
         call.leave(a0, a0Value3);
         call.leave(s0, s0Value3);
@@ -3243,7 +3238,6 @@ TMB_ROUTINE(0x15feb0, "EvaluateOnePlayerStoryStatus__5Shelli", calls, none)
     }
     if (wide(level) != 0x14ull)
         goto checkLoss;
-    call.leave(v0, 1);
     {
         const bool c = call.reg64(a0) != 1ull;
         call.leave(v0, sdata->game);
@@ -3264,7 +3258,6 @@ TMB_ROUTINE(0x15feb0, "EvaluateOnePlayerStoryStatus__5Shelli", calls, none)
         call.leave64(a1, 0);
     call.move(a0, a1);
 checkLoss:
-    call.leave(v0, 1);
     {
         const bool c = call.reg64(a0) != 1ull;
         call.leave(v0, 0x140000);
@@ -3583,7 +3576,6 @@ TMB_ROUTINE(0x160248, "EvaluateTwoPlayerCoopStatus__5Shelli", calls, none)
     }
     if (wide(level) != 0x14ull)
         goto checkLoss;
-    call.leave(v0, 1);
     {
         const bool c = call.reg64(a0) != 1ull;
         call.leave(v0, sdata->game);
@@ -4131,7 +4123,6 @@ save:
         goto save;
     }
 saved:
-    call.leave(v0, 1);
     {
         const bool c = call.reg64(t4) != 1ull;
         call.leave(v0, 3);
@@ -4281,7 +4272,6 @@ nextPlayer:
         goto player;
     }
 counted:
-    call.leave(v0, 1);
     {
         const bool c = call.reg64(s7) != 1ull;
         call.leave(v0, 0x10000);
@@ -4334,7 +4324,6 @@ checkWin:
     {
         const uint32_t playerScore4 = element<&ShellInfo::playerScore>(call.reg(a0) + 0x2334);
         v0Value20 = static_cast<int64_t>(wide(playerScore4)) < static_cast<int64_t>(call.reg64(a1));
-        call.leave(v0, v0Value20);
     }
     {
         const bool c = wide(v0Value20) != 0;
@@ -4760,7 +4749,6 @@ teammate:
         const uint32_t v0Value10 = a1Value2 + call.reg(a3);
         playerTeam2 = element<&ShellInfo::playerTeam>(v0Value10 + 0x2320);
         call.leave(v0, v0Value10);
-        call.leave(v1, playerTeam2);
         call.leave(a1, a1Value2);
     }
     {
@@ -5005,7 +4993,6 @@ nextCamera:
         const uint32_t s1Value2 = call.reg(s1) + 1;
         const uint32_t numPlayers7 = fieldAt<&ShellInfo::numPlayers>(call.reg(v1) + 0x2360);
         v0Value16 = static_cast<int64_t>(wide(s1Value2)) < static_cast<int64_t>(wide(numPlayers7));
-        call.leave(v0, v0Value16);
         call.leave(s1, s1Value2);
     }
     {
@@ -5275,7 +5262,6 @@ playerId:
     }
     if (wide(a0Value2) != wide(playerCar))
         goto nextPlayerId;
-    call.leave(v0, 0xffffffff);
     call.write<uint32_t>(call.reg(a2), 0xffffffffu);
 nextPlayerId:
     call.leave(v0, static_cast<int64_t>(call.reg64(a3)) < 15);
@@ -5326,7 +5312,6 @@ lastId:
     }
     // type: v0 ShellInfo 0x18000
     call.leave(v1, fieldAt<&ShellInfo::level>(call.reg(v0) + 0x2354));
-    call.leave(v0, 0xe);
     {
         const bool c = call.reg64(v1) == 0xeull;
         call.leave(v0, 0xffffffff);
@@ -5413,7 +5398,6 @@ nextChosenId:
     {
         a3Value2 = call.reg(a3) + 1;
         v0Value14 = static_cast<int64_t>(wide(a3Value2)) < 15;
-        call.leave(v0, v0Value14);
         call.leave(a3, a3Value2);
     }
     {
@@ -6798,7 +6782,6 @@ roundCar:
         const uint32_t aiCar = element<&ShellInfo::aiCar>(v0Value9);
         const uint32_t a2Value3 = static_cast<uint32_t>(static_cast<int32_t>(aiCar) >> 5);
         v0Value10 = static_cast<int64_t>(wide(a2Value3)) < 16;
-        call.leave(v0, v0Value10);
         call.leave(a1, aiCar);
         call.leave(a2, a2Value3);
     }
@@ -6859,7 +6842,6 @@ roundNext:
         // type: v1Value3 ShellInfo 0x18000
         const uint32_t level2 = fieldAt<&ShellInfo::level>(v1Value3 + 0x238c);
         v0Value12 = static_cast<int64_t>(wide(s1Value)) < static_cast<int64_t>(wide(level2));
-        call.leave(v0, v0Value12);
         call.leave(v1, v1Value3);
         call.leave(a3, shell2);
         call.leave(s1, s1Value);
@@ -7364,7 +7346,6 @@ roundCar:
         const uint32_t aiCar = element<&ShellInfo::aiCar>(v0Value9);
         const uint32_t a2Value3 = static_cast<uint32_t>(static_cast<int32_t>(aiCar) >> 5);
         v0Value10 = static_cast<int64_t>(wide(a2Value3)) < 16;
-        call.leave(v0, v0Value10);
         call.leave(a1, aiCar);
         call.leave(a2, a2Value3);
     }
@@ -7425,7 +7406,6 @@ roundNext:
         // type: v1Value3 ShellInfo 0x18000
         const uint32_t lastManStandingRounds = fieldAt<&ShellInfo::lastManStandingRounds>(v1Value3 + 0x238c);
         v0Value12 = static_cast<int64_t>(wide(s1Value)) < static_cast<int64_t>(wide(lastManStandingRounds));
-        call.leave(v0, v0Value12);
         call.leave(v1, v1Value3);
         call.leave(a3, shell2);
         call.leave(s1, s1Value);
@@ -7856,7 +7836,6 @@ roundCar:
         const uint32_t aiCar = element<&ShellInfo::aiCar>(v0Value3);
         const uint32_t a2Value = static_cast<uint32_t>(static_cast<int32_t>(aiCar) >> 5);
         v0Value4 = static_cast<int64_t>(wide(a2Value)) < 16;
-        call.leave(v0, v0Value4);
         call.leave(a1, aiCar);
         call.leave(a2, a2Value);
     }
@@ -7923,7 +7902,6 @@ roundNext:
         // type: v1Value3 ShellInfo 0x18000
         const uint32_t level = fieldAt<&ShellInfo::level>(v1Value3 + 0x238c);
         v0Value6 = static_cast<int64_t>(wide(s1Value)) < static_cast<int64_t>(wide(level));
-        call.leave(v0, v0Value6);
         call.leave(v1, v1Value3);
         call.leave(a3, shell2);
         call.leave(s1, s1Value);
@@ -8205,7 +8183,6 @@ nodeMask:
         const uint32_t gameMode3 = fieldAt<&ShellInfo::gameMode>(v0Value22 + 0x235c);
         const uint32_t v1Value5 = gameMode3 - 0x1;
         v0Value23 = wide(v1Value5) < 0x8ull;
-        call.leave(v0, v0Value23);
         call.leave(v1, v1Value5);
     }
     {

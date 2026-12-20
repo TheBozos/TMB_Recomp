@@ -635,6 +635,7 @@ TMB_RESUMES(0x1d5f98, 0x1d5ff8u, 0x1d6008u, 0x1d6020u);
 // s4 the best index, s6 -1.
 TMB_ROUTINE(0x1d60d0, "hoserClosestBookmark__FP9HoserInfoP8_fvector", calls, none)
 {
+    uint32_t v0Value;
     enum
     {
         v0 = 2, a0 = 4, a1 = 5, s0 = 16, s1 = 17, s2 = 18, s3 = 19, s4 = 20, s5 = 21, s6 = 22, sp = 29, ra = 31
@@ -659,20 +660,24 @@ TMB_ROUTINE(0x1d60d0, "hoserClosestBookmark__FP9HoserInfoP8_fvector", calls, non
     }
     call.open64(0x90, {{s3, 0x30}, {s6, 0x60}, {s5, 0x50}, {s4, 0x40}, {s2, 0x20}, {s1, 0x10}, {s0, 0}, {ra, 0x70}});
     {
-        as<HoserClosestBookmarkFrame>(call.sp())->savedF20 = f[20];
-        const uint64_t a0Value = call.reg64(a0);
-        const uint64_t a1Value = call.reg64(a1);
-        const uint32_t s1Value = static_cast<uint32_t>(a0Value) + 0xd0;
-        const uint32_t s0Value = static_cast<uint32_t>(a0Value) + 0x80;
-        f[20] = call.read<uint32_t>(0x4fa644); // 1e+07f
-        call.leave(s0, s0Value);
-        hoserBookmark = call.reg(s0);
-        call.leave(s1, s1Value);
-        call.leave(s2, 0);
-        call.leave64(s3, a0Value);
-        call.leave(s4, 0xffffffffu);
-        call.leave64(s5, a1Value);
-        call.leave(s6, 0xffffffffu);
+        {
+            as<HoserClosestBookmarkFrame>(call.sp())->savedF20 = f[20];
+            const uint64_t a0Value = call.reg64(a0);
+            const uint64_t a1Value = call.reg64(a1);
+            const uint32_t s1Value = static_cast<uint32_t>(a0Value) + 0xd0;
+            const uint32_t s0Value = static_cast<uint32_t>(a0Value) + 0x80;
+            f[20] = call.read<uint32_t>(0x4fa644); // 1e+07f
+            hoserBookmark = s0Value;
+            const uint64_t s3Value = a0Value;
+            const uint64_t s5Value = a1Value;
+            call.leave(s0, s0Value);
+            call.leave(s1, s1Value);
+            call.leave(s2, 0);
+            call.leave64(s3, s3Value);
+            call.leave(s4, 0xffffffffu);
+            call.leave64(s5, s5Value);
+            call.leave(s6, 0xffffffffu);
+        }
     }
 bookmark:
     // type: s0 HoserBookmark
@@ -694,11 +699,16 @@ measured:
 next:
     call.leave(s2, call.reg(s2) + 1);
 advance:
-    call.leave(s1, call.reg(s1) + 0x60);
-    call.leave(v0, static_cast<int64_t>(call.reg64(s2)) < 50);
-    call.leave(s0, hoserBookmark + 0x60);
-    hoserBookmark = call.reg(s0);
-    if (call.reg64(v0) != 0)
+    {
+        const uint32_t s1Value2 = call.reg(s1) + 0x60;
+        v0Value = static_cast<int64_t>(call.reg64(s2)) < 50;
+        const uint32_t s0Value2 = hoserBookmark + 0x60;
+        hoserBookmark = s0Value2;
+        call.leave(v0, v0Value);
+        call.leave(s0, s0Value2);
+        call.leave(s1, s1Value2);
+    }
+    if (wide(v0Value) != 0)
     {
         if (call.checkpoint(32, kBookmark)) return;
         goto bookmark;
@@ -710,17 +720,28 @@ advance:
         goto done;
     }
 done:
-    call.move(v0, s4);
-    call.leave64(ra, as<HoserClosestBookmarkFrame>(call.sp())->savedRa);
-    call.leave64(s6, as<HoserClosestBookmarkFrame>(call.sp())->savedS6);
-    call.leave64(s5, as<HoserClosestBookmarkFrame>(call.sp())->savedS5);
-    call.leave64(s4, as<HoserClosestBookmarkFrame>(call.sp())->savedS4);
-    call.leave64(s3, as<HoserClosestBookmarkFrame>(call.sp())->savedS3);
-    call.leave64(s2, as<HoserClosestBookmarkFrame>(call.sp())->savedS2);
-    call.leave64(s1, as<HoserClosestBookmarkFrame>(call.sp())->savedS1);
-    call.leave64(s0, as<HoserClosestBookmarkFrame>(call.sp())->savedS0);
-    hoserBookmark = call.reg(s0);
-    f[20] = as<HoserClosestBookmarkFrame>(call.sp())->savedF20;
+    {
+        const uint64_t s4Value = call.reg64(s4);
+        const uint64_t savedRa = as<HoserClosestBookmarkFrame>(call.sp())->savedRa;
+        const uint64_t savedS6 = as<HoserClosestBookmarkFrame>(call.sp())->savedS6;
+        const uint64_t savedS5 = as<HoserClosestBookmarkFrame>(call.sp())->savedS5;
+        const uint64_t savedS4 = as<HoserClosestBookmarkFrame>(call.sp())->savedS4;
+        const uint64_t savedS3 = as<HoserClosestBookmarkFrame>(call.sp())->savedS3;
+        const uint64_t savedS2 = as<HoserClosestBookmarkFrame>(call.sp())->savedS2;
+        const uint64_t savedS1 = as<HoserClosestBookmarkFrame>(call.sp())->savedS1;
+        const uint64_t savedS0 = as<HoserClosestBookmarkFrame>(call.sp())->savedS0;
+        hoserBookmark = static_cast<uint32_t>(savedS0);
+        f[20] = as<HoserClosestBookmarkFrame>(call.sp())->savedF20;
+        call.leave64(v0, s4Value);
+        call.leave64(s0, savedS0);
+        call.leave64(s1, savedS1);
+        call.leave64(s2, savedS2);
+        call.leave64(s3, savedS3);
+        call.leave64(s4, savedS4);
+        call.leave64(s5, savedS5);
+        call.leave64(s6, savedS6);
+        call.leave64(ra, savedRa);
+    }
     call.leave(sp, call.sp() + 0x90);
     return;
 }

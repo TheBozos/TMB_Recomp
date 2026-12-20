@@ -1194,7 +1194,6 @@ fourthSpot:
     element<&GameData::plightOut>(call.reg(s3) + 0x8c) = f[2];
     element<&GameData::plightOut>(call.reg(s3) + 0x9c) = f[3];
 spotDone:
-    call.leave(v0, 1);
     sdata->plightRender = 1u;
 kept:
     {
@@ -1722,7 +1721,6 @@ nextCandidate:
         const uint32_t v0Value6 = v0Value5 + a0Value2;
         pLights2 = element<&GameData::pLights>(v0Value6 + 0x38);
         call.leave(v0, v0Value6);
-        call.leave(v1, pLights2);
         call.leave(a0, a0Value2);
     }
     {

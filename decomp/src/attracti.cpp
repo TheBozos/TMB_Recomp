@@ -1012,7 +1012,6 @@ compareStart:
         call.leave64(v0, v0Value4);
         call.leave(v1, startPoint);
         call.leave(a0, a0Value3);
-        call.leave64(a1, a1Value4);
     }
     {
         const bool c = a1Value4 != v0Value4;

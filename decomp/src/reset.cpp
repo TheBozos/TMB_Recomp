@@ -342,7 +342,6 @@ TMB_ROUTINE(0x15bf88, "readKey__5resetPc", calls, none)
     }
      goto common;
 above2001:
-    call.leave(v0, 0x7d3);
     {
         const bool c = call.reg64(v1) == 0x7d3ull;
         call.leave(v0, call.reg64(v1) < 0x7d3ull);
@@ -354,7 +353,6 @@ above2001:
         f[12] = as<ResetObj>(call.reg(s1) - 0x10d0)->gravity;
         goto gravity;
     }
-    call.leave(v0, 0x7d4);
     {
         const bool c = call.reg64(v1) == 0x7d4ull;
         call.leave(v0, sdata->game);

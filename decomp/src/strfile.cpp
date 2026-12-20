@@ -156,7 +156,6 @@ afterStrlen:
     call.leave(s3, strFile + 4);
     call.leave(v0, call.reg(s2) + call.reg(t2));
 nextChar:
-    call.leave(v1, 0x2f);
     call.leave64(t1, static_cast<uint64_t>(static_cast<int8_t>(call.read<uint8_t>(call.reg(v0)))));
     {
         const bool c = call.reg64(t1) != 0x2full;
@@ -195,7 +194,6 @@ charDone:
     {
         t2Value = call.reg(t2) + 1;
         v0Value2 = static_cast<int64_t>(wide(t2Value)) < static_cast<int64_t>(call.reg64(t3));
-        call.leave(v0, v0Value2);
         call.leave(t2, t2Value);
     }
     {

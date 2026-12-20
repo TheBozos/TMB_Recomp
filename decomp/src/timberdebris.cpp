@@ -106,9 +106,12 @@ TMB_ROUTINE(0x1895b0, "InitAfter__16TimberDebrisPool", calls, none)
     if (from == 0)
     {
         call.open64(0x30, {{s1, 0x10}, {s0, 0}, {ra, 0x20}});
-        call.leave(s1, 10);
-        call.move(s0, a0);
-        timberDebris = call.reg(s0);
+        {
+            const uint64_t a0Value = call.reg64(a0);
+            timberDebris = static_cast<uint32_t>(a0Value);
+            call.leave64(s0, a0Value);
+            call.leave(s1, 10);
+        }
     }
     else if (from != kNext && from != kCreated && from != kAdded)
         return;
@@ -691,7 +694,6 @@ TMB_ROUTINE(0x189948, "Update__12TimberDebris", calls, none)
         as<TimberDebrisUpdateFrame>(call.sp())->savedF20 = f[20];
         const uint32_t state = as<TimberDebris>(static_cast<uint32_t>(a0Value))->state;
         v0Value = static_cast<int64_t>(wide(state)) < 20;
-        call.leave(v0, v0Value);
         call.leave(v1, state);
         call.leave64(s1, a0Value);
     }

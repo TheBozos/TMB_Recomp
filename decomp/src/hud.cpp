@@ -429,16 +429,20 @@ TMB_ROUTINE(0x13c4d0, "updateMachineGunOverheat__3Hud", calls, none)
     {
         call.open64(0x40, {{s2, 0x20}, {s1, 0x10}, {ra, 0x30}, {s0, 0}});
         {
-            const uint64_t a0Value = call.reg64(a0);
-            const uint32_t vehicle = as<Hud>(static_cast<uint32_t>(a0Value))->vehicle;
-            sdata->mOverheatFlashDelay = 250;
-            state = as<Vehicle>(vehicle)->machineGunOverheated;
-            call.leave(v0, state);
-            call.leave(v1, 250);
-            call.leave(s0, vehicle);
-            call.leave64(s1, a0Value);
-            self = call.reg(s1);
-            call.leave(s2, 1);
+            {
+                const uint64_t a0Value = call.reg64(a0);
+                const uint32_t vehicle = as<Hud>(static_cast<uint32_t>(a0Value))->vehicle;
+                sdata->mOverheatFlashDelay = 250;
+                state = as<Vehicle>(vehicle)->machineGunOverheated;
+                const uint32_t v0Value2 = state;
+                const uint64_t s1Value = a0Value;
+                self = static_cast<uint32_t>(s1Value);
+                call.leave(v0, v0Value2);
+                call.leave(v1, 250);
+                call.leave(s0, vehicle);
+                call.leave64(s1, s1Value);
+                call.leave(s2, 1);
+            }
         }
         if (wide(state) == 1ull)
         {
@@ -1815,7 +1819,6 @@ L_142abc:
     {
         const uint32_t v0Value11 = call.reg(v1) - 0xb5;
         v0Value12 = wide(v0Value11) < 0x7ull;
-        call.leave(v0, v0Value12);
     }
     {
         const bool taken = wide(v0Value12) != 0;
@@ -2397,7 +2400,6 @@ checkBlinkOn:
         const uint32_t v0Value16 = call.reg(a1) + call.reg(a2);
         blipBlinkOn2 = static_cast<uint64_t>(static_cast<int8_t>(element<&Hud::blipBlinkOn>(v0Value16)));
         call.leave(v0, v0Value16);
-        call.leave64(v1, blipBlinkOn2);
     }
     {
         const bool c = blipBlinkOn2 == 0;
@@ -2887,7 +2889,6 @@ hideExtrasRead:
         const uint32_t vehicle3 = as<Hud>(call.reg(t3))->vehicle;
         // type: vehicle3 Vehicle
         weaponAmmo3 = as<Vehicle>(vehicle3)->weaponAmmo[5];
-        call.leave(v0, weaponAmmo3);
         call.leave(v1, vehicle3);
     }
     {
@@ -3228,7 +3229,6 @@ showPrevious:
     }
     // type: a2 Vehicle
     call.leave(v1, as<Vehicle>(call.reg(a2))->weaponVariant[5]);
-    call.leave(v0, 0xb);
     {
         const bool c = call.reg64(v1) != 0xbull;
         call.leave(v0, 0xc);
@@ -3300,7 +3300,6 @@ readNextCount:
     }
     // type: a2 Vehicle
     call.leave(v1, as<Vehicle>(call.reg(a2))->weaponVariant[5]);
-    call.leave(v0, 0xb);
     {
         const bool c = call.reg64(v1) != 0xbull;
         call.leave(v0, 0xc);
@@ -3633,7 +3632,6 @@ projected:
         f[0] = bozo::ps2f::toInt(f[1]);
         const uint32_t a1Value4 = f[0];
         v0Value6 = static_cast<int64_t>(wide(v0Value5)) < static_cast<int64_t>(wide(v1Value6));
-        call.leave(v0, v0Value6);
         call.leave(v1, v1Value6);
         call.leave(a0, centerX2);
         call.leave(a1, a1Value4);
@@ -3651,7 +3649,6 @@ projected:
     {
         const uint32_t v0Value7 = call.reg(v1) - 0x40;
         v0Value8 = static_cast<int64_t>(wide(v0Value7)) < static_cast<int64_t>(call.reg64(a1));
-        call.leave(v0, v0Value8);
     }
     {
         const bool c = wide(v0Value8) == 0;
@@ -3775,7 +3772,6 @@ outsideBox:
         const uint32_t vehicle5 = as<Hud>(call.reg(s2))->vehicle;
         // type: vehicle5 Vehicle
         skillShotCharging2 = as<Vehicle>(vehicle5)->skillShotCharging;
-        call.leave(v0, skillShotCharging2);
         call.leave(a0, vehicle5);
     }
     {
@@ -3954,7 +3950,6 @@ colourSet:
     {
         const uint32_t a1Value12 = call.read<uint32_t>(call.reg(s2) + 0x5e0);
         skillReticleTimer = as<Vehicle>(a1Value12)->skillReticleTimer;
-        call.leave(v0, 0x12c);
         call.leave(v1, skillReticleTimer);
         call.leave(a1, a1Value12);
     }
@@ -4388,7 +4383,6 @@ compareN:
     {
         const uint32_t lastLives = as<Hud>(self)->lastLives;
         v0Value4 = static_cast<int64_t>(wide(lastLives)) < static_cast<int64_t>(call.reg64(v0));
-        call.leave(v0, v0Value4);
         call.leave(t1, lastLives);
     }
     {
@@ -4820,7 +4814,6 @@ notTens:
         as<hierswitch>(hierswitch7)->selected = call.reg(s1);
         lastEnemiesLeft2 = as<Hud>(self)->lastEnemiesLeft;
         v0Value33 = static_cast<int64_t>(wide(lastEnemiesLeft2)) < 10;
-        call.leave(v0, v0Value33);
         call.leave(v1, hierswitch6);
         call.leave(a0, lastEnemiesLeft2);
     }
@@ -5009,7 +5002,6 @@ notEights:
         as<hierswitch>(enemiesCounter8to9)->selected = 0;
         lastEnemiesLeft3 = as<Hud>(self)->lastEnemiesLeft;
         v0Value40 = static_cast<int64_t>(wide(lastEnemiesLeft3)) < 8;
-        call.leave(v0, v0Value40);
         call.leave(v1, enemiesCounter4to7);
         call.leave(a0, lastEnemiesLeft3);
     }
@@ -5157,7 +5149,6 @@ ones:
         as<hierswitch>(hierswitch9)->selected = 0;
         lastEnemiesLeft4 = as<Hud>(self)->lastEnemiesLeft;
         v0Value46 = static_cast<int64_t>(wide(lastEnemiesLeft4)) < 4;
-        call.leave(v0, v0Value46);
         call.leave(v1, lastEnemiesLeft4);
     }
     {
@@ -9230,7 +9221,6 @@ gotSize:
         as<QwData>(v0Value30)->dword1 = call.reg64(s1);
         as<Hud>(call.reg(s2))->qwCount = v1Value17;
         healthBarBlack = as<Hud>(call.reg(s2))->healthBarBlack;
-        call.leave(v0, healthBarBlack);
         call.leave(v1, v1Value17);
         call.leave(a0, a0Value5);
     }
@@ -9671,7 +9661,6 @@ gotSize:
     }
     if (call.reg64(s2) == 0)
         goto low;
-    call.leave(v0, 2);
     {
         const bool c = call.reg64(s2) != 2ull;
         call.leave(v0, 1);
@@ -11847,7 +11836,6 @@ messageUpdated:
         const uint32_t a0Value = game3 + static_cast<uint32_t>(v0Value14);
         gameMode = fieldAt<&TheGame::gameMode>(a0Value + 0x6650);
         call.leave64(v0, v0Value14);
-        call.leave(v1, gameMode);
         call.leave(a0, a0Value);
         call.leave(a1, 3);
     }
@@ -12970,7 +12958,6 @@ blip:
         const uint32_t state = as<Vehicle>(call.reg(s0))->state;
         const uint32_t v0Value90 = state - 0x1;
         v0Value91 = wide(v0Value90) < 0x2ull;
-        call.leave(v0, v0Value91);
     }
     {
         const bool c = wide(v0Value91) != 0;
@@ -13209,7 +13196,6 @@ blipFlaggedTest:
     as<Vehicle>(call.reg(s0))->targeted = 0;
 blipPosition:
     call.leave(v0, as<Vehicle>(call.reg(s0))->vehicleKind);
-    call.leave(a0, 0x200);
     {
         const bool c = call.reg64(v0) != 0x200ull;
         call.move(a0, s7);
@@ -13680,7 +13666,6 @@ bar:
         const uint32_t s0Value7 = game6 + call.reg(v1);
         ownerId4 = as<Vehicle>(s0Value7)->ownerId;
         call.leave(v0, ownerId4);
-        call.leave(a0, ownerId3);
         call.leave(a1, game6);
         call.leave(s0, s0Value7);
     }
@@ -13703,7 +13688,6 @@ bar:
         const uint32_t state3 = as<Vehicle>(call.reg(s0))->state;
         const uint32_t v0Value134 = state3 - 0x1;
         v0Value135 = wide(v0Value134) < 0x2ull;
-        call.leave(v0, v0Value135);
     }
     {
         const bool c = wide(v0Value135) != 0;
@@ -13712,7 +13696,6 @@ bar:
             goto barColour;
     }
     call.leave(v0, as<Vehicle>(call.reg(s0))->vehicleKind);
-    call.leave(a0, 0x200);
     {
         const bool c = call.reg64(v0) != 0x200ull;
         call.leave(a0, as<HudBuildRadarStuffFrame>(call.sp())->vehicleCount);
@@ -14150,7 +14133,6 @@ barHiddenTeam:
 barHiddenTeamTest:
     // type: v0 TheGame 0x1a8000
     call.leave(v1, fieldAt<&FinalBoss::phase>(call.reg(v0) + 0x3430));
-    call.leave(v0, 3);
     {
         const bool c = call.reg64(v1) == 3ull;
         call.leave(v0, 0x1e0);
@@ -14215,7 +14197,6 @@ closest:
         a0Value35 = static_cast<int64_t>(wide(numPlayers2)) < 3;
         call.leave(v0, v0Value152);
         call.leave64(v1, v1Value91);
-        call.leave(a0, a0Value35);
     }
     {
         const bool c = wide(a0Value35) == 0;

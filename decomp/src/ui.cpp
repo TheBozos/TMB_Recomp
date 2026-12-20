@@ -1747,7 +1747,6 @@ TMB_ROUTINE(0x199d58, "uiFadeCSAlpha__Fiiii", calls, none)
             cs3 = as<MenuItemEntry>(item)->cs;
             colorA2 = as<HierCsPool>(cs3)->colorA;
             v0Value4 = 0x80 - colorA2;
-            call.leave(v0, v0Value4);
             call.leave(v1, colorA2);
             call.leave(a0, cs3);
         }
@@ -3804,7 +3803,6 @@ byScreen:
     }
     goto done;
 notScreen0:
-    call.leave(v0, 1);
     {
         const bool c = call.reg64(v1) != 1ull;
         call.leave(v0, 0xb);
@@ -3913,7 +3911,6 @@ notScreen5:
         if (c)
             goto notScreen7;
     }
-    call.leave(at, 0x44fa0000); // 2000.0f
     f[2] = 0x44fa0000u;
 corner2000:
     {
@@ -5165,7 +5162,6 @@ poster96cSet:
         const uint32_t currentPoster4 = sdata->currentPoster;
         const uint32_t v0Value19 = currentPoster4 - 0xa;
         v0Value20 = wide(v0Value19) < 0x3ull;
-        call.leave(v0, v0Value20);
         call.leave(v1, currentPoster4);
     }
     {
@@ -5183,7 +5179,6 @@ checkPoster968:
     {
         const uint32_t v0Value21 = call.reg(v1) - 0x9;
         v0Value22 = wide(v0Value21) < 0x4ull;
-        call.leave(v0, v0Value22);
     }
     {
         const bool c = wide(v0Value22) == 0;
@@ -5752,7 +5747,6 @@ colourSet:
         f[20] = 0x40400000u;
         v0Value = call.reg64(s2) < 0x17ull;
         call.leave(at, 0x40400000);
-        call.leave(v0, v0Value);
     }
     {
         const bool c = wide(v0Value) == 0;
@@ -7061,7 +7055,6 @@ endingStarted:
     {
         const uint32_t movieTimer2 = sdata->movieTimer;
         v0Value2 = static_cast<int64_t>(wide(movieTimer2)) < 61;
-        call.leave(v0, v0Value2);
     }
     {
         const bool c = wide(v0Value2) != 0;
@@ -7103,7 +7096,6 @@ checkMinion:
     {
         const uint32_t movieTimer3 = sdata->movieTimer;
         v0Value3 = static_cast<int64_t>(wide(movieTimer3)) < 11;
-        call.leave(v0, v0Value3);
     }
     {
         const bool c = wide(v0Value3) != 0;
@@ -7189,7 +7181,6 @@ findCharacter:
         const uint32_t a0Value3 = call.reg(a3) + static_cast<uint32_t>(v0Value9);
         const uint32_t v1Value8 = a0Value3 + call.reg(a1);
         storyMovie3State2 = element<&ShellInfo::storyMovie3State>(v1Value8 + 0x2290);
-        call.leave(v0, storyMovie3State2);
         call.leave(v1, v1Value8);
         call.leave(a0, a0Value3);
     }
@@ -7200,7 +7191,6 @@ findCharacter:
             goto checkInterruption;
     }
     // type: a0 ShellInfo 0x18000
-    call.leave(v1, 1);
     fieldAt<&ShellInfo::unlockPending>(call.reg(a0) + 0x2188) = call.reg(a2);
     sdata->nextMovie = call.reg(v0);
     sdata->minionUnlockMovieTriggered = 1u;
@@ -7236,7 +7226,6 @@ checkDismiss:
     {
         const uint32_t movieTimer4 = sdata->movieTimer;
         v0Value12 = static_cast<int64_t>(wide(movieTimer4)) < 61;
-        call.leave(v0, v0Value12);
     }
     {
         const bool c = wide(v0Value12) != 0;
@@ -7346,7 +7335,6 @@ mode4EndingStarted:
     {
         const uint32_t movieTimer5 = sdata->movieTimer;
         v0Value16 = static_cast<int64_t>(wide(movieTimer5)) < 61;
-        call.leave(v0, v0Value16);
     }
     {
         const bool c = wide(v0Value16) != 0;
@@ -7693,7 +7681,6 @@ byCount:
     {
         const uint32_t oldScreen = sdata->oldScreen;
         v0Value3 = wide(oldScreen) < 0x20ull;
-        call.leave(v0, v0Value3);
         call.leave(v1, oldScreen);
     }
     {
@@ -8812,7 +8799,6 @@ notSixDown:
         const uint32_t v1Value6 = v1Value5 + a0Value11;
         const uint32_t menuChoice3 = element<&ShellInfo::menuChoice>(v1Value6);
         v0Value14 = menuChoice3 + call.reg(s1);
-        call.leave(v0, v0Value14);
         call.leave(v1, v1Value6);
         call.leave(a0, a0Value11);
         call.leave(a1, 8);
@@ -8823,7 +8809,6 @@ notSixDown:
         if (c)
             goto stepChoice;
     }
-    call.leave(v0, 0xffffffff);
     {
         const bool c = call.reg64(s1) != 0xffffffffffffffffull;
         call.leave(v0, 0x10000);
@@ -9097,7 +9082,6 @@ posterSwitch3:
         const uint32_t currentPoster4 = sdata->currentPoster;
         const uint32_t v0Value32 = currentPoster4 - 0xa;
         v0Value33 = wide(v0Value32) < 0x3ull;
-        call.leave(v0, v0Value33);
         call.leave(v1, currentPoster4);
     }
     {
@@ -9403,21 +9387,25 @@ inputRead:
     if (call.callGuest(8, kSetPov, kPovSet)) return;
 povSet:
     {
-        const uint32_t shell4 = sdata->shell;
-        const uint64_t v0Value6 = 0x10000ull | 0x71a0ull;
-        const uint32_t s0Value2 = shell4 + call.reg(s0);
-        // type: s0Value2 ShellInfo 0x18000
-        const uint32_t s1Value = shell4 + static_cast<uint32_t>(v0Value6);
-        gameMode = fieldAt<&ShellInfo::gameMode>(s0Value2 + 0x235c);
-        const uint64_t v1Value2 = 0x10000ull | 0x71d0ull;
-        const uint32_t s0Value3 = shell4 + static_cast<uint32_t>(v1Value2);
-        call.leave(v0, 1);
-        call.leave64(v1, v1Value2);
-        call.leave(a0, shell4);
-        call.leave(a1, gameMode);
-        call.leave(s0, s0Value3);
-        call.leave(s1, s1Value);
-        menuItemEntry = call.reg(s1);
+        {
+            const uint32_t shell4 = sdata->shell;
+            const uint64_t v0Value6 = 0x10000ull | 0x71a0ull;
+            const uint32_t s0Value2 = shell4 + call.reg(s0);
+            // type: s0Value2 ShellInfo 0x18000
+            const uint32_t s1Value = shell4 + static_cast<uint32_t>(v0Value6);
+            gameMode = fieldAt<&ShellInfo::gameMode>(s0Value2 + 0x235c);
+            const uint64_t v1Value2 = 0x10000ull | 0x71d0ull;
+            const uint32_t s0Value3 = shell4 + static_cast<uint32_t>(v1Value2);
+            const uint64_t v1Value7 = v1Value2;
+            const uint32_t a1Value2 = gameMode;
+            menuItemEntry = s1Value;
+            call.leave(v0, 1);
+            call.leave64(v1, v1Value7);
+            call.leave(a0, shell4);
+            call.leave(a1, a1Value2);
+            call.leave(s0, s0Value3);
+            call.leave(s1, s1Value);
+        }
     }
     // type: s0 ShellInfo 0x171d0
     if (wide(gameMode) != 1ull)
@@ -9427,7 +9415,6 @@ povSet:
     as<HierCsPool>(call.reg(v0))->positionZ = 0;
     goto modeDone;
 modeNot1:
-    call.leave(v0, 4);
     {
         const bool c = call.reg64(a1) != 4ull;
         call.leave(v0, 0x10000);
@@ -9738,26 +9725,34 @@ slid:
     if (call.reg64(a3) != 0x17dull)
         goto restoreRa;
     {
-        const uint64_t savedRa = as<UiLoadLevelFrame>(call.sp())->savedRa;
-        const uint64_t a0Value5 = 0x10000ull | 0xa144ull;
-        const uint64_t savedS4 = as<UiLoadLevelFrame>(call.sp())->savedS4;
-        const uint64_t savedS3 = as<UiLoadLevelFrame>(call.sp())->savedS3;
-        const uint64_t savedS2 = as<UiLoadLevelFrame>(call.sp())->savedS2;
-        const uint32_t a0Value6 = call.reg(a2) + static_cast<uint32_t>(a0Value5);
-        const uint64_t savedS1 = as<UiLoadLevelFrame>(call.sp())->savedS1;
-        const uint64_t savedS0 = as<UiLoadLevelFrame>(call.sp())->savedS0;
-        f[22] = as<UiLoadLevelFrame>(call.sp())->savedF22;
-        f[21] = as<UiLoadLevelFrame>(call.sp())->savedF21;
-        f[20] = as<UiLoadLevelFrame>(call.sp())->savedF20;
-        call.leave(a0, a0Value6);
-        call.leave(a1, 0xd);
-        call.leave64(s0, savedS0);
-        call.leave64(s1, savedS1);
-        menuItemEntry = call.reg(s1);
-        call.leave64(s2, savedS2);
-        call.leave64(s3, savedS3);
-        call.leave64(s4, savedS4);
-        call.leave64(ra, savedRa);
+        {
+            const uint64_t savedRa = as<UiLoadLevelFrame>(call.sp())->savedRa;
+            const uint64_t a0Value5 = 0x10000ull | 0xa144ull;
+            const uint64_t savedS4 = as<UiLoadLevelFrame>(call.sp())->savedS4;
+            const uint64_t savedS3 = as<UiLoadLevelFrame>(call.sp())->savedS3;
+            const uint64_t savedS2 = as<UiLoadLevelFrame>(call.sp())->savedS2;
+            const uint32_t a0Value6 = call.reg(a2) + static_cast<uint32_t>(a0Value5);
+            const uint64_t savedS1 = as<UiLoadLevelFrame>(call.sp())->savedS1;
+            const uint64_t savedS0 = as<UiLoadLevelFrame>(call.sp())->savedS0;
+            f[22] = as<UiLoadLevelFrame>(call.sp())->savedF22;
+            f[21] = as<UiLoadLevelFrame>(call.sp())->savedF21;
+            f[20] = as<UiLoadLevelFrame>(call.sp())->savedF20;
+            const uint64_t s0Value4 = savedS0;
+            const uint64_t s1Value2 = savedS1;
+            menuItemEntry = static_cast<uint32_t>(s1Value2);
+            const uint64_t s2Value = savedS2;
+            const uint64_t s3Value2 = savedS3;
+            const uint64_t s4Value2 = savedS4;
+            const uint64_t raValue = savedRa;
+            call.leave(a0, a0Value6);
+            call.leave(a1, 0xd);
+            call.leave64(s0, s0Value4);
+            call.leave64(s1, s1Value2);
+            call.leave64(s2, s2Value);
+            call.leave64(s3, s3Value2);
+            call.leave64(s4, s4Value2);
+            call.leave64(ra, raValue);
+        }
     }
     call.leave(sp, call.sp() + 0x80);
     call.jumpGuest(kPlayShellSFXSound);
@@ -9793,15 +9788,22 @@ cutOutCleared:
 restoreRa:
     call.leave64(ra, as<UiLoadLevelFrame>(call.sp())->savedRa);
 restore:
-    call.leave64(s4, as<UiLoadLevelFrame>(call.sp())->savedS4);
-    call.leave64(s3, as<UiLoadLevelFrame>(call.sp())->savedS3);
-    call.leave64(s2, as<UiLoadLevelFrame>(call.sp())->savedS2);
-    call.leave64(s1, as<UiLoadLevelFrame>(call.sp())->savedS1);
-    menuItemEntry = call.reg(s1);
-    call.leave64(s0, as<UiLoadLevelFrame>(call.sp())->savedS0);
-    f[22] = as<UiLoadLevelFrame>(call.sp())->savedF22;
-    f[21] = as<UiLoadLevelFrame>(call.sp())->savedF21;
-    f[20] = as<UiLoadLevelFrame>(call.sp())->savedF20;
+    {
+        const uint64_t savedS42 = as<UiLoadLevelFrame>(call.sp())->savedS4;
+        const uint64_t savedS32 = as<UiLoadLevelFrame>(call.sp())->savedS3;
+        const uint64_t savedS22 = as<UiLoadLevelFrame>(call.sp())->savedS2;
+        const uint64_t savedS12 = as<UiLoadLevelFrame>(call.sp())->savedS1;
+        menuItemEntry = static_cast<uint32_t>(savedS12);
+        const uint64_t savedS02 = as<UiLoadLevelFrame>(call.sp())->savedS0;
+        f[22] = as<UiLoadLevelFrame>(call.sp())->savedF22;
+        f[21] = as<UiLoadLevelFrame>(call.sp())->savedF21;
+        f[20] = as<UiLoadLevelFrame>(call.sp())->savedF20;
+        call.leave64(s0, savedS02);
+        call.leave64(s1, savedS12);
+        call.leave64(s2, savedS22);
+        call.leave64(s3, savedS32);
+        call.leave64(s4, savedS42);
+    }
     call.leave(sp, call.sp() + 0x80);
     return;
 }
@@ -9978,7 +9980,6 @@ bestOfPlain:
 bestOfShown:
     call.leave(v1, sdata->whichDeathMatchmodeFocus);
 kills3P:
-    call.leave(v0, 2);
     {
         const bool c = call.reg64(v1) != 2ull;
         call.leave(v0, sdata->shell);
@@ -10003,7 +10004,6 @@ kills3PPlain:
 kills3PShown:
     call.leave(v1, sdata->whichDeathMatchmodeFocus);
 lives3P:
-    call.leave(v0, 3);
     {
         const bool c = call.reg64(v1) != 3ull;
         call.leave(v0, sdata->shell);
@@ -10028,7 +10028,6 @@ lives3PPlain:
 lives3PShown:
     call.leave(v1, sdata->whichDeathMatchmodeFocus);
 kills4P:
-    call.leave(v0, 4);
     {
         const bool c = call.reg64(v1) != 4ull;
         call.leave(v0, sdata->shell);
@@ -10053,7 +10052,6 @@ kills4PPlain:
 kills4PShown:
     call.leave(v1, sdata->whichDeathMatchmodeFocus);
 lives4P:
-    call.leave(v0, 5);
     {
         const bool c = call.reg64(v1) != 5ull;
         call.leave(v0, sdata->shell);
@@ -10284,7 +10282,6 @@ notDown:
         goto notSide;
 side:
     call.leave(v1, sdata->whichDeathMatchmodeFocus);
-    call.leave(v0, 1);
     {
         const bool c = call.reg64(v1) == 1ull;
         call.leave(v0, sdata->shell);
@@ -11026,7 +11023,6 @@ pad0Timed:
     {
         const uint64_t v0Value10 = call.reg64(v0) & 0x7full;
         v0Value11 = static_cast<int64_t>(v0Value10) < 96;
-        call.leave(v0, v0Value11);
     }
     {
         const bool c = wide(v0Value11) == 0;
@@ -11058,7 +11054,6 @@ flipTeam0:
         sdata->teamName0 = 0;
         goto team0Flipped;
     }
-    call.leave(v0, 1);
     sdata->teamName0 = 1u;
 team0Flipped:
     {
@@ -11114,7 +11109,6 @@ pad1Timed:
     {
         const uint64_t v0Value12 = call.reg64(v0) & 0x7full;
         v0Value13 = static_cast<int64_t>(v0Value12) < 96;
-        call.leave(v0, v0Value13);
     }
     {
         const bool c = wide(v0Value13) == 0;
@@ -11146,7 +11140,6 @@ flipTeam1:
         sdata->teamName1 = 0;
         goto team1Flipped;
     }
-    call.leave(v0, 1);
     sdata->teamName1 = 1u;
 team1Flipped:
     {
@@ -11201,7 +11194,6 @@ pad2Timed:
     {
         const uint64_t v0Value14 = call.reg64(v0) & 0x7full;
         v0Value15 = static_cast<int64_t>(v0Value14) < 96;
-        call.leave(v0, v0Value15);
     }
     {
         const bool c = wide(v0Value15) == 0;
@@ -11233,7 +11225,6 @@ flipTeam2:
         sdata->teamName2 = 0;
         goto team2Flipped;
     }
-    call.leave(v0, 1);
     sdata->teamName2 = 1u;
 team2Flipped:
     {
@@ -11303,7 +11294,6 @@ pad3Timed:
     {
         const uint64_t v0Value18 = call.reg64(v0) & 0x7full;
         v0Value19 = static_cast<int64_t>(v0Value18) < 96;
-        call.leave(v0, v0Value19);
     }
     {
         const bool c = wide(v0Value19) == 0;
@@ -11335,7 +11325,6 @@ flipTeam3:
         sdata->teamName3 = 0;
         goto team3Flipped;
     }
-    call.leave(v0, 1);
     sdata->teamName3 = 1u;
 team3Flipped:
     {
@@ -11430,7 +11419,6 @@ padsCounted:
         // type: a0Value16 ShellInfo 0x18000
         sdata->flashEnable = 1u;
         numPlayers5 = fieldAt<&ShellInfo::numPlayers>(a0Value16 + 0x2360);
-        call.leave(v0, 3);
         call.leave(v1, 1);
         call.leave(a0, a0Value16);
         call.leave(a3, numPlayers5);
@@ -11706,7 +11694,6 @@ statsShown:
     }
     if (wide(v0Value3) != 0)
         goto statsDepth0;
-    call.leave(v0, 0x1e);
     {
         const bool c = call.reg64(v1) == 0x1eull;
         call.leave(v0, 0x1f);
@@ -11807,7 +11794,6 @@ carInfoNot0:
         carLocked2 = element<&ShellInfo::carLocked>(v1Value3);
         call.leave(v0, v0Value8);
         call.leave(v1, v1Value3);
-        call.leave(a0, carLocked2);
     }
     {
         // type: t0 ShellInfo
@@ -11883,7 +11869,6 @@ bar:
     {
         const uint32_t controlVal2 = element<&GameConst::controlVal>(call.reg(t4));
         v0Value9 = static_cast<int64_t>(call.reg64(a0)) < static_cast<int64_t>(wide(controlVal2));
-        call.leave(v0, v0Value9);
         call.leave(a1, controlVal2);
     }
     {
@@ -11912,7 +11897,6 @@ notBar0:
         const uint32_t speedVal2 = element<&GameConst::speedVal>(call.reg(t3));
         currentBarCnt = element<&GameData::currentBarCnt>(call.reg(a2) + 0x4);
         v0Value10 = static_cast<int64_t>(wide(currentBarCnt)) < static_cast<int64_t>(wide(speedVal2));
-        call.leave(v0, v0Value10);
         call.leave(a0, currentBarCnt);
         call.leave(a1, speedVal2);
     }
@@ -11941,7 +11925,6 @@ notBar1:
         const uint32_t armorVal2 = element<&GameConst::armorVal>(call.reg(v1));
         currentBarCnt2 = element<&GameData::currentBarCnt>(call.reg(a2) + 0x8);
         v0Value11 = static_cast<int64_t>(wide(currentBarCnt2)) < static_cast<int64_t>(wide(armorVal2));
-        call.leave(v0, v0Value11);
         call.leave(a0, currentBarCnt2);
         call.leave(a1, armorVal2);
     }
@@ -11974,7 +11957,6 @@ notBar2:
         const uint32_t specialVal2 = element<&GameConst::specialVal>(call.reg(t5));
         currentBarCnt3 = element<&GameData::currentBarCnt>(a2Value + 0xc);
         v0Value12 = static_cast<int64_t>(wide(currentBarCnt3)) < static_cast<int64_t>(wide(specialVal2));
-        call.leave(v0, v0Value12);
         call.leave(a0, currentBarCnt3);
         call.leave(a1, specialVal2);
         call.leave(a2, a2Value);
@@ -12057,7 +12039,6 @@ bar3Shown:
         call.leave(v0, element<&ShellInfo::entries>(call.reg(s3) - 0x30).item[1].cs);
         goto barsSetDepth0;
     }
-    call.leave(v0, 0x1e);
     {
         const bool c = call.reg64(v1) == 0x1eull;
         call.leave(v0, 0x1f);
@@ -13177,7 +13158,6 @@ clearPlayerCar:
         sdata->currentLevel = 0;
         goto levelChosen;
     }
-    call.leave(v0, 7);
     sdata->currentLevel = 7u;
 levelChosen:
     {
@@ -13323,7 +13303,6 @@ bestOfNumber:
     }
     if (wide(twoPlayerBestOf2) == 3ull)
         goto deathMatchSettings;
-    call.leave(v0, 5);
     {
         const bool c = call.reg64(v1) == 5ull;
         call.leave(v0, 7);
@@ -13373,7 +13352,6 @@ deathMatchSettings:
     call.leave(v0, sdata->twoP_BestOf_or_Continuous);
     goto setFocus;
 notMode2:
-    call.leave(v0, 3);
     {
         const bool c = call.reg64(t2) != 3ull;
         call.leave(v0, 4);
@@ -14724,7 +14702,6 @@ notFlagged:
     {
         const uint32_t numPlayers = fieldAt<&ShellInfo::numPlayers>(call.reg(a3) + 0x2360);
         v0Value5 = static_cast<int64_t>(wide(numPlayers)) < 2;
-        call.leave(v0, v0Value5);
     }
     {
         const bool c = wide(v0Value5) == 0;
@@ -14860,7 +14837,6 @@ playCutscene:
         const uint32_t numPlayers2 = fieldAt<&ShellInfo::numPlayers>(v0Value7 + 0x2360);
         v1Value12 = static_cast<int64_t>(wide(numPlayers2)) < 2;
         call.leave(v0, v0Value7);
-        call.leave(v1, v1Value12);
     }
     {
         const bool c = wide(v1Value12) == 0;
@@ -14889,7 +14865,6 @@ checkLoadScreen:
     {
         const uint32_t v0Value8 = call.reg(a0) - 0x46;
         v0Value9 = wide(v0Value8) < 0x15ull;
-        call.leave(v0, v0Value9);
     }
     {
         const bool c = wide(v0Value9) == 0;
@@ -15252,7 +15227,6 @@ blinkRolled:
     tmb::decomp::lifted::ld128(call, (call.sp() + offsetof(PlayMovieFrame, spillT7)), &call.ctx->r[t7]);
     if (call.reg64(v0) != call.reg64(s2))
         goto notFlaggedLoad;
-    call.leave(v0, 7);
     {
         const bool c = call.reg64(a1) == 7ull;
         call.leave(v0, sdata->forceBlink);
@@ -15283,7 +15257,6 @@ loadNoBlinkNamed:
     call.move(a0, s1);
     goto playLoad;
 notFlaggedLoad:
-    call.leave(v0, 7);
     {
         const bool c = call.reg64(a1) == 7ull;
         call.leave(v0, sdata->forceBlink);
@@ -15333,7 +15306,6 @@ checkLl:
     {
         const uint32_t v0Value13 = call.reg(a0) - 0x78;
         v0Value14 = wide(v0Value13) < 0xbull;
-        call.leave(v0, v0Value14);
     }
     {
         const bool c = wide(v0Value14) == 0;
@@ -15462,7 +15434,6 @@ byTable:
     {
         const uint32_t v1Value19 = call.reg(a0) + 1;
         v0Value16 = wide(v1Value19) < 0xcdull;
-        call.leave(v0, v0Value16);
         call.leave(v1, v1Value19);
     }
     {
@@ -16183,7 +16154,6 @@ divide:
     if (call.reg64(a0) == 0)
         goto restoreRa;
     call.leave(v1, sdata->nextMovie);
-    call.leave(v0, 0xfffffffe);
     {
         const bool c = call.reg64(v1) == 0xfffffffffffffffeull;
         call.leave(v0, sdata->movieEnable);
@@ -16357,7 +16327,6 @@ severalPads:
     {
         const uint32_t v0Value2 = call.reg(v1) - 0x4;
         v0Value3 = wide(v0Value2) < 0x3ull;
-        call.leave(v0, v0Value3);
     }
     {
         const bool c = wide(v0Value3) == 0;
@@ -17041,7 +17010,6 @@ afterFontSetCharWidth1:
 returnArena:
     // type: a0 ShellInfo 0x18000
     call.leave(a0, fieldAt<&ShellInfo::level>(call.reg(a0) + 0x2354));
-    call.leave(v0, 0xe);
     {
         const bool c = call.reg64(a0) != 0xeull;
         call.leave(v0, 3);
@@ -17289,7 +17257,6 @@ afterUiFilmClutter:
         call.leave(a0, 0x4000);
         goto readX;
     }
-    call.leave(v0, 0x1e);
     {
         const bool c = call.reg64(v1) == 0x1eull;
         call.leave(v0, 0x1f);
@@ -18196,7 +18163,6 @@ afterTimerGetFieldCount4:
         const uint32_t startTimeOut = sdata->startTimeOut;
         const uint32_t v0Value31 = call.reg(v0) - startTimeOut;
         v0Value32 = static_cast<int64_t>(wide(v0Value31)) < 9001;
-        call.leave(v0, v0Value32);
         call.leave(v1, startTimeOut);
     }
     {
@@ -19093,7 +19059,6 @@ middle:
         const uint32_t v1Value5 = currentPoster2 << 2;
         const uint32_t a0Value6 = a0Value5 + v1Value5;
         storyMovie2State = element<&ShellInfo::storyMovie2State>(a0Value6);
-        call.leave(v0, storyMovie2State);
         call.leave(v1, v1Value5);
         call.leave(a0, a0Value6);
     }
@@ -19162,7 +19127,6 @@ ending:
         const uint32_t v1Value6 = currentPoster3 << 2;
         const uint32_t a0Value8 = a0Value7 + v1Value6;
         storyMovie3State = element<&ShellInfo::storyMovie3State>(a0Value8);
-        call.leave(v0, storyMovie3State);
         call.leave(v1, v1Value6);
         call.leave(a0, a0Value8);
     }
@@ -19480,7 +19444,6 @@ afterHierSetSwitch3:
         const uint32_t currentPoster11 = sdata->currentPoster;
         const uint32_t v0Value16 = currentPoster11 - 0xa;
         v0Value17 = wide(v0Value16) < 0x3ull;
-        call.leave(v0, v0Value17);
         call.leave(a2, currentPoster11);
     }
     {
@@ -19489,7 +19452,6 @@ afterHierSetSwitch3:
         if (c)
             goto posterToHierSetSwitch;
     }
-    call.leave(v0, 0xe);
     {
         const bool c = call.reg64(a2) != 0xeull;
         call.leave(v0, call.reg(a2) - 0x9);
@@ -20333,7 +20295,6 @@ afterHierSetSwitch10:
     {
         const uint32_t arrowFlashState2 = sdata->arrowFlashState;
         v0Value16 = static_cast<int64_t>(wide(arrowFlashState2)) < 3;
-        call.leave(v0, v0Value16);
         call.leave(v1, arrowFlashState2);
     }
     {
@@ -21025,7 +20986,6 @@ afterTerminateShellCarsEngineSound1:
     }
     if (wide(gameMode) != 2ull)
         goto pickReadCurrentCar;
-    call.leave(v0, 0xe);
     {
         const bool c = call.reg64(t1) != 0xeull;
         call.leave(v0, sdata->currentCar);
@@ -21085,7 +21045,6 @@ afterGetCarSelNumFromID:
     }
     if (wide(gameMode2) == call.reg64(s1))
         goto story;
-    call.leave(v0, 4);
     {
         const bool c = call.reg64(v1) != 4ull;
         call.leave(v0, 0x10000);
@@ -21158,7 +21117,6 @@ levelReadWhichPlayerIsPicking:
     }
     if (wide(fourP_Levels) != 0)
         goto levelReadCurrentLevel;
-    call.leave(v0, 7);
     sdata->currentLevel = 7u;
 levelReadScreen:
     call.leave(v0, sdata->screen);
@@ -21215,7 +21173,6 @@ afterHierSetSwitch19:
         const uint32_t v0Value49 = shell22 + call.reg(s0);
         gameMode5 = fieldAt<&ShellInfo::gameMode>(v0Value49 + 0x235c);
         call.leave(v0, gameMode5);
-        call.leave(v1, 3);
         call.leave(a0, shell22);
     }
     {
@@ -21308,7 +21265,6 @@ playerWriteWhichPlayerIsPicking:
     call.leave(v0, 4);
     goto playerWriteNextScreen;
 playerReadCurrentCar:
-    call.leave(v0, 2);
     {
         const bool c = call.reg64(v1) != 2ull;
         call.leave(v0, 3);
@@ -21350,7 +21306,6 @@ playerStep:
     }
     if (wide(v1Value16) != 0)
         goto playerWriteNextMovie;
-    call.leave(v0, 0xe);
     {
         const bool c = call.reg64(a2) != 0xeull;
         call.leave(v0, call.reg(a2) + 5);
@@ -22412,7 +22367,6 @@ afterTimerGetFieldCount5:
     call.leave(v1, sdata->currentLevel);
     if (!bozo::fcond(ctx))
         goto afterDisplayWarning;
-    call.leave(v0, 0xf);
     {
         const bool c = call.reg64(v1) == 0xfull;
         call.leave(v0, static_cast<int64_t>(call.reg64(v1)) < 16);
@@ -22466,7 +22420,6 @@ afterHierSetSwitch3:
     {
         const uint32_t arrowFlashState = sdata->arrowFlashState;
         v0Value14 = static_cast<int64_t>(wide(arrowFlashState)) < 3;
-        call.leave(v0, v0Value14);
         call.leave(v1, arrowFlashState);
     }
     {
@@ -22671,7 +22624,6 @@ stepStep2:
     call.leave(v0, 7);
     if (call.reg64(v1) != call.reg64(a2))
         goto stepTest;
-    call.leave(v0, 6);
     {
         const bool c = call.reg64(a0) == 6ull;
         call.leave(v0, 7);
@@ -22855,7 +22807,6 @@ stepStep4:
     call.leave(v0, 7);
     if (call.reg64(v1) != call.reg64(a2))
         goto stepTest3;
-    call.leave(v0, 6);
     {
         const bool c = call.reg64(a0) == 6ull;
         call.leave(v0, 7);
@@ -23009,7 +22960,6 @@ stepWriteCurrentLevel5:
         // type: a0Value15 GameData 0x251ca8
         const uint32_t v1Value29 = v1Value28 + a0Value15;
         oneP_Challenge_Levels6 = element<&GameData::oneP_Challenge_Levels>(v1Value29);
-        call.leave(v0, oneP_Challenge_Levels6);
         call.leave(v1, v1Value29);
         call.leave(a0, a0Value15);
     }
@@ -23036,7 +22986,6 @@ stepWriteCurrentLevel7:
         const uint32_t v0Value39 = v0Value38 + call.reg(a0);
         oneP_Challenge_Levels7 = element<&GameData::oneP_Challenge_Levels>(v0Value39);
         call.leave(v0, v0Value39);
-        call.leave(v1, oneP_Challenge_Levels7);
     }
     {
         const bool c = wide(oneP_Challenge_Levels7) == 0;
@@ -23061,7 +23010,6 @@ stepTest5:
         // type: a0Value16 GameData 0x251d00
         const uint32_t v1Value31 = v1Value30 + a0Value16;
         oneP_Endurance_Levels5 = element<&GameData::oneP_Endurance_Levels>(v1Value31);
-        call.leave(v0, oneP_Endurance_Levels5);
         call.leave(v1, v1Value31);
         call.leave(a0, a0Value16);
     }
@@ -23088,7 +23036,6 @@ stepWriteCurrentLevel9:
         const uint32_t v0Value41 = v0Value40 + call.reg(a0);
         oneP_Endurance_Levels6 = element<&GameData::oneP_Endurance_Levels>(v0Value41);
         call.leave(v0, v0Value41);
-        call.leave(v1, oneP_Endurance_Levels6);
     }
     {
         const bool c = wide(oneP_Endurance_Levels6) == 0;
@@ -23105,7 +23052,6 @@ stepStep5:
     call.leave(v0, 7);
     if (call.reg64(v1) != call.reg64(a3))
         goto stepTest6;
-    call.leave(v0, 6);
     {
         const bool c = call.reg64(a0) == 6ull;
         call.leave(v0, 7);
@@ -23127,7 +23073,6 @@ stepStep6:
         const uint32_t v1Value32 = static_cast<uint32_t>(a2Value4) << 2;
         const uint32_t v1Value33 = v1Value32 + a2Value5;
         twoP_Levels5 = element<&GameData::twoP_Levels>(v1Value33);
-        call.leave(v0, twoP_Levels5);
         call.leave(v1, v1Value33);
         call.leave64(a0, a2Value4);
         call.leave(a2, a2Value5);
@@ -23178,7 +23123,6 @@ stepTest7:
         if (c)
             goto stepWriteNextMovie9;
     }
-    call.leave(v0, 6);
     {
         const bool c = call.reg64(a0) != 6ull;
         call.leave(v0, call.reg(a1) + 0x46);
@@ -23257,7 +23201,6 @@ stepReadShell:
         // type: a0Value18 GameData 0x251ca8
         const uint32_t v1Value37 = v1Value36 + a0Value18;
         oneP_Challenge_Levels8 = element<&GameData::oneP_Challenge_Levels>(v1Value37);
-        call.leave(v0, oneP_Challenge_Levels8);
         call.leave(v1, v1Value37);
         call.leave(a0, a0Value18);
     }
@@ -23366,14 +23309,12 @@ stepWriteCurrentLevel13:
     call.leave(v0, call.reg(a1) + 0x46);
     goto stepWriteNextMovie9;
 stepStep8:
-    call.leave(v0, 2);
     {
         const bool c = call.reg64(v1) != 2ull;
         call.leave(v0, 7);
         if (c)
             goto stepTest8;
     }
-    call.leave(v0, 6);
     {
         const bool c = call.reg64(a0) == 6ull;
         call.leave(v0, 7);
@@ -23442,7 +23383,6 @@ stepTest9:
         if (c)
             goto stepWriteNextMovie9;
     }
-    call.leave(v0, 6);
     {
         const bool c = call.reg64(a0) != 6ull;
         call.leave(v0, call.reg(a1) + 0x46);
@@ -23556,7 +23496,6 @@ pick:
         levelLocked2 = element<&ShellInfo::levelLocked>(v1Value49 + 0x21cc);
         call.leave(v0, v0Value68);
         call.leave(v1, v1Value49);
-        call.leave(a0, levelLocked2);
         call.leave64(s0, s0Value);
         call.leave(s1, 1);
     }
@@ -23606,7 +23545,6 @@ pickStep:
         const uint32_t a2Value9 = call.reg(a2) + call.reg(s0);
         // type: a2Value9 ShellInfo 0x18000
         level = fieldAt<&ShellInfo::level>(a2Value9 + 0x2354);
-        call.leave(v0, level);
         call.leave(v1, 0x14);
         call.leave(a2, a2Value9);
     }
@@ -23618,7 +23556,6 @@ pickStep:
     }
     // type: a2 ShellInfo 0x18000
     call.leave(v1, fieldAt<&ShellInfo::gameMode>(call.reg(a2) + 0x235c));
-    call.leave(v0, 2);
     {
         const bool c = call.reg64(v1) != 2ull;
         call.leave(v0, call.reg64(a1) < 0x15ull);
@@ -23683,7 +23620,6 @@ afterHierSetSwitch9:
     }
     if (wide(playerCar2) != 0)
         goto pickReadCurrentCar;
-    call.leave(v0, 1);
     sdata->currentCar = 1u;
 pickReadCurrentCar:
     {
@@ -23721,7 +23657,6 @@ afterHierSetSwitch10:
     }
     if (wide(playerCar3) != 0)
         goto pickReadCurrentCar2;
-    call.leave(v0, 1);
     sdata->currentCar = 1u;
 pickReadCurrentCar2:
     {
@@ -24477,7 +24412,6 @@ afterPlayShellCarsEngineSound:
         const uint32_t shell2 = sdata->shell;
         const uint32_t s0Value2 = shell2 + call.reg(s0);
         gameMode = fieldAt<&ShellInfo::gameMode>(s0Value2 + 0x235c);
-        call.leave(v0, 2);
         call.leave(v1, gameMode);
         call.leave(a0, shell2);
         call.leave(s0, s0Value2);
@@ -24592,7 +24526,6 @@ afterHierSetSwitch9:
     {
         const uint32_t aItoChoose = sdata->AItoChoose;
         v0Value2 = static_cast<int64_t>(wide(aItoChoose)) < 4;
-        call.leave(v0, v0Value2);
     }
     {
         const bool c = wide(v0Value2) == 0;
@@ -24623,7 +24556,6 @@ padsReadGoLoadLevel2:
     {
         const uint32_t aItoChoose2 = sdata->AItoChoose;
         v0Value3 = static_cast<int64_t>(wide(aItoChoose2)) < 4;
-        call.leave(v0, v0Value3);
     }
     {
         const bool c = wide(v0Value3) == 0;
@@ -25089,7 +25021,6 @@ afterHierSetSwitch27:
     {
         const uint32_t arrowFlashState = sdata->arrowFlashState;
         v0Value19 = static_cast<int64_t>(wide(arrowFlashState)) < 3;
-        call.leave(v0, v0Value19);
         call.leave(v1, arrowFlashState);
     }
     {
@@ -25191,7 +25122,6 @@ stepCar:
         gameMode2 = fieldAt<&ShellInfo::gameMode>(v0Value21 + 0x235c);
         call.leave(v0, v0Value21);
         call.leave(v1, gameMode2);
-        call.leave(a0, 3);
     }
     {
         const bool c = wide(gameMode2) == 3ull;
@@ -25208,7 +25138,6 @@ stepCar:
 afterPlayLeftOrRightSound:
      if (call.callGuest(8, kUiButtonTimeDelta, kAfterUiButtonTimeDelta)) return;
 afterUiButtonTimeDelta:
-    call.leave(v0, 1);
     {
         const bool c = call.reg64(s1) != 1ull;
         call.leave(v0, 0xffffffff);
@@ -25237,7 +25166,6 @@ loopStepWriteCurrentCar:
         const uint32_t v0Value23 = call.reg(v0) + call.reg(a2);
         carLocked2 = element<&ShellInfo::carLocked>(v0Value23 + 0x218c);
         call.leave(v0, v0Value23);
-        call.leave(v1, carLocked2);
     }
     {
         const bool c = wide(carLocked2) != call.reg64(a3);
@@ -25260,7 +25188,6 @@ stepStep2:
         const uint32_t a2Value6 = call.reg(a1) << 2;
         const uint32_t v1Value8 = a2Value6 + v1Value7;
         chosenCars3 = element<&GameData::chosenCars>(v1Value8);
-        call.leave(v0, chosenCars3);
         call.leave(v1, v1Value8);
         call.leave(a2, a2Value6);
         call.leave(a3, 1);
@@ -25309,7 +25236,6 @@ stepStep3:
         // type: v0Value27 ShellInfo 0x18000
         gameMode3 = fieldAt<&ShellInfo::gameMode>(v0Value27 + 0x235c);
         call.leave(v0, v0Value27);
-        call.leave(v1, gameMode3);
         call.leave(a0, 7);
     }
     {
@@ -25343,7 +25269,6 @@ loopStepWriteCurrentCar4:
         const uint32_t v0Value28 = call.reg(v0) + call.reg(a2);
         carLocked4 = element<&ShellInfo::carLocked>(v0Value28 + 0x218c);
         call.leave(v0, v0Value28);
-        call.leave(v1, carLocked4);
     }
     {
         const bool c = wide(carLocked4) != call.reg64(a3);
@@ -25365,7 +25290,6 @@ stepStep4:
         const uint32_t a2Value7 = call.reg(a1) << 2;
         const uint32_t v1Value10 = a2Value7 + v1Value9;
         chosenCars4 = element<&GameData::chosenCars>(v1Value10);
-        call.leave(v0, chosenCars4);
         call.leave(v1, v1Value10);
         call.leave(a2, a2Value7);
         call.leave(a3, 1);
@@ -25414,7 +25338,6 @@ stepStep5:
         // type: v0Value32 ShellInfo 0x18000
         gameMode4 = fieldAt<&ShellInfo::gameMode>(v0Value32 + 0x235c);
         call.leave(v0, v0Value32);
-        call.leave(v1, gameMode4);
         call.leave(a0, 7);
     }
     {
@@ -25509,7 +25432,6 @@ pick:
         const uint64_t s1Value = 0x10000ull | 0x8000ull;
         const uint32_t v1Value11 = call.reg(t0) + static_cast<uint32_t>(s1Value);
         gameMode5 = fieldAt<&ShellInfo::gameMode>(v1Value11 + 0x235c);
-        call.leave(v0, 3);
         call.leave(v1, v1Value11);
         call.leave(a0, gameMode5);
         call.leave64(s1, s1Value);
@@ -25924,7 +25846,6 @@ afterTimerGetFieldCount9:
 pickReadCircleBtn:
     call.leave(s1, sdata->circle_btn);
 waitReadSquareBtn:
-    call.leave(v0, 1);
     {
         const bool c = call.reg64(s1) != 1ull;
         call.leave(v0, sdata->square_btn);
@@ -25936,7 +25857,6 @@ waitReadSquareBtn:
         const uint32_t v1Value21 = call.reg(t0) + static_cast<uint32_t>(s0Value3);
         // type: v1Value21 ShellInfo 0x18000
         gameMode10 = fieldAt<&ShellInfo::gameMode>(v1Value21 + 0x235c);
-        call.leave(v0, 3);
         call.leave(v1, v1Value21);
         call.leave(a0, gameMode10);
         call.leave64(s0, s0Value3);
@@ -26018,7 +25938,6 @@ afterHierSetSwitch35:
         const uint32_t a0Value44 = shell31 + call.reg(s0);
         // type: a0Value44 ShellInfo 0x18000
         gameMode12 = fieldAt<&ShellInfo::gameMode>(a0Value44 + 0x235c);
-        call.leave(v0, gameMode12);
         call.leave(v1, 7);
         call.leave(a0, a0Value44);
         call.leave(t0, shell31);
@@ -26090,7 +26009,6 @@ waitReadTriangleBtn:
         const uint64_t s1Value2 = call.reg64(s1) | 0x8000ull;
         const uint32_t v1Value25 = call.reg(t0) + static_cast<uint32_t>(s1Value2);
         gameMode13 = fieldAt<&ShellInfo::gameMode>(v1Value25 + 0x235c);
-        call.leave(v0, 3);
         call.leave(v1, v1Value25);
         call.leave(a0, gameMode13);
         call.leave64(s1, s1Value2);
@@ -26135,7 +26053,6 @@ circleWriteFlashEnable2:
     }
     if (wide(gameMode14) != 3ull)
         goto circleStep;
-    call.leave(v0, 8);
     fieldAt<&ShellInfo::numAiCars>(call.reg(a1) + 0x2368) = 8u;
 circleStep:
     {
@@ -26283,7 +26200,6 @@ randomStep:
     {
         const uint64_t s5Value2 = call.reg64(s5);
         v0Value65 = static_cast<int64_t>(call.reg64(s4)) < static_cast<int64_t>(s5Value2);
-        call.leave(v0, v0Value65);
         call.leave64(a3, s5Value2);
     }
     {
@@ -27313,7 +27229,6 @@ input:
      if (call.callGuest(8, kUiGetInput, kAfterUiGetInput)) return;
 afterUiGetInput:
     call.leave(v1, sdata->movieIsPlaying);
-    call.leave(v0, 1);
     {
         const bool c = call.reg64(v1) != 1ull;
         call.leave(v0, sdata->still_processing_triangle);
@@ -27679,7 +27594,6 @@ afterHierSetSwitch4:
     if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch5)) return;
 afterHierSetSwitch5:
     call.leave(v1, sdata->options_main_line);
-    call.leave(v0, 3);
     {
         const bool c = call.reg64(v1) != 3ull;
         call.leave(v0, 4);
@@ -28397,7 +28311,6 @@ mainInputWriteUiSFXVolume:
         if (c)
             goto mainInputReadOptionsMainLine2;
     }
-    call.leave(v0, 0x370);
     sdata->uiSFXVolume = 0x370u;
 mainInputReadOptionsMainLine:
     call.leave(v0, 1);
@@ -29018,7 +28931,6 @@ afterFontSpritePrintCentered6:
     call.leave(v1, sdata->nextScreen);
     if (call.reg64(v0) == 0)
         goto mainBack;
-    call.leave(v0, 0x14);
     {
         const bool c = call.reg64(v1) == 0x14ull;
         call.leave(v0, sdata->transitioning);
@@ -29451,7 +29363,6 @@ controlsReadUpBtn:
     sdata->whichControlConfigLine = call.reg(v0);
     if (static_cast<int64_t>(call.reg64(v0)) >= 0)
         goto controlsReadShell3;
-    call.leave(v0, 3);
     sdata->whichControlConfigLine = 3u;
 controlsReadShell3:
     {
@@ -30315,7 +30226,6 @@ brightnessReadXBtn:
         if (c)
             goto brightnessWriteFlashEnable;
     }
-    call.leave(v0, 0x30);
     sdata->uiAmbient = 0x30u;
 brightnessReadXBtn2:
     call.leave(v0, sdata->x_btn);

@@ -299,14 +299,17 @@ TMB_ROUTINE(0x1203f0, "Update__11DebrisStuff", calls, none)
     case 0:
         call.open64(0x50, {{s0, 0}, {s2, 0x20}, {s1, 0x10}, {ra, 0x30}});
         {
-            const uint64_t a0Value = call.reg64(a0);
-            as<DebrisStuffUpdateFrame>(call.sp())->savedF21 = f[21];
-            as<DebrisStuffUpdateFrame>(call.sp())->savedF20 = f[20];
-            const uint32_t s1Value = static_cast<uint32_t>(a0Value) + 0x37a0;
-            call.leave64(s0, a0Value);
-            debris = call.reg(s0);
-            call.leave(s1, s1Value);
-            call.leave(s2, 2);
+            {
+                const uint64_t a0Value = call.reg64(a0);
+                as<DebrisStuffUpdateFrame>(call.sp())->savedF21 = f[21];
+                as<DebrisStuffUpdateFrame>(call.sp())->savedF20 = f[20];
+                const uint32_t s1Value = static_cast<uint32_t>(a0Value) + 0x37a0;
+                const uint64_t s0Value = a0Value;
+                debris = static_cast<uint32_t>(s0Value);
+                call.leave64(s0, s0Value);
+                call.leave(s1, s1Value);
+                call.leave(s2, 2);
+            }
         }
         if (call.callGuest(8, kTimerGetFrameTime, kTimed))
             return;
@@ -369,6 +372,8 @@ TMB_WAITS(0x1203f0);
 // After 360 frames everything is cleared and all fx killed. f20..f25 saved at sp+0xb0..sp+0xd8.
 TMB_ROUTINE(0x120e20, "Update__6Debris", calls, none)
 {
+    uint32_t s6Value;
+    uint32_t v0Value5;
     uint32_t drawMe;
     uint32_t fx;
     uint32_t fx2;
@@ -444,18 +449,21 @@ afterTimerGetFrameTime:
     if (wide(v1Value) == 0)
         goto expire;
     {
-        const uint32_t s7Value = call.reg(s4) + 0x920;
-        f[24] = 0x40a00000u;
-        f[23] = call.read<uint32_t>(0x4f7990); // 0.65f
-        f[21] = 0x3f000000u;
-        f[22] = call.read<uint32_t>(0x4f7994); // 1.5708f
-        const uint64_t s4Value = call.reg64(s4);
-        call.leave64(s1, s4Value);
-        self = call.reg(s1);
-        call.leave(s3, s7Value);
-        call.leave(s6, 0);
-        call.leave(s7, s7Value);
-        call.leave(fp, 0);
+        {
+            const uint32_t s7Value = call.reg(s4) + 0x920;
+            f[24] = 0x40a00000u;
+            f[23] = call.read<uint32_t>(0x4f7990); // 0.65f
+            f[21] = 0x3f000000u;
+            f[22] = call.read<uint32_t>(0x4f7994); // 1.5708f
+            const uint64_t s4Value = call.reg64(s4);
+            const uint64_t s1Value = s4Value;
+            self = static_cast<uint32_t>(s1Value);
+            call.leave64(s1, s1Value);
+            call.leave(s3, s7Value);
+            call.leave(s6, 0);
+            call.leave(s7, s7Value);
+            call.leave(fp, 0);
+        }
     }
 nextPiece:
     // type: s1 Debris
@@ -559,7 +567,6 @@ afterBoundFAngle3:
     if (call.callGuest(8, kMathfRotMatrixRPH, kAfterMathfRotMatrixRPH1)) return;
 afterMathfRotMatrixRPH1:
     call.leave(v1, as<Debris>(call.reg(s4))->groundMode);
-    call.leave(v0, 1);
     {
         const bool c = call.reg64(v1) == 1ull;
         call.leave(v0, static_cast<int64_t>(call.reg64(v1)) < 2);
@@ -761,12 +768,18 @@ afterSmoothEasyInAngle2:
 afterMathfRotMatrixRPH2:
     call.leave(s6, call.reg(s6) + 1);
 pieceDone:
-    call.leave(s3, call.reg(s3) + 4);
-    call.leave(s1, self + 0x10);
-    self = call.reg(s1);
-    call.leave(v0, static_cast<int64_t>(call.reg64(s6)) < 64);
-    call.leave(fp, call.reg(fp) + 4);
-    if (call.reg64(v0) != 0)
+    {
+        const uint32_t s3Value = call.reg(s3) + 4;
+        const uint32_t s1Value2 = self + 0x10;
+        self = s1Value2;
+        v0Value5 = static_cast<int64_t>(call.reg64(s6)) < 64;
+        const uint32_t fpValue2 = call.reg(fp) + 4;
+        call.leave(v0, v0Value5);
+        call.leave(s1, s1Value2);
+        call.leave(s3, s3Value);
+        call.leave(fp, fpValue2);
+    }
+    if (wide(v0Value5) != 0)
     {
         if (call.checkpoint(32, kNextPiece)) return;
         goto nextPiece;
@@ -774,13 +787,17 @@ pieceDone:
     call.leave64(ra, as<DebrisUpdateFrame>(call.sp())->savedRa);
     goto done;
 expire:
-    as<Debris>(call.reg(s4))->inUse = 0;
-    call.leave(s1, call.reg(s4) + 0x920);
-    self = call.reg(s1);
-    as<Debris>(call.reg(s4))->frame = 0;
-    call.leave(s2, 0xffffffff);
-    call.leave(s0, call.reg(s4) + 0xa20);
-    call.leave(s6, 0x3f);
+    {
+        as<Debris>(call.reg(s4))->inUse = 0;
+        const uint32_t s1Value3 = call.reg(s4) + 0x920;
+        self = s1Value3;
+        as<Debris>(call.reg(s4))->frame = 0;
+        const uint32_t s0Value4 = call.reg(s4) + 0xa20;
+        call.leave(s0, s0Value4);
+        call.leave(s1, s1Value3);
+        call.leave(s2, 0xffffffffu);
+        call.leave(s6, 0x3f);
+    }
 clearPiece:
     // type: s0 Debris 0xa20
     // type: s1 Debris 0x920
@@ -799,33 +816,49 @@ clearPiece:
 afterParticleKillFx2:
     element<&Debris::fx>(call.reg(s0)) = call.reg(s2);
 clearNext:
-    call.leave(s0, call.reg(s0) + 4);
-    call.leave(s6, call.reg(s6) - 0x1);
-    call.leave(s1, self + 4);
-    self = call.reg(s1);
-    if (static_cast<int64_t>(call.reg64(s6)) >= 0)
+    {
+        const uint32_t s0Value5 = call.reg(s0) + 4;
+        s6Value = call.reg(s6) - 0x1;
+        const uint32_t s1Value4 = self + 4;
+        self = s1Value4;
+        call.leave(s0, s0Value5);
+        call.leave(s1, s1Value4);
+        call.leave(s6, s6Value);
+    }
+    if (static_cast<int64_t>(wide(s6Value)) >= 0)
     {
         if (call.checkpoint(32, kClearPiece)) return;
         goto clearPiece;
     }
     call.leave64(ra, as<DebrisUpdateFrame>(call.sp())->savedRa);
 done:
-    call.leave64(fp, as<DebrisUpdateFrame>(call.sp())->savedFp);
-    call.leave64(s7, as<DebrisUpdateFrame>(call.sp())->savedS7);
-    call.leave64(s6, as<DebrisUpdateFrame>(call.sp())->savedS6);
-    call.leave64(s5, as<DebrisUpdateFrame>(call.sp())->savedS5);
-    call.leave64(s4, as<DebrisUpdateFrame>(call.sp())->savedS4);
-    call.leave64(s3, as<DebrisUpdateFrame>(call.sp())->savedS3);
-    call.leave64(s2, as<DebrisUpdateFrame>(call.sp())->savedS2);
-    call.leave64(s1, as<DebrisUpdateFrame>(call.sp())->savedS1);
-    self = call.reg(s1);
-    call.leave64(s0, as<DebrisUpdateFrame>(call.sp())->savedS0);
-    f[25] = as<DebrisUpdateFrame>(call.sp())->savedF25;
-    f[24] = as<DebrisUpdateFrame>(call.sp())->savedF24;
-    f[23] = as<DebrisUpdateFrame>(call.sp())->savedF23;
-    f[22] = as<DebrisUpdateFrame>(call.sp())->savedF22;
-    f[21] = as<DebrisUpdateFrame>(call.sp())->savedF21;
-    f[20] = as<DebrisUpdateFrame>(call.sp())->savedF20;
+    {
+        const uint64_t savedFp = as<DebrisUpdateFrame>(call.sp())->savedFp;
+        const uint64_t savedS7 = as<DebrisUpdateFrame>(call.sp())->savedS7;
+        const uint64_t savedS6 = as<DebrisUpdateFrame>(call.sp())->savedS6;
+        const uint64_t savedS5 = as<DebrisUpdateFrame>(call.sp())->savedS5;
+        const uint64_t savedS4 = as<DebrisUpdateFrame>(call.sp())->savedS4;
+        const uint64_t savedS3 = as<DebrisUpdateFrame>(call.sp())->savedS3;
+        const uint64_t savedS2 = as<DebrisUpdateFrame>(call.sp())->savedS2;
+        const uint64_t savedS1 = as<DebrisUpdateFrame>(call.sp())->savedS1;
+        self = static_cast<uint32_t>(savedS1);
+        const uint64_t savedS0 = as<DebrisUpdateFrame>(call.sp())->savedS0;
+        f[25] = as<DebrisUpdateFrame>(call.sp())->savedF25;
+        f[24] = as<DebrisUpdateFrame>(call.sp())->savedF24;
+        f[23] = as<DebrisUpdateFrame>(call.sp())->savedF23;
+        f[22] = as<DebrisUpdateFrame>(call.sp())->savedF22;
+        f[21] = as<DebrisUpdateFrame>(call.sp())->savedF21;
+        f[20] = as<DebrisUpdateFrame>(call.sp())->savedF20;
+        call.leave64(s0, savedS0);
+        call.leave64(s1, savedS1);
+        call.leave64(s2, savedS2);
+        call.leave64(s3, savedS3);
+        call.leave64(s4, savedS4);
+        call.leave64(s5, savedS5);
+        call.leave64(s6, savedS6);
+        call.leave64(s7, savedS7);
+        call.leave64(fp, savedFp);
+    }
     call.leave(sp, call.sp() + 0xe0);
     return;
 }
@@ -1025,7 +1058,6 @@ findFree:
         const uint32_t v0Value3 = call.reg(v1) + call.reg(s7);
         inUse = fieldAt<&Debris::inUse>(v0Value3);
         call.leave(v0, v0Value3);
-        call.leave(v1, inUse);
     }
     {
         const bool c = wide(inUse) != 0;
@@ -1219,12 +1251,10 @@ noScale:
     }
     goto checkOpcode;
 noFx:
-    call.leave(v0, 0xffffffff);
     as<DebrisStuffBlowDebrisFrame>(call.sp())->fxId = 0xffffffffu;
 opcode:
     call.leave64(v1, call.reg64(a0) & 0x3full);
 checkOpcode:
-    call.leave(v0, 3);
     {
         const bool c = call.reg64(v1) != 3ull;
         call.leave(v0, 4);

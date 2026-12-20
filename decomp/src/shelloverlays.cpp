@@ -297,7 +297,6 @@ TMB_ROUTINE(0x167870, "setLevelMenuFont__Fi", calls, none)
             levelLocked = element<&ShellInfo::levelLocked>(a1Value2);
             call.leave(v0, levelLocked);
             call.leave(v1, v1Value2);
-            call.leave(a0, 1);
             call.leave(a1, a1Value2);
         }
         const bool dark = wide(levelLocked) == 1ull;
@@ -470,7 +469,6 @@ TMB_ROUTINE(0x1668c8, "saveOnQuitOverlay__Fv", calls, none)
         // type: v0Value2 ShellInfo 0x18000
         result = element<&ShellInfo::memCardUi>(v0Value2 + 0x1ec0).result;
         call.leave(v0, v0Value2);
-        call.leave(v1, result);
     }
     const bool stay = wide(result) == call.reg64(s1);
     call.leave(v1, 0x10000);
@@ -671,7 +669,6 @@ TMB_ROUTINE(0x166428, "updateMemoryCardInput__Fv", calls, none)
                 const uint32_t v1Value2 = game2 + call.reg(s4);
                 // type: v1Value2 TheGame 0x1b0000
                 playerCount2 = fieldAt<&TheGame::playerCount>(v1Value2 + 0x3db8);
-                call.leave(v0, playerCount2);
                 call.leave(v1, v1Value2);
                 call.leave(s2, s2Value);
             }
@@ -1958,7 +1955,6 @@ TMB_ROUTINE(0x166590, "lostLevelOverlay__Fv", calls, none)
                 level = fieldAt<&TheGame::level>(v0Value6 + 0x3db0);
                 call.leave(v0, v0Value6);
                 call.leave(v1, level);
-                call.leave(a0, 3);
                 call.leave(a1, game3);
             }
             const bool other = wide(level) != 3ull;
@@ -2270,7 +2266,6 @@ gameCleaned:
             level = fieldAt<&TheGame::level>(v0Value5 + 0x3db0);
             call.leave(v0, v0Value5);
             call.leave(v1, level);
-            call.leave(a0, 3);
             call.leave(a1, game3);
         }
         const bool other = wide(level) != 3ull;
@@ -3349,7 +3344,6 @@ nextPlayer:
         // type: v1Value9 TheGame 0x1b0000
         const uint32_t playerCount2 = fieldAt<&TheGame::playerCount>(v1Value9 + 0x3db8);
         v0Value13 = static_cast<int64_t>(s0Value3) < static_cast<int64_t>(wide(playerCount2));
-        call.leave(v0, v0Value13);
         call.leave(v1, v1Value9);
         call.leave64(a2, v0Value12);
         call.leave64(s2, s0Value3);
@@ -3439,7 +3433,6 @@ padSkipDownStep:
         const uint32_t v1Value14 = call.reg(a0) + v1Value13;
         // type: v1Value14 ShellInfo 0x1a1cc
         levelLocked6 = element<&ShellInfo::levelLocked>(v1Value14);
-        call.leave(v0, levelLocked6);
         call.leave(v1, v1Value14);
         call.leave64(t0, v1Value12);
     }
@@ -5901,7 +5894,6 @@ cap:
         // type: v1 ShellInfo 0x18000
         livesPerTeam = fieldAt<&ShellInfo::livesPerTeam>(call.reg(v1) + 0x2314);
         v0Value11 = static_cast<int64_t>(wide(livesPerTeam)) < static_cast<int64_t>(wide(v0Value10));
-        call.leave(v0, v0Value11);
         call.leave(a0, livesPerTeam);
     }
     {
@@ -5917,7 +5909,6 @@ capDeaths:
         // type: v1 ShellInfo 0x18000
         livesPerTeam2 = fieldAt<&ShellInfo::livesPerTeam>(call.reg(v1) + 0x2314);
         v0Value13 = static_cast<int64_t>(wide(livesPerTeam2)) < static_cast<int64_t>(wide(v0Value12));
-        call.leave(v0, v0Value13);
         call.leave(a0, livesPerTeam2);
     }
     {
@@ -5997,7 +5988,6 @@ notTie:
         losingTeam = fieldAt<&ShellInfo::losingTeam>(v0Value15 + 0x2350);
         call.leave(v0, v0Value15);
         call.leave64(v1, v1Value8);
-        call.leave(a0, losingTeam);
     }
     {
         const bool c = wide(losingTeam) != 0;
@@ -6735,7 +6725,6 @@ copied:
         tmb::decomp::lifted::sdl(call, (call.reg(a0) + 0xf), t4Value3);
         v1Value25 = call.reg(v1) << 2;
         tmb::decomp::lifted::sdr(call, (call.reg(a0) + 8), t4Value3);
-        call.leave(v1, v1Value25);
         call.leave64(t3, t3Value4);
         call.leave64(t4, t4Value3);
     }
@@ -7779,7 +7768,6 @@ playerDone:
         // type: v1Value TheGame 0x1b0000
         const uint32_t playerCount2 = fieldAt<&TheGame::playerCount>(v1Value + 0x3db8);
         v0Value4 = static_cast<int64_t>(wide(s2Value)) < static_cast<int64_t>(wide(playerCount2));
-        call.leave(v0, v0Value4);
         call.leave(v1, v1Value);
         call.leave64(a1, v0Value3);
         call.leave(s2, s2Value);
@@ -8222,7 +8210,6 @@ titleDrawn:
         gameMode = fieldAt<&TheGame::gameMode>(v0Value5 + 0x6650);
         call.leave(v0, v0Value5);
         call.leave(v1, gameMode);
-        call.leave(a0, 6);
         call.leave(a1, game3);
     }
     {
@@ -8237,7 +8224,6 @@ titleDrawn:
         playerCount3 = fieldAt<&TheGame::playerCount>(v0Value6 + 0x3db8);
         call.leave(v0, v0Value6);
         call.leave(v1, playerCount3);
-        call.leave(a0, 2);
     }
     {
         const bool c = wide(playerCount3) != 2ull;
@@ -8475,14 +8461,12 @@ otherItem:
     }
     if (wide(playerCount4) != call.reg64(s0))
         goto otherMode;
-    call.leave(v0, 4);
     {
         const bool c = call.reg64(s6) == 4ull;
         call.leave(v0, sdata->shell);
         if (c)
             goto tweaks;
     }
-    call.leave(v0, 3);
     {
         const bool c = call.reg64(s6) != 3ull;
         call.move(v0, s0);
@@ -9054,7 +9038,6 @@ afterHier:
     {
         const uint32_t overlay2 = as<DisplayDialogFrame>(call.sp())->overlay;
         v0Value7 = wide(overlay2) < kOverlayCount;
-        call.leave(v0, v0Value7);
         call.leave(v1, overlay2);
     }
     {
@@ -9323,7 +9306,6 @@ afterSceGsSyncV2:
     {
         frame4 = sdata->frame;
         v0Value19 = wide(frame4) & 0x1ull;
-        call.leave64(v0, v0Value19);
         call.leave(v1, frame4);
     }
     {
@@ -9431,7 +9413,6 @@ afterSetCameraPOV:
     {
         s0Value6 = call.reg(s0) + 1;
         v0Value22 = static_cast<int64_t>(wide(s0Value6)) < static_cast<int64_t>(call.reg64(s6));
-        call.leave(v0, v0Value22);
         call.leave(s0, s0Value6);
     }
     {

@@ -1524,7 +1524,6 @@ TMB_ROUTINE(0x125bb8, "driverInit__6DriverP7VehicleP15AttractorPoints13AttractDr
     if (wide(gameMode) == 0)
         goto L_125c1c;
     call.leave(a1, as<Vehicle>(call.reg(t0))->vehicleKind);
-    call.leave(v0, 0x140);
     {
         const bool taken = call.reg64(a1) == 0x140ull;
         call.leave(v0, 0x80);
@@ -1626,7 +1625,6 @@ TMB_ROUTINE(0x128520, "driverSetDrivingMode__6Driver12_drivingMode", calls, none
             drivingMode = as<Driver>(static_cast<uint32_t>(a0Value))->drivingMode;
             const uint64_t s0Value = a0Value;
             self = static_cast<uint32_t>(s0Value);
-            call.leave(v0, drivingMode);
             call.leave64(s0, s0Value);
         }
     }
@@ -1720,7 +1718,6 @@ afterDriverGetNewPointInFrontOfVehicle:
     as<Driver>(self)->steerStrength = call.reg(v0);
     goto L_128628;
 L_1285f8:
-    call.leave(v0, 0x14);
     {
         const bool taken = call.reg64(v1) != 0x14ull;
         call.leave(v0, 0x64);
@@ -2279,7 +2276,6 @@ L_1271e4:
     {
         s4Value = call.reg(s4) + 0x1;
         v0Value4 = static_cast<int64_t>(wide(s4Value)) < static_cast<int64_t>(call.reg64(v0));
-        call.leave(v0, v0Value4);
         call.leave(s4, s4Value);
     }
     {
@@ -2718,7 +2714,6 @@ afterDriverUpdatePointInfo:
     goto L_126458;
 L_126430:
     // type: s1 AttractPoint
-    call.leave(v0, 3);
     {
         const bool taken = call.reg64(v1) != 3ull;
         call.leave(v0, 4);
@@ -2735,7 +2730,6 @@ L_126448:
         call.leave(v0, as<AttractPoint>(call.reg(s1))->width);
         goto L_12645c;
     }
-    call.leave(v0, 1);
     as<Driver>(self)->pointType4 = 1u;
 L_126458:
     // type: s1 AttractPoint
@@ -3081,7 +3075,6 @@ L_12745c:
     {
         const uint32_t backtrackLimit = as<Driver>(call.reg(s2))->backtrackLimit;
         v0Value7 = static_cast<int64_t>(call.reg64(v0)) < static_cast<int64_t>(wide(backtrackLimit));
-        call.leave(v0, v0Value7);
         call.leave(v1, backtrackLimit);
     }
     {
@@ -3106,7 +3099,6 @@ L_12748c:
         s1Value2 = call.reg(s1) + 0x1;
         const uint32_t v0Value8 = static_cast<uint32_t>(static_cast<int32_t>(call.reg(v0)) >> 24);
         v0Value9 = static_cast<int64_t>(wide(s1Value2)) < static_cast<int64_t>(wide(v0Value8));
-        call.leave(v0, v0Value9);
         call.leave(s1, s1Value2);
     }
     {
@@ -3685,7 +3677,6 @@ loop1:
         const uint32_t attractPoint2 = attractPoints2 + v1Value;
         // type: attractPoint2 AttractPoint
         group3 = as<AttractPoint>(attractPoint2)->group;
-        call.leave(v0, group3);
         call.leave(v1, v1Value);
         call.leave(a0, attractPoints2);
         call.leave(s0, attractPoint2);
@@ -3760,7 +3751,6 @@ L_126f44:
         s2Value = call.reg(s2) + 0x1;
         const uint32_t v0Value6 = static_cast<uint32_t>(static_cast<int32_t>(call.reg(v0)) >> 24);
         v0Value7 = static_cast<int64_t>(wide(s2Value)) < static_cast<int64_t>(wide(v0Value6));
-        call.leave(v0, v0Value7);
         call.leave(s2, s2Value);
     }
     {
@@ -4498,7 +4488,6 @@ afterMathfMatrixFromNormal:
 L_1286c4:
     call.leave(v1, as<Driver>(call.reg(s0))->losProbeIndex);
 L_1286c8:
-    call.leave(v0, 4);
     {
         const bool taken = call.reg64(v1) != 4ull;
         call.leave(v0, call.reg(v1) << 2);
@@ -4741,7 +4730,6 @@ L_128914:
         const uint32_t losBlockedMask = as<Driver>(call.reg(s0))->losBlockedMask;
         const uint32_t v0Value3 = static_cast<uint32_t>(static_cast<int32_t>(losBlockedMask) >> (call.reg(v1) & 31));
         v0Value4 = wide(v0Value3) & 0x1ull;
-        call.leave64(v0, v0Value4);
         call.leave(a0, losBlockedMask);
     }
     {
@@ -5088,7 +5076,6 @@ loop1:
         // type: attractGroup4 AttractGroup
         const uint32_t visibleGroup2 = as<AttractGroup>(attractGroup4)->visibleGroup[0];
         v0Value6 = wide(visibleGroup2) & 0x1ull;
-        call.leave64(v0, v0Value6);
         call.leave(v1, attractGroup4);
     }
     {
@@ -5188,7 +5175,6 @@ L_128158:
         s4Value = call.reg(s4) + 0x1;
         const uint32_t v0Value8 = static_cast<uint32_t>(static_cast<int32_t>(call.reg(v0)) >> 24);
         v0Value9 = static_cast<int64_t>(wide(s4Value)) < static_cast<int64_t>(wide(v0Value8));
-        call.leave(v0, v0Value9);
         call.leave(s4, s4Value);
     }
     {
@@ -5248,7 +5234,6 @@ loop2:
         // type: attractGroup6 AttractGroup
         const uint32_t visibleGroup3 = as<AttractGroup>(attractGroup6)->visibleGroup[0];
         v0Value13 = wide(visibleGroup3) & 0x1ull;
-        call.leave64(v0, v0Value13);
         call.leave(v1, group3);
         call.leave(a0, attractGroup6);
         call.leave(a1, attractPoint4);

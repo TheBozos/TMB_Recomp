@@ -1178,7 +1178,6 @@ nextSlot:
     {
         nextPort = as<InputUpdateFrame>(call.sp())->nextPort;
         v0Value4 = static_cast<int64_t>(wide(nextPort)) < 2;
-        call.leave(v0, v0Value4);
         call.leave(s7, nextPort);
     }
     {
@@ -1473,7 +1472,6 @@ extIdRead:
     }
 checkId:
     call.leave(v1, element<&GameBss::padId>(call.reg(s0)));
-    call.leave(v0, 4);
     {
         const bool c = call.reg64(v1) == 4ull;
         call.leave(v0, 7);
@@ -1782,7 +1780,6 @@ readPad:
     }
     if (wide(padState3) == 7ull)
         goto ready;
-    call.leave(v0, 6);
     {
         const bool c = call.reg64(a0) == 6ull;
         call.leave(v0, 2);
@@ -2020,7 +2017,6 @@ past10000:
 past40000:
     {
         v0Value4 = call.reg64(a1) & 0x20000ull;
-        call.leave64(v0, v0Value4);
     }
     {
         const bool c = v0Value4 == 0;
@@ -2122,7 +2118,6 @@ secondFlagsAt:
         // type: usbDeviceDescription3 UsbDeviceDescription
         const uint32_t flags2 = as<UsbDeviceDescription>(usbDeviceDescription3)->flags;
         v0Value11 = wide(flags2) & 0x100ull;
-        call.leave64(v0, v0Value11);
         call.leave(v1, flags2);
     }
     {
@@ -2196,7 +2191,6 @@ noFlag20:
     }
     {
         v0Value14 = call.reg64(a1) & 0x40000ull;
-        call.leave64(v0, v0Value14);
     }
     {
         const bool c = v0Value14 == 0;
@@ -2284,7 +2278,6 @@ modeSet:
 past80000d:
     {
         v0Value18 = call.reg64(a1) & 0x20000ull;
-        call.leave64(v0, v0Value18);
     }
     {
         const bool c = v0Value18 == 0;
@@ -2302,7 +2295,6 @@ checkFlag100:
         // type: usbDeviceDescription5 UsbDeviceDescription
         const uint32_t flags4 = as<UsbDeviceDescription>(usbDeviceDescription5)->flags;
         v0Value19 = wide(flags4) & 0x100ull;
-        call.leave64(v0, v0Value19);
         call.leave(a0, usbDeviceDescription5);
     }
     {
@@ -2877,7 +2869,6 @@ TMB_ROUTINE(0x1d8c58, "inputGetShellAnalogInput__Fii", calls, none)
         padId2 = element<&GameBss::padId>(v0Value2);
         call.leave(v0, v0Value2);
         call.leave(v1, padId2);
-        call.leave(a0, 4);
     }
     {
         const bool c = wide(padId2) == 4ull;
@@ -3233,7 +3224,6 @@ analogPad:
         padId = element<&GameBss::padId>(v0Value7);
         call.leave(v0, v0Value7);
         call.leave(v1, padId);
-        call.leave(a0, 4);
     }
     {
         const bool c = wide(padId) == 4ull;
@@ -3247,7 +3237,6 @@ axisRead:
     {
         v0Value8 = call.reg64(v0);
         v0Value9 = static_cast<int64_t>(v0Value8) < 226;
-        call.leave(v0, v0Value9);
         call.leave64(s0, v0Value8);
     }
     {
@@ -3667,7 +3656,6 @@ actByte:
     {
         const uint64_t a0Value3 = call.reg64(a0);
         v0Value5 = static_cast<int64_t>(a0Value3) < 8;
-        call.leave(v0, v0Value5);
         call.leave64(s2, a0Value3);
     }
     {

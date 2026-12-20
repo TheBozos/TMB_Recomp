@@ -299,7 +299,6 @@ TMB_ROUTINE(0x200d90, "audioDecEndPut__FP8AudioDeci", leaf, none)
     }
     if (wide(v0Value3) != 0)
         goto headerCounted;
-    call.leave(v0, 1);
     as<AudioDec>(call.reg(a2))->state = 1u;
 headerCounted:
     call.leave(a1, call.reg(a1) - call.reg(v1));

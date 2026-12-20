@@ -173,9 +173,12 @@ TMB_ROUTINE(0x1368e8, "grimForceAirborne__7Vehicle", calls, none)
     {
     case 0:
         call.open64(0x40, {{s1, 0x10}, {s0, 0}, {ra, 0x30}, {s2, 0x20}});
-        call.leave(s1, 12);
-        call.move(s0, a0);
-        self = call.reg(s0);
+        {
+            const uint64_t a0Value = call.reg64(a0);
+            self = static_cast<uint32_t>(a0Value);
+            call.leave64(s0, a0Value);
+            call.leave(s1, 12);
+        }
         call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, index(), call.reg(s1)));
         call.leave(a0, call.reg(v0) + sym::grimLanding);
         if (call.callGuest(8, kIsRunning, kLandingAsked))
@@ -255,9 +258,12 @@ TMB_ROUTINE(0x136998, "grimCheckAirborneStart__7Vehicle", calls, none)
     {
     case 0:
         call.open64(0x50, {{s1, 0x20}, {s0, 0x10}, {ra, 0x40}, {s2, 0x30}});
-        call.leave(s1, 12);
-        call.move(s0, a0);
-        vehicle = call.reg(s0);
+        {
+            const uint64_t a0Value = call.reg64(a0);
+            vehicle = static_cast<uint32_t>(a0Value);
+            call.leave64(s0, a0Value);
+            call.leave(s1, 12);
+        }
         call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, index(), call.reg(s1)));
         call.leave(a0, call.reg(v0) + sym::grimLanding);
         if (call.callGuest(8, kIsRunning, kLandingAsked))

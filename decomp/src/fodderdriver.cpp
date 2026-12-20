@@ -346,14 +346,19 @@ TMB_ROUTINE(0x12c540, "reattach__12FodderDriverP12AttractPoint", calls, none)
     case 0:
         call.open64(0x30, {{s1, 0x10}, {s0, 0}, {ra, 0x20}});
         {
-            a1Value = call.reg64(a1);
-            const uint64_t a0Value = call.reg64(a0);
-            attachedPoint = as<FodderDriver>(static_cast<uint32_t>(a0Value))->attachedPoint;
-            call.leave(a0, attachedPoint);
-            call.leave64(s0, a0Value);
-            self = call.reg(s0);
-            call.leave64(s1, a1Value);
-            attractPoint = call.reg(s1);
+            {
+                a1Value = call.reg64(a1);
+                const uint64_t a0Value = call.reg64(a0);
+                attachedPoint = as<FodderDriver>(static_cast<uint32_t>(a0Value))->attachedPoint;
+                const uint32_t a0Value2 = attachedPoint;
+                const uint64_t s0Value = a0Value;
+                self = static_cast<uint32_t>(s0Value);
+                const uint64_t s1Value = a1Value;
+                attractPoint = static_cast<uint32_t>(s1Value);
+                call.leave(a0, a0Value2);
+                call.leave64(s0, s0Value);
+                call.leave64(s1, s1Value);
+            }
         }
         if (wide(attachedPoint) == a1Value)
             return call.close64(0x30, {{ra, 0x20}, {s1, 0x10}, {s0, 0}});
@@ -518,13 +523,17 @@ TMB_ROUTINE(0x12cb70, "isIntersectionClear__12FodderDriverP12AttractPoint", call
     case 0:
         call.open64(0x40, {{s1, 0x10}, {s0, 0}, {ra, 0x20}});
         {
-            const uint64_t a1Value = call.reg64(a1);
-            attractPoint = static_cast<uint32_t>(a1Value);
-            call.write<uint32_t>(call.sp() + kF20, f[20]);
-            const uint64_t a0Value = call.reg64(a0);
-            call.leave64(s0, a0Value);
-            vehicle = call.reg(s0);
-            call.leave64(s1, a1Value);
+            {
+                const uint64_t a1Value = call.reg64(a1);
+                attractPoint = static_cast<uint32_t>(a1Value);
+                call.write<uint32_t>(call.sp() + kF20, f[20]);
+                const uint64_t a0Value = call.reg64(a0);
+                const uint64_t s0Value = a0Value;
+                vehicle = static_cast<uint32_t>(s0Value);
+                const uint64_t s1Value = a1Value;
+                call.leave64(s0, s0Value);
+                call.leave64(s1, s1Value);
+            }
         }
         if (call.callGuest(8, kGetHalfLaneWidth, kWidth1))
             return;
@@ -1044,17 +1053,21 @@ TMB_ROUTINE(0x12bde8, "initToPoint__12FodderDriverP7Vehiclei", calls, none)
     case kChecked:
     {
         const uint32_t points = sdata->FodderDriver_s_points;
-        // type: points AttractorPoints
-        call.leave(v1, points);
-        call.leave64(a0, 0);
-        const uint32_t offset = as<FodderDriverInitToPointFrame>(call.sp())->startPoint << 5;
-        call.leave(v0, offset);
-        const uint32_t record = as<AttractorPoints>(points)->points + offset;
-        // type: record AttractPoint
-        call.leave(s0, record);
-        attractPoint = call.reg(s0);
-        as<FodderDriver>(self)->currentPoint = record;
-        call.leave(a1, static_cast<uint32_t>(static_cast<int32_t>(as<AttractPoint>(record)->linkCount)) - 1);
+        {
+            // type: points AttractorPoints
+            const uint64_t a0Value2 = 0;
+            const uint32_t offset = as<FodderDriverInitToPointFrame>(call.sp())->startPoint << 5;
+            const uint32_t record = as<AttractorPoints>(points)->points + offset;
+            // type: record AttractPoint
+            attractPoint = record;
+            as<FodderDriver>(self)->currentPoint = record;
+            const uint32_t a1Value2 = static_cast<uint32_t>(static_cast<int32_t>(as<AttractPoint>(record)->linkCount)) - 1;
+            call.leave(v0, offset);
+            call.leave(v1, points);
+            call.leave64(a0, a0Value2);
+            call.leave(a1, a1Value2);
+            call.leave(s0, record);
+        }
         if (call.callGuest(8, kMathfRand, kRolled))
             return;
         [[fallthrough]];
@@ -1062,25 +1075,28 @@ TMB_ROUTINE(0x12bde8, "initToPoint__12FodderDriverP7Vehiclei", calls, none)
     case kRolled:
     {
         {
-            const uint32_t driver = self;
-            const uint32_t v0Value = call.reg(v0) << 1;
-            const uint32_t points = sdata->FodderDriver_s_points;
-            // type: points AttractorPoints
-            // type: s0 AttractPoint
-            const uint32_t s0Value = attractPoint + v0Value;
-            const uint32_t current = as<FodderDriver>(driver)->currentPoint;
-            const uint32_t link = static_cast<uint32_t>(static_cast<int32_t>(element<&AttractPoint::links>(s0Value + 0x10))) << 5;
-            const uint64_t s2Value = call.reg64(s2);
-            as<FodderDriver>(driver)->attachedPoint = current;
-            const uint32_t next = as<AttractorPoints>(points)->points + link;
-            as<FodderDriver>(driver)->nextPoint = next;
-            call.leave(v0, next);
-            call.leave(v1, link);
-            call.leave(a0, current);
-            call.leave64(a1, s2Value);
-            call.leave(a2, current);
-            call.leave(s0, s0Value);
-            attractPoint = call.reg(s0);
+            {
+                const uint32_t driver = self;
+                const uint32_t v0Value = call.reg(v0) << 1;
+                const uint32_t points = sdata->FodderDriver_s_points;
+                // type: points AttractorPoints
+                // type: s0 AttractPoint
+                const uint32_t s0Value = attractPoint + v0Value;
+                const uint32_t current = as<FodderDriver>(driver)->currentPoint;
+                const uint32_t link = static_cast<uint32_t>(static_cast<int32_t>(element<&AttractPoint::links>(s0Value + 0x10))) << 5;
+                const uint64_t s2Value = call.reg64(s2);
+                as<FodderDriver>(driver)->attachedPoint = current;
+                const uint32_t next = as<AttractorPoints>(points)->points + link;
+                as<FodderDriver>(driver)->nextPoint = next;
+                const uint64_t a1Value3 = s2Value;
+                attractPoint = s0Value;
+                call.leave(v0, next);
+                call.leave(v1, link);
+                call.leave(a0, current);
+                call.leave64(a1, a1Value3);
+                call.leave(a2, current);
+                call.leave(s0, s0Value);
+            }
         }
         if (call.callGuest(8, kAddOccupant, kOccupied))
             return;

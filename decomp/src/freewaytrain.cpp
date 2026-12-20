@@ -564,11 +564,15 @@ TMB_ROUTINE(0x12e968, "initAfter__15FreewayTrainCar", calls, none)
     }
     call.open64(0x20, {{s0, 0}, {ra, 0x10}});
     {
-        const uint64_t a0Value = call.reg64(a0);
-        hier = as<FreewayTrainCar>(static_cast<uint32_t>(a0Value))->hier;
-        call.leave(a1, hier);
-        call.leave64(s0, a0Value);
-        self = call.reg(s0);
+        {
+            const uint64_t a0Value = call.reg64(a0);
+            hier = as<FreewayTrainCar>(static_cast<uint32_t>(a0Value))->hier;
+            const uint32_t a1Value2 = hier;
+            const uint64_t s0Value = a0Value;
+            self = static_cast<uint32_t>(s0Value);
+            call.leave(a1, a1Value2);
+            call.leave64(s0, s0Value);
+        }
     }
     if (wide(hier) != 0)
     {
@@ -1096,7 +1100,6 @@ notExplodeFrame:
         const uint32_t v1Value2 = g_endWait2 - 0x14;
         v1Value3 = static_cast<int64_t>(wide(v1Value2)) < static_cast<int64_t>(call.reg64(a2));
         call.leave(v0, v0Value5);
-        call.leave(v1, v1Value3);
         call.leave(s1, 0x230000);
     }
     {
@@ -1153,7 +1156,6 @@ checkEnd:
         a0Value8 = static_cast<int64_t>(wide(g_endWait3)) < static_cast<int64_t>(call.reg64(a1));
         call.leave(v0, v0Value6);
         call.leave(v1, v1Value4);
-        call.leave(a0, a0Value8);
     }
     {
         const bool c = wide(a0Value8) == 0;

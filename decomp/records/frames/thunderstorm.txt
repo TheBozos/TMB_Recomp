@@ -1,0 +1,22 @@
+# thunderstorm.cpp's stack frames: offsets from sp once the routine opened its frame
+frame thunderstormCreate__FP8_fvectorf ThunderstormCreateFrame 50
+8 uint32_t paramSize the fx parameter block's size (float), at +8 of the zeroed 16-byte block at sp
+40 uint32_t savedF20 callee-saved (float)
+
+frame thunderstormUpdate__Fv ThunderstormUpdateFrame b0
+0 uint32_t pairColorA particleElectricArcPairs' stack argument: the arc colour
+4 uint32_t pairColorB the second colour argument (the same colour)
+10 uint32_t cloudX the cloud point (+0x2d60 + +0x2cf0): x (float)
+14 uint32_t cloudY y (float)
+18 uint32_t cloudZ z (float)
+20 uint32_t targetX the arc's target point, 0.2 of the way to the target: x (float)
+24 uint32_t targetY y (float)
+28 uint32_t targetZ z, 50 up (float)
+30 uint64_t savedS0
+40 uint64_t savedS1
+50 uint64_t savedS2
+60 uint64_t savedS3
+70 uint64_t savedS4
+80 uint64_t savedS5
+90 uint64_t savedS6
+a0 uint64_t savedRa

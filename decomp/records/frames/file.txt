@@ -1,0 +1,51 @@
+# file.cpp's stack frames: offsets from sp once the routine opened its frame
+frame fileReads__FPcPvUi FileReadsFrame a0
+0 uint32_t cdFileLsn the sceCdlFILE fileCdSearchFile fills: lsn, the start sector
+4 uint32_t cdFileSize sceCdlFILE size in bytes
+8 uint8_t cdFileName0 sceCdlFILE name[0], cleared first
+18 uint8_t cdFileDate0 sceCdlFILE date[0], cleared first
+
+frame fileInitializeCd__Fv FileInitializeCdFrame 20
+0 uint64_t savedS0
+10 uint64_t savedRa
+
+frame fileCdSearchFile__FP10sceCdlFILEPCc FileCdSearchFileFrame d0
+20 uint32_t enteredDirectory 1 once a directory component matched (the rest of the path is then tried whole)
+10 uint8_t[16] restDefault fp's first value: the remainder before any backslash moved it (likely the component buffer's tail; the component is at sp)
+
+frame fileReadf__FPcPv FileReadfFrame a0
+0 uint32_t cdFileLsn the sceCdlFILE fileCdSearchFile fills: lsn, the start sector
+4 uint32_t cdFileSize sceCdlFILE size in bytes
+8 uint8_t cdFileName0 sceCdlFILE name[0], cleared first
+18 uint8_t cdFileDate0 sceCdlFILE date[0], cleared first
+
+frame fileMakeDirTree__Fv FileMakeDirTreeFrame 10e0
+1000 uint32_t dirStart the walked directory's start sector
+1004 uint32_t dirSectorCount the walked directory's sector count
+1008 uint32_t queuedCount the directories queued so far
+100c uint32_t queueNext the next queued directory to walk
+1010 uint32_t childAdded set when the record was added to the current directory (a directory then gets queued)
+1014 uint32_t countColumn sp+8, the queue's sector-count column
+1018 uint32_t sectorIndex the sector being read in the directory
+101c uint32_t nextQueueSlot the next free queue entry
+1020 uint32_t queueEntry the queue entry being walked
+1040 uint64_t savedS0
+1050 uint64_t savedS1
+1060 uint64_t savedS2
+1070 uint64_t savedS3
+1080 uint64_t savedS4
+1090 uint64_t savedS5
+10a0 uint64_t savedS6
+10b0 uint64_t savedS7
+10c0 uint64_t savedFp
+10d0 uint64_t savedRa
+
+frame filePrintCdFiles__FP13_cdFileSystemi FilePrintCdFilesFrame 80
+0 uint64_t savedS0
+10 uint64_t savedS1
+20 uint64_t savedS2
+30 uint64_t savedS3
+40 uint64_t savedS4
+50 uint64_t savedS5
+60 uint64_t savedS6
+70 uint64_t savedRa

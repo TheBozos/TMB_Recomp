@@ -3,6 +3,7 @@
 #include "smalldata.h"
 using tmb::decomp::sdata;
 #include "tmb/decomp/routine.h"
+#include "frames/suburb.h"
 #include "records/TheGame.h"
 #include "records/hierhead.h"
 #include "records/FVector.h"
@@ -10,10 +11,12 @@ using tmb::decomp::sdata;
 #include "bozo/recomp.h"
 
 #include <bit>
+#include <cstddef>
 #include <cstdint>
 
 namespace sym = tmb::decomp::symbols;
 using tmb::decomp::Call;
+using namespace tmb::decomp::frames;
 using tmb::decomp::records::TheGame;
 using tmb::decomp::as;
 using tmb::decomp::records::hierhead;
@@ -139,25 +142,25 @@ afterCarUnlockInit:
         if (c)
             goto ferrisWheel;
     }
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x20));
+    call.leave64(ra, as<SuburbInitFrame>(call.sp())->savedRa);
     if (call.reg64(s0) == call.reg64(v0))
         goto waterTower;
-    call.leave64(s1, call.read<uint64_t>(call.sp() + 0x10));
+    call.leave64(s1, as<SuburbInitFrame>(call.sp())->savedS1);
     goto done;
 checkDebris:
     call.leave(v0, 0x28a6);
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x20));
+    call.leave64(ra, as<SuburbInitFrame>(call.sp())->savedRa);
     if (call.reg64(s0) == call.reg64(v0))
         goto debrisNode;
-    call.leave64(s1, call.read<uint64_t>(call.sp() + 0x10));
+    call.leave64(s1, as<SuburbInitFrame>(call.sp())->savedS1);
     goto done;
 waterTower:
     call.leave(v0, sdata->game);
     call.move(a2, s1);
     call.leave(a0, 0x1a0000);
     call.leave64(a0, call.reg64(a0) | 0xa950ull);
-    call.leave64(s1, call.read<uint64_t>(call.sp() + 0x10));
-    call.leave64(s0, call.read<uint64_t>(call.sp()));
+    call.leave64(s1, as<SuburbInitFrame>(call.sp())->savedS1);
+    call.leave64(s0, as<SuburbInitFrame>(call.sp())->savedS0);
     call.leave(a0, call.reg(v0) + call.reg(a0));
     call.leave(a1, 0x28a0);
     call.leave(sp, call.sp() + 0x30);
@@ -181,9 +184,9 @@ debrisNode:
     call.leave(v0, call.reg(v0) + call.reg(v1));
     // type: v0 TheGame 0x1a8000
     as<TheGame>(call.reg(v0) - 0x1a8000)->suburbBlastNode = call.reg(a0);
-    call.leave64(s1, call.read<uint64_t>(call.sp() + 0x10));
+    call.leave64(s1, as<SuburbInitFrame>(call.sp())->savedS1);
 done:
-    call.leave64(s0, call.read<uint64_t>(call.sp()));
+    call.leave64(s0, as<SuburbInitFrame>(call.sp())->savedS0);
     call.leave(sp, call.sp() + 0x30);
     return;
 }
@@ -262,11 +265,11 @@ TMB_ROUTINE(0x1871e0, "SuburbUpdate__Fv", calls, none)
     call.open64(0xd0, {{s2, 0x80}, {ra, 0x90}, {s1, 0x70}, {s0, 0x60}});
     call.leave(s2, 0x1a0000);
     call.leave64(s2, call.reg64(s2) | 0x8000ull);
-    call.write<uint32_t>(call.sp() + 0xc0, f[24]);
-    call.write<uint32_t>(call.sp() + 0xb8, f[23]);
-    call.write<uint32_t>(call.sp() + 0xb0, f[22]);
-    call.write<uint32_t>(call.sp() + 0xa8, f[21]);
-    call.write<uint32_t>(call.sp() + 0xa0, f[20]);
+    as<SuburbUpdateFrame>(call.sp())->savedF24 = f[24];
+    as<SuburbUpdateFrame>(call.sp())->savedF23 = f[23];
+    as<SuburbUpdateFrame>(call.sp())->savedF22 = f[22];
+    as<SuburbUpdateFrame>(call.sp())->savedF21 = f[21];
+    as<SuburbUpdateFrame>(call.sp())->savedF20 = f[20];
     if (call.callGuest(8, kThunderstormUpdate, kAfterThunderstormUpdate)) return;
 afterThunderstormUpdate:
     call.leave(a0, 0x500000);
@@ -285,10 +288,10 @@ afterCarUnlockUpdate:
     call.leave64(v1, tmb::decomp::lifted::ldr(call, call.reg(a3), call.reg64(v1)));
     call.leave64(a1, tmb::decomp::lifted::ldl(call, (call.reg(a3) + 0xf), call.reg64(a1)));
     call.leave64(a1, tmb::decomp::lifted::ldr(call, (call.reg(a3) + 8), call.reg64(a1)));
-    tmb::decomp::lifted::sdl(call, (call.sp() + 7), call.reg64(v1));
+    tmb::decomp::lifted::sdl(call, (call.sp() + offsetof(SuburbUpdateFrame, animDelaysTop0)), call.reg64(v1));
     tmb::decomp::lifted::sdr(call, call.sp(), call.reg64(v1));
-    tmb::decomp::lifted::sdl(call, (call.sp() + 0xf), call.reg64(a1));
-    tmb::decomp::lifted::sdr(call, (call.sp() + 8), call.reg64(a1));
+    tmb::decomp::lifted::sdl(call, (call.sp() + offsetof(SuburbUpdateFrame, animDelaysTop1)), call.reg64(a1));
+    tmb::decomp::lifted::sdr(call, (call.sp() + offsetof(SuburbUpdateFrame, animDelaysHigh)), call.reg64(a1));
     // type: a0 TheGame 0x1a8000
     call.leave(v1, as<TheGame>(call.reg(a0) - 0x1a8000)->levelAnimIndex29cc);
     call.leave(s0, call.reg(v1) - 0x1);
@@ -319,14 +322,14 @@ afterTimerGetFieldsLastFrame:
     call.leave64(a2, call.read<uint64_t>(call.reg(v0) + 0x20));
     call.leave64(a3, call.read<uint64_t>(call.reg(v0) + 0x28));
     call.leave64(t0, call.read<uint64_t>(call.reg(v0) + 0x30));
-    call.write<uint64_t>(call.sp() + 0x20, call.reg64(t1));
-    call.write<uint64_t>(call.sp() + 0x28, call.reg64(v1));
-    call.write<uint64_t>(call.sp() + 0x30, call.reg64(a0));
-    call.write<uint64_t>(call.sp() + 0x38, call.reg64(a1));
-    call.write<uint64_t>(call.sp() + 0x40, call.reg64(a2));
-    call.write<uint64_t>(call.sp() + 0x48, call.reg64(a3));
-    call.write<uint64_t>(call.sp() + 0x50, call.reg64(t0));
-    call.write<uint64_t>(call.sp() + 0x58, call.reg64(t2));
+    as<SuburbUpdateFrame>(call.sp())->blastPoints0 = call.reg64(t1);
+    as<SuburbUpdateFrame>(call.sp())->blastPoints8 = call.reg64(v1);
+    as<SuburbUpdateFrame>(call.sp())->blastPoints10 = call.reg64(a0);
+    as<SuburbUpdateFrame>(call.sp())->blastPoints18 = call.reg64(a1);
+    as<SuburbUpdateFrame>(call.sp())->blastPoints20 = call.reg64(a2);
+    as<SuburbUpdateFrame>(call.sp())->blastPoints28 = call.reg64(a3);
+    as<SuburbUpdateFrame>(call.sp())->blastPoints30 = call.reg64(t0);
+    as<SuburbUpdateFrame>(call.sp())->blastPoints38 = call.reg64(t2);
     if (call.callGuest(8, kTimerGetCurTics, kAfterTimerGetCurTics)) return;
 afterTimerGetCurTics:
     call.leave(at, 0x41700000); // 15.0f
@@ -338,8 +341,8 @@ afterMathfRandInit:
     call.leave(at, 0xc1f00000); // -30.0f
     f[22] = call.reg(at);
     call.leave(v0, call.reg(s0) << 4);
-    call.leave(s1, call.sp() + 0x10);
-    call.leave(s0, call.sp() + 0x20);
+    call.leave(s1, call.sp() + offsetof(SuburbUpdateFrame, effectX));
+    call.leave(s0, call.sp() + offsetof(SuburbUpdateFrame, blastPoints0));
     call.move(a0, s1);
     call.leave(s0, call.reg(s0) + call.reg(v0));
     call.leave(a1, 0);
@@ -347,13 +350,13 @@ afterMathfRandInit:
     call.leave(a2, 0x41);
     call.leave(a3, 0x15e);
     call.leave(t0, 0x3e8);
-    call.write<uint32_t>(call.sp() + 0x10, f[0]);
+    as<SuburbUpdateFrame>(call.sp())->effectX = f[0];
     call.leave(at, 0x41f00000); // 30.0f
     f[20] = call.reg(at);
     f[0] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s0))->y);
-    call.write<uint32_t>(call.sp() + 0x14, f[0]);
+    as<SuburbUpdateFrame>(call.sp())->effectY = f[0];
     f[1] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s0))->z);
-    call.write<uint32_t>(call.sp() + 0x18, f[1]);
+    as<SuburbUpdateFrame>(call.sp())->effectZ = f[1];
     if (call.callGuest(8, kPlayDestructibleSound, kAfterPlayDestructibleSound)) return;
 afterPlayDestructibleSound:
     f[12] = f[24];
@@ -375,16 +378,16 @@ afterMathfRandf2:
     f[12] = f[22];
     f[13] = f[20];
     f[1] = bozo::fadd(ctx, f[1], f[0]);
-    call.write<uint32_t>(call.sp() + 0x10, f[1]);
+    as<SuburbUpdateFrame>(call.sp())->effectX = f[1];
     if (call.callGuest(8, kMathfRandf, kAfterMathfRandf3)) return;
 afterMathfRandf3:
     f[1] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s0))->y);
     f[12] = f[24];
     f[13] = f[23];
     f[1] = bozo::fadd(ctx, f[1], f[0]);
-    call.write<uint32_t>(call.sp() + 0x14, f[1]);
+    as<SuburbUpdateFrame>(call.sp())->effectY = f[1];
     f[0] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s0))->z);
-    call.write<uint32_t>(call.sp() + 0x18, f[0]);
+    as<SuburbUpdateFrame>(call.sp())->effectZ = f[0];
     if (call.callGuest(8, kMathfRandf, kAfterMathfRandf4)) return;
 afterMathfRandf4:
     f[12] = f[0];
@@ -402,16 +405,16 @@ afterMathfRandf5:
     f[12] = f[22];
     f[13] = f[20];
     f[1] = bozo::fadd(ctx, f[1], f[0]);
-    call.write<uint32_t>(call.sp() + 0x10, f[1]);
+    as<SuburbUpdateFrame>(call.sp())->effectX = f[1];
     if (call.callGuest(8, kMathfRandf, kAfterMathfRandf6)) return;
 afterMathfRandf6:
     f[1] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s0))->y);
     f[12] = f[24];
     f[13] = f[23];
     f[1] = bozo::fadd(ctx, f[1], f[0]);
-    call.write<uint32_t>(call.sp() + 0x14, f[1]);
+    as<SuburbUpdateFrame>(call.sp())->effectY = f[1];
     f[0] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s0))->z);
-    call.write<uint32_t>(call.sp() + 0x18, f[0]);
+    as<SuburbUpdateFrame>(call.sp())->effectZ = f[0];
     if (call.callGuest(8, kMathfRandf, kAfterMathfRandf7)) return;
 afterMathfRandf7:
     f[12] = f[0];
@@ -429,16 +432,16 @@ afterMathfRandf8:
     f[12] = f[22];
     f[13] = f[20];
     f[1] = bozo::fadd(ctx, f[1], f[0]);
-    call.write<uint32_t>(call.sp() + 0x10, f[1]);
+    as<SuburbUpdateFrame>(call.sp())->effectX = f[1];
     if (call.callGuest(8, kMathfRandf, kAfterMathfRandf9)) return;
 afterMathfRandf9:
     f[1] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s0))->y);
     f[12] = f[24];
     f[13] = f[23];
     f[1] = bozo::fadd(ctx, f[1], f[0]);
-    call.write<uint32_t>(call.sp() + 0x14, f[1]);
+    as<SuburbUpdateFrame>(call.sp())->effectY = f[1];
     f[0] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s0))->z);
-    call.write<uint32_t>(call.sp() + 0x18, f[0]);
+    as<SuburbUpdateFrame>(call.sp())->effectZ = f[0];
     if (call.callGuest(8, kMathfRandf, kAfterMathfRandf10)) return;
 afterMathfRandf10:
     f[12] = f[0];
@@ -473,15 +476,15 @@ afterMathfSetFVector:
     call.leave(t1, 0x168);
     if (call.callGuest(8, kBlowDebris, kAfterBlowDebris)) return;
 afterBlowDebris:
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x90));
-    call.leave64(s2, call.read<uint64_t>(call.sp() + 0x80));
-    call.leave64(s1, call.read<uint64_t>(call.sp() + 0x70));
-    call.leave64(s0, call.read<uint64_t>(call.sp() + 0x60));
-    f[24] = call.read<uint32_t>(call.sp() + 0xc0);
-    f[23] = call.read<uint32_t>(call.sp() + 0xb8);
-    f[22] = call.read<uint32_t>(call.sp() + 0xb0);
-    f[21] = call.read<uint32_t>(call.sp() + 0xa8);
-    f[20] = call.read<uint32_t>(call.sp() + 0xa0);
+    call.leave64(ra, as<SuburbUpdateFrame>(call.sp())->savedRa);
+    call.leave64(s2, as<SuburbUpdateFrame>(call.sp())->savedS2);
+    call.leave64(s1, as<SuburbUpdateFrame>(call.sp())->savedS1);
+    call.leave64(s0, as<SuburbUpdateFrame>(call.sp())->savedS0);
+    f[24] = as<SuburbUpdateFrame>(call.sp())->savedF24;
+    f[23] = as<SuburbUpdateFrame>(call.sp())->savedF23;
+    f[22] = as<SuburbUpdateFrame>(call.sp())->savedF22;
+    f[21] = as<SuburbUpdateFrame>(call.sp())->savedF21;
+    f[20] = as<SuburbUpdateFrame>(call.sp())->savedF20;
     call.leave(sp, call.sp() + 0xd0);
     return;
 }

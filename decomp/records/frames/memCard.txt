@@ -1,0 +1,76 @@
+# memCard.cpp's stack frames: offsets from sp once the routine opened its frame
+frame returnUserDirectoryMemoryConsumption__10MemoryCardPcPi MemoryCardReturnUserDirectoryMemoryConsumptionFrame d0
+60 uint32_t syncCommand the sceMcSync command word (2 open, 5 read, 3 close)
+64 uint32_t descriptor the opened file descriptor
+30 uint32_t[2] sizeHeader the file's first 8 bytes (sceMcRead): the word is the size
+40 uint8_t[32] dirName getDirNameFromUserName's out: the directory name
+68 uint32_t syncResult the sceMcSync result (read, then close)
+
+frame saveFileToHost__10MemoryCardPc MemoryCardSaveFileToHostFrame 8c0
+838 uint32_t syncCommand the sceMcSync command word (5 read)
+30 uint8_t[2048] readBlock the 0x800-byte block read from the card (sceMcRead), sceWritten to the host file
+830 uint32_t closeSyncCommand the sceMcSync command word for the first close (3)
+834 uint32_t openSyncCommand the sceMcSync command word for the open (15)
+83c uint32_t cardCloseSyncCommand the sceMcSync command word for the final card close (3)
+
+frame createIconFiles__10MemoryCard MemoryCardCreateIconFilesFrame 5b0
+20 uint32_t iconSysMagic the icon.sys block +0x0: "PS2D"
+24 uint8_t iconSysMagicEnd the icon.sys block +0x4: the magic string's fifth byte
+26 uint16_t iconSysLineBreak the icon.sys block +0x6: the title's line break, 0x18
+2c uint32_t iconSysOpacity the icon.sys block +0xc: the background opacity, 0x60
+30 uint64_t iconSysColours10 the icon.sys block +0x10: the colours and lights (from sp + 0x430)
+38 uint64_t iconSysColours18 the icon.sys block +0x18: the colours and lights (from sp + 0x438)
+40 uint64_t iconSysColours20 the icon.sys block +0x20: the colours and lights (from sp + 0x440)
+48 uint64_t iconSysColours28 the icon.sys block +0x28: the colours and lights (from sp + 0x448)
+50 uint64_t iconSysColours30 the icon.sys block +0x30: the colours and lights (from sp + 0x450)
+58 uint64_t iconSysColours38 the icon.sys block +0x38: the colours and lights (from sp + 0x458)
+60 uint64_t iconSysColours40 the icon.sys block +0x40: the colours and lights (from sp + 0x460)
+68 uint64_t iconSysColours48 the icon.sys block +0x48: the colours and lights (from sp + 0x468)
+70 uint64_t iconSysColours50 the icon.sys block +0x50: the colours and lights (from sp + 0x470)
+78 uint64_t iconSysColours58 the icon.sys block +0x58: the colours and lights (from sp + 0x478)
+80 uint64_t iconSysColours60 the icon.sys block +0x60: the colours and lights (from sp + 0x480)
+88 uint64_t iconSysColours68 the icon.sys block +0x68: the colours and lights (from sp + 0x488)
+90 uint64_t iconSysColours70 the icon.sys block +0x70: the colours and lights (from sp + 0x490)
+98 uint64_t iconSysColours78 the icon.sys block +0x78: the colours and lights (from sp + 0x498)
+a0 uint64_t iconSysColours80 the icon.sys block +0x80: the colours and lights (from sp + 0x4a0)
+a8 uint64_t iconSysColours88 the icon.sys block +0x88: the colours and lights (from sp + 0x4a8)
+b0 uint64_t iconSysColours90 the icon.sys block +0x90: the colours and lights (from sp + 0x4b0)
+b8 uint64_t iconSysColours98 the icon.sys block +0x98: the colours and lights (from sp + 0x4b8)
+c0 uint64_t iconSysColoursA0 the icon.sys block +0xa0: the colours and lights (from sp + 0x4c0)
+c8 uint64_t iconSysColoursA8 the icon.sys block +0xa8: the colours and lights (from sp + 0x4c8)
+d0 uint64_t iconSysColoursB0 the icon.sys block +0xb0: the colours and lights (from sp + 0x4d0)
+d8 uint64_t iconSysColoursB8 the icon.sys block +0xb8: the colours and lights (from sp + 0x4d8)
+428 uint8_t memcrdPrefixEnd "\MEMCRD\"'s ninth byte (its NUL), at sp + 0x428
+430 uint64_t lightsCopy00 the colours and lights copied from 0x4f2e00 + 0x0
+438 uint64_t lightsCopy08 the colours and lights copied from 0x4f2e00 + 0x8
+440 uint64_t lightsCopy10 the colours and lights copied from 0x4f2e00 + 0x10
+448 uint64_t lightsCopy18 the colours and lights copied from 0x4f2e00 + 0x18
+450 uint64_t lightsCopy20 the colours and lights copied from 0x4f2e00 + 0x20
+458 uint64_t lightsCopy28 the colours and lights copied from 0x4f2e00 + 0x28
+460 uint64_t lightsCopy30 the colours and lights copied from 0x4f2e00 + 0x30
+468 uint64_t lightsCopy38 the colours and lights copied from 0x4f2e00 + 0x38
+470 uint64_t lightsCopy40 the colours and lights copied from 0x4f2e00 + 0x40
+478 uint64_t lightsCopy48 the colours and lights copied from 0x4f2e00 + 0x48
+480 uint64_t lightsCopy50 the colours and lights copied from 0x4f2e00 + 0x50
+488 uint64_t lightsCopy58 the colours and lights copied from 0x4f2e00 + 0x58
+490 uint64_t lightsCopy60 the colours and lights copied from 0x4f2e00 + 0x60
+498 uint64_t lightsCopy68 the colours and lights copied from 0x4f2e00 + 0x68
+4a0 uint64_t lightsCopy70 the colours and lights copied from 0x4f2e00 + 0x70
+4a8 uint64_t lightsCopy78 the colours and lights copied from 0x4f2e00 + 0x78
+4b0 uint64_t lightsCopy80 the colours and lights copied from 0x4f2e00 + 0x80
+4b8 uint64_t lightsCopy88 the colours and lights copied from 0x4f2e00 + 0x88
+4c0 uint64_t lightsCopy90 the colours and lights copied from 0x4f2e00 + 0x90
+4c8 uint64_t lightsCopy98 the colours and lights copied from 0x4f2e00 + 0x98
+4d0 uint64_t lightsCopyA0 the colours and lights copied from 0x4f2e00 + 0xa0
+4d8 uint64_t lightsCopyA8 the colours and lights copied from 0x4f2e00 + 0xa8
+500 uint32_t directoryLength strlen(m_directoryName)
+504 uint32_t memcrdPrefix sp + 0x420 ("\MEMCRD\"'s copy)
+508 uint32_t path sp + 0x3f0, the card path being built
+e0 uint8_t[68] iconSysTitle the icon.sys block +0xc0: the title (strcpy of sjisTitle)
+124 uint8_t[64] iconSysListIcon the icon.sys block +0x104: the list icon's file name (strcpy)
+164 uint8_t[64] iconSysCopyIcon the icon.sys block +0x144: the copy icon's file name (strcpy)
+1a4 uint8_t[64] iconSysDeleteIcon the icon.sys block +0x184: the delete icon's file name (strcpy)
+3f0 uint8_t[48] pathText the card path being built (m_directoryName + "/icon.sys", then the icon's)
+420 uint8_t[8] memcrdPrefixText "\MEMCRD\" copied unaligned (sdr's address); its NUL is memcrdPrefixEnd
+427 uint8_t[1] memcrdPrefixByte7 the prefix doubleword: sdl's address, its last byte
+4e0 uint8_t[32] sjisTitle "TM Black" in Shift-JIS (asciiString2Sjis's out), copied to iconSysTitle

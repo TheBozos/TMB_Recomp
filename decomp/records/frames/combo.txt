@@ -1,0 +1,14 @@
+# combo.cpp's stack frames: offsets from sp once the routine opened its frame
+frame CheckDropMineCombo__5Combo ComboCheckDropMineComboFrame 50
+0 uint64_t savedS0
+10 uint64_t savedS1
+20 uint64_t savedS2
+30 uint64_t savedS3
+40 uint64_t savedRa
+
+frame CheckGasCanCombo__5Combo ComboCheckGasCanComboFrame 50
+0 uint64_t savedS0
+10 uint64_t savedS1
+20 uint64_t savedS2
+30 uint64_t savedS3
+40 uint64_t savedRa

@@ -1,0 +1,59 @@
+# skidmark.cpp's stack frames: offsets from sp once the routine opened its frame
+frame skidmarkUpdateVehicleSkidmarks__7Vehicle VehicleSkidmarkUpdateVehicleSkidmarksFrame e0
+8 uint32_t tire2Spray tire 2's spray flag (of the zeroed 16-byte flag block at sp)
+c uint32_t tire3Spray tire 3's spray flag
+10 uint32_t effectOffsetX the mud/splash effect offset's x (float), negated or zeroed per tire
+14 uint32_t effectOffsetY the effect offset's y (float), the rear axle
+20 uint32_t sprayOffsetX the spray offset's x (float), negated for tire 3, zeroed for tire 2 on kind 0x140
+30 uint32_t markFlag set when a skid mark is laid this frame
+34 uint32_t sprayOffset &sprayOffsetX (sp + 0x20), for mathfSetFVector
+38 uint32_t tire0 this + 0x1c70, tire 0
+40 uint64_t savedS0 callee-saved
+50 uint64_t savedS1 callee-saved
+60 uint64_t savedS2 callee-saved
+70 uint64_t savedS3 callee-saved
+80 uint64_t savedS4 callee-saved
+90 uint64_t savedS5 callee-saved
+a0 uint64_t savedS6 callee-saved
+b0 uint64_t savedS7 callee-saved
+c0 uint64_t savedFp callee-saved
+d0 uint64_t savedRa callee-saved
+
+frame skidmarkStretchOldSkidMark__7VehicleP8_tireDat VehicleSkidmarkStretchOldSkidMarkFrame b0
+0 uint32_t vectorX the up vector's x (float, 0), later the side vector's
+4 uint32_t vectorY the up vector's y (float, 1)
+8 uint32_t vectorZ the up vector's z (float, 0)
+30 uint64_t savedS0 callee-saved
+40 uint64_t savedS1 callee-saved
+50 uint64_t savedS2 callee-saved
+60 uint64_t savedS3 callee-saved
+70 uint64_t savedS4 callee-saved
+80 uint64_t savedS5 callee-saved
+90 uint64_t savedRa callee-saved
+a0 uint32_t savedF20 callee-saved (float)
+10 uint32_t[4] fromEnd s0: the mark quad's front (+0x30) or back (+0x10) point less the tire position (mathfSubVector), measured by mathfManhatDist
+20 uint32_t[4] turnedVector s3: the up / side vector at sp turned by the cs matrix (mathfMulTransVec), added to / taken from the mark's end points
+
+frame draw__9SkidMarks SkidMarksDrawFrame d0
+0 uint64_t gifTag the mark's GIF tag 0x303e4000_00008004 (| 0x412 / first)
+0 uint32_t gifTagLow the GIF tag's low word
+4 uint32_t gifTagHigh the GIF tag's high word
+10 uint32_t marks this + 0x10000
+14 uint32_t alphaIndices this + 0x278d8, the marks' smcSkidColors indices
+20 uint32_t nextLinks this + 0x17708, the used list's next words
+c0 uint64_t savedRa callee-saved
+
+frame skidmarkAddSkidMark__7Vehiclei VehicleSkidmarkAddSkidMarkFrame c0
+0 uint32_t halfWidthX the half width, tireWidth * 0.5 (float), turned by the matrix +0x190 into the side (sp+0x10)
+4 uint32_t halfWidthY 0
+8 uint32_t halfWidthZ 0
+20 uint64_t savedS0
+30 uint64_t savedS1
+40 uint64_t savedS2
+50 uint64_t savedS3
+60 uint64_t savedS4
+70 uint64_t savedS5
+80 uint64_t savedS6
+90 uint64_t savedS7
+a0 uint64_t savedFp
+b0 uint64_t savedRa

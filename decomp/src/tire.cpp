@@ -13,6 +13,7 @@ using tmb::decomp::records::Vehicle;
 using tmb::decomp::sdata;
 #include "tmb/decomp/ps2float.h"
 #include "tmb/decomp/routine.h"
+#include "frames/tire.h"
 #include "records/Tire.h"
 #include "records/Matrix4.h"
 #include "records/HitResult.h"
@@ -24,6 +25,7 @@ using tmb::decomp::sdata;
 namespace sym = tmb::decomp::symbols;
 namespace ps2 = tmb::decomp::ps2;
 using tmb::decomp::Call;
+using namespace tmb::decomp::frames;
 using tmb::decomp::records::Tire;
 using tmb::decomp::records::Matrix4;
 using tmb::decomp::records::HitResult;
@@ -245,7 +247,7 @@ TMB_ROUTINE(0x18ad58, "tireInitJump__7Vehicleif", calls, none)
         call.leave(v0, kTireSize);
         call.leave64(s0, bozo::mult(call.ctx->hi, call.ctx->lo, call.reg(a1), kTireSize));
         call.move(s1, a0);
-        call.write<uint32_t>(call.sp() + 0x30, f[20]);
+        as<VehicleTireInitJumpFrame>(call.sp())->savedF20 = f[20];
         f[20] = f[12];
         call.leave(s0, call.reg(s1) + call.reg(s0) + 0x1a90);
         call.move(a1, s0);
@@ -260,7 +262,7 @@ TMB_ROUTINE(0x18ad58, "tireInitJump__7Vehicleif", calls, none)
     call.write<uint32_t>(tire + 0x68, f[20]);
     call.write<uint32_t>(tire + 0xc4, 1);
     as<Vehicle>(call.reg(s1))->flags478Byte6 = 1;
-    f[20] = call.read<uint32_t>(call.sp() + 0x30);
+    f[20] = as<VehicleTireInitJumpFrame>(call.sp())->savedF20;
     call.close64(0x40, {{ra, 0x20}, {s1, 0x10}, {s0, 0}});
 }
 TMB_RESUMES(0x18ad58, 0x18ad8cu);
@@ -291,7 +293,7 @@ TMB_ROUTINE(0x18b788, "tireFixDrivableSlope__7VehicleP8_fvector", calls, none)
     case 0:
     {
         call.open64(0x30, {{s0, 0}, {ra, 0x10}});
-        call.write<uint32_t>(call.sp() + 0x20, f[20]);
+        as<VehicleTireFixDrivableSlopeFrame>(call.sp())->savedF20 = f[20];
         call.move(s0, a1);
         f[20] = 0;
         f[12] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s0))->z);
@@ -589,14 +591,14 @@ xBounded:
     f[1] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s0))->z);
     f[0] = as<HierCsPool>(call.reg(v0))->yaw;
     f[0] = bozo::fsub(ctx, f[0], f[1]);
-    call.write<uint32_t>(call.sp(), f[0]);
+    as<VehicleTirePlaneNormRotationFrame>(call.sp())->angle = f[0];
     if (call.callGuest(8, kBoundFAngle, kAngleBounded)) return;
 angleBounded:
-    f[12] = call.read<uint32_t>(call.sp());
+    f[12] = as<VehicleTirePlaneNormRotationFrame>(call.sp())->angle;
     if (call.callGuest(8, kCosf, kCosine)) return;
 cosine:
     f[1] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s0))->x);
-    f[12] = call.read<uint32_t>(call.sp());
+    f[12] = as<VehicleTirePlaneNormRotationFrame>(call.sp())->angle;
     f[1] = bozo::fmul(ctx, f[1], f[0]);
     as<FVector>(call.reg(s0))->x = std::bit_cast<float>(static_cast<uint32_t>(f[1]));
     if (call.callGuest(8, kSinf, kSine)) return;
@@ -682,7 +684,7 @@ zConverted:
     call.move(t0, v0);
     if (call.callGuest(8, kPrintf, kReported)) return;
 reported:
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x40));
+    call.leave64(ra, as<VehicleTireCheckInitialDeltaZFrame>(call.sp())->savedRa);
     goto done;
 checkLow:
     bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[3]));
@@ -739,12 +741,12 @@ nextClampTire:
         if (call.checkpoint(32, kClampTire)) return;
         goto clampTire;
     }
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x40));
+    call.leave64(ra, as<VehicleTireCheckInitialDeltaZFrame>(call.sp())->savedRa);
 done:
-    call.leave64(s3, call.read<uint64_t>(call.sp() + 0x30));
-    call.leave64(s2, call.read<uint64_t>(call.sp() + 0x20));
-    call.leave64(s1, call.read<uint64_t>(call.sp() + 0x10));
-    call.leave64(s0, call.read<uint64_t>(call.sp()));
+    call.leave64(s3, as<VehicleTireCheckInitialDeltaZFrame>(call.sp())->savedS3);
+    call.leave64(s2, as<VehicleTireCheckInitialDeltaZFrame>(call.sp())->savedS2);
+    call.leave64(s1, as<VehicleTireCheckInitialDeltaZFrame>(call.sp())->savedS1);
+    call.leave64(s0, as<VehicleTireCheckInitialDeltaZFrame>(call.sp())->savedS0);
     call.leave(sp, call.sp() + 0x50);
     return;
 }
@@ -788,7 +790,7 @@ TMB_ROUTINE(0x18bbe8, "tireCalcLastRotChange__7Vehicleb", calls, none)
     }
     call.open64(0xb0, {{s3, 0x90}, {ra, 0xa0}, {s2, 0x80}, {s1, 0x70}});
     call.move(s3, a0);
-    call.write<uint64_t>(call.sp() + 0x60, call.reg64(s0));
+    as<VehicleTireCalcLastRotChangeFrame>(call.sp())->savedS0 = call.reg64(s0);
     if (call.reg64(a1) == 0)
         goto measure;
     call.leave(v1, as<Vehicle>(call.reg(s3))->state);
@@ -816,10 +818,10 @@ checkRoll:
     call.leave(a1, call.reg(a0) + 0x1a0);
     if (call.callGuest(8, kVehicleInitRollOver, kRolledOver)) return;
 rolledOver:
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0xa0));
+    call.leave64(ra, as<VehicleTireCalcLastRotChangeFrame>(call.sp())->savedRa);
     goto done;
 measure:
-    call.leave(s0, call.sp() + 0x50);
+    call.leave(s0, call.sp() + offsetof(VehicleTireCalcLastRotChangeFrame, rotAxis));
     call.leave(s1, call.reg(s3) + 0xd0);
     call.move(a0, s0);
     call.leave(a1, call.reg(s3) + 0x10);
@@ -831,7 +833,7 @@ axisFound:
     call.move(a0, sp);
     if (call.callGuest(8, kMathfRotAxisToMatrix, kMatrixBuilt)) return;
 matrixBuilt:
-    call.leave(s0, call.sp() + 0x40);
+    call.leave(s0, call.sp() + offsetof(VehicleTireCalcLastRotChangeFrame, rph));
     call.move(a0, sp);
     call.move(a1, s0);
     if (call.callGuest(8, kMathfRPHFromMatrix, kRphFound)) return;
@@ -845,12 +847,12 @@ rotated:
     call.move(a1, s2);
     if (call.callGuest(8, kMathfCopyVector, kCopied)) return;
 copied:
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0xa0));
+    call.leave64(ra, as<VehicleTireCalcLastRotChangeFrame>(call.sp())->savedRa);
 done:
-    call.leave64(s3, call.read<uint64_t>(call.sp() + 0x90));
-    call.leave64(s2, call.read<uint64_t>(call.sp() + 0x80));
-    call.leave64(s1, call.read<uint64_t>(call.sp() + 0x70));
-    call.leave64(s0, call.read<uint64_t>(call.sp() + 0x60));
+    call.leave64(s3, as<VehicleTireCalcLastRotChangeFrame>(call.sp())->savedS3);
+    call.leave64(s2, as<VehicleTireCalcLastRotChangeFrame>(call.sp())->savedS2);
+    call.leave64(s1, as<VehicleTireCalcLastRotChangeFrame>(call.sp())->savedS1);
+    call.leave64(s0, as<VehicleTireCalcLastRotChangeFrame>(call.sp())->savedS0);
     call.leave(sp, call.sp() + 0xb0);
     return;
 }
@@ -905,7 +907,7 @@ TMB_ROUTINE(0x18b420, "tireUpdateCarHeight__7Vehicle", calls, none)
     if (call.callGuest(8, kTireGetPivotPointTire, kPivotPicked)) return;
 pivotPicked:
     call.leave(a0, call.reg(s1) + 0xd0);
-    call.leave(s3, call.sp() + 0x10);
+    call.leave(s3, call.sp() + offsetof(VehicleTireUpdateCarHeightFrame, turnedOffset));
     call.leave(v1, call.reg(s1) + 0x1b80);
     call.leave(v0, call.reg(s1) + 0x1bb8);
     call.leave(a1, 2);
@@ -931,13 +933,13 @@ nextTire:
     call.move(a1, sp);
     call.move(a2, s3);
     f[1] = f[1] ^ 0x80000000;
-    call.write<uint32_t>(call.sp(), f[1]);
+    as<VehicleTireUpdateCarHeightFrame>(call.sp())->negOffsetX = f[1];
     f[0] = as<Vehicle>(call.reg(s0) - 0x1a90)->tires[0].offsetY;
     f[0] = f[0] ^ 0x80000000;
-    call.write<uint32_t>(call.sp() + 4, f[0]);
+    as<VehicleTireUpdateCarHeightFrame>(call.sp())->negOffsetY = f[0];
     f[1] = as<Vehicle>(call.reg(s0) - 0x1a90)->tires[0].offsetZ;
     f[1] = f[1] ^ 0x80000000;
-    call.write<uint32_t>(call.sp() + 8, f[1]);
+    as<VehicleTireUpdateCarHeightFrame>(call.sp())->negOffsetZ = f[1];
     if (call.callGuest(8, kMulTransVec, kOffsetTurned)) return;
 offsetTurned:
     call.move(a1, s4);
@@ -1078,7 +1080,7 @@ upNormalized:
     call.move(a2, s2);
     if (call.callGuest(8, kMathfCrossProduct, kRow0Z)) return;
 row0Z:
-    f[0] = call.read<uint32_t>(call.sp() + 8);
+    f[0] = as<VehicleTireUpdateRotationFromPlaneFrame>(call.sp())->crossZ;
     call.move(a0, s0);
     call.move(a1, s0);
     as<Matrix4>(call.reg(s0))->m02 = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
@@ -1093,7 +1095,7 @@ row1Rebuilt:
     call.move(a1, a0);
     if (call.callGuest(8, kMathfNormalize, kRow1Normalized)) return;
 row1Normalized:
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x50));
+    call.leave64(ra, as<VehicleTireUpdateRotationFromPlaneFrame>(call.sp())->savedRa);
     goto done;
 keepRow0:
     call.move(a0, s0);
@@ -1105,7 +1107,7 @@ row0Kept:
     call.move(a2, s0);
     if (call.callGuest(8, kMathfCrossProduct, kRow1Z)) return;
 row1Z:
-    f[0] = call.read<uint32_t>(call.sp() + 8);
+    f[0] = as<VehicleTireUpdateRotationFromPlaneFrame>(call.sp())->crossZ;
     call.move(a0, s1);
     call.move(a1, s1);
     as<Matrix4>(call.reg(s0))->m12 = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
@@ -1120,12 +1122,12 @@ row0Rebuilt:
     call.move(a1, a0);
     if (call.callGuest(8, kMathfNormalize, kRow0Final)) return;
 row0Final:
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x50));
+    call.leave64(ra, as<VehicleTireUpdateRotationFromPlaneFrame>(call.sp())->savedRa);
 done:
-    call.leave64(s3, call.read<uint64_t>(call.sp() + 0x40));
-    call.leave64(s2, call.read<uint64_t>(call.sp() + 0x30));
-    call.leave64(s1, call.read<uint64_t>(call.sp() + 0x20));
-    call.leave64(s0, call.read<uint64_t>(call.sp() + 0x10));
+    call.leave64(s3, as<VehicleTireUpdateRotationFromPlaneFrame>(call.sp())->savedS3);
+    call.leave64(s2, as<VehicleTireUpdateRotationFromPlaneFrame>(call.sp())->savedS2);
+    call.leave64(s1, as<VehicleTireUpdateRotationFromPlaneFrame>(call.sp())->savedS1);
+    call.leave64(s0, as<VehicleTireUpdateRotationFromPlaneFrame>(call.sp())->savedS0);
     call.leave(sp, call.sp() + 0x60);
     return;
 }
@@ -1256,7 +1258,7 @@ saveMatrix:
     call.move(fp, s3);
     if (call.callGuest(8, kMathfCopyMatrix, kMatrixSaved)) return;
 matrixSaved:
-    call.write<uint32_t>(call.sp() + 0x90, 0);
+    as<VehicleTireUpdateCarRotationFrame>(call.sp())->keepLastRot = 0;
     call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(as<Vehicle>(call.reg(s2))->rolledOver)));
     {
         const bool c = call.reg64(v0) == 0;
@@ -1292,7 +1294,7 @@ matrixSaved:
 tiltState:
     f[0] = as<Vehicle>(call.reg(s2))->rollRateX;
     call.leave(v0, 1);
-    call.write<uint32_t>(call.sp() + 0x90, call.reg(v0));
+    as<VehicleTireUpdateCarRotationFrame>(call.sp())->keepLastRot = call.reg(v0);
     call.leave(v1, 2);
     call.leave(v0, as<Vehicle>(call.reg(s2))->state);
     f[1] = as<Vehicle>(call.reg(s2))->rollRateY;
@@ -1315,7 +1317,7 @@ checkSpeed:
     f[0] = as<Vehicle>(call.reg(s2))->rollCounter;
     f[0] = bozo::ps2f::fromInt(f[0]);
     bozo::fcompare(ctx, bozo::ps2f::lt(f[2], f[0]));
-    call.leave(v0, call.read<uint32_t>(call.sp() + 0x90));
+    call.leave(v0, as<VehicleTireUpdateCarRotationFrame>(call.sp())->keepLastRot);
     if (!bozo::fcond(ctx))
         goto rows;
     f[0] = f[1] & 0x7FFFFFFFu;
@@ -1343,12 +1345,12 @@ rows:
     call.leave(v0, call.reg(s2) + 0x1ca0);
 rowsSet:
     call.leave(s5, call.reg(s2) + 0x1ac0);
-    call.write<uint32_t>(call.sp() + 0x94, call.reg(v0));
+    as<VehicleTireUpdateCarRotationFrame>(call.sp())->tire2Point = call.reg(v0);
     call.leave(s6, call.reg(s2) + 0x1bb0);
     call.leave(v0, call.reg(s2) + 0x1d90);
     call.leave(s4, call.reg(s2) + 0xe0);
-    call.write<uint32_t>(call.sp() + 0x98, call.reg(v0));
-    call.leave(v0, call.read<uint32_t>(call.sp() + 0x90));
+    as<VehicleTireUpdateCarRotationFrame>(call.sp())->tire3Point = call.reg(v0);
+    call.leave(v0, as<VehicleTireUpdateCarRotationFrame>(call.sp())->keepLastRot);
     call.leave(s7, call.reg(s2) + 0xf0);
     if (call.reg64(v0) == 0)
         goto diagonals;
@@ -1415,7 +1417,7 @@ tilted:
     call.move(a1, sp);
     if (call.callGuest(8, kMathfCopyMatrix, kTiltStored)) return;
 tiltStored:
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x130));
+    call.leave64(ra, as<VehicleTireUpdateCarRotationFrame>(call.sp())->savedRa);
     goto done;
 diagonals:
     call.move(a0, s3);
@@ -1423,16 +1425,16 @@ diagonals:
     call.move(a2, s5);
     if (call.callGuest(8, kMathfSubVector, kFirstDiagonal)) return;
 firstDiagonal:
-    call.leave(v0, call.sp() + 0x60);
-    call.leave(a1, call.read<uint32_t>(call.sp() + 0x94));
-    call.leave(a2, call.read<uint32_t>(call.sp() + 0x98));
+    call.leave(v0, call.sp() + offsetof(VehicleTireUpdateCarRotationFrame, diagonalX));
+    call.leave(a1, as<VehicleTireUpdateCarRotationFrame>(call.sp())->tire2Point);
+    call.leave(a2, as<VehicleTireUpdateCarRotationFrame>(call.sp())->tire3Point);
     call.move(a0, v0);
-    call.write<uint32_t>(call.sp() + 0x9c, call.reg(v0));
+    as<VehicleTireUpdateCarRotationFrame>(call.sp())->diagonalPtr = call.reg(v0);
     if (call.callGuest(8, kMathfSubVector, kSecondDiagonal)) return;
 secondDiagonal:
-    f[0] = call.read<uint32_t>(call.sp() + 0x60);
-    f[4] = call.read<uint32_t>(call.sp() + 0x64);
-    f[5] = call.read<uint32_t>(call.sp() + 0x68);
+    f[0] = as<VehicleTireUpdateCarRotationFrame>(call.sp())->diagonalX;
+    f[4] = as<VehicleTireUpdateCarRotationFrame>(call.sp())->diagonalY;
+    f[5] = as<VehicleTireUpdateCarRotationFrame>(call.sp())->diagonalZ;
     f[1] = as<Vehicle>(call.reg(s3) - 0xd0)->orientationRightWord;
     f[2] = as<Vehicle>(call.reg(s3) - 0xd0)->orientationRightWord4;
     f[3] = as<Vehicle>(call.reg(s3) - 0xd0)->orientationRightWord8;
@@ -1468,7 +1470,7 @@ normalizeForward:
 forwardNormalized:
     call.leave(v1, as<Vehicle>(call.reg(s2))->contactMode);
     call.leave(v0, static_cast<int64_t>(call.reg64(v1)) < 3);
-    call.leave(a2, call.read<uint32_t>(call.sp() + 0x98));
+    call.leave(a2, as<VehicleTireUpdateCarRotationFrame>(call.sp())->tire3Point);
     if (call.reg64(v0) != 0)
         goto side;
     f[12] = as<Vehicle>(call.reg(s2))->tireDiagonal03Z;
@@ -1486,12 +1488,12 @@ forwardNormalized:
         if (c)
             goto frontState;
     }
-    call.leave(s1, call.sp() + 0x50);
+    call.leave(s1, call.sp() + offsetof(VehicleTireUpdateCarRotationFrame, endOffset));
     call.move(a1, s3);
     call.move(a0, s1);
     if (call.callGuest(8, kMathfScaleVector, kFrontScaled)) return;
 frontScaled:
-    call.leave(s0, call.sp() + 0x70);
+    call.leave(s0, call.sp() + offsetof(VehicleTireUpdateCarRotationFrame, frontEnd));
     goto addFront;
 frontState:
     if (call.reg64(v0) != 0)
@@ -1500,19 +1502,19 @@ frontState:
         goto rearOffset;
     }
     f[14] = f[12] ^ 0x80000000;
-    call.leave(s0, call.sp() + 0x40);
+    call.leave(s0, call.sp() + offsetof(VehicleTireUpdateCarRotationFrame, fixedPitch));
     f[12] = f[0];
     call.move(a0, s0);
     f[13] = f[12];
     if (call.callGuest(8, kMathfSetFVector, kFrontOffsetSet)) return;
 frontOffsetSet:
-    call.leave(s1, call.sp() + 0x50);
+    call.leave(s1, call.sp() + offsetof(VehicleTireUpdateCarRotationFrame, endOffset));
     call.move(a1, s0);
     call.move(a0, fp);
     call.move(a2, s1);
     if (call.callGuest(8, kMulTransVec, kFrontOffsetTurned)) return;
 frontOffsetTurned:
-    call.leave(s0, call.sp() + 0x70);
+    call.leave(s0, call.sp() + offsetof(VehicleTireUpdateCarRotationFrame, frontEnd));
 addFront:
     call.move(a1, s5);
     call.move(a2, s1);
@@ -1525,7 +1527,7 @@ rearOffset:
     f[0] = 0;
 checkRear:
     bozo::fcompare(ctx, bozo::ps2f::eq(f[12], f[0]));
-    call.leave(a2, call.read<uint32_t>(call.sp() + 0x98));
+    call.leave(a2, as<VehicleTireUpdateCarRotationFrame>(call.sp())->tire3Point);
     if (bozo::fcond(ctx))
         goto side;
     call.leave(v1, as<Vehicle>(call.reg(s2))->contactMode);
@@ -1537,15 +1539,15 @@ checkRear:
             goto rearState;
     }
     f[12] = f[12] ^ 0x80000000;
-    call.leave(s1, call.sp() + 0x50);
+    call.leave(s1, call.sp() + offsetof(VehicleTireUpdateCarRotationFrame, endOffset));
     call.move(a0, s1);
     call.move(a1, s3);
     if (call.callGuest(8, kMathfScaleVector, kRearScaled)) return;
 rearScaled:
-    call.leave(s0, call.sp() + 0x80);
+    call.leave(s0, call.sp() + offsetof(VehicleTireUpdateCarRotationFrame, rearEnd));
     goto addRear;
 rearState:
-    call.leave(s0, call.sp() + 0x40);
+    call.leave(s0, call.sp() + offsetof(VehicleTireUpdateCarRotationFrame, fixedPitch));
     if (call.reg64(v0) == 0)
         goto reloadSide;
     f[14] = f[12] ^ 0x80000000;
@@ -1554,13 +1556,13 @@ rearState:
     f[13] = f[12];
     if (call.callGuest(8, kMathfSetFVector, kRearOffsetSet)) return;
 rearOffsetSet:
-    call.leave(s1, call.sp() + 0x50);
+    call.leave(s1, call.sp() + offsetof(VehicleTireUpdateCarRotationFrame, endOffset));
     call.move(a1, s0);
     call.move(a0, fp);
     call.move(a2, s1);
     if (call.callGuest(8, kMulTransVec, kRearOffsetTurned)) return;
 rearOffsetTurned:
-    call.leave(s0, call.sp() + 0x80);
+    call.leave(s0, call.sp() + offsetof(VehicleTireUpdateCarRotationFrame, rearEnd));
 addRear:
     call.move(a1, s6);
     call.move(a2, s1);
@@ -1569,22 +1571,22 @@ addRear:
 rearMoved:
     call.move(s6, s0);
 reloadSide:
-    call.leave(a2, call.read<uint32_t>(call.sp() + 0x98));
+    call.leave(a2, as<VehicleTireUpdateCarRotationFrame>(call.sp())->tire3Point);
 side:
     call.move(a1, s5);
     call.move(a0, s4);
     if (call.callGuest(8, kMathfSubVector, kSideFirst)) return;
 sideFirst:
-    call.leave(a0, call.read<uint32_t>(call.sp() + 0x9c));
+    call.leave(a0, as<VehicleTireUpdateCarRotationFrame>(call.sp())->diagonalPtr);
     call.move(a1, s6);
-    call.leave(a2, call.read<uint32_t>(call.sp() + 0x94));
+    call.leave(a2, as<VehicleTireUpdateCarRotationFrame>(call.sp())->tire2Point);
     if (call.callGuest(8, kMathfSubVector, kSideSecond)) return;
 sideSecond:
-    f[0] = call.read<uint32_t>(call.sp() + 0x60);
+    f[0] = as<VehicleTireUpdateCarRotationFrame>(call.sp())->diagonalX;
     call.move(a0, s4);
-    f[4] = call.read<uint32_t>(call.sp() + 0x64);
+    f[4] = as<VehicleTireUpdateCarRotationFrame>(call.sp())->diagonalY;
     call.move(a1, s4);
-    f[5] = call.read<uint32_t>(call.sp() + 0x68);
+    f[5] = as<VehicleTireUpdateCarRotationFrame>(call.sp())->diagonalZ;
     f[3] = as<Vehicle>(call.reg(s4) - 0xe0)->orientationForwardWord;
     f[2] = as<Vehicle>(call.reg(s4) - 0xe0)->orientationForwardWord4;
     f[1] = as<Vehicle>(call.reg(s4) - 0xe0)->orientationForwardWord8;
@@ -1628,7 +1630,7 @@ forwardRenormalized:
             goto lowState;
     }
     f[12] = 0;
-    call.leave(s0, call.sp() + 0x40);
+    call.leave(s0, call.sp() + offsetof(VehicleTireUpdateCarRotationFrame, fixedPitch));
     call.move(a0, s0);
     f[13] = f[12];
     f[14] = f[12];
@@ -1650,7 +1652,7 @@ rphCleared:
     }
 stateFlip:
     f[0] = call.read<uint32_t>(0x4f9464); // 3.14159f
-    call.write<uint32_t>(call.sp() + 0x44, f[0]);
+    as<VehicleTireUpdateCarRotationFrame>(call.sp())->fixedRoll = f[0];
     goto rphChosen;
 state5:
     {
@@ -1660,7 +1662,7 @@ state5:
             goto state6;
     }
     f[0] = call.read<uint32_t>(0x4f9468); // 1.5708f
-    call.write<uint32_t>(call.sp() + 0x44, f[0]);
+    as<VehicleTireUpdateCarRotationFrame>(call.sp())->fixedRoll = f[0];
     goto rphChosen;
 state6:
     {
@@ -1670,7 +1672,7 @@ state6:
             goto state7;
     }
     f[0] = call.read<uint32_t>(0x4f946c); // -1.5708f
-    call.write<uint32_t>(call.sp() + 0x44, f[0]);
+    as<VehicleTireUpdateCarRotationFrame>(call.sp())->fixedRoll = f[0];
     goto rphChosen;
 state7:
     {
@@ -1680,7 +1682,7 @@ state7:
             goto state8;
     }
     f[0] = call.read<uint32_t>(0x4f9470); // 1.5708f
-    call.write<uint32_t>(call.sp() + 0x40, f[0]);
+    as<VehicleTireUpdateCarRotationFrame>(call.sp())->fixedPitch = f[0];
     goto rphChosen;
 state8:
     if (call.reg64(a2) != call.reg64(v0))
@@ -1689,7 +1691,7 @@ state8:
         goto badState;
     }
     f[0] = call.read<uint32_t>(0x4f9474); // -1.5708f
-    call.write<uint32_t>(call.sp() + 0x40, f[0]);
+    as<VehicleTireUpdateCarRotationFrame>(call.sp())->fixedPitch = f[0];
     goto rphChosen;
 badState:
     call.leave(a1, as<Vehicle>(call.reg(s2))->vehicleKind);
@@ -1711,7 +1713,7 @@ hierarchyTurned:
     call.leave(a1, call.reg(a1) + 0x20);
     if (call.callGuest(8, kMathfCopyMatrix, kHierarchyStored)) return;
 hierarchyStored:
-    call.leave(v0, call.read<uint32_t>(call.sp() + 0x90));
+    call.leave(v0, as<VehicleTireUpdateCarRotationFrame>(call.sp())->keepLastRot);
     call.move(a0, sp);
     if (call.reg64(v0) == 0)
         goto noTilt;
@@ -1742,15 +1744,15 @@ checkPad:
     call.leave(v1, as<Vehicle>(call.reg(s2))->state);
 checkPlayer:
     call.leave(v0, 1);
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x130));
+    call.leave64(ra, as<VehicleTireUpdateCarRotationFrame>(call.sp())->savedRa);
     if (call.reg64(v1) != call.reg64(v0))
         goto done;
     call.leave(a0, as<Vehicle>(call.reg(s2))->controller);
-    call.leave64(fp, call.read<uint64_t>(call.sp() + 0x120));
+    call.leave64(fp, as<VehicleTireUpdateCarRotationFrame>(call.sp())->savedFp);
     if (call.reg64(a0) == 0)
         goto doneRestored;
     call.leave(a0, as<Combo>(call.reg(a0))->padPort);
-    call.leave64(s7, call.read<uint64_t>(call.sp() + 0x110));
+    call.leave64(s7, as<VehicleTireUpdateCarRotationFrame>(call.sp())->savedS7);
     if (static_cast<int64_t>(call.reg64(a0)) < 0)
         goto doneNoPad;
     f[0] = as<Vehicle>(call.reg(s2))->orientationRightWord8;
@@ -1773,19 +1775,19 @@ feedback:
     call.leave(a1, f[0]);
      if (call.callGuest(8, kPadRollFeedback, kFeedbackSent)) return;
 feedbackSent:
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x130));
+    call.leave64(ra, as<VehicleTireUpdateCarRotationFrame>(call.sp())->savedRa);
 done:
-    call.leave64(fp, call.read<uint64_t>(call.sp() + 0x120));
+    call.leave64(fp, as<VehicleTireUpdateCarRotationFrame>(call.sp())->savedFp);
 doneRestored:
-    call.leave64(s7, call.read<uint64_t>(call.sp() + 0x110));
+    call.leave64(s7, as<VehicleTireUpdateCarRotationFrame>(call.sp())->savedS7);
 doneNoPad:
-    call.leave64(s6, call.read<uint64_t>(call.sp() + 0x100));
-    call.leave64(s5, call.read<uint64_t>(call.sp() + 0xf0));
-    call.leave64(s4, call.read<uint64_t>(call.sp() + 0xe0));
-    call.leave64(s3, call.read<uint64_t>(call.sp() + 0xd0));
-    call.leave64(s2, call.read<uint64_t>(call.sp() + 0xc0));
-    call.leave64(s1, call.read<uint64_t>(call.sp() + 0xb0));
-    call.leave64(s0, call.read<uint64_t>(call.sp() + 0xa0));
+    call.leave64(s6, as<VehicleTireUpdateCarRotationFrame>(call.sp())->savedS6);
+    call.leave64(s5, as<VehicleTireUpdateCarRotationFrame>(call.sp())->savedS5);
+    call.leave64(s4, as<VehicleTireUpdateCarRotationFrame>(call.sp())->savedS4);
+    call.leave64(s3, as<VehicleTireUpdateCarRotationFrame>(call.sp())->savedS3);
+    call.leave64(s2, as<VehicleTireUpdateCarRotationFrame>(call.sp())->savedS2);
+    call.leave64(s1, as<VehicleTireUpdateCarRotationFrame>(call.sp())->savedS1);
+    call.leave64(s0, as<VehicleTireUpdateCarRotationFrame>(call.sp())->savedS0);
     call.leave(sp, call.sp() + 0x140);
     return;
 }
@@ -1909,37 +1911,37 @@ TMB_ROUTINE(0x189c90, "tireUpdateTires__7Vehicle", calls, none)
         return;
     }
     call.open64(0x150, {{fp, 0xe0}, {s7, 0xd0}, {s6, 0xc0}, {s5, 0xb0}, {s4, 0xa0}, {s3, 0x90}, {ra, 0xf0}, {s2, 0x80}, {s1, 0x70}, {s0, 0x60}});
-    call.leave(fp, call.sp() + 0x10);
+    call.leave(fp, call.sp() + offsetof(VehicleTireUpdateTiresFrame, tiltX));
     call.leave(s7, 1);
     call.leave(s5, 0);
-    call.write<uint32_t>(call.sp() + 0x138, f[27]);
+    as<VehicleTireUpdateTiresFrame>(call.sp())->savedF27 = f[27];
     call.move(s3, a0);
-    call.write<uint32_t>(call.sp() + 0x130, f[26]);
+    as<VehicleTireUpdateTiresFrame>(call.sp())->savedF26 = f[26];
     call.leave(s4, call.reg(s3) + 0xb20);
-    call.write<uint32_t>(call.sp() + 0x128, f[25]);
+    as<VehicleTireUpdateTiresFrame>(call.sp())->savedF25 = f[25];
     call.leave(s6, call.reg(s3) + 0xb10);
-    call.write<uint32_t>(call.sp() + 0x120, f[24]);
-    call.write<uint32_t>(call.sp() + 0x118, f[23]);
-    call.write<uint32_t>(call.sp() + 0x110, f[22]);
-    call.write<uint32_t>(call.sp() + 0x108, f[21]);
-    call.write<uint32_t>(call.sp() + 0x140, f[28]);
-    call.write<uint32_t>(call.sp() + 0x100, f[20]);
+    as<VehicleTireUpdateTiresFrame>(call.sp())->savedF24 = f[24];
+    as<VehicleTireUpdateTiresFrame>(call.sp())->savedF23 = f[23];
+    as<VehicleTireUpdateTiresFrame>(call.sp())->savedF22 = f[22];
+    as<VehicleTireUpdateTiresFrame>(call.sp())->savedF21 = f[21];
+    as<VehicleTireUpdateTiresFrame>(call.sp())->savedF28 = f[28];
+    as<VehicleTireUpdateTiresFrame>(call.sp())->savedF20 = f[20];
     f[22] = 0;
     call.leave(v0, as<Vehicle>(call.reg(s3))->airborne);
     call.leave(at, 0x3f800000); // 1.0f
     f[26] = call.reg(at);
     f[21] = f[22];
-    call.write<uint32_t>(call.sp() + 0x58, call.reg(v0));
+    as<VehicleTireUpdateTiresFrame>(call.sp())->oldAirborne = call.reg(v0);
     call.leave(v0, 1);
     call.leave(at, 0x42700000); // 60.0f
     f[27] = call.reg(at);
     call.leave(v1, as<Vehicle>(call.reg(s3))->tiresTouching);
     f[23] = call.read<uint32_t>(0x4f9410); // -16.1f
-    call.write<uint32_t>(call.sp() + 0x54, call.reg(v1));
+    as<VehicleTireUpdateTiresFrame>(call.sp())->oldTiresTouching = call.reg(v1);
     call.leave(at, 0x45610000); // 3600.0f
     f[24] = call.reg(at);
     f[28] = as<Vehicle>(call.reg(s3))->maxTireFallTime;
-    call.write<uint32_t>(call.sp() + 0x5c, 0);
+    as<VehicleTireUpdateTiresFrame>(call.sp())->objectGround = 0;
     as<Vehicle>(call.reg(s3))->airborne = call.reg(v0);
     as<Vehicle>(call.reg(s3))->falling = 0;
     as<Vehicle>(call.reg(s3))->tiresTouching = 0;
@@ -2184,7 +2186,7 @@ L18a010:
         call.leave(v0, as<Vehicle>(call.reg(s0) - 0x1a90)->tires[0].testOnly);
         goto L18a1b0;
     }
-    call.leave(a0, call.read<uint32_t>(call.sp() + 0x54));
+    call.leave(a0, as<VehicleTireUpdateTiresFrame>(call.sp())->oldTiresTouching);
     call.leave(v0, static_cast<int64_t>(call.reg64(a0)) < 3);
     call.leave(v1, 0);
     if (call.reg64(v0) != 0)
@@ -2328,7 +2330,7 @@ L18a1b0:
         goto L18a1e0;
     call.leave(a1, 1);
     call.leave(v0, 0x1e);
-    call.write<uint32_t>(call.sp() + 0x5c, call.reg(a1));
+    as<VehicleTireUpdateTiresFrame>(call.sp())->objectGround = call.reg(a1);
     goto L18a1ec;
 L18a1e0:
     call.leave(v0, as<Vehicle>(call.reg(s4) - 0xb20)->hitResults[0].volumeKind);
@@ -2349,10 +2351,10 @@ planeMatrix:
     if (call.callGuest(8, kTireUpdateRotationFromPlane, kPlaneFitted)) return;
 planeFitted:
     call.move(a0, sp);
-    call.leave(a1, call.sp() + 0x20);
+    call.leave(a1, call.sp() + offsetof(VehicleTireUpdateTiresFrame, planeMatrixRows));
     if (call.callGuest(8, kMathfRotationFromVector, kPlaneRotation)) return;
 planeRotation:
-    f[0] = call.read<uint32_t>(call.sp());
+    f[0] = as<VehicleTireUpdateTiresFrame>(call.sp())->vectorX;
     as<Vehicle>(call.reg(s0) - 0x1a90)->tires[0].planePitch = f[0];
 L18a228:
     f[0] = call.read<uint32_t>(call.reg(s4) - 0x8);
@@ -2645,7 +2647,7 @@ L18a598:
         if (call.checkpoint(32, kExtremeTire)) return;
         goto extremeTire;
     }
-    call.leave(a0, call.read<uint32_t>(call.sp() + 0x5c));
+    call.leave(a0, as<VehicleTireUpdateTiresFrame>(call.sp())->objectGround);
     goto L18abf4;
 L18a5b0:
     call.leave(v0, 0xffffffff);
@@ -2870,13 +2872,13 @@ L18a844:
             goto countTire;
         }
     }
-    call.leave(v1, call.read<uint32_t>(call.sp() + 0x58));
+    call.leave(v1, as<VehicleTireUpdateTiresFrame>(call.sp())->oldAirborne);
     if (call.reg64(t3) != 0)
         goto L18aa18;
     call.leave(v0, as<Vehicle>(call.reg(s3))->driveMatrixReset);
     {
         const bool c = call.reg64(v0) == 0;
-        call.leave(v0, call.read<uint32_t>(call.sp() + 0x58));
+        call.leave(v0, as<VehicleTireUpdateTiresFrame>(call.sp())->oldAirborne);
         if (c)
             goto L18a970;
     }
@@ -2889,21 +2891,21 @@ L18a844:
     call.leave(a1, call.reg(s3) + 0x1e0);
     if (call.callGuest(8, kMathfNormalize, kNormalized)) return;
 normalized:
-    call.leave(a0, call.sp() + 0x10);
+    call.leave(a0, call.sp() + offsetof(VehicleTireUpdateTiresFrame, tiltX));
     call.move(a1, sp);
     if (call.callGuest(8, kMathfRotationFromVector, kTiltFound)) return;
 tiltFound:
     f[0] = as<Vehicle>(call.reg(s3))->driveAnglesWord8;
-    call.leave(a0, call.sp() + 0x50);
-    f[1] = call.read<uint32_t>(call.sp() + 0x18);
+    call.leave(a0, call.sp() + offsetof(VehicleTireUpdateTiresFrame, tiltAngle));
+    f[1] = as<VehicleTireUpdateTiresFrame>(call.sp())->tiltZ;
     f[0] = bozo::fsub(ctx, f[0], f[1]);
-    call.write<uint32_t>(call.sp() + 0x50, f[0]);
+    as<VehicleTireUpdateTiresFrame>(call.sp())->tiltAngle = f[0];
     if (call.callGuest(8, kBoundFAngle, kTiltBounded)) return;
 tiltBounded:
-    f[12] = call.read<uint32_t>(call.sp() + 0x50);
+    f[12] = as<VehicleTireUpdateTiresFrame>(call.sp())->tiltAngle;
     if (call.callGuest(8, kCosf, kTiltCosine)) return;
 tiltCosine:
-    f[1] = call.read<uint32_t>(call.sp() + 0x10);
+    f[1] = as<VehicleTireUpdateTiresFrame>(call.sp())->tiltX;
     call.leave(a3, as<Vehicle>(call.reg(s3))->tiresInAir);
     f[4] = bozo::fmul(ctx, f[0], f[1]);
     goto L18a8c4;
@@ -2961,7 +2963,7 @@ tiltMatrix:
         goto L18a96c;
     }
 L18a96c:
-    call.leave(v0, call.read<uint32_t>(call.sp() + 0x58));
+    call.leave(v0, as<VehicleTireUpdateTiresFrame>(call.sp())->oldAirborne);
 L18a970:
     if (call.reg64(v0) == 0)
     {
@@ -3167,11 +3169,11 @@ L18abb0:
         as<Vehicle>(call.reg(s3))->groundedLatch = 0;
         goto L18abf0;
     }
-    call.leave(a0, call.read<uint32_t>(call.sp() + 0x5c));
+    call.leave(a0, as<VehicleTireUpdateTiresFrame>(call.sp())->objectGround);
     goto L18abf4;
 L18abd0:
     call.leave(v0, static_cast<int64_t>(call.reg64(v0)) < 7);
-    call.leave(a0, call.read<uint32_t>(call.sp() + 0x5c));
+    call.leave(a0, as<VehicleTireUpdateTiresFrame>(call.sp())->objectGround);
     if (call.reg64(v0) == 0)
         goto L18abf4;
     call.leave(v0, as<Vehicle>(call.reg(s3))->tiresInAir);
@@ -3184,7 +3186,7 @@ L18abd0:
     }
     as<Vehicle>(call.reg(s3))->groundedLatch = call.reg(v0);
 L18abf0:
-    call.leave(a0, call.read<uint32_t>(call.sp() + 0x5c));
+    call.leave(a0, as<VehicleTireUpdateTiresFrame>(call.sp())->objectGround);
 L18abf4:
     if (call.reg64(a0) != 0)
     {
@@ -3227,11 +3229,11 @@ rotated:
     if (call.callGuest(8, kTireUpdateCarHeight, kHeightSet)) return;
 heightSet:
     call.leave(v0, as<Vehicle>(call.reg(s3))->airborne);
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0xf0));
+    call.leave64(ra, as<VehicleTireUpdateTiresFrame>(call.sp())->savedRa);
     if (call.reg64(v0) != 0)
         goto L18ac8c;
-    call.leave(a1, call.read<uint32_t>(call.sp() + 0x58));
-    call.leave64(fp, call.read<uint64_t>(call.sp() + 0xe0));
+    call.leave(a1, as<VehicleTireUpdateTiresFrame>(call.sp())->oldAirborne);
+    call.leave64(fp, as<VehicleTireUpdateTiresFrame>(call.sp())->savedFp);
     if (call.reg64(a1) == 0)
         goto L18ac90;
     call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(as<Vehicle>(call.reg(s3))->rolledOver)));
@@ -3241,27 +3243,27 @@ heightSet:
     call.leave(a1, 1);
     if (call.callGuest(8, kTireCalcLastRotChange, kChangeNoted)) return;
 changeNoted:
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0xf0));
+    call.leave64(ra, as<VehicleTireUpdateTiresFrame>(call.sp())->savedRa);
 L18ac8c:
-    call.leave64(fp, call.read<uint64_t>(call.sp() + 0xe0));
+    call.leave64(fp, as<VehicleTireUpdateTiresFrame>(call.sp())->savedFp);
 L18ac90:
-    call.leave64(s7, call.read<uint64_t>(call.sp() + 0xd0));
-    call.leave64(s6, call.read<uint64_t>(call.sp() + 0xc0));
-    call.leave64(s5, call.read<uint64_t>(call.sp() + 0xb0));
-    call.leave64(s4, call.read<uint64_t>(call.sp() + 0xa0));
-    call.leave64(s3, call.read<uint64_t>(call.sp() + 0x90));
-    call.leave64(s2, call.read<uint64_t>(call.sp() + 0x80));
-    call.leave64(s1, call.read<uint64_t>(call.sp() + 0x70));
-    call.leave64(s0, call.read<uint64_t>(call.sp() + 0x60));
-    f[28] = call.read<uint32_t>(call.sp() + 0x140);
-    f[27] = call.read<uint32_t>(call.sp() + 0x138);
-    f[26] = call.read<uint32_t>(call.sp() + 0x130);
-    f[25] = call.read<uint32_t>(call.sp() + 0x128);
-    f[24] = call.read<uint32_t>(call.sp() + 0x120);
-    f[23] = call.read<uint32_t>(call.sp() + 0x118);
-    f[22] = call.read<uint32_t>(call.sp() + 0x110);
-    f[21] = call.read<uint32_t>(call.sp() + 0x108);
-    f[20] = call.read<uint32_t>(call.sp() + 0x100);
+    call.leave64(s7, as<VehicleTireUpdateTiresFrame>(call.sp())->savedS7);
+    call.leave64(s6, as<VehicleTireUpdateTiresFrame>(call.sp())->savedS6);
+    call.leave64(s5, as<VehicleTireUpdateTiresFrame>(call.sp())->savedS5);
+    call.leave64(s4, as<VehicleTireUpdateTiresFrame>(call.sp())->savedS4);
+    call.leave64(s3, as<VehicleTireUpdateTiresFrame>(call.sp())->savedS3);
+    call.leave64(s2, as<VehicleTireUpdateTiresFrame>(call.sp())->savedS2);
+    call.leave64(s1, as<VehicleTireUpdateTiresFrame>(call.sp())->savedS1);
+    call.leave64(s0, as<VehicleTireUpdateTiresFrame>(call.sp())->savedS0);
+    f[28] = as<VehicleTireUpdateTiresFrame>(call.sp())->savedF28;
+    f[27] = as<VehicleTireUpdateTiresFrame>(call.sp())->savedF27;
+    f[26] = as<VehicleTireUpdateTiresFrame>(call.sp())->savedF26;
+    f[25] = as<VehicleTireUpdateTiresFrame>(call.sp())->savedF25;
+    f[24] = as<VehicleTireUpdateTiresFrame>(call.sp())->savedF24;
+    f[23] = as<VehicleTireUpdateTiresFrame>(call.sp())->savedF23;
+    f[22] = as<VehicleTireUpdateTiresFrame>(call.sp())->savedF22;
+    f[21] = as<VehicleTireUpdateTiresFrame>(call.sp())->savedF21;
+    f[20] = as<VehicleTireUpdateTiresFrame>(call.sp())->savedF20;
     call.leave(sp, call.sp() + 0x150);
     return;
 }

@@ -1,0 +1,135 @@
+# shell.cpp's stack frames: offsets from sp once the routine opened its frame
+frame formatMovieFilename__5ShellPcPCcT2T2 ShellFormatMovieFilenameFrame 80
+8 uint8_t formatLastByte the 9-byte format string's last byte (0x4f00d0 copied to sp)
+7 uint8_t[1] formatDw0End the sdl address of the first doubleword of the format "%s/%s.%s" copied to sp (sprintf's format)
+
+frame formatFilename__5ShellPcPCcT2Q25Shell11_shFileType ShellFormatFilenameFrame 130
+c0 uint64_t savedS0
+d0 uint64_t savedS1
+e0 uint64_t savedS2
+f0 uint64_t savedS3
+100 uint64_t savedS4
+110 uint64_t savedS5
+120 uint64_t savedRa
+20 uint8_t[32] pcarFormat s4: the second of the six 32-byte formats copied to sp, "\PCAR\%sP.%s;1" (taken for "b1")
+a0 uint8_t[32] acarBFormat s5: the sixth format, "\ACAR\%sB.%s;1" (taken for "b1" in game mode 0xe)
+
+frame EvaluateGameStatus__5Shelli ShellEvaluateGameStatusFrame 30
+0 uint64_t savedS0
+10 uint64_t savedS1
+20 uint64_t savedRa
+
+frame EvaluateEnduranceStatus__5Shelli ShellEvaluateEnduranceStatusFrame 30
+0 uint64_t savedS0
+10 uint64_t savedS1
+20 uint64_t savedRa
+
+frame EvaluateMultiPlayerLastManStatus__5Shelli ShellEvaluateMultiPlayerLastManStatusFrame 80
+0 uint64_t savedS0
+10 uint64_t savedS1
+20 uint64_t savedS2
+30 uint64_t savedS3
+40 uint64_t savedS4
+50 uint64_t savedS5
+60 uint64_t savedRa
+70 uint32_t savedF20 (float)
+
+frame EvaluateOnePlayerStoryStatus__5Shelli ShellEvaluateOnePlayerStoryStatusFrame 30
+0 uint64_t savedS0
+10 uint64_t savedS1
+20 uint64_t savedRa
+
+frame EvaluateTwoPlayerCoopStatus__5Shelli ShellEvaluateTwoPlayerCoopStatusFrame 40
+0 uint64_t savedS0
+10 uint64_t savedS1
+20 uint64_t savedS2
+30 uint64_t savedRa
+
+frame EvaluateMultiPlayerBattleStatus__5Shelli ShellEvaluateMultiPlayerBattleStatusFrame e0
+20 uint32_t survivor the last living player noted (index)
+30 uint64_t savedS0
+40 uint64_t savedS1
+50 uint64_t savedS2
+60 uint64_t savedS3
+70 uint64_t savedS4
+80 uint64_t savedS5
+90 uint64_t savedS6
+a0 uint64_t savedS7
+b0 uint64_t savedFp
+c0 uint64_t savedRa
+d0 uint32_t savedF20 (float)
+10 uint32_t[4] savedLives t1: the players' lives (+0x2340 + i * 4) saved, restored when nobody survives (the scores at sp)
+
+frame Evaluate34PlayerBattleStatus__5Shelli ShellEvaluate34PlayerBattleStatusFrame d0
+10 uint32_t how the argument how (a1)
+14 uint32_t noted the player noted / the last team standing, -1 for none
+20 uint64_t savedS0
+30 uint64_t savedS1
+40 uint64_t savedS2
+50 uint64_t savedS3
+60 uint64_t savedS4
+70 uint64_t savedS5
+80 uint64_t savedS6
+90 uint64_t savedS7
+a0 uint64_t savedFp
+b0 uint64_t savedRa
+c0 uint32_t savedF20 (float)
+
+frame RandomlySelectAI__5Shelliii ShellRandomlySelectAIFrame b0
+38 uint32_t lastAiId the table's last (15th) AI car id (sp+0x38), struck out (-1) unless unlocked
+7 uint8_t[1] aiIdsDw0End the sdl address of the AI id table's first doubleword (ids 0-1; the 15 ids copied from 0x4e7ae0 to sp)
+8 uint32_t[2] aiIds2 AI ids 2-3 of the table at sp (sdr address of its doubleword), struck out (-1) when taken
+f uint8_t[1] aiIdsDw1End the sdl address of the doubleword holding ids 2-3
+10 uint32_t[2] aiIds4 AI ids 4-5 of the table at sp (sdr address of its doubleword), struck out (-1) when taken
+17 uint8_t[1] aiIdsDw2End the sdl address of the doubleword holding ids 4-5
+18 uint32_t[2] aiIds6 AI ids 6-7 of the table at sp (sdr address of its doubleword), struck out (-1) when taken
+1f uint8_t[1] aiIdsDw3End the sdl address of the doubleword holding ids 6-7
+20 uint32_t[2] aiIds8 AI ids 8-9 of the table at sp (sdr address of its doubleword), struck out (-1) when taken
+27 uint8_t[1] aiIdsDw4End the sdl address of the doubleword holding ids 8-9
+28 uint32_t[2] aiIds10 AI ids 10-11 of the table at sp (sdr address of its doubleword), struck out (-1) when taken
+2f uint8_t[1] aiIdsDw5End the sdl address of the doubleword holding ids 10-11
+30 uint32_t[2] aiIds12 AI ids 12-13 of the table at sp (sdr address of its doubleword), struck out (-1) when taken
+37 uint8_t[1] aiIdsDw6End the sdl address of the doubleword holding ids 12-13
+
+frame InitPlayers__5Shell ShellInitPlayersFrame 120
+70 uint32_t self this
+74 uint32_t counts sp + 4, the table's first count
+4 uint32_t[26] pairCounts the (car, count) table from its first count on (sp + 4 + n * 8 the counts; counts points here)
+6c uint32_t lastPairCount the 14th pair's count, where the clearing loop starts (stepping down by 8 to sp + 4)
+
+frame LoadCarsDB__5Shell ShellLoadCarsDBFrame e0
+40 uint64_t savedS0
+50 uint64_t savedS1
+60 uint64_t savedS2
+70 uint64_t savedS3
+80 uint64_t savedS4
+90 uint64_t savedS5
+a0 uint64_t savedS6
+b0 uint64_t savedS7
+c0 uint64_t savedFp
+d0 uint64_t savedRa
+
+frame LoadLevelFiles__5Shellb ShellLoadLevelFilesFrame 110
+0 uint32_t dmaTag the packet's DMA END tag word (0x70000002)
+10 uint32_t gifTagLow the GIF tag's low word (0x8001)
+14 uint32_t gifTagHigh the GIF tag's high word (0x10000000)
+18 uint64_t gifRegs the GIF tag's registers doubleword (0xe, A+D)
+20 uint8_t scanmskData the pair's data byte (SCANMSK = 0)
+28 uint64_t scanmskAddr the pair's register (0x22, SCANMSK)
+44 uint32_t fileSize the found file's size (fileCdSearchFile's entry at sp+0x40, +4)
+80 uint64_t savedS0
+90 uint64_t savedEmptyString s1 (emptyString) saved
+a0 uint64_t savedName s2 (name) saved
+b0 uint64_t savedEntry s3 (entry) saved
+c0 uint64_t savedNgpSize s4 (ngpSize) saved
+d0 uint64_t savedSelf s5 (self) saved
+e0 uint64_t savedFromGame s6 (fromGame) saved
+f0 uint64_t savedRa
+100 uint32_t savedF20 (float)
+40 uint8_t[32] fileEntry s3: fileCdSearchFile's out entry for the NGP / TEX file (fileSize at +4)
+60 uint8_t[32] fileName s2: the file name sprintf'd from "\LVL\%s.NGP;1%s" / "\LVL\%s.TEX;1%s", searched by fileCdSearchFile
+
+frame main MainFrame b0
+0 uint32_t d0TadrAddress D0_TADR's address (0x10008030), the stack word the DMA store reads
+4 uint32_t vu0CodeAddress the VU0 microcode chain's address (vu0Code & 0x0fffffff)
+10 uint64_t savedS0

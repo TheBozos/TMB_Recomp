@@ -9,6 +9,7 @@ using tmb::decomp::records::Vehicle;
 #include "smalldata.h"
 using tmb::decomp::sdata;
 #include "tmb/decomp/routine.h"
+#include "frames/reset.h"
 #include "records/TheGame.h"
 #include "records/HighwayDirector.h"
 #include "records/GameBss.h"
@@ -19,6 +20,7 @@ using tmb::decomp::sdata;
 
 namespace sym = tmb::decomp::symbols;
 using tmb::decomp::Call;
+using namespace tmb::decomp::frames;
 using tmb::decomp::records::TheGame;
 using tmb::decomp::records::HighwayDirector;
 using tmb::decomp::records::GameBss;
@@ -121,7 +123,7 @@ nextPlayer:
     call.leave(v0, call.reg(v0) + call.reg(s6));
     call.leave(v0, call.reg(v0) + call.reg(v1));
     // type: v0 TheGame 0x1b0000
-    call.leave(v0, as<TheGame>(call.reg(v0) - 0x1b0000)->player0Vehicle);
+    call.leave(v0, as<TheGame>(call.reg(v0) - 0x1b0000)->playerVehicles[0]);
     // type: v0 Vehicle
     call.leave(a1, call.reg(v0) + 0xd0);
     if (call.reg64(v0) == 0)
@@ -333,7 +335,7 @@ nextPlayer:
     call.leave(v0, call.reg(v0) + call.reg(s3));
     call.leave(v0, call.reg(v0) + call.reg(v1));
     // type: v0 TheGame 0x1b0000
-    call.leave(v0, as<TheGame>(call.reg(v0) - 0x1b0000)->player0Vehicle);
+    call.leave(v0, as<TheGame>(call.reg(v0) - 0x1b0000)->playerVehicles[0]);
     // type: v0 Vehicle
     call.leave(a0, call.reg(v0) + 0xd0);
     if (call.reg64(v0) == 0)
@@ -580,7 +582,7 @@ TMB_ROUTINE(0x15c108, "oldStyleRead__5resetPc", calls, none)
     call.leave(at, 0x3f800000); // 1.0f
     f[0] = call.reg(at);
     call.move(s0, a1);
-    call.write<uint32_t>(call.sp() + 0xe0, f[20]);
+    as<ResetOldStyleReadFrame>(call.sp())->savedF20 = f[20];
     f[20] = call.read<uint32_t>(call.reg(s0) + 4);
     bozo::fcompare(ctx, bozo::ps2f::eq(f[20], f[0]));
     call.leave(v0, call.reg(s0) + 0x110);
@@ -588,10 +590,10 @@ TMB_ROUTINE(0x15c108, "oldStyleRead__5resetPc", calls, none)
         goto notV10;
     call.leave(a0, call.reg(s0) + 0x114);
     call.leave(a1, call.reg(s0) + 0x15c);
-    call.write<uint32_t>(call.sp() + 0x34, call.reg(v0));
-    call.write<uint32_t>(call.sp(), call.reg(a0));
+    as<ResetOldStyleReadFrame>(call.sp())->lightColumnV10 = call.reg(v0);
+    as<ResetOldStyleReadFrame>(call.sp())->lightColumnA = call.reg(a0);
     call.leave(s3, 0);
-    call.write<uint32_t>(call.sp() + 0x14, call.reg(a1));
+    as<ResetOldStyleReadFrame>(call.sp())->todArgV10 = call.reg(a1);
     call.leave(fp, call.reg(s0) + 0x118);
     call.leave(s7, call.reg(s0) + 0x11c);
     call.leave(s4, call.reg(s0) + 0x120);
@@ -604,7 +606,7 @@ v10Player:
     call.leave(v0, call.reg(v0) + call.reg(s5));
     call.leave(v0, call.reg(v0) + call.reg(v1));
     // type: v0 TheGame 0x1b0000
-    call.leave(v0, as<TheGame>(call.reg(v0) - 0x1b0000)->player0Vehicle);
+    call.leave(v0, as<TheGame>(call.reg(v0) - 0x1b0000)->playerVehicles[0]);
     // type: v0 Vehicle
     call.leave(a0, call.reg(v0) + 0xd0);
     if (call.reg64(v0) == 0)
@@ -635,8 +637,8 @@ afterMathfCopyMatrixNotAligned1:
     call.move(s4, fp);
     call.leave(a3, call.read<uint32_t>(call.reg(s0) + 0xdc));
     call.leave(s2, 0);
-    call.leave(s3, call.read<uint32_t>(call.sp()));
-    call.leave(s1, call.read<uint32_t>(call.sp() + 0x34));
+    call.leave(s3, as<ResetOldStyleReadFrame>(call.sp())->lightColumnA);
+    call.leave(s1, as<ResetOldStyleReadFrame>(call.sp())->lightColumnV10);
     if (call.callGuest(8, kViewSetBgColor, kAfterViewSetBgColor1)) return;
 afterViewSetBgColor1:
     f[13] = call.read<uint32_t>(call.reg(s0) + 0xe4);
@@ -699,7 +701,7 @@ afterSetTrafficDensity1:
 afterSetTrafficDensity2:
     f[12] = call.read<uint32_t>(call.reg(s0) + 0x158);
     f[13] = f[20];
-    call.leave(a1, call.read<uint32_t>(call.sp() + 0x14));
+    call.leave(a1, as<ResetOldStyleReadFrame>(call.sp())->todArgV10);
     call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x154));
     if (call.callGuest(8, kViewSetTOD, kAfterViewSetTOD1)) return;
 afterViewSetTOD1:
@@ -715,14 +717,14 @@ notV10:
     call.leave(v0, call.reg(s0) + 0x15c);
     call.leave(a0, call.reg(s0) + 0x430);
     call.leave(a1, call.reg(s0) + 0x1770);
-    call.write<uint32_t>(call.sp() + 0x34, call.reg(a2));
-    call.write<uint32_t>(call.sp(), call.reg(a3));
+    as<ResetOldStyleReadFrame>(call.sp())->lightColumnV10 = call.reg(a2);
+    as<ResetOldStyleReadFrame>(call.sp())->lightColumnA = call.reg(a3);
     call.leave(s3, 0);
-    call.write<uint32_t>(call.sp() + 0x14, call.reg(v0));
+    as<ResetOldStyleReadFrame>(call.sp())->todArgV10 = call.reg(v0);
     call.leave(fp, call.reg(s0) + 0x118);
-    call.write<uint32_t>(call.sp() + 0x10, call.reg(a0));
+    as<ResetOldStyleReadFrame>(call.sp())->hoserSourceV11 = call.reg(a0);
     call.leave(s7, call.reg(s0) + 0x11c);
-    call.write<uint32_t>(call.sp() + 0x24, call.reg(a1));
+    as<ResetOldStyleReadFrame>(call.sp())->hoserEndV11 = call.reg(a1);
     call.leave(s4, call.reg(s0) + 0x120);
     call.leave(s5, 0x1b0000);
     call.leave(s2, call.reg(s0) + 0x30);
@@ -733,7 +735,7 @@ v11Player:
     call.leave(v0, call.reg(v0) + call.reg(s5));
     call.leave(v0, call.reg(v0) + call.reg(v1));
     // type: v0 TheGame 0x1b0000
-    call.leave(v0, as<TheGame>(call.reg(v0) - 0x1b0000)->player0Vehicle);
+    call.leave(v0, as<TheGame>(call.reg(v0) - 0x1b0000)->playerVehicles[0]);
     // type: v0 Vehicle
     call.leave(a0, call.reg(v0) + 0xd0);
     if (call.reg64(v0) == 0)
@@ -764,8 +766,8 @@ afterMathfCopyMatrixNotAligned2:
     call.move(s4, fp);
     call.leave(a3, call.read<uint32_t>(call.reg(s0) + 0xdc));
     call.leave(s2, 0);
-    call.leave(s3, call.read<uint32_t>(call.sp()));
-    call.leave(s1, call.read<uint32_t>(call.sp() + 0x34));
+    call.leave(s3, as<ResetOldStyleReadFrame>(call.sp())->lightColumnA);
+    call.leave(s1, as<ResetOldStyleReadFrame>(call.sp())->lightColumnV10);
     if (call.callGuest(8, kViewSetBgColor, kAfterViewSetBgColor2)) return;
 afterViewSetBgColor2:
     f[13] = call.read<uint32_t>(call.reg(s0) + 0xe4);
@@ -816,13 +818,13 @@ afterPlightSetParaLight2:
 afterPlightUpdateParaLights1:
     f[12] = call.read<uint32_t>(call.reg(s0) + 0x158);
     f[13] = f[20];
-    call.leave(a1, call.read<uint32_t>(call.sp() + 0x14));
+    call.leave(a1, as<ResetOldStyleReadFrame>(call.sp())->todArgV10);
     call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x154));
     if (call.callGuest(8, kViewSetTOD, kAfterViewSetTOD2)) return;
 afterViewSetTOD2:
      if (call.callGuest(8, kHoserGetHoserInfo, kAfterHoserGetHoserInfo1)) return;
 afterHoserGetHoserInfo1:
-    call.leave(v1, call.read<uint32_t>(call.sp() + 0x10));
+    call.leave(v1, as<ResetOldStyleReadFrame>(call.sp())->hoserSourceV11);
 v11Hoser:
     call.leave64(a2, call.read<uint64_t>(call.reg(v1)));
     call.leave64(a3, call.read<uint64_t>(call.reg(v1) + 8));
@@ -832,7 +834,7 @@ v11Hoser:
     call.write<uint64_t>(call.reg(v0) + 8, call.reg64(a3));
     call.write<uint64_t>(call.reg(v0) + 0x10, call.reg64(a0));
     call.write<uint64_t>(call.reg(v0) + 0x18, call.reg64(a1));
-    call.leave(a2, call.read<uint32_t>(call.sp() + 0x24));
+    call.leave(a2, as<ResetOldStyleReadFrame>(call.sp())->hoserEndV11);
     call.leave(v1, call.reg(v1) + 0x20);
     call.leave(v0, call.reg(v0) + 0x20);
     if (call.reg64(v1) != call.reg64(a2))
@@ -851,13 +853,13 @@ notV11:
     call.leave(v0, call.reg(s0) + 0x160);
     call.leave(a0, call.reg(s0) + 0x5b0);
     call.leave(a1, call.reg(s0) + 0x18f0);
-    call.write<uint32_t>(call.sp(), call.reg(a3));
+    as<ResetOldStyleReadFrame>(call.sp())->lightColumnA = call.reg(a3);
     call.leave(s3, 0);
-    call.write<uint32_t>(call.sp() + 0x18, call.reg(v0));
+    as<ResetOldStyleReadFrame>(call.sp())->todArgV12 = call.reg(v0);
     call.leave(fp, call.reg(s0) + 0x118);
-    call.write<uint32_t>(call.sp() + 0x28, call.reg(a0));
+    as<ResetOldStyleReadFrame>(call.sp())->hoserSourceV12 = call.reg(a0);
     call.leave(s7, call.reg(s0) + 0x11c);
-    call.write<uint32_t>(call.sp() + 0xc, call.reg(a1));
+    as<ResetOldStyleReadFrame>(call.sp())->hoserEndV12 = call.reg(a1);
     call.leave(s4, call.reg(s0) + 0x120);
     call.leave(s5, call.reg(s0) + 0x124);
     call.leave(s6, 0x1b0000);
@@ -869,7 +871,7 @@ v12Player:
     call.leave(v0, call.reg(v0) + call.reg(s6));
     call.leave(v0, call.reg(v0) + call.reg(v1));
     // type: v0 TheGame 0x1b0000
-    call.leave(v0, as<TheGame>(call.reg(v0) - 0x1b0000)->player0Vehicle);
+    call.leave(v0, as<TheGame>(call.reg(v0) - 0x1b0000)->playerVehicles[0]);
     // type: v0 Vehicle
     call.leave(a0, call.reg(v0) + 0xd0);
     if (call.reg64(v0) == 0)
@@ -900,7 +902,7 @@ afterMathfCopyMatrixNotAligned3:
     call.move(s4, s7);
     call.leave(a3, call.read<uint32_t>(call.reg(s0) + 0xdc));
     call.move(s3, fp);
-    call.leave(s1, call.read<uint32_t>(call.sp()));
+    call.leave(s1, as<ResetOldStyleReadFrame>(call.sp())->lightColumnA);
     call.leave(s2, 0);
     if (call.callGuest(8, kViewSetBgColor, kAfterViewSetBgColor3)) return;
 afterViewSetBgColor3:
@@ -952,13 +954,13 @@ afterPlightSetParaLight3:
 afterPlightUpdateParaLights2:
     f[12] = call.read<uint32_t>(call.reg(s0) + 0x15c);
     f[13] = f[20];
-    call.leave(a1, call.read<uint32_t>(call.sp() + 0x18));
+    call.leave(a1, as<ResetOldStyleReadFrame>(call.sp())->todArgV12);
     call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x158));
     if (call.callGuest(8, kViewSetTOD, kAfterViewSetTOD3)) return;
 afterViewSetTOD3:
      if (call.callGuest(8, kHoserGetHoserInfo, kAfterHoserGetHoserInfo2)) return;
 afterHoserGetHoserInfo2:
-    call.leave(v1, call.read<uint32_t>(call.sp() + 0x28));
+    call.leave(v1, as<ResetOldStyleReadFrame>(call.sp())->hoserSourceV12);
 v12Hoser:
     call.leave64(a2, call.read<uint64_t>(call.reg(v1)));
     call.leave64(a3, call.read<uint64_t>(call.reg(v1) + 8));
@@ -968,7 +970,7 @@ v12Hoser:
     call.write<uint64_t>(call.reg(v0) + 8, call.reg64(a3));
     call.write<uint64_t>(call.reg(v0) + 0x10, call.reg64(a0));
     call.write<uint64_t>(call.reg(v0) + 0x18, call.reg64(a1));
-    call.leave(a2, call.read<uint32_t>(call.sp() + 0xc));
+    call.leave(a2, as<ResetOldStyleReadFrame>(call.sp())->hoserEndV12);
     call.leave(v1, call.reg(v1) + 0x20);
     call.leave(v0, call.reg(v0) + 0x20);
     if (call.reg64(v1) != call.reg64(a2))
@@ -987,13 +989,13 @@ notV12:
     call.leave(v0, call.reg(s0) + 0x220);
     call.leave(a0, call.reg(s0) + 0x700);
     call.leave(a1, call.reg(s0) + 0x1a40);
-    call.write<uint32_t>(call.sp() + 0x30, call.reg(a3));
+    as<ResetOldStyleReadFrame>(call.sp())->lightColumnV13 = call.reg(a3);
     call.leave(s3, 0);
-    call.write<uint32_t>(call.sp() + 4, call.reg(v0));
+    as<ResetOldStyleReadFrame>(call.sp())->todArgV13 = call.reg(v0);
     call.leave(fp, call.reg(s0) + 0x1d8);
-    call.write<uint32_t>(call.sp() + 0x38, call.reg(a0));
+    as<ResetOldStyleReadFrame>(call.sp())->hoserSourceV13 = call.reg(a0);
     call.leave(s7, call.reg(s0) + 0x1dc);
-    call.write<uint32_t>(call.sp() + 0x1c, call.reg(a1));
+    as<ResetOldStyleReadFrame>(call.sp())->hoserEndV13 = call.reg(a1);
     call.leave(s5, call.reg(s0) + 0x1e0);
     call.leave(s4, call.reg(s0) + 0x1e4);
     call.leave(s6, 0x1b0000);
@@ -1005,7 +1007,7 @@ v13Player:
     call.leave(v0, call.reg(v0) + call.reg(s6));
     call.leave(v0, call.reg(v0) + call.reg(v1));
     // type: v0 TheGame 0x1b0000
-    call.leave(v0, as<TheGame>(call.reg(v0) - 0x1b0000)->player0Vehicle);
+    call.leave(v0, as<TheGame>(call.reg(v0) - 0x1b0000)->playerVehicles[0]);
     // type: v0 Vehicle
     call.leave(a0, call.reg(v0) + 0xd0);
     if (call.reg64(v0) == 0)
@@ -1036,7 +1038,7 @@ afterMathfCopyMatrixNotAligned4:
     call.move(s3, fp);
     call.leave(a3, call.read<uint32_t>(call.reg(s0) + 0x19c));
     call.leave(s2, 0);
-    call.leave(s1, call.read<uint32_t>(call.sp() + 0x30));
+    call.leave(s1, as<ResetOldStyleReadFrame>(call.sp())->lightColumnV13);
     if (call.callGuest(8, kViewSetBgColor, kAfterViewSetBgColor4)) return;
 afterViewSetBgColor4:
     f[12] = call.read<uint32_t>(call.reg(s0) + 0x1a0);
@@ -1087,13 +1089,13 @@ afterPlightSetParaLight4:
 afterPlightUpdateParaLights3:
     f[12] = call.read<uint32_t>(call.reg(s0) + 0x21c);
     f[13] = f[20];
-    call.leave(a1, call.read<uint32_t>(call.sp() + 4));
+    call.leave(a1, as<ResetOldStyleReadFrame>(call.sp())->todArgV13);
     call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x218));
     if (call.callGuest(8, kViewSetTOD, kAfterViewSetTOD4)) return;
 afterViewSetTOD4:
      if (call.callGuest(8, kHoserGetHoserInfo, kAfterHoserGetHoserInfo3)) return;
 afterHoserGetHoserInfo3:
-    call.leave(v1, call.read<uint32_t>(call.sp() + 0x38));
+    call.leave(v1, as<ResetOldStyleReadFrame>(call.sp())->hoserSourceV13);
 v13Hoser:
     call.leave64(a2, call.read<uint64_t>(call.reg(v1)));
     call.leave64(a3, call.read<uint64_t>(call.reg(v1) + 8));
@@ -1103,7 +1105,7 @@ v13Hoser:
     call.write<uint64_t>(call.reg(v0) + 8, call.reg64(a3));
     call.write<uint64_t>(call.reg(v0) + 0x10, call.reg64(a0));
     call.write<uint64_t>(call.reg(v0) + 0x18, call.reg64(a1));
-    call.leave(a2, call.read<uint32_t>(call.sp() + 0x1c));
+    call.leave(a2, as<ResetOldStyleReadFrame>(call.sp())->hoserEndV13);
     call.leave(v1, call.reg(v1) + 0x20);
     call.leave(v0, call.reg(v0) + 0x20);
     if (call.reg64(v1) != call.reg64(a2))
@@ -1122,14 +1124,14 @@ notV13:
     call.leave(a0, call.reg(s0) + 0x820);
     call.leave(a1, call.reg(s0) + 0x1b60);
     call.leave(a2, call.reg(s0) + 0x1b70);
-    call.write<uint32_t>(call.sp() + 0x30, call.reg(a3));
-    call.write<uint32_t>(call.sp() + 4, call.reg(v0));
+    as<ResetOldStyleReadFrame>(call.sp())->lightColumnV13 = call.reg(a3);
+    as<ResetOldStyleReadFrame>(call.sp())->todArgV13 = call.reg(v0);
     call.leave(s3, 0);
-    call.write<uint32_t>(call.sp() + 8, call.reg(a0));
+    as<ResetOldStyleReadFrame>(call.sp())->hoserSourceV14 = call.reg(a0);
     call.leave(fp, call.reg(s0) + 0x1d8);
-    call.write<uint32_t>(call.sp() + 0x20, call.reg(a1));
+    as<ResetOldStyleReadFrame>(call.sp())->hoserEndV14 = call.reg(a1);
     call.leave(s7, call.reg(s0) + 0x1dc);
-    call.write<uint32_t>(call.sp() + 0x2c, call.reg(a2));
+    as<ResetOldStyleReadFrame>(call.sp())->colorsV14 = call.reg(a2);
     call.leave(s5, call.reg(s0) + 0x1e0);
     call.leave(s4, call.reg(s0) + 0x1e4);
     call.leave(s6, 0x1b0000);
@@ -1141,7 +1143,7 @@ v14Player:
     call.leave(v0, call.reg(v0) + call.reg(s6));
     call.leave(v0, call.reg(v0) + call.reg(v1));
     // type: v0 TheGame 0x1b0000
-    call.leave(v0, as<TheGame>(call.reg(v0) - 0x1b0000)->player0Vehicle);
+    call.leave(v0, as<TheGame>(call.reg(v0) - 0x1b0000)->playerVehicles[0]);
     // type: v0 Vehicle
     call.leave(a0, call.reg(v0) + 0xd0);
     if (call.reg64(v0) == 0)
@@ -1172,7 +1174,7 @@ afterMathfCopyMatrixNotAligned5:
     call.move(s3, fp);
     call.leave(a3, call.read<uint32_t>(call.reg(s0) + 0x19c));
     call.leave(s2, 0);
-    call.leave(s1, call.read<uint32_t>(call.sp() + 0x30));
+    call.leave(s1, as<ResetOldStyleReadFrame>(call.sp())->lightColumnV13);
     if (call.callGuest(8, kViewSetBgColor, kAfterViewSetBgColor5)) return;
 afterViewSetBgColor5:
     f[12] = call.read<uint32_t>(call.reg(s0) + 0x1a0);
@@ -1223,13 +1225,13 @@ afterPlightSetParaLight5:
 afterPlightUpdateParaLights4:
     f[12] = call.read<uint32_t>(call.reg(s0) + 0x21c);
     f[13] = f[20];
-    call.leave(a1, call.read<uint32_t>(call.sp() + 4));
+    call.leave(a1, as<ResetOldStyleReadFrame>(call.sp())->todArgV13);
     call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x218));
     if (call.callGuest(8, kViewSetTOD, kAfterViewSetTOD5)) return;
 afterViewSetTOD5:
      if (call.callGuest(8, kHoserGetHoserInfo, kAfterHoserGetHoserInfo4)) return;
 afterHoserGetHoserInfo4:
-    call.leave(v1, call.read<uint32_t>(call.sp() + 8));
+    call.leave(v1, as<ResetOldStyleReadFrame>(call.sp())->hoserSourceV14);
 v14Hoser:
     call.leave64(a3, call.read<uint64_t>(call.reg(v1)));
     call.leave64(a0, call.read<uint64_t>(call.reg(v1) + 8));
@@ -1239,7 +1241,7 @@ v14Hoser:
     call.write<uint64_t>(call.reg(v0) + 8, call.reg64(a0));
     call.write<uint64_t>(call.reg(v0) + 0x10, call.reg64(a1));
     call.write<uint64_t>(call.reg(v0) + 0x18, call.reg64(a2));
-    call.leave(a3, call.read<uint32_t>(call.sp() + 0x20));
+    call.leave(a3, as<ResetOldStyleReadFrame>(call.sp())->hoserEndV14);
     call.leave(v1, call.reg(v1) + 0x20);
     call.leave(v0, call.reg(v0) + 0x20);
     if (call.reg64(v1) != call.reg64(a3))
@@ -1247,7 +1249,7 @@ v14Hoser:
         if (call.checkpoint(32, kV14Hoser)) return;
         goto v14Hoser;
     }
-    call.leave(a0, call.read<uint32_t>(call.sp() + 0x2c));
+    call.leave(a0, as<ResetOldStyleReadFrame>(call.sp())->colorsV14);
     if (call.callGuest(8, kCsColorLoad, kAfterLoad)) return;
 afterLoad:
     call.leave(v0, 1);
@@ -1255,17 +1257,17 @@ afterLoad:
 unknownVersion:
     call.leave(v0, 0);
 finish:
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0xd0));
-    call.leave64(fp, call.read<uint64_t>(call.sp() + 0xc0));
-    call.leave64(s7, call.read<uint64_t>(call.sp() + 0xb0));
-    call.leave64(s6, call.read<uint64_t>(call.sp() + 0xa0));
-    call.leave64(s5, call.read<uint64_t>(call.sp() + 0x90));
-    call.leave64(s4, call.read<uint64_t>(call.sp() + 0x80));
-    call.leave64(s3, call.read<uint64_t>(call.sp() + 0x70));
-    call.leave64(s2, call.read<uint64_t>(call.sp() + 0x60));
-    call.leave64(s1, call.read<uint64_t>(call.sp() + 0x50));
-    call.leave64(s0, call.read<uint64_t>(call.sp() + 0x40));
-    f[20] = call.read<uint32_t>(call.sp() + 0xe0);
+    call.leave64(ra, as<ResetOldStyleReadFrame>(call.sp())->savedRa);
+    call.leave64(fp, as<ResetOldStyleReadFrame>(call.sp())->savedFp);
+    call.leave64(s7, as<ResetOldStyleReadFrame>(call.sp())->savedS7);
+    call.leave64(s6, as<ResetOldStyleReadFrame>(call.sp())->savedS6);
+    call.leave64(s5, as<ResetOldStyleReadFrame>(call.sp())->savedS5);
+    call.leave64(s4, as<ResetOldStyleReadFrame>(call.sp())->savedS4);
+    call.leave64(s3, as<ResetOldStyleReadFrame>(call.sp())->savedS3);
+    call.leave64(s2, as<ResetOldStyleReadFrame>(call.sp())->savedS2);
+    call.leave64(s1, as<ResetOldStyleReadFrame>(call.sp())->savedS1);
+    call.leave64(s0, as<ResetOldStyleReadFrame>(call.sp())->savedS0);
+    f[20] = as<ResetOldStyleReadFrame>(call.sp())->savedF20;
     call.leave(sp, call.sp() + 0xf0);
     return;
 }
@@ -1300,7 +1302,7 @@ TMB_ROUTINE(0x15ca20, "__tf5reset", calls, none)
     call.leave(v1, 0x750000);
     call.leave(v0, as<GameBss>(call.reg(v1) - 0x254000)->ti5reset[0]); // o__ti5reset
     call.leave(s0, call.reg(v1) + 0x1a30); // o__ti5reset
-    call.write<uint64_t>(call.sp() + 0x10, call.reg64(ra));
+    as<Ctor3Frame>(call.sp())->savedRa = call.reg64(ra);
     if (call.reg64(v0) != 0)
         goto afterRttisi;
      if (call.callGuest(8, kTf8resetcom, kAfterTf8resetcom)) return;
@@ -1312,7 +1314,7 @@ afterTf8resetcom:
     if (call.callGuest(8, kRttisi, kAfterRttisi)) return;
 afterRttisi:
     call.move(v0, s0);
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x10));
+    call.leave64(ra, as<Ctor3Frame>(call.sp())->savedRa);
     return finish();
 }
 TMB_RESUMES(0x15ca20, 0x15ca44u, 0x15ca58u);

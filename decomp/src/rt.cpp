@@ -14,12 +14,15 @@ using tmb::decomp::records::Vehicle;
 using tmb::decomp::sdata;
 #include "tmb/decomp/ps2float.h"
 #include "tmb/decomp/routine.h"
+#include "frames/rt.h"
 #include "records/Camera.h"
 #include "bozo/recomp.h"
 
 namespace sym = tmb::decomp::symbols;
 namespace ps2 = tmb::decomp::ps2;
 using tmb::decomp::Call;
+using namespace tmb::decomp::frames;
+using tmb::decomp::element;
 
 // rtReturnToShell(RtReturnReason, int)
 TMB_ROUTINE(0x15bb58, "rtReturnToShell__F14RtReturnReasoni", leaf, v0)
@@ -290,7 +293,7 @@ TMB_ROUTINE(0x15b450, "rtMain__Fi", calls, none)
     call.move(s7, a0);
     call.leave(s3, 0);
     call.leave(s0, 0);
-    call.write<uint64_t>(call.sp() + 0x50, call.reg64(s4));
+    as<RtMainFrame>(call.sp())->savedS4 = call.reg64(s4);
     if (call.callGuest(8, kViewGetNumViews, kAfterViewGetNumViews1)) return;
 afterViewGetNumViews1:
      if (call.callGuest(8, kViewGetNumViews, kAfterViewGetNumViews2)) return;
@@ -314,7 +317,7 @@ afterSceGsSyncV:
     call.leave(v1, 0x140000);
     call.leave(v0, call.reg64(v0) < 0x1ull);
     call.leave64(v1, call.reg64(v1) | 0xc0d0ull);
-    call.write<uint32_t>(call.sp(), call.reg(v0));
+    as<RtMainFrame>(call.sp())->evenField = call.reg(v0);
     call.leave(a0, call.reg(a0) + call.reg(v1));
     call.leave(s2, as<Camera>(call.reg(a0))->viewCount);
     call.move(s1, s2);
@@ -366,7 +369,7 @@ nextPlayerInput:
     // type: v0 TheGame 0x1b0000
     call.leave(s1, call.reg(s0) << 2);
     call.leave(v0, call.reg(v0) + call.reg(s1));
-    call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x28b0));
+    call.leave(v1, element<&TheGame::playerVehicles>(call.reg(v0) + 0x28b0));
     call.move(a0, a1);
     if (call.reg64(v1) == 0)
         goto nextPlayer;
@@ -386,7 +389,7 @@ afterInputGetInput:
     call.leave(v0, call.reg(v0) + call.reg(s2));
     // type: v0 TheGame 0x1b0000
     call.leave(v0, call.reg(v0) + call.reg(s1));
-    call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x28b0));
+    call.leave(v1, element<&TheGame::playerVehicles>(call.reg(v0) + 0x28b0));
     // type: v1 Vehicle
     as<Vehicle>(call.reg(v1))->padButtonsByte3 = call.reg(s4);
 inputChecked:
@@ -463,8 +466,8 @@ afterViewGetNumViews3:
     if (static_cast<int64_t>(call.reg64(fp)) <= 0)
         goto noViews;
     call.leave(v1, call.reg(s3) + 1);
-    call.write<uint32_t>(call.sp() + 4, call.reg(v0));
-    call.write<uint32_t>(call.sp() + 8, call.reg(v1));
+    as<RtMainFrame>(call.sp())->earlyFrame = call.reg(v0);
+    as<RtMainFrame>(call.sp())->nextFrameCount = call.reg(v1);
 nextView:
     call.move(a0, s0);
     if (call.callGuest(8, kViewGetDb, kAfterViewGetDb3)) return;
@@ -477,7 +480,7 @@ afterFlushCache:
     call.leave(a1, 0);
     if (call.callGuest(8, kSceGsSyncPath, kAfterSceGsSyncPath1)) return;
 afterSceGsSyncPath1:
-    call.leave(a0, call.read<uint32_t>(call.sp() + 4));
+    call.leave(a0, as<RtMainFrame>(call.sp())->earlyFrame);
     if (call.reg64(a0) == 0)
         goto swapBuffers;
     call.move(a0, s1);
@@ -522,7 +525,7 @@ afterIeGsHalfTexelOffsetOnOff:
             goto wholeOffset;
     }
     call.move(a1, s1);
-    call.leave(a3, call.read<uint32_t>(call.sp()));
+    call.leave(a3, as<RtMainFrame>(call.sp())->evenField);
     call.move(a0, s0);
     call.leave(v0, call.reg(v0) + call.reg(s6));
     call.move(a2, s3);
@@ -682,7 +685,7 @@ viewParticles:
     call.leave(a3, 0x2d00);
     call.leave(v0, call.reg(v0) + call.reg(v1));
     call.move(a0, s0);
-    call.leave(v1, call.read<uint32_t>(call.reg(v0)));
+    call.leave(v1, element<&TheGame::viewVehicle>(call.reg(v0)));
     call.leave(a2, 1);
     call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(v1), call.reg(a3)));
     call.leave(v1, call.reg(v0) + call.reg(a1));
@@ -743,13 +746,13 @@ viewDone:
      goto frameEnd;
 noViews:
     call.leave(s3, call.reg(s3) + 1);
-    call.write<uint32_t>(call.sp() + 8, call.reg(s3));
+    as<RtMainFrame>(call.sp())->nextFrameCount = call.reg(s3);
     call.leave(a0, 0);
 frameEnd:
     call.leave(a1, 0);
     if (call.callGuest(8, kSceGsSyncPath, kAfterSceGsSyncPath3)) return;
 afterSceGsSyncPath3:
-    call.leave(s3, call.read<uint32_t>(call.sp() + 8));
+    call.leave(s3, as<RtMainFrame>(call.sp())->nextFrameCount);
     if (call.callGuest(8, kTimerEndOfRealTimeProcessing, kAfterTimerEndOfRealTimeProcessing2)) return;
 afterTimerEndOfRealTimeProcessing2:
     call.move(a0, sp);
@@ -789,18 +792,18 @@ afterCleanUpVehicles:
 afterAnimationRunGlobal2:
     call.leave(a0, 0x250000);
 leave:
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0xa0));
+    call.leave64(ra, as<RtMainFrame>(call.sp())->savedRa);
     call.leave(v1, call.reg(a0) + 0x5b10);
-    call.leave64(fp, call.read<uint64_t>(call.sp() + 0x90));
+    call.leave64(fp, as<RtMainFrame>(call.sp())->savedFp);
     call.leave(v0, as<GameData>(call.reg(v1) - 0x20e10)->gRtReturn[2]);
-    call.leave64(s7, call.read<uint64_t>(call.sp() + 0x80));
-    call.leave64(s6, call.read<uint64_t>(call.sp() + 0x70));
-    call.leave64(s5, call.read<uint64_t>(call.sp() + 0x60));
-    call.leave64(s4, call.read<uint64_t>(call.sp() + 0x50));
-    call.leave64(s3, call.read<uint64_t>(call.sp() + 0x40));
-    call.leave64(s2, call.read<uint64_t>(call.sp() + 0x30));
-    call.leave64(s1, call.read<uint64_t>(call.sp() + 0x20));
-    call.leave64(s0, call.read<uint64_t>(call.sp() + 0x10));
+    call.leave64(s7, as<RtMainFrame>(call.sp())->savedS7);
+    call.leave64(s6, as<RtMainFrame>(call.sp())->savedS6);
+    call.leave64(s5, as<RtMainFrame>(call.sp())->savedS5);
+    call.leave64(s4, as<RtMainFrame>(call.sp())->savedS4);
+    call.leave64(s3, as<RtMainFrame>(call.sp())->savedS3);
+    call.leave64(s2, as<RtMainFrame>(call.sp())->savedS2);
+    call.leave64(s1, as<RtMainFrame>(call.sp())->savedS1);
+    call.leave64(s0, as<RtMainFrame>(call.sp())->savedS0);
     as<GameData>(call.reg(a0) - 0x1b300)->gRtReturn[0] = 0; // gRtReturn
     call.leave(sp, call.sp() + 0xb0);
     return;
@@ -859,7 +862,7 @@ TMB_ROUTINE(0x15ba28, "rtPauseRT__Fv", calls, none)
     call.leave(v0, call.reg(a0) + call.reg(v0));
     call.leave(s1, 0);
 count:
-    call.write<uint64_t>(call.sp(), call.reg64(s0)); // s0's save sits after the resume label, as in the original
+    as<RtPauseRTFrame>(call.sp())->savedS0 = call.reg64(s0); // s0's save sits after the resume label, as in the original
     call.leave(v1, as<Camera>(call.reg(v0))->viewCount);
     call.leave(s2, 0);
     if (static_cast<int64_t>(call.reg64(v1)) <= 0)
@@ -921,18 +924,18 @@ playersDone:
     call.leave(v0, call.reg(a0) + call.reg(v0));
     // type: v0 TheGame 0x1a8000
     call.leave(v1, as<TheGame>(call.reg(v0) - 0x1a8000)->gameMode);
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x40));
+    call.leave64(ra, as<RtPauseRTFrame>(call.sp())->savedRa);
     if (call.reg64(v1) != 0)
         goto returnReason2;
     call.leave(a0, 1);
-    call.leave64(s3, call.read<uint64_t>(call.sp() + 0x30));
+    call.leave64(s3, as<RtPauseRTFrame>(call.sp())->savedS3);
     call.leave(a1, 1);
     call.close64(0x50, {{s2, 0x20}, {s1, 0x10}, {s0, 0}});
     call.jumpGuest(kRtReturnToShell);
     return;
 returnReason2:
     call.leave(a0, 2);
-    call.leave64(s3, call.read<uint64_t>(call.sp() + 0x30));
+    call.leave64(s3, as<RtPauseRTFrame>(call.sp())->savedS3);
     call.leave(a1, 0);
     call.close64(0x50, {{s2, 0x20}, {s1, 0x10}, {s0, 0}});
     call.jumpGuest(kRtReturnToShell);
@@ -991,10 +994,10 @@ TMB_ROUTINE(0x15bb80, "rtTimeToReturnToShell__Fi", calls, none)
     call.leave(sp, call.sp() - 0x40);
     call.leave(v0, as<GameData>(call.reg(v1) - 0x1b300)->gRtReturn[0]); // gRtReturn
     call.leave(a1, call.reg(v1) + 0x5b10); // gRtReturn
-    call.write<uint64_t>(call.sp() + 0x30, call.reg64(ra));
-    call.write<uint64_t>(call.sp() + 0x20, call.reg64(s2));
-    call.write<uint64_t>(call.sp() + 0x10, call.reg64(s1));
-    call.write<uint64_t>(call.sp(), call.reg64(s0));
+    as<RtTimeToReturnToShellFrame>(call.sp())->savedRa = call.reg64(ra);
+    as<RtTimeToReturnToShellFrame>(call.sp())->savedS2 = call.reg64(s2);
+    as<RtTimeToReturnToShellFrame>(call.sp())->savedS1 = call.reg64(s1);
+    as<RtTimeToReturnToShellFrame>(call.sp())->savedS0 = call.reg64(s0);
     if (call.reg64(v0) == 0)
         goto return0;
     call.leave(v0, as<GameData>(call.reg(a1) - 0x20e10)->gRtReturn[1]);
@@ -1061,10 +1064,10 @@ return1:
 return0:
     call.leave(v0, 0);
 finish:
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x30));
-    call.leave64(s2, call.read<uint64_t>(call.sp() + 0x20));
-    call.leave64(s1, call.read<uint64_t>(call.sp() + 0x10));
-    call.leave64(s0, call.read<uint64_t>(call.sp()));
+    call.leave64(ra, as<RtTimeToReturnToShellFrame>(call.sp())->savedRa);
+    call.leave64(s2, as<RtTimeToReturnToShellFrame>(call.sp())->savedS2);
+    call.leave64(s1, as<RtTimeToReturnToShellFrame>(call.sp())->savedS1);
+    call.leave64(s0, as<RtTimeToReturnToShellFrame>(call.sp())->savedS0);
     call.leave(sp, call.sp() + 0x40);
     return;
 }
@@ -1133,7 +1136,7 @@ afterSavePlayerState:
         call.leave(v0, 2);
         goto level2Or3;
     }
-    call.leave64(ra, call.read<uint64_t>(call.sp()));
+    call.leave64(ra, as<RtShutdownFrame>(call.sp())->savedRa);
     if (call.reg64(a0) == 0)
         goto suburb;
      goto other;
@@ -1144,7 +1147,7 @@ level2Or3:
         if (c)
             goto freeway;
     }
-    call.leave64(ra, call.read<uint64_t>(call.sp()));
+    call.leave64(ra, as<RtShutdownFrame>(call.sp())->savedRa);
     if (call.reg64(a0) == call.reg64(v0))
         goto prison;
      goto other;

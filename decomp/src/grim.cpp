@@ -13,12 +13,14 @@ using tmb::decomp::records::GrimLanding;
 using tmb::decomp::as;
 using tmb::decomp::records::Vehicle;
 #include "tmb/decomp/routine.h"
+#include "frames/grim.h"
 #include "bozo/recomp.h"
 
 #include <cstdint>
 
 namespace sym = tmb::decomp::symbols;
 using tmb::decomp::Call;
+using namespace tmb::decomp::frames;
 
 // void Vehicle::grimPauseAll(void): animationPause on the vehicle's handle (index +0x20a4, 12-byte handles) in each
 // of grimHandlebar, grimAirborne and grimLanding; the last by a tail jump.
@@ -498,7 +500,7 @@ TMB_ROUTINE(0x136468, "grimInit__7Vehicle", calls, none)
     // grimState;
     call.leave(s2, 0xc);
     call.leave(a3, 0x500000);
-    call.write<uint32_t>(call.sp() + 0x40, f[20]);
+    as<VehicleGrimInitFrame>(call.sp())->savedF20 = f[20];
     call.move(s0, a0);
     call.leave(a0, 0x500000);
     call.leave(a0, call.reg(a0) - 0x3a58);
@@ -593,7 +595,7 @@ afterAnimationGetHandle3:
     call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(v0), call.reg(s2)));
     call.leave(a0, call.reg(v1) + call.reg(s1));
     call.leave(v1, as<GrimLanding>(call.reg(a0))->animSet);
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x30));
+    call.leave64(ra, as<VehicleGrimInitFrame>(call.sp())->savedRa);
     if (call.reg64(v1) == 0)
         goto noLanding;
     call.leave(at, 0x40000000); // 2.0f
@@ -601,21 +603,21 @@ afterAnimationGetHandle3:
      if (call.callGuest(8, kAnimationSetSpeed, kAfterAnimationSetSpeed3)) return;
 afterAnimationSetSpeed3:
     call.leave(a0, as<Vehicle>(call.reg(s0))->carId);
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x30));
+    call.leave64(ra, as<VehicleGrimInitFrame>(call.sp())->savedRa);
     call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(a0), call.reg(s2)));
-    call.leave64(s0, call.read<uint64_t>(call.sp()));
-    call.leave64(s2, call.read<uint64_t>(call.sp() + 0x20));
-    f[20] = call.read<uint32_t>(call.sp() + 0x40);
+    call.leave64(s0, as<VehicleGrimInitFrame>(call.sp())->savedS0);
+    call.leave64(s2, as<VehicleGrimInitFrame>(call.sp())->savedS2);
+    f[20] = as<VehicleGrimInitFrame>(call.sp())->savedF20;
     call.leave(a0, call.reg(v0) + call.reg(s1));
-    call.leave64(s1, call.read<uint64_t>(call.sp() + 0x10));
+    call.leave64(s1, as<VehicleGrimInitFrame>(call.sp())->savedS1);
     call.leave(sp, call.sp() + 0x50);
     call.jumpGuest(kAnimationPause);
     return;
 noLanding:
-    call.leave64(s2, call.read<uint64_t>(call.sp() + 0x20));
-    call.leave64(s1, call.read<uint64_t>(call.sp() + 0x10));
-    call.leave64(s0, call.read<uint64_t>(call.sp()));
-    f[20] = call.read<uint32_t>(call.sp() + 0x40);
+    call.leave64(s2, as<VehicleGrimInitFrame>(call.sp())->savedS2);
+    call.leave64(s1, as<VehicleGrimInitFrame>(call.sp())->savedS1);
+    call.leave64(s0, as<VehicleGrimInitFrame>(call.sp())->savedS0);
+    f[20] = as<VehicleGrimInitFrame>(call.sp())->savedF20;
     call.leave(sp, call.sp() + 0x50);
     return;
 }
@@ -667,11 +669,11 @@ TMB_ROUTINE(0x136618, "grimUpdate__7Vehicle", calls, none)
     call.leave(v1, 1);
     call.move(s1, a0);
     call.leave(v0, as<Vehicle>(call.reg(s1))->launcherWeapon);
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x40));
+    call.leave64(ra, as<VehicleGrimUpdateFrame>(call.sp())->savedRa);
     if (call.reg64(v0) == call.reg64(v1))
         goto done;
     call.leave(v0, as<Vehicle>(call.reg(s1))->specialRecover);
-    call.leave64(s3, call.read<uint64_t>(call.sp() + 0x30));
+    call.leave64(s3, as<VehicleGrimUpdateFrame>(call.sp())->savedS3);
     if (call.reg64(v0) != 0)
         goto exit;
     call.leave(a2, as<Vehicle>(call.reg(s1))->carId);
@@ -791,7 +793,7 @@ checkJump:
     call.leave(v0, call.reg(v0) - 0x3ad0);
     call.leave(v0, call.reg(a0) + call.reg(v0));
     call.leave(v1, as<GrimLanding>(call.reg(v0))->animSet);
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x40));
+    call.leave64(ra, as<VehicleGrimUpdateFrame>(call.sp())->savedRa);
     if (call.reg64(v1) == 0)
         goto done;
     call.leave(v0, as<Vehicle>(call.reg(s1))->airborne);
@@ -837,19 +839,19 @@ onGround:
     call.leave(a1, 1);
     call.leave(v1, call.reg(v1) + call.reg(v0));
     call.leave(a0, as<GameBss>(call.reg(v1) - 0x5f8)->grimState[0]);
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x40));
+    call.leave64(ra, as<VehicleGrimUpdateFrame>(call.sp())->savedRa);
     if (call.reg64(a0) != call.reg64(a1))
         goto done;
     call.move(a0, s1);
     if (call.callGuest(8, kGrimForceLanding, kAfterGrimForceLanding)) return;
 afterGrimForceLanding:
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x40));
+    call.leave64(ra, as<VehicleGrimUpdateFrame>(call.sp())->savedRa);
 done:
-    call.leave64(s3, call.read<uint64_t>(call.sp() + 0x30));
+    call.leave64(s3, as<VehicleGrimUpdateFrame>(call.sp())->savedS3);
 exit:
-    call.leave64(s2, call.read<uint64_t>(call.sp() + 0x20));
-    call.leave64(s1, call.read<uint64_t>(call.sp() + 0x10));
-    call.leave64(s0, call.read<uint64_t>(call.sp()));
+    call.leave64(s2, as<VehicleGrimUpdateFrame>(call.sp())->savedS2);
+    call.leave64(s1, as<VehicleGrimUpdateFrame>(call.sp())->savedS1);
+    call.leave64(s0, as<VehicleGrimUpdateFrame>(call.sp())->savedS0);
     call.leave(sp, call.sp() + 0x50);
     return;
 }

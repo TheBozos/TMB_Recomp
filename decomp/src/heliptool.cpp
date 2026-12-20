@@ -13,12 +13,14 @@ using tmb::decomp::records::Helicopter;
 #include "smalldata.h"
 using tmb::decomp::sdata;
 #include "tmb/decomp/routine.h"
+#include "frames/heliptool.h"
 #include "bozo/recomp.h"
 
 #include <cstdint>
 
 namespace sym = tmb::decomp::symbols;
 using tmb::decomp::Call;
+using namespace tmb::decomp::frames;
 
 // void HeliPTool::loadPoints(void): reads the level's helicopter points: the file name from the level name
 // (getLevelName(shell); formatFilename(sp, "pts", name, "hli")), read to 0x900000 (0x1c21d0). Missing (-2): "Helicopter
@@ -70,7 +72,7 @@ TMB_ROUTINE(0x139580, "loadPoints__9HeliPTool", calls, none)
     call.leave(a0, sdata->shell);
     call.leave(s0, 0x500000);
     call.leave(s0, call.reg(s0) - 0x55f8);
-    call.write<uint64_t>(call.sp() + 0x30, call.reg64(s1));
+    as<HeliPToolLoadPointsFrame>(call.sp())->savedS1 = call.reg64(s1);
     if (call.callGuest(8, kGetLevelName, kAfterGetLevelName)) return;
 afterGetLevelName:
     call.leave(a3, 0x500000);
@@ -95,7 +97,7 @@ afterRead:
     call.leave(a0, call.reg(a0) + 0x56f8);
     if (call.callGuest(8, kPrintf21d1c8, kAfterReportMissing)) return;
 afterReportMissing:
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x80));
+    call.leave64(ra, as<HeliPToolLoadPointsFrame>(call.sp())->savedRa);
     goto done;
 checkVersion:
     call.leave(v1, 0x1a0000);
@@ -113,7 +115,7 @@ checkVersion:
     call.leave64(a2, call.reg64(a2) | 0x2001ull);
     if (call.callGuest(8, kPrintf21d1c8, kAfterReportVersion)) return;
 afterReportVersion:
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x80));
+    call.leave64(ra, as<HeliPToolLoadPointsFrame>(call.sp())->savedRa);
     goto done;
 readPoints:
     call.leave(v0, 0x900000);
@@ -149,7 +151,7 @@ afterCopyRow:
     if (call.callGuest(8, kMemcpy21d008, kAfterCopyGrid)) return;
 afterCopyGrid:
     call.leave(s0, as<TheGame>(call.reg(s4) - 0x1a9c20)->heliCount);
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x80));
+    call.leave64(ra, as<HeliPToolLoadPointsFrame>(call.sp())->savedRa);
     if (call.reg64(s0) == 0)
         goto done;
 nextHeli:
@@ -171,14 +173,14 @@ afterRegen:
         if (call.checkpoint(32, kNextHeli)) return;
         goto nextHeli;
     }
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x80));
+    call.leave64(ra, as<HeliPToolLoadPointsFrame>(call.sp())->savedRa);
 done:
-    call.leave64(s5, call.read<uint64_t>(call.sp() + 0x70));
-    call.leave64(s4, call.read<uint64_t>(call.sp() + 0x60));
-    call.leave64(s3, call.read<uint64_t>(call.sp() + 0x50));
-    call.leave64(s2, call.read<uint64_t>(call.sp() + 0x40));
-    call.leave64(s1, call.read<uint64_t>(call.sp() + 0x30));
-    call.leave64(s0, call.read<uint64_t>(call.sp() + 0x20));
+    call.leave64(s5, as<HeliPToolLoadPointsFrame>(call.sp())->savedS5);
+    call.leave64(s4, as<HeliPToolLoadPointsFrame>(call.sp())->savedS4);
+    call.leave64(s3, as<HeliPToolLoadPointsFrame>(call.sp())->savedS3);
+    call.leave64(s2, as<HeliPToolLoadPointsFrame>(call.sp())->savedS2);
+    call.leave64(s1, as<HeliPToolLoadPointsFrame>(call.sp())->savedS1);
+    call.leave64(s0, as<HeliPToolLoadPointsFrame>(call.sp())->savedS0);
     call.leave(sp, call.sp() + 0x90);
     return;
 }

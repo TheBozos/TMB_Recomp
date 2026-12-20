@@ -19,12 +19,14 @@ using tmb::decomp::records::ShellInfo;
 using tmb::decomp::sdata;
 #include "tmb/decomp/ps2float.h"
 #include "tmb/decomp/routine.h"
+#include "frames/ui.h"
 #include "tmb/decomp/lifted.h"
 #include "bozo/recomp.h"
 
 namespace sym = tmb::decomp::symbols;
 namespace ps2 = tmb::decomp::ps2;
 using tmb::decomp::Call;
+using namespace tmb::decomp::frames;
 using tmb::decomp::element;
 
 // offsetButtonLegend(float)
@@ -1609,10 +1611,10 @@ TMB_ROUTINE(0x199d58, "uiFadeCSAlpha__Fiiii", calls, none)
     {
         call.leave(a0, call.read<uint32_t>(item + 0x20));
         call.leave(v1, 0 - call.reg(a1));
-        call.leave(v0, call.read<uint8_t>(call.reg(a0) + 0xb) + call.reg(a1));
-        call.write<uint8_t>(call.reg(a0) + 0xb, static_cast<uint8_t>(call.reg(v0)));
+        call.leave(v0, as<HierCsPool>(call.reg(a0))->colorA + call.reg(a1));
+        as<HierCsPool>(call.reg(a0))->colorA = static_cast<uint8_t>(call.reg(v0));
         call.leave(a0, call.read<uint32_t>(item + 0x20));
-        call.leave(v0, call.read<uint8_t>(call.reg(a0) + 0xb));
+        call.leave(v0, as<HierCsPool>(call.reg(a0))->colorA);
         call.leave(v1, static_cast<int64_t>(call.reg64(v1)) < static_cast<int64_t>(call.reg64(v0)));
         if (call.reg64(v1) == 0)
             call.write<uint8_t>(call.reg(a0) + 0xb, 0);
@@ -2842,7 +2844,7 @@ TMB_ROUTINE(0x19ded0, "levelLoadCharBlurb__Fiif", calls, none)
     call.leave(v0, call.reg64(s0) < 0x15ull);
     f[0] = bozo::ps2f::toInt(f[12]);
     call.leave(a1, f[0]);
-    call.write<uint64_t>(call.sp() + 0xc10, call.reg64(s1));
+    as<LevelLoadCharBlurbFrame>(call.sp())->savedS1 = call.reg64(s1);
     if (call.reg64(v0) == 0)
         goto invalid;
     call.leave(v0, 0x4f0000);
@@ -2886,7 +2888,7 @@ invalid:
     call.leave(a0, call.reg(a0) - 0x35d0);
     if (call.callGuest(8, kPrintf, kInvalidReported)) return;
 invalidReported:
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0xc80));
+    call.leave64(ra, as<LevelLoadCharBlurbFrame>(call.sp())->savedRa);
     goto done;
 toCopy:
     call.leave(v1, 0x4f0000);
@@ -2993,16 +2995,16 @@ linePrinted:
         if (call.checkpoint(32, kLine)) return;
         goto line;
     }
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0xc80));
+    call.leave64(ra, as<LevelLoadCharBlurbFrame>(call.sp())->savedRa);
 done:
-    call.leave64(s7, call.read<uint64_t>(call.sp() + 0xc70));
-    call.leave64(s6, call.read<uint64_t>(call.sp() + 0xc60));
-    call.leave64(s5, call.read<uint64_t>(call.sp() + 0xc50));
-    call.leave64(s4, call.read<uint64_t>(call.sp() + 0xc40));
-    call.leave64(s3, call.read<uint64_t>(call.sp() + 0xc30));
-    call.leave64(s2, call.read<uint64_t>(call.sp() + 0xc20));
-    call.leave64(s1, call.read<uint64_t>(call.sp() + 0xc10));
-    call.leave64(s0, call.read<uint64_t>(call.sp() + 0xc00));
+    call.leave64(s7, as<LevelLoadCharBlurbFrame>(call.sp())->savedS7);
+    call.leave64(s6, as<LevelLoadCharBlurbFrame>(call.sp())->savedS6);
+    call.leave64(s5, as<LevelLoadCharBlurbFrame>(call.sp())->savedS5);
+    call.leave64(s4, as<LevelLoadCharBlurbFrame>(call.sp())->savedS4);
+    call.leave64(s3, as<LevelLoadCharBlurbFrame>(call.sp())->savedS3);
+    call.leave64(s2, as<LevelLoadCharBlurbFrame>(call.sp())->savedS2);
+    call.leave64(s1, as<LevelLoadCharBlurbFrame>(call.sp())->savedS1);
+    call.leave64(s0, as<LevelLoadCharBlurbFrame>(call.sp())->savedS0);
     call.leave(sp, call.sp() + 0xc90);
     return;
 }
@@ -3265,7 +3267,7 @@ picked:
     goto done;
 notX:
     call.leave(v0, sdata->triangle_btn);
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x30));
+    call.leave64(ra, as<UiGameModes_1PFrame>(call.sp())->savedRa);
     if (call.reg64(v0) == 0)
         goto restore;
     call.leave(v0, sdata->shell);
@@ -3275,10 +3277,10 @@ notX:
     sdata->flashEnable = call.reg(s2);
     call.leave64(a0, call.reg64(a0) | 0xa144ull);
     call.leave(a0, call.reg(v0) + call.reg(a0));
-    call.leave64(s2, call.read<uint64_t>(call.sp() + 0x20));
+    call.leave64(s2, as<UiGameModes_1PFrame>(call.sp())->savedS2);
     call.leave(a1, 3);
-    call.leave64(s1, call.read<uint64_t>(call.sp() + 0x10));
-    call.leave64(s0, call.read<uint64_t>(call.sp()));
+    call.leave64(s1, as<UiGameModes_1PFrame>(call.sp())->savedS1);
+    call.leave64(s0, as<UiGameModes_1PFrame>(call.sp())->savedS0);
     sdata->nextMovie = call.reg(v1);
     sdata->buttonToFlash = call.reg(v1);
     sdata->nextScreen = 0;
@@ -3286,11 +3288,11 @@ notX:
     call.jumpGuest(kPlayShellSFXSound);
     return;
 done:
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x30));
+    call.leave64(ra, as<UiGameModes_1PFrame>(call.sp())->savedRa);
 restore:
-    call.leave64(s2, call.read<uint64_t>(call.sp() + 0x20));
-    call.leave64(s1, call.read<uint64_t>(call.sp() + 0x10));
-    call.leave64(s0, call.read<uint64_t>(call.sp()));
+    call.leave64(s2, as<UiGameModes_1PFrame>(call.sp())->savedS2);
+    call.leave64(s1, as<UiGameModes_1PFrame>(call.sp())->savedS1);
+    call.leave64(s0, as<UiGameModes_1PFrame>(call.sp())->savedS0);
     call.leave(sp, call.sp() + 0x40);
     return;
 }
@@ -3336,12 +3338,12 @@ TMB_ROUTINE(0x19a710, "uiFilmClutter__FP8_fvectorT0", calls, none)
     call.leave(a0, sdata->shell);
     call.leave(v1, sdata->clutterDelay);
     call.leave(v0, call.reg(v0) + 1);
-    call.write<uint64_t>(call.sp() + 0x10, call.reg64(s1));
-    call.write<uint64_t>(call.sp(), call.reg64(s0));
+    as<UiFilmClutterFrame>(call.sp())->savedS1 = call.reg64(s1);
+    as<UiFilmClutterFrame>(call.sp())->savedS0 = call.reg64(s0);
     call.leave(s1, call.reg(a0) + 0x1fc0);
-    call.write<uint64_t>(call.sp() + 0x30, call.reg64(ra));
+    as<UiFilmClutterFrame>(call.sp())->savedRa = call.reg64(ra);
     call.leave(s0, call.reg(a0) + 0x2110);
-    call.write<uint64_t>(call.sp() + 0x20, call.reg64(s2));
+    as<UiFilmClutterFrame>(call.sp())->savedS2 = call.reg64(s2);
     call.leave(v1, static_cast<int64_t>(call.reg64(v0)) < static_cast<int64_t>(call.reg64(v1)));
     sdata->clutterDelayCnt = call.reg(v0);
     if (call.reg64(v1) != 0)
@@ -3553,7 +3555,7 @@ back:
     as<HierCsPool>(call.reg(v1))->positionX = f[0];
     goto done;
 notScreen9:
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x30));
+    call.leave64(ra, as<UiFilmClutterFrame>(call.sp())->savedRa);
     if (call.reg64(v1) != call.reg64(v0))
         goto restore;
     call.leave(at, 0x457a0000); // 4000.0f
@@ -3569,11 +3571,11 @@ side:
     as<HierCsPool>(call.reg(v0))->positionZ = f[0];
     as<HierCsPool>(call.reg(v0))->positionX = f[2];
 done:
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x30));
+    call.leave64(ra, as<UiFilmClutterFrame>(call.sp())->savedRa);
 restore:
-    call.leave64(s2, call.read<uint64_t>(call.sp() + 0x20));
-    call.leave64(s1, call.read<uint64_t>(call.sp() + 0x10));
-    call.leave64(s0, call.read<uint64_t>(call.sp()));
+    call.leave64(s2, as<UiFilmClutterFrame>(call.sp())->savedS2);
+    call.leave64(s1, as<UiFilmClutterFrame>(call.sp())->savedS1);
+    call.leave64(s0, as<UiFilmClutterFrame>(call.sp())->savedS0);
     call.leave(sp, call.sp() + 0x40);
     return;
 }
@@ -3670,7 +3672,7 @@ TMB_ROUTINE(0x19cb20, "printHighScore__Fi", calls, none)
     call.move(s3, a0);
     call.leave64(v1, ctx->hi);
     call.leave64(t0, ctx->lo);
-    call.write<uint32_t>(call.sp() + 0x30, call.reg(v1));
+    as<PrintHighScoreFrame>(call.sp())->units = call.reg(v1);
     if (call.reg64(v0) == 0)
     {
         ctx->pc = 0x19cb8c;
@@ -3729,22 +3731,22 @@ print:
     call.leave64(t0, tmb::decomp::lifted::ldr(call, (call.reg(t2) + 8), call.reg64(t0)));
     call.leave64(t1, tmb::decomp::lifted::ldl(call, (call.reg(t2) + 0x17), call.reg64(t1)));
     call.leave64(t1, tmb::decomp::lifted::ldr(call, (call.reg(t2) + 0x10), call.reg64(t1)));
-    tmb::decomp::lifted::sdl(call, (call.sp() + 7), call.reg64(v0));
+    tmb::decomp::lifted::sdl(call, (call.sp() + offsetof(PrintHighScoreFrame, digitsDw0End)), call.reg64(v0));
     tmb::decomp::lifted::sdr(call, call.sp(), call.reg64(v0));
-    tmb::decomp::lifted::sdl(call, (call.sp() + 0xf), call.reg64(t0));
-    tmb::decomp::lifted::sdr(call, (call.sp() + 8), call.reg64(t0));
-    tmb::decomp::lifted::sdl(call, (call.sp() + 0x17), call.reg64(t1));
-    tmb::decomp::lifted::sdr(call, (call.sp() + 0x10), call.reg64(t1));
+    tmb::decomp::lifted::sdl(call, (call.sp() + offsetof(PrintHighScoreFrame, digitsDw1End)), call.reg64(t0));
+    tmb::decomp::lifted::sdr(call, (call.sp() + offsetof(PrintHighScoreFrame, digits23)), call.reg64(t0));
+    tmb::decomp::lifted::sdl(call, (call.sp() + offsetof(PrintHighScoreFrame, digitsDw2End)), call.reg64(t1));
+    tmb::decomp::lifted::sdr(call, (call.sp() + offsetof(PrintHighScoreFrame, digits45)), call.reg64(t1));
     call.leave64(v0, tmb::decomp::lifted::ldl(call, (call.reg(t2) + 0x1f), call.reg64(v0)));
     call.leave64(v0, tmb::decomp::lifted::ldr(call, (call.reg(t2) + 0x18), call.reg64(v0)));
     call.leave64(t0, tmb::decomp::lifted::ldl(call, (call.reg(t2) + 0x27), call.reg64(t0)));
     call.leave64(t0, tmb::decomp::lifted::ldr(call, (call.reg(t2) + 0x20), call.reg64(t0)));
     call.leave(t1, as<GameConst>(call.reg(t2) - 0x7ee0)->highScoreDigits[10]);
-    tmb::decomp::lifted::sdl(call, (call.sp() + 0x1f), call.reg64(v0));
-    tmb::decomp::lifted::sdr(call, (call.sp() + 0x18), call.reg64(v0));
-    tmb::decomp::lifted::sdl(call, (call.sp() + 0x27), call.reg64(t0));
-    tmb::decomp::lifted::sdr(call, (call.sp() + 0x20), call.reg64(t0));
-    call.write<uint32_t>(call.sp() + 0x28, call.reg(t1));
+    tmb::decomp::lifted::sdl(call, (call.sp() + offsetof(PrintHighScoreFrame, digitsDw3End)), call.reg64(v0));
+    tmb::decomp::lifted::sdr(call, (call.sp() + offsetof(PrintHighScoreFrame, digits67)), call.reg64(v0));
+    tmb::decomp::lifted::sdl(call, (call.sp() + offsetof(PrintHighScoreFrame, digitsDw4End)), call.reg64(t0));
+    tmb::decomp::lifted::sdr(call, (call.sp() + offsetof(PrintHighScoreFrame, digits89)), call.reg64(t0));
+    as<PrintHighScoreFrame>(call.sp())->digitBlank = call.reg(t1);
     call.leave(a3, 0x1c);
     if (call.callGuest(8, kFontSetColor, kColoured)) return;
 coloured:
@@ -3852,7 +3854,7 @@ bigTens:
     call.move(a2, s2);
     if (call.callGuest(8, kFontSetCursorAtSubPixel, kBigUnitsAt)) return;
 bigUnitsAt:
-    call.leave(v0, call.read<uint32_t>(call.sp() + 0x30));
+    call.leave(v0, as<PrintHighScoreFrame>(call.sp())->units);
     call.leave(a0, 0);
     call.leave(v1, call.reg(v0) << 2);
     call.leave(v0, call.sp() + call.reg(v1));
@@ -3870,7 +3872,7 @@ bigSuffixAt:
     call.leave(a0, 0);
     if (call.callGuest(8, kFontSpritePrintCentered, kBigSuffix)) return;
 bigSuffix:
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0xd0));
+    call.leave64(ra, as<PrintHighScoreFrame>(call.sp())->savedRa);
     goto done;
 fiveDigits:
     call.leave(s1, call.reg(s1) << 4);
@@ -3930,24 +3932,24 @@ tens:
     call.leave(a1, call.reg(a1) << 4);
     if (call.callGuest(8, kFontSetCursorAtSubPixel, kUnitsAt)) return;
 unitsAt:
-    call.leave(t0, call.read<uint32_t>(call.sp() + 0x30));
+    call.leave(t0, as<PrintHighScoreFrame>(call.sp())->units);
     call.leave(a0, 0);
     call.leave(v1, call.reg(t0) << 2);
     call.leave(v0, call.sp() + call.reg(v1));
     call.leave(a1, call.read<uint32_t>(call.reg(v0)));
     if (call.callGuest(8, kFontSpritePrintCentered, kUnits)) return;
 units:
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0xd0));
+    call.leave64(ra, as<PrintHighScoreFrame>(call.sp())->savedRa);
 done:
-    call.leave64(fp, call.read<uint64_t>(call.sp() + 0xc0));
-    call.leave64(s7, call.read<uint64_t>(call.sp() + 0xb0));
-    call.leave64(s6, call.read<uint64_t>(call.sp() + 0xa0));
-    call.leave64(s5, call.read<uint64_t>(call.sp() + 0x90));
-    call.leave64(s4, call.read<uint64_t>(call.sp() + 0x80));
-    call.leave64(s3, call.read<uint64_t>(call.sp() + 0x70));
-    call.leave64(s2, call.read<uint64_t>(call.sp() + 0x60));
-    call.leave64(s1, call.read<uint64_t>(call.sp() + 0x50));
-    call.leave64(s0, call.read<uint64_t>(call.sp() + 0x40));
+    call.leave64(fp, as<PrintHighScoreFrame>(call.sp())->savedFp);
+    call.leave64(s7, as<PrintHighScoreFrame>(call.sp())->savedS7);
+    call.leave64(s6, as<PrintHighScoreFrame>(call.sp())->savedS6);
+    call.leave64(s5, as<PrintHighScoreFrame>(call.sp())->savedS5);
+    call.leave64(s4, as<PrintHighScoreFrame>(call.sp())->savedS4);
+    call.leave64(s3, as<PrintHighScoreFrame>(call.sp())->savedS3);
+    call.leave64(s2, as<PrintHighScoreFrame>(call.sp())->savedS2);
+    call.leave64(s1, as<PrintHighScoreFrame>(call.sp())->savedS1);
+    call.leave64(s0, as<PrintHighScoreFrame>(call.sp())->savedS0);
     call.leave(sp, call.sp() + 0xe0);
     return;
 }
@@ -4927,22 +4929,22 @@ TMB_ROUTINE(0x19cef8, "displayWarning__Fi", calls, none)
     call.move(s2, a0);
     call.leave(s3, 0x122);
     call.leave(s1, 0xd);
-    call.write<uint32_t>(call.sp() + 0x78, f[21]);
+    as<DisplayWarningFrame>(call.sp())->savedF21 = f[21];
     call.leave(s0, 0xc);
-    call.write<uint32_t>(call.sp() + 0x70, f[20]);
+    as<DisplayWarningFrame>(call.sp())->savedF20 = f[20];
     call.leave(a3, call.reg(v0) - 0x3940);
     call.leave64(a0, tmb::decomp::lifted::ldl(call, (call.reg(a3) + 7), call.reg64(a0)));
     call.leave64(a0, tmb::decomp::lifted::ldr(call, call.reg(a3), call.reg64(a0)));
     call.leave(a1, call.read<uint32_t>(call.reg(a3) + 8));
-    tmb::decomp::lifted::sdl(call, (call.sp() + 7), call.reg64(a0));
+    tmb::decomp::lifted::sdl(call, (call.sp() + offsetof(DisplayWarningFrame, msg1Dw0End)), call.reg64(a0));
     tmb::decomp::lifted::sdr(call, call.sp(), call.reg64(a0));
-    call.write<uint32_t>(call.sp() + 8, call.reg(a1));
+    as<DisplayWarningFrame>(call.sp())->msg1Line3 = call.reg(a1);
     call.leave(a0, 0);
     call.leave(a3, call.reg(v1) - 0x4f40);
     call.leave64(t0, tmb::decomp::lifted::ldl(call, (call.reg(a3) + 7), call.reg64(t0)));
     call.leave64(t0, tmb::decomp::lifted::ldr(call, call.reg(a3), call.reg64(t0)));
-    tmb::decomp::lifted::sdl(call, (call.sp() + 0x17), call.reg64(t0));
-    tmb::decomp::lifted::sdr(call, (call.sp() + 0x10), call.reg64(t0));
+    tmb::decomp::lifted::sdl(call, (call.sp() + offsetof(DisplayWarningFrame, msg2Dw0End)), call.reg64(t0));
+    tmb::decomp::lifted::sdr(call, (call.sp() + offsetof(DisplayWarningFrame, msg2Line1)), call.reg64(t0));
     call.leave(a1, 0x1a);
     if (call.callGuest(8, kFontSetSize, kSizeSet)) return;
 sizeSet:
@@ -5003,7 +5005,7 @@ carSized:
     call.leave(a2, 0x350);
     if (call.callGuest(8, kFontSetCursorAtSubPixel, kCarLine1At)) return;
 carLine1At:
-    call.leave(a1, call.read<uint32_t>(call.sp()));
+    call.leave(a1, as<DisplayWarningFrame>(call.sp())->msg1Line1);
     call.leave(a0, 0);
     if (call.callGuest(8, kFontSpritePrintCentered, kCarLine1Printed)) return;
 carLine1Printed:
@@ -5012,7 +5014,7 @@ carLine1Printed:
     call.leave(a2, 0x470);
     if (call.callGuest(8, kFontSetCursorAtSubPixel, kCarLine2At)) return;
 carLine2At:
-    call.leave(a1, call.read<uint32_t>(call.sp() + 4));
+    call.leave(a1, as<DisplayWarningFrame>(call.sp())->msg1Line2);
     call.leave(a0, 0);
     if (call.callGuest(8, kFontSpritePrintCentered, kCarLine2Printed)) return;
 carLine2Printed:
@@ -5023,7 +5025,7 @@ carLine2Printed:
     call.leave(a2, call.reg(a2) + 0x350);
     if (call.callGuest(8, kFontSetCursorAtSubPixel, kCarLine3At)) return;
 carLine3At:
-    call.leave(a1, call.read<uint32_t>(call.sp() + 8));
+    call.leave(a1, as<DisplayWarningFrame>(call.sp())->msg1Line3);
     goto printLastLine;
 msgTeam:
     f[2] = call.reg(s0);
@@ -5055,7 +5057,7 @@ teamSized:
     call.leave(a2, 0x15c0);
     if (call.callGuest(8, kFontSetCursorAtSubPixel, kTeamLine1At)) return;
 teamLine1At:
-    call.leave(a1, call.read<uint32_t>(call.sp() + 0x10));
+    call.leave(a1, as<DisplayWarningFrame>(call.sp())->msg2Line1);
     call.leave(a0, 0);
     if (call.callGuest(8, kFontSpritePrintCentered, kTeamLine1Printed)) return;
 teamLine1Printed:
@@ -5064,12 +5066,12 @@ teamLine1Printed:
     call.leave(a2, 0x16e0);
     if (call.callGuest(8, kFontSetCursorAtSubPixel, kTeamLine2At)) return;
 teamLine2At:
-    call.leave(a1, call.read<uint32_t>(call.sp() + 0x14));
+    call.leave(a1, as<DisplayWarningFrame>(call.sp())->msg2Line2);
 printLastLine:
     call.leave(a0, 0);
     if (call.callGuest(8, kFontSpritePrintCentered, kLastLinePrinted)) return;
 lastLinePrinted:
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x60));
+    call.leave64(ra, as<DisplayWarningFrame>(call.sp())->savedRa);
     goto restore;
 msgPad2:
     f[2] = call.reg(s0);
@@ -5106,7 +5108,7 @@ pad2Line1At:
     call.leave(a1, call.reg(a1) - 0x3900);
     if (call.callGuest(8, kFontSpritePrintCentered, kPad2Line1Printed)) return;
 pad2Line1Printed:
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x60));
+    call.leave64(ra, as<DisplayWarningFrame>(call.sp())->savedRa);
     goto restore;
 msgNoPad:
     f[2] = call.reg(s0);
@@ -5143,7 +5145,7 @@ noPadLine1At:
     call.leave(a1, call.reg(a1) - 0x38e8);
     if (call.callGuest(8, kFontSpritePrintCentered, kNoPadLine1Printed)) return;
 noPadLine1Printed:
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x60));
+    call.leave64(ra, as<DisplayWarningFrame>(call.sp())->savedRa);
     goto restore;
 msgMultitap:
     f[3] = call.reg(s0);
@@ -5193,7 +5195,7 @@ multitapLine2At:
     call.leave(a1, call.reg(a1) - 0x3888);
     if (call.callGuest(8, kFontSpritePrintCentered, kMultitapLine2Printed)) return;
 multitapLine2Printed:
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x60));
+    call.leave64(ra, as<DisplayWarningFrame>(call.sp())->savedRa);
     goto restore;
 msgP1Unplugged:
     f[2] = call.reg(s0);
@@ -5230,7 +5232,7 @@ p1UnpluggedLine1At:
     call.leave(a1, call.reg(a1) - 0x3868);
     if (call.callGuest(8, kFontSpritePrintCentered, kP1UnpluggedLine1Printed)) return;
 p1UnpluggedLine1Printed:
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x60));
+    call.leave64(ra, as<DisplayWarningFrame>(call.sp())->savedRa);
     goto restore;
 msgP2Unplugged:
     f[2] = call.reg(s0);
@@ -5267,7 +5269,7 @@ p2UnpluggedLine1At:
     call.leave(a1, call.reg(a1) - 0x3848);
     if (call.callGuest(8, kFontSpritePrintCentered, kP2UnpluggedLine1Printed)) return;
 p2UnpluggedLine1Printed:
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x60));
+    call.leave64(ra, as<DisplayWarningFrame>(call.sp())->savedRa);
     goto restore;
 msgP3Unplugged:
     f[2] = call.reg(s0);
@@ -5304,7 +5306,7 @@ p3UnpluggedLine1At:
     call.leave(a1, call.reg(a1) - 0x3828);
     if (call.callGuest(8, kFontSpritePrintCentered, kP3UnpluggedLine1Printed)) return;
 p3UnpluggedLine1Printed:
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x60));
+    call.leave64(ra, as<DisplayWarningFrame>(call.sp())->savedRa);
     goto restore;
 msgP4Unplugged:
     f[2] = call.reg(s0);
@@ -5341,7 +5343,7 @@ p4UnpluggedLine1At:
     call.leave(a1, call.reg(a1) - 0x3808);
     if (call.callGuest(8, kFontSpritePrintCentered, kP4UnpluggedLine1Printed)) return;
 p4UnpluggedLine1Printed:
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x60));
+    call.leave64(ra, as<DisplayWarningFrame>(call.sp())->savedRa);
     goto restore;
 msgPressAny:
     f[2] = call.reg(s0);
@@ -5378,7 +5380,7 @@ pressAnyLine1At:
     call.leave(a1, call.reg(a1) - 0x37e8);
     if (call.callGuest(8, kFontSpritePrintCentered, kPressAnyLine1Printed)) return;
 pressAnyLine1Printed:
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x60));
+    call.leave64(ra, as<DisplayWarningFrame>(call.sp())->savedRa);
     goto restore;
 msgSuburbs:
     f[2] = call.reg(s0);
@@ -5425,7 +5427,7 @@ suburbsLine2At:
     call.leave(a1, call.reg(a1) - 0x37b8);
     if (call.callGuest(8, kFontSpritePrintCentered, kSuburbsLine2Printed)) return;
 suburbsLine2Printed:
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x60));
+    call.leave64(ra, as<DisplayWarningFrame>(call.sp())->savedRa);
     goto restore;
 msgSnowyKills:
     f[2] = call.reg(s0);
@@ -5472,7 +5474,7 @@ snowyKillsLine2At:
     call.leave(a1, call.reg(a1) - 0x3788);
     if (call.callGuest(8, kFontSpritePrintCentered, kSnowyKillsLine2Printed)) return;
 snowyKillsLine2Printed:
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x60));
+    call.leave64(ra, as<DisplayWarningFrame>(call.sp())->savedRa);
     goto restore;
 msgWarhawk:
     f[2] = call.reg(s0);
@@ -5519,7 +5521,7 @@ warhawkLine2At:
     call.leave(a1, call.reg(a1) - 0x3770);
     if (call.callGuest(8, kFontSpritePrintCentered, kWarhawkLine2Printed)) return;
 warhawkLine2Printed:
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x60));
+    call.leave64(ra, as<DisplayWarningFrame>(call.sp())->savedRa);
     goto restore;
 msgHighwayLoop:
     f[2] = call.reg(s0);
@@ -5566,7 +5568,7 @@ highwayLoopLine2At:
     call.leave(a1, call.reg(a1) - 0x3760);
     if (call.callGuest(8, kFontSpritePrintCentered, kHighwayLoopLine2Printed)) return;
 highwayLoopLine2Printed:
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x60));
+    call.leave64(ra, as<DisplayWarningFrame>(call.sp())->savedRa);
     goto restore;
 msgSnowyRoads:
     f[2] = call.reg(s0);
@@ -5613,7 +5615,7 @@ snowyRoadsLine2At:
     call.leave(a1, call.reg(a1) - 0x3748);
     if (call.callGuest(8, kFontSpritePrintCentered, kSnowyRoadsLine2Printed)) return;
 snowyRoadsLine2Printed:
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x60));
+    call.leave64(ra, as<DisplayWarningFrame>(call.sp())->savedRa);
     goto restore;
 msgSkyscrapers:
     f[2] = call.reg(s0);
@@ -5660,7 +5662,7 @@ skyscrapersLine2At:
     call.leave(a1, call.reg(a1) - 0x3730);
     if (call.callGuest(8, kFontSpritePrintCentered, kSkyscrapersLine2Printed)) return;
 skyscrapersLine2Printed:
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x60));
+    call.leave64(ra, as<DisplayWarningFrame>(call.sp())->savedRa);
     goto restore;
 msgDowntown:
     f[2] = call.reg(s0);
@@ -5707,7 +5709,7 @@ downtownLine2At:
     call.leave(a1, call.reg(a1) - 0x3718);
     if (call.callGuest(8, kFontSpritePrintCentered, kDowntownLine2Printed)) return;
 downtownLine2Printed:
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x60));
+    call.leave64(ra, as<DisplayWarningFrame>(call.sp())->savedRa);
     goto restore;
 msgJunkyard:
     f[2] = call.reg(s0);
@@ -5754,7 +5756,7 @@ junkyardLine2At:
     call.leave(a1, call.reg(a1) - 0x3700);
     if (call.callGuest(8, kFontSpritePrintCentered, kJunkyardLine2Printed)) return;
 junkyardLine2Printed:
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x60));
+    call.leave64(ra, as<DisplayWarningFrame>(call.sp())->savedRa);
     goto restore;
 msgJunkyardKills:
     f[2] = call.reg(s0);
@@ -5801,7 +5803,7 @@ junkyardKillsLine2At:
     call.leave(a1, call.reg(a1) - 0x36c8);
     if (call.callGuest(8, kFontSpritePrintCentered, kJunkyardKillsLine2Printed)) return;
 junkyardKillsLine2Printed:
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x60));
+    call.leave64(ra, as<DisplayWarningFrame>(call.sp())->savedRa);
     goto restore;
 msgDriveInKills:
     f[2] = call.reg(s0);
@@ -5848,7 +5850,7 @@ driveInKillsLine2At:
     call.leave(a1, call.reg(a1) - 0x36b0);
     if (call.callGuest(8, kFontSpritePrintCentered, kDriveInKillsLine2Printed)) return;
 driveInKillsLine2Printed:
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x60));
+    call.leave64(ra, as<DisplayWarningFrame>(call.sp())->savedRa);
     goto restore;
 msgP1Turn:
     f[2] = call.reg(s0);
@@ -5885,7 +5887,7 @@ p1TurnLine1At:
     call.leave(a1, call.reg(a1) - 0x3690);
     if (call.callGuest(8, kFontSpritePrintCentered, kP1TurnLine1Printed)) return;
 p1TurnLine1Printed:
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x60));
+    call.leave64(ra, as<DisplayWarningFrame>(call.sp())->savedRa);
     goto restore;
 msgP2Turn:
     f[2] = call.reg(s0);
@@ -5922,21 +5924,21 @@ p2TurnLine1At:
     call.leave(a1, call.reg(a1) - 0x3678);
     if (call.callGuest(8, kFontSpritePrintCentered, kP2TurnLine1Printed)) return;
 p2TurnLine1Printed:
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x60));
+    call.leave64(ra, as<DisplayWarningFrame>(call.sp())->savedRa);
     goto restore;
 invalid:
     call.leave(a0, 0x4f0000);
     call.leave(a0, call.reg(a0) - 0x3660);
     if (call.callGuest(8, kPrintf, kNothingOrInvalid)) return;
 nothingOrInvalid:
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x60));
+    call.leave64(ra, as<DisplayWarningFrame>(call.sp())->savedRa);
 restore:
-    call.leave64(s3, call.read<uint64_t>(call.sp() + 0x50));
-    call.leave64(s2, call.read<uint64_t>(call.sp() + 0x40));
-    call.leave64(s1, call.read<uint64_t>(call.sp() + 0x30));
-    call.leave64(s0, call.read<uint64_t>(call.sp() + 0x20));
-    f[21] = call.read<uint32_t>(call.sp() + 0x78);
-    f[20] = call.read<uint32_t>(call.sp() + 0x70);
+    call.leave64(s3, as<DisplayWarningFrame>(call.sp())->savedS3);
+    call.leave64(s2, as<DisplayWarningFrame>(call.sp())->savedS2);
+    call.leave64(s1, as<DisplayWarningFrame>(call.sp())->savedS1);
+    call.leave64(s0, as<DisplayWarningFrame>(call.sp())->savedS0);
+    f[21] = as<DisplayWarningFrame>(call.sp())->savedF21;
+    f[20] = as<DisplayWarningFrame>(call.sp())->savedF20;
     call.leave(sp, call.sp() + 0x80);
     return;
 }
@@ -6021,13 +6023,13 @@ TMB_ROUTINE(0x193ea8, "uiPlayEndMovie__Fv", calls, none)
     f[13] = as<GameData>(call.reg(v1) - 0x24b300)->pov_y[29]; // pov_y[29]
     f[14] = as<GameData>(call.reg(a0) - 0x24b300)->pov_z[29]; // pov_z[29]
     // pov_z+0x74;
-    call.write<uint64_t>(call.sp() + 0x30, call.reg64(s3));
-    call.write<uint64_t>(call.sp() + 0x20, call.reg64(s2));
-    call.write<uint64_t>(call.sp() + 0x10, call.reg64(s1));
+    as<UiPlayEndMovieFrame>(call.sp())->savedS3 = call.reg64(s3);
+    as<UiPlayEndMovieFrame>(call.sp())->savedS2 = call.reg64(s2);
+    as<UiPlayEndMovieFrame>(call.sp())->savedS1 = call.reg64(s1);
     call.leave(s2, 0);
-    call.write<uint64_t>(call.sp() + 0x40, call.reg64(ra));
+    as<UiPlayEndMovieFrame>(call.sp())->savedRa = call.reg64(ra);
     call.leave(s1, 0);
-    call.write<uint64_t>(call.sp(), call.reg64(s0));
+    as<UiPlayEndMovieFrame>(call.sp())->savedS0 = call.reg64(s0);
     if (call.callGuest(8, kSetPov, kPovSet)) return;
 povSet:
     call.leave(v0, sdata->movieTimer);
@@ -6405,11 +6407,11 @@ checkInterruption:
         goto restore;
     sdata->gAllowInteruption = call.reg(v0);
 restore:
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x40));
-    call.leave64(s3, call.read<uint64_t>(call.sp() + 0x30));
-    call.leave64(s2, call.read<uint64_t>(call.sp() + 0x20));
-    call.leave64(s1, call.read<uint64_t>(call.sp() + 0x10));
-    call.leave64(s0, call.read<uint64_t>(call.sp()));
+    call.leave64(ra, as<UiPlayEndMovieFrame>(call.sp())->savedRa);
+    call.leave64(s3, as<UiPlayEndMovieFrame>(call.sp())->savedS3);
+    call.leave64(s2, as<UiPlayEndMovieFrame>(call.sp())->savedS2);
+    call.leave64(s1, as<UiPlayEndMovieFrame>(call.sp())->savedS1);
+    call.leave64(s0, as<UiPlayEndMovieFrame>(call.sp())->savedS0);
     call.leave(sp, call.sp() + 0x50);
     return;
 }
@@ -7070,7 +7072,7 @@ slideSwitch5:
     call.jumpGuest(kHierSetSwitch);
     return;
 finished:
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x30));
+    call.leave64(ra, as<LoadingBarBackgroundFrame>(call.sp())->savedRa);
     if (call.reg64(v0) != 0)
         goto restore;
     call.leave(v0, as<ShellInfo>(call.reg(s0) - 0x2110)->entries[0].item[8].cs);
@@ -7099,11 +7101,11 @@ charWidthSet:
     sdata->exitUi = call.reg(s0);
     sdata->playLegalMovies = 0;
 done:
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x30));
+    call.leave64(ra, as<LoadingBarBackgroundFrame>(call.sp())->savedRa);
 restore:
-    call.leave64(s2, call.read<uint64_t>(call.sp() + 0x20));
-    call.leave64(s1, call.read<uint64_t>(call.sp() + 0x10));
-    call.leave64(s0, call.read<uint64_t>(call.sp()));
+    call.leave64(s2, as<LoadingBarBackgroundFrame>(call.sp())->savedS2);
+    call.leave64(s1, as<LoadingBarBackgroundFrame>(call.sp())->savedS1);
+    call.leave64(s0, as<LoadingBarBackgroundFrame>(call.sp())->savedS0);
     call.leave(sp, call.sp() + 0x40);
     return;
 }
@@ -7441,16 +7443,16 @@ showChoice:
     call.leave(v1, call.reg(a1) << 2);
     call.leave(v0, call.reg(v0) + call.reg(v1));
     call.leave(v0, as<ShellInfo>(call.reg(v0) - 0x19be4)->menuChoice[0]);
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x30));
+    call.leave64(ra, as<UiTitle_MainFrame>(call.sp())->savedRa);
     if (call.reg64(v0) == call.reg64(a0))
         goto restore;
     call.leave(v1, 0x50);
     call.leave(v0, call.reg(v0) << 2);
     call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(a1), call.reg(v1)));
-    call.leave64(s2, call.read<uint64_t>(call.sp() + 0x20));
+    call.leave64(s2, as<UiTitle_MainFrame>(call.sp())->savedS2);
     call.leave(a1, 1);
-    call.leave64(s1, call.read<uint64_t>(call.sp() + 0x10));
-    call.leave64(s0, call.read<uint64_t>(call.sp()));
+    call.leave64(s1, as<UiTitle_MainFrame>(call.sp())->savedS1);
+    call.leave64(s0, as<UiTitle_MainFrame>(call.sp())->savedS0);
     call.leave(v0, call.reg(v0) + call.reg(v1));
     call.leave(v0, call.reg(t0) + call.reg(v0));
     call.leave(a0, as<MenuSwitchRow>(call.reg(v0) - 0xc)->item[3]);
@@ -7663,7 +7665,7 @@ notChoice5:
     call.jumpGuest(kPlayShellSFXSound);
     return;
 notChoice9:
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x30));
+    call.leave64(ra, as<UiTitle_MainFrame>(call.sp())->savedRa);
     if (call.reg64(v1) != call.reg64(v0))
         goto restore;
     call.leave(a0, 0x10000);
@@ -7718,11 +7720,11 @@ slidersBlanked:
     sdata->options_main_line = 0;
     sdata->displayResetValues = 0;
 noX:
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x30));
+    call.leave64(ra, as<UiTitle_MainFrame>(call.sp())->savedRa);
 restore:
-    call.leave64(s2, call.read<uint64_t>(call.sp() + 0x20));
-    call.leave64(s1, call.read<uint64_t>(call.sp() + 0x10));
-    call.leave64(s0, call.read<uint64_t>(call.sp()));
+    call.leave64(s2, as<UiTitle_MainFrame>(call.sp())->savedS2);
+    call.leave64(s1, as<UiTitle_MainFrame>(call.sp())->savedS1);
+    call.leave64(s0, as<UiTitle_MainFrame>(call.sp())->savedS0);
     call.leave(sp, call.sp() + 0x40);
     return;
 }
@@ -7801,12 +7803,12 @@ TMB_ROUTINE(0x194c60, "uiLoadLevel__Fv", calls, none)
     call.leave(v1, sdata->shell);
     call.leave(a0, 0x10000);
     call.leave(s0, 0x10000);
-    call.write<uint32_t>(call.sp() + 0x70, f[22]);
+    as<UiLoadLevelFrame>(call.sp())->savedF22 = f[22];
     call.leave64(s0, call.reg64(s0) | 0x8000ull);
-    call.write<uint32_t>(call.sp() + 0x68, f[21]);
+    as<UiLoadLevelFrame>(call.sp())->savedF21 = f[21];
     call.leave(v0, call.reg(v1) + call.reg(s0));
     // type: v0 ShellInfo 0x18000
-    call.write<uint32_t>(call.sp() + 0x60, f[20]);
+    as<UiLoadLevelFrame>(call.sp())->savedF20 = f[20];
     call.leave64(a0, call.reg64(a0) | 0x9ec0ull);
     call.leave(a0, call.reg(v1) + call.reg(a0));
     call.leave(a1, 1);
@@ -8139,18 +8141,18 @@ slid:
     if (call.reg64(a3) != call.reg64(v1))
         goto restoreRa;
     call.leave(a0, 0x10000);
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x50));
+    call.leave64(ra, as<UiLoadLevelFrame>(call.sp())->savedRa);
     call.leave64(a0, call.reg64(a0) | 0xa144ull);
-    call.leave64(s4, call.read<uint64_t>(call.sp() + 0x40));
-    call.leave64(s3, call.read<uint64_t>(call.sp() + 0x30));
+    call.leave64(s4, as<UiLoadLevelFrame>(call.sp())->savedS4);
+    call.leave64(s3, as<UiLoadLevelFrame>(call.sp())->savedS3);
     call.leave(a1, 0xd);
-    call.leave64(s2, call.read<uint64_t>(call.sp() + 0x20));
+    call.leave64(s2, as<UiLoadLevelFrame>(call.sp())->savedS2);
     call.leave(a0, call.reg(a2) + call.reg(a0));
-    call.leave64(s1, call.read<uint64_t>(call.sp() + 0x10));
-    call.leave64(s0, call.read<uint64_t>(call.sp()));
-    f[22] = call.read<uint32_t>(call.sp() + 0x70);
-    f[21] = call.read<uint32_t>(call.sp() + 0x68);
-    f[20] = call.read<uint32_t>(call.sp() + 0x60);
+    call.leave64(s1, as<UiLoadLevelFrame>(call.sp())->savedS1);
+    call.leave64(s0, as<UiLoadLevelFrame>(call.sp())->savedS0);
+    f[22] = as<UiLoadLevelFrame>(call.sp())->savedF22;
+    f[21] = as<UiLoadLevelFrame>(call.sp())->savedF21;
+    f[20] = as<UiLoadLevelFrame>(call.sp())->savedF20;
     call.leave(sp, call.sp() + 0x80);
     call.jumpGuest(kPlayShellSFXSound);
     return;
@@ -8158,7 +8160,7 @@ notSliding:
     call.leave(v0, 0x1c2);
 checkExit:
     call.leave(v0, static_cast<int64_t>(call.reg64(v0)) < static_cast<int64_t>(call.reg64(a3)));
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x50));
+    call.leave64(ra, as<UiLoadLevelFrame>(call.sp())->savedRa);
     if (call.reg64(v0) == 0)
         goto restore;
     call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x20));
@@ -8181,16 +8183,16 @@ cutOutCleared:
     as<HierCsPool>(call.reg(v0))->positionX = 0;
     as<HierCsPool>(call.reg(v0))->positionZ = f[0];
 restoreRa:
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x50));
+    call.leave64(ra, as<UiLoadLevelFrame>(call.sp())->savedRa);
 restore:
-    call.leave64(s4, call.read<uint64_t>(call.sp() + 0x40));
-    call.leave64(s3, call.read<uint64_t>(call.sp() + 0x30));
-    call.leave64(s2, call.read<uint64_t>(call.sp() + 0x20));
-    call.leave64(s1, call.read<uint64_t>(call.sp() + 0x10));
-    call.leave64(s0, call.read<uint64_t>(call.sp()));
-    f[22] = call.read<uint32_t>(call.sp() + 0x70);
-    f[21] = call.read<uint32_t>(call.sp() + 0x68);
-    f[20] = call.read<uint32_t>(call.sp() + 0x60);
+    call.leave64(s4, as<UiLoadLevelFrame>(call.sp())->savedS4);
+    call.leave64(s3, as<UiLoadLevelFrame>(call.sp())->savedS3);
+    call.leave64(s2, as<UiLoadLevelFrame>(call.sp())->savedS2);
+    call.leave64(s1, as<UiLoadLevelFrame>(call.sp())->savedS1);
+    call.leave64(s0, as<UiLoadLevelFrame>(call.sp())->savedS0);
+    f[22] = as<UiLoadLevelFrame>(call.sp())->savedF22;
+    f[21] = as<UiLoadLevelFrame>(call.sp())->savedF21;
+    f[20] = as<UiLoadLevelFrame>(call.sp())->savedF20;
     call.leave(sp, call.sp() + 0x80);
     return;
 }
@@ -8304,7 +8306,7 @@ TMB_ROUTINE(0x195678, "uiMP_DeathMatch_Options__Fv", calls, none)
     call.open64(0x40, {{s0, 0}, {ra, 0x30}, {s2, 0x20}});
     sdata->uiCheckPads = 0;
     call.leave(s0, 1);
-    call.write<uint64_t>(call.sp() + 0x10, call.reg64(s1));
+    as<UiMP_DeathMatch_OptionsFrame>(call.sp())->savedS1 = call.reg64(s1);
     if (call.callGuest(8, kUiGetInput, kInputRead)) return;
 inputRead:
      if (call.callGuest(8, kInputIsMtapConnected, kMtapChecked)) return;
@@ -8509,10 +8511,10 @@ upShow:
     call.leave(v0, sdata->shell);
     call.leave(a1, sdata->whichDeathMatchmodeFocus);
     call.leave(a0, as<ShellInfo>(call.reg(v0))->switches[22].item[2]);
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x30));
-    call.leave64(s2, call.read<uint64_t>(call.sp() + 0x20));
-    call.leave64(s1, call.read<uint64_t>(call.sp() + 0x10));
-    call.leave64(s0, call.read<uint64_t>(call.sp()));
+    call.leave64(ra, as<UiMP_DeathMatch_OptionsFrame>(call.sp())->savedRa);
+    call.leave64(s2, as<UiMP_DeathMatch_OptionsFrame>(call.sp())->savedS2);
+    call.leave64(s1, as<UiMP_DeathMatch_OptionsFrame>(call.sp())->savedS1);
+    call.leave64(s0, as<UiMP_DeathMatch_OptionsFrame>(call.sp())->savedS0);
     call.leave(sp, call.sp() + 0x40);
     call.jumpGuest(kHierSetSwitch);
     return;
@@ -8592,10 +8594,10 @@ downShow:
     call.leave(v0, sdata->shell);
     call.leave(a1, sdata->whichDeathMatchmodeFocus);
     call.leave(a0, as<ShellInfo>(call.reg(v0))->switches[22].item[2]);
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x30));
-    call.leave64(s2, call.read<uint64_t>(call.sp() + 0x20));
-    call.leave64(s1, call.read<uint64_t>(call.sp() + 0x10));
-    call.leave64(s0, call.read<uint64_t>(call.sp()));
+    call.leave64(ra, as<UiMP_DeathMatch_OptionsFrame>(call.sp())->savedRa);
+    call.leave64(s2, as<UiMP_DeathMatch_OptionsFrame>(call.sp())->savedS2);
+    call.leave64(s1, as<UiMP_DeathMatch_OptionsFrame>(call.sp())->savedS1);
+    call.leave64(s0, as<UiMP_DeathMatch_OptionsFrame>(call.sp())->savedS0);
     call.leave(sp, call.sp() + 0x40);
     call.jumpGuest(kHierSetSwitch);
     return;
@@ -8654,11 +8656,11 @@ setBestOf:
     sdata->twoP_BestOf_Number = call.reg(a0);
     call.leave(v0, sdata->shell);
     call.leave(a1, call.reg(a0) + 8);
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x30));
+    call.leave64(ra, as<UiMP_DeathMatch_OptionsFrame>(call.sp())->savedRa);
     call.leave(a0, as<ShellInfo>(call.reg(v0))->switches[22].item[3]);
-    call.leave64(s2, call.read<uint64_t>(call.sp() + 0x20));
-    call.leave64(s1, call.read<uint64_t>(call.sp() + 0x10));
-    call.leave64(s0, call.read<uint64_t>(call.sp()));
+    call.leave64(s2, as<UiMP_DeathMatch_OptionsFrame>(call.sp())->savedS2);
+    call.leave64(s1, as<UiMP_DeathMatch_OptionsFrame>(call.sp())->savedS1);
+    call.leave64(s0, as<UiMP_DeathMatch_OptionsFrame>(call.sp())->savedS0);
     call.leave(sp, call.sp() + 0x40);
     call.jumpGuest(kHierSetSwitch);
     return;
@@ -8686,11 +8688,11 @@ setKills3P:
     sdata->killsToCompleteNum_3P = call.reg(a1);
     call.leave(v0, sdata->shell);
     call.leave(a1, call.reg(a1) + 8);
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x30));
+    call.leave64(ra, as<UiMP_DeathMatch_OptionsFrame>(call.sp())->savedRa);
     call.leave(a0, as<ShellInfo>(call.reg(v0))->switches[22].item[4]);
-    call.leave64(s2, call.read<uint64_t>(call.sp() + 0x20));
-    call.leave64(s1, call.read<uint64_t>(call.sp() + 0x10));
-    call.leave64(s0, call.read<uint64_t>(call.sp()));
+    call.leave64(s2, as<UiMP_DeathMatch_OptionsFrame>(call.sp())->savedS2);
+    call.leave64(s1, as<UiMP_DeathMatch_OptionsFrame>(call.sp())->savedS1);
+    call.leave64(s0, as<UiMP_DeathMatch_OptionsFrame>(call.sp())->savedS0);
     call.leave(sp, call.sp() + 0x40);
     call.jumpGuest(kHierSetSwitch);
     return;
@@ -8718,11 +8720,11 @@ setLives3P:
     sdata->livesPerTeamNum_3P = call.reg(a1);
     call.leave(v0, sdata->shell);
     call.leave(a1, call.reg(a1) + 8);
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x30));
+    call.leave64(ra, as<UiMP_DeathMatch_OptionsFrame>(call.sp())->savedRa);
     call.leave(a0, as<ShellInfo>(call.reg(v0))->switches[22].item[5]);
-    call.leave64(s2, call.read<uint64_t>(call.sp() + 0x20));
-    call.leave64(s1, call.read<uint64_t>(call.sp() + 0x10));
-    call.leave64(s0, call.read<uint64_t>(call.sp()));
+    call.leave64(s2, as<UiMP_DeathMatch_OptionsFrame>(call.sp())->savedS2);
+    call.leave64(s1, as<UiMP_DeathMatch_OptionsFrame>(call.sp())->savedS1);
+    call.leave64(s0, as<UiMP_DeathMatch_OptionsFrame>(call.sp())->savedS0);
     call.leave(sp, call.sp() + 0x40);
     call.jumpGuest(kHierSetSwitch);
     return;
@@ -8750,16 +8752,16 @@ setKills4P:
     sdata->killsToCompleteNum_4P = call.reg(a1);
     call.leave(v0, sdata->shell);
     call.leave(a1, call.reg(a1) + 8);
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x30));
+    call.leave64(ra, as<UiMP_DeathMatch_OptionsFrame>(call.sp())->savedRa);
     call.leave(a0, as<ShellInfo>(call.reg(v0))->switches[22].item[6]);
-    call.leave64(s2, call.read<uint64_t>(call.sp() + 0x20));
-    call.leave64(s1, call.read<uint64_t>(call.sp() + 0x10));
-    call.leave64(s0, call.read<uint64_t>(call.sp()));
+    call.leave64(s2, as<UiMP_DeathMatch_OptionsFrame>(call.sp())->savedS2);
+    call.leave64(s1, as<UiMP_DeathMatch_OptionsFrame>(call.sp())->savedS1);
+    call.leave64(s0, as<UiMP_DeathMatch_OptionsFrame>(call.sp())->savedS0);
     call.leave(sp, call.sp() + 0x40);
     call.jumpGuest(kHierSetSwitch);
     return;
 notKills4P:
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x30));
+    call.leave64(ra, as<UiMP_DeathMatch_OptionsFrame>(call.sp())->savedRa);
     if (call.reg64(v1) != call.reg64(v0))
         goto restore;
     call.leave(a1, sdata->livesPerTeamNum_4P);
@@ -8779,11 +8781,11 @@ setLives4P:
     sdata->livesPerTeamNum_4P = call.reg(a1);
     call.leave(v0, sdata->shell);
     call.leave(a1, call.reg(a1) + 8);
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x30));
+    call.leave64(ra, as<UiMP_DeathMatch_OptionsFrame>(call.sp())->savedRa);
     call.leave(a0, as<ShellInfo>(call.reg(v0))->switches[22].item[7]);
-    call.leave64(s2, call.read<uint64_t>(call.sp() + 0x20));
-    call.leave64(s1, call.read<uint64_t>(call.sp() + 0x10));
-    call.leave64(s0, call.read<uint64_t>(call.sp()));
+    call.leave64(s2, as<UiMP_DeathMatch_OptionsFrame>(call.sp())->savedS2);
+    call.leave64(s1, as<UiMP_DeathMatch_OptionsFrame>(call.sp())->savedS1);
+    call.leave64(s0, as<UiMP_DeathMatch_OptionsFrame>(call.sp())->savedS0);
     call.leave(sp, call.sp() + 0x40);
     call.jumpGuest(kHierSetSwitch);
     return;
@@ -8881,7 +8883,7 @@ xNotLives3P:
     as<ShellInfo>(call.reg(v0) - 0x18000)->fourPlayerDmMode = 0;
     goto xNext;
 xNotKills4P:
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x30));
+    call.leave64(ra, as<UiMP_DeathMatch_OptionsFrame>(call.sp())->savedRa);
     if (call.reg64(v1) != call.reg64(v0))
         goto restore;
     call.leave(v0, sdata->livesPerTeamNum_4P);
@@ -8903,7 +8905,7 @@ xNext:
     goto restoreRa;
 notX:
     call.leave(v0, sdata->triangle_btn);
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x30));
+    call.leave64(ra, as<UiMP_DeathMatch_OptionsFrame>(call.sp())->savedRa);
     if (call.reg64(v0) == 0)
         goto restore;
     call.leave(a1, sdata->shell);
@@ -8913,9 +8915,9 @@ notX:
     call.leave(v1, 2);
     call.leave(a0, call.reg(a1) + call.reg(a0));
     call.leave(a1, 3);
-    call.leave64(s2, call.read<uint64_t>(call.sp() + 0x20));
-    call.leave64(s1, call.read<uint64_t>(call.sp() + 0x10));
-    call.leave64(s0, call.read<uint64_t>(call.sp()));
+    call.leave64(s2, as<UiMP_DeathMatch_OptionsFrame>(call.sp())->savedS2);
+    call.leave64(s1, as<UiMP_DeathMatch_OptionsFrame>(call.sp())->savedS1);
+    call.leave64(s0, as<UiMP_DeathMatch_OptionsFrame>(call.sp())->savedS0);
     sdata->nextScreen = call.reg(v1);
     sdata->transitioning = call.reg(v0);
     sdata->flashEnable = call.reg(v0);
@@ -8924,11 +8926,11 @@ notX:
     call.jumpGuest(kPlayShellSFXSound);
     return;
 restoreRa:
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x30));
+    call.leave64(ra, as<UiMP_DeathMatch_OptionsFrame>(call.sp())->savedRa);
 restore:
-    call.leave64(s2, call.read<uint64_t>(call.sp() + 0x20));
-    call.leave64(s1, call.read<uint64_t>(call.sp() + 0x10));
-    call.leave64(s0, call.read<uint64_t>(call.sp()));
+    call.leave64(s2, as<UiMP_DeathMatch_OptionsFrame>(call.sp())->savedS2);
+    call.leave64(s1, as<UiMP_DeathMatch_OptionsFrame>(call.sp())->savedS1);
+    call.leave64(s0, as<UiMP_DeathMatch_OptionsFrame>(call.sp())->savedS0);
     call.leave(sp, call.sp() + 0x40);
     return;
 }
@@ -9062,7 +9064,7 @@ TMB_ROUTINE(0x195d58, "ui4P_DM_Choose_Teams__Fv", calls, none)
     call.leave(s6, 0);
     call.leave(s5, 0);
     call.leave(s2, 0);
-    call.write<uint64_t>(call.sp(), call.reg64(s0));
+    as<Ui4P_DM_Choose_TeamsFrame>(call.sp())->savedS0 = call.reg64(s0);
     if (static_cast<int64_t>(call.reg64(v0)) <= 0)
         goto noWarning;
      if (call.callGuest(8, kTimerGetFieldCount, kWarningTimed)) return;
@@ -9596,7 +9598,7 @@ fourTeams:
     call.leave(a0, call.reg(a1) + call.reg(v0));
     // type: a0 ShellInfo 0x18000
     call.leave(a3, as<ShellInfo>(call.reg(a0) - 0x18000)->numPlayers);
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x70));
+    call.leave64(ra, as<Ui4P_DM_Choose_TeamsFrame>(call.sp())->savedRa);
     if (call.reg64(a3) != call.reg64(v1))
         goto restore;
     call.leave(t0, sdata->teamName0);
@@ -9609,15 +9611,15 @@ fourTeams:
     call.leave(v0, 2);
     if (call.reg64(v1) == 0)
         goto refuseFour;
-    call.leave64(s6, call.read<uint64_t>(call.sp() + 0x60));
+    call.leave64(s6, as<Ui4P_DM_Choose_TeamsFrame>(call.sp())->savedS6);
     if (call.reg64(v1) == call.reg64(a3))
         goto refuseFour;
-    call.leave64(s5, call.read<uint64_t>(call.sp() + 0x50));
-    call.leave64(s4, call.read<uint64_t>(call.sp() + 0x40));
-    call.leave64(s3, call.read<uint64_t>(call.sp() + 0x30));
-    call.leave64(s2, call.read<uint64_t>(call.sp() + 0x20));
-    call.leave64(s1, call.read<uint64_t>(call.sp() + 0x10));
-    call.leave64(s0, call.read<uint64_t>(call.sp()));
+    call.leave64(s5, as<Ui4P_DM_Choose_TeamsFrame>(call.sp())->savedS5);
+    call.leave64(s4, as<Ui4P_DM_Choose_TeamsFrame>(call.sp())->savedS4);
+    call.leave64(s3, as<Ui4P_DM_Choose_TeamsFrame>(call.sp())->savedS3);
+    call.leave64(s2, as<Ui4P_DM_Choose_TeamsFrame>(call.sp())->savedS2);
+    call.leave64(s1, as<Ui4P_DM_Choose_TeamsFrame>(call.sp())->savedS1);
+    call.leave64(s0, as<Ui4P_DM_Choose_TeamsFrame>(call.sp())->savedS0);
     as<ShellInfo>(call.reg(a0) - 0x18000)->playerTeam[3] = call.reg(a1);
     as<ShellInfo>(call.reg(a0) - 0x18000)->playerTeam[0] = call.reg(t0);
     as<ShellInfo>(call.reg(a0) - 0x18000)->playerTeam[1] = call.reg(a2);
@@ -9632,7 +9634,7 @@ fourTeamsRefused:
     sdata->delayStartTime = call.reg(v0);
     goto restoreRa;
 notAccept:
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x70));
+    call.leave64(ra, as<Ui4P_DM_Choose_TeamsFrame>(call.sp())->savedRa);
     if (call.reg64(s2) == 0)
         goto restore;
     call.leave(a0, 0x10000);
@@ -9642,14 +9644,14 @@ notAccept:
     call.leave(a2, 0x45);
     call.leave64(a0, call.reg64(a0) | 0xa144ull);
     call.leave(a0, call.reg(t0) + call.reg(a0));
-    call.leave64(s6, call.read<uint64_t>(call.sp() + 0x60));
+    call.leave64(s6, as<Ui4P_DM_Choose_TeamsFrame>(call.sp())->savedS6);
     call.leave(a1, 3);
-    call.leave64(s5, call.read<uint64_t>(call.sp() + 0x50));
-    call.leave64(s4, call.read<uint64_t>(call.sp() + 0x40));
-    call.leave64(s3, call.read<uint64_t>(call.sp() + 0x30));
-    call.leave64(s2, call.read<uint64_t>(call.sp() + 0x20));
-    call.leave64(s1, call.read<uint64_t>(call.sp() + 0x10));
-    call.leave64(s0, call.read<uint64_t>(call.sp()));
+    call.leave64(s5, as<Ui4P_DM_Choose_TeamsFrame>(call.sp())->savedS5);
+    call.leave64(s4, as<Ui4P_DM_Choose_TeamsFrame>(call.sp())->savedS4);
+    call.leave64(s3, as<Ui4P_DM_Choose_TeamsFrame>(call.sp())->savedS3);
+    call.leave64(s2, as<Ui4P_DM_Choose_TeamsFrame>(call.sp())->savedS2);
+    call.leave64(s1, as<Ui4P_DM_Choose_TeamsFrame>(call.sp())->savedS1);
+    call.leave64(s0, as<Ui4P_DM_Choose_TeamsFrame>(call.sp())->savedS0);
     sdata->buttonToFlash = call.reg(v0);
     sdata->nextScreen = call.reg(v1);
     sdata->nextMovie = call.reg(a2);
@@ -9660,15 +9662,15 @@ notAccept:
     call.jumpGuest(kPlayShellSFXSound);
     return;
 restoreRa:
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x70));
+    call.leave64(ra, as<Ui4P_DM_Choose_TeamsFrame>(call.sp())->savedRa);
 restore:
-    call.leave64(s6, call.read<uint64_t>(call.sp() + 0x60));
-    call.leave64(s5, call.read<uint64_t>(call.sp() + 0x50));
-    call.leave64(s4, call.read<uint64_t>(call.sp() + 0x40));
-    call.leave64(s3, call.read<uint64_t>(call.sp() + 0x30));
-    call.leave64(s2, call.read<uint64_t>(call.sp() + 0x20));
-    call.leave64(s1, call.read<uint64_t>(call.sp() + 0x10));
-    call.leave64(s0, call.read<uint64_t>(call.sp()));
+    call.leave64(s6, as<Ui4P_DM_Choose_TeamsFrame>(call.sp())->savedS6);
+    call.leave64(s5, as<Ui4P_DM_Choose_TeamsFrame>(call.sp())->savedS5);
+    call.leave64(s4, as<Ui4P_DM_Choose_TeamsFrame>(call.sp())->savedS4);
+    call.leave64(s3, as<Ui4P_DM_Choose_TeamsFrame>(call.sp())->savedS3);
+    call.leave64(s2, as<Ui4P_DM_Choose_TeamsFrame>(call.sp())->savedS2);
+    call.leave64(s1, as<Ui4P_DM_Choose_TeamsFrame>(call.sp())->savedS1);
+    call.leave64(s0, as<Ui4P_DM_Choose_TeamsFrame>(call.sp())->savedS0);
     call.leave(sp, call.sp() + 0x80);
     return;
 }
@@ -9741,7 +9743,7 @@ TMB_ROUTINE(0x1972d0, "uicarStatsUpdate__Fv", calls, none)
         return;
     }
     call.open64(0x50, {{ra, 0x40}, {s3, 0x30}, {s2, 0x20}, {s1, 0x10}});
-    call.write<uint64_t>(call.sp(), call.reg64(s0));
+    as<UicarStatsUpdateFrame>(call.sp())->savedS0 = call.reg64(s0);
     if (call.callGuest(8, kTimerGetFieldCount, kFieldsCounted)) return;
 fieldsCounted:
     call.leave(v1, sdata->curButtontime);
@@ -9754,7 +9756,7 @@ fieldsCounted:
     call.leave(v0, sdata->movieIsPlaying);
     if (!bozo::fcond(ctx))
         goto done;
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x40));
+    call.leave64(ra, as<UicarStatsUpdateFrame>(call.sp())->savedRa);
     if (call.reg64(v0) != 0)
         goto restore;
     call.leave(v0, sdata->shell);
@@ -10074,7 +10076,7 @@ barsSetDepth0:
     as<HierCsPool>(call.reg(v0))->positionZ = 0;
     goto done;
 barsNotFront:
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x40));
+    call.leave64(ra, as<UicarStatsUpdateFrame>(call.sp())->savedRa);
     if (call.reg64(v1) != call.reg64(v0))
         goto restore;
     call.leave(at, 0xc47a0000); // -1000.0f
@@ -10088,12 +10090,12 @@ barsNotFront:
     as<HierCsPool>(call.reg(a0))->positionZ = f[0];
     as<HierCsPool>(call.reg(v0))->positionZ = f[0];
 done:
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x40));
+    call.leave64(ra, as<UicarStatsUpdateFrame>(call.sp())->savedRa);
 restore:
-    call.leave64(s3, call.read<uint64_t>(call.sp() + 0x30));
-    call.leave64(s2, call.read<uint64_t>(call.sp() + 0x20));
-    call.leave64(s1, call.read<uint64_t>(call.sp() + 0x10));
-    call.leave64(s0, call.read<uint64_t>(call.sp()));
+    call.leave64(s3, as<UicarStatsUpdateFrame>(call.sp())->savedS3);
+    call.leave64(s2, as<UicarStatsUpdateFrame>(call.sp())->savedS2);
+    call.leave64(s1, as<UicarStatsUpdateFrame>(call.sp())->savedS1);
+    call.leave64(s0, as<UicarStatsUpdateFrame>(call.sp())->savedS0);
     call.leave(sp, call.sp() + 0x50);
     return;
 }
@@ -10959,19 +10961,19 @@ TMB_ROUTINE(0x19c240, "initUINonPersistantGlobalVars__Fv", calls, none)
     call.leave(a1, 8);
     sdata->fog_r = call.reg(v0);
     call.leave(t0, 0xf);
-    call.write<uint64_t>(call.sp() + 0x70, call.reg64(s7));
+    as<InitUINonPersistantGlobalVarsFrame>(call.sp())->savedS7 = call.reg64(s7);
     call.leave(a3, 1);
-    call.write<uint64_t>(call.sp() + 0x60, call.reg64(s6));
+    as<InitUINonPersistantGlobalVarsFrame>(call.sp())->savedS6 = call.reg64(s6);
     call.leave(v0, 0x480000);
-    call.write<uint64_t>(call.sp() + 0x40, call.reg64(s4));
+    as<InitUINonPersistantGlobalVarsFrame>(call.sp())->savedS4 = call.reg64(s4);
     call.leave(v0, call.reg(v0) + 0x6760); // screenFading
-    call.write<uint64_t>(call.sp() + 0x30, call.reg64(s3));
+    as<InitUINonPersistantGlobalVarsFrame>(call.sp())->savedS3 = call.reg64(s3);
     call.leave(v0, call.reg(v0) + 0x1b0);
-    call.write<uint64_t>(call.sp() + 0x20, call.reg64(s2));
+    as<InitUINonPersistantGlobalVarsFrame>(call.sp())->savedS2 = call.reg64(s2);
     call.leave(t2, 0x480000);
-    call.write<uint64_t>(call.sp() + 0x10, call.reg64(s1));
+    as<InitUINonPersistantGlobalVarsFrame>(call.sp())->savedS1 = call.reg64(s1);
     call.leave(t3, 0x480000);
-    call.write<uint64_t>(call.sp(), call.reg64(s0));
+    as<InitUINonPersistantGlobalVarsFrame>(call.sp())->savedS0 = call.reg64(s0);
     call.leave(t4, 0x480000);
     sdata->amb_b = f[0];
     call.leave(s2, 0x480000);
@@ -11003,8 +11005,8 @@ TMB_ROUTINE(0x19c240, "initUINonPersistantGlobalVars__Fv", calls, none)
     sdata->startNewStory = 0;
     sdata->startNewCharacter = 0;
     sdata->displayRandomChoices = 0;
-    call.write<uint64_t>(call.sp() + 0x80, call.reg64(ra));
-    call.write<uint64_t>(call.sp() + 0x50, call.reg64(s5));
+    as<InitUINonPersistantGlobalVarsFrame>(call.sp())->savedRa = call.reg64(ra);
+    as<InitUINonPersistantGlobalVarsFrame>(call.sp())->savedS5 = call.reg64(s5);
     sdata->displayWhichAIName = 0;
     sdata->warningMsgNum = 0;
     sdata->blackScreenCount = 0;
@@ -11415,17 +11417,17 @@ widthSet:
     call.leave(v0, sdata->shell);
     call.leave(a0, 0x10000);
     call.leave64(a0, call.reg64(a0) | 0x9ec0ull);
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x80));
-    call.leave64(s7, call.read<uint64_t>(call.sp() + 0x70));
+    call.leave64(ra, as<InitUINonPersistantGlobalVarsFrame>(call.sp())->savedRa);
+    call.leave64(s7, as<InitUINonPersistantGlobalVarsFrame>(call.sp())->savedS7);
     call.leave(a0, call.reg(v0) + call.reg(a0));
-    call.leave64(s6, call.read<uint64_t>(call.sp() + 0x60));
+    call.leave64(s6, as<InitUINonPersistantGlobalVarsFrame>(call.sp())->savedS6);
     call.leave(a1, 1);
-    call.leave64(s5, call.read<uint64_t>(call.sp() + 0x50));
-    call.leave64(s4, call.read<uint64_t>(call.sp() + 0x40));
-    call.leave64(s3, call.read<uint64_t>(call.sp() + 0x30));
-    call.leave64(s2, call.read<uint64_t>(call.sp() + 0x20));
-    call.leave64(s1, call.read<uint64_t>(call.sp() + 0x10));
-    call.leave64(s0, call.read<uint64_t>(call.sp()));
+    call.leave64(s5, as<InitUINonPersistantGlobalVarsFrame>(call.sp())->savedS5);
+    call.leave64(s4, as<InitUINonPersistantGlobalVarsFrame>(call.sp())->savedS4);
+    call.leave64(s3, as<InitUINonPersistantGlobalVarsFrame>(call.sp())->savedS3);
+    call.leave64(s2, as<InitUINonPersistantGlobalVarsFrame>(call.sp())->savedS2);
+    call.leave64(s1, as<InitUINonPersistantGlobalVarsFrame>(call.sp())->savedS1);
+    call.leave64(s0, as<InitUINonPersistantGlobalVarsFrame>(call.sp())->savedS0);
     sdata->whichPlayerIsPicking = 0;
     sdata->cruiseWithoutAI = 0;
     sdata->l2_button = 0;
@@ -11616,7 +11618,7 @@ TMB_ROUTINE(0x19a9f0, "playMovie__Fv", calls, none)
     call.open64(0x6c0, {{ra, 0x6b0}, {fp, 0x6a0}, {s7, 0x690}, {s6, 0x680}, {s5, 0x670}, {s4, 0x660}, {s3, 0x650}, {s2, 0x640}, {s1, 0x630}});
     call.leave(v0, sdata->movieEnable);
     call.leave(a0, 6);
-    call.write<uint64_t>(call.sp() + 0x620, call.reg64(s0));
+    as<PlayMovieFrame>(call.sp())->savedS0 = call.reg64(s0);
     if (call.reg64(v0) == 0)
         goto restoreRa;
     call.leave(v0, sdata->movieIsCompletelyFinished);
@@ -11626,7 +11628,7 @@ TMB_ROUTINE(0x19a9f0, "playMovie__Fv", calls, none)
         if (c)
             goto restoreRa;
     }
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x6b0));
+    call.leave64(ra, as<PlayMovieFrame>(call.sp())->savedRa);
     if (call.reg64(v0) != 0)
         goto restore;
     call.leave(v0, sdata->delayMovieFlag);
@@ -11654,18 +11656,18 @@ notDelayed:
     call.move(t0, sp);
     if (call.reg64(v0) == 0)
         goto xaAligned;
-    call.leave(a2, call.sp() + 0x70);
-    call.leave(a3, call.sp() + 0xe0);
-    call.write<uint32_t>(call.sp() + 0x5f0, call.reg(a2));
+    call.leave(a2, call.sp() + offsetof(PlayMovieFrame, namesXb));
+    call.leave(a3, call.sp() + offsetof(PlayMovieFrame, namesXc));
+    as<PlayMovieFrame>(call.sp())->namesB = call.reg(a2);
     call.leave(a1, call.reg(v1) + 0x60);
     call.leave(a0, sdata->nextMovie);
     call.leave(v0, 0x4f0000);
-    call.write<uint32_t>(call.sp() + 0x5f4, call.reg(a3));
+    as<PlayMovieFrame>(call.sp())->namesC = call.reg(a3);
     call.leave(a2, 0x4f0000);
     call.leave(t1, 0x4f0000);
-    call.leave(fp, call.sp() + 0x150);
+    call.leave(fp, call.sp() + offsetof(PlayMovieFrame, arenaNames));
     call.leave(t2, 0x4f0000);
-    call.leave(s7, call.sp() + 0x1d0);
+    call.leave(s7, call.sp() + offsetof(PlayMovieFrame, roofNames));
 copyXaUnaligned:
     call.leave64(t3, tmb::decomp::lifted::ldl(call, (call.reg(v1) + 7), call.reg64(t3)));
     call.leave64(t3, tmb::decomp::lifted::ldr(call, call.reg(v1), call.reg64(t3)));
@@ -11690,21 +11692,21 @@ copyXaUnaligned:
         if (call.checkpoint(32, kCopyXaUnaligned)) return;
         goto copyXaUnaligned;
     }
-    call.leave(a1, call.read<uint32_t>(call.sp() + 0x5f0));
+    call.leave(a1, as<PlayMovieFrame>(call.sp())->namesB);
     goto copyXbStart;
 xaAligned:
-    call.leave(t7, call.sp() + 0x70);
-    call.leave(s0, call.sp() + 0xe0);
+    call.leave(t7, call.sp() + offsetof(PlayMovieFrame, namesXb));
+    call.leave(s0, call.sp() + offsetof(PlayMovieFrame, namesXc));
     call.leave(a0, sdata->nextMovie);
     call.leave(a1, call.reg(v1) + 0x60);
-    call.write<uint32_t>(call.sp() + 0x5f0, call.reg(t7));
+    as<PlayMovieFrame>(call.sp())->namesB = call.reg(t7);
     call.leave(v0, 0x4f0000);
-    call.write<uint32_t>(call.sp() + 0x5f4, call.reg(s0));
+    as<PlayMovieFrame>(call.sp())->namesC = call.reg(s0);
     call.leave(a2, 0x4f0000);
     call.leave(t1, 0x4f0000);
-    call.leave(fp, call.sp() + 0x150);
+    call.leave(fp, call.sp() + offsetof(PlayMovieFrame, arenaNames));
     call.leave(t2, 0x4f0000);
-    call.leave(s7, call.sp() + 0x1d0);
+    call.leave(s7, call.sp() + offsetof(PlayMovieFrame, roofNames));
 copyXa:
     call.leave64(s2, call.read<uint64_t>(call.reg(v1)));
     call.leave64(s4, call.read<uint64_t>(call.reg(v1) + 8));
@@ -11721,7 +11723,7 @@ copyXa:
         if (call.checkpoint(32, kCopyXa)) return;
         goto copyXa;
     }
-    call.leave(a1, call.read<uint32_t>(call.sp() + 0x5f0));
+    call.leave(a1, as<PlayMovieFrame>(call.sp())->namesB);
 copyXbStart:
     call.leave(a3, call.reg(v0) - 0x4860);
     call.leave64(t3, tmb::decomp::lifted::ldl(call, (call.reg(v1) + 7), call.reg64(t3)));
@@ -11760,7 +11762,7 @@ copyXbUnaligned:
         if (call.checkpoint(32, kCopyXbUnaligned)) return;
         goto copyXbUnaligned;
     }
-    call.leave(v1, call.read<uint32_t>(call.sp() + 0x5f4));
+    call.leave(v1, as<PlayMovieFrame>(call.sp())->namesC);
     goto copyXcStart;
 xbAligned:
     call.leave(v0, call.reg(a3) + 0x60);
@@ -11780,7 +11782,7 @@ copyXb:
         if (call.checkpoint(32, kCopyXb)) return;
         goto copyXb;
     }
-    call.leave(v1, call.read<uint32_t>(call.sp() + 0x5f4));
+    call.leave(v1, as<PlayMovieFrame>(call.sp())->namesC);
 copyXcStart:
     call.leave(t0, call.reg(a2) - 0x47f0);
     call.leave64(t4, tmb::decomp::lifted::ldl(call, (call.reg(a3) + 7), call.reg64(t4)));
@@ -11979,7 +11981,7 @@ checkCutscene:
     if (call.reg64(v0) == 0)
         goto checkLoadScreen;
     call.leave(v0, 0x4f0000);
-    call.leave(s3, call.sp() + 0x270);
+    call.leave(s3, call.sp() + offsetof(PlayMovieFrame, firstNames));
     call.leave(a1, call.reg(v0) - 0x4690);
     call.leave64(v0, call.reg64(a1) & 0x7ull);
     call.move(t0, s3);
@@ -11988,14 +11990,14 @@ checkCutscene:
     call.leave(t1, sdata->shell);
     call.leave(v1, call.reg(a1) + 0x80);
     call.leave(v0, 0x4f0000);
-    call.leave(t5, call.sp() + 0x300);
+    call.leave(t5, call.sp() + offsetof(PlayMovieFrame, csOrDNames));
     call.leave(a2, 0x4f0000);
-    call.leave(t4, call.sp() + 0x390);
+    call.leave(t4, call.sp() + offsetof(PlayMovieFrame, ciNames));
     call.leave(t6, 0x4f0000);
-    call.leave(t3, call.sp() + 0x420);
+    call.leave(t3, call.sp() + offsetof(PlayMovieFrame, csToCiNames));
     call.leave(t7, 0x4f0000);
-    call.leave(t2, call.sp() + 0x4b0);
-    call.leave(s1, call.sp() + 0x250);
+    call.leave(t2, call.sp() + offsetof(PlayMovieFrame, ciToCsNames));
+    call.leave(s1, call.sp() + offsetof(PlayMovieFrame, moviePath));
 copyCsUnaligned:
     call.leave64(s0, tmb::decomp::lifted::ldl(call, (call.reg(a1) + 7), call.reg64(s0)));
     call.leave64(s0, tmb::decomp::lifted::ldr(call, call.reg(a1), call.reg64(s0)));
@@ -12026,14 +12028,14 @@ csAligned:
     call.leave(t1, sdata->shell);
     call.leave(v1, call.reg(a1) + 0x80);
     call.leave(v0, 0x4f0000);
-    call.leave(t5, call.sp() + 0x300);
+    call.leave(t5, call.sp() + offsetof(PlayMovieFrame, csOrDNames));
     call.leave(a2, 0x4f0000);
-    call.leave(t4, call.sp() + 0x390);
+    call.leave(t4, call.sp() + offsetof(PlayMovieFrame, ciNames));
     call.leave(t6, 0x4f0000);
-    call.leave(t3, call.sp() + 0x420);
+    call.leave(t3, call.sp() + offsetof(PlayMovieFrame, csToCiNames));
     call.leave(t7, 0x4f0000);
-    call.leave(t2, call.sp() + 0x4b0);
-    call.leave(s1, call.sp() + 0x250);
+    call.leave(t2, call.sp() + offsetof(PlayMovieFrame, ciToCsNames));
+    call.leave(s1, call.sp() + offsetof(PlayMovieFrame, moviePath));
 copyCs:
     call.leave64(a3, call.read<uint64_t>(call.reg(a1)));
     call.leave64(s0, call.read<uint64_t>(call.reg(a1) + 8));
@@ -12452,22 +12454,22 @@ checkLoadScreen:
         if (c)
             goto checkLl;
     }
-    call.leave(s3, call.sp() + 0x270);
+    call.leave(s3, call.sp() + offsetof(PlayMovieFrame, firstNames));
     call.leave(a1, call.reg(v0) - 0x43e8);
     call.leave64(v0, call.reg64(a1) & 0x7ull);
     call.move(t0, s3);
     if (call.reg64(v0) == 0)
         goto lsAligned;
     call.leave(v1, call.reg(a1) + 0xa0);
-    call.leave(s1, call.sp() + 0x250);
+    call.leave(s1, call.sp() + offsetof(PlayMovieFrame, moviePath));
     call.leave(t6, 0x500000);
     call.leave(t7, 0x500000);
     call.leave(v0, 0x4f0000);
-    call.leave(s6, call.sp() + 0x320);
+    call.leave(s6, call.sp() + offsetof(PlayMovieFrame, lkNames));
     call.leave(a2, 0x4f0000);
-    call.leave(s5, call.sp() + 0x3d0);
+    call.leave(s5, call.sp() + offsetof(PlayMovieFrame, lsnbNames));
     call.leave(t1, 0x4f0000);
-    call.leave(s4, call.sp() + 0x540);
+    call.leave(s4, call.sp() + offsetof(PlayMovieFrame, lknbNames));
 copyLsUnaligned:
     call.leave64(a3, tmb::decomp::lifted::ldl(call, (call.reg(a1) + 7), call.reg64(a3)));
     call.leave64(a3, tmb::decomp::lifted::ldr(call, call.reg(a1), call.reg64(a3)));
@@ -12496,15 +12498,15 @@ copyLsUnaligned:
     goto copyLkStart;
 lsAligned:
     call.leave(v1, call.reg(a1) + 0xa0);
-    call.leave(s1, call.sp() + 0x250);
+    call.leave(s1, call.sp() + offsetof(PlayMovieFrame, moviePath));
     call.leave(t6, 0x500000);
     call.leave(t7, 0x500000);
     call.leave(v0, 0x4f0000);
-    call.leave(s6, call.sp() + 0x320);
+    call.leave(s6, call.sp() + offsetof(PlayMovieFrame, lkNames));
     call.leave(a2, 0x4f0000);
-    call.leave(s5, call.sp() + 0x3d0);
+    call.leave(s5, call.sp() + offsetof(PlayMovieFrame, lsnbNames));
     call.leave(t1, 0x4f0000);
-    call.leave(s4, call.sp() + 0x540);
+    call.leave(s4, call.sp() + offsetof(PlayMovieFrame, lknbNames));
 copyLs:
     call.leave64(t5, call.read<uint64_t>(call.reg(a1)));
     call.leave64(s0, call.read<uint64_t>(call.reg(a1) + 8));
@@ -12693,8 +12695,8 @@ rollBlink:
     tmb::decomp::lifted::sdr(call, call.reg(v1), call.reg64(t3));
     call.leave(a0, 1);
     call.leave(a1, 0xa);
-    tmb::decomp::lifted::st128(call, (call.sp() + 0x600), &call.ctx->r[t6]);
-    tmb::decomp::lifted::st128(call, (call.sp() + 0x610), &call.ctx->r[t7]);
+    tmb::decomp::lifted::st128(call, (call.sp() + offsetof(PlayMovieFrame, spillT6)), &call.ctx->r[t6]);
+    tmb::decomp::lifted::st128(call, (call.sp() + offsetof(PlayMovieFrame, spillT7)), &call.ctx->r[t7]);
     call.leave(s2, 1);
     if (call.callGuest(8, kMathfRand, kBlinkRolled)) return;
 blinkRolled:
@@ -12703,11 +12705,11 @@ blinkRolled:
     call.leave(v0, 0x10000);
     call.leave(a0, call.reg(s0) << 2);
     call.leave64(v0, call.reg64(v0) | 0xa1ccull);
-    tmb::decomp::lifted::ld128(call, (call.sp() + 0x600), &call.ctx->r[t6]);
+    tmb::decomp::lifted::ld128(call, (call.sp() + offsetof(PlayMovieFrame, spillT6)), &call.ctx->r[t6]);
     call.leave(v1, call.reg(v1) + call.reg(v0));
     call.leave(v1, call.reg(v1) + call.reg(a0));
     call.leave(v0, as<ShellInfo>(call.reg(v1) - 0x1a1cc)->levelLocked[0]);
-    tmb::decomp::lifted::ld128(call, (call.sp() + 0x610), &call.ctx->r[t7]);
+    tmb::decomp::lifted::ld128(call, (call.sp() + offsetof(PlayMovieFrame, spillT7)), &call.ctx->r[t7]);
     if (call.reg64(v0) != call.reg64(s2))
         goto notFlaggedLoad;
     call.leave(v0, 7);
@@ -12788,14 +12790,14 @@ checkLl:
         if (c)
             goto byTable;
     }
-    call.leave(s3, call.sp() + 0x270);
+    call.leave(s3, call.sp() + offsetof(PlayMovieFrame, firstNames));
     call.leave(t0, call.reg(v0) - 0x4148);
     call.leave64(v0, call.reg64(t0) & 0x7ull);
     call.move(v1, s3);
     if (call.reg64(v0) == 0)
         goto llAligned;
     call.leave(v0, call.reg(t0) + 0x40);
-    call.leave(s1, call.sp() + 0x250);
+    call.leave(s1, call.sp() + offsetof(PlayMovieFrame, moviePath));
     call.leave(t6, 0x500000);
     call.leave(t7, 0x500000);
 copyLlUnaligned:
@@ -12826,7 +12828,7 @@ copyLlUnaligned:
     goto nameLl;
 llAligned:
     call.leave(v0, call.reg(t0) + 0x40);
-    call.leave(s1, call.sp() + 0x250);
+    call.leave(s1, call.sp() + offsetof(PlayMovieFrame, moviePath));
     call.leave(t6, 0x500000);
     call.leave(t7, 0x500000);
 copyLl:
@@ -13168,7 +13170,7 @@ characterAValid:
     if (call.callGuest(8, kSetPov, kPovSetA)) return;
 povSetA:
     call.leave(a2, sdata->characterMovieNum);
-    call.leave(s0, call.sp() + 0x250);
+    call.leave(s0, call.sp() + offsetof(PlayMovieFrame, moviePath));
     call.leave(a1, 0x500000);
     call.leave(a3, 0x500000);
     call.leave(a2, call.reg(a2) << 3);
@@ -13232,7 +13234,7 @@ characterArenaValid:
     if (call.callGuest(8, kSetPov, kPovSetArena)) return;
 povSetArena:
     call.leave(a2, sdata->characterMovieNum);
-    call.leave(s0, call.sp() + 0x250);
+    call.leave(s0, call.sp() + offsetof(PlayMovieFrame, moviePath));
     call.leave(a1, 0x500000);
     call.leave(a3, 0x500000);
     call.leave(a2, call.reg(a2) << 3);
@@ -13286,8 +13288,8 @@ characterBValid:
     if (call.callGuest(8, kSetPov, kPovSetB)) return;
 povSetB:
     call.leave(a2, sdata->characterMovieNum);
-    call.leave(s0, call.sp() + 0x250);
-    call.leave(s2, call.read<uint32_t>(call.sp() + 0x5f0));
+    call.leave(s0, call.sp() + offsetof(PlayMovieFrame, moviePath));
+    call.leave(s2, as<PlayMovieFrame>(call.sp())->namesB);
     call.leave(a1, 0x500000);
     call.leave(a2, call.reg(a2) << 3);
     call.leave(a3, 0x500000);
@@ -13351,7 +13353,7 @@ characterRoofValid:
     if (call.callGuest(8, kSetPov, kPovSetRoof)) return;
 povSetRoof:
     call.leave(a2, sdata->characterMovieNum);
-    call.leave(s0, call.sp() + 0x250);
+    call.leave(s0, call.sp() + offsetof(PlayMovieFrame, moviePath));
     call.leave(a1, 0x500000);
     call.leave(a3, 0x500000);
     call.leave(a2, call.reg(a2) << 3);
@@ -13403,8 +13405,8 @@ characterCValid:
     if (call.callGuest(8, kSetPov, kPovSetC)) return;
 povSetC:
     call.leave(a2, sdata->characterMovieNum);
-    call.leave(s0, call.sp() + 0x250);
-    call.leave(s4, call.read<uint32_t>(call.sp() + 0x5f4));
+    call.leave(s0, call.sp() + offsetof(PlayMovieFrame, moviePath));
+    call.leave(s4, as<PlayMovieFrame>(call.sp())->namesC);
     call.leave(a1, 0x500000);
     call.leave(a2, call.reg(a2) << 3);
     call.leave(a3, 0x500000);
@@ -13482,24 +13484,24 @@ divide:
         if (c)
             goto restoreRa;
     }
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x6b0));
+    call.leave64(ra, as<PlayMovieFrame>(call.sp())->savedRa);
     if (call.reg64(v0) != 0)
         goto restore;
     call.leave(a0, 0xfffffffe);
     sdata->movieEnable = 0;
     sdata->nextMovie = call.reg(a0);
 restoreRa:
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x6b0));
+    call.leave64(ra, as<PlayMovieFrame>(call.sp())->savedRa);
 restore:
-    call.leave64(fp, call.read<uint64_t>(call.sp() + 0x6a0));
-    call.leave64(s7, call.read<uint64_t>(call.sp() + 0x690));
-    call.leave64(s6, call.read<uint64_t>(call.sp() + 0x680));
-    call.leave64(s5, call.read<uint64_t>(call.sp() + 0x670));
-    call.leave64(s4, call.read<uint64_t>(call.sp() + 0x660));
-    call.leave64(s3, call.read<uint64_t>(call.sp() + 0x650));
-    call.leave64(s2, call.read<uint64_t>(call.sp() + 0x640));
-    call.leave64(s1, call.read<uint64_t>(call.sp() + 0x630));
-    call.leave64(s0, call.read<uint64_t>(call.sp() + 0x620));
+    call.leave64(fp, as<PlayMovieFrame>(call.sp())->savedFp);
+    call.leave64(s7, as<PlayMovieFrame>(call.sp())->savedS7);
+    call.leave64(s6, as<PlayMovieFrame>(call.sp())->savedS6);
+    call.leave64(s5, as<PlayMovieFrame>(call.sp())->savedS5);
+    call.leave64(s4, as<PlayMovieFrame>(call.sp())->savedS4);
+    call.leave64(s3, as<PlayMovieFrame>(call.sp())->savedS3);
+    call.leave64(s2, as<PlayMovieFrame>(call.sp())->savedS2);
+    call.leave64(s1, as<PlayMovieFrame>(call.sp())->savedS1);
+    call.leave64(s0, as<PlayMovieFrame>(call.sp())->savedS0);
     call.leave(sp, call.sp() + 0x6c0);
     return;
 }
@@ -14241,7 +14243,7 @@ TMB_ROUTINE(0x18e948, "uiMain__Fv", calls, none)
     }
     call.open64(0x70, {{s1, 0x20}, {s0, 0x10}, {ra, 0x60}, {packetPage, 0x50}, {parity, 0x40}});
     call.leave(s0, 1);
-    call.write<uint64_t>(call.sp() + 0x30, call.reg64(frames));
+    as<UiMainFrame>(call.sp())->savedFrames = call.reg64(frames);
     if (call.callGuest(8, kInitUINonPersistantGlobalVars, kAfterInitUINonPersistantGlobalVars)) return;
 afterInitUINonPersistantGlobalVars:
     call.leave(a0, 0);
@@ -14381,7 +14383,7 @@ afterSceGsSyncV:
         call.leave64(parity, call.reg64(v1));
     f[13] = sdata->amb_g;
     f[14] = sdata->amb_b;
-    call.write<uint32_t>(call.sp() + 8, call.reg(v0));
+    as<UiMainFrame>(call.sp())->parityFlag = call.reg(v0);
     if (call.callGuest(8, kViewSetAmbient, kAfterViewSetAmbient)) return;
 afterViewSetAmbient:
     call.leave(at, 0x3fc00000); // 1.5f
@@ -14824,8 +14826,8 @@ afterUi4PDMChooseTeams:
     call.leave(a1, call.reg(a1) + 0x63f0); // pov_y
     call.leave(v0, call.reg(v0) + call.reg(a1));
     f[12] = call.read<uint32_t>(call.reg(v1));
-    f[13] = call.read<uint32_t>(call.reg(v0));
-    f[14] = call.read<uint32_t>(call.reg(a0));
+    f[13] = as<GameData>(call.reg(v0) - 0x251554)->pov_x[7];
+    f[14] = as<GameData>(call.reg(a0) - 0x25170c)->pov_y[7];
     if (call.callGuest(8, kSetPov, kAfterSetPov8)) return;
 afterSetPov8:
     call.leave(v0, 0x12);
@@ -15171,12 +15173,12 @@ afterSceGsSyncPath5:
     call.leave64(a2, call.reg64(sp) | 0x4ull);
     if (call.callGuest(8, kViewGetCenter, kAfterViewGetCenter)) return;
 afterViewGetCenter:
-    call.leave(a2, call.read<uint16_t>((call.sp() + 4)));
+    call.leave(a2, as<UiMainFrame>(call.sp())->centerY);
     call.leave(v0, call.reg(s1) + 0x90);
-    call.leave(a3, call.read<uint32_t>(call.sp() + 8));
+    call.leave(a3, as<UiMainFrame>(call.sp())->parityFlag);
     call.leave(a0, call.reg(s1) + 0x200);
     call.leave(a2, call.reg(a2) << 16);
-    call.leave64(a1, static_cast<uint64_t>(static_cast<int16_t>(call.read<uint16_t>(call.sp()))));
+    call.leave64(a1, static_cast<uint64_t>(static_cast<int16_t>(as<UiMainFrame>(call.sp())->centerX)));
     call.leave(a3, call.reg(a3) << 16);
     if (call.reg64(s0) == 0)
         call.leave64(a0, call.reg64(v0));
@@ -15184,12 +15186,12 @@ afterViewGetCenter:
     call.leave(a3, static_cast<uint32_t>(static_cast<int32_t>(call.reg(a3)) >> 16));
     if (call.callGuest(8, kSceGsSetHalfOffset, kAfterSceGsSetHalfOffset)) return;
 afterSceGsSetHalfOffset:
-    call.leave(a2, call.read<uint16_t>((call.sp() + 4)));
+    call.leave(a2, as<UiMainFrame>(call.sp())->centerY);
     call.leave(v0, call.reg(s1) + 0x110);
-    call.leave(a3, call.read<uint32_t>(call.sp() + 8));
+    call.leave(a3, as<UiMainFrame>(call.sp())->parityFlag);
     call.leave(a0, call.reg(s1) + 0x280);
     call.leave(a2, call.reg(a2) << 16);
-    call.leave64(a1, static_cast<uint64_t>(static_cast<int16_t>(call.read<uint16_t>(call.sp()))));
+    call.leave64(a1, static_cast<uint64_t>(static_cast<int16_t>(as<UiMainFrame>(call.sp())->centerX)));
     call.leave(a3, call.reg(a3) << 16);
     if (call.reg64(s0) == 0)
         call.leave64(a0, call.reg64(v0));
@@ -15373,7 +15375,7 @@ afterFontSetCharWidth2:
     sdata->playerChosenGameMode = call.reg(v1);
     if (call.callGuest(8, kCleanUpShellSound, kAfterCleanUpShellSound)) return;
 afterCleanUpShellSound:
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x60));
+    call.leave64(ra, as<UiMainFrame>(call.sp())->savedRa);
     call.leave(v0, 1);
     call.close64(0x70, {{packetPage, 0x50}, {parity, 0x40}, {frames, 0x30}, {s1, 0x20}, {s0, 0x10}});
     return;
@@ -15599,13 +15601,13 @@ TMB_ROUTINE(0x190760, "uiMovies__Fv", calls, none)
     call.leave(v1, 0x4f0000);
     call.leave(sp, call.sp() - 0x270);
     call.leave(v1, call.reg(v1) - 0x4fb8);
-    call.write<uint64_t>(call.sp() + 0x260, call.reg64(ra));
-    call.write<uint64_t>(call.sp() + 0x250, call.reg64(s3));
+    as<UiMoviesFrame>(call.sp())->savedRa = call.reg64(ra);
+    as<UiMoviesFrame>(call.sp())->savedS3 = call.reg64(s3);
     call.move(a1, sp);
-    call.write<uint64_t>(call.sp() + 0x240, call.reg64(s2));
+    as<UiMoviesFrame>(call.sp())->savedS2 = call.reg64(s2);
     call.leave64(v0, call.reg64(v1) & 0x7ull);
-    call.write<uint64_t>(call.sp() + 0x230, call.reg64(s1));
-    call.write<uint64_t>(call.sp() + 0x220, call.reg64(s0));
+    as<UiMoviesFrame>(call.sp())->savedS1 = call.reg64(s1);
+    as<UiMoviesFrame>(call.sp())->savedS0 = call.reg64(s0);
     if (call.reg64(v0) == 0)
         goto copyTableAligned;
     call.leave(t0, sdata->still_processing_x_movies);
@@ -15944,7 +15946,7 @@ delayWriteStillProcessingXMovies:
     sdata->still_processing_x_movies = 0;
     if (call.callGuest(8, kSetPov, kAfterSetPov2)) return;
 afterSetPov2:
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x260));
+    call.leave64(ra, as<UiMoviesFrame>(call.sp())->savedRa);
     goto restoreRa;
 delayReadDelayElapsedTime2:
     if (call.reg64(v0) == 0)
@@ -15979,13 +15981,13 @@ afterUiGetInput:
     if (call.reg64(v1) != 0)
         goto afterPlayShellSFXSound3;
     call.leave(v0, sdata->movieRequested);
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x260));
+    call.leave64(ra, as<UiMoviesFrame>(call.sp())->savedRa);
     if (call.reg64(v0) != 0)
         goto restoreRa;
     call.leave(v0, sdata->movieIsPlaying);
     if (call.reg64(v0) != 0)
     {
-        call.leave64(s3, call.read<uint64_t>(call.sp() + 0x250));
+        call.leave64(s3, as<UiMoviesFrame>(call.sp())->savedS3);
         goto restoreS3;
     }
     call.leave(a0, sdata->introTriggered);
@@ -16156,13 +16158,13 @@ endingWriteStoryElapsed:
     sdata->endingTriggered = call.reg(v0);
     goto afterPlayShellSFXSound3;
 storyDone:
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x260));
+    call.leave64(ra, as<UiMoviesFrame>(call.sp())->savedRa);
     if (call.reg64(a0) != call.reg64(v0))
         goto restoreRa;
-    call.leave64(s3, call.read<uint64_t>(call.sp() + 0x250));
+    call.leave64(s3, as<UiMoviesFrame>(call.sp())->savedS3);
     if (call.reg64(v1) != call.reg64(a0))
         goto restoreS3;
-    call.leave64(s2, call.read<uint64_t>(call.sp() + 0x240));
+    call.leave64(s2, as<UiMoviesFrame>(call.sp())->savedS2);
     if (call.reg64(a1) != call.reg64(v1))
         goto restore;
     call.leave(v0, sdata->shell);
@@ -16253,7 +16255,7 @@ selectToPlayShellSFXSound:
     call.leave(a0, call.reg(a3) + call.reg(a0));
     if (call.callGuest(8, kPlayShellSFXSound, kAfterPlayShellSFXSound2)) return;
 afterPlayShellSFXSound2:
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x260));
+    call.leave64(ra, as<UiMoviesFrame>(call.sp())->savedRa);
     goto restoreRa;
 scroll:
     call.leave(v0, sdata->left_btn);
@@ -16386,7 +16388,7 @@ posterReadShell:
             goto posterToHierSetSwitch2;
     }
     call.leave(v0, 0xe);
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x260));
+    call.leave64(ra, as<UiMoviesFrame>(call.sp())->savedRa);
     if (call.reg64(a2) != call.reg64(v0))
         goto restoreRa;
     call.leave(v0, sdata->shell);
@@ -16398,7 +16400,7 @@ posterToHierSetSwitch2:
 afterHierSetSwitch5:
     call.leave(v1, sdata->currentPoster);
     call.leave(v0, 0xe);
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x260));
+    call.leave64(ra, as<UiMoviesFrame>(call.sp())->savedRa);
     if (call.reg64(v1) != call.reg64(v0))
         goto restoreRa;
     call.leave(v0, sdata->shell);
@@ -16406,7 +16408,7 @@ afterHierSetSwitch5:
     call.leave(a0, as<ShellInfo>(call.reg(v0))->switches[30].item[3]);
     if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch6)) return;
 afterHierSetSwitch6:
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x260));
+    call.leave64(ra, as<UiMoviesFrame>(call.sp())->savedRa);
     goto restoreRa;
 back:
     call.leave(v0, sdata->triangle_btn);
@@ -16427,14 +16429,14 @@ afterTimerGetFieldCount4:
     call.leave(a1, 3);
     if (call.callGuest(8, kPlayShellSFXSound, kAfterPlayShellSFXSound3)) return;
 afterPlayShellSFXSound3:
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x260));
+    call.leave64(ra, as<UiMoviesFrame>(call.sp())->savedRa);
 restoreRa:
-    call.leave64(s3, call.read<uint64_t>(call.sp() + 0x250));
+    call.leave64(s3, as<UiMoviesFrame>(call.sp())->savedS3);
 restoreS3:
-    call.leave64(s2, call.read<uint64_t>(call.sp() + 0x240));
+    call.leave64(s2, as<UiMoviesFrame>(call.sp())->savedS2);
 restore:
-    call.leave64(s1, call.read<uint64_t>(call.sp() + 0x230));
-    call.leave64(s0, call.read<uint64_t>(call.sp() + 0x220));
+    call.leave64(s1, as<UiMoviesFrame>(call.sp())->savedS1);
+    call.leave64(s0, as<UiMoviesFrame>(call.sp())->savedS0);
     call.leave(sp, call.sp() + 0x270);
     return;
 }
@@ -16846,16 +16848,16 @@ TMB_ROUTINE(0x1963b0, "uiCarSel__Fv", calls, none)
     call.leave64(a3, tmb::decomp::lifted::ldr(call, (call.reg(t1) + 8), call.reg64(a3)));
     call.leave64(t0, tmb::decomp::lifted::ldl(call, (call.reg(t1) + 0x17), call.reg64(t0)));
     call.leave64(t0, tmb::decomp::lifted::ldr(call, (call.reg(t1) + 0x10), call.reg64(t0)));
-    tmb::decomp::lifted::sdl(call, (call.sp() + 7), call.reg64(a1));
+    tmb::decomp::lifted::sdl(call, (call.sp() + offsetof(UiCarSelFrame, shakeColumnsDw0End)), call.reg64(a1));
     tmb::decomp::lifted::sdr(call, call.sp(), call.reg64(a1));
-    tmb::decomp::lifted::sdl(call, (call.sp() + 0xf), call.reg64(a3));
-    tmb::decomp::lifted::sdr(call, (call.sp() + 8), call.reg64(a3));
-    tmb::decomp::lifted::sdl(call, (call.sp() + 0x17), call.reg64(t0));
-    tmb::decomp::lifted::sdr(call, (call.sp() + 0x10), call.reg64(t0));
+    tmb::decomp::lifted::sdl(call, (call.sp() + offsetof(UiCarSelFrame, shakeColumnsDw1End)), call.reg64(a3));
+    tmb::decomp::lifted::sdr(call, (call.sp() + offsetof(UiCarSelFrame, shakeColumns1)), call.reg64(a3));
+    tmb::decomp::lifted::sdl(call, (call.sp() + offsetof(UiCarSelFrame, shakeColumnsDw2End)), call.reg64(t0));
+    tmb::decomp::lifted::sdr(call, (call.sp() + offsetof(UiCarSelFrame, shakeColumns3)), call.reg64(t0));
     call.leave64(a1, tmb::decomp::lifted::ldl(call, (call.reg(t1) + 0x1f), call.reg64(a1)));
     call.leave64(a1, tmb::decomp::lifted::ldr(call, (call.reg(t1) + 0x18), call.reg64(a1)));
-    tmb::decomp::lifted::sdl(call, (call.sp() + 0x1f), call.reg64(a1));
-    tmb::decomp::lifted::sdr(call, (call.sp() + 0x18), call.reg64(a1));
+    tmb::decomp::lifted::sdl(call, (call.sp() + offsetof(UiCarSelFrame, shakeColumnsDw3End)), call.reg64(a1));
+    tmb::decomp::lifted::sdr(call, (call.sp() + offsetof(UiCarSelFrame, shakeColumns5)), call.reg64(a1));
     call.leave(s3, 1);
     call.leave(a0, 0x10000);
     call.leave64(a0, call.reg64(a0) | 0xa144ull);
@@ -17608,11 +17610,11 @@ afterTimerGetFieldCount6:
     f[0] = call.reg(v0);
     f[0] = bozo::ps2f::fromInt(f[0]);
     bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x60));
+    call.leave64(ra, as<UiCarSelFrame>(call.sp())->savedRa);
     if (!bozo::fcond(ctx))
         goto doneFinish2;
     call.leave(v0, sdata->movieIsPlaying);
-    call.leave64(s3, call.read<uint64_t>(call.sp() + 0x50));
+    call.leave64(s3, as<UiCarSelFrame>(call.sp())->savedS3);
     if (call.reg64(v0) != 0)
         goto doneFinish3;
     call.leave(v0, sdata->shell);
@@ -17629,14 +17631,14 @@ afterHierSetSwitch16:
     call.leave(a0, call.reg(a0) << 2);
     call.leave(v0, call.reg(v0) + call.reg(a0));
     call.leave(v1, call.read<uint32_t>(call.reg(v0)));
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x60));
+    call.leave64(ra, as<UiCarSelFrame>(call.sp())->savedRa);
     if (call.reg64(v1) != call.reg64(a1))
         goto doneFinish2;
     call.leave(a0, as<ShellInfo>(call.reg(a2))->switches[3].item[3]);
     call.leave(a1, 0x10);
     if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch17)) return;
 afterHierSetSwitch17:
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x60));
+    call.leave64(ra, as<UiCarSelFrame>(call.sp())->savedRa);
     goto doneFinish2;
 infoReadXBtnInterruptedMovie:
     call.leave(a1, 1);
@@ -17911,14 +17913,14 @@ playerReadWhichPlayerIsPicking:
         goto playerWriteWhichPlayerIsPicking;
     }
 playerReadWhichPlayerIsPicking2:
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x60));
+    call.leave64(ra, as<UiCarSelFrame>(call.sp())->savedRa);
     if (call.reg64(a0) != call.reg64(v0))
         goto doneFinish2;
     call.leave(v0, as<ShellInfo>(call.reg(a1) - 0x18000)->numPlayers);
     call.leave(v1, sdata->whichPlayerIsPicking);
     call.leave(v0, call.reg(v0) - 0x1);
     call.leave(v0, static_cast<int64_t>(call.reg64(v1)) < static_cast<int64_t>(call.reg64(v0)));
-    call.leave64(s3, call.read<uint64_t>(call.sp() + 0x50));
+    call.leave64(s3, as<UiCarSelFrame>(call.sp())->savedS3);
     if (call.reg64(v0) == 0)
         goto doneFinish3;
     call.leave(v1, call.reg(v1) + 1);
@@ -18005,7 +18007,7 @@ carInfoToPlayShellSFXSound:
     call.leave(a0, call.reg(a2) + call.reg(a0));
     if (call.callGuest(8, kPlayShellSFXSound, kAfterPlayShellSFXSound2)) return;
 afterPlayShellSFXSound2:
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x60));
+    call.leave64(ra, as<UiCarSelFrame>(call.sp())->savedRa);
     goto doneFinish2;
 carInfoToUiButtonTimeDelta:
      if (call.callGuest(8, kUiButtonTimeDelta, kAfterUiButtonTimeDelta2)) return;
@@ -18035,7 +18037,7 @@ afterUiButtonTimeDelta2:
     sdata->carInfo = call.reg(s1);
     if (call.callGuest(8, kPlayCarsGetInfoSound, kAfterPlayCarsGetInfoSound2)) return;
 afterPlayCarsGetInfoSound2:
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x60));
+    call.leave64(ra, as<UiCarSelFrame>(call.sp())->savedRa);
     goto doneFinish2;
 carInfoReadShell2:
     call.leave(v1, 6);
@@ -18058,7 +18060,7 @@ afterHierSetSwitch22:
     call.leave(a0, call.reg(v0) + call.reg(a0));
     if (call.callGuest(8, kPlayShellSFXSound, kAfterPlayShellSFXSound3)) return;
 afterPlayShellSFXSound3:
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x60));
+    call.leave64(ra, as<UiCarSelFrame>(call.sp())->savedRa);
     goto doneFinish2;
 carInfoReadShell3:
     call.leave(s0, 1);
@@ -18237,9 +18239,9 @@ loopDoneStore:
         goto loopDoneStore;
     }
 doneFinish:
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x60));
+    call.leave64(ra, as<UiCarSelFrame>(call.sp())->savedRa);
 doneFinish2:
-    call.leave64(s3, call.read<uint64_t>(call.sp() + 0x50));
+    call.leave64(s3, as<UiCarSelFrame>(call.sp())->savedS3);
 doneFinish3:
     call.close64(0x70, {{s2, 0x40}, {s1, 0x30}, {s0, 0x20}});
     return;
@@ -18607,10 +18609,10 @@ TMB_ROUTINE(0x1976b0, "uiLvlSel__Fv", calls, none)
     call.leave64(a0, tmb::decomp::lifted::ldr(call, call.reg(t0), call.reg64(a0)));
     call.leave64(a1, tmb::decomp::lifted::ldl(call, (call.reg(t0) + 0xf), call.reg64(a1)));
     call.leave64(a1, tmb::decomp::lifted::ldr(call, (call.reg(t0) + 8), call.reg64(a1)));
-    tmb::decomp::lifted::sdl(call, (call.sp() + 7), call.reg64(a0));
+    tmb::decomp::lifted::sdl(call, (call.sp() + offsetof(UiLvlSelFrame, shakeColumnsDw0End)), call.reg64(a0));
     tmb::decomp::lifted::sdr(call, call.sp(), call.reg64(a0));
-    tmb::decomp::lifted::sdl(call, (call.sp() + 0xf), call.reg64(a1));
-    tmb::decomp::lifted::sdr(call, (call.sp() + 8), call.reg64(a1));
+    tmb::decomp::lifted::sdl(call, (call.sp() + offsetof(UiLvlSelFrame, shakeColumnsDw1End)), call.reg64(a1));
+    tmb::decomp::lifted::sdr(call, (call.sp() + offsetof(UiLvlSelFrame, shakeColumns1)), call.reg64(a1));
     call.leave(s4, 0x5a);
     call.move(a1, a2);
     call.leave(s2, 0);
@@ -19704,7 +19706,7 @@ afterTimerGetFieldCount7:
     call.leave(v0, sdata->movieIsPlaying);
     if (!bozo::fcond(ctx))
         goto backFinish;
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x60));
+    call.leave64(ra, as<UiLvlSelFrame>(call.sp())->savedRa);
     if (call.reg64(v0) != 0)
         goto done;
     call.leave(v0, sdata->shell);
@@ -19712,7 +19714,7 @@ afterTimerGetFieldCount7:
     call.leave(a0, as<ShellInfo>(call.reg(v0))->switches[5].item[2]);
     if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch8)) return;
 afterHierSetSwitch8:
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x60));
+    call.leave64(ra, as<UiLvlSelFrame>(call.sp())->savedRa);
     goto done;
 pick:
     call.leave(a2, sdata->shell);
@@ -19737,7 +19739,7 @@ pick:
     call.leave(a0, call.reg(a2) + call.reg(a0));
     if (call.callGuest(8, kPlayShellSFXSound, kAfterPlayShellSFXSound1)) return;
 afterPlayShellSFXSound1:
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x60));
+    call.leave64(ra, as<UiLvlSelFrame>(call.sp())->savedRa);
     goto done;
 pickToPlayShellSFXSound:
     call.leave(a1, 2);
@@ -19914,7 +19916,7 @@ pickToLoadingBarBackground:
 pickToLoadingBarBackground2:
      if (call.callGuest(8, kLoadingBarBackground, kAfterLoadingBarBackground)) return;
 afterLoadingBarBackground:
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x60));
+    call.leave64(ra, as<UiLvlSelFrame>(call.sp())->savedRa);
     goto done;
 pickWriteExitUi:
     call.leave(a0, 0);
@@ -20058,7 +20060,7 @@ backWriteFirstLSMovieHasPlayed:
 backWriteCurrentLevel2:
     sdata->currentLevel = call.reg(s2);
 backFinish:
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x60));
+    call.leave64(ra, as<UiLvlSelFrame>(call.sp())->savedRa);
 done:
     call.close64(0x70, {{s4, 0x50}, {s3, 0x40}, {s2, 0x30}, {s1, 0x20}, {s0, 0x10}});
     return;
@@ -20499,10 +20501,10 @@ TMB_ROUTINE(0x1986a8, "uiAiSel__Fv", calls, none)
     call.leave64(v0, tmb::decomp::lifted::ldr(call, call.reg(t0), call.reg64(v0)));
     call.leave64(v1, tmb::decomp::lifted::ldl(call, (call.reg(t0) + 0xf), call.reg64(v1)));
     call.leave64(v1, tmb::decomp::lifted::ldr(call, (call.reg(t0) + 8), call.reg64(v1)));
-    tmb::decomp::lifted::sdl(call, (call.sp() + 7), call.reg64(v0));
+    tmb::decomp::lifted::sdl(call, (call.sp() + offsetof(UiAiSelFrame, shakeColumnsDw0End)), call.reg64(v0));
     tmb::decomp::lifted::sdr(call, call.sp(), call.reg64(v0));
-    tmb::decomp::lifted::sdl(call, (call.sp() + 0xf), call.reg64(v1));
-    tmb::decomp::lifted::sdr(call, (call.sp() + 8), call.reg64(v1));
+    tmb::decomp::lifted::sdl(call, (call.sp() + offsetof(UiAiSelFrame, shakeColumnsDw1End)), call.reg64(v1));
+    tmb::decomp::lifted::sdr(call, (call.sp() + offsetof(UiAiSelFrame, shakeColumns1)), call.reg64(v1));
     call.leave(a1, as<ShellInfo>(call.reg(a2) - 0x18004)->carSelectId[1]);
     if (call.callGuest(8, kPlayShellCarsEngineSound, kAfterPlayShellCarsEngineSound)) return;
 afterPlayShellCarsEngineSound:
@@ -20645,7 +20647,7 @@ afterTimerGetFieldCount1:
     call.leave(v1, sdata->goTime);
     call.leave(v0, call.reg(v0) - call.reg(v1));
     call.leave(v0, static_cast<int64_t>(call.reg64(v0)) < 61);
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x70));
+    call.leave64(ra, as<UiAiSelFrame>(call.sp())->savedRa);
     if (call.reg64(v0) != 0)
         goto backFinish2;
     sdata->warningMsgNum = 0;
@@ -20738,7 +20740,7 @@ loadReadDisplayWhichAIName:
     call.leave(v1, sdata->displayWhichAIName);
     call.leave(v0, call.reg(s3) - 0x1);
     call.leave(v0, static_cast<int64_t>(call.reg64(v0)) < static_cast<int64_t>(call.reg64(v1)));
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x70));
+    call.leave64(ra, as<UiAiSelFrame>(call.sp())->savedRa);
     if (call.reg64(v0) == 0)
         goto backFinish2;
     sdata->displayWhichAIName = 0;
@@ -20796,7 +20798,7 @@ afterTimerGetFieldCount5:
     sdata->warningMsgNum = 0;
     if (call.callGuest(8, kDelayButtonPress, kAfterDelayButtonPress)) return;
 afterDelayButtonPress:
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x70));
+    call.leave64(ra, as<UiAiSelFrame>(call.sp())->savedRa);
     goto backFinish2;
 inputReadDelayElapsedTime:
     f[1] = sdata->delayElapsedTime;
@@ -21254,7 +21256,7 @@ afterTimerGetFieldCount7:
     call.leave(v0, sdata->movieIsPlaying);
     if (!bozo::fcond(ctx))
         goto backFinish;
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x70));
+    call.leave64(ra, as<UiAiSelFrame>(call.sp())->savedRa);
     if (call.reg64(v0) != 0)
         goto backFinish2;
     call.leave(v0, sdata->shell);
@@ -21271,14 +21273,14 @@ afterHierSetSwitch32:
     call.leave(a0, call.reg(a0) << 2);
     call.leave(v0, call.reg(v0) + call.reg(a0));
     call.leave(v1, call.read<uint32_t>(call.reg(v0)));
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x70));
+    call.leave64(ra, as<UiAiSelFrame>(call.sp())->savedRa);
     if (call.reg64(v1) != call.reg64(a1))
         goto backFinish2;
     call.leave(a0, as<ShellInfo>(call.reg(a2))->switches[7].item[3]);
     call.leave(a1, 0x10);
     if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch33)) return;
 afterHierSetSwitch33:
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x70));
+    call.leave64(ra, as<UiAiSelFrame>(call.sp())->savedRa);
     goto backFinish2;
 stepReadXBtn:
     call.leave(v0, sdata->x_btn);
@@ -21335,7 +21337,7 @@ afterTerminateShellCarsEngineSound1:
     sdata->warningMsgNum = 0;
     call.leave(a3, call.reg(a0) + call.reg(v1));
     call.leave(v0, as<GameData>(call.reg(a3) - 0x251c1c)->chosenCars[1]);
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x70));
+    call.leave64(ra, as<UiAiSelFrame>(call.sp())->savedRa);
     if (call.reg64(v0) != 0)
         goto backFinish2;
     call.leave(v0, 0xf);
@@ -21567,12 +21569,12 @@ pickReadAItoChoose:
     call.leave(a1, call.reg(t0) + call.reg(v0));
     // type: a1 ShellInfo 0x18000
     call.leave(v1, as<ShellInfo>(call.reg(a1) - 0x18000)->gameMode);
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x70));
+    call.leave64(ra, as<UiAiSelFrame>(call.sp())->savedRa);
     if (call.reg64(v1) != call.reg64(a0))
         goto backFinish2;
     call.leave(v1, sdata->AItoChoose);
     call.leave(v0, static_cast<int64_t>(call.reg64(v1)) < static_cast<int64_t>(call.reg64(s3)));
-    call.leave64(s5, call.read<uint64_t>(call.sp() + 0x60));
+    call.leave64(s5, as<UiAiSelFrame>(call.sp())->savedS5);
     if (call.reg64(v0) != 0)
         goto backFinish3;
     call.leave(s4, call.reg(s3) - 0x1);
@@ -21816,12 +21818,12 @@ circleStep2:
         if (c)
             goto random;
     }
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x70));
+    call.leave64(ra, as<UiAiSelFrame>(call.sp())->savedRa);
     if (call.reg64(a0) != call.reg64(v0))
         goto backFinish2;
 random:
     call.leave(v0, sdata->goLoadLevel);
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x70));
+    call.leave64(ra, as<UiAiSelFrame>(call.sp())->savedRa);
     if (call.reg64(v0) != 0)
         goto backFinish2;
     call.leave(v0, sdata->AItoChoose);
@@ -22092,9 +22094,9 @@ backWriteLastManStandingWhoseChoice2:
     sdata->lastManStanding_whoseChoice = 0;
     sdata->transitioning = call.reg(v0);
 backFinish:
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x70));
+    call.leave64(ra, as<UiAiSelFrame>(call.sp())->savedRa);
 backFinish2:
-    call.leave64(s5, call.read<uint64_t>(call.sp() + 0x60));
+    call.leave64(s5, as<UiAiSelFrame>(call.sp())->savedS5);
 backFinish3:
     call.close64(0x80, {{s4, 0x50}, {s3, 0x40}, {s2, 0x30}, {s1, 0x20}, {s0, 0x10}});
     return;
@@ -22816,16 +22818,16 @@ TMB_ROUTINE(0x1911f0, "uiOptions__Fv", calls, none)
     call.leave(v1, sdata->options_subScreen);
     call.leave(v0, 1);
     call.leave(s7, 0x21);
-    call.write<uint32_t>(call.sp() + 0x128, f[27]);
+    as<UiOptionsFrame>(call.sp())->savedF27 = f[27];
     call.leave(s6, 0x32);
-    call.write<uint32_t>(call.sp() + 0x120, f[26]);
-    call.write<uint32_t>(call.sp() + 0x118, f[25]);
-    call.write<uint32_t>(call.sp() + 0x110, f[24]);
-    call.write<uint32_t>(call.sp() + 0x130, f[28]);
-    call.write<uint32_t>(call.sp() + 0x108, f[23]);
-    call.write<uint32_t>(call.sp() + 0x100, f[22]);
-    call.write<uint32_t>(call.sp() + 0xf8, f[21]);
-    call.write<uint32_t>(call.sp() + 0xf0, f[20]);
+    as<UiOptionsFrame>(call.sp())->savedF26 = f[26];
+    as<UiOptionsFrame>(call.sp())->savedF25 = f[25];
+    as<UiOptionsFrame>(call.sp())->savedF24 = f[24];
+    as<UiOptionsFrame>(call.sp())->savedF28 = f[28];
+    as<UiOptionsFrame>(call.sp())->savedF23 = f[23];
+    as<UiOptionsFrame>(call.sp())->savedF22 = f[22];
+    as<UiOptionsFrame>(call.sp())->savedF21 = f[21];
+    as<UiOptionsFrame>(call.sp())->savedF20 = f[20];
     call.leave(at, 0xc0400000); // -3.0f
     f[26] = call.reg(at);
     call.leave(at, 0x40400000); // 3.0f
@@ -22928,7 +22930,7 @@ afterBlankSliders2:
     f[14] = as<GameData>(call.reg(a0) - 0x24b300)->pov_z[29];
     if (call.callGuest(8, kSetPov, kAfterSetPov)) return;
 afterSetPov:
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0xe0));
+    call.leave64(ra, as<UiOptionsFrame>(call.sp())->savedRa);
     goto restore;
 pendingReadStillProcessingXControls:
     call.leave(v0, sdata->still_processing_x_controls);
@@ -23231,18 +23233,18 @@ afterUnBlankSliders:
     call.leave64(v1, tmb::decomp::lifted::ldr(call, (call.reg(t2) + 8), call.reg64(v1)));
     call.leave64(t1, tmb::decomp::lifted::ldl(call, (call.reg(t2) + 0x17), call.reg64(t1)));
     call.leave64(t1, tmb::decomp::lifted::ldr(call, (call.reg(t2) + 0x10), call.reg64(t1)));
-    tmb::decomp::lifted::sdl(call, (call.sp() + 7), call.reg64(v0));
+    tmb::decomp::lifted::sdl(call, (call.sp() + offsetof(UiOptionsFrame, tableADw0End)), call.reg64(v0));
     tmb::decomp::lifted::sdr(call, call.sp(), call.reg64(v0));
-    tmb::decomp::lifted::sdl(call, (call.sp() + 0xf), call.reg64(v1));
-    tmb::decomp::lifted::sdr(call, (call.sp() + 8), call.reg64(v1));
-    tmb::decomp::lifted::sdl(call, (call.sp() + 0x17), call.reg64(t1));
-    tmb::decomp::lifted::sdr(call, (call.sp() + 0x10), call.reg64(t1));
+    tmb::decomp::lifted::sdl(call, (call.sp() + offsetof(UiOptionsFrame, tableADw1End)), call.reg64(v1));
+    tmb::decomp::lifted::sdr(call, (call.sp() + offsetof(UiOptionsFrame, tableAItem2)), call.reg64(v1));
+    tmb::decomp::lifted::sdl(call, (call.sp() + offsetof(UiOptionsFrame, controlLinesDw0End)), call.reg64(t1));
+    tmb::decomp::lifted::sdr(call, (call.sp() + offsetof(UiOptionsFrame, controlLines)), call.reg64(t1));
     call.leave64(v0, tmb::decomp::lifted::ldl(call, (call.reg(t2) + 0x1f), call.reg64(v0)));
     call.leave64(v0, tmb::decomp::lifted::ldr(call, (call.reg(t2) + 0x18), call.reg64(v0)));
     call.leave(v1, call.read<uint32_t>(call.reg(t2) + 0x20));
-    tmb::decomp::lifted::sdl(call, (call.sp() + 0x1f), call.reg64(v0));
-    tmb::decomp::lifted::sdr(call, (call.sp() + 0x18), call.reg64(v0));
-    call.write<uint32_t>(call.sp() + 0x20, call.reg(v1));
+    tmb::decomp::lifted::sdl(call, (call.sp() + offsetof(UiOptionsFrame, tableBDw0End)), call.reg64(v0));
+    tmb::decomp::lifted::sdr(call, (call.sp() + offsetof(UiOptionsFrame, tableB)), call.reg64(v0));
+    as<UiOptionsFrame>(call.sp())->tableBItem2 = call.reg(v1);
     call.leave(a1, 0x29);
     if (call.callGuest(8, kFontSetColor, kAfterFontSetColor3)) return;
 afterFontSetColor3:
@@ -23252,7 +23254,7 @@ afterFontSetColor3:
     f[0] = bozo::fmul(ctx, f[22], f[24]);
     call.leave(v0, call.reg(v0) << 4);
     f[2] = bozo::fmul(ctx, f[26], f[20]);
-    call.write<uint32_t>(call.sp() + 0x44, call.reg(v0));
+    as<UiOptionsFrame>(call.sp())->cursorX = call.reg(v0);
     f[1] = bozo::fmul(ctx, f[1], f[20]);
     call.leave(a0, 0);
     f[0] = bozo::fmul(ctx, f[0], f[20]);
@@ -23284,9 +23286,9 @@ afterFontSetCursorAtSubPixel2:
     call.leave(a0, 0);
     if (call.callGuest(8, kFontSpritePrintCentered, kAfterFontSpritePrintCentered1)) return;
 afterFontSpritePrintCentered1:
-    call.leave(v0, call.sp() + 0x30);
+    call.leave(v0, call.sp() + offsetof(UiOptionsFrame, tableCLines));
     call.move(s0, sp);
-    call.write<uint32_t>(call.sp() + 0x40, call.reg(v0));
+    as<UiOptionsFrame>(call.sp())->tableC = call.reg(v0);
 loopMainLine:
     call.leave(v0, sdata->options_main_line);
     call.leave(a0, 0);
@@ -23526,7 +23528,7 @@ afterFontSetCharSizesInSubPixels7:
     call.leave(a2, 0x13b0);
     if (call.callGuest(8, kFontSetCursorAtSubPixel, kAfterFontSetCursorAtSubPixel12)) return;
 afterFontSetCursorAtSubPixel12:
-    call.leave(a1, call.read<uint32_t>(call.sp() + 0x20));
+    call.leave(a1, as<UiOptionsFrame>(call.sp())->tableBItem2);
     call.leave(a0, 0);
     if (call.callGuest(8, kFontSpritePrint, kAfterFontSpritePrint3)) return;
 afterFontSpritePrint3:
@@ -23535,7 +23537,7 @@ afterFontSpritePrint3:
     call.leave(a2, 0x16d0);
     if (call.callGuest(8, kFontSetCursorAtSubPixel, kAfterFontSetCursorAtSubPixel13)) return;
 afterFontSetCursorAtSubPixel13:
-    call.leave(a1, call.read<uint32_t>(call.sp() + 0x20));
+    call.leave(a1, as<UiOptionsFrame>(call.sp())->tableBItem2);
     call.leave(a0, 0);
     if (call.callGuest(8, kFontSpritePrint, kAfterFontSpritePrint4)) return;
 afterFontSpritePrint4:
@@ -24109,7 +24111,7 @@ afterHierSetSwitch21:
     call.leave(at, 0x41800000); // 16.0f
     f[20] = call.reg(at);
     call.leave(s4, 0);
-    call.leave(s0, call.read<uint32_t>(call.sp() + 0x40));
+    call.leave(s0, as<UiOptionsFrame>(call.sp())->tableC);
     call.leave(s1, 0x1320);
     call.leave(v0, sdata->uiDifficulty);
 loopVolumeToFontSetColor:
@@ -24138,7 +24140,7 @@ afterFontSetColor7:
     call.leave(a0, 0);
     if (call.callGuest(8, kFontSetCharSizesInSubPixels, kAfterFontSetCharSizesInSubPixels8)) return;
 afterFontSetCharSizesInSubPixels8:
-    call.leave(a2, call.read<uint32_t>(call.sp() + 0x44));
+    call.leave(a2, as<UiOptionsFrame>(call.sp())->cursorX);
     goto settingsToFontSetCursorAtSubPixel;
 settingsToFontSetColor:
     call.leave(a1, 0x30);
@@ -24163,7 +24165,7 @@ afterFontSetColor8:
     call.leave(a0, 0);
     if (call.callGuest(8, kFontSetCharSizesInSubPixels, kAfterFontSetCharSizesInSubPixels9)) return;
 afterFontSetCharSizesInSubPixels9:
-    call.leave(a2, call.read<uint32_t>(call.sp() + 0x44));
+    call.leave(a2, as<UiOptionsFrame>(call.sp())->cursorX);
 settingsToFontSetCursorAtSubPixel:
     call.leave(v0, 0x4f0000);
     call.move(a1, s1);
@@ -24172,9 +24174,9 @@ settingsToFontSetCursorAtSubPixel:
     call.leave64(v1, tmb::decomp::lifted::ldl(call, (call.reg(t1) + 7), call.reg64(v1)));
     call.leave64(v1, tmb::decomp::lifted::ldr(call, call.reg(t1), call.reg64(v1)));
     call.leave(a3, call.read<uint32_t>(call.reg(t1) + 8));
-    tmb::decomp::lifted::sdl(call, (call.sp() + 0x37), call.reg64(v1));
-    tmb::decomp::lifted::sdr(call, (call.sp() + 0x30), call.reg64(v1));
-    call.write<uint32_t>(call.sp() + 0x38, call.reg(a3));
+    tmb::decomp::lifted::sdl(call, (call.sp() + offsetof(UiOptionsFrame, tableCDw0End)), call.reg64(v1));
+    tmb::decomp::lifted::sdr(call, (call.sp() + offsetof(UiOptionsFrame, tableCLines)), call.reg64(v1));
+    as<UiOptionsFrame>(call.sp())->tableCItem2 = call.reg(a3);
     call.leave(s4, call.reg(s4) + 1);
     if (call.callGuest(8, kFontSetCursorAtSubPixel, kAfterFontSetCursorAtSubPixel14)) return;
 afterFontSetCursorAtSubPixel14:
@@ -24263,7 +24265,7 @@ settingsToFontSetCursorAtSubPixel2:
 afterFontSetCursorAtSubPixel15:
     call.leave(s4, 0);
     call.move(a1, s1);
-    call.leave(s0, call.read<uint32_t>(call.sp() + 0x40));
+    call.leave(s0, as<UiOptionsFrame>(call.sp())->tableC);
     call.leave(a0, 0);
     call.leave(s2, 0x98);
     if (call.callGuest(8, kFontSpritePrintCentered, kAfterFontSpritePrintCentered5)) return;
@@ -24329,8 +24331,8 @@ settingsToFontSetCursorAtSubPixel3:
     call.leave(t1, call.reg(v0) - 0x4fc8);
     call.leave64(v1, tmb::decomp::lifted::ldl(call, (call.reg(t1) + 7), call.reg64(v1)));
     call.leave64(v1, tmb::decomp::lifted::ldr(call, call.reg(t1), call.reg64(v1)));
-    tmb::decomp::lifted::sdl(call, (call.sp() + 0x37), call.reg64(v1));
-    tmb::decomp::lifted::sdr(call, (call.sp() + 0x30), call.reg64(v1));
+    tmb::decomp::lifted::sdl(call, (call.sp() + offsetof(UiOptionsFrame, tableCDw0End)), call.reg64(v1));
+    tmb::decomp::lifted::sdr(call, (call.sp() + offsetof(UiOptionsFrame, tableCLines)), call.reg64(v1));
     call.leave(s4, call.reg(s4) + 1);
     if (call.callGuest(8, kFontSetCursorAtSubPixel, kAfterFontSetCursorAtSubPixel16)) return;
 afterFontSetCursorAtSubPixel16:
@@ -24482,9 +24484,9 @@ controls:
     call.leave64(t2, tmb::decomp::lifted::ldl(call, (call.reg(a3) + 7), call.reg64(t2)));
     call.leave64(t2, tmb::decomp::lifted::ldr(call, call.reg(a3), call.reg64(t2)));
     call.leave(v1, call.read<uint32_t>(call.reg(a3) + 8));
-    tmb::decomp::lifted::sdl(call, (call.sp() + 7), call.reg64(t2));
+    tmb::decomp::lifted::sdl(call, (call.sp() + offsetof(UiOptionsFrame, tableADw0End)), call.reg64(t2));
     tmb::decomp::lifted::sdr(call, call.sp(), call.reg64(t2));
-    call.write<uint32_t>(call.sp() + 8, call.reg(v1));
+    as<UiOptionsFrame>(call.sp())->tableAItem2 = call.reg(v1);
     call.leave(v1, call.reg(v0) - 0x4b00);
     call.leave64(t0, tmb::decomp::lifted::ldl(call, (call.reg(v1) + 7), call.reg64(t0)));
     call.leave64(t0, tmb::decomp::lifted::ldr(call, call.reg(v1), call.reg64(t0)));
@@ -24492,16 +24494,16 @@ controls:
     call.leave64(t1, tmb::decomp::lifted::ldr(call, (call.reg(v1) + 8), call.reg64(t1)));
     call.leave64(t2, tmb::decomp::lifted::ldl(call, (call.reg(v1) + 0x17), call.reg64(t2)));
     call.leave64(t2, tmb::decomp::lifted::ldr(call, (call.reg(v1) + 0x10), call.reg64(t2)));
-    tmb::decomp::lifted::sdl(call, (call.sp() + 0x17), call.reg64(t0));
-    tmb::decomp::lifted::sdr(call, (call.sp() + 0x10), call.reg64(t0));
-    tmb::decomp::lifted::sdl(call, (call.sp() + 0x1f), call.reg64(t1));
-    tmb::decomp::lifted::sdr(call, (call.sp() + 0x18), call.reg64(t1));
-    tmb::decomp::lifted::sdl(call, (call.sp() + 0x27), call.reg64(t2));
-    tmb::decomp::lifted::sdr(call, (call.sp() + 0x20), call.reg64(t2));
+    tmb::decomp::lifted::sdl(call, (call.sp() + offsetof(UiOptionsFrame, controlLinesDw0End)), call.reg64(t0));
+    tmb::decomp::lifted::sdr(call, (call.sp() + offsetof(UiOptionsFrame, controlLines)), call.reg64(t0));
+    tmb::decomp::lifted::sdl(call, (call.sp() + offsetof(UiOptionsFrame, tableBDw0End)), call.reg64(t1));
+    tmb::decomp::lifted::sdr(call, (call.sp() + offsetof(UiOptionsFrame, tableB)), call.reg64(t1));
+    tmb::decomp::lifted::sdl(call, (call.sp() + offsetof(UiOptionsFrame, controlLinesDw2End)), call.reg64(t2));
+    tmb::decomp::lifted::sdr(call, (call.sp() + offsetof(UiOptionsFrame, tableBItem2)), call.reg64(t2));
     call.leave64(t0, tmb::decomp::lifted::ldl(call, (call.reg(v1) + 0x1f), call.reg64(t0)));
     call.leave64(t0, tmb::decomp::lifted::ldr(call, (call.reg(v1) + 0x18), call.reg64(t0)));
-    tmb::decomp::lifted::sdl(call, (call.sp() + 0x2f), call.reg64(t0));
-    tmb::decomp::lifted::sdr(call, (call.sp() + 0x28), call.reg64(t0));
+    tmb::decomp::lifted::sdl(call, (call.sp() + offsetof(UiOptionsFrame, controlLinesDw3End)), call.reg64(t0));
+    tmb::decomp::lifted::sdr(call, (call.sp() + offsetof(UiOptionsFrame, controlLinesTail)), call.reg64(t0));
     call.leave(a0, 0);
     if (call.callGuest(8, kBlankSliders, kAfterBlankSliders3)) return;
 afterBlankSliders3:
@@ -24551,8 +24553,8 @@ afterFontSetCursorAtSubPixel17:
     call.leave(a0, 0);
     if (call.callGuest(8, kFontSpritePrintCentered, kAfterFontSpritePrintCentered7)) return;
 afterFontSpritePrintCentered7:
-    call.leave(s5, call.sp() + 0x10);
-    call.leave(s0, call.sp() + 0x20);
+    call.leave(s5, call.sp() + offsetof(UiOptionsFrame, controlLines));
+    call.leave(s0, call.sp() + offsetof(UiOptionsFrame, tableBItem2));
 loopControlLine:
     call.leave(v0, sdata->whichControlConfigLine);
     call.leave(a0, 0);
@@ -24740,7 +24742,7 @@ afterPlayShellSFXSound11:
     call.leave(a1, call.read<uint32_t>(call.reg(v0)));
     if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch22)) return;
 afterHierSetSwitch22:
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0xe0));
+    call.leave64(ra, as<UiOptionsFrame>(call.sp())->savedRa);
     goto restore;
 controlsReadLeftBtn:
     call.leave(v0, sdata->left_btn);
@@ -24814,7 +24816,7 @@ afterHierSetSwitch23:
     call.leave(a0, call.reg(v0) + call.reg(a0));
     if (call.callGuest(8, kPlayShellSFXSound, kAfterPlayShellSFXSound12)) return;
 afterPlayShellSFXSound12:
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0xe0));
+    call.leave64(ra, as<UiOptionsFrame>(call.sp())->savedRa);
     goto restore;
 controlsReadCircleBtn:
     call.leave(v0, sdata->circle_btn);
@@ -25092,7 +25094,7 @@ afterFontSetCursorAtSubPixel22:
     call.leave(a0, 0);
     if (call.callGuest(8, kFontSpritePrintCentered, kAfterFontSpritePrintCentered12)) return;
 afterFontSpritePrintCentered12:
-    call.leave(s0, call.sp() + 0x10);
+    call.leave(s0, call.sp() + offsetof(UiOptionsFrame, controlLines));
 loopBrightnessToFontSetColor:
     call.leave(a0, 0);
     call.leave(a1, 0x60);
@@ -25205,7 +25207,7 @@ afterFontSpritePrintCentered15:
     call.leave(at, 0x42700000); // 60.0f
     f[0] = call.reg(at);
     bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0xe0));
+    call.leave64(ra, as<UiOptionsFrame>(call.sp())->savedRa);
     if (!bozo::fcond(ctx))
         goto restore;
      if (call.callGuest(8, kSetSliderPositions, kAfterSetSliderPositions5)) return;
@@ -25213,7 +25215,7 @@ afterSetSliderPositions5:
     call.leave(v0, as<ShellInfo>(call.reg(fp) - 0x4540)->entries[10].item[1].cs);
     goto brightnessWriteDisplayResetValues;
 brightnessReadUiAmbient:
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0xe0));
+    call.leave64(ra, as<UiOptionsFrame>(call.sp())->savedRa);
     if (call.reg64(v1) != call.reg64(v0))
         goto restore;
     f[0] = sdata->uiAmbient;
@@ -25547,26 +25549,26 @@ brightnessWriteDisplayResetValues:
     call.write<uint32_t>(call.reg(v0) + 0x10, 0);
     sdata->options_subScreen = 0;
 restoreRa:
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0xe0));
+    call.leave64(ra, as<UiOptionsFrame>(call.sp())->savedRa);
 restore:
-    call.leave64(fp, call.read<uint64_t>(call.sp() + 0xd0));
-    call.leave64(s7, call.read<uint64_t>(call.sp() + 0xc0));
-    call.leave64(s6, call.read<uint64_t>(call.sp() + 0xb0));
-    call.leave64(s5, call.read<uint64_t>(call.sp() + 0xa0));
-    call.leave64(s4, call.read<uint64_t>(call.sp() + 0x90));
-    call.leave64(s3, call.read<uint64_t>(call.sp() + 0x80));
-    call.leave64(s2, call.read<uint64_t>(call.sp() + 0x70));
-    call.leave64(s1, call.read<uint64_t>(call.sp() + 0x60));
-    call.leave64(s0, call.read<uint64_t>(call.sp() + 0x50));
-    f[28] = call.read<uint32_t>(call.sp() + 0x130);
-    f[27] = call.read<uint32_t>(call.sp() + 0x128);
-    f[26] = call.read<uint32_t>(call.sp() + 0x120);
-    f[25] = call.read<uint32_t>(call.sp() + 0x118);
-    f[24] = call.read<uint32_t>(call.sp() + 0x110);
-    f[23] = call.read<uint32_t>(call.sp() + 0x108);
-    f[22] = call.read<uint32_t>(call.sp() + 0x100);
-    f[21] = call.read<uint32_t>(call.sp() + 0xf8);
-    f[20] = call.read<uint32_t>(call.sp() + 0xf0);
+    call.leave64(fp, as<UiOptionsFrame>(call.sp())->savedFp);
+    call.leave64(s7, as<UiOptionsFrame>(call.sp())->savedS7);
+    call.leave64(s6, as<UiOptionsFrame>(call.sp())->savedS6);
+    call.leave64(s5, as<UiOptionsFrame>(call.sp())->savedS5);
+    call.leave64(s4, as<UiOptionsFrame>(call.sp())->savedS4);
+    call.leave64(s3, as<UiOptionsFrame>(call.sp())->savedS3);
+    call.leave64(s2, as<UiOptionsFrame>(call.sp())->savedS2);
+    call.leave64(s1, as<UiOptionsFrame>(call.sp())->savedS1);
+    call.leave64(s0, as<UiOptionsFrame>(call.sp())->savedS0);
+    f[28] = as<UiOptionsFrame>(call.sp())->savedF28;
+    f[27] = as<UiOptionsFrame>(call.sp())->savedF27;
+    f[26] = as<UiOptionsFrame>(call.sp())->savedF26;
+    f[25] = as<UiOptionsFrame>(call.sp())->savedF25;
+    f[24] = as<UiOptionsFrame>(call.sp())->savedF24;
+    f[23] = as<UiOptionsFrame>(call.sp())->savedF23;
+    f[22] = as<UiOptionsFrame>(call.sp())->savedF22;
+    f[21] = as<UiOptionsFrame>(call.sp())->savedF21;
+    f[20] = as<UiOptionsFrame>(call.sp())->savedF20;
     call.leave(sp, call.sp() + 0x140);
     return;
 }

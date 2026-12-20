@@ -4,6 +4,7 @@
 #pragma once
 
 #include "tmb/decomp/guest.h"
+#include "DestructStage.h"
 
 #include <cstddef>
 #include <cstdint>
@@ -18,12 +19,14 @@ namespace tmb::decomp::records
         uint8_t stage;                           // +0x8 current stage (GenericTakeHit writes it; count at +9, 20-byte stages from +0xc)
         uint8_t stageCount;                      // +0x9 number of stages (20 bytes each from +0xc; GenericTakeHit)
         uint16_t damagePerStage;                 // +0xa id on disk, then health per stage (AddDestruct, vehicleInitDynamics write it)
+        DestructStage stages[8];                 // +0xc
     };
 #pragma pack(pop)
-    static_assert(sizeof(DestructNode) == 0xc);
+    static_assert(sizeof(DestructNode) == 0xac);
     static_assert(offsetof(DestructNode, word) == 0x0);
     static_assert(offsetof(DestructNode, nextPart) == 0x4);
     static_assert(offsetof(DestructNode, stage) == 0x8);
     static_assert(offsetof(DestructNode, stageCount) == 0x9);
     static_assert(offsetof(DestructNode, damagePerStage) == 0xa);
+    static_assert(offsetof(DestructNode, stages) == 0xc);
 }

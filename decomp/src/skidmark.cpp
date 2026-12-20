@@ -20,14 +20,18 @@ using tmb::decomp::records::Vehicle;
 #include "smalldata.h"
 using tmb::decomp::sdata;
 #include "tmb/decomp/routine.h"
+#include "frames/skidmark.h"
 #include "records/TireDat.h"
 #include "tmb/decomp/lifted.h"
 #include "bozo/recomp.h"
 
+#include <cstddef>
 #include <cstdint>
 
 namespace sym = tmb::decomp::symbols;
 using tmb::decomp::Call;
+using namespace tmb::decomp::frames;
+using tmb::decomp::element;
 using tmb::decomp::records::TireDat;
 
 // bool skidmarkValidSkidMaterial(Vehicle *vehicle, _tireDat *tire): a tire leaves a mark unless it is in the air
@@ -151,7 +155,7 @@ freeListReady:
     call.leave64(v0, call.reg64(v0) | 0x9048ull);
     call.leave(s0, call.reg(s2) + call.reg(v0));
 mark:
-    call.write<uint32_t>(call.reg(s0), 0);
+    as<TheGame>(call.reg(s0) - 0x183910)->skidMarksNode = 0;
     call.move(a1, s1);
     call.leave(a0, call.reg(s2) + call.reg(s4));
     call.leave(a2, call.reg(s2) + call.reg(s3));
@@ -244,9 +248,9 @@ mark:
 aged:
     call.leave(a0, call.reg(s0) << 2);
     call.leave(a0, call.reg(s7) + call.reg(a0));
-    call.leave(v1, call.read<uint32_t>(call.reg(a0)));
+    call.leave(v1, element<&TheGame::skidMarkAge>(call.reg(a0)));
     call.leave(v1, call.reg(v1) + call.reg(v0));
-    call.write<uint32_t>(call.reg(a0), call.reg(v1));
+    element<&TheGame::skidMarkAge>(call.reg(a0)) = call.reg(v1);
     call.leave(v1, static_cast<int64_t>(call.reg64(v1)) < 481);
     if (call.reg64(v1) != 0)
     {
@@ -381,10 +385,10 @@ TMB_ROUTINE(0x1683a0, "skidmarkUpdateVehicleSkidmarks__7Vehicle", calls, none)
     call.leave(a2, 0x10);
     call.move(s1, a0);
     call.move(a0, sp);
-    call.write<uint64_t>(call.sp() + 0x40, call.reg64(s0));
+    as<VehicleSkidmarkUpdateVehicleSkidmarksFrame>(call.sp())->savedS0 = call.reg64(s0);
     if (call.callGuest(8, kMemset, kCleared)) return;
 cleared:
-    call.write<uint32_t>(call.sp() + 0x30, 0);
+    as<VehicleSkidmarkUpdateVehicleSkidmarksFrame>(call.sp())->markFlag = 0;
     call.leave(v0, as<Vehicle>(call.reg(s1))->airborne);
     if (call.reg64(v0) != 0)
     {
@@ -402,15 +406,15 @@ cleared:
     call.leave(s0, call.reg(s1) + 0x1c70);
     if (call.reg64(v1) == 0)
         goto notDrawn;
-    call.leave(v0, call.sp() + 0x20);
-    call.write<uint32_t>(call.sp() + 0x38, call.reg(s0));
+    call.leave(v0, call.sp() + offsetof(VehicleSkidmarkUpdateVehicleSkidmarksFrame, sprayOffsetX));
+    as<VehicleSkidmarkUpdateVehicleSkidmarksFrame>(call.sp())->tire0 = call.reg(s0);
     call.leave(s3, 2);
-    call.write<uint32_t>(call.sp() + 0x34, call.reg(v0));
-    call.leave(s6, call.sp() + 0x10);
+    as<VehicleSkidmarkUpdateVehicleSkidmarksFrame>(call.sp())->sprayOffset = call.reg(v0);
+    call.leave(s6, call.sp() + offsetof(VehicleSkidmarkUpdateVehicleSkidmarksFrame, effectOffsetX));
     call.leave(s7, 0xffffffff);
     call.leave(s5, 8);
     call.leave(fp, 3);
-    call.leave(s4, call.sp() + 8);
+    call.leave(s4, call.sp() + offsetof(VehicleSkidmarkUpdateVehicleSkidmarksFrame, tire2Spray));
 sprayTire:
     as<Vehicle>(call.reg(s4) - 0x1d18)->tires[2].sprayFx = 0;
     call.leave64(v1, static_cast<uint64_t>(static_cast<int16_t>(as<Vehicle>(call.reg(s0) - 0x1c70)->tires[2].material)));
@@ -448,7 +452,7 @@ sprayMaterial:
     as<Vehicle>(call.reg(s4) - 0x1d18)->tires[2].sprayFx = call.reg(v0);
     if (call.reg64(v1) != call.reg64(s7))
         goto sizeParticle;
-    call.leave(s2, call.read<uint32_t>(call.sp() + 0x34));
+    call.leave(s2, as<VehicleSkidmarkUpdateVehicleSkidmarksFrame>(call.sp())->sprayOffset);
     f[12] = as<Vehicle>(call.reg(s1))->tireOffsetX;
     f[13] = as<Vehicle>(call.reg(s1))->rearAxleY;
     call.move(a0, s2);
@@ -456,21 +460,21 @@ sprayMaterial:
     if (call.callGuest(8, kMathfSetFVector, kSprayOffset)) return;
 sprayOffset:
     call.leave(v0, 2);
-    f[0] = call.read<uint32_t>(call.sp() + 0x20);
+    f[0] = as<VehicleSkidmarkUpdateVehicleSkidmarksFrame>(call.sp())->sprayOffsetX;
     if (call.reg64(s3) != call.reg64(v0))
         goto negateX;
     call.leave(v1, as<Vehicle>(call.reg(s1))->vehicleKind);
     call.leave(v0, 0x140);
     if (call.reg64(v1) == call.reg64(v0))
     {
-        call.write<uint32_t>(call.sp() + 0x20, 0);
+        as<VehicleSkidmarkUpdateVehicleSkidmarksFrame>(call.sp())->sprayOffsetX = 0;
         goto pickFx;
     }
     call.leave64(v0, static_cast<uint64_t>(static_cast<int16_t>(as<Vehicle>(call.reg(s0) - 0x1c70)->tires[2].material)));
     goto pickFxLoaded;
 negateX:
     f[0] = f[0] ^ 0x80000000;
-    call.write<uint32_t>(call.sp() + 0x20, f[0]);
+    as<VehicleSkidmarkUpdateVehicleSkidmarksFrame>(call.sp())->sprayOffsetX = f[0];
 pickFx:
     call.leave64(v0, static_cast<uint64_t>(static_cast<int16_t>(as<Vehicle>(call.reg(s0) - 0x1d60)->tires[3].material)));
 pickFxLoaded:
@@ -604,7 +608,7 @@ checkSlide:
     f[1] = as<Vehicle>(call.reg(s1))->absSpeed;
     f[0] = call.read<uint32_t>(0x4f8ee8); // 0.733333f
     bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
-    call.leave(v0, call.read<uint32_t>(call.sp() + 0x30));
+    call.leave(v0, as<VehicleSkidmarkUpdateVehicleSkidmarksFrame>(call.sp())->markFlag);
     if (!bozo::fcond(ctx))
         goto checkMark;
     f[0] = as<Vehicle>(call.reg(s1))->driftVectorX;
@@ -615,11 +619,11 @@ checkSlide:
     if (!bozo::fcond(ctx))
         goto markLoaded;
 setMark:
-    call.write<uint32_t>(call.sp() + 0x30, call.reg(v0));
+    as<VehicleSkidmarkUpdateVehicleSkidmarksFrame>(call.sp())->markFlag = call.reg(v0);
 markLoaded:
-    call.leave(v0, call.read<uint32_t>(call.sp() + 0x30));
+    call.leave(v0, as<VehicleSkidmarkUpdateVehicleSkidmarksFrame>(call.sp())->markFlag);
 checkMark:
-    call.leave(a1, call.read<uint32_t>(call.sp() + 0x38));
+    call.leave(a1, as<VehicleSkidmarkUpdateVehicleSkidmarksFrame>(call.sp())->tire0);
     if (call.reg64(v0) == 0)
         goto splashes;
     call.move(a0, s1);
@@ -631,7 +635,7 @@ materialChecked:
         goto splashesLoaded;
     }
     call.leave(v0, as<Vehicle>(call.reg(s1))->nearPlayer);
-    call.leave(s0, call.read<uint32_t>(call.sp() + 0x38));
+    call.leave(s0, as<VehicleSkidmarkUpdateVehicleSkidmarksFrame>(call.sp())->tire0);
     if (call.reg64(v0) == 0)
         goto addMarks;
     call.leave(v1, 0xffffffff);
@@ -659,11 +663,11 @@ mudOffset:
     call.leave(v1, as<Vehicle>(call.reg(s1))->vehicleKind);
     if (call.reg64(v1) == call.reg64(s3))
     {
-        call.write<uint32_t>(call.sp() + 0x10, 0);
+        as<VehicleSkidmarkUpdateVehicleSkidmarksFrame>(call.sp())->effectOffsetX = 0;
         goto mud0;
     }
 mud0:
-    call.leave(v0, call.read<uint32_t>(call.sp() + 8));
+    call.leave(v0, as<VehicleSkidmarkUpdateVehicleSkidmarksFrame>(call.sp())->tire2Spray);
     if (call.reg64(v0) != 0)
         goto mud1;
     call.leave(a0, as<Vehicle>(call.reg(s0) - 0x1c70)->tires[2].sprayFx);
@@ -686,7 +690,7 @@ mud0Made:
     as<Vehicle>(call.reg(s0) - 0x1c70)->tires[2].sprayFx = call.reg(v0);
     call.leave(v1, as<Vehicle>(call.reg(s1))->vehicleKind);
 mud1:
-    call.leave(v0, call.read<uint32_t>(call.sp() + 0xc));
+    call.leave(v0, as<VehicleSkidmarkUpdateVehicleSkidmarksFrame>(call.sp())->tire3Spray);
     if (call.reg64(v1) == call.reg64(s3))
         goto addMarks;
     if (call.reg64(v0) != 0)
@@ -694,11 +698,11 @@ mud1:
         call.leave(v1, as<Vehicle>(call.reg(s1))->skidTireMode);
         goto addMarksLoaded;
     }
-    f[0] = call.read<uint32_t>(call.sp() + 0x10);
+    f[0] = as<VehicleSkidmarkUpdateVehicleSkidmarksFrame>(call.sp())->effectOffsetX;
     call.leave(s0, call.reg(s1) + 0x1d60);
     call.leave(a0, as<Vehicle>(call.reg(s0) - 0x1d60)->tires[3].sprayFx);
     f[0] = f[0] ^ 0x80000000;
-    call.write<uint32_t>(call.sp() + 0x10, f[0]);
+    as<VehicleSkidmarkUpdateVehicleSkidmarksFrame>(call.sp())->effectOffsetX = f[0];
     if (call.callGuest(8, kParticleKillFx, kMud1Killed)) return;
 mud1Killed:
     call.leave64(v0, static_cast<uint64_t>(static_cast<int16_t>(as<Vehicle>(call.reg(s0) - 0x1d60)->tires[3].material)));
@@ -787,7 +791,7 @@ splashOffset:
             goto checkKind160;
     }
     call.leave(s3, 1);
-    call.write<uint32_t>(call.sp() + 0x10, 0);
+    as<VehicleSkidmarkUpdateVehicleSkidmarksFrame>(call.sp())->effectOffsetX = 0;
     goto splashStart;
 checkKind160:
     {
@@ -799,8 +803,8 @@ checkKind160:
     f[1] = as<Vehicle>(call.reg(s1))->tireOffsetX;
     call.leave(s3, 2);
     f[0] = as<Vehicle>(call.reg(s1))->rearAxleY;
-    call.write<uint32_t>(call.sp() + 0x10, f[1]);
-    call.write<uint32_t>(call.sp() + 0x14, f[0]);
+    as<VehicleSkidmarkUpdateVehicleSkidmarksFrame>(call.sp())->effectOffsetX = f[1];
+    as<VehicleSkidmarkUpdateVehicleSkidmarksFrame>(call.sp())->effectOffsetY = f[0];
 splashStart:
     call.leave(v0, 0xf0);
 splashStartLoaded:
@@ -882,7 +886,7 @@ checkTire1:
     if (call.reg64(s3) != call.reg64(v0))
         goto checkTire2;
     f[0] = as<Vehicle>(call.reg(s1))->rearAxleY;
-    call.write<uint32_t>(call.sp() + 0x14, f[0]);
+    as<VehicleSkidmarkUpdateVehicleSkidmarksFrame>(call.sp())->effectOffsetY = f[0];
 checkTire2:
     call.leave(v0, 2);
     if (call.reg64(s3) == 0)
@@ -895,13 +899,13 @@ checkTire2:
 negateSplash:
     call.leave(v1, as<Vehicle>(call.reg(s1))->vehicleKind);
     call.leave(v0, 0x140);
-    f[0] = call.read<uint32_t>(call.sp() + 0x10);
+    f[0] = as<VehicleSkidmarkUpdateVehicleSkidmarksFrame>(call.sp())->effectOffsetX;
     if (call.reg64(v1) != call.reg64(v0))
         goto storeSplashX;
     f[0] = as<Vehicle>(call.reg(s1))->tireOffsetX;
 storeSplashX:
     f[0] = f[0] ^ 0x80000000;
-    call.write<uint32_t>(call.sp() + 0x10, f[0]);
+    as<VehicleSkidmarkUpdateVehicleSkidmarksFrame>(call.sp())->effectOffsetX = f[0];
     call.leave(s3, call.reg(s3) + 1);
 nextSplashTire:
     call.leave(s2, call.reg(s2) + 4);
@@ -913,15 +917,15 @@ nextSplashTire:
         if (call.checkpoint(32, kSplashTire)) return;
         goto splashTire;
     }
-    call.leave(v0, call.read<uint32_t>(call.sp() + 0x30));
+    call.leave(v0, as<VehicleSkidmarkUpdateVehicleSkidmarksFrame>(call.sp())->markFlag);
     goto checkMarkedLoaded;
 notDrawn:
     call.leave(v0, call.reg(s1) + 0x1c70);
-    call.write<uint32_t>(call.sp() + 0x38, call.reg(v0));
+    as<VehicleSkidmarkUpdateVehicleSkidmarksFrame>(call.sp())->tire0 = call.reg(v0);
 checkMarked:
-    call.leave(v0, call.read<uint32_t>(call.sp() + 0x30));
+    call.leave(v0, as<VehicleSkidmarkUpdateVehicleSkidmarksFrame>(call.sp())->markFlag);
 checkMarkedLoaded:
-    call.leave(s0, call.read<uint32_t>(call.sp() + 0x38));
+    call.leave(s0, as<VehicleSkidmarkUpdateVehicleSkidmarksFrame>(call.sp())->tire0);
     if (call.reg64(v0) != 0)
         goto killUnusedLoaded;
     call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(as<Vehicle>(call.reg(s1))->skidMarkLaid)));
@@ -943,13 +947,13 @@ resetTire:
     }
     as<Vehicle>(call.reg(s1))->skidMarkLaid = 0;
 killUnused:
-    call.leave(s0, call.read<uint32_t>(call.sp() + 0x38));
+    call.leave(s0, as<VehicleSkidmarkUpdateVehicleSkidmarksFrame>(call.sp())->tire0);
 killUnusedLoaded:
     call.leave(s2, 0xffffffff);
-    call.leave(s1, call.sp() + 8);
+    call.leave(s1, call.sp() + offsetof(VehicleSkidmarkUpdateVehicleSkidmarksFrame, tire2Spray));
     call.leave(s3, 1);
 unusedTire:
-    call.leave(v0, call.read<uint32_t>(call.sp() + 0x30));
+    call.leave(v0, as<VehicleSkidmarkUpdateVehicleSkidmarksFrame>(call.sp())->markFlag);
     if (call.reg64(v0) != 0)
     {
         call.leave(s1, call.reg(s1) + 4);
@@ -975,7 +979,7 @@ nextUnusedTire:
         if (call.checkpoint(32, kUnusedTire)) return;
         goto unusedTire;
     }
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0xd0));
+    call.leave64(ra, as<VehicleSkidmarkUpdateVehicleSkidmarksFrame>(call.sp())->savedRa);
     goto done;
 out:
     call.leave(s0, 0xffffffff);
@@ -997,17 +1001,17 @@ dust2Killed:
     as<Vehicle>(call.reg(s1))->tires[3].sprayFx = call.reg(s0);
 dust2Cleared:
     as<Vehicle>(call.reg(s1))->tires[3].sprayMaterial = call.reg(s0);
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0xd0));
+    call.leave64(ra, as<VehicleSkidmarkUpdateVehicleSkidmarksFrame>(call.sp())->savedRa);
 done:
-    call.leave64(fp, call.read<uint64_t>(call.sp() + 0xc0));
-    call.leave64(s7, call.read<uint64_t>(call.sp() + 0xb0));
-    call.leave64(s6, call.read<uint64_t>(call.sp() + 0xa0));
-    call.leave64(s5, call.read<uint64_t>(call.sp() + 0x90));
-    call.leave64(s4, call.read<uint64_t>(call.sp() + 0x80));
-    call.leave64(s3, call.read<uint64_t>(call.sp() + 0x70));
-    call.leave64(s2, call.read<uint64_t>(call.sp() + 0x60));
-    call.leave64(s1, call.read<uint64_t>(call.sp() + 0x50));
-    call.leave64(s0, call.read<uint64_t>(call.sp() + 0x40));
+    call.leave64(fp, as<VehicleSkidmarkUpdateVehicleSkidmarksFrame>(call.sp())->savedFp);
+    call.leave64(s7, as<VehicleSkidmarkUpdateVehicleSkidmarksFrame>(call.sp())->savedS7);
+    call.leave64(s6, as<VehicleSkidmarkUpdateVehicleSkidmarksFrame>(call.sp())->savedS6);
+    call.leave64(s5, as<VehicleSkidmarkUpdateVehicleSkidmarksFrame>(call.sp())->savedS5);
+    call.leave64(s4, as<VehicleSkidmarkUpdateVehicleSkidmarksFrame>(call.sp())->savedS4);
+    call.leave64(s3, as<VehicleSkidmarkUpdateVehicleSkidmarksFrame>(call.sp())->savedS3);
+    call.leave64(s2, as<VehicleSkidmarkUpdateVehicleSkidmarksFrame>(call.sp())->savedS2);
+    call.leave64(s1, as<VehicleSkidmarkUpdateVehicleSkidmarksFrame>(call.sp())->savedS1);
+    call.leave64(s0, as<VehicleSkidmarkUpdateVehicleSkidmarksFrame>(call.sp())->savedS0);
     call.leave(sp, call.sp() + 0xe0);
     return;
 }
@@ -1083,19 +1087,19 @@ TMB_ROUTINE(0x168a98, "skidmarkAddSkidMark__7Vehiclei", calls, none)
     call.leave(v0, 0xf0);
     call.leave(sp, call.sp() - 0xc0);
     call.leave64(a1, bozo::mult(ctx->hi, ctx->lo, call.reg(a1), call.reg(v0)));
-    call.write<uint64_t>(call.sp() + 0x80, call.reg64(s6));
-    call.write<uint64_t>(call.sp() + 0x50, call.reg64(s3));
-    call.write<uint64_t>(call.sp() + 0x20, call.reg64(s0));
+    as<VehicleSkidmarkAddSkidMarkFrame>(call.sp())->savedS6 = call.reg64(s6);
+    as<VehicleSkidmarkAddSkidMarkFrame>(call.sp())->savedS3 = call.reg64(s3);
+    as<VehicleSkidmarkAddSkidMarkFrame>(call.sp())->savedS0 = call.reg64(s0);
     call.move(s3, a0);
-    call.write<uint64_t>(call.sp() + 0xb0, call.reg64(ra));
+    as<VehicleSkidmarkAddSkidMarkFrame>(call.sp())->savedRa = call.reg64(ra);
     call.leave(s0, 0);
-    call.write<uint64_t>(call.sp() + 0xa0, call.reg64(fp));
+    as<VehicleSkidmarkAddSkidMarkFrame>(call.sp())->savedFp = call.reg64(fp);
     call.leave(a1, call.reg(a1) + 0x1a90);
-    call.write<uint64_t>(call.sp() + 0x90, call.reg64(s7));
-    call.write<uint64_t>(call.sp() + 0x70, call.reg64(s5));
-    call.write<uint64_t>(call.sp() + 0x60, call.reg64(s4));
-    call.write<uint64_t>(call.sp() + 0x40, call.reg64(s2));
-    call.write<uint64_t>(call.sp() + 0x30, call.reg64(s1));
+    as<VehicleSkidmarkAddSkidMarkFrame>(call.sp())->savedS7 = call.reg64(s7);
+    as<VehicleSkidmarkAddSkidMarkFrame>(call.sp())->savedS5 = call.reg64(s5);
+    as<VehicleSkidmarkAddSkidMarkFrame>(call.sp())->savedS4 = call.reg64(s4);
+    as<VehicleSkidmarkAddSkidMarkFrame>(call.sp())->savedS2 = call.reg64(s2);
+    as<VehicleSkidmarkAddSkidMarkFrame>(call.sp())->savedS1 = call.reg64(s1);
     call.leave(v1, as<Vehicle>(call.reg(s3))->nearPlayer);
     call.leave(s6, call.reg(s3) + call.reg(a1));
     if (call.reg64(v1) == 0)
@@ -1144,7 +1148,7 @@ tirePlaced:
 stretched:
     call.move(s0, v0);
 checkStretched:
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0xb0));
+    call.leave64(ra, as<VehicleSkidmarkAddSkidMarkFrame>(call.sp())->savedRa);
     if (call.reg64(s0) != 0)
         goto done;
     call.leave(a1, sdata->game);
@@ -1232,15 +1236,15 @@ makeQuad:
     call.leave(at, 0x3f000000); // 0.5f
     f[0] = call.reg(at);
     call.move(a0, a2);
-    call.write<uint32_t>(call.sp() + 4, 0);
+    as<VehicleSkidmarkAddSkidMarkFrame>(call.sp())->halfWidthY = 0;
     call.move(a1, sp);
     f[0] = bozo::fmul(ctx, f[1], f[0]);
-    call.write<uint32_t>(call.sp() + 8, 0);
+    as<VehicleSkidmarkAddSkidMarkFrame>(call.sp())->halfWidthZ = 0;
     call.move(a2, s2);
     call.leave(fp, 0x180000);
     call.leave64(fp, call.reg64(fp) | 0x8000ull);
     call.leave(s4, call.reg(s1) << 2);
-    call.write<uint32_t>(call.sp(), f[0]);
+    as<VehicleSkidmarkAddSkidMarkFrame>(call.sp())->halfWidthX = f[0];
     if (call.callGuest(8, kMathfMulTransVec, kSideTurned)) return;
 sideTurned:
     call.leave(a0, sdata->game);
@@ -1250,7 +1254,7 @@ sideTurned:
     // type: v0 TheGame 0x188000
     call.leave(v0, call.reg(v0) + call.reg(s4));
     bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
-    call.write<uint32_t>(call.reg(v0) + 0x74a4, 0);
+    element<&TheGame::skidMarkAged>(call.reg(v0) + 0x74a4) = 0;
     if (!bozo::fcond(ctx))
         goto backward;
     call.leave(v0, 0x160000);
@@ -1288,7 +1292,7 @@ forward3:
     call.leave(v0, call.reg(a1) + call.reg(fp));
     // type: v0 TheGame 0x188000
     call.leave(v0, call.reg(v0) + call.reg(s4));
-    call.write<uint32_t>(call.reg(v0) + 0x5d34, call.reg(v1));
+    element<&TheGame::skidMarkForward>(call.reg(v0) + 0x5d34) = call.reg(v1);
     goto fillMark;
 backward:
     call.leave(v0, 0x160000);
@@ -1325,7 +1329,7 @@ back3:
     call.leave(v0, call.reg(a1) + call.reg(fp));
     // type: v0 TheGame 0x188000
     call.leave(v0, call.reg(v0) + call.reg(s4));
-    call.write<uint32_t>(call.reg(v0) + 0x5d34, 0);
+    element<&TheGame::skidMarkForward>(call.reg(v0) + 0x5d34) = 0;
 fillMark:
     call.leave(v1, as<Vehicle>(call.reg(s3))->cs);
     call.leave(a0, 0x180000);
@@ -1336,20 +1340,20 @@ fillMark:
     call.leave(v0, call.reg(a0) + call.reg(s4));
     call.move(a0, v0);
     call.leave64(a2, call.reg64(a2) | 0x8000ull);
-    call.write<uint32_t>(call.reg(v0) + 0x3918, f[0]);
+    element<&TheGame::skidMarkHeading>(call.reg(v0) + 0x3918) = f[0];
     call.leave(a2, call.reg(a1) + call.reg(a2));
     // type: a2 TheGame 0x188000
     as<Vehicle>(call.reg(s6) - 0x1a90)->tires[0].skidMark = call.reg(s1);
     call.leave(a3, call.reg(a2) + call.reg(s4));
     call.leave64(v0, static_cast<uint64_t>(static_cast<int16_t>(as<Vehicle>(call.reg(s6) - 0x1a90)->tires[0].material)));
     call.move(a1, a3);
-    call.write<uint32_t>(call.reg(a0) + 0x5088, 0);
+    element<&TheGame::skidMarkHeadingTurn>(call.reg(a0) + 0x5088) = 0;
     call.leave(a2, call.reg(a2) + call.reg(s4));
-    call.write<uint32_t>(call.reg(a3) + 0x2e48, call.reg(v0));
+    element<&TheGame::skidMarkMaterial>(call.reg(a3) + 0x2e48) = call.reg(v0);
     call.leave(a0, 0x440000);
     call.leave(v1, call.reg(a0) + 0x6560);
     // smcSkidColors;
-    call.write<uint32_t>(call.reg(a1) + 0x45b8, 0);
+    element<&TheGame::skidMarkAge>(call.reg(a1) + 0x45b8) = 0;
     call.leave(v0, call.reg(v0) << 2);
     call.leave(a0, call.reg(v1) + call.reg(v0));
     call.leave(a1, as<GameData>(call.reg(a0) - 0x211864)->smcSkidColors[5]);
@@ -1361,24 +1365,24 @@ fillMark:
     call.leave(a0, call.reg(a0) << 16);
     call.leave64(v1, call.reg64(v1) | call.reg64(a1));
     call.leave64(v1, call.reg64(v1) | call.reg64(a0));
-    call.write<uint32_t>(call.reg(a2) + 0x16d8, call.reg(v1));
+    element<&TheGame::skidMarkColour>(call.reg(a2) + 0x16d8) = call.reg(v1);
     goto marked;
 noMark:
     call.leave(v0, 0xffffffff);
 storeMark:
     as<Vehicle>(call.reg(s6) - 0x1b80)->tires[1].skidMark = call.reg(v0);
 marked:
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0xb0));
+    call.leave64(ra, as<VehicleSkidmarkAddSkidMarkFrame>(call.sp())->savedRa);
 done:
-    call.leave64(fp, call.read<uint64_t>(call.sp() + 0xa0));
-    call.leave64(s7, call.read<uint64_t>(call.sp() + 0x90));
-    call.leave64(s6, call.read<uint64_t>(call.sp() + 0x80));
-    call.leave64(s5, call.read<uint64_t>(call.sp() + 0x70));
-    call.leave64(s4, call.read<uint64_t>(call.sp() + 0x60));
-    call.leave64(s3, call.read<uint64_t>(call.sp() + 0x50));
-    call.leave64(s2, call.read<uint64_t>(call.sp() + 0x40));
-    call.leave64(s1, call.read<uint64_t>(call.sp() + 0x30));
-    call.leave64(s0, call.read<uint64_t>(call.sp() + 0x20));
+    call.leave64(fp, as<VehicleSkidmarkAddSkidMarkFrame>(call.sp())->savedFp);
+    call.leave64(s7, as<VehicleSkidmarkAddSkidMarkFrame>(call.sp())->savedS7);
+    call.leave64(s6, as<VehicleSkidmarkAddSkidMarkFrame>(call.sp())->savedS6);
+    call.leave64(s5, as<VehicleSkidmarkAddSkidMarkFrame>(call.sp())->savedS5);
+    call.leave64(s4, as<VehicleSkidmarkAddSkidMarkFrame>(call.sp())->savedS4);
+    call.leave64(s3, as<VehicleSkidmarkAddSkidMarkFrame>(call.sp())->savedS3);
+    call.leave64(s2, as<VehicleSkidmarkAddSkidMarkFrame>(call.sp())->savedS2);
+    call.leave64(s1, as<VehicleSkidmarkAddSkidMarkFrame>(call.sp())->savedS1);
+    call.leave64(s0, as<VehicleSkidmarkAddSkidMarkFrame>(call.sp())->savedS0);
     call.leave(sp, call.sp() + 0xc0);
     return;
 }
@@ -1456,7 +1460,7 @@ TMB_ROUTINE(0x168ef0, "skidmarkStretchOldSkidMark__7VehicleP8_tireDat", calls, n
     f[1] = 0;
     call.leave(s5, 0);
     call.move(s4, a0);
-    call.write<uint32_t>(call.sp() + 0xa0, f[20]);
+    as<VehicleSkidmarkStretchOldSkidMarkFrame>(call.sp())->savedF20 = f[20];
     f[0] = as<Vehicle>(call.reg(s4))->speed;
     bozo::fcompare(ctx, bozo::ps2f::eq(f[0], f[1]));
     call.move(s2, a1);
@@ -1470,11 +1474,11 @@ TMB_ROUTINE(0x168ef0, "skidmarkStretchOldSkidMark__7VehicleP8_tireDat", calls, n
     // type: a3 TheGame 0x188000
     call.leave(a2, call.reg(a1) << 2);
     call.leave(v0, call.reg(a3) + call.reg(a2));
-    call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x74a4));
+    call.leave(v1, element<&TheGame::skidMarkAged>(call.reg(v0) + 0x74a4));
     if (call.reg64(v1) != 0)
         goto checkStretch;
     call.leave64(a0, static_cast<uint64_t>(static_cast<int16_t>(as<Vehicle>(call.reg(s2) - 0x1a90)->tires[0].material)));
-    call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x2e48));
+    call.leave(v1, element<&TheGame::skidMarkMaterial>(call.reg(v0) + 0x2e48));
     call.leave(v0, call.reg(a3) + 0x5d34);
     if (call.reg64(v1) != call.reg64(a0))
         goto checkStretch;
@@ -1485,7 +1489,7 @@ TMB_ROUTINE(0x168ef0, "skidmarkStretchOldSkidMark__7VehicleP8_tireDat", calls, n
         goto checkDirection;
     call.leave(v1, 0);
 checkDirection:
-    call.leave(v0, call.read<uint32_t>(call.reg(v0)));
+    call.leave(v0, element<&TheGame::skidMarkForward>(call.reg(v0)));
     if (call.reg64(v0) != call.reg64(v1))
         goto checkStretch;
     bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
@@ -1494,7 +1498,7 @@ checkDirection:
         goto measureBack;
     call.leave(a1, call.reg(a1) << 6);
     call.leave64(v0, call.reg64(v0) | 0x3570ull);
-    call.leave(s0, call.sp() + 0x10);
+    call.leave(s0, call.sp() + offsetof(VehicleSkidmarkStretchOldSkidMarkFrame, fromEnd));
     call.leave(a1, call.reg(a1) + call.reg(v0));
     call.move(a0, s0);
     call.leave(a1, call.reg(t0) + call.reg(a1));
@@ -1507,7 +1511,7 @@ fromFront:
 measureBack:
     call.leave(a1, call.reg(a1) << 6);
     call.leave64(v0, call.reg64(v0) | 0x3570ull);
-    call.leave(s0, call.sp() + 0x10);
+    call.leave(s0, call.sp() + offsetof(VehicleSkidmarkStretchOldSkidMarkFrame, fromEnd));
     call.leave(a1, call.reg(a1) + call.reg(v0));
     call.move(a0, s0);
     call.leave(a1, call.reg(t0) + call.reg(a1));
@@ -1543,7 +1547,7 @@ measured:
     call.leave(v1, call.reg(a1) + 0x5088);
     call.leave(v0, call.reg(a1) + call.reg(a0));
     f[0] = as<HierCsPool>(call.reg(a2))->yaw;
-    f[2] = call.read<uint32_t>(call.reg(v0) + 0x3918);
+    f[2] = element<&TheGame::skidMarkHeading>(call.reg(v0) + 0x3918);
     call.leave(v1, call.reg(v1) + call.reg(a0));
     f[1] = as<HierCsPool>(call.reg(v1) - 0x60)->pitch;
     f[0] = bozo::fsub(ctx, f[0], f[2]);
@@ -1551,20 +1555,20 @@ measured:
     f[0] = f[0] & 0x7FFFFFFFu;
     f[1] = bozo::fadd(ctx, f[1], f[0]);
     bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[3]));
-    call.write<uint32_t>(call.reg(v1), f[1]);
+    element<&TheGame::skidMarkHeadingTurn>(call.reg(v1)) = f[1];
     if (!bozo::fcond(ctx))
         goto checkStretch;
     call.move(v1, v0);
     f[1] = as<HierCsPool>(call.reg(a2))->pitch;
-    f[2] = call.read<uint32_t>(call.reg(v1) + 0x67f8);
+    f[2] = element<&TheGame::skidMarkPitch>(call.reg(v1) + 0x67f8);
     call.leave(v0, call.reg(a1) + 0x7f68);
     call.leave(v0, call.reg(v0) + call.reg(a0));
     f[1] = bozo::fsub(ctx, f[1], f[2]);
-    f[0] = call.read<uint32_t>(call.reg(v0));
+    f[0] = element<&TheGame::skidMarkPitchTurn>(call.reg(v0));
     f[1] = f[1] & 0x7FFFFFFFu;
     f[0] = bozo::fadd(ctx, f[0], f[1]);
     bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[3]));
-    call.write<uint32_t>(call.reg(v0), f[0]);
+    element<&TheGame::skidMarkPitchTurn>(call.reg(v0)) = f[0];
     if (!bozo::fcond(ctx))
         goto checkStretch;
     call.leave(s5, 1);
@@ -1600,7 +1604,7 @@ checkFrontStretch:
     }
     call.leave(a1, call.reg(a1) << 6);
     call.leave64(v0, call.reg64(v0) | 0x3570ull);
-    call.leave(s0, call.sp() + 0x10);
+    call.leave(s0, call.sp() + offsetof(VehicleSkidmarkStretchOldSkidMarkFrame, fromEnd));
     call.leave(a1, call.reg(a1) + call.reg(v0));
     call.leave(s1, call.reg(s2) + 0x30);
     call.leave(a1, call.reg(a2) + call.reg(a1));
@@ -1614,7 +1618,7 @@ stoppedFromFront:
 measureStoppedBack:
     call.leave(a1, call.reg(a1) << 6);
     call.leave64(v0, call.reg64(v0) | 0x3570ull);
-    call.leave(s0, call.sp() + 0x10);
+    call.leave(s0, call.sp() + offsetof(VehicleSkidmarkStretchOldSkidMarkFrame, fromEnd));
     call.leave(a1, call.reg(a1) + call.reg(v0));
     call.leave(s1, call.reg(s2) + 0x30);
     call.leave(a1, call.reg(a2) + call.reg(a1));
@@ -1631,7 +1635,7 @@ stoppedMeasured:
     call.leave(at, 0x41200000); // 10.0f
     f[1] = call.reg(at);
     bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
-    call.leave(s3, call.sp() + 0x20);
+    call.leave(s3, call.sp() + offsetof(VehicleSkidmarkStretchOldSkidMarkFrame, turnedVector));
     if (!bozo::fcond(ctx))
         goto checkStretch;
     call.leave(a0, as<Vehicle>(call.reg(s4))->cs);
@@ -1639,10 +1643,10 @@ stoppedMeasured:
     f[0] = call.reg(at);
     call.move(a1, sp);
     call.leave(a0, call.reg(a0) + 0x20);
-    call.write<uint32_t>(call.sp(), 0);
-    call.write<uint32_t>(call.sp() + 4, f[0]);
+    as<VehicleSkidmarkStretchOldSkidMarkFrame>(call.sp())->vectorX = 0;
+    as<VehicleSkidmarkStretchOldSkidMarkFrame>(call.sp())->vectorY = f[0];
     call.move(a2, s3);
-    call.write<uint32_t>(call.sp() + 8, 0);
+    as<VehicleSkidmarkStretchOldSkidMarkFrame>(call.sp())->vectorZ = 0;
     if (call.callGuest(8, kMathfMulTransVec, kUpTurned)) return;
 upTurned:
     call.leave(v0, as<TireDat>(call.reg(s2))->skidFromFront);
@@ -1759,7 +1763,7 @@ checkStretch:
     f[0] = as<Vehicle>(call.reg(s4))->speed;
     f[20] = 0;
     bozo::fcompare(ctx, bozo::ps2f::eq(f[0], f[20]));
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x90));
+    call.leave64(ra, as<VehicleSkidmarkStretchOldSkidMarkFrame>(call.sp())->savedRa);
     if (bozo::fcond(ctx))
         goto doneStopped;
     f[12] = as<Vehicle>(call.reg(s4))->tireWidth;
@@ -1773,11 +1777,11 @@ halfWidth:
     call.move(a0, v0);
     if (call.callGuest(8, kDptofp, kHalfWidthFloat)) return;
 halfWidthFloat:
-    call.leave(s3, call.sp() + 0x20);
-    call.write<uint32_t>(call.sp(), f[0]);
-    call.write<uint32_t>(call.sp() + 4, f[20]);
+    call.leave(s3, call.sp() + offsetof(VehicleSkidmarkStretchOldSkidMarkFrame, turnedVector));
+    as<VehicleSkidmarkStretchOldSkidMarkFrame>(call.sp())->vectorX = f[0];
+    as<VehicleSkidmarkStretchOldSkidMarkFrame>(call.sp())->vectorY = f[20];
     call.leave(a0, call.reg(s4) + 0x190);
-    call.write<uint32_t>(call.sp() + 8, f[20]);
+    as<VehicleSkidmarkStretchOldSkidMarkFrame>(call.sp())->vectorZ = f[20];
     call.move(a1, sp);
     call.move(a2, s3);
     if (call.callGuest(8, kMathfMulTransVec, kSideTurned)) return;
@@ -1842,21 +1846,21 @@ storeAngles:
     f[1] = as<HierCsPool>(call.reg(a2))->yaw;
     call.leave(v0, call.reg(v0) + call.reg(a1));
     call.leave(a0, call.reg(v0) + call.reg(v1));
-    call.write<uint32_t>(call.reg(a0) + 0x3918, f[1]);
+    element<&TheGame::skidMarkHeading>(call.reg(a0) + 0x3918) = f[1];
     call.move(v0, a0);
     f[0] = as<HierCsPool>(call.reg(a2))->pitch;
-    call.write<uint32_t>(call.reg(v0) + 0x67f8, f[0]);
+    element<&TheGame::skidMarkPitch>(call.reg(v0) + 0x67f8) = f[0];
     call.move(v0, s5);
 done:
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x90));
+    call.leave64(ra, as<VehicleSkidmarkStretchOldSkidMarkFrame>(call.sp())->savedRa);
 doneStopped:
-    call.leave64(s5, call.read<uint64_t>(call.sp() + 0x80));
-    call.leave64(s4, call.read<uint64_t>(call.sp() + 0x70));
-    call.leave64(s3, call.read<uint64_t>(call.sp() + 0x60));
-    call.leave64(s2, call.read<uint64_t>(call.sp() + 0x50));
-    call.leave64(s1, call.read<uint64_t>(call.sp() + 0x40));
-    call.leave64(s0, call.read<uint64_t>(call.sp() + 0x30));
-    f[20] = call.read<uint32_t>(call.sp() + 0xa0);
+    call.leave64(s5, as<VehicleSkidmarkStretchOldSkidMarkFrame>(call.sp())->savedS5);
+    call.leave64(s4, as<VehicleSkidmarkStretchOldSkidMarkFrame>(call.sp())->savedS4);
+    call.leave64(s3, as<VehicleSkidmarkStretchOldSkidMarkFrame>(call.sp())->savedS3);
+    call.leave64(s2, as<VehicleSkidmarkStretchOldSkidMarkFrame>(call.sp())->savedS2);
+    call.leave64(s1, as<VehicleSkidmarkStretchOldSkidMarkFrame>(call.sp())->savedS1);
+    call.leave64(s0, as<VehicleSkidmarkStretchOldSkidMarkFrame>(call.sp())->savedS0);
+    f[20] = as<VehicleSkidmarkStretchOldSkidMarkFrame>(call.sp())->savedF20;
     call.leave(sp, call.sp() + 0xb0);
     return;
 }
@@ -1961,7 +1965,7 @@ hidden:
     call.leave(a1, 0);
     if (call.callGuest(8, kHierSetCsDrawMe, kHiddenDone)) return;
 hiddenDone:
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0xc0));
+    call.leave64(ra, as<SkidMarksDrawFrame>(call.sp())->savedRa);
     goto restore;
 visible:
     call.leave(a0, as<TheGame>(call.reg(s1) - 0x183570)->skidMarksCs);
@@ -2013,9 +2017,9 @@ matrixRow:
     call.leave(v0, 0x10000);
     call.leave(t1, call.reg(a1) + 0x98);
     call.leave(v0, call.reg(s6) + call.reg(v0));
-    call.write<uint32_t>(call.sp() + 0x10, call.reg(v0));
+    as<SkidMarksDrawFrame>(call.sp())->marks = call.reg(v0);
     call.leave(v0, call.reg(v0) + 0x7708);
-    call.write<uint32_t>(call.sp() + 0x20, call.reg(v0));
+    as<SkidMarksDrawFrame>(call.sp())->nextLinks = call.reg(v0);
 batch:
     call.leave(v0, static_cast<int64_t>(call.reg64(s2)) < 48);
     call.move(s3, s2);
@@ -2043,7 +2047,7 @@ batchTag:
     call.leave(t1, call.reg(t1) + 0xc);
     if (call.reg64(t9) == call.reg64(v0))
         goto startBatch;
-    call.leave(v0, call.read<uint32_t>(call.sp() + 0x10));
+    call.leave(v0, as<SkidMarksDrawFrame>(call.sp())->marks);
     if (static_cast<int64_t>(call.reg64(s3)) <= 0)
         goto startBatch;
     call.leave(a1, 0xc);
@@ -2108,7 +2112,7 @@ startBatch:
     call.leave(t8, 0x6c010000);
     call.leave(v1, call.reg(s7) + 0x78d8);
     call.leave64(v0, call.reg64(v0) | 0x9048ull);
-    call.write<uint32_t>(call.sp() + 0x14, call.reg(v1));
+    as<SkidMarksDrawFrame>(call.sp())->alphaIndices = call.reg(v1);
     call.leave(fp, call.reg(s6) + call.reg(v0));
     call.leave64(t8, call.reg64(t8) | 0x8000ull);
     call.leave(a3, call.reg(t1) + 4);
@@ -2118,15 +2122,15 @@ mark:
     call.leave64(a1, call.reg64(a1) << 32);
     call.leave64(a1, call.reg64(a1) | 0x8004ull);
     call.leave(a2, call.reg64(t0) < 0x1ull);
-    call.write<uint64_t>(call.sp(), call.reg64(a1));
+    as<SkidMarksDrawFrame>(call.sp())->gifTag = call.reg64(a1);
     call.leave(v1, 0x6e040000);
     call.write<uint32_t>(call.reg(t1), call.reg(t8));
     call.leave(a1, 0x412);
     call.leave64(v1, call.reg64(v1) | 0xc001ull);
     call.leave(t3, call.reg(t3) + 6);
-    call.leave(v0, call.read<uint32_t>(call.sp()));
+    call.leave(v0, as<SkidMarksDrawFrame>(call.sp())->gifTagLow);
     call.leave(t7, call.reg(t0) + 1);
-    call.leave(a0, call.read<uint32_t>(call.sp() + 4));
+    call.leave(a0, as<SkidMarksDrawFrame>(call.sp())->gifTagHigh);
     call.write<uint32_t>(call.reg(a3), call.reg(v0));
     call.write<uint32_t>(call.reg(a3) + 4, call.reg(a0));
     call.leave(v0, call.reg(t3) << 2);
@@ -2161,7 +2165,7 @@ index:
     call.leave(t6, call.reg(v1) + call.reg(a0));
     call.leave(v0, 0x440000);
     call.leave(v1, call.reg(t3) << 2);
-    call.leave(a1, call.read<uint32_t>(call.sp() + 0x14));
+    call.leave(a1, as<SkidMarksDrawFrame>(call.sp())->alphaIndices);
     call.leave(s1, call.reg(v0) + 0x6563); // smcSkidColors + 3, the alphas
     call.leave(t5, call.reg(fp) + call.reg(a0));
     call.leave(t2, call.reg(v1) + call.reg(s5));
@@ -2197,7 +2201,7 @@ color:
         if (call.checkpoint(32, kColor)) return;
         goto color;
     }
-    call.leave(v1, call.read<uint32_t>(call.sp() + 0x20));
+    call.leave(v1, as<SkidMarksDrawFrame>(call.sp())->nextLinks);
     call.leave(v0, 0xc);
     call.leave(a0, 0x75040000);
     call.leave(t3, call.reg(t3) + 1);
@@ -2297,7 +2301,7 @@ ret:
     call.leave64(v0, call.reg64(v0) | call.reg64(a0));
     as<SkidBuffer>(call.reg(v1))->dmaRetTag = call.reg(v0);
 done:
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0xc0));
+    call.leave64(ra, as<SkidMarksDrawFrame>(call.sp())->savedRa);
 restore:
     call.close64(0xd0, {{fp, 0xb0}, {s7, 0xa0}, {s6, 0x90}, {s5, 0x80}, {s4, 0x70}, {s3, 0x60}, {s2, 0x50}, {s1, 0x40}, {s0, 0x30}});
     return;

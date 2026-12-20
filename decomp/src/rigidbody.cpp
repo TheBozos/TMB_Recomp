@@ -7,12 +7,14 @@ using tmb::decomp::as;
 using tmb::decomp::records::CorpseStrategy_s_corpsePool;
 #include "tmb/decomp/ps2float.h"
 #include "tmb/decomp/routine.h"
+#include "frames/rigidbody.h"
 #include "records/RigidBody.h"
 #include "bozo/recomp.h"
 
 namespace sym = tmb::decomp::symbols;
 namespace ps2 = tmb::decomp::ps2;
 using tmb::decomp::Call;
+using namespace tmb::decomp::frames;
 using tmb::decomp::records::RigidBody;
 
 // createSkewSymmetric__9RigidBodyPA3_fR8_fvector
@@ -99,7 +101,7 @@ TMB_ROUTINE(0x1ed380, "clearForces__9RigidBody", calls, none)
     if (call.from != kCleared)
     {
         call.open64(0x30, {{s0, 0}, {ra, 0x10}});
-        call.write<uint32_t>(call.sp() + 0x20, f[20]);
+        as<RigidBodyClearForcesFrame>(call.sp())->savedF20 = f[20];
         f[20] = 0;
         call.move(s0, a0);
         f[12] = f[13] = f[14] = 0;
@@ -111,7 +113,7 @@ TMB_ROUTINE(0x1ed380, "clearForces__9RigidBody", calls, none)
     call.leave(a0, call.reg(s0) + 0xe0);
     f[13] = f[12];
     f[14] = f[12];
-    f[20] = call.read<uint32_t>(call.sp() + 0x20);
+    f[20] = as<RigidBodyClearForcesFrame>(call.sp())->savedF20;
     call.close64(0x30, {{ra, 0x10}, {s0, 0}});
     call.jumpGuest(kSetFVector);
 }
@@ -429,7 +431,7 @@ TMB_ROUTINE(0x1ed0d8, "initBlock__9RigidBodyffff", calls, none)
     {
         call.open64(0x30, {{s0, 0}, {ra, 0x10}});
         f[0] = bozo::fmul(ctx, f[12], f[12]);
-        call.write<uint32_t>(call.sp() + 0x20, f[20]);
+        as<RigidBodyInitBlockFrame>(call.sp())->savedF20 = f[20];
         f[12] = bozo::fmul(ctx, f[13], f[13]);
         call.leave(at, 0x41400000u); // 12.0
         f[1] = 0x41400000u;
@@ -466,7 +468,7 @@ TMB_ROUTINE(0x1ed148, "initSphere__9RigidBodyff", calls, none)
         call.open64(0x30, {{s0, 0}, {ra, 0x10}});
         call.leave(at, 0x40a00000u); // 5.0
         f[1] = 0x40a00000u;
-        call.write<uint32_t>(call.sp() + 0x20, f[20]);
+        as<RigidBodyInitSphereFrame>(call.sp())->savedF20 = f[20];
         f[20] = f[13];
         f[0] = bozo::fadd(ctx, f[20], f[20]);
         call.move(s0, a0);
@@ -501,7 +503,7 @@ TMB_ROUTINE(0x1ed1b0, "initCylindrical__9RigidBodyffif", calls, none)
         f[0] = 0x40400000u;
         call.open64(0x30, {{s0, 0}, {ra, 0x10}});
         f[13] = bozo::fmul(ctx, f[13], f[13]);
-        call.write<uint32_t>(call.sp() + 0x20, f[20]);
+        as<RigidBodyInitCylindricalFrame>(call.sp())->savedF20 = f[20];
         f[0] = bozo::fmul(ctx, f[12], f[0]);
         f[20] = f[14];
         f[1] = bozo::fmul(ctx, f[20], f[12]);
@@ -569,7 +571,7 @@ TMB_ROUTINE(0x1ed298, "initEllipsoid__9RigidBodyffff", calls, none)
     {
         f[1] = 0x3f000000u; // 0.5
         call.open64(0x30, {{s0, 0}, {ra, 0x10}});
-        call.write<uint32_t>(call.sp() + 0x20, f[20]);
+        as<RigidBodyInitEllipsoidFrame>(call.sp())->savedF20 = f[20];
         f[12] = bozo::fmul(ctx, f[12], f[1]);
         call.leave(at, 0x40a00000u); // 5.0
         f[2] = 0x40a00000u;
@@ -608,7 +610,7 @@ TMB_ROUTINE(0x1ed320, "reset__9RigidBody", calls, none)
     {
     case 0:
         call.open64(0x30, {{s0, 0}, {ra, 0x10}});
-        call.write<uint32_t>(call.sp() + 0x20, f[20]);
+        as<RigidBodyResetFrame>(call.sp())->savedF20 = f[20];
         f[20] = 0;
         call.move(s0, a0);
         f[12] = f[20];
@@ -637,7 +639,7 @@ TMB_ROUTINE(0x1ed320, "reset__9RigidBody", calls, none)
         return;
     }
     call.move(a0, s0);
-    f[20] = call.read<uint32_t>(call.sp() + 0x20);
+    f[20] = as<RigidBodyResetFrame>(call.sp())->savedF20;
     call.close64(0x30, {{ra, 0x10}, {s0, 0}});
     call.jumpGuest(kRigidbodyComputeX);
 }
@@ -1099,17 +1101,17 @@ TMB_ROUTINE(0x1edc98, "resolveCollision__9RigidBodyR8_fvectorT1T1fff", calls, no
     call.move(s5, a2);
     call.move(s3, a0);
     call.move(s1, a1);
-    call.write<uint32_t>(call.sp() + 0xc0, f[22]);
+    as<RigidBodyResolveCollisionFrame>(call.sp())->savedF22 = f[22];
     call.move(s4, a3);
     f[22] = f[12];
     call.move(a0, sp);
     call.move(a1, s5);
-    call.write<uint32_t>(call.sp() + 0xb8, f[21]);
+    as<RigidBodyResolveCollisionFrame>(call.sp())->savedF21 = f[21];
     call.leave(a2, call.reg(s3) + 0x40);
-    call.write<uint32_t>(call.sp() + 0xb0, f[20]);
+    as<RigidBodyResolveCollisionFrame>(call.sp())->savedF20 = f[20];
     if (call.callGuest(8, kMathfSubVector, kAfterMathfSubVector1)) return;
 afterMathfSubVector1:
-    call.leave(s0, call.sp() + 0x10);
+    call.leave(s0, call.sp() + offsetof(RigidBodyResolveCollisionFrame, pointVelocity));
     call.leave(a1, call.reg(s3) + 0xc0);
     call.move(a0, s0);
     call.move(a2, sp);
@@ -1120,7 +1122,7 @@ afterMathfCrossProduct1:
     call.leave(a2, call.reg(s3) + 0xb0);
     if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector)) return;
 afterMathfAddVector:
-    call.leave(s2, call.sp() + 0x20);
+    call.leave(s2, call.sp() + offsetof(RigidBodyResolveCollisionFrame, relativeVelocity));
     call.move(a1, s0);
     call.move(a2, s1);
     call.move(a0, s2);
@@ -1133,14 +1135,14 @@ afterMathfDotProduct1:
     f[12] = f[0];
     f[0] = call.read<uint32_t>(0x4fa7c0); // 0.001f
     bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[12]));
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0xa0));
+    call.leave64(ra, as<RigidBodyResolveCollisionFrame>(call.sp())->savedRa);
     if (bozo::fcond(ctx))
         goto separating;
     f[0] = call.read<uint32_t>(0x4fa7c4); // -0.001f
     bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[12]));
     if (bozo::fcond(ctx))
     {
-        call.leave64(s5, call.read<uint64_t>(call.sp() + 0x90));
+        call.leave64(s5, as<RigidBodyResolveCollisionFrame>(call.sp())->savedS5);
         goto resting;
     }
     call.leave(at, 0x3f800000); // 1.0f
@@ -1154,7 +1156,7 @@ afterMathfDotProduct1:
     f[20] = bozo::fmul(ctx, f[20], f[12]);
     if (call.callGuest(8, kMathfCrossProduct, kAfterMathfCrossProduct2)) return;
 afterMathfCrossProduct2:
-    call.leave(s0, call.sp() + 0x30);
+    call.leave(s0, call.sp() + offsetof(RigidBodyResolveCollisionFrame, inertiaRCrossN));
     call.leave(a0, call.reg(s3) + 0x70);
     call.move(a1, s2);
     call.move(a2, s0);
@@ -1180,18 +1182,18 @@ afterMathfScaleVector:
     call.move(a2, s5);
     if (call.callGuest(8, kApplyWorldImpulse, kAfterApplyWorldImpulse)) return;
 afterApplyWorldImpulse:
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0xa0));
+    call.leave64(ra, as<RigidBodyResolveCollisionFrame>(call.sp())->savedRa);
 separating:
-    call.leave64(s5, call.read<uint64_t>(call.sp() + 0x90));
+    call.leave64(s5, as<RigidBodyResolveCollisionFrame>(call.sp())->savedS5);
 resting:
-    call.leave64(s4, call.read<uint64_t>(call.sp() + 0x80));
-    call.leave64(s3, call.read<uint64_t>(call.sp() + 0x70));
-    call.leave64(s2, call.read<uint64_t>(call.sp() + 0x60));
-    call.leave64(s1, call.read<uint64_t>(call.sp() + 0x50));
-    call.leave64(s0, call.read<uint64_t>(call.sp() + 0x40));
-    f[22] = call.read<uint32_t>(call.sp() + 0xc0);
-    f[21] = call.read<uint32_t>(call.sp() + 0xb8);
-    f[20] = call.read<uint32_t>(call.sp() + 0xb0);
+    call.leave64(s4, as<RigidBodyResolveCollisionFrame>(call.sp())->savedS4);
+    call.leave64(s3, as<RigidBodyResolveCollisionFrame>(call.sp())->savedS3);
+    call.leave64(s2, as<RigidBodyResolveCollisionFrame>(call.sp())->savedS2);
+    call.leave64(s1, as<RigidBodyResolveCollisionFrame>(call.sp())->savedS1);
+    call.leave64(s0, as<RigidBodyResolveCollisionFrame>(call.sp())->savedS0);
+    f[22] = as<RigidBodyResolveCollisionFrame>(call.sp())->savedF22;
+    f[21] = as<RigidBodyResolveCollisionFrame>(call.sp())->savedF21;
+    f[20] = as<RigidBodyResolveCollisionFrame>(call.sp())->savedF20;
     call.leave(sp, call.sp() + 0xd0);
     return;
 }
@@ -1258,7 +1260,7 @@ TMB_ROUTINE(0x1ede08, "resolveForces__9RigidBodyf", calls, none)
         return;
     }
     call.open64(0x110, {{s5, 0xe0}, {s4, 0xd0}, {s3, 0xc0}, {s1, 0xa0}, {s0, 0x90}, {ra, 0xf0}, {s2, 0xb0}});
-    call.write<uint32_t>(call.sp() + 0x100, f[20]);
+    as<RigidBodyResolveForcesFrame>(call.sp())->savedF20 = f[20];
     call.move(s0, a0);
     f[20] = f[12];
     call.leave(a1, call.reg(s0) + 0xb0);
@@ -1268,13 +1270,13 @@ TMB_ROUTINE(0x1ede08, "resolveForces__9RigidBodyf", calls, none)
     call.leave(s2, call.reg(s2) + 0x20);
     if (call.callGuest(8, kMathfCopyVector, kAfterMathfCopyVector1)) return;
 afterMathfCopyVector1:
-    call.leave(s3, call.sp() + 0x50);
+    call.leave(s3, call.sp() + offsetof(RigidBodyResolveForcesFrame, skewMatrix));
     call.move(a0, s0);
     call.move(a1, s3);
     call.leave(a2, call.reg(s0) + 0xc0);
     if (call.callGuest(8, kCreateSkewSymmetric, kAfterCreateSkewSymmetric)) return;
 afterCreateSkewSymmetric:
-    call.leave(s1, call.sp() + 0x10);
+    call.leave(s1, call.sp() + offsetof(RigidBodyResolveForcesFrame, orientationRate));
     call.move(a1, s3);
     call.move(a0, s1);
     call.move(a2, s2);
@@ -1284,7 +1286,7 @@ afterMathfMulMatrixTP3x3:
     call.leave(a1, call.reg(s0) + 0xd0);
     if (call.callGuest(8, kMathfCopyVector, kAfterMathfCopyVector2)) return;
 afterMathfCopyVector2:
-    call.leave(s4, call.sp() + 0x60);
+    call.leave(s4, call.sp() + offsetof(RigidBodyResolveForcesFrame, torqueStep));
     call.leave(a1, call.reg(s0) + 0xe0);
     call.move(a0, s4);
     if (call.callGuest(8, kMathfCopyVector, kAfterMathfCopyVector3)) return;
@@ -1336,7 +1338,7 @@ afterMathfAddVector3:
     if (call.callGuest(8, kComputeAuxiliarys, kAfterComputeAuxiliarys)) return;
 afterComputeAuxiliarys:
     call.leave(a0, as<CorpseStrategy_s_corpsePool>(call.reg(s0))->corpses[0].frame);
-    call.leave(s1, call.sp() + 0x70);
+    call.leave(s1, call.sp() + offsetof(RigidBodyResolveForcesFrame, centreOffsetWorld));
     call.leave(a1, call.reg(s0) + 0x10);
     call.move(a2, s1);
     call.leave(a0, call.reg(a0) + 0x20);
@@ -1348,14 +1350,14 @@ afterTransform:
     call.leave(a0, call.reg(a0) + 0x10);
     if (call.callGuest(8, kMathfSubVector, kAfterMathfSubVector)) return;
 afterMathfSubVector:
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0xf0));
-    call.leave64(s5, call.read<uint64_t>(call.sp() + 0xe0));
-    call.leave64(s4, call.read<uint64_t>(call.sp() + 0xd0));
-    call.leave64(s3, call.read<uint64_t>(call.sp() + 0xc0));
-    call.leave64(s2, call.read<uint64_t>(call.sp() + 0xb0));
-    call.leave64(s1, call.read<uint64_t>(call.sp() + 0xa0));
-    call.leave64(s0, call.read<uint64_t>(call.sp() + 0x90));
-    f[20] = call.read<uint32_t>(call.sp() + 0x100);
+    call.leave64(ra, as<RigidBodyResolveForcesFrame>(call.sp())->savedRa);
+    call.leave64(s5, as<RigidBodyResolveForcesFrame>(call.sp())->savedS5);
+    call.leave64(s4, as<RigidBodyResolveForcesFrame>(call.sp())->savedS4);
+    call.leave64(s3, as<RigidBodyResolveForcesFrame>(call.sp())->savedS3);
+    call.leave64(s2, as<RigidBodyResolveForcesFrame>(call.sp())->savedS2);
+    call.leave64(s1, as<RigidBodyResolveForcesFrame>(call.sp())->savedS1);
+    call.leave64(s0, as<RigidBodyResolveForcesFrame>(call.sp())->savedS0);
+    f[20] = as<RigidBodyResolveForcesFrame>(call.sp())->savedF20;
     call.leave(sp, call.sp() + 0x110);
     return;
 }
@@ -1440,24 +1442,24 @@ TMB_ROUTINE(0x1ed9c8, "resolveCollision__9RigidBodyR8_fvectorT1fff", calls, none
     call.move(s4, a0);
     call.leave(s6, call.reg(s4) + 0x40);
     call.move(s5, a1);
-    call.write<uint32_t>(call.sp() + 0x138, f[25]);
+    as<RigidBodyResolveCollision2Frame>(call.sp())->savedF25 = f[25];
     call.move(s1, a2);
-    call.write<uint32_t>(call.sp() + 0x130, f[24]);
+    as<RigidBodyResolveCollision2Frame>(call.sp())->savedF24 = f[24];
     f[25] = f[14];
-    call.write<uint32_t>(call.sp() + 0x110, f[20]);
+    as<RigidBodyResolveCollision2Frame>(call.sp())->savedF20 = f[20];
     f[24] = f[13];
     f[20] = f[12];
     call.move(a0, sp);
     call.move(a2, s6);
     call.leave(s7, call.reg(s4) + 0xc0);
     call.leave(fp, call.reg(s4) + 0xb0);
-    call.write<uint32_t>(call.sp() + 0x140, f[26]);
-    call.write<uint32_t>(call.sp() + 0x128, f[23]);
-    call.write<uint32_t>(call.sp() + 0x120, f[22]);
-    call.write<uint32_t>(call.sp() + 0x118, f[21]);
+    as<RigidBodyResolveCollision2Frame>(call.sp())->savedF26 = f[26];
+    as<RigidBodyResolveCollision2Frame>(call.sp())->savedF23 = f[23];
+    as<RigidBodyResolveCollision2Frame>(call.sp())->savedF22 = f[22];
+    as<RigidBodyResolveCollision2Frame>(call.sp())->savedF21 = f[21];
     if (call.callGuest(8, kMathfSubVector, kAfterMathfSubVector1)) return;
 afterMathfSubVector1:
-    call.leave(s0, call.sp() + 0x10);
+    call.leave(s0, call.sp() + offsetof(RigidBodyResolveCollision2Frame, pointVelocity));
     call.move(a1, s7);
     call.move(a0, s0);
     call.move(a2, sp);
@@ -1475,34 +1477,34 @@ afterMathfDotProduct1:
     f[12] = f[0];
     f[0] = call.read<uint32_t>(0x4fa7b8); // 0.001f
     bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[12]));
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x100));
+    call.leave64(ra, as<RigidBodyResolveCollision2Frame>(call.sp())->savedRa);
     if (bozo::fcond(ctx))
         goto separating;
     f[0] = call.read<uint32_t>(0x4fa7bc); // -0.001f
     bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[12]));
     if (bozo::fcond(ctx))
     {
-        call.leave64(fp, call.read<uint64_t>(call.sp() + 0xf0));
+        call.leave64(fp, as<RigidBodyResolveCollision2Frame>(call.sp())->savedFp);
         goto resting;
     }
     call.leave(at, 0x3f800000); // 1.0f
     f[26] = call.reg(at);
-    call.leave(s3, call.sp() + 0x20);
+    call.leave(s3, call.sp() + offsetof(RigidBodyResolveCollision2Frame, impulse));
     f[21] = as<CorpseStrategy_s_corpsePool>(call.reg(s4))->corpses[0].invMass;
     call.leave(v0, call.reg(s4) + 0x70);
     f[20] = bozo::fadd(ctx, f[20], f[26]);
     call.move(a0, s3);
     call.move(a1, sp);
     call.move(a2, s1);
-    call.write<uint32_t>(call.sp() + 0x60, call.reg(v0));
+    as<RigidBodyResolveCollision2Frame>(call.sp())->inverseInertia = call.reg(v0);
     f[20] = f[20] ^ 0x80000000;
     call.leave(at, 0xbf800000); // -1.0f
     f[23] = call.reg(at);
     f[20] = bozo::fmul(ctx, f[20], f[12]);
     if (call.callGuest(8, kMathfCrossProduct, kAfterMathfCrossProduct2)) return;
 afterMathfCrossProduct2:
-    call.leave(s2, call.sp() + 0x30);
-    call.leave(a0, call.read<uint32_t>(call.sp() + 0x60));
+    call.leave(s2, call.sp() + offsetof(RigidBodyResolveCollision2Frame, tangent));
+    call.leave(a0, as<RigidBodyResolveCollision2Frame>(call.sp())->inverseInertia);
     call.move(a1, s3);
     call.move(a2, s2);
     if (call.callGuest(8, kInverseInertia1da1e8, kAfterInverseInertia1)) return;
@@ -1575,7 +1577,7 @@ afterMathfScaleVector3:
     f[13] = f[25];
 friction:
     f[20] = bozo::fadd(ctx, f[13], f[23]);
-    call.leave(s1, call.sp() + 0x40);
+    call.leave(s1, call.sp() + offsetof(RigidBodyResolveCollision2Frame, rCrossTangent));
     f[21] = as<CorpseStrategy_s_corpsePool>(call.reg(s4))->corpses[0].invMass;
     call.move(a0, s1);
     call.move(a1, sp);
@@ -1585,8 +1587,8 @@ friction:
     f[20] = bozo::fmul(ctx, f[20], f[22]);
     if (call.callGuest(8, kMathfCrossProduct, kAfterMathfCrossProduct5)) return;
 afterMathfCrossProduct5:
-    call.leave(s0, call.sp() + 0x50);
-    call.leave(a0, call.read<uint32_t>(call.sp() + 0x60));
+    call.leave(s0, call.sp() + offsetof(RigidBodyResolveCollision2Frame, inertiaRCrossT));
+    call.leave(a0, as<RigidBodyResolveCollision2Frame>(call.sp())->inverseInertia);
     call.move(a1, s1);
     call.move(a2, s0);
     if (call.callGuest(8, kInverseInertia1da1e8, kAfterInverseInertia2)) return;
@@ -1612,25 +1614,25 @@ afterMathfScaleVector4:
     call.move(a2, s5);
     if (call.callGuest(8, kApplyWorldImpulse, kAfterApplyWorldImpulse2)) return;
 afterApplyWorldImpulse2:
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x100));
+    call.leave64(ra, as<RigidBodyResolveCollision2Frame>(call.sp())->savedRa);
 separating:
-    call.leave64(fp, call.read<uint64_t>(call.sp() + 0xf0));
+    call.leave64(fp, as<RigidBodyResolveCollision2Frame>(call.sp())->savedFp);
 resting:
-    call.leave64(s7, call.read<uint64_t>(call.sp() + 0xe0));
-    call.leave64(s6, call.read<uint64_t>(call.sp() + 0xd0));
-    call.leave64(s5, call.read<uint64_t>(call.sp() + 0xc0));
-    call.leave64(s4, call.read<uint64_t>(call.sp() + 0xb0));
-    call.leave64(s3, call.read<uint64_t>(call.sp() + 0xa0));
-    call.leave64(s2, call.read<uint64_t>(call.sp() + 0x90));
-    call.leave64(s1, call.read<uint64_t>(call.sp() + 0x80));
-    call.leave64(s0, call.read<uint64_t>(call.sp() + 0x70));
-    f[26] = call.read<uint32_t>(call.sp() + 0x140);
-    f[25] = call.read<uint32_t>(call.sp() + 0x138);
-    f[24] = call.read<uint32_t>(call.sp() + 0x130);
-    f[23] = call.read<uint32_t>(call.sp() + 0x128);
-    f[22] = call.read<uint32_t>(call.sp() + 0x120);
-    f[21] = call.read<uint32_t>(call.sp() + 0x118);
-    f[20] = call.read<uint32_t>(call.sp() + 0x110);
+    call.leave64(s7, as<RigidBodyResolveCollision2Frame>(call.sp())->savedS7);
+    call.leave64(s6, as<RigidBodyResolveCollision2Frame>(call.sp())->savedS6);
+    call.leave64(s5, as<RigidBodyResolveCollision2Frame>(call.sp())->savedS5);
+    call.leave64(s4, as<RigidBodyResolveCollision2Frame>(call.sp())->savedS4);
+    call.leave64(s3, as<RigidBodyResolveCollision2Frame>(call.sp())->savedS3);
+    call.leave64(s2, as<RigidBodyResolveCollision2Frame>(call.sp())->savedS2);
+    call.leave64(s1, as<RigidBodyResolveCollision2Frame>(call.sp())->savedS1);
+    call.leave64(s0, as<RigidBodyResolveCollision2Frame>(call.sp())->savedS0);
+    f[26] = as<RigidBodyResolveCollision2Frame>(call.sp())->savedF26;
+    f[25] = as<RigidBodyResolveCollision2Frame>(call.sp())->savedF25;
+    f[24] = as<RigidBodyResolveCollision2Frame>(call.sp())->savedF24;
+    f[23] = as<RigidBodyResolveCollision2Frame>(call.sp())->savedF23;
+    f[22] = as<RigidBodyResolveCollision2Frame>(call.sp())->savedF22;
+    f[21] = as<RigidBodyResolveCollision2Frame>(call.sp())->savedF21;
+    f[20] = as<RigidBodyResolveCollision2Frame>(call.sp())->savedF20;
     call.leave(sp, call.sp() + 0x150);
     return;
 }
@@ -1705,17 +1707,17 @@ TMB_ROUTINE(0x1ed7a8, "resolveCollision__9RigidBodyR9RigidBodyR8_fvectorT2fff", 
     call.move(s7, a2);
     call.move(s6, a1);
     call.move(s5, a0);
-    call.write<uint32_t>(call.sp() + 0x100, f[22]);
+    as<RigidBodyResolveCollision3Frame>(call.sp())->savedF22 = f[22];
     call.move(s3, a3);
     f[22] = f[12];
     call.move(a0, sp);
     call.move(a1, s7);
     call.leave(a2, call.reg(s5) + 0x40);
-    call.write<uint32_t>(call.sp() + 0xf8, f[21]);
-    call.write<uint32_t>(call.sp() + 0xf0, f[20]);
+    as<RigidBodyResolveCollision3Frame>(call.sp())->savedF21 = f[21];
+    as<RigidBodyResolveCollision3Frame>(call.sp())->savedF20 = f[20];
     if (call.callGuest(8, kMathfSubVector, kAfterMathfSubVector1)) return;
 afterMathfSubVector1:
-    call.leave(s1, call.sp() + 0x10);
+    call.leave(s1, call.sp() + offsetof(RigidBodyResolveCollision3Frame, pointVelocity));
     call.leave(a1, call.reg(s5) + 0xc0);
     call.move(a0, s1);
     call.move(a2, sp);
@@ -1726,13 +1728,13 @@ afterMathfCrossProduct1:
     call.leave(a2, call.reg(s5) + 0xb0);
     if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector1)) return;
 afterMathfAddVector1:
-    call.leave(s4, call.sp() + 0x20);
+    call.leave(s4, call.sp() + offsetof(RigidBodyResolveCollision3Frame, otherArm));
     call.move(a1, s7);
     call.move(a0, s4);
     call.leave(a2, call.reg(s6) + 0x40);
     if (call.callGuest(8, kMathfSubVector, kAfterMathfSubVector2)) return;
 afterMathfSubVector2:
-    call.leave(s0, call.sp() + 0x30);
+    call.leave(s0, call.sp() + offsetof(RigidBodyResolveCollision3Frame, otherPointVelocity));
     call.leave(a1, call.reg(s6) + 0xc0);
     call.move(a0, s0);
     call.move(a2, s4);
@@ -1743,7 +1745,7 @@ afterMathfCrossProduct2:
     call.leave(a2, call.reg(s6) + 0xb0);
     if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector2)) return;
 afterMathfAddVector2:
-    call.leave(s2, call.sp() + 0x40);
+    call.leave(s2, call.sp() + offsetof(RigidBodyResolveCollision3Frame, relativeVelocity));
     call.move(a1, s1);
     call.move(a2, s0);
     call.move(a0, s2);
@@ -1756,14 +1758,14 @@ afterMathfDotProduct1:
     f[12] = f[0];
     f[0] = call.read<uint32_t>(0x4fa7b0); // 0.001f
     bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[12]));
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0xe0));
+    call.leave64(ra, as<RigidBodyResolveCollision3Frame>(call.sp())->savedRa);
     if (bozo::fcond(ctx))
         goto separating;
     f[0] = call.read<uint32_t>(0x4fa7b4); // -0.001f
     bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[12]));
     if (bozo::fcond(ctx))
     {
-        call.leave64(s7, call.read<uint64_t>(call.sp() + 0xd0));
+        call.leave64(s7, as<RigidBodyResolveCollision3Frame>(call.sp())->savedS7);
         goto resting;
     }
     call.leave(at, 0x3f800000); // 1.0f
@@ -1779,7 +1781,7 @@ afterMathfDotProduct1:
     f[21] = bozo::fmul(ctx, f[21], f[12]);
     if (call.callGuest(8, kMathfCrossProduct, kAfterMathfCrossProduct3)) return;
 afterMathfCrossProduct3:
-    call.leave(s0, call.sp() + 0x50);
+    call.leave(s0, call.sp() + offsetof(RigidBodyResolveCollision3Frame, inertiaRCrossN));
     call.leave(a0, call.reg(s5) + 0x70);
     call.move(a1, s2);
     call.move(a2, s0);
@@ -1836,20 +1838,20 @@ afterMathfScaleVector2:
     call.move(a2, s7);
     if (call.callGuest(8, kApplyWorldImpulse, kAfterApplyWorldImpulse2)) return;
 afterApplyWorldImpulse2:
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0xe0));
+    call.leave64(ra, as<RigidBodyResolveCollision3Frame>(call.sp())->savedRa);
 separating:
-    call.leave64(s7, call.read<uint64_t>(call.sp() + 0xd0));
+    call.leave64(s7, as<RigidBodyResolveCollision3Frame>(call.sp())->savedS7);
 resting:
-    call.leave64(s6, call.read<uint64_t>(call.sp() + 0xc0));
-    call.leave64(s5, call.read<uint64_t>(call.sp() + 0xb0));
-    call.leave64(s4, call.read<uint64_t>(call.sp() + 0xa0));
-    call.leave64(s3, call.read<uint64_t>(call.sp() + 0x90));
-    call.leave64(s2, call.read<uint64_t>(call.sp() + 0x80));
-    call.leave64(s1, call.read<uint64_t>(call.sp() + 0x70));
-    call.leave64(s0, call.read<uint64_t>(call.sp() + 0x60));
-    f[22] = call.read<uint32_t>(call.sp() + 0x100);
-    f[21] = call.read<uint32_t>(call.sp() + 0xf8);
-    f[20] = call.read<uint32_t>(call.sp() + 0xf0);
+    call.leave64(s6, as<RigidBodyResolveCollision3Frame>(call.sp())->savedS6);
+    call.leave64(s5, as<RigidBodyResolveCollision3Frame>(call.sp())->savedS5);
+    call.leave64(s4, as<RigidBodyResolveCollision3Frame>(call.sp())->savedS4);
+    call.leave64(s3, as<RigidBodyResolveCollision3Frame>(call.sp())->savedS3);
+    call.leave64(s2, as<RigidBodyResolveCollision3Frame>(call.sp())->savedS2);
+    call.leave64(s1, as<RigidBodyResolveCollision3Frame>(call.sp())->savedS1);
+    call.leave64(s0, as<RigidBodyResolveCollision3Frame>(call.sp())->savedS0);
+    f[22] = as<RigidBodyResolveCollision3Frame>(call.sp())->savedF22;
+    f[21] = as<RigidBodyResolveCollision3Frame>(call.sp())->savedF21;
+    f[20] = as<RigidBodyResolveCollision3Frame>(call.sp())->savedF20;
     call.leave(sp, call.sp() + 0x110);
     return;
 }

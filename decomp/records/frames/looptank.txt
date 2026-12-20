@@ -1,0 +1,75 @@
+# looptank.cpp's stack frames: offsets from sp once the routine opened its frame
+frame InitLoopTankAfter__8LoopTank LoopTankInitLoopTankAfterFrame 50
+0 uint64_t savedS0
+10 uint64_t savedS1
+20 uint64_t savedS2
+30 uint64_t savedRa
+40 uint32_t savedF20
+
+frame update__8LoopTank LoopTankUpdateFrame 260
+10 uint64_t forceLow the world force applied to the body (a vector, words 0-1), copied from 0x4e7240
+18 uint64_t forceHigh the world force (words 2-3)
+20 uint32_t workX the work vector (s7) x (float): velocity, then the hat-test lift, then the offset to the waypoint
+24 uint32_t workY the work vector y (float)
+28 uint32_t workZ the work vector z (float): the body's z velocity, the lift (30.1 - height), the height
+4c uint32_t sideW the light frame's side row (s3, sp+0x40) w
+58 uint32_t forwardZ the light frame's forward row (s1, sp+0x50) z (float), tested against 0.99 after normalizing
+5c uint32_t forwardW the forward row w
+60 uint32_t upX the light frame's up row (s0, sp+0x60) x (float)
+64 uint32_t upY the up row y (float): 0, or 1 when forward is nearly vertical
+68 uint32_t upZ the up row z (float): 1, or 0 when forward is nearly vertical
+6c uint32_t upW the up row w
+70 uint32_t transX the light frame's translation row x
+74 uint32_t transY the translation row y
+78 uint32_t transZ the translation row z
+7c uint32_t transW the translation row w (1.0f)
+140 uint64_t lightColorLow the light segment colour vector (s6; words 0-1), seeded from 0x4e7310
+148 uint64_t lightColorHigh the light colour vector (words 2-3)
+17c uint16_t losHitId the hdLosCsTest result (sp+0x150) +0x2c: the interactive hit
+180 uint8_t losHit the hdLosCsTest result +0x30: nonzero when the line hit something (signed)
+190 uint64_t impulseLow the world impulse given to a hit vehicle (words 0-1), from 0x4e7320
+198 uint64_t impulseHigh the impulse (words 2-3)
+1a0 uint32_t vehicleIndex isInteractiveAVehicle's out: the hit vehicle's index in the game's vehicles (0x2d00 each)
+1a4 uint32_t position pointer to the tank position vector at sp+0x30 (copied from the cs +0x10)
+1a8 uint32_t lastPosition pointer to the tank's +0x70 vector, the copy target of the position each frame
+1ac uint32_t losResult pointer to the hdLosCsTest result block at sp+0x150
+1b0 uint64_t savedS0
+1c0 uint64_t savedS1
+1d0 uint64_t savedS2
+1e0 uint64_t savedS3
+1f0 uint64_t savedS4
+200 uint64_t savedS5
+210 uint64_t savedS6
+220 uint64_t savedS7
+230 uint64_t savedFp
+240 uint64_t savedRa
+250 uint32_t savedF20
+258 uint32_t savedF21
+30 uint32_t[4] tankPosition the cs position copied (mathfCopyVector); hdHatTest below it; its address in position
+40 uint32_t[3] sideRow the light frame's side row x..z (s3): forward x up (mathfCrossProduct), normalized
+50 uint32_t[2] forwardRow the light frame's forward row x, y (s1): position - last position (mathfSubVector), normalized; z at forwardZ
+80 uint8_t[192] segments the 6 light segments copied from 0x4e7250 (0x20 each: two points), turned (MulTransVec) and moved to the ball (mathfAddVector), then drawn and hdLosCsTest'd
+150 uint8_t[44] losHitResult hdLosCsTest's result block (its address in losResult; losHitId at +0x2c, losHit at +0x30)
+
+frame giveImpulse__8LoopTank LoopTankGiveImpulseFrame 50
+0 uint32_t impulseX the impulse vector x (float), negated
+4 uint32_t impulseY the impulse vector y (float), negated
+8 uint32_t impulseZ the impulse vector z (float): negated, then 0, then 10.0
+
+frame killBall__8LoopTank LoopTankKillBallFrame 40
+0 uint64_t savedS0
+10 uint64_t savedS1
+20 uint64_t savedRa
+30 uint32_t savedF20
+38 uint32_t savedF21
+
+frame TakeHit__8LoopTankP8_fvectorii LoopTankTakeHitFrame 80
+8 uint32_t directionZ the hit direction vector (at sp) z (float), cleared after scaling
+10 uint32_t vehicleIndex isInteractiveAVehicle's out: the attacker vehicle's index
+20 uint64_t savedS0
+30 uint64_t savedS1
+40 uint64_t savedS2
+50 uint64_t savedS3
+60 uint64_t savedRa
+70 uint32_t savedF20
+78 uint32_t savedF21

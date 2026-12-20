@@ -13,7 +13,7 @@ array 370 uint8_t frontGun 16
 array 380 uint32_t missileLauncher 4
 array 390 uint8_t ricoLauncher 16
 array 3a0 uint8_t hoodCamMat 64
-array 3e0 uint8_t thisPOVcanBeMotionBlurred 28
+array 3e0 uint32_t thisPOVcanBeMotionBlurred 7
 array 400 uint32_t cloudPosDeath2 4
 array 410 uint8_t conductorPos 192
 array 4d0 uint8_t s_craneDustPos_930 16
@@ -85,7 +85,7 @@ member 141b0 PedPimp_s_ped 3360 pedPimp_s_ped
 array 17630 uint8_t pedPimp_s_freePedsByType 250
 array 17730 uint8_t pedPimp_s_numFreePedsByType 25
 array 17750 uint8_t dbFilenames_24c450 704
-array 17a10 uint8_t PICKUP_COUNT 68
+array 17a10 uint32_t PICKUP_COUNT 17
 array 17a58 uint8_t PICKUP_WEAPON_MAPPING 68
 array 17aa0 uint32_t MIN_REGEN_COUNT 17
 array 17ae8 uint32_t MAX_REGEN_COUNT 17
@@ -116,7 +116,7 @@ array 22130 uint8_t shadow2ndMinionCopy 3200
 array 22db0 uint32_t shadowRockyObj 10
 array 22dd8 uint32_t shadowRocky 10
 array 22e00 uint8_t shadowMinionObj 40
-array 22e28 uint8_t shadowMinion 40
+array 22e28 uint32_t shadowMinion 10
 array 1f1370 uint8_t levelName 336
 array 1f14c0 uint8_t carName 144
 array 1f1550 uint8_t shell_m_levelScreenName 672

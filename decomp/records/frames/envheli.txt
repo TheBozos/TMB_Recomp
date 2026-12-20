@@ -1,0 +1,43 @@
+# envheli.cpp's stack frames: offsets from sp once the routine opened its frame
+frame GetHeading__7EnvHeliP8_fvectorT1 EnvHeliGetHeadingFrame 20
+0 uint32_t heading atan2f's result (float), bounded by boundFAngle
+
+frame GetClosestAttractPt__7EnvHeli EnvHeliGetClosestAttractPtFrame 60
+50 uint32_t savedF20
+
+frame UpdateEnvHeli__7EnvHeli EnvHeliUpdateEnvHeliFrame 80
+0 uint32_t chasePitch mathfRotationFromPointToPoint's pitch (float), at least -0.5236
+8 uint32_t chaseYaw mathfRotationFromPointToPoint's yaw (float)
+10 uint64_t muzzleXY the muzzle point's x/y (gun offset 0x4e50d0, turned and moved)
+18 uint64_t muzzleZW the muzzle point's z/w
+20 uint32_t yawDiff the yaw difference (float), bounded then its magnitude
+30 uint64_t savedS0
+40 uint64_t savedS1
+50 uint64_t savedRa
+60 uint32_t savedF20
+68 uint32_t savedF21
+70 uint32_t savedF22
+78 uint32_t savedF23
+
+frame UpdateRot__7EnvHelif EnvHeliUpdateRotFrame 40
+0 uint32_t turn heading - yaw (float), bounded by boundFAngle
+10 uint64_t savedS0
+20 uint64_t savedRa
+30 uint32_t savedF20
+
+frame TakeHit__7EnvHeliP8_fvectorii EnvHeliTakeHitFrame 40
+0 uint64_t savedS0
+10 uint64_t savedS1
+20 uint64_t savedS2
+30 uint64_t savedRa
+
+frame UpdateDeath__7EnvHeli EnvHeliUpdateDeathFrame 40
+10 uint64_t savedS0
+20 uint64_t savedRa
+30 uint32_t savedF20
+
+frame Regen__7EnvHeli EnvHeliRegenFrame 40
+0 uint64_t savedS0
+10 uint64_t savedS1
+20 uint64_t savedRa
+30 uint32_t savedF20

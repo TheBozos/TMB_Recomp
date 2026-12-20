@@ -1,0 +1,72 @@
+# 989snd.cpp's stack frames: offsets from sp once the routine opened its frame
+frame snd_InitVAGStreamingEx Snd_InitVAGStreamingExFrame 70
+0 uint32_t argA the command's first word (a)
+4 uint32_t argB second word (b)
+8 uint32_t argC third word (c)
+
+frame snd_BankLoadByLoc Snd_BankLoadByLocFrame 40
+0 uint32_t loc the command's first word
+4 uint32_t offset the command's second word
+
+frame snd_FlushSoundCommands Snd_FlushSoundCommandsFrame 70
+0 uint64_t savedS0
+10 uint64_t savedS1
+20 uint64_t savedS2
+30 uint64_t savedS3
+40 uint64_t savedS4
+50 uint64_t savedS5
+60 uint64_t savedRa
+
+frame snd_BankLoad Snd_BankLoadFrame 90
+0 uint32_t rpcArg9 sceSifCallRpc's ninth argument, 0
+10 uint64_t savedS0
+20 uint64_t savedS1
+30 uint64_t savedS2
+40 uint64_t savedS3
+50 uint64_t savedS4
+60 uint64_t savedS5
+70 uint64_t savedS6
+80 uint64_t savedRa
+
+frame snd_SendPendingLoadCommand Snd_SendPendingLoadCommandFrame 70
+0 uint32_t rpcArg9 sceSifCallRpc's ninth argument, 0
+
+frame snd_MMDLoad Snd_MMDLoadFrame 70
+0 uint32_t rpcArg9 sceSifCallRpc's ninth argument, 0
+
+frame snd_SendIOPCommandNoWait Snd_SendIOPCommandNoWaitFrame c0
+0 uint32_t rpcArg9 sceSifCallRpc's ninth argument, 0
+10 uint32_t args the int *args argument
+18 uint64_t userData the long userData argument
+20 uint64_t savedS0
+30 uint64_t savedS1
+40 uint64_t savedS2
+50 uint64_t savedS3
+60 uint64_t savedS4
+70 uint64_t savedS5
+80 uint64_t savedS6
+90 uint64_t savedS7
+a0 uint64_t savedFp
+b0 uint64_t savedRa
+
+frame snd_SendCurrentBatch Snd_SendCurrentBatchFrame 70
+0 uint32_t rpcArg9 sceSifCallRpc's ninth argument, 0
+
+frame snd_StreamSafeCdRead Snd_StreamSafeCdReadFrame 60
+0 uint32_t lsn the command's word 0
+4 uint32_t sectors word 1
+8 uint32_t buffer word 2
+10 uint64_t savedS0
+20 uint64_t savedS1
+30 uint64_t savedS2
+40 uint64_t savedS3
+50 uint64_t savedRa
+
+frame snd_StreamSafeCdSync Snd_StreamSafeCdSyncFrame 30
+0 uint64_t savedS0
+10 uint64_t savedS1
+20 uint64_t savedRa
+
+frame snd_SendIOPCommandAndWait Snd_SendIOPCommandAndWaitFrame 90
+0 uint32_t rpcArg9 sceSifCallRpc's ninth argument, 0
+20 uint64_t savedS1 saved late, after the first compare

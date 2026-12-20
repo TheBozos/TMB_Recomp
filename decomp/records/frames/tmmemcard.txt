@@ -1,0 +1,20 @@
+# tmmemcard.cpp's stack frames: offsets from sp once the routine opened its frame
+frame doesTwistedSaveExist__17TwistedMemoryCardR9_MCStatus TwistedMemoryCardDoesTwistedSaveExistFrame 80
+34 int32_t secondWordRead the save file's second word (read 8 bytes to sp+0x30): not 0 means a save
+30 uint32_t firstWordRead the save file's first word (mcRead reads 8 bytes here, the second at secondWordRead)
+
+frame saveGlobalData__17TwistedMemoryCardP19TmGlobalMemCardDatabb TwistedMemoryCardSaveGlobalDataFrame 100
+30 uint64_t oldHeader the old file's first doubleword (flags, count, version), read to sp+0x30
+30 uint32_t oldFlags the old file's first word (bit 0 unlocks, bit 1 records, bits 2..17 the count)
+70 uint64_t oldDword40 the old file's +0x40 doubleword (bits 32..36 ORed in, 37..59 ANDed)
+80 uint32_t directoryStatus doesTwistedDirectoryExist's status (1: the directory exists)
+90 uint64_t savedS0
+a0 uint64_t savedS1
+b0 uint64_t savedS2
+c0 uint64_t savedS3
+d0 uint64_t savedS4
+e0 uint64_t savedS5
+f0 uint64_t savedRa
+44 uint8_t[16] oldStoryMovie1Mask the old file's storyMovie1Mask (its +0x14, read to sp+0x30): ANDed into the new data's
+54 uint8_t[16] oldStoryMovie2Mask the old file's storyMovie2Mask (+0x24): ANDed into the new data's
+64 uint8_t[16] oldStoryMovie3Mask the old file's storyMovie3Mask (+0x34; the merge loop reads 16 bytes, into oldDword40's low word): ANDed into the new data's

@@ -1,0 +1,4 @@
+# smooth.cpp's stack frames: offsets from sp once the routine opened its frame
+frame smoothEasyOutEasyIn__FP10_smoothDat SmoothEasyOutEasyInFrame 20
+0 uint64_t savedS0
+10 uint64_t savedRa

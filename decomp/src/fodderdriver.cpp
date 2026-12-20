@@ -6,6 +6,7 @@
 using tmb::decomp::sdata;
 #include "tmb/decomp/ps2float.h"
 #include "tmb/decomp/routine.h"
+#include "frames/fodderdriver.h"
 #include "records/Vehicle.h"
 #include "records/HierCsPool.h"
 #include "records/FodderDriver.h"
@@ -16,6 +17,8 @@ using tmb::decomp::sdata;
 namespace sym = tmb::decomp::symbols;
 namespace ps2 = tmb::decomp::ps2;
 using tmb::decomp::Call;
+using namespace tmb::decomp::frames;
+using tmb::decomp::element;
 using tmb::decomp::records::Vehicle;
 using tmb::decomp::records::HierCsPool;
 using tmb::decomp::records::FodderDriver;
@@ -881,13 +884,13 @@ TMB_ROUTINE(0x12bde8, "initToPoint__12FodderDriverP7Vehiclei", calls, none)
         call.move(s2, a1);
         call.move(s1, a0);
         const uint32_t driver = call.reg(s1), vehicle = call.reg(s2);
-        call.leave(a1, call.sp() + 0x10);
+        call.leave(a1, call.sp() + offsetof(FodderDriverInitToPointFrame, startPoint));
         call.leave(a0, sdata->game);
         call.leave(s4, driver + 0x50);
         const uint32_t cs = call.read<uint32_t>(vehicle + 0x2018);
         call.leave(v0, cs);
         call.leave(s5, driver + 0x40);
-        call.write<uint32_t>(call.sp() + 0x10, point);
+        as<FodderDriverInitToPointFrame>(call.sp())->startPoint = point;
         call.leave(s3, driver + 0x20);
         call.write<uint32_t>(driver, vehicle);
         call.leave(a2, 1);
@@ -902,7 +905,7 @@ TMB_ROUTINE(0x12bde8, "initToPoint__12FodderDriverP7Vehiclei", calls, none)
         const uint32_t points = sdata->FodderDriver_s_points;
         call.leave(v1, points);
         call.leave64(a0, 0);
-        const uint32_t offset = call.read<uint32_t>(call.sp() + 0x10) << 5;
+        const uint32_t offset = as<FodderDriverInitToPointFrame>(call.sp())->startPoint << 5;
         call.leave(v0, offset);
         const uint32_t record = call.read<uint32_t>(points) + offset;
         call.leave(s0, record);
@@ -921,7 +924,7 @@ TMB_ROUTINE(0x12bde8, "initToPoint__12FodderDriverP7Vehiclei", calls, none)
         call.leave(s0, call.reg(s0) + call.reg(v0));
         const uint32_t current = call.read<uint32_t>(driver + 0x10);
         call.leave(a2, current);
-        const uint32_t link = static_cast<uint32_t>(static_cast<int32_t>(call.read<int16_t>(call.reg(s0) + 0x10))) << 5;
+        const uint32_t link = static_cast<uint32_t>(static_cast<int32_t>(element<&AttractPoint::links>(call.reg(s0) + 0x10))) << 5;
         call.leave(v1, link);
         call.move(a1, s2);
         call.write<uint32_t>(driver + 0xc, current);
@@ -1274,7 +1277,7 @@ TMB_ROUTINE(0x12bfc0, "updatePosition__12FodderDriverb", calls, none)
     }
     call.open64(0x70, {{s3, 0x40}, {s2, 0x30}, {s1, 0x20}, {s0, 0x10}, {ra, 0x50}});
     call.move(s1, a0);
-    call.write<uint32_t>(call.sp() + 0x60, f[20]);
+    as<FodderDriverUpdatePositionFrame>(call.sp())->savedF20 = f[20];
     call.leave(v0, as<FodderDriver>(call.reg(s1))->vehicle);
     call.leave(s3, call.reg(v0) + 0x584);
     call.leave(s0, call.reg(v0) + 0x10);
@@ -1355,7 +1358,7 @@ eased:
     f[12] = as<Vehicle>(call.reg(s0) - 0x10)->speed;
     f[0] = 0;
     bozo::fcompare(ctx, bozo::ps2f::eq(f[12], f[0]));
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x50));
+    call.leave64(ra, as<FodderDriverUpdatePositionFrame>(call.sp())->savedRa);
     if (bozo::fcond(ctx))
         goto done;
     call.leave(a1, as<FodderDriver>(call.reg(s1))->cs);
@@ -1390,13 +1393,13 @@ copied:
     call.leave(a0, as<FodderDriver>(call.reg(s1))->cs);
     if (call.callGuest(8, kHdReparentCsGrid, kReparented)) return;
 reparented:
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x50));
+    call.leave64(ra, as<FodderDriverUpdatePositionFrame>(call.sp())->savedRa);
 done:
-    call.leave64(s3, call.read<uint64_t>(call.sp() + 0x40));
-    call.leave64(s2, call.read<uint64_t>(call.sp() + 0x30));
-    call.leave64(s1, call.read<uint64_t>(call.sp() + 0x20));
-    call.leave64(s0, call.read<uint64_t>(call.sp() + 0x10));
-    f[20] = call.read<uint32_t>(call.sp() + 0x60);
+    call.leave64(s3, as<FodderDriverUpdatePositionFrame>(call.sp())->savedS3);
+    call.leave64(s2, as<FodderDriverUpdatePositionFrame>(call.sp())->savedS2);
+    call.leave64(s1, as<FodderDriverUpdatePositionFrame>(call.sp())->savedS1);
+    call.leave64(s0, as<FodderDriverUpdatePositionFrame>(call.sp())->savedS0);
+    f[20] = as<FodderDriverUpdatePositionFrame>(call.sp())->savedF20;
     call.leave(sp, call.sp() + 0x70);
     return;
 }
@@ -1470,10 +1473,10 @@ TMB_ROUTINE(0x12c180, "updateSteering__12FodderDriver", calls, none)
         return;
     }
     call.open64(0x90, {{s1, 0x40}, {ra, 0x60}, {s2, 0x50}, {s0, 0x30}});
-    call.write<uint32_t>(call.sp() + 0x78, f[21]);
+    as<FodderDriverUpdateSteeringFrame>(call.sp())->savedF21 = f[21];
     call.move(s1, a0);
-    call.write<uint32_t>(call.sp() + 0x80, f[22]);
-    call.write<uint32_t>(call.sp() + 0x70, f[20]);
+    as<FodderDriverUpdateSteeringFrame>(call.sp())->savedF22 = f[22];
+    as<FodderDriverUpdateSteeringFrame>(call.sp())->savedF20 = f[20];
     call.leave(a1, as<FodderDriver>(call.reg(s1))->cs);
     call.leave(a1, call.reg(a1) + 0x10);
     if (call.callGuest(8, kGetDistFromPrev, kMeasured)) return;
@@ -1496,7 +1499,7 @@ measured:
     call.move(a0, s1);
     if (call.callGuest(8, kNextSegment, kNextSegmentTaken)) return;
 nextSegmentTaken:
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x60));
+    call.leave64(ra, as<FodderDriverUpdateSteeringFrame>(call.sp())->savedRa);
     goto done;
 onSegment:
     call.leave(a1, call.reg(s1) + 0x40);
@@ -1551,12 +1554,12 @@ notRight:
 steered:
     call.move(a0, s1);
 findClosest:
-    call.leave(a1, call.sp() + 0x20);
+    call.leave(a1, call.sp() + offsetof(FodderDriverUpdateSteeringFrame, closestDist));
     if (call.callGuest(8, kGetClosestCarInPath, kClosest)) return;
 closest:
     call.move(s0, v0);
     // type: s0 Vehicle
-    f[1] = call.read<uint32_t>(call.sp() + 0x20);
+    f[1] = as<FodderDriverUpdateSteeringFrame>(call.sp())->closestDist;
     if (call.reg64(s0) == 0)
         goto noCar;
     call.leave(a0, as<FodderDriver>(call.reg(s1))->vehicle);
@@ -1625,7 +1628,7 @@ segmentEnd:
         call.leave(a0, as<FodderDriver>(call.reg(s1))->vehicle);
         goto gasSide;
     }
-    call.leave(s0, call.sp() + 0x10);
+    call.leave(s0, call.sp() + offsetof(FodderDriverUpdateSteeringFrame, sideVector));
     call.move(a0, s1);
     call.move(a1, s0);
     call.leave(a2, call.reg(s1) + 0x60);
@@ -1762,14 +1765,14 @@ setGas:
     // type: s2 Vehicle 0x584
     as<Vehicle>(call.reg(s2) - 0x584)->padDriveByte = call.reg(v0);
 restore:
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x60));
+    call.leave64(ra, as<FodderDriverUpdateSteeringFrame>(call.sp())->savedRa);
 done:
-    call.leave64(s2, call.read<uint64_t>(call.sp() + 0x50));
-    call.leave64(s1, call.read<uint64_t>(call.sp() + 0x40));
-    call.leave64(s0, call.read<uint64_t>(call.sp() + 0x30));
-    f[22] = call.read<uint32_t>(call.sp() + 0x80);
-    f[21] = call.read<uint32_t>(call.sp() + 0x78);
-    f[20] = call.read<uint32_t>(call.sp() + 0x70);
+    call.leave64(s2, as<FodderDriverUpdateSteeringFrame>(call.sp())->savedS2);
+    call.leave64(s1, as<FodderDriverUpdateSteeringFrame>(call.sp())->savedS1);
+    call.leave64(s0, as<FodderDriverUpdateSteeringFrame>(call.sp())->savedS0);
+    f[22] = as<FodderDriverUpdateSteeringFrame>(call.sp())->savedF22;
+    f[21] = as<FodderDriverUpdateSteeringFrame>(call.sp())->savedF21;
+    f[20] = as<FodderDriverUpdateSteeringFrame>(call.sp())->savedF20;
     call.leave(sp, call.sp() + 0x90);
     return;
 }
@@ -1821,12 +1824,12 @@ TMB_ROUTINE(0x12c958, "isThreeWayIntersectionClear__12FodderDriverb", calls, non
     call.open64(0x90, {{s3, 0x40}, {s2, 0x30}, {s1, 0x20}, {ra, 0x50}, {s0, 0x10}});
     call.move(s3, a1);
     call.leave(s2, 0);
-    call.write<uint32_t>(call.sp() + 0x70, f[22]);
+    as<FodderDriverIsThreeWayIntersectionClearFrame>(call.sp())->savedF22 = f[22];
     call.move(s1, a0);
-    call.write<uint32_t>(call.sp() + 0x60, f[20]);
-    call.write<uint32_t>(call.sp() + 0x80, f[24]);
-    call.write<uint32_t>(call.sp() + 0x78, f[23]);
-    call.write<uint32_t>(call.sp() + 0x68, f[21]);
+    as<FodderDriverIsThreeWayIntersectionClearFrame>(call.sp())->savedF20 = f[20];
+    as<FodderDriverIsThreeWayIntersectionClearFrame>(call.sp())->savedF24 = f[24];
+    as<FodderDriverIsThreeWayIntersectionClearFrame>(call.sp())->savedF23 = f[23];
+    as<FodderDriverIsThreeWayIntersectionClearFrame>(call.sp())->savedF21 = f[21];
     call.leave(a1, as<FodderDriver>(call.reg(s1))->nextPoint);
     if (call.callGuest(8, kGetHalfLaneWidth, kHalfLane1)) return;
 halfLane1:
@@ -1852,7 +1855,7 @@ link:
     call.leave(a1, sdata->FodderDriver_s_points);
     call.leave(v1, call.reg(t0) + call.reg(v1));
     call.leave(a2, as<FodderDriver>(call.reg(s1))->currentPoint);
-    call.leave64(v0, static_cast<uint64_t>(static_cast<int16_t>(call.read<uint16_t>(call.reg(v1) + 0x10))));
+    call.leave64(v0, static_cast<uint64_t>(static_cast<int16_t>(std::bit_cast<uint16_t>(element<&AttractPoint::links>(call.reg(v1) + 0x10)))));
     call.leave(a0, call.read<uint32_t>(call.reg(a1)));
     call.leave(v0, call.reg(v0) << 5);
     call.leave(a0, call.reg(a0) + call.reg(v0));
@@ -1987,16 +1990,16 @@ intersection:
     call.leave(a1, as<FodderDriver>(call.reg(a0))->nextPoint);
     if (call.callGuest(8, kIsIntersectionClear, kChecked)) return;
 checked:
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x50));
-    call.leave64(s3, call.read<uint64_t>(call.sp() + 0x40));
-    call.leave64(s2, call.read<uint64_t>(call.sp() + 0x30));
-    call.leave64(s1, call.read<uint64_t>(call.sp() + 0x20));
-    call.leave64(s0, call.read<uint64_t>(call.sp() + 0x10));
-    f[24] = call.read<uint32_t>(call.sp() + 0x80);
-    f[23] = call.read<uint32_t>(call.sp() + 0x78);
-    f[22] = call.read<uint32_t>(call.sp() + 0x70);
-    f[21] = call.read<uint32_t>(call.sp() + 0x68);
-    f[20] = call.read<uint32_t>(call.sp() + 0x60);
+    call.leave64(ra, as<FodderDriverIsThreeWayIntersectionClearFrame>(call.sp())->savedRa);
+    call.leave64(s3, as<FodderDriverIsThreeWayIntersectionClearFrame>(call.sp())->savedS3);
+    call.leave64(s2, as<FodderDriverIsThreeWayIntersectionClearFrame>(call.sp())->savedS2);
+    call.leave64(s1, as<FodderDriverIsThreeWayIntersectionClearFrame>(call.sp())->savedS1);
+    call.leave64(s0, as<FodderDriverIsThreeWayIntersectionClearFrame>(call.sp())->savedS0);
+    f[24] = as<FodderDriverIsThreeWayIntersectionClearFrame>(call.sp())->savedF24;
+    f[23] = as<FodderDriverIsThreeWayIntersectionClearFrame>(call.sp())->savedF23;
+    f[22] = as<FodderDriverIsThreeWayIntersectionClearFrame>(call.sp())->savedF22;
+    f[21] = as<FodderDriverIsThreeWayIntersectionClearFrame>(call.sp())->savedF21;
+    f[20] = as<FodderDriverIsThreeWayIntersectionClearFrame>(call.sp())->savedF20;
     call.leave(sp, call.sp() + 0x90);
     return;
 }

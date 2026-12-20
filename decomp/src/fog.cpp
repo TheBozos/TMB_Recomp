@@ -11,6 +11,7 @@ using tmb::decomp::records::GameData;
 using tmb::decomp::sdata;
 #include "tmb/decomp/ps2float.h"
 #include "tmb/decomp/routine.h"
+#include "frames/fog.h"
 #include "records/QwData.h"
 #include "tmb/decomp/lifted.h"
 #include "bozo/recomp.h"
@@ -18,6 +19,7 @@ using tmb::decomp::sdata;
 namespace sym = tmb::decomp::symbols;
 namespace ps2 = tmb::decomp::ps2;
 using tmb::decomp::Call;
+using namespace tmb::decomp::frames;
 using tmb::decomp::records::QwData;
 
 // fogGetFogValues(QwData *)
@@ -231,7 +233,7 @@ TMB_ROUTINE(0x1c3da8, "fogAdjust__Ff", calls, none)
     if (call.from != kAsked)
     {
         call.open64(0x20, {{ra, 0}});
-        call.write<uint32_t>(call.sp() + 0x10, f[20]);
+        as<FogAdjustFrame>(call.sp())->savedF20 = f[20];
         f[20] = f[12];
         if (call.callGuest(8, kTodActive, kAsked))
             return;
@@ -248,7 +250,7 @@ TMB_ROUTINE(0x1c3da8, "fogAdjust__Ff", calls, none)
         f[1] = bozo::fmul(ctx, f[1], f[20]);
         f[14] = sdata->fogTODMaxVal;
         f[2] = bozo::fmul(ctx, f[2], f[20]);
-        f[20] = call.read<uint32_t>(call.sp() + 0x10);
+        f[20] = as<FogAdjustFrame>(call.sp())->savedF20;
         f[13] = f[0];
         sdata->fogTODMinRange = f[0];
         f[12] = f[1];
@@ -367,7 +369,7 @@ TMB_ROUTINE(0x1c36f8, "fogInit__Fv", calls, none)
     call.open64(0x30, {{sixty, 0}, {ra, 0x10}});
     call.leave(at, 0x44fa0000); // 2000.0f
     f[0] = call.reg(at);
-    call.write<uint32_t>(call.sp() + 0x20, f[20]);
+    as<FogInitFrame>(call.sp())->savedF20 = f[20];
     call.leave(v0, 1);
     call.leave(at, 0x43960000); // 300.0f
     f[20] = call.reg(at);
@@ -427,9 +429,9 @@ statsReset:
     call.leave(t0, 0x500000);
     call.leave(a1, call.reg(t0) + 0x4428); // s_fogVolBlend
     as<GameBss>(call.reg(t0) - 0x4000)->s_fogVolBlend[0] = 0; // s_fogVolBlend
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x10));
-    call.leave64(sixty, call.read<uint64_t>(call.sp()));
-    f[20] = call.read<uint32_t>(call.sp() + 0x20);
+    call.leave64(ra, as<FogInitFrame>(call.sp())->savedRa);
+    call.leave64(sixty, as<FogInitFrame>(call.sp())->savedS0);
+    f[20] = as<FogInitFrame>(call.sp())->savedF20;
     as<GameBss>(call.reg(a1) - 0x8428)->s_fogVolBlend[3] = 0;
     as<GameBss>(call.reg(a1) - 0x8428)->s_fogVolBlend[1] = 0;
     as<GameBss>(call.reg(a1) - 0x8428)->s_fogVolBlend[2] = 0;
@@ -506,7 +508,7 @@ TMB_ROUTINE(0x1c3850, "fogUpdate__Fi", calls, none)
     call.leave(s5, 0x230000);
     call.leave(constants, call.reg(s6) + 0x4040);
     call.leave(s2, call.reg(s5) + 0x3720);
-    call.write<uint32_t>(call.sp() + 0x80, f[20]);
+    as<FogUpdateFrame>(call.sp())->savedF20 = f[20];
     if (call.reg64(v0) != 0)
         goto changed;
     call.leave(a1, 0x500000);
@@ -696,15 +698,15 @@ setClip:
 haveTod:
     sdata->fogTOD = f[0];
 done:
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x70));
-    call.leave64(s6, call.read<uint64_t>(call.sp() + 0x60));
-    call.leave64(s5, call.read<uint64_t>(call.sp() + 0x50));
-    call.leave64(constants, call.read<uint64_t>(call.sp() + 0x40));
-    call.leave64(s3, call.read<uint64_t>(call.sp() + 0x30));
-    call.leave64(s2, call.read<uint64_t>(call.sp() + 0x20));
-    call.leave64(s1, call.read<uint64_t>(call.sp() + 0x10));
-    call.leave64(s0, call.read<uint64_t>(call.sp()));
-    f[20] = call.read<uint32_t>(call.sp() + 0x80);
+    call.leave64(ra, as<FogUpdateFrame>(call.sp())->savedRa);
+    call.leave64(s6, as<FogUpdateFrame>(call.sp())->savedS6);
+    call.leave64(s5, as<FogUpdateFrame>(call.sp())->savedS5);
+    call.leave64(constants, as<FogUpdateFrame>(call.sp())->savedS4);
+    call.leave64(s3, as<FogUpdateFrame>(call.sp())->savedS3);
+    call.leave64(s2, as<FogUpdateFrame>(call.sp())->savedS2);
+    call.leave64(s1, as<FogUpdateFrame>(call.sp())->savedS1);
+    call.leave64(s0, as<FogUpdateFrame>(call.sp())->savedS0);
+    f[20] = as<FogUpdateFrame>(call.sp())->savedF20;
     call.leave(sp, call.sp() + 0x90);
     return;
 }

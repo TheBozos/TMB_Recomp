@@ -1,6 +1,7 @@
 // TMB decompilation: read. Written by hand from the lifted routines; the rest stays lifted.
 #include "symbols.h"
 #include "tmb/decomp/routine.h"
+#include "frames/read.h"
 #include "records/ReadBuf.h"
 #include "records/SceMpegCbDataStr.h"
 #include "bozo/recomp.h"
@@ -11,6 +12,7 @@
 
 namespace sym = tmb::decomp::symbols;
 using tmb::decomp::Call;
+using namespace tmb::decomp::frames;
 using tmb::decomp::records::ReadBuf;
 using tmb::decomp::as;
 using tmb::decomp::records::SceMpegCbDataStr;
@@ -73,13 +75,13 @@ TMB_ROUTINE(0x1ec3e8, "pcmCallback__FP7sceMpegP16sceMpegCbDataStrPv", calls, non
     call.leave(s1, call.reg(s1) - call.reg(s0));
     if (call.callGuest(8, kAudioDecBeginPut, kAfterAudioDecBeginPut)) return;
 afterAudioDecBeginPut:
-    call.leave(a1, call.read<uint32_t>(call.sp() + 4));
+    call.leave(a1, as<PcmCallbackFrame>(call.sp())->putSize0);
     call.move(t1, s0);
-    call.leave(a2, call.read<uint32_t>(call.sp() + 8));
+    call.leave(a2, as<PcmCallbackFrame>(call.sp())->putArea1);
     call.move(t2, s3);
-    call.leave(a3, call.read<uint32_t>(call.sp() + 0xc));
+    call.leave(a3, as<PcmCallbackFrame>(call.sp())->putSize1);
     call.move(t3, s1);
-    call.leave(a0, call.read<uint32_t>(call.sp()));
+    call.leave(a0, as<PcmCallbackFrame>(call.sp())->putArea0);
     call.move(t0, s2);
     if (call.callGuest(8, kCopy2area, kAfterCopy2area)) return;
 afterCopy2area:

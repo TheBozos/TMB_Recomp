@@ -1,0 +1,13 @@
+# audiodec.cpp's stack frames: offsets from sp once the routine opened its frame
+frame audioDecSendToIOP__FP8AudioDec AudioDecSendToIOPFrame 40
+0 uint32_t iopArea0 first IOP area address (iopGetArea's pd0)
+4 uint32_t iopArea0Size first IOP area length (d0)
+8 uint32_t iopArea1 second IOP area address (pd1)
+c uint32_t iopArea1Size second IOP area length (d1)
+
+frame sendToIOP__FiPUci SendToIOPFrame 40
+0 uint32_t dmaData sceSifDmaData: the EE source buffer
+4 uint32_t dmaAddr sceSifDmaData: the IOP destination
+8 uint32_t dmaSize sceSifDmaData: the byte count
+c uint32_t dmaMode sceSifDmaData: the mode (0)
+10 uint64_t savedS0

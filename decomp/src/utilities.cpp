@@ -11,6 +11,7 @@ using tmb::decomp::records::LoadbarBuf;
 using tmb::decomp::sdata;
 #include "tmb/decomp/ps2float.h"
 #include "tmb/decomp/routine.h"
+#include "frames/utilities.h"
 #include "records/GameData.h"
 #include "tmb/decomp/lifted.h"
 #include "bozo/recomp.h"
@@ -18,6 +19,8 @@ using tmb::decomp::sdata;
 namespace sym = tmb::decomp::symbols;
 namespace ps2 = tmb::decomp::ps2;
 using tmb::decomp::Call;
+using namespace tmb::decomp::frames;
+using tmb::decomp::element;
 using tmb::decomp::records::GameData;
 
 // getLoadbarPacket()
@@ -107,10 +110,10 @@ TMB_ROUTINE(0x1fc530, "initProgressBar__Fiiib", calls, none)
     call.leave(s5, call.reg(s0) + 1);
     call.leave(s6, call.reg(s0) << 1);
     call.leave(s2, call.reg(s0) << 4);
-    call.write<uint32_t>(call.sp() + 4, call.reg(v0));
+    as<InitProgressBarFrame>(call.sp())->partsTimes4 = call.reg(v0);
     call.leave(a2, call.reg(s4) - 0x7808);
     // partWeight;
-    call.write<uint32_t>(call.sp(), call.reg(v1));
+    as<InitProgressBarFrame>(call.sp())->section4Parts = call.reg(v1);
     call.leave(fp, 0x750000);
     call.leave(s3, call.reg(s1) + 0x3ff);
     call.leave(a1, 0x50);
@@ -254,7 +257,7 @@ fillSection2:
         goto fillSection2;
     }
 section3:
-    call.leave(v1, call.read<uint32_t>(call.sp() + 4));
+    call.leave(v1, as<InitProgressBarFrame>(call.sp())->partsTimes4);
     call.leave(a1, 0x750000);
     call.leave(a0, call.reg(a1) - 0x7678);
     // numSections;
@@ -308,7 +311,7 @@ section4:
     call.leave(v0, call.reg(fp) - 0x7820);
     call.leave(a0, call.reg(a1) - 0x7678);
     call.leave(v1, call.reg(s6) + 0x19);
-    call.leave(a1, call.read<uint32_t>(call.sp()));
+    call.leave(a1, as<InitProgressBarFrame>(call.sp())->section4Parts);
     call.leave(t4, 0);
     as<GameBss>(call.reg(v0) - 0x24c7e0)->portionWeight[4] = call.reg(v1);
     as<GameBss>(call.reg(a0) - 0x24c988)->numSections[4] = call.reg(a1);
@@ -481,7 +484,7 @@ divided:
     f[1] = as<GameBss>(call.reg(v0) - 0x24c7e4)->portionWeight[1];
     f[1] = bozo::ps2f::fromInt(f[1]);
     call.leave(v1, call.reg(v1) + call.reg(a2));
-    f[0] = call.read<uint32_t>(call.reg(v1));
+    f[0] = element<&GameBss::partWeight>(call.reg(v1));
     f[0] = bozo::fmul(ctx, f[3], f[0]);
     f[2] = bozo::fadd(ctx, f[2], f[0]);
     f[1] = bozo::fmul(ctx, f[2], f[1]);
@@ -829,7 +832,7 @@ TMB_ROUTINE(0x1fbd20, "blitToZBuffer__10BlitMasteriiibi", calls, none)
     call.leave(image, call.reg(v0) + call.reg(v1));
     call.leave(v0, call.read<uint32_t>(call.reg(image) + 8));
     call.leave(v0, call.reg(v0) + call.reg(v1));
-    call.write<uint32_t>(call.sp(), call.reg(v0));
+    as<BlitMasterBlitToZBufferFrame>(call.sp())->chain = call.reg(v0);
     if (call.reg64(t0) == 0)
         goto noInterlace;
     call.move(v0, t1);
@@ -862,7 +865,7 @@ setPmode:
         goto noStrips;
     call.leave(v0, call.reg(s4) + 0x32);
     call.leave(s7, call.reg(t2) << 2);
-    call.write<uint32_t>(call.sp() + 4, call.reg(v0));
+    as<BlitMasterBlitToZBufferFrame>(call.sp())->display2Y = call.reg(v0);
     call.leave(strips, call.reg(image) + 8);
     call.leave(s5, call.reg(t2) << 16);
     call.move(fp, s4);
@@ -886,7 +889,7 @@ stripLoop:
     call.leave(t1, static_cast<uint32_t>(static_cast<int32_t>(call.reg(t1)) >> 16));
     call.leave(a3, 0);
     call.leave(t0, static_cast<uint32_t>(static_cast<int32_t>(call.reg(s5)) >> 16));
-    tmb::decomp::lifted::st128(call, (call.sp() + 0x10), &call.ctx->r[t4]);
+    tmb::decomp::lifted::st128(call, (call.sp() + offsetof(BlitMasterBlitToZBufferFrame, savedT4)), &call.ctx->r[t4]);
     if (call.callGuest(8, kSceGsSetDefLoadImage, kStripSet)) return;
 stripSet:
     call.leave(strip, call.reg(strip) + 1);
@@ -918,7 +921,7 @@ stripSet:
     call.leave(v0, call.read<uint32_t>(call.reg(image)));
     call.leave64(a2, call.reg64(a0) << 32);
     call.leave64(a2, static_cast<uint64_t>(static_cast<int64_t>(call.reg64(a2)) >> 32));
-    tmb::decomp::lifted::ld128(call, (call.sp() + 0x10), &call.ctx->r[t4]);
+    tmb::decomp::lifted::ld128(call, (call.sp() + offsetof(BlitMasterBlitToZBufferFrame, savedT4)), &call.ctx->r[t4]);
     call.leave(v0, call.reg64(strip) < call.reg64(v0));
     call.leave(t4, call.reg(t4) + call.reg(v1));
     if (call.reg64(v0) != 0) { if (call.checkpoint(32, kStripLoop)) { return; } goto stripLoop; }
@@ -927,7 +930,7 @@ stripSet:
 noStrips:
     call.leave(v0, call.reg(s4) + 0x32);
     call.leave(s7, call.reg(t2) << 2);
-    call.write<uint32_t>(call.sp() + 4, call.reg(v0));
+    as<BlitMasterBlitToZBufferFrame>(call.sp())->display2Y = call.reg(v0);
     call.move(fp, s4);
     call.move(t2, s7);
 setDisplay2:
@@ -937,7 +940,7 @@ setDisplay2:
     call.leave64(v1, call.reg64(v1) << 44);
     call.leave(a1, call.reg(t2) + 0x27c);
     call.leave(a0, 0x1800000);
-    call.leave(a3, call.read<uint32_t>(call.sp() + 4));
+    call.leave(a3, as<BlitMasterBlitToZBufferFrame>(call.sp())->display2Y);
     call.leave64(a1, call.reg64(a1) | call.reg64(v1));
     call.leave64(t0, call.reg64(t0) | call.reg64(a0));
     call.leave64(a2, call.reg64(fp) << 43);
@@ -968,7 +971,7 @@ synced:
     call.leave(a0, 0x10000000);
     tmb::decomp::lifted::st<uint32_t>(call, call.reg(v1), 0); // D2_QWC
     call.leave64(v0, call.reg64(v0) | 0xffffull);
-    call.leave(v1, call.read<uint32_t>(call.sp()));
+    call.leave(v1, as<BlitMasterBlitToZBufferFrame>(call.sp())->chain);
     call.leave64(a0, call.reg64(a0) | 0xa030ull);
     call.leave(a1, 0);
     call.leave64(v0, call.reg64(v1) & call.reg64(v0));
@@ -1053,12 +1056,12 @@ TMB_ROUTINE(0x1fc2a8, "buildProgressBar__FUi", calls, none)
     call.leave(s3, kMaxPercent);
     if (call.reg64(v0) != 0)
         call.leave64(s3, call.reg64(a0));
-    call.write<uint64_t>(call.sp() + 0x50, call.reg64(s4));
-    call.write<uint64_t>(call.sp() + 0x30, call.reg64(s2));
+    as<BuildProgressBarFrame>(call.sp())->savedS4 = call.reg64(s4);
+    as<BuildProgressBarFrame>(call.sp())->savedS2 = call.reg64(s2);
     call.leave(a0, 0);
-    call.write<uint64_t>(call.sp() + 0x20, call.reg64(s1));
+    as<BuildProgressBarFrame>(call.sp())->savedS1 = call.reg64(s1);
     call.leave64(a2, call.reg64(sp) | 0x4ull);
-    call.write<uint64_t>(call.sp() + 0x10, call.reg64(s0));
+    as<BuildProgressBarFrame>(call.sp())->savedS0 = call.reg64(s0);
     sdata->globalPercentDone = call.reg(s3);
     if (call.callGuest(8, kViewGetCenter, kGotCenter)) return;
 gotCenter:
@@ -1068,26 +1071,26 @@ gotCenter:
     if (call.callGuest(8, kViewGetWH, kGotSize)) return;
 gotSize:
     call.leave(t9, sdata->updateWithVSyncCallback);
-    call.leave(v0, call.read<uint32_t>(call.sp() + 8));
+    call.leave(v0, as<BuildProgressBarFrame>(call.sp())->width);
     if (call.reg64(t9) == 0)
         goto tag;
-    call.leave(v1, call.read<uint32_t>(call.sp() + 0xc));
+    call.leave(v1, as<BuildProgressBarFrame>(call.sp())->height);
     call.leave(v0, call.reg(v0) - 0x6);
     call.leave(v1, call.reg(v1) - 0x2);
-    call.write<uint32_t>(call.sp() + 8, call.reg(v0));
-    call.write<uint32_t>(call.sp() + 0xc, call.reg(v1));
+    as<BuildProgressBarFrame>(call.sp())->width = call.reg(v0);
+    as<BuildProgressBarFrame>(call.sp())->height = call.reg(v1);
 tag:
-    call.leave(s2, call.read<uint32_t>(call.sp() + 8));
+    call.leave(s2, as<BuildProgressBarFrame>(call.sp())->width);
     call.leave(a0, call.reg(t9) + 1);
-    call.leave(a1, call.read<uint32_t>(call.sp()));
+    call.leave(a1, as<BuildProgressBarFrame>(call.sp())->centreX);
     call.leave64(a0, call.reg64(a0) | 0x8000ull);
     call.leave(v1, static_cast<uint32_t>(static_cast<int32_t>(call.reg(s2)) >> 1));
-    call.leave(s1, call.read<uint32_t>(call.sp() + 0xc));
+    call.leave(s1, as<BuildProgressBarFrame>(call.sp())->height);
     call.leave(v0, kSpriteTag);
     call.leave64(v0, call.reg64(v0) << 46);
     call.leave(s4, 0x4e0000);
     call.leave64(v0, call.reg64(a0) | call.reg64(v0));
-    call.leave(a2, call.read<uint32_t>(call.sp() + 4));
+    call.leave(a2, as<BuildProgressBarFrame>(call.sp())->centreY);
     call.leave(t7, call.reg(a1) - call.reg(v1));
     call.leave(t4, call.reg(s4) - 0x11d0); // loadbarBuf
     call.leave(a0, static_cast<uint32_t>(static_cast<int32_t>(call.reg(s1)) >> 1));
@@ -1131,7 +1134,7 @@ noFrame:
     call.leave(t6, call.reg(t7) << 4);
     call.leave(t5, call.reg(t8) << 4);
 bar:
-    call.leave(v0, call.read<uint32_t>(call.sp() + 8));
+    call.leave(v0, as<BuildProgressBarFrame>(call.sp())->width);
     call.leave(v1, call.reg(s0) << 4);
     call.leave(s0, call.reg(s0) + 1);
     call.leave(v1, call.reg(v1) + call.reg(t4));
@@ -1181,7 +1184,7 @@ barEnd:
     if (call.callGuest(8, kFlushCache, kFlushed)) return;
 flushed:
     call.leave(v0, sdata->updateWithVSyncCallback);
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x60));
+    call.leave64(ra, as<BuildProgressBarFrame>(call.sp())->savedRa);
     if (call.reg64(v0) != 0)
         goto done;
     call.leave(a0, 0);
@@ -1213,7 +1216,7 @@ send:
     call.leave(a1, 0);
     if (call.callGuest(8, kSceGsSyncPath, kSent)) return;
 sent:
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x60));
+    call.leave64(ra, as<BuildProgressBarFrame>(call.sp())->savedRa);
 done:
     call.close64(0x70, {{s4, 0x50}, {s3, 0x40}, {s2, 0x30}, {s1, 0x20}, {s0, 0x10}});
     return;

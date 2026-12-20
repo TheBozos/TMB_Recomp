@@ -1,6 +1,7 @@
 // TMB decompilation: vibuf, the VIF1 packet ring. Written by hand from the lifted routines; the rest of the file
 // (the DMA channel's registers) stays lifted.
 #include "tmb/decomp/routine.h"
+#include "frames/vibuf.h"
 #include "records/ViBuf.h"
 #include "records/TimeStamp.h"
 #include "records/Qword.h"
@@ -10,6 +11,7 @@
 #include <cstdint>
 
 using tmb::decomp::Call;
+using namespace tmb::decomp::frames;
 using tmb::decomp::records::ViBuf;
 using tmb::decomp::records::TimeStamp;
 using tmb::decomp::records::Qword;
@@ -208,11 +210,11 @@ TMB_ROUTINE(0x202580, "viBufCreate__FP5ViBufPUI80T1iP9TimeStampi", calls, none)
     call.leave(v0, 0xfff0000);
     call.leave(sp, call.sp() - 0x40);
     call.leave64(v0, call.reg64(v0) | 0xffffull);
-    call.write<uint64_t>(call.sp() + 0x20, call.reg64(s0));
+    as<ViBufCreateFrame>(call.sp())->savedS0 = call.reg64(s0);
     call.leave64(a2, call.reg64(a2) & call.reg64(v0));
     call.leave(v1, 0x20000000);
     call.move(s0, a0);
-    call.write<uint64_t>(call.sp() + 0x30, call.reg64(ra));
+    as<ViBufCreateFrame>(call.sp())->savedRa = call.reg64(ra);
     call.leave64(a2, call.reg64(a2) | call.reg64(v1));
     call.leave(v0, call.reg(a3) << 11);
     as<VideoDec>(call.reg(s0) - 0x48)->bufData = call.reg(a1);
@@ -222,9 +224,9 @@ TMB_ROUTINE(0x202580, "viBufCreate__FP5ViBufPUI80T1iP9TimeStampi", calls, none)
     as<VideoDec>(call.reg(s0) - 0x48)->buffSize = call.reg(v0);
     as<VideoDec>(call.reg(s0) - 0x48)->ts = call.reg(t0);
     as<VideoDec>(call.reg(s0) - 0x48)->tsCount = call.reg(t1);
-    call.write<uint32_t>(call.sp() + 4, call.reg(v1));
+    as<ViBufCreateFrame>(call.sp())->semaMaxCount = call.reg(v1);
     as<VideoDec>(call.reg(s0) - 0x48)->bufBlocks = call.reg(a3);
-    call.write<uint32_t>(call.sp() + 8, call.reg(v1));
+    as<ViBufCreateFrame>(call.sp())->semaInitCount = call.reg(v1);
     if (call.callGuest(8, kCreateSema, kAfterCreateSema)) return;
 afterCreateSema:
     as<VideoDec>(call.reg(s0) - 0x48)->sema = call.reg(v0);
@@ -233,8 +235,8 @@ afterCreateSema:
 afterViBufReset:
     as<VideoDec>(call.reg(s0) - 0x48)->totalBytes = 0;
     call.leave(v0, 1);
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x30));
-    call.leave64(s0, call.read<uint64_t>(call.sp() + 0x20));
+    call.leave64(ra, as<ViBufCreateFrame>(call.sp())->savedRa);
+    call.leave64(s0, as<ViBufCreateFrame>(call.sp())->savedS0);
     call.leave(sp, call.sp() + 0x40);
     return;
 }
@@ -1296,7 +1298,7 @@ afterWaitSema:
     call.leave(v0, 0xffffffff);
     call.leave(a0, as<VideoDec>(call.reg(s0) - 0x48)->sema);
     call.leave(a1, call.reg(v1) + 0x7ff);
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x10));
+    call.leave64(ra, as<ViBufFlushFrame>(call.sp())->savedRa);
     call.leave(v0, static_cast<int64_t>(call.reg64(v0)) < static_cast<int64_t>(call.reg64(a1)));
     call.leave(v1, call.reg(v1) + 0xffe);
     if (call.reg64(v0) != 0)
@@ -1387,7 +1389,7 @@ oldest:
     call.leave(a1, call.reg(v1) + call.reg(v0));
     // type: a1 TimeStamp
     call.leave(t0, as<TimeStamp>(call.reg(a1))->len);
-    call.leave64(s0, call.read<uint64_t>(call.sp()));
+    call.leave64(s0, as<ViBufModifyPtsFrame>(call.sp())->savedS0);
     if (call.reg64(t0) == 0)
         goto finish;
     call.leave(a3, as<TimeStamp>(call.reg(t5))->len);
@@ -1489,7 +1491,7 @@ advanced:
         goto nextTs;
     }
 restore:
-    call.leave64(s0, call.read<uint64_t>(call.sp()));
+    call.leave64(s0, as<ViBufModifyPtsFrame>(call.sp())->savedS0);
 finish:
     call.leave(v0, 0);
     call.leave(sp, call.sp() + 0x10);

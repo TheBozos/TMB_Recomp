@@ -1,0 +1,155 @@
+# game.cpp's stack frames: offsets from sp once the routine opened its frame
+frame gameCheckStartPointDistFromVehicles__7TheGameP8_fvector TheGameGameCheckStartPointDistFromVehiclesFrame 70
+60 uint32_t savedF20 caller f20 (float)
+
+frame SavePlayerState__7TheGame TheGameSavePlayerStateFrame 70
+60 uint32_t savedF20 caller f20 (float)
+
+frame GameAdjustLevelKlod__7TheGame TheGameGameAdjustLevelKlodFrame 30
+20 uint32_t savedF20 caller f20 (float)
+
+frame gameUpdateFodderFlags__7TheGame TheGameGameUpdateFodderFlagsFrame 90
+0 uint64_t savedS0 caller s0
+10 uint64_t savedS1 caller s1
+20 uint64_t savedS2 caller s2
+30 uint64_t savedS3 caller s3
+40 uint64_t savedS4 caller s4
+50 uint64_t savedS5 caller s5
+60 uint64_t savedS6 caller s6
+70 uint64_t savedS7 caller s7
+80 uint64_t savedRa return address
+
+frame gameAttractModeUpdate__7TheGame TheGameGameAttractModeUpdateFrame 40
+0 uint64_t savedS0 caller s0
+10 uint64_t savedS1 caller s1
+20 uint64_t savedS2 caller s2
+30 uint64_t savedRa return address
+
+frame InitializeFodderCars__7TheGame TheGameInitializeFodderCarsFrame 80
+0 uint64_t savedS0 caller s0
+10 uint64_t savedS1 caller s1
+20 uint64_t savedS2 caller s2
+30 uint64_t savedS3 caller s3
+40 uint64_t savedS4 caller s4
+50 uint64_t savedS5 caller s5
+60 uint64_t savedS6 caller s6
+70 uint64_t savedRa return address
+
+frame SetAICar__7TheGameiii TheGameSetAICarFrame c0
+0 uint32_t wantedKind vehicleKind to match (a2)
+4 uint32_t wantedCarId carId to match (a3)
+8 uint32_t playerAi this + 0x142990 + player*0x620, the player's AiRecord
+c uint32_t playerDriver this + 0x1466d0 + player*0x2c0, the player's Driver
+10 uint32_t gameModeBase this + 0x1a8000, base for gameMode
+14 uint32_t prison this + 0x162ee0, the Prison
+20 uint64_t savedS0 caller s0
+30 uint64_t savedS1 caller s1
+40 uint64_t savedS2 caller s2
+50 uint64_t savedS3 caller s3
+60 uint64_t savedS4 caller s4
+70 uint64_t savedS5 caller s5
+80 uint64_t savedS6 caller s6
+90 uint64_t savedS7 caller s7
+a0 uint64_t savedFp caller fp
+b0 uint64_t savedRa return address
+
+frame gameSniperPointsInit__7TheGame TheGameGameSniperPointsInitFrame 20
+0 uint64_t savedS0 caller s0
+10 uint64_t savedRa return address
+
+frame gamePickCruiseZone__7TheGameP7Vehiclei TheGameGamePickCruiseZoneFrame c0
+10 uint64_t savedS0 caller s0
+20 uint64_t savedS1 caller s1
+30 uint64_t savedS2 caller s2
+40 uint64_t savedS3 caller s3
+50 uint64_t savedS4 caller s4
+60 uint64_t savedS5 caller s5
+70 uint64_t savedS6 caller s6
+80 uint64_t savedS7 caller s7
+90 uint64_t savedFp caller fp
+a0 uint64_t savedRa return address
+b0 uint32_t savedF20 caller f20 (float)
+
+frame gameCheckNewAIToHuntPlayer__7TheGamei TheGameGameCheckNewAIToHuntPlayerFrame 70
+0 uint64_t savedS0 caller s0
+10 uint64_t savedS1 caller s1
+20 uint64_t savedS2 caller s2
+30 uint64_t savedS3 caller s3
+40 uint64_t savedS4 caller s4
+50 uint64_t savedRa return address
+60 uint32_t savedF20 caller f20 (float)
+
+frame gameGetStartPoint__7TheGameP7Vehiclei TheGameGameGetStartPointFrame a0
+0 uint32_t directionX start point minus attract point, x (float)
+4 uint32_t directionY its y (float), 0.01 when 0
+10 uint64_t savedS0 caller s0
+20 uint64_t savedS1 caller s1
+30 uint64_t savedS2 caller s2
+40 uint64_t savedS3 caller s3
+50 uint64_t savedS4 caller s4
+60 uint64_t savedS5 caller s5
+70 uint64_t savedS6 caller s6
+80 uint64_t savedRa return address
+90 uint32_t savedF20 caller f20 (float)
+
+frame gameInitFirstFrame__7TheGame TheGameGameInitFirstFrameFrame 1e0
+140 uint32_t toPlayer1X player 1 minus player 0 position, x (float)
+144 uint32_t toPlayer1Y its y (float), 0.01 when 0
+150 uint64_t savedS0 caller s0
+160 uint64_t savedS1 caller s1
+170 uint64_t savedS2 caller s2
+180 uint64_t savedS3 caller s3
+190 uint64_t savedS4 caller s4
+1a0 uint64_t savedS5 caller s5
+1b0 uint64_t savedRa return address
+1c0 uint32_t savedF20 caller f20 (float)
+1c8 uint32_t savedF21 caller f21 (float)
+1d0 uint32_t savedF22 caller f22 (float)
+100 uint32_t[16] savedPlayerPositions the players' positions (car +0x1d0), 16 bytes each, saved (mathfCopyVector) and restored around the reset; matrices at sp
+
+frame gameCheckTriggerTree__7TheGame TheGameGameCheckTriggerTreeFrame 120
+40 uint32_t cameraOffset 0x14c0d0, the Camera's offset in the game (added to this)
+44 uint32_t cameraForceRequests the Camera's +0x4414 (forceRequest[], indexed by the car's viewIndex)
+48 uint32_t resultCount tdTest hit count
+4c uint32_t healthStandsOffset 0x19e0c0, HealthStands' offset in the game (added to this)
+50 uint32_t nextVehicleIndex vehicle loop index + 1
+60 uint64_t savedS0 caller s0
+70 uint64_t savedS1 caller s1
+80 uint64_t savedS2 caller s2
+90 uint64_t savedS3 caller s3
+a0 uint64_t savedS4 caller s4
+b0 uint64_t savedS5 caller s5
+c0 uint64_t savedS6 caller s6
+d0 uint64_t savedS7 caller s7
+e0 uint64_t savedFp caller fp
+f0 uint64_t savedRa return address
+100 uint32_t savedF20 caller f20 (float)
+108 uint32_t savedF21 caller f21 (float)
+110 uint32_t savedF22 caller f22 (float)
+
+frame InitAfterDbLoad__7TheGame TheGameInitAfterDbLoadFrame 40
+0 uint64_t savedS0 caller s0
+10 uint64_t savedS1 caller s1
+20 uint64_t savedS2 caller s2
+30 uint64_t savedRa return address
+
+frame InitBeforeDbLoad__7TheGame TheGameInitBeforeDbLoadFrame 60
+0 uint64_t savedS0 caller s0
+10 uint64_t savedS1 caller s1
+20 uint64_t savedS2 caller s2
+30 uint64_t savedS3 caller s3
+40 uint64_t savedRa return address
+50 uint32_t savedF20 caller f20 (float)
+
+frame gameUpdateAIFlags__7TheGame TheGameGameUpdateAIFlagsFrame a0
+0 uint64_t savedS0 caller s0
+10 uint64_t savedS1 caller s1
+20 uint64_t savedS2 caller s2
+30 uint64_t savedS3 caller s3
+40 uint64_t savedS4 caller s4
+50 uint64_t savedS5 caller s5
+60 uint64_t savedS6 caller s6
+70 uint64_t savedRa return address
+80 uint32_t savedF20 caller f20 (float)
+88 uint32_t savedF21 caller f21 (float)
+90 uint32_t savedF22 caller f22 (float)

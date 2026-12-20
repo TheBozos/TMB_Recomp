@@ -13,7 +13,8 @@ namespace tmb::decomp::records
 #pragma pack(push, 1)
     struct DestructStage
     {
-        uint8_t pad0[0x6];
+        uint8_t pad0[0x4];
+        uint16_t level;                          // +0x4 (int16_t) the stage's level: GenericTakeHit passes the stages whose level is under the target stage (health - damage) / per-stage
         uint16_t effectId;                       // +0x6 the stage's effect id, passed to DoEffect (GenericTakeHit)
         union
         {
@@ -30,6 +31,7 @@ namespace tmb::decomp::records
     };
 #pragma pack(pop)
     static_assert(sizeof(DestructStage) == 0x14);
+    static_assert(offsetof(DestructStage, level) == 0x4);
     static_assert(offsetof(DestructStage, effectId) == 0x6);
     static_assert(offsetof(DestructStage, flags) == 0x8);
     static_assert(offsetof(DestructStage, animKind) == 0xa);

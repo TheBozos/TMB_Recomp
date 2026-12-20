@@ -1,0 +1,15 @@
+# Elevator: the level's four elevators (the game's class Elevator, TheGame +0x162c00; collis.cpp's Elevator::collisionHit(game + 0x162c00, ..)): per elevator a point, the car riding it, eight animation handles (two sets of lift/drop plus the copies ElevatorOverload keeps), the state and the timer; then the ElevatorSound (Init, ElevatorCheck, ElevatorTriggerHit, ElevatorSuckCar, ElevatorOverload, ElevatorClearHits). Size 0x1f8: the sound's 8 bytes after +0x1f0 (the Clappers follow at TheGame +0x162e00).
+instances 0 1f8 0
+member 0 FVector 4 points  # each elevator's point (Init by level: (574, -96, 0).. on level 7); ElevatorSuckCar eases the car toward its x/y
+array 40 uint32_t cars 4  # the Vehicle riding each elevator (ElevatorTriggerHit sets, ElevatorClearHits clears +0x4c down to +0x40); "called" while set (ElevatorCheck)
+member 50 AnimHandle 4 liftAnims  # the first set's lift (frames 2i+1; animationStart in state 1)
+member 80 AnimHandle 4 dropAnims  # the first set's drop (frames 2i+2; started in state 3)
+member b0 AnimHandle 4 savedLiftAnims  # ElevatorOverload's copy of liftAnims (restarted, reversed or resumed, by ElevatorCheck state 5); Init clears
+member e0 AnimHandle 4 savedDropAnims  # ElevatorOverload's copy of dropAnims; Init clears
+member 110 AnimHandle 4 lift2Anims  # the second set's lift (0x13ee / 0x13f2 / ..)
+member 140 AnimHandle 4 drop2Anims  # the second set's drop
+member 170 AnimHandle 4 savedLift2Anims  # ElevatorOverload's copy of lift2Anims; Init clears
+member 1a0 AnimHandle 4 savedDrop2Anims  # ElevatorOverload's copy of drop2Anims; Init clears
+array 1d0 uint32_t states 4  # 0 idle, 1 called, 2 rising, 3 up, 4 falling, 5 overloaded (ElevatorCheck's table 0x4e5090)
+array 1e0 uint32_t timers 4  # per elevator countdown in fields (timerGetFieldsLastFrame)
+member 1f0 ElevatorSound 1 sound  # initElevatorSound(this + 0x1f0); startElevatorSound(+0x1f0, i, ..)

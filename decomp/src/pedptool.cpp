@@ -11,6 +11,7 @@ using tmb::decomp::records::TheGame;
 #include "smalldata.h"
 using tmb::decomp::sdata;
 #include "tmb/decomp/routine.h"
+#include "frames/pedptool.h"
 #include "records/PedWorldManager.h"
 #include "bozo/recomp.h"
 #include "tmb/decomp/lifted.h"
@@ -19,6 +20,7 @@ using tmb::decomp::sdata;
 
 namespace sym = tmb::decomp::symbols;
 using tmb::decomp::Call;
+using namespace tmb::decomp::frames;
 using tmb::decomp::records::PedWorldManager;
 
 // void PedPTool::readPointsFromDisk(PedWorld *world): reads the level's pedestrian points. The file name
@@ -122,7 +124,7 @@ TMB_ROUTINE(0x153a20, "readPointsFromDisk__8PedPToolP8PedWorld", calls, none)
     call.leave(v1, call.reg(v1) - 0x3bb0); // dbFilenames_24c450
     call.move(s1, a0);
     call.move(a0, sp);
-    call.write<uint32_t>(call.sp() + 0xb0, f[20]);
+    as<PedPToolReadPointsFromDiskFrame>(call.sp())->savedF20 = f[20];
     call.leave(a1, as<TheGame>(call.reg(v0) - 0x1b0000)->level);
     call.leave(a1, call.reg(a1) << 5);
     call.leave(a1, call.reg(a1) + call.reg(v1));
@@ -167,7 +169,7 @@ missingVec2:
     call.leave(a0, call.reg(a0) + 0x7458);
     if (call.callGuest(8, kPrintf, kMissingReported)) return;
 missingReported:
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0xa0));
+    call.leave64(ra, as<PedPToolReadPointsFromDiskFrame>(call.sp())->savedRa);
     goto epilogue;
 checkVersion:
     call.leave(version, 0x900000);
@@ -225,7 +227,7 @@ wrongVec2:
     call.leave64(a2, call.reg64(a2) | 0x2000ull);
     if (call.callGuest(8, kPrintf, kWrongReported)) return;
 wrongReported:
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0xa0));
+    call.leave64(ra, as<PedPToolReadPointsFromDiskFrame>(call.sp())->savedRa);
     goto epilogue;
 groups:
     call.leave(v1, 0x900000);
@@ -357,17 +359,17 @@ noSpawn:
 nextGroup:
     if (call.reg64(groupsLeft) != 0) { call.leave(v1, call.read<uint8_t>(call.reg(s2))); if (call.checkpoint(32, kGroupLoop)) { return; } goto groupLoop; }
 done:
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0xa0));
+    call.leave64(ra, as<PedPToolReadPointsFromDiskFrame>(call.sp())->savedRa);
 epilogue:
-    call.leave64(s7, call.read<uint64_t>(call.sp() + 0x90));
-    call.leave64(s6, call.read<uint64_t>(call.sp() + 0x80));
-    call.leave64(version, call.read<uint64_t>(call.sp() + 0x70));
-    call.leave64(groupsLeft, call.read<uint64_t>(call.sp() + 0x60));
-    call.leave64(s3, call.read<uint64_t>(call.sp() + 0x50));
-    call.leave64(s2, call.read<uint64_t>(call.sp() + 0x40));
-    call.leave64(s1, call.read<uint64_t>(call.sp() + 0x30));
-    call.leave64(s0, call.read<uint64_t>(call.sp() + 0x20));
-    f[20] = call.read<uint32_t>(call.sp() + 0xb0);
+    call.leave64(s7, as<PedPToolReadPointsFromDiskFrame>(call.sp())->savedS7);
+    call.leave64(s6, as<PedPToolReadPointsFromDiskFrame>(call.sp())->savedS6);
+    call.leave64(version, as<PedPToolReadPointsFromDiskFrame>(call.sp())->savedVersion);
+    call.leave64(groupsLeft, as<PedPToolReadPointsFromDiskFrame>(call.sp())->savedGroupsLeft);
+    call.leave64(s3, as<PedPToolReadPointsFromDiskFrame>(call.sp())->savedS3);
+    call.leave64(s2, as<PedPToolReadPointsFromDiskFrame>(call.sp())->savedS2);
+    call.leave64(s1, as<PedPToolReadPointsFromDiskFrame>(call.sp())->savedS1);
+    call.leave64(s0, as<PedPToolReadPointsFromDiskFrame>(call.sp())->savedS0);
+    f[20] = as<PedPToolReadPointsFromDiskFrame>(call.sp())->savedF20;
     call.leave(sp, call.sp() + 0xc0);
     return;
 }

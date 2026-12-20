@@ -13,16 +13,19 @@ using tmb::decomp::records::Vehicle;
 #include "smalldata.h"
 using tmb::decomp::sdata;
 #include "tmb/decomp/routine.h"
+#include "frames/burnman.h"
 #include "records/Pedestrian.h"
 #include "records/BurnMan.h"
 #include "records/AttractorPoints.h"
 #include "records/FVector.h"
 #include "bozo/recomp.h"
 
+#include <cstddef>
 #include <cstdint>
 
 namespace sym = tmb::decomp::symbols;
 using tmb::decomp::Call;
+using namespace tmb::decomp::frames;
 using tmb::decomp::records::Pedestrian;
 using tmb::decomp::records::BurnMan;
 using tmb::decomp::records::AttractorPoints;
@@ -191,10 +194,10 @@ TMB_ROUTINE(0x112378, "Spawn__7BurnManP7Vehicle", calls, none)
     call.move(v0, a1);
     call.move(a1, sp);
     call.move(s5, a0);
-    call.write<uint32_t>(call.sp() + 0xa8, f[21]);
+    as<BurnManSpawnFrame>(call.sp())->savedF21 = f[21];
     call.leave(s1, 1);
     call.leave(a2, 0);
-    call.write<uint32_t>(call.sp() + 0xa0, f[20]);
+    as<BurnManSpawnFrame>(call.sp())->savedF20 = f[20];
     as<TheGame>(call.reg(s5) - 0x1aace0)->burnMan0Fields = 0;
     call.leave(a0, as<Vehicle>(call.reg(v0))->cs);
     as<TheGame>(call.reg(s5) - 0x1aace0)->burnMan0Active = call.reg(s1);
@@ -207,7 +210,7 @@ afterHdHatTest:
     call.leave(at, 0x41200000); // 10.0f
     f[0] = call.reg(at);
     bozo::fcompare(ctx, bozo::ps2f::lt(f[21], f[0]));
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x90));
+    call.leave64(ra, as<BurnManSpawnFrame>(call.sp())->savedRa);
     if (!bozo::fcond(ctx))
         goto tooHigh;
     call.leave(a0, 0xbc8);
@@ -233,7 +236,7 @@ afterHierSetCsDrawMe:
     f[20] = 0;
     as<HierCsPool>(call.reg(s6))->collideMe = call.reg(s1);
     call.leave(a1, 0x46);
-    call.leave(s1, call.sp() + 0x10);
+    call.leave(s1, call.sp() + offsetof(BurnManSpawnFrame, offsetX));
     call.leave(at, 0x3f800000); // 1.0f
     f[12] = call.reg(at);
     call.move(a0, s1);
@@ -277,7 +280,7 @@ afterMathfCopyVector:
     call.leave(a1, call.reg(a1) + 0x1d0);
     if (call.callGuest(8, kMathfRotationFromPointToPoint, kAfterMathfRotationFromPointToPoint)) return;
 afterMathfRotationFromPointToPoint:
-    f[0] = call.read<uint32_t>(call.sp() + 0x18);
+    f[0] = as<BurnManSpawnFrame>(call.sp())->headingOrOffsetZ;
     f[12] = call.read<uint32_t>(0x4f763c); // 0.00523599f
     f[13] = call.read<uint32_t>(0x4f7640); // 0.0122173f
     as<HierCsPool>(call.reg(s6))->yaw = f[0];
@@ -291,11 +294,11 @@ afterMathfRandf:
     f[1] = call.reg(at);
     call.move(a2, s2);
     f[0] = as<Vehicle>(call.reg(v0))->bodyWidth;
-    call.write<uint32_t>(call.sp() + 0x14, f[20]);
+    as<BurnManSpawnFrame>(call.sp())->offsetY = f[20];
     f[0] = f[0] ^ 0x80000000;
-    call.write<uint32_t>(call.sp() + 0x18, f[20]);
+    as<BurnManSpawnFrame>(call.sp())->headingOrOffsetZ = f[20];
     f[0] = bozo::fmul(ctx, f[0], f[1]);
-    call.write<uint32_t>(call.sp() + 0x10, f[0]);
+    as<BurnManSpawnFrame>(call.sp())->offsetX = f[0];
     if (call.callGuest(8, kMathfMulTransVec, kOffsetRotated)) return;
 offsetRotated:
     call.leave(v0, as<TheGame>(call.reg(s5) - 0x1aace0)->burnMan0Vehicle);
@@ -334,17 +337,17 @@ afterAnimationStart:
     call.leave(a0, call.reg(v1) + call.reg(a0));
     if (call.callGuest(8, kRequestScream, kAfterRequestScream)) return;
 afterRequestScream:
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x90));
+    call.leave64(ra, as<BurnManSpawnFrame>(call.sp())->savedRa);
 tooHigh:
-    call.leave64(s6, call.read<uint64_t>(call.sp() + 0x80));
-    call.leave64(s5, call.read<uint64_t>(call.sp() + 0x70));
-    call.leave64(s4, call.read<uint64_t>(call.sp() + 0x60));
-    call.leave64(s3, call.read<uint64_t>(call.sp() + 0x50));
-    call.leave64(s2, call.read<uint64_t>(call.sp() + 0x40));
-    call.leave64(s1, call.read<uint64_t>(call.sp() + 0x30));
-    call.leave64(s0, call.read<uint64_t>(call.sp() + 0x20));
-    f[21] = call.read<uint32_t>(call.sp() + 0xa8);
-    f[20] = call.read<uint32_t>(call.sp() + 0xa0);
+    call.leave64(s6, as<BurnManSpawnFrame>(call.sp())->savedS6);
+    call.leave64(s5, as<BurnManSpawnFrame>(call.sp())->savedS5);
+    call.leave64(s4, as<BurnManSpawnFrame>(call.sp())->savedS4);
+    call.leave64(s3, as<BurnManSpawnFrame>(call.sp())->savedS3);
+    call.leave64(s2, as<BurnManSpawnFrame>(call.sp())->savedS2);
+    call.leave64(s1, as<BurnManSpawnFrame>(call.sp())->savedS1);
+    call.leave64(s0, as<BurnManSpawnFrame>(call.sp())->savedS0);
+    f[21] = as<BurnManSpawnFrame>(call.sp())->savedF21;
+    f[20] = as<BurnManSpawnFrame>(call.sp())->savedF20;
     call.leave(sp, call.sp() + 0xb0);
     return;
 }
@@ -409,7 +412,7 @@ TMB_ROUTINE(0x1125d0, "SpawnLoc__7BurnManP7VehicleP8_fvector", calls, none)
     call.leave(s1, 1);
     call.move(s4, a2);
     call.leave(a0, 0xbc8);
-    call.write<uint32_t>(call.sp() + 0x70, f[20]);
+    as<BurnManSpawnLocFrame>(call.sp())->savedF20 = f[20];
     as<BurnMan>(call.reg(s2))->fields = 0;
     as<BurnMan>(call.reg(s2))->active = call.reg(s1);
     as<BurnMan>(call.reg(s2))->tipSpeed = 0;
@@ -473,7 +476,7 @@ targetCopied:
     call.move(a1, s4);
     if (call.callGuest(8, kMathfRotationFromPointToPoint, kAfterMathfRotationFromPointToPoint)) return;
 afterMathfRotationFromPointToPoint:
-    f[0] = call.read<uint32_t>(call.sp() + 8);
+    f[0] = as<BurnManSpawnLocFrame>(call.sp())->directionHeading;
     f[12] = call.read<uint32_t>(0x4f7648); // 0.00523599f
     f[13] = call.read<uint32_t>(0x4f764c); // 0.0122173f
     as<HierCsPool>(call.reg(s3))->yaw = f[0];
@@ -501,13 +504,13 @@ afterAnimationSetSpeed:
     call.leave(a0, call.reg(a0) + 0x34);
     if (call.callGuest(8, kAnimationStart, kAfterAnimationStart)) return;
 afterAnimationStart:
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x60));
-    call.leave64(s4, call.read<uint64_t>(call.sp() + 0x50));
-    call.leave64(s3, call.read<uint64_t>(call.sp() + 0x40));
-    call.leave64(s2, call.read<uint64_t>(call.sp() + 0x30));
-    call.leave64(s1, call.read<uint64_t>(call.sp() + 0x20));
-    call.leave64(s0, call.read<uint64_t>(call.sp() + 0x10));
-    f[20] = call.read<uint32_t>(call.sp() + 0x70);
+    call.leave64(ra, as<BurnManSpawnLocFrame>(call.sp())->savedRa);
+    call.leave64(s4, as<BurnManSpawnLocFrame>(call.sp())->savedS4);
+    call.leave64(s3, as<BurnManSpawnLocFrame>(call.sp())->savedS3);
+    call.leave64(s2, as<BurnManSpawnLocFrame>(call.sp())->savedS2);
+    call.leave64(s1, as<BurnManSpawnLocFrame>(call.sp())->savedS1);
+    call.leave64(s0, as<BurnManSpawnLocFrame>(call.sp())->savedS0);
+    f[20] = as<BurnManSpawnLocFrame>(call.sp())->savedF20;
     call.leave(sp, call.sp() + 0x80);
     return;
 }
@@ -552,7 +555,7 @@ TMB_ROUTINE(0x112750, "Update__7BurnMan", calls, none)
     }
     call.open64(0x30, {{s0, 0}, {ra, 0x20}});
     call.move(s0, a0);
-    call.write<uint64_t>(call.sp() + 0x10, call.reg64(s1));
+    as<BurnManUpdateFrame>(call.sp())->savedS1 = call.reg64(s1);
     if (call.callGuest(8, kTimerGetFieldsLastFrame, kCounted)) return;
 counted:
     call.leave(v1, as<TheGame>(call.reg(s0) - 0x1aace0)->burnMan0Fields);
@@ -625,18 +628,18 @@ expired:
 checkActive:
     call.leave(v0, as<BurnMan>(call.reg(s0))->active);
 checkDone:
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x20));
+    call.leave64(ra, as<BurnManUpdateFrame>(call.sp())->savedRa);
     if (call.reg64(v0) != 0)
         goto stillActive;
     call.move(a0, s0);
-    call.leave64(s1, call.read<uint64_t>(call.sp() + 0x10));
-    call.leave64(s0, call.read<uint64_t>(call.sp()));
+    call.leave64(s1, as<BurnManUpdateFrame>(call.sp())->savedS1);
+    call.leave64(s0, as<BurnManUpdateFrame>(call.sp())->savedS0);
     call.leave(sp, call.sp() + 0x30);
     call.jumpGuest(kTerminate);
     return;
 stillActive:
-    call.leave64(s1, call.read<uint64_t>(call.sp() + 0x10));
-    call.leave64(s0, call.read<uint64_t>(call.sp()));
+    call.leave64(s1, as<BurnManUpdateFrame>(call.sp())->savedS1);
+    call.leave64(s0, as<BurnManUpdateFrame>(call.sp())->savedS0);
     call.leave(sp, call.sp() + 0x30);
     return;
 }
@@ -710,7 +713,7 @@ TMB_ROUTINE(0x112870, "Move__7BurnMan", calls, none)
     }
     call.open64(0xa0, {{s2, 0x40}, {ra, 0x80}, {s5, 0x70}, {s4, 0x60}, {s3, 0x50}, {s1, 0x30}, {s0, 0x20}});
     call.move(s2, a0);
-    call.write<uint32_t>(call.sp() + 0x90, f[20]);
+    as<BurnManMoveFrame>(call.sp())->savedF20 = f[20];
     call.leave(v0, as<TheGame>(call.reg(s2) - 0x1aace0)->burnMan0Ped);
     call.leave(s3, as<PedPimp_s_ped>(call.reg(v0) + 0x4)->word);
     call.leave(s5, call.reg(s3) + 0x10);
@@ -722,13 +725,13 @@ TMB_ROUTINE(0x112870, "Move__7BurnMan", calls, none)
     call.move(a1, s5);
     if (call.callGuest(8, kMathfCopyVector, kAfterMathfCopyVector)) return;
 afterMathfCopyVector:
-    f[0] = call.read<uint32_t>(call.sp() + 8);
-    call.leave(s4, call.sp() + 0x10);
+    f[0] = as<BurnManMoveFrame>(call.sp())->savedF0;
+    call.leave(s4, call.sp() + offsetof(BurnManMoveFrame, groundNormal));
     call.move(a0, sp);
     call.move(a1, s4);
     f[0] = bozo::fadd(ctx, f[0], f[20]);
     call.leave(a2, 0);
-    call.write<uint32_t>(call.sp() + 8, f[0]);
+    as<BurnManMoveFrame>(call.sp())->savedF0 = f[0];
     if (call.callGuest(8, kHdHatTest, kAfterHdHatTest)) return;
 afterHdHatTest:
     f[1] = f[0];
@@ -736,7 +739,7 @@ afterHdHatTest:
     call.leave(at, 0x40000000); // 2.0f
     f[0] = call.reg(at);
     bozo::fcompare(ctx, bozo::ps2f::lt(f[20], f[0]));
-    f[0] = call.read<uint32_t>(call.sp() + 8);
+    f[0] = as<BurnManMoveFrame>(call.sp())->savedF0;
     if (!bozo::fcond(ctx))
         goto falling;
     f[0] = bozo::fsub(ctx, f[0], f[1]);
@@ -866,14 +869,14 @@ headingUpdated:
     call.move(a0, s2);
     if (call.callGuest(8, kCheckCollisions, kDone)) return;
 done:
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x80));
-    call.leave64(s5, call.read<uint64_t>(call.sp() + 0x70));
-    call.leave64(s4, call.read<uint64_t>(call.sp() + 0x60));
-    call.leave64(s3, call.read<uint64_t>(call.sp() + 0x50));
-    call.leave64(s2, call.read<uint64_t>(call.sp() + 0x40));
-    call.leave64(s1, call.read<uint64_t>(call.sp() + 0x30));
-    call.leave64(s0, call.read<uint64_t>(call.sp() + 0x20));
-    f[20] = call.read<uint32_t>(call.sp() + 0x90);
+    call.leave64(ra, as<BurnManMoveFrame>(call.sp())->savedRa);
+    call.leave64(s5, as<BurnManMoveFrame>(call.sp())->savedS5);
+    call.leave64(s4, as<BurnManMoveFrame>(call.sp())->savedS4);
+    call.leave64(s3, as<BurnManMoveFrame>(call.sp())->savedS3);
+    call.leave64(s2, as<BurnManMoveFrame>(call.sp())->savedS2);
+    call.leave64(s1, as<BurnManMoveFrame>(call.sp())->savedS1);
+    call.leave64(s0, as<BurnManMoveFrame>(call.sp())->savedS0);
+    f[20] = as<BurnManMoveFrame>(call.sp())->savedF20;
     call.leave(sp, call.sp() + 0xa0);
     return;
 }
@@ -975,13 +978,13 @@ targetCopied:
     if (call.callGuest(8, kMathfRotationFromPointToPoint, kNewDirection)) return;
 newDirection:
     f[0] = as<HierCsPool>(call.reg(s0))->yaw;
-    call.leave(a0, call.sp() + 0x10);
-    f[1] = call.read<uint32_t>(call.sp() + 8);
+    call.leave(a0, call.sp() + offsetof(BurnManUpdateHeadingFrame, angle));
+    f[1] = as<BurnManUpdateHeadingFrame>(call.sp())->directionHeading;
     f[0] = bozo::fsub(ctx, f[0], f[1]);
-    call.write<uint32_t>(call.sp() + 0x10, f[0]);
+    as<BurnManUpdateHeadingFrame>(call.sp())->angle = f[0];
     if (call.callGuest(8, kBoundFAngle, kNewAngleBounded)) return;
 newAngleBounded:
-    f[1] = call.read<uint32_t>(call.sp() + 0x10);
+    f[1] = as<BurnManUpdateHeadingFrame>(call.sp())->angle;
     f[2] = call.read<uint32_t>(0x4f7664); // 0.349066f
     f[0] = f[1] & 0x7FFFFFFFu;
     bozo::fcompare(ctx, bozo::ps2f::lt(f[2], f[0]));
@@ -1004,7 +1007,7 @@ pickRate:
      if (call.callGuest(8, kMathfRandf, kNewRate)) return;
 newRate:
     f[2] = f[0];
-    f[1] = call.read<uint32_t>(call.sp() + 0x10);
+    f[1] = as<BurnManUpdateHeadingFrame>(call.sp())->angle;
     f[0] = 0;
     bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
     as<TheGame>(call.reg(s2) - 0x1aace0)->burnMan0TurnRate = f[2];
@@ -1015,13 +1018,13 @@ steer:
     if (call.callGuest(8, kMathfRotationFromPointToPoint, kDirection)) return;
 direction:
     f[0] = as<HierCsPool>(call.reg(s0))->yaw;
-    call.leave(a0, call.sp() + 0x10);
-    f[1] = call.read<uint32_t>(call.sp() + 8);
+    call.leave(a0, call.sp() + offsetof(BurnManUpdateHeadingFrame, angle));
+    f[1] = as<BurnManUpdateHeadingFrame>(call.sp())->directionHeading;
     f[0] = bozo::fsub(ctx, f[0], f[1]);
-    call.write<uint32_t>(call.sp() + 0x10, f[0]);
+    as<BurnManUpdateHeadingFrame>(call.sp())->angle = f[0];
     if (call.callGuest(8, kBoundFAngle, kAngleBounded)) return;
 angleBounded:
-    f[3] = call.read<uint32_t>(call.sp() + 0x10);
+    f[3] = as<BurnManUpdateHeadingFrame>(call.sp())->angle;
     f[1] = call.read<uint32_t>(0x4f7670); // 0.610865f
     f[0] = f[3] & 0x7FFFFFFFu;
     bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
@@ -1104,7 +1107,7 @@ TMB_ROUTINE(0x112cb8, "UpdateTippingOver__7BurnManP8_fvector", calls, none)
     call.move(s3, a1);
     if (call.reg64(s1) == 0)
         goto done;
-    call.leave(s0, call.sp() + 0x40);
+    call.leave(s0, call.sp() + offsetof(BurnManUpdateTippingOverFrame, savedF0));
     call.leave(a1, call.reg(s1) + 0x10);
     call.move(a0, s0);
     call.leave(s4, call.reg(s1) + 0x20);
@@ -1120,18 +1123,18 @@ matrixCopied:
     if (call.callGuest(8, kMathfMatrixFromCsAndPlane, kGroundMatrix)) return;
 groundMatrix:
     call.move(a0, s0);
-    call.leave(a1, call.sp() + 0x10);
+    call.leave(a1, call.sp() + offsetof(BurnManUpdateTippingOverFrame, groundMatrixRow1));
     if (call.callGuest(8, kMathfRotationFromVector, kGroundRotation)) return;
 groundRotation:
-    f[0] = call.read<uint32_t>(call.sp() + 0x40);
+    f[0] = as<BurnManUpdateTippingOverFrame>(call.sp())->savedF0;
     call.move(a0, s0);
     f[1] = call.read<uint32_t>(0x4f7674); // 1.5708f
     f[0] = bozo::fsub(ctx, f[0], f[1]);
-    call.write<uint32_t>(call.sp() + 0x40, f[0]);
+    as<BurnManUpdateTippingOverFrame>(call.sp())->savedF0 = f[0];
     if (call.callGuest(8, kBoundFAngle, kGroundBounded)) return;
 groundBounded:
     f[1] = as<HierCsPool>(call.reg(s1))->pitch;
-    f[0] = call.read<uint32_t>(call.sp() + 0x40);
+    f[0] = as<BurnManUpdateTippingOverFrame>(call.sp())->savedF0;
     bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
     call.leave(s0, call.reg(s1) + 0x60);
     if (!bozo::fcond(ctx))

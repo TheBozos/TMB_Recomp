@@ -14,6 +14,7 @@ using tmb::decomp::records::Camera;
 using tmb::decomp::sdata;
 #include "tmb/decomp/ps2float.h"
 #include "tmb/decomp/routine.h"
+#include "frames/healthstand.h"
 #include "records/HealthStandSlot.h"
 #include "records/TdResult.h"
 #include "records/HealthStands.h"
@@ -24,6 +25,7 @@ using tmb::decomp::sdata;
 namespace sym = tmb::decomp::symbols;
 namespace ps2 = tmb::decomp::ps2;
 using tmb::decomp::Call;
+using namespace tmb::decomp::frames;
 using tmb::decomp::records::HealthStandSlot;
 using tmb::decomp::records::TdResult;
 using tmb::decomp::records::HealthStands;
@@ -538,16 +540,16 @@ TMB_ROUTINE(0x1379f8, "handleTrigger__12HealthStandsP9_tdResultP7Vehicleb", call
     as<HealthStandSlot>(call.reg(s1))->armed = call.reg(a1);
     goto done;
 checkArmed:
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x40));
+    call.leave64(ra, as<HealthStandsHandleTriggerFrame>(call.sp())->savedRa);
     if (call.reg64(v0) == 0)
         goto notArmed;
     // type: s1 HealthStandSlot
     call.leave(v0, as<HealthStandSlot>(call.reg(s1))->state);
-    call.leave64(s3, call.read<uint64_t>(call.sp() + 0x30));
+    call.leave64(s3, as<HealthStandsHandleTriggerFrame>(call.sp())->savedS3);
     if (call.reg64(v0) != 0)
         goto busy;
     call.leave(v0, as<HealthStands>(call.reg(s0))->charges);
-    call.leave64(s2, call.read<uint64_t>(call.sp() + 0x20));
+    call.leave64(s2, as<HealthStandsHandleTriggerFrame>(call.sp())->savedS2);
     if (call.reg64(v0) == 0)
         goto noCharges;
     f[1] = as<Vehicle>(call.reg(t0))->health;
@@ -602,14 +604,14 @@ afterHealthStandSetInert:
         goto nextStand;
     }
 done:
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x40));
+    call.leave64(ra, as<HealthStandsHandleTriggerFrame>(call.sp())->savedRa);
 notArmed:
-    call.leave64(s3, call.read<uint64_t>(call.sp() + 0x30));
+    call.leave64(s3, as<HealthStandsHandleTriggerFrame>(call.sp())->savedS3);
 busy:
-    call.leave64(s2, call.read<uint64_t>(call.sp() + 0x20));
+    call.leave64(s2, as<HealthStandsHandleTriggerFrame>(call.sp())->savedS2);
 noCharges:
-    call.leave64(s1, call.read<uint64_t>(call.sp() + 0x10));
-    call.leave64(s0, call.read<uint64_t>(call.sp()));
+    call.leave64(s1, as<HealthStandsHandleTriggerFrame>(call.sp())->savedS1);
+    call.leave64(s0, as<HealthStandsHandleTriggerFrame>(call.sp())->savedS0);
     call.leave(sp, call.sp() + 0x50);
     return;
 }
@@ -686,7 +688,7 @@ afterHealthStandSetInert:
         if (call.checkpoint(32, kInertStand)) return;
         goto inertStand;
     }
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x30));
+    call.leave64(ra, as<HealthStandsInitAfterDbLoadFrame>(call.sp())->savedRa);
     goto done;
 byMode:
     call.leave(v0, call.reg64(a1) < 0xfull);
@@ -763,7 +765,7 @@ afterHealthStandSetPrimed1:
         if (call.checkpoint(32, kPrimeStandA)) return;
         goto primeStandA;
     }
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x30));
+    call.leave64(ra, as<HealthStandsInitAfterDbLoadFrame>(call.sp())->savedRa);
     goto done;
 modeB:
     call.leave(v0, 0x1a0000);
@@ -808,7 +810,8 @@ primeB:
     call.leave(s1, 4);
     call.leave(s2, 0xffffffff);
 primeStandB:
-    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 4));
+    // type: s0 HealthStandSlot
+    call.leave(a0, as<HealthStandSlot>(call.reg(s0))->id);
     call.leave(s1, call.reg(s1) - 0x1);
     if (call.reg64(a0) == call.reg64(s2))
         goto afterHealthStandSetPrimed2;
@@ -820,7 +823,7 @@ afterHealthStandSetPrimed2:
         if (call.checkpoint(32, kPrimeStandB)) return;
         goto primeStandB;
     }
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x30));
+    call.leave64(ra, as<HealthStandsInitAfterDbLoadFrame>(call.sp())->savedRa);
     goto done;
 modeC:
     call.leave(v0, 0x1a0000);
@@ -870,7 +873,8 @@ primeC:
     call.leave(s1, 4);
     call.leave(s2, 0xffffffff);
 primeStandC:
-    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 4));
+    // type: s0 HealthStandSlot
+    call.leave(a0, as<HealthStandSlot>(call.reg(s0))->id);
     call.leave(s1, call.reg(s1) - 0x1);
     if (call.reg64(a0) == call.reg64(s2))
         goto afterHealthStandSetPrimed3;
@@ -882,11 +886,11 @@ afterHealthStandSetPrimed3:
         if (call.checkpoint(32, kPrimeStandC)) return;
         goto primeStandC;
     }
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x30));
+    call.leave64(ra, as<HealthStandsInitAfterDbLoadFrame>(call.sp())->savedRa);
 done:
-    call.leave64(s2, call.read<uint64_t>(call.sp() + 0x20));
-    call.leave64(s1, call.read<uint64_t>(call.sp() + 0x10));
-    call.leave64(s0, call.read<uint64_t>(call.sp()));
+    call.leave64(s2, as<HealthStandsInitAfterDbLoadFrame>(call.sp())->savedS2);
+    call.leave64(s1, as<HealthStandsInitAfterDbLoadFrame>(call.sp())->savedS1);
+    call.leave64(s0, as<HealthStandsInitAfterDbLoadFrame>(call.sp())->savedS0);
     call.leave(sp, call.sp() + 0x40);
     return;
 }
@@ -946,9 +950,9 @@ TMB_ROUTINE(0x136e18, "healthStandsUpdate__Fv", calls, none)
     call.leave(s4, sdata->numHealthStands);
     call.leave(s1, call.reg(v0) - 0x6b40);
     // healthStand;
-    call.write<uint32_t>(call.sp() + 0x80, f[22]);
-    call.write<uint32_t>(call.sp() + 0x78, f[21]);
-    call.write<uint32_t>(call.sp() + 0x70, f[20]);
+    as<HealthStandsUpdateFrame>(call.sp())->savedF22 = f[22];
+    as<HealthStandsUpdateFrame>(call.sp())->savedF21 = f[21];
+    as<HealthStandsUpdateFrame>(call.sp())->savedF20 = f[20];
     if (static_cast<int64_t>(call.reg64(s4)) <= 0)
         goto done;
 nextStand:
@@ -1213,16 +1217,16 @@ loopCheck:
         goto nextStand;
     }
 done:
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x60));
-    call.leave64(s5, call.read<uint64_t>(call.sp() + 0x50));
-    call.leave64(s4, call.read<uint64_t>(call.sp() + 0x40));
-    call.leave64(s3, call.read<uint64_t>(call.sp() + 0x30));
-    call.leave64(s2, call.read<uint64_t>(call.sp() + 0x20));
-    call.leave64(s1, call.read<uint64_t>(call.sp() + 0x10));
-    call.leave64(s0, call.read<uint64_t>(call.sp()));
-    f[22] = call.read<uint32_t>(call.sp() + 0x80);
-    f[21] = call.read<uint32_t>(call.sp() + 0x78);
-    f[20] = call.read<uint32_t>(call.sp() + 0x70);
+    call.leave64(ra, as<HealthStandsUpdateFrame>(call.sp())->savedRa);
+    call.leave64(s5, as<HealthStandsUpdateFrame>(call.sp())->savedS5);
+    call.leave64(s4, as<HealthStandsUpdateFrame>(call.sp())->savedS4);
+    call.leave64(s3, as<HealthStandsUpdateFrame>(call.sp())->savedS3);
+    call.leave64(s2, as<HealthStandsUpdateFrame>(call.sp())->savedS2);
+    call.leave64(s1, as<HealthStandsUpdateFrame>(call.sp())->savedS1);
+    call.leave64(s0, as<HealthStandsUpdateFrame>(call.sp())->savedS0);
+    f[22] = as<HealthStandsUpdateFrame>(call.sp())->savedF22;
+    f[21] = as<HealthStandsUpdateFrame>(call.sp())->savedF21;
+    f[20] = as<HealthStandsUpdateFrame>(call.sp())->savedF20;
     call.leave(sp, call.sp() + 0x90);
     return;
 }
@@ -1302,18 +1306,18 @@ TMB_ROUTINE(0x1375f8, "update__12HealthStands", calls, none)
     call.open64(0xe0, {{fp, 0xa0}, {ra, 0xb0}, {s7, 0x90}, {s6, 0x80}, {s5, 0x70}, {s4, 0x60}, {s3, 0x50}, {s2, 0x40}, {s1, 0x30}, {s0, 0x20}});
     call.leave(v0, sdata->normalLevelOrPrisonShipDocked);
     call.move(fp, a0);
-    call.write<uint32_t>(call.sp() + 0xd0, f[22]);
-    call.write<uint32_t>(call.sp() + 0xc8, f[21]);
-    call.write<uint32_t>(call.sp() + 0xc0, f[20]);
+    as<HealthStandsUpdate2Frame>(call.sp())->savedF22 = f[22];
+    as<HealthStandsUpdate2Frame>(call.sp())->savedF21 = f[21];
+    as<HealthStandsUpdate2Frame>(call.sp())->savedF20 = f[20];
     if (call.reg64(v0) == 0)
         goto afterHealthStandsUpdate;
     call.leave(v0, 0x1a0000);
     f[22] = call.read<uint32_t>(0x4f7fa8); // 0.05f
-    call.write<uint32_t>(call.sp() + 0x10, call.reg(v0));
+    as<HealthStandsUpdate2Frame>(call.sp())->playerBase = call.reg(v0);
     call.leave(s1, call.reg(fp) + 0x10);
     call.leave64(v0, call.reg64(v0) | 0xbe50ull);
     f[21] = call.read<uint32_t>(0x4f7fac); // 0.01f
-    call.write<uint32_t>(call.sp() + 0x10, call.reg(v0));
+    as<HealthStandsUpdate2Frame>(call.sp())->playerBase = call.reg(v0);
     call.leave(s4, 4);
 nextStand:
     call.leave(v1, call.read<uint32_t>(call.reg(s1)));
@@ -1362,7 +1366,7 @@ primed:
     call.leave(s5, call.reg(s4) - 0x1);
     call.leave(s2, call.reg(s1) + 0x80);
     call.leave(s4, call.reg(s1) + 0x60);
-    call.leave(v0, call.read<uint32_t>(call.sp() + 0x10));
+    call.leave(v0, as<HealthStandsUpdate2Frame>(call.sp())->playerBase);
 signalPrimed:
     call.leave(a1, 0x13e2);
     call.leave(at, 0x3f800000); // 1.0f
@@ -1382,7 +1386,7 @@ afterAddRadarSignal1:
     call.leave(v0, static_cast<int64_t>(call.reg64(s0)) < static_cast<int64_t>(call.reg64(v0)));
     {
         const bool c = call.reg64(v0) != 0;
-        call.leave(v0, call.read<uint32_t>(call.sp() + 0x10));
+        call.leave(v0, as<HealthStandsUpdate2Frame>(call.sp())->playerBase);
         if (c)
         {
             if (call.checkpoint(32, kSignalPrimed)) return;
@@ -1439,7 +1443,7 @@ afterDptofp:
         goto inertNoPlayers;
     call.leave(s2, call.reg(s1) + 0x80);
     call.leave(s4, call.reg(s1) + 0x60);
-    call.leave(v0, call.read<uint32_t>(call.sp() + 0x10));
+    call.leave(v0, as<HealthStandsUpdate2Frame>(call.sp())->playerBase);
 signalInert:
     call.leave(a1, 0x13e2);
     call.move(a2, s7);
@@ -1459,7 +1463,7 @@ afterAddRadarSignal2:
     call.leave(v0, static_cast<int64_t>(call.reg64(s3)) < static_cast<int64_t>(call.reg64(v0)));
     {
         const bool c = call.reg64(v0) != 0;
-        call.leave(v0, call.read<uint32_t>(call.sp() + 0x10));
+        call.leave(v0, as<HealthStandsUpdate2Frame>(call.sp())->playerBase);
         if (c)
         {
             if (call.checkpoint(32, kSignalInert)) return;
@@ -1513,7 +1517,7 @@ firing:
 afterClear:
     call.leave(at, 0x3f800000); // 1.0f
     f[0] = call.reg(at);
-    call.write<uint32_t>(call.sp() + 4, f[0]);
+    as<HealthStandsUpdate2Frame>(call.sp())->hitVectorY = f[0];
     call.leave(s0, call.read<uint32_t>(call.reg(s1) + 0xc));
     // type: s0 Vehicle
     f[12] = as<Vehicle>(call.reg(s0))->health;
@@ -1611,19 +1615,19 @@ afterUpdateHealthStandSound:
     }
      if (call.callGuest(8, kHealthStandsUpdate, kAfterHealthStandsUpdate)) return;
 afterHealthStandsUpdate:
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0xb0));
-    call.leave64(fp, call.read<uint64_t>(call.sp() + 0xa0));
-    call.leave64(s7, call.read<uint64_t>(call.sp() + 0x90));
-    call.leave64(s6, call.read<uint64_t>(call.sp() + 0x80));
-    call.leave64(s5, call.read<uint64_t>(call.sp() + 0x70));
-    call.leave64(s4, call.read<uint64_t>(call.sp() + 0x60));
-    call.leave64(s3, call.read<uint64_t>(call.sp() + 0x50));
-    call.leave64(s2, call.read<uint64_t>(call.sp() + 0x40));
-    call.leave64(s1, call.read<uint64_t>(call.sp() + 0x30));
-    call.leave64(s0, call.read<uint64_t>(call.sp() + 0x20));
-    f[22] = call.read<uint32_t>(call.sp() + 0xd0);
-    f[21] = call.read<uint32_t>(call.sp() + 0xc8);
-    f[20] = call.read<uint32_t>(call.sp() + 0xc0);
+    call.leave64(ra, as<HealthStandsUpdate2Frame>(call.sp())->savedRa);
+    call.leave64(fp, as<HealthStandsUpdate2Frame>(call.sp())->savedFp);
+    call.leave64(s7, as<HealthStandsUpdate2Frame>(call.sp())->savedS7);
+    call.leave64(s6, as<HealthStandsUpdate2Frame>(call.sp())->savedS6);
+    call.leave64(s5, as<HealthStandsUpdate2Frame>(call.sp())->savedS5);
+    call.leave64(s4, as<HealthStandsUpdate2Frame>(call.sp())->savedS4);
+    call.leave64(s3, as<HealthStandsUpdate2Frame>(call.sp())->savedS3);
+    call.leave64(s2, as<HealthStandsUpdate2Frame>(call.sp())->savedS2);
+    call.leave64(s1, as<HealthStandsUpdate2Frame>(call.sp())->savedS1);
+    call.leave64(s0, as<HealthStandsUpdate2Frame>(call.sp())->savedS0);
+    f[22] = as<HealthStandsUpdate2Frame>(call.sp())->savedF22;
+    f[21] = as<HealthStandsUpdate2Frame>(call.sp())->savedF21;
+    f[20] = as<HealthStandsUpdate2Frame>(call.sp())->savedF20;
     call.leave(sp, call.sp() + 0xe0);
     return;
 }

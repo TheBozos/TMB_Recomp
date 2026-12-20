@@ -1,0 +1,3 @@
+# HierSwitchList: the kind 32 model node attached to car kind 0x20 (Vehicle +0x2444, kind32Node; attachAdd), a heap record from the disc; its +0x20 holds six switch nodes that vehicleUpdateAnimations turns off when the freeze ends (hierSetSwitch(node, 0)).
+instances 0 38 0
+array 20 uint32_t switchNodes 6  # hierswitch* each; vehicleUpdateAnimations' listSwitch loop

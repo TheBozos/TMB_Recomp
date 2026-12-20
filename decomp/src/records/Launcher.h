@@ -89,7 +89,8 @@ namespace tmb::decomp::records
         uint8_t pad5[0x4];
         uint32_t turretNode_23e0;                // +0x2a0 launcher +0x2a0; turret/arm model node (matrix at +0x10), attachAdd kinds 30/32
         uint32_t towCableNode;                   // +0x2a4 launcher +0x2a4; tow truck cable node (attachAdd kind 32), UpdateTowTruck
-        uint8_t pad6[0x4c];
+        uint8_t pad6[0x48];
+        uint32_t u_2f0;                          // +0x2f0
         uint32_t specialTarget;                  // +0x2f4 launcher +0x2f4; Vehicle* aimed/struck by the special (GetClosestCar, HUD reticle)
         uint32_t specialAimCs;                   // +0x2f8 launcher +0x2f8; cs aimed at (target model or arena point)
         uint32_t sweetToothArmed;                // +0x2fc launcher +0x2fc; sweet tooth head out (camera, collision, AI check it)
@@ -191,7 +192,9 @@ namespace tmb::decomp::records
         uint32_t weaponAnim7Word2;               // +0x87c launcher +0x87c; word 2 of weapon animation slot 7 (12-byte _animHandle slots from +0x2960)
         uint8_t pad28[0x20];
         uint32_t weaponAnim10Word2;              // +0x8a0 launcher +0x8a0; word 2 of weapon animation slot 10 (12-byte _animHandle slots from +0x2960)
-        uint8_t pad29[0x138];
+        uint8_t pad29[0x12c];
+        uint32_t u_9d0;                          // +0x9d0
+        uint8_t pad30[0x8];
     };
 #pragma pack(pop)
     static_assert(sizeof(Launcher) == 0x9dc);
@@ -259,6 +262,7 @@ namespace tmb::decomp::records
     static_assert(offsetof(Launcher, turretAngleZ) == 0x298);
     static_assert(offsetof(Launcher, turretNode_23e0) == 0x2a0);
     static_assert(offsetof(Launcher, towCableNode) == 0x2a4);
+    static_assert(offsetof(Launcher, u_2f0) == 0x2f0);
     static_assert(offsetof(Launcher, specialTarget) == 0x2f4);
     static_assert(offsetof(Launcher, specialAimCs) == 0x2f8);
     static_assert(offsetof(Launcher, sweetToothArmed) == 0x2fc);
@@ -338,4 +342,5 @@ namespace tmb::decomp::records
     static_assert(offsetof(Launcher, weaponAnim5Word2) == 0x864);
     static_assert(offsetof(Launcher, weaponAnim7Word2) == 0x87c);
     static_assert(offsetof(Launcher, weaponAnim10Word2) == 0x8a0);
+    static_assert(offsetof(Launcher, u_9d0) == 0x9d0);
 }

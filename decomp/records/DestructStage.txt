@@ -6,3 +6,4 @@ instances 0 14 0
 view a uint16_t animKind animationGetHandle kind of the stage's animation (flag bit 1; GenericTakeHit)
 c uint16_t animSub animationGetHandle sub
 e uint16_t animId animationGetHandle id
+4 uint16_t level (int16_t) the stage's level: GenericTakeHit passes the stages whose level is under the target stage (health - damage) / per-stage

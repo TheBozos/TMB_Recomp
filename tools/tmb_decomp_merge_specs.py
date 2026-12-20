@@ -1,7 +1,7 @@
 # Merge specs3 (full copies and <Record>.<tag>.txt fragments) into decomp/records: lines added when they overlap
 # nothing already there (views: when inside one field and not a duplicate name/offset); clashes reported.
 import glob, os, re, sys, collections
-S = 'D:/BozoScratch/tmb/decomp/specs3'; R = 'D:/TMB_Decomp/decomp/records'
+S = sys.argv[1] if len(sys.argv) > 1 else 'D:/BozoScratch/tmb/decomp/specs3'; R = 'D:/TMB_Decomp/decomp/records'
 W = {'uint8_t':1,'int8_t':1,'uint16_t':2,'int16_t':2,'uint32_t':4,'int32_t':4,'uint64_t':8,'int64_t':8,'float':4}
 def size_of(rec, seen=()):
     p = os.path.join(R, rec + '.txt')

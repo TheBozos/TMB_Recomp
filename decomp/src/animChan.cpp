@@ -36,6 +36,7 @@ using tmb::decomp::records::hierhead;
 using tmb::decomp::sdata;
 #include "tmb/decomp/ps2float.h"
 #include "tmb/decomp/routine.h"
+#include "frames/animChan.h"
 #include "records/AnimChannelArray.h"
 #include "records/AnimHandle.h"
 #include "bozo/recomp.h"
@@ -43,6 +44,7 @@ using tmb::decomp::sdata;
 namespace sym = tmb::decomp::symbols;
 namespace ps2 = tmb::decomp::ps2;
 using tmb::decomp::Call;
+using namespace tmb::decomp::frames;
 using tmb::decomp::records::AnimChannelArray;
 using tmb::decomp::records::AnimHandle;
 
@@ -788,7 +790,7 @@ TMB_ROUTINE(0x1be128, "animationGetCurrentPercent__FR11_animHandle", calls, f0)
         call.leave(v0, call.read<uint32_t>(handle));
         call.leave(at, kMinusOne);
         f[0] = kMinusOne;
-        call.write<uint32_t>(call.sp() + 0x20, f[20]);
+        as<AnimationGetCurrentPercentFrame>(call.sp())->savedF20 = f[20];
         if (call.reg64(v0) == 0)
             break;
         const uint32_t index = static_cast<uint32_t>(static_cast<int16_t>(call.read<uint16_t>(handle + 8)));
@@ -814,7 +816,7 @@ TMB_ROUTINE(0x1be128, "animationGetCurrentPercent__FR11_animHandle", calls, f0)
     default:
         return;
     }
-    f[20] = call.read<uint32_t>(call.sp() + 0x20);
+    f[20] = as<AnimationGetCurrentPercentFrame>(call.sp())->savedF20;
     call.close64(0x30, {{ra, 0x10}, {s0, 0}});
 }
 TMB_RESUMES(0x1be128, 0x1be16cu);
@@ -1231,8 +1233,8 @@ TMB_ROUTINE(0x1be078, "animationSetToPercent__FR11_animHandlef", calls, none)
     case 0:
     {
         call.open64(0x40, {{s1, 0x10}, {ra, 0x20}, {s0, 0}});
-        call.write<uint32_t>(call.sp() + 0x38, f[21]);
-        call.write<uint32_t>(call.sp() + 0x30, f[20]);
+        as<AnimationSetToPercentFrame>(call.sp())->savedF21 = f[21];
+        as<AnimationSetToPercentFrame>(call.sp())->savedF20 = f[20];
         call.move(s1, a0);
         call.leave(v0, as<AnimHandle>(call.reg(s1))->charInstance);
         f[21] = f[12];
@@ -1578,7 +1580,7 @@ TMB_ROUTINE(0x1bdf90, "animationSetToFrame__FR11_animHandlef", calls, none)
     case 0:
     {
         call.open64(0x40, {{s0, 0}, {ra, 0x20}, {s1, 0x10}});
-        call.write<uint32_t>(call.sp() + 0x30, f[20]);
+        as<AnimationSetToFrameFrame>(call.sp())->savedF20 = f[20];
         call.move(s0, a0);
         call.leave(v0, as<AnimHandle>(call.reg(s0))->charInstance);
         f[20] = f[12];
@@ -1761,10 +1763,10 @@ TMB_ROUTINE(0x1bfd18, "animationInitialize__FP10_animationP17_animCharInstancei"
             call.move(a0, sp);
             f[0] = std::bit_cast<uint32_t>(as<animation>(call.reg(s1))->startTime);
             as<animControlNode>(record)->startField = 0;
-            call.write<uint32_t>(call.sp(), call.reg(t1));
-            call.write<uint16_t>(call.sp() + 8, static_cast<uint16_t>(call.reg(v0)));
+            as<AnimationInitializeFrame>(call.sp())->handleInstance = call.reg(t1);
+            as<AnimationInitializeFrame>(call.sp())->handleIndex = static_cast<uint16_t>(call.reg(v0));
             as<animControlNode>(record)->baseTime = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
-            call.write<uint32_t>(call.sp() + 4, record);
+            as<AnimationInitializeFrame>(call.sp())->handleNode = record;
             if (call.callGuest(8, kPlayTime, kStoppedTimed))
                 return;
             goto stoppedTimed;
@@ -1847,7 +1849,7 @@ TMB_ROUTINE(0x1bd530, "animationTransitionInto__FR11_animHandlefi", calls, none)
     }
     call.open64(0x70, {{s3, 0x30}, {s1, 0x10}, {ra, 0x50}, {s4, 0x40}, {s2, 0x20}, {s0, 0}});
     call.move(s3, a1);
-    call.write<uint32_t>(call.sp() + 0x60, f[20]);
+    as<AnimationTransitionIntoFrame>(call.sp())->savedF20 = f[20];
     call.move(s1, a0);
     call.leave(a0, as<AnimHandle>(call.reg(s1))->charInstance);
     f[20] = f[12];
@@ -1949,25 +1951,25 @@ timed:
     goto done;
 start:
     call.move(a0, s1);
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x50));
-    call.leave64(s4, call.read<uint64_t>(call.sp() + 0x40));
+    call.leave64(ra, as<AnimationTransitionIntoFrame>(call.sp())->savedRa);
+    call.leave64(s4, as<AnimationTransitionIntoFrame>(call.sp())->savedS4);
     call.leave(a1, 0);
-    call.leave64(s3, call.read<uint64_t>(call.sp() + 0x30));
-    call.leave64(s2, call.read<uint64_t>(call.sp() + 0x20));
-    call.leave64(s1, call.read<uint64_t>(call.sp() + 0x10));
-    call.leave64(s0, call.read<uint64_t>(call.sp()));
-    f[20] = call.read<uint32_t>(call.sp() + 0x60);
+    call.leave64(s3, as<AnimationTransitionIntoFrame>(call.sp())->savedS3);
+    call.leave64(s2, as<AnimationTransitionIntoFrame>(call.sp())->savedS2);
+    call.leave64(s1, as<AnimationTransitionIntoFrame>(call.sp())->savedS1);
+    call.leave64(s0, as<AnimationTransitionIntoFrame>(call.sp())->savedS0);
+    f[20] = as<AnimationTransitionIntoFrame>(call.sp())->savedF20;
     call.leave(sp, call.sp() + 0x70);
     call.jumpGuest(kAnimationStart);
     return;
 done:
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x50));
-    call.leave64(s4, call.read<uint64_t>(call.sp() + 0x40));
-    call.leave64(s3, call.read<uint64_t>(call.sp() + 0x30));
-    call.leave64(s2, call.read<uint64_t>(call.sp() + 0x20));
-    call.leave64(s1, call.read<uint64_t>(call.sp() + 0x10));
-    call.leave64(s0, call.read<uint64_t>(call.sp()));
-    f[20] = call.read<uint32_t>(call.sp() + 0x60);
+    call.leave64(ra, as<AnimationTransitionIntoFrame>(call.sp())->savedRa);
+    call.leave64(s4, as<AnimationTransitionIntoFrame>(call.sp())->savedS4);
+    call.leave64(s3, as<AnimationTransitionIntoFrame>(call.sp())->savedS3);
+    call.leave64(s2, as<AnimationTransitionIntoFrame>(call.sp())->savedS2);
+    call.leave64(s1, as<AnimationTransitionIntoFrame>(call.sp())->savedS1);
+    call.leave64(s0, as<AnimationTransitionIntoFrame>(call.sp())->savedS0);
+    f[20] = as<AnimationTransitionIntoFrame>(call.sp())->savedF20;
     call.leave(sp, call.sp() + 0x70);
     return;
 }
@@ -2005,9 +2007,9 @@ TMB_ROUTINE(0x1bd6f0, "animationTransitionIntoAtTime__FR11_animHandleff", calls,
         return;
     }
     call.open64(0x60, {{s1, 0x10}, {ra, 0x40}, {s3, 0x30}, {s2, 0x20}, {s0, 0}});
-    call.write<uint32_t>(call.sp() + 0x58, f[21]);
+    as<AnimationTransitionIntoAtTimeFrame>(call.sp())->savedF21 = f[21];
     call.move(s1, a0);
-    call.write<uint32_t>(call.sp() + 0x50, f[20]);
+    as<AnimationTransitionIntoAtTimeFrame>(call.sp())->savedF20 = f[20];
     f[21] = f[12];
     call.leave(a0, as<AnimHandle>(call.reg(s1))->charInstance);
     // type: a0 animCharInstance
@@ -2111,25 +2113,25 @@ timed:
     goto done;
 start:
     call.move(a0, s1);
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x40));
-    call.leave64(s3, call.read<uint64_t>(call.sp() + 0x30));
+    call.leave64(ra, as<AnimationTransitionIntoAtTimeFrame>(call.sp())->savedRa);
+    call.leave64(s3, as<AnimationTransitionIntoAtTimeFrame>(call.sp())->savedS3);
     call.leave(a1, 0);
-    call.leave64(s2, call.read<uint64_t>(call.sp() + 0x20));
-    call.leave64(s1, call.read<uint64_t>(call.sp() + 0x10));
-    call.leave64(s0, call.read<uint64_t>(call.sp()));
-    f[21] = call.read<uint32_t>(call.sp() + 0x58);
-    f[20] = call.read<uint32_t>(call.sp() + 0x50);
+    call.leave64(s2, as<AnimationTransitionIntoAtTimeFrame>(call.sp())->savedS2);
+    call.leave64(s1, as<AnimationTransitionIntoAtTimeFrame>(call.sp())->savedS1);
+    call.leave64(s0, as<AnimationTransitionIntoAtTimeFrame>(call.sp())->savedS0);
+    f[21] = as<AnimationTransitionIntoAtTimeFrame>(call.sp())->savedF21;
+    f[20] = as<AnimationTransitionIntoAtTimeFrame>(call.sp())->savedF20;
     call.leave(sp, call.sp() + 0x60);
     call.jumpGuest(kAnimationStart);
     return;
 done:
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x40));
-    call.leave64(s3, call.read<uint64_t>(call.sp() + 0x30));
-    call.leave64(s2, call.read<uint64_t>(call.sp() + 0x20));
-    call.leave64(s1, call.read<uint64_t>(call.sp() + 0x10));
-    call.leave64(s0, call.read<uint64_t>(call.sp()));
-    f[21] = call.read<uint32_t>(call.sp() + 0x58);
-    f[20] = call.read<uint32_t>(call.sp() + 0x50);
+    call.leave64(ra, as<AnimationTransitionIntoAtTimeFrame>(call.sp())->savedRa);
+    call.leave64(s3, as<AnimationTransitionIntoAtTimeFrame>(call.sp())->savedS3);
+    call.leave64(s2, as<AnimationTransitionIntoAtTimeFrame>(call.sp())->savedS2);
+    call.leave64(s1, as<AnimationTransitionIntoAtTimeFrame>(call.sp())->savedS1);
+    call.leave64(s0, as<AnimationTransitionIntoAtTimeFrame>(call.sp())->savedS0);
+    f[21] = as<AnimationTransitionIntoAtTimeFrame>(call.sp())->savedF21;
+    f[20] = as<AnimationTransitionIntoAtTimeFrame>(call.sp())->savedF20;
     call.leave(sp, call.sp() + 0x60);
     return;
 }
@@ -2166,9 +2168,9 @@ TMB_ROUTINE(0x1bd8a0, "animationTransitionIntoAtPercent__FR11_animHandleff", cal
         return;
     }
     call.open64(0x60, {{s1, 0x10}, {ra, 0x40}, {s3, 0x30}, {s2, 0x20}, {s0, 0}});
-    call.write<uint32_t>(call.sp() + 0x58, f[21]);
+    as<AnimationTransitionIntoAtPercentFrame>(call.sp())->savedF21 = f[21];
     call.move(s1, a0);
-    call.write<uint32_t>(call.sp() + 0x50, f[20]);
+    as<AnimationTransitionIntoAtPercentFrame>(call.sp())->savedF20 = f[20];
     f[21] = f[12];
     call.leave(a0, as<AnimHandle>(call.reg(s1))->charInstance);
     // type: a0 animCharInstance
@@ -2268,25 +2270,25 @@ timed:
     goto done;
 start:
     call.move(a0, s1);
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x40));
-    call.leave64(s3, call.read<uint64_t>(call.sp() + 0x30));
+    call.leave64(ra, as<AnimationTransitionIntoAtPercentFrame>(call.sp())->savedRa);
+    call.leave64(s3, as<AnimationTransitionIntoAtPercentFrame>(call.sp())->savedS3);
     call.leave(a1, 0);
-    call.leave64(s2, call.read<uint64_t>(call.sp() + 0x20));
-    call.leave64(s1, call.read<uint64_t>(call.sp() + 0x10));
-    call.leave64(s0, call.read<uint64_t>(call.sp()));
-    f[21] = call.read<uint32_t>(call.sp() + 0x58);
-    f[20] = call.read<uint32_t>(call.sp() + 0x50);
+    call.leave64(s2, as<AnimationTransitionIntoAtPercentFrame>(call.sp())->savedS2);
+    call.leave64(s1, as<AnimationTransitionIntoAtPercentFrame>(call.sp())->savedS1);
+    call.leave64(s0, as<AnimationTransitionIntoAtPercentFrame>(call.sp())->savedS0);
+    f[21] = as<AnimationTransitionIntoAtPercentFrame>(call.sp())->savedF21;
+    f[20] = as<AnimationTransitionIntoAtPercentFrame>(call.sp())->savedF20;
     call.leave(sp, call.sp() + 0x60);
     call.jumpGuest(kAnimationStart);
     return;
 done:
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x40));
-    call.leave64(s3, call.read<uint64_t>(call.sp() + 0x30));
-    call.leave64(s2, call.read<uint64_t>(call.sp() + 0x20));
-    call.leave64(s1, call.read<uint64_t>(call.sp() + 0x10));
-    call.leave64(s0, call.read<uint64_t>(call.sp()));
-    f[21] = call.read<uint32_t>(call.sp() + 0x58);
-    f[20] = call.read<uint32_t>(call.sp() + 0x50);
+    call.leave64(ra, as<AnimationTransitionIntoAtPercentFrame>(call.sp())->savedRa);
+    call.leave64(s3, as<AnimationTransitionIntoAtPercentFrame>(call.sp())->savedS3);
+    call.leave64(s2, as<AnimationTransitionIntoAtPercentFrame>(call.sp())->savedS2);
+    call.leave64(s1, as<AnimationTransitionIntoAtPercentFrame>(call.sp())->savedS1);
+    call.leave64(s0, as<AnimationTransitionIntoAtPercentFrame>(call.sp())->savedS0);
+    f[21] = as<AnimationTransitionIntoAtPercentFrame>(call.sp())->savedF21;
+    f[20] = as<AnimationTransitionIntoAtPercentFrame>(call.sp())->savedF20;
     call.leave(sp, call.sp() + 0x60);
     return;
 }
@@ -2334,7 +2336,7 @@ TMB_ROUTINE(0x1bda40, "animationTransitionIntoAtSamePercent__FR11_animHandlef", 
         return;
     }
     call.open64(0x80, {{s1, 0x20}, {ra, 0x60}, {s4, 0x50}, {s3, 0x40}, {s2, 0x30}, {s0, 0x10}});
-    call.write<uint32_t>(call.sp() + 0x70, f[20]);
+    as<AnimationTransitionIntoAtSamePercentFrame>(call.sp())->savedF20 = f[20];
     call.move(s1, a0);
     call.leave(v1, as<AnimHandle>(call.reg(s1))->charInstance);
     // type: v1 animCharInstance
@@ -2378,20 +2380,20 @@ resumed:
     call.leave(v1, call.read<uint32_t>(call.reg(a1) + 4));
     // type: v1 animation
     call.write<uint8_t>(call.reg(a1) + 0x28, call.reg(v0));
-    call.write<uint32_t>(call.sp(), call.reg(s2));
+    as<AnimationTransitionIntoAtSamePercentFrame>(call.sp())->handleInstance = call.reg(s2);
     call.leave(v0, as<animation>(call.reg(v1))->index);
-    call.write<uint32_t>(call.sp() + 4, call.reg(a1));
-    call.write<uint16_t>(call.sp() + 8, call.reg(v0));
+    as<AnimationTransitionIntoAtSamePercentFrame>(call.sp())->handleNode = call.reg(a1);
+    as<AnimationTransitionIntoAtSamePercentFrame>(call.sp())->handleIndex = call.reg(v0);
     goto checkInstance;
 checkTransition:
     {
         const bool c = call.reg64(v1) != call.reg64(v0);
-        call.leave(v0, call.read<uint32_t>(call.sp()));
+        call.leave(v0, as<AnimationTransitionIntoAtSamePercentFrame>(call.sp())->handleInstance);
         if (c)
             goto testInstance;
     }
     // type: s2 animCharInstance
-    call.write<uint32_t>(call.sp(), call.reg(s2));
+    as<AnimationTransitionIntoAtSamePercentFrame>(call.sp())->handleInstance = call.reg(s2);
     call.leave(a0, 1);
     call.write<uint16_t>(call.reg(a1) + 0x1e, call.reg(a0));
     call.leave(v0, call.read<uint32_t>(call.reg(a1)));
@@ -2399,11 +2401,11 @@ checkTransition:
     call.leave(v0, call.reg(v0) >> 18);
     call.write<uint32_t>(call.reg(a1) + 0x10, call.reg(s0));
     call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(v0), call.reg(s4)));
-    call.write<uint16_t>(call.sp() + 8, call.reg(v0));
+    as<AnimationTransitionIntoAtSamePercentFrame>(call.sp())->handleIndex = call.reg(v0);
     call.leave(v1, call.reg(v1) + call.reg(a0));
-    call.write<uint32_t>(call.sp() + 4, call.reg(v1));
+    as<AnimationTransitionIntoAtSamePercentFrame>(call.sp())->handleNode = call.reg(v1);
 checkInstance:
-    call.leave(v0, call.read<uint32_t>(call.sp()));
+    call.leave(v0, as<AnimationTransitionIntoAtSamePercentFrame>(call.sp())->handleInstance);
 testInstance:
     if (call.reg64(v0) == 0)
     {
@@ -2469,13 +2471,13 @@ start:
     call.leave(a1, 0);
     if (call.callGuest(8, kAnimationStart, kStarted)) return;
 started:
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x60));
-    call.leave64(s4, call.read<uint64_t>(call.sp() + 0x50));
-    call.leave64(s3, call.read<uint64_t>(call.sp() + 0x40));
-    call.leave64(s2, call.read<uint64_t>(call.sp() + 0x30));
-    call.leave64(s1, call.read<uint64_t>(call.sp() + 0x20));
-    call.leave64(s0, call.read<uint64_t>(call.sp() + 0x10));
-    f[20] = call.read<uint32_t>(call.sp() + 0x70);
+    call.leave64(ra, as<AnimationTransitionIntoAtSamePercentFrame>(call.sp())->savedRa);
+    call.leave64(s4, as<AnimationTransitionIntoAtSamePercentFrame>(call.sp())->savedS4);
+    call.leave64(s3, as<AnimationTransitionIntoAtSamePercentFrame>(call.sp())->savedS3);
+    call.leave64(s2, as<AnimationTransitionIntoAtSamePercentFrame>(call.sp())->savedS2);
+    call.leave64(s1, as<AnimationTransitionIntoAtSamePercentFrame>(call.sp())->savedS1);
+    call.leave64(s0, as<AnimationTransitionIntoAtSamePercentFrame>(call.sp())->savedS0);
+    f[20] = as<AnimationTransitionIntoAtSamePercentFrame>(call.sp())->savedF20;
     call.leave(sp, call.sp() + 0x80);
     return;
 }
@@ -2527,7 +2529,7 @@ TMB_ROUTINE(0x1bdc20, "animationGetHandle__FP11_animHandleUiUiUi", calls, none)
     as<AnimHandle>(call.reg(s0))->animation = 0;
     goto checkFiles;
 file:
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x60));
+    call.leave64(ra, as<AnimationGetHandleFrame>(call.sp())->savedRa);
     if (call.reg64(v0) == 0)
         goto done;
     call.leave(t1, as<animmgr>(call.reg(v0))->count);
@@ -2606,14 +2608,14 @@ counted:
         goto file;
     }
 found:
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x60));
+    call.leave64(ra, as<AnimationGetHandleFrame>(call.sp())->savedRa);
 done:
-    call.leave64(s5, call.read<uint64_t>(call.sp() + 0x50));
-    call.leave64(s4, call.read<uint64_t>(call.sp() + 0x40));
-    call.leave64(s3, call.read<uint64_t>(call.sp() + 0x30));
-    call.leave64(s2, call.read<uint64_t>(call.sp() + 0x20));
-    call.leave64(s1, call.read<uint64_t>(call.sp() + 0x10));
-    call.leave64(s0, call.read<uint64_t>(call.sp()));
+    call.leave64(s5, as<AnimationGetHandleFrame>(call.sp())->savedS5);
+    call.leave64(s4, as<AnimationGetHandleFrame>(call.sp())->savedS4);
+    call.leave64(s3, as<AnimationGetHandleFrame>(call.sp())->savedS3);
+    call.leave64(s2, as<AnimationGetHandleFrame>(call.sp())->savedS2);
+    call.leave64(s1, as<AnimationGetHandleFrame>(call.sp())->savedS1);
+    call.leave64(s0, as<AnimationGetHandleFrame>(call.sp())->savedS0);
     call.leave(sp, call.sp() + 0x70);
     return;
 }
@@ -2703,14 +2705,14 @@ TMB_ROUTINE(0x1beb80, "animationChannelEvaluate__FP12_animchannelfPUsP21_animati
     call.move(s5, a2);
     call.leave(s4, 1);
     call.move(s3, a1);
-    call.write<uint32_t>(call.sp() + 0x90, f[24]);
+    as<AnimationChannelEvaluateFrame>(call.sp())->savedF24 = f[24];
     call.move(s0, a0);
-    call.write<uint32_t>(call.sp() + 0x88, f[23]);
+    as<AnimationChannelEvaluateFrame>(call.sp())->savedF23 = f[23];
     call.leave(s2, call.reg(s0) + 8);
-    call.write<uint32_t>(call.sp() + 0x80, f[22]);
-    call.write<uint32_t>(call.sp() + 0x78, f[21]);
+    as<AnimationChannelEvaluateFrame>(call.sp())->savedF22 = f[22];
+    as<AnimationChannelEvaluateFrame>(call.sp())->savedF21 = f[21];
     f[21] = f[12];
-    call.write<uint32_t>(call.sp() + 0x70, f[20]);
+    as<AnimationChannelEvaluateFrame>(call.sp())->savedF20 = f[20];
     f[20] = std::bit_cast<uint32_t>(as<animchannel>(call.reg(s0))->firstKeyTime);
     call.leave64(a0, static_cast<uint64_t>(static_cast<int16_t>(std::bit_cast<uint16_t>(as<animchannel>(call.reg(s0))->keyCount))));
     f[24] = 0;
@@ -2757,7 +2759,7 @@ beforeLinear:
     call.leave(s4, 0);
     call.leave(v0, call.reg(v1) + call.reg(s0));
     // type: v0 animkey -0x8
-    f[0] = call.read<uint32_t>(call.reg(v0) + 0xc);
+    f[0] = std::bit_cast<uint32_t>(as<animkey>(call.reg(v0) + 0x8)->a);
     f[0] = bozo::fmul(ctx, f[12], f[0]);
     f[23] = bozo::fsub(ctx, f[1], f[0]);
     goto evaluate;
@@ -2900,7 +2902,7 @@ afterMirror:
     call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(s1), call.reg(v0)));
     call.leave(v0, call.reg(v1) + call.reg(s2));
     // type: v0 animkey
-    f[20] = call.read<uint32_t>(call.reg(v0));
+    f[20] = std::bit_cast<uint32_t>(as<animkey>(call.reg(v0))->time);
     f[20] = bozo::fsub(ctx, f[20], f[21]);
     if (call.callGuest(8, kFloatdisf, kAfterMirrored)) return;
 afterMirrored:
@@ -2950,18 +2952,18 @@ store:
     call.leave64(v0, call.reg64(v0) | call.reg64(v1));
     call.write<uint8_t>(call.reg(a0), call.reg(v0));
 done:
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x60));
-    call.leave64(s5, call.read<uint64_t>(call.sp() + 0x50));
-    call.leave64(s4, call.read<uint64_t>(call.sp() + 0x40));
-    call.leave64(s3, call.read<uint64_t>(call.sp() + 0x30));
-    call.leave64(s2, call.read<uint64_t>(call.sp() + 0x20));
-    call.leave64(s1, call.read<uint64_t>(call.sp() + 0x10));
-    call.leave64(s0, call.read<uint64_t>(call.sp()));
-    f[24] = call.read<uint32_t>(call.sp() + 0x90);
-    f[23] = call.read<uint32_t>(call.sp() + 0x88);
-    f[22] = call.read<uint32_t>(call.sp() + 0x80);
-    f[21] = call.read<uint32_t>(call.sp() + 0x78);
-    f[20] = call.read<uint32_t>(call.sp() + 0x70);
+    call.leave64(ra, as<AnimationChannelEvaluateFrame>(call.sp())->savedRa);
+    call.leave64(s5, as<AnimationChannelEvaluateFrame>(call.sp())->savedS5);
+    call.leave64(s4, as<AnimationChannelEvaluateFrame>(call.sp())->savedS4);
+    call.leave64(s3, as<AnimationChannelEvaluateFrame>(call.sp())->savedS3);
+    call.leave64(s2, as<AnimationChannelEvaluateFrame>(call.sp())->savedS2);
+    call.leave64(s1, as<AnimationChannelEvaluateFrame>(call.sp())->savedS1);
+    call.leave64(s0, as<AnimationChannelEvaluateFrame>(call.sp())->savedS0);
+    f[24] = as<AnimationChannelEvaluateFrame>(call.sp())->savedF24;
+    f[23] = as<AnimationChannelEvaluateFrame>(call.sp())->savedF23;
+    f[22] = as<AnimationChannelEvaluateFrame>(call.sp())->savedF22;
+    f[21] = as<AnimationChannelEvaluateFrame>(call.sp())->savedF21;
+    f[20] = as<AnimationChannelEvaluateFrame>(call.sp())->savedF20;
     call.leave(sp, call.sp() + 0xa0);
     return;
 }
@@ -3013,17 +3015,17 @@ TMB_ROUTINE(0x1beee0, "animationUpdateFromControlNode__FP16_animControlNodeP17_a
     }
     call.open64(0x80, {{s2, 0x30}, {ra, 0x60}, {s4, 0x50}, {s3, 0x40}, {s1, 0x20}, {s0, 0x10}});
     call.move(s2, a0);
-    call.write<uint32_t>(call.sp() + 0x70, f[20]);
+    as<AnimationUpdateFromControlNodeFrame>(call.sp())->savedF20 = f[20];
     call.leave(v0, as<animControlNode>(call.reg(s2))->running);
     call.leave(s3, as<animControlNode>(call.reg(s2))->animation);
     if (call.reg64(v0) == 0)
         goto done;
     call.leave(v0, as<animation>(call.reg(s3))->index);
     call.move(a0, sp);
-    call.write<uint32_t>(call.sp(), call.reg(a1));
+    as<AnimationUpdateFromControlNodeFrame>(call.sp())->handleInstance = call.reg(a1);
     call.leave(s4, call.reg(s2) + 8);
-    call.write<uint16_t>(call.sp() + 8, call.reg(v0));
-    call.write<uint32_t>(call.sp() + 4, call.reg(s2));
+    as<AnimationUpdateFromControlNodeFrame>(call.sp())->handleIndex = call.reg(v0);
+    as<AnimationUpdateFromControlNodeFrame>(call.sp())->handleNode = call.reg(s2);
     if (call.callGuest(8, kAnimationGetCurrentTime, kTimeRead)) return;
 timeRead:
     f[1] = std::bit_cast<uint32_t>(as<animation>(call.reg(s3))->endTime);
@@ -3119,13 +3121,13 @@ channelDone:
         }
     }
 done:
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x60));
-    call.leave64(s4, call.read<uint64_t>(call.sp() + 0x50));
-    call.leave64(s3, call.read<uint64_t>(call.sp() + 0x40));
-    call.leave64(s2, call.read<uint64_t>(call.sp() + 0x30));
-    call.leave64(s1, call.read<uint64_t>(call.sp() + 0x20));
-    call.leave64(s0, call.read<uint64_t>(call.sp() + 0x10));
-    f[20] = call.read<uint32_t>(call.sp() + 0x70);
+    call.leave64(ra, as<AnimationUpdateFromControlNodeFrame>(call.sp())->savedRa);
+    call.leave64(s4, as<AnimationUpdateFromControlNodeFrame>(call.sp())->savedS4);
+    call.leave64(s3, as<AnimationUpdateFromControlNodeFrame>(call.sp())->savedS3);
+    call.leave64(s2, as<AnimationUpdateFromControlNodeFrame>(call.sp())->savedS2);
+    call.leave64(s1, as<AnimationUpdateFromControlNodeFrame>(call.sp())->savedS1);
+    call.leave64(s0, as<AnimationUpdateFromControlNodeFrame>(call.sp())->savedS0);
+    f[20] = as<AnimationUpdateFromControlNodeFrame>(call.sp())->savedF20;
     call.leave(sp, call.sp() + 0x80);
     return;
 }
@@ -3171,7 +3173,7 @@ TMB_ROUTINE(0x1bf7f8, "animationDoBlend__FP17_animCharInstanceiif", calls, none)
     call.leave(s3, call.reg(s7) - 0x5960); // blendStack
     call.leave(s2, 0xfffffffc);
     call.leave64(a1, bozo::mult(ctx->hi, ctx->lo, call.reg(a1), call.reg(s4)));
-    call.write<uint32_t>(call.sp() + 0x90, f[20]);
+    as<AnimationDoBlendFrame>(call.sp())->savedF20 = f[20];
     call.leave(s1, 1);
     call.move(s0, a2);
     f[20] = f[12];
@@ -3294,18 +3296,18 @@ channel:
     }
 done:
     call.leave(v1, call.reg(s7) - 0x5960);
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x80));
+    call.leave64(ra, as<AnimationDoBlendFrame>(call.sp())->savedRa);
     call.leave(v0, as<GameData>(call.reg(v1) - 0x2559a0)->blendStack[2]);
-    call.leave64(s7, call.read<uint64_t>(call.sp() + 0x70));
+    call.leave64(s7, as<AnimationDoBlendFrame>(call.sp())->savedS7);
     call.leave(v0, call.reg(v0) + 4);
-    call.leave64(s6, call.read<uint64_t>(call.sp() + 0x60));
-    call.leave64(s5, call.read<uint64_t>(call.sp() + 0x50));
-    call.leave64(s4, call.read<uint64_t>(call.sp() + 0x40));
-    call.leave64(s3, call.read<uint64_t>(call.sp() + 0x30));
-    call.leave64(s2, call.read<uint64_t>(call.sp() + 0x20));
-    call.leave64(s1, call.read<uint64_t>(call.sp() + 0x10));
-    call.leave64(s0, call.read<uint64_t>(call.sp()));
-    f[20] = call.read<uint32_t>(call.sp() + 0x90);
+    call.leave64(s6, as<AnimationDoBlendFrame>(call.sp())->savedS6);
+    call.leave64(s5, as<AnimationDoBlendFrame>(call.sp())->savedS5);
+    call.leave64(s4, as<AnimationDoBlendFrame>(call.sp())->savedS4);
+    call.leave64(s3, as<AnimationDoBlendFrame>(call.sp())->savedS3);
+    call.leave64(s2, as<AnimationDoBlendFrame>(call.sp())->savedS2);
+    call.leave64(s1, as<AnimationDoBlendFrame>(call.sp())->savedS1);
+    call.leave64(s0, as<AnimationDoBlendFrame>(call.sp())->savedS0);
+    f[20] = as<AnimationDoBlendFrame>(call.sp())->savedF20;
     as<GameData>(call.reg(v1) - 0x2559a0)->blendStack[1] = call.reg(v0);
     call.leave(sp, call.sp() + 0xa0);
     return;
@@ -3348,13 +3350,13 @@ TMB_ROUTINE(0x1bfa18, "animationUpdate__FP10_animationP17_animCharInstance", cal
     call.open64(0x70, {{s2, 0x20}, {s1, 0x10}, {ra, 0x50}, {s4, 0x40}, {s3, 0x30}, {s0, 0}});
     call.leave(v1, 0x3c);
     call.move(s2, a0);
-    call.write<uint32_t>(call.sp() + 0x60, f[20]);
+    as<AnimationUpdateFrame>(call.sp())->savedF20 = f[20];
     call.leave(v0, as<animation>(call.reg(s2))->index);
     call.leave(a0, as<animCharInstance>(call.reg(a1))->controlNodes);
     call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(v0), call.reg(v1)));
     call.leave(s1, call.reg(a0) + call.reg(v0));
     call.leave(v1, as<animControlNode>(call.reg(s1))->running);
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x50));
+    call.leave64(ra, as<AnimationUpdateFrame>(call.sp())->savedRa);
     if (call.reg64(v1) == 0)
         goto done;
     call.leave(s4, call.reg(a1) + 4);
@@ -3484,14 +3486,14 @@ channelDone:
         }
     }
 channelsDone:
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x50));
+    call.leave64(ra, as<AnimationUpdateFrame>(call.sp())->savedRa);
 done:
-    call.leave64(s4, call.read<uint64_t>(call.sp() + 0x40));
-    call.leave64(s3, call.read<uint64_t>(call.sp() + 0x30));
-    call.leave64(s2, call.read<uint64_t>(call.sp() + 0x20));
-    call.leave64(s1, call.read<uint64_t>(call.sp() + 0x10));
-    call.leave64(s0, call.read<uint64_t>(call.sp()));
-    f[20] = call.read<uint32_t>(call.sp() + 0x60);
+    call.leave64(s4, as<AnimationUpdateFrame>(call.sp())->savedS4);
+    call.leave64(s3, as<AnimationUpdateFrame>(call.sp())->savedS3);
+    call.leave64(s2, as<AnimationUpdateFrame>(call.sp())->savedS2);
+    call.leave64(s1, as<AnimationUpdateFrame>(call.sp())->savedS1);
+    call.leave64(s0, as<AnimationUpdateFrame>(call.sp())->savedS0);
+    f[20] = as<AnimationUpdateFrame>(call.sp())->savedF20;
     call.leave(sp, call.sp() + 0x70);
     return;
 }
@@ -3538,9 +3540,9 @@ TMB_ROUTINE(0x1bfe50, "animationSetGlobal__FP9_hierheadi", calls, none)
         goto done;
     call.move(s6, v1);
     call.move(s7, a3);
-    call.write<uint32_t>(call.sp(), call.reg(s6));
+    as<AnimationSetGlobalFrame>(call.sp())->globalBase = call.reg(s6);
     call.move(fp, a1);
-    call.leave(v1, call.read<uint32_t>(call.sp()));
+    call.leave(v1, as<AnimationSetGlobalFrame>(call.sp())->globalBase);
 set:
     call.leave(s3, call.reg(a2) << 2);
     call.move(s4, fp);
@@ -3590,7 +3592,7 @@ nextSet:
     call.move(a2, s5);
     call.leave(v0, as<animmgr>(call.reg(v1))->count);
     call.leave(v0, call.reg64(a2) < call.reg64(v0));
-    call.leave(v1, call.read<uint32_t>(call.sp()));
+    call.leave(v1, as<AnimationSetGlobalFrame>(call.sp())->globalBase);
     if (call.reg64(v0) != 0)
     {
         if (call.checkpoint(32, kSet)) return;
@@ -3723,35 +3725,35 @@ TMB_ROUTINE(0x1bf108, "animationProcessActiveTree__FP9_hierheadP17_animCharInsta
         return;
     }
     call.leave(sp, call.sp() - 0x90);
-    call.write<uint64_t>(call.sp() + 0x60, call.reg64(s5));
-    call.write<uint64_t>(call.sp() + 0x40, call.reg64(s3));
+    as<AnimationProcessActiveTreeFrame>(call.sp())->savedS5 = call.reg64(s5);
+    as<AnimationProcessActiveTreeFrame>(call.sp())->savedS3 = call.reg64(s3);
     call.leave(s5, 0x21);
-    call.write<uint64_t>(call.sp() + 0x30, call.reg64(inst));
+    as<AnimationProcessActiveTreeFrame>(call.sp())->savedS2 = call.reg64(inst);
     call.leave(s3, 0);
-    call.write<uint64_t>(call.sp() + 0x20, call.reg64(node));
-    call.write<uint64_t>(call.sp() + 0x10, call.reg64(s0));
+    as<AnimationProcessActiveTreeFrame>(call.sp())->savedS1 = call.reg64(node);
+    as<AnimationProcessActiveTreeFrame>(call.sp())->savedS0 = call.reg64(s0);
     call.move(node, a0);
-    call.write<uint64_t>(call.sp() + 0x70, call.reg64(ra));
-    call.write<uint64_t>(call.sp() + 0x50, call.reg64(blendPage));
-    call.write<uint32_t>(call.sp() + 0x88, f[21]);
-    call.write<uint32_t>(call.sp() + 0x80, f[20]);
+    as<AnimationProcessActiveTreeFrame>(call.sp())->savedRa = call.reg64(ra);
+    as<AnimationProcessActiveTreeFrame>(call.sp())->savedS4 = call.reg64(blendPage);
+    as<AnimationProcessActiveTreeFrame>(call.sp())->savedF21 = f[21];
+    as<AnimationProcessActiveTreeFrame>(call.sp())->savedF20 = f[20];
     call.leave(v0, as<hierhead>(call.reg(node))->word);
     call.leave64(s0, call.reg64(v0) & 0x3full);
     call.move(inst, a1);
     if (call.reg64(s0) == call.reg64(s5))
         goto controlNode;
     call.leave(v0, 0x22);
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x70));
+    call.leave64(ra, as<AnimationProcessActiveTreeFrame>(call.sp())->savedRa);
     if (call.reg64(s0) == call.reg64(v0))
         goto blendNode;
-    call.leave64(s5, call.read<uint64_t>(call.sp() + 0x60));
+    call.leave64(s5, as<AnimationProcessActiveTreeFrame>(call.sp())->savedS5);
     goto epilogue;
 controlNode:
     call.move(a0, node);
     call.move(a1, inst);
     if (call.callGuest(8, kAnimationUpdateFromControlNode, kControlDone)) return;
 controlDone:
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x70));
+    call.leave64(ra, as<AnimationProcessActiveTreeFrame>(call.sp())->savedRa);
     goto restoreS5;
 blendNode:
     call.leave(blendPage, 0x490000);
@@ -3792,24 +3794,24 @@ checkPercent:
     // type: a2 animControlNode
     call.leave(v1, as<animControlNode>(call.reg(a2))->animation);
     // type: v1 animation
-    call.write<uint32_t>(call.sp(), call.reg(inst));
+    as<AnimationProcessActiveTreeFrame>(call.sp())->percentInst = call.reg(inst);
     call.leave(v0, as<animation>(call.reg(v1))->index);
-    call.write<uint32_t>(call.sp() + 4, call.reg(a2));
-    call.write<uint16_t>(call.sp() + 8, call.reg(v0));
+    as<AnimationProcessActiveTreeFrame>(call.sp())->percentChannel = call.reg(a2);
+    as<AnimationProcessActiveTreeFrame>(call.sp())->percentFrameCount = call.reg(v0);
     goto askPercent;
 fromIsBlend:
     call.leave(v1, 0x3c);
     if (call.reg64(v0) != call.reg64(s0))
         goto comparePercent;
-    call.write<uint32_t>(call.sp(), call.reg(inst));
+    as<AnimationProcessActiveTreeFrame>(call.sp())->percentInst = call.reg(inst);
     call.move(a0, sp);
     call.leave(v0, as<animControlNode>(call.reg(a2))->flags);
     call.leave(a1, call.read<uint32_t>(call.reg(inst) + 0x10));
     call.leave(v0, call.reg(v0) >> 18);
     call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(v0), call.reg(v1)));
-    call.write<uint16_t>(call.sp() + 8, call.reg(v0));
+    as<AnimationProcessActiveTreeFrame>(call.sp())->percentFrameCount = call.reg(v0);
     call.leave(a1, call.reg(a1) + call.reg(v1));
-    call.write<uint32_t>(call.sp() + 4, call.reg(a1));
+    as<AnimationProcessActiveTreeFrame>(call.sp())->percentChannel = call.reg(a1);
 askPercent:
     if (call.callGuest(8, kAnimationGetCurrentPercent, kHavePercent))
         return;
@@ -3859,14 +3861,14 @@ blending:
     call.leave(v0, call.reg(v0) + 3);
     as<animControlNode>(call.reg(s0))->outMatrices = call.reg(a1);
     call.leave64(v0, call.reg64(v0) & call.reg64(t0));
-    call.write<uint16_t>(call.sp() + 8, call.reg(a2));
+    as<AnimationProcessActiveTreeFrame>(call.sp())->percentFrameCount = call.reg(a2);
     call.leave(v1, call.reg(v1) + call.reg(v0));
-    call.write<uint32_t>(call.sp(), call.reg(inst));
+    as<AnimationProcessActiveTreeFrame>(call.sp())->percentInst = call.reg(inst);
     call.leave(v1, call.reg(v1) + 4);
     call.leave64(v1, call.reg64(v1) & call.reg64(t0));
     as<GameData>(call.reg(t1) - 0x2559a0)->blendStack[1] = call.reg(v1);
     as<animControlNode>(call.reg(s0))->outDirty = call.reg(v0);
-    call.write<uint32_t>(call.sp() + 4, call.reg(s0));
+    as<AnimationProcessActiveTreeFrame>(call.sp())->percentChannel = call.reg(s0);
     if (call.callGuest(8, kAnimationResume, kFromResumed)) return;
 fromResumed:
     call.leave(s0, as<AnimTransitionNode>(call.reg(node))->toNode);
@@ -3930,14 +3932,14 @@ toChild:
     call.leave(v0, call.reg(v0) + 3);
     as<animControlNode>(call.reg(s0))->outMatrices = call.reg(a1);
     call.leave64(v0, call.reg64(v0) & call.reg64(t0));
-    call.write<uint16_t>(call.sp() + 8, call.reg(a2));
+    as<AnimationProcessActiveTreeFrame>(call.sp())->percentFrameCount = call.reg(a2);
     call.leave(v1, call.reg(v1) + call.reg(v0));
-    call.write<uint32_t>(call.sp(), call.reg(inst));
+    as<AnimationProcessActiveTreeFrame>(call.sp())->percentInst = call.reg(inst);
     call.leave(v1, call.reg(v1) + 4);
     call.leave64(v1, call.reg64(v1) & call.reg64(t0));
     as<GameData>(call.reg(t1) - 0x2559a0)->blendStack[1] = call.reg(v1);
     as<animControlNode>(call.reg(s0))->outDirty = call.reg(v0);
-    call.write<uint32_t>(call.sp() + 4, call.reg(s0));
+    as<AnimationProcessActiveTreeFrame>(call.sp())->percentChannel = call.reg(s0);
     if (call.callGuest(8, kAnimationResume, kToResumed)) return;
 toResumed:
     call.leave(a0, as<AnimTransitionNode>(call.reg(node))->fromNode);
@@ -4070,14 +4072,14 @@ pauseFrom:
         call.leave(t2, call.read<uint32_t>(call.reg(node) + 0x18));
         goto finishTo;
     }
-    call.write<uint32_t>(call.sp(), call.reg(inst));
+    as<AnimationProcessActiveTreeFrame>(call.sp())->percentInst = call.reg(inst);
     call.move(v0, a1);
     call.move(a0, sp);
     call.leave(a1, as<animControlNode>(call.reg(v0))->animation);
-    call.write<uint32_t>(call.sp() + 4, call.reg(v0));
+    as<AnimationProcessActiveTreeFrame>(call.sp())->percentChannel = call.reg(v0);
     // type: a1 animation
     call.leave(v1, as<animation>(call.reg(a1))->index);
-    call.write<uint16_t>(call.sp() + 8, call.reg(v1));
+    as<AnimationProcessActiveTreeFrame>(call.sp())->percentFrameCount = call.reg(v1);
     if (call.callGuest(8, kAnimationPause, kFromPaused)) return;
 fromPaused:
     call.leave(t2, as<AnimTransitionNode>(call.reg(node))->toNode);
@@ -4108,14 +4110,14 @@ finishTo:
     call.leave(v0, call.reg(v0) + 3);
     as<animControlNode>(call.reg(t2))->outMatrices = call.reg(a1);
     call.leave64(v0, call.reg64(v0) & call.reg64(t0));
-    call.write<uint16_t>(call.sp() + 8, call.reg(a2));
+    as<AnimationProcessActiveTreeFrame>(call.sp())->percentFrameCount = call.reg(a2);
     call.leave(v1, call.reg(v1) + call.reg(v0));
-    call.write<uint32_t>(call.sp(), call.reg(inst));
+    as<AnimationProcessActiveTreeFrame>(call.sp())->percentInst = call.reg(inst);
     call.leave(v1, call.reg(v1) + 4);
     call.leave64(v1, call.reg64(v1) & call.reg64(t0));
     as<GameData>(call.reg(t1) - 0x2559a0)->blendStack[1] = call.reg(v1);
     as<animControlNode>(call.reg(t2))->outDirty = call.reg(v0);
-    call.write<uint32_t>(call.sp() + 4, call.reg(t2));
+    as<AnimationProcessActiveTreeFrame>(call.sp())->percentChannel = call.reg(t2);
     if (call.callGuest(8, kAnimationResume, kFinishToResumed)) return;
 finishToResumed:
     call.leave(a0, as<AnimTransitionNode>(call.reg(node))->toNode);
@@ -4191,17 +4193,17 @@ popLink:
 linkPopped:
     call.leave(v0, as<GameBss>(call.reg(a0) - 0x33dc)->blendingMemPool[1]);
     as<GameData>(call.reg(a3) - 0x2559a0)->blendStack[2] = call.reg(v0);
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x70));
+    call.leave64(ra, as<AnimationProcessActiveTreeFrame>(call.sp())->savedRa);
 restoreS5:
-    call.leave64(s5, call.read<uint64_t>(call.sp() + 0x60));
+    call.leave64(s5, as<AnimationProcessActiveTreeFrame>(call.sp())->savedS5);
 epilogue:
-    call.leave64(blendPage, call.read<uint64_t>(call.sp() + 0x50));
-    call.leave64(s3, call.read<uint64_t>(call.sp() + 0x40));
-    call.leave64(inst, call.read<uint64_t>(call.sp() + 0x30));
-    call.leave64(node, call.read<uint64_t>(call.sp() + 0x20));
-    call.leave64(s0, call.read<uint64_t>(call.sp() + 0x10));
-    f[21] = call.read<uint32_t>(call.sp() + 0x88);
-    f[20] = call.read<uint32_t>(call.sp() + 0x80);
+    call.leave64(blendPage, as<AnimationProcessActiveTreeFrame>(call.sp())->savedS4);
+    call.leave64(s3, as<AnimationProcessActiveTreeFrame>(call.sp())->savedS3);
+    call.leave64(inst, as<AnimationProcessActiveTreeFrame>(call.sp())->savedS2);
+    call.leave64(node, as<AnimationProcessActiveTreeFrame>(call.sp())->savedS1);
+    call.leave64(s0, as<AnimationProcessActiveTreeFrame>(call.sp())->savedS0);
+    f[21] = as<AnimationProcessActiveTreeFrame>(call.sp())->savedF21;
+    f[20] = as<AnimationProcessActiveTreeFrame>(call.sp())->savedF20;
     {
         const uint32_t target = call.reg(ra);
         call.leave(sp, call.sp() + 0x90);

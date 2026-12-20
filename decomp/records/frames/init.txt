@@ -1,0 +1,34 @@
+# init.cpp's stack frames: offsets from sp once the routine opened its frame
+frame _Error _ErrorFrame 20
+0 uint32_t callbackKind the MPEG callback record's kind word, 0 (error)
+4 uint32_t message the record's message pointer
+
+frame _initSeq _initSeqFrame c0
+0 uint32_t argRefBot2 _initRefImages' 9th argument, o_refBot2 (0x4e2650)
+8 uint32_t argBuffer0 _initRefImages' buf0 argument, fp + 0xfc
+10 uint32_t argBuffer1 _initRefImages' buf1 argument, fp + 0x100
+18 uint32_t argBuffer2 _initRefImages' buf2 argument, fp + 0x104
+20 uint64_t savedS0
+30 uint64_t savedS1
+40 uint64_t savedS2
+50 uint64_t savedS3
+60 uint64_t savedS4
+70 uint64_t savedS5
+80 uint64_t savedS6
+90 uint64_t savedS7
+a0 uint64_t savedFp
+b0 uint64_t savedRa
+
+frame _setDefaultQM _setDefaultQMFrame 60
+0 uint32_t callbackKind the MPEG callback record's kind word: 2 (set QM begin), then 3 (end)
+
+frame _initRefImages _initRefImagesFrame 50
+0 uint64_t savedS0
+10 uint64_t savedS1
+20 uint64_t savedS2
+30 uint64_t savedS3
+40 uint64_t savedS4
+50 uint32_t bot2 the caller's stack argument: the third bottom field image
+58 uint32_t buf0 stack argument: the first buffer
+60 uint32_t buf1 stack argument: the second buffer
+68 uint32_t buf2 stack argument: the third buffer

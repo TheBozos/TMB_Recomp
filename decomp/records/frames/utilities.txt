@@ -1,0 +1,20 @@
+# utilities.cpp's stack frames: offsets from sp once the routine opened its frame
+frame initProgressBar__Fiiib InitProgressBarFrame b0
+0 uint32_t section4Parts parts + 10
+4 uint32_t partsTimes4 parts * 4 (section 3's weight term)
+
+frame blitToZBuffer__10BlitMasteriiibi BlitMasterBlitToZBufferFrame c0
+0 uint32_t chain the image's DMA chain address (image + its +8)
+4 uint32_t display2Y y + 0x32, for DISPLAY2
+10 uint32_t[4] savedT4 t4 (the running strip y) kept as a quadword (sq/lq) across sceGsSetDefLoadImage
+
+frame buildProgressBar__FUi BuildProgressBarFrame 70
+0 uint32_t centreX viewGetCenter's x
+4 uint32_t centreY viewGetCenter's y
+8 uint32_t width viewGetWH's width (less 6 with the vsync callback)
+c uint32_t height viewGetWH's height (less 2 with the vsync callback)
+10 uint64_t savedS0
+20 uint64_t savedS1
+30 uint64_t savedS2
+50 uint64_t savedS4
+60 uint64_t savedRa

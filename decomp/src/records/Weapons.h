@@ -37,7 +37,13 @@ namespace tmb::decomp::records
         uint32_t wreckingBallNode;               // +0x80 wrecking ball node (InitWeapon kind 0x18)
         uint32_t rotorBladeNode;                 // +0x84 rotor blade node (InitWeapon)
         uint32_t bossRicochetNode;               // +0x88 boss ricochet bomb node (InitWeapon kind 0x22)
-        uint8_t pad7[0xafb4];
+        uint8_t pad7[0xaf1c];
+        uint32_t gasCanReticles[4];              // +0xafa8
+        uint32_t gasCanReticleOwners[4];         // +0xafb8
+        uint8_t pad8[0x48];
+        uint32_t wreckingBallReticles[4];        // +0xb010
+        uint32_t wreckingBallReticleOwners[4];   // +0xb020
+        uint8_t pad9[0x10];
         WeaponsFireSlot fires[10];               // +0xb040
     };
 #pragma pack(pop)
@@ -58,5 +64,9 @@ namespace tmb::decomp::records
     static_assert(offsetof(Weapons, wreckingBallNode) == 0x80);
     static_assert(offsetof(Weapons, rotorBladeNode) == 0x84);
     static_assert(offsetof(Weapons, bossRicochetNode) == 0x88);
+    static_assert(offsetof(Weapons, gasCanReticles) == 0xafa8);
+    static_assert(offsetof(Weapons, gasCanReticleOwners) == 0xafb8);
+    static_assert(offsetof(Weapons, wreckingBallReticles) == 0xb010);
+    static_assert(offsetof(Weapons, wreckingBallReticleOwners) == 0xb020);
     static_assert(offsetof(Weapons, fires) == 0xb040);
 }

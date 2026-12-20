@@ -1,0 +1,269 @@
+# collis.cpp's stack frames: offsets from sp once the routine opened its frame
+frame collisCheckCar2CarRollover__7VehiclefP7Vehicle VehicleCollisCheckCar2CarRolloverFrame 40
+0 uint32_t angle the other's angle less this heading (float), boundFAngle
+
+frame collisApplyForce__7VehiclefPA3_A3_ff VehicleCollisApplyForceFrame 80
+70 uint32_t savedF20
+10 uint32_t[4] turnedForce (0, force, 0) turned by m (mathfMulTransVec), added to the velocity +0x1e0
+
+frame collisCar2CarMorph__7Vehicle VehicleCollisCar2CarMorphFrame 80
+70 uint32_t savedF20
+10 uint32_t[4] hitPoint (0, +0x2c4, 0) turned by +0x190 (mathfMulTransVec), scaled to the body box, handed to collisCalcHitLocation
+
+frame collisGetOutOfCollisionVolume__7VehicleP8_fvectorf VehicleCollisGetOutOfCollisionVolumeFrame 50
+40 uint32_t savedF20 f20 saved
+48 uint32_t savedF21 f21 saved
+
+frame collisReactToCollision__7Vehicle VehicleCollisReactToCollisionFrame b0
+60 uint32_t depth the average depth (float), collisAverageEnvironmentCollisions' out
+10 uint32_t[16] flatMatrix2 the matrix from the flattened normal (mathfMatrixFromNormal) on the +0x1a7c path, handed to collisApplyForce
+20 uint32_t[16] flatMatrix the matrix from the flattened normal (mathfMatrixFromNormal) on the +0x1a78 path, handed to collisApplyForce
+
+frame collisCsToCsCollision__7VehicleP9_hdResult VehicleCollisCsToCsCollisionFrame 60
+0 uint32_t otherIndex the other car's index, isInteractiveAVehicle's out
+10 uint64_t savedS0
+20 uint64_t savedS1
+30 uint64_t savedS2
+40 uint64_t savedRa
+50 uint32_t savedF20
+
+frame collisCheckSolidCollision__7VehicleP8_fvectorT1 VehicleCollisCheckSolidCollisionFrame e0
+8 uint32_t pointHeading the point's heading (float): mathfRotationFromVector(sp)'s +8
+30 uint32_t bestAngle the smallest angle to pos (float), boundFAngle; 2 pi when facing away
+34 uint32_t linkAngle the angle to a linked point (float), boundFAngle
+10 uint32_t[4] carToPoint the attractor point less the car position (mathfSubVector), dotted with directionCopy
+20 uint32_t[4] directionCopy a copy of the first vector argument (a1, mathfCopyVector)
+
+frame collisCalcCar2CarAnglesAndEffects__7VehicleP8_fvectorT1P7Vehicle VehicleCollisCalcCar2CarAnglesAndEffectsFrame c0
+8 uint32_t carHeading the car's heading (float): mathfRotationFromVector(sp)'s +8
+10 uint32_t angleThis the contact's heading less this car's (float), boundFAngle
+20 uint64_t savedS0 s0 restored
+30 uint64_t savedS1 s1 restored
+40 uint64_t savedS2
+50 uint64_t savedS3
+60 uint64_t savedS4
+70 uint64_t savedS5
+80 uint64_t savedS6
+90 uint64_t savedS7
+a0 uint64_t savedRa
+b0 uint32_t savedF20
+b8 uint32_t savedF21
+
+frame collisCheckDrivableSlopeHit__7Vehicle VehicleCollisCheckDrivableSlopeHitFrame c0
+0 uint32_t slopeX the slope vector's x (float), scaled by 1 / count
+4 uint32_t slopeY the slope vector's y (float)
+b0 uint64_t savedRa
+10 uint32_t[4] slopeSum the summed turned offsets (zeroed by mathfSetFVector, mathfAddVector), scaled by 1 / count
+20 uint32_t[4] pointOffset a drivable-slope result point less the car position (mathfSubVector), turned by +0xd0 (mulVec) into sp
+
+frame collisCar2CarCollision__7VehicleP9_hdResultP7Vehicle VehicleCollisCar2CarCollisionFrame b0
+30 uint32_t massThis this car's relative mass (float), collisGetRelativeMass' out
+34 uint32_t massOther the other's relative mass (float), collisGetRelativeMass' out
+a0 uint64_t savedRa
+10 uint32_t[4] hitPointThis collisCalcCar2CarAnglesAndEffects' out for this car, collisSetCar2CarFlags' where
+20 uint32_t[4] hitPointOther collisCalcCar2CarAnglesAndEffects' out for the other car, its collisSetCar2CarFlags' where
+
+frame collisCheckCar2CarSpinout__7Vehiclef VehicleCollisCheckCar2CarSpinoutFrame 50
+0 uint64_t savedS0
+10 uint64_t savedS1
+20 uint64_t savedS2
+30 uint64_t savedRa
+40 uint32_t savedF20
+48 uint32_t savedF21
+
+frame collisCalcCar2CarForces__7VehicleffP7Vehicle VehicleCollisCalcCar2CarForcesFrame 150
+88 uint32_t savedF0
+94 uint32_t velocityThisY this car's turned velocity's y (float), sp+0x90
+a4 uint32_t velocityOtherY the other's turned velocity's y (float), sp+0xa0
+b0 uint64_t savedS0
+c0 uint64_t savedS1
+d0 uint64_t savedS2
+e0 uint64_t savedS3
+f0 uint64_t savedS4
+100 uint64_t savedS5
+110 uint64_t savedS6
+120 uint64_t savedRa
+130 uint32_t savedF20
+138 uint32_t savedF21
+140 uint32_t savedF22
+148 uint32_t savedF23
+40 uint32_t[16] matrixOther the matrix from the reverse line (mathfMatrixFromNormal), turns the other car's velocity
+80 uint32_t[4] line the line between the cars (mathfSubVector, z less the heights, mathfNormalize)
+90 uint32_t[4] velocityThis this car's velocity turned by the matrix at sp (0x1da1e8), scaled by scaleThis
+a0 uint32_t[4] velocityOther the other's velocity turned by matrixOther (0x1da1e8), scaled by scaleOther
+
+frame collisClearAllHitsBetweenCars__7VehicleP7VehicleP8_fvectorT2 VehicleCollisClearAllHitsBetweenCarsFrame 70
+0 uint64_t savedS0
+10 uint64_t savedS1
+20 uint64_t savedS2
+30 uint64_t savedS3
+40 uint64_t savedRa
+50 uint32_t savedF20
+58 uint32_t savedF21
+60 uint32_t savedF22
+
+frame collisCheapTires__7Vehicle VehicleCollisCheapTiresFrame c0
+0 uint32_t upX the car's up x eased toward the tire record's normal (float), smoothEasyIn
+4 uint32_t upY the eased up's y (float)
+8 uint32_t upZ the eased up's z (float)
+50 uint64_t savedS0
+60 uint64_t savedS1
+70 uint64_t savedS2
+80 uint64_t savedS3
+90 uint64_t savedRa
+a0 uint32_t savedF20
+a8 uint32_t savedF21
+b0 uint32_t savedF22
+10 uint32_t[16] fallMatrix the matrix from +0xe0 (mathfMatrixFromNormal) turning the falling normal (0, 0.3, 0.9539)
+
+frame collisAxleSmash__7VehicleP7VehicleP9_hdResult VehicleCollisAxleSmashFrame d0
+10 uint32_t sparkX the spark point's x (float), plus mathfRandf(-3, 3)
+14 uint32_t sparkY the spark point's y (float), plus mathfRandf(-3, 3)
+18 uint32_t sparkZ the spark point's z (float), plus mathfRandf(-3, 3)
+20 uint64_t savedS0
+30 uint64_t savedS1
+40 uint64_t savedS2
+50 uint64_t savedS3
+60 uint64_t savedS4
+70 uint64_t savedS5
+80 uint64_t savedS6
+90 uint64_t savedS7
+a0 uint64_t savedRa
+b0 uint32_t savedF20
+b8 uint32_t savedF21
+c0 uint32_t savedF22
+
+frame collisCheckTires__7Vehicle VehicleCollisCheckTiresFrame c0
+10 uint32_t oldDrawMe the model's old visible byte (cs +0xc), restored after the test
+20 uint64_t savedS0
+30 uint64_t savedS1
+40 uint64_t savedS2
+50 uint64_t savedS3
+60 uint64_t savedS4
+70 uint64_t savedS5
+80 uint64_t savedS6
+90 uint64_t savedS7
+a0 uint64_t savedFp
+b0 uint64_t savedRa
+
+frame collisInitPoints__7Vehicle VehicleCollisInitPointsFrame 60
+0 uint64_t savedS0
+10 uint64_t savedS1
+20 uint64_t savedS2
+30 uint64_t savedRa
+40 uint32_t savedF20
+48 uint32_t savedF21
+50 uint32_t savedF22
+58 uint32_t savedF23
+
+frame collisSetCar2CarFlags__7VehiclebP7VehicleP8_fvector VehicleCollisSetCar2CarFlagsFrame 100
+20 uint64_t offset0XY the first semi offset's x and y, copied from 0x4e4e60
+28 uint64_t offset0ZW the first offset's z and w
+30 uint64_t offset1XY the second offset's x and y (0x4e4e70)
+38 uint64_t offset1ZW the second offset's z and w
+40 uint64_t offset2XY the third offset's x and y (0x4e4e80)
+48 uint64_t offset2ZW the third offset's z and w
+50 uint64_t offset3XY the fourth offset's x and y (0x4e4e90)
+58 uint64_t offset3ZW the fourth offset's z and w
+60 uint32_t headingAngle the heading to this car less the semi's yaw (float), boundFAngle
+10 uint32_t[4] ramPoint a semi offset turned by the model matrix (transformPoint) plus the model point +0x10: the hit point
+
+frame collisCheckBodyResult__7Vehiclei VehicleCollisCheckBodyResultFrame d0
+10 uint32_t flagsBase car + 0x18ac, the flags array
+14 uint32_t resultPoint r + 0x10, the result's point
+20 uint64_t savedS0
+30 uint64_t savedS1
+40 uint64_t savedS2
+50 uint64_t savedS3
+60 uint64_t savedS4
+70 uint64_t savedS5
+80 uint64_t savedS6
+90 uint64_t savedS7
+a0 uint64_t savedFp
+b0 uint64_t savedRa
+c0 uint32_t savedF20
+c8 uint32_t savedF21
+
+frame collisReflectOffCollision__7VehicleP8_fvectorT1 VehicleCollisReflectOffCollisionFrame f0
+40 uint32_t turnedNormalX the turned normal's x (float), sp+0x40
+44 uint32_t turnedNormalY the turned normal's y (float)
+50 uint32_t sideOffsetX the side offset's x (float), mathfSubVector into sp+0x50
+54 uint32_t sideOffsetY the side offset's y (float)
+60 uint64_t savedS0
+70 uint64_t savedS1
+80 uint64_t savedS2
+90 uint64_t savedS3
+a0 uint64_t savedS4
+b0 uint64_t savedS5
+c0 uint64_t savedRa
+d0 uint32_t savedF20
+d8 uint32_t savedF21
+e0 uint32_t savedF22
+
+frame collisAverageEnvironmentCollisions__7VehicleP8_fvectorPf VehicleCollisAverageEnvironmentCollisionsFrame 120
+10 uint32_t projectionX up x * dot (float); later the offset turned by +0xd0's x
+14 uint32_t projectionY up y * dot (float); later the turned offset's y
+18 uint32_t projectionZ up z * dot (float)
+20 uint32_t upX the up vector sp+0x20's x (float), mathfSetFVector
+24 uint32_t upY the up vector's y (float)
+28 uint32_t upZ the up vector's z (float)
+30 uint32_t slopeX the slope vector sp+0x30's x (float): up less the projection, normalized
+34 uint32_t slopeY the slope vector's y (float)
+38 uint32_t slopeZ the slope vector's z (float)
+40 uint32_t normalOut normal (a1), the average normal's output
+44 uint32_t depthOut depth (a2), the deepest depth's output
+48 uint32_t firstResult the first result index (4, or 15 with the car test)
+4c uint32_t endResult the end result index (+0x784, the test point count)
+50 uint32_t averageNormal car + 0x760, the average normal
+70 uint64_t savedS0
+80 uint64_t savedS1
+90 uint64_t savedS2
+a0 uint64_t savedS3
+b0 uint64_t savedS4
+c0 uint64_t savedS5
+d0 uint64_t savedS6
+e0 uint64_t savedS7
+f0 uint64_t savedFp
+100 uint64_t savedRa
+110 uint32_t savedF20
+60 uint64_t[2] v1Spill v1's quad kept across mathfAddVector (sq/lq)
+
+frame collisSetupHitPoints__7Vehicleb VehicleCollisSetupHitPointsFrame 110
+0 uint32_t sideAxisX the turned side axis' x (float), sp
+4 uint32_t topUpY the turned top up's y (float), sp+4
+10 uint32_t tireDownX the tire-down offset's x, 0
+14 uint32_t tireDownY the tire-down offset's y, 0
+18 uint32_t tireDownZ the tire-down offset's z (float), -1.1
+30 uint32_t carMatrix4e0 car + 0x4e0
+34 uint32_t carPosition car + 0x1d0
+38 uint32_t carPosition240 car + 0x240
+3c uint32_t axisVector sp + 0x10, the axis being turned
+40 uint32_t carMatrixD0 car + 0xd0
+50 uint64_t savedS0
+60 uint64_t savedS1
+70 uint64_t savedS2
+80 uint64_t savedS3
+90 uint64_t savedS4
+a0 uint64_t savedS5
+b0 uint64_t savedS6
+c0 uint64_t savedS7
+d0 uint64_t savedFp
+e0 uint64_t savedRa
+f0 uint32_t savedF20
+f8 uint32_t savedF21
+100 uint32_t savedF22
+108 uint32_t savedF23
+20 uint32_t[4] turnedTireDown (0, 0, -1.1) turned by +0xd0 (transform), added to +0x720[i] into +0x7f0[i] (fp)
+
+frame collisCheckHdResults__7Vehicle VehicleCollisCheckHdResultsFrame b0
+0 uint64_t savedS0
+10 uint64_t savedS1
+20 uint64_t savedS2
+30 uint64_t savedS3
+40 uint64_t savedS4
+50 uint64_t savedS5
+60 uint64_t savedS6
+70 uint64_t savedS7
+80 uint64_t savedFp
+90 uint64_t savedRa
+a0 uint32_t savedF20

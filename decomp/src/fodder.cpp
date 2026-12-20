@@ -3,6 +3,8 @@
 #include "smalldata.h"
 using tmb::decomp::sdata;
 #include "tmb/decomp/routine.h"
+#include "frames/fodder.h"
+#include "records/Camera.h"
 #include "records/hierswitch.h"
 #include "records/TheGame.h"
 #include "records/AttractPoint.h"
@@ -13,6 +15,9 @@ using tmb::decomp::sdata;
 
 namespace sym = tmb::decomp::symbols;
 using tmb::decomp::Call;
+using namespace tmb::decomp::frames;
+using tmb::decomp::element;
+using tmb::decomp::records::Camera;
 using tmb::decomp::records::hierswitch;
 using tmb::decomp::records::TheGame;
 using tmb::decomp::records::AttractPoint;
@@ -1166,9 +1171,10 @@ TMB_ROUTINE(0x12b418, "fodderRespawn__7Vehicle", calls, none)
     };
     // The test of vehicle s0 (index): the difference of its cs and the record (at sp).
     const auto test = [&] {
+        // type: v1 TheGame 0x14c0d0
         call.leave(v1, call.reg(v1) + call.reg(v0));
         call.move(a0, sp);
-        call.leave(a2, call.read<uint32_t>(call.reg(v1) + 0x42a0) + 0x10);
+        call.leave(a2, element<&Camera::cs>(call.reg(v1) + 0x42a0) + 0x10);
         call.move(a1, s2);
         return call.callGuest(8, kMathfSubVector, kSubtracted);
     };
@@ -1473,7 +1479,7 @@ TMB_ROUTINE(0x12af88, "highwayFodderUpdateInputs__7Vehicle", calls, none)
     }
     call.open64(0x30, {{s0, 0}, {ra, 0x20}});
     call.move(s0, a0);
-    call.write<uint64_t>(call.sp() + 0x10, call.reg64(s1));
+    as<VehicleHighwayFodderUpdateInputsFrame>(call.sp())->savedS1 = call.reg64(s1);
     if (call.callGuest(8, kHighwayFodderSetHeadlights, kAfterHighwayFodderSetHeadlights)) return;
 afterHighwayFodderSetHeadlights:
     call.move(a0, s0);
@@ -1830,7 +1836,7 @@ checkHold:
         as<Vehicle>(call.reg(s0))->wallSpin = 0;
         goto done;
     }
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x20));
+    call.leave64(ra, as<VehicleHighwayFodderUpdateInputsFrame>(call.sp())->savedRa);
     goto exit;
 steer:
     call.leave(a0, as<Vehicle>(call.reg(s0))->highwayDriver);
@@ -1838,11 +1844,11 @@ steer:
 afterUpdateSteering:
     call.leave(v0, as<Vehicle>(call.reg(s0))->contactMode);
     call.leave(v0, static_cast<int64_t>(call.reg64(v0)) < 3);
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x20));
+    call.leave64(ra, as<VehicleHighwayFodderUpdateInputsFrame>(call.sp())->savedRa);
     if (call.reg64(v0) != 0)
         goto exit;
     call.leave(v0, as<Vehicle>(call.reg(s0))->airborne);
-    call.leave64(s1, call.read<uint64_t>(call.sp() + 0x10));
+    call.leave64(s1, as<VehicleHighwayFodderUpdateInputsFrame>(call.sp())->savedS1);
     if (call.reg64(v0) != 0)
         goto airborne;
     call.leave(v0, 1);
@@ -1852,11 +1858,11 @@ afterUpdateSteering:
     as<Vehicle>(call.reg(s0))->padDriveByte5 = 0;
     as<Vehicle>(call.reg(s0))->padDriveByte = 0;
 done:
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x20));
+    call.leave64(ra, as<VehicleHighwayFodderUpdateInputsFrame>(call.sp())->savedRa);
 exit:
-    call.leave64(s1, call.read<uint64_t>(call.sp() + 0x10));
+    call.leave64(s1, as<VehicleHighwayFodderUpdateInputsFrame>(call.sp())->savedS1);
 airborne:
-    call.leave64(s0, call.read<uint64_t>(call.sp()));
+    call.leave64(s0, as<VehicleHighwayFodderUpdateInputsFrame>(call.sp())->savedS0);
     call.leave(sp, call.sp() + 0x30);
     return;
 }

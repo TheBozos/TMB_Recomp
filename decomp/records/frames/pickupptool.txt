@@ -1,0 +1,14 @@
+# pickupptool.cpp's stack frames: offsets from sp once the routine opened its frame
+frame readPointsFromDisk__11PickupPToolP7Pickups PickupPToolReadPointsFromDiskFrame a0
+30 uint32_t pickupType the record's first word (the pickup type, createPickup's a1), copied with lwl/lwr
+40 uint64_t savedS0
+50 uint64_t savedS1
+60 uint64_t savedS2
+70 uint64_t savedS3
+80 uint64_t savedS4
+90 uint64_t savedRa
+20 uint32_t[4] point the record's 16-byte point (sdr/sdl copies), createPickup's point
+27 uint8_t[1] pointSdl0 byte 7 of point: the sdl address of its first doubleword
+28 uint8_t[7] pointHigh point bytes 8..15: the sdr address of its second doubleword
+2f uint8_t[1] pointSdl1 byte 15 of point: the sdl address of its second doubleword
+33 uint8_t[1] pickupTypeSwlEnd byte 3 of pickupType: the swl address of the type word copy

@@ -1,0 +1,5 @@
+# fodder.cpp's stack frames: offsets from sp once the routine opened its frame
+frame highwayFodderUpdateInputs__7Vehicle VehicleHighwayFodderUpdateInputsFrame 30
+0 uint64_t savedS0
+10 uint64_t savedS1
+20 uint64_t savedRa

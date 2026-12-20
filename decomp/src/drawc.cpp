@@ -1,16 +1,19 @@
 // TMB decompilation: drawc. Written by hand from the lifted routines; the rest stays lifted.
 #include "symbols.h"
 #include "tmb/decomp/routine.h"
+#include "frames/drawc.h"
 #include "records/FVector.h"
 #include "records/GameData.h"
 #include "bozo/recomp.h"
 #include "tmb/decomp/lifted.h"
 
 #include <bit>
+#include <cstddef>
 #include <cstdint>
 
 namespace sym = tmb::decomp::symbols;
 using tmb::decomp::Call;
+using namespace tmb::decomp::frames;
 using tmb::decomp::records::FVector;
 using tmb::decomp::as;
 using tmb::decomp::records::GameData;
@@ -281,7 +284,7 @@ synced:
     call.leave(v0, 0x10000000);
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(v1, 0x145);
-    call.leave64(ra, call.read<uint64_t>(call.sp()));
+    call.leave64(ra, as<DrawInitFrame>(call.sp())->savedRa);
     if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1c1b88))
         tmb::decomp::lifted::st<uint32_t>(call, call.reg(v0), call.reg(v1)); // D0_CHCR
     call.leave(sp, call.sp() + 0x10);
@@ -367,27 +370,27 @@ TMB_ROUTINE(0x1c1b98, "drawNonTexSprite__FiG6QwDataP6QwDataT2", calls, none)
     call.leave64(v0, call.read<uint64_t>(call.reg(s7)));
     call.leave(at, 0xbf800000); // -1.0f
     f[1] = call.reg(at);
-    call.write<uint64_t>(call.sp(), call.reg64(v0));
+    as<DrawNonTexSpriteFrame>(call.sp())->giftagLow = call.reg64(v0);
     call.leave64(v0, call.read<uint64_t>(call.reg(s7) + 8));
-    tmb::decomp::lifted::st128(call, (call.sp() + 0x20), &call.ctx->r[v1]);
+    tmb::decomp::lifted::st128(call, (call.sp() + offsetof(DrawNonTexSpriteFrame, vertexCount)), &call.ctx->r[v1]);
     call.move(s7, sp);
-    call.write<uint16_t>(call.sp() + 0x20, call.reg(n));
-    call.write<uint64_t>(call.sp() + 8, call.reg64(v0));
-    tmb::decomp::lifted::st128(call, (call.sp() + 0x10), &call.ctx->r[v1]);
-    tmb::decomp::lifted::ld128(call, (call.sp() + 0x20), &call.ctx->r[v0]);
-    call.write<uint32_t>(call.sp() + 0x18, f[1]);
-    call.write<uint32_t>(call.sp() + 0x3c, f[0]);
-    call.write<uint32_t>(call.sp() + 0x10, f[0]);
-    call.write<uint32_t>(call.sp() + 0x30, f[0]);
-    call.write<uint32_t>(call.sp() + 0x34, f[0]);
-    call.write<uint32_t>(call.sp() + 0x38, f[0]);
+    as<DrawNonTexSpriteFrame>(call.sp())->vertexCount = call.reg(n);
+    as<DrawNonTexSpriteFrame>(call.sp())->giftagHigh = call.reg64(v0);
+    tmb::decomp::lifted::st128(call, (call.sp() + offsetof(DrawNonTexSpriteFrame, scaleX)), &call.ctx->r[v1]);
+    tmb::decomp::lifted::ld128(call, (call.sp() + offsetof(DrawNonTexSpriteFrame, vertexCount)), &call.ctx->r[v0]);
+    as<DrawNonTexSpriteFrame>(call.sp())->scaleZ = f[1];
+    as<DrawNonTexSpriteFrame>(call.sp())->onesW = f[0];
+    as<DrawNonTexSpriteFrame>(call.sp())->scaleX = f[0];
+    as<DrawNonTexSpriteFrame>(call.sp())->onesX = f[0];
+    as<DrawNonTexSpriteFrame>(call.sp())->onesY = f[0];
+    as<DrawNonTexSpriteFrame>(call.sp())->onesZ = f[0];
     tmb::decomp::lifted::st128(call, call.reg(vuMem), &call.ctx->r[v0]); // VU0 data memory +0x0
     call.leave(vuMem, 0x11000000);
     call.leave64(vuMem, call.reg64(vuMem) | 0x4010ull);
     if (static_cast<int64_t>(call.reg64(n)) <= 0)
         goto noPoints;
-    call.leave(s1, call.sp() + 0x40);
-    call.leave(s2, call.sp() + 0x10);
+    call.leave(s1, call.sp() + offsetof(DrawNonTexSpriteFrame, viewMatrix));
+    call.leave(s2, call.sp() + offsetof(DrawNonTexSpriteFrame, scaleX));
     call.leave(fourN, call.reg(n) << 2);
     call.leave(fp, call.reg(s3) + 0x10);
     call.leave(last, call.reg(n) - 0x1);
@@ -402,8 +405,8 @@ copyPoints:
     if (call.reg64(a0) != 0) { if (call.checkpoint(32, kCopyPoints)) { return; } goto copyPoints; }
     goto colors;
 noPoints:
-    call.leave(s1, call.sp() + 0x40);
-    call.leave(s2, call.sp() + 0x10);
+    call.leave(s1, call.sp() + offsetof(DrawNonTexSpriteFrame, viewMatrix));
+    call.leave(s2, call.sp() + offsetof(DrawNonTexSpriteFrame, scaleX));
     call.leave(fourN, call.reg(n) << 2);
     call.leave(fp, call.reg(s3) + 0x10);
     call.leave(last, call.reg(n) - 0x1);
@@ -423,7 +426,7 @@ ones:
         goto matrix;
     call.move(a1, twoN);
 copyOnes:
-    tmb::decomp::lifted::ld128(call, (call.sp() + 0x30), &call.ctx->r[v0]);
+    tmb::decomp::lifted::ld128(call, (call.sp() + offsetof(DrawNonTexSpriteFrame, onesX)), &call.ctx->r[v0]);
     call.leave(a1, call.reg(a1) - 0x1);
     tmb::decomp::lifted::st128(call, call.reg(vuMem), &call.ctx->r[v0]);
     call.leave(vuMem, call.reg(vuMem) + 0x10);
@@ -441,12 +444,12 @@ haveTrans:
     call.leave(at, 0x3f800000); // 1.0f
     f[2] = call.reg(at);
     call.move(a1, s2);
-    call.write<uint32_t>(call.sp() + 0x70, f[1]);
+    as<DrawNonTexSpriteFrame>(call.sp())->transX = f[1];
     f[0] = std::bit_cast<uint32_t>(as<FVector>(call.reg(v0))->y);
-    call.write<uint32_t>(call.sp() + 0x74, f[0]);
+    as<DrawNonTexSpriteFrame>(call.sp())->transY = f[0];
     f[1] = std::bit_cast<uint32_t>(as<FVector>(call.reg(v0))->z);
-    call.write<uint32_t>(call.sp() + 0x7c, f[2]);
-    call.write<uint32_t>(call.sp() + 0x78, f[1]);
+    as<DrawNonTexSpriteFrame>(call.sp())->transW = f[2];
+    as<DrawNonTexSpriteFrame>(call.sp())->transZ = f[1];
     if (call.callGuest(8, kDrawcSetupAsm, kSetUp)) return;
 setUp:
     call.move(a0, n);
@@ -577,28 +580,28 @@ TMB_ROUTINE(0x1c1e00, "drawLines__FiG6QwDataP6QwDataT2", calls, none)
     call.leave64(v0, call.read<uint64_t>(call.reg(s5)));
     call.leave(at, 0xbf800000); // -1.0f
     f[1] = call.reg(at);
-    call.write<uint64_t>(call.sp(), call.reg64(v0));
+    as<DrawLinesFrame>(call.sp())->giftagLow = call.reg64(v0);
     call.leave64(v0, call.read<uint64_t>(call.reg(s5) + 8));
-    tmb::decomp::lifted::st128(call, (call.sp() + 0x20), &call.ctx->r[v1]);
+    tmb::decomp::lifted::st128(call, (call.sp() + offsetof(DrawLinesFrame, vertexCount)), &call.ctx->r[v1]);
     call.move(s5, sp);
-    call.write<uint16_t>(call.sp() + 0x20, call.reg(n));
-    call.write<uint64_t>(call.sp() + 8, call.reg64(v0));
-    tmb::decomp::lifted::st128(call, (call.sp() + 0x10), &call.ctx->r[v1]);
-    tmb::decomp::lifted::ld128(call, (call.sp() + 0x20), &call.ctx->r[v0]);
-    call.write<uint32_t>(call.sp() + 0x18, f[1]);
-    call.write<uint32_t>(call.sp() + 0x3c, f[0]);
-    call.write<uint32_t>(call.sp() + 0x10, f[0]);
-    call.write<uint32_t>(call.sp() + 0x30, f[0]);
-    call.write<uint32_t>(call.sp() + 0x34, f[0]);
-    call.write<uint32_t>(call.sp() + 0x38, f[0]);
+    as<DrawLinesFrame>(call.sp())->vertexCount = call.reg(n);
+    as<DrawLinesFrame>(call.sp())->giftagHigh = call.reg64(v0);
+    tmb::decomp::lifted::st128(call, (call.sp() + offsetof(DrawLinesFrame, scaleX)), &call.ctx->r[v1]);
+    tmb::decomp::lifted::ld128(call, (call.sp() + offsetof(DrawLinesFrame, vertexCount)), &call.ctx->r[v0]);
+    as<DrawLinesFrame>(call.sp())->scaleZ = f[1];
+    as<DrawLinesFrame>(call.sp())->onesW = f[0];
+    as<DrawLinesFrame>(call.sp())->scaleX = f[0];
+    as<DrawLinesFrame>(call.sp())->onesX = f[0];
+    as<DrawLinesFrame>(call.sp())->onesY = f[0];
+    as<DrawLinesFrame>(call.sp())->onesZ = f[0];
     tmb::decomp::lifted::st128(call, call.reg(vuMem), &call.ctx->r[v0]); // VU0 data memory +0x0
     call.leave(vuMem, 0x11000000);
     call.leave64(vuMem, call.reg64(vuMem) | 0x4010ull);
     if (static_cast<int64_t>(call.reg64(n)) <= 0)
         goto noPoints;
     call.leave(t2, call.reg(n) << 4);
-    call.leave(s0, call.sp() + 0x40);
-    call.leave(s3, call.sp() + 0x10);
+    call.leave(s0, call.sp() + offsetof(DrawLinesFrame, viewMatrix));
+    call.leave(s3, call.sp() + offsetof(DrawLinesFrame, scaleX));
     call.leave(twoN, call.reg(n) << 1);
     call.leave(s6, call.reg(s1) + 0x10);
     call.leave(last, call.reg(n) - 0x1);
@@ -615,8 +618,8 @@ copyPoints:
     goto colors;
 noPoints:
     call.leave(t2, call.reg(n) << 4);
-    call.leave(s0, call.sp() + 0x40);
-    call.leave(s3, call.sp() + 0x10);
+    call.leave(s0, call.sp() + offsetof(DrawLinesFrame, viewMatrix));
+    call.leave(s3, call.sp() + offsetof(DrawLinesFrame, scaleX));
     call.leave(twoN, call.reg(n) << 1);
     call.leave(s6, call.reg(s1) + 0x10);
     call.leave(last, call.reg(n) - 0x1);
@@ -637,7 +640,7 @@ ones:
         goto matrix;
     call.move(a1, n);
 copyOnes:
-    tmb::decomp::lifted::ld128(call, (call.sp() + 0x30), &call.ctx->r[v0]);
+    tmb::decomp::lifted::ld128(call, (call.sp() + offsetof(DrawLinesFrame, onesX)), &call.ctx->r[v0]);
     call.leave(a1, call.reg(a1) - 0x1);
     tmb::decomp::lifted::st128(call, call.reg(vuMem), &call.ctx->r[v0]);
     call.leave(vuMem, call.reg(vuMem) + 0x10);
@@ -653,12 +656,12 @@ haveTrans:
     f[0] = std::bit_cast<uint32_t>(as<FVector>(call.reg(v0))->x);
     call.leave(at, 0x3f800000); // 1.0f
     f[2] = call.reg(at);
-    call.write<uint32_t>(call.sp() + 0x70, f[0]);
+    as<DrawLinesFrame>(call.sp())->transX = f[0];
     f[1] = std::bit_cast<uint32_t>(as<FVector>(call.reg(v0))->y);
-    call.write<uint32_t>(call.sp() + 0x74, f[1]);
+    as<DrawLinesFrame>(call.sp())->transY = f[1];
     f[0] = std::bit_cast<uint32_t>(as<FVector>(call.reg(v0))->z);
-    call.write<uint32_t>(call.sp() + 0x7c, f[2]);
-    call.write<uint32_t>(call.sp() + 0x78, f[0]);
+    as<DrawLinesFrame>(call.sp())->transW = f[2];
+    as<DrawLinesFrame>(call.sp())->transZ = f[0];
     tmb::decomp::lifted::ld128(call, call.reg(s3), &call.ctx->r[v1]);
     call.leaveVf(30, &call.ctx->r[v1]);
     tmb::decomp::lifted::ld128(call, call.reg(s0), &vf[17]);

@@ -40,3 +40,4 @@ d8 uint32_t skidBackStuck tire 0 +0xd8: skid mark back end flag, skidmarkStretch
 9c uint32_t planePitch (float) tire 0 +0x9c: first angle of the rotation fitted to the ground plane (tireUpdateRotationFromPlane, mathfRotationFromVector); summed over grounded tires (tireUpdateTires)
 c8 uint32_t testOnly tire 0 +0xc8: ground update skipped this frame (set with the car's tireTestOnly; tireUpdateTires clears it each frame)
 cc uint32_t wasTestOnly tire 0 +0xcc: previous frame's testOnly (tireUpdateTires)
+e0 uint32_t smashRaised set to 1 when collisAxleSmash raises the tire onto a smaller car (its record from +0x1ac0, +0xb0); collisCheckHdResults clears the four (from Vehicle +0x1e40 down, 0xf0 apart) for kind 0x160 each frame

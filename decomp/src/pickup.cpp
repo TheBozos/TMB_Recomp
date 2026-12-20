@@ -19,6 +19,8 @@ using tmb::decomp::records::Vehicle;
 using tmb::decomp::sdata;
 #include "tmb/decomp/ps2float.h"
 #include "tmb/decomp/routine.h"
+#include "frames/pickup.h"
+#include "records/UnlockLevelPair.h"
 #include "records/PickupSlot.h"
 #include "records/GameData.h"
 #include "records/GameConst.h"
@@ -30,6 +32,8 @@ using tmb::decomp::sdata;
 namespace sym = tmb::decomp::symbols;
 namespace ps2 = tmb::decomp::ps2;
 using tmb::decomp::Call;
+using namespace tmb::decomp::frames;
+using tmb::decomp::records::UnlockLevelPair;
 using tmb::decomp::element;
 using tmb::decomp::records::PickupSlot;
 using tmb::decomp::records::GameData;
@@ -132,7 +136,7 @@ TMB_ROUTINE(0x1559e8, "ChangePickupsByTypeEntry__7Pickupsii", calls, none)
         call.leave(v0, as<PickupSlot>(call.reg(v1) + 0x44)->kind);
         call.leave(t0, call.reg(v0) << 2);
         call.leave(v0, call.reg(t1) + call.reg(t0));
-        call.leave(v1, call.read<uint32_t>(call.reg(v0)));
+        call.leave(v1, element<&Pickups::byTypeCount>(call.reg(v0)));
         call.move(t2, t0);
         if (static_cast<int32_t>(call.reg(v1)) <= 0)
             return;
@@ -140,10 +144,10 @@ TMB_ROUTINE(0x1559e8, "ChangePickupsByTypeEntry__7Pickupsii", calls, none)
     }
     // type: a0 Pickups 0x530
     call.leave(v1, call.reg(a0) + call.reg(t0));
-    call.leave(v0, call.read<uint32_t>(call.reg(v1)));
+    call.leave(v0, element<&Pickups::byTypeList>(call.reg(v1)));
     if (call.reg64(v0) == call.reg64(a1))
     {
-        call.write<uint32_t>(call.reg(v1), call.reg(a2));
+        element<&Pickups::byTypeList>(call.reg(v1)) = call.reg(a2);
         return;
     }
     call.leave(v1, call.reg(t1) + call.reg(t2));
@@ -212,7 +216,7 @@ TMB_ROUTINE(0x1558b0, "RemovePickupsByTypeEntry__7Pickupsi", calls, none)
         call.leave(v1, as<PickupSlot>(call.reg(v0) + 0x44)->kind);
         call.leave(t4, call.reg(v1) << 2);
         call.leave(v0, call.reg(t3) + call.reg(t4));
-        call.leave(v1, call.read<uint32_t>(call.reg(v0)));
+        call.leave(v1, element<&Pickups::byTypeCount>(call.reg(v0)));
         call.move(t1, t4);
         if (static_cast<int32_t>(call.reg(v1)) <= 0)
             goto last;
@@ -229,7 +233,7 @@ find:
         goto miss;
     call.leave(v1, call.reg(t3) + call.reg(a2));
     call.move(t1, a3);
-    call.leave(v0, call.read<uint32_t>(call.reg(v1)) - 1);
+    call.leave(v0, element<&Pickups::byTypeCount>(call.reg(v1)) - 1);
     {
         const bool more = static_cast<int32_t>(call.reg(t1)) < static_cast<int32_t>(call.reg(v0));
         call.leave(v0, more);
@@ -246,7 +250,7 @@ shift:
     call.leave(v1, call.reg(t5) + call.reg(t0));
     call.leave(t1, call.reg(t1) + 1);
     call.write<uint32_t>(call.reg(a0), call.reg(a2));
-    call.leave(v0, call.read<uint32_t>(call.reg(v1)) - 1);
+    call.leave(v0, element<&Pickups::byTypeCount>(call.reg(v1)) - 1);
     {
         const bool more = static_cast<int32_t>(call.reg(t1)) < static_cast<int32_t>(call.reg(v0));
         call.leave(v0, more);
@@ -263,7 +267,7 @@ shift:
 miss:
     call.leave(v1, call.reg(t3) + call.reg(t1));
     call.leave(a3, call.reg(a3) + 1);
-    call.leave(v0, call.read<uint32_t>(call.reg(v1)));
+    call.leave(v0, element<&Pickups::byTypeCount>(call.reg(v1)));
     {
         const bool more = static_cast<int32_t>(call.reg(a3)) < static_cast<int32_t>(call.reg(v0));
         call.leave(v0, 0x44);
@@ -2167,7 +2171,7 @@ level12Fill1:
     call.leave(v0, call.reg(t2) + call.reg(v0));
     // type: v0 TheGame 0x1a8000
     call.write<uint32_t>(call.reg(s2) - 0x3818, call.reg(a0));
-    call.leave(a1, call.read<uint32_t>(call.reg(v0) + 0x6654));
+    call.leave(a1, as<TheGame>(call.reg(v0) - 0x1a8000)->difficulty);
     goto setSlot0Mode1;
 level12B:
     call.leave(v1, 0x250000);
@@ -2904,8 +2908,8 @@ TMB_ROUTINE(0x1553e0, "CreatePickup__7PickupsiP8_fvector", calls, none)
     call.leave64(a1, as<GameConst>(call.reg(v0) + 0x4780)->pickupAnglesXY);
     call.leave64(a3, as<GameConst>(call.reg(v1) - 0x2ec0)->pickupAnglesZW);
     call.leave(v0, call.reg64(s3) < 0x11ull);
-    call.write<uint64_t>(call.sp(), call.reg64(a1));
-    call.write<uint64_t>(call.sp() + 8, call.reg64(a3));
+    as<PickupsCreatePickupFrame>(call.sp())->anglesXY = call.reg64(a1);
+    as<PickupsCreatePickupFrame>(call.sp())->anglesZW = call.reg64(a3);
     if (call.reg64(v0) == 0)
         goto refuse;
     call.leave(a1, call.reg(s3) - 0xa);
@@ -2941,7 +2945,7 @@ checkUnlock:
     call.leave(a1, sdata->shell);
     call.leave(a0, call.reg(a0) + call.reg(v1));
     call.leave(v0, 0x10000);
-    call.leave(v1, call.read<uint32_t>(call.reg(a0)));
+    call.leave(v1, as<UnlockLevelPair>(call.reg(a0))->first);
     call.leave64(v0, call.reg64(v0) | 0xa1ccull);
     call.leave(a1, call.reg(a1) + call.reg(v0));
     call.leave(v1, call.reg(v1) << 2);
@@ -2991,7 +2995,7 @@ randomised:
     call.leave64(a0, call.reg64(sp) | 0x8ull);
     f[0] = bozo::fmul(ctx, f[0], f[2]);
     f[0] = bozo::fdiv(ctx, f[0], f[1]);
-    call.write<uint32_t>(call.sp() + 8, f[0]);
+    as<PickupsCreatePickupFrame>(call.sp())->heading = f[0];
     if (call.callGuest(8, kBoundFAngle, kAngleBounded)) return;
 angleBounded:
     call.leave(a0, element<&Pickups::kindEpNode>(call.reg(s0) + 0x8));
@@ -3335,7 +3339,7 @@ TMB_ROUTINE(0x155c10, "TakeHit__7PickupsP7VehicleP3_csb", calls, none)
     call.move(fp, a2);
     call.move(s1, a1);
     call.leave(t0, as<Vehicle>(call.reg(s1))->state);
-    call.write<uint32_t>(call.sp(), call.reg(v0));
+    as<PickupsTakeHitFrame>(call.sp())->taken = call.reg(v0);
     call.leave(v0, call.reg(t0) - 0x1);
     call.leave(v0, call.reg64(v0) < 0x2ull);
     call.move(s0, a0);
@@ -3347,7 +3351,7 @@ TMB_ROUTINE(0x155c10, "TakeHit__7PickupsP7VehicleP3_csb", calls, none)
         call.leave(a0, as<HierCsPool>(call.reg(fp))->epNode);
         goto take;
     }
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0xa0));
+    call.leave64(ra, as<PickupsTakeHitFrame>(call.sp())->savedRa);
     if (call.reg64(a3) == 0)
         goto done;
     call.leave(a0, as<HierCsPool>(call.reg(fp))->epNode);
@@ -3361,10 +3365,10 @@ take:
     call.leave(s7, call.reg(v0) - 0x1388);
     call.leave(s2, call.reg(s7) << 2);
     call.leave(v1, call.reg(s2) + call.reg(v1));
-    call.leave(s3, call.read<uint32_t>(call.reg(v1)));
+    call.leave(s3, as<Launcher>(call.reg(v1) - 0x25c)->zoomieFrames);
     if (call.reg64(a1) == 0)
         goto sounded;
-    call.leave(v1, call.read<uint32_t>(call.sp()));
+    call.leave(v1, as<PickupsTakeHitFrame>(call.sp())->taken);
     if (call.reg64(t0) != call.reg64(v1))
     {
         call.leave(v0, call.reg64(s7) < 0x11ull);
@@ -3405,7 +3409,7 @@ kindSlot0:
     }
     call.leave(v0, call.reg(v0) - 0x38f0);
     call.leave(v0, call.reg(s2) + call.reg(v0));
-    call.leave(v1, call.read<uint32_t>(call.reg(v0)));
+    call.leave(v1, as<Launcher>(call.reg(v0) - 0x214)->skillShotCharging);
     call.leave(v1, call.reg(a0) + call.reg(v1));
     call.leave(v0, static_cast<int64_t>(call.reg64(v1)) < 61);
     as<Vehicle>(call.reg(s1))->weaponAmmo[0] = call.reg(v1);
@@ -3448,7 +3452,7 @@ addWeapon:
     // type: v0 GameData 0x17a10
     call.leave(v0, call.reg(s2) + call.reg(v0));
     call.leave(v1, 0x1e);
-    call.leave(a1, call.read<uint32_t>(call.reg(v0)));
+    call.leave(a1, element<&GameData::PICKUP_COUNT>(call.reg(v0)));
     call.leave(s0, call.reg(s0) - call.reg(a0));
     call.leave(s0, call.reg(v1) - call.reg(s0));
     call.leave(v0, static_cast<int64_t>(call.reg64(a1)) < static_cast<int64_t>(call.reg64(s0)));
@@ -3463,7 +3467,7 @@ weaponFull:
     call.leave(v0, 1);
     {
         const bool c = call.reg64(v1) != call.reg64(v0);
-        call.leave(v0, call.read<uint32_t>(call.sp()));
+        call.leave(v0, as<PickupsTakeHitFrame>(call.sp())->taken);
         if (c)
             goto storeWeapon;
     }
@@ -3474,12 +3478,12 @@ weaponFull:
     call.leave(t0, 0);
     if (call.callGuest(8, kAddMessage, kFullMessage)) return;
 fullMessage:
-    call.leave(v0, call.read<uint32_t>(call.sp()));
+    call.leave(v0, as<PickupsTakeHitFrame>(call.sp())->taken);
 storeWeapon:
     call.leave(v1, call.reg(s4) + call.reg(s6));
     if (call.reg64(s0) == 0)
         call.leave64(v0, 0);
-    call.write<uint32_t>(call.sp(), call.reg(v0));
+    as<PickupsTakeHitFrame>(call.sp())->taken = call.reg(v0);
     call.leave(v0, as<Launcher>(call.reg(v1) - 0x190)->weaponAmmo[3]);
     call.leave(v0, call.reg(v0) + call.reg(s0));
     as<Launcher>(call.reg(v1) - 0x190)->weaponAmmo[3] = call.reg(v0);
@@ -3488,19 +3492,19 @@ kindSpecial:
     call.leave(v0, as<Vehicle>(call.reg(s1))->skillShotCharging);
     if (call.reg64(v0) != 0)
     {
-        call.write<uint32_t>(call.sp(), 0);
+        as<PickupsTakeHitFrame>(call.sp())->taken = 0;
         goto taken;
     }
     call.leave(v0, as<Vehicle>(call.reg(s1))->satellitesOut);
     if (call.reg64(v0) != 0)
     {
-        call.write<uint32_t>(call.sp(), 0);
+        as<PickupsTakeHitFrame>(call.sp())->taken = 0;
         goto taken;
     }
     call.leave(v0, as<Vehicle>(call.reg(s1))->zoomiesActive);
     if (call.reg64(v0) != 0)
     {
-        call.write<uint32_t>(call.sp(), 0);
+        as<PickupsTakeHitFrame>(call.sp())->taken = 0;
         goto taken;
     }
     call.leave(a1, as<Vehicle>(call.reg(s1))->weaponAmmo[1]);
@@ -3523,7 +3527,7 @@ specialTotal:
     call.leave(s0, call.reg(s0) - call.reg(a1));
     call.leave(v0, call.reg(s2) + call.reg(v0));
     call.leave(v1, 0x1e);
-    call.leave(a0, call.read<uint32_t>(call.reg(v0)));
+    call.leave(a0, as<Launcher>(call.reg(v0) - 0x214)->skillShotCharging);
     call.leave(s0, call.reg(v1) - call.reg(s0));
     call.leave(v0, static_cast<int64_t>(call.reg64(a0)) < static_cast<int64_t>(call.reg64(s0)));
     if (call.reg64(v0) == 0)
@@ -3622,7 +3626,7 @@ specialCount:
         goto specialCount;
     }
     call.leave(v0, 1);
-    call.leave(v1, call.read<uint32_t>(call.sp()));
+    call.leave(v1, as<PickupsTakeHitFrame>(call.sp())->taken);
     if (call.reg64(s0) != call.reg64(v0))
         goto sound;
     as<Vehicle>(call.reg(s1))->launcherWeapon = call.reg(s3);
@@ -3633,24 +3637,24 @@ specialCount:
     call.move(a1, s1);
     if (call.callGuest(8, kStartAnimation, kSpecialAnimated)) return;
 specialAnimated:
-    call.leave(v1, call.read<uint32_t>(call.sp()));
+    call.leave(v1, as<PickupsTakeHitFrame>(call.sp())->taken);
     goto sound;
 notTaken:
-    call.write<uint32_t>(call.sp(), 0);
+    as<PickupsTakeHitFrame>(call.sp())->taken = 0;
     goto taken;
 kindHealth:
     f[1] = as<Vehicle>(call.reg(s1))->turbo;
     call.leave(at, 0x42c80000); // 100.0f
     f[2] = call.reg(at);
     bozo::fcompare(ctx, bozo::ps2f::lt(f[2], f[1]));
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0xa0));
+    call.leave64(ra, as<PickupsTakeHitFrame>(call.sp())->savedRa);
     if (bozo::fcond(ctx))
         goto done;
     call.leave(v0, 0x250000);
     call.leave(v0, call.reg(v0) - 0x38f0);
     // PICKUP_COUNT;
     call.leave(v0, call.reg(s2) + call.reg(v0));
-    f[0] = call.read<uint32_t>(call.reg(v0));
+    f[0] = as<Launcher>(call.reg(v0) - 0x214)->skillShotCharging;
     f[0] = bozo::ps2f::fromInt(f[0]);
     f[0] = bozo::fadd(ctx, f[1], f[0]);
     bozo::fcompare(ctx, bozo::ps2f::lt(f[2], f[0]));
@@ -3661,7 +3665,7 @@ kindHealth:
     goto taken;
 kindRepair:
     call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(as<Vehicle>(call.reg(s1))->dead)));
-    call.leave(v1, call.read<uint32_t>(call.sp()));
+    call.leave(v1, as<PickupsTakeHitFrame>(call.sp())->taken);
     if (call.reg64(v0) != 0)
         goto sound;
     call.leave(v1, as<Vehicle>(call.reg(s1))->vehicleKind);
@@ -3689,7 +3693,7 @@ repair:
     // type: v0 GameData 0x17a10
     call.move(a0, s1);
     call.leave(v0, call.reg(s2) + call.reg(v0));
-    f[12] = call.read<uint32_t>(call.reg(v0));
+    f[12] = element<&GameData::PICKUP_COUNT>(call.reg(v0));
     f[12] = bozo::ps2f::fromInt(f[12]);
     f[12] = bozo::fmul(ctx, f[12], f[0]);
     if (call.callGuest(8, kVehicleRestoreHealth, kHealthRestored)) return;
@@ -3709,13 +3713,13 @@ kindUnlock10:
         goto unlock10;
     {
         const bool c = call.reg64(v1) != call.reg64(v0);
-        call.leave(v1, call.read<uint32_t>(call.sp()));
+        call.leave(v1, as<PickupsTakeHitFrame>(call.sp())->taken);
         if (c)
             goto sound;
     }
 unlock10:
     call.leave(a0, as<Vehicle>(call.reg(s1))->state);
-    call.leave(v1, call.read<uint32_t>(call.sp()));
+    call.leave(v1, as<PickupsTakeHitFrame>(call.sp())->taken);
     if (call.reg64(a0) != call.reg64(a1))
         goto sound;
     call.leave(v1, sdata->shell);
@@ -3739,13 +3743,13 @@ kindUnlock11:
         goto unlock11;
     {
         const bool c = call.reg64(v1) != call.reg64(v0);
-        call.leave(v1, call.read<uint32_t>(call.sp()));
+        call.leave(v1, as<PickupsTakeHitFrame>(call.sp())->taken);
         if (c)
             goto sound;
     }
 unlock11:
     call.leave(a0, as<Vehicle>(call.reg(s1))->state);
-    call.leave(v1, call.read<uint32_t>(call.sp()));
+    call.leave(v1, as<PickupsTakeHitFrame>(call.sp())->taken);
     if (call.reg64(a0) != call.reg64(a1))
         goto sound;
     call.leave(v1, sdata->shell);
@@ -3770,13 +3774,13 @@ kindUnlock12:
         goto unlock12;
     {
         const bool c = call.reg64(v1) != call.reg64(v0);
-        call.leave(v1, call.read<uint32_t>(call.sp()));
+        call.leave(v1, as<PickupsTakeHitFrame>(call.sp())->taken);
         if (c)
             goto sound;
     }
 unlock12:
     call.leave(a0, as<Vehicle>(call.reg(s1))->state);
-    call.leave(v1, call.read<uint32_t>(call.sp()));
+    call.leave(v1, as<PickupsTakeHitFrame>(call.sp())->taken);
     if (call.reg64(a0) != call.reg64(a1))
         goto sound;
     call.leave(v1, sdata->shell);
@@ -3800,13 +3804,13 @@ kindUnlock13:
         goto unlock13;
     {
         const bool c = call.reg64(v1) != call.reg64(v0);
-        call.leave(v1, call.read<uint32_t>(call.sp()));
+        call.leave(v1, as<PickupsTakeHitFrame>(call.sp())->taken);
         if (c)
             goto sound;
     }
 unlock13:
     call.leave(a0, as<Vehicle>(call.reg(s1))->state);
-    call.leave(v1, call.read<uint32_t>(call.sp()));
+    call.leave(v1, as<PickupsTakeHitFrame>(call.sp())->taken);
     if (call.reg64(a0) != call.reg64(a1))
         goto sound;
     call.leave(v1, sdata->shell);
@@ -3830,13 +3834,13 @@ kindUnlock14:
         goto unlock14;
     {
         const bool c = call.reg64(v1) != call.reg64(v0);
-        call.leave(v1, call.read<uint32_t>(call.sp()));
+        call.leave(v1, as<PickupsTakeHitFrame>(call.sp())->taken);
         if (c)
             goto sound;
     }
 unlock14:
     call.leave(a0, as<Vehicle>(call.reg(s1))->state);
-    call.leave(v1, call.read<uint32_t>(call.sp()));
+    call.leave(v1, as<PickupsTakeHitFrame>(call.sp())->taken);
     if (call.reg64(a0) != call.reg64(a1))
         goto sound;
     call.leave(v1, sdata->shell);
@@ -3860,13 +3864,13 @@ kindUnlock15:
         goto unlock15;
     {
         const bool c = call.reg64(v1) != call.reg64(v0);
-        call.leave(v1, call.read<uint32_t>(call.sp()));
+        call.leave(v1, as<PickupsTakeHitFrame>(call.sp())->taken);
         if (c)
             goto sound;
     }
 unlock15:
     call.leave(a0, as<Vehicle>(call.reg(s1))->state);
-    call.leave(v1, call.read<uint32_t>(call.sp()));
+    call.leave(v1, as<PickupsTakeHitFrame>(call.sp())->taken);
     if (call.reg64(a0) != call.reg64(a1))
         goto sound;
     call.leave(v1, sdata->shell);
@@ -3890,13 +3894,13 @@ kindUnlock16:
         goto unlock16;
     {
         const bool c = call.reg64(v1) != call.reg64(v0);
-        call.leave(v1, call.read<uint32_t>(call.sp()));
+        call.leave(v1, as<PickupsTakeHitFrame>(call.sp())->taken);
         if (c)
             goto sound;
     }
 unlock16:
     call.leave(a0, as<Vehicle>(call.reg(s1))->state);
-    call.leave(v1, call.read<uint32_t>(call.sp()));
+    call.leave(v1, as<PickupsTakeHitFrame>(call.sp())->taken);
     if (call.reg64(a0) != call.reg64(a1))
         goto sound;
     call.leave(v1, sdata->shell);
@@ -3907,7 +3911,7 @@ unlock16:
     as<ShellInfo>(call.reg(v1) - 0x18000)->unlockPending = call.reg(a0);
     as<ShellInfo>(call.reg(v1) - 0x18000)->levelLocked[14] = 0;
 taken:
-    call.leave(v1, call.read<uint32_t>(call.sp()));
+    call.leave(v1, as<PickupsTakeHitFrame>(call.sp())->taken);
 sound:
     call.move(a0, s1);
     if (call.reg64(v1) == 0)
@@ -3916,17 +3920,17 @@ sound:
     call.move(a1, s7);
     if (call.callGuest(8, kSoundPlayPickupSound, kSounded)) return;
 sounded:
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0xa0));
+    call.leave64(ra, as<PickupsTakeHitFrame>(call.sp())->savedRa);
 done:
-    call.leave64(fp, call.read<uint64_t>(call.sp() + 0x90));
-    call.leave64(s7, call.read<uint64_t>(call.sp() + 0x80));
-    call.leave64(s6, call.read<uint64_t>(call.sp() + 0x70));
-    call.leave64(s5, call.read<uint64_t>(call.sp() + 0x60));
-    call.leave64(s4, call.read<uint64_t>(call.sp() + 0x50));
-    call.leave64(s3, call.read<uint64_t>(call.sp() + 0x40));
-    call.leave64(s2, call.read<uint64_t>(call.sp() + 0x30));
-    call.leave64(s1, call.read<uint64_t>(call.sp() + 0x20));
-    call.leave64(s0, call.read<uint64_t>(call.sp() + 0x10));
+    call.leave64(fp, as<PickupsTakeHitFrame>(call.sp())->savedFp);
+    call.leave64(s7, as<PickupsTakeHitFrame>(call.sp())->savedS7);
+    call.leave64(s6, as<PickupsTakeHitFrame>(call.sp())->savedS6);
+    call.leave64(s5, as<PickupsTakeHitFrame>(call.sp())->savedS5);
+    call.leave64(s4, as<PickupsTakeHitFrame>(call.sp())->savedS4);
+    call.leave64(s3, as<PickupsTakeHitFrame>(call.sp())->savedS3);
+    call.leave64(s2, as<PickupsTakeHitFrame>(call.sp())->savedS2);
+    call.leave64(s1, as<PickupsTakeHitFrame>(call.sp())->savedS1);
+    call.leave64(s0, as<PickupsTakeHitFrame>(call.sp())->savedS0);
     call.leave(sp, call.sp() + 0xb0);
     return;
 }
@@ -3968,10 +3972,10 @@ TMB_ROUTINE(0x1562c0, "GetClosestPickup__7PickupsP8_fvectori", calls, none)
     call.open64(0xb0, {{s7, 0x70}, {s6, 0x60}, {s2, 0x20}, {ra, 0x90}, {fp, 0x80}, {s5, 0x50}, {s4, 0x40}, {s3, 0x30}, {s1, 0x10}});
     call.leave(s7, 0xffffffff);
     call.move(s6, a1);
-    call.write<uint32_t>(call.sp() + 0xa0, f[20]);
+    as<PickupsGetClosestPickupFrame>(call.sp())->savedF20 = f[20];
     call.move(s2, a0);
     f[20] = call.read<uint32_t>(0x4f8d38); // 1e+08f
-    call.write<uint64_t>(call.sp(), call.reg64(s0));
+    as<PickupsGetClosestPickupFrame>(call.sp())->savedS0 = call.reg64(s0);
     if (static_cast<int64_t>(call.reg64(a2)) >= 0)
         goto byKind;
     call.leave(v1, as<TheGame>(call.reg(s2) - 0x19be40)->pickupCount);
@@ -4069,17 +4073,17 @@ found:
     // type: v1 PickupSlot -0x44
     call.leave(v0, as<PickupSlot>(call.reg(v1) + 0x44)->cs);
 done:
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x90));
-    call.leave64(fp, call.read<uint64_t>(call.sp() + 0x80));
-    call.leave64(s7, call.read<uint64_t>(call.sp() + 0x70));
-    call.leave64(s6, call.read<uint64_t>(call.sp() + 0x60));
-    call.leave64(s5, call.read<uint64_t>(call.sp() + 0x50));
-    call.leave64(s4, call.read<uint64_t>(call.sp() + 0x40));
-    call.leave64(s3, call.read<uint64_t>(call.sp() + 0x30));
-    call.leave64(s2, call.read<uint64_t>(call.sp() + 0x20));
-    call.leave64(s1, call.read<uint64_t>(call.sp() + 0x10));
-    call.leave64(s0, call.read<uint64_t>(call.sp()));
-    f[20] = call.read<uint32_t>(call.sp() + 0xa0);
+    call.leave64(ra, as<PickupsGetClosestPickupFrame>(call.sp())->savedRa);
+    call.leave64(fp, as<PickupsGetClosestPickupFrame>(call.sp())->savedFp);
+    call.leave64(s7, as<PickupsGetClosestPickupFrame>(call.sp())->savedS7);
+    call.leave64(s6, as<PickupsGetClosestPickupFrame>(call.sp())->savedS6);
+    call.leave64(s5, as<PickupsGetClosestPickupFrame>(call.sp())->savedS5);
+    call.leave64(s4, as<PickupsGetClosestPickupFrame>(call.sp())->savedS4);
+    call.leave64(s3, as<PickupsGetClosestPickupFrame>(call.sp())->savedS3);
+    call.leave64(s2, as<PickupsGetClosestPickupFrame>(call.sp())->savedS2);
+    call.leave64(s1, as<PickupsGetClosestPickupFrame>(call.sp())->savedS1);
+    call.leave64(s0, as<PickupsGetClosestPickupFrame>(call.sp())->savedS0);
+    f[20] = as<PickupsGetClosestPickupFrame>(call.sp())->savedF20;
     call.leave(sp, call.sp() + 0xb0);
     return;
 }

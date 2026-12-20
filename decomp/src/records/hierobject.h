@@ -65,13 +65,12 @@ namespace tmb::decomp::records
                 float colorScale;                // +0x4c colour w scale, times f20/f22 (pktAddVu1ObjAsm)
             };
         };
-        int16_t textureIds;                      // +0x50 texture index array (u16 each, count at +0x5a) walked by the texmActivateTextureAsm loop and the mip tag loop
-        uint8_t pad1[0x8];
+        int16_t textureIds[5];                   // +0x50
         int16_t lightCount;                      // +0x5a number of 48-byte lights from +0x70
-        uint8_t pad2[0x8];
+        uint8_t pad1[0x8];
         uint32_t skeleton;                       // +0x64 Skeleton* for skinned objects; non-zero calls skeletonTraverse(skeleton, +0x68, s7)
         uint32_t skeletonSet;                    // +0x68 the skin set index passed to skeletonTraverse
-        uint8_t pad3[0x4];
+        uint8_t pad2[0x4];
         uint32_t tex0Lo;                         // +0x70 first texture's TEX0 low word (texture regs at +0x70 + 0x30 i); particleParseTexture copies it
         uint32_t tex0Hi;                         // +0x74 first texture's TEX0 high word (particleParseTexture)
     };

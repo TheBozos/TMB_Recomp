@@ -1,0 +1,5 @@
+# HighwayCarSpawn: a HighwayDirector's spawn state for one followed player car (12 bytes from +0xc, one per car)
+instances 0 c 0
+0 uint32_t segment the car's last segment (getVehicleSegment); a new one repopulates (update)
+4 uint32_t spawnClock (float) counts up; past 58 the segment behind is refilled, then 0 (update)
+8 uint32_t spawnCredit (float) mathfRandf(0, 1) on a new segment, +density per lane; a spawn takes 1 (update)

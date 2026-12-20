@@ -12,11 +12,13 @@ using tmb::decomp::records::GameData;
 #include <bit>
 using tmb::decomp::sdata;
 #include "tmb/decomp/routine.h"
+#include "frames/thunderstorm.h"
 #include "records/FVector.h"
 #include "bozo/recomp.h"
 
 namespace sym = tmb::decomp::symbols;
 using tmb::decomp::Call;
+using namespace tmb::decomp::frames;
 using tmb::decomp::records::FVector;
 
 // thunderstormInit()
@@ -103,7 +105,7 @@ TMB_ROUTINE(0x189050, "thunderstormCreate__FP8_fvectorf", calls, none)
         call.open64(0x50, {{s1, 0x20}, {ra, 0x30}, {s0, 0x10}});
         const uint32_t handle = sdata->ThunderstormHandle;
         call.leave(v1, handle);
-        call.write<uint32_t>(call.sp() + 0x40, f[20]);
+        as<ThunderstormCreateFrame>(call.sp())->savedF20 = f[20];
         call.leave(v0, 0xffffffffu);
         call.move(s1, a0);
         f[20] = f[12];
@@ -118,7 +120,7 @@ TMB_ROUTINE(0x189050, "thunderstormCreate__FP8_fvectorf", calls, none)
     }
     case kCleared:
         call.leave(s0, sym::smoothCloudPos);
-        call.write<uint32_t>(call.sp() + 8, f[20]);
+        as<ThunderstormCreateFrame>(call.sp())->paramSize = f[20];
         call.move(a1, s1);
         sdata->cloudPos_4fbe10 = call.reg(s1);
         call.move(a0, s0);
@@ -145,7 +147,7 @@ TMB_ROUTINE(0x189050, "thunderstormCreate__FP8_fvectorf", calls, none)
         return;
     }
 done:
-    f[20] = call.read<uint32_t>(call.sp() + 0x40);
+    f[20] = as<ThunderstormCreateFrame>(call.sp())->savedF20;
     call.close64(0x50, {{ra, 0x30}, {s1, 0x20}, {s0, 0x10}});
     sdata->LightningStrikeTime = 0;
     sdata->LightningNumTargets = 0;
@@ -227,17 +229,17 @@ TMB_ROUTINE(0x189160, "thunderstormUpdate__Fv", calls, none)
     }
     call.leave(v0, sdata->shapeCount);
     call.leave(sp, call.sp() - 0xb0);
-    call.write<uint64_t>(call.sp() + 0x50, call.reg64(s2));
+    as<ThunderstormUpdateFrame>(call.sp())->savedS2 = call.reg64(s2);
     call.leave(v0, call.reg(v0) + 1);
     call.leave(a0, sdata->ThunderstormHandle);
-    call.write<uint64_t>(call.sp() + 0xa0, call.reg64(ra));
+    as<ThunderstormUpdateFrame>(call.sp())->savedRa = call.reg64(ra);
     call.leave(s2, 0xffffffff);
-    call.write<uint64_t>(call.sp() + 0x90, call.reg64(s6));
-    call.write<uint64_t>(call.sp() + 0x80, call.reg64(s5));
-    call.write<uint64_t>(call.sp() + 0x70, call.reg64(s4));
-    call.write<uint64_t>(call.sp() + 0x60, call.reg64(s3));
-    call.write<uint64_t>(call.sp() + 0x40, call.reg64(s1));
-    call.write<uint64_t>(call.sp() + 0x30, call.reg64(s0));
+    as<ThunderstormUpdateFrame>(call.sp())->savedS6 = call.reg64(s6);
+    as<ThunderstormUpdateFrame>(call.sp())->savedS5 = call.reg64(s5);
+    as<ThunderstormUpdateFrame>(call.sp())->savedS4 = call.reg64(s4);
+    as<ThunderstormUpdateFrame>(call.sp())->savedS3 = call.reg64(s3);
+    as<ThunderstormUpdateFrame>(call.sp())->savedS1 = call.reg64(s1);
+    as<ThunderstormUpdateFrame>(call.sp())->savedS0 = call.reg64(s0);
     sdata->shapeCount = call.reg(v0);
     if (call.reg64(a0) == call.reg64(s2))
         goto done;
@@ -322,8 +324,8 @@ afterRandPairColor:
     call.leave(at, 0x3e000000); // 0.125f
     f[13] = call.reg(at);
     call.leave(a0, 1);
-    call.write<uint32_t>(call.sp() + 4, call.reg(v0));
-    call.write<uint32_t>(call.sp(), call.reg(v0));
+    as<ThunderstormUpdateFrame>(call.sp())->pairColorB = call.reg(v0);
+    as<ThunderstormUpdateFrame>(call.sp())->pairColorA = call.reg(v0);
     if (call.callGuest(8, kParticleElectricArcPairs, kAfterParticleElectricArcPairs)) return;
 afterParticleElectricArcPairs:
     call.move(s3, v0);
@@ -341,7 +343,7 @@ afterRandPairShape:
     sdata->LightningStrikeShape = call.reg(v0);
     call.leave(a1, call.read<uint32_t>(call.reg(s5) + 0x2d60));
 pairs:
-    call.leave(a0, call.sp() + 0x10);
+    call.leave(a0, call.sp() + offsetof(ThunderstormUpdateFrame, cloudX));
     call.leave(s1, sdata->LightningStrikeShape);
     call.leave(a2, call.reg(s5) + 0x2cf0);
     if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector2)) return;
@@ -351,23 +353,23 @@ afterMathfAddVector2:
     if (static_cast<int64_t>(call.reg64(v0)) <= 0)
         goto noTargets;
     call.leave(s4, 0x480000);
-    call.leave(s2, call.sp() + 0x20);
+    call.leave(s2, call.sp() + offsetof(ThunderstormUpdateFrame, targetX));
     call.leave(s6, 0x480000);
     call.leave(v1, call.reg(s0) << 2);
 nextTarget:
     call.leave(v0, call.reg(s4) + 0x61f0);
     call.leave(v1, call.reg(v1) + call.reg(v0));
-    f[3] = call.read<uint32_t>(call.sp() + 0x10);
+    f[3] = as<ThunderstormUpdateFrame>(call.sp())->cloudX;
     call.leave(t0, call.read<uint32_t>(call.reg(v1)));
     call.leave(v0, 0x41c60000);
     f[5] = call.read<uint32_t>(0x4f93cc); // 0.2f
     call.leave64(v0, call.reg64(v0) | 0x4e6dull);
     f[0] = std::bit_cast<uint32_t>(as<FVector>(call.reg(t0))->x);
     call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(s1), call.reg(v0)));
-    f[2] = call.read<uint32_t>(call.sp() + 0x14);
+    f[2] = as<ThunderstormUpdateFrame>(call.sp())->cloudY;
     call.move(a2, t0);
     f[0] = bozo::fsub(ctx, f[0], f[3]);
-    f[1] = call.read<uint32_t>(call.sp() + 0x18);
+    f[1] = as<ThunderstormUpdateFrame>(call.sp())->cloudZ;
     call.leave(at, 0x42480000); // 50.0f
     f[4] = call.reg(at);
     call.move(a0, s3);
@@ -378,13 +380,13 @@ nextTarget:
     f[1] = bozo::fadd(ctx, f[1], f[4]);
     call.leave(s0, call.reg(s0) + 1);
     f[3] = bozo::fadd(ctx, f[3], f[0]);
-    call.write<uint32_t>(call.sp() + 0x20, f[3]);
+    as<ThunderstormUpdateFrame>(call.sp())->targetX = f[3];
     f[0] = std::bit_cast<uint32_t>(as<FVector>(call.reg(t0))->y);
-    call.write<uint32_t>(call.sp() + 0x28, f[1]);
+    as<ThunderstormUpdateFrame>(call.sp())->targetZ = f[1];
     f[0] = bozo::fsub(ctx, f[0], f[2]);
     f[0] = bozo::fmul(ctx, f[0], f[5]);
     f[2] = bozo::fadd(ctx, f[2], f[0]);
-    call.write<uint32_t>(call.sp() + 0x24, f[2]);
+    as<ThunderstormUpdateFrame>(call.sp())->targetY = f[2];
     if (call.callGuest(8, kParticleElectricArcAddPair, kAfterParticleElectricArcAddPair)) return;
 afterParticleElectricArcAddPair:
     call.leave(v0, sdata->LightningNumTargets);
@@ -536,14 +538,14 @@ afterCosf:
     f[1] = bozo::fsub(ctx, f[1], f[0]);
     as<GameData>(call.reg(s1) - 0x2514e0)->smoothCloudPos[2] = f[1];
 done:
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0xa0));
-    call.leave64(s6, call.read<uint64_t>(call.sp() + 0x90));
-    call.leave64(s5, call.read<uint64_t>(call.sp() + 0x80));
-    call.leave64(s4, call.read<uint64_t>(call.sp() + 0x70));
-    call.leave64(s3, call.read<uint64_t>(call.sp() + 0x60));
-    call.leave64(s2, call.read<uint64_t>(call.sp() + 0x50));
-    call.leave64(s1, call.read<uint64_t>(call.sp() + 0x40));
-    call.leave64(s0, call.read<uint64_t>(call.sp() + 0x30));
+    call.leave64(ra, as<ThunderstormUpdateFrame>(call.sp())->savedRa);
+    call.leave64(s6, as<ThunderstormUpdateFrame>(call.sp())->savedS6);
+    call.leave64(s5, as<ThunderstormUpdateFrame>(call.sp())->savedS5);
+    call.leave64(s4, as<ThunderstormUpdateFrame>(call.sp())->savedS4);
+    call.leave64(s3, as<ThunderstormUpdateFrame>(call.sp())->savedS3);
+    call.leave64(s2, as<ThunderstormUpdateFrame>(call.sp())->savedS2);
+    call.leave64(s1, as<ThunderstormUpdateFrame>(call.sp())->savedS1);
+    call.leave64(s0, as<ThunderstormUpdateFrame>(call.sp())->savedS0);
     call.leave(sp, call.sp() + 0xb0);
     return;
 }

@@ -1,0 +1,15 @@
+# watow.cpp's stack frames: offsets from sp once the routine opened its frame
+frame InitWaterTowerAfter__10WaterTower WaterTowerInitWaterTowerAfterFrame 30
+0 uint64_t savedS0
+10 uint64_t savedRa
+20 uint32_t savedF20 (float)
+
+frame UpdateWaterTower__10WaterTower WaterTowerUpdateWaterTowerFrame 10
+0 uint64_t savedRa
+
+frame UpdateFalling__10WaterTower WaterTowerUpdateFallingFrame 50
+10 uint64_t savedS0
+20 uint64_t savedS1
+30 uint64_t savedRa
+40 uint32_t savedF20 (float)
+48 uint32_t savedF21 (float)

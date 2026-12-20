@@ -5,12 +5,14 @@
 #include <bit>
 using tmb::decomp::sdata;
 #include "tmb/decomp/routine.h"
+#include "frames/freewaytrain.h"
 #include "records/HierCsPool.h"
 #include "records/FreewayTrainCar.h"
 #include "bozo/recomp.h"
 
 namespace sym = tmb::decomp::symbols;
 using tmb::decomp::Call;
+using namespace tmb::decomp::frames;
 using tmb::decomp::records::HierCsPool;
 using tmb::decomp::as;
 using tmb::decomp::records::FreewayTrainCar;
@@ -160,7 +162,7 @@ TMB_ROUTINE(0x12e200, "initBefore__12FreewayTrain", calls, none)
         call.leave(s0, call.reg(s0) + 0x60);
         const bool more = static_cast<int32_t>(call.reg(s0)) < static_cast<int32_t>(call.reg(s1));
         call.leave(v0, more);
-        call.leave64(ra, call.read<uint64_t>(call.sp() + 0x20));
+        call.leave64(ra, as<FreewayTrainInitBeforeFrame>(call.sp())->savedRa);
         if (!more)
             break;
         if (call.checkpoint(32, kLoop))
@@ -204,7 +206,7 @@ TMB_ROUTINE(0x12e240, "initAfter__12FreewayTrain", calls, none)
         call.leave(s0, call.reg(s0) + 0x60);
         const bool more = static_cast<int32_t>(call.reg(s0)) < static_cast<int32_t>(call.reg(s1));
         call.leave(v0, more);
-        call.leave64(ra, call.read<uint64_t>(call.sp() + 0x20));
+        call.leave64(ra, as<FreewayTrainInitAfterFrame>(call.sp())->savedRa);
         if (!more)
             break;
         if (call.checkpoint(32, kLoop))
@@ -275,7 +277,7 @@ TMB_ROUTINE(0x12e390, "BlowUpCar__12FreewayTrainP9_hierheadifP8_fvector", calls,
     if (call.from == 0)
     {
         call.open64(0x60, {{s3, 0x30}, {s2, 0x20}, {s1, 0x10}, {s0, 0}, {ra, 0x40}});
-        call.write<uint32_t>(call.sp() + 0x50, f[20]);
+        as<FreewayTrainBlowUpCarFrame>(call.sp())->savedF20 = f[20];
         call.move(s3, a1);
         call.move(s2, a3);
         call.move(s1, a0);
@@ -306,7 +308,7 @@ TMB_ROUTINE(0x12e390, "BlowUpCar__12FreewayTrainP9_hierheadifP8_fvector", calls,
         if (call.checkpoint(32, kLoop))
             return;
     }
-    f[20] = call.read<uint32_t>(call.sp() + 0x50);
+    f[20] = as<FreewayTrainBlowUpCarFrame>(call.sp())->savedF20;
     call.close64(0x60, {{ra, 0x40}, {s3, 0x30}, {s2, 0x20}, {s1, 0x10}, {s0, 0}});
 }
 TMB_RESUMES(0x12e390, 0x12e3c0u, 0x12e3dcu);
@@ -391,7 +393,7 @@ TMB_ROUTINE(0x12e280, "update__12FreewayTrain", calls, none)
         call.leave(s0, call.reg(s0) + 0x60);
         const bool more = static_cast<int32_t>(call.reg(s0)) < static_cast<int32_t>(call.reg(s1));
         call.leave(v0, more);
-        call.leave64(ra, call.read<uint64_t>(call.sp() + 0x30));
+        call.leave64(ra, as<FreewayTrainUpdateFrame>(call.sp())->savedRa);
         if (!more)
             break;
         if (call.checkpoint(32, kUpdateLoop))
@@ -441,7 +443,7 @@ TMB_ROUTINE(0x12e8b0, "blowUpCar__15FreewayTrainCarP9_hierheadfP8_fvectori", cal
     call.leave(v1, 0);
     as<FreewayTrainCar>(call.reg(s0))->frames = 0;
 checkIdle:
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x20));
+    call.leave64(ra, as<FreewayTrainCarBlowUpCarFrame>(call.sp())->savedRa);
     if (call.reg64(v1) != 0)
         goto done;
     call.leave(v1, 1);
@@ -465,10 +467,10 @@ afterMathfScaleVector:
     if (call.callGuest(8, kMathfCopyVector, kAfterMathfCopyVector)) return;
 afterMathfCopyVector:
     as<FreewayTrainCar>(call.reg(s0))->carIndex = call.reg(s1);
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x20));
+    call.leave64(ra, as<FreewayTrainCarBlowUpCarFrame>(call.sp())->savedRa);
 done:
-    call.leave64(s1, call.read<uint64_t>(call.sp() + 0x10));
-    call.leave64(s0, call.read<uint64_t>(call.sp()));
+    call.leave64(s1, as<FreewayTrainCarBlowUpCarFrame>(call.sp())->savedS1);
+    call.leave64(s0, as<FreewayTrainCarBlowUpCarFrame>(call.sp())->savedS0);
     call.leave(sp, call.sp() + 0x30);
     return;
 }
@@ -595,7 +597,7 @@ TMB_ROUTINE(0x12e788, "finishExplosion__15FreewayTrainCarP8_fvectorb", calls, no
     call.move(s3, a1);
     call.move(s2, a0);
     call.move(a0, sp);
-    call.write<uint32_t>(call.sp() + 0x70, f[20]);
+    as<FreewayTrainCarFinishExplosionFrame>(call.sp())->savedF20 = f[20];
     call.move(s0, a2);
     f[20] = 0;
     call.leave(v0, as<FreewayTrainCar>(call.reg(s2))->hier);
@@ -607,7 +609,7 @@ TMB_ROUTINE(0x12e788, "finishExplosion__15FreewayTrainCarP8_fvectorb", calls, no
     f[14] = f[20];
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector)) return;
 afterMathfSetFVector:
-    call.leave(s1, call.sp() + 0x10);
+    call.leave(s1, call.sp() + offsetof(FreewayTrainCarFinishExplosionFrame, debrisVelocity));
     call.leave(a1, call.reg(s2) + 0x10);
     call.move(a0, s1);
     if (call.callGuest(8, kMathfCopyVector, kAfterMathfCopyVector)) return;
@@ -660,12 +662,12 @@ afterPlayDestructibleSound1:
     call.leave(t0, 0x7d0);
     if (call.callGuest(8, kPlayDestructibleSound, kAfterPlayDestructibleSound2)) return;
 afterPlayDestructibleSound2:
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x60));
-    call.leave64(s3, call.read<uint64_t>(call.sp() + 0x50));
-    call.leave64(s2, call.read<uint64_t>(call.sp() + 0x40));
-    call.leave64(s1, call.read<uint64_t>(call.sp() + 0x30));
-    call.leave64(s0, call.read<uint64_t>(call.sp() + 0x20));
-    f[20] = call.read<uint32_t>(call.sp() + 0x70);
+    call.leave64(ra, as<FreewayTrainCarFinishExplosionFrame>(call.sp())->savedRa);
+    call.leave64(s3, as<FreewayTrainCarFinishExplosionFrame>(call.sp())->savedS3);
+    call.leave64(s2, as<FreewayTrainCarFinishExplosionFrame>(call.sp())->savedS2);
+    call.leave64(s1, as<FreewayTrainCarFinishExplosionFrame>(call.sp())->savedS1);
+    call.leave64(s0, as<FreewayTrainCarFinishExplosionFrame>(call.sp())->savedS0);
+    f[20] = as<FreewayTrainCarFinishExplosionFrame>(call.sp())->savedF20;
     call.leave(sp, call.sp() + 0x80);
     return;
 }
@@ -750,9 +752,9 @@ TMB_ROUTINE(0x12e408, "update__15FreewayTrainCar", calls, none)
     }
     call.open64(0xd0, {{s2, 0x80}, {ra, 0xa0}, {s3, 0x90}, {s1, 0x70}, {s0, 0x60}});
     call.move(s2, a0);
-    call.write<uint32_t>(call.sp() + 0xc0, f[22]);
-    call.write<uint32_t>(call.sp() + 0xb8, f[21]);
-    call.write<uint32_t>(call.sp() + 0xb0, f[20]);
+    as<FreewayTrainCarUpdateFrame>(call.sp())->savedF22 = f[22];
+    as<FreewayTrainCarUpdateFrame>(call.sp())->savedF21 = f[21];
+    as<FreewayTrainCarUpdateFrame>(call.sp())->savedF20 = f[20];
     call.leave(v1, as<FreewayTrainCar>(call.reg(s2))->state);
     call.leave(v0, 1);
     if (call.reg64(v1) != 0)
@@ -769,13 +771,13 @@ afterMathfSubVector:
     call.leave(a1, call.reg(a1) + 0x30);
     if (call.callGuest(8, kMathfCopyVector, kAfterMathfCopyVector1)) return;
 afterMathfCopyVector1:
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0xa0));
+    call.leave64(ra, as<FreewayTrainCarUpdateFrame>(call.sp())->savedRa);
     goto done;
 checkBlown:
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0xa0));
+    call.leave64(ra, as<FreewayTrainCarUpdateFrame>(call.sp())->savedRa);
     if (call.reg64(v1) != call.reg64(v0))
         goto done;
-    call.leave(s0, call.sp() + 0x40);
+    call.leave(s0, call.sp() + offsetof(FreewayTrainCarUpdateFrame, step));
     call.leave(s1, call.reg(s2) + 0x10);
     call.leave(at, 0x40a00000); // 5.0f
     f[12] = call.reg(at);
@@ -837,7 +839,7 @@ afterMathfMulMatrix1:
     if (call.callGuest(8, kMathfMulMatrix, kAfterMathfMulMatrix2)) return;
 afterMathfMulMatrix2:
     call.leave(a1, as<FreewayTrainCar>(call.reg(s2))->hier);
-    call.leave(s0, call.sp() + 0x50);
+    call.leave(s0, call.sp() + offsetof(FreewayTrainCarUpdateFrame, explodePosition));
     call.move(a0, s0);
     call.leave(a1, call.reg(a1) + 0x10);
     if (call.callGuest(8, kMathfCopyVector, kAfterMathfCopyVector2)) return;
@@ -848,7 +850,7 @@ afterMathfCopyVector2:
     f[13] = call.reg(at);
      if (call.callGuest(8, kMathfRandf, kAfterMathfRandf1)) return;
 afterMathfRandf1:
-    f[1] = call.read<uint32_t>(call.sp() + 0x54);
+    f[1] = as<FreewayTrainCarUpdateFrame>(call.sp())->explodePosY;
     call.leave(v0, 0x230000);
     call.leave(a0, as<FreewayTrainCar>(call.reg(s2))->carIndex);
     call.leave(v0, call.reg(v0) + 0x5380);
@@ -858,7 +860,7 @@ afterMathfRandf1:
     call.leave(v1, call.reg(a0) << 2);
     call.leave(v0, call.reg(v1) + call.reg(v0));
     call.leave(a2, call.read<uint32_t>(call.reg(v0)));
-    call.write<uint32_t>(call.sp() + 0x54, f[1]);
+    as<FreewayTrainCarUpdateFrame>(call.sp())->explodePosY = f[1];
     if (call.reg64(a2) != call.reg64(a1))
         goto notExplodeFrame;
     call.leave(v0, 0x230000);
@@ -1001,15 +1003,15 @@ afterFinishExplosion:
 countFrame:
     call.leave(v0, call.reg(a1) + 1);
     as<FreewayTrainCar>(call.reg(s2))->frames = call.reg(v0);
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0xa0));
+    call.leave64(ra, as<FreewayTrainCarUpdateFrame>(call.sp())->savedRa);
 done:
-    call.leave64(s3, call.read<uint64_t>(call.sp() + 0x90));
-    call.leave64(s2, call.read<uint64_t>(call.sp() + 0x80));
-    call.leave64(s1, call.read<uint64_t>(call.sp() + 0x70));
-    call.leave64(s0, call.read<uint64_t>(call.sp() + 0x60));
-    f[22] = call.read<uint32_t>(call.sp() + 0xc0);
-    f[21] = call.read<uint32_t>(call.sp() + 0xb8);
-    f[20] = call.read<uint32_t>(call.sp() + 0xb0);
+    call.leave64(s3, as<FreewayTrainCarUpdateFrame>(call.sp())->savedS3);
+    call.leave64(s2, as<FreewayTrainCarUpdateFrame>(call.sp())->savedS2);
+    call.leave64(s1, as<FreewayTrainCarUpdateFrame>(call.sp())->savedS1);
+    call.leave64(s0, as<FreewayTrainCarUpdateFrame>(call.sp())->savedS0);
+    f[22] = as<FreewayTrainCarUpdateFrame>(call.sp())->savedF22;
+    f[21] = as<FreewayTrainCarUpdateFrame>(call.sp())->savedF21;
+    f[20] = as<FreewayTrainCarUpdateFrame>(call.sp())->savedF20;
     call.leave(sp, call.sp() + 0xd0);
     return;
 }

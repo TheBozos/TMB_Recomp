@@ -13,11 +13,13 @@ using tmb::decomp::records::Vehicle;
 using tmb::decomp::sdata;
 #include "tmb/decomp/ps2float.h"
 #include "tmb/decomp/routine.h"
+#include "frames/player.h"
 #include "bozo/recomp.h"
 
 namespace sym = tmb::decomp::symbols;
 namespace ps2 = tmb::decomp::ps2;
 using tmb::decomp::Call;
+using namespace tmb::decomp::frames;
 
 // playerTimeButtonPressed__7VehiclePiT1PcT3
 TMB_ROUTINE(0x1577c8, "playerTimeButtonPressed__7VehiclePiT1PcT3", leaf, v0)
@@ -470,7 +472,7 @@ TMB_ROUTINE(0x156810, "playerUpdateInputs__7Vehicle", calls, none)
     call.open64(0x70, {{s4, 0x40}, {s0, 0}, {ra, 0x50}, {s3, 0x30}, {s2, 0x20}, {s1, 0x10}});
     call.leave(s4, 0);
     call.move(s0, a0);
-    call.write<uint32_t>(call.sp() + 0x60, f[20]);
+    as<VehiclePlayerUpdateInputsFrame>(call.sp())->savedF20 = f[20];
     call.leave(a0, as<Vehicle>(call.reg(s0))->playerIndex);
     if (call.callGuest(8, kInputGetPlayerPad, kPadFound)) return;
 padFound:
@@ -1719,12 +1721,12 @@ readR1:
     call.move(a1, s2);
     if (call.callGuest(8, kInputGetInput, kReadR2)) return;
 readR2:
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x50));
+    call.leave64(ra, as<VehiclePlayerUpdateInputsFrame>(call.sp())->savedRa);
     if (call.reg64(v0) != 0)
         goto done;
 checkMenu:
     call.leave(v0, as<Vehicle>(call.reg(s0))->caughtInTrap);
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x50));
+    call.leave64(ra, as<VehiclePlayerUpdateInputsFrame>(call.sp())->savedRa);
     if (call.reg64(v0) != 0)
         goto done;
     call.move(a1, s2);
@@ -1736,21 +1738,21 @@ read595:
     if (call.reg64(v1) == 0)
         goto splitToggled2;
     call.leave(v0, as<Vehicle>(call.reg(s0))->prevMask1000);
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x50));
+    call.leave64(ra, as<VehiclePlayerUpdateInputsFrame>(call.sp())->savedRa);
     if (call.reg64(v0) != 0)
         goto done;
     call.leave(a0, 1);
     call.leave(a1, 0);
     if (call.callGuest(8, kViewToggleSplitScreen, kSplitToggled2)) return;
 splitToggled2:
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x50));
+    call.leave64(ra, as<VehiclePlayerUpdateInputsFrame>(call.sp())->savedRa);
 done:
-    call.leave64(s4, call.read<uint64_t>(call.sp() + 0x40));
-    call.leave64(s3, call.read<uint64_t>(call.sp() + 0x30));
-    call.leave64(s2, call.read<uint64_t>(call.sp() + 0x20));
-    call.leave64(s1, call.read<uint64_t>(call.sp() + 0x10));
-    call.leave64(s0, call.read<uint64_t>(call.sp()));
-    f[20] = call.read<uint32_t>(call.sp() + 0x60);
+    call.leave64(s4, as<VehiclePlayerUpdateInputsFrame>(call.sp())->savedS4);
+    call.leave64(s3, as<VehiclePlayerUpdateInputsFrame>(call.sp())->savedS3);
+    call.leave64(s2, as<VehiclePlayerUpdateInputsFrame>(call.sp())->savedS2);
+    call.leave64(s1, as<VehiclePlayerUpdateInputsFrame>(call.sp())->savedS1);
+    call.leave64(s0, as<VehiclePlayerUpdateInputsFrame>(call.sp())->savedS0);
+    f[20] = as<VehiclePlayerUpdateInputsFrame>(call.sp())->savedF20;
     call.leave(sp, call.sp() + 0x70);
     return;
 }
@@ -1904,7 +1906,7 @@ checkReverse:
     call.leave(v1, 1);
     as<Vehicle>(call.reg(s0))->flags478Byte4 = call.reg(v0);
 checkSet:
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x30));
+    call.leave64(ra, as<VehiclePlayerCheckForBrakeDoubleTapFrame>(call.sp())->savedRa);
     if (call.reg64(v1) == 0)
         goto done;
 doubleTap:
@@ -1966,7 +1968,7 @@ clearReverse:
 checkSlowing:
     call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(as<Vehicle>(call.reg(s0))->flags478Byte4)));
 checkSlowingRead:
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x30));
+    call.leave64(ra, as<VehiclePlayerCheckForBrakeDoubleTapFrame>(call.sp())->savedRa);
     if (call.reg64(v0) == 0)
         goto done;
     f[1] = as<Vehicle>(call.reg(s0))->absSpeed;
@@ -1977,11 +1979,11 @@ checkSlowingRead:
         as<Vehicle>(call.reg(s0))->flags478Byte4 = 0;
         goto done;
     }
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x30));
+    call.leave64(ra, as<VehiclePlayerCheckForBrakeDoubleTapFrame>(call.sp())->savedRa);
 done:
-    call.leave64(s2, call.read<uint64_t>(call.sp() + 0x20));
-    call.leave64(s1, call.read<uint64_t>(call.sp() + 0x10));
-    call.leave64(s0, call.read<uint64_t>(call.sp()));
+    call.leave64(s2, as<VehiclePlayerCheckForBrakeDoubleTapFrame>(call.sp())->savedS2);
+    call.leave64(s1, as<VehiclePlayerCheckForBrakeDoubleTapFrame>(call.sp())->savedS1);
+    call.leave64(s0, as<VehiclePlayerCheckForBrakeDoubleTapFrame>(call.sp())->savedS0);
     call.leave(sp, call.sp() + 0x40);
     return;
 }

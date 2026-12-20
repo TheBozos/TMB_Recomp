@@ -17,3 +17,7 @@ instances 0 b220 0
 84 uint32_t rotorBladeNode rotor blade node (InitWeapon)
 88 uint32_t bossRicochetNode boss ricochet bomb node (InitWeapon kind 0x22)
 member b040 WeaponsFireSlot 10 fires  # the flame slots (CreateFire)
+array afa8 uint32_t gasCanReticles 4  # the gas can reticle (shadow) shapes, one per slot (GetGasCanReticle; the weapon's +0x48 indexes it)
+array afb8 uint32_t gasCanReticleOwners 4  # the gas can reticle slots' owner flags (GetGasCanReticle)
+array b010 uint32_t wreckingBallReticles 4  # the wrecking ball reticle (shadow) shapes, one per slot (GetWreckingBallReticle)
+array b020 uint32_t wreckingBallReticleOwners 4  # the wrecking ball reticle slots' owner flags (GetWreckingBallReticle)

@@ -1,0 +1,9 @@
+# db.cpp's stack frames: offsets from sp once the routine opened its frame
+frame dbInitDb__FP9_dbheader10_vramAddrs DbInitDbFrame 90
+0 uint32_t traverseX dbsTraverse's zero vector at sp: x
+4 uint32_t traverseY the zero vector's y
+8 uint32_t traverseZ the zero vector's z
+
+frame dbProcInteractive__FP9_hierheadP8_fvectorPA3_f DbProcInteractiveFrame 20
+0 uint64_t savedS0
+10 uint64_t savedRa

@@ -1,0 +1,15 @@
+# player.cpp's stack frames: offsets from sp once the routine opened its frame
+frame playerUpdateInputs__7Vehicle VehiclePlayerUpdateInputsFrame 70
+0 uint64_t savedS0
+10 uint64_t savedS1
+20 uint64_t savedS2
+30 uint64_t savedS3
+40 uint64_t savedS4
+50 uint64_t savedRa
+60 uint32_t savedF20 (float)
+
+frame playerCheckForBrakeDoubleTap__7Vehicle VehiclePlayerCheckForBrakeDoubleTapFrame 40
+0 uint64_t savedS0
+10 uint64_t savedS1
+20 uint64_t savedS2
+30 uint64_t savedRa

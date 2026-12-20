@@ -15,6 +15,7 @@ using tmb::decomp::records::TheGame;
 #include "smalldata.h"
 using tmb::decomp::sdata;
 #include "tmb/decomp/routine.h"
+#include "frames/db.h"
 #include "records/ShellInfo.h"
 #include "bozo/recomp.h"
 
@@ -22,6 +23,7 @@ using tmb::decomp::sdata;
 
 namespace sym = tmb::decomp::symbols;
 using tmb::decomp::Call;
+using namespace tmb::decomp::frames;
 using tmb::decomp::records::ShellInfo;
 
 // _cs *dbGetCSForModel(_hierhead *model): csCreate(); when it gives one, its byte +0xc = 1,
@@ -176,14 +178,14 @@ instances:
     call.leave(s2, call.reg(s1) + 4);
     call.leave(a0, call.reg(s0) << 2);
 nextNode:
-    call.write<uint32_t>(call.sp(), 0);
-    call.write<uint32_t>(call.sp() + 4, 0);
+    as<DbInitDbFrame>(call.sp())->traverseX = 0;
+    as<DbInitDbFrame>(call.sp())->traverseY = 0;
     call.leave(v0, call.reg(s2) + call.reg(a0));
     call.leave(a0, call.reg(a0) + 4);
     call.leave(s0, call.reg(s0) + 1);
     call.leave(a3, as<HierHeadRef>(call.reg(v0))->head);
     call.leave(a0, call.reg(s1) + call.reg(a0));
-    call.write<uint32_t>(call.sp() + 8, 0);
+    as<DbInitDbFrame>(call.sp())->traverseZ = 0;
     call.leave(a1, call.reg(s5) - 0x598);
     call.leave(v0, as<hierhead>(call.reg(a3))->word);
     call.leave(v1, 7);
@@ -442,7 +444,7 @@ findCar1c0:
     }
     call.leave(v0, 1);
 checkOnePlayer:
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x10));
+    call.leave64(ra, as<DbProcInteractiveFrame>(call.sp())->savedRa);
     if (call.reg64(a3) != call.reg64(v0))
         goto done;
     call.leave(a2, sdata->shell);
@@ -472,7 +474,7 @@ findCar40:
     call.leave(v0, call.reg(v0) + call.reg(a0));
     // type: v0 ShellInfo 0x1a18c
     call.leave(v1, as<ShellInfo>(call.reg(v0) - 0x1a18c)->carLocked[0]);
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x10));
+    call.leave64(ra, as<DbProcInteractiveFrame>(call.sp())->savedRa);
     if (call.reg64(v1) != 0)
         goto done;
     call.leave(v0, as<hierhead>(call.reg(s0))->word);
@@ -496,7 +498,7 @@ lowIds:
     call.move(a0, s0);
     if (call.callGuest(8, kViewSetWorldEpNode, kAfterViewSetWorldEpNode)) return;
 afterViewSetWorldEpNode:
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x10));
+    call.leave64(ra, as<DbProcInteractiveFrame>(call.sp())->savedRa);
     goto done;
 checkSky:
     {
@@ -521,7 +523,7 @@ afterViewSetSkyEntry3:
     call.leave(a1, 3);
     if (call.callGuest(8, kViewSetSkyEntry, kAfterViewSetSkyEntry4)) return;
 afterViewSetSkyEntry4:
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x10));
+    call.leave64(ra, as<DbProcInteractiveFrame>(call.sp())->savedRa);
     goto done;
 checkId19:
     {
@@ -533,13 +535,13 @@ checkId19:
     call.leave(v0, 0xffffffc0);
     goto maskOpcode;
 checkTd:
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x10));
+    call.leave64(ra, as<DbProcInteractiveFrame>(call.sp())->savedRa);
     if (call.reg64(a2) != call.reg64(v0))
         goto done;
     call.move(a0, s0);
     if (call.callGuest(8, kTdSetEpNode, kAfterTdSetEpNode)) return;
 afterTdSetEpNode:
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x10));
+    call.leave64(ra, as<DbProcInteractiveFrame>(call.sp())->savedRa);
     goto done;
 highIds:
     call.leave(v0, static_cast<int64_t>(call.reg64(a2)) < 1025);
@@ -553,7 +555,7 @@ highIds:
     call.move(a1, s0);
     if (call.callGuest(8, kVehicleParse, kAfterVehicleParse)) return;
 afterVehicleParse:
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x10));
+    call.leave64(ra, as<DbProcInteractiveFrame>(call.sp())->savedRa);
     goto done;
 checkFodder:
     {
@@ -566,7 +568,7 @@ checkFodder:
     call.move(a1, s0);
     if (call.callGuest(8, kFodderParse, kAfterFodderParse)) return;
 afterFodderParse:
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x10));
+    call.leave64(ra, as<DbProcInteractiveFrame>(call.sp())->savedRa);
     goto done;
 checkPed:
     {
@@ -578,7 +580,7 @@ checkPed:
     call.move(a0, s0);
     if (call.callGuest(8, kAddPedEpNode, kAfterAddPedEpNode)) return;
 afterAddPedEpNode:
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x10));
+    call.leave64(ra, as<DbProcInteractiveFrame>(call.sp())->savedRa);
     goto done;
 checkWeapon:
     {
@@ -594,7 +596,7 @@ checkWeapon:
     call.move(a2, s0);
     if (call.callGuest(8, kAddWeaponEpNode, kAfterAddWeaponEpNode)) return;
 afterAddWeaponEpNode:
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x10));
+    call.leave64(ra, as<DbProcInteractiveFrame>(call.sp())->savedRa);
     goto done;
 checkPickup:
     call.leave(a1, call.reg(a2) - 0x1388);
@@ -611,7 +613,7 @@ checkPickup:
     call.leave(a0, call.reg(v0) + call.reg(a0));
     if (call.callGuest(8, kAddPickupEpNode, kAfterAddPickupEpNode)) return;
 afterAddPickupEpNode:
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x10));
+    call.leave64(ra, as<DbProcInteractiveFrame>(call.sp())->savedRa);
     goto done;
 checkStand:
     call.leave(v0, 0x13e2);
@@ -630,7 +632,7 @@ checkStand:
     call.move(a3, t0);
     if (call.callGuest(8, kAddStand, kAfterAddStand)) return;
 afterAddStand:
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x10));
+    call.leave64(ra, as<DbProcInteractiveFrame>(call.sp())->savedRa);
     goto done;
 checkDestruct:
     call.move(a1, a2);
@@ -640,7 +642,7 @@ checkDestruct:
     call.move(a2, s0);
     if (call.callGuest(8, kAddDestruct, kAfterAddDestruct)) return;
 afterAddDestruct:
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x10));
+    call.leave64(ra, as<DbProcInteractiveFrame>(call.sp())->savedRa);
     goto done;
 checkTexture:
     call.leave(v0, static_cast<int64_t>(call.reg64(a2)) < 7200);
@@ -654,10 +656,10 @@ checkTexture:
     call.move(a1, s0);
     if (call.callGuest(8, kParticleParseTexture, kAfterParticleParseTexture)) return;
 afterParticleParseTexture:
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x10));
+    call.leave64(ra, as<DbProcInteractiveFrame>(call.sp())->savedRa);
     goto done;
 checkFlagged:
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x10));
+    call.leave64(ra, as<DbProcInteractiveFrame>(call.sp())->savedRa);
     if (call.reg64(v0) != 0)
         goto done;
     call.leave(v0, static_cast<int64_t>(call.reg64(a2)) < 7533);
@@ -685,7 +687,7 @@ check0x1edd:
         if (c)
             goto checkHud;
     }
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x10));
+    call.leave64(ra, as<DbProcInteractiveFrame>(call.sp())->savedRa);
     if (call.reg64(a2) != call.reg64(v0))
         goto done;
     call.leave(v1, sdata->game);
@@ -710,7 +712,7 @@ checkHud:
     call.move(a2, s0);
     if (call.callGuest(8, kParseHudElements, kAfterParseHudElements)) return;
 afterParseHudElements:
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x10));
+    call.leave64(ra, as<DbProcInteractiveFrame>(call.sp())->savedRa);
     goto done;
 checkShell:
     call.leave(v0, static_cast<int64_t>(call.reg64(a2)) < 10000);
@@ -721,7 +723,7 @@ checkShell:
     call.move(a2, s0);
     if (call.callGuest(8, kAddEpNode, kAfterAddEpNode)) return;
 afterAddEpNode:
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x10));
+    call.leave64(ra, as<DbProcInteractiveFrame>(call.sp())->savedRa);
     goto done;
 checkLevels:
     call.leave(v0, static_cast<int64_t>(call.reg64(a2)) < 16000);
@@ -737,11 +739,11 @@ checkLevels:
     call.move(a1, a3);
     if (call.callGuest(8, kJunkyardInit, kAfterJunkyardInit)) return;
 afterJunkyardInit:
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x10));
+    call.leave64(ra, as<DbProcInteractiveFrame>(call.sp())->savedRa);
     goto done;
 checkPrison:
     call.leave(v0, static_cast<int64_t>(call.reg64(a2)) < 10111);
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x10));
+    call.leave64(ra, as<DbProcInteractiveFrame>(call.sp())->savedRa);
     if (call.reg64(v0) != 0)
         goto done;
     call.leave(v0, static_cast<int64_t>(call.reg64(a2)) < 10221);
@@ -752,7 +754,7 @@ checkPrison:
     call.move(a2, s0);
     if (call.callGuest(8, kPrisonAddNode, kAfterPrisonAddNode)) return;
 afterPrisonAddNode:
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x10));
+    call.leave64(ra, as<DbProcInteractiveFrame>(call.sp())->savedRa);
     goto done;
 checkFreeway:
     call.leave(v0, static_cast<int64_t>(call.reg64(a2)) < 10400);
@@ -769,7 +771,7 @@ checkFreeway:
     call.move(a2, s0);
     if (call.callGuest(8, kFreewayAddNode, kAfterFreewayAddNode)) return;
 afterFreewayAddNode:
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x10));
+    call.leave64(ra, as<DbProcInteractiveFrame>(call.sp())->savedRa);
     goto done;
 checkSuburb:
     call.leave(v0, static_cast<int64_t>(call.reg64(a2)) < 10450);
@@ -779,7 +781,7 @@ checkSuburb:
     call.move(a1, a3);
     if (call.callGuest(8, kSuburbInit, kAfterSuburbInit)) return;
 afterSuburbInit:
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x10));
+    call.leave64(ra, as<DbProcInteractiveFrame>(call.sp())->savedRa);
     goto done;
 checkCity:
     call.leave(v0, static_cast<int64_t>(call.reg64(a2)) < 10500);
@@ -792,7 +794,7 @@ checkCity:
     call.move(a1, a3);
     if (call.callGuest(8, kCityInit, kAfterCityInit)) return;
 afterCityInit:
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x10));
+    call.leave64(ra, as<DbProcInteractiveFrame>(call.sp())->savedRa);
     goto done;
 checkHighway:
     {
@@ -808,7 +810,7 @@ checkHighway:
     call.move(a2, s0);
     if (call.callGuest(8, kHighwayLoopAddNode, kAfterHighwayLoopAddNode)) return;
 afterHighwayLoopAddNode:
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x10));
+    call.leave64(ra, as<DbProcInteractiveFrame>(call.sp())->savedRa);
     goto done;
 check0x297c:
     call.leave(v0, static_cast<int64_t>(call.reg64(a2)) < 10631);
@@ -818,7 +820,7 @@ check0x297c:
         if (c)
             goto checkPrisonShip;
     }
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x10));
+    call.leave64(ra, as<DbProcInteractiveFrame>(call.sp())->savedRa);
     if (call.reg64(a2) != call.reg64(v0))
         goto done;
     call.leave(v1, sdata->game);
@@ -830,15 +832,15 @@ check0x297c:
     goto done;
 checkPrisonShip:
     call.leave(v0, 0x2a30);
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x10));
+    call.leave64(ra, as<DbProcInteractiveFrame>(call.sp())->savedRa);
     if (call.reg64(a2) != call.reg64(v0))
         goto done;
     call.move(a0, s0);
     if (call.callGuest(8, kPrisonShipParseNode, kAfterPrisonShipParseNode)) return;
 afterPrisonShipParseNode:
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x10));
+    call.leave64(ra, as<DbProcInteractiveFrame>(call.sp())->savedRa);
 done:
-    call.leave64(s0, call.read<uint64_t>(call.sp()));
+    call.leave64(s0, as<DbProcInteractiveFrame>(call.sp())->savedS0);
     call.leave(sp, call.sp() + 0x20);
     return;
 }

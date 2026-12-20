@@ -1,0 +1,135 @@
+# uimemcard.cpp's stack frames: offsets from sp once the routine opened its frame
+frame selectSaveSlot__9UiMemCard UiMemCardSelectSaveSlotFrame 30
+0 int32_t found printSavedGameList's found flag (bool &)
+
+frame getLevelNames__9UiMemCardiPc UiMemCardGetLevelNamesFrame 20
+0 uint32_t firstNext the level's first next level (Shell_m_nextLevelMap)
+4 uint32_t secondNext the level's second next level
+
+frame doStandardAccessChecks__9UiMemCardP9_MCStatus UiMemCardDoStandardAccessChecksFrame 60
+0 int32_t room the card's free room, from getCardInfo
+
+frame checkSizeRemaining__9UiMemCard UiMemCardCheckSizeRemainingFrame 60
+8 uint32_t line2Text the message's third line (char *), sprintf'd "IN %s"
+
+frame textSize__9UiMemCardbbb UiMemCardTextSizeFrame 90
+0 uint64_t savedS0
+10 uint64_t savedS1
+20 uint64_t savedS2
+30 uint64_t savedS3
+40 uint64_t savedS4
+50 uint64_t savedS5
+60 uint64_t savedS6
+70 uint64_t savedRa
+80 uint32_t savedF20 (float)
+
+frame DEBUGCheckedUnformat__9UiMemCard UiMemCardDEBUGCheckedUnformatFrame 50
+4 uint32_t line1Text the second line (char *), sprintf'd with the slot's name
+7 uint8_t[1] linesDword0End the lines table's first doubleword (lines 0-1, copied unaligned from the text table): sdl's address, its last byte
+8 uint32_t[2] lines23 the third and fourth lines (char *), the lines table's second doubleword (sdr's address)
+f uint8_t[1] linesDword1End the lines table's second doubleword (lines 2-3): sdl's address, its last byte
+
+frame selectGame__9UiMemCard UiMemCardSelectGameFrame 60
+0 uint32_t found printSavedGameList's found flag (bool &)
+
+frame printSavedGameList__9UiMemCardRbP17TmCoopMemCardDataP15TmSpMemCardDatab UiMemCardPrintSavedGameListFrame 1c0
+100 uint32_t listStatus the save's status (doesTwistedSaveExist), then the listing's answer
+110 uint64_t savedS0
+120 uint64_t savedS1
+130 uint64_t savedS2
+140 uint64_t savedS3
+150 uint64_t savedS4
+160 uint64_t savedS5
+170 uint64_t savedS6
+180 uint64_t savedS7
+190 uint64_t savedFp
+1a0 uint64_t savedRa
+1b0 uint32_t savedF20 (float)
+80 uint8_t[128] levelName the level's name, getLevelNames' out, sprintf'd into the row text at sp
+
+frame handleFormat__9UiMemCard UiMemCardHandleFormatFrame 90
+4 uint32_t formatLine1 the formatting list's second line (char *), sprintf'd "IN %s"
+14 uint32_t questionLine1 the question list's second line (char *), sprintf'd " IN %s"
+20 uint32_t questionLine4 the question list's fifth line ("NO")
+30 uint32_t formatStatus the card status while formatting (doStandardAccessChecks)
+34 uint32_t questionStatus the card status once YES is chosen (doStandardAccessChecks)
+7 uint8_t[1] formatLinesDword0End the formatting list's first doubleword (lines 0-1, copied unaligned from the text table): sdl's address, its last byte
+8 uint32_t[2] formatLines23 the formatting list's third and fourth lines (char *): sdr's address
+f uint8_t[1] formatLinesDword1End the formatting list's second doubleword: sdl's address, its last byte
+10 uint32_t[5] questionLines the question list (5 char *, sp+0x10..0x23), copied unaligned from the text table; the line loop's base (s0)
+17 uint8_t[1] questionLinesDword0End the question list's first doubleword (lines 0-1): sdl's address, its last byte
+18 uint32_t[2] questionLines23 the question list's third and fourth lines (char *): sdr's address
+1f uint8_t[1] questionLinesDword1End the question list's second doubleword: sdl's address, its last byte
+
+frame selectPort__9UiMemCard UiMemCardSelectPortFrame b0
+18 uint32_t line6 the seventh line pointer
+7 uint8_t[1] linesDword0End the lines table's first doubleword (lines 0-1, copied unaligned from the text table): sdl's address, its last byte
+8 uint32_t[2] lines23 the third and fourth lines (char *): sdr's address
+f uint8_t[1] linesDword1End the lines table's second doubleword (lines 2-3): sdl's address, its last byte
+10 uint32_t[2] lines45 the fifth and sixth lines (char *): sdr's address
+17 uint8_t[1] linesDword2End the lines table's third doubleword (lines 4-5): sdl's address, its last byte
+
+frame checkSizeOnAllCards__9UiMemCard UiMemCardCheckSizeOnAllCardsFrame b0
+0 uint32_t room the card's room, from getCardInfo
+4 uint32_t roomFound a card with room was found
+8 uint32_t unformattedSeen an unformatted card was seen
+
+frame saveGlobalData__9UiMemCard UiMemCardSaveGlobalDataFrame b0
+8 uint32_t line2Text the third line (char *), sprintf'd "IN %s"
+10 uint32_t line4Text the fifth line (char *)
+20 uint64_t globalWord0 the TmGlobalMemCardData (sp+0x20)'s doubleword +0x0
+28 uint64_t globalWord8 the global data's doubleword +0x8 (controls, volumes, difficulty bits)
+30 uint32_t globalFloat10 the global data's word +0x10 (float, s + 0x1a174)
+60 uint64_t globalWord40 the global data's doubleword +0x40
+7 uint8_t[1] linesDword0End the lines table's first doubleword (lines 0-1, copied unaligned from the text table): sdl's address, its last byte
+f uint8_t[1] linesDword1End the lines table's second doubleword (lines 2-3): sdl's address, its last byte
+34 uint8_t[16] storyMovie1Mask the TmGlobalMemCardData (sp+0x20)'s storyMovie1Mask (+0x14), 14 bytes used; the byte loop's pointer
+44 uint8_t[16] storyMovie2Mask the global data's storyMovie2Mask (+0x24)
+54 uint8_t[12] storyMovie3Mask the global data's storyMovie3Mask (+0x34)
+
+frame loadGlobalData__9UiMemCard UiMemCardLoadGlobalDataFrame f0
+0 uint32_t titleText the first line (char *), the chosen title
+8 uint32_t line2Text the third line (char *), sprintf'd "IN %s"
+10 uint32_t line4Text the fifth line (char *)
+28 uint32_t missingLine2Text the "no settings" list's third line (char *), sprintf'd "IN %s"
+30 uint32_t missingLine4Text the "no settings" list's fifth line (char *)
+50 uint64_t globalWord0 the loaded TmGlobalMemCardData (sp+0x50)'s doubleword +0x0
+58 uint64_t globalWord8 the loaded data's doubleword +0x8
+5c uint32_t globalWordC the loaded data's word +0xc (the doubleword's high half)
+60 uint32_t globalFloat10 the loaded data's word +0x10 (float)
+90 uint64_t globalWord40 the loaded data's doubleword +0x40
+7 uint8_t[1] linesDword0End the lines table's first doubleword (lines 0-1, copied unaligned from the text table): sdl's address, its last byte
+f uint8_t[1] linesDword1End the lines table's second doubleword (lines 2-3): sdl's address, its last byte
+20 uint32_t[5] missingLines the "no settings" list (5 char *, sp+0x20..0x33), copied unaligned from the text table; the line loop's base (s1)
+27 uint8_t[1] missingLinesDword0End the "no settings" list's first doubleword (lines 0-1): sdl's address, its last byte
+2f uint8_t[1] missingLinesDword1End the "no settings" list's second doubleword: sdl's address, its last byte
+40 uint32_t[2] titleChoices the two titles (char *), copied unaligned; the first line picks one by index (sp+0x40 + i * 4)
+47 uint8_t[1] titleChoicesEnd the titles doubleword: sdl's address, its last byte
+64 uint8_t[16] storyMovie1Mask the TmGlobalMemCardData (sp+0x50)'s storyMovie1Mask (+0x14), 14 bytes used; the byte loop's pointer
+74 uint8_t[16] storyMovie2Mask the global data's storyMovie2Mask (+0x24)
+84 uint8_t[12] storyMovie3Mask the global data's storyMovie3Mask (+0x34)
+
+frame saveGameData__9UiMemCard UiMemCardSaveGameDataFrame 110
+8 uint32_t line2Text the third line (char *), sprintf'd "IN %s"
+10 uint32_t line4Text the fifth line (char *)
+20 uint64_t globalWord0 the TmGlobalMemCardData (sp+0x20)'s doubleword +0x0
+60 uint64_t globalWord40 the global data's doubleword +0x40
+70 uint64_t spWord0 the TmSpMemCardData (sp+0x70)'s doubleword +0x0
+90 uint64_t coopWord0 the TmCoopMemCardData (sp+0x90)'s doubleword +0x0
+98 uint64_t coopWord8 the coop data's doubleword +0x8
+7 uint8_t[1] linesDword0End the lines table's first doubleword (lines 0-1, copied unaligned from the text table): sdl's address, its last byte
+f uint8_t[1] linesDword1End the lines table's second doubleword (lines 2-3): sdl's address, its last byte
+34 uint8_t[16] storyMovie1Mask the TmGlobalMemCardData (sp+0x20)'s storyMovie1Mask (+0x14), 14 bytes used; the byte loop's pointer
+44 uint8_t[16] storyMovie2Mask the global data's storyMovie2Mask (+0x24)
+54 uint8_t[12] storyMovie3Mask the global data's storyMovie3Mask (+0x34)
+78 uint8_t[9] spAmmo the TmSpMemCardData (sp+0x70)'s ammo (+0x8), filled byte by byte (a3)
+9c uint8_t[9] coopPlayer1Ammo the TmCoopMemCardData (sp+0x90)'s player1Ammo (+0xc), filled byte by byte (s1)
+a8 uint8_t[9] coopPlayer2Ammo the coop data's player2Ammo (+0x18), filled byte by byte (s0)
+
+frame finishShellLoop__Fv FinishShellLoopFrame 40
+0 uint32_t centerX the view's centre x, from viewGetCenter
+4 uint32_t centerY the view's centre y
+8 uint32_t viewWidth from viewGetWH
+10 uint64_t saveds0
+20 uint64_t saveds1
+30 uint64_t savedra

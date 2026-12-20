@@ -8,6 +8,7 @@ using tmb::decomp::as;
 using tmb::decomp::records::GameData;
 using tmb::decomp::records::VideoDec;
 #include "tmb/decomp/routine.h"
+#include "frames/videodec.h"
 #include "records/SceMpegCbDataTimeStamp.h"
 #include "records/SceMpegCbDataError.h"
 #include "tmb/decomp/lifted.h"
@@ -15,6 +16,7 @@ using tmb::decomp::records::VideoDec;
 
 namespace sym = tmb::decomp::symbols;
 using tmb::decomp::Call;
+using namespace tmb::decomp::frames;
 using tmb::decomp::records::SceMpegCbDataTimeStamp;
 using tmb::decomp::records::SceMpegCbDataError;
 
@@ -297,13 +299,13 @@ TMB_ROUTINE(0x1fe738, "videoDecPutTs__FP8VideoDecllPUci", calls, none)
     }
     call.open64(0x30, {{ra, 0x20}});
     call.leave(v0, as<VideoDec>(call.reg(a0))->bufData);
-    call.write<uint64_t>(call.sp(), call.reg64(a1));
+    as<VideoDecPutTsFrame>(call.sp())->tsPts = call.reg64(a1);
     call.leave(a0, 0x4c0000);
     call.leave(a3, call.reg(a3) - call.reg(v0));
-    call.write<uint64_t>(call.sp() + 8, call.reg64(a2));
-    call.write<uint32_t>(call.sp() + 0x10, call.reg(a3));
+    as<VideoDecPutTsFrame>(call.sp())->tsDts = call.reg64(a2);
+    as<VideoDecPutTsFrame>(call.sp())->tsPos = call.reg(a3);
     call.leave(a0, call.reg(a0) + 0x4a78); // videoDec+0x48
-    call.write<uint32_t>(call.sp() + 0x14, call.reg(t0));
+    as<VideoDecPutTsFrame>(call.sp())->tsLen = call.reg(t0);
     call.move(a1, sp);
     if (call.callGuest(8, kViBufPutTs, kAfterViBufPutTs)) return;
 afterViBufPutTs:
@@ -371,8 +373,8 @@ TMB_ROUTINE(0x1fe798, "videoDecInputSpaceCount__FP8VideoDec", calls, none)
     call.leave64(t0, call.reg64(sp) | 0xcull);
     if (call.callGuest(8, kVideoDecBeginPut, kAfterVideoDecBeginPut)) return;
 afterVideoDecBeginPut:
-    call.leave(v1, call.read<uint32_t>(call.sp() + 4));
-    call.leave(v0, call.read<uint32_t>(call.sp() + 0xc));
+    call.leave(v1, as<VideoDecInputSpaceCountFrame>(call.sp())->len0);
+    call.leave(v0, as<VideoDecInputSpaceCountFrame>(call.sp())->len1);
     call.leave(v0, call.reg(v1) + call.reg(v0));
     return finish();
 }
@@ -413,20 +415,20 @@ TMB_ROUTINE(0x1fe7d0, "videoDecFlush__FP8VideoDec", calls, none)
     }
     call.open64(0x40, {{s0, 0x20}, {ra, 0x30}});
     call.leave(v0, 0x500000);
-    call.leave(a1, call.sp() + 0x10);
+    call.leave(a1, call.sp() + offsetof(VideoDecFlushFrame, ptr0));
     call.move(s0, a0);
-    call.leave(a2, call.sp() + 0x14);
-    call.leave(a3, call.sp() + 0x18);
+    call.leave(a2, call.sp() + offsetof(VideoDecFlushFrame, len0));
+    call.leave(a3, call.sp() + offsetof(VideoDecFlushFrame, ptr1));
     call.leave(t3, call.reg(v0) - 0x43a8);
     call.leave64(v1, tmb::decomp::lifted::lwl(call, (call.reg(t3) + 3), call.reg64(v1)));
     call.leave64(v1, tmb::decomp::lifted::lwr(call, call.reg(t3), call.reg64(v1)));
-    tmb::decomp::lifted::swl(call, (call.sp() + 3), call.reg64(v1));
+    tmb::decomp::lifted::swl(call, (call.sp() + offsetof(VideoDecFlushFrame, endCodeEnd)), call.reg64(v1));
     tmb::decomp::lifted::swr(call, call.sp(), call.reg64(v1));
-    call.leave(t0, call.sp() + 0x1c);
+    call.leave(t0, call.sp() + offsetof(VideoDecFlushFrame, len1));
     if (call.callGuest(8, kVideoDecBeginPut, kAfterVideoDecBeginPut)) return;
 afterVideoDecBeginPut:
-    call.leave(a1, call.read<uint32_t>(call.sp() + 0x14));
-    call.leave(a3, call.read<uint32_t>(call.sp() + 0x1c));
+    call.leave(a1, as<VideoDecFlushFrame>(call.sp())->len0);
+    call.leave(a3, as<VideoDecFlushFrame>(call.sp())->len1);
     call.leave(v0, call.reg(a1) + call.reg(a3));
     call.leave(v0, static_cast<int64_t>(call.reg64(v0)) < 4);
     {
@@ -435,9 +437,9 @@ afterVideoDecBeginPut:
         if (c)
             goto finish;
     }
-    call.leave(a0, call.read<uint32_t>(call.sp() + 0x10));
+    call.leave(a0, as<VideoDecFlushFrame>(call.sp())->ptr0);
     call.leave(v0, 0xfff0000);
-    call.leave(a2, call.read<uint32_t>(call.sp() + 0x18));
+    call.leave(a2, as<VideoDecFlushFrame>(call.sp())->ptr1);
     call.leave64(v0, call.reg64(v0) | 0xffffull);
     call.leave(v1, 0x20000000);
     call.leave64(a0, call.reg64(a0) & call.reg64(v0));
@@ -644,8 +646,8 @@ TMB_ROUTINE(0x1fe958, "decBs0__FP8VideoDec", calls, none)
     }
     call.open64(0xc0, {{ra, 0xb0}, {fp, 0xa0}, {s7, 0x90}, {s6, 0x80}, {s5, 0x70}, {s4, 0x60}, {s3, 0x50}, {s2, 0x40}, {s1, 0x30}, {s0, 0x20}});
     call.leave(v0, 1);
-    call.write<uint32_t>(call.sp() + 0x10, call.reg(a0));
-    call.write<uint32_t>(call.sp() + 0x14, call.reg(v0));
+    as<DecBs0Frame>(call.sp())->savedVd = call.reg(a0);
+    as<DecBs0Frame>(call.sp())->result = call.reg(v0);
     goto afterYield;
 waitTag:
      if (call.callGuest(8, kSwitchThread, kAfterWaitTag)) return;
@@ -655,7 +657,7 @@ nextPicture:
     call.leave(a0, call.reg(v1) + 0x4a18);
     if (call.callGuest(8, kVoBufGetData, kAfterVoBufGetData)) return;
 afterVoBufGetData:
-    call.leave(a0, call.read<uint32_t>(call.sp() + 0x10));
+    call.leave(a0, as<DecBs0Frame>(call.sp())->savedVd);
     if (call.reg64(v0) == 0)
     {
         if (call.checkpoint(32, kWaitTag)) return;
@@ -665,14 +667,14 @@ afterVoBufGetData:
     call.leave(a2, 0x460);
     if (call.callGuest(8, kSceMpegGetPicture, kAfterSceMpegGetPicture)) return;
 afterSceMpegGetPicture:
-    call.leave(v1, call.read<uint32_t>(call.sp() + 0x10));
+    call.leave(v1, as<DecBs0Frame>(call.sp())->savedVd);
     if (static_cast<int64_t>(call.reg64(v0)) >= 0)
         goto gotPicture;
     call.leave(a1, 0x4f0000);
     call.leave(a0, call.reg(a1) + 0x3608);
     if (call.callGuest(8, kErrMessage, kAfterErrMessage)) return;
 afterErrMessage:
-    call.leave(v1, call.read<uint32_t>(call.sp() + 0x10));
+    call.leave(v1, as<DecBs0Frame>(call.sp())->savedVd);
 gotPicture:
     call.leave(v0, as<VideoDec>(call.reg(v1))->frameCount);
     {
@@ -711,9 +713,9 @@ nextTagPair:
     call.leave(a2, call.reg(a2) + call.reg(s6));
     call.leave(a3, 0);
     call.leave(a1, call.reg(a1) + call.reg(s4));
-    call.write<uint32_t>(call.sp(), call.reg(s0));
+    as<DecBs0Frame>(call.sp())->argWidth = call.reg(s0);
     call.leave(a1, call.reg(a1) + 0x40);
-    call.write<uint32_t>(call.sp() + 8, call.reg(s2));
+    as<DecBs0Frame>(call.sp())->argHeight = call.reg(s2);
     call.move(t0, s5);
     call.move(t1, s7);
     call.move(t2, s0);
@@ -731,9 +733,9 @@ afterSetTopTags:
     call.leave(a2, call.reg(a2) + call.reg(s6));
     call.leave(a3, 1);
     call.leave(a1, call.reg(a1) + call.reg(s4));
-    call.write<uint32_t>(call.sp(), call.reg(s0));
+    as<DecBs0Frame>(call.sp())->argWidth = call.reg(s0);
     call.leave(a1, call.reg(a1) + call.reg(s3));
-    call.write<uint32_t>(call.sp() + 8, call.reg(s2));
+    as<DecBs0Frame>(call.sp())->argHeight = call.reg(s2);
     call.move(t0, s5);
     call.move(t1, s7);
     call.move(t2, s0);
@@ -763,12 +765,12 @@ pictureDone:
 afterVoBufIncCount:
      if (call.callGuest(8, kSwitchThread, kAfterYield)) return;
 afterYield:
-    call.leave(a0, call.read<uint32_t>(call.sp() + 0x10));
+    call.leave(a0, as<DecBs0Frame>(call.sp())->savedVd);
     if (call.callGuest(8, kSceMpegIsEnd, kAfterSceMpegIsEnd)) return;
 afterSceMpegIsEnd:
     if (call.reg64(v0) != 0)
         goto stop;
-    call.leave(a0, call.read<uint32_t>(call.sp() + 0x10));
+    call.leave(a0, as<DecBs0Frame>(call.sp())->savedVd);
     if (call.callGuest(8, kVideoDecGetState, kAfterVideoDecGetState)) return;
 afterVideoDecGetState:
     call.leave(v1, 1);
@@ -782,12 +784,12 @@ afterVideoDecGetState:
         }
     }
     call.leave(v1, 0xffffffff);
-    call.write<uint32_t>(call.sp() + 0x14, call.reg(v1));
+    as<DecBs0Frame>(call.sp())->result = call.reg(v1);
 stop:
-    call.leave(a0, call.read<uint32_t>(call.sp() + 0x10));
+    call.leave(a0, as<DecBs0Frame>(call.sp())->savedVd);
     if (call.callGuest(8, kSceMpegReset, kAfterSceMpegReset)) return;
 afterSceMpegReset:
-    call.leave(v0, call.read<uint32_t>(call.sp() + 0x14));
+    call.leave(v0, as<DecBs0Frame>(call.sp())->result);
     return finish();
 }
 TMB_RESUMES(0x1fe958, 0x1fe998u, 0x1fe9a0u, 0x1fe9a4u, 0x1fe9acu, 0x1fe9c0u, 0x1fe9d4u, 0x1fe9d8u, 0x1fea30u, 0x1fea78u, 0x1feac4u, 0x1feaf0u, 0x1feaf4u, 0x1feafcu, 0x1feb04u, 0x1feb0cu, 0x1feb1cu, 0x1feb30u, 0x1feb38u);
@@ -957,9 +959,9 @@ TMB_ROUTINE(0x1fec18, "mpegTS__FP7sceMpegP22sceMpegCbDataTimeStampPv", calls, no
     call.move(a1, sp);
     if (call.callGuest(8, kViBufGetTs, kAfterViBufGetTs)) return;
 afterViBufGetTs:
-    call.leave64(a0, call.read<uint64_t>(call.sp()));
+    call.leave64(a0, as<MpegTSFrame>(call.sp())->tsPts);
     call.leave(v0, 1);
-    call.leave64(v1, call.read<uint64_t>(call.sp() + 8));
+    call.leave64(v1, as<MpegTSFrame>(call.sp())->tsDts);
     as<SceMpegCbDataTimeStamp>(call.reg(s0))->pts = call.reg64(a0);
     as<SceMpegCbDataTimeStamp>(call.reg(s0))->dts = call.reg64(v1);
     return finish();

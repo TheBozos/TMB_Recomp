@@ -4,6 +4,7 @@
 #pragma once
 
 #include "tmb/decomp/guest.h"
+#include "HighwayCarSpawn.h"
 
 #include <cstddef>
 #include <cstdint>
@@ -16,12 +17,7 @@ namespace tmb::decomp::records
         uint32_t highway;                        // +0x0 the Highway directed (init): waypoints 16 bytes each from its start, lanes +0x2440, waypoint count +0x2444
         uint32_t vehicles;                       // +0x4 the fodder Vehicles (0x2d00 apart) (init, changeFodder)
         uint32_t vehicleCount;                   // +0x8 count of vehicles (init, changeFodder, pruneAllVehicles)
-        uint32_t car0Segment;                    // +0xc player car 0's last segment (getVehicleSegment); a new one repopulates (update); per-car records of 12 bytes from +0xc
-        uint32_t car0SpawnClock;                 // +0x10 (float) player car 0's spawn clock: counts up, past 58 the segment behind is refilled, then 0 (update)
-        uint32_t car0SpawnCredit;                // +0x14 (float) player car 0's spawn credit: mathfRandf(0, 1) on a new segment, +density per lane, a spawn takes 1 (update)
-        uint32_t car1Segment;                    // +0x18 player car 1's last segment (two-player init, update(car, car2))
-        uint32_t car1SpawnClock;                 // +0x1c (float) player car 1's spawn clock (update(car, car2))
-        uint32_t car1SpawnCredit;                // +0x20 (float) player car 1's spawn credit (update(car, car2))
+        HighwayCarSpawn carSpawns[2];            // +0xc
         uint32_t playerCount;                    // +0x24 players followed: 1 or 2 (init)
         uint32_t freeVehicles[100];              // +0x28
         uint32_t freeCount;                      // +0x1b8 depth of the freeVehicles stack (init clears it; disable, spawn)
@@ -44,12 +40,7 @@ namespace tmb::decomp::records
     static_assert(offsetof(HighwayDirector, highway) == 0x0);
     static_assert(offsetof(HighwayDirector, vehicles) == 0x4);
     static_assert(offsetof(HighwayDirector, vehicleCount) == 0x8);
-    static_assert(offsetof(HighwayDirector, car0Segment) == 0xc);
-    static_assert(offsetof(HighwayDirector, car0SpawnClock) == 0x10);
-    static_assert(offsetof(HighwayDirector, car0SpawnCredit) == 0x14);
-    static_assert(offsetof(HighwayDirector, car1Segment) == 0x18);
-    static_assert(offsetof(HighwayDirector, car1SpawnClock) == 0x1c);
-    static_assert(offsetof(HighwayDirector, car1SpawnCredit) == 0x20);
+    static_assert(offsetof(HighwayDirector, carSpawns) == 0xc);
     static_assert(offsetof(HighwayDirector, playerCount) == 0x24);
     static_assert(offsetof(HighwayDirector, freeVehicles) == 0x28);
     static_assert(offsetof(HighwayDirector, freeCount) == 0x1b8);

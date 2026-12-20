@@ -1,0 +1,384 @@
+# terrain.cpp's stack frames: offsets from sp once the routine opened its frame
+frame terrainDrawLine__FP8_fvectorT0T0 TerrainDrawLineFrame 20
+0 uint64_t gifTag the GIF tag's low qword (0x2005400000008002), drawLines' tag argument
+8 uint64_t gifTagRegs the GIF tag's register qword (0x41)
+
+frame terrainDrawNormal__FP8_fvectorT0fT0 TerrainDrawNormalFrame 70
+60 uint32_t savedF20 the caller's f20 (float)
+10 uint32_t[4] normalEnd the normal copied, scaled (mathfScaleVector), plus the point: the drawn line's end
+
+frame terrainDrawCollisionLines__FP8_fvectorT0T0 TerrainDrawCollisionLinesFrame b0
+20 uint32_t offsetX the random offset's x (float)
+24 uint32_t offsetY the random offset's y (float)
+3c uint32_t endColourAlpha the end colour copy's alpha, 100
+90 uint64_t savedRa the caller's ra
+a0 uint32_t savedF20 the caller's f20 (float)
+10 uint32_t[4] oppositeEnd at - the random offset, the second line's end (at + offset at sp)
+30 uint32_t[4] endColour the end colour copied (mathfCopyVector), alpha set to 100
+
+frame terrainDrawCollisionLines__FP8_fvectorfiT0T0 TerrainDrawCollisionLines2Frame c0
+20 uint32_t offsetX the random offset's x (float)
+24 uint32_t offsetY the random offset's y (float)
+3c uint32_t endColourAlpha the end colour copy's alpha, 100
+b0 uint32_t savedF20 the caller's f20 (float)
+b8 uint32_t savedF21 the caller's f21 (float)
+10 uint32_t[4] oppositeEnd at - the random offset, the second line's end (at + offset at sp)
+30 uint32_t[4] endColour the end colour copied (mathfCopyVector), alpha set to 100
+
+frame terrainGetHAT__FP8_fvectorfP9_hdResultP14ColorUnionType TerrainGetHATFrame a0
+90 uint32_t savedF20 the caller's f20 (float)
+
+frame terrainUpdateLinearWave__Fi TerrainUpdateLinearWaveFrame b0
+a0 uint32_t savedF20 the caller's f20 (float)
+
+frame terrainUpdateSimpleSine__Fi TerrainUpdateSimpleSineFrame c0
+a0 uint32_t savedF20 the caller's f20 (float)
+a8 uint32_t savedF21 the caller's f21 (float)
+b0 uint32_t savedF22 the caller's f22 (float)
+
+frame terrainUpdateLinearAdaptiveWave__Fi TerrainUpdateLinearAdaptiveWaveFrame a0
+90 uint32_t savedF20 the caller's f20 (float)
+98 uint32_t savedF21 the caller's f21 (float)
+
+frame terrainGetNormal__FP8_fvector TerrainGetNormalFrame 20
+10 uint64_t savedRa the caller's ra
+
+frame terrainUpdateShockWave__Fi TerrainUpdateShockWaveFrame d0
+0 uint32_t deltaX the cell's x minus the wave centre's (float)
+4 uint32_t deltaY the cell's y minus the wave centre's (float)
+b0 uint32_t savedF20 the caller's f20 (float)
+b8 uint32_t savedF21 the caller's f21 (float)
+c0 uint32_t savedF22 the caller's f22 (float)
+
+frame terrainIsectLinePoly__FP8_fvectorT0T0T0T0T0T0 TerrainIsectLinePolyFrame 120
+60 uint32_t edgeTest0 ((p1 - v0) x (p1 - v1)) . hit (float)
+64 uint32_t edgeTest1 ((p1 - v1) x (p1 - v2)) . hit (float)
+68 uint32_t edgeTest2 ((p1 - v2) x (p1 - v0)) . hit (float)
+70 uint64_t savedS0
+80 uint64_t savedS1
+90 uint64_t savedS2
+a0 uint64_t savedS3
+b0 uint64_t savedS4
+c0 uint64_t savedS5
+d0 uint64_t savedS6
+e0 uint64_t savedS7
+f0 uint64_t savedFp
+100 uint64_t savedRa
+110 uint32_t savedF20 the caller's f20 (float)
+118 uint32_t savedF21 the caller's f21 (float)
+10 uint32_t[4] endFromV1 p1 - v1 (mathfSubVector out), crossed for the edge tests
+20 uint32_t[4] endFromV2 p1 - v2 (mathfSubVector out)
+30 uint32_t[4] edgeCross the edge cross product (mathfCrossProduct out), dotted with the hit into edgeTest0..2
+40 uint32_t[4] edge1 v1 - v0 for the normal, then p0 - v0 for the start distance
+50 uint32_t[4] edge2 v2 - v0 for the normal, then p1 - v0 for the end distance
+
+frame terrainCreateWave__FP8_fvectoriffi TerrainCreateWaveFrame 70
+0 uint64_t savedS0
+10 uint64_t savedS1
+20 uint64_t savedS2
+30 uint64_t savedS3
+40 uint64_t savedS4
+50 uint64_t savedRa
+60 uint32_t savedF20 the caller's f20 (float)
+68 uint32_t savedF21 the caller's f21 (float)
+
+frame terrainGetMaterial__FP8_fvectorT0P10_bspresultP14ColorUnionType TerrainGetMaterialFrame e0
+0 uint32_t rayStartX the BSP ray's start (from) x (float)
+4 uint32_t rayStartY from.y (float)
+8 uint32_t rayStartZ from.z (float)
+10 uint32_t rayEndX the BSP ray's end (pos) x (float)
+14 uint32_t rayEndY pos.y (float)
+18 uint32_t rayEndZ pos.z (float)
+20 uint32_t bspRes the bspresult argument
+24 uint32_t mapListOffset the TerrainMap offset of the coarse cell's list (row * 64 + col * 4)
+30 uint64_t savedS0
+40 uint64_t savedS1
+50 uint64_t savedS2
+60 uint64_t savedS3
+70 uint64_t savedS4
+80 uint64_t savedS5
+90 uint64_t savedS6
+a0 uint64_t savedS7
+b0 uint64_t savedFp
+c0 uint64_t savedRa
+d0 uint32_t savedF20 the caller's f20 (float)
+
+frame terrainClipLineToBox__FP8_fvectorT0T0T0 TerrainClipLineToBoxFrame 60
+0 uint32_t deltaX a - b, x (float)
+4 uint32_t deltaY a - b, y (float)
+8 uint32_t deltaZ a - b, z (float)
+10 uint64_t savedS0
+20 uint64_t savedS1
+30 uint64_t savedS2
+40 uint64_t savedS3
+50 uint64_t savedRa
+
+frame terrainGetQuickHAT2__FP8_fvector TerrainGetQuickHAT2Frame a0
+0 uint32_t rayStartX the BSP ray's start, pos.x (float)
+4 uint32_t rayStartY pos.y (float)
+8 uint32_t rayStartZ pos.z + 10000 (float)
+10 uint32_t rayEndX pos.x (float)
+14 uint32_t rayEndY pos.y (float)
+18 uint32_t rayEndZ pos.z - 10000 (float)
+20 uint64_t savedS0
+30 uint64_t savedS1
+40 uint64_t savedS2
+50 uint64_t savedS3
+60 uint64_t savedS4
+70 uint64_t savedS5
+80 uint64_t savedRa
+90 uint32_t savedF20 the caller's f20 (float)
+98 uint32_t savedF21 the caller's f21 (float)
+
+frame terrainAddTerrainNode__FP12_terrainnode TerrainAddTerrainNodeFrame 140
+0 uint32_t translationX the node matrix's translation x (float)
+4 uint32_t translationY (float)
+8 uint32_t translationZ (float)
+20 uint32_t gridX the grid point being turned, x (float)
+24 uint32_t gridY (float)
+28 uint32_t gridZ (float)
+30 uint32_t corner0X corner (0, 0) in world space, x (float)
+34 uint32_t corner0Y (float)
+58 uint32_t lowestZ the lowest cell's world z (float)
+68 uint32_t highestZ the highest cell's world z (float)
+70 uint32_t lowestColumn
+74 uint32_t lowestRow
+78 uint32_t lowestHeight
+80 uint32_t highestColumn
+84 uint32_t highestRow
+88 uint32_t highestHeight
+90 uint64_t savedS0
+a0 uint64_t savedS1
+b0 uint64_t savedS2
+c0 uint64_t savedS3
+d0 uint64_t savedS4
+e0 uint64_t savedS5
+f0 uint64_t savedS6
+100 uint64_t savedRa
+110 uint32_t savedF20 the caller's f20 (float)
+118 uint32_t savedF21 (float)
+120 uint32_t savedF22 (float)
+128 uint32_t savedF23 (float)
+130 uint32_t savedF24 (float)
+10 uint32_t[4] turnedGridPoint the grid point turned by the node matrix (kMulVec out), plus the translation into a corner
+40 uint32_t[4] corner1 corner (width - 1, 0) in world space (mathfAddVector out)
+50 uint32_t[4] corner2 corner (width - 1, height - 1) in world space; its z slot later lowestZ
+60 uint32_t[4] corner3 corner (0, height - 1) in world space; its z slot later highestZ
+
+frame terrainTestCell__FP8_fvectorT0P9_hdResultP15_terraincontextii TerrainTestCellFrame 230
+0 uint32_t corner00X corner (x, y), grid space (float)
+4 uint32_t corner00Y (float)
+8 uint32_t corner00Z its height (float)
+10 uint32_t corner10X corner (x + 1, y) (float)
+14 uint32_t corner10Y (float)
+18 uint32_t corner10Z (float)
+20 uint32_t corner11X corner (x + 1, y + 1) (float)
+24 uint32_t corner11Y (float)
+28 uint32_t corner11Z (float)
+30 uint32_t corner01X corner (x, y + 1) (float)
+34 uint32_t corner01Y (float)
+38 uint32_t corner01Z (float)
+40 uint64_t outlineStartXY the outline line's start (to's x, y), terrainDrawIntersects
+40 uint32_t boxMinX the corners' box (float)
+44 uint32_t boxMinY (float)
+48 uint64_t outlineStartZW the outline start's z, w
+48 uint32_t boxMinZ (float; later the outline start's z + 500)
+50 uint64_t outlineEndXY the outline line's end
+50 uint32_t boxMaxX (float)
+54 uint32_t boxMaxY (float)
+58 uint64_t outlineEndZW the outline end's z, w
+58 uint32_t boxMaxZ (float; later the outline end's z - 500)
+70 uint32_t firstHitDeltaX from - the first hit (float)
+74 uint32_t firstHitDeltaY (float)
+78 uint32_t firstHitDeltaZ (float)
+80 uint32_t secondHitDeltaX from - the second hit (float)
+84 uint32_t secondHitDeltaY (float)
+88 uint32_t secondHitDeltaZ (float)
+a0 uint32_t firstNormalX the first triangle's normal (float)
+a4 uint32_t firstNormalY (float)
+a8 uint32_t firstNormalZ (float)
+c0 uint32_t secondNormalX the second triangle's normal (float)
+c4 uint32_t secondNormalY (float)
+c8 uint32_t secondNormalZ (float)
+d0 uint32_t worldFromX from in world space (later the hit point) (float)
+d4 uint32_t worldFromY (float)
+d8 uint32_t worldFromZ (float)
+e0 uint32_t worldToX to in world space (float)
+e4 uint32_t worldToY (float)
+e8 uint32_t worldToZ (float)
+f0 uint32_t bspRayStartX bspVecTest's ray, start (float)
+f4 uint32_t bspRayStartY (float)
+f8 uint32_t bspRayStartZ (float)
+100 uint32_t bspRayEndX (float)
+104 uint32_t bspRayEndY (float)
+108 uint32_t bspRayEndZ (float)
+130 uint32_t bspDistance the bsp result's +0x20 (float)
+138 uint16_t bspHit the bsp result's +0x28
+13e uint8_t bspMaterial the bsp result's +0x2e
+140 uint32_t to the to argument
+144 uint32_t hitFlag the result
+148 uint32_t firstMaterial the first triangle's material (+2 bits 0..4)
+14c uint32_t secondMaterial the second triangle's material (+2 bits 5..9)
+150 uint32_t verticalRay from and to equal in x and y
+160 uint64_t savedS0
+170 uint64_t savedS1
+180 uint64_t savedS2
+190 uint64_t savedS3
+1a0 uint64_t savedS4
+1b0 uint64_t savedS5
+1c0 uint64_t savedS6
+1d0 uint64_t savedS7
+1e0 uint64_t savedFp
+1f0 uint64_t savedRa
+200 uint32_t savedF20 the caller's f20 (float)
+208 uint32_t savedF21 (float)
+210 uint32_t savedF22 (float)
+218 uint32_t savedF23 (float)
+220 uint32_t savedF24 (float)
+228 uint32_t savedF25 (float)
+60 uint32_t[4] rayDelta to - from (mathfSubVector out), terrainLineToBoxIntersect's ray
+90 uint32_t[4] firstHitPoint the first triangle's hit (terrainIsectLinePoly out, with firstNormal), or bspVecTest's point copied
+b0 uint32_t[4] secondHitPoint the second triangle's hit (terrainIsectLinePoly out, with secondNormal)
+110 uint8_t[48] bspResult bspVecTest's result (point, normal +0x10, bspDistance +0x20, bspHit +0x28)
+120 uint32_t[4] bspResultNormal the result's +0x10 normal, copied into firstNormal
+
+frame terrainRayTest__FP8_fvectorT0P9_hdResultP15_terraincontext TerrainRayTestFrame 130
+0 uint32_t gridFromX from in grid space (float)
+4 uint32_t gridFromY (float)
+8 uint32_t gridFromZ (float)
+10 uint32_t gridToX to in grid space (float)
+14 uint32_t gridToY (float)
+18 uint32_t gridToZ (float)
+20 uint32_t deltaX gridTo - gridFrom (later to - the hit) (float)
+24 uint32_t deltaY (float)
+28 uint32_t deltaZ (float)
+30 uint64_t markerStartXY the end marker line's start (to's x, y)
+30 uint32_t prevPointX the previous exit point's x (float)
+38 uint64_t markerStartZW the marker start's z, w
+38 uint32_t markerStartZ to.z + 20 (float)
+40 uint64_t markerEndXY the end marker line's end
+48 uint64_t markerEndZW
+48 uint32_t markerEndZ to.z - 20 (float)
+50 uint32_t from the from argument
+54 uint32_t to the to argument
+58 uint32_t stepX +1 or -1
+5c uint32_t stepY +1 or -1
+60 uint32_t deltaPtr sp + 0x20
+64 uint32_t prevPointPtr sp + 0x30
+68 uint32_t pointPtr sp + 0x40
+70 uint64_t savedS0
+80 uint64_t savedS1
+90 uint64_t savedS2
+a0 uint64_t savedS3
+b0 uint64_t savedS4
+c0 uint64_t savedS5
+d0 uint64_t savedS6
+e0 uint64_t savedS7
+f0 uint64_t savedFp
+100 uint64_t savedRa
+110 uint32_t savedF20 the caller's f20 (float)
+118 uint32_t savedF21 (float)
+120 uint32_t savedF22 (float)
+
+frame terrainGetLOS__FP8_fvectorT0P9_hdResult TerrainGetLOSFrame 2a0
+0 uint32_t gridFromX from in grid space (float)
+4 uint32_t gridFromY (float)
+8 uint32_t gridFromZ (float)
+10 uint32_t gridToX to in grid space (float)
+14 uint32_t gridToY (float)
+18 uint32_t gridToZ (float)
+20 uint32_t deltaX gridTo - gridFrom (float)
+24 uint32_t deltaY (float)
+30 uint32_t corner00X corner (x, y), grid space (float)
+34 uint32_t corner00Y (float)
+38 uint32_t corner00Z its height (float)
+40 uint32_t corner10X corner (x + 1, y) (float)
+44 uint32_t corner10Y (float)
+48 uint32_t corner10Z (float)
+50 uint32_t corner11X corner (x + 1, y + 1) (float)
+54 uint32_t corner11Y (float)
+58 uint32_t corner11Z (float)
+60 uint32_t corner01X corner (x, y + 1) (float)
+64 uint32_t corner01Y (float)
+68 uint32_t corner01Z (float)
+70 uint32_t boxMinX the corners' box (float)
+74 uint32_t boxMinY (float)
+78 uint32_t boxMinZ (float)
+80 uint32_t boxMaxX (float)
+84 uint32_t boxMaxY (float)
+88 uint32_t boxMaxZ (float)
+a0 uint32_t firstNormalX the first triangle's normal (float)
+a4 uint32_t firstNormalY (float)
+a8 uint32_t firstNormalZ (float)
+c0 uint32_t secondNormalX the second triangle's normal (float)
+c4 uint32_t secondNormalY (float)
+c8 uint32_t secondNormalZ (float)
+d0 uint32_t firstHitDeltaX gridFrom - the first hit (float)
+d4 uint32_t firstHitDeltaY (float)
+d8 uint32_t firstHitDeltaZ (float)
+e0 uint32_t secondHitDeltaX gridFrom - the second hit (float)
+e4 uint32_t secondHitDeltaY (float)
+e8 uint32_t secondHitDeltaZ (float)
+f0 uint64_t markerStartXY the end tick's start (to's x, y)
+f8 uint64_t markerStartZW
+f8 uint32_t markerStartZ to.z - 20 (float)
+100 uint64_t markerEndXY the end tick's end
+108 uint64_t markerEndZW
+108 uint32_t markerEndZ to.z + 20 (float)
+110 uint32_t bspRayStartX bspVecTest's ray, start (world space) (float)
+114 uint32_t bspRayStartY (float)
+118 uint32_t bspRayStartZ (float)
+120 uint32_t bspRayEndX (float)
+124 uint32_t bspRayEndY (float)
+128 uint32_t bspRayEndZ (float)
+150 uint32_t bspDistance the bsp result's +0x20 (float)
+158 uint16_t bspHit the bsp result's +0x28
+15e uint8_t bspMaterial the bsp result's +0x2e
+168 uint32_t from the from argument
+16c uint32_t to the to argument
+170 uint32_t res the hdResult argument
+174 uint32_t cellX the walk's current column
+178 uint32_t cellY the walk's current row
+17c uint32_t walkDone set at a hit or at to's cell
+180 uint32_t hitFlag the result
+184 uint32_t trianglesHit bit 0 the first, bit 1 the second
+188 uint32_t firstMaterial
+18c uint32_t secondMaterial
+190 uint32_t cellXPlus1 cellX + 1
+194 uint32_t cellYPlus1 cellY + 1
+198 uint32_t bspNormalPtr sp + 0x140, the bsp result's normal
+19c uint32_t resNormalPtr res + 0x10
+1a0 uint32_t corner00Ptr sp + 0x30
+1a4 uint32_t corner11Ptr sp + 0x50
+1a8 uint32_t corner01Ptr sp + 0x60
+1ac uint32_t corner10Ptr sp + 0x40
+1b0 uint32_t firstHitPtr sp + 0x90
+1b4 uint32_t firstNormalPtr sp + 0xa0
+1b8 uint32_t secondHitPtr sp + 0xb0
+1bc uint32_t secondNormalPtr sp + 0xc0
+1c0 uint32_t bspRayStartPtr sp + 0x110
+1c4 uint32_t nextNode the next terrain node's index
+1c8 uint32_t gridToPtr sp + 0x10
+1cc uint32_t deltaPtr sp + 0x20
+1d0 uint64_t savedS0
+1e0 uint64_t savedS1
+1f0 uint64_t savedS2
+200 uint64_t savedS3
+210 uint64_t savedS4
+220 uint64_t savedS5
+230 uint64_t savedS6
+240 uint64_t savedS7
+250 uint64_t savedFp
+260 uint64_t savedRa
+270 uint32_t savedF20 the caller's f20 (float)
+278 uint32_t savedF21 (float)
+280 uint32_t savedF22 (float)
+288 uint32_t savedF23 (float)
+290 uint32_t savedF24 (float)
+298 uint32_t savedF25 (float)
+90 uint32_t[4] firstHitPoint the first triangle's hit (terrainIsectLinePoly out), or bspVecTest's point copied (firstHitPtr)
+b0 uint32_t[4] secondHitPoint the second triangle's hit (secondHitPtr)
+130 uint8_t[48] bspResult bspVecTest's result (point, normal +0x10, bspDistance +0x20, bspHit +0x28)
+140 uint32_t[4] bspResultNormal the result's +0x10 normal (bspNormalPtr), copied into firstNormal
+160 uint32_t crossT1 terrainLineSegIntersect2's first float* out (unused by it)
+164 uint32_t crossT2 terrainLineSegIntersect2's second float* out (unused by it)

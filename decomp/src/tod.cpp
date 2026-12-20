@@ -1,6 +1,8 @@
 // TMB decompilation: tod, the straight-line routines (first written by tools/tmb_decomp_simple.py from the
 // lifted ones: reads and writes by name, the registers the original leaves at the end).
 #include "symbols.h"
+#include "records/GameConst.h"
+using tmb::decomp::records::GameConst;
 #include "records/ResetObj.h"
 using tmb::decomp::records::ResetObj;
 #include "records/GameData.h"
@@ -16,12 +18,24 @@ using tmb::decomp::records::hierhead;
 #include <bit>
 using tmb::decomp::sdata;
 #include "tmb/decomp/routine.h"
+#include "frames/tod.h"
+#include "records/TodSave13.h"
+#include "records/TodSave12.h"
+#include "records/TodSave11.h"
+#include "records/TodSave10.h"
+#include "records/ResetTodSlot.h"
 #include "records/TodInfo14.h"
 #include "records/CTODLinkList.h"
 #include "bozo/recomp.h"
 
 namespace sym = tmb::decomp::symbols;
 using tmb::decomp::Call;
+using namespace tmb::decomp::frames;
+using tmb::decomp::records::TodSave13;
+using tmb::decomp::records::TodSave12;
+using tmb::decomp::records::TodSave11;
+using tmb::decomp::records::TodSave10;
+using tmb::decomp::records::ResetTodSlot;
 using tmb::decomp::records::TodInfo14;
 using tmb::decomp::records::CTODLinkList;
 
@@ -368,11 +382,11 @@ TMB_ROUTINE(0x1f6bf8, "todCalculateValue__Fiff", calls, f0)
         call.open64(0x20, {{ra, 0}});
         call.leave(at, kOne);
         f[2] = kOne;
-        call.write<uint32_t>(call.sp() + 0x18, f[21]);
+        as<TodCalculateValueFrame>(call.sp())->savedF21 = f[21];
         f[0] = bozo::fdiv(ctx, f[0], f[1]);
         f[21] = f[12];
         f[12] = call.read<uint32_t>(drw_kTodHalfPi);
-        call.write<uint32_t>(call.sp() + 0x10, f[20]);
+        as<TodCalculateValueFrame>(call.sp())->savedF20 = f[20];
         f[20] = f[13];
         f[0] = bozo::fsub(ctx, f[0], f[2]);
         f[12] = bozo::fmul(ctx, f[0], f[12]);
@@ -383,9 +397,9 @@ TMB_ROUTINE(0x1f6bf8, "todCalculateValue__Fiff", calls, f0)
         return;
     f[20] = bozo::fsub(ctx, f[20], f[21]);
     f[0] = bozo::fmul(ctx, f[0], f[20]);
-    f[20] = call.read<uint32_t>(call.sp() + 0x10);
+    f[20] = as<TodCalculateValueFrame>(call.sp())->savedF20;
     f[0] = bozo::fadd(ctx, f[21], f[0]);
-    f[21] = call.read<uint32_t>(call.sp() + 0x18);
+    f[21] = as<TodCalculateValueFrame>(call.sp())->savedF21;
     call.close64(0x20, {{ra, 0}});
 }
 TMB_RESUMES(0x1f6bf8, 0x1f6c40u);
@@ -725,26 +739,26 @@ TMB_ROUTINE(0x1f6c60, "todInit__Fv", calls, none)
     f[0] = call.reg(at);
     call.leave(sp, call.sp() - 0xb0);
     call.leave(v0, 0x4d0000);
-    call.write<uint64_t>(call.sp() + 0x20, call.reg64(s2));
+    as<TodInitFrame>(call.sp())->savedS2 = call.reg64(s2);
     call.leave(v0, call.reg(v0) + 0x1480);
     // todSky;
-    call.write<uint64_t>(call.sp() + 0x50, call.reg64(ra));
-    call.write<uint64_t>(call.sp() + 0x40, call.reg64(s4));
+    as<TodInitFrame>(call.sp())->savedRa = call.reg64(ra);
+    as<TodInitFrame>(call.sp())->savedS4 = call.reg64(s4);
     call.leave(v0, call.reg(v0) + 0x3f0);
-    call.write<uint64_t>(call.sp() + 0x30, call.reg64(s3));
+    as<TodInitFrame>(call.sp())->savedS3 = call.reg64(s3);
     call.leave(s2, 9);
-    call.write<uint64_t>(call.sp() + 0x10, call.reg64(s1));
-    call.write<uint64_t>(call.sp(), call.reg64(s0));
-    call.write<uint32_t>(call.sp() + 0xa8, f[29]);
-    call.write<uint32_t>(call.sp() + 0xa0, f[28]);
-    call.write<uint32_t>(call.sp() + 0x98, f[27]);
-    call.write<uint32_t>(call.sp() + 0x90, f[26]);
-    call.write<uint32_t>(call.sp() + 0x88, f[25]);
-    call.write<uint32_t>(call.sp() + 0x80, f[24]);
-    call.write<uint32_t>(call.sp() + 0x78, f[23]);
-    call.write<uint32_t>(call.sp() + 0x70, f[22]);
-    call.write<uint32_t>(call.sp() + 0x68, f[21]);
-    call.write<uint32_t>(call.sp() + 0x60, f[20]);
+    as<TodInitFrame>(call.sp())->savedS1 = call.reg64(s1);
+    as<TodInitFrame>(call.sp())->savedS0 = call.reg64(s0);
+    as<TodInitFrame>(call.sp())->savedF29 = f[29];
+    as<TodInitFrame>(call.sp())->savedF28 = f[28];
+    as<TodInitFrame>(call.sp())->savedF27 = f[27];
+    as<TodInitFrame>(call.sp())->savedF26 = f[26];
+    as<TodInitFrame>(call.sp())->savedF25 = f[25];
+    as<TodInitFrame>(call.sp())->savedF24 = f[24];
+    as<TodInitFrame>(call.sp())->savedF23 = f[23];
+    as<TodInitFrame>(call.sp())->savedF22 = f[22];
+    as<TodInitFrame>(call.sp())->savedF21 = f[21];
+    as<TodInitFrame>(call.sp())->savedF20 = f[20];
     sdata->todNumSkys = 0;
     sdata->todTimeOfDayMinutesPerSecond = f[0];
     sdata->todSkySetFound = 0;
@@ -985,22 +999,22 @@ afterTodCalculateValue12:
     f[1] = call.reg(at);
     call.leave(at, 0x43700000); // 240.0f
     f[0] = call.reg(at);
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x50));
-    call.leave64(s4, call.read<uint64_t>(call.sp() + 0x40));
-    call.leave64(s3, call.read<uint64_t>(call.sp() + 0x30));
-    call.leave64(s2, call.read<uint64_t>(call.sp() + 0x20));
-    call.leave64(s1, call.read<uint64_t>(call.sp() + 0x10));
-    call.leave64(s0, call.read<uint64_t>(call.sp()));
-    f[29] = call.read<uint32_t>(call.sp() + 0xa8);
-    f[28] = call.read<uint32_t>(call.sp() + 0xa0);
-    f[27] = call.read<uint32_t>(call.sp() + 0x98);
-    f[26] = call.read<uint32_t>(call.sp() + 0x90);
-    f[25] = call.read<uint32_t>(call.sp() + 0x88);
-    f[24] = call.read<uint32_t>(call.sp() + 0x80);
-    f[23] = call.read<uint32_t>(call.sp() + 0x78);
-    f[22] = call.read<uint32_t>(call.sp() + 0x70);
-    f[21] = call.read<uint32_t>(call.sp() + 0x68);
-    f[20] = call.read<uint32_t>(call.sp() + 0x60);
+    call.leave64(ra, as<TodInitFrame>(call.sp())->savedRa);
+    call.leave64(s4, as<TodInitFrame>(call.sp())->savedS4);
+    call.leave64(s3, as<TodInitFrame>(call.sp())->savedS3);
+    call.leave64(s2, as<TodInitFrame>(call.sp())->savedS2);
+    call.leave64(s1, as<TodInitFrame>(call.sp())->savedS1);
+    call.leave64(s0, as<TodInitFrame>(call.sp())->savedS0);
+    f[29] = as<TodInitFrame>(call.sp())->savedF29;
+    f[28] = as<TodInitFrame>(call.sp())->savedF28;
+    f[27] = as<TodInitFrame>(call.sp())->savedF27;
+    f[26] = as<TodInitFrame>(call.sp())->savedF26;
+    f[25] = as<TodInitFrame>(call.sp())->savedF25;
+    f[24] = as<TodInitFrame>(call.sp())->savedF24;
+    f[23] = as<TodInitFrame>(call.sp())->savedF23;
+    f[22] = as<TodInitFrame>(call.sp())->savedF22;
+    f[21] = as<TodInitFrame>(call.sp())->savedF21;
+    f[20] = as<TodInitFrame>(call.sp())->savedF20;
     as<GameData>(call.reg(v0) - 0x29c170)->todInfo[367] = f[0];
     as<GameData>(call.reg(v0) - 0x29c170)->todInfo[335] = f[1];
     call.leave(sp, call.sp() + 0xb0);
@@ -1037,27 +1051,27 @@ TMB_ROUTINE(0x1f7c10, "todGetTOD__FPiPfP10_todInfo14", calls, none)
     call.leave(v1, call.reg(v1) + 0xe70);
     // todInfo;
     call.leave(v0, sdata->todTimeOfDayOn);
-    call.write<uint64_t>(call.sp() + 0xb0, call.reg64(fp));
-    call.write<uint32_t>(call.sp() + 0x10, call.reg(v1));
+    as<TodGetTODFrame>(call.sp())->savedFp = call.reg64(fp);
+    as<TodGetTODFrame>(call.sp())->sourceCursor = call.reg(v1);
     call.move(fp, a2);
-    call.write<uint64_t>(call.sp() + 0xa0, call.reg64(s7));
-    call.write<uint64_t>(call.sp() + 0x90, call.reg64(s6));
-    call.write<uint64_t>(call.sp() + 0x80, call.reg64(s5));
-    call.write<uint64_t>(call.sp() + 0x70, call.reg64(s4));
-    call.write<uint64_t>(call.sp() + 0x60, call.reg64(s3));
-    call.write<uint64_t>(call.sp() + 0x50, call.reg64(s2));
-    call.write<uint64_t>(call.sp() + 0x40, call.reg64(s1));
-    call.write<uint64_t>(call.sp() + 0x30, call.reg64(s0));
+    as<TodGetTODFrame>(call.sp())->savedS7 = call.reg64(s7);
+    as<TodGetTODFrame>(call.sp())->savedS6 = call.reg64(s6);
+    as<TodGetTODFrame>(call.sp())->savedS5 = call.reg64(s5);
+    as<TodGetTODFrame>(call.sp())->savedS4 = call.reg64(s4);
+    as<TodGetTODFrame>(call.sp())->savedS3 = call.reg64(s3);
+    as<TodGetTODFrame>(call.sp())->savedS2 = call.reg64(s2);
+    as<TodGetTODFrame>(call.sp())->savedS1 = call.reg64(s1);
+    as<TodGetTODFrame>(call.sp())->savedS0 = call.reg64(s0);
     call.write<uint32_t>(call.reg(a0), call.reg(v0));
     f[0] = sdata->todTimeOfDayMinutesPerSecond;
-    call.leave(t9, call.read<uint32_t>(call.sp() + 0x10));
+    call.leave(t9, as<TodGetTODFrame>(call.sp())->sourceCursor);
     call.write<uint32_t>(call.reg(a1), f[0]);
-    call.write<uint32_t>(call.sp(), 0);
+    as<TodGetTODFrame>(call.sp())->infoIndex = 0;
 nextInfo:
     // type: fp TodInfo14
-    call.leave(v0, call.read<uint32_t>(call.sp() + 0x10));
+    call.leave(v0, as<TodGetTODFrame>(call.sp())->sourceCursor);
     // type: v0 TodInfo14
-    call.leave(v1, call.read<uint32_t>(call.sp()));
+    call.leave(v1, as<TodGetTODFrame>(call.sp())->infoIndex);
     f[0] = as<TodInfo14>(call.reg(v0))->hour;
     call.leave(v0, call.reg(v1) << 7);
     as<TodInfo14>(call.reg(fp))->hour = f[0];
@@ -1091,19 +1105,19 @@ nextInfo:
     call.move(s6, v1);
     f[0] = as<TodInfo14>(call.reg(a2))->fogMin;
     call.move(s7, v1);
-    call.write<uint32_t>(call.sp() + 0x20, call.reg(t8));
+    as<TodGetTODFrame>(call.sp())->sourceEntryA = call.reg(t8);
     call.move(v0, v1);
     as<TodInfo14>(call.reg(fp))->fogMin = f[0];
-    call.write<uint32_t>(call.sp() + 4, call.reg(t8));
-    call.write<uint32_t>(call.sp() + 8, call.reg(t8));
-    call.write<uint32_t>(call.sp() + 0xc, call.reg(t8));
+    as<TodGetTODFrame>(call.sp())->sourceEntryB = call.reg(t8);
+    as<TodGetTODFrame>(call.sp())->sourceEntryC = call.reg(t8);
+    as<TodGetTODFrame>(call.sp())->sourceEntryD = call.reg(t8);
     f[0] = as<TodInfo14>(call.reg(a3))->fogMax;
-    call.leave(a3, call.read<uint32_t>(call.sp()));
+    call.leave(a3, as<TodGetTODFrame>(call.sp())->infoIndex);
     call.leave(a3, call.reg(a3) + 1);
-    call.write<uint32_t>(call.sp(), call.reg(a3));
+    as<TodGetTODFrame>(call.sp())->infoIndex = call.reg(a3);
     as<TodInfo14>(call.reg(fp))->fogMax = f[0];
     f[0] = as<TodInfo14>(call.reg(t0))->fogMost;
-    call.leave(t8, call.read<uint32_t>(call.sp()));
+    call.leave(t8, as<TodGetTODFrame>(call.sp())->infoIndex);
     as<TodInfo14>(call.reg(fp))->fogMost = f[0];
     call.leave(a3, static_cast<int64_t>(call.reg64(t8)) < 12);
     f[1] = as<TodInfo14>(call.reg(v1))->fogFarClip;
@@ -1146,27 +1160,27 @@ nextInfo:
     as<TodInfo14>(call.reg(fp))->skyMod1 = f[0];
     f[1] = as<TodInfo14>(call.reg(a2))->skyMod2;
     as<TodInfo14>(call.reg(fp))->skyMod2 = f[1];
-    call.leave(v0, call.read<uint32_t>(call.sp() + 0x20));
+    call.leave(v0, as<TodGetTODFrame>(call.sp())->sourceEntryA);
     // type: v0 TodInfo14
     f[0] = as<TodInfo14>(call.reg(v0))->skyMod3;
     as<TodInfo14>(call.reg(fp))->skyMod3 = f[0];
-    call.leave(v1, call.read<uint32_t>(call.sp() + 4));
+    call.leave(v1, as<TodGetTODFrame>(call.sp())->sourceEntryB);
     // type: v1 TodInfo14
     f[1] = as<TodInfo14>(call.reg(v1))->skyMod4;
     as<TodInfo14>(call.reg(fp))->skyMod4 = f[1];
-    call.leave(t8, call.read<uint32_t>(call.sp() + 8));
+    call.leave(t8, as<TodGetTODFrame>(call.sp())->sourceEntryC);
     // type: t8 TodInfo14
     f[0] = as<TodInfo14>(call.reg(t8))->skyMod5;
     as<TodInfo14>(call.reg(fp))->skyMod5 = f[0];
-    call.leave(v0, call.read<uint32_t>(call.sp() + 0xc));
+    call.leave(v0, as<TodGetTODFrame>(call.sp())->sourceEntryD);
     // type: v0 TodInfo14
     f[1] = as<TodInfo14>(call.reg(v0))->skyMod6;
     as<TodInfo14>(call.reg(fp))->skyMod6 = f[1];
-    call.leave(v1, call.read<uint32_t>(call.sp() + 0x10));
+    call.leave(v1, as<TodGetTODFrame>(call.sp())->sourceCursor);
     // type: v1 TodInfo14
     f[0] = as<TodInfo14>(call.reg(v1))->skyMod7;
     call.leave(v1, call.reg(v1) + 0x80);
-    call.write<uint32_t>(call.sp() + 0x10, call.reg(v1));
+    as<TodGetTODFrame>(call.sp())->sourceCursor = call.reg(v1);
     as<TodInfo14>(call.reg(fp))->skyMod7 = f[0];
     call.leave(fp, call.reg(fp) + 0x80);
     if (call.reg64(a3) != 0)
@@ -1174,15 +1188,15 @@ nextInfo:
         if (call.checkpoint(32, kNextInfo)) return;
         goto nextInfo;
     }
-    call.leave64(fp, call.read<uint64_t>(call.sp() + 0xb0));
-    call.leave64(s7, call.read<uint64_t>(call.sp() + 0xa0));
-    call.leave64(s6, call.read<uint64_t>(call.sp() + 0x90));
-    call.leave64(s5, call.read<uint64_t>(call.sp() + 0x80));
-    call.leave64(s4, call.read<uint64_t>(call.sp() + 0x70));
-    call.leave64(s3, call.read<uint64_t>(call.sp() + 0x60));
-    call.leave64(s2, call.read<uint64_t>(call.sp() + 0x50));
-    call.leave64(s1, call.read<uint64_t>(call.sp() + 0x40));
-    call.leave64(s0, call.read<uint64_t>(call.sp() + 0x30));
+    call.leave64(fp, as<TodGetTODFrame>(call.sp())->savedFp);
+    call.leave64(s7, as<TodGetTODFrame>(call.sp())->savedS7);
+    call.leave64(s6, as<TodGetTODFrame>(call.sp())->savedS6);
+    call.leave64(s5, as<TodGetTODFrame>(call.sp())->savedS5);
+    call.leave64(s4, as<TodGetTODFrame>(call.sp())->savedS4);
+    call.leave64(s3, as<TodGetTODFrame>(call.sp())->savedS3);
+    call.leave64(s2, as<TodGetTODFrame>(call.sp())->savedS2);
+    call.leave64(s1, as<TodGetTODFrame>(call.sp())->savedS1);
+    call.leave64(s0, as<TodGetTODFrame>(call.sp())->savedS0);
     call.leave(sp, call.sp() + 0xc0);
     return;
 }
@@ -1224,7 +1238,7 @@ TMB_ROUTINE(0x1f7e40, "todSetTOD__FifPvf", calls, none)
     call.open64(0xc0, {{s2, 0x50}, {fp, 0xb0}, {s7, 0xa0}, {s6, 0x90}, {s5, 0x80}, {s4, 0x70}, {s3, 0x60}, {s1, 0x40}});
     call.leave(v0, call.reg64(a0) < 0x2ull);
     call.move(s2, a1);
-    call.write<uint64_t>(call.sp() + 0x30, call.reg64(s0));
+    as<TodSetTODFrame>(call.sp())->savedS0 = call.reg64(s0);
     if (call.reg64(v0) == 0)
         goto badSet;
     sdata->todSetTimeOfDay = call.reg(a0);
@@ -1261,22 +1275,22 @@ version10:
 next10:
     // type: v1 TodSave10
     // type: a0 TodInfo14 0x5c
-    f[0] = call.read<uint32_t>(call.reg(v1) + 4);
+    f[0] = as<GameConst>(call.reg(v1) - 0x160d0)->EXCEPTION_TABLE_4f6e14[3728];
     call.leave(t0, call.reg(t0) - 0x1);
-    call.leave(v0, call.read<uint32_t>(call.reg(v1) + 0x20));
+    call.leave(v0, as<TodSave10>(call.reg(v1))->skyMode);
     call.write<uint32_t>(call.reg(a0) - 0x58, f[0]);
     as<TodInfo14>(call.reg(a0) - 0x5c)->skyMode = call.reg(v0);
-    f[0] = call.read<uint32_t>(call.reg(v1) + 8);
+    f[0] = as<TodSave10>(call.reg(v1))->ambientGreen;
     call.write<uint32_t>(call.reg(a0) - 0x54, f[0]);
-    f[1] = call.read<uint32_t>(call.reg(v1) + 0xc);
+    f[1] = as<TodSave10>(call.reg(v1))->ambientBlue;
     call.write<uint32_t>(call.reg(a0) - 0x50, f[1]);
-    f[0] = call.read<uint32_t>(call.reg(v1) + 0x1c);
+    f[0] = as<TodSave10>(call.reg(v1))->fogMin;
     call.write<uint32_t>(call.reg(a0) - 0x4c, f[0]);
-    f[1] = call.read<uint32_t>(call.reg(v1) + 0x10);
+    f[1] = as<TodSave10>(call.reg(v1))->fogRed;
     call.write<uint32_t>(call.reg(a0) - 0x3c, f[1]);
-    f[0] = call.read<uint32_t>(call.reg(v1) + 0x14);
+    f[0] = as<TodSave10>(call.reg(v1))->fogGreen;
     call.write<uint32_t>(call.reg(a0) - 0x38, f[0]);
-    f[1] = call.read<uint32_t>(call.reg(v1) + 0x18);
+    f[1] = as<TodSave10>(call.reg(v1))->fogBlue;
     call.leave(v1, call.reg(v1) + 0x24);
     call.write<uint32_t>(call.reg(a0) - 0x34, f[1]);
     call.leave(a0, call.reg(a0) + 0x80);
@@ -1298,30 +1312,30 @@ version11:
 next11:
     // type: v1 TodSave11
     // type: a0 TodInfo14 0x6c
-    f[0] = call.read<uint32_t>(call.reg(v1) + 4);
+    f[0] = as<TodSave11>(call.reg(v1))->ambientRed;
     call.leave(t0, call.reg(t0) - 0x1);
-    call.leave(v0, call.read<uint32_t>(call.reg(v1) + 0x20));
+    call.leave(v0, as<TodSave11>(call.reg(v1))->skyMode);
     call.write<uint32_t>(call.reg(a0) - 0x68, f[0]);
     call.write<uint32_t>(call.reg(a0) - 0x10, call.reg(v0));
-    f[0] = call.read<uint32_t>(call.reg(v1) + 8);
+    f[0] = as<TodSave11>(call.reg(v1))->ambientGreen;
     call.write<uint32_t>(call.reg(a0) - 0x64, f[0]);
-    f[1] = call.read<uint32_t>(call.reg(v1) + 0xc);
+    f[1] = as<TodSave11>(call.reg(v1))->ambientBlue;
     call.write<uint32_t>(call.reg(a0) - 0x60, f[1]);
-    f[0] = call.read<uint32_t>(call.reg(v1) + 0x10);
+    f[0] = as<TodSave11>(call.reg(v1))->fogRed;
     call.write<uint32_t>(call.reg(a0) - 0x4c, f[0]);
-    f[1] = call.read<uint32_t>(call.reg(v1) + 0x14);
+    f[1] = as<TodSave11>(call.reg(v1))->fogGreen;
     call.write<uint32_t>(call.reg(a0) - 0x48, f[1]);
-    f[0] = call.read<uint32_t>(call.reg(v1) + 0x18);
+    f[0] = as<TodSave11>(call.reg(v1))->fogBlue;
     call.write<uint32_t>(call.reg(a0) - 0x44, f[0]);
-    f[1] = call.read<uint32_t>(call.reg(v1) + 0x1c);
+    f[1] = as<TodSave11>(call.reg(v1))->fogMin;
     call.write<uint32_t>(call.reg(a0) - 0x5c, f[1]);
-    f[0] = call.read<uint32_t>(call.reg(v1) + 0x2c);
+    f[0] = as<TodSave11>(call.reg(v1))->skyMod0;
     call.write<uint32_t>(call.reg(a0) - 0xc, f[0]);
-    f[1] = call.read<uint32_t>(call.reg(v1) + 0x30);
+    f[1] = as<TodSave11>(call.reg(v1))->skyMod1;
     call.write<uint32_t>(call.reg(a0) - 0x8, f[1]);
-    f[0] = call.read<uint32_t>(call.reg(v1) + 0x34);
+    f[0] = as<TodSave11>(call.reg(v1))->skyMod2;
     call.write<uint32_t>(call.reg(a0) - 0x4, f[0]);
-    f[1] = call.read<uint32_t>(call.reg(v1) + 0x38);
+    f[1] = as<TodSave11>(call.reg(v1))->skyMod3;
     call.leave(v1, call.reg(v1) + 0x3c);
     as<TodInfo14>(call.reg(a0) - 0x6c)->skyMod3 = f[1];
     call.leave(a0, call.reg(a0) + 0x80);
@@ -1345,48 +1359,48 @@ next12:
     // type: a0 TodSave12
     // type: a2 TodInfo14 0x68
     // type: a1 TodInfo14 0x6c
-    f[0] = call.read<uint32_t>(call.reg(a0) + 4);
+    f[0] = as<TodSave12>(call.reg(a0))->ambientRed;
     call.leave(t0, call.reg(t0) + 1);
-    call.leave(v0, call.read<uint32_t>(call.reg(a0) + 0x40));
+    call.leave(v0, as<TodSave12>(call.reg(a0))->skyMode);
     call.leave(v1, static_cast<int64_t>(call.reg64(t0)) < 12);
     call.write<uint32_t>(call.reg(a1) - 0x68, f[0]);
     call.write<uint32_t>(call.reg(a2) - 0xc, call.reg(v0));
-    f[0] = call.read<uint32_t>(call.reg(a0) + 8);
+    f[0] = as<TodSave12>(call.reg(a0))->ambientGreen;
     call.write<uint32_t>(call.reg(a1) - 0x64, f[0]);
-    f[1] = call.read<uint32_t>(call.reg(a0) + 0xc);
+    f[1] = as<TodSave12>(call.reg(a0))->ambientBlue;
     call.write<uint32_t>(call.reg(a1) - 0x60, f[1]);
-    f[0] = call.read<uint32_t>(call.reg(a0) + 0x10);
+    f[0] = as<TodSave12>(call.reg(a0))->fogMin;
     call.write<uint32_t>(call.reg(a1) - 0x5c, f[0]);
-    f[1] = call.read<uint32_t>(call.reg(a0) + 0x14);
+    f[1] = as<TodSave12>(call.reg(a0))->fogMax;
     call.write<uint32_t>(call.reg(a1) - 0x58, f[1]);
-    f[0] = call.read<uint32_t>(call.reg(a0) + 0x18);
+    f[0] = as<TodSave12>(call.reg(a0))->fogMost;
     call.write<uint32_t>(call.reg(a1) - 0x54, f[0]);
-    f[1] = call.read<uint32_t>(call.reg(a0) + 0x1c);
+    f[1] = as<TodSave12>(call.reg(a0))->fogFarClip;
     call.write<uint32_t>(call.reg(a1) - 0x50, f[1]);
-    f[0] = call.read<uint32_t>(call.reg(a0) + 0x20);
+    f[0] = as<TodSave12>(call.reg(a0))->fogRed;
     call.write<uint32_t>(call.reg(a1) - 0x4c, f[0]);
-    f[1] = call.read<uint32_t>(call.reg(a0) + 0x24);
+    f[1] = as<TodSave12>(call.reg(a0))->fogGreen;
     call.write<uint32_t>(call.reg(a1) - 0x48, f[1]);
-    f[0] = call.read<uint32_t>(call.reg(a0) + 0x28);
+    f[0] = as<TodSave12>(call.reg(a0))->fogBlue;
     call.write<uint32_t>(call.reg(a1) - 0x44, f[0]);
-    f[1] = call.read<uint32_t>(call.reg(a0) + 0x2c);
+    f[1] = as<TodSave12>(call.reg(a0))->dirHeading;
     call.write<uint32_t>(call.reg(a1) - 0x34, f[1]);
-    f[0] = call.read<uint32_t>(call.reg(a0) + 0x30);
+    f[0] = as<TodSave12>(call.reg(a0))->dirPitch;
     call.write<uint32_t>(call.reg(a2) - 0x2c, f[0]);
-    f[1] = call.read<uint32_t>(call.reg(a0) + 0x34);
+    f[1] = as<TodSave12>(call.reg(a0))->dirRed;
     call.write<uint32_t>(call.reg(a2) - 0x28, f[1]);
-    f[0] = call.read<uint32_t>(call.reg(a0) + 0x38);
+    f[0] = as<TodSave12>(call.reg(a0))->dirGreen;
     call.write<uint32_t>(call.reg(a2) - 0x24, f[0]);
-    f[1] = call.read<uint32_t>(call.reg(a0) + 0x3c);
+    f[1] = as<TodSave12>(call.reg(a0))->dirBlue;
     call.write<uint32_t>(call.reg(a2) - 0x20, f[1]);
-    f[0] = call.read<uint32_t>(call.reg(a0) + 0x4c);
+    f[0] = as<TodSave12>(call.reg(a0))->skyMod0;
     call.write<uint32_t>(call.reg(a2) - 0x8, f[0]);
-    f[1] = call.read<uint32_t>(call.reg(a0) + 0x50);
+    f[1] = as<TodSave12>(call.reg(a0))->skyMod1;
     call.write<uint32_t>(call.reg(a2) - 0x4, f[1]);
-    f[0] = call.read<uint32_t>(call.reg(a0) + 0x54);
+    f[0] = as<TodSave12>(call.reg(a0))->skyMod2;
     as<TodInfo14>(call.reg(a2) - 0x68)->skyMod2 = f[0];
     call.leave(a2, call.reg(a2) + 0x80);
-    f[0] = call.read<uint32_t>(call.reg(a0) + 0x58);
+    f[0] = as<TodSave12>(call.reg(a0))->skyMod3;
     call.leave(a0, call.reg(a0) + 0x5c);
     as<TodInfo14>(call.reg(a1) - 0x6c)->skyMod3 = f[0];
     call.leave(a1, call.reg(a1) + 0x80);
@@ -1410,16 +1424,16 @@ next13:
     // type: t5 TodSave13
     // type: t6 TodInfo14 0x48
     // type: s0 TodInfo14 0x7c
-    f[0] = call.read<uint32_t>(call.reg(t5) + 4);
+    f[0] = as<TodSave13>(call.reg(t5))->ambientRed;
     call.leave(v0, call.reg(t0) << 7);
     call.leave(a0, call.reg(t7) + call.reg(v0));
     // type: a0 TodInfo14
-    call.leave(s1, call.read<uint32_t>(call.reg(t5) + 0x44));
+    call.leave(s1, as<TodSave13>(call.reg(t5))->skyMode);
     call.write<uint32_t>(call.reg(s0) - 0x78, f[0]);
     call.move(v1, a0);
     call.move(a1, v1);
     call.move(a2, v1);
-    f[0] = call.read<uint32_t>(call.reg(t5) + 8);
+    f[0] = as<TodSave13>(call.reg(t5))->ambientGreen;
     call.move(a3, v1);
     call.move(t1, v1);
     call.move(t2, v1);
@@ -1427,52 +1441,52 @@ next13:
     call.move(t3, v1);
     call.move(v0, v1);
     call.leave(t0, call.reg(t0) + 1);
-    f[1] = call.read<uint32_t>(call.reg(t5) + 0xc);
+    f[1] = as<TodSave13>(call.reg(t5))->ambientBlue;
     call.leave(t4, static_cast<int64_t>(call.reg64(t0)) < 12);
     call.write<uint32_t>(call.reg(s0) - 0x70, f[1]);
-    f[0] = call.read<uint32_t>(call.reg(t5) + 0x10);
+    f[0] = as<TodSave13>(call.reg(t5))->fogMin;
     call.write<uint32_t>(call.reg(s0) - 0x6c, f[0]);
-    f[1] = call.read<uint32_t>(call.reg(t5) + 0x14);
+    f[1] = as<TodSave13>(call.reg(t5))->fogMax;
     call.write<uint32_t>(call.reg(t6) - 0x34, f[1]);
-    f[0] = call.read<uint32_t>(call.reg(t5) + 0x18);
+    f[0] = as<TodSave13>(call.reg(t5))->fogMost;
     call.write<uint32_t>(call.reg(t6) - 0x30, f[0]);
-    f[1] = call.read<uint32_t>(call.reg(t5) + 0x1c);
+    f[1] = as<TodSave13>(call.reg(t5))->fogFarClip;
     call.write<uint32_t>(call.reg(t6) - 0x2c, f[1]);
-    f[0] = call.read<uint32_t>(call.reg(t5) + 0x20);
+    f[0] = as<TodSave13>(call.reg(t5))->fogRed;
     call.write<uint32_t>(call.reg(t6) - 0x28, f[0]);
-    f[1] = call.read<uint32_t>(call.reg(t5) + 0x24);
+    f[1] = as<TodSave13>(call.reg(t5))->fogGreen;
     call.write<uint32_t>(call.reg(t6) - 0x24, f[1]);
-    f[0] = call.read<uint32_t>(call.reg(t5) + 0x28);
+    f[0] = as<TodSave13>(call.reg(t5))->fogBlue;
     call.write<uint32_t>(call.reg(t6) - 0x20, f[0]);
-    f[1] = call.read<uint32_t>(call.reg(t5) + 0x2c);
+    f[1] = as<TodSave13>(call.reg(t5))->dirHeading;
     call.write<uint32_t>(call.reg(t6) - 0x10, f[1]);
-    f[0] = call.read<uint32_t>(call.reg(t5) + 0x30);
+    f[0] = as<TodSave13>(call.reg(t5))->dirPitch;
     call.write<uint32_t>(call.reg(t6) - 0xc, f[0]);
-    f[1] = call.read<uint32_t>(call.reg(t5) + 0x34);
+    f[1] = as<GameConst>(call.reg(t5) - 0x160ac)->EXCEPTION_TABLE_4f6e14[3731];
     call.write<uint32_t>(call.reg(t6) - 0x8, f[1]);
-    f[0] = call.read<uint32_t>(call.reg(t5) + 0x38);
+    f[0] = as<TodSave13>(call.reg(t5))->dirGreen;
     call.write<uint32_t>(call.reg(t6) - 0x4, f[0]);
-    f[1] = call.read<uint32_t>(call.reg(t5) + 0x3c);
+    f[1] = as<TodSave13>(call.reg(t5))->dirBlue;
     as<TodInfo14>(call.reg(t6) - 0x48)->dirBlue = f[1];
     call.leave(t6, call.reg(t6) + 0x80);
-    f[0] = call.read<uint32_t>(call.reg(t5) + 0x40);
+    f[0] = as<TodSave13>(call.reg(t5))->backIntensity;
     as<TodInfo14>(call.reg(a0))->backIntensity = f[0];
     as<TodInfo14>(call.reg(v1))->skyMode = call.reg(s1);
-    f[0] = call.read<uint32_t>(call.reg(t5) + 0x48);
+    f[0] = as<TodSave13>(call.reg(t5))->skyMod0;
     as<TodInfo14>(call.reg(a1))->skyMod0 = f[0];
-    f[1] = call.read<uint32_t>(call.reg(t5) + 0x4c);
+    f[1] = as<TodSave13>(call.reg(t5))->skyMod1;
     as<TodInfo14>(call.reg(a2))->skyMod1 = f[1];
-    f[0] = call.read<uint32_t>(call.reg(t5) + 0x50);
+    f[0] = as<TodSave13>(call.reg(t5))->skyMod2;
     as<TodInfo14>(call.reg(a3))->skyMod2 = f[0];
-    f[1] = call.read<uint32_t>(call.reg(t5) + 0x54);
+    f[1] = as<TodSave13>(call.reg(t5))->skyMod3;
     as<TodInfo14>(call.reg(t1))->skyMod3 = f[1];
-    f[0] = call.read<uint32_t>(call.reg(t5) + 0x58);
+    f[0] = as<TodSave13>(call.reg(t5))->skyMod4;
     as<TodInfo14>(call.reg(t2))->skyMod4 = f[0];
-    f[1] = call.read<uint32_t>(call.reg(t5) + 0x5c);
+    f[1] = as<TodSave13>(call.reg(t5))->skyMod5;
     as<TodInfo14>(call.reg(t3))->skyMod5 = f[1];
-    f[0] = call.read<uint32_t>(call.reg(t5) + 0x60);
+    f[0] = as<TodSave13>(call.reg(t5))->skyMod6;
     as<TodInfo14>(call.reg(v0))->skyMod6 = f[0];
-    f[1] = call.read<uint32_t>(call.reg(t5) + 0x64);
+    f[1] = as<TodSave13>(call.reg(t5))->skyMod7;
     call.leave(t5, call.reg(t5) + 0x68);
     as<TodInfo14>(call.reg(s0) - 0x7c)->skyMod7 = f[1];
     call.leave(s0, call.reg(s0) + 0x80);
@@ -1492,13 +1506,13 @@ version14:
     call.leave(t0, 0);
     call.leave(v0, call.reg(t9) + 0x7c);
     call.leave(a1, call.reg(t9) + 4);
-    call.write<uint32_t>(call.sp() + 0x10, call.reg(v0));
-    call.write<uint32_t>(call.sp() + 0x14, call.reg(a1));
+    as<TodSetTODFrame>(call.sp())->skyMod7Cursor = call.reg(v0);
+    as<TodSetTODFrame>(call.sp())->ambientCursor = call.reg(a1);
 next14:
     // type: fp ResetTodSlot
-    f[0] = call.read<uint32_t>(call.reg(fp) + 4);
+    f[0] = as<ResetTodSlot>(call.reg(fp))->ambientRed;
     call.leave(v0, call.reg(t0) << 7);
-    call.leave(a3, call.read<uint32_t>(call.sp() + 0x14));
+    call.leave(a3, as<TodSetTODFrame>(call.sp())->ambientCursor);
     call.leave(v1, call.reg(t9) + call.reg(v0));
     call.move(t1, v1);
     call.move(a0, v1);
@@ -1506,15 +1520,15 @@ next14:
     call.move(a1, v1);
     call.move(t8, v1);
     call.move(a2, v1);
-    f[0] = call.read<uint32_t>(call.reg(fp) + 8);
+    f[0] = as<ResetTodSlot>(call.reg(fp))->ambientGreen;
     call.leave(t0, call.reg(t0) + 1);
-    call.write<uint32_t>(call.sp() + 0x20, call.reg(t1));
+    as<TodSetTODFrame>(call.sp())->slotSaved = call.reg(t1);
     call.move(a3, v1);
     as<GameData>(call.reg(v1) - 0x29c170)->todInfo[2] = f[0];
     call.move(t2, v1);
     call.move(t3, v1);
     call.move(t4, v1);
-    f[0] = call.read<uint32_t>(call.reg(fp) + 0xc);
+    f[0] = as<ResetObj>(call.reg(fp) - 0x130)->todSlots[0].fogBlue;
     call.move(t5, v1);
     call.move(t6, v1);
     call.move(t7, v1);
@@ -1522,7 +1536,7 @@ next14:
     call.move(s0, v1);
     call.move(s1, v1);
     call.move(s2, v1);
-    f[0] = call.read<uint32_t>(call.reg(fp) + 0x10);
+    f[0] = as<ResetObj>(call.reg(fp) - 0x13c)->todSlots[0].dirHeading;
     call.move(s3, v1);
     call.move(s4, v1);
     call.move(s5, v1);
@@ -1530,19 +1544,19 @@ next14:
     call.move(s6, v1);
     call.move(v0, v1);
     call.move(s7, v1);
-    f[0] = call.read<uint32_t>(call.reg(fp) + 0x14);
-    call.write<uint32_t>(call.sp() + 4, call.reg(t8));
-    call.write<uint32_t>(call.sp() + 8, call.reg(t8));
+    f[0] = as<ResetObj>(call.reg(fp) - 0x148)->todSlots[0].dirBlue;
+    as<TodSetTODFrame>(call.sp())->slotCopy4 = call.reg(t8);
+    as<TodSetTODFrame>(call.sp())->slotCopy8 = call.reg(t8);
     as<GameData>(call.reg(a2) - 0x29c170)->todInfo[5] = f[0];
-    call.write<uint32_t>(call.sp() + 0xc, call.reg(t8));
-    call.leave(t8, call.read<uint32_t>(call.sp() + 0x14));
-    f[1] = call.read<uint32_t>(call.reg(fp) + 0x18);
+    as<TodSetTODFrame>(call.sp())->slotCopyC = call.reg(t8);
+    call.leave(t8, as<TodSetTODFrame>(call.sp())->ambientCursor);
+    f[1] = as<ResetObj>(call.reg(fp) - 0x14c)->todSlots[0].backRed;
     call.leave(t8, call.reg(t8) + 0x80);
-    call.write<uint32_t>(call.sp() + 0x14, call.reg(t8));
+    as<TodSetTODFrame>(call.sp())->ambientCursor = call.reg(t8);
     call.leave(t8, static_cast<int64_t>(call.reg64(t0)) < 12);
-    call.write<uint32_t>(call.sp(), call.reg(t8));
+    as<TodSetTODFrame>(call.sp())->moreSlots = call.reg(t8);
     as<GameData>(call.reg(a3) - 0x29c170)->todInfo[6] = f[1];
-    call.leave(a3, call.read<uint32_t>(call.sp() + 0x20));
+    call.leave(a3, as<TodSetTODFrame>(call.sp())->slotSaved);
     f[0] = as<ResetObj>(call.reg(fp) - 0x118)->todSlots[0].fogRed;
     as<GameData>(call.reg(a3) - 0x29c170)->todInfo[7] = f[0];
     f[1] = as<ResetObj>(call.reg(fp) - 0x118)->todSlots[0].fogGreen;
@@ -1565,8 +1579,8 @@ next14:
     as<GameData>(call.reg(s0) - 0x29c170)->todInfo[16] = f[1];
     f[0] = as<ResetObj>(call.reg(fp) - 0x118)->todSlots[0].dirBlue;
     as<GameData>(call.reg(a0) - 0x29c170)->todInfo[17] = f[0];
-    f[1] = call.read<uint32_t>(call.reg(fp) + 0x48);
-    call.leave(v1, call.read<uint32_t>(call.reg(fp) + 0x5c));
+    f[1] = as<ResetTodSlot>(call.reg(fp))->dirBlue;
+    call.leave(v1, as<ResetTodSlot>(call.reg(fp))->skyMode);
     as<GameData>(call.reg(s1) - 0x29c170)->todInfo[18] = f[1];
     as<GameData>(call.reg(v0) - 0x29c170)->todInfo[23] = call.reg(v1);
     f[0] = as<ResetObj>(call.reg(fp) - 0x118)->todSlots[0].backRed;
@@ -1583,40 +1597,40 @@ next14:
     as<GameData>(call.reg(s6) - 0x29c170)->todInfo[25] = f[1];
     f[0] = as<ResetObj>(call.reg(fp) - 0x118)->todSlots[0].skyMod3;
     as<GameData>(call.reg(s7) - 0x29c170)->todInfo[26] = f[0];
-    f[1] = call.read<uint32_t>(call.reg(fp) + 0x6c);
-    call.leave(t1, call.read<uint32_t>(call.sp() + 4));
+    f[1] = as<ResetTodSlot>(call.reg(fp))->skyMod3;
+    call.leave(t1, as<TodSetTODFrame>(call.sp())->slotCopy4);
     as<GameData>(call.reg(t1) - 0x29c170)->todInfo[27] = f[1];
-    f[0] = call.read<uint32_t>(call.reg(fp) + 0x70);
-    call.leave(t8, call.read<uint32_t>(call.sp() + 8));
+    f[0] = as<ResetTodSlot>(call.reg(fp))->skyMod4;
+    call.leave(t8, as<TodSetTODFrame>(call.sp())->slotCopy8);
     as<GameData>(call.reg(t8) - 0x29c170)->todInfo[28] = f[0];
-    f[1] = call.read<uint32_t>(call.reg(fp) + 0x74);
+    f[1] = as<ResetTodSlot>(call.reg(fp))->skyMod5;
     as<GameData>(call.reg(a2) - 0x29c170)->todInfo[29] = f[1];
-    call.leave(v0, call.read<uint32_t>(call.sp() + 0xc));
+    call.leave(v0, as<TodSetTODFrame>(call.sp())->slotCopyC);
     f[0] = as<ResetObj>(call.reg(fp) - 0x118)->todSlots[0].skyMod7;
     as<GameData>(call.reg(v0) - 0x29c170)->todInfo[30] = f[0];
-    f[1] = call.read<uint32_t>(call.reg(fp) + 0x7c);
-    call.leave(a1, call.read<uint32_t>(call.sp() + 0x10));
+    f[1] = as<ResetTodSlot>(call.reg(fp))->skyMod7;
+    call.leave(a1, as<TodSetTODFrame>(call.sp())->skyMod7Cursor);
     call.leave(fp, call.reg(fp) + 0x80);
     as<GameData>(call.reg(a1) - 0x29c1ec)->todInfo[31] = f[1];
-    call.leave(a1, call.read<uint32_t>(call.sp() + 0x10));
-    call.leave(a3, call.read<uint32_t>(call.sp()));
+    call.leave(a1, as<TodSetTODFrame>(call.sp())->skyMod7Cursor);
+    call.leave(a3, as<TodSetTODFrame>(call.sp())->moreSlots);
     call.leave(a1, call.reg(a1) + 0x80);
-    call.write<uint32_t>(call.sp() + 0x10, call.reg(a1));
+    as<TodSetTODFrame>(call.sp())->skyMod7Cursor = call.reg(a1);
     if (call.reg64(a3) != 0)
     {
         if (call.checkpoint(32, kNext14)) return;
         goto next14;
     }
 done:
-    call.leave64(fp, call.read<uint64_t>(call.sp() + 0xb0));
-    call.leave64(s7, call.read<uint64_t>(call.sp() + 0xa0));
-    call.leave64(s6, call.read<uint64_t>(call.sp() + 0x90));
-    call.leave64(s5, call.read<uint64_t>(call.sp() + 0x80));
-    call.leave64(s4, call.read<uint64_t>(call.sp() + 0x70));
-    call.leave64(s3, call.read<uint64_t>(call.sp() + 0x60));
-    call.leave64(s2, call.read<uint64_t>(call.sp() + 0x50));
-    call.leave64(s1, call.read<uint64_t>(call.sp() + 0x40));
-    call.leave64(s0, call.read<uint64_t>(call.sp() + 0x30));
+    call.leave64(fp, as<TodSetTODFrame>(call.sp())->savedFp);
+    call.leave64(s7, as<TodSetTODFrame>(call.sp())->savedS7);
+    call.leave64(s6, as<TodSetTODFrame>(call.sp())->savedS6);
+    call.leave64(s5, as<TodSetTODFrame>(call.sp())->savedS5);
+    call.leave64(s4, as<TodSetTODFrame>(call.sp())->savedS4);
+    call.leave64(s3, as<TodSetTODFrame>(call.sp())->savedS3);
+    call.leave64(s2, as<TodSetTODFrame>(call.sp())->savedS2);
+    call.leave64(s1, as<TodSetTODFrame>(call.sp())->savedS1);
+    call.leave64(s0, as<TodSetTODFrame>(call.sp())->savedS0);
     call.leave(sp, call.sp() + 0xc0);
     return;
 }
@@ -1720,11 +1734,11 @@ TMB_ROUTINE(0x1f7088, "todUpdate__Fi", calls, none)
     call.move(fp, a0);
     call.leave(v1, sdata->todSetTimeOfDay);
     call.leave(s1, call.reg(v0) + 0x36d8);
-    call.write<uint32_t>(call.sp() + 0xf0, f[24]);
-    call.write<uint32_t>(call.sp() + 0xe8, f[23]);
-    call.write<uint32_t>(call.sp() + 0xe0, f[22]);
-    call.write<uint32_t>(call.sp() + 0xd8, f[21]);
-    call.write<uint32_t>(call.sp() + 0xd0, f[20]);
+    as<TodUpdateFrame>(call.sp())->savedF24 = f[24];
+    as<TodUpdateFrame>(call.sp())->savedF23 = f[23];
+    as<TodUpdateFrame>(call.sp())->savedF22 = f[22];
+    as<TodUpdateFrame>(call.sp())->savedF21 = f[21];
+    as<TodUpdateFrame>(call.sp())->savedF20 = f[20];
     if (call.reg64(v1) == 0)
         goto checkOff;
     call.leave(v0, sdata->todTimeOfDayOn);
@@ -1738,7 +1752,7 @@ TMB_ROUTINE(0x1f7088, "todUpdate__Fi", calls, none)
     goto checkOn;
 checkOff:
     call.leave(v0, sdata->todTimeOfDayOn);
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0xc0));
+    call.leave64(ra, as<TodUpdateFrame>(call.sp())->savedRa);
     if (call.reg64(v0) == 0)
         goto done;
     call.leave(at, 0x3f800000); // 1.0f
@@ -1782,7 +1796,7 @@ afterViewSetSkyNode2:
 afterTodSetSkyObjects2:
     call.leave(v0, sdata->todTimeOfDayOn);
 checkOn:
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0xc0));
+    call.leave64(ra, as<TodUpdateFrame>(call.sp())->savedRa);
     if (call.reg64(v0) == 0)
         goto done;
 advance:
@@ -1866,11 +1880,11 @@ blend:
     f[0] = bozo::fsub(ctx, f[0], f[5]);
     f[4] = as<TodInfo14>(call.reg(v1) - 0x38)->dirHeading;
     f[1] = bozo::fmul(ctx, f[22], f[1]);
-    call.write<uint32_t>(call.sp() + 0x20, f[3]);
+    as<TodUpdateFrame>(call.sp())->angleFrom = f[3];
     f[2] = bozo::fmul(ctx, f[22], f[2]);
-    call.write<uint32_t>(call.sp() + 0x24, f[4]);
+    as<TodUpdateFrame>(call.sp())->angleTo = f[4];
     f[0] = bozo::fmul(ctx, f[22], f[0]);
-    call.leave(s3, call.sp() + 0x20);
+    call.leave(s3, call.sp() + offsetof(TodUpdateFrame, angleFrom));
     f[6] = bozo::fadd(ctx, f[6], f[1]);
     call.move(a0, s3);
     f[7] = bozo::fadd(ctx, f[7], f[2]);
@@ -1886,21 +1900,21 @@ blend:
     sdata->todAmbientBlue = f[5];
     if (call.callGuest(8, kTodBoundAngle, kAfterTodBoundAngle1)) return;
 afterTodBoundAngle1:
-    call.leave(s2, call.sp() + 0x24);
+    call.leave(s2, call.sp() + offsetof(TodUpdateFrame, angleTo));
     call.move(a0, s2);
     if (call.callGuest(8, kTodBoundAngle, kAfterTodBoundAngle2)) return;
 afterTodBoundAngle2:
-    f[0] = call.read<uint32_t>(call.sp() + 0x24);
-    call.leave(s1, call.sp() + 0x28);
-    f[1] = call.read<uint32_t>(call.sp() + 0x20);
+    f[0] = as<TodUpdateFrame>(call.sp())->angleTo;
+    call.leave(s1, call.sp() + offsetof(TodUpdateFrame, angleDelta));
+    f[1] = as<TodUpdateFrame>(call.sp())->angleFrom;
     call.move(a0, s1);
     f[0] = bozo::fsub(ctx, f[0], f[1]);
-    call.write<uint32_t>(call.sp() + 0x28, f[0]);
+    as<TodUpdateFrame>(call.sp())->angleDelta = f[0];
     if (call.callGuest(8, kTodBoundAngle, kAfterTodBoundAngle3)) return;
 afterTodBoundAngle3:
-    f[0] = call.read<uint32_t>(call.sp() + 0x28);
+    f[0] = as<TodUpdateFrame>(call.sp())->angleDelta;
     call.leave(v0, call.reg(s0) + 0x3c);
-    f[1] = call.read<uint32_t>(call.sp() + 0x20);
+    f[1] = as<TodUpdateFrame>(call.sp())->angleFrom;
     call.leave(v1, call.reg(s5) + call.reg(v0));
     // type: v1 TodInfo14 0x3c
     f[0] = bozo::fmul(ctx, f[22], f[0]);
@@ -1910,24 +1924,24 @@ afterTodBoundAngle3:
     call.move(a0, s3);
     f[2] = as<TodInfo14>(call.reg(v1) - 0x3c)->dirPitch;
     f[1] = bozo::fadd(ctx, f[1], f[0]);
-    call.write<uint32_t>(call.sp() + 0x20, f[3]);
-    call.write<uint32_t>(call.sp() + 0x24, f[2]);
+    as<TodUpdateFrame>(call.sp())->angleFrom = f[3];
+    as<TodUpdateFrame>(call.sp())->angleTo = f[2];
     sdata->todDirHeading = f[1];
     if (call.callGuest(8, kTodBoundAngle, kAfterTodBoundAngle4)) return;
 afterTodBoundAngle4:
     call.move(a0, s2);
     if (call.callGuest(8, kTodBoundAngle, kAfterTodBoundAngle5)) return;
 afterTodBoundAngle5:
-    f[0] = call.read<uint32_t>(call.sp() + 0x24);
+    f[0] = as<TodUpdateFrame>(call.sp())->angleTo;
     call.move(a0, s1);
-    f[1] = call.read<uint32_t>(call.sp() + 0x20);
+    f[1] = as<TodUpdateFrame>(call.sp())->angleFrom;
     f[0] = bozo::fsub(ctx, f[0], f[1]);
-    call.write<uint32_t>(call.sp() + 0x28, f[0]);
+    as<TodUpdateFrame>(call.sp())->angleDelta = f[0];
     if (call.callGuest(8, kTodBoundAngle, kAfterTodBoundAngle6)) return;
 afterTodBoundAngle6:
-    f[1] = call.read<uint32_t>(call.sp() + 0x28);
+    f[1] = as<TodUpdateFrame>(call.sp())->angleDelta;
     call.move(a0, sp);
-    f[0] = call.read<uint32_t>(call.sp() + 0x20);
+    f[0] = as<TodUpdateFrame>(call.sp())->angleFrom;
     f[1] = bozo::fmul(ctx, f[22], f[1]);
     f[12] = sdata->todDirHeading;
     f[0] = bozo::fadd(ctx, f[0], f[1]);
@@ -1935,17 +1949,17 @@ afterTodBoundAngle6:
     sdata->todDirPitch = f[0];
     if (call.callGuest(8, kMathfHPtoVector, kAfterMathfHPtoVector)) return;
 afterMathfHPtoVector:
-    f[2] = call.read<uint32_t>(call.sp());
-    call.leave(a0, call.sp() + 0x10);
-    f[1] = call.read<uint32_t>(call.sp() + 4);
+    f[2] = as<TodUpdateFrame>(call.sp())->backDirX;
+    call.leave(a0, call.sp() + offsetof(TodUpdateFrame, backPitchRad));
+    f[1] = as<TodUpdateFrame>(call.sp())->backDirY;
     call.move(a1, sp);
-    f[0] = call.read<uint32_t>(call.sp() + 8);
+    f[0] = as<TodUpdateFrame>(call.sp())->backDirZ;
     f[2] = f[2] ^ 0x80000000;
     f[1] = f[1] ^ 0x80000000;
     f[0] = f[0] ^ 0x80000000;
-    call.write<uint32_t>(call.sp(), f[2]);
-    call.write<uint32_t>(call.sp() + 4, f[1]);
-    call.write<uint32_t>(call.sp() + 8, f[0]);
+    as<TodUpdateFrame>(call.sp())->backDirX = f[2];
+    as<TodUpdateFrame>(call.sp())->backDirY = f[1];
+    as<TodUpdateFrame>(call.sp())->backDirZ = f[0];
     if (call.callGuest(8, kMathfRotationFromVector, kAfterMathfRotationFromVector)) return;
 afterMathfRotationFromVector:
     call.leave(s1, call.reg(s0) + 0x4c);
@@ -1984,9 +1998,9 @@ afterMathfRotationFromVector:
     call.leave(at, 0x43340000); // 180.0f
     f[6] = call.reg(at);
     f[4] = bozo::fsub(ctx, f[4], f[8]);
-    f[5] = call.read<uint32_t>(call.sp() + 0x18);
+    f[5] = as<TodUpdateFrame>(call.sp())->backHeadingRad;
     f[2] = bozo::fsub(ctx, f[2], f[9]);
-    f[0] = call.read<uint32_t>(call.sp() + 0x10);
+    f[0] = as<TodUpdateFrame>(call.sp())->backPitchRad;
     f[3] = bozo::fmul(ctx, f[22], f[3]);
     f[5] = bozo::fmul(ctx, f[5], f[6]);
     f[7] = call.read<uint32_t>(0x4fa84c); // 3.14159f
@@ -2040,7 +2054,7 @@ checkIntensity:
     call.leave(v1, call.reg(a2) + 0x4c);
     call.leave(v0, call.reg(s6) + call.reg(v1));
     // type: v0 TodInfo14 0x4c
-    f[1] = call.read<uint32_t>(call.reg(v0));
+    f[1] = as<TodInfo14>(call.reg(v0) - 0x4c)->backIntensity;
     bozo::fcompare(ctx, bozo::ps2f::eq(f[1], f[2]));
     if (bozo::fcond(ctx))
     {
@@ -2049,7 +2063,7 @@ checkIntensity:
     }
     call.leave(v0, call.reg(s5) + call.reg(v1));
     // type: v0 TodInfo14 0x4c
-    f[0] = call.read<uint32_t>(call.reg(v0));
+    f[0] = as<TodInfo14>(call.reg(v0) - 0x4c)->backIntensity;
     bozo::fcompare(ctx, bozo::ps2f::eq(f[0], f[2]));
     call.leave(v0, call.reg(a2) + call.reg(s4));
     // type: v0 TodInfo14
@@ -2101,13 +2115,13 @@ nextIntensity:
     call.leave(v1, call.reg(a2) + 0x4c);
     call.leave(v0, call.reg(s6) + call.reg(v1));
     // type: v0 TodInfo14 0x4c
-    f[0] = call.read<uint32_t>(call.reg(v0));
+    f[0] = as<TodInfo14>(call.reg(v0) - 0x4c)->backIntensity;
     bozo::fcompare(ctx, bozo::ps2f::eq(f[0], f[1]));
     call.leave(v0, call.reg(s5) + call.reg(v1));
     // type: v0 TodInfo14 0x4c
     if (!bozo::fcond(ctx))
         goto blendBack;
-    f[0] = call.read<uint32_t>(call.reg(v0));
+    f[0] = as<TodInfo14>(call.reg(v0) - 0x4c)->backIntensity;
     bozo::fcompare(ctx, bozo::ps2f::eq(f[0], f[1]));
     call.leave(v0, call.reg(s7) + 0xe70);
     if (bozo::fcond(ctx))
@@ -2119,16 +2133,16 @@ nextIntensity:
     call.move(a0, v0);
     call.move(v1, v0);
     f[1] = bozo::fdiv(ctx, f[0], f[1]);
-    f[3] = call.read<uint32_t>(call.reg(v0) + 0x40);
-    f[0] = call.read<uint32_t>(call.reg(a0) + 0x48);
+    f[3] = as<TodInfo14>(call.reg(v0))->dirRed;
+    f[0] = as<TodInfo14>(call.reg(a0))->dirBlue;
     call.leave(a1, call.reg(a2) + call.reg(s4));
     // type: a1 TodInfo14
-    f[4] = call.read<uint32_t>(call.reg(v1) + 0x44);
+    f[4] = as<TodInfo14>(call.reg(v1))->dirGreen;
     call.move(v0, a1);
-    f[5] = call.read<uint32_t>(call.reg(a1) + 0x58);
+    f[5] = as<TodInfo14>(call.reg(a1))->backBlue;
     call.move(v1, v0);
-    f[6] = call.read<uint32_t>(call.reg(v0) + 0x50);
-    f[7] = call.read<uint32_t>(call.reg(v1) + 0x54);
+    f[6] = as<TodInfo14>(call.reg(v0))->backRed;
+    f[7] = as<TodInfo14>(call.reg(v1))->backGreen;
     f[0] = bozo::fmul(ctx, f[0], f[1]);
     f[4] = bozo::fmul(ctx, f[4], f[1]);
     f[3] = bozo::fmul(ctx, f[3], f[1]);
@@ -2166,12 +2180,12 @@ blendBackColours:
     // type: v1 TodInfo14 0x50
     // type: v0 TodInfo14 0x54
     // type: a0 TodInfo14 0x58
-    f[3] = call.read<uint32_t>(call.reg(v1));
-    f[4] = call.read<uint32_t>(call.reg(v0));
-    f[5] = call.read<uint32_t>(call.reg(a0));
-    f[0] = call.read<uint32_t>(call.reg(a1));
-    f[1] = call.read<uint32_t>(call.reg(a2));
-    f[2] = call.read<uint32_t>(call.reg(a3));
+    f[3] = as<TodInfo14>(call.reg(v1) - 0x50)->backRed;
+    f[4] = as<TodInfo14>(call.reg(v0) - 0x54)->backGreen;
+    f[5] = as<TodInfo14>(call.reg(a0) - 0x58)->backBlue;
+    f[0] = as<TodInfo14>(call.reg(a1) - 0x50)->backRed;
+    f[1] = as<TodInfo14>(call.reg(a2) - 0x54)->backGreen;
+    f[2] = as<TodInfo14>(call.reg(a3) - 0x58)->backBlue;
     f[0] = bozo::fsub(ctx, f[0], f[3]);
     f[1] = bozo::fsub(ctx, f[1], f[4]);
     f[2] = bozo::fsub(ctx, f[2], f[5]);
@@ -2486,7 +2500,7 @@ afterTodSetSkyObjects4:
     // todSky;
     call.leave(v1, call.reg(v1) + call.reg(v0));
     call.leave(a0, call.read<uint32_t>(call.reg(v1)));
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0xc0));
+    call.leave64(ra, as<TodUpdateFrame>(call.sp())->savedRa);
     if (call.reg64(a0) == 0)
         goto done;
     call.leave(a1, 0);
@@ -2549,7 +2563,7 @@ setSkyNode:
     call.leave(a1, 1);
     if (call.callGuest(8, kViewSetSkyNode, kAfterViewSetSkyNode5)) return;
 afterViewSetSkyNode5:
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0xc0));
+    call.leave64(ra, as<TodUpdateFrame>(call.sp())->savedRa);
     goto done;
 clearSkies:
     {
@@ -2584,22 +2598,22 @@ nextSky:
         goto clearSky;
     }
 skipped:
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0xc0));
+    call.leave64(ra, as<TodUpdateFrame>(call.sp())->savedRa);
 done:
-    call.leave64(fp, call.read<uint64_t>(call.sp() + 0xb0));
-    call.leave64(s7, call.read<uint64_t>(call.sp() + 0xa0));
-    call.leave64(s6, call.read<uint64_t>(call.sp() + 0x90));
-    call.leave64(s5, call.read<uint64_t>(call.sp() + 0x80));
-    call.leave64(s4, call.read<uint64_t>(call.sp() + 0x70));
-    call.leave64(s3, call.read<uint64_t>(call.sp() + 0x60));
-    call.leave64(s2, call.read<uint64_t>(call.sp() + 0x50));
-    call.leave64(s1, call.read<uint64_t>(call.sp() + 0x40));
-    call.leave64(s0, call.read<uint64_t>(call.sp() + 0x30));
-    f[24] = call.read<uint32_t>(call.sp() + 0xf0);
-    f[23] = call.read<uint32_t>(call.sp() + 0xe8);
-    f[22] = call.read<uint32_t>(call.sp() + 0xe0);
-    f[21] = call.read<uint32_t>(call.sp() + 0xd8);
-    f[20] = call.read<uint32_t>(call.sp() + 0xd0);
+    call.leave64(fp, as<TodUpdateFrame>(call.sp())->savedFp);
+    call.leave64(s7, as<TodUpdateFrame>(call.sp())->savedS7);
+    call.leave64(s6, as<TodUpdateFrame>(call.sp())->savedS6);
+    call.leave64(s5, as<TodUpdateFrame>(call.sp())->savedS5);
+    call.leave64(s4, as<TodUpdateFrame>(call.sp())->savedS4);
+    call.leave64(s3, as<TodUpdateFrame>(call.sp())->savedS3);
+    call.leave64(s2, as<TodUpdateFrame>(call.sp())->savedS2);
+    call.leave64(s1, as<TodUpdateFrame>(call.sp())->savedS1);
+    call.leave64(s0, as<TodUpdateFrame>(call.sp())->savedS0);
+    f[24] = as<TodUpdateFrame>(call.sp())->savedF24;
+    f[23] = as<TodUpdateFrame>(call.sp())->savedF23;
+    f[22] = as<TodUpdateFrame>(call.sp())->savedF22;
+    f[21] = as<TodUpdateFrame>(call.sp())->savedF21;
+    f[20] = as<TodUpdateFrame>(call.sp())->savedF20;
     call.leave(sp, call.sp() + 0x100);
     return;
 }

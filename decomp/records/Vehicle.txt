@@ -746,3 +746,4 @@ array 2058 uint32_t minionShieldSwitch 4  # Minion (kind 0x1e0): its four shield
 2444 uint32_t kind32Node attachAdd kind 32 node (_hierhead *) on car kind 0x20 (+0x20a8)
 24c8 uint32_t kind28Node attachAdd kind 28 node (_hierhead *) on car kind 0x120 (+0x20a8)
 2378 uint32_t skillSatTargetZ (float) launcher +0x238: the height (z) of the launcher's target point at +0x2370 (the skill satellite aims there when more than 30 above it; SatelliteHD drops the satellite to it)
+array 2388 uint32_t satellites 3  # launcher +0x248: the satellites launched, by satelliteIndex (InitWeapon kind 0xc: owner +0x2388[n] = weapon)

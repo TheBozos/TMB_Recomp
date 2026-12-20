@@ -3,6 +3,7 @@
 #include "smalldata.h"
 using tmb::decomp::sdata;
 #include "tmb/decomp/routine.h"
+#include "frames/freeway.h"
 #include "records/Vehicle.h"
 #include "records/GameData.h"
 #include "records/Freeway.h"
@@ -11,10 +12,13 @@ using tmb::decomp::sdata;
 #include "bozo/recomp.h"
 
 #include <bit>
+#include <cstddef>
 #include <cstdint>
 
 namespace sym = tmb::decomp::symbols;
 using tmb::decomp::Call;
+using namespace tmb::decomp::frames;
+using tmb::decomp::element;
 using tmb::decomp::records::Vehicle;
 using tmb::decomp::records::GameData;
 using tmb::decomp::records::Freeway;
@@ -219,7 +223,7 @@ TMB_ROUTINE(0x12e0c8, "addNode__7FreewayiP9_hierhead", calls, none)
         [[fallthrough]];
     case kFirstAdded:
         call.leave(v0, kSecondTrainNode);
-        call.leave64(ra, call.read<uint64_t>(call.sp() + 0x30));
+        call.leave64(ra, as<FreewayAddNodeFrame>(call.sp())->savedRa);
         if (call.reg64(s0) != kSecondTrainNode)
             return restore();
         call.leave(a0, call.reg(s2) + 0x1e0);
@@ -333,13 +337,13 @@ afterTimerGetFieldCount:
     call.leave(v1, as<Freeway>(call.reg(s0))->startFieldCount);
     call.leave(v0, call.reg(v0) - 0x190);
     call.leave(v0, static_cast<int64_t>(call.reg64(v0)) < static_cast<int64_t>(call.reg64(v1)));
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x10));
+    call.leave64(ra, as<FreewayTriggerCarUnlockFrame>(call.sp())->savedRa);
     if (call.reg64(v0) != 0)
         goto tooEarly;
     call.leave(v0, as<Freeway>(call.reg(s0))->carUnlockGiven);
     if (call.reg64(v0) != 0)
     {
-        call.leave64(s0, call.read<uint64_t>(call.sp()));
+        call.leave64(s0, as<FreewayTriggerCarUnlockFrame>(call.sp())->savedS0);
         goto done;
     }
     call.leave(a0, sdata->game);
@@ -387,9 +391,9 @@ slotNext:
     // type: s0 Freeway
     call.leave(v0, 1);
     as<Freeway>(call.reg(s0))->carUnlockGiven = call.reg(v0);
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x10));
+    call.leave64(ra, as<FreewayTriggerCarUnlockFrame>(call.sp())->savedRa);
 tooEarly:
-    call.leave64(s0, call.read<uint64_t>(call.sp()));
+    call.leave64(s0, as<FreewayTriggerCarUnlockFrame>(call.sp())->savedS0);
 done:
     call.leave(sp, call.sp() + 0x20);
     return;
@@ -436,7 +440,7 @@ TMB_ROUTINE(0x12d950, "updateCraneAnim__7Freeway", calls, none)
     call.open64(0x30, {{s1, 0x10}, {ra, 0x20}, {s0, 0}});
     call.move(s1, a0);
     call.leave(v0, as<Freeway>(call.reg(s1))->craneRunning);
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x20));
+    call.leave64(ra, as<FreewayUpdateCraneAnimFrame>(call.sp())->savedRa);
     if (call.reg64(v0) == 0)
         goto done;
      if (call.callGuest(8, kTimerGetFieldCount, kAfterTimerGetFieldCount)) return;
@@ -488,17 +492,17 @@ afterParticleCreateFx:
     as<Freeway>(call.reg(s1))->craneDustDone = call.reg(v1);
     goto afterPlightSetRange2;
 checkWiden:
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x20));
+    call.leave64(ra, as<FreewayUpdateCraneAnimFrame>(call.sp())->savedRa);
     if (call.reg64(a0) != call.reg64(v0))
         goto done;
     f[12] = call.read<uint32_t>(0x4f7eb8); // 550.0f
     call.leave(a0, as<Freeway>(call.reg(s1))->craneLight);
     if (call.callGuest(8, kPlightSetRange, kAfterPlightSetRange2)) return;
 afterPlightSetRange2:
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x20));
+    call.leave64(ra, as<FreewayUpdateCraneAnimFrame>(call.sp())->savedRa);
 done:
-    call.leave64(s1, call.read<uint64_t>(call.sp() + 0x10));
-    call.leave64(s0, call.read<uint64_t>(call.sp()));
+    call.leave64(s1, as<FreewayUpdateCraneAnimFrame>(call.sp())->savedS1);
+    call.leave64(s0, as<FreewayUpdateCraneAnimFrame>(call.sp())->savedS0);
     call.leave(sp, call.sp() + 0x30);
     return;
 }
@@ -545,13 +549,13 @@ TMB_ROUTINE(0x12df20, "bridgeDust__7Freewayb", calls, none)
     call.leave(v0, 0x14);
     call.leave(s2, call.reg(a0) + 1);
     call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(a0), call.reg(v0)));
-    call.write<uint32_t>(call.sp() + 0x70, f[22]);
+    as<FreewayBridgeDustFrame>(call.sp())->savedF22 = f[22];
     call.leave(s1, 0);
     call.leave(a0, call.reg(a0) + 0x1e);
-    call.write<uint32_t>(call.sp() + 0x68, f[21]);
+    as<FreewayBridgeDustFrame>(call.sp())->savedF21 = f[21];
     f[22] = call.reg(a0);
     f[22] = bozo::ps2f::fromInt(f[22]);
-    call.write<uint32_t>(call.sp() + 0x60, f[20]);
+    as<FreewayBridgeDustFrame>(call.sp())->savedF20 = f[20];
     if (static_cast<int64_t>(call.reg64(s2)) <= 0)
         goto done;
     call.leave(s3, 0x230000);
@@ -598,14 +602,14 @@ afterParticleCreateFx:
         goto nextPuff;
     }
 done:
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x50));
-    call.leave64(s3, call.read<uint64_t>(call.sp() + 0x40));
-    call.leave64(s2, call.read<uint64_t>(call.sp() + 0x30));
-    call.leave64(s1, call.read<uint64_t>(call.sp() + 0x20));
-    call.leave64(s0, call.read<uint64_t>(call.sp() + 0x10));
-    f[22] = call.read<uint32_t>(call.sp() + 0x70);
-    f[21] = call.read<uint32_t>(call.sp() + 0x68);
-    f[20] = call.read<uint32_t>(call.sp() + 0x60);
+    call.leave64(ra, as<FreewayBridgeDustFrame>(call.sp())->savedRa);
+    call.leave64(s3, as<FreewayBridgeDustFrame>(call.sp())->savedS3);
+    call.leave64(s2, as<FreewayBridgeDustFrame>(call.sp())->savedS2);
+    call.leave64(s1, as<FreewayBridgeDustFrame>(call.sp())->savedS1);
+    call.leave64(s0, as<FreewayBridgeDustFrame>(call.sp())->savedS0);
+    f[22] = as<FreewayBridgeDustFrame>(call.sp())->savedF22;
+    f[21] = as<FreewayBridgeDustFrame>(call.sp())->savedF21;
+    f[20] = as<FreewayBridgeDustFrame>(call.sp())->savedF20;
     call.leave(sp, call.sp() + 0x80);
     return;
 }
@@ -695,17 +699,17 @@ TMB_ROUTINE(0x12da30, "updateTrainWreck__7Freeway", calls, none)
     }
     call.open64(0x130, {{s3, 0xb0}, {ra, 0x110}, {fp, 0x100}, {s7, 0xf0}, {s6, 0xe0}, {s5, 0xd0}, {s4, 0xc0}, {s2, 0xa0}, {s1, 0x90}, {s0, 0x80}});
     call.leave(a1, 0x17dd);
-    call.leave(v0, call.sp() + 0x10);
+    call.leave(v0, call.sp() + offsetof(FreewayUpdateTrainWreckFrame, firstTrainHandle));
     call.move(s3, a0);
     // type: s3 Freeway
     call.move(a0, v0);
     call.leave(a2, 0);
     call.leave(a3, 0);
-    call.write<uint32_t>(call.sp() + 0x120, f[20]);
-    call.write<uint32_t>(call.sp() + 0x70, call.reg(v0));
+    as<FreewayUpdateTrainWreckFrame>(call.sp())->savedF20 = f[20];
+    as<FreewayUpdateTrainWreckFrame>(call.sp())->trainHandles = call.reg(v0);
     if (call.callGuest(8, kAnimationGetHandle, kAfterAnimationGetHandle1)) return;
 afterAnimationGetHandle1:
-    call.leave(a0, call.sp() + 0x1c);
+    call.leave(a0, call.sp() + offsetof(FreewayUpdateTrainWreckFrame, secondTrainHandle));
     call.leave(a1, 0x17de);
     call.leave(a2, 0);
     call.leave(a3, 0);
@@ -831,7 +835,7 @@ afterParticleCreateFx1:
     call.leave(s1, call.reg(v0) + 0x5298);
     // s_trainsStartEnd;
     call.leave(s2, 1);
-    call.leave(s0, call.read<uint32_t>(call.sp() + 0x70));
+    call.leave(s0, as<FreewayUpdateTrainWreckFrame>(call.sp())->trainHandles);
 nextTrainWindow:
     call.move(a0, s0);
     if (call.callGuest(8, kAnimationGetCurrentFrame, kAfterAnimationGetCurrentFrame2)) return;
@@ -865,7 +869,7 @@ windowChecked:
         if (call.checkpoint(32, kNextTrainWindow)) return;
         goto nextTrainWindow;
     }
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x110));
+    call.leave64(ra, as<FreewayUpdateTrainWreckFrame>(call.sp())->savedRa);
     goto done;
 wrecked:
     call.leave(v1, 0x4e0000);
@@ -876,16 +880,16 @@ wrecked:
     call.leave64(a1, tmb::decomp::lifted::ldr(call, (call.reg(a3) + 8), call.reg64(a1)));
     call.leave64(a2, tmb::decomp::lifted::ldl(call, (call.reg(a3) + 0x17), call.reg64(a2)));
     call.leave64(a2, tmb::decomp::lifted::ldr(call, (call.reg(a3) + 0x10), call.reg64(a2)));
-    tmb::decomp::lifted::sdl(call, (call.sp() + 0x37), call.reg64(a0));
-    tmb::decomp::lifted::sdr(call, (call.sp() + 0x30), call.reg64(a0));
-    tmb::decomp::lifted::sdl(call, (call.sp() + 0x3f), call.reg64(a1));
-    tmb::decomp::lifted::sdr(call, (call.sp() + 0x38), call.reg64(a1));
-    tmb::decomp::lifted::sdl(call, (call.sp() + 0x47), call.reg64(a2));
-    tmb::decomp::lifted::sdr(call, (call.sp() + 0x40), call.reg64(a2));
+    tmb::decomp::lifted::sdl(call, (call.sp() + offsetof(FreewayUpdateTrainWreckFrame, puffFramesDw0End)), call.reg64(a0));
+    tmb::decomp::lifted::sdr(call, (call.sp() + offsetof(FreewayUpdateTrainWreckFrame, puffFrames)), call.reg64(a0));
+    tmb::decomp::lifted::sdl(call, (call.sp() + offsetof(FreewayUpdateTrainWreckFrame, puffFramesDw1End)), call.reg64(a1));
+    tmb::decomp::lifted::sdr(call, (call.sp() + offsetof(FreewayUpdateTrainWreckFrame, puffFramesTrain0Cars23)), call.reg64(a1));
+    tmb::decomp::lifted::sdl(call, (call.sp() + offsetof(FreewayUpdateTrainWreckFrame, puffFramesDw2End)), call.reg64(a2));
+    tmb::decomp::lifted::sdr(call, (call.sp() + offsetof(FreewayUpdateTrainWreckFrame, puffFramesTrain1)), call.reg64(a2));
     call.leave64(a0, tmb::decomp::lifted::ldl(call, (call.reg(a3) + 0x1f), call.reg64(a0)));
     call.leave64(a0, tmb::decomp::lifted::ldr(call, (call.reg(a3) + 0x18), call.reg64(a0)));
-    tmb::decomp::lifted::sdl(call, (call.sp() + 0x4f), call.reg64(a0));
-    tmb::decomp::lifted::sdr(call, (call.sp() + 0x48), call.reg64(a0));
+    tmb::decomp::lifted::sdl(call, (call.sp() + offsetof(FreewayUpdateTrainWreckFrame, puffFramesDw3End)), call.reg64(a0));
+    tmb::decomp::lifted::sdr(call, (call.sp() + offsetof(FreewayUpdateTrainWreckFrame, puffFramesTrain1Cars23)), call.reg64(a0));
     call.leave(s2, 0);
     call.leave(a2, call.reg(v1) + 0x5260);
     call.leave64(v0, tmb::decomp::lifted::ldl(call, (call.reg(a2) + 7), call.reg64(v0)));
@@ -894,19 +898,19 @@ wrecked:
     call.leave64(a0, tmb::decomp::lifted::ldr(call, (call.reg(a2) + 8), call.reg64(a0)));
     call.leave64(a1, tmb::decomp::lifted::ldl(call, (call.reg(a2) + 0x17), call.reg64(a1)));
     call.leave64(a1, tmb::decomp::lifted::ldr(call, (call.reg(a2) + 0x10), call.reg64(a1)));
-    tmb::decomp::lifted::sdl(call, (call.sp() + 0x57), call.reg64(v0));
-    tmb::decomp::lifted::sdr(call, (call.sp() + 0x50), call.reg64(v0));
-    tmb::decomp::lifted::sdl(call, (call.sp() + 0x5f), call.reg64(a0));
-    tmb::decomp::lifted::sdr(call, (call.sp() + 0x58), call.reg64(a0));
-    tmb::decomp::lifted::sdl(call, (call.sp() + 0x67), call.reg64(a1));
-    tmb::decomp::lifted::sdr(call, (call.sp() + 0x60), call.reg64(a1));
+    tmb::decomp::lifted::sdl(call, (call.sp() + offsetof(FreewayUpdateTrainWreckFrame, popFramesDw0End)), call.reg64(v0));
+    tmb::decomp::lifted::sdr(call, (call.sp() + offsetof(FreewayUpdateTrainWreckFrame, popFrames)), call.reg64(v0));
+    tmb::decomp::lifted::sdl(call, (call.sp() + offsetof(FreewayUpdateTrainWreckFrame, popFramesDw1End)), call.reg64(a0));
+    tmb::decomp::lifted::sdr(call, (call.sp() + offsetof(FreewayUpdateTrainWreckFrame, popFramesTrain0Cars23)), call.reg64(a0));
+    tmb::decomp::lifted::sdl(call, (call.sp() + offsetof(FreewayUpdateTrainWreckFrame, popFramesDw2End)), call.reg64(a1));
+    tmb::decomp::lifted::sdr(call, (call.sp() + offsetof(FreewayUpdateTrainWreckFrame, popFramesTrain1)), call.reg64(a1));
     call.leave64(v0, tmb::decomp::lifted::ldl(call, (call.reg(a2) + 0x1f), call.reg64(v0)));
     call.leave64(v0, tmb::decomp::lifted::ldr(call, (call.reg(a2) + 0x18), call.reg64(v0)));
-    tmb::decomp::lifted::sdl(call, (call.sp() + 0x6f), call.reg64(v0));
-    tmb::decomp::lifted::sdr(call, (call.sp() + 0x68), call.reg64(v0));
+    tmb::decomp::lifted::sdl(call, (call.sp() + offsetof(FreewayUpdateTrainWreckFrame, popFramesDw3End)), call.reg64(v0));
+    tmb::decomp::lifted::sdr(call, (call.sp() + offsetof(FreewayUpdateTrainWreckFrame, popFramesTrain1Cars23)), call.reg64(v0));
     call.leave(a3, call.reg(s3) + 0x18);
-    call.write<uint32_t>(call.sp() + 0x78, call.reg(a3));
-    call.leave(v1, call.read<uint32_t>(call.sp() + 0x70));
+    as<FreewayUpdateTrainWreckFrame>(call.sp())->trainFlags = call.reg(a3);
+    call.leave(v1, as<FreewayUpdateTrainWreckFrame>(call.sp())->trainHandles);
 nextTrain:
     call.leave(v0, 0xc);
     ctx->lo = call.reg64(v1);
@@ -924,11 +928,11 @@ afterAnimationGetCurrentFrame3:
     call.leave(a3, 1);
     if (call.callGuest(8, kAnimationGetHandle, kAfterAnimationGetHandle3)) return;
 afterAnimationGetHandle3:
-    call.leave(a0, call.read<uint32_t>(call.sp() + 0x78));
+    call.leave(a0, as<FreewayUpdateTrainWreckFrame>(call.sp())->trainFlags);
     // type: a0 Freeway 0x18
     call.leave(v0, call.reg(s2) << 2);
     call.leave(s1, call.reg(a0) + call.reg(v0));
-    call.leave(v1, call.read<uint32_t>(call.reg(s1)));
+    call.leave(v1, element<&Freeway::trainHeld>(call.reg(s1)));
     call.leave(v0, 0x4e0000);
     if (call.reg64(v1) == 0)
         goto trainStopped;
@@ -956,7 +960,7 @@ afterAnimationPause:
     call.leave(a1, 1);
     if (call.callGuest(8, kAnimationStart, kAfterAnimationStart2)) return;
 afterAnimationStart2:
-    call.write<uint32_t>(call.reg(s1), 0);
+    element<&Freeway::trainHeld>(call.reg(s1)) = 0;
     goto trainAdvance;
 trainStopped:
     call.move(a0, s0);
@@ -969,14 +973,14 @@ afterAnimationGetCurrentFrame4:
     if (bozo::fcond(ctx))
         goto trainAdvance;
     call.leave(a1, call.reg(s2) << 4);
-    call.leave(s4, call.sp() + 0x30);
-    call.write<uint32_t>(call.sp() + 0x74, call.reg(a1));
+    call.leave(s4, call.sp() + offsetof(FreewayUpdateTrainWreckFrame, puffFrames));
+    as<FreewayUpdateTrainWreckFrame>(call.sp())->carTableOffset = call.reg(a1);
     call.leave(s0, 0);
-    call.leave(s7, call.sp() + 0x50);
+    call.leave(s7, call.sp() + offsetof(FreewayUpdateTrainWreckFrame, popFrames));
     call.leave(fp, 0);
     call.leave(s5, call.reg(a1) + call.reg(s4));
 nextCar:
-    call.leave(a2, call.read<uint32_t>(call.sp() + 0x74));
+    call.leave(a2, as<FreewayUpdateTrainWreckFrame>(call.sp())->carTableOffset);
     if (call.reg64(s2) != 0)
         goto secondTrainCar;
     f[0] = call.read<uint32_t>(call.reg(s4));
@@ -1058,24 +1062,24 @@ trainAdvance:
     call.move(s2, s6);
 trainCheck:
     call.leave(v0, static_cast<int64_t>(call.reg64(s2)) < 2);
-    call.leave(v1, call.read<uint32_t>(call.sp() + 0x70));
+    call.leave(v1, as<FreewayUpdateTrainWreckFrame>(call.sp())->trainHandles);
     if (call.reg64(v0) != 0)
     {
         if (call.checkpoint(32, kNextTrain)) return;
         goto nextTrain;
     }
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x110));
+    call.leave64(ra, as<FreewayUpdateTrainWreckFrame>(call.sp())->savedRa);
 done:
-    call.leave64(fp, call.read<uint64_t>(call.sp() + 0x100));
-    call.leave64(s7, call.read<uint64_t>(call.sp() + 0xf0));
-    call.leave64(s6, call.read<uint64_t>(call.sp() + 0xe0));
-    call.leave64(s5, call.read<uint64_t>(call.sp() + 0xd0));
-    call.leave64(s4, call.read<uint64_t>(call.sp() + 0xc0));
-    call.leave64(s3, call.read<uint64_t>(call.sp() + 0xb0));
-    call.leave64(s2, call.read<uint64_t>(call.sp() + 0xa0));
-    call.leave64(s1, call.read<uint64_t>(call.sp() + 0x90));
-    call.leave64(s0, call.read<uint64_t>(call.sp() + 0x80));
-    f[20] = call.read<uint32_t>(call.sp() + 0x120);
+    call.leave64(fp, as<FreewayUpdateTrainWreckFrame>(call.sp())->savedFp);
+    call.leave64(s7, as<FreewayUpdateTrainWreckFrame>(call.sp())->savedS7);
+    call.leave64(s6, as<FreewayUpdateTrainWreckFrame>(call.sp())->savedS6);
+    call.leave64(s5, as<FreewayUpdateTrainWreckFrame>(call.sp())->savedS5);
+    call.leave64(s4, as<FreewayUpdateTrainWreckFrame>(call.sp())->savedS4);
+    call.leave64(s3, as<FreewayUpdateTrainWreckFrame>(call.sp())->savedS3);
+    call.leave64(s2, as<FreewayUpdateTrainWreckFrame>(call.sp())->savedS2);
+    call.leave64(s1, as<FreewayUpdateTrainWreckFrame>(call.sp())->savedS1);
+    call.leave64(s0, as<FreewayUpdateTrainWreckFrame>(call.sp())->savedS0);
+    f[20] = as<FreewayUpdateTrainWreckFrame>(call.sp())->savedF20;
     call.leave(sp, call.sp() + 0x130);
     return;
 }

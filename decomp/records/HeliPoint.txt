@@ -1,0 +1,8 @@
+# HeliPoint: one helicopter path point (0x30 bytes each from Helicopter +0xb4, the points HeliPTool::loadPoints reads; the same shape as EnvHeliAttractPoint and BossWaypoint): the point, a second height and the points that may follow (GetNextAttractPt, UpdateTrans).
+instances 0 30 0
+0 uint32_t x (float) the point x (UpdateTrans: the path point = point + direction * progress)
+4 uint32_t y (float) the point y
+8 uint32_t z (float) the point z, the height UpdateTrans blends between the previous and current points
+c uint32_t height2 (float) the second height UpdateTrans blends between the two points
+10 uint32_t neighbourCount how many points may follow (GetNextAttractPt: the next link, wrapping at the count)
+array 14 uint32_t neighbours 7  # indices of the points that may follow (GetNextAttractPt)

@@ -5,6 +5,7 @@
 using tmb::decomp::sdata;
 #include "tmb/decomp/ps2float.h"
 #include "tmb/decomp/routine.h"
+#include "frames/blimp.h"
 #include "records/hierhead.h"
 #include "records/Vehicle.h"
 #include "records/TheGame.h"
@@ -16,6 +17,7 @@ using tmb::decomp::sdata;
 namespace sym = tmb::decomp::symbols;
 namespace ps2 = tmb::decomp::ps2;
 using tmb::decomp::Call;
+using namespace tmb::decomp::frames;
 using tmb::decomp::records::hierhead;
 using tmb::decomp::records::Vehicle;
 using tmb::decomp::records::TheGame;
@@ -89,11 +91,11 @@ TMB_ROUTINE(0x10ed38, "TakeHit__5BlimpP8_fvectorii", calls, none)
     call.move(a2, sp);
     call.move(s0, a0);
     call.leave(a0, sdata->game);
-    call.write<uint32_t>(call.sp() + 0x38, f[21]);
-    call.write<uint32_t>(call.sp() + 0x30, f[20]);
+    as<BlimpTakeHitFrame>(call.sp())->savedF21 = f[21];
+    as<BlimpTakeHitFrame>(call.sp())->savedF20 = f[20];
     if (call.callGuest(8, kIsInteractiveAVehicle, kAfterIsInteractiveAVehicle)) return;
 afterIsInteractiveAVehicle:
-    call.leave(a0, call.read<uint32_t>(call.sp()));
+    call.leave(a0, as<BlimpTakeHitFrame>(call.sp())->shooterCar);
     if (call.reg64(v0) == 0)
         goto counted;
     call.leave(v1, 0x2d00);
@@ -103,12 +105,12 @@ afterIsInteractiveAVehicle:
     call.leave(v0, call.reg(v0) + call.reg(a0));
     // type: v0 Vehicle
     call.leave(v1, as<Vehicle>(call.reg(v0))->state);
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x20));
+    call.leave64(ra, as<BlimpTakeHitFrame>(call.sp())->savedRa);
     if (call.reg64(v1) != call.reg64(a1))
         goto done;
 counted:
     call.leave(v0, as<Blimp>(call.reg(s0))->dying);
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x20));
+    call.leave64(ra, as<BlimpTakeHitFrame>(call.sp())->savedRa);
     if (call.reg64(v0) != 0)
         goto done;
     call.leave(a0, as<Blimp>(call.reg(s0))->cs);
@@ -139,11 +141,11 @@ afterFlame1:
     if (call.callGuest(8, kParticleCreateFxMatrix, kAfterFlame2)) return;
 afterFlame2:
     as<Blimp>(call.reg(s0))->flameFx = call.reg(v0);
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x20));
+    call.leave64(ra, as<BlimpTakeHitFrame>(call.sp())->savedRa);
 done:
-    call.leave64(s0, call.read<uint64_t>(call.sp() + 0x10));
-    f[21] = call.read<uint32_t>(call.sp() + 0x38);
-    f[20] = call.read<uint32_t>(call.sp() + 0x30);
+    call.leave64(s0, as<BlimpTakeHitFrame>(call.sp())->savedS0);
+    f[21] = as<BlimpTakeHitFrame>(call.sp())->savedF21;
+    f[20] = as<BlimpTakeHitFrame>(call.sp())->savedF20;
     call.leave(sp, call.sp() + 0x40);
     return;
 }
@@ -205,13 +207,13 @@ TMB_ROUTINE(0x10e8e0, "InitBlimpAfter__5Blimp", calls, none)
     }
     call.open64(0x60, {{s1, 0x10}, {s0, 0}, {ra, 0x20}});
     call.leave(s1, 1);
-    call.write<uint32_t>(call.sp() + 0x40, f[22]);
+    as<BlimpInitBlimpAfterFrame>(call.sp())->savedF22 = f[22];
     call.move(s0, a0);
-    call.write<uint32_t>(call.sp() + 0x50, f[24]);
+    as<BlimpInitBlimpAfterFrame>(call.sp())->savedF24 = f[24];
     call.leave(a0, call.reg(s0) + 0x10);
-    call.write<uint32_t>(call.sp() + 0x48, f[23]);
-    call.write<uint32_t>(call.sp() + 0x38, f[21]);
-    call.write<uint32_t>(call.sp() + 0x30, f[20]);
+    as<BlimpInitBlimpAfterFrame>(call.sp())->savedF23 = f[23];
+    as<BlimpInitBlimpAfterFrame>(call.sp())->savedF21 = f[21];
+    as<BlimpInitBlimpAfterFrame>(call.sp())->savedF20 = f[20];
     f[22] = 0;
     as<Blimp>(call.reg(s0))->active = 0;
     f[12] = f[22];
@@ -329,26 +331,26 @@ afterAdd:
     if (call.callGuest(8, kRegisterFodderLock, kAfterRegisterFodderLock)) return;
 afterRegisterFodderLock:
     call.leave(a0, call.reg(s0) + 0x9c);
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x20));
-    call.leave64(s1, call.read<uint64_t>(call.sp() + 0x10));
-    call.leave64(s0, call.read<uint64_t>(call.sp()));
-    f[24] = call.read<uint32_t>(call.sp() + 0x50);
-    f[23] = call.read<uint32_t>(call.sp() + 0x48);
-    f[22] = call.read<uint32_t>(call.sp() + 0x40);
-    f[21] = call.read<uint32_t>(call.sp() + 0x38);
-    f[20] = call.read<uint32_t>(call.sp() + 0x30);
+    call.leave64(ra, as<BlimpInitBlimpAfterFrame>(call.sp())->savedRa);
+    call.leave64(s1, as<BlimpInitBlimpAfterFrame>(call.sp())->savedS1);
+    call.leave64(s0, as<BlimpInitBlimpAfterFrame>(call.sp())->savedS0);
+    f[24] = as<BlimpInitBlimpAfterFrame>(call.sp())->savedF24;
+    f[23] = as<BlimpInitBlimpAfterFrame>(call.sp())->savedF23;
+    f[22] = as<BlimpInitBlimpAfterFrame>(call.sp())->savedF22;
+    f[21] = as<BlimpInitBlimpAfterFrame>(call.sp())->savedF21;
+    f[20] = as<BlimpInitBlimpAfterFrame>(call.sp())->savedF20;
     call.leave(sp, call.sp() + 0x60);
     call.jumpGuest(kInitBlimpSound);
     return;
 noCs:
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x20));
-    call.leave64(s1, call.read<uint64_t>(call.sp() + 0x10));
-    call.leave64(s0, call.read<uint64_t>(call.sp()));
-    f[24] = call.read<uint32_t>(call.sp() + 0x50);
-    f[23] = call.read<uint32_t>(call.sp() + 0x48);
-    f[22] = call.read<uint32_t>(call.sp() + 0x40);
-    f[21] = call.read<uint32_t>(call.sp() + 0x38);
-    f[20] = call.read<uint32_t>(call.sp() + 0x30);
+    call.leave64(ra, as<BlimpInitBlimpAfterFrame>(call.sp())->savedRa);
+    call.leave64(s1, as<BlimpInitBlimpAfterFrame>(call.sp())->savedS1);
+    call.leave64(s0, as<BlimpInitBlimpAfterFrame>(call.sp())->savedS0);
+    f[24] = as<BlimpInitBlimpAfterFrame>(call.sp())->savedF24;
+    f[23] = as<BlimpInitBlimpAfterFrame>(call.sp())->savedF23;
+    f[22] = as<BlimpInitBlimpAfterFrame>(call.sp())->savedF22;
+    f[21] = as<BlimpInitBlimpAfterFrame>(call.sp())->savedF21;
+    f[20] = as<BlimpInitBlimpAfterFrame>(call.sp())->savedF20;
     call.leave(sp, call.sp() + 0x60);
     return;
 }
@@ -419,17 +421,17 @@ TMB_ROUTINE(0x10eae8, "UpdateBlimp__5Blimp", calls, none)
     }
     call.open64(0x50, {{s0, 0x20}, {ra, 0x30}});
     call.move(s0, a0);
-    call.write<uint32_t>(call.sp() + 0x40, f[20]);
+    as<BlimpUpdateBlimpFrame>(call.sp())->savedF20 = f[20];
     call.leave(v1, as<Blimp>(call.reg(s0))->cs);
     // type: v1 HierCsPool
     call.leave(v0, as<HierCsPool>(call.reg(v1))->epNode);
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x30));
+    call.leave64(ra, as<BlimpUpdateBlimpFrame>(call.sp())->savedRa);
     if (call.reg64(v0) == 0)
         goto done;
     call.leave(v0, as<Blimp>(call.reg(s0))->active);
     if (call.reg64(v0) == 0)
     {
-        call.leave64(s0, call.read<uint64_t>(call.sp() + 0x20));
+        call.leave64(s0, as<BlimpUpdateBlimpFrame>(call.sp())->savedS0);
         goto inactive;
     }
     call.leave(v0, call.read<uint32_t>(call.reg(s0) + 8));
@@ -460,20 +462,20 @@ fly:
 heading:
      if (call.callGuest(8, kAtan2f, kAfterAtan2f)) return;
 afterAtan2f:
-    call.write<uint32_t>(call.sp() + 0x10, f[0]);
-    call.leave(a0, call.sp() + 0x10);
+    as<BlimpUpdateBlimpFrame>(call.sp())->targetHeading = f[0];
+    call.leave(a0, call.sp() + offsetof(BlimpUpdateBlimpFrame, targetHeading));
     if (call.callGuest(8, kBoundFAngle, kAfterBoundFAngle1)) return;
 afterBoundFAngle1:
     call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x30));
-    call.leave(a0, call.sp() + 0x14);
-    f[0] = call.read<uint32_t>(call.sp() + 0x10);
+    call.leave(a0, call.sp() + offsetof(BlimpUpdateBlimpFrame, headingDelta));
+    f[0] = as<BlimpUpdateBlimpFrame>(call.sp())->targetHeading;
     // type: v0 HierCsPool
     f[1] = as<HierCsPool>(call.reg(v0))->yaw;
     f[0] = bozo::fsub(ctx, f[0], f[1]);
-    call.write<uint32_t>(call.sp() + 0x14, f[0]);
+    as<BlimpUpdateBlimpFrame>(call.sp())->headingDelta = f[0];
     if (call.callGuest(8, kBoundFAngle, kAfterBoundFAngle2)) return;
 afterBoundFAngle2:
-    f[1] = call.read<uint32_t>(call.sp() + 0x14);
+    f[1] = as<BlimpUpdateBlimpFrame>(call.sp())->headingDelta;
     f[0] = call.read<uint32_t>(0x4f73f8); // -0.003f
     bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
     if (!bozo::fcond(ctx))
@@ -496,7 +498,7 @@ afterSmoothEasyIn1:
     goto boundAngle;
 turnToHeading:
     call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x30));
-    f[13] = call.read<uint32_t>(call.sp() + 0x10);
+    f[13] = as<BlimpUpdateBlimpFrame>(call.sp())->targetHeading;
     f[14] = call.read<uint32_t>(0x4f7408); // 0.01f
     f[15] = call.read<uint32_t>(0x4f740c); // 0.001f
     // type: v0 HierCsPool
@@ -515,7 +517,7 @@ afterBoundFAngle3:
     call.leave(a0, call.reg(a0) + 0x20);
     if (call.callGuest(8, kMathfRotMatrixRPH, kAfterMathfRotMatrixRPH)) return;
 afterMathfRotMatrixRPH:
-    f[1] = call.read<uint32_t>(call.sp() + 0x14);
+    f[1] = as<BlimpUpdateBlimpFrame>(call.sp())->headingDelta;
     f[0] = call.read<uint32_t>(0x4f7410); // -0.523599f
     bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
     if (!bozo::fcond(ctx))
@@ -592,11 +594,11 @@ afterHdReparentCsGrid:
     call.leave(a1, call.reg(a1) + 0x10);
     if (call.callGuest(8, kUpdateBlimpSound, kAfterUpdateBlimpSound)) return;
 afterUpdateBlimpSound:
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x30));
+    call.leave64(ra, as<BlimpUpdateBlimpFrame>(call.sp())->savedRa);
 done:
-    call.leave64(s0, call.read<uint64_t>(call.sp() + 0x20));
+    call.leave64(s0, as<BlimpUpdateBlimpFrame>(call.sp())->savedS0);
 inactive:
-    f[20] = call.read<uint32_t>(call.sp() + 0x40);
+    f[20] = as<BlimpUpdateBlimpFrame>(call.sp())->savedF20;
     call.leave(sp, call.sp() + 0x50);
     return;
 }
@@ -687,7 +689,7 @@ TMB_ROUTINE(0x10ee18, "UpdateDeath__5Blimp", calls, none)
     call.leave(a1, 0);
     call.leave(a2, 0);
     call.move(s2, a0);
-    call.write<uint32_t>(call.sp() + 0x60, f[20]);
+    as<BlimpUpdateDeathFrame>(call.sp())->savedF20 = f[20];
     call.leave(v0, as<Blimp>(call.reg(s2))->deathFrames);
     call.leave(a0, as<Blimp>(call.reg(s2))->cs);
     call.leave(v0, call.reg(v0) + 1);
@@ -833,7 +835,7 @@ nextCar:
     call.leave(v0, call.reg(v0) + call.reg(v1));
     call.leave(a0, call.reg(a0) + 0x10);
     // type: v0 TheGame 0x1b0000
-    call.leave(s0, as<TheGame>(call.reg(v0) - 0x1b0000)->aiVehicle0);
+    call.leave(s0, as<TheGame>(call.reg(v0) - 0x1b0000)->aiVehicles[0]);
     call.leave(a1, call.reg(s0) + 0x1d0);
     if (call.callGuest(8, kMathfManhatDist2D, kAfterMathfManhatDist2D1)) return;
 afterMathfManhatDist2D1:
@@ -873,7 +875,7 @@ nextCar2:
     call.leave(v0, call.reg(v0) + call.reg(v1));
     call.leave(a0, call.reg(a0) + 0x10);
     // type: v0 TheGame 0x1b0000
-    call.leave(s0, as<TheGame>(call.reg(v0) - 0x1b0000)->player0Vehicle);
+    call.leave(s0, as<TheGame>(call.reg(v0) - 0x1b0000)->playerVehicles[0]);
     call.leave(a1, call.reg(s0) + 0x1d0);
     if (call.callGuest(8, kMathfManhatDist2D, kAfterMathfManhatDist2D2)) return;
 afterMathfManhatDist2D2:
@@ -895,7 +897,7 @@ car2Done:
         if (call.checkpoint(32, kNextCar2)) return;
         goto nextCar2;
     }
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x50));
+    call.leave64(ra, as<BlimpUpdateDeathFrame>(call.sp())->savedRa);
     goto exit;
 landed:
     f[20] = 0;
@@ -945,14 +947,14 @@ afterMathfCopyVector:
     // type: v0 HierCsPool
     as<HierCsPool>(call.reg(v0))->drawMe = call.reg(s0);
 done:
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x50));
+    call.leave64(ra, as<BlimpUpdateDeathFrame>(call.sp())->savedRa);
 exit:
-    call.leave64(s4, call.read<uint64_t>(call.sp() + 0x40));
-    call.leave64(s3, call.read<uint64_t>(call.sp() + 0x30));
-    call.leave64(s2, call.read<uint64_t>(call.sp() + 0x20));
-    call.leave64(s1, call.read<uint64_t>(call.sp() + 0x10));
-    call.leave64(s0, call.read<uint64_t>(call.sp()));
-    f[20] = call.read<uint32_t>(call.sp() + 0x60);
+    call.leave64(s4, as<BlimpUpdateDeathFrame>(call.sp())->savedS4);
+    call.leave64(s3, as<BlimpUpdateDeathFrame>(call.sp())->savedS3);
+    call.leave64(s2, as<BlimpUpdateDeathFrame>(call.sp())->savedS2);
+    call.leave64(s1, as<BlimpUpdateDeathFrame>(call.sp())->savedS1);
+    call.leave64(s0, as<BlimpUpdateDeathFrame>(call.sp())->savedS0);
+    f[20] = as<BlimpUpdateDeathFrame>(call.sp())->savedF20;
     call.leave(sp, call.sp() + 0x70);
     return;
 }

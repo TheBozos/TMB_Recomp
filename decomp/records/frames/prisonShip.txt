@@ -1,0 +1,26 @@
+# prisonShip.cpp's stack frames: offsets from sp once the routine opened its frame
+frame prisonShipInitAfter__Fv PrisonShipInitAfterFrame 90
+10 uint64_t waveMatrix the wave matrix (64 bytes, copied from 0x4e77f0): words 0-1
+14 uint32_t waveMatrixM01 the matrix's +4 (float), 0.707107 for the starboard wave
+18 uint64_t waveMatrixQ1 the matrix's words 2-3
+20 uint64_t waveMatrixQ2 the matrix's words 4-5
+20 uint32_t waveMatrixM10 the matrix's +0x10 (float), -0.241845 for the starboard wave
+28 uint64_t waveMatrixQ3 the matrix's words 6-7
+30 uint64_t waveMatrixQ4 the matrix's words 8-9
+30 uint32_t waveMatrixM20 the matrix's +0x20 (float), -0.664463 for the starboard wave
+38 uint64_t waveMatrixQ5 the matrix's words 10-11
+40 uint64_t waveMatrixQ6 the matrix's words 12-13
+48 uint64_t waveMatrixQ7 the matrix's words 14-15
+50 uint64_t savedS0 the caller's s0
+60 uint64_t savedS1 the caller's s1
+70 uint64_t savedRa the return address
+80 uint32_t savedF20 the caller's f20 (float)
+88 uint32_t savedF21 the caller's f21 (float)
+
+frame prisonShipUpdate__Fv PrisonShipUpdateFrame 30
+0 uint32_t rockRoll the sky's roll angle (float), 0.03 * sin(a), for mathfRotMatrixRPH
+4 uint32_t rockPitch the sky's pitch angle (float), 0.04 * sin(b)
+8 uint32_t rockHeading the sky's heading angle (float), 0.012 * (sin(a) + sin(b))
+10 uint64_t savedRa the return address
+20 uint32_t savedF20 the caller's f20 (float)
+28 uint32_t savedF21 the caller's f21 (float)

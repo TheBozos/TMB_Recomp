@@ -9,6 +9,7 @@ using tmb::decomp::records::Vt_reset;
 #include "smalldata.h"
 using tmb::decomp::sdata;
 #include "tmb/decomp/routine.h"
+#include "frames/resetcom.h"
 #include "records/HoserInfo.h"
 #include "records/ResetCom.h"
 #include "bozo/recomp.h"
@@ -18,6 +19,7 @@ using tmb::decomp::sdata;
 
 namespace sym = tmb::decomp::symbols;
 using tmb::decomp::Call;
+using namespace tmb::decomp::frames;
 using tmb::decomp::records::HoserInfo;
 using tmb::decomp::records::ResetCom;
 
@@ -842,7 +844,7 @@ readDone:
     as<ResetCom>(call.reg(s0))->writePending = 0;
     goto finish;
 checkWrite:
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x30));
+    call.leave64(ra, as<ResetcomUpdateFrame>(call.sp())->savedRa);
     if (call.reg64(v0) != call.reg64(v1))
         goto close;
     call.leave(a0, 0x4f0000);
@@ -861,7 +863,7 @@ afterWrite:
 afterFileWritef:
     as<ResetCom>(call.reg(s0))->writePending = 0;
 finish:
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x30));
+    call.leave64(ra, as<ResetcomUpdateFrame>(call.sp())->savedRa);
 close:
     call.close64(0x40, {{s2, 0x20}, {s1, 0x10}, {s0, 0}});
     return;
@@ -1013,7 +1015,7 @@ TMB_ROUTINE(0x1ecf20, "__tf8resetcom", calls, none)
     call.open64(0x20, {{s0, 0}});
     call.leave(v0, call.read<uint32_t>(sym::o__ti8resetcom));
     call.leave(s0, sym::o__ti8resetcom);
-    call.write<uint64_t>(call.sp() + 0x10, call.reg64(ra));
+    as<Ctor4Frame>(call.sp())->savedRa = call.reg64(ra);
     if (call.reg64(v0) != 0)
         goto afterRttiuser;
     call.leave(a1, 0x4f0000);
@@ -1022,7 +1024,7 @@ TMB_ROUTINE(0x1ecf20, "__tf8resetcom", calls, none)
     if (call.callGuest(8, kRttiuser, kAfterRttiuser)) return;
 afterRttiuser:
     call.move(v0, s0);
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x10));
+    call.leave64(ra, as<Ctor4Frame>(call.sp())->savedRa);
     return finish();
 }
 TMB_RESUMES(0x1ecf20, 0x1ecf48u);

@@ -12,6 +12,7 @@ using tmb::decomp::records::ViewDefRec;
 #include "smalldata.h"
 using tmb::decomp::sdata;
 #include "tmb/decomp/routine.h"
+#include "frames/ieGs.h"
 #include "records/ViewportDef.h"
 #include "records/IncognitoEntertainmentGs.h"
 #include "tmb/decomp/lifted.h"
@@ -19,6 +20,7 @@ using tmb::decomp::sdata;
 
 namespace sym = tmb::decomp::symbols;
 using tmb::decomp::Call;
+using namespace tmb::decomp::frames;
 using tmb::decomp::records::ViewportDef;
 using tmb::decomp::records::IncognitoEntertainmentGs;
 
@@ -161,9 +163,9 @@ TMB_ROUTINE(0x1d61e8, "ieGsSetDefDBuffDc__24IncognitoEntertainmentGSPQ224Incogni
     if (call.reg64(v0) != 0)
         goto sized;
     call.leave(v0, 0x173);
-    call.write<uint16_t>(call.sp() + 0x24, 0);
-    call.write<uint16_t>(call.sp() + 0x22, call.reg(v0));
-    call.write<uint16_t>(call.sp() + 0x20, call.reg(v0));
+    as<IncognitoEntertainmentGSIeGsSetDefDBuffDcFrame>(call.sp())->zbufPage = 0;
+    as<IncognitoEntertainmentGSIeGsSetDefDBuffDcFrame>(call.sp())->framePage1 = call.reg(v0);
+    as<IncognitoEntertainmentGSIeGsSetDefDBuffDcFrame>(call.sp())->framePage0 = call.reg(v0);
     goto firstBuffer;
 sized:
     call.leave(a2, call.reg(a2) << 16);
@@ -172,9 +174,9 @@ sized:
     call.leave(a2, static_cast<uint32_t>(static_cast<int32_t>(call.reg(a2)) >> 16));
     call.move(a0, s0);
     call.move(a3, s4);
-    call.leave(t0, call.sp() + 0x20);
-    call.leave(t1, call.sp() + 0x22);
-    call.leave(t2, call.sp() + 0x24);
+    call.leave(t0, call.sp() + offsetof(IncognitoEntertainmentGSIeGsSetDefDBuffDcFrame, framePage0));
+    call.leave(t1, call.sp() + offsetof(IncognitoEntertainmentGSIeGsSetDefDBuffDcFrame, framePage1));
+    call.leave(t2, call.sp() + offsetof(IncognitoEntertainmentGSIeGsSetDefDBuffDcFrame, zbufPage));
     if (call.callGuest(8, kCalcFrameBufferPositions, kAfterCalcFrameBufferPositions)) return;
 afterCalcFrameBufferPositions:
     call.leave(a2, as<ViewDefRec>(call.reg(s1) + 0x8)->highHalf);
@@ -201,7 +203,7 @@ afterSceGsSetDefDispEnv1:
     call.leave64(a2, call.reg64(a2) | 0xffffull);
     call.leave64(v0, call.reg64(a0) >> 44);
     call.leave64(a3, as<IncognitoEntertainmentGs>(call.reg(s0))->disp0Dispfb2);
-    call.leave64(a1, static_cast<uint64_t>(static_cast<int16_t>(call.read<uint16_t>(call.sp() + 0x20))));
+    call.leave64(a1, static_cast<uint64_t>(static_cast<int16_t>(as<IncognitoEntertainmentGSIeGsSetDefDBuffDcFrame>(call.sp())->framePage0)));
     call.leave64(v0, call.reg64(v0) & 0x7ffull);
     call.leave(v0, call.reg(v0) - 0x1);
     call.leave(v1, as<ViewDb>(call.reg(s0) + 0x10)->highWord);
@@ -255,12 +257,12 @@ afterSceGsSetDefDrawEnv1:
     if (call.callGuest(8, kSceGsSetDefDrawEnv2, kAfterSceGsSetDefDrawEnv21)) return;
 afterSceGsSetDefDrawEnv21:
     call.leave64(a0, call.reg64(s4) & 0xfull);
-    call.leave64(v0, static_cast<uint64_t>(static_cast<int16_t>(call.read<uint16_t>(call.sp() + 0x20))));
+    call.leave64(v0, static_cast<uint64_t>(static_cast<int16_t>(as<IncognitoEntertainmentGSIeGsSetDefDBuffDcFrame>(call.sp())->framePage0)));
     call.leave64(a1, as<IncognitoEntertainmentGs>(call.reg(s0))->draw01Frame);
     call.leave64(s6, call.reg64(a0) << 24);
     call.leave64(v1, as<IncognitoEntertainmentGs>(call.reg(s0))->draw02Frame);
     call.leave64(v0, call.reg64(v0) & 0x1ffull);
-    call.leave64(a0, static_cast<uint64_t>(static_cast<int16_t>(call.read<uint16_t>(call.sp() + 0x24))));
+    call.leave64(a0, static_cast<uint64_t>(static_cast<int16_t>(as<IncognitoEntertainmentGSIeGsSetDefDBuffDcFrame>(call.sp())->zbufPage)));
     call.leave64(a1, call.reg64(a1) & call.reg64(s5));
     call.leave64(v1, call.reg64(v1) & call.reg64(s5));
     call.leave64(a1, call.reg64(a1) | call.reg64(v0));
@@ -327,9 +329,9 @@ tags1:
     call.leave(a3, static_cast<uint32_t>(static_cast<int32_t>(call.reg(a3)) >> 16));
     call.leave(t0, static_cast<uint32_t>(static_cast<int32_t>(call.reg(t0)) >> 16));
     call.leave(t1, static_cast<uint32_t>(static_cast<int32_t>(call.reg(t1)) >> 16));
-    call.write<uint32_t>(call.sp(), 0);
-    call.write<uint32_t>(call.sp() + 8, 0);
-    call.write<uint32_t>(call.sp() + 0x10, 0);
+    as<IncognitoEntertainmentGSIeGsSetDefDBuffDcFrame>(call.sp())->clearB = 0;
+    as<IncognitoEntertainmentGSIeGsSetDefDBuffDcFrame>(call.sp())->clearA = 0;
+    as<IncognitoEntertainmentGSIeGsSetDefDBuffDcFrame>(call.sp())->clearZ = 0;
     if (call.callGuest(8, kSceGsSetDefClear, kAfterSceGsSetDefClear1)) return;
 afterSceGsSetDefClear1:
     // type: s1 ViewportDef
@@ -351,7 +353,7 @@ afterSceGsSetDefDispEnv2:
     call.leave64(a3, call.reg64(a3) << 16);
     call.leave64(a3, call.reg64(a3) | 0xffffull);
     call.leave64(v0, call.reg64(a2) >> 44);
-    call.leave64(t0, static_cast<uint64_t>(static_cast<int16_t>(call.read<uint16_t>(call.sp() + 0x22))));
+    call.leave64(t0, static_cast<uint64_t>(static_cast<int16_t>(as<IncognitoEntertainmentGSIeGsSetDefDBuffDcFrame>(call.sp())->framePage1)));
     call.leave64(t2, as<IncognitoEntertainmentGs>(call.reg(s0))->disp1Dispfb2);
     call.leave64(v0, call.reg64(v0) & 0x7ffull);
     call.leave(v0, call.reg(v0) - 0x1);
@@ -405,11 +407,11 @@ afterSceGsSetDefDrawEnv2:
     call.move(t0, s2);
     if (call.callGuest(8, kSceGsSetDefDrawEnv2, kAfterSceGsSetDefDrawEnv22)) return;
 afterSceGsSetDefDrawEnv22:
-    call.leave64(v0, static_cast<uint64_t>(static_cast<int16_t>(call.read<uint16_t>(call.sp() + 0x22))));
+    call.leave64(v0, static_cast<uint64_t>(static_cast<int16_t>(as<IncognitoEntertainmentGSIeGsSetDefDBuffDcFrame>(call.sp())->framePage1)));
     call.leave64(a0, as<IncognitoEntertainmentGs>(call.reg(s0))->draw11Frame);
     call.leave64(v1, as<IncognitoEntertainmentGs>(call.reg(s0))->draw12Frame);
     call.leave64(v0, call.reg64(v0) & 0x1ffull);
-    call.leave64(a1, static_cast<uint64_t>(static_cast<int16_t>(call.read<uint16_t>(call.sp() + 0x24))));
+    call.leave64(a1, static_cast<uint64_t>(static_cast<int16_t>(as<IncognitoEntertainmentGSIeGsSetDefDBuffDcFrame>(call.sp())->zbufPage)));
     call.leave64(a0, call.reg64(a0) & call.reg64(s5));
     call.leave64(v1, call.reg64(v1) & call.reg64(s5));
     call.leave64(a0, call.reg64(a0) | call.reg64(v0));
@@ -443,7 +445,7 @@ tags2:
     call.leave64(v1, as<IncognitoEntertainmentGs>(call.reg(s0))->giftag1Hi);
     call.move(a1, s2);
     call.leave64(v0, call.reg64(v0) & call.reg64(a2));
-    call.write<uint32_t>(call.sp(), 0);
+    as<IncognitoEntertainmentGSIeGsSetDefDBuffDcFrame>(call.sp())->clearB = 0;
     call.leave64(v0, call.reg64(v0) | call.reg64(a3));
     call.leave64(v1, call.reg64(v1) & call.reg64(fp));
     call.leave64(v1, call.reg64(v1) | call.reg64(s7));
@@ -454,11 +456,11 @@ tags2:
     call.leave64(v0, call.reg64(v0) & call.reg64(a2));
     call.leave(a3, 0x8000);
     call.leave64(a3, call.reg64(a3) << 45);
-    call.write<uint32_t>(call.sp() + 8, 0);
+    as<IncognitoEntertainmentGSIeGsSetDefDBuffDcFrame>(call.sp())->clearA = 0;
     call.leave64(v0, call.reg64(v0) | call.reg64(a3));
     as<IncognitoEntertainmentGs>(call.reg(s0))->giftag1Lo = call.reg64(v0);
     call.leave(t2, 0);
-    call.write<uint32_t>(call.sp() + 0x10, 0);
+    as<IncognitoEntertainmentGSIeGsSetDefDBuffDcFrame>(call.sp())->clearZ = 0;
     call.leave(t3, 0);
     // type: s1 ViewportDef
     call.leave(t0, as<ViewportDef>(call.reg(s1))->width);
@@ -802,13 +804,13 @@ centreXY:
     as<ViewDb>(call.reg(s0) + 0x20)->half4 = call.reg(v1);
     as<ViewDb>(call.reg(s4) + 0x20)->half4 = call.reg(v1);
 halfLine:
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x70));
+    call.leave64(ra, as<IncognitoEntertainmentGSIeGsSetHalfOffsetDcFrame>(call.sp())->savedRa);
     if (call.reg64(s6) == 0)
         goto finish;
      if (call.callGuest(8, kTimerGetUpdateRate, kAfterTimerGetUpdateRate)) return;
 afterTimerGetUpdateRate:
     call.leave(v1, 0x3c);
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x70));
+    call.leave64(ra, as<IncognitoEntertainmentGSIeGsSetHalfOffsetDcFrame>(call.sp())->savedRa);
     if (call.reg64(v0) != call.reg64(v1))
         goto finish;
     call.leave(v0, as<ViewDb>(call.reg(s4) + 0x20)->half4);

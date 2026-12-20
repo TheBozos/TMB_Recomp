@@ -5,12 +5,14 @@
 #include <bit>
 using tmb::decomp::sdata;
 #include "tmb/decomp/routine.h"
+#include "frames/prisonShip.h"
 #include "records/Fx.h"
 #include "records/GameData.h"
 #include "bozo/recomp.h"
 
 namespace sym = tmb::decomp::symbols;
 using tmb::decomp::Call;
+using namespace tmb::decomp::frames;
 using tmb::decomp::records::Fx;
 using tmb::decomp::as;
 using tmb::decomp::records::GameData;
@@ -81,8 +83,8 @@ TMB_ROUTINE(0x159970, "prisonShipInitAfter__Fv", calls, none)
     call.open64(0x90, {{s1, 0x60}, {s0, 0x50}, {ra, 0x70}});
     call.leave(a1, 0);
     call.move(a0, sp);
-    call.write<uint32_t>(call.sp() + 0x88, f[21]);
-    call.write<uint32_t>(call.sp() + 0x80, f[20]);
+    as<PrisonShipInitAfterFrame>(call.sp())->savedF21 = f[21];
+    as<PrisonShipInitAfterFrame>(call.sp())->savedF20 = f[20];
     call.leave(a2, 0x10);
     if (call.callGuest(8, kMemset21d0b8, kAfterClear)) return;
 afterClear:
@@ -98,7 +100,7 @@ afterClear:
     call.leave(s0, call.reg(s0) - 0x32b0);
     // unitMat_24cd50;
     call.leave64(t5, call.read<uint64_t>(call.reg(v0) + 0x38));
-    call.leave(s1, call.sp() + 0x10);
+    call.leave(s1, call.sp() + offsetof(PrisonShipInitAfterFrame, waveMatrix));
     call.leave64(t3, call.read<uint64_t>(call.reg(v0) + 0x18));
     call.leave(a0, 0x250000);
     call.leave64(t4, call.read<uint64_t>(call.reg(v0) + 0x20));
@@ -107,20 +109,20 @@ afterClear:
     f[12] = f[20];
     call.leave64(v1, call.read<uint64_t>(call.reg(v0) + 0x30));
     f[13] = f[21];
-    call.write<uint64_t>(call.sp() + 0x10, call.reg64(a3));
+    as<PrisonShipInitAfterFrame>(call.sp())->waveMatrix = call.reg64(a3);
     call.leave(a0, call.reg(a0) - 0x3270);
     // portWave_24cd90;
-    call.write<uint64_t>(call.sp() + 0x18, call.reg64(t0));
+    as<PrisonShipInitAfterFrame>(call.sp())->waveMatrixQ1 = call.reg64(t0);
     call.leave(a2, 0x45);
-    call.write<uint64_t>(call.sp() + 0x20, call.reg64(t1));
+    as<PrisonShipInitAfterFrame>(call.sp())->waveMatrixQ2 = call.reg64(t1);
     call.move(t0, s1);
     call.move(a3, sp);
     call.leave(t1, 0);
-    call.write<uint64_t>(call.sp() + 0x28, call.reg64(t3));
-    call.write<uint64_t>(call.sp() + 0x30, call.reg64(t4));
-    call.write<uint64_t>(call.sp() + 0x38, call.reg64(t2));
-    call.write<uint64_t>(call.sp() + 0x40, call.reg64(v1));
-    call.write<uint64_t>(call.sp() + 0x48, call.reg64(t5));
+    as<PrisonShipInitAfterFrame>(call.sp())->waveMatrixQ3 = call.reg64(t3);
+    as<PrisonShipInitAfterFrame>(call.sp())->waveMatrixQ4 = call.reg64(t4);
+    as<PrisonShipInitAfterFrame>(call.sp())->waveMatrixQ5 = call.reg64(t2);
+    as<PrisonShipInitAfterFrame>(call.sp())->waveMatrixQ6 = call.reg64(v1);
+    as<PrisonShipInitAfterFrame>(call.sp())->waveMatrixQ7 = call.reg64(t5);
     if (call.callGuest(8, kParticleCreateFxMatrix, kAfterPortWave)) return;
 afterPortWave:
     call.move(a0, v0);
@@ -137,11 +139,11 @@ afterParticleGetParticle1:
     call.leave(a0, call.reg(a0) - 0x3260);
     // starbWave_24cda0;
     sdata->portPartic = call.reg(v0);
-    call.write<uint32_t>(call.sp() + 0x14, f[0]);
+    as<PrisonShipInitAfterFrame>(call.sp())->waveMatrixM01 = f[0];
     call.leave(a2, 0x45);
-    call.write<uint32_t>(call.sp() + 0x20, f[1]);
+    as<PrisonShipInitAfterFrame>(call.sp())->waveMatrixM10 = f[1];
     call.move(a3, sp);
-    call.write<uint32_t>(call.sp() + 0x30, f[2]);
+    as<PrisonShipInitAfterFrame>(call.sp())->waveMatrixM20 = f[2];
     call.leave(t1, 0);
     if (call.callGuest(8, kParticleCreateFxMatrix, kAfterStarboardWave)) return;
 afterStarboardWave:
@@ -153,11 +155,11 @@ afterParticleGetParticle2:
     call.leave(a0, call.reg(a0) - 0x3250);
     if (call.callGuest(8, kInitShipLevelSound, kAfterInitShipLevelSound)) return;
 afterInitShipLevelSound:
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x70));
-    call.leave64(s1, call.read<uint64_t>(call.sp() + 0x60));
-    call.leave64(s0, call.read<uint64_t>(call.sp() + 0x50));
-    f[21] = call.read<uint32_t>(call.sp() + 0x88);
-    f[20] = call.read<uint32_t>(call.sp() + 0x80);
+    call.leave64(ra, as<PrisonShipInitAfterFrame>(call.sp())->savedRa);
+    call.leave64(s1, as<PrisonShipInitAfterFrame>(call.sp())->savedS1);
+    call.leave64(s0, as<PrisonShipInitAfterFrame>(call.sp())->savedS0);
+    f[21] = as<PrisonShipInitAfterFrame>(call.sp())->savedF21;
+    f[20] = as<PrisonShipInitAfterFrame>(call.sp())->savedF20;
     call.leave(sp, call.sp() + 0x90);
     return;
 }
@@ -202,8 +204,8 @@ TMB_ROUTINE(0x159aa0, "prisonShipUpdate__Fv", calls, none)
     }
     call.open64(0x30, {{ra, 0x10}});
     call.leave(a3, sdata->portPartic);
-    call.write<uint32_t>(call.sp() + 0x28, f[21]);
-    call.write<uint32_t>(call.sp() + 0x20, f[20]);
+    as<PrisonShipUpdateFrame>(call.sp())->savedF21 = f[21];
+    as<PrisonShipUpdateFrame>(call.sp())->savedF20 = f[20];
     if (call.reg64(a3) == 0)
         goto afterUpdateShipLevelSound;
     call.leave(a2, sdata->count_4fb9c8);
@@ -330,10 +332,10 @@ afterSinf2:
     f[0] = bozo::fmul(ctx, f[0], f[2]);
     call.leave(a0, sdata->skyRocking);
     f[1] = bozo::fmul(ctx, f[1], f[4]);
-    call.write<uint32_t>(call.sp(), f[21]);
+    as<PrisonShipUpdateFrame>(call.sp())->rockRoll = f[21];
     call.leave(a0, call.reg(a0) + 0x10);
-    call.write<uint32_t>(call.sp() + 4, f[0]);
-    call.write<uint32_t>(call.sp() + 8, f[1]);
+    as<PrisonShipUpdateFrame>(call.sp())->rockPitch = f[0];
+    as<PrisonShipUpdateFrame>(call.sp())->rockHeading = f[1];
     if (call.callGuest(8, kMathfRotMatrixRPH, kAfterMathfRotMatrixRPH)) return;
 afterMathfRotMatrixRPH:
     call.leave(a3, sdata->portPartic);
@@ -344,9 +346,9 @@ sound:
     call.leave(a0, call.reg(a0) - 0x3250);
     if (call.callGuest(8, kUpdateShipLevelSound, kAfterUpdateShipLevelSound)) return;
 afterUpdateShipLevelSound:
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x10));
-    f[21] = call.read<uint32_t>(call.sp() + 0x28);
-    f[20] = call.read<uint32_t>(call.sp() + 0x20);
+    call.leave64(ra, as<PrisonShipUpdateFrame>(call.sp())->savedRa);
+    f[21] = as<PrisonShipUpdateFrame>(call.sp())->savedF21;
+    f[20] = as<PrisonShipUpdateFrame>(call.sp())->savedF20;
     call.leave(sp, call.sp() + 0x30);
     return;
 }

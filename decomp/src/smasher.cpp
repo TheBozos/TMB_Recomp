@@ -7,16 +7,21 @@ using tmb::decomp::records::TheGame;
 #include "smalldata.h"
 using tmb::decomp::sdata;
 #include "tmb/decomp/routine.h"
+#include "frames/smasher.h"
+#include "records/Camera.h"
 #include "records/TakeHitDat.h"
 #include "records/Smashers.h"
 #include "records/Vehicle.h"
 #include "tmb/decomp/lifted.h"
 #include "bozo/recomp.h"
 
+#include <cstddef>
 #include <cstdint>
 
 namespace sym = tmb::decomp::symbols;
 using tmb::decomp::Call;
+using namespace tmb::decomp::frames;
+using tmb::decomp::records::Camera;
 using tmb::decomp::element;
 using tmb::decomp::records::TakeHitDat;
 using tmb::decomp::records::Smashers;
@@ -227,7 +232,7 @@ TMB_ROUTINE(0x169f18, "smasherCheckForEscapedCars__8Smashers", calls, none)
         return;
     }
     call.open64(0x80, {{s3, 0x40}, {s4, 0x50}, {s1, 0x20}, {ra, 0x60}, {s2, 0x30}, {s0, 0x10}});
-    call.write<uint32_t>(call.sp() + 0x70, f[20]);
+    as<SmashersSmasherCheckForEscapedCarsFrame>(call.sp())->savedF20 = f[20];
     call.move(s3, a0);
     call.leave(s4, 3);
     call.leave(s1, call.reg(s3) + 0x10);
@@ -294,13 +299,13 @@ carDone:
         if (call.checkpoint(32, kNextCar)) return;
         goto nextCar;
     }
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x60));
-    call.leave64(s4, call.read<uint64_t>(call.sp() + 0x50));
-    call.leave64(s3, call.read<uint64_t>(call.sp() + 0x40));
-    call.leave64(s2, call.read<uint64_t>(call.sp() + 0x30));
-    call.leave64(s1, call.read<uint64_t>(call.sp() + 0x20));
-    call.leave64(s0, call.read<uint64_t>(call.sp() + 0x10));
-    f[20] = call.read<uint32_t>(call.sp() + 0x70);
+    call.leave64(ra, as<SmashersSmasherCheckForEscapedCarsFrame>(call.sp())->savedRa);
+    call.leave64(s4, as<SmashersSmasherCheckForEscapedCarsFrame>(call.sp())->savedS4);
+    call.leave64(s3, as<SmashersSmasherCheckForEscapedCarsFrame>(call.sp())->savedS3);
+    call.leave64(s2, as<SmashersSmasherCheckForEscapedCarsFrame>(call.sp())->savedS2);
+    call.leave64(s1, as<SmashersSmasherCheckForEscapedCarsFrame>(call.sp())->savedS1);
+    call.leave64(s0, as<SmashersSmasherCheckForEscapedCarsFrame>(call.sp())->savedS0);
+    f[20] = as<SmashersSmasherCheckForEscapedCarsFrame>(call.sp())->savedF20;
     call.leave(sp, call.sp() + 0x80);
     return;
 }
@@ -461,7 +466,7 @@ findFree:
     }
     call.leave(v0, as<Vehicle>(call.reg(s2))->hasCamera);
 checkCamera:
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x50));
+    call.leave64(ra, as<SmashersSmasherHitFrame>(call.sp())->savedRa);
     if (call.reg64(v0) == 0)
         goto done;
     call.leave(v0, as<Vehicle>(call.reg(s2))->viewIndex);
@@ -470,7 +475,7 @@ checkCamera:
     call.leave(v0, element<&Smashers::cameraCars>(call.reg(v1)));
     if (call.reg64(v0) != 0)
     {
-        call.leave64(s2, call.read<uint64_t>(call.sp() + 0x40));
+        call.leave64(s2, as<SmashersSmasherHitFrame>(call.sp())->savedS2);
         goto exit;
     }
     call.leave(v1, sdata->game);
@@ -479,17 +484,18 @@ checkCamera:
     call.leave(at, 0xc3480000); // -200.0f
     f[0] = call.reg(at);
     call.leave(v1, call.reg(v1) + call.reg(v0));
+    // type: v1 TheGame 0x150370
     call.leave(at, 0x42700000); // 60.0f
     f[1] = call.reg(at);
     call.leave(v1, call.reg(v1) + call.reg(a0));
-    call.leave(s0, call.sp() + 0x10);
-    call.leave(a0, call.read<uint32_t>(call.reg(v1)));
+    call.leave(s0, call.sp() + offsetof(SmashersSmasherHitFrame, cameraPoint));
+    call.leave(a0, element<&Camera::cs>(call.reg(v1)));
     call.move(a1, sp);
-    call.write<uint32_t>(call.sp() + 4, f[0]);
+    as<SmashersSmasherHitFrame>(call.sp())->cameraOffsetY = f[0];
     call.move(a2, s0);
-    call.write<uint32_t>(call.sp() + 8, f[1]);
+    as<SmashersSmasherHitFrame>(call.sp())->cameraOffsetZ = f[1];
     call.leave(a0, call.reg(a0) + 0x20);
-    call.write<uint32_t>(call.sp(), 0);
+    as<SmashersSmasherHitFrame>(call.sp())->cameraOffsetX = 0;
     if (call.callGuest(8, kTransform1da298, kAfterTransform)) return;
 afterTransform:
     call.move(a0, s0);
@@ -505,12 +511,12 @@ afterMathfAddVector:
     element<&Smashers::cameraCars>(call.reg(v0)) = call.reg(s2);
     if (call.callGuest(8, kDetachCamera, kAfterDetachCamera)) return;
 afterDetachCamera:
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x50));
+    call.leave64(ra, as<SmashersSmasherHitFrame>(call.sp())->savedRa);
 done:
-    call.leave64(s2, call.read<uint64_t>(call.sp() + 0x40));
+    call.leave64(s2, as<SmashersSmasherHitFrame>(call.sp())->savedS2);
 exit:
-    call.leave64(s1, call.read<uint64_t>(call.sp() + 0x30));
-    call.leave64(s0, call.read<uint64_t>(call.sp() + 0x20));
+    call.leave64(s1, as<SmashersSmasherHitFrame>(call.sp())->savedS1);
+    call.leave64(s0, as<SmashersSmasherHitFrame>(call.sp())->savedS0);
     call.leave(sp, call.sp() + 0x60);
     return;
 }
@@ -614,7 +620,7 @@ afterAnimationStart1:
     call.leave(v0, 2);
     call.leave(v1, 0x78);
     as<TheGame>(call.reg(s1) - 0x162e90)->smasherState = call.reg(v0);
-    call.leave(s3, call.sp() + 0x10);
+    call.leave(s3, call.sp() + offsetof(SmashersSmasherCheckFrame, firstAnim));
     as<TheGame>(call.reg(s1) - 0x162e90)->smasherTimer = call.reg(v1);
     goto sound;
 stateDown:
@@ -632,7 +638,7 @@ downCheck:
     call.leave(s4, call.reg(s1) + 0x44);
     if (call.callGuest(8, kSmasherCheckForEscapedCars, kAfterSmasherCheckForEscapedCars1)) return;
 afterSmasherCheckForEscapedCars1:
-    call.leave(s3, call.sp() + 0x10);
+    call.leave(s3, call.sp() + offsetof(SmashersSmasherCheckFrame, firstAnim));
     goto sound;
 stateUp:
      if (call.callGuest(8, kTimerGetFieldsLastFrame, kAfterTimerGetFieldsLastFrame2)) return;
@@ -655,7 +661,7 @@ upCheck:
     call.leave(s4, call.reg(s1) + 0x44);
     if (call.callGuest(8, kSmasherCheckForEscapedCars, kAfterSmasherCheckForEscapedCars2)) return;
 afterSmasherCheckForEscapedCars2:
-    call.leave(s3, call.sp() + 0x10);
+    call.leave(s3, call.sp() + offsetof(SmashersSmasherCheckFrame, firstAnim));
     goto sound;
 stateHold:
      if (call.callGuest(8, kTimerGetFieldsLastFrame, kAfterTimerGetFieldsLastFrame3)) return;
@@ -677,13 +683,13 @@ holdCheck:
     call.leave(s4, call.reg(s1) + 0x44);
     if (call.callGuest(8, kSmasherCheckForEscapedCars, kAfterSmasherCheckForEscapedCars3)) return;
 afterSmasherCheckForEscapedCars3:
-    call.leave(s3, call.sp() + 0x10);
+    call.leave(s3, call.sp() + offsetof(SmashersSmasherCheckFrame, firstAnim));
     goto sound;
 stateRelease:
     call.leave(s6, call.reg(s1) + 0x2c);
     call.leave(s5, call.reg(s1) + 0x10);
     call.leave(s4, call.reg(s1) + 0x44);
-    call.leave(s3, call.sp() + 0x10);
+    call.leave(s3, call.sp() + offsetof(SmashersSmasherCheckFrame, firstAnim));
     call.move(s0, s1);
     call.leave(s2, 3);
 releaseCar:
@@ -757,7 +763,7 @@ afterAnimationIsRunning2:
     goto sound;
 otherState:
     call.leave(s4, call.reg(s1) + 0x44);
-    call.leave(s3, call.sp() + 0x10);
+    call.leave(s3, call.sp() + offsetof(SmashersSmasherCheckFrame, firstAnim));
 sound:
     call.leave(a1, as<TheGame>(call.reg(s1) - 0x162e90)->smasherState);
 soundState:
@@ -765,16 +771,16 @@ soundState:
     call.leave64(v0, tmb::decomp::lifted::ldl(call, (call.reg(s1) + 0x33), call.reg64(v0)));
     call.leave64(v0, tmb::decomp::lifted::ldr(call, (call.reg(s1) + 0x2c), call.reg64(v0)));
     call.leave(v1, as<TheGame>(call.reg(s1) - 0x162e90)->smasherAnim2Word2);
-    tmb::decomp::lifted::sdl(call, (call.sp() + 7), call.reg64(v0));
+    tmb::decomp::lifted::sdl(call, (call.sp() + offsetof(SmashersSmasherCheckFrame, secondAnimEnd)), call.reg64(v0));
     tmb::decomp::lifted::sdr(call, call.sp(), call.reg64(v0));
-    call.write<uint32_t>(call.sp() + 8, call.reg(v1));
+    as<SmashersSmasherCheckFrame>(call.sp())->secondAnimTail = call.reg(v1);
     call.move(a3, s3);
     call.leave64(t0, tmb::decomp::lifted::ldl(call, (call.reg(s1) + 0x27), call.reg64(t0)));
     call.leave64(t0, tmb::decomp::lifted::ldr(call, (call.reg(s1) + 0x20), call.reg64(t0)));
     call.leave(t1, as<TheGame>(call.reg(s1) - 0x162e90)->smasherAnim1Word2);
-    tmb::decomp::lifted::sdl(call, (call.sp() + 0x17), call.reg64(t0));
-    tmb::decomp::lifted::sdr(call, (call.sp() + 0x10), call.reg64(t0));
-    call.write<uint32_t>(call.sp() + 0x18, call.reg(t1));
+    tmb::decomp::lifted::sdl(call, (call.sp() + offsetof(SmashersSmasherCheckFrame, firstAnimEnd)), call.reg64(t0));
+    tmb::decomp::lifted::sdr(call, (call.sp() + offsetof(SmashersSmasherCheckFrame, firstAnim)), call.reg64(t0));
+    as<SmashersSmasherCheckFrame>(call.sp())->firstAnimTail = call.reg(t1);
     call.move(a2, sp);
     if (call.callGuest(8, kUpdateSmasherSound, kAfterUpdateSmasherSound)) return;
 afterUpdateSmasherSound:

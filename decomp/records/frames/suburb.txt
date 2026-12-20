@@ -1,0 +1,30 @@
+# suburb.cpp's stack frames: offsets from sp once the routine opened its frame
+frame SuburbInit__FP9_hierheadP8_fvector SuburbInitFrame 30
+0 uint64_t savedS0
+10 uint64_t savedS1
+20 uint64_t savedRa
+
+frame SuburbUpdate__Fv SuburbUpdateFrame d0
+10 uint32_t effectX the sound / fire position (the blast point, spread -30..30): x (float)
+14 uint32_t effectY its y (float)
+18 uint32_t effectZ its z (float)
+20 uint64_t blastPoints0 the blast points (16 bytes each, copied from 0x4eac30): point 0's x/y
+28 uint64_t blastPoints8 point 0's z/w
+30 uint64_t blastPoints10 point 1's x/y
+38 uint64_t blastPoints18 point 1's z/w
+40 uint64_t blastPoints20 point 2's x/y
+48 uint64_t blastPoints28 point 2's z/w
+50 uint64_t blastPoints30 point 3's x/y
+58 uint64_t blastPoints38 point 3's z/w
+60 uint64_t savedS0
+70 uint64_t savedS1
+80 uint64_t savedS2
+90 uint64_t savedRa
+a0 uint32_t savedF20 (float)
+a8 uint32_t savedF21 (float)
+b0 uint32_t savedF22 (float)
+b8 uint32_t savedF23 (float)
+c0 uint32_t savedF24 (float)
+7 uint8_t[1] animDelaysTop0 sdl's end byte of the unaligned copy of the anim frame delays (4 words, 0x4eac20) into sp..sp+7
+8 uint32_t[2] animDelaysHigh the delays' words 2-3 (sdr at sp+8); the table indexed by levelAnimIndex - 1
+f uint8_t[1] animDelaysTop1 sdl's end byte of the delays' second doubleword (sp+8..sp+0xf)

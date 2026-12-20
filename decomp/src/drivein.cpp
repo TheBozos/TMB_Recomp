@@ -5,6 +5,7 @@
 using tmb::decomp::sdata;
 #include "tmb/decomp/ps2float.h"
 #include "tmb/decomp/routine.h"
+#include "frames/drivein.h"
 #include "records/HierCsPool.h"
 #include "records/DriveIn.h"
 #include "records/FVector.h"
@@ -13,6 +14,7 @@ using tmb::decomp::sdata;
 namespace sym = tmb::decomp::symbols;
 namespace ps2 = tmb::decomp::ps2;
 using tmb::decomp::Call;
+using namespace tmb::decomp::frames;
 using tmb::decomp::records::HierCsPool;
 using tmb::decomp::records::DriveIn;
 using tmb::decomp::as;
@@ -73,7 +75,7 @@ TMB_ROUTINE(0x125860, "UpdateDriveIn__7DriveIn", calls, none)
     call.open64(0x10, {{ra, 0}});
     call.move(a2, a0);
     call.leave(v0, as<DriveIn>(call.reg(a2))->fallen);
-    call.leave64(ra, call.read<uint64_t>(call.sp()));
+    call.leave64(ra, as<DriveInUpdateDriveInFrame>(call.sp())->savedRa);
     if (call.reg64(v0) != 0)
         goto done;
     call.leave(v0, as<DriveIn>(call.reg(a2))->cs);
@@ -123,10 +125,10 @@ startFall:
     as<DriveIn>(call.reg(a2))->targetSpinY = f[1];
     if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch1)) return;
 afterHierSetSwitch1:
-    call.leave64(ra, call.read<uint64_t>(call.sp()));
+    call.leave64(ra, as<DriveInUpdateDriveInFrame>(call.sp())->savedRa);
     goto done;
 checkBothFront:
-    call.leave64(ra, call.read<uint64_t>(call.sp()));
+    call.leave64(ra, as<DriveInUpdateDriveInFrame>(call.sp())->savedRa);
     if (call.reg64(a0) == 0)
         goto done;
     call.leave(v0, 1);
@@ -140,13 +142,13 @@ checkBothFront:
     as<DriveIn>(call.reg(a2))->targetSpinX = f[0];
     if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch2)) return;
 afterHierSetSwitch2:
-    call.leave64(ra, call.read<uint64_t>(call.sp()));
+    call.leave64(ra, as<DriveInUpdateDriveInFrame>(call.sp())->savedRa);
     goto done;
 falling:
     call.move(a0, a2);
     if (call.callGuest(8, kUpdateFalling, kAfterUpdateFalling)) return;
 afterUpdateFalling:
-    call.leave64(ra, call.read<uint64_t>(call.sp()));
+    call.leave64(ra, as<DriveInUpdateDriveInFrame>(call.sp())->savedRa);
 done:
     call.leave(sp, call.sp() + 0x10);
     return;
@@ -197,7 +199,7 @@ TMB_ROUTINE(0x125758, "InitDriveInAfter__7DriveIn", calls, none)
         return;
     }
     call.open64(0x30, {{s0, 0}, {ra, 0x10}});
-    call.write<uint32_t>(call.sp() + 0x20, f[20]);
+    as<DriveInInitDriveInAfterFrame>(call.sp())->savedF20 = f[20];
     call.move(s0, a0);
     call.leave(a0, call.reg(s0) + 0x30);
     f[20] = 0;
@@ -262,16 +264,16 @@ afterMathfRotMatrixRPH:
     if (call.callGuest(8, kHdReparentCsGrid, kAfterHdReparentCsGrid)) return;
 afterHdReparentCsGrid:
     call.leave(a0, as<DriveIn>(call.reg(s0))->switchNode);
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x10));
+    call.leave64(ra, as<DriveInInitDriveInAfterFrame>(call.sp())->savedRa);
     if (call.reg64(a0) == 0)
         goto done;
     call.leave(a1, 0);
     if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch)) return;
 afterHierSetSwitch:
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x10));
+    call.leave64(ra, as<DriveInInitDriveInAfterFrame>(call.sp())->savedRa);
 done:
-    call.leave64(s0, call.read<uint64_t>(call.sp()));
-    f[20] = call.read<uint32_t>(call.sp() + 0x20);
+    call.leave64(s0, as<DriveInInitDriveInAfterFrame>(call.sp())->savedS0);
+    f[20] = as<DriveInInitDriveInAfterFrame>(call.sp())->savedF20;
     call.leave(sp, call.sp() + 0x30);
     return;
 }
@@ -344,9 +346,9 @@ TMB_ROUTINE(0x125940, "UpdateFalling__7DriveIn", calls, none)
     call.leave(a1, 0);
     call.leave(a2, 0x10);
     call.move(s0, a0);
-    call.write<uint32_t>(call.sp() + 0x48, f[21]);
+    as<DriveInUpdateFallingFrame>(call.sp())->savedF21 = f[21];
     call.move(a0, sp);
-    call.write<uint32_t>(call.sp() + 0x40, f[20]);
+    as<DriveInUpdateFallingFrame>(call.sp())->savedF20 = f[20];
     call.leave(s1, call.reg(s0) + 0x30);
     if (call.callGuest(8, kMemset21d0b8, kAfterClear)) return;
 afterClear:
@@ -431,7 +433,7 @@ afterMathfRandf1:
     call.leave(at, 0xc2480000); // -50.0f
     f[12] = call.reg(at);
     f[0] = bozo::fadd(ctx, f[0], f[1]);
-    call.write<uint32_t>(call.sp(), f[0]);
+    as<DriveInUpdateFallingFrame>(call.sp())->pointX = f[0];
     if (call.callGuest(8, kMathfRandf, kAfterMathfRandf2)) return;
 afterMathfRandf2:
     call.leave(at, 0x44320000); // 712.0f
@@ -441,8 +443,8 @@ afterMathfRandf2:
     f[0] = bozo::fadd(ctx, f[0], f[1]);
     call.leave(at, 0x41f00000); // 30.0f
     f[13] = call.reg(at);
-    call.write<uint32_t>(call.sp() + 8, f[20]);
-    call.write<uint32_t>(call.sp() + 4, f[0]);
+    as<DriveInUpdateFallingFrame>(call.sp())->pointZ = f[20];
+    as<DriveInUpdateFallingFrame>(call.sp())->pointY = f[0];
     if (call.callGuest(8, kMathfRandf, kAfterMathfRandf3)) return;
 afterMathfRandf3:
     f[12] = f[0];
@@ -515,11 +517,11 @@ afterDispatchHit4:
     // type: v0 HierCsPool
     as<HierCsPool>(call.reg(v0))->drawMe = 0;
 done:
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x30));
-    call.leave64(s1, call.read<uint64_t>(call.sp() + 0x20));
-    call.leave64(s0, call.read<uint64_t>(call.sp() + 0x10));
-    f[21] = call.read<uint32_t>(call.sp() + 0x48);
-    f[20] = call.read<uint32_t>(call.sp() + 0x40);
+    call.leave64(ra, as<DriveInUpdateFallingFrame>(call.sp())->savedRa);
+    call.leave64(s1, as<DriveInUpdateFallingFrame>(call.sp())->savedS1);
+    call.leave64(s0, as<DriveInUpdateFallingFrame>(call.sp())->savedS0);
+    f[21] = as<DriveInUpdateFallingFrame>(call.sp())->savedF21;
+    f[20] = as<DriveInUpdateFallingFrame>(call.sp())->savedF20;
     call.leave(sp, call.sp() + 0x50);
     return;
 }

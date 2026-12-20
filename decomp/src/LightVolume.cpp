@@ -11,14 +11,17 @@ using tmb::decomp::as;
 using tmb::decomp::records::TexRecord;
 using tmb::decomp::records::hierlightvolume;
 #include "tmb/decomp/routine.h"
+#include "frames/LightVolume.h"
 #include "records/HierFogVolume.h"
 #include "records/HierAmbientVolume.h"
 #include "bozo/recomp.h"
 
+#include <cstddef>
 #include <cstdint>
 
 namespace sym = tmb::decomp::symbols;
 using tmb::decomp::Call;
+using namespace tmb::decomp::frames;
 using tmb::decomp::records::HierFogVolume;
 using tmb::decomp::records::HierAmbientVolume;
 
@@ -212,9 +215,9 @@ TMB_ROUTINE(0x1d9c30, "setColor__FP16_hierlightvolumeP8_fvectorP14ColorUnionType
     call.move(s2, a0);
     call.leave(a0, call.reg(s2) + 0x10);
     call.move(a2, sp);
-    call.write<uint32_t>(call.sp() + 0xc0, f[22]);
-    call.write<uint32_t>(call.sp() + 0xb8, f[21]);
-    call.write<uint32_t>(call.sp() + 0xb0, f[20]);
+    as<SetColorFrame>(call.sp())->savedF22 = f[22];
+    as<SetColorFrame>(call.sp())->savedF21 = f[21];
+    as<SetColorFrame>(call.sp())->savedF20 = f[20];
     call.leave(v0, as<hierlightvolume>(call.reg(s2))->texture);
     call.leave(v0, call.reg(v0) << 4);
     call.leave(v0, call.reg(v0) + call.reg(v1));
@@ -232,11 +235,11 @@ afterTransform:
     f[3] = std::bit_cast<uint32_t>(as<hierlightvolume>(call.reg(s2))->offsetU);
     f[5] = call.reg(s1);
     f[5] = bozo::ps2f::fromInt(f[5]);
-    f[2] = call.read<uint32_t>(call.sp());
+    f[2] = as<SetColorFrame>(call.sp())->texU;
     f[4] = call.reg(s0);
     f[4] = bozo::ps2f::fromInt(f[4]);
     f[0] = std::bit_cast<uint32_t>(as<hierlightvolume>(call.reg(s2))->offsetV);
-    f[1] = call.read<uint32_t>(call.sp() + 4);
+    f[1] = as<SetColorFrame>(call.sp())->texV;
     f[2] = bozo::fadd(ctx, f[2], f[3]);
     call.leave(at, 0x3f000000); // 0.5f
     f[6] = call.reg(at);
@@ -245,26 +248,26 @@ afterTransform:
     f[1] = bozo::fmul(ctx, f[1], f[4]);
     f[0] = bozo::ps2f::toInt(f[2]);
     call.leave(a0, f[0]);
-    call.write<uint32_t>(call.sp(), f[2]);
+    as<SetColorFrame>(call.sp())->texU = f[2];
     f[0] = bozo::ps2f::toInt(f[1]);
     call.leave(v0, f[0]);
-    call.write<uint32_t>(call.sp() + 4, f[1]);
+    as<SetColorFrame>(call.sp())->texV = f[1];
     f[0] = call.reg(a0);
     f[0] = bozo::ps2f::fromInt(f[0]);
-    call.write<uint32_t>(call.sp() + 0x14, call.reg(a0));
-    call.write<uint32_t>(call.sp() + 0x10, call.reg(a0));
+    as<SetColorFrame>(call.sp())->column1 = call.reg(a0);
+    as<SetColorFrame>(call.sp())->column0 = call.reg(a0);
     call.leave(a1, call.reg(a0) + 1);
-    call.write<uint32_t>(call.sp() + 0x24, call.reg(v0));
+    as<SetColorFrame>(call.sp())->row1 = call.reg(v0);
     f[0] = bozo::fsub(ctx, f[2], f[0]);
     bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[6]));
-    call.write<uint32_t>(call.sp() + 0x20, call.reg(v0));
+    as<SetColorFrame>(call.sp())->row0 = call.reg(v0);
     if (!bozo::fcond(ctx))
         goto roundY;
     call.leave(a1, call.reg(a0) - 0x1);
 roundY:
     f[0] = call.reg(v0);
     f[0] = bozo::ps2f::fromInt(f[0]);
-    call.write<uint32_t>(call.sp() + 0x14, call.reg(a1));
+    as<SetColorFrame>(call.sp())->column1 = call.reg(a1);
     f[0] = bozo::fsub(ctx, f[1], f[0]);
     bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[6]));
     call.leave(v1, call.reg(v0) + 1);
@@ -281,25 +284,25 @@ wrap:
         goto wrapped;
     }
 wrapped:
-    call.leave(s5, call.sp() + 0x30);
+    call.leave(s5, call.sp() + offsetof(SetColorFrame, texels));
     f[0] = f[2];
     f[21] = f[1];
     call.leave(a2, 0);
-    call.leave(t1, call.sp() + 0x10);
+    call.leave(t1, call.sp() + offsetof(SetColorFrame, column0));
     call.leave(t2, 4);
-    call.leave(t0, call.sp() + 0x20);
+    call.leave(t0, call.sp() + offsetof(SetColorFrame, row0));
     call.move(a3, s5);
     call.leave64(a0, ctx->hi);
     call.leave64(a1, ctx->hi1);
-    call.write<uint32_t>(call.sp() + 0x10, call.reg(a0));
+    as<SetColorFrame>(call.sp())->column0 = call.reg(a0);
     bozo::div(ctx->hi, ctx->lo, call.reg(v0), call.reg(s0));
     bozo::div(ctx->hi1, ctx->lo1, call.reg(v1), call.reg(s0));
-    call.write<uint32_t>(call.sp() + 0x14, call.reg(a1));
+    as<SetColorFrame>(call.sp())->column1 = call.reg(a1);
     call.leave64(v0, ctx->hi);
     call.leave64(v1, ctx->hi1);
-    call.write<uint32_t>(call.sp() + 0x20, call.reg(v0));
+    as<SetColorFrame>(call.sp())->row0 = call.reg(v0);
     call.leave(a1, as<hierlightvolume>(call.reg(s2))->noTexels);
-    call.write<uint32_t>(call.sp() + 0x24, call.reg(v1));
+    as<SetColorFrame>(call.sp())->row1 = call.reg(v1);
 readTexel:
     call.leave64(a0, call.reg64(a2) & 0x2ull);
     call.move(v0, t2);
@@ -506,26 +509,26 @@ nextBlend:
     }
     f[0] = bozo::ps2f::toInt(f[5]);
     call.leave(v0, f[0]);
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0xa0));
+    call.leave64(ra, as<SetColorFrame>(call.sp())->savedRa);
     f[0] = bozo::ps2f::toInt(f[2]);
     call.leave(v1, f[0]);
-    call.leave64(s5, call.read<uint64_t>(call.sp() + 0x90));
+    call.leave64(s5, as<SetColorFrame>(call.sp())->savedS5);
     f[0] = bozo::ps2f::toInt(f[6]);
     call.leave(a0, f[0]);
-    call.leave64(s4, call.read<uint64_t>(call.sp() + 0x80));
+    call.leave64(s4, as<SetColorFrame>(call.sp())->savedS4);
     f[0] = bozo::ps2f::toInt(f[4]);
     call.leave(a1, f[0]);
     as<HierCsPool>(call.reg(s3) - 0x8)->colorR = call.reg(v0);
     as<HierCsPool>(call.reg(s3) - 0x8)->colorG = call.reg(v1);
     as<HierCsPool>(call.reg(s3) - 0x8)->colorB = call.reg(a0);
     as<HierCsPool>(call.reg(s3) - 0x8)->colorA = call.reg(a1);
-    call.leave64(s3, call.read<uint64_t>(call.sp() + 0x70));
-    call.leave64(s2, call.read<uint64_t>(call.sp() + 0x60));
-    call.leave64(s1, call.read<uint64_t>(call.sp() + 0x50));
-    call.leave64(s0, call.read<uint64_t>(call.sp() + 0x40));
-    f[22] = call.read<uint32_t>(call.sp() + 0xc0);
-    f[21] = call.read<uint32_t>(call.sp() + 0xb8);
-    f[20] = call.read<uint32_t>(call.sp() + 0xb0);
+    call.leave64(s3, as<SetColorFrame>(call.sp())->savedS3);
+    call.leave64(s2, as<SetColorFrame>(call.sp())->savedS2);
+    call.leave64(s1, as<SetColorFrame>(call.sp())->savedS1);
+    call.leave64(s0, as<SetColorFrame>(call.sp())->savedS0);
+    f[22] = as<SetColorFrame>(call.sp())->savedF22;
+    f[21] = as<SetColorFrame>(call.sp())->savedF21;
+    f[20] = as<SetColorFrame>(call.sp())->savedF20;
     call.leave(sp, call.sp() + 0xd0);
     return;
 }

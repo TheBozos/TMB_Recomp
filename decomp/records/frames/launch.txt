@@ -1,0 +1,397 @@
+# launch.cpp's stack frames: offsets from sp once the routine opened its frame
+frame ComputeWarningShot__8LauncherP7VehicleT1f LauncherComputeWarningShotFrame 50
+0 uint32_t headingDiff the shooter's heading less the target's (float), bounded by boundFAngle
+40 uint32_t savedF20 (float)
+
+frame GetClosestCar__8LauncherP8_fvectorP7Vehicle LauncherGetClosestCarFrame b0
+a0 uint32_t savedF20 (float)
+
+frame UpdateZoomies__8LauncherP7Vehicle LauncherUpdateZoomiesFrame 50
+10 uint32_t target GetLockOn's target (Vehicle *)
+14 uint32_t lockPoint GetLockOn's point (_fvector *)
+
+frame UpdateHearse__8LauncherP7Vehicle LauncherUpdateHearseFrame a0
+0 uint32_t aimPitch the aim angles (sp+0, mathfRotationFromPointToPoint) x (float)
+8 uint32_t aimHeading the aim angles' z (float)
+18 uint32_t tipZ the gun-tip vector (sp+0x10)'s z (float), hearseRotToGunTip's z added
+20 uint32_t boundedHeading the heading relative to the cs (float), bounded by boundFAngle
+24 uint32_t boundedPitch the pitch relative to the cs (float), bounded
+80 uint32_t savedF20 (float)
+88 uint32_t savedF21 (float)
+90 uint32_t savedF22 (float)
+10 uint32_t[4] gunTip s0: a copy of hearseOriginToRot (mathfCopyVector), its z raised (tipZ), the tip the aim starts from
+
+frame UpdateTanker__8LauncherP7Vehicle LauncherUpdateTankerFrame f0
+0 uint32_t aimPitch the aim angles (sp+0) x (float)
+8 uint32_t aimHeading the aim angles' z (float)
+28 uint32_t frameHeading the frame angles (sp+0x20)'s third, the turret angle added (float), bounded
+70 uint32_t boundedPitch the first aim angle off the cs's +0x60 (float), bounded
+e0 uint32_t savedF20 (float)
+e8 uint32_t savedF21 (float)
+10 uint32_t[4] gunTip s0: tankerOriginToRot turned by frameMatrix (mathfMulTransVec out)
+20 uint32_t[4] frameAngles s0: a copy of the cs's angles (+0x60), its third the turret angle added (frameHeading)
+30 uint32_t[16] frameMatrix s1: mathfRotMatrixRPH of frameAngles
+
+frame UpdateSweetTooth__8LauncherP7Vehicle LauncherUpdateSweetToothFrame 50
+0 uint32_t target the locked or closest car (Vehicle *)
+4 uint32_t lockPoint GetLockOn's point (_fvector *)
+8 uint32_t heading atan2f(dx, dz) (float), bounded
+40 uint32_t savedF20 (float)
+
+frame UpdateTowTruck__8LauncherP7Vehicle LauncherUpdateTowTruckFrame 120
+0 uint32_t cableX the cable vector through the arm matrix x (float)
+4 uint32_t cableY (float)
+8 uint32_t cableZ (float)
+68 uint32_t tipW the tip vector (sp+0x60)'s w, 2.0 (float)
+110 uint32_t savedF20 (float)
+118 uint32_t savedF21 (float)
+10 uint32_t[16] armMatrix s0: mathfRotMatrix of armAngles, turns the cable
+50 uint32_t[4] armAngles s2: first the turret tip (towTruckRotToTip turned by the turret node, mathfMulTransVec out), then the arm's angles (0, steering * 60, the cs's heading)
+60 uint32_t[4] tipVector s0: the cable end point (mathfAddVector), then a copy of towTruckRotToTip (w 2.0, tipW)
+
+frame UpdateMinion__8LauncherP7Vehicle LauncherUpdateMinionFrame 100
+0 uint32_t aimPitch the aim angles (sp+0) x (float)
+4 uint32_t aimRoll the aim angles' y (float)
+8 uint32_t aimHeading the aim angles' z (float)
+28 uint32_t frameHeading the frame angles (sp+0x20)'s third, the turret angle added (float), bounded
+70 uint32_t boundedPitch the first aim angle off the cs's +0x60 (float), bounded
+e0 uint32_t savedF20 (float)
+e8 uint32_t savedF21 (float)
+f0 uint32_t savedF22 (float)
+10 uint32_t[4] gunTip s0: the turret's +0x3a0 turned by frameMatrix (mathfMulTransVec out)
+20 uint32_t[4] frameAngles s0: mathfRPHFromMatrix of the cs's matrix, its third the turret angle added (frameHeading)
+30 uint32_t[16] frameMatrix s1: mathfRotMatrixRPH of frameAngles
+
+frame FireMachineGun__8LauncherP7Vehicle LauncherFireMachineGunFrame 60
+0 uint32_t target GetLockOn's target (Vehicle *)
+4 uint32_t lockPoint GetLockOn's point (_fvector *)
+
+frame GetLockOn__8LauncherP7VehiclePP7VehiclePP8_fvectorf LauncherGetLockOnFrame e0
+0 uint32_t heading the bearing less the model's heading (float), bounded
+4 uint32_t pitch the pitch less the model's +0x60 (float), bounded
+10 uint64_t savedS0
+20 uint64_t savedS1
+30 uint64_t savedS2
+40 uint64_t savedS3
+50 uint64_t savedS4
+60 uint64_t savedS5
+70 uint64_t savedS6
+80 uint64_t savedS7
+90 uint64_t savedRa
+a0 uint32_t savedF20 (float)
+a8 uint32_t savedF21 (float)
+b0 uint32_t savedF22 (float)
+b8 uint32_t savedF23 (float)
+c0 uint32_t savedF24 (float)
+c8 uint32_t savedF25 (float)
+d0 uint32_t savedF26 (float)
+
+frame UpdateCopSUV__8LauncherP7Vehicle LauncherUpdateCopSUVFrame b0
+0 uint32_t aimPitch the aim angles (sp+0) x (float)
+4 uint32_t aimRoll the aim angles' y (float)
+8 uint32_t aimHeading the aim angles' z (float)
+18 uint32_t tipZ the gun tip (sp+0x10)'s z (float), copRotToGunTip's +8 added
+20 uint32_t boundedPitch the pitch relative to the model (float), bounded
+24 uint32_t boundedHeading the heading relative to the model (float), bounded
+30 uint64_t savedS0
+40 uint64_t savedS1
+50 uint64_t savedS2
+60 uint64_t savedS3
+70 uint64_t savedS4
+80 uint64_t savedRa
+90 uint32_t savedF20 (float)
+98 uint32_t savedF21 (float)
+a0 uint32_t savedF22 (float)
+10 uint32_t[4] gunTip s0: a copy of copOriginToRot (mathfCopyVector), its z raised (tipZ)
+
+frame UpdateEnvWeapon__8LauncherP7Vehicle LauncherUpdateEnvWeaponFrame 110
+8 uint32_t arcEndZ the arc's end (sp+0, a copy of the blimp's position)'s z, 150 lower (float)
+20 uint64_t arcStartXY the arc's start (sp+0x20) as doublewords: the point at 0x4e7080 copied
+20 uint32_t arcStartX the arc's start x (float), the blimp's position
+24 uint32_t arcStartY (float)
+28 uint64_t arcStartZW the copied point's second doubleword
+28 uint32_t arcStartZ the arc's start z, 50 below the blimp (float)
+30 uint32_t bearing the turret's bearing to the vehicle (float), atan2f then bounded
+34 uint32_t elevation the turret's elevation to the vehicle (float), atan2f then bounded
+40 uint64_t savedS0
+50 uint64_t savedS1
+60 uint64_t savedS2
+70 uint64_t savedS3
+80 uint64_t savedS4
+90 uint64_t savedS5
+a0 uint64_t savedS6
+b0 uint64_t savedS7
+c0 uint64_t savedFp
+d0 uint64_t savedRa
+e0 uint32_t savedF20 (float)
+e8 uint32_t savedF21 (float)
+f0 uint32_t savedF22 (float)
+f8 uint32_t savedF23 (float)
+100 uint32_t savedF24 (float)
+108 uint32_t savedF25 (float)
+10 uint32_t[3] animHandle s0: animationGetHandle's handle (0x2717), paused (animationPause)
+
+frame UpdateDerby__8LauncherP7Vehicle LauncherUpdateDerbyFrame e0
+50 uint32_t arcColorA blueWhite, the arc pairs' first colour
+54 uint32_t arcColorB blueWhite, the second colour
+d0 uint64_t savedRa
+10 uint32_t[4] corner1 corner 1: M * derbyLaunchPos[1] + T (VU0), an arc end
+20 uint32_t[4] corner2 corner 2: M * derbyLaunchPos[2] + T (VU0), an arc end
+30 uint32_t[4] corner3 corner 3 (s1): M * derbyLaunchPos[3] + T (VU0), an arc end
+40 uint32_t[2] arcColors arcColorA/B copied as 8 unaligned bytes (ldl/ldr, sdl/sdr), particleElectricArcPairs' / electricArcPacketBuild's colours
+47 uint8_t[1] arcColorsLastByte sdl's address: arcColors' last byte
+57 uint8_t[1] arcColorBLastByte ldl's address: arcColorB's last byte
+
+frame InitLauncher__8LauncherP7Vehicle LauncherInitLauncherFrame 120
+0 uint32_t car the car argument
+4 uint32_t vec4a0Ptr launcher + 0x4a0, a kind vector set by mathfSetFVector
+8 uint32_t vec4b0Ptr launcher + 0x4b0, a kind vector
+c uint32_t launchPointPtr launcher + 0x4c0, the launch point (a kind vector)
+10 uint32_t vec4d0Ptr launcher + 0x4d0, a kind vector
+14 uint32_t vec4e0Ptr launcher + 0x4e0, a kind vector
+18 uint32_t aimPointPtr launcher + 0x6d0, the warning shot aim point
+1c uint32_t launcherSoundPtr launcher + 0x6e0, the LauncherSound
+20 uint32_t animSoundPtr launcher + 0x770, the AnimationSound
+24 uint32_t turretAnglesPtr launcher + 0x290, the turret angles
+28 uint32_t vec310Ptr launcher + 0x310, a kind vector
+2c uint32_t vec320Ptr launcher + 0x320, a kind vector
+30 uint32_t vec430Ptr launcher + 0x430, a kind vector
+34 uint32_t vec460Ptr launcher + 0x460, a kind vector
+40 uint64_t savedS0
+50 uint64_t savedS1
+60 uint64_t savedS2
+70 uint64_t savedS3
+80 uint64_t savedS4
+90 uint64_t savedS5
+a0 uint64_t savedS6
+b0 uint64_t savedS7
+c0 uint64_t savedFp
+d0 uint64_t savedRa
+e0 uint32_t savedF20 (float)
+e8 uint32_t savedF21 (float)
+f0 uint32_t savedF22 (float)
+f8 uint32_t savedF23 (float)
+100 uint32_t savedF24 (float)
+108 uint32_t savedF25 (float)
+110 uint32_t savedF26 (float)
+118 uint32_t savedF27 (float)
+
+frame UpdateLauncher__8LauncherP7Vehicle LauncherUpdateLauncherFrame d0
+20 uint32_t firePressed fire pressed this frame (control byte +0xf)
+24 uint32_t fireHeldBefore fire pressed the previous frame
+28 uint32_t ammoTable launcher + 0x184, the weapons' ammunition
+10 uint32_t[3] animHandle s0: animationGetHandle's handle for the reticle and part (0xfab) animations
+
+frame UpdateWeaponToggle__8LauncherP7Vehicle LauncherUpdateWeaponToggleFrame c0
+8 uint32_t animTail word 2 of the animation's 12 bytes (+0x820 + 12 * weapon) copied to sp; the first 8 stored unaligned (sdl)
+10 uint64_t savedS0
+20 uint64_t savedS1
+30 uint64_t savedS2
+40 uint64_t savedS3
+50 uint64_t savedS4
+60 uint64_t savedS5
+70 uint64_t savedS6
+80 uint64_t savedS7
+90 uint64_t savedFp
+a0 uint64_t savedRa
+b0 uint32_t savedF20 (float)
+7 uint8_t[1] animHeadLastByte sdl's address: the last byte of the animation's first 8 bytes copied unaligned to sp
+
+frame StartAnimation__8LauncherP7Vehicleif LauncherStartAnimationFrame 90
+10 uint64_t savedS0
+20 uint64_t savedS1
+30 uint64_t savedS2
+40 uint64_t savedS3
+50 uint64_t savedS4
+60 uint64_t savedS5
+70 uint64_t savedRa
+80 uint32_t savedF20 (float)
+
+frame ReverseAnimation__8LauncherP7Vehicleifi LauncherReverseAnimationFrame b0
+10 uint64_t savedS0
+20 uint64_t savedS1
+30 uint64_t savedS2
+40 uint64_t savedS3
+50 uint64_t savedS4
+60 uint64_t savedS5
+70 uint64_t savedS6
+80 uint64_t savedS7
+90 uint64_t savedRa
+a0 uint32_t savedF20 (float)
+
+frame FireCurrentWeapon__8LauncherP7Vehicle LauncherFireCurrentWeaponFrame 120
+10 uint64_t fxColor the colour copied from 0x4e7070, first doubleword
+18 uint64_t fxColorHigh the colour's second doubleword
+18 uint32_t pointZ the work point (sp+0x10)'s z (float)
+20 uint64_t arcStartXY the point at 0x4e7080 copied (the arc's start), first doubleword
+20 uint32_t matrix00 the fx matrix (sp+0x20, diagonal 1, -1, -1, 1)'s [0][0] (float)
+28 uint64_t arcStartZW the copied point's second doubleword
+34 uint32_t matrix11 the fx matrix's [1][1] (float)
+48 uint32_t matrix22 the fx matrix's [2][2] (float)
+5c uint32_t matrix33 the fx matrix's [3][3] (float)
+60 uint32_t target GetLockOn's target (Vehicle *); the vehicle tested in the arc loops
+64 uint32_t lockPoint GetLockOn's point (_fvector *)
+70 uint64_t savedS0
+80 uint64_t savedS1
+90 uint64_t savedS2
+a0 uint64_t savedS3
+b0 uint64_t savedS4
+c0 uint64_t savedS5
+d0 uint64_t savedS6
+e0 uint64_t savedS7
+f0 uint64_t savedFp
+100 uint64_t savedRa
+110 uint32_t savedF20 (float)
+118 uint32_t savedF21 (float)
+
+frame FireSpecial__8LauncherP7Vehicle LauncherFireSpecialFrame 200
+8 uint32_t spikeZ the taxi spike position (sp+0)'s z, zeroed before the transform, then read as the height (float)
+10 uint32_t angleX the minion/tanker turret angles (sp+0x10, mathfRPHFromMatrix) x (float)
+14 uint32_t angleY the turret angles' y (float), 0 for mathfRotMatrixPH
+18 uint32_t angleZ the turret angles' z (float), the turret angle added, bounded
+30 uint64_t derbyConstLow the 16 bytes at 0x4e7100 copied (derby), first doubleword
+30 uint32_t scratch30 (float) the charger/taxi angles (sp+0x30) x; the tankcar flame matrix's [0][0] (1.0)
+34 uint32_t anglesY the charger/taxi angles (sp+0x30) y (float)
+38 uint64_t derbyConstHigh the 0x4e7100 copy's second doubleword
+38 uint32_t anglesZ the charger/taxi angles (sp+0x30) z (float)
+48 uint32_t scratch48 (float) the taxi's saved model angles (sp+0x40) z; the tankcar flame matrix's [1][2] (-1.0)
+50 uint64_t derbyFrontLow the derby offsets (0x4e7110.., four vectors at sp+0x50) copied: front, first doubleword
+54 uint32_t tankFlame21 the tankcar flame matrix (sp+0x30)'s [2][1] (float, 0.9999)
+58 uint64_t derbyFrontHigh the front offset's second doubleword
+58 uint32_t tankFlame22 the tankcar flame matrix's [2][2] (float, -0.034)
+60 uint64_t derbyBackLow the back offset (0x4e7120), first doubleword
+68 uint64_t derbyBackHigh the back offset's second doubleword
+6c uint32_t tankFlame33 the tankcar flame matrix's [3][3] (float, 1.0)
+70 uint64_t derbySideALow the first side offset (0x4e7130), first doubleword
+70 uint32_t tankerFlame00 the tanker flame matrix (sp+0x70)'s [0][0] (float)
+78 uint64_t derbySideAHigh the first side offset's second doubleword
+80 uint64_t derbySideBLow the second side offset (0x4e7140), first doubleword
+88 uint64_t derbySideBHigh the second side offset's second doubleword
+88 uint32_t tankerFlame12 the tanker flame matrix's [1][2] (float)
+94 uint32_t tankerFlame21 the tanker flame matrix's [2][1] (float)
+98 uint32_t tankerFlame22 the tanker flame matrix's [2][2] (float)
+ac uint32_t tankerFlame33 the tanker flame matrix's [3][3] (float)
+d0 uint32_t minionFlame00 the minion flame matrix (sp+0xd0)'s [0][0] (float, 1.0)
+e8 uint32_t minionFlame12 the minion flame matrix's [1][2] (float, -1.0)
+f4 uint32_t minionFlame21 the minion flame matrix's [2][1] (float, 0.9999)
+f8 uint32_t minionFlame22 the minion flame matrix's [2][2] (float, -0.034)
+10c uint32_t minionFlame33 the minion flame matrix's [3][3] (float, 1.0)
+110 uint32_t target GetLockOn's target (Vehicle *)
+114 uint32_t lockPoint GetLockOn's point (_fvector *)
+118 uint32_t spikePitch the taxi spike's pitch, atan2f then bounded (float)
+11c uint32_t spikeHeading the taxi spike's heading, the saved heading + taxiLaunchRot[i], bounded (float)
+120 uint32_t hitHeadingA the derby target's heading from the car (mathfHeadingFromVector), first check (float)
+124 uint32_t hitHeadingB the same, second check (float)
+128 uint32_t hitHeadingC the same, third check (float)
+12c uint32_t launcherKind the launcher's kind (+0)
+130 uint32_t anglesPtr sp + 0x30, the charger's angles copy
+134 uint32_t targetPtr sp + 0x110
+138 uint32_t lockPointPtr sp + 0x114
+13c uint32_t spikePitchPtr sp + 0x118
+140 uint32_t spikeHeadingPtr sp + 0x11c
+150 uint64_t savedS0
+160 uint64_t savedS1
+170 uint64_t savedS2
+180 uint64_t savedS3
+190 uint64_t savedS4
+1a0 uint64_t savedS5
+1b0 uint64_t savedS6
+1c0 uint64_t savedS7
+1d0 uint64_t savedFp
+1e0 uint64_t savedRa
+1f0 uint32_t savedF20 (float)
+1f8 uint32_t savedF21 (float)
+20 uint32_t[3] halAnimHandle s0: animationGetHandle's handle (0xfab, the car id) for the Hal special
+40 uint32_t[16] scratch40 s0 work area: the taxi / cop SUV angles (copy of the cs +0x60), the derby fx vector (memset 16) and turned hit offset, the minion flame matrix (turret node times minionTurretMatrix, mathfMulMatrix dst)
+90 uint32_t[16] minionTurretMatrix s1: mathfRotMatrixRPH of the minion turret angles (sp+0x10), turns the turret's +0x3a0
+
+frame UpdateSpecial__8LauncherP7Vehicle LauncherUpdateSpecialFrame 230
+0 uint32_t endX (float) the flame's end point (sp+0) x, jittered (mathfRandf); the derby idle arc's offset x (cosf * 50)
+4 uint32_t endY (float) the flame end's y; the idle arc offset's y (sinf * 50)
+8 uint32_t endZ (float) the flame end's z; the idle arc offset's z (0)
+10 uint32_t turretAngleX the minion/tanker turret angles (sp+0x10) x (float), from mathfRotationFromPointToPoint
+18 uint32_t turretAngleZ the turret angles' z (float), the turret angle added, bounded
+20 uint64_t constLow the minion/tanker vector constant (0x4e7210 for the minion) copied to sp+0x20, first doubleword
+20 uint32_t scratch20 (float) sp+0x20's x: the hearse's angles, the derby/tow truck work vector, the flame's start
+24 uint32_t scratch24 (float) sp+0x20's y, as above
+28 uint64_t constHigh the vector constant copy's second doubleword
+28 uint32_t scratch28 (float) sp+0x20's z, as above
+30 uint32_t scratch30 (float) sp+0x30's x: the cop SUV's angles; the tank car's hdLosCsTest result (point/normal)
+34 uint32_t scratch34 (float) sp+0x30's y, as above
+38 uint32_t scratch38 (float) sp+0x30's z, as above
+40 uint64_t derbyFrontLow the derby offsets (0x4e7110.., four vectors at sp+0x40) copied: front, first doubleword
+48 uint64_t derbyFrontHigh the front offset's second doubleword
+4c uint16_t losDamage the tank car's hdLosCsTest result (sp+0x30) +0x1c: the hit's damage / interactive id
+50 uint64_t derbyBackLow the back offset, first doubleword
+50 uint8_t losHit the tank car's hdLosCsTest result +0x20: hit
+58 uint64_t derbyBackHigh the back offset's second doubleword
+60 uint64_t derbySideALow the first side offset, first doubleword; the tank car's flame angles copy (sp+0x60)
+68 uint64_t derbySideAHigh the first side offset's second doubleword; the flame angles copy's
+70 uint64_t derbySideBLow the second side offset, first doubleword; the tank car's flame angles read as a doubleword
+70 uint32_t flamePitch the tank car's flame angles (sp+0x70) x (float), mathfPitchFromPointToPoint, bounded
+74 uint32_t flameRoll the flame angles' y (float, jitter then 0)
+78 uint64_t derbySideBHigh the second side offset's second doubleword; the flame angles' second doubleword
+78 uint32_t flameHeading the flame angles' z (float)
+80 uint32_t flameMatrix00 the tank car's hit matrix (sp+0x80, mathfMatrixFromNormal) [0][0] (float), rows 0 and 1 swapped
+84 uint32_t flameMatrix01 the hit matrix's [0][1] (float)
+88 uint32_t flameMatrix02 the hit matrix's [0][2] (float)
+90 uint32_t flameMatrix10 the hit matrix's [1][0] (float)
+94 uint32_t flameMatrix11 the hit matrix's [1][1] (float)
+98 uint32_t flameMatrix12 the hit matrix's [1][2] (float)
+b0 uint32_t tankerStartX the tanker's flame start (sp+0xb0) x (float)
+b4 uint32_t tankerStartY (float)
+b8 uint32_t tankerStartZ (float)
+c0 uint32_t scratchC0 (float) sp+0xc0's x: the minion's flame start; the tanker's hdLosCsTest result
+c4 uint32_t scratchC4 (float) sp+0xc0's y, as above
+c8 uint32_t scratchC8 (float) sp+0xc0's z, as above
+d0 uint32_t minionLosX the minion's hdLosCsTest result (sp+0xd0) x (float)
+d4 uint32_t minionLosY (float)
+d8 uint32_t minionLosZ (float)
+dc uint16_t tankerLosDamage the tanker's hdLosCsTest result (sp+0xc0) +0x1c: the hit's damage / interactive id
+e0 uint8_t tankerLosHit the tanker's result +0x20: hit
+ec uint16_t minionLosDamage the minion's hdLosCsTest result (sp+0xd0) +0x1c
+f0 uint8_t minionLosHit the minion's result +0x20: hit
+100 uint32_t tankerMatrix00 the tanker's hit matrix (sp+0x100) [0][0] (float), rows 0 and 1 swapped
+104 uint32_t tankerMatrix01 (float)
+108 uint32_t tankerMatrix02 (float)
+110 uint32_t scratch110 (float) the minion's hit matrix (sp+0x110) [0][0]; the tanker's [1][0]
+114 uint32_t scratch114 (float) the minion's [0][1]; the tanker's [1][1]
+118 uint32_t scratch118 (float) the minion's [0][2]; the tanker's [1][2]
+120 uint32_t minionMatrix10 the minion's hit matrix [1][0] (float)
+124 uint32_t minionMatrix11 (float)
+128 uint32_t minionMatrix12 (float)
+140 uint32_t target the sweet tooth's GetLockOn target (Vehicle *)
+144 uint32_t lockPoint GetLockOn's point (_fvector *)
+148 uint32_t arcHeadingA the derby target's heading from the car (mathfHeadingFromVector), bounded (float)
+14c uint32_t arcHeadingB the same for the front check (float)
+154 uint32_t tankcarHitVehicle isInteractiveAVehicle's vehicle out (tank car, first test)
+158 uint32_t tankcarHitVehicle2 isInteractiveAVehicle's vehicle out (tank car, after DispatchHit)
+15c uint32_t minionHitVehicle isInteractiveAVehicle's vehicle out (minion, first test)
+160 uint32_t minionHitVehicle2 isInteractiveAVehicle's vehicle out (minion, after DispatchHit)
+164 uint32_t tankerHitVehicle isInteractiveAVehicle's vehicle out (tanker)
+170 uint64_t savedS0
+180 uint64_t savedS1
+190 uint64_t savedS2
+1a0 uint64_t savedS3
+1b0 uint64_t savedS4
+1c0 uint64_t savedS5
+1d0 uint64_t savedS6
+1e0 uint64_t savedS7
+1f0 uint64_t savedFp
+200 uint64_t savedRa
+210 uint32_t savedF20 (float)
+218 uint32_t savedF21 (float)
+220 uint32_t savedF22 (float)
+150 uint32_t tankcarLockPoint GetLockOn's point out (_fvector *) for the tank car
+
+frame InitForReplay__8LauncherP7Vehicle LauncherInitForReplayFrame a0
+0 uint64_t savedS0
+10 uint64_t savedS1
+20 uint64_t savedS2
+30 uint64_t savedS3
+40 uint64_t savedS4
+50 uint64_t savedS5
+60 uint64_t savedS6
+70 uint64_t savedS7
+80 uint64_t savedRa
+90 uint32_t savedF20

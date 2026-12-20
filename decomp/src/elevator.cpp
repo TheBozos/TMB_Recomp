@@ -3,15 +3,25 @@
 #include "smalldata.h"
 using tmb::decomp::sdata;
 #include "tmb/decomp/routine.h"
+#include "frames/elevator.h"
+#include "records/FVector.h"
+#include "records/Elevator.h"
+#include "records/AnimHandle.h"
 #include "records/Vehicle.h"
 #include "records/TheGame.h"
 #include "tmb/decomp/lifted.h"
 #include "bozo/recomp.h"
 
+#include <bit>
 #include <cstdint>
 
 namespace sym = tmb::decomp::symbols;
 using tmb::decomp::Call;
+using namespace tmb::decomp::frames;
+using tmb::decomp::element;
+using tmb::decomp::records::FVector;
+using tmb::decomp::records::Elevator;
+using tmb::decomp::records::AnimHandle;
 using tmb::decomp::as;
 using tmb::decomp::records::Vehicle;
 using tmb::decomp::records::TheGame;
@@ -104,14 +114,14 @@ TMB_ROUTINE(0x1294a0, "ElevatorSuckCar__8Elevatori", calls, none)
     case 0:
     {
         call.open64(0x40, {{s1, 0x10}, {ra, 0x20}, {s0, 0}});
-        call.write<uint32_t>(call.sp() + 0x38, f[21]);
-        call.write<uint32_t>(call.sp() + 0x30, f[20]);
+        as<ElevatorElevatorSuckCarFrame>(call.sp())->savedF21 = f[21];
+        as<ElevatorElevatorSuckCarFrame>(call.sp())->savedF20 = f[20];
         call.move(a3, a0);
         const uint32_t slot = call.arg(1);
         call.leave(v1, slot << 2);
         call.leave(v0, call.reg(a3) + 0x40);
         call.leave(s1, call.reg(v0) + call.reg(v1));
-        call.leave(a2, call.read<uint32_t>(call.reg(s1)));
+        call.leave(a2, element<&Elevator::cars>(call.reg(s1)));
         // type: a2 Vehicle
         call.leave(v0, sdata->game);
         if (call.reg64(a2) == 0)
@@ -139,25 +149,25 @@ TMB_ROUTINE(0x1294a0, "ElevatorSuckCar__8Elevatori", calls, none)
         f[20] = call.read<uint32_t>(kLimit);
         f[12] = as<Vehicle>(call.reg(a2))->positionWord;
         f[14] = f[21];
-        f[13] = call.read<uint32_t>(call.reg(s0));
+        f[13] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s0))->x);
         f[15] = f[20];
         if (call.callGuest(8, kSmoothEasyIn, kEasedX))
             return;
     }
         [[fallthrough]];
     case kEasedX:
-        call.leave(v0, call.read<uint32_t>(call.reg(s1)));
+        call.leave(v0, element<&Elevator::cars>(call.reg(s1)));
         // type: v0 Vehicle
         f[14] = f[21];
         f[15] = f[20];
         as<Vehicle>(call.reg(v0))->positionWord = f[0];
         f[12] = as<Vehicle>(call.reg(v0))->positionWord4;
-        f[13] = call.read<uint32_t>(call.reg(s0) + 0x4);
+        f[13] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s0))->y);
         if (call.callGuest(8, kSmoothEasyIn, kEasedY))
             return;
         [[fallthrough]];
     case kEasedY:
-        call.leave(v0, call.read<uint32_t>(call.reg(s1)));
+        call.leave(v0, element<&Elevator::cars>(call.reg(s1)));
         // type: v0 Vehicle
         as<Vehicle>(call.reg(v0))->positionWord4 = f[0];
         as<Vehicle>(call.reg(v0))->speed = 0;
@@ -231,8 +241,9 @@ TMB_ROUTINE(0x1291d8, "ElevatorTriggerHit__8ElevatorP9_tdResultP7Vehicle", calls
         return;
     const uint32_t self = call.reg(s1);
     call.leave(v0, self + 0x1d0);
+    // type: v0 Elevator 0x1d0
     call.leave(a1, call.reg(v0) + call.reg(s2));
-    call.leave(v1, call.read<uint32_t>(call.reg(a1)));
+    call.leave(v1, element<&Elevator::states>(call.reg(a1)));
     call.leave(v0, 3);
     if (call.reg64(v1) == 0)
     {
@@ -240,7 +251,7 @@ TMB_ROUTINE(0x1291d8, "ElevatorTriggerHit__8ElevatorP9_tdResultP7Vehicle", calls
         call.leave(v1, 15);
         call.leave(a0, 1);
         call.write<uint32_t>(call.reg(v0) + 0x1e0, call.reg(v1));
-        call.write<uint32_t>(call.reg(a1), call.reg(a0));
+        element<&Elevator::states>(call.reg(a1)) = call.reg(a0);
         return finish();
     }
     if (call.reg64(v1) != 3)
@@ -326,17 +337,17 @@ TMB_ROUTINE(0x128a78, "Init__8Elevator", calls, none)
     }
     call.open64(0xe0, {{s1, 0x20}, {fp, 0x90}, {s7, 0x80}, {s6, 0x70}, {s5, 0x60}, {s4, 0x50}, {s3, 0x40}, {s2, 0x30}, {s0, 0x10}, {ra, 0xa0}});
     call.move(s1, a0);
-    call.write<uint32_t>(call.sp() + 0xd0, f[24]);
+    as<ElevatorInitFrame>(call.sp())->savedF24 = f[24];
     call.leave(v0, call.reg(s1) + 0x1f0);
-    call.write<uint32_t>(call.sp() + 0xc8, f[23]);
-    call.write<uint32_t>(call.sp() + 4, call.reg(v0));
+    as<ElevatorInitFrame>(call.sp())->savedF23 = f[23];
+    as<ElevatorInitFrame>(call.sp())->soundRecord = call.reg(v0);
     call.leave(v0, call.reg(s1) + 0x1a0);
-    call.write<uint32_t>(call.sp() + 0xc0, f[22]);
-    call.write<uint32_t>(call.sp() + 8, call.reg(v0));
+    as<ElevatorInitFrame>(call.sp())->savedF22 = f[22];
+    as<ElevatorInitFrame>(call.sp())->clearCursor1a0 = call.reg(v0);
     call.leave(v0, call.reg(s1) + 0x170);
-    call.write<uint32_t>(call.sp() + 0xb8, f[21]);
-    call.write<uint32_t>(call.sp() + 0xc, call.reg(v0));
-    call.write<uint32_t>(call.sp() + 0xb0, f[20]);
+    as<ElevatorInitFrame>(call.sp())->savedF21 = f[21];
+    as<ElevatorInitFrame>(call.sp())->clearCursor170 = call.reg(v0);
+    as<ElevatorInitFrame>(call.sp())->savedF20 = f[20];
     call.leave(v0, 3);
     call.leave(fp, call.reg(s1) + 0xe0);
     call.leave(s7, call.reg(s1) + 0xb0);
@@ -353,7 +364,7 @@ TMB_ROUTINE(0x128a78, "Init__8Elevator", calls, none)
     call.leave(at, 0x42be0000); // 95.0f
     f[22] = call.reg(at);
     f[21] = call.read<uint32_t>(0x4f7cdc); // -545.0f
-    call.write<uint32_t>(call.sp(), call.reg(v0));
+    as<ElevatorInitFrame>(call.sp())->elevatorsLeft = call.reg(v0);
 nextElevator:
     call.leave(v0, sdata->game);
     call.leave(v1, 0x1b0000);
@@ -376,7 +387,7 @@ nextElevator:
     call.move(a0, s0);
     if (call.reg64(v1) == call.reg64(v0))
         goto level5;
-    call.write<uint32_t>(call.reg(s7), 0);
+    as<AnimHandle>(call.reg(s7))->charInstance = 0;
     goto next;
 checkLevel10:
     call.leave(v0, 0xa);
@@ -389,7 +400,7 @@ checkLevel10:
     call.move(a0, s0);
     if (call.reg64(v1) == call.reg64(v0))
         goto level5;
-    call.write<uint32_t>(call.reg(s7), 0);
+    as<AnimHandle>(call.reg(s7))->charInstance = 0;
     goto next;
 level7:
     call.move(a0, s0);
@@ -458,7 +469,7 @@ lastPoint:
     f[14] = f[20];
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector4)) return;
 afterMathfSetFVector4:
-    call.write<uint32_t>(call.reg(s7), 0);
+    as<AnimHandle>(call.reg(s7))->charInstance = 0;
     goto next;
 level5:
     call.leave(a1, 0x13f1);
@@ -496,51 +507,51 @@ afterMathfSetFVector5:
     call.leave(a0, call.reg(s1) + 0x10);
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector6)) return;
 afterMathfSetFVector6:
-    call.write<uint32_t>(call.reg(s7), 0);
+    as<AnimHandle>(call.reg(s7))->charInstance = 0;
 next:
     call.leave(s0, call.reg(s0) + 0xc);
-    call.write<uint32_t>(call.reg(fp), 0);
+    as<AnimHandle>(call.reg(fp))->charInstance = 0;
     call.leave(s7, call.reg(s7) + 0xc);
     call.leave(fp, call.reg(fp) + 0xc);
     call.leave(s6, call.reg(s6) + 4);
-    call.leave(v0, call.read<uint32_t>(call.sp() + 0xc));
+    call.leave(v0, as<ElevatorInitFrame>(call.sp())->clearCursor170);
     call.leave(s5, call.reg(s5) + 4);
     call.leave(s4, call.reg(s4) + 4);
     call.leave(s2, call.reg(s2) + 2);
-    call.write<uint32_t>(call.reg(v0), 0);
+    as<AnimHandle>(call.reg(v0))->charInstance = 0;
     call.leave(s3, call.reg(s3) + 2);
-    call.leave(v0, call.read<uint32_t>(call.sp() + 8));
+    call.leave(v0, as<ElevatorInitFrame>(call.sp())->clearCursor1a0);
     call.write<uint32_t>(call.reg(v0), 0);
-    call.leave(v0, call.read<uint32_t>(call.sp() + 0xc));
+    call.leave(v0, as<ElevatorInitFrame>(call.sp())->clearCursor170);
     call.leave(v0, call.reg(v0) + 0xc);
-    call.write<uint32_t>(call.sp() + 0xc, call.reg(v0));
-    call.leave(v0, call.read<uint32_t>(call.sp() + 8));
+    as<ElevatorInitFrame>(call.sp())->clearCursor170 = call.reg(v0);
+    call.leave(v0, as<ElevatorInitFrame>(call.sp())->clearCursor1a0);
     call.leave(v0, call.reg(v0) + 0xc);
-    call.write<uint32_t>(call.sp() + 8, call.reg(v0));
-    call.leave(v0, call.read<uint32_t>(call.sp()));
+    as<ElevatorInitFrame>(call.sp())->clearCursor1a0 = call.reg(v0);
+    call.leave(v0, as<ElevatorInitFrame>(call.sp())->elevatorsLeft);
     call.leave(v0, call.reg(v0) - 0x1);
-    call.write<uint32_t>(call.sp(), call.reg(v0));
+    as<ElevatorInitFrame>(call.sp())->elevatorsLeft = call.reg(v0);
     if (static_cast<int64_t>(call.reg64(v0)) >= 0)
     {
         if (call.checkpoint(32, kNextElevator)) return;
         goto nextElevator;
     }
-    call.leave(a0, call.read<uint32_t>(call.sp() + 4));
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0xa0));
-    call.leave64(fp, call.read<uint64_t>(call.sp() + 0x90));
-    call.leave64(s7, call.read<uint64_t>(call.sp() + 0x80));
-    call.leave64(s6, call.read<uint64_t>(call.sp() + 0x70));
-    call.leave64(s5, call.read<uint64_t>(call.sp() + 0x60));
-    call.leave64(s4, call.read<uint64_t>(call.sp() + 0x50));
-    call.leave64(s3, call.read<uint64_t>(call.sp() + 0x40));
-    call.leave64(s2, call.read<uint64_t>(call.sp() + 0x30));
-    call.leave64(s1, call.read<uint64_t>(call.sp() + 0x20));
-    call.leave64(s0, call.read<uint64_t>(call.sp() + 0x10));
-    f[24] = call.read<uint32_t>(call.sp() + 0xd0);
-    f[23] = call.read<uint32_t>(call.sp() + 0xc8);
-    f[22] = call.read<uint32_t>(call.sp() + 0xc0);
-    f[21] = call.read<uint32_t>(call.sp() + 0xb8);
-    f[20] = call.read<uint32_t>(call.sp() + 0xb0);
+    call.leave(a0, as<ElevatorInitFrame>(call.sp())->soundRecord);
+    call.leave64(ra, as<ElevatorInitFrame>(call.sp())->savedRa);
+    call.leave64(fp, as<ElevatorInitFrame>(call.sp())->savedFp);
+    call.leave64(s7, as<ElevatorInitFrame>(call.sp())->savedS7);
+    call.leave64(s6, as<ElevatorInitFrame>(call.sp())->savedS6);
+    call.leave64(s5, as<ElevatorInitFrame>(call.sp())->savedS5);
+    call.leave64(s4, as<ElevatorInitFrame>(call.sp())->savedS4);
+    call.leave64(s3, as<ElevatorInitFrame>(call.sp())->savedS3);
+    call.leave64(s2, as<ElevatorInitFrame>(call.sp())->savedS2);
+    call.leave64(s1, as<ElevatorInitFrame>(call.sp())->savedS1);
+    call.leave64(s0, as<ElevatorInitFrame>(call.sp())->savedS0);
+    f[24] = as<ElevatorInitFrame>(call.sp())->savedF24;
+    f[23] = as<ElevatorInitFrame>(call.sp())->savedF23;
+    f[22] = as<ElevatorInitFrame>(call.sp())->savedF22;
+    f[21] = as<ElevatorInitFrame>(call.sp())->savedF21;
+    f[20] = as<ElevatorInitFrame>(call.sp())->savedF20;
     call.leave(sp, call.sp() + 0xe0);
     call.jumpGuest(kInitElevatorSound);
     return;
@@ -653,12 +664,12 @@ TMB_ROUTINE(0x128da0, "ElevatorCheck__8Elevator", calls, none)
     call.leave(s6, call.reg(s3) + 0x1f0);
     call.leave(s5, call.reg(s3) + 0x1d0);
     call.leave(s4, 0);
-    call.write<uint32_t>(call.sp() + 4, call.reg(v0));
-    call.write<uint32_t>(call.sp(), call.reg(v1));
+    as<ElevatorElevatorCheckFrame>(call.sp())->savedLift = call.reg(v0);
+    as<ElevatorElevatorCheckFrame>(call.sp())->savedDrop = call.reg(v1);
     call.leave(s2, call.reg(s4) << 2);
 nextElevator:
     call.leave(v0, call.reg(s5) + call.reg(s2));
-    call.leave(v0, call.read<uint32_t>(call.reg(v0)));
+    call.leave(v0, element<&Elevator::states>(call.reg(v0)));
     call.leave(v1, call.reg64(v0) < 0x7ull);
     call.move(s0, s2);
     if (call.reg64(v1) == 0)
@@ -680,7 +691,7 @@ nextElevator:
     }
 stateCalled:
     call.leave(v0, call.reg(fp) + call.reg(s0));
-    call.leave(v1, call.read<uint32_t>(call.reg(v0)));
+    call.leave(v1, element<&Elevator::cars>(call.reg(v0)));
     {
         const bool c = call.reg64(v1) == 0;
         call.leave(v1, call.reg(s7) + call.reg(s2));
@@ -690,9 +701,9 @@ stateCalled:
     call.leave(s1, call.reg(s7) + call.reg(s2));
     if (call.callGuest(8, kTimerGetFieldsLastFrame, kAfterTimerGetFieldsLastFrame1)) return;
 afterTimerGetFieldsLastFrame1:
-    call.leave(v1, call.read<uint32_t>(call.reg(s1)));
+    call.leave(v1, element<&Elevator::timers>(call.reg(s1)));
     call.leave(v1, call.reg(v1) - call.reg(v0));
-    call.write<uint32_t>(call.reg(s1), call.reg(v1));
+    element<&Elevator::timers>(call.reg(s1)) = call.reg(v1);
     if (static_cast<int64_t>(call.reg64(v1)) > 0)
         goto waiting;
     call.leave(s0, 0xc);
@@ -709,14 +720,14 @@ afterAnimationStart1:
 afterAnimationStart2:
     call.leave(v0, sdata->game);
     call.leave(v1, 0x1b0000);
-    call.write<uint32_t>(call.reg(s1), 0);
+    element<&Elevator::timers>(call.reg(s1)) = 0;
     call.leave(a1, call.reg(s5) + call.reg(s2));
     call.leave(v0, call.reg(v0) + call.reg(v1));
     // type: v0 TheGame 0x1b0000
     call.leave(a0, 2);
     call.leave(a2, as<TheGame>(call.reg(v0) - 0x1b0000)->level);
     call.leave(v1, 5);
-    call.write<uint32_t>(call.reg(a1), call.reg(a0));
+    element<&Elevator::states>(call.reg(a1)) = call.reg(a0);
     if (call.reg64(a2) == call.reg64(v1))
         goto risingSound;
     call.leave(v0, 0x11);
@@ -739,7 +750,7 @@ afterStartElevatorSound1:
     goto suckCar;
 notCalled:
     call.leave(v0, call.reg(s5) + call.reg(s2));
-    call.write<uint32_t>(call.reg(v0), 0);
+    element<&Elevator::states>(call.reg(v0)) = 0;
     goto clearState;
 stateRising:
     call.leave(a0, 0xc);
@@ -754,14 +765,14 @@ afterAnimationIsRunning:
     call.leave(a0, call.reg(s7) + call.reg(s0));
     call.leave(v1, 0x3c);
     call.leave(v0, 0x1b0000);
-    call.write<uint32_t>(call.reg(a0), call.reg(v1));
+    element<&Elevator::timers>(call.reg(a0)) = call.reg(v1);
     call.leave(a1, call.reg(s5) + call.reg(s0));
     call.leave(v0, call.reg(a3) + call.reg(v0));
     // type: v0 TheGame 0x1b0000
     call.leave(a0, 3);
     call.leave(a2, as<TheGame>(call.reg(v0) - 0x1b0000)->level);
     call.leave(v1, 5);
-    call.write<uint32_t>(call.reg(a1), call.reg(a0));
+    element<&Elevator::states>(call.reg(a1)) = call.reg(a0);
     if (call.reg64(a2) == call.reg64(v1))
         goto suck;
     call.leave(v0, 0x11);
@@ -825,9 +836,9 @@ stateTop:
     call.leave(s1, call.reg(s7) + call.reg(s0));
     if (call.callGuest(8, kTimerGetFieldsLastFrame, kAfterTimerGetFieldsLastFrame2)) return;
 afterTimerGetFieldsLastFrame2:
-    call.leave(v1, call.read<uint32_t>(call.reg(s1)));
+    call.leave(v1, element<&Elevator::timers>(call.reg(s1)));
     call.leave(v1, call.reg(v1) - call.reg(v0));
-    call.write<uint32_t>(call.reg(s1), call.reg(v1));
+    element<&Elevator::timers>(call.reg(s1)) = call.reg(v1);
     if (static_cast<int64_t>(call.reg64(v1)) > 0)
         goto next;
     call.leave(s0, 0xc);
@@ -844,7 +855,7 @@ afterAnimationStart3:
 afterAnimationStart4:
     call.leave(a0, 0x78);
     call.leave(v1, sdata->game);
-    call.write<uint32_t>(call.reg(s1), call.reg(a0));
+    element<&Elevator::timers>(call.reg(s1)) = call.reg(a0);
     call.leave(v0, 0x1b0000);
     call.leave(v1, call.reg(v1) + call.reg(v0));
     // type: v1 TheGame 0x1b0000
@@ -852,7 +863,7 @@ afterAnimationStart4:
     call.leave(a1, as<TheGame>(call.reg(v1) - 0x1b0000)->level);
     call.leave(v0, 4);
     call.leave(v1, 5);
-    call.write<uint32_t>(call.reg(a0), call.reg(v0));
+    element<&Elevator::states>(call.reg(a0)) = call.reg(v0);
     if (call.reg64(a1) == call.reg64(v1))
         goto fallingSound;
     call.leave(v0, 0x11);
@@ -880,14 +891,14 @@ stateFalling:
      if (call.callGuest(8, kTimerGetFieldsLastFrame, kAfterTimerGetFieldsLastFrame3)) return;
 afterTimerGetFieldsLastFrame3:
     call.leave(a0, call.reg(s7) + call.reg(s0));
-    call.leave(v1, call.read<uint32_t>(call.reg(a0)));
+    call.leave(v1, element<&Elevator::timers>(call.reg(a0)));
     call.leave(v1, call.reg(v1) - call.reg(v0));
-    call.write<uint32_t>(call.reg(a0), call.reg(v1));
+    element<&Elevator::timers>(call.reg(a0)) = call.reg(v1);
     if (static_cast<int64_t>(call.reg64(v1)) > 0)
         goto lowering;
     call.leave(v0, call.reg(s5) + call.reg(s2));
-    call.write<uint32_t>(call.reg(a0), 0);
-    call.write<uint32_t>(call.reg(v0), 0);
+    element<&Elevator::timers>(call.reg(a0)) = 0;
+    element<&Elevator::states>(call.reg(v0)) = 0;
 lowering:
     call.leave(v0, sdata->game);
     call.leave(v1, 0x1b0000);
@@ -911,7 +922,7 @@ afterUpdateElevatorLoweringSound:
     goto checkEnd;
 stateOverload:
     call.leave(v0, call.reg(fp) + call.reg(s0));
-    call.leave(v1, call.read<uint32_t>(call.reg(v0)));
+    call.leave(v1, element<&Elevator::cars>(call.reg(v0)));
     {
         const bool c = call.reg64(v1) == 0;
         call.leave(v1, call.reg(s7) + call.reg(s2));
@@ -919,22 +930,22 @@ stateOverload:
             goto overloadTimer;
     }
     call.leave(v0, 0x3c);
-    call.write<uint32_t>(call.reg(v1), call.reg(v0));
+    element<&Elevator::timers>(call.reg(v1)) = call.reg(v0);
     goto next;
 overloadTimer:
     call.leave(s1, call.reg(s7) + call.reg(s2));
     if (call.callGuest(8, kTimerGetFieldsLastFrame, kAfterTimerGetFieldsLastFrame4)) return;
 afterTimerGetFieldsLastFrame4:
-    call.leave(v1, call.read<uint32_t>(call.reg(s1)));
+    call.leave(v1, element<&Elevator::timers>(call.reg(s1)));
     call.leave(v1, call.reg(v1) - call.reg(v0));
-    call.write<uint32_t>(call.reg(s1), call.reg(v1));
+    element<&Elevator::timers>(call.reg(s1)) = call.reg(v1);
     if (static_cast<int64_t>(call.reg64(v1)) > 0)
         goto next;
     call.leave(v0, 0xc);
     call.leave64(s0, bozo::mult(ctx->hi, ctx->lo, call.reg(s4), call.reg(v0)));
-    call.leave(v0, call.read<uint32_t>(call.sp() + 4));
+    call.leave(v0, as<ElevatorElevatorCheckFrame>(call.sp())->savedLift);
     call.leave(v1, call.reg(v0) + call.reg(s0));
-    call.leave(v0, call.read<uint32_t>(call.reg(v1)));
+    call.leave(v0, as<AnimHandle>(call.reg(v1))->charInstance);
     call.leave(a0, call.reg(s0) + 0xb0);
     if (call.reg64(v0) == 0)
         goto checkResume;
@@ -950,9 +961,9 @@ afterAnimationStartReverse2:
     call.leave(a0, call.reg(s5) + call.reg(s2));
     goto restarted;
 checkResume:
-    call.leave(v1, call.read<uint32_t>(call.sp()));
+    call.leave(v1, as<ElevatorElevatorCheckFrame>(call.sp())->savedDrop);
     call.leave(v0, call.reg(v1) + call.reg(s0));
-    call.leave(v1, call.read<uint32_t>(call.reg(v0)));
+    call.leave(v1, as<AnimHandle>(call.reg(v0))->charInstance);
     call.leave(a0, call.reg(s0) + 0xe0);
     if (call.reg64(v1) == 0)
         goto free;
@@ -968,7 +979,7 @@ restarted:
     call.leave(v0, 4);
     call.leave(v1, 0x78);
     call.write<uint32_t>(call.reg(a0), call.reg(v0));
-    call.write<uint32_t>(call.reg(s1), call.reg(v1));
+    element<&Elevator::timers>(call.reg(s1)) = call.reg(v1);
     goto next;
 free:
     call.leave(v0, 0x4e0000);
@@ -976,7 +987,7 @@ free:
     if (call.callGuest(8, kPrintf21d1c8, kAfterReport)) return;
 afterReport:
     call.leave(v1, call.reg(s5) + call.reg(s2));
-    call.write<uint32_t>(call.reg(s1), 0);
+    element<&Elevator::timers>(call.reg(s1)) = 0;
 clearState:
     call.write<uint32_t>(call.reg(v1), 0);
 next:
@@ -1033,7 +1044,7 @@ TMB_ROUTINE(0x129358, "ElevatorOverload__8Elevatori", calls, none)
     call.leave(s3, call.reg(s1) + 0x1d0);
     call.leave(v0, call.reg(s3) + call.reg(s4));
     call.leave(a0, 5);
-    call.leave(v1, call.read<uint32_t>(call.reg(v0)));
+    call.leave(v1, element<&Elevator::states>(call.reg(v0)));
     call.leave(v0, 0xc);
     if (call.reg64(v1) == call.reg64(a0))
         goto done;
@@ -1102,12 +1113,12 @@ afterAnimationPause3:
     goto overloaded;
 noLift:
     call.leave(v0, call.reg(s1) + call.reg(s0));
-    call.write<uint32_t>(call.reg(v0) + 0xb0, 0);
+    as<AnimHandle>(call.reg(v0) + 0xb0)->charInstance = 0;
     call.move(v1, v0);
-    call.write<uint32_t>(call.reg(v1) + 0xe0, 0);
+    as<AnimHandle>(call.reg(v1) + 0xe0)->charInstance = 0;
     call.move(a0, v0);
-    call.write<uint32_t>(call.reg(a0) + 0x170, 0);
-    call.write<uint32_t>(call.reg(v0) + 0x1a0, 0);
+    as<AnimHandle>(call.reg(a0) + 0x170)->charInstance = 0;
+    as<AnimHandle>(call.reg(v0) + 0x1a0)->charInstance = 0;
     call.leave(v1, call.reg(s3) + call.reg(s4));
 overloaded:
     call.leave(v0, 5);

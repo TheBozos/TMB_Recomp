@@ -1,0 +1,16 @@
+# charanim.cpp's stack frames: offsets from sp once the routine opened its frame
+frame skeletonTraverse SkeletonTraverseFrame 190
+80 uint32_t negAngle0 minus the joint's angle +0x20 (float), mathfRotMatrixPRH's angles
+84 uint32_t negAngle1 minus angle +0x24 (float)
+88 uint32_t negAngle2 minus angle +0x28 (float)
+d0 uint32_t poppedEntry skeletonPop's first output: the stack entry (its +4 the stack index)
+d4 uint32_t poppedNode skeletonPop's second output: the node
+d8 uint32_t rootPosition sp+0x30, the root matrix's position row
+dc uint32_t skinIndexBase skel + 8, the nodes' skin indexes
+e0 uint32_t anglesPtr sp+0x80, the negated angles
+e4 uint32_t setOffset set * 4, into inst +0x14's skin pointers
+e8 uint32_t poppedEntryPtr &poppedEntry, skeletonPop's a0
+ec uint32_t poppedNodePtr &poppedNode, skeletonPop's a1
+30 uint32_t[4] rootMatrixPosition the root identity matrix's (sp, mathfUnitMatrix) position row; its address kept in rootPosition
+40 uint32_t[16] jointMatrix s2: the joint's matrix times its parent's animMatStack entry (mathfMulMatrix dst), then multiplied into the skin's matrix with the bind matrix
+90 uint32_t[16] boundRotation s7: scratch matrix, the bind matrix (+0x40) times the joint's rotation (mathfMulMatrix dst) or a copy of it, multiplied by +0x80 back into the joint's matrix

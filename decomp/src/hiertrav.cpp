@@ -490,7 +490,7 @@ objectDraw:
     call.leave(t5, call.reg(t5) + call.reg(t4));
     call.leave(t6, std::bit_cast<uint16_t>(as<hierobject>(call.reg(s5))->lightCount));
     call.leave(a1, call.reg(s5) + 0x70);
-    call.leave64(a0, static_cast<uint64_t>(static_cast<int16_t>(std::bit_cast<uint16_t>(as<hierobject>(call.reg(t7) - 0x50)->textureIds))));
+    call.leave64(a0, static_cast<uint64_t>(static_cast<int16_t>(std::bit_cast<uint16_t>(as<hierobject>(call.reg(t7) - 0x50)->textureIds[0]))));
     call.leave(a2, call.reg(gp) + 0);
     call.leave(a3, call.read<uint32_t>(call.reg(s0) + 0x40));
     call.leave64(t8, call.reg64(fp) & 0x1ull);
@@ -540,7 +540,7 @@ linkAlpha:
     if (call.callGuest(8, kTexmActivateTextureAsm, kAfterTexmActivateTextureAsm)) return;
 afterTexmActivateTextureAsm:
     call.leave(a1, call.reg(a1) + 0x30);
-    call.leave64(a0, static_cast<uint64_t>(static_cast<int16_t>(std::bit_cast<uint16_t>(as<hierobject>(call.reg(t0) - 0x50)->textureIds))));
+    call.leave64(a0, static_cast<uint64_t>(static_cast<int16_t>(std::bit_cast<uint16_t>(as<hierobject>(call.reg(t0) - 0x50)->textureIds[0]))));
     call.leave(gp, BZ_GP(sym::fb0Packet + 0x4cf));
     if (call.checkpoint(32, kLinkAlpha)) return;
     goto linkAlpha;
@@ -641,7 +641,7 @@ textureLoop:
     call.leave(t1, call.reg(t1) + 0x10);
     call.leave(t7, call.reg(t7) + 2);
     call.leave(t2, call.reg(t2) >> 25);
-    call.leave64(a0, std::bit_cast<uint16_t>(as<hierobject>(call.reg(t7) - 0x50)->textureIds));
+    call.leave64(a0, std::bit_cast<uint16_t>(as<hierobject>(call.reg(t7) - 0x50)->textureIds[0]));
     call.leave64(t2, call.reg64(t2) & 0x7ull);
 mipTagLoop:
     if (call.reg64(t2) == 0) { if (call.checkpoint(32, kTextureLoop)) { return; } goto textureLoop; }

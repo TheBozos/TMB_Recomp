@@ -25,7 +25,9 @@ namespace tmb::decomp::records
         uint32_t cs;                             // +0x110 its cs (_cs: +0xc/+0xd bytes, +0x10 position, +0x20 matrix); cleared at RigidDebris::init
         uint8_t pad2[0x60];
         uint32_t pointCount;                     // +0x174 (int32_t) the collision points' count (config*: 8 box, 5 pyramid, 2 pole, by the cloud); update loops over the points and the contacts with it
-        uint8_t pad3[0x388];
+        uint8_t pointFlags[50];                  // +0x178
+        uint8_t contactFlags[50];                // +0x1aa
+        uint8_t pad3[0x324];
         HdResult contacts[8];                    // +0x500
         float friction;                          // +0x700 setFriction's first argument: the friction while still moving (update's bounce, restCount non-zero)
         float friction2;                         // +0x704 setFriction's second argument, passed with the first in the moving bounce (update)
@@ -41,6 +43,8 @@ namespace tmb::decomp::records
     static_assert(offsetof(RigidDebris, body) == 0x20);
     static_assert(offsetof(RigidDebris, cs) == 0x110);
     static_assert(offsetof(RigidDebris, pointCount) == 0x174);
+    static_assert(offsetof(RigidDebris, pointFlags) == 0x178);
+    static_assert(offsetof(RigidDebris, contactFlags) == 0x1aa);
     static_assert(offsetof(RigidDebris, contacts) == 0x500);
     static_assert(offsetof(RigidDebris, friction) == 0x700);
     static_assert(offsetof(RigidDebris, friction2) == 0x704);

@@ -1,10 +1,14 @@
 // TMB decompilation: dp_bit, libgcc's software doubles (config/fp-bit.c built for double). Written by hand from the
 // lifted routines; the rest of the file stays lifted.
 #include "tmb/decomp/routine.h"
+#include "frames/dp_bit.h"
 
+#include <cstddef>
 #include <cstdint>
 
 using tmb::decomp::Call;
+using tmb::decomp::as;
+using namespace tmb::decomp::frames;
 
 namespace
 {
@@ -453,9 +457,9 @@ TMB_ROUTINE(0x218648, "dptoli", calls, v0)
     if (call.from != kUnpacked)
     {
         call.open64(0x40, {{ra, 0x30}});
-        call.write<uint64_t>(call.sp() + 0x20, call.reg64(a0));
+        as<DptoliFrame>(call.sp())->value = call.reg64(a0);
         call.leave(a1, call.sp());
-        call.leave(a0, call.sp() + 0x20);
+        call.leave(a0, call.sp() + offsetof(DptoliFrame, value));
         if (call.callGuest(8, kUnpack, kUnpacked))
             return;
     }

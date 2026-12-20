@@ -1,13 +1,17 @@
 // TMB decompilation: frame. Written by hand from the lifted routines; the rest stays lifted.
 #include "symbols.h"
 #include "tmb/decomp/routine.h"
+#include "frames/frame.h"
 #include "tmb/decomp/lifted.h"
 #include "bozo/recomp.h"
 
+#include <cstddef>
 #include <cstdint>
 
 namespace sym = tmb::decomp::symbols;
 using tmb::decomp::Call;
+using tmb::decomp::as;
+using namespace tmb::decomp::frames;
 
 // ---- Hand-written from the lifted routines (drafts w) ------------------------------------------------------------
 // libgcc's frame.c (the DWARF2 unwinder's registry). `objects` heads the list of registered objects; an object's
@@ -776,26 +780,26 @@ allocate:
     call.move(a0, s0);
     if (call.callGuest(8, kMalloc, kLinearAllocated)) return;
 linearAllocated:
-    call.write<uint32_t>(call.sp(), call.reg(v0));
+    as<Frame_initFrame>(call.sp())->linearArray = call.reg(v0);
     call.move(a0, s0);
     if (call.callGuest(8, kMalloc, kErraticAllocated)) return;
 erraticAllocated:
     call.leave(v1, 0xffff0000);
     call.leave(a0, call.read<uint32_t>(call.reg(s3) + 0xc));
     call.leave64(v1, call.reg64(v1) | 0xffffull);
-    call.write<uint32_t>(call.sp() + 8, call.reg(v0));
-    call.write<uint32_t>(call.sp() + 0x10, call.reg(v1));
-    call.write<uint32_t>(call.sp() + 4, 0);
-    call.write<uint32_t>(call.sp() + 0xc, 0);
-    call.write<uint32_t>(call.sp() + 0x14, 0);
+    as<Frame_initFrame>(call.sp())->erraticArray = call.reg(v0);
+    as<Frame_initFrame>(call.sp())->pcBegin = call.reg(v1);
+    as<Frame_initFrame>(call.sp())->linearCount = 0;
+    as<Frame_initFrame>(call.sp())->erraticCount = 0;
+    as<Frame_initFrame>(call.sp())->pcEnd = 0;
     if (call.reg64(a0) == 0)
         goto addList;
     call.move(s0, a0);
     call.leave(v0, call.read<uint32_t>(call.reg(s0)));
-    call.leave(s2, call.sp() + 0x10);
+    call.leave(s2, call.sp() + offsetof(Frame_initFrame, pcBegin));
     if (call.reg64(v0) == 0)
         goto listAdded;
-    call.leave(s1, call.sp() + 0x14);
+    call.leave(s1, call.sp() + offsetof(Frame_initFrame, pcEnd));
     call.leave(a0, call.read<uint32_t>(call.reg(s0)));
 addArray:
     call.move(a1, sp);
@@ -816,8 +820,8 @@ arrayAdded:
 addList:
     call.leave(a0, call.read<uint32_t>(call.reg(s3) + 8));
     call.move(a1, sp);
-    call.leave(a2, call.sp() + 0x10);
-    call.leave(a3, call.sp() + 0x14);
+    call.leave(a2, call.sp() + offsetof(Frame_initFrame, pcBegin));
+    call.leave(a3, call.sp() + offsetof(Frame_initFrame, pcEnd));
     if (call.callGuest(8, kAddfdes, kListAdded)) return;
 listAdded:
     call.move(a1, s4);
@@ -825,8 +829,8 @@ sort:
     call.move(a0, sp);
     if (call.callGuest(8, kEndfdesort, kSorted)) return;
 sorted:
-    call.leave(a0, call.read<uint32_t>(call.sp() + 0x10));
-    call.leave(v1, call.read<uint32_t>(call.sp() + 0x14));
+    call.leave(a0, as<Frame_initFrame>(call.sp())->pcBegin);
+    call.leave(v1, as<Frame_initFrame>(call.sp())->pcEnd);
     call.write<uint32_t>(call.reg(s3) + 0xc, call.reg(v0));
     call.write<uint32_t>(call.reg(s3) + 4, call.reg(v1));
     call.write<uint32_t>(call.reg(s3), call.reg(a0));
@@ -1064,7 +1068,7 @@ dataAlign:
     call.move(a1, sp);
     if (call.callGuest(8, kDecodeUleb128, kAugmentationLength)) return;
 augmentationLength:
-    call.leave(v1, call.read<uint32_t>(call.sp()));
+    call.leave(v1, as<Extract_cie_infoFrame>(call.sp())->augmentationLength);
     call.leave(s0, call.reg(v0) + call.reg(v1));
 result:
     call.move(v0, s0);
@@ -1188,7 +1192,7 @@ checkOffset:
             goto checkRestore;
     }
     call.move(a0, s0);
-    call.write<uint32_t>(call.sp() + 4, call.reg(v0));
+    as<Execute_cfa_insnFrame>(call.sp())->regNo = call.reg(v0);
     goto readOffset;
 checkRestore:
     call.leave64(v0, call.reg64(v1) & 0xc0ull);
@@ -1199,7 +1203,7 @@ checkRestore:
             goto extended;
     }
     call.leave(v1, call.reg(s1) + call.reg(v0));
-    call.write<uint32_t>(call.sp() + 4, call.reg(v0));
+    as<Execute_cfa_insnFrame>(call.sp())->regNo = call.reg(v0);
     call.write<uint8_t>(call.reg(v1) + 0x29c, 0);
     goto insnDone;
 extended:
@@ -1262,17 +1266,17 @@ readOffset:
     call.move(a1, sp);
     if (call.callGuest(8, kDecodeUleb128, kOffsetRead)) return;
 offsetRead:
-    call.leave(a0, call.read<uint32_t>(call.sp()));
+    call.leave(a0, as<Execute_cfa_insnFrame>(call.sp())->operand);
     call.move(s0, v0);
     call.leave(a1, call.read<uint32_t>(call.reg(s2) + 0xc));
     call.leave(a2, 1);
-    call.leave(v0, call.read<uint32_t>(call.sp() + 4));
+    call.leave(v0, as<Execute_cfa_insnFrame>(call.sp())->regNo);
     call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(a0), call.reg(a1)));
     call.leave(v1, call.reg(v0) << 3);
     call.leave(v0, call.reg(s1) + call.reg(v0));
     call.leave(v1, call.reg(s1) + call.reg(v1));
     call.write<uint8_t>(call.reg(v0) + 0x29c, call.reg(a2));
-    call.write<uint32_t>(call.sp(), call.reg(a0));
+    as<Execute_cfa_insnFrame>(call.sp())->operand = call.reg(a0);
     call.move(v0, a0);
     call.write<uint64_t>(call.reg(v1) + 0x18, call.reg64(v0));
     goto insnDone;
@@ -1281,7 +1285,7 @@ restoreExtended:
     call.leave64(a1, call.reg64(sp) | 0x4ull);
     if (call.callGuest(8, kDecodeUleb128, kRestoreExtendedReg)) return;
 restoreExtendedReg:
-    call.leave(v1, call.read<uint32_t>(call.sp() + 4));
+    call.leave(v1, as<Execute_cfa_insnFrame>(call.sp())->regNo);
     call.move(s0, v0);
     call.leave(v1, call.reg(s1) + call.reg(v1));
     call.write<uint8_t>(call.reg(v1) + 0x29c, 0);
@@ -1295,9 +1299,9 @@ registerReg:
     call.leave64(a1, call.reg64(sp) | 0x8ull);
     if (call.callGuest(8, kDecodeUleb128, kRegisterOther)) return;
 registerOther:
-    call.leave(a0, call.read<uint32_t>(call.sp() + 4));
+    call.leave(a0, as<Execute_cfa_insnFrame>(call.sp())->regNo);
     call.move(s0, v0);
-    call.leave(v1, call.read<uint32_t>(call.sp() + 8));
+    call.leave(v1, as<Execute_cfa_insnFrame>(call.sp())->secondReg);
     call.leave(a1, 2);
     call.leave(v0, call.reg(a0) << 3);
     call.leave(a0, call.reg(s1) + call.reg(a0));
@@ -1317,8 +1321,8 @@ defCfaReg:
     if (call.callGuest(8, kDecodeUleb128, kDefCfaOff)) return;
 defCfaOff:
     call.move(s0, v0);
-    call.leave(v1, call.read<uint16_t>((call.sp() + 4)));
-    call.leave(v0, call.read<uint32_t>(call.sp()));
+    call.leave(v1, as<Execute_cfa_insnFrame>(call.sp())->regNoLow);
+    call.leave(v0, as<Execute_cfa_insnFrame>(call.sp())->operand);
     call.write<uint16_t>(call.reg(s1) + 0x298, call.reg(v1));
     call.write<uint64_t>(call.reg(s1) + 8, call.reg64(v0));
     goto insnDone;
@@ -1327,7 +1331,7 @@ defCfaRegister:
     call.leave64(a1, call.reg64(sp) | 0x4ull);
     if (call.callGuest(8, kDecodeUleb128, kCfaRegister)) return;
 cfaRegister:
-    call.leave(v1, call.read<uint16_t>((call.sp() + 4)));
+    call.leave(v1, as<Execute_cfa_insnFrame>(call.sp())->regNoLow);
     call.move(s0, v0);
     call.write<uint16_t>(call.reg(s1) + 0x298, call.reg(v1));
     goto insnDone;
@@ -1336,7 +1340,7 @@ defCfaOffset:
     call.move(a1, sp);
     if (call.callGuest(8, kDecodeUleb128, kCfaOffset)) return;
 cfaOffset:
-    call.leave(v1, call.read<uint32_t>(call.sp()));
+    call.leave(v1, as<Execute_cfa_insnFrame>(call.sp())->operand);
     call.move(s0, v0);
     call.write<uint64_t>(call.reg(s1) + 8, call.reg64(v1));
     goto insnDone;
@@ -1405,7 +1409,7 @@ stateFreed:
 windowSave:
     call.leave(v0, 0x10);
     call.leave(a0, 0x10);
-    call.write<uint32_t>(call.sp() + 4, call.reg(v0));
+    as<Execute_cfa_insnFrame>(call.sp())->regNo = call.reg(v0);
     call.leave(a3, 0x10);
     call.leave(t1, call.reg(s1) + 0x29c);
     call.leave(t0, call.reg(s1) + 0x18);
@@ -1420,7 +1424,7 @@ windowRegister:
     call.leave64(v0, call.reg64(v0) << 32);
     call.leave(a0, call.reg(t0) + call.reg(a0));
     call.leave64(v0, call.reg64(v0) >> 32);
-    call.write<uint32_t>(call.sp() + 4, call.reg(a2));
+    as<Execute_cfa_insnFrame>(call.sp())->regNo = call.reg(a2);
     call.move(a3, a2);
     call.write<uint64_t>(call.reg(a0), call.reg64(v0));
     call.leave(v0, call.reg64(a3) < 0x20ull);
@@ -1437,7 +1441,7 @@ argsSize:
     call.move(a1, sp);
     if (call.callGuest(8, kDecodeUleb128, kArgsSizeRead)) return;
 argsSizeRead:
-    call.leave(v1, call.read<uint32_t>(call.sp()));
+    call.leave(v1, as<Execute_cfa_insnFrame>(call.sp())->operand);
     call.move(s0, v0);
     call.write<uint64_t>(call.reg(s1) + 0x10, call.reg64(v1));
     goto insnDone;
@@ -1480,8 +1484,8 @@ TMB_ROUTINE(0x21a7c0, "__deregister_frame_info", calls, none)
     call.leave(sp, call.sp() - 0x20);
     call.leave(v1, call.read<uint32_t>(call.reg(v0) - 0x2070)); // objects
     call.leave(a1, call.reg(v0) - 0x2070); // objects
-    call.write<uint64_t>(call.sp() + 0x10, call.reg64(ra));
-    call.write<uint64_t>(call.sp(), call.reg64(s0));
+    as<Ctor5Frame>(call.sp())->savedRa = call.reg64(ra);
+    as<Ctor5Frame>(call.sp())->savedS0 = call.reg64(s0);
     if (call.reg64(v1) == 0)
         goto notFound;
 object:
@@ -1510,16 +1514,16 @@ next:
         goto object;
     }
 notFound:
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x10));
-    call.leave64(s0, call.read<uint64_t>(call.sp()));
+    call.leave64(ra, as<Ctor5Frame>(call.sp())->savedRa);
+    call.leave64(s0, as<Ctor5Frame>(call.sp())->savedS0);
     call.leave(sp, call.sp() + 0x20);
     call.jumpGuest(kAbort);
     return;
 unlinked:
     call.move(v0, s0);
 done:
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x10));
-    call.leave64(s0, call.read<uint64_t>(call.sp()));
+    call.leave64(ra, as<Ctor5Frame>(call.sp())->savedRa);
+    call.leave64(s0, as<Ctor5Frame>(call.sp())->savedS0);
     call.leave(sp, call.sp() + 0x20);
     return;
 }
@@ -1571,7 +1575,7 @@ TMB_ROUTINE(0x21a858, "__frame_state_for", calls, none)
     call.open64(0x3c0, {{s6, 0x390}, {s7, 0x3a0}, {s2, 0x350}, {ra, 0x3b0}, {s5, 0x380}, {s4, 0x370}, {s3, 0x360}, {s1, 0x340}});
     call.move(s6, a0);
     call.move(s7, a1);
-    call.write<uint64_t>(call.sp() + 0x330, call.reg64(s0));
+    as<Ctor2Frame>(call.sp())->savedS0 = call.reg64(s0);
     if (call.callGuest(8, kFindfde, kFound)) return;
 found:
     call.move(s2, v0);
@@ -1582,7 +1586,7 @@ found:
     if (call.callGuest(8, kExtractcieinfo, kCieRead)) return;
 cieRead:
     call.move(s0, v0);
-    call.leave(s4, call.sp() + 0x20);
+    call.leave(s4, call.sp() + offsetof(Ctor2Frame, frameState));
     if (call.reg64(s0) != 0)
         goto build;
 none:
@@ -1595,20 +1599,20 @@ build:
     if (call.callGuest(8, kMemset, kCleared)) return;
 cleared:
     call.leave(v1, call.read<uint32_t>(call.reg(s2) + 4));
-    call.leave(a0, call.read<uint16_t>((call.sp() + 0x10)));
+    call.leave(a0, as<Ctor2Frame>(call.sp())->cieRaRegno);
     call.leave(v1, call.reg(v1) - 0x4);
-    call.leave(a1, call.read<uint32_t>(call.sp() + 4));
-    call.write<uint16_t>(call.sp() + 0x2ba, call.reg(a0));
+    call.leave(a1, as<Ctor2Frame>(call.sp())->cieEhPtr);
+    as<Ctor2Frame>(call.sp())->stateRetaddrColumn = call.reg(a0);
     call.leave(v1, call.reg(s2) - call.reg(v1));
     call.leave(v0, call.read<uint32_t>(call.reg(v1)));
     call.leave(v1, call.reg(v1) + call.reg(v0));
     call.leave(s1, call.reg(v1) + 4);
     call.leave(v0, call.reg64(s0) < call.reg64(s1));
-    call.write<uint32_t>(call.sp() + 0x24, call.reg(a1));
+    as<Ctor2Frame>(call.sp())->stateEhPtr = call.reg(a1);
     if (call.reg64(v0) == 0)
         goto cieDone;
     call.leave(s3, call.reg(s2) + 0x10);
-    call.leave(s5, call.sp() + 0x300);
+    call.leave(s5, call.sp() + offsetof(Ctor2Frame, frameStateCopyEnd));
     call.move(a0, s0);
 cieLoop:
     call.move(a1, s4);
@@ -1624,12 +1628,12 @@ cieInsn:
         if (call.checkpoint(32, kCieLoop)) return;
         goto cieLoop;
     }
-    call.leave(a0, call.read<uint32_t>(call.sp()));
+    call.leave(a0, as<Ctor2Frame>(call.sp())->cieAugmentation);
     goto fdeInstructions;
 cieDone:
     call.leave(s3, call.reg(s2) + 0x10);
-    call.leave(s5, call.sp() + 0x300);
-    call.leave(a0, call.read<uint32_t>(call.sp()));
+    call.leave(s5, call.sp() + offsetof(Ctor2Frame, frameStateCopyEnd));
+    call.leave(a0, as<Ctor2Frame>(call.sp())->cieAugmentation);
 fdeInstructions:
     call.leave(v1, 0x7a);
     call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(call.read<uint8_t>(call.reg(a0)))));
@@ -1637,10 +1641,10 @@ fdeInstructions:
     if (call.reg64(v0) != call.reg64(v1))
         goto fdeRange;
     call.move(a0, s0);
-    call.leave(a1, call.sp() + 0x320);
+    call.leave(a1, call.sp() + offsetof(Ctor2Frame, fdeAugmentationLength));
     if (call.callGuest(8, kDecodeUleb128, kAugmentationLength)) return;
 augmentationLength:
-    call.leave(v1, call.read<uint32_t>(call.sp() + 0x320));
+    call.leave(v1, as<Ctor2Frame>(call.sp())->fdeAugmentationLength);
     call.leave(s0, call.reg(v0) + call.reg(v1));
 fdeRange:
     call.leave(v0, call.read<uint32_t>(call.reg(s2)));
@@ -1648,14 +1652,14 @@ fdeRange:
     call.leave(v0, call.reg(s2) + call.reg(v0));
     call.leave(s1, call.reg(v0) + 4);
     call.leave(v0, call.reg64(s0) < call.reg64(s1));
-    call.write<uint32_t>(call.sp() + 0x324, call.reg(a1));
+    as<Ctor2Frame>(call.sp())->location = call.reg(a1);
     if (call.reg64(v0) == 0)
         goto copyState;
     call.leave(v0, call.reg64(s6) < call.reg64(a1));
     call.move(a0, s4);
     if (call.reg64(v0) != 0)
         goto startCopy;
-    call.leave(s2, call.sp() + 0x324);
+    call.leave(s2, call.sp() + offsetof(Ctor2Frame, location));
     call.move(a0, s0);
 fdeLoop:
     call.move(a1, s4);
@@ -1667,7 +1671,7 @@ fdeInsn:
     call.leave(v0, call.reg64(s0) < call.reg64(s1));
     {
         const bool c = call.reg64(v0) == 0;
-        call.leave(v0, call.read<uint32_t>(call.sp() + 0x324));
+        call.leave(v0, as<Ctor2Frame>(call.sp())->location);
         if (c)
             goto copyState;
     }
@@ -1704,15 +1708,15 @@ copyWords:
     call.write<uint64_t>(call.reg(v0) + 8, call.reg64(a1));
     call.move(v0, s7);
 done:
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x3b0));
-    call.leave64(s7, call.read<uint64_t>(call.sp() + 0x3a0));
-    call.leave64(s6, call.read<uint64_t>(call.sp() + 0x390));
-    call.leave64(s5, call.read<uint64_t>(call.sp() + 0x380));
-    call.leave64(s4, call.read<uint64_t>(call.sp() + 0x370));
-    call.leave64(s3, call.read<uint64_t>(call.sp() + 0x360));
-    call.leave64(s2, call.read<uint64_t>(call.sp() + 0x350));
-    call.leave64(s1, call.read<uint64_t>(call.sp() + 0x340));
-    call.leave64(s0, call.read<uint64_t>(call.sp() + 0x330));
+    call.leave64(ra, as<Ctor2Frame>(call.sp())->savedRa);
+    call.leave64(s7, as<Ctor2Frame>(call.sp())->savedS7);
+    call.leave64(s6, as<Ctor2Frame>(call.sp())->savedS6);
+    call.leave64(s5, as<Ctor2Frame>(call.sp())->savedS5);
+    call.leave64(s4, as<Ctor2Frame>(call.sp())->savedS4);
+    call.leave64(s3, as<Ctor2Frame>(call.sp())->savedS3);
+    call.leave64(s2, as<Ctor2Frame>(call.sp())->savedS2);
+    call.leave64(s1, as<Ctor2Frame>(call.sp())->savedS1);
+    call.leave64(s0, as<Ctor2Frame>(call.sp())->savedS0);
     call.leave(sp, call.sp() + 0x3c0);
     return;
 }

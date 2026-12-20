@@ -2,11 +2,13 @@
 // tools/tmb_decomp_simple.py), smoothEasyIn and the reach tests written by hand from the lifted routines.
 #include "symbols.h"
 #include "tmb/decomp/routine.h"
+#include "frames/smooth.h"
 #include "records/SmoothDat.h"
 #include "bozo/recomp.h"
 
 namespace sym = tmb::decomp::symbols;
 using tmb::decomp::Call;
+using namespace tmb::decomp::frames;
 using tmb::decomp::as;
 using tmb::decomp::records::SmoothDat;
 
@@ -560,18 +562,18 @@ arrived:
     call.write<uint32_t>(call.reg(v0), 0);
     call.leave(v0, as<SmoothDat>(call.reg(s0))->isAngle);
 bound:
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x10));
+    call.leave64(ra, as<SmoothEasyOutEasyInFrame>(call.sp())->savedRa);
     if (call.reg64(v0) == 0)
         goto done;
     call.leave(a0, call.reg(s0) + 8);
-    call.leave64(s0, call.read<uint64_t>(call.sp()));
+    call.leave64(s0, as<SmoothEasyOutEasyInFrame>(call.sp())->savedS0);
     call.leave(sp, call.sp() + 0x20);
     call.jumpGuest(kBoundFAngle);
     return;
 same:
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x10));
+    call.leave64(ra, as<SmoothEasyOutEasyInFrame>(call.sp())->savedRa);
 done:
-    call.leave64(s0, call.read<uint64_t>(call.sp()));
+    call.leave64(s0, as<SmoothEasyOutEasyInFrame>(call.sp())->savedS0);
     call.leave(sp, call.sp() + 0x20);
     return;
 }

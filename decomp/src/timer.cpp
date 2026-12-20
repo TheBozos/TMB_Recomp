@@ -5,6 +5,10 @@
 #include "smalldata.h"
 using tmb::decomp::sdata;
 #include "tmb/decomp/routine.h"
+#include "frames/timer.h"
+using tmb::decomp::Call;
+using tmb::decomp::as;
+using namespace tmb::decomp::frames;
 #include "tmb/decomp/lifted.h"
 #include "bozo/recomp.h"
 
@@ -276,7 +280,7 @@ TMB_ROUTINE(0x1f6788, "timerInit__Fi", calls, none)
     call.leave(sp, call.sp() - 0x10);
     call.leave(v0, 1);
     call.leave(v1, 0x3c);
-    call.write<uint64_t>(call.sp(), call.reg64(ra));
+    as<TimerInitFrame>(call.sp())->savedRa = call.reg64(ra);
     sdata->fieldsLastFrame = call.reg(v0);
     sdata->updateRate = call.reg(v1);
     sdata->totalTics = 0;
@@ -294,7 +298,7 @@ rateSet:
     call.leave64(v0, call.reg64(v0) | 0x10ull);
     call.leave(v1, 0x10000000);
     tmb::decomp::lifted::st<uint32_t>(call, call.reg(v0), call.reg(a0)); // T0_MODE
-    call.leave64(ra, call.read<uint64_t>(call.sp()));
+    call.leave64(ra, as<TimerInitFrame>(call.sp())->savedRa);
     tmb::decomp::lifted::st<uint32_t>(call, call.reg(v1), 0); // T0_COUNT
     call.leave(sp, call.sp() + 0x10);
     return;
@@ -352,11 +356,11 @@ TMB_ROUTINE(0x1f6918, "timerWaitForMinUpdateRate__FPUi", calls, none)
     call.leave(sp, call.sp() - 0x30);
     call.leave(v0, sdata->oldFieldCount);
     sdata->oldFieldCount = call.reg(v1);
-    call.write<uint64_t>(call.sp() + 0x10, call.reg64(vsyncOdd));
+    as<TimerWaitForMinUpdateRateFrame>(call.sp())->savedS1 = call.reg64(vsyncOdd);
     call.leave(v1, call.reg(v1) - call.reg(v0));
-    call.write<uint64_t>(call.sp(), call.reg64(waitsLeft));
+    as<TimerWaitForMinUpdateRateFrame>(call.sp())->savedS0 = call.reg64(waitsLeft);
     call.move(vsyncOdd, a0);
-    call.write<uint64_t>(call.sp() + 0x20, call.reg64(ra));
+    as<TimerWaitForMinUpdateRateFrame>(call.sp())->savedRa = call.reg64(ra);
     call.leave(waitsLeft, 0xf);
     sdata->fieldsLastFrame = call.reg(v1);
     if (static_cast<int64_t>(call.reg64(v1)) > 0)
@@ -437,9 +441,9 @@ addTics:
     sdata->totalTics = call.reg(v1);
     if (call.callGuest(8, kTimerGetCurTics, kHaveTics)) return;
 haveTics:
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x20));
-    call.leave64(vsyncOdd, call.read<uint64_t>(call.sp() + 0x10));
-    call.leave64(waitsLeft, call.read<uint64_t>(call.sp()));
+    call.leave64(ra, as<TimerWaitForMinUpdateRateFrame>(call.sp())->savedRa);
+    call.leave64(vsyncOdd, as<TimerWaitForMinUpdateRateFrame>(call.sp())->savedS1);
+    call.leave64(waitsLeft, as<TimerWaitForMinUpdateRateFrame>(call.sp())->savedS0);
     sdata->begFrameTics = call.reg(v0);
     call.leave(sp, call.sp() + 0x30);
     return;

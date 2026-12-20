@@ -1,5 +1,7 @@
 // TMB decompilation: tankcar. Written by hand from the lifted routines; the rest stays lifted.
 #include "symbols.h"
+#include "records/GameConst.h"
+using tmb::decomp::records::GameConst;
 #include "records/GameBss.h"
 #include "records/LeftTrackHandle.h"
 #include "records/RightTrackHandle.h"
@@ -11,12 +13,14 @@ using tmb::decomp::records::RightTrackHandle;
 using tmb::decomp::as;
 using tmb::decomp::records::Vehicle;
 #include "tmb/decomp/routine.h"
+#include "frames/tankcar.h"
 #include "bozo/recomp.h"
 
 #include <cstdint>
 
 namespace sym = tmb::decomp::symbols;
 using tmb::decomp::Call;
+using namespace tmb::decomp::frames;
 
 // void Vehicle::tankCarInit(void): gets the tank's two track animations for the car's player (+0x20a4; 12-byte
 // handles): leftTrackHandle (animation 0x180, frame 0x1a) and rightTrackHandle (0x180, frame 0x1b); each found handle
@@ -99,7 +103,7 @@ afterAnimationGetHandle2:
     call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(v0), call.reg(s2)));
     call.leave(a0, call.reg(v1) + call.reg(s1));
     call.leave(v1, as<RightTrackHandle>(call.reg(a0))->animSet);
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x30));
+    call.leave64(ra, as<VehicleTankCarInitFrame>(call.sp())->savedRa);
     if (call.reg64(v1) == 0)
         goto done;
     call.leave(a1, 1);
@@ -113,9 +117,9 @@ afterAnimationLoop2:
     call.jumpGuest(kAnimationStart);
     return;
 done:
-    call.leave64(s2, call.read<uint64_t>(call.sp() + 0x20));
-    call.leave64(s1, call.read<uint64_t>(call.sp() + 0x10));
-    call.leave64(s0, call.read<uint64_t>(call.sp()));
+    call.leave64(s2, as<VehicleTankCarInitFrame>(call.sp())->savedS2);
+    call.leave64(s1, as<VehicleTankCarInitFrame>(call.sp())->savedS1);
+    call.leave64(s0, as<VehicleTankCarInitFrame>(call.sp())->savedS0);
     call.leave(sp, call.sp() + 0x40);
     return;
 }
@@ -184,8 +188,8 @@ TMB_ROUTINE(0x188ca8, "tankCarUpdateTrack__7Vehicle", calls, none)
     // leftTrackHandle;
     call.leave(s2, 0xc);
     call.move(s1, a0);
-    call.write<uint32_t>(call.sp() + 0x78, f[21]);
-    call.write<uint32_t>(call.sp() + 0x70, f[20]);
+    as<VehicleTankCarUpdateTrackFrame>(call.sp())->savedF21 = f[21];
+    as<VehicleTankCarUpdateTrackFrame>(call.sp())->savedF20 = f[20];
     call.leave(v0, as<Vehicle>(call.reg(s1))->carId);
     call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(v0), call.reg(s2)));
     call.leave(a0, call.reg(v1) + call.reg(s3));
@@ -196,7 +200,7 @@ TMB_ROUTINE(0x188ca8, "tankCarUpdateTrack__7Vehicle", calls, none)
     call.leave(s0, call.reg(s5) - 0x1c78);
     call.leave(v0, call.reg(v1) + call.reg(s0));
     call.leave(v1, as<RightTrackHandle>(call.reg(v0))->animSet);
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x60));
+    call.leave64(ra, as<VehicleTankCarUpdateTrackFrame>(call.sp())->savedRa);
     if (call.reg64(v1) == 0)
         goto noRight;
     call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(as<Vehicle>(call.reg(s1))->flags478Byte4)));
@@ -205,17 +209,17 @@ TMB_ROUTINE(0x188ca8, "tankCarUpdateTrack__7Vehicle", calls, none)
      if (call.callGuest(8, kAnimationPause, kAfterAnimationPause)) return;
 afterAnimationPause:
     call.leave(a0, as<Vehicle>(call.reg(s1))->carId);
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x60));
+    call.leave64(ra, as<VehicleTankCarUpdateTrackFrame>(call.sp())->savedRa);
     call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(a0), call.reg(s2)));
-    call.leave64(s5, call.read<uint64_t>(call.sp() + 0x50));
-    call.leave64(s4, call.read<uint64_t>(call.sp() + 0x40));
-    call.leave64(s3, call.read<uint64_t>(call.sp() + 0x30));
-    call.leave64(s2, call.read<uint64_t>(call.sp() + 0x20));
+    call.leave64(s5, as<VehicleTankCarUpdateTrackFrame>(call.sp())->savedS5);
+    call.leave64(s4, as<VehicleTankCarUpdateTrackFrame>(call.sp())->savedS4);
+    call.leave64(s3, as<VehicleTankCarUpdateTrackFrame>(call.sp())->savedS3);
+    call.leave64(s2, as<VehicleTankCarUpdateTrackFrame>(call.sp())->savedS2);
     call.leave(a0, call.reg(v0) + call.reg(s0));
-    call.leave64(s1, call.read<uint64_t>(call.sp() + 0x10));
-    call.leave64(s0, call.read<uint64_t>(call.sp()));
-    f[21] = call.read<uint32_t>(call.sp() + 0x78);
-    f[20] = call.read<uint32_t>(call.sp() + 0x70);
+    call.leave64(s1, as<VehicleTankCarUpdateTrackFrame>(call.sp())->savedS1);
+    call.leave64(s0, as<VehicleTankCarUpdateTrackFrame>(call.sp())->savedS0);
+    f[21] = as<VehicleTankCarUpdateTrackFrame>(call.sp())->savedF21;
+    f[20] = as<VehicleTankCarUpdateTrackFrame>(call.sp())->savedF20;
     call.leave(sp, call.sp() + 0x80);
     call.jumpGuest(kAnimationPause);
     return;
@@ -278,7 +282,7 @@ checkBrake:
     call.leave(v0, call.reg(v0) + call.reg(s0));
     f[13] = f[13] ^ 0x80000000;
     f[15] = call.read<uint32_t>(0x4f93b8); // 0.01f
-    f[12] = call.read<uint32_t>(call.reg(v0));
+    f[12] = as<GameConst>(call.reg(v0) - 0x14c3c)->EXCEPTION_TABLE_4f6e14[2410];
     goto ease;
 checkStop:
     call.leave(v0, as<Vehicle>(call.reg(s1))->padDriveByte4);
@@ -418,31 +422,31 @@ afterAnimationSetSpeed:
     call.leave(a0, as<Vehicle>(call.reg(s1))->carId);
     call.leave(v0, call.reg(s5) - 0x1c78);
     f[12] = f[20] & 0x7FFFFFFFu;
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x60));
+    call.leave64(ra, as<VehicleTankCarUpdateTrackFrame>(call.sp())->savedRa);
     call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(a0), call.reg(s0)));
-    call.leave64(s5, call.read<uint64_t>(call.sp() + 0x50));
-    call.leave64(s4, call.read<uint64_t>(call.sp() + 0x40));
-    call.leave64(s3, call.read<uint64_t>(call.sp() + 0x30));
-    call.leave64(s2, call.read<uint64_t>(call.sp() + 0x20));
-    call.leave64(s1, call.read<uint64_t>(call.sp() + 0x10));
+    call.leave64(s5, as<VehicleTankCarUpdateTrackFrame>(call.sp())->savedS5);
+    call.leave64(s4, as<VehicleTankCarUpdateTrackFrame>(call.sp())->savedS4);
+    call.leave64(s3, as<VehicleTankCarUpdateTrackFrame>(call.sp())->savedS3);
+    call.leave64(s2, as<VehicleTankCarUpdateTrackFrame>(call.sp())->savedS2);
+    call.leave64(s1, as<VehicleTankCarUpdateTrackFrame>(call.sp())->savedS1);
     call.leave(a0, call.reg(a0) + call.reg(v0));
-    call.leave64(s0, call.read<uint64_t>(call.sp()));
-    f[21] = call.read<uint32_t>(call.sp() + 0x78);
-    f[20] = call.read<uint32_t>(call.sp() + 0x70);
+    call.leave64(s0, as<VehicleTankCarUpdateTrackFrame>(call.sp())->savedS0);
+    f[21] = as<VehicleTankCarUpdateTrackFrame>(call.sp())->savedF21;
+    f[20] = as<VehicleTankCarUpdateTrackFrame>(call.sp())->savedF20;
     call.leave(sp, call.sp() + 0x80);
     call.jumpGuest(kAnimationSetSpeed);
     return;
 noLeft:
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x60));
+    call.leave64(ra, as<VehicleTankCarUpdateTrackFrame>(call.sp())->savedRa);
 noRight:
-    call.leave64(s5, call.read<uint64_t>(call.sp() + 0x50));
-    call.leave64(s4, call.read<uint64_t>(call.sp() + 0x40));
-    call.leave64(s3, call.read<uint64_t>(call.sp() + 0x30));
-    call.leave64(s2, call.read<uint64_t>(call.sp() + 0x20));
-    call.leave64(s1, call.read<uint64_t>(call.sp() + 0x10));
-    call.leave64(s0, call.read<uint64_t>(call.sp()));
-    f[21] = call.read<uint32_t>(call.sp() + 0x78);
-    f[20] = call.read<uint32_t>(call.sp() + 0x70);
+    call.leave64(s5, as<VehicleTankCarUpdateTrackFrame>(call.sp())->savedS5);
+    call.leave64(s4, as<VehicleTankCarUpdateTrackFrame>(call.sp())->savedS4);
+    call.leave64(s3, as<VehicleTankCarUpdateTrackFrame>(call.sp())->savedS3);
+    call.leave64(s2, as<VehicleTankCarUpdateTrackFrame>(call.sp())->savedS2);
+    call.leave64(s1, as<VehicleTankCarUpdateTrackFrame>(call.sp())->savedS1);
+    call.leave64(s0, as<VehicleTankCarUpdateTrackFrame>(call.sp())->savedS0);
+    f[21] = as<VehicleTankCarUpdateTrackFrame>(call.sp())->savedF21;
+    f[20] = as<VehicleTankCarUpdateTrackFrame>(call.sp())->savedF20;
     call.leave(sp, call.sp() + 0x80);
     return;
 }

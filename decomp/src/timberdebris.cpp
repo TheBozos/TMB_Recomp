@@ -9,6 +9,7 @@ using tmb::decomp::records::TheGame;
 using tmb::decomp::sdata;
 #include "tmb/decomp/ps2float.h"
 #include "tmb/decomp/routine.h"
+#include "frames/timberdebris.h"
 #include "records/HierCsPool.h"
 #include "records/TimberDebrisPool.h"
 #include "records/TimberDebris.h"
@@ -19,6 +20,7 @@ using tmb::decomp::sdata;
 namespace sym = tmb::decomp::symbols;
 namespace ps2 = tmb::decomp::ps2;
 using tmb::decomp::Call;
+using namespace tmb::decomp::frames;
 using tmb::decomp::records::HierCsPool;
 using tmb::decomp::records::TimberDebrisPool;
 using tmb::decomp::records::TimberDebris;
@@ -454,7 +456,7 @@ TMB_ROUTINE(0x189650, "BlowDebris__16TimberDebrisPoolP12DestructiblefP8_fvectorP
     }
     call.open64(0x70, {{s3, 0x40}, {s2, 0x30}, {s1, 0x20}, {ra, 0x50}, {s0, 0x10}});
     f[0] = call.read<uint32_t>(0x4f93dc); // 0.01f
-    call.write<uint32_t>(call.sp() + 0x60, f[20]);
+    as<TimberDebrisPoolBlowDebrisFrame>(call.sp())->savedF20 = f[20];
     f[20] = f[12];
     bozo::fcompare(ctx, bozo::ps2f::lt(f[20], f[0]));
     call.move(s2, a1);
@@ -539,12 +541,12 @@ afterMathfScaleVector:
     call.move(a1, sp);
     if (call.callGuest(8, kResolveCollision, kAfterResolveCollision)) return;
 afterResolveCollision:
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x50));
-    call.leave64(s3, call.read<uint64_t>(call.sp() + 0x40));
-    call.leave64(s2, call.read<uint64_t>(call.sp() + 0x30));
-    call.leave64(s1, call.read<uint64_t>(call.sp() + 0x20));
-    call.leave64(s0, call.read<uint64_t>(call.sp() + 0x10));
-    f[20] = call.read<uint32_t>(call.sp() + 0x60);
+    call.leave64(ra, as<TimberDebrisPoolBlowDebrisFrame>(call.sp())->savedRa);
+    call.leave64(s3, as<TimberDebrisPoolBlowDebrisFrame>(call.sp())->savedS3);
+    call.leave64(s2, as<TimberDebrisPoolBlowDebrisFrame>(call.sp())->savedS2);
+    call.leave64(s1, as<TimberDebrisPoolBlowDebrisFrame>(call.sp())->savedS1);
+    call.leave64(s0, as<TimberDebrisPoolBlowDebrisFrame>(call.sp())->savedS0);
+    f[20] = as<TimberDebrisPoolBlowDebrisFrame>(call.sp())->savedF20;
     call.leave(sp, call.sp() + 0x70);
     return;
 }
@@ -616,8 +618,8 @@ TMB_ROUTINE(0x189948, "Update__12TimberDebris", calls, none)
     }
     call.open64(0xc0, {{s1, 0x60}, {ra, 0xa0}, {s4, 0x90}, {s3, 0x80}, {s2, 0x70}, {s0, 0x50}});
     call.move(s1, a0);
-    call.write<uint32_t>(call.sp() + 0xb8, f[21]);
-    call.write<uint32_t>(call.sp() + 0xb0, f[20]);
+    as<TimberDebrisUpdateFrame>(call.sp())->savedF21 = f[21];
+    as<TimberDebrisUpdateFrame>(call.sp())->savedF20 = f[20];
     call.leave(v1, as<TimberDebris>(call.reg(s1))->state);
     call.leave(v0, static_cast<int64_t>(call.reg64(v1)) < 20);
     {
@@ -631,10 +633,10 @@ TMB_ROUTINE(0x189948, "Update__12TimberDebris", calls, none)
     call.leave(v1, call.reg(v0) - 0x52c0);
     call.leave64(a2, call.read<uint64_t>(call.reg(v1) + 8));
     call.move(a0, s4);
-    call.write<uint64_t>(call.sp(), call.reg64(a1));
+    as<TimberDebrisUpdateFrame>(call.sp())->gravityXY = call.reg64(a1);
     call.leave(s3, call.reg(s1) + 0x70);
     call.move(a1, sp);
-    call.write<uint64_t>(call.sp() + 8, call.reg64(a2));
+    as<TimberDebrisUpdateFrame>(call.sp())->gravityZW = call.reg64(a2);
     if (call.callGuest(8, kApplyWorldForce, kAfterApplyWorldForce)) return;
 afterApplyWorldForce:
     f[21] = 0;
@@ -657,7 +659,7 @@ afterClearForces:
     if (call.callGuest(8, kMathfDotProduct, kAfterMathfDotProduct)) return;
 afterMathfDotProduct:
     f[12] = call.read<uint32_t>(0x4f93ec); // 0.02f
-    call.leave(s0, call.sp() + 0x10);
+    call.leave(s0, call.sp() + offsetof(TimberDebrisUpdateFrame, upVelocity));
     call.leave(a1, as<TimberDebris>(call.reg(s1))->cs);
     call.move(a0, s0);
     f[12] = bozo::fmul(ctx, f[0], f[12]);
@@ -670,7 +672,7 @@ afterMathfScaleVector1:
     if (call.callGuest(8, kMathfSubVector, kAfterMathfSubVector)) return;
 afterMathfSubVector:
     call.leave(a1, as<TimberDebris>(call.reg(s1))->cs);
-    call.leave(s2, call.sp() + 0x20);
+    call.leave(s2, call.sp() + offsetof(TimberDebrisUpdateFrame, groundNormal));
     call.move(a0, s1);
     call.move(a2, s2);
     call.leave(a1, call.reg(a1) + 0x10);
@@ -690,7 +692,7 @@ afterTestHAT1:
     if (call.callGuest(8, kResolveCollision, kAfterResolveCollision1)) return;
 afterResolveCollision1:
     call.leave(a1, as<TimberDebris>(call.reg(s1))->cs);
-    call.leave(s0, call.sp() + 0x30);
+    call.leave(s0, call.sp() + offsetof(TimberDebrisUpdateFrame, abovePoint));
     call.leave(at, 0x41c80000); // 25.0f
     f[12] = call.reg(at);
     call.move(a0, s0);
@@ -721,7 +723,7 @@ afterTestHAT2:
     call.move(a0, s1);
     if (call.callGuest(8, kDeactivate, kAfterDeactivate)) return;
 afterDeactivate:
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0xa0));
+    call.leave64(ra, as<TimberDebrisUpdateFrame>(call.sp())->savedRa);
     goto done;
 bounce:
     bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[20]));
@@ -775,7 +777,7 @@ checkPole:
 afterPlayLightPoleBounceSound:
     f[12] = 0;
     bozo::fcompare(ctx, bozo::ps2f::le(f[20], f[12]));
-    call.leave(s0, call.sp() + 0x40);
+    call.leave(s0, call.sp() + offsetof(TimberDebrisUpdateFrame, liftOffset));
     if (!bozo::fcond(ctx))
         goto aboveGround;
     f[14] = f[20] ^ 0x80000000;
@@ -787,13 +789,13 @@ afterMathfSetFVector:
     call.move(a1, s0);
     if (call.callGuest(8, kDeltaTrans, kAfterDeltaTrans)) return;
 afterDeltaTrans:
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0xa0));
+    call.leave64(ra, as<TimberDebrisUpdateFrame>(call.sp())->savedRa);
     goto done;
 resting:
     call.leave(a0, as<TimberDebris>(call.reg(s1))->cs);
     // type: a0 HierCsPool
     call.leave(v0, as<HierCsPool>(call.reg(a0))->viewBits);
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0xa0));
+    call.leave64(ra, as<TimberDebrisUpdateFrame>(call.sp())->savedRa);
     if (call.reg64(v0) != 0)
         goto done;
     call.leave(v0, call.reg(v1) + 1);
@@ -805,15 +807,15 @@ resting:
     // type: a0 HierCsPool
     as<HierCsPool>(call.reg(a0))->drawMe = 0;
 aboveGround:
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0xa0));
+    call.leave64(ra, as<TimberDebrisUpdateFrame>(call.sp())->savedRa);
 done:
-    call.leave64(s4, call.read<uint64_t>(call.sp() + 0x90));
-    call.leave64(s3, call.read<uint64_t>(call.sp() + 0x80));
-    call.leave64(s2, call.read<uint64_t>(call.sp() + 0x70));
-    call.leave64(s1, call.read<uint64_t>(call.sp() + 0x60));
-    call.leave64(s0, call.read<uint64_t>(call.sp() + 0x50));
-    f[21] = call.read<uint32_t>(call.sp() + 0xb8);
-    f[20] = call.read<uint32_t>(call.sp() + 0xb0);
+    call.leave64(s4, as<TimberDebrisUpdateFrame>(call.sp())->savedS4);
+    call.leave64(s3, as<TimberDebrisUpdateFrame>(call.sp())->savedS3);
+    call.leave64(s2, as<TimberDebrisUpdateFrame>(call.sp())->savedS2);
+    call.leave64(s1, as<TimberDebrisUpdateFrame>(call.sp())->savedS1);
+    call.leave64(s0, as<TimberDebrisUpdateFrame>(call.sp())->savedS0);
+    f[21] = as<TimberDebrisUpdateFrame>(call.sp())->savedF21;
+    f[20] = as<TimberDebrisUpdateFrame>(call.sp())->savedF20;
     call.leave(sp, call.sp() + 0xc0);
     return;
 }

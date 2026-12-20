@@ -7,6 +7,7 @@ using tmb::decomp::records::TheGame;
 #include "smalldata.h"
 using tmb::decomp::sdata;
 #include "tmb/decomp/routine.h"
+#include "frames/clapper.h"
 #include "records/TakeHitDat.h"
 #include "records/Clappers.h"
 #include "records/HdResult.h"
@@ -17,6 +18,7 @@ using tmb::decomp::sdata;
 
 namespace sym = tmb::decomp::symbols;
 using tmb::decomp::Call;
+using namespace tmb::decomp::frames;
 using tmb::decomp::element;
 using tmb::decomp::records::TakeHitDat;
 using tmb::decomp::records::Clappers;
@@ -148,9 +150,9 @@ TMB_ROUTINE(0x115240, "Init__8Clappers", calls, none)
     call.leave(v1, 0x1b0000);
     call.leave(v0, call.reg(v0) + call.reg(v1));
     call.move(s0, a0);
-    call.write<uint32_t>(call.sp() + 0x38, f[21]);
+    as<ClappersInitFrame>(call.sp())->savedF21 = f[21];
     call.leave(a0, 7);
-    call.write<uint32_t>(call.sp() + 0x30, f[20]);
+    as<ClappersInitFrame>(call.sp())->savedF20 = f[20];
     call.leave(v1, as<TheGame>(call.reg(v0) - 0x1b0000)->level);
     call.leave(v0, static_cast<int64_t>(call.reg64(v1)) < 8);
     if (call.reg64(v1) == call.reg64(a0))
@@ -315,11 +317,11 @@ clearHit:
         if (call.checkpoint(32, kClearHit)) return;
         goto clearHit;
     }
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x20));
-    call.leave64(s1, call.read<uint64_t>(call.sp() + 0x10));
-    call.leave64(s0, call.read<uint64_t>(call.sp()));
-    f[21] = call.read<uint32_t>(call.sp() + 0x38);
-    f[20] = call.read<uint32_t>(call.sp() + 0x30);
+    call.leave64(ra, as<ClappersInitFrame>(call.sp())->savedRa);
+    call.leave64(s1, as<ClappersInitFrame>(call.sp())->savedS1);
+    call.leave64(s0, as<ClappersInitFrame>(call.sp())->savedS0);
+    f[21] = as<ClappersInitFrame>(call.sp())->savedF21;
+    f[20] = as<ClappersInitFrame>(call.sp())->savedF20;
     call.leave(sp, call.sp() + 0x40);
     return;
 }
@@ -460,13 +462,13 @@ hitDone:
         if (call.checkpoint(32, kNextHit)) return;
         goto nextHit;
     }
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x30));
+    call.leave64(ra, as<ClappersClapperCheckFrame>(call.sp())->savedRa);
     goto running;
 stage2:
     call.leave(a0, call.reg(s2) + 0x40);
     if (call.callGuest(8, kAnimationIsRunning, kAfterAnimationIsRunning1)) return;
 afterAnimationIsRunning1:
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x30));
+    call.leave64(ra, as<ClappersClapperCheckFrame>(call.sp())->savedRa);
     if (call.reg64(v0) != 0)
         goto running;
     call.leave(v1, 3);
@@ -496,7 +498,7 @@ stage4:
     call.leave(a0, call.reg(s2) + 0x4c);
     if (call.callGuest(8, kAnimationIsRunning, kAfterAnimationIsRunning2)) return;
 afterAnimationIsRunning2:
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x30));
+    call.leave64(ra, as<ClappersClapperCheckFrame>(call.sp())->savedRa);
     if (call.reg64(v0) != 0)
         goto running;
     call.leave(v1, 1);
@@ -525,7 +527,7 @@ stage6:
     call.leave(a0, call.reg(s2) + 0x4c);
     if (call.callGuest(8, kAnimationIsRunning, kAfterAnimationIsRunning3)) return;
 afterAnimationIsRunning3:
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x30));
+    call.leave64(ra, as<ClappersClapperCheckFrame>(call.sp())->savedRa);
     if (call.reg64(v0) != 0)
         goto running;
     call.leave(v0, 1);
@@ -550,11 +552,11 @@ releaseDone:
         goto releaseHit;
     }
 done:
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x30));
+    call.leave64(ra, as<ClappersClapperCheckFrame>(call.sp())->savedRa);
 running:
-    call.leave64(s2, call.read<uint64_t>(call.sp() + 0x20));
-    call.leave64(s1, call.read<uint64_t>(call.sp() + 0x10));
-    call.leave64(s0, call.read<uint64_t>(call.sp()));
+    call.leave64(s2, as<ClappersClapperCheckFrame>(call.sp())->savedS2);
+    call.leave64(s1, as<ClappersClapperCheckFrame>(call.sp())->savedS1);
+    call.leave64(s0, as<ClappersClapperCheckFrame>(call.sp())->savedS0);
     call.leave(sp, call.sp() + 0x40);
     return;
 }
@@ -628,8 +630,8 @@ TMB_ROUTINE(0x1156c0, "ClapperHit__8ClappersP9_hdResultP7Vehicle", calls, none)
     call.open64(0x80, {{s5, 0x50}, {s1, 0x10}, {ra, 0x60}, {s4, 0x40}, {s3, 0x30}, {s2, 0x20}, {s0, 0}});
     // type: a0 Clappers
     call.move(s1, a0);
-    call.write<uint32_t>(call.sp() + 0x78, f[21]);
-    call.write<uint32_t>(call.sp() + 0x70, f[20]);
+    as<ClappersClapperHitFrame>(call.sp())->savedF21 = f[21];
+    as<ClappersClapperHitFrame>(call.sp())->savedF20 = f[20];
     call.leave(v0, as<Clappers>(call.reg(s1))->closed);
     call.leave(s5, 0);
     if (call.reg64(v0) != 0)
@@ -817,15 +819,15 @@ afterClearHits:
 result:
     call.move(v0, s5);
 done:
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x60));
-    call.leave64(s5, call.read<uint64_t>(call.sp() + 0x50));
-    call.leave64(s4, call.read<uint64_t>(call.sp() + 0x40));
-    call.leave64(s3, call.read<uint64_t>(call.sp() + 0x30));
-    call.leave64(s2, call.read<uint64_t>(call.sp() + 0x20));
-    call.leave64(s1, call.read<uint64_t>(call.sp() + 0x10));
-    call.leave64(s0, call.read<uint64_t>(call.sp()));
-    f[21] = call.read<uint32_t>(call.sp() + 0x78);
-    f[20] = call.read<uint32_t>(call.sp() + 0x70);
+    call.leave64(ra, as<ClappersClapperHitFrame>(call.sp())->savedRa);
+    call.leave64(s5, as<ClappersClapperHitFrame>(call.sp())->savedS5);
+    call.leave64(s4, as<ClappersClapperHitFrame>(call.sp())->savedS4);
+    call.leave64(s3, as<ClappersClapperHitFrame>(call.sp())->savedS3);
+    call.leave64(s2, as<ClappersClapperHitFrame>(call.sp())->savedS2);
+    call.leave64(s1, as<ClappersClapperHitFrame>(call.sp())->savedS1);
+    call.leave64(s0, as<ClappersClapperHitFrame>(call.sp())->savedS0);
+    f[21] = as<ClappersClapperHitFrame>(call.sp())->savedF21;
+    f[20] = as<ClappersClapperHitFrame>(call.sp())->savedF20;
     call.leave(sp, call.sp() + 0x80);
     return;
 }

@@ -7,12 +7,14 @@ using tmb::decomp::as;
 using tmb::decomp::records::GameData;
 #include "tmb/decomp/ps2float.h"
 #include "tmb/decomp/routine.h"
+#include "frames/audiodec.h"
 #include "records/AudioDec.h"
 #include "bozo/recomp.h"
 
 namespace sym = tmb::decomp::symbols;
 namespace ps2 = tmb::decomp::ps2;
 using tmb::decomp::Call;
+using namespace tmb::decomp::frames;
 using tmb::decomp::records::AudioDec;
 
 // audioDecBeginPut(P8AudioDecPPUcPiT1T2)
@@ -445,12 +447,12 @@ presetDivided:
     bozo::div(ctx->hi, ctx->lo, call.reg(v1), call.reg(v0));
     call.leave(a0, as<GameData>(call.reg(s0) - 0x28fe48)->audioDec[17]);
     call.leave(v0, call.reg(v0) - call.reg(v1));
-    call.write<uint32_t>(call.sp() + 8, 0);
-    call.write<uint32_t>(call.sp() + 4, call.reg(v0));
-    call.write<uint32_t>(call.sp() + 0xc, 0);
+    as<AudioDecSendToIOPFrame>(call.sp())->iopArea1 = 0;
+    as<AudioDecSendToIOPFrame>(call.sp())->iopArea0Size = call.reg(v0);
+    as<AudioDecSendToIOPFrame>(call.sp())->iopArea1Size = 0;
     call.leave64(a1, ctx->hi);
     call.leave(a0, call.reg(a0) + call.reg(a1));
-    call.write<uint32_t>(call.sp(), call.reg(a0));
+    as<AudioDecSendToIOPFrame>(call.sp())->iopArea0 = call.reg(a0);
     goto areaReady;
 playing:
      if (call.callGuest(8, kSndGetTransStatus, kAfterSndGetTransStatus)) return;
@@ -490,9 +492,9 @@ haveCount:
     }
 readDivided:
     call.leave(v1, static_cast<uint32_t>(static_cast<int32_t>(call.reg(v1)) >> 10));
-    call.leave(t4, call.read<uint32_t>(call.sp() + 4));
+    call.leave(t4, as<AudioDecSendToIOPFrame>(call.sp())->iopArea0Size);
     call.leave(v1, call.reg(v1) << 10);
-    call.leave(t5, call.read<uint32_t>(call.sp() + 0xc));
+    call.leave(t5, as<AudioDecSendToIOPFrame>(call.sp())->iopArea1Size);
     call.leave(t2, as<GameData>(call.reg(s0) - 0x28fe48)->audioDec[12]);
     call.leave(a0, call.reg(t4) + call.reg(t5));
     call.leave(a0, static_cast<int64_t>(call.reg64(a0)) < 1024);
@@ -512,9 +514,9 @@ readDivided:
         call.leave(a0, as<AudioDec>(call.reg(s0))->iopLastPos);
         goto account;
     }
-    call.leave(a2, call.read<uint32_t>(call.sp() + 8));
+    call.leave(a2, as<AudioDecSendToIOPFrame>(call.sp())->iopArea1);
     call.move(a1, t4);
-    call.leave(a0, call.read<uint32_t>(call.sp()));
+    call.leave(a0, as<AudioDecSendToIOPFrame>(call.sp())->iopArea0);
     call.move(a3, t5);
     if (call.callGuest(8, kSendToIOP2area, kAfterSendToIOP2area)) return;
 afterSendToIOP2area:
@@ -800,17 +802,17 @@ TMB_ROUTINE(0x201238, "sendToIOP__FiPUci", calls, none)
     call.open64(0x40, {{s1, 0x20}, {ra, 0x30}});
     call.move(v0, a0);
     call.move(s1, a2);
-    call.write<uint64_t>(call.sp() + 0x10, call.reg64(s0));
+    as<SendToIOPFrame>(call.sp())->savedS0 = call.reg64(s0);
     if (static_cast<int64_t>(call.reg64(s1)) > 0)
         goto send;
     call.leave(v0, 0);
     goto finish;
 send:
-    call.write<uint32_t>(call.sp(), call.reg(a1));
+    as<SendToIOPFrame>(call.sp())->dmaData = call.reg(a1);
     call.leave(a0, 0);
-    call.write<uint32_t>(call.sp() + 4, call.reg(v0));
-    call.write<uint32_t>(call.sp() + 8, call.reg(s1));
-    call.write<uint32_t>(call.sp() + 0xc, 0);
+    as<SendToIOPFrame>(call.sp())->dmaAddr = call.reg(v0);
+    as<SendToIOPFrame>(call.sp())->dmaSize = call.reg(s1);
+    as<SendToIOPFrame>(call.sp())->dmaMode = 0;
     if (call.callGuest(8, kFlushCache, kAfterFlushCache)) return;
 afterFlushCache:
     call.move(a0, sp);

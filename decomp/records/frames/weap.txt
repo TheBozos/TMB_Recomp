@@ -1,0 +1,449 @@
+# weap.cpp's stack frames: offsets from sp once the routine opened its frame
+frame ClearWreckingBallReticle__7WeaponsP6Weapon WeaponsClearWreckingBallReticleFrame 30
+0 uint32_t stepX the speed's x scaled by the fields (float)
+4 uint32_t stepY the speed's y scaled by the fields (float)
+
+frame CreateFire__7WeaponsP8_fvectorfiT1f WeaponsCreateFireFrame 40
+30 uint32_t savedF20 callee-saved (float)
+
+frame WreckingBallHD__6Weapon WeaponWreckingBallHDFrame 80
+40 uint32_t vehicleIndex the hit car's index, from IsInteractiveAVehicle
+
+frame InitWeaponsBefore__7Weapons WeaponsInitWeaponsBeforeFrame 70
+60 uint32_t savedF20 callee-saved (float)
+
+frame CopHD__6Weapon WeaponCopHDFrame b0
+3c uint16_t hitHandle the hit interactive (HdResult +0x2c of the result at sp+0x10), 0 for none
+40 int8_t hit the result's hit byte (HdResult +0x30)
+50 uint32_t vehicleIndex the hit car's index, from IsInteractiveAVehicle
+10 uint8_t[64] hitResult s0: the HdResult the collision test fills (hit point, normal, +0x2c handle, +0x30 hit)
+
+frame CreateWeaponFx__7WeaponsP6Weaponf WeaponsCreateWeaponFxFrame 90
+0 uint64_t savedS0 callee-saved
+10 uint64_t savedS1 callee-saved
+20 uint64_t savedS2 callee-saved
+30 uint64_t savedS3 callee-saved
+40 uint64_t savedS4 callee-saved
+50 uint64_t savedS5 callee-saved
+60 uint64_t savedRa callee-saved
+70 uint32_t savedF20 callee-saved (float)
+78 uint32_t savedF21 callee-saved (float)
+80 uint32_t savedF22 callee-saved (float)
+
+frame ChargerHD__6Weapon WeaponChargerHDFrame c0
+3c uint16_t hitHandle the hit interactive (HdResult +0x2c of the result at sp+0x10)
+40 int8_t hit the result's hit byte (HdResult +0x30)
+50 uint32_t vehicleIndex the hit car's index, from isInteractiveAVehicle
+10 uint8_t[64] hitResult the HdResult the collision test fills (hit point, normal, +0x2c handle, +0x30 hit)
+
+frame CheckIgnoreHit__6WeaponP9_hdResult WeaponCheckIgnoreHitFrame 50
+40 uint64_t savedRa callee-saved
+
+frame DropMineHD__6Weapon WeaponDropMineHDFrame b0
+3c uint16_t hitHandle the hit interactive (HdResult +0x2c of the result at sp+0x10)
+40 int8_t hit the result's hit byte (HdResult +0x30)
+50 uint32_t vehicleIndex the hit car's index, from isInteractiveAVehicle
+a0 uint64_t savedRa callee-saved
+10 uint8_t[64] hitResult the HdResult hdPntSphereTest fills (hit point, normal, +0x2c handle, +0x30 hit)
+
+frame UpdateRotation__6Weapon WeaponUpdateRotationFrame 40
+0 uint64_t savedS0 callee-saved
+10 uint64_t savedRa callee-saved
+20 uint32_t savedF20 callee-saved (float)
+28 uint32_t savedF21 callee-saved (float)
+30 uint32_t savedF22 callee-saved (float)
+
+frame SpectreHD__6Weapon WeaponSpectreHDFrame c0
+3c uint16_t hitHandle the hit interactive (HdResult +0x2c of the result at sp+0x10)
+40 int8_t hit the result's hit byte (HdResult +0x30)
+40 uint8_t hitClear the hit byte, cleared
+41 int8_t csHit the result's csHit byte (HdResult +0x31)
+43 uint8_t volumeKind the result's volume kind (HdResult +0x33)
+50 uint32_t vehicleIndex the hit car's index, from isInteractiveAVehicle
+10 uint8_t[64] hitResult the HdResult the collision test fills (hit point, normal, +0x2c handle, +0x30 hit)
+
+frame CreateStaticWeapon__7WeaponsiP7VehicleT2P8_fvectorT4i WeaponsCreateStaticWeaponFrame a0
+0 uint64_t savedS0 callee-saved
+10 uint64_t savedS1 callee-saved
+20 uint64_t savedS2 callee-saved
+30 uint64_t savedS3 callee-saved
+40 uint64_t savedS4 callee-saved
+50 uint64_t savedS5 callee-saved
+60 uint64_t savedS6 callee-saved
+70 uint64_t savedS7 callee-saved
+80 uint64_t savedRa callee-saved
+90 uint32_t savedF20 callee-saved (float)
+
+frame MachineGunHD__6Weapon WeaponMachineGunHDFrame 110
+3c uint16_t hitHandle the hit interactive (HdResult +0x2c of the result at sp+0x10)
+3e uint16_t hitSurface the result's surface (HdResult +0x2e)
+40 int8_t hit the result's hit byte (HdResult +0x30)
+43 int8_t volumeKind the result's volume kind (HdResult +0x33)
+10 uint8_t[64] hitResult s7: the HdResult the collision test fills (hit point, normal, +0x2c handle, +0x30 hit)
+20 uint32_t[4] hitNormal s0: the result's normal (HdResult +0x10), reflects the shot
+50 uint32_t[4] shotDirection s2: the model's position less the weapon's (+0x80) (mathfSubVector)
+60 uint32_t[4] normalPart s1: hitNormal * 2 dot(shotDirection, hitNormal) (mathfScaleVector)
+70 uint32_t[4] reflectedDirection s0: shotDirection - normalPart, normalized; the spark fx's matrix (mathfMatrixFromNormal)
+
+frame SpikeHD__6Weapon WeaponSpikeHDFrame d0
+3c uint16_t hitHandle the hit interactive (HdResult +0x2c of the result at sp+0x10)
+40 int8_t hit the result's hit byte (HdResult +0x30)
+50 uint32_t vehicleIndex the hit car's index, from isInteractiveAVehicle
+60 uint64_t savedS0 callee-saved
+70 uint64_t savedS1 callee-saved
+80 uint64_t savedS2 callee-saved
+90 uint64_t savedS3 callee-saved
+a0 uint64_t savedS4 callee-saved
+b0 uint64_t savedRa callee-saved
+c0 uint32_t savedF20 callee-saved (float)
+10 uint8_t[64] hitResult the HdResult the collision test fills (hit point, normal, +0x2c handle, +0x30 hit)
+
+frame UpdateErraticity__6Weapon WeaponUpdateErraticityFrame 40
+0 uint64_t savedS0 callee-saved
+10 uint64_t savedRa callee-saved
+20 uint32_t savedF20 callee-saved (float)
+28 uint32_t savedF21 callee-saved (float)
+30 uint32_t savedF22 callee-saved (float)
+
+frame HalHD__6Weapon WeaponHalHDFrame c0
+3c uint16_t hitHandle the hit interactive (HdResult +0x2c of the result at sp+0x10)
+40 int8_t hit the result's hit byte (HdResult +0x30)
+60 uint32_t vehicleIndex the hit car's index, from isInteractiveAVehicle
+b0 uint64_t savedRa callee-saved
+10 uint8_t[64] hitResult the HdResult the collision test fills (hit point, normal, +0x2c handle, +0x30 hit)
+50 uint32_t[3] animHandle s0: animationGetHandle's handle (0xfab, the owner's car id)
+
+frame KillWeapon__6Weapon WeaponKillWeaponFrame 40
+30 uint64_t savedRa callee-saved
+
+frame UpdateGasCanTrans__6Weapon WeaponUpdateGasCanTransFrame 60
+0 uint32_t stepX the speed's x scaled by the fields (float), then turned by +0xd0
+4 uint32_t stepY the step's y (float)
+8 uint32_t stepZ the step's z (float)
+10 uint64_t savedS0 callee-saved
+20 uint64_t savedS1 callee-saved
+30 uint64_t savedRa callee-saved
+40 uint32_t savedF20 callee-saved (float)
+48 uint32_t savedF21 callee-saved (float)
+50 uint32_t savedF22 callee-saved (float)
+
+frame SatelliteHD__6Weapon WeaponSatelliteHDFrame d0
+0 uint32_t offsetX the hit offset's x (float), from mathfSubVector
+4 uint32_t offsetY the hit offset's y (float)
+8 uint32_t offsetZ the hit offset's z (float): |x| + 0.1 + |y|
+3c uint16_t hitHandle the hit interactive (HdResult +0x2c of the result at sp+0x10)
+40 uint8_t hit the result's hit byte (HdResult +0x30)
+50 uint32_t vehicleIndex the hit car's index, from IsInteractiveAVehicle
+60 uint64_t savedS0 callee-saved
+70 uint64_t savedS1 callee-saved
+80 uint64_t savedS2 callee-saved
+90 uint64_t savedS3 callee-saved
+a0 uint64_t savedS4 callee-saved
+b0 uint64_t savedS5 callee-saved
+c0 uint64_t savedRa callee-saved
+10 uint8_t[64] hitResult the HdResult the collision test fills (hit point, normal, +0x2c handle, +0x30 hit)
+
+frame CreateWeapon__7WeaponsiP7VehicleT2P8_fvector WeaponsCreateWeaponFrame b0
+20 uint64_t savedS0 callee-saved
+30 uint64_t savedS1 callee-saved
+40 uint64_t savedS2 callee-saved
+50 uint64_t savedS3 callee-saved
+60 uint64_t savedS4 callee-saved
+70 uint64_t savedS5 callee-saved
+80 uint64_t savedS6 callee-saved
+90 uint64_t savedRa callee-saved
+a0 uint32_t savedF20 callee-saved (float)
+
+frame DecrementWeaponCount__7WeaponsP7Vehiclei WeaponsDecrementWeaponCountFrame 50
+0 uint64_t savedS0 callee-saved
+10 uint64_t savedS1 callee-saved
+20 uint64_t savedS2 callee-saved
+30 uint64_t savedS3 callee-saved
+40 uint64_t savedRa callee-saved
+
+frame RockHD__6Weapon WeaponRockHDFrame b0
+28 uint32_t normalZ the result's normal z (float, HdResult +0x18 of the result at sp+0x10)
+3c uint16_t hitHandle the hit interactive (HdResult +0x2c)
+40 uint8_t hit the result's hit byte (HdResult +0x30)
+50 uint64_t savedS0 callee-saved
+60 uint64_t savedS1 callee-saved
+70 uint64_t savedS2 callee-saved
+80 uint64_t savedS3 callee-saved
+90 uint64_t savedRa callee-saved
+a0 uint32_t savedF20 callee-saved (float)
+10 uint8_t[64] hitResult the HdResult hdPntSphereTest fills (hit point, normal, +0x2c handle, +0x30 hit)
+
+frame UpdateRockTrans__6Weapon WeaponUpdateRockTransFrame 60
+0 uint32_t stepX the speed's x scaled by the fields (float), then turned by +0xd0
+4 uint32_t stepY the step's y (float)
+8 uint32_t stepZ the step's z (float), checked against 0.707
+10 uint64_t savedS0 callee-saved
+20 uint64_t savedS1 callee-saved
+30 uint64_t savedRa callee-saved
+40 uint32_t savedF20 callee-saved (float)
+48 uint32_t savedF21 callee-saved (float)
+50 uint32_t savedF22 callee-saved (float)
+58 uint32_t savedF23 callee-saved (float)
+
+frame SkillHD__6Weapon WeaponSkillHDFrame c0
+3c uint16_t hitHandle the hit interactive (HdResult +0x2c of the result at sp+0x10)
+40 uint8_t hit the result's hit byte (HdResult +0x30)
+50 uint32_t vehicleIndex the hit car's index, from IsInteractiveAVehicle
+10 uint8_t[64] hitResult the HdResult the collision test fills (hit point, normal, +0x2c handle, +0x30 hit)
+
+frame UpdateShadowTrans__6Weapon WeaponUpdateShadowTransFrame 130
+0 uint32_t stepX the speed's x scaled by the fields (float), then turned by the model's matrix
+4 uint32_t stepY the step's y (float)
+8 uint32_t stepZ the step's z (float)
+38 uint32_t frontZ the front probe's z (float, the probe at sp+0x30), set 1 over the ground
+48 uint32_t backZ the back probe's z (float, the probe at sp+0x40)
+58 uint32_t leftZ the left probe's z (float, the probe at sp+0x50)
+68 uint32_t rightZ the right probe's z (float, the probe at sp+0x60)
+70 uint64_t savedS0 callee-saved
+80 uint64_t savedS1 callee-saved
+90 uint64_t savedS2 callee-saved
+a0 uint64_t savedS3 callee-saved
+b0 uint64_t savedS4 callee-saved
+c0 uint64_t savedS5 callee-saved
+d0 uint64_t savedRa callee-saved
+e0 uint32_t savedF20 callee-saved (float)
+e8 uint32_t savedF21 callee-saved (float)
+f0 uint32_t savedF22 callee-saved (float)
+f8 uint32_t savedF23 callee-saved (float)
+100 uint32_t savedF24 callee-saved (float)
+108 uint32_t savedF25 callee-saved (float)
+110 uint32_t savedF26 callee-saved (float)
+118 uint32_t savedF27 callee-saved (float)
+120 uint32_t savedF28 callee-saved (float)
+10 uint32_t[4] probeOffset s1: each probe's offset ((0, 10, 15)...) (mathfSetFVector)
+20 uint32_t[4] turnedProbe s2: probeOffset turned by the model's matrix (+0x20)
+30 uint32_t[4] frontProbe s5: the model's position plus the turned front probe, set 1 over the ground (frontZ)
+40 uint32_t[4] backProbe s4: the back probe point (backZ)
+50 uint32_t[4] leftProbe s3: the left probe point (leftZ)
+60 uint32_t[4] rightProbe s1: the right probe point (rightZ)
+
+frame WeaponHD__6Weapon WeaponWeaponHDFrame c0
+3c uint16_t hitHandle the hit interactive (HdResult +0x2c of the result at sp+0x10)
+3e uint16_t hitSurface the result's surface (HdResult +0x2e)
+40 uint8_t hit the result's hit byte (HdResult +0x30)
+43 uint8_t volumeKind the result's volume kind (HdResult +0x33)
+50 uint32_t vehicleIndex the hit car's index, from IsInteractiveAVehicle
+60 uint64_t savedS0 callee-saved
+70 uint64_t savedS1 callee-saved
+80 uint64_t savedS2 callee-saved
+90 uint64_t savedS3 callee-saved
+a0 uint64_t savedS4 callee-saved
+b0 uint64_t savedRa callee-saved
+10 uint8_t[64] hitResult the HdResult hdPntSphereTest fills (hit point, normal, +0x2c handle, +0x30 hit)
+
+frame UpdateSkillSatTrans__6Weapon WeaponUpdateSkillSatTransFrame 50
+0 uint32_t stepX the speed's x scaled by the fields (float), then turned by the model's matrix
+4 uint32_t stepY the step's y (float)
+8 uint32_t stepZ the step's z (float)
+10 uint64_t savedS0 callee-saved
+20 uint64_t savedS1 callee-saved
+30 uint64_t savedRa callee-saved
+40 uint32_t savedF20 callee-saved (float)
+48 uint32_t savedF21 callee-saved (float)
+
+frame UpdateLockOnFodder__6Weapon WeaponUpdateLockOnFodderFrame 60
+0 uint32_t headingTurn the heading to the target less the kept one (float), bounded by boundFAngle
+4 uint32_t turn the heading change made (float), bounded and capped by +0x64
+8 uint32_t pitchTurn the pitch to the target less the kept one (float), bounded by boundFAngle
+10 uint64_t savedS0 callee-saved
+20 uint64_t savedS1 callee-saved
+30 uint64_t savedS2 callee-saved
+40 uint64_t savedRa callee-saved
+50 uint32_t savedF20 callee-saved (float)
+58 uint32_t savedF21 callee-saved (float)
+
+frame DetonateAtReticle__7WeaponsP6Weaponf WeaponsDetonateAtReticleFrame b0
+8 uint32_t centreZ the centre's z (float, the copy at sp), lowered by 20 for the offset
+10 uint64_t savedS0 callee-saved
+20 uint64_t savedS1 callee-saved
+30 uint64_t savedS2 callee-saved
+40 uint64_t savedS3 callee-saved
+50 uint64_t savedS4 callee-saved
+60 uint64_t savedS5 callee-saved
+70 uint64_t savedS6 callee-saved
+80 uint64_t savedS7 callee-saved
+90 uint64_t savedRa callee-saved
+a0 uint32_t savedF20 callee-saved (float)
+
+frame UpdateRicoTrans__6Weapon WeaponUpdateRicoTransFrame d0
+0 uint32_t stepX the speed's x scaled by the fields (float), then turned by +0xd0
+4 uint32_t stepY the step's y (float)
+8 uint32_t stepZ the step's z (float), checked against 0.707 (cleared for the reflection)
+20 uint64_t trailColour the trail colour pair's low half (from 0x4f1aa0)
+28 uint64_t trailColourHigh the trail colour pair's high half
+30 uint32_t setup00 the fx setup matrix (0x40 bytes at sp+0x30, memset) +0: 1.0 (float)
+48 uint32_t setup18 the setup's +0x18: -1.0 (float)
+54 uint32_t setup24 the setup's +0x24: 1.0 (float)
+6c uint32_t setup3c the setup's +0x3c: 1.0 (float)
+70 uint64_t savedS0 callee-saved
+80 uint64_t savedS1 callee-saved
+90 uint64_t savedS2 callee-saved
+a0 uint64_t savedS3 callee-saved
+b0 uint64_t savedRa callee-saved
+c0 uint32_t savedF20 callee-saved (float)
+c8 uint32_t savedF21 callee-saved (float)
+10 uint32_t[4] reflection s1: ComputeReflection's new direction, turned into the angles +0xc0
+
+frame UpdateLockOnVehicle__6Weapon WeaponUpdateLockOnVehicleFrame 90
+20 uint32_t headingTurn the heading to the aim less the kept one (float), bounded by boundFAngle
+24 uint32_t turn the heading change made (float), bounded and capped by +0x64
+28 uint32_t pitchTurn the pitch to the aim less the kept one (float), bounded by boundFAngle
+30 uint64_t savedS0 callee-saved
+40 uint64_t savedS1 callee-saved
+50 uint64_t savedS2 callee-saved
+60 uint64_t savedS3 callee-saved
+70 uint64_t savedRa callee-saved
+80 uint32_t savedF20 callee-saved (float)
+88 uint32_t savedF21 callee-saved (float)
+10 uint32_t[4] aimPoint s3: the target car's position (+0x1d0), plus the turned offset at sp when there is one
+
+frame FreezeHD__6Weapon WeaponFreezeHDFrame e0
+3c uint16_t hitHandle the hit interactive (HdResult +0x2c of the result at sp+0x10)
+40 uint8_t hit the result's hit byte (HdResult +0x30)
+60 uint32_t vehicleIndex the hit car's index, from IsInteractiveAVehicle
+70 uint64_t savedS0 callee-saved
+80 uint64_t savedS1 callee-saved
+90 uint64_t savedS2 callee-saved
+a0 uint64_t savedS3 callee-saved
+b0 uint64_t savedS4 callee-saved
+c0 uint64_t savedS5 callee-saved
+d0 uint64_t savedRa callee-saved
+10 uint8_t[64] hitResult the HdResult the collision test fills (hit point, normal, +0x2c handle, +0x30 hit)
+50 uint32_t[3] animHandle s1: animationGetHandle's handle (the car's +0x20a8 + 0xe) for the frozen car's animation
+
+frame UpdateLockAheadOfVehicle__6Weapon WeaponUpdateLockAheadOfVehicleFrame 90
+10 uint32_t aimX the aim point's x (float): the car's position led along its direction
+14 uint32_t aimY the aim point's y (float)
+18 uint32_t aimZ the aim point's z (float)
+20 uint32_t headingTurn the heading to the aim less the kept one (float), bounded by boundFAngle
+24 uint32_t turn the heading change made (float), bounded and capped by +0x64
+28 uint32_t pitchTurn the pitch to the aim less the kept one (float), bounded by boundFAngle
+30 uint64_t savedS0 callee-saved
+40 uint64_t savedS1 callee-saved
+50 uint64_t savedS2 callee-saved
+60 uint64_t savedS3 callee-saved
+70 uint64_t savedRa callee-saved
+80 uint32_t savedF20 callee-saved (float)
+88 uint32_t savedF21 callee-saved (float)
+
+frame UpdateTranslation__6Weapon WeaponUpdateTranslationFrame 60
+0 uint32_t stepX the speed's x scaled by the fields (float), then turned by the matrix
+4 uint32_t stepY the step's y (float)
+8 uint32_t stepZ the step's z (float)
+10 uint64_t savedS0 callee-saved
+20 uint64_t savedS1 callee-saved
+30 uint64_t savedRa callee-saved
+40 uint32_t savedF20 callee-saved (float)
+48 uint32_t savedF21 callee-saved (float)
+50 uint32_t savedF22 callee-saved (float)
+
+frame UpdateHalTrans__6Weapon WeaponUpdateHalTransFrame a0
+0 uint32_t pointX the step's x (float); later the ride point (turned, plus the car's position)
+4 uint32_t pointY the step's / ride point's y (float)
+8 uint32_t pointZ the step's / ride point's z (float)
+20 uint64_t savedS0 callee-saved
+30 uint64_t savedS1 callee-saved
+40 uint64_t savedS2 callee-saved
+50 uint64_t savedS3 callee-saved
+60 uint64_t savedRa callee-saved
+70 uint32_t savedF20 callee-saved (float)
+78 uint32_t savedF21 callee-saved (float)
+80 uint32_t savedF22 callee-saved (float)
+88 uint32_t savedF23 callee-saved (float)
+90 uint32_t savedF24 callee-saved (float)
+10 uint32_t[4] ridePoint s1: the point the model rides at on the car (+0x2450, +0x2460 or (0, -5.718, 13.142))
+
+frame GasCanHD__6Weapon WeaponGasCanHDFrame c0
+0 uint32_t offsetX the hit offset's x (float), from mathfSubVector
+4 uint32_t offsetY the hit offset's y (float)
+8 uint32_t offsetZ the hit offset's z (float): |x| + 0.1 + |y|
+10 uint32_t pointX the result's hit point x (float, HdResult +0 of the result at sp+0x10)
+14 uint32_t pointY the result's hit point y (float)
+18 uint32_t pointZ the result's hit point z (float)
+28 uint32_t normalZ the result's normal z (float, HdResult +0x18)
+3c uint16_t hitHandle the hit interactive (HdResult +0x2c)
+3e uint16_t hitSurface the interactive id (HdResult +0x2e), 6000..6999 checked
+40 uint8_t hit the result's hit byte (HdResult +0x30)
+50 uint32_t vehicleIndex the hit car's index, from IsInteractiveAVehicle
+60 uint64_t savedS0 callee-saved
+70 uint64_t savedS1 callee-saved
+80 uint64_t savedS2 callee-saved
+90 uint64_t savedS3 callee-saved
+a0 uint64_t savedS4 callee-saved
+b0 uint64_t savedRa callee-saved
+20 uint32_t[4] hitNormal the result's normal (HdResult +0x10), copied as the wall normal (mathfCopyVector)
+
+frame RicoHD__6Weapon WeaponRicoHDFrame 160
+20 uint32_t pointX the result's hit point x (float, HdResult +0 of the result at sp+0x20)
+24 uint32_t pointY the result's hit point y (float)
+28 uint32_t pointZ the result's hit point z (float)
+38 uint32_t normalZ the result's normal z (float, HdResult +0x18), cleared for the reflection
+4c uint16_t hitHandle the hit interactive (HdResult +0x2c)
+4e uint16_t hitSurface the interactive id (HdResult +0x2e), checked against the wall ids
+50 uint8_t hit the result's hit byte (HdResult +0x30)
+54 uint8_t testPass the result's +0x34 flag (HdResult testPass)
+60 uint64_t trailColour the trail colour pair's low half (from 0x4f1aa0)
+68 uint64_t trailColourHigh the trail colour pair's high half
+70 uint32_t setup00 the fx setup (0x40 bytes at sp+0x70, memset) +0: 1.0 (float)
+88 uint32_t setup18 the setup's +0x18: -1.0 (float)
+94 uint32_t setup24 the setup's +0x24: 1.0 (float)
+ac uint32_t setup3c the setup's +0x3c: 1.0 (float)
+b0 uint32_t vehicleIndex the hit car's index, from IsInteractiveAVehicle
+c0 uint64_t savedS0 callee-saved
+d0 uint64_t savedS1 callee-saved
+e0 uint64_t savedS2 callee-saved
+f0 uint64_t savedS3 callee-saved
+100 uint64_t savedS4 callee-saved
+110 uint64_t savedS5 callee-saved
+120 uint64_t savedS6 callee-saved
+130 uint64_t savedS7 callee-saved
+140 uint64_t savedRa callee-saved
+150 uint32_t savedF20 callee-saved (float)
+158 uint32_t savedF21 callee-saved (float)
+10 uint32_t[4] probe s2 / s7: the probe point (mathfSetFVector, turned by +0xd0, plus the model's position), then the offset for DispatchHit
+30 uint32_t[4] hitNormal the result's normal (HdResult +0x10, result at sp+0x20), ComputeReflection's input
+
+frame DetonateWeapon__7WeaponsP6Weaponf WeaponsDetonateWeaponFrame d0
+0 uint32_t vehicleIndex the interactive's car index, from IsInteractiveAVehicle
+10 uint64_t savedS0 callee-saved
+20 uint64_t savedS1 callee-saved
+30 uint64_t savedS2 callee-saved
+40 uint64_t savedS3 callee-saved
+50 uint64_t savedS4 callee-saved
+60 uint64_t savedS5 callee-saved
+70 uint64_t savedS6 callee-saved
+80 uint64_t savedS7 callee-saved
+90 uint64_t savedFp callee-saved
+a0 uint64_t savedRa callee-saved
+b0 uint32_t savedF20 callee-saved (float)
+b8 uint32_t savedF21 callee-saved (float)
+c0 uint32_t savedF22 callee-saved (float)
+
+frame InitWeapon__6Weapon WeaponInitWeaponFrame d0
+10 uint64_t trailColour the trail colour pair's low half (from 0x4f1aa0)
+18 uint64_t trailColourHigh the trail colour pair's high half
+20 uint32_t setup00 the fx setup (0x40 bytes at sp+0x20, memset) +0: 1.0 (float)
+38 uint32_t setup18 the setup's +0x18: -1.0 (float)
+44 uint32_t setup24 the setup's +0x24: 1.0 (float)
+5c uint32_t setup3c the setup's +0x3c: 1.0 (float)
+60 uint64_t savedS0 callee-saved
+70 uint64_t savedS1 callee-saved
+80 uint64_t savedS2 callee-saved
+90 uint64_t savedS3 callee-saved
+a0 uint64_t savedRa callee-saved
+b0 uint32_t savedF20 callee-saved (float)
+b8 uint32_t savedF21 callee-saved (float)
+c0 uint32_t savedF22 callee-saved (float)
+c8 uint32_t savedF23 callee-saved (float)
+17 uint8_t[1] rockCopy0End sdl's address: the rock branch's unaligned copy of 0x4f1ba0 (0x28 bytes to sp+0x10), doubleword 0's last byte
+1f uint8_t[1] rockCopy1End sdl's address: the rock copy's doubleword 1's last byte
+27 uint8_t[1] rockCopy2End sdl's address: the rock copy's doubleword 2's last byte
+28 uint8_t[8] rockCopy3 sdr's address: the rock copy's doubleword 3
+2f uint8_t[1] rockCopy3End sdl's address: the rock copy's doubleword 3's last byte
+30 uint8_t[8] rockCopy4 sdr's address: the rock copy's doubleword 4
+37 uint8_t[1] rockCopy4End sdl's address: the rock copy's doubleword 4's last byte

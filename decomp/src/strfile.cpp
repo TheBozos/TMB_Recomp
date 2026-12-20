@@ -1,11 +1,14 @@
 // TMB decompilation: strfile, the stream files and the sys helpers beside them. Written by hand from the lifted
 // routines; the rest of the file stays lifted.
 #include "tmb/decomp/routine.h"
+#include "frames/strfile.h"
 #include "bozo/recomp.h"
 
+#include <cstddef>
 #include <cstdint>
 
 using tmb::decomp::Call;
+using namespace tmb::decomp::frames;
 
 // sysZeroLabelA: the loop of sysZeroQBuf (which jumps here with v1 cleared): v1's 128 bits stored at v0, a1 + 1
 // quadwords, v0 advancing.
@@ -121,16 +124,16 @@ TMB_ROUTINE(0x1ee8d8, "strFileOpen__FP7StrFilePc", calls, none)
     call.move(s1, a0);
     call.move(a0, s2);
     call.leave(s0, 0);
-    call.write<uint16_t>(call.sp() + 0x100, call.reg(v1));
+    as<StrFileOpenFrame>(call.sp())->backslashPrefix = call.reg(v1);
     if (call.callGuest(8, kStrlen, kAfterStrlen)) return;
 afterStrlen:
     call.move(t3, v0);
     call.leave(t2, 0);
     if (static_cast<int64_t>(call.reg64(t3)) <= 0)
         goto emptyName;
-    call.leave(a3, call.sp() + 0x140);
+    call.leave(a3, call.sp() + offsetof(StrFileOpenFrame, discName));
     call.leave(t4, 0x500000);
-    call.leave(a2, call.sp() + 0x100);
+    call.leave(a2, call.sp() + offsetof(StrFileOpenFrame, backslashPrefix));
     call.leave(t0, 0x500000);
     call.leave(s3, call.reg(s1) + 4);
     call.leave(v0, call.reg(s2) + call.reg(t2));
@@ -174,9 +177,9 @@ charDone:
     call.leave(v0, call.reg(a3) + call.reg(s0));
     goto terminate;
 emptyName:
-    call.leave(a3, call.sp() + 0x140);
+    call.leave(a3, call.sp() + offsetof(StrFileOpenFrame, discName));
     call.leave(t4, 0x500000);
-    call.leave(a2, call.sp() + 0x100);
+    call.leave(a2, call.sp() + offsetof(StrFileOpenFrame, backslashPrefix));
     call.leave(t0, 0x500000);
     call.leave(s3, call.reg(s1) + 4);
     call.leave(v0, call.reg(a3) + call.reg(s0));
@@ -234,12 +237,12 @@ afterPrintf:
     call.leave(v0, 0);
     goto finish;
 found:
-    call.leave(a1, call.sp() + 0x240);
+    call.leave(a1, call.sp() + offsetof(StrFileOpenFrame, modeTryCount));
     call.leave(a0, as<Infile>(call.reg(s1))->lsn);
     as<Infile>(call.reg(s1))->size = call.reg(v0);
-    call.write<uint8_t>(call.sp() + 0x240, 0);
-    call.write<uint8_t>(call.sp() + 0x241, 0);
-    call.write<uint8_t>(call.sp() + 0x242, 0);
+    as<StrFileOpenFrame>(call.sp())->modeTryCount = 0;
+    as<StrFileOpenFrame>(call.sp())->modeSpindle = 0;
+    as<StrFileOpenFrame>(call.sp())->modeDataPattern = 0;
     if (call.callGuest(8, kSceCdStStart, kAfterSceCdStStart)) return;
 afterSceCdStStart:
     call.leave(v0, 1);

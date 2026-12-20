@@ -3,12 +3,6 @@ instances 0 1f0 0
 0 uint32_t highway the Highway directed (init): waypoints 16 bytes each from its start, lanes +0x2440, waypoint count +0x2444
 4 uint32_t vehicles the fodder Vehicles (0x2d00 apart) (init, changeFodder)
 8 uint32_t vehicleCount count of vehicles (init, changeFodder, pruneAllVehicles)
-c uint32_t car0Segment player car 0's last segment (getVehicleSegment); a new one repopulates (update); per-car records of 12 bytes from +0xc
-10 uint32_t car0SpawnClock (float) player car 0's spawn clock: counts up, past 58 the segment behind is refilled, then 0 (update)
-14 uint32_t car0SpawnCredit (float) player car 0's spawn credit: mathfRandf(0, 1) on a new segment, +density per lane, a spawn takes 1 (update)
-18 uint32_t car1Segment player car 1's last segment (two-player init, update(car, car2))
-1c uint32_t car1SpawnClock (float) player car 1's spawn clock (update(car, car2))
-20 uint32_t car1SpawnCredit (float) player car 1's spawn credit (update(car, car2))
 24 uint32_t playerCount players followed: 1 or 2 (init)
 array 28 uint32_t freeVehicles 100  # disabled vehicles ready to spawn: a stack, depth at freeCount (disable pushes, spawn pops)
 1b8 uint32_t freeCount depth of the freeVehicles stack (init clears it; disable, spawn)
@@ -23,3 +17,4 @@ array 28 uint32_t freeVehicles 100  # disabled vehicles ready to spawn: a stack,
 1e4 uint32_t numSegments number of segments (setNumSegments; update)
 1e8 uint32_t rowsPerSegment waypoint rows per segment: waypoints / lanes / numSegments (setNumSegments)
 1ec uint32_t density (float) traffic density: spawn credit added per lane (setTrafficDensity: 0.13 one player, 0.06 two; populateSegment, update)
+member c HighwayCarSpawn 2 carSpawns  # per followed player car: its segment and spawn clock (update(car[, car2]))

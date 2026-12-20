@@ -17,6 +17,7 @@ using tmb::decomp::records::Vehicle;
 #include "smalldata.h"
 using tmb::decomp::sdata;
 #include "tmb/decomp/routine.h"
+#include "frames/attach.h"
 #include "tmb/decomp/lifted.h"
 #include "bozo/recomp.h"
 
@@ -24,6 +25,7 @@ using tmb::decomp::sdata;
 
 namespace sym = tmb::decomp::symbols;
 using tmb::decomp::Call;
+using namespace tmb::decomp::frames;
 
 // void Vehicle::attachAddTire(int tire, _hierhead *node): a node whose opcode (word +0, low 6 bits) is not 4 is
 // reported with printf("Bad Tire Rotate Node (opcode %d, expecting %d) for car %d (dupId %d)\n", opcode, 4, +0x20a4,
@@ -144,7 +146,7 @@ TMB_ROUTINE(0x108350, "attachInit__7Vehicle", calls, none)
     {
     case 0:
         call.open64(0x60, {{s2, 0x20}, {s3, 0x30}, {s1, 0x10}, {s0, 0}, {ra, 0x40}});
-        call.write<uint32_t>(call.sp() + 0x50, f[20]);
+        as<VehicleAttachInitFrame>(call.sp())->savedF20 = f[20];
         call.move(s2, a0);
         call.leave(s3, call.reg(s2) + 0x2770);
         call.leave(s1, 3);
@@ -193,7 +195,7 @@ clear:
         if (call.checkpoint(32, kClear))
             return;
     }
-    f[20] = call.read<uint32_t>(call.sp() + 0x50);
+    f[20] = as<VehicleAttachInitFrame>(call.sp())->savedF20;
     call.close64(0x60, {{ra, 0x40}, {s3, 0x30}, {s2, 0x20}, {s1, 0x10}, {s0, 0}});
 }
 TMB_RESUMES(0x108350, 0x108388u, 0x1083a0u, 0x1083b8u);
@@ -270,7 +272,7 @@ shadowNode:
     call.move(a1, s1);
     if (call.callGuest(8, kShadowRockLoader2nd, kAfterShadowRockLoader2nd)) return;
 afterShadowRockLoader2nd:
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x20));
+    call.leave64(ra, as<VehicleAttachAddShadowFrame>(call.sp())->savedRa);
     goto done;
 checkMinion:
     {
@@ -287,7 +289,7 @@ checkMinion:
     call.move(a1, s1);
     if (call.callGuest(8, kShadowMinion2nd, kAfterShadowMinion2nd)) return;
 afterShadowMinion2nd:
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x20));
+    call.leave64(ra, as<VehicleAttachAddShadowFrame>(call.sp())->savedRa);
     goto done;
 plainShadow:
     call.move(a0, s1);
@@ -312,10 +314,10 @@ afterHierSetCsDrawMe:
     call.leave(a0, call.reg(a0) + 0x20);
     if (call.callGuest(8, kMathfUnitMatrix, kAfterMathfUnitMatrix)) return;
 afterMathfUnitMatrix:
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x20));
+    call.leave64(ra, as<VehicleAttachAddShadowFrame>(call.sp())->savedRa);
 done:
-    call.leave64(s1, call.read<uint64_t>(call.sp() + 0x10));
-    call.leave64(s0, call.read<uint64_t>(call.sp()));
+    call.leave64(s1, as<VehicleAttachAddShadowFrame>(call.sp())->savedS1);
+    call.leave64(s0, as<VehicleAttachAddShadowFrame>(call.sp())->savedS0);
     call.leave(sp, call.sp() + 0x30);
     return;
 }
@@ -505,7 +507,7 @@ checkKind7:
     call.leave(a0, as<hierhead>(call.reg(a2))->word);
     call.leave(v1, 6);
     call.leave64(v0, call.reg64(a0) & 0x3full);
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x10));
+    call.leave64(ra, as<VehicleAttachAddFrame>(call.sp())->savedRa);
     if (call.reg64(v0) != call.reg64(v1))
         goto skip;
     call.leave(v0, call.reg(a0) >> 5);
@@ -536,7 +538,7 @@ checkKind17:
     call.leave64(v1, call.reg64(v1) | 0xffbfull);
     call.leave(a0, 0x1f);
     call.leave64(v0, call.reg64(v0) & call.reg64(v1));
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x10));
+    call.leave64(ra, as<VehicleAttachAddFrame>(call.sp())->savedRa);
     if (call.reg64(v0) != call.reg64(a0))
         goto skip;
     call.leave(a0, sdata->destructibles);
@@ -557,7 +559,7 @@ checkKind18:
     call.leave64(v1, call.reg64(v1) | 0xffbfull);
     call.leave(a0, 0x1f);
     call.leave64(v0, call.reg64(v0) & call.reg64(v1));
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x10));
+    call.leave64(ra, as<VehicleAttachAddFrame>(call.sp())->savedRa);
     if (call.reg64(v0) != call.reg64(a0))
         goto skip;
     call.leave(a0, sdata->destructibles);
@@ -575,7 +577,7 @@ checkKind19:
     }
     call.leave(v1, as<Vehicle>(call.reg(s0))->vehicleKind);
     call.leave(v0, 0x1e0);
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x10));
+    call.leave64(ra, as<VehicleAttachAddFrame>(call.sp())->savedRa);
     if (call.reg64(v1) != call.reg64(v0))
         goto skip;
     call.leave(v0, as<hierhead>(call.reg(a2))->word);
@@ -586,7 +588,7 @@ checkKind19:
         as<Vehicle>(call.reg(s0))->minionShieldSwitch[0] = call.reg(a2);
         goto skip;
     }
-    call.leave64(s0, call.read<uint64_t>(call.sp()));
+    call.leave64(s0, as<VehicleAttachAddFrame>(call.sp())->savedS0);
     goto exit;
 checkKind20:
     // type: s0 Vehicle
@@ -598,7 +600,7 @@ checkKind20:
     }
     call.leave(v1, as<Vehicle>(call.reg(s0))->vehicleKind);
     call.leave(v0, 0x1e0);
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x10));
+    call.leave64(ra, as<VehicleAttachAddFrame>(call.sp())->savedRa);
     if (call.reg64(v1) != call.reg64(v0))
         goto skip;
     call.leave(v0, as<hierhead>(call.reg(a2))->word);
@@ -609,7 +611,7 @@ checkKind20:
         as<Vehicle>(call.reg(s0))->minionShieldSwitch[1] = call.reg(a2);
         goto skip;
     }
-    call.leave64(s0, call.read<uint64_t>(call.sp()));
+    call.leave64(s0, as<VehicleAttachAddFrame>(call.sp())->savedS0);
     goto exit;
 checkKind21:
     // type: s0 Vehicle
@@ -621,7 +623,7 @@ checkKind21:
     }
     call.leave(v1, as<Vehicle>(call.reg(s0))->vehicleKind);
     call.leave(v0, 0x1e0);
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x10));
+    call.leave64(ra, as<VehicleAttachAddFrame>(call.sp())->savedRa);
     if (call.reg64(v1) != call.reg64(v0))
         goto skip;
     call.leave(v0, as<hierhead>(call.reg(a2))->word);
@@ -632,7 +634,7 @@ checkKind21:
         as<Vehicle>(call.reg(s0))->minionShieldSwitch[2] = call.reg(a2);
         goto skip;
     }
-    call.leave64(s0, call.read<uint64_t>(call.sp()));
+    call.leave64(s0, as<VehicleAttachAddFrame>(call.sp())->savedS0);
     goto exit;
 checkKind24:
     // type: s0 Vehicle
@@ -644,7 +646,7 @@ checkKind24:
     }
     call.leave(v1, as<Vehicle>(call.reg(s0))->vehicleKind);
     call.leave(v0, 0x1e0);
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x10));
+    call.leave64(ra, as<VehicleAttachAddFrame>(call.sp())->savedRa);
     if (call.reg64(v1) != call.reg64(v0))
         goto skip;
     call.leave(v0, as<hierhead>(call.reg(a2))->word);
@@ -655,7 +657,7 @@ checkKind24:
         as<Vehicle>(call.reg(s0))->minionShieldSwitch[3] = call.reg(a2);
         goto skip;
     }
-    call.leave64(s0, call.read<uint64_t>(call.sp()));
+    call.leave64(s0, as<VehicleAttachAddFrame>(call.sp())->savedS0);
     goto exit;
 checkKind13:
     {
@@ -672,7 +674,7 @@ checkKind13:
         as<Vehicle>(call.reg(s0))->weaponNode[13] = call.reg(a2);
         goto done;
     }
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x10));
+    call.leave64(ra, as<VehicleAttachAddFrame>(call.sp())->savedRa);
     goto skip;
 checkTurbo:
     {
@@ -814,7 +816,7 @@ check23e0:
         if (c)
             goto store23e0;
     }
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x10));
+    call.leave64(ra, as<VehicleAttachAddFrame>(call.sp())->savedRa);
     if (call.reg64(v1) != call.reg64(v0))
         goto skip;
     as<Vehicle>(call.reg(s0))->turretNode_23e0 = call.reg(a2);
@@ -832,7 +834,7 @@ checkKind31:
     as<Vehicle>(call.reg(s0))->debrisId = call.reg(v0);
     goto done;
 checkKind32:
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x10));
+    call.leave64(ra, as<VehicleAttachAddFrame>(call.sp())->savedRa);
     if (call.reg64(a1) != call.reg64(v0))
         goto skip;
     call.leave(v1, as<Vehicle>(call.reg(s0))->vehicleKind);
@@ -856,9 +858,9 @@ kind32Other:
 store23e0:
     as<Vehicle>(call.reg(s0))->turretNode_23e0 = call.reg(a2);
 done:
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x10));
+    call.leave64(ra, as<VehicleAttachAddFrame>(call.sp())->savedRa);
 skip:
-    call.leave64(s0, call.read<uint64_t>(call.sp()));
+    call.leave64(s0, as<VehicleAttachAddFrame>(call.sp())->savedS0);
 exit:
     call.leave(sp, call.sp() + 0x20);
     return;

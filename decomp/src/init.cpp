@@ -3,6 +3,7 @@
 #include "symbols.h"
 #include "tmb/decomp/ps2float.h"
 #include "tmb/decomp/routine.h"
+#include "frames/init.h"
 #include "records/GameData.h"
 #include "tmb/decomp/lifted.h"
 #include "bozo/recomp.h"
@@ -10,6 +11,7 @@
 namespace sym = tmb::decomp::symbols;
 namespace ps2 = tmb::decomp::ps2;
 using tmb::decomp::Call;
+using namespace tmb::decomp::frames;
 using tmb::decomp::as;
 using tmb::decomp::records::GameData;
 
@@ -172,8 +174,8 @@ TMB_ROUTINE(0x209470, "_Error", calls, none)
         }
         if (callback)
         {
-            call.write<uint32_t>(call.sp() + 4, call.reg(v1));
-            call.write<uint32_t>(call.sp(), 0);
+            as<_ErrorFrame>(call.sp())->message = call.reg(v1);
+            as<_ErrorFrame>(call.sp())->callbackKind = 0;
             if (call.callGuest(8, drw_kDispatchMpegCallback, kDispatched))
                 return;
         }
@@ -372,26 +374,26 @@ TMB_ROUTINE(0x209a60, "_initRefImages", leaf, none)
     call.leave(v0, as<GameData>(call.reg(t4) - 0x2ab300)->picHeight);
     // o_picHeight;
     call.leave(t6, 0xfff0000);
-    call.write<uint64_t>(call.sp(), call.reg64(s0));
+    as<_initRefImagesFrame>(call.sp())->savedS0 = call.reg64(s0);
     call.leave64(t6, call.reg64(t6) | 0xffffull);
     call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(v1), call.reg(v0)));
     call.leave(s0, 0xffffffff);
-    call.write<uint64_t>(call.sp() + 0x20, call.reg64(s2));
+    as<_initRefImagesFrame>(call.sp())->savedS2 = call.reg64(s2);
     call.leave(s2, 0x180);
-    call.leave(t4, call.read<uint32_t>(call.sp() + 0x58));
-    call.write<uint64_t>(call.sp() + 0x10, call.reg64(s1));
+    call.leave(t4, as<_initRefImagesFrame>(call.sp())->buf0);
+    as<_initRefImagesFrame>(call.sp())->savedS1 = call.reg64(s1);
     call.leave(s0, static_cast<int64_t>(call.reg64(s0)) < static_cast<int64_t>(call.reg64(v1)));
     call.leave(v0, call.reg(v1) + 0x1ff);
     if (call.reg64(s0) != 0)
         call.leave64(v0, call.reg64(v1));
     call.leave64(s1, call.reg64(t4) & call.reg64(t6));
     call.leave(v0, static_cast<uint32_t>(static_cast<int32_t>(call.reg(v0)) >> 9));
-    call.write<uint64_t>(call.sp() + 0x30, call.reg64(s3));
+    as<_initRefImagesFrame>(call.sp())->savedS3 = call.reg64(s3);
     call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(v0), call.reg(s2)));
-    call.leave(t5, call.read<uint32_t>(call.sp() + 0x60));
+    call.leave(t5, as<_initRefImagesFrame>(call.sp())->buf1);
     call.leave(s3, 0x20000000);
-    call.write<uint64_t>(call.sp() + 0x40, call.reg64(s4));
-    call.leave(s4, call.read<uint32_t>(call.sp() + 0x68));
+    as<_initRefImagesFrame>(call.sp())->savedS4 = call.reg64(s4);
+    call.leave(s4, as<_initRefImagesFrame>(call.sp())->buf2);
     call.leave64(s1, call.reg64(s1) | call.reg64(s3));
     call.leave64(t7, call.reg64(t5) & call.reg64(t6));
     call.write<uint32_t>(call.reg(a0), call.reg(s1));
@@ -402,8 +404,8 @@ TMB_ROUTINE(0x209a60, "_initRefImages", leaf, none)
     call.write<uint32_t>(call.reg(a1), call.reg(t7));
     call.leave64(t4, call.reg64(t4) & call.reg64(t6));
     call.leave64(t4, call.reg64(t4) | call.reg64(s3));
-    call.leave64(s2, call.read<uint64_t>(call.sp() + 0x20));
-    call.leave64(s0, call.read<uint64_t>(call.sp()));
+    call.leave64(s2, as<_initRefImagesFrame>(call.sp())->savedS2);
+    call.leave64(s0, as<_initRefImagesFrame>(call.sp())->savedS0);
     call.leave(t5, call.reg(v1) + call.reg(t5));
     call.leave(v0, call.reg(a0) + call.reg(s4));
     call.leave64(v1, call.reg64(s4) & call.reg64(t6));
@@ -417,11 +419,11 @@ TMB_ROUTINE(0x209a60, "_initRefImages", leaf, none)
     call.write<uint32_t>(call.reg(t0), call.reg(t7));
     call.write<uint32_t>(call.reg(t1), call.reg(v1));
     call.write<uint32_t>(call.reg(t2), call.reg(t4));
-    call.leave(v1, call.read<uint32_t>(call.sp() + 0x50));
+    call.leave(v1, as<_initRefImagesFrame>(call.sp())->bot2);
     call.write<uint32_t>(call.reg(t3), call.reg(t5));
-    call.leave64(s4, call.read<uint64_t>(call.sp() + 0x40));
-    call.leave64(s3, call.read<uint64_t>(call.sp() + 0x30));
-    call.leave64(s1, call.read<uint64_t>(call.sp() + 0x10));
+    call.leave64(s4, as<_initRefImagesFrame>(call.sp())->savedS4);
+    call.leave64(s3, as<_initRefImagesFrame>(call.sp())->savedS3);
+    call.leave64(s1, as<_initRefImagesFrame>(call.sp())->savedS1);
     call.write<uint32_t>(call.reg(v1), call.reg(v0));
     call.leave(sp, call.sp() + 0x50);
     return;
@@ -851,7 +853,7 @@ storeHeight:
     if (call.reg64(a2) != call.reg64(a0))
         goto resize;
     call.leave(v0, call.read<uint32_t>(call.reg(t3) + 4));
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0xb0));
+    call.leave64(ra, as<_initSeqFrame>(call.sp())->savedRa);
     if (call.reg64(v1) == call.reg64(v0))
         goto sameSize;
 resize:
@@ -896,7 +898,7 @@ afterAlalcAlloc3:
     call.leave(s0, 0x4e0000);
     call.leave(v0, call.reg(v0) + 0x2650);
     call.leave(s1, 0x4e0000);
-    call.write<uint32_t>(call.sp(), call.reg(v0));
+    as<_initSeqFrame>(call.sp())->argRefBot2 = call.reg(v0);
     call.leave(s2, 0x4e0000);
     call.leave(s3, 0x4e0000);
     call.leave(s4, 0x4e0000);
@@ -906,7 +908,7 @@ afterAlalcAlloc3:
     // o_refFrame0;
     call.leave(s1, call.reg(s1) + 0x2378);
     // o_refFrame1;
-    call.write<uint32_t>(call.sp() + 8, call.reg(v0));
+    as<_initSeqFrame>(call.sp())->argBuffer0 = call.reg(v0);
     call.leave(s2, call.reg(s2) + 0x23e0);
     // o_refFrame2;
     call.leave(s3, call.reg(s3) + 0x2448);
@@ -918,7 +920,7 @@ afterAlalcAlloc3:
     // o_refTop2;
     call.move(a3, s3);
     call.move(t0, s4);
-    call.write<uint32_t>(call.sp() + 0x10, call.reg(v0));
+    as<_initSeqFrame>(call.sp())->argBuffer1 = call.reg(v0);
     call.move(t1, s5);
     call.move(a0, s0);
     call.move(a1, s1);
@@ -930,7 +932,7 @@ afterAlalcAlloc3:
     call.leave(t3, 0x4e0000);
     call.leave(t3, call.reg(t3) + 0x25e8);
     // o_refBot1;
-    call.write<uint32_t>(call.sp() + 0x18, call.reg(v0));
+    as<_initSeqFrame>(call.sp())->argBuffer2 = call.reg(v0);
     if (call.callGuest(8, kInitRefImages, kAfterInitRefImages)) return;
 afterInitRefImages:
     call.leave(a1, as<GameData>(call.reg(s6) - 0x2ab300)->picWidth);
@@ -1004,15 +1006,15 @@ afterRefImageInit8:
     call.jumpGuest(kRefImageInit);
     return;
 sameSize:
-    call.leave64(fp, call.read<uint64_t>(call.sp() + 0xa0));
-    call.leave64(s7, call.read<uint64_t>(call.sp() + 0x90));
-    call.leave64(s6, call.read<uint64_t>(call.sp() + 0x80));
-    call.leave64(s5, call.read<uint64_t>(call.sp() + 0x70));
-    call.leave64(s4, call.read<uint64_t>(call.sp() + 0x60));
-    call.leave64(s3, call.read<uint64_t>(call.sp() + 0x50));
-    call.leave64(s2, call.read<uint64_t>(call.sp() + 0x40));
-    call.leave64(s1, call.read<uint64_t>(call.sp() + 0x30));
-    call.leave64(s0, call.read<uint64_t>(call.sp() + 0x20));
+    call.leave64(fp, as<_initSeqFrame>(call.sp())->savedFp);
+    call.leave64(s7, as<_initSeqFrame>(call.sp())->savedS7);
+    call.leave64(s6, as<_initSeqFrame>(call.sp())->savedS6);
+    call.leave64(s5, as<_initSeqFrame>(call.sp())->savedS5);
+    call.leave64(s4, as<_initSeqFrame>(call.sp())->savedS4);
+    call.leave64(s3, as<_initSeqFrame>(call.sp())->savedS3);
+    call.leave64(s2, as<_initSeqFrame>(call.sp())->savedS2);
+    call.leave64(s1, as<_initSeqFrame>(call.sp())->savedS1);
+    call.leave64(s0, as<_initSeqFrame>(call.sp())->savedS0);
     call.leave(sp, call.sp() + 0xc0);
     return;
 }
@@ -1232,7 +1234,7 @@ TMB_ROUTINE(0x209b48, "_setDefaultQM", calls, none)
     call.leave(page, 0x4e0000);
     call.move(matrices, a1);
     call.leave(a0, call.read<uint32_t>(call.reg(page) + 0x20ac)); // o_theSceMpeg
-    call.write<uint32_t>(call.sp(), call.reg(v0));
+    as<_setDefaultQMFrame>(call.sp())->callbackKind = call.reg(v0);
     call.move(a1, sp);
     if (call.callGuest(8, kDispatchMpegCallback, kBegan)) return;
 began:
@@ -1266,7 +1268,7 @@ commandSent:
 idle3:
     call.leave(a0, call.read<uint32_t>(call.reg(page) + 0x20ac));
     call.leave(v0, 3);
-    call.write<uint32_t>(call.sp(), call.reg(v0));
+    as<_setDefaultQMFrame>(call.sp())->callbackKind = call.reg(v0);
     call.move(a1, sp);
     if (call.callGuest(8, kDispatchMpegCallback, kEnded)) return;
 ended:

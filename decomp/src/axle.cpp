@@ -1,6 +1,8 @@
 // TMB decompilation: axle. Written by hand from the lifted routines; the rest stays lifted.
 #include "symbols.h"
 #include "tmb/decomp/routine.h"
+#include "frames/axle.h"
+#include "records/GameBss.h"
 #include "records/AnimHandle.h"
 #include "records/Vehicle.h"
 #include "bozo/recomp.h"
@@ -9,6 +11,9 @@
 
 namespace sym = tmb::decomp::symbols;
 using tmb::decomp::Call;
+using namespace tmb::decomp::frames;
+using tmb::decomp::element;
+using tmb::decomp::records::GameBss;
 using tmb::decomp::records::AnimHandle;
 using tmb::decomp::as;
 using tmb::decomp::records::Vehicle;
@@ -92,7 +97,7 @@ TMB_ROUTINE(0x10e548, "axleForceAirborne__7Vehicle", calls, none)
             return;
         [[fallthrough]];
     case kLandingAsked:
-        call.leave64(ra, call.read<uint64_t>(call.sp() + 0x30));
+        call.leave64(ra, as<VehicleAxleForceAirborneFrame>(call.sp())->savedRa);
         if (call.reg64(v0) != 0)
             return finish();
         call.leave(v0, 0x500000);
@@ -129,7 +134,7 @@ TMB_ROUTINE(0x10e548, "axleForceAirborne__7Vehicle", calls, none)
         call.leave(a0, 1);
         call.leave(v0, (call.reg(v0) << 2) + sym::axleState);
         call.write<uint32_t>(call.reg(v0), 1);
-        call.leave64(ra, call.read<uint64_t>(call.sp() + 0x30));
+        call.leave64(ra, as<VehicleAxleForceAirborneFrame>(call.sp())->savedRa);
         return finish();
     case kEnd:
         return finish();
@@ -256,7 +261,7 @@ TMB_ROUTINE(0x10e5f8, "axleCheckAirborneStart__7Vehicle", calls, none)
     call.leave(a0, call.reg(v0) + call.reg(a0));
     if (call.callGuest(8, kAnimationIsRunning, kAfterAnimationIsRunning1)) return;
 afterAnimationIsRunning1:
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x40));
+    call.leave64(ra, as<VehicleAxleCheckAirborneStartFrame>(call.sp())->savedRa);
     if (call.reg64(v0) != 0)
         goto done;
     call.leave(a0, as<Vehicle>(call.reg(s0))->carId);
@@ -288,7 +293,7 @@ afterHdHatTest:
     call.leave(at, 0x40400000); // 3.0f
     f[0] = call.reg(at);
     bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x40));
+    call.leave64(ra, as<VehicleAxleCheckAirborneStartFrame>(call.sp())->savedRa);
     if (!bozo::fcond(ctx))
         goto done;
 takeOff:
@@ -310,11 +315,11 @@ setAirborne:
     call.leave(v0, call.reg(v0) << 2);
     call.leave(v0, call.reg(v0) + call.reg(v1));
     call.write<uint32_t>(call.reg(v0), call.reg(a0));
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x40));
+    call.leave64(ra, as<VehicleAxleCheckAirborneStartFrame>(call.sp())->savedRa);
 done:
-    call.leave64(s2, call.read<uint64_t>(call.sp() + 0x30));
-    call.leave64(s1, call.read<uint64_t>(call.sp() + 0x20));
-    call.leave64(s0, call.read<uint64_t>(call.sp() + 0x10));
+    call.leave64(s2, as<VehicleAxleCheckAirborneStartFrame>(call.sp())->savedS2);
+    call.leave64(s1, as<VehicleAxleCheckAirborneStartFrame>(call.sp())->savedS1);
+    call.leave64(s0, as<VehicleAxleCheckAirborneStartFrame>(call.sp())->savedS0);
     call.leave(sp, call.sp() + 0x50);
     return;
 }
@@ -513,7 +518,7 @@ TMB_ROUTINE(0x10e0d0, "axleInit__7Vehicle", calls, none)
     // axleState;
     call.leave(s2, 0xc);
     call.leave(a3, 0x500000);
-    call.write<uint32_t>(call.sp() + 0x40, f[20]);
+    as<VehicleAxleInitFrame>(call.sp())->savedF20 = f[20];
     call.move(s0, a0);
     call.leave(a0, 0x500000);
     call.leave(a0, call.reg(a0) - 0x3e80);
@@ -608,7 +613,7 @@ afterAnimationGetHandle3:
     call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(v0), call.reg(s2)));
     call.leave(a0, call.reg(v1) + call.reg(s1));
     call.leave(v1, as<AnimHandle>(call.reg(a0))->charInstance);
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x30));
+    call.leave64(ra, as<VehicleAxleInitFrame>(call.sp())->savedRa);
     if (call.reg64(v1) == 0)
         goto noLanding;
     call.leave(at, 0x40000000); // 2.0f
@@ -616,21 +621,21 @@ afterAnimationGetHandle3:
      if (call.callGuest(8, kAnimationSetSpeed, kAfterAnimationSetSpeed3)) return;
 afterAnimationSetSpeed3:
     call.leave(a0, as<Vehicle>(call.reg(s0))->carId);
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x30));
+    call.leave64(ra, as<VehicleAxleInitFrame>(call.sp())->savedRa);
     call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(a0), call.reg(s2)));
-    call.leave64(s0, call.read<uint64_t>(call.sp()));
-    call.leave64(s2, call.read<uint64_t>(call.sp() + 0x20));
-    f[20] = call.read<uint32_t>(call.sp() + 0x40);
+    call.leave64(s0, as<VehicleAxleInitFrame>(call.sp())->savedS0);
+    call.leave64(s2, as<VehicleAxleInitFrame>(call.sp())->savedS2);
+    f[20] = as<VehicleAxleInitFrame>(call.sp())->savedF20;
     call.leave(a0, call.reg(v0) + call.reg(s1));
-    call.leave64(s1, call.read<uint64_t>(call.sp() + 0x10));
+    call.leave64(s1, as<VehicleAxleInitFrame>(call.sp())->savedS1);
     call.leave(sp, call.sp() + 0x50);
     call.jumpGuest(kAnimationPause);
     return;
 noLanding:
-    call.leave64(s2, call.read<uint64_t>(call.sp() + 0x20));
-    call.leave64(s1, call.read<uint64_t>(call.sp() + 0x10));
-    call.leave64(s0, call.read<uint64_t>(call.sp()));
-    f[20] = call.read<uint32_t>(call.sp() + 0x40);
+    call.leave64(s2, as<VehicleAxleInitFrame>(call.sp())->savedS2);
+    call.leave64(s1, as<VehicleAxleInitFrame>(call.sp())->savedS1);
+    call.leave64(s0, as<VehicleAxleInitFrame>(call.sp())->savedS0);
+    f[20] = as<VehicleAxleInitFrame>(call.sp())->savedF20;
     call.leave(sp, call.sp() + 0x50);
     return;
 }
@@ -680,11 +685,11 @@ TMB_ROUTINE(0x10e280, "axleUpdate__7Vehicle", calls, none)
     call.open64(0x50, {{s1, 0x10}, {ra, 0x40}, {s3, 0x30}, {s2, 0x20}, {s0, 0}});
     call.move(s1, a0);
     call.leave(v0, as<Vehicle>(call.reg(s1))->specialActive);
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x40));
+    call.leave64(ra, as<VehicleAxleUpdateFrame>(call.sp())->savedRa);
     if (call.reg64(v0) != 0)
         goto done;
     call.leave(v0, as<Vehicle>(call.reg(s1))->specialRecover);
-    call.leave64(s3, call.read<uint64_t>(call.sp() + 0x30));
+    call.leave64(s3, as<VehicleAxleUpdateFrame>(call.sp())->savedS3);
     if (call.reg64(v0) != 0)
         goto exit;
     call.leave(a2, as<Vehicle>(call.reg(s1))->carId);
@@ -795,16 +800,17 @@ resetHeading:
 checkJump:
     call.leave(v1, 0xc);
     call.leave(v0, call.reg(s3) - 0x3f70);
+    // type: v0 GameBss 0x90
     call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(a2), call.reg(v1)));
     call.leave(v0, call.reg(a0) + call.reg(v0));
-    call.leave(v1, call.read<uint32_t>(call.reg(v0)));
+    call.leave(v1, as<AnimHandle>(call.reg(v0))->charInstance);
     call.leave(v0, 0x500000);
     if (call.reg64(v1) == 0)
         goto afterAxleForceLanding;
     call.leave(v0, call.reg(v0) - 0x3ef8);
     call.leave(v0, call.reg(a0) + call.reg(v0));
     call.leave(v1, call.read<uint32_t>(call.reg(v0)));
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x40));
+    call.leave64(ra, as<VehicleAxleUpdateFrame>(call.sp())->savedRa);
     if (call.reg64(v1) == 0)
         goto done;
     call.leave(v0, as<Vehicle>(call.reg(s1))->airborne);
@@ -840,29 +846,31 @@ airborneSet:
 fallTime:
     call.leave(v1, call.reg(a2) << 2);
     call.leave(v0, call.reg(v0) - 0x3e58);
+    // type: v0 GameBss 0x1a8
     f[0] = as<Vehicle>(call.reg(s1))->tires[1].fallTime;
     call.leave(v1, call.reg(v1) + call.reg(v0));
-    call.write<uint32_t>(call.reg(v1), f[0]);
+    element<&GameBss::axleFallTime>(call.reg(v1)) = f[0];
     goto afterAxleForceLanding;
 onGround:
     call.leave(v1, call.reg(a2) << 2);
     call.leave(v0, call.reg(v0) - 0x3e30);
+    // type: v0 GameBss 0x1d0
     call.leave(a1, 1);
     call.leave(v1, call.reg(v1) + call.reg(v0));
-    call.leave(a0, call.read<uint32_t>(call.reg(v1)));
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x40));
+    call.leave(a0, element<&GameBss::axleState>(call.reg(v1)));
+    call.leave64(ra, as<VehicleAxleUpdateFrame>(call.sp())->savedRa);
     if (call.reg64(a0) != call.reg64(a1))
         goto done;
     call.move(a0, s1);
     if (call.callGuest(8, kAxleForceLanding, kAfterAxleForceLanding)) return;
 afterAxleForceLanding:
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x40));
+    call.leave64(ra, as<VehicleAxleUpdateFrame>(call.sp())->savedRa);
 done:
-    call.leave64(s3, call.read<uint64_t>(call.sp() + 0x30));
+    call.leave64(s3, as<VehicleAxleUpdateFrame>(call.sp())->savedS3);
 exit:
-    call.leave64(s2, call.read<uint64_t>(call.sp() + 0x20));
-    call.leave64(s1, call.read<uint64_t>(call.sp() + 0x10));
-    call.leave64(s0, call.read<uint64_t>(call.sp()));
+    call.leave64(s2, as<VehicleAxleUpdateFrame>(call.sp())->savedS2);
+    call.leave64(s1, as<VehicleAxleUpdateFrame>(call.sp())->savedS1);
+    call.leave64(s0, as<VehicleAxleUpdateFrame>(call.sp())->savedS0);
     call.leave(sp, call.sp() + 0x50);
     return;
 }

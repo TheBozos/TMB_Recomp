@@ -1,0 +1,29 @@
+# rt.cpp's stack frames: offsets from sp once the routine opened its frame
+frame rtMain__Fi RtMainFrame b0
+0 uint32_t evenField (sceGsSyncV(0) == 0), the field; ieGsSetHalfOffsetDc's 4th argument
+4 uint32_t earlyFrame frame count < 4 (ieGsPutDrawEnv instead of the buffer swap on a first frame)
+8 uint32_t nextFrameCount the frame count + 1, reloaded into s3 at the frame end
+10 uint64_t savedS0
+20 uint64_t savedS1
+30 uint64_t savedS2
+40 uint64_t savedS3
+50 uint64_t savedS4
+60 uint64_t savedS5
+70 uint64_t savedS6
+80 uint64_t savedS7
+90 uint64_t savedFp
+a0 uint64_t savedRa
+
+frame rtPauseRT__Fv RtPauseRTFrame 50
+0 uint64_t savedS0
+30 uint64_t savedS3
+40 uint64_t savedRa
+
+frame rtShutdown__Fv RtShutdownFrame 10
+0 uint64_t savedRa
+
+frame rtTimeToReturnToShell__Fi RtTimeToReturnToShellFrame 40
+0 uint64_t savedS0
+10 uint64_t savedS1
+20 uint64_t savedS2
+30 uint64_t savedRa

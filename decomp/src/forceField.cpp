@@ -5,6 +5,7 @@
 #include <bit>
 using tmb::decomp::sdata;
 #include "tmb/decomp/routine.h"
+#include "frames/forceField.h"
 #include "records/hierswitch.h"
 #include "records/hierscale.h"
 #include "records/Vehicle.h"
@@ -14,6 +15,8 @@ using tmb::decomp::sdata;
 
 namespace sym = tmb::decomp::symbols;
 using tmb::decomp::Call;
+using namespace tmb::decomp::frames;
+using tmb::decomp::element;
 using tmb::decomp::records::hierswitch;
 using tmb::decomp::records::hierscale;
 using tmb::decomp::records::Vehicle;
@@ -82,14 +85,14 @@ TMB_ROUTINE(0x12d038, "forceFieldTakeHit__FP8_fvector", calls, none)
     call.leave(v1, sdata->state);
     call.leave(sp, call.sp() - 0x50); // the frame (ra, s1, s0, f20, f21 saved below)
     call.leave(v0, 0x230000);
-    call.write<uint64_t>(call.sp() + 0x30, call.reg64(ra));
+    as<ForceFieldTakeHitFrame>(call.sp())->savedRa = call.reg64(ra);
     call.leave(v0, call.reg(v0) + 0x5280); // repercussion
-    call.write<uint64_t>(call.sp() + 0x20, call.reg64(s1));
-    call.write<uint64_t>(call.sp() + 0x10, call.reg64(dir));
+    as<ForceFieldTakeHitFrame>(call.sp())->savedS1 = call.reg64(s1);
+    as<ForceFieldTakeHitFrame>(call.sp())->savedS0 = call.reg64(dir);
     call.leave(v1, call.reg(v1) << 2);
-    call.write<uint32_t>(call.sp() + 0x48, f[21]);
+    as<ForceFieldTakeHitFrame>(call.sp())->savedF21 = f[21];
     call.leave(v1, call.reg(v1) + call.reg(v0));
-    call.write<uint32_t>(call.sp() + 0x40, f[20]);
+    as<ForceFieldTakeHitFrame>(call.sp())->savedF20 = f[20];
     call.leave(a1, 2);
     call.leave(a2, sdata->theBoss);
     call.leave(v0, call.read<uint32_t>(call.reg(v1)));
@@ -124,7 +127,7 @@ afterMulVec:
     call.move(a1, dir);
     f[1] = call.read<uint32_t>(call.reg(dir) + 8);
     f[0] = bozo::fdiv(ctx, f[0], f[3]);
-    call.write<uint32_t>(call.sp(), 0);
+    as<ForceFieldTakeHitFrame>(call.sp())->originX = 0;
     f[1] = bozo::fdiv(ctx, f[1], f[4]);
     call.leave(v0, call.read<uint32_t>(sym::bossShieldModelScale));
     // type: v0 hierscale
@@ -133,10 +136,10 @@ afterMulVec:
     call.write<uint32_t>(call.reg(dir) + 8, f[1]);
     f[0] = std::bit_cast<uint32_t>(as<hierscale>(call.reg(v0))->offsetY);
     f[0] = bozo::fdiv(ctx, f[0], f[3]);
-    call.write<uint32_t>(call.sp() + 4, f[0]);
+    as<ForceFieldTakeHitFrame>(call.sp())->originY = f[0];
     f[1] = std::bit_cast<uint32_t>(as<hierscale>(call.reg(v0))->offsetZ);
     f[1] = bozo::fdiv(ctx, f[1], f[4]);
-    call.write<uint32_t>(call.sp() + 8, f[1]);
+    as<ForceFieldTakeHitFrame>(call.sp())->originZ = f[1];
     if (call.callGuest(8, kMathfNormalize, kAfterMathfNormalize)) return;
 afterMathfNormalize:
     call.move(a0, dir);
@@ -181,11 +184,11 @@ noDirection:
     sdata->isTrueHitDir = 0;
 setAmplitude:
     f[0] = sdata->hitAmplitude;
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x30));
-    call.leave64(s1, call.read<uint64_t>(call.sp() + 0x20));
-    call.leave64(dir, call.read<uint64_t>(call.sp() + 0x10));
-    f[21] = call.read<uint32_t>(call.sp() + 0x48);
-    f[20] = call.read<uint32_t>(call.sp() + 0x40);
+    call.leave64(ra, as<ForceFieldTakeHitFrame>(call.sp())->savedRa);
+    call.leave64(s1, as<ForceFieldTakeHitFrame>(call.sp())->savedS1);
+    call.leave64(dir, as<ForceFieldTakeHitFrame>(call.sp())->savedS0);
+    f[21] = as<ForceFieldTakeHitFrame>(call.sp())->savedF21;
+    f[20] = as<ForceFieldTakeHitFrame>(call.sp())->savedF20;
     sdata->amplitude = f[0];
     call.leave(sp, call.sp() + 0x50);
     return;
@@ -227,16 +230,16 @@ TMB_ROUTINE(0x12ce88, "forceFieldCreate__FPA3_A3_fP8_fvectorifffff", calls, none
     call.leave(v0, sdata->shell);
     call.leave(v1, 0x10000);
     call.leave64(v1, call.reg64(v1) | 0x8000ull);
-    call.write<uint32_t>(call.sp() + 0x50, f[24]);
+    as<ForceFieldCreateFrame>(call.sp())->savedF24 = f[24];
     call.leave(v0, call.reg(v0) + call.reg(v1));
     // type: v0 ShellInfo 0x18000
-    call.write<uint32_t>(call.sp() + 0x48, f[23]);
+    as<ForceFieldCreateFrame>(call.sp())->savedF23 = f[23];
     call.move(s0, a0);
-    call.write<uint32_t>(call.sp() + 0x40, f[22]);
+    as<ForceFieldCreateFrame>(call.sp())->savedF22 = f[22];
     call.move(s1, a1);
-    call.write<uint32_t>(call.sp() + 0x38, f[21]);
+    as<ForceFieldCreateFrame>(call.sp())->savedF21 = f[21];
     f[24] = f[12];
-    call.write<uint32_t>(call.sp() + 0x30, f[20]);
+    as<ForceFieldCreateFrame>(call.sp())->savedF20 = f[20];
     f[23] = f[13];
     f[21] = f[14];
     f[22] = f[15];
@@ -323,7 +326,7 @@ resetClut:
     }
 shield:
     // type: a3 Vehicle
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x20));
+    call.leave64(ra, as<ForceFieldCreateFrame>(call.sp())->savedRa);
     if (call.reg64(a3) == 0)
         goto done;
     call.leave(v0, as<Vehicle>(call.reg(a3))->shieldSwitch);
@@ -340,15 +343,15 @@ shield:
     goto done;
 noShield:
     sdata->theBoss = 0;
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x20));
+    call.leave64(ra, as<ForceFieldCreateFrame>(call.sp())->savedRa);
 done:
-    call.leave64(s1, call.read<uint64_t>(call.sp() + 0x10));
-    call.leave64(s0, call.read<uint64_t>(call.sp()));
-    f[24] = call.read<uint32_t>(call.sp() + 0x50);
-    f[23] = call.read<uint32_t>(call.sp() + 0x48);
-    f[22] = call.read<uint32_t>(call.sp() + 0x40);
-    f[21] = call.read<uint32_t>(call.sp() + 0x38);
-    f[20] = call.read<uint32_t>(call.sp() + 0x30);
+    call.leave64(s1, as<ForceFieldCreateFrame>(call.sp())->savedS1);
+    call.leave64(s0, as<ForceFieldCreateFrame>(call.sp())->savedS0);
+    f[24] = as<ForceFieldCreateFrame>(call.sp())->savedF24;
+    f[23] = as<ForceFieldCreateFrame>(call.sp())->savedF23;
+    f[22] = as<ForceFieldCreateFrame>(call.sp())->savedF22;
+    f[21] = as<ForceFieldCreateFrame>(call.sp())->savedF21;
+    f[20] = as<ForceFieldCreateFrame>(call.sp())->savedF20;
     call.leave(sp, call.sp() + 0x60);
     return;
 }
@@ -515,13 +518,13 @@ TMB_ROUTINE(0x12d1c0, "forceFieldUpdate__Fv", calls, none)
     }
     call.open64(0xa0, {{ra, 0x80}, {s4, 0x70}, {s3, 0x60}, {s2, 0x50}, {clut, 0x40}, {s0, 0x30}});
     call.leave(a2, sdata->theBoss);
-    call.write<uint32_t>(call.sp() + 0x98, f[21]);
-    call.write<uint32_t>(call.sp() + 0x90, f[20]);
+    as<ForceFieldUpdateFrame>(call.sp())->savedF21 = f[21];
+    as<ForceFieldUpdateFrame>(call.sp())->savedF20 = f[20];
     if (call.reg64(a2) == 0)
         goto restore;
     call.leave(v0, call.read<uint32_t>(sym::bossShieldModelScale));
     // type: v0 hierscale
-    call.leave(a0, call.sp() + 0x10);
+    call.leave(a0, call.sp() + offsetof(ForceFieldUpdateFrame, sphereCentre));
     call.leave(a1, sdata->mat);
     call.leave(v0, call.reg(v0) + 0x10);
     tmb::decomp::lifted::ld128(call, call.reg(a1), &vf[11]);
@@ -625,27 +628,27 @@ afterSinY:
     f[5] = bozo::fmul(ctx, f[5], f[20]);
     f[1] = bozo::fadd(ctx, f[1], f[3]);
     f[4] = bozo::fmul(ctx, f[4], f[0]);
-    call.write<uint32_t>(call.sp() + 0x20, f[5]);
+    as<ForceFieldUpdateFrame>(call.sp())->scaleX = f[5];
     f[6] = bozo::fmul(ctx, f[6], f[1]);
     bozo::fcompare(ctx, bozo::ps2f::lt(f[5], f[4]));
-    call.write<uint32_t>(call.sp() + 0x24, f[4]);
-    call.write<uint32_t>(call.sp() + 0x28, f[6]);
+    as<ForceFieldUpdateFrame>(call.sp())->scaleY = f[4];
+    as<ForceFieldUpdateFrame>(call.sp())->scaleZ = f[6];
     if (!bozo::fcond(ctx))
         goto xNotUnderY;
     bozo::fcompare(ctx, bozo::ps2f::lt(f[4], f[6]));
-    f[1] = call.read<uint32_t>(call.sp() + 0x28);
+    f[1] = as<ForceFieldUpdateFrame>(call.sp())->scaleZ;
     if (bozo::fcond(ctx))
         goto byBoss;
-    f[0] = call.read<uint32_t>(call.sp() + 0x20);
+    f[0] = as<ForceFieldUpdateFrame>(call.sp())->scaleX;
     goto maxOfXY;
 xNotUnderY:
     bozo::fcompare(ctx, bozo::ps2f::lt(f[5], f[6]));
-    f[1] = call.read<uint32_t>(call.sp() + 0x28);
+    f[1] = as<ForceFieldUpdateFrame>(call.sp())->scaleZ;
     if (bozo::fcond(ctx))
         goto byBoss;
-    f[0] = call.read<uint32_t>(call.sp() + 0x20);
+    f[0] = as<ForceFieldUpdateFrame>(call.sp())->scaleX;
 maxOfXY:
-    f[2] = call.read<uint32_t>(call.sp() + 0x24);
+    f[2] = as<ForceFieldUpdateFrame>(call.sp())->scaleY;
     bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[2]));
     f[1] = f[0];
     if (!bozo::fcond(ctx))
@@ -655,21 +658,21 @@ byBoss:
     call.leave(v0, sdata->theBoss);
     call.leave(clut, 0);
     call.leave(s0, 1);
-    call.write<uint32_t>(call.sp() + 0x1c, f[1]);
+    as<ForceFieldUpdateFrame>(call.sp())->largestScale = f[1];
     if (call.reg64(v0) != call.reg64(s0))
         goto otherBoss;
     call.leave(v1, sdata->bossShieldModelSwitch);
     // type: v1 hierswitch
     call.leave(s3, 5);
     as<hierswitch>(call.reg(v1))->selected = 0;
-    f[1] = call.read<uint32_t>(call.sp() + 0x20);
+    f[1] = as<ForceFieldUpdateFrame>(call.sp())->scaleX;
     call.leave(v0, call.read<uint32_t>(sym::bossShieldModelScale));
     // type: v0 hierscale
     call.leave(v1, sdata->state);
     as<hierscale>(call.reg(v0))->scaleX = std::bit_cast<float>(static_cast<uint32_t>(f[1]));
-    f[0] = call.read<uint32_t>(call.sp() + 0x24);
+    f[0] = as<ForceFieldUpdateFrame>(call.sp())->scaleY;
     as<hierscale>(call.reg(v0))->scaleY = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
-    f[1] = call.read<uint32_t>(call.sp() + 0x28);
+    f[1] = as<ForceFieldUpdateFrame>(call.sp())->scaleZ;
     as<hierscale>(call.reg(v0))->scaleZ = std::bit_cast<float>(static_cast<uint32_t>(f[1]));
     if (call.reg64(v1) == 0)
         goto interval;
@@ -720,7 +723,7 @@ afterRandState:
     }
 state2or3:
     call.leave(v0, call.reg(s2) - 0x3c70);
-    f[1] = call.read<uint32_t>(call.sp() + 0x24);
+    f[1] = as<ForceFieldUpdateFrame>(call.sp())->scaleY;
     f[0] = as<GameBss>(call.reg(v0) - 0x390)->scale[1];
     sdata->interval_926 = 0;
     bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
@@ -882,16 +885,16 @@ otherBossState:
     as<hierswitch>(call.reg(v0))->selected = 0;
     goto hitClut;
 otherBossState2:
-    f[0] = call.read<uint32_t>(call.sp() + 0x20);
+    f[0] = as<ForceFieldUpdateFrame>(call.sp())->scaleX;
     call.leave(s3, 1);
     call.leave(v1, call.read<uint32_t>(sym::bossShieldModelScale));
     // type: v1 hierscale
     call.leave(v0, sdata->theCLUT);
     as<hierscale>(call.reg(v1))->scaleX = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
     call.leave(clut, call.reg(v0) + 0x400);
-    f[0] = call.read<uint32_t>(call.sp() + 0x24);
+    f[0] = as<ForceFieldUpdateFrame>(call.sp())->scaleY;
     as<hierscale>(call.reg(v1))->scaleY = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
-    f[1] = call.read<uint32_t>(call.sp() + 0x28);
+    f[1] = as<ForceFieldUpdateFrame>(call.sp())->scaleZ;
     as<hierscale>(call.reg(v1))->scaleZ = std::bit_cast<float>(static_cast<uint32_t>(f[1]));
     call.leave(v0, sdata->bossShieldModelSwitch);
     // type: v0 hierswitch
@@ -950,7 +953,7 @@ arcs:
     if (call.callGuest(8, kRand, kAfterRandArc)) return;
 afterRandArc:
     call.move(t2, v0);
-    call.leave(s2, call.sp() + 0x20);
+    call.leave(s2, call.sp() + offsetof(ForceFieldUpdateFrame, scaleX));
     call.leave(v0, sdata->isTrueHitDir);
     call.move(a2, s2);
     if (call.reg64(v0) == 0)
@@ -965,13 +968,13 @@ spawnArc:
     call.move(t1, s3);
     call.leave(at, 0x3f800000); // 1.0f
     f[12] = call.reg(at);
-    call.leave(a0, call.sp() + 0x10);
+    call.leave(a0, call.sp() + offsetof(ForceFieldUpdateFrame, sphereCentre));
     call.leave(at, 0x40400000); // 3.0f
     f[13] = call.reg(at);
     call.move(a3, clut);
     f[14] = call.read<uint32_t>(0x4f7eb4); // 0.3f
     call.leave(t0, 8);
-    call.write<uint32_t>(call.sp(), call.reg(v0));
+    as<ForceFieldUpdateFrame>(call.sp())->hitDirArg = call.reg(v0);
     call.leave(t3, 0x11);
     if (call.callGuest(8, kParticleElectricArcOnSphere, kAfterSpawnArc)) return;
 afterSpawnArc:
@@ -988,7 +991,7 @@ noArc:
     call.leave(v0, call.reg(s4) - 0x3c50); // listFxHandles
     call.leave(a0, 0xffffffff);
     call.leave64(v1, call.reg64(a1) & 0xfull);
-    call.leave(s2, call.sp() + 0x20);
+    call.leave(s2, call.sp() + offsetof(ForceFieldUpdateFrame, scaleX));
     call.leave(v1, call.reg(v1) << 2);
     call.leave(v1, call.reg(v1) + call.reg(v0));
     call.write<uint32_t>(call.reg(v1), call.reg(a0));
@@ -1013,10 +1016,10 @@ moveOldArc:
     call.leave(a3, sdata->mat);
     call.leave(v0, call.reg(v0) + call.reg(v1));
     call.leave(a1, call.read<uint32_t>(call.reg(a0)));
-    call.leave(a0, call.read<uint32_t>(call.reg(v0)));
+    call.leave(a0, element<&GameBss::listFxHandles>(call.reg(v0)));
     call.leave(v1, call.reg(s0) << 5);
     call.leave(v0, call.reg64(a1) < call.reg64(t0));
-    call.leave(a2, call.sp() + 0x10);
+    call.leave(a2, call.sp() + offsetof(ForceFieldUpdateFrame, sphereCentre));
     if (call.reg64(v0) != 0)
         call.leave64(a1, call.reg64(t0));
     call.leave(s0, call.reg(s0) + 1);
@@ -1072,14 +1075,14 @@ modCountOut:
 clearTrueHitDir:
     sdata->isTrueHitDir = 0;
 restore:
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x80));
-    call.leave64(s4, call.read<uint64_t>(call.sp() + 0x70));
-    call.leave64(s3, call.read<uint64_t>(call.sp() + 0x60));
-    call.leave64(s2, call.read<uint64_t>(call.sp() + 0x50));
-    call.leave64(clut, call.read<uint64_t>(call.sp() + 0x40));
-    call.leave64(s0, call.read<uint64_t>(call.sp() + 0x30));
-    f[21] = call.read<uint32_t>(call.sp() + 0x98);
-    f[20] = call.read<uint32_t>(call.sp() + 0x90);
+    call.leave64(ra, as<ForceFieldUpdateFrame>(call.sp())->savedRa);
+    call.leave64(s4, as<ForceFieldUpdateFrame>(call.sp())->savedS4);
+    call.leave64(s3, as<ForceFieldUpdateFrame>(call.sp())->savedS3);
+    call.leave64(s2, as<ForceFieldUpdateFrame>(call.sp())->savedS2);
+    call.leave64(clut, as<ForceFieldUpdateFrame>(call.sp())->savedClut);
+    call.leave64(s0, as<ForceFieldUpdateFrame>(call.sp())->savedS0);
+    f[21] = as<ForceFieldUpdateFrame>(call.sp())->savedF21;
+    f[20] = as<ForceFieldUpdateFrame>(call.sp())->savedF20;
     call.leave(sp, call.sp() + 0xa0);
     return;
 }

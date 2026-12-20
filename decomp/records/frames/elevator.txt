@@ -1,0 +1,29 @@
+# elevator.cpp's stack frames: offsets from sp once the routine opened its frame
+frame ElevatorSuckCar__8Elevatori ElevatorElevatorSuckCarFrame 40
+30 uint32_t savedF20 (float)
+38 uint32_t savedF21 (float)
+
+frame Init__8Elevator ElevatorInitFrame e0
+0 uint32_t elevatorsLeft counts down from 3
+4 uint32_t soundRecord this + 0x1f0, for the tail call initElevatorSound
+8 uint32_t clearCursor1a0 walks this + 0x1a0 by 12
+c uint32_t clearCursor170 walks this + 0x170 by 12
+10 uint64_t savedS0
+20 uint64_t savedS1
+30 uint64_t savedS2
+40 uint64_t savedS3
+50 uint64_t savedS4
+60 uint64_t savedS5
+70 uint64_t savedS6
+80 uint64_t savedS7
+90 uint64_t savedFp
+a0 uint64_t savedRa
+b0 uint32_t savedF20 (float)
+b8 uint32_t savedF21 (float)
+c0 uint32_t savedF22 (float)
+c8 uint32_t savedF23 (float)
+d0 uint32_t savedF24 (float)
+
+frame ElevatorCheck__8Elevator ElevatorElevatorCheckFrame b0
+0 uint32_t savedDrop this + 0xe0, the saved drop animations
+4 uint32_t savedLift this + 0xb0, the saved lift animations

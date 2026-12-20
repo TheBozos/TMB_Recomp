@@ -19,6 +19,7 @@
 #include "HouseSound.h"
 #include "Hud.h"
 #include "PizzaManSound.h"
+#include "SavedPlayerCodes.h"
 #include "Vehicle.h"
 #include "Weapon.h"
 #include "WindSound.h"
@@ -114,20 +115,28 @@ namespace tmb::decomp::records
         uint8_t pad23[0x203ac];
         uint32_t skidMarksNode;                  // +0x183910 node id 0x1edd (dbProcInteractive), the skid marks' matrix; SkidMarks::draw skips without it
         uint32_t skidMarksCs;                    // +0x183914 SkidMarks: the cs drawing the marks (skidmarkInit, draw)
-        uint8_t pad24[0xa410];
+        uint32_t skidMarkHeading[1500];          // +0x183918
+        uint32_t skidMarkHeadingTurn[1500];      // +0x185088
+        uint32_t skidMarkPitch[1500];            // +0x1867f8
+        uint32_t skidMarkPitchTurn[1500];        // +0x187f68
+        uint32_t skidMarkColour[1500];           // +0x1896d8
+        uint32_t skidMarkMaterial[1500];         // +0x18ae48
+        uint32_t skidMarkAge[1500];              // +0x18c5b8
         uint32_t skidMarksUsedHead;              // +0x18dd28 SkidMarks (at +0x163570) +0x2a7b8: used mark list head
         uint32_t skidMarksFreeHead;              // +0x18dd2c SkidMarks +0x2a7bc: free mark list head (skidmarkAddSkidMark)
         uint32_t skidMarksVisible;               // +0x18dd30 SkidMarks +0x2a7c0: visible mark count (skidmarkUpdate, draw)
-        uint8_t pad25[0x2eec];
+        uint32_t skidMarkForward[1500];          // +0x18dd34
+        uint32_t skidMarkAged[1500];             // +0x18f4a4
+        uint8_t pad24[0xc];
         uint32_t machineGunNode;                 // +0x190c20 Weapons (at +0x190c20) +0: machine gun ep node (AddWeaponEpNode)
-        uint8_t pad26[0x4];
+        uint8_t pad25[0x4];
         uint32_t fireMissileNode;                // +0x190c28 Weapons +8: fire missile node (InitWeapon kind 2)
         uint32_t homingMissileNode;              // +0x190c2c Weapons +0xc: homing missile node (kind 3)
         uint32_t gasCanNode;                     // +0x190c30 Weapons +0x10: gas can node (kind 4)
-        uint8_t pad27[0x4];
+        uint8_t pad26[0x4];
         uint32_t powerMissileNode;               // +0x190c38 Weapons +0x18: power missile node (kind 6)
         uint32_t ricochetNode;                   // +0x190c3c Weapons +0x1c: ricochet bomb node (kind 7)
-        uint8_t pad28[0x4];
+        uint8_t pad27[0x4];
         uint32_t machineGunAmmoNode;             // +0x190c44 Weapons +0x24: machine gun node with ammo / doubled gun (kinds 0, 9)
         uint32_t kind10Node;                     // +0x190c48 Weapons +0x28: node of weapon kind 0xa (ep id 0xfb9; AddWeaponEpNode)
         uint32_t reticleNode;                    // +0x190c4c Weapons +0x2c: reticle node (kind 0xb; same id also sets +0x34)
@@ -140,96 +149,96 @@ namespace tmb::decomp::records
         uint32_t spikeNode;                      // +0x190c68 Weapons +0x48: spike node (kind 0x12)
         uint32_t tracerNode;                     // +0x190c6c Weapons +0x4c: tracer node (kind 0x13)
         uint32_t copSuvMissileNode;              // +0x190c70 Weapons +0x50: cop SUV missile node (kind 0x14)
-        uint8_t pad29[0x4];
+        uint8_t pad28[0x4];
         uint32_t kind16Node;                     // +0x190c78 Weapons +0x58: node of weapon kind 0x16 (no damage, life 120)
-        uint8_t pad30[0x4];
+        uint8_t pad29[0x4];
         uint32_t towHookNode;                    // +0x190c80 Weapons +0x60: tow hook node (InitLauncher's towHook cs)
         uint32_t shadowNode;                     // +0x190c84 Weapons +0x64: shadow node (kind 0x19)
         uint32_t scytheNode;                     // +0x190c88 Weapons +0x68: scythe node (kind 0x1a)
-        uint8_t pad31[0x4];
+        uint8_t pad30[0x4];
         uint32_t rockSmallNode;                  // +0x190c90 Weapons +0x70: rock node, +0x18 under 4 (kind 0x1c)
         uint32_t rockMediumNode;                 // +0x190c94 Weapons +0x74: rock node, +0x18 under 7
         uint32_t rockLargeNode;                  // +0x190c98 Weapons +0x78: rock node, otherwise
         uint32_t fireBallNode;                   // +0x190c9c Weapons +0x7c: fire ball node (kind 0x1f)
         uint32_t wreckingBallNode;               // +0x190ca0 Weapons +0x80: wrecking ball node (kind 0x18)
-        uint8_t pad32[0x4];
+        uint8_t pad31[0x4];
         uint32_t bossRicochetNode;               // +0x190ca8 Weapons +0x88: boss ricochet bomb node (kind 0x22)
         uint32_t halNode0;                       // +0x190cac Weapons +0x8c: HAL nodes list (indexed by the owner's carId), entry 0
-        uint8_t pad33[0xc];
+        uint8_t pad32[0xc];
         uint32_t halNodeCount;                   // +0x190cbc Weapons +0x9c: HAL node list count (AddWeaponEpNode appends)
         Weapon weapons[32];                      // +0x190cc0
-        uint8_t pad34[0x7700];
+        uint8_t pad33[0x7700];
         uint32_t halDebrisNode;                  // +0x19bbc0 Weapons +0xafa0: node blown as debris by CreateWeaponFx (type 0x17, HAL)
         uint32_t reticleShapeNode;               // +0x19bbc4 Weapons +0xafa4: model of the first reticle shapes (InitWeaponsAfter)
-        uint8_t pad35[0x20];
+        uint8_t pad34[0x20];
         uint32_t specialAimNode[4];              // +0x19bbe8
         uint32_t specialMarkerNode;              // +0x19bbf8 Weapons +0xafd8: node of the HUD's special marker cs (Hud::InitAfterDbLoad)
         uint32_t reticleSlotNode[4];             // +0x19bbfc
-        uint8_t pad36[0x20];
+        uint8_t pad35[0x20];
         uint32_t reticleShape3Node;              // +0x19bc2c Weapons +0xb00c: model of the third reticle shapes (InitWeaponsAfter)
-        uint8_t pad37[0x20];
+        uint8_t pad36[0x20];
         uint32_t spectreLockOnNode;              // +0x19bc50 Weapons +0xb030: node of the HUD's spectre lock-on cs (Hud::InitAfterDbLoad)
-        uint8_t pad38[0x238];
+        uint8_t pad37[0x238];
         uint32_t pickupSlot0Cs;                  // +0x19be8c Pickups (at +0x19be40) +0x4c: slot 0's cs (slots 12 bytes from +0x44)
-        uint8_t pad39[0x2108];
+        uint8_t pad38[0x2108];
         uint32_t pickupCount;                    // +0x19df98 Pickups +0x2158: pickups placed (CreatePickup, KillPickups)
         uint32_t pickupRegenTimer[10];           // +0x19df9c
-        uint8_t pad40[0xec];
+        uint8_t pad39[0xec];
         uint32_t pickupsWord2270;                // +0x19e0b0 Pickups +0x2270: cleared by InitPickupsBefore with pickupCount; no reader seen
-        uint8_t pad41[0xc];
+        uint8_t pad40[0xc];
         uint32_t healthStandCount;               // +0x19e0c0 HealthStands (at +0x19e0c0) +0: stand count (healthStandsUpdate)
         uint32_t healthStandRechargeSeconds;     // +0x19e0c4 HealthStands +4: 20; a stand's delay +8 = this * 60 (cleanup)
         uint32_t healthStandsActive;             // +0x19e0c8 HealthStands +8: 1 outside game mode 3 (InitAfterDbLoad)
         uint32_t healthStandCharges;             // +0x19e0cc HealthStands +0xc: charges by difficulty (InitAfterDbLoad), read by update
         uint32_t healthStand0State;              // +0x19e0d0 HealthStands stand 0 (0x80 bytes each from +0x10, 4) +0: state
         uint32_t healthStand0Index;              // +0x19e0d4 stand 0 +4: its index (addStand; -1 none)
-        uint8_t pad42[0x1f8];
+        uint8_t pad41[0x1f8];
         uint8_t pedGroupCount;                   // +0x19e2d0 PedWorld/PedWorldManager (at +0x19e2d0) +0: number of ped groups
-        uint8_t pad43[0xf];
+        uint8_t pad42[0xf];
         uint8_t pedGroup0PointCount;             // +0x19e2e0 ped group 0 (0x670 bytes each from +0x10, 20) +0: point count
         uint8_t pedGroup0SpawnCount;             // +0x19e2e1 ped group 0 +1: spawn count (readPointsFromDisk, activateGroup)
-        uint8_t pad44[0x21e];
+        uint8_t pad43[0x21e];
         uint64_t pedPointFlags;                  // +0x19e500 a ped point's doubleword +0x10 (group 0's point here): masked with 0x8000007c0 equal to 0x80 is a turning point, bits 32..34 its direction (AttractPed::runnerUpdate)
-        uint8_t pad45[0x41e];
+        uint8_t pad44[0x41e];
         uint8_t pedSpawnPedType;                 // +0x19e926 a spawn's ped type byte (spawns 3 bytes each from group +0x630: point, ped type, behaviour; this one group 0 spawn 7) (PedWorldManager::activateGroup)
-        uint8_t pad46[0x7a79];
+        uint8_t pad45[0x7a79];
         AttractPed attractPeds[96];              // +0x1a63a0
-        uint8_t pad47[0x60];
+        uint8_t pad46[0x60];
         uint8_t freeAttractPedCount;             // +0x1a9a00 PedWorldManager +0xb730: free AttractPed count (free list bytes at +0xb6d0)
-        uint8_t pad48[0xf];
+        uint8_t pad47[0xf];
         uint8_t pedGroup0PedCount;               // +0x1a9a10 PedWorldManager +0xb740: group 0's spawned ped count (20 bytes)
-        uint8_t pad49[0x13];
+        uint8_t pad48[0x13];
         uint8_t pedGroup0PedIds;                 // +0x1a9a24 PedWorldManager +0xb754: group 0's ped ids (0x18 bytes per group)
-        uint8_t pad50[0x1df];
+        uint8_t pad49[0x1df];
         uint32_t activePedGroupCount;            // +0x1a9c04 PedWorldManager +0xb934: active group count
         uint8_t activePedGroups;                 // +0x1a9c08 PedWorldManager +0xb938: active group list, first byte
-        uint8_t pad51[0xb];
+        uint8_t pad50[0xb];
         uint32_t pedWorldOn;                     // +0x1a9c14 PedWorldManager +0xb944: on (init sets 1, update checks)
-        uint8_t pad52[0x8];
+        uint8_t pad51[0x8];
         uint32_t helisActive;                    // +0x1a9c20 Helicopters (at +0x1a9c20) +0: set by InitHelisBefore, checked by UpdateHelis
-        uint8_t pad53[0xf];
+        uint8_t pad52[0xf];
         uint8_t heliPointCount;                  // +0x1a9c33 Helicopters +0x13: point count (HeliPTool::loadPoints)
-        uint8_t pad54[0x61c];
+        uint8_t pad53[0x61c];
         Helicopter helicopters[3];               // +0x1aa250
         uint32_t heliCount;                      // +0x1aa550 Helicopters +0x930: helicopter count (AddHeliEpNode, InitHelisAfter)
-        uint8_t pad55[0x2a4];
+        uint8_t pad54[0x2a4];
         int32_t envHeliDebrisNode;               // +0x1aa7f8 EnvHeli (at +0x1aa560) +0x298: node blown as debris when it dies (AddEpNode)
-        uint8_t pad56[0x18];
+        uint8_t pad55[0x18];
         uint32_t jetCrashing;                    // +0x1aa814 JunkJet (at +0x1aa810) +4: crashing
         uint32_t jetShotDown;                    // +0x1aa818 JunkJet +8: shot down, crashes at the loop's end
         uint32_t jetDead;                        // +0x1aa81c JunkJet +0xc: dead (also gates FanSound/JetSound)
         uint32_t jetRollSpeed;                   // +0x1aa820 (float) JunkJet +0x10: roll speed
         uint32_t jetHalf14;                      // +0x1aa824 (float) JunkJet +0x14: 0.5 at InitJetAfter; no reader seen
-        uint8_t pad57[0xc];
+        uint8_t pad56[0xc];
         uint32_t jetSpeed;                       // +0x1aa834 (float) JunkJet +0x24: forward speed (velocity +0x20's y), eased toward 6.1
-        uint8_t pad58[0x48];
+        uint8_t pad57[0x48];
         uint32_t jetCs;                          // +0x1aa880 JunkJet +0x70: the jet's cs
         uint32_t jetWaypoint;                    // +0x1aa884 JunkJet +0x74: current waypoint (1..5, 6 crashing)
-        uint8_t pad59[0x78];
+        uint8_t pad58[0x78];
         int32_t jetNode;                         // +0x1aa900 JunkJet +0xf0: hierarchy node (ep id 10003)
         int32_t jetCrashSwitchNode;              // +0x1aa904 JunkJet +0xf4: switch node set on the crash (ep id 10004)
         int32_t jetDebrisNode;                   // +0x1aa908 JunkJet +0xf8: node blown as debris on the crash (ep id 10005)
-        uint8_t pad60[0x8];
+        uint8_t pad59[0x8];
         uint32_t jetSoundCrashHandle;            // +0x1aa914 JetSound (JunkJet +0x104) +0: crash site sound handle (sound 0x21)
         uint32_t jetSoundHandle48;               // +0x1aa918 JetSound +4: sound 0x48 loop handle
         uint32_t jetSoundEngineHandle;           // +0x1aa91c JetSound +8: engine loop handle
@@ -237,18 +246,18 @@ namespace tmb::decomp::records
         uint32_t jetSoundCrashStarted;           // +0x1aa924 JetSound +0x10: crash sound started
         uint32_t jetSoundCrashing;               // +0x1aa928 JetSound +0x14: set when the jet starts crashing
         uint32_t jetSound48Enabled;              // +0x1aa92c JetSound +0x18: plays and updates gGeneralBank[0] sound 0x48 at +0x4 (updateJetSound)
-        uint8_t pad61[0x4];
+        uint8_t pad60[0x4];
         uint32_t jetSoundVolume;                 // +0x1aa934 (float) JetSound +0x20: volume (1024.0f at init)
         uint32_t jetSoundPitch;                  // +0x1aa938 (float) JetSound +0x24: pitch
-        uint8_t pad62[0x4];
+        uint8_t pad61[0x4];
         uint32_t pizzaHatActive;                 // +0x1aa940 junkyard pizza man hat sequence running (JunkyardPizzaBoyUpdate)
         uint32_t pizzaHatFrame;                  // +0x1aa944 junkyard pizza hat sequence frame
         uint32_t pizzaManRecord;                 // +0x1aa948 junkyard pizza man's record
         uint32_t transformerOn;                  // +0x1aa94c level block +0x294c: the transformer hums while set (updateTransformerSound)
-        uint8_t pad63[0x4];
+        uint8_t pad62[0x4];
         uint32_t levelChainDone2954;             // +0x1aa954 level block (+0x1a8000) +0x2954: set means the effect is done (DoEffect clears TakeHitDat blocked and skips)
         uint32_t levelChainDone2958;             // +0x1aa958 level block +0x2958: checked like +0x2954 (DoEffect effectPart130)
-        uint8_t pad64[0x8];
+        uint8_t pad63[0x8];
         uint32_t levelChainHit2964;              // +0x1aa964 level block +0x2964: written by DoEffect for id 0x178f (s3)
         uint32_t levelChainHit2968;              // +0x1aa968 level block +0x2968: written by DoEffect for the next id (s3)
         uint32_t levelChainHit296c;              // +0x1aa96c level block +0x296c: written by DoEffect (s3)
@@ -258,9 +267,9 @@ namespace tmb::decomp::records
         uint32_t levelNodeId297c;                // +0x1aa97c level block +0x297c: a node id, AddDestruct
         uint32_t levelNodeId2980;                // +0x1aa980 level block +0x2980: a node id, AddDestruct
         uint32_t levelNodeId2984;                // +0x1aa984 level block +0x2984: a node id, AddDestruct
-        uint8_t pad65[0x28];
+        uint8_t pad64[0x28];
         uint32_t levelDebrisNode29b0;            // +0x1aa9b0 level block +0x29b0: the node whose +0x10 position and +0x60 matrix DoEffect passes to BlowDebris
-        uint8_t pad66[0xc];
+        uint8_t pad65[0xc];
         uint32_t levelAnimOn29c0;                // +0x1aa9c0 level block +0x29c0: 1 when DoEffect starts animation 0x28a5
         uint32_t levelAnimStarted29c4;           // +0x1aa9c4 level block +0x29c4: set once animation 0x28a5 started (DoEffect skips when set)
         uint32_t levelAnimWord29c8;              // +0x1aa9c8 level block +0x29c8: 0 when animation 0x28a5 starts
@@ -275,11 +284,11 @@ namespace tmb::decomp::records
         uint32_t rooftop2Active;                 // +0x1aa9ec rooftop 2 burning (as rooftop0Active)
         uint32_t rooftop2State;                  // +0x1aa9f0 rooftop 2 state word (cleared by RoofTopInitForReplay)
         uint32_t rooftop2Fields;                 // +0x1aa9f4 rooftop 2 fields burning (as rooftop0Fields)
-        uint8_t pad67[0xc];
+        uint8_t pad66[0xc];
         uint32_t levelChainHit2a04;              // +0x1aaa04 level block +0x2a04: written by DoEffect after BlowDebris (s2)
-        uint8_t pad68[0x88];
+        uint8_t pad67[0x88];
         uint32_t levelDebrisNode2a90;            // +0x1aaa90 level block +0x2a90: node passed to BlowDebris (+0x10, +0x60) by DoEffect
-        uint8_t pad69[0x24];
+        uint8_t pad68[0x24];
         uint32_t levelChainDone2ab8;             // +0x1aaab8 level block +0x2ab8: checked by DoEffect (effectPart140)
         uint32_t levelChainHit2abc;              // +0x1aaabc level block +0x2abc: written by DoEffect (s2), read in the DispatchHit chain
         uint32_t levelChainHit2ac0;              // +0x1aaac0 level block +0x2ac0: written by DoEffect (s2), read in the DispatchHit chain
@@ -288,20 +297,20 @@ namespace tmb::decomp::records
         uint32_t levelNodeId2acc;                // +0x1aaacc level block +0x2acc: a node id (AddDestruct), passed on with DispatchHit
         uint32_t levelNodeId2ad0;                // +0x1aaad0 level block +0x2ad0: a node id (AddDestruct), passed on with DispatchHit
         uint32_t levelNodeId2ad4;                // +0x1aaad4 level block +0x2ad4: a node id (AddDestruct)
-        uint8_t pad70[0x2c];
+        uint8_t pad69[0x2c];
         uint32_t levelDebrisNode2b04;            // +0x1aab04 level block +0x2b04: node passed to BlowDebris / particle fx / DispatchHit by DoEffect
         uint32_t levelNode2b08;                  // +0x1aab08 level block +0x2b08: the node (_hierhead *) of +0x2ad4's id, AddDestruct
-        uint8_t pad71[0x8];
+        uint8_t pad70[0x8];
         uint32_t prisonGatesStarted;             // +0x1aab14 set to 1 when the prison's gates start opening (prisonUpdateDrawBridgeClosed)
-        uint8_t pad72[0x28];
+        uint8_t pad71[0x28];
         uint32_t prisonSoundWord;                // +0x1aab40 level block +0x2b40: read by updatePrisonLevelSound
-        uint8_t pad73[0x19c];
+        uint8_t pad72[0x19c];
         uint32_t burnMan0Active;                 // +0x1aace0 BurnMan 0 (0x50 bytes each, 3) +0: active
-        uint8_t pad74[0x8];
+        uint8_t pad73[0x8];
         uint32_t burnMan0Corpse;                 // +0x1aacec BurnMan 0 +0xc: the corpse strategy's (+4) +8, its corpse
-        uint8_t pad75[0xc];
+        uint8_t pad74[0xc];
         uint32_t burnMan0Fx;                     // +0x1aacfc BurnMan 0 +0x1c: flame fx
-        uint8_t pad76[0x10];
+        uint8_t pad75[0x10];
         uint32_t burnMan0Ped;                    // +0x1aad10 BurnMan 0 +0x30: pedestrian
         uint32_t burnMan0Vehicle;                // +0x1aad14 BurnMan 0 +0x34: vehicle that set him on fire
         uint32_t burnMan0FallTime;               // +0x1aad18 BurnMan 0 +0x38: fall time
@@ -310,138 +319,109 @@ namespace tmb::decomp::records
         uint32_t burnMan0Speed;                  // +0x1aad24 (float) BurnMan 0 +0x44: run speed (0.4f)
         uint32_t burnMan0Fields;                 // +0x1aad28 BurnMan 0 +0x48: fields since spawn (done past 1200)
         uint32_t burnMan0TargetPoint;            // +0x1aad2c BurnMan 0 +0x4c: target attractor point index
-        uint8_t pad77[0xa0];
+        uint8_t pad76[0xa0];
         FleeSpot fleeSpots[50];                  // +0x1aadd0
         uint32_t fleeSpotCount;                  // +0x1ab410 flee spots +0x640: spots in use
-        uint8_t pad78[0x1c];
+        uint8_t pad77[0x1c];
         uint32_t finalBossStage;                 // +0x1ab430 the FinalBoss's (at +0x1ab420) +0x10, its state (boss.cpp: 2 at InitBossBefore); the HUD's radar/health bar and updateClosestEnemyInfo test it against 3 (hud.cpp)
-        uint8_t pad79[0x4];
+        uint8_t pad78[0x4];
         uint32_t finalBossMaxHealth;             // +0x1ab438 (int32_t) the FinalBoss's +0x18, its starting health (InitBossBefore); updateHealthBar / BuildHealthBar divide by it
         uint32_t finalBossHealth;                // +0x1ab43c (int32_t) the FinalBoss's +0x1c, its health (TakeHit; RegenBoss 3); the enemy health bar's fraction (updateHealthBar, BuildHealthBar)
-        uint8_t pad80[0xc0];
+        uint8_t pad79[0xc0];
         uint32_t finalBossCs;                    // +0x1ab500 the FinalBoss's +0xe0, its cs (InitBossAfter); the HUD reads its position (+0x10) for the radar blip and tests it for the boss's health bar
         uint32_t finalBossDistance;              // +0x1ab504 (float) level block +0x3504: the final boss's distance (updateBossSound: under 800 the +0xc loop, under 650 sound 0xb)
-        uint8_t pad81[0x938];
+        uint8_t pad80[0x938];
         uint32_t carUnlockNode;                  // +0x1abe40 ep id 13 node (dbProcInteractive): kept hidden (opcode 9) in modes 1 and 4 unless a player has chosen car 0x180 / 0x1c0 / 0x40; InitForReplay, InitBeforeDbLoad clears it
-        uint8_t pad82[0xc];
+        uint8_t pad81[0xc];
         Hud huds[4];                             // +0x1abe50
         uint32_t gameMode;                       // +0x1ae650 game mode (aiInit, dbProcInteractive, CleanUpVehicles...)
         uint32_t difficulty;                     // +0x1ae654 difficulty 0..2 (uiDifficulty; AI aggressiveness, health stand charges)
         uint32_t controls[4];                    // +0x1ae658
         uint32_t mono;                           // +0x1ae668 mono sound (uiMono)
-        uint8_t pad83[0x4];
+        uint8_t pad82[0x4];
         uint32_t debris0Active;                  // +0x1ae670 DebrisStuff (at +0x1ae670): Debris 0 (0xb20 bytes each, 5) +0 in use
-        uint8_t pad84[0xb1c];
+        uint8_t pad83[0xb1c];
         uint32_t debris1Active;                  // +0x1af190 Debris 1 +0: in use
-        uint8_t pad85[0x4];
+        uint8_t pad84[0x4];
         uint32_t debris1GroundMode;              // +0x1af198 Debris 1 +8: ground mode (2 on slow frames, DebrisStuff::Update)
-        uint8_t pad86[0x2c74];
+        uint8_t pad85[0x2c74];
         uint32_t timberDebris0Active;            // +0x1b1e10 TimberDebrisPool (at +0x1b1e10): record 0 (0x110 bytes each, 10) +0 active
-        uint8_t pad87[0xa9c];
-        uint32_t player0Vehicle;                 // +0x1b28b0 player vehicle list (4 pointers): player 1's car
-        uint32_t player1Vehicle;                 // +0x1b28b4 player 2's car
-        uint32_t player2Vehicle;                 // +0x1b28b8 player 3's car (player vehicle list +0x1b28b0)
-        uint32_t player3Vehicle;                 // +0x1b28bc player 4's car
-        uint32_t aiVehicle0;                     // +0x1b28c0 AI vehicle list (+0x1b28c0, 10 pointers): entry 0 (Blimp::UpdateDeath burns the cars in it, Weapon routines)
-        uint32_t aiVehicle1;                     // +0x1b28c4 AI vehicle list (+0x1b28c0, 10 pointers): entry 1
-        uint32_t aiVehicle2;                     // +0x1b28c8 AI vehicle list entry 2
-        uint32_t aiVehicle3;                     // +0x1b28cc AI vehicle list entry 3
-        uint32_t aiVehicle4;                     // +0x1b28d0 AI vehicle list entry 4
-        uint32_t aiVehicle5;                     // +0x1b28d4 AI vehicle list entry 5
-        uint32_t aiVehicle6;                     // +0x1b28d8 AI vehicle list entry 6
-        uint32_t aiVehicle7;                     // +0x1b28dc AI vehicle list entry 7
-        uint32_t aiVehicle8;                     // +0x1b28e0 AI vehicle list entry 8
-        uint32_t aiVehicle9;                     // +0x1b28e4 AI vehicle list entry 9
+        uint8_t pad86[0xa9c];
+        uint32_t playerVehicles[4];              // +0x1b28b0
+        uint32_t aiVehicles[10];                 // +0x1b28c0
         uint32_t firstFodderCar;                 // +0x1b28e8 first fodder (traffic) car (InitializeFodderCars)
-        uint8_t savedPlayer0GodMode;             // +0x1b28ec saved player 0 state (0x54 bytes from +0x1b28ec, Save/RestorePlayerCodes) +0: the car's byte +0x489 (god mode); UiMemCard::selectGame loads it from a save, saveGameData stores it
-        uint8_t pad88[0x1];
-        uint8_t savedPlayer0Vulnerable;          // +0x1b28ee saved player 0 state +2: the car's byte +0x48b (UiMemCard::selectGame)
-        uint8_t savedPlayer0Cheat48c;            // +0x1b28ef saved player 0 state +3: the car's cheat byte +0x48c (UiMemCard::selectGame)
-        uint8_t savedPlayer0Cheat48d;            // +0x1b28f0 saved player 0 state +4: the car's cheat byte +0x48d (UiMemCard::selectGame)
-        uint8_t savedPlayer0Cheat48e;            // +0x1b28f1 saved player 0 state +5: the car's cheat byte +0x48e (UiMemCard::selectGame)
-        int8_t savedPlayer0MegaGuns;             // +0x1b28f2 saved player 0 state (0x54 bytes from +0x1b28ec) +6: the car's megaGunsCheat byte (Save/RestorePlayerCodes)
-        uint8_t pad89[0x4d];
-        uint8_t savedPlayer1GodMode;             // +0x1b2940 saved player 1 state (+0x1b28ec + 0x54) +0: the car's byte +0x489 (UiMemCard::selectGame, coop saves)
-        uint8_t pad90[0x1];
-        uint8_t savedPlayer1Vulnerable;          // +0x1b2942 saved player 1 state +2: the car's byte +0x48b (UiMemCard::selectGame)
-        uint8_t savedPlayer1Cheat48c;            // +0x1b2943 saved player 1 state +3: the car's byte +0x48c (UiMemCard::selectGame)
-        uint8_t savedPlayer1Cheat48d;            // +0x1b2944 saved player 1 state +4: the car's byte +0x48d (UiMemCard::selectGame)
-        uint8_t savedPlayer1Cheat48e;            // +0x1b2945 saved player 1 state +5: the car's byte +0x48e (UiMemCard::selectGame)
-        int8_t savedPlayer1MegaGuns;             // +0x1b2946 saved player 1 state +6: the car's megaGunsCheat byte (+0x2234; UiMemCard::selectGame)
-        uint8_t pad91[0xf5];
+        SavedPlayerCodes savedPlayers[4];        // +0x1b28ec
         uint32_t junkyardCs;                     // +0x1b2a3c junkyard: cs made for node 0x2717 sub 0 (JunkyardInit)
         uint32_t junkyardNode2;                  // +0x1b2a40 junkyard: node 0x2717 sub 2 (JunkyardInit)
-        uint8_t pad92[0xc];
+        uint8_t pad87[0xc];
         AmbientSoundManager ambientSound[1];     // +0x1b2a50
-        uint8_t pad93[0x10];
+        uint8_t pad88[0x10];
         PizzaManSound pizzaManSound[1];          // +0x1b37c0
-        uint8_t pad94[0x24];
+        uint8_t pad89[0x24];
         CloudSound cloudSound[1];                // +0x1b3804
         WindSound windSound[1];                  // +0x1b381c
-        uint8_t pad95[0x8];
+        uint8_t pad90[0x8];
         HouseSound houseSound[1];                // +0x1b38a0
-        uint8_t pad96[0x1a8];
+        uint8_t pad91[0x1a8];
         uint32_t levelEffectWord3a50;            // +0x1b3a50 +0x1b0000 block +0x3a50: cleared by DoEffect (effectPart53)
-        uint8_t pad97[0x1c];
+        uint8_t pad92[0x1c];
         uint32_t levelEffectWord3a70;            // +0x1b3a70 +0x1b0000 block +0x3a70: cleared by DoEffect after a destructible sound
-        uint8_t pad98[0xac];
+        uint8_t pad93[0xac];
         FireSound fireSounds[4];                 // +0x1b3b20
-        uint8_t pad99[0x10];
+        uint8_t pad94[0x10];
         CarRevealSound carRevealSound[1];        // +0x1b3bb0
-        uint8_t pad100[0xc];
+        uint8_t pad95[0xc];
         uint32_t lockOnPoint3;                   // +0x1b3bec element of lockOnPoints[] (_fvector*, array at +0x1b3be0, stride 4, count lockOnPointCount, up to 100); GetLockOn reaches it as reg-0x1b000c
-        uint8_t pad101[0x180];
+        uint8_t pad96[0x180];
         uint32_t lockOnPointCount;               // +0x1b3d70 (int32_t) count of lockOnPoints (+0x1b3be0[]); GetLockOn; InitBeforeDbLoad clears
-        uint8_t pad102[0x4];
+        uint8_t pad97[0x4];
         uint32_t defaultGroundHeight;            // +0x1b3d78 (float) SetDefaultGroundHeight; -1024 at init; collisCheckDefaultHeight, tireUpdateTires
         uint32_t gravity;                        // +0x1b3d7c (float) SetGravity; 1.0 at init
         uint32_t aiHealthRatio;                  // +0x1b3d80 (float) AI cars' summed health / summed max health (gameUpdateAIFlags); scales AI fire delay
         uint32_t lowestPlayerHealthRatio;        // +0x1b3d84 (float) lowest player health / max health, at most 1 (gameCheckPlayerHealth)
-        uint8_t pad103[0x28];
+        uint32_t aiOrder[10];                    // +0x1b3d88
         uint32_t level;                          // +0x1b3db0 (int32_t) the level / arena number (game mode in some comments: 2 freeway, 14 boss1, 20 boss2)
         uint32_t vehicleCount;                   // +0x1b3db4 (int32_t) vehicles in vehicles[] (AddVehicle increments)
         uint32_t playerCount;                    // +0x1b3db8 (int32_t) number of human players (Shell::InitPlayers)
-        uint8_t pad104[0x4];
+        uint8_t pad98[0x4];
         uint32_t aiCarCount;                     // +0x1b3dc0 (int32_t) AI cars in the +0x1b28c0 list in state 2 or kind 0x220 (SetAICar)
         uint32_t aiListCount;                    // +0x1b3dc4 (int32_t) entries in the +0x1b28c0 vehicle list (up to 10); SetAICar
         uint32_t fodderCount;                    // +0x1b3dc8 (int32_t) fodder car count / period (InitializeFodderCars, gameCheckNumFodder, gameUpdateFodderFlags)
         uint32_t activeAiCount;                  // +0x1b3dcc (int32_t) AI cars alive and active (gameUpdateAIFlags); "cars hunting" in ai routines
         uint32_t aliveAiCount;                   // +0x1b3dd0 (int32_t) AI cars with health above 0 (gameUpdateAIFlags); hud counters
-        uint32_t viewVehicle0;                   // +0x1b3dd4 (int32_t) vehicle index of view/player 0 (gameInitCamera; array of words per view, +0x1b3dd8 player 1)
-        uint32_t viewVehicle1;                   // +0x1b3dd8 (int32_t) vehicle index of view/player 1 (next to viewVehicle0; TrafficDirector::init/update with two players)
-        uint8_t pad105[0x8];
+        uint32_t viewVehicle[4];                 // +0x1b3dd4
         uint32_t aiCameraIndex;                  // +0x1b3de4 the AI (index into the +0x1b28c0 list) the camera follows, stepped by ToggleAITheCameraFollows
-        uint32_t vehicleInteractiveId0;          // +0x1b3de8 interactive id of vehicle 0 (array at +0x1b3de8, stride 4, vehicleCount; AddVehicle, IsInteractiveAVehicle)
-        uint8_t pad106[0x1c4];
+        uint32_t vehicleInteractiveId[8];        // +0x1b3de8
+        uint8_t pad99[0x1a8];
         uint32_t aiRoundRobinIndex;              // +0x1b3fb0 (int32_t) AI car updated this frame (gameUpdateAIFlags)
         uint32_t player0HunterSlot;              // +0x1b3fb4 (int32_t) AI slot (+0x20b4) hunting player 0 (gameInitAIToCruiseZones, gameUpdateAIFlags)
         uint32_t player1HunterSlot;              // +0x1b3fb8 (int32_t) AI slot hunting player 1 (-1 with 2+ players)
-        uint8_t pad107[0xc];
+        uint8_t pad100[0xc];
         uint32_t fodderFrameCounter;             // +0x1b3fc8 counts up to fodderCount (gameUpdateFodderFlags); InitBeforeDbLoad clears
         uint32_t attractModeLength;              // +0x1b3fcc attract mode's length in fields: past it the clock +0x1b3fd0 ends attract mode (gameAttractModeUpdate)
         uint32_t attractModeClock;               // +0x1b3fd0 attract mode's clock in fields (timerGetFieldsLastFrame; gameAttractModeUpdate)
         uint32_t attractViewClock;               // +0x1b3fd4 attract mode's view clock: every 421 fields the view changes (gameAttractModeUpdate)
         uint32_t vehicleAnimInstance;            // +0x1b3fd8 (int32_t) vehicle parse count, used as animationSetInstance (VehicleParse, dbInitDb)
-        uint8_t pad108[0x4];
+        uint8_t pad101[0x4];
         uint32_t playerCruiseGroup0;             // +0x1b3fe0 (int32_t) player 0's attractor group (array +0x1b3fe0[player], stride 4); gamePickCruiseZone
-        uint8_t pad109[0xc];
+        uint8_t pad102[0xc];
         uint32_t aiAggressiveness;               // +0x1b3ff0 (int32_t) AI aggressiveness by level (InitAfterDbLoad, table 0x4e5370); aiPickWeapon, vehicleTakeHit
         uint32_t levelLoading;                   // +0x1b3ff4 1 from InitBeforeDbLoad until shell main clears it after initAfterDbLoad; InitLauncher
         uint32_t sniperPoint[8];                 // +0x1b3ff8
         uint32_t sniperPoint8;                   // +0x1b4018 the sniper point table's ninth word (+0x1b3ff8.., level 0 fills nine; gameSniperPointsInit)
-        uint8_t pad110[0x4];
+        uint8_t pad103[0x4];
         uint32_t sniperPointCount;               // +0x1b4020 (int32_t) sniper points in the table (gameSniperPointsInit, gameGetNewSniperPoint)
         uint32_t sniperPointIndex;               // +0x1b4024 (int32_t) current sniper point (gameGetNewSniperPoint)
         uint32_t returningToShell;               // +0x1b4028 set with rtReturnToShell (gameCheckPlayerHealth, gameUpdateAIFlags); Update skips play
-        uint8_t pad111[0x4];
+        uint8_t pad104[0x4];
         uint32_t aiLosCheckValue;                // +0x1b4030 given to the round-robin AI car's losCheckThisFrame (gameUpdateAIFlags); set at InitBeforeDbLoad
         uint32_t resetAiDriving;                 // +0x1b4034 set to make gameUpdateAIFlags reset every AI car's driving mode, then cleared
         uint32_t debugPrintDamage;               // +0x1b4038 vehicleTakeHit prints damage clamps when set; Init clears
         uint32_t aiHealthRatioValid;             // +0x1b403c aiHealthRatio in use (gameUpdateAIFlags); aiCheckMachineGuns
-        uint8_t pad112[0x120];
+        uint32_t cruiseZoneTaken[72];            // +0x1b4040
         uint32_t vehicleLightsOn;                // +0x1b4160 headlights/brake lights on (night TOD, rain, stadium); vehicleUpdateBrakeLight
         uint32_t firstFramePending;              // +0x1b4164 InitAfterDbLoad sets 1; Update runs gameInitFirstFrame, which clears it
-        uint8_t pad113[0x8];
+        uint8_t pad105[0x8];
     };
 #pragma pack(pop)
     static_assert(sizeof(TheGame) == 0x1b4170);
@@ -504,9 +484,18 @@ namespace tmb::decomp::records
     static_assert(offsetof(TheGame, levelEffectWord3560) == 0x163560);
     static_assert(offsetof(TheGame, skidMarksNode) == 0x183910);
     static_assert(offsetof(TheGame, skidMarksCs) == 0x183914);
+    static_assert(offsetof(TheGame, skidMarkHeading) == 0x183918);
+    static_assert(offsetof(TheGame, skidMarkHeadingTurn) == 0x185088);
+    static_assert(offsetof(TheGame, skidMarkPitch) == 0x1867f8);
+    static_assert(offsetof(TheGame, skidMarkPitchTurn) == 0x187f68);
+    static_assert(offsetof(TheGame, skidMarkColour) == 0x1896d8);
+    static_assert(offsetof(TheGame, skidMarkMaterial) == 0x18ae48);
+    static_assert(offsetof(TheGame, skidMarkAge) == 0x18c5b8);
     static_assert(offsetof(TheGame, skidMarksUsedHead) == 0x18dd28);
     static_assert(offsetof(TheGame, skidMarksFreeHead) == 0x18dd2c);
     static_assert(offsetof(TheGame, skidMarksVisible) == 0x18dd30);
+    static_assert(offsetof(TheGame, skidMarkForward) == 0x18dd34);
+    static_assert(offsetof(TheGame, skidMarkAged) == 0x18f4a4);
     static_assert(offsetof(TheGame, machineGunNode) == 0x190c20);
     static_assert(offsetof(TheGame, fireMissileNode) == 0x190c28);
     static_assert(offsetof(TheGame, homingMissileNode) == 0x190c2c);
@@ -664,33 +653,10 @@ namespace tmb::decomp::records
     static_assert(offsetof(TheGame, debris1Active) == 0x1af190);
     static_assert(offsetof(TheGame, debris1GroundMode) == 0x1af198);
     static_assert(offsetof(TheGame, timberDebris0Active) == 0x1b1e10);
-    static_assert(offsetof(TheGame, player0Vehicle) == 0x1b28b0);
-    static_assert(offsetof(TheGame, player1Vehicle) == 0x1b28b4);
-    static_assert(offsetof(TheGame, player2Vehicle) == 0x1b28b8);
-    static_assert(offsetof(TheGame, player3Vehicle) == 0x1b28bc);
-    static_assert(offsetof(TheGame, aiVehicle0) == 0x1b28c0);
-    static_assert(offsetof(TheGame, aiVehicle1) == 0x1b28c4);
-    static_assert(offsetof(TheGame, aiVehicle2) == 0x1b28c8);
-    static_assert(offsetof(TheGame, aiVehicle3) == 0x1b28cc);
-    static_assert(offsetof(TheGame, aiVehicle4) == 0x1b28d0);
-    static_assert(offsetof(TheGame, aiVehicle5) == 0x1b28d4);
-    static_assert(offsetof(TheGame, aiVehicle6) == 0x1b28d8);
-    static_assert(offsetof(TheGame, aiVehicle7) == 0x1b28dc);
-    static_assert(offsetof(TheGame, aiVehicle8) == 0x1b28e0);
-    static_assert(offsetof(TheGame, aiVehicle9) == 0x1b28e4);
+    static_assert(offsetof(TheGame, playerVehicles) == 0x1b28b0);
+    static_assert(offsetof(TheGame, aiVehicles) == 0x1b28c0);
     static_assert(offsetof(TheGame, firstFodderCar) == 0x1b28e8);
-    static_assert(offsetof(TheGame, savedPlayer0GodMode) == 0x1b28ec);
-    static_assert(offsetof(TheGame, savedPlayer0Vulnerable) == 0x1b28ee);
-    static_assert(offsetof(TheGame, savedPlayer0Cheat48c) == 0x1b28ef);
-    static_assert(offsetof(TheGame, savedPlayer0Cheat48d) == 0x1b28f0);
-    static_assert(offsetof(TheGame, savedPlayer0Cheat48e) == 0x1b28f1);
-    static_assert(offsetof(TheGame, savedPlayer0MegaGuns) == 0x1b28f2);
-    static_assert(offsetof(TheGame, savedPlayer1GodMode) == 0x1b2940);
-    static_assert(offsetof(TheGame, savedPlayer1Vulnerable) == 0x1b2942);
-    static_assert(offsetof(TheGame, savedPlayer1Cheat48c) == 0x1b2943);
-    static_assert(offsetof(TheGame, savedPlayer1Cheat48d) == 0x1b2944);
-    static_assert(offsetof(TheGame, savedPlayer1Cheat48e) == 0x1b2945);
-    static_assert(offsetof(TheGame, savedPlayer1MegaGuns) == 0x1b2946);
+    static_assert(offsetof(TheGame, savedPlayers) == 0x1b28ec);
     static_assert(offsetof(TheGame, junkyardCs) == 0x1b2a3c);
     static_assert(offsetof(TheGame, junkyardNode2) == 0x1b2a40);
     static_assert(offsetof(TheGame, ambientSound) == 0x1b2a50);
@@ -708,6 +674,7 @@ namespace tmb::decomp::records
     static_assert(offsetof(TheGame, gravity) == 0x1b3d7c);
     static_assert(offsetof(TheGame, aiHealthRatio) == 0x1b3d80);
     static_assert(offsetof(TheGame, lowestPlayerHealthRatio) == 0x1b3d84);
+    static_assert(offsetof(TheGame, aiOrder) == 0x1b3d88);
     static_assert(offsetof(TheGame, level) == 0x1b3db0);
     static_assert(offsetof(TheGame, vehicleCount) == 0x1b3db4);
     static_assert(offsetof(TheGame, playerCount) == 0x1b3db8);
@@ -716,10 +683,9 @@ namespace tmb::decomp::records
     static_assert(offsetof(TheGame, fodderCount) == 0x1b3dc8);
     static_assert(offsetof(TheGame, activeAiCount) == 0x1b3dcc);
     static_assert(offsetof(TheGame, aliveAiCount) == 0x1b3dd0);
-    static_assert(offsetof(TheGame, viewVehicle0) == 0x1b3dd4);
-    static_assert(offsetof(TheGame, viewVehicle1) == 0x1b3dd8);
+    static_assert(offsetof(TheGame, viewVehicle) == 0x1b3dd4);
     static_assert(offsetof(TheGame, aiCameraIndex) == 0x1b3de4);
-    static_assert(offsetof(TheGame, vehicleInteractiveId0) == 0x1b3de8);
+    static_assert(offsetof(TheGame, vehicleInteractiveId) == 0x1b3de8);
     static_assert(offsetof(TheGame, aiRoundRobinIndex) == 0x1b3fb0);
     static_assert(offsetof(TheGame, player0HunterSlot) == 0x1b3fb4);
     static_assert(offsetof(TheGame, player1HunterSlot) == 0x1b3fb8);
@@ -740,6 +706,7 @@ namespace tmb::decomp::records
     static_assert(offsetof(TheGame, resetAiDriving) == 0x1b4034);
     static_assert(offsetof(TheGame, debugPrintDamage) == 0x1b4038);
     static_assert(offsetof(TheGame, aiHealthRatioValid) == 0x1b403c);
+    static_assert(offsetof(TheGame, cruiseZoneTaken) == 0x1b4040);
     static_assert(offsetof(TheGame, vehicleLightsOn) == 0x1b4160);
     static_assert(offsetof(TheGame, firstFramePending) == 0x1b4164);
 }

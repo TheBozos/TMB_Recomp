@@ -1,0 +1,15 @@
+# interact.cpp's stack frames: offsets from sp once the routine opened its frame
+frame DispatchHit__12InteractivesP8_fvectoriii InteractivesDispatchHitFrame 80
+0 uint32_t hitterCarIndex the hitting vehicle's index from isInteractiveAVehicle (the 1000-damage check)
+4 uint32_t heliHitterIndex isInteractiveAVehicle's vehicle index for a Helicopter hit
+8 uint32_t envHeliHitterIndex isInteractiveAVehicle's vehicle index for an EnvHeli hit
+c uint32_t junkJetHitterIndex isInteractiveAVehicle's vehicle index for a JunkJet hit
+10 uint32_t blimpHitterIndex isInteractiveAVehicle's vehicle index for a Blimp hit
+14 uint32_t gasTankHitterIndex isInteractiveAVehicle's vehicle index for a GasTank hit
+20 uint64_t savedS0
+30 uint64_t savedS1
+40 uint64_t savedS2
+50 uint64_t savedS3
+60 uint64_t savedS4
+70 uint64_t savedRa
+18 uint32_t loopTankHitterIndex isInteractiveAVehicle's vehicle index for a LoopTank hit

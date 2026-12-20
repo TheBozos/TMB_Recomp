@@ -11,10 +11,12 @@ using tmb::decomp::records::Vehicle;
 using tmb::decomp::sdata;
 #include "tmb/decomp/ps2float.h"
 #include "tmb/decomp/routine.h"
+#include "frames/combo.h"
 
 namespace sym = tmb::decomp::symbols;
 namespace ps2 = tmb::decomp::ps2;
 using tmb::decomp::Call;
+using namespace tmb::decomp::frames;
 
 // Combo::ClearSecretCode()
 TMB_ROUTINE(0x11f828, "ClearSecretCode__5Combo", leaf, none)
@@ -878,31 +880,31 @@ armed:
         if (c)
             goto notArmed;
     }
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x40));
+    call.leave64(ra, as<ComboCheckDropMineComboFrame>(call.sp())->savedRa);
     if (call.reg64(v0) != 0)
         goto downHeld;
     call.leave(v0, sdata->leftButtonPressed);
-    call.leave64(s3, call.read<uint64_t>(call.sp() + 0x30));
+    call.leave64(s3, as<ComboCheckDropMineComboFrame>(call.sp())->savedS3);
     if (call.reg64(v0) != 0)
         goto leftHeld;
     call.leave(v0, 4);
     call.move(a0, s2);
     as<Combo>(call.reg(s2))->comboCode = call.reg(v0);
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x40));
-    call.leave64(s2, call.read<uint64_t>(call.sp() + 0x20));
-    call.leave64(s1, call.read<uint64_t>(call.sp() + 0x10));
-    call.leave64(s0, call.read<uint64_t>(call.sp()));
+    call.leave64(ra, as<ComboCheckDropMineComboFrame>(call.sp())->savedRa);
+    call.leave64(s2, as<ComboCheckDropMineComboFrame>(call.sp())->savedS2);
+    call.leave64(s1, as<ComboCheckDropMineComboFrame>(call.sp())->savedS1);
+    call.leave64(s0, as<ComboCheckDropMineComboFrame>(call.sp())->savedS0);
     call.leave(sp, call.sp() + 0x50);
     call.jumpGuest(kClearCombo);
     return;
 notArmed:
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x40));
+    call.leave64(ra, as<ComboCheckDropMineComboFrame>(call.sp())->savedRa);
 downHeld:
-    call.leave64(s3, call.read<uint64_t>(call.sp() + 0x30));
+    call.leave64(s3, as<ComboCheckDropMineComboFrame>(call.sp())->savedS3);
 leftHeld:
-    call.leave64(s2, call.read<uint64_t>(call.sp() + 0x20));
-    call.leave64(s1, call.read<uint64_t>(call.sp() + 0x10));
-    call.leave64(s0, call.read<uint64_t>(call.sp()));
+    call.leave64(s2, as<ComboCheckDropMineComboFrame>(call.sp())->savedS2);
+    call.leave64(s1, as<ComboCheckDropMineComboFrame>(call.sp())->savedS1);
+    call.leave64(s0, as<ComboCheckDropMineComboFrame>(call.sp())->savedS0);
     call.leave(sp, call.sp() + 0x50);
     return;
 }
@@ -1059,7 +1061,7 @@ downFound:
 afterClearCombo:
     call.leave(v0, sdata->leftButtonPressed);
 checkLeft:
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x40));
+    call.leave64(ra, as<ComboCheckGasCanComboFrame>(call.sp())->savedRa);
     if (call.reg64(v0) == 0)
         goto done;
     call.leave(v0, as<Combo>(call.reg(s2))->combosActive);
@@ -1184,26 +1186,26 @@ leftFound:
     call.leave(v0, static_cast<int64_t>(call.reg64(s1)) < 60);
     if (call.reg64(s3) == 0)
         goto notFound;
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x40));
+    call.leave64(ra, as<ComboCheckGasCanComboFrame>(call.sp())->savedRa);
     if (call.reg64(v0) == 0)
         goto done;
     call.leave(v0, 6);
     call.move(a0, s2);
     as<Combo>(call.reg(s2))->comboCode = call.reg(v0);
-    call.leave64(s3, call.read<uint64_t>(call.sp() + 0x30));
-    call.leave64(s2, call.read<uint64_t>(call.sp() + 0x20));
-    call.leave64(s1, call.read<uint64_t>(call.sp() + 0x10));
-    call.leave64(s0, call.read<uint64_t>(call.sp()));
+    call.leave64(s3, as<ComboCheckGasCanComboFrame>(call.sp())->savedS3);
+    call.leave64(s2, as<ComboCheckGasCanComboFrame>(call.sp())->savedS2);
+    call.leave64(s1, as<ComboCheckGasCanComboFrame>(call.sp())->savedS1);
+    call.leave64(s0, as<ComboCheckGasCanComboFrame>(call.sp())->savedS0);
     call.leave(sp, call.sp() + 0x50);
     call.jumpGuest(kClearCombo);
     return;
 notFound:
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x40));
+    call.leave64(ra, as<ComboCheckGasCanComboFrame>(call.sp())->savedRa);
 done:
-    call.leave64(s3, call.read<uint64_t>(call.sp() + 0x30));
-    call.leave64(s2, call.read<uint64_t>(call.sp() + 0x20));
-    call.leave64(s1, call.read<uint64_t>(call.sp() + 0x10));
-    call.leave64(s0, call.read<uint64_t>(call.sp()));
+    call.leave64(s3, as<ComboCheckGasCanComboFrame>(call.sp())->savedS3);
+    call.leave64(s2, as<ComboCheckGasCanComboFrame>(call.sp())->savedS2);
+    call.leave64(s1, as<ComboCheckGasCanComboFrame>(call.sp())->savedS1);
+    call.leave64(s0, as<ComboCheckGasCanComboFrame>(call.sp())->savedS0);
     call.leave(sp, call.sp() + 0x50);
     return;
 }

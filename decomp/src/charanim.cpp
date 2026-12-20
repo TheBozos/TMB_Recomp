@@ -19,11 +19,15 @@ using tmb::decomp::records::hierhead;
 using tmb::decomp::sdata;
 #include "tmb/decomp/ps2float.h"
 #include "tmb/decomp/routine.h"
+#include "frames/charanim.h"
+#include "records/AnimChannelArray.h"
 #include "bozo/recomp.h"
 
 namespace sym = tmb::decomp::symbols;
 namespace ps2 = tmb::decomp::ps2;
 using tmb::decomp::Call;
+using namespace tmb::decomp::frames;
+using tmb::decomp::records::AnimChannelArray;
 
 // skeletonPop(_skeletonStack **, _hierhead **)
 TMB_ROUTINE(0x201750, "skeletonPop__FPP14_skeletonStackPP9_hierhead", leaf, v0)
@@ -192,21 +196,21 @@ afterMathfUnitMatrix1:
     call.move(a2, sp);
     if (call.callGuest(8, kSkeletonPush, kAfterSkeletonPush1)) return;
 afterSkeletonPush1:
-    call.leave(v0, call.sp() + 0x80);
+    call.leave(v0, call.sp() + offsetof(SkeletonTraverseFrame, negAngle0));
     call.leave(v1, call.reg(fp) + 8);
-    call.write<uint32_t>(call.sp() + 0xe0, call.reg(v0));
-    call.write<uint32_t>(call.sp() + 0xdc, call.reg(v1));
+    as<SkeletonTraverseFrame>(call.sp())->anglesPtr = call.reg(v0);
+    as<SkeletonTraverseFrame>(call.sp())->skinIndexBase = call.reg(v1);
     call.leave(s0, call.reg(s0) << 2);
-    call.leave(a0, call.sp() + 0x30);
-    call.leave(v0, call.sp() + 0xd0);
-    call.leave(v1, call.sp() + 0xd4);
-    call.write<uint32_t>(call.sp() + 0xe4, call.reg(s0));
-    call.leave(s7, call.sp() + 0x90);
-    call.leave(s2, call.sp() + 0x40);
+    call.leave(a0, call.sp() + offsetof(SkeletonTraverseFrame, rootMatrixPosition));
+    call.leave(v0, call.sp() + offsetof(SkeletonTraverseFrame, poppedEntry));
+    call.leave(v1, call.sp() + offsetof(SkeletonTraverseFrame, poppedNode));
+    as<SkeletonTraverseFrame>(call.sp())->setOffset = call.reg(s0);
+    call.leave(s7, call.sp() + offsetof(SkeletonTraverseFrame, boundRotation));
+    call.leave(s2, call.sp() + offsetof(SkeletonTraverseFrame, jointMatrix));
     call.leave(s5, 1);
-    call.write<uint32_t>(call.sp() + 0xd8, call.reg(a0));
-    call.write<uint32_t>(call.sp() + 0xe8, call.reg(v0));
-    call.write<uint32_t>(call.sp() + 0xec, call.reg(v1));
+    as<SkeletonTraverseFrame>(call.sp())->rootPosition = call.reg(a0);
+    as<SkeletonTraverseFrame>(call.sp())->poppedEntryPtr = call.reg(v0);
+    as<SkeletonTraverseFrame>(call.sp())->poppedNodePtr = call.reg(v1);
     goto pop;
 nextNode:
     call.leave(v1, 3);
@@ -223,7 +227,7 @@ nextNode:
     }
     {
         const bool c = call.reg64(a0) == call.reg64(v0);
-        call.leave(a0, call.read<uint32_t>(call.sp() + 0xe8));
+        call.leave(a0, as<SkeletonTraverseFrame>(call.sp())->poppedEntryPtr);
         if (c)
             goto copyParent;
     }
@@ -238,7 +242,7 @@ checkOpcode4:
     }
     {
         const bool c = call.reg64(a0) != call.reg64(v0);
-        call.leave(a0, call.read<uint32_t>(call.sp() + 0xe8));
+        call.leave(a0, as<SkeletonTraverseFrame>(call.sp())->poppedEntryPtr);
         if (c)
             goto popNext;
     }
@@ -259,11 +263,11 @@ weight:
     call.leave(v0, call.reg(v0) << 2);
     call.leave(v0, call.reg(v0) + call.reg(v1));
     // type: v0 AnimChannelArray
-    f[1] = call.read<uint32_t>(call.reg(v0));
+    f[1] = std::bit_cast<uint32_t>(as<AnimChannelArray>(call.reg(v0))->value);
 checkWeight:
     f[0] = 0;
     bozo::fcompare(ctx, bozo::ps2f::eq(f[1], f[0]));
-    call.leave(a0, call.read<uint32_t>(call.sp() + 0xe8));
+    call.leave(a0, as<SkeletonTraverseFrame>(call.sp())->poppedEntryPtr);
     if (bozo::fcond(ctx))
         goto popNext;
     call.leave(v0, as<animtransform>(call.reg(s1))->matrixIndex);
@@ -285,7 +289,7 @@ checkWeight:
     call.leave(v0, as<animationOutputBlock>(call.reg(s3))->values);
     call.leave(v1, call.reg(v1) + call.reg(v0));
     // type: v1 AnimChannelArray
-    f[0] = call.read<uint32_t>(call.reg(v1));
+    f[0] = std::bit_cast<uint32_t>(as<AnimChannelArray>(call.reg(v1))->value);
     as<animtransform>(call.reg(s1))->angle0 = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
 channel1:
     call.leave64(v1, static_cast<uint64_t>(static_cast<int16_t>(std::bit_cast<uint16_t>(as<animtransform>(call.reg(s1))->angleChannel1))));
@@ -301,7 +305,7 @@ checkChannel2:
     call.leave(v0, as<animationOutputBlock>(call.reg(s3))->values);
     call.leave(v1, call.reg(v1) + call.reg(v0));
     // type: v1 AnimChannelArray
-    f[0] = call.read<uint32_t>(call.reg(v1));
+    f[0] = std::bit_cast<uint32_t>(as<AnimChannelArray>(call.reg(v1))->value);
     as<animtransform>(call.reg(s1))->angle1 = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
 channel2:
     call.leave64(v1, static_cast<uint64_t>(static_cast<int16_t>(std::bit_cast<uint16_t>(as<animtransform>(call.reg(s1))->angleChannel2))));
@@ -317,7 +321,7 @@ checkChannel3:
     call.leave(v0, as<animationOutputBlock>(call.reg(s3))->values);
     call.leave(v1, call.reg(v1) + call.reg(v0));
     // type: v1 AnimChannelArray
-    f[0] = call.read<uint32_t>(call.reg(v1));
+    f[0] = std::bit_cast<uint32_t>(as<AnimChannelArray>(call.reg(v1))->value);
     as<animtransform>(call.reg(s1))->angle2 = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
 channel3:
     call.leave64(v1, static_cast<uint64_t>(static_cast<int16_t>(std::bit_cast<uint16_t>(as<animtransform>(call.reg(s1))->moveChannel0))));
@@ -333,7 +337,7 @@ checkChannel4:
     call.leave(v0, as<animationOutputBlock>(call.reg(s3))->values);
     call.leave(v1, call.reg(v1) + call.reg(v0));
     // type: v1 AnimChannelArray
-    f[0] = call.read<uint32_t>(call.reg(v1));
+    f[0] = std::bit_cast<uint32_t>(as<AnimChannelArray>(call.reg(v1))->value);
     as<animtransform>(call.reg(s1))->translationX = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
 channel4:
     call.leave64(v1, static_cast<uint64_t>(static_cast<int16_t>(std::bit_cast<uint16_t>(as<animtransform>(call.reg(s1))->moveChannel1))));
@@ -349,7 +353,7 @@ checkChannel5:
     call.leave(v0, as<animationOutputBlock>(call.reg(s3))->values);
     call.leave(v1, call.reg(v1) + call.reg(v0));
     // type: v1 AnimChannelArray
-    f[0] = call.read<uint32_t>(call.reg(v1));
+    f[0] = std::bit_cast<uint32_t>(as<AnimChannelArray>(call.reg(v1))->value);
     as<animtransform>(call.reg(s1))->translationY = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
 channel5:
     call.leave64(v1, static_cast<uint64_t>(static_cast<int16_t>(std::bit_cast<uint16_t>(as<animtransform>(call.reg(s1))->moveChannel2))));
@@ -365,21 +369,21 @@ checkChannel6:
     call.leave(v0, as<animationOutputBlock>(call.reg(s3))->values);
     call.leave(v1, call.reg(v1) + call.reg(v0));
     // type: v1 AnimChannelArray
-    f[0] = call.read<uint32_t>(call.reg(v1));
+    f[0] = std::bit_cast<uint32_t>(as<AnimChannelArray>(call.reg(v1))->value);
     as<animtransform>(call.reg(s1))->translationZ = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
 channel6:
     f[1] = std::bit_cast<uint32_t>(as<animtransform>(call.reg(s1))->angle0);
 rotate:
     call.move(a0, s0);
-    call.leave(a1, call.read<uint32_t>(call.sp() + 0xe0));
+    call.leave(a1, as<SkeletonTraverseFrame>(call.sp())->anglesPtr);
     f[1] = f[1] ^ 0x80000000;
-    call.write<uint32_t>(call.sp() + 0x80, f[1]);
+    as<SkeletonTraverseFrame>(call.sp())->negAngle0 = f[1];
     f[0] = std::bit_cast<uint32_t>(as<animtransform>(call.reg(s1))->angle1);
     f[0] = f[0] ^ 0x80000000;
-    call.write<uint32_t>(call.sp() + 0x84, f[0]);
+    as<SkeletonTraverseFrame>(call.sp())->negAngle1 = f[0];
     f[1] = std::bit_cast<uint32_t>(as<animtransform>(call.reg(s1))->angle2);
     f[1] = f[1] ^ 0x80000000;
-    call.write<uint32_t>(call.sp() + 0x88, f[1]);
+    as<SkeletonTraverseFrame>(call.sp())->negAngle2 = f[1];
     if (call.callGuest(8, kMathfRotMatrixPRH, kAfterMathfRotMatrixPRH)) return;
 afterMathfRotMatrixPRH:
     call.leave64(v1, as<animtransform>(call.reg(s1))->flags);
@@ -436,7 +440,7 @@ translate:
     call.move(a1, a0);
     if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector1)) return;
 afterMathfAddVector1:
-    call.leave(v0, call.read<uint32_t>(call.sp() + 0xd0));
+    call.leave(v0, as<SkeletonTraverseFrame>(call.sp())->poppedEntry);
     call.move(a1, s0);
     call.leave(a0, 0x4e0000);
     call.leave64(s0, static_cast<uint64_t>(static_cast<int16_t>(as<GameData>(call.reg(v0) - 0x2ad0b0)->skelNodeStack[2])));
@@ -447,7 +451,7 @@ afterMathfAddVector1:
     call.leave(a2, call.reg(a2) + call.reg(v1));
     if (call.callGuest(8, kMathfMulMatrix, kAfterMathfMulMatrix5)) return;
 afterMathfMulMatrix5:
-    call.leave(v1, call.read<uint32_t>(call.sp() + 0xdc));
+    call.leave(v1, as<SkeletonTraverseFrame>(call.sp())->skinIndexBase);
     call.leave(v0, call.reg(v1) + call.reg(s6));
     call.leave64(a0, static_cast<uint64_t>(static_cast<int8_t>(std::bit_cast<uint8_t>(as<Skeleton>(call.reg(v0) - 0x8)->skinIndex))));
     {
@@ -457,7 +461,7 @@ afterMathfMulMatrix5:
             goto afterMathfMulMatrix6;
     }
     call.leave(v0, as<animCharInstance>(call.reg(s4))->skins);
-    call.leave(v1, call.read<uint32_t>(call.sp() + 0xe4));
+    call.leave(v1, as<SkeletonTraverseFrame>(call.sp())->setOffset);
     call.move(a2, s2);
     call.leave(a1, as<Skeleton>(call.reg(fp))->bindMatrices);
     call.leave(v0, call.reg(v1) + call.reg(v0));
@@ -477,7 +481,7 @@ afterAnimationClearDirty:
     call.leave64(a1, static_cast<uint64_t>(static_cast<int16_t>(std::bit_cast<uint16_t>(as<animtransform>(call.reg(s1))->childCountLow))));
     goto push;
 copyParent:
-    call.leave(v0, call.read<uint32_t>(call.sp() + 0xd0));
+    call.leave(v0, as<SkeletonTraverseFrame>(call.sp())->poppedEntry);
     // type: v0 GameData 0x2ad0b0
     call.leave(a0, 0x4e0000);
     call.leave(v1, call.reg(a0) + 0x15b0);
@@ -488,7 +492,7 @@ copyParent:
     call.leave(a1, call.reg(a1) + call.reg(v1));
     if (call.callGuest(8, kMathfCopyMatrix, kAfterMathfCopyMatrix3)) return;
 afterMathfCopyMatrix3:
-    call.leave(v1, call.read<uint32_t>(call.sp() + 0xdc));
+    call.leave(v1, as<SkeletonTraverseFrame>(call.sp())->skinIndexBase);
     call.leave(v0, call.reg(v1) + call.reg(s6));
     // type: v0 Skeleton 0x8
     call.leave64(a0, static_cast<uint64_t>(static_cast<int8_t>(std::bit_cast<uint8_t>(as<Skeleton>(call.reg(v0) - 0x8)->skinIndex))));
@@ -499,7 +503,7 @@ afterMathfCopyMatrix3:
             goto afterMathfMulMatrix7;
     }
     call.leave(v0, as<animCharInstance>(call.reg(s4))->skins);
-    call.leave(v1, call.read<uint32_t>(call.sp() + 0xe4));
+    call.leave(v1, as<SkeletonTraverseFrame>(call.sp())->setOffset);
     call.move(a2, s2);
     call.leave(a1, as<Skeleton>(call.reg(fp))->bindMatrices);
     call.leave(v0, call.reg(v1) + call.reg(v0));
@@ -518,12 +522,12 @@ afterMathfMulMatrix7:
     call.leave(a0, call.reg(s1) + 0x20);
     goto pushChildren;
 translateNode:
-    call.leave(v0, call.read<uint32_t>(call.sp() + 0xd0));
+    call.leave(v0, as<SkeletonTraverseFrame>(call.sp())->poppedEntry);
     call.move(a0, sp);
     call.leave64(s0, static_cast<uint64_t>(static_cast<int16_t>(as<GameData>(call.reg(v0) - 0x2ad0b0)->skelNodeStack[2])));
     if (call.callGuest(8, kMathfUnitMatrix, kAfterMathfUnitMatrix2)) return;
 afterMathfUnitMatrix2:
-    call.leave(a0, call.read<uint32_t>(call.sp() + 0xd8));
+    call.leave(a0, as<SkeletonTraverseFrame>(call.sp())->rootPosition);
     call.leave(a2, call.reg(s1) + 0x10);
     call.move(a1, a0);
     if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector2)) return;
@@ -537,7 +541,7 @@ afterMathfAddVector2:
     call.move(a0, s2);
     if (call.callGuest(8, kMathfMulMatrix, kAfterMathfMulMatrix8)) return;
 afterMathfMulMatrix8:
-    call.leave(v1, call.read<uint32_t>(call.sp() + 0xdc));
+    call.leave(v1, as<SkeletonTraverseFrame>(call.sp())->skinIndexBase);
     call.leave(v0, call.reg(v1) + call.reg(s6));
     call.leave64(a0, static_cast<uint64_t>(static_cast<int8_t>(std::bit_cast<uint8_t>(as<Skeleton>(call.reg(v0) - 0x8)->skinIndex))));
     {
@@ -547,7 +551,7 @@ afterMathfMulMatrix8:
             goto afterMathfMulMatrix9;
     }
     call.leave(v0, as<animCharInstance>(call.reg(s4))->skins);
-    call.leave(v1, call.read<uint32_t>(call.sp() + 0xe4));
+    call.leave(v1, as<SkeletonTraverseFrame>(call.sp())->setOffset);
     call.move(a2, s2);
     call.leave(a1, as<Skeleton>(call.reg(fp))->bindMatrices);
     call.leave(v0, call.reg(v1) + call.reg(v0));
@@ -566,7 +570,7 @@ afterMathfMulMatrix9:
     call.leave(a0, call.reg(s1) + 0x1c);
     goto pushChildren;
 multiplyNode:
-    call.leave(v0, call.read<uint32_t>(call.sp() + 0xd0));
+    call.leave(v0, as<SkeletonTraverseFrame>(call.sp())->poppedEntry);
     call.leave(a0, 0x4e0000);
     call.leave(v1, call.reg(a0) + 0x15b0);
     // animMatStack;
@@ -577,7 +581,7 @@ multiplyNode:
     call.leave(a2, call.reg(a2) + call.reg(v1));
     if (call.callGuest(8, kMathfMulMatrix, kAfterMathfMulMatrix10)) return;
 afterMathfMulMatrix10:
-    call.leave(v1, call.read<uint32_t>(call.sp() + 0xdc));
+    call.leave(v1, as<SkeletonTraverseFrame>(call.sp())->skinIndexBase);
     call.leave(v0, call.reg(v1) + call.reg(s6));
     call.leave64(a0, static_cast<uint64_t>(static_cast<int8_t>(std::bit_cast<uint8_t>(as<Skeleton>(call.reg(v0) - 0x8)->skinIndex))));
     {
@@ -587,7 +591,7 @@ afterMathfMulMatrix10:
             goto afterMathfMulMatrix11;
     }
     call.leave(v0, as<animCharInstance>(call.reg(s4))->skins);
-    call.leave(v1, call.read<uint32_t>(call.sp() + 0xe4));
+    call.leave(v1, as<SkeletonTraverseFrame>(call.sp())->setOffset);
     call.move(a2, s2);
     call.leave(a1, as<Skeleton>(call.reg(fp))->bindMatrices);
     call.leave(v0, call.reg(v1) + call.reg(v0));
@@ -613,12 +617,12 @@ afterSkeletonPush2:
     call.move(s6, s5);
     call.leave(s5, call.reg(s5) + 1);
 pop:
-    call.leave(a0, call.read<uint32_t>(call.sp() + 0xe8));
+    call.leave(a0, as<SkeletonTraverseFrame>(call.sp())->poppedEntryPtr);
 popNext:
-    call.leave(a1, call.read<uint32_t>(call.sp() + 0xec));
+    call.leave(a1, as<SkeletonTraverseFrame>(call.sp())->poppedNodePtr);
     if (call.callGuest(8, kSkeletonPop, kAfterSkeletonPop)) return;
 afterSkeletonPop:
-    call.leave(s1, call.read<uint32_t>(call.sp() + 0xd4));
+    call.leave(s1, as<SkeletonTraverseFrame>(call.sp())->poppedNode);
     if (call.reg64(v0) != 0)
     {
         if (call.checkpoint(32, kNextNode)) return;

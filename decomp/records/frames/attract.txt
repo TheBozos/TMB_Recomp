@@ -1,0 +1,96 @@
+# attract.cpp's stack frames: offsets from sp once the routine opened its frame
+frame attractGetClosestGroupToTestPoint__15AttractorPointsP8_fvector AttractorPointsAttractGetClosestGroupToTestPointFrame 80
+70 uint32_t savedF20 (float)
+
+frame attractGetGroupTestPointIsIn__15AttractorPointsP8_fvector AttractorPointsAttractGetGroupTestPointIsInFrame 110
+40 uint32_t vecX the angle vector x (float), then the offset p - area
+44 uint32_t vecY (float)
+48 uint32_t vecZ (float)
+50 uint32_t localX the rotated offset x (float), from mathfMulVec
+54 uint32_t localY (float)
+60 uint64_t savedS0
+70 uint64_t savedS1
+80 uint64_t savedS2
+90 uint64_t savedS3
+a0 uint64_t savedS4
+b0 uint64_t savedS5
+c0 uint64_t savedS6
+d0 uint64_t savedS7
+e0 uint64_t savedFp
+f0 uint64_t savedRa
+100 uint32_t savedF20 (float)
+
+frame attractGetClosestPointInGroup__15AttractorPointsP8_fvectori AttractorPointsAttractGetClosestPointInGroupFrame a0
+0 uint32_t diffX p - point x (float), from mathfSubVector
+4 uint32_t diffY (float)
+8 uint32_t diffZ (float)
+10 uint64_t savedS0
+20 uint64_t savedS1
+30 uint64_t savedS2
+40 uint64_t savedS3
+50 uint64_t savedS4
+60 uint64_t savedS5
+70 uint64_t savedS6
+80 uint64_t savedRa
+90 uint32_t savedF20 (float)
+
+frame attractGetClosestPointInGroupWithPathToIt__15AttractorPointsP8_fvectori AttractorPointsAttractGetClosestPointInGroupWithPathToItFrame 90
+0 uint32_t diffX p - point x (float), from mathfSubVector
+4 uint32_t diffY (float)
+8 uint32_t diffZ (float)
+10 uint64_t savedS0
+20 uint64_t savedS1
+30 uint64_t savedS2
+40 uint64_t savedS3
+50 uint64_t savedS4
+60 uint64_t savedS5
+70 uint64_t savedRa
+80 uint32_t savedF20 (float)
+
+frame attractGetClosestPointThisSideOfPlane__15AttractorPointsP8_fvectoriT1 AttractorPointsAttractGetClosestPointThisSideOfPlaneFrame c0
+0 uint32_t diffX p - point x (float), from mathfSubVector
+4 uint32_t diffY (float)
+8 uint32_t diffZ (float)
+10 uint64_t savedS0
+20 uint64_t savedS1
+30 uint64_t savedS2
+40 uint64_t savedS3
+50 uint64_t savedS4
+60 uint64_t savedS5
+70 uint64_t savedS6
+80 uint64_t savedS7
+90 uint64_t savedRa
+a0 uint32_t savedF20 (float)
+a8 uint32_t savedF21 (float)
+b0 uint32_t savedF22 (float)
+
+frame attractGetClosestStartPoint__15AttractorPointsP8_fvector AttractorPointsAttractGetClosestStartPointFrame 70
+0 uint64_t savedS0
+10 uint64_t savedS1
+20 uint64_t savedS2
+30 uint64_t savedS3
+40 uint64_t savedS4
+50 uint64_t savedRa
+60 uint32_t savedF20 (float)
+
+frame attractGetStartPointInRange__15AttractorPointsii AttractorPointsAttractGetStartPointInRangeFrame 60
+0 uint64_t savedS0
+10 uint64_t savedS1
+20 uint64_t savedS2
+30 uint64_t savedS3
+40 uint64_t savedS4
+50 uint64_t savedRa
+
+frame attractGetRandomPositionInGroup__15AttractorPointsP8_fvectori AttractorPointsAttractGetRandomPositionInGroupFrame c0
+40 uint32_t offsetX (dx, dy, 0)'s x, dx (float)
+44 uint32_t offsetY dy (float)
+48 uint32_t offsetZ 0 (float)
+50 uint32_t rotatedX the rotated (dx, dy, 0) x (float), from mathfMulVec
+54 uint32_t rotatedY (float)
+60 uint64_t savedS0
+70 uint64_t savedS1
+80 uint64_t savedS2
+90 uint64_t savedRa
+a0 uint32_t savedF20 (float)
+a8 uint32_t savedF21 (float)
+b0 uint32_t savedF22 (float)

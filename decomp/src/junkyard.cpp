@@ -19,12 +19,14 @@ using tmb::decomp::records::TheGame;
 using tmb::decomp::sdata;
 #include "tmb/decomp/ps2float.h"
 #include "tmb/decomp/routine.h"
+#include "frames/junkyard.h"
 #include "records/FVector.h"
 #include "bozo/recomp.h"
 
 namespace sym = tmb::decomp::symbols;
 namespace ps2 = tmb::decomp::ps2;
 using tmb::decomp::Call;
+using namespace tmb::decomp::frames;
 using tmb::decomp::records::FVector;
 
 // JunkyardAddToSkyList(_hierhead *)
@@ -359,7 +361,7 @@ flaggedNode:
     call.leave(v0, call.reg(a2) >> 7);
     call.leave(s2, 1);
     call.leave64(v1, call.reg64(v0) & 0x7ffull);
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x30));
+    call.leave64(ra, as<JunkyardInitFrame>(call.sp())->savedRa);
     if (call.reg64(v1) == call.reg64(s2))
         goto doneKind1;
     call.leave(v0, 2);
@@ -371,7 +373,7 @@ flaggedNode:
         if (c)
             goto keepNode;
     }
-    call.leave64(s2, call.read<uint64_t>(call.sp() + 0x20));
+    call.leave64(s2, as<JunkyardInitFrame>(call.sp())->savedS2);
     goto doneOther;
 makeCs:
     call.leave(s0, 0x1b0000);
@@ -427,12 +429,12 @@ skyNode:
     call.jumpGuest(kJunkyardAddToSkyList);
     return;
 ignored:
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x30));
+    call.leave64(ra, as<JunkyardInitFrame>(call.sp())->savedRa);
 doneKind1:
-    call.leave64(s2, call.read<uint64_t>(call.sp() + 0x20));
+    call.leave64(s2, as<JunkyardInitFrame>(call.sp())->savedS2);
 doneOther:
-    call.leave64(s1, call.read<uint64_t>(call.sp() + 0x10));
-    call.leave64(s0, call.read<uint64_t>(call.sp()));
+    call.leave64(s1, as<JunkyardInitFrame>(call.sp())->savedS1);
+    call.leave64(s0, as<JunkyardInitFrame>(call.sp())->savedS0);
     call.leave(sp, call.sp() + 0x40);
     return;
 }
@@ -476,21 +478,21 @@ TMB_ROUTINE(0x144318, "JunkyardAnimateRainfall__Fi", calls, none)
     }
     call.leave(a0, sdata->rainfallTimer);
     call.leave(sp, call.sp() - 0xb0);
-    call.write<uint64_t>(call.sp() + 0x60, call.reg64(ra));
+    as<JunkyardAnimateRainfallFrame>(call.sp())->savedRa = call.reg64(ra);
     call.leave(a0, call.reg(a0) + 1);
-    call.write<uint64_t>(call.sp() + 0x50, call.reg64(s3));
-    call.write<uint64_t>(call.sp() + 0x40, call.reg64(s2));
+    as<JunkyardAnimateRainfallFrame>(call.sp())->savedS3 = call.reg64(s3);
+    as<JunkyardAnimateRainfallFrame>(call.sp())->savedS2 = call.reg64(s2);
     call.leave(v0, call.reg64(a0) < 0x3a99ull);
-    call.write<uint64_t>(call.sp() + 0x30, call.reg64(s1));
-    call.write<uint64_t>(call.sp() + 0x20, call.reg64(s0));
-    call.write<uint32_t>(call.sp() + 0xa8, f[27]);
-    call.write<uint32_t>(call.sp() + 0xa0, f[26]);
-    call.write<uint32_t>(call.sp() + 0x98, f[25]);
-    call.write<uint32_t>(call.sp() + 0x90, f[24]);
-    call.write<uint32_t>(call.sp() + 0x88, f[23]);
-    call.write<uint32_t>(call.sp() + 0x80, f[22]);
-    call.write<uint32_t>(call.sp() + 0x78, f[21]);
-    call.write<uint32_t>(call.sp() + 0x70, f[20]);
+    as<JunkyardAnimateRainfallFrame>(call.sp())->savedS1 = call.reg64(s1);
+    as<JunkyardAnimateRainfallFrame>(call.sp())->savedS0 = call.reg64(s0);
+    as<JunkyardAnimateRainfallFrame>(call.sp())->savedF27 = f[27];
+    as<JunkyardAnimateRainfallFrame>(call.sp())->savedF26 = f[26];
+    as<JunkyardAnimateRainfallFrame>(call.sp())->savedF25 = f[25];
+    as<JunkyardAnimateRainfallFrame>(call.sp())->savedF24 = f[24];
+    as<JunkyardAnimateRainfallFrame>(call.sp())->savedF23 = f[23];
+    as<JunkyardAnimateRainfallFrame>(call.sp())->savedF22 = f[22];
+    as<JunkyardAnimateRainfallFrame>(call.sp())->savedF21 = f[21];
+    as<JunkyardAnimateRainfallFrame>(call.sp())->savedF20 = f[20];
     sdata->rainfallTimer = call.reg(a0);
     if (call.reg64(v0) != 0)
         goto checkCycle;
@@ -656,18 +658,18 @@ interpolate:
     f[16] = bozo::fadd(ctx, f[16], f[3]);
     f[17] = bozo::fadd(ctx, f[17], f[4]);
     f[18] = bozo::fadd(ctx, f[18], f[5]);
-    call.write<uint32_t>(call.sp(), f[11]);
+    as<JunkyardAnimateRainfallFrame>(call.sp())->burnSky0 = f[11];
     f[19] = bozo::fadd(ctx, f[19], f[6]);
-    call.write<uint32_t>(call.sp() + 4, f[16]);
+    as<JunkyardAnimateRainfallFrame>(call.sp())->burnSky1 = f[16];
     f[20] = bozo::fadd(ctx, f[20], f[2]);
-    call.write<uint32_t>(call.sp() + 8, f[17]);
+    as<JunkyardAnimateRainfallFrame>(call.sp())->burnSky2 = f[17];
     f[8] = bozo::ps2f::toInt(f[21]);
     call.leave(a2, f[8]);
-    call.write<uint32_t>(call.sp() + 0xc, f[18]);
+    as<JunkyardAnimateRainfallFrame>(call.sp())->burnSky3 = f[18];
     f[13] = bozo::fadd(ctx, f[26], f[13]);
-    call.write<uint32_t>(call.sp() + 0x10, f[19]);
+    as<JunkyardAnimateRainfallFrame>(call.sp())->burnSky4 = f[19];
     f[14] = bozo::fadd(ctx, f[25], f[14]);
-    call.write<uint32_t>(call.sp() + 0x14, f[20]);
+    as<JunkyardAnimateRainfallFrame>(call.sp())->burnSky5 = f[20];
     f[0] = bozo::ps2f::toInt(f[23]);
     call.leave(a0, f[0]);
     f[0] = bozo::ps2f::toInt(f[24]);
@@ -716,19 +718,19 @@ afterUpdateRainSound:
     call.leave(v0, call.reg(v0) + call.reg(v1));
     as<TheGame>(call.reg(v0) - 0x1b0000)->vehicleLightsOn = call.reg(a0);
 done:
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x60));
-    call.leave64(s3, call.read<uint64_t>(call.sp() + 0x50));
-    call.leave64(s2, call.read<uint64_t>(call.sp() + 0x40));
-    call.leave64(s1, call.read<uint64_t>(call.sp() + 0x30));
-    call.leave64(s0, call.read<uint64_t>(call.sp() + 0x20));
-    f[27] = call.read<uint32_t>(call.sp() + 0xa8);
-    f[26] = call.read<uint32_t>(call.sp() + 0xa0);
-    f[25] = call.read<uint32_t>(call.sp() + 0x98);
-    f[24] = call.read<uint32_t>(call.sp() + 0x90);
-    f[23] = call.read<uint32_t>(call.sp() + 0x88);
-    f[22] = call.read<uint32_t>(call.sp() + 0x80);
-    f[21] = call.read<uint32_t>(call.sp() + 0x78);
-    f[20] = call.read<uint32_t>(call.sp() + 0x70);
+    call.leave64(ra, as<JunkyardAnimateRainfallFrame>(call.sp())->savedRa);
+    call.leave64(s3, as<JunkyardAnimateRainfallFrame>(call.sp())->savedS3);
+    call.leave64(s2, as<JunkyardAnimateRainfallFrame>(call.sp())->savedS2);
+    call.leave64(s1, as<JunkyardAnimateRainfallFrame>(call.sp())->savedS1);
+    call.leave64(s0, as<JunkyardAnimateRainfallFrame>(call.sp())->savedS0);
+    f[27] = as<JunkyardAnimateRainfallFrame>(call.sp())->savedF27;
+    f[26] = as<JunkyardAnimateRainfallFrame>(call.sp())->savedF26;
+    f[25] = as<JunkyardAnimateRainfallFrame>(call.sp())->savedF25;
+    f[24] = as<JunkyardAnimateRainfallFrame>(call.sp())->savedF24;
+    f[23] = as<JunkyardAnimateRainfallFrame>(call.sp())->savedF23;
+    f[22] = as<JunkyardAnimateRainfallFrame>(call.sp())->savedF22;
+    f[21] = as<JunkyardAnimateRainfallFrame>(call.sp())->savedF21;
+    f[20] = as<JunkyardAnimateRainfallFrame>(call.sp())->savedF20;
     call.leave(sp, call.sp() + 0xb0);
     return;
 }
@@ -1012,9 +1014,9 @@ TMB_ROUTINE(0x144800, "JunkyardPizzaBoyUpdate__Fv", calls, none)
     call.leave64(s2, call.reg64(s2) | 0x8000ull);
     call.leave(a0, call.reg(a1) + call.reg(s2));
     // type: a0 TheGame 0x1a8000
-    call.write<uint32_t>(call.sp() + 0x80, f[22]);
-    call.write<uint32_t>(call.sp() + 0x78, f[21]);
-    call.write<uint32_t>(call.sp() + 0x70, f[20]);
+    as<JunkyardPizzaBoyUpdateFrame>(call.sp())->savedF22 = f[22];
+    as<JunkyardPizzaBoyUpdateFrame>(call.sp())->savedF21 = f[21];
+    as<JunkyardPizzaBoyUpdateFrame>(call.sp())->savedF20 = f[20];
     call.leave(v0, as<TheGame>(call.reg(a0) - 0x1a8000)->pizzaHatActive);
     call.leave(s3, as<TheGame>(call.reg(a0) - 0x1a8000)->pizzaManRecord);
     if (call.reg64(v0) == 0)
@@ -1059,7 +1061,7 @@ afterMathfRand2:
     // pos_810;
     call.leave(a1, 0x3c);
     f[0] = bozo::fadd(ctx, f[0], f[1]);
-    call.write<uint32_t>(call.sp(), f[0]);
+    as<JunkyardPizzaBoyUpdateFrame>(call.sp())->fxPointX = f[0];
     if (call.callGuest(8, kMathfRand, kAfterMathfRand3)) return;
 afterMathfRand3:
     f[1] = call.reg(v0);
@@ -1068,7 +1070,7 @@ afterMathfRand3:
     call.leave(a0, 0xffffff9c);
     call.leave(a1, 0x64);
     f[0] = bozo::fadd(ctx, f[0], f[1]);
-    call.write<uint32_t>(call.sp() + 4, f[0]);
+    as<JunkyardPizzaBoyUpdateFrame>(call.sp())->fxPointY = f[0];
     if (call.callGuest(8, kMathfRand, kAfterMathfRand4)) return;
 afterMathfRand4:
     f[1] = call.reg(v0);
@@ -1079,7 +1081,7 @@ afterMathfRand4:
     call.leave(at, 0x41400000); // 12.0f
     f[13] = call.reg(at);
     f[0] = bozo::fadd(ctx, f[0], f[1]);
-    call.write<uint32_t>(call.sp() + 8, f[0]);
+    as<JunkyardPizzaBoyUpdateFrame>(call.sp())->fxPointZ = f[0];
     if (call.callGuest(8, kMathfRandf, kAfterMathfRandf1)) return;
 afterMathfRandf1:
     f[13] = 0;
@@ -1101,7 +1103,7 @@ boxExplosion:
     call.leave(a1, 0xf);
     if (call.callGuest(8, kMathfRand, kAfterMathfRand5)) return;
 afterMathfRand5:
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x60));
+    call.leave64(ra, as<JunkyardPizzaBoyUpdateFrame>(call.sp())->savedRa);
     if (call.reg64(v0) != 0)
         goto done;
     call.leave(a0, 0xffffffce);
@@ -1118,7 +1120,7 @@ afterMathfRand6:
     // pizzaBoxPos_811;
     call.leave(a1, 0x32);
     f[0] = bozo::fadd(ctx, f[0], f[1]);
-    call.write<uint32_t>(call.sp(), f[0]);
+    as<JunkyardPizzaBoyUpdateFrame>(call.sp())->fxPointX = f[0];
     if (call.callGuest(8, kMathfRand, kAfterMathfRand7)) return;
 afterMathfRand7:
     f[1] = call.reg(v0);
@@ -1127,7 +1129,7 @@ afterMathfRand7:
     call.leave(a0, 0xffffffce);
     call.leave(a1, 0x32);
     f[0] = bozo::fadd(ctx, f[0], f[1]);
-    call.write<uint32_t>(call.sp() + 4, f[0]);
+    as<JunkyardPizzaBoyUpdateFrame>(call.sp())->fxPointY = f[0];
     if (call.callGuest(8, kMathfRand, kAfterMathfRand8)) return;
 afterMathfRand8:
     f[1] = call.reg(v0);
@@ -1138,7 +1140,7 @@ afterMathfRand8:
     call.leave(at, 0x41400000); // 12.0f
     f[13] = call.reg(at);
     f[0] = bozo::fadd(ctx, f[0], f[1]);
-    call.write<uint32_t>(call.sp() + 8, f[0]);
+    as<JunkyardPizzaBoyUpdateFrame>(call.sp())->fxPointZ = f[0];
     if (call.callGuest(8, kMathfRandf, kAfterMathfRandf2)) return;
 afterMathfRandf2:
     f[13] = 0;
@@ -1155,7 +1157,7 @@ afterParticleCreateFx2:
     call.leave(a0, call.reg(v1) + call.reg(a0));
     if (call.callGuest(8, kPlayPizzaManExplosion, kAfterPlayPizzaManExplosion2)) return;
 afterPlayPizzaManExplosion2:
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x60));
+    call.leave64(ra, as<JunkyardPizzaBoyUpdateFrame>(call.sp())->savedRa);
     goto done;
 checkBlow:
     {
@@ -1212,7 +1214,7 @@ afterMathfRand9:
     call.leave(a0, 0xffffffce);
     call.leave(a1, 0x32);
     f[0] = bozo::fadd(ctx, f[0], f[1]);
-    call.write<uint32_t>(call.sp(), f[0]);
+    as<JunkyardPizzaBoyUpdateFrame>(call.sp())->fxPointX = f[0];
     if (call.callGuest(8, kMathfRand, kAfterMathfRand10)) return;
 afterMathfRand10:
     f[1] = call.reg(v0);
@@ -1221,7 +1223,7 @@ afterMathfRand10:
     call.leave(a0, 0xffffffce);
     call.leave(a1, 0x32);
     f[0] = bozo::fadd(ctx, f[0], f[1]);
-    call.write<uint32_t>(call.sp() + 4, f[0]);
+    as<JunkyardPizzaBoyUpdateFrame>(call.sp())->fxPointY = f[0];
     if (call.callGuest(8, kMathfRand, kAfterMathfRand11)) return;
 afterMathfRand11:
     f[1] = call.reg(v0);
@@ -1230,7 +1232,7 @@ afterMathfRand11:
     f[12] = f[22];
     f[13] = f[21];
     f[0] = bozo::fadd(ctx, f[0], f[1]);
-    call.write<uint32_t>(call.sp() + 8, f[0]);
+    as<JunkyardPizzaBoyUpdateFrame>(call.sp())->fxPointZ = f[0];
     if (call.callGuest(8, kMathfRandf, kAfterMathfRandf3)) return;
 afterMathfRandf3:
     f[12] = f[0];
@@ -1287,7 +1289,7 @@ afterBlowDebris:
     call.leave(a0, call.reg(v0) + call.reg(a0));
     if (call.callGuest(8, kSetPizzaManDead, kAfterSetPizzaManDead)) return;
 afterSetPizzaManDead:
-    call.leave(s0, call.sp() + 0x10);
+    call.leave(s0, call.sp() + offsetof(JunkyardPizzaBoyUpdateFrame, pizzaAnimHandle));
     call.leave(a1, 0x271d);
     call.move(a0, s0);
     call.leave(a2, 0);
@@ -1298,10 +1300,10 @@ afterAnimationGetHandle:
     call.leave(a1, 1);
     if (call.callGuest(8, kAnimationStart, kAfterAnimationStart)) return;
 afterAnimationStart:
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x60));
+    call.leave64(ra, as<JunkyardPizzaBoyUpdateFrame>(call.sp())->savedRa);
     goto done;
 checkDust:
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x60));
+    call.leave64(ra, as<JunkyardPizzaBoyUpdateFrame>(call.sp())->savedRa);
     if (call.reg64(a0) != call.reg64(v0))
         goto done;
     call.leave(a0, 0xffffffc4);
@@ -1321,7 +1323,7 @@ afterMathfRand12:
     f[21] = call.reg(at);
     f[0] = bozo::fadd(ctx, f[0], f[1]);
     f[20] = 0;
-    call.write<uint32_t>(call.sp(), f[0]);
+    as<JunkyardPizzaBoyUpdateFrame>(call.sp())->fxPointX = f[0];
     if (call.callGuest(8, kMathfRand, kAfterMathfRand13)) return;
 afterMathfRand13:
     f[2] = call.reg(v0);
@@ -1332,10 +1334,10 @@ afterMathfRand13:
     call.leave(a1, 0x3f);
     f[12] = f[21];
     f[0] = bozo::fadd(ctx, f[0], f[2]);
-    call.write<uint32_t>(call.sp() + 8, f[1]);
+    as<JunkyardPizzaBoyUpdateFrame>(call.sp())->fxPointZ = f[1];
     call.leave(a2, 0);
     f[13] = f[20];
-    call.write<uint32_t>(call.sp() + 4, f[0]);
+    as<JunkyardPizzaBoyUpdateFrame>(call.sp())->fxPointY = f[0];
     if (call.callGuest(8, kParticleCreateFx, kAfterParticleCreateFx9)) return;
 afterParticleCreateFx9:
     call.leave(a0, 0xffffffc4);
@@ -1348,7 +1350,7 @@ afterMathfRand14:
     call.leave(a0, 0xffffffc4);
     call.leave(a1, 0x3c);
     f[0] = bozo::fadd(ctx, f[0], f[1]);
-    call.write<uint32_t>(call.sp(), f[0]);
+    as<JunkyardPizzaBoyUpdateFrame>(call.sp())->fxPointX = f[0];
     if (call.callGuest(8, kMathfRand, kAfterMathfRand15)) return;
 afterMathfRand15:
     f[2] = call.reg(v0);
@@ -1359,10 +1361,10 @@ afterMathfRand15:
     call.leave(a1, 0x3f);
     f[12] = f[21];
     f[0] = bozo::fadd(ctx, f[0], f[2]);
-    call.write<uint32_t>(call.sp() + 8, f[1]);
+    as<JunkyardPizzaBoyUpdateFrame>(call.sp())->fxPointZ = f[1];
     call.leave(a2, 0);
     f[13] = f[20];
-    call.write<uint32_t>(call.sp() + 4, f[0]);
+    as<JunkyardPizzaBoyUpdateFrame>(call.sp())->fxPointY = f[0];
     if (call.callGuest(8, kParticleCreateFx, kAfterParticleCreateFx10)) return;
 afterParticleCreateFx10:
     call.leave(a0, 0xffffffc4);
@@ -1375,7 +1377,7 @@ afterMathfRand16:
     call.leave(a0, 0xffffffc4);
     call.leave(a1, 0x3c);
     f[0] = bozo::fadd(ctx, f[0], f[1]);
-    call.write<uint32_t>(call.sp(), f[0]);
+    as<JunkyardPizzaBoyUpdateFrame>(call.sp())->fxPointX = f[0];
     if (call.callGuest(8, kMathfRand, kAfterMathfRand17)) return;
 afterMathfRand17:
     f[2] = call.reg(v0);
@@ -1386,10 +1388,10 @@ afterMathfRand17:
     call.leave(a1, 0x3f);
     f[12] = f[21];
     f[0] = bozo::fadd(ctx, f[0], f[2]);
-    call.write<uint32_t>(call.sp() + 8, f[1]);
+    as<JunkyardPizzaBoyUpdateFrame>(call.sp())->fxPointZ = f[1];
     call.leave(a2, 0);
     f[13] = f[20];
-    call.write<uint32_t>(call.sp() + 4, f[0]);
+    as<JunkyardPizzaBoyUpdateFrame>(call.sp())->fxPointY = f[0];
     if (call.callGuest(8, kParticleCreateFx, kAfterParticleCreateFx11)) return;
 afterParticleCreateFx11:
     call.move(a0, s0);
@@ -1407,15 +1409,15 @@ afterCheckCarsInPizzaHat:
     as<TheGame>(call.reg(v0) - 0x1a8000)->pizzaHatFrame = 0;
     as<TheGame>(call.reg(v0) - 0x1a8000)->pizzaHatActive = 0;
 doneIdle:
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x60));
+    call.leave64(ra, as<JunkyardPizzaBoyUpdateFrame>(call.sp())->savedRa);
 done:
-    call.leave64(s3, call.read<uint64_t>(call.sp() + 0x50));
-    call.leave64(s2, call.read<uint64_t>(call.sp() + 0x40));
-    call.leave64(s1, call.read<uint64_t>(call.sp() + 0x30));
-    call.leave64(s0, call.read<uint64_t>(call.sp() + 0x20));
-    f[22] = call.read<uint32_t>(call.sp() + 0x80);
-    f[21] = call.read<uint32_t>(call.sp() + 0x78);
-    f[20] = call.read<uint32_t>(call.sp() + 0x70);
+    call.leave64(s3, as<JunkyardPizzaBoyUpdateFrame>(call.sp())->savedS3);
+    call.leave64(s2, as<JunkyardPizzaBoyUpdateFrame>(call.sp())->savedS2);
+    call.leave64(s1, as<JunkyardPizzaBoyUpdateFrame>(call.sp())->savedS1);
+    call.leave64(s0, as<JunkyardPizzaBoyUpdateFrame>(call.sp())->savedS0);
+    f[22] = as<JunkyardPizzaBoyUpdateFrame>(call.sp())->savedF22;
+    f[21] = as<JunkyardPizzaBoyUpdateFrame>(call.sp())->savedF21;
+    f[20] = as<JunkyardPizzaBoyUpdateFrame>(call.sp())->savedF20;
     call.leave(sp, call.sp() + 0x90);
     return;
 }
@@ -1460,13 +1462,13 @@ TMB_ROUTINE(0x144db0, "CheckCarsInPizzaHat__Fv", calls, none)
     call.open64(0x80, {{s1, 0x30}, {ra, 0x60}, {s3, 0x50}, {s2, 0x40}, {s0, 0x20}});
     call.leave(v0, 0x4e0000);
     call.leave(a0, call.reg(v0) + 0x7040);
-    call.write<uint32_t>(call.sp() + 0x70, f[20]);
+    as<CheckCarsInPizzaHatFrame>(call.sp())->savedF20 = f[20];
     call.leave(v1, 0x1b0000);
     call.leave64(a1, call.read<uint64_t>(call.reg(v0) + 0x7040));
     call.leave64(a2, call.read<uint64_t>(call.reg(a0) + 8));
     call.leave(a3, sdata->game);
-    call.write<uint64_t>(call.sp(), call.reg64(a1));
-    call.write<uint64_t>(call.sp() + 8, call.reg64(a2));
+    as<CheckCarsInPizzaHatFrame>(call.sp())->hatPoint = call.reg64(a1);
+    as<CheckCarsInPizzaHatFrame>(call.sp())->hatPointHigh = call.reg64(a2);
     call.leave(v1, call.reg(a3) + call.reg(v1));
     // type: v1 TheGame 0x1b0000
     f[20] = call.read<uint32_t>(0x4f82c4); // 7569.0f
@@ -1474,7 +1476,7 @@ TMB_ROUTINE(0x144db0, "CheckCarsInPizzaHat__Fv", calls, none)
     call.leave(s1, 0);
     if (static_cast<int64_t>(call.reg64(v0)) <= 0)
         goto aiCars;
-    call.leave(s2, call.sp() + 0x10);
+    call.leave(s2, call.sp() + offsetof(CheckCarsInPizzaHatFrame, diffX));
     call.leave(s3, 0x1b0000);
 player:
     call.leave(v1, call.reg(s1) << 2);
@@ -1486,10 +1488,10 @@ player:
     call.leave(a2, call.reg(s0) + 0x1d0);
     if (call.callGuest(8, kMathfSubVector, kAfterMathfSubVector1)) return;
 afterMathfSubVector1:
-    f[1] = call.read<uint32_t>(call.sp() + 0x10);
-    f[2] = call.read<uint32_t>(call.sp() + 0x14);
+    f[1] = as<CheckCarsInPizzaHatFrame>(call.sp())->diffX;
+    f[2] = as<CheckCarsInPizzaHatFrame>(call.sp())->diffY;
     f[1] = bozo::fmul(ctx, f[1], f[1]);
-    f[0] = call.read<uint32_t>(call.sp() + 0x18);
+    f[0] = as<CheckCarsInPizzaHatFrame>(call.sp())->diffZ;
     f[2] = bozo::fmul(ctx, f[2], f[2]);
     f[0] = bozo::fmul(ctx, f[0], f[0]);
     f[1] = bozo::fadd(ctx, f[1], f[2]);
@@ -1521,7 +1523,7 @@ aiCars:
     call.leave(s1, 0);
     if (static_cast<int64_t>(call.reg64(v1)) <= 0)
         goto done;
-    call.leave(s2, call.sp() + 0x10);
+    call.leave(s2, call.sp() + offsetof(CheckCarsInPizzaHatFrame, diffX));
     call.leave(s3, 0x1b0000);
 aiCar:
     call.leave(v1, call.reg(s1) << 2);
@@ -1533,10 +1535,10 @@ aiCar:
     call.leave(a2, call.reg(s0) + 0x1d0);
     if (call.callGuest(8, kMathfSubVector, kAfterMathfSubVector2)) return;
 afterMathfSubVector2:
-    f[1] = call.read<uint32_t>(call.sp() + 0x10);
-    f[2] = call.read<uint32_t>(call.sp() + 0x14);
+    f[1] = as<CheckCarsInPizzaHatFrame>(call.sp())->diffX;
+    f[2] = as<CheckCarsInPizzaHatFrame>(call.sp())->diffY;
     f[1] = bozo::fmul(ctx, f[1], f[1]);
-    f[0] = call.read<uint32_t>(call.sp() + 0x18);
+    f[0] = as<CheckCarsInPizzaHatFrame>(call.sp())->diffZ;
     f[2] = bozo::fmul(ctx, f[2], f[2]);
     f[0] = bozo::fmul(ctx, f[0], f[0]);
     f[1] = bozo::fadd(ctx, f[1], f[2]);
@@ -1562,12 +1564,12 @@ afterVehicleInitJump2:
         goto aiCar;
     }
 done:
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x60));
-    call.leave64(s3, call.read<uint64_t>(call.sp() + 0x50));
-    call.leave64(s2, call.read<uint64_t>(call.sp() + 0x40));
-    call.leave64(s1, call.read<uint64_t>(call.sp() + 0x30));
-    call.leave64(s0, call.read<uint64_t>(call.sp() + 0x20));
-    f[20] = call.read<uint32_t>(call.sp() + 0x70);
+    call.leave64(ra, as<CheckCarsInPizzaHatFrame>(call.sp())->savedRa);
+    call.leave64(s3, as<CheckCarsInPizzaHatFrame>(call.sp())->savedS3);
+    call.leave64(s2, as<CheckCarsInPizzaHatFrame>(call.sp())->savedS2);
+    call.leave64(s1, as<CheckCarsInPizzaHatFrame>(call.sp())->savedS1);
+    call.leave64(s0, as<CheckCarsInPizzaHatFrame>(call.sp())->savedS0);
+    f[20] = as<CheckCarsInPizzaHatFrame>(call.sp())->savedF20;
     call.leave(sp, call.sp() + 0x80);
     return;
 }

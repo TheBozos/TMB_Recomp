@@ -1,0 +1,31 @@
+# dbs.cpp's stack frames: offsets from sp once the routine opened its frame
+frame dbsRelocateFileZero__F10_vramAddrsb DbsRelocateFileZeroFrame 70
+0 uint8_t nameByte0 the pointer file name's first byte (from 0x4f2060), the rest cleared
+1 uint8_t nameByte1 its second byte
+20 uint64_t savedS0
+30 uint64_t savedS1
+40 uint64_t savedS2
+50 uint64_t savedS3
+60 uint64_t savedRa
+
+frame dbsTraverse__FPP9_hierheadPFP9_hierheadP8_fvectorPA3_f_vP8_fvector DbsTraverseFrame 1e0
+0 uint32_t positionX (float) the position (dbsPush/dbsPop's vector at sp) x
+4 uint32_t positionY (float) its y
+8 uint32_t positionZ (float) its z
+58 uint32_t context the character context (dbsPop's, t0 of dbsPush); 0: none
+a0 uint32_t offsetX (float) a transform's offset x (position + node offset, inverse-transformed); opcode 30 the scale matrix's [0][0]
+a4 uint32_t offsetY (float) the offset's y
+a8 uint32_t offsetZ (float) the offset's z
+b4 uint32_t scaleY (float) opcode 30's scale matrix [1][1] (the matrix at sp+0xa0)
+c8 uint32_t scaleZ (float) opcode 30's scale matrix [2][2]
+e0 uint32_t anglePitch (float) opcode 17's negated angle 0 (mathfRotMatrixPRH's angles at sp+0xe0)
+e4 uint32_t angleRoll (float) the negated angle 1
+e8 uint32_t angleHeading (float) the negated angle 2
+130 uint32_t node the node being visited (dbsPop's out node, the next sibling/child pushed)
+134 uint32_t holdOff the root's id (bits 18..) - 0x20 under 0xb98: destructibles are not turned into 0x1964 nodes
+138 uint32_t nodeOut sp + 0x130, dbsPop's out node pointer
+13c uint32_t anglesPtr sp + 0xe0, the angles (mathfRotMatrixPRH's a1)
+10 uint32_t[16] matrix the current transform: dbsPush/dbsPop's matrix (a3), the visit's a2
+60 uint32_t[16] rootMatrix the unit matrix (mathfUnitMatrix) pushed with the root
+b0 uint32_t[16] matrixCopy the current matrix copied (mathfCopyMatrix), multiplied back by the node's rotation
+f0 uint32_t[16] animMatrix the animated transform's product (mathfMulMatrix with the node's +0x40/+0x80)

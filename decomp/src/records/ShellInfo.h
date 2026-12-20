@@ -21,14 +21,14 @@ namespace tmb::decomp::records
     {
         MenuSwitchRow switches[101];             // +0x0
         MenuEntryRow entries[101];               // +0x1f90
-        uint8_t pad0[0x194];
+        uint32_t menuItemCount[101];             // +0x19a50
         uint32_t menuChoice[101];                // +0x19be4
-        uint8_t pad1[0x28];
+        uint8_t pad0[0x28];
         uint32_t menuItemTotal;                  // +0x19da0 items added over all menus (AddEpNode counts up; InitMenuItemsBefore clears)
         uint32_t playerCar[4];                   // +0x19da4
         uint32_t aiCar[10];                      // +0x19db4
         uint32_t aiCountByLevel[21];             // +0x19ddc
-        uint8_t pad2[0x4];
+        uint8_t pad1[0x4];
         uint32_t enduranceAiIndex;               // +0x19e34 endurance: up one per kill, wraps 0 from 8; picks the next AI car (+0x19db4 + n*4); EvaluateEnduranceStatus
         uint32_t enduranceKills;                 // +0x19e38 endurance kill count (capped 0xffff; waves 10/15 unlock); HUD "KILLS:%d"
         uint32_t enduranceBest;                  // +0x19e3c endurance record compared by UiMemCard::saveEndurance; loaded from the global save
@@ -64,7 +64,7 @@ namespace tmb::decomp::records
         uint32_t numPlayers;                     // +0x1a360 human players (game + 0x1b3db8)
         uint32_t backFromGame;                   // +0x1a364 returning to the front end from a game (uiMain keeps the chosen mode); set by wonLevelOverlay
         uint32_t numAiCars;                      // +0x1a368 AI car count (ids at 0x19db4; game + 0x1b3dc0; default 5)
-        uint8_t pad3[0x4];
+        uint8_t pad2[0x4];
         uint32_t playerLives[4];                 // +0x1a370
         uint32_t gameRunning;                    // +0x1a380 game frame loop runs while set (main); cleared to leave a game
         uint32_t stayInGame;                     // +0x1a384 main goes back to the game loop while set, else to the front end
@@ -76,12 +76,13 @@ namespace tmb::decomp::records
         uint32_t nextChooserRule;                // +0x1a39c who picks the next level after a battle: 0 survivor, 1 random other, 2 random, 3 rotate
         uint32_t uiDbLoadCleared;                // +0x1a3a0 cleared by Shell::InitBeforeUiDbLoad; no reader seen
         uint32_t roundWinner;                    // +0x1a3a4 round winner / next level chooser (-1 both); its pad picks the next level
-        uint8_t pad4[0x8];
+        uint8_t pad3[0x8];
     };
 #pragma pack(pop)
     static_assert(sizeof(ShellInfo) == 0x1a3b0);
     static_assert(offsetof(ShellInfo, switches) == 0x0);
     static_assert(offsetof(ShellInfo, entries) == 0x1f90);
+    static_assert(offsetof(ShellInfo, menuItemCount) == 0x19a50);
     static_assert(offsetof(ShellInfo, menuChoice) == 0x19be4);
     static_assert(offsetof(ShellInfo, menuItemTotal) == 0x19da0);
     static_assert(offsetof(ShellInfo, playerCar) == 0x19da4);

@@ -12,3 +12,5 @@ member 20 RigidBody 1 body  # its rigid body
 member 500 HdResult 8 contacts  # the points' collision results (0x40 each from +0x500, pointCount of them): update pushes the hit ones (+0x30) not resting (+0x31), and the bounce uses depth (+0x24), handle (+0x2c) and surface (+0x2e)
 700 float friction setFriction's first argument: the friction while still moving (update's bounce, restCount non-zero)
 704 float friction2 setFriction's second argument, passed with the first in the moving bounce (update)
+array 178 uint8_t pointFlags 50  # one flag byte per collision point (+0x178 + i, i < pointCount +0x174), cleared by the config routines and before each update
+array 1aa uint8_t contactFlags 50  # a second flag byte per collision point (+0x1aa + i), cleared with pointFlags (configCylinder and the others)

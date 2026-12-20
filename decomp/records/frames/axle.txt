@@ -1,0 +1,23 @@
+# axle.cpp's stack frames: offsets from sp once the routine opened its frame
+frame axleForceAirborne__7Vehicle VehicleAxleForceAirborneFrame 40
+30 uint64_t savedRa
+
+frame axleCheckAirborneStart__7Vehicle VehicleAxleCheckAirborneStartFrame 50
+10 uint64_t savedS0
+20 uint64_t savedS1
+30 uint64_t savedS2
+40 uint64_t savedRa
+
+frame axleInit__7Vehicle VehicleAxleInitFrame 50
+0 uint64_t savedS0
+10 uint64_t savedS1
+20 uint64_t savedS2
+30 uint64_t savedRa
+40 uint32_t savedF20 (float)
+
+frame axleUpdate__7Vehicle VehicleAxleUpdateFrame 50
+0 uint64_t savedS0
+10 uint64_t savedS1
+20 uint64_t savedS2
+30 uint64_t savedS3
+40 uint64_t savedRa

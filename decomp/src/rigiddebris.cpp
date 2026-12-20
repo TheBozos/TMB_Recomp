@@ -9,6 +9,7 @@ using tmb::decomp::records::GameData;
 using tmb::decomp::sdata;
 #include "tmb/decomp/ps2float.h"
 #include "tmb/decomp/routine.h"
+#include "frames/rigiddebris.h"
 #include "records/HdResult.h"
 #include "records/TakeHitDat.h"
 #include "records/RigidDebris.h"
@@ -21,6 +22,8 @@ using tmb::decomp::sdata;
 namespace sym = tmb::decomp::symbols;
 namespace ps2 = tmb::decomp::ps2;
 using tmb::decomp::Call;
+using namespace tmb::decomp::frames;
+using tmb::decomp::element;
 using tmb::decomp::records::HdResult;
 using tmb::decomp::records::TakeHitDat;
 using tmb::decomp::records::RigidDebris;
@@ -85,13 +88,15 @@ namespace
                 return false;
             call.leave(a2, debris + 0x178);
             call.leave(a1, debris + 0x1aa);
+            // type: a2 RigidDebris 0x178
+            // type: a1 RigidDebris 0x1aa
             call.leave(v0, call.reg(a2) + call.reg(a0));
         }
         for (;;)
         {
             const uint32_t i = call.reg(a0);
             call.leave(v1, call.reg(a1) + i);
-            call.write<uint8_t>(call.reg(v0), 0);
+            element<&RigidDebris::pointFlags>(call.reg(v0)) = 0;
             call.leave(a0, i + 1);
             call.write<uint8_t>(call.reg(v1), 0);
             const int32_t count = call.read<int32_t>(debris + 0x174);
@@ -344,7 +349,7 @@ TMB_ROUTINE(0x15af60, "sphereCollis__11RigidDebris", calls, none)
         call.open64(0x30, {{s0, 0}, {ra, 0x10}});
         call.move(s0, a0);
         const uint32_t debris = call.reg(s0);
-        call.write<uint32_t>(call.sp() + 0x20, f[20]);
+        as<RigidDebrisSphereCollisFrame>(call.sp())->savedF20 = f[20];
         call.leave(a2, debris + 0x130);
         f[20] = call.read<uint32_t>(debris + 0x1ec);
         call.leave(a3, debris + 0x500);
@@ -370,7 +375,7 @@ TMB_ROUTINE(0x15af60, "sphereCollis__11RigidDebris", calls, none)
     f[1] = bozo::fadd(ctx, call.read<uint32_t>(cs + 0x18), f[20]);
     call.write<uint32_t>(cs + 0x18, f[1]);
     f[0] = bozo::fadd(ctx, call.read<uint32_t>(debris + 0x128), f[20]);
-    f[20] = call.read<uint32_t>(call.sp() + 0x20);
+    f[20] = as<RigidDebrisSphereCollisFrame>(call.sp())->savedF20;
     call.write<uint32_t>(debris + 0x128, f[0]);
     call.close64(0x30, {{ra, 0x10}, {s0, 0}});
     call.jumpGuest(drr_kScaleVector);
@@ -492,7 +497,7 @@ TMB_ROUTINE(0x159df8, "takeHit__11RigidDebrisP3_csfP8_fvectorP10TakeHitDat", cal
         call.move(s3, a2);
         call.move(s2, a1);
         call.move(s1, a0);
-        call.write<uint32_t>(call.sp() + 0x50, f[20]);
+        as<RigidDebrisTakeHitFrame>(call.sp())->savedF20 = f[20];
         f[20] = f[12];
         const uint32_t node = as<HierCsPool>(call.reg(s1))->epNode;
         call.leave(v0, node);
@@ -525,7 +530,7 @@ TMB_ROUTINE(0x159df8, "takeHit__11RigidDebrisP3_csfP8_fvectorP10TakeHitDat", cal
     f[12] = f[20];
     call.move(a1, s2);
     call.move(a2, s3);
-    f[20] = call.read<uint32_t>(call.sp() + 0x50);
+    f[20] = as<RigidDebrisTakeHitFrame>(call.sp())->savedF20;
     call.close64(0x60, {{ra, 0x40}, {s3, 0x30}, {s2, 0x20}, {s1, 0x10}, {s0, 0}});
     call.jumpGuest(kTakeHit);
 }
@@ -947,7 +952,7 @@ TMB_ROUTINE(0x15adf8, "takeHit__11RigidDebrisfP8_fvectorP10TakeHitDat", calls, n
         call.open64(0x90, {{s4, 0x60}, {s3, 0x50}, {s2, 0x40}, {ra, 0x70}, {s1, 0x30}, {s0, 0x20}});
         call.move(s4, a1);
         call.move(s3, a0);
-        call.write<uint32_t>(call.sp() + 0x80, f[20]);
+        as<RigidDebrisTakeHit2Frame>(call.sp())->savedF20 = f[20];
         call.move(s2, a2);
         f[20] = f[12];
         call.move(a0, 29);
@@ -959,7 +964,7 @@ TMB_ROUTINE(0x15adf8, "takeHit__11RigidDebrisfP8_fvectorP10TakeHitDat", calls, n
         const uint32_t hit = call.reg(s2);
         const uint32_t pushed = call.read<uint32_t>(hit + 0x8);
         call.leave(v0, pushed);
-        call.leave(s0, call.sp() + 0x10);
+        call.leave(s0, call.sp() + offsetof(RigidDebrisTakeHit2Frame, impulse));
         if (pushed != 0)
         {
             call.leave(s1, call.reg(s3) + 0x20);
@@ -1017,8 +1022,8 @@ impulse:
     f[2] = call.read<uint32_t>(kLift);
     f[1] = bozo::fsub(ctx, f[1], f[0]);
     call.write<uint32_t>(hitter + 0x8, f[1]);
-    f[0] = bozo::fadd(ctx, call.read<uint32_t>(call.sp() + 0x8), f[2]);
-    call.write<uint32_t>(call.sp() + 0x8, f[0]);
+    f[0] = bozo::fadd(ctx, as<RigidDebrisTakeHit2Frame>(call.sp())->dirZ, f[2]);
+    as<RigidDebrisTakeHit2Frame>(call.sp())->dirZ = f[0];
     if (call.callGuest(8, kNormalize, kNormalised))
         return;
 }
@@ -1040,7 +1045,7 @@ resolved:
     call.write<uint32_t>(debris + 0x8, 1);
     as<TakeHitDat>(call.reg(s2))->bounce = f[0];
     call.write<uint32_t>(debris + 0x10, 0);
-    f[20] = call.read<uint32_t>(call.sp() + 0x80);
+    f[20] = as<RigidDebrisTakeHit2Frame>(call.sp())->savedF20;
     call.close64(0x90, {{ra, 0x70}, {s4, 0x60}, {s3, 0x50}, {s2, 0x40}, {s1, 0x30}, {s0, 0x20}});
 }
 }
@@ -1075,7 +1080,7 @@ TMB_ROUTINE(0x159ce0, "takeHit__11RigidDebrisP12DestructiblefP8_fvectorP10TakeHi
         call.move(s3, a1);
         call.move(s2, a2);
         call.move(s1, a0);
-        call.write<uint32_t>(call.sp() + 0x50, f[20]);
+        as<RigidDebrisTakeHit3Frame>(call.sp())->savedF20 = f[20];
         f[20] = f[12];
         const uint32_t node = as<Destructible>(call.reg(s1))->node;
         call.leave(v0, node);
@@ -1183,8 +1188,8 @@ TMB_ROUTINE(0x15a0a0, "initFromCS__11RigidDebrisP3_cs", calls, none)
         call.open64(0x40, {{s1, 0x10}, {s0, 0}, {ra, 0x20}});
         call.move(s1, a0);
         call.move(s0, a1);
-        call.write<uint32_t>(call.sp() + 0x38, f[21]);
-        call.write<uint32_t>(call.sp() + 0x30, f[20]);
+        as<RigidDebrisInitFromCSFrame>(call.sp())->savedF21 = f[21];
+        as<RigidDebrisInitFromCSFrame>(call.sp())->savedF20 = f[20];
         call.leave(a2, call.reg(s0) + 0x10);
         call.write<uint32_t>(debris() + 0xc, 0);
         call.leave(a3, call.reg(s0) + 0x60);
@@ -1250,8 +1255,8 @@ TMB_ROUTINE(0x15a0a0, "initFromCS__11RigidDebrisP3_cs", calls, none)
     }
     call.leave(v0, 2);
     call.write<uint32_t>(debris() + 0x8, 2);
-    f[21] = call.read<uint32_t>(call.sp() + 0x38);
-    f[20] = call.read<uint32_t>(call.sp() + 0x30);
+    f[21] = as<RigidDebrisInitFromCSFrame>(call.sp())->savedF21;
+    f[20] = as<RigidDebrisInitFromCSFrame>(call.sp())->savedF20;
     call.close64(0x40, {{ra, 0x20}, {s1, 0x10}, {s0, 0}});
 }
 TMB_RESUMES(0x15a0a0, 0x15a0d4u, 0x15a12cu, 0x15a13cu, 0x15a154u, 0x15a164u);
@@ -1438,9 +1443,9 @@ TMB_ROUTINE(0x15a198, "debrisDestructible__11RigidDebrisP12DestructiblefP8_fvect
     {
         call.open64(0x50, {{s1, 0x20}, {ra, 0x30}, {s0, 0x10}});
         call.leave(v1, 1);
-        call.write<uint32_t>(call.sp() + 0x48, f[21]);
+        as<RigidDebrisDebrisDestructibleFrame>(call.sp())->savedF21 = f[21];
         call.move(s1, a0);
-        call.write<uint32_t>(call.sp() + 0x40, f[20]);
+        as<RigidDebrisDebrisDestructibleFrame>(call.sp())->savedF20 = f[20];
         f[21] = f[12];
         call.move(a0, a1);
         f[20] = 0;
@@ -1532,8 +1537,8 @@ TMB_ROUTINE(0x15a198, "debrisDestructible__11RigidDebrisP12DestructiblefP8_fvect
     default:
         return;
     }
-    f[21] = call.read<uint32_t>(call.sp() + 0x48);
-    f[20] = call.read<uint32_t>(call.sp() + 0x40);
+    f[21] = as<RigidDebrisDebrisDestructibleFrame>(call.sp())->savedF21;
+    f[20] = as<RigidDebrisDebrisDestructibleFrame>(call.sp())->savedF20;
     call.close64(0x50, {{ra, 0x30}, {s1, 0x20}, {s0, 0x10}});
 }
 TMB_RESUMES(0x15a198, 0x15a1d0u, 0x15a1e4u, 0x15a244u, 0x15a274u, 0x15a280u, 0x15a298u, 0x15a2d8u);
@@ -1661,8 +1666,8 @@ cylinder:
     call.move(a1, sp);
     call.leave(at, 0x41000000); // 8.0f
     f[14] = call.reg(at);
-    call.write<uint64_t>(call.sp(), call.reg64(a2));
-    call.write<uint64_t>(call.sp() + 8, call.reg64(a3));
+    as<RigidDebrisInitFromDestructibleFrame>(call.sp())->cylinderAxis = call.reg64(a2);
+    as<RigidDebrisInitFromDestructibleFrame>(call.sp())->cylinderAxisHigh = call.reg64(a3);
     if (call.callGuest(8, kConfigCylinder, kAfterConfigCylinder)) return;
 afterConfigCylinder:
     f[12] = call.read<uint32_t>(0x4f8e00); // 0.8f
@@ -1803,26 +1808,26 @@ TMB_ROUTINE(0x15ab30, "configCylinder__11RigidDebrisfffP8_fvector", calls, none)
     f[1] = call.read<uint32_t>(0x4f8ea0); // 1.9f
     call.leave(v0, 4);
     f[0] = bozo::fmul(ctx, f[14], f[0]);
-    call.write<uint64_t>(call.sp() + 0x20, call.reg64(s2));
+    as<RigidDebrisConfigCylinderFrame>(call.sp())->savedS2 = call.reg64(s2);
     call.move(s2, a0);
-    call.write<uint64_t>(call.sp() + 0x30, call.reg64(s3));
-    call.write<uint64_t>(call.sp(), call.reg64(s0));
+    as<RigidDebrisConfigCylinderFrame>(call.sp())->savedS3 = call.reg64(s3);
+    as<RigidDebrisConfigCylinderFrame>(call.sp())->savedS0 = call.reg64(s0);
     call.move(s3, a1);
     f[0] = bozo::fmul(ctx, f[0], f[1]);
-    call.write<uint32_t>(call.sp() + 0x78, f[25]);
-    call.write<uint32_t>(call.sp() + 0x68, f[23]);
+    as<RigidDebrisConfigCylinderFrame>(call.sp())->savedF25 = f[25];
+    as<RigidDebrisConfigCylinderFrame>(call.sp())->savedF23 = f[23];
     f[25] = f[12];
-    call.write<uint64_t>(call.sp() + 0x10, call.reg64(s1));
+    as<RigidDebrisConfigCylinderFrame>(call.sp())->savedS1 = call.reg64(s1);
     call.leave(s0, call.reg(s2) + 0x20);
-    call.write<uint32_t>(call.sp() + 0x80, f[26]);
+    as<RigidDebrisConfigCylinderFrame>(call.sp())->savedF26 = f[26];
     f[23] = f[13];
-    call.write<uint32_t>(call.sp() + 0x70, f[24]);
-    call.write<uint32_t>(call.sp() + 0x60, f[22]);
+    as<RigidDebrisConfigCylinderFrame>(call.sp())->savedF24 = f[24];
+    as<RigidDebrisConfigCylinderFrame>(call.sp())->savedF22 = f[22];
     call.move(a0, s0);
-    call.write<uint32_t>(call.sp() + 0x58, f[21]);
-    call.write<uint32_t>(call.sp() + 0x50, f[20]);
+    as<RigidDebrisConfigCylinderFrame>(call.sp())->savedF21 = f[21];
+    as<RigidDebrisConfigCylinderFrame>(call.sp())->savedF20 = f[20];
     call.leave(a1, 2);
-    call.write<uint64_t>(call.sp() + 0x40, call.reg64(ra));
+    as<RigidDebrisConfigCylinderFrame>(call.sp())->savedRa = call.reg64(ra);
     call.leave(s1, call.reg(s2) + 0x1e0);
     as<RigidDebris>(call.reg(s2))->kind = call.reg(v0);
     f[26] = f[25] ^ 0x80000000;
@@ -1935,12 +1940,14 @@ clearFlags:
         goto done;
     call.leave(a2, call.reg(s2) + 0x178);
     call.leave(a1, call.reg(s2) + 0x1aa);
+    // type: a2 RigidDebris 0x178
+    // type: a1 RigidDebris 0x1aa
     call.leave(v0, call.reg(a2) + call.reg(a0));
 clearFlag:
     call.leave(v1, call.reg(a1) + call.reg(a0));
     call.write<uint8_t>(call.reg(v0), 0);
     call.leave(a0, call.reg(a0) + 1);
-    call.write<uint8_t>(call.reg(v1), 0);
+    element<&RigidDebris::contactFlags>(call.reg(v1)) = 0;
     call.leave(v0, as<RigidDebris>(call.reg(s2))->pointCount);
     call.leave(v0, static_cast<int64_t>(call.reg64(a0)) < static_cast<int64_t>(call.reg64(v0)));
     {
@@ -1953,18 +1960,18 @@ clearFlag:
         }
     }
 done:
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x40));
-    call.leave64(s3, call.read<uint64_t>(call.sp() + 0x30));
-    call.leave64(s2, call.read<uint64_t>(call.sp() + 0x20));
-    call.leave64(s1, call.read<uint64_t>(call.sp() + 0x10));
-    call.leave64(s0, call.read<uint64_t>(call.sp()));
-    f[26] = call.read<uint32_t>(call.sp() + 0x80);
-    f[25] = call.read<uint32_t>(call.sp() + 0x78);
-    f[24] = call.read<uint32_t>(call.sp() + 0x70);
-    f[23] = call.read<uint32_t>(call.sp() + 0x68);
-    f[22] = call.read<uint32_t>(call.sp() + 0x60);
-    f[21] = call.read<uint32_t>(call.sp() + 0x58);
-    f[20] = call.read<uint32_t>(call.sp() + 0x50);
+    call.leave64(ra, as<RigidDebrisConfigCylinderFrame>(call.sp())->savedRa);
+    call.leave64(s3, as<RigidDebrisConfigCylinderFrame>(call.sp())->savedS3);
+    call.leave64(s2, as<RigidDebrisConfigCylinderFrame>(call.sp())->savedS2);
+    call.leave64(s1, as<RigidDebrisConfigCylinderFrame>(call.sp())->savedS1);
+    call.leave64(s0, as<RigidDebrisConfigCylinderFrame>(call.sp())->savedS0);
+    f[26] = as<RigidDebrisConfigCylinderFrame>(call.sp())->savedF26;
+    f[25] = as<RigidDebrisConfigCylinderFrame>(call.sp())->savedF25;
+    f[24] = as<RigidDebrisConfigCylinderFrame>(call.sp())->savedF24;
+    f[23] = as<RigidDebrisConfigCylinderFrame>(call.sp())->savedF23;
+    f[22] = as<RigidDebrisConfigCylinderFrame>(call.sp())->savedF22;
+    f[21] = as<RigidDebrisConfigCylinderFrame>(call.sp())->savedF21;
+    f[20] = as<RigidDebrisConfigCylinderFrame>(call.sp())->savedF20;
     call.leave(sp, call.sp() + 0x90);
     return;
 }
@@ -2049,7 +2056,7 @@ TMB_ROUTINE(0x15afe8, "update__11RigidDebris", calls, none)
     call.leave(s4, 0);
     call.leave(s3, 0);
     call.move(s2, a0);
-    call.write<uint32_t>(call.sp() + 0xd0, f[20]);
+    as<RigidDebrisUpdateFrame>(call.sp())->savedF20 = f[20];
     call.move(a0, sp);
     call.leave(s6, call.reg(s2) + 0x20);
     call.leave(s1, call.reg(s2) + 0x500);
@@ -2090,7 +2097,7 @@ afterResolveForces:
     }
 afterCollide:
     f[12] = f[20];
-    call.leave(s7, call.sp() + 0x10);
+    call.leave(s7, call.sp() + offsetof(RigidDebrisUpdateFrame, pushX));
     call.move(a0, s7);
     f[13] = f[12];
     f[14] = f[12];
@@ -2124,41 +2131,41 @@ nextPush:
         goto pushDone;
     }
     f[12] = call.read<uint32_t>(0x4f8eb4); // 0.001f
-    call.leave(a0, call.sp() + 0x20);
+    call.leave(a0, call.sp() + offsetof(RigidDebrisUpdateFrame, scaledNormalX));
     call.leave(a1, call.reg(s1) + 0x10);
     f[12] = bozo::fadd(ctx, f[1], f[12]);
     if (call.callGuest(8, kMathfScaleVector, kAfterMathfScaleVector)) return;
 afterMathfScaleVector:
-    f[2] = call.read<uint32_t>(call.sp() + 0x20);
-    f[0] = call.read<uint32_t>(call.sp() + 0x10);
+    f[2] = as<RigidDebrisUpdateFrame>(call.sp())->scaledNormalX;
+    f[0] = as<RigidDebrisUpdateFrame>(call.sp())->pushX;
     f[1] = f[2] & 0x7FFFFFFFu;
     f[0] = f[0] & 0x7FFFFFFFu;
     bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
     if (bozo::fcond(ctx))
     {
-        call.write<uint32_t>(call.sp() + 0x10, f[2]);
+        as<RigidDebrisUpdateFrame>(call.sp())->pushX = f[2];
         goto pushY;
     }
 pushY:
-    f[2] = call.read<uint32_t>(call.sp() + 0x24);
-    f[0] = call.read<uint32_t>(call.sp() + 0x14);
+    f[2] = as<RigidDebrisUpdateFrame>(call.sp())->scaledNormalY;
+    f[0] = as<RigidDebrisUpdateFrame>(call.sp())->pushY;
     f[1] = f[2] & 0x7FFFFFFFu;
     f[0] = f[0] & 0x7FFFFFFFu;
     bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
     if (bozo::fcond(ctx))
     {
-        call.write<uint32_t>(call.sp() + 0x14, f[2]);
+        as<RigidDebrisUpdateFrame>(call.sp())->pushY = f[2];
         goto pushZ;
     }
 pushZ:
-    f[2] = call.read<uint32_t>(call.sp() + 0x28);
-    f[0] = call.read<uint32_t>(call.sp() + 0x18);
+    f[2] = as<RigidDebrisUpdateFrame>(call.sp())->scaledNormalZ;
+    f[0] = as<RigidDebrisUpdateFrame>(call.sp())->pushZ;
     f[1] = f[2] & 0x7FFFFFFFu;
     f[0] = f[0] & 0x7FFFFFFFu;
     bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
     if (bozo::fcond(ctx))
     {
-        call.write<uint32_t>(call.sp() + 0x18, f[2]);
+        as<RigidDebrisUpdateFrame>(call.sp())->pushZ = f[2];
         goto pushed;
     }
 pushed:
@@ -2360,17 +2367,17 @@ afterHdReparentCsGrid:
     call.move(a0, s6);
     if (call.callGuest(8, kClearForces, kAfterClearForces)) return;
 afterClearForces:
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0xc0));
-    call.leave64(fp, call.read<uint64_t>(call.sp() + 0xb0));
-    call.leave64(s7, call.read<uint64_t>(call.sp() + 0xa0));
-    call.leave64(s6, call.read<uint64_t>(call.sp() + 0x90));
-    call.leave64(s5, call.read<uint64_t>(call.sp() + 0x80));
-    call.leave64(s4, call.read<uint64_t>(call.sp() + 0x70));
-    call.leave64(s3, call.read<uint64_t>(call.sp() + 0x60));
-    call.leave64(s2, call.read<uint64_t>(call.sp() + 0x50));
-    call.leave64(s1, call.read<uint64_t>(call.sp() + 0x40));
-    call.leave64(s0, call.read<uint64_t>(call.sp() + 0x30));
-    f[20] = call.read<uint32_t>(call.sp() + 0xd0);
+    call.leave64(ra, as<RigidDebrisUpdateFrame>(call.sp())->savedRa);
+    call.leave64(fp, as<RigidDebrisUpdateFrame>(call.sp())->savedFp);
+    call.leave64(s7, as<RigidDebrisUpdateFrame>(call.sp())->savedS7);
+    call.leave64(s6, as<RigidDebrisUpdateFrame>(call.sp())->savedS6);
+    call.leave64(s5, as<RigidDebrisUpdateFrame>(call.sp())->savedS5);
+    call.leave64(s4, as<RigidDebrisUpdateFrame>(call.sp())->savedS4);
+    call.leave64(s3, as<RigidDebrisUpdateFrame>(call.sp())->savedS3);
+    call.leave64(s2, as<RigidDebrisUpdateFrame>(call.sp())->savedS2);
+    call.leave64(s1, as<RigidDebrisUpdateFrame>(call.sp())->savedS1);
+    call.leave64(s0, as<RigidDebrisUpdateFrame>(call.sp())->savedS0);
+    f[20] = as<RigidDebrisUpdateFrame>(call.sp())->savedF20;
     call.leave(sp, call.sp() + 0xe0);
     return;
 }

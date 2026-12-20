@@ -17,6 +17,7 @@ using tmb::decomp::records::hierhead;
 using tmb::decomp::sdata;
 #include "tmb/decomp/ps2float.h"
 #include "tmb/decomp/routine.h"
+#include "frames/view.h"
 #include "records/ViewportDef.h"
 #include "records/IncognitoEntertainmentGs.h"
 #include "bozo/recomp.h"
@@ -27,6 +28,7 @@ namespace g = tmb::decomp::globals;
 namespace sym = tmb::decomp::symbols;
 namespace ps2 = tmb::decomp::ps2;
 using tmb::decomp::Call;
+using namespace tmb::decomp::frames;
 using tmb::decomp::records::ViewportDef;
 using tmb::decomp::records::IncognitoEntertainmentGs;
 
@@ -1474,7 +1476,7 @@ TMB_ROUTINE(0x1fccb8, "viewUpdate__Fi", calls, none)
     call.leave(v0, call.reg(v0) + 0x1220);
     // worldCtx;
     call.leave(s1, call.reg(a0) + call.reg(v0));
-    call.write<uint32_t>(call.sp() + 0xa0, f[20]);
+    as<ViewUpdateFrame>(call.sp())->savedF20 = f[20];
     sdata->viewCurView = call.reg(fp);
     call.leave(v1, as<GameData>(call.reg(s7) - 0x2aafd0)->viewInfo[2]);
     call.leave(v1, call.reg(v1) - 0xe);
@@ -1619,8 +1621,8 @@ haveTrans:
     f[0] = bozo::fmul(ctx, f[0], f[1]);
     f[4] = as<HierCsPool>(call.reg(v0) - 0x10)->positionZ;
     f[3] = bozo::fmul(ctx, f[3], f[2]);
-    f[1] = call.read<uint32_t>(call.reg(s6) + 0x20);
-    f[5] = call.read<uint32_t>(call.reg(s6) + 0x30);
+    f[1] = as<HierCsPool>(call.reg(s6) + 0xc)->positionY;
+    f[5] = as<HierCsPool>(call.reg(s6) + 0x20)->positionX;
     f[1] = bozo::fmul(ctx, f[1], f[4]);
     f[2] = call.read<uint32_t>(call.reg(s6) + 4);
     f[0] = bozo::fadd(ctx, f[0], f[3]);
@@ -1727,7 +1729,7 @@ todChecked:
         goto timeOfDay;
      if (call.callGuest(8, kTodSetTimeActive, kTodTimeChecked)) return;
 todTimeChecked:
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x90));
+    call.leave64(ra, as<ViewUpdateFrame>(call.sp())->savedRa);
     if (call.reg64(v0) == 0)
         goto done;
 timeOfDay:
@@ -1754,20 +1756,20 @@ haveTodAmbient:
     f[3] = bozo::fmul(ctx, f[3], f[20]);
     call.write<uint32_t>(call.reg(s0), 0);
     f[0] = bozo::fmul(ctx, f[0], f[20]);
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x90));
+    call.leave64(ra, as<ViewUpdateFrame>(call.sp())->savedRa);
     f[2] = bozo::fadd(ctx, f[2], f[5]);
-    call.leave64(fp, call.read<uint64_t>(call.sp() + 0x80));
+    call.leave64(fp, as<ViewUpdateFrame>(call.sp())->savedFp);
     f[3] = bozo::fadd(ctx, f[3], f[1]);
-    call.leave64(s7, call.read<uint64_t>(call.sp() + 0x70));
+    call.leave64(s7, as<ViewUpdateFrame>(call.sp())->savedS7);
     f[0] = bozo::fadd(ctx, f[0], f[4]);
-    call.leave64(s6, call.read<uint64_t>(call.sp() + 0x60));
-    call.leave64(s5, call.read<uint64_t>(call.sp() + 0x50));
-    call.leave64(s4, call.read<uint64_t>(call.sp() + 0x40));
-    call.leave64(s3, call.read<uint64_t>(call.sp() + 0x30));
-    call.leave64(s2, call.read<uint64_t>(call.sp() + 0x20));
-    call.leave64(s1, call.read<uint64_t>(call.sp() + 0x10));
-    call.leave64(s0, call.read<uint64_t>(call.sp()));
-    f[20] = call.read<uint32_t>(call.sp() + 0xa0);
+    call.leave64(s6, as<ViewUpdateFrame>(call.sp())->savedS6);
+    call.leave64(s5, as<ViewUpdateFrame>(call.sp())->savedS5);
+    call.leave64(s4, as<ViewUpdateFrame>(call.sp())->savedS4);
+    call.leave64(s3, as<ViewUpdateFrame>(call.sp())->savedS3);
+    call.leave64(s2, as<ViewUpdateFrame>(call.sp())->savedS2);
+    call.leave64(s1, as<ViewUpdateFrame>(call.sp())->savedS1);
+    call.leave64(s0, as<ViewUpdateFrame>(call.sp())->savedS0);
+    f[20] = as<ViewUpdateFrame>(call.sp())->savedF20;
     sdata->viewTODAmbientRed = f[2];
     sdata->viewTODAmbientBlue = f[0];
     sdata->viewTODAmbientGreen = f[3];
@@ -1775,16 +1777,16 @@ haveTodAmbient:
     call.jumpGuest(kTodUpdate);
     return;
 done:
-    call.leave64(fp, call.read<uint64_t>(call.sp() + 0x80));
-    call.leave64(s7, call.read<uint64_t>(call.sp() + 0x70));
-    call.leave64(s6, call.read<uint64_t>(call.sp() + 0x60));
-    call.leave64(s5, call.read<uint64_t>(call.sp() + 0x50));
-    call.leave64(s4, call.read<uint64_t>(call.sp() + 0x40));
-    call.leave64(s3, call.read<uint64_t>(call.sp() + 0x30));
-    call.leave64(s2, call.read<uint64_t>(call.sp() + 0x20));
-    call.leave64(s1, call.read<uint64_t>(call.sp() + 0x10));
-    call.leave64(s0, call.read<uint64_t>(call.sp()));
-    f[20] = call.read<uint32_t>(call.sp() + 0xa0);
+    call.leave64(fp, as<ViewUpdateFrame>(call.sp())->savedFp);
+    call.leave64(s7, as<ViewUpdateFrame>(call.sp())->savedS7);
+    call.leave64(s6, as<ViewUpdateFrame>(call.sp())->savedS6);
+    call.leave64(s5, as<ViewUpdateFrame>(call.sp())->savedS5);
+    call.leave64(s4, as<ViewUpdateFrame>(call.sp())->savedS4);
+    call.leave64(s3, as<ViewUpdateFrame>(call.sp())->savedS3);
+    call.leave64(s2, as<ViewUpdateFrame>(call.sp())->savedS2);
+    call.leave64(s1, as<ViewUpdateFrame>(call.sp())->savedS1);
+    call.leave64(s0, as<ViewUpdateFrame>(call.sp())->savedS0);
+    f[20] = as<ViewUpdateFrame>(call.sp())->savedF20;
     call.leave(sp, call.sp() + 0xb0);
     return;
 }
@@ -1876,20 +1878,20 @@ checkSpecial:
     call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0xc));
     call.write<uint32_t>(call.reg(v0), call.reg(s1));
 checkView:
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x30));
+    call.leave64(ra, as<ViewSetSkyEntryFrame>(call.sp())->savedRa);
     if (call.reg64(s2) != 0)
         goto done;
     call.move(a0, s1);
-    call.leave64(s2, call.read<uint64_t>(call.sp() + 0x20));
-    call.leave64(s1, call.read<uint64_t>(call.sp() + 0x10));
-    call.leave64(s0, call.read<uint64_t>(call.sp()));
+    call.leave64(s2, as<ViewSetSkyEntryFrame>(call.sp())->savedS2);
+    call.leave64(s1, as<ViewSetSkyEntryFrame>(call.sp())->savedS1);
+    call.leave64(s0, as<ViewSetSkyEntryFrame>(call.sp())->savedS0);
     call.leave(sp, call.sp() + 0x40);
     call.jumpGuest(kTodSetSkyEntry);
     return;
 done:
-    call.leave64(s2, call.read<uint64_t>(call.sp() + 0x20));
-    call.leave64(s1, call.read<uint64_t>(call.sp() + 0x10));
-    call.leave64(s0, call.read<uint64_t>(call.sp()));
+    call.leave64(s2, as<ViewSetSkyEntryFrame>(call.sp())->savedS2);
+    call.leave64(s1, as<ViewSetSkyEntryFrame>(call.sp())->savedS1);
+    call.leave64(s0, as<ViewSetSkyEntryFrame>(call.sp())->savedS0);
     call.leave(sp, call.sp() + 0x40);
     return;
 }
@@ -2008,7 +2010,7 @@ thirdBase:
     call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(s1), call.reg(v0)));
     call.leave(v0, call.reg(v0) + call.reg(s2));
     call.leave(v0, as<GameData>(call.reg(v0) - 0x26c520)->worldCtx[3]);
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x40));
+    call.leave64(ra, as<ViewSetSkyTransFrame>(call.sp())->savedRa);
     if (call.reg64(v0) == 0)
         goto noThird;
     f[0] = as<HierCsPool>(call.reg(s0) - 0x10)->positionX;
@@ -2019,10 +2021,10 @@ thirdBase:
     as<HierCsPool>(call.reg(v0))->positionZ = f[0];
     if (call.callGuest(8, kViewGameIsInRearViewMode, kRear3)) return;
 rear3:
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x40));
+    call.leave64(ra, as<ViewSetSkyTransFrame>(call.sp())->savedRa);
     if (call.reg64(v0) == 0)
         goto noThird;
-    call.leave64(s3, call.read<uint64_t>(call.sp() + 0x30));
+    call.leave64(s3, as<ViewSetSkyTransFrame>(call.sp())->savedS3);
     if (call.reg64(s1) != 0)
         goto done;
     f[0] = as<HierCsPool>(call.reg(s0) - 0x10)->positionX;
@@ -2032,13 +2034,13 @@ rear3:
     as<HierCsPool>(call.reg(v0))->positionY = f[1];
     f[0] = as<HierCsPool>(call.reg(s0) - 0x10)->positionZ;
     as<HierCsPool>(call.reg(v0))->positionZ = f[0];
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x40));
+    call.leave64(ra, as<ViewSetSkyTransFrame>(call.sp())->savedRa);
 noThird:
-    call.leave64(s3, call.read<uint64_t>(call.sp() + 0x30));
+    call.leave64(s3, as<ViewSetSkyTransFrame>(call.sp())->savedS3);
 done:
-    call.leave64(s2, call.read<uint64_t>(call.sp() + 0x20));
-    call.leave64(s1, call.read<uint64_t>(call.sp() + 0x10));
-    call.leave64(s0, call.read<uint64_t>(call.sp()));
+    call.leave64(s2, as<ViewSetSkyTransFrame>(call.sp())->savedS2);
+    call.leave64(s1, as<ViewSetSkyTransFrame>(call.sp())->savedS1);
+    call.leave64(s0, as<ViewSetSkyTransFrame>(call.sp())->savedS0);
     call.leave(sp, call.sp() + 0x50);
     return;
 }
@@ -2079,13 +2081,13 @@ TMB_ROUTINE(0x1fdc90, "viewSetRearViewPos__FP3_csif", calls, none)
     call.leave(a2, 0x10);
     call.move(s1, a0);
     call.move(s0, a1);
-    call.write<uint32_t>(call.sp() + 0xa0, f[20]);
+    as<ViewSetRearViewPosFrame>(call.sp())->savedF20 = f[20];
     f[20] = f[12];
     call.move(a0, sp);
     call.leave(a1, 0);
     if (call.callGuest(8, kMemset, kCleared)) return;
 cleared:
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x90));
+    call.leave64(ra, as<ViewSetRearViewPosFrame>(call.sp())->savedRa);
     if (call.reg64(s0) != 0)
         goto done;
     call.leave(v1, sdata->viewRearViewConfig);
@@ -2101,37 +2103,37 @@ cleared:
     f[20] = bozo::fsub(ctx, f[2], f[20]);
     call.leave(at, 0x40000000); // 2.0f
     f[0] = call.reg(at);
-    call.write<uint32_t>(call.sp() + 8, f[0]);
+    as<ViewSetRearViewPosFrame>(call.sp())->offsetZ = f[0];
     f[1] = bozo::fmul(ctx, f[20], f[1]);
-    call.write<uint32_t>(call.sp() + 4, f[1]);
+    as<ViewSetRearViewPosFrame>(call.sp())->offsetY = f[1];
     goto rotate;
 configNormal:
-    call.write<uint32_t>(call.sp() + 4, f[0]);
+    as<ViewSetRearViewPosFrame>(call.sp())->offsetY = f[0];
 rotate:
     f[0] = as<HierCsPool>(call.reg(s1))->pitch;
-    call.leave(s0, call.sp() + 0x30);
+    call.leave(s0, call.sp() + offsetof(ViewSetRearViewPosFrame, rotMatrix));
     f[1] = as<HierCsPool>(call.reg(s1))->yaw;
     call.move(a0, s0);
-    call.write<uint32_t>(call.sp() + 0x20, f[0]);
-    call.leave(a1, call.sp() + 0x20);
-    call.write<uint32_t>(call.sp() + 0x28, f[1]);
-    call.write<uint32_t>(call.sp() + 0x24, 0);
+    as<ViewSetRearViewPosFrame>(call.sp())->anglePitch = f[0];
+    call.leave(a1, call.sp() + offsetof(ViewSetRearViewPosFrame, anglePitch));
+    as<ViewSetRearViewPosFrame>(call.sp())->angleYaw = f[1];
+    as<ViewSetRearViewPosFrame>(call.sp())->angleRoll = 0;
     if (call.callGuest(8, kMathfRotMatrixPH, kRotated)) return;
 rotated:
     call.move(a0, s0);
     call.move(a1, sp);
-    call.leave(a2, call.sp() + 0x10);
+    call.leave(a2, call.sp() + offsetof(ViewSetRearViewPosFrame, turnedX));
     if (call.callGuest(8, kMathfMulTransVec, kTurned)) return;
 turned:
     f[1] = as<HierCsPool>(call.reg(s1))->positionX;
     call.leave(v0, 0x4e0000);
-    f[0] = call.read<uint32_t>(call.sp() + 0x10);
+    f[0] = as<ViewSetRearViewPosFrame>(call.sp())->turnedX;
     call.leave(v1, call.reg(v0) - 0x2f0);
     // rearViewPos;
-    f[2] = call.read<uint32_t>(call.sp() + 0x14);
+    f[2] = as<ViewSetRearViewPosFrame>(call.sp())->turnedY;
     call.leave(a0, 0x4e0000);
     f[1] = bozo::fadd(ctx, f[1], f[0]);
-    f[3] = call.read<uint32_t>(call.sp() + 0x18);
+    f[3] = as<ViewSetRearViewPosFrame>(call.sp())->turnedZ;
     call.leave(a1, call.reg(a0) - 0x2e0);
     // rearViewRot;
     call.write<uint32_t>(call.reg(v0) - 0x2f0, f[1]);
@@ -2149,11 +2151,11 @@ turned:
     as<GameData>(call.reg(a1) - 0x2ab020)->rearViewRot[1] = f[1];
     f[0] = as<HierCsPool>(call.reg(s1))->yaw;
     as<GameData>(call.reg(a1) - 0x2ab020)->rearViewRot[2] = f[0];
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x90));
+    call.leave64(ra, as<ViewSetRearViewPosFrame>(call.sp())->savedRa);
 done:
-    call.leave64(s1, call.read<uint64_t>(call.sp() + 0x80));
-    call.leave64(s0, call.read<uint64_t>(call.sp() + 0x70));
-    f[20] = call.read<uint32_t>(call.sp() + 0xa0);
+    call.leave64(s1, as<ViewSetRearViewPosFrame>(call.sp())->savedS1);
+    call.leave64(s0, as<ViewSetRearViewPosFrame>(call.sp())->savedS0);
+    f[20] = as<ViewSetRearViewPosFrame>(call.sp())->savedF20;
     call.leave(sp, call.sp() + 0xb0);
     return;
 }
@@ -2213,12 +2215,12 @@ TMB_ROUTINE(0x1fdfc8, "viewSetFov__Fiff", calls, none)
     call.leave(a1, 0);
     call.leave(a2, 0x10);
     call.move(s3, a0);
-    call.write<uint32_t>(call.sp() + 0x110, f[22]);
-    call.write<uint32_t>(call.sp() + 0x100, f[20]);
+    as<ViewSetFovFrame>(call.sp())->savedF22 = f[22];
+    as<ViewSetFovFrame>(call.sp())->savedF20 = f[20];
     f[22] = f[13];
     f[20] = f[12];
-    call.write<uint32_t>(call.sp() + 0x108, f[21]);
-    call.leave(a0, call.sp() + 0x20);
+    as<ViewSetFovFrame>(call.sp())->savedF21 = f[21];
+    call.leave(a0, call.sp() + offsetof(ViewSetFovFrame, eyePoint));
     if (call.callGuest(8, kMemset, kCleared)) return;
 cleared:
     call.leave(at, 0x3f800000); // 1.0f
@@ -2230,17 +2232,17 @@ cleared:
     call.leave64(a2, as<GameConst>(call.reg(a0) - 0xee30)->rearViewPointZW);
     call.leave(v1, call.reg(v1) - 0x330);
     // viewInfo;
-    call.write<uint64_t>(call.sp() + 0x30, call.reg64(a1));
+    as<ViewSetFovFrame>(call.sp())->pointAXY = call.reg64(a1);
     call.leave(v0, call.reg(s3) << 4);
-    call.write<uint64_t>(call.sp() + 0x38, call.reg64(a2));
+    as<ViewSetFovFrame>(call.sp())->pointAZW = call.reg64(a2);
     call.leave(v0, call.reg(v0) + call.reg(v1));
-    call.leave(s2, call.sp() + 0x30);
-    call.leave(s1, call.sp() + 0x40);
+    call.leave(s2, call.sp() + offsetof(ViewSetFovFrame, pointAXY));
+    call.leave(s1, call.sp() + offsetof(ViewSetFovFrame, pointBX));
     call.leave(s0, as<GameData>(call.reg(v0) - 0x2aafd0)->viewInfo[1]);
     // type: s0 ViewportDef
     call.move(a2, s2);
     call.move(a3, s1);
-    call.leave(a1, call.sp() + 0x20);
+    call.leave(a1, call.sp() + offsetof(ViewSetFovFrame, eyePoint));
     call.leave(v0, as<ViewportDef>(call.reg(s0))->width);
     call.leave(a0, call.reg(s0) + 0x40);
     as<ViewDefRec>(call.reg(s0))->word = std::bit_cast<int32_t>(static_cast<uint32_t>(f[20]));
@@ -2253,23 +2255,23 @@ cleared:
     as<ViewDefRec>(call.reg(s0) + 0x38)->word = std::bit_cast<int32_t>(static_cast<uint32_t>(0));
     call.leave(s5, call.reg(s0) + 0x30);
     as<ViewDefRec>(call.reg(s0) + 0x3c)->word = std::bit_cast<int32_t>(static_cast<uint32_t>(0));
-    call.write<uint32_t>(call.sp() + 0x44, f[20]);
-    call.write<uint32_t>(call.sp() + 0x40, f[0]);
-    call.write<uint32_t>(call.sp() + 0x48, 0);
+    as<ViewSetFovFrame>(call.sp())->pointBY = f[20];
+    as<ViewSetFovFrame>(call.sp())->pointBX = f[0];
+    as<ViewSetFovFrame>(call.sp())->pointBZ = 0;
     if (call.callGuest(8, kViewComputeNormal, kRightPlane)) return;
 rightPlane:
     call.leave(v0, as<ViewportDef>(call.reg(s0))->width);
     call.leave(a0, call.reg(s0) + 0x50);
-    call.write<uint32_t>(call.sp() + 0x44, f[20]);
+    as<ViewSetFovFrame>(call.sp())->pointBY = f[20];
     call.move(a2, s1);
     call.leave(v0, call.reg(v0) >> 1);
     call.move(a3, s2);
     call.leave(v0, 0 - call.reg(v0));
-    call.leave(a1, call.sp() + 0x20);
+    call.leave(a1, call.sp() + offsetof(ViewSetFovFrame, eyePoint));
     f[0] = call.reg(v0);
     f[0] = bozo::ps2f::fromInt(f[0]);
-    call.write<uint32_t>(call.sp() + 0x48, 0);
-    call.write<uint32_t>(call.sp() + 0x40, f[0]);
+    as<ViewSetFovFrame>(call.sp())->pointBZ = 0;
+    as<ViewSetFovFrame>(call.sp())->pointBX = f[0];
     if (call.callGuest(8, kViewComputeNormal, kLeftPlane)) return;
 leftPlane:
     call.leave(v0, as<ViewportDef>(call.reg(s0))->width);
@@ -2283,13 +2285,13 @@ leftPlane:
     f[0] = bozo::ps2f::fromInt(f[0]);
     f[1] = call.reg(v0);
     f[1] = bozo::ps2f::fromInt(f[1]);
-    call.write<uint32_t>(call.sp() + 0x44, f[20]);
-    call.leave(a1, call.sp() + 0x20);
-    call.write<uint32_t>(call.sp() + 0x34, 0);
-    call.write<uint32_t>(call.sp() + 0x38, 0);
-    call.write<uint32_t>(call.sp() + 0x40, 0);
-    call.write<uint32_t>(call.sp() + 0x48, f[0]);
-    call.write<uint32_t>(call.sp() + 0x30, f[1]);
+    as<ViewSetFovFrame>(call.sp())->pointBY = f[20];
+    call.leave(a1, call.sp() + offsetof(ViewSetFovFrame, eyePoint));
+    as<ViewSetFovFrame>(call.sp())->pointAY = 0;
+    as<ViewSetFovFrame>(call.sp())->pointAZ = 0;
+    as<ViewSetFovFrame>(call.sp())->pointBX = 0;
+    as<ViewSetFovFrame>(call.sp())->pointBZ = f[0];
+    as<ViewSetFovFrame>(call.sp())->pointAX = f[1];
     if (call.callGuest(8, kViewComputeNormal, kTopPlane)) return;
 topPlane:
     call.leave(v0, as<ViewportDef>(call.reg(s0))->width);
@@ -2297,7 +2299,7 @@ topPlane:
     call.leave(v1, as<ViewDefRec>(call.reg(s0) + 0x4)->highHalf);
     call.move(a3, s2);
     call.leave(v0, call.reg(v0) >> 1);
-    call.write<uint32_t>(call.sp() + 0x44, f[20]);
+    as<ViewSetFovFrame>(call.sp())->pointBY = f[20];
     call.leave(v0, 0 - call.reg(v0));
     call.leave(v1, 0 - call.reg(v1));
     f[0] = call.reg(v0);
@@ -2305,12 +2307,12 @@ topPlane:
     call.leave(a0, call.reg(s0) + 0x80);
     f[1] = call.reg(v1);
     f[1] = bozo::ps2f::fromInt(f[1]);
-    call.write<uint32_t>(call.sp() + 0x34, 0);
-    call.write<uint32_t>(call.sp() + 0x38, 0);
-    call.leave(a1, call.sp() + 0x20);
-    call.write<uint32_t>(call.sp() + 0x40, 0);
-    call.write<uint32_t>(call.sp() + 0x30, f[0]);
-    call.write<uint32_t>(call.sp() + 0x48, f[1]);
+    as<ViewSetFovFrame>(call.sp())->pointAY = 0;
+    as<ViewSetFovFrame>(call.sp())->pointAZ = 0;
+    call.leave(a1, call.sp() + offsetof(ViewSetFovFrame, eyePoint));
+    as<ViewSetFovFrame>(call.sp())->pointBX = 0;
+    as<ViewSetFovFrame>(call.sp())->pointAX = f[0];
+    as<ViewSetFovFrame>(call.sp())->pointBZ = f[1];
     if (call.callGuest(8, kViewComputeNormal, kBottomPlane)) return;
 bottomPlane:
     call.leave(v0, as<ViewportDef>(call.reg(s0))->width);
@@ -2332,7 +2334,7 @@ halfAngle:
     call.leave(at, 0x43340000); // 180.0f
     f[2] = call.reg(at);
     call.leave(a1, 0x4e0000);
-    call.write<uint32_t>(call.sp(), f[1]);
+    as<ViewSetFovFrame>(call.sp())->screenScale = f[1];
     call.leave(a2, 0x4e0000);
     f[0] = bozo::fmul(ctx, f[0], f[2]);
     f[3] = call.read<uint32_t>(0x4fa878); // 3.14159f
@@ -2352,7 +2354,7 @@ halfAngle:
     f[17] = call.read<uint32_t>(0x4fa87c); // 0.1f
     f[18] = call.read<uint32_t>(0x4fa880); // 1.67772e+07f
     f[14] = f[22];
-    call.write<uint32_t>(call.sp() + 8, f[1]);
+    as<ViewSetFovFrame>(call.sp())->screenHalfWidth = f[1];
     call.leave(a2, call.reg(s3) + call.reg(a2));
     sdata->viewFovH = f[20];
     call.leave(a0, call.reg(s3) + call.reg(a0));
@@ -2364,13 +2366,13 @@ halfAngle:
     f[1] = call.reg(v0);
     f[1] = bozo::ps2f::fromInt(f[1]);
     sdata->viewDegrees = f[0];
-    call.write<uint32_t>(call.sp() + 0x10, f[1]);
+    as<ViewSetFovFrame>(call.sp())->screenCenterY = f[1];
     f[15] = std::bit_cast<uint32_t>(as<ViewDefRec>(call.reg(s0) + 0x10)->word);
     f[16] = std::bit_cast<uint32_t>(as<ViewDefRec>(call.reg(s0) + 0x14)->word);
     f[12] = std::bit_cast<uint32_t>(as<ViewDefRec>(call.reg(s0))->word);
     if (call.callGuest(8, kMathfViewScreenMatrix, kScreenMatrix)) return;
 screenMatrix:
-    call.leave(s0, call.sp() + 0x50);
+    call.leave(s0, call.sp() + offsetof(ViewSetFovFrame, transposeScratch));
     call.move(a1, s5);
     call.move(a0, s0);
     if (call.callGuest(8, kMathfCopyMatrix, kFirstCopied)) return;
@@ -2387,16 +2389,16 @@ secondCopied:
     call.move(a1, s0);
     if (call.callGuest(8, kMathfTransposeMatrix, kSecondTransposed)) return;
 secondTransposed:
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0xf0));
-    call.leave64(s5, call.read<uint64_t>(call.sp() + 0xe0));
-    call.leave64(s4, call.read<uint64_t>(call.sp() + 0xd0));
-    call.leave64(s3, call.read<uint64_t>(call.sp() + 0xc0));
-    call.leave64(s2, call.read<uint64_t>(call.sp() + 0xb0));
-    call.leave64(s1, call.read<uint64_t>(call.sp() + 0xa0));
-    call.leave64(s0, call.read<uint64_t>(call.sp() + 0x90));
-    f[22] = call.read<uint32_t>(call.sp() + 0x110);
-    f[21] = call.read<uint32_t>(call.sp() + 0x108);
-    f[20] = call.read<uint32_t>(call.sp() + 0x100);
+    call.leave64(ra, as<ViewSetFovFrame>(call.sp())->savedRa);
+    call.leave64(s5, as<ViewSetFovFrame>(call.sp())->savedS5);
+    call.leave64(s4, as<ViewSetFovFrame>(call.sp())->savedS4);
+    call.leave64(s3, as<ViewSetFovFrame>(call.sp())->savedS3);
+    call.leave64(s2, as<ViewSetFovFrame>(call.sp())->savedS2);
+    call.leave64(s1, as<ViewSetFovFrame>(call.sp())->savedS1);
+    call.leave64(s0, as<ViewSetFovFrame>(call.sp())->savedS0);
+    f[22] = as<ViewSetFovFrame>(call.sp())->savedF22;
+    f[21] = as<ViewSetFovFrame>(call.sp())->savedF21;
+    f[20] = as<ViewSetFovFrame>(call.sp())->savedF20;
     call.leave(sp, call.sp() + 0x120);
     return;
 }
@@ -2459,7 +2461,7 @@ TMB_ROUTINE(0x1fe348, "viewToggleSplitScreen__Fbb", calls, none)
     call.leave(v1, sdata->viewNumViews);
     call.leave(sp, call.sp() - 0x10);
     call.leave(v0, static_cast<int64_t>(call.reg64(v1)) < 3);
-    call.write<uint64_t>(call.sp(), call.reg64(ra));
+    as<ViewToggleSplitScreenFrame>(call.sp())->savedRa = call.reg64(ra);
     if (call.reg64(v0) == 0)
         goto done;
     {
@@ -2507,7 +2509,7 @@ blurInit:
     call.leave(at, 0x42200000); // 40.0f
     f[12] = call.reg(at);
     f[13] = 0;
-    call.leave64(ra, call.read<uint64_t>(call.sp()));
+    call.leave64(ra, as<ViewToggleSplitScreenFrame>(call.sp())->savedRa);
     call.leave(sp, call.sp() + 0x10);
     call.jumpGuest(kMotionBlurInit);
     return;
@@ -2628,12 +2630,12 @@ blurInitSplit:
     call.leave(at, 0x42200000); // 40.0f
     f[12] = call.reg(at);
     f[13] = 0;
-    call.leave64(ra, call.read<uint64_t>(call.sp()));
+    call.leave64(ra, as<ViewToggleSplitScreenFrame>(call.sp())->savedRa);
     call.leave(sp, call.sp() + 0x10);
     call.jumpGuest(kMotionBlurInit);
     return;
 done:
-    call.leave64(ra, call.read<uint64_t>(call.sp()));
+    call.leave64(ra, as<ViewToggleSplitScreenFrame>(call.sp())->savedRa);
     call.leave(sp, call.sp() + 0x10);
     return;
 }

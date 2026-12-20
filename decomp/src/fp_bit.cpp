@@ -4,10 +4,13 @@
 #include "symbols.h"
 #include "tmb/decomp/ps2float.h"
 #include "tmb/decomp/routine.h"
+#include "frames/fp_bit.h"
 
 namespace sym = tmb::decomp::symbols;
 namespace ps2 = tmb::decomp::ps2;
 using tmb::decomp::Call;
+using tmb::decomp::as;
+using namespace tmb::decomp::frames;
 
 // __unpack_f
 TMB_ROUTINE(0x2190a8, "__unpack_f", leaf, v0)
@@ -95,8 +98,8 @@ TMB_ROUTINE(0x219b38, "fptodp", calls, none)
     {
     case 0:
         call.open64(0x30, {{ra, 0x20}});
-        call.leave(a0, call.sp() + 0x10);
-        call.write<uint32_t>(call.sp() + 0x10, call.fargBits(0));
+        call.leave(a0, call.sp() + offsetof(FptodpFrame, floatBits));
+        as<FptodpFrame>(call.sp())->floatBits = call.fargBits(0);
         call.leave(a1, call.sp());
         if (call.callGuest(8, kUnpackF, kUnpacked))
             return;
@@ -166,17 +169,17 @@ namespace
         if (from == 0)
         {
             call.open64(0x60, {{s0, 0x40}, {ra, 0x50}});
-            call.leave(a0, call.sp() + 0x30);
+            call.leave(a0, call.sp() + offsetof(CtorFrame, aBits));
             call.leave(a1, call.sp());
-            call.write<uint32_t>(call.sp() + 0x30, call.fargBits(0));
-            call.write<uint32_t>(call.sp() + 0x34, call.fargBits(1));
+            as<CtorFrame>(call.sp())->aBits = call.fargBits(0);
+            as<CtorFrame>(call.sp())->bBits = call.fargBits(1);
             if (call.callGuest(8, kUnpackF, at.unpackedA))
                 return;
         }
         if (from == 0 || from == at.unpackedA)
         {
-            call.leave(s0, call.sp() + 0x10);
-            call.leave(a0, call.sp() + 0x34);
+            call.leave(s0, call.sp() + offsetof(CtorFrame, unpackedBClass));
+            call.leave(a0, call.sp() + offsetof(CtorFrame, bBits));
             call.move(a1, s0);
             if (call.callGuest(8, kUnpackF, at.unpackedB))
                 return;
@@ -185,7 +188,7 @@ namespace
         {
             if (negate)
             {
-                const uint32_t sign = call.sp() + 0x14;
+                const uint32_t sign = call.sp() + offsetof(CtorFrame, unpackedBSign);
                 call.leave(v0, call.read<uint32_t>(sign) ^ 1);
                 call.write<uint32_t>(sign, call.reg(v0));
             }
@@ -237,8 +240,8 @@ TMB_ROUTINE(0x219a38, "fptoui", calls, v0)
     if (call.from != kUnpacked)
     {
         call.open64(0x30, {{ra, 0x20}});
-        call.leave(a0, call.sp() + 0x10);
-        call.write<uint32_t>(call.sp() + 0x10, call.ctx->fu[12]);
+        call.leave(a0, call.sp() + offsetof(FptouiFrame, floatBits));
+        as<FptouiFrame>(call.sp())->floatBits = call.ctx->fu[12];
         call.leave(a1, call.sp());
         if (call.callGuest(8, kUnpack, kUnpacked))
             return;

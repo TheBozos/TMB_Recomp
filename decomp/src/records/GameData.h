@@ -52,7 +52,7 @@ namespace tmb::decomp::records
         uint32_t missileLauncher[4];             // +0x380
         uint8_t ricoLauncher[16];                // +0x390
         uint8_t hoodCamMat[64];                  // +0x3a0
-        uint8_t thisPOVcanBeMotionBlurred[28];   // +0x3e0
+        uint32_t thisPOVcanBeMotionBlurred[7];   // +0x3e0
         uint8_t pad1[0x4];
         uint32_t cloudPosDeath2[4];              // +0x400
         uint8_t conductorPos[192];               // +0x410
@@ -140,7 +140,7 @@ namespace tmb::decomp::records
         uint8_t pedPimp_s_numFreePedsByType[25]; // +0x17730
         uint8_t pad15[0x7];
         uint8_t dbFilenames_24c450[704];         // +0x17750
-        uint8_t PICKUP_COUNT[68];                // +0x17a10
+        uint32_t PICKUP_COUNT[17];               // +0x17a10
         uint8_t pad16[0x4];
         uint8_t PICKUP_WEAPON_MAPPING[68];       // +0x17a58
         uint8_t pad17[0x4];
@@ -181,7 +181,7 @@ namespace tmb::decomp::records
         uint32_t shadowRockyObj[10];             // +0x22db0
         uint32_t shadowRocky[10];                // +0x22dd8
         uint8_t shadowMinionObj[40];             // +0x22e00
-        uint8_t shadowMinion[40];                // +0x22e28
+        uint32_t shadowMinion[10];               // +0x22e28
         TheGame theGame[1];                      // +0x22e50
         ShellInfo shellInfo[1];                  // +0x1d6fc0
         uint8_t levelName[336];                  // +0x1f1370

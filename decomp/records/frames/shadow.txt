@@ -1,0 +1,25 @@
+# shadow.cpp's stack frames: offsets from sp once the routine opened its frame
+frame shadowInit__7Vehicle VehicleShadowInitFrame 10
+0 uint64_t savedRa
+
+frame shadowUpdate__7Vehiclei VehicleShadowUpdateFrame 130
+50 uint32_t vertexInX the vertex taken from the copy, before turning: x (float)
+54 uint32_t vertexInY its y (float)
+58 uint32_t vertexInZ its z (float)
+60 uint32_t vertexOutX the turned vertex, moved to the car position: x (float)
+64 uint32_t vertexOutY its y (float)
+68 uint32_t vertexOutZ its z (float), lowered by the drop
+70 uint32_t measurePerVertex 1: the drop is measured per vertex (hdHatTest); 0 once measured at the car
+80 uint64_t savedS0
+90 uint64_t savedS1
+a0 uint64_t savedS2
+b0 uint64_t savedS3
+c0 uint64_t savedS4
+d0 uint64_t savedS5
+e0 uint64_t savedS6
+f0 uint64_t savedS7
+100 uint64_t savedFp
+110 uint64_t savedRa
+120 uint32_t savedF20 (float)
+128 uint32_t savedF21 (float)
+10 uint32_t[16] shadowMatrix the shadow's matrix (s5): +0xd0 times the node's +0x10 (mathfMulMatrix3x3) or +0xd0's 3x3; turns the vertices, copied to the cs

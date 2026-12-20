@@ -1,0 +1,17 @@
+# tankcar.cpp's stack frames: offsets from sp once the routine opened its frame
+frame tankCarInit__7Vehicle VehicleTankCarInitFrame 40
+0 uint64_t savedS0
+10 uint64_t savedS1
+20 uint64_t savedS2
+30 uint64_t savedRa
+
+frame tankCarUpdateTrack__7Vehicle VehicleTankCarUpdateTrackFrame 80
+0 uint64_t savedS0
+10 uint64_t savedS1
+20 uint64_t savedS2
+30 uint64_t savedS3
+40 uint64_t savedS4
+50 uint64_t savedS5
+60 uint64_t savedRa
+70 uint32_t savedF20 (float)
+78 uint32_t savedF21 (float)

@@ -1,0 +1,91 @@
+# rigidbody.cpp's stack frames: offsets from sp once the routine opened its frame
+frame clearForces__9RigidBody RigidBodyClearForcesFrame 30
+20 uint32_t savedF20 the caller's f20 (float)
+
+frame initBlock__9RigidBodyffff RigidBodyInitBlockFrame 30
+20 uint32_t savedF20 the caller's f20 (float)
+
+frame initSphere__9RigidBodyff RigidBodyInitSphereFrame 30
+20 uint32_t savedF20 the caller's f20 (float)
+
+frame initCylindrical__9RigidBodyffif RigidBodyInitCylindricalFrame 30
+20 uint32_t savedF20 the caller's f20 (float)
+
+frame initEllipsoid__9RigidBodyffff RigidBodyInitEllipsoidFrame 30
+20 uint32_t savedF20 the caller's f20 (float)
+
+frame reset__9RigidBody RigidBodyResetFrame 30
+20 uint32_t savedF20 the caller's f20 (float)
+
+frame resolveCollision__9RigidBodyR8_fvectorT1T1fff RigidBodyResolveCollisionFrame d0
+40 uint64_t savedS0
+50 uint64_t savedS1
+60 uint64_t savedS2
+70 uint64_t savedS3
+80 uint64_t savedS4
+90 uint64_t savedS5
+a0 uint64_t savedRa
+b0 uint32_t savedF20 the caller's f20 (float)
+b8 uint32_t savedF21 the caller's f21 (float)
+c0 uint32_t savedF22 the caller's f22 (float)
+10 uint32_t[4] pointVelocity angular x r (mathfCrossProduct) + linear: the point's velocity
+20 uint32_t[4] relativeVelocity pointVelocity - the surface velocity (mathfSubVector); then r x n, (I^-1 (r x n)) x r and the impulse j n (applyWorldImpulse)
+30 uint32_t[4] inertiaRCrossN I^-1 (r x n) (0x1da1e8 on +0x70)
+
+frame resolveForces__9RigidBodyf RigidBodyResolveForcesFrame 110
+90 uint64_t savedS0
+a0 uint64_t savedS1
+b0 uint64_t savedS2
+c0 uint64_t savedS3
+d0 uint64_t savedS4
+e0 uint64_t savedS5
+f0 uint64_t savedRa
+100 uint32_t savedF20 the caller's f20 (float)
+10 uint32_t[12] orientationRate skew(omega) times the orientation (mathfMulMatrixTP3x3, 3 rows), scaled by dt and added to the orientation
+50 uint32_t[12] skewMatrix createSkewSymmetric of the angular velocity +0xc0 (3 rows); then the force +0xd0 copied over its row 0, times dt, added to the momentum +0x50
+60 uint32_t[4] torqueStep the torque +0xe0 copied, times dt, added to the angular momentum +0x60
+70 uint32_t[4] centreOffsetWorld the centre offset +0x10 turned by the orientation (0x1da298); position - it is the cs position
+
+frame resolveCollision__9RigidBodyR8_fvectorT1fff RigidBodyResolveCollision2Frame 150
+60 uint32_t inverseInertia this + 0x70, the inverse tensor handed to inverseInertia
+70 uint64_t savedS0
+80 uint64_t savedS1
+90 uint64_t savedS2
+a0 uint64_t savedS3
+b0 uint64_t savedS4
+c0 uint64_t savedS5
+d0 uint64_t savedS6
+e0 uint64_t savedS7
+f0 uint64_t savedFp
+100 uint64_t savedRa
+110 uint32_t savedF20 the caller's f20 (float)
+118 uint32_t savedF21 the caller's f21 (float)
+120 uint32_t savedF22 the caller's f22 (float)
+128 uint32_t savedF23 the caller's f23 (float)
+130 uint32_t savedF24 the caller's f24 (float)
+138 uint32_t savedF25 the caller's f25 (float)
+140 uint32_t savedF26 the caller's f26 (float)
+10 uint32_t[4] pointVelocity angular x r + linear (s0): the point's velocity, measured again before the friction
+20 uint32_t[4] impulse r x n, (I^-1 (r x n)) x r, then the normal impulse j n (applyWorldImpulse)
+30 uint32_t[4] tangent I^-1 (r x n); then (n . v) n, v - that, normalized and negated: the friction direction t (then its impulse)
+40 uint32_t[4] rCrossTangent r x t (mathfCrossProduct), then (I^-1 (r x t)) x r
+50 uint32_t[4] inertiaRCrossT I^-1 (r x t) (0x1da1e8 on inverseInertia)
+
+frame resolveCollision__9RigidBodyR9RigidBodyR8_fvectorT2fff RigidBodyResolveCollision3Frame 110
+60 uint64_t savedS0
+70 uint64_t savedS1
+80 uint64_t savedS2
+90 uint64_t savedS3
+a0 uint64_t savedS4
+b0 uint64_t savedS5
+c0 uint64_t savedS6
+d0 uint64_t savedS7
+e0 uint64_t savedRa
+f0 uint32_t savedF20 the caller's f20 (float)
+f8 uint32_t savedF21 the caller's f21 (float)
+100 uint32_t savedF22 the caller's f22 (float)
+10 uint32_t[4] pointVelocity this body's point velocity: angular x r1 + linear
+20 uint32_t[4] otherArm r2 = point - the other's centre +0x40 (mathfSubVector)
+30 uint32_t[4] otherPointVelocity the other's point velocity: its angular x r2 + linear
+40 uint32_t[4] relativeVelocity pointVelocity - otherPointVelocity (s2); then r x n and the impulse
+50 uint32_t[4] inertiaRCrossN I^-1 (r x n) (0x1da1e8), for each body in turn

@@ -4,6 +4,7 @@
 #pragma once
 
 #include "tmb/decomp/guest.h"
+#include "FVector.h"
 
 #include <cstddef>
 #include <cstdint>
@@ -23,7 +24,8 @@ namespace tmb::decomp::records
         uint8_t pad2[0x48];
         uint32_t cs;                             // +0x70 its cs record (InitJetAfter); position +0x10, matrix +0x20, rotation +0x60
         uint32_t waypoint;                       // +0x74 the loop waypoint flown to (1 at InitJetAfter; +0x80 + 0x10 * n); 6 once the crash starts (UpdateJet)
-        uint8_t pad3[0x68];
+        uint8_t pad3[0x8];
+        FVector waypoints[6];                    // +0x80
         uint32_t crashPointX;                    // +0xe0 (float) the crash point (+0xe0 vector: -846, 320, -60; InitJetAfter), the dive's target
         uint32_t crashPointY;                    // +0xe4 (float) its y
         float crashPointZ;                       // +0xe8 (float) the crash point's z (-60; InitJetAfter): the dive angle's target height (UpdateDeath)
@@ -46,6 +48,7 @@ namespace tmb::decomp::records
     static_assert(offsetof(JunkJet, velocityY) == 0x24);
     static_assert(offsetof(JunkJet, cs) == 0x70);
     static_assert(offsetof(JunkJet, waypoint) == 0x74);
+    static_assert(offsetof(JunkJet, waypoints) == 0x80);
     static_assert(offsetof(JunkJet, crashPointX) == 0xe0);
     static_assert(offsetof(JunkJet, crashPointY) == 0xe4);
     static_assert(offsetof(JunkJet, crashPointZ) == 0xe8);

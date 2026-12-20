@@ -1,0 +1,14 @@
+# disp.cpp's stack frames: offsets from sp once the routine opened its frame
+frame dispSetTags__FP8_DisplayPUiPviiiiiii DispSetTagsFrame 70
+0 uint64_t savedS0
+10 uint64_t savedS1
+20 uint64_t savedS2
+30 uint64_t savedS3
+40 uint64_t savedS4
+50 uint64_t savedS5
+60 uint64_t savedRa
+70 uint32_t height the image's height, the caller's stack argument (h / 16 block rows)
+78 uint32_t width the image's width, the caller's stack argument (w / 16 block columns)
+
+frame handler_endimage__Fi Handler_endimageFrame 10
+0 uint64_t savedRa

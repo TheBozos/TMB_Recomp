@@ -5,6 +5,7 @@
 using tmb::decomp::sdata;
 #include "tmb/decomp/ps2float.h"
 #include "tmb/decomp/routine.h"
+#include "frames/prison.h"
 #include "records/AttractGroup.h"
 #include "records/Vehicle.h"
 #include "records/TheGame.h"
@@ -19,6 +20,7 @@ using tmb::decomp::sdata;
 namespace sym = tmb::decomp::symbols;
 namespace ps2 = tmb::decomp::ps2;
 using tmb::decomp::Call;
+using namespace tmb::decomp::frames;
 using tmb::decomp::element;
 using tmb::decomp::records::AttractGroup;
 using tmb::decomp::records::Vehicle;
@@ -760,7 +762,7 @@ TMB_ROUTINE(0x158578, "prisonUpdateIslandTrans__6Prison", calls, none)
     }
     call.open64(0x40, {{s0, 0}, {ra, 0x20}, {s1, 0x10}});
     call.move(s0, a0);
-    call.write<uint32_t>(call.sp() + 0x30, f[20]);
+    as<PrisonPrisonUpdateIslandTransFrame>(call.sp())->savedF20 = f[20];
     island = as<Prison>(call.reg(s0))->islandNode;
     call.leave(v0, island);
     if (island == 0)
@@ -829,7 +831,7 @@ sink:
     f[0] = bozo::fsub(ctx, f[0], f[12]);
     call.write<uint32_t>(call.reg(v0) + 0x14, f[0]);
 done:
-    f[20] = call.read<uint32_t>(call.sp() + 0x30);
+    f[20] = as<PrisonPrisonUpdateIslandTransFrame>(call.sp())->savedF20;
     call.close64(0x40, {{ra, 0x20}, {s1, 0x10}, {s0, 0}});
 }
 TMB_RESUMES(0x158578, 0x1585c0u, 0x158608u, 0x158610u, 0x158654u);
@@ -1164,11 +1166,11 @@ TMB_ROUTINE(0x1597b8, "initAfter__17ElectrocutionPeds", calls, none)
     call.leave(a0, 0xc10);
     call.leave(s5, 1);
     call.leave(s4, 2);
-    call.write<uint32_t>(call.sp() + 0x80, f[22]);
+    as<ElectrocutionPedsInitAfterFrame>(call.sp())->savedF22 = f[22];
     call.move(s1, s0);
-    call.write<uint32_t>(call.sp() + 0x78, f[21]);
+    as<ElectrocutionPedsInitAfterFrame>(call.sp())->savedF21 = f[21];
     call.leave(s2, call.reg(s1) + 0x18);
-    call.write<uint32_t>(call.sp() + 0x70, f[20]);
+    as<ElectrocutionPedsInitAfterFrame>(call.sp())->savedF20 = f[20];
     as<ElectrocutionPeds>(call.reg(s0))->timer = 0;
     as<ElectrocutionPeds>(call.reg(s0))->state = 0;
     f[22] = call.read<uint32_t>(0x4f8dbc); // 1380
@@ -1241,9 +1243,9 @@ started:
             return;
         goto loop;
     }
-    f[22] = call.read<uint32_t>(call.sp() + 0x80);
-    f[21] = call.read<uint32_t>(call.sp() + 0x78);
-    f[20] = call.read<uint32_t>(call.sp() + 0x70);
+    f[22] = as<ElectrocutionPedsInitAfterFrame>(call.sp())->savedF22;
+    f[21] = as<ElectrocutionPedsInitAfterFrame>(call.sp())->savedF21;
+    f[20] = as<ElectrocutionPedsInitAfterFrame>(call.sp())->savedF20;
     call.close64(0x90, {{ra, 0x60}, {s5, 0x50}, {s4, 0x40}, {s3, 0x30}, {s2, 0x20}, {s1, 0x10}, {s0, 0}});
 }
 TMB_RESUMES(0x1597b8, 0x159810u, 0x159820u, 0x159834u, 0x159848u, 0x159850u, 0x159890u, 0x1598b4u);
@@ -2184,7 +2186,7 @@ TMB_ROUTINE(0x158228, "prisonUpdateInnerDoorsClosed__6Prison", calls, none)
     }
     call.open64(0x40, {{s2, 0x20}, {ra, 0x30}, {s1, 0x10}});
     call.move(s2, a0);
-    call.write<uint64_t>(call.sp(), call.reg64(s0));
+    as<PrisonPrisonUpdateInnerDoorsClosedFrame>(call.sp())->savedS0 = call.reg64(s0);
     if (call.callGuest(8, kTimerGetFieldsLastFrame, kClocked)) return;
 clocked:
     call.leave(v1, call.read<uint32_t>(call.reg(s2) + 0x100));
@@ -2285,13 +2287,13 @@ aiCount:
     if (call.reg64(v1) == 0)
         goto modeRange;
     call.leave(v0, static_cast<int64_t>(call.reg64(v1)) < static_cast<int64_t>(call.reg64(v0)));
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x30));
+    call.leave64(ra, as<PrisonPrisonUpdateInnerDoorsClosedFrame>(call.sp())->savedRa);
     if (call.reg64(v0) == 0)
         goto stayClosed;
 modeRange:
     call.leave(v0, call.reg(a0) - 0x1);
     call.leave(v0, call.reg64(v0) < 0x4ull);
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x30));
+    call.leave64(ra, as<PrisonPrisonUpdateInnerDoorsClosedFrame>(call.sp())->savedRa);
     if (call.reg64(v0) == 0)
         goto stayClosed;
 open:
@@ -2330,7 +2332,7 @@ doorStarted:
         goto transitions;
     call.leave(v0, call.reg(a1) + call.reg(s0));
     // type: v0 TheGame 0x1b0000
-    call.leave(v0, as<TheGame>(call.reg(v0) - 0x1b0000)->aiVehicle2);
+    call.leave(v0, as<TheGame>(call.reg(v0) - 0x1b0000)->aiVehicles[2]);
     call.move(a0, a1);
     if (call.reg64(v0) == 0)
         goto transitions;
@@ -2344,7 +2346,7 @@ car2Set:
     call.leave(a0, sdata->game);
     call.leave(v1, call.reg(a0) + call.reg(s0));
     // type: v1 TheGame 0x1b0000
-    call.leave(v0, as<TheGame>(call.reg(v1) - 0x1b0000)->aiVehicle3);
+    call.leave(v0, as<TheGame>(call.reg(v1) - 0x1b0000)->aiVehicles[3]);
     call.leave(a1, 3);
     if (call.reg64(v0) == 0)
         goto noThirdCar;
@@ -2365,17 +2367,17 @@ noThirdCar:
     call.write<uint32_t>(call.reg(v1) + 0x3dc0, call.reg(v0));
 transitions:
     call.move(a0, s2);
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x30));
-    call.leave64(s2, call.read<uint64_t>(call.sp() + 0x20));
-    call.leave64(s1, call.read<uint64_t>(call.sp() + 0x10));
-    call.leave64(s0, call.read<uint64_t>(call.sp()));
+    call.leave64(ra, as<PrisonPrisonUpdateInnerDoorsClosedFrame>(call.sp())->savedRa);
+    call.leave64(s2, as<PrisonPrisonUpdateInnerDoorsClosedFrame>(call.sp())->savedS2);
+    call.leave64(s1, as<PrisonPrisonUpdateInnerDoorsClosedFrame>(call.sp())->savedS1);
+    call.leave64(s0, as<PrisonPrisonUpdateInnerDoorsClosedFrame>(call.sp())->savedS0);
     call.leave(sp, call.sp() + 0x40);
     call.jumpGuest(kPrisonUpdateTransitionPoints);
     return;
 stayClosed:
-    call.leave64(s2, call.read<uint64_t>(call.sp() + 0x20));
-    call.leave64(s1, call.read<uint64_t>(call.sp() + 0x10));
-    call.leave64(s0, call.read<uint64_t>(call.sp()));
+    call.leave64(s2, as<PrisonPrisonUpdateInnerDoorsClosedFrame>(call.sp())->savedS2);
+    call.leave64(s1, as<PrisonPrisonUpdateInnerDoorsClosedFrame>(call.sp())->savedS1);
+    call.leave64(s0, as<PrisonPrisonUpdateInnerDoorsClosedFrame>(call.sp())->savedS0);
     call.leave(sp, call.sp() + 0x40);
     return;
 }
@@ -2947,8 +2949,8 @@ TMB_ROUTINE(0x1592f0, "update__17ElectrocutionPeds", calls, none)
     call.open64(0xe0, {{s2, 0x50}, {ra, 0xc0}, {fp, 0xb0}, {s7, 0xa0}, {s6, 0x90}, {s5, 0x80}, {s4, 0x70}, {s3, 0x60}, {s1, 0x40}, {s0, 0x30}});
     call.leave(v0, sdata->s_restartShock);
     call.move(s2, a0);
-    call.write<uint32_t>(call.sp() + 0xd8, f[21]);
-    call.write<uint32_t>(call.sp() + 0xd0, f[20]);
+    as<ElectrocutionPedsUpdateFrame>(call.sp())->savedF21 = f[21];
+    as<ElectrocutionPedsUpdateFrame>(call.sp())->savedF20 = f[20];
     if (call.reg64(v0) == 0)
         goto timer;
     as<ElectrocutionPeds>(call.reg(s2))->state = 0;
@@ -2983,21 +2985,21 @@ warmupCheck:
     f[12] = call.reg(at);
     call.leave(at, 0x40000000); // 2.0f
     f[13] = call.reg(at);
-    call.write<uint32_t>(call.sp() + 0x10, f[1]);
-    call.write<uint32_t>(call.sp() + 0x14, f[0]);
+    as<ElectrocutionPedsUpdateFrame>(call.sp())->pointX = f[1];
+    as<ElectrocutionPedsUpdateFrame>(call.sp())->pointY = f[0];
     if (call.callGuest(8, kMathfRandf, kSparkHeight)) return;
 sparkHeight:
     f[1] = call.read<uint32_t>(0x4f8da8); // -46.51f
-    call.leave(a0, call.sp() + 0x10);
+    call.leave(a0, call.sp() + offsetof(ElectrocutionPedsUpdateFrame, pointX));
     f[12] = call.read<uint32_t>(0x4f8dac); // 0.4f
     call.leave(a1, 0x3e);
     f[0] = bozo::fadd(ctx, f[0], f[1]);
     call.leave(a2, 0);
     f[13] = 0;
-    call.write<uint32_t>(call.sp() + 0x18, f[0]);
+    as<ElectrocutionPedsUpdateFrame>(call.sp())->pointZ = f[0];
     if (call.callGuest(8, kParticleCreateFx, kWarmupSpark)) return;
 warmupSpark:
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0xc0));
+    call.leave64(ra, as<ElectrocutionPedsUpdateFrame>(call.sp())->savedRa);
     goto restore;
 shocking:
     call.leave(s4, 2);
@@ -3066,9 +3068,9 @@ frame:
     // s7: s_chairShockOffsets (0x24cd40)
     call.leave(fp, call.reg(v1) - 0x3310);
     // fp: s_chairShockPoints (0x24ccf0)
-    call.leave(v0, call.sp() + 0x10);
+    call.leave(v0, call.sp() + offsetof(ElectrocutionPedsUpdateFrame, pointX));
     call.leave(s3, 0);
-    call.write<uint32_t>(call.sp() + 0x20, call.reg(v0));
+    as<ElectrocutionPedsUpdateFrame>(call.sp())->arcEndPtr = call.reg(v0);
     call.leave(s4, 5);
     call.leave(s6, 0);
 chair:
@@ -3128,12 +3130,12 @@ arc:
     call.leave(a1, 3);
     f[3] = call.read<uint32_t>(call.reg(v1) + 4);
     call.move(s1, s6);
-    call.write<uint32_t>(call.sp() + 0x10, f[1]);
-    call.write<uint32_t>(call.sp() + 0x14, f[0]);
-    call.write<uint32_t>(call.sp() + 0x18, f[4]);
-    call.write<uint32_t>(call.sp(), f[2]);
-    call.write<uint32_t>(call.sp() + 4, f[3]);
-    call.write<uint32_t>(call.sp() + 8, f[5]);
+    as<ElectrocutionPedsUpdateFrame>(call.sp())->pointX = f[1];
+    as<ElectrocutionPedsUpdateFrame>(call.sp())->pointY = f[0];
+    as<ElectrocutionPedsUpdateFrame>(call.sp())->pointZ = f[4];
+    as<ElectrocutionPedsUpdateFrame>(call.sp())->arcStartX = f[2];
+    as<ElectrocutionPedsUpdateFrame>(call.sp())->arcStartY = f[3];
+    as<ElectrocutionPedsUpdateFrame>(call.sp())->arcStartZ = f[5];
     if (call.callGuest(8, kMathfRand, kArcColourCount)) return;
 arcColourCount:
     call.leave(at, 0x3f800000); // 1.0f
@@ -3155,7 +3157,7 @@ arcValue:
     call.leave(at, 0x3f000000); // 0.5f
     f[15] = call.reg(at);
     call.move(t1, v0);
-    call.leave(a0, call.read<uint32_t>(call.sp() + 0x20));
+    call.leave(a0, as<ElectrocutionPedsUpdateFrame>(call.sp())->arcEndPtr);
     call.move(a1, sp);
     call.leave64(a2, call.reg64(a2) | 0x8080ull);
     call.leave64(a3, call.reg64(a3) | 0x8080ull);
@@ -3179,7 +3181,7 @@ sparkRoll:
     f[1] = sdata->s_sparkPercent;
     f[1] = bozo::fdiv(ctx, f[1], f[21]);
     bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
-    call.leave(a0, call.sp() + 0x10);
+    call.leave(a0, call.sp() + offsetof(ElectrocutionPedsUpdateFrame, pointX));
     if (!bozo::fcond(ctx))
         goto jolt;
     f[12] = call.read<uint32_t>(0x4f8db8); // 0.3f
@@ -3268,7 +3270,7 @@ setRange:
     sdata->s_plightIntensity_843 = f[1];
     if (call.callGuest(8, kPlightSetRange, kRangeSet)) return;
 rangeSet:
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0xc0));
+    call.leave64(ra, as<ElectrocutionPedsUpdateFrame>(call.sp())->savedRa);
     goto restore;
 ended:
     call.leave(v0, 2);
@@ -3281,7 +3283,7 @@ ended:
     as<ElectrocutionPeds>(call.reg(s2))->state = call.reg(v0);
     goto done;
 fading:
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0xc0));
+    call.leave64(ra, as<ElectrocutionPedsUpdateFrame>(call.sp())->savedRa);
     if (call.reg64(a0) != call.reg64(v0))
         goto restore;
     f[0] = sdata->s_plightIntensity_843;
@@ -3296,25 +3298,25 @@ fading:
     call.leave(a0, as<ElectrocutionPeds>(call.reg(s2))->light);
     if (call.callGuest(8, kPlightDestroy, kLightDestroyed)) return;
 lightDestroyed:
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0xc0));
+    call.leave64(ra, as<ElectrocutionPedsUpdateFrame>(call.sp())->savedRa);
     goto restore;
 dimmer:
     call.leave(a0, as<ElectrocutionPeds>(call.reg(s2))->light);
     if (call.callGuest(8, kPlightSetRange, kDone)) return;
 done:
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0xc0));
+    call.leave64(ra, as<ElectrocutionPedsUpdateFrame>(call.sp())->savedRa);
 restore:
-    call.leave64(fp, call.read<uint64_t>(call.sp() + 0xb0));
-    call.leave64(s7, call.read<uint64_t>(call.sp() + 0xa0));
-    call.leave64(s6, call.read<uint64_t>(call.sp() + 0x90));
-    call.leave64(s5, call.read<uint64_t>(call.sp() + 0x80));
-    call.leave64(s4, call.read<uint64_t>(call.sp() + 0x70));
-    call.leave64(s3, call.read<uint64_t>(call.sp() + 0x60));
-    call.leave64(s2, call.read<uint64_t>(call.sp() + 0x50));
-    call.leave64(s1, call.read<uint64_t>(call.sp() + 0x40));
-    call.leave64(s0, call.read<uint64_t>(call.sp() + 0x30));
-    f[21] = call.read<uint32_t>(call.sp() + 0xd8);
-    f[20] = call.read<uint32_t>(call.sp() + 0xd0);
+    call.leave64(fp, as<ElectrocutionPedsUpdateFrame>(call.sp())->savedFp);
+    call.leave64(s7, as<ElectrocutionPedsUpdateFrame>(call.sp())->savedS7);
+    call.leave64(s6, as<ElectrocutionPedsUpdateFrame>(call.sp())->savedS6);
+    call.leave64(s5, as<ElectrocutionPedsUpdateFrame>(call.sp())->savedS5);
+    call.leave64(s4, as<ElectrocutionPedsUpdateFrame>(call.sp())->savedS4);
+    call.leave64(s3, as<ElectrocutionPedsUpdateFrame>(call.sp())->savedS3);
+    call.leave64(s2, as<ElectrocutionPedsUpdateFrame>(call.sp())->savedS2);
+    call.leave64(s1, as<ElectrocutionPedsUpdateFrame>(call.sp())->savedS1);
+    call.leave64(s0, as<ElectrocutionPedsUpdateFrame>(call.sp())->savedS0);
+    f[21] = as<ElectrocutionPedsUpdateFrame>(call.sp())->savedF21;
+    f[20] = as<ElectrocutionPedsUpdateFrame>(call.sp())->savedF20;
     call.leave(sp, call.sp() + 0xe0);
     return;
 }

@@ -3,6 +3,7 @@
 #include "smalldata.h"
 using tmb::decomp::sdata;
 #include "tmb/decomp/routine.h"
+#include "frames/death3.h"
 #include "records/TheGame.h"
 #include "bozo/recomp.h"
 
@@ -10,6 +11,7 @@ using tmb::decomp::sdata;
 
 namespace sym = tmb::decomp::symbols;
 using tmb::decomp::Call;
+using namespace tmb::decomp::frames;
 using tmb::decomp::as;
 using tmb::decomp::records::TheGame;
 
@@ -62,9 +64,9 @@ TMB_ROUTINE(0x120078, "Death3Update__Fv", calls, none)
     call.leave(v1, 0x1a0000);
     call.leave64(v1, call.reg64(v1) | 0x8000ull);
     call.leave(v0, call.reg(v0) + call.reg(v1));
-    call.write<uint32_t>(call.sp() + 0x80, f[22]);
-    call.write<uint32_t>(call.sp() + 0x78, f[21]);
-    call.write<uint32_t>(call.sp() + 0x70, f[20]);
+    as<Death3UpdateFrame>(call.sp())->savedF22 = f[22];
+    as<Death3UpdateFrame>(call.sp())->savedF21 = f[21];
+    as<Death3UpdateFrame>(call.sp())->savedF20 = f[20];
     // type: v0 TheGame 0x1a8000
     call.leave(a0, as<TheGame>(call.reg(v0) - 0x1a8000)->transformerOn);
     call.leave(v0, 0x230000);
@@ -110,7 +112,7 @@ afterParticleElectricArc1:
         if (call.checkpoint(32, kNextArc)) return;
         goto nextArc;
     }
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x60));
+    call.leave64(ra, as<Death3UpdateFrame>(call.sp())->savedRa);
     goto done;
 randomArc:
     call.leave(at, 0xc1200000); // -10.0f
@@ -122,18 +124,18 @@ randomArc:
     f[13] = f[21];
     if (call.callGuest(8, kMathfRandf, kAfterMathfRandf1)) return;
 afterMathfRandf1:
-    call.write<uint32_t>(call.sp(), f[0]);
+    as<Death3UpdateFrame>(call.sp())->offsetX = f[0];
     f[12] = f[20];
     f[13] = f[21];
     if (call.callGuest(8, kMathfRandf, kAfterMathfRandf2)) return;
 afterMathfRandf2:
     f[12] = f[20];
-    call.write<uint32_t>(call.sp() + 4, f[0]);
+    as<Death3UpdateFrame>(call.sp())->offsetY = f[0];
     f[13] = f[21];
     if (call.callGuest(8, kMathfRandf, kAfterMathfRandf3)) return;
 afterMathfRandf3:
     call.leave(a0, 0);
-    call.write<uint32_t>(call.sp() + 8, f[0]);
+    as<Death3UpdateFrame>(call.sp())->offsetZ = f[0];
     call.leave(a1, 3);
     if (call.callGuest(8, kMathfRand, kAfterMathfRand)) return;
 afterMathfRand:
@@ -164,16 +166,16 @@ afterRand2:
     call.leave(t2, 1);
     if (call.callGuest(8, kParticleElectricArc, kAfterParticleElectricArc2)) return;
 afterParticleElectricArc2:
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x60));
+    call.leave64(ra, as<Death3UpdateFrame>(call.sp())->savedRa);
 done:
-    call.leave64(s4, call.read<uint64_t>(call.sp() + 0x50));
-    call.leave64(s3, call.read<uint64_t>(call.sp() + 0x40));
-    call.leave64(s2, call.read<uint64_t>(call.sp() + 0x30));
-    call.leave64(s1, call.read<uint64_t>(call.sp() + 0x20));
-    call.leave64(s0, call.read<uint64_t>(call.sp() + 0x10));
-    f[22] = call.read<uint32_t>(call.sp() + 0x80);
-    f[21] = call.read<uint32_t>(call.sp() + 0x78);
-    f[20] = call.read<uint32_t>(call.sp() + 0x70);
+    call.leave64(s4, as<Death3UpdateFrame>(call.sp())->savedS4);
+    call.leave64(s3, as<Death3UpdateFrame>(call.sp())->savedS3);
+    call.leave64(s2, as<Death3UpdateFrame>(call.sp())->savedS2);
+    call.leave64(s1, as<Death3UpdateFrame>(call.sp())->savedS1);
+    call.leave64(s0, as<Death3UpdateFrame>(call.sp())->savedS0);
+    f[22] = as<Death3UpdateFrame>(call.sp())->savedF22;
+    f[21] = as<Death3UpdateFrame>(call.sp())->savedF21;
+    f[20] = as<Death3UpdateFrame>(call.sp())->savedF20;
     call.leave(sp, call.sp() + 0x90);
     return;
 }

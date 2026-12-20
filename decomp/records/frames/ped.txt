@@ -1,0 +1,41 @@
+# ped.cpp's stack frames: offsets from sp once the routine opened its frame
+frame update__Q214CorpseStrategy6Corpse UpdateFrame 2f0
+0 uint64_t gravityXY the gravity force's x and y (0x4e73f0), applyWorldForce's vector at sp
+8 uint64_t gravityZW its z and w
+210 uint32_t pushX (float) the largest |push| along x over the hits (deltaTrans's vector)
+214 uint32_t pushY (float) along y
+218 uint32_t pushZ (float) along z
+220 uint32_t hitPushX (float) the hit's normal (+0x10) scaled, x
+224 uint32_t hitPushY (float) its y
+228 uint32_t hitPushZ (float) its z
+230 uint32_t positionPtr this + 0xf0, the position
+234 uint32_t matrixPtr this + 0x100, the matrix
+238 uint32_t pushPtr sp + 0x210, the push vector
+240 uint64_t savedS0
+250 uint64_t savedS1
+260 uint64_t savedS2
+270 uint64_t savedS3
+280 uint64_t savedS4
+290 uint64_t savedS5
+2a0 uint64_t savedS6
+2b0 uint64_t savedS7
+2c0 uint64_t savedFp
+2d0 uint64_t savedRa
+2e0 uint32_t savedF20 (float)
+10 uint8_t[512] hitResults s2: hdCsTest's per-test-point hit records (+0x10 normal, +0x24 depth, +0x30 hit, +0x31 cs hit), walked for the push
+
+frame takeHit__14CorpseStrategyP8_fvectorii CorpseStrategyTakeHitFrame c0
+8 uint32_t pushZ (float) the push's z (the push at sp), raised by 0.2
+18 uint32_t positionZ (float) the position's z (the position at sp+0x10), raised by mathfRandf(3.4, 4.5)
+28 uint32_t accessoryPointZ (float) the accessory's point z (its position at sp+0x20), raised by 0.1
+30 uint32_t carIndex IsInteractiveAVehicle's out index of the hitting car
+40 uint64_t savedS0
+50 uint64_t savedS1
+60 uint64_t savedS2
+70 uint64_t savedS3
+80 uint64_t savedS4
+90 uint64_t savedS5
+a0 uint64_t savedRa
+b0 uint32_t savedF20 (float)
+10 uint32_t[4] position s3: a copy of the corpse's position (+0x10, mathfCopyVector), raised by mathfRandf(3.4, 4.5) (positionZ)
+20 uint32_t[4] accessoryPoint s0: a copy of the accessory's position (mathfCopyVector), raised by 0.1 (accessoryPointZ)

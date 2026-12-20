@@ -4,6 +4,7 @@
 #pragma once
 
 #include "tmb/decomp/guest.h"
+#include "AnimHandle.h"
 #include "ElectrocutionPeds.h"
 #include "PrisonLevelSound.h"
 
@@ -16,11 +17,13 @@ namespace tmb::decomp::records
     struct Prison
     {
         uint32_t islandNode;                     // +0x0 the island's node (id 10200, prisonAddNode); its float +0x14 the island height (prisonUpdateIslandTrans)
-        uint8_t pad0[0xd0];
+        uint8_t pad0[0x7c];
+        AnimHandle innerDoorAnims[6];            // +0x80
+        uint8_t pad1[0xc];
         ElectrocutionPeds electrocutionPeds[1];  // +0xd4
         uint32_t state;                          // +0xf8 the level's state 0..5: doors / drawbridge / gates (prisonUpdate's table at 0x4e77b0; prisonUpdateTransitionPoints)
         uint32_t islandSpeed;                    // +0xfc (float) the island's sinking speed, 4/3 at prisonInitBefore, eased (prisonUpdateIslandTrans)
-        uint8_t pad1[0x4];
+        uint8_t pad2[0x4];
         uint32_t craneFlags;                     // +0x104 cranes destroyed: bit 0 the right one, bit 1 the left (prisonTriggerCraneDestruct, prisonUpdateCraneDestruct)
         uint32_t craneRightCounter;              // +0x108 frames since the right crane fell; its dust puffs by time, switch on past 320 (prisonUpdateCraneDestruct)
         uint32_t craneLeftCounter;               // +0x10c frames since the left crane fell; its dust puffs by time, its switch on past 320 (prisonUpdateCraneDestruct)
@@ -28,11 +31,12 @@ namespace tmb::decomp::records
         uint32_t craneLeftSwitchNode;            // +0x114 the left crane's switch, hierSetSwitch(.., 1) once craneLeftCounter passes 320 (prisonUpdateCraneDestruct)
         uint32_t craneSwitch;                    // +0x118 the crane switch turned on once any crane fell (prisonTriggerCraneDestruct)
         PrisonLevelSound levelSound[1];          // +0x11c
-        uint8_t pad2[0x4];
+        uint8_t pad3[0x4];
     };
 #pragma pack(pop)
     static_assert(sizeof(Prison) == 0x190);
     static_assert(offsetof(Prison, islandNode) == 0x0);
+    static_assert(offsetof(Prison, innerDoorAnims) == 0x80);
     static_assert(offsetof(Prison, electrocutionPeds) == 0xd4);
     static_assert(offsetof(Prison, state) == 0xf8);
     static_assert(offsetof(Prison, islandSpeed) == 0xfc);

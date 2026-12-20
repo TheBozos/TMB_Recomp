@@ -16,6 +16,7 @@ using tmb::decomp::records::Infile;
 #include "smalldata.h"
 using tmb::decomp::sdata;
 #include "tmb/decomp/routine.h"
+#include "frames/file.h"
 #include "records/CdFileSystemEntry.h"
 #include "records/SceCdlFile.h"
 #include "bozo/recomp.h"
@@ -23,6 +24,7 @@ using tmb::decomp::sdata;
 
 namespace sym = tmb::decomp::symbols;
 using tmb::decomp::Call;
+using namespace tmb::decomp::frames;
 using tmb::decomp::element;
 using tmb::decomp::records::CdFileSystemEntry;
 using tmb::decomp::records::SceCdlFile;
@@ -840,10 +842,10 @@ TMB_ROUTINE(0x1c2318, "fileReads__FPcPvUi", calls, none)
     call.move(s0, a2);
     call.move(a0, sp);
     call.move(a1, s1);
-    call.write<uint32_t>(call.sp(), 0);
-    call.write<uint32_t>(call.sp() + 4, 0);
-    call.write<uint8_t>(call.sp() + 8, 0);
-    call.write<uint8_t>(call.sp() + 0x18, 0);
+    as<FileReadsFrame>(call.sp())->cdFileLsn = 0;
+    as<FileReadsFrame>(call.sp())->cdFileSize = 0;
+    as<FileReadsFrame>(call.sp())->cdFileName0 = 0;
+    as<FileReadsFrame>(call.sp())->cdFileDate0 = 0;
     if (call.callGuest(8, kFileCdSearchFile, kSearched)) return;
 searched:
     {
@@ -860,7 +862,7 @@ notFoundPrinted:
     call.leave(v0, 0);
     goto done;
 found:
-    call.leave(v1, call.read<uint32_t>(call.sp() + 4));
+    call.leave(v1, as<FileReadsFrame>(call.sp())->cdFileSize);
     call.leave(v0, call.reg(v0) << 19);
     call.leave(v0, call.reg64(v0) < call.reg64(v1));
     call.leave(s4, 0x80000);
@@ -869,7 +871,7 @@ found:
     call.leave(v0, call.reg(s0) << 19);
     call.leave(s4, call.reg(v1) - call.reg(v0));
 sized:
-    call.leave(v1, call.read<uint32_t>(call.sp()));
+    call.leave(v1, as<FileReadsFrame>(call.sp())->cdFileLsn);
     call.leave(v0, call.reg(s0) << 8);
     call.leave(a0, 0);
     call.leave(s5, call.reg(v1) + call.reg(v0));
@@ -1042,13 +1044,13 @@ readyAgain:
     call.leave(a0, 0);
     if (call.callGuest(8, kLib2124b8, kReadyAgainTried)) return;
 readyAgainTried:
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x10));
+    call.leave64(ra, as<FileInitializeCdFrame>(call.sp())->savedRa);
     if (call.reg64(v0) != call.reg64(s0))
     {
         if (call.checkpoint(32, kReadyAgain)) return;
         goto readyAgain;
     }
-    call.leave64(s0, call.read<uint64_t>(call.sp()));
+    call.leave64(s0, as<FileInitializeCdFrame>(call.sp())->savedS0);
     call.leave(sp, call.sp() + 0x20);
     return;
 }
@@ -1125,30 +1127,30 @@ TMB_ROUTINE(0x1c2c30, "fileMakeDirTree__Fv", calls, none)
     call.leave(sp, call.sp() - 0x10e0);
     call.write<uint8_t>(sym::cdReadMode, call.reg(v0));
     call.leave(v0, 0x4a0000);
-    call.write<uint64_t>(call.sp() + 0x1070, call.reg64(s3));
+    as<FileMakeDirTreeFrame>(call.sp())->savedS3 = call.reg64(s3);
     call.leave(v1, call.reg(v0) - 0x1400);
     // cdSectorBuffer;
-    call.write<uint64_t>(call.sp() + 0x1040, call.reg64(s0));
+    as<FileMakeDirTreeFrame>(call.sp())->savedS0 = call.reg64(s0);
     call.leave(v0, 0x490000);
     call.leave(s0, 1);
     call.leave(s3, call.reg(v0) + 0x6c00);
     // printf;
-    call.write<uint64_t>(call.sp() + 0x10b0, call.reg64(s7));
+    as<FileMakeDirTreeFrame>(call.sp())->savedS7 = call.reg64(s7);
     call.leave(v0, call.sp() + 8);
     call.write<uint8_t>(BZ_GP(sym::cdReadMode + 0x1), call.reg(s0));
-    call.write<uint64_t>(call.sp() + 0x10d0, call.reg64(ra));
+    as<FileMakeDirTreeFrame>(call.sp())->savedRa = call.reg64(ra);
     call.leave(s7, 0x80f);
-    call.write<uint64_t>(call.sp() + 0x10c0, call.reg64(fp));
+    as<FileMakeDirTreeFrame>(call.sp())->savedFp = call.reg64(fp);
     call.leave(s0, 0);
-    call.write<uint64_t>(call.sp() + 0x10a0, call.reg64(s6));
-    call.write<uint64_t>(call.sp() + 0x1090, call.reg64(s5));
-    call.write<uint64_t>(call.sp() + 0x1080, call.reg64(s4));
-    call.write<uint64_t>(call.sp() + 0x1060, call.reg64(s2));
-    call.write<uint64_t>(call.sp() + 0x1050, call.reg64(s1));
+    as<FileMakeDirTreeFrame>(call.sp())->savedS6 = call.reg64(s6);
+    as<FileMakeDirTreeFrame>(call.sp())->savedS5 = call.reg64(s5);
+    as<FileMakeDirTreeFrame>(call.sp())->savedS4 = call.reg64(s4);
+    as<FileMakeDirTreeFrame>(call.sp())->savedS2 = call.reg64(s2);
+    as<FileMakeDirTreeFrame>(call.sp())->savedS1 = call.reg64(s1);
     call.write<uint8_t>(BZ_GP(sym::cdReadMode + 0x2), 0);
-    call.write<uint32_t>(call.sp() + 0x100c, 0);
-    call.write<uint32_t>(call.sp() + 0x1010, 0);
-    call.write<uint32_t>(call.sp() + 0x1014, call.reg(v0));
+    as<FileMakeDirTreeFrame>(call.sp())->queueNext = 0;
+    as<FileMakeDirTreeFrame>(call.sp())->childAdded = 0;
+    as<FileMakeDirTreeFrame>(call.sp())->countColumn = call.reg(v0);
 clearSector:
     call.leave(v0, call.reg(s7) + call.reg(v1));
     call.write<uint8_t>(call.reg(v0), 0);
@@ -1177,13 +1179,13 @@ clearToc:
     call.leave(a1, 0x10);
     call.leave(a2, call.reg(v1) - 0x1400);
     // cdSectorBuffer;
-    call.write<uint32_t>(call.sp() + 0x1008, call.reg(v0));
+    as<FileMakeDirTreeFrame>(call.sp())->queuedCount = call.reg(v0);
     if (call.callGuest(8, kFileCdRead, kVolumeRead)) return;
 volumeRead:
     call.leave(a0, 0x9e);
     if (call.callGuest(8, kFourCharsToInt, kRootExtent)) return;
 rootExtent:
-    call.write<uint32_t>(call.sp() + 0x1000, call.reg(v0));
+    as<FileMakeDirTreeFrame>(call.sp())->dirStart = call.reg(v0);
     call.leave(a0, 0xa6);
     if (call.callGuest(8, kFourCharsToInt, kRootSize)) return;
 rootSize:
@@ -1194,58 +1196,58 @@ rootSize:
     if (call.reg64(v1) != 0)
         call.leave64(v0, call.reg64(a1));
     call.leave(a0, call.sp() + call.reg(s0));
-    call.leave(v1, call.read<uint32_t>(call.sp() + 0x1000));
+    call.leave(v1, as<FileMakeDirTreeFrame>(call.sp())->dirStart);
     call.leave(v0, static_cast<uint32_t>(static_cast<int32_t>(call.reg(v0)) >> 11));
     call.write<uint64_t>(call.reg(a0), call.reg64(v1));
-    call.leave(v1, call.read<uint32_t>(call.sp() + 0x1014));
-    call.write<uint32_t>(call.sp() + 0x1004, call.reg(v0));
+    call.leave(v1, as<FileMakeDirTreeFrame>(call.sp())->countColumn);
+    as<FileMakeDirTreeFrame>(call.sp())->dirSectorCount = call.reg(v0);
     call.leave(v0, call.reg(v1) + call.reg(s0));
-    call.leave(v1, call.read<uint32_t>(call.sp() + 0x1004));
+    call.leave(v1, as<FileMakeDirTreeFrame>(call.sp())->dirSectorCount);
     call.write<uint64_t>(call.reg(v0), call.reg64(v1));
-    call.leave(v0, call.read<uint32_t>(call.sp() + 0x100c));
-    call.leave(v1, call.read<uint32_t>(call.sp() + 0x1008));
+    call.leave(v0, as<FileMakeDirTreeFrame>(call.sp())->queueNext);
+    call.leave(v1, as<FileMakeDirTreeFrame>(call.sp())->queuedCount);
     {
         const bool c = call.reg64(v0) == call.reg64(v1);
-        call.leave(v1, call.read<uint32_t>(call.sp() + 0x1014));
+        call.leave(v1, as<FileMakeDirTreeFrame>(call.sp())->countColumn);
         if (c)
             goto done;
     }
     call.leave(v0, call.reg(v0) << 4);
     call.leave(v0, call.reg(v0) + call.reg(v1));
-    call.write<uint32_t>(call.sp() + 0x1020, call.reg(v0));
-    call.leave(v1, call.read<uint32_t>(call.sp() + 0x100c));
+    as<FileMakeDirTreeFrame>(call.sp())->queueEntry = call.reg(v0);
+    call.leave(v1, as<FileMakeDirTreeFrame>(call.sp())->queueNext);
 directory:
     call.move(s5, s3);
     call.leave(s7, 0);
     call.leave(s0, 0);
     call.leave(v0, call.reg(v1) << 4);
-    call.leave(v1, call.read<uint32_t>(call.sp() + 0x1020));
+    call.leave(v1, as<FileMakeDirTreeFrame>(call.sp())->queueEntry);
     call.leave64(a0, call.read<uint64_t>(call.reg(v1)));
     call.leave(v1, call.sp() + call.reg(v0));
-    call.leave(v0, call.read<uint32_t>(call.sp() + 0x1020));
+    call.leave(v0, as<FileMakeDirTreeFrame>(call.sp())->queueEntry);
     call.leave64(a0, call.reg64(a0) << 32);
     call.leave64(a0, static_cast<uint64_t>(static_cast<int64_t>(call.reg64(a0)) >> 32));
     call.leave(v0, call.reg(v0) + 0x10);
-    call.write<uint32_t>(call.sp() + 0x1020, call.reg(v0));
+    as<FileMakeDirTreeFrame>(call.sp())->queueEntry = call.reg(v0);
     call.leave64(v0, call.read<uint64_t>(call.reg(v1)));
-    call.leave(v1, call.read<uint32_t>(call.sp() + 0x100c));
+    call.leave(v1, as<FileMakeDirTreeFrame>(call.sp())->queueNext);
     call.leave64(v0, call.reg64(v0) << 32);
     call.leave64(v0, static_cast<uint64_t>(static_cast<int64_t>(call.reg64(v0)) >> 32));
-    call.write<uint32_t>(call.sp() + 0x1004, call.reg(a0));
+    as<FileMakeDirTreeFrame>(call.sp())->dirSectorCount = call.reg(a0);
     call.leave(v1, call.reg(v1) + 1);
-    call.write<uint32_t>(call.sp() + 0x1000, call.reg(v0));
-    call.write<uint32_t>(call.sp() + 0x100c, call.reg(v1));
+    as<FileMakeDirTreeFrame>(call.sp())->dirStart = call.reg(v0);
+    as<FileMakeDirTreeFrame>(call.sp())->queueNext = call.reg(v1);
     if (static_cast<int64_t>(call.reg64(a0)) <= 0)
         goto nextDirectory;
-    call.leave(v1, call.read<uint32_t>(call.sp() + 0x1008));
+    call.leave(v1, as<FileMakeDirTreeFrame>(call.sp())->queuedCount);
     call.leave(v0, call.reg(v1) << 4);
     call.leave(v1, 0x4a0000);
     call.leave(t0, call.reg(v1) - 0x1400);
     // cdSectorBuffer;
-    call.leave(v1, call.read<uint32_t>(call.sp() + 0x1014));
+    call.leave(v1, as<FileMakeDirTreeFrame>(call.sp())->countColumn);
     call.leave(v0, call.reg(v0) + call.reg(v1));
-    call.write<uint32_t>(call.sp() + 0x101c, call.reg(v0));
-    call.leave(v0, call.read<uint32_t>(call.sp() + 0x1000));
+    as<FileMakeDirTreeFrame>(call.sp())->nextQueueSlot = call.reg(v0);
+    call.leave(v0, as<FileMakeDirTreeFrame>(call.sp())->dirStart);
 sector:
     call.leave(v1, 0x4a0000);
     call.leave(a0, 1);
@@ -1263,7 +1265,7 @@ sectorRead:
     if (call.reg64(v1) == 0)
         goto emptySector;
     call.leave(s0, call.reg(s0) + 1);
-    call.write<uint32_t>(call.sp() + 0x1018, call.reg(s0));
+    as<FileMakeDirTreeFrame>(call.sp())->sectorIndex = call.reg(s0);
     call.leave(a0, call.reg(s1) + 2);
 record:
     tmb::decomp::lifted::st128(call, (call.sp() + 0x1030), &call.ctx->r[t0]);
@@ -1297,7 +1299,7 @@ sizeRead:
         call.leave(v1, as<CdFileSystemEntry>(call.reg(s5))->childCount);
         goto addChild;
     }
-    call.leave(v1, call.read<uint32_t>(call.sp() + 0x100c));
+    call.leave(v1, as<FileMakeDirTreeFrame>(call.sp())->queueNext);
     call.leave(v0, static_cast<int64_t>(call.reg64(v1)) < 2);
     {
         const bool c = call.reg64(v0) != 0;
@@ -1305,7 +1307,7 @@ sizeRead:
         if (c)
             goto dotEntry;
     }
-    call.leave(a0, call.read<uint32_t>(call.sp() + 0x1000));
+    call.leave(a0, as<FileMakeDirTreeFrame>(call.sp())->dirStart);
     call.leave(s0, 0);
     tmb::decomp::lifted::st128(call, (call.sp() + 0x1030), &call.ctx->r[t0]);
     if (call.callGuest(8, kFileHierAddrOfSect, kParentFound)) return;
@@ -1338,7 +1340,7 @@ addChild:
     call.leave(v1, call.reg(v1) + 1);
     call.write<uint16_t>(call.reg(s5) + 0x16, call.reg(v1));
     call.leave(v0, 1);
-    call.write<uint32_t>(call.sp() + 0x1010, call.reg(v0));
+    as<FileMakeDirTreeFrame>(call.sp())->childAdded = call.reg(v0);
     call.leave(s7, call.reg(s7) + 1);
 entryMade:
     // type: s3 CdFileSystemEntry
@@ -1356,8 +1358,8 @@ entryMade:
     as<CdFileSystemEntry>(call.reg(s3))->flags = call.reg(a1);
     if (call.reg64(a1) != call.reg64(v1))
         goto copyName;
-    call.leave(v0, call.read<uint32_t>(call.sp() + 0x1010));
-    call.leave(v1, call.read<uint32_t>(call.sp() + 0x1008));
+    call.leave(v0, as<FileMakeDirTreeFrame>(call.sp())->childAdded);
+    call.leave(v1, as<FileMakeDirTreeFrame>(call.sp())->queuedCount);
     if (call.reg64(v0) == 0)
         goto copyName;
     call.leave(v0, call.reg(v1) << 4);
@@ -1365,15 +1367,15 @@ entryMade:
     call.leave64(v1, call.reg64(s4) + 0x7ffull);
     call.write<uint64_t>(call.reg(a0), call.reg64(s6));
     call.leave64(v1, call.reg64(v1) >> 11);
-    call.leave(v0, call.read<uint32_t>(call.sp() + 0x1008));
+    call.leave(v0, as<FileMakeDirTreeFrame>(call.sp())->queuedCount);
     call.leave(v0, call.reg(v0) + 1);
-    call.write<uint32_t>(call.sp() + 0x1008, call.reg(v0));
-    call.leave(v0, call.read<uint32_t>(call.sp() + 0x101c));
+    as<FileMakeDirTreeFrame>(call.sp())->queuedCount = call.reg(v0);
+    call.leave(v0, as<FileMakeDirTreeFrame>(call.sp())->nextQueueSlot);
     call.write<uint64_t>(call.reg(v0), call.reg64(v1));
-    call.leave(v0, call.read<uint32_t>(call.sp() + 0x101c));
-    call.write<uint32_t>(call.sp() + 0x1010, 0);
+    call.leave(v0, as<FileMakeDirTreeFrame>(call.sp())->nextQueueSlot);
+    as<FileMakeDirTreeFrame>(call.sp())->childAdded = 0;
     call.leave(v0, call.reg(v0) + 0x10);
-    call.write<uint32_t>(call.sp() + 0x101c, call.reg(v0));
+    as<FileMakeDirTreeFrame>(call.sp())->nextQueueSlot = call.reg(v0);
 copyName:
     call.leave(v1, call.reg(fp) + call.reg(t0));
     call.leave(v0, call.read<uint8_t>(call.reg(v1)));
@@ -1445,18 +1447,18 @@ nextRecord:
         if (call.checkpoint(32, kRecord)) return;
         goto record;
     }
-    call.leave(s0, call.read<uint32_t>(call.sp() + 0x1018));
+    call.leave(s0, as<FileMakeDirTreeFrame>(call.sp())->sectorIndex);
     goto nextSector;
 emptySector:
     call.leave(s0, call.reg(s0) + 1);
-    call.write<uint32_t>(call.sp() + 0x1018, call.reg(s0));
-    call.leave(s0, call.read<uint32_t>(call.sp() + 0x1018));
+    as<FileMakeDirTreeFrame>(call.sp())->sectorIndex = call.reg(s0);
+    call.leave(s0, as<FileMakeDirTreeFrame>(call.sp())->sectorIndex);
 nextSector:
-    call.leave(v1, call.read<uint32_t>(call.sp() + 0x1004));
+    call.leave(v1, as<FileMakeDirTreeFrame>(call.sp())->dirSectorCount);
     call.leave(v0, static_cast<int64_t>(call.reg64(s0)) < static_cast<int64_t>(call.reg64(v1)));
     {
         const bool c = call.reg64(v0) != 0;
-        call.leave(v0, call.read<uint32_t>(call.sp() + 0x1000));
+        call.leave(v0, as<FileMakeDirTreeFrame>(call.sp())->dirStart);
         if (c)
         {
             if (call.checkpoint(32, kSector)) return;
@@ -1464,11 +1466,11 @@ nextSector:
         }
     }
 nextDirectory:
-    call.leave(v0, call.read<uint32_t>(call.sp() + 0x100c));
-    call.leave(v1, call.read<uint32_t>(call.sp() + 0x1008));
+    call.leave(v0, as<FileMakeDirTreeFrame>(call.sp())->queueNext);
+    call.leave(v1, as<FileMakeDirTreeFrame>(call.sp())->queuedCount);
     {
         const bool c = call.reg64(v0) != call.reg64(v1);
-        call.leave(v1, call.read<uint32_t>(call.sp() + 0x100c));
+        call.leave(v1, as<FileMakeDirTreeFrame>(call.sp())->queueNext);
         if (c)
         {
             if (call.checkpoint(32, kDirectory)) return;
@@ -1476,16 +1478,16 @@ nextDirectory:
         }
     }
 done:
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x10d0));
-    call.leave64(fp, call.read<uint64_t>(call.sp() + 0x10c0));
-    call.leave64(s7, call.read<uint64_t>(call.sp() + 0x10b0));
-    call.leave64(s6, call.read<uint64_t>(call.sp() + 0x10a0));
-    call.leave64(s5, call.read<uint64_t>(call.sp() + 0x1090));
-    call.leave64(s4, call.read<uint64_t>(call.sp() + 0x1080));
-    call.leave64(s3, call.read<uint64_t>(call.sp() + 0x1070));
-    call.leave64(s2, call.read<uint64_t>(call.sp() + 0x1060));
-    call.leave64(s1, call.read<uint64_t>(call.sp() + 0x1050));
-    call.leave64(s0, call.read<uint64_t>(call.sp() + 0x1040));
+    call.leave64(ra, as<FileMakeDirTreeFrame>(call.sp())->savedRa);
+    call.leave64(fp, as<FileMakeDirTreeFrame>(call.sp())->savedFp);
+    call.leave64(s7, as<FileMakeDirTreeFrame>(call.sp())->savedS7);
+    call.leave64(s6, as<FileMakeDirTreeFrame>(call.sp())->savedS6);
+    call.leave64(s5, as<FileMakeDirTreeFrame>(call.sp())->savedS5);
+    call.leave64(s4, as<FileMakeDirTreeFrame>(call.sp())->savedS4);
+    call.leave64(s3, as<FileMakeDirTreeFrame>(call.sp())->savedS3);
+    call.leave64(s2, as<FileMakeDirTreeFrame>(call.sp())->savedS2);
+    call.leave64(s1, as<FileMakeDirTreeFrame>(call.sp())->savedS1);
+    call.leave64(s0, as<FileMakeDirTreeFrame>(call.sp())->savedS0);
     call.leave(sp, call.sp() + 0x10e0);
     return;
 }
@@ -1542,7 +1544,7 @@ TMB_ROUTINE(0x1c3148, "fileCdSearchFile__FP10sceCdlFILEPCc", calls, none)
     }
     call.open64(0xd0, {{fp, 0xb0}, {s7, 0xa0}, {s6, 0x90}, {s4, 0x70}, {s3, 0x60}, {ra, 0xc0}, {s5, 0x80}, {s2, 0x50}, {s1, 0x40}, {s0, 0x30}});
     call.leave(v0, 0x490000);
-    call.leave(fp, call.sp() + 0x10);
+    call.leave(fp, call.sp() + offsetof(FileCdSearchFileFrame, restDefault));
     call.move(s7, a1);
     call.leave(s6, call.reg(v0) + 0x6c00);
     // cdFileSystemToc;
@@ -1550,7 +1552,7 @@ TMB_ROUTINE(0x1c3148, "fileCdSearchFile__FP10sceCdlFILEPCc", calls, none)
     call.move(s3, a0);
     call.leave(v0, 0x5c);
     call.leave64(a1, static_cast<uint64_t>(static_cast<int8_t>(call.read<uint8_t>(call.reg(s7)))));
-    call.write<uint32_t>(call.sp() + 0x20, 0);
+    as<FileCdSearchFileFrame>(call.sp())->enteredDirectory = 0;
     if (call.reg64(a1) != call.reg64(v0))
         goto missPrinted;
     call.leave64(a0, static_cast<uint64_t>(static_cast<int8_t>(call.read<uint8_t>(call.reg(s7) + 1))));
@@ -1653,7 +1655,7 @@ copyName:
     goto done;
 enterDirectory:
     call.leave(v0, 1);
-    call.write<uint32_t>(call.sp() + 0x20, call.reg(v0));
+    as<FileCdSearchFileFrame>(call.sp())->enteredDirectory = call.reg(v0);
     // type: s6 CdFileSystemEntry
     call.leave(a0, as<CdFileSystemEntry>(call.reg(s6))->childCount);
 nextChild:
@@ -1666,7 +1668,7 @@ nextChild:
         goto child;
     }
 tryRest:
-    call.leave(v0, call.read<uint32_t>(call.sp() + 0x20));
+    call.leave(v0, as<FileCdSearchFileFrame>(call.sp())->enteredDirectory);
     {
         const bool c = call.reg64(v0) == 0;
         call.leave(v0, 0x490000);
@@ -2248,10 +2250,10 @@ TMB_ROUTINE(0x1c21d0, "fileReadf__FPcPv", calls, none)
     call.leave(s1, 0);
     call.move(a0, sp);
     call.move(a1, s0);
-    call.write<uint32_t>(call.sp(), 0);
-    call.write<uint32_t>(call.sp() + 4, 0);
-    call.write<uint8_t>(call.sp() + 8, 0);
-    call.write<uint8_t>(call.sp() + 0x18, 0);
+    as<FileReadfFrame>(call.sp())->cdFileLsn = 0;
+    as<FileReadfFrame>(call.sp())->cdFileSize = 0;
+    as<FileReadfFrame>(call.sp())->cdFileName0 = 0;
+    as<FileReadfFrame>(call.sp())->cdFileDate0 = 0;
     if (call.callGuest(8, kFileCdSearchFile, kSearched)) return;
 searched:
     call.leave(a0, 0x4f0000);
@@ -2272,10 +2274,10 @@ synced:
     call.leave(s5, 1);
     call.leave(s2, kRetryEvery);
     call.leave(s4, 0x4f0000);
-    call.leave(a1, call.read<uint32_t>(call.sp() + 4));
+    call.leave(a1, as<FileReadfFrame>(call.sp())->cdFileSize);
 read:
     call.move(a2, s3);
-    call.leave(a0, call.read<uint32_t>(call.sp()));
+    call.leave(a0, as<FileReadfFrame>(call.sp())->cdFileLsn);
     call.leave(a3, sym::cdReadMode);
     call.leave(a1, call.reg(a1) + 0x7ff);
     call.leave(a1, call.reg(a1) >> 11);
@@ -2319,13 +2321,13 @@ printNotIssued:
     call.leave(a0, call.reg(s4) + 0x2108); // kNotIssuedText (s4 is 0x4f0000)
     if (call.callGuest(8, kPrintf, kRetry)) return;
 retry:
-    call.leave(a1, call.read<uint32_t>(call.sp() + 4));
+    call.leave(a1, as<FileReadfFrame>(call.sp())->cdFileSize);
     if (call.reg64(s0) == 0)
     {
         if (call.checkpoint(32, kRead)) return;
         goto read;
     }
-    call.leave(v0, call.read<uint32_t>(call.sp() + 4));
+    call.leave(v0, as<FileReadfFrame>(call.sp())->cdFileSize);
 done:
     return finish();
 }
@@ -2395,16 +2397,16 @@ TMB_ROUTINE(0x1c3420, "filePrintCdFiles__FP13_cdFileSystemi", calls, none)
         return;
     }
     call.leave(sp, call.sp() - 0x80);
-    call.write<uint64_t>(call.sp() + 0x40, call.reg64(dir));
-    call.write<uint64_t>(call.sp() + 0x30, call.reg64(depth));
+    as<FilePrintCdFilesFrame>(call.sp())->savedS4 = call.reg64(dir);
+    as<FilePrintCdFilesFrame>(call.sp())->savedS3 = call.reg64(depth);
     call.move(dir, a0);
-    call.write<uint64_t>(call.sp() + 0x70, call.reg64(ra));
+    as<FilePrintCdFilesFrame>(call.sp())->savedRa = call.reg64(ra);
     call.move(depth, a1);
-    call.write<uint64_t>(call.sp() + 0x60, call.reg64(entries));
-    call.write<uint64_t>(call.sp() + 0x50, call.reg64(next));
-    call.write<uint64_t>(call.sp() + 0x20, call.reg64(s2));
-    call.write<uint64_t>(call.sp() + 0x10, call.reg64(s1));
-    call.write<uint64_t>(call.sp(), call.reg64(s0));
+    as<FilePrintCdFilesFrame>(call.sp())->savedS6 = call.reg64(entries);
+    as<FilePrintCdFilesFrame>(call.sp())->savedS5 = call.reg64(next);
+    as<FilePrintCdFilesFrame>(call.sp())->savedS2 = call.reg64(s2);
+    as<FilePrintCdFilesFrame>(call.sp())->savedS1 = call.reg64(s1);
+    as<FilePrintCdFilesFrame>(call.sp())->savedS0 = call.reg64(s0);
     if (call.reg64(dir) != 0)
         goto haveDir;
     call.leave(v0, 0x490000);
@@ -2492,14 +2494,14 @@ nextEntry:
     call.leave(v0, static_cast<int64_t>(call.reg64(v1)) < static_cast<int64_t>(call.reg64(v0)));
     if (call.reg64(v0) != 0) { if (call.checkpoint(32, kEntryLoop)) { return; } goto entryLoop; }
 epilogue:
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x70));
-    call.leave64(entries, call.read<uint64_t>(call.sp() + 0x60));
-    call.leave64(next, call.read<uint64_t>(call.sp() + 0x50));
-    call.leave64(dir, call.read<uint64_t>(call.sp() + 0x40));
-    call.leave64(depth, call.read<uint64_t>(call.sp() + 0x30));
-    call.leave64(s2, call.read<uint64_t>(call.sp() + 0x20));
-    call.leave64(s1, call.read<uint64_t>(call.sp() + 0x10));
-    call.leave64(s0, call.read<uint64_t>(call.sp()));
+    call.leave64(ra, as<FilePrintCdFilesFrame>(call.sp())->savedRa);
+    call.leave64(entries, as<FilePrintCdFilesFrame>(call.sp())->savedS6);
+    call.leave64(next, as<FilePrintCdFilesFrame>(call.sp())->savedS5);
+    call.leave64(dir, as<FilePrintCdFilesFrame>(call.sp())->savedS4);
+    call.leave64(depth, as<FilePrintCdFilesFrame>(call.sp())->savedS3);
+    call.leave64(s2, as<FilePrintCdFilesFrame>(call.sp())->savedS2);
+    call.leave64(s1, as<FilePrintCdFilesFrame>(call.sp())->savedS1);
+    call.leave64(s0, as<FilePrintCdFilesFrame>(call.sp())->savedS0);
     {
         const uint32_t target = call.reg(ra);
         call.leave(sp, call.sp() + 0x80);

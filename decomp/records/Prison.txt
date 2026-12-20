@@ -11,3 +11,4 @@ member d4 ElectrocutionPeds 1 electrocutionPeds
 110 uint32_t craneRightSwitchNode the right crane's switch, hierSetSwitch(.., 1) once craneRightCounter passes 320 (prisonUpdateCraneDestruct)
 114 uint32_t craneLeftSwitchNode the left crane's switch, hierSetSwitch(.., 1) once craneLeftCounter passes 320 (prisonUpdateCraneDestruct)
 member 11c PrisonLevelSound 1 levelSound
+member 80 AnimHandle 6 innerDoorAnims  # the inner doors' six animation handles (model 0x1450 anims 11..16, 0xc apart; prisonInitAfter sets them to frame 1, prisonUpdateInnerDoorsClosed starts them)

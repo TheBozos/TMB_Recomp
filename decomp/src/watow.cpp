@@ -4,6 +4,7 @@
 #include "smalldata.h"
 using tmb::decomp::sdata;
 #include "tmb/decomp/routine.h"
+#include "frames/watow.h"
 #include "records/HierCsPool.h"
 #include "records/WaterTower.h"
 #include "records/FVector.h"
@@ -11,6 +12,7 @@ using tmb::decomp::sdata;
 
 namespace sym = tmb::decomp::symbols;
 using tmb::decomp::Call;
+using namespace tmb::decomp::frames;
 using tmb::decomp::records::HierCsPool;
 using tmb::decomp::records::WaterTower;
 using tmb::decomp::as;
@@ -75,7 +77,7 @@ TMB_ROUTINE(0x1b08f0, "InitWaterTowerAfter__10WaterTower", calls, none)
         return;
     }
     call.open64(0x30, {{s0, 0}, {ra, 0x10}});
-    call.write<uint32_t>(call.sp() + 0x20, f[20]);
+    as<WaterTowerInitWaterTowerAfterFrame>(call.sp())->savedF20 = f[20];
     call.move(s0, a0);
     call.leave(a0, call.reg(s0) + 0x40);
     f[20] = 0;
@@ -139,18 +141,18 @@ afterMathfRotMatrixRPH:
     as<HierCsPool>(call.reg(a0))->epNode = call.reg(v1);
     call.leave(v0, as<WaterTower>(call.reg(s0))->cs);
     // type: v0 HierCsPool
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x10));
+    call.leave64(ra, as<WaterTowerInitWaterTowerAfterFrame>(call.sp())->savedRa);
     as<HierCsPool>(call.reg(v0))->collideMe = call.reg(a1);
-    f[20] = call.read<uint32_t>(call.sp() + 0x20);
+    f[20] = as<WaterTowerInitWaterTowerAfterFrame>(call.sp())->savedF20;
     call.leave(a0, as<WaterTower>(call.reg(s0))->cs);
-    call.leave64(s0, call.read<uint64_t>(call.sp()));
+    call.leave64(s0, as<WaterTowerInitWaterTowerAfterFrame>(call.sp())->savedS0);
     call.leave(sp, call.sp() + 0x30);
     call.jumpGuest(kHdReparentCsGrid);
     return;
 noCs:
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x10));
-    call.leave64(s0, call.read<uint64_t>(call.sp()));
-    f[20] = call.read<uint32_t>(call.sp() + 0x20);
+    call.leave64(ra, as<WaterTowerInitWaterTowerAfterFrame>(call.sp())->savedRa);
+    call.leave64(s0, as<WaterTowerInitWaterTowerAfterFrame>(call.sp())->savedS0);
+    f[20] = as<WaterTowerInitWaterTowerAfterFrame>(call.sp())->savedF20;
     call.leave(sp, call.sp() + 0x30);
     return;
 }
@@ -185,7 +187,7 @@ TMB_ROUTINE(0x1b0a08, "UpdateWaterTower__10WaterTower", calls, none)
     }
     call.open64(0x10, {{ra, 0}});
     call.leave(v0, as<WaterTower>(call.reg(a0))->fallen);
-    call.leave64(ra, call.read<uint64_t>(call.sp()));
+    call.leave64(ra, as<WaterTowerUpdateWaterTowerFrame>(call.sp())->savedRa);
     if (call.reg64(v0) != 0)
         goto done;
     call.leave(v0, as<WaterTower>(call.reg(a0))->cs);
@@ -277,7 +279,7 @@ checkLegs01:
 readLeg2:
     call.leave(v0, as<WaterTower>(call.reg(a0))->legHit2);
 checkLegs23:
-    call.leave64(ra, call.read<uint64_t>(call.sp()));
+    call.leave64(ra, as<WaterTowerUpdateWaterTowerFrame>(call.sp())->savedRa);
     if (call.reg64(v0) == 0)
         goto done;
     call.leave(v0, as<WaterTower>(call.reg(a0))->legHit3);
@@ -296,7 +298,7 @@ spinX:
 falling:
      if (call.callGuest(8, kUpdateFalling, kAfterUpdateFalling)) return;
 afterUpdateFalling:
-    call.leave64(ra, call.read<uint64_t>(call.sp()));
+    call.leave64(ra, as<WaterTowerUpdateWaterTowerFrame>(call.sp())->savedRa);
 done:
     call.leave(sp, call.sp() + 0x10);
     return;
@@ -362,9 +364,9 @@ TMB_ROUTINE(0x1b0b40, "UpdateFalling__10WaterTower", calls, none)
     call.leave(a1, 0);
     call.leave(a2, 0x10);
     call.move(s0, a0);
-    call.write<uint32_t>(call.sp() + 0x48, f[21]);
+    as<WaterTowerUpdateFallingFrame>(call.sp())->savedF21 = f[21];
     call.move(a0, sp);
-    call.write<uint32_t>(call.sp() + 0x40, f[20]);
+    as<WaterTowerUpdateFallingFrame>(call.sp())->savedF20 = f[20];
     call.leave(s1, call.reg(s0) + 0x40);
     if (call.callGuest(8, kMemset21d0b8, kAfterClear)) return;
 afterClear:
@@ -438,7 +440,7 @@ checkLimit:
     f[0] = as<HierCsPool>(call.reg(v1))->roll;
     f[0] = f[0] & 0x7FFFFFFFu;
     bozo::fcompare(ctx, bozo::ps2f::le(f[1], f[0]));
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x30));
+    call.leave64(ra, as<WaterTowerUpdateFallingFrame>(call.sp())->savedRa);
     if (!bozo::fcond(ctx))
         goto done;
 down:
@@ -514,12 +516,12 @@ afterDispatchHit5:
     as<HierCsPool>(call.reg(v0))->drawMe = 0;
     as<WaterTower>(call.reg(s0))->fallen = call.reg(v1);
     as<WaterTower>(call.reg(s0))->falling = 0;
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x30));
+    call.leave64(ra, as<WaterTowerUpdateFallingFrame>(call.sp())->savedRa);
 done:
-    call.leave64(s1, call.read<uint64_t>(call.sp() + 0x20));
-    call.leave64(s0, call.read<uint64_t>(call.sp() + 0x10));
-    f[21] = call.read<uint32_t>(call.sp() + 0x48);
-    f[20] = call.read<uint32_t>(call.sp() + 0x40);
+    call.leave64(s1, as<WaterTowerUpdateFallingFrame>(call.sp())->savedS1);
+    call.leave64(s0, as<WaterTowerUpdateFallingFrame>(call.sp())->savedS0);
+    f[21] = as<WaterTowerUpdateFallingFrame>(call.sp())->savedF21;
+    f[20] = as<WaterTowerUpdateFallingFrame>(call.sp())->savedF20;
     call.leave(sp, call.sp() + 0x50);
     return;
 }

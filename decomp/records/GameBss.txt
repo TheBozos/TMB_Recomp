@@ -3,18 +3,18 @@ instances 4fc000 255b1c 1
 window
 array 0 uint8_t ob_3 24
 array 18 uint8_t axleTurning 120
-array 90 uint8_t axleAirborne 120
+member 90 AnimHandle 10 axleAirborne
 array 108 uint8_t axleLanding 120
-array 180 uint8_t axleHeading 40
-array 1a8 uint8_t axleFallTime 40
-array 1d0 uint8_t axleState 48
+array 180 uint32_t axleHeading 10
+array 1a8 uint32_t axleFallTime 10
+array 1d0 uint32_t axleState 12
 array 200 uint8_t tmpVec_801 64
 array 240 uint8_t args 324
 array 384 uint8_t g_oddOrEvenFrame 12
 array 390 uint32_t scale 4
 array 3a0 uint8_t hitDir 16
-array 3b0 uint8_t listFxHandles 64
-array 3f0 uint8_t listCLUTstates 64
+array 3b0 uint32_t listFxHandles 16
+array 3f0 uint32_t listCLUTstates 16
 array 430 uint8_t playerPos 16
 member 440 GrimHandlebar 30 grimHandlebar
 member 4b8 GrimAirborne 30 grimAirborne
@@ -176,7 +176,7 @@ array 174460 uint32_t oldTurnVal 4
 array 174470 uint32_t lgCombo 4
 array 174480 uint32_t lgComboPressCount 4
 array 174490 uint32_t lgComboReleaseCount 4
-array 1744a0 uint8_t lgComboBeingPressed 32
+array 1744a0 uint32_t lgComboBeingPressed 8
 array 1744c0 uint8_t directoryListing_57 3200
 array 175140 uint8_t directoryListing_73 3200
 array 175dc0 uint8_t directoryListing_110 3200

@@ -1,0 +1,6 @@
+# read.cpp's stack frames: offsets from sp once the routine opened its frame
+frame pcmCallback__FP7sceMpegP16sceMpegCbDataStrPv PcmCallbackFrame 70
+0 uint32_t putArea0 first put area of audioDec (from audioDecBeginPut)
+4 uint32_t putSize0 first put area's size
+8 uint32_t putArea1 second put area (the ring wrap)
+c uint32_t putSize1 second put area's size

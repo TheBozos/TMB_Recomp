@@ -1,0 +1,476 @@
+# particle.cpp's stack frames: offsets from sp once the routine opened its frame
+frame particleRainSetPrecipitation__Ff ParticleRainSetPrecipitationFrame 20
+10 uint32_t savedF20
+18 uint32_t savedF21
+
+frame particleCreateFlyingFrags__FP8_fvectorfii ParticleCreateFlyingFragsFrame 90
+80 uint32_t savedF20
+
+frame particleTruncateFlameThrower__FiP8_fvector ParticleTruncateFlameThrowerFrame 70
+60 uint32_t savedF20
+
+frame particleCreateFx__FP8_fvectorPA3_fifT0T1bf ParticleCreateFxFrame b0
+a0 uint32_t savedF20
+a8 uint32_t savedF21
+
+frame particleCreateFx__FP8_fvectorifPA3_ff ParticleCreateFx2Frame 90
+80 uint32_t savedF20
+88 uint32_t savedF21
+
+frame particleClearBuffers__Fv ParticleClearBuffersFrame 50
+40 uint32_t savedF20
+
+frame particleElectricArcAddPair__FiP8_fvectorT1i ParticleElectricArcAddPairFrame b0
+0 uint32_t boundsMinX the bounds' min vector (float; y, z at +4, +8)
+10 uint32_t boundsMaxX the bounds' max vector x (float)
+14 uint32_t boundsMaxY (float)
+18 uint32_t boundsMaxZ (float)
+a0 uint32_t savedF20
+20 uint32_t[4] diagonal max - min (subVector into sp+0x20); its length * 0.5 goes to +0x2c8c
+
+frame particleCreateFadingFlame__FP8_fvectoriT0f ParticleCreateFadingFlameFrame d0
+50 uint64_t savedS0
+60 uint64_t savedS1
+70 uint64_t savedS2
+80 uint64_t savedS3
+90 uint64_t savedS4
+a0 uint64_t savedRa
+b0 uint32_t savedF20
+b8 uint32_t savedF21
+c0 uint32_t savedF22
+10 uint32_t[4] matrixRow1 row 1 of the matrix at sp (mathfMatrixFromNormal): gets row 2 * -1 (mathfScaleVector)
+20 uint32_t[4] matrixRow2 row 2 of that matrix: scaled into row 1, then given row 1 back from savedRow1
+40 uint32_t[4] savedRow1 row 1 kept (lq/sq) while it is overwritten, then stored into row 2
+
+frame particleFlatArcs__FP8_fvectorT0 ParticleFlatArcsFrame 100
+0 uint32_t flatVectorX the random flat vector x, then times 20 (float)
+4 uint32_t flatVectorY the random flat vector y, then times 20 (float)
+8 uint32_t flatVectorZ the flat vector z, set to 0
+60 uint64_t savedS0
+70 uint64_t savedS1
+80 uint64_t savedS2
+90 uint64_t savedS3
+a0 uint64_t savedS4
+b0 uint64_t savedS5
+c0 uint64_t savedS6
+d0 uint64_t savedS7
+e0 uint64_t savedRa
+f0 uint32_t savedF20
+10 uint32_t[16] arcMatrix the arc matrix from utilGenerateMatrixFromZvector(matrix, dir); turns each point's random flat vector (0x1da298)
+50 uint32_t[2] colours the 8 bytes at 0x4fb9d0 copied by an unaligned ldl/ldr/sdl/sdr pair; handed to electricArcPacketBuild
+57 uint8_t[1] coloursLastByte the colours' last byte (the sdl half of the copy)
+
+frame particleScrapeSparks__FP8_fvectorT0T0 ParticleScrapeSparksFrame c0
+0 uint32_t scaledNormalX normal * d x (float)
+4 uint32_t scaledNormalY normal * d y (float)
+8 uint32_t scaledNormalZ normal * d z (float)
+10 uint32_t acrossX v = normal * d - dir, x (float)
+14 uint32_t acrossY v y (float)
+18 uint32_t acrossZ v z (float)
+20 uint32_t sparkDirX w = v - normal * d / 2, x (float)
+24 uint32_t sparkDirY w y (float)
+28 uint32_t sparkDirZ w z (float)
+40 uint64_t savedS0
+50 uint64_t savedS1
+60 uint64_t savedS2
+70 uint64_t savedS3
+80 uint64_t savedS4
+90 uint64_t savedS5
+a0 uint64_t savedRa
+b0 uint32_t savedF20
+b8 uint32_t savedF21
+30 uint32_t[4] sparkDirUnit w normalized (mathfNormalize(sp+0x30, w), |w| returned); the spark direction
+
+frame particleEmitFromBurningMan__FP13_ParticleTypeiiffP8_fvectorT5T5 ParticleEmitFromBurningManFrame f0
+0 uint32_t oldPointX the point on the old skeleton's bone (float)
+4 uint32_t oldPointY (float)
+8 uint32_t oldPointZ (float)
+10 uint32_t newPointX the point on the new skeleton's bone (float)
+14 uint32_t newPointY (float)
+18 uint32_t newPointZ (float)
+20 uint32_t minOut the min bounds pointer (stack argument t0)
+24 uint32_t maxOut the max bounds pointer (stack argument t1)
+30 uint64_t savedS0
+40 uint64_t savedS1
+50 uint64_t savedS2
+60 uint64_t savedS3
+70 uint64_t savedS4
+80 uint64_t savedS5
+90 uint64_t savedS6
+a0 uint64_t savedS7
+b0 uint64_t savedFp
+c0 uint64_t savedRa
+d0 uint32_t savedF20
+d8 uint32_t savedF21
+e0 uint32_t savedF22
+
+frame particleElectricArc__FP8_fvectorT0UiUiffffiUiUi ParticleElectricArcFrame 170
+10 uint32_t coneX the cone vector x, sin * r (float)
+14 uint32_t coneY the cone vector y, cos * r (float)
+18 uint32_t coneZ the cone vector z (float)
+1c uint32_t coneW the cone vector w, 1.0 (float)
+60 uint32_t colour0 the first colour (the colours pair handed to electricArcPacketBuild)
+64 uint32_t colour1 the second colour
+70 uint32_t pairCount count, the number of point pairs
+74 uint32_t effectSlot the effect slot returned
+78 uint32_t matrixPtr the matrix (sp+0x20)
+7c uint32_t conePtr the cone vector (sp+0x10)
+80 uint32_t coloursPtr the colours (sp+0x60)
+90 uint64_t savedS0
+a0 uint64_t savedS1
+b0 uint64_t savedS2
+c0 uint64_t savedS3
+d0 uint64_t savedS4
+e0 uint64_t savedS5
+f0 uint64_t savedS6
+100 uint64_t savedS7
+110 uint64_t savedFp
+120 uint64_t savedRa
+130 uint32_t savedF20
+138 uint32_t savedF21
+140 uint32_t savedF22
+148 uint32_t savedF23
+150 uint32_t savedF24
+158 uint32_t savedF25
+160 uint32_t savedF26
+20 uint32_t[16] arcMatrix the matrix from utilGenerateMatrixFromZvector(dir); turns the cone vector (0x1da298), its address kept in matrixPtr
+
+frame particleCreateModeledFx__FP8_fvectorP19HierParticleEmitter ParticleCreateModeledFxFrame 90
+0 uint32_t zAxisX sin(e+0x24) * cos(e+0x28) (float)
+4 uint32_t zAxisY cos(e+0x24) * cos(e+0x28) (float)
+8 uint32_t zAxisZ sin(e+0x28) (float)
+10 uint64_t savedS0
+20 uint64_t savedS1
+30 uint64_t savedS2
+40 uint64_t savedS3
+50 uint64_t savedS4
+60 uint64_t savedS5
+70 uint64_t savedRa
+80 uint32_t savedF20
+
+frame emitterMove__FP13_ParticleType EmitterMoveFrame b0
+0 uint32_t velocitySumX the summed velocities x (float)
+4 uint32_t velocitySumY (float)
+8 uint32_t velocitySumZ (float)
+18 uint32_t probeZ the ground probe point (sp+0x10) z, raised by 5 (float)
+50 uint64_t savedS0
+60 uint64_t savedS1
+70 uint64_t savedS2
+80 uint64_t savedS3
+90 uint64_t savedRa
+a0 uint32_t savedF20
+10 uint32_t[2] probeXY the ground probe point x, y: e+0x60 - FireOffset (mathfSubVector), z at probeZ; hdHatTest's point
+20 uint32_t[4] groundNormal hdHatTest's ground normal out; the bounce reflects the velocity sum about it
+30 uint32_t[4] normalPart normal * (normal . sum) (mathfScaleVector), then * -0.5
+40 uint32_t[4] tangentPart sum - normalPart (mathfSubVector), then * 0.75; both added back into the sum
+
+frame particleUpdateRainViewport__FiP3_csb ParticleUpdateRainViewportFrame 140
+0 uint32_t cellX (p - modRainPos - 40) / 80, x (float)
+4 uint32_t cellY (float)
+8 uint32_t cellZ (float)
+10 uint64_t viewPointXY the point (0, 40, 0, 1) x and y (two floats)
+18 uint64_t viewPointZW its z and w (two floats)
+20 uint32_t rainPointX the turned point + the view translation, x (float)
+24 uint32_t rainPointY (float)
+28 uint32_t rainPointZ (float)
+40 uint32_t shearM00 the scale/shear matrix, row 0 (float)
+44 uint32_t shearM01 (float)
+48 uint32_t shearM02
+4c uint32_t shearM03
+50 uint32_t shearM10
+54 uint32_t shearM11 (float)
+58 uint32_t shearM12 (float)
+5c uint32_t shearM13
+60 uint32_t shearM20
+64 uint32_t shearM21
+68 uint32_t shearM22
+6c uint32_t shearM23
+70 uint32_t shearM30
+74 uint32_t shearM31 1.0 (float)
+78 uint32_t shearM32
+7c uint32_t shearM33
+c0 uint32_t fogNear the fog near (float), from fogGetFogParms
+c4 uint32_t fogFar the fog far (float)
+c8 uint32_t fogParam8 fogGetFogParms' third value, passed back as it is
+d0 uint32_t fogWord0 fogGetFogParms' fifth value, passed back
+d4 uint32_t fogWord1 its sixth value
+d8 uint32_t fogWord2 its seventh value
+e0 uint64_t savedS0
+f0 uint64_t savedS1
+100 uint64_t savedS2
+110 uint64_t savedS3
+120 uint64_t savedRa
+130 uint32_t savedF20
+30 uint32_t[4] csOffset d = rainPos - the cs point +0x10 (mathfSubVector); turned by csShearMatrix into rainCsMat +0x30
+80 uint32_t[16] csShearMatrix cs matrix * the shear matrix at sp+0x40 (mathfMulMatrix); transposed into rainCsMat and applied to csOffset (0x1da238)
+cc uint32_t fogFourth fogGetFogParms' fourth value; not read back (fogSetFogParms gets far' in its place)
+
+frame particleInitFx__Fif ParticleInitFxFrame 70
+0 uint64_t savedS0
+10 uint64_t savedS1
+20 uint64_t savedS2
+30 uint64_t savedS3
+40 uint64_t savedRa
+50 uint32_t savedF20
+58 uint32_t savedF21
+60 uint32_t savedF22
+
+frame particleEmit__FP13_ParticleTypeP8_fvectorT1 ParticleEmitFrame 130
+10 uint32_t moveX the move m = +0x2c90 - +0x2ce0, x (float)
+14 uint32_t moveY (float)
+18 uint32_t moveZ (float)
+30 uint32_t baseX base = step - offset, x (float)
+34 uint32_t baseY (float)
+38 uint32_t baseZ (float)
+40 uint32_t dirX the random direction r, x (float)
+44 uint32_t dirY (float)
+48 uint32_t dirZ (float, times +0x2d8c)
+50 uint32_t byteMask the per-particle byte mask
+54 uint32_t bytesBase p + 0x2b40
+58 uint32_t matrixPtr p + 0x2ca0
+5c uint32_t agesBase p + 0x2940
+60 uint64_t savedS0
+70 uint64_t savedS1
+80 uint64_t savedS2
+90 uint64_t savedS3
+a0 uint64_t savedS4
+b0 uint64_t savedS5
+c0 uint64_t savedS6
+d0 uint64_t savedS7
+e0 uint64_t savedFp
+f0 uint64_t savedRa
+100 uint32_t savedF20
+108 uint32_t savedF21
+110 uint32_t savedF22
+118 uint32_t savedF23
+120 uint32_t savedF24
+20 uint32_t[4] step step = m / n (mathfScaleVector of the move); base = step - offset
+
+frame particleElectricArcOnSphere__FP8_fvectorPA3_fT0fPUiiffiUiUiT0 ParticleElectricArcOnSphereFrame 130
+60 uint32_t colour the colour pointer
+64 uint32_t roundsLeft count, the rounds left
+68 uint32_t handle the effect handle returned
+6c uint32_t row0Ptr the basis row 0 (sp+0x10)
+70 uint32_t row1Ptr the basis row 1
+80 uint64_t savedS0
+90 uint64_t savedS1
+a0 uint64_t savedS2
+b0 uint64_t savedS3
+c0 uint64_t savedS4
+d0 uint64_t savedS5
+e0 uint64_t savedS6
+f0 uint64_t savedS7
+100 uint64_t savedFp
+110 uint64_t savedRa
+120 uint32_t savedF20
+130 uint32_t normalArg the 12th argument (normal), in the caller's frame
+10 uint32_t[16] basis mathfMatrixFromNormal(basis, axis at sp); its row 0 (row0Ptr) scaled by 0.866
+20 uint32_t[4] basisRow1 the basis row 1 (row1Ptr), scaled by 0.5; added to each point
+30 uint32_t[4] basisRow2 the basis row 2 (fp), scaled by 0.866; times cos t into row2Cos
+50 uint32_t[4] row2Cos row 2 * cos t per round (s6), summed with row 0 * sin t and row 1 on VU0
+
+frame particleSpawnFrom__FP13_ParticleTypeT0P8_fvectorT2 ParticleSpawnFromFrame 110
+0 uint32_t offsetX row0 sin t + row2 cos t, x (float)
+4 uint32_t offsetY (float)
+8 uint32_t offsetZ (float)
+10 uint32_t row0X the basis row 0 x (float)
+14 uint32_t row0Y (float)
+18 uint32_t row0Z (float)
+30 uint32_t row2X the basis row 2 x (float)
+34 uint32_t row2Y (float)
+38 uint32_t row2Z (float)
+50 uint32_t chance the spawn chance out of 0x8000 (a float while scaled)
+54 uint32_t byteMask the per-particle byte mask
+58 uint32_t ageOffset index * 2, into the ages
+5c uint32_t fromAges from + 0x2940
+60 uint64_t savedS0
+70 uint64_t savedS1
+80 uint64_t savedS2
+90 uint64_t savedS3
+a0 uint64_t savedS4
+b0 uint64_t savedS5
+c0 uint64_t savedS6
+d0 uint64_t savedS7
+e0 uint64_t savedFp
+f0 uint64_t savedRa
+100 uint32_t savedF20
+108 uint32_t savedF21
+
+frame stripePacketBuild__FP13_ParticleType StripePacketBuildFrame 40
+0 uint64_t savedS0
+10 uint64_t savedS1
+20 uint64_t savedRa
+30 uint32_t savedF20
+
+frame particlePostInitFx__FP8_fvectorP13_ParticleTypef ParticlePostInitFxFrame 30
+0 uint64_t savedS0
+10 uint64_t savedRa
+20 uint32_t savedF20
+
+frame particleLensFlareTestZbuffer__Fi ParticleLensFlareTestZbufferFrame f0
+0 uint32_t screenX the projected x (float)
+4 uint32_t screenY the projected y (float)
+8 uint32_t screenZ the projected z (float)
+c uint32_t screenW the projected w (float)
+18 uint32_t centreX the view centre x, from viewGetCenter
+1c uint32_t centreY the view centre y
+20 uint32_t width the view width, from viewGetWH
+24 uint32_t height the view height
+28 uint32_t listSide view & 1
+2c uint32_t randomYPtr sp+0x14, the second random float
+30 uint64_t savedS0
+40 uint64_t savedS1
+50 uint64_t savedS2
+60 uint64_t savedS3
+70 uint64_t savedS4
+80 uint64_t savedS5
+90 uint64_t savedS6
+a0 uint64_t savedS7
+b0 uint64_t savedFp
+c0 uint64_t savedRa
+d0 uint32_t savedF20
+d8 uint32_t savedF21
+e0 uint32_t savedF22
+e8 uint32_t savedF23
+10 uint32_t randomX the first random float [1, 2) (fp), later the [256, 512) draw
+14 uint32_t randomY the second random float [1, 2) (its address in randomYPtr)
+
+frame particlePrecipitationCreate__Fb ParticlePrecipitationCreateFrame 40
+0 uint64_t savedS0
+10 uint64_t savedS1
+20 uint64_t savedRa
+30 uint32_t savedF20
+
+frame particleLensFlareRender__FP6QwDatai ParticleLensFlareRenderFrame d0
+0 uint32_t zScale the depth scale (float), from viewGetZBuffParams
+4 uint32_t zOffset the depth offset (float)
+8 uint32_t flareCountPtr &lensFlareIndex[view & 1]
+c uint32_t historyRow the view's flare history, EmitterNodeList + 0x1e0 + 8 * view
+10 uint64_t savedS0
+20 uint64_t savedS1
+30 uint64_t savedS2
+40 uint64_t savedS3
+50 uint64_t savedS4
+60 uint64_t savedS5
+70 uint64_t savedS6
+80 uint64_t savedS7
+90 uint64_t savedFp
+a0 uint64_t savedRa
+b0 uint32_t savedF20
+b8 uint32_t savedF21
+c0 uint32_t savedF22
+
+frame texSpritePacketBuild__FP13_ParticleType TexSpritePacketBuildFrame 210
+100 uint32_t firstBatch 1 until the first batch is out (MSCAL, then MSCNT)
+104 uint32_t packet the packet p = (type + 0xc) & ~0xf
+108 uint32_t gifTagWord 0x434316
+10c uint32_t frameMask 0x1f1f1f1f
+110 uint32_t alignMask4 0xfffffffc
+114 uint32_t alignMask2 0xfffffffe
+118 uint32_t mscalAddress 0x798 >> 3
+160 uint64_t savedS0
+170 uint64_t savedS1
+180 uint64_t savedS2
+190 uint64_t savedS3
+1a0 uint64_t savedS4
+1b0 uint64_t savedS5
+1c0 uint64_t savedS6
+1d0 uint64_t savedS7
+1e0 uint64_t savedFp
+1f0 uint64_t savedRa
+200 uint32_t savedF20
+120 uint32_t[4] savedT5 t5 (an age read pointer) kept as a quadword (sq/lq) across loadColors
+130 uint32_t[4] savedT6 t6 kept as a quadword (sq/lq) across loadColors
+140 uint32_t[4] savedT7 t7 (a frame/age read pointer) kept as a quadword (sq/lq) across __muldi3 and loadColors
+150 uint32_t[4] savedT9 t9 (a frame/age read pointer) kept as a quadword (sq/lq) across loadColors
+
+frame spritePacketBuild__FP13_ParticleType SpritePacketBuildFrame d0
+0 uint32_t packet the packet (type + 0xc) & ~0xf
+4 uint32_t mscalAddress 0x390 >> 3
+10 uint32_t[4] savedT6 t6 (the colour pointer, type + 0x293e + 2 * count) kept as a quadword (sq/lq) across loadColors
+20 uint32_t[4] savedT7 t7 (the batch parity) kept as a quadword (sq/lq) across loadMatrixIfNecessary and loadColors
+
+frame particleDraw__Fi ParticleDrawFrame 310
+200 uint32_t viewX the centre in view space x (float)
+204 uint32_t viewDepth its depth (float), then the sort depth
+208 uint32_t viewY its y (float)
+220 uint32_t width the view width, from viewGetWH
+224 uint32_t height the view height, stored back doubled
+228 uint32_t fov the view fov (float), from viewGetFov
+230 uint32_t view the view
+240 uint64_t savedS0
+250 uint64_t savedS1
+260 uint64_t savedS2
+270 uint64_t savedS3
+280 uint64_t savedS4
+290 uint64_t savedS5
+2a0 uint64_t savedS6
+2b0 uint64_t savedS7
+2c0 uint64_t savedFp
+2d0 uint64_t savedRa
+2e0 uint32_t savedF20
+2e8 uint32_t savedF21
+2f0 uint32_t savedF22
+2f8 uint32_t savedF23
+300 uint32_t savedF24
+100 int32_t[64] sortIds the 64 effect ids of the depth sort (fp; -1 empty), the depths at sp
+210 uint32_t[4] viewTrans viewGetTrans(view) out; taken from each effect's centre before mathfMulVec
+22c uint32_t fovSecond viewGetFov's second out-value (after fov); not read
+
+frame particleMove__Fv ParticleMoveFrame 140
+0 uint32_t boxMinX the live particles' box min x (float)
+4 uint32_t boxMinY (float)
+8 uint32_t boxMinZ (float)
+10 uint32_t boxMaxX the box max x (float)
+14 uint32_t boxMaxY (float)
+18 uint32_t boxMaxZ (float)
+1c uint32_t largestSize the largest size (float)
+20 uint32_t particlesLeft the particles left to move
+24 uint32_t effectId the effect's id
+28 uint32_t nextId the next effect's id
+2c uint32_t fieldsLastFrame dt, timerGetFieldsLastFrame()
+30 uint32_t boxEmpty 1 until the box is started
+100 uint64_t savedRa
+110 uint32_t savedF20
+118 uint32_t savedF21
+120 uint32_t savedF22
+128 uint32_t savedF23
+130 uint32_t savedF24
+40 uint32_t[4] savedA2 a2 kept as a quadword (sq/lq) across sqrtf and __muldi3
+50 uint32_t[4] savedA3 a3 (the byte list pointer) kept as a quadword (sq/lq) across sqrtf and __muldi3
+60 uint32_t[4] savedT0 t0 kept as a quadword (sq/lq) across sqrtf and __muldi3
+
+frame electricArcPacketBuild__FP13_ParticleTypebPUi ElectricArcPacketBuildFrame 10
+0 uint64_t savedS0
+
+frame kitePacketInit__FP13_ParticleType KitePacketInitFrame a0
+0 uint64_t savedS0
+10 uint64_t savedS1
+20 uint64_t savedS2
+30 uint64_t savedS3
+40 uint64_t savedS4
+50 uint64_t savedS5
+60 uint64_t savedS6
+70 uint64_t savedS7
+80 uint64_t savedFp
+90 uint64_t savedRa
+
+frame lensFlarePacketInit__FP13_ParticleTypei LensFlarePacketInitFrame 210
+34 uint8_t flareTableByte34 the first table's copy (sp+0, 0x36 bytes): byte 0x34
+35 uint8_t flareTableByte35 the first table's last byte
+50 uint8_t secondTableByte10 the second table's copy (sp+0x40, 0x12 bytes): byte 0x10
+51 uint8_t secondTableByte11 the second table's last byte
+160 uint8_t lastTableByte10 the last table's copy (sp+0x150, 0x12 bytes): byte 0x10
+161 uint8_t lastTableByte11 the last table's last byte
+170 uint32_t floatTable sp+0x60, the first float table's copy
+174 uint32_t listIndex which & 1, the lensFlareList entry
+178 uint32_t texIdList type +0x2c40, the texture id halfwords
+180 uint64_t savedS0
+190 uint64_t savedS1
+1a0 uint64_t savedS2
+1b0 uint64_t savedS3
+1c0 uint64_t savedS4
+1d0 uint64_t savedS5
+1e0 uint64_t savedS6
+1f0 uint64_t savedS7
+200 uint64_t savedFp

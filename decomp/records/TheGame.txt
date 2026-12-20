@@ -146,11 +146,7 @@ member 1b3bb0 CarRevealSound 1 carRevealSound
 1af190 uint32_t debris1Active Debris 1 +0: in use
 1af198 uint32_t debris1GroundMode Debris 1 +8: ground mode (2 on slow frames, DebrisStuff::Update)
 1b1e10 uint32_t timberDebris0Active TimberDebrisPool (at +0x1b1e10): record 0 (0x110 bytes each, 10) +0 active
-1b28b0 uint32_t player0Vehicle player vehicle list (4 pointers): player 1's car
-1b28b4 uint32_t player1Vehicle player 2's car
-1b28c4 uint32_t aiVehicle1 AI vehicle list (+0x1b28c0, 10 pointers): entry 1
 1b28e8 uint32_t firstFodderCar first fodder (traffic) car (InitializeFodderCars)
-1b28f2 int8_t savedPlayer0MegaGuns saved player 0 state (0x54 bytes from +0x1b28ec) +6: the car's megaGunsCheat byte (Save/RestorePlayerCodes)
 1b2a3c uint32_t junkyardCs junkyard: cs made for node 0x2717 sub 0 (JunkyardInit)
 1b2a40 uint32_t junkyardNode2 junkyard: node 0x2717 sub 2 (JunkyardInit)
 1b3bec uint32_t lockOnPoint3 element of lockOnPoints[] (_fvector*, array at +0x1b3be0, stride 4, count lockOnPointCount, up to 100); GetLockOn reaches it as reg-0x1b000c
@@ -167,8 +163,6 @@ member 1b3bb0 CarRevealSound 1 carRevealSound
 1b3dc8 uint32_t fodderCount (int32_t) fodder car count / period (InitializeFodderCars, gameCheckNumFodder, gameUpdateFodderFlags)
 1b3dcc uint32_t activeAiCount (int32_t) AI cars alive and active (gameUpdateAIFlags); "cars hunting" in ai routines
 1b3dd0 uint32_t aliveAiCount (int32_t) AI cars with health above 0 (gameUpdateAIFlags); hud counters
-1b3dd4 uint32_t viewVehicle0 (int32_t) vehicle index of view/player 0 (gameInitCamera; array of words per view, +0x1b3dd8 player 1)
-1b3de8 uint32_t vehicleInteractiveId0 interactive id of vehicle 0 (array at +0x1b3de8, stride 4, vehicleCount; AddVehicle, IsInteractiveAVehicle)
 1b3fb0 uint32_t aiRoundRobinIndex (int32_t) AI car updated this frame (gameUpdateAIFlags)
 1b3fb4 uint32_t player0HunterSlot (int32_t) AI slot (+0x20b4) hunting player 0 (gameInitAIToCruiseZones, gameUpdateAIFlags)
 1b3fb8 uint32_t player1HunterSlot (int32_t) AI slot hunting player 1 (-1 with 2+ players)
@@ -250,18 +244,7 @@ member 1b3b20 FireSound 4 fireSounds
 1aab08 uint32_t levelNode2b08 level block +0x2b08: the node (_hierhead *) of +0x2ad4's id, AddDestruct
 1b3a50 uint32_t levelEffectWord3a50 +0x1b0000 block +0x3a50: cleared by DoEffect (effectPart53)
 1b3a70 uint32_t levelEffectWord3a70 +0x1b0000 block +0x3a70: cleared by DoEffect after a destructible sound
-1b28c0 uint32_t aiVehicle0 AI vehicle list (+0x1b28c0, 10 pointers): entry 0 (Blimp::UpdateDeath burns the cars in it, Weapon routines)
 1aab14 uint32_t prisonGatesStarted set to 1 when the prison's gates start opening (prisonUpdateDrawBridgeClosed)
-1b28b8 uint32_t player2Vehicle player 3's car (player vehicle list +0x1b28b0)
-1b28bc uint32_t player3Vehicle player 4's car
-1b28c8 uint32_t aiVehicle2 AI vehicle list entry 2
-1b28cc uint32_t aiVehicle3 AI vehicle list entry 3
-1b28d0 uint32_t aiVehicle4 AI vehicle list entry 4
-1b28d4 uint32_t aiVehicle5 AI vehicle list entry 5
-1b28d8 uint32_t aiVehicle6 AI vehicle list entry 6
-1b28dc uint32_t aiVehicle7 AI vehicle list entry 7
-1b28e0 uint32_t aiVehicle8 AI vehicle list entry 8
-1b28e4 uint32_t aiVehicle9 AI vehicle list entry 9
 1b4018 uint32_t sniperPoint8 the sniper point table's ninth word (+0x1b3ff8.., level 0 fills nine; gameSniperPointsInit)
 1aa9d0 uint32_t suburbBlastNode the debris node the blast blows (node id 0x28a6's +0x10, SuburbInit; BlowDebris in SuburbUpdate)
 1b3de4 uint32_t aiCameraIndex the AI (index into the +0x1b28c0 list) the camera follows, stepped by ToggleAITheCameraFollows
@@ -290,15 +273,19 @@ member 1b3b20 FireSound 4 fireSounds
 1ab438 uint32_t finalBossMaxHealth (int32_t) the FinalBoss's +0x18, its starting health (InitBossBefore); updateHealthBar / BuildHealthBar divide by it
 1ab43c uint32_t finalBossHealth (int32_t) the FinalBoss's +0x1c, its health (TakeHit; RegenBoss 3); the enemy health bar's fraction (updateHealthBar, BuildHealthBar)
 1ab500 uint32_t finalBossCs the FinalBoss's +0xe0, its cs (InitBossAfter); the HUD reads its position (+0x10) for the radar blip and tests it for the boss's health bar
-1b28ec uint8_t savedPlayer0GodMode saved player 0 state (0x54 bytes from +0x1b28ec, Save/RestorePlayerCodes) +0: the car's byte +0x489 (god mode); UiMemCard::selectGame loads it from a save, saveGameData stores it
-1b28ee uint8_t savedPlayer0Vulnerable saved player 0 state +2: the car's byte +0x48b (UiMemCard::selectGame)
-1b28ef uint8_t savedPlayer0Cheat48c saved player 0 state +3: the car's cheat byte +0x48c (UiMemCard::selectGame)
-1b28f0 uint8_t savedPlayer0Cheat48d saved player 0 state +4: the car's cheat byte +0x48d (UiMemCard::selectGame)
-1b28f1 uint8_t savedPlayer0Cheat48e saved player 0 state +5: the car's cheat byte +0x48e (UiMemCard::selectGame)
-1b2940 uint8_t savedPlayer1GodMode saved player 1 state (+0x1b28ec + 0x54) +0: the car's byte +0x489 (UiMemCard::selectGame, coop saves)
-1b2942 uint8_t savedPlayer1Vulnerable saved player 1 state +2: the car's byte +0x48b (UiMemCard::selectGame)
-1b2943 uint8_t savedPlayer1Cheat48c saved player 1 state +3: the car's byte +0x48c (UiMemCard::selectGame)
-1b2944 uint8_t savedPlayer1Cheat48d saved player 1 state +4: the car's byte +0x48d (UiMemCard::selectGame)
-1b2945 uint8_t savedPlayer1Cheat48e saved player 1 state +5: the car's byte +0x48e (UiMemCard::selectGame)
-1b2946 int8_t savedPlayer1MegaGuns saved player 1 state +6: the car's megaGunsCheat byte (+0x2234; UiMemCard::selectGame)
-1b3dd8 uint32_t viewVehicle1 (int32_t) vehicle index of view/player 1 (next to viewVehicle0; TrafficDirector::init/update with two players)
+array 1b28b0 uint32_t playerVehicles 4  # the human players' cars, by player (Shell::InitPlayers; read through player * 4)
+array 1b28c0 uint32_t aiVehicles 10  # the AI car list (SetAICar; aiListCount entries): Blimp::UpdateDeath, weapon routines
+member 1b28ec SavedPlayerCodes 4 savedPlayers  # per-player saved cheat state (Save/RestorePlayerCodes, UiMemCard::selectGame)
+array 1b3dd4 uint32_t viewVehicle 4  # (int32_t) vehicle index of each view/player (gameInitCamera, TrafficDirector)
+array 1b3de8 uint32_t vehicleInteractiveId 8  # interactive id of each vehicle (AddVehicle, IsInteractiveAVehicle)
+array 1b3d88 uint32_t aiOrder 10  # AI list order: +0x1b3d88[i] an index into the +0x1b28c0 list (gameInitFirstFrame sets i; gameUpdateAIFlags bubbles by AI huntPriority; gameCheckCruiseZones walks it)
+array 1b4040 uint32_t cruiseZoneTaken 72  # per cruise zone (attractor group): 1 while an AI car holds it (gameTakeCruiseZone sets, gameClearCruiseZone clears, gameInitCruiseZones zeroes the 0x48, gamePickCruiseZone tests)
+array 183918 uint32_t skidMarkHeading 1500  # SkidMarks (+0x163570) per-mark table, +0x203a8: the cs heading when the mark was last stretched (float; skidmarkAddSkidMark, skidmarkStretchOldSkidMark)
+array 185088 uint32_t skidMarkHeadingTurn 1500  # SkidMarks +0x21b18 per mark: the heading changes summed while stretching (float), under 0.10472 (skidmarkStretchOldSkidMark)
+array 1867f8 uint32_t skidMarkPitch 1500  # SkidMarks +0x23288 per mark: the cs pitch when last stretched (float)
+array 187f68 uint32_t skidMarkPitchTurn 1500  # SkidMarks +0x249f8 per mark: the pitch changes summed (float)
+array 1896d8 uint32_t skidMarkColour 1500  # SkidMarks +0x26168 per mark: the colour (smcSkidColors r | g << 8 | b << 16; draw adds the alpha)
+array 18ae48 uint32_t skidMarkMaterial 1500  # SkidMarks +0x278d8 per mark: the tire material, the smcSkidColors index (draw, skidmarkStretchOldSkidMark)
+array 18c5b8 uint32_t skidMarkAge 1500  # SkidMarks +0x29048 per mark: its age in fields (skidmarkUpdate frees it past 480; draw fades by it)
+array 18dd34 uint32_t skidMarkForward 1500  # SkidMarks +0x2a7c4 per mark: 1 when laid moving forward (the sign of the speed; skidmarkStretchOldSkidMark)
+array 18f4a4 uint32_t skidMarkAged 1500  # SkidMarks +0x2bf34 per mark: set once the mark is old (no more stretching; skidmarkAddSkidMark clears it)

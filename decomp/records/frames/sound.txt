@@ -1,0 +1,890 @@
+# sound.cpp's stack frames: offsets from sp once the routine opened its frame
+frame findApproachingSpeed__FP8_fvectorPiPf FindApproachingSpeedFrame 30
+0 uint32_t volume the mix helper's volume (preset 0x400)
+4 uint32_t pan the mix helper's pan
+
+frame playPizzaManHatSound__Fv PlayPizzaManHatSoundFrame 20
+0 uint32_t pointX the sound's point at sp: x (float)
+4 uint32_t pointY its y (float)
+8 uint32_t pointZ its z (float)
+
+frame playRooftopSparkySound__FP8_fvector PlayRooftopSparkySoundFrame 20
+4 uint32_t pan the mixed pan (volume at sp)
+
+frame playLevelSpecificSound__FP8_fvectoriii PlayLevelSpecificSoundFrame 30
+4 uint32_t pan the mixed pan (volume at sp)
+
+frame playTunnelDoorOpenSound__Fv PlayTunnelDoorOpenSoundFrame 30
+0 uint32_t pointX the door's point: x (float)
+4 uint32_t pointY its y (float)
+8 uint32_t pointZ its z (float)
+
+frame playTunnelDoorCloseSound__Fv PlayTunnelDoorCloseSoundFrame 30
+0 uint32_t pointX the door's point: x (float)
+4 uint32_t pointY its y (float)
+8 uint32_t pointZ its z (float)
+
+frame playRooftopRampySignSound__Fv PlayRooftopRampySignSoundFrame 30
+0 uint32_t pointX the sign's point: x (float)
+4 uint32_t pointY its y (float)
+8 uint32_t pointZ its z (float)
+
+frame playDestructibleSound__FP8_fvectoriiii PlayDestructibleSoundFrame 40
+4 uint32_t pan the mixed pan (volume at sp)
+
+frame playVehicleHitPoofableCollisionSound__12VehicleSound VehicleSoundPlayVehicleHitPoofableCollisionSoundFrame 30
+0 uint32_t volume the mixed volume (cleared first)
+0 int32_t volumeSigned the volume, read signed for the audible test
+4 uint32_t pan the mixed pan
+
+frame playCreakySound__14FinalBossSoundP8_fvector FinalBossSoundPlayCreakySoundFrame 20
+0 int32_t volume the mixed volume
+
+frame triggerChargerSpecialChargeUpSound__13LauncherSoundP7Vehicle LauncherSoundTriggerChargerSpecialChargeUpSoundFrame 20
+0 uint32_t volume the volume (0x400)
+4 uint32_t pan the pan
+
+frame updateLoopLevelSound__14LoopLevelSoundiP8_fvector LoopLevelSoundUpdateLoopLevelSoundFrame 30
+0 uint32_t volume the mixed volume (preset 0x400)
+4 uint32_t pan the mixed pan
+
+frame triggerDerbySpecialPulseSound__13LauncherSoundP7Vehicle LauncherSoundTriggerDerbySpecialPulseSoundFrame 30
+0 int32_t volume the mixed volume
+
+frame playCityLampDestroyedSound__FP8_fvector PlayCityLampDestroyedSoundFrame 30
+0 int32_t volume the mixed volume
+
+frame playDamagedShieldSound__14FinalBossSoundP8_fvector FinalBossSoundPlayDamagedShieldSoundFrame 30
+0 int32_t volume the mixed volume
+4 uint32_t pan the mixed pan
+
+frame playPedImpactSound__FP8_fvector PlayPedImpactSoundFrame 50
+0 int32_t volume the mixed volume, read signed for the audible test
+0 uint32_t volumeBits the volume, kept in s2
+4 uint32_t pan the mixed pan
+
+frame updateGrimSpecialSound__15ProjectileSoundP8_fvector ProjectileSoundUpdateGrimSpecialSoundFrame 40
+0 uint32_t volume the mixed volume (cleared first)
+4 uint32_t pan the mixed pan
+
+frame startSecretDoorSound__16PrisonLevelSound PrisonLevelSoundStartSecretDoorSoundFrame 50
+0 uint32_t pointX the door's point: x (float)
+4 uint32_t pointY its y (float)
+8 uint32_t pointZ its z (float)
+10 uint32_t volume the mixed volume (preset 0x400)
+14 uint32_t pan the mixed pan
+
+frame playExpodyLightPoleSound__FP8_fvector PlayExpodyLightPoleSoundFrame 40
+0 int32_t volume the mixed volume
+
+frame playRockSound__13LauncherSoundP8_fvector LauncherSoundPlayRockSoundFrame 40
+0 int32_t volume the mixed volume, read signed for the audible test
+0 uint32_t volumeBits the volume passed to the play
+4 uint32_t pan the mixed pan
+
+frame updateTankerTorchSound__13LauncherSoundP7Vehicle LauncherSoundUpdateTankerTorchSoundFrame 30
+0 uint32_t volume the mixed volume (preset full)
+4 uint32_t pan the mixed pan
+
+frame startRollingBallLoop__14LoopLevelSoundP8_fvector LoopLevelSoundStartRollingBallLoopFrame 50
+0 uint32_t volume the mixed volume
+4 uint32_t pan the mixed pan (s0 points here)
+
+frame updateHearseMachineGunSpecial__13LauncherSoundP7Vehicle LauncherSoundUpdateHearseMachineGunSpecialFrame 30
+0 uint32_t volume the mixed volume (preset full)
+0 int32_t volumeSigned the volume, read signed for the audible test
+4 uint32_t pan the mixed pan
+
+frame terminateJetSound__8JetSoundP8_fvector JetSoundTerminateJetSoundFrame 40
+0 int32_t volume the mixed volume, read signed for the audible test
+0 uint32_t volumeBits the volume passed to the plays
+4 uint32_t pan the mixed pan
+
+frame triggerCloudEnvironmentWeaponSound__10CloudSound CloudSoundTriggerCloudEnvironmentWeaponSoundFrame 40
+0 uint32_t volume the mixed volume (cleared first)
+4 uint32_t pan the mixed pan
+
+frame updateFireSound__9FireSound FireSoundUpdateFireSoundFrame 30
+0 uint32_t volume the mixed volume (cleared first)
+4 uint32_t pan the mixed pan
+
+frame playSUVMachineGunExplosion__14ExplosionSoundP8_fvectoriii ExplosionSoundPlaySUVMachineGunExplosionFrame 70
+0 uint32_t volume the mixed volume (preset full)
+4 uint32_t pan the mixed pan
+
+frame initSFXStreamingSound__17SFXStreamingSoundPcfffiiiii SFXStreamingSoundInitSFXStreamingSoundFrame 80
+30 uint32_t fileLocation fileCdSearchFile's output: the file's location (its first word)
+
+frame updateTimedFireSound__14TimedFireSound TimedFireSoundUpdateTimedFireSoundFrame 30
+0 uint32_t volume the mixed volume (cleared first)
+4 uint32_t pan the mixed pan
+
+frame updateFodderVehicleEngine__12VehicleSoundfif VehicleSoundUpdateFodderVehicleEngineFrame 30
+20 uint32_t savedF20 (float)
+
+frame calculatePanAngle__FP7VehicleP8_fvector CalculatePanAngleFrame 40
+0 uint32_t offsetX d = where - position: x (float)
+4 uint32_t offsetY d's y (float)
+
+frame playLightPoleBounceSound__17TimberDebrisSoundP8_fvectorf TimberDebrisSoundPlayLightPoleBounceSoundFrame 50
+0 uint32_t volume the mixed volume (preset 0x400), scaled by speed below 5
+4 uint32_t pan the mixed pan
+10 uint64_t savedS0
+20 uint64_t savedS1
+30 uint64_t savedRa
+40 uint32_t savedF20 (float)
+
+frame updateTransformerSound__16TransformerSound TransformerSoundUpdateTransformerSoundFrame 40
+0 uint32_t pointX the transformer's point: x (float)
+4 uint32_t pointY its y (float)
+8 uint32_t pointZ its z (float)
+10 uint32_t volume the mixed volume (cleared first)
+14 uint32_t pan the mixed pan
+20 uint64_t savedS0
+30 uint64_t savedRa
+
+frame fadeBattleMusicIn__19AmbientSoundManager AmbientSoundManagerFadeBattleMusicInFrame 40
+0 uint32_t vagStackArg0 snd_PlayVAGStreamByLocCB's first stack argument (0)
+8 uint32_t vagCallback its callback argument, soundPlayCB
+10 uint64_t vagCallbackData its callback data, &this->+0x7a8 (the handle)
+20 uint64_t savedS0
+30 uint64_t savedRa
+
+frame terminateBuildingFallingSound__20BuildingFallingSoundi BuildingFallingSoundTerminateBuildingFallingSoundFrame 50
+0 uint32_t pointX the crash point: x (float)
+4 uint32_t pointY its y (float)
+8 uint32_t pointZ its z (float)
+10 uint32_t volume the mixed volume (cleared first)
+14 uint32_t pan the mixed pan
+
+frame loadShellSoundBanks__12SoundManager SoundManagerLoadShellSoundBanksFrame 80
+0 uint32_t fileLocation fileCdSearchFile's output: the bank's location
+
+frame playRigidDebrisSound__16RigidDebrisSoundP8_fvectorP12Destructible RigidDebrisSoundPlayRigidDebrisSoundFrame 50
+0 uint32_t volume the mixed volume (preset 0x400)
+4 uint32_t pan the mixed pan
+10 uint64_t savedS0
+20 uint64_t savedS1
+30 uint64_t savedS2
+40 uint64_t savedRa
+
+frame startElevatorSound__13ElevatorSoundii ElevatorSoundStartElevatorSoundFrame 40
+0 uint32_t pointX the elevator's point: x (float)
+4 uint32_t pointY its y (float)
+8 uint32_t pointZ its z (float), the top height for top 1
+10 uint32_t volume the mixed volume (preset 0x400)
+14 uint32_t pan the mixed pan
+20 uint64_t savedS0
+30 uint64_t savedRa
+
+frame stopVehicleSounds__12VehicleSound VehicleSoundStopVehicleSoundsFrame 20
+0 uint64_t savedS0
+10 uint64_t savedRa
+
+frame updateChargerSpecialOverchargeSound__13LauncherSoundP7Vehiclei LauncherSoundUpdateChargerSpecialOverchargeSoundFrame 40
+0 uint64_t savedS0
+10 uint64_t savedS1
+20 uint64_t savedS2
+30 uint64_t savedRa
+
+frame updateFanSound__15RooftopFanSound RooftopFanSoundUpdateFanSoundFrame d0
+0 uint64_t fanPositions the four fan positions (16 bytes each, from 0x4e8d20): fan 0 x/y
+8 uint64_t fanPositions8 fan 0 z/w
+10 uint64_t fanPositions10 fan 1 x/y
+18 uint64_t fanPositions18 fan 1 z/w
+20 uint64_t fanPositions20 fan 2 x/y
+28 uint64_t fanPositions28 fan 2 z/w
+30 uint64_t fanPositions30 fan 3 x/y
+38 uint64_t fanPositions38 fan 3 z/w
+40 uint32_t volume the mixed volume (s5 points here)
+44 uint32_t pan the mixed pan (s4 points here)
+
+frame playVehicleSkid__12VehicleSoundPUiii VehicleSoundPlayVehicleSkidFrame 50
+0 uint64_t savedS0
+10 uint64_t savedS1
+20 uint64_t savedS2
+30 uint64_t savedS3
+40 uint64_t savedRa
+
+frame triggerAxleShockWaveSound__13LauncherSoundP8_fvector LauncherSoundTriggerAxleShockWaveSoundFrame 50
+0 uint32_t volume the mixed volume (cleared first)
+4 uint32_t pan the mixed pan
+10 uint64_t savedS0
+20 uint64_t savedS1
+30 uint64_t savedS2
+40 uint64_t savedRa
+
+frame updateWreckingBallSound__17WreckingBallSound WreckingBallSoundUpdateWreckingBallSoundFrame 50
+0 uint32_t pointX the ball's point: x (float)
+4 uint32_t pointY its y (float)
+8 uint32_t pointZ its z (float)
+10 uint32_t volume the mixed volume (preset 0x400)
+14 uint32_t pan the mixed pan
+20 uint64_t savedS0
+30 uint64_t savedS1
+40 uint64_t savedRa
+
+frame updateHouseSound__10HouseSound HouseSoundUpdateHouseSoundFrame 40
+0 uint32_t pointX the house's point (by level): x (float)
+4 uint32_t pointY its y (float)
+8 uint32_t pointZ its z (float)
+10 uint32_t volume the mixed volume (cleared first)
+14 uint32_t pan the mixed pan
+20 uint64_t savedS0
+30 uint64_t savedRa
+
+frame updateDeath4Elevator__11Death4Sound Death4SoundUpdateDeath4ElevatorFrame 50
+0 uint32_t pointX the elevator's point: x (float), 0
+4 uint32_t pointY its y (float), 0
+8 uint32_t pointZ its z (float), 47
+10 uint32_t volume the mixed volume (preset 0x400)
+14 uint32_t pan the mixed pan
+20 uint64_t savedS0
+30 uint64_t savedS1
+40 uint64_t savedRa
+
+frame updateAxleShockWaveSound__13LauncherSoundP8_fvector LauncherSoundUpdateAxleShockWaveSoundFrame 40
+0 uint32_t volume the mixed volume (cleared first)
+4 uint32_t pan the mixed pan
+10 uint64_t savedS0
+20 uint64_t savedS1
+30 uint64_t savedRa
+
+frame updateStream__19AmbientSoundManagerP14StreamingSound AmbientSoundManagerUpdateStreamFrame 40
+0 uint64_t savedS0
+10 uint64_t savedS1
+20 uint64_t savedS2
+30 uint64_t savedRa
+
+frame activateMachineGunSound__13LauncherSoundP7Vehiclei LauncherSoundActivateMachineGunSoundFrame 60
+0 uint32_t volume the mixed volume (preset 0x400)
+4 uint32_t pan the mixed pan
+10 uint64_t savedS0
+20 uint64_t savedS1
+30 uint64_t savedS2
+40 uint64_t savedS3
+50 uint64_t savedRa
+
+frame playShellCarsEngineSound__10ShellSoundi ShellSoundPlayShellCarsEngineSoundFrame 50
+0 uint64_t savedS0
+10 uint64_t savedS1
+20 uint64_t savedS2
+30 uint64_t savedS3
+40 uint64_t savedRa
+
+frame updateAIVehicleEngine__12VehicleSoundfif VehicleSoundUpdateAIVehicleEngineFrame 50
+0 uint64_t savedS0
+10 uint64_t savedS1
+20 uint64_t savedRa
+30 uint32_t savedF20 (float)
+38 uint32_t savedF21 (float)
+40 uint32_t savedF22 (float)
+
+frame updatePrisonFence__12VehicleSoundiii VehicleSoundUpdatePrisonFenceFrame 50
+0 uint64_t savedS0
+10 uint64_t savedS1
+20 uint64_t savedS2
+30 uint64_t savedS3
+40 uint64_t savedRa
+
+frame updateHealthStandSound__16HealthStandSoundP8_fvectori HealthStandSoundUpdateHealthStandSoundFrame 40
+0 uint32_t volume the mixed volume
+4 uint32_t pan the mixed pan
+10 uint64_t savedS0
+20 uint64_t savedS1
+30 uint64_t savedRa
+
+frame _$_19AmbientSoundManager __19AmbientSoundManagerFrame 60
+0 uint64_t savedS0
+10 uint64_t savedS1
+20 uint64_t savedS2
+30 uint64_t savedS3
+40 uint64_t savedS4
+50 uint64_t savedRa
+
+frame updateRhythmFadeoutState__19AmbientSoundManageri AmbientSoundManagerUpdateRhythmFadeoutStateFrame 40
+0 uint64_t savedS0
+10 uint64_t savedS1
+20 uint64_t savedS2
+30 uint64_t savedRa
+
+frame updateAmbientFadeoutState__19AmbientSoundManageri AmbientSoundManagerUpdateAmbientFadeoutStateFrame 40
+0 uint64_t savedS0
+10 uint64_t savedS1
+20 uint64_t savedS2
+30 uint64_t savedRa
+
+frame updateStreamingSound__14StreamingSound StreamingSoundUpdateStreamingSoundFrame 60
+0 uint32_t vagStackArg0 snd_PlayVAGStreamByLocCB's first stack argument (0)
+8 uint32_t vagCallback its callback argument, soundPlayCB
+10 uint64_t vagCallbackData its callback data, this (the handle)
+20 uint32_t volume the mixed volume (cleared first)
+24 uint32_t pan the mixed pan
+30 uint64_t savedS0
+40 uint64_t savedS1
+50 uint64_t savedRa
+
+frame __19AmbientSoundManager AmbientSoundManagerCtorFrame e0
+0 uint32_t sfx880 the SFXStreamingSound at this +0x880
+4 uint32_t sfx9a0 this +0x9a0
+8 uint32_t sfxAc0 this +0xac0
+c uint32_t sfxBe0 this +0xbe0
+10 uint32_t sfxD00 this +0xd00
+14 uint32_t sfx740 this +0x740
+18 uint32_t sfx8e0 this +0x8e0
+1c uint32_t sfxA00 this +0xa00
+20 uint32_t sfxB20 this +0xb20
+24 uint32_t sfxC40 this +0xc40
+28 uint32_t sfx820 this +0x820
+2c uint32_t sfx940 this +0x940
+30 uint32_t sfxA60 this +0xa60
+34 uint32_t sfxB80 this +0xb80
+38 uint32_t sfxCa0 this +0xca0
+3c uint32_t sfx6e0 this +0x6e0
+
+frame updatePhoneSound__10PhoneSoundi PhoneSoundUpdatePhoneSoundFrame a0
+0 uint32_t volume the mixed volume
+4 uint32_t pan the mixed pan (s5 points here)
+10 uint64_t savedS0
+20 uint64_t savedS1
+30 uint64_t savedS2
+40 uint64_t savedS3
+50 uint64_t savedS4
+60 uint64_t savedS5
+70 uint64_t savedS6
+80 uint64_t savedS7
+90 uint64_t savedRa
+
+frame updateACSound__19RooftopACUnitsSound RooftopACUnitsSoundUpdateACSoundFrame 140
+80 uint32_t volume the mixed volume (s7 points here)
+84 uint32_t pan the mixed pan (s6 points here)
+90 uint64_t savedS0
+a0 uint64_t savedS1
+b0 uint64_t savedS2
+c0 uint64_t savedS3
+d0 uint64_t savedS4
+e0 uint64_t savedS5
+f0 uint64_t savedS6
+100 uint64_t savedS7
+110 uint64_t savedFp
+120 uint64_t savedRa
+130 uint32_t savedF20 (float)
+
+frame updateShipLevelSound__14ShipLevelSoundf ShipLevelSoundUpdateShipLevelSoundFrame 70
+0 uint32_t pointX the engine's point: x (float)
+4 uint32_t pointY its y (float)
+8 uint32_t pointZ its z (float)
+10 uint32_t volume the mixed volume (cleared first; s1 points here)
+14 uint32_t pan the mixed pan (s2 points here)
+20 uint64_t savedS0
+30 uint64_t savedS1
+40 uint64_t savedS2
+50 uint64_t savedRa
+60 uint32_t savedF20 (float)
+
+frame updateElevatorLoweringSound__13ElevatorSound ElevatorSoundUpdateElevatorLoweringSoundFrame 50
+0 uint32_t pointX the elevator's point: x (float)
+4 uint32_t pointY its y (float)
+8 uint32_t pointZ its z (float), lowered with the frame
+10 uint32_t volume the mixed volume (cleared first)
+14 uint32_t pan the mixed pan
+20 uint64_t savedS0
+30 uint64_t savedS1
+40 uint64_t savedRa
+
+frame startAnimationSound__14AnimationSoundP7VehicleG11_animHandlei AnimationSoundStartAnimationSoundFrame 10
+0 uint32_t handleWord0 the 12-byte _animHandle copy: word 0
+4 uint32_t handleWord1 the copy's word 1
+8 uint32_t handleWord2 the copy's word 2
+7 uint8_t[1] handleSdlEnd byte 7 of the handle copy at sp: the sdl/ldl address of its first doubleword
+
+frame playSmasherClosing__12SmasherSoundG11_animHandle SmasherSoundPlaySmasherClosingFrame 90
+8 uint32_t handleWord2 the 12-byte _animHandle copy at sp: word 2
+10 uint32_t pointX the smasher's point: x (float)
+14 uint32_t pointY its y (float)
+18 uint32_t pointZ its z (float)
+20 uint32_t volume the mixed volume (preset 0x400)
+24 uint32_t pan the mixed pan
+30 uint64_t savedS0
+40 uint64_t savedS1
+50 uint64_t savedS2
+60 uint64_t savedS3
+70 uint64_t savedRa
+80 uint32_t savedF20 (float)
+7 uint8_t[1] handleSdlEnd byte 7 of the handle copy at sp: the sdl address of its first doubleword
+
+frame calculateEnginePitchRandomness__12VehicleSoundi VehicleSoundCalculateEnginePitchRandomnessFrame 40
+0 uint64_t savedS0
+10 uint64_t savedS1
+20 uint64_t savedRa
+30 uint32_t savedF20 (float)
+
+frame updateFoldingRampSound__16PrisonLevelSound PrisonLevelSoundUpdateFoldingRampSoundFrame 70
+0 uint32_t pointX the ramp's point: x (float)
+4 uint32_t pointY its y (float)
+8 uint32_t pointZ its z (float)
+10 uint32_t volume the mixed volume (cleared first; s0 points here)
+14 uint32_t pan the mixed pan (s3 points here)
+20 uint64_t savedS0
+30 uint64_t savedS1
+40 uint64_t savedS2
+50 uint64_t savedS3
+60 uint64_t savedRa
+
+frame updateDerbySpecialSound__13LauncherSoundP7Vehicle LauncherSoundUpdateDerbySpecialSoundFrame 40
+0 uint32_t volume the mixed volume (preset 0x400)
+4 uint32_t pan the mixed pan
+10 uint64_t savedS0
+20 uint64_t savedS1
+30 uint64_t savedRa
+
+frame updatePizzaManSound__13PizzaManSound PizzaManSoundUpdatePizzaManSoundFrame 40
+0 uint32_t pointX the pizza man's point: x (float)
+4 uint32_t pointY its y (float)
+8 uint32_t pointZ its z (float)
+10 uint32_t volume the mixed volume (cleared first)
+14 uint32_t pan the mixed pan
+20 uint64_t savedS0
+30 uint64_t savedRa
+
+frame updateBuildingFallingSound__20BuildingFallingSound BuildingFallingSoundUpdateBuildingFallingSoundFrame 40
+0 uint32_t pointX the building's point: x (float)
+4 uint32_t pointY its y (float)
+8 uint32_t pointZ its z (float)
+10 uint32_t volume the mixed volume (cleared first)
+14 uint32_t pan the mixed pan
+20 uint64_t savedS0
+30 uint64_t savedRa
+
+frame updateShellSFXSoundSample__10ShellSoundi ShellSoundUpdateShellSFXSoundSampleFrame 20
+0 uint64_t savedS0
+10 uint64_t savedRa
+
+frame updateElevatorSound__13ElevatorSound ElevatorSoundUpdateElevatorSoundFrame 50
+0 uint32_t pointX the elevator's point: x (float)
+4 uint32_t pointY its y (float)
+8 uint32_t pointZ its z (float), raised with the frame (the top at frame 190)
+10 uint32_t volume the mixed volume (cleared first)
+14 uint32_t pan the mixed pan
+20 uint64_t savedS0
+30 uint64_t savedS1
+40 uint64_t savedRa
+
+frame requestScream__19AmbientSoundManageriP8_fvector AmbientSoundManagerRequestScreamFrame 30
+0 uint64_t savedS0
+10 uint64_t savedS1
+20 uint64_t savedRa
+
+frame playRigidDebrisSoundBounce__16RigidDebrisSoundP8_fvectorif RigidDebrisSoundPlayRigidDebrisSoundBounceFrame 70
+0 uint32_t volume the mixed volume (preset 0x400), scaled by speed
+4 uint32_t pan the mixed pan
+10 uint64_t savedS0
+20 uint64_t savedS1
+30 uint64_t savedS2
+40 uint64_t savedS3
+50 uint64_t savedRa
+60 uint32_t savedF20 (float)
+
+frame updateSideGates__16PrisonLevelSound PrisonLevelSoundUpdateSideGatesFrame 80
+0 uint32_t pointX the gate's / ship's point: x (float)
+4 uint32_t pointY its y (float)
+8 uint32_t pointZ its z (float)
+10 uint32_t volume the mixed volume (cleared first; s2 points here)
+14 uint32_t pan the mixed pan (s3 points here)
+20 uint64_t savedS0
+30 uint64_t savedS1
+40 uint64_t savedS2
+50 uint64_t savedS3
+60 uint64_t savedS4
+70 uint64_t savedRa
+
+frame updateSmasherSound__12SmasherSoundiG11_animHandleT2 SmasherSoundUpdateSmasherSoundFrame 50
+8 uint32_t openingWord2 the `opening` handle copy at sp: word 2
+18 uint32_t closingWord2 the `closing` handle copy at sp+0x10: word 2
+28 uint32_t argHandleWord2 the handle passed on at sp+0x20: word 2
+30 uint64_t savedS0
+40 uint64_t savedRa
+7 uint8_t[1] openingSdlEnd byte 7 of the `opening` copy at sp: sdl/ldl address of its first doubleword
+10 uint8_t[7] closingCopy the `closing` handle copy (sp+0x10..0x1b): sdr/ldr address of its first doubleword
+17 uint8_t[1] closingSdlEnd byte 7 of the `closing` copy: sdl/ldl address of its first doubleword
+20 uint8_t[7] argHandle the handle passed on (sp+0x20..0x2b, sdr-filled): playSmasherClosing/playSmasherOpening argument
+27 uint8_t[1] argHandleSdlEnd byte 7 of the passed handle: the sdl address of its first doubleword
+
+frame playBlowHornSound__12VehicleSound VehicleSoundPlayBlowHornSoundFrame 40
+0 uint32_t volume the mixed volume (preset 0x400)
+4 uint32_t pan the mixed pan
+10 uint64_t savedS0
+20 uint64_t savedS1
+30 uint64_t savedRa
+
+frame playSmasherOpening__12SmasherSoundG11_animHandle SmasherSoundPlaySmasherOpeningFrame 60
+8 uint32_t handleWord2 the 12-byte _animHandle copy at sp: word 2
+10 uint32_t pointX the smasher's point: x (float)
+14 uint32_t pointY its y (float)
+18 uint32_t pointZ its z (float)
+20 uint32_t volume the mixed volume (preset 0x400)
+24 uint32_t pan the mixed pan
+30 uint64_t savedS0
+40 uint64_t savedS1
+50 uint64_t savedRa
+7 uint8_t[1] handleSdlEnd byte 7 of the handle copy at sp: the sdl address of its first doubleword
+
+frame calcDualMonoMixVolPan__FP8_fvectoriiRiT3Pi CalcDualMonoMixVolPanFrame d0
+0 uint32_t volume0 player 0's volume (preset 0x7ffe); the left side
+4 uint32_t volume1 player 1's volume; the right side
+8 uint32_t volume2 player 2's volume
+c uint32_t volume3 player 3's volume (cleared under 4 players)
+10 uint32_t where the saved a0, where
+14 uint32_t inner the saved a1, inner
+18 uint32_t outer the saved a2, outer
+20 uint8_t[16] spillT0 the 128-bit t0 kept across calculateRangedVolume (st128/ld128)
+
+frame updateAnimationSound__14AnimationSound AnimationSoundUpdateAnimationSoundFrame 50
+0 uint32_t volume the mixed volume (preset 0x400)
+4 uint32_t pan the mixed pan
+10 uint64_t savedS0
+20 uint64_t savedS1
+30 uint64_t savedS2
+40 uint64_t savedRa
+
+frame initStreamingSoundSectorLocations__19AmbientSoundManager AmbientSoundManagerInitStreamingSoundSectorLocationsFrame e0
+0 uint64_t actorName the actor's 20-byte file name copy: bytes 0..7
+8 uint64_t actorName8 the name's bytes 8..15
+10 uint32_t actorName10 the name's bytes 16..19
+30 uint32_t fileSector the sceCdlFILE's first word (the sector; s3 points here)
+50 uint64_t savedS0
+60 uint64_t savedS1
+70 uint64_t savedS2
+80 uint64_t savedS3
+90 uint64_t savedS4
+a0 uint64_t savedS5
+b0 uint64_t savedS6
+c0 uint64_t savedS7
+d0 uint64_t savedRa
+
+frame playMachineGunExplosion__14ExplosionSoundP8_fvectoriii ExplosionSoundPlayMachineGunExplosionFrame 90
+0 uint32_t vehicleIndex isInteractiveAVehicle's out: the hit vehicle's index
+4 uint32_t volume the mixed volume (preset 0x400)
+8 uint32_t pan the mixed pan
+10 uint64_t savedS0
+20 uint64_t savedS1
+30 uint64_t savedS2
+40 uint64_t savedS3
+50 uint64_t savedS4
+60 uint64_t savedS5
+70 uint64_t savedS6
+80 uint64_t savedRa
+
+frame updateSFXStreamingSound__17SFXStreamingSound SFXStreamingSoundUpdateSFXStreamingSoundFrame 60
+0 uint32_t vagStackArg0 snd_PlayVAGStreamByLocCB's first stack argument (0)
+8 uint32_t vagCallback its callback argument, soundPlayCB
+10 uint64_t vagCallbackData its callback data, this (the handle)
+20 uint32_t volume the mixed volume (cleared first)
+24 uint32_t pan the mixed pan
+30 uint64_t savedS0
+40 uint64_t savedS1
+50 uint64_t savedRa
+
+frame updateBossSound__14FinalBossSoundP8_fvectoriii FinalBossSoundUpdateBossSoundFrame 80
+0 uint32_t volume the mixed volume (preset 0x400)
+4 uint32_t pan the mixed pan (s2 points here)
+10 uint64_t savedS0
+20 uint64_t savedS1
+30 uint64_t savedS2
+40 uint64_t savedS3
+50 uint64_t savedS4
+60 uint64_t savedS5
+70 uint64_t savedRa
+
+frame playCollisionSound__12VehicleSoundii VehicleSoundPlayCollisionSoundFrame 40
+0 uint64_t savedS0
+10 uint64_t savedS1
+20 uint64_t savedS2
+30 uint64_t savedRa
+
+frame playVehicleCollision__12VehicleSoundii VehicleSoundPlayVehicleCollisionFrame 60
+0 uint64_t savedS0
+10 uint64_t savedS1
+20 uint64_t savedS2
+30 uint64_t savedS3
+40 uint64_t savedS4
+50 uint64_t savedRa
+
+frame updateCraneSound__10CraneSound CraneSoundUpdateCraneSoundFrame 80
+0 uint32_t pointX the crane's point: x (float)
+4 uint32_t pointY its y (float)
+8 uint32_t pointZ its z (float)
+10 uint32_t volume the mixed volume (cleared first; s2 points here)
+14 uint32_t pan the mixed pan (s3 points here)
+20 uint64_t savedS0
+30 uint64_t savedS1
+40 uint64_t savedS2
+50 uint64_t savedS3
+60 uint64_t savedS4
+70 uint64_t savedRa
+
+frame updateCarRevealSound__14CarRevealSound CarRevealSoundUpdateCarRevealSoundFrame 70
+0 uint32_t volume the mixed volume (cleared first)
+4 uint32_t pan the mixed pan
+10 uint64_t savedS0
+20 uint64_t savedS1
+30 uint64_t savedS2
+40 uint64_t savedS3
+50 uint64_t savedS4
+60 uint64_t savedRa
+
+frame updateCloudSound__10CloudSound CloudSoundUpdateCloudSoundFrame 50
+0 uint32_t volume the mixed volume (cleared first)
+4 uint32_t pan the mixed pan
+10 uint64_t savedS0
+20 uint64_t savedS1
+30 uint64_t savedS2
+40 uint64_t savedRa
+
+frame updateLevelObjectSound__16LevelObjectSound LevelObjectSoundUpdateLevelObjectSoundFrame 40
+0 uint64_t savedS0
+10 uint64_t savedS1
+20 uint64_t savedS2
+30 uint64_t savedRa
+
+frame updateLauncherSound__13LauncherSoundP7Vehicle LauncherSoundUpdateLauncherSoundFrame 50
+0 uint32_t volume the mixed volume (preset 0x400)
+4 uint32_t pan the mixed pan (also calcCheapDualMonoMixPan's)
+10 uint64_t savedS0
+20 uint64_t savedS1
+30 uint64_t savedS2
+40 uint64_t savedRa
+
+frame updatePrisonFirstRoomDoorsSound__16PrisonLevelSound PrisonLevelSoundUpdatePrisonFirstRoomDoorsSoundFrame 70
+0 uint32_t pointX the door's point: x (float)
+4 uint32_t pointY its y (float)
+8 uint32_t pointZ its z (float)
+10 uint32_t volume the mixed volume (cleared first; s0 points here)
+14 uint32_t pan the mixed pan (s3 points here)
+20 uint64_t savedS0
+30 uint64_t savedS1
+40 uint64_t savedS2
+50 uint64_t savedS3
+60 uint64_t savedRa
+
+frame updateInteriorSFXStreamingSound__17SFXStreamingSound SFXStreamingSoundUpdateInteriorSFXStreamingSoundFrame 60
+0 uint32_t vagStackArg0 snd_PlayVAGStreamByLocCB's first stack argument (0), below the per-player array
+8 uint32_t vagCallback its callback argument, soundPlayCB
+10 uint64_t vagCallbackData its callback data, this (the handle)
+20 uint32_t[4] playerMarks the per-player mark words (t0), allocated below the frame (the lowered sp + 0x20), cleared then set for players inside
+
+frame playWeaponExplosion__14ExplosionSoundP8_fvectoriP7Vehiclei ExplosionSoundPlayWeaponExplosionFrame 60
+0 uint32_t volume the mixed volume
+4 uint32_t pan the mixed pan
+10 uint64_t savedS0
+20 uint64_t savedS1
+30 uint64_t savedS2
+40 uint64_t savedS3
+50 uint64_t savedRa
+
+frame activateWeaponSound__11WeaponSoundP7VehicleP8_fvectoriPUi WeaponSoundActivateWeaponSoundFrame 70
+0 uint32_t volume the mixed volume (preset 0x400)
+4 uint32_t pan the mixed pan
+10 uint64_t savedS0
+20 uint64_t savedS1
+30 uint64_t savedS2
+40 uint64_t savedS3
+50 uint64_t savedS4
+60 uint64_t savedRa
+
+frame updateJetSound__8JetSoundP8_fvector JetSoundUpdateJetSoundFrame c0
+40 uint64_t savedS0
+50 uint64_t savedS1
+60 uint64_t savedS2
+70 uint64_t savedS3
+80 uint64_t savedS4
+90 uint64_t savedFp
+a0 uint64_t savedRa
+b0 uint32_t savedF20 (float)
+b8 uint32_t savedF21 (float)
+
+frame playFodderVehicleEngine__12VehicleSoundPUiiii VehicleSoundPlayFodderVehicleEngineFrame 50
+0 uint64_t savedS0
+10 uint64_t savedS1
+20 uint64_t savedS2
+30 uint64_t savedS3
+40 uint64_t savedRa
+
+frame loadAISpWeaponSoundBank__12SoundManageri SoundManagerLoadAISpWeaponSoundBankFrame 50
+0 uint32_t fileLocation fileCdSearchFile's output: the bank's sector
+20 uint64_t savedS0
+30 uint64_t savedS1
+40 uint64_t savedRa
+
+frame updateVehicleEngine__12VehicleSoundfif VehicleSoundUpdateVehicleEngineFrame 70
+0 uint64_t savedS0
+10 uint64_t savedS1
+20 uint64_t savedS2
+30 uint64_t savedS3
+40 uint64_t savedRa
+50 uint32_t savedF20 (float)
+58 uint32_t savedF21 (float)
+60 uint32_t savedF22 (float)
+68 uint32_t savedF23 (float)
+
+frame initLevelObjectSound__16LevelObjectSound LevelObjectSoundInitLevelObjectSoundFrame 40
+0 uint64_t savedS0
+10 uint64_t savedS1
+20 uint64_t savedRa
+30 uint32_t savedF20 (float)
+38 uint32_t savedF21 (float)
+
+frame updateProjectileSound__15ProjectileSoundP8_fvectoriP7Vehicleii ProjectileSoundUpdateProjectileSoundFrame b0
+0 uint32_t volume the mixed volume (cleared first)
+4 uint32_t pan the mixed pan
+8 uint32_t approachSpeed findApproachingSpeed's speed, for the doppler pitch
+c uint32_t pitch the doppler pitch (cleared first)
+10 uint64_t savedS0
+20 uint64_t savedS1
+30 uint64_t savedS2
+40 uint64_t savedS3
+50 uint64_t savedS4
+60 uint64_t savedS5
+70 uint64_t savedS6
+80 uint64_t savedS7
+90 uint64_t savedFp
+a0 uint64_t savedRa
+
+frame updateVehicleSound__12VehicleSound VehicleSoundUpdateVehicleSoundFrame 70
+0 uint32_t volume the mixed volume (cleared first)
+4 uint32_t pan the mixed pan (s1 points here)
+8 uint32_t approachSpeed findApproachingSpeed's speed, for the doppler pitch
+10 uint64_t savedS0
+20 uint64_t savedS1
+30 uint64_t savedS2
+40 uint64_t savedS3
+50 uint64_t savedRa
+60 uint32_t savedF20 (float)
+68 uint32_t savedF21 (float)
+
+frame updateRainSound__9RainSoundi RainSoundUpdateRainSoundFrame e0
+30 uint64_t savedS0
+40 uint64_t savedS1
+50 uint64_t savedS2
+60 uint64_t savedS3
+70 uint64_t savedS4
+80 uint64_t savedS5
+90 uint64_t savedS6
+a0 uint64_t savedS7
+b0 uint64_t savedFp
+c0 uint64_t savedRa
+d0 uint32_t savedF20 (float)
+
+frame loadVehicleAndSpWeaponSoundBank__12SoundManageri SoundManagerLoadVehicleAndSpWeaponSoundBankFrame 70
+0 uint32_t fileLocation fileCdSearchFile's output: the bank's sector
+20 uint64_t savedS0
+30 uint64_t savedS1
+40 uint64_t savedS2
+50 uint64_t savedS3
+60 uint64_t savedRa
+
+frame updatePrisonLevelSound__16PrisonLevelSoundifiii PrisonLevelSoundUpdatePrisonLevelSoundFrame f0
+40 uint64_t savedS0
+50 uint64_t savedS1
+60 uint64_t savedS2
+70 uint64_t savedS3
+80 uint64_t savedS4
+90 uint64_t savedS5
+a0 uint64_t savedS6
+b0 uint64_t savedFp
+c0 uint64_t savedRa
+d0 uint32_t savedF20 (float)
+d8 uint32_t savedF21 (float)
+e0 uint32_t savedF22 (float)
+
+frame updateWindSound__9WindSound WindSoundUpdateWindSoundFrame c0
+30 uint64_t savedS0
+40 uint64_t savedS1
+50 uint64_t savedS2
+60 uint64_t savedS3
+70 uint64_t savedS4
+80 uint64_t savedS5
+90 uint64_t savedFp
+a0 uint64_t savedRa
+b0 uint32_t savedF20 (float)
+
+frame updateAmbientSound__19AmbientSoundManager AmbientSoundManagerUpdateAmbientSoundFrame 160
+0 uint32_t vagStackArg0 snd_PlayVAGStreamByLocCB's first stack argument (0)
+8 uint32_t vagCallback its callback argument, soundPlayCB
+10 uint64_t vagCallbackData its callback data, the track's handle
+40 uint32_t inBattle 1 once a car is within this->+0xc of a player
+44 uint32_t playerCount the count of players / racers, less one in modes 5..7
+48 uint32_t stream690 the StreamingSound at this +0x690
+4c uint32_t sfxA00 the SFXStreamingSound at this +0xa00
+50 uint32_t interior880 the interior SFXStreamingSound at this +0x880
+54 uint32_t sfx6e0 the SFXStreamingSound at this +0x6e0
+58 uint32_t sfxA60 this +0xa60
+5c uint32_t levelOffset the level * 4 (the SFX jump table index)
+60 uint32_t interior8e0 this +0x8e0
+64 uint32_t levelBelow19 1 when the level is below 19 (the SFX table's range)
+68 uint32_t sfxAc0 this +0xac0
+6c uint32_t stream5a0 the StreamingSound at this +0x5a0
+70 uint32_t sfxCa0 this +0xca0
+74 uint32_t interior940 this +0x940
+80 uint32_t rhythmTrack &this->+0x7a4, the rhythm track's handle
+90 uint32_t battleTrack &this->+0x7a8, the battle track's handle
+94 uint32_t sfxB20 this +0xb20
+98 uint32_t interiorD00 this +0xd00
+9c uint32_t sfx9a0 this +0x9a0
+a0 uint32_t stream640 the StreamingSound at this +0x640
+a4 uint32_t interiorB80 this +0xb80
+a8 uint32_t sfx820 this +0x820
+b0 uint64_t savedS0
+c0 uint64_t savedS1
+d0 uint64_t savedS2
+e0 uint64_t savedS3
+f0 uint64_t savedS4
+100 uint64_t savedS5
+110 uint64_t savedS6
+120 uint64_t savedS7
+130 uint64_t savedFp
+140 uint64_t savedRa
+150 uint32_t savedF20 (float)
+20 uint8_t[32] volumeText "Ambient/Rhythm Track Volume: %d" sprintf'd here, printed by fontSpritePrintCenteredXY (gPrintSoundVolume)
+
+frame loadRTSoundBanks__12SoundManager SoundManagerLoadRTSoundBanksFrame d0
+0 uint32_t fileLocation fileCdSearchFile's output: the bank's sector
+20 uint32_t level the level number (shell->+0x1a354) at entry
+24 uint32_t levelInTable 1 when the level is below 21 (the level table's range)
+
+frame initAmbientSound__19AmbientSoundManager AmbientSoundManagerInitAmbientSoundFrame 100
+0 uint32_t vagStackArg0 snd_PlayVAGStreamByLocCB's first stack argument (0)
+8 uint32_t vagCallback its callback argument, soundPlayCB
+10 uint64_t vagCallbackData its callback data, &this->+0x7a0
+20 uint32_t fileSector the sceCdlFILE's first word (the sector)
+40 uint64_t zeroPair the cleared words at sp+0x40/0x44, read as a 64-bit 0
+40 uint32_t zero40 a cleared word
+44 uint32_t zero44 a cleared word
+48 uint64_t zeroPair48 the cleared word at sp+0x48, read as a 64-bit 0
+48 uint32_t zero48 a cleared word
+50 uint64_t savedS0
+60 uint64_t savedS1
+70 uint64_t savedS2
+80 uint64_t savedS3
+90 uint64_t savedS4
+a0 uint64_t savedS5
+b0 uint64_t savedS6
+c0 uint64_t savedRa
+d0 uint32_t savedF20 (float)
+d8 uint32_t savedF21 (float)
+e0 uint32_t savedF22 (float)
+e8 uint32_t savedF23 (float)
+f0 uint32_t savedF24 (float)
+f8 uint32_t savedF25 (float)
+
+frame updateGeneralVehicleSounds__12VehicleSoundii VehicleSoundUpdateGeneralVehicleSoundsFrame a0
+0 uint64_t savedS0
+10 uint64_t savedS1
+20 uint64_t savedS2
+30 uint64_t savedS3
+40 uint64_t savedS4
+50 uint64_t savedS5
+60 uint64_t savedS6
+70 uint64_t savedS7
+80 uint64_t savedRa
+90 uint32_t savedF20 (float)

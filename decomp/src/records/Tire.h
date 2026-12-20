@@ -63,7 +63,9 @@ namespace tmb::decomp::records
         uint8_t pad9[0x4];
         uint32_t skidFrontStuck;                 // +0xd4 tire 0 +0xd4: skid mark front end flag, skidmarkStretchOldSkidMark
         uint32_t skidBackStuck;                  // +0xd8 tire 0 +0xd8: skid mark back end flag, skidmarkStretchOldSkidMark
-        uint8_t pad10[0x14];
+        uint8_t pad10[0x4];
+        uint32_t smashRaised;                    // +0xe0 set to 1 when collisAxleSmash raises the tire onto a smaller car (its record from +0x1ac0, +0xb0); collisCheckHdResults clears the four (from Vehicle +0x1e40 down, 0xf0 apart) for kind 0x160 each frame
+        uint8_t pad11[0xc];
     };
 #pragma pack(pop)
     static_assert(sizeof(Tire) == 0xf0);
@@ -107,4 +109,5 @@ namespace tmb::decomp::records
     static_assert(offsetof(Tire, wasTestOnly) == 0xcc);
     static_assert(offsetof(Tire, skidFrontStuck) == 0xd4);
     static_assert(offsetof(Tire, skidBackStuck) == 0xd8);
+    static_assert(offsetof(Tire, smashRaised) == 0xe0);
 }

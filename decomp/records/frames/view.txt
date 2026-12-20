@@ -1,0 +1,69 @@
+# view.cpp's stack frames: offsets from sp once the routine opened its frame
+frame viewUpdate__Fi ViewUpdateFrame b0
+0 uint64_t savedS0
+10 uint64_t savedS1
+20 uint64_t savedS2
+30 uint64_t savedS3
+40 uint64_t savedS4
+50 uint64_t savedS5
+60 uint64_t savedS6
+70 uint64_t savedS7
+80 uint64_t savedFp
+90 uint64_t savedRa
+a0 uint32_t savedF20
+
+frame viewSetSkyEntry__FP9_hierheadi ViewSetSkyEntryFrame 40
+0 uint64_t savedS0
+10 uint64_t savedS1
+20 uint64_t savedS2
+30 uint64_t savedRa
+
+frame viewSetSkyTrans__FP8_fvectori ViewSetSkyTransFrame 50
+0 uint64_t savedS0
+10 uint64_t savedS1
+20 uint64_t savedS2
+30 uint64_t savedS3
+40 uint64_t savedRa
+
+frame viewSetRearViewPos__FP3_csif ViewSetRearViewPosFrame b0
+4 uint32_t offsetY the camera offset vector (at sp) y (float), turned by the car's rotation
+8 uint32_t offsetZ the offset vector z (float, 2.0)
+10 uint32_t turnedX the turned offset (sp+0x10) x (float), added to the car position
+14 uint32_t turnedY the turned offset y (float)
+18 uint32_t turnedZ the turned offset z (float)
+20 uint32_t anglePitch the rotation angles (sp+0x20) pitch (float), the car's pitch
+24 uint32_t angleRoll the rotation angles roll (0)
+28 uint32_t angleYaw the rotation angles yaw (float), the car's yaw
+70 uint64_t savedS0
+80 uint64_t savedS1
+90 uint64_t savedRa
+a0 uint32_t savedF20
+30 uint32_t[16] rotMatrix s0: mathfRotMatrixPH of the car's pitch / yaw (anglePitch..), turns the offset into turned*
+
+frame viewSetFov__Fiff ViewSetFovFrame 120
+0 uint32_t screenScale stack argument of mathfViewScreenMatrix: 16384.0f
+8 uint32_t screenHalfWidth stack argument of mathfViewScreenMatrix: half the viewport width (float)
+10 uint32_t screenCenterY stack argument of mathfViewScreenMatrix: the viewport's high half + 16 (float)
+30 uint64_t pointAXY the first plane point (s2, sp+0x30) words 0-1, seeded from GameConst rearViewPointXY
+30 uint32_t pointAX the first plane point x (float)
+34 uint32_t pointAY the first plane point y (float)
+38 uint64_t pointAZW the first plane point words 2-3, seeded from rearViewPointZW
+38 uint32_t pointAZ the first plane point z (float)
+40 uint32_t pointBX the second plane point (s1, sp+0x40) x (float): +-half width or 0
+44 uint32_t pointBY the second plane point y (float): the view distance
+48 uint32_t pointBZ the second plane point z (float): 0 or +-half height
+90 uint64_t savedS0
+a0 uint64_t savedS1
+b0 uint64_t savedS2
+c0 uint64_t savedS3
+d0 uint64_t savedS4
+e0 uint64_t savedS5
+f0 uint64_t savedRa
+100 uint32_t savedF20
+108 uint32_t savedF21
+110 uint32_t savedF22
+20 uint32_t[4] eyePoint the origin (memset 0), viewComputeNormal's first point for each clip plane
+50 uint32_t[16] transposeScratch s0: a copy of each view matrix (s5, then s4), transposed back into it (mathfTransposeMatrix)
+
+frame viewToggleSplitScreen__Fbb ViewToggleSplitScreenFrame 10
+0 uint64_t savedRa

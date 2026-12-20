@@ -1,0 +1,127 @@
+# animChan.cpp's stack frames: offsets from sp once the routine opened its frame
+frame animationGetCurrentPercent__FR11_animHandle AnimationGetCurrentPercentFrame 30
+20 uint32_t savedF20
+
+frame animationSetToPercent__FR11_animHandlef AnimationSetToPercentFrame 40
+30 uint32_t savedF20
+38 uint32_t savedF21
+
+frame animationSetToFrame__FR11_animHandlef AnimationSetToFrameFrame 40
+30 uint32_t savedF20
+
+frame animationInitialize__FP10_animationP17_animCharInstancei AnimationInitializeFrame 40
+0 uint32_t handleInstance local _animHandle +0: the character instance (for animationGetCurrentTime / playTime)
+4 uint32_t handleNode local _animHandle +4: the control node being set up
+8 uint16_t handleIndex local _animHandle +8: the animation's index
+
+frame animationTransitionInto__FR11_animHandlefi AnimationTransitionIntoFrame 70
+0 uint64_t savedS0
+10 uint64_t savedS1
+20 uint64_t savedS2
+30 uint64_t savedS3
+40 uint64_t savedS4
+50 uint64_t savedRa
+60 uint32_t savedF20
+
+frame animationTransitionIntoAtTime__FR11_animHandleff AnimationTransitionIntoAtTimeFrame 60
+0 uint64_t savedS0
+10 uint64_t savedS1
+20 uint64_t savedS2
+30 uint64_t savedS3
+40 uint64_t savedRa
+50 uint32_t savedF20
+58 uint32_t savedF21
+
+frame animationTransitionIntoAtPercent__FR11_animHandleff AnimationTransitionIntoAtPercentFrame 60
+0 uint64_t savedS0
+10 uint64_t savedS1
+20 uint64_t savedS2
+30 uint64_t savedS3
+40 uint64_t savedRa
+50 uint32_t savedF20
+58 uint32_t savedF21
+
+frame animationTransitionIntoAtSamePercent__FR11_animHandlef AnimationTransitionIntoAtSamePercentFrame 80
+0 uint32_t handleInstance local _animHandle +0: the character instance (0 when none)
+4 uint32_t handleNode local _animHandle +4: the active tree's / control node
+8 uint16_t handleIndex local _animHandle +8: the animation's index
+10 uint64_t savedS0
+20 uint64_t savedS1
+30 uint64_t savedS2
+40 uint64_t savedS3
+50 uint64_t savedS4
+60 uint64_t savedRa
+70 uint32_t savedF20
+
+frame animationGetHandle__FP11_animHandleUiUiUi AnimationGetHandleFrame 70
+0 uint64_t savedS0
+10 uint64_t savedS1
+20 uint64_t savedS2
+30 uint64_t savedS3
+40 uint64_t savedS4
+50 uint64_t savedS5
+60 uint64_t savedRa
+
+frame animationChannelEvaluate__FP12_animchannelfPUsP21_animationOutputBlock AnimationChannelEvaluateFrame a0
+0 uint64_t savedS0
+10 uint64_t savedS1
+20 uint64_t savedS2
+30 uint64_t savedS3
+40 uint64_t savedS4
+50 uint64_t savedS5
+60 uint64_t savedRa
+70 uint32_t savedF20
+78 uint32_t savedF21
+80 uint32_t savedF22
+88 uint32_t savedF23
+90 uint32_t savedF24
+
+frame animationUpdateFromControlNode__FP16_animControlNodeP17_animCharInstance AnimationUpdateFromControlNodeFrame 80
+0 uint32_t handleInstance local _animHandle +0: the character instance
+4 uint32_t handleNode local _animHandle +4: the control node
+8 uint16_t handleIndex local _animHandle +8: the node's animation index
+10 uint64_t savedS0
+20 uint64_t savedS1
+30 uint64_t savedS2
+40 uint64_t savedS3
+50 uint64_t savedS4
+60 uint64_t savedRa
+70 uint32_t savedF20
+
+frame animationDoBlend__FP17_animCharInstanceiif AnimationDoBlendFrame a0
+0 uint64_t savedS0
+10 uint64_t savedS1
+20 uint64_t savedS2
+30 uint64_t savedS3
+40 uint64_t savedS4
+50 uint64_t savedS5
+60 uint64_t savedS6
+70 uint64_t savedS7
+80 uint64_t savedRa
+90 uint32_t savedF20
+
+frame animationUpdate__FP10_animationP17_animCharInstance AnimationUpdateFrame 70
+0 uint64_t savedS0
+10 uint64_t savedS1
+20 uint64_t savedS2
+30 uint64_t savedS3
+40 uint64_t savedS4
+50 uint64_t savedRa
+60 uint32_t savedF20
+
+frame animationSetGlobal__FP9_hierheadi AnimationSetGlobalFrame b0
+0 uint32_t globalBase the GameBss base indexed by the hierarchy slot (globalAnimation[] at -0x33a0)
+
+frame animationProcessActiveTree__FP9_hierheadP17_animCharInstance AnimationProcessActiveTreeFrame 90
+0 uint32_t percentInst the animationGetCurrentPercent request: the instance
+4 uint32_t percentChannel the request's channel node
+8 uint16_t percentFrameCount the request's frame count
+10 uint64_t savedS0
+20 uint64_t savedS1
+30 uint64_t savedS2
+40 uint64_t savedS3
+50 uint64_t savedS4
+60 uint64_t savedS5
+70 uint64_t savedRa
+80 uint32_t savedF20
+88 uint32_t savedF21

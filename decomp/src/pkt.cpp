@@ -2,6 +2,7 @@
 // lifted ones: reads and writes by name, the registers the original leaves at the end).
 #include "symbols.h"
 #include "tmb/decomp/routine.h"
+#include "frames/pkt.h"
 #include "records/Vu1DmaPkt.h"
 #include "records/QwData.h"
 #include "records/hierobject.h"
@@ -10,6 +11,7 @@
 
 namespace sym = tmb::decomp::symbols;
 using tmb::decomp::Call;
+using namespace tmb::decomp::frames;
 using tmb::decomp::records::Vu1DmaPkt;
 using tmb::decomp::records::QwData;
 using tmb::decomp::as;
@@ -490,8 +492,8 @@ uvScroll:
     call.leave64(v1, call.reg64(v1) << 28);
     f[0] = 0;
     call.leave64(v0, call.reg64(v0) & call.reg64(v1));
-    call.write<uint32_t>(call.sp() + 4, f[0]);
-    call.write<uint32_t>(call.sp(), f[0]);
+    as<PktAddVu1ObjFrame>(call.sp())->uvScrollV = f[0];
+    as<PktAddVu1ObjFrame>(call.sp())->uvScrollU = f[0];
     if (call.reg64(v0) == 0)
         goto uvClipped;
     if (call.reg64(s3) == 0)
@@ -509,7 +511,7 @@ uvScroll:
     call.leave(v0, call.read<uint32_t>(call.reg(s3)));
     call.leave(v1, call.reg(v1) + call.reg(v0));
     f[0] = call.read<uint32_t>(call.reg(v1));
-    call.write<uint32_t>(call.sp(), f[0]);
+    as<PktAddVu1ObjFrame>(call.sp())->uvScrollU = f[0];
 uvScrollV:
     call.leave64(v1, static_cast<uint64_t>(static_cast<int16_t>(std::bit_cast<uint16_t>(as<hierobject>(call.reg(s1))->chanOffsetY))));
     {
@@ -521,7 +523,7 @@ uvScrollV:
     call.leave(v0, call.read<uint32_t>(call.reg(s3)));
     call.leave(v1, call.reg(v1) + call.reg(v0));
     f[0] = call.read<uint32_t>(call.reg(v1));
-    call.write<uint32_t>(call.sp() + 4, f[0]);
+    as<PktAddVu1ObjFrame>(call.sp())->uvScrollV = f[0];
 clipUv:
     call.move(a0, sp);
     call.leave64(a1, call.reg64(sp) | 0x4ull);
@@ -539,12 +541,12 @@ texture:
     call.leave(v0, as<Vu1DmaPkt>(call.reg(s0))->cursor);
     call.write<uint32_t>(call.reg(v0) + 0xc, call.reg(v1));
     call.leave(a0, as<Vu1DmaPkt>(call.reg(s0))->cursor);
-    f[0] = call.read<uint32_t>(call.sp());
+    f[0] = as<PktAddVu1ObjFrame>(call.sp())->uvScrollU;
     call.leave(v0, call.reg(a0) + 0x10);
     as<Vu1DmaPkt>(call.reg(s0))->cursor = call.reg(v0);
     call.write<uint32_t>(call.reg(a0) + 0x10, f[0]);
     call.leave(v0, as<Vu1DmaPkt>(call.reg(s0))->cursor);
-    f[0] = call.read<uint32_t>(call.sp() + 4);
+    f[0] = as<PktAddVu1ObjFrame>(call.sp())->uvScrollV;
     call.write<uint32_t>(call.reg(v0) + 4, f[0]);
     call.leave(v1, as<Vu1DmaPkt>(call.reg(s0))->cursor);
     f[0] = as<hierobject>(call.reg(s1))->vu1Param;
@@ -701,19 +703,19 @@ gotTodActive:
         goto todAmbient;
     call.leave64(a1, call.reg64(sp) | 0xcull);
     tmb::decomp::lifted::st128(call, (call.reg(a0) + 0x10), &call.ctx->r[v1]);
-    call.leave(a2, call.sp() + 0x10);
+    call.leave(a2, call.sp() + offsetof(PktAddVu1ObjFrame, ambientB));
     call.leave64(a0, call.reg64(sp) | 0x8ull);
     if (call.callGuest(8, kViewGetAmbient, kGotViewAmbient)) return;
 gotViewAmbient:
     call.leave(v0, as<Vu1DmaPkt>(call.reg(s0))->cursor);
     call.ctx->r[a0] = bozo::mmi::por(call.ctx->r[0], call.ctx->r[0]);
-    f[0] = call.read<uint32_t>(call.sp() + 8);
+    f[0] = as<PktAddVu1ObjFrame>(call.sp())->ambientR;
     call.write<uint32_t>(call.reg(v0), f[0]);
     call.leave(v1, as<Vu1DmaPkt>(call.reg(s0))->cursor);
-    f[0] = call.read<uint32_t>(call.sp() + 0xc);
+    f[0] = as<PktAddVu1ObjFrame>(call.sp())->ambientG;
     call.write<uint32_t>(call.reg(v1) + 4, f[0]);
     call.leave(v0, as<Vu1DmaPkt>(call.reg(s0))->cursor);
-    f[0] = call.read<uint32_t>(call.sp() + 0x10);
+    f[0] = as<PktAddVu1ObjFrame>(call.sp())->ambientB;
     call.write<uint32_t>(call.reg(v0) + 8, f[0]);
     call.leave(v1, as<Vu1DmaPkt>(call.reg(s0))->cursor);
     call.leave(v0, call.reg(v1) + 0x10);
@@ -723,17 +725,17 @@ gotViewAmbient:
     if (call.callGuest(8, kFogGetFogValues, kGotFog)) return;
 gotFog:
     call.leave(v1, as<Vu1DmaPkt>(call.reg(s0))->cursor);
-    call.leave(a0, call.sp() + 0x14);
-    call.leave(t0, call.sp() + 0x18);
+    call.leave(a0, call.sp() + offsetof(PktAddVu1ObjFrame, fogParmScratch));
+    call.leave(t0, call.sp() + offsetof(PktAddVu1ObjFrame, fogR));
     call.move(a1, a0);
     call.leave(v0, call.reg(v1) + 0x10);
     call.move(a2, a0);
     as<Vu1DmaPkt>(call.reg(s0))->cursor = call.reg(v0);
     call.move(a3, a0);
     call.ctx->r[v0] = bozo::mmi::por(call.ctx->r[0], call.ctx->r[0]);
-    call.leave(t1, call.sp() + 0x1c);
+    call.leave(t1, call.sp() + offsetof(PktAddVu1ObjFrame, fogG));
     tmb::decomp::lifted::st128(call, (call.reg(v1) + 0x10), &call.ctx->r[v0]);
-    call.leave(t2, call.sp() + 0x20);
+    call.leave(t2, call.sp() + offsetof(PktAddVu1ObjFrame, fogB));
     if (call.callGuest(8, kFogGetFogParms, kGotFogParms)) return;
 gotFogParms:
     call.leave(v1, as<Vu1DmaPkt>(call.reg(s0))->cursor);
@@ -741,19 +743,19 @@ gotFogParms:
 todAmbient:
     call.leave64(a1, call.reg64(sp) | 0xcull);
     tmb::decomp::lifted::st128(call, (call.reg(a0) + 0x10), &call.ctx->r[v1]);
-    call.leave(a2, call.sp() + 0x10);
+    call.leave(a2, call.sp() + offsetof(PktAddVu1ObjFrame, ambientB));
     call.leave64(a0, call.reg64(sp) | 0x8ull);
     if (call.callGuest(8, kTodGetAmbient, kGotTodAmbient)) return;
 gotTodAmbient:
     call.leave(v0, as<Vu1DmaPkt>(call.reg(s0))->cursor);
     call.ctx->r[a0] = bozo::mmi::por(call.ctx->r[0], call.ctx->r[0]);
-    f[0] = call.read<uint32_t>(call.sp() + 8);
+    f[0] = as<PktAddVu1ObjFrame>(call.sp())->ambientR;
     call.write<uint32_t>(call.reg(v0), f[0]);
     call.leave(v1, as<Vu1DmaPkt>(call.reg(s0))->cursor);
-    f[0] = call.read<uint32_t>(call.sp() + 0xc);
+    f[0] = as<PktAddVu1ObjFrame>(call.sp())->ambientG;
     call.write<uint32_t>(call.reg(v1) + 4, f[0]);
     call.leave(v0, as<Vu1DmaPkt>(call.reg(s0))->cursor);
-    f[0] = call.read<uint32_t>(call.sp() + 0x10);
+    f[0] = as<PktAddVu1ObjFrame>(call.sp())->ambientB;
     call.write<uint32_t>(call.reg(v0) + 8, f[0]);
     call.leave(v1, as<Vu1DmaPkt>(call.reg(s0))->cursor);
     call.leave(v0, call.reg(v1) + 0x10);
@@ -763,17 +765,17 @@ gotTodAmbient:
     if (call.callGuest(8, kFogGetTODFogValues, kGotTodFog)) return;
 gotTodFog:
     call.leave(v1, as<Vu1DmaPkt>(call.reg(s0))->cursor);
-    call.leave(a0, call.sp() + 0x14);
-    call.leave(t0, call.sp() + 0x18);
+    call.leave(a0, call.sp() + offsetof(PktAddVu1ObjFrame, fogParmScratch));
+    call.leave(t0, call.sp() + offsetof(PktAddVu1ObjFrame, fogR));
     call.move(a1, a0);
     call.leave(v0, call.reg(v1) + 0x10);
     call.move(a2, a0);
     as<Vu1DmaPkt>(call.reg(s0))->cursor = call.reg(v0);
     call.move(a3, a0);
     call.ctx->r[v0] = bozo::mmi::por(call.ctx->r[0], call.ctx->r[0]);
-    call.leave(t1, call.sp() + 0x1c);
+    call.leave(t1, call.sp() + offsetof(PktAddVu1ObjFrame, fogG));
     tmb::decomp::lifted::st128(call, (call.reg(v1) + 0x10), &call.ctx->r[v0]);
-    call.leave(t2, call.sp() + 0x20);
+    call.leave(t2, call.sp() + offsetof(PktAddVu1ObjFrame, fogB));
     if (call.callGuest(8, kFogGetTODFogParms, kGotTodFogParms)) return;
 gotTodFogParms:
     call.leave(v1, as<Vu1DmaPkt>(call.reg(s0))->cursor);
@@ -792,11 +794,11 @@ fogColor:
     call.write<uint64_t>(call.reg(v1) + 0x10, call.reg64(a0));
     call.leave(v0, as<Vu1DmaPkt>(call.reg(s0))->cursor);
     call.write<uint64_t>(call.reg(v0) + 8, call.reg64(a1));
-    call.leave(v1, call.read<uint32_t>(call.sp() + 0x1c));
+    call.leave(v1, as<PktAddVu1ObjFrame>(call.sp())->fogG);
     call.leave(a2, as<Vu1DmaPkt>(call.reg(s0))->cursor);
-    call.leave(a0, call.read<uint32_t>(call.sp() + 0x18));
+    call.leave(a0, as<PktAddVu1ObjFrame>(call.sp())->fogR);
     call.leave64(v1, call.reg64(v1) << 8);
-    call.leave(v0, call.read<uint32_t>(call.sp() + 0x20));
+    call.leave(v0, as<PktAddVu1ObjFrame>(call.sp())->fogB);
     call.leave(a1, call.reg(a2) + 0x10);
     call.leave64(a0, call.reg64(a0) | call.reg64(v1));
     as<Vu1DmaPkt>(call.reg(s0))->cursor = call.reg(a1);
@@ -1400,30 +1402,30 @@ todSaved:
     call.write<uint32_t>(call.reg(cache) + 0x90, call.reg(v0));
     if (call.callGuest(8, kTodActive, kTodChecked)) return;
 todChecked:
-    call.leave(s1, call.sp() + 4);
+    call.leave(s1, call.sp() + offsetof(PktCacheForAsmFrame, ambientG));
     if (call.reg64(v0) == 0)
         goto vifCodes;
-    call.leave(s2, call.sp() + 8);
+    call.leave(s2, call.sp() + offsetof(PktCacheForAsmFrame, ambientB));
     call.move(a0, sp);
     call.move(a1, s1);
     call.move(a2, s2);
     call.leave(fogcolReg, 0x3d);
     if (call.callGuest(8, kViewGetAmbient, kViewAmbient)) return;
 viewAmbient:
-    f[2] = call.read<uint32_t>(call.sp());
+    f[2] = as<PktCacheForAsmFrame>(call.sp())->ambientR;
     call.leave(a0, call.reg(cache) + 0x130);
-    f[0] = call.read<uint32_t>(call.sp() + 4);
-    f[1] = call.read<uint32_t>(call.sp() + 8);
+    f[0] = as<PktCacheForAsmFrame>(call.sp())->ambientG;
+    f[1] = as<PktCacheForAsmFrame>(call.sp())->ambientB;
     call.write<uint32_t>(call.reg(cache) + 0x12c, 0);
     call.write<uint32_t>(call.reg(cache) + 0x120, f[2]);
     call.write<uint32_t>(call.reg(cache) + 0x124, f[0]);
     call.write<uint32_t>(call.reg(cache) + 0x128, f[1]);
     if (call.callGuest(8, kFogGetFogValues, kViewFogValues)) return;
 viewFogValues:
-    call.leave(s0, call.sp() + 0xc);
-    call.leave(s3, call.sp() + 0x10);
-    call.leave(s4, call.sp() + 0x14);
-    call.leave(s5, call.sp() + 0x18);
+    call.leave(s0, call.sp() + offsetof(PktCacheForAsmFrame, fogParmScratch));
+    call.leave(s3, call.sp() + offsetof(PktCacheForAsmFrame, fogR));
+    call.leave(s4, call.sp() + offsetof(PktCacheForAsmFrame, fogG));
+    call.leave(s5, call.sp() + offsetof(PktCacheForAsmFrame, fogB));
     call.move(a0, s0);
     call.move(a1, s0);
     call.move(a2, s0);
@@ -1433,11 +1435,11 @@ viewFogValues:
     call.move(t2, s5);
     if (call.callGuest(8, kFogGetFogParms, kViewFogParms)) return;
 viewFogParms:
-    call.leave(v0, call.read<uint32_t>(call.sp() + 0x14));
+    call.leave(v0, as<PktCacheForAsmFrame>(call.sp())->fogG);
     call.move(a1, s1);
-    call.leave(a3, call.read<uint32_t>(call.sp() + 0x10));
+    call.leave(a3, as<PktCacheForAsmFrame>(call.sp())->fogR);
     call.move(a2, s2);
-    call.leave(v1, call.read<uint32_t>(call.sp() + 0x18));
+    call.leave(v1, as<PktCacheForAsmFrame>(call.sp())->fogB);
     call.leave64(v0, call.reg64(v0) << 8);
     call.leave64(a3, call.reg64(a3) | call.reg64(v0));
     call.write<uint64_t>(call.reg(cache) + 0x148, call.reg64(fogcolReg));
@@ -1449,10 +1451,10 @@ viewFogParms:
     call.write<uint64_t>(call.reg(cache) + 0x140, call.reg64(a3));
     if (call.callGuest(8, kTodGetAmbient, kTodAmbient)) return;
 todAmbient:
-    f[2] = call.read<uint32_t>(call.sp());
+    f[2] = as<PktCacheForAsmFrame>(call.sp())->ambientR;
     call.leave(a0, call.reg(cache) + 0x160);
-    f[0] = call.read<uint32_t>(call.sp() + 4);
-    f[1] = call.read<uint32_t>(call.sp() + 8);
+    f[0] = as<PktCacheForAsmFrame>(call.sp())->ambientG;
+    f[1] = as<PktCacheForAsmFrame>(call.sp())->ambientB;
     call.write<uint32_t>(call.reg(cache) + 0x15c, 0);
     call.write<uint32_t>(call.reg(cache) + 0x150, f[2]);
     call.write<uint32_t>(call.reg(cache) + 0x154, f[0]);
@@ -1468,11 +1470,11 @@ todFogValues:
     call.move(a3, a0);
     if (call.callGuest(8, kFogGetTODFogParms, kTodFogParms)) return;
 todFogParms:
-    call.leave(v0, call.read<uint32_t>(call.sp() + 0x14));
+    call.leave(v0, as<PktCacheForAsmFrame>(call.sp())->fogG);
     call.leave(a1, 0x50000000);
-    call.leave(a0, call.read<uint32_t>(call.sp() + 0x10));
+    call.leave(a0, as<PktCacheForAsmFrame>(call.sp())->fogR);
     call.leaveCopy(t0, 0);
-    call.leave(v1, call.read<uint32_t>(call.sp() + 0x18));
+    call.leave(v1, as<PktCacheForAsmFrame>(call.sp())->fogB);
     call.leave64(v0, call.reg64(v0) << 8);
     call.leave64(a0, call.reg64(a0) | call.reg64(v0));
     call.leave(a3, 0x10000000);

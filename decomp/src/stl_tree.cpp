@@ -1,6 +1,7 @@
 // TMB decompilation: stl_tree, SGI STL's red-black tree (the map<unsigned short, unsigned short> the game keeps).
 // Written by hand from the lifted routines; the rest of the file stays lifted.
 #include "tmb/decomp/routine.h"
+#include "frames/stl_tree.h"
 #include "records/NgpTexNode.h"
 #include "records/RbTreeNode.h"
 #include <bit>
@@ -11,6 +12,7 @@ using tmb::decomp::records::RbTreeNode;
 #include <cstdint>
 
 using tmb::decomp::Call;
+using namespace tmb::decomp::frames;
 
 // iterator _Rb_tree<unsigned short, pair<const unsigned short, unsigned short>, ...>::find(const unsigned short &key)
 // (the iterator returned through a0): the lowest node whose key is not below `key` (a3, the header when none; v1 walks
@@ -56,8 +58,8 @@ TMB_ROUTINE(0x1c12a0, "find__t8_Rb_tree5ZUsZt4pair2ZCUsZUsZt10_Select1st1Zt4pair
             return;
     }
 done:
-    call.write<uint32_t>(call.sp(), call.reg(a3));
-    call.write<uint32_t>(call.sp() + 0x10, call.reg(a1));
+    as<FindFrame>(call.sp())->candidate = call.reg(a3);
+    as<FindFrame>(call.sp())->header = call.reg(a1);
     if (call.reg64(a3) == call.reg64(a1))
         call.write<uint32_t>(call.arg(0), call.reg(a1));
     else

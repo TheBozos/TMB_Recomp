@@ -1,0 +1,11 @@
+# ieGs.cpp's stack frames: offsets from sp once the routine opened its frame
+frame ieGsSetDefDBuffDc__24IncognitoEntertainmentGSPQ224IncognitoEntertainmentGS11ieGsDBuffDcsP8_viewdefsss IncognitoEntertainmentGSIeGsSetDefDBuffDcFrame d0
+0 uint32_t clearB sceGsSetDefClear's 9th argument (blue), 0
+8 uint32_t clearA sceGsSetDefClear's 10th argument (alpha), 0
+10 uint32_t clearZ sceGsSetDefClear's 11th argument (z), 0
+20 uint16_t framePage0 calcFrameBufferPositions' a: the first frame buffer's page (w * h / 2048)
+22 uint16_t framePage1 calcFrameBufferPositions' b: the second buffer's page (2 * a)
+24 uint16_t zbufPage calcFrameBufferPositions' c: the z buffer page, 0
+
+frame ieGsSetHalfOffsetDc__24IncognitoEntertainmentGSiPQ224IncognitoEntertainmentGS11ieGsDBuffDcUiii IncognitoEntertainmentGSIeGsSetHalfOffsetDcFrame 80
+70 uint64_t savedRa

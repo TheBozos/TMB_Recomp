@@ -5,7 +5,7 @@ member 438 Vt_AttractPed 1 vt_AttractPed
 array b18 uint8_t s_trainsStartEnd 16
 array b28 uint8_t s_bridgeChunkTimes 24
 member 2c90 Vt_CorpseStrategy 1 vt_CorpseStrategy
-array 2f30 uint8_t s_unlockLevelMap 56
+member 2f30 UnlockLevelPair 7 s_unlockLevelMap
 array 3060 uint8_t s_electricCharX 12
 array 30b0 uint8_t rigidDebris_COLLIS_FUNK 48
 member 3158 Vt_reset 1 vt_reset
@@ -219,3 +219,5 @@ ea20 uint64_t rainViewPointXY the point (0, 40, 0, 1) at 0x4f31a0 (emitterMove, 
 ea28 uint64_t rainViewPointZW that point's z and w
 ee30 uint64_t rearViewPointXY the 16-byte constant (0, 0, 200.0, 0) at 0x4f35b0 (viewSetRearViewPos, viewSetFov), x and y
 ee38 uint64_t rearViewPointZW its z and w
+array 4480 uint64_t acUnitPositions 16  # 0x4e8c00: the eight rooftop AC units' positions (8 _fvectors, x y z w floats; (-1933, 585, -75) ..), copied to the stack by updateACSound
+array 4540 uint64_t fanPositions 12  # 0x4e8cc0: the fans' positions (6 _fvectors, 0x60 bytes), copied to the stack by updateFanSound

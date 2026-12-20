@@ -8,11 +8,15 @@ using tmb::decomp::records::FontInfo;
 #include "smalldata.h"
 using tmb::decomp::sdata;
 #include "tmb/decomp/routine.h"
+#include "records/QwData.h"
+#include "frames/font.h"
 #include "tmb/decomp/lifted.h"
 #include "bozo/recomp.h"
 
 namespace sym = tmb::decomp::symbols;
 using tmb::decomp::Call;
+using tmb::decomp::records::QwData;
+using namespace tmb::decomp::frames;
 
 // fontSetCharSizesInSubPixels(int, int, int, int, int)
 TMB_ROUTINE(0x1c4700, "fontSetCharSizesInSubPixels__Fiiiii", leaf, v0)
@@ -504,9 +508,9 @@ TMB_ROUTINE(0x1c45d0, "fontSetCharSizesToFitScreen__Fiiiff", calls, none)
         call.open64(0x60, {{s0, 0x10}, {s2, 0x30}, {s1, 0x20}, {ra, 0x40}});
         call.leave(v0, sym::fontInfo);
         call.leave(s0, sym::fontInfo + (call.reg(a0) << 5));
-        call.write<uint32_t>(call.sp() + 0x58, f[21]);
+        as<FontSetCharSizesToFitScreenFrame>(call.sp())->savedF21 = f[21];
         call.move(s2, a1);
-        call.write<uint32_t>(call.sp() + 0x50, f[20]);
+        as<FontSetCharSizesToFitScreenFrame>(call.sp())->savedF20 = f[20];
         call.move(s1, a2);
         f[20] = f[12];
         f[21] = f[13];
@@ -755,7 +759,7 @@ space:
     as<FontInfo>(call.reg(s0))->penX = call.reg(v1);
     goto next;
 backspace:
-    call.leave(v1, call.read<uint16_t>((call.reg(s0) + 0x10)));
+    call.leave(v1, std::bit_cast<uint16_t>(as<FontInfo>(call.reg(s0) + 0x4)->lineHeight));
     call.leave(s1, call.reg(s1) + 1);
     call.leave(v0, std::bit_cast<uint16_t>(as<FontInfo>(call.reg(s0) + 0x2)->lineHeight));
     goto setX;
@@ -1084,13 +1088,13 @@ gotViewAgain:
     call.leave64(a2, call.reg64(sp) | 0xcull);
     if (call.callGuest(8, kViewGetWH, kGotSize)) return;
 gotSize:
-    call.leave(a1, call.read<uint32_t>(call.sp()));
+    call.leave(a1, as<FontBuildPrimFrame>(call.sp())->centerX);
     call.leave(a2, call.reg(s1) - 0x61);
-    call.leave(v1, call.read<uint32_t>(call.sp() + 8));
+    call.leave(v1, as<FontBuildPrimFrame>(call.sp())->viewWidth);
     call.leave(a2, call.reg64(a2) < 0x1aull);
-    call.leave(a0, call.read<uint32_t>(call.sp() + 4));
+    call.leave(a0, as<FontBuildPrimFrame>(call.sp())->centerY);
     call.leave(a1, call.reg(a1) << 4);
-    call.leave(v0, call.read<uint32_t>(call.sp() + 0xc));
+    call.leave(v0, as<FontBuildPrimFrame>(call.sp())->viewHeight);
     call.leave(v1, call.reg(v1) << 3);
     call.leave(a0, call.reg(a0) << 4);
     call.leave(t6, call.reg(a1) - call.reg(v1));
@@ -1138,7 +1142,7 @@ sprite:
     call.leave(t4, call.reg(t2) + 1);
     call.leave(a3, call.reg(a3) + 8);
     call.write<uint16_t>(call.reg(v1) + 2, call.reg(t0));
-    call.write<uint16_t>(call.reg(v1), call.reg(a3));
+    as<QwData>(call.reg(v1))->half0 = call.reg(a3);
     call.leave(a0, call.reg(t4) << 4);
     call.leave(a0, call.reg(a0) + call.reg(s2));
     call.leave(t2, call.reg(t2) + 2);
@@ -1146,14 +1150,14 @@ sprite:
     call.leave(t3, call.reg(t3) + 1);
     call.leave(a2, call.read<uint16_t>((call.reg(s0) + 0x12)));
     call.leave(a1, call.reg(a1) + call.reg(t6));
-    call.write<uint32_t>(call.reg(v1) + 0xc, call.reg(t1));
+    as<QwData>(call.reg(v1))->word3 = call.reg(t1);
     call.leave(a2, call.reg(a2) + call.reg(t5));
     call.write<uint16_t>(call.reg(v1) + 8, call.reg(a1));
     call.write<uint16_t>(call.reg(v1) + 0xa, call.reg(a2));
     sdata->QuadCnt = call.reg(t4);
     call.leave(v0, call.read<uint16_t>((call.reg(s0) + 4)));
     call.leave(v0, call.reg(v0) + call.reg(a3));
-    call.write<uint16_t>(call.reg(a0), call.reg(v0));
+    as<QwData>(call.reg(a0))->half0 = call.reg(v0);
     call.leave(v1, call.read<uint16_t>((call.reg(s0) + 6)));
     call.leave(v1, call.reg(v1) + call.reg(t0));
     call.write<uint16_t>(call.reg(a0) + 2, call.reg(v1));
@@ -1161,7 +1165,7 @@ sprite:
     call.leave(v0, call.reg(v0) + call.reg(a1));
     call.write<uint16_t>(call.reg(a0) + 8, call.reg(v0));
     call.leave(v1, call.read<uint16_t>((call.reg(s0) + 0xa)));
-    call.write<uint32_t>(call.reg(a0) + 0xc, call.reg(t1));
+    as<QwData>(call.reg(a0))->word3 = call.reg(t1);
     call.leave(v1, call.reg(v1) + call.reg(a2));
     call.write<uint16_t>(call.reg(a0) + 0xa, call.reg(v1));
     sdata->QuadCnt = call.reg(t2);
@@ -1234,8 +1238,8 @@ TMB_ROUTINE(0x1c3fb8, "fontDmaFontData__Fv", calls, none)
     }
     call.open64(0x20, {});
     call.leave(v0, sdata->previousGifTagType);
-    call.write<uint64_t>(call.sp() + 0x10, call.reg64(ra));
-    call.write<uint64_t>(call.sp(), call.reg64(s0));
+    as<FontDmaFontDataFrame>(call.sp())->savedRa = call.reg64(ra);
+    as<FontDmaFontDataFrame>(call.sp())->savedS0 = call.reg64(s0);
     if (call.reg64(v0) == 0)
         goto done;
     call.leave(v0, sdata->fontFirstFrame);

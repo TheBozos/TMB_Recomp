@@ -3,14 +3,17 @@
 #include "smalldata.h"
 using tmb::decomp::sdata;
 #include "tmb/decomp/routine.h"
+#include "frames/rooftop.h"
 #include "records/TheGame.h"
 #include "records/Fx.h"
 #include "bozo/recomp.h"
 
+#include <cstddef>
 #include <cstdint>
 
 namespace sym = tmb::decomp::symbols;
 using tmb::decomp::Call;
+using namespace tmb::decomp::frames;
 using tmb::decomp::records::TheGame;
 using tmb::decomp::as;
 using tmb::decomp::records::Fx;
@@ -51,7 +54,7 @@ TMB_ROUTINE(0x15ddc8, "RoofTopInitForReplay__Fv", calls, none)
     }
     call.open64(0x40, {{s0, 0x10}, {ra, 0x20}});
     call.leave(a1, 0x2910);
-    call.write<uint32_t>(call.sp() + 0x30, f[20]);
+    as<RoofTopInitForReplayFrame>(call.sp())->savedF20 = f[20];
     call.move(a0, sp);
     f[20] = 0;
     call.leave(a2, 0);
@@ -97,11 +100,11 @@ afterAnimationGetHandle3:
     if (call.callGuest(8, kAnimationSetToFrame, kAfterAnimationSetToFrame3)) return;
 afterAnimationSetToFrame3:
     call.leave(v0, sdata->game);
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x20));
+    call.leave64(ra, as<RoofTopInitForReplayFrame>(call.sp())->savedRa);
     call.leave(v0, call.reg(v0) + call.reg(s0));
     // type: v0 TheGame 0x1a8000
-    f[20] = call.read<uint32_t>(call.sp() + 0x30);
-    call.leave64(s0, call.read<uint64_t>(call.sp() + 0x10));
+    f[20] = as<RoofTopInitForReplayFrame>(call.sp())->savedF20;
+    call.leave64(s0, as<RoofTopInitForReplayFrame>(call.sp())->savedS0);
     as<TheGame>(call.reg(v0) - 0x1a8000)->rooftop2Fields = 0;
     as<TheGame>(call.reg(v0) - 0x1a8000)->rooftop2State = 0;
     as<TheGame>(call.reg(v0) - 0x1a8000)->rooftop2Active = 0;
@@ -498,9 +501,9 @@ TMB_ROUTINE(0x15ca70, "RoofTopUpdate__Fv", calls, none)
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(v0, call.reg(a0) + call.reg(v0));
     // type: v0 TheGame 0x1a8000
-    call.write<uint32_t>(call.sp() + 0x150, f[22]);
-    call.write<uint32_t>(call.sp() + 0x148, f[21]);
-    call.write<uint32_t>(call.sp() + 0x140, f[20]);
+    as<RoofTopUpdateFrame>(call.sp())->savedF22 = f[22];
+    as<RoofTopUpdateFrame>(call.sp())->savedF21 = f[21];
+    as<RoofTopUpdateFrame>(call.sp())->savedF20 = f[20];
     call.leave(v1, as<TheGame>(call.reg(v0) - 0x1a8000)->rooftop0Active);
     call.leave(v0, 0x4e0000);
     if (call.reg64(v1) == 0)
@@ -510,12 +513,12 @@ TMB_ROUTINE(0x15ca70, "RoofTopUpdate__Fv", calls, none)
     call.leave64(a0, call.read<uint64_t>(call.reg(v0) + 0x7910));
     call.leave64(a2, call.read<uint64_t>(call.reg(v1) + 8));
     call.leave(a1, call.reg(a1) + 0x7920);
-    call.leave(s5, call.sp() + 0x20);
-    call.write<uint64_t>(call.sp(), call.reg64(a0));
-    call.write<uint64_t>(call.sp() + 8, call.reg64(a2));
+    call.leave(s5, call.sp() + offsetof(RoofTopUpdateFrame, firePoints));
+    as<RoofTopUpdateFrame>(call.sp())->centre = call.reg64(a0);
+    as<RoofTopUpdateFrame>(call.sp())->centreHigh = call.reg64(a2);
     call.leave(v1, call.reg(a1) + 0x80);
     call.move(v0, s5);
-    call.leave(s2, call.sp() + 0x10);
+    call.leave(s2, call.sp() + offsetof(RoofTopUpdateFrame, flameX));
     call.leave(s6, 0x4e0000);
     call.leave(fp, 0x4e0000);
     call.leave(s7, sym::clutOffs);
@@ -590,7 +593,7 @@ afterMathfRandf1:
     f[12] = f[22];
     f[13] = f[21];
     f[1] = bozo::fadd(ctx, f[1], f[0]);
-    call.write<uint32_t>(call.sp() + 0x10, f[1]);
+    as<RoofTopUpdateFrame>(call.sp())->flameX = f[1];
     if (call.callGuest(8, kMathfRandf, kAfterMathfRandf2)) return;
 afterMathfRandf2:
     f[1] = call.read<uint32_t>(call.reg(s0) + 4);
@@ -599,7 +602,7 @@ afterMathfRandf2:
     f[1] = bozo::fadd(ctx, f[1], f[0]);
     call.leave(at, 0x40a00000); // 5.0f
     f[13] = call.reg(at);
-    call.write<uint32_t>(call.sp() + 0x14, f[1]);
+    as<RoofTopUpdateFrame>(call.sp())->flameY = f[1];
     if (call.callGuest(8, kMathfRandf, kAfterMathfRandf3)) return;
 afterMathfRandf3:
     f[1] = call.read<uint32_t>(call.reg(s0) + 8);
@@ -608,7 +611,7 @@ afterMathfRandf3:
     f[1] = bozo::fadd(ctx, f[1], f[0]);
     call.leave(at, 0x40c00000); // 6.0f
     f[13] = call.reg(at);
-    call.write<uint32_t>(call.sp() + 0x18, f[1]);
+    as<RoofTopUpdateFrame>(call.sp())->flameZ = f[1];
     if (call.callGuest(8, kMathfRandf, kAfterMathfRandf4)) return;
 afterMathfRandf4:
     f[12] = f[0];
@@ -661,7 +664,7 @@ afterMathfRandf6:
     f[12] = f[22];
     f[13] = f[21];
     f[1] = bozo::fadd(ctx, f[1], f[0]);
-    call.write<uint32_t>(call.sp() + 0x10, f[1]);
+    as<RoofTopUpdateFrame>(call.sp())->flameX = f[1];
     if (call.callGuest(8, kMathfRandf, kAfterMathfRandf7)) return;
 afterMathfRandf7:
     f[1] = call.read<uint32_t>(call.reg(s0) + 4);
@@ -670,7 +673,7 @@ afterMathfRandf7:
     f[1] = bozo::fadd(ctx, f[1], f[0]);
     call.leave(at, 0x40a00000); // 5.0f
     f[13] = call.reg(at);
-    call.write<uint32_t>(call.sp() + 0x14, f[1]);
+    as<RoofTopUpdateFrame>(call.sp())->flameY = f[1];
     if (call.callGuest(8, kMathfRandf, kAfterMathfRandf8)) return;
 afterMathfRandf8:
     f[1] = call.read<uint32_t>(call.reg(s0) + 8);
@@ -679,7 +682,7 @@ afterMathfRandf8:
     f[1] = bozo::fadd(ctx, f[1], f[0]);
     call.leave(at, 0x41000000); // 8.0f
     f[13] = call.reg(at);
-    call.write<uint32_t>(call.sp() + 0x18, f[1]);
+    as<RoofTopUpdateFrame>(call.sp())->flameZ = f[1];
     if (call.callGuest(8, kMathfRandf, kAfterMathfRandf9)) return;
 afterMathfRandf9:
     f[12] = f[0];
@@ -753,28 +756,28 @@ afterMathfRand7:
     f[13] = f[21];
     if (call.callGuest(8, kMathfRandf, kAfterMathfRandf11)) return;
 afterMathfRandf11:
-    f[1] = call.read<uint32_t>(call.sp());
+    f[1] = as<RoofTopUpdateFrame>(call.sp())->centreX;
     f[12] = f[20];
     f[13] = f[21];
     f[1] = bozo::fadd(ctx, f[1], f[0]);
-    call.write<uint32_t>(call.sp() + 0x10, f[1]);
+    as<RoofTopUpdateFrame>(call.sp())->flameX = f[1];
     if (call.callGuest(8, kMathfRandf, kAfterMathfRandf12)) return;
 afterMathfRandf12:
-    f[1] = call.read<uint32_t>(call.sp() + 4);
+    f[1] = as<RoofTopUpdateFrame>(call.sp())->centreY;
     f[12] = f[22];
     call.leave(at, 0x42480000); // 50.0f
     f[13] = call.reg(at);
     f[1] = bozo::fadd(ctx, f[1], f[0]);
-    call.write<uint32_t>(call.sp() + 0x14, f[1]);
+    as<RoofTopUpdateFrame>(call.sp())->flameY = f[1];
     if (call.callGuest(8, kMathfRandf, kAfterMathfRandf13)) return;
 afterMathfRandf13:
-    f[1] = call.read<uint32_t>(call.sp() + 8);
+    f[1] = as<RoofTopUpdateFrame>(call.sp())->centreZ;
     call.leave(at, 0x40400000); // 3.0f
     f[12] = call.reg(at);
     f[1] = bozo::fadd(ctx, f[1], f[0]);
     call.leave(at, 0x40c00000); // 6.0f
     f[13] = call.reg(at);
-    call.write<uint32_t>(call.sp() + 0x18, f[1]);
+    as<RoofTopUpdateFrame>(call.sp())->flameZ = f[1];
     if (call.callGuest(8, kMathfRandf, kAfterMathfRandf14)) return;
 afterMathfRandf14:
     f[12] = f[0];
@@ -832,28 +835,28 @@ afterMathfRand10:
     f[13] = f[21];
     if (call.callGuest(8, kMathfRandf, kAfterMathfRandf16)) return;
 afterMathfRandf16:
-    f[1] = call.read<uint32_t>(call.sp());
+    f[1] = as<RoofTopUpdateFrame>(call.sp())->centreX;
     f[12] = f[20];
     f[13] = f[21];
     f[1] = bozo::fadd(ctx, f[1], f[0]);
-    call.write<uint32_t>(call.sp() + 0x10, f[1]);
+    as<RoofTopUpdateFrame>(call.sp())->flameX = f[1];
     if (call.callGuest(8, kMathfRandf, kAfterMathfRandf17)) return;
 afterMathfRandf17:
-    f[1] = call.read<uint32_t>(call.sp() + 4);
+    f[1] = as<RoofTopUpdateFrame>(call.sp())->centreY;
     f[12] = f[22];
     call.leave(at, 0x42480000); // 50.0f
     f[13] = call.reg(at);
     f[1] = bozo::fadd(ctx, f[1], f[0]);
-    call.write<uint32_t>(call.sp() + 0x14, f[1]);
+    as<RoofTopUpdateFrame>(call.sp())->flameY = f[1];
     if (call.callGuest(8, kMathfRandf, kAfterMathfRandf18)) return;
 afterMathfRandf18:
-    f[1] = call.read<uint32_t>(call.sp() + 8);
+    f[1] = as<RoofTopUpdateFrame>(call.sp())->centreZ;
     call.leave(at, 0x40800000); // 4.0f
     f[12] = call.reg(at);
     f[1] = bozo::fadd(ctx, f[1], f[0]);
     call.leave(at, 0x41000000); // 8.0f
     f[13] = call.reg(at);
-    call.write<uint32_t>(call.sp() + 0x18, f[1]);
+    as<RoofTopUpdateFrame>(call.sp())->flameZ = f[1];
     if (call.callGuest(8, kMathfRandf, kAfterMathfRandf19)) return;
 afterMathfRandf19:
     f[12] = f[0];
@@ -918,22 +921,22 @@ burst1:
     call.leave(s3, call.reg(s3) - 0x1);
     if (call.callGuest(8, kMathfRandf, kAfterMathfRandf21)) return;
 afterMathfRandf21:
-    f[1] = call.read<uint32_t>(call.sp());
+    f[1] = as<RoofTopUpdateFrame>(call.sp())->centreX;
     f[13] = f[20];
     call.leave(at, 0xc2480000); // -50.0f
     f[12] = call.reg(at);
     f[1] = bozo::fadd(ctx, f[1], f[0]);
-    call.write<uint32_t>(call.sp() + 0x10, f[1]);
+    as<RoofTopUpdateFrame>(call.sp())->flameX = f[1];
     if (call.callGuest(8, kMathfRandf, kAfterMathfRandf22)) return;
 afterMathfRandf22:
-    f[1] = call.read<uint32_t>(call.sp() + 4);
+    f[1] = as<RoofTopUpdateFrame>(call.sp())->centreY;
     f[13] = f[20];
-    f[2] = call.read<uint32_t>(call.sp() + 8);
+    f[2] = as<RoofTopUpdateFrame>(call.sp())->centreZ;
     f[1] = bozo::fadd(ctx, f[1], f[0]);
     call.leave(at, 0x41f00000); // 30.0f
     f[12] = call.reg(at);
-    call.write<uint32_t>(call.sp() + 0x18, f[2]);
-    call.write<uint32_t>(call.sp() + 0x14, f[1]);
+    as<RoofTopUpdateFrame>(call.sp())->flameZ = f[2];
+    as<RoofTopUpdateFrame>(call.sp())->flameY = f[1];
     if (call.callGuest(8, kMathfRandf, kAfterMathfRandf23)) return;
 afterMathfRandf23:
     f[13] = 0;
@@ -952,8 +955,8 @@ afterParticleCreateFx10:
     call.leave(v0, 0x1a0000);
     goto checkRooftop2;
 inactive1:
-    call.leave(s5, call.sp() + 0x20);
-    call.leave(s2, call.sp() + 0x10);
+    call.leave(s5, call.sp() + offsetof(RoofTopUpdateFrame, firePoints));
+    call.leave(s2, call.sp() + offsetof(RoofTopUpdateFrame, flameX));
     call.leave(s6, 0x4e0000);
     call.leave(s7, sym::clutOffs);
     call.leave(fp, 0x4e0000);
@@ -970,9 +973,9 @@ checkRooftop2:
     call.leave64(v1, call.read<uint64_t>(call.reg(s6) + 0x79a0));
     call.leave64(a0, call.read<uint64_t>(call.reg(v0) + 8));
     call.leave(v0, 0x4e0000);
-    call.write<uint64_t>(call.sp(), call.reg64(v1));
+    as<RoofTopUpdateFrame>(call.sp())->centre = call.reg64(v1);
     call.leave(a1, call.reg(v0) + 0x79b0);
-    call.write<uint64_t>(call.sp() + 8, call.reg64(a0));
+    as<RoofTopUpdateFrame>(call.sp())->centreHigh = call.reg64(a0);
     call.leave(v1, call.reg(a1) + 0x60);
     call.move(v0, s5);
 copyPoints2:
@@ -1046,7 +1049,7 @@ afterMathfRandf24:
     f[12] = f[22];
     f[13] = f[21];
     f[1] = bozo::fadd(ctx, f[1], f[0]);
-    call.write<uint32_t>(call.sp() + 0x10, f[1]);
+    as<RoofTopUpdateFrame>(call.sp())->flameX = f[1];
     if (call.callGuest(8, kMathfRandf, kAfterMathfRandf25)) return;
 afterMathfRandf25:
     f[1] = call.read<uint32_t>(call.reg(s0) + 4);
@@ -1055,7 +1058,7 @@ afterMathfRandf25:
     f[1] = bozo::fadd(ctx, f[1], f[0]);
     call.leave(at, 0x40a00000); // 5.0f
     f[13] = call.reg(at);
-    call.write<uint32_t>(call.sp() + 0x14, f[1]);
+    as<RoofTopUpdateFrame>(call.sp())->flameY = f[1];
     if (call.callGuest(8, kMathfRandf, kAfterMathfRandf26)) return;
 afterMathfRandf26:
     f[1] = call.read<uint32_t>(call.reg(s0) + 8);
@@ -1064,7 +1067,7 @@ afterMathfRandf26:
     f[1] = bozo::fadd(ctx, f[1], f[0]);
     call.leave(at, 0x40c00000); // 6.0f
     f[13] = call.reg(at);
-    call.write<uint32_t>(call.sp() + 0x18, f[1]);
+    as<RoofTopUpdateFrame>(call.sp())->flameZ = f[1];
     if (call.callGuest(8, kMathfRandf, kAfterMathfRandf27)) return;
 afterMathfRandf27:
     f[12] = f[0];
@@ -1117,7 +1120,7 @@ afterMathfRandf29:
     f[12] = f[22];
     f[13] = f[21];
     f[1] = bozo::fadd(ctx, f[1], f[0]);
-    call.write<uint32_t>(call.sp() + 0x10, f[1]);
+    as<RoofTopUpdateFrame>(call.sp())->flameX = f[1];
     if (call.callGuest(8, kMathfRandf, kAfterMathfRandf30)) return;
 afterMathfRandf30:
     f[1] = call.read<uint32_t>(call.reg(s0) + 4);
@@ -1126,7 +1129,7 @@ afterMathfRandf30:
     f[1] = bozo::fadd(ctx, f[1], f[0]);
     call.leave(at, 0x40a00000); // 5.0f
     f[13] = call.reg(at);
-    call.write<uint32_t>(call.sp() + 0x14, f[1]);
+    as<RoofTopUpdateFrame>(call.sp())->flameY = f[1];
     if (call.callGuest(8, kMathfRandf, kAfterMathfRandf31)) return;
 afterMathfRandf31:
     f[1] = call.read<uint32_t>(call.reg(s0) + 8);
@@ -1135,7 +1138,7 @@ afterMathfRandf31:
     f[1] = bozo::fadd(ctx, f[1], f[0]);
     call.leave(at, 0x41000000); // 8.0f
     f[13] = call.reg(at);
-    call.write<uint32_t>(call.sp() + 0x18, f[1]);
+    as<RoofTopUpdateFrame>(call.sp())->flameZ = f[1];
     if (call.callGuest(8, kMathfRandf, kAfterMathfRandf32)) return;
 afterMathfRandf32:
     f[12] = f[0];
@@ -1209,27 +1212,27 @@ afterMathfRand19:
     f[12] = f[21];
     if (call.callGuest(8, kMathfRandf, kAfterMathfRandf34)) return;
 afterMathfRandf34:
-    f[1] = call.read<uint32_t>(call.sp());
+    f[1] = as<RoofTopUpdateFrame>(call.sp())->centreX;
     f[12] = f[21];
     f[13] = f[20];
     f[1] = bozo::fadd(ctx, f[1], f[0]);
-    call.write<uint32_t>(call.sp() + 0x10, f[1]);
+    as<RoofTopUpdateFrame>(call.sp())->flameX = f[1];
     if (call.callGuest(8, kMathfRandf, kAfterMathfRandf35)) return;
 afterMathfRandf35:
-    f[1] = call.read<uint32_t>(call.sp() + 4);
+    f[1] = as<RoofTopUpdateFrame>(call.sp())->centreY;
     f[13] = f[20];
     f[12] = f[22];
     f[1] = bozo::fadd(ctx, f[1], f[0]);
-    call.write<uint32_t>(call.sp() + 0x14, f[1]);
+    as<RoofTopUpdateFrame>(call.sp())->flameY = f[1];
     if (call.callGuest(8, kMathfRandf, kAfterMathfRandf36)) return;
 afterMathfRandf36:
-    f[1] = call.read<uint32_t>(call.sp() + 8);
+    f[1] = as<RoofTopUpdateFrame>(call.sp())->centreZ;
     call.leave(at, 0x40400000); // 3.0f
     f[12] = call.reg(at);
     f[1] = bozo::fadd(ctx, f[1], f[0]);
     call.leave(at, 0x40c00000); // 6.0f
     f[13] = call.reg(at);
-    call.write<uint32_t>(call.sp() + 0x18, f[1]);
+    as<RoofTopUpdateFrame>(call.sp())->flameZ = f[1];
     if (call.callGuest(8, kMathfRandf, kAfterMathfRandf37)) return;
 afterMathfRandf37:
     f[12] = f[0];
@@ -1287,28 +1290,28 @@ afterMathfRand22:
     f[13] = f[21];
     if (call.callGuest(8, kMathfRandf, kAfterMathfRandf39)) return;
 afterMathfRandf39:
-    f[1] = call.read<uint32_t>(call.sp());
+    f[1] = as<RoofTopUpdateFrame>(call.sp())->centreX;
     f[12] = f[20];
     f[13] = f[21];
     f[1] = bozo::fadd(ctx, f[1], f[0]);
-    call.write<uint32_t>(call.sp() + 0x10, f[1]);
+    as<RoofTopUpdateFrame>(call.sp())->flameX = f[1];
     if (call.callGuest(8, kMathfRandf, kAfterMathfRandf40)) return;
 afterMathfRandf40:
-    f[1] = call.read<uint32_t>(call.sp() + 4);
+    f[1] = as<RoofTopUpdateFrame>(call.sp())->centreY;
     f[12] = f[22];
     call.leave(at, 0x42480000); // 50.0f
     f[13] = call.reg(at);
     f[1] = bozo::fadd(ctx, f[1], f[0]);
-    call.write<uint32_t>(call.sp() + 0x14, f[1]);
+    as<RoofTopUpdateFrame>(call.sp())->flameY = f[1];
     if (call.callGuest(8, kMathfRandf, kAfterMathfRandf41)) return;
 afterMathfRandf41:
-    f[1] = call.read<uint32_t>(call.sp() + 8);
+    f[1] = as<RoofTopUpdateFrame>(call.sp())->centreZ;
     call.leave(at, 0x40800000); // 4.0f
     f[12] = call.reg(at);
     f[1] = bozo::fadd(ctx, f[1], f[0]);
     call.leave(at, 0x41000000); // 8.0f
     f[13] = call.reg(at);
-    call.write<uint32_t>(call.sp() + 0x18, f[1]);
+    as<RoofTopUpdateFrame>(call.sp())->flameZ = f[1];
     if (call.callGuest(8, kMathfRandf, kAfterMathfRandf42)) return;
 afterMathfRandf42:
     f[12] = f[0];
@@ -1374,22 +1377,22 @@ burst2:
     if (call.callGuest(8, kMathfRandf, kAfterMathfRandf44)) return;
 afterMathfRandf44:
     call.leave(s3, call.reg(s3) - 0x1);
-    f[1] = call.read<uint32_t>(call.sp());
+    f[1] = as<RoofTopUpdateFrame>(call.sp())->centreX;
     f[12] = f[21];
     f[13] = f[20];
     f[1] = bozo::fadd(ctx, f[1], f[0]);
-    call.write<uint32_t>(call.sp() + 0x10, f[1]);
+    as<RoofTopUpdateFrame>(call.sp())->flameX = f[1];
     if (call.callGuest(8, kMathfRandf, kAfterMathfRandf45)) return;
 afterMathfRandf45:
-    f[1] = call.read<uint32_t>(call.sp() + 4);
-    f[2] = call.read<uint32_t>(call.sp() + 8);
+    f[1] = as<RoofTopUpdateFrame>(call.sp())->centreY;
+    f[2] = as<RoofTopUpdateFrame>(call.sp())->centreZ;
     f[1] = bozo::fadd(ctx, f[1], f[0]);
     call.leave(at, 0x41f00000); // 30.0f
     f[12] = call.reg(at);
     call.leave(at, 0x42480000); // 50.0f
     f[13] = call.reg(at);
-    call.write<uint32_t>(call.sp() + 0x18, f[2]);
-    call.write<uint32_t>(call.sp() + 0x14, f[1]);
+    as<RoofTopUpdateFrame>(call.sp())->flameZ = f[2];
+    as<RoofTopUpdateFrame>(call.sp())->flameY = f[1];
     if (call.callGuest(8, kMathfRandf, kAfterMathfRandf46)) return;
 afterMathfRandf46:
     f[13] = 0;
@@ -1418,9 +1421,9 @@ rooftop3:
     call.leave64(v1, call.read<uint64_t>(call.reg(fp) + 0x7a10));
     call.leave64(a0, call.read<uint64_t>(call.reg(v0) + 8));
     call.leave(v0, 0x4e0000);
-    call.write<uint64_t>(call.sp(), call.reg64(v1));
+    as<RoofTopUpdateFrame>(call.sp())->centre = call.reg64(v1);
     call.leave(a1, call.reg(v0) + 0x7a20);
-    call.write<uint64_t>(call.sp() + 8, call.reg64(a0));
+    as<RoofTopUpdateFrame>(call.sp())->centreHigh = call.reg64(a0);
     call.leave(v1, call.reg(a1) + 0x60);
     call.move(v0, s5);
 copyPoints3:
@@ -1494,7 +1497,7 @@ afterMathfRandf47:
     f[12] = f[22];
     f[13] = f[21];
     f[1] = bozo::fadd(ctx, f[1], f[0]);
-    call.write<uint32_t>(call.sp() + 0x10, f[1]);
+    as<RoofTopUpdateFrame>(call.sp())->flameX = f[1];
     if (call.callGuest(8, kMathfRandf, kAfterMathfRandf48)) return;
 afterMathfRandf48:
     f[1] = call.read<uint32_t>(call.reg(s0) + 4);
@@ -1503,7 +1506,7 @@ afterMathfRandf48:
     f[1] = bozo::fadd(ctx, f[1], f[0]);
     call.leave(at, 0x40a00000); // 5.0f
     f[13] = call.reg(at);
-    call.write<uint32_t>(call.sp() + 0x14, f[1]);
+    as<RoofTopUpdateFrame>(call.sp())->flameY = f[1];
     if (call.callGuest(8, kMathfRandf, kAfterMathfRandf49)) return;
 afterMathfRandf49:
     f[1] = call.read<uint32_t>(call.reg(s0) + 8);
@@ -1512,7 +1515,7 @@ afterMathfRandf49:
     f[1] = bozo::fadd(ctx, f[1], f[0]);
     call.leave(at, 0x40c00000); // 6.0f
     f[13] = call.reg(at);
-    call.write<uint32_t>(call.sp() + 0x18, f[1]);
+    as<RoofTopUpdateFrame>(call.sp())->flameZ = f[1];
     if (call.callGuest(8, kMathfRandf, kAfterMathfRandf50)) return;
 afterMathfRandf50:
     f[12] = f[0];
@@ -1565,7 +1568,7 @@ afterMathfRandf52:
     f[12] = f[22];
     f[13] = f[21];
     f[1] = bozo::fadd(ctx, f[1], f[0]);
-    call.write<uint32_t>(call.sp() + 0x10, f[1]);
+    as<RoofTopUpdateFrame>(call.sp())->flameX = f[1];
     if (call.callGuest(8, kMathfRandf, kAfterMathfRandf53)) return;
 afterMathfRandf53:
     f[1] = call.read<uint32_t>(call.reg(s0) + 4);
@@ -1574,7 +1577,7 @@ afterMathfRandf53:
     f[1] = bozo::fadd(ctx, f[1], f[0]);
     call.leave(at, 0x40a00000); // 5.0f
     f[13] = call.reg(at);
-    call.write<uint32_t>(call.sp() + 0x14, f[1]);
+    as<RoofTopUpdateFrame>(call.sp())->flameY = f[1];
     if (call.callGuest(8, kMathfRandf, kAfterMathfRandf54)) return;
 afterMathfRandf54:
     f[1] = call.read<uint32_t>(call.reg(s0) + 8);
@@ -1583,7 +1586,7 @@ afterMathfRandf54:
     f[1] = bozo::fadd(ctx, f[1], f[0]);
     call.leave(at, 0x41000000); // 8.0f
     f[13] = call.reg(at);
-    call.write<uint32_t>(call.sp() + 0x18, f[1]);
+    as<RoofTopUpdateFrame>(call.sp())->flameZ = f[1];
     if (call.callGuest(8, kMathfRandf, kAfterMathfRandf55)) return;
 afterMathfRandf55:
     f[12] = f[0];
@@ -1657,28 +1660,28 @@ afterMathfRand31:
     f[13] = f[21];
     if (call.callGuest(8, kMathfRandf, kAfterMathfRandf57)) return;
 afterMathfRandf57:
-    f[1] = call.read<uint32_t>(call.sp());
+    f[1] = as<RoofTopUpdateFrame>(call.sp())->centreX;
     f[12] = f[20];
     f[13] = f[21];
     f[1] = bozo::fadd(ctx, f[1], f[0]);
-    call.write<uint32_t>(call.sp() + 0x10, f[1]);
+    as<RoofTopUpdateFrame>(call.sp())->flameX = f[1];
     if (call.callGuest(8, kMathfRandf, kAfterMathfRandf58)) return;
 afterMathfRandf58:
-    f[1] = call.read<uint32_t>(call.sp() + 4);
+    f[1] = as<RoofTopUpdateFrame>(call.sp())->centreY;
     f[12] = f[22];
     call.leave(at, 0x42200000); // 40.0f
     f[13] = call.reg(at);
     f[1] = bozo::fadd(ctx, f[1], f[0]);
-    call.write<uint32_t>(call.sp() + 0x14, f[1]);
+    as<RoofTopUpdateFrame>(call.sp())->flameY = f[1];
     if (call.callGuest(8, kMathfRandf, kAfterMathfRandf59)) return;
 afterMathfRandf59:
-    f[1] = call.read<uint32_t>(call.sp() + 8);
+    f[1] = as<RoofTopUpdateFrame>(call.sp())->centreZ;
     call.leave(at, 0x40400000); // 3.0f
     f[12] = call.reg(at);
     f[1] = bozo::fadd(ctx, f[1], f[0]);
     call.leave(at, 0x40c00000); // 6.0f
     f[13] = call.reg(at);
-    call.write<uint32_t>(call.sp() + 0x18, f[1]);
+    as<RoofTopUpdateFrame>(call.sp())->flameZ = f[1];
     if (call.callGuest(8, kMathfRandf, kAfterMathfRandf60)) return;
 afterMathfRandf60:
     f[12] = f[0];
@@ -1739,28 +1742,28 @@ afterMathfRand34:
     f[13] = f[21];
     if (call.callGuest(8, kMathfRandf, kAfterMathfRandf62)) return;
 afterMathfRandf62:
-    f[1] = call.read<uint32_t>(call.sp());
+    f[1] = as<RoofTopUpdateFrame>(call.sp())->centreX;
     f[12] = f[20];
     f[13] = f[21];
     f[1] = bozo::fadd(ctx, f[1], f[0]);
-    call.write<uint32_t>(call.sp() + 0x10, f[1]);
+    as<RoofTopUpdateFrame>(call.sp())->flameX = f[1];
     if (call.callGuest(8, kMathfRandf, kAfterMathfRandf63)) return;
 afterMathfRandf63:
-    f[1] = call.read<uint32_t>(call.sp() + 4);
+    f[1] = as<RoofTopUpdateFrame>(call.sp())->centreY;
     f[12] = f[22];
     call.leave(at, 0x42480000); // 50.0f
     f[13] = call.reg(at);
     f[1] = bozo::fadd(ctx, f[1], f[0]);
-    call.write<uint32_t>(call.sp() + 0x14, f[1]);
+    as<RoofTopUpdateFrame>(call.sp())->flameY = f[1];
     if (call.callGuest(8, kMathfRandf, kAfterMathfRandf64)) return;
 afterMathfRandf64:
-    f[1] = call.read<uint32_t>(call.sp() + 8);
+    f[1] = as<RoofTopUpdateFrame>(call.sp())->centreZ;
     call.leave(at, 0x40800000); // 4.0f
     f[12] = call.reg(at);
     f[1] = bozo::fadd(ctx, f[1], f[0]);
     call.leave(at, 0x41000000); // 8.0f
     f[13] = call.reg(at);
-    call.write<uint32_t>(call.sp() + 0x18, f[1]);
+    as<RoofTopUpdateFrame>(call.sp())->flameZ = f[1];
     if (call.callGuest(8, kMathfRandf, kAfterMathfRandf65)) return;
 afterMathfRandf65:
     f[12] = f[0];
@@ -1829,22 +1832,22 @@ burst3:
     if (call.callGuest(8, kMathfRandf, kAfterMathfRandf67)) return;
 afterMathfRandf67:
     call.leave(s3, call.reg(s3) - 0x1);
-    f[1] = call.read<uint32_t>(call.sp());
+    f[1] = as<RoofTopUpdateFrame>(call.sp())->centreX;
     f[12] = f[21];
     f[13] = f[20];
     f[1] = bozo::fadd(ctx, f[1], f[0]);
-    call.write<uint32_t>(call.sp() + 0x10, f[1]);
+    as<RoofTopUpdateFrame>(call.sp())->flameX = f[1];
     if (call.callGuest(8, kMathfRandf, kAfterMathfRandf68)) return;
 afterMathfRandf68:
-    f[1] = call.read<uint32_t>(call.sp() + 4);
-    f[2] = call.read<uint32_t>(call.sp() + 8);
+    f[1] = as<RoofTopUpdateFrame>(call.sp())->centreY;
+    f[2] = as<RoofTopUpdateFrame>(call.sp())->centreZ;
     f[1] = bozo::fadd(ctx, f[1], f[0]);
     call.leave(at, 0x41f00000); // 30.0f
     f[12] = call.reg(at);
     call.leave(at, 0x42480000); // 50.0f
     f[13] = call.reg(at);
-    call.write<uint32_t>(call.sp() + 0x18, f[2]);
-    call.write<uint32_t>(call.sp() + 0x14, f[1]);
+    as<RoofTopUpdateFrame>(call.sp())->flameZ = f[2];
+    as<RoofTopUpdateFrame>(call.sp())->flameY = f[1];
     if (call.callGuest(8, kMathfRandf, kAfterMathfRandf69)) return;
 afterMathfRandf69:
     f[13] = 0;
@@ -1994,19 +1997,19 @@ nextArc:
         if (call.checkpoint(32, kUpdateArc)) return;
         goto updateArc;
     }
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x130));
-    call.leave64(fp, call.read<uint64_t>(call.sp() + 0x120));
-    call.leave64(s7, call.read<uint64_t>(call.sp() + 0x110));
-    call.leave64(s6, call.read<uint64_t>(call.sp() + 0x100));
-    call.leave64(s5, call.read<uint64_t>(call.sp() + 0xf0));
-    call.leave64(s4, call.read<uint64_t>(call.sp() + 0xe0));
-    call.leave64(s3, call.read<uint64_t>(call.sp() + 0xd0));
-    call.leave64(s2, call.read<uint64_t>(call.sp() + 0xc0));
-    call.leave64(s1, call.read<uint64_t>(call.sp() + 0xb0));
-    call.leave64(s0, call.read<uint64_t>(call.sp() + 0xa0));
-    f[22] = call.read<uint32_t>(call.sp() + 0x150);
-    f[21] = call.read<uint32_t>(call.sp() + 0x148);
-    f[20] = call.read<uint32_t>(call.sp() + 0x140);
+    call.leave64(ra, as<RoofTopUpdateFrame>(call.sp())->savedRa);
+    call.leave64(fp, as<RoofTopUpdateFrame>(call.sp())->savedFp);
+    call.leave64(s7, as<RoofTopUpdateFrame>(call.sp())->savedS7);
+    call.leave64(s6, as<RoofTopUpdateFrame>(call.sp())->savedS6);
+    call.leave64(s5, as<RoofTopUpdateFrame>(call.sp())->savedS5);
+    call.leave64(s4, as<RoofTopUpdateFrame>(call.sp())->savedS4);
+    call.leave64(s3, as<RoofTopUpdateFrame>(call.sp())->savedS3);
+    call.leave64(s2, as<RoofTopUpdateFrame>(call.sp())->savedS2);
+    call.leave64(s1, as<RoofTopUpdateFrame>(call.sp())->savedS1);
+    call.leave64(s0, as<RoofTopUpdateFrame>(call.sp())->savedS0);
+    f[22] = as<RoofTopUpdateFrame>(call.sp())->savedF22;
+    f[21] = as<RoofTopUpdateFrame>(call.sp())->savedF21;
+    f[20] = as<RoofTopUpdateFrame>(call.sp())->savedF20;
     call.leave(sp, call.sp() + 0x160);
     return;
 }

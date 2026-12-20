@@ -1,0 +1,7 @@
+frame timerInit__Fi TimerInitFrame 10
+0 uint64_t savedRa
+
+frame timerWaitForMinUpdateRate__FPUi TimerWaitForMinUpdateRateFrame 30
+0 uint64_t savedS0
+10 uint64_t savedS1
+20 uint64_t savedRa

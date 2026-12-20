@@ -1,0 +1,9 @@
+# heliptool.cpp's stack frames: offsets from sp once the routine opened its frame
+frame loadPoints__9HeliPTool HeliPToolLoadPointsFrame 90
+20 uint64_t savedS0
+30 uint64_t savedS1
+40 uint64_t savedS2
+50 uint64_t savedS3
+60 uint64_t savedS4
+70 uint64_t savedS5
+80 uint64_t savedRa

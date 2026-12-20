@@ -1,0 +1,194 @@
+# ai.cpp's stack frames: offsets from sp once the routine opened its frame
+frame aiPerformSnipe__7Vehicle VehicleAiPerformSnipeFrame 30
+0 uint32_t heading (float) the model's heading + ai +0x24, bounded (boundFAngle), driverSmoothlyTurn's angle
+
+frame aiUpdateControlPadForTwoStageAttack__7Vehicle VehicleAiUpdateControlPadForTwoStageAttackFrame 40
+0 uint32_t pointX (float) the driver's point turned by the matrix (mathfMulVec into sp), x
+10 uint32_t heading (float) the heading to turn to (heading + ai +0x24, slewed), bounded
+
+frame aiPerformAmbush__7Vehicle VehicleAiPerformAmbushFrame 30
+0 uint32_t heading (float) the model's heading + ai +0x24, bounded (boundFAngle)
+
+frame aiDriveToAttackRange__7Vehicle VehicleAiDriveToAttackRangeFrame 50
+4 uint32_t targetOffsetY (float) the target's +0x1e0 through the matrix (mathfMulVec into sp), y
+10 uint32_t angle (float) the angle to the target (cs heading - ai +0x24), bounded
+40 uint32_t savedF20 (float)
+
+frame aiCheckShadowDetonation__7Vehicle VehicleAiCheckShadowDetonationFrame 30
+20 uint32_t savedF20 (float)
+
+frame aiToPlayerLOSCheck__7Vehicle VehicleAiToPlayerLOSCheckFrame 60
+50 uint32_t savedF20 (float)
+
+frame aiCheckForGoodRearShot__7Vehicleff VehicleAiCheckForGoodRearShotFrame 60
+0 uint32_t targetOffsetX (float) the target's +0x1e0 through the matrix (mathfMulVec into sp), x
+50 uint32_t savedF20 (float)
+58 uint32_t savedF21 (float)
+
+frame aiUpdateSnipeMode__7Vehicle VehicleAiUpdateSnipeModeFrame 20
+0 uint64_t savedS0
+10 uint64_t savedRa
+
+frame aiUpdatePickupGameMode__7Vehicle VehicleAiUpdatePickupGameModeFrame 20
+0 uint64_t savedS0
+10 uint64_t savedRa
+
+frame aiCheckForPickup__7Vehicle VehicleAiCheckForPickupFrame 60
+0 uint32_t pointX (float) halfway between the car and its driver's point (sp), later the offset to the pickup, x
+4 uint32_t pointY (float) its y
+8 uint32_t pointZ (float) its z
+10 uint32_t angleOff (float) the model's heading less atan2f(offset), bounded
+
+frame aiCheckSpecialWeaponFiring__7Vehicle VehicleAiCheckSpecialWeaponFiringFrame 20
+0 uint64_t savedS0
+10 uint64_t savedRa
+
+frame aiSeekPointAndStop__7Vehicle VehicleAiSeekPointAndStopFrame 40
+0 uint64_t savedS0
+10 uint64_t savedS1
+20 uint64_t savedRa
+30 uint32_t savedF20 (float)
+
+frame aiLineUpShot__7Vehicle VehicleAiLineUpShotFrame 30
+0 uint32_t yawOff (float) |AI +0x24 + pi| bounded, aiCheckForGoodRearShot's a (later AI +0x24 for aiCheckForGoodShot)
+4 uint32_t pitchOff (float) |-AI +0x2c - 2 * pitch| bounded, aiCheckForGoodRearShot's b (later |targetPitch|)
+10 uint64_t savedS0
+20 uint64_t savedRa
+
+frame aiCheckSkillAttack__7Vehicle VehicleAiCheckSkillAttackFrame 30
+0 uint64_t savedS0
+10 uint64_t savedS1
+20 uint64_t savedRa
+
+frame aiUpdateHuntMode__7Vehicle VehicleAiUpdateHuntModeFrame 20
+0 uint64_t savedS0
+10 uint64_t savedRa
+
+frame aiDelayAfterFireWeapon__7Vehicle VehicleAiDelayAfterFireWeaponFrame 20
+0 uint64_t savedS0
+10 uint64_t savedRa
+
+frame aiCheckSpeed__7Vehiclef VehicleAiCheckSpeedFrame 60
+0 uint32_t slowDist (float) aiNeedToSlowDown's out distance
+10 uint64_t savedS0
+20 uint64_t savedS1
+30 uint64_t savedS2
+40 uint64_t savedRa
+50 uint32_t savedF20 (float)
+
+frame aiPickBestWeaponToFireNow__7Vehicle VehicleAiPickBestWeaponToFireNowFrame 30
+0 uint64_t savedS0
+10 uint64_t savedS1
+20 uint64_t savedRa
+
+frame aiUpdateDrivingMode__7Vehicle VehicleAiUpdateDrivingModeFrame 20
+0 uint64_t savedS0
+10 uint64_t savedRa
+
+frame aiUpdateBaitModeOld__7Vehicle VehicleAiUpdateBaitModeOldFrame 60
+20 uint64_t savedS0
+30 uint64_t savedS1
+40 uint64_t savedS2
+50 uint64_t savedRa
+10 uint32_t[4] baitPoint the offset (sp) turned by the target vehicle's matrix (transformVector out), plus its position
+
+frame aiUpdateCruiseMode__7Vehicle VehicleAiUpdateCruiseModeFrame 40
+0 uint64_t savedS0
+10 uint64_t savedS1
+20 uint64_t savedS2
+30 uint64_t savedRa
+
+frame aiSetAggressiveness__7Vehiclei VehicleAiSetAggressivenessFrame 40
+0 uint64_t savedS0
+10 uint64_t savedS1
+20 uint64_t savedRa
+30 uint32_t savedF20 (float)
+
+frame aiCheckForGoodShot__7Vehicleff VehicleAiCheckForGoodShotFrame 70
+0 uint32_t targetX (float) the target's +0x1e0 through this's matrix (transform into sp), x
+10 uint64_t savedS0
+20 uint64_t savedS1
+30 uint64_t savedS2
+40 uint64_t savedRa
+50 uint32_t savedF20 (float)
+58 uint32_t savedF21 (float)
+60 uint32_t savedF22 (float)
+
+frame aiHuntUsingLOS__7Vehicle VehicleAiHuntUsingLOSFrame 40
+0 uint32_t differenceX (float) the two blocked probes' difference (mathfSubVector into sp), x
+4 uint32_t differenceY (float) its y (0 made 0.01)
+8 uint32_t headingOff (float) the probes' heading less the model's, bounded
+10 uint32_t heading (float) the heading to turn to
+14 uint32_t turnOff (float) the model's heading less the heading, bounded
+20 uint64_t savedS0
+30 uint64_t savedRa
+
+frame aiPerformBeadOnHuntCs__7Vehicle VehicleAiPerformBeadOnHuntCsFrame 60
+0 uint32_t offsetX (float) the point (offset, 0, 0) at sp, x (+-20 by its sign when close)
+10 uint32_t relativeX (float) the point turned, plus +0x164, less this's +0x1d0 (sp+0x10), x
+14 uint32_t relativeY (float) its y
+20 uint64_t savedS0
+30 uint64_t savedS1
+40 uint64_t savedRa
+50 uint32_t savedF20 (float)
+
+frame aiLineDrive__7Vehicle VehicleAiLineDriveFrame 50
+0 uint32_t angleOff (float) the model's heading to the record's +0x48, bounded
+4 uint32_t heading (float) +0x48 + the steer +0x1f0, bounded, driverSmoothlyTurn's angle
+10 uint64_t savedS0
+20 uint64_t savedS1
+30 uint64_t savedRa
+40 uint32_t savedF20 (float)
+48 uint32_t savedF21 (float)
+
+frame aiTurnCorner__7Vehicle VehicleAiTurnCornerFrame 40
+0 uint64_t savedS0
+10 uint64_t savedS1
+20 uint64_t savedRa
+30 uint32_t savedF20 (float)
+
+frame aiUpdateCarToPlayerInfo__7Vehicle VehicleAiUpdateCarToPlayerInfoFrame 60
+10 uint32_t rotationPitch (float) the vector to the target's rotation (mathfRotationFromVector into sp+0x10), x (pitch)
+18 uint32_t rotationYaw (float) its z (yaw), later the reverse yaw (less pi)
+20 uint64_t savedS0
+30 uint64_t savedS1
+40 uint64_t savedRa
+50 uint32_t savedF20 (float)
+
+frame aiTurnAndShoot__7Vehicle VehicleAiTurnAndShootFrame 60
+0 uint32_t angleOff (float) the model's heading to the record's +0x48, bounded
+4 uint32_t heading (float) model heading + AI +0x24, bounded, driverSmoothlyTurn's angle
+10 uint64_t savedS0
+20 uint64_t savedS1
+30 uint64_t savedS2
+40 uint64_t savedRa
+50 uint32_t savedF20 (float)
+
+frame aiUpdateAttack__7Vehicle VehicleAiUpdateAttackFrame 20
+0 uint64_t savedS0
+10 uint64_t savedRa
+
+frame aiMoveBetweenPoints__7Vehicle VehicleAiMoveBetweenPointsFrame 100
+0 uint32_t pickupX (float) the vector to the pickup (sp), x
+4 uint32_t pickupY (float) its y
+10 uint32_t vectorX (float) the LOS test's from point (sp+0x10, this's +0x1d0), x; later the target turned (transformVector), x
+18 uint32_t losFromZ (float) the from point's z, raised by 5
+28 uint32_t losToZ (float) the to point's (sp+0x20) z, raised by 5
+30 uint32_t angleOff (float) an angle off (heading to +0x48 / pickup / leg), bounded
+38 uint32_t exitOff (float) the model's heading less the next leg's heading, bounded
+3c uint32_t heading (float) the heading to turn to (model heading + AI +0x24, plus the target's x * 10 degrees)
+40 uint64_t savedS0
+50 uint64_t savedS1
+60 uint64_t savedS2
+70 uint64_t savedS3
+80 uint64_t savedS4
+90 uint64_t savedS5
+a0 uint64_t savedS6
+b0 uint64_t savedS7
+c0 uint64_t savedFp
+d0 uint64_t savedRa
+e0 uint32_t savedF20 (float)
+e8 uint32_t savedF21 (float)
+f0 uint32_t savedF22 (float)
+20 uint32_t[4] losTo the LOS test's to point copied (mathfCopyVector), z raised by 5 (losToZ)
+34 uint32_t stoppingDistance aiNeedToSlowDown's float* out: the distance needed to slow down (float)

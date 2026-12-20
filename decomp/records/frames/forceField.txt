@@ -1,0 +1,36 @@
+# forceField.cpp's stack frames: offsets from sp once the routine opened its frame
+frame forceFieldCreate__FPA3_A3_fP8_fvectorifffff ForceFieldCreateFrame 60
+0 uint64_t savedS0
+10 uint64_t savedS1
+20 uint64_t savedRa
+30 uint32_t savedF20 (float)
+38 uint32_t savedF21 (float)
+40 uint32_t savedF22 (float)
+48 uint32_t savedF23 (float)
+50 uint32_t savedF24 (float)
+
+frame forceFieldUpdate__Fv ForceFieldUpdateFrame a0
+0 uint32_t hitDirArg particleElectricArcOnSphere's stack argument: &hitDir when isTrueHitDir, else 0
+1c uint32_t largestScale the scale's largest component (float)
+20 uint32_t scaleX the wobbling scale (float)
+24 uint32_t scaleY (float)
+28 uint32_t scaleZ (float)
+30 uint64_t savedS0
+40 uint64_t savedClut
+50 uint64_t savedS2
+60 uint64_t savedS3
+70 uint64_t savedS4
+80 uint64_t savedRa
+90 uint32_t savedF20 (float)
+98 uint32_t savedF21 (float)
+10 uint32_t[4] sphereCentre the shield's centre through the matrix (VU0 store), particleElectricArcOnSphere's and electricArcPacketUpdate's point
+
+frame forceFieldTakeHit__FP8_fvector ForceFieldTakeHitFrame 50
+0 uint32_t originX o.x = 0 (float)
+4 uint32_t originY o.y = bossShieldModelScale +0x14 / scale.y (float)
+8 uint32_t originZ o.z = bossShieldModelScale +0x18 / scale.z (float)
+10 uint64_t savedS0
+20 uint64_t savedS1
+30 uint64_t savedRa
+40 uint32_t savedF20
+48 uint32_t savedF21

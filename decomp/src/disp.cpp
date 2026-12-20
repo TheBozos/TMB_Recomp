@@ -14,6 +14,7 @@ using tmb::decomp::records::GifTag;
 using tmb::decomp::sdata;
 #include "tmb/decomp/ps2float.h"
 #include "tmb/decomp/routine.h"
+#include "frames/disp.h"
 #include "records/VoTag.h"
 #include "records/VoBuf.h"
 #include "tmb/decomp/lifted.h"
@@ -22,6 +23,7 @@ using tmb::decomp::sdata;
 namespace sym = tmb::decomp::symbols;
 namespace ps2 = tmb::decomp::ps2;
 using tmb::decomp::Call;
+using namespace tmb::decomp::frames;
 using tmb::decomp::records::VoTag;
 using tmb::decomp::records::VoBuf;
 
@@ -291,16 +293,16 @@ TMB_ROUTINE(0x1c13c0, "dispSetTags__FP8_DisplayPUiPviiiiiii", calls, none)
     }
     call.open64(0x70, {{s4, 0x40}, {s5, 0x50}, {s1, 0x10}, {ra, 0x60}, {s3, 0x30}, {s2, 0x20}});
     call.leave(v0, 0xfff0000);
-    call.leave(a0, call.read<uint32_t>(call.sp() + 0x78));
+    call.leave(a0, as<DispSetTagsFrame>(call.sp())->width);
     call.leave64(v0, call.reg64(v0) | 0xffffull);
     call.leave64(a1, call.reg64(a1) & call.reg64(v0));
-    call.leave(v1, call.read<uint32_t>(call.sp() + 0x70));
+    call.leave(v1, as<DispSetTagsFrame>(call.sp())->height);
     call.leave(s4, static_cast<uint32_t>(static_cast<int32_t>(call.reg(a0)) >> 4));
     call.leave(v0, 0x20000000);
     call.leave(s5, static_cast<uint32_t>(static_cast<int32_t>(call.reg(v1)) >> 4));
     call.leave64(a0, call.reg64(a1) | call.reg64(v0));
     call.move(s1, a2);
-    call.write<uint64_t>(call.sp(), call.reg64(s0));
+    as<DispSetTagsFrame>(call.sp())->savedS0 = call.reg64(s0);
     if (call.reg64(a3) != 0)
         goto finish;
     call.leave(a1, 0);
@@ -423,19 +425,19 @@ finish:
     call.leave(t2, 1);
     if (call.callGuest(8, kSetDMAscTag, kAfterSetDMAscTag4)) return;
 afterSetDMAscTag4:
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x60));
+    call.leave64(ra, as<DispSetTagsFrame>(call.sp())->savedRa);
     call.move(a0, v0);
-    call.leave64(s5, call.read<uint64_t>(call.sp() + 0x50));
+    call.leave64(s5, as<DispSetTagsFrame>(call.sp())->savedS5);
     call.leave(a1, 0xe);
-    call.leave64(s4, call.read<uint64_t>(call.sp() + 0x40));
+    call.leave64(s4, as<DispSetTagsFrame>(call.sp())->savedS4);
     call.leave(a2, 1);
-    call.leave64(s3, call.read<uint64_t>(call.sp() + 0x30));
+    call.leave64(s3, as<DispSetTagsFrame>(call.sp())->savedS3);
     call.leave(a3, 0);
-    call.leave64(s2, call.read<uint64_t>(call.sp() + 0x20));
+    call.leave64(s2, as<DispSetTagsFrame>(call.sp())->savedS2);
     call.leave(t0, 0);
-    call.leave64(s1, call.read<uint64_t>(call.sp() + 0x10));
+    call.leave64(s1, as<DispSetTagsFrame>(call.sp())->savedS1);
     call.leave(t1, 0);
-    call.leave64(s0, call.read<uint64_t>(call.sp()));
+    call.leave64(s0, as<DispSetTagsFrame>(call.sp())->savedS0);
     call.leave(t2, 1);
     call.leave(t3, 0);
     call.leave(sp, call.sp() + 0x70);
@@ -472,7 +474,7 @@ TMB_ROUTINE(0x1c19d8, "handler_endimage__Fi", calls, none)
     }
     call.open64(0x10, {});
     call.leave(v0, sdata->isFrameEnd);
-    call.write<uint64_t>(call.sp(), call.reg64(ra));
+    as<Handler_endimageFrame>(call.sp())->savedRa = call.reg64(ra);
     if (call.reg64(v0) == 0)
         goto enableInterrupts;
     call.leave(a0, 0x4c0000);
@@ -484,7 +486,7 @@ enableInterrupts:
     /* no caches, no pipeline to drain */
     ctx->pc = 0x1c19fc;
     bozo_set_interrupts(call.ram, call.ctx, call.rt, true);
-    call.leave64(ra, call.read<uint64_t>(call.sp()));
+    call.leave64(ra, as<Handler_endimageFrame>(call.sp())->savedRa);
     call.leave(v0, 0);
     call.leave(sp, call.sp() + 0x10);
     return;

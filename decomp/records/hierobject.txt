@@ -16,7 +16,7 @@ instances 0 78 0
 3a int16_t chanColorA channel index for colour w/a (scaled); dbsTraverse slot 5
 3c int16_t matrixIndex index into the char instance's matrix list (pkta, fp bit 10); dbsTraverse slot 6
 40 uint8_t[16] color colour quadword copied into the VU1 header (ld128)
-50 int16_t textureIds texture index array (u16 each, count at +0x5a) walked by the texmActivateTextureAsm loop and the mip tag loop
+array 50 int16_t textureIds 5  # texture index array (u16 each, count at +0x5a) walked by the texmActivateTextureAsm loop and the mip tag loop
 5a int16_t lightCount number of 48-byte lights from +0x70
 64 uint32_t skeleton Skeleton* for skinned objects; non-zero calls skeletonTraverse(skeleton, +0x68, s7)
 68 uint32_t skeletonSet the skin set index passed to skeletonTraverse

@@ -1,0 +1,39 @@
+# freewaytrain.cpp's stack frames: offsets from sp once the routine opened its frame
+frame initBefore__12FreewayTrain FreewayTrainInitBeforeFrame 30
+20 uint64_t savedRa
+
+frame initAfter__12FreewayTrain FreewayTrainInitAfterFrame 30
+20 uint64_t savedRa
+
+frame BlowUpCar__12FreewayTrainP9_hierheadifP8_fvector FreewayTrainBlowUpCarFrame 60
+50 uint32_t savedF20
+
+frame update__12FreewayTrain FreewayTrainUpdateFrame 40
+30 uint64_t savedRa
+
+frame blowUpCar__15FreewayTrainCarP9_hierheadfP8_fvectori FreewayTrainCarBlowUpCarFrame 30
+0 uint64_t savedS0
+10 uint64_t savedS1
+20 uint64_t savedRa
+
+frame finishExplosion__15FreewayTrainCarP8_fvectorb FreewayTrainCarFinishExplosionFrame 80
+20 uint64_t savedS0
+30 uint64_t savedS1
+40 uint64_t savedS2
+50 uint64_t savedS3
+60 uint64_t savedRa
+70 uint32_t savedF20
+10 uint32_t[4] debrisVelocity the car's velocity (+0x10) copied, negated when flagged: blowDebris's push (t0)
+
+frame update__15FreewayTrainCar FreewayTrainCarUpdateFrame d0
+54 uint32_t explodePosY the explosion position (sp+0x50) y (float), plus randf(-100, 100)
+60 uint64_t savedS0
+70 uint64_t savedS1
+80 uint64_t savedS2
+90 uint64_t savedS3
+a0 uint64_t savedRa
+b0 uint32_t savedF20
+b8 uint32_t savedF21
+c0 uint32_t savedF22
+40 uint32_t[4] step the velocity times 5 (mathfScaleVector out), turned and added to the position
+50 uint32_t[4] explodePosition the hier position copied (mathfCopyVector), y jittered (explodePosY): the explosion point

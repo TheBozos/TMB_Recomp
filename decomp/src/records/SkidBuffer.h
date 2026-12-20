@@ -20,15 +20,71 @@ namespace tmb::decomp::records
             {
                 uint32_t headerWord;             // +0x0 set to 0 by draw after the copy
                 uint32_t packetAddress;          // +0x4 set by draw to skidBuffer + 0x90 (the DMA packet's start)
+                uint8_t vpad0[0x4];
+                uint16_t nodeQ0Half12;           // +0xc its bytes +12..+13 read alone
+                uint16_t nodeQ0Half14;           // +0xe its bytes +14..+15 read alone
             };
         };
-        uint8_t nodeQ1[16];                      // +0x10 quadword 1 copied from skidMarksNode
-        uint8_t nodeQ2[16];                      // +0x20 quadword 2 copied from skidMarksNode
+        union
+        {
+            uint8_t nodeQ1[16];                  // +0x10 quadword 1 copied from skidMarksNode
+            struct
+            {
+                uint8_t vpad1[0xc];
+                uint32_t nodeQ1Word12;           // +0x1c its bytes +12..+15 read alone
+            };
+        };
+        union
+        {
+            uint8_t nodeQ2[16];                  // +0x20 quadword 2 copied from skidMarksNode
+            struct
+            {
+                uint64_t nodeQ2Dword;            // +0x20 its bytes +0..+7 read alone
+                uint64_t nodeQ2Dword8;           // +0x28 its bytes +8..+15 read alone
+            };
+        };
         uint8_t nodeQ3[16];                      // +0x30 quadword 3 copied from skidMarksNode
-        uint8_t nodeQ4[16];                      // +0x40 quadword 4 copied from skidMarksNode
-        uint8_t nodeQ5[16];                      // +0x50 quadword 5 copied from skidMarksNode
-        uint8_t nodeQ6[16];                      // +0x60 quadword 6 copied from skidMarksNode
-        uint8_t nodeQ7[16];                      // +0x70 quadword 7 copied from skidMarksNode
+        union
+        {
+            uint8_t nodeQ4[16];                  // +0x40 quadword 4 copied from skidMarksNode
+            struct
+            {
+                uint8_t vpad2[0xc];
+                uint32_t nodeQ4Word12;           // +0x4c its bytes +12..+15 read alone
+            };
+        };
+        union
+        {
+            uint8_t nodeQ5[16];                  // +0x50 quadword 5 copied from skidMarksNode
+            struct
+            {
+                uint16_t nodeQ5Half;             // +0x50 its bytes +0..+1 read alone
+                uint16_t nodeQ5Half2;            // +0x52 its bytes +2..+3 read alone
+                uint8_t vpad3[0x6];
+                uint16_t nodeQ5Half10;           // +0x5a its bytes +10..+11 read alone
+            };
+        };
+        union
+        {
+            uint8_t nodeQ6[16];                  // +0x60 quadword 6 copied from skidMarksNode
+            struct
+            {
+                uint8_t vpad4[0x4];
+                uint32_t nodeQ6Word4;            // +0x64 its bytes +4..+7 read alone
+            };
+        };
+        union
+        {
+            uint8_t nodeQ7[16];                  // +0x70 quadword 7 copied from skidMarksNode
+            struct
+            {
+                uint16_t nodeQ7Half;             // +0x70 its bytes +0..+1 read alone
+            };
+            struct
+            {
+                uint32_t nodeQ7Word;             // +0x70 its bytes +0..+3 read alone
+            };
+        };
         union
         {
             uint8_t nodeQ8[16];                  // +0x80 quadword 8 copied from skidMarksNode, then its doublewords set to 0x44 / 0x42
@@ -47,13 +103,25 @@ namespace tmb::decomp::records
     static_assert(offsetof(SkidBuffer, headerWord) == 0x0);
     static_assert(offsetof(SkidBuffer, nodeQ0) == 0x0);
     static_assert(offsetof(SkidBuffer, packetAddress) == 0x4);
+    static_assert(offsetof(SkidBuffer, nodeQ0Half12) == 0xc);
+    static_assert(offsetof(SkidBuffer, nodeQ0Half14) == 0xe);
     static_assert(offsetof(SkidBuffer, nodeQ1) == 0x10);
+    static_assert(offsetof(SkidBuffer, nodeQ1Word12) == 0x1c);
     static_assert(offsetof(SkidBuffer, nodeQ2) == 0x20);
+    static_assert(offsetof(SkidBuffer, nodeQ2Dword) == 0x20);
+    static_assert(offsetof(SkidBuffer, nodeQ2Dword8) == 0x28);
     static_assert(offsetof(SkidBuffer, nodeQ3) == 0x30);
     static_assert(offsetof(SkidBuffer, nodeQ4) == 0x40);
+    static_assert(offsetof(SkidBuffer, nodeQ4Word12) == 0x4c);
     static_assert(offsetof(SkidBuffer, nodeQ5) == 0x50);
+    static_assert(offsetof(SkidBuffer, nodeQ5Half) == 0x50);
+    static_assert(offsetof(SkidBuffer, nodeQ5Half2) == 0x52);
+    static_assert(offsetof(SkidBuffer, nodeQ5Half10) == 0x5a);
     static_assert(offsetof(SkidBuffer, nodeQ6) == 0x60);
+    static_assert(offsetof(SkidBuffer, nodeQ6Word4) == 0x64);
     static_assert(offsetof(SkidBuffer, nodeQ7) == 0x70);
+    static_assert(offsetof(SkidBuffer, nodeQ7Half) == 0x70);
+    static_assert(offsetof(SkidBuffer, nodeQ7Word) == 0x70);
     static_assert(offsetof(SkidBuffer, headerTag0) == 0x80);
     static_assert(offsetof(SkidBuffer, nodeQ8) == 0x80);
     static_assert(offsetof(SkidBuffer, headerTag1) == 0x88);

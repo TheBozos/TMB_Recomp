@@ -5,14 +5,17 @@
 using tmb::decomp::as;
 using tmb::decomp::records::TwistedMemoryCard;
 #include "tmb/decomp/routine.h"
+#include "frames/tmmemcard.h"
 #include "records/TmGlobalMemCardData.h"
 #include "records/McStatus.h"
 #include "bozo/recomp.h"
 
+#include <cstddef>
 #include <cstdint>
 
 namespace sym = tmb::decomp::symbols;
 using tmb::decomp::Call;
+using namespace tmb::decomp::frames;
 using tmb::decomp::records::TmGlobalMemCardData;
 using tmb::decomp::records::McStatus;
 
@@ -341,7 +344,7 @@ TMB_ROUTINE(0x18be18, "doesTwistedSaveExist__17TwistedMemoryCardR9_MCStatus", ca
         call.move(a0, s2);
         if (static_cast<int32_t>(call.reg(v0)) < 0)
             goto no;
-        call.leave(a1, call.sp() + 0x30);
+        call.leave(a1, call.sp() + offsetof(TwistedMemoryCardDoesTwistedSaveExistFrame, firstWordRead));
         call.leave(a2, 8);
         if (call.callGuest(8, memo_kMcRead, kRead))
             return;
@@ -358,7 +361,7 @@ TMB_ROUTINE(0x18be18, "doesTwistedSaveExist__17TwistedMemoryCardR9_MCStatus", ca
     case kClosed:
     {
         const int32_t status = std::bit_cast<int32_t>(as<TwistedMemoryCard>(call.reg(s2))->result);
-        const int32_t second = call.read<int32_t>(call.sp() + 0x34);
+        const int32_t second = as<TwistedMemoryCardDoesTwistedSaveExistFrame>(call.sp())->secondWordRead;
         call.leave(v0, second);
         if (status < 0)
             goto no;
@@ -1435,7 +1438,7 @@ TMB_ROUTINE(0x18c038, "saveGlobalData__17TwistedMemoryCardP19TmGlobalMemCardData
     call.move(s5, a3);
     call.move(s4, a2);
     call.move(s0, a1);
-    call.write<uint64_t>(call.sp() + 0xc0, call.reg64(s3));
+    as<TwistedMemoryCardSaveGlobalDataFrame>(call.sp())->savedS3 = call.reg64(s3);
     if (call.callGuest(8, kCheckMemoryCardStatus, kStatusChecked)) return;
 statusChecked:
     call.move(s2, v0);
@@ -1454,12 +1457,12 @@ statusChecked:
             goto done;
     }
     call.move(a0, s1);
-    call.leave(a1, call.sp() + 0x80);
+    call.leave(a1, call.sp() + offsetof(TwistedMemoryCardSaveGlobalDataFrame, directoryStatus));
     if (call.callGuest(8, kDoesTwistedDirectoryExist, kDirectoryChecked)) return;
 directoryChecked:
     {
         const bool c = call.reg64(v0) == 0;
-        call.leave(v0, call.read<uint32_t>(call.sp() + 0x80));
+        call.leave(v0, as<TwistedMemoryCardSaveGlobalDataFrame>(call.sp())->directoryStatus);
         if (c)
             goto createDirectory;
     }
@@ -1520,13 +1523,13 @@ oldOpened:
     call.move(a0, s1);
     if (static_cast<int64_t>(call.reg64(v0)) < 0)
         goto noOldFile;
-    call.leave(a1, call.sp() + 0x30);
+    call.leave(a1, call.sp() + offsetof(TwistedMemoryCardSaveGlobalDataFrame, oldHeader));
     call.leave(a2, 0x48);
     if (call.callGuest(8, kMcRead, kOldRead)) return;
 oldRead:
-    call.leave64(a1, call.read<uint64_t>(call.sp() + 0x30));
+    call.leave64(a1, as<TwistedMemoryCardSaveGlobalDataFrame>(call.sp())->oldHeader);
     call.leave(a2, 0xfffffffe);
-    call.leave(v1, call.read<uint32_t>(call.sp() + 0x30));
+    call.leave(v1, as<TwistedMemoryCardSaveGlobalDataFrame>(call.sp())->oldFlags);
     call.leave(a3, 0xfffffffd);
     call.leave64(a0, as<TmGlobalMemCardData>(call.reg(s0))->header);
     call.leave64(v0, call.reg64(a1) << 31);
@@ -1559,11 +1562,11 @@ oldRead:
     call.leave64(v0, call.reg64(v0) | call.reg64(v1));
     as<TmGlobalMemCardData>(call.reg(s0))->header = call.reg64(v0);
 masks:
-    call.leave64(t4, call.read<uint64_t>(call.sp() + 0x70));
+    call.leave64(t4, as<TwistedMemoryCardSaveGlobalDataFrame>(call.sp())->oldDword40);
     call.leave(t3, 0);
-    call.leave(t7, call.sp() + 0x44);
-    call.leave(t6, call.sp() + 0x54);
-    call.leave(t5, call.sp() + 0x64);
+    call.leave(t7, call.sp() + offsetof(TwistedMemoryCardSaveGlobalDataFrame, oldStoryMovie1Mask));
+    call.leave(t6, call.sp() + offsetof(TwistedMemoryCardSaveGlobalDataFrame, oldStoryMovie2Mask));
+    call.leave(t5, call.sp() + offsetof(TwistedMemoryCardSaveGlobalDataFrame, oldStoryMovie3Mask));
     call.leave(t2, call.reg(s0) + 0x34);
     call.leave(t1, call.reg(s0) + 0x24);
     call.leave(t0, call.reg(s0) + 0x14);
@@ -1739,7 +1742,7 @@ unlockCountWritten:
     call.leave(v0, 0);
     if (static_cast<int64_t>(call.reg64(v1)) >= 0)
         goto records;
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0xf0));
+    call.leave64(ra, as<TwistedMemoryCardSaveGlobalDataFrame>(call.sp())->savedRa);
     goto restore;
 skipUnlocks:
     call.leave(a1, 0xc);
@@ -1784,14 +1787,14 @@ closed:
     call.leave(v0, 0xffffffff);
     call.leave(v0, static_cast<int64_t>(call.reg64(v0)) < static_cast<int64_t>(call.reg64(v1)));
 done:
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0xf0));
+    call.leave64(ra, as<TwistedMemoryCardSaveGlobalDataFrame>(call.sp())->savedRa);
 restore:
-    call.leave64(s5, call.read<uint64_t>(call.sp() + 0xe0));
-    call.leave64(s4, call.read<uint64_t>(call.sp() + 0xd0));
-    call.leave64(s3, call.read<uint64_t>(call.sp() + 0xc0));
-    call.leave64(s2, call.read<uint64_t>(call.sp() + 0xb0));
-    call.leave64(s1, call.read<uint64_t>(call.sp() + 0xa0));
-    call.leave64(s0, call.read<uint64_t>(call.sp() + 0x90));
+    call.leave64(s5, as<TwistedMemoryCardSaveGlobalDataFrame>(call.sp())->savedS5);
+    call.leave64(s4, as<TwistedMemoryCardSaveGlobalDataFrame>(call.sp())->savedS4);
+    call.leave64(s3, as<TwistedMemoryCardSaveGlobalDataFrame>(call.sp())->savedS3);
+    call.leave64(s2, as<TwistedMemoryCardSaveGlobalDataFrame>(call.sp())->savedS2);
+    call.leave64(s1, as<TwistedMemoryCardSaveGlobalDataFrame>(call.sp())->savedS1);
+    call.leave64(s0, as<TwistedMemoryCardSaveGlobalDataFrame>(call.sp())->savedS0);
     call.leave(sp, call.sp() + 0x100);
     return;
 }

@@ -1,0 +1,20 @@
+# pkt.cpp's stack frames: offsets from sp once the routine opened its frame
+frame pktAddVu1Obj__FP9Vu1DmaPktP6QwDataP11_hierobjecti PktAddVu1ObjFrame c0
+0 uint32_t uvScrollU the UV scroll's u (float): 0, or the channel list's value at chanOffsetX; pktClipUVScroll(sp, sp + 4)
+4 uint32_t uvScrollV the UV scroll's v (float): 0, or the channel list's value at chanOffsetY
+8 uint32_t ambientR the ambient colour's red (float), viewGetAmbient/todGetAmbient's out
+c uint32_t ambientG the ambient colour's green (float)
+10 uint32_t ambientB the ambient colour's blue (float)
+18 uint32_t fogR the fog colour's red, fogGetFogParms/fogGetTODFogParms's out (FOGCOL bits 0..7)
+1c uint32_t fogG the fog colour's green (FOGCOL bits 8..15)
+20 uint32_t fogB the fog colour's blue (FOGCOL bits 16..23)
+14 uint32_t[1] fogParmScratch fogGetFogParms/fogGetTODFogParms' four unwanted outs, all written here
+
+frame pktCacheForAsm__FP6QwData PktCacheForAsmFrame b0
+0 uint32_t ambientR the ambient colour's red (float), viewGetAmbient/todGetAmbient's out
+4 uint32_t ambientG the ambient colour's green (float)
+8 uint32_t ambientB the ambient colour's blue (float)
+10 uint32_t fogR the fog colour's red, fogGetFogParms's out (FOGCOL bits 0..7)
+14 uint32_t fogG the fog colour's green (FOGCOL bits 8..15)
+18 uint32_t fogB the fog colour's blue (FOGCOL bits 16..23)
+c uint32_t[1] fogParmScratch fogGetFogParms/fogGetTODFogParms' four unwanted outs, all written here

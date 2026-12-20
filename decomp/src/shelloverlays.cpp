@@ -6,6 +6,7 @@
 using tmb::decomp::sdata;
 #include "tmb/decomp/ps2float.h"
 #include "tmb/decomp/routine.h"
+#include "frames/shelloverlays.h"
 #include "records/Combo.h"
 #include "records/ShellInfo.h"
 #include "records/Hud.h"
@@ -20,6 +21,7 @@ using tmb::decomp::sdata;
 namespace sym = tmb::decomp::symbols;
 namespace ps2 = tmb::decomp::ps2;
 using tmb::decomp::Call;
+using namespace tmb::decomp::frames;
 using tmb::decomp::records::Combo;
 using tmb::decomp::records::ShellInfo;
 using tmb::decomp::records::Hud;
@@ -138,7 +140,7 @@ namespace
                 call.leave(a1, call.reg(a1) + call.reg(v0));
                 call.leave(a0, button);
                 // type: a1 TheGame 0x1b0000
-                call.leave(v0, as<TheGame>(call.reg(a1) - 0x1b0000)->player0Vehicle);
+                call.leave(v0, as<TheGame>(call.reg(a1) - 0x1b0000)->playerVehicles[0]);
                 // type: v0 Vehicle
                 call.leave(v1, as<Vehicle>(call.reg(v0))->controller);
                 call.leave(s0, as<Combo>(call.reg(v1))->padPort);
@@ -1099,7 +1101,7 @@ TMB_ROUTINE(0x167130, "wonEnduranceOverlay__Fv", calls, none)
     case kSelected:
         call.move(s1, v0);
         call.leave(a1, kFormat);
-        call.leave(a0, call.read<uint32_t>(call.sp() + 0xc));
+        call.leave(a0, as<WonEnduranceOverlayFrame>(call.sp())->titleText);
         call.leave(v0, shellPart());
         // type: v0 ShellInfo 0x18000
         call.leave(a2, as<ShellInfo>(call.reg(v0) - 0x18000)->enduranceAiIndex + 1);
@@ -1874,7 +1876,7 @@ TMB_ROUTINE(0x1661c0, "wonLastManStandingLevelOverlay__Fv", calls, none)
         // type: v1 ShellInfo 0x18000
         call.leave(s0, as<ShellInfo>(call.reg(v1) - 0x18000)->roundWinner);
         call.leave(a1, 0x4f0000);
-        call.leave(a0, call.read<uint32_t>(call.sp() + 8));
+        call.leave(a0, as<WonLastManStandingLevelOverlayFrame>(call.sp())->titleText);
         if (static_cast<int64_t>(call.reg64(s0)) < 0)
         {
             call.leave(a1, kTieText);
@@ -2210,7 +2212,7 @@ TMB_ROUTINE(0x166ea8, "lostEnduranceOverlay__Fv", calls, none)
         // type: v0 ShellInfo 0x18000
         call.leave(a2, as<ShellInfo>(call.reg(v0) - 0x18000)->enduranceKills);
         call.leave(a1, 0x4f0000);
-        call.leave(a0, call.read<uint32_t>(call.sp() + 8));
+        call.leave(a0, as<LostEnduranceOverlayFrame>(call.sp())->titleText);
         if (call.reg64(a2) == call.reg64(v1))
         {
             call.leave(a1, kOneText);
@@ -2420,7 +2422,7 @@ totals:
     call.leave(a0, call.reg(a0) + call.reg(v0));
     call.leave(t1, call.reg(t1) + 1);
     // type: a0 TheGame 0x1b3dd4
-    call.leave(v0, as<TheGame>(call.reg(a0) - 0x1b3dd4)->viewVehicle0);
+    call.leave(v0, as<TheGame>(call.reg(a0) - 0x1b3dd4)->viewVehicle[0]);
     call.leave(a3, static_cast<int64_t>(call.reg64(t1)) < static_cast<int64_t>(call.reg64(s0)));
     call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(v0), call.reg(a2)));
     call.leave(v0, call.reg(v1) + call.reg(t0));
@@ -2428,7 +2430,7 @@ totals:
     call.leave(v1, as<Vehicle>(call.reg(v0))->kills);
     call.write<uint32_t>(call.reg(a1), call.reg(v1));
     // type: a0 TheGame 0x1b3dd4
-    call.leave(v0, as<TheGame>(call.reg(a0) - 0x1b3dd4)->viewVehicle0);
+    call.leave(v0, as<TheGame>(call.reg(a0) - 0x1b3dd4)->viewVehicle[0]);
     call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(v0), call.reg(a2)));
     call.leave(v0, call.reg(v1) + call.reg(t0));
     // type: v0 Vehicle 0x0
@@ -2467,7 +2469,7 @@ damageShare:
     f[1] = call.reg(t4);
     f[1] = bozo::ps2f::fromInt(f[1]);
     // type: v1 TheGame 0x1b3dd4
-    call.leave(v0, as<TheGame>(call.reg(v1) - 0x1b3dd4)->viewVehicle0);
+    call.leave(v0, as<TheGame>(call.reg(v1) - 0x1b3dd4)->viewVehicle[0]);
     call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(v0), call.reg(a0)));
     call.leave(v0, call.reg(v1) + call.reg(a1));
     // type: v0 Vehicle 0x0
@@ -2490,7 +2492,7 @@ killShareOf:
     f[1] = bozo::ps2f::fromInt(f[1]);
     call.leave(v1, call.reg(v1) + call.reg(a2));
     // type: v1 TheGame 0x1b3dd4
-    call.leave(v0, as<TheGame>(call.reg(v1) - 0x1b3dd4)->viewVehicle0);
+    call.leave(v0, as<TheGame>(call.reg(v1) - 0x1b3dd4)->viewVehicle[0]);
     call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(v0), call.reg(a0)));
     call.leave(v0, call.reg(v1) + call.reg(a1));
     // type: v0 Vehicle 0x0
@@ -2516,7 +2518,7 @@ deathShareOf:
     call.leave(at, 0x3f800000); // 1.0f
     f[1] = call.reg(at);
     // type: v0 TheGame 0x1b3dd4
-    call.leave(v1, as<TheGame>(call.reg(v0) - 0x1b3dd4)->viewVehicle0);
+    call.leave(v1, as<TheGame>(call.reg(v0) - 0x1b3dd4)->viewVehicle[0]);
     call.leave(at, 0x41200000); // 10.0f
     f[2] = call.reg(at);
     call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(v1), call.reg(a1)));
@@ -2691,7 +2693,7 @@ TMB_ROUTINE(0x167cb0, "getCurrentLevelMenuSelection__Fii", calls, none)
     call.leave(v0, 0xffffffff);
     call.move(s1, a0);
     call.move(s0, a1);
-    call.write<uint64_t>(call.sp() + 0x20, call.reg64(s2));
+    as<GetCurrentLevelMenuSelectionFrame>(call.sp())->savedS2 = call.reg64(s2);
     if (call.reg64(s0) != call.reg64(v0))
         goto onePad;
     call.leave(a2, sdata->game);
@@ -2711,7 +2713,7 @@ player:
     call.leave(v0, call.reg(a2) + call.reg(v0));
     call.leave(v0, call.reg(v0) + call.reg(a1));
     // type: v0 TheGame 0x1b28b0
-    call.leave(v1, as<TheGame>(call.reg(v0) - 0x1b28b0)->player0Vehicle);
+    call.leave(v1, as<TheGame>(call.reg(v0) - 0x1b28b0)->playerVehicles[0]);
     // type: v1 Vehicle
     call.leave(a1, as<Vehicle>(call.reg(v1))->controller);
     call.leave(s0, as<Combo>(call.reg(a1))->padPort);
@@ -3132,12 +3134,12 @@ skipFlaggedStep:
     }
     sdata->gCurrentMenuSelection = call.reg(t0);
 done:
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x40));
+    call.leave64(ra, as<GetCurrentLevelMenuSelectionFrame>(call.sp())->savedRa);
     call.move(v0, t0);
-    call.leave64(s3, call.read<uint64_t>(call.sp() + 0x30));
-    call.leave64(s2, call.read<uint64_t>(call.sp() + 0x20));
-    call.leave64(s1, call.read<uint64_t>(call.sp() + 0x10));
-    call.leave64(s0, call.read<uint64_t>(call.sp()));
+    call.leave64(s3, as<GetCurrentLevelMenuSelectionFrame>(call.sp())->savedS3);
+    call.leave64(s2, as<GetCurrentLevelMenuSelectionFrame>(call.sp())->savedS2);
+    call.leave64(s1, as<GetCurrentLevelMenuSelectionFrame>(call.sp())->savedS1);
+    call.leave64(s0, as<GetCurrentLevelMenuSelectionFrame>(call.sp())->savedS0);
     call.leave(sp, call.sp() + 0x50);
     return;
 }
@@ -3226,14 +3228,14 @@ TMB_ROUTINE(0x163bc0, "finishedBestOfBattleLevel__FP13_shellOverlay", calls, non
     call.open64(0xf0, {{fp, 0xd0}, {ra, 0xe0}, {s7, 0xc0}, {s6, 0xb0}, {s5, 0xa0}, {s4, 0x90}, {s3, 0x80}, {s2, 0x70}, {s1, 0x60}, {s0, 0x50}});
     call.leave(v0, 0x4f0000);
     call.leave(a1, 0xffffffff);
-    call.write<uint32_t>(call.sp() + 0x40, call.reg(a0));
+    as<FinishedBestOfBattleLevelFrame>(call.sp())->overlay = call.reg(a0);
     call.leave(t0, call.reg(v0) - 0x7de0);
     call.leave64(v1, tmb::decomp::lifted::ldl(call, (call.reg(t0) + 7), call.reg64(v1)));
     call.leave64(v1, tmb::decomp::lifted::ldr(call, call.reg(t0), call.reg64(v1)));
     call.leave(a2, call.read<uint32_t>(call.reg(t0) + 8));
-    tmb::decomp::lifted::sdl(call, (call.sp() + 0x37), call.reg64(v1));
-    tmb::decomp::lifted::sdr(call, (call.sp() + 0x30), call.reg64(v1));
-    call.write<uint32_t>(call.sp() + 0x38, call.reg(a2));
+    tmb::decomp::lifted::sdl(call, (call.sp() + offsetof(FinishedBestOfBattleLevelFrame, item1TextLastByte)), call.reg64(v1));
+    tmb::decomp::lifted::sdr(call, (call.sp() + offsetof(FinishedBestOfBattleLevelFrame, item0Text)), call.reg64(v1));
+    as<FinishedBestOfBattleLevelFrame>(call.sp())->titleText = call.reg(a2);
     call.leave(a0, 2);
     if (call.callGuest(8, kGetCurrentMenuSelection, kSelected)) return;
 selected:
@@ -3254,14 +3256,14 @@ selected:
     call.leave(a0, 0x2d00);
     call.leave(v0, call.reg(a1) + call.reg(v0));
     // type: v0 TheGame 0x1b0000
-    call.leave(v1, as<TheGame>(call.reg(v0) - 0x1b0000)->viewVehicle0);
+    call.leave(v1, as<TheGame>(call.reg(v0) - 0x1b0000)->viewVehicle[0]);
     goto winner;
 secondWins:
     call.leave(a1, sdata->game);
     call.leave(a0, 0x2d00);
     call.leave(v0, call.reg(a1) + call.reg(v0));
     // type: v0 TheGame 0x1b0000
-    call.leave(v1, as<TheGame>(call.reg(v0) - 0x1b0000)->viewVehicle1);
+    call.leave(v1, as<TheGame>(call.reg(v0) - 0x1b0000)->viewVehicle[1]);
 winner:
     call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(v1), call.reg(a0)));
     call.leave(s4, call.reg(v0) + call.reg(a1));
@@ -3343,7 +3345,7 @@ row:
     call.leave(v0, call.reg(v0) + call.reg(s2));
     call.leave(s0, call.reg(s5) << 4);
     // type: v0 TheGame 0x1b3dd4
-    call.leave(v1, as<TheGame>(call.reg(v0) - 0x1b3dd4)->viewVehicle0);
+    call.leave(v1, as<TheGame>(call.reg(v0) - 0x1b3dd4)->viewVehicle[0]);
     call.leave(a3, call.reg(s7) + 0x64a0);
     call.leave(s0, call.reg(s0) - call.reg(s5));
     call.leave(a0, 0);
@@ -3409,7 +3411,7 @@ items:
     call.leave(a0, 0);
     if (call.callGuest(8, kSetMenuFont, kFirstItemFont)) return;
 firstItemFont:
-    call.leave(a3, call.read<uint32_t>(call.sp() + 0x30));
+    call.leave(a3, as<FinishedBestOfBattleLevelFrame>(call.sp())->item0Text);
     call.leave(a0, 0);
     call.leave(a1, 0x140);
     call.leave(a2, 0x7f);
@@ -3418,7 +3420,7 @@ firstItem:
     call.leave(a0, 1);
     if (call.callGuest(8, kSetMenuFont, kSecondItemFont)) return;
 secondItemFont:
-    call.leave(a3, call.read<uint32_t>(call.sp() + 0x34));
+    call.leave(a3, as<FinishedBestOfBattleLevelFrame>(call.sp())->item1Text);
     call.leave(a0, 0);
     call.leave(a1, 0x140);
     call.leave(a2, 0x8a);
@@ -3426,7 +3428,7 @@ secondItemFont:
 secondItem:
      if (call.callGuest(8, kSetTitleFont, kThirdItemFont)) return;
 thirdItemFont:
-    call.leave(a3, call.read<uint32_t>(call.sp() + 0x38));
+    call.leave(a3, as<FinishedBestOfBattleLevelFrame>(call.sp())->titleText);
     call.leave(a0, 0);
     call.leave(a1, 0x140);
     call.leave(a2, 0x6e);
@@ -3444,7 +3446,7 @@ exitChecked:
     call.leave(v0, 1);
     if (call.reg64(fp) != 0)
         goto notFirst;
-    call.leave(v1, call.read<uint32_t>(call.sp() + 0x40));
+    call.leave(v1, as<FinishedBestOfBattleLevelFrame>(call.sp())->overlay);
     call.leave(v0, 7);
     call.leave(a0, sdata->shell);
     call.write<uint32_t>(call.reg(v1), call.reg(v0));
@@ -3571,7 +3573,7 @@ TMB_ROUTINE(0x1647b8, "display34PlayResults__FP13_shellOverlay", calls, none)
     }
     call.open64(0x110, {{s6, 0xd0}, {s5, 0xc0}, {ra, 0x100}, {fp, 0xf0}, {s7, 0xe0}, {s4, 0xb0}, {s3, 0xa0}, {s2, 0x90}, {s1, 0x80}, {s0, 0x70}});
     call.leave(v0, 0x4f0000);
-    call.write<uint32_t>(call.sp() + 0x60, call.reg(a0));
+    as<Display34PlayResultsFrame>(call.sp())->overlay = call.reg(a0);
     call.leave(a1, 0x3c);
     call.leave(a0, 0);
     call.leave(a2, 0x78);
@@ -3581,10 +3583,10 @@ TMB_ROUTINE(0x1647b8, "display34PlayResults__FP13_shellOverlay", calls, none)
     call.leave64(v1, tmb::decomp::lifted::ldr(call, call.reg(t2), call.reg64(v1)));
     call.leave64(t0, tmb::decomp::lifted::ldl(call, (call.reg(t2) + 0xf), call.reg64(t0)));
     call.leave64(t0, tmb::decomp::lifted::ldr(call, (call.reg(t2) + 8), call.reg64(t0)));
-    tmb::decomp::lifted::sdl(call, (call.sp() + 0x27), call.reg64(v1));
-    tmb::decomp::lifted::sdr(call, (call.sp() + 0x20), call.reg64(v1));
-    tmb::decomp::lifted::sdl(call, (call.sp() + 0x2f), call.reg64(t0));
-    tmb::decomp::lifted::sdr(call, (call.sp() + 0x28), call.reg64(t0));
+    tmb::decomp::lifted::sdl(call, (call.sp() + offsetof(Display34PlayResultsFrame, item1TextLastByte)), call.reg64(v1));
+    tmb::decomp::lifted::sdr(call, (call.sp() + offsetof(Display34PlayResultsFrame, item0Text)), call.reg64(v1));
+    tmb::decomp::lifted::sdl(call, (call.sp() + offsetof(Display34PlayResultsFrame, titleTextLastByte)), call.reg64(t0));
+    tmb::decomp::lifted::sdr(call, (call.sp() + offsetof(Display34PlayResultsFrame, item2Text)), call.reg64(t0));
     call.leave(s5, 0);
     if (call.callGuest(8, kFontSetColor, kHeadingColour)) return;
 headingColour:
@@ -3624,7 +3626,7 @@ hitPointsHeading:
     if (call.callGuest(8, kFontSpritePrintXY, kDeathsHeading)) return;
 deathsHeading:
     call.move(a0, sp);
-    call.leave(a1, call.sp() + 0x10);
+    call.leave(a1, call.sp() + offsetof(Display34PlayResultsFrame, rankScores));
     if (call.callGuest(8, kRank34Players, kRanked)) return;
 ranked:
     call.leave(v1, sdata->shell);
@@ -3644,7 +3646,7 @@ rowColour:
         call.leave(a0, 3);
         goto menu;
     }
-    call.leave(s4, call.sp() + 0x30);
+    call.leave(s4, call.sp() + offsetof(Display34PlayResultsFrame, rowText));
     call.leave(fp, 0x440000);
     call.leave(s7, 0x500000);
     call.leave(v1, call.reg(s5) << 2);
@@ -3661,7 +3663,7 @@ row:
     call.leave(v0, call.reg(v0) + call.reg(v1));
     call.leave(a2, call.reg(a2) + 1);
     // type: v0 TheGame 0x1b3dd4
-    call.leave(v1, as<TheGame>(call.reg(v0) - 0x1b3dd4)->viewVehicle0);
+    call.leave(v1, as<TheGame>(call.reg(v0) - 0x1b3dd4)->viewVehicle[0]);
     call.move(a0, s4);
     call.leave(v0, 0x500000);
     call.leave(s1, call.reg(s7) - 0x5268);
@@ -3750,7 +3752,7 @@ selected:
     call.leave(a0, 0);
     if (call.callGuest(8, kSetMenuFont, kFirstItemFont)) return;
 firstItemFont:
-    call.leave(a3, call.read<uint32_t>(call.sp() + 0x20));
+    call.leave(a3, as<Display34PlayResultsFrame>(call.sp())->item0Text);
     call.leave(a0, 0);
     call.leave(a1, 0x140);
     call.leave(a2, 0x7f);
@@ -3759,7 +3761,7 @@ firstItem:
     call.leave(a0, 1);
     if (call.callGuest(8, kSetMenuFont, kSecondItemFont)) return;
 secondItemFont:
-    call.leave(a3, call.read<uint32_t>(call.sp() + 0x24));
+    call.leave(a3, as<Display34PlayResultsFrame>(call.sp())->item1Text);
     call.leave(a0, 0);
     call.leave(a1, 0x140);
     call.leave(a2, 0x8a);
@@ -3768,7 +3770,7 @@ secondItem:
     call.leave(a0, 2);
     if (call.callGuest(8, kSetMenuFont, kThirdItemFont)) return;
 thirdItemFont:
-    call.leave(a3, call.read<uint32_t>(call.sp() + 0x28));
+    call.leave(a3, as<Display34PlayResultsFrame>(call.sp())->item2Text);
     call.leave(a0, 0);
     call.leave(a1, 0x140);
     call.leave(a2, 0x95);
@@ -3776,7 +3778,7 @@ thirdItemFont:
 thirdItem:
      if (call.callGuest(8, kSetTitleFont, kTitleFont)) return;
 titleFont:
-    call.leave(a3, call.read<uint32_t>(call.sp() + 0x2c));
+    call.leave(a3, as<Display34PlayResultsFrame>(call.sp())->titleText);
     call.leave(a0, 0);
     call.leave(a1, 0x140);
     call.leave(a2, 0x6e);
@@ -3823,7 +3825,7 @@ clearStats:
     call.leave(a2, static_cast<int64_t>(call.reg64(a3)) < static_cast<int64_t>(call.reg64(s6)));
     call.leave(v0, call.reg(v0) + call.reg(a0));
     // type: v0 TheGame 0x1b0000
-    call.leave(v1, as<TheGame>(call.reg(v0) - 0x1b0000)->viewVehicle0);
+    call.leave(v1, as<TheGame>(call.reg(v0) - 0x1b0000)->viewVehicle[0]);
     call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(v1), call.reg(t0)));
     call.leave(s3, call.reg(v0) + call.reg(a1));
     // type: s3 Vehicle 0x0
@@ -3846,7 +3848,7 @@ notRestart:
         if (c)
             goto notQuit;
     }
-    call.leave(v1, call.read<uint32_t>(call.sp() + 0x60));
+    call.leave(v1, as<Display34PlayResultsFrame>(call.sp())->overlay);
     call.leave(v0, 0xb);
     sdata->gCurrentMenuSelection = 0;
     call.write<uint32_t>(call.reg(v1), call.reg(v0));
@@ -3982,10 +3984,10 @@ TMB_ROUTINE(0x164eb8, "twoPBattleEnd__FP13_shellOverlay", calls, none)
     call.leave64(v1, tmb::decomp::lifted::ldr(call, call.reg(t2), call.reg64(v1)));
     call.leave64(t0, tmb::decomp::lifted::ldl(call, (call.reg(t2) + 0xf), call.reg64(t0)));
     call.leave64(t0, tmb::decomp::lifted::ldr(call, (call.reg(t2) + 8), call.reg64(t0)));
-    tmb::decomp::lifted::sdl(call, (call.sp() + 0x37), call.reg64(v1));
-    tmb::decomp::lifted::sdr(call, (call.sp() + 0x30), call.reg64(v1));
-    tmb::decomp::lifted::sdl(call, (call.sp() + 0x3f), call.reg64(t0));
-    tmb::decomp::lifted::sdr(call, (call.sp() + 0x38), call.reg64(t0));
+    tmb::decomp::lifted::sdl(call, (call.sp() + offsetof(TwoPBattleEndFrame, item1TextLastByte)), call.reg64(v1));
+    tmb::decomp::lifted::sdr(call, (call.sp() + offsetof(TwoPBattleEndFrame, item0Text)), call.reg64(v1));
+    tmb::decomp::lifted::sdl(call, (call.sp() + offsetof(TwoPBattleEndFrame, titleTextLastByte)), call.reg64(t0));
+    tmb::decomp::lifted::sdr(call, (call.sp() + offsetof(TwoPBattleEndFrame, item2Text)), call.reg64(t0));
     call.leave(a3, 0x6e);
     if (call.callGuest(8, kFontSetColor, kGrey)) return;
 grey:
@@ -4076,7 +4078,7 @@ row:
     call.leave(v0, call.reg(v0) + call.reg(s2));
     call.leave(s1, call.reg(s4) << 4);
     // type: v0 TheGame 0x1b3dd4
-    call.leave(v1, as<TheGame>(call.reg(v0) - 0x1b3dd4)->viewVehicle0);
+    call.leave(v1, as<TheGame>(call.reg(v0) - 0x1b3dd4)->viewVehicle[0]);
     call.leave(a3, call.reg(s6) + 0x64a0);
     call.leave(s1, call.reg(s1) - call.reg(s4));
     call.leave(a0, 0);
@@ -4158,7 +4160,7 @@ selected:
     call.leave(a0, 0);
     if (call.callGuest(8, kSetMenuFont, kFirstItemFont)) return;
 firstItemFont:
-    call.leave(a3, call.read<uint32_t>(call.sp() + 0x30));
+    call.leave(a3, as<TwoPBattleEndFrame>(call.sp())->item0Text);
     call.leave(a0, 0);
     call.leave(a1, 0x140);
     call.leave(a2, 0x7a);
@@ -4167,7 +4169,7 @@ firstItem:
     call.leave(a0, 1);
     if (call.callGuest(8, kSetMenuFont, kSecondItemFont)) return;
 secondItemFont:
-    call.leave(a3, call.read<uint32_t>(call.sp() + 0x34));
+    call.leave(a3, as<TwoPBattleEndFrame>(call.sp())->item1Text);
     call.leave(a0, 0);
     call.leave(a1, 0x140);
     call.leave(a2, 0x85);
@@ -4176,7 +4178,7 @@ secondItem:
     call.leave(a0, 2);
     if (call.callGuest(8, kSetMenuFont, kThirdItemFont)) return;
 thirdItemFont:
-    call.leave(a3, call.read<uint32_t>(call.sp() + 0x38));
+    call.leave(a3, as<TwoPBattleEndFrame>(call.sp())->item2Text);
     call.leave(a0, 0);
     call.leave(a1, 0x140);
     call.leave(a2, 0x90);
@@ -4186,14 +4188,14 @@ thirdItem:
 titleFont:
     call.leave(v0, sdata->shell);
     call.leave(a1, call.reg(s7) - 0x7c78);
-    call.leave(a0, call.read<uint32_t>(call.sp() + 0x3c));
+    call.leave(a0, as<TwoPBattleEndFrame>(call.sp())->titleText);
     call.leave(v0, call.reg(v0) + call.reg(s0));
     // type: v0 ShellInfo 0x18000
     call.leave(a2, as<ShellInfo>(call.reg(v0) - 0x18000)->roundWinner);
     call.leave(a2, call.reg(a2) + 1);
     if (call.callGuest(8, kSprintf, kWinnerText)) return;
 winnerText:
-    call.leave(a3, call.read<uint32_t>(call.sp() + 0x3c));
+    call.leave(a3, as<TwoPBattleEndFrame>(call.sp())->titleText);
     call.leave(a0, 0);
     call.leave(a1, 0x140);
     call.leave(a2, 0x69);
@@ -4403,22 +4405,22 @@ TMB_ROUTINE(0x165ae8, "selectNext34PlayLevel__FP13_shellOverlay", calls, none)
     call.leave64(t0, tmb::decomp::lifted::ldr(call, (call.reg(t2) + 8), call.reg64(t0)));
     call.leave64(t1, tmb::decomp::lifted::ldl(call, (call.reg(t2) + 0x17), call.reg64(t1)));
     call.leave64(t1, tmb::decomp::lifted::ldr(call, (call.reg(t2) + 0x10), call.reg64(t1)));
-    tmb::decomp::lifted::sdl(call, (call.sp() + 7), call.reg64(v1));
+    tmb::decomp::lifted::sdl(call, (call.sp() + offsetof(SelectNext34PlayLevelFrame, item1TextLastByte)), call.reg64(v1));
     tmb::decomp::lifted::sdr(call, call.sp(), call.reg64(v1));
-    tmb::decomp::lifted::sdl(call, (call.sp() + 0xf), call.reg64(t0));
-    tmb::decomp::lifted::sdr(call, (call.sp() + 8), call.reg64(t0));
-    tmb::decomp::lifted::sdl(call, (call.sp() + 0x17), call.reg64(t1));
-    tmb::decomp::lifted::sdr(call, (call.sp() + 0x10), call.reg64(t1));
+    tmb::decomp::lifted::sdl(call, (call.sp() + offsetof(SelectNext34PlayLevelFrame, item3TextLastByte)), call.reg64(t0));
+    tmb::decomp::lifted::sdr(call, (call.sp() + offsetof(SelectNext34PlayLevelFrame, item2Text)), call.reg64(t0));
+    tmb::decomp::lifted::sdl(call, (call.sp() + offsetof(SelectNext34PlayLevelFrame, item5TextLastByte)), call.reg64(t1));
+    tmb::decomp::lifted::sdr(call, (call.sp() + offsetof(SelectNext34PlayLevelFrame, item4Text)), call.reg64(t1));
     call.leave64(v1, tmb::decomp::lifted::ldl(call, (call.reg(t2) + 0x1f), call.reg64(v1)));
     call.leave64(v1, tmb::decomp::lifted::ldr(call, (call.reg(t2) + 0x18), call.reg64(v1)));
     call.leave64(t0, tmb::decomp::lifted::ldl(call, (call.reg(t2) + 0x27), call.reg64(t0)));
     call.leave64(t0, tmb::decomp::lifted::ldr(call, (call.reg(t2) + 0x20), call.reg64(t0)));
     call.leave(t1, call.read<uint32_t>(call.reg(t2) + 0x28));
-    tmb::decomp::lifted::sdl(call, (call.sp() + 0x1f), call.reg64(v1));
-    tmb::decomp::lifted::sdr(call, (call.sp() + 0x18), call.reg64(v1));
-    tmb::decomp::lifted::sdl(call, (call.sp() + 0x27), call.reg64(t0));
-    tmb::decomp::lifted::sdr(call, (call.sp() + 0x20), call.reg64(t0));
-    call.write<uint32_t>(call.sp() + 0x28, call.reg(t1));
+    tmb::decomp::lifted::sdl(call, (call.sp() + offsetof(SelectNext34PlayLevelFrame, item7TextLastByte)), call.reg64(v1));
+    tmb::decomp::lifted::sdr(call, (call.sp() + offsetof(SelectNext34PlayLevelFrame, item6Text)), call.reg64(v1));
+    tmb::decomp::lifted::sdl(call, (call.sp() + offsetof(SelectNext34PlayLevelFrame, item9TextLastByte)), call.reg64(t0));
+    tmb::decomp::lifted::sdr(call, (call.sp() + offsetof(SelectNext34PlayLevelFrame, item8Text)), call.reg64(t0));
+    as<SelectNext34PlayLevelFrame>(call.sp())->titleText = call.reg(t1);
     call.leave(v0, call.reg(a2) + call.reg(v0));
     // type: v0 ShellInfo 0x1a1cc
     call.leave(v1, as<ShellInfo>(call.reg(v0) - 0x1a1cc)->levelLocked[0]);
@@ -4429,7 +4431,7 @@ TMB_ROUTINE(0x165ae8, "selectNext34PlayLevel__FP13_shellOverlay", calls, none)
     }
     call.leave(v0, 0x4f0000);
     call.leave(v0, call.reg(v0) - 0x7aa0);
-    call.write<uint32_t>(call.sp() + 0x14, call.reg(v0));
+    as<SelectNext34PlayLevelFrame>(call.sp())->item5Text = call.reg(v0);
     call.leave(v0, as<GameData>(call.reg(a3) - 0x2117e8)->mapMenu2LevelNum[6]);
 toItem6:
     call.leave(v0, call.reg(v0) << 2);
@@ -4443,7 +4445,7 @@ toItem6:
     }
     call.leave(v0, 0x4f0000);
     call.leave(v0, call.reg(v0) - 0x7a88);
-    call.write<uint32_t>(call.sp() + 0x18, call.reg(v0));
+    as<SelectNext34PlayLevelFrame>(call.sp())->item6Text = call.reg(v0);
     call.leave(v0, as<GameData>(call.reg(a3) - 0x2117e8)->mapMenu2LevelNum[7]);
 toItem7:
     call.leave(v0, call.reg(v0) << 2);
@@ -4457,7 +4459,7 @@ toItem7:
     }
     call.leave(v0, 0x4f0000);
     call.leave(v0, call.reg(v0) - 0x7a70);
-    call.write<uint32_t>(call.sp() + 0x1c, call.reg(v0));
+    as<SelectNext34PlayLevelFrame>(call.sp())->item7Text = call.reg(v0);
     call.leave(v0, as<GameData>(call.reg(a3) - 0x2117e8)->mapMenu2LevelNum[8]);
 toItem8:
     call.leave(v0, call.reg(v0) << 2);
@@ -4471,7 +4473,7 @@ toItem8:
     }
     call.leave(v0, 0x4f0000);
     call.leave(v0, call.reg(v0) - 0x7a60);
-    call.write<uint32_t>(call.sp() + 0x20, call.reg(v0));
+    as<SelectNext34PlayLevelFrame>(call.sp())->item8Text = call.reg(v0);
     call.leave(v0, as<GameData>(call.reg(a3) - 0x2117e8)->mapMenu2LevelNum[9]);
 toItem9:
     call.leave(v0, call.reg(v0) << 2);
@@ -4486,7 +4488,7 @@ toItem9:
     }
     call.leave(v0, 0x4f0000);
     call.leave(v0, call.reg(v0) - 0x7a28);
-    call.write<uint32_t>(call.sp() + 0x24, call.reg(v0));
+    as<SelectNext34PlayLevelFrame>(call.sp())->item9Text = call.reg(v0);
 menu:
     call.leave(a1, 0xffffffff);
     if (call.callGuest(8, kGetCurrentLevelMenuSelection, kSelected)) return;
@@ -4495,7 +4497,7 @@ selected:
     call.leave(a0, 0);
     if (call.callGuest(8, kSetLevelMenuFont, kItem1Font)) return;
 item1Font:
-    call.leave(a3, call.read<uint32_t>(call.sp()));
+    call.leave(a3, as<SelectNext34PlayLevelFrame>(call.sp())->item0Text);
     call.leave(a0, 0);
     call.leave(a1, 0x140);
     call.leave(a2, 0x44);
@@ -4504,7 +4506,7 @@ item1:
     call.leave(a0, 1);
     if (call.callGuest(8, kSetLevelMenuFont, kItem2Font)) return;
 item2Font:
-    call.leave(a3, call.read<uint32_t>(call.sp() + 4));
+    call.leave(a3, as<SelectNext34PlayLevelFrame>(call.sp())->item1Text);
     call.leave(a0, 0);
     call.leave(a1, 0x140);
     call.leave(a2, 0x4e);
@@ -4513,7 +4515,7 @@ item2:
     call.leave(a0, 2);
     if (call.callGuest(8, kSetLevelMenuFont, kItem3Font)) return;
 item3Font:
-    call.leave(a3, call.read<uint32_t>(call.sp() + 8));
+    call.leave(a3, as<SelectNext34PlayLevelFrame>(call.sp())->item2Text);
     call.leave(a0, 0);
     call.leave(a1, 0x140);
     call.leave(a2, 0x58);
@@ -4522,7 +4524,7 @@ item3:
     call.leave(a0, 3);
     if (call.callGuest(8, kSetLevelMenuFont, kItem4Font)) return;
 item4Font:
-    call.leave(a3, call.read<uint32_t>(call.sp() + 0xc));
+    call.leave(a3, as<SelectNext34PlayLevelFrame>(call.sp())->item3Text);
     call.leave(a0, 0);
     call.leave(a1, 0x140);
     call.leave(a2, 0x62);
@@ -4531,7 +4533,7 @@ item4:
     call.leave(a0, 4);
     if (call.callGuest(8, kSetLevelMenuFont, kItem5Font)) return;
 item5Font:
-    call.leave(a3, call.read<uint32_t>(call.sp() + 0x10));
+    call.leave(a3, as<SelectNext34PlayLevelFrame>(call.sp())->item4Text);
     call.leave(a0, 0);
     call.leave(a1, 0x140);
     call.leave(a2, 0x6c);
@@ -4540,7 +4542,7 @@ item5:
     call.leave(a0, 5);
     if (call.callGuest(8, kSetLevelMenuFont, kItem6Font)) return;
 item6Font:
-    call.leave(a3, call.read<uint32_t>(call.sp() + 0x14));
+    call.leave(a3, as<SelectNext34PlayLevelFrame>(call.sp())->item5Text);
     call.leave(a0, 0);
     call.leave(a1, 0x140);
     call.leave(a2, 0x76);
@@ -4549,7 +4551,7 @@ item6:
     call.leave(a0, 6);
     if (call.callGuest(8, kSetLevelMenuFont, kItem7Font)) return;
 item7Font:
-    call.leave(a3, call.read<uint32_t>(call.sp() + 0x18));
+    call.leave(a3, as<SelectNext34PlayLevelFrame>(call.sp())->item6Text);
     call.leave(a0, 0);
     call.leave(a1, 0x140);
     call.leave(a2, 0x80);
@@ -4558,7 +4560,7 @@ item7:
     call.leave(a0, 7);
     if (call.callGuest(8, kSetLevelMenuFont, kItem8Font)) return;
 item8Font:
-    call.leave(a3, call.read<uint32_t>(call.sp() + 0x1c));
+    call.leave(a3, as<SelectNext34PlayLevelFrame>(call.sp())->item7Text);
     call.leave(a0, 0);
     call.leave(a1, 0x140);
     call.leave(a2, 0x8a);
@@ -4567,7 +4569,7 @@ item8:
     call.leave(a0, 8);
     if (call.callGuest(8, kSetLevelMenuFont, kItem9Font)) return;
 item9Font:
-    call.leave(a3, call.read<uint32_t>(call.sp() + 0x20));
+    call.leave(a3, as<SelectNext34PlayLevelFrame>(call.sp())->item8Text);
     call.leave(a0, 0);
     call.leave(a1, 0x140);
     call.leave(a2, 0x94);
@@ -4576,7 +4578,7 @@ item9:
     call.leave(a0, 9);
     if (call.callGuest(8, kSetLevelMenuFont, kItem10Font)) return;
 item10Font:
-    call.leave(a3, call.read<uint32_t>(call.sp() + 0x24));
+    call.leave(a3, as<SelectNext34PlayLevelFrame>(call.sp())->item9Text);
     call.leave(a0, 0);
     call.leave(a1, 0x140);
     call.leave(a2, 0x9e);
@@ -4614,7 +4616,7 @@ helpGrey:
 backShown:
      if (call.callGuest(8, kSetTitleFont, kTitleFont)) return;
 titleFont:
-    call.leave(a3, call.read<uint32_t>(call.sp() + 0x28));
+    call.leave(a3, as<SelectNext34PlayLevelFrame>(call.sp())->titleText);
     call.leave(a0, 0);
     call.leave(a1, 0x140);
     call.leave(a2, 0x32);
@@ -4914,13 +4916,13 @@ TMB_ROUTINE(0x164078, "display34TeamResults__FP13_shellOverlay", calls, none)
     }
     call.open64(0x130, {{s5, 0xe0}, {s4, 0xd0}, {s3, 0xc0}, {s2, 0xb0}, {ra, 0x120}, {fp, 0x110}, {s7, 0x100}, {s6, 0xf0}, {s1, 0xa0}});
     call.leave(a1, 0);
-    call.write<uint32_t>(call.sp() + 0x80, call.reg(a0));
+    as<Display34TeamResultsFrame>(call.sp())->overlay = call.reg(a0);
     call.leave(a2, 8);
     call.move(a0, sp);
-    call.write<uint64_t>(call.sp() + 0x90, call.reg64(s0));
+    as<Display34TeamResultsFrame>(call.sp())->savedS0 = call.reg64(s0);
     if (call.callGuest(8, kMemset, kRanksCleared)) return;
 ranksCleared:
-    call.write<uint32_t>(call.sp() + 0x84, 0);
+    as<Display34TeamResultsFrame>(call.sp())->tie = 0;
     call.leave(a0, 0x4f0000);
     call.leave(v0, sdata->shell);
     call.leave(v1, 0x10000);
@@ -4929,12 +4931,12 @@ ranksCleared:
     call.leave64(a1, tmb::decomp::lifted::ldr(call, call.reg(t0), call.reg64(a1)));
     call.leave64(a2, tmb::decomp::lifted::ldl(call, (call.reg(t0) + 0xf), call.reg64(a2)));
     call.leave64(a2, tmb::decomp::lifted::ldr(call, (call.reg(t0) + 8), call.reg64(a2)));
-    tmb::decomp::lifted::sdl(call, (call.sp() + 0x47), call.reg64(a1));
-    tmb::decomp::lifted::sdr(call, (call.sp() + 0x40), call.reg64(a1));
-    tmb::decomp::lifted::sdl(call, (call.sp() + 0x4f), call.reg64(a2));
-    tmb::decomp::lifted::sdr(call, (call.sp() + 0x48), call.reg64(a2));
+    tmb::decomp::lifted::sdl(call, (call.sp() + offsetof(Display34TeamResultsFrame, item1TextLastByte)), call.reg64(a1));
+    tmb::decomp::lifted::sdr(call, (call.sp() + offsetof(Display34TeamResultsFrame, item0Text)), call.reg64(a1));
+    tmb::decomp::lifted::sdl(call, (call.sp() + offsetof(Display34TeamResultsFrame, titleTextLastByte)), call.reg64(a2));
+    tmb::decomp::lifted::sdr(call, (call.sp() + offsetof(Display34TeamResultsFrame, item2Text)), call.reg64(a2));
     call.leave64(v1, call.reg64(v1) | 0x8000ull);
-    call.leave(s2, call.sp() + 0x50);
+    call.leave(s2, call.sp() + offsetof(Display34TeamResultsFrame, teamKills));
     call.leave(v0, call.reg(v0) + call.reg(v1));
     call.move(a0, s2);
     // type: v0 ShellInfo 0x18000
@@ -4943,13 +4945,13 @@ ranksCleared:
     call.leave(a2, 8);
     if (call.callGuest(8, kMemset, kKillsCleared)) return;
 killsCleared:
-    call.leave(s3, call.sp() + 0x60);
+    call.leave(s3, call.sp() + offsetof(Display34TeamResultsFrame, whiteDeaths));
     call.leave(a1, 0);
     call.move(a0, s3);
     call.leave(a2, 8);
     if (call.callGuest(8, kMemset, kDeathsCleared)) return;
 deathsCleared:
-    call.leave(s4, call.sp() + 0x70);
+    call.leave(s4, call.sp() + offsetof(Display34TeamResultsFrame, whiteHitPoints));
     call.leave(a1, 0);
     call.move(a0, s4);
     call.leave(a2, 8);
@@ -4963,7 +4965,7 @@ hitPointsCleared:
     call.leave(t3, sdata->game);
     call.leave(s7, 0x500000);
     call.leave(fp, 0x500000);
-    call.leave(s1, call.sp() + 0x10);
+    call.leave(s1, call.sp() + offsetof(Display34TeamResultsFrame, rowText));
 player:
     call.leave(v0, 0x1b0000);
     call.leave(v1, 0x10000);
@@ -4974,7 +4976,7 @@ player:
     call.leave(v0, call.reg(v0) + call.reg(a0));
     call.leave(v1, call.reg(t4) + call.reg(v1));
     // type: v0 TheGame 0x1b3dd4
-    call.leave(a1, as<TheGame>(call.reg(v0) - 0x1b3dd4)->viewVehicle0);
+    call.leave(a1, as<TheGame>(call.reg(v0) - 0x1b3dd4)->viewVehicle[0]);
     call.leave(v1, call.reg(v1) + call.reg(a0));
     // type: v1 ShellInfo 0x1a320
     call.leave(a0, as<ShellInfo>(call.reg(v1) - 0x1a320)->playerTeam[0]);
@@ -5014,7 +5016,7 @@ noPlayers:
     call.leave(s6, 0x500000);
     call.leave(s7, 0x500000);
     call.leave(fp, 0x500000);
-    call.leave(s1, call.sp() + 0x10);
+    call.leave(s1, call.sp() + offsetof(Display34TeamResultsFrame, rowText));
     call.leave(v0, 0x10000);
 toCap:
     call.move(a2, s3);
@@ -5059,24 +5061,24 @@ nextCap:
     call.leave(a1, 0x1e);
     if (call.callGuest(8, kFontSetSize, kTitleSize)) return;
 titleSize:
-    call.leave(v1, call.read<uint32_t>(call.sp() + 0x60));
-    call.leave(v0, call.read<uint32_t>(call.sp() + 0x64));
+    call.leave(v1, as<Display34TeamResultsFrame>(call.sp())->whiteDeaths);
+    call.leave(v0, as<Display34TeamResultsFrame>(call.sp())->greenDeaths);
     call.leave(s0, 1);
     if (call.reg64(v1) != call.reg64(v0))
         goto notTie;
-    call.leave(v1, call.read<uint32_t>(call.sp() + 0x70));
-    call.leave(v0, call.read<uint32_t>(call.sp() + 0x74));
+    call.leave(v1, as<Display34TeamResultsFrame>(call.sp())->whiteHitPoints);
+    call.leave(v0, as<Display34TeamResultsFrame>(call.sp())->greenHitPoints);
     call.leave(v0, static_cast<int64_t>(call.reg64(v0)) < static_cast<int64_t>(call.reg64(v1)));
     if (call.reg64(v0) == 0)
     {
-        call.write<uint32_t>(call.sp(), call.reg(s0));
+        as<Display34TeamResultsFrame>(call.sp())->whiteRank = call.reg(s0);
         goto whiteFirst;
     }
-    call.write<uint32_t>(call.sp() + 4, call.reg(s0));
-    call.write<uint32_t>(call.sp(), 0);
+    as<Display34TeamResultsFrame>(call.sp())->greenRank = call.reg(s0);
+    as<Display34TeamResultsFrame>(call.sp())->whiteRank = 0;
     goto tie;
 whiteFirst:
-    call.write<uint32_t>(call.sp() + 4, 0);
+    as<Display34TeamResultsFrame>(call.sp())->greenRank = 0;
 tie:
     call.leave(a0, 0);
     call.leave(a1, 0x64);
@@ -5086,7 +5088,7 @@ tie:
 tieColour:
     call.leave(a1, 1);
     call.leave(a0, 0);
-    call.write<uint32_t>(call.sp() + 0x84, call.reg(a1));
+    as<Display34TeamResultsFrame>(call.sp())->tie = call.reg(a1);
     call.leave(a2, 0x78);
     call.leave(a1, 0x78);
     call.leave(a3, 0x78);
@@ -5126,8 +5128,8 @@ whiteColour:
     call.leave(a2, 0x14);
     if (call.callGuest(8, kFontSpritePrintCenteredXY, kWhiteWins)) return;
 whiteWins:
-    call.write<uint32_t>(call.sp(), call.reg(s0));
-    call.write<uint32_t>(call.sp() + 4, 0);
+    as<Display34TeamResultsFrame>(call.sp())->whiteRank = call.reg(s0);
+    as<Display34TeamResultsFrame>(call.sp())->greenRank = 0;
     goto table;
 toGreenWins:
     call.leave(a1, 0x1a);
@@ -5142,8 +5144,8 @@ greenColour:
     call.leave(a2, 0x14);
     if (call.callGuest(8, kFontSpritePrintCenteredXY, kGreenWins)) return;
 greenWins:
-    call.write<uint32_t>(call.sp() + 4, call.reg(s0));
-    call.write<uint32_t>(call.sp(), 0);
+    as<Display34TeamResultsFrame>(call.sp())->greenRank = call.reg(s0);
+    as<Display34TeamResultsFrame>(call.sp())->whiteRank = 0;
 table:
     call.leave(a0, 0);
 toTableSize:
@@ -5227,7 +5229,7 @@ toFirstRank:
     call.leave(a3, call.reg(v0) - 0x5230);
     if (call.callGuest(8, kFontSpritePrintXY, kFirstRank)) return;
 firstRank:
-    call.leave(v0, call.read<uint32_t>(call.sp()));
+    call.leave(v0, as<Display34TeamResultsFrame>(call.sp())->whiteRank);
     call.leave(v1, 0x500000);
     call.leave(s0, call.reg(v1) - 0x5268);
     call.move(a0, s1);
@@ -5243,7 +5245,7 @@ firstKillsText:
     call.move(a3, s1);
     if (call.callGuest(8, kFontSpritePrintXY, kFirstKills)) return;
 firstKills:
-    call.leave(v0, call.read<uint32_t>(call.sp()));
+    call.leave(v0, as<Display34TeamResultsFrame>(call.sp())->whiteRank);
     call.move(a0, s1);
     call.move(a1, s0);
     call.leave(v0, call.reg(v0) << 2);
@@ -5257,7 +5259,7 @@ firstHitPointsText:
     call.move(a3, s1);
     if (call.callGuest(8, kFontSpritePrintCenteredXY, kFirstHitPoints)) return;
 firstHitPoints:
-    call.leave(v0, call.read<uint32_t>(call.sp()));
+    call.leave(v0, as<Display34TeamResultsFrame>(call.sp())->whiteRank);
     call.move(a1, s0);
     call.move(a0, s1);
     call.leave(v0, call.reg(v0) << 2);
@@ -5287,7 +5289,7 @@ firstDeaths:
     call.leave(a2, 0x46);
     if (call.callGuest(8, kFontSpritePrintXY, kSecondGreen)) return;
 secondGreen:
-    call.leave(a1, call.read<uint32_t>(call.sp() + 0x84));
+    call.leave(a1, as<Display34TeamResultsFrame>(call.sp())->tie);
     goto toSecondRank;
 toSecondWhite:
     call.leave(a0, 0);
@@ -5296,7 +5298,7 @@ toSecondWhite:
     call.leave(a2, 0x46);
     if (call.callGuest(8, kFontSpritePrintXY, kSecondWhite)) return;
 secondWhite:
-    call.leave(a1, call.read<uint32_t>(call.sp() + 0x84));
+    call.leave(a1, as<Display34TeamResultsFrame>(call.sp())->tie);
 toSecondRank:
     if (call.reg64(a1) == 0)
     {
@@ -5310,7 +5312,7 @@ toSecondRank:
     call.leave(a2, 0x46);
     if (call.callGuest(8, kFontSpritePrintXY, kSecondTied)) return;
 secondTied:
-    call.leave(v0, call.read<uint32_t>(call.sp() + 4));
+    call.leave(v0, as<Display34TeamResultsFrame>(call.sp())->greenRank);
     goto secondStats;
 secondRankTwo:
     call.leave(a0, 0);
@@ -5319,7 +5321,7 @@ secondRankTwo:
     call.leave(a2, 0x46);
     if (call.callGuest(8, kFontSpritePrintXY, kSecondRank)) return;
 secondRank:
-    call.leave(v0, call.read<uint32_t>(call.sp() + 4));
+    call.leave(v0, as<Display34TeamResultsFrame>(call.sp())->greenRank);
 secondStats:
     call.leave(a3, 0x500000);
     call.leave(s0, call.reg(a3) - 0x5268);
@@ -5336,7 +5338,7 @@ secondKillsText:
     call.move(a3, s1);
     if (call.callGuest(8, kFontSpritePrintXY, kSecondKills)) return;
 secondKills:
-    call.leave(v0, call.read<uint32_t>(call.sp() + 4));
+    call.leave(v0, as<Display34TeamResultsFrame>(call.sp())->greenRank);
     call.move(a1, s0);
     call.move(a0, s1);
     call.leave(v0, call.reg(v0) << 2);
@@ -5350,7 +5352,7 @@ secondHitPointsText:
     call.move(a3, s1);
     if (call.callGuest(8, kFontSpritePrintCenteredXY, kSecondHitPoints)) return;
 secondHitPoints:
-    call.leave(v0, call.read<uint32_t>(call.sp() + 4));
+    call.leave(v0, as<Display34TeamResultsFrame>(call.sp())->greenRank);
     call.move(a1, s0);
     call.move(a0, s1);
     call.leave(v0, call.reg(v0) << 2);
@@ -5372,7 +5374,7 @@ selected:
     call.leave(a0, 0);
     if (call.callGuest(8, kSetMenuFont, kFirstItemFont)) return;
 firstItemFont:
-    call.leave(a3, call.read<uint32_t>(call.sp() + 0x40));
+    call.leave(a3, as<Display34TeamResultsFrame>(call.sp())->item0Text);
     call.leave(a0, 0);
     call.leave(a1, 0x140);
     call.leave(a2, 0x7d);
@@ -5381,7 +5383,7 @@ firstItem:
     call.leave(a0, 1);
     if (call.callGuest(8, kSetMenuFont, kSecondItemFont)) return;
 secondItemFont:
-    call.leave(a3, call.read<uint32_t>(call.sp() + 0x44));
+    call.leave(a3, as<Display34TeamResultsFrame>(call.sp())->item1Text);
     call.leave(a0, 0);
     call.leave(a1, 0x140);
     call.leave(a2, 0x89);
@@ -5390,7 +5392,7 @@ secondItem:
     call.leave(a0, 2);
     if (call.callGuest(8, kSetMenuFont, kThirdItemFont)) return;
 thirdItemFont:
-    call.leave(a3, call.read<uint32_t>(call.sp() + 0x48));
+    call.leave(a3, as<Display34TeamResultsFrame>(call.sp())->item2Text);
     call.leave(a0, 0);
     call.leave(a1, 0x140);
     call.leave(a2, 0x95);
@@ -5398,7 +5400,7 @@ thirdItemFont:
 thirdItem:
      if (call.callGuest(8, kSetTitleFont, kTitleFont)) return;
 titleFont:
-    call.leave(a3, call.read<uint32_t>(call.sp() + 0x4c));
+    call.leave(a3, as<Display34TeamResultsFrame>(call.sp())->titleText);
     call.leave(a0, 0);
     call.leave(a1, 0x140);
     call.leave(a2, 0x6c);
@@ -5445,7 +5447,7 @@ clearStats:
     call.leave(a2, static_cast<int64_t>(call.reg64(a3)) < static_cast<int64_t>(call.reg64(s5)));
     call.leave(v0, call.reg(v0) + call.reg(a0));
     // type: v0 TheGame 0x1b0000
-    call.leave(v1, as<TheGame>(call.reg(v0) - 0x1b0000)->viewVehicle0);
+    call.leave(v1, as<TheGame>(call.reg(v0) - 0x1b0000)->viewVehicle[0]);
     call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(v1), call.reg(t0)));
     call.leave(t1, call.reg(v0) + call.reg(a1));
     // type: t1 Vehicle 0x0
@@ -5468,7 +5470,7 @@ notRestart:
         if (c)
             goto notQuit;
     }
-    call.leave(v1, call.read<uint32_t>(call.sp() + 0x80));
+    call.leave(v1, as<Display34TeamResultsFrame>(call.sp())->overlay);
     call.leave(v0, 0xb);
     sdata->gCurrentMenuSelection = 0;
     call.write<uint32_t>(call.reg(v1), call.reg(v0));
@@ -5493,16 +5495,16 @@ restarted:
 quit:
     call.leave(v0, 0);
 done:
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x120));
-    call.leave64(fp, call.read<uint64_t>(call.sp() + 0x110));
-    call.leave64(s7, call.read<uint64_t>(call.sp() + 0x100));
-    call.leave64(s6, call.read<uint64_t>(call.sp() + 0xf0));
-    call.leave64(s5, call.read<uint64_t>(call.sp() + 0xe0));
-    call.leave64(s4, call.read<uint64_t>(call.sp() + 0xd0));
-    call.leave64(s3, call.read<uint64_t>(call.sp() + 0xc0));
-    call.leave64(s2, call.read<uint64_t>(call.sp() + 0xb0));
-    call.leave64(s1, call.read<uint64_t>(call.sp() + 0xa0));
-    call.leave64(s0, call.read<uint64_t>(call.sp() + 0x90));
+    call.leave64(ra, as<Display34TeamResultsFrame>(call.sp())->savedRa);
+    call.leave64(fp, as<Display34TeamResultsFrame>(call.sp())->savedFp);
+    call.leave64(s7, as<Display34TeamResultsFrame>(call.sp())->savedS7);
+    call.leave64(s6, as<Display34TeamResultsFrame>(call.sp())->savedS6);
+    call.leave64(s5, as<Display34TeamResultsFrame>(call.sp())->savedS5);
+    call.leave64(s4, as<Display34TeamResultsFrame>(call.sp())->savedS4);
+    call.leave64(s3, as<Display34TeamResultsFrame>(call.sp())->savedS3);
+    call.leave64(s2, as<Display34TeamResultsFrame>(call.sp())->savedS2);
+    call.leave64(s1, as<Display34TeamResultsFrame>(call.sp())->savedS1);
+    call.leave64(s0, as<Display34TeamResultsFrame>(call.sp())->savedS0);
     call.leave(sp, call.sp() + 0x130);
     return;
 }
@@ -5659,7 +5661,7 @@ TMB_ROUTINE(0x1652b8, "selectNextMultPlayBattleLevel__FP13_shellOverlay", calls,
     call.leave(s1, 9);
     call.move(a0, sp);
     call.leave64(v0, call.reg64(a2) & 0x7ull);
-    call.write<uint64_t>(call.sp() + 0x50, call.reg64(s0));
+    as<SelectNextMultPlayBattleLevelFrame>(call.sp())->savedS0 = call.reg64(s0);
     if (call.reg64(v0) == 0)
         goto aligned;
     call.leave(t1, sdata->shell);
@@ -5749,7 +5751,7 @@ copied:
     }
     call.leave(v0, 0x4f0000);
     call.leave(v0, call.reg(v0) - 0x7ae8);
-    call.write<uint32_t>(call.sp() + 0x24, call.reg(v0));
+    as<SelectNextMultPlayBattleLevelFrame>(call.sp())->item9Text = call.reg(v0);
     // type: t0 GameData 0x2117e8
     call.leave(v0, as<GameData>(call.reg(t0) - 0x2117e8)->mapMenu2LevelNum[10]);
 toItem10:
@@ -5765,7 +5767,7 @@ toItem10:
     }
     call.leave(v0, 0x4f0000);
     call.leave(v0, call.reg(v0) - 0x7ad0);
-    call.write<uint32_t>(call.sp() + 0x28, call.reg(v0));
+    as<SelectNextMultPlayBattleLevelFrame>(call.sp())->item10Text = call.reg(v0);
     // type: t0 GameData 0x2117e8
     call.leave(v0, as<GameData>(call.reg(t0) - 0x2117e8)->mapMenu2LevelNum[11]);
 toItem11:
@@ -5781,7 +5783,7 @@ toItem11:
     }
     call.leave(v0, 0x4f0000);
     call.leave(v0, call.reg(v0) - 0x7ab8);
-    call.write<uint32_t>(call.sp() + 0x2c, call.reg(v0));
+    as<SelectNextMultPlayBattleLevelFrame>(call.sp())->item11Text = call.reg(v0);
     // type: t0 GameData 0x2117e8
     call.leave(v0, as<GameData>(call.reg(t0) - 0x2117e8)->mapMenu2LevelNum[12]);
 toItem12:
@@ -5797,7 +5799,7 @@ toItem12:
     }
     call.leave(v0, 0x4f0000);
     call.leave(v0, call.reg(v0) - 0x7aa0);
-    call.write<uint32_t>(call.sp() + 0x30, call.reg(v0));
+    as<SelectNextMultPlayBattleLevelFrame>(call.sp())->item12Text = call.reg(v0);
     // type: t0 GameData 0x2117e8
     call.leave(v0, as<GameData>(call.reg(t0) - 0x2117e8)->mapMenu2LevelNum[13]);
 toItem13:
@@ -5812,7 +5814,7 @@ toItem13:
         goto toItem14;
     call.leave(v0, 0x4f0000);
     call.leave(v0, call.reg(v0) - 0x7a88);
-    call.write<uint32_t>(call.sp() + 0x34, call.reg(v0));
+    as<SelectNextMultPlayBattleLevelFrame>(call.sp())->item13Text = call.reg(v0);
 toItem14:
     // type: t0 GameData 0x2117e8
     call.leave(v0, as<GameData>(call.reg(t0) - 0x2117e8)->mapMenu2LevelNum[14]);
@@ -5828,7 +5830,7 @@ toItem14:
     }
     call.leave(v0, 0x4f0000);
     call.leave(v0, call.reg(v0) - 0x7a70);
-    call.write<uint32_t>(call.sp() + 0x38, call.reg(v0));
+    as<SelectNextMultPlayBattleLevelFrame>(call.sp())->item14Text = call.reg(v0);
     // type: t0 GameData 0x2117e8
     call.leave(v0, as<GameData>(call.reg(t0) - 0x2117e8)->mapMenu2LevelNum[15]);
 toItem15:
@@ -5844,7 +5846,7 @@ toItem15:
     }
     call.leave(v0, 0x4f0000);
     call.leave(v0, call.reg(v0) - 0x7a60);
-    call.write<uint32_t>(call.sp() + 0x3c, call.reg(v0));
+    as<SelectNextMultPlayBattleLevelFrame>(call.sp())->item15Text = call.reg(v0);
     // type: t0 GameData 0x2117e8
     call.leave(v0, as<GameData>(call.reg(t0) - 0x2117e8)->mapMenu2LevelNum[16]);
 toItem16:
@@ -5860,7 +5862,7 @@ toItem16:
     }
     call.leave(v0, 0x4f0000);
     call.leave(v0, call.reg(v0) - 0x7a40);
-    call.write<uint32_t>(call.sp() + 0x40, call.reg(v0));
+    as<SelectNextMultPlayBattleLevelFrame>(call.sp())->item16Text = call.reg(v0);
     // type: t0 GameData 0x2117e8
     call.leave(v0, as<GameData>(call.reg(t0) - 0x2117e8)->mapMenu2LevelNum[17]);
 toItem17:
@@ -5876,7 +5878,7 @@ toItem17:
     }
     call.leave(v0, 0x4f0000);
     call.leave(v0, call.reg(v0) - 0x7a28);
-    call.write<uint32_t>(call.sp() + 0x44, call.reg(v0));
+    as<SelectNextMultPlayBattleLevelFrame>(call.sp())->item17Text = call.reg(v0);
     // type: t0 GameData 0x2117e8
     call.leave(v0, as<GameData>(call.reg(t0) - 0x2117e8)->mapMenu2LevelNum[18]);
 toItem18:
@@ -5889,10 +5891,10 @@ toItem18:
         goto toTitle;
     call.leave(v0, 0x4f0000);
     call.leave(v0, call.reg(v0) - 0x7a10);
-    call.write<uint32_t>(call.sp() + 0x48, call.reg(v0));
+    as<SelectNextMultPlayBattleLevelFrame>(call.sp())->item18Text = call.reg(v0);
     call.leave(v0, call.reg(t1) + call.reg(s0));
 toTitle:
-    call.leave(a0, call.read<uint32_t>(call.sp() + 0x4c));
+    call.leave(a0, as<SelectNextMultPlayBattleLevelFrame>(call.sp())->titleText);
     // type: v0 ShellInfo 0x18000
     call.leave(a2, as<ShellInfo>(call.reg(v0) - 0x18000)->roundWinner);
     call.leave(a1, call.reg(a1) - 0x79f8);
@@ -5913,7 +5915,7 @@ selected:
     call.leave(a0, 0);
     if (call.callGuest(8, kSetLevelMenuFont, kItem1Font)) return;
 item1Font:
-    call.leave(a3, call.read<uint32_t>(call.sp()));
+    call.leave(a3, as<SelectNextMultPlayBattleLevelFrame>(call.sp())->item0Text);
     call.leave(a0, 0);
     call.leave(a1, 0x140);
     call.leave(a2, 0x1d);
@@ -5922,7 +5924,7 @@ item1:
     call.leave(a0, 1);
     if (call.callGuest(8, kSetLevelMenuFont, kItem2Font)) return;
 item2Font:
-    call.leave(a3, call.read<uint32_t>(call.sp() + 4));
+    call.leave(a3, as<SelectNextMultPlayBattleLevelFrame>(call.sp())->item1Text);
     call.leave(a0, 0);
     call.leave(a1, 0x140);
     call.leave(a2, call.reg(s4) + 0x14);
@@ -5931,7 +5933,7 @@ item2:
     call.leave(a0, 2);
     if (call.callGuest(8, kSetLevelMenuFont, kItem3Font)) return;
 item3Font:
-    call.leave(a3, call.read<uint32_t>(call.sp() + 8));
+    call.leave(a3, as<SelectNextMultPlayBattleLevelFrame>(call.sp())->item2Text);
     call.leave(a2, call.reg(s4) + 0x1d);
     call.leave(a0, 0);
     call.leave(a1, 0x140);
@@ -5940,7 +5942,7 @@ item3:
     call.leave(a0, 3);
     if (call.callGuest(8, kSetLevelMenuFont, kItem4Font)) return;
 item4Font:
-    call.leave(a3, call.read<uint32_t>(call.sp() + 0xc));
+    call.leave(a3, as<SelectNextMultPlayBattleLevelFrame>(call.sp())->item3Text);
     call.leave(a0, 0);
     call.leave(a1, 0x140);
     call.leave(a2, call.reg(s6) + 0x14);
@@ -5949,7 +5951,7 @@ item4:
     call.leave(a0, 4);
     if (call.callGuest(8, kSetLevelMenuFont, kItem5Font)) return;
 item5Font:
-    call.leave(a3, call.read<uint32_t>(call.sp() + 0x10));
+    call.leave(a3, as<SelectNextMultPlayBattleLevelFrame>(call.sp())->item4Text);
     call.leave(a2, call.reg(s6) + 0x1d);
     call.leave(a0, 0);
     call.leave(a1, 0x140);
@@ -5959,7 +5961,7 @@ item5:
     if (call.callGuest(8, kSetLevelMenuFont, kItem6Font)) return;
 item6Font:
     call.leave(a2, 6);
-    call.leave(a3, call.read<uint32_t>(call.sp() + 0x14));
+    call.leave(a3, as<SelectNextMultPlayBattleLevelFrame>(call.sp())->item5Text);
     call.leave64(a2, bozo::mult(ctx->hi, ctx->lo, call.reg(s1), call.reg(a2)));
     call.leave(a0, 0);
     call.leave(a1, 0x140);
@@ -5969,7 +5971,7 @@ item6:
     call.leave(a0, 6);
     if (call.callGuest(8, kSetLevelMenuFont, kItem7Font)) return;
 item7Font:
-    call.leave(a3, call.read<uint32_t>(call.sp() + 0x18));
+    call.leave(a3, as<SelectNextMultPlayBattleLevelFrame>(call.sp())->item6Text);
     call.leave(a0, 0);
     call.leave(a1, 0x140);
     call.leave(a2, call.reg(s5) + 0xb);
@@ -5978,7 +5980,7 @@ item7:
     call.leave(a0, 7);
     if (call.callGuest(8, kSetLevelMenuFont, kItem8Font)) return;
 item8Font:
-    call.leave(a3, call.read<uint32_t>(call.sp() + 0x1c));
+    call.leave(a3, as<SelectNextMultPlayBattleLevelFrame>(call.sp())->item7Text);
     call.leave(a0, 0);
     call.leave(a1, 0x140);
     call.leave64(a2, call.reg64(s5) | 0x14ull);
@@ -5987,7 +5989,7 @@ item8:
     call.leave(a0, 8);
     if (call.callGuest(8, kSetLevelMenuFont, kItem9Font)) return;
 item9Font:
-    call.leave(a3, call.read<uint32_t>(call.sp() + 0x20));
+    call.leave(a3, as<SelectNextMultPlayBattleLevelFrame>(call.sp())->item8Text);
     call.leave(a2, call.reg(s5) + 0x1d);
     call.leave(a0, 0);
     call.leave(a1, 0x140);
@@ -5997,7 +5999,7 @@ item9:
     if (call.callGuest(8, kSetLevelMenuFont, kItem10Font)) return;
 item10Font:
     call.leave(a2, 0xa);
-    call.leave(a3, call.read<uint32_t>(call.sp() + 0x24));
+    call.leave(a3, as<SelectNextMultPlayBattleLevelFrame>(call.sp())->item9Text);
     call.leave64(a2, bozo::mult(ctx->hi, ctx->lo, call.reg(s1), call.reg(a2)));
     call.leave(a0, 0);
     call.leave(a1, 0x140);
@@ -6008,7 +6010,7 @@ item10:
     if (call.callGuest(8, kSetLevelMenuFont, kItem11Font)) return;
 item11Font:
     call.leave(a2, 0xb);
-    call.leave(a3, call.read<uint32_t>(call.sp() + 0x28));
+    call.leave(a3, as<SelectNextMultPlayBattleLevelFrame>(call.sp())->item10Text);
     call.leave64(a2, bozo::mult(ctx->hi, ctx->lo, call.reg(s1), call.reg(a2)));
     call.leave(a0, 0);
     call.leave(a1, 0x140);
@@ -6019,7 +6021,7 @@ item11:
     if (call.callGuest(8, kSetLevelMenuFont, kItem12Font)) return;
 item12Font:
     call.leave(a2, 0xc);
-    call.leave(a3, call.read<uint32_t>(call.sp() + 0x2c));
+    call.leave(a3, as<SelectNextMultPlayBattleLevelFrame>(call.sp())->item11Text);
     call.leave64(a2, bozo::mult(ctx->hi, ctx->lo, call.reg(s1), call.reg(a2)));
     call.leave(a0, 0);
     call.leave(a1, 0x140);
@@ -6030,7 +6032,7 @@ item12:
     if (call.callGuest(8, kSetLevelMenuFont, kItem13Font)) return;
 item13Font:
     call.leave(a2, 0xd);
-    call.leave(a3, call.read<uint32_t>(call.sp() + 0x30));
+    call.leave(a3, as<SelectNextMultPlayBattleLevelFrame>(call.sp())->item12Text);
     call.leave64(a2, bozo::mult(ctx->hi, ctx->lo, call.reg(s1), call.reg(a2)));
     call.leave(a0, 0);
     call.leave(a1, 0x140);
@@ -6041,7 +6043,7 @@ item13:
     if (call.callGuest(8, kSetLevelMenuFont, kItem14Font)) return;
 item14Font:
     call.leave(a2, 0xe);
-    call.leave(a3, call.read<uint32_t>(call.sp() + 0x34));
+    call.leave(a3, as<SelectNextMultPlayBattleLevelFrame>(call.sp())->item13Text);
     call.leave64(a2, bozo::mult(ctx->hi, ctx->lo, call.reg(s1), call.reg(a2)));
     call.leave(a0, 0);
     call.leave(a1, 0x140);
@@ -6051,7 +6053,7 @@ item14:
     call.leave(a0, 0xe);
     if (call.callGuest(8, kSetLevelMenuFont, kItem15Font)) return;
 item15Font:
-    call.leave(a3, call.read<uint32_t>(call.sp() + 0x38));
+    call.leave(a3, as<SelectNextMultPlayBattleLevelFrame>(call.sp())->item14Text);
     call.leave(a0, 0);
     call.leave(a1, 0x140);
     call.leave64(a2, call.reg64(s7) | 0xbull);
@@ -6060,7 +6062,7 @@ item15:
     call.leave(a0, 0xf);
     if (call.callGuest(8, kSetLevelMenuFont, kItem16Font)) return;
 item16Font:
-    call.leave(a3, call.read<uint32_t>(call.sp() + 0x3c));
+    call.leave(a3, as<SelectNextMultPlayBattleLevelFrame>(call.sp())->item15Text);
     call.leave(a0, 0);
     call.leave(a1, 0x140);
     call.leave(a2, call.reg(s7) + 0x14);
@@ -6069,7 +6071,7 @@ item16:
     call.leave(a0, 0x10);
     if (call.callGuest(8, kSetLevelMenuFont, kItem17Font)) return;
 item17Font:
-    call.leave(a3, call.read<uint32_t>(call.sp() + 0x40));
+    call.leave(a3, as<SelectNextMultPlayBattleLevelFrame>(call.sp())->item16Text);
     call.leave(a2, call.reg(s7) + 0x1d);
     call.leave(a0, 0);
     call.leave(a1, 0x140);
@@ -6079,7 +6081,7 @@ item17:
     if (call.callGuest(8, kSetLevelMenuFont, kItem18Font)) return;
 item18Font:
     call.leave(a2, 0x12);
-    call.leave(a3, call.read<uint32_t>(call.sp() + 0x44));
+    call.leave(a3, as<SelectNextMultPlayBattleLevelFrame>(call.sp())->item17Text);
     call.leave64(a2, bozo::mult(ctx->hi, ctx->lo, call.reg(s1), call.reg(a2)));
     call.leave(a0, 0);
     call.leave(a1, 0x140);
@@ -6090,7 +6092,7 @@ item18:
     if (call.callGuest(8, kSetLevelMenuFont, kItem19Font)) return;
 item19Font:
     call.leave(a2, 0x13);
-    call.leave(a3, call.read<uint32_t>(call.sp() + 0x48));
+    call.leave(a3, as<SelectNextMultPlayBattleLevelFrame>(call.sp())->item18Text);
     call.leave64(a2, bozo::mult(ctx->hi, ctx->lo, call.reg(s1), call.reg(a2)));
     call.leave(a0, 0);
     call.leave(a1, 0x140);
@@ -6129,7 +6131,7 @@ helpGrey:
 backShown:
      if (call.callGuest(8, kSetTitleFont, kTitleFont)) return;
 titleFont:
-    call.leave(a3, call.read<uint32_t>(call.sp() + 0x4c));
+    call.leave(a3, as<SelectNextMultPlayBattleLevelFrame>(call.sp())->titleText);
     call.leave(a0, 0);
     call.leave(a1, 0x140);
     call.leave(a2, 0xa);
@@ -6331,16 +6333,16 @@ livesInitialised:
 stay:
     call.leave(v0, 0);
 done:
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0xe0));
-    call.leave64(fp, call.read<uint64_t>(call.sp() + 0xd0));
-    call.leave64(s7, call.read<uint64_t>(call.sp() + 0xc0));
-    call.leave64(s6, call.read<uint64_t>(call.sp() + 0xb0));
-    call.leave64(s5, call.read<uint64_t>(call.sp() + 0xa0));
-    call.leave64(s4, call.read<uint64_t>(call.sp() + 0x90));
-    call.leave64(s3, call.read<uint64_t>(call.sp() + 0x80));
-    call.leave64(s2, call.read<uint64_t>(call.sp() + 0x70));
-    call.leave64(s1, call.read<uint64_t>(call.sp() + 0x60));
-    call.leave64(s0, call.read<uint64_t>(call.sp() + 0x50));
+    call.leave64(ra, as<SelectNextMultPlayBattleLevelFrame>(call.sp())->savedRa);
+    call.leave64(fp, as<SelectNextMultPlayBattleLevelFrame>(call.sp())->savedFp);
+    call.leave64(s7, as<SelectNextMultPlayBattleLevelFrame>(call.sp())->savedS7);
+    call.leave64(s6, as<SelectNextMultPlayBattleLevelFrame>(call.sp())->savedS6);
+    call.leave64(s5, as<SelectNextMultPlayBattleLevelFrame>(call.sp())->savedS5);
+    call.leave64(s4, as<SelectNextMultPlayBattleLevelFrame>(call.sp())->savedS4);
+    call.leave64(s3, as<SelectNextMultPlayBattleLevelFrame>(call.sp())->savedS3);
+    call.leave64(s2, as<SelectNextMultPlayBattleLevelFrame>(call.sp())->savedS2);
+    call.leave64(s1, as<SelectNextMultPlayBattleLevelFrame>(call.sp())->savedS1);
+    call.leave64(s0, as<SelectNextMultPlayBattleLevelFrame>(call.sp())->savedS0);
     call.leave(sp, call.sp() + 0xf0);
     return;
 }
@@ -6520,7 +6522,7 @@ TMB_ROUTINE(0x167af8, "getCurrentMenuSelection__Fii", calls, none)
     call.leave(v0, 0xffffffff);
     call.move(s1, a0);
     call.move(s0, a1);
-    call.write<uint64_t>(call.sp() + 0x20, call.reg64(s2));
+    as<GetCurrentMenuSelectionFrame>(call.sp())->savedS2 = call.reg64(s2);
     if (call.reg64(s0) != call.reg64(v0))
         goto onePad;
     call.leave(a1, sdata->game);
@@ -6538,7 +6540,7 @@ player:
     call.leave(a1, call.reg(a1) + call.reg(v0));
     call.leave(a0, kNextButton);
     // type: a1 TheGame 0x1b0000
-    call.leave(v0, as<TheGame>(call.reg(a1) - 0x1b0000)->player0Vehicle);
+    call.leave(v0, as<TheGame>(call.reg(a1) - 0x1b0000)->playerVehicles[0]);
     // type: v0 Vehicle
     call.leave(v1, as<Vehicle>(call.reg(v0))->controller);
     call.leave(s0, as<Combo>(call.reg(v1))->padPort);
@@ -6852,7 +6854,7 @@ TMB_ROUTINE(0x166960, "pauseLevelOverlay__Fv", calls, none)
     }
     call.open64(0x110, {{ra, 0x100}, {fp, 0xf0}, {s7, 0xe0}, {s6, 0xd0}, {s5, 0xc0}, {s4, 0xb0}, {s3, 0xa0}, {s2, 0x90}, {s1, 0x80}});
     call.leave(v0, sdata->CheckingForSurety_962);
-    call.write<uint64_t>(call.sp() + 0x70, call.reg64(s0));
+    as<PauseLevelOverlayFrame>(call.sp())->savedS0 = call.reg64(s0);
     if (call.reg64(v0) == 0)
         goto menu;
     call.leave(a0, sym::CheckingForSurety_962);
@@ -6874,26 +6876,26 @@ menu:
     call.leave64(a1, tmb::decomp::lifted::ldr(call, (call.reg(a3) + 8), call.reg64(a1)));
     call.leave64(a2, tmb::decomp::lifted::ldl(call, (call.reg(a3) + 0x17), call.reg64(a2)));
     call.leave64(a2, tmb::decomp::lifted::ldr(call, (call.reg(a3) + 0x10), call.reg64(a2)));
-    tmb::decomp::lifted::sdl(call, (call.sp() + 7), call.reg64(v1));
+    tmb::decomp::lifted::sdl(call, (call.sp() + offsetof(PauseLevelOverlayFrame, quitTextLastByte)), call.reg64(v1));
     tmb::decomp::lifted::sdr(call, call.sp(), call.reg64(v1));
-    tmb::decomp::lifted::sdl(call, (call.sp() + 0xf), call.reg64(a1));
-    tmb::decomp::lifted::sdr(call, (call.sp() + 8), call.reg64(a1));
-    tmb::decomp::lifted::sdl(call, (call.sp() + 0x17), call.reg64(a2));
-    tmb::decomp::lifted::sdr(call, (call.sp() + 0x10), call.reg64(a2));
+    tmb::decomp::lifted::sdl(call, (call.sp() + offsetof(PauseLevelOverlayFrame, rearViewTextLastByte)), call.reg64(a1));
+    tmb::decomp::lifted::sdr(call, (call.sp() + offsetof(PauseLevelOverlayFrame, vibrationText)), call.reg64(a1));
+    tmb::decomp::lifted::sdl(call, (call.sp() + offsetof(PauseLevelOverlayFrame, titleTextLastByte)), call.reg64(a2));
+    tmb::decomp::lifted::sdr(call, (call.sp() + offsetof(PauseLevelOverlayFrame, tweakText)), call.reg64(a2));
     call.leave(v1, 0x500000);
     call.leave(a3, call.reg(a0) - 0x51b8); // kOnText
     call.leave64(t0, tmb::decomp::lifted::lwl(call, (call.reg(a3) + 3), call.reg64(t0)));
     call.leave64(t0, tmb::decomp::lifted::lwr(call, call.reg(a3), call.reg64(t0)));
-    tmb::decomp::lifted::swl(call, (call.sp() + 0x23), call.reg64(t0));
-    tmb::decomp::lifted::swr(call, (call.sp() + 0x20), call.reg64(t0));
+    tmb::decomp::lifted::swl(call, (call.sp() + offsetof(PauseLevelOverlayFrame, onTextLastByte)), call.reg64(t0));
+    tmb::decomp::lifted::swr(call, (call.sp() + offsetof(PauseLevelOverlayFrame, onText)), call.reg64(t0));
     call.leave(v0, sdata->savingForQuit_963);
     call.leave(a2, call.reg(v1) - 0x51b0); // kOffText
     call.leave64(t0, tmb::decomp::lifted::lwl(call, (call.reg(a2) + 3), call.reg64(t0)));
     call.leave64(t0, tmb::decomp::lifted::lwr(call, call.reg(a2), call.reg64(t0)));
     call.leave64(a0, static_cast<uint64_t>(static_cast<int8_t>(call.read<uint8_t>(call.reg(a2) + 4))));
-    tmb::decomp::lifted::swl(call, (call.sp() + 0x33), call.reg64(t0));
-    tmb::decomp::lifted::swr(call, (call.sp() + 0x30), call.reg64(t0));
-    call.write<uint8_t>(call.sp() + 0x34, call.reg(a0));
+    tmb::decomp::lifted::swl(call, (call.sp() + offsetof(PauseLevelOverlayFrame, offTextLastByte)), call.reg64(t0));
+    tmb::decomp::lifted::swr(call, (call.sp() + offsetof(PauseLevelOverlayFrame, offText)), call.reg64(t0));
+    as<PauseLevelOverlayFrame>(call.sp())->offTextEnd = call.reg(a0);
     call.leave(s0, 4);
     if (call.reg64(v0) == 0)
         goto draw;
@@ -6929,7 +6931,7 @@ gotPad:
     call.leave(a2, sdata->gPlayerThatPaused);
     call.leave(a1, 0x4f0000);
     call.leave(v0, call.reg(v0) + call.reg(v1));
-    call.leave(a0, call.read<uint32_t>(call.sp() + 0x14));
+    call.leave(a0, as<PauseLevelOverlayFrame>(call.sp())->titleText);
     // type: v0 TheGame 0x1b0000
     call.leave(v1, as<TheGame>(call.reg(v0) - 0x1b0000)->playerCount);
     call.leave(a1, call.reg(a1) - 0x7730); // kTitleFormat
@@ -6945,17 +6947,17 @@ gotVibration:
     call.leave(a1, 0x4f0000);
     if (call.reg64(v0) == 0)
         goto off;
-    call.leave(a0, call.read<uint32_t>(call.sp() + 8));
+    call.leave(a0, as<PauseLevelOverlayFrame>(call.sp())->vibrationText);
     call.leave(a1, call.reg(a1) - 0x7718); // kVibrationFormat
-    call.leave(a2, call.sp() + 0x30);
+    call.leave(a2, call.sp() + offsetof(PauseLevelOverlayFrame, offText));
     if (call.callGuest(8, kSprintf, kVibrationOn)) return;
 vibrationOn:
     call.move(a0, s0);
     goto select;
 off:
-    call.leave(a0, call.read<uint32_t>(call.sp() + 8));
+    call.leave(a0, as<PauseLevelOverlayFrame>(call.sp())->vibrationText);
     call.leave(a1, call.reg(a1) - 0x7718); // kVibrationFormat
-    call.leave(a2, call.sp() + 0x20);
+    call.leave(a2, call.sp() + offsetof(PauseLevelOverlayFrame, onText));
     if (call.callGuest(8, kSprintf, kVibrationOff)) return;
 vibrationOff:
     call.move(a0, s0);
@@ -6968,7 +6970,7 @@ gotSelection:
     call.leave(a0, 0);
     if (call.callGuest(8, kSetMenuFont, kResumeFont)) return;
 resumeFont:
-    call.leave(a3, call.read<uint32_t>(call.sp()));
+    call.leave(a3, as<PauseLevelOverlayFrame>(call.sp())->resumeText);
     call.leave(a0, 0);
     call.leave(a1, 0x140);
     call.leave(a2, 0x61);
@@ -6977,7 +6979,7 @@ resumeDrawn:
     call.leave(a0, 1);
     if (call.callGuest(8, kSetMenuFont, kQuitFont)) return;
 quitFont:
-    call.leave(a3, call.read<uint32_t>(call.sp() + 4));
+    call.leave(a3, as<PauseLevelOverlayFrame>(call.sp())->quitText);
     call.leave(a0, 0);
     call.leave(a1, 0x140);
     call.leave(a2, 0x6c);
@@ -6986,7 +6988,7 @@ quitDrawn:
     call.leave(a0, 2);
     if (call.callGuest(8, kSetMenuFont, kVibrationFont)) return;
 vibrationFont:
-    call.leave(a3, call.read<uint32_t>(call.sp() + 8));
+    call.leave(a3, as<PauseLevelOverlayFrame>(call.sp())->vibrationText);
     call.leave(a0, 0);
     call.leave(a1, 0x140);
     call.leave(a2, 0x77);
@@ -7002,7 +7004,7 @@ vibrationDrawn:
     call.leave(a0, 3);
     if (call.callGuest(8, kSetMenuFont, kRearViewFont)) return;
 rearViewFont:
-    call.leave(a3, call.read<uint32_t>(call.sp() + 0xc));
+    call.leave(a3, as<PauseLevelOverlayFrame>(call.sp())->rearViewText);
     call.leave(a0, 0);
     call.leave(a1, 0x140);
     call.leave(a2, 0x82);
@@ -7010,7 +7012,7 @@ rearViewFont:
 itemsDrawn:
      if (call.callGuest(8, kSetTitleFont, kTitleFont)) return;
 titleFont:
-    call.leave(a3, call.read<uint32_t>(call.sp() + 0x14));
+    call.leave(a3, as<PauseLevelOverlayFrame>(call.sp())->titleText);
     call.leave(a0, 0);
     call.leave(a1, 0x140);
     call.leave(a2, 0x50);
@@ -7075,7 +7077,7 @@ lossesHeader:
 rowColor:
     call.leave(v0, 0x440000);
     call.leave(v1, 0x500000);
-    call.leave(s1, call.sp() + 0x40);
+    call.leave(s1, call.sp() + offsetof(PauseLevelOverlayFrame, numberText));
     call.leave(fp, call.reg(v0) + 0x64a0); // carNames (v0 0x440000)
     call.leave(s5, call.reg(v1) - 0x5268); // kNumberFormat
 row:
@@ -7088,7 +7090,7 @@ row:
     call.leave(v0, call.reg(v0) + call.reg(s0));
     call.leave(a1, 0x8c);
     // type: v0 TheGame 0x1b0000
-    call.leave(v1, as<TheGame>(call.reg(v0) - 0x1b0000)->viewVehicle0);
+    call.leave(v1, as<TheGame>(call.reg(v0) - 0x1b0000)->viewVehicle[0]);
     call.leave(s3, call.reg(s3) + 1);
     call.leave(v0, 0x2d00);
     call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(v1), call.reg(v0)));
@@ -7537,23 +7539,23 @@ TMB_ROUTINE(0x163500, "displayDialog__F13_shellOverlay", calls, none)
     call.leave(s4, 0);
     call.leave(s0, 0x10000);
     call.leave64(s0, call.reg64(s0) | 0x8000ull); // kShellPage
-    call.write<uint32_t>(call.sp() + 0x30, call.reg(a0));
+    as<DisplayDialogFrame>(call.sp())->overlay = call.reg(a0);
     if (call.callGuest(8, kInitMapMenu2LevelNum, kAfterInitMapMenu2LevelNum)) return;
 afterInitMapMenu2LevelNum:
     call.leave(v0, sdata->shell);
     call.leave(a0, 0);
-    call.write<uint32_t>(call.sp() + 0x44, 0);
-    call.write<uint32_t>(call.sp() + 0x48, 0);
+    as<DisplayDialogFrame>(call.sp())->rearLargeActive = 0;
+    as<DisplayDialogFrame>(call.sp())->savedViewWord = 0;
     call.leave(v0, call.reg(v0) + call.reg(s0));
     // type: v0 ShellInfo 0x18000
     call.leave(s6, as<ShellInfo>(call.reg(v0) - 0x18000)->numPlayers);
     sdata->frame = 0;
     call.leave(v0, static_cast<int64_t>(call.reg64(s6)) < 2);
-    call.write<uint32_t>(call.sp() + 0x50, call.reg(v0));
+    as<DisplayDialogFrame>(call.sp())->onePlayer = call.reg(v0);
     if (call.callGuest(8, kSceGsSyncV, kAfterSceGsSyncV1)) return;
 afterSceGsSyncV1:
     call.leave(v0, call.reg64(v0) < 0x1ull);
-    call.leave(v1, call.read<uint32_t>(call.sp() + 0x50));
+    call.leave(v1, as<DisplayDialogFrame>(call.sp())->onePlayer);
 rearCheck:
     sdata->gCurrentMenuSelection = 0;
     sdata->oddEven = call.reg(v0);
@@ -7566,7 +7568,7 @@ afterViewIsRearLargeActive1:
     if (call.reg64(v0) == 0)
         goto oneView;
 whichView:
-    call.leave(v1, call.read<uint32_t>(call.sp() + 0x30));
+    call.leave(v1, as<DisplayDialogFrame>(call.sp())->overlay);
     call.leave(v0, kNextBattleOverlay);
     if (call.reg64(v1) != 0)
         goto shellPlayer;
@@ -7601,15 +7603,15 @@ fullScreen:
     call.leave(a1, call.reg(v0) + call.reg(v1));
     call.leave(a1, call.read<uint32_t>(call.reg(a1) + 8));
     call.leave(v1, call.reg(v1) + call.reg(v0));
-    call.write<uint32_t>(call.sp() + 0x48, call.reg(a1));
+    as<DisplayDialogFrame>(call.sp())->savedViewWord = call.reg(a1);
     call.leave64(a2, tmb::decomp::lifted::ldl(call, (call.reg(v1) + 7), call.reg64(a2)));
     call.leave64(a2, tmb::decomp::lifted::ldr(call, call.reg(v1), call.reg64(a2)));
     call.leave64(a3, tmb::decomp::lifted::ldl(call, (call.reg(v1) + 0xf), call.reg64(a3)));
     call.leave64(a3, tmb::decomp::lifted::ldr(call, (call.reg(v1) + 8), call.reg64(a3)));
-    tmb::decomp::lifted::sdl(call, (call.sp() + 0x27), call.reg64(a2));
-    tmb::decomp::lifted::sdr(call, (call.sp() + 0x20), call.reg64(a2));
-    tmb::decomp::lifted::sdl(call, (call.sp() + 0x2f), call.reg64(a3));
-    tmb::decomp::lifted::sdr(call, (call.sp() + 0x28), call.reg64(a3));
+    tmb::decomp::lifted::sdl(call, (call.sp() + offsetof(DisplayDialogFrame, viewEntryByte7)), call.reg64(a2));
+    tmb::decomp::lifted::sdr(call, (call.sp() + offsetof(DisplayDialogFrame, viewEntry)), call.reg64(a2));
+    tmb::decomp::lifted::sdl(call, (call.sp() + offsetof(DisplayDialogFrame, viewEntryByte15)), call.reg64(a3));
+    tmb::decomp::lifted::sdr(call, (call.sp() + offsetof(DisplayDialogFrame, viewEntryHigh)), call.reg64(a3));
     call.move(a1, s3);
     if (call.callGuest(8, kViewCreate, kAfterViewCreate1)) return;
 afterViewCreate1:
@@ -7617,7 +7619,7 @@ afterViewCreate1:
     if (static_cast<int64_t>(call.reg64(s6)) <= 0)
         goto rearLarge;
     call.leave(a3, sdata->game);
-    call.leave(s1, call.sp() + 0x10);
+    call.leave(s1, call.sp() + offsetof(DisplayDialogFrame, savedCameras));
 saveCamera:
     call.leave(v0, 0x140000);
     call.leave(v1, call.reg(a2) << 2);
@@ -7638,16 +7640,16 @@ saveCamera:
 rearLarge:
      if (call.callGuest(8, kViewIsRearLargeActive, kAfterViewIsRearLargeActive2)) return;
 afterViewIsRearLargeActive2:
-    call.write<uint32_t>(call.sp() + 0x44, call.reg(v0));
+    as<DisplayDialogFrame>(call.sp())->rearLargeActive = call.reg(v0);
 oneView:
     call.leave(s0, 0);
     if (call.callGuest(8, kViewGetNumViews, kAfterViewGetNumViews)) return;
 afterViewGetNumViews:
-    call.write<uint32_t>(call.sp() + 0x4c, call.reg(v0));
+    as<DisplayDialogFrame>(call.sp())->savedNumViews = call.reg(v0);
     call.leave(a0, 1);
     if (call.callGuest(8, kViewSetNumViews, kAfterViewSetNumViews1)) return;
 afterViewSetNumViews1:
-    call.leave(v1, call.read<uint32_t>(call.sp() + 0x30));
+    call.leave(v1, as<DisplayDialogFrame>(call.sp())->overlay);
     if (static_cast<int64_t>(call.reg64(s6)) <= 0)
         goto sounds;
     call.leave(s2, 0x1a0000);
@@ -7680,7 +7682,7 @@ afterHudUpdateHUDPosition:
         if (call.checkpoint(32, kSaveHud)) return;
         goto saveHud;
     }
-    call.leave(v1, call.read<uint32_t>(call.sp() + 0x30));
+    call.leave(v1, as<DisplayDialogFrame>(call.sp())->overlay);
 sounds:
     call.leave(v0, kChooseOverlay);
     if (call.reg64(v1) != 0)
@@ -7698,10 +7700,10 @@ stopSounds:
      if (call.callGuest(8, kSndStopAllSounds, kAfterSndStopAllSounds)) return;
 afterSndStopAllSounds:
 frames:
-    call.leave(s7, call.sp() + 0x34);
-    call.leave(s5, call.sp() + 0x38);
-    call.leave(s2, call.sp() + 0x3c);
-    call.leave(s1, call.sp() + 0x40);
+    call.leave(s7, call.sp() + offsetof(DisplayDialogFrame, centerX));
+    call.leave(s5, call.sp() + offsetof(DisplayDialogFrame, centerY));
+    call.leave(s2, call.sp() + offsetof(DisplayDialogFrame, width));
+    call.leave(s1, call.sp() + offsetof(DisplayDialogFrame, height));
 frame:
      if (call.callGuest(8, kInputUpdate, kAfterInputUpdate)) return;
 afterInputUpdate:
@@ -7752,7 +7754,7 @@ afterViewUpdate:
     call.move(a0, s3);
     if (call.callGuest(8, kHier, kAfterHier)) return;
 afterHier:
-    call.leave(v1, call.read<uint32_t>(call.sp() + 0x30));
+    call.leave(v1, as<DisplayDialogFrame>(call.sp())->overlay);
     call.leave(v0, call.reg64(v1) < kOverlayCount);
     {
         const bool c = call.reg64(v0) == 0;
@@ -7796,13 +7798,13 @@ afterWonChallengeLevelOverlay:
     call.leave(s4, 0 < call.reg64(v0));
     goto drawRest;
 bestOfBattle:
-    call.leave(a0, call.sp() + 0x30);
+    call.leave(a0, call.sp() + offsetof(DisplayDialogFrame, overlay));
     if (call.callGuest(8, kFinishedBestOfBattleLevel, kAfterFinishedBestOfBattleLevel)) return;
 afterFinishedBestOfBattleLevel:
     call.leave(s4, 0 < call.reg64(v0));
     goto drawRest;
 twoPBattle:
-    call.leave(a0, call.sp() + 0x30);
+    call.leave(a0, call.sp() + offsetof(DisplayDialogFrame, overlay));
     if (call.callGuest(8, kTwoPBattleEnd, kAfterTwoPBattleEnd)) return;
 afterTwoPBattleEnd:
     call.leave(s4, 0 < call.reg64(v0));
@@ -7813,7 +7815,7 @@ afterAllDeadMultPlayBattleLevel:
     call.leave(s4, 0 < call.reg64(v0));
     goto drawRest;
 nextBattle:
-    call.leave(a0, call.sp() + 0x30);
+    call.leave(a0, call.sp() + offsetof(DisplayDialogFrame, overlay));
     if (call.callGuest(8, kSelectNextMultPlayBattleLevel, kAfterSelectNextMultPlayBattleLevel)) return;
 afterSelectNextMultPlayBattleLevel:
     call.leave(s4, 0 < call.reg64(v0));
@@ -7824,19 +7826,19 @@ afterWonStoryOverlay:
     call.leave(s4, 0 < call.reg64(v0));
     goto drawRest;
 playResults:
-    call.leave(a0, call.sp() + 0x30);
+    call.leave(a0, call.sp() + offsetof(DisplayDialogFrame, overlay));
     if (call.callGuest(8, kDisplay34PlayResults, kAfterDisplay34PlayResults)) return;
 afterDisplay34PlayResults:
     call.leave(s4, 0 < call.reg64(v0));
     goto drawRest;
 teamResults:
-    call.leave(a0, call.sp() + 0x30);
+    call.leave(a0, call.sp() + offsetof(DisplayDialogFrame, overlay));
     if (call.callGuest(8, kDisplay34TeamResults, kAfterDisplay34TeamResults)) return;
 afterDisplay34TeamResults:
     call.leave(s4, 0 < call.reg64(v0));
     goto drawRest;
 next34Play:
-    call.leave(a0, call.sp() + 0x30);
+    call.leave(a0, call.sp() + offsetof(DisplayDialogFrame, overlay));
     if (call.callGuest(8, kSelectNext34PlayLevel, kAfterSelectNext34PlayLevel)) return;
 afterSelectNext34PlayLevel:
     call.leave(s4, 0 < call.reg64(v0));
@@ -7870,7 +7872,7 @@ drawRest:
     call.leave(v0, call.reg(v0) + call.reg(fp));
     call.leave(s0, call.reg(t0) - 0x1e80); // packetBuf_912
     // type: v0 TheGame 0x1b3dd4
-    call.leave(v1, as<TheGame>(call.reg(v0) - 0x1b3dd4)->viewVehicle0);
+    call.leave(v1, as<TheGame>(call.reg(v0) - 0x1b3dd4)->viewVehicle[0]);
     call.move(a0, s3);
     call.leave(a2, 0);
     call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(v1), call.reg(a3)));
@@ -7909,15 +7911,15 @@ afterViewGetCurView2:
     call.move(a2, s1);
     if (call.callGuest(8, kViewGetWH, kAfterViewGetWH)) return;
 afterViewGetWH:
-    call.leave(v0, call.read<uint32_t>(call.sp() + 0x3c));
+    call.leave(v0, as<DisplayDialogFrame>(call.sp())->width);
     call.ctx->r[v1] = bozo::mmi::por(call.ctx->r[0], call.ctx->r[0]);
-    call.leave(a3, call.read<uint32_t>(call.sp() + 0x34));
+    call.leave(a3, as<DisplayDialogFrame>(call.sp())->centerX);
     call.leave(t2, 0x70000000);
     tmb::decomp::lifted::st128(call, (call.reg(s0) + 0x30), &call.ctx->r[v1]);
     call.leave(v0, static_cast<uint32_t>(static_cast<int32_t>(call.reg(v0)) >> 1));
     call.leave(a3, call.reg(a3) - call.reg(v0));
     call.leave64(t2, call.reg64(t2) | 0x4ull);
-    call.leave(a2, call.read<uint32_t>(call.sp() + 0x38));
+    call.leave(a2, as<DisplayDialogFrame>(call.sp())->centerY);
     call.leave(t0, call.reg(a3) + 0x280);
     tmb::decomp::lifted::st128(call, (call.reg(s0) + 0x40), &call.ctx->r[v1]);
     call.leave(t0, call.reg(t0) << 4);
@@ -8027,8 +8029,8 @@ afterFontSetDefaultColor:
     call.leave(a0, 0);
     if (call.callGuest(8, kFontSetDefaultSize, kAfterFontSetDefaultSize)) return;
 afterFontSetDefaultSize:
-    call.leave(a3, call.read<uint32_t>(call.sp() + 0x50));
-    call.leave(t0, call.read<uint32_t>(call.sp() + 0x44));
+    call.leave(a3, as<DisplayDialogFrame>(call.sp())->onePlayer);
+    call.leave(t0, as<DisplayDialogFrame>(call.sp())->rearLargeActive);
     if (call.reg64(a3) == 0)
         goto viewBack;
     if (call.reg64(t0) == 0)
@@ -8037,13 +8039,13 @@ viewBack:
     call.leave(v0, 0x4e0000);
     call.leave(v1, call.reg(s3) << 4);
     call.leave(v0, call.reg(v0) - 0x330); // viewInfo
-    call.leave(a0, call.read<uint32_t>(call.sp() + 0x48));
+    call.leave(a0, as<DisplayDialogFrame>(call.sp())->savedViewWord);
     call.leave(v1, call.reg(v1) + call.reg(v0));
     call.move(a1, s3);
-    call.leave64(v0, tmb::decomp::lifted::ldl(call, (call.sp() + 0x27), call.reg64(v0)));
-    call.leave64(v0, tmb::decomp::lifted::ldr(call, (call.sp() + 0x20), call.reg64(v0)));
-    call.leave64(a2, tmb::decomp::lifted::ldl(call, (call.sp() + 0x2f), call.reg64(a2)));
-    call.leave64(a2, tmb::decomp::lifted::ldr(call, (call.sp() + 0x28), call.reg64(a2)));
+    call.leave64(v0, tmb::decomp::lifted::ldl(call, (call.sp() + offsetof(DisplayDialogFrame, viewEntryByte7)), call.reg64(v0)));
+    call.leave64(v0, tmb::decomp::lifted::ldr(call, (call.sp() + offsetof(DisplayDialogFrame, viewEntry)), call.reg64(v0)));
+    call.leave64(a2, tmb::decomp::lifted::ldl(call, (call.sp() + offsetof(DisplayDialogFrame, viewEntryByte15)), call.reg64(a2)));
+    call.leave64(a2, tmb::decomp::lifted::ldr(call, (call.sp() + offsetof(DisplayDialogFrame, viewEntryHigh)), call.reg64(a2)));
     tmb::decomp::lifted::sdl(call, (call.reg(v1) + 7), call.reg64(v0));
     tmb::decomp::lifted::sdr(call, call.reg(v1), call.reg64(v0));
     tmb::decomp::lifted::sdl(call, (call.reg(v1) + 0xf), call.reg64(a2));
@@ -8051,7 +8053,7 @@ viewBack:
     call.leave(s0, 0);
     if (call.callGuest(8, kViewCreate, kAfterViewCreate2)) return;
 afterViewCreate2:
-    call.leave(s1, call.sp() + 0x10);
+    call.leave(s1, call.sp() + offsetof(DisplayDialogFrame, savedCameras));
     if (static_cast<int64_t>(call.reg64(s6)) <= 0)
         goto viewsBack;
     call.leave(v0, call.reg(s0) << 2);
@@ -8077,16 +8079,16 @@ afterSetCameraPOV:
         }
     }
 viewsBack:
-    call.leave(a0, call.read<uint32_t>(call.sp() + 0x4c));
+    call.leave(a0, as<DisplayDialogFrame>(call.sp())->savedNumViews);
     if (call.callGuest(8, kViewSetNumViews, kAfterViewSetNumViews2)) return;
 afterViewSetNumViews2:
     call.leave(v0, sdata->rearViewToggle);
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0xf0));
+    call.leave64(ra, as<DisplayDialogFrame>(call.sp())->savedRa);
     if (call.reg64(v0) == 0)
         goto done;
      if (call.callGuest(8, kViewToggleRearViewConfig, kAfterViewToggleRearViewConfig)) return;
 afterViewToggleRearViewConfig:
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0xf0));
+    call.leave64(ra, as<DisplayDialogFrame>(call.sp())->savedRa);
 done:
     call.close64(0x100, {{fp, 0xe0}, {s7, 0xd0}, {s6, 0xc0}, {s5, 0xb0}, {s4, 0xa0}, {s3, 0x90}, {s2, 0x80}, {s1, 0x70}, {s0, 0x60}});
     return;

@@ -11,6 +11,7 @@ using tmb::decomp::records::ViewDefRec;
 #include "smalldata.h"
 using tmb::decomp::sdata;
 #include "tmb/decomp/routine.h"
+#include "frames/aa.h"
 #include "records/ViewportDef.h"
 #include "records/MotionBlurPacket.h"
 #include "tmb/decomp/lifted.h"
@@ -20,6 +21,7 @@ using tmb::decomp::sdata;
 
 namespace sym = tmb::decomp::symbols;
 using tmb::decomp::Call;
+using namespace tmb::decomp::frames;
 using tmb::decomp::records::ViewportDef;
 using tmb::decomp::records::MotionBlurPacket;
 
@@ -99,13 +101,13 @@ TMB_ROUTINE(0x1bd330, "setEnlarge__12MotionBlurAAfi", calls, none)
     call.leave(at, 0x43000000); // 128.0f
     f[0] = call.reg(at);
     call.leave(sp, call.sp() - 0x40);
-    call.write<uint64_t>(call.sp() + 0x10, call.reg64(s1));
+    as<MotionBlurAASetEnlargeFrame>(call.sp())->savedS1 = call.reg64(s1);
     call.leave(v0, 0x500000);
     f[12] = bozo::fmul(ctx, f[12], f[0]);
     call.leave(at, 0x42c80000); // 100.0f
     f[1] = call.reg(at);
     call.leave(s1, 0x140);
-    call.write<uint64_t>(call.sp() + 0x20, call.reg64(s2));
+    as<MotionBlurAASetEnlargeFrame>(call.sp())->savedS2 = call.reg64(s2);
     call.leave64(s1, bozo::mult(ctx->hi, ctx->lo, call.reg(a0), call.reg(s1)));
     call.leave(s2, 0x500000);
     f[12] = bozo::fdiv(ctx, f[12], f[1]);
@@ -113,8 +115,8 @@ TMB_ROUTINE(0x1bd330, "setEnlarge__12MotionBlurAAfi", calls, none)
     // fb1Packet;
     call.leave(v0, call.reg(v0) - 0x1660);
     // fb0Packet;
-    call.write<uint64_t>(call.sp(), call.reg64(s0));
-    call.write<uint64_t>(call.sp() + 0x30, call.reg64(ra));
+    as<MotionBlurAASetEnlargeFrame>(call.sp())->savedS0 = call.reg64(s0);
+    as<MotionBlurAASetEnlargeFrame>(call.sp())->savedRa = call.reg64(ra);
     call.leave(s2, call.reg(s1) + call.reg(s2));
     call.leave(s1, call.reg(s1) + call.reg(v0));
     f[0] = bozo::ps2f::toInt(f[12]);
@@ -128,7 +130,7 @@ afterViewGetDef:
     // type: v0 ViewportDef
     call.leave(v1, as<ViewportDef>(call.reg(v0))->offsetX);
     call.leave(a1, 0 - call.reg(s0));
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x30));
+    call.leave64(ra, as<MotionBlurAASetEnlargeFrame>(call.sp())->savedRa);
     call.leave(v1, call.reg(v1) << 4);
     call.leave(v1, call.reg(v1) + 8);
     call.leave(v1, call.reg(s0) + call.reg(v1));
@@ -147,7 +149,7 @@ afterViewGetDef:
     call.leave(a0, call.reg(a0) << 4);
     call.leave(s0, call.reg(s0) + call.reg(a0));
     as<MotionBlurPacket>(call.reg(s2))->uv0V = call.reg(s0);
-    call.leave64(s0, call.read<uint64_t>(call.sp()));
+    call.leave64(s0, as<MotionBlurAASetEnlargeFrame>(call.sp())->savedS0);
     call.leave(a0, as<ViewportDef>(call.reg(v0))->width);
     call.leave(v1, as<ViewportDef>(call.reg(v0))->offsetX);
     call.leave(a0, call.reg(a0) << 4);
@@ -163,7 +165,7 @@ afterViewGetDef:
     call.leave(a0, call.reg(a0) << 4);
     call.leave(v1, call.reg(v1) + call.reg(a0));
     as<MotionBlurPacket>(call.reg(s1))->uv1V = call.reg(v1);
-    call.leave64(s1, call.read<uint64_t>(call.sp() + 0x10));
+    call.leave64(s1, as<MotionBlurAASetEnlargeFrame>(call.sp())->savedS1);
     call.leave(a0, as<ViewportDef>(call.reg(v0))->width);
     call.leave(v1, as<ViewportDef>(call.reg(v0))->offsetX);
     call.leave(a0, call.reg(a0) << 4);
@@ -180,7 +182,7 @@ afterViewGetDef:
     call.leave(a1, call.reg(a1) + call.reg(a0));
     call.leave(a1, call.reg(a1) + call.reg(v1));
     as<MotionBlurPacket>(call.reg(s2))->uv1V = call.reg(a1);
-    call.leave64(s2, call.read<uint64_t>(call.sp() + 0x20));
+    call.leave64(s2, as<MotionBlurAASetEnlargeFrame>(call.sp())->savedS2);
     call.leave(sp, call.sp() + 0x40);
     return;
 }
@@ -311,22 +313,22 @@ TMB_ROUTINE(0x1bcec8, "init__12MotionBlurAAiff", calls, none)
     call.leave(at, 0x42c80000); // 100.0f
     f[1] = call.reg(at);
     f[13] = bozo::fmul(ctx, f[13], f[0]);
-    call.write<uint64_t>(call.sp() + 0x80, call.reg64(view));
+    as<MotionBlurAAInitFrame>(call.sp())->savedS7 = call.reg64(view);
     f[12] = bozo::fmul(ctx, f[12], f[0]);
-    call.write<uint64_t>(call.sp() + 0x70, call.reg64(s6));
-    call.write<uint64_t>(call.sp() + 0xa0, call.reg64(ra));
+    as<MotionBlurAAInitFrame>(call.sp())->savedS6 = call.reg64(s6);
+    as<MotionBlurAAInitFrame>(call.sp())->savedRa = call.reg64(ra);
     call.leave(view, 0);
     f[13] = bozo::fdiv(ctx, f[13], f[1]);
-    call.write<uint64_t>(call.sp() + 0x90, call.reg64(fp));
+    as<MotionBlurAAInitFrame>(call.sp())->savedFp = call.reg64(fp);
     f[12] = bozo::fdiv(ctx, f[12], f[1]);
-    call.write<uint64_t>(call.sp() + 0x60, call.reg64(s5));
-    call.write<uint64_t>(call.sp() + 0x50, call.reg64(s4));
-    call.write<uint64_t>(call.sp() + 0x40, call.reg64(s3));
-    call.write<uint64_t>(call.sp() + 0x30, call.reg64(s2));
-    call.write<uint64_t>(call.sp() + 0x20, call.reg64(packet1));
+    as<MotionBlurAAInitFrame>(call.sp())->savedS5 = call.reg64(s5);
+    as<MotionBlurAAInitFrame>(call.sp())->savedS4 = call.reg64(s4);
+    as<MotionBlurAAInitFrame>(call.sp())->savedS3 = call.reg64(s3);
+    as<MotionBlurAAInitFrame>(call.sp())->savedS2 = call.reg64(s2);
+    as<MotionBlurAAInitFrame>(call.sp())->savedS1 = call.reg64(packet1);
     f[0] = bozo::ps2f::toInt(f[13]);
     call.leave(v0, f[0]);
-    call.write<uint64_t>(call.sp() + 0x10, call.reg64(packet0));
+    as<MotionBlurAAInitFrame>(call.sp())->savedS0 = call.reg64(packet0);
     f[0] = bozo::ps2f::toInt(f[12]);
     call.leave(v1, f[0]);
     sdata->gNumViews = call.reg(a0);
@@ -338,7 +340,7 @@ TMB_ROUTINE(0x1bcec8, "init__12MotionBlurAAiff", calls, none)
         goto done;
     call.leave64(v1, call.reg64(v1) << 48);
     call.leave(fp, 0 - call.reg(s6));
-    call.write<uint64_t>(call.sp(), call.reg64(v1));
+    as<MotionBlurAAInitFrame>(call.sp())->alphaHigh = call.reg64(v1);
 viewLoop:
     call.leave(packet0, 0x140);
     call.leave(a0, 0x500000);
@@ -372,7 +374,7 @@ haveDef:
     call.leave(t3, 0xea81);
     call.leave64(t3, call.reg64(t3) << 20);
     call.leave(t2, 0x14);
-    call.leave64(a0, call.read<uint64_t>(call.sp()));
+    call.leave64(a0, as<MotionBlurAAInitFrame>(call.sp())->alphaHigh);
     call.leave(t6, 0x47);
     as<Fb1Packet>(call.reg(packet1))->gifTag = call.reg64(t0);
     call.leave(a3, static_cast<int64_t>(call.reg64(a3)) < static_cast<int64_t>(call.reg64(a1)));
@@ -420,7 +422,7 @@ haveDef:
     call.leave(t4, 0x49);
     as<Fb1Packet>(call.reg(packet1))->tex0 = call.reg64(a2);
     call.leave(t5, 0x4a);
-    call.write<uint64_t>(call.reg(packet0) + 0x50, call.reg64(t1));
+    as<Fb1Packet>(call.reg(packet0) + 0x18)->tex1Reg = call.reg64(t1);
     call.leave(a2, 0x50000);
     call.leave64(a2, call.reg64(a2) | 0x3531ull);
     call.write<uint64_t>(call.reg(packet0) + 0x58, call.reg64(s2));
@@ -552,16 +554,16 @@ haveDef:
     as<Fb1Packet>(call.reg(t2) - 0xe0)->xyz1Y = call.reg(v1);
     if (call.reg64(a2) != 0) { if (call.checkpoint(32, kViewLoop)) { return; } goto viewLoop; }
 done:
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0xa0));
-    call.leave64(fp, call.read<uint64_t>(call.sp() + 0x90));
-    call.leave64(view, call.read<uint64_t>(call.sp() + 0x80));
-    call.leave64(s6, call.read<uint64_t>(call.sp() + 0x70));
-    call.leave64(s5, call.read<uint64_t>(call.sp() + 0x60));
-    call.leave64(s4, call.read<uint64_t>(call.sp() + 0x50));
-    call.leave64(s3, call.read<uint64_t>(call.sp() + 0x40));
-    call.leave64(s2, call.read<uint64_t>(call.sp() + 0x30));
-    call.leave64(packet1, call.read<uint64_t>(call.sp() + 0x20));
-    call.leave64(packet0, call.read<uint64_t>(call.sp() + 0x10));
+    call.leave64(ra, as<MotionBlurAAInitFrame>(call.sp())->savedRa);
+    call.leave64(fp, as<MotionBlurAAInitFrame>(call.sp())->savedFp);
+    call.leave64(view, as<MotionBlurAAInitFrame>(call.sp())->savedS7);
+    call.leave64(s6, as<MotionBlurAAInitFrame>(call.sp())->savedS6);
+    call.leave64(s5, as<MotionBlurAAInitFrame>(call.sp())->savedS5);
+    call.leave64(s4, as<MotionBlurAAInitFrame>(call.sp())->savedS4);
+    call.leave64(s3, as<MotionBlurAAInitFrame>(call.sp())->savedS3);
+    call.leave64(s2, as<MotionBlurAAInitFrame>(call.sp())->savedS2);
+    call.leave64(packet1, as<MotionBlurAAInitFrame>(call.sp())->savedS1);
+    call.leave64(packet0, as<MotionBlurAAInitFrame>(call.sp())->savedS0);
     call.leave(sp, call.sp() + 0xb0);
     return;
 }

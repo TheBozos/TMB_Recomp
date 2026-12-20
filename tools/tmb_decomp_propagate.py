@@ -62,6 +62,9 @@ SPWRITE = re.compile(r'call\.write<(\w+)>\(call\.sp\(\)(?: \+ (0x[0-9a-f]+|\d+))
 SPSTORE = re.compile(r'call\.write<u?int(?:32|64)_t>\(call\.sp\(\)(?: \+ (0x[0-9a-f]+|\d+))?, call\.reg(?:64)?\((\w+)\)\);')
 SPLOAD = re.compile(r'call\.leave(?:64)?\((\w+), (?:static_cast<\w+>\()?call\.read<u?int(?:32|64)_t>\(call\.sp\(\)(?: \+ (0x[0-9a-f]+|\d+))?\)\)?\);')
 SPANY = re.compile(r'\bcall\.sp\(\)(?: \+ (0x[0-9a-f]+|\d+))?')
+# records laid out back to back in runs that code indexes (a packet's quadwords): an index added to one points into
+# another of the same record
+STREAMS = {'QwData'}
 ADD = re.compile(r'call\.leave\((\w+), call\.reg\((\w+)\) \+ call\.reg\((\w+)\)\);')
 CONSTLOAD = re.compile(r'call\.leave\((\w+), (0x[0-9a-f]+)u?\);')
 SDLOAD = re.compile(r'call\.leave\((\w+), sdata->(\w+)\);')
@@ -192,6 +195,38 @@ def outermost(facts):
     return None
 
 
+FRAMEF = {}  # (frame struct, slot) -> (offset, type): decomp/records/frames
+for _p in glob.glob(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'decomp', 'records', 'frames', '*.txt')):
+    _cur = None
+    for _l in open(_p, encoding='utf-8'):
+        _w = _l.split('#')[0].split()
+        if not _w:
+            continue
+        if _w[0] == 'frame':
+            _cur = _w[2]
+        elif _cur:
+            FRAMEF[(_cur, _w[2])] = (int(_w[0], 16), _w[1])
+FRAME_WRITE = re.compile(r'^(\s*)as<(\w+)>\(call\.sp\(\)\)->(\w+) = (.*);(\s*(?://.*)?)$')
+FRAME_READ = re.compile(r'as<(\w+)>\(call\.sp\(\)\)->(\w+)')
+
+
+def spnorm(line):
+    """line with its frame slots back as raw sp accesses (for the analysis only: the same reads and writes)."""
+    if 'call.sp())->' not in line:
+        return line
+    m = FRAME_WRITE.match(line)
+    if m and (m[2], m[3]) in FRAMEF:
+        o, t = FRAMEF[(m[2], m[3])]
+        line = '%scall.write<%s>(call.sp() + 0x%x, %s);%s' % (m[1], t, o, m[4], m[5])
+
+    def rd(m):
+        if (m[1], m[2]) not in FRAMEF:
+            return m[0]
+        o, t = FRAMEF[(m[1], m[2])]
+        return 'call.read<%s>(call.sp() + 0x%x)' % (t, o)
+    return FRAME_READ.sub(rd, line)
+
+
 def element_of(cls, rel, size):
     """An element of one of cls's tables at offset rel (as if index 0) read at size: ('array', class, name, type)
     for a plain table, ('member', class, offset in the element, path, type) for a table of records."""
@@ -254,6 +289,7 @@ def main():
     def run(CALLS=None, FIELDS=None):
         for path in sorted(glob.glob(os.path.join('decomp', 'src', '*.cpp'))):
             lines = open(path, encoding='utf-8', newline='').read().split('\n')
+            spl = [spnorm(l) for l in lines]  # the frames' slots read as the sp offsets they are
             starts = [i for i, l in enumerate(lines) if l.startswith('TMB_ROUTINE(')] + [len(lines)]
             consts = sorted((i, m[1], int(m[2], 16)) for i, l in enumerate(lines)
                             for m in re.finditer(r'\b(k\w+) = (0x[0-9a-f]+)', l))
@@ -294,10 +330,10 @@ def main():
                 body = range(a, b)
                 # stack slots are registers too: a pointer spilled to sp + n and reloaded is the same value; a write
                 # of another width there, an else, or a call (for slots whose address a callee may have) ends it
-                slots = sorted({int(m[1] or '0', 0) for i in body for m in SPREF.finditer(lines[i])})
+                slots = sorted({int(m[1] or '0', 0) for i in body for m in SPREF.finditer(spl[i])})
                 names = {n: 'sp+%x' % n for n in slots}
-                escape = [int(m[1] or '0', 0) for i in body for m in SPANY.finditer(lines[i])
-                          if not re.search(r'call\.(?:read|write)<\w+>\(\(?$', lines[i][:m.start()])]
+                escape = [int(m[1] or '0', 0) for i in body for m in SPANY.finditer(spl[i])
+                          if not re.search(r'call\.(?:read|write)<\w+>\(\(?$', spl[i][:m.start()])]
                 if any(re.search(r'call\.move\(\w+, sp\)', lines[i]) for i in body):
                     escape.append(0)
                 low = min(escape) if escape else None
@@ -313,7 +349,7 @@ def main():
                     if low is not None and ('callGuest(' in line or 'jumpGuest(' in line or 'tailGuest(' in line):
                         w |= {names[x] for x in slots if x >= low}
                     return w
-                wr = {i: wr_of(lines[i]) for i in body}
+                wr = {i: wr_of(spl[i]) for i in body}
                 gotos = collections.defaultdict(list)
                 labels = {}
                 dispatch = set()  # switch (call.from): a resume is the guest call's return, not a join
@@ -384,11 +420,11 @@ def main():
                             continue
                         delta = int(m[5], 16) * (1 if m[4] == '+' else -1) if m[5] else 0
                         union((dst, at[i][dst] + 1), (src, at[i][src]), delta)
-                    for m in SPSTORE.finditer(lines[i]):  # a register spilled: the slot holds its value
+                    for m in SPSTORE.finditer(spl[i]):  # a register spilled: the slot holds its value
                         sl, r = names.get(int(m[1] or '0', 0)), m[2]
                         if sl and r in at[i]:
                             union((sl, at[i][sl] + 1), (r, at[i][r]), 0)
-                    for m in SPLOAD.finditer(lines[i]):  # and reloaded
+                    for m in SPLOAD.finditer(spl[i]):  # and reloaded
                         r, sl = m[1], names.get(int(m[2] or '0', 0))
                         if sl and r in at[i] and r != 'zero':
                             union((r, at[i][r] + 1), (sl, at[i][sl]), 0)
@@ -508,6 +544,13 @@ def main():
                         imm0 = int(a0[2], 0) if a0[2] else 0
                         el = element_of(fo[0], fo[1] + off + d + imm0, SIZES[m0[3]]) \
                             if fo and fo[0] in LAYOUTS and m0[3] in SIZES else None
+                        if not el and fo and fo[0] in LAYOUTS and m0[3] in SIZES and fo[0] in STREAMS:
+                            # a pointer into a run of the record (a packet's quadwords): the element it lands in
+                            sz = LAYOUTS[fo[0]][0]['size']
+                            inner = (fo[1] + off + d + imm0) % sz
+                            r = resolve(fo[0], inner, SIZES[m0[3]])
+                            if r and SIZES.get(r[2]) == SIZES[m0[3]]:
+                                el = ('member', fo[0], inner, r[0], r[2])
                         if el:
                             reg_ = 'call.reg(%s)' % a0[1]
                             if el[0] == 'array':

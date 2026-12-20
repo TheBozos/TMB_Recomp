@@ -1,0 +1,82 @@
+# tod.cpp's stack frames: offsets from sp once the routine opened its frame
+frame todCalculateValue__Fiff TodCalculateValueFrame 20
+10 uint32_t savedF20 the caller's f20 (float)
+18 uint32_t savedF21 the caller's f21 (float)
+
+frame todSetTOD__FifPvf TodSetTODFrame c0
+0 uint32_t moreSlots version 1.4: 1 while slots are left (slot index < 12)
+4 uint32_t slotCopy4 version 1.4: the current slot's address (a spilled copy)
+8 uint32_t slotCopy8 version 1.4: the current slot's address (another spilled copy)
+c uint32_t slotCopyC version 1.4: the current slot's address (another spilled copy)
+10 uint32_t skyMod7Cursor version 1.4: todInfo + 0x7c, steps 0x80 a slot
+14 uint32_t ambientCursor version 1.4: todInfo + 4, steps 0x80 a slot
+20 uint32_t slotSaved version 1.4: the current slot's address (spilled)
+30 uint64_t savedS0 the caller's s0
+40 uint64_t savedS1 the caller's s1
+50 uint64_t savedS2 the caller's s2
+60 uint64_t savedS3 the caller's s3
+70 uint64_t savedS4 the caller's s4
+80 uint64_t savedS5 the caller's s5
+90 uint64_t savedS6 the caller's s6
+a0 uint64_t savedS7 the caller's s7
+b0 uint64_t savedFp the caller's fp
+
+frame todUpdate__Fi TodUpdateFrame 100
+0 uint32_t backDirX the direction light's vector x (float), mathfHPtoVector, then negated for the back light
+4 uint32_t backDirY the vector's y (float), negated
+8 uint32_t backDirZ the vector's z (float), negated
+10 uint32_t backPitchRad the back light's pitch in radians (float), mathfRotationFromVector; * 180 / pi into todBackPitch
+18 uint32_t backHeadingRad the back light's heading in radians (float); * 180 / pi into todBackHeading
+20 uint32_t angleFrom the slot's angle (float) (heading, then pitch), bounded by todBoundAngle
+24 uint32_t angleTo the next slot's angle (float), bounded by todBoundAngle
+28 uint32_t angleDelta angleTo - angleFrom (float), bounded by todBoundAngle
+30 uint64_t savedS0 the caller's s0
+40 uint64_t savedS1 the caller's s1
+50 uint64_t savedS2 the caller's s2
+60 uint64_t savedS3 the caller's s3
+70 uint64_t savedS4 the caller's s4
+80 uint64_t savedS5 the caller's s5
+90 uint64_t savedS6 the caller's s6
+a0 uint64_t savedS7 the caller's s7
+b0 uint64_t savedFp the caller's fp
+c0 uint64_t savedRa the return address
+d0 uint32_t savedF20 the caller's f20 (float)
+d8 uint32_t savedF21 the caller's f21 (float)
+e0 uint32_t savedF22 the caller's f22 (float)
+e8 uint32_t savedF23 the caller's f23 (float)
+f0 uint32_t savedF24 the caller's f24 (float)
+
+frame todInit__Fv TodInitFrame b0
+0 uint64_t savedS0
+10 uint64_t savedS1
+20 uint64_t savedS2
+30 uint64_t savedS3
+40 uint64_t savedS4
+50 uint64_t savedRa
+60 uint32_t savedF20
+68 uint32_t savedF21
+70 uint32_t savedF22
+78 uint32_t savedF23
+80 uint32_t savedF24
+88 uint32_t savedF25
+90 uint32_t savedF26
+98 uint32_t savedF27
+a0 uint32_t savedF28
+a8 uint32_t savedF29
+
+frame todGetTOD__FPiPfP10_todInfo14 TodGetTODFrame c0
+0 uint32_t infoIndex the entry being copied (0..11)
+4 uint32_t sourceEntryB a spilled copy of the source entry's pointer
+8 uint32_t sourceEntryC a spilled copy of the source entry's pointer
+c uint32_t sourceEntryD a spilled copy of the source entry's pointer
+10 uint32_t sourceCursor walks todInfo, 0x80 a step
+20 uint32_t sourceEntryA a spilled copy of the source entry's pointer
+30 uint64_t savedS0
+40 uint64_t savedS1
+50 uint64_t savedS2
+60 uint64_t savedS3
+70 uint64_t savedS4
+80 uint64_t savedS5
+90 uint64_t savedS6
+a0 uint64_t savedS7
+b0 uint64_t savedFp

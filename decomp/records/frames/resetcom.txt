@@ -1,0 +1,6 @@
+# resetcom.cpp's stack frames: offsets from sp once the routine opened its frame
+frame update__8resetcom ResetcomUpdateFrame 40
+30 uint64_t savedRa
+
+frame __tf8resetcom Ctor4Frame 20
+10 uint64_t savedRa

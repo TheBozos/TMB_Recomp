@@ -4,6 +4,7 @@
 #pragma once
 
 #include "tmb/decomp/guest.h"
+#include "UnlockLevelPair.h"
 #include "Vt_AttractPed.h"
 #include "Vt_CorpseStrategy.h"
 #include "Vt_reset.h"
@@ -68,7 +69,7 @@ namespace tmb::decomp::records
         uint64_t pickupAnglesXY;                 // +0x2ec0 the pickup angle template (16 bytes at 0x4e7640: 0, 0, 0.1, 0) (InitPickupsAfter, CreatePickup), x and y
         uint64_t pickupAnglesZW;                 // +0x2ec8 pickup angle template z and w
         uint8_t pad16[0x60];
-        uint8_t s_unlockLevelMap[56];            // +0x2f30
+        UnlockLevelPair s_unlockLevelMap[7];     // +0x2f30
         uint8_t pad17[0xf8];
         uint8_t s_electricCharX[12];             // +0x3060
         uint8_t pad18[0x44];
@@ -96,87 +97,91 @@ namespace tmb::decomp::records
         uint64_t dblProjectile90;                // +0x4420 the double 90.0 (ProjectileSound::updateProjectileSound)
         uint64_t dblRain24001;                   // +0x4428 the double 24001.0 (RainSound::updateRainSound)
         uint64_t dblRain32767;                   // +0x4430 the double 32767.0 (updateRainSound)
-        uint8_t pad28[0xd0];
+        uint8_t pad28[0x48];
+        uint64_t acUnitPositions[16];            // +0x4480
+        uint8_t pad29[0x8];
         uint64_t dblSmasher06;                   // +0x4508 the double 0.6 (smasher animation sound, doubles at 0x4e8c88..0x4e8cb0; startAnimationSound, playSmasherClosing)
         uint64_t dblSmasher107;                  // +0x4510 the double 107.0 (playSmasherClosing)
         uint64_t dblSmasher04;                   // +0x4518 the double 0.4 (playSmasherClosing)
         uint64_t dblSmasher06b;                  // +0x4520 the double 0.6 (playSmasherClosing)
         uint64_t dblSmasher143;                  // +0x4528 the double 143.0 (playSmasherClosing)
         uint64_t dblSmasher32767;                // +0x4530 the double 32767.0 (startAnimationSound)
-        uint8_t pad29[0x160];
+        uint8_t pad30[0x8];
+        uint64_t fanPositions[12];               // +0x4540
+        uint8_t pad31[0xf8];
         uint64_t dblCrossFade015;                // +0x4698 the double 0.15 (VehicleSound::initCrossFadeLevels)
-        uint8_t pad30[0x160];
+        uint8_t pad32[0x160];
         uint64_t dblEffectsScale0886;            // +0x4800 the double 0.886363: effects volume scale (AmbientSoundManager, SoundManager::initSound; doubles 0x4e8f80..0x4e8fa0)
         uint64_t dblEffectsScale0932;            // +0x4808 the double 0.93182 (SoundManager::initSound)
-        uint8_t pad31[0x10];
-        uint64_t dblEffectsScale07;              // +0x4820 the double 0.7 (AmbientSoundManager)
-        uint8_t pad32[0x1b38];
-        uint64_t deaAiMNameHead;                 // +0x6360 first 8 bytes of "\VAG\DEA_AI_M.VAG;1" (0x4eaae0, 20 bytes) copied by AnimationSound::updateAnimationSound
         uint8_t pad33[0x10];
+        uint64_t dblEffectsScale07;              // +0x4820 the double 0.7 (AmbientSoundManager)
+        uint8_t pad34[0x1b38];
+        uint64_t deaAiMNameHead;                 // +0x6360 first 8 bytes of "\VAG\DEA_AI_M.VAG;1" (0x4eaae0, 20 bytes) copied by AnimationSound::updateAnimationSound
+        uint8_t pad35[0x10];
         uint64_t deaAiFNameHead;                 // +0x6378 first 8 bytes of "\VAG\DEA_AI_F.VAG;1" (0x4eaaf8, 20 bytes) copied by updateAnimationSound
-        uint8_t pad34[0x2c8];
+        uint8_t pad36[0x2c8];
         uint64_t dblSteepestSlope;               // +0x6648 the double 0.707: steepest drivable normal (tireFixDrivableSlope, tireInitJump)
-        uint8_t pad35[0x1890];
+        uint8_t pad37[0x1890];
         uint32_t highScoreDigits[11];            // +0x7ee0
-        uint8_t pad36[0x4544];
+        uint8_t pad38[0x4544];
         uint32_t controlVal[16];                 // +0xc450
         uint32_t speedVal[16];                   // +0xc490
         uint32_t armorVal[16];                   // +0xc4d0
         uint32_t specialVal[16];                 // +0xc510
-        uint8_t pad37[0x18];
+        uint8_t pad39[0x18];
         uint8_t selectBackPrompt[38];            // +0xc568
-        uint8_t pad38[0xaa];
+        uint8_t pad40[0xaa];
         uint64_t dblTextSize170;                 // +0xc638 the double 170.0 (UiMemCard::textSize)
-        uint8_t pad39[0x280];
+        uint8_t pad41[0x280];
         uint32_t noCardLines[5];                 // +0xc8c0
-        uint8_t pad40[0x7c];
+        uint8_t pad42[0x7c];
         uint32_t noSettingsLines[5];             // +0xc950
-        uint8_t pad41[0x84c];
+        uint8_t pad43[0x84c];
         uint32_t jtVehicleInitJump[5];           // +0xd1b0
-        uint8_t pad42[0x15c];
+        uint8_t pad44[0x15c];
         uint64_t trailColourLo;                  // +0xd320 colour pair copied from 0x4f1aa0 (-2.74, 0) for the gas can / detonation trail fx (GasCanHD, DetonateWeapon, DetonateAtReticle)
         uint64_t trailColourHi;                  // +0xd328 colour pair second half (0, 1.0)
-        uint8_t pad43[0x3d0];
+        uint8_t pad45[0x3d0];
         uint32_t jtAnimChannelMode;              // +0xd700 animationChannelEvaluate's out-of-range mode jump table (0x4f1e80), entry 0
-        uint8_t pad44[0x1dc];
+        uint8_t pad46[0x1dc];
         uint8_t ptrNameInit0;                    // +0xd8e0 first byte of the empty initializer at 0x4f2060 for the pointer file name buffer (dbsRelocateFileZero; the rest memset)
         uint8_t ptrNameInit1;                    // +0xd8e1 second byte of that initializer
-        uint8_t pad45[0x7ee];
+        uint8_t pad47[0x7ee];
         uint64_t dblHatMinDenom;                 // +0xe0d0 the double 0.001 (as a float): smallest ray denominator (hdHatTraverse, hdColNode)
-        uint8_t pad46[0x798];
+        uint8_t pad48[0x798];
         uint8_t lensFlareColours[54];            // +0xe870
-        uint8_t pad47[0x2];
+        uint8_t pad49[0x2];
         uint8_t lensFlareTextures[18];           // +0xe8a8
-        uint8_t pad48[0xde];
+        uint8_t pad50[0xde];
         uint8_t lensFlareFlags[18];              // +0xe998
-        uint8_t pad49[0x6];
+        uint8_t pad51[0x6];
         uint64_t dblEmitterSink;                 // +0xe9b0 the double -0.00889 (particleCreateModeledFx, emitterMove)
-        uint8_t pad50[0x38];
+        uint8_t pad52[0x38];
         uint32_t jtParticleArcType;              // +0xe9f0 jump table entry at 0x4f3170: code 0x1e6ffc in particleScrapeSparks (particleFlatArcs's table)
-        uint8_t pad51[0x24];
+        uint8_t pad53[0x24];
         uint64_t dblArcSpread0067;               // +0xea18 the double 0.067 (particleEmitFromBurningMan, particleElectricArc)
         uint64_t rainViewPointXY;                // +0xea20 the point (0, 40, 0, 1) at 0x4f31a0 (emitterMove, particleUpdateRainViewport), x and y
         uint64_t rainViewPointZW;                // +0xea28 that point's z and w
-        uint8_t pad52[0x1f0];
+        uint8_t pad54[0x1f0];
         uint8_t vt_resetcom[32];                 // +0xec20
-        uint8_t pad53[0x1f0];
+        uint8_t pad55[0x1f0];
         uint64_t rearViewPointXY;                // +0xee30 the 16-byte constant (0, 0, 200.0, 0) at 0x4f35b0 (viewSetRearViewPos, viewSetFov), x and y
         uint64_t rearViewPointZW;                // +0xee38 its z and w
-        uint8_t pad54[0x260];
+        uint8_t pad56[0x260];
         uint16_t mask_bits[17];                  // +0xf0a0
-        uint8_t pad55[0x6];
+        uint8_t pad57[0x6];
         uint32_t c_border[19];                   // +0xf0c8
-        uint8_t pad56[0x4];
+        uint8_t pad58[0x4];
         uint16_t c_plens[31];                    // +0xf118
-        uint8_t pad57[0x2];
+        uint8_t pad59[0x2];
         uint8_t c_plext[62];                     // +0xf158
-        uint8_t pad58[0x2];
+        uint8_t pad60[0x2];
         uint16_t c_pdist[30];                    // +0xf198
-        uint8_t pad59[0x4];
+        uint8_t pad61[0x4];
         uint8_t c_pdext[60];                     // +0xf1d8
-        uint8_t pad60[0x4];
+        uint8_t pad62[0x4];
         uint64_t crc_32_tab[256];                // +0xf218
-        uint8_t pad61[0x1650];
+        uint8_t pad63[0x1650];
         uint8_t atanhi[16];                      // +0x11068
         uint8_t atanlo[16];                      // +0x11078
         uint8_t aT[44];                          // +0x11088
@@ -185,7 +190,7 @@ namespace tmb::decomp::records
         uint32_t huge_4f583c;                    // +0x110bc
         uint32_t one_4f5840;                     // +0x110c0
         uint32_t huge_4f5844;                    // +0x110c4
-        uint8_t pad62[0x48];
+        uint8_t pad64[0x48];
         uint8_t one_4f5890[8];                   // +0x11110
         uint8_t tiny[8];                         // +0x11118
         uint32_t tiny_4f58a0;                    // +0x11120
@@ -194,7 +199,7 @@ namespace tmb::decomp::records
         uint32_t pi_o_2;                         // +0x1112c
         uint32_t pi;                             // +0x11130
         uint32_t pi_lo;                          // +0x11134
-        uint8_t pad63[0x8];
+        uint8_t pad65[0x8];
         uint8_t bp[8];                           // +0x11140
         uint8_t dp_h[8];                         // +0x11148
         uint8_t dp_l[8];                         // +0x11150
@@ -225,7 +230,7 @@ namespace tmb::decomp::records
         uint32_t ivln2;                          // +0x111b8
         uint32_t ivln2_h;                        // +0x111bc
         uint32_t ivln2_l;                        // +0x111c0
-        uint8_t pad64[0x4];
+        uint8_t pad66[0x4];
         uint8_t two_over_pi[792];                // +0x111c8
         uint8_t npio2_hw[128];                   // +0x114e0
         uint32_t zero_4f5ce0;                    // +0x11560
@@ -247,9 +252,9 @@ namespace tmb::decomp::records
         uint32_t C4;                             // +0x115a0
         uint32_t C5;                             // +0x115a4
         uint32_t C6;                             // +0x115a8
-        uint8_t pad65[0x4];
+        uint8_t pad67[0x4];
         uint8_t init_jk[12];                     // +0x115b0
-        uint8_t pad66[0x4];
+        uint8_t pad68[0x4];
         uint8_t pIo2[44];                        // +0x115c0
         uint32_t zero_4f5d6c;                    // +0x115ec
         uint32_t one_4f5d70;                     // +0x115f0
@@ -264,7 +269,7 @@ namespace tmb::decomp::records
         uint32_t S6;                             // +0x11614
         uint8_t infinity[8];                     // +0x11618
         uint32_t fdlib_version;                  // +0x11620
-        uint8_t pad67[0x4];
+        uint8_t pad69[0x4];
         uint8_t TWO52[16];                       // +0x11628
         uint32_t two25;                          // +0x11638
         uint32_t twom25;                         // +0x1163c
@@ -272,18 +277,18 @@ namespace tmb::decomp::records
         uint32_t tiny_4f5dc4;                    // +0x11644
         uint8_t vt_bad_exception[24];            // +0x11648
         uint8_t vt_exception[24];                // +0x11660
-        uint8_t pad68[0x108];
+        uint8_t pad70[0x108];
         uint8_t nothrow[1];                      // +0x11780
-        uint8_t pad69[0x7];
+        uint8_t pad71[0x7];
         uint8_t vt_bad_alloc[24];                // +0x11788
-        uint8_t pad70[0x40];
+        uint8_t pad72[0x40];
         uint8_t vt___class_type_info[24];        // +0x117e0
         uint8_t vt___si_type_info[24];           // +0x117f8
         uint8_t vt___user_type_info[24];         // +0x11810
         uint8_t vt_bad_typeid[24];               // +0x11828
         uint8_t vt_bad_cast[24];                 // +0x11840
         uint8_t vt_type_info[16];                // +0x11858
-        uint8_t pad71[0x110];
+        uint8_t pad73[0x110];
         uint8_t vt___array_type_info[16];        // +0x11978
         uint8_t vt___ptmd_type_info[16];         // +0x11988
         uint8_t vt___ptmf_type_info[16];         // +0x11998
@@ -291,25 +296,25 @@ namespace tmb::decomp::records
         uint8_t vt___builtin_type_info[16];      // +0x119b8
         uint8_t vt___attr_type_info[16];         // +0x119c8
         uint8_t vt___pointer_type_info[16];      // +0x119d8
-        uint8_t pad72[0xa8];
+        uint8_t pad74[0xa8];
         uint8_t ctype[257];                      // +0x11a90
-        uint8_t pad73[0xf];
+        uint8_t pad75[0xf];
         uint8_t blanks_12[16];                   // +0x11ba0
         uint8_t zeroes_13[16];                   // +0x11bb0
-        uint8_t pad74[0x248];
+        uint8_t pad76[0x248];
         uint8_t lconv[48];                       // +0x11e08
-        uint8_t pad75[0x18];
+        uint8_t pad77[0x18];
         uint8_t p05_27[12];                      // +0x11e50
-        uint8_t pad76[0x4];
+        uint8_t pad78[0x4];
         uint8_t mprec_tens[200];                 // +0x11e60
         uint8_t mprec_bigtens[40];               // +0x11f28
         uint8_t mprec_tinytens[40];              // +0x11f50
-        uint8_t pad77[0x238];
+        uint8_t pad79[0x238];
         uint8_t clz_tab[256];                    // +0x121b0
         uint8_t clz_tab_4f6a30[256];             // +0x122b0
         uint8_t clz_tab_4f6b30[256];             // +0x123b0
         uint8_t clz_tab_4f6c30[256];             // +0x124b0
-        uint8_t pad78[0x50];
+        uint8_t pad80[0x50];
         uint8_t EXCEPTION_TABLE[92];             // +0x12600
         uint8_t EXCEPTION_TABLE_4f6ddc[56];      // +0x1265c
         uint32_t EXCEPTION_TABLE_4f6e14[3745];   // +0x12694
@@ -368,12 +373,14 @@ namespace tmb::decomp::records
     static_assert(offsetof(GameConst, dblProjectile90) == 0x4420);
     static_assert(offsetof(GameConst, dblRain24001) == 0x4428);
     static_assert(offsetof(GameConst, dblRain32767) == 0x4430);
+    static_assert(offsetof(GameConst, acUnitPositions) == 0x4480);
     static_assert(offsetof(GameConst, dblSmasher06) == 0x4508);
     static_assert(offsetof(GameConst, dblSmasher107) == 0x4510);
     static_assert(offsetof(GameConst, dblSmasher04) == 0x4518);
     static_assert(offsetof(GameConst, dblSmasher06b) == 0x4520);
     static_assert(offsetof(GameConst, dblSmasher143) == 0x4528);
     static_assert(offsetof(GameConst, dblSmasher32767) == 0x4530);
+    static_assert(offsetof(GameConst, fanPositions) == 0x4540);
     static_assert(offsetof(GameConst, dblCrossFade015) == 0x4698);
     static_assert(offsetof(GameConst, dblEffectsScale0886) == 0x4800);
     static_assert(offsetof(GameConst, dblEffectsScale0932) == 0x4808);

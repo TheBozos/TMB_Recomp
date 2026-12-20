@@ -1,0 +1,27 @@
+# videodec.cpp's stack frames: offsets from sp once the routine opened its frame
+frame videoDecPutTs__FP8VideoDecllPUci VideoDecPutTsFrame 30
+0 uint64_t tsPts the time stamp's pts
+8 uint64_t tsDts the time stamp's dts
+10 uint32_t tsPos the time stamp's pos: start less the input buffer's data
+14 uint32_t tsLen the time stamp's len
+
+frame videoDecInputSpaceCount__FP8VideoDec VideoDecInputSpaceCountFrame 20
+4 uint32_t len0 the first free area's length, videoDecBeginPut's out
+c uint32_t len1 the second free area's length, videoDecBeginPut's out
+
+frame videoDecFlush__FP8VideoDec VideoDecFlushFrame 40
+10 uint32_t ptr0 the first free area, videoDecBeginPut's out
+14 uint32_t len0 the first free area's length
+18 uint32_t ptr1 the second free area
+1c uint32_t len1 the second free area's length
+3 uint8_t[1] endCodeEnd the end code 00 00 01 b7 at sp (copied unaligned): swl's address, its last byte; cpy2area reads sp
+
+frame decBs0__FP8VideoDec DecBs0Frame c0
+0 uint32_t argWidth dispSetTags's 9th argument: the picture's width
+8 uint32_t argHeight dispSetTags's 10th argument: the picture's height / 2
+10 uint32_t savedVd vd (a0), kept across the calls
+14 uint32_t result the answer: 1, or -1 when the state left 1
+
+frame mpegTS__FP7sceMpegP22sceMpegCbDataTimeStampPv MpegTSFrame 40
+0 uint64_t tsPts the time stamp's pts, viBufGetTs's out
+8 uint64_t tsDts the time stamp's dts

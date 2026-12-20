@@ -1,0 +1,109 @@
+# camera.cpp's stack frames: offsets from sp once the routine opened its frame
+frame Init__6Camera CameraInitFrame e0
+0 uint32_t collisionAArray this + 0x43e4 (collisionA[]), kept for the view loop
+4 uint32_t transSmootherArray this + 0x4310 (transSmoother[])
+8 uint32_t vehicleArray this + 0x42c0 (vehicle[])
+c uint32_t collisionBArray this + 0x43f4 (collisionB[])
+10 uint32_t csArray this + 0x42a0 (cs[])
+14 uint32_t collisionXArray this + 0x4380 (collisionX[])
+18 uint32_t resetArray this + 0x4404 (reset[])
+1c uint32_t pitchZoomArray this + 0x43b0 (pitchZoom[])
+20 uint32_t pitchArray this + 0x4330 (pitch[])
+24 uint32_t csFollowedArray this + 0x42b0 (csFollowed[])
+30 uint64_t savedS0
+40 uint64_t savedS1
+50 uint64_t savedS2
+60 uint64_t savedS3
+70 uint64_t savedS4
+80 uint64_t savedS5
+90 uint64_t savedS6
+a0 uint64_t savedS7
+b0 uint64_t savedFp
+c0 uint64_t savedRa
+d0 uint32_t savedF20
+
+frame SetCameraPOV__6Camerai10_cameraPOV CameraSetCameraPOVFrame a0
+0 uint64_t savedS0
+10 uint64_t savedS1
+20 uint64_t savedS2
+30 uint64_t savedS3
+40 uint64_t savedS4
+50 uint64_t savedS5
+60 uint64_t savedS6
+70 uint64_t savedS7
+80 uint64_t savedRa
+90 uint32_t savedF20
+
+frame SetCameraOffsets__6Cameraiffffff CameraSetCameraOffsetsFrame a0
+0 uint64_t savedS0
+10 uint64_t savedS1
+20 uint64_t savedS2
+30 uint64_t savedS3
+40 uint64_t savedS4
+50 uint64_t savedS5
+60 uint64_t savedRa
+70 uint32_t savedF20
+78 uint32_t savedF21
+80 uint32_t savedF22
+88 uint32_t savedF23
+90 uint32_t savedF24
+
+frame UpdateMotionBlur__6Camerai CameraUpdateMotionBlurFrame 70
+0 uint64_t savedS0
+10 uint64_t savedS1
+20 uint64_t savedS2
+30 uint64_t savedS3
+40 uint64_t savedRa
+50 uint32_t savedF20
+58 uint32_t savedF21
+60 uint32_t savedF22
+68 uint32_t savedF23
+
+frame Update__6Camera CameraUpdateFrame 1e0
+40 uint32_t workX the work vector sp+0x40's x (float): the offset for mathfMulTransVec, the look direction
+44 uint32_t workY the work vector's y (float)
+48 uint32_t workZ the work vector's z (float)
+50 uint32_t angleX the angles vector sp+0x50's x (float), mathfRotationFromPointToPoint / FromVector
+54 uint32_t angleY the angles vector's y (float)
+58 uint32_t angleZ the angles vector's z (float), the heading
+60 uint64_t offsetXY the offset vector sp+0x60's x and y (the hood offset copied from 0x4e4ca0)
+64 uint32_t offsetY the offset vector's y (float): the vehicle's hoodCamOffsetY
+68 uint64_t offsetZW the offset vector's z and w (copied from 0x4e4ca0 + 8)
+68 uint32_t offsetZ the offset vector's z (float): raised by the vehicle's height for the LOS probes
+d0 uint32_t viewIndex i, the view
+d4 uint32_t vehicle the view's vehicle (vehicle[i])
+d8 uint32_t vehiclePosition the vehicle's position (+0x1d0)
+dc uint32_t orbitCsPosition the cs's position (cs +0x10), for the orbit modes
+e0 uint32_t resetFlag &reset[i] (this + 0x4404 + 4i)
+e4 uint32_t workVector sp + 0x40
+e8 uint32_t wantedOffsetYArray this + 0x42d0 (wantedOffsetY[])
+ec uint32_t viewOffset16 16i, the per-view vectors' offset
+f0 uint32_t vehiclePositionChase the vehicle's position (+0x1d0), for the chase camera
+f4 uint32_t groundLiftArray this + 0x4340 (groundLift[])
+f8 uint32_t angleVector sp + 0x50
+fc uint32_t losHit whether a LOS probe found a valid hit (1), else 0
+100 uint32_t offsetZArray this + 0x43d0 (offsetZ[])
+104 uint32_t csPosition the cs's position (cs +0x10)
+108 uint32_t csMatrix the cs's matrix (cs +0x20)
+10c uint32_t csArrayLoop this + 0x42a0 (cs[]), for the view loop
+110 uint32_t csFollowedArrayLoop this + 0x42b0 (csFollowed[])
+114 uint32_t vehicleArrayLoop this + 0x42c0 (vehicle[])
+118 uint32_t chaseRangeArray this + 0x42e0 (chaseRange[])
+11c uint32_t clippedChaseRangeArray this + 0x42f0 (clippedChaseRange[])
+120 uint64_t savedS0
+130 uint64_t savedS1
+140 uint64_t savedS2
+150 uint64_t savedS3
+160 uint64_t savedS4
+170 uint64_t savedS5
+180 uint64_t savedSelf
+190 uint64_t savedS7
+1a0 uint64_t savedFp
+1b0 uint64_t savedRa
+1c0 uint32_t savedF20
+1c8 uint32_t savedF21
+1d0 uint32_t savedF22
+1d8 uint32_t savedF23
+70 uint32_t[4] probePoint an offset turned into the world (mathfMulTransVec out), plus the position: a LOS probe's point
+80 uint8_t[64] losResult hdLosTest's HdResult for the camera probes
+c0 uint32_t[4] rearProbePoint the body rear offset turned into the world (mathfMulTransVec out), the rear LOS probe's point

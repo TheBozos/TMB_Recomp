@@ -6,6 +6,7 @@
 using tmb::decomp::sdata;
 #include "tmb/decomp/ps2float.h"
 #include "tmb/decomp/routine.h"
+#include "frames/hoserInfo.h"
 #include "records/HoserBookmark.h"
 #include "records/HoserInfo.h"
 #include "bozo/recomp.h"
@@ -13,6 +14,7 @@ using tmb::decomp::sdata;
 namespace sym = tmb::decomp::symbols;
 namespace ps2 = tmb::decomp::ps2;
 using tmb::decomp::Call;
+using namespace tmb::decomp::frames;
 using tmb::decomp::records::HoserBookmark;
 using tmb::decomp::as;
 using tmb::decomp::records::HoserInfo;
@@ -561,7 +563,7 @@ TMB_ROUTINE(0x1d60d0, "hoserClosestBookmark__FP9HoserInfoP8_fvector", calls, non
         return;
     }
     call.open64(0x90, {{s3, 0x30}, {s6, 0x60}, {s5, 0x50}, {s4, 0x40}, {s2, 0x20}, {s1, 0x10}, {s0, 0}, {ra, 0x70}});
-    call.write<uint32_t>(call.sp() + 0x80, f[20]);
+    as<HoserClosestBookmarkFrame>(call.sp())->savedF20 = f[20];
     call.move(s3, a0);
     call.leave(s6, 0xffffffff);
     call.move(s5, a1);
@@ -606,15 +608,15 @@ advance:
     }
 done:
     call.move(v0, s4);
-    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x70));
-    call.leave64(s6, call.read<uint64_t>(call.sp() + 0x60));
-    call.leave64(s5, call.read<uint64_t>(call.sp() + 0x50));
-    call.leave64(s4, call.read<uint64_t>(call.sp() + 0x40));
-    call.leave64(s3, call.read<uint64_t>(call.sp() + 0x30));
-    call.leave64(s2, call.read<uint64_t>(call.sp() + 0x20));
-    call.leave64(s1, call.read<uint64_t>(call.sp() + 0x10));
-    call.leave64(s0, call.read<uint64_t>(call.sp()));
-    f[20] = call.read<uint32_t>(call.sp() + 0x80);
+    call.leave64(ra, as<HoserClosestBookmarkFrame>(call.sp())->savedRa);
+    call.leave64(s6, as<HoserClosestBookmarkFrame>(call.sp())->savedS6);
+    call.leave64(s5, as<HoserClosestBookmarkFrame>(call.sp())->savedS5);
+    call.leave64(s4, as<HoserClosestBookmarkFrame>(call.sp())->savedS4);
+    call.leave64(s3, as<HoserClosestBookmarkFrame>(call.sp())->savedS3);
+    call.leave64(s2, as<HoserClosestBookmarkFrame>(call.sp())->savedS2);
+    call.leave64(s1, as<HoserClosestBookmarkFrame>(call.sp())->savedS1);
+    call.leave64(s0, as<HoserClosestBookmarkFrame>(call.sp())->savedS0);
+    f[20] = as<HoserClosestBookmarkFrame>(call.sp())->savedF20;
     call.leave(sp, call.sp() + 0x90);
     return;
 }

@@ -4,6 +4,7 @@
 #pragma once
 
 #include "tmb/decomp/guest.h"
+#include "AnimHandle.h"
 #include "CarSecretHandle.h"
 #include "DmaScanMsk_999.h"
 #include "Fb0Packet.h"
@@ -34,18 +35,18 @@ namespace tmb::decomp::records
     {
         uint8_t ob_3[24];                        // +0x0
         uint8_t axleTurning[120];                // +0x18
-        uint8_t axleAirborne[120];               // +0x90
+        AnimHandle axleAirborne[10];             // +0x90
         uint8_t axleLanding[120];                // +0x108
-        uint8_t axleHeading[40];                 // +0x180
-        uint8_t axleFallTime[40];                // +0x1a8
-        uint8_t axleState[48];                   // +0x1d0
+        uint32_t axleHeading[10];                // +0x180
+        uint32_t axleFallTime[10];               // +0x1a8
+        uint32_t axleState[12];                  // +0x1d0
         uint8_t tmpVec_801[64];                  // +0x200
         uint8_t args[324];                       // +0x240
         uint8_t g_oddOrEvenFrame[12];            // +0x384
         uint32_t scale[4];                       // +0x390
         uint8_t hitDir[16];                      // +0x3a0
-        uint8_t listFxHandles[64];               // +0x3b0
-        uint8_t listCLUTstates[64];              // +0x3f0
+        uint32_t listFxHandles[16];              // +0x3b0
+        uint32_t listCLUTstates[16];             // +0x3f0
         uint8_t playerPos[16];                   // +0x430
         GrimHandlebar grimHandlebar[30];         // +0x440
         GrimAirborne grimAirborne[30];           // +0x4b8
@@ -208,7 +209,7 @@ namespace tmb::decomp::records
         uint32_t lgCombo[4];                     // +0x174470
         uint32_t lgComboPressCount[4];           // +0x174480
         uint32_t lgComboReleaseCount[4];         // +0x174490
-        uint8_t lgComboBeingPressed[32];         // +0x1744a0
+        uint32_t lgComboBeingPressed[8];         // +0x1744a0
         uint8_t directoryListing_57[3200];       // +0x1744c0
         uint8_t directoryListing_73[3200];       // +0x175140
         uint8_t directoryListing_110[3200];      // +0x175dc0

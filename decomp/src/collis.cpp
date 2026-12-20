@@ -6594,7 +6594,7 @@ slopeTested:
     call.leave(v1, call.reg(v0) + call.reg(s3));
     // type: v1 Vehicle 0x18ac
     call.leave(v0, 1);
-    as<Vehicle>(call.reg(v1) - 0x18ac)->pointDrivableSlope[0] = call.reg(v0);
+    element<&Vehicle::pointDrivableSlope>(call.reg(v1)) = call.reg(v0);
     goto done;
 otherFix:
     call.move(a1, s5);
@@ -8051,7 +8051,7 @@ upSet:
     call.leave(a1, call.reg(s2) + 0x10);
     if (call.callGuest(8, kMathfDotProduct, kUpDot)) return;
 upDot:
-    f[2] = as<Vehicle>(call.reg(s2) - 0x1c8)->positionWord8;
+    f[2] = as<Vehicle>(call.reg(s2) - 0x1e80)->steepHitResult[0].normalX;
     call.leave(a0, call.sp() + offsetof(VehicleCollisAverageEnvironmentCollisionsFrame, slopeX));
     f[4] = as<VehicleCollisAverageEnvironmentCollisionsFrame>(call.sp())->upX;
     call.move(a1, a0);
@@ -9229,7 +9229,7 @@ notReset:
     call.leave(s2, 3);
     call.leave(v0, call.reg(s0) + 0x78b);
 clearResetFlags:
-    as<Vehicle>(call.reg(v0) - 0x788)->pointActive[0] = 0;
+    element<&Vehicle::pointActive>(call.reg(v0)) = 0;
     call.leave(s2, call.reg(s2) - 0x1);
     call.leave(v0, call.reg(v0) - 0x1);
     if (static_cast<int64_t>(call.reg64(s2)) >= 0)
@@ -9900,7 +9900,7 @@ lowerPoints:
     call.leave(s2, 9);
     call.leave(v0, call.reg(s0) + 0x791);
 clearLowFlags:
-    as<Vehicle>(call.reg(v0) - 0x788)->pointActive[0] = 0;
+    element<&Vehicle::pointActive>(call.reg(v0)) = 0;
     call.leave(s2, call.reg(s2) - 0x1);
     call.leave(v0, call.reg(v0) - 0x1);
     if (static_cast<int64_t>(call.reg64(s2)) >= 0)

@@ -10515,10 +10515,10 @@ leadDistance:
     f[3] = bozo::fmul(ctx, f[3], f[2]);
     f[5] = call.read<uint32_t>(0x4fa31c); // 0.33f
     // type: a0 Vehicle
-    f[1] = as<HierCsPool>(call.reg(a0) + 0x80)->pitch;
+    f[1] = as<Vehicle>(call.reg(a0))->orientationForwardWord;
     f[4] = as<Vehicle>(call.reg(a0))->speed;
     f[0] = bozo::fdiv(ctx, f[0], f[3]);
-    f[2] = as<Vehicle>(call.reg(a0) + 0xec)->orientationForwardWord4;
+    f[2] = as<Vehicle>(call.reg(a0))->positionWord;
     f[1] = bozo::fmul(ctx, f[1], f[4]);
     call.leave(v0, as<Weapon>(call.reg(s0))->warningShot);
     f[0] = bozo::fmul(ctx, f[0], f[5]);
@@ -10526,13 +10526,13 @@ leadDistance:
     f[2] = bozo::fadd(ctx, f[2], f[1]);
     as<WeaponUpdateLockAheadOfVehicleFrame>(call.sp())->aimX = f[2];
     f[3] = as<Vehicle>(call.reg(a0))->speed;
-    f[1] = as<Vehicle>(call.reg(a0) - 0xf4)->positionWord8;
+    f[1] = as<Vehicle>(call.reg(a0))->orientationForwardWord4;
     f[2] = call.read<uint32_t>(call.reg(a0) + 0x1d4);
     f[1] = bozo::fmul(ctx, f[1], f[3]);
     f[1] = bozo::fmul(ctx, f[1], f[0]);
     f[2] = bozo::fadd(ctx, f[2], f[1]);
     as<WeaponUpdateLockAheadOfVehicleFrame>(call.sp())->aimY = f[2];
-    f[1] = as<Vehicle>(call.reg(a0) - 0xf0)->positionWord8;
+    f[1] = as<Vehicle>(call.reg(a0))->orientationForwardWord8;
     f[3] = as<Vehicle>(call.reg(a0))->speed;
     f[2] = call.read<uint32_t>(call.reg(a0) + 0x1d8);
     f[1] = bozo::fmul(ctx, f[1], f[3]);

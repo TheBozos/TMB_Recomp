@@ -1929,7 +1929,7 @@ indexed:
     fieldAt<&TheGame::pedGroup0PedCount>(call.reg(s4)) = static_cast<uint8_t>(call.reg(v1));
     call.leave(a0, call.reg(s7) + call.reg(a0));
     // type: a0 PedWorldManager 0xb754
-    as<PedWorldManager>(call.reg(a0) - 0xb754)->groupPedIds[0] = static_cast<uint8_t>(call.reg(v0));
+    element<&PedWorldManager::groupPedIds>(call.reg(a0)) = static_cast<uint8_t>(call.reg(v0));
 next:
     call.leave(s3, call.reg(s3) - 1);
     call.leave(s2, call.reg(s2) + 3);
@@ -2094,7 +2094,7 @@ shut:
     call.leave(v1, call.reg(fp) + call.reg(v1));
     // type: v1 PedWorldManager 0xb6d0
     call.leave(s0, static_cast<uint32_t>(static_cast<int32_t>(call.reg(s0)) >> 4));
-    as<PedWorldManager>(call.reg(v1) - 0xb6d0)->freeAttractPeds[0] = static_cast<uint8_t>(call.reg(s0));
+    element<&PedWorldManager::freeAttractPeds>(call.reg(v1)) = static_cast<uint8_t>(call.reg(s0));
     if (call.callGuest(8, kFreePed, kFreed))
         return;
 freed:
@@ -2190,7 +2190,7 @@ group:
     call.leave64(v1, bozo::mult(call.ctx->hi, call.ctx->lo, call.reg(s7), call.reg(v1)));
     call.leave(v0, call.reg(a0) + call.reg(s7));
     // type: v0 PedWorldManager 0xb740
-    call.leave64(a0, as<PedWorldManager>(call.reg(v0) - 0xb740)->groupPedCount[0]);
+    call.leave64(a0, element<&PedWorldManager::groupPedCount>(call.reg(v0)));
     call.leave(v1, call.reg(v1) + call.reg(a1));
     call.leave(s1, call.reg(fp) + call.reg(v1));
     if (call.reg64(a0) == 0)
@@ -2220,14 +2220,14 @@ identified:
     call.leave(v0, static_cast<uint32_t>(static_cast<int32_t>(call.reg(v0)) >> 3));
     if (call.reg64(v0) != call.reg64(a0))
     {
-        call.leave64(v0, as<PedWorldManager>(call.reg(s5) - 0xb740)->groupPedCount[0]);
+        call.leave64(v0, element<&PedWorldManager::groupPedCount>(call.reg(s5)));
         goto nextPed;
     }
     call.leave(v0, as<Pedestrian>(call.reg(s4))->cs);
     call.leave64(v1, as<HierCsPool>(call.reg(v0))->viewBits);
     if (call.reg64(v1) != 0)
     {
-        call.leave64(v0, as<PedWorldManager>(call.reg(s5) - 0xb740)->groupPedCount[0]);
+        call.leave64(v0, element<&PedWorldManager::groupPedCount>(call.reg(s5)));
         goto nextPed;
     }
     call.leave(s0, as<Pedestrian>(call.reg(s4))->strategy);
@@ -2245,12 +2245,12 @@ shut:
     call.leave(s0, static_cast<uint32_t>(static_cast<int32_t>(call.reg(s0)) >> 4));
     call.leave(v1, call.reg(v0) + call.reg(v1));
     // type: v1 PedWorldManager 0xb6d0
-    as<PedWorldManager>(call.reg(v1) - 0xb6d0)->freeAttractPeds[0] = static_cast<uint8_t>(call.reg(s0));
-    call.leave64(v0, as<PedWorldManager>(call.reg(s5) - 0xb740)->groupPedCount[0]);
+    element<&PedWorldManager::freeAttractPeds>(call.reg(v1)) = static_cast<uint8_t>(call.reg(s0));
+    call.leave64(v0, element<&PedWorldManager::groupPedCount>(call.reg(s5)));
     call.leave(v0, call.reg(v0) - 1);
     call.leave64(v1, call.reg64(v0) & 0xff);
     call.leave(v1, static_cast<int64_t>(call.reg64(s2)) < static_cast<int64_t>(call.reg64(v1)) ? 1 : 0);
-    as<PedWorldManager>(call.reg(s5) - 0xb740)->groupPedCount[0] = static_cast<uint8_t>(call.reg(v0));
+    element<&PedWorldManager::groupPedCount>(call.reg(s5)) = static_cast<uint8_t>(call.reg(v0));
     if (call.reg64(v1) == 0)
         goto found;
     call.leave(a0, local(0x10));
@@ -2262,7 +2262,7 @@ move:
     call.leave(s2, call.reg(s2) + 1);
     call.write<uint8_t>(call.reg(s1), static_cast<uint8_t>(call.reg(v0)));
     call.leave(s1, call.reg(s1) + 1);
-    call.leave64(v0, as<PedWorldManager>(call.reg(v1) - 0xb740)->groupPedCount[0]);
+    call.leave64(v0, element<&PedWorldManager::groupPedCount>(call.reg(v1)));
     call.leave(v0, static_cast<int64_t>(call.reg64(s2)) < static_cast<int64_t>(call.reg64(v0)) ? 1 : 0);
     if (call.reg64(v0) != 0)
     {
@@ -4361,7 +4361,7 @@ animate:
     call.leave(s1, call.reg(s2) + 0x80);
     call.leave(a0, as<AttractPed>(call.reg(s2))->pedestrian);
     call.leave(v0, call.reg(s1) + call.reg(v0));
-    call.leave(s0, as<AttractPed>(call.reg(v0) - 0x80)->stateAnim[0]);
+    call.leave(s0, element<&AttractPed::stateAnim>(call.reg(v0)));
     if (call.callGuest(8, kGetDbId, kGotId)) return;
 gotId:
     call.leave(a1, 0xc);
@@ -4380,7 +4380,7 @@ gotId:
     call.leave(v1, as<AttractPed>(call.reg(s2))->pedestrian);
     call.leave(v0, call.reg(v0) + call.reg(s0));
     // type: v0 Pedestrian_s_animConfig
-    call.leave(a0, as<AttractPed>(call.reg(s1) - 0x80)->stateAnim[0]);
+    call.leave(a0, element<&AttractPed::stateAnim>(call.reg(s1)));
     f[12] = as<Pedestrian_s_animConfig>(call.reg(v0))->moveSpeed;
     call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(a0), call.reg(a1)));
     f[12] = bozo::fdiv(ctx, f[0], f[12]);

@@ -2230,7 +2230,7 @@ namespace
         };
         for (;;)
         {
-            as<UiMemCard>(call.reg(v0) - 0x80)->stepSelection[0] = call.reg(value);
+            element<&UiMemCard::stepSelection>(call.reg(v0)) = call.reg(value);
             call.leave(a0, call.reg(a0) - 1);
             call.write<uint32_t>(call.reg(v1), 0);
             call.leave(v0, call.reg(v0) + 4);
@@ -4202,7 +4202,7 @@ spByte:
     call.leave(t4, call.reg(t4) + 1);
     call.leave(v1, element<&GameBss::spSaveArr_1019>(call.reg(v0)));
     call.leave(a0, static_cast<int64_t>(call.reg64(t4)) < 9);
-    as<SavedPlayerCodes>(call.reg(a1) - 0x8)->ammo[0] = call.reg(v1);
+    element<&SavedPlayerCodes::ammo>(call.reg(a1)) = call.reg(v1);
     call.leave(a1, call.reg(a1) + 4);
     if (call.reg64(a0) != 0)
     {

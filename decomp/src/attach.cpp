@@ -25,6 +25,7 @@ using tmb::decomp::sdata;
 
 namespace sym = tmb::decomp::symbols;
 using tmb::decomp::Call;
+using tmb::decomp::element;
 using namespace tmb::decomp::frames;
 
 // void Vehicle::attachAddTire(int tire, _hierhead *node): a node whose opcode (word +0, low 6 bits) is not 4 is
@@ -361,7 +362,7 @@ TMB_ROUTINE(0x108998, "attachAddTurbo__7VehicleP9_hierhead", calls, none)
     call.leave(v0, call.reg(s0) << 2);
     call.leave(v1, call.reg(v1) + call.reg(v0));
     // type: v1 Vehicle 0x203c
-    as<Vehicle>(call.reg(v1) - 0x203c)->turboSwitch[0] = call.reg(a1);
+    element<&Vehicle::turboSwitch>(call.reg(v1)) = call.reg(a1);
     call.leave(v0, as<hierhead>(call.reg(a3))->word);
     call.leave64(a1, call.reg64(v0) & 0x3full);
     call.leave(v0, 4);

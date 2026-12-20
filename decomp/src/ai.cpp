@@ -12507,7 +12507,7 @@ initWeapon:
     call.write<uint32_t>(call.reg(a0) - 0x2bc, f[1]);
     call.write<uint32_t>(call.reg(a0) - 0x230, f[0]);
     call.write<uint32_t>(call.reg(a0) - 0x8c, 0);
-    as<AiRecord>(call.reg(a0) - 0x320)->fwdWeaponWeight[0] = 0;
+    element<&AiRecord::fwdWeaponWeight>(call.reg(a0)) = 0;
     call.leave(a0, call.reg(a0) + 4);
     if (static_cast<int64_t>(call.reg64(a2)) >= 0)
     {
@@ -12517,7 +12517,7 @@ initWeapon:
     call.leave(a2, 0xb);
     call.leave(a0, call.reg(a1) + 0x3d8);
 clearPreference:
-    as<AiRecord>(call.reg(a0) - 0x3ac)->rearWeaponWeight[0] = 0;
+    element<&AiRecord::rearWeaponWeight>(call.reg(a0)) = 0;
     call.leave(a2, call.reg(a2) - 0x1);
     call.leave(a0, call.reg(a0) - 0x4);
     if (static_cast<int64_t>(call.reg64(a2)) >= 0)

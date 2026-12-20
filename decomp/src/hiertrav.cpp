@@ -41,6 +41,7 @@ using tmb::decomp::records::terrainnode;
 
 namespace sym = tmb::decomp::symbols;
 using tmb::decomp::Call;
+using tmb::decomp::element;
 using tmb::decomp::records::Vu1DmaPkt;
 using tmb::decomp::records::HierHeadRef;
 using tmb::decomp::records::HierStack;
@@ -522,7 +523,7 @@ objectDraw:
     call.leave(t5, call.reg(t5) + call.reg(t4));
     call.leave(t6, std::bit_cast<uint16_t>(as<hierobject>(call.reg(s5))->lightCount));
     call.leave(a1, call.reg(s5) + 0x70);
-    call.leave64(a0, static_cast<uint64_t>(static_cast<int16_t>(std::bit_cast<uint16_t>(as<hierobject>(call.reg(t7) - 0x50)->textureIds[0]))));
+    call.leave64(a0, static_cast<uint64_t>(static_cast<int16_t>(std::bit_cast<uint16_t>(element<&hierobject::textureIds>(call.reg(t7))))));
     call.leave(a2, call.reg(gp) + 0);
     call.leave(a3, as<HierScratchpad>(call.reg(s0))->texActivateArg);
     call.leave64(t8, call.reg64(fp) & 0x1ull);
@@ -578,7 +579,7 @@ linkAlpha:
 afterTexmActivateTextureAsm:
     // type: s0 HierScratchpad
     call.leave(a1, call.reg(a1) + 0x30);
-    call.leave64(a0, static_cast<uint64_t>(static_cast<int16_t>(std::bit_cast<uint16_t>(as<hierobject>(call.reg(t0) - 0x50)->textureIds[0]))));
+    call.leave64(a0, static_cast<uint64_t>(static_cast<int16_t>(std::bit_cast<uint16_t>(element<&hierobject::textureIds>(call.reg(t0))))));
     call.leave(gp, BZ_GP(sym::fb0Packet + 0x4cf));
     if (call.checkpoint(32, kLinkAlpha)) return;
     goto linkAlpha;
@@ -690,7 +691,7 @@ textureLoop:
     call.leave(t1, call.reg(t1) + 0x10);
     call.leave(t7, call.reg(t7) + 2);
     call.leave(t2, call.reg(t2) >> 25);
-    call.leave64(a0, std::bit_cast<uint16_t>(as<hierobject>(call.reg(t7) - 0x50)->textureIds[0]));
+    call.leave64(a0, std::bit_cast<uint16_t>(element<&hierobject::textureIds>(call.reg(t7))));
     call.leave64(t2, call.reg64(t2) & 0x7ull);
 mipTagLoop:
     // type: s0 HierScratchpad

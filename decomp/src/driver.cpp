@@ -1771,7 +1771,7 @@ loop2:
     call.leave(v0, call.reg(s5) + call.reg(v0));
     // type: v0 AttractPoint 0x10
     call.leave(a1, as<Driver>(call.reg(s4))->prevPoint);
-    call.leave(s0, as<AttractPoint>(call.reg(v0) - 0x10)->links[0]);
+    call.leave(s0, element<&AttractPoint::links>(call.reg(v0)));
     call.leave(a0, fieldAt<&TheGame::attractPoints>(call.reg(v1)));
     call.leave(v0, call.reg(s0) << 5);
     call.leave64(v1, call.reg64(s0) ^ call.reg64(a1));
@@ -1943,7 +1943,7 @@ loop1:
     call.leave(v0, call.reg(s7) + call.reg(v0));
     // type: v0 AttractPoint 0x10
     call.move(a0, s0);
-    call.leave(s1, as<AttractPoint>(call.reg(v0) - 0x10)->links[0]);
+    call.leave(s1, element<&AttractPoint::links>(call.reg(v0)));
     call.move(a2, s3);
     call.leave(v1, as<AttractorPoints>(call.reg(a1))->points);
     call.leave(v0, call.reg(s1) << 5);
@@ -2593,7 +2593,7 @@ loop1:
     call.leave(v0, call.reg(s4) + call.reg(v0));
     // type: v0 AttractPoint 0x10
     f[3] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s5))->x);
-    call.leave(s0, as<AttractPoint>(call.reg(v0) - 0x10)->links[0]);
+    call.leave(s0, element<&AttractPoint::links>(call.reg(v0)));
     call.leave(v1, fieldAt<&TheGame::attractPoints>(call.reg(a0)));
     call.leave(v0, call.reg(s0) << 5);
     f[5] = 0;
@@ -2666,7 +2666,7 @@ loop2:
     call.leave(v0, call.reg(s4) + call.reg(v0));
     // type: v0 AttractPoint 0x10
     f[2] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s5))->x);
-    call.leave(s0, as<AttractPoint>(call.reg(v0) - 0x10)->links[0]);
+    call.leave(s0, element<&AttractPoint::links>(call.reg(v0)));
     call.leave(v1, fieldAt<&TheGame::attractPoints>(call.reg(a0)));
     call.leave(v0, call.reg(s0) << 5);
     f[3] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s5))->y);
@@ -3238,7 +3238,7 @@ loop1:
     call.leave(a0, fieldAt<&TheGame::attractPoints>(call.reg(a3)));
     call.leave(v0, call.reg(fp) + call.reg(v0));
     // type: v0 AttractPoint 0x10
-    call.leave(s3, as<AttractPoint>(call.reg(v0) - 0x10)->links[0]);
+    call.leave(s3, element<&AttractPoint::links>(call.reg(v0)));
     call.leave(v1, call.reg(s3) << 5);
     call.leave(s0, call.reg(a0) + call.reg(v1));
     // type: s0 AttractPoint
@@ -4447,7 +4447,7 @@ loop1:
     call.leave(v0, call.reg(s6) + call.reg(v0));
     // type: v0 AttractPoint 0x10
     call.leave(a0, call.read<int8_t>(call.reg(s1) + 0x1d));
-    call.leave(s2, as<AttractPoint>(call.reg(v0) - 0x10)->links[0]);
+    call.leave(s2, element<&AttractPoint::links>(call.reg(v0)));
     call.leave(v1, fieldAt<&TheGame::attractPoints>(call.reg(t0)));
     call.leave(v0, call.reg(s2) << 5);
     call.leave(a1, call.reg(v1) + call.reg(v0));
@@ -4582,7 +4582,7 @@ loop2:
     // type: v0 AttractPoint 0x10
     call.leave(v1, call.reg(a2) + call.reg(s5));
     // type: v1 AttractorPoints
-    call.leave(s2, as<AttractPoint>(call.reg(v0) - 0x10)->links[0]);
+    call.leave(s2, element<&AttractPoint::links>(call.reg(v0)));
     call.leave(a0, as<AttractorPoints>(call.reg(v1))->groups[0]);
     // type: a0 AttractGroup
     call.leave(v0, call.reg(s2) << 5);

@@ -440,10 +440,10 @@ paraLights:
     call.leave(s1, call.reg(s0) + 0x20);
     call.leave(s4, 0);
     call.leave(s0, call.reg(s0) + 0x14);
-    f[12] = as<ResetObj>(call.reg(s5) - 0x84)->paraLightRed[0];
+    f[12] = element<&ResetObj::paraLightRed>(call.reg(s5));
 nextLight:
     call.move(a0, s4);
-    f[13] = as<ResetObj>(call.reg(s0) - 0xb4)->paraLightPitch[0];
+    f[13] = element<&ResetObj::paraLightPitch>(call.reg(s0));
     call.leave(s4, call.reg(s4) + 1);
     f[14] = call.read<uint32_t>(call.reg(s1));
     call.leave(s0, call.reg(s0) + 4);

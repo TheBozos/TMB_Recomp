@@ -1598,7 +1598,7 @@ componentDone:
     call.leave(v0, static_cast<uint32_t>(static_cast<int32_t>(call.reg(v0)) >> 24));
     call.leave(v1, call.reg(v1) + 1);
     call.leave64(v0, call.reg64(v0) ^ 0x5cull);
-    call.leave(a0, as<CdFileSystemToc>(call.reg(s6))->root[0].childCount);
+    call.leave(a0, as<CdFileSystemEntry>(call.reg(s6))->childCount);
     if (call.reg64(v0) == 0)
         call.leave64(fp, call.reg64(v1));
     call.move(s4, sp);
@@ -1619,7 +1619,7 @@ componentCompared:
         call.leave(a0, as<CdFileSystemEntry>(call.reg(s6))->childCount);
         goto nextChild;
     }
-    call.leave(v0, as<CdFileSystemToc>(call.reg(s6))->root[0].flags);
+    call.leave(v0, as<CdFileSystemEntry>(call.reg(s6))->flags);
     call.leave64(v0, call.reg64(v0) & 0x2ull);
     if (call.reg64(v0) != 0)
     {
@@ -1703,9 +1703,9 @@ restCompared:
     call.leave(a3, call.reg(s3) + 8);
     call.leave(a1, 7);
     call.leave(v1, as<CdFileSystemEntry>(call.reg(v0))->extent);
-    as<Infile>(call.reg(s3) - 0x4)->lsn = call.reg(v1);
+    as<SceCdlFile>(call.reg(s3))->lsn = call.reg(v1);
     call.leave(a0, as<CdFileSystemEntry>(call.reg(v0))->size);
-    as<Infile>(call.reg(s3) - 0x4)->fileSize = call.reg(a0);
+    as<SceCdlFile>(call.reg(s3))->size = call.reg(a0);
 clearName2:
     element<&SceCdlFile::date>(call.reg(a2)) = 0;
     call.leave(a1, call.reg(a1) - 0x1);

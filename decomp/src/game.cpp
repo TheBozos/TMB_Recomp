@@ -6557,7 +6557,7 @@ node27Link:
     call.leave(v0, call.reg(t1) + call.reg(v1));
     as<AttractGroup>(call.reg(a1) - 0x2c)->pathPoint[6] = std::bit_cast<int16_t>(static_cast<uint16_t>(call.reg(t2)));
     call.leave(v1, call.reg(v1) + 1);
-    as<AttractGroup>(call.reg(v0) - 0xb0)->pathNextGroup[0] = std::bit_cast<int8_t>(static_cast<uint8_t>(call.reg(a2)));
+    element<&AttractGroup::pathNextGroup>(call.reg(v0)) = std::bit_cast<int8_t>(static_cast<uint8_t>(call.reg(a2)));
     call.leave(a1, call.reg(a1) + 2);
     call.leave(v0, static_cast<int64_t>(call.reg64(v1)) < 11);
     if (call.reg64(v0) != 0)
@@ -6574,7 +6574,7 @@ node27Link40:
     call.leave(v0, call.reg(a2) + call.reg(v1));
     as<AttractGroup>(call.reg(a1) - 0x70)->pathPoint[40] = std::bit_cast<int16_t>(static_cast<uint16_t>(call.reg(t0)));
     call.leave(v1, call.reg(v1) + 1);
-    as<AttractGroup>(call.reg(v0) - 0xb0)->pathNextGroup[0] = std::bit_cast<int8_t>(static_cast<uint8_t>(call.reg(a3)));
+    element<&AttractGroup::pathNextGroup>(call.reg(v0)) = std::bit_cast<int8_t>(static_cast<uint8_t>(call.reg(a3)));
     call.leave(a1, call.reg(a1) + 2);
     call.leave(v0, static_cast<int64_t>(call.reg64(v1)) < 44);
     if (call.reg64(v0) != 0)
@@ -6602,7 +6602,7 @@ gateLink:
     call.leave(v0, call.reg(a0) + call.reg(v1));
     as<AttractGroup>(call.reg(a1) - 0x2c)->pathPoint[6] = std::bit_cast<int16_t>(static_cast<uint16_t>(call.reg(t1)));
     call.leave(v1, call.reg(v1) + 1);
-    as<AttractGroup>(call.reg(v0) - 0xb0)->pathNextGroup[0] = std::bit_cast<int8_t>(static_cast<uint8_t>(call.reg(a2)));
+    element<&AttractGroup::pathNextGroup>(call.reg(v0)) = std::bit_cast<int8_t>(static_cast<uint8_t>(call.reg(a2)));
     call.leave(a1, call.reg(a1) + 2);
     call.leave(v0, static_cast<int64_t>(call.reg64(v1)) < 11);
     if (call.reg64(v0) != 0)
@@ -6619,7 +6619,7 @@ gateLink40:
     call.leave(v0, call.reg(a1) + call.reg(v1));
     as<AttractGroup>(call.reg(a0) - 0x70)->pathPoint[40] = std::bit_cast<int16_t>(static_cast<uint16_t>(call.reg(a3)));
     call.leave(v1, call.reg(v1) + 1);
-    as<AttractGroup>(call.reg(v0) - 0xb0)->pathNextGroup[0] = std::bit_cast<int8_t>(static_cast<uint8_t>(call.reg(a2)));
+    element<&AttractGroup::pathNextGroup>(call.reg(v0)) = std::bit_cast<int8_t>(static_cast<uint8_t>(call.reg(a2)));
     call.leave(a0, call.reg(a0) + 2);
     call.leave(v0, static_cast<int64_t>(call.reg64(v1)) < 44);
     if (call.reg64(v0) != 0)

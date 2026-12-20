@@ -16,6 +16,7 @@ using tmb::decomp::sdata;
 namespace sym = tmb::decomp::symbols;
 namespace ps2 = tmb::decomp::ps2;
 using tmb::decomp::Call;
+using tmb::decomp::element;
 using namespace tmb::decomp::frames;
 
 // Combo::ClearSecretCode()
@@ -637,7 +638,7 @@ afterTimerGetFieldsLastFrame1:
     call.leave(v0, call.reg(a2) << 2);
     call.leave(v0, call.reg(t0) + call.reg(v0));
     // type: v0 Combo 0x214
-    call.leave(v1, as<Combo>(call.reg(v0) - 0x214)->dpadLeftHistory[0]);
+    call.leave(v1, element<&Combo::dpadLeftHistory>(call.reg(v0)));
     call.leave(a0, 1);
     if (call.reg64(v1) == 0)
         goto startDown1;
@@ -661,7 +662,7 @@ searchDown1:
     call.leave(v0, call.reg(a2) << 2);
     call.leave(v0, call.reg(t0) + call.reg(v0));
     // type: v0 Combo 0x214
-    call.leave(v1, as<Combo>(call.reg(v0) - 0x214)->dpadLeftHistory[0]);
+    call.leave(v1, element<&Combo::dpadLeftHistory>(call.reg(v0)));
     call.leave(s1, call.reg(s1) + 1);
     if (call.reg64(v1) == 0)
     {
@@ -685,7 +686,7 @@ checkDown1:
     call.leave(v0, call.reg(a1) + call.reg(v0));
     call.leave(a0, 1);
     // type: v0 Combo 0x304
-    call.leave(v1, as<Combo>(call.reg(v0) - 0x304)->dpadRightHistory[0]);
+    call.leave(v1, element<&Combo::dpadRightHistory>(call.reg(v0)));
     call.leave(s1, call.reg(s1) + 1);
     goto testDown2;
 searchDown2:
@@ -702,7 +703,7 @@ searchDown2:
     call.leave(v0, call.reg(a2) << 2);
     call.leave(v0, call.reg(a1) + call.reg(v0));
     // type: v0 Combo 0x304
-    call.leave(v1, as<Combo>(call.reg(v0) - 0x304)->dpadRightHistory[0]);
+    call.leave(v1, element<&Combo::dpadRightHistory>(call.reg(v0)));
 testDown2:
     if (call.reg64(v1) == 0)
     {
@@ -769,7 +770,7 @@ searchLeft1:
 testLeft1:
     call.leave(v0, call.reg(t0) + call.reg(v0));
     // type: v0 Combo 0x4e4
-    call.leave(v1, as<Combo>(call.reg(v0) - 0x4e4)->stickDownHistory[0]);
+    call.leave(v1, element<&Combo::stickDownHistory>(call.reg(v0)));
     if (call.reg64(v1) == 0)
     {
         call.leave(a0, call.reg(a0) + 1);
@@ -793,7 +794,7 @@ checkLeft1:
     call.leave(v0, call.reg(a1) + call.reg(v0));
     call.leave(a0, 1);
     // type: v0 Combo 0x5d4
-    call.leave(v1, as<Combo>(call.reg(v0) - 0x5d4)->stickLeftHistory[0]);
+    call.leave(v1, element<&Combo::stickLeftHistory>(call.reg(v0)));
     call.leave(s1, call.reg(s1) + 1);
     goto testLeft2;
 searchLeft2:
@@ -810,7 +811,7 @@ searchLeft2:
     call.leave(v0, call.reg(a2) << 2);
     call.leave(v0, call.reg(a1) + call.reg(v0));
     // type: v0 Combo 0x5d4
-    call.leave(v1, as<Combo>(call.reg(v0) - 0x5d4)->stickLeftHistory[0]);
+    call.leave(v1, element<&Combo::stickLeftHistory>(call.reg(v0)));
 testLeft2:
     if (call.reg64(v1) == 0)
     {
@@ -835,7 +836,7 @@ checkLeft2:
     call.leave(v0, call.reg(a1) + call.reg(v0));
     call.leave(a0, 1);
     // type: v0 Combo 0x6c4
-    call.leave(v1, as<Combo>(call.reg(v0) - 0x6c4)->stickRightHistory[0]);
+    call.leave(v1, element<&Combo::stickRightHistory>(call.reg(v0)));
     call.leave(s1, call.reg(s1) + 1);
     goto testLeft3;
 searchLeft3:
@@ -852,7 +853,7 @@ searchLeft3:
     call.leave(v0, call.reg(a2) << 2);
     call.leave(v0, call.reg(a1) + call.reg(v0));
     // type: v0 Combo 0x6c4
-    call.leave(v1, as<Combo>(call.reg(v0) - 0x6c4)->stickRightHistory[0]);
+    call.leave(v1, element<&Combo::stickRightHistory>(call.reg(v0)));
 testLeft3:
     if (call.reg64(v1) == 0)
     {
@@ -996,7 +997,7 @@ searchDown1:
 testDown1:
     call.leave(v0, call.reg(t0) + call.reg(v0));
     // type: v0 Combo 0x34
-    call.leave(v1, as<Combo>(call.reg(v0) - 0x34)->dpadUpHistory[0]);
+    call.leave(v1, element<&Combo::dpadUpHistory>(call.reg(v0)));
     if (call.reg64(v1) == 0)
     {
         call.leave(a1, call.reg(a1) + 1);
@@ -1020,7 +1021,7 @@ checkDown1:
     call.leave(v0, call.reg(a0) + call.reg(v0));
     call.leave(a1, 1);
     // type: v0 Combo 0x124
-    call.leave(v1, as<Combo>(call.reg(v0) - 0x124)->dpadDownHistory[0]);
+    call.leave(v1, element<&Combo::dpadDownHistory>(call.reg(v0)));
     call.leave(s1, call.reg(s1) + 1);
     goto testDown2;
 searchDown2:
@@ -1037,7 +1038,7 @@ searchDown2:
     call.leave(v0, call.reg(a2) << 2);
     call.leave(v0, call.reg(a0) + call.reg(v0));
     // type: v0 Combo 0x124
-    call.leave(v1, as<Combo>(call.reg(v0) - 0x124)->dpadDownHistory[0]);
+    call.leave(v1, element<&Combo::dpadDownHistory>(call.reg(v0)));
 testDown2:
     if (call.reg64(v1) == 0)
     {
@@ -1094,7 +1095,7 @@ testLeft1:
     call.leave(v0, call.reg(a2) << 2);
     call.leave(v0, call.reg(t0) + call.reg(v0));
     // type: v0 Combo 0x4e4
-    call.leave(v1, as<Combo>(call.reg(v0) - 0x4e4)->stickDownHistory[0]);
+    call.leave(v1, element<&Combo::stickDownHistory>(call.reg(v0)));
     if (call.reg64(v1) == 0)
     {
         call.leave(a1, call.reg(a1) + 1);
@@ -1118,7 +1119,7 @@ checkLeft1:
     call.leave(v0, call.reg(a0) + call.reg(v0));
     call.leave(a1, 1);
     // type: v0 Combo 0x3f4
-    call.leave(v1, as<Combo>(call.reg(v0) - 0x3f4)->stickUpHistory[0]);
+    call.leave(v1, element<&Combo::stickUpHistory>(call.reg(v0)));
     call.leave(s1, call.reg(s1) + 1);
     goto testLeft2;
 searchLeft2:
@@ -1135,7 +1136,7 @@ searchLeft2:
     call.leave(v0, call.reg(a2) << 2);
     call.leave(v0, call.reg(a0) + call.reg(v0));
     // type: v0 Combo 0x3f4
-    call.leave(v1, as<Combo>(call.reg(v0) - 0x3f4)->stickUpHistory[0]);
+    call.leave(v1, element<&Combo::stickUpHistory>(call.reg(v0)));
 testLeft2:
     if (call.reg64(v1) == 0)
     {
@@ -1175,7 +1176,7 @@ searchLeft3:
     call.leave(v0, call.reg(t0) + call.reg(v0));
 testLeft3:
     // type: v0 Combo 0x4e4
-    call.leave(v1, as<Combo>(call.reg(v0) - 0x4e4)->stickDownHistory[0]);
+    call.leave(v1, element<&Combo::stickDownHistory>(call.reg(v0)));
     if (call.reg64(v1) == 0)
     {
         call.leave(a1, call.reg(a1) + 1);

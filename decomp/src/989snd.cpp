@@ -2549,7 +2549,7 @@ checkFull:
     call.leave(a0, call.reg(a0) + call.reg(v1));
     call.leave(v0, element<&GameData::gSndCommandBuffePtr>(call.reg(a0)));
     // type: v0 SndCommandBuffer
-    call.leave(v1, element<&GameData::gSndCommandBuffePtr>(call.reg(v0)));
+    call.leave(v1, as<SndCommandBuffer>(call.reg(v0))->count);
     call.leave(s0, call.reg(s0) + 1);
     if (call.reg64(v1) == call.reg64(a1))
     {
@@ -2582,7 +2582,7 @@ fill:
     call.leave(v0, call.reg(v0) << 5);
     call.leave(v0, call.reg(v0) + 4);
     call.leave(a0, call.reg(a0) + call.reg(v0));
-    as<SndCommand>(call.reg(a0) + 0x4)->args[6] = call.reg(s7);
+    as<SndCommand>(call.reg(a0))->command = call.reg(s7);
     if (static_cast<int64_t>(call.reg64(s3)) <= 0)
         goto returnDef;
     call.leave(a2, as<Snd_SendIOPCommandNoWaitFrame>(call.sp())->args);

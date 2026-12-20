@@ -1460,10 +1460,10 @@ TMB_ROUTINE(0x152538, "init__Q214CorpseStrategy6CorpseP3_csff", calls, none)
         {
             call.leave(v1, call.reg(a1) + call.reg(a0));
             // type: v0 CorpseSlot 0x148
-            as<CorpseSlot>(call.reg(v0) - 0x148)->pointActive[0] = 0;
+            element<&CorpseSlot::pointActive>(call.reg(v0)) = 0;
             call.leave(a0, call.reg(a0) + 1);
             // type: v1 CorpseSlot 0x17a
-            as<CorpseSlot>(call.reg(v1) - 0x17a)->pointSkidPlate[0] = 0;
+            element<&CorpseSlot::pointSkidPlate>(call.reg(v1)) = 0;
             const int32_t count = call.read<int32_t>(call.reg(s1) + 0x144);
             const bool more = static_cast<int64_t>(call.reg64(a0)) < count;
             call.leave(v0, call.reg(a2) + call.reg(a0));

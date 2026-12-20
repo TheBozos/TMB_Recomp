@@ -242,11 +242,11 @@ TMB_ROUTINE(0x1d6aa8, "ilnkListFill__FP9_ilnklistiPib", calls, none)
 nextNode:
     call.leave(v1, call.reg(t0) - 0x1);
     call.leave(v0, call.reg(t0) + 1);
-    element<&GameBss::fxList>(call.reg(a0) + 0x8) = call.reg(v1);
+    as<IlnkList>(call.reg(a0))->next = call.reg(v1);
     call.move(t0, v0);
-    element<&GameBss::fxList>(call.reg(a0)) = call.reg(a3);
+    as<IlnkList>(call.reg(a0))->inUse = call.reg(a3);
     call.leave(v1, static_cast<int64_t>(call.reg64(t0)) < static_cast<int64_t>(call.reg64(a1)));
-    element<&GameBss::fxList>(call.reg(a0) + 0x4) = call.reg(v0);
+    as<IlnkList>(call.reg(a0))->prev = call.reg(v0);
     call.leave(a0, call.reg(a0) + 0xc);
     if (call.reg64(v1) != 0)
     {
@@ -256,9 +256,9 @@ nextNode:
 lastNode:
     call.leave(v1, call.reg(t0) - 0x1);
     call.leave(v0, 0xffffffff);
-    element<&GameBss::fxList>(call.reg(a0) + 0x4) = call.reg(v0);
-    element<&GameBss::fxList>(call.reg(a0)) = call.reg(a3);
-    element<&GameBss::fxList>(call.reg(a0) + 0x8) = call.reg(v1);
+    as<IlnkList>(call.reg(a0))->prev = call.reg(v0);
+    as<IlnkList>(call.reg(a0))->inUse = call.reg(a3);
+    as<IlnkList>(call.reg(a0))->next = call.reg(v1);
     call.write<uint32_t>(call.reg(a2), call.reg(t0));
     return;
 }

@@ -1581,7 +1581,7 @@ TMB_ROUTINE(0x10c8c8, "getRandNeighbor__10AttractPed", calls, none)
         if (one)
         {
             // type: v1 PedAttractPoint
-            call.leave64(v0, call.read<uint8_t>(call.reg(v1) + 0x18));
+            call.leave64(v0, as<PedAttractPoint>(call.reg(v1))->neighbors[0]);
             call.leave(v1, as<AttractPed>(call.reg(s0))->group);
             call.leave(v0, (call.reg(v0) << 5) + 0x30);
             call.leave(v0, call.reg(v1) + call.reg(v0));
@@ -1633,7 +1633,7 @@ TMB_ROUTINE(0x10c8c8, "getRandNeighbor__10AttractPed", calls, none)
         if (call.reg64(a1) != call.reg64(t1))
         {
             // type: a1 PedAttractPoint
-            call.leave64(v0, call.read<uint32_t>(call.reg(a1) + 0x10) & 7u);
+            call.leave64(v0, as<PedAttractPoint>(call.reg(a1))->bitsLow & 7u);
             call.leave(v1, call.reg64(v0) < call.reg64(s1) ? 1 : 0);
             if (call.reg64(v1) != 0)
             {
@@ -2699,7 +2699,7 @@ rotated:
     f[0] = call.read<uint32_t>(0x4f7300); // 0.436332f
     bozo::fcompare(ctx, bozo::ps2f::lt(f[21], f[0]));
     // type: s0 Pedestrian_s_animConfig
-    f[0] = call.read<uint32_t>(call.reg(s0));
+    f[0] = as<Pedestrian_s_animConfig>(call.reg(s0))->moveSpeed;
     if (!bozo::fcond(ctx))
         goto offCourse;
     f[13] = as<Pedestrian_s_animConfig>(call.reg(s0))->animSpeed;

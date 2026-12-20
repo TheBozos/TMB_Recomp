@@ -53,6 +53,7 @@ using tmb::decomp::records::terrainnode;
 #include <bit>
 using tmb::decomp::sdata;
 #include "tmb/decomp/routine.h"
+#include "records/TexDupMapNode.h"
 #include "records/DbsStack.h"
 #include "frames/dbs.h"
 #include "tmb/decomp/lifted.h"
@@ -63,6 +64,7 @@ using tmb::decomp::sdata;
 
 namespace sym = tmb::decomp::symbols;
 using tmb::decomp::Call;
+using tmb::decomp::records::TexDupMapNode;
 using tmb::decomp::element;
 using tmb::decomp::fieldAt;
 using tmb::decomp::records::DbsStack;
@@ -680,7 +682,7 @@ afterFind:
         call.leave(s1, call.reg(s1) + 4);
         goto textureWord;
     }
-    call.leave(v0, call.read<uint16_t>((call.reg(v1) + 0x12)));
+    call.leave(v0, as<TexDupMapNode>(call.reg(v1))->mappedId);
     as<NgpTexNode>(call.reg(s0))->texId = call.reg(v0);
 textureDone:
     call.leave(s1, call.reg(s1) + 4);
@@ -1594,7 +1596,7 @@ afterHdSaveColGrid:
     goto pop;
 opcode23:
     // type: s1 HierLink
-    call.leave(v0, call.read<uint32_t>(call.reg(s1) + 4));
+    call.leave(v0, as<HierLink>(call.reg(s1))->next);
     as<DbsTraverseFrame>(call.sp())->node = call.reg(v0);
     if (call.checkpoint(32, kNextNode)) return;
     goto nextNode;

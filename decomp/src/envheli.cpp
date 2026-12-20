@@ -985,7 +985,7 @@ afterMathfAddVector:
     call.move(t0, s0);
     call.leave(a0, call.reg(a1) + call.reg(a0));
     call.leave(a3, as<EnvHeli>(call.reg(s1))->targetCar);
-    call.leave(t2, call.read<uint32_t>(call.reg(v1)));
+    call.leave(t2, as<hierhead>(call.reg(v1))->word);
     call.leave(a1, 2);
     call.leave(a2, 0);
     call.move(t1, sp);

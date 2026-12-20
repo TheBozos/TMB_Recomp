@@ -29,6 +29,7 @@ using tmb::decomp::records::hierswitch;
 using tmb::decomp::records::hiertranslate;
 using tmb::decomp::records::terrainnode;
 #include "tmb/decomp/routine.h"
+#include "records/Vu1DmaPkt.h"
 #include "records/HierHeadRef.h"
 #include "records/HierStack.h"
 #include "records/HierScratchpad.h"
@@ -40,6 +41,7 @@ using tmb::decomp::records::terrainnode;
 
 namespace sym = tmb::decomp::symbols;
 using tmb::decomp::Call;
+using tmb::decomp::records::Vu1DmaPkt;
 using tmb::decomp::records::HierHeadRef;
 using tmb::decomp::records::HierStack;
 using tmb::decomp::records::HierScratchpad;
@@ -643,9 +645,9 @@ afterFlushCache:
     as<HierScratchpad>(call.reg(s0))->queuedObjs = 0;
     call.leave(t1, as<HierScratchpad>(call.reg(s0))->objPkt[0].bufferIndex);
     call.leave64(t0, call.reg64(s6) | call.reg64(t0));
-    call.leave(t2, as<HierScratchpad>(call.reg(s0))->objPkt[0].buffer0);
+    call.leave(t2, as<HierScratchpad>(call.reg(s0))->objPkt[0].buffers[0]);
     call.leave(t4, call.reg64(t1) < 0x1ull);
-    call.leave(t3, as<HierScratchpad>(call.reg(s0))->objPkt[0].buffer1);
+    call.leave(t3, as<HierScratchpad>(call.reg(s0))->objPkt[0].buffers[1]);
     call.leave(t5, call.reg(t2) + 0);
     if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1d55fc))
         tmb::decomp::lifted::st<uint32_t>(call, (call.reg(t0) + 0x20), 0); // D1_QWC 0x10009020
@@ -674,7 +676,7 @@ uploadTextures:
     // type: s0 HierScratchpad
     // type: a2 Vu1DmaPkt
     call.leaveCopy(t0, 0);
-    call.leave(t1, call.read<uint32_t>(call.reg(a2) + 8));
+    call.leave(t1, as<Vu1DmaPkt>(call.reg(a2))->cursor);
     call.leave(t0, 0x10000000);
 textureLoop:
     // type: s0 HierScratchpad
@@ -703,7 +705,7 @@ texturesQueued:
     // type: a2 Vu1DmaPkt
     call.leave(t2, as<HierScratchpad>(call.reg(s0))->vu0BlockOn);
     call.move(a0, a2);
-    call.write<uint32_t>(call.reg(a2) + 8, call.reg(t1));
+    as<Vu1DmaPkt>(call.reg(a2))->cursor = call.reg(t1);
     if (call.reg64(t2) == 0)
         goto queueObjTextured;
     call.leave(t4, 0x457a0000);

@@ -2,12 +2,14 @@
 // type info and destructor). Written by hand from the lifted and straight-line routines.
 #include "symbols.h"
 #include "tmb/decomp/routine.h"
+#include "records/GccException.h"
 #include "records/GameData.h"
 
 #include <cstdint>
 
 namespace sym = tmb::decomp::symbols;
 using tmb::decomp::Call;
+using tmb::decomp::records::GccException;
 using tmb::decomp::fieldAt;
 using tmb::decomp::as;
 using tmb::decomp::records::GameData;
@@ -95,7 +97,7 @@ TMB_ROUTINE(0x21ac28, "_$_9bad_alloc", calls, none)
         // type: a0 GccException
         call.leave(v0, sym::o_vt_9exception);
         call.leave64(a1, call.reg64(a1) & 1);
-        call.write<uint32_t>(call.arg(0), sym::o_vt_9exception);
+        as<GccException>(call.arg(0))->vtable = sym::o_vt_9exception;
         if (call.reg64(a1) != 0 && call.callGuest(8, kBuiltinDelete, kDeleted))
             return;
     }

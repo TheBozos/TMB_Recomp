@@ -334,8 +334,6 @@ f0 uint8_t[16] orientationUp orientation row 2, up (+0xf8 < 0 upside down in veh
 202c uint32_t headlightSwitch headlight hier switch
 2030 uint32_t headlightSwitch2 second headlight switch (node bits 0x80)
 2034 uint32_t leftSignalSwitch left blinker / brake light switch
-203c uint32_t turboSwitch0 turbo flame switch slot 0 (attachAddTurbo)
-2040 uint32_t turboSwitch1 turbo flame switch slot 1 (attachAddTurbo)
 2044 uint32_t freezeSwitch freeze body switch (attach kind 15)
 2048 uint32_t freezeSwitch2 second freeze switch (attach kind 15, bits 0x80)
 204c uint32_t shieldSwitch shield switch (attach kind 25), vehicleUpdateShields
@@ -598,10 +596,6 @@ f0 uint8_t[16] orientationUp orientation row 2, up (+0xf8 < 0 upside down in veh
 2cc4 uint32_t turbo1Matrix13 turbo flame 1 matrix element 13 (row 3 col 1), attachAddTurbo
 2cc8 uint32_t turbo1Matrix14 turbo flame 1 matrix element 14 (row 3 col 2), attachAddTurbo
 2ccc uint32_t turbo1Matrix15 turbo flame 1 matrix element 15 (row 3 col 3), attachAddTurbo
-2cd0 uint8_t[16] turbo0Offset turbo flame 0 offset vector (attachAddTurbo, vehicleUpdateTurbos)
-2ce0 uint8_t[16] turbo1Offset turbo flame 1 offset vector
-2cf0 uint32_t turbo0Fx turbo flame 0 particle fx, -1 none (vehicleUpdateTurbos)
-2cf4 uint32_t turbo1Fx turbo flame 1 particle fx, -1 none
 # pointActive[50] at +0x788: collision point 0 tested this frame (collisSetupHitPoints; bytes +0x788 + n)
 # pointSkidPlate[50] at +0x7ba: point 0 is a skid-plate point (+0x7ba + n: collisCheckSkidPlateResult, left out of the average normal)
 # pointSurface[31] at +0x17dc: +0x17dc[15]: surface code (< 3000) of point 15's object hit (collisCheckBodyResult)
@@ -617,7 +611,6 @@ array 7ba uint8_t pointSkidPlate 50
 array 17dc uint32_t pointSurface 31
 array 18ac uint32_t pointDrivableSlope 30
 array 1974 uint32_t pointCounted 31
-array 1e80 uint64_t steepHitResultQ 8
 array 2238 uint32_t weaponVariant 35
 array 22c4 uint32_t weaponAmmo 9
 array 2770 uint32_t weaponNode 35
@@ -752,3 +745,7 @@ array 2388 uint32_t satellites 3  # launcher +0x248: the satellites launched, by
 2814 uint32_t steerInputY (float) the steering input's second component (see steerInputX)
 2818 uint32_t steerInputZ (float) the steering input's third component (see steerInputX)
 view 480 uint64_t trapFlagsDword caughtInTrap (+0x480) and the bytes after it read as one doubleword (UpdateSpecial)
+member 1e80 HitResult 1 steepHitResult  # the 8 doublewords are one 0x40-byte hit result (its own comment: +0x10 normal, +0x24 depth, +0x2e code); collisAverageEnvironmentCollisions reads +0x2e (u16), +0x32/+0x30 (u8), +0x24/+0x14/+0x18 (float) off Vehicle +0x1e80, which the u64 array cannot type (collis.cpp:7926..8067)
+array 2cf0 uint32_t turboFx 2  # per turbo flame its particle fx, -1 none (vehicleInit writes -1 from +0x2cf4 down to +0x2cf0; vehicleUpdateTurbos walks it with s2 += 4)
+array 203c uint32_t turboSwitch 2  # per turbo flame its switch slot (attachAddTurbo); vehicleUpdateTurbos walks it (s3 += 4, s6 + s7)
+member 2cd0 FVector 2 turboOffset  # per turbo flame its offset vector (attachAddTurbo); vehicleUpdateTurbos walks them 0x10 apart (s4)

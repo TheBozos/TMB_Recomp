@@ -25759,7 +25759,7 @@ afterTimerGetFieldCount10:
 brightnessWriteDisplayResetValues:
     // type: v0 HierCsPool
     sdata->displayResetValues = 0;
-    call.write<uint32_t>(call.reg(v0) + 0x10, 0);
+    as<HierCsPool>(call.reg(v0))->positionX = 0;
     sdata->options_subScreen = 0;
 restoreRa:
     call.leave64(ra, as<UiOptionsFrame>(call.sp())->savedRa);

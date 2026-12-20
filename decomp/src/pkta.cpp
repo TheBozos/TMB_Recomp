@@ -9,6 +9,8 @@ using tmb::decomp::records::animCharInstance;
 using tmb::decomp::records::animchannel;
 using tmb::decomp::records::hierobject;
 #include "tmb/decomp/routine.h"
+#include "records/MatrixDmaList.h"
+#include "records/AnimChannelArray.h"
 #include "records/QwData.h"
 #include "records/HierExtraBlock.h"
 #include "records/Vu1DmaPkt.h"
@@ -20,6 +22,8 @@ using tmb::decomp::records::hierobject;
 
 namespace sym = tmb::decomp::symbols;
 using tmb::decomp::Call;
+using tmb::decomp::records::MatrixDmaList;
+using tmb::decomp::records::AnimChannelArray;
 using tmb::decomp::records::QwData;
 using tmb::decomp::records::HierExtraBlock;
 using tmb::decomp::records::Vu1DmaPkt;
@@ -221,7 +225,8 @@ TMB_ROUTINE(0x1eaae8, "pktAddVu1ObjAsm", calls, none)
     call.leave(t5, as<animCharInstance>(call.reg(s7))->matrixList);
     call.leave(v1, call.reg(v1) << 2);
     call.leave(v1, call.reg(v1) + call.reg(t5));
-    call.leave(v0, call.read<uint32_t>(call.reg(v1)));
+    // type: v1 MatrixDmaList
+    call.leave(v0, as<MatrixDmaList>(call.reg(v1))->dmaAddress);
     goto callTag;
 objectAddress:
     call.leave(v0, as<hierobject>(call.reg(s5))->vuData);
@@ -299,6 +304,7 @@ light:
         if (call.checkpoint(32, kLight)) return;
         goto light;
     }
+    // type: t5 QwData
     if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1eabf4))
         call.write<uint8_t>(call.reg(t5) + 0xe, call.reg(t4));
 base:
@@ -314,8 +320,9 @@ base:
     call.leave(v1, as<animCharInstance>(call.reg(t0) - 0x4)->channelValues);
     call.leave(v0, call.reg(v0) << 2);
     call.leave(v0, call.reg(v0) + call.reg(v1));
+    // type: v0 AnimChannelArray
     call.leave(a1, call.reg(a1) + 0x10);
-    call.leave(v1, call.read<uint32_t>(call.reg(v0)));
+    call.leave(v1, std::bit_cast<uint32_t>(as<AnimChannelArray>(call.reg(v0))->value));
     call.leave64(t3, call.reg64(t3) | 0x1full);
     if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1eac2c))
         tmb::decomp::lifted::st128(call, (call.reg(a1) - 0x10), &call.ctx->r[t3]);

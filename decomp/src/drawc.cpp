@@ -1,6 +1,7 @@
 // TMB decompilation: drawc. Written by hand from the lifted routines; the rest stays lifted.
 #include "symbols.h"
 #include "tmb/decomp/routine.h"
+#include "records/QwData.h"
 #include "frames/drawc.h"
 #include "records/FVector.h"
 #include "records/GameData.h"
@@ -13,6 +14,7 @@
 
 namespace sym = tmb::decomp::symbols;
 using tmb::decomp::Call;
+using tmb::decomp::records::QwData;
 using tmb::decomp::element;
 using namespace tmb::decomp::frames;
 using tmb::decomp::records::FVector;
@@ -360,6 +362,7 @@ TMB_ROUTINE(0x1c1b98, "drawNonTexSprite__FiG6QwDataP6QwDataT2", calls, none)
     call.leaveCopy(v1, 0);
     call.leave(vuMem, 0x11000000);
     call.move(s7, a1);
+    // type: s7 QwData
     call.leave64(vuMem, call.reg64(vuMem) | 0x4000ull);
     call.leave(a1, 0);
     call.move(n, a0);
@@ -368,11 +371,11 @@ TMB_ROUTINE(0x1c1b98, "drawNonTexSprite__FiG6QwDataP6QwDataT2", calls, none)
     call.leave(s3, call.reg(a0) - 0x2100); // drawGifBuf
     call.leave(at, 0x3f800000); // 1.0f
     f[0] = call.reg(at);
-    call.leave64(v0, call.read<uint64_t>(call.reg(s7)));
+    call.leave64(v0, as<QwData>(call.reg(s7))->dword0);
     call.leave(at, 0xbf800000); // -1.0f
     f[1] = call.reg(at);
     as<DrawNonTexSpriteFrame>(call.sp())->giftagLow = call.reg64(v0);
-    call.leave64(v0, call.read<uint64_t>(call.reg(s7) + 8));
+    call.leave64(v0, as<QwData>(call.reg(s7))->dword1);
     tmb::decomp::lifted::st128(call, (call.sp() + offsetof(DrawNonTexSpriteFrame, vertexCount)), &call.ctx->r[v1]);
     call.move(s7, sp);
     as<DrawNonTexSpriteFrame>(call.sp())->vertexCount = call.reg(n);
@@ -572,17 +575,18 @@ TMB_ROUTINE(0x1c1e00, "drawLines__FiG6QwDataP6QwDataT2", calls, none)
     call.move(n, a0);
     call.leave(vuMem, 0x11000000);
     call.move(s5, a1);
+    // type: s5 QwData
     call.leave64(vuMem, call.reg64(vuMem) | 0x4000ull);
     call.leave(s7, 0x490000);
     call.leave(s1, call.reg(s7) + 0x1f00); // drawGifLineBuf
     call.leave(a1, 0);
     call.leave(at, 0x3f800000); // 1.0f
     f[0] = call.reg(at);
-    call.leave64(v0, call.read<uint64_t>(call.reg(s5)));
+    call.leave64(v0, as<QwData>(call.reg(s5))->dword0);
     call.leave(at, 0xbf800000); // -1.0f
     f[1] = call.reg(at);
     as<DrawLinesFrame>(call.sp())->giftagLow = call.reg64(v0);
-    call.leave64(v0, call.read<uint64_t>(call.reg(s5) + 8));
+    call.leave64(v0, as<QwData>(call.reg(s5))->dword1);
     tmb::decomp::lifted::st128(call, (call.sp() + offsetof(DrawLinesFrame, vertexCount)), &call.ctx->r[v1]);
     call.move(s5, sp);
     as<DrawLinesFrame>(call.sp())->vertexCount = call.reg(n);

@@ -1,0 +1,3 @@
+# SkinMatrixSlot: one slot of an animCharInstance's skin table (animCharInstance +0x14 skins: a pointer per skin set, the set's offset = set * 4 kept in skeletonTraverse's frame setOffset); skeletonTraverse reads the set's matrix array (0x40-byte matrices indexed by a Skeleton node's skinIndex) to multiply with the bind matrices.
+instances 0 4 0
+0 uint32_t matrices the set's skin matrices (0x40 bytes each)

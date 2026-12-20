@@ -1,6 +1,7 @@
 // TMB decompilation: stl_tree, SGI STL's red-black tree (the map<unsigned short, unsigned short> the game keeps).
 // Written by hand from the lifted routines; the rest of the file stays lifted.
 #include "tmb/decomp/routine.h"
+#include "records/RbTreeIterator.h"
 #include "frames/stl_tree.h"
 #include "records/NgpTexNode.h"
 #include "records/RbTreeNode.h"
@@ -12,6 +13,7 @@ using tmb::decomp::records::RbTreeNode;
 #include <cstdint>
 
 using tmb::decomp::Call;
+using tmb::decomp::records::RbTreeIterator;
 using namespace tmb::decomp::frames;
 
 // iterator _Rb_tree<unsigned short, pair<const unsigned short, unsigned short>, ...>::find(const unsigned short &key)
@@ -62,14 +64,14 @@ done:
     as<FindFrame>(call.sp())->candidate = call.reg(a3);
     as<FindFrame>(call.sp())->header = call.reg(a1);
     if (call.reg64(a3) == call.reg64(a1))
-        call.write<uint32_t>(call.arg(0), call.reg(a1));
+        as<RbTreeIterator>(call.arg(0))->node = call.reg(a1);
     else
     {
         call.leave(v0, as<NgpTexNode>(key)->texId);
         call.leave(v1, as<RbTreeNode>(call.reg(a3))->key);
         const bool below = call.reg64(v0) < call.reg64(v1);
         call.leave(v0, below);
-        call.write<uint32_t>(call.arg(0), call.reg(below ? a1 : a3));
+        as<RbTreeIterator>(call.arg(0))->node = call.reg(below ? a1 : a3);
     }
     call.move(v0, a0);
     call.leave(sp, call.sp() + 0x20);

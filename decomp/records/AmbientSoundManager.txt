@@ -43,10 +43,10 @@ c uint32_t rhythmTriggerRange AmbientSoundManager +0xc: gRhythmTriggerRange
 7f0 uint32_t ambientFadingOut +0x7f0 ambient track fade-out in progress; updateAmbientFadeoutState
 7f4 uint32_t rhythmFadingIn +0x7f4 rhythm track fade-in in progress; updateAmbientSound
 7f8 uint32_t ambientFadingIn +0x7f8 ambient track fade-in in progress
-7fc uint32_t reverbDepth (float) +0x7fc reverb depth currently applied (updateAmbientSound, snd_SetReverbDepth)
-80c uint32_t reverbTarget (float) +0x80c requested reverb depth, applied then cleared by updateAmbientSound
 4 uint32_t lastFodderScreamField field count of the last fodder car-dies scream (famDie +0x500 slots), at most one per 181 fields; initAmbientSound stamps it (VehicleSound::playFodderCarDiesScreamSound)
 8 uint32_t lastCorpseScreamField field count when a corpse last started the scream stream (+0x5a0), 360-field gap (Corpse::update); initAmbientSound stamps it
 7d0 uint32_t battleFadingIn +0x7d0 battle (..BT) track fade-in in progress; set when the stream starts, cleared after 120 fields (fadeBattleMusicIn)
 7d4 uint32_t battleFadeInStart +0x7d4 battle track fade-in start field (fadeBattleMusicIn)
 member 3c StreamVoiceSlot 2 streamSlots  # the two stream voice slots {free, stream}
+array 7fc uint32_t reverbDepth 4  # initAmbientSound clears 4 words from +0x7fc (a0 = 3 down to 0, v1 += 4); +0x800..+0x808 are otherwise undeclared
+array 80c uint32_t reverbTarget 4  # same loop clears 4 words from +0x80c (v0 += 4); +0x810..+0x818 otherwise undeclared

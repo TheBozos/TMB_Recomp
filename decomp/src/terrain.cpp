@@ -18,6 +18,7 @@ using tmb::decomp::records::terrainnode;
 using tmb::decomp::sdata;
 #include "tmb/decomp/ps2float.h"
 #include "tmb/decomp/routine.h"
+#include "records/HierBspSlot.h"
 #include "records/GameConst.h"
 #include "frames/terrain.h"
 #include "records/TerrainWave.h"
@@ -32,6 +33,7 @@ using tmb::decomp::sdata;
 namespace sym = tmb::decomp::symbols;
 namespace ps2 = tmb::decomp::ps2;
 using tmb::decomp::Call;
+using tmb::decomp::records::HierBspSlot;
 using tmb::decomp::records::GameConst;
 using namespace tmb::decomp::frames;
 using tmb::decomp::element;
@@ -5153,7 +5155,7 @@ cellOffset:
     call.leave(v0, call.reg(v0) << 2);
     call.leave(v0, call.reg(v0) + call.reg(v1));
     // type: v0 HierBspSlot
-    call.leave(a0, call.read<uint32_t>(call.reg(v0)));
+    call.leave(a0, as<HierBspSlot>(call.reg(v0))->bsp);
     if (call.callGuest(8, kBspVecTest, kBspTested)) return;
 bspTested:
     if (call.reg64(s5) == 0)
@@ -5809,7 +5811,7 @@ cellOffset:
     call.leave(v0, call.reg(v0) << 2);
     call.leave(v0, call.reg(v0) + call.reg(v1));
     // type: v0 HierBspSlot
-    call.leave(a0, call.read<uint32_t>(call.reg(v0)));
+    call.leave(a0, as<HierBspSlot>(call.reg(v0))->bsp);
     if (call.callGuest(8, kBspVecTest, kBspTested)) return;
 bspTested:
     call.leave64(v0, static_cast<uint64_t>(static_cast<int16_t>(as<BspResult>(call.reg(s0))->hit)));
@@ -6702,7 +6704,7 @@ toTurned:
     call.leave(v0, call.reg(v0) << 2);
     call.leave(v0, call.reg(v0) + call.reg(v1));
     // type: v0 HierBspSlot
-    call.leave(a0, call.read<uint32_t>(call.reg(v0)));
+    call.leave(a0, as<HierBspSlot>(call.reg(v0))->bsp);
     if (call.callGuest(8, kBspVecTest, kBspTested)) return;
 bspTested:
     call.leave64(v0, static_cast<uint64_t>(static_cast<int16_t>(as<TerrainTestCellFrame>(call.sp())->bspHit)));
@@ -9210,7 +9212,7 @@ cellKind:
     call.leave(v0, call.reg(v0) << 2);
     call.leave(v0, call.reg(v0) + call.reg(v1));
     // type: v0 HierBspSlot
-    call.leave(a0, call.read<uint32_t>(call.reg(v0)));
+    call.leave(a0, as<HierBspSlot>(call.reg(v0))->bsp);
     if (call.callGuest(8, kBspVecTest, kBspTested)) return;
 bspTested:
     call.leave64(v0, static_cast<uint64_t>(static_cast<int16_t>(as<TerrainGetLOSFrame>(call.sp())->bspHit)));

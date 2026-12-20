@@ -1,0 +1,3 @@
+# GccException: a gcc 2 C++ exception object (class exception and its derived bad_alloc, new_cc.cpp): only its vtable; bad_alloc's destructor _$_9bad_alloc puts exception's vtable (o_vt_9exception) back before the optional delete.
+instances 0 4 0
+0 uint32_t vtable the object's vtable (o_vt_9exception after ~bad_alloc)

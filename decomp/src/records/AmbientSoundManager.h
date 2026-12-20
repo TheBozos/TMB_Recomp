@@ -62,10 +62,9 @@ namespace tmb::decomp::records
         uint32_t ambientFadingOut;               // +0x7f0 +0x7f0 ambient track fade-out in progress; updateAmbientFadeoutState
         uint32_t rhythmFadingIn;                 // +0x7f4 +0x7f4 rhythm track fade-in in progress; updateAmbientSound
         uint32_t ambientFadingIn;                // +0x7f8 +0x7f8 ambient track fade-in in progress
-        uint32_t reverbDepth;                    // +0x7fc (float) +0x7fc reverb depth currently applied (updateAmbientSound, snd_SetReverbDepth)
-        uint8_t pad2[0xc];
-        uint32_t reverbTarget;                   // +0x80c (float) +0x80c requested reverb depth, applied then cleared by updateAmbientSound
-        uint8_t pad3[0x550];
+        uint32_t reverbDepth[4];                 // +0x7fc
+        uint32_t reverbTarget[4];                // +0x80c
+        uint8_t pad2[0x544];
     };
 #pragma pack(pop)
     static_assert(sizeof(AmbientSoundManager) == 0xd60);

@@ -36,6 +36,8 @@ using tmb::decomp::records::hierhead;
 using tmb::decomp::sdata;
 #include "tmb/decomp/ps2float.h"
 #include "tmb/decomp/routine.h"
+#include "records/AnimKeyCursor.h"
+#include "records/AnimDirtyByte.h"
 #include "frames/animChan.h"
 #include "records/AnimChannelArray.h"
 #include "records/AnimHandle.h"
@@ -44,6 +46,8 @@ using tmb::decomp::sdata;
 namespace sym = tmb::decomp::symbols;
 namespace ps2 = tmb::decomp::ps2;
 using tmb::decomp::Call;
+using tmb::decomp::records::AnimKeyCursor;
+using tmb::decomp::records::AnimDirtyByte;
 using tmb::decomp::element;
 using tmb::decomp::fieldAt;
 using namespace tmb::decomp::frames;
@@ -441,7 +445,7 @@ TMB_ROUTINE(0x1bea20, "findCurrentKeyframe__FP12_animchannelffPUs", calls, v0)
             call.move(t0, a2);
             goto bisect; // between the next keyframe and the last
         }
-        call.write<uint16_t>(current, static_cast<uint16_t>(call.reg(a2)));
+        as<AnimKeyCursor>(current)->key = static_cast<uint16_t>(call.reg(a2));
         return call.ret(1);
     }
     // Before the next keyframe: in the current span, the one before it, or before the start.
@@ -465,7 +469,7 @@ TMB_ROUTINE(0x1bea20, "findCurrentKeyframe__FP12_animchannelffPUs", calls, v0)
     keyTime(a2, call.reg(a0), call.reg(t3));
     if (compare(bozo::ps2f::le(f[0], f[12])))
     {
-        call.write<uint16_t>(current, static_cast<uint16_t>(call.reg(a0)));
+        as<AnimKeyCursor>(current)->key = static_cast<uint16_t>(call.reg(a0));
         if (call.checkpoint(32, kFound))
             return;
         goto found;
@@ -491,7 +495,7 @@ bisect:
         call.move(a0, v1);
         if (!after)
         {
-            call.write<uint16_t>(current, static_cast<uint16_t>(call.reg(v1)));
+            as<AnimKeyCursor>(current)->key = static_cast<uint16_t>(call.reg(v1));
             if (call.checkpoint(32, kFound))
                 return;
             goto found;
@@ -591,7 +595,7 @@ TMB_ROUTINE(0x1be768, "animationCheckDirty__FP17_animCharInstanceP14_animtransfo
         call.leave(a1, static_cast<uint32_t>(number & 7));
         call.leave(v1, as<animCharInstance>(instance)->dirtyBits + static_cast<uint32_t>(number >> 3));
         // type: v1 AnimDirtyByte
-        const uint32_t bits = call.read<uint8_t>(call.reg(v1)) >> (number & 7);
+        const uint32_t bits = as<AnimDirtyByte>(call.reg(v1))->bits >> (number & 7);
         call.leave(v0, first ? bits : bits & 1); // the first's mask goes straight into a3
         return bits & 1;
     };
@@ -644,8 +648,8 @@ TMB_ROUTINE(0x1be8c0, "animationClearDirty__FP17_animCharInstanceP14_animtransfo
         // type: byte AnimDirtyByte
         call.leave(a0, byte);
         call.leave64(v1, ~static_cast<uint64_t>(static_cast<int64_t>(static_cast<int32_t>(1u << (number & 7)))));
-        call.leave64(v0, call.read<uint8_t>(byte) & call.reg64(v1));
-        call.write<uint8_t>(byte, static_cast<uint8_t>(call.reg(v0)));
+        call.leave64(v0, as<AnimDirtyByte>(byte)->bits & call.reg64(v1));
+        as<AnimDirtyByte>(byte)->bits = static_cast<uint8_t>(call.reg(v0));
     }
     // type: transform animtransform
     as<animtransform>(transform)->animated = 0;
@@ -930,7 +934,7 @@ TMB_ROUTINE(0x1bf7a0, "animationRemoveFromActiveTree__FR11_animHandle", calls, n
         if (call.reg64(a1) == 0)
             return call.close64(0x20, {{ra, 0x10}, {s0, 0}});
         // type: a1 animControlNode
-        call.leave(v0, call.read<uint32_t>(call.reg(a1)) & 0x3f);
+        call.leave(v0, as<animControlNode>(call.reg(a1))->flags & 0x3f);
         if (call.reg(v0) != 0x21)
             return call.close64(0x20, {{ra, 0x10}, {s0, 0}});
         call.leave(v0, as<AnimHandle>(handle)->animation);
@@ -2763,7 +2767,7 @@ TMB_ROUTINE(0x1beb80, "animationChannelEvaluate__FP12_animchannelfPUsP21_animati
     call.leave64(a0, static_cast<uint64_t>(static_cast<int16_t>(std::bit_cast<uint16_t>(as<animchannel>(call.reg(s0))->keyCount))));
     f[24] = 0;
     call.leave(s1, call.reg(a0) - 0x1);
-    call.leave(v1, call.read<uint16_t>(call.reg(s3)));
+    call.leave(v1, as<AnimKeyCursor>(call.reg(s3))->key);
     call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(s1), call.reg(v0)));
     f[23] = f[24];
     call.leave(v1, static_cast<int64_t>(call.reg64(v1)) < static_cast<int64_t>(call.reg64(s1)));
@@ -2772,7 +2776,7 @@ TMB_ROUTINE(0x1beb80, "animationChannelEvaluate__FP12_animchannelfPUsP21_animati
     f[22] = bozo::fsub(ctx, f[0], f[20]);
     if (call.reg64(v1) != 0)
         goto checkBefore;
-    call.write<uint16_t>(call.reg(s3), 0);
+    as<AnimKeyCursor>(call.reg(s3))->key = 0;
 checkBefore:
     bozo::fcompare(ctx, bozo::ps2f::le(f[21], f[20]));
     if (!bozo::fcond(ctx))
@@ -2970,7 +2974,7 @@ keyFound:
             goto store;
     }
     // type: s3 AnimKeyCursor
-    call.leave(a0, call.read<uint16_t>(call.reg(s3)));
+    call.leave(a0, as<AnimKeyCursor>(call.reg(s3))->key);
     f[12] = f[21];
     call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(a0), call.reg(v0)));
     call.leave(a0, call.reg(a0) + 8);
@@ -2996,9 +3000,9 @@ store:
     call.leave(a0, call.reg(a0) + call.reg(v0));
     call.leave(v1, call.reg(v1) << (call.reg(a1) & 31u));
     // type: a0 AnimDirtyByte
-    call.leave(v0, call.read<uint8_t>(call.reg(a0)));
+    call.leave(v0, as<AnimDirtyByte>(call.reg(a0))->bits);
     call.leave64(v0, call.reg64(v0) | call.reg64(v1));
-    call.write<uint8_t>(call.reg(a0), call.reg(v0));
+    as<AnimDirtyByte>(call.reg(a0))->bits = call.reg(v0);
 done:
     call.leave64(ra, as<AnimationChannelEvaluateFrame>(call.sp())->savedRa);
     call.leave64(s5, as<AnimationChannelEvaluateFrame>(call.sp())->savedS5);
@@ -3330,9 +3334,9 @@ channel:
     // type: a1 AnimChannelArray
     as<AnimChannelArray>(call.reg(a1))->value = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
     // type: a0 AnimDirtyByte
-    call.leave(v0, call.read<uint8_t>(call.reg(a0)));
+    call.leave(v0, as<AnimDirtyByte>(call.reg(a0))->bits);
     call.leave64(v0, call.reg64(v0) | call.reg64(v1));
-    call.write<uint8_t>(call.reg(a0), call.reg(v0));
+    as<AnimDirtyByte>(call.reg(a0))->bits = call.reg(v0);
     call.leave(v1, as<animCharInstance>(call.reg(s5))->animTable);
     // type: v1 AnimTable
     call.leave(v0, as<AnimTable>(call.reg(v1))->channelCount);
@@ -4080,9 +4084,9 @@ channelLoop:
     // type: a1 AnimChannelArray
     as<AnimChannelArray>(call.reg(a1))->value = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
     // type: a0 AnimDirtyByte
-    call.leave(v0, call.read<uint8_t>(call.reg(a0)));
+    call.leave(v0, as<AnimDirtyByte>(call.reg(a0))->bits);
     call.leave64(v0, call.reg64(v0) | call.reg64(v1));
-    call.write<uint8_t>(call.reg(a0), call.reg(v0));
+    as<AnimDirtyByte>(call.reg(a0))->bits = call.reg(v0);
     call.leave(v1, as<animCharInstance>(call.reg(inst))->animTable);
 channelSkipped:
     // type: v1 AnimTable

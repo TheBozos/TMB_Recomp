@@ -4,6 +4,7 @@
 // Written by hand from the lifted routines. The registers that cross a stop (the loops' checkpoints, the calls) are
 // kept where the original keeps them: a stop resumes at a label (TMB_RESUMES) from the guest's registers alone.
 #include "tmb/decomp/routine.h"
+#include "records/CsLink.h"
 #include "records/GameBss.h"
 #include "records/CsList.h"
 #include <bit>
@@ -13,6 +14,7 @@ using tmb::decomp::records::CsList;
 #include <cstdint>
 
 using tmb::decomp::Call;
+using tmb::decomp::records::CsLink;
 using tmb::decomp::element;
 using tmb::decomp::records::GameBss;
 
@@ -130,7 +132,7 @@ TMB_ROUTINE(0x201e18, "removeCs__6CsListP3_cs", calls, none)
         if (call.callGuest(8, kDeallocate, kFreed))
             return;
         // type: s1 CsLink
-        call.write<uint32_t>(call.reg(s1), call.reg(s0));
+        as<CsLink>(call.reg(s1))->next = call.reg(s0);
         finish();
     };
     // cs against a node's: the original compares a1's 64 bits with the sign-extended load.
@@ -144,7 +146,7 @@ TMB_ROUTINE(0x201e18, "removeCs__6CsListP3_cs", calls, none)
     if (call.from == kFreed)
     {
         // type: s1 CsLink
-        call.write<uint32_t>(call.reg(s1), call.reg(s0));
+        as<CsLink>(call.reg(s1))->next = call.reg(s0);
         return finish();
     }
     if (call.from != kScan)

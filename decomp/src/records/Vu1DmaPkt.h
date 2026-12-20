@@ -13,8 +13,7 @@ namespace tmb::decomp::records
 #pragma pack(push, 1)
     struct Vu1DmaPkt
     {
-        uint32_t buffer0;                        // +0x0 packet buffer 0 (pktInitVu1Dma's first QwData*); pktFlushVu1Objs makes it current when the index becomes 0
-        uint32_t buffer1;                        // +0x4 packet buffer 1 (pktInitVu1Dma's second QwData*); current when the index is 1
+        uint32_t buffers[2];                     // +0x0
         uint32_t cursor;                         // +0x8 the write pointer: pktInitVu1Dma sets buffer0, pktAdd* store their quadwords there and move it on 16, pktFlushVu1Objs sets the new buffer
         uint32_t bufferIndex;                    // +0xc which buffer is current (0 / 1); pktInitVu1Dma clears it, pktFlushVu1Objs flips it
         uint32_t alphaOT;                        // +0x10 the alpha ordering table: 129 16-byte DMA tags, its END tag at +0, the closing tag at +0x800 (pktInitReverseAlphaOT; pktLinkAlphaObj's buckets, pktAttachAlphaOT)
@@ -22,8 +21,7 @@ namespace tmb::decomp::records
     };
 #pragma pack(pop)
     static_assert(sizeof(Vu1DmaPkt) == 0x18);
-    static_assert(offsetof(Vu1DmaPkt, buffer0) == 0x0);
-    static_assert(offsetof(Vu1DmaPkt, buffer1) == 0x4);
+    static_assert(offsetof(Vu1DmaPkt, buffers) == 0x0);
     static_assert(offsetof(Vu1DmaPkt, cursor) == 0x8);
     static_assert(offsetof(Vu1DmaPkt, bufferIndex) == 0xc);
     static_assert(offsetof(Vu1DmaPkt, alphaOT) == 0x10);

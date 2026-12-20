@@ -16,6 +16,7 @@ using tmb::decomp::records::Infile;
 #include "smalldata.h"
 using tmb::decomp::sdata;
 #include "tmb/decomp/routine.h"
+#include "records/IsoDirRecord.h"
 #include "frames/file.h"
 #include "records/CdFileSystemEntry.h"
 #include "records/SceCdlFile.h"
@@ -24,6 +25,7 @@ using tmb::decomp::sdata;
 
 namespace sym = tmb::decomp::symbols;
 using tmb::decomp::Call;
+using tmb::decomp::records::IsoDirRecord;
 using namespace tmb::decomp::frames;
 using tmb::decomp::element;
 using tmb::decomp::records::CdFileSystemEntry;
@@ -1353,7 +1355,7 @@ entryMade:
         goto nextRecord;
     call.leave64(v1, call.reg64(s4) << 32);
     call.leave64(v1, static_cast<uint64_t>(static_cast<int64_t>(call.reg64(v1)) >> 32));
-    call.leave(a1, call.read<uint8_t>((call.reg(v0) + 0x19)));
+    call.leave(a1, as<IsoDirRecord>(call.reg(v0))->flags);
     call.leave64(a0, call.reg64(s6) << 32);
     call.leave64(a0, static_cast<uint64_t>(static_cast<int64_t>(call.reg64(a0)) >> 32));
     as<CdFileSystemEntry>(call.reg(s3))->size = call.reg(v1);
@@ -1383,7 +1385,7 @@ entryMade:
 copyName:
     call.leave(v1, call.reg(fp) + call.reg(t0));
     // type: v1 IsoDirRecord 0x20
-    call.leave(v0, call.read<uint8_t>(call.reg(v1)));
+    call.leave(v0, as<IsoDirRecord>(call.reg(v1) - 0x20)->nameLength);
     call.leave(a2, 0);
     if (call.reg64(v0) == 0)
         goto nameDone;
@@ -1443,11 +1445,11 @@ reserved:
 nextRecord:
     call.leave(v0, call.reg(s1) + call.reg(t0));
     // type: v0 IsoDirRecord
-    call.leave(v1, call.read<uint8_t>(call.reg(v0)));
+    call.leave(v1, as<IsoDirRecord>(call.reg(v0))->length);
     call.leave(s1, call.reg(s1) + call.reg(v1));
     call.leave(v0, call.reg(s1) + call.reg(t0));
     // type: v0 IsoDirRecord
-    call.leave(v1, call.read<uint8_t>(call.reg(v0)));
+    call.leave(v1, as<IsoDirRecord>(call.reg(v0))->length);
     call.leave(a0, call.reg(s1) + 2);
     if (call.reg64(v1) != 0)
     {

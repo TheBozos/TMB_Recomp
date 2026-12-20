@@ -1,0 +1,3 @@
+# MatrixDmaList: one entry of an animated character's matrix list (animCharInstance +0x18, matrixList): the DMA address of a skeleton set's matrices, indexed by the drawn hierobject's skeletonSet (pktAddVu1Obj / pktAddVu1ObjAsm put it in the VU1 call tag's word 1). Size 4: one entry.
+instances 0 4 0
+0 uint32_t dmaAddress the matrices' DMA address (QwData *; the call tag's address word)

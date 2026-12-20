@@ -51,6 +51,9 @@ using tmb::decomp::records::Vehicle;
 #include "smalldata.h"
 using tmb::decomp::sdata;
 #include "tmb/decomp/routine.h"
+#include "records/SoundHandleSlot.h"
+#include "records/HitResult.h"
+#include "records/FloatCell.h"
 #include "records/StreamVoiceSlot.h"
 #include "records/RooftopFanSound.h"
 #include "records/FanSound.h"
@@ -108,6 +111,9 @@ using tmb::decomp::sdata;
 
 namespace sym = tmb::decomp::symbols;
 using tmb::decomp::Call;
+using tmb::decomp::records::SoundHandleSlot;
+using tmb::decomp::records::HitResult;
+using tmb::decomp::records::FloatCell;
 using tmb::decomp::records::StreamVoiceSlot;
 using tmb::decomp::records::RooftopFanSound;
 using tmb::decomp::records::FanSound;
@@ -294,7 +300,7 @@ TMB_ROUTINE(0x1818f0, "evaluateStreamState__19AmbientSoundManagerP14StreamingSou
         {
             // type: a1 StreamingSound
             call.write<int32_t>((call.arg(0) + (value2 << 3)) + 0x3cu, 1);
-            call.write<int32_t>(call.arg(1) + 0x14u, -1);
+            as<StreamingSound>(call.arg(1))->voiceSlot = std::bit_cast<uint32_t>(static_cast<int32_t>(-1));
             call.ret((call.arg(0) + (value2 << 3)));
 
             // The registers the original leaves.
@@ -393,10 +399,10 @@ TMB_ROUTINE(0x186a48, "findApproachingSpeed__FP8_fvectorPiPf", calls, none)
     }
     const uint32_t distance = call.reg(s0);
     // type: distance FloatCell
-    f[1] = call.read<uint32_t>(distance);
+    f[1] = as<FloatCell>(distance)->value;
     f[2] = call.read<uint32_t>(kScale);
     f[1] = bozo::fsub(ctx, f[1], f[0]);
-    call.write<uint32_t>(distance, f[0]);
+    as<FloatCell>(distance)->value = f[0];
     f[1] = bozo::fmul(ctx, f[1], f[2]);
     f[0] = bozo::ps2f::toInt(f[1]);
     call.write<uint32_t>(call.reg(s1), f[0]);
@@ -1269,7 +1275,7 @@ namespace
                 call.leave(a3, as<SoundJ_sweettoothFoldFrame>(sp)->pan);
                 call.leave(t2, soundJ_kPlayCB);
                 call.leave(a0, element<&GameData::gSpWeaponBanks>(sym::gSpWeaponBanks + 0x20));
-                call.write<uint32_t>(handle, 0xffffffffu);
+                as<SoundHandleSlot>(handle)->handle = 0xffffffffu;
                 call.leave(t3, handle);
                 call.leave(a1, sound);
                 call.leave(t0, 0);
@@ -2173,10 +2179,10 @@ TMB_ROUTINE(0x1765a8, "initPhoneSound__10PhoneSoundifff", calls, none)
         call.write<uint32_t>(word, 0);
         call.leave(v0, word);
         call.leave(v1, 1);
-        call.write<uint32_t>(position + 0x68, call.fargBits(2));
+        as<FVector>(position + 0x60)->z = std::bit_cast<float>(static_cast<uint32_t>(call.fargBits(2)));
         call.write<uint32_t>(word + 0x28, 1);
-        call.write<uint32_t>(position + 0x60, call.fargBits(0));
-        call.write<uint32_t>(position + 0x64, call.fargBits(1));
+        as<FVector>(position + 0x60)->x = std::bit_cast<float>(static_cast<uint32_t>(call.fargBits(0)));
+        as<FVector>(position + 0x60)->y = std::bit_cast<float>(static_cast<uint32_t>(call.fargBits(1)));
         if (call.callGuest(8, soundJ_kTimerGetFieldCount, kCounted))
             return;
         [[fallthrough]];
@@ -2504,7 +2510,7 @@ TMB_ROUTINE(0x1869c0, "soundPlayVAGCB__FUiUl", leaf, none)
     };
     call.leave(a1, call.reg(a1));
     // type: a1 SoundHandleSlot
-    call.write<uint32_t>(call.reg(a1), call.reg(a0));
+    as<SoundHandleSlot>(call.reg(a1))->handle = call.reg(a0);
 }
 TMB_WAITS(0x1869c0);
 
@@ -2517,7 +2523,7 @@ TMB_ROUTINE(0x1869d0, "soundPlayCB__FUiUl", leaf, none)
     };
     call.leave(a1, call.reg(a1));
     // type: a1 SoundHandleSlot
-    call.write<uint32_t>(call.reg(a1), call.reg(a0));
+    as<SoundHandleSlot>(call.reg(a1))->handle = call.reg(a0);
 }
 TMB_WAITS(0x1869d0);
 
@@ -2692,14 +2698,14 @@ TMB_ROUTINE(0x1869e0, "soundStopSound__FPUi", calls, none)
         call.open64(0x20, {{s0, 0}, {ra, 0x10}});
         call.move(s0, a0);
         // type: s0 SoundHandleSlot
-        call.leave(a0, call.read<uint32_t>(call.reg(s0)));
+        call.leave(a0, as<SoundHandleSlot>(call.reg(s0))->handle);
         if (call.callGuest(8, soundK_kStopSound, kStopped))
             return;
     }
     else if (call.from != kStopped)
         return;
     // type: s0 SoundHandleSlot
-    call.write<uint32_t>(call.reg(s0), 0);
+    as<SoundHandleSlot>(call.reg(s0))->handle = 0;
     call.close64(0x20, {{ra, 0x10}, {s0, 0}});
 }
 TMB_RESUMES(0x1869e0, 0x1869f8u);
@@ -2769,7 +2775,7 @@ TMB_ROUTINE(0x186a10, "terminateLoop__FPUi", calls, none)
     call.move(a1, a0);
     // type: a1 SoundHandleSlot
     call.leave(v0, 0xffffffffu);
-    const int32_t handle = call.read<int32_t>(call.reg(a1));
+    const int32_t handle = std::bit_cast<int32_t>(as<SoundHandleSlot>(call.reg(a1))->handle);
     call.leave(v1, static_cast<uint32_t>(handle));
     if (handle == -1)
     {
@@ -4515,7 +4521,7 @@ TMB_ROUTINE(0x185cb0, "updateErrantLoops__17ErrantLoopManager", calls, none)
                 call.leave(s3, call.reg(s3) - 1);
                 goto next;
             }
-            const uint32_t handle = call.read<uint32_t>(loop);
+            const uint32_t handle = as<SoundHandleSlot>(loop)->handle;
             call.leave(v0, handle);
             call.leave(s3, call.reg(s3) - 1);
             if (handle == 0xffffffffu || handle == 0)
@@ -4738,7 +4744,7 @@ TMB_ROUTINE(0x181928, "evaluateSFXState__19AmbientSoundManagerP17SFXStreamingSou
     call.leave(v1, 1);
     call.leave(v0, self + (slot << 3));
     // type: v0 StreamVoiceSlot -0x3c
-    call.write<uint32_t>(call.reg(v0) + 0x3c, 1);
+    as<StreamVoiceSlot>(call.reg(v0) + 0x3c)->free = 1;
     call.write<int32_t>(sfx + 0x14, -1);
 }
 TMB_WAITS(0x181928);
@@ -6580,7 +6586,7 @@ namespace
         call.leave(v0, 0xffffffffu);
         if (!audible)
         {
-            const uint32_t handle = call.read<uint32_t>(handleAt);
+            const uint32_t handle = as<SoundHandleSlot>(handleAt)->handle;
             call.leave(v1, handle);
             if (handle != 0xffffffffu && handle != 0)
             {
@@ -6590,7 +6596,7 @@ namespace
             }
             return draj_loopClose(call);
         }
-        const uint32_t handle = call.read<uint32_t>(handleAt);
+        const uint32_t handle = as<SoundHandleSlot>(handleAt)->handle;
         call.leave(a0, handle);
         call.leave(v1, draj_kSoundBase);
         if (handle == 0)
@@ -6598,7 +6604,7 @@ namespace
             call.leave(a3, as<Draj_loopAfterMixFrame>(frame)->pan);
             call.leave(t2, draj_kPlayDone);
             call.leave(a0, call.read<uint32_t>(u.bank));
-            call.write<int32_t>(handleAt, -1);
+            as<SoundHandleSlot>(handleAt)->handle = std::bit_cast<uint32_t>(static_cast<int32_t>(-1));
             call.leave(t3, handleAt);
             call.leave(a1, u.sound);
             call.leave(t0, 0);
@@ -7108,9 +7114,9 @@ TMB_ROUTINE(0x16a9e8, "playFodderCarDiesScreamSound__12VehicleSoundP8_fvector", 
             const uint32_t stream = call.reg(v0) + game + kStreams;
             // type: stream StreamingSound
             call.leave(v1, stream);
-            call.write<uint64_t>(stream + 0x30, call.reg64(a0));
+            as<StreamingSound>(stream)->positionXY = call.reg64(a0);
             call.leave64(v0, call.read<uint64_t>(call.reg(s1) + 0x8));
-            call.write<uint64_t>(stream + 0x38, call.reg64(v0));
+            as<StreamingSound>(stream)->positionZW = call.reg64(v0);
             call.leave(a0, element<&TheGame::ambientSound>(screams + 0x2a50).ambientStreamPick);
             call.leave64(v0, bozo::mult(call.ctx->hi, call.ctx->lo, call.reg(a0), 0x50));
             call.leave(a0, game + (call.reg(v0) + kStreams));
@@ -7165,7 +7171,7 @@ namespace
         // type: handleAt SoundHandleSlot
         const int32_t volume = as<Draj_levelLoopAfterMixFrame>(frame)->volume;
         call.leave(a2, static_cast<uint32_t>(volume));
-        const uint32_t handle = call.read<uint32_t>(handleAt);
+        const uint32_t handle = as<SoundHandleSlot>(handleAt)->handle;
         if (volume <= 0)
         {
             call.leave(v1, handle);
@@ -7186,7 +7192,7 @@ namespace
             call.leave(a3, as<Draj_levelLoopAfterMixFrame>(frame)->pan);
             call.leave(a0, sdata->gLevelBank);
             call.leave(t2, draj_kPlayDone);
-            call.write<int32_t>(handleAt, -1);
+            as<SoundHandleSlot>(handleAt)->handle = std::bit_cast<uint32_t>(static_cast<int32_t>(-1));
             call.leave(t3, handleAt);
             call.leave(a1, loop.sound);
             call.leave(t0, 0);
@@ -14313,7 +14319,7 @@ phone:
     call.leave(v0, 1);
     if (call.reg64(v1) != call.reg64(v0))
     {
-        call.leave(v0, call.read<uint32_t>(call.reg(s0)));
+        call.leave(v0, as<SoundHandleSlot>(call.reg(s0))->handle);
         goto off;
     }
     call.leave(v0, as<PhoneSound>(call.reg(s2))->ringing);
@@ -14331,15 +14337,15 @@ ringMixed:
     call.leave(a2, as<PhoneSoundUpdatePhoneSoundFrame>(call.sp())->volume);
     if (static_cast<int64_t>(call.reg64(a2)) <= 0)
     {
-        call.leave(v0, call.read<uint32_t>(call.reg(s0)));
+        call.leave(v0, as<SoundHandleSlot>(call.reg(s0))->handle);
         goto silent;
     }
-    call.leave(a0, call.read<uint32_t>(call.reg(s0)));
+    call.leave(a0, as<SoundHandleSlot>(call.reg(s0))->handle);
     call.leave(a3, as<PhoneSoundUpdatePhoneSoundFrame>(call.sp())->pan);
     if (call.reg64(a0) != 0)
         goto playing;
     call.leave(a1, 0x1a);
-    call.write<uint32_t>(call.reg(s0), call.reg(s1));
+    as<SoundHandleSlot>(call.reg(s0))->handle = call.reg(s1);
     call.leave(t0, 0);
     call.leave(a0, sdata->gLevelBank);
     call.leave(t1, 0);
@@ -14385,7 +14391,7 @@ notRinging:
     // type: s0 SoundHandleSlot
     {
         const bool c = call.reg64(v0) != 0;
-        call.leave(v0, call.read<uint32_t>(call.reg(s0)));
+        call.leave(v0, as<SoundHandleSlot>(call.reg(s0))->handle);
         if (c)
             goto off;
     }
@@ -22833,16 +22839,16 @@ scanContact:
     // type: a3 Vehicle
     call.leave(v1, call.reg(a3) + call.reg(a0));
     // type: v1 HitResult
-    call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(call.read<uint8_t>(call.reg(v1) + 0x30))));
+    call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(as<HitResult>(call.reg(v1))->hit)));
     if (call.reg64(v0) == 0)
     {
-        call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(call.read<uint8_t>(call.reg(v1) + 0x33))));
+        call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(as<HitResult>(call.reg(v1))->volumeKind)));
         goto contactDone;
     }
-    call.leave(v0, call.read<uint16_t>((call.reg(v1) + 0x2e)));
+    call.leave(v0, as<HitResult>(call.reg(v1))->surface);
     if (call.reg64(v0) != call.reg64(t1))
     {
-        call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(call.read<uint8_t>(call.reg(v1) + 0x33))));
+        call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(as<HitResult>(call.reg(v1))->volumeKind)));
         goto contactDone;
     }
     call.leave(v0, sdata->shell);
@@ -41451,7 +41457,7 @@ TMB_ROUTINE(0x181b60, "updateAmbientSound__19AmbientSoundManager", calls, none)
     if (call.callGuest(8, kUpdateErrantLoops, kErrantLoopsUpdated)) return;
 errantLoopsUpdated:
     f[20] = 0;
-    f[1] = fieldAt<&AmbientSoundManager::reverbTarget>(call.reg(s1) + 0x80c);
+    f[1] = element<&AmbientSoundManager::reverbTarget>(call.reg(s1) + 0x80c);
     bozo::fcompare(ctx, bozo::ps2f::lt(f[20], f[1]));
     call.leave(v0, sdata->game);
     if (!bozo::fcond(ctx))
@@ -41463,11 +41469,11 @@ errantLoopsUpdated:
     call.leave(v1, element<&TheGame::camera>(call.reg(v0) - 0x3f30).viewCount);
     if (call.reg64(v1) != call.reg64(a1))
         goto noReverbTarget;
-    f[0] = fieldAt<&AmbientSoundManager::reverbDepth>(call.reg(s1) + 0x7fc);
+    f[0] = element<&AmbientSoundManager::reverbDepth>(call.reg(s1) + 0x7fc);
     bozo::fcompare(ctx, bozo::ps2f::eq(f[0], f[1]));
     if (bozo::fcond(ctx))
     {
-        fieldAt<&AmbientSoundManager::reverbTarget>(call.reg(s1) + 0x80c) = f[20];
+        element<&AmbientSoundManager::reverbTarget>(call.reg(s1) + 0x80c) = f[20];
         goto reverbCleared;
     }
     f[1] = call.read<uint32_t>(0x4f917c); // 32767.0f
@@ -41479,9 +41485,9 @@ errantLoopsUpdated:
     call.move(a2, a1);
     if (call.callGuest(8, kSndSetReverbDepth, kReverbSet)) return;
 reverbSet:
-    f[0] = fieldAt<&AmbientSoundManager::reverbTarget>(call.reg(s1) + 0x80c);
-    fieldAt<&AmbientSoundManager::reverbDepth>(call.reg(s1) + 0x7fc) = f[0];
-    fieldAt<&AmbientSoundManager::reverbTarget>(call.reg(s1) + 0x80c) = f[20];
+    f[0] = element<&AmbientSoundManager::reverbTarget>(call.reg(s1) + 0x80c);
+    element<&AmbientSoundManager::reverbDepth>(call.reg(s1) + 0x7fc) = f[0];
+    element<&AmbientSoundManager::reverbTarget>(call.reg(s1) + 0x80c) = f[20];
     goto reverbCleared;
 noReverbTarget:
     f[2] = 0;
@@ -41489,12 +41495,12 @@ noReverbTarget:
     call.leave(v1, sdata->shell);
     if (!bozo::fcond(ctx))
         goto reverbDone;
-    f[0] = fieldAt<&AmbientSoundManager::reverbDepth>(call.reg(s1) + 0x7fc);
+    f[0] = element<&AmbientSoundManager::reverbDepth>(call.reg(s1) + 0x7fc);
     bozo::fcompare(ctx, bozo::ps2f::eq(f[0], f[2]));
     call.leave(v0, 0x10000);
     if (bozo::fcond(ctx))
         goto reverbDoneHi;
-    fieldAt<&AmbientSoundManager::reverbDepth>(call.reg(s1) + 0x7fc) = f[2];
+    element<&AmbientSoundManager::reverbDepth>(call.reg(s1) + 0x7fc) = f[2];
     call.leave(a0, 3);
     call.leave(a1, 0);
     call.leave(a2, 0);
@@ -45002,9 +45008,9 @@ sfxStreamVolumeRead:
     call.leave(v0, call.reg(s2) + 0x80c);
     call.leave(a0, 3);
 clearReverb:
-    call.write<uint32_t>(call.reg(v0), 0);
+    element<&AmbientSoundManager::reverbTarget>(call.reg(v0)) = 0;
     call.leave(a0, call.reg(a0) - 0x1);
-    call.write<uint32_t>(call.reg(v1), 0);
+    element<&AmbientSoundManager::reverbDepth>(call.reg(v1)) = 0;
     call.leave(v0, call.reg(v0) + 4);
     call.leave(v1, call.reg(v1) + 4);
     if (static_cast<int64_t>(call.reg64(a0)) >= 0)
@@ -47754,7 +47760,7 @@ streamCopyFirst:
     // type: v0 TheGame 0x1b30e0
 streamCopy:
     // type: v0 StreamingSound
-    call.write<uint64_t>(call.reg(v0) + 0x30, call.reg64(a0));
+    as<StreamingSound>(call.reg(v0))->positionXY = call.reg64(a0);
     // type: a1 Vehicle
     call.leave64(v1, call.read<uint64_t>(call.reg(a1) + 0x1d8)); // block copy
     call.write<uint64_t>(call.reg(v0) + 0x38, call.reg64(v1)); // block copy
@@ -48407,14 +48413,14 @@ fenceLoop:
     // type: v1 HitResult
     if (call.reg64(v0) == 0)
         goto axleCheck;
-    call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(call.read<uint8_t>(call.reg(v1) + 0x30))));
+    call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(as<HitResult>(call.reg(v1))->hit)));
     call.leave(a0, call.reg(a0) + 0x40);
     if (call.reg64(v0) == 0)
     {
         if (call.checkpoint(32, kFenceNext)) return;
         goto fenceNext;
     }
-    call.leave(v0, call.read<uint16_t>((call.reg(v1) + 0x2e)));
+    call.leave(v0, as<HitResult>(call.reg(v1))->surface);
     call.leave(a1, call.reg(a1) + 1);
     if (call.reg64(v0) != call.reg64(a2))
     {

@@ -1,0 +1,3 @@
+# FloatCell: a float reached through a float * the caller hands over (smoothInit's value and speed pointers, kept at SmoothDat +0 / +0x1c and read and written through by smoothEasyOutEasyIn; findApproachingSpeed's float *distance, the last distance it replaces). Size 4: the one float.
+instances 0 4 0
+0 uint32_t value (float) the float pointed at (smoothEasyOutEasyIn: the value moved / its current speed; findApproachingSpeed: the previous distance)

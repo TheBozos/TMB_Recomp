@@ -21,7 +21,7 @@ namespace tmb::decomp::records
             uint64_t bits;                       // +0x10 packed point data: bits 0..2 the peds using it, 3..5 the neighbour count, 6..10 the kind (2 turning, 1 kind one), bit 35 no turn, bit 40 forced next (attractped_stepPointCount, getRandNeighbor, runnerUpdateState)
             struct
             {
-                uint8_t vpad0[0x4];
+                uint32_t bitsLow;                // +0x10 the low word of bits: bits 0..2 the peds using the point (getRandNeighbor reads it alone: & 7)
                 uint8_t forcedNext;              // +0x14 bits 32..39 of bits: index (in the ped group) of the point a kind-1 point with bit 40 sends peds to (runnerUpdateState)
             };
         };
@@ -32,6 +32,7 @@ namespace tmb::decomp::records
     static_assert(offsetof(PedAttractPoint, x) == 0x0);
     static_assert(offsetof(PedAttractPoint, y) == 0x4);
     static_assert(offsetof(PedAttractPoint, bits) == 0x10);
+    static_assert(offsetof(PedAttractPoint, bitsLow) == 0x10);
     static_assert(offsetof(PedAttractPoint, forcedNext) == 0x14);
     static_assert(offsetof(PedAttractPoint, neighbors) == 0x18);
 }

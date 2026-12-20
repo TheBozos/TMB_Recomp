@@ -7955,7 +7955,7 @@ freeSlot:
     call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(as<HitResult>(call.reg(a0))->hit)));
     if (call.reg64(v0) == 0)
     {
-        call.leave64(v0, as<Vehicle>(call.reg(s2) - 0x1e80)->steepHitResultQ[0]);
+        call.leave64(v0, as<Vehicle>(call.reg(s2) - 0x1e80)->steepHitResult[0].pointXY);
         goto copyResult;
     }
     call.leave(v0, as<Vehicle>(call.reg(s0))->testPointCount);
@@ -7965,22 +7965,22 @@ freeSlot:
         call.leave(s4, call.reg(s4) + 1);
         goto nextSlot;
     }
-    call.leave64(v0, as<Vehicle>(call.reg(s2) - 0x1e80)->steepHitResultQ[0]);
+    call.leave64(v0, as<Vehicle>(call.reg(s2) - 0x1e80)->steepHitResult[0].pointXY);
 copyResult:
     as<HitResult>(call.reg(a0))->pointXY = call.reg64(v0);
-    call.leave64(v1, as<Vehicle>(call.reg(s2) - 0x1e80)->steepHitResultQ[1]);
+    call.leave64(v1, as<Vehicle>(call.reg(s2) - 0x1e80)->steepHitResult[0].pointZW);
     as<HitResult>(call.reg(a0))->pointZW = call.reg64(v1);
-    call.leave64(v0, as<Vehicle>(call.reg(s2) - 0x1e80)->steepHitResultQ[2]);
+    call.leave64(v0, as<Vehicle>(call.reg(s2) - 0x1e80)->steepHitResult[0].normalXY);
     as<HitResult>(call.reg(a0))->normalXY = call.reg64(v0);
-    call.leave64(v1, as<Vehicle>(call.reg(s2) - 0x1e80)->steepHitResultQ[3]);
+    call.leave64(v1, as<Vehicle>(call.reg(s2) - 0x1e80)->steepHitResult[0].normalZW);
     as<HitResult>(call.reg(a0))->normalZW = call.reg64(v1);
-    call.leave64(v0, as<Vehicle>(call.reg(s2) - 0x1e80)->steepHitResultQ[4]);
+    call.leave64(v0, as<Vehicle>(call.reg(s2) - 0x1e80)->steepHitResult[0].otherCsDepth);
     as<HitResult>(call.reg(a0))->otherCsDepth = call.reg64(v0);
-    call.leave64(v1, as<Vehicle>(call.reg(s2) - 0x1e80)->steepHitResultQ[5]);
+    call.leave64(v1, as<Vehicle>(call.reg(s2) - 0x1e80)->steepHitResult[0].handleSurface);
     as<HitResult>(call.reg(a0))->handleSurface = call.reg64(v1);
-    call.leave64(v0, as<Vehicle>(call.reg(s2) - 0x1e80)->steepHitResultQ[6]);
+    call.leave64(v0, as<Vehicle>(call.reg(s2) - 0x1e80)->steepHitResult[0].flags);
     as<HitResult>(call.reg(a0))->flags = call.reg64(v0);
-    call.leave64(v1, as<Vehicle>(call.reg(s2) - 0x1e80)->steepHitResultQ[7]);
+    call.leave64(v1, as<Vehicle>(call.reg(s2) - 0x1e80)->steepHitResult[0].tail38);
     as<HitResult>(call.reg(a0))->tail38 = call.reg64(v1);
     call.write<uint32_t>(call.reg(a1), call.reg(a2));
     call.leave(v0, as<Vehicle>(call.reg(s0))->envHitCount);
@@ -11132,7 +11132,7 @@ lastHit:
         if (c)
             goto done;
     }
-    call.leave(v1, call.read<uint16_t>((call.reg(s1) + 0x1eae)));
+    call.leave(v1, as<Vehicle>(call.reg(s1))->steepHitResult[0].surface);
     {
         const bool c = call.reg64(v1) == call.reg64(v0);
         call.leave(v0, call.reg64(v1) < 0x20ull);

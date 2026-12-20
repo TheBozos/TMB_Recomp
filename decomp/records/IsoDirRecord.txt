@@ -1,0 +1,11 @@
+# IsoDirRecord: an ISO 9660 directory record in the CD sector buffer (GameData.cdSectorBuffer, read a directory sector at a time by fileMakeDirTree; each record's length at +0, the next one follows at +length, a 0 length ends the sector)
+instances 0 22 0
+0 uint8_t length the record's length in bytes (fileMakeDirTree steps to the next record by it; 0 ends the sector)
+1 uint8_t extAttrLength extended attribute record length (ISO 9660); not read
+2 uint32_t extentLE the first sector (LSN), little-endian half of the both-endian pair; read through fourCharsToInt(record + 2) into CdFileSystemEntry.extent
+6 uint32_t extentBE the first sector, big-endian half; not read
+a uint32_t sizeLE the size in bytes, little-endian half; read through fourCharsToInt(record + 0xa) into CdFileSystemEntry.size
+e uint32_t sizeBE the size, big-endian half; not read
+19 uint8_t flags the ISO file flags (2 a directory); stored to CdFileSystemEntry.flags by fileMakeDirTree
+20 uint8_t nameLength the identifier's length; fileMakeDirTree copies that many name bytes (1 with byte 0 or 1 = "." / "..")
+21 uint8_t name the identifier's first byte (0 ".", 1 ".."; the rest of the name follows, nameLength bytes)

@@ -20,6 +20,7 @@ using tmb::decomp::records::Vehicle;
 #include "smalldata.h"
 using tmb::decomp::sdata;
 #include "tmb/decomp/routine.h"
+#include "records/FVector.h"
 #include "records/IlnkList.h"
 #include "frames/skidmark.h"
 #include "records/TireDat.h"
@@ -31,6 +32,7 @@ using tmb::decomp::sdata;
 
 namespace sym = tmb::decomp::symbols;
 using tmb::decomp::Call;
+using tmb::decomp::records::FVector;
 using tmb::decomp::fieldAt;
 using tmb::decomp::records::IlnkList;
 using namespace tmb::decomp::frames;
@@ -1180,8 +1182,9 @@ oldest:
     call.leave(v1, call.reg(s1) << 2);
     call.leave64(v0, call.reg64(v0) | 0xc5b8ull);
     call.leave(v0, call.reg(t1) + call.reg(v0));
+    // type: v0 TheGame 0x18c5b8
     call.leave(v0, call.reg(v0) + call.reg(v1));
-    call.leave(v0, call.read<uint32_t>(call.reg(v0)));
+    call.leave(v0, element<&TheGame::skidMarkAge>(call.reg(v0)));
     call.leave(v1, static_cast<int64_t>(call.reg64(a3)) < static_cast<int64_t>(call.reg64(v0)));
     if (call.reg64(v1) == 0)
     {
@@ -2073,14 +2076,15 @@ corners:
     call.leave(v1, call.reg(v1) + call.reg(s5));
     call.leave(t0, 3);
 corner:
-    f[0] = call.read<uint32_t>(call.reg(v0));
+    // type: v0 FVector
+    f[0] = std::bit_cast<uint32_t>(as<FVector>(call.reg(v0))->x);
     call.leave(t1, call.reg(t1) + 0xc);
     call.leave(t3, call.reg(t3) + 3);
     call.leave(t0, call.reg(t0) - 0x1);
     call.write<uint32_t>(call.reg(v1), f[0]);
-    f[1] = call.read<uint32_t>(call.reg(v0) + 4);
+    f[1] = std::bit_cast<uint32_t>(as<FVector>(call.reg(v0))->y);
     call.write<uint32_t>(call.reg(v1) + 4, f[1]);
-    f[0] = call.read<uint32_t>(call.reg(v0) + 8);
+    f[0] = std::bit_cast<uint32_t>(as<FVector>(call.reg(v0))->z);
     call.leave(v0, call.reg(v0) + 0x10);
     call.write<uint32_t>(call.reg(v1) + 8, f[0]);
     call.leave(v1, call.reg(v1) + 0xc);
@@ -2090,8 +2094,9 @@ corner:
         goto corner;
     }
     call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(t9), call.reg(a1)));
+    // type: a2 TheGame 0x17ac78
     call.leave(v0, call.reg(v1) + call.reg(a2));
-    call.leave(t9, call.read<uint32_t>(call.reg(v0)));
+    call.leave(t9, as<IlnkList>(call.reg(v0) - 0x8)->next);
     call.move(t0, t7);
     if (call.reg64(t9) == call.reg64(a0))
         goto startBatch;
@@ -2220,13 +2225,14 @@ color:
     ctx->lo = call.reg64(v1);
     call.leave64(a0, call.reg64(a0) | 0x8003ull);
     call.leave64(v0, bozo::madd(ctx->hi, ctx->lo, call.reg(s4), call.reg(v0)));
+    // type: v0 IlnkList 0x8
     call.leave(v1, call.reg(t3) << 2);
     call.leave(t1, call.reg(t1) + 4);
     call.leave(t0, 0);
     call.leave(a1, call.reg(v1) + call.reg(s5));
     call.leave(t2, 0x1000);
     call.leave(a2, 0x10000000);
-    call.leave(s4, call.read<uint32_t>(call.reg(v0)));
+    call.leave(s4, as<IlnkList>(call.reg(v0) - 0x8)->next);
     call.write<uint32_t>(call.reg(a3) - 0x4, call.reg(a0));
     call.leave(a3, call.reg(a3) + 4);
 texCoord:

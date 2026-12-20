@@ -4445,7 +4445,7 @@ worldPrev:
     if (call.callGuest(8, kMathfSubVector, kStep)) return;
 step:
     // type: s0 HdCurStack
-    call.leave(a0, call.read<uint16_t>((call.reg(s0) + 0x28)));
+    call.leave(a0, as<HdCurStack>(call.reg(s0))->matrixIndex);
     call.move(a1, s2);
     call.move(a2, s1);
     call.leave(a0, call.reg(a0) << 6);

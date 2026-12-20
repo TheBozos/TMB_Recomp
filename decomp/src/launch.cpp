@@ -19,6 +19,8 @@ using tmb::decomp::records::Vehicle;
 using tmb::decomp::sdata;
 #include "tmb/decomp/ps2float.h"
 #include "tmb/decomp/routine.h"
+#include "records/hierswitch.h"
+#include "records/AnimHandle.h"
 #include "records/hierhead.h"
 #include "records/Camera.h"
 #include "records/GameConst.h"
@@ -33,6 +35,8 @@ using tmb::decomp::sdata;
 namespace sym = tmb::decomp::symbols;
 namespace ps2 = tmb::decomp::ps2;
 using tmb::decomp::Call;
+using tmb::decomp::records::hierswitch;
+using tmb::decomp::records::AnimHandle;
 using tmb::decomp::records::hierhead;
 using tmb::decomp::records::Camera;
 using tmb::decomp::records::GameConst;
@@ -5549,11 +5553,11 @@ initVec6d0:
         if (c)
             goto notState1;
     }
-    as<Launcher>(call.reg(s2))->delayMachineGun = call.reg(v0);
+    as<Launcher>(call.reg(s2))->weaponDelay[0] = call.reg(v0);
     goto delays;
 notState1:
     call.leave(v0, call.reg(v0) << 1);
-    as<Launcher>(call.reg(s2))->delayMachineGun = call.reg(v0);
+    as<Launcher>(call.reg(s2))->weaponDelay[0] = call.reg(v0);
 delays:
     call.leave(v1, sdata->HOMING_MISSILE_LAUNCH_DELAY);
     call.leave(t2, 0x100);
@@ -5564,14 +5568,14 @@ delays:
     call.leave(a3, sdata->ENV_ATTACK_LAUNCH_DELAY);
     call.leave(t0, sdata->SKILL_ATTACK_LAUNCH_DELAY);
     call.leave(v0, sdata->FIRE_MISSILE_LAUNCH_DELAY);
-    as<Launcher>(call.reg(s2))->delaySpecial = call.reg(t1);
-    as<Launcher>(call.reg(s2))->delayHomingMissile = call.reg(v1);
-    as<Launcher>(call.reg(s2))->delayPowerMissile = call.reg(a0);
-    as<Launcher>(call.reg(s2))->delayGasCan = call.reg(a1);
-    as<Launcher>(call.reg(s2))->delayRicochet = call.reg(a2);
-    as<Launcher>(call.reg(s2))->delayEnvAttack = call.reg(a3);
-    as<Launcher>(call.reg(s2))->delaySkillAttack = call.reg(t0);
-    as<Launcher>(call.reg(s2))->delayFireMissile = call.reg(v0);
+    as<Launcher>(call.reg(s2))->weaponDelay[1] = call.reg(t1);
+    as<Launcher>(call.reg(s2))->weaponDelay[3] = call.reg(v1);
+    as<Launcher>(call.reg(s2))->weaponDelay[6] = call.reg(a0);
+    as<Launcher>(call.reg(s2))->weaponDelay[4] = call.reg(a1);
+    as<Launcher>(call.reg(s2))->weaponDelay[7] = call.reg(a2);
+    as<Launcher>(call.reg(s2))->weaponDelay[8] = call.reg(a3);
+    as<Launcher>(call.reg(s2))->weaponDelay[5] = call.reg(t0);
+    as<Launcher>(call.reg(s2))->weaponDelay[2] = call.reg(v0);
     call.leave(v0, as<LauncherInitLauncherFrame>(call.sp())->car);
     call.leave(v1, as<Vehicle>(call.reg(v0))->vehicleKind);
     call.leave(v0, static_cast<int64_t>(call.reg64(v1)) < 257);
@@ -5738,7 +5742,7 @@ kind20:
     f[12] = call.read<uint32_t>(0x4f82d0); // 0.92f
     f[13] = f[21];
     f[14] = f[22];
-    as<Launcher>(call.reg(s2))->delaySpecial = call.reg(v0);
+    as<Launcher>(call.reg(s2))->weaponDelay[1] = call.reg(v0);
     as<Launcher>(call.reg(s2))->specialRechargeMax = call.reg(v1);
     if (call.callGuest(8, kMathfSetFVector, kKind20Vec3d0)) return;
 kind20Vec3d0:
@@ -5947,7 +5951,7 @@ kind60:
     f[12] = call.read<uint32_t>(0x4f839c); // 1.441f
     f[13] = f[21];
     f[14] = f[22];
-    as<Launcher>(call.reg(s2))->delaySpecial = call.reg(v0);
+    as<Launcher>(call.reg(s2))->weaponDelay[1] = call.reg(v0);
     as<Launcher>(call.reg(s2))->specialRechargeMax = call.reg(v1);
     if (call.callGuest(8, kMathfSetFVector, kKind60Vec3d0)) return;
 kind60Vec3d0:
@@ -6374,7 +6378,7 @@ kindE0:
     f[13] = f[22];
     as<Launcher>(call.reg(s2))->specialRechargeMax = call.reg(v0);
     f[14] = f[23];
-    as<Launcher>(call.reg(s2))->delaySpecial = call.reg(v1);
+    as<Launcher>(call.reg(s2))->weaponDelay[1] = call.reg(v1);
     if (call.callGuest(8, kMathfSetFVector, kKindE0Vec3d0)) return;
 kindE0Vec3d0:
     f[20] = 0;
@@ -6483,7 +6487,7 @@ kind100:
     f[13] = f[21];
     f[14] = f[22];
     as<Launcher>(call.reg(s2))->specialRechargeMax = call.reg(v0);
-    as<Launcher>(call.reg(s2))->delaySpecial = call.reg(v1);
+    as<Launcher>(call.reg(s2))->weaponDelay[1] = call.reg(v1);
     if (call.callGuest(8, kMathfSetFVector, kKind100Vec3d0)) return;
 kind100Vec3d0:
     f[20] = 0;
@@ -6737,7 +6741,7 @@ kind160:
     f[14] = call.read<uint32_t>(0x4f8690); // -1.265f
     f[13] = f[21];
     as<Launcher>(call.reg(s2))->specialRechargeMax = call.reg(v1);
-    as<Launcher>(call.reg(s2))->delaySpecial = call.reg(v0);
+    as<Launcher>(call.reg(s2))->weaponDelay[1] = call.reg(v0);
     if (call.callGuest(8, kMathfSetFVector, kKind160Vec3d0)) return;
 kind160Vec3d0:
     f[20] = 0;
@@ -6849,7 +6853,7 @@ kind1a0:
     f[13] = f[21];
     as<Launcher>(call.reg(s2))->specialRechargeMax = call.reg(v0);
     f[14] = f[22];
-    as<Launcher>(call.reg(s2))->delaySpecial = call.reg(v1);
+    as<Launcher>(call.reg(s2))->weaponDelay[1] = call.reg(v1);
     if (call.callGuest(8, kMathfSetFVector, kKind1a0Vec3d0)) return;
 kind1a0Vec3d0:
     f[20] = 0;
@@ -6954,7 +6958,7 @@ kind140:
     f[13] = f[22];
     as<Launcher>(call.reg(s2))->specialRechargeMax = call.reg(v0);
     f[14] = f[23];
-    as<Launcher>(call.reg(s2))->delaySpecial = call.reg(v1);
+    as<Launcher>(call.reg(s2))->weaponDelay[1] = call.reg(v1);
     if (call.callGuest(8, kMathfSetFVector, kKind140Vec3d0)) return;
 kind140Vec3d0:
     f[20] = 0;
@@ -8577,7 +8581,7 @@ checkChargerKind:
         goto chargeCleared;
     }
     call.leave(v1, as<Launcher>(call.reg(s1))->fireTimer);
-    call.leave(v0, as<Launcher>(call.reg(s1))->delaySpecial);
+    call.leave(v0, as<Launcher>(call.reg(s1))->weaponDelay[1]);
     call.leave(v0, static_cast<int64_t>(call.reg64(v0)) < static_cast<int64_t>(call.reg64(v1)));
     if (call.reg64(v0) == 0)
     {
@@ -8609,7 +8613,7 @@ checkCharge:
     call.leave(a0, as<Launcher>(call.reg(s1))->fireTimer);
     call.leave(a1, call.reg(v0) << 2);
     call.leave(v1, call.reg(fp) + call.reg(a1));
-    call.leave(v0, call.read<uint32_t>(call.reg(v1)));
+    call.leave(v0, element<&Launcher::weaponDelay>(call.reg(v1)));
     call.leave(v0, static_cast<int64_t>(call.reg64(v0)) < static_cast<int64_t>(call.reg64(a0)));
     call.leave(v1, as<LauncherUpdateLauncherFrame>(call.sp())->ammoTable);
     // type: v1 Launcher 0x184
@@ -8962,7 +8966,7 @@ kind40:
     }
     call.leave(v1, as<Launcher>(call.reg(s1))->fireTimer);
 kind40Ready:
-    call.leave(v0, as<Launcher>(call.reg(s1))->delaySpecial);
+    call.leave(v0, as<Launcher>(call.reg(s1))->weaponDelay[1]);
     call.leave(v0, static_cast<int64_t>(call.reg64(v0)) < static_cast<int64_t>(call.reg64(v1)));
     as<Launcher>(call.reg(s1))->taxiForceFire = 0;
     if (call.reg64(v0) == 0)
@@ -9071,7 +9075,7 @@ fireTimerAdd:
     call.leave(a1, as<Launcher>(call.reg(s1))->weapon);
     call.leave(v0, call.reg(a1) << 2);
     call.leave(v0, call.reg(fp) + call.reg(v0));
-    call.leave(v1, call.read<uint32_t>(call.reg(v0)));
+    call.leave(v1, as<Launcher>(call.reg(v0) - 0x18c)->weaponAmmo[2]);
     call.leave(v1, static_cast<int64_t>(call.reg64(v1)) < static_cast<int64_t>(call.reg64(a0)));
     call.leave(v0, 5);
     if (call.reg64(v1) == 0)
@@ -10193,7 +10197,7 @@ backWeapon4Mapped:
     call.leave(v0, call.reg(a0) + call.reg(s2));
     call.leave64(t0, tmb::decomp::lifted::ldl(call, (call.reg(v0) + 0x827), call.reg64(t0)));
     call.leave64(t0, tmb::decomp::lifted::ldr(call, (call.reg(v0) + 0x820), call.reg64(t0)));
-    call.leave(t1, call.read<uint32_t>(call.reg(v0) + 0x828));
+    call.leave(t1, as<AnimHandle>(call.reg(v0) + 0x820)->indexWord);
     tmb::decomp::lifted::sdl(call, (call.sp() + offsetof(LauncherUpdateWeaponToggleFrame, animHeadLastByte)), call.reg64(t0));
     tmb::decomp::lifted::sdr(call, call.sp(), call.reg64(t0));
     as<LauncherUpdateWeaponToggleFrame>(call.sp())->animTail = call.reg(t1);
@@ -10222,7 +10226,7 @@ backMapped:
     call.leave(v0, call.reg(a0) + call.reg(s2));
     call.leave64(t0, tmb::decomp::lifted::ldl(call, (call.reg(v0) + 0x827), call.reg64(t0)));
     call.leave64(t0, tmb::decomp::lifted::ldr(call, (call.reg(v0) + 0x820), call.reg64(t0)));
-    call.leave(t1, call.read<uint32_t>(call.reg(v0) + 0x828));
+    call.leave(t1, as<AnimHandle>(call.reg(v0) + 0x820)->indexWord);
     tmb::decomp::lifted::sdl(call, (call.sp() + offsetof(LauncherUpdateWeaponToggleFrame, animHeadLastByte)), call.reg64(t0));
     tmb::decomp::lifted::sdr(call, call.sp(), call.reg64(t0));
     as<LauncherUpdateWeaponToggleFrame>(call.sp())->animTail = call.reg(t1);
@@ -10553,7 +10557,7 @@ fwdWeapon4Mapped:
     call.leave(v0, call.reg(a0) + call.reg(s2));
     call.leave64(t0, tmb::decomp::lifted::ldl(call, (call.reg(v0) + 0x827), call.reg64(t0)));
     call.leave64(t0, tmb::decomp::lifted::ldr(call, (call.reg(v0) + 0x820), call.reg64(t0)));
-    call.leave(t1, call.read<uint32_t>(call.reg(v0) + 0x828));
+    call.leave(t1, as<AnimHandle>(call.reg(v0) + 0x820)->indexWord);
     tmb::decomp::lifted::sdl(call, (call.sp() + offsetof(LauncherUpdateWeaponToggleFrame, animHeadLastByte)), call.reg64(t0));
     tmb::decomp::lifted::sdr(call, call.sp(), call.reg64(t0));
     as<LauncherUpdateWeaponToggleFrame>(call.sp())->animTail = call.reg(t1);
@@ -10582,7 +10586,7 @@ fwdMapped:
     call.leave(v0, call.reg(a0) + call.reg(s2));
     call.leave64(t0, tmb::decomp::lifted::ldl(call, (call.reg(v0) + 0x827), call.reg64(t0)));
     call.leave64(t0, tmb::decomp::lifted::ldr(call, (call.reg(v0) + 0x820), call.reg64(t0)));
-    call.leave(t1, call.read<uint32_t>(call.reg(v0) + 0x828));
+    call.leave(t1, as<AnimHandle>(call.reg(v0) + 0x820)->indexWord);
     tmb::decomp::lifted::sdl(call, (call.sp() + offsetof(LauncherUpdateWeaponToggleFrame, animHeadLastByte)), call.reg64(t0));
     tmb::decomp::lifted::sdr(call, call.sp(), call.reg64(t0));
     as<LauncherUpdateWeaponToggleFrame>(call.sp())->animTail = call.reg(t1);
@@ -11227,7 +11231,7 @@ kindE0StartedFa:
     call.leave(v0, call.reg(s2) + call.reg(v0));
     call.leave(v1, as<Launcher>(call.reg(v0) - 0x4)->weaponNode[1]);
     // type: v1 hierswitch
-    call.leave(a0, call.read<uint8_t>((call.reg(v1) + 8)));
+    call.leave(a0, as<hierswitch>(call.reg(v1))->selected);
     call.leave(v0, 5);
     if (call.reg64(a0) != 0)
         goto checkSkillNode;
@@ -13358,7 +13362,7 @@ canMessage:
     call.leave(a3, 0);
     if (call.callGuest(8, kReverseAnimation, kCanReversed)) return;
 canReversed:
-    call.leave(v0, as<Launcher>(call.reg(s3))->delayGasCan);
+    call.leave(v0, as<Launcher>(call.reg(s3))->weaponDelay[4]);
     as<Launcher>(call.reg(s3))->fireTimer = call.reg(v0);
     goto clearFiring;
 environment:
@@ -13886,7 +13890,7 @@ satCreated:
         if (call.checkpoint(32, kSatCreate)) return;
         goto satCreate;
     }
-    call.leave(v0, as<Launcher>(call.reg(s3))->delaySkillAttack);
+    call.leave(v0, as<Launcher>(call.reg(s3))->weaponDelay[5]);
     call.leave(v1, as<Launcher>(call.reg(s3))->weaponReticle);
     // type: v1 HierCsPool
     as<Launcher>(call.reg(s3))->fireTimer = call.reg(v0);
@@ -15362,7 +15366,7 @@ copSuv:
         call.leave(v0, as<Launcher>(call.reg(s4))->copLaserOnTarget);
         goto copSuvFire;
     }
-    call.leave(v1, as<Launcher>(call.reg(s4))->delaySpecial);
+    call.leave(v1, as<Launcher>(call.reg(s4))->weaponDelay[1]);
     call.leave(s0, 1);
     call.leave(v0, 0xdc);
     as<Launcher>(call.reg(s4))->specialActive = call.reg(s0);
@@ -15414,7 +15418,7 @@ copSuvFire:
     call.leave(a1, 0x240000);
     if (call.reg64(v0) == 0)
         goto clearFiring;
-    call.leave(v0, as<Launcher>(call.reg(s4))->delaySpecial);
+    call.leave(v0, as<Launcher>(call.reg(s4))->weaponDelay[1]);
     call.leave(a0, as<Vehicle>(call.reg(s5))->cs);
     call.leave(a1, call.reg(a1) - 0x3060);
     call.leave(v0, call.reg(v0) - 0x11);
@@ -15634,7 +15638,7 @@ hearseLocked:
     call.leave(t0, as<LauncherFireSpecialFrame>(call.sp())->lockPoint);
     if (call.callGuest(8, kGameCreateWeapon, kHearseCreated)) return;
 hearseCreated:
-    call.leave(v0, as<Launcher>(call.reg(s4))->delaySpecial);
+    call.leave(v0, as<Launcher>(call.reg(s4))->weaponDelay[1]);
     call.leave(v1, as<Vehicle>(call.reg(s5))->state);
     as<Launcher>(call.reg(s4))->fireTimer = call.reg(v0);
     if (call.reg64(v1) != call.reg64(s0))
@@ -16452,7 +16456,7 @@ derbyDispatch:
     call.leave(a0, sdata->interactives);
     if (call.callGuest(8, kDispatchHit, kDerbyDispatchHit1)) return;
 derbyDispatchHit1:
-    call.leave(v0, as<Launcher>(call.reg(s4))->delaySpecial);
+    call.leave(v0, as<Launcher>(call.reg(s4))->weaponDelay[1]);
     goto derbyDone;
 derbyHitPoint:
     call.leave(v0, as<Launcher>(call.reg(s4))->specialAimCs);
@@ -16550,7 +16554,7 @@ derbyInitTakeHitInfo2:
     call.leave64(t0, call.reg64(t0) & 0x7ffull);
     if (call.callGuest(8, kDispatchHit, kDerbyDispatchHit2)) return;
 derbyDispatchHit2:
-    call.leave(v0, as<Launcher>(call.reg(s4))->delaySpecial);
+    call.leave(v0, as<Launcher>(call.reg(s4))->weaponDelay[1]);
     goto derbyDone;
 derbyPointPartial:
     // type: a2 HierCsPool
@@ -16565,7 +16569,7 @@ derbyPointPartial:
     call.leave64(t0, call.reg64(t0) & 0x7ffull);
     if (call.callGuest(8, kDispatchHit, kDerbyDispatchHit3)) return;
 derbyDispatchHit3:
-    call.leave(v0, as<Launcher>(call.reg(s4))->delaySpecial);
+    call.leave(v0, as<Launcher>(call.reg(s4))->weaponDelay[1]);
 derbyDone:
     as<Launcher>(call.reg(s4))->fireBackward = 0;
     as<Launcher>(call.reg(s4))->fireTimer = call.reg(v0);
@@ -18892,7 +18896,7 @@ hal:
     call.move(a1, s3);
     if (static_cast<int64_t>(call.reg64(v0)) <= 0)
         goto restoreFp;
-    call.leave(v0, as<Launcher>(call.reg(s2))->delaySpecial);
+    call.leave(v0, as<Launcher>(call.reg(s2))->weaponDelay[1]);
     call.move(a0, s2);
     as<Launcher>(call.reg(s2))->specialReadyFrames = 0;
     call.leave(v0, call.reg(v0) - 0x1);
@@ -18905,7 +18909,7 @@ halStartAnimation:
     call.leave64(ra, as<LauncherUpdateSpecialFrame>(call.sp())->savedRa);
     goto restoreFp;
 derby:
-    call.leave(v0, as<Launcher>(call.reg(s2))->delaySpecial);
+    call.leave(v0, as<Launcher>(call.reg(s2))->weaponDelay[1]);
     call.leave(s0, as<Launcher>(call.reg(s2))->specialTarget);
     as<Launcher>(call.reg(s2))->fireTimer = call.reg(v0);
     as<Launcher>(call.reg(s2))->fireBackward = 0;
@@ -19720,7 +19724,7 @@ towTruck:
     as<Launcher>(call.reg(s2))->turretAngleX = f[0];
     if (!bozo::fcond(ctx))
         goto towTruckSwing;
-    call.leave(v1, as<Launcher>(call.reg(s2))->delaySpecial);
+    call.leave(v1, as<Launcher>(call.reg(s2))->weaponDelay[1]);
     call.leave(v0, 1);
     call.write<uint32_t>(call.reg(s2) + 0x284, call.reg(v0));
     call.leave(t0, 0x240000);

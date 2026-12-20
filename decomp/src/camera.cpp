@@ -19,6 +19,7 @@ using tmb::decomp::records::Vehicle;
 using tmb::decomp::sdata;
 #include "tmb/decomp/ps2float.h"
 #include "tmb/decomp/routine.h"
+#include "records/CamFullPov.h"
 #include "records/GameConst.h"
 #include "frames/camera.h"
 #include "records/HdResult.h"
@@ -29,6 +30,7 @@ using tmb::decomp::sdata;
 namespace sym = tmb::decomp::symbols;
 namespace ps2 = tmb::decomp::ps2;
 using tmb::decomp::Call;
+using tmb::decomp::records::CamFullPov;
 using tmb::decomp::records::GameConst;
 using tmb::decomp::element;
 using tmb::decomp::fieldAt;
@@ -336,7 +338,7 @@ TMB_ROUTINE(0x1134b8, "DetachCamera__6CameraiP8_fvector", calls, none)
     }
     case kTurned:
         // type: s2 HierCsPool
-        call.write<uint32_t>(call.reg(s2) + 0x64, 0);
+        as<HierCsPool>(call.reg(s2))->roll = 0;
         call.leave(a0, call.reg(s2) + 0x20);
         call.move(a1, s0);
         call.close64(0x60, {{ra, 0x50}, {s4, 0x40}, {s3, 0x30}, {s2, 0x20}, {s1, 0x10}, {s0, 0}});
@@ -862,10 +864,10 @@ applyPair:
     if (call.reg64(s1) == 0)
         goto checkLowered;
     // type: s1 CamFullPov
-    f[1] = call.read<uint32_t>(call.reg(s1));
+    f[1] = as<CamFullPov>(call.reg(s1))->camLayout1PovOtherDist;
     call.move(v1, v0);
     element<&Camera::wantedOffsetY>(call.reg(v0) + 0x42d0) = f[1];
-    f[0] = call.read<uint32_t>(call.reg(s1) + 4);
+    f[0] = as<CamFullPov>(call.reg(s1))->camLayout1PovOtherHeight;
     element<&Camera::wantedOffsetZ>(call.reg(v1) + 0x4300) = f[0];
 checkLowered:
     if (call.reg64(s0) == 0)
@@ -1365,9 +1367,9 @@ setTriple:
     if (call.reg64(s1) == 0)
         goto applyPov;
     // type: s1 CamFullPov
-    call.write<uint32_t>(call.reg(s1) + 8, f[20]);
-    call.write<uint32_t>(call.reg(s1), f[22]);
-    call.write<uint32_t>(call.reg(s1) + 4, f[21]);
+    as<CamFullPov>(call.reg(s1))->camLayout1PovOtherAngle = f[20];
+    as<CamFullPov>(call.reg(s1))->camLayout1PovOtherDist = f[22];
+    as<CamFullPov>(call.reg(s1))->camLayout1PovOtherHeight = f[21];
 applyPov:
     call.move(a1, s5);
     // type: v0 Camera
@@ -2218,7 +2220,7 @@ afterHdHatTest1:
 orbitMode:
     call.leave(a0, 6);
     // type: v0 Camera 0
-    call.leave(v1, call.read<uint32_t>(call.reg(v0)));
+    call.leave(v1, element<&Camera::pov>(call.reg(v0)));
     {
         const bool c = call.reg64(v1) != call.reg64(a0);
         call.leave(v1, as<CameraUpdateFrame>(call.sp())->vehicle);
@@ -2652,11 +2654,11 @@ pitchSlow:
 pitchStore:
     f[15] = call.read<uint32_t>(0x4f76d8); // 0.001f
     // type: s0 Camera 0x4330
-    f[12] = call.read<uint32_t>(call.reg(s0));
+    f[12] = element<&Camera::pitch>(call.reg(s0));
     if (call.callGuest(8, kSmoothEasyIn, kAfterSmoothEasyIn6)) return;
 afterSmoothEasyIn6:
     // type: s0 Camera 0x4330
-    call.write<uint32_t>(call.reg(s0), f[0]);
+    element<&Camera::pitch>(call.reg(s0)) = f[0];
     as<CameraUpdateFrame>(call.sp())->workX = f[0];
 chaseMatrix:
     call.leave(a1, as<CameraUpdateFrame>(call.sp())->workVector);

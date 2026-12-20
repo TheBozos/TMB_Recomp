@@ -3,10 +3,13 @@
 #include "symbols.h"
 #include "tmb/decomp/ps2float.h"
 #include "tmb/decomp/routine.h"
+#include "records/GccTypeInfo.h"
 
 namespace sym = tmb::decomp::symbols;
 namespace ps2 = tmb::decomp::ps2;
 using tmb::decomp::Call;
+using tmb::decomp::as;
+using tmb::decomp::records::GccTypeInfo;
 
 // __rtti_ptr
 TMB_ROUTINE(0x21ba08, "__rtti_ptr", leaf, v0)
@@ -18,9 +21,9 @@ TMB_ROUTINE(0x21ba08, "__rtti_ptr", leaf, v0)
     }
     else
     {
-        call.write<int32_t>(call.arg(0) + 0x8u, static_cast<int32_t>(call.arg(2)));
-        call.write<int32_t>(call.arg(0), static_cast<int32_t>(call.arg(1)));
-        call.write<int32_t>(call.arg(0) + 0x4u, 5202264);
+        as<GccTypeInfo>(call.arg(0))->detail = std::bit_cast<uint32_t>(static_cast<int32_t>(static_cast<int32_t>(call.arg(2))));
+        as<GccTypeInfo>(call.arg(0))->name = std::bit_cast<uint32_t>(static_cast<int32_t>(static_cast<int32_t>(call.arg(1))));
+        as<GccTypeInfo>(call.arg(0))->vtable = std::bit_cast<uint32_t>(static_cast<int32_t>(5202264));
         call.ret(sym::o_vt_19__pointer_type_info.address);
     }
 }
@@ -35,10 +38,10 @@ TMB_ROUTINE(0x21ba28, "__rtti_attr", leaf, v0)
     }
     else
     {
-        call.write<int32_t>(call.arg(0) + 0xcu, static_cast<int32_t>(call.arg(2)));
-        call.write<int32_t>(call.arg(0), static_cast<int32_t>(call.arg(1)));
-        call.write<int32_t>(call.arg(0) + 0x4u, 5202248);
-        call.write<int32_t>(call.arg(0) + 0x8u, static_cast<int32_t>(call.arg(3)));
+        as<GccTypeInfo>(call.arg(0))->attrType = std::bit_cast<uint32_t>(static_cast<int32_t>(static_cast<int32_t>(call.arg(2))));
+        as<GccTypeInfo>(call.arg(0))->name = std::bit_cast<uint32_t>(static_cast<int32_t>(static_cast<int32_t>(call.arg(1))));
+        as<GccTypeInfo>(call.arg(0))->vtable = std::bit_cast<uint32_t>(static_cast<int32_t>(5202248));
+        as<GccTypeInfo>(call.arg(0))->detail = std::bit_cast<uint32_t>(static_cast<int32_t>(static_cast<int32_t>(call.arg(3))));
         call.ret(sym::o_vt_16__attr_type_info.address);
     }
 }
@@ -53,8 +56,8 @@ TMB_ROUTINE(0x21ba50, "__rtti_func", leaf, v0)
     }
     else
     {
-        call.write<int32_t>(call.arg(0), static_cast<int32_t>(call.arg(1)));
-        call.write<int32_t>(call.arg(0) + 0x4u, 5202216);
+        as<GccTypeInfo>(call.arg(0))->name = std::bit_cast<uint32_t>(static_cast<int32_t>(static_cast<int32_t>(call.arg(1))));
+        as<GccTypeInfo>(call.arg(0))->vtable = std::bit_cast<uint32_t>(static_cast<int32_t>(5202216));
         call.ret(sym::o_vt_16__func_type_info.address);
     }
 }
@@ -69,8 +72,8 @@ TMB_ROUTINE(0x21ba70, "__rtti_ptmf", leaf, v0)
     }
     else
     {
-        call.write<int32_t>(call.arg(0), static_cast<int32_t>(call.arg(1)));
-        call.write<int32_t>(call.arg(0) + 0x4u, 5202200);
+        as<GccTypeInfo>(call.arg(0))->name = std::bit_cast<uint32_t>(static_cast<int32_t>(static_cast<int32_t>(call.arg(1))));
+        as<GccTypeInfo>(call.arg(0))->vtable = std::bit_cast<uint32_t>(static_cast<int32_t>(5202200));
         call.ret(sym::o_vt_16__ptmf_type_info.address);
     }
 }
@@ -85,8 +88,8 @@ TMB_ROUTINE(0x21ba90, "__rtti_ptmd", leaf, v0)
     }
     else
     {
-        call.write<int32_t>(call.arg(0), static_cast<int32_t>(call.arg(1)));
-        call.write<int32_t>(call.arg(0) + 0x4u, 5202184);
+        as<GccTypeInfo>(call.arg(0))->name = std::bit_cast<uint32_t>(static_cast<int32_t>(static_cast<int32_t>(call.arg(1))));
+        as<GccTypeInfo>(call.arg(0))->vtable = std::bit_cast<uint32_t>(static_cast<int32_t>(5202184));
         call.ret(sym::o_vt_16__ptmd_type_info.address);
     }
 }
@@ -101,8 +104,8 @@ TMB_ROUTINE(0x21bab0, "__rtti_array", leaf, v0)
     }
     else
     {
-        call.write<int32_t>(call.arg(0), static_cast<int32_t>(call.arg(1)));
-        call.write<int32_t>(call.arg(0) + 0x4u, 5202168);
+        as<GccTypeInfo>(call.arg(0))->name = std::bit_cast<uint32_t>(static_cast<int32_t>(static_cast<int32_t>(call.arg(1))));
+        as<GccTypeInfo>(call.arg(0))->vtable = std::bit_cast<uint32_t>(static_cast<int32_t>(5202168));
         call.ret(sym::o_vt_17__array_type_info.address);
     }
 }

@@ -3,15 +3,6 @@ instances 259c90 2d00 8
 size 9dc
 0 uint32_t weapon embedded Launcher +0: selected weapon
 4 uint32_t fireBackward Launcher +4: fire rearward (combo 3), cleared after +0xa8 counts to 21
-8 uint32_t delayMachineGun Launcher +0x8: MachineGun launch delay (InitLauncher), indexed by weapon
-c uint32_t delaySpecial Launcher +0xc: Special launch delay (InitLauncher), indexed by weapon
-10 uint32_t delayFireMissile Launcher +0x10: FireMissile launch delay (InitLauncher), indexed by weapon
-14 uint32_t delayHomingMissile Launcher +0x14: HomingMissile launch delay (InitLauncher), indexed by weapon
-18 uint32_t delayGasCan Launcher +0x18: GasCan launch delay (InitLauncher), indexed by weapon
-1c uint32_t delaySkillAttack Launcher +0x1c: SkillAttack launch delay (InitLauncher), indexed by weapon
-20 uint32_t delayPowerMissile Launcher +0x20: PowerMissile launch delay (InitLauncher), indexed by weapon
-24 uint32_t delayRicochet Launcher +0x24: Ricochet launch delay (InitLauncher), indexed by weapon
-28 uint32_t delayEnvAttack Launcher +0x28: EnvAttack launch delay (InitLauncher), indexed by weapon
 94 uint32_t fireTimer Launcher +0x94: fire timer vs the weapon delay
 a0 uint32_t toggleWait Launcher +0xa0: frames before a weapon toggle (UpdateWeaponToggle)
 b4 uint32_t animRequestDelay launcher +0xb4; RequestAnimation delay, counted down by UpdateLauncher
@@ -122,13 +113,6 @@ f4 uint32_t megaGunsCheat launcher +0xf4; cheat code word (Save/RestorePlayerCod
 7c0 uint32_t animSoundArticTable launcher +0x7c0, AnimationSound +0x50; car kind articulation table (gChargerWeapArtic...)
 818 uint32_t lastExplosionField launcher +0x818; timerGetFieldCount at init; playWeaponExplosion last field
 81c uint32_t lastExplosionWeapon launcher +0x81c; selected weapon at init; playWeaponExplosion last weapon
-834 uint32_t weaponAnim1Word2 launcher +0x834; word 2 of weapon animation slot 1 (12-byte _animHandle slots from +0x2960)
-840 uint32_t weaponAnim2Word2 launcher +0x840; word 2 of weapon animation slot 2 (12-byte _animHandle slots from +0x2960)
-84c uint32_t weaponAnim3Word2 launcher +0x84c; word 2 of weapon animation slot 3 (12-byte _animHandle slots from +0x2960)
-858 uint32_t weaponAnim4Word2 launcher +0x858; word 2 of weapon animation slot 4 (12-byte _animHandle slots from +0x2960)
-864 uint32_t weaponAnim5Word2 launcher +0x864; word 2 of weapon animation slot 5 (12-byte _animHandle slots from +0x2960)
-87c uint32_t weaponAnim7Word2 launcher +0x87c; word 2 of weapon animation slot 7 (12-byte _animHandle slots from +0x2960)
-8a0 uint32_t weaponAnim10Word2 launcher +0x8a0; word 2 of weapon animation slot 10 (12-byte _animHandle slots from +0x2960)
 98 uint32_t specialShotDelay countdown between a special's shots (cop SUV 10, hearse 8, sweet tooth SKILL_ZOOMIE_LAUNCH_DELAY, minion rand; FireSpecial/UpdateSpecial)
 a4 uint32_t fireLock set when L1+L2+R1+R2 are all held in state 1 (UpdateLauncher); blocks fire/toggles until released
 a8 uint32_t fireBackwardTimer counts frames to 21 then clears fireBackward (+4) (UpdateLauncher)
@@ -158,3 +142,5 @@ array 248 uint32_t satellites 3  # the three satellite Weapons out (FireCurrentW
 62c uint32_t launchPointW the launch point w
 view 620 uint64_t launchPointXY the launch point x, y as one doubleword (UpdateSpecial copies it)
 view 628 uint64_t launchPointZW the launch point z, w as one doubleword
+array 8 uint32_t weaponDelay 9  # per weapon (0..8) its launch delay (InitLauncher); UpdateLauncher indexes it by the selected weapon: fp = this + 8, fp + weapon * 4 (launch.cpp:8610, 9072, 9172)
+member 820 AnimHandle 35 weaponAnims  # per weapon mapping (GetWeaponMapping) its animation handle, 12 bytes each from +0x820 (Vehicle +0x2960) to +0x9c4 (AnimHandle's note: "launch +0x9b8 down 12 apart"); UpdateWeaponToggle copies this + 0xc * mapping + 0x820..0x82c (launch.cpp:10194, 10223, 10554, 10583)

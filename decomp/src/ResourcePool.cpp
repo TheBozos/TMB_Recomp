@@ -9,6 +9,7 @@ using tmb::decomp::records::AttractPed;
 using tmb::decomp::as;
 using tmb::decomp::records::TheGame;
 #include "tmb/decomp/routine.h"
+#include "records/Highway.h"
 #include "records/PedWorldManager.h"
 #include "records/CorpseStrategy_s_accessoryPool.h"
 #include "records/CorpseStrategy_s_corpsePool.h"
@@ -20,6 +21,7 @@ using tmb::decomp::records::TheGame;
 
 namespace sym = tmb::decomp::symbols;
 using tmb::decomp::Call;
+using tmb::decomp::records::Highway;
 using tmb::decomp::records::PedWorldManager;
 using tmb::decomp::records::CorpseStrategy_s_accessoryPool;
 using tmb::decomp::element;
@@ -503,10 +505,10 @@ TMB_ROUTINE(0x1632c0, "__7TheGame", calls, none)
     call.leave(a0, 0xffffffff);
 nextRecord:
     // type: v0 Highway
-    call.write<uint32_t>(call.reg(v0) + 0x2440, call.reg(a1));
+    as<Highway>(call.reg(v0))->lanes = call.reg(a1);
     call.leave(v1, call.reg(v1) - 0x1);
-    call.write<uint32_t>(call.reg(v0) + 0x2444, 0);
-    call.write<uint32_t>(call.reg(v0) + 0x2448, 0);
+    as<Highway>(call.reg(v0))->waypointCount = 0;
+    as<Highway>(call.reg(v0))->roadblockCount = 0;
     call.leave(v0, call.reg(v0) + 0x2454);
     if (call.reg64(v1) != call.reg64(a0))
     {

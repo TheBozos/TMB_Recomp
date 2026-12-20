@@ -1219,6 +1219,7 @@ level3Width:
     call.leave64(a0, call.reg64(a0) | call.reg64(v0));
     call.leave(v0, as<TexmSetMipMapTblFrame>(call.sp())->mipTbl);
 store:
+    // type: v0 QwData
     call.leave64(ra, as<TexmSetMipMapTblFrame>(call.sp())->savedRa);
     call.leave64(fp, as<TexmSetMipMapTblFrame>(call.sp())->savedFp);
     call.leave64(below3, as<TexmSetMipMapTblFrame>(call.sp())->savedBelow3);
@@ -1230,7 +1231,7 @@ store:
     call.leave64(info, as<TexmSetMipMapTblFrame>(call.sp())->savedInfo);
     call.leave64(upload, as<TexmSetMipMapTblFrame>(call.sp())->savedUpload);
     if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1f988c))
-        call.write<uint64_t>(call.reg(v0), call.reg64(a0));
+        as<QwData>(call.reg(v0))->dword0 = call.reg64(a0);
     call.leave(sp, call.sp() + 0xb0);
     return;
 }
@@ -1567,6 +1568,7 @@ afterMapInsertUnique2:
     call.leave(a3, as<TexRecord>(call.reg(s1))->id);
     call.leave(a0, call.sp() + offsetof(TexmRelocateFrame, entryKey));
     call.leave(v1, as<TexmRelocateFrame>(call.sp())->insertedAt);
+    // type: v1 RbTreeNode
     call.leave(a1, call.reg(s2) + 0x18e0);
     as<TexmRelocateFrame>(call.sp())->dupEntryIdCopy = call.reg(a3);
     call.leave(a2, call.sp() + offsetof(TexmRelocateFrame, dupEntryId));
@@ -1577,6 +1579,7 @@ afterMapInsertUnique2:
     if (call.callGuest(8, kDupMapInsertUnique, kAfterDupMapInsertUnique)) return;
 afterDupMapInsertUnique:
     call.leave(v0, as<TexmRelocateFrame>(call.sp())->insertedAt);
+    // type: v0 RbTreeNode
     call.leave(v1, call.read<uint16_t>((call.reg(v0) + 0x14)));
     as<TexRecord>(call.reg(s1))->id = call.reg(v1);
     call.leave64(a0, as<TexRecord>(call.reg(s1))->format);
@@ -2296,7 +2299,7 @@ shareStart:
     call.move(s0, s6);
     call.move(s2, sp);
 shareBins:
-    call.leave(v0, call.read<uint32_t>(call.reg(s2)));
+    call.leave(v0, element<&GameData::texAllBins>(call.reg(s2)));
     call.leave(v1, call.reg(v0) >> 1);
     if (static_cast<int64_t>(call.reg64(v0)) < 0)
         goto countHigh;

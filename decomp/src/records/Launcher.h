@@ -4,6 +4,7 @@
 #pragma once
 
 #include "tmb/decomp/guest.h"
+#include "AnimHandle.h"
 
 #include <cstddef>
 #include <cstdint>
@@ -15,15 +16,7 @@ namespace tmb::decomp::records
     {
         uint32_t weapon;                         // +0x0 embedded Launcher +0: selected weapon
         uint32_t fireBackward;                   // +0x4 Launcher +4: fire rearward (combo 3), cleared after +0xa8 counts to 21
-        uint32_t delayMachineGun;                // +0x8 Launcher +0x8: MachineGun launch delay (InitLauncher), indexed by weapon
-        uint32_t delaySpecial;                   // +0xc Launcher +0xc: Special launch delay (InitLauncher), indexed by weapon
-        uint32_t delayFireMissile;               // +0x10 Launcher +0x10: FireMissile launch delay (InitLauncher), indexed by weapon
-        uint32_t delayHomingMissile;             // +0x14 Launcher +0x14: HomingMissile launch delay (InitLauncher), indexed by weapon
-        uint32_t delayGasCan;                    // +0x18 Launcher +0x18: GasCan launch delay (InitLauncher), indexed by weapon
-        uint32_t delaySkillAttack;               // +0x1c Launcher +0x1c: SkillAttack launch delay (InitLauncher), indexed by weapon
-        uint32_t delayPowerMissile;              // +0x20 Launcher +0x20: PowerMissile launch delay (InitLauncher), indexed by weapon
-        uint32_t delayRicochet;                  // +0x24 Launcher +0x24: Ricochet launch delay (InitLauncher), indexed by weapon
-        uint32_t delayEnvAttack;                 // +0x28 Launcher +0x28: EnvAttack launch delay (InitLauncher), indexed by weapon
+        uint32_t weaponDelay[9];                 // +0x8
         uint8_t pad0[0x68];
         uint32_t fireTimer;                      // +0x94 Launcher +0x94: fire timer vs the weapon delay
         uint32_t specialShotDelay;               // +0x98 countdown between a special's shots (cop SUV 10, hearse 8, sweet tooth SKILL_ZOOMIE_LAUNCH_DELAY, minion rand; FireSpecial/UpdateSpecial)
@@ -204,37 +197,16 @@ namespace tmb::decomp::records
         uint8_t pad18[0x54];
         uint32_t lastExplosionField;             // +0x818 launcher +0x818; timerGetFieldCount at init; playWeaponExplosion last field
         uint32_t lastExplosionWeapon;            // +0x81c launcher +0x81c; selected weapon at init; playWeaponExplosion last weapon
-        uint8_t pad19[0x14];
-        uint32_t weaponAnim1Word2;               // +0x834 launcher +0x834; word 2 of weapon animation slot 1 (12-byte _animHandle slots from +0x2960)
-        uint8_t pad20[0x8];
-        uint32_t weaponAnim2Word2;               // +0x840 launcher +0x840; word 2 of weapon animation slot 2 (12-byte _animHandle slots from +0x2960)
-        uint8_t pad21[0x8];
-        uint32_t weaponAnim3Word2;               // +0x84c launcher +0x84c; word 2 of weapon animation slot 3 (12-byte _animHandle slots from +0x2960)
-        uint8_t pad22[0x8];
-        uint32_t weaponAnim4Word2;               // +0x858 launcher +0x858; word 2 of weapon animation slot 4 (12-byte _animHandle slots from +0x2960)
-        uint8_t pad23[0x8];
-        uint32_t weaponAnim5Word2;               // +0x864 launcher +0x864; word 2 of weapon animation slot 5 (12-byte _animHandle slots from +0x2960)
-        uint8_t pad24[0x14];
-        uint32_t weaponAnim7Word2;               // +0x87c launcher +0x87c; word 2 of weapon animation slot 7 (12-byte _animHandle slots from +0x2960)
-        uint8_t pad25[0x20];
-        uint32_t weaponAnim10Word2;              // +0x8a0 launcher +0x8a0; word 2 of weapon animation slot 10 (12-byte _animHandle slots from +0x2960)
-        uint8_t pad26[0x12c];
+        AnimHandle weaponAnims[35];              // +0x820
+        uint8_t pad19[0xc];
         uint32_t u_9d0;                          // +0x9d0
-        uint8_t pad27[0x8];
+        uint8_t pad20[0x8];
     };
 #pragma pack(pop)
     static_assert(sizeof(Launcher) == 0x9dc);
     static_assert(offsetof(Launcher, weapon) == 0x0);
     static_assert(offsetof(Launcher, fireBackward) == 0x4);
-    static_assert(offsetof(Launcher, delayMachineGun) == 0x8);
-    static_assert(offsetof(Launcher, delaySpecial) == 0xc);
-    static_assert(offsetof(Launcher, delayFireMissile) == 0x10);
-    static_assert(offsetof(Launcher, delayHomingMissile) == 0x14);
-    static_assert(offsetof(Launcher, delayGasCan) == 0x18);
-    static_assert(offsetof(Launcher, delaySkillAttack) == 0x1c);
-    static_assert(offsetof(Launcher, delayPowerMissile) == 0x20);
-    static_assert(offsetof(Launcher, delayRicochet) == 0x24);
-    static_assert(offsetof(Launcher, delayEnvAttack) == 0x28);
+    static_assert(offsetof(Launcher, weaponDelay) == 0x8);
     static_assert(offsetof(Launcher, fireTimer) == 0x94);
     static_assert(offsetof(Launcher, specialShotDelay) == 0x98);
     static_assert(offsetof(Launcher, grimSpecialFlag) == 0x9c);
@@ -372,12 +344,6 @@ namespace tmb::decomp::records
     static_assert(offsetof(Launcher, animSoundArticTable) == 0x7c0);
     static_assert(offsetof(Launcher, lastExplosionField) == 0x818);
     static_assert(offsetof(Launcher, lastExplosionWeapon) == 0x81c);
-    static_assert(offsetof(Launcher, weaponAnim1Word2) == 0x834);
-    static_assert(offsetof(Launcher, weaponAnim2Word2) == 0x840);
-    static_assert(offsetof(Launcher, weaponAnim3Word2) == 0x84c);
-    static_assert(offsetof(Launcher, weaponAnim4Word2) == 0x858);
-    static_assert(offsetof(Launcher, weaponAnim5Word2) == 0x864);
-    static_assert(offsetof(Launcher, weaponAnim7Word2) == 0x87c);
-    static_assert(offsetof(Launcher, weaponAnim10Word2) == 0x8a0);
+    static_assert(offsetof(Launcher, weaponAnims) == 0x820);
     static_assert(offsetof(Launcher, u_9d0) == 0x9d0);
 }

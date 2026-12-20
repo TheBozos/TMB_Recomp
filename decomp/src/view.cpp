@@ -17,6 +17,7 @@ using tmb::decomp::records::hierhead;
 using tmb::decomp::sdata;
 #include "tmb/decomp/ps2float.h"
 #include "tmb/decomp/routine.h"
+#include "records/Vu1Constants.h"
 #include "records/ViewSlot.h"
 #include "records/Matrix4.h"
 #include "records/FVector.h"
@@ -31,6 +32,7 @@ namespace g = tmb::decomp::globals;
 namespace sym = tmb::decomp::symbols;
 namespace ps2 = tmb::decomp::ps2;
 using tmb::decomp::Call;
+using tmb::decomp::records::Vu1Constants;
 using tmb::decomp::fieldAt;
 using tmb::decomp::element;
 using tmb::decomp::records::ViewSlot;
@@ -1627,6 +1629,7 @@ transposed:
     call.move(a0, fp);
     if (call.callGuest(8, kViewGetTrans, kHaveTrans)) return;
 haveTrans:
+    // type: s6 Vu1Constants 0x10
     f[1] = as<HierCsPool>(call.reg(v0) - 0x10)->positionX;
     call.move(a0, s0);
     f[2] = as<HierCsPool>(call.reg(v0) - 0x10)->positionY;
@@ -1727,14 +1730,16 @@ packetSet:
     call.leave(v0, 0x230000);
     f[7] = bozo::fadd(ctx, f[7], f[1]);
     call.leave(v0, call.reg(v0) + 0x36d8);
+    // type: v0 Vu1Constants 0x36d8
     f[2] = bozo::fadd(ctx, f[2], f[8]);
     call.leave(v1, 0x230000);
+    // type: v1 Vu1Constants
     f[9] = bozo::fmul(ctx, f[9], f[3]);
-    call.write<uint32_t>(call.reg(v0) + 0x30, f[6]);
+    as<Vu1Constants>(call.reg(v0) - 0x36d8)->ambientRed = f[6];
     f[4] = bozo::fmul(ctx, f[4], f[3]);
-    call.write<uint32_t>(call.reg(v0) + 0x34, f[7]);
+    as<Vu1Constants>(call.reg(v0) - 0x36d8)->ambientGreen = f[7];
     f[10] = bozo::fmul(ctx, f[10], f[3]);
-    call.write<uint32_t>(call.reg(v0) + 0x38, f[2]);
+    as<Vu1Constants>(call.reg(v0) - 0x36d8)->ambientBlue = f[2];
     call.leave(s6, call.reg(v1) + 0x50);
     call.write<uint32_t>(call.reg(v1) + 0x50, f[9]);
     call.write<uint32_t>(call.reg(s6) + 8, f[4]);

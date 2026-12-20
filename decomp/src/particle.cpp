@@ -32,6 +32,7 @@ using tmb::decomp::records::hierobject;
 using tmb::decomp::sdata;
 #include "tmb/decomp/ps2float.h"
 #include "tmb/decomp/routine.h"
+#include "records/ElectricArcVuData.h"
 #include "records/ParticleTexSet.h"
 #include "records/GsStoreImage.h"
 #include "records/ParticleDisplayHead.h"
@@ -49,6 +50,7 @@ using tmb::decomp::sdata;
 namespace sym = tmb::decomp::symbols;
 namespace ps2 = tmb::decomp::ps2;
 using tmb::decomp::Call;
+using tmb::decomp::records::ElectricArcVuData;
 using tmb::decomp::records::ParticleTexSet;
 using tmb::decomp::records::GsStoreImage;
 using tmb::decomp::fieldAt;
@@ -3218,7 +3220,7 @@ TMB_ROUTINE(0x1e7278, "particleInitForReplay__Fv", calls, none)
             as<HierParticleEmitter>(call.reg(s0))->flags = call.reg64(v0);
         }
         else if (from == kUnregistered)
-            call.write<uint32_t>(call.reg(s1), 0);
+            element<&GameBss::emitterNodeList>(call.reg(s1)) = 0;
         else if (from != kUnregistered + 4)
             return;
         call.leave(s2, call.reg(s2) + 1);
@@ -8384,50 +8386,53 @@ color:
         goto color;
     }
 position:
+    // type: a0 ElectricArcVuData
     // type: t2 Fx
     if (call.reg64(a2) == 0)
         goto matrix;
     f[0] = std::bit_cast<uint32_t>(as<FVector>(call.reg(a2))->x);
     as<Fx>(call.reg(t2))->centerX = f[0];
-    call.write<uint32_t>(call.reg(a0) + 0x10, f[0]);
+    as<ElectricArcVuData>(call.reg(a0))->center[0].x = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
     f[1] = std::bit_cast<uint32_t>(as<FVector>(call.reg(a2))->y);
     as<Fx>(call.reg(t2))->centerY = f[1];
-    call.write<uint32_t>(call.reg(a0) + 0x14, f[1]);
+    as<ElectricArcVuData>(call.reg(a0))->center[0].y = std::bit_cast<float>(static_cast<uint32_t>(f[1]));
     f[0] = std::bit_cast<uint32_t>(as<FVector>(call.reg(a2))->z);
     as<Fx>(call.reg(t2))->centerZ = f[0];
-    call.write<uint32_t>(call.reg(a0) + 0x18, f[0]);
+    as<ElectricArcVuData>(call.reg(a0))->center[0].z = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
 matrix:
+    // type: a0 ElectricArcVuData
     // type: a3 Matrix4
     if (call.reg64(a3) == 0)
         goto vector;
     f[0] = std::bit_cast<uint32_t>(as<Matrix4>(call.reg(a3))->m00);
-    call.write<uint32_t>(call.reg(a0) + 0x20, f[0]);
+    as<ElectricArcVuData>(call.reg(a0))->rows[0].x = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
     f[1] = std::bit_cast<uint32_t>(as<Matrix4>(call.reg(a3))->m01);
-    call.write<uint32_t>(call.reg(a0) + 0x24, f[1]);
+    as<ElectricArcVuData>(call.reg(a0))->rows[0].y = std::bit_cast<float>(static_cast<uint32_t>(f[1]));
     f[0] = std::bit_cast<uint32_t>(as<Matrix4>(call.reg(a3))->m02);
-    call.write<uint32_t>(call.reg(a0) + 0x28, f[0]);
+    as<ElectricArcVuData>(call.reg(a0))->rows[0].z = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
     f[1] = std::bit_cast<uint32_t>(as<Matrix4>(call.reg(a3))->m10);
-    call.write<uint32_t>(call.reg(a0) + 0x30, f[1]);
+    as<ElectricArcVuData>(call.reg(a0))->rows[1].x = std::bit_cast<float>(static_cast<uint32_t>(f[1]));
     f[0] = std::bit_cast<uint32_t>(as<Matrix4>(call.reg(a3))->m11);
-    call.write<uint32_t>(call.reg(a0) + 0x34, f[0]);
+    as<ElectricArcVuData>(call.reg(a0))->rows[1].y = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
     f[1] = std::bit_cast<uint32_t>(as<Matrix4>(call.reg(a3))->m12);
-    call.write<uint32_t>(call.reg(a0) + 0x38, f[1]);
+    as<ElectricArcVuData>(call.reg(a0))->rows[1].z = std::bit_cast<float>(static_cast<uint32_t>(f[1]));
     f[0] = std::bit_cast<uint32_t>(as<Matrix4>(call.reg(a3))->m20);
-    call.write<uint32_t>(call.reg(a0) + 0x40, f[0]);
+    as<ElectricArcVuData>(call.reg(a0))->rows[2].x = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
     f[1] = std::bit_cast<uint32_t>(as<Matrix4>(call.reg(a3))->m21);
-    call.write<uint32_t>(call.reg(a0) + 0x44, f[1]);
+    as<ElectricArcVuData>(call.reg(a0))->rows[2].y = std::bit_cast<float>(static_cast<uint32_t>(f[1]));
     f[0] = std::bit_cast<uint32_t>(as<Matrix4>(call.reg(a3))->m22);
-    call.write<uint32_t>(call.reg(a0) + 0x48, f[0]);
+    as<ElectricArcVuData>(call.reg(a0))->rows[2].z = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
 vector:
+    // type: a0 ElectricArcVuData
     // type: t0 FVector
     if (call.reg64(t0) == 0)
         goto done;
     f[0] = std::bit_cast<uint32_t>(as<FVector>(call.reg(t0))->x);
-    call.write<uint32_t>(call.reg(a0) + 0x50, f[0]);
+    as<ElectricArcVuData>(call.reg(a0))->position[0].x = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
     f[1] = std::bit_cast<uint32_t>(as<FVector>(call.reg(t0))->y);
-    call.write<uint32_t>(call.reg(a0) + 0x54, f[1]);
+    as<ElectricArcVuData>(call.reg(a0))->position[0].y = std::bit_cast<float>(static_cast<uint32_t>(f[1]));
     f[0] = std::bit_cast<uint32_t>(as<FVector>(call.reg(t0))->z);
-    call.write<uint32_t>(call.reg(a0) + 0x58, f[0]);
+    as<ElectricArcVuData>(call.reg(a0))->position[0].z = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
 done:
     return;
 }
@@ -9288,7 +9293,7 @@ colorsDone:
         goto unsignedCount;
     f[0] = call.reg(v0);
     f[0] = bozo::ps2f::fromInt(f[0]);
-    call.write<uint32_t>(call.reg(t7), f[0]);
+    as<Fx>(call.reg(t7) - 0x24)->packet[2].y = f[0];
     goto arcData;
 unsignedCount:
     call.leave64(v0, call.reg64(v0) & 0x1ull);
@@ -11167,7 +11172,7 @@ matrixAdded:
     if (call.reg64(v0) == 0)
         call.leave64(a1, call.reg64(s2));
     call.leave(a0, 0x680000);
-    call.write<uint32_t>(call.reg(cursor), call.reg(s1));
+    as<Fx>(call.reg(cursor) - 0x4)->packet[0].y = call.reg(s1);
     call.write<uint32_t>(call.reg(cursor) + 4, call.reg(spritesLeft));
     call.leave(a0, call.reg(a0) + 0x79c0); // TEX0
     as<Fx>(call.reg(cursor) - 0x2e6c)->capacity = std::bit_cast<int32_t>(static_cast<uint32_t>(call.reg(a1)));
@@ -11770,7 +11775,7 @@ TMB_ROUTINE(0x1e1d98, "stripePacketInit__FP13_ParticleType", calls, none)
     call.leave(cursor, call.reg(cursor) + 4);
     if (call.reg64(v0) == 0)
         goto defaultColor;
-    call.leave(v0, call.read<uint32_t>(call.reg(type) + 0x2e50));
+    call.leave(v0, element<&GameBss::TEX0>(call.reg(type) + 0x2e50));
     call.leave(v1, sdata->colorSequenceMap);
     call.leave(v0, call.reg(v0) << 2);
     call.leave(v0, call.reg(v0) + call.reg(v1));

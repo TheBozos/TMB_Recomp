@@ -30,6 +30,7 @@ using tmb::decomp::records::hierswitch;
 #include <bit>
 using tmb::decomp::sdata;
 #include "tmb/decomp/routine.h"
+#include "records/AnimChannelValue.h"
 #include "records/HierWorldCtx.h"
 #include "records/HierHeadRef.h"
 #include "records/terrainnode.h"
@@ -49,6 +50,7 @@ using tmb::decomp::sdata;
 
 namespace sym = tmb::decomp::symbols;
 using tmb::decomp::Call;
+using tmb::decomp::records::AnimChannelValue;
 using tmb::decomp::records::HierWorldCtx;
 using tmb::decomp::records::HierHeadRef;
 using tmb::decomp::records::terrainnode;
@@ -1375,7 +1377,7 @@ TMB_ROUTINE(0x1d3ec8, "hierAnimTransNode", calls, v0)
             call.leave(v1, as<animationOutputBlock>(call.reg(s0))->values);
             call.leave(v0, (call.reg(a0) << 2) + call.reg(v1));
             // type: v0 AnimChannelValue
-            f[1] = call.read<uint32_t>(call.reg(v0));
+            f[1] = std::bit_cast<uint32_t>(as<AnimChannelValue>(call.reg(v0))->value);
         }
         else
         {
@@ -4585,11 +4587,11 @@ attachOT:
 kick:
     call.leave(t0, 0x70000000);
     // type: t0 HierScratchpad
-    call.leave(t0, as<HierScratchpad>(call.reg(t0))->objPkt[0].buffer0);
+    call.leave(t0, as<HierScratchpad>(call.reg(t0))->objPkt[0].buffers[0]);
     call.leave(v0, call.reg(s5) + 0x9e0);
     call.leave(t1, 0x70000000);
     // type: t1 HierScratchpad
-    call.leave(t1, as<HierScratchpad>(call.reg(t1))->objPkt[0].buffer1);
+    call.leave(t1, as<HierScratchpad>(call.reg(t1))->objPkt[0].buffers[1]);
     call.leave(a0, 0);
     call.leave(a1, 0x70000000);
     // type: a1 HierScratchpad

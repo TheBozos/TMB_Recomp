@@ -4101,7 +4101,7 @@ afterNormalDotDir:
     }
     f[0] = as<HdRayTest2Frame>(call.sp())->dirX;
     call.leave(s0, call.reg(fp) + call.reg(s0));
-    f[1] = call.read<uint32_t>(call.reg(start));
+    f[1] = element<&GameBss::hdEndPtDot>(call.reg(start));
     call.leave(s1, call.sp() + offsetof(HdRayTest2Frame, crossingOffset));
     f[0] = bozo::fmul(ctx, f[0], f[3]);
     f[1] = bozo::fadd(ctx, f[1], f[0]);

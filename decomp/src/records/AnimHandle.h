@@ -15,12 +15,22 @@ namespace tmb::decomp::records
     {
         uint32_t charInstance;                   // +0x0 the _animCharInstance * (animationGetHandle's set; 0 none: every animation* routine returns early); its animTable is indexed by +8
         uint32_t animation;                      // +0x4 the animControlNode * it plays (set +0x10 + index * 0x3c): running +0x28, startField +0x14, rate +0x1c (animationGetCurrentTime, animationPause/Resume)
-        uint16_t index;                          // +0x8 (int16_t) the animation's index j in the set's table (-1 when cleared); read sign-extended, * 4 into the instance's animTable (animationSetToPercent, animationGetCurrentPercent)
-        uint8_t pad0[0x2];
+        union
+        {
+            struct
+            {
+                uint16_t index;                          // +0x8 (int16_t) the animation's index j in the set's table (-1 when cleared); read sign-extended, * 4 into the instance's animTable (animationSetToPercent, animationGetCurrentPercent)
+            };
+            struct
+            {
+                uint32_t indexWord;              // +0x8 the handle's third word read or copied whole (ElevatorOverload copies liftAnims[i] / lift2Anims[i] / dropAnims[i] / drop2Anims[i] word by word into the saved copies; UpdateWeaponToggle; smashers)
+            };
+        };
     };
 #pragma pack(pop)
     static_assert(sizeof(AnimHandle) == 0xc);
     static_assert(offsetof(AnimHandle, charInstance) == 0x0);
     static_assert(offsetof(AnimHandle, animation) == 0x4);
     static_assert(offsetof(AnimHandle, index) == 0x8);
+    static_assert(offsetof(AnimHandle, indexWord) == 0x8);
 }

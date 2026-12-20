@@ -19,6 +19,7 @@ using tmb::decomp::records::hierhead;
 using tmb::decomp::sdata;
 #include "tmb/decomp/ps2float.h"
 #include "tmb/decomp/routine.h"
+#include "records/SkinMatrixSlot.h"
 #include "records/SkeletonStackEntry.h"
 #include "frames/charanim.h"
 #include "records/AnimChannelArray.h"
@@ -27,6 +28,7 @@ using tmb::decomp::sdata;
 namespace sym = tmb::decomp::symbols;
 namespace ps2 = tmb::decomp::ps2;
 using tmb::decomp::Call;
+using tmb::decomp::records::SkinMatrixSlot;
 using tmb::decomp::element;
 using tmb::decomp::records::SkeletonStackEntry;
 using namespace tmb::decomp::frames;
@@ -470,7 +472,7 @@ afterMathfMulMatrix5:
     call.leave(a1, as<Skeleton>(call.reg(fp))->bindMatrices);
     call.leave(v0, call.reg(v1) + call.reg(v0));
     // type: v0 SkinMatrixSlot
-    call.leave(v0, call.read<uint32_t>(call.reg(v0)));
+    call.leave(v0, as<SkinMatrixSlot>(call.reg(v0))->matrices);
     call.leave(a1, call.reg(a1) + call.reg(a0));
     call.leave(a0, call.reg(v0) + call.reg(a0));
     if (call.callGuest(8, kMathfMulMatrix, kAfterMathfMulMatrix6)) return;
@@ -513,7 +515,7 @@ afterMathfCopyMatrix3:
     call.leave(a1, as<Skeleton>(call.reg(fp))->bindMatrices);
     call.leave(v0, call.reg(v1) + call.reg(v0));
     // type: v0 SkinMatrixSlot
-    call.leave(v0, call.read<uint32_t>(call.reg(v0)));
+    call.leave(v0, as<SkinMatrixSlot>(call.reg(v0))->matrices);
     call.leave(a1, call.reg(a1) + call.reg(a0));
     call.leave(a0, call.reg(v0) + call.reg(a0));
     if (call.callGuest(8, kMathfMulMatrix, kAfterMathfMulMatrix7)) return;
@@ -562,7 +564,7 @@ afterMathfMulMatrix8:
     call.leave(a1, as<Skeleton>(call.reg(fp))->bindMatrices);
     call.leave(v0, call.reg(v1) + call.reg(v0));
     // type: v0 SkinMatrixSlot
-    call.leave(v0, call.read<uint32_t>(call.reg(v0)));
+    call.leave(v0, as<SkinMatrixSlot>(call.reg(v0))->matrices);
     call.leave(a1, call.reg(a1) + call.reg(a0));
     call.leave(a0, call.reg(v0) + call.reg(a0));
     if (call.callGuest(8, kMathfMulMatrix, kAfterMathfMulMatrix9)) return;
@@ -603,7 +605,7 @@ afterMathfMulMatrix10:
     call.leave(a1, as<Skeleton>(call.reg(fp))->bindMatrices);
     call.leave(v0, call.reg(v1) + call.reg(v0));
     // type: v0 SkinMatrixSlot
-    call.leave(v0, call.read<uint32_t>(call.reg(v0)));
+    call.leave(v0, as<SkinMatrixSlot>(call.reg(v0))->matrices);
     call.leave(a1, call.reg(a1) + call.reg(a0));
     call.leave(a0, call.reg(v0) + call.reg(a0));
     if (call.callGuest(8, kMathfMulMatrix, kAfterMathfMulMatrix11)) return;

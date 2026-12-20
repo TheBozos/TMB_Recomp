@@ -23,6 +23,7 @@ using tmb::decomp::records::Vehicle;
 using tmb::decomp::sdata;
 #include "tmb/decomp/ps2float.h"
 #include "tmb/decomp/routine.h"
+#include "records/hierscale.h"
 #include "records/Interactives.h"
 #include "records/GameData.h"
 #include "frames/weap.h"
@@ -38,6 +39,7 @@ using tmb::decomp::sdata;
 namespace sym = tmb::decomp::symbols;
 namespace ps2 = tmb::decomp::ps2;
 using tmb::decomp::Call;
+using tmb::decomp::records::hierscale;
 using tmb::decomp::fieldAt;
 using tmb::decomp::records::Interactives;
 using tmb::decomp::records::GameData;
@@ -8853,7 +8855,6 @@ aiCar:
     call.leave(v1, call.reg(s3) << 2);
     call.leave64(v0, call.reg64(v0) | 0x28c0ull);
     as<Weapon>(call.reg(s1))->createCleared28 = call.reg(s7);
-    // type: v0 TheGame 0x1b28c0
     call.leave(v0, call.reg(a1) + call.reg(v0));
     call.leave(v0, call.reg(v0) + call.reg(v1));
     // type: a2 Vehicle
@@ -11252,9 +11253,9 @@ notShadow:
     f[0] = bozo::fmul(ctx, f[12], f[0]);
     f[3] = bozo::fadd(ctx, f[3], f[1]);
     f[2] = bozo::fadd(ctx, f[2], f[0]);
-    call.write<uint32_t>(call.reg(v0) + 0x20, f[3]);
-    call.write<uint32_t>(call.reg(v0) + 0x28, f[2]);
-    call.write<uint32_t>(call.reg(v0) + 0x24, f[3]);
+    as<hierscale>(call.reg(v0))->scaleX = std::bit_cast<float>(static_cast<uint32_t>(f[3]));
+    as<hierscale>(call.reg(v0))->scaleZ = std::bit_cast<float>(static_cast<uint32_t>(f[2]));
+    as<hierscale>(call.reg(v0))->scaleY = std::bit_cast<float>(static_cast<uint32_t>(f[3]));
     tmb::decomp::lifted::ld128(call, call.reg(a0), &ctx->r[v0]);
     tmb::decomp::lifted::st128(call, call.reg(a2), &ctx->r[v0]);
     call.leave(v1, as<Vehicle>(call.reg(a1))->carId);

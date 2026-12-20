@@ -5,6 +5,7 @@
 
 #include "tmb/decomp/guest.h"
 #include "CamFullPov.h"
+#include "FVector.h"
 #include "HitResult.h"
 #include "TestPoint.h"
 #include "Tire.h"
@@ -533,7 +534,7 @@ namespace tmb::decomp::records
         uint8_t pad56[0xc];
         uint32_t tireDiagonal12Z;                // +0x1e68 (float) z of tire 1 - tire 2 local diagonal (+0x1e60 vector), tireUpdateCarRotation
         uint8_t pad57[0x14];
-        uint64_t steepHitResultQ[8];             // +0x1e80
+        HitResult steepHitResult[1];             // +0x1e80
         uint32_t tire2ExtraNode;                 // +0x1ec0 tire 2 node kept here when its flag bits 0x3ff80 are set (attachAddTire)
         uint32_t tire3ExtraNode;                 // +0x1ec4 tire 3 node kept here (attachAddTire)
         uint32_t turretNode_1ec8;                // +0x1ec8 turret hierarchy node (attach kind 30); launcher reads its matrix
@@ -614,8 +615,7 @@ namespace tmb::decomp::records
         uint32_t headlightSwitch2;               // +0x2030 second headlight switch (node bits 0x80)
         uint32_t leftSignalSwitch;               // +0x2034 left blinker / brake light switch
         uint32_t rightSignalSwitch;              // +0x2038 right blinker / brake light switch (attachAddFodderParts part 0xb; fodderRightTurnSignal, fodderUpdateBrakeLights, highwayFodderUpdateInputs)
-        uint32_t turboSwitch0;                   // +0x203c turbo flame switch slot 0 (attachAddTurbo)
-        uint32_t turboSwitch1;                   // +0x2040 turbo flame switch slot 1 (attachAddTurbo)
+        uint32_t turboSwitch[2];                 // +0x203c
         uint32_t freezeSwitch;                   // +0x2044 freeze body switch (attach kind 15)
         uint32_t freezeSwitch2;                  // +0x2048 second freeze switch (attach kind 15, bits 0x80)
         uint32_t shieldSwitch;                   // +0x204c shield switch (attach kind 25), vehicleUpdateShields
@@ -975,10 +975,8 @@ namespace tmb::decomp::records
         uint32_t turbo1Matrix13;                 // +0x2cc4 turbo flame 1 matrix element 13 (row 3 col 1), attachAddTurbo
         uint32_t turbo1Matrix14;                 // +0x2cc8 turbo flame 1 matrix element 14 (row 3 col 2), attachAddTurbo
         uint32_t turbo1Matrix15;                 // +0x2ccc turbo flame 1 matrix element 15 (row 3 col 3), attachAddTurbo
-        uint8_t turbo0Offset[16];                // +0x2cd0 turbo flame 0 offset vector (attachAddTurbo, vehicleUpdateTurbos)
-        uint8_t turbo1Offset[16];                // +0x2ce0 turbo flame 1 offset vector
-        uint32_t turbo0Fx;                       // +0x2cf0 turbo flame 0 particle fx, -1 none (vehicleUpdateTurbos)
-        uint32_t turbo1Fx;                       // +0x2cf4 turbo flame 1 particle fx, -1 none
+        FVector turboOffset[2];                  // +0x2cd0
+        uint32_t turboFx[2];                     // +0x2cf0
         uint8_t pad101[0x8];
     };
 #pragma pack(pop)
@@ -1334,7 +1332,7 @@ namespace tmb::decomp::records
     static_assert(offsetof(Vehicle, tires) == 0x1a90);
     static_assert(offsetof(Vehicle, tireDiagonal03Z) == 0x1e58);
     static_assert(offsetof(Vehicle, tireDiagonal12Z) == 0x1e68);
-    static_assert(offsetof(Vehicle, steepHitResultQ) == 0x1e80);
+    static_assert(offsetof(Vehicle, steepHitResult) == 0x1e80);
     static_assert(offsetof(Vehicle, tire2ExtraNode) == 0x1ec0);
     static_assert(offsetof(Vehicle, tire3ExtraNode) == 0x1ec4);
     static_assert(offsetof(Vehicle, turretNode_1ec8) == 0x1ec8);
@@ -1414,8 +1412,7 @@ namespace tmb::decomp::records
     static_assert(offsetof(Vehicle, headlightSwitch2) == 0x2030);
     static_assert(offsetof(Vehicle, leftSignalSwitch) == 0x2034);
     static_assert(offsetof(Vehicle, rightSignalSwitch) == 0x2038);
-    static_assert(offsetof(Vehicle, turboSwitch0) == 0x203c);
-    static_assert(offsetof(Vehicle, turboSwitch1) == 0x2040);
+    static_assert(offsetof(Vehicle, turboSwitch) == 0x203c);
     static_assert(offsetof(Vehicle, freezeSwitch) == 0x2044);
     static_assert(offsetof(Vehicle, freezeSwitch2) == 0x2048);
     static_assert(offsetof(Vehicle, shieldSwitch) == 0x204c);
@@ -1721,8 +1718,6 @@ namespace tmb::decomp::records
     static_assert(offsetof(Vehicle, turbo1Matrix13) == 0x2cc4);
     static_assert(offsetof(Vehicle, turbo1Matrix14) == 0x2cc8);
     static_assert(offsetof(Vehicle, turbo1Matrix15) == 0x2ccc);
-    static_assert(offsetof(Vehicle, turbo0Offset) == 0x2cd0);
-    static_assert(offsetof(Vehicle, turbo1Offset) == 0x2ce0);
-    static_assert(offsetof(Vehicle, turbo0Fx) == 0x2cf0);
-    static_assert(offsetof(Vehicle, turbo1Fx) == 0x2cf4);
+    static_assert(offsetof(Vehicle, turboOffset) == 0x2cd0);
+    static_assert(offsetof(Vehicle, turboFx) == 0x2cf0);
 }

@@ -1072,16 +1072,16 @@ afterAnimationIsRunning1:
     }
     call.leave64(v1, tmb::decomp::lifted::ldl(call, (call.reg(v0) + 0x57), call.reg64(v1)));
     call.leave64(v1, tmb::decomp::lifted::ldr(call, (call.reg(v0) + 0x50), call.reg64(v1)));
-    call.leave(a1, call.read<uint32_t>(call.reg(v0) + 0x58));
+    call.leave(a1, as<AnimHandle>(call.reg(v0) + 0x50)->indexWord);
     tmb::decomp::lifted::sdl(call, (call.reg(v0) + 0xb7), call.reg64(v1));
     tmb::decomp::lifted::sdr(call, (call.reg(v0) + 0xb0), call.reg64(v1));
-    call.write<uint32_t>(call.reg(v0) + 0xb8, call.reg(a1));
+    as<AnimHandle>(call.reg(v0) + 0xb0)->indexWord = call.reg(a1);
     call.leave64(v1, tmb::decomp::lifted::ldl(call, (call.reg(v0) + 0x117), call.reg64(v1)));
     call.leave64(v1, tmb::decomp::lifted::ldr(call, (call.reg(v0) + 0x110), call.reg64(v1)));
-    call.leave(a1, call.read<uint32_t>(call.reg(v0) + 0x118));
+    call.leave(a1, as<AnimHandle>(call.reg(v0) + 0x110)->indexWord);
     tmb::decomp::lifted::sdl(call, (call.reg(v0) + 0x177), call.reg64(v1));
     tmb::decomp::lifted::sdr(call, (call.reg(v0) + 0x170), call.reg64(v1));
-    call.write<uint32_t>(call.reg(v0) + 0x178, call.reg(a1));
+    as<AnimHandle>(call.reg(v0) + 0x170)->indexWord = call.reg(a1);
     call.move(a0, s2);
     if (call.callGuest(8, kAnimationPause, kAfterAnimationPause1)) return;
 afterAnimationPause1:
@@ -1101,16 +1101,16 @@ afterAnimationIsRunning2:
     }
     call.leave64(v1, tmb::decomp::lifted::ldl(call, (call.reg(v0) + 0x87), call.reg64(v1)));
     call.leave64(v1, tmb::decomp::lifted::ldr(call, (call.reg(v0) + 0x80), call.reg64(v1)));
-    call.leave(a1, call.read<uint32_t>(call.reg(v0) + 0x88));
+    call.leave(a1, as<AnimHandle>(call.reg(v0) + 0x80)->indexWord);
     tmb::decomp::lifted::sdl(call, (call.reg(v0) + 0xe7), call.reg64(v1));
     tmb::decomp::lifted::sdr(call, (call.reg(v0) + 0xe0), call.reg64(v1));
-    call.write<uint32_t>(call.reg(v0) + 0xe8, call.reg(a1));
+    as<AnimHandle>(call.reg(v0) + 0xe0)->indexWord = call.reg(a1);
     call.leave64(v1, tmb::decomp::lifted::ldl(call, (call.reg(v0) + 0x147), call.reg64(v1)));
     call.leave64(v1, tmb::decomp::lifted::ldr(call, (call.reg(v0) + 0x140), call.reg64(v1)));
-    call.leave(a1, call.read<uint32_t>(call.reg(v0) + 0x148));
+    call.leave(a1, as<AnimHandle>(call.reg(v0) + 0x140)->indexWord);
     tmb::decomp::lifted::sdl(call, (call.reg(v0) + 0x1a7), call.reg64(v1));
     tmb::decomp::lifted::sdr(call, (call.reg(v0) + 0x1a0), call.reg64(v1));
-    call.write<uint32_t>(call.reg(v0) + 0x1a8, call.reg(a1));
+    as<AnimHandle>(call.reg(v0) + 0x1a0)->indexWord = call.reg(a1);
     call.move(a0, s2);
     if (call.callGuest(8, kAnimationPause, kAfterAnimationPause2)) return;
 afterAnimationPause2:

@@ -1755,7 +1755,7 @@ turbo:
         }
         if (!on)
         {
-            call.leave(a0, call.read<uint32_t>(call.reg(s2)));
+            call.leave(a0, element<&Vehicle::turboFx>(call.reg(s2)));
             call.leave(s1, kNone);
             call.leave(v0, call.reg(s6) + call.reg(s7));
             if (call.reg64(a0) == call.reg64(s1))
@@ -1764,11 +1764,11 @@ turbo:
                 return;
             goto killed;
         }
-        call.leave(a0, call.read<uint32_t>(call.reg(s3)));
+        call.leave(a0, element<&Vehicle::turboSwitch>(call.reg(s3)));
         call.leave(v0, kNone);
         if (call.reg64(a0) == 0)
             goto next;
-        call.leave(v1, call.read<uint32_t>(call.reg(s2)));
+        call.leave(v1, element<&Vehicle::turboFx>(call.reg(s2)));
         call.leave(a2, kTurboFx);
         if (call.reg64(v1) != call.reg64(v0))
             goto switchOn;
@@ -1783,8 +1783,8 @@ turbo:
             return;
     }
 created:
-    call.write<uint32_t>(call.reg(s2), call.reg(v0));
-    call.leave(a0, call.read<uint32_t>(call.reg(s3)));
+    element<&Vehicle::turboFx>(call.reg(s2)) = call.reg(v0);
+    call.leave(a0, element<&Vehicle::turboSwitch>(call.reg(s3)));
 switchOn:
     if (call.reg64(a0) == 0)
     {
@@ -1800,7 +1800,7 @@ switchOn:
     call.leave(a1, 1);
     goto setSwitch;
 killed:
-    call.write<uint32_t>(call.reg(s2), call.reg(s1));
+    element<&Vehicle::turboFx>(call.reg(s2)) = call.reg(s1);
     call.leave(v0, call.reg(s6) + call.reg(s7));
 switchOff:
     call.leave(a0, call.read<uint32_t>(call.reg(v0)));
@@ -5949,7 +5949,7 @@ deltasDone:
     call.leave(v1, 1);
     call.leave(v0, call.reg(s0) + 0x2cf4);
 resetWord:
-    call.write<uint32_t>(call.reg(v0), call.reg(a0));
+    element<&Vehicle::turboFx>(call.reg(v0)) = call.reg(a0);
     call.leave(v1, call.reg(v1) - 0x1);
     call.leave(v0, call.reg(v0) - 0x4);
     if (static_cast<int64_t>(call.reg64(v1)) >= 0)
@@ -12614,7 +12614,7 @@ checkWeaponCount:
     call.leave(a0, as<Vehicle>(call.reg(s1))->launcherFireTimer);
     call.leave(v0, call.reg(v0) << 2);
     call.leave(v0, call.reg(s1) + call.reg(v0));
-    call.leave(v1, as<Launcher>(call.reg(v0) + 0x213c)->delaySpecial);
+    call.leave(v1, as<Launcher>(call.reg(v0) + 0x213c)->weaponDelay[1]);
     call.leave(a0, static_cast<int64_t>(call.reg64(a0)) < static_cast<int64_t>(call.reg64(v1)));
     call.leave64(ra, as<VehicleVehicleCheckForCombosFrame>(call.sp())->savedRa);
     if (call.reg64(a0) != 0)

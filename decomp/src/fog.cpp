@@ -531,6 +531,7 @@ changed:
     f[12] = sdata->fogMaxRange;
     call.leave(v0, call.reg(a1) + 0x4468); // s_fogVolChanged
 clear:
+    // type: v0 GameBss 0x8468
     f[11] = sdata->fogMinRange;
     call.leave(t0, call.reg(a2) + call.reg(v0));
     sdata->fogChanged = 0;
@@ -601,7 +602,7 @@ clear:
     if (!bozo::fcond(ctx))
         goto calc;
     element<&GameBss::s_fogVolBlend>(call.reg(a3)) = f[10];
-    call.write<uint32_t>(call.reg(t0), call.reg(v0));
+    element<&GameBss::s_fogVolChanged>(call.reg(t0)) = call.reg(v0);
 calc:
     call.leave(a0, sym::fogFA);
     call.leave(a1, sym::fogFB);

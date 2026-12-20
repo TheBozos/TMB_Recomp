@@ -251,8 +251,6 @@ def element_of(cls, rel, size):
 
 
 def writes(line):
-    if re.search(r'\belse\b', line):  # paths part: no textual order between the two branches
-        return set(REGS)
     out = {r for m, r in WRITE.findall(line) if m not in READERS}
     out |= set(WRITE2.findall(line))
     if 'callGuest(' in line or 'jumpGuest(' in line or 'tailGuest(' in line:
@@ -726,12 +724,57 @@ def main():
                     if m:
                         labels[i] = lines[i].strip()[:-1]
                 kill = {i: set() for i in labels}
+                # if / else if / else chains: a branch starts from the value before the chain (not the textual
+                # previous branch's), and after the chain a register any branch wrote is a new value
+                bump = collections.defaultdict(set)
+                elses = {}  # else line -> (head line, registers earlier branches wrote)
+                chain_of = {}
+                ind = lambda k: len(lines[k]) - len(lines[k].lstrip())
+
+                def branch_end(k):  # the line after the branch whose first line (after if/else) is k
+                    if k < b and lines[k].strip() == '{':
+                        x = ind(k)
+                        j = k + 1
+                        while j < b and not (lines[j].strip() == '}' and ind(j) == x):
+                            j += 1
+                        return j + 1
+                    return k + 1
+                for e in body:
+                    st = lines[e].strip()
+                    if not (st == 'else' or st.startswith('else if')):
+                        continue
+                    x = ind(e)
+                    if lines[e - 1].strip() == '}' and ind(e - 1) == x:
+                        j = e - 2
+                        while j > a and not (lines[j].strip() == '{' and ind(j) == x):
+                            j -= 1
+                        h = j - 1
+                    else:
+                        h = e - 2
+                    hs = lines[h].strip() if h > a else ''
+                    if ind(h) != x or not (hs.startswith('if (') or hs.startswith('else if (')):
+                        bump[e] |= set(ALL)  # not understood: every register a new value, as before
+                        continue
+                    head, done_ = chain_of.get(h, (h, set()))
+                    done_ = done_ | {r for k in range(h + 1, e) for r in wr[k]}
+                    elses[e] = (head, done_)
+                    chain_of[e] = (head, done_)
+                    bump[e] |= done_
+                    if st == 'else':
+                        end = branch_end(e + 1)
+                        if end < b:
+                            bump[end] |= done_ | {r for k in range(e + 1, end) for r in wr[k]}
+                for e, (head, done_) in elses.items():  # a chain with no final else: join after its last branch
+                    nxt = branch_end(e + 1)
+                    if nxt < b and lines[e].strip().startswith('else if') and not (
+                            lines[nxt].strip() == 'else' or lines[nxt].strip().startswith('else if')):
+                        bump[nxt] |= done_ | {r for k in range(e + 1, nxt) for r in wr[k]}
                 while True:
                     seg = {r: 0 for r in ALL}
                     at = {}
                     for i in body:
-                        if i in kill:
-                            for r in kill[i]:
+                        if i in kill or i in bump:
+                            for r in kill.get(i, set()) | bump.get(i, set()):
                                 seg[r] += 1
                         at[i] = dict(seg)
                         for r in wr[i]:
@@ -772,6 +815,10 @@ def main():
                         parent[rd] = (ns, ds + delta - dd)
                         if rd in constv and ns not in constv:
                             constv[ns] = constv.pop(rd) - (ds + delta - dd)
+                for e, (head, done_) in elses.items():  # an else branch starts with the chain's entry values
+                    for r in done_:
+                        if r in at[e] and r in at[head]:
+                            union((r, at[e][r]), (r, at[head][r] + (1 if r in wr[head] else 0)), 0)
                 for i in body:
                     for m in COPY.finditer(lines[i]):
                         dst, src = m[2], m[3]

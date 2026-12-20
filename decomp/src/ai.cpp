@@ -21,6 +21,7 @@ using tmb::decomp::records::Vehicle;
 using tmb::decomp::sdata;
 #include "tmb/decomp/ps2float.h"
 #include "tmb/decomp/routine.h"
+#include "records/FloatCell.h"
 #include "frames/ai.h"
 #include "records/AttractGroup.h"
 #include "records/Weapon.h"
@@ -32,6 +33,7 @@ using tmb::decomp::sdata;
 namespace sym = tmb::decomp::symbols;
 namespace ps2 = tmb::decomp::ps2;
 using tmb::decomp::Call;
+using tmb::decomp::records::FloatCell;
 using tmb::decomp::fieldAt;
 using namespace tmb::decomp::frames;
 using tmb::decomp::element;
@@ -319,13 +321,13 @@ TMB_ROUTINE(0x105220, "aiGetWeapRangeInfo__7VehicleiPfT2T2T2", leaf, v0)
     const uint64_t arg64_3 = call.arg64(3);
     const int32_t value = std::bit_cast<int32_t>(as<Vehicle>(call.arg(0))->ai);
     const float value2 = call.read<float>((value + (call.arg(1) << 2)) + 0x17cu);
-    call.write<float>(call.arg(2), value2);
+    as<FloatCell>(call.arg(2))->value = std::bit_cast<uint32_t>(static_cast<float>(value2));
     const float value3 = call.read<float>((value + (call.arg(1) << 2)) + 0x208u);
-    call.write<float>(call.arg(3), value3);
+    as<FloatCell>(call.arg(3))->value = std::bit_cast<uint32_t>(static_cast<float>(value3));
     const float value4 = call.read<float>((value + (call.arg(1) << 2)) + 0x64u);
-    call.write<float>(call.arg(4), value4);
+    as<FloatCell>(call.arg(4))->value = std::bit_cast<uint32_t>(static_cast<float>(value4));
     const float value5 = call.read<float>((value + (call.arg(1) << 2)) + 0xf0u);
-    call.write<float>(call.arg(5), value5);
+    as<FloatCell>(call.arg(5))->value = std::bit_cast<uint32_t>(static_cast<float>(value5));
     if (call.arg64(1) != 5)
     {
         call.ret(5u);
@@ -349,12 +351,12 @@ TMB_ROUTINE(0x105220, "aiGetWeapRangeInfo__7VehicleiPfT2T2T2", leaf, v0)
         const bool isLess = static_cast<int64_t>(static_cast<int32_t>(value6)) < 13;
         if (static_cast<int32_t>(value6) == 12)
         {
-            call.write<uint32_t>(call.arg(2), 0x43c80000u);
+            as<FloatCell>(call.arg(2))->value = 0x43c80000u;
             const float value7 = call.read<float>(0x4f71b0u);
             const float value8 = call.read<float>(0x4f71b4u);
-            call.write<uint32_t>(call.arg(3), 0x42480000u);
-            call.write<float>(call.arg(4), value7);
-            call.write<float>(call.arg(5), value8);
+            as<FloatCell>(call.arg(3))->value = 0x42480000u;
+            as<FloatCell>(call.arg(4))->value = std::bit_cast<uint32_t>(static_cast<float>(value7));
+            as<FloatCell>(call.arg(5))->value = std::bit_cast<uint32_t>(static_cast<float>(value8));
             call.ret(static_cast<uint32_t>(isLess));
             call.retFloat(value8);
 
@@ -377,12 +379,12 @@ TMB_ROUTINE(0x105220, "aiGetWeapRangeInfo__7VehicleiPfT2T2T2", leaf, v0)
             {
                 if (static_cast<int32_t>(value6) == 13)
                 {
-                    call.write<uint32_t>(call.arg(2), 0x43960000u);
+                    as<FloatCell>(call.arg(2))->value = 0x43960000u;
                     const float value7 = call.read<float>(0x4f71b8u);
-                    call.write<uint32_t>(call.arg(3), 0x42480000u);
+                    as<FloatCell>(call.arg(3))->value = 0x42480000u;
                     const float value8 = call.read<float>(0x4f71bcu);
-                    call.write<float>(call.arg(4), value7);
-                    call.write<float>(call.arg(5), value8);
+                    as<FloatCell>(call.arg(4))->value = std::bit_cast<uint32_t>(static_cast<float>(value7));
+                    as<FloatCell>(call.arg(5))->value = std::bit_cast<uint32_t>(static_cast<float>(value8));
                     call.ret(0xdu);
                     call.retFloat(value8);
 
@@ -420,12 +422,12 @@ TMB_ROUTINE(0x105220, "aiGetWeapRangeInfo__7VehicleiPfT2T2T2", leaf, v0)
             {
                 if (static_cast<int32_t>(value6) == 11)
                 {
-                    call.write<uint32_t>(call.arg(2), 0x442f0000u);
+                    as<FloatCell>(call.arg(2))->value = 0x442f0000u;
                     const float value7 = call.read<float>(0x4f71a8u);
                     const float value8 = call.read<float>(0x4f71acu);
-                    call.write<uint32_t>(call.arg(3), 0x42c80000u);
-                    call.write<float>(call.arg(4), value7);
-                    call.write<float>(call.arg(5), value8);
+                    as<FloatCell>(call.arg(3))->value = 0x42c80000u;
+                    as<FloatCell>(call.arg(4))->value = std::bit_cast<uint32_t>(static_cast<float>(value7));
+                    as<FloatCell>(call.arg(5))->value = std::bit_cast<uint32_t>(static_cast<float>(value8));
                     call.ret(0xbu);
                     call.retFloat(value8);
 
@@ -742,7 +744,7 @@ TMB_ROUTINE(0x102dc0, "aiNeedToSlowDown__7VehiclefPf", leaf, v0)
     f[1] = bozo::fmul(ctx, f[1], f[5]);
     f[0] = bozo::fmul(ctx, f[0], f[1]);
     bozo::fcompare(ctx, bozo::ps2f::lt(f[12], f[0]));
-    call.write<uint32_t>(call.reg(a1), f[0]);
+    as<FloatCell>(call.reg(a1))->value = f[0];
     if (bozo::fcond(ctx))
         call.leave(v1, 1);
     call.move(v0, v1);

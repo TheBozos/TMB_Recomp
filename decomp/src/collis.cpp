@@ -17,6 +17,7 @@ using tmb::decomp::records::Vehicle;
 using tmb::decomp::sdata;
 #include "tmb/decomp/ps2float.h"
 #include "tmb/decomp/routine.h"
+#include "records/FloatCell.h"
 #include "records/Matrix4.h"
 #include "frames/collis.h"
 #include "records/Tire.h"
@@ -35,6 +36,7 @@ using tmb::decomp::sdata;
 namespace sym = tmb::decomp::symbols;
 namespace ps2 = tmb::decomp::ps2;
 using tmb::decomp::Call;
+using tmb::decomp::records::FloatCell;
 using tmb::decomp::fieldAt;
 using tmb::decomp::records::Matrix4;
 using namespace tmb::decomp::frames;
@@ -157,15 +159,15 @@ TMB_ROUTINE(0x11ae70, "collisGetRelativeMass__7VehiclePfT1P7Vehicle", leaf, v0)
     const float f0 = ps2::add(value, value2);
     const float f1 = ps2::div(value, f0);
     const float f2 = ps2::sub(ps2::value(0x3f800000u), f1);
-    call.write<float>(call.arg(1), f1);
-    call.write<float>(call.arg(2), f2);
-    const float value3 = call.read<float>(call.arg(1));
+    as<FloatCell>(call.arg(1))->value = std::bit_cast<uint32_t>(static_cast<float>(f1));
+    as<FloatCell>(call.arg(2))->value = std::bit_cast<uint32_t>(static_cast<float>(f2));
+    const float value3 = std::bit_cast<float>(as<FloatCell>(call.arg(1))->value);
     const bool isSet = ps2::less(f2, value3);
     if (!isSet)
     {
         const float f0_2 = ps2::div(value3, f2);
-        call.write<float>(call.arg(1), f0_2);
-        call.write<uint32_t>(call.arg(2), 0x3f800000u);
+        as<FloatCell>(call.arg(1))->value = std::bit_cast<uint32_t>(static_cast<float>(f0_2));
+        as<FloatCell>(call.arg(2))->value = 0x3f800000u;
         const int32_t value4 = std::bit_cast<int32_t>(as<Vehicle>(call.arg(0))->envHit);
         if (static_cast<int32_t>(value4) == 0)
         {
@@ -186,8 +188,8 @@ TMB_ROUTINE(0x11ae70, "collisGetRelativeMass__7VehiclePfT1P7Vehicle", leaf, v0)
             else
             {
                 const float value6 = call.read<float>(0x4f78ecu);
-                call.write<uint32_t>(call.arg(1), 0x3f000000u);
-                call.write<float>(call.arg(2), value6);
+                as<FloatCell>(call.arg(1))->value = 0x3f000000u;
+                as<FloatCell>(call.arg(2))->value = std::bit_cast<uint32_t>(static_cast<float>(value6));
                 call.ret(value5);
                 call.retBits(0x3f000000u);
 
@@ -203,8 +205,8 @@ TMB_ROUTINE(0x11ae70, "collisGetRelativeMass__7VehiclePfT1P7Vehicle", leaf, v0)
         else
         {
             const float value5 = call.read<float>(0x4f78e8u);
-            call.write<float>(call.arg(1), value5);
-            call.write<uint32_t>(call.arg(2), 0x3f000000u);
+            as<FloatCell>(call.arg(1))->value = std::bit_cast<uint32_t>(static_cast<float>(value5));
+            as<FloatCell>(call.arg(2))->value = 0x3f000000u;
             call.ret(value4);
             call.retFloat(value5);
 
@@ -220,8 +222,8 @@ TMB_ROUTINE(0x11ae70, "collisGetRelativeMass__7VehiclePfT1P7Vehicle", leaf, v0)
     else
     {
         const float f0_2 = ps2::div(f2, value3);
-        call.write<float>(call.arg(2), f0_2);
-        call.write<uint32_t>(call.arg(1), 0x3f800000u);
+        as<FloatCell>(call.arg(2))->value = std::bit_cast<uint32_t>(static_cast<float>(f0_2));
+        as<FloatCell>(call.arg(1))->value = 0x3f800000u;
         // type: a0 Vehicle
         const int32_t value4 = std::bit_cast<int32_t>(as<Vehicle>(call.arg(0))->envHit);
         if (static_cast<int32_t>(value4) == 0)
@@ -244,8 +246,8 @@ TMB_ROUTINE(0x11ae70, "collisGetRelativeMass__7VehiclePfT1P7Vehicle", leaf, v0)
             else
             {
                 const float value6 = call.read<float>(0x4f78ecu);
-                call.write<uint32_t>(call.arg(1), 0x3f000000u);
-                call.write<float>(call.arg(2), value6);
+                as<FloatCell>(call.arg(1))->value = 0x3f000000u;
+                as<FloatCell>(call.arg(2))->value = std::bit_cast<uint32_t>(static_cast<float>(value6));
                 call.ret(value5);
                 call.retBits(0x3f000000u);
 
@@ -261,8 +263,8 @@ TMB_ROUTINE(0x11ae70, "collisGetRelativeMass__7VehiclePfT1P7Vehicle", leaf, v0)
         else
         {
             const float value5 = call.read<float>(0x4f78e8u);
-            call.write<float>(call.arg(1), value5);
-            call.write<uint32_t>(call.arg(2), 0x3f000000u);
+            as<FloatCell>(call.arg(1))->value = std::bit_cast<uint32_t>(static_cast<float>(value5));
+            as<FloatCell>(call.arg(2))->value = 0x3f000000u;
             call.ret(value4);
             call.retFloat(value5);
 

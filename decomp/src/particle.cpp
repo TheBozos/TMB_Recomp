@@ -32,6 +32,8 @@ using tmb::decomp::records::hierobject;
 using tmb::decomp::sdata;
 #include "tmb/decomp/ps2float.h"
 #include "tmb/decomp/routine.h"
+#include "records/PtrCell.h"
+#include "records/IntCell.h"
 #include "records/ElectricArcVuData.h"
 #include "records/ParticleTexSet.h"
 #include "records/GsStoreImage.h"
@@ -50,6 +52,8 @@ using tmb::decomp::sdata;
 namespace sym = tmb::decomp::symbols;
 namespace ps2 = tmb::decomp::ps2;
 using tmb::decomp::Call;
+using tmb::decomp::records::PtrCell;
+using tmb::decomp::records::IntCell;
 using tmb::decomp::records::ElectricArcVuData;
 using tmb::decomp::records::ParticleTexSet;
 using tmb::decomp::records::GsStoreImage;
@@ -125,8 +129,8 @@ TMB_ROUTINE(0x1dfc10, "particleGetLensFlareInfo__FPP17HierLensFlareListPii", lea
     // type: value Fx
     if (static_cast<int32_t>(value) == 0)
     {
-        call.write<int32_t>(call.arg(0), 0);
-        call.write<int32_t>(call.arg(1), -1);
+        as<PtrCell>(call.arg(0))->value = std::bit_cast<uint32_t>(static_cast<int32_t>(0));
+        as<IntCell>(call.arg(1))->value = std::bit_cast<uint32_t>(static_cast<int32_t>(-1));
         call.ret(sym::o_heap_size.address);
 
         // The registers the original leaves.
@@ -137,8 +141,8 @@ TMB_ROUTINE(0x1dfc10, "particleGetLensFlareInfo__FPP17HierLensFlareListPii", lea
     {
         const int32_t value2 = std::bit_cast<int32_t>(as<Fx>(value)->positions);
         call.write<int32_t>((((call.arg(2) & 0x1u) << 2) + sym::lensFlareIndex.address), 0);
-        call.write<int32_t>(call.arg(0), static_cast<int32_t>(value2));
-        call.write<int32_t>(call.arg(1), 0);
+        as<PtrCell>(call.arg(0))->value = std::bit_cast<uint32_t>(static_cast<int32_t>(static_cast<int32_t>(value2)));
+        as<IntCell>(call.arg(1))->value = std::bit_cast<uint32_t>(static_cast<int32_t>(0));
         call.ret((((call.arg(2) & 0x1u) << 2) + sym::lensFlareIndex.address));
 
         // The registers the original leaves.
@@ -199,7 +203,7 @@ TMB_ROUTINE(0x1e0908, "loadMatrixIfNecessary__FPUiP13_ParticleTypeii", calls, v0
             return call.ret(0);
         call.leave64(v0, call.reg64(a3) | 0x1000100);
         call.leave64(v1, call.reg64(a2) | 0x6c048000);
-        call.write<uint32_t>(call.reg(a0), call.reg(v0));
+        as<IntCell>(call.reg(a0))->value = call.reg(v0);
         call.leave(a0, call.reg(a0) + 4);
         call.leave(a1, as<Fx>(type)->drawPosition);
         call.write<uint32_t>(call.reg(a0), call.reg(v1));

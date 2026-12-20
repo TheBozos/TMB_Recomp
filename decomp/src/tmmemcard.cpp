@@ -5,6 +5,7 @@
 using tmb::decomp::as;
 using tmb::decomp::records::TwistedMemoryCard;
 #include "tmb/decomp/routine.h"
+#include "records/IntCell.h"
 #include "records/TmSpMemCardData.h"
 #include "records/TmCoopMemCardData.h"
 #include "frames/tmmemcard.h"
@@ -17,6 +18,7 @@ using tmb::decomp::records::TwistedMemoryCard;
 
 namespace sym = tmb::decomp::symbols;
 using tmb::decomp::Call;
+using tmb::decomp::records::IntCell;
 using tmb::decomp::element;
 using tmb::decomp::records::TmSpMemCardData;
 using tmb::decomp::records::TmCoopMemCardData;
@@ -703,7 +705,7 @@ TMB_ROUTINE(0x18c5a8, "spGetGameListing__17TwistedMemoryCardP15TmSpMemCardDataRU
         call.move(a0, s3);
         call.move(a1, s7);
         call.leave64(a2, bozo::mult(ctx->hi, ctx->lo, call.reg(v0), kRecords.size));
-        call.write<uint32_t>(call.reg(s6), call.reg(v0));
+        as<IntCell>(call.reg(s6))->value = call.reg(v0);
         if (call.callGuest(8, memo_kMcRead, kRead))
             return;
         [[fallthrough]];
@@ -720,7 +722,7 @@ TMB_ROUTINE(0x18c5a8, "spGetGameListing__17TwistedMemoryCardP15TmSpMemCardDataRU
         call.leave(v0, std::bit_cast<int32_t>(as<TwistedMemoryCard>(call.reg(s3))->result));
         if (static_cast<int32_t>(call.reg(v0)) < 0)
             goto failed;
-        call.leave(v0, call.read<int32_t>(call.reg(s6)));
+        call.leave(v0, std::bit_cast<int32_t>(as<IntCell>(call.reg(s6))->value));
         call.leave(s2, 0);
         if (call.reg64(v0) == 0)
             goto passed;
@@ -828,7 +830,7 @@ TMB_ROUTINE(0x18c958, "coopGetGameListing__17TwistedMemoryCardP17TmCoopMemCardDa
         call.move(a1, s0);
         if (call.reg64(v0) == 0)
         {
-            call.write<uint32_t>(call.reg(s6), 0);
+            as<IntCell>(call.reg(s6))->value = 0;
             goto passed;
         }
         call.move(a0, s3);
@@ -856,7 +858,7 @@ TMB_ROUTINE(0x18c958, "coopGetGameListing__17TwistedMemoryCardP17TmCoopMemCardDa
         call.move(a0, s3);
         call.move(a1, s1);
         call.leave64(a2, bozo::mult(ctx->hi, ctx->lo, call.reg(v0), kRecords.size));
-        call.write<uint32_t>(call.reg(s6), call.reg(v0));
+        as<IntCell>(call.reg(s6))->value = call.reg(v0);
         if (call.callGuest(8, memo_kMcRead, kRead))
             return;
         [[fallthrough]];
@@ -873,7 +875,7 @@ TMB_ROUTINE(0x18c958, "coopGetGameListing__17TwistedMemoryCardP17TmCoopMemCardDa
         call.leave(v0, std::bit_cast<int32_t>(as<TwistedMemoryCard>(call.reg(s3))->result));
         if (static_cast<int32_t>(call.reg(v0)) < 0)
             goto failed;
-        call.leave(v0, call.read<int32_t>(call.reg(s6)));
+        call.leave(v0, std::bit_cast<int32_t>(as<IntCell>(call.reg(s6))->value));
         call.leave(s2, 0);
         if (call.reg64(v0) == 0)
             goto passed;

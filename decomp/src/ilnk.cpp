@@ -7,12 +7,14 @@ using tmb::decomp::as;
 using tmb::decomp::records::GameBss;
 #include "tmb/decomp/ps2float.h"
 #include "tmb/decomp/routine.h"
+#include "records/IntCell.h"
 #include "records/IlnkList.h"
 #include "bozo/recomp.h"
 
 namespace sym = tmb::decomp::symbols;
 namespace ps2 = tmb::decomp::ps2;
 using tmb::decomp::Call;
+using tmb::decomp::records::IntCell;
 using tmb::decomp::element;
 using tmb::decomp::records::IlnkList;
 
@@ -35,11 +37,11 @@ TMB_ROUTINE(0x1d6af8, "ilnkListAdd__FP9_ilnklistiPi", leaf, v0)
     }
     else
     {
-        const int32_t value2 = call.read<int32_t>(call.arg(2));
+        const int32_t value2 = std::bit_cast<int32_t>(as<IntCell>(call.arg(2))->value);
         const uint32_t product2 = static_cast<uint32_t>(bozo::mult(call.ctx->hi, call.ctx->lo, value2, 0xcu));
         if (static_cast<int32_t>(value2) == -1)
         {
-            call.write<int32_t>(call.arg(2), static_cast<int32_t>(call.arg(1)));
+            as<IntCell>(call.arg(2))->value = std::bit_cast<uint32_t>(static_cast<int32_t>(static_cast<int32_t>(call.arg(1))));
             call.write<int32_t>((product + call.arg(0)), 1);
             call.ret(1u);
 
@@ -53,10 +55,10 @@ TMB_ROUTINE(0x1d6af8, "ilnkListAdd__FP9_ilnklistiPi", leaf, v0)
         else
         {
             call.write<int32_t>((product2 + call.arg(0)) + 0x4u, static_cast<int32_t>(call.arg(1)));
-            const int32_t value3 = call.read<int32_t>(call.arg(2));
+            const int32_t value3 = std::bit_cast<int32_t>(as<IntCell>(call.arg(2))->value);
             call.write<int32_t>((product + call.arg(0)) + 0x4u, -1);
             call.write<int32_t>((product + call.arg(0)) + 0x8u, static_cast<int32_t>(value3));
-            call.write<int32_t>(call.arg(2), static_cast<int32_t>(call.arg(1)));
+            as<IntCell>(call.arg(2))->value = std::bit_cast<uint32_t>(static_cast<int32_t>(static_cast<int32_t>(call.arg(1))));
             call.write<int32_t>((product + call.arg(0)), 1);
             call.ret(1u);
 
@@ -93,7 +95,7 @@ TMB_ROUTINE(0x1d6b48, "ilnkListRem__FP9_ilnklistiPi", leaf, v0)
         const uint32_t product2 = static_cast<uint32_t>(bozo::mult(call.ctx->hi, call.ctx->lo, value2, 0xcu));
         if (static_cast<int32_t>(value2) == -1)
         {
-            const int32_t value3 = call.read<int32_t>(call.arg(2));
+            const int32_t value3 = std::bit_cast<int32_t>(as<IntCell>(call.arg(2))->value);
             if (call.arg64(1) != static_cast<int32_t>(value3))
             {
                 const int32_t value4 = call.read<int32_t>((product + call.arg(0)) + 0x4u);
@@ -113,7 +115,7 @@ TMB_ROUTINE(0x1d6b48, "ilnkListRem__FP9_ilnklistiPi", leaf, v0)
             }
             else
             {
-                call.write<int32_t>(call.arg(2), static_cast<int32_t>(value2));
+                as<IntCell>(call.arg(2))->value = std::bit_cast<uint32_t>(static_cast<int32_t>(static_cast<int32_t>(value2)));
                 call.write<int32_t>((product + call.arg(0)), 0);
                 call.write<int32_t>((product + call.arg(0)) + 0x4u, -1);
                 call.write<int32_t>((product + call.arg(0)) + 0x8u, -1);
@@ -131,7 +133,7 @@ TMB_ROUTINE(0x1d6b48, "ilnkListRem__FP9_ilnklistiPi", leaf, v0)
             const int32_t value3 = call.read<int32_t>((product + call.arg(0)) + 0x4u);
             call.write<int32_t>((product2 + call.arg(0)) + 0x4u, static_cast<int32_t>(value3));
             const int32_t value4 = call.read<int32_t>((product + call.arg(0)) + 0x8u);
-            const int32_t value5 = call.read<int32_t>(call.arg(2));
+            const int32_t value5 = std::bit_cast<int32_t>(as<IntCell>(call.arg(2))->value);
             if (call.arg64(1) != static_cast<int32_t>(value5))
             {
                 const int32_t value6 = call.read<int32_t>((product + call.arg(0)) + 0x4u);
@@ -151,7 +153,7 @@ TMB_ROUTINE(0x1d6b48, "ilnkListRem__FP9_ilnklistiPi", leaf, v0)
             }
             else
             {
-                call.write<int32_t>(call.arg(2), static_cast<int32_t>(value4));
+                as<IntCell>(call.arg(2))->value = std::bit_cast<uint32_t>(static_cast<int32_t>(static_cast<int32_t>(value4)));
                 call.write<int32_t>((product + call.arg(0)), 0);
                 call.write<int32_t>((product + call.arg(0)) + 0x4u, -1);
                 call.write<int32_t>((product + call.arg(0)) + 0x8u, -1);
@@ -206,7 +208,7 @@ nextNode:
     }
 setHead:
     call.leave(v0, 0xffffffff);
-    call.write<uint32_t>(call.reg(a2), call.reg(v0));
+    as<IntCell>(call.reg(a2))->value = call.reg(v0);
     return;
 }
 TMB_RESUMES(0x1d6a78, 0x1d6a80u, 0x1d6a9cu);
@@ -259,7 +261,7 @@ lastNode:
     as<IlnkList>(call.reg(a0))->prev = call.reg(v0);
     as<IlnkList>(call.reg(a0))->inUse = call.reg(a3);
     as<IlnkList>(call.reg(a0))->next = call.reg(v1);
-    call.write<uint32_t>(call.reg(a2), call.reg(t0));
+    as<IntCell>(call.reg(a2))->value = call.reg(t0);
     return;
 }
 TMB_RESUMES(0x1d6aa8, 0x1d6ab8u, 0x1d6adcu);

@@ -27,6 +27,7 @@ using tmb::decomp::records::Vehicle;
 using tmb::decomp::sdata;
 #include "tmb/decomp/ps2float.h"
 #include "tmb/decomp/routine.h"
+#include "records/IntCell.h"
 #include "records/GameConst.h"
 #include "records/HierReverbVolume.h"
 #include "records/HierCollisionGrid.h"
@@ -46,6 +47,7 @@ using tmb::decomp::sdata;
 namespace sym = tmb::decomp::symbols;
 namespace ps2 = tmb::decomp::ps2;
 using tmb::decomp::Call;
+using tmb::decomp::records::IntCell;
 using tmb::decomp::records::GameConst;
 using tmb::decomp::fieldAt;
 using tmb::decomp::records::HierReverbVolume;
@@ -94,7 +96,7 @@ TMB_ROUTINE(0x133e00, "IsInteractiveAVehicle__7TheGameiPi", calls, v0)
     };
     constexpr uint32_t kGame = 0x1b0000, kNext = 0x133e30;
     const auto found = [&] {
-        call.write<uint32_t>(call.arg(2), call.reg(a3));
+        as<IntCell>(call.arg(2))->value = call.reg(a3);
         call.leave(t0, 1);
         call.ret(1);
     };
@@ -2278,7 +2280,7 @@ TMB_ROUTINE(0x1342a0, "gameCheckStartPoint__7TheGamePib", calls, none)
         if (from == kRetry)
         {
             call.leave(a0, call.reg(s1) + call.reg(s5));
-            call.leave(a1, call.read<uint32_t>(call.reg(s0)));
+            call.leave(a1, as<IntCell>(call.reg(s0))->value);
             if (call.reg64(s3) == 0)
                 call.leave(a0, call.reg(s1) + call.reg(s4));
             if (call.callGuest(8, kRandomTransPoint, kPicked))
@@ -2286,12 +2288,12 @@ TMB_ROUTINE(0x1342a0, "gameCheckStartPoint__7TheGamePib", calls, none)
             from = kPicked;
         }
         if (from == kPicked)
-            call.write<uint32_t>(call.reg(s0), call.reg(v0));
+            as<IntCell>(call.reg(s0))->value = call.reg(v0);
         if (from != kChecked)
         {
             if (call.reg64(s2) != 0)
                 return finish();
-            call.leave(v0, call.read<uint32_t>(call.reg(s0)));
+            call.leave(v0, as<IntCell>(call.reg(s0))->value);
             call.leave(v1, call.read<uint32_t>(call.reg(call.reg64(s3) == 0 ? s7 : fp)));
             call.leave(v0, call.reg(v0) << 5);
             call.leave(a1, call.reg(v1) + call.reg(v0));

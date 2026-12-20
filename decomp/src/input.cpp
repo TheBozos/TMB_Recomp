@@ -9,6 +9,7 @@ using tmb::decomp::records::GameBss;
 #include "smalldata.h"
 using tmb::decomp::sdata;
 #include "tmb/decomp/routine.h"
+#include "records/IntCell.h"
 #include "records/GameConst.h"
 #include "records/UsbDeviceDescription.h"
 #include "records/CtlPadBuf.h"
@@ -19,6 +20,7 @@ using tmb::decomp::sdata;
 
 namespace sym = tmb::decomp::symbols;
 using tmb::decomp::Call;
+using tmb::decomp::records::IntCell;
 using tmb::decomp::records::GameConst;
 using tmb::decomp::element;
 using tmb::decomp::records::UsbDeviceDescription;
@@ -540,7 +542,7 @@ TMB_ROUTINE(0x1d9ae0, "inputStopLgEffect__FiPi", calls, none)
     call.leave(v0, 0xffffffffu);
     if (device == 0xffffffffu)
         return;
-    const uint32_t effect = call.read<uint32_t>(call.reg(a1));
+    const uint32_t effect = as<IntCell>(call.reg(a1))->value;
     call.leave(a1, effect);
     if (effect == 0xffffffffu)
         return;

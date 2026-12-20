@@ -3,10 +3,13 @@
 // (readBufEndPut); a reader likewise (Get). Written by hand from the lifted and straight-line routines.
 #include "tmb/decomp/ops.h"
 #include "tmb/decomp/routine.h"
+#include "records/PtrCell.h"
 
 #include <cstdint>
 
 using tmb::decomp::Call;
+using tmb::decomp::as;
+using tmb::decomp::records::PtrCell;
 
 namespace
 {
@@ -62,7 +65,7 @@ TMB_ROUTINE(0x1ec620, "readBufBeginPut__FP7ReadBufPPUc", leaf, v0)
     const Header h = call.read<Header>(header);
     const uint32_t room = static_cast<uint32_t>(h.size - h.count);
     if (room != 0)
-        call.write<uint32_t>(call.arg(1), buf + static_cast<uint32_t>(h.put));
+        as<PtrCell>(call.arg(1))->value = buf + static_cast<uint32_t>(h.put);
     call.ret(room);
 
     call.leave(v1, room);
@@ -98,7 +101,7 @@ TMB_ROUTINE(0x1ec698, "readBufBeginGet__FP7ReadBufPPUc", leaf, v0)
     {
         const uint32_t back = static_cast<uint32_t>(h.put - h.count + h.size);
         tmb::decomp::divide(call, 0x1ec6c4, back, static_cast<uint32_t>(h.size));
-        call.write<uint32_t>(call.arg(1), buf + static_cast<uint32_t>(tmb::decomp::remainder(call)));
+        as<PtrCell>(call.arg(1))->value = buf + static_cast<uint32_t>(tmb::decomp::remainder(call));
         call.leave(v1, back);
         call.leave(a0, static_cast<uint32_t>(h.size));
     }

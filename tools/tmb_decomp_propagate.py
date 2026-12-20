@@ -130,9 +130,15 @@ def signature(name):
                 i += 1
             if sig[i].isdigit() or sig[i] == 'Q':
                 return ('ptr', cname())
-            if sig[i] in 'PR':
+            if sig[i] in 'PR':  # T ** / T *&: the one pointer pointed at
                 one()
-                return ('ptr', None)
+                return ('ptr', 'PtrCell')
+            if sig[i] in 'il':  # int * / int &: the one int pointed at
+                i += 1
+                return ('ptr', 'IntCell')
+            if sig[i] == 'f':  # float * / float &
+                i += 1
+                return ('ptr', 'FloatCell')
             if sig[i] in 'ilscbxwrdfv':
                 i += 1
                 return ('ptr', None)

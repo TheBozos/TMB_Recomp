@@ -49,6 +49,7 @@ using tmb::decomp::records::hiertranslate;
 #include "smalldata.h"
 using tmb::decomp::sdata;
 #include "tmb/decomp/routine.h"
+#include "records/IntCell.h"
 #include "records/HierHeadRef.h"
 #include "records/GameConst.h"
 #include "frames/hd.h"
@@ -63,6 +64,7 @@ using tmb::decomp::sdata;
 
 namespace sym = tmb::decomp::symbols;
 using tmb::decomp::Call;
+using tmb::decomp::records::IntCell;
 using tmb::decomp::records::HierHeadRef;
 using tmb::decomp::records::GameConst;
 using namespace tmb::decomp::frames;
@@ -628,9 +630,9 @@ TMB_ROUTINE(0x1c87a0, "hdGetSphereGridCells__FR8_fvectorfPiRi", calls, none)
     call.leave(s0, 0);
     f[21] = f[12];
     as<HdGetSphereGridCellsFrame>(call.sp())->savedF20 = f[20];
-    call.write<uint32_t>(call.reg(s3), 0);
+    as<IntCell>(call.reg(s3))->value = 0;
     call.write<uint32_t>(call.reg(s2) + 0xc, 0xffffffffu);
-    call.write<uint32_t>(call.reg(s2), 0xffffffffu);
+    as<IntCell>(call.reg(s2))->value = 0xffffffffu;
     call.write<uint32_t>(call.reg(s2) + 0x4, 0xffffffffu);
     call.write<uint32_t>(call.reg(s2) + 0x8, 0xffffffffu);
     call.leave(v0, 1);
@@ -748,7 +750,7 @@ columnFloor:
     {
         const uint32_t grid = sdata->colGrid;
         call.leave(v0, grid);
-        call.leave(a1, call.read<uint32_t>(call.reg(s3)));
+        call.leave(a1, as<IntCell>(call.reg(s3))->value);
         const uint32_t columns = static_cast<uint32_t>(static_cast<int32_t>(as<HierCollisionGrid>(grid)->rowLength));
         call.leave(v1, columns);
         f[1] = bozo::ps2f::fromInt(columns);
@@ -783,8 +785,8 @@ placed:
     {
         call.leave(v0, call.reg(v0) + call.reg(s2));
         call.write<uint32_t>(call.reg(v0), call.reg(a2));
-        call.leave(v1, call.read<uint32_t>(call.reg(s3)) + 1);
-        call.write<uint32_t>(call.reg(s3), call.reg(v1));
+        call.leave(v1, as<IntCell>(call.reg(s3))->value + 1);
+        as<IntCell>(call.reg(s3))->value = call.reg(v1);
     }
     f[0] = 0;
     bozo::fcompare(ctx, bozo::ps2f::eq(f[21], f[0]));

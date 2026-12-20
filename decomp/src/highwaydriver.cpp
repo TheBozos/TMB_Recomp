@@ -3,6 +3,7 @@
 #include "symbols.h"
 #include "tmb/decomp/ps2float.h"
 #include "tmb/decomp/routine.h"
+#include "records/FloatCell.h"
 #include "records/GameConst.h"
 #include "frames/highwaydriver.h"
 #include "records/HierCsPool.h"
@@ -15,6 +16,7 @@
 namespace sym = tmb::decomp::symbols;
 namespace ps2 = tmb::decomp::ps2;
 using tmb::decomp::Call;
+using tmb::decomp::records::FloatCell;
 using tmb::decomp::records::GameConst;
 using namespace tmb::decomp::frames;
 using tmb::decomp::element;
@@ -1839,7 +1841,7 @@ targetCars:
     // type: v1 Vehicle
     if (call.reg64(v1) == 0)
     {
-        call.write<uint32_t>(call.reg(a1), f[5]);
+        as<FloatCell>(call.reg(a1))->value = f[5];
         goto done;
     }
     // type: a2 HierCsPool
@@ -1886,7 +1888,7 @@ nextTarget:
         if (call.checkpoint(32, kTargetCar)) return;
         goto targetCar;
     }
-    call.write<uint32_t>(call.reg(a1), f[5]);
+    as<FloatCell>(call.reg(a1))->value = f[5];
 done:
     call.move(v0, t0);
     return;

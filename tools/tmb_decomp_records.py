@@ -505,6 +505,9 @@ def apply(paths):
 
 
 def write_edits(edits, total):
+    if '--headers-only' in sys.argv:  # the census's line numbers are older than the sources: no rewrites
+        print('headers only: %d rewrites skipped' % sum(len(es) for es in edits.values()))
+        return
     for f, es in edits.items():  # a site inside another's call (two records'): the inner one only
         for (line, col), (cls, (a, b, _)) in list(es.items()):
             if any(l2 == line and a <= a2 and b2 <= b and (a2, b2) != (a, b) for (l2, _), (_, (a2, b2, _)) in es.items()):
@@ -706,7 +709,7 @@ if __name__ == '__main__':
     if sys.argv[1] == 'fields':
         fields(sys.argv[2], sys.argv[3:])
     elif sys.argv[1] == 'apply':
-        apply(sys.argv[2:])
+        apply([a for a in sys.argv[2:] if not a.startswith('--')])
     elif sys.argv[1] == 'rename':  # rename <Class> <names.txt>,... <census.txt>...
         rename(sys.argv[2], sys.argv[3].split(','), sys.argv[4:])
     elif sys.argv[1] == 'typed':  # typed <types.txt>,... <fields.txt>,... <census.txt>...

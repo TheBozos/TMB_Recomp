@@ -1,6 +1,8 @@
 // TMB decompilation: vibuf, the VIF1 packet ring. Written by hand from the lifted routines; the rest of the file
 // (the DMA channel's registers) stays lifted.
 #include "tmb/decomp/routine.h"
+#include "records/PtrCell.h"
+#include "records/IntCell.h"
 #include "frames/vibuf.h"
 #include "records/ViBuf.h"
 #include "records/TimeStamp.h"
@@ -11,6 +13,8 @@
 #include <cstdint>
 
 using tmb::decomp::Call;
+using tmb::decomp::records::PtrCell;
+using tmb::decomp::records::IntCell;
 using namespace tmb::decomp::frames;
 using tmb::decomp::records::ViBuf;
 using tmb::decomp::records::TimeStamp;
@@ -445,25 +449,25 @@ divided:
     call.leave(v0, static_cast<int64_t>(call.reg64(a0)) < static_cast<int64_t>(call.reg64(a1)));
     if (call.reg64(v0) != 0)
     {
-        call.write<uint32_t>(call.reg(s1), call.reg(a0));
+        as<IntCell>(call.reg(s1))->value = call.reg(a0);
         goto wraps;
     }
     call.leave(v0, as<ViBuf>(call.reg(s0))->data);
-    call.write<uint32_t>(call.reg(s1), call.reg(a1));
+    as<IntCell>(call.reg(s1))->value = call.reg(a1);
     call.leave(v0, call.reg(v0) + call.reg(a3));
-    call.write<uint32_t>(call.reg(s2), 0);
-    call.write<uint32_t>(call.reg(s3), call.reg(v0));
-    call.write<uint32_t>(call.reg(s4), 0);
+    as<IntCell>(call.reg(s2))->value = 0;
+    as<PtrCell>(call.reg(s3))->value = call.reg(v0);
+    as<PtrCell>(call.reg(s4))->value = 0;
     goto release;
 wraps:
     call.leave(v0, as<VideoDec>(call.reg(s0) - 0x48)->bufData);
     call.leave(v1, as<VideoDec>(call.reg(s0) - 0x48)->buffSize);
     call.leave(a0, call.reg(v0) + call.reg(a3));
     call.leave(v1, call.reg(v1) - call.reg(a3));
-    call.write<uint32_t>(call.reg(s3), call.reg(a0));
+    as<PtrCell>(call.reg(s3))->value = call.reg(a0);
     call.leave(v1, call.reg(a1) - call.reg(v1));
-    call.write<uint32_t>(call.reg(s4), call.reg(v0));
-    call.write<uint32_t>(call.reg(s2), call.reg(v1));
+    as<PtrCell>(call.reg(s4))->value = call.reg(v0);
+    as<IntCell>(call.reg(s2))->value = call.reg(v1);
 release:
     call.leave(a0, as<VideoDec>(call.reg(s0) - 0x48)->sema);
     finish();

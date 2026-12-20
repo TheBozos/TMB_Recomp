@@ -6,6 +6,7 @@
 using tmb::decomp::sdata;
 #include "tmb/decomp/ps2float.h"
 #include "tmb/decomp/routine.h"
+#include "records/FloatCell.h"
 #include "records/TheGame.h"
 #include "records/AttractorPoints.h"
 #include "frames/fodderdriver.h"
@@ -19,6 +20,7 @@ using tmb::decomp::sdata;
 namespace sym = tmb::decomp::symbols;
 namespace ps2 = tmb::decomp::ps2;
 using tmb::decomp::Call;
+using tmb::decomp::records::FloatCell;
 using tmb::decomp::fieldAt;
 using tmb::decomp::records::TheGame;
 using tmb::decomp::records::AttractorPoints;
@@ -854,7 +856,7 @@ TMB_ROUTINE(0x12c7f8, "getClosestCarInPath__12FodderDriverPfP12AttractPoint", ca
         stage = kTest;
     }
     const uint32_t frame = call.sp();
-    call.write<uint32_t>(call.reg(s3), f[22]);
+    as<FloatCell>(call.reg(s3))->value = f[22];
     call.move(v0, s2);
     f[25] = call.read<uint32_t>(frame + kF25);
     f[24] = call.read<uint32_t>(frame + kF24);

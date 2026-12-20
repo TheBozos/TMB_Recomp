@@ -2,12 +2,16 @@
 // angle far out of range) the remainder by 2 pi. Written by hand from the lifted routines.
 #include "tmb/decomp/ps2float.h"
 #include "tmb/decomp/routine.h"
+#include "records/FloatCell.h"
 #include "bozo/recomp.h"
 
+#include <bit>
 #include <cstdint>
 #include <cstring>
 
 using tmb::decomp::Call;
+using tmb::decomp::as;
+using tmb::decomp::records::FloatCell;
 namespace ps2 = tmb::decomp::ps2;
 
 namespace
@@ -80,7 +84,7 @@ TMB_ROUTINE(0x1bffc8, "boundFAngle__FPf", calls, none)
     if (call.from != kAddTurn)
     {
         if (call.from == kTakeTurn)
-            call.write<float>(angle, r.f0);
+            as<FloatCell>(angle)->value = std::bit_cast<uint32_t>(static_cast<float>(r.f0));
         else
         {
             r.f1 = call.read<float>(kPi);
@@ -92,7 +96,7 @@ TMB_ROUTINE(0x1bffc8, "boundFAngle__FPf", calls, none)
         // Too large: a turn off while there are turns left.
         for (;;)
         {
-            r.f2 = call.read<float>(angle);
+            r.f2 = std::bit_cast<float>(as<FloatCell>(angle)->value);
             r.c = ps2::lessEqual(r.f1, r.f2);
             if (!r.c)
                 break;
@@ -103,19 +107,19 @@ TMB_ROUTINE(0x1bffc8, "boundFAngle__FPf", calls, none)
                 r.store(call);
                 if (call.checkpoint(32, kTakeTurn))
                     return;
-                call.write<float>(angle, r.f0);
+                as<FloatCell>(angle)->value = std::bit_cast<uint32_t>(static_cast<float>(r.f0));
                 continue;
             }
             r.c = ps2::less(r.f4, r.f2);
             if (r.c)
             {
-                call.write<uint32_t>(angle, 0); // far out: 0
-                r.f2 = call.read<float>(angle);
+                as<FloatCell>(angle)->value = 0; // far out: 0
+                r.f2 = std::bit_cast<float>(as<FloatCell>(angle)->value);
                 break;
             }
             r.f0 = ps2::add(r.f2, r.f1);
             r.f2 = remainder(r, r.f5, r.f3);
-            call.write<float>(angle, r.f2);
+            as<FloatCell>(angle)->value = std::bit_cast<uint32_t>(static_cast<float>(r.f2));
             break;
         }
         r.f1 = call.read<float>(kMinusPi);
@@ -126,7 +130,7 @@ TMB_ROUTINE(0x1bffc8, "boundFAngle__FPf", calls, none)
     }
     else
     {
-        call.write<float>(angle, r.f0);
+        as<FloatCell>(angle)->value = std::bit_cast<uint32_t>(static_cast<float>(r.f0));
         r.f2 = r.f0;
     }
     // Too small: a turn added while there are turns left.
@@ -142,18 +146,18 @@ TMB_ROUTINE(0x1bffc8, "boundFAngle__FPf", calls, none)
             r.store(call);
             if (call.checkpoint(32, kAddTurn))
                 return;
-            call.write<float>(angle, r.f0);
+            as<FloatCell>(angle)->value = std::bit_cast<uint32_t>(static_cast<float>(r.f0));
             r.f2 = r.f0;
             continue;
         }
         r.c = ps2::less(r.f2, r.f4);
         if (r.c)
         {
-            call.write<uint32_t>(angle, 0);
+            as<FloatCell>(angle)->value = 0;
             break;
         }
         r.f0 = ps2::sub(r.f2, r.f5);
-        call.write<float>(angle, remainder(r, r.f6, r.f3));
+        as<FloatCell>(angle)->value = std::bit_cast<uint32_t>(static_cast<float>(remainder(r, r.f6, r.f3)));
         break;
     }
     r.store(call);

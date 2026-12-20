@@ -407,7 +407,7 @@ TMB_ROUTINE(0x186a48, "findApproachingSpeed__FP8_fvectorPiPf", calls, none)
     as<FloatCell>(distance)->value = f[0];
     f[1] = bozo::fmul(ctx, f[1], f[2]);
     f[0] = bozo::ps2f::toInt(f[1]);
-    call.write<uint32_t>(call.reg(s1), f[0]);
+    as<IntCell>(call.reg(s1))->value = f[0];
     call.close64(0x30, {{ra, 0x20}, {s1, 0x10}, {s0, 0}});
 }
 TMB_RESUMES(0x186a48, 0x186a80u);
@@ -20206,7 +20206,7 @@ audibleCheck:
     if (call.reg64(t0) != 0)
         goto audible;
     as<IntCell>(call.reg(s3))->value = 0;
-    call.write<uint32_t>(call.reg(s6), 0);
+    as<IntCell>(call.reg(s6))->value = 0;
     goto done;
 audible:
     call.leave(v1, 1);
@@ -20227,7 +20227,7 @@ audible:
     // type: a0 Vehicle
     if (call.callGuest(8, kCalculatePanAngle, kPanned)) return;
 panned:
-    call.write<uint32_t>(call.reg(s6), call.reg(v0));
+    as<IntCell>(call.reg(s6))->value = call.reg(v0);
     goto done;
 twoPlayers:
     call.leave(t1, as<CalcDualMonoMixVolPanFrame>(call.sp())->volume3);
@@ -20285,7 +20285,7 @@ morePlayers:
     if (call.reg64(t0) != 0)
         goto checkRight;
     as<IntCell>(call.reg(s3))->value = call.reg(a2);
-    call.write<uint32_t>(call.reg(s6), call.reg(v0));
+    as<IntCell>(call.reg(s6))->value = call.reg(v0);
     goto done;
 checkRight:
     call.leave(v0, static_cast<int64_t>(call.reg64(a2)) < static_cast<int64_t>(call.reg64(a1)));
@@ -20296,7 +20296,7 @@ checkRight:
 leftOnly:
     as<IntCell>(call.reg(s3))->value = call.reg(a1);
     call.leave(v0, 0x10e);
-    call.write<uint32_t>(call.reg(s6), call.reg(v0));
+    as<IntCell>(call.reg(s6))->value = call.reg(v0);
     goto done;
 bothSides:
     {
@@ -20318,7 +20318,7 @@ leftDivide:
     bozo::div(ctx->hi, ctx->lo, call.reg(v0), call.reg(a1));
     call.leave64(v0, ctx->lo);
     call.leave(v0, call.reg(v0) + 0x10e);
-    call.write<uint32_t>(call.reg(s6), call.reg(v0));
+    as<IntCell>(call.reg(s6))->value = call.reg(v0);
     goto done;
 rightLouder:
     call.leave(v1, 0x5a);
@@ -20336,7 +20336,7 @@ rightPan:
     call.leave64(v0, ctx->lo);
     call.leave(v1, call.reg(v1) - call.reg(v0));
 storePan:
-    call.write<uint32_t>(call.reg(s6), call.reg(v1));
+    as<IntCell>(call.reg(s6))->value = call.reg(v1);
 done:
     return finish();
 }
@@ -37045,7 +37045,7 @@ panLoop:
 panSecond:
     if (call.reg64(a0) != call.reg64(a1))
         goto panThird;
-    call.leave(v0, as<Camera>(call.reg(a3) - 0x43dc)->viewCount);
+    call.leave(v0, call.read<uint32_t>(call.reg(a3) + 4));
     if (call.reg64(v0) != 0)
         goto panThird;
     call.leave(t2, 1);

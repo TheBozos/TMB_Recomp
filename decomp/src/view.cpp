@@ -17,6 +17,8 @@ using tmb::decomp::records::hierhead;
 using tmb::decomp::sdata;
 #include "tmb/decomp/ps2float.h"
 #include "tmb/decomp/routine.h"
+#include "records/IntCell.h"
+#include "records/FloatCell.h"
 #include "records/Vu1Constants.h"
 #include "records/ViewSlot.h"
 #include "records/Matrix4.h"
@@ -32,6 +34,8 @@ namespace g = tmb::decomp::globals;
 namespace sym = tmb::decomp::symbols;
 namespace ps2 = tmb::decomp::ps2;
 using tmb::decomp::Call;
+using tmb::decomp::records::IntCell;
+using tmb::decomp::records::FloatCell;
 using tmb::decomp::records::Vu1Constants;
 using tmb::decomp::fieldAt;
 using tmb::decomp::element;
@@ -159,9 +163,9 @@ TMB_ROUTINE(0x1fddb0, "viewGetCenter__FiPiT1", leaf, none)
     const uint32_t view = call.arg(0);
     const uint32_t def = info(call, view).def;
     const int32_t x = call.read<int32_t>(def + offsetof(ViewDef, centerX));
-    call.write<int32_t>(call.arg(1), x);
+    as<IntCell>(call.arg(1))->value = std::bit_cast<uint32_t>(static_cast<int32_t>(x));
     const int32_t y = call.read<int32_t>(def + offsetof(ViewDef, centerY));
-    call.write<int32_t>(call.arg(2), y);
+    as<IntCell>(call.arg(2))->value = std::bit_cast<uint32_t>(static_cast<int32_t>(y));
 
     call.leave(2, y);
     call.leave(3, x);
@@ -175,8 +179,8 @@ TMB_ROUTINE(0x1fddd8, "viewGetWH__FiPiT1", leaf, none)
     const uint32_t def = info(call, view).def;
     const uint32_t w = call.read<uint16_t>(def + offsetof(ViewDef, width));
     const uint32_t h = call.read<uint16_t>(def + offsetof(ViewDef, height));
-    call.write<uint32_t>(call.arg(1), w);
-    call.write<uint32_t>(call.arg(2), h);
+    as<IntCell>(call.arg(1))->value = w;
+    as<IntCell>(call.arg(2))->value = h;
 
     call.leave(2, h);
     call.leave(3, def);
@@ -305,13 +309,13 @@ TMB_ROUTINE(0x1fd2a0, "viewSetAmbientVol__Fiffff", leaf, v0)
 TMB_ROUTINE(0x1fdb38, "viewGetBgColor__FRiT0T0T0", leaf, v0)
 {
     const uint8_t viewDb_1b0 = call.read<uint8_t>(sym::viewDb + 0x1b0u);
-    call.write<int32_t>(call.arg(0), static_cast<int32_t>(static_cast<uint32_t>(viewDb_1b0)));
+    as<IntCell>(call.arg(0))->value = std::bit_cast<uint32_t>(static_cast<int32_t>(static_cast<int32_t>(static_cast<uint32_t>(viewDb_1b0))));
     const uint8_t viewDb_1b1 = element<&GameData::viewDb>(sym::viewDb + 0x1b0).byte1;
-    call.write<int32_t>(call.arg(1), static_cast<int32_t>(static_cast<uint32_t>(viewDb_1b1)));
+    as<IntCell>(call.arg(1))->value = std::bit_cast<uint32_t>(static_cast<int32_t>(static_cast<int32_t>(static_cast<uint32_t>(viewDb_1b1))));
     const uint8_t viewDb_1b2 = call.read<uint8_t>(sym::viewDb + 0x1b2u);
-    call.write<int32_t>(call.arg(2), static_cast<int32_t>(static_cast<uint32_t>(viewDb_1b2)));
+    as<IntCell>(call.arg(2))->value = std::bit_cast<uint32_t>(static_cast<int32_t>(static_cast<int32_t>(static_cast<uint32_t>(viewDb_1b2))));
     const uint8_t viewDb_1b3 = call.read<uint8_t>(sym::viewDb + 0x1b3u);
-    call.write<int32_t>(call.arg(3), static_cast<int32_t>(static_cast<uint32_t>(viewDb_1b3)));
+    as<IntCell>(call.arg(3))->value = std::bit_cast<uint32_t>(static_cast<int32_t>(static_cast<int32_t>(static_cast<uint32_t>(viewDb_1b3))));
     call.ret(static_cast<uint32_t>(viewDb_1b2));
 
     // The registers the original leaves.
@@ -324,9 +328,9 @@ TMB_ROUTINE(0x1fde00, "viewGetZBuffParams__FiPfT1", leaf, v0)
 {
     const uint32_t arg0 = call.arg(0);
     const float value = std::bit_cast<float>(element<&GameData::viewScreenMats>(((call.arg(0) << 6) + sym::viewScreenMats.address) + 0x28u));
-    call.write<float>(call.arg(1), value);
+    as<FloatCell>(call.arg(1))->value = std::bit_cast<uint32_t>(static_cast<float>(value));
     const float value2 = std::bit_cast<float>(element<&GameData::viewScreenMats>(((call.arg(0) << 6) + sym::viewScreenMats.address) + 0x2cu));
-    call.write<float>(call.arg(2), value2);
+    as<FloatCell>(call.arg(2))->value = std::bit_cast<uint32_t>(static_cast<float>(value2));
     call.ret(sym::viewScreenMats.address);
     call.retFloat(value);
 
@@ -340,11 +344,11 @@ TMB_ROUTINE(0x1fde00, "viewGetZBuffParams__FiPfT1", leaf, v0)
 TMB_ROUTINE(0x1fdf60, "viewGetAmbient__FPfT0T0", leaf, f0)
 {
     const float viewAmbientRed = sdata->viewAmbientRed;
-    call.write<float>(call.arg(0), viewAmbientRed);
+    as<FloatCell>(call.arg(0))->value = std::bit_cast<uint32_t>(static_cast<float>(viewAmbientRed));
     const float viewAmbientGreen = sdata->viewAmbientGreen;
-    call.write<float>(call.arg(1), viewAmbientGreen);
+    as<FloatCell>(call.arg(1))->value = std::bit_cast<uint32_t>(static_cast<float>(viewAmbientGreen));
     const float viewAmbientBlue = std::bit_cast<float>(sdata->viewAmbientBlue);
-    call.write<float>(call.arg(2), viewAmbientBlue);
+    as<FloatCell>(call.arg(2))->value = std::bit_cast<uint32_t>(static_cast<float>(viewAmbientBlue));
     call.retFloat(viewAmbientBlue);
 
     // The registers the original leaves.
@@ -454,10 +458,10 @@ TMB_ROUTINE(0x1fdf88, "viewGetFov__FiPfT1", leaf, v0)
     const int32_t value = std::bit_cast<int32_t>(element<&GameData::viewInfo>((sym::viewInfo.address + (call.arg(0) << 4)) + 0x4u));
     // type: value ViewportDef
     const float value2 = std::bit_cast<float>(as<ViewportDef>(value)->fovBase);
-    call.write<float>(call.arg(1), value2);
+    as<FloatCell>(call.arg(1))->value = std::bit_cast<uint32_t>(static_cast<float>(value2));
     const float value3 = std::bit_cast<float>(element<&GameData::viewScreenMats>(((call.arg(0) << 6) + sym::viewScreenMats.address) + 0x14u));
     const float f0 = ps2::div(value3, value2);
-    call.write<float>(call.arg(2), f0);
+    as<FloatCell>(call.arg(2))->value = std::bit_cast<uint32_t>(static_cast<float>(f0));
     call.ret((sym::viewInfo.address + (call.arg(0) << 4)));
     call.retFloat(f0);
 

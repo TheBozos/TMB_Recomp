@@ -6,6 +6,7 @@
 using tmb::decomp::sdata;
 #include "tmb/decomp/ps2float.h"
 #include "tmb/decomp/routine.h"
+#include "records/IntCell.h"
 #include "records/NextLevelPair.h"
 #include "records/GameConst.h"
 #include "frames/shelloverlays.h"
@@ -23,6 +24,7 @@ using tmb::decomp::sdata;
 namespace sym = tmb::decomp::symbols;
 namespace ps2 = tmb::decomp::ps2;
 using tmb::decomp::Call;
+using tmb::decomp::records::IntCell;
 using tmb::decomp::records::NextLevelPair;
 using tmb::decomp::records::GameConst;
 using tmb::decomp::element;
@@ -961,11 +963,11 @@ TMB_ROUTINE(0x1667f0, "CheckForSurety__FPi", calls, none)
         {
             call.leave(v0, 1);
             if (call.reg64(s0) == 0)
-                call.write<uint32_t>(call.reg(s1), 0);
+                as<IntCell>(call.reg(s1))->value = 0;
             else
             {
                 if (call.reg64(s0) == call.reg64(v0))
-                    call.write<uint32_t>(call.reg(s1), 0);
+                    as<IntCell>(call.reg(s1))->value = 0;
                 call.leave(v0, 0);
             }
         }

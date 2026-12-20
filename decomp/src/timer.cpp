@@ -5,8 +5,10 @@
 #include "smalldata.h"
 using tmb::decomp::sdata;
 #include "tmb/decomp/routine.h"
+#include "records/IntCell.h"
 #include "frames/timer.h"
 using tmb::decomp::Call;
+using tmb::decomp::records::IntCell;
 using tmb::decomp::as;
 using namespace tmb::decomp::frames;
 #include "tmb/decomp/lifted.h"
@@ -502,7 +504,7 @@ TMB_ROUTINE(0x1f6888, "timer1Handler__FPUi", calls, none)
     if (call.callGuest(8, kSceGsSyncV, kGotField)) return;
 gotField:
     call.leave(v0, call.reg64(v0) < 0x1ull);
-    call.write<uint32_t>(call.reg(s2), call.reg(v0));
+    as<IntCell>(call.reg(s2))->value = call.reg(v0);
     goto count;
 noWoke:
     call.leave(a0, 0);

@@ -9,6 +9,7 @@ using tmb::decomp::records::GameData;
 using tmb::decomp::sdata;
 #include "tmb/decomp/ps2float.h"
 #include "tmb/decomp/routine.h"
+#include "records/FloatCell.h"
 #include "records/Vu1Constants.h"
 #include "frames/plight.h"
 #include "records/HierCsPool.h"
@@ -20,6 +21,7 @@ using tmb::decomp::sdata;
 namespace sym = tmb::decomp::symbols;
 namespace ps2 = tmb::decomp::ps2;
 using tmb::decomp::Call;
+using tmb::decomp::records::FloatCell;
 using tmb::decomp::element;
 using tmb::decomp::records::Vu1Constants;
 using namespace tmb::decomp::frames;
@@ -104,15 +106,15 @@ TMB_ROUTINE(0x1ebe50, "plightGetParaLight__FiPfT1T1T1T1", leaf, v0)
 {
     const uint32_t arg0 = call.arg(0);
     const float value = std::bit_cast<float>(element<&GameData::paraLightR>(((call.arg(0) << 2) + sym::paraLightR.address)));
-    call.write<float>(call.arg(1), value);
+    as<FloatCell>(call.arg(1))->value = std::bit_cast<uint32_t>(static_cast<float>(value));
     const float value2 = std::bit_cast<float>(element<&GameData::paraLightG>(((call.arg(0) << 2) + sym::paraLightG.address)));
-    call.write<float>(call.arg(2), value2);
+    as<FloatCell>(call.arg(2))->value = std::bit_cast<uint32_t>(static_cast<float>(value2));
     const float value3 = std::bit_cast<float>(element<&GameData::paraLightB>(((call.arg(0) << 2) + sym::paraLightB.address)));
-    call.write<float>(call.arg(3), value3);
+    as<FloatCell>(call.arg(3))->value = std::bit_cast<uint32_t>(static_cast<float>(value3));
     const float value4 = std::bit_cast<float>(element<&GameData::paraLightH>(((call.arg(0) << 2) + sym::paraLightH.address)));
-    call.write<float>(call.arg(4), value4);
+    as<FloatCell>(call.arg(4))->value = std::bit_cast<uint32_t>(static_cast<float>(value4));
     const float value5 = std::bit_cast<float>(element<&GameData::paraLightP>(((call.arg(0) << 2) + sym::paraLightP.address)));
-    call.write<float>(call.arg(5), value5);
+    as<FloatCell>(call.arg(5))->value = std::bit_cast<uint32_t>(static_cast<float>(value5));
     call.ret(sym::paraLightP.address);
     call.retFloat(value5);
 

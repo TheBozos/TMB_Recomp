@@ -19,6 +19,7 @@ using tmb::decomp::records::Vehicle;
 using tmb::decomp::sdata;
 #include "tmb/decomp/ps2float.h"
 #include "tmb/decomp/routine.h"
+#include "records/PtrCell.h"
 #include "records/hierswitch.h"
 #include "records/AnimHandle.h"
 #include "records/hierhead.h"
@@ -35,6 +36,7 @@ using tmb::decomp::sdata;
 namespace sym = tmb::decomp::symbols;
 namespace ps2 = tmb::decomp::ps2;
 using tmb::decomp::Call;
+using tmb::decomp::records::PtrCell;
 using tmb::decomp::records::hierswitch;
 using tmb::decomp::records::AnimHandle;
 using tmb::decomp::records::hierhead;
@@ -2978,7 +2980,7 @@ pointPitchBound:
     as<Vehicle>(call.reg(s0))->lockOnIndex = call.reg(s1);
     call.leave(v0, call.reg(v0) + call.reg(s2));
     call.leave(v1, element<&TheGame::lockOnPoints>(call.reg(v0) + 0x3be0));
-    call.write<uint32_t>(call.reg(s7), call.reg(v1));
+    as<PtrCell>(call.reg(s7))->value = call.reg(v1);
     goto nextPoint;
 pointMissed:
     call.leave(t0, sdata->game);

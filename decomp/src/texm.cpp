@@ -26,6 +26,7 @@ using tmb::decomp::records::texfile;
 #include <bit>
 using tmb::decomp::sdata;
 #include "tmb/decomp/routine.h"
+#include "records/PtrCell.h"
 #include "frames/texm.h"
 #include "records/QwData.h"
 #include "tmb/decomp/lifted.h"
@@ -33,6 +34,7 @@ using tmb::decomp::sdata;
 
 namespace sym = tmb::decomp::symbols;
 using tmb::decomp::Call;
+using tmb::decomp::records::PtrCell;
 using tmb::decomp::element;
 using namespace tmb::decomp::frames;
 using tmb::decomp::records::QwData;
@@ -50,7 +52,7 @@ TMB_ROUTINE(0x1f9090, "texmGetTextureDMATagAddress__FiPPUi", leaf, v0)
 {
     const uint32_t arg0 = call.arg(0);
     const int32_t value = std::bit_cast<int32_t>(as<TexInfo>(((call.arg(0) << 4) + sym::texInfo.address))->uploadPacket);
-    call.write<int32_t>(call.arg(1), static_cast<int32_t>(value + 0x10u));
+    as<PtrCell>(call.arg(1))->value = std::bit_cast<uint32_t>(static_cast<int32_t>(static_cast<int32_t>(value + 0x10u)));
     call.ret(sym::texInfo.address);
 
     // The registers the original leaves.

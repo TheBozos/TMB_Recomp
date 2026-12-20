@@ -11,6 +11,8 @@ using tmb::decomp::records::GameData;
 using tmb::decomp::sdata;
 #include "tmb/decomp/ps2float.h"
 #include "tmb/decomp/routine.h"
+#include "records/IntCell.h"
+#include "records/FloatCell.h"
 #include "records/Vu1Constants.h"
 #include "frames/fog.h"
 #include "records/QwData.h"
@@ -20,6 +22,8 @@ using tmb::decomp::sdata;
 namespace sym = tmb::decomp::symbols;
 namespace ps2 = tmb::decomp::ps2;
 using tmb::decomp::Call;
+using tmb::decomp::records::IntCell;
+using tmb::decomp::records::FloatCell;
 using tmb::decomp::element;
 using tmb::decomp::records::Vu1Constants;
 using namespace tmb::decomp::frames;
@@ -46,18 +50,18 @@ TMB_ROUTINE(0x1c3bb0, "fogGetFogParms__FPfT0T0T0PiT4T4", leaf, v0)
 {
     const float fogMinRange = std::bit_cast<float>(sdata->fogMinRange);
     const int32_t fogColorRed = std::bit_cast<int32_t>(sdata->fogColorRed);
-    call.write<float>(call.arg(0), fogMinRange);
-    call.write<int32_t>(call.arg(4), static_cast<int32_t>(fogColorRed));
+    as<FloatCell>(call.arg(0))->value = std::bit_cast<uint32_t>(static_cast<float>(fogMinRange));
+    as<IntCell>(call.arg(4))->value = std::bit_cast<uint32_t>(static_cast<int32_t>(static_cast<int32_t>(fogColorRed)));
     const float fogMaxRange = std::bit_cast<float>(sdata->fogMaxRange);
     const int32_t fogColorGreen = std::bit_cast<int32_t>(sdata->fogColorGreen);
-    call.write<float>(call.arg(1), fogMaxRange);
-    call.write<int32_t>(call.arg(5), static_cast<int32_t>(fogColorGreen));
+    as<FloatCell>(call.arg(1))->value = std::bit_cast<uint32_t>(static_cast<float>(fogMaxRange));
+    as<IntCell>(call.arg(5))->value = std::bit_cast<uint32_t>(static_cast<int32_t>(static_cast<int32_t>(fogColorGreen)));
     const float fogMaxVal = std::bit_cast<float>(sdata->fogMaxVal);
     const int32_t fogColorBlue = std::bit_cast<int32_t>(sdata->fogColorBlue);
-    call.write<float>(call.arg(2), fogMaxVal);
-    call.write<int32_t>(call.arg(6), static_cast<int32_t>(fogColorBlue));
+    as<FloatCell>(call.arg(2))->value = std::bit_cast<uint32_t>(static_cast<float>(fogMaxVal));
+    as<IntCell>(call.arg(6))->value = std::bit_cast<uint32_t>(static_cast<int32_t>(static_cast<int32_t>(fogColorBlue)));
     const float fogFarClip = std::bit_cast<float>(sdata->fogFarClip);
-    call.write<float>(call.arg(3), fogFarClip);
+    as<FloatCell>(call.arg(3))->value = std::bit_cast<uint32_t>(static_cast<float>(fogFarClip));
     call.ret(fogColorBlue);
     call.retFloat(fogFarClip);
 
@@ -118,18 +122,18 @@ TMB_ROUTINE(0x1c3d20, "fogGetTODFogParms__FPfT0T0T0PiT4T4", leaf, v0)
 {
     const float fogTODMinRange = std::bit_cast<float>(sdata->fogTODMinRange);
     const int32_t fogTODColorRed = std::bit_cast<int32_t>(sdata->fogTODColorRed);
-    call.write<float>(call.arg(0), fogTODMinRange);
-    call.write<int32_t>(call.arg(4), static_cast<int32_t>(fogTODColorRed));
+    as<FloatCell>(call.arg(0))->value = std::bit_cast<uint32_t>(static_cast<float>(fogTODMinRange));
+    as<IntCell>(call.arg(4))->value = std::bit_cast<uint32_t>(static_cast<int32_t>(static_cast<int32_t>(fogTODColorRed)));
     const float fogTODMaxRange = std::bit_cast<float>(sdata->fogTODMaxRange);
     const int32_t fogTODColorGreen = std::bit_cast<int32_t>(sdata->fogTODColorGreen);
-    call.write<float>(call.arg(1), fogTODMaxRange);
-    call.write<int32_t>(call.arg(5), static_cast<int32_t>(fogTODColorGreen));
+    as<FloatCell>(call.arg(1))->value = std::bit_cast<uint32_t>(static_cast<float>(fogTODMaxRange));
+    as<IntCell>(call.arg(5))->value = std::bit_cast<uint32_t>(static_cast<int32_t>(static_cast<int32_t>(fogTODColorGreen)));
     const float fogTODMaxVal = std::bit_cast<float>(sdata->fogTODMaxVal);
     const int32_t fogTODColorBlue = std::bit_cast<int32_t>(sdata->fogTODColorBlue);
-    call.write<float>(call.arg(2), fogTODMaxVal);
-    call.write<int32_t>(call.arg(6), static_cast<int32_t>(fogTODColorBlue));
+    as<FloatCell>(call.arg(2))->value = std::bit_cast<uint32_t>(static_cast<float>(fogTODMaxVal));
+    as<IntCell>(call.arg(6))->value = std::bit_cast<uint32_t>(static_cast<int32_t>(static_cast<int32_t>(fogTODColorBlue)));
     const float fogTODFarClip = std::bit_cast<float>(sdata->fogTODFarClip);
-    call.write<float>(call.arg(3), fogTODFarClip);
+    as<FloatCell>(call.arg(3))->value = std::bit_cast<uint32_t>(static_cast<float>(fogTODFarClip));
     call.ret(fogTODColorBlue);
     call.retFloat(fogTODFarClip);
 
@@ -159,9 +163,9 @@ TMB_ROUTINE(0x1c3b60, "fogCalcFogValues__FfffPfT3", leaf, f0)
     const float f14_2 = ps2::mul(f14, f0);
     const float f14_3 = ps2::div(f14_2, f13);
     const float f12 = ps2::div(f14_3, call.farg(0));
-    call.write<float>(call.arg(1), f14_3);
+    as<FloatCell>(call.arg(1))->value = std::bit_cast<uint32_t>(static_cast<float>(f14_3));
     const float f1 = ps2::sub(ps2::value(0x3f800000u), f12);
-    call.write<float>(call.arg(0), f1);
+    as<FloatCell>(call.arg(0))->value = std::bit_cast<uint32_t>(static_cast<float>(f1));
     call.retFloat(f0);
 
     // The registers the original leaves.

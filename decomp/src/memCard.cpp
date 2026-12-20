@@ -5,6 +5,7 @@
 using tmb::decomp::sdata;
 #include "tmb/decomp/ps2float.h"
 #include "tmb/decomp/routine.h"
+#include "records/IntCell.h"
 #include "records/SjisCodeEntry.h"
 #include "records/MemoryCardData.h"
 #include "frames/memCard.h"
@@ -14,6 +15,7 @@ using tmb::decomp::sdata;
 namespace sym = tmb::decomp::symbols;
 namespace ps2 = tmb::decomp::ps2;
 using tmb::decomp::Call;
+using tmb::decomp::records::IntCell;
 using tmb::decomp::records::SjisCodeEntry;
 using tmb::decomp::records::MemoryCardData;
 using namespace tmb::decomp::frames;
@@ -1774,7 +1776,7 @@ TMB_ROUTINE(0x1de1b8, "returnUserDirectoryMemoryConsumption__10MemoryCardPcPi", 
         call.leave(a0, extra);
         call.leave(v0, 1);
         call.leave(v1, size);
-        call.write<uint32_t>(call.reg(s4), size);
+        as<IntCell>(call.reg(s4))->value = size;
         break;
     }
     default:

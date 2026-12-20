@@ -19,6 +19,7 @@ using tmb::decomp::records::hierhead;
 using tmb::decomp::sdata;
 #include "tmb/decomp/ps2float.h"
 #include "tmb/decomp/routine.h"
+#include "records/PtrCell.h"
 #include "records/SkinMatrixSlot.h"
 #include "records/SkeletonStackEntry.h"
 #include "frames/charanim.h"
@@ -28,6 +29,7 @@ using tmb::decomp::sdata;
 namespace sym = tmb::decomp::symbols;
 namespace ps2 = tmb::decomp::ps2;
 using tmb::decomp::Call;
+using tmb::decomp::records::PtrCell;
 using tmb::decomp::records::SkinMatrixSlot;
 using tmb::decomp::element;
 using tmb::decomp::records::SkeletonStackEntry;
@@ -48,10 +50,10 @@ TMB_ROUTINE(0x201750, "skeletonPop__FPP14_skeletonStackPP9_hierhead", leaf, v0)
     else
     {
         const int32_t value = call.read<int32_t>(((curStackIndex << 3) + sym::skelNodeStack.address));
-        call.write<int32_t>(call.arg(0), static_cast<int32_t>(((curStackIndex << 3) + sym::skelNodeStack.address)));
+        as<PtrCell>(call.arg(0))->value = std::bit_cast<uint32_t>(static_cast<int32_t>(static_cast<int32_t>(((curStackIndex << 3) + sym::skelNodeStack.address))));
         const int32_t value2 = call.read<int32_t>(value);
         const uint16_t value3 = element<&GameData::skelNodeStack>(((curStackIndex << 3) + sym::skelNodeStack.address) + 0x6u);
-        call.write<int32_t>(call.arg(1), static_cast<int32_t>(value2));
+        as<PtrCell>(call.arg(1))->value = std::bit_cast<uint32_t>(static_cast<int32_t>(static_cast<int32_t>(value2)));
         const int16_t value4 = std::bit_cast<int16_t>(element<&GameData::skelNodeStack>(((curStackIndex << 3) + sym::skelNodeStack.address) + 0x6u));
         const bool isLess = static_cast<int64_t>(static_cast<int32_t>(static_cast<uint32_t>(static_cast<int32_t>(value4)))) < 2;
         if (static_cast<int32_t>(static_cast<uint32_t>(isLess)) != 0)

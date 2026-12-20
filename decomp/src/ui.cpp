@@ -19,6 +19,7 @@ using tmb::decomp::records::ShellInfo;
 using tmb::decomp::sdata;
 #include "tmb/decomp/ps2float.h"
 #include "tmb/decomp/routine.h"
+#include "records/IntCell.h"
 #include "records/TheGame.h"
 #include "records/MenuItemEntry.h"
 #include "frames/ui.h"
@@ -28,6 +29,7 @@ using tmb::decomp::sdata;
 namespace sym = tmb::decomp::symbols;
 namespace ps2 = tmb::decomp::ps2;
 using tmb::decomp::Call;
+using tmb::decomp::records::IntCell;
 using tmb::decomp::fieldAt;
 using tmb::decomp::records::TheGame;
 using tmb::decomp::records::MenuItemEntry;
@@ -885,7 +887,7 @@ TMB_ROUTINE(0x19c140, "textShake__FiPi", calls, none)
     }
     if (step == 5)
     {
-        const int32_t count = call.read<int32_t>(call.reg(s1));
+        const int32_t count = std::bit_cast<int32_t>(as<IntCell>(call.reg(s1))->value);
         call.leave(v0, static_cast<uint32_t>(count));
         call.leave(s0, call.reg(s1) + 4);
         step = count <= 0 ? 8 : 6;
@@ -903,7 +905,7 @@ TMB_ROUTINE(0x19c140, "textShake__FiPi", calls, none)
             if (call.callGuest(8, kTrans, kMoved))
                 return;
         }
-        const int32_t count = call.read<int32_t>(call.reg(s1));
+        const int32_t count = std::bit_cast<int32_t>(as<IntCell>(call.reg(s1))->value);
         const bool done = count < static_cast<int32_t>(call.reg(s2));
         call.leave(v0, done);
         if (done)

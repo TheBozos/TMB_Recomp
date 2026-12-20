@@ -18,6 +18,8 @@ using tmb::decomp::records::hierhead;
 #include <bit>
 using tmb::decomp::sdata;
 #include "tmb/decomp/routine.h"
+#include "records/IntCell.h"
+#include "records/FloatCell.h"
 #include "records/Vu1Constants.h"
 #include "records/hierobject.h"
 #include "records/TodSkyChildSlot.h"
@@ -35,6 +37,8 @@ using tmb::decomp::sdata;
 
 namespace sym = tmb::decomp::symbols;
 using tmb::decomp::Call;
+using tmb::decomp::records::IntCell;
+using tmb::decomp::records::FloatCell;
 using tmb::decomp::records::Vu1Constants;
 using tmb::decomp::element;
 using tmb::decomp::records::hierobject;
@@ -61,11 +65,11 @@ TMB_ROUTINE(0x1f8438, "todDisable__Fv", leaf, none)
 TMB_ROUTINE(0x1f8448, "todGetAmbient__FPfT0T0", leaf, f0)
 {
     const float todAmbientRed = std::bit_cast<float>(sdata->todAmbientRed);
-    call.write<float>(call.arg(0), todAmbientRed);
+    as<FloatCell>(call.arg(0))->value = std::bit_cast<uint32_t>(static_cast<float>(todAmbientRed));
     const float todAmbientGreen = std::bit_cast<float>(sdata->todAmbientGreen);
-    call.write<float>(call.arg(1), todAmbientGreen);
+    as<FloatCell>(call.arg(1))->value = std::bit_cast<uint32_t>(static_cast<float>(todAmbientGreen));
     const float todAmbientBlue = std::bit_cast<float>(sdata->todAmbientBlue);
-    call.write<float>(call.arg(2), todAmbientBlue);
+    as<FloatCell>(call.arg(2))->value = std::bit_cast<uint32_t>(static_cast<float>(todAmbientBlue));
     call.retFloat(todAmbientBlue);
 
     // The registers the original leaves.
@@ -436,7 +440,7 @@ TMB_ROUTINE(0x1f6b58, "todBoundAngle__FPf", calls, none)
     switch (call.from)
     {
     case 0:
-        f[0] = call.read<uint32_t>(call.reg(a0));
+        f[0] = as<FloatCell>(call.reg(a0))->value;
         call.leave(at, kHalf);
         f[2] = kHalf;
         bozo::fcompare(ctx, bozo::ps2f::le(f[2], f[0]));
@@ -463,7 +467,7 @@ TMB_ROUTINE(0x1f6b58, "todBoundAngle__FPf", calls, none)
         {
             f[0] = bozo::fsub(ctx, f[1], f[3]);
             bozo::fcompare(ctx, bozo::ps2f::le(f[2], f[0]));
-            call.write<uint32_t>(call.reg(a0), f[0]);
+            as<FloatCell>(call.reg(a0))->value = f[0];
             f[1] = f[0];
             if (!bozo::fcond(ctx))
                 break;
@@ -489,7 +493,7 @@ TMB_ROUTINE(0x1f6b58, "todBoundAngle__FPf", calls, none)
         if (call.checkpoint(32, kUp))
             return;
     }
-    call.write<uint32_t>(call.reg(a0), f[0]);
+    as<FloatCell>(call.reg(a0))->value = f[0];
 }
 TMB_RESUMES(0x1f6b58, 0x1f6b84u, 0x1f6bccu);
 
@@ -1083,10 +1087,10 @@ TMB_ROUTINE(0x1f7c10, "todGetTOD__FPiPfP10_todInfo14", calls, none)
     as<TodGetTODFrame>(call.sp())->savedS2 = call.reg64(s2);
     as<TodGetTODFrame>(call.sp())->savedS1 = call.reg64(s1);
     as<TodGetTODFrame>(call.sp())->savedS0 = call.reg64(s0);
-    call.write<uint32_t>(call.reg(a0), call.reg(v0));
+    as<IntCell>(call.reg(a0))->value = call.reg(v0);
     f[0] = sdata->todTimeOfDayMinutesPerSecond;
     call.leave(t9, as<TodGetTODFrame>(call.sp())->sourceCursor);
-    call.write<uint32_t>(call.reg(a1), f[0]);
+    as<FloatCell>(call.reg(a1))->value = f[0];
     as<TodGetTODFrame>(call.sp())->infoIndex = 0;
 nextInfo:
     // type: fp TodInfo14

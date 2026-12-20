@@ -13,6 +13,7 @@ using tmb::decomp::records::huft;
 using tmb::decomp::sdata;
 #include "tmb/decomp/ps2float.h"
 #include "tmb/decomp/routine.h"
+#include "records/IntCell.h"
 #include "frames/zip.h"
 #include "tmb/decomp/lifted.h"
 #include "bozo/recomp.h"
@@ -20,6 +21,7 @@ using tmb::decomp::sdata;
 namespace sym = tmb::decomp::symbols;
 namespace ps2 = tmb::decomp::ps2;
 using tmb::decomp::Call;
+using tmb::decomp::records::IntCell;
 using tmb::decomp::element;
 using namespace tmb::decomp::frames;
 
@@ -305,7 +307,7 @@ signatureOk:
     call.leave(v1, call.reg(v1) + call.reg(a0));
     call.leave(v1, call.reg(v1) + call.reg(v0));
     call.leave(a2, call.reg(a2) + 0x1e);
-    call.write<uint32_t>(call.reg(s0), call.reg(v1));
+    as<IntCell>(call.reg(s0))->value = call.reg(v1);
     call.leave(a1, as<HierObjPkt>(call.reg(a3) - 0x16)->zipSize1);
     call.leave(a0, as<HierObjPkt>(call.reg(a3) - 0x16)->zipSize3);
     call.leave(v0, as<HierObjPkt>(call.reg(a3) - 0x16)->zipSize2);
@@ -1251,7 +1253,7 @@ loop1ffa00:
         goto resume1ffa74;
     call.move(t2, t7);
     call.move(a2, a3);
-    call.leave(s0, call.read<uint32_t>(call.reg(s4)));
+    call.leave(s0, as<IntCell>(call.reg(s4))->value);
 loop1ffa38:
     call.leave(s4, call.reg(s4) + 4);
     if (call.reg64(s0) == 0)
@@ -2793,7 +2795,7 @@ takeLastBit:
     call.leave64(s1, call.reg64(s1) >> 1);
     call.leave(v1, call.reg64(s0) < 0x2ull);
     call.leave64(v0, call.reg64(v0) & call.reg64(a0));
-    call.write<uint32_t>(call.reg(s2), call.reg(v0));
+    as<IntCell>(call.reg(s2))->value = call.reg(v0);
     if (call.reg64(v1) == 0)
         goto haveType;
 needType:

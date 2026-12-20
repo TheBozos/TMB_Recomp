@@ -13,6 +13,7 @@ using tmb::decomp::records::Vehicle;
 using tmb::decomp::sdata;
 #include "tmb/decomp/ps2float.h"
 #include "tmb/decomp/routine.h"
+#include "records/IntCell.h"
 #include "records/GameConst.h"
 #include "frames/player.h"
 #include "bozo/recomp.h"
@@ -20,6 +21,7 @@ using tmb::decomp::sdata;
 namespace sym = tmb::decomp::symbols;
 namespace ps2 = tmb::decomp::ps2;
 using tmb::decomp::Call;
+using tmb::decomp::records::IntCell;
 using tmb::decomp::element;
 using tmb::decomp::records::GameConst;
 using tmb::decomp::fieldAt;
@@ -28,10 +30,10 @@ using namespace tmb::decomp::frames;
 // playerTimeButtonPressed__7VehiclePiT1PcT3
 TMB_ROUTINE(0x1577c8, "playerTimeButtonPressed__7VehiclePiT1PcT3", leaf, v0)
 {
-    call.write<int32_t>(call.arg(2), 0);
+    as<IntCell>(call.arg(2))->value = std::bit_cast<uint32_t>(static_cast<int32_t>(0));
     const int32_t value = std::bit_cast<int32_t>(as<Vehicle>(call.arg(0))->frameTime);
-    const int32_t value2 = call.read<int32_t>(call.arg(1));
-    call.write<int32_t>(call.arg(1), static_cast<int32_t>((value2 + value)));
+    const int32_t value2 = std::bit_cast<int32_t>(as<IntCell>(call.arg(1))->value);
+    as<IntCell>(call.arg(1))->value = std::bit_cast<uint32_t>(static_cast<int32_t>(static_cast<int32_t>((value2 + value))));
     const bool isLess = static_cast<int64_t>(static_cast<int32_t>((value2 + value))) < 20;
     if (static_cast<int32_t>(static_cast<uint32_t>(isLess)) == 0)
     {
@@ -88,10 +90,10 @@ TMB_ROUTINE(0x1577c8, "playerTimeButtonPressed__7VehiclePiT1PcT3", leaf, v0)
 // playerTimeButtonReleased__7VehiclePiT1PcT3
 TMB_ROUTINE(0x157820, "playerTimeButtonReleased__7VehiclePiT1PcT3", leaf, v0)
 {
-    call.write<int32_t>(call.arg(1), 0);
+    as<IntCell>(call.arg(1))->value = std::bit_cast<uint32_t>(static_cast<int32_t>(0));
     const int32_t value = std::bit_cast<int32_t>(as<Vehicle>(call.arg(0))->frameTime);
-    const int32_t value2 = call.read<int32_t>(call.arg(2));
-    call.write<int32_t>(call.arg(2), static_cast<int32_t>((value2 + value)));
+    const int32_t value2 = std::bit_cast<int32_t>(as<IntCell>(call.arg(2))->value);
+    as<IntCell>(call.arg(2))->value = std::bit_cast<uint32_t>(static_cast<int32_t>(static_cast<int32_t>((value2 + value))));
     const bool isLess = static_cast<int64_t>(static_cast<int32_t>((value2 + value))) < 21;
     const int8_t value3 = call.read<int8_t>(call.arg(3));
     if (static_cast<int32_t>(static_cast<uint32_t>(isLess)) != 0)

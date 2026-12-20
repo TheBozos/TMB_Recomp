@@ -7,6 +7,8 @@ using tmb::decomp::as;
 using tmb::decomp::records::GameData;
 #include "tmb/decomp/ps2float.h"
 #include "tmb/decomp/routine.h"
+#include "records/PtrCell.h"
+#include "records/IntCell.h"
 #include "frames/audiodec.h"
 #include "records/AudioDec.h"
 #include "bozo/recomp.h"
@@ -14,6 +16,8 @@ using tmb::decomp::records::GameData;
 namespace sym = tmb::decomp::symbols;
 namespace ps2 = tmb::decomp::ps2;
 using tmb::decomp::Call;
+using tmb::decomp::records::PtrCell;
+using tmb::decomp::records::IntCell;
 using tmb::decomp::element;
 using namespace tmb::decomp::frames;
 using tmb::decomp::records::AudioDec;
@@ -33,13 +37,13 @@ TMB_ROUTINE(0x200cf0, "audioDecBeginPut__FP8AudioDecPPUcPiT1T2", leaf, v0)
         const int32_t value5 = std::bit_cast<int32_t>(as<AudioDec>(call.arg(0))->data);
         if (static_cast<int32_t>(static_cast<uint32_t>(isLess)) != 0)
         {
-            call.write<int32_t>(call.arg(2), static_cast<int32_t>((value2 - value4)));
-            call.write<int32_t>(call.arg(1), static_cast<int32_t>((value5 + value4)));
+            as<IntCell>(call.arg(2))->value = std::bit_cast<uint32_t>(static_cast<int32_t>(static_cast<int32_t>((value2 - value4))));
+            as<PtrCell>(call.arg(1))->value = std::bit_cast<uint32_t>(static_cast<int32_t>(static_cast<int32_t>((value5 + value4))));
             const int32_t value6 = std::bit_cast<int32_t>(as<AudioDec>(call.arg(0))->put);
             const int32_t value7 = std::bit_cast<int32_t>(as<AudioDec>(call.arg(0))->size);
             const int32_t value8 = std::bit_cast<int32_t>(as<AudioDec>(call.arg(0))->data);
-            call.write<int32_t>(call.arg(3), static_cast<int32_t>(value8));
-            call.write<int32_t>(call.arg(4), static_cast<int32_t>(((value2 - value3) - (value7 - value6))));
+            as<PtrCell>(call.arg(3))->value = std::bit_cast<uint32_t>(static_cast<int32_t>(static_cast<int32_t>(value8)));
+            as<IntCell>(call.arg(4))->value = std::bit_cast<uint32_t>(static_cast<int32_t>(static_cast<int32_t>(((value2 - value3) - (value7 - value6)))));
             call.ret(((value2 - value3) - (value7 - value6)));
 
             // The registers the original leaves.
@@ -50,10 +54,10 @@ TMB_ROUTINE(0x200cf0, "audioDecBeginPut__FP8AudioDecPPUcPiT1T2", leaf, v0)
         }
         else
         {
-            call.write<int32_t>(call.arg(2), static_cast<int32_t>((value2 - value3)));
-            call.write<int32_t>(call.arg(4), 0);
-            call.write<int32_t>(call.arg(1), static_cast<int32_t>((value5 + value4)));
-            call.write<int32_t>(call.arg(3), 0);
+            as<IntCell>(call.arg(2))->value = std::bit_cast<uint32_t>(static_cast<int32_t>(static_cast<int32_t>((value2 - value3))));
+            as<IntCell>(call.arg(4))->value = std::bit_cast<uint32_t>(static_cast<int32_t>(0));
+            as<PtrCell>(call.arg(1))->value = std::bit_cast<uint32_t>(static_cast<int32_t>(static_cast<int32_t>((value5 + value4))));
+            as<PtrCell>(call.arg(3))->value = std::bit_cast<uint32_t>(static_cast<int32_t>(0));
             call.ret((value5 + value4));
 
             // The registers the original leaves.
@@ -67,12 +71,12 @@ TMB_ROUTINE(0x200cf0, "audioDecBeginPut__FP8AudioDecPPUcPiT1T2", leaf, v0)
     {
         // type: a0 AudioDec
         const int32_t value2 = std::bit_cast<int32_t>(as<AudioDec>(call.arg(0))->hdrCount);
-        call.write<int32_t>(call.arg(2), static_cast<int32_t>((0x28u - value2)));
-        call.write<int32_t>(call.arg(1), static_cast<int32_t>((call.arg(0) + value2 + 0x4u)));
+        as<IntCell>(call.arg(2))->value = std::bit_cast<uint32_t>(static_cast<int32_t>(static_cast<int32_t>((0x28u - value2))));
+        as<PtrCell>(call.arg(1))->value = std::bit_cast<uint32_t>(static_cast<int32_t>(static_cast<int32_t>((call.arg(0) + value2 + 0x4u))));
         const int32_t value3 = std::bit_cast<int32_t>(as<AudioDec>(call.arg(0))->size);
         const int32_t value4 = std::bit_cast<int32_t>(as<AudioDec>(call.arg(0))->data);
-        call.write<int32_t>(call.arg(4), static_cast<int32_t>(value3));
-        call.write<int32_t>(call.arg(3), static_cast<int32_t>(value4));
+        as<IntCell>(call.arg(4))->value = std::bit_cast<uint32_t>(static_cast<int32_t>(static_cast<int32_t>(value3)));
+        as<PtrCell>(call.arg(3))->value = std::bit_cast<uint32_t>(static_cast<int32_t>(static_cast<int32_t>(value4)));
         call.ret(value3);
 
         // The registers the original leaves.
@@ -612,25 +616,25 @@ divided:
     if (call.reg64(a0) != 0)
         goto wraps;
     call.leave(v0, call.reg(v0) + call.reg(t3));
-    call.write<uint32_t>(call.reg(t4), call.reg(v0));
-    call.write<uint32_t>(call.reg(a1), call.reg(t1));
-    call.write<uint32_t>(call.reg(a2), 0);
-    call.write<uint32_t>(call.reg(a3), 0);
+    as<IntCell>(call.reg(t4))->value = call.reg(v0);
+    as<IntCell>(call.reg(a1))->value = call.reg(t1);
+    as<IntCell>(call.reg(a2))->value = 0;
+    as<IntCell>(call.reg(a3))->value = 0;
     return;
 wraps:
     call.leave(v0, call.reg(v0) + call.reg(t3));
-    call.write<uint32_t>(call.reg(t4), call.reg(v0));
+    as<IntCell>(call.reg(t4))->value = call.reg(v0);
     call.leave(v0, element<&GameData::audioDec>(call.reg(t2) + 0x4c));
     call.leave(v1, element<&GameData::audioDec>(call.reg(t2) + 0x48));
     call.leave(v1, call.reg(v1) - call.reg(v0));
-    call.write<uint32_t>(call.reg(a1), call.reg(v1));
+    as<IntCell>(call.reg(a1))->value = call.reg(v1);
     call.leave(v0, element<&GameData::audioDec>(call.reg(t2) + 0x44));
-    call.write<uint32_t>(call.reg(a2), call.reg(v0));
+    as<IntCell>(call.reg(a2))->value = call.reg(v0);
     call.leave(v1, element<&GameData::audioDec>(call.reg(t2) + 0x4c));
     call.leave(v0, element<&GameData::audioDec>(call.reg(t2) + 0x48));
     call.leave(v0, call.reg(v0) - call.reg(v1));
     call.leave(v0, call.reg(t1) - call.reg(v0));
-    call.write<uint32_t>(call.reg(a3), call.reg(v0));
+    as<IntCell>(call.reg(a3))->value = call.reg(v0);
     return;
 }
 TMB_RESUMES(0x201030, 0x201050u, 0x2010a0u);

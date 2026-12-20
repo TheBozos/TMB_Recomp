@@ -25,6 +25,7 @@ using tmb::decomp::records::Vehicle;
 #include "smalldata.h"
 using tmb::decomp::sdata;
 #include "tmb/decomp/routine.h"
+#include "records/FloatCell.h"
 #include "records/GameConst.h"
 #include "records/PedAttractGroup.h"
 #include "records/FVector.h"
@@ -39,6 +40,7 @@ using tmb::decomp::sdata;
 
 namespace sym = tmb::decomp::symbols;
 using tmb::decomp::Call;
+using tmb::decomp::records::FloatCell;
 using tmb::decomp::records::GameConst;
 using tmb::decomp::fieldAt;
 using tmb::decomp::records::PedAttractGroup;
@@ -285,7 +287,7 @@ counted:
         goto next;
     }
 done:
-    call.write<uint32_t>(call.reg(s4), f[20]);
+    as<FloatCell>(call.reg(s4))->value = f[20];
     call.move(v0, s2);
     f[20] = call.read<uint32_t>(call.sp() + kF20);
     call.close64(kFrame, {{ra, 0x60}, {s4, 0x50}, {s3, 0x40}, {s2, 0x30}, {s1, 0x20}, {s0, 0x10}});

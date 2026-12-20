@@ -376,15 +376,15 @@ TMB_ROUTINE(0x1897b8, "Init__12TimberDebrisP12Destructible", calls, none)
         call.open64(0x60, {{s4, 0x40}, {s3, 0x30}, {s1, 0x10}, {s0, 0}, {ra, 0x50}, {s2, 0x20}});
         {
             {
-                const uint64_t a1Value = call.reg64(a1);
+                const uint64_t destructible2 = call.reg64(a1);
                 const uint64_t a0Value = call.reg64(a0);
                 const uint32_t s3Value = static_cast<uint32_t>(a0Value) + 0x10;
-                const uint32_t hierswitch2 = as<Destructible>(static_cast<uint32_t>(a1Value))->node;
+                const uint32_t hierswitch2 = as<Destructible>(static_cast<uint32_t>(destructible2))->node;
                 // type: hierswitch2 hierswitch
                 const uint32_t children = as<hierswitch>(hierswitch2)->children[2];
                 const uint64_t s0Value = a0Value;
                 timberDebris = static_cast<uint32_t>(s0Value);
-                const uint64_t s1Value = a1Value;
+                const uint64_t s1Value = destructible2;
                 destructible = static_cast<uint32_t>(s1Value);
                 hierswitch2Saved = hierswitch2;
                 call.leave(a0, children);
@@ -406,8 +406,8 @@ TMB_ROUTINE(0x1897b8, "Init__12TimberDebrisP12Destructible", calls, none)
             as<TimberDebris>(self)->hier = call.reg(v0);
             const uint32_t hierhead2 = as<Destructible>(destructible)->node;
             // type: hierhead2 hierhead
-            const uint32_t v0Value = as<hierhead>(hierhead2)->word >> 18;
-            as<TimberDebris>(self)->sourceType = v0Value;
+            const uint32_t sourceType = as<hierhead>(hierhead2)->word >> 18;
+            as<TimberDebris>(self)->sourceType = sourceType;
             as<hierswitch>(hierswitch2Saved)->selected = static_cast<uint8_t>(call.reg(s4));
             const uint32_t hierswitch3 = as<TimberDebris>(self)->hier;
             // type: hierswitch3 hierswitch
@@ -526,11 +526,11 @@ TMB_ROUTINE(0x189650, "BlowDebris__16TimberDebrisPoolP12DestructiblefP8_fvectorP
     f[20] = call.read<uint32_t>(0x4f93e0); // 0.1f
 findFree:
     {
-        const uint64_t a0Value = call.reg64(a0);
-        v0Value = as<TimberDebrisPool>(static_cast<uint32_t>(a0Value))->pieces[0].state;
+        const uint64_t timberDebrisPool = call.reg64(a0);
+        v0Value = as<TimberDebrisPool>(static_cast<uint32_t>(timberDebrisPool))->pieces[0].state;
         call.leave(v0, v0Value);
         call.leave(v1, 0xa);
-        call.leave64(s0, a0Value);
+        call.leave64(s0, timberDebrisPool);
     }
     if (wide(v0Value) == 0)
         goto checkFree;
@@ -689,13 +689,13 @@ TMB_ROUTINE(0x189948, "Update__12TimberDebris", calls, none)
     }
     call.open64(0xc0, {{s1, 0x60}, {ra, 0xa0}, {s4, 0x90}, {s3, 0x80}, {s2, 0x70}, {s0, 0x50}});
     {
-        const uint64_t a0Value = call.reg64(a0);
+        const uint64_t timberDebris = call.reg64(a0);
         as<TimberDebrisUpdateFrame>(call.sp())->savedF21 = f[21];
         as<TimberDebrisUpdateFrame>(call.sp())->savedF20 = f[20];
-        const uint32_t state = as<TimberDebris>(static_cast<uint32_t>(a0Value))->state;
+        const uint32_t state = as<TimberDebris>(static_cast<uint32_t>(timberDebris))->state;
         v0Value = static_cast<int64_t>(wide(state)) < 20;
         call.leave(v1, state);
-        call.leave64(s1, a0Value);
+        call.leave64(s1, timberDebris);
     }
     {
         const bool c = wide(v0Value) == 0;
@@ -705,17 +705,17 @@ TMB_ROUTINE(0x189948, "Update__12TimberDebris", calls, none)
     }
     {
         const uint32_t s4Value = call.reg(s1) + 0x10;
-        const uint64_t a1Value = call.read<uint64_t>(call.reg(v0) - 0x52c0);
+        const uint64_t gravityXY = call.read<uint64_t>(call.reg(v0) - 0x52c0);
         const uint32_t v1Value = call.reg(v0) - 0x52c0;
-        const uint64_t a2Value = call.read<uint64_t>(v1Value + 8);
-        as<TimberDebrisUpdateFrame>(call.sp())->gravityXY = a1Value;
+        const uint64_t gravityZW = call.read<uint64_t>(v1Value + 8);
+        as<TimberDebrisUpdateFrame>(call.sp())->gravityXY = gravityXY;
         const uint32_t s3Value = call.reg(s1) + 0x70;
         const uint64_t a1Value2 = call.reg64(sp);
-        as<TimberDebrisUpdateFrame>(call.sp())->gravityZW = a2Value;
+        as<TimberDebrisUpdateFrame>(call.sp())->gravityZW = gravityZW;
         call.leave(v1, v1Value);
         call.leave(a0, s4Value);
         call.leave64(a1, a1Value2);
-        call.leave64(a2, a2Value);
+        call.leave64(a2, gravityZW);
         call.leave(s3, s3Value);
         call.leave(s4, s4Value);
     }
@@ -888,8 +888,8 @@ afterMathfScaleVector3:
     }
     {
         const uint32_t state2 = as<TimberDebris>(call.reg(s1))->state;
-        const uint32_t v0Value3 = state2 + 1;
-        as<TimberDebris>(call.reg(s1))->state = v0Value3;
+        const uint32_t state3 = state2 + 1;
+        as<TimberDebris>(call.reg(s1))->state = state3;
         const uint32_t sourceType = as<TimberDebris>(call.reg(s1))->sourceType;
         call.leave(v1, sourceType);
     }
@@ -930,10 +930,10 @@ resting:
     if (wide(viewBits) != 0)
         goto done;
     {
-        const uint32_t v0Value4 = call.reg(v1) + 1;
-        v1Value2 = static_cast<int64_t>(wide(v0Value4)) < 81;
-        as<TimberDebris>(call.reg(s1))->state = v0Value4;
-        call.leave(v0, v0Value4);
+        const uint32_t state4 = call.reg(v1) + 1;
+        v1Value2 = static_cast<int64_t>(wide(state4)) < 81;
+        as<TimberDebris>(call.reg(s1))->state = state4;
+        call.leave(v0, state4);
         call.leave(v1, v1Value2);
     }
     if (wide(v1Value2) != 0)

@@ -329,12 +329,12 @@ afterInit:
 afterSceGsSyncV:
     {
         const uint32_t game2 = sdata->game;
-        const uint32_t v0Value3 = call.reg64(v0) < 0x1ull;
+        const uint32_t evenField2 = call.reg64(v0) < 0x1ull;
         const uint64_t v1Value = 0x140000ull | 0xc0d0ull;
-        as<RtMainFrame>(call.sp())->evenField = v0Value3;
+        as<RtMainFrame>(call.sp())->evenField = evenField2;
         const uint32_t a0Value = game2 + static_cast<uint32_t>(v1Value);
         viewCount = fieldAt<&Camera::viewCount>(a0Value + 0x43e0);
-        call.leave(v0, v0Value3);
+        call.leave(v0, evenField2);
         call.leave64(v1, v1Value);
         call.leave(a0, a0Value);
         call.leave(s1, viewCount);
@@ -759,9 +759,9 @@ viewParticles:
     }
     call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, viewVehicle, 0x2d00u));
     {
-        const uint32_t v1Value5 = call.reg(v0) + call.reg(a1);
-        const uint32_t cs = as<Vehicle>(v1Value5)->cs;
-        call.leave(v1, v1Value5);
+        const uint32_t vehicle2 = call.reg(v0) + call.reg(a1);
+        const uint32_t cs = as<Vehicle>(vehicle2)->cs;
+        call.leave(v1, vehicle2);
         call.leave(a1, cs);
     }
     if (call.callGuest(8, kParticleUpdateRainViewport, kAfterParticleUpdateRainViewport)) return;
@@ -827,10 +827,10 @@ viewDone:
      goto frameEnd;
 noViews:
     {
-        const uint32_t s3Value3 = call.reg(s3) + 1;
-        as<RtMainFrame>(call.sp())->nextFrameCount = s3Value3;
+        const uint32_t nextFrameCount = call.reg(s3) + 1;
+        as<RtMainFrame>(call.sp())->nextFrameCount = nextFrameCount;
         call.leave(a0, 0);
-        call.leave(s3, s3Value3);
+        call.leave(s3, nextFrameCount);
     }
 frameEnd:
     call.leave(a1, 0);
@@ -1128,8 +1128,8 @@ TMB_ROUTINE(0x15bb80, "rtTimeToReturnToShell__Fi", calls, none)
     if (call.reg64(a0) == 0)
         goto checkDelay;
     {
-        const uint32_t v0Value = call.reg(v0) - 0x1;
-        element<&GameData::gRtReturn>(call.reg(a1) + 0x4) = v0Value;
+        const uint32_t gRtReturn3 = call.reg(v0) - 0x1;
+        element<&GameData::gRtReturn>(call.reg(a1) + 0x4) = gRtReturn3;
         const uint32_t gRtReturn2 = element<&GameData::gRtReturn>(call.reg(a1) + 0x4);
         call.leave(v0, gRtReturn2);
     }

@@ -392,13 +392,13 @@ TMB_ROUTINE(0x169d48, "SmasherHit__8SmashersP7Vehicle", calls, none)
     }
     call.open64(0x60, {{s2, 0x40}, {s1, 0x30}, {ra, 0x50}, {s0, 0x20}});
     {
-        const uint64_t a0Value = call.reg64(a0);
-        const uint32_t state = as<Smashers>(static_cast<uint32_t>(a0Value))->state;
+        const uint64_t smashers = call.reg64(a0);
+        const uint32_t state = as<Smashers>(static_cast<uint32_t>(smashers))->state;
         const uint32_t v0Value = state - 0x2;
         v0Value2 = wide(v0Value) < 0x3ull;
         const uint64_t a1Value = call.reg64(a1);
         call.leave(v0, v0Value2);
-        call.leave64(s1, a0Value);
+        call.leave64(s1, smashers);
         call.leave64(s2, a1Value);
     }
     if (wide(v0Value2) == 0)
@@ -454,13 +454,13 @@ afterInitTakeHitInfo:
         const uint32_t vehicle = call.read<uint32_t>(call.reg(s0));
         // type: vehicle Vehicle
         const uint32_t interactives = sdata->interactives;
-        const uint32_t v1Value = vehicle + 0x1d0;
+        const uint32_t point = vehicle + 0x1d0;
         const uint32_t ownerId = as<Vehicle>(vehicle)->ownerId;
         const uint32_t hitId = as<Smashers>(call.reg(s1))->hitId;
         const uint32_t a1Value2 = vehicle + 0x1a0;
-        as<TakeHitDat>(call.reg(v0))->point = v1Value;
+        as<TakeHitDat>(call.reg(v0))->point = point;
         as<TakeHitDat>(call.reg(v0))->special = 0;
-        call.leave(v1, v1Value);
+        call.leave(v1, point);
         call.leave(a0, interactives);
         call.leave(a1, a1Value2);
         call.leave(a2, 0xf);
@@ -611,7 +611,7 @@ TMB_ROUTINE(0x169ab8, "SmasherCheck__8Smashers", calls, none)
     uint32_t v1Value;
     uint32_t v1Value4;
     uint32_t v1Value5;
-    uint32_t v1Value6;
+    uint32_t timer2;
     enum
     {
         v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8, t1 = 9, s0 = 16, s1 = 17, s2 = 18, s3 = 19, s4 = 20, s5 = 21, s6 = 22, sp = 29, ra = 31
@@ -774,11 +774,11 @@ stateHold:
 afterTimerGetFieldsLastFrame3:
     {
         const uint32_t timer = as<Smashers>(self)->timer;
-        v1Value6 = timer - call.reg(v0);
-        as<Smashers>(self)->timer = v1Value6;
-        call.leave(v1, v1Value6);
+        timer2 = timer - call.reg(v0);
+        as<Smashers>(self)->timer = timer2;
+        call.leave(v1, timer2);
     }
-    if (static_cast<int64_t>(wide(v1Value6)) > 0)
+    if (static_cast<int64_t>(wide(timer2)) > 0)
         goto holdCheck;
     call.leave(a0, self + 0x2c);
     call.leave(a1, 1);

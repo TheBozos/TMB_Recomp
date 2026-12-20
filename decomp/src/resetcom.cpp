@@ -55,9 +55,9 @@ TMB_ROUTINE(0x1ec708, "__8resetcom", calls, none)
     call.open64(0x20, {{s0, 0}, {ra, 0x10}});
     {
         {
-            const uint64_t a0Value = call.reg64(a0);
-            as<ResetCom>(static_cast<uint32_t>(a0Value))->vtable = sym::o_vt_8resetcom.address;
-            const uint64_t s0Value2 = a0Value;
+            const uint64_t resetCom = call.reg64(a0);
+            as<ResetCom>(static_cast<uint32_t>(resetCom))->vtable = sym::o_vt_8resetcom.address;
+            const uint64_t s0Value2 = resetCom;
             self = static_cast<uint32_t>(s0Value2);
             call.leave(v0, sym::o_vt_8resetcom.address);
             call.leave64(s0, s0Value2);
@@ -102,10 +102,10 @@ TMB_ROUTINE(0x1ec748, "__8resetcom11CREATOR_KEY", calls, none)
     call.open64(0x30, {{s0, 0}, {s1, 0x10}, {ra, 0x20}});
     {
         {
-            const uint64_t a0Value = call.reg64(a0);
+            const uint64_t resetObj = call.reg64(a0);
             const uint64_t a1Value = call.reg64(a1);
-            as<ResetObj>(static_cast<uint32_t>(a0Value))->vtable = sym::o_vt_8resetcom.address;
-            const uint64_t s0Value = a0Value;
+            as<ResetObj>(static_cast<uint32_t>(resetObj))->vtable = sym::o_vt_8resetcom.address;
+            const uint64_t s0Value = resetObj;
             self = static_cast<uint32_t>(s0Value);
             const uint64_t s1Value = a1Value;
             call.leave(v0, sym::o_vt_8resetcom.address);
@@ -161,21 +161,21 @@ TMB_ROUTINE(0x1ec790, "writeKeys__8resetcomPc", calls, none)
     }
     call.open64(0xa0, {{s7, 0x70}, {s1, 0x10}, {fp, 0x80}, {s6, 0x60}, {s5, 0x50}, {s4, 0x40}, {s3, 0x30}, {s2, 0x20}, {s0, 0}, {ra, 0x90}});
     {
-        const uint64_t a1Value = call.reg64(a1);
-        const uint32_t a0Value = static_cast<uint32_t>(a1Value) + 8;
-        const uint32_t a1Value2 = static_cast<uint32_t>(a1Value) + 0xc;
-        const uint32_t a2Value = static_cast<uint32_t>(a1Value) + 0x10;
-        const uint32_t a3Value = static_cast<uint32_t>(a1Value) + 0x14;
-        // type: a1Value ResetKey
-        as<ResetKey>(static_cast<uint32_t>(a1Value))->size = 0x18u;
-        as<ResetKey>(static_cast<uint32_t>(a1Value))->type = 2u;
+        const uint64_t resetKey4 = call.reg64(a1);
+        const uint32_t a0Value = static_cast<uint32_t>(resetKey4) + 8;
+        const uint32_t a1Value2 = static_cast<uint32_t>(resetKey4) + 0xc;
+        const uint32_t a2Value = static_cast<uint32_t>(resetKey4) + 0x10;
+        const uint32_t a3Value = static_cast<uint32_t>(resetKey4) + 0x14;
+        // type: resetKey4 ResetKey
+        as<ResetKey>(static_cast<uint32_t>(resetKey4))->size = 0x18u;
+        as<ResetKey>(static_cast<uint32_t>(resetKey4))->type = 2u;
         call.leave(v0, 2);
         call.leave(a0, a0Value);
         call.leave(a1, a1Value2);
         call.leave(a2, a2Value);
         call.leave(a3, a3Value);
         call.leave(s1, 0x18);
-        call.leave64(s7, a1Value);
+        call.leave64(s7, resetKey4);
         call.leave(fp, 0);
     }
     if (call.callGuest(8, kViewGetBgColor, kAfterViewGetBgColor)) return;
@@ -286,20 +286,20 @@ afterPlightGetParaLight:
         const uint32_t size4 = as<ResetKey>(call.reg(s0))->size;
         f[0] = call.read<uint32_t>(0x4fa7a4); // 1.4f
         const uint32_t s6Value3 = call.reg(s6) + size4;
-        const uint32_t s0Value = call.reg(s7) + s6Value3;
-        // type: s0Value ResetObj 0x100
-        as<ResetObj>(s0Value - 0x100)->todKeySize = 0xa14u;
-        const uint32_t a0Value4 = s0Value + 0xc;
-        as<ResetObj>(s0Value - 0x100)->todKeyType = 7u;
-        const uint32_t a1Value5 = s0Value + 0x10;
-        as<ResetObj>(s0Value - 0x100)->todVersion = f[0];
-        const uint32_t a2Value4 = s0Value + 0x14;
+        const uint32_t resetObj = call.reg(s7) + s6Value3;
+        // type: resetObj ResetObj 0x100
+        as<ResetObj>(resetObj - 0x100)->todKeySize = 0xa14u;
+        const uint32_t a0Value4 = resetObj + 0xc;
+        as<ResetObj>(resetObj - 0x100)->todKeyType = 7u;
+        const uint32_t a1Value5 = resetObj + 0x10;
+        as<ResetObj>(resetObj - 0x100)->todVersion = f[0];
+        const uint32_t a2Value4 = resetObj + 0x14;
         call.leave(v0, size4);
         call.leave(v1, 7);
         call.leave(a0, a0Value4);
         call.leave(a1, a1Value5);
         call.leave(a2, a2Value4);
-        call.leave(s0, s0Value);
+        call.leave(s0, resetObj);
         call.leave(s6, s6Value3);
     }
     if (call.callGuest(8, kViewGetTOD, kAfterViewGetTOD)) return;
@@ -319,7 +319,7 @@ TMB_RESUMES(0x1ec790, 0x1ec7e8u, 0x1ec80cu, 0x1ec848u, 0x1ec878u, 0x1ec894u, 0x1
 // = %d\n", version, creator (doubles by fptodp), keys + 0x14) as a tail call.
 TMB_ROUTINE(0x1ec920, "write__8resetcomPc", calls, none)
 {
-    uint64_t a0Value;
+    uint64_t resetCom;
     uint64_t writeKeysDelta;
     uint32_t writeKeysFn;
     enum
@@ -349,44 +349,44 @@ TMB_ROUTINE(0x1ec920, "write__8resetcomPc", calls, none)
     call.open64(0x50, {{s3, 0x30}, {s2, 0x20}, {s1, 0x10}, {s0, 0}, {ra, 0x40}});
     {
         f[1] = 0x40000000u;
-        const uint64_t a1Value = call.reg64(a1);
-        // type: a1Value ResetObj
-        const uint32_t a1Value2 = static_cast<uint32_t>(a1Value) + 0xc;
-        a0Value = call.reg64(a0);
+        const uint64_t resetObj = call.reg64(a1);
+        // type: resetObj ResetObj
+        const uint32_t a1Value2 = static_cast<uint32_t>(resetObj) + 0xc;
+        resetCom = call.reg64(a0);
         f[0] = call.read<uint32_t>(0x4fa7a8); // 1.2631e+09f
-        f[2] = as<ResetCom>(static_cast<uint32_t>(a0Value))->creator;
+        f[2] = as<ResetCom>(static_cast<uint32_t>(resetCom))->creator;
         f[2] = bozo::ps2f::fromInt(f[2]);
-        as<ResetObj>(static_cast<uint32_t>(a1Value))->fileVersion = f[1];
-        as<ResetObj>(static_cast<uint32_t>(a1Value))->magic = f[0];
-        const uint32_t vt_reset = as<ResetCom>(static_cast<uint32_t>(a0Value))->vtable;
+        as<ResetObj>(static_cast<uint32_t>(resetObj))->fileVersion = f[1];
+        as<ResetObj>(static_cast<uint32_t>(resetObj))->magic = f[0];
+        const uint32_t vt_reset = as<ResetCom>(static_cast<uint32_t>(resetCom))->vtable;
         // type: vt_reset Vt_reset
-        as<ResetObj>(static_cast<uint32_t>(a1Value))->fileCreator = f[2];
-        as<ResetCom>(static_cast<uint32_t>(a0Value))->version = f[1];
+        as<ResetObj>(static_cast<uint32_t>(resetObj))->fileCreator = f[2];
+        as<ResetCom>(static_cast<uint32_t>(resetCom))->version = f[1];
         writeKeysFn = as<Vt_reset>(vt_reset)->writeKeysFn;
         writeKeysDelta = static_cast<uint64_t>(static_cast<int16_t>(as<Vt_reset>(vt_reset)->writeKeysDelta));
         call.leave(at, 0x40000000);
         call.leave(v0, writeKeysFn);
         call.leave(v1, vt_reset);
         call.leave(a1, a1Value2);
-        call.leave64(s0, a0Value);
-        call.leave64(s2, a1Value);
+        call.leave64(s0, resetCom);
+        call.leave64(s2, resetObj);
     }
     {
         const uint32_t target = writeKeysFn;
-        call.leave(a0, static_cast<uint32_t>(a0Value) + static_cast<uint32_t>(writeKeysDelta));
+        call.leave(a0, static_cast<uint32_t>(resetCom) + static_cast<uint32_t>(writeKeysDelta));
         if (call.callGuest(8, target, 0x1ec97c)) return;
     }
 afterWriteKeys:
     {
         f[12] = as<ResetCom>(call.reg(s0))->version;
         const uint32_t s3Value = call.reg(v0) + 0xc;
-        const uint32_t a0Value2 = call.reg(s2) + s3Value;
+        const uint32_t resetKey = call.reg(s2) + s3Value;
         const uint32_t s3Value2 = call.reg(v0) + 0x14;
-        // type: a0Value2 ResetKey
-        as<ResetKey>(a0Value2)->size = 8u;
-        as<ResetKey>(a0Value2)->type = 1u;
+        // type: resetKey ResetKey
+        as<ResetKey>(resetKey)->size = 8u;
+        as<ResetKey>(resetKey)->type = 1u;
         call.leave(v1, 8);
-        call.leave(a0, a0Value2);
+        call.leave(a0, resetKey);
         call.leave(a1, 1);
         call.leave(s0, 0x4f31f0u);
         call.leave(s3, s3Value2);
@@ -477,16 +477,16 @@ TMB_ROUTINE(0x1ec9e0, "readKey__8resetcomPc", calls, none)
     }
     call.open64(0x70, {{s0, 0}, {ra, 0x60}, {s5, 0x50}, {s4, 0x40}, {s3, 0x30}, {s2, 0x20}, {s1, 0x10}});
     {
-        const uint64_t a1Value = call.reg64(a1);
-        // type: a1Value ResetKey
-        const uint32_t type2 = as<ResetKey>(static_cast<uint32_t>(a1Value))->type;
+        const uint64_t resetKey = call.reg64(a1);
+        // type: resetKey ResetKey
+        const uint32_t type2 = as<ResetKey>(static_cast<uint32_t>(resetKey))->type;
         const uint32_t a0Value = type2 - 0x2;
         v1Value = wide(a0Value) < 0x7ull;
         call.leave(v0, type2);
         call.leave(v1, v1Value);
         call.leave(a0, a0Value);
         call.leave(a1, 0xffffffffu);
-        call.leave64(s0, a1Value);
+        call.leave64(s0, resetKey);
     }
     if (wide(v1Value) == 0)
         goto finish;
@@ -695,9 +695,9 @@ TMB_ROUTINE(0x1ecbb0, "read__8resetcomPc", calls, none)
     call.open64(0x80, {{s5, 0x50}, {s4, 0x40}, {s3, 0x30}, {s2, 0x20}, {s1, 0x10}, {ra, 0x70}, {s6, 0x60}, {s0, 0}});
     {
         f[1] = call.read<uint32_t>(0x4fa7ac); // 1.2631e+09f
-        const uint64_t a1Value = call.reg64(a1);
-        f[0] = as<ResetObj>(static_cast<uint32_t>(a1Value))->magic;
-        call.leave64(s2, a1Value);
+        const uint64_t resetObj = call.reg64(a1);
+        f[0] = as<ResetObj>(static_cast<uint32_t>(resetObj))->magic;
+        call.leave64(s2, resetObj);
         call.leave(s3, 0xc);
         call.leave(s4, 0);
         call.leave(s5, 0);
@@ -923,10 +923,10 @@ TMB_ROUTINE(0x1ecd70, "update__8resetcom", calls, none)
     call.open64(0x40, {{s0, 0}, {ra, 0x30}, {s2, 0x20}, {s1, 0x10}});
     {
         {
-            const uint64_t a0Value = call.reg64(a0);
-            as<ResetObj>(static_cast<uint32_t>(a0Value))->buffer = static_cast<uint32_t>(a0Value);
-            creator = as<ResetObj>(static_cast<uint32_t>(a0Value))->creator;
-            const uint64_t s0Value = a0Value;
+            const uint64_t resetObj = call.reg64(a0);
+            as<ResetObj>(static_cast<uint32_t>(resetObj))->buffer = static_cast<uint32_t>(resetObj);
+            creator = as<ResetObj>(static_cast<uint32_t>(resetObj))->creator;
+            const uint64_t s0Value = resetObj;
             self = static_cast<uint32_t>(s0Value);
             call.leave(v1, creator);
             call.leave64(s0, s0Value);

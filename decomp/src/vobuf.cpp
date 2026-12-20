@@ -153,10 +153,10 @@ clearTag:
     call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(a1), static_cast<uint32_t>(v0Value)));
     {
         const uint32_t a1Value = call.reg(a1) + 1;
-        const uint32_t v0Value2 = call.reg(v1) + call.reg(a2);
+        const uint32_t voTag = call.reg(v1) + call.reg(a2);
         v1Value = static_cast<int64_t>(wide(a1Value)) < static_cast<int64_t>(call.reg64(a3));
-        as<VoTag>(v0Value2)->status = 0;
-        call.leave(v0, v0Value2);
+        as<VoTag>(voTag)->status = 0;
+        call.leave(v0, voTag);
         call.leave(v1, v1Value);
         call.leave(a1, a1Value);
     }
@@ -229,14 +229,14 @@ disableInterrupts:
     }
     call.leave64(a3, bozo::mult(ctx->hi, ctx->lo, voBuf2, static_cast<uint32_t>(v0Value)));
     {
-        const uint32_t v1Value = call.reg(a3) + call.reg(a2);
-        as<VoTag>(v1Value)->status = 2u;
+        const uint32_t voTag = call.reg(a3) + call.reg(a2);
+        as<VoTag>(voTag)->status = 2u;
         const uint32_t voBuf3 = element<&GameData::voBuf>(call.reg(a1) + 0xc);
         voBuf4 = element<&GameData::voBuf>(call.reg(a1) + 0x10);
-        const uint32_t v0Value2 = voBuf3 + 1;
-        element<&GameData::voBuf>(call.reg(a1) + 0xc) = v0Value2;
-        call.leave(v0, v0Value2);
-        call.leave(v1, v1Value);
+        const uint32_t voBuf6 = voBuf3 + 1;
+        element<&GameData::voBuf>(call.reg(a1) + 0xc) = voBuf6;
+        call.leave(v0, voBuf6);
+        call.leave(v1, voTag);
         call.leave(a0, voBuf4);
     }
     if (wide(voBuf4) == 0)

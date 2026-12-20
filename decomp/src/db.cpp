@@ -149,9 +149,9 @@ afterDbsRelocateViaPtrListFile:
     call.leave(v0, call.reg(s0) << 2);
 nextGlobal:
     {
-        const uint32_t v0Value = call.reg(s2) + call.reg(v0);
+        const uint32_t hierHeadRef = call.reg(s2) + call.reg(v0);
         const uint32_t s0Value = call.reg(s0) + 1;
-        const uint32_t head = as<HierHeadRef>(v0Value)->head;
+        const uint32_t head = as<HierHeadRef>(hierHeadRef)->head;
         const uint32_t word = as<hierhead>(head)->word;
         v0Value2 = wide(word) & 0x3full;
         const uint64_t s3Value = call.reg64(s3);
@@ -194,10 +194,10 @@ nextNode:
     {
         as<DbInitDbFrame>(call.sp())->traverseX = 0;
         as<DbInitDbFrame>(call.sp())->traverseY = 0;
-        const uint32_t v0Value3 = call.reg(s2) + call.reg(a0);
+        const uint32_t hierHeadRef2 = call.reg(s2) + call.reg(a0);
         const uint32_t a0Value = call.reg(a0) + 4;
         const uint32_t s0Value2 = call.reg(s0) + 1;
-        const uint32_t head2 = as<HierHeadRef>(v0Value3)->head;
+        const uint32_t head2 = as<HierHeadRef>(hierHeadRef2)->head;
         const uint32_t a0Value2 = call.reg(s1) + a0Value;
         as<DbInitDbFrame>(call.sp())->traverseZ = 0;
         const uint32_t a1Value = call.reg(s5) - 0x598;
@@ -358,15 +358,15 @@ TMB_ROUTINE(0x11fa68, "dbProcInteractive__FP9_hierheadP8_fvectorPA3_f", calls, n
     {
         const uint64_t a2Value = call.reg64(a2);
         const uint64_t a1Value = call.reg64(a1);
-        const uint64_t a0Value = call.reg64(a0);
-        const uint32_t word = as<hierhead>(static_cast<uint32_t>(a0Value))->word;
+        const uint64_t hierhead2 = call.reg64(a0);
+        const uint32_t word = as<hierhead>(static_cast<uint32_t>(hierhead2))->word;
         a2Value2 = word >> 18;
         call.leave(a0, word);
         call.leave(a2, a2Value2);
         call.leave64(a3, a1Value);
         call.leave64(t0, a2Value);
         call.leave(t1, word);
-        call.leave64(s0, a0Value);
+        call.leave64(s0, hierhead2);
     }
     if (wide(a2Value2) != 0)
         goto idNotZero;

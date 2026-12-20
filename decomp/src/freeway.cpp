@@ -472,11 +472,11 @@ TMB_ROUTINE(0x12d950, "updateCraneAnim__7Freeway", calls, none)
     }
     call.open64(0x30, {{s1, 0x10}, {ra, 0x20}, {s0, 0}});
     {
-        const uint64_t a0Value = call.reg64(a0);
-        craneRunning = as<Freeway>(static_cast<uint32_t>(a0Value))->craneRunning;
+        const uint64_t freeway = call.reg64(a0);
+        craneRunning = as<Freeway>(static_cast<uint32_t>(freeway))->craneRunning;
         const uint64_t savedRa = as<FreewayUpdateCraneAnimFrame>(call.sp())->savedRa;
         call.leave(v0, craneRunning);
-        call.leave64(s1, a0Value);
+        call.leave64(s1, freeway);
         call.leave64(ra, savedRa);
     }
     if (wide(craneRunning) == 0)
@@ -767,15 +767,15 @@ TMB_ROUTINE(0x12da30, "updateTrainWreck__7Freeway", calls, none)
     call.open64(0x130, {{s3, 0xb0}, {ra, 0x110}, {fp, 0x100}, {s7, 0xf0}, {s6, 0xe0}, {s5, 0xd0}, {s4, 0xc0}, {s2, 0xa0}, {s1, 0x90}, {s0, 0x80}});
     {
         {
-            const uint32_t v0Value = call.sp() + offsetof(FreewayUpdateTrainWreckFrame, firstTrainHandle);
-            const uint64_t a0Value = call.reg64(a0);
-            // type: a0Value Freeway
+            const uint32_t trainHandles3 = call.sp() + offsetof(FreewayUpdateTrainWreckFrame, firstTrainHandle);
+            const uint64_t freeway = call.reg64(a0);
+            // type: freeway Freeway
             as<FreewayUpdateTrainWreckFrame>(call.sp())->savedF20 = f[20];
-            as<FreewayUpdateTrainWreckFrame>(call.sp())->trainHandles = v0Value;
-            const uint64_t s3Value = a0Value;
+            as<FreewayUpdateTrainWreckFrame>(call.sp())->trainHandles = trainHandles3;
+            const uint64_t s3Value = freeway;
             self = static_cast<uint32_t>(s3Value);
-            call.leave(v0, v0Value);
-            call.leave(a0, v0Value);
+            call.leave(v0, trainHandles3);
+            call.leave(a0, trainHandles3);
             call.leave(a1, 0x17dd);
             call.leave(a2, 0);
             call.leave(a3, 0);
@@ -831,11 +831,11 @@ afterBlowDebris:
     {
         const uint32_t game2 = sdata->game;
         const uint64_t v0Value2 = 0x160000ull | 0x3070ull;
-        const uint32_t v1Value = game2 + static_cast<uint32_t>(v0Value2);
+        const uint32_t vehicle = game2 + static_cast<uint32_t>(v0Value2);
         const uint64_t s0Value2 = call.reg64(s0);
-        as<Vehicle>(v1Value)->prevOrientationR0Y = 1u;
+        as<Vehicle>(vehicle)->prevOrientationR0Y = 1u;
         call.leave64(v0, v0Value2);
-        call.leave(v1, v1Value);
+        call.leave(v1, vehicle);
         call.leave64(a0, s0Value2);
         call.leave(a1, 0);
         call.leave(a2, 0x41);
@@ -960,9 +960,9 @@ windowChecked:
         const uint32_t s0Value3 = call.reg(s0) + 0xc;
         s2Value = call.reg(s2) - 0x1;
         const uint64_t v0Value3 = wide(trainInWindow) | call.reg64(v1);
-        const uint32_t v0Value4 = 0 < v0Value3;
-        as<Freeway>(self)->trainInWindow = v0Value4;
-        call.leave(v0, v0Value4);
+        const uint32_t trainInWindow2 = 0 < v0Value3;
+        as<Freeway>(self)->trainInWindow = trainInWindow2;
+        call.leave(v0, trainInWindow2);
         call.leave(s0, s0Value3);
         call.leave(s1, s1Value4);
         call.leave(s2, s2Value);
@@ -1015,11 +1015,11 @@ wrecked:
         call.leave(s2, 0);
     }
     {
-        const uint32_t a3Value2 = self + 0x18;
-        as<FreewayUpdateTrainWreckFrame>(call.sp())->trainFlags = a3Value2;
+        const uint32_t trainFlags2 = self + 0x18;
+        as<FreewayUpdateTrainWreckFrame>(call.sp())->trainFlags = trainFlags2;
         const uint32_t trainHandles2 = as<FreewayUpdateTrainWreckFrame>(call.sp())->trainHandles;
         call.leave(v1, trainHandles2);
-        call.leave(a3, a3Value2);
+        call.leave(a3, trainFlags2);
     }
 nextTrain:
     call.leave(v0, 0xc);
@@ -1095,12 +1095,12 @@ afterAnimationGetCurrentFrame4:
     if (bozo::fcond(ctx))
         goto trainAdvance;
     {
-        const uint32_t a1Value = call.reg(s2) << 4;
+        const uint32_t carTableOffset = call.reg(s2) << 4;
         const uint32_t s4Value = call.sp() + offsetof(FreewayUpdateTrainWreckFrame, puffFrames);
-        as<FreewayUpdateTrainWreckFrame>(call.sp())->carTableOffset = a1Value;
+        as<FreewayUpdateTrainWreckFrame>(call.sp())->carTableOffset = carTableOffset;
         const uint32_t s7Value = call.sp() + offsetof(FreewayUpdateTrainWreckFrame, popFrames);
-        const uint32_t s5Value = a1Value + s4Value;
-        call.leave(a1, a1Value);
+        const uint32_t s5Value = carTableOffset + s4Value;
+        call.leave(a1, carTableOffset);
         call.leave(s0, 0);
         call.leave(s4, s4Value);
         call.leave(s5, s5Value);

@@ -80,11 +80,11 @@ TMB_ROUTINE(0x125860, "UpdateDriveIn__7DriveIn", calls, none)
     }
     call.open64(0x10, {{ra, 0}});
     {
-        const uint64_t a0Value = call.reg64(a0);
-        fallen = as<DriveIn>(static_cast<uint32_t>(a0Value))->fallen;
+        const uint64_t driveIn = call.reg64(a0);
+        fallen = as<DriveIn>(static_cast<uint32_t>(driveIn))->fallen;
         const uint64_t savedRa = as<DriveInUpdateDriveInFrame>(call.sp())->savedRa;
         call.leave(v0, fallen);
-        call.leave64(a2, a0Value);
+        call.leave64(a2, driveIn);
         call.leave64(ra, savedRa);
     }
     if (wide(fallen) != 0)
@@ -216,19 +216,19 @@ TMB_ROUTINE(0x125758, "InitDriveInAfter__7DriveIn", calls, none)
     call.open64(0x30, {{s0, 0}, {ra, 0x10}});
     {
         as<DriveInInitDriveInAfterFrame>(call.sp())->savedF20 = f[20];
-        const uint64_t a0Value = call.reg64(a0);
-        const uint32_t a0Value2 = static_cast<uint32_t>(a0Value) + 0x30;
+        const uint64_t driveIn = call.reg64(a0);
+        const uint32_t a0Value2 = static_cast<uint32_t>(driveIn) + 0x30;
         f[20] = 0;
-        as<DriveIn>(static_cast<uint32_t>(a0Value))->falling = 0;
-        as<DriveIn>(static_cast<uint32_t>(a0Value))->fallen = 0;
+        as<DriveIn>(static_cast<uint32_t>(driveIn))->falling = 0;
+        as<DriveIn>(static_cast<uint32_t>(driveIn))->fallen = 0;
         f[12] = f[20];
-        as<DriveIn>(static_cast<uint32_t>(a0Value))->legHit0 = 0;
+        as<DriveIn>(static_cast<uint32_t>(driveIn))->legHit0 = 0;
         f[13] = f[20];
-        as<DriveIn>(static_cast<uint32_t>(a0Value))->legHit1 = 0;
+        as<DriveIn>(static_cast<uint32_t>(driveIn))->legHit1 = 0;
         f[14] = f[20];
-        as<DriveIn>(static_cast<uint32_t>(a0Value))->legHit2 = 0;
+        as<DriveIn>(static_cast<uint32_t>(driveIn))->legHit2 = 0;
         call.leave(a0, a0Value2);
-        call.leave64(s0, a0Value);
+        call.leave64(s0, driveIn);
     }
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector1)) return;
 afterMathfSetFVector1:

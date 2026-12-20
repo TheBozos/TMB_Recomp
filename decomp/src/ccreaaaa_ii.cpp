@@ -82,13 +82,13 @@ TMB_ROUTINE(0x1d5190, "hierDmaHandler__Fi", calls, none)
     }
     call.open64(0x30, {{ra, 0x20}, {fp, 0x10}});
     {
-        const uint64_t fpValue = call.reg64(sp);
-        as<HierDmaHandlerFrame>(static_cast<uint32_t>(fpValue))->channel = call.reg(a0);
-        channel = as<HierDmaHandlerFrame>(static_cast<uint32_t>(fpValue))->channel;
+        const uint64_t hierDmaHandlerFrame = call.reg64(sp);
+        as<HierDmaHandlerFrame>(static_cast<uint32_t>(hierDmaHandlerFrame))->channel = call.reg(a0);
+        channel = as<HierDmaHandlerFrame>(static_cast<uint32_t>(hierDmaHandlerFrame))->channel;
         v1Value = kVif1Channel;
         call.leave(v0, channel);
         call.leave(v1, v1Value);
-        call.leave64(fp, fpValue);
+        call.leave64(fp, hierDmaHandlerFrame);
     }
     if (wide(channel) != wide(v1Value))
         goto notVif1;

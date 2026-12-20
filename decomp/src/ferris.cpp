@@ -121,17 +121,17 @@ TMB_ROUTINE(0x12a3c8, "InitFerrisWheelAfter__11FerrisWheel", calls, none)
     // type: a0 FerrisWheel
     {
         as<FerrisWheelInitFerrisWheelAfterFrame>(call.sp())->savedF20 = f[20];
-        const uint64_t a0Value = call.reg64(a0);
+        const uint64_t ferrisWheel = call.reg64(a0);
         f[20] = 0;
-        const uint32_t a0Value2 = static_cast<uint32_t>(a0Value) + 0x20;
+        const uint32_t a0Value2 = static_cast<uint32_t>(ferrisWheel) + 0x20;
         f[12] = f[20];
-        as<FerrisWheel>(static_cast<uint32_t>(a0Value))->running = 0;
+        as<FerrisWheel>(static_cast<uint32_t>(ferrisWheel))->running = 0;
         f[13] = f[20];
-        as<FerrisWheel>(static_cast<uint32_t>(a0Value))->stopped = 0;
+        as<FerrisWheel>(static_cast<uint32_t>(ferrisWheel))->stopped = 0;
         f[14] = f[20];
-        as<FerrisWheel>(static_cast<uint32_t>(a0Value))->falling = 0;
+        as<FerrisWheel>(static_cast<uint32_t>(ferrisWheel))->falling = 0;
         call.leave(a0, a0Value2);
-        call.leave64(s0, a0Value);
+        call.leave64(s0, ferrisWheel);
     }
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector1)) return;
 afterMathfSetFVector1:
@@ -319,18 +319,18 @@ TMB_ROUTINE(0x12aa98, "UpdateFalling__11FerrisWheel", calls, none)
     {
         f[1] = call.read<uint32_t>(0x4f7e54); // 0.015f
         const uint64_t a2Value = call.reg64(sp);
-        const uint64_t a0Value = call.reg64(a0);
-        const uint32_t a1Value = static_cast<uint32_t>(a0Value) + 0x30;
+        const uint64_t ferrisWheel = call.reg64(a0);
+        const uint32_t a1Value = static_cast<uint32_t>(ferrisWheel) + 0x30;
         as<FerrisWheelUpdateFallingFrame>(call.sp())->savedF20 = f[20];
-        f[0] = std::bit_cast<uint32_t>(as<FerrisWheel>(static_cast<uint32_t>(a0Value))->move[0].z);
-        const uint32_t cs = as<FerrisWheel>(static_cast<uint32_t>(a0Value))->cs;
+        f[0] = std::bit_cast<uint32_t>(as<FerrisWheel>(static_cast<uint32_t>(ferrisWheel))->move[0].z);
+        const uint32_t cs = as<FerrisWheel>(static_cast<uint32_t>(ferrisWheel))->cs;
         f[0] = bozo::fsub(ctx, f[0], f[1]);
         const uint32_t a0Value2 = cs + 0x20;
-        as<FerrisWheel>(static_cast<uint32_t>(a0Value))->move[0].z = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
+        as<FerrisWheel>(static_cast<uint32_t>(ferrisWheel))->move[0].z = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
         call.leave(a0, a0Value2);
         call.leave(a1, a1Value);
         call.leave64(a2, a2Value);
-        call.leave64(s0, a0Value);
+        call.leave64(s0, ferrisWheel);
     }
     if (call.callGuest(8, kTransform1da298, kAfterTransform)) return;
 afterTransform:
@@ -622,22 +622,22 @@ TMB_ROUTINE(0x12a580, "UpdateFerrisWheel__11FerrisWheel", calls, none)
     {
         const uint64_t a0Value = call.reg64(a0);
         as<FerrisWheelUpdateFerrisWheelFrame>(call.sp())->savedF20 = f[20];
-        const uint64_t a3Value = call.read<uint64_t>(0x4e0000u + 0x5100);
-        const uint64_t t0Value = call.read<uint64_t>(0x4e5100u + 8);
-        const uint64_t v0Value = call.read<uint64_t>(0x4e0000u + 0x5110);
-        const uint64_t a1Value = call.read<uint64_t>(0x4e5110u + 8);
+        const uint64_t firstPoint2 = call.read<uint64_t>(0x4e0000u + 0x5100);
+        const uint64_t firstPointHigh = call.read<uint64_t>(0x4e5100u + 8);
+        const uint64_t secondPoint2 = call.read<uint64_t>(0x4e0000u + 0x5110);
+        const uint64_t secondPointHigh = call.read<uint64_t>(0x4e5110u + 8);
         const uint32_t game = sdata->game;
-        as<FerrisWheelUpdateFerrisWheelFrame>(call.sp())->firstPoint = a3Value;
-        as<FerrisWheelUpdateFerrisWheelFrame>(call.sp())->firstPointHigh = t0Value;
-        as<FerrisWheelUpdateFerrisWheelFrame>(call.sp())->secondPoint = v0Value;
-        as<FerrisWheelUpdateFerrisWheelFrame>(call.sp())->secondPointHigh = a1Value;
-        call.leave64(v0, v0Value);
+        as<FerrisWheelUpdateFerrisWheelFrame>(call.sp())->firstPoint = firstPoint2;
+        as<FerrisWheelUpdateFerrisWheelFrame>(call.sp())->firstPointHigh = firstPointHigh;
+        as<FerrisWheelUpdateFerrisWheelFrame>(call.sp())->secondPoint = secondPoint2;
+        as<FerrisWheelUpdateFerrisWheelFrame>(call.sp())->secondPointHigh = secondPointHigh;
+        call.leave64(v0, secondPoint2);
         call.leave(v1, 0x4e0000);
         call.leave(a0, game);
-        call.leave64(a1, a1Value);
+        call.leave64(a1, secondPointHigh);
         call.leave(a2, 0x4e5110u);
-        call.leave64(a3, a3Value);
-        call.leave64(t0, t0Value);
+        call.leave64(a3, firstPoint2);
+        call.leave64(t0, firstPointHigh);
         call.leave64(s0, a0Value);
     }
     if (call.callGuest(8, kInitTakeHitInfo, kAfterInitTakeHitInfo1)) return;
@@ -673,14 +673,14 @@ afterUpdateFerrisWheelSound:
         const uint32_t cs2 = as<FerrisWheel>(call.reg(s0))->cs;
         const uint32_t v0Value3 = stage << 4;
         f[4] = 0;
-        const uint32_t v0Value4 = call.reg(s0) + v0Value3;
+        const uint32_t fVector = call.reg(s0) + v0Value3;
         // type: cs2 HierCsPool
         f[2] = as<HierCsPool>(cs2)->positionY;
-        f[1] = std::bit_cast<uint32_t>(as<FVector>(v0Value4 + 0x50)->y);
-        f[3] = std::bit_cast<uint32_t>(as<FVector>(v0Value4 + 0x50)->x);
+        f[1] = std::bit_cast<uint32_t>(as<FVector>(fVector + 0x50)->y);
+        f[3] = std::bit_cast<uint32_t>(as<FVector>(fVector + 0x50)->x);
         f[13] = bozo::fsub(ctx, f[1], f[2]);
         f[0] = as<HierCsPool>(cs2)->positionX;
-        call.leave(v0, v0Value4);
+        call.leave(v0, fVector);
         call.leave(v1, cs2);
     }
     bozo::fcompare(ctx, bozo::ps2f::eq(f[13], f[4]));
@@ -812,10 +812,10 @@ afterMathfManhatDist2D:
         goto afterTerminateFerrisWheelSound;
     {
         const uint32_t stage5 = as<FerrisWheel>(call.reg(s0))->stage;
-        const uint32_t v0Value6 = stage5 + 1;
-        v1Value = static_cast<int64_t>(wide(v0Value6)) < 4;
-        as<FerrisWheel>(call.reg(s0))->stage = v0Value6;
-        call.leave(v0, v0Value6);
+        const uint32_t stage6 = stage5 + 1;
+        v1Value = static_cast<int64_t>(wide(stage6)) < 4;
+        as<FerrisWheel>(call.reg(s0))->stage = stage6;
+        call.leave(v0, stage6);
         call.leave(v1, v1Value);
     }
     if (wide(v1Value) != 0)
@@ -1009,11 +1009,11 @@ afterInitTakeHitInfo2:
         const uint64_t a0Value11 = call.reg64(sp);
         as<TakeHitDat>(call.reg(v0))->special = 0;
         const uint64_t s2Value2 = call.reg64(s2);
-        const uint32_t v1Value4 = cs12 + 0x10;
-        as<TakeHitDat>(call.reg(v0))->point = v1Value4;
-        call.leave(v1, v1Value4);
+        const uint32_t point = cs12 + 0x10;
+        as<TakeHitDat>(call.reg(v0))->point = point;
+        call.leave(v1, point);
         call.leave64(a0, a0Value11);
-        call.leave(a1, v1Value4);
+        call.leave(a1, point);
         call.leave64(a2, s2Value2);
     }
     if (call.callGuest(8, kMathfSubVector, kAfterMathfSubVector1)) return;
@@ -1084,11 +1084,11 @@ afterInitTakeHitInfo3:
         const uint64_t s2Value3 = call.reg64(s2);
         as<TakeHitDat>(call.reg(v0))->special = 0;
         const uint64_t a0Value14 = call.reg64(sp);
-        const uint32_t v1Value5 = cs15 + 0x10;
-        as<TakeHitDat>(call.reg(v0))->point = v1Value5;
-        call.leave(v1, v1Value5);
+        const uint32_t point2 = cs15 + 0x10;
+        as<TakeHitDat>(call.reg(v0))->point = point2;
+        call.leave(v1, point2);
         call.leave64(a0, a0Value14);
-        call.leave(a1, v1Value5);
+        call.leave(a1, point2);
         call.leave64(a2, s2Value3);
     }
     if (call.callGuest(8, kMathfSubVector, kAfterMathfSubVector2)) return;

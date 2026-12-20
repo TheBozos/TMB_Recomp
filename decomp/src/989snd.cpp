@@ -718,16 +718,16 @@ TMB_ROUTINE(0x1bbd20, "snd_SetSoundParams_CB", calls, none)
     snd989_wrap(call, 0x30, 0x20, snd989_kSendNoWait, 0x1bbd5c, [&] {
         {
             const uint32_t sp = call.sp();
-            const uint64_t a3Value = call.reg64(a3);
+            const uint64_t pan = call.reg64(a3);
             as<Snd_SetSoundParams_CBFrame>(sp)->handle = call.reg(a0);
             const uint64_t t2Value = call.reg64(t2);
             as<Snd_SetSoundParams_CBFrame>(sp)->pitchMod = call.reg(t0);
             as<Snd_SetSoundParams_CBFrame>(sp)->mask = call.reg(a1);
             const uint64_t t3Value = call.reg64(t3);
             as<Snd_SetSoundParams_CBFrame>(sp)->vol = call.reg(a2);
-            as<Snd_SetSoundParams_CBFrame>(sp)->pan = static_cast<uint32_t>(a3Value);
+            as<Snd_SetSoundParams_CBFrame>(sp)->pan = static_cast<uint32_t>(pan);
             as<Snd_SetSoundParams_CBFrame>(sp)->bend = call.reg(t1);
-            call.leave64(v0, a3Value);
+            call.leave64(v0, pan);
             call.leave64(a3, t2Value);
             call.leave64(t0, t3Value);
         }
@@ -1125,22 +1125,22 @@ TMB_ROUTINE(0x1bc6a0, "snd_PlayVAGStreamByLoc", calls, none)
         {
             const uint32_t sp = call.sp();
             const uint64_t a3Value = call.reg64(a3) & 0xffff;
-            const uint64_t t0Value = bozo::sx32(call.reg(t0) << 16) | (call.reg64(a2) & 0xffff);
-            const uint64_t t1Value = bozo::sx32(call.reg(t1) << 16) | a3Value;
+            const uint64_t packedA2T0 = bozo::sx32(call.reg(t0) << 16) | (call.reg64(a2) & 0xffff);
+            const uint64_t packedA3T1 = bozo::sx32(call.reg(t1) << 16) | a3Value;
             const uint32_t stackArg0 = as<Snd_PlayVAGStreamByLocFrame>(sp)->stackArg0;
-            const uint64_t a1Value = call.reg64(a1);
+            const uint64_t arg1 = call.reg64(a1);
             as<Snd_PlayVAGStreamByLocFrame>(sp)->arg0 = call.reg(a0);
-            as<Snd_PlayVAGStreamByLocFrame>(sp)->arg1 = static_cast<uint32_t>(a1Value);
-            as<Snd_PlayVAGStreamByLocFrame>(sp)->packedA2T0 = static_cast<uint32_t>(t0Value);
-            as<Snd_PlayVAGStreamByLocFrame>(sp)->packedA3T1 = static_cast<uint32_t>(t1Value);
+            as<Snd_PlayVAGStreamByLocFrame>(sp)->arg1 = static_cast<uint32_t>(arg1);
+            as<Snd_PlayVAGStreamByLocFrame>(sp)->packedA2T0 = static_cast<uint32_t>(packedA2T0);
+            as<Snd_PlayVAGStreamByLocFrame>(sp)->packedA3T1 = static_cast<uint32_t>(packedA3T1);
             as<Snd_PlayVAGStreamByLocFrame>(sp)->arg6 = call.reg(t2);
             as<Snd_PlayVAGStreamByLocFrame>(sp)->arg7 = call.reg(t3);
             as<Snd_PlayVAGStreamByLocFrame>(sp)->stackArgCopy = stackArg0;
-            call.leave64(v0, a1Value);
+            call.leave64(v0, arg1);
             call.leave(v1, stackArg0);
             call.leave64(a3, a3Value);
-            call.leave64(t0, t0Value);
-            call.leave64(t1, t1Value);
+            call.leave64(t0, packedA2T0);
+            call.leave64(t1, packedA3T1);
         }
         snd989_command(call, 0x2c, 7);
     });
@@ -1178,24 +1178,24 @@ TMB_ROUTINE(0x1bc728, "snd_PlayVAGStreamByLoc_CB", calls, none)
     snd989_wrap(call, 0x30, 0x20, snd989_kSendNoWait, 0x1bc784, [&] {
         {
             const uint32_t sp = call.sp();
-            const uint64_t t1Value = bozo::sx32(call.reg(t1) << 16) | (call.reg64(a3) & 0xffff);
-            const uint64_t v0Value = bozo::sx32(call.reg(t0) << 16) | (call.reg64(a2) & 0xffff);
+            const uint64_t packedA3T1 = bozo::sx32(call.reg(t1) << 16) | (call.reg64(a3) & 0xffff);
+            const uint64_t packedA2T0 = bozo::sx32(call.reg(t0) << 16) | (call.reg64(a2) & 0xffff);
             const uint32_t stackArg0 = as<Snd_PlayVAGStreamByLoc_CBFrame>(sp)->stackArg0;
-            const uint64_t a1Value = call.reg64(a1);
+            const uint64_t arg1 = call.reg64(a1);
             as<Snd_PlayVAGStreamByLoc_CBFrame>(sp)->arg0 = call.reg(a0);
             const uint32_t callback = as<Snd_PlayVAGStreamByLoc_CBFrame>(sp)->callback;
             const uint64_t data = as<Snd_PlayVAGStreamByLoc_CBFrame>(sp)->data;
-            as<Snd_PlayVAGStreamByLoc_CBFrame>(sp)->arg1 = static_cast<uint32_t>(a1Value);
-            as<Snd_PlayVAGStreamByLoc_CBFrame>(sp)->packedA2T0 = static_cast<uint32_t>(v0Value);
-            as<Snd_PlayVAGStreamByLoc_CBFrame>(sp)->packedA3T1 = static_cast<uint32_t>(t1Value);
+            as<Snd_PlayVAGStreamByLoc_CBFrame>(sp)->arg1 = static_cast<uint32_t>(arg1);
+            as<Snd_PlayVAGStreamByLoc_CBFrame>(sp)->packedA2T0 = static_cast<uint32_t>(packedA2T0);
+            as<Snd_PlayVAGStreamByLoc_CBFrame>(sp)->packedA3T1 = static_cast<uint32_t>(packedA3T1);
             as<Snd_PlayVAGStreamByLoc_CBFrame>(sp)->arg6 = call.reg(t2);
             as<Snd_PlayVAGStreamByLoc_CBFrame>(sp)->arg7 = call.reg(t3);
             as<Snd_PlayVAGStreamByLoc_CBFrame>(sp)->stackArgCopy = stackArg0;
-            call.leave64(v0, v0Value);
-            call.leave64(v1, a1Value);
+            call.leave64(v0, packedA2T0);
+            call.leave64(v1, arg1);
             call.leave(a3, callback);
             call.leave64(t0, data);
-            call.leave64(t1, t1Value);
+            call.leave64(t1, packedA3T1);
             call.leave(t4, stackArg0);
         }
         snd989_command(call, 0x2c, 7);
@@ -1908,11 +1908,11 @@ command:
         const uint32_t a0Value2 = call.reg(s0) << 4;
         const uint32_t gSndCommandReturnDef1 = element<&GameData::gSndCommandReturnDefPtr>(v0Value3);
         // type: gSndCommandReturnDef1 GSndCommandReturnDef1
-        const uint32_t a0Value3 = a0Value2 + gSndCommandReturnDef1;
-        callback = as<SndReturnDef>(a0Value3)->callback;
+        const uint32_t sndReturnDef = a0Value2 + gSndCommandReturnDef1;
+        callback = as<SndReturnDef>(sndReturnDef)->callback;
         call.leave(v0, 0x480000);
         call.leave(v1, gSndCommandReturnDef1);
-        call.leave(a0, a0Value3);
+        call.leave(a0, sndReturnDef);
         call.leave(a3, callback);
         call.leave64(t0, s1Value2);
     }
@@ -2702,11 +2702,11 @@ fill:
         const uint32_t count4 = as<SndCommandBuffer>(sndCommandBuffer4)->count;
         const uint32_t v0Value5 = count4 << 5;
         const uint32_t v0Value6 = v0Value5 + 4;
-        const uint32_t a0Value5 = sndCommandBuffer4 + v0Value6;
-        as<SndCommand>(a0Value5)->command = call.reg(s7);
+        const uint32_t sndCommand = sndCommandBuffer4 + v0Value6;
+        as<SndCommand>(sndCommand)->command = call.reg(s7);
         call.leave(v0, v0Value6);
         call.leave(v1, v1Value5);
-        call.leave(a0, a0Value5);
+        call.leave(a0, sndCommand);
     }
     if (static_cast<int64_t>(call.reg64(s3)) <= 0)
         goto returnDef;
@@ -2714,12 +2714,12 @@ fill:
     call.move(a1, s3);
 copyArg:
     {
-        const uint32_t v0Value7 = call.read<uint32_t>(call.reg(a2));
+        const uint32_t args = call.read<uint32_t>(call.reg(a2));
         a1Value2 = call.reg(a1) - 0x1;
         const uint32_t a2Value = call.reg(a2) + 4;
-        element<&SndCommand::args>(call.reg(a0)) = v0Value7;
+        element<&SndCommand::args>(call.reg(a0)) = args;
         const uint32_t a0Value6 = call.reg(a0) + 4;
-        call.leave(v0, v0Value7);
+        call.leave(v0, args);
         call.leave(a0, a0Value6);
         call.leave(a1, a1Value2);
         call.leave(a2, a2Value);
@@ -2748,16 +2748,16 @@ returnDef:
         const uint64_t userData = as<Snd_SendIOPCommandNoWaitFrame>(call.sp())->userData;
         const uint32_t v0Value10 = count5 << 4;
         const uint64_t savedS5 = as<Snd_SendIOPCommandNoWaitFrame>(call.sp())->savedS5;
-        const uint32_t v0Value11 = v0Value10 + gSndCommandReturnDef1;
+        const uint32_t sndReturnDef = v0Value10 + gSndCommandReturnDef1;
         const uint64_t savedS4 = as<Snd_SendIOPCommandNoWaitFrame>(call.sp())->savedS4;
-        as<SndReturnDef>(v0Value11)->callback = call.reg(s6);
+        as<SndReturnDef>(sndReturnDef)->callback = call.reg(s6);
         const uint64_t savedS6 = as<Snd_SendIOPCommandNoWaitFrame>(call.sp())->savedS6;
         const uint64_t savedS3 = as<Snd_SendIOPCommandNoWaitFrame>(call.sp())->savedS3;
         const uint64_t savedS2 = as<Snd_SendIOPCommandNoWaitFrame>(call.sp())->savedS2;
         const uint64_t savedS1 = as<Snd_SendIOPCommandNoWaitFrame>(call.sp())->savedS1;
         const uint64_t savedS0 = as<Snd_SendIOPCommandNoWaitFrame>(call.sp())->savedS0;
-        as<SndReturnDef>(v0Value11)->userData = userData;
-        call.leave(v0, v0Value11);
+        as<SndReturnDef>(sndReturnDef)->userData = userData;
+        call.leave(v0, sndReturnDef);
         call.leave64(v1, userData);
         call.leave(a0, sndCommandBuffer5);
         call.leave(a1, gSndCommandReturnDef1);
@@ -3208,14 +3208,14 @@ copyArg:
         const uint32_t v1Value = call.reg(t0) + 0x7080; // gSyncSendBuffer
         const uint32_t a0Value = v0Value + call.reg(a2);
         const uint32_t a3Value = call.reg(a3) + 1;
-        const uint32_t a1Value = call.read<uint32_t>(a0Value);
+        const uint32_t gSyncSendBuffer2 = call.read<uint32_t>(a0Value);
         const uint32_t v0Value2 = v0Value + v1Value;
         v1Value2 = static_cast<int64_t>(wide(a3Value)) < static_cast<int64_t>(call.reg64(s0));
-        element<&GameData::gSyncSendBuffer>(v0Value2) = a1Value;
+        element<&GameData::gSyncSendBuffer>(v0Value2) = gSyncSendBuffer2;
         call.leave(v0, v0Value2);
         call.leave(v1, v1Value2);
         call.leave(a0, a0Value);
-        call.leave(a1, a1Value);
+        call.leave(a1, gSyncSendBuffer2);
         call.leave(a3, a3Value);
     }
     if (wide(v1Value2) != 0)

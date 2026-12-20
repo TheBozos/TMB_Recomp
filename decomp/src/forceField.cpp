@@ -105,9 +105,9 @@ TMB_ROUTINE(0x12d038, "forceFieldTakeHit__FP8_fvector", calls, none)
         theBoss = sdata->theBoss;
         const uint32_t repercussion2 = element<&GameData::repercussion>(v1Value2);
         sdata->isHit = 2u;
-        const uint32_t v0Value = repercussion2 + 2;
-        sdata->hitMemory = v0Value;
-        call.leave(v0, v0Value);
+        const uint32_t hitMemory = repercussion2 + 2;
+        sdata->hitMemory = hitMemory;
+        call.leave(v0, hitMemory);
         call.leave(v1, v1Value2);
         call.leave(a1, 2);
         call.leave(a2, theBoss);
@@ -815,12 +815,12 @@ state4:
     {
         const uint32_t theCLUT = sdata->theCLUT;
         const uint64_t v1Value4 = call.reg64(a1) & 0x1full;
-        const uint32_t v1Value5 = static_cast<uint32_t>(v1Value4) + 5;
+        const uint32_t interval_9263 = static_cast<uint32_t>(v1Value4) + 5;
         const uint32_t v0Value10 = theCLUT + 0x200;
-        sdata->interval_926 = v1Value5;
+        sdata->interval_926 = interval_9263;
         sdata->modCount_925 = 4u;
         call.leave(v0, v0Value10);
-        call.leave(v1, v1Value5);
+        call.leave(v1, interval_9263);
         call.leave(a0, 4);
     }
 setClutMod:
@@ -829,13 +829,13 @@ setClutMod:
 state5:
     {
         const uint64_t v0Value11 = call.reg64(a1) & 0x1full;
-        const uint32_t a2Value = static_cast<uint32_t>(v0Value11) + 5;
+        const uint32_t interval_926 = static_cast<uint32_t>(v0Value11) + 5;
         sdata->modCount_925 = 4u;
         v0Value12 = call.reg64(a1) < 0x2711ull;
-        sdata->interval_926 = a2Value;
+        sdata->interval_926 = interval_926;
         call.leave(v0, v0Value12);
         call.leave(v1, 4);
-        call.leave(a2, a2Value);
+        call.leave(a2, interval_926);
     }
     if (wide(v0Value12) == 0)
         goto clutMod200;
@@ -862,13 +862,13 @@ state5:
 state6:
     {
         const uint64_t v0Value13 = call.reg64(a1) & 0x1full;
-        const uint32_t a2Value2 = static_cast<uint32_t>(v0Value13) + 5;
+        const uint32_t interval_9262 = static_cast<uint32_t>(v0Value13) + 5;
         sdata->modCount_925 = 4u;
         v0Value14 = call.reg64(a1) < 0x36b1ull;
-        sdata->interval_926 = a2Value2;
+        sdata->interval_926 = interval_9262;
         call.leave(v0, v0Value14);
         call.leave(v1, 4);
-        call.leave(a2, a2Value2);
+        call.leave(a2, interval_9262);
     }
     if (wide(v0Value14) != 0)
         goto state6Low;
@@ -938,11 +938,11 @@ state7:
         const uint32_t hierswitch3 = sdata->bossShieldModelSwitch;
         // type: hierswitch3 hierswitch
         const uint32_t v1Value9 = call.reg64(a1) < 0x1f41ull;
-        const uint64_t v1Value10 = wide(v1Value9) ^ 0x1ull;
+        const uint64_t selected = wide(v1Value9) ^ 0x1ull;
         a0Value2 = call.reg64(a1) < 0xfa1ull;
-        as<hierswitch>(hierswitch3)->selected = static_cast<uint32_t>(v1Value10);
+        as<hierswitch>(hierswitch3)->selected = static_cast<uint32_t>(selected);
         call.leave(v0, hierswitch3);
-        call.leave64(v1, v1Value10);
+        call.leave64(v1, selected);
         call.leave(a0, a0Value2);
     }
     if (wide(a0Value2) == 0)

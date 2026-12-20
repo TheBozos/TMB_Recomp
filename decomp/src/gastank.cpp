@@ -84,23 +84,23 @@ TMB_ROUTINE(0x135a00, "InitGasTankAfter__7GasTanki", calls, none)
     }
     call.open64(0x40, {{s1, 0x10}, {s0, 0}, {ra, 0x20}});
     {
-        const uint64_t a1Value = call.reg64(a1);
+        const uint64_t which = call.reg64(a1);
         as<GasTankInitGasTankAfterFrame>(call.sp())->savedF20 = f[20];
-        const uint64_t a0Value = call.reg64(a0);
-        const uint32_t a0Value2 = static_cast<uint32_t>(a0Value) + 0x20;
+        const uint64_t gasTank = call.reg64(a0);
+        const uint32_t a0Value2 = static_cast<uint32_t>(gasTank) + 0x20;
         f[20] = 0;
-        as<GasTank>(static_cast<uint32_t>(a0Value))->falling = 0;
-        as<GasTank>(static_cast<uint32_t>(a0Value))->dead = 0;
+        as<GasTank>(static_cast<uint32_t>(gasTank))->falling = 0;
+        as<GasTank>(static_cast<uint32_t>(gasTank))->dead = 0;
         f[12] = f[20];
-        as<GasTank>(static_cast<uint32_t>(a0Value))->landed = 0;
+        as<GasTank>(static_cast<uint32_t>(gasTank))->landed = 0;
         f[13] = f[20];
-        as<GasTank>(static_cast<uint32_t>(a0Value))->which = static_cast<uint32_t>(a1Value);
+        as<GasTank>(static_cast<uint32_t>(gasTank))->which = static_cast<uint32_t>(which);
         f[14] = f[20];
-        as<GasTank>(static_cast<uint32_t>(a0Value))->hitPoints = 0xau;
+        as<GasTank>(static_cast<uint32_t>(gasTank))->hitPoints = 0xau;
         call.leave(v0, 0xa);
         call.leave(a0, a0Value2);
-        call.leave64(s0, a0Value);
-        call.leave64(s1, a1Value);
+        call.leave64(s0, gasTank);
+        call.leave64(s1, which);
     }
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector1)) return;
 afterMathfSetFVector1:
@@ -146,11 +146,11 @@ afterAdd:
         const uint32_t v0Value2 = static_cast<uint32_t>(v0Value) << 7;
         const uint32_t word = as<hierhead>(hierhead2)->word;
         const uint64_t v1Value = wide(word) & a0Value3;
-        const uint64_t v1Value2 = v1Value | wide(v0Value2);
-        as<hierhead>(hierhead2)->word = static_cast<uint32_t>(v1Value2);
+        const uint64_t word2 = v1Value | wide(v0Value2);
+        as<hierhead>(hierhead2)->word = static_cast<uint32_t>(word2);
         const uint32_t cs = as<GasTank>(call.reg(s0))->cs;
         call.leave(v0, v0Value2);
-        call.leave64(v1, v1Value2);
+        call.leave64(v1, word2);
         call.leave(a0, cs);
         call.leave(a1, hierhead2);
     }
@@ -409,7 +409,7 @@ TMB_ROUTINE(0x135c20, "UpdateGasTank__7GasTank", calls, none)
     }
     call.open64(0xc0, {{s0, 0x40}, {ra, 0x80}, {s3, 0x70}, {s2, 0x60}, {s1, 0x50}});
     {
-        const uint64_t a0Value = call.reg64(a0);
+        const uint64_t gasTank = call.reg64(a0);
         as<GasTankUpdateGasTankFrame>(call.sp())->savedF24 = f[24];
         as<GasTankUpdateGasTankFrame>(call.sp())->savedF23 = f[23];
         as<GasTankUpdateGasTankFrame>(call.sp())->savedF22 = f[22];
@@ -419,7 +419,7 @@ TMB_ROUTINE(0x135c20, "UpdateGasTank__7GasTank", calls, none)
         const uint64_t gasTankLandingPoints2 = element<&GameConst::gasTankLandingPoints>(0x4e55e0u + 0x18);
         const uint64_t gasTankLandingPoints3 = element<&GameConst::gasTankLandingPoints>(0x4e55e0u + 0x8);
         const uint64_t gasTankLandingPoints4 = element<&GameConst::gasTankLandingPoints>(0x4e55e0u + 0x10);
-        dead = as<GasTank>(static_cast<uint32_t>(a0Value))->dead;
+        dead = as<GasTank>(static_cast<uint32_t>(gasTank))->dead;
         as<GasTankUpdateGasTankFrame>(call.sp())->landing0 = gasTankLandingPoints;
         as<GasTankUpdateGasTankFrame>(call.sp())->landing1 = gasTankLandingPoints3;
         as<GasTankUpdateGasTankFrame>(call.sp())->landing2 = gasTankLandingPoints4;
@@ -430,7 +430,7 @@ TMB_ROUTINE(0x135c20, "UpdateGasTank__7GasTank", calls, none)
         call.leave64(a1, gasTankLandingPoints);
         call.leave(a2, dead);
         call.leave64(a3, gasTankLandingPoints2);
-        call.leave64(s0, a0Value);
+        call.leave64(s0, gasTank);
     }
     if (wide(dead) != 0)
         goto done;
@@ -1205,11 +1205,11 @@ TMB_ROUTINE(0x136378, "TakeHit__7GasTankP8_fvectorii", calls, none)
     }
     call.open64(0x30, {{s0, 0}, {ra, 0x10}});
     {
-        const uint64_t a0Value = call.reg64(a0);
+        const uint64_t gasTank = call.reg64(a0);
         as<GasTankTakeHitFrame>(call.sp())->savedF21 = f[21];
         as<GasTankTakeHitFrame>(call.sp())->savedF20 = f[20];
-        hitPoints = as<GasTank>(static_cast<uint32_t>(a0Value))->hitPoints;
-        call.leave64(s0, a0Value);
+        hitPoints = as<GasTank>(static_cast<uint32_t>(gasTank))->hitPoints;
+        call.leave64(s0, gasTank);
     }
     {
         const bool c = static_cast<int64_t>(wide(hitPoints)) <= 0;

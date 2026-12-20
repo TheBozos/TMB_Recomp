@@ -230,24 +230,24 @@ TMB_ROUTINE(0x10e8e0, "InitBlimpAfter__5Blimp", calls, none)
     call.open64(0x60, {{s1, 0x10}, {s0, 0}, {ra, 0x20}});
     {
         as<BlimpInitBlimpAfterFrame>(call.sp())->savedF22 = f[22];
-        const uint64_t a0Value = call.reg64(a0);
+        const uint64_t blimp = call.reg64(a0);
         as<BlimpInitBlimpAfterFrame>(call.sp())->savedF24 = f[24];
-        const uint32_t a0Value2 = static_cast<uint32_t>(a0Value) + 0x10;
+        const uint32_t a0Value2 = static_cast<uint32_t>(blimp) + 0x10;
         as<BlimpInitBlimpAfterFrame>(call.sp())->savedF23 = f[23];
         as<BlimpInitBlimpAfterFrame>(call.sp())->savedF21 = f[21];
         as<BlimpInitBlimpAfterFrame>(call.sp())->savedF20 = f[20];
         f[22] = 0;
-        as<Blimp>(static_cast<uint32_t>(a0Value))->active = 0;
+        as<Blimp>(static_cast<uint32_t>(blimp))->active = 0;
         f[12] = f[22];
-        as<Blimp>(static_cast<uint32_t>(a0Value))->dying = 0;
+        as<Blimp>(static_cast<uint32_t>(blimp))->dying = 0;
         f[13] = f[22];
-        as<Blimp>(static_cast<uint32_t>(a0Value))->deathFrames = 0;
+        as<Blimp>(static_cast<uint32_t>(blimp))->deathFrames = 0;
         f[14] = f[22];
         f[23] = 0x43af0000u;
-        as<Blimp>(static_cast<uint32_t>(a0Value))->pathPoint = 1u;
+        as<Blimp>(static_cast<uint32_t>(blimp))->pathPoint = 1u;
         call.leave(at, 0x43af0000);
         call.leave(a0, a0Value2);
-        call.leave64(s0, a0Value);
+        call.leave64(s0, blimp);
         call.leave(s1, 1);
     }
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector1)) return;
@@ -370,12 +370,12 @@ afterAdd:
         const uint32_t game = sdata->game;
         const uint32_t word = as<hierhead>(epNode)->word;
         const uint64_t v1Value = wide(word) & a1Value2;
-        const uint64_t v1Value2 = v1Value | wide(v0Value2);
-        as<hierhead>(epNode)->word = static_cast<uint32_t>(v1Value2);
+        const uint64_t word2 = v1Value | wide(v0Value2);
+        as<hierhead>(epNode)->word = static_cast<uint32_t>(word2);
         const uint32_t cs6 = as<Blimp>(call.reg(s0))->cs;
         const uint32_t a1Value3 = cs6 + 0x10;
         call.leave(v0, v0Value2);
-        call.leave64(v1, v1Value2);
+        call.leave64(v1, word2);
         call.leave(a0, game);
         call.leave(a1, a1Value3);
         call.leave(a2, epNode);
@@ -475,15 +475,15 @@ TMB_ROUTINE(0x10eae8, "UpdateBlimp__5Blimp", calls, none)
     }
     call.open64(0x50, {{s0, 0x20}, {ra, 0x30}});
     {
-        const uint64_t a0Value = call.reg64(a0);
+        const uint64_t blimp2 = call.reg64(a0);
         as<BlimpUpdateBlimpFrame>(call.sp())->savedF20 = f[20];
-        const uint32_t hierCsPool = as<Blimp>(static_cast<uint32_t>(a0Value))->cs;
+        const uint32_t hierCsPool = as<Blimp>(static_cast<uint32_t>(blimp2))->cs;
         // type: hierCsPool HierCsPool
         epNode = as<HierCsPool>(hierCsPool)->epNode;
         const uint64_t savedRa = as<BlimpUpdateBlimpFrame>(call.sp())->savedRa;
         call.leave(v0, epNode);
         call.leave(v1, hierCsPool);
-        call.leave64(s0, a0Value);
+        call.leave64(s0, blimp2);
         call.leave64(ra, savedRa);
     }
     if (wide(epNode) == 0)
@@ -530,14 +530,14 @@ afterAtan2f:
     if (call.callGuest(8, kBoundFAngle, kAfterBoundFAngle1)) return;
 afterBoundFAngle1:
     {
-        const uint32_t v0Value2 = call.read<uint32_t>(call.reg(s0) + 0x30);
+        const uint32_t hierCsPool2 = call.read<uint32_t>(call.reg(s0) + 0x30);
         const uint32_t a0Value2 = call.sp() + offsetof(BlimpUpdateBlimpFrame, headingDelta);
         f[0] = as<BlimpUpdateBlimpFrame>(call.sp())->targetHeading;
-        // type: v0Value2 HierCsPool
-        f[1] = as<HierCsPool>(v0Value2)->yaw;
+        // type: hierCsPool2 HierCsPool
+        f[1] = as<HierCsPool>(hierCsPool2)->yaw;
         f[0] = bozo::fsub(ctx, f[0], f[1]);
         as<BlimpUpdateBlimpFrame>(call.sp())->headingDelta = f[0];
-        call.leave(v0, v0Value2);
+        call.leave(v0, hierCsPool2);
         call.leave(a0, a0Value2);
     }
     if (call.callGuest(8, kBoundFAngle, kAfterBoundFAngle2)) return;
@@ -787,18 +787,18 @@ TMB_ROUTINE(0x10ee18, "UpdateDeath__5Blimp", calls, none)
     }
     call.open64(0x70, {{s2, 0x20}, {ra, 0x50}, {s4, 0x40}, {s3, 0x30}, {s1, 0x10}, {s0, 0}});
     {
-        const uint64_t a0Value = call.reg64(a0);
+        const uint64_t blimp = call.reg64(a0);
         as<BlimpUpdateDeathFrame>(call.sp())->savedF20 = f[20];
-        const uint32_t deathFrames = as<Blimp>(static_cast<uint32_t>(a0Value))->deathFrames;
-        const uint32_t cs = as<Blimp>(static_cast<uint32_t>(a0Value))->cs;
-        const uint32_t v0Value = deathFrames + 1;
-        as<Blimp>(static_cast<uint32_t>(a0Value))->deathFrames = v0Value;
+        const uint32_t deathFrames = as<Blimp>(static_cast<uint32_t>(blimp))->deathFrames;
+        const uint32_t cs = as<Blimp>(static_cast<uint32_t>(blimp))->cs;
+        const uint32_t deathFrames2 = deathFrames + 1;
+        as<Blimp>(static_cast<uint32_t>(blimp))->deathFrames = deathFrames2;
         const uint32_t a0Value2 = cs + 0x10;
-        call.leave(v0, v0Value);
+        call.leave(v0, deathFrames2);
         call.leave(a0, a0Value2);
         call.leave(a1, 0);
         call.leave(a2, 0);
-        call.leave64(s2, a0Value);
+        call.leave64(s2, blimp);
     }
     if (call.callGuest(8, kHdHatTest, kAfterHdHatTest)) return;
 afterHdHatTest:

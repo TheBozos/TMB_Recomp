@@ -559,10 +559,10 @@ afterReadBufEndPut:
     {
         const uint32_t readrest = sdata->readrest;
         const uint32_t count2 = sdata->count2;
-        const uint32_t v1Value = readrest - count2;
-        sdata->readrest = v1Value;
+        const uint32_t readrest2 = readrest - count2;
+        sdata->readrest = readrest2;
         call.leave(v0, count2);
-        call.leave(v1, v1Value);
+        call.leave(v1, readrest2);
     }
 demux:
      if (call.callGuest(8, kSwitchThread, kAfterSwitchThread4)) return;
@@ -579,9 +579,9 @@ afterReadBufBeginGet:
         const uint32_t getPtr = as<UpdateMpegMovieDecodingFrame>(call.sp())->getPtr;
         const uint32_t a0Value = call.reg(s2) + 0x4a30;
         const uint64_t v0Value = call.reg64(v0);
-        const uint32_t v0Value2 = call.reg(v0) + 0x50000u;
-        const uint32_t size = std::bit_cast<uint32_t>(as<ReadBuf>(v0Value2 - 0x50000)->size);
-        call.leave(v0, v0Value2);
+        const uint32_t readBuf = call.reg(v0) + 0x50000u;
+        const uint32_t size = std::bit_cast<uint32_t>(as<ReadBuf>(readBuf - 0x50000)->size);
+        call.leave(v0, readBuf);
         call.leave(v1, 0x50000);
         call.leave(a0, a0Value);
         call.leave(a1, getPtr);
@@ -597,9 +597,9 @@ afterDemux:
 afterReadBufEndGet:
     {
         const uint32_t writerest = sdata->writerest;
-        const uint32_t v1Value2 = writerest - call.reg(s0);
-        sdata->writerest = v1Value2;
-        call.leave(v1, v1Value2);
+        const uint32_t writerest2 = writerest - call.reg(s0);
+        sdata->writerest = writerest2;
+        call.leave(v1, writerest2);
     }
 audio:
     call.leave(v0, sdata->isWithAudio);
@@ -823,15 +823,15 @@ TMB_ROUTINE(0x1df1a0, "readMpeg__FP8VideoDecP7ReadBufP7StrFile", calls, none)
     call.open64(0xd0, {{s1, 0x40}, {fp, 0xb0}, {s7, 0xa0}, {s6, 0x90}, {s5, 0x80}, {s4, 0x70}, {s3, 0x60}, {s0, 0x30}, {ra, 0xc0}, {s2, 0x50}});
     {
         const uint64_t a0Value = call.reg64(a0);
-        const uint64_t a2Value = call.reg64(a2);
+        const uint64_t strFile = call.reg64(a2);
         const uint64_t a1Value = call.reg64(a1);
-        const uint32_t size = as<StrFile>(static_cast<uint32_t>(a2Value))->size;
+        const uint32_t size = as<StrFile>(static_cast<uint32_t>(strFile))->size;
         call.leave(a0, 0x4f2fb0u);
         call.leave64(s0, a1Value);
         call.leave64(s1, a0Value);
         call.leave(s2, size);
         call.leave(s3, 0);
-        call.leave64(s5, a2Value);
+        call.leave64(s5, strFile);
         call.leave(s6, 0x4c0000);
         call.leave(s7, 0);
         call.leave(fp, 0);
@@ -840,9 +840,9 @@ TMB_ROUTINE(0x1df1a0, "readMpeg__FP8VideoDecP7ReadBufP7StrFile", calls, none)
 afterPrintf1:
     {
         const uint64_t s2Value = call.reg64(s2);
-        const uint32_t v0Value = call.reg(s0) + 0x50000u;
-        as<ReadMpegFrame>(call.sp())->bufTail = v0Value;
-        call.leave(v0, v0Value);
+        const uint32_t bufTail2 = call.reg(s0) + 0x50000u;
+        as<ReadMpegFrame>(call.sp())->bufTail = bufTail2;
+        call.leave(v0, bufTail2);
         call.leave64(s4, s2Value);
     }
     goto checkLoop;
@@ -865,9 +865,9 @@ afterPad:
         const uint32_t padButtonsLow = as<ReadMpegFrame>(call.sp())->padButtonsLow;
         const uint32_t v0Value2 = call.reg(v0) << 8;
         const uint64_t v0Value3 = wide(v0Value2) | wide(padButtonsLow);
-        const uint64_t v0Value4 = v0Value3 ^ 0xffffull;
-        sdata->controller_val = static_cast<uint32_t>(v0Value4);
-        call.leave64(v0, v0Value4);
+        const uint64_t controller_val2 = v0Value3 ^ 0xffffull;
+        sdata->controller_val = static_cast<uint32_t>(controller_val2);
+        call.leave64(v0, controller_val2);
         call.leave(v1, padButtonsLow);
     }
     goto checkButtons;
@@ -1209,11 +1209,11 @@ afterDeleteThread2:
     if (call.callGuest(8, kDisableDmac, kAfterDisableDmac)) return;
 afterDisableDmac:
     {
-        const uint32_t s0Value = call.reg(s0) + 0x4a30; // &videoDec
-        const uint32_t dmacHandlerId = as<VideoDec>(s0Value)->dmacHandlerId;
+        const uint32_t videoDec2 = call.reg(s0) + 0x4a30; // &videoDec
+        const uint32_t dmacHandlerId = as<VideoDec>(videoDec2)->dmacHandlerId;
         call.leave(a0, 2);
         call.leave(a1, dmacHandlerId);
-        call.leave(s0, s0Value);
+        call.leave(s0, videoDec2);
     }
     if (call.callGuest(8, kRemoveDmacHandler, kAfterRemoveDmacHandler)) return;
 afterRemoveDmacHandler:

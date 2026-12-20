@@ -201,10 +201,10 @@ TMB_ROUTINE(0x1566f8, "playerInit__7Vehicle", calls, none)
     call.open64(0x30, {{s1, 0x10}, {s0, 0}, {ra, 0x20}});
     {
         {
-            const uint64_t a0Value = call.reg64(a0);
-            as<Vehicle>(static_cast<uint32_t>(a0Value))->state = 1u;
-            const uint32_t playerIndex = as<Vehicle>(static_cast<uint32_t>(a0Value))->playerIndex;
-            const uint64_t s1Value2 = a0Value;
+            const uint64_t vehicle = call.reg64(a0);
+            as<Vehicle>(static_cast<uint32_t>(vehicle))->state = 1u;
+            const uint32_t playerIndex = as<Vehicle>(static_cast<uint32_t>(vehicle))->playerIndex;
+            const uint64_t s1Value2 = vehicle;
             self = static_cast<uint32_t>(s1Value2);
             call.leave(a0, playerIndex);
             call.leave(s0, 1);
@@ -534,11 +534,11 @@ TMB_ROUTINE(0x156810, "playerUpdateInputs__7Vehicle", calls, none)
     }
     call.open64(0x70, {{s4, 0x40}, {s0, 0}, {ra, 0x50}, {s3, 0x30}, {s2, 0x20}, {s1, 0x10}});
     {
-        const uint64_t a0Value = call.reg64(a0);
+        const uint64_t vehicle = call.reg64(a0);
         as<VehiclePlayerUpdateInputsFrame>(call.sp())->savedF20 = f[20];
-        const uint32_t playerIndex = as<Vehicle>(static_cast<uint32_t>(a0Value))->playerIndex;
+        const uint32_t playerIndex = as<Vehicle>(static_cast<uint32_t>(vehicle))->playerIndex;
         call.leave(a0, playerIndex);
-        call.leave64(s0, a0Value);
+        call.leave64(s0, vehicle);
         call.leave(s4, 0);
     }
     if (call.callGuest(8, kInputGetPlayerPad, kPadFound)) return;
@@ -729,12 +729,12 @@ combo5:
         const uint32_t dROP_MINE_CHARGE_UP = sdata->DROP_MINE_CHARGE_UP;
         const uint32_t combo9 = as<Vehicle>(call.reg(s0))->controller;
         // type: combo9 Combo
-        const uint32_t v0Value4 = dROP_MINE_CHARGE_UP + 1;
-        as<Combo>(combo9)->dropMineCharge = v0Value4;
+        const uint32_t dropMineCharge = dROP_MINE_CHARGE_UP + 1;
+        as<Combo>(combo9)->dropMineCharge = dropMineCharge;
         as<Combo>(combo9)->comboCode = 4u;
         as<Vehicle>(call.reg(s0))->prevMask100 = 1u;
         const uint32_t padPort7 = as<Combo>(combo9)->padPort;
-        call.leave(v0, v0Value4);
+        call.leave(v0, dropMineCharge);
         call.leave(v1, combo9);
         call.leave(a0, padPort7);
         call.leave(a1, 4);
@@ -824,8 +824,8 @@ jumped:
     {
         const uint32_t energy2 = as<Vehicle>(call.reg(s0))->energy;
         const uint32_t jUMP_ENERGY2 = sdata->JUMP_ENERGY;
-        const uint32_t v0Value6 = energy2 - jUMP_ENERGY2;
-        as<Vehicle>(call.reg(s0))->energy = v0Value6;
+        const uint32_t energy3 = energy2 - jUMP_ENERGY2;
+        as<Vehicle>(call.reg(s0))->energy = energy3;
         call.leave(v1, jUMP_ENERGY2);
     }
 noJump:
@@ -862,12 +862,12 @@ read58d:
     if (call.callGuest(8, kInputFixAnalogValue, kStick2)) return;
 stick2:
     {
-        const uint64_t v0Value8 = call.reg64(v0);
+        const uint64_t padDriveByte63 = call.reg64(v0);
         as<Vehicle>(call.reg(s0))->padDriveByte5 = 0;
-        v0Value9 = static_cast<uint32_t>(v0Value8) << 24;
-        as<Vehicle>(call.reg(s0))->padDriveByte6 = static_cast<uint32_t>(v0Value8);
+        v0Value9 = static_cast<uint32_t>(padDriveByte63) << 24;
+        as<Vehicle>(call.reg(s0))->padDriveByte6 = static_cast<uint32_t>(padDriveByte63);
         call.leave(v0, v0Value9);
-        call.leave64(v1, v0Value8);
+        call.leave64(v1, padDriveByte63);
     }
     if (static_cast<int64_t>(wide(v0Value9)) >= 0)
         goto steer1;
@@ -1135,11 +1135,11 @@ read58f:
     if (call.callGuest(8, kInputGetInput, kRead590)) return;
 read590:
     {
-        const uint64_t v0Value13 = call.reg64(v0);
+        const uint64_t padButtonsByte = call.reg64(v0);
         padDriveByte7 = as<Vehicle>(call.reg(s0))->padDriveByte7;
-        as<Vehicle>(call.reg(s0))->padButtonsByte = static_cast<uint32_t>(v0Value13);
+        as<Vehicle>(call.reg(s0))->padButtonsByte = static_cast<uint32_t>(padButtonsByte);
         call.leave(v0, padDriveByte7);
-        call.leave64(v1, v0Value13);
+        call.leave64(v1, padButtonsByte);
     }
     if (wide(padDriveByte7) != 0)
         goto brakeMask;
@@ -1152,12 +1152,12 @@ read590:
     if (call.callGuest(8, kInputFixAnalogValue, kStick3Aim)) return;
 stick3Aim:
     {
-        const uint64_t v0Value14 = call.reg64(v0);
+        const uint64_t padDriveByte72 = call.reg64(v0);
         as<Vehicle>(call.reg(s0))->padButtonsByte = 0;
-        v0Value15 = static_cast<uint32_t>(v0Value14) << 24;
-        as<Vehicle>(call.reg(s0))->padDriveByte7 = static_cast<uint32_t>(v0Value14);
+        v0Value15 = static_cast<uint32_t>(padDriveByte72) << 24;
+        as<Vehicle>(call.reg(s0))->padDriveByte7 = static_cast<uint32_t>(padDriveByte72);
         call.leave(v0, v0Value15);
-        call.leave64(v1, v0Value14);
+        call.leave64(v1, padDriveByte72);
     }
     if (static_cast<int64_t>(wide(v0Value15)) >= 0)
         goto brakeMask;
@@ -1280,9 +1280,9 @@ turbo3:
     {
         const uint32_t padDriveByte3 = as<Vehicle>(call.reg(s0))->padDriveByte3;
         const uint32_t stickTapThreshold = as<Vehicle>(call.reg(s0))->stickTapThreshold;
-        const uint32_t v0Value16 = static_cast<int64_t>(wide(stickTapThreshold)) < static_cast<int64_t>(wide(padDriveByte3));
-        as<Vehicle>(call.reg(s0))->padDriveByte3 = v0Value16;
-        call.leave(v0, v0Value16);
+        const uint32_t padDriveByte32 = static_cast<int64_t>(wide(stickTapThreshold)) < static_cast<int64_t>(wide(padDriveByte3));
+        as<Vehicle>(call.reg(s0))->padDriveByte3 = padDriveByte32;
+        call.leave(v0, padDriveByte32);
         call.leave(v1, padDriveByte3);
     }
     goto turboSounded;
@@ -1534,20 +1534,20 @@ accel14:
     if (call.callGuest(8, kInputFixAnalogValue, kStick1)) return;
 stick1:
     {
-        const uint32_t v1Value10 = 0 - call.reg(v0);
+        const uint32_t padDriveByte = 0 - call.reg(v0);
         as<Vehicle>(call.reg(s0))->padDriveByte2 = 0;
-        v0Value20 = v1Value10 << 24;
-        as<Vehicle>(call.reg(s0))->padDriveByte = v1Value10;
+        v0Value20 = padDriveByte << 24;
+        as<Vehicle>(call.reg(s0))->padDriveByte = padDriveByte;
         call.leave(v0, v0Value20);
-        call.leave(v1, v1Value10);
+        call.leave(v1, padDriveByte);
     }
     if (static_cast<int64_t>(wide(v0Value20)) >= 0)
         goto accel18;
     {
-        const uint64_t v0Value21 = ~(0 | call.reg64(v1));
+        const uint64_t padDriveByte23 = ~(0 | call.reg64(v1));
         const uint64_t s2Value = call.reg64(s2);
-        as<Vehicle>(call.reg(s0))->padDriveByte2 = static_cast<uint32_t>(v0Value21);
-        call.leave64(v0, v0Value21);
+        as<Vehicle>(call.reg(s0))->padDriveByte2 = static_cast<uint32_t>(padDriveByte23);
+        call.leave64(v0, padDriveByte23);
         call.leave64(a0, s2Value);
     }
     if (call.callGuest(8, kInputUsingUSB, kUsbReverse)) return;
@@ -1659,10 +1659,10 @@ checkRumble:
         goto rumble1;
     {
         const uint32_t frameTime = as<Vehicle>(call.reg(s0))->frameTime;
-        const uint32_t v0Value29 = call.reg(v0) + frameTime;
-        a0Value2 = static_cast<int64_t>(wide(v0Value29)) < 60;
-        as<Vehicle>(call.reg(s0))->rumbleTimer = v0Value29;
-        call.leave(v0, v0Value29);
+        const uint32_t rumbleTimer = call.reg(v0) + frameTime;
+        a0Value2 = static_cast<int64_t>(wide(rumbleTimer)) < 60;
+        as<Vehicle>(call.reg(s0))->rumbleTimer = rumbleTimer;
+        call.leave(v0, rumbleTimer);
         call.leave(v1, frameTime);
         call.leave(a0, a0Value2);
     }
@@ -1749,12 +1749,12 @@ swap5:
         const uint32_t padDriveByte5 = as<Vehicle>(call.reg(s0))->padDriveByte5;
         const uint32_t padDriveByte6 = as<Vehicle>(call.reg(s0))->padDriveByte6;
         const uint64_t v0Value31 = wide(padDriveByte6) ^ wide(padDriveByte5);
-        const uint64_t v1Value13 = wide(padDriveByte5) ^ v0Value31;
-        const uint64_t v0Value32 = v0Value31 ^ v1Value13;
-        as<Vehicle>(call.reg(s0))->padDriveByte5 = static_cast<uint32_t>(v1Value13);
-        as<Vehicle>(call.reg(s0))->padDriveByte6 = static_cast<uint32_t>(v0Value32);
-        call.leave64(v0, v0Value32);
-        call.leave64(v1, v1Value13);
+        const uint64_t padDriveByte52 = wide(padDriveByte5) ^ v0Value31;
+        const uint64_t padDriveByte62 = v0Value31 ^ padDriveByte52;
+        as<Vehicle>(call.reg(s0))->padDriveByte5 = static_cast<uint32_t>(padDriveByte52);
+        as<Vehicle>(call.reg(s0))->padDriveByte6 = static_cast<uint32_t>(padDriveByte62);
+        call.leave64(v0, padDriveByte62);
+        call.leave64(v1, padDriveByte52);
     }
 readView:
     call.move(a1, s2);
@@ -1992,13 +1992,13 @@ TMB_ROUTINE(0x1575b8, "playerCheckForBrakeDoubleTap__7Vehicle", calls, none)
     }
     call.open64(0x40, {{s2, 0x20}, {s1, 0x10}, {s0, 0}, {ra, 0x30}});
     {
-        const uint64_t a0Value = call.reg64(a0);
-        const uint32_t controller = as<Vehicle>(static_cast<uint32_t>(a0Value))->controller;
+        const uint64_t vehicle = call.reg64(a0);
+        const uint32_t controller = as<Vehicle>(static_cast<uint32_t>(vehicle))->controller;
         const uint32_t padPort = as<Combo>(controller)->padPort;
         call.leave(v0, controller);
         call.leave(a0, 0x2000);
         call.leave(a1, padPort);
-        call.leave64(s0, a0Value);
+        call.leave64(s0, vehicle);
         call.leave(s2, 0);
     }
     if (call.callGuest(8, kInputGetAnalogButton, kAnalogRead)) return;
@@ -2248,10 +2248,10 @@ TMB_ROUTINE(0x157878, "playerCheckForTurboDoubleTap__7Vehicle", calls, none)
     call.open64(0x30, {{s1, 0x10}, {s0, 0}, {ra, 0x20}});
     {
         {
-            const uint64_t a0Value = call.reg64(a0);
-            const uint32_t controller = as<Vehicle>(static_cast<uint32_t>(a0Value))->controller;
+            const uint64_t vehicle = call.reg64(a0);
+            const uint32_t controller = as<Vehicle>(static_cast<uint32_t>(vehicle))->controller;
             const uint32_t padPort = as<Combo>(controller)->padPort;
-            const uint64_t s1Value = a0Value;
+            const uint64_t s1Value = vehicle;
             self = static_cast<uint32_t>(s1Value);
             call.leave(v0, controller);
             call.leave(a0, 0x8000);
@@ -2391,11 +2391,11 @@ TMB_ROUTINE(0x157988, "playerCheckForXDoubleTap__7Vehicle", calls, none)
     call.open64(0x30, {{s1, 0x10}, {s0, 0}, {ra, 0x20}});
     {
         {
-            const uint64_t a0Value = call.reg64(a0);
-            const uint32_t combo = as<Vehicle>(static_cast<uint32_t>(a0Value))->controller;
+            const uint64_t vehicle = call.reg64(a0);
+            const uint32_t combo = as<Vehicle>(static_cast<uint32_t>(vehicle))->controller;
             // type: combo Combo
             const uint32_t padPort = as<Combo>(combo)->padPort;
-            const uint64_t s0Value = a0Value;
+            const uint64_t s0Value = vehicle;
             self = static_cast<uint32_t>(s0Value);
             call.leave(v0, combo);
             call.leave(a0, 0x4000);

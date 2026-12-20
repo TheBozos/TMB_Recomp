@@ -407,12 +407,12 @@ nextCorpseSlot:
     }
     {
         const uint64_t v1Value = 0 | 0x8000ull;
-        const uint32_t v1Value2 = call.reg(s3) + static_cast<uint32_t>(v1Value);
+        const uint32_t corpseStrategy_s_corpsePool = call.reg(s3) + static_cast<uint32_t>(v1Value);
         // CorpseStrategy_s_accessoryPool;
-        // type: v1Value2 CorpseStrategy_s_corpsePool 0x8000
-        as<CorpseStrategy_s_corpsePool>(v1Value2 - 0x8000)->usedCount = 0;
+        // type: corpseStrategy_s_corpsePool CorpseStrategy_s_corpsePool 0x8000
+        as<CorpseStrategy_s_corpsePool>(corpseStrategy_s_corpsePool - 0x8000)->usedCount = 0;
         call.leave(v0, 0x240000);
-        call.leave(v1, v1Value2);
+        call.leave(v1, corpseStrategy_s_corpsePool);
         call.leave(s0, 0x1d);
         call.leave(s1, sym::CorpseStrategy_s_accessoryPool.address);
         call.leave(s2, 0xffffffffu);

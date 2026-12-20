@@ -207,11 +207,11 @@ nextWay:
         const uint32_t highway3 = call.reg(v0) + self;
         // type: highway3 Highway
         const uint32_t pointCount = as<HighwayPointFileWay>(call.reg(s2))->pointCount;
-        const uint32_t s2Value2 = call.reg(s2) + 4;
+        const uint32_t highwayPointFileWay = call.reg(s2) + 4;
         as<Highway>(highway3)->waypointCount = pointCount;
         const uint32_t s0Value = pointCount << 4;
-        const uint32_t word = as<HighwayPointFileWay>(s2Value2 - 0x4)->word;
-        const uint32_t s2Value3 = s2Value2 + 4;
+        const uint32_t word = as<HighwayPointFileWay>(highwayPointFileWay - 0x4)->word;
+        const uint32_t s2Value3 = highwayPointFileWay + 4;
         as<Highway>(highway3)->lanes = word;
         call.leave(v0, word);
         call.leave(v1, highway3);

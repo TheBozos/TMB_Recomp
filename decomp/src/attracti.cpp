@@ -1003,15 +1003,15 @@ nextStart:
     call.leave(v1, call.reg(a2) << 2);
 compareStart:
     {
-        const uint32_t a0Value3 = call.reg(t2) + call.reg(s2);
+        const uint32_t startPoint3 = call.reg(t2) + call.reg(s2);
         const uint32_t startPoint = call.reg(v1) + call.reg(s2);
         // type: startPoint StartPoint
-        // type: a0Value3 StartPoint
-        a1Value4 = static_cast<uint64_t>(static_cast<int16_t>(as<StartPoint>(a0Value3)->entries[0].point));
+        // type: startPoint3 StartPoint
+        a1Value4 = static_cast<uint64_t>(static_cast<int16_t>(as<StartPoint>(startPoint3)->entries[0].point));
         v0Value4 = static_cast<uint64_t>(static_cast<int16_t>(as<StartPoint>(startPoint)->entries[0].point));
         call.leave64(v0, v0Value4);
         call.leave(v1, startPoint);
-        call.leave(a0, a0Value3);
+        call.leave(a0, startPoint3);
     }
     {
         const bool c = a1Value4 != v0Value4;

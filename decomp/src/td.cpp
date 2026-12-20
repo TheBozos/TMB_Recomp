@@ -208,9 +208,9 @@ TMB_ROUTINE(0x1eeff0, "tdColTriggerNode__FP21_hiercollisiontriggerP8_fvectorP9_t
         {
             {
                 const uint64_t tdResult = call.reg64(a2);
-                const uint64_t a0Value = call.reg64(a0);
-                const uint32_t tree = as<hiercollisiontrigger>(static_cast<uint32_t>(a0Value))->tree;
-                const uint64_t s0Value = a0Value;
+                const uint64_t hiercollisiontrigger2 = call.reg64(a0);
+                const uint32_t tree = as<hiercollisiontrigger>(static_cast<uint32_t>(hiercollisiontrigger2))->tree;
+                const uint64_t s0Value = hiercollisiontrigger2;
                 const uint64_t s1Value = tdResult;
                 tdResultSaved = static_cast<uint32_t>(s1Value);
                 call.leave(a0, tree);
@@ -314,7 +314,7 @@ TMB_RESUMES(0x1eeb30, 0x1eeb7cu, 0x1eeb88u);
 // a3 lod, a2 the level, t0 the count, f3 the squared distance.
 TMB_ROUTINE(0x1eef40, "tdLodNode__FP8_hierlodPP9_hierhead", calls, none)
 {
-    uint64_t a0Value;
+    uint64_t hierlod2;
     uint32_t v0Value;
     enum
     {
@@ -336,13 +336,13 @@ TMB_ROUTINE(0x1eef40, "tdLodNode__FP8_hierlodPP9_hierhead", calls, none)
         return;
     }
     {
-        a0Value = call.reg64(a0);
+        hierlod2 = call.reg64(a0);
         // tdCurStack;
-        f[4] = std::bit_cast<uint32_t>(as<hierlod>(static_cast<uint32_t>(a0Value))->centerX);
-        f[3] = std::bit_cast<uint32_t>(as<hierlod>(static_cast<uint32_t>(a0Value))->centerY);
+        f[4] = std::bit_cast<uint32_t>(as<hierlod>(static_cast<uint32_t>(hierlod2))->centerX);
+        f[3] = std::bit_cast<uint32_t>(as<hierlod>(static_cast<uint32_t>(hierlod2))->centerY);
         call.leave(v0, 0x750000);
         call.leave(v1, sym::tdCurStack.address);
-        call.leave64(a3, a0Value);
+        call.leave64(a3, hierlod2);
     }
     call.leave(sp, call.sp() - 0x10);
     f[1] = std::bit_cast<uint32_t>(element<&GameBss::tdCurStack>(call.reg(v1)).pointY);
@@ -352,8 +352,8 @@ TMB_ROUTINE(0x1eef40, "tdLodNode__FP8_hierlodPP9_hierhead", calls, none)
     f[1] = bozo::fsub(ctx, f[1], f[3]);
     f[0] = std::bit_cast<uint32_t>(element<&GameBss::tdCurStack>(call.reg(v1)).pointZ);
     f[2] = bozo::fsub(ctx, f[2], f[4]);
-    call.leave(t0, as<hierlod>(static_cast<uint32_t>(a0Value))->levelCount);
-    f[4] = std::bit_cast<uint32_t>(as<hierlod>(static_cast<uint32_t>(a0Value))->centerZ);
+    call.leave(t0, as<hierlod>(static_cast<uint32_t>(hierlod2))->levelCount);
+    f[4] = std::bit_cast<uint32_t>(as<hierlod>(static_cast<uint32_t>(hierlod2))->centerZ);
     f[5] = bozo::fmul(ctx, f[1], f[1]);
     as<TdLodNodeFrame>(call.sp())->offsetY = f[1];
     f[3] = bozo::fmul(ctx, f[2], f[2]);
@@ -527,16 +527,16 @@ checkWeight:
     {
         {
             const uint32_t matrixIndex = as<animtransform>(call.reg(s1))->matrixIndex;
-            const uint32_t a0Value2 = call.read<uint32_t>(call.reg(v0) + 0x20);
+            const uint32_t animCharInstance2 = call.read<uint32_t>(call.reg(v0) + 0x20);
             const uint32_t v1Value2 = matrixIndex << 6;
             animated = as<animtransform>(call.reg(s1))->animated;
-            // type: a0Value2 animCharInstance
-            const uint32_t matrices = as<animCharInstance>(a0Value2)->matrices;
+            // type: animCharInstance2 animCharInstance
+            const uint32_t matrices = as<animCharInstance>(animCharInstance2)->matrices;
             const uint32_t s2Value = matrices + v1Value2;
             matrix4 = s2Value;
             call.leave(v0, matrices);
             call.leave(v1, v1Value2);
-            call.leave(a0, a0Value2);
+            call.leave(a0, animCharInstance2);
             call.leave(a1, animated);
             call.leave(s2, s2Value);
         }
@@ -954,11 +954,11 @@ sphereChildren:
         goto nextFromSp;
     }
     {
-        const uint64_t s1Value = call.reg64(s1);
+        const uint64_t tdCurStack = call.reg64(s1);
         const uint32_t a0Value = call.reg(s0) + 0x24;
-        const uint32_t animInst = std::bit_cast<uint32_t>(as<TdCurStack>(static_cast<uint32_t>(s1Value))->animInst);
+        const uint32_t animInst = std::bit_cast<uint32_t>(as<TdCurStack>(static_cast<uint32_t>(tdCurStack))->animInst);
         call.leave(a0, a0Value);
-        call.leave64(a1, s1Value);
+        call.leave64(a1, tdCurStack);
         call.leave(a3, animInst);
     }
     if (call.callGuest(8, kTdPush, kAfterTdPush1)) return;

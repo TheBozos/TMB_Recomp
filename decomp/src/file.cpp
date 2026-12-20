@@ -1103,7 +1103,7 @@ TMB_WAITS(0x1c24e8);
 // next queue slot, sp+0x1020 the queue entry being walked.
 TMB_ROUTINE(0x1c2c30, "fileMakeDirTree__Fv", calls, none)
 {
-    uint64_t a0Value4;
+    uint64_t dirSectorCount3;
     uint32_t a1Value;
     uint32_t cdSectorBuffer3;
     uint32_t flags;
@@ -1176,7 +1176,7 @@ TMB_ROUTINE(0x1c2c30, "fileMakeDirTree__Fv", calls, none)
         as<FileMakeDirTreeFrame>(call.sp())->savedS0 = call.reg64(s0);
         // printf;
         as<FileMakeDirTreeFrame>(call.sp())->savedS7 = call.reg64(s7);
-        const uint32_t v0Value = call.sp() + 8;
+        const uint32_t countColumn3 = call.sp() + 8;
         call.write<uint8_t>(BZ_GP(sym::cdReadMode + 0x1), 1u);
         as<FileMakeDirTreeFrame>(call.sp())->savedRa = call.reg64(ra);
         as<FileMakeDirTreeFrame>(call.sp())->savedFp = call.reg64(fp);
@@ -1188,7 +1188,7 @@ TMB_ROUTINE(0x1c2c30, "fileMakeDirTree__Fv", calls, none)
         call.write<uint8_t>(BZ_GP(sym::cdReadMode + 0x2), 0);
         as<FileMakeDirTreeFrame>(call.sp())->queueNext = 0;
         as<FileMakeDirTreeFrame>(call.sp())->childAdded = 0;
-        as<FileMakeDirTreeFrame>(call.sp())->countColumn = v0Value;
+        as<FileMakeDirTreeFrame>(call.sp())->countColumn = countColumn3;
         call.leave(v1, sym::cdSectorBuffer.address);
         call.leave(s0, 0);
         call.leave(s3, sym::cdFileSystemToc.address);
@@ -1257,10 +1257,10 @@ rootSize:
     {
         const uint32_t a0Value = call.sp() + call.reg(s0);
         const uint32_t dirStart = as<FileMakeDirTreeFrame>(call.sp())->dirStart;
-        const uint32_t v0Value5 = static_cast<uint32_t>(static_cast<int32_t>(call.reg(v0)) >> 11);
+        const uint32_t dirSectorCount4 = static_cast<uint32_t>(static_cast<int32_t>(call.reg(v0)) >> 11);
         call.write<uint64_t>(a0Value, wide(dirStart));
         const uint32_t countColumn = as<FileMakeDirTreeFrame>(call.sp())->countColumn;
-        as<FileMakeDirTreeFrame>(call.sp())->dirSectorCount = v0Value5;
+        as<FileMakeDirTreeFrame>(call.sp())->dirSectorCount = dirSectorCount4;
         const uint32_t v0Value6 = countColumn + call.reg(s0);
         const uint32_t dirSectorCount = as<FileMakeDirTreeFrame>(call.sp())->dirSectorCount;
         call.write<uint64_t>(v0Value6, wide(dirSectorCount));
@@ -1277,8 +1277,8 @@ rootSize:
     }
     {
         const uint32_t v0Value7 = call.reg(v0) << 4;
-        const uint32_t v0Value8 = v0Value7 + call.reg(v1);
-        as<FileMakeDirTreeFrame>(call.sp())->queueEntry = v0Value8;
+        const uint32_t queueEntry4 = v0Value7 + call.reg(v1);
+        as<FileMakeDirTreeFrame>(call.sp())->queueEntry = queueEntry4;
         const uint32_t queueNext2 = as<FileMakeDirTreeFrame>(call.sp())->queueNext;
         call.leave(v1, queueNext2);
     }
@@ -1291,33 +1291,33 @@ directory:
         const uint32_t v1Value2 = call.sp() + v0Value9;
         const uint32_t queueEntry2 = as<FileMakeDirTreeFrame>(call.sp())->queueEntry;
         const uint64_t a0Value3 = a0Value2 << 32;
-        a0Value4 = static_cast<uint64_t>(static_cast<int64_t>(a0Value3) >> 32);
-        const uint32_t v0Value10 = queueEntry2 + 0x10;
-        as<FileMakeDirTreeFrame>(call.sp())->queueEntry = v0Value10;
+        dirSectorCount3 = static_cast<uint64_t>(static_cast<int64_t>(a0Value3) >> 32);
+        const uint32_t queueEntry3 = queueEntry2 + 0x10;
+        as<FileMakeDirTreeFrame>(call.sp())->queueEntry = queueEntry3;
         const uint64_t v0Value11 = call.read<uint64_t>(v1Value2);
         const uint32_t queueNext3 = as<FileMakeDirTreeFrame>(call.sp())->queueNext;
         const uint64_t v0Value12 = v0Value11 << 32;
-        const uint64_t v0Value13 = static_cast<uint64_t>(static_cast<int64_t>(v0Value12) >> 32);
-        as<FileMakeDirTreeFrame>(call.sp())->dirSectorCount = static_cast<uint32_t>(a0Value4);
-        const uint32_t v1Value3 = queueNext3 + 1;
-        as<FileMakeDirTreeFrame>(call.sp())->dirStart = static_cast<uint32_t>(v0Value13);
-        as<FileMakeDirTreeFrame>(call.sp())->queueNext = v1Value3;
-        call.leave64(v0, v0Value13);
-        call.leave(v1, v1Value3);
-        call.leave64(a0, a0Value4);
+        const uint64_t dirStart3 = static_cast<uint64_t>(static_cast<int64_t>(v0Value12) >> 32);
+        as<FileMakeDirTreeFrame>(call.sp())->dirSectorCount = static_cast<uint32_t>(dirSectorCount3);
+        const uint32_t queueNext5 = queueNext3 + 1;
+        as<FileMakeDirTreeFrame>(call.sp())->dirStart = static_cast<uint32_t>(dirStart3);
+        as<FileMakeDirTreeFrame>(call.sp())->queueNext = queueNext5;
+        call.leave64(v0, dirStart3);
+        call.leave(v1, queueNext5);
+        call.leave64(a0, dirSectorCount3);
         call.leave(s0, 0);
         call.leave64(s5, s3Value);
         call.leave(s7, 0);
     }
-    if (static_cast<int64_t>(a0Value4) <= 0)
+    if (static_cast<int64_t>(dirSectorCount3) <= 0)
         goto nextDirectory;
     {
         const uint32_t queuedCount2 = as<FileMakeDirTreeFrame>(call.sp())->queuedCount;
         const uint32_t v0Value14 = queuedCount2 << 4;
         // cdSectorBuffer;
         const uint32_t countColumn2 = as<FileMakeDirTreeFrame>(call.sp())->countColumn;
-        const uint32_t v0Value15 = v0Value14 + countColumn2;
-        as<FileMakeDirTreeFrame>(call.sp())->nextQueueSlot = v0Value15;
+        const uint32_t nextQueueSlot3 = v0Value14 + countColumn2;
+        as<FileMakeDirTreeFrame>(call.sp())->nextQueueSlot = nextQueueSlot3;
         const uint32_t dirStart2 = as<FileMakeDirTreeFrame>(call.sp())->dirStart;
         call.leave(v0, dirStart2);
         call.leave(t0, sym::cdSectorBuffer.address);
@@ -1345,11 +1345,11 @@ sectorRead:
     if (call.reg64(v1) == 0)
         goto emptySector;
     {
-        const uint32_t s0Value = call.reg(s0) + 1;
-        as<FileMakeDirTreeFrame>(call.sp())->sectorIndex = s0Value;
+        const uint32_t sectorIndex2 = call.reg(s0) + 1;
+        as<FileMakeDirTreeFrame>(call.sp())->sectorIndex = sectorIndex2;
         const uint32_t a0Value5 = call.reg(s1) + 2;
         call.leave(a0, a0Value5);
-        call.leave(s0, s0Value);
+        call.leave(s0, sectorIndex2);
     }
 record:
     tmb::decomp::lifted::st128(call, (call.sp() + 0x1030), &call.ctx->r[t0]);
@@ -1434,11 +1434,11 @@ addChild:
         const uint32_t v0Value20 = call.reg(s7) << 2;
         const uint32_t v0Value21 = call.reg(s5) + v0Value20;
         call.write<uint32_t>(v0Value21 + 0x1c, call.reg(s3));
-        const uint32_t v1Value5 = call.reg(v1) + 1;
-        as<CdFileSystemEntry>(call.reg(s5))->childCount = v1Value5;
+        const uint32_t childCount = call.reg(v1) + 1;
+        as<CdFileSystemEntry>(call.reg(s5))->childCount = childCount;
         as<FileMakeDirTreeFrame>(call.sp())->childAdded = 1u;
         const uint32_t s7Value4 = call.reg(s7) + 1;
-        call.leave(v1, v1Value5);
+        call.leave(v1, childCount);
         call.leave(s0, 1);
         call.leave(s7, s7Value4);
     }
@@ -1450,15 +1450,15 @@ entryMade:
         goto nextRecord;
     {
         const uint64_t v1Value6 = call.reg64(s4) << 32;
-        const uint64_t v1Value7 = static_cast<uint64_t>(static_cast<int64_t>(v1Value6) >> 32);
+        const uint64_t size = static_cast<uint64_t>(static_cast<int64_t>(v1Value6) >> 32);
         flags = as<IsoDirRecord>(call.reg(v0))->flags;
         const uint64_t a0Value6 = call.reg64(s6) << 32;
-        const uint64_t a0Value7 = static_cast<uint64_t>(static_cast<int64_t>(a0Value6) >> 32);
-        as<CdFileSystemEntry>(call.reg(s3))->size = static_cast<uint32_t>(v1Value7);
-        as<CdFileSystemEntry>(call.reg(s3))->extent = static_cast<uint32_t>(a0Value7);
+        const uint64_t extent = static_cast<uint64_t>(static_cast<int64_t>(a0Value6) >> 32);
+        as<CdFileSystemEntry>(call.reg(s3))->size = static_cast<uint32_t>(size);
+        as<CdFileSystemEntry>(call.reg(s3))->extent = static_cast<uint32_t>(extent);
         as<CdFileSystemEntry>(call.reg(s3))->flags = flags;
         call.leave(v1, 2);
-        call.leave64(a0, a0Value7);
+        call.leave64(a0, extent);
         call.leave(a1, flags);
     }
     if (wide(flags) != 2ull)
@@ -1474,23 +1474,23 @@ entryMade:
         call.write<uint64_t>(a0Value8, call.reg64(s6));
         const uint64_t v1Value9 = v1Value8 >> 11;
         const uint32_t queuedCount3 = as<FileMakeDirTreeFrame>(call.sp())->queuedCount;
-        const uint32_t v0Value23 = queuedCount3 + 1;
-        as<FileMakeDirTreeFrame>(call.sp())->queuedCount = v0Value23;
+        const uint32_t queuedCount4 = queuedCount3 + 1;
+        as<FileMakeDirTreeFrame>(call.sp())->queuedCount = queuedCount4;
         const uint32_t nextQueueSlot = as<FileMakeDirTreeFrame>(call.sp())->nextQueueSlot;
         call.write<uint64_t>(nextQueueSlot, v1Value9);
         const uint32_t nextQueueSlot2 = as<FileMakeDirTreeFrame>(call.sp())->nextQueueSlot;
         as<FileMakeDirTreeFrame>(call.sp())->childAdded = 0;
-        const uint32_t v0Value24 = nextQueueSlot2 + 0x10;
-        as<FileMakeDirTreeFrame>(call.sp())->nextQueueSlot = v0Value24;
+        const uint32_t nextQueueSlot4 = nextQueueSlot2 + 0x10;
+        as<FileMakeDirTreeFrame>(call.sp())->nextQueueSlot = nextQueueSlot4;
         call.leave(a0, a0Value8);
     }
 copyName:
     {
-        const uint32_t v1Value10 = call.reg(fp) + call.reg(t0);
-        // type: v1Value10 IsoDirRecord 0x20
-        nameLength = as<IsoDirRecord>(v1Value10 - 0x20)->nameLength;
+        const uint32_t isoDirRecord3 = call.reg(fp) + call.reg(t0);
+        // type: isoDirRecord3 IsoDirRecord 0x20
+        nameLength = as<IsoDirRecord>(isoDirRecord3 - 0x20)->nameLength;
         call.leave(v0, nameLength);
-        call.leave(v1, v1Value10);
+        call.leave(v1, isoDirRecord3);
         call.leave(a2, 0);
     }
     if (wide(nameLength) == 0)
@@ -1507,13 +1507,13 @@ copyName:
 nameChar:
     {
         const uint32_t a0Value9 = call.reg(s3) + call.reg(a2);
-        const uint32_t v1Value11 = call.read<uint8_t>(call.reg(a1));
+        const uint32_t name = call.read<uint8_t>(call.reg(a1));
         const uint32_t a2Value = call.reg(a2) + 1;
         const uint32_t a1Value4 = call.reg(a1) + 1;
-        element<&CdFileSystemEntry::name>(a0Value9) = v1Value11;
+        element<&CdFileSystemEntry::name>(a0Value9) = name;
         v0Value26 = static_cast<int64_t>(wide(a2Value)) < static_cast<int64_t>(call.reg64(a3));
         call.leave(v0, v0Value26);
-        call.leave(v1, v1Value11);
+        call.leave(v1, name);
         call.leave(a0, a0Value9);
         call.leave(a1, a1Value4);
         call.leave(a2, a2Value);
@@ -1591,8 +1591,8 @@ nextRecord:
     goto nextSector;
 emptySector:
     {
-        const uint32_t s0Value2 = call.reg(s0) + 1;
-        as<FileMakeDirTreeFrame>(call.sp())->sectorIndex = s0Value2;
+        const uint32_t sectorIndex3 = call.reg(s0) + 1;
+        as<FileMakeDirTreeFrame>(call.sp())->sectorIndex = sectorIndex3;
         const uint32_t sectorIndex = as<FileMakeDirTreeFrame>(call.sp())->sectorIndex;
         call.leave(s0, sectorIndex);
     }
@@ -1839,12 +1839,12 @@ copyName:
         const uint32_t v0Value5 = call.read<uint32_t>(call.reg(t0));
         const uint32_t a0Value4 = call.reg(a2) + call.reg(a1);
         const uint32_t v0Value6 = v0Value5 + call.reg(a1);
-        const uint32_t v1Value3 = call.read<uint8_t>(v0Value6);
+        const uint32_t name = call.read<uint8_t>(v0Value6);
         const uint32_t a1Value3 = call.reg(a1) + 1;
         v0Value7 = static_cast<int64_t>(wide(a1Value3)) < 16;
-        element<&SceCdlFile::name>(a0Value4) = v1Value3;
+        element<&SceCdlFile::name>(a0Value4) = name;
         call.leave(v0, v0Value7);
-        call.leave(v1, v1Value3);
+        call.leave(v1, name);
         call.leave(a0, a0Value4);
         call.leave(a1, a1Value3);
     }
@@ -1934,12 +1934,12 @@ copyName2:
         const uint32_t v0Value9 = call.read<uint32_t>(call.reg(t0));
         const uint32_t a0Value6 = call.reg(a2) + call.reg(a1);
         const uint32_t v0Value10 = v0Value9 + call.reg(a1);
-        const uint32_t v1Value4 = call.read<uint8_t>(v0Value10);
+        const uint32_t name2 = call.read<uint8_t>(v0Value10);
         const uint32_t a1Value4 = call.reg(a1) + 1;
         v0Value11 = static_cast<int64_t>(wide(a1Value4)) < 16;
-        element<&SceCdlFile::name>(a0Value6) = v1Value4;
+        element<&SceCdlFile::name>(a0Value6) = name2;
         call.leave(v0, v0Value11);
-        call.leave(v1, v1Value4);
+        call.leave(v1, name2);
         call.leave(a0, a0Value6);
         call.leave(a1, a1Value4);
     }
@@ -2144,24 +2144,24 @@ TMB_ROUTINE(0x1c28a0, "fileAddNgpFile__FPci", leaf, none)
         const uint32_t v0Value = fileStatus2 + 1;
         const uint32_t v1Value2 = static_cast<uint32_t>(static_cast<int32_t>(v1Value) >> 22);
         element<&GameData::fileStatus>(sym::fileStatus.address + 0x74).lowByte = std::bit_cast<int8_t>(static_cast<uint8_t>(v0Value));
-        const uint32_t v1Value3 = v1Value2 + (sym::fileStatus.address + 0x3c);
-        as<FileStatus>(v1Value3)->offset = call.reg(a0);
+        const uint32_t fileStatus7 = v1Value2 + (sym::fileStatus.address + 0x3c);
+        as<FileStatus>(fileStatus7)->offset = call.reg(a0);
         const uint64_t fileStatus3 = static_cast<uint64_t>(static_cast<int8_t>(std::bit_cast<uint8_t>(element<&GameData::fileStatus>(sym::fileStatus.address + 0x74).lowByte)));
         const uint32_t v1Value4 = static_cast<uint32_t>(fileStatus3) - 0x1;
         const uint32_t v1Value5 = v1Value4 << 2;
         const uint32_t a0Value = static_cast<uint32_t>(fileStatus3) << 2;
-        const uint32_t v1Value6 = v1Value5 + (sym::fileStatus.address + 0x3c);
-        const uint32_t a0Value2 = a0Value + (sym::fileStatus.address + 0x3c);
-        const uint32_t offset = as<FileStatus>(v1Value6)->offset;
-        const uint32_t v0Value2 = offset + call.reg(a1);
-        as<FileStatus>(a0Value2)->offset = v0Value2;
+        const uint32_t fileStatus8 = v1Value5 + (sym::fileStatus.address + 0x3c);
+        const uint32_t fileStatus = a0Value + (sym::fileStatus.address + 0x3c);
+        const uint32_t offset = as<FileStatus>(fileStatus8)->offset;
+        const uint32_t offset4 = offset + call.reg(a1);
+        as<FileStatus>(fileStatus)->offset = offset4;
         const uint64_t fileStatus4 = static_cast<uint64_t>(static_cast<int8_t>(std::bit_cast<uint8_t>(element<&GameData::fileStatus>(sym::fileStatus.address + 0x74).lowByte)));
         const uint32_t v1Value7 = static_cast<uint32_t>(fileStatus4) << 2;
-        const uint32_t v1Value8 = v1Value7 + (sym::fileStatus.address + 0x3c);
-        const uint32_t offset2 = as<FileStatus>(v1Value8)->offset;
+        const uint32_t fileStatus9 = v1Value7 + (sym::fileStatus.address + 0x3c);
+        const uint32_t offset2 = as<FileStatus>(fileStatus9)->offset;
         a0Value3 = wide(offset2) & 0x7full;
         call.leave(v0, 0x80);
-        call.leave(v1, v1Value8);
+        call.leave(v1, fileStatus9);
         call.leave64(a0, a0Value3);
         call.leave(a1, offset2);
         call.leave(a2, sym::fileStatus.address);
@@ -2173,16 +2173,16 @@ TMB_ROUTINE(0x1c28a0, "fileAddNgpFile__FPci", leaf, none)
         const uint32_t v0Value3 = call.reg(v0) - call.reg(a0);
         const uint32_t v0Value4 = v0Value3 << 24;
         const uint32_t v0Value5 = static_cast<uint32_t>(static_cast<int32_t>(v0Value4) >> 24);
-        const uint32_t v0Value6 = call.reg(a1) + v0Value5;
-        as<FileStatus>(call.reg(v1))->offset = v0Value6;
+        const uint32_t offset5 = call.reg(a1) + v0Value5;
+        as<FileStatus>(call.reg(v1))->offset = offset5;
         const uint64_t fileStatus5 = static_cast<uint64_t>(static_cast<int8_t>(std::bit_cast<uint8_t>(element<&GameData::fileStatus>(call.reg(a2) + 0x74).lowByte)));
         const uint32_t v1Value9 = static_cast<uint32_t>(fileStatus5) << 2;
-        const uint32_t v1Value10 = v1Value9 + call.reg(a3);
-        const uint32_t offset3 = as<FileStatus>(v1Value10)->offset;
-        const uint32_t v0Value7 = offset3 + 0x80;
-        as<FileStatus>(v1Value10)->offset = v0Value7;
-        call.leave(v0, v0Value7);
-        call.leave(v1, v1Value10);
+        const uint32_t fileStatus6 = v1Value9 + call.reg(a3);
+        const uint32_t offset3 = as<FileStatus>(fileStatus6)->offset;
+        const uint32_t offset6 = offset3 + 0x80;
+        as<FileStatus>(fileStatus6)->offset = offset6;
+        call.leave(v0, offset6);
+        call.leave(v1, fileStatus6);
     }
 done:
     return;
@@ -2214,13 +2214,13 @@ TMB_ROUTINE(0x1c2b18, "fileOnlyNgpFile__FPci", leaf, none)
         return;
     }
     {
-        const uint32_t v1Value = call.reg(a0) + call.reg(a1);
-        a1Value = wide(v1Value) & 0x7full;
+        const uint32_t offset2 = call.reg(a0) + call.reg(a1);
+        a1Value = wide(offset2) & 0x7full;
         as<FileStatus>(sym::fileStatus.address + 0x3c)->offset = call.reg(a0);
         element<&GameData::fileStatus>(sym::fileStatus.address + 0x74).lowByte = std::bit_cast<int8_t>(static_cast<uint8_t>(1u));
-        as<FileStatus>(sym::fileStatus.address + 0x40)->offset = v1Value;
+        as<FileStatus>(sym::fileStatus.address + 0x40)->offset = offset2;
         call.leave(v0, 1);
-        call.leave(v1, v1Value);
+        call.leave(v1, offset2);
         call.leave64(a1, a1Value);
         call.leave(a2, sym::fileStatus.address);
     }
@@ -2231,9 +2231,9 @@ TMB_ROUTINE(0x1c2b18, "fileOnlyNgpFile__FPci", leaf, none)
         const uint32_t v0Value2 = v0Value << 24;
         const uint32_t v0Value3 = static_cast<uint32_t>(static_cast<int32_t>(v0Value2) >> 24);
         const uint32_t v0Value4 = call.reg(v1) + v0Value3;
-        const uint32_t v0Value5 = v0Value4 + 0x80;
-        as<FileStatus>(call.reg(a2) + 0x40)->offset = v0Value5;
-        call.leave(v0, v0Value5);
+        const uint32_t offset = v0Value4 + 0x80;
+        as<FileStatus>(call.reg(a2) + 0x40)->offset = offset;
+        call.leave(v0, offset);
     }
 done:
     return;
@@ -2271,24 +2271,24 @@ TMB_ROUTINE(0x1c2940, "fileAddTexFile__FPci", leaf, none)
         const uint32_t v0Value = fileStatus2 + 1;
         const uint32_t v1Value2 = static_cast<uint32_t>(static_cast<int32_t>(v1Value) >> 22);
         element<&GameData::fileStatus>(sym::fileStatus.address + 0x38).lowByte = std::bit_cast<int8_t>(static_cast<uint8_t>(v0Value));
-        const uint32_t v1Value3 = v1Value2 + sym::fileStatus.address;
-        as<FileStatus>(v1Value3)->offset = call.reg(a0);
+        const uint32_t fileStatus7 = v1Value2 + sym::fileStatus.address;
+        as<FileStatus>(fileStatus7)->offset = call.reg(a0);
         const uint64_t fileStatus3 = static_cast<uint64_t>(static_cast<int8_t>(std::bit_cast<uint8_t>(element<&GameData::fileStatus>(sym::fileStatus.address + 0x38).lowByte)));
         const uint32_t v1Value4 = static_cast<uint32_t>(fileStatus3) - 0x1;
         const uint32_t v1Value5 = v1Value4 << 2;
         const uint32_t a0Value = static_cast<uint32_t>(fileStatus3) << 2;
-        const uint32_t v1Value6 = v1Value5 + sym::fileStatus.address;
-        const uint32_t a0Value2 = a0Value + sym::fileStatus.address;
-        const uint32_t offset = as<FileStatus>(v1Value6)->offset;
-        const uint32_t v0Value2 = offset + call.reg(a1);
-        as<FileStatus>(a0Value2)->offset = v0Value2;
+        const uint32_t fileStatus8 = v1Value5 + sym::fileStatus.address;
+        const uint32_t fileStatus = a0Value + sym::fileStatus.address;
+        const uint32_t offset = as<FileStatus>(fileStatus8)->offset;
+        const uint32_t offset4 = offset + call.reg(a1);
+        as<FileStatus>(fileStatus)->offset = offset4;
         const uint64_t fileStatus4 = static_cast<uint64_t>(static_cast<int8_t>(std::bit_cast<uint8_t>(element<&GameData::fileStatus>(sym::fileStatus.address + 0x38).lowByte)));
         const uint32_t v1Value7 = static_cast<uint32_t>(fileStatus4) << 2;
-        const uint32_t v1Value8 = v1Value7 + sym::fileStatus.address;
-        const uint32_t offset2 = as<FileStatus>(v1Value8)->offset;
+        const uint32_t fileStatus9 = v1Value7 + sym::fileStatus.address;
+        const uint32_t offset2 = as<FileStatus>(fileStatus9)->offset;
         a0Value3 = wide(offset2) & 0x7full;
         call.leave(v0, 0x80);
-        call.leave(v1, v1Value8);
+        call.leave(v1, fileStatus9);
         call.leave64(a0, a0Value3);
         call.leave(a1, offset2);
         call.leave(a2, sym::fileStatus.address);
@@ -2299,16 +2299,16 @@ TMB_ROUTINE(0x1c2940, "fileAddTexFile__FPci", leaf, none)
         const uint32_t v0Value3 = call.reg(v0) - call.reg(a0);
         const uint32_t v0Value4 = v0Value3 << 24;
         const uint32_t v0Value5 = static_cast<uint32_t>(static_cast<int32_t>(v0Value4) >> 24);
-        const uint32_t v0Value6 = call.reg(a1) + v0Value5;
-        as<FileStatus>(call.reg(v1))->offset = v0Value6;
+        const uint32_t offset5 = call.reg(a1) + v0Value5;
+        as<FileStatus>(call.reg(v1))->offset = offset5;
         const uint64_t fileStatus5 = static_cast<uint64_t>(static_cast<int8_t>(std::bit_cast<uint8_t>(element<&GameData::fileStatus>(call.reg(a2) + 0x38).lowByte)));
         const uint32_t v1Value9 = static_cast<uint32_t>(fileStatus5) << 2;
-        const uint32_t v1Value10 = v1Value9 + call.reg(a2);
-        const uint32_t offset3 = as<FileStatus>(v1Value10)->offset;
-        const uint32_t v0Value7 = offset3 + 0x70;
-        as<FileStatus>(v1Value10)->offset = v0Value7;
-        call.leave(v0, v0Value7);
-        call.leave(v1, v1Value10);
+        const uint32_t fileStatus6 = v1Value9 + call.reg(a2);
+        const uint32_t offset3 = as<FileStatus>(fileStatus6)->offset;
+        const uint32_t offset6 = offset3 + 0x70;
+        as<FileStatus>(fileStatus6)->offset = offset6;
+        call.leave(v0, offset6);
+        call.leave(v1, fileStatus6);
     }
 done:
     return;
@@ -2340,14 +2340,14 @@ TMB_ROUTINE(0x1c2b60, "fileOnlyTexFile__FPci", leaf, none)
         return;
     }
     {
-        const uint32_t a1Value = call.reg(a0) + call.reg(a1);
+        const uint32_t offset = call.reg(a0) + call.reg(a1);
         call.write<uint32_t>(0x4a0000u - 0xbf0, call.reg(a0)); // fileStatus
-        a2Value = wide(a1Value) & 0x7full;
+        a2Value = wide(offset) & 0x7full;
         element<&GameData::fileStatus>(sym::fileStatus.address + 0x38).lowByte = std::bit_cast<int8_t>(static_cast<uint8_t>(1u));
-        as<FileStatus>(sym::fileStatus.address + 0x4)->offset = a1Value;
+        as<FileStatus>(sym::fileStatus.address + 0x4)->offset = offset;
         call.leave(v0, 1);
         call.leave(v1, 0x4a0000);
-        call.leave(a1, a1Value);
+        call.leave(a1, offset);
         call.leave64(a2, a2Value);
         call.leave(a3, sym::fileStatus.address);
     }
@@ -2358,9 +2358,9 @@ TMB_ROUTINE(0x1c2b60, "fileOnlyTexFile__FPci", leaf, none)
         const uint32_t v0Value2 = v0Value << 24;
         const uint32_t v0Value3 = static_cast<uint32_t>(static_cast<int32_t>(v0Value2) >> 24);
         const uint32_t v0Value4 = call.reg(a1) + v0Value3;
-        const uint32_t v0Value5 = v0Value4 + 0x70;
-        as<FileStatus>(call.reg(a3) + 0x4)->offset = v0Value5;
-        call.leave(v0, v0Value5);
+        const uint32_t offset2 = v0Value4 + 0x70;
+        as<FileStatus>(call.reg(a3) + 0x4)->offset = offset2;
+        call.leave(v0, offset2);
     }
 done:
     return;
@@ -2398,24 +2398,24 @@ TMB_ROUTINE(0x1c29d8, "fileAddResFile__FPci", leaf, none)
         const uint32_t v0Value = fileStatus2 + 1;
         const uint32_t v1Value2 = static_cast<uint32_t>(static_cast<int32_t>(v1Value) >> 22);
         element<&GameData::fileStatus>(sym::fileStatus.address + 0xb0).lowByte = std::bit_cast<int8_t>(static_cast<uint8_t>(v0Value));
-        const uint32_t v1Value3 = v1Value2 + (sym::fileStatus.address + 0x78);
-        as<FileStatus>(v1Value3)->offset = call.reg(a0);
+        const uint32_t fileStatus7 = v1Value2 + (sym::fileStatus.address + 0x78);
+        as<FileStatus>(fileStatus7)->offset = call.reg(a0);
         const uint64_t fileStatus3 = static_cast<uint64_t>(static_cast<int8_t>(std::bit_cast<uint8_t>(element<&GameData::fileStatus>(sym::fileStatus.address + 0xb0).lowByte)));
         const uint32_t v1Value4 = static_cast<uint32_t>(fileStatus3) - 0x1;
         const uint32_t v1Value5 = v1Value4 << 2;
         const uint32_t a0Value = static_cast<uint32_t>(fileStatus3) << 2;
-        const uint32_t v1Value6 = v1Value5 + (sym::fileStatus.address + 0x78);
-        const uint32_t a0Value2 = a0Value + (sym::fileStatus.address + 0x78);
-        const uint32_t offset = as<FileStatus>(v1Value6)->offset;
-        const uint32_t v0Value2 = offset + call.reg(a1);
-        as<FileStatus>(a0Value2)->offset = v0Value2;
+        const uint32_t fileStatus8 = v1Value5 + (sym::fileStatus.address + 0x78);
+        const uint32_t fileStatus = a0Value + (sym::fileStatus.address + 0x78);
+        const uint32_t offset = as<FileStatus>(fileStatus8)->offset;
+        const uint32_t offset4 = offset + call.reg(a1);
+        as<FileStatus>(fileStatus)->offset = offset4;
         const uint64_t fileStatus4 = static_cast<uint64_t>(static_cast<int8_t>(std::bit_cast<uint8_t>(element<&GameData::fileStatus>(sym::fileStatus.address + 0xb0).lowByte)));
         const uint32_t v1Value7 = static_cast<uint32_t>(fileStatus4) << 2;
-        const uint32_t v1Value8 = v1Value7 + (sym::fileStatus.address + 0x78);
-        const uint32_t offset2 = as<FileStatus>(v1Value8)->offset;
+        const uint32_t fileStatus9 = v1Value7 + (sym::fileStatus.address + 0x78);
+        const uint32_t offset2 = as<FileStatus>(fileStatus9)->offset;
         a0Value3 = wide(offset2) & 0x7full;
         call.leave(v0, 0x80);
-        call.leave(v1, v1Value8);
+        call.leave(v1, fileStatus9);
         call.leave64(a0, a0Value3);
         call.leave(a1, offset2);
         call.leave(a2, sym::fileStatus.address);
@@ -2427,16 +2427,16 @@ TMB_ROUTINE(0x1c29d8, "fileAddResFile__FPci", leaf, none)
         const uint32_t v0Value3 = call.reg(v0) - call.reg(a0);
         const uint32_t v0Value4 = v0Value3 << 24;
         const uint32_t v0Value5 = static_cast<uint32_t>(static_cast<int32_t>(v0Value4) >> 24);
-        const uint32_t v0Value6 = call.reg(a1) + v0Value5;
-        as<FileStatus>(call.reg(v1))->offset = v0Value6;
+        const uint32_t offset5 = call.reg(a1) + v0Value5;
+        as<FileStatus>(call.reg(v1))->offset = offset5;
         const uint64_t fileStatus5 = static_cast<uint64_t>(static_cast<int8_t>(std::bit_cast<uint8_t>(element<&GameData::fileStatus>(call.reg(a2) + 0xb0).lowByte)));
         const uint32_t v1Value9 = static_cast<uint32_t>(fileStatus5) << 2;
-        const uint32_t v1Value10 = v1Value9 + call.reg(a3);
-        const uint32_t offset3 = as<FileStatus>(v1Value10)->offset;
-        const uint32_t v0Value7 = offset3 + 0x70;
-        as<FileStatus>(v1Value10)->offset = v0Value7;
-        call.leave(v0, v0Value7);
-        call.leave(v1, v1Value10);
+        const uint32_t fileStatus6 = v1Value9 + call.reg(a3);
+        const uint32_t offset3 = as<FileStatus>(fileStatus6)->offset;
+        const uint32_t offset6 = offset3 + 0x70;
+        as<FileStatus>(fileStatus6)->offset = offset6;
+        call.leave(v0, offset6);
+        call.leave(v1, fileStatus6);
     }
 done:
     return;
@@ -2468,13 +2468,13 @@ TMB_ROUTINE(0x1c2ba8, "fileOnlyResFile__FPci", leaf, none)
         return;
     }
     {
-        const uint32_t v1Value = call.reg(a0) + call.reg(a1);
-        a1Value = wide(v1Value) & 0x7full;
+        const uint32_t offset2 = call.reg(a0) + call.reg(a1);
+        a1Value = wide(offset2) & 0x7full;
         as<FileStatus>(sym::fileStatus.address + 0x78)->offset = call.reg(a0);
         element<&GameData::fileStatus>(sym::fileStatus.address + 0xb0).lowByte = std::bit_cast<int8_t>(static_cast<uint8_t>(1u));
-        as<FileStatus>(sym::fileStatus.address + 0x7c)->offset = v1Value;
+        as<FileStatus>(sym::fileStatus.address + 0x7c)->offset = offset2;
         call.leave(v0, 1);
-        call.leave(v1, v1Value);
+        call.leave(v1, offset2);
         call.leave64(a1, a1Value);
         call.leave(a2, sym::fileStatus.address);
     }
@@ -2485,9 +2485,9 @@ TMB_ROUTINE(0x1c2ba8, "fileOnlyResFile__FPci", leaf, none)
         const uint32_t v0Value2 = v0Value << 24;
         const uint32_t v0Value3 = static_cast<uint32_t>(static_cast<int32_t>(v0Value2) >> 24);
         const uint32_t v0Value4 = call.reg(v1) + v0Value3;
-        const uint32_t v0Value5 = v0Value4 + 0x70;
-        as<FileStatus>(call.reg(a2) + 0x7c)->offset = v0Value5;
-        call.leave(v0, v0Value5);
+        const uint32_t offset = v0Value4 + 0x70;
+        as<FileStatus>(call.reg(a2) + 0x7c)->offset = offset;
+        call.leave(v0, offset);
     }
 done:
     return;

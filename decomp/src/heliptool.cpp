@@ -138,9 +138,9 @@ afterReportVersion:
     goto done;
 readPoints:
     {
-        const uint32_t v0Value2 = 0x900000u;
-        // type: v0Value2 HeliPointFile
-        const uint32_t pointCount = as<HeliPointFile>(v0Value2)->pointCount;
+        const uint32_t heliPointFile = 0x900000u;
+        // type: heliPointFile HeliPointFile
+        const uint32_t pointCount = as<HeliPointFile>(heliPointFile)->pointCount;
         fieldAt<&Helicopters::pointCount>(call.reg(s4) + 0x13) = pointCount;
         s0Value2 = 0x900000ull | 0x5ull;
         const uint32_t a0Value3 = call.reg(s4) + 0x20;
@@ -163,9 +163,9 @@ afterCopyPoints:
     {
         const uint32_t width = as<HeliPointGrid>(call.reg(s0))->width;
         const uint64_t s5Value2 = call.reg64(s5);
-        const uint32_t s0Value3 = call.reg(s0) + 1;
-        const uint32_t height = as<HeliPointGrid>(s0Value3 - 0x1)->height;
-        const uint32_t s0Value4 = s0Value3 + 1;
+        const uint32_t heliPointGrid = call.reg(s0) + 1;
+        const uint32_t height = as<HeliPointGrid>(heliPointGrid - 0x1)->height;
+        const uint32_t s0Value4 = heliPointGrid + 1;
         call.leave64(a0, s5Value2);
         call.leave(a1, s0Value4);
         call.leave(a2, width);
@@ -193,14 +193,14 @@ nextHeli:
         const uint32_t v1Value2 = static_cast<uint32_t>(kind) << 2;
         const uint32_t v0Value4 = call.reg(s5) + static_cast<uint32_t>(kind);
         const uint32_t v1Value3 = v1Value2 + 7;
-        const uint32_t a1Value2 = call.read<uint8_t>(v0Value4);
-        const uint32_t v1Value4 = call.reg(s4) + v1Value3;
-        as<Helicopter>(call.reg(s3))->startPoints = v1Value4;
-        as<Helicopter>(call.reg(s3))->lives = a1Value2;
+        const uint32_t lives = call.read<uint8_t>(v0Value4);
+        const uint32_t startPoints = call.reg(s4) + v1Value3;
+        as<Helicopter>(call.reg(s3))->startPoints = startPoints;
+        as<Helicopter>(call.reg(s3))->lives = lives;
         call.leave(v0, v0Value4);
-        call.leave(v1, v1Value4);
+        call.leave(v1, startPoints);
         call.leave64(a0, s3Value);
-        call.leave(a1, a1Value2);
+        call.leave(a1, lives);
         call.leave(s0, s0Value5);
     }
     if (call.callGuest(8, kRegen, kAfterRegen)) return;

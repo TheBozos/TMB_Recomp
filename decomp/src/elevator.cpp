@@ -167,13 +167,13 @@ TMB_ROUTINE(0x1294a0, "ElevatorSuckCar__8Elevatori", calls, none)
         {
             const uint32_t s0Value = slot << 4;
             f[21] = call.read<uint32_t>(kRate);
-            const uint32_t s0Value2 = call.reg(a3) + s0Value;
+            const uint32_t fVector = call.reg(a3) + s0Value;
             f[20] = call.read<uint32_t>(kLimit);
             f[12] = as<Vehicle>(call.reg(a2))->positionWord;
             f[14] = f[21];
-            f[13] = std::bit_cast<uint32_t>(as<FVector>(s0Value2)->x);
+            f[13] = std::bit_cast<uint32_t>(as<FVector>(fVector)->x);
             f[15] = f[20];
-            call.leave(s0, s0Value2);
+            call.leave(s0, fVector);
         }
         if (call.callGuest(8, kSmoothEasyIn, kEasedX))
             return;
@@ -231,12 +231,12 @@ TMB_ROUTINE(0x1291d8, "ElevatorTriggerHit__8ElevatorP9_tdResultP7Vehicle", calls
         const uint32_t game = sdata->game;
         {
             level = fieldAt<&TheGame::level>(game + 0x1b3db0);
-            const uint64_t a0Value = call.reg64(a0);
-            elevator = static_cast<uint32_t>(a0Value);
-            // type: a0Value Elevator
+            const uint64_t elevator2 = call.reg64(a0);
+            elevator = static_cast<uint32_t>(elevator2);
+            // type: elevator2 Elevator
             call.leave(v1, level);
             call.leave(a3, game);
-            call.leave64(s1, a0Value);
+            call.leave64(s1, elevator2);
         }
         const uint32_t mode = level;
         const uint32_t id = as<TdResult>(call.arg(1))->id;
@@ -336,7 +336,7 @@ TMB_WAITS(0x1291d8);
 TMB_ROUTINE(0x128a78, "Init__8Elevator", calls, none)
 {
     uint32_t level;
-    uint32_t v0Value7;
+    uint32_t elevatorsLeft2;
     enum
     {
         at = 1, v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, s0 = 16, s1 = 17, s2 = 18, s3 = 19, s4 = 20, s5 = 21, s6 = 22, s7 = 23, sp = 29, fp = 30, ra = 31
@@ -392,15 +392,15 @@ TMB_ROUTINE(0x128a78, "Init__8Elevator", calls, none)
     {
         const uint64_t a0Value = call.reg64(a0);
         as<ElevatorInitFrame>(call.sp())->savedF24 = f[24];
-        const uint32_t v0Value = static_cast<uint32_t>(a0Value) + 0x1f0;
+        const uint32_t soundRecord = static_cast<uint32_t>(a0Value) + 0x1f0;
         as<ElevatorInitFrame>(call.sp())->savedF23 = f[23];
-        as<ElevatorInitFrame>(call.sp())->soundRecord = v0Value;
-        const uint32_t v0Value2 = static_cast<uint32_t>(a0Value) + 0x1a0;
+        as<ElevatorInitFrame>(call.sp())->soundRecord = soundRecord;
+        const uint32_t clearCursor1a02 = static_cast<uint32_t>(a0Value) + 0x1a0;
         as<ElevatorInitFrame>(call.sp())->savedF22 = f[22];
-        as<ElevatorInitFrame>(call.sp())->clearCursor1a0 = v0Value2;
-        const uint32_t v0Value3 = static_cast<uint32_t>(a0Value) + 0x170;
+        as<ElevatorInitFrame>(call.sp())->clearCursor1a0 = clearCursor1a02;
+        const uint32_t clearCursor1703 = static_cast<uint32_t>(a0Value) + 0x170;
         as<ElevatorInitFrame>(call.sp())->savedF21 = f[21];
-        as<ElevatorInitFrame>(call.sp())->clearCursor170 = v0Value3;
+        as<ElevatorInitFrame>(call.sp())->clearCursor170 = clearCursor1703;
         as<ElevatorInitFrame>(call.sp())->savedF20 = f[20];
         const uint32_t fpValue = static_cast<uint32_t>(a0Value) + 0xe0;
         const uint32_t s7Value = static_cast<uint32_t>(a0Value) + 0xb0;
@@ -587,15 +587,15 @@ next:
         // type: animHandle AnimHandle
         as<AnimHandle>(animHandle)->charInstance = 0;
         const uint32_t clearCursor1702 = as<ElevatorInitFrame>(call.sp())->clearCursor170;
-        const uint32_t v0Value5 = clearCursor1702 + 0xc;
-        as<ElevatorInitFrame>(call.sp())->clearCursor170 = v0Value5;
+        const uint32_t clearCursor1704 = clearCursor1702 + 0xc;
+        as<ElevatorInitFrame>(call.sp())->clearCursor170 = clearCursor1704;
         const uint32_t clearCursor1a0 = as<ElevatorInitFrame>(call.sp())->clearCursor1a0;
-        const uint32_t v0Value6 = clearCursor1a0 + 0xc;
-        as<ElevatorInitFrame>(call.sp())->clearCursor1a0 = v0Value6;
+        const uint32_t clearCursor1a03 = clearCursor1a0 + 0xc;
+        as<ElevatorInitFrame>(call.sp())->clearCursor1a0 = clearCursor1a03;
         const uint32_t elevatorsLeft = as<ElevatorInitFrame>(call.sp())->elevatorsLeft;
-        v0Value7 = elevatorsLeft - 0x1;
-        as<ElevatorInitFrame>(call.sp())->elevatorsLeft = v0Value7;
-        call.leave(v0, v0Value7);
+        elevatorsLeft2 = elevatorsLeft - 0x1;
+        as<ElevatorInitFrame>(call.sp())->elevatorsLeft = elevatorsLeft2;
+        call.leave(v0, elevatorsLeft2);
         call.leave(s0, s0Value2);
         call.leave(s2, s2Value);
         call.leave(s3, s3Value);
@@ -605,7 +605,7 @@ next:
         call.leave(s7, s7Value2);
         call.leave(fp, fpValue2);
     }
-    if (static_cast<int64_t>(wide(v0Value7)) >= 0)
+    if (static_cast<int64_t>(wide(elevatorsLeft2)) >= 0)
     {
         if (call.checkpoint(32, kNextElevator)) return;
         goto nextElevator;
@@ -654,10 +654,10 @@ TMB_ROUTINE(0x128da0, "ElevatorCheck__8Elevator", calls, none)
     uint32_t level4;
     uint32_t level5;
     uint32_t v1Value2;
-    uint32_t v1Value3;
-    uint32_t v1Value4;
-    uint32_t v1Value6;
-    uint32_t v1Value7;
+    uint32_t timers5;
+    uint32_t timers6;
+    uint32_t timers7;
+    uint32_t timers8;
     enum
     {
         at = 1, v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, s0 = 16, s1 = 17, s2 = 18, s3 = 19, s4 = 20, s5 = 21, s6 = 22, s7 = 23, sp = 29, fp = 30, ra = 31
@@ -749,14 +749,14 @@ TMB_ROUTINE(0x128da0, "ElevatorCheck__8Elevator", calls, none)
     {
         {
             const uint64_t a0Value = call.reg64(a0);
-            const uint32_t v0Value = static_cast<uint32_t>(a0Value) + 0xb0;
-            const uint32_t v1Value = static_cast<uint32_t>(a0Value) + 0xe0;
+            const uint32_t savedLift2 = static_cast<uint32_t>(a0Value) + 0xb0;
+            const uint32_t savedDrop2 = static_cast<uint32_t>(a0Value) + 0xe0;
             const uint32_t fpValue = static_cast<uint32_t>(a0Value) + 0x40;
             const uint32_t s7Value = static_cast<uint32_t>(a0Value) + 0x1e0;
             const uint32_t s6Value = static_cast<uint32_t>(a0Value) + 0x1f0;
             const uint32_t s5Value = static_cast<uint32_t>(a0Value) + 0x1d0;
-            as<ElevatorElevatorCheckFrame>(call.sp())->savedLift = v0Value;
-            as<ElevatorElevatorCheckFrame>(call.sp())->savedDrop = v1Value;
+            as<ElevatorElevatorCheckFrame>(call.sp())->savedLift = savedLift2;
+            as<ElevatorElevatorCheckFrame>(call.sp())->savedDrop = savedDrop2;
             const uint64_t s3Value = a0Value;
             self = static_cast<uint32_t>(s3Value);
             call.leave(s2, 0x0u);
@@ -815,11 +815,11 @@ stateCalled:
 afterTimerGetFieldsLastFrame1:
     {
         const uint32_t timers = element<&Elevator::timers>(call.reg(s1));
-        v1Value3 = timers - call.reg(v0);
-        element<&Elevator::timers>(call.reg(s1)) = v1Value3;
-        call.leave(v1, v1Value3);
+        timers5 = timers - call.reg(v0);
+        element<&Elevator::timers>(call.reg(s1)) = timers5;
+        call.leave(v1, timers5);
     }
-    if (static_cast<int64_t>(wide(v1Value3)) > 0)
+    if (static_cast<int64_t>(wide(timers5)) > 0)
         goto waiting;
     call.leave(s0, 0xc);
     call.leave(a1, 1);
@@ -982,11 +982,11 @@ stateTop:
 afterTimerGetFieldsLastFrame2:
     {
         const uint32_t timers2 = element<&Elevator::timers>(call.reg(s1));
-        v1Value4 = timers2 - call.reg(v0);
-        element<&Elevator::timers>(call.reg(s1)) = v1Value4;
-        call.leave(v1, v1Value4);
+        timers6 = timers2 - call.reg(v0);
+        element<&Elevator::timers>(call.reg(s1)) = timers6;
+        call.leave(v1, timers6);
     }
-    if (static_cast<int64_t>(wide(v1Value4)) > 0)
+    if (static_cast<int64_t>(wide(timers6)) > 0)
         goto next;
     call.leave(s0, 0xc);
     call.leave(a1, 1);
@@ -1049,12 +1049,12 @@ afterTimerGetFieldsLastFrame3:
     {
         const uint32_t a0Value14 = call.reg(s7) + call.reg(s0);
         const uint32_t timers3 = element<&Elevator::timers>(a0Value14);
-        v1Value6 = timers3 - call.reg(v0);
-        element<&Elevator::timers>(a0Value14) = v1Value6;
-        call.leave(v1, v1Value6);
+        timers7 = timers3 - call.reg(v0);
+        element<&Elevator::timers>(a0Value14) = timers7;
+        call.leave(v1, timers7);
         call.leave(a0, a0Value14);
     }
-    if (static_cast<int64_t>(wide(v1Value6)) > 0)
+    if (static_cast<int64_t>(wide(timers7)) > 0)
         goto lowering;
     call.leave(v0, call.reg(s5) + call.reg(s2));
     element<&Elevator::timers>(call.reg(a0)) = 0;
@@ -1103,21 +1103,21 @@ overloadTimer:
 afterTimerGetFieldsLastFrame4:
     {
         const uint32_t timers4 = element<&Elevator::timers>(call.reg(s1));
-        v1Value7 = timers4 - call.reg(v0);
-        element<&Elevator::timers>(call.reg(s1)) = v1Value7;
-        call.leave(v1, v1Value7);
+        timers8 = timers4 - call.reg(v0);
+        element<&Elevator::timers>(call.reg(s1)) = timers8;
+        call.leave(v1, timers8);
     }
-    if (static_cast<int64_t>(wide(v1Value7)) > 0)
+    if (static_cast<int64_t>(wide(timers8)) > 0)
         goto next;
     call.leave(v0, 0xc);
     call.leave64(s0, bozo::mult(ctx->hi, ctx->lo, call.reg(s4), 0xcu));
     {
         const uint32_t savedLift = as<ElevatorElevatorCheckFrame>(call.sp())->savedLift;
-        const uint32_t v1Value8 = savedLift + call.reg(s0);
-        charInstance = as<AnimHandle>(v1Value8)->charInstance;
+        const uint32_t animHandle2 = savedLift + call.reg(s0);
+        charInstance = as<AnimHandle>(animHandle2)->charInstance;
         const uint32_t a0Value15 = call.reg(s0) + 0xb0;
         call.leave(v0, charInstance);
-        call.leave(v1, v1Value8);
+        call.leave(v1, animHandle2);
         call.leave(a0, a0Value15);
     }
     if (wide(charInstance) == 0)
@@ -1139,10 +1139,10 @@ afterAnimationStartReverse2:
 checkResume:
     {
         const uint32_t savedDrop = as<ElevatorElevatorCheckFrame>(call.sp())->savedDrop;
-        const uint32_t v0Value12 = savedDrop + call.reg(s0);
-        charInstance2 = as<AnimHandle>(v0Value12)->charInstance;
+        const uint32_t animHandle = savedDrop + call.reg(s0);
+        charInstance2 = as<AnimHandle>(animHandle)->charInstance;
         const uint32_t a0Value18 = call.reg(s0) + 0xe0;
-        call.leave(v0, v0Value12);
+        call.leave(v0, animHandle);
         call.leave(v1, charInstance2);
         call.leave(a0, a0Value18);
     }
@@ -1331,14 +1331,14 @@ afterAnimationPause3:
     goto overloaded;
 noLift:
     {
-        const uint32_t v0Value3 = self + call.reg(s0);
-        as<AnimHandle>(v0Value3 + 0xb0)->charInstance = 0;
-        as<AnimHandle>(v0Value3 + 0xe0)->charInstance = 0;
-        as<AnimHandle>(v0Value3 + 0x170)->charInstance = 0;
-        as<AnimHandle>(v0Value3 + 0x1a0)->charInstance = 0;
+        const uint32_t animHandle = self + call.reg(s0);
+        as<AnimHandle>(animHandle + 0xb0)->charInstance = 0;
+        as<AnimHandle>(animHandle + 0xe0)->charInstance = 0;
+        as<AnimHandle>(animHandle + 0x170)->charInstance = 0;
+        as<AnimHandle>(animHandle + 0x1a0)->charInstance = 0;
         const uint32_t v1Value2 = call.reg(s3) + call.reg(s4);
         call.leave(v1, v1Value2);
-        call.leave(a0, v0Value3);
+        call.leave(a0, animHandle);
     }
 overloaded:
     call.leave(v0, 5);

@@ -438,9 +438,9 @@ TMB_ROUTINE(0x18d6a8, "init__15HighwayDirectorP7HighwayP7VehicleT2T2i", calls, n
         return;
     }
     {
-        const uint64_t s0Value = call.reg64(s0);
-        const uint32_t a1Value = as<HighwayDirector>(static_cast<uint32_t>(s0Value))->carSpawns[1].segment;
-        call.leave64(a0, s0Value);
+        const uint64_t highwayDirector = call.reg64(s0);
+        const uint32_t a1Value = as<HighwayDirector>(static_cast<uint32_t>(highwayDirector))->carSpawns[1].segment;
+        call.leave64(a0, highwayDirector);
         call.leave(a1, a1Value);
         call.leave(a2, 0);
     }
@@ -477,12 +477,12 @@ TMB_ROUTINE(0x18e768, "spawn__15HighwayDirectorPQ27Highway8Waypoint", calls, v0)
             return finish();
         }
         {
-            const uint32_t v0Value = static_cast<uint32_t>(depth - 1);
-            const uint32_t v1Value = v0Value << 2;
-            as<HighwayDirector>(director)->freeCount = v0Value;
+            const uint32_t freeCount = static_cast<uint32_t>(depth - 1);
+            const uint32_t v1Value = freeCount << 2;
+            as<HighwayDirector>(director)->freeCount = freeCount;
             const uint32_t v1Value2 = director + v1Value;
             const uint32_t s0Value = call.read<uint32_t>(v1Value2 + 0x28);
-            call.leave(v0, v0Value);
+            call.leave(v0, freeCount);
             call.leave(v1, v1Value2);
             call.leave(a0, s0Value);
             call.leave(a1, 3);
@@ -541,12 +541,12 @@ TMB_ROUTINE(0x18d958, "getRangeFromStart__15HighwayDirectorP8_fvector", calls, f
             {
                 const uint32_t atValue = kFifty;
                 f[2] = kFifty;
-                const uint64_t a0Value = call.reg64(a0);
-                f[0] = as<HighwayDirector>(static_cast<uint32_t>(a0Value))->startZ;
+                const uint64_t highwayDirector = call.reg64(a0);
+                f[0] = as<HighwayDirector>(static_cast<uint32_t>(highwayDirector))->startZ;
                 f[1] = std::bit_cast<uint32_t>(as<FVector>(call.arg(1))->z);
                 f[0] = bozo::fsub(ctx, f[0], f[1]);
                 f[0] &= 0x7fffffffu;
-                const uint64_t s0Value = a0Value;
+                const uint64_t s0Value = highwayDirector;
                 self = static_cast<uint32_t>(s0Value);
                 call.leave(at, atValue);
                 call.leave64(s0, s0Value);
@@ -2192,13 +2192,13 @@ TMB_ROUTINE(0x18d030, "update__15TrafficDirector", calls, none)
     }
     call.open64(0x60, {{s3, 0x30}, {s0, 0}, {ra, 0x40}, {s2, 0x20}, {s1, 0x10}});
     {
-        const uint64_t a0Value = call.reg64(a0);
+        const uint64_t trafficDirector = call.reg64(a0);
         as<TrafficDirectorUpdateFrame>(call.sp())->savedF21 = f[21];
         as<TrafficDirectorUpdateFrame>(call.sp())->savedF20 = f[20];
-        playerMode = as<TrafficDirector>(static_cast<uint32_t>(a0Value))->playerMode;
+        playerMode = as<TrafficDirector>(static_cast<uint32_t>(trafficDirector))->playerMode;
         call.leave(v0, 1);
         call.leave(v1, playerMode);
-        call.leave64(s0, a0Value);
+        call.leave64(s0, trafficDirector);
         call.leave(s3, 0);
     }
     if (wide(playerMode) != 1ull)
@@ -3029,11 +3029,11 @@ segment:
 segment2:
     {
         const uint32_t carSegment = as<HighwayDirectorUpdate2Frame>(call.sp())->carSegment;
-        const uint64_t v0Value = call.reg64(v0);
-        as<HighwayDirectorUpdate2Frame>(call.sp())->car2Segment = static_cast<uint32_t>(v0Value);
-        v0Value2 = static_cast<int64_t>(wide(carSegment)) < static_cast<int64_t>(v0Value);
+        const uint64_t car2Segment3 = call.reg64(v0);
+        as<HighwayDirectorUpdate2Frame>(call.sp())->car2Segment = static_cast<uint32_t>(car2Segment3);
+        v0Value2 = static_cast<int64_t>(wide(carSegment)) < static_cast<int64_t>(car2Segment3);
         call.leave(v0, v0Value2);
-        call.leave64(v1, v0Value);
+        call.leave64(v1, car2Segment3);
         call.leave(a0, carSegment);
         call.leave(a1, carSegment);
         call.leave(a2, carSegment);
@@ -3086,15 +3086,15 @@ prune:
     {
         const uint32_t s5Value = call.reg(v1) + 2;
         const uint32_t s2Value = call.reg(v1) - 0x2;
-        const uint32_t v0Value5 = call.reg(s3) + 0xc;
-        const uint32_t v1Value = call.reg(s3) + 0x10;
-        as<HighwayDirectorUpdate2Frame>(call.sp())->lastSegmentBase = v0Value5;
+        const uint32_t lastSegmentBase4 = call.reg(s3) + 0xc;
+        const uint32_t clockBase3 = call.reg(s3) + 0x10;
+        as<HighwayDirectorUpdate2Frame>(call.sp())->lastSegmentBase = lastSegmentBase4;
         const uint32_t s4Value = call.reg(a1) + 2;
-        as<HighwayDirectorUpdate2Frame>(call.sp())->clockBase = v1Value;
+        as<HighwayDirectorUpdate2Frame>(call.sp())->clockBase = clockBase3;
         const uint32_t fpValue = call.sp() + offsetof(HighwayDirectorUpdate2Frame, carMask);
         const uint64_t s0Value = call.reg64(s0);
-        call.leave(v0, v0Value5);
-        call.leave(v1, v1Value);
+        call.leave(v0, lastSegmentBase4);
+        call.leave(v1, clockBase3);
         call.leave64(a1, s0Value);
         call.leave(s2, s2Value);
         call.leave(s4, s4Value);
@@ -3122,14 +3122,14 @@ prunedBehind:
 noneBehind:
     {
         const uint32_t s4Value2 = call.reg(a1) + 2;
-        const uint32_t v0Value7 = call.reg(s3) + 0x10;
-        const uint32_t a1Value = call.reg(s3) + 0xc;
-        as<HighwayDirectorUpdate2Frame>(call.sp())->clockBase = v0Value7;
-        as<HighwayDirectorUpdate2Frame>(call.sp())->lastSegmentBase = a1Value;
+        const uint32_t clockBase2 = call.reg(s3) + 0x10;
+        const uint32_t lastSegmentBase3 = call.reg(s3) + 0xc;
+        as<HighwayDirectorUpdate2Frame>(call.sp())->clockBase = clockBase2;
+        as<HighwayDirectorUpdate2Frame>(call.sp())->lastSegmentBase = lastSegmentBase3;
         const uint32_t s5Value2 = call.reg(v1) + 2;
         const uint32_t s2Value2 = call.reg(v1) - 0x2;
         const uint32_t fpValue2 = call.sp() + offsetof(HighwayDirectorUpdate2Frame, carMask);
-        call.leave(a1, a1Value);
+        call.leave(a1, lastSegmentBase3);
         call.leave(s0, s4Value2);
         call.leave(s2, s2Value2);
         call.leave(s4, s4Value2);
@@ -3296,9 +3296,9 @@ nextCarMask:
     }
     {
         const uint32_t car2Mask = as<HighwayDirectorUpdate2Frame>(call.sp())->car2Mask;
-        const uint64_t v0Value15 = call.reg64(v0) | wide(car2Mask);
-        as<HighwayDirectorUpdate2Frame>(call.sp())->carMask = static_cast<uint32_t>(v0Value15);
-        call.leave64(v0, v0Value15);
+        const uint64_t carMask3 = call.reg64(v0) | wide(car2Mask);
+        as<HighwayDirectorUpdate2Frame>(call.sp())->carMask = static_cast<uint32_t>(carMask3);
+        call.leave64(v0, carMask3);
         call.leave(v1, car2Mask);
     }
     goto cars;
@@ -3306,18 +3306,18 @@ secondAhead:
     {
         const uint32_t car2Mask2 = as<HighwayDirectorUpdate2Frame>(call.sp())->car2Mask;
         const uint32_t carMask2 = as<HighwayDirectorUpdate2Frame>(call.sp())->carMask;
-        const uint64_t v0Value16 = wide(car2Mask2) | wide(carMask2);
-        as<HighwayDirectorUpdate2Frame>(call.sp())->car2Mask = static_cast<uint32_t>(v0Value16);
+        const uint64_t car2Mask3 = wide(car2Mask2) | wide(carMask2);
+        as<HighwayDirectorUpdate2Frame>(call.sp())->car2Mask = static_cast<uint32_t>(car2Mask3);
     }
 cars:
     {
-        const uint32_t v1Value5 = call.reg(s3) + 0x14;
+        const uint32_t creditBase2 = call.reg(s3) + 0x14;
         f[21] = 0x3f800000u;
-        as<HighwayDirectorUpdate2Frame>(call.sp())->creditBase = v1Value5;
+        as<HighwayDirectorUpdate2Frame>(call.sp())->creditBase = creditBase2;
         const uint32_t lastSegmentBase = as<HighwayDirectorUpdate2Frame>(call.sp())->lastSegmentBase;
         call.leave(at, 0x3f800000);
         call.leave(v0, lastSegmentBase);
-        call.leave(v1, v1Value5);
+        call.leave(v1, creditBase2);
         call.leave(s5, 1);
         call.leave(s7, 0xc);
     }
@@ -3392,19 +3392,19 @@ newSegment:
         // type: clockBase HighwayDirector 0x10
         const uint32_t v0Value24 = call.sp() + call.reg(s6);
         f[13] = 0x3f800000u;
-        const uint32_t a0Value6 = call.read<uint32_t>(v0Value24);
+        const uint32_t segment4 = call.read<uint32_t>(v0Value24);
         const uint32_t s4Value3 = call.reg(s5) - 0x1;
-        const uint32_t v1Value8 = clockBase + call.reg(s0);
+        const uint32_t highwayCarSpawn3 = clockBase + call.reg(s0);
         const uint32_t lastSegmentBase2 = as<HighwayDirectorUpdate2Frame>(call.sp())->lastSegmentBase;
         // type: lastSegmentBase2 HighwayDirector 0xc
-        as<HighwayCarSpawn>(v1Value8 - 0x4)->spawnClock = 0;
-        const uint32_t v0Value25 = lastSegmentBase2 + call.reg(s0);
-        f[12] = as<HighwayCarSpawn>(v1Value8 - 0x4)->spawnClock;
-        as<HighwayCarSpawn>(v0Value25)->segment = a0Value6;
+        as<HighwayCarSpawn>(highwayCarSpawn3 - 0x4)->spawnClock = 0;
+        const uint32_t highwayCarSpawn2 = lastSegmentBase2 + call.reg(s0);
+        f[12] = as<HighwayCarSpawn>(highwayCarSpawn3 - 0x4)->spawnClock;
+        as<HighwayCarSpawn>(highwayCarSpawn2)->segment = segment4;
         call.leave(at, 0x3f800000);
-        call.leave(v0, v0Value25);
-        call.leave(v1, v1Value8);
-        call.leave(a0, a0Value6);
+        call.leave(v0, highwayCarSpawn2);
+        call.leave(v1, highwayCarSpawn3);
+        call.leave(a0, segment4);
         call.leave(a1, lastSegmentBase2);
         call.leave(s4, s4Value3);
     }
@@ -3413,10 +3413,10 @@ credited:
     {
         const uint32_t creditBase = as<HighwayDirectorUpdate2Frame>(call.sp())->creditBase;
         // type: creditBase HighwayDirector 0x14
-        const uint32_t s0Value5 = creditBase + call.reg(s0);
-        as<HighwayCarSpawn>(s0Value5 - 0x8)->spawnCredit = f[0];
+        const uint32_t highwayCarSpawn = creditBase + call.reg(s0);
+        as<HighwayCarSpawn>(highwayCarSpawn - 0x8)->spawnCredit = f[0];
         call.leave(v0, creditBase);
-        call.leave(s0, s0Value5);
+        call.leave(s0, highwayCarSpawn);
     }
     goto nextCar;
 sameSegment:

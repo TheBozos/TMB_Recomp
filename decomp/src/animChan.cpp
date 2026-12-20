@@ -937,11 +937,11 @@ TMB_ROUTINE(0x1bfc50, "animationSetInstance__FP8_animmgri", calls, none)
     if (call.from != kAnimation)
     {
         {
-            const uint64_t a0Value = call.reg64(a0);
-            count = as<animmgr>(static_cast<uint32_t>(a0Value))->count;
+            const uint64_t animmgr2 = call.reg64(a0);
+            count = as<animmgr>(static_cast<uint32_t>(animmgr2))->count;
             call.leave(v0, count);
             call.leave(a2, 0);
-            call.leave64(a3, a0Value);
+            call.leave64(a3, animmgr2);
         }
         if (wide(count) == 0)
             return;
@@ -952,13 +952,13 @@ TMB_ROUTINE(0x1bfc50, "animationSetInstance__FP8_animmgri", calls, none)
 animation:
     {
         {
-            const uint32_t v0Value = call.reg(t0) + call.reg(v0);
-            const uint32_t instances = as<animmgr>(v0Value - 0x8)->instances;
+            const uint32_t animmgr3 = call.reg(t0) + call.reg(v0);
+            const uint32_t instances = as<animmgr>(animmgr3 - 0x8)->instances;
             const uint32_t a1Value = call.reg(t1) << 7;
             a2Value = call.reg(a2) + 1;
             const uint32_t word = as<animCharInstance>(instances)->flags;
-            const uint32_t v0Value2 = (word & 0xfffc007fu) | a1Value;
-            as<animCharInstance>(instances)->flags = v0Value2;
+            const uint32_t flags = (word & 0xfffc007fu) | a1Value;
+            as<animCharInstance>(instances)->flags = flags;
             count2 = as<animmgr>(call.reg(a3))->count;
             call.leave(a0, instances);
             call.leave(a1, a1Value);
@@ -1102,13 +1102,13 @@ TMB_ROUTINE(0x1bfbe8, "animationManager__FP8_animmgr", calls, none)
     case 0:
         call.open64(0x40, {{s2, 0x20}, {s1, 0x10}, {s0, 0}, {ra, 0x30}});
         {
-            const uint64_t a0Value = call.reg64(a0);
-            count = as<animmgr>(static_cast<uint32_t>(a0Value))->count;
-            const uint32_t s0Value = static_cast<uint32_t>(a0Value) + 8;
+            const uint64_t animmgr2 = call.reg64(a0);
+            count = as<animmgr>(static_cast<uint32_t>(animmgr2))->count;
+            const uint32_t s0Value = static_cast<uint32_t>(animmgr2) + 8;
             call.leave(v1, count);
             call.leave(s0, s0Value);
             call.leave(s1, 0);
-            call.leave64(s2, a0Value);
+            call.leave64(s2, animmgr2);
         }
         if (wide(count) == 0)
             goto done;
@@ -1243,9 +1243,9 @@ TMB_ROUTINE(0x1be190, "animationPause__FR11_animHandle", calls, none)
         call.open64(0x30, {{s1, 0x10}, {ra, 0x20}, {s0, 0}});
         {
             {
-                const uint64_t a0Value = call.reg64(a0);
-                charInstance = as<AnimHandle>(static_cast<uint32_t>(a0Value))->charInstance;
-                const uint64_t s1Value2 = a0Value;
+                const uint64_t animHandle2 = call.reg64(a0);
+                charInstance = as<AnimHandle>(static_cast<uint32_t>(animHandle2))->charInstance;
+                const uint64_t s1Value2 = animHandle2;
                 animHandle = static_cast<uint32_t>(s1Value2);
                 call.leave(v0, charInstance);
                 call.leave64(s1, s1Value2);
@@ -1321,10 +1321,10 @@ TMB_ROUTINE(0x1be210, "animationResume__FR11_animHandle", calls, none)
     case 0:
         call.open64(0x20, {{s0, 0}, {ra, 0x10}});
         {
-            const uint64_t a0Value = call.reg64(a0);
-            charInstance = as<AnimHandle>(static_cast<uint32_t>(a0Value))->charInstance;
+            const uint64_t animHandle = call.reg64(a0);
+            charInstance = as<AnimHandle>(static_cast<uint32_t>(animHandle))->charInstance;
             call.leave(a0, charInstance);
-            call.leave64(s0, a0Value);
+            call.leave64(s0, animHandle);
         }
         if (wide(charInstance) == 0)
             return close();
@@ -1347,9 +1347,9 @@ TMB_ROUTINE(0x1be210, "animationResume__FR11_animHandle", calls, none)
             const uint32_t animation2 = as<AnimHandle>(call.reg(s0))->animation;
             const uint64_t s0Value = call.reg64(s0);
             const uint32_t startField = as<animControlNode>(animation2)->startField;
-            const uint32_t v0Value = call.reg(v0) - startField;
-            as<animControlNode>(animation2)->startField = v0Value;
-            call.leave(v0, v0Value);
+            const uint32_t startField2 = call.reg(v0) - startField;
+            as<animControlNode>(animation2)->startField = startField2;
+            call.leave(v0, startField2);
             call.leave(v1, startField);
             call.leave64(a0, s0Value);
             call.leave(a1, animation2);
@@ -1429,11 +1429,11 @@ TMB_ROUTINE(0x1be078, "animationSetToPercent__FR11_animHandlef", calls, none)
             {
                 as<AnimationSetToPercentFrame>(call.sp())->savedF21 = f[21];
                 as<AnimationSetToPercentFrame>(call.sp())->savedF20 = f[20];
-                const uint64_t a0Value = call.reg64(a0);
-                charInstance = as<AnimHandle>(static_cast<uint32_t>(a0Value))->charInstance;
+                const uint64_t animHandle2 = call.reg64(a0);
+                charInstance = as<AnimHandle>(static_cast<uint32_t>(animHandle2))->charInstance;
                 f[21] = f[12];
                 const uint32_t v0Value2 = charInstance;
-                const uint64_t s1Value = a0Value;
+                const uint64_t s1Value = animHandle2;
                 animHandle = static_cast<uint32_t>(s1Value);
                 call.leave(v0, v0Value2);
                 call.leave64(s1, s1Value);
@@ -1445,10 +1445,10 @@ TMB_ROUTINE(0x1be078, "animationSetToPercent__FR11_animHandlef", calls, none)
             {
                 const uint32_t index = static_cast<uint32_t>(static_cast<int16_t>(as<AnimHandle>(animHandle)->index));
                 const uint32_t v1Value = index << 2;
-                const uint32_t v0Value = as<animCharInstance>(call.reg(v0))->animTable + v1Value;
-                const uint32_t animations = as<AnimTable>(v0Value)->animations;
+                const uint32_t animTable = as<animCharInstance>(call.reg(v0))->animTable + v1Value;
+                const uint32_t animations = as<AnimTable>(animTable)->animations;
                 animationsSaved = animations;
-                call.leave(v0, v0Value);
+                call.leave(v0, animTable);
                 call.leave(v1, v1Value);
                 call.leave(s0, animations);
             }
@@ -1623,14 +1623,14 @@ TMB_ROUTINE(0x1bf058, "animationUpdateActiveTree__FP9_hierheadP17_animCharInstan
     case 0:
         call.open64(0x40, {{s1, 0x20}, {s0, 0x10}, {ra, 0x30}});
         {
-            const uint64_t a0Value = call.reg64(a0);
-            const uint32_t word = as<hierhead>(static_cast<uint32_t>(a0Value))->word;
+            const uint64_t hierhead2 = call.reg64(a0);
+            const uint32_t word = as<hierhead>(static_cast<uint32_t>(hierhead2))->word;
             a0Value2 = wide(word) & 0x3f;
             const uint64_t a1Value = call.reg64(a1);
             call.leave(v0, word);
             call.leave(v1, 0x21);
             call.leave64(a0, a0Value2);
-            call.leave64(s0, a0Value);
+            call.leave64(s0, hierhead2);
             call.leave64(s1, a1Value);
         }
         if (static_cast<uint32_t>(a0Value2) == 0x21)
@@ -1817,11 +1817,11 @@ TMB_ROUTINE(0x1bdf90, "animationSetToFrame__FR11_animHandlef", calls, none)
         {
             {
                 as<AnimationSetToFrameFrame>(call.sp())->savedF20 = f[20];
-                const uint64_t a0Value = call.reg64(a0);
-                charInstance = as<AnimHandle>(static_cast<uint32_t>(a0Value))->charInstance;
+                const uint64_t animHandle2 = call.reg64(a0);
+                charInstance = as<AnimHandle>(static_cast<uint32_t>(animHandle2))->charInstance;
                 f[20] = f[12];
                 const uint32_t v0Value2 = charInstance;
-                const uint64_t s0Value = a0Value;
+                const uint64_t s0Value = animHandle2;
                 animHandle = static_cast<uint32_t>(s0Value);
                 call.leave(v0, v0Value2);
                 call.leave64(s0, s0Value);
@@ -1833,10 +1833,10 @@ TMB_ROUTINE(0x1bdf90, "animationSetToFrame__FR11_animHandlef", calls, none)
             {
                 const uint32_t index = static_cast<uint32_t>(static_cast<int16_t>(as<AnimHandle>(animHandle)->index));
                 const uint32_t v1Value = index << 2;
-                const uint32_t v0Value = as<animCharInstance>(call.reg(v0))->animTable + v1Value;
-                const uint32_t animations = as<AnimTable>(v0Value)->animations;
+                const uint32_t animTable = as<animCharInstance>(call.reg(v0))->animTable + v1Value;
+                const uint32_t animations = as<AnimTable>(animTable)->animations;
                 animationsSaved = animations;
-                call.leave(v0, v0Value);
+                call.leave(v0, animTable);
                 call.leave(v1, v1Value);
                 call.leave(s1, animations);
             }
@@ -1893,7 +1893,7 @@ TMB_WAITS(0x1bdf90);
 TMB_ROUTINE(0x1be508, "animationSetDirection__FR11_animHandleb", calls, none)
 {
     uint32_t charInstance;
-    uint64_t v0Value;
+    uint64_t startField2;
     uint32_t v0Value2;
     enum
     {
@@ -1934,18 +1934,18 @@ TMB_ROUTINE(0x1be508, "animationSetDirection__FR11_animHandleb", calls, none)
     // type: s0 AnimHandle
     const uint32_t anim = as<AnimHandle>(animHandleSaved)->animation;
     {
-        v0Value = call.reg64(v0);
+        startField2 = call.reg64(v0);
         const uint32_t startField = as<animControlNode>(anim)->startField;
-        v0Value2 = static_cast<int64_t>(v0Value) < static_cast<int64_t>(wide(startField)) ? 1 : 0;
+        v0Value2 = static_cast<int64_t>(startField2) < static_cast<int64_t>(wide(startField)) ? 1 : 0;
         call.leave(v0, v0Value2);
         call.leave(a0, anim);
-        call.leave64(a1, v0Value);
+        call.leave64(a1, startField2);
         call.leave(a2, anim);
     }
     if (wide(v0Value2) != 0)
-        as<animControlNode>(anim)->startField = static_cast<uint32_t>(v0Value);
+        as<animControlNode>(anim)->startField = static_cast<uint32_t>(startField2);
     // The fields elapsed as an unsigned number: halved (the low bit kept) and doubled back past 2^31.
-    const uint32_t elapsed = static_cast<uint32_t>(v0Value) - as<animControlNode>(anim)->startField;
+    const uint32_t elapsed = static_cast<uint32_t>(startField2) - as<animControlNode>(anim)->startField;
     call.leave(v0, elapsed);
     call.leave(v1, elapsed >> 1);
     if (static_cast<int32_t>(elapsed) < 0)
@@ -1966,7 +1966,7 @@ TMB_ROUTINE(0x1be508, "animationSetDirection__FR11_animHandleb", calls, none)
     {
         f[0] = f[2] ^ 0x80000000u;
         as<animControlNode>(anim)->baseTime = std::bit_cast<float>(static_cast<uint32_t>(f[1]));
-        as<animControlNode>(anim)->startField = static_cast<uint32_t>(v0Value);
+        as<animControlNode>(anim)->startField = static_cast<uint32_t>(startField2);
         as<animControlNode>(anim)->rate = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
     }
     close();
@@ -1982,8 +1982,8 @@ TMB_RESUMES(0x1be508, 0x1be530u);
 // (animationAddToActiveTree). s1 animation, s0 the record, t1 instance, t0 the record's +4.
 TMB_ROUTINE(0x1bfd18, "animationInitialize__FP10_animationP17_animCharInstancei", calls, none)
 {
-    uint64_t a0Value;
-    uint64_t a1Value;
+    uint64_t animation3;
+    uint64_t animCharInstance2;
     uint64_t a1Value2;
     uint32_t animation2;
     uint32_t running2;
@@ -2014,18 +2014,18 @@ TMB_ROUTINE(0x1bfd18, "animationInitialize__FP10_animationP17_animCharInstancei"
         call.leave(v0, kRecordSize);
         call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(a2), call.reg(v0)));
         {
-            a1Value = call.reg64(a1);
-            a0Value = call.reg64(a0);
-            as<animation>(static_cast<uint32_t>(a0Value))->index = static_cast<uint16_t>(call.reg(a2));
-            const uint32_t controlNodes = as<animCharInstance>(static_cast<uint32_t>(a1Value))->controlNodes;
+            animCharInstance2 = call.reg64(a1);
+            animation3 = call.reg64(a0);
+            as<animation>(static_cast<uint32_t>(animation3))->index = static_cast<uint16_t>(call.reg(a2));
+            const uint32_t controlNodes = as<animCharInstance>(static_cast<uint32_t>(animCharInstance2))->controlNodes;
             a1Value2 = 0xfffffffffffc007full;
             s0Value = controlNodes + call.reg(v0);
             call.leave(a0, 0x3ffff);
             call.leave64(a1, a1Value2);
             call.leave(a2, 0x3ff80);
-            call.leave64(t1, a1Value);
+            call.leave64(t1, animCharInstance2);
             call.leave(s0, s0Value);
-            call.leave64(s1, a0Value);
+            call.leave64(s1, animation3);
         }
         const uint32_t record = s0Value;
         {
@@ -2033,14 +2033,14 @@ TMB_ROUTINE(0x1bfd18, "animationInitialize__FP10_animationP17_animCharInstancei"
             const uint64_t flags = 0x3ffffull & bozo::sx32(as<animControlNode>(record)->flags);
             running2 = as<animControlNode>(record)->running;
             const uint32_t v0Value = as<animation>(animation2)->flags & 0xfffc0000u;
-            const uint64_t v1Value = flags | wide(v0Value);
-            as<animControlNode>(record)->flags = static_cast<uint32_t>(v1Value);
-            const uint64_t v1Value2 = v1Value & a1Value2;
+            const uint64_t flags2 = flags | wide(v0Value);
+            as<animControlNode>(record)->flags = static_cast<uint32_t>(flags2);
+            const uint64_t v1Value2 = flags2 & a1Value2;
             const uint64_t v0Value2 = bozo::sx32(as<animation>(animation2)->flags) & 0x3ff80ull;
-            const uint64_t v1Value3 = v1Value2 | v0Value2;
-            as<animControlNode>(record)->flags = static_cast<uint32_t>(v1Value3);
+            const uint64_t flags3 = v1Value2 | v0Value2;
+            as<animControlNode>(record)->flags = static_cast<uint32_t>(flags3);
             call.leave64(v0, v0Value2);
-            call.leave64(v1, v1Value3);
+            call.leave64(v1, flags3);
             call.leave(a3, running2);
             call.leave(t0, animation2);
         }
@@ -2050,9 +2050,9 @@ TMB_ROUTINE(0x1bfd18, "animationInitialize__FP10_animationP17_animCharInstancei"
             {
                 const uint32_t index = as<animation>(animation2)->index;
                 const uint64_t a0Value2 = call.reg64(sp);
-                f[0] = std::bit_cast<uint32_t>(as<animation>(static_cast<uint32_t>(a0Value))->startTime);
+                f[0] = std::bit_cast<uint32_t>(as<animation>(static_cast<uint32_t>(animation3))->startTime);
                 as<animControlNode>(record)->startField = 0;
-                as<AnimationInitializeFrame>(call.sp())->handleInstance = static_cast<uint32_t>(a1Value);
+                as<AnimationInitializeFrame>(call.sp())->handleInstance = static_cast<uint32_t>(animCharInstance2);
                 as<AnimationInitializeFrame>(call.sp())->handleIndex = static_cast<uint16_t>(index);
                 as<animControlNode>(record)->baseTime = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
                 as<AnimationInitializeFrame>(call.sp())->handleNode = record;
@@ -2145,11 +2145,11 @@ TMB_ROUTINE(0x1bd530, "animationTransitionInto__FR11_animHandlefi", calls, none)
     {
         const uint64_t a1Value = call.reg64(a1);
         as<AnimationTransitionIntoFrame>(call.sp())->savedF20 = f[20];
-        const uint64_t a0Value = call.reg64(a0);
-        charInstance = as<AnimHandle>(static_cast<uint32_t>(a0Value))->charInstance;
+        const uint64_t animHandle = call.reg64(a0);
+        charInstance = as<AnimHandle>(static_cast<uint32_t>(animHandle))->charInstance;
         f[20] = f[12];
         call.leave(a0, charInstance);
-        call.leave64(s1, a0Value);
+        call.leave64(s1, animHandle);
         call.leave64(s3, a1Value);
     }
     if (wide(charInstance) == 0)
@@ -2166,15 +2166,15 @@ TMB_ROUTINE(0x1bd530, "animationTransitionInto__FR11_animHandlefi", calls, none)
     if (call.callGuest(8, kBuiltinNew, kAllocated)) return;
 allocated:
     {
-        const uint64_t v0Value = call.reg64(v0);
-        const uint32_t flags = as<AnimTransitionNode>(static_cast<uint32_t>(v0Value))->flags;
+        const uint64_t animTransitionNode = call.reg64(v0);
+        const uint32_t flags = as<AnimTransitionNode>(static_cast<uint32_t>(animTransitionNode))->flags;
         const uint32_t charInstance2 = as<AnimHandle>(call.reg(s1))->charInstance;
         const uint64_t v0Value2 = wide(flags) & 0xffffffffffffffc0ull;
-        const uint64_t v0Value3 = v0Value2 | 0x22ull;
-        as<AnimTransitionNode>(static_cast<uint32_t>(v0Value))->flags = static_cast<uint32_t>(v0Value3);
-        call.leave64(v0, v0Value3);
+        const uint64_t flags5 = v0Value2 | 0x22ull;
+        as<AnimTransitionNode>(static_cast<uint32_t>(animTransitionNode))->flags = static_cast<uint32_t>(flags5);
+        call.leave64(v0, flags5);
         call.leave(v1, 0xffffffc0u);
-        call.leave64(s0, v0Value);
+        call.leave64(s0, animTransitionNode);
         call.leave(s4, charInstance2);
     }
     if (call.reg64(s3) == 0)
@@ -2235,16 +2235,16 @@ fillNode:
         const uint64_t a1Value3 = 0xfffffffffffc0000ull | 0x7full;
         const uint32_t v1Value = flags3 >> 18;
         const uint32_t v1Value2 = v1Value << 18;
-        const uint64_t v0Value5 = v0Value4 | wide(v1Value2);
-        as<AnimTransitionNode>(call.reg(s0))->flags = static_cast<uint32_t>(v0Value5);
-        const uint64_t v0Value6 = v0Value5 & a1Value3;
+        const uint64_t flags6 = v0Value4 | wide(v1Value2);
+        as<AnimTransitionNode>(call.reg(s0))->flags = static_cast<uint32_t>(flags6);
+        const uint64_t v0Value6 = flags6 & a1Value3;
         const uint32_t flags4 = as<animControlNode>(call.reg(s2))->flags;
         as<AnimTransitionNode>(call.reg(s0))->duration = std::bit_cast<float>(static_cast<uint32_t>(f[20]));
         const uint64_t v1Value3 = wide(flags4) & a2Value;
         as<AnimTransitionNode>(call.reg(s0))->weight = std::bit_cast<float>(static_cast<uint32_t>(0));
-        const uint64_t v0Value7 = v0Value6 | v1Value3;
-        as<AnimTransitionNode>(call.reg(s0))->flags = static_cast<uint32_t>(v0Value7);
-        call.leave64(v0, v0Value7);
+        const uint64_t flags7 = v0Value6 | v1Value3;
+        as<AnimTransitionNode>(call.reg(s0))->flags = static_cast<uint32_t>(flags7);
+        call.leave64(v0, flags7);
         call.leave64(v1, v1Value3);
         call.leave64(a0, a0Value2);
         call.leave64(a1, a1Value3);
@@ -2327,14 +2327,14 @@ TMB_ROUTINE(0x1bd6f0, "animationTransitionIntoAtTime__FR11_animHandleff", calls,
     call.open64(0x60, {{s1, 0x10}, {ra, 0x40}, {s3, 0x30}, {s2, 0x20}, {s0, 0}});
     {
         as<AnimationTransitionIntoAtTimeFrame>(call.sp())->savedF21 = f[21];
-        const uint64_t a0Value = call.reg64(a0);
+        const uint64_t animHandle = call.reg64(a0);
         as<AnimationTransitionIntoAtTimeFrame>(call.sp())->savedF20 = f[20];
         f[21] = f[12];
-        animCharInstance2 = as<AnimHandle>(static_cast<uint32_t>(a0Value))->charInstance;
+        animCharInstance2 = as<AnimHandle>(static_cast<uint32_t>(animHandle))->charInstance;
         // type: animCharInstance2 animCharInstance
         f[20] = f[13];
         call.leave(a0, animCharInstance2);
-        call.leave64(s1, a0Value);
+        call.leave64(s1, animHandle);
     }
     if (wide(animCharInstance2) == 0)
         goto done;
@@ -2352,18 +2352,18 @@ TMB_ROUTINE(0x1bd6f0, "animationTransitionIntoAtTime__FR11_animHandleff", calls,
 allocated:
     {
         {
-            const uint64_t v0Value = call.reg64(v0);
-            // type: v0Value AnimTransitionNode
-            const uint32_t flags = as<AnimTransitionNode>(static_cast<uint32_t>(v0Value))->flags;
+            const uint64_t animTransitionNode2 = call.reg64(v0);
+            // type: animTransitionNode2 AnimTransitionNode
+            const uint32_t flags = as<AnimTransitionNode>(static_cast<uint32_t>(animTransitionNode2))->flags;
             const uint64_t s1Value = call.reg64(s1);
             const uint32_t animCharInstance3 = as<AnimHandle>(call.reg(s1))->charInstance;
             // type: animCharInstance3 animCharInstance
             const uint64_t v0Value2 = wide(flags) & 0xffffffffffffffc0ull;
-            const uint64_t v0Value3 = v0Value2 | 0x22ull;
-            as<AnimTransitionNode>(static_cast<uint32_t>(v0Value))->flags = static_cast<uint32_t>(v0Value3);
-            const uint64_t v0Value8 = v0Value3;
+            const uint64_t flags6 = v0Value2 | 0x22ull;
+            as<AnimTransitionNode>(static_cast<uint32_t>(animTransitionNode2))->flags = static_cast<uint32_t>(flags6);
+            const uint64_t v0Value8 = flags6;
             const uint64_t a0Value3 = s1Value;
-            const uint64_t s0Value = v0Value;
+            const uint64_t s0Value = animTransitionNode2;
             animTransitionNode = static_cast<uint32_t>(s0Value);
             call.leave64(v0, v0Value8);
             call.leave(v1, 0xffffffc0u);
@@ -2423,16 +2423,16 @@ fillNode:
         const uint64_t a1Value2 = 0xfffffffffffc0000ull | 0x7full;
         const uint32_t v1Value = flags4 >> 18;
         const uint32_t v1Value2 = v1Value << 18;
-        const uint64_t v0Value5 = v0Value4 | wide(v1Value2);
-        as<AnimTransitionNode>(animTransitionNode)->flags = static_cast<uint32_t>(v0Value5);
-        const uint64_t v0Value6 = v0Value5 & a1Value2;
+        const uint64_t flags7 = v0Value4 | wide(v1Value2);
+        as<AnimTransitionNode>(animTransitionNode)->flags = static_cast<uint32_t>(flags7);
+        const uint64_t v0Value6 = flags7 & a1Value2;
         const uint32_t flags5 = as<animControlNode>(call.reg(s2))->flags;
         as<AnimTransitionNode>(animTransitionNode)->duration = std::bit_cast<float>(static_cast<uint32_t>(f[20]));
         const uint64_t v1Value3 = wide(flags5) & a2Value;
         as<AnimTransitionNode>(animTransitionNode)->weight = std::bit_cast<float>(static_cast<uint32_t>(0));
-        const uint64_t v0Value7 = v0Value6 | v1Value3;
-        as<AnimTransitionNode>(animTransitionNode)->flags = static_cast<uint32_t>(v0Value7);
-        call.leave64(v0, v0Value7);
+        const uint64_t flags8 = v0Value6 | v1Value3;
+        as<AnimTransitionNode>(animTransitionNode)->flags = static_cast<uint32_t>(flags8);
+        call.leave64(v0, flags8);
         call.leave64(v1, v1Value3);
         call.leave64(a0, a0Value2);
         call.leave64(a1, a1Value2);
@@ -2539,14 +2539,14 @@ TMB_ROUTINE(0x1bd8a0, "animationTransitionIntoAtPercent__FR11_animHandleff", cal
     call.open64(0x60, {{s1, 0x10}, {ra, 0x40}, {s3, 0x30}, {s2, 0x20}, {s0, 0}});
     {
         as<AnimationTransitionIntoAtPercentFrame>(call.sp())->savedF21 = f[21];
-        const uint64_t a0Value = call.reg64(a0);
+        const uint64_t animHandle = call.reg64(a0);
         as<AnimationTransitionIntoAtPercentFrame>(call.sp())->savedF20 = f[20];
         f[21] = f[12];
-        animCharInstance2 = as<AnimHandle>(static_cast<uint32_t>(a0Value))->charInstance;
+        animCharInstance2 = as<AnimHandle>(static_cast<uint32_t>(animHandle))->charInstance;
         // type: animCharInstance2 animCharInstance
         f[20] = f[13];
         call.leave(a0, animCharInstance2);
-        call.leave64(s1, a0Value);
+        call.leave64(s1, animHandle);
     }
     if (wide(animCharInstance2) == 0)
         goto done;
@@ -2564,18 +2564,18 @@ TMB_ROUTINE(0x1bd8a0, "animationTransitionIntoAtPercent__FR11_animHandleff", cal
 allocated:
     {
         {
-            const uint64_t v0Value = call.reg64(v0);
-            // type: v0Value AnimTransitionNode
-            const uint32_t flags = as<AnimTransitionNode>(static_cast<uint32_t>(v0Value))->flags;
+            const uint64_t animTransitionNode2 = call.reg64(v0);
+            // type: animTransitionNode2 AnimTransitionNode
+            const uint32_t flags = as<AnimTransitionNode>(static_cast<uint32_t>(animTransitionNode2))->flags;
             const uint64_t s1Value = call.reg64(s1);
             const uint32_t animCharInstance3 = as<AnimHandle>(call.reg(s1))->charInstance;
             // type: animCharInstance3 animCharInstance
             const uint64_t v0Value2 = wide(flags) & 0xffffffffffffffc0ull;
-            const uint64_t v0Value3 = v0Value2 | 0x22ull;
-            as<AnimTransitionNode>(static_cast<uint32_t>(v0Value))->flags = static_cast<uint32_t>(v0Value3);
-            const uint64_t v0Value8 = v0Value3;
+            const uint64_t flags6 = v0Value2 | 0x22ull;
+            as<AnimTransitionNode>(static_cast<uint32_t>(animTransitionNode2))->flags = static_cast<uint32_t>(flags6);
+            const uint64_t v0Value8 = flags6;
             const uint64_t a0Value3 = s1Value;
-            const uint64_t s0Value = v0Value;
+            const uint64_t s0Value = animTransitionNode2;
             animTransitionNode = static_cast<uint32_t>(s0Value);
             call.leave64(v0, v0Value8);
             call.leave(v1, 0xffffffc0u);
@@ -2635,16 +2635,16 @@ fillNode:
         const uint64_t a1Value2 = 0xfffffffffffc0000ull | 0x7full;
         const uint32_t v1Value = flags4 >> 18;
         const uint32_t v1Value2 = v1Value << 18;
-        const uint64_t v0Value5 = v0Value4 | wide(v1Value2);
-        as<AnimTransitionNode>(animTransitionNode)->flags = static_cast<uint32_t>(v0Value5);
-        const uint64_t v0Value6 = v0Value5 & a1Value2;
+        const uint64_t flags7 = v0Value4 | wide(v1Value2);
+        as<AnimTransitionNode>(animTransitionNode)->flags = static_cast<uint32_t>(flags7);
+        const uint64_t v0Value6 = flags7 & a1Value2;
         const uint32_t flags5 = as<animControlNode>(call.reg(s2))->flags;
         as<AnimTransitionNode>(animTransitionNode)->duration = std::bit_cast<float>(static_cast<uint32_t>(f[20]));
         const uint64_t v1Value3 = wide(flags5) & a2Value;
         as<AnimTransitionNode>(animTransitionNode)->weight = std::bit_cast<float>(static_cast<uint32_t>(0));
-        const uint64_t v0Value7 = v0Value6 | v1Value3;
-        as<AnimTransitionNode>(animTransitionNode)->flags = static_cast<uint32_t>(v0Value7);
-        call.leave64(v0, v0Value7);
+        const uint64_t flags8 = v0Value6 | v1Value3;
+        as<AnimTransitionNode>(animTransitionNode)->flags = static_cast<uint32_t>(flags8);
+        call.leave64(v0, flags8);
         call.leave64(v1, v1Value3);
         call.leave64(a0, a0Value2);
         call.leave64(a1, a1Value2);
@@ -2721,7 +2721,7 @@ TMB_ROUTINE(0x1bda40, "animationTransitionIntoAtSamePercent__FR11_animHandlef", 
 {
     uint32_t animCharInstance2;
     uint32_t controlNodes;
-    uint32_t v0Value4;
+    uint32_t handleIndex;
     uint64_t v1Value;
     enum
     {
@@ -2758,12 +2758,12 @@ TMB_ROUTINE(0x1bda40, "animationTransitionIntoAtSamePercent__FR11_animHandlef", 
     call.open64(0x80, {{s1, 0x20}, {ra, 0x60}, {s4, 0x50}, {s3, 0x40}, {s2, 0x30}, {s0, 0x10}});
     {
         as<AnimationTransitionIntoAtSamePercentFrame>(call.sp())->savedF20 = f[20];
-        const uint64_t a0Value = call.reg64(a0);
-        animCharInstance2 = as<AnimHandle>(static_cast<uint32_t>(a0Value))->charInstance;
+        const uint64_t animHandle = call.reg64(a0);
+        animCharInstance2 = as<AnimHandle>(static_cast<uint32_t>(animHandle))->charInstance;
         // type: animCharInstance2 animCharInstance
         f[20] = f[12];
         call.leave(v1, animCharInstance2);
-        call.leave64(s1, a0Value);
+        call.leave64(s1, animHandle);
     }
     if (wide(animCharInstance2) == 0)
         goto started;
@@ -2781,18 +2781,18 @@ TMB_ROUTINE(0x1bda40, "animationTransitionIntoAtSamePercent__FR11_animHandlef", 
 allocated:
     {
         {
-            const uint64_t v0Value = call.reg64(v0);
-            // type: v0Value AnimTransitionNode
-            const uint32_t flags = as<AnimTransitionNode>(static_cast<uint32_t>(v0Value))->flags;
+            const uint64_t animTransitionNode2 = call.reg64(v0);
+            // type: animTransitionNode2 AnimTransitionNode
+            const uint32_t flags = as<AnimTransitionNode>(static_cast<uint32_t>(animTransitionNode2))->flags;
             const uint64_t s1Value = call.reg64(s1);
             const uint32_t animCharInstance3 = as<AnimHandle>(call.reg(s1))->charInstance;
             // type: animCharInstance3 animCharInstance
             const uint64_t v0Value2 = wide(flags) & 0xffffffffffffffc0ull;
-            const uint64_t v0Value3 = v0Value2 | 0x22ull;
-            as<AnimTransitionNode>(static_cast<uint32_t>(v0Value))->flags = static_cast<uint32_t>(v0Value3);
-            const uint64_t v0Value9 = v0Value3;
+            const uint64_t flags7 = v0Value2 | 0x22ull;
+            as<AnimTransitionNode>(static_cast<uint32_t>(animTransitionNode2))->flags = static_cast<uint32_t>(flags7);
+            const uint64_t v0Value9 = flags7;
             const uint64_t a0Value3 = s1Value;
-            const uint64_t s0Value = v0Value;
+            const uint64_t s0Value = animTransitionNode2;
             animTransitionNode = static_cast<uint32_t>(s0Value);
             call.leave64(v0, v0Value9);
             call.leave(v1, 0xffffffc0u);
@@ -2843,14 +2843,14 @@ checkTransition:
         as<AnimTransitionNode>(call.reg(a1))->superseded = 1u;
         const uint32_t flags3 = as<AnimTransitionNode>(call.reg(a1))->flags;
         controlNodes = as<animCharInstance>(call.reg(s2))->controlNodes;
-        v0Value4 = flags3 >> 18;
+        handleIndex = flags3 >> 18;
         as<AnimTransitionNode>(call.reg(a1))->parent = animTransitionNode;
-        call.leave(v0, v0Value4);
+        call.leave(v0, handleIndex);
         call.leave(v1, controlNodes);
         call.leave(a0, 1);
     }
-    call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, v0Value4, call.reg(s4)));
-    as<AnimationTransitionIntoAtSamePercentFrame>(call.sp())->handleIndex = v0Value4;
+    call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, handleIndex, call.reg(s4)));
+    as<AnimationTransitionIntoAtSamePercentFrame>(call.sp())->handleIndex = handleIndex;
     call.leave(v1, controlNodes + call.reg(a0));
     as<AnimationTransitionIntoAtSamePercentFrame>(call.sp())->handleNode = call.reg(v1);
 checkInstance:
@@ -2888,17 +2888,17 @@ fillNode:
         const uint32_t flags5 = as<animControlNode>(call.reg(s3))->flags;
         const uint32_t v0Value6 = flags5 >> 18;
         const uint32_t v0Value7 = v0Value6 << 18;
-        const uint64_t v1Value3 = v1Value2 | wide(v0Value7);
-        as<AnimTransitionNode>(animTransitionNode)->flags = static_cast<uint32_t>(v1Value3);
-        const uint64_t v1Value4 = v1Value3 & a0Value2;
+        const uint64_t flags8 = v1Value2 | wide(v0Value7);
+        as<AnimTransitionNode>(animTransitionNode)->flags = static_cast<uint32_t>(flags8);
+        const uint64_t v1Value4 = flags8 & a0Value2;
         const uint32_t flags6 = as<animControlNode>(call.reg(s3))->flags;
         as<AnimTransitionNode>(animTransitionNode)->duration = std::bit_cast<float>(static_cast<uint32_t>(f[20]));
         const uint64_t v0Value8 = wide(flags6) & a1Value;
         as<AnimTransitionNode>(animTransitionNode)->weight = std::bit_cast<float>(static_cast<uint32_t>(0));
-        const uint64_t v1Value5 = v1Value4 | v0Value8;
-        as<AnimTransitionNode>(animTransitionNode)->flags = static_cast<uint32_t>(v1Value5);
+        const uint64_t flags9 = v1Value4 | v0Value8;
+        as<AnimTransitionNode>(animTransitionNode)->flags = static_cast<uint32_t>(flags9);
         call.leave64(v0, v0Value8);
-        call.leave64(v1, v1Value5);
+        call.leave64(v1, flags9);
         call.leave64(a0, a0Value2);
         call.leave64(a1, a1Value);
         call.leave(a2, activeTree);
@@ -2984,16 +2984,16 @@ TMB_ROUTINE(0x1bdc20, "animationGetHandle__FP11_animHandleUiUiUi", calls, none)
     }
     call.open64(0x70, {{s0, 0}, {s5, 0x50}, {s4, 0x40}, {s3, 0x30}, {s2, 0x20}, {s1, 0x10}, {ra, 0x60}});
     {
-        const uint64_t a0Value = call.reg64(a0);
+        const uint64_t animHandle = call.reg64(a0);
         const uint64_t a1Value = call.reg64(a1);
         const uint64_t a2Value = call.reg64(a2);
         const uint64_t a3Value = call.reg64(a3);
-        as<AnimHandle>(static_cast<uint32_t>(a0Value))->index = 0xffffffffu;
-        as<AnimHandle>(static_cast<uint32_t>(a0Value))->charInstance = 0;
-        as<AnimHandle>(static_cast<uint32_t>(a0Value))->animation = 0;
+        as<AnimHandle>(static_cast<uint32_t>(animHandle))->index = 0xffffffffu;
+        as<AnimHandle>(static_cast<uint32_t>(animHandle))->charInstance = 0;
+        as<AnimHandle>(static_cast<uint32_t>(animHandle))->animation = 0;
         call.leave(v0, 0xffffffffu);
         call.leave(v1, 0x500000);
-        call.leave64(s0, a0Value);
+        call.leave64(s0, animHandle);
         call.leave64(s1, a3Value);
         call.leave64(s2, a2Value);
         call.leave(s3, 0);
@@ -3065,10 +3065,10 @@ entry:
     {
         const uint32_t controlNodes = as<animCharInstance>(call.reg(a2))->controlNodes;
         as<AnimHandle>(call.reg(s0))->index = call.reg(a0);
-        const uint32_t v0Value5 = controlNodes + call.reg(t0);
+        const uint32_t animation2 = controlNodes + call.reg(t0);
         as<AnimHandle>(call.reg(s0))->charInstance = call.reg(a2);
-        as<AnimHandle>(call.reg(s0))->animation = v0Value5;
-        call.leave(v0, v0Value5);
+        as<AnimHandle>(call.reg(s0))->animation = animation2;
+        call.leave(v0, animation2);
     }
     goto found;
 nextEntry:
@@ -3219,27 +3219,27 @@ TMB_ROUTINE(0x1beb80, "animationChannelEvaluate__FP12_animchannelfPUsP21_animati
     {
         {
             const uint64_t a2Value = call.reg64(a2);
-            const uint64_t a1Value = call.reg64(a1);
-            // type: a1Value AnimKeyCursor
+            const uint64_t animKeyCursor2 = call.reg64(a1);
+            // type: animKeyCursor2 AnimKeyCursor
             as<AnimationChannelEvaluateFrame>(call.sp())->savedF24 = f[24];
-            const uint64_t a0Value = call.reg64(a0);
+            const uint64_t animchannel2 = call.reg64(a0);
             as<AnimationChannelEvaluateFrame>(call.sp())->savedF23 = f[23];
-            s2Value = static_cast<uint32_t>(a0Value) + 8;
+            s2Value = static_cast<uint32_t>(animchannel2) + 8;
             as<AnimationChannelEvaluateFrame>(call.sp())->savedF22 = f[22];
             as<AnimationChannelEvaluateFrame>(call.sp())->savedF21 = f[21];
             f[21] = f[12];
             as<AnimationChannelEvaluateFrame>(call.sp())->savedF20 = f[20];
-            f[20] = std::bit_cast<uint32_t>(as<animchannel>(static_cast<uint32_t>(a0Value))->firstKeyTime);
-            const uint64_t keyCount = static_cast<uint64_t>(static_cast<int16_t>(std::bit_cast<uint16_t>(as<animchannel>(static_cast<uint32_t>(a0Value))->keyCount)));
+            f[20] = std::bit_cast<uint32_t>(as<animchannel>(static_cast<uint32_t>(animchannel2))->firstKeyTime);
+            const uint64_t keyCount = static_cast<uint64_t>(static_cast<int16_t>(std::bit_cast<uint16_t>(as<animchannel>(static_cast<uint32_t>(animchannel2))->keyCount)));
             f[24] = 0;
             s1Value = static_cast<uint32_t>(keyCount) - 0x1;
-            key = as<AnimKeyCursor>(static_cast<uint32_t>(a1Value))->key;
+            key = as<AnimKeyCursor>(static_cast<uint32_t>(animKeyCursor2))->key;
             const uint32_t v1Value10 = key;
             const uint64_t a0Value5 = keyCount;
-            const uint64_t s0Value = a0Value;
+            const uint64_t s0Value = animchannel2;
             const uint32_t s1Value2 = s1Value;
             const uint32_t s2Value2 = s2Value;
-            const uint64_t s3Value = a1Value;
+            const uint64_t s3Value = animKeyCursor2;
             animKeyCursor = static_cast<uint32_t>(s3Value);
             const uint64_t s5Value = a2Value;
             call.leave(v0, 0x14);
@@ -3257,10 +3257,10 @@ TMB_ROUTINE(0x1beb80, "animationChannelEvaluate__FP12_animchannelfPUsP21_animati
     {
         f[23] = f[24];
         v1Value = static_cast<int64_t>(wide(key)) < static_cast<int64_t>(wide(s1Value));
-        const uint32_t v0Value = s2Value + call.reg(v0);
-        f[0] = std::bit_cast<uint32_t>(as<animkey>(v0Value)->time);
+        const uint32_t animkey2 = s2Value + call.reg(v0);
+        f[0] = std::bit_cast<uint32_t>(as<animkey>(animkey2)->time);
         f[22] = bozo::fsub(ctx, f[0], f[20]);
-        call.leave(v0, v0Value);
+        call.leave(v0, animkey2);
         call.leave(v1, v1Value);
     }
     if (wide(v1Value) != 0)
@@ -3303,12 +3303,12 @@ beforeLinear:
     f[1] = std::bit_cast<uint32_t>(as<animchannel>(call.reg(s0))->firstKeyValue);
     call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(s1), 0x14u));
     {
-        const uint32_t v0Value3 = call.reg(v1) + call.reg(s0);
-        // type: v0Value3 animkey -0x8
-        f[0] = std::bit_cast<uint32_t>(as<animkey>(v0Value3 + 0x8)->a);
+        const uint32_t animkey3 = call.reg(v1) + call.reg(s0);
+        // type: animkey3 animkey -0x8
+        f[0] = std::bit_cast<uint32_t>(as<animkey>(animkey3 + 0x8)->a);
         f[0] = bozo::fmul(ctx, f[12], f[0]);
         f[23] = bozo::fsub(ctx, f[1], f[0]);
-        call.leave(v0, v0Value3);
+        call.leave(v0, animkey3);
         call.leave(s4, 0);
     }
     goto evaluate;
@@ -3406,14 +3406,14 @@ afterLinear:
     call.leave(s4, 0);
     call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(s1), 0x14u));
     {
-        const uint32_t v1Value8 = call.reg(s0) + call.reg(v0);
-        // type: v1Value8 animkey -0x8
-        f[0] = std::bit_cast<uint32_t>(as<animkey>(v1Value8 + 0x8)->c);
-        f[1] = std::bit_cast<uint32_t>(as<animkey>(v1Value8 + 0x8)->d);
+        const uint32_t animkey4 = call.reg(s0) + call.reg(v0);
+        // type: animkey4 animkey -0x8
+        f[0] = std::bit_cast<uint32_t>(as<animkey>(animkey4 + 0x8)->c);
+        f[1] = std::bit_cast<uint32_t>(as<animkey>(animkey4 + 0x8)->d);
         f[0] = bozo::fmul(ctx, f[12], f[0]);
         f[23] = bozo::fadd(ctx, f[1], f[0]);
-        call.leave(v0, v1Value8);
-        call.leave(v1, v1Value8);
+        call.leave(v0, animkey4);
+        call.leave(v1, animkey4);
     }
     goto evaluate;
 afterCycle:
@@ -3526,9 +3526,9 @@ store:
         const uint32_t v1Value9 = 1u << (static_cast<uint32_t>(a1Value2) & 31u);
         // type: animDirtyByte AnimDirtyByte
         const uint32_t bits = as<AnimDirtyByte>(animDirtyByte)->bits;
-        const uint64_t v0Value15 = wide(bits) | wide(v1Value9);
-        as<AnimDirtyByte>(animDirtyByte)->bits = static_cast<uint32_t>(v0Value15);
-        call.leave64(v0, v0Value15);
+        const uint64_t bits2 = wide(bits) | wide(v1Value9);
+        as<AnimDirtyByte>(animDirtyByte)->bits = static_cast<uint32_t>(bits2);
+        call.leave64(v0, bits2);
         call.leave(v1, v1Value9);
         call.leave(a0, animDirtyByte);
         call.leave64(a1, a1Value2);
@@ -3610,12 +3610,12 @@ TMB_ROUTINE(0x1beee0, "animationUpdateFromControlNode__FP16_animControlNodeP17_a
     }
     call.open64(0x80, {{s2, 0x30}, {ra, 0x60}, {s4, 0x50}, {s3, 0x40}, {s1, 0x20}, {s0, 0x10}});
     {
-        const uint64_t a0Value = call.reg64(a0);
+        const uint64_t animControlNode2 = call.reg64(a0);
         as<AnimationUpdateFromControlNodeFrame>(call.sp())->savedF20 = f[20];
-        running = as<animControlNode>(static_cast<uint32_t>(a0Value))->running;
-        const uint32_t animation2 = as<animControlNode>(static_cast<uint32_t>(a0Value))->animation;
+        running = as<animControlNode>(static_cast<uint32_t>(animControlNode2))->running;
+        const uint32_t animation2 = as<animControlNode>(static_cast<uint32_t>(animControlNode2))->animation;
         call.leave(v0, running);
-        call.leave64(s2, a0Value);
+        call.leave64(s2, animControlNode2);
         call.leave(s3, animation2);
     }
     if (wide(running) == 0)
@@ -3706,13 +3706,13 @@ channelCount:
 channel:
     {
         const uint32_t keyCursors = as<animControlNode>(call.reg(s2))->keyCursors;
-        const uint32_t v0Value = call.reg(s1) + call.reg(v0);
+        const uint32_t animation3 = call.reg(s1) + call.reg(v0);
         const uint32_t a1Value = call.reg(s0) << 1;
-        const uint32_t channels2 = as<animation>(v0Value - 0x18)->channels;
+        const uint32_t channels2 = as<animation>(animation3 - 0x18)->channels;
         const uint32_t a1Value2 = keyCursors + a1Value;
         f[12] = f[20];
         const uint64_t s4Value2 = call.reg64(s4);
-        call.leave(v0, v0Value);
+        call.leave(v0, animation3);
         call.leave(v1, keyCursors);
         call.leave(a0, channels2);
         call.leave(a1, a1Value2);
@@ -3758,7 +3758,7 @@ TMB_WAITS(0x1beee0);
 // sp+0x90), s5 inst, s6 the from node, s0 the to node, s3 blendStack, s4 0x3c, s2 -4, s1 1, s7 0x490000.
 TMB_ROUTINE(0x1bf7f8, "animationDoBlend__FP17_animCharInstanceiif", calls, none)
 {
-    uint64_t a0Value;
+    uint64_t animCharInstance2;
     uint32_t channelCount3;
     uint32_t v0Value11;
     enum
@@ -3786,11 +3786,11 @@ TMB_ROUTINE(0x1bf7f8, "animationDoBlend__FP17_animCharInstanceiif", calls, none)
     }
     call.open64(0xa0, {{s7, 0x70}, {s6, 0x60}, {s5, 0x50}, {s4, 0x40}, {s3, 0x30}, {s2, 0x20}, {s1, 0x10}, {s0, 0}, {ra, 0x80}});
     {
-        a0Value = call.reg64(a0);
+        animCharInstance2 = call.reg64(a0);
         call.leave(s2, 0xfffffffcu);
         call.leave(s3, sym::blendStack.address);
         call.leave(s4, 0x3c);
-        call.leave64(s5, a0Value);
+        call.leave64(s5, animCharInstance2);
         call.leave(s7, 0x490000);
     }
     call.leave64(a1, bozo::mult(ctx->hi, ctx->lo, call.reg(a1), 0x3cu));
@@ -3798,38 +3798,38 @@ TMB_ROUTINE(0x1bf7f8, "animationDoBlend__FP17_animCharInstanceiif", calls, none)
         as<AnimationDoBlendFrame>(call.sp())->savedF20 = f[20];
         const uint64_t a2Value = call.reg64(a2);
         f[20] = f[12];
-        const uint32_t animTable = as<animCharInstance>(static_cast<uint32_t>(a0Value))->animTable;
+        const uint32_t animTable = as<animCharInstance>(static_cast<uint32_t>(animCharInstance2))->animTable;
         // type: animTable AnimTable
         const uint32_t blendStack2 = element<&GameData::blendStack>(call.reg(s3) + 0x4);
         const uint32_t channelCount = as<AnimTable>(animTable)->channelCount;
-        const uint32_t controlNodes = as<animCharInstance>(static_cast<uint32_t>(a0Value))->controlNodes;
-        const uint32_t matrices = as<animCharInstance>(static_cast<uint32_t>(a0Value))->matrices;
+        const uint32_t controlNodes = as<animCharInstance>(static_cast<uint32_t>(animCharInstance2))->controlNodes;
+        const uint32_t matrices = as<animCharInstance>(static_cast<uint32_t>(animCharInstance2))->matrices;
         const uint32_t v1Value = channelCount << 2;
         const uint32_t v0Value = channelCount >> 3;
         const uint64_t v1Value2 = wide(v1Value) & 0xffffull;
-        const uint32_t s6Value = controlNodes + call.reg(a1);
+        const uint32_t animControlNode3 = controlNodes + call.reg(a1);
         const uint32_t v1Value3 = blendStack2 + static_cast<uint32_t>(v1Value2);
-        as<animControlNode>(s6Value)->outValues = blendStack2;
+        as<animControlNode>(animControlNode3)->outValues = blendStack2;
         const uint32_t v1Value4 = v1Value3 + 3;
-        const uint64_t v1Value5 = wide(v1Value4) & 0xfffffffffffffffcull;
-        const uint64_t s5Value = a0Value;
-        const uint32_t v0Value2 = v0Value + static_cast<uint32_t>(v1Value5);
-        as<animControlNode>(s6Value)->outMatrices = matrices;
+        const uint64_t outDirty2 = wide(v1Value4) & 0xfffffffffffffffcull;
+        const uint64_t s5Value = animCharInstance2;
+        const uint32_t v0Value2 = v0Value + static_cast<uint32_t>(outDirty2);
+        as<animControlNode>(animControlNode3)->outMatrices = matrices;
         const uint32_t v0Value3 = v0Value2 + 4;
-        const uint64_t v0Value4 = wide(v0Value3) & 0xfffffffffffffffcull;
-        element<&GameData::blendStack>(call.reg(s3) + 0x4) = static_cast<uint32_t>(v0Value4);
-        as<animControlNode>(s6Value)->running = 1u;
-        as<animControlNode>(s6Value)->loop = 1u;
-        as<animControlNode>(s6Value)->outDirty = static_cast<uint32_t>(v1Value5);
-        call.leave64(v0, v0Value4);
-        call.leave64(v1, v1Value5);
-        call.leave(a0, s6Value);
+        const uint64_t blendStack5 = wide(v0Value3) & 0xfffffffffffffffcull;
+        element<&GameData::blendStack>(call.reg(s3) + 0x4) = static_cast<uint32_t>(blendStack5);
+        as<animControlNode>(animControlNode3)->running = 1u;
+        as<animControlNode>(animControlNode3)->loop = 1u;
+        as<animControlNode>(animControlNode3)->outDirty = static_cast<uint32_t>(outDirty2);
+        call.leave64(v0, blendStack5);
+        call.leave64(v1, outDirty2);
+        call.leave(a0, animControlNode3);
         call.leave64(a1, s5Value);
         call.leave(a3, blendStack2);
         call.leave(t0, matrices);
         call.leave64(s0, a2Value);
         call.leave(s1, 1);
-        call.leave(s6, s6Value);
+        call.leave(s6, animControlNode3);
     }
     if (call.callGuest(8, kAnimationUpdateFromControlNode, kFromEvaluated)) return;
 fromEvaluated:
@@ -3845,26 +3845,26 @@ fromEvaluated:
         const uint32_t v0Value5 = channelCount2 << 2;
         const uint32_t v1Value6 = channelCount2 >> 3;
         const uint64_t v0Value6 = wide(v0Value5) & 0xffffull;
-        const uint32_t s0Value = controlNodes2 + call.reg(s0);
+        const uint32_t animControlNode2 = controlNodes2 + call.reg(s0);
         const uint32_t v0Value7 = blendStack3 + static_cast<uint32_t>(v0Value6);
         const uint32_t matrices2 = as<animCharInstance>(call.reg(s5))->matrices;
         const uint32_t v0Value8 = v0Value7 + 3;
-        as<animControlNode>(s0Value)->outValues = blendStack3;
-        const uint64_t v0Value9 = wide(v0Value8) & call.reg64(s2);
-        as<animControlNode>(s0Value)->outMatrices = matrices2;
-        const uint32_t v1Value7 = v1Value6 + static_cast<uint32_t>(v0Value9);
+        as<animControlNode>(animControlNode2)->outValues = blendStack3;
+        const uint64_t outDirty = wide(v0Value8) & call.reg64(s2);
+        as<animControlNode>(animControlNode2)->outMatrices = matrices2;
+        const uint32_t v1Value7 = v1Value6 + static_cast<uint32_t>(outDirty);
         const uint32_t v1Value8 = v1Value7 + 4;
-        const uint64_t v1Value9 = wide(v1Value8) & call.reg64(s2);
-        element<&GameData::blendStack>(call.reg(s3) + 0x4) = static_cast<uint32_t>(v1Value9);
-        as<animControlNode>(s0Value)->loop = call.reg(s1);
-        as<animControlNode>(s0Value)->running = call.reg(s1);
-        as<animControlNode>(s0Value)->outDirty = static_cast<uint32_t>(v0Value9);
-        call.leave64(v0, v0Value9);
-        call.leave64(v1, v1Value9);
-        call.leave(a0, s0Value);
+        const uint64_t blendStack6 = wide(v1Value8) & call.reg64(s2);
+        element<&GameData::blendStack>(call.reg(s3) + 0x4) = static_cast<uint32_t>(blendStack6);
+        as<animControlNode>(animControlNode2)->loop = call.reg(s1);
+        as<animControlNode>(animControlNode2)->running = call.reg(s1);
+        as<animControlNode>(animControlNode2)->outDirty = static_cast<uint32_t>(outDirty);
+        call.leave64(v0, outDirty);
+        call.leave64(v1, blendStack6);
+        call.leave(a0, animControlNode2);
         call.leave64(a1, s5Value2);
         call.leave(a2, blendStack3);
-        call.leave(s0, s0Value);
+        call.leave(s0, animControlNode2);
     }
     if (call.callGuest(8, kAnimationUpdateFromControlNode, kToEvaluated)) return;
 toEvaluated:
@@ -3903,36 +3903,36 @@ channel:
         const uint32_t a1Value = call.reg(a3) << 2;
         const uint32_t outValues = as<animControlNode>(call.reg(s0))->outValues;
         const uint32_t a2Value2 = static_cast<uint32_t>(static_cast<int32_t>(call.reg(a3)) >> 3);
-        const uint32_t v1Value10 = a1Value + call.reg(v1);
+        const uint32_t animChannelArray3 = a1Value + call.reg(v1);
         const uint32_t channelValues = as<animCharInstance>(call.reg(s5))->channelValues;
         const uint32_t animChannelArray = a1Value + outValues;
         // type: animChannelArray AnimChannelArray
-        // type: v1Value10 AnimChannelArray
-        f[0] = std::bit_cast<uint32_t>(as<AnimChannelArray>(v1Value10)->value);
+        // type: animChannelArray3 AnimChannelArray
+        f[0] = std::bit_cast<uint32_t>(as<AnimChannelArray>(animChannelArray3)->value);
         f[1] = std::bit_cast<uint32_t>(as<AnimChannelArray>(animChannelArray)->value);
-        const uint32_t a1Value2 = a1Value + channelValues;
+        const uint32_t animChannelArray2 = a1Value + channelValues;
         f[0] = bozo::fmul(ctx, f[0], f[12]);
         const uint32_t dirtyBits = as<animCharInstance>(call.reg(s5))->dirtyBits;
         f[1] = bozo::fmul(ctx, f[1], f[2]);
         const uint64_t v1Value11 = call.reg64(a3) & 0x7ull;
-        const uint32_t a0Value2 = dirtyBits + a2Value2;
+        const uint32_t animDirtyByte = dirtyBits + a2Value2;
         const uint32_t v1Value12 = call.reg(t0) << (static_cast<uint32_t>(v1Value11) & 31u);
         const uint32_t a3Value = call.reg(a3) + 1;
         f[0] = bozo::fadd(ctx, f[0], f[1]);
-        // type: a1Value2 AnimChannelArray
-        as<AnimChannelArray>(a1Value2)->value = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
-        // type: a0Value2 AnimDirtyByte
-        const uint32_t bits = as<AnimDirtyByte>(a0Value2)->bits;
-        const uint64_t v0Value10 = wide(bits) | wide(v1Value12);
-        as<AnimDirtyByte>(a0Value2)->bits = static_cast<uint32_t>(v0Value10);
+        // type: animChannelArray2 AnimChannelArray
+        as<AnimChannelArray>(animChannelArray2)->value = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
+        // type: animDirtyByte AnimDirtyByte
+        const uint32_t bits = as<AnimDirtyByte>(animDirtyByte)->bits;
+        const uint64_t bits2 = wide(bits) | wide(v1Value12);
+        as<AnimDirtyByte>(animDirtyByte)->bits = static_cast<uint32_t>(bits2);
         const uint32_t animTable4 = as<animCharInstance>(call.reg(s5))->animTable;
         // type: animTable4 AnimTable
         const uint32_t channelCount4 = as<AnimTable>(animTable4)->channelCount;
         v0Value11 = static_cast<int64_t>(wide(a3Value)) < static_cast<int64_t>(wide(channelCount4));
         call.leave(v0, v0Value11);
         call.leave(v1, animTable4);
-        call.leave(a0, a0Value2);
-        call.leave(a1, a1Value2);
+        call.leave(a0, animDirtyByte);
+        call.leave(a1, animChannelArray2);
         call.leave(a2, a2Value2);
         call.leave(a3, a3Value);
     }
@@ -3948,7 +3948,7 @@ done:
         const uint64_t savedRa = as<AnimationDoBlendFrame>(call.sp())->savedRa;
         const uint32_t blendStack4 = element<&GameData::blendStack>(v1Value13 + 0x8);
         const uint64_t savedS7 = as<AnimationDoBlendFrame>(call.sp())->savedS7;
-        const uint32_t v0Value12 = blendStack4 + 4;
+        const uint32_t blendStack = blendStack4 + 4;
         const uint64_t savedS6 = as<AnimationDoBlendFrame>(call.sp())->savedS6;
         const uint64_t savedS5 = as<AnimationDoBlendFrame>(call.sp())->savedS5;
         const uint64_t savedS4 = as<AnimationDoBlendFrame>(call.sp())->savedS4;
@@ -3957,8 +3957,8 @@ done:
         const uint64_t savedS1 = as<AnimationDoBlendFrame>(call.sp())->savedS1;
         const uint64_t savedS0 = as<AnimationDoBlendFrame>(call.sp())->savedS0;
         f[20] = as<AnimationDoBlendFrame>(call.sp())->savedF20;
-        element<&GameData::blendStack>(v1Value13 + 0x4) = v0Value12;
-        call.leave(v0, v0Value12);
+        element<&GameData::blendStack>(v1Value13 + 0x4) = blendStack;
+        call.leave(v0, blendStack);
         call.leave(v1, v1Value13);
         call.leave64(s0, savedS0);
         call.leave64(s1, savedS1);
@@ -4018,22 +4018,22 @@ TMB_ROUTINE(0x1bfa18, "animationUpdate__FP10_animationP17_animCharInstance", cal
     }
     call.open64(0x70, {{s2, 0x20}, {s1, 0x10}, {ra, 0x50}, {s4, 0x40}, {s3, 0x30}, {s0, 0}});
     {
-        const uint64_t a0Value = call.reg64(a0);
+        const uint64_t animation2 = call.reg64(a0);
         as<AnimationUpdateFrame>(call.sp())->savedF20 = f[20];
-        index = as<animation>(static_cast<uint32_t>(a0Value))->index;
+        index = as<animation>(static_cast<uint32_t>(animation2))->index;
         controlNodes = as<animCharInstance>(call.reg(a1))->controlNodes;
         call.leave(v0, index);
         call.leave(v1, 0x3c);
         call.leave(a0, controlNodes);
-        call.leave64(s2, a0Value);
+        call.leave64(s2, animation2);
     }
     call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, index, 0x3cu));
     {
-        const uint32_t s1Value = controlNodes + call.reg(v0);
-        running = as<animControlNode>(s1Value)->running;
+        const uint32_t animControlNode2 = controlNodes + call.reg(v0);
+        running = as<animControlNode>(animControlNode2)->running;
         const uint64_t savedRa = as<AnimationUpdateFrame>(call.sp())->savedRa;
         call.leave(v1, running);
-        call.leave(s1, s1Value);
+        call.leave(s1, animControlNode2);
         call.leave64(ra, savedRa);
     }
     if (wide(running) == 0)
@@ -4155,13 +4155,13 @@ channelCount:
 channel:
     {
         const uint32_t keyCursors = as<animControlNode>(call.reg(s1))->keyCursors;
-        const uint32_t v0Value6 = call.reg(s3) + call.reg(v0);
+        const uint32_t animation3 = call.reg(s3) + call.reg(v0);
         const uint32_t a1Value = call.reg(s0) << 1;
-        const uint32_t channels2 = as<animation>(v0Value6 - 0x18)->channels;
+        const uint32_t channels2 = as<animation>(animation3 - 0x18)->channels;
         const uint32_t a1Value2 = keyCursors + a1Value;
         f[12] = f[20];
         const uint64_t s4Value = call.reg64(s4);
-        call.leave(v0, v0Value6);
+        call.leave(v0, animation3);
         call.leave(v1, keyCursors);
         call.leave(a0, channels2);
         call.leave(a1, a1Value2);
@@ -4246,13 +4246,13 @@ TMB_ROUTINE(0x1bfe50, "animationSetGlobal__FP9_hierheadi", calls, none)
     if (wide(count) == 0)
         goto done;
     {
-        const uint64_t v1Value2 = call.reg64(v1);
+        const uint64_t globalBase3 = call.reg64(v1);
         const uint64_t a3Value = call.reg64(a3);
-        as<AnimationSetGlobalFrame>(call.sp())->globalBase = static_cast<uint32_t>(v1Value2);
+        as<AnimationSetGlobalFrame>(call.sp())->globalBase = static_cast<uint32_t>(globalBase3);
         const uint64_t a1Value2 = call.reg64(a1);
         const uint32_t globalBase = as<AnimationSetGlobalFrame>(call.sp())->globalBase;
         call.leave(v1, globalBase);
-        call.leave64(s6, v1Value2);
+        call.leave64(s6, globalBase3);
         call.leave64(s7, a3Value);
         call.leave64(fp, a1Value2);
     }
@@ -4261,8 +4261,8 @@ set:
         const uint32_t s3Value = call.reg(a2) << 2;
         const uint64_t fpValue = call.reg64(fp);
         const uint32_t globalAnimation2 = element<&GameBss::globalAnimation>(call.reg(v1));
-        const uint32_t v0Value = globalAnimation2 + s3Value;
-        const uint32_t instances = as<animmgr>(v0Value)->instances;
+        const uint32_t animmgr2 = globalAnimation2 + s3Value;
+        const uint32_t instances = as<animmgr>(animmgr2)->instances;
         const uint32_t animTable = as<animCharInstance>(instances)->animTable;
         as<animCharInstance>(instances)->activeTree = 0;
         count2 = as<AnimTable>(animTable)->count;
@@ -4284,12 +4284,12 @@ entry:
         const uint64_t s2Value = call.reg64(s2);
         const uint64_t s3Value2 = call.reg64(s3);
         const uint32_t s2Value2 = call.reg(s2) + 1;
-        const uint32_t v0Value2 = globalAnimation3 + call.reg(s3);
-        const uint32_t instances2 = as<animmgr>(v0Value2)->instances;
+        const uint32_t animmgr3 = globalAnimation3 + call.reg(s3);
+        const uint32_t instances2 = as<animmgr>(animmgr3)->instances;
         const uint32_t animTable2 = as<animCharInstance>(instances2)->animTable;
-        const uint32_t v0Value3 = animTable2 + v1Value3;
-        const uint32_t animations = as<AnimTable>(v0Value3)->animations;
-        call.leave(v0, v0Value3);
+        const uint32_t animTable4 = animTable2 + v1Value3;
+        const uint32_t animations = as<AnimTable>(animTable4)->animations;
+        call.leave(v0, animTable4);
         call.leave(v1, v1Value3);
         call.leave(a0, animations);
         call.leave(a1, instances2);
@@ -4301,8 +4301,8 @@ entry:
 initialized:
     {
         const uint32_t globalAnimation4 = element<&GameBss::globalAnimation>(call.reg(s0));
-        const uint32_t v0Value4 = globalAnimation4 + call.reg(s1);
-        const uint32_t instances3 = as<animmgr>(v0Value4)->instances;
+        const uint32_t animmgr4 = globalAnimation4 + call.reg(s1);
+        const uint32_t instances3 = as<animmgr>(animmgr4)->instances;
         const uint32_t animTable3 = as<animCharInstance>(instances3)->animTable;
         const uint32_t count3 = as<AnimTable>(animTable3)->count;
         v0Value5 = call.reg64(s2) < wide(count3);
@@ -4370,7 +4370,7 @@ TMB_ROUTINE(0x1bf108, "animationProcessActiveTree__FP9_hierheadP17_animCharInsta
     uint64_t a0Value4;
     uint64_t a0Value7;
     uint64_t a0Value9;
-    uint32_t a1Value;
+    uint32_t animChannelArray;
     uint32_t a2Value;
     uint32_t blendStack;
     uint32_t blendStack2;
@@ -4387,12 +4387,12 @@ TMB_ROUTINE(0x1bf108, "animationProcessActiveTree__FP9_hierheadP17_animCharInsta
     uint32_t index4;
     uint64_t v0Value;
     uint64_t v0Value14;
-    uint64_t v0Value17;
+    uint64_t outDirty2;
     uint64_t v0Value29;
     uint64_t v0Value3;
-    uint64_t v0Value32;
+    uint64_t outDirty3;
     uint32_t v0Value39;
-    uint64_t v0Value6;
+    uint64_t outDirty5;
     uint32_t v1Value10;
     uint32_t v1Value17;
     uint32_t v1Value2;
@@ -4655,20 +4655,20 @@ blending:
         const uint32_t v1Value = channelCount >> 3;
         const uint32_t v0Value5 = v0Value4 + 3;
         as<animControlNode>(animTransitionNode)->outMatrices = call.reg(a1);
-        v0Value6 = wide(v0Value5) & 0xfffffffffffffffcull;
+        outDirty5 = wide(v0Value5) & 0xfffffffffffffffcull;
         as<AnimationProcessActiveTreeFrame>(call.sp())->percentFrameCount = index;
-        v1Value2 = v1Value + static_cast<uint32_t>(v0Value6);
-        call.leave64(v0, v0Value6);
+        v1Value2 = v1Value + static_cast<uint32_t>(outDirty5);
+        call.leave64(v0, outDirty5);
         call.leave(v1, v1Value2);
     }
     as<AnimationProcessActiveTreeFrame>(call.sp())->percentInst = call.reg(inst);
     {
         const uint32_t v1Value3 = v1Value2 + 4;
-        const uint64_t v1Value4 = wide(v1Value3) & 0xfffffffffffffffcull;
-        element<&GameData::blendStack>(call.reg(t1) + 0x4) = static_cast<uint32_t>(v1Value4);
-        as<animControlNode>(animTransitionNode)->outDirty = static_cast<uint32_t>(v0Value6);
+        const uint64_t blendStack16 = wide(v1Value3) & 0xfffffffffffffffcull;
+        element<&GameData::blendStack>(call.reg(t1) + 0x4) = static_cast<uint32_t>(blendStack16);
+        as<animControlNode>(animTransitionNode)->outDirty = static_cast<uint32_t>(outDirty5);
         as<AnimationProcessActiveTreeFrame>(call.sp())->percentChannel = animTransitionNode;
-        call.leave64(v1, v1Value4);
+        call.leave64(v1, blendStack16);
     }
     if (call.callGuest(8, kAnimationResume, kFromResumed)) return;
 fromResumed:
@@ -4701,14 +4701,14 @@ fromNotControl:
         as<AnimTransitionNode>(animTransitionNode)->outMatrices = call.reg(a0);
         const uint32_t v0Value10 = call.reg(a1) + static_cast<uint32_t>(v0Value9);
         const uint32_t v0Value11 = v0Value10 + 3;
-        const uint64_t v0Value12 = wide(v0Value11) & 0xfffffffffffffffcull;
-        const uint32_t v1Value6 = v1Value5 + static_cast<uint32_t>(v0Value12);
+        const uint64_t outDirty = wide(v0Value11) & 0xfffffffffffffffcull;
+        const uint32_t v1Value6 = v1Value5 + static_cast<uint32_t>(outDirty);
         const uint32_t v1Value7 = v1Value6 + 4;
-        const uint64_t v1Value8 = wide(v1Value7) & 0xfffffffffffffffcull;
-        element<&GameData::blendStack>(call.reg(a3) + 0x4) = static_cast<uint32_t>(v1Value8);
-        as<AnimTransitionNode>(animTransitionNode)->outDirty = static_cast<uint32_t>(v0Value12);
-        call.leave64(v0, v0Value12);
-        call.leave64(v1, v1Value8);
+        const uint64_t blendStack17 = wide(v1Value7) & 0xfffffffffffffffcull;
+        element<&GameData::blendStack>(call.reg(a3) + 0x4) = static_cast<uint32_t>(blendStack17);
+        as<AnimTransitionNode>(animTransitionNode)->outDirty = static_cast<uint32_t>(outDirty);
+        call.leave64(v0, outDirty);
+        call.leave64(v1, blendStack17);
     }
     call.leave(s0, call.read<uint32_t>(call.reg(node) + 0x18));
     animTransitionNode = call.reg(s0);
@@ -4751,20 +4751,20 @@ toChild:
         const uint32_t v1Value9 = channelCount2 >> 3;
         const uint32_t v0Value16 = v0Value15 + 3;
         as<animControlNode>(animTransitionNode)->outMatrices = call.reg(a1);
-        v0Value17 = wide(v0Value16) & 0xfffffffffffffffcull;
+        outDirty2 = wide(v0Value16) & 0xfffffffffffffffcull;
         as<AnimationProcessActiveTreeFrame>(call.sp())->percentFrameCount = index2;
-        v1Value10 = v1Value9 + static_cast<uint32_t>(v0Value17);
-        call.leave64(v0, v0Value17);
+        v1Value10 = v1Value9 + static_cast<uint32_t>(outDirty2);
+        call.leave64(v0, outDirty2);
         call.leave(v1, v1Value10);
     }
     as<AnimationProcessActiveTreeFrame>(call.sp())->percentInst = call.reg(inst);
     {
         const uint32_t v1Value11 = v1Value10 + 4;
-        const uint64_t v1Value12 = wide(v1Value11) & 0xfffffffffffffffcull;
-        element<&GameData::blendStack>(call.reg(t1) + 0x4) = static_cast<uint32_t>(v1Value12);
-        as<animControlNode>(animTransitionNode)->outDirty = static_cast<uint32_t>(v0Value17);
+        const uint64_t blendStack11 = wide(v1Value11) & 0xfffffffffffffffcull;
+        element<&GameData::blendStack>(call.reg(t1) + 0x4) = static_cast<uint32_t>(blendStack11);
+        as<animControlNode>(animTransitionNode)->outDirty = static_cast<uint32_t>(outDirty2);
         as<AnimationProcessActiveTreeFrame>(call.sp())->percentChannel = animTransitionNode;
-        call.leave64(v1, v1Value12);
+        call.leave64(v1, blendStack11);
     }
     if (call.callGuest(8, kAnimationResume, kToResumed)) return;
 toResumed:
@@ -4794,14 +4794,14 @@ toNotControl:
         as<animControlNode>(animTransitionNode)->outDirty = call.reg(a0);
         const uint32_t v0Value21 = call.reg(a1) + static_cast<uint32_t>(v0Value20);
         const uint32_t v0Value22 = v0Value21 + 3;
-        const uint64_t v0Value23 = wide(v0Value22) & 0xfffffffffffffffcull;
-        const uint32_t v1Value14 = v1Value13 + static_cast<uint32_t>(v0Value23);
+        const uint64_t outValues = wide(v0Value22) & 0xfffffffffffffffcull;
+        const uint32_t v1Value14 = v1Value13 + static_cast<uint32_t>(outValues);
         const uint32_t v1Value15 = v1Value14 + 4;
-        const uint64_t v1Value16 = wide(v1Value15) & 0xfffffffffffffffcull;
-        element<&GameData::blendStack>(call.reg(a3) + 0x4) = static_cast<uint32_t>(v1Value16);
-        as<animControlNode>(animTransitionNode)->outValues = static_cast<uint32_t>(v0Value23);
-        call.leave64(v0, v0Value23);
-        call.leave64(v1, v1Value16);
+        const uint64_t blendStack12 = wide(v1Value15) & 0xfffffffffffffffcull;
+        element<&GameData::blendStack>(call.reg(a3) + 0x4) = static_cast<uint32_t>(blendStack12);
+        as<animControlNode>(animTransitionNode)->outValues = static_cast<uint32_t>(outValues);
+        call.leave64(v0, outValues);
+        call.leave64(v1, blendStack12);
     }
     call.leave(a0, call.read<uint32_t>(call.reg(node) + 0x14));
 recurse:
@@ -4858,27 +4858,27 @@ channelLoop:
         const uint32_t v0Value24 = call.reg(a1) + values2;
         f[0] = element<&GameBss::blendingMemPool>(v1Value17);
         f[1] = element<&GameBss::blendingMemPool>(v0Value24);
-        a1Value = call.reg(a1) + call.reg(a0);
+        animChannelArray = call.reg(a1) + call.reg(a0);
         f[0] = bozo::fmul(ctx, f[0], f[2]);
         call.leave(v0, v0Value24);
-        call.leave(a1, a1Value);
+        call.leave(a1, animChannelArray);
     }
     call.leave(a0, as<AnimTransitionNode>(call.reg(node))->outDirty);
     {
         f[1] = bozo::fmul(ctx, f[1], f[3]);
         const uint64_t v1Value18 = call.reg64(a3) & 0x7ull;
-        const uint32_t a0Value6 = call.reg(a0) + a2Value;
+        const uint32_t animDirtyByte = call.reg(a0) + a2Value;
         const uint32_t v1Value19 = call.reg(t0) << (static_cast<uint32_t>(v1Value18) & 31u);
         f[0] = bozo::fadd(ctx, f[0], f[1]);
         // type: a1 AnimChannelArray
-        as<AnimChannelArray>(a1Value)->value = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
-        // type: a0Value6 AnimDirtyByte
-        const uint32_t bits = as<AnimDirtyByte>(a0Value6)->bits;
-        const uint64_t v0Value25 = wide(bits) | wide(v1Value19);
-        as<AnimDirtyByte>(a0Value6)->bits = static_cast<uint32_t>(v0Value25);
-        call.leave64(v0, v0Value25);
+        as<AnimChannelArray>(animChannelArray)->value = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
+        // type: animDirtyByte AnimDirtyByte
+        const uint32_t bits = as<AnimDirtyByte>(animDirtyByte)->bits;
+        const uint64_t bits2 = wide(bits) | wide(v1Value19);
+        as<AnimDirtyByte>(animDirtyByte)->bits = static_cast<uint32_t>(bits2);
+        call.leave64(v0, bits2);
         call.leave(v1, v1Value19);
-        call.leave(a0, a0Value6);
+        call.leave(a0, animDirtyByte);
     }
     call.leave(v1, as<animCharInstance>(call.reg(inst))->animTable);
 channelSkipped:
@@ -4896,9 +4896,9 @@ popBlend:
     call.leave(v1, call.reg(blendPage) - 0x5960);
     {
         const uint32_t blendStack5 = element<&GameData::blendStack>(call.reg(v1) + 0x8);
-        const uint32_t v0Value27 = blendStack5 + 4;
-        element<&GameData::blendStack>(call.reg(v1) + 0x4) = v0Value27;
-        call.leave(v0, v0Value27);
+        const uint32_t blendStack10 = blendStack5 + 4;
+        element<&GameData::blendStack>(call.reg(v1) + 0x4) = blendStack10;
+        call.leave(v0, blendStack10);
     }
     goto popFrame;
 finished:
@@ -4931,14 +4931,14 @@ pauseFrom:
     }
     as<AnimationProcessActiveTreeFrame>(call.sp())->percentInst = call.reg(inst);
     {
-        const uint64_t a1Value2 = call.reg64(a1);
+        const uint64_t animControlNode2 = call.reg64(a1);
         const uint64_t a0Value8 = call.reg64(sp);
-        const uint32_t animation4 = as<animControlNode>(static_cast<uint32_t>(a1Value2))->animation;
-        as<AnimationProcessActiveTreeFrame>(call.sp())->percentChannel = static_cast<uint32_t>(a1Value2);
+        const uint32_t animation4 = as<animControlNode>(static_cast<uint32_t>(animControlNode2))->animation;
+        as<AnimationProcessActiveTreeFrame>(call.sp())->percentChannel = static_cast<uint32_t>(animControlNode2);
         // type: animation4 animation
         const uint32_t index3 = as<animation>(animation4)->index;
         as<AnimationProcessActiveTreeFrame>(call.sp())->percentFrameCount = index3;
-        call.leave64(v0, a1Value2);
+        call.leave64(v0, animControlNode2);
         call.leave(v1, index3);
         call.leave64(a0, a0Value8);
         call.leave(a1, animation4);
@@ -4983,20 +4983,20 @@ finishTo:
         const uint32_t v1Value20 = channelCount3 >> 3;
         const uint32_t v0Value31 = v0Value30 + 3;
         as<animControlNode>(call.reg(t2))->outMatrices = call.reg(a1);
-        v0Value32 = wide(v0Value31) & 0xfffffffffffffffcull;
+        outDirty3 = wide(v0Value31) & 0xfffffffffffffffcull;
         as<AnimationProcessActiveTreeFrame>(call.sp())->percentFrameCount = index4;
-        v1Value21 = v1Value20 + static_cast<uint32_t>(v0Value32);
-        call.leave64(v0, v0Value32);
+        v1Value21 = v1Value20 + static_cast<uint32_t>(outDirty3);
+        call.leave64(v0, outDirty3);
         call.leave(v1, v1Value21);
     }
     as<AnimationProcessActiveTreeFrame>(call.sp())->percentInst = call.reg(inst);
     {
         const uint32_t v1Value22 = v1Value21 + 4;
-        const uint64_t v1Value23 = wide(v1Value22) & 0xfffffffffffffffcull;
-        element<&GameData::blendStack>(call.reg(t1) + 0x4) = static_cast<uint32_t>(v1Value23);
-        as<animControlNode>(call.reg(t2))->outDirty = static_cast<uint32_t>(v0Value32);
+        const uint64_t blendStack13 = wide(v1Value22) & 0xfffffffffffffffcull;
+        element<&GameData::blendStack>(call.reg(t1) + 0x4) = static_cast<uint32_t>(blendStack13);
+        as<animControlNode>(call.reg(t2))->outDirty = static_cast<uint32_t>(outDirty3);
         as<AnimationProcessActiveTreeFrame>(call.sp())->percentChannel = call.reg(t2);
-        call.leave64(v1, v1Value23);
+        call.leave64(v1, blendStack13);
     }
     if (call.callGuest(8, kAnimationResume, kFinishToResumed)) return;
 finishToResumed:
@@ -5026,14 +5026,14 @@ finishToNotControl:
         as<AnimTransitionNode>(call.reg(t2))->outMatrices = call.reg(a0);
         const uint32_t v0Value36 = call.reg(a1) + static_cast<uint32_t>(v0Value35);
         const uint32_t v0Value37 = v0Value36 + 3;
-        const uint64_t v0Value38 = wide(v0Value37) & 0xfffffffffffffffcull;
-        const uint32_t v1Value25 = v1Value24 + static_cast<uint32_t>(v0Value38);
+        const uint64_t outDirty4 = wide(v0Value37) & 0xfffffffffffffffcull;
+        const uint32_t v1Value25 = v1Value24 + static_cast<uint32_t>(outDirty4);
         const uint32_t v1Value26 = v1Value25 + 4;
-        const uint64_t v1Value27 = wide(v1Value26) & 0xfffffffffffffffcull;
-        element<&GameData::blendStack>(call.reg(a3) + 0x4) = static_cast<uint32_t>(v1Value27);
-        as<AnimTransitionNode>(call.reg(t2))->outDirty = static_cast<uint32_t>(v0Value38);
-        call.leave64(v0, v0Value38);
-        call.leave64(v1, v1Value27);
+        const uint64_t blendStack14 = wide(v1Value26) & 0xfffffffffffffffcull;
+        element<&GameData::blendStack>(call.reg(a3) + 0x4) = static_cast<uint32_t>(blendStack14);
+        as<AnimTransitionNode>(call.reg(t2))->outDirty = static_cast<uint32_t>(outDirty4);
+        call.leave64(v0, outDirty4);
+        call.leave64(v1, blendStack14);
     }
     call.leave(a0, call.read<uint32_t>(call.reg(node) + 0x18));
 finishRecurse:
@@ -5058,9 +5058,9 @@ free:
     call.move(a0, node);
     {
         const uint32_t blendStack7 = element<&GameData::blendStack>(call.reg(v0) + 0x8);
-        const uint32_t v1Value28 = blendStack7 + 4;
-        element<&GameData::blendStack>(call.reg(v0) + 0x4) = v1Value28;
-        call.leave(v1, v1Value28);
+        const uint32_t blendStack15 = blendStack7 + 4;
+        element<&GameData::blendStack>(call.reg(v0) + 0x4) = blendStack15;
+        call.leave(v1, blendStack15);
     }
     if (call.callGuest(8, kBuiltindelete, kFreed)) return;
 freed:

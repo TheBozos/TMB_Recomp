@@ -339,15 +339,15 @@ TMB_ROUTINE(0x144140, "JunkyardInit__FP9_hierheadP8_fvector", calls, none)
     }
     call.open64(0x40, {{s1, 0x10}, {ra, 0x30}, {s2, 0x20}, {s0, 0}});
     {
-        const uint64_t a0Value = call.reg64(a0);
-        const uint32_t word = as<hierhead>(static_cast<uint32_t>(a0Value))->word;
+        const uint64_t hierhead2 = call.reg64(a0);
+        const uint32_t word = as<hierhead>(static_cast<uint32_t>(hierhead2))->word;
         const uint32_t a1Value = word >> 18;
         const uint32_t v1Value = a1Value - 0x2713;
         v0Value = wide(v1Value) < 0x12ull;
         call.leave(v1, v1Value);
         call.leave(a1, a1Value);
         call.leave(a2, word);
-        call.leave64(s1, a0Value);
+        call.leave64(s1, hierhead2);
     }
     {
         const bool c = wide(v0Value) == 0;
@@ -548,10 +548,10 @@ TMB_ROUTINE(0x144318, "JunkyardAnimateRainfall__Fi", calls, none)
     call.leave(sp, call.sp() - 0xb0);
     {
         as<JunkyardAnimateRainfallFrame>(call.sp())->savedRa = call.reg64(ra);
-        const uint32_t a0Value = call.reg(a0) + 1;
+        const uint32_t rainfallTimer = call.reg(a0) + 1;
         as<JunkyardAnimateRainfallFrame>(call.sp())->savedS3 = call.reg64(s3);
         as<JunkyardAnimateRainfallFrame>(call.sp())->savedS2 = call.reg64(s2);
-        v0Value = wide(a0Value) < 0x3a99ull;
+        v0Value = wide(rainfallTimer) < 0x3a99ull;
         as<JunkyardAnimateRainfallFrame>(call.sp())->savedS1 = call.reg64(s1);
         as<JunkyardAnimateRainfallFrame>(call.sp())->savedS0 = call.reg64(s0);
         as<JunkyardAnimateRainfallFrame>(call.sp())->savedF27 = f[27];
@@ -562,9 +562,9 @@ TMB_ROUTINE(0x144318, "JunkyardAnimateRainfall__Fi", calls, none)
         as<JunkyardAnimateRainfallFrame>(call.sp())->savedF22 = f[22];
         as<JunkyardAnimateRainfallFrame>(call.sp())->savedF21 = f[21];
         as<JunkyardAnimateRainfallFrame>(call.sp())->savedF20 = f[20];
-        sdata->rainfallTimer = a0Value;
+        sdata->rainfallTimer = rainfallTimer;
         call.leave(v0, v0Value);
-        call.leave(a0, a0Value);
+        call.leave(a0, rainfallTimer);
     }
     if (wide(v0Value) != 0)
         goto checkCycle;

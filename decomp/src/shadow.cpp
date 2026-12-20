@@ -163,11 +163,11 @@ TMB_ROUTINE(0x15de98, "shadowInit__7Vehicle", calls, none)
     }
     call.open64(0x10, {{ra, 0}});
     {
-        const uint64_t a0Value = call.reg64(a0);
-        shadowNode = as<Vehicle>(static_cast<uint32_t>(a0Value))->shadowNode;
+        const uint64_t vehicle = call.reg64(a0);
+        shadowNode = as<Vehicle>(static_cast<uint32_t>(vehicle))->shadowNode;
         const uint64_t savedRa = as<VehicleShadowInitFrame>(call.sp())->savedRa;
         call.leave(a1, shadowNode);
-        call.leave64(a2, a0Value);
+        call.leave64(a2, vehicle);
         call.leave64(ra, savedRa);
     }
     if (wide(shadowNode) == 0)
@@ -222,10 +222,10 @@ afterReport:
 markRecord:
     {
         const uint32_t flags = as<hiergroup>(call.reg(a1))->flags;
-        const uint64_t v0Value2 = wide(flags) | 0x4ull;
-        as<hiergroup>(call.reg(a1))->flags = static_cast<uint32_t>(v0Value2);
+        const uint64_t flags2 = wide(flags) | 0x4ull;
+        as<hiergroup>(call.reg(a1))->flags = static_cast<uint32_t>(flags2);
         const uint64_t savedRa2 = as<VehicleShadowInitFrame>(call.sp())->savedRa;
-        call.leave64(v0, v0Value2);
+        call.leave64(v0, flags2);
         call.leave64(ra, savedRa2);
     }
 done:
@@ -272,13 +272,13 @@ TMB_ROUTINE(0x15e388, "shadowRockLoader2nd__7VehicleP9_hierhead", calls, none)
     }
     call.open64(0x40, {{s2, 0x20}, {s1, 0x10}, {ra, 0x30}, {s0, 0}});
     {
-        const uint64_t a1Value = call.reg64(a1);
-        const uint32_t word = as<hierhead>(static_cast<uint32_t>(a1Value))->word;
+        const uint64_t hierhead2 = call.reg64(a1);
+        const uint32_t word = as<hierhead>(static_cast<uint32_t>(hierhead2))->word;
         v0Value = wide(word) & 0x3full;
         const uint64_t a0Value = call.reg64(a0);
         call.leave64(v0, v0Value);
         call.leave(v1, 1);
-        call.leave64(s1, a1Value);
+        call.leave64(s1, hierhead2);
         call.leave64(s2, a0Value);
     }
     if (v0Value != 1ull)
@@ -361,9 +361,9 @@ afterHierSetCsDrawMe:
 afterMathfUnitMatrix:
     {
         const uint32_t flags = as<hiergroup>(call.reg(s1))->flags;
-        const uint64_t v0Value9 = wide(flags) | 0x4ull;
-        as<hiergroup>(call.reg(s1))->flags = static_cast<uint32_t>(v0Value9);
-        call.leave64(v0, v0Value9);
+        const uint64_t flags2 = wide(flags) | 0x4ull;
+        as<hiergroup>(call.reg(s1))->flags = static_cast<uint32_t>(flags2);
+        call.leave64(v0, flags2);
     }
 done:
     return finish();
@@ -405,13 +405,13 @@ TMB_ROUTINE(0x15e490, "shadowMinion2nd__7VehicleP9_hierhead", calls, none)
     }
     call.open64(0x40, {{s2, 0x20}, {s1, 0x10}, {ra, 0x30}, {s0, 0}});
     {
-        const uint64_t a1Value = call.reg64(a1);
-        const uint32_t word = as<hierhead>(static_cast<uint32_t>(a1Value))->word;
+        const uint64_t hierhead3 = call.reg64(a1);
+        const uint32_t word = as<hierhead>(static_cast<uint32_t>(hierhead3))->word;
         v0Value = wide(word) & 0x3full;
         const uint64_t a0Value = call.reg64(a0);
         call.leave64(v0, v0Value);
         call.leave(v1, 1);
-        call.leave64(s1, a1Value);
+        call.leave64(s1, hierhead3);
         call.leave64(s2, a0Value);
     }
     if (v0Value != 1ull)

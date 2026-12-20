@@ -117,17 +117,17 @@ afterWriteKeys:
     {
         const uint64_t v0Value = call.reg64(v0);
         f[0] = 0x3f800000u;
-        const uint32_t s3Value = call.reg(s4) + static_cast<uint32_t>(v0Value);
-        // type: s3Value ResetObj 0xb14
-        as<ResetObj>(s3Value - 0xb14)->playersKeyType = 0xau;
-        as<ResetObj>(s3Value - 0xb14)->playersKeySize = 0x590u;
-        as<ResetObj>(s3Value - 0xb14)->playersKeyScale = f[0];
-        const uint32_t s1Value = s3Value + 0x50;
+        const uint32_t resetObj4 = call.reg(s4) + static_cast<uint32_t>(v0Value);
+        // type: resetObj4 ResetObj 0xb14
+        as<ResetObj>(resetObj4 - 0xb14)->playersKeyType = 0xau;
+        as<ResetObj>(resetObj4 - 0xb14)->playersKeySize = 0x590u;
+        as<ResetObj>(resetObj4 - 0xb14)->playersKeyScale = f[0];
+        const uint32_t s1Value = resetObj4 + 0x50;
         call.leave(at, 0x3f800000);
-        call.leave(s0, s3Value);
+        call.leave(s0, resetObj4);
         call.leave(s1, s1Value);
         call.leave64(s2, v0Value);
-        call.leave(s3, s3Value);
+        call.leave(s3, resetObj4);
     }
 nextPlayer:
     {
@@ -176,16 +176,16 @@ playerDone:
     {
         const uint32_t playersKeySize = as<ResetObj>(call.reg(s3) - 0xb14)->playersKeySize;
         const uint32_t s2Value = call.reg(s2) + playersKeySize;
-        const uint32_t s0Value = call.reg(s4) + s2Value;
-        // type: s0Value ResetObj 0x10a4
-        as<ResetObj>(s0Value - 0x10a4)->colorsKeyType = 0x7d0u;
-        const uint32_t a0Value = s0Value + 8;
-        as<ResetObj>(s0Value - 0x10a4)->colorsKeySize = 0x14u;
+        const uint32_t resetObj3 = call.reg(s4) + s2Value;
+        // type: resetObj3 ResetObj 0x10a4
+        as<ResetObj>(resetObj3 - 0x10a4)->colorsKeyType = 0x7d0u;
+        const uint32_t a0Value = resetObj3 + 8;
+        as<ResetObj>(resetObj3 - 0x10a4)->colorsKeySize = 0x14u;
         call.leave(v0, playersKeySize);
         call.leave(v1, 0x7d0);
         call.leave(a0, a0Value);
         call.leave(a1, 0x14);
-        call.leave(s0, s0Value);
+        call.leave(s0, resetObj3);
         call.leave(s2, s2Value);
     }
     if (call.callGuest(8, kCsColorSave, kAfterSave)) return;
@@ -195,51 +195,51 @@ afterSave:
         const uint32_t game2 = sdata->game;
         const uint32_t s2Value2 = call.reg(s2) + colorsKeySize;
         const uint64_t a0Value2 = 0x150000ull | 0x4e30ull;
-        const uint32_t t3Value = call.reg(s4) + s2Value2;
-        // type: t3Value ResetObj 0x10b8
+        const uint32_t resetObj6 = call.reg(s4) + s2Value2;
+        // type: resetObj6 ResetObj 0x10b8
         const uint32_t v0Value4 = game2 + 0x1b0000u;
         // type: v0Value4 TheGame 0x1b0000
         f[0] = fieldAt<&TheGame::gravity>(v0Value4 + 0x3d7c);
         const uint32_t s2Value3 = s2Value2 + 0x18;
-        const uint32_t a3Value = call.reg(s4) + s2Value3;
-        // type: a3Value ResetObj 0x10d0
+        const uint32_t resetObj2 = call.reg(s4) + s2Value3;
+        // type: resetObj2 ResetObj 0x10d0
         const uint32_t highwayDirector = game2 + static_cast<uint32_t>(a0Value2);
         // type: highwayDirector HighwayDirector
-        as<ResetObj>(a3Value - 0x10d0)->gravity = f[0];
+        as<ResetObj>(resetObj2 - 0x10d0)->gravity = f[0];
         const uint32_t s2Value4 = s2Value3 + 0xc;
-        const uint32_t t0Value = call.reg(s4) + s2Value4;
-        // type: t0Value ResetObj 0x10dc
+        const uint32_t resetObj5 = call.reg(s4) + s2Value4;
+        // type: resetObj5 ResetObj 0x10dc
         f[0] = fieldAt<&TheGame::defaultGroundHeight>(v0Value4 + 0x3d78);
         const uint32_t s2Value5 = s2Value4 + 0xc;
-        const uint32_t a1Value2 = call.reg(s4) + s2Value5;
-        // type: a1Value2 ResetObj 0x10e8
-        as<ResetObj>(t0Value - 0x10dc)->groundHeight = f[0];
-        as<ResetObj>(t3Value - 0x10b8)->key2001Size = 0x18u;
+        const uint32_t resetObj = call.reg(s4) + s2Value5;
+        // type: resetObj ResetObj 0x10e8
+        as<ResetObj>(resetObj5 - 0x10dc)->groundHeight = f[0];
+        as<ResetObj>(resetObj6 - 0x10b8)->key2001Size = 0x18u;
         const uint64_t v1Value2 = 0x150000ull | 0x5060ull;
         f[0] = as<HighwayDirector>(highwayDirector)->density;
-        as<ResetObj>(t3Value - 0x10b8)->key2001Type = 0x7d1u;
+        as<ResetObj>(resetObj6 - 0x10b8)->key2001Type = 0x7d1u;
         const uint32_t highwayDirector2 = game2 + static_cast<uint32_t>(v1Value2);
         // type: highwayDirector2 HighwayDirector
-        as<ResetObj>(a1Value2 - 0x10e8)->trafficDensity0 = f[0];
-        as<ResetObj>(a3Value - 0x10d0)->gravityKeyType = 0x7d2u;
-        as<ResetObj>(a3Value - 0x10d0)->gravityKeySize = 0xcu;
+        as<ResetObj>(resetObj - 0x10e8)->trafficDensity0 = f[0];
+        as<ResetObj>(resetObj2 - 0x10d0)->gravityKeyType = 0x7d2u;
+        as<ResetObj>(resetObj2 - 0x10d0)->gravityKeySize = 0xcu;
         const uint32_t v0Value5 = s2Value5 + 0x10;
         f[0] = as<HighwayDirector>(highwayDirector2)->density;
-        as<ResetObj>(t0Value - 0x10dc)->groundKeyType = 0x7d3u;
-        as<ResetObj>(t0Value - 0x10dc)->groundKeySize = 0xcu;
-        as<ResetObj>(a1Value2 - 0x10e8)->trafficDensity1 = f[0];
-        as<ResetObj>(a1Value2 - 0x10e8)->trafficKeyType = 0x7d4u;
-        as<ResetObj>(a1Value2 - 0x10e8)->trafficKeySize = 0x10u;
+        as<ResetObj>(resetObj5 - 0x10dc)->groundKeyType = 0x7d3u;
+        as<ResetObj>(resetObj5 - 0x10dc)->groundKeySize = 0xcu;
+        as<ResetObj>(resetObj - 0x10e8)->trafficDensity1 = f[0];
+        as<ResetObj>(resetObj - 0x10e8)->trafficKeyType = 0x7d4u;
+        as<ResetObj>(resetObj - 0x10e8)->trafficKeySize = 0x10u;
         call.leave(v0, v0Value5);
         call.leave(v1, 0x7d3);
         call.leave(a0, 0x10);
-        call.leave(a1, a1Value2);
+        call.leave(a1, resetObj);
         call.leave(a2, highwayDirector2);
-        call.leave(a3, a3Value);
-        call.leave(t0, t0Value);
+        call.leave(a3, resetObj2);
+        call.leave(t0, resetObj5);
         call.leave(t1, 0x7d4);
         call.leave(t2, 0xc);
-        call.leave(t3, t3Value);
+        call.leave(t3, resetObj6);
         call.leave(s2, s2Value5);
     }
     return finish();
@@ -313,12 +313,12 @@ TMB_ROUTINE(0x15bf88, "readKey__5resetPc", calls, none)
     }
     call.open64(0x50, {{s1, 0x10}, {s0, 0}, {ra, 0x40}, {s3, 0x30}, {s2, 0x20}});
     {
-        const uint64_t a1Value = call.reg64(a1);
-        playersKeyType = as<ResetObj>(static_cast<uint32_t>(a1Value) - 0xb14)->playersKeyType;
+        const uint64_t resetObj = call.reg64(a1);
+        playersKeyType = as<ResetObj>(static_cast<uint32_t>(resetObj) - 0xb14)->playersKeyType;
         call.leave(v0, 0x7d1);
         call.leave(v1, playersKeyType);
         call.leave(s0, 0xffffffffu);
-        call.leave64(s1, a1Value);
+        call.leave64(s1, resetObj);
     }
     if (wide(playersKeyType) == 0x7d1ull)
         goto gravitySize;
@@ -664,17 +664,17 @@ TMB_ROUTINE(0x15c108, "oldStyleRead__5resetPc", calls, none)
     if (!bozo::fcond(ctx))
         goto notV10;
     {
-        const uint32_t a0Value = call.reg(s0) + 0x114;
-        const uint32_t a1Value2 = call.reg(s0) + 0x15c;
+        const uint32_t lightColumnA = call.reg(s0) + 0x114;
+        const uint32_t todArgV10 = call.reg(s0) + 0x15c;
         as<ResetOldStyleReadFrame>(call.sp())->lightColumnV10 = call.reg(v0);
-        as<ResetOldStyleReadFrame>(call.sp())->lightColumnA = a0Value;
-        as<ResetOldStyleReadFrame>(call.sp())->todArgV10 = a1Value2;
+        as<ResetOldStyleReadFrame>(call.sp())->lightColumnA = lightColumnA;
+        as<ResetOldStyleReadFrame>(call.sp())->todArgV10 = todArgV10;
         const uint32_t fpValue = call.reg(s0) + 0x118;
         const uint32_t s7Value = call.reg(s0) + 0x11c;
         const uint32_t s4Value = call.reg(s0) + 0x120;
         const uint32_t s2Value = call.reg(s0) + 0x30;
         const uint64_t s0Value = call.reg64(s0);
-        call.leave(a1, a1Value2);
+        call.leave(a1, todArgV10);
         call.leave64(s1, s0Value);
         call.leave(s2, s2Value);
         call.leave(s3, 0);
@@ -814,22 +814,22 @@ notV10:
     if (!bozo::fcond(ctx))
         goto notV11;
     {
-        const uint32_t a3Value = call.reg(s0) + 0x114;
-        const uint32_t v0Value4 = call.reg(s0) + 0x15c;
-        const uint32_t a0Value7 = call.reg(s0) + 0x430;
-        const uint32_t a1Value3 = call.reg(s0) + 0x1770;
+        const uint32_t lightColumnA2 = call.reg(s0) + 0x114;
+        const uint32_t todArgV102 = call.reg(s0) + 0x15c;
+        const uint32_t hoserSourceV11 = call.reg(s0) + 0x430;
+        const uint32_t hoserEndV112 = call.reg(s0) + 0x1770;
         as<ResetOldStyleReadFrame>(call.sp())->lightColumnV10 = call.reg(a2);
-        as<ResetOldStyleReadFrame>(call.sp())->lightColumnA = a3Value;
-        as<ResetOldStyleReadFrame>(call.sp())->todArgV10 = v0Value4;
+        as<ResetOldStyleReadFrame>(call.sp())->lightColumnA = lightColumnA2;
+        as<ResetOldStyleReadFrame>(call.sp())->todArgV10 = todArgV102;
         const uint32_t fpValue2 = call.reg(s0) + 0x118;
-        as<ResetOldStyleReadFrame>(call.sp())->hoserSourceV11 = a0Value7;
+        as<ResetOldStyleReadFrame>(call.sp())->hoserSourceV11 = hoserSourceV11;
         const uint32_t s7Value2 = call.reg(s0) + 0x11c;
-        as<ResetOldStyleReadFrame>(call.sp())->hoserEndV11 = a1Value3;
+        as<ResetOldStyleReadFrame>(call.sp())->hoserEndV11 = hoserEndV112;
         const uint32_t s4Value2 = call.reg(s0) + 0x120;
         const uint32_t s2Value3 = call.reg(s0) + 0x30;
         const uint64_t s0Value2 = call.reg64(s0);
-        call.leave(a1, a1Value3);
-        call.leave(a3, a3Value);
+        call.leave(a1, hoserEndV112);
+        call.leave(a3, lightColumnA2);
         call.leave64(s1, s0Value2);
         call.leave(s2, s2Value3);
         call.leave(s3, 0);
@@ -979,20 +979,20 @@ notV11:
     if (!bozo::fcond(ctx))
         goto notV12;
     {
-        const uint32_t v0Value9 = call.reg(s0) + 0x160;
-        const uint32_t a0Value10 = call.reg(s0) + 0x5b0;
-        const uint32_t a1Value5 = call.reg(s0) + 0x18f0;
+        const uint32_t todArgV12 = call.reg(s0) + 0x160;
+        const uint32_t hoserSourceV12 = call.reg(s0) + 0x5b0;
+        const uint32_t hoserEndV122 = call.reg(s0) + 0x18f0;
         as<ResetOldStyleReadFrame>(call.sp())->lightColumnA = call.reg(a3);
-        as<ResetOldStyleReadFrame>(call.sp())->todArgV12 = v0Value9;
+        as<ResetOldStyleReadFrame>(call.sp())->todArgV12 = todArgV12;
         const uint32_t fpValue3 = call.reg(s0) + 0x118;
-        as<ResetOldStyleReadFrame>(call.sp())->hoserSourceV12 = a0Value10;
+        as<ResetOldStyleReadFrame>(call.sp())->hoserSourceV12 = hoserSourceV12;
         const uint32_t s7Value3 = call.reg(s0) + 0x11c;
-        as<ResetOldStyleReadFrame>(call.sp())->hoserEndV12 = a1Value5;
+        as<ResetOldStyleReadFrame>(call.sp())->hoserEndV12 = hoserEndV122;
         const uint32_t s4Value3 = call.reg(s0) + 0x120;
         const uint32_t s5Value = call.reg(s0) + 0x124;
         const uint32_t s2Value5 = call.reg(s0) + 0x30;
         const uint64_t s0Value3 = call.reg64(s0);
-        call.leave(a1, a1Value5);
+        call.leave(a1, hoserEndV122);
         call.leave64(s1, s0Value3);
         call.leave(s2, s2Value5);
         call.leave(s3, 0);
@@ -1143,20 +1143,20 @@ notV12:
     if (!bozo::fcond(ctx))
         goto notV13;
     {
-        const uint32_t v0Value14 = call.reg(s0) + 0x220;
-        const uint32_t a0Value13 = call.reg(s0) + 0x700;
-        const uint32_t a1Value7 = call.reg(s0) + 0x1a40;
+        const uint32_t todArgV13 = call.reg(s0) + 0x220;
+        const uint32_t hoserSourceV13 = call.reg(s0) + 0x700;
+        const uint32_t hoserEndV132 = call.reg(s0) + 0x1a40;
         as<ResetOldStyleReadFrame>(call.sp())->lightColumnV13 = call.reg(a3);
-        as<ResetOldStyleReadFrame>(call.sp())->todArgV13 = v0Value14;
+        as<ResetOldStyleReadFrame>(call.sp())->todArgV13 = todArgV13;
         const uint32_t fpValue4 = call.reg(s0) + 0x1d8;
-        as<ResetOldStyleReadFrame>(call.sp())->hoserSourceV13 = a0Value13;
+        as<ResetOldStyleReadFrame>(call.sp())->hoserSourceV13 = hoserSourceV13;
         const uint32_t s7Value4 = call.reg(s0) + 0x1dc;
-        as<ResetOldStyleReadFrame>(call.sp())->hoserEndV13 = a1Value7;
+        as<ResetOldStyleReadFrame>(call.sp())->hoserEndV13 = hoserEndV132;
         const uint32_t s5Value2 = call.reg(s0) + 0x1e0;
         const uint32_t s4Value4 = call.reg(s0) + 0x1e4;
         const uint32_t s2Value7 = call.reg(s0) + 0x50;
         const uint64_t s0Value4 = call.reg64(s0);
-        call.leave(a1, a1Value7);
+        call.leave(a1, hoserEndV132);
         call.leave64(s1, s0Value4);
         call.leave(s2, s2Value7);
         call.leave(s3, 0);
@@ -1306,22 +1306,22 @@ notV13:
     if (!bozo::fcond(ctx))
         goto unknownVersion;
     {
-        const uint32_t a0Value16 = call.reg(s0) + 0x820;
-        const uint32_t a1Value9 = call.reg(s0) + 0x1b60;
-        const uint32_t a2Value4 = call.reg(s0) + 0x1b70;
+        const uint32_t hoserSourceV14 = call.reg(s0) + 0x820;
+        const uint32_t hoserEndV142 = call.reg(s0) + 0x1b60;
+        const uint32_t colorsV14 = call.reg(s0) + 0x1b70;
         as<ResetOldStyleReadFrame>(call.sp())->lightColumnV13 = call.reg(a3);
         as<ResetOldStyleReadFrame>(call.sp())->todArgV13 = call.reg(v0);
-        as<ResetOldStyleReadFrame>(call.sp())->hoserSourceV14 = a0Value16;
+        as<ResetOldStyleReadFrame>(call.sp())->hoserSourceV14 = hoserSourceV14;
         const uint32_t fpValue5 = call.reg(s0) + 0x1d8;
-        as<ResetOldStyleReadFrame>(call.sp())->hoserEndV14 = a1Value9;
+        as<ResetOldStyleReadFrame>(call.sp())->hoserEndV14 = hoserEndV142;
         const uint32_t s7Value5 = call.reg(s0) + 0x1dc;
-        as<ResetOldStyleReadFrame>(call.sp())->colorsV14 = a2Value4;
+        as<ResetOldStyleReadFrame>(call.sp())->colorsV14 = colorsV14;
         const uint32_t s5Value3 = call.reg(s0) + 0x1e0;
         const uint32_t s4Value5 = call.reg(s0) + 0x1e4;
         const uint32_t s2Value9 = call.reg(s0) + 0x50;
         const uint64_t s0Value5 = call.reg64(s0);
-        call.leave(a1, a1Value9);
-        call.leave(a2, a2Value4);
+        call.leave(a1, hoserEndV142);
+        call.leave(a2, colorsV14);
         call.leave64(s1, s0Value5);
         call.leave(s2, s2Value9);
         call.leave(s3, 0);

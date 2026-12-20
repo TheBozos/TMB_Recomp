@@ -147,11 +147,11 @@ TMB_ROUTINE(0x111980, "GetClosestAttractPt__9FinalBoss", calls, none)
         {
             {
                 as<FinalBossGetClosestAttractPtFrame>(call.sp())->savedF20 = f[20];
-                const uint64_t a0Value2 = call.reg64(a0);
-                // type: a0Value2 FinalBoss
-                const uint32_t a1Value = static_cast<uint32_t>(a0Value2) + 0x100;
-                const uint32_t s1Value = static_cast<uint32_t>(a0Value2) + 0x130;
-                const uint64_t s0Value = a0Value2;
+                const uint64_t finalBoss = call.reg64(a0);
+                // type: finalBoss FinalBoss
+                const uint32_t a1Value = static_cast<uint32_t>(finalBoss) + 0x100;
+                const uint32_t s1Value = static_cast<uint32_t>(finalBoss) + 0x130;
+                const uint64_t s0Value = finalBoss;
                 self = static_cast<uint32_t>(s0Value);
                 call.leave(a1, a1Value);
                 call.leave64(s0, s0Value);
@@ -655,7 +655,7 @@ TMB_ROUTINE(0x111a70, "TakeHit__9FinalBossP8_fvectorii", calls, none)
 {
     uint32_t a0Value4;
     uint32_t health;
-    uint32_t s1Value;
+    uint32_t shieldHits;
     enum
     {
         v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8, t1 = 9, t2 = 10, s0 = 16, s1 = 17, s2 = 18, s3 = 19,
@@ -706,12 +706,12 @@ TMB_ROUTINE(0x111a70, "TakeHit__9FinalBossP8_fvectorii", calls, none)
             {
                 const uint64_t a1Value2 = call.reg64(a1);
                 const uint64_t a3Value = call.reg64(a3);
-                const uint64_t a0Value2 = call.reg64(a0);
-                // type: a0Value2 FinalBoss
-                health = as<FinalBoss>(static_cast<uint32_t>(a0Value2))->health;
+                const uint64_t finalBoss2 = call.reg64(a0);
+                // type: finalBoss2 FinalBoss
+                health = as<FinalBoss>(static_cast<uint32_t>(finalBoss2))->health;
                 const uint64_t a2Value = call.reg64(a2);
                 const uint32_t v0Value4 = health;
-                const uint64_t s0Value = a0Value2;
+                const uint64_t s0Value = finalBoss2;
                 finalBoss = static_cast<uint32_t>(s0Value);
                 const uint64_t s1Value2 = a2Value;
                 const uint64_t s2Value2 = a3Value;
@@ -769,12 +769,12 @@ TMB_ROUTINE(0x111a70, "TakeHit__9FinalBossP8_fvectorii", calls, none)
             {
                 // type: s0 FinalBoss
                 {
-                    s1Value = call.reg(v1) + 1;
-                    as<FinalBoss>(finalBoss)->shieldHits = s1Value;
+                    shieldHits = call.reg(v1) + 1;
+                    as<FinalBoss>(finalBoss)->shieldHits = shieldHits;
                     call.leave(v0, 1);
-                    call.leave(s1, s1Value);
+                    call.leave(s1, shieldHits);
                 }
-                const uint32_t hits = s1Value;
+                const uint32_t hits = shieldHits;
                 if (hits == 1 || hits == 2)
                 {
                     if (hits == 2)
@@ -863,13 +863,13 @@ TMB_ROUTINE(0x111a70, "TakeHit__9FinalBossP8_fvectorii", calls, none)
             // type: self FinalBoss
             const uint32_t health2 = as<FinalBoss>(self)->health;
             a0Value4 = call.read<uint32_t>(vehicle + 0x2068);
-            const uint32_t a2Value2 = health2 - call.reg(s1);
-            f[0] = bozo::ps2f::fromInt(a2Value2);
-            as<FinalBoss>(self)->health = a2Value2;
+            const uint32_t health3 = health2 - call.reg(s1);
+            f[0] = bozo::ps2f::fromInt(health3);
+            as<FinalBoss>(self)->health = health3;
             call.write<uint32_t>(vehicle + 0x3f4, f[0]);
             call.leave(v1, health2);
             call.leave(a0, a0Value4);
-            call.leave(a2, a2Value2);
+            call.leave(a2, health3);
         }
         if (wide(a0Value4) != 0)
         {
@@ -1212,11 +1212,11 @@ TMB_ROUTINE(0x111340, "UpdateRot__9FinalBossf", calls, none)
         {
             {
                 as<FinalBossUpdateRotFrame>(call.sp())->savedF20 = f[20];
-                const uint64_t a0Value = call.reg64(a0);
-                // type: a0Value FinalBoss
+                const uint64_t finalBoss = call.reg64(a0);
+                // type: finalBoss FinalBoss
                 f[20] = f[12];
-                const uint32_t a0Value2 = static_cast<uint32_t>(a0Value) + 0xa0;
-                const uint64_t s0Value = a0Value;
+                const uint32_t a0Value2 = static_cast<uint32_t>(finalBoss) + 0xa0;
+                const uint64_t s0Value = finalBoss;
                 self = static_cast<uint32_t>(s0Value);
                 call.leave(a0, a0Value2);
                 call.leave64(s0, s0Value);
@@ -1446,13 +1446,13 @@ TMB_ROUTINE(0x111550, "UpdateTrans__9FinalBoss", calls, none)
     }
     call.open64(0x40, {{s0, 0x10}, {ra, 0x20}});
     {
-        const uint64_t a0Value = call.reg64(a0);
+        const uint64_t finalBoss = call.reg64(a0);
         as<FinalBossUpdateTransFrame>(call.sp())->savedF21 = f[21];
         as<FinalBossUpdateTransFrame>(call.sp())->savedF20 = f[20];
-        state = as<FinalBoss>(static_cast<uint32_t>(a0Value))->state;
+        state = as<FinalBoss>(static_cast<uint32_t>(finalBoss))->state;
         call.leave(v0, 5);
         call.leave(v1, state);
-        call.leave64(s0, a0Value);
+        call.leave64(s0, finalBoss);
     }
     if (wide(state) != 0)
         goto checkState5;
@@ -1767,7 +1767,7 @@ TMB_ROUTINE(0x111f80, "CheckCollision__9FinalBoss", calls, none)
         const uint64_t a0Value = call.reg64(a0);
         as<FinalBossCheckCollisionFrame>(call.sp())->savedF23 = f[23];
         as<FinalBossCheckCollisionFrame>(call.sp())->savedF22 = f[22];
-        const uint32_t v0Value = static_cast<uint32_t>(a0Value) + 0x9e4;
+        const uint32_t ramSound2 = static_cast<uint32_t>(a0Value) + 0x9e4;
         as<FinalBossCheckCollisionFrame>(call.sp())->savedF21 = f[21];
         as<FinalBossCheckCollisionFrame>(call.sp())->savedF20 = f[20];
         const uint32_t fpValue = static_cast<uint32_t>(a0Value) + 0x7e0;
@@ -1777,12 +1777,12 @@ TMB_ROUTINE(0x111f80, "CheckCollision__9FinalBoss", calls, none)
         const uint32_t s3Value = static_cast<uint32_t>(a0Value) + 0x710;
         const uint32_t s1Value = static_cast<uint32_t>(a0Value) + 0x7a0;
         f[21] = 0xc1200000u;
-        as<FinalBossCheckCollisionFrame>(call.sp())->ramSound = v0Value;
+        as<FinalBossCheckCollisionFrame>(call.sp())->ramSound = ramSound2;
         f[20] = 0x41200000u;
         f[23] = 0x3f800000u;
         f[22] = 0;
         call.leave(at, 0x3f800000);
-        call.leave(v0, v0Value);
+        call.leave(v0, ramSound2);
         call.leave64(s0, a0Value);
         call.leave(s1, s1Value);
         call.leave(s2, 0);
@@ -2437,12 +2437,12 @@ afterInteractivesAdd:
         const uint32_t word = as<hierhead>(hierhead2)->word;
         f[25] = call.read<uint32_t>(0x4f7458); // -41.346f
         const uint64_t v1Value = wide(word) & a0Value2;
-        const uint64_t v1Value2 = v1Value | wide(v0Value3);
-        as<hierhead>(hierhead2)->word = static_cast<uint32_t>(v1Value2);
+        const uint64_t word2 = v1Value | wide(v0Value3);
+        as<hierhead>(hierhead2)->word = static_cast<uint32_t>(word2);
         const uint32_t cs2 = as<FinalBoss>(call.reg(s3))->cs;
         const uint32_t a0Value3 = cs2 + 0x10;
         call.leave(v0, v0Value3);
-        call.leave64(v1, v1Value2);
+        call.leave64(v1, word2);
         call.leave(a0, a0Value3);
         call.leave64(a1, s4Value2);
         call.leave(a2, hierhead2);
@@ -2583,10 +2583,10 @@ setHealth:
         goto sounds;
     {
         const uint32_t destructNode = as<Destructible>(call.reg(v0))->node;
-        const uint32_t v0Value6 = call.read<uint16_t>(sym::BLACK_RAZOR_INITIAL_HEALTH);
+        const uint32_t damagePerStage = call.read<uint16_t>(sym::BLACK_RAZOR_INITIAL_HEALTH);
         // type: destructNode DestructNode
-        as<DestructNode>(destructNode)->damagePerStage = v0Value6;
-        call.leave(v0, v0Value6);
+        as<DestructNode>(destructNode)->damagePerStage = damagePerStage;
+        call.leave(v0, damagePerStage);
         call.leave(v1, destructNode);
     }
 sounds:
@@ -3144,16 +3144,16 @@ TMB_ROUTINE(0x10f7c0, "UpdateBoss__9FinalBoss", calls, none)
     }
     call.open64(0xd0, {{s1, 0x50}, {ra, 0xa0}, {s5, 0x90}, {s4, 0x80}, {s3, 0x70}, {s2, 0x60}, {s0, 0x40}});
     {
-        const uint64_t a0Value = call.reg64(a0);
-        const uint32_t a0Value2 = static_cast<uint32_t>(a0Value) + 0x60;
+        const uint64_t finalBoss = call.reg64(a0);
+        const uint32_t a0Value2 = static_cast<uint32_t>(finalBoss) + 0x60;
         as<FinalBossUpdateBossFrame>(call.sp())->savedF22 = f[22];
         as<FinalBossUpdateBossFrame>(call.sp())->savedF21 = f[21];
         as<FinalBossUpdateBossFrame>(call.sp())->savedF20 = f[20];
-        const uint32_t cs = as<FinalBoss>(static_cast<uint32_t>(a0Value))->cs;
+        const uint32_t cs = as<FinalBoss>(static_cast<uint32_t>(finalBoss))->cs;
         const uint32_t a1Value = cs + 0x10;
         call.leave(a0, a0Value2);
         call.leave(a1, a1Value);
-        call.leave64(s1, a0Value);
+        call.leave64(s1, finalBoss);
     }
     if (call.callGuest(8, kMathfCopyVector, kAfterMathfCopyVector)) return;
 afterMathfCopyVector:
@@ -5825,14 +5825,14 @@ afterUpdateBossSound:
     if (call.callGuest(8, kGetVehicleFromName, kAfterGetVehicleFromName2)) return;
 afterGetVehicleFromName2:
     {
-        const uint64_t v0Value22 = call.reg64(v0);
+        const uint64_t vehicle5 = call.reg64(v0);
         f[1] = 0x42c80000u;
-        const uint32_t hierCsPool36 = as<Vehicle>(static_cast<uint32_t>(v0Value22))->cs;
+        const uint32_t hierCsPool36 = as<Vehicle>(static_cast<uint32_t>(vehicle5))->cs;
         // type: hierCsPool36 HierCsPool
         f[0] = as<HierCsPool>(hierCsPool36)->positionZ;
         call.leave(at, 0x42c80000);
         call.leave(v0, hierCsPool36);
-        call.leave64(s0, v0Value22);
+        call.leave64(s0, vehicle5);
     }
     bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
     call.leave(v0, 3);

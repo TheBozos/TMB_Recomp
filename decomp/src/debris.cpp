@@ -440,10 +440,10 @@ afterTimerGetFrameTime:
     {
         const uint32_t frame = as<Debris>(call.reg(s4))->frame;
         f[25] = f[0];
-        const uint32_t v0Value = frame + 1;
-        v1Value = static_cast<int64_t>(wide(v0Value)) < 360;
-        as<Debris>(call.reg(s4))->frame = v0Value;
-        call.leave(v0, v0Value);
+        const uint32_t frame2 = frame + 1;
+        v1Value = static_cast<int64_t>(wide(frame2)) < 360;
+        as<Debris>(call.reg(s4))->frame = frame2;
+        call.leave(v0, frame2);
         call.leave(v1, v1Value);
     }
     if (wide(v1Value) == 0)
@@ -663,16 +663,16 @@ checkGround:
         f[0] = call.read<uint32_t>(0x4f799c); // 0.4f
         const uint32_t v0Value4 = call.reg(s7) + call.reg(s5);
         // type: v0Value4 Debris 0x920
-        const uint32_t v1Value2 = call.reg(v1) + 1;
+        const uint32_t bounces2 = call.reg(v1) + 1;
         const uint32_t pieces6 = element<&Debris::pieces>(v0Value4);
         f[1] = bozo::fmul(ctx, f[1], f[0]);
-        element<&Debris::bounces>(call.reg(a1)) = v1Value2;
+        element<&Debris::bounces>(call.reg(a1)) = bounces2;
         as<Debris>(self)->velocities[2] = f[1];
         f[0] = as<HierCsPool>(pieces6)->positionZ;
         f[0] = bozo::fsub(ctx, f[0], f[3]);
         as<HierCsPool>(pieces6)->positionZ = f[0];
         call.leave(v0, v0Value4);
-        call.leave(v1, v1Value2);
+        call.leave(v1, bounces2);
         call.leave(a0, pieces6);
     }
 halveSpin:
@@ -889,7 +889,7 @@ TMB_ROUTINE(0x120480, "BlowDebris__11DebrisStuffP9_hierheadP8_fvectorT2fT2ffif",
     uint64_t v0Value;
     uint64_t v0Value12;
     uint32_t v0Value23;
-    uint32_t v0Value5;
+    uint32_t pieceIndex7;
     uint32_t v1Value3;
     uint64_t v1Value4;
     enum
@@ -1036,18 +1036,18 @@ TMB_ROUTINE(0x120480, "BlowDebris__11DebrisStuffP9_hierheadP8_fvectorT2fT2ffif",
     if (call.reg64(v0) == 0)
         goto firstFree;
     {
-        const uint32_t v0Value2 = call.reg(s7) + 0xa20;
-        as<DebrisStuffBlowDebrisFrame>(call.sp())->fxBase = v0Value2;
+        const uint32_t fxBase4 = call.reg(s7) + 0xa20;
+        as<DebrisStuffBlowDebrisFrame>(call.sp())->fxBase = fxBase4;
         const uint32_t debrisIndex = as<DebrisStuffBlowDebrisFrame>(call.sp())->debrisIndex;
-        call.leave(v0, v0Value2);
+        call.leave(v0, fxBase4);
         call.leave(v1, debrisIndex);
     }
 findFree:
     {
-        const uint32_t v1Value = call.reg(v1) + 1;
-        a0Value2 = static_cast<int64_t>(wide(v1Value)) < 5;
-        as<DebrisStuffBlowDebrisFrame>(call.sp())->debrisIndex = v1Value;
-        call.leave(v1, v1Value);
+        const uint32_t debrisIndex3 = call.reg(v1) + 1;
+        a0Value2 = static_cast<int64_t>(wide(debrisIndex3)) < 5;
+        as<DebrisStuffBlowDebrisFrame>(call.sp())->debrisIndex = debrisIndex3;
+        call.leave(v1, debrisIndex3);
         call.leave(a0, a0Value2);
     }
     if (wide(a0Value2) == 0)
@@ -1072,8 +1072,8 @@ findFree:
     goto useDebris;
 firstFree:
     {
-        const uint32_t a1Value = call.reg(s7) + 0xa20;
-        as<DebrisStuffBlowDebrisFrame>(call.sp())->fxBase = a1Value;
+        const uint32_t fxBase3 = call.reg(s7) + 0xa20;
+        as<DebrisStuffBlowDebrisFrame>(call.sp())->fxBase = fxBase3;
         call.leave(a0, 1);
     }
 chosen:
@@ -1089,13 +1089,13 @@ useDebris:
     {
         as<DebrisStuffBlowDebrisFrame>(call.sp())->debrisIndex = call.reg(v0);
         const uint32_t fxBase = as<DebrisStuffBlowDebrisFrame>(call.sp())->fxBase;
-        const uint32_t v0Value4 = call.reg(s7) + call.reg(v1);
+        const uint32_t debris18 = call.reg(s7) + call.reg(v1);
         const uint32_t s0Value = call.reg(v1) + fxBase;
         // type: s0Value Debris 0xa20
-        // type: v0Value4 Debris
-        as<Debris>(v0Value4)->gravity = f[15];
-        as<Debris>(v0Value4)->inUse = 1u;
-        as<Debris>(v0Value4)->frame = 0;
+        // type: debris18 Debris
+        as<Debris>(debris18)->gravity = f[15];
+        as<Debris>(debris18)->inUse = 1u;
+        as<Debris>(debris18)->frame = 0;
         call.leave(a1, fxBase);
         call.leave(s0, s0Value);
     }
@@ -1112,12 +1112,12 @@ afterParticleKillFx:
 nextFx:
     {
         const uint32_t s0Value2 = call.reg(s0) + 4;
-        v0Value5 = call.reg(v0) - 0x1;
-        as<DebrisStuffBlowDebrisFrame>(call.sp())->pieceIndex = v0Value5;
-        call.leave(v0, v0Value5);
+        pieceIndex7 = call.reg(v0) - 0x1;
+        as<DebrisStuffBlowDebrisFrame>(call.sp())->pieceIndex = pieceIndex7;
+        call.leave(v0, pieceIndex7);
         call.leave(s0, s0Value2);
     }
-    if (static_cast<int64_t>(wide(v0Value5)) >= 0)
+    if (static_cast<int64_t>(wide(pieceIndex7)) >= 0)
     {
         if (call.checkpoint(32, kKillFx)) return;
         goto killFx;
@@ -1145,9 +1145,9 @@ groundMode:
         const uint32_t word2 = as<hiergroup>(call.reg(a1))->word;
         const uint32_t v0Value6 = word2 >> 7;
         const uint32_t debris = call.reg(a0) + call.reg(s7);
-        const uint64_t v0Value7 = wide(v0Value6) & 0x7ffull;
+        const uint64_t groundMode3 = wide(v0Value6) & 0x7ffull;
         // type: debris Debris
-        as<Debris>(debris)->groundMode = static_cast<uint32_t>(v0Value7);
+        as<Debris>(debris)->groundMode = static_cast<uint32_t>(groundMode3);
     }
 pieces:
     {
@@ -1175,21 +1175,21 @@ pieces:
     if (wide(childCount) == 0)
         goto noHier;
     {
-        const uint32_t v0Value8 = call.reg(a1) + 0x20;
-        as<DebrisStuffBlowDebrisFrame>(call.sp())->children = v0Value8;
+        const uint32_t children2 = call.reg(a1) + 0x20;
+        as<DebrisStuffBlowDebrisFrame>(call.sp())->children = children2;
         const uint32_t pieceIndex = as<DebrisStuffBlowDebrisFrame>(call.sp())->pieceIndex;
         call.leave(v1, pieceIndex);
     }
 nextNode:
     {
         const uint32_t children = as<DebrisStuffBlowDebrisFrame>(call.sp())->children;
-        const uint32_t v1Value2 = call.reg(v1) << 2;
-        as<DebrisStuffBlowDebrisFrame>(call.sp())->pieceOffset = v1Value2;
-        const uint32_t v0Value9 = children + v1Value2;
-        firstChild = as<hiergroup>(v0Value9 - 0x20)->firstChild;
+        const uint32_t pieceOffset4 = call.reg(v1) << 2;
+        as<DebrisStuffBlowDebrisFrame>(call.sp())->pieceOffset = pieceOffset4;
+        const uint32_t hiergroup2 = children + pieceOffset4;
+        firstChild = as<hiergroup>(hiergroup2 - 0x20)->firstChild;
         const uint32_t pieceIndex2 = as<DebrisStuffBlowDebrisFrame>(call.sp())->pieceIndex;
         call.leave(v0, pieceIndex2);
-        call.leave(v1, v1Value2);
+        call.leave(v1, pieceOffset4);
         call.leave(a1, children);
         call.leave(s4, firstChild);
     }
@@ -1888,11 +1888,11 @@ resetPiece:
         const uint32_t pieceOffset3 = as<DebrisStuffBlowDebrisFrame>(call.sp())->pieceOffset;
         const uint32_t v1Value7 = pieceOffset3 + call.reg(v0);
         const uint32_t v0Value21 = call.reg(fp) + call.reg(v0);
-        const uint32_t v1Value8 = call.reg(s7) + v1Value7;
+        const uint32_t debris19 = call.reg(s7) + v1Value7;
         const uint32_t debris17 = call.reg(s7) + v0Value21;
         // type: debris17 Debris
-        // type: v1Value8 Debris
-        as<Debris>(v1Value8)->bounces[0] = 0;
+        // type: debris19 Debris
+        as<Debris>(debris19)->bounces[0] = 0;
         as<Debris>(debris17)->spins[2] = 0;
         const uint32_t pieceIndex4 = as<DebrisStuffBlowDebrisFrame>(call.sp())->pieceIndex;
         call.leave(v0, pieceIndex4);
@@ -1901,9 +1901,9 @@ resetPiece:
     }
 nodeDone:
     {
-        const uint32_t v0Value22 = call.reg(v0) + 1;
-        as<DebrisStuffBlowDebrisFrame>(call.sp())->pieceIndex = v0Value22;
-        v0Value23 = static_cast<int64_t>(wide(v0Value22)) < static_cast<int64_t>(call.reg64(a0));
+        const uint32_t pieceIndex6 = call.reg(v0) + 1;
+        as<DebrisStuffBlowDebrisFrame>(call.sp())->pieceIndex = pieceIndex6;
+        v0Value23 = static_cast<int64_t>(wide(pieceIndex6)) < static_cast<int64_t>(call.reg64(a0));
         const uint32_t pieceIndex5 = as<DebrisStuffBlowDebrisFrame>(call.sp())->pieceIndex;
         call.leave(v0, v0Value23);
         call.leave(v1, pieceIndex5);

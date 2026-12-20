@@ -172,40 +172,40 @@ TMB_ROUTINE(0x202238, "updateBarVSyncCallback__Fi", calls, none)
     }
     call.open64(0x40, {{ra, 0x30}, {fp, 0x20}});
     {
-        const uint64_t fpValue = call.reg64(sp);
-        as<UpdateBarVSyncCallbackFrame>(static_cast<uint32_t>(fpValue))->cause = call.reg(a0);
+        const uint64_t updateBarVSyncCallbackFrame = call.reg64(sp);
+        as<UpdateBarVSyncCallbackFrame>(static_cast<uint32_t>(updateBarVSyncCallbackFrame))->cause = call.reg(a0);
         const uint32_t qwordCount = element<&GameData::loadbarBuf>(sym::loadbarBuf).qwordCount;
-        as<UpdateBarVSyncCallbackFrame>(static_cast<uint32_t>(fpValue))->qwordCount = qwordCount;
-        const uint32_t qwordCount2 = as<UpdateBarVSyncCallbackFrame>(static_cast<uint32_t>(fpValue))->qwordCount;
+        as<UpdateBarVSyncCallbackFrame>(static_cast<uint32_t>(updateBarVSyncCallbackFrame))->qwordCount = qwordCount;
+        const uint32_t qwordCount2 = as<UpdateBarVSyncCallbackFrame>(static_cast<uint32_t>(updateBarVSyncCallbackFrame))->qwordCount;
         const uint32_t v0Value = qwordCount2 - 0x2;
         const uint32_t v0Value2 = v0Value << 4;
         const uint32_t qwData = v0Value2 + sym::loadbarBuf.address;
         // type: qwData QwData
         const uint32_t word0 = as<QwData>(qwData)->word0;
-        as<UpdateBarVSyncCallbackFrame>(static_cast<uint32_t>(fpValue))->lastWord0 = word0;
-        const uint32_t qwordCount3 = as<UpdateBarVSyncCallbackFrame>(static_cast<uint32_t>(fpValue))->qwordCount;
+        as<UpdateBarVSyncCallbackFrame>(static_cast<uint32_t>(updateBarVSyncCallbackFrame))->lastWord0 = word0;
+        const uint32_t qwordCount3 = as<UpdateBarVSyncCallbackFrame>(static_cast<uint32_t>(updateBarVSyncCallbackFrame))->qwordCount;
         const uint32_t v0Value3 = qwordCount3 - 0x2;
         const uint32_t v0Value4 = v0Value3 << 4;
         const uint32_t qwData2 = v0Value4 + sym::loadbarBuf.address;
         // type: qwData2 QwData
         const uint32_t word3 = as<QwData>(qwData2)->word3;
-        as<UpdateBarVSyncCallbackFrame>(static_cast<uint32_t>(fpValue))->lastWord3 = word3;
-        const uint32_t qwordCount4 = as<UpdateBarVSyncCallbackFrame>(static_cast<uint32_t>(fpValue))->qwordCount;
+        as<UpdateBarVSyncCallbackFrame>(static_cast<uint32_t>(updateBarVSyncCallbackFrame))->lastWord3 = word3;
+        const uint32_t qwordCount4 = as<UpdateBarVSyncCallbackFrame>(static_cast<uint32_t>(updateBarVSyncCallbackFrame))->qwordCount;
         const uint32_t v1Value = qwordCount4 << 4;
         const uint32_t v0Value5 = (sym::texAllBins.address + 0x70) + v1Value;
         const uint64_t v1Value2 = 0xfff0000ull | 0xffffull;
         const uint64_t v0Value6 = wide(v0Value5) & v1Value2;
         const uint32_t v1Value3 = kUncached;
-        const uint64_t v0Value7 = v0Value6 | wide(v1Value3);
-        as<UpdateBarVSyncCallbackFrame>(static_cast<uint32_t>(fpValue))->lastQwUncached = static_cast<uint32_t>(v0Value7);
+        const uint64_t lastQwUncached = v0Value6 | wide(v1Value3);
+        as<UpdateBarVSyncCallbackFrame>(static_cast<uint32_t>(updateBarVSyncCallbackFrame))->lastQwUncached = static_cast<uint32_t>(lastQwUncached);
         const uint32_t evenOdd = sdata->evenOdd;
-        const uint32_t v0Value8 = 1u - evenOdd;
-        sdata->evenOdd = v0Value8;
+        const uint32_t evenOdd5 = 1u - evenOdd;
+        sdata->evenOdd = evenOdd5;
         call.leave(at, 0x500000);
-        call.leave(v0, v0Value8);
+        call.leave(v0, evenOdd5);
         call.leave(v1, evenOdd);
         call.leave(a0, 0);
-        call.leave64(fp, fpValue);
+        call.leave64(fp, updateBarVSyncCallbackFrame);
     }
      if (call.callGuest(8, kViewGetDb, kGotDb)) return;
 gotDb:
@@ -267,8 +267,8 @@ send:
 sent:
     {
         const uint32_t globalPercentDone = sdata->globalPercentDone;
-        const uint32_t v1Value4 = globalPercentDone + 1;
-        sdata->globalPercentDone = v1Value4;
+        const uint32_t globalPercentDone5 = globalPercentDone + 1;
+        sdata->globalPercentDone = globalPercentDone5;
         const uint32_t globalPercentDone2 = sdata->globalPercentDone;
         v1Value5 = static_cast<int64_t>(wide(globalPercentDone2)) < 1025;
         call.leave(at, 0x500000);
@@ -278,8 +278,8 @@ sent:
     if (wide(v1Value5) != 0)
         goto percent;
     {
-        const uint32_t v0Value9 = kMaxPercent;
-        sdata->globalPercentDone = v0Value9;
+        const uint32_t globalPercentDone4 = kMaxPercent;
+        sdata->globalPercentDone = globalPercentDone4;
         call.leave(at, 0x500000);
     }
 percent:
@@ -296,11 +296,11 @@ percent:
     {
         const uint32_t a0Value = static_cast<uint32_t>(static_cast<int32_t>(call.reg(v1)) >> 6);
         const uint32_t lastWord0 = as<UpdateBarVSyncCallbackFrame>(call.reg(fp))->lastWord0;
-        const uint32_t a0Value2 = lastWord0 + a0Value;
-        as<QwData>(qwData3)->word0 = a0Value2;
+        const uint32_t word02 = lastWord0 + a0Value;
+        as<QwData>(qwData3)->word0 = word02;
         call.leave(v0, 0);
         call.leave(v1, lastWord0);
-        call.leave(a0, a0Value2);
+        call.leave(a0, word02);
     }
 done:
     call.move(sp, fp);

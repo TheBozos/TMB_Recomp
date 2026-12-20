@@ -124,10 +124,10 @@ TMB_ROUTINE(0x1870a0, "SuburbInit__FP9_hierheadP8_fvector", calls, none)
     call.open64(0x30, {{s1, 0x10}, {s0, 0}, {ra, 0x20}});
     {
         f[12] = call.read<uint32_t>(0x4f91d8); // -3360.84f
-        const uint64_t a0Value = call.reg64(a0);
+        const uint64_t hierhead2 = call.reg64(a0);
         f[13] = call.read<uint32_t>(0x4f91dc); // -296.824f
         // s_subCarUnlock;
-        const uint32_t word = as<hierhead>(static_cast<uint32_t>(a0Value))->word;
+        const uint32_t word = as<hierhead>(static_cast<uint32_t>(hierhead2))->word;
         f[14] = call.read<uint32_t>(0x4f91e0); // 97.091f
         const uint32_t s0Value = word >> 18;
         call.leave(v0, word);
@@ -135,7 +135,7 @@ TMB_ROUTINE(0x1870a0, "SuburbInit__FP9_hierheadP8_fvector", calls, none)
         call.leave(a1, 0x12c);
         call.leave(a2, 0x136);
         call.leave(s0, s0Value);
-        call.leave64(s1, a0Value);
+        call.leave64(s1, hierhead2);
     }
     if (call.callGuest(8, kCarUnlockInit, kAfterCarUnlockInit)) return;
 afterCarUnlockInit:
@@ -362,7 +362,7 @@ afterTimerGetFieldsLastFrame:
     {
         f[24] = 0x41200000u;
         const uint32_t v0Value3 = call.reg(v1) - 0x53d0;
-        const uint64_t t1Value = call.read<uint64_t>(call.reg(v1) - 0x53d0);
+        const uint64_t blastPoints02 = call.read<uint64_t>(call.reg(v1) - 0x53d0);
         const uint64_t suburbBlastPoints = element<&GameConst::suburbBlastPoints>(v0Value3 + 0x38);
         const uint64_t suburbBlastPoints2 = element<&GameConst::suburbBlastPoints>(v0Value3 + 0x8);
         const uint64_t suburbBlastPoints3 = element<&GameConst::suburbBlastPoints>(v0Value3 + 0x10);
@@ -370,7 +370,7 @@ afterTimerGetFieldsLastFrame:
         const uint64_t suburbBlastPoints5 = element<&GameConst::suburbBlastPoints>(v0Value3 + 0x20);
         const uint64_t suburbBlastPoints6 = element<&GameConst::suburbBlastPoints>(v0Value3 + 0x28);
         const uint64_t suburbBlastPoints7 = element<&GameConst::suburbBlastPoints>(v0Value3 + 0x30);
-        as<SuburbUpdateFrame>(call.sp())->blastPoints0 = t1Value;
+        as<SuburbUpdateFrame>(call.sp())->blastPoints0 = blastPoints02;
         as<SuburbUpdateFrame>(call.sp())->blastPoints8 = suburbBlastPoints2;
         as<SuburbUpdateFrame>(call.sp())->blastPoints10 = suburbBlastPoints3;
         as<SuburbUpdateFrame>(call.sp())->blastPoints18 = suburbBlastPoints4;
@@ -386,7 +386,7 @@ afterTimerGetFieldsLastFrame:
         call.leave64(a2, suburbBlastPoints5);
         call.leave64(a3, suburbBlastPoints6);
         call.leave64(t0, suburbBlastPoints7);
-        call.leave64(t1, t1Value);
+        call.leave64(t1, blastPoints02);
         call.leave64(t2, suburbBlastPoints);
     }
     if (call.callGuest(8, kTimerGetCurTics, kAfterTimerGetCurTics)) return;
@@ -405,13 +405,13 @@ afterMathfRandInit:
         const uint32_t v0Value5 = call.reg(s0) << 4;
         const uint32_t s1Value = call.sp() + offsetof(SuburbUpdateFrame, effectX);
         const uint32_t s0Value2 = call.sp() + offsetof(SuburbUpdateFrame, blastPoints0);
-        const uint32_t s0Value3 = s0Value2 + v0Value5;
-        f[0] = std::bit_cast<uint32_t>(as<FVector>(s0Value3)->x);
+        const uint32_t fVector = s0Value2 + v0Value5;
+        f[0] = std::bit_cast<uint32_t>(as<FVector>(fVector)->x);
         as<SuburbUpdateFrame>(call.sp())->effectX = f[0];
         f[20] = 0x41f00000u;
-        f[0] = std::bit_cast<uint32_t>(as<FVector>(s0Value3)->y);
+        f[0] = std::bit_cast<uint32_t>(as<FVector>(fVector)->y);
         as<SuburbUpdateFrame>(call.sp())->effectY = f[0];
-        f[1] = std::bit_cast<uint32_t>(as<FVector>(s0Value3)->z);
+        f[1] = std::bit_cast<uint32_t>(as<FVector>(fVector)->z);
         as<SuburbUpdateFrame>(call.sp())->effectZ = f[1];
         call.leave(at, 0x41f00000);
         call.leave(v0, v0Value5);
@@ -420,7 +420,7 @@ afterMathfRandInit:
         call.leave(a2, 0x41);
         call.leave(a3, 0x15e);
         call.leave(t0, 0x3e8);
-        call.leave(s0, s0Value3);
+        call.leave(s0, fVector);
         call.leave(s1, s1Value);
     }
     if (call.callGuest(8, kPlayDestructibleSound, kAfterPlayDestructibleSound)) return;

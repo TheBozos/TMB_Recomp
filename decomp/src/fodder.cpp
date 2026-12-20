@@ -134,9 +134,9 @@ TMB_ROUTINE(0x12adf0, "highwayFodderInit__7Vehicle", calls, none)
         call.open64(0x20, {{s0, 0}, {ra, 0x10}});
         {
             {
-                const uint64_t a0Value = call.reg64(a0);
-                as<Vehicle>(static_cast<uint32_t>(a0Value))->state = 3;
-                const uint64_t s0Value = a0Value;
+                const uint64_t vehicle = call.reg64(a0);
+                as<Vehicle>(static_cast<uint32_t>(vehicle))->state = 3;
+                const uint64_t s0Value = vehicle;
                 self = static_cast<uint32_t>(s0Value);
                 call.leave(v0, 3);
                 call.leave64(s0, s0Value);
@@ -1414,9 +1414,9 @@ TMB_ROUTINE(0x12b380, "fodderInit__7Vehicle", calls, none)
     call.open64(0x20, {{s0, 0}, {ra, 0x10}});
     {
         {
-            const uint64_t a0Value = call.reg64(a0);
-            as<Vehicle>(static_cast<uint32_t>(a0Value))->state = 3u;
-            const uint64_t s0Value = a0Value;
+            const uint64_t vehicle = call.reg64(a0);
+            as<Vehicle>(static_cast<uint32_t>(vehicle))->state = 3u;
+            const uint64_t s0Value = vehicle;
             self = static_cast<uint32_t>(s0Value);
             call.leave(v0, 3);
             call.leave64(s0, s0Value);
@@ -1713,10 +1713,10 @@ afterTimerGetFieldCount2:
     {
         const uint32_t hierswitch2 = as<Vehicle>(call.reg(s0))->rightSignalSwitch;
         // type: hierswitch2 hierswitch
-        const uint32_t v0Value = call.reg(v0) + 1;
-        sdata->whichChild_796 = v0Value;
+        const uint32_t whichChild_7965 = call.reg(v0) + 1;
+        sdata->whichChild_796 = whichChild_7965;
         const uint32_t childCount = as<hierswitch>(hierswitch2)->childCount;
-        v0Value2 = static_cast<int64_t>(wide(v0Value)) < static_cast<int64_t>(wide(childCount));
+        v0Value2 = static_cast<int64_t>(wide(whichChild_7965)) < static_cast<int64_t>(wide(childCount));
         call.leave(v0, v0Value2);
         call.leave(v1, childCount);
         call.leave(a0, hierswitch2);
@@ -1732,10 +1732,10 @@ stepHeadlights:
         const uint32_t whichChild_796 = sdata->whichChild_796;
         const uint32_t hierswitch3 = as<Vehicle>(call.reg(s0))->headlightSwitch;
         // type: hierswitch3 hierswitch
-        const uint32_t v0Value3 = whichChild_796 + 1;
-        sdata->whichChild_796 = v0Value3;
+        const uint32_t whichChild_7966 = whichChild_796 + 1;
+        sdata->whichChild_796 = whichChild_7966;
         const uint32_t childCount2 = as<hierswitch>(hierswitch3)->childCount;
-        v0Value4 = static_cast<int64_t>(wide(v0Value3)) < static_cast<int64_t>(wide(childCount2));
+        v0Value4 = static_cast<int64_t>(wide(whichChild_7966)) < static_cast<int64_t>(wide(childCount2));
         call.leave(v0, v0Value4);
         call.leave(v1, childCount2);
         call.leave(a0, hierswitch3);
@@ -1750,10 +1750,10 @@ stepLeft:
     {
         const uint32_t hierswitch4 = as<Vehicle>(call.reg(s0))->leftSignalSwitch;
         // type: hierswitch4 hierswitch
-        const uint32_t v0Value5 = call.reg(v0) + 1;
-        sdata->whichChild_796 = v0Value5;
+        const uint32_t whichChild_7967 = call.reg(v0) + 1;
+        sdata->whichChild_796 = whichChild_7967;
         const uint32_t childCount3 = as<hierswitch>(hierswitch4)->childCount;
-        v0Value6 = static_cast<int64_t>(wide(v0Value5)) < static_cast<int64_t>(wide(childCount3));
+        v0Value6 = static_cast<int64_t>(wide(whichChild_7967)) < static_cast<int64_t>(wide(childCount3));
         call.leave(v0, v0Value6);
         call.leave(v1, childCount3);
         call.leave(a0, hierswitch4);

@@ -579,8 +579,8 @@ TMB_ROUTINE(0x152e10, "init__14CorpseStrategy", calls, none)
         }
         {
             const uint32_t a0Value = accessories;
-            const uint32_t v0Value = corpses + 0x8000;
-            as<CorpseStrategy_s_corpsePool>(v0Value - 0x8000)->usedCount = 0;
+            const uint32_t corpseStrategy_s_corpsePool = corpses + 0x8000;
+            as<CorpseStrategy_s_corpsePool>(corpseStrategy_s_corpsePool - 0x8000)->usedCount = 0;
             const uint32_t v0Value2 = accessories + 0x1e1d;
             [[fallthrough]];
             call.leave(v0, v0Value2);
@@ -879,14 +879,14 @@ TMB_ROUTINE(0x1535c8, "freePed__7PedPimpP10Pedestrian", calls, none)
     {
         {
             const uint32_t ped = call.reg(s1);
-            const uint32_t v1Value = call.read<uint32_t>(ped + 0x4);
+            const uint32_t hierCsPool2 = call.read<uint32_t>(ped + 0x4);
             const uint32_t s0Value = static_cast<uint32_t>(static_cast<int32_t>(call.reg(v0) - 3000) >> 3);
             const uint64_t s1Value = call.reg64(s1);
-            as<HierCsPool>(v1Value)->drawMe = 0;
-            const uint32_t v0Value = call.read<uint32_t>(ped + 0x4);
-            as<HierCsPool>(v0Value)->collideMe = 0;
-            call.leave(v0, v0Value);
-            call.leave(v1, v1Value);
+            as<HierCsPool>(hierCsPool2)->drawMe = 0;
+            const uint32_t hierCsPool = call.read<uint32_t>(ped + 0x4);
+            as<HierCsPool>(hierCsPool)->collideMe = 0;
+            call.leave(v0, hierCsPool);
+            call.leave(v1, hierCsPool2);
             call.leave64(a0, s1Value);
             call.leave(s0, s0Value);
         }
@@ -1709,14 +1709,14 @@ rowLoop:
         {
             const uint32_t a1Value = call.reg(a1) + 1;
             a0Value2 = static_cast<int64_t>(wide(a1Value)) < static_cast<int64_t>(call.reg64(t1)) ? 1 : 0;
-            const uint32_t v0Value2 = call.reg(v0) + call.reg(v1) + call.reg(t4);
+            const uint32_t pedestrian_s_animConfig = call.reg(v0) + call.reg(v1) + call.reg(t4);
             // The entry copied: 8 bytes then 4 (the original's ldl/ldr, lwl/lwr, sdl/sdr, swl/swr).
             const uint64_t lo = as<PedAnimConfigEntry>(call.reg(t0))->lo;
             const uint32_t hi = as<PedAnimConfigEntry>(call.reg(t0))->hi;
-            as<Pedestrian_s_animConfig>(v0Value2)->speeds = lo;
-            as<Pedestrian_s_animConfig>(v0Value2)->animSpeed = hi;
+            as<Pedestrian_s_animConfig>(pedestrian_s_animConfig)->speeds = lo;
+            as<Pedestrian_s_animConfig>(pedestrian_s_animConfig)->animSpeed = hi;
             const uint32_t t0Value2 = call.reg(t0) + 0xc;
-            call.leave(v0, v0Value2);
+            call.leave(v0, pedestrian_s_animConfig);
             call.leave64(v1, lo);
             call.leave(a0, a0Value2);
             call.leave(a1, a1Value);
@@ -1840,23 +1840,23 @@ TMB_ROUTINE(0x152758, "update__Q214CorpseStrategy6Corpse", calls, none)
     }
     call.open64(0x2f0, {{s0, 0x240}, {s7, 0x2b0}, {s6, 0x2a0}, {s2, 0x260}, {ra, 0x2d0}, {fp, 0x2c0}, {s5, 0x290}, {s4, 0x280}, {s3, 0x270}, {s1, 0x250}});
     {
-        const uint64_t a0Value = call.reg64(a0);
+        const uint64_t corpseSlot = call.reg64(a0);
         const uint64_t corpseForceXY = fieldAt<&GameConst::corpseForceXY>(0x4e0000u + 0x73f0);
-        const uint32_t v0Value = static_cast<uint32_t>(a0Value) + 0xf0;
+        const uint32_t positionPtr = static_cast<uint32_t>(corpseSlot) + 0xf0;
         as<UpdateFrame>(call.sp())->savedF20 = f[20];
-        as<UpdateFrame>(call.sp())->positionPtr = v0Value;
+        as<UpdateFrame>(call.sp())->positionPtr = positionPtr;
         const uint64_t corpseForceZW = fieldAt<&GameConst::corpseForceZW>(0x4e73f0u + 0x8);
-        const uint32_t v0Value2 = static_cast<uint32_t>(a0Value) + 0x100;
-        const uint32_t frame = as<CorpseSlot>(static_cast<uint32_t>(a0Value))->frame;
+        const uint32_t matrixPtr = static_cast<uint32_t>(corpseSlot) + 0x100;
+        const uint32_t frame = as<CorpseSlot>(static_cast<uint32_t>(corpseSlot))->frame;
         as<UpdateFrame>(call.sp())->gravityXY = corpseForceXY;
         as<UpdateFrame>(call.sp())->gravityZW = corpseForceZW;
-        as<UpdateFrame>(call.sp())->matrixPtr = v0Value2;
+        as<UpdateFrame>(call.sp())->matrixPtr = matrixPtr;
         const uint64_t a1Value = call.reg64(sp);
-        call.leave(v0, v0Value2);
+        call.leave(v0, matrixPtr);
         call.leave(v1, 0x4e73f0u);
-        call.leave64(a0, a0Value);
+        call.leave64(a0, corpseSlot);
         call.leave64(a1, a1Value);
-        call.leave64(s0, a0Value);
+        call.leave64(s0, corpseSlot);
         call.leave(s3, frame);
         call.leave(s6, 0);
         call.leave(s7, 0);
@@ -1889,12 +1889,12 @@ cleared:
 tested:
     {
         f[12] = 0;
-        const uint32_t v0Value3 = call.sp() + offsetof(UpdateFrame, pushX);
-        as<UpdateFrame>(call.sp())->pushPtr = v0Value3;
+        const uint32_t pushPtr = call.sp() + offsetof(UpdateFrame, pushX);
+        as<UpdateFrame>(call.sp())->pushPtr = pushPtr;
         f[13] = f[12];
         f[14] = f[12];
-        call.leave(v0, v0Value3);
-        call.leave(a0, v0Value3);
+        call.leave(v0, pushPtr);
+        call.leave(a0, pushPtr);
     }
     if (call.callGuest(8, kMathfSetFVector, kPushCleared)) return;
 pushCleared:
@@ -2200,13 +2200,13 @@ soundClock:
     {
         const uint64_t positionXY = as<HierCsPool>(call.reg(s3))->positionXY;
         const uint64_t v0Value9 = call.reg64(v0) | 0x2ff0ull;
-        const uint32_t v0Value10 = call.reg(a2) + static_cast<uint32_t>(v0Value9);
-        as<StreamingSound>(v0Value10)->positionXY = positionXY;
+        const uint32_t streamingSound = call.reg(a2) + static_cast<uint32_t>(v0Value9);
+        as<StreamingSound>(streamingSound)->positionXY = positionXY;
         const uint64_t positionZW = as<HierCsPool>(call.reg(s5) - 0x10)->positionZW;
-        as<StreamingSound>(v0Value10)->positionZW = positionZW;
-        call.leave(v0, v0Value10);
+        as<StreamingSound>(streamingSound)->positionZW = positionZW;
+        call.leave(v0, streamingSound);
         call.leave64(v1, positionZW);
-        call.leave(a0, v0Value10);
+        call.leave(a0, streamingSound);
         call.leave(a1, 3);
     }
     if (call.callGuest(8, kSetState, kSoundStarted)) return;
@@ -2365,13 +2365,13 @@ TMB_ROUTINE(0x152ee8, "takeHit__14CorpseStrategyP8_fvectorii", calls, none)
     call.open64(0xc0, {{s2, 0x60}, {s0, 0x40}, {ra, 0xa0}, {s5, 0x90}, {s4, 0x80}, {s3, 0x70}, {s1, 0x50}});
     {
         const uint32_t game = sdata->game;
-        const uint64_t a0Value = call.reg64(a0);
+        const uint64_t corpseStrategy = call.reg64(a0);
         const uint64_t v0Value = 0x150000ull | 0x560ull;
         const uint32_t v0Value2 = game + static_cast<uint32_t>(v0Value);
         const uint64_t a1Value = call.reg64(a1);
         const uint64_t a3Value = call.reg64(a3);
         as<CorpseStrategyTakeHitFrame>(call.sp())->savedF20 = f[20];
-        const uint32_t ped = as<CorpseStrategy>(static_cast<uint32_t>(a0Value))->ped;
+        const uint32_t ped = as<CorpseStrategy>(static_cast<uint32_t>(corpseStrategy))->ped;
         hitInfoByWeapon = fieldAt<&TheGame::hitInfoByWeapon>(v0Value2 + 0x8);
         const uint32_t word = as<PedPimp_s_ped>(ped + 0x4)->word;
         call.leave(v0, v0Value2);
@@ -2380,7 +2380,7 @@ TMB_ROUTINE(0x152ee8, "takeHit__14CorpseStrategyP8_fvectorii", calls, none)
         call.leave64(a1, a3Value);
         call.leave(a2, game);
         call.leave64(s0, a1Value);
-        call.leave64(s2, a0Value);
+        call.leave64(s2, corpseStrategy);
         call.leave(s5, word);
     }
     if (wide(hitInfoByWeapon) != 0)
@@ -2490,10 +2490,10 @@ raised:
         goto mercy;
     {
         const uint64_t v0Value5 = call.reg64(v0);
-        const uint32_t v0Value6 = call.reg(v0) + 1;
+        const uint32_t numMercyHits2 = call.reg(v0) + 1;
         v1Value2 = static_cast<int64_t>(v0Value5) < 3;
-        sdata->numMercyHits = v0Value6;
-        call.leave(v0, v0Value6);
+        sdata->numMercyHits = numMercyHits2;
+        call.leave(v0, numMercyHits2);
         call.leave(v1, v1Value2);
     }
     if (wide(v1Value2) == 0)
@@ -2581,9 +2581,9 @@ dbId:
         const uint32_t v1Value3 = 0x240000u - 0x2d90;
         // v1: Pedestrian::s_animConfig (0x23d270) + the entry
         const uint64_t s0Value2 = call.reg64(s0);
-        const uint32_t v1Value4 = v1Value3 + call.reg(v0);
-        f[12] = as<Pedestrian_s_animConfig>(v1Value4 + 0x3c)->animSpeed;
-        call.leave(v1, v1Value4);
+        const uint32_t pedestrian_s_animConfig = v1Value3 + call.reg(v0);
+        f[12] = as<Pedestrian_s_animConfig>(pedestrian_s_animConfig + 0x3c)->animSpeed;
+        call.leave(v1, pedestrian_s_animConfig);
         call.leave64(a0, s0Value2);
     }
     if (call.callGuest(8, kAnimationSetSpeed, kSpeedSet)) return;
@@ -2591,14 +2591,14 @@ speedSet:
     {
         const uint64_t v1Value5 = 0 | 0x8000ull;
         // a2: CorpseStrategy::s_corpsePool (0x23de30)
-        const uint32_t a1Value2 = sym::CorpseStrategy_s_corpsePool.address + static_cast<uint32_t>(v1Value5);
-        // type: a1Value2 CorpseStrategy_s_corpsePool 0x8000
-        usedCount = as<CorpseStrategy_s_corpsePool>(a1Value2 - 0x8000)->usedCount;
+        const uint32_t corpseStrategy_s_corpsePool = sym::CorpseStrategy_s_corpsePool.address + static_cast<uint32_t>(v1Value5);
+        // type: corpseStrategy_s_corpsePool CorpseStrategy_s_corpsePool 0x8000
+        usedCount = as<CorpseStrategy_s_corpsePool>(corpseStrategy_s_corpsePool - 0x8000)->usedCount;
         const uint64_t a0Value4 = wide(usedCount) & 0xffull;
         v0Value9 = a0Value4 < 0x1eull;
         call.leave(v1, usedCount);
         call.leave64(a0, a0Value4);
-        call.leave(a1, a1Value2);
+        call.leave(a1, corpseStrategy_s_corpsePool);
         call.leave(a2, sym::CorpseStrategy_s_corpsePool.address);
     }
     {

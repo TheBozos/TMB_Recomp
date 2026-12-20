@@ -448,9 +448,9 @@ TMB_ROUTINE(0x108bb0, "attractInitAfterDbLoad__15AttractorPoints", calls, none)
         call.open64(0x20, {{s0, 0}, {ra, 0x10}});
         {
             {
-                const uint64_t a0Value = call.reg64(a0);
-                const uint32_t points = as<AttractorPoints>(static_cast<uint32_t>(a0Value))->points;
-                const uint64_t s0Value = a0Value;
+                const uint64_t attractorPoints2 = call.reg64(a0);
+                const uint32_t points = as<AttractorPoints>(static_cast<uint32_t>(attractorPoints2))->points;
+                const uint64_t s0Value = attractorPoints2;
                 attractorPoints = static_cast<uint32_t>(s0Value);
                 call.leave(a0, points);
                 call.leave64(s0, s0Value);
@@ -498,8 +498,8 @@ TMB_ROUTINE(0x108bb0, "attractInitAfterDbLoad__15AttractorPoints", calls, none)
                 const uint32_t a0Value2 = call.reg(t2) + call.reg(a0);
                 t0Value = group + 1;
                 element<&AttractorPoints::groupOrder>(a3Value) = groupIndirection;
-                const uint32_t v1Value2 = call.reg(v1) + call.reg(a1);
-                element<&AttractorPoints::groups>(a0Value2) = v1Value2;
+                const uint32_t groups = call.reg(v1) + call.reg(a1);
+                element<&AttractorPoints::groups>(a0Value2) = groups;
                 numGroups = as<AttractorPoints>(attractorPoints)->numGroups;
                 call.leave(a0, a0Value2);
                 call.leave(a2, groupIndirection);

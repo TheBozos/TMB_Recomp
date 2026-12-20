@@ -1200,27 +1200,27 @@ kept:
         const uint32_t out30Cursor2 = as<PlightInObjectFrame>(call.sp())->out30Cursor;
         const uint32_t s4Value = call.reg(s4) + 1;
         const uint32_t out20Cursor2 = as<PlightInObjectFrame>(call.sp())->out20Cursor;
-        const uint32_t v1Value5 = out30Cursor2 + 4;
+        const uint32_t out30Cursor3 = out30Cursor2 + 4;
         const uint32_t out10Cursor2 = as<PlightInObjectFrame>(call.sp())->out10Cursor;
-        as<PlightInObjectFrame>(call.sp())->out30Cursor = v1Value5;
-        const uint32_t a0Value2 = out20Cursor2 + 4;
+        as<PlightInObjectFrame>(call.sp())->out30Cursor = out30Cursor3;
+        const uint32_t out20Cursor3 = out20Cursor2 + 4;
         const uint32_t out60Cursor2 = as<PlightInObjectFrame>(call.sp())->out60Cursor;
-        const uint32_t v0Value10 = out10Cursor2 + 4;
-        as<PlightInObjectFrame>(call.sp())->out20Cursor = a0Value2;
-        const uint32_t v1Value6 = out60Cursor2 + 4;
-        as<PlightInObjectFrame>(call.sp())->out10Cursor = v0Value10;
-        as<PlightInObjectFrame>(call.sp())->out60Cursor = v1Value6;
+        const uint32_t out10Cursor3 = out10Cursor2 + 4;
+        as<PlightInObjectFrame>(call.sp())->out20Cursor = out20Cursor3;
+        const uint32_t out60Cursor3 = out60Cursor2 + 4;
+        as<PlightInObjectFrame>(call.sp())->out10Cursor = out10Cursor3;
+        as<PlightInObjectFrame>(call.sp())->out60Cursor = out60Cursor3;
         const uint32_t out50Cursor2 = as<PlightInObjectFrame>(call.sp())->out50Cursor;
         const uint32_t out40Cursor2 = as<PlightInObjectFrame>(call.sp())->out40Cursor;
         const uint32_t outA0Cursor2 = as<PlightInObjectFrame>(call.sp())->outA0Cursor;
-        const uint32_t a0Value3 = out50Cursor2 + 4;
-        const uint32_t v0Value11 = out40Cursor2 + 4;
-        as<PlightInObjectFrame>(call.sp())->out50Cursor = a0Value3;
-        const uint32_t v1Value7 = outA0Cursor2 + 4;
-        as<PlightInObjectFrame>(call.sp())->out40Cursor = v0Value11;
-        as<PlightInObjectFrame>(call.sp())->outA0Cursor = v1Value7;
-        call.leave(v1, v1Value7);
-        call.leave(a0, a0Value3);
+        const uint32_t out50Cursor3 = out50Cursor2 + 4;
+        const uint32_t out40Cursor3 = out40Cursor2 + 4;
+        as<PlightInObjectFrame>(call.sp())->out50Cursor = out50Cursor3;
+        const uint32_t outA0Cursor3 = outA0Cursor2 + 4;
+        as<PlightInObjectFrame>(call.sp())->out40Cursor = out40Cursor3;
+        as<PlightInObjectFrame>(call.sp())->outA0Cursor = outA0Cursor3;
+        call.leave(v1, outA0Cursor3);
+        call.leave(a0, out50Cursor3);
         call.leave(s4, s4Value);
     }
 lightDone:
@@ -1305,14 +1305,14 @@ TMB_ROUTINE(0x1ebc00, "plightUpdateParaLights__Fv", calls, none)
     }
     call.open64(0xd0, {{s1, 0x20}, {s0, 0x10}, {ra, 0xa0}, {fp, 0x90}, {s7, 0x80}, {s6, 0x70}, {s5, 0x60}, {s4, 0x50}, {s3, 0x40}, {s2, 0x30}});
     {
-        const uint32_t s1Value = 0x230000u;
-        // type: s1Value Vu1Constants
-        const uint32_t s0Value = s1Value + 0x36d8;
+        const uint32_t vu1Constants = 0x230000u;
+        // type: vu1Constants Vu1Constants
+        const uint32_t s0Value = vu1Constants + 0x36d8;
         as<PlightUpdateParaLightsFrame>(call.sp())->savedF22 = f[22];
         as<PlightUpdateParaLightsFrame>(call.sp())->savedF21 = f[21];
         as<PlightUpdateParaLightsFrame>(call.sp())->savedF20 = f[20];
         call.leave(s0, s0Value);
-        call.leave(s1, s1Value);
+        call.leave(s1, vu1Constants);
     }
     if (call.callGuest(8, kTodActive, kAfterTodActive1)) return;
 afterTodActive1:
@@ -1569,10 +1569,10 @@ haveEye:
     {
         f[20] = call.read<uint32_t>(0x4fa79c); // 1.6e+08f
         const uint64_t v0Value = call.reg64(v0);
-        const uint32_t v1Value = call.sp() + offsetof(PlightClosestPtsFrame, lightDistances);
-        const uint32_t v0Value2 = call.sp() + offsetof(PlightClosestPtsFrame, lightTaken);
-        as<PlightClosestPtsFrame>(call.sp())->distances = v1Value;
-        as<PlightClosestPtsFrame>(call.sp())->takenFlags = v0Value2;
+        const uint32_t distances2 = call.sp() + offsetof(PlightClosestPtsFrame, lightDistances);
+        const uint32_t takenFlags3 = call.sp() + offsetof(PlightClosestPtsFrame, lightTaken);
+        as<PlightClosestPtsFrame>(call.sp())->distances = distances2;
+        as<PlightClosestPtsFrame>(call.sp())->takenFlags = takenFlags3;
         f[4] = 0xbf800000u;
         sdata->omniDirMask = 0;
         const uint32_t distances = as<PlightClosestPtsFrame>(call.sp())->distances;

@@ -63,13 +63,13 @@ TMB_ROUTINE(0x188bb0, "tankCarInit__7Vehicle", calls, none)
     call.open64(0x40, {{s2, 0x20}, {s1, 0x10}, {s0, 0}, {ra, 0x30}});
     {
         // leftTrackHandle;
-        const uint64_t a0Value = call.reg64(a0);
-        carId = as<Vehicle>(static_cast<uint32_t>(a0Value))->carId;
+        const uint64_t vehicle = call.reg64(a0);
+        carId = as<Vehicle>(static_cast<uint32_t>(vehicle))->carId;
         call.leave(v0, 0x500000);
         call.leave(a1, 0x180);
         call.leave(a2, carId);
         call.leave(a3, 0x1a);
-        call.leave64(s0, a0Value);
+        call.leave64(s0, vehicle);
         call.leave(s1, sym::leftTrackHandle.address);
         call.leave(s2, 0xc);
     }
@@ -80,10 +80,10 @@ afterAnimationGetHandle1:
     call.leave(a0, as<Vehicle>(call.reg(s0))->carId);
     call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(a0), call.reg(s2)));
     {
-        const uint32_t v1Value = call.reg(v0) + call.reg(s1);
-        animSet = as<LeftTrackHandle>(v1Value)->animSet;
+        const uint32_t leftTrackHandle2 = call.reg(v0) + call.reg(s1);
+        animSet = as<LeftTrackHandle>(leftTrackHandle2)->animSet;
         call.leave(v0, animSet);
-        call.leave(v1, v1Value);
+        call.leave(v1, leftTrackHandle2);
     }
     if (wide(animSet) == 0)
     {
@@ -118,11 +118,11 @@ afterAnimationGetHandle2:
     call.leave(v0, as<Vehicle>(call.reg(s0))->carId);
     call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(v0), call.reg(s2)));
     {
-        const uint32_t a0Value3 = call.reg(v1) + call.reg(s1);
-        animSet2 = as<RightTrackHandle>(a0Value3)->animSet;
+        const uint32_t rightTrackHandle2 = call.reg(v1) + call.reg(s1);
+        animSet2 = as<RightTrackHandle>(rightTrackHandle2)->animSet;
         const uint64_t savedRa = as<VehicleTankCarInitFrame>(call.sp())->savedRa;
         call.leave(v1, animSet2);
-        call.leave(a0, a0Value3);
+        call.leave(a0, rightTrackHandle2);
         call.leave64(ra, savedRa);
     }
     if (wide(animSet2) == 0)
@@ -209,32 +209,32 @@ TMB_ROUTINE(0x188ca8, "tankCarUpdateTrack__7Vehicle", calls, none)
     call.open64(0x80, {{s4, 0x40}, {s3, 0x30}, {s2, 0x20}, {s1, 0x10}, {ra, 0x60}, {s5, 0x50}, {s0, 0}});
     {
         // leftTrackHandle;
-        const uint64_t a0Value = call.reg64(a0);
+        const uint64_t vehicle = call.reg64(a0);
         as<VehicleTankCarUpdateTrackFrame>(call.sp())->savedF21 = f[21];
         as<VehicleTankCarUpdateTrackFrame>(call.sp())->savedF20 = f[20];
-        carId = as<Vehicle>(static_cast<uint32_t>(a0Value))->carId;
+        carId = as<Vehicle>(static_cast<uint32_t>(vehicle))->carId;
         call.leave(v0, carId);
-        call.leave64(s1, a0Value);
+        call.leave64(s1, vehicle);
         call.leave(s2, 0xc);
         call.leave(s3, sym::leftTrackHandle.address);
         call.leave(s4, 0x500000);
     }
     call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, carId, 0xcu));
     {
-        const uint32_t a0Value2 = call.reg(v1) + call.reg(s3);
-        animSet = as<LeftTrackHandle>(a0Value2)->animSet;
+        const uint32_t leftTrackHandle2 = call.reg(v1) + call.reg(s3);
+        animSet = as<LeftTrackHandle>(leftTrackHandle2)->animSet;
         call.leave(v0, animSet);
-        call.leave(a0, a0Value2);
+        call.leave(a0, leftTrackHandle2);
         call.leave(s5, 0x500000);
     }
     if (wide(animSet) == 0)
         goto noLeft;
     {
         const uint32_t s0Value = call.reg(s5) - 0x1c78;
-        const uint32_t v0Value = call.reg(v1) + s0Value;
-        animSet2 = as<RightTrackHandle>(v0Value)->animSet;
+        const uint32_t rightTrackHandle = call.reg(v1) + s0Value;
+        animSet2 = as<RightTrackHandle>(rightTrackHandle)->animSet;
         const uint64_t savedRa = as<VehicleTankCarUpdateTrackFrame>(call.sp())->savedRa;
-        call.leave(v0, v0Value);
+        call.leave(v0, rightTrackHandle);
         call.leave(v1, animSet2);
         call.leave(s0, s0Value);
         call.leave64(ra, savedRa);

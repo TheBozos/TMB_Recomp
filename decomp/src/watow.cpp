@@ -83,22 +83,22 @@ TMB_ROUTINE(0x1b08f0, "InitWaterTowerAfter__10WaterTower", calls, none)
     call.open64(0x30, {{s0, 0}, {ra, 0x10}});
     {
         as<WaterTowerInitWaterTowerAfterFrame>(call.sp())->savedF20 = f[20];
-        const uint64_t a0Value = call.reg64(a0);
-        const uint32_t a0Value2 = static_cast<uint32_t>(a0Value) + 0x40;
+        const uint64_t waterTower = call.reg64(a0);
+        const uint32_t a0Value2 = static_cast<uint32_t>(waterTower) + 0x40;
         f[20] = 0;
-        as<WaterTower>(static_cast<uint32_t>(a0Value))->falling = 0;
-        as<WaterTower>(static_cast<uint32_t>(a0Value))->fallen = 0;
+        as<WaterTower>(static_cast<uint32_t>(waterTower))->falling = 0;
+        as<WaterTower>(static_cast<uint32_t>(waterTower))->fallen = 0;
         f[12] = f[20];
-        as<WaterTower>(static_cast<uint32_t>(a0Value))->legHit0 = 0;
+        as<WaterTower>(static_cast<uint32_t>(waterTower))->legHit0 = 0;
         f[13] = f[20];
-        as<WaterTower>(static_cast<uint32_t>(a0Value))->legHit1 = 0;
+        as<WaterTower>(static_cast<uint32_t>(waterTower))->legHit1 = 0;
         f[14] = f[20];
-        as<WaterTower>(static_cast<uint32_t>(a0Value))->legHit2 = 0;
-        as<WaterTower>(static_cast<uint32_t>(a0Value))->legHit3 = 0;
-        as<WaterTower>(static_cast<uint32_t>(a0Value))->tipSide = 0;
-        as<WaterTower>(static_cast<uint32_t>(a0Value))->tipCorner = 0;
+        as<WaterTower>(static_cast<uint32_t>(waterTower))->legHit2 = 0;
+        as<WaterTower>(static_cast<uint32_t>(waterTower))->legHit3 = 0;
+        as<WaterTower>(static_cast<uint32_t>(waterTower))->tipSide = 0;
+        as<WaterTower>(static_cast<uint32_t>(waterTower))->tipCorner = 0;
         call.leave(a0, a0Value2);
-        call.leave64(s0, a0Value);
+        call.leave64(s0, waterTower);
     }
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector1)) return;
 afterMathfSetFVector1:

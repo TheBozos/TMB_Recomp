@@ -289,12 +289,12 @@ afterAdd:
         const uint32_t game = sdata->game;
         const uint32_t word = as<hierhead>(epNode)->word;
         const uint64_t v1Value = wide(word) & a1Value2;
-        const uint64_t v1Value2 = v1Value | wide(v0Value2);
-        as<hierhead>(epNode)->word = static_cast<uint32_t>(v1Value2);
+        const uint64_t word2 = v1Value | wide(v0Value2);
+        as<hierhead>(epNode)->word = static_cast<uint32_t>(word2);
         const uint32_t cs8 = fieldAt<&JunkJet::cs>(call.reg(s0) + 0x70);
         const uint32_t a1Value3 = cs8 + 0x10;
         call.leave(v0, v0Value2);
-        call.leave64(v1, v1Value2);
+        call.leave64(v1, word2);
         call.leave(a0, game);
         call.leave(a1, a1Value3);
         call.leave(a2, epNode);
@@ -433,12 +433,12 @@ fly:
         f[3] = as<HierCsPool>(call.reg(a1))->positionY;
         const uint32_t v0Value = call.reg(v0) << 4;
         f[20] = 0;
-        const uint32_t v0Value2 = call.reg(s0) + v0Value;
+        const uint32_t fVector = call.reg(s0) + v0Value;
         f[2] = as<HierCsPool>(call.reg(a1))->positionX;
-        f[0] = std::bit_cast<uint32_t>(as<FVector>(v0Value2 + 0x80)->y);
-        f[1] = std::bit_cast<uint32_t>(as<FVector>(v0Value2 + 0x80)->x);
+        f[0] = std::bit_cast<uint32_t>(as<FVector>(fVector + 0x80)->y);
+        f[1] = std::bit_cast<uint32_t>(as<FVector>(fVector + 0x80)->x);
         f[13] = bozo::fsub(ctx, f[0], f[3]);
-        call.leave(v0, v0Value2);
+        call.leave(v0, fVector);
     }
     bozo::fcompare(ctx, bozo::ps2f::eq(f[13], f[20]));
     f[12] = bozo::fsub(ctx, f[1], f[2]);
@@ -687,14 +687,14 @@ TMB_ROUTINE(0x143588, "TakeHit__7JunkJetP8_fvectorii", calls, none)
     }
     call.open64(0x40, {{s0, 0x10}, {ra, 0x20}});
     {
-        const uint64_t a0Value = call.reg64(a0);
+        const uint64_t junkJet = call.reg64(a0);
         as<JunkJetTakeHitFrame>(call.sp())->savedF21 = f[21];
         as<JunkJetTakeHitFrame>(call.sp())->savedF20 = f[20];
-        crashing = as<JunkJet>(static_cast<uint32_t>(a0Value))->crashing;
+        crashing = as<JunkJet>(static_cast<uint32_t>(junkJet))->crashing;
         const uint64_t a3Value = call.reg64(a3);
         call.leave(v0, crashing);
         call.leave64(a1, a3Value);
-        call.leave64(s0, a0Value);
+        call.leave64(s0, junkJet);
     }
     if (wide(crashing) != 0)
         goto done;
@@ -714,10 +714,10 @@ afterIsInteractiveAVehicle:
     call.leave(a1, 1);
     call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(a0), 0x2d00u));
     {
-        const uint32_t v0Value = call.reg(v0) + call.reg(a0);
-        state = as<Vehicle>(v0Value)->state;
+        const uint32_t vehicle = call.reg(v0) + call.reg(a0);
+        state = as<Vehicle>(vehicle)->state;
         const uint64_t savedRa = as<JunkJetTakeHitFrame>(call.sp())->savedRa;
-        call.leave(v0, v0Value);
+        call.leave(v0, vehicle);
         call.leave(v1, state);
         call.leave64(ra, savedRa);
     }
@@ -950,20 +950,20 @@ TMB_ROUTINE(0x143728, "UpdateDeath__7JunkJet", calls, none)
     call.open64(0x70, {{s0, 0x20}, {ra, 0x40}, {s1, 0x30}});
     {
         as<JunkJetUpdateDeathFrame>(call.sp())->savedF21 = f[21];
-        const uint64_t a0Value = call.reg64(a0);
+        const uint64_t junkJet = call.reg64(a0);
         as<JunkJetUpdateDeathFrame>(call.sp())->savedF23 = f[23];
         as<JunkJetUpdateDeathFrame>(call.sp())->savedF22 = f[22];
         as<JunkJetUpdateDeathFrame>(call.sp())->savedF20 = f[20];
         f[21] = 0;
-        const uint32_t hierCsPool = as<JunkJet>(static_cast<uint32_t>(a0Value))->cs;
+        const uint32_t hierCsPool = as<JunkJet>(static_cast<uint32_t>(junkJet))->cs;
         // type: hierCsPool HierCsPool
-        f[2] = as<JunkJet>(static_cast<uint32_t>(a0Value))->crashPointY;
+        f[2] = as<JunkJet>(static_cast<uint32_t>(junkJet))->crashPointY;
         f[1] = as<HierCsPool>(hierCsPool)->positionY;
-        f[3] = as<JunkJet>(static_cast<uint32_t>(a0Value))->crashPointX;
+        f[3] = as<JunkJet>(static_cast<uint32_t>(junkJet))->crashPointX;
         f[13] = bozo::fsub(ctx, f[2], f[1]);
         f[0] = as<HierCsPool>(hierCsPool)->positionX;
         call.leave(v0, hierCsPool);
-        call.leave64(s0, a0Value);
+        call.leave64(s0, junkJet);
     }
     bozo::fcompare(ctx, bozo::ps2f::eq(f[13], f[21]));
     f[12] = bozo::fsub(ctx, f[3], f[0]);

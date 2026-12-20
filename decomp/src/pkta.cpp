@@ -110,12 +110,12 @@ link:
     {
         const uint32_t qwData = call.reg(v1) + call.reg(t3);
         // type: qwData QwData
-        const uint32_t v0Value = call.reg(t4) + 0x10;
+        const uint32_t cursor = call.reg(t4) + 0x10;
         const uint32_t word1 = as<QwData>(qwData)->word1;
         as<QwData>(qwData)->word1 = call.reg(a1);
         as<QwData>(call.reg(t4))->word1 = word1;
-        as<Vu1DmaPkt>(call.reg(a0))->cursor = v0Value;
-        call.leave(v0, v0Value);
+        as<Vu1DmaPkt>(call.reg(a0))->cursor = cursor;
+        call.leave(v0, cursor);
         call.leave(v1, qwData);
         call.leave(t6, word1);
     }
@@ -384,10 +384,10 @@ offsets:
     {
         const uint32_t channelValues2 = as<animCharInstance>(call.reg(t0) - 0x4)->channelValues;
         const uint32_t t4Value = call.reg(t4) << 2;
-        const uint32_t t4Value2 = channelValues2 + t4Value;
-        f[1] = std::bit_cast<uint32_t>(as<animchannel>(t4Value2)->value);
+        const uint32_t animchannel2 = channelValues2 + t4Value;
+        f[1] = std::bit_cast<uint32_t>(as<animchannel>(animchannel2)->value);
         call.leave(v1, channelValues2);
-        call.leave(t4, t4Value2);
+        call.leave(t4, animchannel2);
     }
 offsetY:
     // type: a1 QwData
@@ -399,10 +399,10 @@ offsetY:
         goto storeOffsetY;
     {
         const uint32_t channelValues3 = as<animCharInstance>(call.reg(t0) - 0x4)->channelValues;
-        const uint32_t t4Value3 = channelValues3 + call.reg(t4);
-        f[1] = std::bit_cast<uint32_t>(as<animchannel>(t4Value3)->value);
+        const uint32_t animchannel3 = channelValues3 + call.reg(t4);
+        f[1] = std::bit_cast<uint32_t>(as<animchannel>(animchannel3)->value);
         call.leave(v1, channelValues3);
-        call.leave(t4, t4Value3);
+        call.leave(t4, animchannel3);
     }
 storeOffsetY:
     // type: a1 QwData

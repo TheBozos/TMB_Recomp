@@ -191,7 +191,7 @@ TMB_RESUMES(0x1f6a68, 0x1f6ab8u);
 // 0.0005) (f12..f15); else it drops straight to t.
 TMB_ROUTINE(0x1f67f0, "timerEndOfRealTimeProcessing__Fv", calls, none)
 {
-    uint32_t v1Value;
+    uint32_t lastFrameTics;
     enum
     {
         v0 = 2, v1 = 3, sp = 29, ra = 31
@@ -224,16 +224,16 @@ gotTics:
     {
         const uint32_t begFrameTics = sdata->begFrameTics;
         f[1] = call.read<uint32_t>(0x4fa838); // 9601.92f
-        v1Value = call.reg(v0) - begFrameTics;
+        lastFrameTics = call.reg(v0) - begFrameTics;
         f[12] = sdata->overloadScaleValue;
-        f[0] = v1Value;
+        f[0] = lastFrameTics;
         f[0] = bozo::ps2f::fromInt(f[0]);
         sdata->endFrameTics = call.reg(v0);
         f[13] = bozo::fdiv(ctx, f[0], f[1]);
-        call.leave(v1, v1Value);
+        call.leave(v1, lastFrameTics);
     }
     bozo::fcompare(ctx, bozo::ps2f::lt(f[12], f[13]));
-    sdata->lastFrameTics = v1Value;
+    sdata->lastFrameTics = lastFrameTics;
     if (!bozo::fcond(ctx))
         goto drop;
     f[14] = call.read<uint32_t>(0x4fa83c); // 0.08f

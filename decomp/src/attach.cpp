@@ -154,12 +154,12 @@ TMB_ROUTINE(0x108350, "attachInit__7Vehicle", calls, none)
                 as<VehicleAttachInitFrame>(call.sp())->savedF20 = f[20];
                 const uint64_t a0Value = call.reg64(a0);
                 const uint32_t s3Value = static_cast<uint32_t>(a0Value) + 0x2770;
-                const uint32_t s0Value = static_cast<uint32_t>(a0Value) + 0x1a90;
+                const uint32_t vehicle = static_cast<uint32_t>(a0Value) + 0x1a90;
                 f[20] = 0;
-                as<Vehicle>(s0Value - 0x1a90)->tires[0].node = 0;
+                as<Vehicle>(vehicle - 0x1a90)->tires[0].node = 0;
                 const uint64_t s2Value = a0Value;
                 self = static_cast<uint32_t>(s2Value);
-                call.leave(s0, s0Value);
+                call.leave(s0, vehicle);
                 call.leave(s1, 3);
                 call.leave64(s2, s2Value);
                 call.leave(s3, s3Value);
@@ -252,15 +252,15 @@ TMB_ROUTINE(0x108808, "attachAddShadow__7VehicleP9_hierhead", calls, none)
     }
     call.open64(0x30, {{s1, 0x10}, {s0, 0}, {ra, 0x20}});
     {
-        const uint64_t a1Value = call.reg64(a1);
-        const uint32_t word = as<hierhead>(static_cast<uint32_t>(a1Value))->word;
+        const uint64_t hierhead2 = call.reg64(a1);
+        const uint32_t word = as<hierhead>(static_cast<uint32_t>(hierhead2))->word;
         a1Value2 = wide(word) & 0x3full;
         const uint64_t a0Value = call.reg64(a0);
         call.leave(v0, 1);
         call.leave(v1, word);
         call.leave64(a1, a1Value2);
         call.leave64(s0, a0Value);
-        call.leave64(s1, a1Value);
+        call.leave64(s1, hierhead2);
     }
     if (a1Value2 == 1ull)
         goto shadowNode;
@@ -390,9 +390,9 @@ TMB_ROUTINE(0x108998, "attachAddTurbo__7VehicleP9_hierhead", calls, none)
     }
     call.open64(0x30, {{s1, 0x10}, {s0, 0}, {ra, 0x20}});
     {
-        const uint64_t a0Value = call.reg64(a0);
-        const uint32_t v1Value = static_cast<uint32_t>(a0Value) + 0x203c;
-        const uint32_t turboSwitch = as<Vehicle>(static_cast<uint32_t>(a0Value))->turboSwitch[0];
+        const uint64_t vehicle4 = call.reg64(a0);
+        const uint32_t v1Value = static_cast<uint32_t>(vehicle4) + 0x203c;
+        const uint32_t turboSwitch = as<Vehicle>(static_cast<uint32_t>(vehicle4))->turboSwitch[0];
         const uint32_t children = as<hierswitch>(call.reg(a1))->children[1];
         const uint32_t s0Value = 0 < wide(turboSwitch);
         const uint32_t v0Value = s0Value << 2;
@@ -408,7 +408,7 @@ TMB_ROUTINE(0x108998, "attachAddTurbo__7VehicleP9_hierhead", calls, none)
         call.leave(a2, 3);
         call.leave(a3, children);
         call.leave(s0, s0Value);
-        call.leave64(s1, a0Value);
+        call.leave64(s1, vehicle4);
     }
     if (a1Value != 3ull)
         goto checkOpcode4;
@@ -595,9 +595,9 @@ checkKind7:
     {
         const uint32_t v0Value2 = call.reg(a0) >> 5;
         const uint64_t v0Value3 = wide(v0Value2) & 0x1ffcull;
-        const uint32_t v0Value4 = self + static_cast<uint32_t>(v0Value3);
-        as<Launcher>(v0Value4 + 0x2140)->weaponNode[0] = call.reg(a2);
-        call.leave(v0, v0Value4);
+        const uint32_t launcher = self + static_cast<uint32_t>(v0Value3);
+        as<Launcher>(launcher + 0x2140)->weaponNode[0] = call.reg(a2);
+        call.leave(v0, launcher);
     }
     goto skip;
 checkFodder:
@@ -847,9 +847,9 @@ clearFlagBits:
     {
         const uint64_t v1Value5 = 0xfffffffffffc0000ull | 0x7full;
         const uint32_t word11 = as<hierhead>(call.reg(a2))->word;
-        const uint64_t v0Value14 = wide(word11) & v1Value5;
-        as<hierhead>(call.reg(a2))->word = static_cast<uint32_t>(v0Value14);
-        call.leave64(v0, v0Value14);
+        const uint64_t word12 = wide(word11) & v1Value5;
+        as<hierhead>(call.reg(a2))->word = static_cast<uint32_t>(word12);
+        call.leave64(v0, word12);
         call.leave64(v1, v1Value5);
     }
     goto done;
@@ -947,12 +947,12 @@ checkKind31:
             goto checkKind32;
     }
     {
-        const uint32_t v1Value6 = call.read<uint32_t>(call.reg(a2) + 0x10);
-        as<Vehicle>(self)->debrisId = v1Value6;
-        const uint32_t v0Value15 = call.read<uint32_t>(v1Value6 + 0x20);
-        as<Vehicle>(self)->debrisId = v0Value15;
-        call.leave(v0, v0Value15);
-        call.leave(v1, v1Value6);
+        const uint32_t debrisId2 = call.read<uint32_t>(call.reg(a2) + 0x10);
+        as<Vehicle>(self)->debrisId = debrisId2;
+        const uint32_t debrisId = call.read<uint32_t>(debrisId2 + 0x20);
+        as<Vehicle>(self)->debrisId = debrisId;
+        call.leave(v0, debrisId);
+        call.leave(v1, debrisId2);
     }
     goto done;
 checkKind32:

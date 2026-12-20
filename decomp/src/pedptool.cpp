@@ -249,9 +249,9 @@ wrongReported:
     goto epilogue;
 groups:
     {
-        const uint32_t v1Value = 0x900000u;
-        // type: v1Value PedPointFile
-        const uint32_t groupCount2 = as<PedPointFile>(v1Value)->groupCount;
+        const uint32_t pedPointFile = 0x900000u;
+        // type: pedPointFile PedPointFile
+        const uint32_t groupCount2 = as<PedPointFile>(pedPointFile)->groupCount;
         const uint64_t s2Value = 0x900000ull | 0x5ull;
         v0Value2 = wide(groupCount2) < 0x15ull;
         fieldAt<&PedWorldManager::groupCount>(call.reg(s1)) = groupCount2;

@@ -335,15 +335,15 @@ TMB_ROUTINE(0x1fe738, "videoDecPutTs__FP8VideoDecllPUci", calls, none)
     {
         const uint32_t bufData = as<VideoDec>(call.reg(a0))->bufData;
         as<VideoDecPutTsFrame>(call.sp())->tsPts = call.reg64(a1);
-        const uint32_t a3Value = call.reg(a3) - bufData;
+        const uint32_t tsPos = call.reg(a3) - bufData;
         as<VideoDecPutTsFrame>(call.sp())->tsDts = call.reg64(a2);
-        as<VideoDecPutTsFrame>(call.sp())->tsPos = a3Value;
+        as<VideoDecPutTsFrame>(call.sp())->tsPos = tsPos;
         as<VideoDecPutTsFrame>(call.sp())->tsLen = call.reg(t0);
         const uint64_t a1Value = call.reg64(sp);
         call.leave(v0, bufData);
         call.leave(a0, (sym::videoDec.address + 0x48));
         call.leave64(a1, a1Value);
-        call.leave(a3, a3Value);
+        call.leave(a3, tsPos);
     }
     if (call.callGuest(8, kViBufPutTs, kAfterViBufPutTs)) return;
 afterViBufPutTs:

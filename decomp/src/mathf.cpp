@@ -3218,9 +3218,9 @@ TMB_ROUTINE(0x1daa30, "mathfRotAxisToMatrix__FPA3_fP8_fvector", calls, none)
         {
             as<MathfRotAxisToMatrixFrame>(call.sp())->savedF20 = f[20];
             const uint64_t a0Value = call.reg64(a0);
-            const uint64_t a1Value = call.reg64(a1);
-            f[12] = std::bit_cast<uint32_t>(as<FVector>(static_cast<uint32_t>(a1Value))->w);
-            call.leave64(s0, a1Value);
+            const uint64_t fVector = call.reg64(a1);
+            f[12] = std::bit_cast<uint32_t>(as<FVector>(static_cast<uint32_t>(fVector))->w);
+            call.leave64(s0, fVector);
             call.leave64(s1, a0Value);
         }
         if (call.callGuest(8, kSinf, kSined))
@@ -3869,10 +3869,10 @@ TMB_ROUTINE(0x1db878, "mathfDumpMatrix__FPA3_f", calls, none)
     }
     call.open64(0x60, {{s4, 0x40}, {s3, 0x30}, {s2, 0x20}, {s1, 0x10}, {s0, 0}, {ra, 0x50}});
     {
-        const uint64_t a0Value = call.reg64(a0);
-        // type: a0Value Matrix4
-        f[12] = std::bit_cast<uint32_t>(as<Matrix4>(static_cast<uint32_t>(a0Value))->m00);
-        call.leave64(s0, a0Value);
+        const uint64_t matrix4 = call.reg64(a0);
+        // type: matrix4 Matrix4
+        f[12] = std::bit_cast<uint32_t>(as<Matrix4>(static_cast<uint32_t>(matrix4))->m00);
+        call.leave64(s0, matrix4);
         call.leave(s3, 0x4f2d30u);
     }
     if (call.callGuest(8, kFptodp, kRow0X)) return;

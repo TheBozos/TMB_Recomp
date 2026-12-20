@@ -694,12 +694,12 @@ TMB_ROUTINE(0x1156c0, "ClapperHit__8ClappersP9_hdResultP7Vehicle", calls, none)
     call.open64(0x80, {{s5, 0x50}, {s1, 0x10}, {ra, 0x60}, {s4, 0x40}, {s3, 0x30}, {s2, 0x20}, {s0, 0}});
     // type: a0 Clappers
     {
-        const uint64_t a0Value = call.reg64(a0);
+        const uint64_t clappers = call.reg64(a0);
         as<ClappersClapperHitFrame>(call.sp())->savedF21 = f[21];
         as<ClappersClapperHitFrame>(call.sp())->savedF20 = f[20];
-        closed2 = as<Clappers>(static_cast<uint32_t>(a0Value))->closed;
+        closed2 = as<Clappers>(static_cast<uint32_t>(clappers))->closed;
         call.leave(v0, closed2);
-        call.leave64(s1, a0Value);
+        call.leave64(s1, clappers);
         call.leave(s5, 0);
     }
     if (wide(closed2) != 0)
@@ -969,10 +969,10 @@ TMB_ROUTINE(0x115910, "ClapperUpdate__8ClappersP7Vehicle", calls, none)
     // type: a0 Clappers
     {
         {
-            const uint64_t a0Value = call.reg64(a0);
-            closed2 = as<Clappers>(static_cast<uint32_t>(a0Value))->closed;
+            const uint64_t clappers = call.reg64(a0);
+            closed2 = as<Clappers>(static_cast<uint32_t>(clappers))->closed;
             const uint64_t a1Value = call.reg64(a1);
-            const uint64_t s0Value = a0Value;
+            const uint64_t s0Value = clappers;
             const uint64_t s1Value = a1Value;
             vehicle = static_cast<uint32_t>(s1Value);
             call.leave(v0, closed2);

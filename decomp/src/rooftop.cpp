@@ -2067,15 +2067,15 @@ afterRand2:
     if (call.callGuest(8, kParticleElectricArcPairs, kAfterParticleElectricArcPairs)) return;
 afterParticleElectricArcPairs:
     {
-        const uint64_t v0Value18 = call.reg64(v0);
+        const uint64_t handle3 = call.reg64(v0);
         // handle;
         const uint32_t v0Value19 = call.reg(s2) << 2;
         const uint32_t v0Value20 = v0Value19 + sym::handle.address;
-        element<&GameBss::handle>(v0Value20) = static_cast<uint32_t>(v0Value18);
+        element<&GameBss::handle>(v0Value20) = static_cast<uint32_t>(handle3);
         call.leave(v0, v0Value20);
         call.leave(v1, sym::handle.address);
         call.leave(a0, 0x500000);
-        call.leave64(s3, v0Value18);
+        call.leave64(s3, handle3);
     }
     if (call.callGuest(8, kRand21d228, kAfterRand3)) return;
 afterRand3:

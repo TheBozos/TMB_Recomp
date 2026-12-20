@@ -968,9 +968,9 @@ TMB_ROUTINE(0x1fdc58, "viewToggleRearViewConfig__Fv", calls, none)
         const uint32_t config = sdata->viewRearViewConfig;
         call.open64(0x10, {{ra, 0}});
         {
-            const uint32_t v0Value = config == 0;
-            sdata->viewRearViewConfig = v0Value;
-            call.leave(v0, v0Value);
+            const uint32_t viewRearViewConfig = config == 0;
+            sdata->viewRearViewConfig = viewRearViewConfig;
+            call.leave(v0, viewRearViewConfig);
             call.leave(a0, 1);
             call.leave(a1, 0);
         }
@@ -1331,10 +1331,10 @@ dbSet:
     {
         const uint64_t v0Value = 0x3f800000ull << 16;
         const uint64_t v0Value2 = v0Value | 0x8000ull;
-        const uint64_t v0Value3 = v0Value2 << 16;
-        as<IncognitoEntertainmentGs>(call.reg(s4))->clear1Rgbaq = v0Value3;
-        as<IncognitoEntertainmentGs>(call.reg(s4))->clear0Rgbaq = v0Value3;
-        call.leave64(v0, v0Value3);
+        const uint64_t clear1Rgbaq = v0Value2 << 16;
+        as<IncognitoEntertainmentGs>(call.reg(s4))->clear1Rgbaq = clear1Rgbaq;
+        as<IncognitoEntertainmentGs>(call.reg(s4))->clear0Rgbaq = clear1Rgbaq;
+        call.leave64(v0, clear1Rgbaq);
     }
     goto rectangles;
 background:
@@ -1390,10 +1390,10 @@ storeBackground:
         const uint64_t v0Value5 = v0Value4 | a2Value3;
         const uint64_t t0Value2 = call.reg64(t0) << 24;
         const uint64_t a0Value2 = t0Value << 24;
-        const uint64_t v1Value5 = v1Value4 | t0Value2;
-        const uint64_t v0Value6 = v0Value5 | a0Value2;
-        as<IncognitoEntertainmentGs>(call.reg(s4))->clear0Rgbaq = v1Value5;
-        as<IncognitoEntertainmentGs>(call.reg(s4))->clear1Rgbaq = v0Value6;
+        const uint64_t clear0Rgbaq = v1Value4 | t0Value2;
+        const uint64_t clear1Rgbaq2 = v0Value5 | a0Value2;
+        as<IncognitoEntertainmentGs>(call.reg(s4))->clear0Rgbaq = clear0Rgbaq;
+        as<IncognitoEntertainmentGs>(call.reg(s4))->clear1Rgbaq = clear1Rgbaq2;
     }
 rectangles:
     {
@@ -1446,32 +1446,32 @@ rectangles:
         const uint64_t t7Value2 = t7Value | a1Value5;
         const uint64_t t0Value3 = wide(offsetX3) | v1Value8;
         const uint64_t t4Value2 = t4Value | v0Value9;
-        const uint64_t s1Value2 = s1Value | s2Value3;
-        const uint64_t s0Value3 = s0Value2 | t6Value2;
-        const uint64_t t5Value2 = t5Value | t7Value2;
-        const uint64_t t0Value4 = t0Value3 | t4Value2;
-        as<IncognitoEntertainmentGs>(call.reg(s4))->draw01Scissor = s1Value2;
-        as<IncognitoEntertainmentGs>(call.reg(s4))->draw11Scissor = s0Value3;
+        const uint64_t draw01Scissor = s1Value | s2Value3;
+        const uint64_t draw11Scissor = s0Value2 | t6Value2;
+        const uint64_t draw02Scissor = t5Value | t7Value2;
+        const uint64_t draw12Scissor = t0Value3 | t4Value2;
+        as<IncognitoEntertainmentGs>(call.reg(s4))->draw01Scissor = draw01Scissor;
+        as<IncognitoEntertainmentGs>(call.reg(s4))->draw11Scissor = draw11Scissor;
         f[13] = std::bit_cast<uint32_t>(as<ViewDefRec>(viewportDefSaved + 0x20)->word);
         f[12] = std::bit_cast<uint32_t>(as<ViewDefRec>(viewportDefSaved)->word);
-        as<IncognitoEntertainmentGs>(call.reg(s4))->draw12Scissor = t0Value4;
-        as<IncognitoEntertainmentGs>(call.reg(s4))->draw02Scissor = t5Value2;
+        as<IncognitoEntertainmentGs>(call.reg(s4))->draw12Scissor = draw12Scissor;
+        as<IncognitoEntertainmentGs>(call.reg(s4))->draw02Scissor = draw02Scissor;
         call.leave64(v0, v0Value9);
         call.leave64(v1, v1Value8);
         call.leave64(a0, s2Value);
         call.leave64(a1, a1Value5);
         call.leave64(a2, a2Value6);
         call.leave64(a3, a3Value4);
-        call.leave64(t0, t0Value4);
+        call.leave64(t0, draw12Scissor);
         call.leave64(t1, t1Value6);
         call.leave64(t2, t2Value7);
         call.leave64(t3, t3Value3);
         call.leave64(t4, t4Value2);
-        call.leave64(t5, t5Value2);
+        call.leave64(t5, draw02Scissor);
         call.leave64(t6, t6Value2);
         call.leave64(t7, t7Value2);
-        call.leave64(s0, s0Value3);
-        call.leave64(s1, s1Value2);
+        call.leave64(s0, draw11Scissor);
+        call.leave64(s1, draw01Scissor);
         call.leave64(s2, s2Value3);
     }
     finish();
@@ -1497,7 +1497,7 @@ TMB_WAITS(0x1fca00);
 // cs, s2 its matrix, s4 ctx + 0x30, s3 view * 0x40, f20 1 - blend (saved at sp+0xa0).
 TMB_ROUTINE(0x1fccb8, "viewUpdate__Fi", calls, none)
 {
-    uint64_t a0Value;
+    uint64_t viewCurView;
     uint32_t s7Value;
     uint32_t v1Value3;
     uint32_t viewInfo4;
@@ -1551,21 +1551,21 @@ TMB_ROUTINE(0x1fccb8, "viewUpdate__Fi", calls, none)
     call.open64(0xb0, {{fp, 0x80}, {s7, 0x70}, {s1, 0x10}, {ra, 0x90}, {s6, 0x60}, {s5, 0x50}, {s4, 0x40}, {s3, 0x30}, {s2, 0x20}, {s0, 0}});
     {
         // viewInfo;
-        a0Value = call.reg64(a0);
-        const uint32_t v1Value = static_cast<uint32_t>(a0Value) << 4;
+        viewCurView = call.reg64(a0);
+        const uint32_t v1Value = static_cast<uint32_t>(viewCurView) << 4;
         s7Value = v1Value + sym::viewInfo.address;
         call.leave(v0, sym::viewInfo.address);
         call.leave(v1, v1Value);
         call.leave(a0, 0xf0);
         call.leave(s7, s7Value);
-        call.leave64(fp, a0Value);
+        call.leave64(fp, viewCurView);
     }
-    call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, static_cast<uint32_t>(a0Value), 0xf0u));
+    call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, static_cast<uint32_t>(viewCurView), 0xf0u));
     {
         // worldCtx;
         const uint32_t s1Value = call.reg(a0) + sym::worldCtx.address;
         as<ViewUpdateFrame>(call.sp())->savedF20 = f[20];
-        sdata->viewCurView = static_cast<uint32_t>(a0Value);
+        sdata->viewCurView = static_cast<uint32_t>(viewCurView);
         const uint32_t viewInfo2 = element<&GameData::viewInfo>(s7Value + 0x8);
         const uint32_t v1Value2 = viewInfo2 - 0xe;
         v1Value3 = wide(v1Value2) < 0x2ull;
@@ -1813,24 +1813,24 @@ packetSet:
         f[4] = sdata->viewAmbientBlue;
         f[6] = bozo::fadd(ctx, f[6], f[0]);
         f[7] = bozo::fadd(ctx, f[7], f[1]);
-        const uint32_t v0Value = 0x2336d8u;
-        // type: v0Value Vu1Constants 0x36d8
+        const uint32_t vu1Constants = 0x2336d8u;
+        // type: vu1Constants Vu1Constants 0x36d8
         f[2] = bozo::fadd(ctx, f[2], f[8]);
-        const uint32_t v1Value4 = 0x230000u;
-        // type: v1Value4 Vu1Constants
+        const uint32_t vu1Constants2 = 0x230000u;
+        // type: vu1Constants2 Vu1Constants
         f[9] = bozo::fmul(ctx, f[9], f[3]);
-        as<Vu1Constants>(v0Value - 0x36d8)->ambientRed = f[6];
+        as<Vu1Constants>(vu1Constants - 0x36d8)->ambientRed = f[6];
         f[4] = bozo::fmul(ctx, f[4], f[3]);
-        as<Vu1Constants>(v0Value - 0x36d8)->ambientGreen = f[7];
+        as<Vu1Constants>(vu1Constants - 0x36d8)->ambientGreen = f[7];
         f[10] = bozo::fmul(ctx, f[10], f[3]);
-        as<Vu1Constants>(v0Value - 0x36d8)->ambientBlue = f[2];
-        const uint32_t s6Value = v1Value4 + 0x50;
-        call.write<uint32_t>(v1Value4 + 0x50, f[9]);
+        as<Vu1Constants>(vu1Constants - 0x36d8)->ambientBlue = f[2];
+        const uint32_t s6Value = vu1Constants2 + 0x50;
+        call.write<uint32_t>(vu1Constants2 + 0x50, f[9]);
         call.write<uint32_t>(s6Value + 8, f[4]);
         call.write<uint32_t>(s6Value + 4, f[10]);
         call.leave(at, 0x3f800000);
-        call.leave(v0, v0Value);
-        call.leave(v1, v1Value4);
+        call.leave(v0, vu1Constants);
+        call.leave(v1, vu1Constants2);
         call.leave(a0, sym::s_viewAmbientVolGreen.address);
         call.leave(a1, a1Value7);
         call.leave(s0, s0Value2);

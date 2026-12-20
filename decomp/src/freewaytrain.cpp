@@ -472,12 +472,12 @@ TMB_ROUTINE(0x12e8b0, "blowUpCar__15FreewayTrainCarP9_hierheadfP8_fvectori", cal
     }
     call.open64(0x30, {{s1, 0x10}, {s0, 0}, {ra, 0x20}});
     {
-        const uint64_t a0Value = call.reg64(a0);
-        state = as<FreewayTrainCar>(static_cast<uint32_t>(a0Value))->state;
+        const uint64_t freewayTrainCar = call.reg64(a0);
+        state = as<FreewayTrainCar>(static_cast<uint32_t>(freewayTrainCar))->state;
         const uint64_t a3Value = call.reg64(a3);
         call.leave(v0, 2);
         call.leave(v1, state);
-        call.leave64(s0, a0Value);
+        call.leave64(s0, freewayTrainCar);
         call.leave64(s1, a3Value);
     }
     if (wide(state) != 2ull)
@@ -565,10 +565,10 @@ TMB_ROUTINE(0x12e968, "initAfter__15FreewayTrainCar", calls, none)
     call.open64(0x20, {{s0, 0}, {ra, 0x10}});
     {
         {
-            const uint64_t a0Value = call.reg64(a0);
-            hier = as<FreewayTrainCar>(static_cast<uint32_t>(a0Value))->hier;
+            const uint64_t freewayTrainCar = call.reg64(a0);
+            hier = as<FreewayTrainCar>(static_cast<uint32_t>(freewayTrainCar))->hier;
             const uint32_t a1Value2 = hier;
-            const uint64_t s0Value = a0Value;
+            const uint64_t s0Value = freewayTrainCar;
             self = static_cast<uint32_t>(s0Value);
             call.leave(a1, a1Value2);
             call.leave64(s0, s0Value);
@@ -594,18 +594,18 @@ haveHier:
     {
         const uint32_t a0Value2 = self + 0x10;
         f[12] = 0;
-        const uint32_t v0Value = call.read<uint32_t>(call.reg(v1) + 0xcc);
+        const uint32_t cs = call.read<uint32_t>(call.reg(v1) + 0xcc);
         f[13] = f[12];
         f[14] = f[12];
-        const uint32_t v1Value = call.read<uint32_t>(v0Value + 0xc);
-        as<FreewayTrainCar>(self)->cs = v0Value;
+        const uint32_t epNode = call.read<uint32_t>(cs + 0xc);
+        as<FreewayTrainCar>(self)->cs = cs;
         as<HierCsPool>(call.reg(a1))->drawMe = 0;
-        as<HierCsPool>(call.reg(a1))->epNode = v1Value;
+        as<HierCsPool>(call.reg(a1))->epNode = epNode;
         const uint32_t hierCsPool = as<FreewayTrainCar>(self)->hier;
         // type: hierCsPool HierCsPool
         as<HierCsPool>(hierCsPool)->collideMe = 0;
         call.leave(v0, hierCsPool);
-        call.leave(v1, v1Value);
+        call.leave(v1, epNode);
         call.leave(a0, a0Value2);
     }
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector)) return;
@@ -668,14 +668,14 @@ TMB_ROUTINE(0x12e788, "finishExplosion__15FreewayTrainCarP8_fvectorb", calls, no
     call.open64(0x80, {{s3, 0x50}, {s2, 0x40}, {s1, 0x30}, {s0, 0x20}, {ra, 0x60}});
     {
         const uint64_t a1Value = call.reg64(a1);
-        const uint64_t a0Value = call.reg64(a0);
+        const uint64_t freewayTrainCar = call.reg64(a0);
         const uint64_t a0Value2 = call.reg64(sp);
         as<FreewayTrainCarFinishExplosionFrame>(call.sp())->savedF20 = f[20];
         const uint64_t a2Value = call.reg64(a2);
         f[20] = 0;
-        const uint32_t hierCsPool = as<FreewayTrainCar>(static_cast<uint32_t>(a0Value))->hier;
+        const uint32_t hierCsPool = as<FreewayTrainCar>(static_cast<uint32_t>(freewayTrainCar))->hier;
         // type: hierCsPool HierCsPool
-        as<FreewayTrainCar>(static_cast<uint32_t>(a0Value))->state = 2u;
+        as<FreewayTrainCar>(static_cast<uint32_t>(freewayTrainCar))->state = 2u;
         f[12] = f[20];
         as<HierCsPool>(hierCsPool)->drawMe = 0;
         f[13] = f[20];
@@ -684,7 +684,7 @@ TMB_ROUTINE(0x12e788, "finishExplosion__15FreewayTrainCarP8_fvectorb", calls, no
         call.leave(v1, 2);
         call.leave64(a0, a0Value2);
         call.leave64(s0, a2Value);
-        call.leave64(s2, a0Value);
+        call.leave64(s2, freewayTrainCar);
         call.leave64(s3, a1Value);
     }
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector)) return;
@@ -851,14 +851,14 @@ TMB_ROUTINE(0x12e408, "update__15FreewayTrainCar", calls, none)
     }
     call.open64(0xd0, {{s2, 0x80}, {ra, 0xa0}, {s3, 0x90}, {s1, 0x70}, {s0, 0x60}});
     {
-        const uint64_t a0Value = call.reg64(a0);
+        const uint64_t freewayTrainCar = call.reg64(a0);
         as<FreewayTrainCarUpdateFrame>(call.sp())->savedF22 = f[22];
         as<FreewayTrainCarUpdateFrame>(call.sp())->savedF21 = f[21];
         as<FreewayTrainCarUpdateFrame>(call.sp())->savedF20 = f[20];
-        state = as<FreewayTrainCar>(static_cast<uint32_t>(a0Value))->state;
+        state = as<FreewayTrainCar>(static_cast<uint32_t>(freewayTrainCar))->state;
         call.leave(v0, 1);
         call.leave(v1, state);
-        call.leave64(s2, a0Value);
+        call.leave64(s2, freewayTrainCar);
     }
     if (wide(state) != 0)
         goto checkBlown;
@@ -1170,10 +1170,10 @@ afterFinishExplosion:
     call.leave(a1, as<FreewayTrainCar>(call.reg(s2))->frames);
 countFrame:
     {
-        const uint32_t v0Value7 = call.reg(a1) + 1;
-        as<FreewayTrainCar>(call.reg(s2))->frames = v0Value7;
+        const uint32_t frames2 = call.reg(a1) + 1;
+        as<FreewayTrainCar>(call.reg(s2))->frames = frames2;
         const uint64_t savedRa = as<FreewayTrainCarUpdateFrame>(call.sp())->savedRa;
-        call.leave(v0, v0Value7);
+        call.leave(v0, frames2);
         call.leave64(ra, savedRa);
     }
 done:

@@ -352,14 +352,14 @@ TMB_ROUTINE(0x1ecf60, "__9RigidBody", calls, none)
         call.open64(0x30, {{s0, 0}, {s1, 0x10}, {ra, 0x20}});
         {
             {
-                const uint64_t a0Value = call.reg64(a0);
-                const uint32_t s1Value = static_cast<uint32_t>(a0Value) + 0x10;
-                as<RigidBody>(static_cast<uint32_t>(a0Value))->invMass = 0;
-                as<RigidBody>(static_cast<uint32_t>(a0Value))->frame = 0;
-                f[12] = as<RigidBody>(static_cast<uint32_t>(a0Value))->invMass;
+                const uint64_t rigidBody = call.reg64(a0);
+                const uint32_t s1Value = static_cast<uint32_t>(rigidBody) + 0x10;
+                as<RigidBody>(static_cast<uint32_t>(rigidBody))->invMass = 0;
+                as<RigidBody>(static_cast<uint32_t>(rigidBody))->frame = 0;
+                f[12] = as<RigidBody>(static_cast<uint32_t>(rigidBody))->invMass;
                 f[13] = f[12];
                 f[14] = f[12];
-                const uint64_t s0Value = a0Value;
+                const uint64_t s0Value = rigidBody;
                 self = static_cast<uint32_t>(s0Value);
                 call.leave(a0, s1Value);
                 call.leave64(s0, s0Value);
@@ -403,11 +403,11 @@ TMB_ROUTINE(0x1ed018, "setTrans__9RigidBodyR8_fvector", calls, none)
         {
             {
                 const uint64_t a1Value = call.reg64(a1);
-                const uint64_t a0Value = call.reg64(a0);
-                const uint32_t s1Value = static_cast<uint32_t>(a0Value) + 0x40;
+                const uint64_t rigidBody = call.reg64(a0);
+                const uint32_t s1Value = static_cast<uint32_t>(rigidBody) + 0x40;
                 const uint32_t a0Value2 = call.sp();
-                const uint32_t a2Value = as<RigidBody>(static_cast<uint32_t>(a0Value))->frame + 0x10;
-                const uint64_t s0Value = a0Value;
+                const uint32_t a2Value = as<RigidBody>(static_cast<uint32_t>(rigidBody))->frame + 0x10;
+                const uint64_t s0Value = rigidBody;
                 self = static_cast<uint32_t>(s0Value);
                 const uint64_t s2Value = a1Value;
                 call.leave(a0, a0Value2);
@@ -965,16 +965,16 @@ TMB_ROUTINE(0x1edf78, "computeAuxiliarys__9RigidBody", calls, none)
         call.open64(0xa0, {{s4, 0x80}, {s3, 0x70}, {s2, 0x60}, {s1, 0x50}, {s0, 0x40}, {ra, 0x90}});
         {
             {
-                const uint64_t a0Value = call.reg64(a0);
-                const uint32_t a0Value2 = static_cast<uint32_t>(a0Value) + 0xb0;
-                const uint32_t a1Value = static_cast<uint32_t>(a0Value) + 0x50;
-                const uint32_t v0Value = as<CorpseStrategy_s_corpsePool>(static_cast<uint32_t>(a0Value))->corpses[0].frame;
-                const uint32_t s2Value = static_cast<uint32_t>(a0Value) + 0x70;
-                f[12] = as<CorpseStrategy_s_corpsePool>(static_cast<uint32_t>(a0Value))->corpses[0].invMass;
-                const uint32_t s3Value = static_cast<uint32_t>(a0Value) + 0x60;
+                const uint64_t corpseStrategy_s_corpsePool = call.reg64(a0);
+                const uint32_t a0Value2 = static_cast<uint32_t>(corpseStrategy_s_corpsePool) + 0xb0;
+                const uint32_t a1Value = static_cast<uint32_t>(corpseStrategy_s_corpsePool) + 0x50;
+                const uint32_t v0Value = as<CorpseStrategy_s_corpsePool>(static_cast<uint32_t>(corpseStrategy_s_corpsePool))->corpses[0].frame;
+                const uint32_t s2Value = static_cast<uint32_t>(corpseStrategy_s_corpsePool) + 0x70;
+                f[12] = as<CorpseStrategy_s_corpsePool>(static_cast<uint32_t>(corpseStrategy_s_corpsePool))->corpses[0].invMass;
+                const uint32_t s3Value = static_cast<uint32_t>(corpseStrategy_s_corpsePool) + 0x60;
                 const uint32_t s1Value = v0Value + 0x20;
-                const uint32_t s4Value = static_cast<uint32_t>(a0Value) + 0xc0;
-                const uint64_t s0Value = a0Value;
+                const uint32_t s4Value = static_cast<uint32_t>(corpseStrategy_s_corpsePool) + 0xc0;
+                const uint64_t s0Value = corpseStrategy_s_corpsePool;
                 self = static_cast<uint32_t>(s0Value);
                 call.leave(v0, v0Value);
                 call.leave(a0, a0Value2);
@@ -1422,16 +1422,16 @@ TMB_ROUTINE(0x1ede08, "resolveForces__9RigidBodyf", calls, none)
     call.open64(0x110, {{s5, 0xe0}, {s4, 0xd0}, {s3, 0xc0}, {s1, 0xa0}, {s0, 0x90}, {ra, 0xf0}, {s2, 0xb0}});
     {
         as<RigidBodyResolveForcesFrame>(call.sp())->savedF20 = f[20];
-        const uint64_t a0Value = call.reg64(a0);
+        const uint64_t corpseStrategy_s_corpsePool = call.reg64(a0);
         f[20] = f[12];
-        const uint32_t a1Value = static_cast<uint32_t>(a0Value) + 0xb0;
-        const uint32_t s2Value = as<CorpseStrategy_s_corpsePool>(static_cast<uint32_t>(a0Value))->corpses[0].frame;
+        const uint32_t a1Value = static_cast<uint32_t>(corpseStrategy_s_corpsePool) + 0xb0;
+        const uint32_t s2Value = as<CorpseStrategy_s_corpsePool>(static_cast<uint32_t>(corpseStrategy_s_corpsePool))->corpses[0].frame;
         const uint64_t a0Value2 = call.reg64(sp);
-        const uint32_t s5Value = static_cast<uint32_t>(a0Value) + 0x40;
+        const uint32_t s5Value = static_cast<uint32_t>(corpseStrategy_s_corpsePool) + 0x40;
         const uint32_t s2Value2 = s2Value + 0x20;
         call.leave64(a0, a0Value2);
         call.leave(a1, a1Value);
-        call.leave64(s0, a0Value);
+        call.leave64(s0, corpseStrategy_s_corpsePool);
         call.leave(s2, s2Value2);
         call.leave(s5, s5Value);
     }
@@ -1677,16 +1677,16 @@ afterMathfDotProduct1:
         f[26] = 0x3f800000u;
         const uint32_t s3Value = call.sp() + offsetof(RigidBodyResolveCollision2Frame, impulse);
         f[21] = as<CorpseStrategy_s_corpsePool>(call.reg(s4))->corpses[0].invMass;
-        const uint32_t v0Value = call.reg(s4) + 0x70;
+        const uint32_t inverseInertia = call.reg(s4) + 0x70;
         f[20] = bozo::fadd(ctx, f[20], f[26]);
         const uint64_t a1Value2 = call.reg64(sp);
         const uint64_t s1Value = call.reg64(s1);
-        as<RigidBodyResolveCollision2Frame>(call.sp())->inverseInertia = v0Value;
+        as<RigidBodyResolveCollision2Frame>(call.sp())->inverseInertia = inverseInertia;
         f[20] = f[20] ^ 0x80000000;
         f[23] = 0xbf800000u;
         f[20] = bozo::fmul(ctx, f[20], f[12]);
         call.leave(at, 0xbf800000u);
-        call.leave(v0, v0Value);
+        call.leave(v0, inverseInertia);
         call.leave(a0, s3Value);
         call.leave64(a1, a1Value2);
         call.leave64(a2, s1Value);

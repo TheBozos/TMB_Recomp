@@ -245,9 +245,9 @@ TMB_ROUTINE(0x1c1310, "dispCreate__FP8_Displayii", calls, none)
     {
         const uint32_t display = call.reg(s0);
         // type: display Display
-        const uint32_t v0Value = (as<Display>(display)->dispFb & 0xffff81ffu) | 0x1400;
-        as<Display>(display)->dispFb = v0Value;
-        call.leave(v0, v0Value);
+        const uint32_t dispFb = (as<Display>(display)->dispFb & 0xffff81ffu) | 0x1400;
+        as<Display>(display)->dispFb = dispFb;
+        call.leave(v0, dispFb);
         call.leave(v1, 0xffff81ffu);
     }
     call.close64(0x20, {{ra, 0x10}, {s0, 0}});
@@ -607,15 +607,15 @@ write:
     {
         const uint32_t chan2 = sdata->chan2;
         const uint32_t chan1 = sdata->chan1;
-        const uint32_t a0Value = call.reg(a2) + 0x4a30;
+        const uint32_t videoDec = call.reg(a2) + 0x4a30;
         const uint64_t v0Value = wide(chan2) << 1;
-        const uint32_t height2 = as<VideoDec>(a0Value)->height;
+        const uint32_t height2 = as<VideoDec>(videoDec)->height;
         const uint64_t v1Value = wide(chan1) | v0Value;
         const uint32_t width = as<VideoDec>(call.reg(a2) + 0x4a30)->width;
         const uint64_t v1Value2 = v1Value | 0xff00ull;
         call.leave(v0, 0x12000000);
         call.leave64(v1, v1Value2);
-        call.leave(a0, a0Value);
+        call.leave(a0, videoDec);
         call.leave(a1, 0xff00);
         call.leave(a2, width);
         call.leave(t0, height2);
@@ -726,11 +726,11 @@ TMB_ROUTINE(0x1c1a58, "blitLastMovieFrame__Fv", calls, none)
         const uint64_t v0Value = call.reg64(v0) >> 13;
         const uint64_t v0Value2 = v0Value & 0x1ull;
         const uint64_t v0Value3 = v0Value2 << 32;
-        const uint64_t v0Value4 = static_cast<uint64_t>(static_cast<int64_t>(v0Value3) >> 32);
-        sdata->isUp = static_cast<uint32_t>(v0Value4);
+        const uint64_t isUp = static_cast<uint64_t>(static_cast<int64_t>(v0Value3) >> 32);
+        sdata->isUp = static_cast<uint32_t>(isUp);
         as<VoBuf>(call.reg(s0))->write = call.reg(a2);
         as<VoBuf>(call.reg(s0))->count = 5u;
-        call.leave64(v0, v0Value4);
+        call.leave64(v0, isUp);
         call.leave(v1, 5);
         call.leave(a0, sym::videoDec.address);
         call.leave(a1, 0);
@@ -851,11 +851,11 @@ TMB_ROUTINE(0x1c1890, "vblankHandler__Fi", calls, none)
         const uint64_t v1Value = call.reg64(v1) >> kFieldBit;
         const uint64_t v1Value2 = v1Value & 0x1ull;
         const uint64_t v1Value3 = v1Value2 << 32;
-        const uint64_t v1Value4 = static_cast<uint64_t>(static_cast<int64_t>(v1Value3) >> 32);
-        sdata->isUp = static_cast<uint32_t>(v1Value4);
+        const uint64_t isUp = static_cast<uint64_t>(static_cast<int64_t>(v1Value3) >> 32);
+        sdata->isUp = static_cast<uint32_t>(isUp);
         isCountVblank = sdata->isCountVblank;
         call.leave(v0, isCountVblank);
-        call.leave64(v1, v1Value4);
+        call.leave64(v1, isUp);
         call.leave(a0, 1);
     }
     if (wide(isCountVblank) == 0)

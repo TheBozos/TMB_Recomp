@@ -185,10 +185,10 @@ TMB_ROUTINE(0x1397b0, "clearWaypoints__7Highway", calls, none)
     case 0:
         call.open64(0x40, {{s0, 0}, {ra, 0x30}, {s2, 0x20}, {s1, 0x10}});
         {
-            const uint64_t a0Value = call.reg64(a0);
-            waypointCount = as<Highway>(static_cast<uint32_t>(a0Value))->waypointCount;
+            const uint64_t highway = call.reg64(a0);
+            waypointCount = as<Highway>(static_cast<uint32_t>(highway))->waypointCount;
             call.leave(v1, waypointCount);
-            call.leave64(s0, a0Value);
+            call.leave64(s0, highway);
         }
         if (waypointCount == 0)
             goto done;
@@ -309,10 +309,10 @@ TMB_ROUTINE(0x139890, "setRoadblock__7Highwayi", calls, none)
             const uint32_t highway = self + (as<Highway>(self)->roadblockCount << 2);
             // type: highway Highway
             as<Highway>(highway)->roadblocks[0] = call.reg(s1);
-            const uint32_t v1Value = as<Highway>(self)->roadblockCount + 1;
-            as<Highway>(self)->roadblockCount = v1Value;
+            const uint32_t roadblockCount = as<Highway>(self)->roadblockCount + 1;
+            as<Highway>(self)->roadblockCount = roadblockCount;
             call.leave(v0, highway);
-            call.leave(v1, v1Value);
+            call.leave(v1, roadblockCount);
         }
     }
     call.close64(0x30, {{ra, 0x20}, {s1, 0x10}, {s0, 0}});

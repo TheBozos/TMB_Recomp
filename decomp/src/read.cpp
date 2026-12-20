@@ -56,11 +56,11 @@ TMB_ROUTINE(0x1ec3e8, "pcmCallback__FP7sceMpegP16sceMpegCbDataStrPv", calls, non
     {
         const uint64_t a3Value = call.reg64(sp) | 0x8ull;
         const uint64_t a2Value = call.reg64(a2);
-        const uint32_t v0Value = static_cast<uint32_t>(a2Value) + 0x50000u;
-        // type: v0Value ReadBuf 0x50000
+        const uint32_t readBuf = static_cast<uint32_t>(a2Value) + 0x50000u;
+        // type: readBuf ReadBuf 0x50000
         const uint32_t len = as<SceMpegCbDataStr>(call.reg(a1))->len;
         const uint64_t a2Value2 = call.reg64(sp) | 0x4ull;
-        const uint32_t size = std::bit_cast<uint32_t>(as<ReadBuf>(v0Value - 0x50000)->size);
+        const uint32_t size = std::bit_cast<uint32_t>(as<ReadBuf>(readBuf - 0x50000)->size);
         const uint64_t t0Value = call.reg64(sp) | 0xcull;
         const uint32_t data = as<SceMpegCbDataStr>(call.reg(a1))->data;
         s1Value = len - 0x4;

@@ -102,17 +102,17 @@ TMB_ROUTINE(0x201708, "skeletonPush__FPP9_hierheadsPA3_A3_f", calls, none)
         // type: entry SkeletonStackEntry
         const uint32_t t0Value = sym::animMatStack;
         const uint32_t v0Value = index << 6;
-        const uint32_t a3Value = call.read<uint16_t>(sym::curStackIndex);
+        const uint32_t stackIndex = call.read<uint16_t>(sym::curStackIndex);
         as<SkeletonStackEntry>(entry)->nodes = static_cast<uint16_t>(call.reg(a1));
         as<SkeletonStackEntry>(entry)->heads = call.reg(a0);
         const uint64_t a2Value = call.reg64(a2);
         const uint32_t a0Value = (index << 6) + sym::animMatStack;
-        as<SkeletonStackEntry>(entry)->stackIndex = static_cast<uint16_t>(a3Value);
+        as<SkeletonStackEntry>(entry)->stackIndex = static_cast<uint16_t>(stackIndex);
         call.leave(v0, v0Value);
         call.leave(v1, entry);
         call.leave(a0, a0Value);
         call.leave64(a1, a2Value);
-        call.leave(a3, a3Value);
+        call.leave(a3, stackIndex);
         call.leave(t0, t0Value);
     }
     call.jumpGuest(kCopyMatrix);
@@ -227,24 +227,24 @@ afterMathfUnitMatrix1:
     if (call.callGuest(8, kSkeletonPush, kAfterSkeletonPush1)) return;
 afterSkeletonPush1:
     {
-        const uint32_t v0Value = call.sp() + offsetof(SkeletonTraverseFrame, negAngle0);
-        const uint32_t v1Value = call.reg(fp) + 8;
-        as<SkeletonTraverseFrame>(call.sp())->anglesPtr = v0Value;
-        as<SkeletonTraverseFrame>(call.sp())->skinIndexBase = v1Value;
-        const uint32_t s0Value = call.reg(s0) << 2;
-        const uint32_t a0Value3 = call.sp() + offsetof(SkeletonTraverseFrame, rootMatrixPosition);
-        const uint32_t v0Value2 = call.sp() + offsetof(SkeletonTraverseFrame, poppedEntry);
-        const uint32_t v1Value2 = call.sp() + offsetof(SkeletonTraverseFrame, poppedNode);
-        as<SkeletonTraverseFrame>(call.sp())->setOffset = s0Value;
+        const uint32_t anglesPtr = call.sp() + offsetof(SkeletonTraverseFrame, negAngle0);
+        const uint32_t skinIndexBase5 = call.reg(fp) + 8;
+        as<SkeletonTraverseFrame>(call.sp())->anglesPtr = anglesPtr;
+        as<SkeletonTraverseFrame>(call.sp())->skinIndexBase = skinIndexBase5;
+        const uint32_t setOffset5 = call.reg(s0) << 2;
+        const uint32_t rootPosition = call.sp() + offsetof(SkeletonTraverseFrame, rootMatrixPosition);
+        const uint32_t poppedEntryPtr = call.sp() + offsetof(SkeletonTraverseFrame, poppedEntry);
+        const uint32_t poppedNodePtr = call.sp() + offsetof(SkeletonTraverseFrame, poppedNode);
+        as<SkeletonTraverseFrame>(call.sp())->setOffset = setOffset5;
         const uint32_t s7Value = call.sp() + offsetof(SkeletonTraverseFrame, boundRotation);
         const uint32_t s2Value = call.sp() + offsetof(SkeletonTraverseFrame, jointMatrix);
-        as<SkeletonTraverseFrame>(call.sp())->rootPosition = a0Value3;
-        as<SkeletonTraverseFrame>(call.sp())->poppedEntryPtr = v0Value2;
-        as<SkeletonTraverseFrame>(call.sp())->poppedNodePtr = v1Value2;
-        call.leave(v0, v0Value2);
-        call.leave(v1, v1Value2);
-        call.leave(a0, a0Value3);
-        call.leave(s0, s0Value);
+        as<SkeletonTraverseFrame>(call.sp())->rootPosition = rootPosition;
+        as<SkeletonTraverseFrame>(call.sp())->poppedEntryPtr = poppedEntryPtr;
+        as<SkeletonTraverseFrame>(call.sp())->poppedNodePtr = poppedNodePtr;
+        call.leave(v0, poppedEntryPtr);
+        call.leave(v1, poppedNodePtr);
+        call.leave(a0, rootPosition);
+        call.leave(s0, setOffset5);
         call.leave(s2, s2Value);
         call.leave(s5, 1);
         call.leave(s7, s7Value);
@@ -530,9 +530,9 @@ afterMathfAddVector1:
 afterMathfMulMatrix5:
     {
         const uint32_t skinIndexBase = as<SkeletonTraverseFrame>(call.sp())->skinIndexBase;
-        const uint32_t v0Value6 = skinIndexBase + call.reg(s6);
-        skinIndex = static_cast<uint64_t>(static_cast<int8_t>(std::bit_cast<uint8_t>(as<Skeleton>(v0Value6 - 0x8)->skinIndex)));
-        call.leave(v0, v0Value6);
+        const uint32_t skeleton2 = skinIndexBase + call.reg(s6);
+        skinIndex = static_cast<uint64_t>(static_cast<int8_t>(std::bit_cast<uint8_t>(as<Skeleton>(skeleton2 - 0x8)->skinIndex)));
+        call.leave(v0, skeleton2);
         call.leave(v1, skinIndexBase);
     }
     {
@@ -588,10 +588,10 @@ copyParent:
 afterMathfCopyMatrix3:
     {
         const uint32_t skinIndexBase2 = as<SkeletonTraverseFrame>(call.sp())->skinIndexBase;
-        const uint32_t v0Value7 = skinIndexBase2 + call.reg(s6);
-        // type: v0Value7 Skeleton 0x8
-        skinIndex2 = static_cast<uint64_t>(static_cast<int8_t>(std::bit_cast<uint8_t>(as<Skeleton>(v0Value7 - 0x8)->skinIndex)));
-        call.leave(v0, v0Value7);
+        const uint32_t skeleton3 = skinIndexBase2 + call.reg(s6);
+        // type: skeleton3 Skeleton 0x8
+        skinIndex2 = static_cast<uint64_t>(static_cast<int8_t>(std::bit_cast<uint8_t>(as<Skeleton>(skeleton3 - 0x8)->skinIndex)));
+        call.leave(v0, skeleton3);
         call.leave(v1, skinIndexBase2);
     }
     {
@@ -658,9 +658,9 @@ afterMathfAddVector2:
 afterMathfMulMatrix8:
     {
         const uint32_t skinIndexBase3 = as<SkeletonTraverseFrame>(call.sp())->skinIndexBase;
-        const uint32_t v0Value9 = skinIndexBase3 + call.reg(s6);
-        skinIndex3 = static_cast<uint64_t>(static_cast<int8_t>(std::bit_cast<uint8_t>(as<Skeleton>(v0Value9 - 0x8)->skinIndex)));
-        call.leave(v0, v0Value9);
+        const uint32_t skeleton4 = skinIndexBase3 + call.reg(s6);
+        skinIndex3 = static_cast<uint64_t>(static_cast<int8_t>(std::bit_cast<uint8_t>(as<Skeleton>(skeleton4 - 0x8)->skinIndex)));
+        call.leave(v0, skeleton4);
         call.leave(v1, skinIndexBase3);
     }
     {
@@ -716,9 +716,9 @@ multiplyNode:
 afterMathfMulMatrix10:
     {
         const uint32_t skinIndexBase4 = as<SkeletonTraverseFrame>(call.sp())->skinIndexBase;
-        const uint32_t v0Value10 = skinIndexBase4 + call.reg(s6);
-        skinIndex4 = static_cast<uint64_t>(static_cast<int8_t>(std::bit_cast<uint8_t>(as<Skeleton>(v0Value10 - 0x8)->skinIndex)));
-        call.leave(v0, v0Value10);
+        const uint32_t skeleton = skinIndexBase4 + call.reg(s6);
+        skinIndex4 = static_cast<uint64_t>(static_cast<int8_t>(std::bit_cast<uint8_t>(as<Skeleton>(skeleton - 0x8)->skinIndex)));
+        call.leave(v0, skeleton);
         call.leave(v1, skinIndexBase4);
     }
     {

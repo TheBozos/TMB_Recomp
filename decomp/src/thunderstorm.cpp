@@ -182,7 +182,7 @@ TMB_ROUTINE(0x189160, "thunderstormUpdate__Fv", calls, none)
     uint32_t v0Value16;
     uint32_t v0Value19;
     uint64_t v0Value21;
-    uint32_t v1Value;
+    uint32_t lightningStrikeTime2;
     enum
     {
         at = 1, v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8, t1 = 9, t2 = 10, s0 = 16, s1 = 17, s2 = 18, s3 = 19, s4 = 20, s5 = 21, s6 = 22, sp = 29, ra = 31
@@ -248,7 +248,7 @@ TMB_ROUTINE(0x189160, "thunderstormUpdate__Fv", calls, none)
     call.leave(sp, call.sp() - 0xb0);
     {
         as<ThunderstormUpdateFrame>(call.sp())->savedS2 = call.reg64(s2);
-        const uint32_t v0Value = call.reg(v0) + 1;
+        const uint32_t shapeCount2 = call.reg(v0) + 1;
         thunderstormHandle = sdata->ThunderstormHandle;
         as<ThunderstormUpdateFrame>(call.sp())->savedRa = call.reg64(ra);
         as<ThunderstormUpdateFrame>(call.sp())->savedS6 = call.reg64(s6);
@@ -257,8 +257,8 @@ TMB_ROUTINE(0x189160, "thunderstormUpdate__Fv", calls, none)
         as<ThunderstormUpdateFrame>(call.sp())->savedS3 = call.reg64(s3);
         as<ThunderstormUpdateFrame>(call.sp())->savedS1 = call.reg64(s1);
         as<ThunderstormUpdateFrame>(call.sp())->savedS0 = call.reg64(s0);
-        sdata->shapeCount = v0Value;
-        call.leave(v0, v0Value);
+        sdata->shapeCount = shapeCount2;
+        call.leave(v0, shapeCount2);
         call.leave(a0, thunderstormHandle);
         call.leave(s2, 0xffffffffu);
     }
@@ -271,11 +271,11 @@ afterParticleGetParticle1:
 afterTimerGetFieldsLastFrame:
     {
         const uint32_t lightningStrikeTime = sdata->LightningStrikeTime;
-        v1Value = lightningStrikeTime - call.reg(v0);
-        sdata->LightningStrikeTime = v1Value;
-        call.leave(v1, v1Value);
+        lightningStrikeTime2 = lightningStrikeTime - call.reg(v0);
+        sdata->LightningStrikeTime = lightningStrikeTime2;
+        call.leave(v1, lightningStrikeTime2);
     }
-    if (static_cast<int64_t>(wide(v1Value)) > 0)
+    if (static_cast<int64_t>(wide(lightningStrikeTime2)) > 0)
         goto afterTerminateCloudSound;
     {
         const uint32_t attachAt = as<Fx>(call.reg(s5))->attachAt;
@@ -306,18 +306,18 @@ afterMathfAddVector1:
 afterRandDelay:
     {
         const uint64_t v0Value2 = call.reg64(v0) & 0xffull;
-        const uint32_t v1Value2 = static_cast<uint32_t>(v0Value2) + 0x1f;
-        sdata->LightningStrikeTime = v1Value2;
+        const uint32_t lightningStrikeTime3 = static_cast<uint32_t>(v0Value2) + 0x1f;
+        sdata->LightningStrikeTime = lightningStrikeTime3;
         call.leave64(v0, v0Value2);
-        call.leave(v1, v1Value2);
+        call.leave(v1, lightningStrikeTime3);
     }
     if (call.callGuest(8, kRand21d228, kAfterRandDuration)) return;
 afterRandDuration:
     {
         const uint64_t v0Value3 = call.reg64(v0) & 0x1full;
-        const uint32_t v0Value4 = static_cast<uint32_t>(v0Value3) + 1;
-        sdata->LightningStrikeDuration = v0Value4;
-        call.leave(v0, v0Value4);
+        const uint32_t lightningStrikeDuration4 = static_cast<uint32_t>(v0Value3) + 1;
+        sdata->LightningStrikeDuration = lightningStrikeDuration4;
+        call.leave(v0, lightningStrikeDuration4);
     }
     if (call.callGuest(8, kRand21d228, kAfterRandGlow)) return;
 afterRandGlow:
@@ -325,10 +325,10 @@ afterRandGlow:
         const uint32_t lightningStrikeDuration = sdata->LightningStrikeDuration;
         const uint64_t v0Value5 = call.reg64(v0) & 0x1full;
         sdata->LightningStrikeTarget = 0;
-        const uint32_t v1Value3 = lightningStrikeDuration + static_cast<uint32_t>(v0Value5);
-        sdata->LightningStrikeCloudGlow = v1Value3;
+        const uint32_t lightningStrikeCloudGlow = lightningStrikeDuration + static_cast<uint32_t>(v0Value5);
+        sdata->LightningStrikeCloudGlow = lightningStrikeCloudGlow;
         call.leave64(v0, v0Value5);
-        call.leave(v1, v1Value3);
+        call.leave(v1, lightningStrikeCloudGlow);
     }
     if (call.callGuest(8, kRand21d228, kAfterRandShape)) return;
 afterRandShape:
@@ -364,13 +364,13 @@ afterRandPairColor:
         const uint64_t v0Value9 = call.reg64(v0) & 0xaaull;
         const uint32_t v0Value10 = static_cast<uint32_t>(v0Value9) << 24;
         const uint64_t v1Value4 = 0x8800000ull | 0x8080ull;
-        const uint64_t v0Value11 = wide(v0Value10) | v1Value4;
+        const uint64_t pairColorB = wide(v0Value10) | v1Value4;
         f[12] = 0x41200000u;
         f[13] = 0x3e000000u;
-        as<ThunderstormUpdateFrame>(call.sp())->pairColorB = static_cast<uint32_t>(v0Value11);
-        as<ThunderstormUpdateFrame>(call.sp())->pairColorA = static_cast<uint32_t>(v0Value11);
+        as<ThunderstormUpdateFrame>(call.sp())->pairColorB = static_cast<uint32_t>(pairColorB);
+        as<ThunderstormUpdateFrame>(call.sp())->pairColorA = static_cast<uint32_t>(pairColorB);
         call.leave(at, 0x3e000000);
-        call.leave64(v0, v0Value11);
+        call.leave64(v0, pairColorB);
         call.leave64(v1, v1Value4);
         call.leave(a0, 1);
     }
@@ -468,10 +468,10 @@ sendPairs:
     if (call.callGuest(8, kParticleGetParticle, kAfterParticleGetParticle2)) return;
 afterParticleGetParticle2:
     {
-        const uint64_t v0Value15 = call.reg64(v0);
-        count = as<Fx>(static_cast<uint32_t>(v0Value15))->count;
+        const uint64_t fx = call.reg64(v0);
+        count = as<Fx>(static_cast<uint32_t>(fx))->count;
         call.leave(v0, count);
-        call.leave64(a0, v0Value15);
+        call.leave64(a0, fx);
         call.leave(a1, 0);
     }
     if (static_cast<int64_t>(wide(count)) <= 0)
@@ -553,10 +553,10 @@ afterRandFlicker:
         const uint32_t v1Value8 = v1Value7 + static_cast<uint32_t>(v0Value20);
         const uint32_t v1Value9 = static_cast<uint32_t>(static_cast<int32_t>(v1Value8) >> 3);
         const uint64_t v1Value10 = wide(v1Value9) & 0x60ull;
-        const uint32_t v1Value11 = static_cast<uint32_t>(v1Value10) + 0x80;
-        as<Fx>(call.reg(s5))->colorSequence = v1Value11;
+        const uint32_t colorSequence = static_cast<uint32_t>(v1Value10) + 0x80;
+        as<Fx>(call.reg(s5))->colorSequence = colorSequence;
         call.leave64(v0, v0Value20);
-        call.leave(v1, v1Value11);
+        call.leave(v1, colorSequence);
     }
     goto bob;
 setGlow:

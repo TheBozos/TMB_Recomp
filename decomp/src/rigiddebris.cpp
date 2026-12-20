@@ -530,15 +530,15 @@ TMB_ROUTINE(0x159df8, "takeHit__11RigidDebrisP3_csfP8_fvectorP10TakeHitDat", cal
         {
             const uint64_t a2Value = call.reg64(a2);
             const uint64_t a1Value = call.reg64(a1);
-            const uint64_t a0Value = call.reg64(a0);
+            const uint64_t hierCsPool = call.reg64(a0);
             as<RigidDebrisTakeHitFrame>(call.sp())->savedF20 = f[20];
             f[20] = f[12];
-            const uint32_t node = as<HierCsPool>(static_cast<uint32_t>(a0Value))->epNode;
+            const uint32_t node = as<HierCsPool>(static_cast<uint32_t>(hierCsPool))->epNode;
             // type: node hierhead
             const uint32_t a0Value2 = (as<hierhead>(node)->word >> 7) & 0x7ff;
             call.leave(v0, node);
             call.leave(a0, a0Value2);
-            call.leave64(s1, a0Value);
+            call.leave64(s1, hierCsPool);
             call.leave64(s2, a1Value);
             call.leave64(s3, a2Value);
         }
@@ -599,14 +599,14 @@ TMB_ROUTINE(0x15ad58, "configPointCloud__11RigidDebrisiffff", calls, none)
         call.open64(0x40, {{s1, 0x10}, {s0, 0}, {s2, 0x20}, {ra, 0x30}});
         {
             {
-                const uint64_t a0Value = call.reg64(a0);
+                const uint64_t rigidDebris = call.reg64(a0);
                 f[0] = bozo::fmul(ctx, f[0], f[2]);
-                const uint32_t s0Value = static_cast<uint32_t>(a0Value) + 0x20;
+                const uint32_t s0Value = static_cast<uint32_t>(rigidDebris) + 0x20;
                 const uint64_t a1Value = call.reg64(a1);
                 f[14] = f[12];
-                as<RigidDebris>(static_cast<uint32_t>(a0Value))->kind = 5;
-                as<RigidDebris>(static_cast<uint32_t>(a0Value))->gravity = f[0];
-                const uint64_t s1Value = a0Value;
+                as<RigidDebris>(static_cast<uint32_t>(rigidDebris))->kind = 5;
+                as<RigidDebris>(static_cast<uint32_t>(rigidDebris))->gravity = f[0];
+                const uint64_t s1Value = rigidDebris;
                 self = static_cast<uint32_t>(s1Value);
                 const uint64_t s2Value = a1Value;
                 call.leave(v0, 5);
@@ -1149,13 +1149,13 @@ TMB_ROUTINE(0x159ce0, "takeHit__11RigidDebrisP12DestructiblefP8_fvectorP10TakeHi
             {
                 const uint64_t a1Value = call.reg64(a1);
                 const uint64_t a2Value = call.reg64(a2);
-                const uint64_t a0Value = call.reg64(a0);
+                const uint64_t destructible = call.reg64(a0);
                 as<RigidDebrisTakeHit3Frame>(call.sp())->savedF20 = f[20];
                 f[20] = f[12];
-                const uint32_t node = as<Destructible>(static_cast<uint32_t>(a0Value))->node;
+                const uint32_t node = as<Destructible>(static_cast<uint32_t>(destructible))->node;
                 // type: node hierhead
                 const uint32_t a0Value2 = (as<hierhead>(node)->word >> 7) & 0x7ff;
-                const uint64_t s1Value = a0Value;
+                const uint64_t s1Value = destructible;
                 self = static_cast<uint32_t>(s1Value);
                 const uint64_t s2Value = a2Value;
                 fvector = static_cast<uint32_t>(s2Value);
@@ -1714,37 +1714,37 @@ TMB_ROUTINE(0x159e90, "initFromDestructible__11RigidDebrisP12Destructible", call
     call.open64(0x40, {{s1, 0x20}, {s0, 0x10}, {ra, 0x30}});
     {
         {
-            const uint64_t a0Value = call.reg64(a0);
-            const uint64_t a1Value = call.reg64(a1);
-            as<RigidDebris>(static_cast<uint32_t>(a0Value))->destructible = static_cast<uint32_t>(a1Value);
-            const uint32_t hierswitch2 = as<Destructible>(static_cast<uint32_t>(a1Value))->node;
+            const uint64_t rigidDebris = call.reg64(a0);
+            const uint64_t destructible2 = call.reg64(a1);
+            as<RigidDebris>(static_cast<uint32_t>(rigidDebris))->destructible = static_cast<uint32_t>(destructible2);
+            const uint32_t hierswitch2 = as<Destructible>(static_cast<uint32_t>(destructible2))->node;
             // type: hierswitch2 hierswitch
             const uint64_t a1Value2 = 0x30000ull | 0xffffull;
             const uint64_t t1Value = 0x30000ull | 0xff80ull;
             as<hierswitch>(hierswitch2)->selected = 1u;
             const uint64_t a0Value2 = 0xfffffffffffc0000ull | 0x7full;
             const uint32_t children = as<hierswitch>(hierswitch2)->children[0];
-            const uint32_t a2Value = static_cast<uint32_t>(a1Value) + 0x20;
+            const uint32_t a2Value = static_cast<uint32_t>(destructible2) + 0x20;
             const uint32_t word = as<hierswitch>(hierswitch2)->word;
             const uint32_t word2 = as<hierhead>(children)->word;
             const uint32_t v0Value = word >> 18;
             const uint64_t v1Value = wide(word2) & a1Value2;
             const uint32_t v0Value2 = v0Value << 18;
-            const uint64_t v1Value2 = v1Value | wide(v0Value2);
-            as<hierhead>(children)->word = static_cast<uint32_t>(v1Value2);
-            const uint64_t v1Value3 = v1Value2 & a0Value2;
+            const uint64_t word5 = v1Value | wide(v0Value2);
+            as<hierhead>(children)->word = static_cast<uint32_t>(word5);
+            const uint64_t v1Value3 = word5 & a0Value2;
             const uint32_t word3 = as<hierswitch>(hierswitch2)->word;
-            const uint32_t a3Value = static_cast<uint32_t>(a1Value) + 0x30;
+            const uint32_t a3Value = static_cast<uint32_t>(destructible2) + 0x30;
             const uint64_t v0Value3 = wide(word3) & t1Value;
-            const uint64_t v1Value4 = v1Value3 | v0Value3;
-            as<hierhead>(children)->word = static_cast<uint32_t>(v1Value4);
+            const uint64_t word6 = v1Value3 | v0Value3;
+            as<hierhead>(children)->word = static_cast<uint32_t>(word6);
             const uint64_t v0Value5 = v0Value3;
-            const uint64_t v1Value6 = v1Value4;
-            const uint64_t a0Value5 = a0Value;
+            const uint64_t v1Value6 = word6;
+            const uint64_t a0Value5 = rigidDebris;
             const uint64_t t1Value2 = t1Value;
-            const uint64_t s0Value = a1Value;
+            const uint64_t s0Value = destructible2;
             destructible = static_cast<uint32_t>(s0Value);
-            const uint64_t s1Value4 = a0Value;
+            const uint64_t s1Value4 = rigidDebris;
             self = static_cast<uint32_t>(s1Value4);
             call.leave64(v0, v0Value5);
             call.leave64(v1, v1Value6);
@@ -1973,7 +1973,7 @@ TMB_ROUTINE(0x15ab30, "configCylinder__11RigidDebrisfffP8_fvector", calls, none)
         f[1] = call.read<uint32_t>(0x4f8ea0); // 1.9f
         f[0] = bozo::fmul(ctx, f[14], f[0]);
         as<RigidDebrisConfigCylinderFrame>(call.sp())->savedS2 = call.reg64(s2);
-        const uint64_t a0Value = call.reg64(a0);
+        const uint64_t rigidDebris = call.reg64(a0);
         as<RigidDebrisConfigCylinderFrame>(call.sp())->savedS3 = call.reg64(s3);
         as<RigidDebrisConfigCylinderFrame>(call.sp())->savedS0 = call.reg64(s0);
         const uint64_t a1Value = call.reg64(a1);
@@ -1982,7 +1982,7 @@ TMB_ROUTINE(0x15ab30, "configCylinder__11RigidDebrisfffP8_fvector", calls, none)
         as<RigidDebrisConfigCylinderFrame>(call.sp())->savedF23 = f[23];
         f[25] = f[12];
         as<RigidDebrisConfigCylinderFrame>(call.sp())->savedS1 = call.reg64(s1);
-        const uint32_t s0Value = static_cast<uint32_t>(a0Value) + 0x20;
+        const uint32_t s0Value = static_cast<uint32_t>(rigidDebris) + 0x20;
         as<RigidDebrisConfigCylinderFrame>(call.sp())->savedF26 = f[26];
         f[23] = f[13];
         as<RigidDebrisConfigCylinderFrame>(call.sp())->savedF24 = f[24];
@@ -1990,16 +1990,16 @@ TMB_ROUTINE(0x15ab30, "configCylinder__11RigidDebrisfffP8_fvector", calls, none)
         as<RigidDebrisConfigCylinderFrame>(call.sp())->savedF21 = f[21];
         as<RigidDebrisConfigCylinderFrame>(call.sp())->savedF20 = f[20];
         as<RigidDebrisConfigCylinderFrame>(call.sp())->savedRa = call.reg64(ra);
-        const uint32_t s1Value = static_cast<uint32_t>(a0Value) + 0x1e0;
-        as<RigidDebris>(static_cast<uint32_t>(a0Value))->kind = 4u;
+        const uint32_t s1Value = static_cast<uint32_t>(rigidDebris) + 0x1e0;
+        as<RigidDebris>(static_cast<uint32_t>(rigidDebris))->kind = 4u;
         f[26] = f[25] ^ 0x80000000;
-        as<RigidDebris>(static_cast<uint32_t>(a0Value))->gravity = f[0];
+        as<RigidDebris>(static_cast<uint32_t>(rigidDebris))->gravity = f[0];
         call.leave(v0, 4);
         call.leave(a0, s0Value);
         call.leave(a1, 2);
         call.leave(s0, s0Value);
         call.leave(s1, s1Value);
-        call.leave64(s2, a0Value);
+        call.leave64(s2, rigidDebris);
         call.leave64(s3, a1Value);
     }
     if (call.callGuest(8, kRigidBodyInitCylindrical, kAfterRigidBodyInitCylindrical)) return;
@@ -2248,18 +2248,18 @@ TMB_ROUTINE(0x15afe8, "update__11RigidDebris", calls, none)
     call.open64(0xe0, {{fp, 0xb0}, {s7, 0xa0}, {s6, 0x90}, {s4, 0x70}, {s3, 0x60}, {s2, 0x50}, {s1, 0x40}, {ra, 0xc0}, {s5, 0x80}, {s0, 0x30}});
     {
         {
-            const uint64_t a0Value = call.reg64(a0);
+            const uint64_t rigidDebris = call.reg64(a0);
             as<RigidDebrisUpdateFrame>(call.sp())->savedF20 = f[20];
             const uint64_t a0Value2 = call.reg64(sp);
-            const uint32_t s6Value = static_cast<uint32_t>(a0Value) + 0x20;
-            const uint32_t s1Value = static_cast<uint32_t>(a0Value) + 0x500;
+            const uint32_t s6Value = static_cast<uint32_t>(rigidDebris) + 0x20;
+            const uint32_t s1Value = static_cast<uint32_t>(rigidDebris) + 0x500;
             f[20] = 0;
-            f[14] = as<RigidDebris>(static_cast<uint32_t>(a0Value))->gravity;
+            f[14] = as<RigidDebris>(static_cast<uint32_t>(rigidDebris))->gravity;
             f[12] = f[20];
             f[13] = f[20];
             const uint64_t a0Value3 = a0Value2;
             hdResult = s1Value;
-            const uint64_t s2Value2 = a0Value;
+            const uint64_t s2Value2 = rigidDebris;
             call.leave64(a0, a0Value3);
             call.leave(s1, s1Value);
             call.leave64(s2, s2Value2);
@@ -2292,13 +2292,13 @@ afterResolveForces:
         const uint32_t kind = as<RigidDebris>(call.reg(s2))->kind;
         // RigidDebris_COLLIS_FUNK;
         const uint32_t v1Value = kind << 3;
-        const uint32_t a1Value = v1Value + sym::RigidDebris_COLLIS_FUNK.address;
-        const uint32_t v0Value = sym::RigidDebris_COLLIS_FUNK.address + v1Value;
-        delta = static_cast<uint64_t>(static_cast<int16_t>(std::bit_cast<uint16_t>(as<GccMemberFnPtr>(a1Value)->delta)));
-        function = as<GccMemberFnPtr>(v0Value)->function;
-        call.leave(v0, v0Value);
+        const uint32_t gccMemberFnPtr = v1Value + sym::RigidDebris_COLLIS_FUNK.address;
+        const uint32_t gccMemberFnPtr2 = sym::RigidDebris_COLLIS_FUNK.address + v1Value;
+        delta = static_cast<uint64_t>(static_cast<int16_t>(std::bit_cast<uint16_t>(as<GccMemberFnPtr>(gccMemberFnPtr)->delta)));
+        function = as<GccMemberFnPtr>(gccMemberFnPtr2)->function;
+        call.leave(v0, gccMemberFnPtr2);
         call.leave(v1, function);
-        call.leave(a1, a1Value);
+        call.leave(a1, gccMemberFnPtr);
     }
     {
         const uint32_t target = function;

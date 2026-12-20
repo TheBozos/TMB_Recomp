@@ -318,7 +318,7 @@ TMB_WAITS(0x1ee828);
 // (and the speed zeroed) when it reaches or passes it; angles are bounded again (boundFAngle, tail call).
 TMB_ROUTINE(0x1ee460, "smoothEasyOutEasyIn__FP10_smoothDat", calls, none)
 {
-    uint64_t a0Value;
+    uint64_t smoothDat;
     enum
     {
         v0 = 2, v1 = 3, a0 = 4, s0 = 16, sp = 29, ra = 31
@@ -345,17 +345,17 @@ TMB_ROUTINE(0x1ee460, "smoothEasyOutEasyIn__FP10_smoothDat", calls, none)
     call.open64(0x20, {{s0, 0}, {ra, 0x10}});
     {
         f[2] = 0;
-        a0Value = call.reg64(a0);
-        const uint32_t floatCell = as<SmoothDat>(static_cast<uint32_t>(a0Value))->value;
+        smoothDat = call.reg64(a0);
+        const uint32_t floatCell = as<SmoothDat>(static_cast<uint32_t>(smoothDat))->value;
         // type: floatCell FloatCell
-        f[1] = as<SmoothDat>(static_cast<uint32_t>(a0Value))->target;
+        f[1] = as<SmoothDat>(static_cast<uint32_t>(smoothDat))->target;
         f[0] = as<FloatCell>(floatCell)->value;
         f[14] = bozo::fsub(ctx, f[1], f[0]);
         call.leave(v0, floatCell);
-        call.leave64(s0, a0Value);
+        call.leave64(s0, smoothDat);
     }
     bozo::fcompare(ctx, bozo::ps2f::eq(f[14], f[2]));
-    as<SmoothDat>(static_cast<uint32_t>(a0Value))->gap = f[14];
+    as<SmoothDat>(static_cast<uint32_t>(smoothDat))->gap = f[14];
     if (!bozo::fcond(ctx))
         goto moving;
     call.leave(v0, as<SmoothDat>(call.reg(s0))->speed);

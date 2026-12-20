@@ -225,8 +225,8 @@ afterIsInteractiveAVehicle1:
     call.leave(a1, sdata->game);
     call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(v0), 0x2d00u));
     {
-        const uint32_t v0Value = call.reg(a1) + call.reg(v0);
-        flags488Byte5 = static_cast<uint64_t>(static_cast<int8_t>(as<Vehicle>(v0Value)->flags488Byte5));
+        const uint32_t vehicle2 = call.reg(a1) + call.reg(v0);
+        flags488Byte5 = static_cast<uint64_t>(static_cast<int8_t>(as<Vehicle>(vehicle2)->flags488Byte5));
         call.leave(v0, 0x150000);
         call.leave64(v1, flags488Byte5);
     }
@@ -345,10 +345,10 @@ afterIsInteractiveAVehicle2:
     call.leave(a1, 1);
     call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(a0), 0x2d00u));
     {
-        const uint32_t v0Value8 = call.reg(v0) + call.reg(a0);
-        state = as<Vehicle>(v0Value8)->state;
+        const uint32_t vehicle6 = call.reg(v0) + call.reg(a0);
+        state = as<Vehicle>(vehicle6)->state;
         const uint64_t savedRa = as<InteractivesDispatchHitFrame>(call.sp())->savedRa;
-        call.leave(v0, v0Value8);
+        call.leave(v0, vehicle6);
         call.leave(v1, state);
         call.leave64(ra, savedRa);
     }
@@ -376,10 +376,10 @@ afterIsInteractiveAVehicle3:
     call.leave(a1, 1);
     call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(a0), 0x2d00u));
     {
-        const uint32_t v0Value9 = call.reg(v0) + call.reg(a0);
-        state2 = as<Vehicle>(v0Value9)->state;
+        const uint32_t vehicle7 = call.reg(v0) + call.reg(a0);
+        state2 = as<Vehicle>(vehicle7)->state;
         const uint64_t savedRa2 = as<InteractivesDispatchHitFrame>(call.sp())->savedRa;
-        call.leave(v0, v0Value9);
+        call.leave(v0, vehicle7);
         call.leave(v1, state2);
         call.leave64(ra, savedRa2);
     }
@@ -407,10 +407,10 @@ afterIsInteractiveAVehicle4:
     call.leave(a1, 1);
     call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(a0), 0x2d00u));
     {
-        const uint32_t v0Value10 = call.reg(v0) + call.reg(a0);
-        state3 = as<Vehicle>(v0Value10)->state;
+        const uint32_t vehicle3 = call.reg(v0) + call.reg(a0);
+        state3 = as<Vehicle>(vehicle3)->state;
         const uint64_t savedRa3 = as<InteractivesDispatchHitFrame>(call.sp())->savedRa;
-        call.leave(v0, v0Value10);
+        call.leave(v0, vehicle3);
         call.leave(v1, state3);
         call.leave64(ra, savedRa3);
     }
@@ -438,10 +438,10 @@ afterIsInteractiveAVehicle5:
     call.leave(a1, 1);
     call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(a0), 0x2d00u));
     {
-        const uint32_t v0Value11 = call.reg(v0) + call.reg(a0);
-        state4 = as<Vehicle>(v0Value11)->state;
+        const uint32_t vehicle4 = call.reg(v0) + call.reg(a0);
+        state4 = as<Vehicle>(vehicle4)->state;
         const uint64_t savedRa4 = as<InteractivesDispatchHitFrame>(call.sp())->savedRa;
-        call.leave(v0, v0Value11);
+        call.leave(v0, vehicle4);
         call.leave(v1, state4);
         call.leave64(ra, savedRa4);
     }
@@ -478,10 +478,10 @@ afterIsInteractiveAVehicle6:
     call.leave(a1, 1);
     call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(a0), 0x2d00u));
     {
-        const uint32_t v0Value12 = call.reg(v0) + call.reg(a0);
-        state5 = as<Vehicle>(v0Value12)->state;
+        const uint32_t vehicle5 = call.reg(v0) + call.reg(a0);
+        state5 = as<Vehicle>(vehicle5)->state;
         const uint64_t savedRa5 = as<InteractivesDispatchHitFrame>(call.sp())->savedRa;
-        call.leave(v0, v0Value12);
+        call.leave(v0, vehicle5);
         call.leave(v1, state5);
         call.leave64(ra, savedRa5);
     }

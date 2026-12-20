@@ -247,17 +247,17 @@ TMB_ROUTINE(0x1d6aa8, "ilnkListFill__FP9_ilnklistiPib", calls, none)
         goto lastNode;
 nextNode:
     {
-        const uint32_t v1Value = call.reg(t0) - 0x1;
-        const uint32_t v0Value = call.reg(t0) + 1;
-        as<IlnkList>(call.reg(a0))->next = v1Value;
+        const uint32_t next = call.reg(t0) - 0x1;
+        const uint32_t prev = call.reg(t0) + 1;
+        as<IlnkList>(call.reg(a0))->next = next;
         as<IlnkList>(call.reg(a0))->inUse = call.reg(a3);
-        v1Value2 = static_cast<int64_t>(wide(v0Value)) < static_cast<int64_t>(call.reg64(a1));
-        as<IlnkList>(call.reg(a0))->prev = v0Value;
+        v1Value2 = static_cast<int64_t>(wide(prev)) < static_cast<int64_t>(call.reg64(a1));
+        as<IlnkList>(call.reg(a0))->prev = prev;
         const uint32_t a0Value = call.reg(a0) + 0xc;
-        call.leave(v0, v0Value);
+        call.leave(v0, prev);
         call.leave(v1, v1Value2);
         call.leave(a0, a0Value);
-        call.leave(t0, v0Value);
+        call.leave(t0, prev);
     }
     if (wide(v1Value2) != 0)
     {
@@ -266,13 +266,13 @@ nextNode:
     }
 lastNode:
     {
-        const uint32_t v1Value3 = call.reg(t0) - 0x1;
+        const uint32_t next2 = call.reg(t0) - 0x1;
         as<IlnkList>(call.reg(a0))->prev = 0xffffffffu;
         as<IlnkList>(call.reg(a0))->inUse = call.reg(a3);
-        as<IlnkList>(call.reg(a0))->next = v1Value3;
+        as<IlnkList>(call.reg(a0))->next = next2;
         as<IntCell>(call.reg(a2))->value = call.reg(t0);
         call.leave(v0, 0xffffffffu);
-        call.leave(v1, v1Value3);
+        call.leave(v1, next2);
     }
     return;
 }

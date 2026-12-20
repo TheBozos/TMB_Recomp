@@ -435,15 +435,15 @@ statsReset:
         const uint64_t v0Value = call.reg64(v0) | 0x2ull;
         call.write<uint32_t>(call.reg(a3) - 0xa50, static_cast<uint32_t>(v0Value)); // fogColorCtx
         const uint64_t a2Value = 0x10000000ull << 32;
-        const uint64_t a2Value2 = a2Value | 0x8001ull;
-        element<&GameData::fogColorCtx>(call.reg(a0) + 0x10) = a2Value2;
+        const uint64_t fogColorCtx2 = a2Value | 0x8001ull;
+        element<&GameData::fogColorCtx>(call.reg(a0) + 0x10) = fogColorCtx2;
         element<&GameData::fogColorCtx>(call.reg(a0) + 0x18) = 0xeull;
         element<&GameBss::s_fogVolBlend>(0x500000u + 0x4428) = 0; // s_fogVolBlend
         const uint64_t savedRa = as<FogInitFrame>(call.sp())->savedRa;
         call.leave64(v0, v0Value);
         call.leave(v1, 0xe);
         call.leave(a1, sym::s_fogVolBlend.address);
-        call.leave64(a2, a2Value2);
+        call.leave64(a2, fogColorCtx2);
         call.leave(t0, 0x500000);
         call.leave64(ra, savedRa);
     }
@@ -633,24 +633,24 @@ calculated:
 haveValues:
     {
         f[0] = sdata->fogFA;
-        const uint32_t v0Value3 = 0x230000u;
-        // type: v0Value3 Vu1Constants
+        const uint32_t vu1Constants = 0x230000u;
+        // type: vu1Constants Vu1Constants
         f[5] = as<QwData>(call.reg(s2))->word3;
-        const uint32_t v1Value3 = 0x230000u;
-        // type: v1Value3 Vu1Constants
+        const uint32_t vu1Constants3 = 0x230000u;
+        // type: vu1Constants3 Vu1Constants
         f[4] = as<QwData>(call.reg(s2))->word1;
         f[1] = sdata->fogFB;
         f[2] = sdata->fogMaxVal;
         f[3] = as<QwData>(call.reg(s5) + 0x3720)->word0;
-        as<Vu1Constants>(v0Value3)->fogFA = f[0];
-        const uint32_t v0Value4 = 0x230000u;
-        // type: v0Value4 Vu1Constants
+        as<Vu1Constants>(vu1Constants)->fogFA = f[0];
+        const uint32_t vu1Constants2 = 0x230000u;
+        // type: vu1Constants2 Vu1Constants
         fogBackgroundColorIsSlaved = sdata->fogBackgroundColorIsSlaved;
-        as<Vu1Constants>(v1Value3)->fogFB = f[1];
-        as<Vu1Constants>(v0Value4)->fogMaxVal = f[2];
+        as<Vu1Constants>(vu1Constants3)->fogFB = f[1];
+        as<Vu1Constants>(vu1Constants2)->fogMaxVal = f[2];
         as<Vu1Constants>(call.reg(s6))->fogConstants[0].word0 = f[3];
-        call.leave(v0, v0Value4);
-        call.leave(v1, v1Value3);
+        call.leave(v0, vu1Constants2);
+        call.leave(v1, vu1Constants3);
         call.leave(a0, fogBackgroundColorIsSlaved);
     }
     call.write<uint32_t>(call.reg(constants) + 0xc, f[5]);
@@ -676,10 +676,10 @@ fogcol:
     {
         const uint64_t v1Value4 = call.reg64(s0) << 16;
         const uint64_t v0Value5 = call.reg64(s2) | call.reg64(v0);
-        const uint64_t v0Value6 = v0Value5 | v1Value4;
-        element<&GameData::fogColorCtx>(sym::fogColorCtx.address + 0x20) = v0Value6;
+        const uint64_t fogColorCtx = v0Value5 | v1Value4;
+        element<&GameData::fogColorCtx>(sym::fogColorCtx.address + 0x20) = fogColorCtx;
         element<&GameData::fogColorCtx>(sym::fogColorCtx.address + 0x28) = 0x3dull;
-        call.leave64(v0, v0Value6);
+        call.leave64(v0, fogColorCtx);
         call.leave(v1, 0x3d);
         call.leave(a0, 0);
         call.leave(s0, sym::fogColorCtx.address);

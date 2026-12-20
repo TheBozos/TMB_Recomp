@@ -388,10 +388,10 @@ TMB_ROUTINE(0x209a60, "_initRefImages", leaf, none)
     uint32_t picHeight;
     uint32_t picWidth;
     uint32_t s0Value;
-    uint64_t s1Value;
+    uint64_t buffer;
     uint32_t t4Value;
     uint64_t t6Value;
-    uint64_t t7Value2;
+    uint64_t buffer4;
     enum
     {
         v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8, t1 = 9, t2 = 10, t3 = 11, t4 = 12, t5 = 13, t6 = 14, t7 = 15, s0 = 16, s1 = 17, s2 = 18, s3 = 19, s4 = 20, sp = 29
@@ -444,50 +444,50 @@ TMB_ROUTINE(0x209a60, "_initRefImages", leaf, none)
         buf1 = as<_initRefImagesFrame>(call.sp())->buf1;
         as<_initRefImagesFrame>(call.sp())->savedS4 = call.reg64(s4);
         buf2 = as<_initRefImagesFrame>(call.sp())->buf2;
-        s1Value = call.reg64(s1) | 0x20000000ull;
+        buffer = call.reg64(s1) | 0x20000000ull;
         const uint64_t t7Value = wide(buf1) & t6Value;
-        as<MpegRefImage>(call.reg(a0))->buffer = static_cast<uint32_t>(s1Value);
+        as<MpegRefImage>(call.reg(a0))->buffer = static_cast<uint32_t>(buffer);
         t4Value = call.reg(v1) + buf0;
-        t7Value2 = t7Value | 0x20000000ull;
+        buffer4 = t7Value | 0x20000000ull;
         call.leave(t4, t4Value);
         call.leave(t5, buf1);
-        call.leave64(t7, t7Value2);
-        call.leave64(s1, s1Value);
+        call.leave64(t7, buffer4);
+        call.leave64(s1, buffer);
         call.leave(s3, 0x20000000);
         call.leave(s4, buf2);
     }
     call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(v0), 0x180u));
     call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(v0), 0x180u));
     {
-        as<MpegRefImage>(call.reg(a1))->buffer = static_cast<uint32_t>(t7Value2);
+        as<MpegRefImage>(call.reg(a1))->buffer = static_cast<uint32_t>(buffer4);
         const uint64_t t4Value2 = wide(t4Value) & t6Value;
-        const uint64_t t4Value3 = t4Value2 | 0x20000000ull;
+        const uint64_t buffer2 = t4Value2 | 0x20000000ull;
         const uint64_t savedS2 = as<_initRefImagesFrame>(call.sp())->savedS2;
         const uint64_t savedS0 = as<_initRefImagesFrame>(call.sp())->savedS0;
         const uint32_t t5Value = call.reg(v1) + buf1;
         const uint32_t v0Value2 = call.reg(a0) + buf2;
         const uint64_t v1Value = wide(buf2) & t6Value;
         const uint64_t t5Value2 = wide(t5Value) & t6Value;
-        const uint64_t v1Value2 = v1Value | 0x20000000ull;
+        const uint64_t buffer6 = v1Value | 0x20000000ull;
         const uint64_t v0Value3 = wide(v0Value2) & t6Value;
-        as<MpegRefImage>(call.reg(a2))->buffer = static_cast<uint32_t>(v1Value2);
-        const uint64_t t5Value3 = t5Value2 | 0x20000000ull;
-        as<MpegRefImage>(call.reg(a3))->buffer = static_cast<uint32_t>(s1Value);
-        const uint64_t v0Value4 = v0Value3 | 0x20000000ull;
-        as<MpegRefImage>(call.reg(t0))->buffer = static_cast<uint32_t>(t7Value2);
-        as<MpegRefImage>(call.reg(t1))->buffer = static_cast<uint32_t>(v1Value2);
-        as<MpegRefImage>(call.reg(t2))->buffer = static_cast<uint32_t>(t4Value3);
+        as<MpegRefImage>(call.reg(a2))->buffer = static_cast<uint32_t>(buffer6);
+        const uint64_t buffer3 = t5Value2 | 0x20000000ull;
+        as<MpegRefImage>(call.reg(a3))->buffer = static_cast<uint32_t>(buffer);
+        const uint64_t buffer5 = v0Value3 | 0x20000000ull;
+        as<MpegRefImage>(call.reg(t0))->buffer = static_cast<uint32_t>(buffer4);
+        as<MpegRefImage>(call.reg(t1))->buffer = static_cast<uint32_t>(buffer6);
+        as<MpegRefImage>(call.reg(t2))->buffer = static_cast<uint32_t>(buffer2);
         const uint32_t mpegRefImage = as<_initRefImagesFrame>(call.sp())->bot2;
         // type: mpegRefImage MpegRefImage
-        as<MpegRefImage>(call.reg(t3))->buffer = static_cast<uint32_t>(t5Value3);
+        as<MpegRefImage>(call.reg(t3))->buffer = static_cast<uint32_t>(buffer3);
         const uint64_t savedS4 = as<_initRefImagesFrame>(call.sp())->savedS4;
         const uint64_t savedS3 = as<_initRefImagesFrame>(call.sp())->savedS3;
         const uint64_t savedS1 = as<_initRefImagesFrame>(call.sp())->savedS1;
-        as<MpegRefImage>(mpegRefImage)->buffer = static_cast<uint32_t>(v0Value4);
-        call.leave64(v0, v0Value4);
+        as<MpegRefImage>(mpegRefImage)->buffer = static_cast<uint32_t>(buffer5);
+        call.leave64(v0, buffer5);
         call.leave(v1, mpegRefImage);
-        call.leave64(t4, t4Value3);
-        call.leave64(t5, t5Value3);
+        call.leave64(t4, buffer2);
+        call.leave64(t5, buffer3);
         call.leave64(s0, savedS0);
         call.leave64(s1, savedS1);
         call.leave64(s2, savedS2);
@@ -908,12 +908,12 @@ TMB_ROUTINE(0x209718, "_initSeq", calls, none)
     call.open64(0xc0, {{ra, 0xb0}, {s7, 0x90}, {s6, 0x80}, {s5, 0x70}, {s4, 0x60}, {s3, 0x50}, {s2, 0x40}, {s1, 0x30}, {s0, 0x20}, {fp, 0xa0}});
     {
         {
-            const uint64_t a0Value = call.reg64(a0);
+            const uint64_t sceMpeg = call.reg64(a0);
             isMpeg2 = fieldAt<&GameData::isMpeg2>(0x4e0000u + 0x2970);
             // o_isMpeg2;
-            // type: a0Value SceMpeg
-            const uint32_t sys = as<SceMpeg>(static_cast<uint32_t>(a0Value))->sys;
-            const uint64_t t3Value = a0Value;
+            // type: sceMpeg SceMpeg
+            const uint32_t sys = as<SceMpeg>(static_cast<uint32_t>(sceMpeg))->sys;
+            const uint64_t t3Value = sceMpeg;
             const uint32_t t4Value = isMpeg2;
             sceMpegSys = sys;
             call.leave(v0, 0x4e0000);

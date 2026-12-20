@@ -194,7 +194,7 @@ TMB_ROUTINE(0x1d9c30, "setColor__FP16_hierlightvolumeP8_fvectorP14ColorUnionType
     uint32_t v0Value10;
     uint32_t v0Value12;
     uint32_t v0Value24;
-    uint32_t v0Value5;
+    uint32_t row1;
     uint32_t v0Value7;
     uint64_t v1Value11;
     uint64_t v1Value13;
@@ -249,16 +249,16 @@ TMB_ROUTINE(0x1d9c30, "setColor__FP16_hierlightvolumeP8_fvectorP14ColorUnionType
     {
         // texInfo;
         const uint64_t a2Value = call.reg64(a2);
-        const uint64_t a0Value = call.reg64(a0);
-        const uint32_t a0Value2 = static_cast<uint32_t>(a0Value) + 0x10;
+        const uint64_t hierlightvolume2 = call.reg64(a0);
+        const uint32_t a0Value2 = static_cast<uint32_t>(hierlightvolume2) + 0x10;
         const uint64_t a2Value2 = call.reg64(sp);
         as<SetColorFrame>(call.sp())->savedF22 = f[22];
         as<SetColorFrame>(call.sp())->savedF21 = f[21];
         as<SetColorFrame>(call.sp())->savedF20 = f[20];
-        const uint32_t texture = as<hierlightvolume>(static_cast<uint32_t>(a0Value))->texture;
+        const uint32_t texture = as<hierlightvolume>(static_cast<uint32_t>(hierlightvolume2))->texture;
         const uint32_t v0Value = texture << 4;
-        const uint32_t v0Value2 = v0Value + sym::texInfo.address;
-        const uint32_t uploadPacket = as<TexInfo>(v0Value2)->uploadPacket;
+        const uint32_t texInfo2 = v0Value + sym::texInfo.address;
+        const uint32_t uploadPacket = as<TexInfo>(texInfo2)->uploadPacket;
         const uint64_t format = as<TexRecord>(uploadPacket)->format;
         const uint32_t s4Value = uploadPacket + 0x80;
         const uint64_t v1Value = format >> 44;
@@ -275,7 +275,7 @@ TMB_ROUTINE(0x1d9c30, "setColor__FP16_hierlightvolumeP8_fvectorP14ColorUnionType
         call.leave(t0, 1);
         call.leave(s0, s0Value);
         call.leave(s1, s1Value);
-        call.leave64(s2, a0Value);
+        call.leave64(s2, hierlightvolume2);
         call.leave64(s3, a2Value);
         call.leave(s4, s4Value);
     }
@@ -296,25 +296,25 @@ afterTransform:
         f[2] = bozo::fmul(ctx, f[2], f[5]);
         f[1] = bozo::fmul(ctx, f[1], f[4]);
         f[0] = bozo::ps2f::toInt(f[2]);
-        const uint32_t a0Value3 = f[0];
+        const uint32_t column1 = f[0];
         as<SetColorFrame>(call.sp())->texU = f[2];
         f[0] = bozo::ps2f::toInt(f[1]);
-        v0Value5 = f[0];
+        row1 = f[0];
         as<SetColorFrame>(call.sp())->texV = f[1];
-        f[0] = a0Value3;
+        f[0] = column1;
         f[0] = bozo::ps2f::fromInt(f[0]);
-        as<SetColorFrame>(call.sp())->column1 = a0Value3;
-        as<SetColorFrame>(call.sp())->column0 = a0Value3;
-        const uint32_t a1Value = a0Value3 + 1;
-        as<SetColorFrame>(call.sp())->row1 = v0Value5;
+        as<SetColorFrame>(call.sp())->column1 = column1;
+        as<SetColorFrame>(call.sp())->column0 = column1;
+        const uint32_t a1Value = column1 + 1;
+        as<SetColorFrame>(call.sp())->row1 = row1;
         f[0] = bozo::fsub(ctx, f[2], f[0]);
         call.leave(at, 0x3f000000);
-        call.leave(v0, v0Value5);
-        call.leave(a0, a0Value3);
+        call.leave(v0, row1);
+        call.leave(a0, column1);
         call.leave(a1, a1Value);
     }
     bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[6]));
-    as<SetColorFrame>(call.sp())->row0 = v0Value5;
+    as<SetColorFrame>(call.sp())->row0 = row1;
     if (!bozo::fcond(ctx))
         goto roundY;
     call.leave(a1, call.reg(a0) - 0x1);
@@ -618,20 +618,20 @@ nextBlend:
     }
     {
         f[0] = bozo::ps2f::toInt(f[5]);
-        const uint32_t v0Value25 = f[0];
+        const uint32_t colorR = f[0];
         const uint64_t savedRa = as<SetColorFrame>(call.sp())->savedRa;
         f[0] = bozo::ps2f::toInt(f[2]);
-        const uint32_t v1Value15 = f[0];
+        const uint32_t colorG = f[0];
         const uint64_t savedS5 = as<SetColorFrame>(call.sp())->savedS5;
         f[0] = bozo::ps2f::toInt(f[6]);
-        const uint32_t a0Value6 = f[0];
+        const uint32_t colorB = f[0];
         const uint64_t savedS4 = as<SetColorFrame>(call.sp())->savedS4;
         f[0] = bozo::ps2f::toInt(f[4]);
-        const uint32_t a1Value3 = f[0];
-        as<HierCsPool>(call.reg(s3) - 0x8)->colorR = v0Value25;
-        as<HierCsPool>(call.reg(s3) - 0x8)->colorG = v1Value15;
-        as<HierCsPool>(call.reg(s3) - 0x8)->colorB = a0Value6;
-        as<HierCsPool>(call.reg(s3) - 0x8)->colorA = a1Value3;
+        const uint32_t colorA = f[0];
+        as<HierCsPool>(call.reg(s3) - 0x8)->colorR = colorR;
+        as<HierCsPool>(call.reg(s3) - 0x8)->colorG = colorG;
+        as<HierCsPool>(call.reg(s3) - 0x8)->colorB = colorB;
+        as<HierCsPool>(call.reg(s3) - 0x8)->colorA = colorA;
         const uint64_t savedS3 = as<SetColorFrame>(call.sp())->savedS3;
         const uint64_t savedS2 = as<SetColorFrame>(call.sp())->savedS2;
         const uint64_t savedS1 = as<SetColorFrame>(call.sp())->savedS1;
@@ -639,10 +639,10 @@ nextBlend:
         f[22] = as<SetColorFrame>(call.sp())->savedF22;
         f[21] = as<SetColorFrame>(call.sp())->savedF21;
         f[20] = as<SetColorFrame>(call.sp())->savedF20;
-        call.leave(v0, v0Value25);
-        call.leave(v1, v1Value15);
-        call.leave(a0, a0Value6);
-        call.leave(a1, a1Value3);
+        call.leave(v0, colorR);
+        call.leave(v1, colorG);
+        call.leave(a0, colorB);
+        call.leave(a1, colorA);
         call.leave64(s0, savedS0);
         call.leave64(s1, savedS1);
         call.leave64(s2, savedS2);

@@ -97,14 +97,3 @@ TMB_ROUTINE(0x21b3e0, "__8bad_cast", leaf, v0)
     // The registers the original leaves.
     call.leave(3, sym::o_vt_8bad_cast.address); // v1
 }
-
-// __9type_infoPCc
-TMB_ROUTINE(0x21b470, "__9type_infoPCc", leaf, v0)
-{
-    call.write<int32_t>(call.arg(0), static_cast<int32_t>(call.arg(1)));
-    call.write<int32_t>(call.arg(0) + 0x4u, 5201880);
-    call.ret(call.arg(0));
-
-    // The registers the original leaves.
-    call.leave(3, sym::o_vt_9type_info.address); // v1
-}

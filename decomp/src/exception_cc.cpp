@@ -10,28 +10,6 @@ using tmb::decomp::fieldAt;
 using tmb::decomp::as;
 using tmb::decomp::records::GameData;
 
-// set_terminate(PFv_v)
-TMB_ROUTINE(0x218868, "set_terminate__FPFv_v", leaf, v0)
-{
-    const int32_t o__terminate_func = std::bit_cast<int32_t>(fieldAt<&GameData::terminate_func>(sym::o__terminate_func));
-    fieldAt<&GameData::terminate_func>(sym::o__terminate_func) = std::bit_cast<uint32_t>(static_cast<int32_t>(static_cast<int32_t>(call.arg(0))));
-    call.ret(o__terminate_func);
-
-    // The registers the original leaves.
-    call.leave(3, 0x4e0000u); // v1
-}
-
-// set_unexpected(PFv_v)
-TMB_ROUTINE(0x218878, "set_unexpected__FPFv_v", leaf, v0)
-{
-    const int32_t o__unexpected_func = std::bit_cast<int32_t>(fieldAt<&GameData::unexpected_func>(sym::o__unexpected_func));
-    fieldAt<&GameData::unexpected_func>(sym::o__unexpected_func) = std::bit_cast<uint32_t>(static_cast<int32_t>(static_cast<int32_t>(call.arg(0))));
-    call.ret(o__unexpected_func);
-
-    // The registers the original leaves.
-    call.leave(3, 0x4e0000u); // v1
-}
-
 // __13bad_exception
 TMB_ROUTINE(0x218ea8, "__13bad_exception", leaf, v0)
 {

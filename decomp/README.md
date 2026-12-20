@@ -154,7 +154,7 @@ counts): the terrain's height queries (`terrainGetHATflat`, `terrainGetQuickHAT`
 stacks (`hdhat`, `hdlos`), the BSP point test (`bsp`), libgcc's software doubles and floats (`dp_bit`, `fp_bit`:
 unpack, pack, add, subtract, compare, conversions; `__muldi3`), the rotation matrices and vector helpers (`mathf`),
 the HUD's player colours, animation time and dirty bits, input, sound volume, particles and vehicle checks.
-3,303 routines: 2,851 hand-written, 452 BozoEngine's shared library routines, 0 lifted. Every routine of the game
+3,303 routines: 2,745 hand-written, 558 BozoEngine's shared library routines, 0 lifted. Every routine of the game
 is hand-written C++; every library routine it links runs BozoEngine's shared code.
 
 **How they are bound.** In the on and off modes every routine and label goes straight into the engine's function
@@ -191,14 +191,16 @@ shared routine carries the masked signature of the function it was written from 
 masked: `jal` targets, `%hi`/`%lo` pairs, gp offsets), and names no address: the game's globals, callees and labels
 come from the binding, decoded from TMB's own bytes. It binds wherever a function's signature is exactly its own.
 
-452 of TMB's functions bind one, all of them until now lifted. Since BozoEngine 0.7.90 the engine also carries the
+558 of TMB's functions bind one: 452 that were lifted, and since 2026-12-20 the 104 library routines TMB had
+written by hand (libgcc's frame unwinder and soft float/double, newlib's glue, stdio and math pieces, Sony's SIF,
+file and memory card stubs) whose hand-written copies were dropped for the engine's. Since BozoEngine 0.7.90 the engine also carries the
 libraries Dark Cloud does not link, written from TMB's own (libmpeg and its motion compensation and colour conversion,
 libipu, the Logitech wheel library liblgdev, SDK 2130's libcdvd/libpad/libkernel pieces, gcc's C++ runtime and STL,
 libgcc2, newlib's powf/rint). From Dark Cloud's set: Sony's CD, SIF, RPC, file and memory card libraries, the kernel's syscall stubs, newlib's stdio,
 `vfprintf`, `_dtoa_r` and the `mprec` bignums, malloc's trim, the soft float and double (`fp_bit`, `dp_bit`), 64-bit
 division, the exception runtime, `sqrtf`, `atanf`, `__ieee754_atan2f`, `__kernel_rem_pio2f`, `scalbnf`. The
-hand-written and replaced ones win (the binder skips them): 179 more of TMB's functions match a shared routine but
-are TMB's own already, or answered by the port or the engine.
+hand-written and replaced ones win (the binder skips them): the game's own routines that happen to match one
+(trivial stubs, about 100) stay TMB's, as do those the port or the engine answers.
 
 - **Lifting.** `tools/tmb_decomp_lift.py` reads the engine's registry from the pinned release's sources
   (`BozoEngine/runtime/decomp/lib/*.cpp`: `SHARED_ROUTINE`'s signature and reference kinds, `SHARED_RESUMES`,

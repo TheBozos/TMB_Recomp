@@ -3,6 +3,7 @@
 #include "smalldata.h"
 using tmb::decomp::sdata;
 #include "tmb/decomp/routine.h"
+#include "records/GameConst.h"
 #include "records/TdResult.h"
 #include "records/HdResult.h"
 #include "frames/elevator.h"
@@ -19,6 +20,7 @@ using tmb::decomp::sdata;
 
 namespace sym = tmb::decomp::symbols;
 using tmb::decomp::Call;
+using tmb::decomp::records::GameConst;
 using tmb::decomp::fieldAt;
 using tmb::decomp::records::TdResult;
 using tmb::decomp::records::HdResult;
@@ -684,7 +686,7 @@ nextElevator:
     call.leave(v0, call.reg(v0) << 2);
     call.leave(v1, call.reg(a0) + 0x5090);
     call.leave(v0, call.reg(v0) + call.reg(v1));
-    call.leave(a0, call.read<uint32_t>(call.reg(v0)));
+    call.leave(a0, element<&GameConst::elevatorCheckJumps>(call.reg(v0)));
     {
         const uint32_t target = call.reg(a0);
         if (call.checkpoint(8, target))

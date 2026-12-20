@@ -758,7 +758,7 @@ namespace
         }
         for (;;)
         {
-            const uint32_t object = call.read<uint32_t>(call.reg(v0));
+            const uint32_t object = element<&GameData::worldCtx>(call.reg(v0));
             call.leave(v1, object);
             if (object != 0)
                 // type: object HierCsPool
@@ -1757,11 +1757,11 @@ haveTod:
     sdata->viewTimeOfDay = f[0];
     if (call.callGuest(8, kTodGetAmbient, kHaveTodAmbient)) return;
 haveTodAmbient:
-    f[1] = call.read<uint32_t>(call.reg(s0));
+    f[1] = element<&GameData::s_viewAmbientVolBlend>(call.reg(s0));
     call.move(a0, fp);
-    f[5] = call.read<uint32_t>(call.reg(s2));
-    f[4] = call.read<uint32_t>(call.reg(s3));
-    f[6] = call.read<uint32_t>(call.reg(s1));
+    f[5] = element<&GameData::s_viewAmbientVolRed>(call.reg(s2));
+    f[4] = element<&GameData::s_viewAmbientVolBlue>(call.reg(s3));
+    f[6] = element<&GameData::s_viewAmbientVolGreen>(call.reg(s1));
     f[5] = bozo::fmul(ctx, f[1], f[5]);
     f[2] = sdata->viewTODAmbientRed;
     f[4] = bozo::fmul(ctx, f[1], f[4]);
@@ -1770,7 +1770,7 @@ haveTodAmbient:
     f[0] = sdata->viewTODAmbientBlue;
     f[2] = bozo::fmul(ctx, f[2], f[20]);
     f[3] = bozo::fmul(ctx, f[3], f[20]);
-    call.write<uint32_t>(call.reg(s0), 0);
+    element<&GameData::s_viewAmbientVolBlend>(call.reg(s0)) = 0;
     f[0] = bozo::fmul(ctx, f[0], f[20]);
     call.leave64(ra, as<ViewUpdateFrame>(call.sp())->savedRa);
     f[2] = bozo::fadd(ctx, f[2], f[5]);
@@ -1857,7 +1857,7 @@ haveSkyCs:
     call.leave(v0, element<&GameData::worldCtx>(call.reg(s0) + 0x8));
     if (call.reg64(v0) != 0)
     {
-        call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0xc));
+        call.leave(v0, element<&GameData::worldCtx>(call.reg(s0) + 0xc));
         goto checkThird;
     }
      if (call.callGuest(8, kCsCreate, kSecondCs)) return;
@@ -1891,7 +1891,7 @@ checkSpecial:
     call.leave(v0, 0x200);
     if (call.reg64(v1) != call.reg64(v0))
         goto checkView;
-    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0xc));
+    call.leave(v0, element<&GameData::worldCtx>(call.reg(s0) + 0xc));
     // type: v0 HierCsPool
     as<HierCsPool>(call.reg(v0))->epNode = call.reg(s1);
 checkView:

@@ -6,6 +6,7 @@
 using tmb::decomp::sdata;
 #include "tmb/decomp/ps2float.h"
 #include "tmb/decomp/routine.h"
+#include "records/GameConst.h"
 #include "frames/shelloverlays.h"
 #include "records/Combo.h"
 #include "records/ShellInfo.h"
@@ -21,6 +22,7 @@ using tmb::decomp::sdata;
 namespace sym = tmb::decomp::symbols;
 namespace ps2 = tmb::decomp::ps2;
 using tmb::decomp::Call;
+using tmb::decomp::records::GameConst;
 using tmb::decomp::element;
 using tmb::decomp::fieldAt;
 using namespace tmb::decomp::frames;
@@ -3292,7 +3294,7 @@ grey:
     call.leave(a1, call.reg(a1) - 0x7dd0);
     call.leave(v0, call.reg(v0) << 2);
     call.leave(v0, call.reg(v0) + call.reg(v1));
-    call.leave(a2, call.read<uint32_t>(call.reg(v0)));
+    call.leave(a2, element<&GameData::carNames>(call.reg(v0)));
     if (call.callGuest(8, kSprintf, kWinnerText)) return;
 winnerText:
     call.leave(a0, 0);
@@ -3367,7 +3369,7 @@ row:
     call.leave(v0, static_cast<uint32_t>(static_cast<int32_t>(call.reg(v0)) >> 5));
     call.leave(v0, call.reg(v0) << 2);
     call.leave(v0, call.reg(v0) + call.reg(a3));
-    call.leave(a3, call.read<uint32_t>(call.reg(v0)));
+    call.leave(a3, element<&GameData::carNames>(call.reg(v0)));
     if (call.callGuest(8, kFontSpritePrintXY, kCarShown)) return;
 carShown:
     call.leave(v0, sdata->shell);
@@ -3681,7 +3683,7 @@ row:
     call.leave(v0, static_cast<uint32_t>(static_cast<int32_t>(call.reg(v0)) >> 5));
     call.leave(v0, call.reg(v0) << 2);
     call.leave(v0, call.reg(v0) + call.reg(t1));
-    call.leave(a3, call.read<uint32_t>(call.reg(v0)));
+    call.leave(a3, element<&GameData::carNames>(call.reg(v0)));
     if (call.callGuest(8, kSprintf, kNameText)) return;
 nameText:
     call.leave(s0, call.reg(s5) << 4);
@@ -4103,7 +4105,7 @@ row:
     call.leave(v0, static_cast<uint32_t>(static_cast<int32_t>(call.reg(v0)) >> 5));
     call.leave(v0, call.reg(v0) << 2);
     call.leave(v0, call.reg(v0) + call.reg(a3));
-    call.leave(a3, call.read<uint32_t>(call.reg(v0)));
+    call.leave(a3, element<&GameData::carNames>(call.reg(v0)));
     if (call.callGuest(8, kFontSpritePrintXY, kCarShown)) return;
 carShown:
     call.leave(v0, sdata->shell);
@@ -4668,7 +4670,7 @@ exitChecked:
     call.leave(v1, call.reg(s1) << 2);
     call.leave(v0, call.reg(v0) - 0x78f0);
     call.leave(v1, call.reg(v1) + call.reg(v0));
-    call.leave(a0, call.read<uint32_t>(call.reg(v1)));
+    call.leave(a0, element<&GameConst::selectNext34PlayLevelJumps>(call.reg(v1)));
     {
         const uint32_t target = call.reg(a0);
         switch (target) { case 0x165e38: goto mode8; case 0x165e4c: goto modeA; case 0x165e60: goto modeC; case 0x165e74: goto mode14; case 0x165e88: goto mode10; case 0x165e9c: goto mode7; case 0x165eb0: goto mode9; case 0x165ec4: goto modeB; case 0x165ed8: goto modeE; case 0x165eec: goto modeF; case 0x165f00: goto modeD; default: break; }
@@ -6188,7 +6190,7 @@ exitChecked:
     call.leave(v1, call.reg(s3) << 2);
     call.leave(v0, call.reg(v0) - 0x79e0);
     call.leave(v1, call.reg(v1) + call.reg(v0));
-    call.leave(a0, call.read<uint32_t>(call.reg(v1)));
+    call.leave(a0, element<&GameConst::selectNextMultPlayBattleLevelJumps>(call.reg(v1)));
     {
         const uint32_t target = call.reg(a0);
         switch (target) { case 0x1658ec: goto mode1; case 0x165900: goto mode0; case 0x165918: goto mode6; case 0x16592c: goto mode5; case 0x165940: goto mode8; case 0x165954: goto modeA; case 0x165968: goto modeC; case 0x16597c: goto mode10; case 0x165990: goto mode11; case 0x1659a4: goto mode3; case 0x1659b8: goto mode2; case 0x1659cc: goto modeD; case 0x1659e0: goto mode7; case 0x1659f4: goto mode9; case 0x165a08: goto modeB; case 0x165a1c: goto modeE; case 0x165a30: goto mode14; case 0x165a44: goto modeF; case 0x165a58: goto mode12; default: break; }
@@ -7108,7 +7110,7 @@ row:
     call.leave(v0, static_cast<uint32_t>(static_cast<int32_t>(call.reg(v0)) >> 5));
     call.leave(v0, call.reg(v0) << 2);
     call.leave(v0, call.reg(v0) + call.reg(fp));
-    call.leave(a3, call.read<uint32_t>(call.reg(v0)));
+    call.leave(a3, element<&GameData::carNames>(call.reg(v0)));
     if (call.callGuest(8, kFontSpritePrintXY, kCarDrawn)) return;
 carDrawn:
     call.leave(v0, sdata->shell);
@@ -7609,7 +7611,7 @@ fullScreen:
     call.leave(v0, call.reg(v0) - 0x330); // viewInfo
     call.leave(a0, 0);
     call.leave(a1, call.reg(v0) + call.reg(v1));
-    call.leave(a1, call.read<uint32_t>(call.reg(a1) + 8));
+    call.leave(a1, element<&GameData::viewInfo>(call.reg(a1) + 0x8));
     call.leave(v1, call.reg(v1) + call.reg(v0));
     as<DisplayDialogFrame>(call.sp())->savedViewWord = call.reg(a1);
     call.leave64(a2, tmb::decomp::lifted::ldl(call, (call.reg(v1) + 7), call.reg64(a2)));
@@ -7773,7 +7775,7 @@ afterHier:
     call.leave(v1, call.reg(v1) << 2);
     call.leave(v0, call.reg(v0) - 0x7e50); // kOverlayTable
     call.leave(v1, call.reg(v1) + call.reg(v0));
-    call.leave(a0, call.read<uint32_t>(call.reg(v1)));
+    call.leave(a0, element<&GameConst::displayDialogJumps>(call.reg(v1)));
     {
         const uint32_t target = call.reg(a0);
         switch (target) { case 0x1637dc: goto pause; case 0x1637fc: goto lost; case 0x16380c: goto won; case 0x16386c: goto wonStory; case 0x16381c: goto wonChallenge; case 0x16382c: goto bestOfBattle; case 0x16384c: goto allDead; case 0x16383c: goto twoPBattle; case 0x16385c: goto nextBattle; case 0x16387c: goto playResults; case 0x16388c: goto teamResults; case 0x16389c: goto next34Play; case 0x1638ac: goto lostEndurance; case 0x1638bc: goto wonEndurance; case 0x1638cc: goto wonLastMan; case 0x1638dc: goto chooseNext; case 0x1637ec: goto pause2; default: break; }

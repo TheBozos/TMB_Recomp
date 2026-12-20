@@ -885,7 +885,7 @@ afterInputGetInput:
     }
     call.leave(v1, call.reg(s1) << 2);
     call.leave(s0, call.reg(v1) + call.reg(v0));
-    call.leave(a0, call.read<uint32_t>(call.reg(s0)));
+    call.leave(a0, element<&GameData::pauseSelect>(call.reg(s0)));
     {
         const bool c = call.reg64(a0) != 0;
         call.leave(a0, sdata->game);
@@ -896,7 +896,7 @@ afterInputGetInput:
     call.leave(s2, 1);
     if (call.callGuest(8, kShellSetPlayerThatPaused, kAfterShellSetPlayerThatPaused)) return;
 afterShellSetPlayerThatPaused:
-    call.write<uint32_t>(call.reg(s0), call.reg(s2));
+    element<&GameData::pauseSelect>(call.reg(s0)) = call.reg(s2);
     goto reloadGame;
 released:
     call.leave(v1, call.reg(s3) + 0x5b00);

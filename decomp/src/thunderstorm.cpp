@@ -361,7 +361,7 @@ nextTarget:
     call.leave(v0, call.reg(s4) + 0x61f0);
     call.leave(v1, call.reg(v1) + call.reg(v0));
     f[3] = as<ThunderstormUpdateFrame>(call.sp())->cloudX;
-    call.leave(t0, call.read<uint32_t>(call.reg(v1)));
+    call.leave(t0, element<&GameData::lightningTarget>(call.reg(v1)));
     call.leave(v0, 0x41c60000);
     f[5] = call.read<uint32_t>(0x4f93cc); // 0.2f
     call.leave64(v0, call.reg64(v0) | 0x4e6dull);

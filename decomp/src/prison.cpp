@@ -5,6 +5,7 @@
 using tmb::decomp::sdata;
 #include "tmb/decomp/ps2float.h"
 #include "tmb/decomp/routine.h"
+#include "records/GameData.h"
 #include "records/Pedestrian.h"
 #include "records/Fx.h"
 #include "records/FVector.h"
@@ -25,6 +26,7 @@ using tmb::decomp::sdata;
 namespace sym = tmb::decomp::symbols;
 namespace ps2 = tmb::decomp::ps2;
 using tmb::decomp::Call;
+using tmb::decomp::records::GameData;
 using tmb::decomp::fieldAt;
 using tmb::decomp::records::Pedestrian;
 using tmb::decomp::records::Fx;
@@ -3152,16 +3154,16 @@ arc:
     call.leave(v0, call.reg(s0) << 4);
     call.leave(v1, call.reg(v1) + call.reg(fp));
     call.leave(v0, call.reg(v0) + call.reg(fp));
-    f[2] = call.read<uint32_t>(call.reg(v1));
-    f[1] = call.read<uint32_t>(call.reg(v0));
+    f[2] = element<&GameData::s_chairShockPoints>(call.reg(v1));
+    f[1] = element<&GameData::s_chairShockPoints>(call.reg(v0));
     call.leave(a0, 1);
     f[2] = bozo::fadd(ctx, f[2], f[0]);
-    f[4] = call.read<uint32_t>(call.reg(v0) + 8);
+    f[4] = element<&GameData::s_chairShockPoints>(call.reg(v0) + 0x8);
     f[1] = bozo::fadd(ctx, f[1], f[0]);
-    f[5] = call.read<uint32_t>(call.reg(v1) + 8);
-    f[0] = call.read<uint32_t>(call.reg(v0) + 4);
+    f[5] = element<&GameData::s_chairShockPoints>(call.reg(v1) + 0x8);
+    f[0] = element<&GameData::s_chairShockPoints>(call.reg(v0) + 0x4);
     call.leave(a1, 3);
-    f[3] = call.read<uint32_t>(call.reg(v1) + 4);
+    f[3] = element<&GameData::s_chairShockPoints>(call.reg(v1) + 0x4);
     call.move(s1, s6);
     as<ElectrocutionPedsUpdateFrame>(call.sp())->pointX = f[1];
     as<ElectrocutionPedsUpdateFrame>(call.sp())->pointY = f[0];

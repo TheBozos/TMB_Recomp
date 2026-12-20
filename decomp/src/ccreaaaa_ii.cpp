@@ -147,7 +147,7 @@ kick:
     call.leave(v1, 0x4c0000);
     call.leave(v1, call.reg(v1) + 0x9e0); // dmaVu1
     call.leave(v0, call.reg(v1) + call.reg(v0));
-    call.leave(v1, call.read<uint32_t>(call.reg(v0)));
+    call.leave(v1, element<&GameData::dmaVu1>(call.reg(v0)));
     call.leave(v0, 0x7fff0000);
     call.leave64(v0, call.reg64(v0) | 0xffffull);
     call.leave64(v1, call.reg64(v1) & call.reg64(v0));

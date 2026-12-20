@@ -13,12 +13,15 @@ using tmb::decomp::records::Vehicle;
 using tmb::decomp::sdata;
 #include "tmb/decomp/ps2float.h"
 #include "tmb/decomp/routine.h"
+#include "records/GameConst.h"
 #include "frames/player.h"
 #include "bozo/recomp.h"
 
 namespace sym = tmb::decomp::symbols;
 namespace ps2 = tmb::decomp::ps2;
 using tmb::decomp::Call;
+using tmb::decomp::element;
+using tmb::decomp::records::GameConst;
 using tmb::decomp::fieldAt;
 using namespace tmb::decomp::frames;
 
@@ -578,7 +581,7 @@ comboRead:
     call.leave(v1, call.reg(v1) << 2);
     call.leave(v0, call.reg(v0) + 0x7740);
     call.leave(v1, call.reg(v1) + call.reg(v0));
-    call.leave(a0, call.read<uint32_t>(call.reg(v1)));
+    call.leave(a0, element<&GameConst::playerUpdateInputsJumps>(call.reg(v1)));
     {
         const uint32_t target = call.reg(a0);
         switch (target) { case 0x156970: goto combo1; case 0x15698c: goto combo2; case 0x1569ac: goto combo3; case 0x1569b8: goto combo4; case 0x1569dc: goto combo5; default: break; }

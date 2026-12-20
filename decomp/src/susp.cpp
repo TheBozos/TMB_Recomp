@@ -9,6 +9,7 @@ using tmb::decomp::records::Combo;
 using tmb::decomp::as;
 using tmb::decomp::records::Vehicle;
 #include "tmb/decomp/routine.h"
+#include "records/GameConst.h"
 #include "frames/susp.h"
 #include "records/Tire.h"
 #include "records/TireDat.h"
@@ -19,6 +20,8 @@ using tmb::decomp::records::Vehicle;
 
 namespace sym = tmb::decomp::symbols;
 using tmb::decomp::Call;
+using tmb::decomp::element;
+using tmb::decomp::records::GameConst;
 using namespace tmb::decomp::frames;
 using tmb::decomp::records::Tire;
 using tmb::decomp::records::TireDat;
@@ -184,7 +187,7 @@ pickSetting:
     call.leave(v1, call.reg(a0) << 2);
     call.leave(v0, call.reg(v0) - 0x5370); // the settings table, 0x4eac90
     call.leave(v1, call.reg(v1) + call.reg(v0));
-    call.leave(a0, call.read<uint32_t>(call.reg(v1)));
+    call.leave(a0, element<&GameConst::suspCheckSMCJumps>(call.reg(v1)));
     {
         const uint32_t target = call.reg(a0);
         switch (target) { case 0x1875ec: goto case1875ec; case 0x187610: goto case187610; case 0x187654: goto case187654; case 0x187690: goto case187690; case 0x187ae4: goto case187ae4; case 0x1876d8: goto case1876d8; case 0x187720: goto case187720; case 0x18776c: goto case18776c; case 0x1877a4: goto case1877a4; case 0x1877e0: goto case1877e0; case 0x18780c: goto case18780c; case 0x187848: goto case187848; case 0x187878: goto case187878; case 0x1878ac: goto case1878ac; case 0x1878e0: goto case1878e0; case 0x187920: goto case187920; case 0x18795c: goto case18795c; case 0x1879a0: goto case1879a0; case 0x1879e4: goto case1879e4; case 0x187a30: goto case187a30; case 0x187a68: goto case187a68; case 0x187a9c: goto case187a9c; default: break; }

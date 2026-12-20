@@ -27,6 +27,7 @@ using tmb::decomp::records::Vehicle;
 using tmb::decomp::sdata;
 #include "tmb/decomp/ps2float.h"
 #include "tmb/decomp/routine.h"
+#include "records/GameConst.h"
 #include "records/HierReverbVolume.h"
 #include "records/HierCollisionGrid.h"
 #include "records/FVector.h"
@@ -43,6 +44,7 @@ using tmb::decomp::sdata;
 namespace sym = tmb::decomp::symbols;
 namespace ps2 = tmb::decomp::ps2;
 using tmb::decomp::Call;
+using tmb::decomp::records::GameConst;
 using tmb::decomp::fieldAt;
 using tmb::decomp::records::HierReverbVolume;
 using tmb::decomp::records::HierCollisionGrid;
@@ -4633,7 +4635,7 @@ TMB_ROUTINE(0x135580, "gameReestablishViews__7TheGame", calls, none)
     call.leave(v1, call.reg(a0) << 2);
     call.leave(v0, call.reg(v0) + 0x55a0);
     call.leave(v1, call.reg(v1) + call.reg(v0));
-    call.leave(a0, call.read<uint32_t>(call.reg(v1)));
+    call.leave(a0, element<&GameConst::gameReestablishViewsJumps>(call.reg(v1)));
     {
         const uint32_t target = call.reg(a0);
         switch (target) { case 0x135710: goto otherMode; case 0x1355c8: goto onePlayer; case 0x13563c: goto splitScreen; default: break; }
@@ -5567,7 +5569,7 @@ TMB_ROUTINE(0x135230, "gameSniperPointsInit__7TheGame", calls, none)
     call.leave(v1, call.reg(a0) << 2);
     call.leave(v0, call.reg(v0) + 0x5560);
     call.leave(v1, call.reg(v1) + call.reg(v0));
-    call.leave(a0, call.read<uint32_t>(call.reg(v1)));
+    call.leave(a0, element<&GameConst::gameSniperPointsInitJumps>(call.reg(v1)));
     {
         const uint32_t target = call.reg(a0);
         switch (target) { case 0x135278: goto table0; case 0x1352d4: goto table1; case 0x135300: goto table2; case 0x13532c: goto table3; case 0x135358: goto table4; case 0x135384: goto table5; case 0x1353d8: goto table6; case 0x1354c0: goto pick; case 0x135428: goto table8; case 0x135478: goto table12; default: break; }
@@ -7944,7 +7946,7 @@ particlesReset:
     call.leave(v1, call.reg(v1) << 2);
     call.leave(v0, call.reg(v0) + 0x5430);
     call.leave(v1, call.reg(v1) + call.reg(v0));
-    call.leave(a0, call.read<uint32_t>(call.reg(v1)));
+    call.leave(a0, element<&GameConst::initForReplayJumps>(call.reg(v1)));
     {
         const uint32_t target = call.reg(a0);
         switch (target) { case 0x12f9c0: goto mode0; case 0x12f9f0: goto mode1; case 0x12fadc: goto modeDone; case 0x12fa6c: goto mode3; case 0x12fa9c: goto mode4; case 0x12fa34: goto mode5; case 0x12fa84: goto mode6; case 0x12faac: goto mode8; case 0x12fabc: goto mode12; case 0x12fad4: goto mode15; case 0x12fa3c: goto mode17; default: break; }
@@ -9034,7 +9036,7 @@ fleeSpotsReady:
     call.leave(v1, call.reg(v1) << 2);
     call.leave(v0, call.reg(v0) + 0x5370);
     call.leave(v1, call.reg(v1) + call.reg(v0));
-    call.leave(a0, call.read<uint32_t>(call.reg(v1)));
+    call.leave(a0, element<&GameConst::initAfterDbLoadJumps>(call.reg(v1)));
     {
         const uint32_t target = call.reg(a0);
         switch (target) { case 0x12f360: goto aggressive0; case 0x12f354: goto aggressive1; case 0x12f3c0: goto aggressiveOther; case 0x12f384: goto aggressive3; case 0x12f3a8: goto aggressive4; case 0x12f36c: goto aggressive6; case 0x12f390: goto aggressive8; case 0x12f39c: goto aggressive12; case 0x12f378: goto aggressive14; case 0x12f3b4: goto aggressive20; default: break; }
@@ -9188,7 +9190,7 @@ heliPointsLoaded:
     call.leave(v1, call.reg(v1) << 2);
     call.leave(v0, call.reg(v0) + 0x53d0);
     call.leave(v1, call.reg(v1) + call.reg(v0));
-    call.leave(a0, call.read<uint32_t>(call.reg(v1)));
+    call.leave(a0, element<&GameConst::initAfterDbLoadJumps2>(call.reg(v1)));
     {
         const uint32_t target = call.reg(a0);
         switch (target) { case 0x12f518: goto mode0; case 0x12f548: goto mode1; case 0x12f5a0: goto mode2; case 0x12f5b8: goto mode3; case 0x12f73c: goto modeDone; case 0x12f5e0: goto mode5; case 0x12f644: goto mode6; case 0x12f65c: goto mode7; case 0x12f6e8: goto mode8; case 0x12f69c: goto mode10; case 0x12f6c0: goto mode11; case 0x12f6d0: goto mode12; case 0x12f6f8: goto mode15; case 0x12f568: goto mode19; case 0x12f708: goto mode20; default: break; }
@@ -9734,7 +9736,7 @@ klodSet:
     call.leave(v1, call.reg(v1) << 2);
     call.leave(v0, call.reg(v0) + 0x52e0);
     call.leave(v1, call.reg(v1) + call.reg(v0));
-    call.leave(a0, call.read<uint32_t>(call.reg(v1)));
+    call.leave(a0, element<&GameConst::initBeforeDbLoadJumps>(call.reg(v1)));
     {
         const uint32_t target = call.reg(a0);
         switch (target) { case 0x12ed88: goto defaultViews; case 0x12ec50: goto twoPlayerViews; case 0x12ec80: goto mode6Views; default: break; }
@@ -9975,7 +9977,7 @@ sniperPointsReady:
     call.leave(v1, call.reg(v1) << 2);
     call.leave(v0, call.reg(v0) + 0x5310);
     call.leave(v1, call.reg(v1) + call.reg(v0));
-    call.leave(a0, call.read<uint32_t>(call.reg(v1)));
+    call.leave(a0, element<&GameConst::initBeforeDbLoadJumps2>(call.reg(v1)));
     {
         const uint32_t target = call.reg(a0);
         switch (target) { case 0x12efa4: goto mode0; case 0x12ef28: goto mode1; case 0x12ef78: goto mode2; case 0x12efe0: goto mode3; case 0x12f194: goto done; case 0x12f01c: goto mode5; case 0x12f068: goto mode6; case 0x12f094: goto mode9; case 0x12f0a8: goto mode12; case 0x12f0d4: goto mode14; case 0x12f120: goto mode15; case 0x12ef58: goto mode19; case 0x12f140: goto mode20; default: break; }
@@ -11622,7 +11624,7 @@ klodAdjusted:
     call.leave(v1, call.reg(a0) << 2);
     call.leave(v0, call.reg(v0) + 0x54d0); // kLevelTable
     call.leave(v1, call.reg(v1) + call.reg(v0));
-    call.leave(a0, call.read<uint32_t>(call.reg(v1)));
+    call.leave(a0, element<&GameConst::updateJumps>(call.reg(v1)));
     {
         const uint32_t target = call.reg(a0);
         switch (target) { case 0x130104: goto suburb; case 0x130134: goto junkyard; case 0x130254: goto freeway; case 0x130394: goto prison; case 0x13042c: goto roofTop; case 0x1303bc: goto city; case 0x130414: goto highway; case 0x13043c: goto level7; case 0x13047c: goto death2; case 0x13048c: goto death3; case 0x13049c: goto level10; case 0x130538: goto levelDone; case 0x1304c0: goto driveIn; case 0x13030c: goto stadium; case 0x1304d8: goto prisonShip; case 0x1301d0: goto yard; case 0x1304e8: goto boss; default: break; }

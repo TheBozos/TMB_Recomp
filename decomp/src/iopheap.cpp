@@ -3,12 +3,15 @@
 // registers (a stop resumes from them). Written by hand from the lifted routine.
 #include "symbols.h"
 #include "tmb/decomp/routine.h"
+#include "records/GameBss.h"
 #include "records/GameData.h"
 
 #include <cstdint>
 
 namespace sym = tmb::decomp::symbols;
 using tmb::decomp::Call;
+using tmb::decomp::element;
+using tmb::decomp::records::GameBss;
 using tmb::decomp::fieldAt;
 using tmb::decomp::as;
 using tmb::decomp::records::GameData;
@@ -72,7 +75,7 @@ copy:
             goto copied;
         const uint8_t c = call.read<uint8_t>(call.reg(v0));
         call.leave(v1, kRequest + call.reg(t0));
-        call.write<uint8_t>(kRequest + kPath + call.reg(t0), c);
+        element<&GameBss::lih_data>(kRequest + kPath + call.reg(t0)) = c;
         call.leave(a0, static_cast<uint32_t>(c) << 24);
         if (c != 0)
         {

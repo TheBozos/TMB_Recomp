@@ -3,6 +3,7 @@
 #include "smalldata.h"
 using tmb::decomp::sdata;
 #include "tmb/decomp/routine.h"
+#include "records/GameData.h"
 #include "frames/rooftop.h"
 #include "records/TheGame.h"
 #include "records/Fx.h"
@@ -13,6 +14,8 @@ using tmb::decomp::sdata;
 
 namespace sym = tmb::decomp::symbols;
 using tmb::decomp::Call;
+using tmb::decomp::element;
+using tmb::decomp::records::GameData;
 using tmb::decomp::fieldAt;
 using namespace tmb::decomp::frames;
 using tmb::decomp::records::TheGame;
@@ -1918,9 +1921,9 @@ connect:
     // churchArcsConnect;
     call.leave(a0, call.reg(v1) + call.reg(v0));
     call.leave(v0, call.reg(v0) + call.reg(v1));
-    call.leave64(s0, static_cast<uint64_t>(static_cast<int8_t>(call.read<uint8_t>(call.reg(a0) + 1))));
+    call.leave64(s0, static_cast<uint64_t>(static_cast<int8_t>(element<&GameData::churchArcsConnect>(call.reg(a0) + 0x1))));
     call.leave(v1, 0xffffffff);
-    call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(call.read<uint8_t>(call.reg(v0)))));
+    call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(element<&GameData::churchArcsConnect>(call.reg(v0)))));
     if (call.reg64(s3) == call.reg64(v1))
         goto arcFailed;
     call.leave(s1, call.reg(v0) << 4);

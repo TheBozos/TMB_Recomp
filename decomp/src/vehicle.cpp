@@ -27,6 +27,7 @@ using tmb::decomp::records::Vehicle;
 using tmb::decomp::sdata;
 #include "tmb/decomp/ps2float.h"
 #include "tmb/decomp/routine.h"
+#include "records/AttractorPoints.h"
 #include "records/PointLight.h"
 #include "records/Destructible.h"
 #include "frames/vehicle.h"
@@ -43,6 +44,7 @@ using tmb::decomp::sdata;
 namespace sym = tmb::decomp::symbols;
 namespace ps2 = tmb::decomp::ps2;
 using tmb::decomp::Call;
+using tmb::decomp::records::AttractorPoints;
 using tmb::decomp::fieldAt;
 using tmb::decomp::records::PointLight;
 using tmb::decomp::records::Destructible;
@@ -665,7 +667,7 @@ TMB_ROUTINE(0x1b04d8, "figureOutForceField__7Vehicle", calls, none)
         return;
     call.leave(v0, kTable);
     call.leave(v1, kTable + (spent << 2));
-    call.leave(a0, call.read<uint32_t>(kTable + (spent << 2)));
+    call.leave(a0, element<&GameConst::figureOutForceFieldJumps>(kTable + (spent << 2)));
     if (spent == 0)
         return;
     call.leave(a0, kStates[spent]);
@@ -4232,7 +4234,7 @@ checkFlag:
     call.leave(v1, call.reg(a1) << 2);
     call.leave(v0, call.reg(v0) + 0x1930);
     call.leave(v1, call.reg(v1) + call.reg(v0));
-    call.leave(a0, call.read<uint32_t>(call.reg(v1)));
+    call.leave(a0, element<&GameConst::jtVehicleInitJump>(call.reg(v1)));
     {
         const uint32_t target = call.reg(a0);
         switch (target) { case 0x1abe0c: goto type0; case 0x1abe34: goto type1; case 0x1abe74: goto type2; case 0x1abe80: goto type3; case 0x1abe8c: goto type4; default: break; }
@@ -7009,7 +7011,7 @@ TMB_ROUTINE(0x1abfd0, "vehicleCheckFreeHealth__7Vehicle", calls, none)
     call.leave(v1, call.reg(a0) << 2);
     call.leave(v0, call.reg(v0) + 0x1950);
     call.leave(v1, call.reg(v1) + call.reg(v0));
-    call.leave(a0, call.read<uint32_t>(call.reg(v1)));
+    call.leave(a0, element<&GameConst::vehicleCheckFreeHealthJumps>(call.reg(v1)));
     {
         const uint32_t target = call.reg(a0);
         switch (target) { case 0x1ac044: goto mode0; case 0x1ac0a8: goto mode1; case 0x1ac10c: goto mode2; case 0x1ac1d0: goto mode3; case 0x1ac7c8: goto judge; case 0x1ac238: goto mode5; case 0x1ac29c: goto mode6; case 0x1ac2ec: goto mode7; case 0x1ac348: goto mode8; case 0x1ac398: goto mode9; case 0x1ac3f0: goto mode10; case 0x1ac45c: goto mode11; case 0x1ac4ac: goto mode12; case 0x1ac518: goto mode14; case 0x1ac568: goto mode15; case 0x1ac5e4: goto mode16; case 0x1ac644: goto mode17; case 0x1ac6a8: goto mode18; case 0x1ac70c: goto mode19; case 0x1ac770: goto mode20; default: break; }
@@ -7794,7 +7796,7 @@ goneFx2:
     call.move(a1, s1);
     call.leave(v1, as<Driver>(call.reg(v0))->attractorPoints);
     call.leave(a0, as<Driver>(call.reg(v0))->currentPoint);
-    call.leave(a2, call.read<uint32_t>(call.reg(v1)));
+    call.leave(a2, as<AttractorPoints>(call.reg(v1))->points);
     call.leave(a0, call.reg(a0) << 5);
     call.leave(a0, call.reg(a2) + call.reg(a0));
     if (call.callGuest(8, kRemoveOccupant, kOccupantRemoved)) return;
@@ -8358,7 +8360,7 @@ notFodder:
     call.move(a1, s0);
     call.leave(v1, as<Driver>(call.reg(v0))->attractorPoints);
     call.leave(a0, as<Driver>(call.reg(v0))->currentPoint);
-    call.leave(a2, call.read<uint32_t>(call.reg(v1)));
+    call.leave(a2, as<AttractorPoints>(call.reg(v1))->points);
     call.leave(a0, call.reg(a0) << 5);
     call.leave(a0, call.reg(a2) + call.reg(a0));
     if (call.callGuest(8, kRemoveOccupant, kOccupantRemoved)) return;

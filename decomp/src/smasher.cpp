@@ -7,6 +7,7 @@ using tmb::decomp::records::TheGame;
 #include "smalldata.h"
 using tmb::decomp::sdata;
 #include "tmb/decomp/routine.h"
+#include "records/GameConst.h"
 #include "frames/smasher.h"
 #include "records/Camera.h"
 #include "records/TakeHitDat.h"
@@ -20,6 +21,7 @@ using tmb::decomp::sdata;
 
 namespace sym = tmb::decomp::symbols;
 using tmb::decomp::Call;
+using tmb::decomp::records::GameConst;
 using tmb::decomp::fieldAt;
 using namespace tmb::decomp::frames;
 using tmb::decomp::records::Camera;
@@ -594,7 +596,7 @@ TMB_ROUTINE(0x169ab8, "SmasherCheck__8Smashers", calls, none)
     call.leave(v1, call.reg(a0) << 2);
     call.leave(v0, call.reg(v0) - 0x75e0);
     call.leave(v1, call.reg(v1) + call.reg(v0));
-    call.leave(a0, call.read<uint32_t>(call.reg(v1)));
+    call.leave(a0, element<&GameConst::smasherCheckJumps>(call.reg(v1)));
     {
         const uint32_t target = call.reg(a0);
         switch (target) { case 0x169b0c: goto stateWait; case 0x169b58: goto stateDown; case 0x169b88: goto stateUp; case 0x169bd0: goto stateHold; case 0x169c14: goto stateRelease; default: break; }

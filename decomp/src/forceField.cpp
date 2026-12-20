@@ -5,6 +5,7 @@
 #include <bit>
 using tmb::decomp::sdata;
 #include "tmb/decomp/routine.h"
+#include "records/GameData.h"
 #include "frames/forceField.h"
 #include "records/hierswitch.h"
 #include "records/hierscale.h"
@@ -15,6 +16,7 @@ using tmb::decomp::sdata;
 
 namespace sym = tmb::decomp::symbols;
 using tmb::decomp::Call;
+using tmb::decomp::records::GameData;
 using tmb::decomp::fieldAt;
 using namespace tmb::decomp::frames;
 using tmb::decomp::element;
@@ -96,7 +98,7 @@ TMB_ROUTINE(0x12d038, "forceFieldTakeHit__FP8_fvector", calls, none)
     as<ForceFieldTakeHitFrame>(call.sp())->savedF20 = f[20];
     call.leave(a1, 2);
     call.leave(a2, sdata->theBoss);
-    call.leave(v0, call.read<uint32_t>(call.reg(v1)));
+    call.leave(v0, element<&GameData::repercussion>(call.reg(v1)));
     sdata->isHit = call.reg(a1);
     call.leave(v0, call.reg(v0) + 2);
     sdata->hitMemory = call.reg(v0);
@@ -985,7 +987,7 @@ afterSpawnArc:
     call.leave64(v1, call.reg64(a1) & 0xfull);
     call.leave(v1, call.reg(v1) << 2);
     call.leave(v1, call.reg(v1) + call.reg(a0));
-    call.write<uint32_t>(call.reg(v1), call.reg(v0));
+    element<&GameBss::listFxHandles>(call.reg(v1)) = call.reg(v0);
     goto keepClut;
 noArc:
     call.leave(s4, 0x500000);
@@ -995,7 +997,7 @@ noArc:
     call.leave(s2, call.sp() + offsetof(ForceFieldUpdateFrame, scaleX));
     call.leave(v1, call.reg(v1) << 2);
     call.leave(v1, call.reg(v1) + call.reg(v0));
-    call.write<uint32_t>(call.reg(v1), call.reg(a0));
+    element<&GameBss::listFxHandles>(call.reg(v1)) = call.reg(a0);
 keepClut:
     call.leave(s3, 0x500000);
     call.leave64(v0, call.reg64(a1) & 0xfull);
@@ -1003,7 +1005,7 @@ keepClut:
     call.leave(v1, call.reg(s3) - 0x3c10); // listCLUTstates
     call.leave(v0, call.reg(v0) + call.reg(v1));
     call.leave(s0, 1);
-    call.write<uint32_t>(call.reg(v0), call.reg(clut));
+    element<&GameBss::listCLUTstates>(call.reg(v0)) = call.reg(clut);
 moveOldArc:
     call.leave(v0, call.reg(a1) - call.reg(s0));
     call.leave(a0, call.reg(s3) - 0x3c10);
@@ -1016,7 +1018,7 @@ moveOldArc:
     call.leave(a0, call.reg(v0) + call.reg(a0));
     call.leave(a3, sdata->mat);
     call.leave(v0, call.reg(v0) + call.reg(v1));
-    call.leave(a1, call.read<uint32_t>(call.reg(a0)));
+    call.leave(a1, element<&GameBss::listCLUTstates>(call.reg(a0)));
     call.leave(a0, element<&GameBss::listFxHandles>(call.reg(v0)));
     call.leave(v1, call.reg(s0) << 5);
     call.leave(v0, call.reg64(a1) < call.reg64(t0));

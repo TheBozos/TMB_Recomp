@@ -10809,7 +10809,7 @@ dispatch:
     call.leave(v1, call.reg(v1) << 2);
     call.leave(v0, call.reg(v0) + 0x4870);
     call.leave(v1, call.reg(v1) + call.reg(v0));
-    call.leave(a0, call.read<uint32_t>(call.reg(v1)));
+    call.leave(a0, element<&GameConst::aiUpdateAttackJumps>(call.reg(v1)));
     {
         const uint32_t target = call.reg(a0);
         switch (target) { case 0x104e40: goto state0; case 0x104e64: goto state1PickWeapon; case 0x104e78: goto state2Toggle; case 0x104e8c: goto state3DelayToggle; case 0x104ea0: goto state4GetInRange; case 0x104eb4: goto state5LineOfSight; case 0x104ec8: goto state6LineUp; case 0x104edc: goto state7Fire; case 0x104ef0: goto state8DelayFire; default: break; }
@@ -10985,7 +10985,7 @@ TMB_ROUTINE(0x100370, "aiInitDynamics__7Vehicle", calls, none)
     call.leave(v1, call.reg(v1) << 2);
     call.leave(v0, call.reg(v0) + 0x4780);
     call.leave(v1, call.reg(v1) + call.reg(v0));
-    call.leave(a0, call.read<uint32_t>(call.reg(v1)));
+    call.leave(a0, element<&GameConst::aiInitDynamicsJumps>(call.reg(v1)));
     {
         const uint32_t target = call.reg(a0);
         switch (target) { case 0x100494: goto character1; case 0x1004e8: goto character2; case 0x100564: goto character3; case 0x1005cc: goto character4; case 0x100620: goto character5; case 0x100678: goto character6; case 0x1006d4: goto character7; case 0x100710: goto character8; case 0x100768: goto character9; case 0x100790: goto character10; case 0x1007f8: goto character11; case 0x10083c: goto character12; case 0x100898: goto character13; case 0x1008fc: goto character14; case 0x100954: goto character15; default: break; }
@@ -12588,7 +12588,7 @@ clearPreference:
     call.leave(v1, call.reg(v1) << 2);
     call.leave(v0, call.reg(v0) + 0x47d0);
     call.leave(v1, call.reg(v1) + call.reg(v0));
-    call.leave(a0, call.read<uint32_t>(call.reg(v1)));
+    call.leave(a0, element<&GameConst::aiInitWeaponPreferencesJumps>(call.reg(v1)));
     {
         const uint32_t target = call.reg(a0);
         if (call.checkpoint(8, target))
@@ -13079,7 +13079,7 @@ byCharacter:
     call.leave(v1, call.reg(a0) << 2);
     call.leave(v0, call.reg(v0) + 0x4820); // kCharacterTable
     call.leave(v1, call.reg(v1) + call.reg(v0));
-    call.leave(a0, call.read<uint32_t>(call.reg(v1)));
+    call.leave(a0, element<&GameConst::aiUpdateInputsJumps>(call.reg(v1)));
     {
         const uint32_t target = call.reg(a0);
         switch (target) { case 0x1014f4: goto clearFlag; case 0x1014f8: goto controls; default: break; }

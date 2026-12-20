@@ -14,6 +14,7 @@ using tmb::decomp::records::Camera;
 using tmb::decomp::sdata;
 #include "tmb/decomp/ps2float.h"
 #include "tmb/decomp/routine.h"
+#include "records/GameConst.h"
 #include "records/HealthStandRecord.h"
 #include "frames/healthstand.h"
 #include "records/HealthStandSlot.h"
@@ -26,6 +27,7 @@ using tmb::decomp::sdata;
 namespace sym = tmb::decomp::symbols;
 namespace ps2 = tmb::decomp::ps2;
 using tmb::decomp::Call;
+using tmb::decomp::records::GameConst;
 using tmb::decomp::element;
 using tmb::decomp::fieldAt;
 using tmb::decomp::records::HealthStandRecord;
@@ -707,7 +709,7 @@ byMode:
     call.leave(v1, call.reg(a1) << 2);
     call.leave(v0, call.reg(v0) + 0x5660);
     call.leave(v1, call.reg(v1) + call.reg(v0));
-    call.leave(a0, call.read<uint32_t>(call.reg(v1)));
+    call.leave(a0, element<&GameConst::initAfterDbLoadJumps3>(call.reg(v1)));
     {
         const uint32_t target = call.reg(a0);
         switch (target) { case 0x137410: goto modeA; case 0x1374ac: goto modeB; case 0x13753c: goto modeC; default: break; }

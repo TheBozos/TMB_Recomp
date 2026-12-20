@@ -86,7 +86,7 @@ TMB_ROUTINE(0x1f9898, "texmUpdateLastUsed__Fi", leaf, none)
     const uint32_t binOffset = static_cast<uint32_t>(bozo::mult(call.ctx->hi, call.ctx->lo, bin, 0x960));
     const uint32_t stamp = sdata->texLastUsedCnt;
     const uint32_t at = slot + binOffset + sym::texBinE;
-    call.write<uint32_t>(at, stamp);
+    as<TexBinE>(at)->lastUse = stamp;
     call.leave(2, binOffset);           // v0
     call.leave(3, at);                  // v1
     call.leave(4, sym::texBinE);        // a0
@@ -409,7 +409,7 @@ chosen:
         }
         as<TexBinE>(entry)->lastUse = call.reg(a3);
         as<TexBinE>(entry)->textureId = static_cast<uint16_t>(call.reg(t7));
-        call.write<uint32_t>(sym::texInfo + call.reg(t6) + 0x8, call.reg(t1));
+        as<TexInfo>(sym::texInfo + call.reg(t6) + 0x8 - 0x8)->slot = call.reg(t1);
         call.leave(v0, as<TexBinE>(entry)->vramBase);
     }
 }

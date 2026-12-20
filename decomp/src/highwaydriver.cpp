@@ -3,6 +3,7 @@
 #include "symbols.h"
 #include "tmb/decomp/ps2float.h"
 #include "tmb/decomp/routine.h"
+#include "records/GameConst.h"
 #include "frames/highwaydriver.h"
 #include "records/HierCsPool.h"
 #include "records/Waypoint.h"
@@ -14,6 +15,7 @@
 namespace sym = tmb::decomp::symbols;
 namespace ps2 = tmb::decomp::ps2;
 using tmb::decomp::Call;
+using tmb::decomp::records::GameConst;
 using namespace tmb::decomp::frames;
 using tmb::decomp::element;
 using tmb::decomp::records::HierCsPool;
@@ -1238,7 +1240,7 @@ throttle:
     call.leave(v1, call.reg(v1) << 2);
     call.leave(v0, call.reg(v0) + 0x5780);
     call.leave(v1, call.reg(v1) + call.reg(v0));
-    call.leave(a0, call.read<uint32_t>(call.reg(v1)));
+    call.leave(a0, element<&GameConst::updateSteeringJumps>(call.reg(v1)));
     {
         const uint32_t target = call.reg(a0);
         switch (target) { case 0x13a0d8: goto brakeOn; case 0x13a088: goto otherState; case 0x13a064: goto state3or5; case 0x13a050: goto state4; default: break; }

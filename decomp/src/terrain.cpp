@@ -18,6 +18,7 @@ using tmb::decomp::records::terrainnode;
 using tmb::decomp::sdata;
 #include "tmb/decomp/ps2float.h"
 #include "tmb/decomp/routine.h"
+#include "records/GameConst.h"
 #include "frames/terrain.h"
 #include "records/TerrainWave.h"
 #include "records/TerrainNodeLimits.h"
@@ -31,6 +32,7 @@ using tmb::decomp::sdata;
 namespace sym = tmb::decomp::symbols;
 namespace ps2 = tmb::decomp::ps2;
 using tmb::decomp::Call;
+using tmb::decomp::records::GameConst;
 using namespace tmb::decomp::frames;
 using tmb::decomp::element;
 using tmb::decomp::records::TerrainWave;
@@ -3188,7 +3190,7 @@ TMB_ROUTINE(0x1f6540, "terrainUpdate__Fv", calls, none)
             {
                 call.leave(v1, kTable);
                 call.leave(v0, call.reg(v0) + kTable);
-                target = call.read<uint32_t>(call.reg(v0));
+                target = element<&GameConst::terrainCreateWaveJumps>(call.reg(v0));
                 call.leave(a0, target);
                 if (call.checkpoint(8, target))
                     return;
@@ -4726,7 +4728,7 @@ placed:
     call.leave(v1, call.reg(s1) << 2);
     call.leave(v0, call.reg(v0) + 0x34d0);
     call.leave(v1, call.reg(v1) + call.reg(v0));
-    call.leave(a0, call.read<uint32_t>(call.reg(v1)));
+    call.leave(a0, element<&GameConst::terrainCreateWaveJumps>(call.reg(v1)));
     {
         const uint32_t target = call.reg(a0);
         switch (target) { case kShocked: goto shocked; case 0x1f595c: goto undulate; case 0x1f5974: goto shockWave; /* the table at 0x4f34d0 */ default: break; }
@@ -6308,8 +6310,8 @@ highest:
     as<Limits>(call.reg(v0) - 0x68)->nodes[1].minZ = f[23];
     as<Limits>(call.reg(v0) - 0x68)->nodes[1].maxZ = f[22];
     as<Limits>(call.reg(v0) - 0x68)->nodes[1].context = f[24];
-    call.write<uint32_t>(call.reg(v0) + 0x14, f[1]);
-    call.write<uint32_t>(call.reg(v0) + 0x18, call.reg(s2));
+    as<TerrainNodeLimits>(call.reg(v0))->maxZ = f[1];
+    as<TerrainNodeLimits>(call.reg(v0))->context = call.reg(s2);
     f[0] = call.read<uint32_t>(call.reg(s4) - 0x1d70);
     bozo::fcompare(ctx, bozo::ps2f::lt(f[21], f[0]));
     if (bozo::fcond(ctx))

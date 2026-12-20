@@ -19,6 +19,7 @@ using tmb::decomp::records::TheGame;
 using tmb::decomp::sdata;
 #include "tmb/decomp/ps2float.h"
 #include "tmb/decomp/routine.h"
+#include "records/GameConst.h"
 #include "frames/junkyard.h"
 #include "records/FVector.h"
 #include "bozo/recomp.h"
@@ -26,6 +27,7 @@ using tmb::decomp::sdata;
 namespace sym = tmb::decomp::symbols;
 namespace ps2 = tmb::decomp::ps2;
 using tmb::decomp::Call;
+using tmb::decomp::records::GameConst;
 using tmb::decomp::fieldAt;
 using tmb::decomp::element;
 using namespace tmb::decomp::frames;
@@ -335,7 +337,7 @@ TMB_ROUTINE(0x144140, "JunkyardInit__FP9_hierheadP8_fvector", calls, none)
     call.leave(v1, call.reg(v1) << 2);
     call.leave(v0, call.reg(v0) + 0x6fd0);
     call.leave(v1, call.reg(v1) + call.reg(v0));
-    call.leave(a0, call.read<uint32_t>(call.reg(v1)));
+    call.leave(a0, element<&GameConst::junkyardInitJumps>(call.reg(v1)));
     {
         const uint32_t target = call.reg(a0);
         switch (target) { case 0x1441b4: goto epNode; case 0x1442dc: goto ignored; case 0x1441e0: goto flaggedNode; case 0x144188: goto heliNode; case 0x1442c0: goto skyNode; default: break; }
@@ -802,7 +804,7 @@ TMB_ROUTINE(0x1446d0, "JunkyardTunnelDoorUpdate__Fv", calls, none)
     call.leave(v1, call.reg(a0) << 2);
     call.leave(v0, call.reg(v0) + 0x7020);
     call.leave(v1, call.reg(v1) + call.reg(v0));
-    call.leave(a0, call.read<uint32_t>(call.reg(v1)));
+    call.leave(a0, element<&GameConst::junkyardTunnelDoorUpdateJumps>(call.reg(v1)));
     {
         const uint32_t target = call.reg(a0);
         switch (target) { case 0x144710: goto getHandles; case 0x144748: goto closed; case 0x144774: goto opening; case 0x144794: goto open; case 0x1447bc: goto closing; default: break; }

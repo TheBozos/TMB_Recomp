@@ -19,24 +19,24 @@ array 410 uint8_t conductorPos 192
 array 4d0 uint8_t s_craneDustPos_930 16
 4e0 uint32_t g_flpBufActive
 array 4e4 uint8_t FRAME_BEGIN 156
-array 580 uint8_t repercussion 32
+array 580 uint32_t repercussion 8
 array 5a0 uint8_t s_craneDustPos 16
 array 5b0 uint8_t s_bridgeChunkPos 96
 array 610 uint32_t dustMinMax_927 6
 array 630 uint8_t g_carDestRotates 80
-array 680 uint8_t g_explodeWait 20
-array 698 uint8_t g_endWait 20
-array 6b0 uint8_t g_zVel 20
-array 6c8 uint8_t g_zAccel 20
+array 680 uint32_t g_explodeWait 5
+array 698 uint32_t g_endWait 5
+array 6b0 uint32_t g_zVel 5
+array 6c8 uint32_t g_zAccel 5
 member 6e0 ResetObj 1 resetObj
 array 4780 uint8_t points_789 64
 member 47c0 HealthStand 28 healthStand
 array 4980 uint8_t dbFilenames_239680 704
-array 7440 uint8_t messageBuf 932
-array 77e8 uint8_t hudCarNames 72
+array 7440 uint32_t messageBuf 233
+array 77e8 uint32_t hudCarNames 18
 array 7830 uint8_t hudCarWidths 18
-array 7848 uint8_t hudRadarCS 16
-array 7858 uint8_t hudWeaponCS 16
+array 7848 uint32_t hudRadarCS 4
+array 7858 uint32_t hudWeaponCS 4
 array 7870 uint32_t fogBurnSky0 40
 array 7910 uint32_t fogBurnSky1 40
 array 79b0 uint32_t fogBurnSky2 40
@@ -73,8 +73,8 @@ array 83b0 uint8_t rockFrontLaunchPos 160
 array 8450 uint8_t rockBackLaunchPos 160
 array 84f0 uint8_t tankerOriginToRot 16
 array 8500 uint8_t tankerRotToGunTip 16
-array 8510 uint8_t deltaPitch_1008 12
-array 8520 uint8_t deltaHeading_1009 24
+array 8510 uint32_t deltaPitch_1008 3
+array 8520 uint32_t deltaHeading_1009 6
 array 8540 uint8_t gunTurretLeft_1040 16
 array 8550 uint8_t gunTurretRight_1041 16
 array 8560 uint32_t m_forcedVel 4
@@ -99,7 +99,7 @@ array 17ed0 uint8_t s_craneDustTimesLeft 24
 array 17ef0 uint8_t s_craneDustPointsLeft 96
 array 17f50 uint8_t s_craneDustTimesCenter 32
 array 17f70 uint8_t s_craneDustPointsCenter 128
-array 17ff0 uint8_t s_chairShockPoints 80
+array 17ff0 uint32_t s_chairShockPoints 20
 array 18040 uint8_t s_chairShockOffsets 12
 array 18050 uint8_t unitMat_24cd50 64
 array 18090 uint32_t portWave_24cd90 4
@@ -115,7 +115,7 @@ array 214b0 uint8_t shadow2ndCopy 3200
 array 22130 uint8_t shadow2ndMinionCopy 3200
 array 22db0 uint32_t shadowRockyObj 10
 array 22dd8 uint32_t shadowRocky 10
-array 22e00 uint8_t shadowMinionObj 40
+array 22e00 uint32_t shadowMinionObj 10
 array 22e28 uint32_t shadowMinion 10
 array 1f1370 uint8_t levelName 336
 array 1f14c0 uint8_t carName 144
@@ -128,7 +128,7 @@ array 1f1920 uint8_t gsLoadImage 96
 array 1f1980 uint8_t texEnv 160
 array 1f1a20 uint32_t shellInteractives 4101
 array 1f5a40 uint32_t shellDestructibles 28504
-array 2117a0 uint8_t carNames 68
+array 2117a0 uint32_t carNames 17
 array 2117e8 uint32_t mapMenu2LevelNum 19
 array 211840 uint8_t smc2fx 32
 array 211860 uint8_t smcSkidColors 128
@@ -165,7 +165,7 @@ array 251480 uint8_t cloudPos 16
 array 251490 uint8_t upDir 64
 array 2514d0 uint32_t hue_804 4
 array 2514e0 uint32_t smoothCloudPos 4
-array 2514f0 uint8_t lightningTarget 40
+array 2514f0 uint32_t lightningTarget 10
 array 251518 uint8_t s_memCardGlobalSaveName 11
 array 251528 uint8_t s_memCardCoopSaveName 9
 array 251538 uint32_t pov_x 110
@@ -188,7 +188,7 @@ array 251e90 uint32_t uiVibrator_restore 4
 array 251ea0 uint8_t ERROR_PROMPT_958 24
 array 251eb8 uint32_t PROMPT_982 6
 array 251ed0 uint8_t NOCARD_PROMPT_983 28
-array 251ef0 uint8_t SLOTS_984 28
+array 251ef0 uint32_t SLOTS_984 7
 array 251f10 uint8_t UNFORMATTED_PROMPT_991 16
 array 251f20 uint8_t SLOT_STRINGS_995 28
 array 251f40 uint8_t EMPTY_STRINGS_996 28
@@ -201,8 +201,8 @@ array 251fc0 uint8_t DUMBASS_PROMPT_1031 32
 array 251fe0 uint8_t UNLOCK_PROMPT_1032 16
 array 251ff0 uint8_t OVERWRITE_PROMPT_1048 16
 array 252000 uint8_t OVERWRITE_OPT_PROMPT_1049 16
-array 252010 uint8_t fxToPlay_922 560
-array 252240 uint8_t axleShockWaveScale 20
+array 252010 uint32_t fxToPlay_922 140
+array 252240 uint32_t axleShockWaveScale 5
 member 252258 AxleShockWaveAnimHandle 15 axleShockWaveAnimHandle
 2522c0 uint32_t gCommBusy
 2522c4 uint32_t gAwaitingInts
@@ -320,7 +320,7 @@ member 299590 Limits 1 limits
 array 299b90 uint8_t twave 9440
 array 29c070 uint32_t todLink 63
 array 29c170 uint32_t todInfo 384
-array 29c770 uint8_t s_todPlightsEnabled 16
+array 29c770 uint32_t s_todPlightsEnabled 4
 array 29c780 uint32_t todSky 280
 array 29cbe0 uint32_t texmDupMap 3
 array 29cbf0 uint32_t t24__default_alloc_template2b0i0__S_free_list 16

@@ -182,7 +182,7 @@ oneByte:
     call.leave64(v0, call.reg64(v0) & 0xffull);
     call.leave(v0, call.reg(v0) << 3);
     call.leave(v0, call.reg(v0) + call.reg(t7));
-    call.leave64(v1, call.read<uint64_t>(call.reg(v0)));
+    call.leave64(v1, element<&GameConst::crc_32_tab>(call.reg(v0)));
     call.leave64(a0, call.reg64(v1) ^ call.reg64(a0));
     if (call.reg64(t6) != 0)
     {

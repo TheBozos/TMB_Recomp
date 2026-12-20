@@ -1,6 +1,7 @@
 // TMB decompilation: frame. Written by hand from the lifted routines; the rest stays lifted.
 #include "symbols.h"
 #include "tmb/decomp/routine.h"
+#include "records/GameConst.h"
 #include "frames/frame.h"
 #include "tmb/decomp/lifted.h"
 #include "bozo/recomp.h"
@@ -10,6 +11,8 @@
 
 namespace sym = tmb::decomp::symbols;
 using tmb::decomp::Call;
+using tmb::decomp::element;
+using tmb::decomp::records::GameConst;
 using tmb::decomp::as;
 using namespace tmb::decomp::frames;
 
@@ -1217,7 +1220,7 @@ extended:
     call.leave(v1, call.reg(v1) << 2);
     call.leave(v0, call.reg(v0) + 0x5e30);
     call.leave(v1, call.reg(v1) + call.reg(v0));
-    call.leave(a0, call.read<uint32_t>(call.reg(v1)));
+    call.leave(a0, element<&GameConst::execute_cfa_insnJumps>(call.reg(v1)));
     {
         const uint32_t target = call.reg(a0);
         switch (target) { case 0x21a6f4: goto insnDone; case 0x21a414: goto setLoc; case 0x21a428: goto advanceLoc1; case 0x21a438: goto advanceLoc2; case 0x21a460: goto advanceLoc4; case 0x21a47c: goto offsetExtended; case 0x21a4cc: goto restoreExtended; case 0x21a4ec: goto registerRule; case 0x21a59c: goto rememberState; case 0x21a604: goto restoreState; case 0x21a534: goto defCfa; case 0x21a564: goto defCfaRegister; case 0x21a580: goto defCfaOffset; case 0x21a6ec: goto badOpcode; case 0x21a66c: goto windowSave; case 0x21a6d0: goto argsSize; default: break; }

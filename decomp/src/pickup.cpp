@@ -1154,7 +1154,7 @@ clearRegen:
     call.leave(v1, call.reg(a0) << 2);
     call.leave(v0, call.reg(v0) + 0x75e0);
     call.leave(v1, call.reg(v1) + call.reg(v0));
-    call.leave(a0, call.read<uint32_t>(call.reg(v1)));
+    call.leave(a0, element<&GameConst::initPickupsAfterJumps>(call.reg(v1)));
     {
         const uint32_t target = call.reg(a0);
         switch (target) { case 0x154054: goto level0; case 0x153f7c: goto level1; case 0x154200: goto level2; case 0x1540fc: goto level3; case 0x1544ac: goto level4; case 0x1543e0: goto level5; case 0x1542cc: goto level6; case 0x1545c0: goto level7; case 0x1546d0: goto level8; case 0x1547d0: goto level9; case 0x1548c8: goto level10; case 0x1549ac: goto level11; case 0x154ac0: goto level12; case 0x1550f4: goto level13; case 0x154bf0: goto level14; case 0x154e38: goto level15; case 0x154f38: goto level16; case 0x155134: goto level17; case 0x155048: goto level18; case 0x155188: goto levelDefault; case 0x154cf0: goto level20; default: break; }
@@ -1213,9 +1213,9 @@ level1Fill2:
     call.leave(v1, call.reg(v1) + call.reg(t1));
     call.leave(a1, 0x2d);
     call.leave(a3, call.reg(a3) + 1);
-    call.write<uint32_t>(call.reg(a2), call.reg(a0));
+    element<&GameData::MIN_REGEN_COUNT>(call.reg(a2)) = call.reg(a0);
     call.leave(v0, static_cast<int64_t>(call.reg64(a3)) < 17);
-    call.write<uint32_t>(call.reg(v1), call.reg(a1));
+    element<&GameData::MAX_REGEN_COUNT>(call.reg(v1)) = call.reg(a1);
     if (call.reg64(v0) != 0)
     {
         if (call.checkpoint(32, kLevel1Fill2)) return;
@@ -1278,9 +1278,9 @@ level0Fill2:
     call.leave(v1, call.reg(v1) + call.reg(t1));
     call.leave(a1, 0x2d);
     call.leave(a3, call.reg(a3) + 1);
-    call.write<uint32_t>(call.reg(a2), call.reg(a0));
+    element<&GameData::MIN_REGEN_COUNT>(call.reg(a2)) = call.reg(a0);
     call.leave(v0, static_cast<int64_t>(call.reg64(a3)) < 17);
-    call.write<uint32_t>(call.reg(v1), call.reg(a1));
+    element<&GameData::MAX_REGEN_COUNT>(call.reg(v1)) = call.reg(a1);
     if (call.reg64(v0) != 0)
     {
         if (call.checkpoint(32, kLevel0Fill2)) return;
@@ -1448,9 +1448,9 @@ level2Fill2:
     call.leave(v1, call.reg(v1) + call.reg(t1));
     call.leave(a1, 0x41);
     call.leave(a3, call.reg(a3) + 1);
-    call.write<uint32_t>(call.reg(a2), call.reg(a0));
+    element<&GameData::MIN_REGEN_COUNT>(call.reg(a2)) = call.reg(a0);
     call.leave(v0, static_cast<int64_t>(call.reg64(a3)) < 17);
-    call.write<uint32_t>(call.reg(v1), call.reg(a1));
+    element<&GameData::MAX_REGEN_COUNT>(call.reg(v1)) = call.reg(a1);
     if (call.reg64(v0) != 0)
     {
         if (call.checkpoint(32, kLevel2Fill2)) return;
@@ -1620,9 +1620,9 @@ level5Fill2:
     call.leave(v1, call.reg(v1) + call.reg(t1));
     call.leave(a1, 0x1e);
     call.leave(a3, call.reg(a3) + 1);
-    call.write<uint32_t>(call.reg(a2), call.reg(a0));
+    element<&GameData::MIN_REGEN_COUNT>(call.reg(a2)) = call.reg(a0);
     call.leave(v0, static_cast<int64_t>(call.reg64(a3)) < 17);
-    call.write<uint32_t>(call.reg(v1), call.reg(a1));
+    element<&GameData::MAX_REGEN_COUNT>(call.reg(v1)) = call.reg(a1);
     if (call.reg64(v0) != 0)
     {
         if (call.checkpoint(32, kLevel5Fill2)) return;
@@ -2832,9 +2832,9 @@ level18Fill2:
     call.leave(v1, call.reg(v1) + call.reg(t1));
     call.leave(a1, 0x1e);
     call.leave(a3, call.reg(a3) + 1);
-    call.write<uint32_t>(call.reg(a2), call.reg(a0));
+    element<&GameData::MIN_REGEN_COUNT>(call.reg(a2)) = call.reg(a0);
     call.leave(v0, static_cast<int64_t>(call.reg64(a3)) < 17);
-    call.write<uint32_t>(call.reg(v1), call.reg(a1));
+    element<&GameData::MAX_REGEN_COUNT>(call.reg(v1)) = call.reg(a1);
     if (call.reg64(v0) != 0)
     {
         if (call.checkpoint(32, kLevel18Fill2)) return;

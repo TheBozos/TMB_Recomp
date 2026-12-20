@@ -360,7 +360,7 @@ afterDbGetCSForModel:
     call.leave(a2, call.read<uint32_t>(call.reg(s1) + 0x20));
     call.leave(a3, call.reg(a1) << 2);
     call.leave(v1, call.reg(a3) + call.reg(v1));
-    call.write<uint32_t>(call.reg(v1), call.reg(v0));
+    element<&GameData::shadowMinion>(call.reg(v1)) = call.reg(v0);
     call.leave(v0, call.read<uint32_t>(call.reg(a2)));
     call.leave64(v0, call.reg64(v0) & 0x3full);
     if (call.reg64(v0) != 0)
@@ -378,7 +378,7 @@ afterDbGetCSForModel:
     call.leave(v1, 0x250000);
     call.leave(v1, call.reg(v1) + 0x6e30);
     // shadow2ndMinionCopy;
-    call.write<uint32_t>(call.reg(v0), call.reg(a2));
+    element<&GameData::shadowMinionObj>(call.reg(v0)) = call.reg(a2);
     call.leave(a1, call.read<uint32_t>(call.reg(a2) + 4));
     call.leave(a2, 0x13);
     call.leave(a0, call.reg(a0) + call.reg(v1));

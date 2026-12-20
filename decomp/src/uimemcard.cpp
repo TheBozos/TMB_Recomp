@@ -9,6 +9,7 @@ using tmb::decomp::records::ShellInfo;
 #include <bit>
 using tmb::decomp::sdata;
 #include "tmb/decomp/routine.h"
+#include "records/GameBss.h"
 #include "records/TwistedMemoryCard.h"
 #include "records/TmSpMemCardData.h"
 #include "records/TmCoopMemCardData.h"
@@ -31,6 +32,7 @@ using tmb::decomp::sdata;
 
 namespace sym = tmb::decomp::symbols;
 using tmb::decomp::Call;
+using tmb::decomp::records::GameBss;
 using tmb::decomp::fieldAt;
 using tmb::decomp::records::TwistedMemoryCard;
 using tmb::decomp::records::TmSpMemCardData;
@@ -4195,7 +4197,7 @@ spByte:
     call.leave(v0, call.reg(v1) + call.reg(t4));
     call.leave(v0, call.reg(v0) + call.reg(t6));
     call.leave(t4, call.reg(t4) + 1);
-    call.leave(v1, call.read<uint8_t>(call.reg(v0)));
+    call.leave(v1, element<&GameBss::spSaveArr_1019>(call.reg(v0)));
     call.leave(a0, static_cast<int64_t>(call.reg64(t4)) < 9);
     call.write<uint32_t>(call.reg(a1), call.reg(v1));
     call.leave(a1, call.reg(a1) + 4);
@@ -4401,7 +4403,7 @@ coopBytes:
     call.leave(v0, call.reg(t5) << 2);
     call.leave(v1, call.reg(a1) + call.reg(v1));
     call.leave(a2, call.reg(a0) + call.reg(v0));
-    call.leave(v0, call.read<uint8_t>((call.reg(v1) + 0xc)));
+    call.leave(v0, element<&GameBss::coopSaveArr_1018>(call.reg(v1) + 0xc));
     call.move(a0, a2);
     as<SavedPlayerCodes>(call.reg(a2) + 0x28ec)->ammo[0] = call.reg(v0);
     call.leave(v1, as<UiMemCard>(call.reg(s0))->selectionValue);
@@ -4409,7 +4411,7 @@ coopBytes:
     call.leave(v1, call.reg(v0) + call.reg(t5));
     call.leave(a1, call.reg(a1) + call.reg(v1));
     call.leave(t5, call.reg(t5) + 1);
-    call.leave(v0, call.read<uint8_t>((call.reg(a1) + 0x18)));
+    call.leave(v0, element<&GameBss::coopSaveArr_1018>(call.reg(a1) + 0x18));
     call.leave(a2, static_cast<int64_t>(call.reg64(t5)) < 9);
     as<SavedPlayerCodes>(call.reg(a0) + 0x2940)->ammo[0] = call.reg(v0);
     if (call.reg64(a2) != 0)
@@ -5504,7 +5506,7 @@ infoReread:
     call.leave(v1, call.reg(s2) + call.reg(v1));
     call.leave(t0, call.reg(t0) + call.reg(v0));
     call.move(s4, s5);
-    call.write<uint32_t>(call.reg(v1), call.reg(s1));
+    element<&GameBss::portExists_999>(call.reg(v1)) = call.reg(s1);
     call.leave(v0, static_cast<int64_t>(call.reg64(s4)) < static_cast<int64_t>(call.reg64(s6)));
     sdata->numCardsInserted_998 = call.reg(t0);
     if (call.reg64(v0) != 0)
@@ -5763,7 +5765,7 @@ findPort:
     call.leave(v0, call.reg(s7) - 0x1b20);
     call.leave(v1, call.reg(s2) << 2);
     call.leave(v1, call.reg(v1) + call.reg(v0));
-    call.leave(a0, call.read<uint32_t>(call.reg(v1)));
+    call.leave(a0, element<&GameBss::portExists_999>(call.reg(v1)));
     call.leave(a0, call.reg(a0) - 0x3);
     call.leave(a0, call.reg64(a0) < 0x2ull);
     if (call.reg64(a0) == 0)
@@ -6227,7 +6229,7 @@ promptMtap:
     // PROMPT_982;
     call.leave(v0, call.reg(v0) + call.reg(v1));
     call.move(s1, a0);
-    call.leave(v1, call.read<uint32_t>(call.reg(v0)));
+    call.leave(v1, element<&GameData::SLOTS_984>(call.reg(v0)));
     call.leave(s0, 0);
     element<&GameData::PROMPT_982>(call.reg(a0) + 0x8) = call.reg(v1);
     call.leave(v0, static_cast<int64_t>(call.reg64(s0)) < 4);

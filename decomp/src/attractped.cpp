@@ -25,6 +25,7 @@ using tmb::decomp::records::Vehicle;
 #include "smalldata.h"
 using tmb::decomp::sdata;
 #include "tmb/decomp/routine.h"
+#include "records/GameConst.h"
 #include "records/PedAttractGroup.h"
 #include "records/FVector.h"
 #include "frames/attractped.h"
@@ -36,6 +37,7 @@ using tmb::decomp::sdata;
 
 namespace sym = tmb::decomp::symbols;
 using tmb::decomp::Call;
+using tmb::decomp::records::GameConst;
 using tmb::decomp::fieldAt;
 using tmb::decomp::records::PedAttractGroup;
 using tmb::decomp::records::FVector;
@@ -1045,7 +1047,7 @@ TMB_ROUTINE(0x10def0, "behaviorInit__10AttractPedQ210AttractPed8Behavior", calls
             call.leave(v1, as<GccMemberFnPtr>(call.reg(v0))->function);
         }
         call.leave(v0, call.reg(a1) + sym::AttractPed_s_behaviorInit);
-        call.leave(a1, static_cast<uint32_t>(static_cast<int32_t>(call.read<int16_t>(call.reg(v0)))));
+        call.leave(a1, static_cast<uint32_t>(static_cast<int32_t>(as<GccMemberFnPtr>(call.reg(v0))->delta)));
         if (isVirtual)
             call.leave(v0, static_cast<uint32_t>(static_cast<int32_t>(static_cast<int16_t>(call.reg(a3)))) + call.reg(a1));
         else
@@ -1122,7 +1124,7 @@ zeroed:
         const bool isVirtual = static_cast<int64_t>(call.reg64(a1)) > 0;
         if (isVirtual)
         {
-            call.leave(v0, static_cast<uint32_t>(static_cast<int32_t>(call.read<int16_t>(call.reg(v1) + 4))));
+            call.leave(v0, static_cast<uint32_t>(static_cast<int32_t>(as<GccMemberFnPtr>(call.reg(v1))->vtableOffset)));
             call.leave(v1, call.reg(a1) << 3);
             call.leave(v0, call.reg(s0) + call.reg(v0));
             call.leave(a0, call.read<uint32_t>(call.reg(v0)));
@@ -2571,7 +2573,7 @@ gotId:
     call.leave(v1, call.reg(a2) << 2);
     call.leave(v0, call.reg(v0) + 0x4b80);
     call.leave(v1, call.reg(v1) + call.reg(v0));
-    call.leave(a0, call.read<uint32_t>(call.reg(v1)));
+    call.leave(a0, element<&GameConst::runnerUpdateJumps>(call.reg(v1)));
     {
         const uint32_t target = call.reg(a0);
         switch (target) { case 0x10b8c8: goto walk; case 0x10b7e0: goto atTurn; case 0x10b9c0: goto done; default: break; }
@@ -3191,7 +3193,7 @@ gotId:
     call.leave(v1, call.reg(a2) << 2);
     call.leave(v0, call.reg(v0) + 0x4ba0);
     call.leave(v1, call.reg(v1) + call.reg(v0));
-    call.leave(a0, call.read<uint32_t>(call.reg(v1)));
+    call.leave(a0, element<&GameConst::guardUpdateJumps>(call.reg(v1)));
     {
         const uint32_t target = call.reg(a0);
         switch (target) { case 0x10bf40: goto walk; case 0x10be58: goto atTurn; case 0x10c038: goto done; default: break; }

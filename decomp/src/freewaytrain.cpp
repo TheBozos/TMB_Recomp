@@ -5,6 +5,7 @@
 #include <bit>
 using tmb::decomp::sdata;
 #include "tmb/decomp/routine.h"
+#include "records/GameData.h"
 #include "records/hierhead.h"
 #include "frames/freewaytrain.h"
 #include "records/HierCsPool.h"
@@ -13,6 +14,8 @@ using tmb::decomp::sdata;
 
 namespace sym = tmb::decomp::symbols;
 using tmb::decomp::Call;
+using tmb::decomp::element;
+using tmb::decomp::records::GameData;
 using tmb::decomp::records::hierhead;
 using namespace tmb::decomp::frames;
 using tmb::decomp::records::HierCsPool;
@@ -821,7 +824,7 @@ afterMathfAddVector2:
     as<FreewayTrainCar>(call.reg(s2))->velocityZ = f[5];
     f[3] = as<FreewayTrainCar>(call.reg(s2))->spinZ;
     f[0] = bozo::fadd(ctx, f[0], f[2]);
-    f[4] = call.read<uint32_t>(call.reg(v0));
+    f[4] = element<&GameData::g_zAccel>(call.reg(v0));
     f[1] = bozo::fadd(ctx, f[1], f[3]);
     call.leave(a0, as<FreewayTrainCar>(call.reg(s2))->hier);
     f[5] = bozo::fadd(ctx, f[5], f[4]);
@@ -866,7 +869,7 @@ afterMathfRandf1:
     call.leave(a1, as<FreewayTrainCar>(call.reg(s2))->frames);
     call.leave(v1, call.reg(a0) << 2);
     call.leave(v0, call.reg(v1) + call.reg(v0));
-    call.leave(a2, call.read<uint32_t>(call.reg(v0)));
+    call.leave(a2, element<&GameData::g_explodeWait>(call.reg(v0)));
     as<FreewayTrainCarUpdateFrame>(call.sp())->explodePosY = f[1];
     if (call.reg64(a2) != call.reg64(a1))
         goto notExplodeFrame;
@@ -878,7 +881,7 @@ afterMathfRandf1:
     call.leave(v0, call.reg(v1) + call.reg(v0));
     call.leave(at, 0x3f800000); // 1.0f
     f[20] = call.reg(at);
-    f[1] = call.read<uint32_t>(call.reg(v0));
+    f[1] = element<&GameData::g_zVel>(call.reg(v0));
     f[12] = f[21];
     f[13] = f[20];
     f[22] = 0;
@@ -943,7 +946,7 @@ notExplodeFrame:
     call.leave(v0, call.reg(s1) + 0x5398);
     // g_endWait;
     call.leave(v0, call.reg(v1) + call.reg(v0));
-    call.leave(v1, call.read<uint32_t>(call.reg(v0)));
+    call.leave(v1, element<&GameData::g_endWait>(call.reg(v0)));
     call.leave(v1, call.reg(v1) - 0x14);
     call.leave(v1, static_cast<int64_t>(call.reg64(v1)) < static_cast<int64_t>(call.reg64(a2)));
     {
@@ -994,7 +997,7 @@ readCounter:
 checkEnd:
     call.leave(v0, call.reg(s1) + 0x5398);
     call.leave(v1, call.reg(v1) + call.reg(v0));
-    call.leave(a0, call.read<uint32_t>(call.reg(v1)));
+    call.leave(a0, element<&GameData::g_endWait>(call.reg(v1)));
     call.leave(a0, static_cast<int64_t>(call.reg64(a0)) < static_cast<int64_t>(call.reg64(a1)));
     {
         const bool c = call.reg64(a0) == 0;

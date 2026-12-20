@@ -7,6 +7,7 @@ using tmb::decomp::records::TheGame;
 #include "smalldata.h"
 using tmb::decomp::sdata;
 #include "tmb/decomp/routine.h"
+#include "records/GameConst.h"
 #include "frames/clapper.h"
 #include "records/TakeHitDat.h"
 #include "records/Clappers.h"
@@ -18,6 +19,7 @@ using tmb::decomp::sdata;
 
 namespace sym = tmb::decomp::symbols;
 using tmb::decomp::Call;
+using tmb::decomp::records::GameConst;
 using tmb::decomp::fieldAt;
 using namespace tmb::decomp::frames;
 using tmb::decomp::element;
@@ -394,7 +396,7 @@ TMB_ROUTINE(0x1154a0, "ClapperCheck__8Clappers", calls, none)
     call.leave(v1, call.reg(a0) << 2);
     call.leave(v0, call.reg(v0) + 0x4ce0);
     call.leave(v1, call.reg(v1) + call.reg(v0));
-    call.leave(a0, call.read<uint32_t>(call.reg(v1)));
+    call.leave(a0, element<&GameConst::clapperCheckJumps>(call.reg(v1)));
     {
         const uint32_t target = call.reg(a0);
         switch (target) { case 0x1154e4: goto stage1; case 0x11559c: goto stage2; case 0x1155b8: goto stage3; case 0x115608: goto stage4; case 0x11562c: goto stage5; case 0x115660: goto stage6; default: break; }

@@ -1741,7 +1741,7 @@ loop1:
     call.leave(v1, call.reg(a0) << 4);
     call.leave(v0, call.reg(v0) + call.reg(v1));
     call.leave(v0, call.reg(v0) + call.reg(s2));
-    call.leave(a1, call.read<uint32_t>(call.reg(v0)));
+    call.leave(a1, element<&GameData::fxToPlay_922>(call.reg(v0)));
     if (call.reg64(a1) == call.reg64(s4))
     {
         call.leave(v0, 0x17);
@@ -2896,7 +2896,7 @@ afterHdPntSphereTest:
     call.leave(v1, call.reg(a0) << 2);
     call.leave(v0, call.reg(v0) + 0x1b30);
     call.leave(v1, call.reg(v1) + call.reg(v0));
-    call.leave(a0, call.read<uint32_t>(call.reg(v1)));
+    call.leave(a0, element<&GameConst::spectreHDJumps>(call.reg(v1)));
     switch (call.reg(a0)) // the jump table
     {
     case 0x1b6a90:
@@ -4629,7 +4629,7 @@ TMB_ROUTINE(0x1ba2e8, "AddWeaponEpNode__7WeaponsiP9_hierhead", calls, none)
     call.leave(v1, call.reg(v1) << 2);
     call.leave(v0, call.reg(v0) + 0x1c60);
     call.leave(v1, call.reg(v1) + call.reg(v0));
-    call.leave(a0, call.read<uint32_t>(call.reg(v1)));
+    call.leave(a0, element<&GameConst::addWeaponEpNodeJumps>(call.reg(v1)));
     {
         const uint32_t target = call.reg(a0);
         switch (target) { case 0x1ba314: goto at00; case 0x1ba31c: goto at08; case 0x1ba324: goto at0c; case 0x1ba32c: goto at2cAnd34; case 0x1ba338: goto at10; case 0x1ba340: goto at1c; case 0x1ba348: goto at18; case 0x1ba350: goto at30; case 0x1ba42c: goto at7c; case 0x1ba358: goto at38; case 0x1ba360: goto at3c; case 0x1ba368: goto appendList; case 0x1ba384: goto at48; case 0x1ba38c: goto at44; case 0x1ba394: goto at64; case 0x1ba39c: goto at4c; case 0x1ba3a4: goto shockWaveTable; case 0x1ba3c4: goto at60; case 0x1ba3d4: goto at40; case 0x1ba3dc: goto at24; case 0x1ba3e4: goto at70; case 0x1ba3ec: goto at74; case 0x1ba3f4: goto at78; case 0x1ba3fc: goto at68; case 0x1ba404: goto at58; case 0x1ba40c: goto at28; case 0x1ba414: goto at2fa0; case 0x1ba424: goto at50; case 0x1ba434: goto at54; case 0x1ba3cc: goto at80; case 0x1ba43c: goto at84; case 0x1ba444: goto at88; case 0x1ba508: goto done; case 0x1ba48c: goto at2fc8; case 0x1ba49c: goto at2fcc; case 0x1ba4ac: goto at2fd0; case 0x1ba4bc: goto at2fd4; case 0x1ba44c: goto at2fdc; case 0x1ba45c: goto at2fe0; case 0x1ba46c: goto at2fe4; case 0x1ba47c: goto at2fe8; case 0x1ba4cc: goto at300c; case 0x1ba4dc: goto at2fa4; case 0x1ba4fc: goto at3030; case 0x1ba4ec: goto at2fd8; default: break; }
@@ -14577,7 +14577,7 @@ TMB_ROUTINE(0x1b77d0, "InitWeapon__6Weapon", calls, none)
     call.leave(v1, call.reg(a0) << 2);
     call.leave(v0, call.reg(v0) + 0x1bd0);
     call.leave(v1, call.reg(v1) + call.reg(v0));
-    call.leave(a0, call.read<uint32_t>(call.reg(v1)));
+    call.leave(a0, element<&GameConst::initWeaponJumps>(call.reg(v1)));
     {
         const uint32_t target = call.reg(a0);
         switch (target) { case 0x1b7834: goto machineGun; case 0x1b9524: goto restoreRa; case 0x1b7b1c: goto fireMissile; case 0x1b7c44: goto homingMissile; case 0x1b7e08: goto gasCan; case 0x1b7d30: goto powerMissile; case 0x1b7f34: goto ricochet; case 0x1b7ad0: goto doubleGun; case 0x1b7fc8: goto reticle; case 0x1b839c: goto satellite; case 0x1b8488: goto zoomie; case 0x1b91ec: goto freezeMissile; case 0x1b92d8: goto dropMine; case 0x1b8660: goto sawBlade; case 0x1b8774: goto spike; case 0x1b882c: goto tracer; case 0x1b88a0: goto copSuvMissile; case 0x1b891c: goto spectreMissile; case 0x1b8a4c: goto kind16; case 0x1b8a78: goto hal; case 0x1b8c34: goto wreckingBall; case 0x1b8fec: goto shadow; case 0x1b8c98: goto scythe; case 0x1b8d3c: goto axleShockWave; case 0x1b8df0: goto rock; case 0x1b9078: goto fireBall; case 0x1b9370: goto rotorBlade; case 0x1b93e8: goto bossRicochet; default: break; }
@@ -16266,7 +16266,7 @@ axleShockWave:
     call.leave(v1, as<Vehicle>(call.reg(a1))->carId);
     call.leave(v1, call.reg(v1) << 2);
     call.leave(v1, call.reg(v1) + call.reg(v0));
-    call.leave(a0, call.read<uint32_t>(call.reg(v1)));
+    call.leave(a0, element<&GameData::axleShockWaveScale>(call.reg(v1)));
     call.leave64(ra, as<WeaponInitWeaponFrame>(call.sp())->savedRa);
     if (call.reg64(a0) == 0)
         goto restore;
@@ -16302,7 +16302,7 @@ shockWaveDetonated:
     call.leave(v0, as<Vehicle>(call.reg(v1))->carId);
     call.leave(v0, call.reg(v0) << 2);
     call.leave(v0, call.reg(v0) + call.reg(a1));
-    call.leave(a1, call.read<uint32_t>(call.reg(v0)));
+    call.leave(a1, element<&GameData::axleShockWaveScale>(call.reg(v0)));
     if (call.callGuest(8, kHierSetCsEpNode, kShockWaveNode)) return;
 shockWaveNode:
     call.leave(v1, as<Weapon>(call.reg(s1))->owner);

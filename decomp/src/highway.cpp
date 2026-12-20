@@ -248,7 +248,7 @@ TMB_ROUTINE(0x139838, "clearRoadblock__7Highwayi", calls, none)
         // type: self Highway
         call.leave(v0, as<Highway>(self)->roadblocks[0]);
         if (call.reg64(v0) == call.reg64(s1))
-            as<Highway>(self)->roadblocks[0] = call.read<uint32_t>(self + 0x2450);
+            as<Highway>(self)->roadblocks[0] = as<Highway>(self)->roadblocks[1];
         call.leave(v0, as<Highway>(self)->roadblockCount - 1);
         as<Highway>(self)->roadblockCount = call.reg(v0);
     }

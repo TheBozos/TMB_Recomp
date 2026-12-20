@@ -3443,7 +3443,7 @@ TMB_ROUTINE(0x185f90, "playDestructibleSound__FP8_fvectoriiii", calls, none)
         call.leave(v1, slot);
         call.leave(a3, as<PlayDestructibleSoundFrame>(call.sp())->pan);
         call.move(a1, s1);
-        call.leave(a0, call.read<uint32_t>(slot));
+        call.leave(a0, element<&GameData::gGeneralBank>(slot));
         call.leave(t0, 0);
         call.leave(t1, 0);
         if (call.callGuest(8, soundK_kPlayVolPanA, kPlayed))
@@ -5450,7 +5450,7 @@ namespace
             call.leave(a2, 0x400);
             call.leave(v0, 0x480000);
             call.leave(t0, 0);
-            call.leave(a0, call.read<uint32_t>(sym::gGeneralBank + cue.bank));
+            call.leave(a0, element<&GameData::gGeneralBank>(sym::gGeneralBank + cue.bank));
             call.leave(t1, 0);
             call.leave(a1, cue.sound);
             if (call.callGuest(8, drab_kPlayA, cue.played))
@@ -5519,7 +5519,7 @@ namespace
         if (handle == 0)
         {
             call.leave(v0, 0xffffffffu);
-            drab_mixedArgs(call, call.read<uint32_t>(sym::gSpWeaponBanks + bank), sound);
+            drab_mixedArgs(call, element<&GameData::gSpWeaponBanks>(sym::gSpWeaponBanks + bank), sound);
             drab_handle(call, call.reg(s0) + field);
             if (call.callGuest(8, drab_kPlayCB, started))
                 return;
@@ -5767,7 +5767,7 @@ TMB_ROUTINE(0x186920, "soundPlayPickupSound__FP7Vehiclei", calls, none)
         const uint32_t entry = (call.reg(a1) << 2) + kKindTable;
         call.leave(v1, entry);
         call.leave(v0, kKindTable);
-        const uint32_t target = call.read<uint32_t>(entry);
+        const uint32_t target = element<&GameConst::soundPlayPickupSoundJumps>(entry);
         call.leave(a0, target);
         uint32_t sound, back;
         switch (target)
@@ -27597,7 +27597,7 @@ mixed:
     call.leave(v1, call.reg(v1) << 2);
     call.leave(v0, call.reg(v0) - 0x71d0);
     call.leave(v1, call.reg(v1) + call.reg(v0));
-    call.leave(a0, call.read<uint32_t>(call.reg(v1)));
+    call.leave(a0, element<&GameConst::activateWeaponSoundJumps>(call.reg(v1)));
     {
         const uint32_t target = call.reg(a0);
         switch (target) { case 0x17d1d8: goto weapon2; case 0x17d1f8: goto weapon3; case 0x17d218: goto weapon4; case 0x17d584: goto done; case 0x17d248: goto weapon6; case 0x17d228: goto weapon7; case 0x17d268: goto weapon11; case 0x17d2e0: goto weapon12; case 0x17d334: goto weapon13; case 0x17d40c: goto weapon14; case 0x17d424: goto weapon17; case 0x17d55c: goto weapon20; case 0x17d4dc: goto weapon21; case 0x17d3f4: goto weapon25; case 0x17d52c: goto weapon31; case 0x17d1bc: goto weapon33; default: break; }
@@ -32673,7 +32673,7 @@ loops:
     call.leave(v1, call.reg(v1) << 2);
     call.leave(v0, call.reg(v0) - 0x74e0);
     call.leave(v1, call.reg(v1) + call.reg(v0));
-    call.leave(a0, call.read<uint32_t>(call.reg(v1)));
+    call.leave(a0, element<&GameConst::updateProjectileSoundJumps>(call.reg(v1)));
     {
         const uint32_t target = call.reg(a0);
         switch (target) { case kType2: goto type2; case kType3: goto type3; case kType4: goto type4; case kTypeOther: goto typeOther; case kType6: goto type6; case kType7: goto type7; case kTypeE: goto typeE; case kTypeF: goto typeF; case kType11: goto type11; case kType12: goto type12; case kType15: goto type15; case kType17: goto type17; case kType18: goto type18; case kType19: goto type19; case kType1a: goto type1a; case kType21: goto type21; default: break; }

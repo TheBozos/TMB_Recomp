@@ -160,7 +160,7 @@ TMB_ROUTINE(0x1f8680, "todSetPlightsActive__Fii", leaf, none)
         v0 = 2, a0 = 4, a1 = 5
     };
     const uint32_t slot = (call.arg(0) << 2) + sym::s_todPlightsEnabled;
-    call.write<uint32_t>(slot, call.arg(1));
+    element<&GameData::s_todPlightsEnabled>(slot) = call.arg(1);
     call.leave(v0, sym::s_todPlightsEnabled);
     call.leave(a0, slot);
 }
@@ -2241,8 +2241,8 @@ afterPlightSetTODParaLight3:
     // s_todPlightsEnabled;
     call.leave(s0, sdata->todTimeOfDayOn);
     call.leave(v1, call.reg(v1) + call.reg(v0));
-    call.leave(v0, call.read<uint32_t>(call.reg(v1)));
-    call.write<uint32_t>(call.reg(v1), call.reg(s1));
+    call.leave(v0, element<&GameData::s_todPlightsEnabled>(call.reg(v1)));
+    element<&GameData::s_todPlightsEnabled>(call.reg(v1)) = call.reg(s1);
     sdata->todTimeOfDayOn = call.reg(v0);
     if (call.callGuest(8, kPlightUpdateParaLights, kAfterPlightUpdateParaLights2)) return;
 afterPlightUpdateParaLights2:

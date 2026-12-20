@@ -851,11 +851,11 @@ TMB_ROUTINE(0x1535c8, "freePed__7PedPimpP10Pedestrian", calls, none)
         call.leave64(a2, bozo::mult(ctx->hi, ctx->lo, call.reg(s0), 10));
         const uint32_t counter = call.reg(s0) + sym::PedPimp_s_numFreePedsByType;
         call.leave(s0, counter);
-        const uint32_t count = call.read<uint8_t>(counter);
+        const uint32_t count = element<&GameData::pedPimp_s_numFreePedsByType>(counter);
         call.leave(v1, count + call.reg(a2) + sym::PedPimp_s_freePedsByType);
         call.leave(a0, count + 1);
         call.leave(a1, sym::PedPimp_s_freePedsByType);
-        call.write<uint8_t>(counter, static_cast<uint8_t>(count + 1));
+        element<&GameData::pedPimp_s_numFreePedsByType>(counter) = static_cast<uint8_t>(count + 1);
         element<&GameData::pedPimp_s_freePedsByType>(call.reg(v1)) = static_cast<uint8_t>(call.reg(v0));
         call.close64(0x30, {{ra, 0x20}, {s1, 0x10}, {s0, 0}});
         break;
@@ -2425,7 +2425,7 @@ accessory:
     }
     call.leave(a0, call.reg(a2) + call.reg(a0));
     element<&GameData::corpseStrategy_s_accessoryPool>(call.reg(a2)).usedCount = call.reg(v0);
-    call.leave(v1, call.read<uint8_t>((call.reg(a0) + 0x1e00)));
+    call.leave(v1, element<&CorpseStrategy_s_accessoryPool::slotList>(call.reg(a0) + 0x1e00));
     call.leave(v1, call.reg(v1) << 8);
     call.leave(v0, call.reg(v1) + call.reg(a2));
     goto accessoryTaken;

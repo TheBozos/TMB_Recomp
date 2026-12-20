@@ -2,9 +2,9 @@
 instances 4fc000 255b1c 1
 window
 array 0 uint8_t ob_3 24
-array 18 uint8_t axleTurning 120
+array 18 uint32_t axleTurning 30
 member 90 AnimHandle 10 axleAirborne
-array 108 uint8_t axleLanding 120
+array 108 uint32_t axleLanding 30
 array 180 uint32_t axleHeading 10
 array 1a8 uint32_t axleFallTime 10
 array 1d0 uint32_t axleState 12
@@ -58,7 +58,7 @@ array 2440 uint8_t lightningEnd_806 16
 member 2450 DmaScanMsk_999 1 dmaScanMsk_999
 array 2480 uint8_t gUiReturn 16
 array 2490 uint8_t packetBuf_962 80
-array 24e0 uint8_t portExists_999 24
+array 24e0 uint32_t portExists_999 6
 array 24f8 uint8_t coopSaveArr_1018 360
 array 2660 uint8_t spSaveArr_1019 200
 array 2728 uint8_t coopSaveArr_1043 360

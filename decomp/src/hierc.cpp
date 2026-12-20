@@ -416,12 +416,12 @@ TMB_ROUTINE(0x1d4390, "hierKillLocator", calls, none)
         call.move(s2, a0);
         call.leave(s0, (call.reg(s2) << 2) + sym::FxToKill);
         call.move(s1, a1);
-        call.leave(a0, call.read<uint32_t>(call.reg(s0)));
+        call.leave(a0, element<&GameData::fxToKill>(call.reg(s0)));
         if (call.callGuest(8, kKillFx, kKilled))
             return;
     }
     const uint32_t word = call.reg(s1);
-    call.write<uint32_t>(call.reg(s0), word);
+    element<&GameData::fxToKill>(call.reg(s0)) = word;
     call.leave(v1, 0x3ffff);
     call.leave(v0, (call.read<uint32_t>(word) & 0x3ffff) | (call.reg(s2) << 18));
     call.write<uint32_t>(word, call.reg(v0));

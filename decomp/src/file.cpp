@@ -353,7 +353,7 @@ namespace
         }
         else
         {
-            count = dru_fileSb(call.read<int8_t>(sym::fileStatus + countAt));
+            count = dru_fileSb(as<FileStatus>(sym::fileStatus + countAt)->lowByte);
             call.leave(a1, count);
             call.leave(v1, 0);
             if (static_cast<int32_t>(count) <= 0)
@@ -1154,7 +1154,7 @@ TMB_ROUTINE(0x1c2c30, "fileMakeDirTree__Fv", calls, none)
     as<FileMakeDirTreeFrame>(call.sp())->countColumn = call.reg(v0);
 clearSector:
     call.leave(v0, call.reg(s7) + call.reg(v1));
-    call.write<uint8_t>(call.reg(v0), 0);
+    element<&GameData::cdSectorBuffer>(call.reg(v0)) = 0;
     call.leave(s7, call.reg(s7) - 0x1);
     if (static_cast<int64_t>(call.reg64(s7)) >= 0)
     {
@@ -1167,7 +1167,7 @@ clearSector:
     // printf;
 clearToc:
     call.leave(v0, call.reg(s7) + call.reg(v1));
-    call.write<uint8_t>(call.reg(v0), 0);
+    element<&CdFileSystemEntry::name>(call.reg(v0)) = 0;
     call.leave(s7, call.reg(s7) - 0x1);
     if (static_cast<int64_t>(call.reg64(s7)) >= 0)
     {
@@ -1283,7 +1283,7 @@ sizeRead:
     call.leave(a0, call.reg(v1) - 0x1400);
     // cdSectorBuffer;
     call.leave(v0, call.reg(s2) + call.reg(a0));
-    call.leave(v1, call.read<uint8_t>(call.reg(v0)));
+    call.leave(v1, element<&GameData::cdSectorBuffer>(call.reg(v0)));
     call.leave(v0, 1);
     tmb::decomp::lifted::ld128(call, (call.sp() + 0x1030), &call.ctx->r[t0]);
     if (call.reg64(v1) != call.reg64(v0))
@@ -1389,7 +1389,7 @@ copyName:
     // cdSectorBuffer;
     call.leave(v0, call.reg(s2) + call.reg(v1));
     call.leave(v1, 0x4a0000);
-    call.leave(a3, call.read<uint8_t>(call.reg(v0)));
+    call.leave(a3, element<&GameData::cdSectorBuffer>(call.reg(v0)));
     call.leave(v1, call.reg(v1) - 0x13df);
     // cdSectorBuffer+0x21;
     call.leave(a1, call.reg(s1) + call.reg(v1));

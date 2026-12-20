@@ -34,9 +34,9 @@ namespace tmb::decomp::records
     struct GameBss
     {
         uint8_t ob_3[24];                        // +0x0
-        uint8_t axleTurning[120];                // +0x18
+        uint32_t axleTurning[30];                // +0x18
         AnimHandle axleAirborne[10];             // +0x90
-        uint8_t axleLanding[120];                // +0x108
+        uint32_t axleLanding[30];                // +0x108
         uint32_t axleHeading[10];                // +0x180
         uint32_t axleFallTime[10];               // +0x1a8
         uint32_t axleState[12];                  // +0x1d0
@@ -90,7 +90,7 @@ namespace tmb::decomp::records
         DmaScanMsk_999 dmaScanMsk_999[1];        // +0x2450
         uint8_t gUiReturn[16];                   // +0x2480
         uint8_t packetBuf_962[80];               // +0x2490
-        uint8_t portExists_999[24];              // +0x24e0
+        uint32_t portExists_999[6];              // +0x24e0
         uint8_t coopSaveArr_1018[360];           // +0x24f8
         uint8_t spSaveArr_1019[200];             // +0x2660
         uint8_t coopSaveArr_1043[360];           // +0x2728

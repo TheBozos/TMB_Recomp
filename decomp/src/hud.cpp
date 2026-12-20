@@ -857,7 +857,7 @@ afterFontSetColor:
     call.move(a1, s1);
     call.leave(v1, call.reg(v1) + call.reg(v0));
     call.move(a2, s0);
-    call.leave(a3, call.read<uint32_t>(call.reg(v1)));
+    call.leave(a3, element<&GameData::hudCarNames>(call.reg(v1)));
     call.leave(a0, 1);
     call.close64(0x40, {{ra, 0x30}, {s2, 0x20}, {s1, 0x10}, {s0, 0x0}});
     call.jumpOriginal(kFontSpritePrintCenteredXY);
@@ -1575,7 +1575,7 @@ afterFontSetColor:
     call.leave(a1, call.reg(a1) + call.reg(a2));
     call.leave(v0, call.reg(v0) + call.reg(v1));
     call.leave(a1, static_cast<uint32_t>(static_cast<int32_t>(call.reg(a1)) >> 1));
-    call.leave(a3, call.read<uint32_t>(call.reg(v0)));
+    call.leave(a3, element<&GameData::messageBuf>(call.reg(v0)));
     call.leave(a2, 0x16);
     call.leave(a1, call.reg(a1) + 0x2e);
     goto L_142aa4;
@@ -1609,7 +1609,7 @@ afterFontSetColor2:
     call.leave(a2, call.reg(a2) + call.reg(v1));
     call.leave(v0, call.reg(a1) >> 31);
     call.leave(a1, call.reg(a1) + call.reg(v0));
-    call.leave(a3, call.read<uint32_t>(call.reg(a2)));
+    call.leave(a3, element<&GameData::messageBuf>(call.reg(a2)));
     call.leave(a1, static_cast<uint32_t>(static_cast<int32_t>(call.reg(a1)) >> 1));
     call.leave(a2, 7);
 L_142aa4:
@@ -1704,7 +1704,7 @@ L_142b64:
     call.leave(a2, call.reg(a2) + call.reg(v1));
     call.leave(v0, call.reg(a1) >> 31);
     call.leave(a1, call.reg(a1) + call.reg(v0));
-    call.leave(a3, call.read<uint32_t>(call.reg(a2)));
+    call.leave(a3, element<&GameData::messageBuf>(call.reg(a2)));
     call.leave(a1, static_cast<uint32_t>(static_cast<int32_t>(call.reg(a1)) >> 1));
     call.leave(a2, 7);
     if (call.callGuest(8, kFontSpritePrintCenteredXY, kAfterFontSpritePrintCenteredXY2))
@@ -1735,7 +1735,7 @@ afterFontSetColor5:
     call.leave(a2, call.reg(a2) + call.reg(v1));
     call.leave(v0, call.reg(a1) >> 31);
     call.leave(a1, call.reg(a1) + call.reg(v0));
-    call.leave(a3, call.read<uint32_t>(call.reg(a2)));
+    call.leave(a3, element<&GameData::messageBuf>(call.reg(a2)));
     call.leave(a1, static_cast<uint32_t>(static_cast<int32_t>(call.reg(a1)) >> 1));
     call.leave(a2, 7);
     if (call.callGuest(8, kFontSpritePrintCenteredXY, kAfterFontSpritePrintCenteredXY3))
@@ -4520,7 +4520,7 @@ TMB_ROUTINE(0x13acb0, "ParseHudElements__FiiP9_hierhead", calls, none)
     call.leave(v1, call.reg(v1) << 2);
     call.leave(v0, call.reg(v0) + 0x6a30);
     call.leave(v1, call.reg(v1) + call.reg(v0));
-    call.leave(a0, call.read<uint32_t>(call.reg(v1)));
+    call.leave(a0, element<&GameConst::parseHudElementsJumps>(call.reg(v1)));
     {
         const uint32_t target = call.reg(a0);
         switch (target) { case 0x13ad0c: goto radar; case 0x13ad78: goto weapon; case 0x13ade4: goto weaponFourPlayer; case 0x13b86c: goto done; case 0x13ae3c: goto element1f4a; case 0x13ae84: goto element1f4b; case 0x13aea8: goto element1f51; case 0x13ae60: goto element1f52; case 0x13aecc: goto element1f53; case 0x13aef0: goto element1f56; case 0x13af14: goto element1f57; case 0x13af5c: goto element1f58; case 0x13af38: goto element1f59; case 0x13af80: goto element1f5a; case 0x13afc8: goto element1f5b; case 0x13afa4: goto element1f5c; case 0x13afec: goto element1fa4; case 0x13b010: goto element1fa5; case 0x13b034: goto element1fa6; case 0x13b058: goto element1fa7; case 0x13b07c: goto element1fa8; case 0x13b0a0: goto element1fa9; case 0x13b0c4: goto element1faa; case 0x13b0e8: goto element1fab; case 0x13b10c: goto element1fac; case 0x13b130: goto element1fad; case 0x13b22c: goto element1fae; case 0x13b1e4: goto element1faf; case 0x13b208: goto element1fb0; case 0x13b154: goto element1fb1; case 0x13b178: goto element1fb2; case 0x13b19c: goto element1fb3; case 0x13b298: goto element1fb4; case 0x13b2bc: goto element1fb5; case 0x13b2e0: goto element1fb6; case 0x13b304: goto element1fb7; case 0x13b328: goto element1fb8; case 0x13b34c: goto element1fb9; case 0x13b1c0: goto element1fba; case 0x13b370: goto element1fbb; case 0x13b394: goto element1fbc; case 0x13b250: goto element1fbd; case 0x13b274: goto element1fbe; case 0x13b490: goto element1fbf; case 0x13b4b4: goto element1fc0; case 0x13b4d8: goto element1fc1; case 0x13b544: goto element1fc2; case 0x13b4fc: goto element1fc3; case 0x13b568: goto element1fc4; case 0x13b58c: goto element1fc5; case 0x13b520: goto element1fc6; case 0x13b5b0: goto element1fc7; case 0x13b5d4: goto element1fc8; case 0x13b3b8: goto element1fc9; case 0x13b3dc: goto element1fca; case 0x13b400: goto element1fcb; case 0x13b424: goto element1fcc; case 0x13b46c: goto element1fcd; case 0x13b448: goto element1fce; case 0x13b61c: goto healthBar; case 0x13b7d8: goto enemyHealthBar; case 0x13b744: goto energyBar; case 0x13b6b0: goto turboBar; case 0x13b5f8: goto element2018; default: break; }
@@ -4556,13 +4556,13 @@ radarCsMade:
     call.leave(a0, 1);
     call.leave(s0, call.reg(s0) + call.reg(v1));
     call.move(a1, s1);
-    call.write<uint32_t>(call.reg(s0), call.reg(v0));
+    element<&GameData::hudRadarCS>(call.reg(s0)) = call.reg(v0);
     // type: v0 HierCsPool
     as<HierCsPool>(call.reg(v0))->drawMe = call.reg(a0);
-    call.leave(a0, call.read<uint32_t>(call.reg(s0)));
+    call.leave(a0, element<&GameData::hudRadarCS>(call.reg(s0)));
     if (call.callGuest(8, kHierSetCsEpNode, kRadarCsSet)) return;
 radarCsSet:
-    call.leave(a0, call.read<uint32_t>(call.reg(s0)));
+    call.leave(a0, element<&GameData::hudRadarCS>(call.reg(s0)));
     finish();
     call.jumpGuest(kHierCsAddToCsList);
     return;
@@ -4595,13 +4595,13 @@ weaponCsMade:
     call.leave(a0, 1);
     call.leave(s0, call.reg(s0) + call.reg(v1));
     call.move(a1, s1);
-    call.write<uint32_t>(call.reg(s0), call.reg(v0));
+    element<&GameData::hudWeaponCS>(call.reg(s0)) = call.reg(v0);
     // type: v0 HierCsPool
     as<HierCsPool>(call.reg(v0))->drawMe = call.reg(a0);
-    call.leave(a0, call.read<uint32_t>(call.reg(s0)));
+    call.leave(a0, element<&GameData::hudWeaponCS>(call.reg(s0)));
     if (call.callGuest(8, kHierSetCsEpNode, kWeaponCsSet)) return;
 weaponCsSet:
-    call.leave(a0, call.read<uint32_t>(call.reg(s0)));
+    call.leave(a0, element<&GameData::hudWeaponCS>(call.reg(s0)));
     finish();
     call.jumpGuest(kHierCsAddToCsList);
     return;
@@ -4624,13 +4624,13 @@ weaponFourPlayerCsMade:
     call.leave(a0, 1);
     call.leave(s0, call.reg(s0) + call.reg(v1));
     call.move(a1, s1);
-    call.write<uint32_t>(call.reg(s0), call.reg(v0));
+    element<&GameData::hudWeaponCS>(call.reg(s0)) = call.reg(v0);
     // type: v0 HierCsPool
     as<HierCsPool>(call.reg(v0))->drawMe = call.reg(a0);
-    call.leave(a0, call.read<uint32_t>(call.reg(s0)));
+    call.leave(a0, element<&GameData::hudWeaponCS>(call.reg(s0)));
     if (call.callGuest(8, kHierSetCsEpNode, kWeaponFourPlayerCsSet)) return;
 weaponFourPlayerCsSet:
-    call.leave(a0, call.read<uint32_t>(call.reg(s0)));
+    call.leave(a0, element<&GameData::hudWeaponCS>(call.reg(s0)));
     finish();
     call.jumpGuest(kHierCsAddToCsList);
     return;
@@ -8392,8 +8392,8 @@ afterViewGetCurView:
     call.leave(v0, call.reg(s1) << 2);
     call.leave(v1, call.reg(v0) + call.reg(v1));
     call.leave(v0, call.reg(v0) + call.reg(a0));
-    call.leave(s4, call.read<uint32_t>(call.reg(v1)));
-    call.leave(radarCs, call.read<uint32_t>(call.reg(v0)));
+    call.leave(s4, element<&GameData::hudWeaponCS>(call.reg(v1)));
+    call.leave(radarCs, element<&GameData::hudRadarCS>(call.reg(v0)));
     call.move(a0, s1);
     if (call.callGuest(8, kViewIsRearView, kAfterViewIsRearView)) return;
 afterViewIsRearView:
@@ -8679,7 +8679,7 @@ hidePlayer:
     call.leave(v0, call.reg(a0) + call.reg(v0));
     call.leave(v1, call.reg(a1) - 0x3aa8); // hudWeaponCS
     call.leave64(a2, bozo::mult(ctx->hi, ctx->lo, call.reg(t0), call.reg(a2)));
-    call.leave(a1, call.read<uint32_t>(call.reg(v0)));
+    call.leave(a1, element<&GameData::hudRadarCS>(call.reg(v0)));
     call.leave(a0, call.reg(a0) + call.reg(v1));
     call.leave(a3, 0x1a0000);
     call.leave(t0, call.reg(t0) + 1);
@@ -8687,7 +8687,7 @@ hidePlayer:
     as<HierCsPool>(call.reg(a1))->drawMe = 0;
     call.leave64(a3, call.reg64(a3) | 0x8000ull);
     call.leave(a1, static_cast<int64_t>(call.reg64(t0)) < static_cast<int64_t>(call.reg64(players)));
-    call.leave(v1, call.read<uint32_t>(call.reg(a0)));
+    call.leave(v1, element<&GameData::hudWeaponCS>(call.reg(a0)));
     // type: v1 HierCsPool
     as<HierCsPool>(call.reg(v1))->drawMe = 0;
     call.leave(v0, sdata->game);
@@ -9293,7 +9293,7 @@ TMB_ROUTINE(0x13d908, "Update__3Hudi", calls, none)
     call.leave(v0, call.reg(v0) - 0x3ab8); // hudRadarCS
     call.write<uint32_t>(call.reg(self), 0);
     call.leave(v0, call.reg(a0) + call.reg(v0));
-    call.leave(v0, call.read<uint32_t>(call.reg(v0)));
+    call.leave(v0, element<&GameData::hudRadarCS>(call.reg(v0)));
     if (call.reg64(v0) != 0)
     {
         // type: v0 HierCsPool
@@ -9304,7 +9304,7 @@ radarCleared:
     call.leave(v0, 0x240000);
     call.leave(v0, call.reg(v0) - 0x3aa8); // hudWeaponCS
     call.leave(v0, call.reg(a0) + call.reg(v0));
-    call.leave(v0, call.read<uint32_t>(call.reg(v0)));
+    call.leave(v0, element<&GameData::hudWeaponCS>(call.reg(v0)));
     if (call.reg64(v0) != 0)
     {
         // type: v0 HierCsPool

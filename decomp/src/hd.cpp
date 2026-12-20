@@ -49,6 +49,7 @@ using tmb::decomp::records::hiertranslate;
 #include "smalldata.h"
 using tmb::decomp::sdata;
 #include "tmb/decomp/routine.h"
+#include "records/GameConst.h"
 #include "frames/hd.h"
 #include "records/HdResult.h"
 #include "records/HdCsTestPts.h"
@@ -61,6 +62,7 @@ using tmb::decomp::sdata;
 
 namespace sym = tmb::decomp::symbols;
 using tmb::decomp::Call;
+using tmb::decomp::records::GameConst;
 using namespace tmb::decomp::frames;
 using tmb::decomp::element;
 using tmb::decomp::records::HdResult;
@@ -2054,7 +2056,7 @@ node:
     call.leave(a0, call.reg(a0) << 2);
     call.leave(v0, call.reg(v0) + 0x22f0);
     call.leave(a0, call.reg(a0) + call.reg(v0));
-    call.leave(v1, call.read<uint32_t>(call.reg(a0)));
+    call.leave(v1, element<&GameConst::hdColGridJumps>(call.reg(a0)));
     {
         const uint32_t target = call.reg(v1);
         switch (target) { case 0x1c5af8: goto type1; case 0x1c5fb8: goto nextNode; case 0x1c5bf0: goto type3; case 0x1c5ca8: goto type4; case 0x1c5de8: goto type6; case 0x1c5fa4: goto type9; case 0x1c5f64: goto type17; case 0x1c5f8c: goto type25; case 0x1c5ea4: goto type31; default: break; }
@@ -2647,7 +2649,7 @@ node:
     call.leave(v0, call.reg(v0) << 2);
     call.leave(v1, call.reg(a0) + 0x2370);
     call.leave(v0, call.reg(v0) + call.reg(v1));
-    call.leave(a0, call.read<uint32_t>(call.reg(v0)));
+    call.leave(a0, element<&GameConst::hdTraverseJumps>(call.reg(v0)));
     {
         const uint32_t target = call.reg(a0);
         if (call.checkpoint(8, target)) return;
@@ -5350,7 +5352,7 @@ directionNormalized:
     call.leave(a2, call.reg(s5) << 2);
     call.leave(v0, call.reg(a2) + call.reg(v0));
     call.leave(s0, call.reg(s5) << 4);
-    f[2] = call.read<uint32_t>(call.reg(v0));
+    f[2] = element<&GameBss::hdTestPtDot>(call.reg(v0));
     call.leave(v1, call.reg(s0) + 0x30);
     call.leave(a1, call.reg(s4) + call.reg(v1));
     // type: a1 HierColPlane

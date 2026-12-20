@@ -17,6 +17,7 @@ using tmb::decomp::records::hierhead;
 #include <bit>
 using tmb::decomp::sdata;
 #include "tmb/decomp/routine.h"
+#include "records/GameConst.h"
 #include "records/TdResult.h"
 #include "frames/td.h"
 #include "records/AnimChannelArray.h"
@@ -32,6 +33,7 @@ using tmb::decomp::sdata;
 
 namespace sym = tmb::decomp::symbols;
 using tmb::decomp::Call;
+using tmb::decomp::records::GameConst;
 using tmb::decomp::element;
 using tmb::decomp::records::TdResult;
 using namespace tmb::decomp::frames;
@@ -762,7 +764,7 @@ nextNode:
     call.leave(v0, call.reg(v0) << 2);
     call.leave(v1, call.reg(s3) + 0x3400);
     call.leave(v0, call.reg(v0) + call.reg(v1));
-    call.leave(a0, call.read<uint32_t>(call.reg(v0)));
+    call.leave(a0, element<&GameConst::tdTraverseJumps>(call.reg(v0)));
     {
         const uint32_t target = call.reg(a0);
         if (call.checkpoint(8, target))

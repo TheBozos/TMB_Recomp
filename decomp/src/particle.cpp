@@ -724,8 +724,8 @@ TMB_ROUTINE(0x1e8d38, "particleRainShelter__Fii", calls, none)
         const uint32_t count = sym::rainShelterCount + call.reg(s1);
         call.leave(v0, call.reg(v0) << 1);
         call.leave(a0, count);
-        call.leave(v1, call.read<uint32_t>(count) + call.reg(v0));
-        call.write<uint32_t>(count, call.reg(v1));
+        call.leave(v1, element<&GameBss::rainShelterCount>(count) + call.reg(v0));
+        element<&GameBss::rainShelterCount>(count) = call.reg(v1);
         if (call.reg64(s0) == 0)
             break;
         if (call.callGuest(8, kFieldsLastFrame, kFog))
@@ -737,8 +737,8 @@ TMB_ROUTINE(0x1e8d38, "particleRainShelter__Fii", calls, none)
         const uint32_t count = sym::fogShelterCount + call.reg(s1);
         call.leave(v0, call.reg(v0) << 1);
         call.leave(v1, count);
-        call.leave(a0, call.read<uint32_t>(count) + call.reg(v0));
-        call.write<uint32_t>(count, call.reg(a0));
+        call.leave(a0, element<&GameBss::fogShelterCount>(count) + call.reg(v0));
+        element<&GameBss::fogShelterCount>(count) = call.reg(a0);
         break;
     }
     default:
@@ -2844,7 +2844,7 @@ TMB_ROUTINE(0x1e92d8, "particleClearBuffers__Fv", calls, none)
     };
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
-    const auto constant = [&](int i) { return call.read<uint32_t>(kConstants + 4 * i); };
+    const auto constant = [&](int i) { return element<&GameConst::EXCEPTION_TABLE_4f6e14>(kConstants + 4 * i); };
     // The frame count (in v0) as an unsigned int's float, into f0.
     const auto countFloat = [&]
     {
@@ -8665,7 +8665,7 @@ byKind:
     call.leave(v1, call.reg(a0) << 2);
     call.leave(v0, call.reg(v0) + 0x3140); // kKindTable
     call.leave(v1, call.reg(v1) + call.reg(v0));
-    call.leave(a0, call.read<uint32_t>(call.reg(v1)));
+    call.leave(a0, element<&GameConst::particlePostInitFxJumps>(call.reg(v1)));
     {
         const uint32_t target = call.reg(a0);
         switch (target) { case 0x1e656c: goto line; case 0x1e65cc: goto sprite; case 0x1e6584: goto texSprite; case 0x1e65e4: goto stripe; case 0x1e659c: goto sprine; case 0x1e65b4: goto kite; case 0x1e65fc: goto none; default: break; }
@@ -13202,7 +13202,7 @@ queue:
     call.leave(v1, call.reg(v1) + 0x7280); // TextureInfo
     call.leave(v0, call.reg(v0) << 3);
     call.leave(v0, call.reg(v0) + call.reg(v1));
-    call.leave64(s6, static_cast<uint64_t>(static_cast<int16_t>(call.read<uint16_t>(call.reg(v0)))));
+    call.leave64(s6, static_cast<uint64_t>(static_cast<int16_t>(element<&GameBss::textureInfo>(call.reg(v0)))));
     call.leave(s0, 0);
     if (static_cast<int64_t>(call.reg64(s6)) <= 0)
         goto noTexture;

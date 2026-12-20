@@ -600,7 +600,7 @@ clear:
     call.leave(v0, 1);
     if (!bozo::fcond(ctx))
         goto calc;
-    call.write<uint32_t>(call.reg(a3), f[10]);
+    element<&GameBss::s_fogVolBlend>(call.reg(a3)) = f[10];
     call.write<uint32_t>(call.reg(t0), call.reg(v0));
 calc:
     call.leave(a0, sym::fogFA);

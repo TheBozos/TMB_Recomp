@@ -49,6 +49,7 @@ using tmb::decomp::records::Camera;
 #include <bit>
 using tmb::decomp::sdata;
 #include "tmb/decomp/routine.h"
+#include "records/GameConst.h"
 #include "records/HdStack.h"
 #include "frames/hdlos.h"
 #include "records/HdResult.h"
@@ -61,6 +62,7 @@ using tmb::decomp::sdata;
 
 namespace sym = tmb::decomp::symbols;
 using tmb::decomp::Call;
+using tmb::decomp::records::GameConst;
 using tmb::decomp::element;
 using tmb::decomp::records::HdStack;
 using namespace tmb::decomp::frames;
@@ -1144,7 +1146,7 @@ node:
     call.leave(v1, call.reg(a0) << 2);
     call.leave(v0, call.reg(v0) + 0x2890);
     call.leave(v1, call.reg(v1) + call.reg(v0));
-    call.leave(a0, call.read<uint32_t>(call.reg(v1)));
+    call.leave(a0, element<&GameConst::hdColGridJumps4>(call.reg(v1)));
     {
         const uint32_t target = call.reg(a0);
         switch (target) { case 0x1d0ba0: goto case1d0ba0; case 0x1d10a8: goto case1d10a8; case 0x1d0c78: goto case1d0c78; case 0x1d0d4c: goto case1d0d4c; case 0x1d0ed8: goto case1d0ed8; case 0x1d1094: goto case1d1094; case 0x1d1054: goto case1d1054; case 0x1d107c: goto case1d107c; case 0x1d0f94: goto case1d0f94; default: break; }
@@ -1964,7 +1966,7 @@ node:
     call.leave(v1, call.reg(a0) << 2);
     call.leave(v0, call.reg(v0) + 0x2910);
     call.leave(v1, call.reg(v1) + call.reg(v0));
-    call.leave(a0, call.read<uint32_t>(call.reg(v1)));
+    call.leave(a0, element<&GameConst::hdTraverseJumps3>(call.reg(v1)));
     {
         const uint32_t target = call.reg(a0);
         switch (target) { case 0x1d1b84: goto pop; case 0x1d14a4: goto case1d14a4; case 0x1d1588: goto case1d1588; case 0x1d1610: goto case1d1610; case 0x1d16e4: goto case1d16e4; case 0x1d188c: goto case1d188c; case 0x1d19b8: goto case1d19b8; case 0x1d1a64: goto case1d1a64; case 0x1d1a74: goto case1d1a74; case 0x1d1a90: goto case1d1a90; case 0x1d1b60: goto case1d1b60; case 0x1d1920: goto case1d1920; default: break; }

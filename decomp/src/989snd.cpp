@@ -960,7 +960,7 @@ TMB_ROUTINE(0x1bc418, "snd_PostMessage", calls, none)
 {
     using namespace snd989_regs;
     const uint32_t slot = (fieldAt<&GameData::gCommandFillBuffer>(sym::gCommandFillBuffer) << 2) + sym::gSndCommandBuffePtr;
-    const uint32_t batch = call.read<uint32_t>(slot);
+    const uint32_t batch = element<&GameData::gSndCommandBuffePtr>(slot);
     // type: batch SndCommandBuffer
     const uint32_t count = as<SndCommandBuffer>(batch)->count + 1;
     as<SndCommandBuffer>(batch)->count = count;
@@ -2368,7 +2368,7 @@ returnsChecked:
     call.leave(a0, call.reg(a0) << 2);
     call.leave(s0, element<&GameData::gSyncBuffer>(call.reg(v0) + 0x4));
     call.leave(a0, call.reg(a0) + call.reg(v1));
-    call.leave(v0, call.read<uint32_t>(call.reg(a0)));
+    call.leave(v0, element<&GameData::gSndCommandBuffePtr>(call.reg(a0)));
     // type: v0 SndCommandBuffer
     call.leave(v1, as<SndCommandBuffer>(call.reg(v0))->count);
     call.move(v0, s0);

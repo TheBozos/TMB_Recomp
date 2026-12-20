@@ -9,6 +9,7 @@ using tmb::decomp::records::Vt_reset;
 #include "smalldata.h"
 using tmb::decomp::sdata;
 #include "tmb/decomp/routine.h"
+#include "records/GameConst.h"
 #include "records/ResetKey.h"
 #include "frames/resetcom.h"
 #include "records/HoserInfo.h"
@@ -20,6 +21,8 @@ using tmb::decomp::sdata;
 
 namespace sym = tmb::decomp::symbols;
 using tmb::decomp::Call;
+using tmb::decomp::element;
+using tmb::decomp::records::GameConst;
 using tmb::decomp::records::ResetKey;
 using namespace tmb::decomp::frames;
 using tmb::decomp::records::HoserInfo;
@@ -394,7 +397,7 @@ TMB_ROUTINE(0x1ec9e0, "readKey__8resetcomPc", calls, none)
     call.leave(v1, call.reg(a0) << 2);
     call.leave(v0, call.reg(v0) + 0x3230);
     call.leave(v1, call.reg(v1) + call.reg(v0));
-    call.leave(a0, call.read<uint32_t>(call.reg(v1)));
+    call.leave(a0, element<&GameConst::readKeyJumps>(call.reg(v1)));
     {
         const uint32_t target = call.reg(a0);
         switch (target) { case kBgColor: goto bgColor; case kAmbient: goto ambient; case kFog: goto fog; case kParaLights: goto paraLights; case kFinish: goto finish; case kTimeOfDay: goto timeOfDay; case kHoserInfo: goto hoserInfo; default: break; }

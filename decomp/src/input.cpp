@@ -9,6 +9,7 @@ using tmb::decomp::records::GameBss;
 #include "smalldata.h"
 using tmb::decomp::sdata;
 #include "tmb/decomp/routine.h"
+#include "records/GameConst.h"
 #include "records/UsbDeviceDescription.h"
 #include "records/CtlPadBuf.h"
 #include "frames/input.h"
@@ -18,6 +19,7 @@ using tmb::decomp::sdata;
 
 namespace sym = tmb::decomp::symbols;
 using tmb::decomp::Call;
+using tmb::decomp::records::GameConst;
 using tmb::decomp::element;
 using tmb::decomp::records::UsbDeviceDescription;
 using tmb::decomp::records::CtlPadBuf;
@@ -287,8 +289,8 @@ TMB_ROUTINE(0x1d8b98, "inputGetCtlPadAnalogAxis__Fii", leaf, v0)
 {
     const uint32_t axis = call.arg(0), pad = call.arg(1);
     uint32_t value = 0;
-    if (call.read<uint32_t>(sym::padReady + (pad << 2)) != 0 && axis < 4)
-        value = call.read<uint8_t>(sym::ctlpadBuf + (pad << 5) + 4 + axis);
+    if (element<&GameBss::padReady>(sym::padReady + (pad << 2)) != 0 && axis < 4)
+        value = element<&GameBss::ctlpadBuf>(sym::ctlpadBuf + (pad << 5) + 4 + axis);
     call.leave(3, value); // v1
     call.ret(value);
 }
@@ -319,7 +321,7 @@ TMB_ROUTINE(0x1d8380, "inputAnyKey__Fi", calls, v0)
         call.move(s0, a0);
         const uint32_t ready = sym::padReady + (call.reg(s0) << 2);
         call.leave(v1, ready);
-        call.leave(v0, call.read<uint32_t>(ready));
+        call.leave(v0, element<&GameBss::padReady>(ready));
         call.leave(s1, 0);
         if (call.reg64(v0) == 0)
             return finish();
@@ -386,7 +388,7 @@ TMB_ROUTINE(0x1d84a0, "inputGetPadAnalog__Fi", calls, v0)
         call.move(s1, a0);
         const uint32_t ready = sym::padReady + (call.reg(s1) << 2);
         call.leave(v1, ready);
-        call.leave(v0, call.read<uint32_t>(ready));
+        call.leave(v0, element<&GameBss::padReady>(ready));
         call.leave(s0, 0);
         if (call.reg64(v0) == 0)
         {
@@ -533,7 +535,7 @@ TMB_ROUTINE(0x1d9ae0, "inputStopLgEffect__FiPi", calls, none)
         v0 = 2, a0 = 4, a1 = 5
     };
     constexpr uint32_t kLgDevStopForceEffect = 0x210180;
-    const uint32_t device = call.read<uint32_t>(sym::usbDeviceId + (call.reg(a0) << 2));
+    const uint32_t device = element<&GameBss::usbDeviceId>(sym::usbDeviceId + (call.reg(a0) << 2));
     call.leave(a0, device);
     call.leave(v0, 0xffffffffu);
     if (device == 0xffffffffu)
@@ -561,12 +563,12 @@ TMB_ROUTINE(0x1d91f0, "inputSetSpringSaturation__Fii", calls, none)
     call.leave(t1, sym::springCoefficient + slot);
     call.move(t2, a1);
     call.leave(v0, sym::springSaturation);
-    call.leave(a1, call.read<uint32_t>(call.reg(a2)));
-    call.leave(a2, call.read<uint32_t>(call.reg(a3)));
+    call.leave(a1, element<&GameBss::springOffset>(call.reg(a2)));
+    call.leave(a2, element<&GameBss::springDeadband>(call.reg(a3)));
     call.leave(v1, slot + sym::springSaturation);
-    call.leave(t0, call.read<uint32_t>(call.reg(t1)));
+    call.leave(t0, element<&GameBss::springCoefficient>(call.reg(t1)));
     call.move(a3, t2);
-    call.write<uint32_t>(call.reg(v1), call.reg(t2));
+    element<&GameBss::springSaturation>(call.reg(v1)) = call.reg(t2);
     call.tailGuest(kInputSetLgSpringEffect);
 }
 
@@ -617,7 +619,7 @@ TMB_ROUTINE(0x1d9870, "inputStartLgSmallActuatorEffect__Fi", calls, none)
         call.leave(v0, sym::smallActuatorStarted);
         call.move(s2, a0);
         call.leave(v1, (call.reg(s2) << 2) + sym::smallActuatorStarted);
-        const uint32_t started = call.read<uint32_t>(call.reg(v1));
+        const uint32_t started = element<&GameBss::smallActuatorStarted>(call.reg(v1));
         call.leave(a0, started);
         if (started != 0)
             return restore();
@@ -626,7 +628,7 @@ TMB_ROUTINE(0x1d9870, "inputStartLgSmallActuatorEffect__Fi", calls, none)
         call.leave(v0, 1);
         call.leave(a1, call.reg(s1) + call.reg(s0));
         call.move(a0, s2);
-        call.write<uint32_t>(call.reg(v1), 1);
+        element<&GameBss::smallActuatorStarted>(call.reg(v1)) = 1;
         if (call.callGuest(8, dru_kInputStartLgEffect, kStarted))
             return;
     }
@@ -891,12 +893,12 @@ TMB_ROUTINE(0x1d8a00, "inputGetAnalogButton__Fii", leaf, v0)
     call.move(a3, a1);
     const uint32_t pad = call.reg(a3);
     call.leave(a2, pad << 2);
-    const uint32_t ready = call.read<uint32_t>(sym::padReady + (pad << 2));
+    const uint32_t ready = element<&GameBss::padReady>(sym::padReady + (pad << 2));
     call.leave(v1, ready);
     call.leave(a1, 0);
     if (ready == 0)
         return call.move(v0, a1);
-    const uint32_t alternate = call.read<uint32_t>(sym::alternateButtons + (pad << 2));
+    const uint32_t alternate = element<&GameBss::alternateButtons>(sym::alternateButtons + (pad << 2));
     call.leave(v1, alternate);
     if (alternate != 0)
         return call.move(v0, a1);
@@ -927,7 +929,7 @@ TMB_ROUTINE(0x1d8a00, "inputGetAnalogButton__Fii", leaf, v0)
         call.leave(v1, offset);
         call.leave(at, k2);
         f[1] = k2;
-        const uint32_t pressure = call.read<uint8_t>(sym::ctlpadBuf + offset + 8);
+        const uint32_t pressure = element<&GameBss::ctlpadBuf>(sym::ctlpadBuf + offset + 8);
         call.leave(a1, pressure);
         f[0] = bozo::ps2f::fromInt(pressure) & 0x7fffffffu;
         bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
@@ -1264,7 +1266,7 @@ phase:
     call.leave(v1, call.reg(a0) << 2);
     call.leave(v0, call.reg(v0) + 0x2ba0);
     call.leave(v1, call.reg(v1) + call.reg(v0));
-    call.leave(a0, call.read<uint32_t>(call.reg(v1)));
+    call.leave(a0, element<&GameConst::inputUpdateStateJumps>(call.reg(v1)));
     {
         const uint32_t target = call.reg(a0);
         switch (target) { case 0x1d749c: goto phase0; case 0x1d77cc: goto readPad; case 0x1d753c: goto phase40; case 0x1d7568: goto phase41; case 0x1d7584: goto phase42; case 0x1d75cc: goto phase70; case 0x1d769c: goto phase71; case 0x1d76e0: goto phase72; case 0x1d7720: goto phase75; case 0x1d7740: goto phase76; case 0x1d7770: goto phase77; case 0x1d77b8: goto phase78; default: break; }
@@ -1494,7 +1496,7 @@ press72:
     call.leave(v0, call.reg(s1) + call.reg(v0));
     // type: a0 GameBss 0x173b80
     element<&GameBss::padPhase>(call.reg(a0)) = call.reg(v1);
-    call.write<uint32_t>(call.reg(v0), 0);
+    element<&GameBss::termId>(call.reg(v0)) = 0;
     call.leave(v0, call.reg(s5) - 0x480);
 to75:
     call.leave(v1, 0x4b);
@@ -1609,7 +1611,7 @@ padReadDone:
         if (c)
             goto sameTerminal;
     }
-    call.write<uint32_t>(call.reg(a1), 0);
+    element<&GameBss::termId>(call.reg(a1)) = 0;
     call.leave(v0, call.reg(s4) + call.reg(v0));
     // type: v0 GameBss 0x173b80
     element<&GameBss::padPhase>(call.reg(v0)) = 0;
@@ -2103,26 +2105,26 @@ heldTimed:
     call.leave(a0, call.reg(a3) + call.reg(a0));
     call.leave(v1, call.reg(v1) + 0x4a0);
     // lgComboBeingPressed;
-    call.leave(a1, call.read<uint32_t>(call.reg(a0)));
+    call.leave(a1, element<&GameBss::lgComboPressCount>(call.reg(a0)));
     call.leave(a2, call.reg(a3) + call.reg(v1));
-    call.leave(v1, call.read<uint32_t>(call.reg(a2)));
+    call.leave(v1, element<&GameBss::lgComboBeingPressed>(call.reg(a2)));
     call.leave(a1, call.reg(a1) + call.reg(v0));
-    call.write<uint32_t>(call.reg(a0), call.reg(a1));
+    element<&GameBss::lgComboPressCount>(call.reg(a0)) = call.reg(a1);
     if (call.reg64(v1) != 0)
         goto comboHeld;
     call.leave(v1, 0x670000);
     call.leave(v0, 1);
     call.leave(v1, call.reg(v1) + 0x470);
     // lgCombo;
-    call.write<uint32_t>(call.reg(a2), call.reg(v0));
+    element<&GameBss::lgComboBeingPressed>(call.reg(a2)) = call.reg(v0);
     call.leave(a0, call.reg(a3) + call.reg(v1));
-    call.leave(v0, call.read<uint32_t>(call.reg(a0)));
+    call.leave(v0, element<&GameBss::lgCombo>(call.reg(a0)));
     call.leave(v0, call.reg(v0) + 1);
     call.leave(v1, static_cast<int64_t>(call.reg64(v0)) < 5);
-    call.write<uint32_t>(call.reg(a0), call.reg(v0));
+    element<&GameBss::lgCombo>(call.reg(a0)) = call.reg(v0);
     if (call.reg64(v1) != 0)
         goto clearRelease;
-    call.write<uint32_t>(call.reg(a0), 0);
+    element<&GameBss::lgCombo>(call.reg(a0)) = 0;
     goto clearRelease;
 comboHeld:
     call.leave(v0, 0x670000);
@@ -2130,7 +2132,7 @@ comboHeld:
     call.leave(v0, call.reg(v0) + 0x470);
     // lgCombo;
     call.leave(a2, call.reg(a3) + call.reg(v0));
-    call.leave(a0, call.read<uint32_t>(call.reg(a2)));
+    call.leave(a0, element<&GameBss::lgCombo>(call.reg(a2)));
     call.leave(v0, static_cast<int64_t>(call.reg64(a1)) < 61);
     if (call.reg64(a0) != call.reg64(v1))
         goto comboState;
@@ -2141,7 +2143,7 @@ comboHeld:
             goto clearReleaseAt;
     }
     call.leave(v0, 5);
-    call.write<uint32_t>(call.reg(a2), call.reg(v0));
+    element<&GameBss::lgCombo>(call.reg(a2)) = call.reg(v0);
     goto clearRelease;
 comboState:
     call.leave(v0, static_cast<int64_t>(call.reg64(a1)) < 31);
@@ -2156,7 +2158,7 @@ comboState:
     call.leave(v0, 5);
     if (call.reg64(a0) != call.reg64(v0))
     {
-        call.write<uint32_t>(call.reg(a2), 0);
+        element<&GameBss::lgCombo>(call.reg(a2)) = 0;
         goto clearRelease;
     }
     call.leave(v0, static_cast<int64_t>(call.reg64(a1)) < 241);
@@ -2166,7 +2168,7 @@ comboState:
         if (c)
             goto clearReleaseAt;
     }
-    call.write<uint32_t>(call.reg(a2), 0);
+    element<&GameBss::lgCombo>(call.reg(a2)) = 0;
 clearRelease:
     call.leave(v0, 0x670000);
 clearReleaseAt:
@@ -2183,9 +2185,9 @@ releaseTimed:
     call.leave(a0, call.reg(a0) + 0x490);
     // lgComboReleaseCount;
     call.leave(a0, call.reg(a1) + call.reg(a0));
-    call.leave(v1, call.read<uint32_t>(call.reg(a0)));
+    call.leave(v1, element<&GameBss::lgComboReleaseCount>(call.reg(a0)));
     call.leave(v1, call.reg(v1) + call.reg(v0));
-    call.write<uint32_t>(call.reg(a0), call.reg(v1));
+    element<&GameBss::lgComboReleaseCount>(call.reg(a0)) = call.reg(v1);
     call.leave(v1, static_cast<int64_t>(call.reg64(v1)) < 31);
     call.leave(v0, 0x670000);
     if (call.reg64(v1) != 0)
@@ -2194,7 +2196,7 @@ releaseTimed:
     call.leave(v0, call.reg(v0) + 0x470);
     // lgCombo;
     call.leave(v0, call.reg(a1) + call.reg(v0));
-    call.write<uint32_t>(call.reg(v0), 0);
+    element<&GameBss::lgCombo>(call.reg(v0)) = 0;
     call.leave(v0, 0x670000);
 clearHeld:
     call.leave(v1, 0x670000);
@@ -2205,7 +2207,7 @@ clearHeld:
     call.leave(v1, call.reg(a1) + call.reg(v1));
     // type: v0 GameBss 0x1744a0
     element<&GameBss::lgComboBeingPressed>(call.reg(v0)) = 0;
-    call.write<uint32_t>(call.reg(v1), 0);
+    element<&GameBss::lgComboPressCount>(call.reg(v1)) = 0;
 hat:
     call.leave(a1, as<LgDevPosition>(call.reg(s2))->hat);
 hatAt:
@@ -2408,10 +2410,10 @@ lgLarge:
     call.leave(a0, call.reg(s3) + call.reg(a0));
     call.leave(v0, call.reg(s3) + call.reg(v0));
     call.leave(v1, call.reg(s3) + call.reg(v1));
-    call.leave(t1, call.read<uint32_t>(call.reg(a0)));
-    call.leave(a3, call.read<uint32_t>(call.reg(v0)));
+    call.leave(t1, element<&GameBss::largeActuatorFadeTime>(call.reg(a0)));
+    call.leave(a3, element<&GameBss::largeActuatorDirection>(call.reg(v0)));
     call.move(a1, s2);
-    call.leave(t0, call.read<uint32_t>(call.reg(v1)));
+    call.leave(t0, element<&GameBss::largeActuatorPeriod>(call.reg(v1)));
     call.leave(a2, call.reg(s1) >> 1);
     call.move(a0, s0);
     if (call.callGuest(8, kSetLgLargeActuatorEffect, kLgEffectSet)) return;
@@ -2671,7 +2673,7 @@ steerDeadZone:
     }
 steerRightScaled:
     call.leave(v0, call.reg(a3) + call.reg(v0));
-    call.leave(a2, call.read<uint32_t>(call.reg(v0)));
+    call.leave(a2, element<&GameBss::oldTurnVal>(call.reg(v0)));
     call.leave(a0, 0x7f);
     call.leave64(v1, ctx->lo);
     call.move(s0, v1);

@@ -4,6 +4,7 @@
 // Written by hand from the lifted routines. The registers that cross a stop (the loops' checkpoints, the calls) are
 // kept where the original keeps them: a stop resumes at a label (TMB_RESUMES) from the guest's registers alone.
 #include "tmb/decomp/routine.h"
+#include "records/GameBss.h"
 #include "records/CsList.h"
 #include <bit>
 using tmb::decomp::as;
@@ -12,6 +13,8 @@ using tmb::decomp::records::CsList;
 #include <cstdint>
 
 using tmb::decomp::Call;
+using tmb::decomp::element;
+using tmb::decomp::records::GameBss;
 
 namespace
 {
@@ -54,7 +57,7 @@ TMB_ROUTINE(0x201d70, "InitCsListArray__Fv", calls, none)
             return;
     }
     call.write<uint32_t>(kFreeList, kNodes);
-    call.write<uint32_t>(kNodes + (kNodeCount - 1) * 8 + kNext, 0); // the last node ends the list
+    element<&GameBss::g_csListNodeArr>(kNodes + (kNodeCount - 1) * 8 + kNext) = 0; // the last node ends the list
 
     // The registers the original leaves.
     call.leave(v0, kNodes);

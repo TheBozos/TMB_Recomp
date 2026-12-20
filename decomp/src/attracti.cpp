@@ -1239,7 +1239,7 @@ TMB_ROUTINE(0x10a130, "attractiCheckGroups__FP8GroupDat", calls, none)
     call.leave(v1, call.reg(a0) << 2);
     call.leave(v0, call.reg(v0) + 0x4ad0);
     call.leave(v1, call.reg(v1) + call.reg(v0));
-    call.leave(a0, call.read<uint32_t>(call.reg(v1)));
+    call.leave(a0, element<&GameConst::attractiCheckGroupsJumps>(call.reg(v1)));
     {
         const uint32_t target = call.reg(a0);
         switch (target) { case 0x10a168: goto level0; case 0x10a1d4: goto level1; case 0x10a240: goto level2; case 0x10a2ac: goto level3; case 0x10a320: goto level4; case 0x10a38c: goto level5; case 0x10a3f8: goto level6; case 0x10a55c: goto differs; case 0x10a46c: goto level8; case 0x10a4e8: goto level12; default: break; }

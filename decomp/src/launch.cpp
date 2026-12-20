@@ -19,6 +19,7 @@ using tmb::decomp::records::Vehicle;
 using tmb::decomp::sdata;
 #include "tmb/decomp/ps2float.h"
 #include "tmb/decomp/routine.h"
+#include "records/GameConst.h"
 #include "frames/launch.h"
 #include "records/ShellInfo.h"
 #include "records/TakeHitDat.h"
@@ -30,6 +31,7 @@ using tmb::decomp::sdata;
 namespace sym = tmb::decomp::symbols;
 namespace ps2 = tmb::decomp::ps2;
 using tmb::decomp::Call;
+using tmb::decomp::records::GameConst;
 using tmb::decomp::fieldAt;
 using namespace tmb::decomp::frames;
 using tmb::decomp::records::ShellInfo;
@@ -3682,7 +3684,7 @@ TMB_ROUTINE(0x14d3a0, "UpdateEnvWeapon__8LauncherP7Vehicle", calls, none)
     call.leave(v1, call.reg(v1) << 2);
     call.leave(v0, call.reg(v0) + 0x71c0);
     call.leave(v1, call.reg(v1) + call.reg(v0));
-    call.leave(a0, call.read<uint32_t>(call.reg(v1)));
+    call.leave(a0, element<&GameConst::updateEnvWeaponJumps>(call.reg(v1)));
     {
         const uint32_t target = call.reg(a0);
         switch (target) { case 0x14da5c: goto otherKind; case 0x14d448: goto turret; case 0x14d720: goto blimp; case 0x14d914: goto point; default: break; }
@@ -13106,7 +13108,7 @@ TMB_ROUTINE(0x148af0, "FireCurrentWeapon__8LauncherP7Vehicle", calls, none)
     call.leave(v1, call.reg(v1) << 2);
     call.leave(v0, call.reg(v0) + 0x7090); // 0x4e7090: the table by kind - 1
     call.leave(v1, call.reg(v1) + call.reg(v0));
-    call.leave(a0, call.read<uint32_t>(call.reg(v1)));
+    call.leave(a0, element<&GameConst::fireCurrentWeaponJumps>(call.reg(v1)));
     {
         const uint32_t target = call.reg(a0);
         switch (target) { case 0x1496d0: goto kind1; case 0x148b60: goto missile; case 0x148bf0: goto gasCan; case 0x149360: goto special; case 0x148bc8: goto kind6; case 0x14967c: goto kind7; case 0x148e40: goto environment; default: break; }
@@ -13410,7 +13412,7 @@ environmentAnimation:
     call.leave(v1, call.reg(a0) << 2);
     call.leave(v0, call.reg(v0) + 0x70b0); // 0x4e70b0: the table by arena
     call.leave(v1, call.reg(v1) + call.reg(v0));
-    call.leave(a0, call.read<uint32_t>(call.reg(v1)));
+    call.leave(a0, element<&GameConst::fireCurrentWeaponJumps2>(call.reg(v1)));
     {
         const uint32_t target = call.reg(a0);
         switch (target) { case 0x148f0c: goto lightning; case 0x149034: goto arena1; case 0x1496c4: goto fired; case 0x149224: goto arena3; case 0x149088: goto arena5; case 0x1490c0: goto arena9; default: break; }
@@ -15119,7 +15121,7 @@ chargerMathfAddVector:
     // type: a2 HierCsPool
     call.leave(v0, call.reg(v0) + call.reg(a0));
     call.leave(a1, call.reg(s0) << 2);
-    f[0] = call.read<uint32_t>(call.reg(v0));
+    f[0] = element<&GameData::deltaPitch_1008>(call.reg(v0));
     call.leave(v1, call.reg(fp) - 0x2de0);
     call.leave(a1, call.reg(a1) + call.reg(v1));
     call.leave(a0, call.reg(a2) + 0x60);
@@ -15128,7 +15130,7 @@ chargerMathfAddVector:
     as<HierCsPool>(call.reg(a2))->pitch = f[1];
     f[0] = as<LauncherFireSpecialFrame>(call.sp())->anglesY;
     as<HierCsPool>(call.reg(a2))->roll = f[0];
-    f[1] = call.read<uint32_t>(call.reg(a1));
+    f[1] = element<&GameData::deltaHeading_1009>(call.reg(a1));
     f[0] = as<LauncherFireSpecialFrame>(call.sp())->anglesZ;
     f[0] = bozo::fadd(ctx, f[0], f[1]);
     as<HierCsPool>(call.reg(a2))->yaw = f[0];

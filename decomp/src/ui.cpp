@@ -1389,9 +1389,9 @@ TMB_ROUTINE(0x194b50, "uiLoadGame__Fv", calls, none)
         call.leave(a0, sym::pov_z + offset);
         call.leave(v1, sym::pov_x + offset);
         call.leave(v0, sym::pov_y + offset);
-        f[12] = call.read<uint32_t>(sym::pov_x + offset);
-        f[13] = call.read<uint32_t>(sym::pov_y + offset);
-        f[14] = call.read<uint32_t>(sym::pov_z + offset);
+        f[12] = element<&GameData::pov_x>(sym::pov_x + offset);
+        f[13] = element<&GameData::pov_y>(sym::pov_y + offset);
+        f[14] = element<&GameData::pov_z>(sym::pov_z + offset);
         if (call.callGuest(8, kSetPov, kPovSet))
             return;
         [[fallthrough]];
@@ -2360,7 +2360,7 @@ TMB_ROUTINE(0x19c940, "printGameDescription__Fi", calls, none)
             return finish();
         call.leave(v1, (call.reg(v1) << 2) + kTable);
         call.leave(v0, kTable);
-        const uint32_t target = call.read<uint32_t>(call.reg(v1));
+        const uint32_t target = element<&GameConst::printGameDescriptionJumps>(call.reg(v1));
         call.leave(a0, target);
         if (target == kMode5)
             return finish();
@@ -2452,9 +2452,9 @@ TMB_ROUTINE(0x193b28, "uiPlayMidgameMovie__Fv", calls, none)
         call.leave(v1, sym::pov_x + offset);
         call.leave(a1, sym::pov_y);
         call.leave(v0, sym::pov_y + offset);
-        f[12] = call.read<uint32_t>(sym::pov_x + offset);
-        f[13] = call.read<uint32_t>(sym::pov_y + offset);
-        f[14] = call.read<uint32_t>(sym::pov_z + offset);
+        f[12] = element<&GameData::pov_x>(sym::pov_x + offset);
+        f[13] = element<&GameData::pov_y>(sym::pov_y + offset);
+        f[14] = element<&GameData::pov_z>(sym::pov_z + offset);
         if (call.callGuest(8, kSetPov, kPovSet))
             return;
         from = kPovSet;
@@ -2915,7 +2915,7 @@ TMB_ROUTINE(0x19ded0, "levelLoadCharBlurb__Fiif", calls, none)
     call.leave(v1, call.reg(s0) << 2);
     call.leave(v0, call.reg(v0) + 0xb60);
     call.leave(v1, call.reg(v1) + call.reg(v0));
-    call.leave(a0, call.read<uint32_t>(call.reg(v1)));
+    call.leave(a0, element<&GameConst::levelLoadCharBlurbJumps>(call.reg(v1)));
     {
         const uint32_t target = call.reg(a0);
         switch (target) { case 0x19df44: goto blurb1; case 0x19df3c: goto blurb0; case 0x19df4c: goto blurb4; case 0x19df54: goto blurb6; case 0x19df5c: goto blurb2; case 0x19df7c: goto invalid; case 0x19df64: goto blurb5; case 0x19df6c: goto blurb3; case 0x19df74: goto blurb7; default: break; }
@@ -5036,7 +5036,7 @@ colourSet:
     call.leave(v1, call.reg(s2) << 2);
     call.leave(v0, call.reg(v0) - 0x3630);
     call.leave(v1, call.reg(v1) + call.reg(v0));
-    call.leave(a0, call.read<uint32_t>(call.reg(v1)));
+    call.leave(a0, element<&GameConst::displayWarningJumps>(call.reg(v1)));
     {
         const uint32_t target = call.reg(a0);
         switch (target) { case 0x19dd7c: goto nothingOrInvalid; case 0x19cfb4: goto msgCar; case 0x19d070: goto msgTeam; case 0x19d114: goto msgPad2; case 0x19d1a0: goto msgNoPad; case 0x19d22c: goto msgMultitap; case 0x19d2e4: goto msgP1Unplugged; case 0x19d370: goto msgP2Unplugged; case 0x19d3fc: goto msgP3Unplugged; case 0x19d488: goto msgP4Unplugged; case 0x19d514: goto msgPressAny; case 0x19d5a0: goto msgSuburbs; case 0x19d64c: goto msgSnowyKills; case 0x19d6f8: goto msgWarhawk; case 0x19d7a4: goto msgHighwayLoop; case 0x19d850: goto msgSnowyRoads; case 0x19d8fc: goto msgSkyscrapers; case 0x19d9a8: goto msgDowntown; case 0x19da54: goto msgJunkyard; case 0x19db00: goto msgJunkyardKills; case 0x19dbac: goto msgDriveInKills; case 0x19dc58: goto msgP1Turn; case 0x19dce4: goto msgP2Turn; default: break; }
@@ -6701,7 +6701,7 @@ byCount:
     call.leave(v1, call.reg(v1) << 2);
     call.leave(v0, call.reg(v0) - 0x4ac0);
     call.leave(v1, call.reg(v1) + call.reg(v0));
-    call.leave(a0, call.read<uint32_t>(call.reg(v1)));
+    call.leave(a0, element<&GameConst::loadingBarBackgroundJumps>(call.reg(v1)));
     {
         const uint32_t target = call.reg(a0);
         switch (target) { case 0x19455c: goto old0; case 0x19468c: goto old1; case 0x1946a4: goto old2; case 0x19480c: goto old3; case 0x1948a8: goto old5; case 0x1948d8: goto oldScreenCleared; case 0x1947cc: goto old7; case 0x194674: goto old9; case 0x1945b4: goto old10; case 0x19462c: goto old11; case 0x194734: goto old18; case 0x1946bc: goto old22; default: break; }
@@ -7989,7 +7989,7 @@ cutOutSet:
     call.leave(v1, call.reg(s2) << 2);
     call.leave(v0, call.reg(v0) - 0x4a40);
     call.leave(v1, call.reg(v1) + call.reg(v0));
-    call.leave(a0, call.read<uint32_t>(call.reg(v1)));
+    call.leave(a0, element<&GameConst::uiLoadLevelJumps>(call.reg(v1)));
     {
         const uint32_t target = call.reg(a0);
         switch (target) { case 0x194e00: goto level0; case 0x194df0: goto level1; case 0x194e0c: goto level2; case 0x194e3c: goto level3; case 0x194e60: goto level4; case 0x194e18: goto level5; case 0x194e24: goto level6; case 0x194e80: goto noMovie; case 0x194e48: goto level8; case 0x194e54: goto level12; case 0x194e30: goto level14; case 0x194e6c: goto level20; default: break; }
@@ -10378,7 +10378,7 @@ TMB_ROUTINE(0x199ef0, "uiFadeText__Fii", calls, none)
     call.leave(v1, call.reg(a0) << 2);
     call.leave(v0, call.reg(v0) - 0x4950);
     call.leave(v1, call.reg(v1) + call.reg(v0));
-    call.leave(a0, call.read<uint32_t>(call.reg(v1)));
+    call.leave(a0, element<&GameConst::uiFadeTextJumps>(call.reg(v1)));
     {
         const uint32_t target = call.reg(a0);
         switch (target) { case 0x199f24: goto screen0; case 0x199fbc: goto screen1; case 0x19a018: goto screen2; case 0x19a218: goto screen3; case 0x19a2d8: goto screen4; case 0x19a518: goto screen5; case 0x19a6fc: goto done; case 0x19a588: goto screen7; case 0x19a1e4: goto screen9; case 0x19a120: goto screen10; case 0x19a1c0: goto screen11; case 0x19a074: goto screen22; case 0x19a398: goto screen30; case 0x19a458: goto screen31; default: break; }
@@ -12969,7 +12969,7 @@ byTable:
     call.leave(v1, call.reg(v1) << 2);
     call.leave(v0, call.reg(v0) - 0x3ed0);
     call.leave(v1, call.reg(v1) + call.reg(v0));
-    call.leave(a0, call.read<uint32_t>(call.reg(v1)));
+    call.leave(a0, element<&GameConst::playMovieJumps>(call.reg(v1)));
     {
         const uint32_t target = call.reg(a0);
         switch (target) { case 0x19ba5c: goto movieIncog; case 0x19ba8c: goto movieIntro; case 0x19baf0: goto movieTtlGm; case 0x19bb10: goto movieGmTtl; case 0x19bb20: goto movieGmCs1; case 0x19bb30: goto movieCs1Gm; case 0x19c0bc: goto countFrames; case 0x19bb40: goto movieG0; case 0x19bb54: goto movieG1; case 0x19bb68: goto movieG2; case 0x19bb7c: goto movieG3; case 0x19bb90: goto movieG4; case 0x19bba4: goto movieG5; case 0x19bbb8: goto movieG6; case 0x19bbcc: goto movieG7; case 0x19bbe0: goto movieG8; case 0x19bbf4: goto movieG9; case 0x19bc08: goto movieG10; case 0x19bc1c: goto movieG11; case 0x19bc30: goto movieG12; case 0x19bc44: goto movieG13; case 0x19bc58: goto movieG14; case 0x19bc6c: goto movieLsEye; case 0x19bc7c: goto movieTtlEye; case 0x19bc8c: goto movieEyeTtl; case 0x19bc9c: goto movieTtlTv; case 0x19bcac: goto movieTvTtl; case 0x19bcbc: goto movieTtlMov; case 0x19bccc: goto movieMovTtl; case 0x19bae0: goto movieTitle; case 0x19bb00: goto movieGm; case 0x19bcdc: goto characterA; case 0x19bd9c: goto characterArena; case 0x19be44: goto characterB; case 0x19bf10: goto characterRoof; case 0x19bfb8: goto characterC; case 0x19ba4c: goto movieNone; case 0x19ba7c: goto movieCopyright; case 0x19c0a8: goto movieCredits; case 0x19c088: goto movieMinion; case 0x19c098: goto movieVictory; default: break; }
@@ -14764,7 +14764,7 @@ screenHandler:
     call.leave(v1, call.reg(v1) << 2);
     call.leave(v0, call.reg(v0) - 0x5170);
     call.leave(v1, call.reg(v1) + call.reg(v0));
-    call.leave(a0, call.read<uint32_t>(call.reg(v1)));
+    call.leave(a0, element<&GameConst::uiMainJumps>(call.reg(v1)));
     {
         const uint32_t target = call.reg(a0);
         switch (target) { case 0x18ee14: goto title; case 0x18ee9c: goto gameModes1P; case 0x18eee8: goto gameModesMP; case 0x18efcc: goto carSel3; case 0x18eff8: goto carSel4; case 0x18f07c: goto lvlSel; case 0x18f314: goto checkExit; case 0x18f08c: goto aiSel; case 0x18ee04: goto incognito; case 0x18f1b8: goto loadGame; case 0x18f14c: goto options; case 0x18f0f0: goto movies; case 0x18ef80: goto chooseTeams; case 0x18f198: goto loadPrefs; case 0x18f1a8: goto savePrefs; case 0x18ef34: goto deathMatchOptions; case 0x18f024: goto carSel1e; case 0x18f050: goto carSel1f; case 0x18f1c8: goto loadLevel; case 0x18f260: goto midgameMovie; case 0x18f214: goto arenaMovie; case 0x18f270: goto roofMovie; case 0x18f2bc: goto endMovie; case 0x18f2e8: goto creditsMovie; default: break; }
@@ -14920,7 +14920,7 @@ afterUi4PDMChooseTeams:
     call.leave(a1, call.reg(a1) + 0x63f0); // pov_y
     // type: a1 GameData 0x2516f0
     call.leave(v0, call.reg(v0) + call.reg(a1));
-    f[12] = call.read<uint32_t>(call.reg(v1));
+    f[12] = element<&GameData::pov_x>(call.reg(v1));
     f[13] = element<&GameData::pov_x>(call.reg(v0));
     f[14] = element<&GameData::pov_y>(call.reg(a0));
     if (call.callGuest(8, kSetPov, kAfterSetPov8)) return;
@@ -15046,9 +15046,9 @@ afterUiMovies:
     call.leave(a1, call.reg(a1) + 0x63f0); // pov_y
     // type: a1 GameData 0x2516f0
     call.leave(v0, call.reg(v0) + call.reg(a1));
-    f[12] = call.read<uint32_t>(call.reg(v1));
-    f[13] = call.read<uint32_t>(call.reg(v0));
-    f[14] = call.read<uint32_t>(call.reg(a0));
+    f[12] = element<&GameData::pov_x>(call.reg(v1));
+    f[13] = element<&GameData::pov_y>(call.reg(v0));
+    f[14] = element<&GameData::pov_z>(call.reg(a0));
     if (call.callGuest(8, kSetPov, kAfterSetPov14)) return;
 afterSetPov14:
     call.leave(v0, 0xb);
@@ -15071,9 +15071,9 @@ afterUiOptions:
     call.leave(a1, call.reg(a1) + 0x63f0); // pov_y
     // type: a1 GameData 0x2516f0
     call.leave(v0, call.reg(v0) + call.reg(a1));
-    f[12] = call.read<uint32_t>(call.reg(v1));
-    f[13] = call.read<uint32_t>(call.reg(v0));
-    f[14] = call.read<uint32_t>(call.reg(a0));
+    f[12] = element<&GameData::pov_x>(call.reg(v1));
+    f[13] = element<&GameData::pov_y>(call.reg(v0));
+    f[14] = element<&GameData::pov_z>(call.reg(a0));
     if (call.callGuest(8, kSetPov, kAfterSetPov15)) return;
 afterSetPov15:
     call.leave(v0, 0xa);
@@ -15114,9 +15114,9 @@ afterUiLoadLevel:
     call.leave(a1, call.reg(a1) + 0x63f0); // pov_y
     // type: a1 GameData 0x2516f0
     call.leave(v0, call.reg(v0) + call.reg(a1));
-    f[12] = call.read<uint32_t>(call.reg(v1));
-    f[13] = call.read<uint32_t>(call.reg(v0));
-    f[14] = call.read<uint32_t>(call.reg(a0));
+    f[12] = element<&GameData::pov_x>(call.reg(v1));
+    f[13] = element<&GameData::pov_y>(call.reg(v0));
+    f[14] = element<&GameData::pov_z>(call.reg(a0));
     if (call.callGuest(8, kSetPov, kAfterSetPov16)) return;
 afterSetPov16:
     call.leave(v0, 0x5a);
@@ -15139,9 +15139,9 @@ afterUiPlayArenaMovie:
     call.leave(a1, call.reg(a1) + 0x63f0); // pov_y
     // type: a1 GameData 0x2516f0
     call.leave(v0, call.reg(v0) + call.reg(a1));
-    f[12] = call.read<uint32_t>(call.reg(v1));
-    f[13] = call.read<uint32_t>(call.reg(v0));
-    f[14] = call.read<uint32_t>(call.reg(a0));
+    f[12] = element<&GameData::pov_x>(call.reg(v1));
+    f[13] = element<&GameData::pov_y>(call.reg(v0));
+    f[14] = element<&GameData::pov_z>(call.reg(a0));
     if (call.callGuest(8, kSetPov, kAfterSetPov17)) return;
 afterSetPov17:
     call.leave(v0, 0x6a);
@@ -15170,9 +15170,9 @@ afterUiPlayRoofMovie:
     call.leave(a1, call.reg(a1) + 0x63f0); // pov_y
     // type: a1 GameData 0x2516f0
     call.leave(v0, call.reg(v0) + call.reg(a1));
-    f[12] = call.read<uint32_t>(call.reg(v1));
-    f[13] = call.read<uint32_t>(call.reg(v0));
-    f[14] = call.read<uint32_t>(call.reg(a0));
+    f[12] = element<&GameData::pov_x>(call.reg(v1));
+    f[13] = element<&GameData::pov_y>(call.reg(v0));
+    f[14] = element<&GameData::pov_z>(call.reg(a0));
     if (call.callGuest(8, kSetPov, kAfterSetPov18)) return;
 afterSetPov18:
     call.leave(v0, 0x6b);
@@ -15452,7 +15452,7 @@ attractStart:
     call.leave(a1, sdata->shell);
     call.leave(a0, call.reg(a0) + call.reg(v1));
     call.leave(v0, 0x10000);
-    call.leave(v1, call.read<uint32_t>(call.reg(a0)));
+    call.leave(v1, element<&GameData::attract_Levels>(call.reg(a0)));
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(a1, call.reg(a1) + call.reg(v0));
     // type: a1 ShellInfo 0x18000
@@ -18308,7 +18308,7 @@ backWriteTransitioning:
     call.leave(v1, call.reg(a1) << 2);
     call.leave(v1, call.reg(v1) + call.reg(v0));
     call.leave(a0, 1);
-    call.leave(a2, call.read<uint32_t>(call.reg(v1)));
+    call.leave(a2, element<&GameData::playerCar>(call.reg(v1)));
     sdata->transitioning = call.reg(a0);
     call.leave(v0, call.reg(a2) + 5);
     sdata->whichPlayerIsPicking = call.reg(a1);
@@ -19147,7 +19147,7 @@ afterPlayLeftOrRightSound:
     call.leave(a0, call.reg(v0) + 0x69a8); // OneP_Challenge_Levels
     // type: a0 GameData 0x251ca8
     call.leave(v1, call.reg(v1) + call.reg(a0));
-    call.leave(v0, call.read<uint32_t>(call.reg(v1)));
+    call.leave(v0, element<&GameData::oneP_Challenge_Levels>(call.reg(v1)));
     if (call.reg64(v0) != 0)
         goto queueMovie;
 loopStepWriteCurrentLevel:
@@ -19155,7 +19155,7 @@ loopStepWriteCurrentLevel:
     call.leave(v0, call.reg(a1) << 2);
     sdata->currentLevel = call.reg(a1);
     call.leave(v0, call.reg(v0) + call.reg(a0));
-    call.leave(v1, call.read<uint32_t>(call.reg(v0)));
+    call.leave(v1, element<&GameData::oneP_Challenge_Levels>(call.reg(v0)));
     if (call.reg64(v1) == 0)
     {
         if (call.checkpoint(32, kLoopStepWriteCurrentLevel)) return;
@@ -19175,7 +19175,7 @@ stepStep:
     call.leave(a0, call.reg(v0) + 0x6a00); // OneP_Endurance_Levels
     // type: a0 GameData 0x251d00
     call.leave(v1, call.reg(v1) + call.reg(a0));
-    call.leave(v0, call.read<uint32_t>(call.reg(v1)));
+    call.leave(v0, element<&GameData::oneP_Endurance_Levels>(call.reg(v1)));
     if (call.reg64(v0) != 0)
         goto queueMovie;
 loopStepWriteCurrentLevel2:
@@ -19183,7 +19183,7 @@ loopStepWriteCurrentLevel2:
     call.leave(v0, call.reg(a1) << 2);
     sdata->currentLevel = call.reg(a1);
     call.leave(v0, call.reg(v0) + call.reg(a0));
-    call.leave(v1, call.read<uint32_t>(call.reg(v0)));
+    call.leave(v1, element<&GameData::oneP_Endurance_Levels>(call.reg(v0)));
     if (call.reg64(v1) == 0)
     {
         if (call.checkpoint(32, kLoopStepWriteCurrentLevel2)) return;
@@ -19215,7 +19215,7 @@ stepWriteCurrentLevel:
     // type: a1 GameData 0x251d58
     call.leave(v1, call.reg(a0) << 2);
     call.leave(v1, call.reg(v1) + call.reg(a1));
-    call.leave(v0, call.read<uint32_t>(call.reg(v1)));
+    call.leave(v0, element<&GameData::twoP_Levels>(call.reg(v1)));
     call.move(a2, a1);
     if (call.reg64(v0) != 0)
         goto queueMovie;
@@ -19225,7 +19225,7 @@ loopStepWriteCurrentLevel3:
     sdata->currentLevel = call.reg(a1);
     call.leave(v0, call.reg(a0) << 2);
     call.leave(v0, call.reg(v0) + call.reg(a2));
-    call.leave(v1, call.read<uint32_t>(call.reg(v0)));
+    call.leave(v1, element<&GameData::twoP_Levels>(call.reg(v0)));
     if (call.reg64(v1) == 0)
     {
         if (call.checkpoint(32, kLoopStepWriteCurrentLevel3)) return;
@@ -19249,7 +19249,7 @@ stepTest2:
     call.leave(a0, call.reg(v0) + 0x6ab0); // FourP_Levels
     // type: a0 GameData 0x251db0
     call.leave(v1, call.reg(v1) + call.reg(a0));
-    call.leave(v0, call.read<uint32_t>(call.reg(v1)));
+    call.leave(v0, element<&GameData::fourP_Levels>(call.reg(v1)));
     if (call.reg64(v0) != 0)
         goto queueMovie;
 loopStepWriteCurrentLevel4:
@@ -19257,7 +19257,7 @@ loopStepWriteCurrentLevel4:
     call.leave(v0, call.reg(a1) << 2);
     sdata->currentLevel = call.reg(a1);
     call.leave(v0, call.reg(v0) + call.reg(a0));
-    call.leave(v1, call.read<uint32_t>(call.reg(v0)));
+    call.leave(v1, element<&GameData::fourP_Levels>(call.reg(v0)));
     if (call.reg64(v1) == 0)
     {
         if (call.checkpoint(32, kLoopStepWriteCurrentLevel4)) return;
@@ -19287,7 +19287,7 @@ stepWriteNextMovie:
     call.leave(a0, call.reg(v0) + 0x69a8); // OneP_Challenge_Levels
     // type: a0 GameData 0x251ca8
     call.leave(v1, call.reg(v1) + call.reg(a0));
-    call.leave(v0, call.read<uint32_t>(call.reg(v1)));
+    call.leave(v0, element<&GameData::oneP_Challenge_Levels>(call.reg(v1)));
     if (call.reg64(v0) != 0)
         goto queueMovie;
 loopStepWriteCurrentLevel5:
@@ -19295,7 +19295,7 @@ loopStepWriteCurrentLevel5:
     call.leave(v0, call.reg(a1) << 2);
     sdata->currentLevel = call.reg(a1);
     call.leave(v0, call.reg(v0) + call.reg(a0));
-    call.leave(v1, call.read<uint32_t>(call.reg(v0)));
+    call.leave(v1, element<&GameData::oneP_Challenge_Levels>(call.reg(v0)));
     if (call.reg64(v1) == 0)
     {
         if (call.checkpoint(32, kLoopStepWriteCurrentLevel5)) return;
@@ -19315,7 +19315,7 @@ stepStep3:
     call.leave(a0, call.reg(v0) + 0x6a00); // OneP_Endurance_Levels
     // type: a0 GameData 0x251d00
     call.leave(v1, call.reg(v1) + call.reg(a0));
-    call.leave(v0, call.read<uint32_t>(call.reg(v1)));
+    call.leave(v0, element<&GameData::oneP_Endurance_Levels>(call.reg(v1)));
     if (call.reg64(v0) != 0)
         goto queueMovie;
 loopStepWriteCurrentLevel6:
@@ -19323,7 +19323,7 @@ loopStepWriteCurrentLevel6:
     call.leave(v0, call.reg(a1) << 2);
     sdata->currentLevel = call.reg(a1);
     call.leave(v0, call.reg(v0) + call.reg(a0));
-    call.leave(v1, call.read<uint32_t>(call.reg(v0)));
+    call.leave(v1, element<&GameData::oneP_Endurance_Levels>(call.reg(v0)));
     if (call.reg64(v1) == 0)
     {
         if (call.checkpoint(32, kLoopStepWriteCurrentLevel6)) return;
@@ -19355,7 +19355,7 @@ stepWriteCurrentLevel2:
     // type: a2 GameData 0x251d58
     call.leave(v1, call.reg(a0) << 2);
     call.leave(v1, call.reg(v1) + call.reg(a2));
-    call.leave(v0, call.read<uint32_t>(call.reg(v1)));
+    call.leave(v0, element<&GameData::twoP_Levels>(call.reg(v1)));
     call.leave(a3, 0x480000);
     if (call.reg64(v0) != 0)
         goto stepWriteCurrentLevel3;
@@ -19365,7 +19365,7 @@ loopStepWriteCurrentLevel7:
     sdata->currentLevel = call.reg(a1);
     call.leave(v1, call.reg(v1) + call.reg(a2));
     call.move(a0, a1);
-    call.leave(v0, call.read<uint32_t>(call.reg(v1)));
+    call.leave(v0, element<&GameData::twoP_Levels>(call.reg(v1)));
     if (call.reg64(v0) == 0)
     {
         if (call.checkpoint(32, kLoopStepWriteCurrentLevel7)) return;
@@ -19413,7 +19413,7 @@ stepTest4:
     call.leave(a0, call.reg(v0) + 0x6ab0); // FourP_Levels
     // type: a0 GameData 0x251db0
     call.leave(v1, call.reg(v1) + call.reg(a0));
-    call.leave(v0, call.read<uint32_t>(call.reg(v1)));
+    call.leave(v0, element<&GameData::fourP_Levels>(call.reg(v1)));
     if (call.reg64(v0) != 0)
         goto queueMovie;
 loopStepWriteCurrentLevel9:
@@ -19421,7 +19421,7 @@ loopStepWriteCurrentLevel9:
     call.leave(v0, call.reg(a1) << 2);
     sdata->currentLevel = call.reg(a1);
     call.leave(v0, call.reg(v0) + call.reg(a0));
-    call.leave(v1, call.read<uint32_t>(call.reg(v0)));
+    call.leave(v1, element<&GameData::fourP_Levels>(call.reg(v0)));
     if (call.reg64(v1) == 0)
     {
         if (call.checkpoint(32, kLoopStepWriteCurrentLevel9)) return;
@@ -19470,7 +19470,7 @@ stepWriteCurrentLevel7:
     sdata->currentLevel = call.reg(a1);
     call.leave(v0, call.reg(a1) << 2);
     call.leave(v0, call.reg(v0) + call.reg(a0));
-    call.leave(v1, call.read<uint32_t>(call.reg(v0)));
+    call.leave(v1, element<&GameData::oneP_Challenge_Levels>(call.reg(v0)));
     {
         const bool c = call.reg64(v1) == 0;
         call.leave(v1, call.reg(a1) + call.reg(s0));
@@ -19493,7 +19493,7 @@ stepTest5:
     call.leave(a0, call.reg(v0) + 0x6a00); // OneP_Endurance_Levels
     // type: a0 GameData 0x251d00
     call.leave(v1, call.reg(v1) + call.reg(a0));
-    call.leave(v0, call.read<uint32_t>(call.reg(v1)));
+    call.leave(v0, element<&GameData::oneP_Endurance_Levels>(call.reg(v1)));
     {
         const bool c = call.reg64(v0) != 0;
         call.leave(v0, call.reg(a1) + 0x46);
@@ -19514,7 +19514,7 @@ stepWriteCurrentLevel9:
     sdata->currentLevel = call.reg(a1);
     call.leave(v0, call.reg(a1) << 2);
     call.leave(v0, call.reg(v0) + call.reg(a0));
-    call.leave(v1, call.read<uint32_t>(call.reg(v0)));
+    call.leave(v1, element<&GameData::oneP_Endurance_Levels>(call.reg(v0)));
     {
         const bool c = call.reg64(v1) == 0;
         call.leave(v1, call.reg(a1) + call.reg(s0));
@@ -19551,7 +19551,7 @@ stepStep6:
     // type: a2 GameData 0x251d58
     call.leave(v1, call.reg(a0) << 2);
     call.leave(v1, call.reg(v1) + call.reg(a2));
-    call.leave(v0, call.read<uint32_t>(call.reg(v1)));
+    call.leave(v0, element<&GameData::twoP_Levels>(call.reg(v1)));
     {
         const bool c = call.reg64(v0) != 0;
         call.leave(v0, call.reg(a1) + 0x46);
@@ -19572,7 +19572,7 @@ stepWriteCurrentLevel11:
     sdata->currentLevel = call.reg(a1);
     call.leave(v0, call.reg(a1) << 2);
     call.leave(v0, call.reg(v0) + call.reg(a2));
-    call.leave(v1, call.read<uint32_t>(call.reg(v0)));
+    call.leave(v1, element<&GameData::twoP_Levels>(call.reg(v0)));
     call.move(a0, a1);
     if (call.reg64(v1) == 0)
     {
@@ -19619,7 +19619,7 @@ stepWriteNextMovie2:
 stepWriteNextMovie3:
     call.leave(v0, call.reg(a1) << 2);
     call.leave(v0, call.reg(v0) + call.reg(a3));
-    call.leave(v1, call.read<uint32_t>(call.reg(v0)));
+    call.leave(v1, element<&GameData::fourP_Levels>(call.reg(v0)));
     call.move(a0, a1);
     if (call.reg64(v1) == 0)
     {
@@ -19648,7 +19648,7 @@ stepReadShell:
     call.leave(a0, call.reg(v0) + 0x69a8); // OneP_Challenge_Levels
     // type: a0 GameData 0x251ca8
     call.leave(v1, call.reg(v1) + call.reg(a0));
-    call.leave(v0, call.read<uint32_t>(call.reg(v1)));
+    call.leave(v0, element<&GameData::oneP_Challenge_Levels>(call.reg(v1)));
     {
         const bool c = call.reg64(v0) != 0;
         call.leave(v0, 0x10000);
@@ -19670,7 +19670,7 @@ stepWriteNextMovie4:
 stepWriteNextMovie5:
     call.leave(v0, call.reg(a1) << 2);
     call.leave(v0, call.reg(v0) + call.reg(a3));
-    call.leave(v1, call.read<uint32_t>(call.reg(v0)));
+    call.leave(v1, element<&GameData::oneP_Challenge_Levels>(call.reg(v0)));
     call.move(a0, a1);
     if (call.reg64(v1) == 0)
     {
@@ -19697,7 +19697,7 @@ stepStep7:
     call.leave(a2, call.reg(v0) + 0x6a00); // OneP_Endurance_Levels
     // type: a2 GameData 0x251d00
     call.leave(v1, call.reg(v1) + call.reg(a2));
-    call.leave(v0, call.read<uint32_t>(call.reg(v1)));
+    call.leave(v0, element<&GameData::oneP_Endurance_Levels>(call.reg(v1)));
     call.move(a0, a1);
     if (call.reg64(v0) != 0)
         goto stepWriteNextMovie8;
@@ -19715,7 +19715,7 @@ stepWriteCurrentLevel13:
     sdata->currentLevel = call.reg(a1);
     call.leave(v0, call.reg(a1) << 2);
     call.leave(v0, call.reg(v0) + call.reg(a2));
-    call.leave(v1, call.read<uint32_t>(call.reg(v0)));
+    call.leave(v1, element<&GameData::oneP_Endurance_Levels>(call.reg(v0)));
     call.move(a0, a1);
     if (call.reg64(v1) == 0)
     {
@@ -19752,7 +19752,7 @@ stepStep9:
     call.leave(a2, call.reg(v0) + 0x6a58); // TwoP_Levels
     // type: a2 GameData 0x251d58
     call.leave(v1, call.reg(v1) + call.reg(a2));
-    call.leave(v0, call.read<uint32_t>(call.reg(v1)));
+    call.leave(v0, element<&GameData::twoP_Levels>(call.reg(v1)));
     call.move(a0, a1);
     if (call.reg64(v0) != 0)
         goto stepWriteNextMovie8;
@@ -19770,7 +19770,7 @@ stepWriteCurrentLevel15:
     sdata->currentLevel = call.reg(a1);
     call.leave(v0, call.reg(a1) << 2);
     call.leave(v0, call.reg(v0) + call.reg(a2));
-    call.leave(v1, call.read<uint32_t>(call.reg(v0)));
+    call.leave(v1, element<&GameData::twoP_Levels>(call.reg(v0)));
     call.move(a0, a1);
     if (call.reg64(v1) == 0)
     {
@@ -19798,7 +19798,7 @@ stepTest9:
     call.leave(a0, call.reg(v0) + 0x6ab0); // FourP_Levels
     // type: a0 GameData 0x251db0
     call.leave(v1, call.reg(v1) + call.reg(a0));
-    call.leave(v0, call.read<uint32_t>(call.reg(v1)));
+    call.leave(v0, element<&GameData::fourP_Levels>(call.reg(v1)));
     call.move(a2, a1);
     if (call.reg64(v0) != 0)
         goto stepWriteNextMovie8;
@@ -19818,7 +19818,7 @@ stepWriteNextMovie7:
     call.move(a0, a1);
     call.leave(v0, call.reg(a1) << 2);
     call.leave(v0, call.reg(v0) + call.reg(t0));
-    call.leave(v1, call.read<uint32_t>(call.reg(v0)));
+    call.leave(v1, element<&GameData::fourP_Levels>(call.reg(v0)));
     call.move(a2, a1);
     if (call.reg64(v1) == 0)
     {
@@ -19999,7 +19999,7 @@ afterHierSetSwitch10:
     sdata->nextScreen = call.reg(a0);
     call.leave(v1, call.reg(v1) + call.reg(v0));
     sdata->firstLSMovieHasPlayed = 0;
-    call.leave(v0, call.read<uint32_t>(call.reg(v1)));
+    call.leave(v0, element<&GameData::playerCar>(call.reg(v1)));
     sdata->currentCar = 0;
     if (call.reg64(v0) != 0)
         goto pickReadCurrentCar2;
@@ -20139,7 +20139,7 @@ backReadCurrentCar:
     sdata->nextMovie = call.reg(a1);
     sdata->nextScreen = call.reg(a0);
     call.leave(a2, 1);
-    call.write<uint32_t>(call.reg(v1), 0);
+    element<&GameData::chosenAI>(call.reg(v1)) = 0;
     sdata->transitioning = call.reg(a2);
     goto backWriteFirstLSMovieHasPlayed;
 backStep:
@@ -21263,7 +21263,7 @@ stepStep2:
     call.leave(a2, call.reg(a1) << 2);
     call.leave(v1, call.reg(a2) + call.reg(v1));
     call.leave(a3, 1);
-    call.leave(v0, call.read<uint32_t>(call.reg(v1)));
+    call.leave(v0, element<&GameData::chosenCars>(call.reg(v1)));
     {
         const bool c = call.reg64(v0) == call.reg64(a3);
         call.leave(v0, 0xe);
@@ -21350,7 +21350,7 @@ stepStep4:
     call.leave(a2, call.reg(a1) << 2);
     call.leave(v1, call.reg(a2) + call.reg(v1));
     call.leave(a3, 1);
-    call.leave(v0, call.read<uint32_t>(call.reg(v1)));
+    call.leave(v0, element<&GameData::chosenCars>(call.reg(v1)));
     {
         const bool c = call.reg64(v0) == call.reg64(a3);
         call.leave(v0, 0xe);
@@ -21763,7 +21763,7 @@ loopPickStep3:
     call.leave(v0, call.reg(s0) + 0x6960); // chosenAI
     call.leave(v0, call.reg(a1) + call.reg(v0));
     call.leave(v1, 0x10000);
-    call.leave(a0, call.read<uint32_t>(call.reg(v0)));
+    call.leave(a0, element<&GameData::chosenAI>(call.reg(v0)));
     call.leave64(v1, call.reg64(v1) | 0x8000ull);
     call.leave(v1, call.reg(t0) + call.reg(v1));
     call.leave(a3, call.reg(a3) + 1);
@@ -21892,7 +21892,7 @@ loopWaitStep:
     call.leave(v0, call.reg(s0) + 0x6960); // chosenAI
     call.leave(v0, call.reg(a1) + call.reg(v0));
     call.leave(v1, 0x10000);
-    call.leave(a0, call.read<uint32_t>(call.reg(v0)));
+    call.leave(a0, element<&GameData::chosenAI>(call.reg(v0)));
     call.leave64(v1, call.reg64(v1) | 0x8000ull);
     call.leave(v1, call.reg(t1) + call.reg(v1));
     call.leave(a3, call.reg(a3) + 1);
@@ -23817,7 +23817,7 @@ afterPlayShellSFXSound5:
     call.leave(v1, call.reg(v1) << 2);
     call.leave(v1, call.reg(v1) + call.reg(v0));
     call.leave(a0, element<&ShellInfo::switches>(call.reg(a1) + 0x320).item[1]);
-    call.leave(a1, call.read<uint32_t>(call.reg(v1)));
+    call.leave(a1, element<&GameData::uiControls>(call.reg(v1)));
     if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch9)) return;
 afterHierSetSwitch9:
     call.leave(v1, sdata->options_main_line);
@@ -24913,7 +24913,7 @@ afterPlayShellSFXSound11:
     call.leave(v0, call.reg(v0) << 2);
     call.leave(v0, call.reg(v0) + call.reg(v1));
     call.leave(a0, element<&ShellInfo::switches>(call.reg(a1) + 0x320).item[1]);
-    call.leave(a1, call.read<uint32_t>(call.reg(v0)));
+    call.leave(a1, element<&GameData::uiControls>(call.reg(v0)));
     if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch22)) return;
 afterHierSetSwitch22:
     call.leave64(ra, as<UiOptionsFrame>(call.sp())->savedRa);
@@ -24930,7 +24930,7 @@ controlsReadLeftBtn:
     call.move(a1, v0);
     call.leave(v0, call.reg(a1) << 2);
     call.leave(a0, call.reg(v0) + call.reg(v1));
-    call.leave(v1, call.read<uint32_t>(call.reg(a0)));
+    call.leave(v1, element<&GameData::uiControls>(call.reg(a0)));
     call.leave(v0, 2);
     if (call.reg64(v1) == 0)
         goto controlsReadShell4;
@@ -24949,7 +24949,7 @@ controlsReadRightBtn:
     call.leave(v1, call.reg(s3) + 0x6b60);
     call.leave(v0, call.reg(a1) << 2);
     call.leave(a0, call.reg(v0) + call.reg(v1));
-    call.leave(v1, call.read<uint32_t>(call.reg(a0)));
+    call.leave(v1, element<&GameData::uiControls>(call.reg(a0)));
     call.leave(v0, 1);
     if (call.reg64(v1) != 0)
         goto controlsTest;
@@ -24979,7 +24979,7 @@ controlsReadShell6:
     call.leave(v1, call.reg(s3) + 0x6b60);
     call.leave(a2, sdata->shell);
     call.leave(v0, call.reg(v0) + call.reg(v1));
-    call.leave(a1, call.read<uint32_t>(call.reg(v0)));
+    call.leave(a1, element<&GameData::uiControls>(call.reg(v0)));
     call.leave(a0, element<&ShellInfo::switches>(call.reg(a2) + 0x320).item[1]);
     if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch23)) return;
 afterHierSetSwitch23:
@@ -25003,16 +25003,16 @@ controlsReadCircleBtn:
     call.leave(v1, call.reg(s6) + 0x6b70);
     call.leave(v0, call.reg(v0) << 2);
     call.leave(v1, call.reg(v0) + call.reg(v1));
-    call.leave(a0, call.read<uint32_t>(call.reg(v1)));
+    call.leave(a0, element<&GameData::uiVibrator>(call.reg(v1)));
     call.leave(v0, 1);
     if (call.reg64(a0) != 0)
         goto controlsReadShell7;
-    call.write<uint32_t>(call.reg(v1), call.reg(v0));
+    element<&GameData::uiVibrator>(call.reg(v1)) = call.reg(v0);
     goto controlsReadShell8;
 controlsReadShell7:
     if (call.reg64(a0) == call.reg64(v0))
     {
-        call.write<uint32_t>(call.reg(v1), 0);
+        element<&GameData::uiVibrator>(call.reg(v1)) = 0;
         goto controlsReadShell8;
     }
 controlsReadShell8:
@@ -25103,7 +25103,7 @@ controlsReadTriangleBtn:
     call.leave(t2, element<&GameData::uiVibrator_restore>(call.reg(v0) + 0x8));
     call.leave(a0, element<&ShellInfo::switches>(call.reg(a1) + 0x320).item[1]);
     element<&GameData::uiVibrator>(call.reg(s6) + 0x6b70) = call.reg(a3);
-    call.leave(a1, call.read<uint32_t>(call.reg(a2)));
+    call.leave(a1, element<&GameData::uiControls>(call.reg(a2)));
     element<&GameData::uiVibrator>(call.reg(v1) + 0xc) = call.reg(t0);
     element<&GameData::uiVibrator>(call.reg(v1) + 0x4) = call.reg(t1);
     element<&GameData::uiVibrator>(call.reg(v1) + 0x8) = call.reg(t2);
@@ -25143,7 +25143,7 @@ afterFontSetCursorAtSubPixel20:
     call.leave(a0, 0);
     call.leave(v1, call.reg(v1) << 2);
     call.leave(v1, call.reg(v1) + call.reg(s0));
-    call.leave(v0, call.read<uint32_t>(call.reg(v1)));
+    call.leave(v0, element<&GameData::uiControls>(call.reg(v1)));
     call.leave(v0, call.reg(v0) << 2);
     call.leave(v1, call.sp() + call.reg(v0));
     call.leave(a1, call.read<uint32_t>(call.reg(v1)));
@@ -25194,7 +25194,7 @@ afterSetSliderPositions4:
     call.leave(v0, call.reg(v0) << 2);
     call.leave(v0, call.reg(v0) + call.reg(s0));
     call.leave(a0, element<&ShellInfo::switches>(call.reg(v1) + 0x320).item[1]);
-    call.leave(a1, call.read<uint32_t>(call.reg(v0)));
+    call.leave(a1, element<&GameData::uiControls>(call.reg(v0)));
     if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch25)) return;
 afterHierSetSwitch25:
     call.leave(v0, 3);
@@ -25701,7 +25701,7 @@ afterSetSliderPositions7:
     call.leave(v1, call.reg(v1) << 2);
     call.leave(v1, call.reg(v1) + call.reg(v0));
     call.leave(a0, element<&ShellInfo::switches>(call.reg(a1) + 0x320).item[1]);
-    call.leave(a1, call.read<uint32_t>(call.reg(v1)));
+    call.leave(a1, element<&GameData::uiControls>(call.reg(v1)));
     if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch27)) return;
 afterHierSetSwitch27:
     call.leave(v0, 1);

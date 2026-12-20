@@ -13,6 +13,7 @@ using tmb::decomp::records::Vehicle;
 using tmb::decomp::sdata;
 #include "tmb/decomp/ps2float.h"
 #include "tmb/decomp/routine.h"
+#include "records/GameConst.h"
 #include "records/Interactives.h"
 #include "frames/interact.h"
 #include "records/TheGame.h"
@@ -21,6 +22,7 @@ using tmb::decomp::sdata;
 namespace sym = tmb::decomp::symbols;
 namespace ps2 = tmb::decomp::ps2;
 using tmb::decomp::Call;
+using tmb::decomp::records::GameConst;
 using tmb::decomp::fieldAt;
 using tmb::decomp::element;
 using tmb::decomp::records::Interactives;
@@ -235,7 +237,7 @@ checkIndex:
     call.leave(v1, call.reg(v1) << 2);
     call.leave(v0, call.reg(v0) + 0x6f40);
     call.leave(v1, call.reg(v1) + call.reg(v0));
-    call.leave(a0, call.read<uint32_t>(call.reg(v1)));
+    call.leave(a0, element<&GameConst::dispatchHitJumps>(call.reg(v1)));
     {
         const uint32_t target = call.reg(a0);
         switch (target) { case 0x142e64: goto vehicle; case 0x142e80: goto fodder; case 0x142e9c: goto virtualHit; case 0x142ecc: goto helicopter; case 0x142f20: goto envHeli; case 0x142f74: goto junkJet; case 0x142fc8: goto blimp; case 0x14301c: goto destructible; case 0x1430d0: goto afterFinalBossTakeHit; case 0x143038: goto gasTank; case 0x14308c: goto loopTank; case 0x1430bc: goto finalBoss; default: break; }

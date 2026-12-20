@@ -29,7 +29,7 @@ WRITE = re.compile(r'\bcall\.(\w+)\((%s)\b' % '|'.join(REGS))
 WRITE2 = re.compile(r'(?:ctx->r\[|lifted::\w+\(call, )(%s)\b' % '|'.join(REGS))
 COPY = re.compile(r'call\.(move|leave)\((\w+), (?:call\.reg\()?(\w+)\)?(?:\s*([-+])\s*(0x[0-9a-f]+|\d+)u?)?\);')
 FACT = re.compile(r'as<(\w+)>\(call\.reg\((\w+)\)(?:\s*([-+])\s*0x([0-9a-f]+))?\)')
-ACCESS = re.compile(r'(?:call\.(read|write)|\b(ld|st))<(\w+)>\s*(?=\()')
+ACCESS = re.compile(r'(?:call\.(read|write)|(?<![\w.])(ld|st))<(\w+)>\s*(?=\()')
 
 
 LABEL = re.compile(r'^\s*\w+:\s*$')
@@ -65,6 +65,7 @@ SPANY = re.compile(r'\bcall\.sp\(\)(?: \+ (0x[0-9a-f]+|\d+))?')
 # records laid out back to back in runs that code indexes (a packet's quadwords): an index added to one points into
 # another of the same record
 STREAMS = {'QwData'}
+REXPR = re.compile(r'^\s*call\.leave\((\w+), (.+)\);\s*(?://.*)?$')
 ADD = re.compile(r'call\.leave\((\w+), call\.reg\((\w+)\) \+ call\.reg\((\w+)\)\);')
 CONSTLOAD = re.compile(r'call\.leave\((\w+), (0x[0-9a-f]+)u?\);')
 SDLOAD = re.compile(r'call\.leave\((\w+), sdata->(\w+)\);')
@@ -269,10 +270,51 @@ LSITE = re.compile(r'\(\(?(call\.arg\((\d)\)|sym::(\w+)|(?<![\w.])([a-z_]\w*))(?
 LINIT = re.compile(r'^(?:static_cast<u?int32_t>\()?(call\.reg\((\w+)\)|call\.arg\((\d)\)|([a-z_]\w*))(?:\s*([-+])\s*(0x[0-9a-f]+|\d+|k\w+)u?)?\)?$')
 LTYPE_NOTE = re.compile(r'//\s*type: (\w+) (\??\w+)(?: ([-+]?0x[0-9a-f]+))?')
 LOCALS = collections.Counter()
+FIXTAB = collections.Counter()
 
 
 def code_of(line):
     return re.sub(r'"(?:[^"\\]|\\.)*"', '""', line.split('//')[0])
+
+
+def fixed_element(addr, size):
+    """The fixed table element an address (as if at index 0) lands in: ('array', class, name, type) or ('member',
+    record, offset in the element, path, type); None where no table is there."""
+    hold = next(((c0, lo + (addr - lo) // sz * sz) for lo, hi, c0, sz in FIXED if lo <= addr < hi), None)
+    return (element_of(hold[0], addr - hold[1], size), hold) if hold else (None, None)
+
+
+def index_terms(expr, constof, i):
+    """sym::X + constants + an index (a term that is no constant): (X's address + the constants), else None."""
+    depth, terms, cur = 0, [], ''
+    for ch in expr:
+        depth += ch in '([' and 1 or (ch in ')]' and -1 or 0)
+        if ch == '+' and depth == 0:
+            terms.append(cur.strip())
+            cur = ''
+        elif ch == '-' and depth == 0:
+            return None
+        else:
+            cur += ch
+    terms.append(cur.strip())
+    base, sym, index = 0, 0, 0
+    for t in terms:
+        t = re.sub(r'^\((.*)\)$', r'\1', t) if t.count('(') == 1 and t.startswith('(') and t.endswith(')') else t
+        m = re.fullmatch(r'sym::(\w+)', t)
+        v = None
+        if m and m[1] in SYMS:
+            v = SYMS[m[1]]
+        elif re.fullmatch(r'(0x[0-9a-f]+|\d+)u?', t):
+            v = int(t.rstrip('u'), 0)
+        elif re.fullmatch(r'k\w+', t) and constof(t, i) is not None:
+            v = constof(t, i)
+        if v is None:
+            index += 1
+            continue
+        base += v
+        if m or any(lo <= v < hi for lo, hi, _, _ in FIXED):  # an address (a symbol, or a constant inside a fixed record)
+            sym += 1
+    return base if sym == 1 and index else None
 
 
 def locals_pass(lines, a, b, at, find, facts, constof, emit, path, routine):
@@ -374,10 +416,45 @@ def locals_pass(lines, a, b, at, find, facts, constof, emit, path, routine):
             root, dd = find((r, at[i][r] + 1))
             for t, k in src:
                 facts[root].add((t, k + imm - dd))
+    lidx = {}  # (local, declaration line) -> the fixed table address it indexes (sym::X + consts + an index)
+    for n, s0, e, init in decls:
+        if init and n not in assigned:
+            v = index_terms(init, constof, s0)
+            if v is not None:
+                lidx[(n, s0)] = v
+
+    def fixed_emit(i, m, expr, addr):  # an access at expr, an element of the fixed table at addr (index 0)
+        el, hold = fixed_element(addr, SIZES[m[3]])
+        if not el:
+            if hold:
+                RAW.append((path, i + 1, routine, lines[i].strip() + '  // fixed table? %s %+#x %s: no table there' % (hold[0], addr - hold[1], m[3])))
+            return False
+        if el[0] == 'array':
+            emit(i, m.start(), 'element<&%s::%s>(%s)' % (el[1], el[2], expr), el[3], el[1])
+        else:
+            emit(i, m.start(), 'as<%s>(%s%s)->%s' % (el[1], expr, '' if not el[2] else ' - 0x%x' % el[2], el[3]), el[4], el[1])
+        FIXTAB[el[1]] += 1
+        return True
+
     for i in range(a, b):
         l = lines[i]
         for m in ACCESS.finditer(l):
             s = LSITE.match(l[m.end():])
+            if m[3] in SIZES and (not s or (s[4] and (s[4], None) and scope(s[4], i) and
+                                            (scope(s[4], i)[0], scope(s[4], i)[1]) in lidx)):
+                close = end_of_call(l, m.end())
+                args = split_args(l[m.end() + 1:close])
+                expr = args[0].strip()
+                if s and s[4]:  # a local indexing a fixed table, plus a constant
+                    sc = scope(s[4], i)
+                    imm = imm_of(s[5], s[6], i)
+                    if imm is not None and sc[1] != i:
+                        fixed_emit(i, m, expr, lidx[(sc[0], sc[1])] + imm)
+                    continue
+                v = index_terms(expr, constof, i)
+                if v is not None:
+                    fixed_emit(i, m, expr, v)
+                continue
             if not s or (m[3] not in SIZES):
                 continue
             imm = imm_of(s[5], s[6], i)
@@ -611,6 +688,8 @@ def main():
                     return n, d
                 constv = {}  # root -> its value, where a constant (an address the code loads whole)
                 adds = []  # (dst node, operand node, operand node): dst = one + the other, neither a constant
+                fbase = []  # (node, address): the node is a fixed table's address (index 0) plus an index
+                cidx = []  # the nodes a constant was added to (an index into a fixed-address table, when nothing types it)
 
                 def union(nd, src, delta):  # nd's value is src's + delta
                     ns, ds = find(src)
@@ -638,6 +717,11 @@ def main():
                         if m[1] in at[i] and m[1] != 'zero':
                             root, d = find((m[1], at[i][m[1]] + 1))
                             constv[root] = int(m[2], 16) - d
+                    mx = REXPR.match(lines[i])
+                    if mx and mx[1] in at[i] and mx[1] != 'zero' and 'call.read' not in mx[2]:
+                        v = index_terms(mx[2], call_target, i)
+                        if v is not None:
+                            fbase.append(((mx[1], at[i][mx[1]] + 1), v))
                     for m in ADD.finditer(lines[i]):  # dst = x + y: a constant added is an offset; else an index
                         dst, x, y = m[1], m[2], m[3]
                         if not all(r in at[i] for r in (dst, x, y)) or dst == 'zero':
@@ -646,8 +730,10 @@ def main():
                         cx, cy = find(nx), find(ny)
                         if cy[0] in constv:
                             union((dst, at[i][dst] + 1), nx, constv[cy[0]] + cy[1])
+                            cidx.append(nx)  # an index plus a constant: an offset, or a fixed table's address
                         elif cx[0] in constv:
                             union((dst, at[i][dst] + 1), ny, constv[cx[0]] + cx[1])
+                            cidx.append(ny)
                         else:
                             adds.append(((dst, at[i][dst] + 1), nx, ny))
                 facts = collections.defaultdict(set)
@@ -738,12 +824,43 @@ def main():
                     f = facts.get(root)
                     if not f and root in constv:
                         m0 = ACCESS.match(lines[i], col)
+                        if not m0 or (col and (lines[i][col - 1].isalnum() or lines[i][col - 1] in '_.')) and not m0[1]:
+                            continue  # not an access (static_cast<...>( holds 'st<'): leave the line
                         a0 = SITE.match(lines[i][m0.end():])
+                        if not a0:
+                            continue
                         value = constv[root] + d
                         addr = value + (int(a0[2], 0) if a0[2] else 0)
                         hold = next(((c0, lo + (addr - lo) // sz * sz) for lo, hi, c0, sz in FIXED if lo <= addr < hi), None)
                         if hold:
                             f = {(hold[0], value - hold[1] - d)}
+                    fb = {}
+                    for nd, v in fbase:
+                        rr, dd = find(nd)
+                        fb[rr] = v - dd
+                    if not f and root not in indexed and (root in fb or root in {find(n)[0] for n in cidx}):
+                        # an index plus a fixed table's address (0x480000 + table + i * 4): the element it lands in
+                        m0 = ACCESS.match(lines[i], col)
+                        a0 = SITE.match(lines[i][m0.end():])
+                        imm0 = int(a0[2], 0) if a0[2] else 0
+                        addr = (fb[root] if root in fb else 0) + d + imm0
+                        hold = next(((c0, lo + (addr - lo) // sz * sz) for lo, hi, c0, sz in FIXED if lo <= addr < hi), None)
+                        el = element_of(hold[0], addr - hold[1], SIZES[m0[3]]) if hold and m0[3] in SIZES else None
+                        if el:
+                            reg_ = 'call.reg(%s)' % a0[1]
+                            if el[0] == 'array':
+                                emit(i, col, 'element<&%s::%s>(%s%s)' % (el[1], el[2], reg_, '' if not imm0 else
+                                     ' %s 0x%x' % ('+' if imm0 > 0 else '-', abs(imm0))), el[3], el[1])
+                            else:
+                                cc = el[2] - imm0
+                                emit(i, col, 'as<%s>(%s%s)->%s' % (el[1], reg_, '' if not cc else
+                                     ' %s 0x%x' % ('-' if cc > 0 else '+', abs(cc)), el[3]), el[4], el[1])
+                            FIXTAB[el[1]] += 1
+                            continue
+                        if hold:
+                            RAW.append((path, i + 1, lines[a].split('"')[1], lines[i].strip() + '  // fixed table? %s %+#x %s: no table there' % (hold[0], addr - hold[1], m0[3])))
+                            skipped['no fact'] += 1
+                            continue
                     if not f and root in indexed:  # a pointer into one of a record's tables: its element
                         ro, off = indexed[root]
                         fo = outermost(facts[ro])
@@ -871,6 +988,7 @@ def main():
     print('typed', sum(total.values()), dict(total.most_common(20)))
     print('left raw', dict(skipped))
     print('locals', dict(LOCALS))
+    print('fixed tables', sum(FIXTAB.values()), dict(FIXTAB.most_common(12)))
     if '--raw' in sys.argv:  # what is left, by file and routine: for readers to add '// type:' facts
         out = sys.argv[sys.argv.index('--raw') + 1]
         with open(out, 'w', encoding='utf-8') as fh:

@@ -4,6 +4,7 @@
 #include "smalldata.h"
 using tmb::decomp::sdata;
 #include "tmb/decomp/routine.h"
+#include "records/GameConst.h"
 #include "records/Fx.h"
 #include "frames/ferris.h"
 #include "records/TakeHitDat.h"
@@ -14,6 +15,8 @@ using tmb::decomp::sdata;
 
 namespace sym = tmb::decomp::symbols;
 using tmb::decomp::Call;
+using tmb::decomp::element;
+using tmb::decomp::records::GameConst;
 using tmb::decomp::records::Fx;
 using namespace tmb::decomp::frames;
 using tmb::decomp::records::TakeHitDat;
@@ -745,7 +748,7 @@ byStage:
     call.leave(v1, call.reg(v1) << 2);
     call.leave(v0, call.reg(v0) + 0x5120);
     call.leave(v1, call.reg(v1) + call.reg(v0));
-    call.leave(a0, call.read<uint32_t>(call.reg(v1)));
+    call.leave(a0, element<&GameConst::updateFerrisWheelJumps>(call.reg(v1)));
     {
         const uint32_t target = call.reg(a0);
         switch (target) { case 0x12a800: goto stage0; case 0x12a878: goto stage1; case 0x12a83c: goto stage2; case 0x12a8c4: goto stage4; default: break; }

@@ -3,6 +3,7 @@
 #include "smalldata.h"
 using tmb::decomp::sdata;
 #include "tmb/decomp/routine.h"
+#include "records/GameConst.h"
 #include "records/hierswitch.h"
 #include "records/ShellInfo.h"
 #include "frames/freeway.h"
@@ -19,6 +20,7 @@ using tmb::decomp::sdata;
 
 namespace sym = tmb::decomp::symbols;
 using tmb::decomp::Call;
+using tmb::decomp::records::GameConst;
 using tmb::decomp::records::hierswitch;
 using tmb::decomp::records::ShellInfo;
 using namespace tmb::decomp::frames;
@@ -944,7 +946,7 @@ afterAnimationGetHandle3:
     call.leave(v1, call.reg(s2) << 3);
     call.leave(a0, call.reg(v0) + 0x5298);
     call.leave(v1, call.reg(v1) + call.reg(a0));
-    f[0] = call.read<uint32_t>(call.reg(v1));
+    f[0] = element<&GameConst::s_trainsStartEnd>(call.reg(v1));
     f[0] = bozo::ps2f::fromInt(f[0]);
     bozo::fcompare(ctx, bozo::ps2f::le(f[0], f[20]));
     call.leave(v0, call.reg(s2) << 3);
@@ -952,7 +954,7 @@ afterAnimationGetHandle3:
         goto trainNext;
     call.leave64(v0, call.reg64(v0) | 0x4ull);
     call.leave(v0, call.reg(v0) + call.reg(a0));
-    f[0] = call.read<uint32_t>(call.reg(v0));
+    f[0] = element<&GameConst::s_trainsStartEnd>(call.reg(v0));
     f[0] = bozo::ps2f::fromInt(f[0]);
     bozo::fcompare(ctx, bozo::ps2f::le(f[20], f[0]));
     call.move(a0, s0);

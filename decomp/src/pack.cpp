@@ -829,7 +829,7 @@ afterSysbitGet20:
     call.move(a0, s3);
     call.leave(v0, call.reg(v0) + 0x2080);
     call.leave(v0, call.reg(fp) + call.reg(v0));
-    call.leave(a1, call.read<uint8_t>(call.reg(v0)));
+    call.leave(a1, element<&GameData::eS_DSM_trick_mode_add_copy_CRC_39>(call.reg(v0)));
     if (call.callGuest(8, kSysbitGet, kAfterSysbitGet21)) return;
 afterSysbitGet21:
     call.move(s2, s6);

@@ -2866,7 +2866,7 @@ checkAfter:
     call.leave(v1, call.reg(a0) << 2);
     call.leave(v0, call.reg(v0) + 0x1ea0);
     call.leave(v1, call.reg(v1) + call.reg(v0));
-    call.leave(a0, call.read<uint32_t>(call.reg(v1)));
+    call.leave(a0, element<&GameConst::animationChannelEvaluateJumps>(call.reg(v1)));
     {
         const uint32_t target = call.reg(a0);
         switch (target) { case 0x1bed44: goto afterHold; case 0x1bed5c: goto afterLinear; case 0x1bedbc: goto afterRepeat; case 0x1bed84: goto afterCycle; case 0x1bedcc: goto afterPingPong; default: break; }

@@ -47,6 +47,7 @@ using tmb::decomp::records::Vehicle;
 #include "smalldata.h"
 using tmb::decomp::sdata;
 #include "tmb/decomp/routine.h"
+#include "records/GameConst.h"
 #include "records/HierHeadRef.h"
 #include "records/HdStack.h"
 #include "frames/hdcar.h"
@@ -60,6 +61,7 @@ using tmb::decomp::sdata;
 
 namespace sym = tmb::decomp::symbols;
 using tmb::decomp::Call;
+using tmb::decomp::records::GameConst;
 using tmb::decomp::records::HierHeadRef;
 using tmb::decomp::records::HdStack;
 using namespace tmb::decomp::frames;
@@ -651,7 +653,7 @@ TMB_ROUTINE(0x1caeb8, "hdPop__FP8_hdstackPP9_hierhead", leaf, none)
     call.leave64(a1, drag_hd_kMidField);
     if (count != 0)
     {
-        as<HdStack>(entry)->nodes = call.read<uint32_t>(entry + 0x20) + 4;
+        as<HdStack>(entry)->nodes = as<HdStack>(entry)->nodes + 4;
         call.move(v0, t0);
         return;
     }
@@ -1156,7 +1158,7 @@ TMB_ROUTINE(0x1ce738, "hdStartOut__FP8_fvectorT0i", calls, none)
         call.leave(a0, call.reg(s3) << 2);
         call.leave(v0, sym::hdCornerAdded);
         call.leave(s0, flag);
-        call.leave(v1, call.read<uint32_t>(flag));
+        call.leave(v1, element<&GameBss::hdCornerAdded>(flag));
         from = kDone;
         if (call.reg64(v1) == 0)
         {
@@ -1378,7 +1380,7 @@ TMB_ROUTINE(0x1ce958, "hdEndOut__FP8_fvectorT0iP9_hierhead", calls, none)
         call.leave(a0, call.reg(s1) << 2);
         call.leave(v0, sym::hdCornerAdded);
         call.leave(s0, flag);
-        call.leave(v1, call.read<uint32_t>(flag));
+        call.leave(v1, element<&GameBss::hdCornerAdded>(flag));
         from = kDone;
         if (call.reg64(v1) == 0)
         {
@@ -4029,7 +4031,7 @@ afterMathfNormalize:
     call.leave(a0, call.reg(plane) << 2);
     call.leave(v0, call.reg(a0) + call.reg(v0));
     call.leave(s1, call.reg(plane) << 4);
-    f[2] = call.read<uint32_t>(call.reg(v0));
+    f[2] = element<&GameBss::hdEndPtDot>(call.reg(v0));
     call.leave(v1, call.reg(s1) + 0x30);
     call.leave(v1, call.reg(vol) + call.reg(v1));
     // type: v1 FVector
@@ -4679,7 +4681,7 @@ nextLine:
     call.leave(v1, call.reg(v1) << 2);
     call.leave(v0, call.reg(v0) + 0x2620); // the lines' jump table (0x4f2620)
     call.leave(v1, call.reg(v1) + call.reg(v0));
-    call.leave(a0, call.read<uint32_t>(call.reg(v1)));
+    call.leave(a0, element<&GameConst::hdColNodeJumps>(call.reg(v1)));
     {
         const uint32_t target = call.reg(a0);
         switch (target) { case 0x1cb394: goto edge0; case 0x1cb3b4: goto edge1; case 0x1cb3d4: goto edge2; case 0x1cb3f4: goto edge3; case 0x1cb414: goto edge4; default: break; }
@@ -5522,7 +5524,7 @@ segmentPoints:
     call.leave(v1, call.reg(v1) << 2);
     call.leave(v0, call.reg(v0) + 0x26c0);
     call.leave(v1, call.reg(v1) + call.reg(v0));
-    call.leave(a0, call.read<uint32_t>(call.reg(v1)));
+    call.leave(a0, element<&GameConst::hdBspNodeJumps>(call.reg(v1)));
     {
         const uint32_t target = call.reg(a0);
         switch (target) { case 0x1cd99c: goto ends4; case 0x1cd9b8: goto ends5; case 0x1cd9d4: goto ends6; case 0x1cd9f0: goto ends7; case 0x1cda0c: goto ends8; default: break; }
@@ -6126,7 +6128,7 @@ node:
     call.leave(v0, call.reg(v0) << 2);
     call.leave(v1, call.reg(a0) + 0x25a0);
     call.leave(v0, call.reg(v0) + call.reg(v1));
-    call.leave(a0, call.read<uint32_t>(call.reg(v0)));
+    call.leave(a0, element<&GameConst::hdTraverseJumps2>(call.reg(v0)));
     {
         const uint32_t target = call.reg(a0);
         if (call.checkpoint(8, target)) return;
@@ -7164,7 +7166,7 @@ node:
     call.leave(a0, call.reg(a0) << 2);
     call.leave(v0, call.reg(v0) + 0x2520);
     call.leave(a0, call.reg(a0) + call.reg(v0));
-    call.leave(v1, call.read<uint32_t>(call.reg(a0)));
+    call.leave(v1, element<&GameConst::hdColGridJumps2>(call.reg(a0)));
     {
         const uint32_t target = call.reg(v1);
         switch (target) { case 0x1ca1a8: goto kind1Group; case 0x1ca664: goto nextNode; case 0x1ca29c: goto kind3Translation; case 0x1ca354: goto kind4Transform; case 0x1ca494: goto kind6Select; case 0x1ca650: goto kind9Stop; case 0x1ca610: goto kind17AnimTrans; case 0x1ca638: goto kind25List; case 0x1ca550: goto kind31Select; default: break; }

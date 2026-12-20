@@ -28178,7 +28178,7 @@ flagsCleared:
         if (c)
             goto flagLevel;
     }
-    call.leave(s4, call.reg(fp) + 0x10);
+    call.leave(s4, call.reg(fp) + offsetof(JetSoundUpdateJetSoundFrame, volume));
     if (call.reg64(t2) != call.reg64(v0))
         goto mixPlain;
 flagLevel:
@@ -28190,8 +28190,8 @@ flagLevel:
     if (static_cast<int64_t>(call.reg64(v1)) <= 0)
         goto noPlayers;
     call.leave(a2, 0x480000);
-    call.leave(s4, call.reg(fp) + 0x10);
-    call.leave(s3, call.reg(fp) + 0x14);
+    call.leave(s4, call.reg(fp) + offsetof(JetSoundUpdateJetSoundFrame, volume));
+    call.leave(s3, call.reg(fp) + offsetof(JetSoundUpdateJetSoundFrame, pan));
     call.leave(v1, call.reg(a2) + 0x6170);
     // type: v1 GameData 0x251470
     // gCurrentId1;
@@ -28224,8 +28224,8 @@ nextPlayer:
     call.move(a0, s1);
     goto mixWithFlags;
 noPlayers:
-    call.leave(s4, call.reg(fp) + 0x10);
-    call.leave(s3, call.reg(fp) + 0x14);
+    call.leave(s4, call.reg(fp) + offsetof(JetSoundUpdateJetSoundFrame, volume));
+    call.leave(s3, call.reg(fp) + offsetof(JetSoundUpdateJetSoundFrame, pan));
     call.move(a0, s1);
 mixWithFlags:
     call.leave(a1, 0x578);
@@ -28234,10 +28234,10 @@ mixWithFlags:
     call.move(t0, s3);
     if (call.callGuest(8, kCalcDualMonoMixVolPan, kMixedWithFlags)) return;
 mixedWithFlags:
-    call.leave(v0, call.read<uint32_t>(call.reg(fp) + 0x10));
+    call.leave(v0, as<JetSoundUpdateJetSoundFrame>(call.reg(fp))->volume);
     goto mixDone;
 mixPlain:
-    call.leave(s3, call.reg(fp) + 0x14);
+    call.leave(s3, call.reg(fp) + offsetof(JetSoundUpdateJetSoundFrame, pan));
     call.move(a0, s1);
     call.leave(a1, 0x578);
     call.leave(a2, 0xaf0);
@@ -28246,7 +28246,7 @@ mixPlain:
     call.leave(t1, 0);
     if (call.callGuest(8, kCalcDualMonoMixVolPan, kMixed)) return;
 mixed:
-    call.leave(v0, fieldAt<&ShellInfo::numPlayers>(call.reg(fp) + 0x10));
+    call.leave(v0, as<JetSoundUpdateJetSoundFrame>(call.reg(fp))->volume);
 mixDone:
     call.leave(a0, sdata->shell);
     if (static_cast<int64_t>(call.reg64(v0)) <= 0)
@@ -28263,24 +28263,24 @@ mixDone:
         goto engine;
     }
     call.move(a0, s1);
-    call.leave(a1, call.reg(fp) + 0x18);
+    call.leave(a1, call.reg(fp) + offsetof(JetSoundUpdateJetSoundFrame, approachSpeed));
     call.leave(a2, call.reg(s0) + 0x1c);
     if (call.callGuest(8, kFindApproachingSpeed, kApproachFound)) return;
 approachFound:
     call.leave(v0, fieldAt<&JunkJet::jetSoundEngineHandle>(call.reg(s0) + 0x8));
     if (call.reg64(v0) == 0)
     {
-        call.write<uint32_t>(call.reg(fp) + 0x18, 0);
+        as<JetSoundUpdateJetSoundFrame>(call.reg(fp))->approachSpeed = 0;
         goto doppler;
     }
 doppler:
-    call.leave(a0, call.read<uint32_t>(call.reg(fp) + 0x18));
+    call.leave(a0, as<JetSoundUpdateJetSoundFrame>(call.reg(fp))->approachSpeed);
     if (call.callGuest(8, kSndGetDopplerPitchMod, kDopplerFound)) return;
 dopplerFound:
     f[0] = call.reg(v0);
     f[0] = bozo::ps2f::fromInt(f[0]);
     f[1] = sdata->gDopplerMod;
-    call.leave(v0, call.read<uint32_t>(call.reg(fp) + 0x18));
+    call.leave(v0, as<JetSoundUpdateJetSoundFrame>(call.reg(fp))->approachSpeed);
     f[0] = bozo::fmul(ctx, f[0], f[1]);
     call.leave(v0, static_cast<int64_t>(call.reg64(v0)) < 301);
     f[1] = bozo::ps2f::toInt(f[0]);
@@ -28303,7 +28303,7 @@ engine:
     call.leave(a2, f[2]);
     f[0] = bozo::ps2f::toInt(f[1]);
     call.leave(t0, f[0]);
-    call.leave(a3, call.read<uint32_t>(call.reg(fp) + 0x14));
+    call.leave(a3, as<JetSoundUpdateJetSoundFrame>(call.reg(fp))->pan);
     call.leave(a0, sdata->gLevelBank);
     call.leave(t2, call.reg(t2) + 0x69d0);
     fieldAt<&JunkJet::jetSoundEngineHandle>(call.reg(s0) + 0x8) = call.reg(v0);
@@ -28328,7 +28328,7 @@ enginePlaying:
         goto whine;
     }
     f[21] = call.read<uint32_t>(0x4f9024); // 0.02f
-    f[13] = call.read<uint32_t>(call.reg(fp) + 0x10);
+    f[13] = as<JetSoundUpdateJetSoundFrame>(call.reg(fp))->volume;
     f[13] = bozo::ps2f::fromInt(f[13]);
     f[20] = call.read<uint32_t>(0x4f9028); // 0.0001f
     f[12] = fieldAt<&JunkJet::jetSoundVolume>(call.reg(s0) + 0x20);
@@ -28347,7 +28347,7 @@ pitchEased:
     f[1] = fieldAt<&JunkJet::jetSoundVolume>(call.reg(s0) + 0x20);
     f[2] = bozo::ps2f::toInt(f[0]);
     call.leave(t0, f[2]);
-    call.leave(a3, call.read<uint32_t>(call.reg(fp) + 0x14));
+    call.leave(a3, as<JetSoundUpdateJetSoundFrame>(call.reg(fp))->pan);
     call.leave(a1, 0xd);
     f[2] = bozo::ps2f::toInt(f[1]);
     call.leave(a2, f[2]);
@@ -28373,9 +28373,9 @@ whine:
     f[1] = bozo::ps2f::toInt(f[0]);
     call.leave(t0, f[1]);
     call.leave(t2, 0x180000);
-    call.leave(a2, call.read<uint32_t>(call.reg(fp) + 0x10));
+    call.leave(a2, as<JetSoundUpdateJetSoundFrame>(call.reg(fp))->volume);
     call.leave(t2, call.reg(t2) + 0x69d0);
-    call.leave(a3, call.read<uint32_t>(call.reg(fp) + 0x14));
+    call.leave(a3, as<JetSoundUpdateJetSoundFrame>(call.reg(fp))->pan);
     call.leave(a1, 0xe);
     call.leave(a0, element<&GameData::gGeneralBank>(call.reg(v1) + 0x60d4));
     // gGeneralBank+0x4;
@@ -28388,11 +28388,11 @@ whineStarted:
     goto roar;
 whinePlaying:
     call.leave(a1, 0xd);
-    call.leave(a2, call.read<uint32_t>(call.reg(fp) + 0x10));
+    call.leave(a2, as<JetSoundUpdateJetSoundFrame>(call.reg(fp))->volume);
     call.leave(t1, 0);
     f[1] = bozo::ps2f::toInt(f[0]);
     call.leave(t0, f[1]);
-    call.leave(a3, call.read<uint32_t>(call.reg(fp) + 0x14));
+    call.leave(a3, as<JetSoundUpdateJetSoundFrame>(call.reg(fp))->pan);
     if (call.callGuest(8, kSndSetSoundParamsA, kWhineUpdated)) return;
 whineUpdated:
     call.leave(v0, as<JetSound>(call.reg(s0))->fireOn);
@@ -28403,7 +28403,7 @@ roar:
         goto flyby;
     }
     call.leave(a0, as<JetSound>(call.reg(s0))->fireLoop);
-    call.leave(a2, call.read<uint32_t>(call.reg(fp) + 0x10));
+    call.leave(a2, as<JetSoundUpdateJetSoundFrame>(call.reg(fp))->volume);
     if (call.reg64(a0) != 0)
         goto roarPlaying;
     call.leave(v0, 0xffff0000);
@@ -28411,7 +28411,7 @@ roar:
     call.leave64(v0, call.reg64(v0) | 0xffffull);
     call.leave(t2, 0x180000);
     call.leave(t2, call.reg(t2) + 0x69d0);
-    call.leave(a3, call.read<uint32_t>(call.reg(fp) + 0x14));
+    call.leave(a3, as<JetSoundUpdateJetSoundFrame>(call.reg(fp))->pan);
     call.leave(a1, 0x48);
     call.leave(a0, element<&GameData::gGeneralBank>(call.reg(v1) + 0x60d0));
     // gGeneralBank;
@@ -28425,7 +28425,7 @@ roarStarted:
     goto flyby;
 roarPlaying:
     call.leave(a1, 5);
-    call.leave(a3, call.read<uint32_t>(call.reg(fp) + 0x14));
+    call.leave(a3, as<JetSoundUpdateJetSoundFrame>(call.reg(fp))->pan);
     call.leave(t0, 0);
     call.leave(t1, 0);
     if (call.callGuest(8, kSndSetSoundParamsA, kRoarUpdated)) return;
@@ -28437,7 +28437,7 @@ silent:
     call.leave(at, 0x41a00000); // 20.0f
     f[0] = call.reg(at);
     bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
-    call.leave(a3, call.read<uint32_t>(call.reg(fp) + 0x14));
+    call.leave(a3, as<JetSoundUpdateJetSoundFrame>(call.reg(fp))->pan);
     if (!bozo::fcond(ctx))
         goto endLoops;
     f[1] = bozo::fsub(ctx, f[1], f[0]);
@@ -28497,8 +28497,8 @@ flybyMixed:
     call.leave(v0, 0xffff0000);
     call.leave(a0, element<&GameData::gGeneralBank>(call.reg(v1) + 0x60d4));
     call.leave64(v0, call.reg64(v0) | 0xffffull);
-    call.leave(a2, call.read<uint32_t>(call.reg(fp) + 0x10));
-    call.leave(a3, call.read<uint32_t>(call.reg(fp) + 0x14));
+    call.leave(a2, as<JetSoundUpdateJetSoundFrame>(call.reg(fp))->volume);
+    call.leave(a3, as<JetSoundUpdateJetSoundFrame>(call.reg(fp))->pan);
     call.leave(t2, 0x180000);
     call.leave(t2, call.reg(t2) + 0x69d0);
     call.leave(a1, 0x21);
@@ -28523,9 +28523,9 @@ flybyPlaying:
 flybyChecked:
     call.leave(a0, as<JetSound>(call.reg(s0))->flybyHandle);
     call.leave(a1, 5);
-    call.leave(a2, call.read<uint32_t>(call.reg(fp) + 0x10));
+    call.leave(a2, as<JetSoundUpdateJetSoundFrame>(call.reg(fp))->volume);
     call.leave(t0, 0);
-    call.leave(a3, call.read<uint32_t>(call.reg(fp) + 0x14));
+    call.leave(a3, as<JetSoundUpdateJetSoundFrame>(call.reg(fp))->pan);
     call.leave(t1, 0);
     if (call.callGuest(8, kSndSetSoundParamsA, kDone)) return;
 done:
@@ -29902,7 +29902,7 @@ TMB_ROUTINE(0x178848, "updateHelicopterSound__15HelicopterSoundP8_fvectorii", ca
     call.move(t1, sp);
     if (static_cast<int64_t>(call.reg64(t0)) <= 0)
         goto noPlayers;
-    call.leave(t0, call.reg(fp) + 4);
+    call.leave(t0, call.reg(fp) + offsetof(HelicopterSoundUpdateHelicopterSoundFrame, pan));
     call.leave(v0, call.reg(a0) << 2);
 clearFlags:
     call.leave(v1, 0x150000);
@@ -29925,7 +29925,7 @@ clearFlags:
     call.leave(v0, 3);
     goto levelFlags;
 noPlayers:
-    call.leave(t0, call.reg(fp) + 4);
+    call.leave(t0, call.reg(fp) + offsetof(HelicopterSoundUpdateHelicopterSoundFrame, pan));
     call.leave(v0, 3);
 levelFlags:
     {
@@ -30079,7 +30079,7 @@ mix:
     call.move(a3, fp);
     if (call.callGuest(8, kCalcDualMonoMixVolPan, kMixedBoss)) return;
 mixedBoss:
-    call.leave(v0, as<Helicopter>(call.reg(fp) - 0xec)->cablePickupNumber);
+    call.leave(v0, as<HelicopterSoundUpdateHelicopterSoundFrame>(call.reg(fp))->volume);
     goto mixDone;
 mixPlain:
     call.leave(a1, 0xc8);
@@ -30087,7 +30087,7 @@ mixPlain:
     call.move(a3, fp);
     if (call.callGuest(8, kCalcDualMonoMixVolPan, kMixed)) return;
 mixed:
-    call.leave(v0, fieldAt<&ShellInfo::numPlayers>(call.reg(fp)));
+    call.leave(v0, as<HelicopterSoundUpdateHelicopterSoundFrame>(call.reg(fp))->volume);
 mixDone:
     call.leave(a0, sdata->shell);
     if (static_cast<int64_t>(call.reg64(v0)) <= 0)
@@ -30100,7 +30100,7 @@ mixDone:
     call.leave(v1, fieldAt<&ShellInfo::numPlayers>(call.reg(a0) + 0x2360));
     if (call.reg64(v1) != call.reg64(a1))
     {
-        call.leave(a0, as<Helicopter>(call.reg(s1) - 0xf4)->sound);
+        call.leave(a0, as<HelicopterSound>(call.reg(s1))->loopHandle);
         goto rotor;
     }
     call.move(a0, s2);
@@ -30108,14 +30108,14 @@ mixDone:
     call.leave(a2, call.reg(s1) + 4);
     if (call.callGuest(8, kFindApproachingSpeed, kApproachFound)) return;
 approachFound:
-    call.leave(v0, as<Helicopter>(call.reg(s1) - 0xf4)->sound);
+    call.leave(v0, as<HelicopterSound>(call.reg(s1))->loopHandle);
     if (call.reg64(v0) == 0)
     {
-        as<Helicopter>(call.reg(fp) - 0xec)->sound = 0;
+        as<HelicopterSoundUpdateHelicopterSoundFrame>(call.reg(fp))->approachSpeed = 0;
         goto doppler;
     }
 doppler:
-    call.leave(a0, as<Helicopter>(call.reg(fp) - 0xec)->sound);
+    call.leave(a0, as<HelicopterSoundUpdateHelicopterSoundFrame>(call.reg(fp))->approachSpeed);
     if (call.callGuest(8, kSndGetDopplerPitchMod, kDopplerFound)) return;
 dopplerFound:
     f[0] = call.reg(v0);
@@ -30124,7 +30124,7 @@ dopplerFound:
     f[0] = bozo::fmul(ctx, f[0], f[1]);
     f[1] = bozo::ps2f::toInt(f[0]);
     call.leave(s3, f[1]);
-    call.leave(a0, as<Helicopter>(call.reg(s1) - 0xf4)->sound);
+    call.leave(a0, as<HelicopterSound>(call.reg(s1))->loopHandle);
 rotor:
     call.leave(v0, 1);
     if (call.reg64(a0) != 0)
@@ -30143,14 +30143,14 @@ rotor:
     }
 level1Sound:
     call.leave(v0, 0xffff0000);
-    call.leave(a3, as<Helicopter>(call.reg(fp) - 0xec)->cableCycleIndex);
+    call.leave(a3, as<HelicopterSoundUpdateHelicopterSoundFrame>(call.reg(fp))->pan);
     call.leave64(v0, call.reg64(v0) | 0xffffull);
     call.leave(t2, 0x180000);
-    call.leave(a2, as<Helicopter>(call.reg(fp) - 0xec)->cablePickupNumber);
+    call.leave(a2, as<HelicopterSoundUpdateHelicopterSoundFrame>(call.reg(fp))->volume);
     call.leave(t2, call.reg(t2) + 0x69d0);
     call.leave(a0, sdata->gLevelBank);
     call.move(t3, s1);
-    as<Helicopter>(call.reg(s1) - 0xf4)->sound = call.reg(v0);
+    as<HelicopterSound>(call.reg(s1))->loopHandle = call.reg(v0);
     call.leave(a1, 4);
     goto start;
 notLevel1:
@@ -30161,10 +30161,10 @@ notLevel1:
             goto notLevel3Sound;
     }
     call.leave(v0, 0xffff0000);
-    call.leave(a3, as<Helicopter>(call.reg(fp) - 0xec)->cableCycleIndex);
+    call.leave(a3, as<HelicopterSoundUpdateHelicopterSoundFrame>(call.reg(fp))->pan);
     call.leave64(v0, call.reg64(v0) | 0xffffull);
     call.leave(t2, 0x180000);
-    call.leave(a2, as<Helicopter>(call.reg(fp) - 0xec)->cablePickupNumber);
+    call.leave(a2, as<HelicopterSoundUpdateHelicopterSoundFrame>(call.reg(fp))->volume);
     call.leave(t2, call.reg(t2) + 0x69d0);
     call.leave(a0, sdata->gPrisonLevel2Bank);
     call.move(t3, s1);
@@ -30179,10 +30179,10 @@ notLevel3Sound:
             goto notLevel16;
     }
     call.leave(v0, 0xffff0000);
-    call.leave(a3, as<Helicopter>(call.reg(fp) - 0xec)->cableCycleIndex);
+    call.leave(a3, as<HelicopterSoundUpdateHelicopterSoundFrame>(call.reg(fp))->pan);
     call.leave64(v0, call.reg64(v0) | 0xffffull);
     call.leave(t2, 0x180000);
-    call.leave(a2, as<Helicopter>(call.reg(fp) - 0xec)->cablePickupNumber);
+    call.leave(a2, as<HelicopterSoundUpdateHelicopterSoundFrame>(call.reg(fp))->volume);
     call.leave(t2, call.reg(t2) + 0x69d0);
     call.leave(a0, sdata->gLevelBank);
     call.move(t3, s1);
@@ -30197,10 +30197,10 @@ notLevel16:
             goto notLevel15;
     }
     call.leave(v0, 0xffff0000);
-    call.leave(a3, as<Helicopter>(call.reg(fp) - 0xec)->cableCycleIndex);
+    call.leave(a3, as<HelicopterSoundUpdateHelicopterSoundFrame>(call.reg(fp))->pan);
     call.leave64(v0, call.reg64(v0) | 0xffffull);
     call.leave(t2, 0x180000);
-    call.leave(a2, as<Helicopter>(call.reg(fp) - 0xec)->cablePickupNumber);
+    call.leave(a2, as<HelicopterSoundUpdateHelicopterSoundFrame>(call.reg(fp))->volume);
     call.leave(t2, call.reg(t2) + 0x69d0);
     call.leave(a0, sdata->gLevelBank);
     call.move(t3, s1);
@@ -30222,10 +30222,10 @@ notLevel15:
     }
 level5Sound:
     call.leave(v0, 0xffff0000);
-    call.leave(a3, as<Helicopter>(call.reg(fp) - 0xec)->cableCycleIndex);
+    call.leave(a3, as<HelicopterSoundUpdateHelicopterSoundFrame>(call.reg(fp))->pan);
     call.leave64(v0, call.reg64(v0) | 0xffffull);
     call.leave(t2, 0x180000);
-    call.leave(a2, as<Helicopter>(call.reg(fp) - 0xec)->cablePickupNumber);
+    call.leave(a2, as<HelicopterSoundUpdateHelicopterSoundFrame>(call.reg(fp))->volume);
     call.leave(t2, call.reg(t2) + 0x69d0);
     call.leave(a0, sdata->gLevelBank);
     call.move(t3, s1);
@@ -30252,10 +30252,10 @@ notLevel5:
     }
 level0Sound:
     call.leave(v0, 0xffff0000);
-    call.leave(a3, as<Helicopter>(call.reg(fp) - 0xec)->cableCycleIndex);
+    call.leave(a3, as<HelicopterSoundUpdateHelicopterSoundFrame>(call.reg(fp))->pan);
     call.leave64(v0, call.reg64(v0) | 0xffffull);
     call.leave(t2, 0x180000);
-    call.leave(a2, as<Helicopter>(call.reg(fp) - 0xec)->cablePickupNumber);
+    call.leave(a2, as<HelicopterSoundUpdateHelicopterSoundFrame>(call.reg(fp))->volume);
     call.leave(t2, call.reg(t2) + 0x69d0);
     call.leave(a0, sdata->gLevelBank);
     call.move(t3, s1);
@@ -30270,10 +30270,10 @@ notLevel0Sound:
             goto notLevel2;
     }
     call.leave(v0, 0xffff0000);
-    call.leave(a3, as<Helicopter>(call.reg(fp) - 0xec)->cableCycleIndex);
+    call.leave(a3, as<HelicopterSoundUpdateHelicopterSoundFrame>(call.reg(fp))->pan);
     call.leave64(v0, call.reg64(v0) | 0xffffull);
     call.leave(t2, 0x180000);
-    call.leave(a2, as<Helicopter>(call.reg(fp) - 0xec)->cablePickupNumber);
+    call.leave(a2, as<HelicopterSoundUpdateHelicopterSoundFrame>(call.reg(fp))->volume);
     call.leave(t2, call.reg(t2) + 0x69d0);
     call.leave(a0, sdata->gLevelBank);
     call.move(t3, s1);
@@ -30288,10 +30288,10 @@ notLevel2:
             goto notLevel6;
     }
     call.leave(v0, 0xffff0000);
-    call.leave(a3, as<Helicopter>(call.reg(fp) - 0xec)->cableCycleIndex);
+    call.leave(a3, as<HelicopterSoundUpdateHelicopterSoundFrame>(call.reg(fp))->pan);
     call.leave64(v0, call.reg64(v0) | 0xffffull);
     call.leave(t2, 0x180000);
-    call.leave(a2, as<Helicopter>(call.reg(fp) - 0xec)->cablePickupNumber);
+    call.leave(a2, as<HelicopterSoundUpdateHelicopterSoundFrame>(call.reg(fp))->volume);
     call.leave(t2, call.reg(t2) + 0x69d0);
     call.leave(a0, sdata->gLevelBank);
     call.move(t3, s1);
@@ -30306,10 +30306,10 @@ notLevel6:
             goto notLevel7;
     }
     call.leave(v0, 0xffff0000);
-    call.leave(a3, as<Helicopter>(call.reg(fp) - 0xec)->cableCycleIndex);
+    call.leave(a3, as<HelicopterSoundUpdateHelicopterSoundFrame>(call.reg(fp))->pan);
     call.leave64(v0, call.reg64(v0) | 0xffffull);
     call.leave(t2, 0x180000);
-    call.leave(a2, as<Helicopter>(call.reg(fp) - 0xec)->cablePickupNumber);
+    call.leave(a2, as<HelicopterSoundUpdateHelicopterSoundFrame>(call.reg(fp))->volume);
     call.leave(t2, call.reg(t2) + 0x69d0);
     call.leave(a0, sdata->gLevelBank);
     call.move(t3, s1);
@@ -30324,14 +30324,14 @@ notLevel7:
             goto notLevel8;
     }
     call.leave(v0, 0xffff0000);
-    call.leave(a3, as<Helicopter>(call.reg(fp) - 0xec)->cableCycleIndex);
+    call.leave(a3, as<HelicopterSoundUpdateHelicopterSoundFrame>(call.reg(fp))->pan);
     call.leave64(v0, call.reg64(v0) | 0xffffull);
     call.leave(t2, 0x180000);
-    call.leave(a2, as<Helicopter>(call.reg(fp) - 0xec)->cablePickupNumber);
+    call.leave(a2, as<HelicopterSoundUpdateHelicopterSoundFrame>(call.reg(fp))->volume);
     call.leave(t2, call.reg(t2) + 0x69d0);
     call.leave(a0, sdata->gLevelBank);
     call.move(t3, s1);
-    as<Helicopter>(call.reg(s1) - 0xf4)->sound = call.reg(v0);
+    as<HelicopterSound>(call.reg(s1))->loopHandle = call.reg(v0);
     call.leave(a1, 5);
     goto start;
 notLevel8:
@@ -30342,10 +30342,10 @@ notLevel8:
             goto notLevel9;
     }
     call.leave(v0, 0xffff0000);
-    call.leave(a3, as<Helicopter>(call.reg(fp) - 0xec)->cableCycleIndex);
+    call.leave(a3, as<HelicopterSoundUpdateHelicopterSoundFrame>(call.reg(fp))->pan);
     call.leave64(v0, call.reg64(v0) | 0xffffull);
     call.leave(t2, 0x180000);
-    call.leave(a2, as<Helicopter>(call.reg(fp) - 0xec)->cablePickupNumber);
+    call.leave(a2, as<HelicopterSoundUpdateHelicopterSoundFrame>(call.reg(fp))->volume);
     call.leave(t2, call.reg(t2) + 0x69d0);
     call.leave(a0, sdata->gLevelBank);
     call.move(t3, s1);
@@ -30360,10 +30360,10 @@ notLevel9:
             goto notLevel10;
     }
     call.leave(v0, 0xffff0000);
-    call.leave(a3, as<Helicopter>(call.reg(fp) - 0xec)->cableCycleIndex);
+    call.leave(a3, as<HelicopterSoundUpdateHelicopterSoundFrame>(call.reg(fp))->pan);
     call.leave64(v0, call.reg64(v0) | 0xffffull);
     call.leave(t2, 0x180000);
-    call.leave(a2, as<Helicopter>(call.reg(fp) - 0xec)->cablePickupNumber);
+    call.leave(a2, as<HelicopterSoundUpdateHelicopterSoundFrame>(call.reg(fp))->volume);
     call.leave(t2, call.reg(t2) + 0x69d0);
     call.leave(a0, sdata->gLevelBank);
     call.move(t3, s1);
@@ -30378,10 +30378,10 @@ notLevel10:
             goto notLevel11;
     }
     call.leave(v0, 0xffff0000);
-    call.leave(a3, as<Helicopter>(call.reg(fp) - 0xec)->cableCycleIndex);
+    call.leave(a3, as<HelicopterSoundUpdateHelicopterSoundFrame>(call.reg(fp))->pan);
     call.leave64(v0, call.reg64(v0) | 0xffffull);
     call.leave(t2, 0x180000);
-    call.leave(a2, as<Helicopter>(call.reg(fp) - 0xec)->cablePickupNumber);
+    call.leave(a2, as<HelicopterSoundUpdateHelicopterSoundFrame>(call.reg(fp))->volume);
     call.leave(t2, call.reg(t2) + 0x69d0);
     call.leave(a0, sdata->gLevelBank);
     call.move(t3, s1);
@@ -30396,10 +30396,10 @@ notLevel11:
             goto notLevel12;
     }
     call.leave(v0, 0xffff0000);
-    call.leave(a3, as<Helicopter>(call.reg(fp) - 0xec)->cableCycleIndex);
+    call.leave(a3, as<HelicopterSoundUpdateHelicopterSoundFrame>(call.reg(fp))->pan);
     call.leave64(v0, call.reg64(v0) | 0xffffull);
     call.leave(t2, 0x180000);
-    call.leave(a2, as<Helicopter>(call.reg(fp) - 0xec)->cablePickupNumber);
+    call.leave(a2, as<HelicopterSoundUpdateHelicopterSoundFrame>(call.reg(fp))->volume);
     call.leave(t2, call.reg(t2) + 0x69d0);
     call.leave(a0, sdata->gLevelBank);
     call.move(t3, s1);
@@ -30414,10 +30414,10 @@ notLevel12:
             goto notLevel14;
     }
     call.leave(v0, 0xffff0000);
-    call.leave(a3, as<Helicopter>(call.reg(fp) - 0xec)->cableCycleIndex);
+    call.leave(a3, as<HelicopterSoundUpdateHelicopterSoundFrame>(call.reg(fp))->pan);
     call.leave64(v0, call.reg64(v0) | 0xffffull);
     call.leave(t2, 0x180000);
-    call.leave(a2, as<Helicopter>(call.reg(fp) - 0xec)->cablePickupNumber);
+    call.leave(a2, as<HelicopterSoundUpdateHelicopterSoundFrame>(call.reg(fp))->volume);
     call.leave(t2, call.reg(t2) + 0x69d0);
     call.leave(a0, sdata->gLevelBank);
     call.move(t3, s1);
@@ -30427,13 +30427,13 @@ notLevel12:
 notLevel14:
     if (call.reg64(s0) != call.reg64(v0))
         goto done;
-    call.leave(a3, as<Helicopter>(call.reg(fp) - 0xec)->cableCycleIndex);
+    call.leave(a3, as<HelicopterSoundUpdateHelicopterSoundFrame>(call.reg(fp))->pan);
     if (call.reg64(s4) == 0)
         goto sound9;
     call.leave(v0, 0xffff0000);
     call.leave64(v0, call.reg64(v0) | 0xffffull);
     call.leave(t2, 0x180000);
-    call.leave(a2, as<Helicopter>(call.reg(fp) - 0xec)->cablePickupNumber);
+    call.leave(a2, as<HelicopterSoundUpdateHelicopterSoundFrame>(call.reg(fp))->volume);
     call.leave(t2, call.reg(t2) + 0x69d0);
     call.leave(a0, sdata->gRoofBossBank);
     call.move(t3, s1);
@@ -30442,10 +30442,10 @@ notLevel14:
     goto start;
 sound9:
     call.leave(v0, 0xffff0000);
-    call.leave(a3, as<Helicopter>(call.reg(fp) - 0xec)->cableCycleIndex);
+    call.leave(a3, as<HelicopterSoundUpdateHelicopterSoundFrame>(call.reg(fp))->pan);
     call.leave64(v0, call.reg64(v0) | 0xffffull);
     call.leave(t2, 0x180000);
-    call.leave(a2, as<Helicopter>(call.reg(fp) - 0xec)->cablePickupNumber);
+    call.leave(a2, as<HelicopterSoundUpdateHelicopterSoundFrame>(call.reg(fp))->volume);
     call.leave(t2, call.reg(t2) + 0x69d0);
     call.leave(a0, sdata->gLevelBank);
     call.move(t3, s1);
@@ -30462,11 +30462,11 @@ playing:
     call.leave64(v0, call.reg64(v0) | 0xffffull);
     if (call.reg64(a0) == call.reg64(v0))
         goto done;
-    call.leave(a3, as<Helicopter>(call.reg(fp) - 0xec)->cableCycleIndex);
+    call.leave(a3, as<HelicopterSoundUpdateHelicopterSoundFrame>(call.reg(fp))->pan);
     if (call.reg64(a0) == 0)
         goto done;
     call.move(t0, s3);
-    call.leave(a2, as<Helicopter>(call.reg(fp) - 0xec)->cablePickupNumber);
+    call.leave(a2, as<HelicopterSoundUpdateHelicopterSoundFrame>(call.reg(fp))->volume);
     call.leave(a1, 0xd);
     call.leave(t1, 0);
     if (call.callGuest(8, kSndSetSoundParamsA, kUpdated)) return;
@@ -30474,7 +30474,7 @@ updated:
      goto done;
 silent:
     call.leave(v0, 0xffff0000);
-    call.leave(v1, as<Helicopter>(call.reg(s1) - 0xf4)->sound);
+    call.leave(v1, as<HelicopterSound>(call.reg(s1))->loopHandle);
     call.leave64(v0, call.reg64(v0) | 0xffffull);
     if (call.reg64(v1) == call.reg64(v0))
         goto done;
@@ -36930,7 +36930,7 @@ TMB_ROUTINE(0x173e10, "updateRainSound__9RainSoundi", calls, none)
     call.leave(s6, 0);
     as<RainSoundUpdateRainSoundFrame>(call.sp())->savedF20 = f[20];
     call.leave(t0, sdata->game);
-    call.write<uint32_t>(call.reg(fp), call.reg(v1));
+    as<RainSoundUpdateRainSoundFrame>(call.reg(fp))->volume = call.reg(v1);
     call.leave(v0, call.reg(t0) + call.reg(v0));
     // type: v0 TheGame 0x150000
     call.move(t1, t0);
@@ -36979,7 +36979,7 @@ heard:
     if (static_cast<int64_t>(call.reg64(v1)) <= 0)
         goto noPlayers;
     call.leave(v0, static_cast<int64_t>(call.reg64(s7)) < 24002);
-    call.write<uint32_t>(call.reg(fp) + 4, call.reg(v0));
+    as<RainSoundUpdateRainSoundFrame>(call.reg(fp))->belowLimit = call.reg(v0);
 flagLoop:
     call.leave(v0, 0x150000);
     call.leave(a1, call.reg(a2) << 2);
@@ -37013,17 +37013,17 @@ flagNext:
     goto flagged;
 noPlayers:
     call.leave(v1, static_cast<int64_t>(call.reg64(s7)) < 24002);
-    call.write<uint32_t>(call.reg(fp) + 4, call.reg(v1));
+    as<RainSoundUpdateRainSoundFrame>(call.reg(fp))->belowLimit = call.reg(v1);
     call.leave(v0, 0x150000);
 flagged:
-    call.leave(a0, call.read<uint32_t>(call.reg(fp)));
+    call.leave(a0, as<RainSoundUpdateRainSoundFrame>(call.reg(fp))->volume);
     call.leave(v0, call.reg(t0) + call.reg(v0));
     call.leave(a1, fieldAt<&Camera::viewCount>(call.reg(v0) + 0x4b0));
     call.leave64(v1, call.reg64(a1) ^ call.reg64(t4));
     call.leave(v0, static_cast<int64_t>(call.reg64(a1)) < 2);
     if (call.reg64(v1) == 0)
         call.leave64(a0, 0);
-    call.write<uint32_t>(call.reg(fp), call.reg(a0));
+    as<RainSoundUpdateRainSoundFrame>(call.reg(fp))->volume = call.reg(a0);
     if (call.reg64(v0) != 0)
         goto light;
     call.leave(a0, 0);
@@ -37090,7 +37090,7 @@ panRight:
     if (call.reg64(t3) != 0)
         call.leave64(s6, call.reg64(v0));
 light:
-    call.leave(v0, call.read<uint32_t>(call.reg(fp) + 4));
+    call.leave(v0, as<RainSoundUpdateRainSoundFrame>(call.reg(fp))->belowLimit);
     {
         const bool c = call.reg64(v0) == 0;
         call.leave(v0, 0x150000);
@@ -37133,7 +37133,7 @@ lightLevel1:
     call.leave(a1, 0xa);
 lightStart:
     call.move(a3, s6);
-    call.leave(a2, call.read<uint32_t>(call.reg(fp)));
+    call.leave(a2, as<RainSoundUpdateRainSoundFrame>(call.reg(fp))->volume);
     call.leave(t0, 0);
     call.leave(t1, 0);
     call.move(t3, s5);
@@ -37150,7 +37150,7 @@ lightLevel5:
     }
     {
         const bool c = call.reg64(v1) != call.reg64(v0);
-        call.leave(v1, call.read<uint32_t>(call.reg(fp) + 4));
+        call.leave(v1, as<RainSoundUpdateRainSoundFrame>(call.reg(fp))->belowLimit);
         if (c)
             goto heavyCheck;
     }
@@ -37169,12 +37169,12 @@ lightPlaying:
     call.leave64(v0, call.reg64(v0) | 0xffffull);
     if (call.reg64(v1) == call.reg64(v0))
     {
-        call.leave(v1, call.read<uint32_t>(call.reg(fp) + 4));
+        call.leave(v1, as<RainSoundUpdateRainSoundFrame>(call.reg(fp))->belowLimit);
         goto heavyCheck;
     }
     {
         const bool c = call.reg64(v1) == 0;
-        call.leave(v1, call.read<uint32_t>(call.reg(fp) + 4));
+        call.leave(v1, as<RainSoundUpdateRainSoundFrame>(call.reg(fp))->belowLimit);
         if (c)
             goto heavyCheck;
     }
@@ -37189,7 +37189,7 @@ lightAmountToDouble:
     call.move(a1, s1);
     if (call.callGuest(8, kDpdiv, kLightShare)) return;
 lightShare:
-    call.leave(v1, call.read<uint32_t>(call.reg(fp)));
+    call.leave(v1, as<RainSoundUpdateRainSoundFrame>(call.reg(fp))->volume);
     call.move(s0, v0);
     call.leave(a0, call.reg(v1) - 0xc8);
     if (call.callGuest(8, kLitodp, kLightSpanToDouble)) return;
@@ -37260,7 +37260,7 @@ lightPairLevel1:
     call.leave(a1, 0x16);
     call.leave(a0, sdata->gLevelBank);
     call.move(a3, s6);
-    call.leave(a2, call.read<uint32_t>(call.reg(fp)));
+    call.leave(a2, as<RainSoundUpdateRainSoundFrame>(call.reg(fp))->volume);
     call.leave(t0, 0);
     call.leave(t1, 0);
     call.move(t2, s1);
@@ -37272,7 +37272,7 @@ lightPairFirstStarted:
     call.leave(a0, sdata->gLevelBank);
     call.leave(a1, 0x17);
 lightPairSecond:
-    call.leave(a2, call.read<uint32_t>(call.reg(fp)));
+    call.leave(a2, as<RainSoundUpdateRainSoundFrame>(call.reg(fp))->volume);
     call.move(a3, s6);
     call.leave(t0, 0);
     call.leave(t1, 0);
@@ -37290,7 +37290,7 @@ lightPairLevel5:
     }
     {
         const bool c = call.reg64(v1) != call.reg64(v0);
-        call.leave(v1, call.read<uint32_t>(call.reg(fp) + 4));
+        call.leave(v1, as<RainSoundUpdateRainSoundFrame>(call.reg(fp))->belowLimit);
         if (c)
             goto heavyCheck;
     }
@@ -37303,7 +37303,7 @@ lightPairLevel5Start:
     call.leave(a1, 0x20);
     call.leave(a0, sdata->gLevelBank);
     call.move(a3, s6);
-    call.leave(a2, call.read<uint32_t>(call.reg(fp)));
+    call.leave(a2, as<RainSoundUpdateRainSoundFrame>(call.reg(fp))->volume);
     call.leave(t0, 0);
     call.leave(t1, 0);
     call.move(t2, s1);
@@ -37321,12 +37321,12 @@ lightPairPlaying:
     call.leave64(v0, call.reg64(v0) | 0xffffull);
     if (call.reg64(v1) == call.reg64(v0))
     {
-        call.leave(v1, call.read<uint32_t>(call.reg(fp) + 4));
+        call.leave(v1, as<RainSoundUpdateRainSoundFrame>(call.reg(fp))->belowLimit);
         goto heavyCheck;
     }
     {
         const bool c = call.reg64(v1) == 0;
-        call.leave(v1, call.read<uint32_t>(call.reg(fp) + 4));
+        call.leave(v1, as<RainSoundUpdateRainSoundFrame>(call.reg(fp))->belowLimit);
         if (c)
             goto heavyCheck;
     }
@@ -37346,7 +37346,7 @@ pairAmountToDouble:
     if (call.callGuest(8, kDpdiv, kPairShare)) return;
 pairShare:
     call.move(s0, v0);
-    call.leave(v0, call.read<uint32_t>(call.reg(fp)));
+    call.leave(v0, as<RainSoundUpdateRainSoundFrame>(call.reg(fp))->volume);
     call.leave(a0, call.reg(v0) - 0xc8);
     if (call.callGuest(8, kLitodp, kPairSpanToDouble)) return;
 pairSpanToDouble:
@@ -37436,7 +37436,7 @@ notLight:
     call.leave64(v0, call.reg64(v0) | 0xffffull);
     if (call.reg64(v1) == call.reg64(v0))
     {
-        call.leave(v1, call.read<uint32_t>(call.reg(fp) + 4));
+        call.leave(v1, as<RainSoundUpdateRainSoundFrame>(call.reg(fp))->belowLimit);
         goto heavyCheck;
     }
     call.move(a0, s5);
@@ -37467,7 +37467,7 @@ notLightStop:
 lightStopped:
     call.leave(t1, sdata->game);
 heavy:
-    call.leave(v1, call.read<uint32_t>(call.reg(fp) + 4));
+    call.leave(v1, as<RainSoundUpdateRainSoundFrame>(call.reg(fp))->belowLimit);
 heavyCheck:
     call.leave(v0, 0x150000);
     if (call.reg64(v1) != 0)
@@ -37492,7 +37492,7 @@ heavyCheck:
     call.move(a3, s6);
     call.leave(t2, call.reg(t2) + 0x69d0);
     call.leave(t3, call.reg(s5) + 4);
-    call.leave(a2, call.read<uint32_t>(call.reg(fp)));
+    call.leave(a2, as<RainSoundUpdateRainSoundFrame>(call.reg(fp))->volume);
     call.leave(a1, 9);
     goto heavyStart;
 heavyPlaying:
@@ -37539,7 +37539,7 @@ heavyPair:
     call.leave(a1, 0x14);
     call.leave(a0, sdata->gLevelBank);
     call.move(a3, s6);
-    call.leave(a2, call.read<uint32_t>(call.reg(fp)));
+    call.leave(a2, as<RainSoundUpdateRainSoundFrame>(call.reg(fp))->volume);
     call.leave(t0, 0);
     call.leave(t1, 0);
     call.move(t2, s1);
@@ -37550,7 +37550,7 @@ heavyPairFirstStarted:
     call.move(a3, s6);
     call.leave(a0, sdata->gLevelBank);
     call.move(t2, s1);
-    call.leave(a2, call.read<uint32_t>(call.reg(fp)));
+    call.leave(a2, as<RainSoundUpdateRainSoundFrame>(call.reg(fp))->volume);
     call.leave(t3, call.reg(s5) + 0x14);
     call.leave(a1, 0x15);
 heavyStart:
@@ -37594,7 +37594,7 @@ heavyPairLowered:
 heavyPairPitch:
     call.leave(a0, as<RainSound>(call.reg(s5))->heavyPairLoopA);
     call.move(t1, v0);
-    call.leave(a2, call.read<uint32_t>(call.reg(fp)));
+    call.leave(a2, as<RainSoundUpdateRainSoundFrame>(call.reg(fp))->volume);
     call.leave(a1, 0x15);
     call.move(a3, s6);
     call.leave(t0, 0);
@@ -37621,7 +37621,7 @@ heavyPair2Pitch:
     call.leave(a0, as<RainSound>(call.reg(s5))->heavyPairLoopB);
 heavySetParams:
     call.move(a3, s6);
-    call.leave(a2, call.read<uint32_t>(call.reg(fp)));
+    call.leave(a2, as<RainSoundUpdateRainSoundFrame>(call.reg(fp))->volume);
     call.move(t1, v0);
     call.leave(a1, 0x15);
     call.leave(t0, 0);
@@ -39151,9 +39151,9 @@ TMB_ROUTINE(0x1759b0, "updatePrisonLevelSound__16PrisonLevelSoundifiii", calls, 
     call.leave(v0, call.reg(t1) + call.reg(v0));
     // type: v0 TheGame 0x150000
     call.leave(v1, element<&TheGame::camera>(call.reg(v0) - 0x3f30).viewCount);
-    call.write<uint32_t>(call.reg(fp) + 0x10, 0);
+    as<PrisonLevelSoundUpdatePrisonLevelSoundFrame>(call.reg(fp))->volume = 0;
     call.leave(v0, call.reg(v1) << 5);
-    call.write<uint32_t>(call.reg(fp) + 0x14, 0);
+    as<PrisonLevelSoundUpdatePrisonLevelSoundFrame>(call.reg(fp))->pan = 0;
     call.leave(v0, call.reg(v0) >> 3);
     call.leave(v0, call.reg(v0) + 0xf);
     call.leave(v0, call.reg(v0) >> 4);
@@ -39207,14 +39207,14 @@ request:
     call.leave(a2, 0x1388);
     call.leave(v0, call.reg(t1) + call.reg(v0));
     // type: v0 TheGame 0x1a8000
-    call.leave(a3, call.reg(fp) + 0x10);
+    call.leave(a3, call.reg(fp) + offsetof(PrisonLevelSoundUpdatePrisonLevelSoundFrame, volume));
     call.leave(a0, fieldAt<&Blimp::cs>(call.reg(v0) + 0x2b40));
-    call.leave(t0, call.reg(fp) + 0x14);
+    call.leave(t0, call.reg(fp) + offsetof(PrisonLevelSoundUpdatePrisonLevelSoundFrame, pan));
     call.leave(t1, 0);
     call.leave(a0, call.reg(a0) + 0x10);
     if (call.callGuest(8, kCalcDualMonoMixVolPan, kRequestFarMixed)) return;
 requestFarMixed:
-    call.leave(a2, call.read<uint32_t>(call.reg(fp) + 0x10));
+    call.leave(a2, as<PrisonLevelSoundUpdatePrisonLevelSoundFrame>(call.reg(fp))->volume);
     goto requestHeard;
 requestNear:
     call.leave(v0, 0x1a0000);
@@ -39223,14 +39223,14 @@ requestNear:
     call.leave(a2, 0x9c4);
     call.leave(v0, call.reg(t1) + call.reg(v0));
     // type: v0 TheGame 0x1a8000
-    call.leave(a3, call.reg(fp) + 0x10);
+    call.leave(a3, call.reg(fp) + offsetof(PrisonLevelSoundUpdatePrisonLevelSoundFrame, volume));
     call.leave(a0, fieldAt<&Blimp::cs>(call.reg(v0) + 0x2b40));
-    call.leave(t0, call.reg(fp) + 0x14);
+    call.leave(t0, call.reg(fp) + offsetof(PrisonLevelSoundUpdatePrisonLevelSoundFrame, pan));
     call.leave(t1, 0);
     call.leave(a0, call.reg(a0) + 0x10);
     if (call.callGuest(8, kCalcDualMonoMixVolPan, kRequestMixed)) return;
 requestMixed:
-    call.leave(a2, call.read<uint32_t>(call.reg(fp) + 0x10));
+    call.leave(a2, as<PrisonLevelSoundUpdatePrisonLevelSoundFrame>(call.reg(fp))->volume);
 requestHeard:
     if (static_cast<int64_t>(call.reg64(a2)) <= 0)
     {
@@ -39243,7 +39243,7 @@ requestHeard:
         goto requestPlaying;
     call.leave(v0, 0xffff0000);
     call.leave64(v0, call.reg64(v0) | 0xffffull);
-    call.leave(a3, call.read<uint32_t>(call.reg(fp) + 0x14));
+    call.leave(a3, as<PrisonLevelSoundUpdatePrisonLevelSoundFrame>(call.reg(fp))->pan);
     call.leave(a0, sdata->gLevelBank);
     call.leave(t2, call.reg(t2) + 0x69d0);
     as<PrisonLevelSound>(call.reg(s0))->blimpWeaponLoop = call.reg(v0);
@@ -39259,7 +39259,7 @@ requestPlaying:
     call.leave64(v0, call.reg64(v0) | 0xffffull);
     if (call.reg64(a0) == call.reg64(v0))
         goto requestDone;
-    call.leave(a3, call.read<uint32_t>(call.reg(fp) + 0x14));
+    call.leave(a3, as<PrisonLevelSoundUpdatePrisonLevelSoundFrame>(call.reg(fp))->pan);
     if (call.reg64(a0) == 0)
         goto requestDone;
     call.leave(a1, 5);
@@ -39372,9 +39372,9 @@ sides:
 leftRestarted:
     call.leave(at, 0x439d0000); // 314.0f
     f[0] = call.reg(at);
-    call.leave(s1, call.reg(fp) + 0x10);
+    call.leave(s1, call.reg(fp) + offsetof(PrisonLevelSoundUpdatePrisonLevelSoundFrame, volume));
     f[1] = call.read<uint32_t>(0x4f8fec); // 1885.0f
-    call.leave(s3, call.reg(fp) + 0x14);
+    call.leave(s3, call.reg(fp) + offsetof(PrisonLevelSoundUpdatePrisonLevelSoundFrame, pan));
     call.leave(at, 0x421c0000); // 39.0f
     f[2] = call.reg(at);
     call.move(a0, fp);
@@ -39388,14 +39388,14 @@ leftRestarted:
     call.leave(t1, 0);
     if (call.callGuest(8, kCalcDualMonoMixVolPan, kLeftMixed)) return;
 leftMixed:
-    call.leave(v1, call.read<uint32_t>(call.reg(fp) + 0x10));
+    call.leave(v1, as<PrisonLevelSoundUpdatePrisonLevelSoundFrame>(call.reg(fp))->volume);
     if (static_cast<int64_t>(call.reg64(v1)) <= 0)
     {
         call.leave(v1, as<PrisonLevelSound>(call.reg(s0))->shipEngineLoopA);
         goto leftSilent;
     }
     call.leave(a0, as<PrisonLevelSound>(call.reg(s0))->shipEngineLoopA);
-    call.leave(a3, call.read<uint32_t>(call.reg(fp) + 0x14));
+    call.leave(a3, as<PrisonLevelSoundUpdatePrisonLevelSoundFrame>(call.reg(fp))->pan);
     if (call.reg64(a0) != 0)
         goto leftPlaying;
     f[0] = call.reg(v1);
@@ -39425,7 +39425,7 @@ leftPlaying:
         f[0] = as<PrisonLevelSound>(call.reg(s0))->engineLastLevel;
         goto right;
     }
-    call.leave(a3, call.read<uint32_t>(call.reg(fp) + 0x14));
+    call.leave(a3, as<PrisonLevelSoundUpdatePrisonLevelSoundFrame>(call.reg(fp))->pan);
     if (call.reg64(a0) == 0)
         goto leftStopped;
     f[0] = call.reg(v1);
@@ -39491,14 +39491,14 @@ rightRestarted:
     call.leave(t1, 0);
     if (call.callGuest(8, kCalcDualMonoMixVolPan, kRightMixed)) return;
 rightMixed:
-    call.leave(v1, call.read<uint32_t>(call.reg(fp) + 0x10));
+    call.leave(v1, as<PrisonLevelSoundUpdatePrisonLevelSoundFrame>(call.reg(fp))->volume);
     if (static_cast<int64_t>(call.reg64(v1)) <= 0)
     {
         call.leave(v1, as<PrisonLevelSound>(call.reg(s0))->shipEngineLoopB);
         goto rightSilent;
     }
     call.leave(a0, as<PrisonLevelSound>(call.reg(s0))->shipEngineLoopB);
-    call.leave(a3, call.read<uint32_t>(call.reg(fp) + 0x14));
+    call.leave(a3, as<PrisonLevelSoundUpdatePrisonLevelSoundFrame>(call.reg(fp))->pan);
     if (call.reg64(a0) != 0)
         goto rightPlaying;
     f[0] = call.reg(v1);
@@ -39528,7 +39528,7 @@ rightPlaying:
         as<PrisonLevelSound>(call.reg(s0))->engineLastLevel = f[21];
         goto sidesDone;
     }
-    call.leave(a3, call.read<uint32_t>(call.reg(fp) + 0x14));
+    call.leave(a3, as<PrisonLevelSoundUpdatePrisonLevelSoundFrame>(call.reg(fp))->pan);
     if (call.reg64(a0) == 0)
         goto rightStopped;
     f[0] = call.reg(v1);
@@ -39629,8 +39629,8 @@ firstLowered:
 firstToFloat:
     call.leave(at, 0x42180000); // 38.0f
     f[1] = call.reg(at);
-    call.leave(s3, call.reg(fp) + 0x10);
-    call.leave(s4, call.reg(fp) + 0x14);
+    call.leave(s3, call.reg(fp) + offsetof(PrisonLevelSoundUpdatePrisonLevelSoundFrame, volume));
+    call.leave(s4, call.reg(fp) + offsetof(PrisonLevelSoundUpdatePrisonLevelSoundFrame, pan));
     as<FVector>(call.reg(fp))->y = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
     call.move(a0, fp);
     as<FVector>(call.reg(fp))->z = std::bit_cast<float>(static_cast<uint32_t>(f[1]));
@@ -39641,7 +39641,7 @@ firstToFloat:
     call.leave(t1, 0);
     if (call.callGuest(8, kCalcDualMonoMixVolPan, kFirstMixed)) return;
 firstMixed:
-    call.leave(a2, call.read<uint32_t>(call.reg(fp) + 0x10));
+    call.leave(a2, as<PrisonLevelSoundUpdatePrisonLevelSoundFrame>(call.reg(fp))->volume);
     if (static_cast<int64_t>(call.reg64(a2)) <= 0)
     {
         call.leave(v1, as<PrisonLevelSound>(call.reg(s0))->stageLoopA);
@@ -39653,7 +39653,7 @@ firstMixed:
         goto firstPlaying;
     call.leave(v0, 0xffff0000);
     call.leave64(v0, call.reg64(v0) | 0xffffull);
-    call.leave(a3, call.read<uint32_t>(call.reg(fp) + 0x14));
+    call.leave(a3, as<PrisonLevelSoundUpdatePrisonLevelSoundFrame>(call.reg(fp))->pan);
     call.leave(a0, sdata->gLevelBank);
     call.leave(t2, call.reg(t2) + 0x69d0);
     as<PrisonLevelSound>(call.reg(s0))->stageLoopA = call.reg(v0);
@@ -39674,7 +39674,7 @@ firstPlaying:
         if (c)
             goto firstEnd;
     }
-    call.leave(a3, as<WindSound>(call.reg(fp) - 0xc)->longPitchHighest);
+    call.leave(a3, as<PrisonLevelSoundUpdatePrisonLevelSoundFrame>(call.reg(fp))->pan);
     if (call.reg64(a0) == 0)
         goto firstEnd;
     call.leave(a1, 5);
@@ -39709,9 +39709,9 @@ firstEnd4:
 firstEndPlay:
     call.leave(a0, sdata->gLevelBank);
     call.leave(a1, 3);
-    call.leave(a2, call.read<uint32_t>(call.reg(fp) + 0x10));
+    call.leave(a2, as<PrisonLevelSoundUpdatePrisonLevelSoundFrame>(call.reg(fp))->volume);
     call.leave(t0, 0);
-    call.leave(a3, call.read<uint32_t>(call.reg(fp) + 0x14));
+    call.leave(a3, as<PrisonLevelSoundUpdatePrisonLevelSoundFrame>(call.reg(fp))->pan);
     call.leave(t1, 0);
     if (call.callGuest(8, kSndPlaySoundVolPanPMPBA, kFirstEndPlayed)) return;
 firstEndPlayed:
@@ -39761,7 +39761,7 @@ secondToFloat:
     call.leave(t1, 0);
     if (call.callGuest(8, kCalcDualMonoMixVolPan, kSecondMixed)) return;
 secondMixed:
-    call.leave(a2, as<WindSound>(call.reg(fp) + 0x4)->longDirection);
+    call.leave(a2, as<PrisonLevelSoundUpdatePrisonLevelSoundFrame>(call.reg(fp))->volume);
     if (static_cast<int64_t>(call.reg64(a2)) <= 0)
         goto secondEndPlayed;
     call.leave(a0, as<PrisonLevelSound>(call.reg(s0))->stageLoopB);
@@ -39770,7 +39770,7 @@ secondMixed:
         goto secondPlaying;
     call.leave(v0, 0xffff0000);
     call.leave64(v0, call.reg64(v0) | 0xffffull);
-    call.leave(a3, as<WindSound>(call.reg(fp) + 0x8)->longDirection);
+    call.leave(a3, as<PrisonLevelSoundUpdatePrisonLevelSoundFrame>(call.reg(fp))->pan);
     call.leave(a0, sdata->gLevelBank);
     call.leave(t2, call.reg(t2) + 0x69d0);
     as<PrisonLevelSound>(call.reg(s0))->stageLoopB = call.reg(v0);
@@ -39791,7 +39791,7 @@ secondPlaying:
         if (c)
             goto secondEnd;
     }
-    call.leave(a3, call.read<uint32_t>(call.reg(fp) + 0x14));
+    call.leave(a3, as<PrisonLevelSoundUpdatePrisonLevelSoundFrame>(call.reg(fp))->pan);
     if (call.reg64(a0) == 0)
         goto secondEnd;
     call.leave(a1, 5);
@@ -39829,9 +39829,9 @@ secondEnd4:
 secondEndPlay:
     call.leave(a0, sdata->gLevelBank);
     call.leave(a1, 2);
-    call.leave(a2, call.read<uint32_t>(call.reg(fp) + 0x10));
+    call.leave(a2, as<PrisonLevelSoundUpdatePrisonLevelSoundFrame>(call.reg(fp))->volume);
     call.leave(t0, 0);
-    call.leave(a3, as<WindSound>(call.reg(fp) + 0x4)->shortDirection);
+    call.leave(a3, as<PrisonLevelSoundUpdatePrisonLevelSoundFrame>(call.reg(fp))->pan);
     call.leave(t1, 0);
     if (call.callGuest(8, kSndPlaySoundVolPanPMPBA, kSecondEndPlayed)) return;
 secondEndPlayed:
@@ -39892,9 +39892,9 @@ door:
     f[2] = call.reg(at);
     call.leave(a2, 0x226);
     as<FVector>(call.reg(fp))->x = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
-    call.leave(a3, call.reg(fp) + 0x10);
+    call.leave(a3, call.reg(fp) + offsetof(PrisonLevelSoundUpdatePrisonLevelSoundFrame, volume));
     as<FVector>(call.reg(fp))->y = std::bit_cast<float>(static_cast<uint32_t>(f[1]));
-    call.leave(t0, call.reg(fp) + 0x14);
+    call.leave(t0, call.reg(fp) + offsetof(PrisonLevelSoundUpdatePrisonLevelSoundFrame, pan));
     as<FVector>(call.reg(fp))->z = std::bit_cast<float>(static_cast<uint32_t>(f[2]));
     call.leave(t1, 0);
     if (call.callGuest(8, kCalcDualMonoMixVolPan, kDoorMixed)) return;
@@ -39903,7 +39903,7 @@ doorMixed:
     call.leave(a0, call.reg(a0) - 0x1d80);
     if (call.callGuest(8, kAnimationIsRunning, kDoorChecked)) return;
 doorChecked:
-    call.leave(a2, call.read<uint32_t>(call.reg(fp) + 0x10));
+    call.leave(a2, as<PrisonLevelSoundUpdatePrisonLevelSoundFrame>(call.reg(fp))->volume);
     if (call.reg64(v0) != 0)
         goto doorHeard;
     as<PrisonLevelSound>(call.reg(s0))->secretDoorMoving = 0;
@@ -39911,13 +39911,13 @@ doorChecked:
     call.leave(a0, element<&GameData::gGeneralBank>(call.reg(v0) + 0x60dc));
     // gGeneralBank+0xc;
     call.leave(a1, 0xd);
-    call.leave(a2, as<WindSound>(call.reg(fp) - 0xc)->longPitchLowest);
+    call.leave(a2, as<PrisonLevelSoundUpdatePrisonLevelSoundFrame>(call.reg(fp))->volume);
     call.leave(t0, 0);
-    call.leave(a3, call.read<uint32_t>(call.reg(fp) + 0x14));
+    call.leave(a3, as<PrisonLevelSoundUpdatePrisonLevelSoundFrame>(call.reg(fp))->pan);
     call.leave(t1, 0);
     if (call.callGuest(8, kSndPlaySoundVolPanPMPBA, kDoorEndPlayed)) return;
 doorEndPlayed:
-    call.leave(a2, as<WindSound>(call.reg(fp) + 0x4)->longDirection);
+    call.leave(a2, as<PrisonLevelSoundUpdatePrisonLevelSoundFrame>(call.reg(fp))->volume);
 doorHeard:
     if (static_cast<int64_t>(call.reg64(a2)) <= 0)
     {
@@ -39931,7 +39931,7 @@ doorHeard:
     call.leave(v0, 0xffff0000);
     call.leave64(v0, call.reg64(v0) | 0xffffull);
     call.leave(t2, 0x180000);
-    call.leave(a3, as<WindSound>(call.reg(fp) - 0x14)->longVolumeHighest);
+    call.leave(a3, as<PrisonLevelSoundUpdatePrisonLevelSoundFrame>(call.reg(fp))->pan);
     call.leave(t2, call.reg(t2) + 0x69d0);
     call.leave(a0, element<&GameData::gGeneralBank>(call.reg(v1) + 0x60dc));
     call.leave(a1, 0xc);
@@ -39947,7 +39947,7 @@ doorPlaying:
     call.leave64(v0, call.reg64(v0) | 0xffffull);
     if (call.reg64(a0) == call.reg64(v0))
         goto doorDone;
-    call.leave(a3, fieldAt<&Camera::viewCount>(call.reg(fp) + 0x14));
+    call.leave(a3, as<PrisonLevelSoundUpdatePrisonLevelSoundFrame>(call.reg(fp))->pan);
     if (call.reg64(a0) == 0)
         goto doorDone;
     call.leave(a1, 5);
@@ -40189,7 +40189,7 @@ cleared:
     f[1] = call.reg(at);
     call.leave(at, 0x43fa0000); // 500.0f
     f[2] = call.reg(at);
-    call.write<uint32_t>(call.reg(fp), f[0]);
+    as<WindSoundUpdateWindSoundFrame>(call.reg(fp))->pointX = f[0];
     goto placeYZ;
 notLevel8:
     {
@@ -40204,10 +40204,10 @@ notLevel8:
     f[1] = call.reg(at);
     call.leave(at, 0x42080000); // 34.0f
     f[2] = call.reg(at);
-    call.write<uint32_t>(call.reg(fp), f[0]);
+    as<WindSoundUpdateWindSoundFrame>(call.reg(fp))->pointX = f[0];
 placeYZ:
-    call.write<uint32_t>(call.reg(fp) + 4, f[1]);
-    call.write<uint32_t>(call.reg(fp) + 8, f[2]);
+    as<WindSoundUpdateWindSoundFrame>(call.reg(fp))->pointY = f[1];
+    as<WindSoundUpdateWindSoundFrame>(call.reg(fp))->pointZ = f[2];
     goto gusts;
 notLevel9:
     {
@@ -40218,18 +40218,18 @@ notLevel9:
     }
     if (call.reg64(s0) != call.reg64(v0))
     {
-        call.write<uint32_t>(call.reg(fp), 0);
+        as<WindSoundUpdateWindSoundFrame>(call.reg(fp))->pointX = 0;
         goto placeNone;
     }
 placeLevel3:
     f[0] = call.read<uint32_t>(0x4f900c); // 1470.0f
-    call.write<uint32_t>(call.reg(fp), 0);
-    call.write<uint32_t>(call.reg(fp) + 4, f[0]);
+    as<WindSoundUpdateWindSoundFrame>(call.reg(fp))->pointX = 0;
+    as<WindSoundUpdateWindSoundFrame>(call.reg(fp))->pointY = f[0];
     goto placeZ;
 placeNone:
-    call.write<uint32_t>(call.reg(fp) + 4, 0);
+    as<WindSoundUpdateWindSoundFrame>(call.reg(fp))->pointY = 0;
 placeZ:
-    call.write<uint32_t>(call.reg(fp) + 8, 0);
+    as<WindSoundUpdateWindSoundFrame>(call.reg(fp))->pointZ = 0;
 gusts:
     call.leave(v0, sdata->gEnableWindProcessing);
     if (call.reg64(v0) == 0)

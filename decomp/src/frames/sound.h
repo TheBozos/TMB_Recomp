@@ -1317,28 +1317,40 @@ namespace tmb::decomp::frames
         uint64_t savedRa;                        // +0x60
         uint8_t pad6[0x8];
     };
+    // updateHelicopterSound__15HelicopterSoundP8_fvectorii
+    struct HelicopterSoundUpdateHelicopterSoundFrame
+    {
+        uint32_t volume;                         // +0x0 the mix helper's volume (calcDualMonoMixVolPan's int &volume; fp = sp before the per-player alloca)
+        uint32_t pan;                            // +0x4 the mix helper's pan
+        uint32_t approachSpeed;                  // +0x8 findApproachingSpeed's int *speed (0 without a loop handle): the doppler pitch input
+        uint8_t pad0[0x94];
+    };
     // updateJetSound__8JetSoundP8_fvector
     struct JetSoundUpdateJetSoundFrame
     {
-        uint8_t pad0[0x40];
+        uint8_t pad0[0x10];
+        uint32_t volume;                         // +0x10 the mix helper's volume (calcDualMonoMixVolPan's int &volume)
+        uint32_t pan;                            // +0x14 the mix helper's pan
+        uint32_t approachSpeed;                  // +0x18 findApproachingSpeed's int *speed (0 without an engine handle): the doppler pitch input
+        uint8_t pad1[0x24];
         uint64_t savedS0;                        // +0x40
-        uint8_t pad1[0x8];
-        uint64_t savedS1;                        // +0x50
         uint8_t pad2[0x8];
-        uint64_t savedS2;                        // +0x60
+        uint64_t savedS1;                        // +0x50
         uint8_t pad3[0x8];
-        uint64_t savedS3;                        // +0x70
+        uint64_t savedS2;                        // +0x60
         uint8_t pad4[0x8];
-        uint64_t savedS4;                        // +0x80
+        uint64_t savedS3;                        // +0x70
         uint8_t pad5[0x8];
-        uint64_t savedFp;                        // +0x90
+        uint64_t savedS4;                        // +0x80
         uint8_t pad6[0x8];
-        uint64_t savedRa;                        // +0xa0
+        uint64_t savedFp;                        // +0x90
         uint8_t pad7[0x8];
+        uint64_t savedRa;                        // +0xa0
+        uint8_t pad8[0x8];
         uint32_t savedF20;                       // +0xb0 (float)
-        uint8_t pad8[0x4];
-        uint32_t savedF21;                       // +0xb8 (float)
         uint8_t pad9[0x4];
+        uint32_t savedF21;                       // +0xb8 (float)
+        uint8_t pad10[0x4];
     };
     // playFodderVehicleEngine__12VehicleSoundPUiiii
     struct VehicleSoundPlayFodderVehicleEngineFrame
@@ -1455,7 +1467,9 @@ namespace tmb::decomp::frames
     // updateRainSound__9RainSoundi
     struct RainSoundUpdateRainSoundFrame
     {
-        uint8_t pad0[0x30];
+        uint32_t volume;                         // +0x0 the rain volume (0x400 full; 0 when the views disagree)
+        uint32_t belowLimit;                     // +0x4 the argument below 24002 (1/0)
+        uint8_t pad0[0x28];
         uint64_t savedS0;                        // +0x30
         uint8_t pad1[0x8];
         uint64_t savedS1;                        // +0x40
@@ -1498,36 +1512,42 @@ namespace tmb::decomp::frames
     // updatePrisonLevelSound__16PrisonLevelSoundifiii
     struct PrisonLevelSoundUpdatePrisonLevelSoundFrame
     {
-        uint8_t pad0[0x40];
+        uint8_t pad0[0x10];
+        uint32_t volume;                         // +0x10 the mix helper's volume (calcDualMonoMixVolPan's int &volume)
+        uint32_t pan;                            // +0x14 the mix helper's pan
+        uint8_t pad1[0x28];
         uint64_t savedS0;                        // +0x40
-        uint8_t pad1[0x8];
-        uint64_t savedS1;                        // +0x50
         uint8_t pad2[0x8];
-        uint64_t savedS2;                        // +0x60
+        uint64_t savedS1;                        // +0x50
         uint8_t pad3[0x8];
-        uint64_t savedS3;                        // +0x70
+        uint64_t savedS2;                        // +0x60
         uint8_t pad4[0x8];
-        uint64_t savedS4;                        // +0x80
+        uint64_t savedS3;                        // +0x70
         uint8_t pad5[0x8];
-        uint64_t savedS5;                        // +0x90
+        uint64_t savedS4;                        // +0x80
         uint8_t pad6[0x8];
-        uint64_t savedS6;                        // +0xa0
+        uint64_t savedS5;                        // +0x90
         uint8_t pad7[0x8];
-        uint64_t savedFp;                        // +0xb0
+        uint64_t savedS6;                        // +0xa0
         uint8_t pad8[0x8];
-        uint64_t savedRa;                        // +0xc0
+        uint64_t savedFp;                        // +0xb0
         uint8_t pad9[0x8];
+        uint64_t savedRa;                        // +0xc0
+        uint8_t pad10[0x8];
         uint32_t savedF20;                       // +0xd0 (float)
-        uint8_t pad10[0x4];
-        uint32_t savedF21;                       // +0xd8 (float)
         uint8_t pad11[0x4];
+        uint32_t savedF21;                       // +0xd8 (float)
+        uint8_t pad12[0x4];
         uint32_t savedF22;                       // +0xe0 (float)
-        uint8_t pad12[0xc];
+        uint8_t pad13[0xc];
     };
     // updateWindSound__9WindSound
     struct WindSoundUpdateWindSoundFrame
     {
-        uint8_t pad0[0x30];
+        uint32_t pointX;                         // +0x0 the wind's point: x (float)
+        uint32_t pointY;                         // +0x4 its y (float)
+        uint32_t pointZ;                         // +0x8 its z (float)
+        uint8_t pad0[0x24];
         uint64_t savedS0;                        // +0x30
         uint8_t pad1[0x8];
         uint64_t savedS1;                        // +0x40
@@ -2533,7 +2553,14 @@ namespace tmb::decomp::frames
     static_assert(offsetof(WeaponSoundActivateWeaponSoundFrame, savedS3) == 0x40);
     static_assert(offsetof(WeaponSoundActivateWeaponSoundFrame, savedS4) == 0x50);
     static_assert(offsetof(WeaponSoundActivateWeaponSoundFrame, savedRa) == 0x60);
+    static_assert(sizeof(HelicopterSoundUpdateHelicopterSoundFrame) == 0xa0);
+    static_assert(offsetof(HelicopterSoundUpdateHelicopterSoundFrame, volume) == 0x0);
+    static_assert(offsetof(HelicopterSoundUpdateHelicopterSoundFrame, pan) == 0x4);
+    static_assert(offsetof(HelicopterSoundUpdateHelicopterSoundFrame, approachSpeed) == 0x8);
     static_assert(sizeof(JetSoundUpdateJetSoundFrame) == 0xc0);
+    static_assert(offsetof(JetSoundUpdateJetSoundFrame, volume) == 0x10);
+    static_assert(offsetof(JetSoundUpdateJetSoundFrame, pan) == 0x14);
+    static_assert(offsetof(JetSoundUpdateJetSoundFrame, approachSpeed) == 0x18);
     static_assert(offsetof(JetSoundUpdateJetSoundFrame, savedS0) == 0x40);
     static_assert(offsetof(JetSoundUpdateJetSoundFrame, savedS1) == 0x50);
     static_assert(offsetof(JetSoundUpdateJetSoundFrame, savedS2) == 0x60);
@@ -2597,6 +2624,8 @@ namespace tmb::decomp::frames
     static_assert(offsetof(VehicleSoundUpdateVehicleSoundFrame, savedF20) == 0x60);
     static_assert(offsetof(VehicleSoundUpdateVehicleSoundFrame, savedF21) == 0x68);
     static_assert(sizeof(RainSoundUpdateRainSoundFrame) == 0xe0);
+    static_assert(offsetof(RainSoundUpdateRainSoundFrame, volume) == 0x0);
+    static_assert(offsetof(RainSoundUpdateRainSoundFrame, belowLimit) == 0x4);
     static_assert(offsetof(RainSoundUpdateRainSoundFrame, savedS0) == 0x30);
     static_assert(offsetof(RainSoundUpdateRainSoundFrame, savedS1) == 0x40);
     static_assert(offsetof(RainSoundUpdateRainSoundFrame, savedS2) == 0x50);
@@ -2616,6 +2645,8 @@ namespace tmb::decomp::frames
     static_assert(offsetof(SoundManagerLoadVehicleAndSpWeaponSoundBankFrame, savedS3) == 0x50);
     static_assert(offsetof(SoundManagerLoadVehicleAndSpWeaponSoundBankFrame, savedRa) == 0x60);
     static_assert(sizeof(PrisonLevelSoundUpdatePrisonLevelSoundFrame) == 0xf0);
+    static_assert(offsetof(PrisonLevelSoundUpdatePrisonLevelSoundFrame, volume) == 0x10);
+    static_assert(offsetof(PrisonLevelSoundUpdatePrisonLevelSoundFrame, pan) == 0x14);
     static_assert(offsetof(PrisonLevelSoundUpdatePrisonLevelSoundFrame, savedS0) == 0x40);
     static_assert(offsetof(PrisonLevelSoundUpdatePrisonLevelSoundFrame, savedS1) == 0x50);
     static_assert(offsetof(PrisonLevelSoundUpdatePrisonLevelSoundFrame, savedS2) == 0x60);
@@ -2629,6 +2660,9 @@ namespace tmb::decomp::frames
     static_assert(offsetof(PrisonLevelSoundUpdatePrisonLevelSoundFrame, savedF21) == 0xd8);
     static_assert(offsetof(PrisonLevelSoundUpdatePrisonLevelSoundFrame, savedF22) == 0xe0);
     static_assert(sizeof(WindSoundUpdateWindSoundFrame) == 0xc0);
+    static_assert(offsetof(WindSoundUpdateWindSoundFrame, pointX) == 0x0);
+    static_assert(offsetof(WindSoundUpdateWindSoundFrame, pointY) == 0x4);
+    static_assert(offsetof(WindSoundUpdateWindSoundFrame, pointZ) == 0x8);
     static_assert(offsetof(WindSoundUpdateWindSoundFrame, savedS0) == 0x30);
     static_assert(offsetof(WindSoundUpdateWindSoundFrame, savedS1) == 0x40);
     static_assert(offsetof(WindSoundUpdateWindSoundFrame, savedS2) == 0x50);

@@ -436,9 +436,14 @@ def buffers(outdir):
 
 def fp_is_frame(lines, a, b):
     """fp holds the opened frame's sp wherever the routine reads through it: its one write is `call.move(fp, sp)`
-    (the frame pointer; the open/close save and restore it), so fp + n is the frame's slot n."""
+    (the frame pointer; the open/close save and restore it, or the epilogue reloads it from its save slot), so fp + n
+    is the frame's slot n."""
     w = [i for i in range(a + 1, b) for _ in re.finditer(r'call\.(?:move|leave|leave64|ld\w*)\(fp,', lines[i])]
-    return len(w) == 1 and 'call.move(fp, sp);' in lines[w[0]]
+    # besides the move, only the epilogue's restore of the caller's fp from the frame's own save slot
+    moves = [i for i in w if 'call.move(fp, sp);' in lines[i]]
+    rest = [i for i in w if i not in moves]
+    return len(moves) == 1 and all(re.search(r'call\.(?:leave64|ld\w*)\(fp, .*call\.sp\(\)', lines[i]) and
+                                   i > moves[0] for i in rest)
 
 
 def stackrest(outdir, basedir=os.path.join('decomp', 'records', 'frames')):

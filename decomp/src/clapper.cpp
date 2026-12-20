@@ -92,7 +92,8 @@ TMB_RESUMES(0x1151d8, 0x1151f0u, 0x115218u);
 // void Clappers::ClapperClearHits(): clears +0x80, +0x78 and +0x7c.
 TMB_ROUTINE(0x115490, "ClapperClearHits__8Clappers", leaf, none)
 {
-    const uint32_t self = call.arg(0);
+    const uint32_t clappers = call.arg(0);
+    const uint32_t self = clappers;
     as<Clappers>(self)->closed = 0;
     as<Clappers>(self)->side1Pressed = 0;
     as<Clappers>(self)->side2Pressed = 0;
@@ -315,8 +316,6 @@ afterAnimationStart:
     {
         fieldAt<&Clappers::timer>(call.reg(s0) + 0x6c) = 0x78u;
         fieldAt<&Clappers::stage>(call.reg(s0) + 0x58) = 1u;
-        call.leave(v0, 0x78);
-        call.leave(v1, 1);
     }
 clearSlots:
     call.leave(v1, call.reg(s0) + 0x2c);
@@ -588,7 +587,6 @@ afterAnimationIsRunning3:
         call.write<uint32_t>(call.reg(s2) + 0x58, 1u);
         const uint32_t a0Value3 = call.reg(s2) + 0x30;
         call.write<uint32_t>(call.reg(s2) + 0x6c, 0xb4u);
-        call.leave(v0, 1);
         call.leave(v1, 0xb4);
         call.leave(a0, a0Value3);
         call.leave(s1, 3);

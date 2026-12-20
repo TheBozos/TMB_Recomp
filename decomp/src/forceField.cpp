@@ -1106,8 +1106,6 @@ noArc:
         const uint32_t v1Value15 = static_cast<uint32_t>(v1Value14) << 2;
         const uint32_t v1Value16 = v1Value15 + sym::listFxHandles.address;
         element<&GameBss::listFxHandles>(v1Value16) = 0xffffffffu;
-        call.leave(v0, sym::listFxHandles.address);
-        call.leave(v1, v1Value16);
         call.leave(a0, 0xffffffffu);
         call.leave(s2, s2Value);
         call.leave(s4, 0x500000);

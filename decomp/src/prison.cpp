@@ -60,11 +60,12 @@ using tmb::decomp::records::HealthStands;
 // ElectrocutionPeds::startShocking()
 TMB_ROUTINE(0x1592c8, "startShocking__17ElectrocutionPeds", leaf, v0)
 {
+    const uint32_t electrocutionPeds = call.arg(0);
     // type: a0 ElectrocutionPeds
-    const int32_t value = std::bit_cast<int32_t>(as<ElectrocutionPeds>(call.arg(0))->state);
+    const int32_t value = std::bit_cast<int32_t>(as<ElectrocutionPeds>(electrocutionPeds)->state);
     if (static_cast<int32_t>(value) == 0)
     {
-        as<ElectrocutionPeds>(call.arg(0))->timer = std::bit_cast<uint32_t>(static_cast<int32_t>(610));
+        as<ElectrocutionPeds>(electrocutionPeds)->timer = std::bit_cast<uint32_t>(static_cast<int32_t>(610));
         call.ret(0x262u);
 
         // The registers the original leaves.
@@ -143,8 +144,9 @@ namespace
 // void Prison::startShockingPed(void): ElectrocutionPeds::startShocking on its peds (+0xd4), a tail jump.
 TMB_ROUTINE(0x125740, "startShockingPed__6Prison", calls, none)
 {
+    const uint32_t prison = call.arg(0);
     using namespace drs_prison;
-    call.leave(a0, call.reg(a0) + kElectrocution);
+    call.leave(a0, prison + kElectrocution);
     call.jumpGuest(kStartShocking);
 }
 TMB_WAITS(0x125740);
@@ -153,8 +155,9 @@ TMB_WAITS(0x125740);
 // jump.
 TMB_ROUTINE(0x1589f8, "prisonUpdateGatesOpenBridgeDown__6Prison", calls, none)
 {
+    const uint32_t prison = call.arg(0);
     using namespace drs_prison;
-    call.leave(a0, call.reg(a0) + kLevelSound);
+    call.leave(a0, prison + kLevelSound);
     call.jumpGuest(kUpdateFoldingRampSound);
 }
 TMB_WAITS(0x1589f8);
@@ -170,8 +173,9 @@ TMB_ROUTINE(0x159910, "unlockCar__6Prison", calls, none)
 // void ElectrocutionPeds::cleanup(void): its point light (+0x10), if any, destroyed (plightDestroy, a tail jump).
 TMB_ROUTINE(0x1598f0, "cleanup__17ElectrocutionPeds", calls, none)
 {
+    const uint32_t electrocutionPeds = call.arg(0);
     using namespace drs_prison;
-    const uint32_t light = as<ElectrocutionPeds>(call.reg(a0))->light;
+    const uint32_t light = as<ElectrocutionPeds>(electrocutionPeds)->light;
     call.leave(a0, light);
     if (light != 0)
         call.jumpGuest(kPlightDestroy);
@@ -1601,7 +1605,6 @@ TMB_ROUTINE(0x159128, "prisonUpdateCraneDestruct__6Prison", calls, none)
         goto left;
     // The right crane.
     call.leave(v1, 0x250000);
-    call.leave(v0, 0x250000);
     call.leave(s3, sym::s_craneDustPointsRight);
     call.leave(s2, sym::s_craneDustTimesRight);
     // type: s2 GameData 0x17e50
@@ -1644,7 +1647,6 @@ left:
     if (call.reg(v0) == 0)
         goto center;
     // The left crane.
-    call.leave(v0, 0x250000);
     call.leave(a1, as<Prison>(call.reg(s1))->craneLeftCounter);
     call.leave(s3, sym::s_craneDustPointsLeft);
     call.leave(s2, sym::s_craneDustTimesLeft);
@@ -1683,7 +1685,6 @@ leftLoop:
 leftSwitched:
 center:
     call.leave(v1, 0x250000);
-    call.leave(v0, 0x250000);
     call.leave(s2, sym::s_craneDustPointsCenter);
     call.leave(s1, sym::s_craneDustTimesCenter);
     // type: s1 GameData 0x17f50
@@ -2819,7 +2820,6 @@ open:
         const uint32_t s1Value = v0Value7 + 0x44c0;
         const uint32_t a0Value = v0Value7 + 0x2f90;
         const uint32_t v1Value3 = v0Value7 + 0x2f38;
-        call.leave(v0, v0Value7);
         call.leave(v1, v1Value3);
         call.leave(a0, a0Value);
         call.leave(a1, a1Value);
@@ -2939,7 +2939,6 @@ node31:
         as<AttractSystem>(static_cast<uint32_t>(t3Value2) - 0x9ce0)->groups[34].pathNextGroup[33] = std::bit_cast<int8_t>(static_cast<uint8_t>(0x23u));
         as<AttractSystem>(static_cast<uint32_t>(t3Value2) - 0x9ce0)->groups[34].pathPoint[51] = std::bit_cast<int16_t>(static_cast<uint16_t>(0x25u));
         as<AttractSystem>(static_cast<uint32_t>(t3Value2) - 0x9ce0)->groups[34].pathNextGroup[51] = std::bit_cast<int8_t>(static_cast<uint8_t>(0x23u));
-        call.leave(v0, 0x24);
         call.leave(v1, 0x23);
         call.leave(a0, a0Value3);
         call.leave(a1, a1Value3);
@@ -2988,7 +2987,6 @@ node34:
         as<AttractSystem>(static_cast<uint32_t>(t6Value2) - 0x9e70)->groups[35].pathNextGroup[32] = std::bit_cast<int8_t>(static_cast<uint8_t>(0x22u));
         as<AttractSystem>(static_cast<uint32_t>(t6Value2) - 0x9e70)->groups[35].pathPoint[50] = std::bit_cast<int16_t>(static_cast<uint16_t>(0x26u));
         as<AttractSystem>(static_cast<uint32_t>(t6Value2) - 0x9e70)->groups[35].pathNextGroup[50] = std::bit_cast<int8_t>(static_cast<uint8_t>(0x22u));
-        call.leave(v0, 0x26);
         call.leave(v1, 0x22);
         call.leave(a0, a0Value5);
         call.leave(a1, a1Value4);
@@ -3027,7 +3025,6 @@ node35:
         const uint32_t a1Value5 = static_cast<uint32_t>(t7Value2) + 0xb0;
         as<AttractSystem>(static_cast<uint32_t>(s2Value2) - 0x5c0)->points[27].linkCount = std::bit_cast<int8_t>(static_cast<uint8_t>(4u));
         const uint32_t v1Value7 = static_cast<uint32_t>(t7Value2) + 0x60;
-        call.leave(v0, 4);
         call.leave(v1, v1Value7);
         call.leave(a0, 0x22);
         call.leave(a1, a1Value5);
@@ -3308,7 +3305,6 @@ frame:
         // fp: s_chairShockPoints (0x24ccf0)
         const uint32_t v0Value2 = call.sp() + offsetof(ElectrocutionPedsUpdateFrame, pointX);
         as<ElectrocutionPedsUpdateFrame>(call.sp())->arcEndPtr = v0Value2;
-        call.leave(at, 0x40400000);
         call.leave(v0, v0Value2);
         call.leave(v1, 0x250000);
         call.leave(s3, 0);
@@ -3452,8 +3448,6 @@ sparkMade:
         const uint32_t s_sparkLight = sdata->s_sparkLight;
         const uint32_t v1Value4 = sparkLight_844 + s_sparkLight;
         sdata->sparkLight_844 = v1Value4;
-        call.leave(v0, s_sparkLight);
-        call.leave(v1, v1Value4);
     }
 jolt:
     call.leave(v1, element<&ElectrocutionPeds::chairShockTimes>(call.reg(s5)));

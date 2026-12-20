@@ -2942,7 +2942,6 @@ TMB_ROUTINE(0x195408, "uiGameModes_MP__Fv", calls, none)
     {
         const uint32_t shell = shellBase();
         call.leave(a2, shell);
-        call.leave(v0, 0x18000);
         const uint32_t base = shell + 0x18000;
         // type: base ShellInfo 0x18000
         call.leave(a0, base);
@@ -2991,7 +2990,6 @@ TMB_ROUTINE(0x195408, "uiGameModes_MP__Fv", calls, none)
     call.leave(v0, 3);
     if (static_cast<int64_t>(call.reg64(a0)) == 3)
     {
-        call.leave(v0, 2);
         call.leave(v1, 4);
         fieldAt<&ShellInfo::numPlayers>(base + 0x2360) = 2;
         fieldAt<&ShellInfo::gameMode>(base + 0x235c) = 4;
@@ -3003,8 +3001,6 @@ TMB_ROUTINE(0x195408, "uiGameModes_MP__Fv", calls, none)
     call.leave(a0, 2);
     if (static_cast<int64_t>(call.reg64(v0)) == 2)
     {
-        call.leave(v0, 6);
-        call.leave(v1, 0x16);
         fieldAt<&ShellInfo::gameMode>(base + 0x235c) = 6;
         sdata->nextScreen = 0x16;
         sdata->transitioning = call.reg(s0);
@@ -3558,7 +3554,6 @@ choice3Switch:
         const uint32_t screen3 = sdata->screen;
         const uint32_t v0Value13 = screen3 << 2;
         call.leave(v0, v0Value13);
-        call.leave(a0, screen3);
         call.leave(a1, shell7);
     }
 checkChoice4:
@@ -4728,8 +4723,6 @@ TMB_ROUTINE(0x18f868, "uiInitScreens__FP3_cs", calls, none)
         as<HierCsPool>(call.reg(a0))->pitch = 0;
         as<HierCsPool>(call.reg(a0))->roll = 0;
         call.leave(at, 0xc5840000u);
-        call.leave(v0, v0Value5);
-        call.leave(v1, v1Value5);
         call.leave(a1, a1Value4);
         call.leave(a2, 0x480000);
         call.leave(a3, 0x480000);
@@ -7064,7 +7057,6 @@ checkMinion:
         sdata->minionUnlockMovieTriggered = 0xffffffffu;
         const uint64_t v0Value4 = 0x10000ull | 0xa290ull;
         const uint32_t v1Value3 = call.reg(a3) + static_cast<uint32_t>(v0Value4);
-        call.leave64(v0, v0Value4);
         call.leave(v1, v1Value3);
     }
     // type: v1 ShellInfo 0x1a290
@@ -7092,7 +7084,6 @@ sumUnlocks:
         const uint32_t v1Value6 = call.reg(a3) + static_cast<uint32_t>(v1Value5);
         // type: v1Value6 ShellInfo 0x1a2c8
         const uint32_t playerCar = element<&ShellInfo::playerCar>(v0Value6 + 0x1da4);
-        call.leave(v0, v0Value6);
         call.leave(v1, v1Value6);
         call.leave(a0, 0);
         call.leave(a1, playerCar);
@@ -8764,8 +8755,6 @@ stepChoice:
         const uint32_t menuChoice4 = element<&ShellInfo::menuChoice>(v0Value17);
         const uint32_t v1Value7 = menuChoice4 + call.reg(s1);
         element<&ShellInfo::menuChoice>(v0Value17) = v1Value7;
-        call.leave(v0, v0Value17);
-        call.leave(v1, v1Value7);
     }
 showChoice:
     {
@@ -9157,9 +9146,6 @@ slidersBlanked:
         call.leave(t5, uiControls4);
         call.leave(t6, uiControls5);
         call.leave(t7, uiMono);
-        call.leave(s0, uiSFXVolume);
-        call.leave(s1, uiMusicVolume);
-        call.leave(s2, uiAmbient);
     }
 noX:
     call.leave64(ra, as<UiTitle_MainFrame>(call.sp())->savedRa);
@@ -9359,7 +9345,6 @@ modeNot1:
         f[0] = 0x447a0000u;
         as<HierCsPool>(hierCsPool)->positionZ = f[0];
         call.leave(at, 0x447a0000);
-        call.leave(v0, hierCsPool);
     }
 modeDone:
     call.leave(v0, 0x10000);
@@ -9528,7 +9513,6 @@ bEased:
         // type: hierCsPool6 HierCsPool
         const uint32_t levelLoadCounter3 = sdata->levelLoadCounter;
         as<HierCsPool>(hierCsPool6)->positionX = f[0];
-        call.leave(v0, hierCsPool6);
         call.leave(a3, levelLoadCounter3);
     }
 blurb:
@@ -9625,7 +9609,6 @@ slide:
         f[0] = bozo::fadd(ctx, f[1], f[0]);
         as<HierCsPool>(call.reg(v0))->positionZ = f[0];
         const uint32_t item = as<MenuSwitchRow>(call.reg(s4))->item[8];
-        call.leave(at, 0x41200000);
         call.leave(s0, item);
     }
 slideD:
@@ -9642,7 +9625,6 @@ slideD:
         f[0] = bozo::fsub(ctx, f[1], f[0]);
         as<HierCsPool>(call.reg(s0))->positionZ = f[0];
         const uint32_t shell6 = sdata->shell;
-        call.leave(at, 0x41a00000);
         call.leave(a2, shell6);
     }
 slid:
@@ -11621,7 +11603,6 @@ statsNotFront:
         f[0] = 0xc47a0000u;
         as<HierCsPool>(v0Value4)->positionZ = f[0];
         call.leave(at, 0xc47a0000u);
-        call.leave(v0, v0Value4);
     }
 statsPlaced:
     call.leave(a1, sdata->carInfo);
@@ -11754,7 +11735,6 @@ barTables:
         const uint32_t v1Value5 = v1Value4 + sym::armorVal.address;
         call.leave(v0, sym::specialVal.address);
         call.leave(v1, v1Value5);
-        call.leave(a0, a0Value9);
         call.leave(a1, sym::speedVal.address);
         call.leave(a2, sym::armorVal.address);
         call.leave(a3, 0);
@@ -15522,7 +15502,6 @@ namedArena:
     if (call.checkpoint(32, kPlayPlain)) return;
     goto playPlain;
     goto characterB;
-    call.leave(a1, 1);
 characterB:
     {
         const uint32_t shell3 = sdata->shell;
@@ -16977,7 +16956,6 @@ afterInputGetAnyInput:
         const uint32_t v0Value4 = 0 < call.reg64(v0);
         sdata->keyPressDuringMovie = v0Value4;
         const uint32_t keyPressDuringMovie = sdata->keyPressDuringMovie;
-        call.leave(v0, v0Value4);
         call.leave(v1, keyPressDuringMovie);
     }
 keyChecked:
@@ -18458,7 +18436,6 @@ afterTimerGetFieldCount2:
         const uint32_t still_processing_x_movies = sdata->still_processing_x_movies;
         const uint32_t v0Value3 = call.reg(v0) - delayStartTime2;
         sdata->delayElapsedTime = v0Value3;
-        call.leave(v0, v0Value3);
         call.leave(v1, delayStartTime2);
         call.leave(t0, still_processing_x_movies);
     }
@@ -20541,9 +20518,6 @@ pickWriteXBtnInterruptedMovie:
         const uint32_t v0Value35 = call.reg(v0) << 2;
         const uint32_t v0Value36 = v0Value35 + v1Value12;
         element<&GameData::chosenCars>(v0Value36) = 1u;
-        call.leave(v0, v0Value36);
-        call.leave(v1, v1Value12);
-        call.leave(a0, 1);
         call.leave(s0, 0x10000);
     }
 pickWriteXBtnInterruptedMovie2:
@@ -23371,7 +23345,6 @@ backReadCurrentCar4:
         const uint32_t v0Value82 = call.reg(v0) + call.reg(v1);
         element<&GameData::chosenAI>(v0Value82) = 0;
         const uint32_t currentCar4 = sdata->currentCar;
-        call.leave(v0, v0Value82);
         call.leave(v1, currentCar4);
     }
 backWriteTransitioning:
@@ -25149,7 +25122,6 @@ pickWriteCurrentCar4:
         sdata->shortMovies = call.reg(v0);
         sdata->movieEnable = call.reg(v0);
         call.leave(v0, 0x10000);
-        call.leave(v1, v1Value17);
     }
 pickStep7:
     {
@@ -25183,8 +25155,6 @@ pickStep7:
         const uint32_t a1Value6 = sym::chosenAI.address;
         // type: a1Value6 GameData 0x251c60
         const uint64_t s3Value3 = call.reg64(s3);
-        call.leave64(v0, v0Value45);
-        call.leave(v1, 0x480000);
         call.leave(a0, a0Value37);
         call.leave(a1, a1Value6);
         call.leave(a2, a2Value9);
@@ -25221,7 +25191,6 @@ afterTimerGetFieldCount8:
         sdata->goLoadLevel = 1u;
         const uint32_t shell29 = sdata->shell;
         call.leave(v0, 0x10000);
-        call.leave(v1, 1);
         call.leave(t0, shell29);
     }
 pickReadAItoChoose:
@@ -27193,7 +27162,6 @@ afterFontSpritePrintCentered1:
         const uint32_t v0Value3 = call.sp() + offsetof(UiOptionsFrame, tableCLines);
         const uint64_t s0Value = call.reg64(sp);
         as<UiOptionsFrame>(call.sp())->tableC = v0Value3;
-        call.leave(v0, v0Value3);
         call.leave64(s0, s0Value);
     }
 loopMainLine:

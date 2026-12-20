@@ -913,11 +913,6 @@ TMB_ROUTINE(0x209718, "_initSeq", calls, none)
         fieldAt<&GameData::chroma_format>(0x4e0000u + 0x220c) = 1u;
         // o_chroma_format;
         fieldAt<&GameData::progressive_frame>(0x4e0000u + 0x2288) = 1u;
-        call.leave(v0, 1);
-        call.leave(v1, 5);
-        call.leave(a0, 3);
-        call.leave(a1, 0x4e0000);
-        call.leave(a2, 0x4e0000);
         call.leave(a3, 0x4e0000);
         call.leave(t0, 0x4e0000);
         call.leave(t1, 0x4e0000);

@@ -23,9 +23,11 @@ using tmb::decomp::records::FVector;
 // AddEpNode__7DriveIniP9_hierhead
 TMB_ROUTINE(0x125ba0, "AddEpNode__7DriveIniP9_hierhead", leaf, v0)
 {
+    const uint32_t driveIn = call.arg(0);
+    const uint32_t hierhead = call.arg(2);
     if (call.arg64(1) == 6047)
     {
-        as<DriveIn>(call.arg(0))->hier = std::bit_cast<uint32_t>(static_cast<int32_t>(static_cast<int32_t>(call.arg(2))));
+        as<DriveIn>(driveIn)->hier = std::bit_cast<uint32_t>(static_cast<int32_t>(static_cast<int32_t>(hierhead)));
         call.ret(0x179fu);
     }
     else
@@ -36,7 +38,8 @@ TMB_ROUTINE(0x125ba0, "AddEpNode__7DriveIniP9_hierhead", leaf, v0)
 // void DriveIn::InitDriveInBefore(): clears +0x50, +0x54 and +0x58.
 TMB_ROUTINE(0x125748, "InitDriveInBefore__7DriveIn", leaf, none)
 {
-    const uint32_t self = call.arg(0);
+    const uint32_t driveIn = call.arg(0);
+    const uint32_t self = driveIn;
     as<DriveIn>(self)->switchNode = 0;
     as<DriveIn>(self)->cs = 0;
     as<DriveIn>(self)->hier = 0;

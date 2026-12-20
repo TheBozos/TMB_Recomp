@@ -33,12 +33,13 @@ using tmb::decomp::records::QwData;
 // fogGetFogValues(QwData *)
 TMB_ROUTINE(0x1c3b90, "fogGetFogValues__FP6QwData", leaf, f0)
 {
+    const uint32_t qwData = call.arg(0);
     const float fogFA = std::bit_cast<float>(sdata->fogFA);
     const float fogMaxVal = std::bit_cast<float>(sdata->fogMaxVal);
     const float fogFB = std::bit_cast<float>(sdata->fogFB);
-    as<QwData>(call.arg(0))->word0 = std::bit_cast<uint32_t>(static_cast<float>(fogFA));
-    as<QwData>(call.arg(0))->word3 = std::bit_cast<uint32_t>(static_cast<float>(fogFB));
-    as<QwData>(call.arg(0))->word1 = std::bit_cast<uint32_t>(static_cast<float>(fogMaxVal));
+    as<QwData>(qwData)->word0 = std::bit_cast<uint32_t>(static_cast<float>(fogFA));
+    as<QwData>(qwData)->word3 = std::bit_cast<uint32_t>(static_cast<float>(fogFB));
+    as<QwData>(qwData)->word1 = std::bit_cast<uint32_t>(static_cast<float>(fogMaxVal));
     call.retFloat(fogFB);
 
     // The registers the original leaves.
@@ -105,12 +106,13 @@ TMB_ROUTINE(0x1c3cf8, "fogClearSlavedToBg__Fv", leaf, none)
 // fogGetTODFogValues(QwData *)
 TMB_ROUTINE(0x1c3d00, "fogGetTODFogValues__FP6QwData", leaf, f0)
 {
+    const uint32_t qwData = call.arg(0);
     const float fogTODFA = sdata->fogTODFA;
     const float fogTODMaxVal = std::bit_cast<float>(sdata->fogTODMaxVal);
     const float fogTODFB = sdata->fogTODFB;
-    as<QwData>(call.arg(0))->word0 = std::bit_cast<uint32_t>(static_cast<float>(fogTODFA));
-    as<QwData>(call.arg(0))->word3 = std::bit_cast<uint32_t>(static_cast<float>(fogTODFB));
-    as<QwData>(call.arg(0))->word1 = std::bit_cast<uint32_t>(static_cast<float>(fogTODMaxVal));
+    as<QwData>(qwData)->word0 = std::bit_cast<uint32_t>(static_cast<float>(fogTODFA));
+    as<QwData>(qwData)->word3 = std::bit_cast<uint32_t>(static_cast<float>(fogTODFB));
+    as<QwData>(qwData)->word1 = std::bit_cast<uint32_t>(static_cast<float>(fogTODMaxVal));
     call.retFloat(fogTODFB);
 
     // The registers the original leaves.

@@ -63,14 +63,15 @@ TMB_ROUTINE(0x1556a0, "AddPickupEpNode__7PickupsiP9_hierhead", leaf, v0)
 // AddPickupsByTypeEntry__7Pickupsi
 TMB_ROUTINE(0x1559a0, "AddPickupsByTypeEntry__7Pickupsi", leaf, v0)
 {
-    const uint32_t arg0 = call.arg(0);
+    const uint32_t pickups = call.arg(0);
+    const uint32_t arg0 = pickups;
     const uint32_t product = static_cast<uint32_t>(bozo::mult(call.ctx->hi, call.ctx->lo, call.arg(1), 0xcu));
-    const int32_t value = call.read<int32_t>((product + call.arg(0)) + 0x48u);
-    const int32_t value2 = call.read<int32_t>((call.arg(0) + 0x2114u + (value << 2)));
+    const int32_t value = call.read<int32_t>((product + pickups) + 0x48u);
+    const int32_t value2 = call.read<int32_t>((pickups + 0x2114u + (value << 2)));
     const uint32_t product2 = static_cast<uint32_t>(bozo::mult(call.ctx->hi, call.ctx->lo, value2, 0x44u));
-    call.write<int32_t>((call.arg(0) + (product2 + (value << 2))) + 0x530u, static_cast<int32_t>(call.arg(1)));
-    const int32_t value3 = call.read<int32_t>((call.arg(0) + 0x2114u + (value << 2)));
-    call.write<int32_t>((call.arg(0) + 0x2114u + (value << 2)), static_cast<int32_t>(value3 + 0x1u));
+    call.write<int32_t>((pickups + (product2 + (value << 2))) + 0x530u, static_cast<int32_t>(call.arg(1)));
+    const int32_t value3 = call.read<int32_t>((pickups + 0x2114u + (value << 2)));
+    call.write<int32_t>((pickups + 0x2114u + (value << 2)), static_cast<int32_t>(value3 + 0x1u));
     call.ret(value3 + 0x1u);
 
     // The registers the original leaves.
@@ -84,7 +85,9 @@ TMB_ROUTINE(0x1559a0, "AddPickupsByTypeEntry__7Pickupsi", leaf, v0)
 // pickupGetPickupsWeaponType__7PickupsP3_cs
 TMB_ROUTINE(0x156498, "pickupGetPickupsWeaponType__7PickupsP3_cs", leaf, v0)
 {
-    const int32_t value = std::bit_cast<int32_t>(as<HierCsPool>(call.arg(1))->epNode);
+    const uint32_t hierCsPool = call.arg(1);
+    // type: hierCsPool HierCsPool
+    const int32_t value = std::bit_cast<int32_t>(as<HierCsPool>(hierCsPool)->epNode);
     const int32_t value2 = std::bit_cast<int32_t>(as<hierhead>(value)->word);
     const bool isLess = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int32_t>((static_cast<uint32_t>(value2) >> 18) - 0x1388u))) < 0x12ull;
     if (static_cast<int32_t>(static_cast<uint32_t>(isLess)) == 0)
@@ -393,6 +396,7 @@ TMB_RESUMES(0x155a68, 0x155a8cu, 0x155ab4u);
 // is clear, its cs is shown (byte +0xc 1). a1 this + n * 4, a0 the entry, v1 its cs's address, a2 those left.
 TMB_ROUTINE(0x156440, "ResetAllPickups__7Pickups", calls, none)
 {
+    const uint32_t pickups = call.arg(0);
     enum
     {
         v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7
@@ -400,7 +404,7 @@ TMB_ROUTINE(0x156440, "ResetAllPickups__7Pickups", calls, none)
     constexpr uint32_t kNext = 0x156458;
     if (call.from == 0)
     {
-        const uint32_t self = call.reg(a0);
+        const uint32_t self = pickups;
         call.move(a1, a0);
         call.leave(v1, self + 0x4c);
         call.leave(a3, 1);
@@ -755,7 +759,6 @@ drawn:
         const uint32_t v0Value2 = static_cast<uint32_t>(static_cast<int32_t>(call.reg(v0)) >> 12);
         const uint32_t a0Value2 = call.reg(a0) + v0Value2;
         element<&Pickups::regenNext>(call.reg(s1)) = a0Value2;
-        call.leave(v0, v0Value2);
         call.leave(a0, a0Value2);
     }
 advance:
@@ -855,7 +858,6 @@ entry:
                 const uint32_t s0Value = call.reg(s0) + 1;
                 element<&PickupsRegenPickupFrame::hidden>(v1Value2) = call.reg(a2);
                 const uint32_t v1Value3 = call.reg(t2) + call.reg(a1);
-                call.leave(v0, v0Value2);
                 call.leave(v1, v1Value3);
                 call.leave(s0, s0Value);
             }
@@ -2860,9 +2862,7 @@ level20Fill1:
         // type: v0Value72 TheGame 0x1a8000
         call.write<uint32_t>(call.reg(s2) - 0x3818, 0x5au);
         const uint32_t gameMode = fieldAt<&TheGame::gameMode>(v0Value72 + 0x6650);
-        call.leave(v0, v0Value72);
         call.leave(v1, 0x3e);
-        call.leave(a0, 0x5a);
         call.leave(a1, gameMode);
     }
 setSlot0Mode1:
@@ -3379,7 +3379,6 @@ adjustForModeHigh:
         // MAX_REGEN_COUNT;
         const uint32_t a1Value4 = call.reg(v1) - 0x3860;
         // type: a1Value4 GameData 0x17aa0
-        call.leave(v0, 0x250000);
         call.leave(a0, 0x64);
         call.leave(a1, a1Value4);
         call.leave(a2, a2Value12);
@@ -3440,7 +3439,6 @@ applyMultiplier:
         // type: a1Value5 GameData 0x17aa0
         // MIN_REGEN_COUNT;
         call.leave(at, 0x3f800000);
-        call.leave(v0, 0x500000);
         call.leave(v1, v1Value69);
         call.leave64(a0, s6Value2);
         call.leave(a1, a1Value5);
@@ -3861,7 +3859,6 @@ TMB_ROUTINE(0x155ad8, "LoadRegenTimes__7Pickups", calls, none)
         // tweakMinRegenCount;
         const uint32_t v1Value = sym::tweakMinRegenCount.address;
         // type: v1Value GameBss 0x20a0
-        call.leave(v0, 0x500000);
         call.leave(v1, v1Value);
         call.leave(a0, a0Value);
         call.leave(a1, a1Value);
@@ -3914,7 +3911,6 @@ rescale:
         // MIN_REGEN_COUNT;
         f[2] = f[3];
         call.leave(at, 0x42700000);
-        call.leave(v0, 0x500000);
         call.leave(v1, v1Value2);
         call.leave(a0, a0Value2);
         call.leave(a1, a1Value2);
@@ -4740,7 +4736,6 @@ unlock16:
         fieldAt<&ShellInfo::unlockPending>(v1Value21 + 0x2188) = call.reg(a0);
         element<&ShellInfo::levelLocked>(v1Value21 + 0x2204) = 0;
         call.leave64(v0, v0Value37);
-        call.leave(v1, v1Value21);
     }
 taken:
     call.leave(v1, as<PickupsTakeHitFrame>(call.sp())->taken);

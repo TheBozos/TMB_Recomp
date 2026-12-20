@@ -1606,8 +1606,6 @@ oldRead:
         const uint64_t v0Value16 = call.reg64(a0) & v0Value15;
         const uint64_t v0Value17 = v0Value16 | v1Value7;
         as<TmGlobalMemCardData>(call.reg(s0))->header = v0Value17;
-        call.leave64(v0, v0Value17);
-        call.leave64(v1, v1Value7);
     }
 masks:
     call.leave64(t4, as<TwistedMemoryCardSaveGlobalDataFrame>(call.sp())->oldDword40);
@@ -1669,7 +1667,6 @@ mergeMasks:
         const uint64_t v1Value12 = v1Value11 << 17;
         const uint64_t v0Value23 = lockBits | v1Value12;
         as<TmGlobalMemCardData>(call.reg(s0))->lockBits = v0Value23;
-        call.leave64(v0, v0Value23);
         call.leave64(v1, v1Value12);
     }
 bit33:
@@ -1686,7 +1683,6 @@ bit33:
         const uint64_t v1Value14 = v1Value13 << 18;
         const uint64_t v0Value26 = lockBits2 | v1Value14;
         as<TmGlobalMemCardData>(call.reg(s0))->lockBits = v0Value26;
-        call.leave64(v0, v0Value26);
         call.leave64(v1, v1Value14);
     }
 bit34:
@@ -1703,7 +1699,6 @@ bit34:
         const uint64_t v1Value16 = v1Value15 << 19;
         const uint64_t v0Value29 = lockBits3 | v1Value16;
         as<TmGlobalMemCardData>(call.reg(s0))->lockBits = v0Value29;
-        call.leave64(v0, v0Value29);
         call.leave64(v1, v1Value16);
     }
 bit35:
@@ -1720,7 +1715,6 @@ bit35:
         const uint64_t v1Value18 = v1Value17 << 20;
         const uint64_t v0Value32 = lockBits4 | v1Value18;
         as<TmGlobalMemCardData>(call.reg(s0))->lockBits = v0Value32;
-        call.leave64(v0, v0Value32);
         call.leave64(v1, v1Value18);
     }
 bit36:
@@ -1741,8 +1735,6 @@ bit36:
         const uint64_t v0Value35 = lockBits5 | v1Value20;
         as<TmGlobalMemCardData>(call.reg(s0))->lockBits = v0Value35;
         const uint64_t lockBits6 = as<TmGlobalMemCardData>(call.reg(s0))->lockBits;
-        call.leave64(v0, v0Value35);
-        call.leave64(v1, v1Value20);
         call.leave64(a1, lockBits6);
     }
 field37:
@@ -1791,8 +1783,6 @@ noOldFile:
         call.leave64(v0, v0Value43);
         call.leave64(v1, v1Value23);
         call.leave64(a0, s1Value4);
-        call.leave(a1, 0xfffffffdu);
-        call.leave64(a2, a2Value7);
     }
 write:
     call.move(a1, sp);

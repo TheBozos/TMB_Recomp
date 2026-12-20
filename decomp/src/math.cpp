@@ -25,7 +25,8 @@ namespace
 // float mathfDotProduct(_fvector *a, _fvector *b)
 TMB_ROUTINE(0x1da710, "mathfDotProduct__FP8_fvectorT0", leaf, f0)
 {
-    const FVector a = call.read<FVector>(call.arg(0)), b = call.read<FVector>(call.arg(1));
+    const uint32_t fvector = call.arg(0);
+    const FVector a = call.read<FVector>(fvector), b = call.read<FVector>(call.arg(1));
     const float xx = ps2::mul(a.x, b.x), yy = ps2::mul(a.y, b.y), zz = ps2::mul(a.z, b.z);
     const float xy = ps2::add(xx, yy);
     call.retFloat(ps2::add(xy, zz));
@@ -39,8 +40,9 @@ TMB_ROUTINE(0x1da710, "mathfDotProduct__FP8_fvectorT0", leaf, f0)
 // float mathfPlaneTest(_plane *plane, _fvector *p): the signed distance of p from the plane.
 TMB_ROUTINE(0x1da740, "mathfPlaneTest__FP6_planeP8_fvector", leaf, f0)
 {
+    const uint32_t fvector = call.arg(1);
     const Plane plane = call.read<Plane>(call.arg(0));
-    const FVector p = call.read<FVector>(call.arg(1));
+    const FVector p = call.read<FVector>(fvector);
     const float ax = ps2::mul(plane.a, p.x), by = ps2::mul(plane.b, p.y), cz = ps2::mul(plane.c, p.z);
     call.retFloat(ps2::sub(ps2::add(ps2::add(ax, by), cz), plane.d));
 
@@ -53,7 +55,8 @@ TMB_ROUTINE(0x1da740, "mathfPlaneTest__FP6_planeP8_fvector", leaf, f0)
 // void mathfScaleVector(_fvector *out, _fvector *in, float scale): out's x, y, z = in's times scale (w untouched).
 TMB_ROUTINE(0x1daf60, "mathfScaleVector__FP8_fvectorT0f", leaf, none)
 {
-    const uint32_t out = call.arg(0), in = call.arg(1);
+    const uint32_t fvector = call.arg(0);
+    const uint32_t out = fvector, in = call.arg(1);
     const float scale = call.farg(0);
     // Each component read after the one before is written: out may be in.
     const float x = ps2::mul(call.read<float>(in), scale);
@@ -70,7 +73,8 @@ TMB_ROUTINE(0x1daf60, "mathfScaleVector__FP8_fvectorT0f", leaf, none)
 // float mathfDist2Squared(_fvector *a, _fvector *b): the squared distance in x and y only.
 TMB_ROUTINE(0x1dbac0, "mathfDist2Squared__FP8_fvectorT0", leaf, f0)
 {
-    const FVector a = call.read<FVector>(call.arg(0)), b = call.read<FVector>(call.arg(1));
+    const uint32_t fvector = call.arg(0);
+    const FVector a = call.read<FVector>(fvector), b = call.read<FVector>(call.arg(1));
     const float dy = ps2::sub(b.y, a.y), dx = ps2::sub(b.x, a.x);
     const float dy2 = ps2::mul(dy, dy);
     call.retFloat(ps2::add(ps2::mul(dx, dx), dy2));
@@ -83,7 +87,8 @@ TMB_ROUTINE(0x1dbac0, "mathfDist2Squared__FP8_fvectorT0", leaf, f0)
 // void mathfSetFVector(_fvector *v, float x, float y, float z)
 TMB_ROUTINE(0x1dc008, "mathfSetFVector__FP8_fvectorfff", leaf, none)
 {
-    const uint32_t v = call.arg(0);
+    const uint32_t fvector = call.arg(0);
+    const uint32_t v = fvector;
     call.write<float>(v + 8, call.farg(2));
     call.write<float>(v, call.farg(0));
     call.write<float>(v + 4, call.farg(1));

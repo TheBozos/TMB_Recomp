@@ -92,8 +92,9 @@ TMB_ROUTINE(0x1ebec0, "plightSetParaLight__Fifffff", leaf, v0)
 // plightDestroy(_pointlight *)
 TMB_ROUTINE(0x1eb130, "plightDestroy__FP11_pointlight", leaf, none)
 {
-    as<PointLight>(call.arg(0))->positional = std::bit_cast<uint32_t>(static_cast<int32_t>(0));
-    as<PointLight>(call.arg(0))->inUse = std::bit_cast<uint32_t>(static_cast<int32_t>(0));
+    const uint32_t pointlight = call.arg(0);
+    as<PointLight>(pointlight)->positional = std::bit_cast<uint32_t>(static_cast<int32_t>(0));
+    as<PointLight>(pointlight)->inUse = std::bit_cast<uint32_t>(static_cast<int32_t>(0));
 }
 
 // plightGetParaLight()
@@ -143,6 +144,7 @@ TMB_ROUTINE(0x1ec2b8, "plightGetPktPtr__Fv", leaf, v0)
 // plightSetPosition(_pointlight *, float, float, float)
 TMB_ROUTINE(0x1eb180, "plightSetPosition__FP11_pointlightfff", leaf, none)
 {
+    const uint32_t pointlight = call.arg(0);
     // type: a0 PointLight
     if (call.arg64(0) == 0)
     {
@@ -150,15 +152,16 @@ TMB_ROUTINE(0x1eb180, "plightSetPosition__FP11_pointlightfff", leaf, none)
     else
     {
         // type: a0 PointLight
-        as<PointLight>(call.arg(0))->positionZ = std::bit_cast<uint32_t>(static_cast<float>(call.farg(2)));
-        as<PointLight>(call.arg(0))->positionX = std::bit_cast<uint32_t>(static_cast<float>(call.farg(0)));
-        as<PointLight>(call.arg(0))->positionY = std::bit_cast<uint32_t>(static_cast<float>(call.farg(1)));
+        as<PointLight>(pointlight)->positionZ = std::bit_cast<uint32_t>(static_cast<float>(call.farg(2)));
+        as<PointLight>(pointlight)->positionX = std::bit_cast<uint32_t>(static_cast<float>(call.farg(0)));
+        as<PointLight>(pointlight)->positionY = std::bit_cast<uint32_t>(static_cast<float>(call.farg(1)));
     }
 }
 
 // plightSetRange(_pointlight *, float)
 TMB_ROUTINE(0x1eb2d8, "plightSetRange__FP11_pointlightf", leaf, f0)
 {
+    const uint32_t pointlight = call.arg(0);
     // type: a0 PointLight
     const float ptBlowUp = std::bit_cast<float>(sdata->ptBlowUp);
     if (call.arg64(0) == 0)
@@ -171,9 +174,9 @@ TMB_ROUTINE(0x1eb2d8, "plightSetRange__FP11_pointlightf", leaf, f0)
     {
         const float f0 = ps2::mul(call.farg(0), call.farg(0));
         // type: a0 PointLight
-        as<PointLight>(call.arg(0))->range = std::bit_cast<uint32_t>(static_cast<float>(call.farg(0)));
+        as<PointLight>(pointlight)->range = std::bit_cast<uint32_t>(static_cast<float>(call.farg(0)));
         const float f0_2 = ps2::div(f0, ptBlowUp);
-        as<PointLight>(call.arg(0))->intensity = std::bit_cast<uint32_t>(static_cast<float>(f0_2));
+        as<PointLight>(pointlight)->intensity = std::bit_cast<uint32_t>(static_cast<float>(f0_2));
         call.retFloat(f0_2);
 
         // The registers the original leaves.
@@ -184,6 +187,7 @@ TMB_ROUTINE(0x1eb2d8, "plightSetRange__FP11_pointlightf", leaf, f0)
 // plightSetColor(_pointlight *, float, float, float)
 TMB_ROUTINE(0x1eb2f8, "plightSetColor__FP11_pointlightfff", leaf, none)
 {
+    const uint32_t pointlight = call.arg(0);
     // type: a0 PointLight
     if (call.arg64(0) == 0)
     {
@@ -191,9 +195,9 @@ TMB_ROUTINE(0x1eb2f8, "plightSetColor__FP11_pointlightfff", leaf, none)
     else
     {
         // type: a0 PointLight
-        as<PointLight>(call.arg(0))->blue = std::bit_cast<uint32_t>(static_cast<float>(call.farg(2)));
-        as<PointLight>(call.arg(0))->red = std::bit_cast<uint32_t>(static_cast<float>(call.farg(0)));
-        as<PointLight>(call.arg(0))->green = std::bit_cast<uint32_t>(static_cast<float>(call.farg(1)));
+        as<PointLight>(pointlight)->blue = std::bit_cast<uint32_t>(static_cast<float>(call.farg(2)));
+        as<PointLight>(pointlight)->red = std::bit_cast<uint32_t>(static_cast<float>(call.farg(0)));
+        as<PointLight>(pointlight)->green = std::bit_cast<uint32_t>(static_cast<float>(call.farg(1)));
     }
 }
 
@@ -928,9 +932,6 @@ clearOut:
         as<PlightInObjectFrame>(call.sp())->out40Cursor = (sym::plightOut.address + 0x40);
         as<PlightInObjectFrame>(call.sp())->outA0Cursor = (sym::plightOut.address + 0xa0);
         call.leave(at, 0x3f800000);
-        call.leave(v0, (sym::plightOut.address + 0x20));
-        call.leave(v1, (sym::plightOut.address + 0x10));
-        call.leave(a0, (sym::plightOut.address + 0xa0));
         call.leave(s4, 0);
         call.leave(s5, 0);
         call.leave(s6, (sym::plightOut.address + 0x40));
@@ -1209,7 +1210,6 @@ kept:
         const uint32_t v1Value7 = outA0Cursor2 + 4;
         as<PlightInObjectFrame>(call.sp())->out40Cursor = v0Value11;
         as<PlightInObjectFrame>(call.sp())->outA0Cursor = v1Value7;
-        call.leave(v0, v0Value11);
         call.leave(v1, v1Value7);
         call.leave(a0, a0Value3);
         call.leave(s4, s4Value);
@@ -1360,11 +1360,6 @@ dayLight:
         // paraLightG;
         f[4] = bozo::fmul(ctx, f[4], f[0]);
         f[9] = call.read<uint32_t>(0x4d0000u - 0x5e50);
-        call.leave(at, 0x3c000000);
-        call.leave(v0, 0x4d0000);
-        call.leave(v1, 0x4d0000);
-        call.leave(a0, 0x4d0000);
-        call.leave(a1, sym::paraLightR.address);
         call.leave(a2, sym::paraLightG.address);
         call.leave(a3, sym::paraLightB.address);
     }
@@ -1570,7 +1565,6 @@ haveEye:
         const uint32_t distances = as<PlightClosestPtsFrame>(call.sp())->distances;
         const uint32_t takenFlags = as<PlightClosestPtsFrame>(call.sp())->takenFlags;
         call.leave(at, 0xbf800000u);
-        call.leave(v0, 0x4d0000);
         call.leave(v1, sym::pLights.address);
         call.leave(a0, distances);
         call.leave(a1, 0);

@@ -44,9 +44,10 @@ using tmb::decomp::records::FVector;
 // SetDeathPOV__6Camerai
 TMB_ROUTINE(0x114ab8, "SetDeathPOV__6Camerai", leaf, v0)
 {
-    const uint32_t arg0 = call.arg(0);
+    const uint32_t camera = call.arg(0);
+    const uint32_t arg0 = camera;
     const uint32_t arg1 = call.arg(1);
-    call.write<int32_t>((call.arg(0) + (call.arg(1) << 2)), 6);
+    call.write<int32_t>((camera + (call.arg(1) << 2)), 6);
     call.ret(6u);
 
     // The registers the original leaves.
@@ -57,8 +58,9 @@ TMB_ROUTINE(0x114ab8, "SetDeathPOV__6Camerai", leaf, v0)
 // UpdateDeathPullBack__6Camerai
 TMB_ROUTINE(0x115078, "UpdateDeathPullBack__6Camerai", leaf, v0)
 {
+    const uint32_t camera = call.arg(0);
     const uint64_t arg64_0 = call.arg64(0);
-    const int32_t value = call.read<int32_t>((call.arg(0) + (call.arg(1) << 2)) + 0x42c0u);
+    const int32_t value = call.read<int32_t>((camera + (call.arg(1) << 2)) + 0x42c0u);
     // type: value Vehicle
     const int8_t value2 = std::bit_cast<int8_t>(as<Vehicle>(value)->dead);
     if (static_cast<int32_t>(static_cast<uint32_t>(static_cast<int32_t>(value2))) == 0)
@@ -126,6 +128,7 @@ TMB_WAITS(0x114d30);
 // void Camera::cameraReset(int cam): the vector +0x4260 + cam * 16 set to 0, 0, 0 (mathfSetFVector, a tail jump).
 TMB_ROUTINE(0x15bd70, "cameraReset__6Camerai", calls, none)
 {
+    const uint32_t camera = call.arg(0);
     enum
     {
         a0 = 4, a1 = 5
@@ -135,7 +138,7 @@ TMB_ROUTINE(0x15bd70, "cameraReset__6Camerai", calls, none)
     {
         f[12] = 0;
         const uint32_t a1Value = (call.reg(a1) << 4) + 0x4260;
-        const uint32_t a0Value = call.reg(a0) + a1Value;
+        const uint32_t a0Value = camera + a1Value;
         f[13] = f[12];
         f[14] = f[12];
         call.leave(a0, a0Value);
@@ -148,12 +151,13 @@ TMB_ROUTINE(0x15bd70, "cameraReset__6Camerai", calls, none)
 // float +0x4380 (x) of the camera.
 TMB_ROUTINE(0x1135b0, "CheckCameraCollisions__6Cameraibbf", leaf, none)
 {
+    const uint32_t camera = call.arg(0);
     enum
     {
         v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7
     };
     call.leave(a1, call.reg(a1) << 2);
-    const uint32_t slot = call.reg(a0) + call.reg(a1);
+    const uint32_t slot = camera + call.reg(a1);
     // type: slot Camera
     element<&Camera::collisionA>(slot + 0x43e4) = call.reg(a2);
     element<&Camera::collisionX>(slot + 0x4380) = call.ctx->fu[12];
@@ -197,11 +201,12 @@ TMB_WAITS(0x113578);
 // is 0x2719, 0x271a, 0x271b, 0x2775 or 0x2776.
 TMB_ROUTINE(0x1150d0, "cameraIsValidLOSResult__6CameraiP9_hdResult", leaf, v0)
 {
+    const uint32_t hdResult = call.arg(2);
     enum
     {
         v0 = 2, v1 = 3, a0 = 4, a2 = 6
     };
-    const uint32_t material = as<CameraLos>(call.reg(a2))->result28Half6;
+    const uint32_t material = as<CameraLos>(hdResult)->result28Half6;
     const bool invalid = material - 0x2719u < 2 || material == 0x2776 || material == 0x2775 || material == 0x271b;
     call.leave(v1, material);
     call.leave(a0, invalid ? 0 : 1);
@@ -253,7 +258,6 @@ TMB_ROUTINE(0x114d38, "cameraCheckForcePOV__6Camerai", calls, none)
                 // type: camera Camera
                 const uint32_t pov = element<&Camera::pov>(camera);
                 call.leave(v0, camera);
-                call.leave(v1, 4);
                 call.leave(a2, pov);
             }
             const bool four = call.reg(a2) == 4;
@@ -276,7 +280,6 @@ TMB_ROUTINE(0x114d38, "cameraCheckForcePOV__6Camerai", calls, none)
             const uint32_t t1Value2 = call.reg(t0) + 0x4424;
             const uint32_t v0Value2 = t1Value2 + call.reg(a3);
             const uint32_t forcedPov2 = element<&Camera::forcedPov>(v0Value2);
-            call.leave(v0, v0Value2);
             call.leave(v1, forcedPov2);
             call.leave(t1, t1Value2);
         }
@@ -1060,7 +1063,6 @@ rooted:
         element<&Camera::chaseRange>(call.reg(s0)) = f[0];
         const uint32_t cs = element<&Camera::cs>(v1Value3 + 0x42a0);
         as<HierCsPool>(cs)->roll = f[20];
-        call.leave(v0, cs);
         call.leave(v1, v1Value3);
     }
 copyOffsets:
@@ -3906,7 +3908,6 @@ bumpUp:
         f[0] = bozo::fadd(ctx, f[0], f[1]);
         element<&Camera::groundLift>(v1Value9) = f[0];
         call.leave(at, 0x3f800000);
-        call.leave(v0, v0Value31);
         call.leave(v1, v1Value9);
     }
 lookVector:

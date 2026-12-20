@@ -434,7 +434,6 @@ afterTimerGetFrameTime:
         f[21] = 0x3f000000u;
         f[22] = call.read<uint32_t>(0x4f7994); // 1.5708f
         const uint64_t s4Value = call.reg64(s4);
-        call.leave(at, 0x3f000000);
         call.leave64(s1, s4Value);
         call.leave(s3, s7Value);
         call.leave(s6, 0);
@@ -1011,7 +1010,6 @@ firstFree:
         const uint32_t a1Value = call.reg(s7) + 0xa20;
         as<DebrisStuffBlowDebrisFrame>(call.sp())->fxBase = a1Value;
         call.leave(a0, 1);
-        call.leave(a1, a1Value);
     }
 chosen:
     call.leave(v0, as<DebrisStuffBlowDebrisFrame>(call.sp())->debrisIndex);
@@ -1033,8 +1031,6 @@ useDebris:
         as<Debris>(v0Value4)->gravity = f[15];
         as<Debris>(v0Value4)->inUse = 1u;
         as<Debris>(v0Value4)->frame = 0;
-        call.leave(v0, v0Value4);
-        call.leave(a0, 1);
         call.leave(a1, fxBase);
         call.leave(s0, s0Value);
     }
@@ -1087,8 +1083,6 @@ groundMode:
         const uint64_t v0Value7 = wide(v0Value6) & 0x7ffull;
         // type: debris Debris
         as<Debris>(debris)->groundMode = static_cast<uint32_t>(v0Value7);
-        call.leave64(v0, v0Value7);
-        call.leave(v1, debris);
     }
 pieces:
     {
@@ -1119,7 +1113,6 @@ pieces:
         const uint32_t v0Value8 = call.reg(a1) + 0x20;
         as<DebrisStuffBlowDebrisFrame>(call.sp())->children = v0Value8;
         const uint32_t pieceIndex = as<DebrisStuffBlowDebrisFrame>(call.sp())->pieceIndex;
-        call.leave(v0, v0Value8);
         call.leave(v1, pieceIndex);
     }
 nextNode:
@@ -1664,8 +1657,6 @@ afterParticleGetParticle:
         f[1] = bozo::ps2f::fromInt(f[1]);
         f[0] = bozo::fdiv(ctx, f[0], f[1]);
         as<Fx>(call.reg(v1))->fadeStep = f[0];
-        call.leave(at, 0x3f800000);
-        call.leave(v0, v0Value19);
     }
 rise:
     {
@@ -1822,7 +1813,6 @@ noSpin:
         // type: debris16 Debris
         as<Debris>(debris16)->spins[1] = f[0];
         as<Debris>(debris16)->spins[0] = f[0];
-        call.leave(v0, debris16);
     }
 resetPiece:
     call.leave(v1, as<DebrisStuffBlowDebrisFrame>(call.sp())->debrisIndex);
@@ -1843,7 +1833,6 @@ resetPiece:
         as<Debris>(debris17)->spins[2] = 0;
         const uint32_t pieceIndex4 = as<DebrisStuffBlowDebrisFrame>(call.sp())->pieceIndex;
         call.leave(v0, pieceIndex4);
-        call.leave(v1, v1Value8);
         call.leave(a0, a0Value9);
         call.leave(a1, pieceOffset3);
     }

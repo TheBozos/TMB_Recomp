@@ -84,8 +84,9 @@ TMB_ROUTINE(0x1beb48, "evaluateBetweenKeyframes__FP8_animkeyf", leaf, f0)
 // animationCalculatePlayTime(_animHandle &)
 TMB_ROUTINE(0x1bdde8, "animationCalculatePlayTime__FR11_animHandle", leaf, v0)
 {
+    const uint32_t animHandle = call.arg(0);
     // type: a0 AnimHandle
-    const int32_t value = std::bit_cast<int32_t>(as<AnimHandle>(call.arg(0))->charInstance);
+    const int32_t value = std::bit_cast<int32_t>(as<AnimHandle>(animHandle)->charInstance);
     if (static_cast<int32_t>(value) == 0)
     {
         call.ret(value);
@@ -133,8 +134,9 @@ TMB_ROUTINE(0x1bdde8, "animationCalculatePlayTime__FR11_animHandle", leaf, v0)
 // animationLoop(_animHandle &, bool)
 TMB_ROUTINE(0x1be2c0, "animationLoop__FR11_animHandleb", leaf, v0)
 {
+    const uint32_t animHandle = call.arg(0);
     // type: a0 AnimHandle
-    const int32_t value = std::bit_cast<int32_t>(as<AnimHandle>(call.arg(0))->charInstance);
+    const int32_t value = std::bit_cast<int32_t>(as<AnimHandle>(animHandle)->charInstance);
     if (static_cast<int32_t>(value) == 0)
     {
         call.ret(value);
@@ -151,8 +153,9 @@ TMB_ROUTINE(0x1be2c0, "animationLoop__FR11_animHandleb", leaf, v0)
 // animationGetDirection(_animHandle &)
 TMB_ROUTINE(0x1be5f0, "animationGetDirection__FR11_animHandle", leaf, v0)
 {
+    const uint32_t animHandle = call.arg(0);
     // type: a0 AnimHandle
-    const int32_t value = std::bit_cast<int32_t>(as<AnimHandle>(call.arg(0))->charInstance);
+    const int32_t value = std::bit_cast<int32_t>(as<AnimHandle>(animHandle)->charInstance);
     if (static_cast<int32_t>(value) == 0)
     {
         call.ret(1u);
@@ -191,8 +194,9 @@ TMB_ROUTINE(0x1be5f0, "animationGetDirection__FR11_animHandle", leaf, v0)
 // animationGetLastFrame(_animHandle &)
 TMB_ROUTINE(0x1be628, "animationGetLastFrame__FR11_animHandle", leaf, v0)
 {
+    const uint32_t animHandle = call.arg(0);
     // type: a0 AnimHandle
-    const int32_t value = std::bit_cast<int32_t>(as<AnimHandle>(call.arg(0))->charInstance);
+    const int32_t value = std::bit_cast<int32_t>(as<AnimHandle>(animHandle)->charInstance);
     // type: value animCharInstance
     if (static_cast<int32_t>(value) == 0)
     {
@@ -222,8 +226,9 @@ TMB_ROUTINE(0x1be628, "animationGetLastFrame__FR11_animHandle", leaf, v0)
 // animationIsRunning(_animHandle &)
 TMB_ROUTINE(0x1be660, "animationIsRunning__FR11_animHandle", leaf, v0)
 {
+    const uint32_t animHandle = call.arg(0);
     // type: a0 AnimHandle
-    const int32_t value = std::bit_cast<int32_t>(as<AnimHandle>(call.arg(0))->charInstance);
+    const int32_t value = std::bit_cast<int32_t>(as<AnimHandle>(animHandle)->charInstance);
     if (static_cast<int32_t>(value) == 0)
     {
         call.ret(0u);
@@ -247,8 +252,9 @@ TMB_ROUTINE(0x1be660, "animationIsRunning__FR11_animHandle", leaf, v0)
 // animationSetTotalRunTime(_animHandle &, float)
 TMB_ROUTINE(0x1be680, "animationSetTotalRunTime__FR11_animHandlef", leaf, v0)
 {
+    const uint32_t animHandle = call.arg(0);
     // type: a0 AnimHandle
-    const int32_t value = std::bit_cast<int32_t>(as<AnimHandle>(call.arg(0))->charInstance);
+    const int32_t value = std::bit_cast<int32_t>(as<AnimHandle>(animHandle)->charInstance);
     // type: value animCharInstance
     if (static_cast<int32_t>(value) == 0)
     {
@@ -259,10 +265,10 @@ TMB_ROUTINE(0x1be680, "animationSetTotalRunTime__FR11_animHandlef", leaf, v0)
     else
     {
         // type: a0 AnimHandle
-        const int16_t value2 = std::bit_cast<int16_t>(as<AnimHandle>(call.arg(0))->index);
+        const int16_t value2 = std::bit_cast<int16_t>(as<AnimHandle>(animHandle)->index);
         const int32_t value3 = std::bit_cast<int32_t>(as<animCharInstance>(value)->animTable);
         // type: a0 AnimHandle
-        const int32_t value4 = std::bit_cast<int32_t>(as<AnimHandle>(call.arg(0))->animation);
+        const int32_t value4 = std::bit_cast<int32_t>(as<AnimHandle>(animHandle)->animation);
         const int32_t value5 = call.read<int32_t>((value3 + (static_cast<uint32_t>(static_cast<int32_t>(value2)) << 2)) + 0x8u);
         // type: value5 animation
         // type: value4 animControlNode
@@ -286,8 +292,9 @@ TMB_ROUTINE(0x1be680, "animationSetTotalRunTime__FR11_animHandlef", leaf, v0)
 // animationGetTotalRunTime(_animHandle &)
 TMB_ROUTINE(0x1be6c0, "animationGetTotalRunTime__FR11_animHandle", leaf, v0)
 {
+    const uint32_t animHandle = call.arg(0);
     // type: a0 AnimHandle
-    const int32_t value = std::bit_cast<int32_t>(as<AnimHandle>(call.arg(0))->charInstance);
+    const int32_t value = std::bit_cast<int32_t>(as<AnimHandle>(animHandle)->charInstance);
     // type: value animCharInstance
     if (static_cast<int32_t>(value) == 0)
     {
@@ -327,8 +334,9 @@ TMB_ROUTINE(0x1be6c0, "animationGetTotalRunTime__FR11_animHandle", leaf, v0)
 // animationGetFrameAtPercent(_animHandle &, float)
 TMB_ROUTINE(0x1be708, "animationGetFrameAtPercent__FR11_animHandlef", leaf, v0)
 {
+    const uint32_t animHandle = call.arg(0);
     // type: a0 AnimHandle
-    const int32_t value = std::bit_cast<int32_t>(as<AnimHandle>(call.arg(0))->charInstance);
+    const int32_t value = std::bit_cast<int32_t>(as<AnimHandle>(animHandle)->charInstance);
     // type: value animCharInstance
     if (static_cast<int32_t>(value) == 0)
     {
@@ -364,9 +372,10 @@ TMB_ROUTINE(0x1be708, "animationGetFrameAtPercent__FR11_animHandlef", leaf, v0)
 // animationSetIterations(_animHandle &, unsigned short)
 TMB_ROUTINE(0x1be748, "animationSetIterations__FR11_animHandleUs", leaf, v0)
 {
+    const uint32_t animHandle = call.arg(0);
     // type: a0 AnimHandle
     const uint32_t arg1 = call.arg(1);
-    const int32_t value = std::bit_cast<int32_t>(as<AnimHandle>(call.arg(0))->charInstance);
+    const int32_t value = std::bit_cast<int32_t>(as<AnimHandle>(animHandle)->charInstance);
     if (static_cast<int32_t>(value) == 0)
     {
         call.ret(value);
@@ -544,10 +553,10 @@ TMB_ROUTINE(0x1bdd58, "animationGetCurrentTime__FR11_animHandle", calls, f0)
         call.open64(0x20, {{s0, 0}, {ra, 0x10}});
         {
             f[0] = 0;
-            const uint64_t a0Value = call.reg64(a0);
-            const uint32_t charInstance = as<AnimHandle>(static_cast<uint32_t>(a0Value))->charInstance;
+            const uint64_t animHandle = call.reg64(a0);
+            const uint32_t charInstance = as<AnimHandle>(static_cast<uint32_t>(animHandle))->charInstance;
             call.leave(v0, charInstance);
-            call.leave64(s0, a0Value);
+            call.leave64(s0, animHandle);
         }
         if (call.reg64(v0) == 0)
             return call.close64(0x20, {{ra, 0x10}, {s0, 0}});
@@ -798,12 +807,13 @@ TMB_ROUTINE(0x1bff80, "_GLOBAL_$I$blendStack", calls, none)
 // animation (+0).
 TMB_ROUTINE(0x1be3a0, "animationResetSpeed__FR11_animHandle", calls, none)
 {
+    const uint32_t animHandle = call.arg(0);
     enum
     {
         at = 1, v0 = 2, a0 = 4
     };
     constexpr uint32_t kSetSpeed = 0x1be2e0, kOne = 0x3f800000;
-    call.leave(v0, as<AnimHandle>(call.reg(a0))->charInstance);
+    call.leave(v0, as<AnimHandle>(animHandle)->charInstance);
     if (call.reg64(v0) == 0)
         return;
     call.leave(at, kOne);
@@ -932,7 +942,6 @@ animation:
             const uint32_t v0Value2 = (word & 0xfffc007fu) | a1Value;
             as<animCharInstance>(instances)->flags = v0Value2;
             const uint32_t count2 = as<animmgr>(call.reg(a3))->count;
-            call.leave(v0, v0Value2);
             call.leave(v1, count2);
             call.leave(a0, instances);
             call.leave(a1, a1Value);
@@ -1140,10 +1149,10 @@ TMB_ROUTINE(0x1bf728, "animationAddToActiveTree__FR11_animHandle", calls, none)
     {
         call.open64(0x40, {{s1, 0x20}, {ra, 0x30}, {s0, 0x10}});
         {
-            const uint64_t a0Value = call.reg64(a0);
-            const uint32_t charInstance = as<AnimHandle>(static_cast<uint32_t>(a0Value))->charInstance;
+            const uint64_t animHandle = call.reg64(a0);
+            const uint32_t charInstance = as<AnimHandle>(static_cast<uint32_t>(animHandle))->charInstance;
             call.leave(s0, charInstance);
-            call.leave64(s1, a0Value);
+            call.leave64(s1, animHandle);
         }
         if (call.reg64(s0) == 0)
             return call.close64(0x40, {{s1, 0x20}, {s0, 0x10}});
@@ -1836,11 +1845,11 @@ TMB_ROUTINE(0x1be508, "animationSetDirection__FR11_animHandleb", calls, none)
     {
         call.open64(0x30, {{s1, 0x10}, {s0, 0}, {ra, 0x20}});
         {
-            const uint64_t a0Value = call.reg64(a0);
-            const uint32_t charInstance = as<AnimHandle>(static_cast<uint32_t>(a0Value))->charInstance;
+            const uint64_t animHandle = call.reg64(a0);
+            const uint32_t charInstance = as<AnimHandle>(static_cast<uint32_t>(animHandle))->charInstance;
             const uint64_t a1Value = call.reg64(a1);
             call.leave(v0, charInstance);
-            call.leave64(s0, a0Value);
+            call.leave64(s0, animHandle);
             call.leave64(s1, a1Value);
         }
         if (call.reg64(v0) == 0)
@@ -1933,7 +1942,6 @@ TMB_ROUTINE(0x1bfd18, "animationInitialize__FP10_animationP17_animCharInstancei"
             const uint32_t controlNodes = as<animCharInstance>(static_cast<uint32_t>(a1Value))->controlNodes;
             const uint64_t a1Value2 = 0xfffffffffffc007full;
             const uint32_t s0Value = controlNodes + call.reg(v0);
-            call.leave(v1, controlNodes);
             call.leave(a0, 0x3ffff);
             call.leave64(a1, a1Value2);
             call.leave(a2, 0x3ff80);
@@ -3854,7 +3862,6 @@ counted:
         const uint64_t a0Value2 = call.reg64(a0);
         const uint32_t v0Value3 = call.reg(a0) - static_cast<uint32_t>(a0Value2);
         call.leave(v0, v0Value3);
-        call.leave64(v1, a0Value2);
     }
 elapsed:
     call.leave(v1, call.reg(v0) >> 1);

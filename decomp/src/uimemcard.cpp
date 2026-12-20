@@ -116,11 +116,12 @@ TMB_WAITS(0x19f960);
 // unless it is less).
 TMB_ROUTINE(0x1a3b50, "setMaxSelect__9UiMemCardi", leaf, none)
 {
+    const uint32_t uiMemCard = call.arg(0);
     enum
     {
         v0 = 2, v1 = 3, a1 = 5
     };
-    const uint32_t self = call.arg(0);
+    const uint32_t self = uiMemCard;
     const int32_t current = std::bit_cast<int32_t>(as<UiMemCard>(self)->selectionValue);
     as<UiMemCard>(self)->selectionCount = call.arg(1);
     const bool below = static_cast<int64_t>(current) < static_cast<int64_t>(call.arg64(1));
@@ -144,10 +145,10 @@ TMB_ROUTINE(0x1a3b68, "setButtonPrompt__9UiMemCardPCc", calls, none)
     {
         call.open64(0x20, {{s0, 0}, {ra, 0x10}});
         {
-            const uint64_t a0Value = call.reg64(a0);
-            const uint32_t a0Value2 = static_cast<uint32_t>(a0Value) + 0x168;
+            const uint64_t uiMemCard = call.reg64(a0);
+            const uint32_t a0Value2 = static_cast<uint32_t>(uiMemCard) + 0x168;
             call.leave(a0, a0Value2);
-            call.leave64(s0, a0Value);
+            call.leave64(s0, uiMemCard);
         }
         if (call.callGuest(8, memo_kStrcpy, kCopied))
             return;
@@ -469,7 +470,6 @@ TMB_ROUTINE(0x19f408, "calcCurSaveSize__9UiMemCard", calls, none)
         {
             const uint32_t self = call.reg(s0);
             const uint32_t size = as<UiMemCard>(self)->saveSize + 2;
-            call.leave(a0, 1);
             call.leave(v1, std::bit_cast<int32_t>(as<UiMemCard>(self)->saveKind));
             as<UiMemCard>(self)->saveSize = size;
         }
@@ -488,7 +488,6 @@ TMB_ROUTINE(0x19f408, "calcCurSaveSize__9UiMemCard", calls, none)
         if (exists)
         {
             const uint32_t size = as<UiMemCard>(self)->saveSize + 2;
-            call.leave(v1, std::bit_cast<int32_t>(as<UiMemCard>(self)->saveKind));
             as<UiMemCard>(self)->saveSize = size;
         }
         {
@@ -1035,7 +1034,6 @@ sized:
             }
             goto done;
         }
-        call.leave(v0, 3);
         const int32_t needed = static_cast<int32_t>(as<UiMemCard>(self)->cardRoom - as<UiMemCard>(self)->saveSize);
         const int32_t room = as<UiMemCardDoStandardAccessChecksFrame>(call.sp())->room;
         call.leave(v0, needed);
@@ -1055,7 +1053,6 @@ sized:
         }
         if (field == 0)
         {
-            call.leave(v0, 2);
             const bool two = call.reg64(s2) == 2;
             call.leave(v0, 1);
             if (!two)
@@ -3174,7 +3171,6 @@ TMB_ROUTINE(0x1a2e78, "askToSaveEndurance__9UiMemCard", calls, none)
                 const uint32_t v1Value = sdata->shell + 0x18000;
                 // type: v1Value ShellInfo 0x18000
                 fieldAt<&ShellInfo::unlockPending>(v1Value + 0x2188) = 0;
-                call.leave(v0, 0x18000);
                 call.leave(v1, v1Value);
             }
         }
@@ -4565,7 +4561,6 @@ checkChosen:
         const uint32_t game7 = sdata->game;
         as<UiMemCard>(call.reg(s0))->gameLoaded = call.reg(t3);
         const uint32_t a1Value4 = game7 + call.reg(t2);
-        call.leave64(v0, v0Value14);
         call.leave(v1, game7);
         call.leave(a0, a0Value5);
         call.leave(a1, a1Value4);
@@ -7000,7 +6995,6 @@ promptMtap:
         const uint32_t v0Value9 = static_cast<int64_t>(0ull) < 4;
         call.leave(v0, v0Value9);
         call.leave(v1, sLOTS_984);
-        call.leave(a0, sym::PROMPT_982.address);
         call.leave(a1, a1Value2);
         call.leave(s0, 0);
         call.leave(s1, s1Value);
@@ -7480,7 +7474,6 @@ findButton40:
         const uint64_t a0Value12 = wide(a0Value11) << 32;
         const uint64_t a1Value13 = a1Value12 | a0Value12;
         as<UiMemCardSaveGlobalDataFrame>(call.sp())->globalWord40 = a1Value13;
-        call.leave(v0, v0Value27);
         call.leave(v1, 0);
         call.leave64(a0, a0Value12);
         call.leave64(a1, a1Value13);
@@ -7528,7 +7521,6 @@ findButton160:
         const uint64_t a0Value15 = wide(a0Value14) << 33;
         const uint64_t a1Value19 = a1Value18 | a0Value15;
         as<UiMemCardSaveGlobalDataFrame>(call.sp())->globalWord40 = a1Value19;
-        call.leave(v0, v0Value32);
         call.leave(v1, 0);
         call.leave64(a0, a0Value15);
         call.leave64(a1, a1Value19);
@@ -7576,7 +7568,6 @@ findButton180:
         const uint64_t a0Value18 = wide(a0Value17) << 34;
         const uint64_t a1Value25 = a1Value24 | a0Value18;
         as<UiMemCardSaveGlobalDataFrame>(call.sp())->globalWord40 = a1Value25;
-        call.leave(v0, v0Value37);
         call.leave(v1, 0);
         call.leave64(a0, a0Value18);
         call.leave64(a1, a1Value25);
@@ -7624,7 +7615,6 @@ findButton1c0:
         const uint64_t a0Value21 = wide(a0Value20) << 35;
         const uint64_t a1Value31 = a1Value30 | a0Value21;
         as<UiMemCardSaveGlobalDataFrame>(call.sp())->globalWord40 = a1Value31;
-        call.leave(v0, v0Value42);
         call.leave(v1, 0);
         call.leave64(a0, a0Value21);
         call.leave64(a1, a1Value31);
@@ -7673,10 +7663,6 @@ findButton1e0:
         const uint64_t v1Value21 = wide(v1Value20) << 36;
         const uint64_t a1Value37 = a1Value36 | v1Value21;
         as<UiMemCardSaveGlobalDataFrame>(call.sp())->globalWord40 = a1Value37;
-        call.leave(v0, v0Value47);
-        call.leave64(v1, v1Value21);
-        call.leave64(a0, a0Value22);
-        call.leave64(a1, a1Value37);
         call.leave(a3, a3Value10);
         call.leave(t0, 0);
         call.leave64(t1, a2Value11);
@@ -7725,9 +7711,6 @@ copyBytes:
         const uint64_t a2Value14 = a2Value13 | 0x7ffull;
         const uint64_t a2Value15 = a2Value14 << 16;
         const uint64_t a2Value16 = a2Value15 | 0xffffull;
-        call.leave64(v0, v0Value50);
-        call.leave64(v1, v1Value24);
-        call.leave64(a0, a0Value27);
         call.leave(a1, a1Value39);
         call.leave64(a2, a2Value16);
         call.leave(t0, 0);
@@ -7778,8 +7761,6 @@ packBits27:
         const uint64_t a3Value14 = a3Value13 | 0xffffull;
         const uint64_t a3Value15 = a3Value14 << 16;
         const uint64_t a3Value16 = a3Value15 | 0xffffull;
-        call.leave64(v0, v0Value61);
-        call.leave64(v1, v1Value27);
         call.leave(a1, a1Value41);
         call.leave64(a2, a2Value17);
         call.leave64(a3, a3Value16);
@@ -8316,9 +8297,6 @@ loadOk:
         const uint64_t v0Value13 = v0Value12 << 32;
         const uint64_t v0Value14 = static_cast<uint64_t>(static_cast<int64_t>(v0Value13) >> 32);
         element<&TheGame::controls>(a0Value6 + 0x6664) = static_cast<uint32_t>(v0Value14);
-        call.leave64(v0, v0Value14);
-        call.leave64(v1, v1Value16);
-        call.leave(a0, a0Value6);
     }
 settingsCommon:
     {
@@ -8352,8 +8330,6 @@ settingsCommon:
         const uint64_t v0Value22 = v0Value21 << 32;
         const uint64_t v0Value23 = static_cast<uint64_t>(static_cast<int64_t>(v0Value22) >> 32);
         fieldAt<&ShellInfo::musicVolume>(a0Value8 + 0x2170) = static_cast<uint32_t>(v0Value23);
-        call.leave64(v0, v0Value23);
-        call.leave64(v1, v1Value22);
         call.leave(a0, a0Value8);
         call.leave(a1, a1Value4);
         call.leave(t0, shell2);
@@ -8399,7 +8375,6 @@ dataBit1:
         const uint32_t t3Value = call.sp() + offsetof(UiMemCardLoadGlobalDataFrame, storyMovie1Mask);
         const uint32_t t2Value = call.sp() + offsetof(UiMemCardLoadGlobalDataFrame, storyMovie2Mask);
         const uint32_t t1Value = call.sp() + offsetof(UiMemCardLoadGlobalDataFrame, storyMovie3Mask);
-        call.leave64(v0, v0Value31);
         call.leave(a3, a3Value);
         call.leave(t1, t1Value);
         call.leave(t2, t2Value);
@@ -8451,7 +8426,6 @@ copyBytes:
         const uint64_t v0Value37 = call.reg64(v0) | 0xa220ull;
         const uint32_t v1Value26 = call.reg(t0) + static_cast<uint32_t>(v0Value37);
         // type: v1Value26 ShellInfo 0x1a220
-        call.leave64(v0, v0Value37);
         call.leave(v1, v1Value26);
         call.leave(a0, 0xf);
         call.leave(a1, 1);
@@ -8496,7 +8470,6 @@ button160:
         const uint64_t v0Value41 = call.reg64(v0) | 0xa220ull;
         const uint32_t v1Value27 = call.reg(t0) + static_cast<uint32_t>(v0Value41);
         // type: v1Value27 ShellInfo 0x1a220
-        call.leave64(v0, v0Value41);
         call.leave(v1, v1Value27);
         call.leave(a0, 0xf);
         call.leave(a1, 1);
@@ -8541,7 +8514,6 @@ button180:
         const uint64_t v0Value45 = call.reg64(v0) | 0xa220ull;
         const uint32_t v1Value28 = call.reg(t0) + static_cast<uint32_t>(v0Value45);
         // type: v1Value28 ShellInfo 0x1a220
-        call.leave64(v0, v0Value45);
         call.leave(v1, v1Value28);
         call.leave(a0, 0xf);
         call.leave(a1, 1);
@@ -8586,7 +8558,6 @@ button1c0:
         const uint64_t v0Value49 = call.reg64(v0) | 0xa220ull;
         const uint32_t v1Value29 = call.reg(t0) + static_cast<uint32_t>(v0Value49);
         // type: v1Value29 ShellInfo 0x1a220
-        call.leave64(v0, v0Value49);
         call.leave(v1, v1Value29);
         call.leave(a0, 0xf);
         call.leave(a1, 1);
@@ -8631,7 +8602,6 @@ button1e0:
         const uint64_t v0Value53 = call.reg64(v0) | 0xa220ull;
         const uint32_t v1Value30 = call.reg(t0) + static_cast<uint32_t>(v0Value53);
         // type: v1Value30 ShellInfo 0x1a220
-        call.leave64(v0, v0Value53);
         call.leave(v1, v1Value30);
         call.leave(a0, 0xf);
         call.leave(a1, 1);
@@ -8931,7 +8901,6 @@ checked:
         const uint32_t t7Value = call.sp() + offsetof(UiMemCardSaveGameDataFrame, storyMovie2Mask);
         const uint32_t s0Value2 = call.sp() + offsetof(UiMemCardSaveGameDataFrame, storyMovie3Mask);
         const uint32_t s1Value = call.sp() + offsetof(UiMemCardSaveGameDataFrame, globalWord0);
-        call.leave64(v0, v0Value3);
         call.leave(v1, 0);
         call.leave(a0, 0);
         call.leave(a1, a1Value3);
@@ -8985,7 +8954,6 @@ findButton40:
         const uint64_t a0Value4 = wide(a0Value3) << 32;
         const uint64_t a1Value10 = a1Value9 | a0Value4;
         as<UiMemCardSaveGameDataFrame>(call.sp())->globalWord40 = a1Value10;
-        call.leave(v0, v0Value8);
         call.leave(v1, 0);
         call.leave64(a0, a0Value4);
         call.leave64(a1, a1Value10);
@@ -9033,7 +9001,6 @@ findButton160:
         const uint64_t a0Value7 = wide(a0Value6) << 33;
         const uint64_t a1Value16 = a1Value15 | a0Value7;
         as<UiMemCardSaveGameDataFrame>(call.sp())->globalWord40 = a1Value16;
-        call.leave(v0, v0Value13);
         call.leave(v1, 0);
         call.leave64(a0, a0Value7);
         call.leave64(a1, a1Value16);
@@ -9081,7 +9048,6 @@ findButton180:
         const uint64_t a0Value10 = wide(a0Value9) << 34;
         const uint64_t a1Value22 = a1Value21 | a0Value10;
         as<UiMemCardSaveGameDataFrame>(call.sp())->globalWord40 = a1Value22;
-        call.leave(v0, v0Value18);
         call.leave(v1, 0);
         call.leave64(a0, a0Value10);
         call.leave64(a1, a1Value22);
@@ -9129,7 +9095,6 @@ findButton1c0:
         const uint64_t a0Value13 = wide(a0Value12) << 35;
         const uint64_t a1Value28 = a1Value27 | a0Value13;
         as<UiMemCardSaveGameDataFrame>(call.sp())->globalWord40 = a1Value28;
-        call.leave(v0, v0Value23);
         call.leave(v1, 0);
         call.leave64(a0, a0Value13);
         call.leave64(a1, a1Value28);
@@ -9203,8 +9168,6 @@ findButton1e0:
         const uint64_t v0Value30 = v0Value29 << 2;
         const uint64_t a2Value13 = call.reg64(a2) | v0Value30;
         as<UiMemCardSaveGameDataFrame>(call.sp())->globalWord0 = a2Value13;
-        call.leave64(v0, v0Value30);
-        call.leave64(a2, a2Value13);
     }
 copyBytes:
     {
@@ -9252,9 +9215,6 @@ copyBytes:
         const uint64_t a3Value7 = a3Value6 | 0xffffull;
         const uint64_t a3Value8 = a3Value7 << 16;
         const uint64_t a3Value9 = a3Value8 | 0xffffull;
-        call.leave64(v0, v0Value33);
-        call.leave64(v1, v1Value16);
-        call.leave64(a0, a0Value25);
         call.leave(a1, a1Value32);
         call.leave64(a2, a2Value15);
         call.leave64(a3, a3Value9);
@@ -9358,10 +9318,6 @@ spLevel:
         const uint64_t v0Value44 = v0Value43 << 11;
         const uint64_t a0Value31 = a0Value30 | v0Value44;
         as<UiMemCardSaveGameDataFrame>(call.sp())->spWord0 = a0Value31;
-        call.leave64(v0, v0Value44);
-        call.leave(v1, v1Value21);
-        call.leave64(a0, a0Value31);
-        call.leave64(a1, a1Value34);
     }
 spFields:
     {
@@ -9485,10 +9441,6 @@ spFields:
         const uint64_t v0Value65 = v0Value64 << 37;
         const uint64_t v1Value39 = v1Value38 | v0Value65;
         as<UiMemCardSaveGameDataFrame>(call.sp())->spWord0 = v1Value39;
-        call.leave64(v0, v0Value65);
-        call.leave64(v1, v1Value39);
-        call.leave(a0, vehicle6);
-        call.leave64(a1, a1Value39);
         call.leave(a2, 0);
         call.leave(a3, a3Value12);
         call.leave(t0, t0Value3);
@@ -9566,10 +9518,6 @@ coopLevel:
         const uint64_t v0Value69 = level2 & 0x1full;
         const uint64_t v1Value43 = v1Value42 | v0Value69;
         as<UiMemCardSaveGameDataFrame>(call.sp())->coopWord0 = v1Value43;
-        call.leave64(v0, v0Value69);
-        call.leave64(v1, v1Value43);
-        call.leave(a0, a0Value35);
-        call.leave(a1, 0xffffffe0u);
     }
 coopFields:
     {
@@ -9678,11 +9626,6 @@ coopFields:
         const uint64_t v0Value88 = v0Value87 << 5;
         const uint64_t a0Value49 = a0Value48 | v0Value88;
         as<UiMemCardSaveGameDataFrame>(call.sp())->coopWord8 = a0Value49;
-        call.leave64(v0, v0Value88);
-        call.leave(v1, vehicle12);
-        call.leave64(a0, a0Value49);
-        call.leave64(a1, a1Value46);
-        call.leave(a2, 0xfffffffdu);
         call.leave(t0, 0xfffffffbu);
         call.leave(t1, 0);
         call.leave(t2, 0xffffffdfu);

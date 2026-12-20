@@ -26,23 +26,24 @@ using tmb::decomp::records::AudioDec;
 // audioDecBeginPut(P8AudioDecPPUcPiT1T2)
 TMB_ROUTINE(0x200cf0, "audioDecBeginPut__FP8AudioDecPPUcPiT1T2", leaf, v0)
 {
+    const uint32_t audioDec = call.arg(0);
     // type: a0 AudioDec
     const uint64_t arg64_0 = call.arg64(0);
-    const int32_t value = std::bit_cast<int32_t>(as<AudioDec>(call.arg(0))->state);
+    const int32_t value = std::bit_cast<int32_t>(as<AudioDec>(audioDec)->state);
     if (static_cast<int32_t>(value) != 0)
     {
-        const int32_t value2 = std::bit_cast<int32_t>(as<AudioDec>(call.arg(0))->size);
-        const int32_t value3 = std::bit_cast<int32_t>(as<AudioDec>(call.arg(0))->count);
-        const int32_t value4 = std::bit_cast<int32_t>(as<AudioDec>(call.arg(0))->put);
+        const int32_t value2 = std::bit_cast<int32_t>(as<AudioDec>(audioDec)->size);
+        const int32_t value3 = std::bit_cast<int32_t>(as<AudioDec>(audioDec)->count);
+        const int32_t value4 = std::bit_cast<int32_t>(as<AudioDec>(audioDec)->put);
         const bool isLess = static_cast<int64_t>(static_cast<int32_t>((value2 - value4))) < static_cast<int64_t>(static_cast<int32_t>((value2 - value3)));
-        const int32_t value5 = std::bit_cast<int32_t>(as<AudioDec>(call.arg(0))->data);
+        const int32_t value5 = std::bit_cast<int32_t>(as<AudioDec>(audioDec)->data);
         if (static_cast<int32_t>(static_cast<uint32_t>(isLess)) != 0)
         {
             as<IntCell>(call.arg(2))->value = std::bit_cast<uint32_t>(static_cast<int32_t>(static_cast<int32_t>((value2 - value4))));
             as<PtrCell>(call.arg(1))->value = std::bit_cast<uint32_t>(static_cast<int32_t>(static_cast<int32_t>((value5 + value4))));
-            const int32_t value6 = std::bit_cast<int32_t>(as<AudioDec>(call.arg(0))->put);
-            const int32_t value7 = std::bit_cast<int32_t>(as<AudioDec>(call.arg(0))->size);
-            const int32_t value8 = std::bit_cast<int32_t>(as<AudioDec>(call.arg(0))->data);
+            const int32_t value6 = std::bit_cast<int32_t>(as<AudioDec>(audioDec)->put);
+            const int32_t value7 = std::bit_cast<int32_t>(as<AudioDec>(audioDec)->size);
+            const int32_t value8 = std::bit_cast<int32_t>(as<AudioDec>(audioDec)->data);
             as<PtrCell>(call.arg(3))->value = std::bit_cast<uint32_t>(static_cast<int32_t>(static_cast<int32_t>(value8)));
             as<IntCell>(call.arg(4))->value = std::bit_cast<uint32_t>(static_cast<int32_t>(static_cast<int32_t>(((value2 - value3) - (value7 - value6)))));
             call.ret(((value2 - value3) - (value7 - value6)));

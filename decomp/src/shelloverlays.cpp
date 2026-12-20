@@ -710,7 +710,6 @@ TMB_ROUTINE(0x167278, "wonLevelOverlay__Fv", calls, none)
     const auto end = [&] {
         {
             const uint32_t v1Value = call.reg(a2) + 0x18000u;
-            call.leave(v0, 0x18000);
             call.leave(v1, v1Value);
             call.leave(a1, 1);
         }
@@ -858,7 +857,6 @@ TMB_ROUTINE(0x167278, "wonLevelOverlay__Fv", calls, none)
             {
                 const uint32_t v0Value3 = call.reg(a2) + 0x18000;
                 const uint32_t result = as<UiMemCard>(v0Value3 + 0x1ec0)->result;
-                call.leave(v0, v0Value3);
                 call.leave(v1, result);
                 call.leave(a0, 1);
             }
@@ -1822,7 +1820,6 @@ TMB_ROUTINE(0x166590, "lostLevelOverlay__Fv", calls, none)
                 const uint32_t v0Value2 = call.reg(a2) + call.reg(s0);
                 // type: v0Value2 ShellInfo 0x18000
                 const uint32_t result = element<&ShellInfo::memCardUi>(v0Value2 + 0x1ec0).result;
-                call.leave(v0, v0Value2);
                 call.leave(v1, result);
             }
             const bool again = call.reg64(v1) != call.reg64(s1);
@@ -1989,7 +1986,6 @@ TMB_ROUTINE(0x166590, "lostLevelOverlay__Fv", calls, none)
         [[fallthrough]];
     case kLives:
         call.leave(a2, sdata->shell);
-        call.leave(v0, 0x10000);
     lives:
         {
             const uint32_t v0Value7 = call.reg(a2) + draf_shelloverlaysShellPart;
@@ -2843,8 +2839,6 @@ deathShareOf:
         f[1] = bozo::fsub(ctx, f[1], f[0]);
         f[2] = bozo::fmul(ctx, f[1], f[2]);
         f[0] = bozo::fadd(ctx, f[5], f[4]);
-        call.leave(v0, deaths2);
-        call.leave(v1, v1Value8);
     }
 average:
     {
@@ -2948,7 +2942,6 @@ place:
         call.write<uint32_t>(v0Value14, call.reg(t6));
         call.write<uint32_t>(call.reg(a1), f[0]);
         const uint32_t a1Value3 = call.reg(a1) + 4;
-        call.leave(v0, v0Value14);
         call.leave(v1, v1Value12);
         call.leave(a0, a0Value5);
         call.leave(a1, a1Value3);
@@ -4419,7 +4412,6 @@ notQuit:
         fieldAt<&ShellInfo::gameRunning>(v1Value4 + 0x2380) = 0;
         // type: v1Value4 ShellInfo 0x18000
         fieldAt<&ShellInfo::stayInGame>(v1Value4 + 0x2384) = 0;
-        call.leave64(v0, v0Value11);
         call.leave(v1, v1Value4);
     }
 restarted:
@@ -5758,7 +5750,6 @@ toCap:
         const uint64_t v0Value9 = call.reg64(v0) | 0x8000ull;
         const uint64_t s2Value2 = call.reg64(s2);
         const uint32_t v1Value7 = call.reg(t4) + static_cast<uint32_t>(v0Value9);
-        call.leave64(v0, v0Value9);
         call.leave(v1, v1Value7);
         call.leave64(a1, s2Value2);
         call.leave64(a2, s3Value);
@@ -6313,7 +6304,6 @@ notQuit:
         fieldAt<&ShellInfo::gameRunning>(v1Value12 + 0x2380) = 0;
         // type: v1Value12 ShellInfo 0x18000
         fieldAt<&ShellInfo::stayInGame>(v1Value12 + 0x2384) = 0;
-        call.leave64(v0, v0Value33);
         call.leave(v1, v1Value12);
     }
 restarted:
@@ -6681,7 +6671,6 @@ toItem13:
         goto toItem14;
     {
         as<SelectNextMultPlayBattleLevelFrame>(call.sp())->item13Text = 0x4e8578u;
-        call.leave(v0, 0x4e8578u);
     }
 toItem14:
     // type: t0 GameData 0x2117e8
@@ -8106,8 +8095,6 @@ lossesHeader:
 rowColor:
     {
         const uint32_t s1Value = call.sp() + offsetof(PauseLevelOverlayFrame, numberText);
-        call.leave(v0, 0x440000);
-        call.leave(v1, 0x500000);
         call.leave(s1, s1Value);
         call.leave(s5, 0x4fad98u);
         call.leave(fp, sym::carNames.address);
@@ -9157,7 +9144,6 @@ frameDone:
         const uint32_t v1Value13 = call.reg(v1) + static_cast<uint32_t>(v0Value20);
         const uint64_t a0Value3 = call.reg64(sp);
         const uint64_t s6Value = call.reg64(s6);
-        call.leave64(v0, v0Value20);
         call.leave(v1, v1Value13);
         call.leave64(a0, a0Value3);
         call.leave(a1, 1);

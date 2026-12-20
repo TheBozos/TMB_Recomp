@@ -464,7 +464,6 @@ cleared:
         as<VehicleSkidmarkUpdateVehicleSkidmarksFrame>(call.sp())->sprayOffset = v0Value;
         const uint32_t s6Value = call.sp() + offsetof(VehicleSkidmarkUpdateVehicleSkidmarksFrame, effectOffsetX);
         const uint32_t s4Value = call.sp() + offsetof(VehicleSkidmarkUpdateVehicleSkidmarksFrame, tire2Spray);
-        call.leave(v0, v0Value);
         call.leave(s3, 2);
         call.leave(s4, s4Value);
         call.leave(s5, 8);
@@ -922,7 +921,6 @@ splashStartLoaded:
         // splashMatForTire_801;
         const uint32_t s4Value2 = v1Value4 + call.sp();
         const uint32_t s2Value3 = v1Value4 + sym::splashMatForTire_801.address;
-        call.leave(v0, sym::splashMatForTire_801.address);
         call.leave(v1, v1Value4);
         call.leave(s2, s2Value3);
         call.leave(s4, s4Value2);
@@ -1546,7 +1544,6 @@ back3:
         // type: v0Value12 TheGame 0x188000
         const uint32_t v0Value13 = v0Value12 + call.reg(s4);
         element<&TheGame::skidMarkForward>(v0Value13 + 0x5d34) = 0;
-        call.leave(v0, v0Value13);
         call.leave(a1, game11);
     }
 fillMark:
@@ -2391,7 +2388,6 @@ matrixRow:
         as<SkidMarksDrawFrame>(call.sp())->marks = v0Value5;
         const uint32_t v0Value6 = v0Value5 + 0x7708;
         as<SkidMarksDrawFrame>(call.sp())->nextLinks = v0Value6;
-        call.leave(v0, v0Value6);
         call.leave(t1, t1Value);
     }
 batch:
@@ -2509,8 +2505,6 @@ startBatch:
         const uint32_t fpValue = call.reg(s6) + static_cast<uint32_t>(v0Value11);
         const uint64_t t8Value = 0x6c010000ull | 0x8000ull;
         const uint32_t a3Value = call.reg(t1) + 4;
-        call.leave64(v0, v0Value11);
-        call.leave(v1, v1Value6);
         call.leave(a3, a3Value);
         call.leave(s7, s7Value);
         call.leave64(t8, t8Value);
@@ -2541,7 +2535,6 @@ mark:
         const uint32_t t1Value4 = call.reg(t1) + 0x18;
         const uint32_t a0Value4 = call.reg(s4) << 2;
         call.leave(v0, v0Value13);
-        call.leave64(v1, v1Value7);
         call.leave(a0, a0Value4);
         call.leave(a1, a1Value6);
         call.leave(a2, a2Value);
@@ -2587,9 +2580,6 @@ index:
         const uint32_t t1Value6 = call.reg(t1) + 4;
         const uint32_t t4Value = alphaIndices + call.reg(a0);
         const uint32_t s0Value = kMaxAge;
-        call.leave(v0, 0x440000);
-        call.leave(v1, v1Value9);
-        call.leave(a1, alphaIndices);
         call.leave(a3, a3Value4);
         call.leave(t0, 3);
         call.leave(t1, t1Value6);
@@ -2659,7 +2649,6 @@ color:
         const uint32_t next2 = as<IlnkList>(call.reg(v0) - 0x8)->next;
         call.write<uint32_t>(call.reg(a3) - 0x4, call.reg(a0));
         const uint32_t a3Value6 = call.reg(a3) + 4;
-        call.leave(v1, v1Value15);
         call.leave(a1, a1Value8);
         call.leave(a2, 0x10000000);
         call.leave(a3, a3Value6);

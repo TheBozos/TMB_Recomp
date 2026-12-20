@@ -68,8 +68,9 @@ using tmb::decomp::records::FinalBoss;
 // Vehicle::vehicleDecrementTurbo()
 TMB_ROUTINE(0x1aaa58, "vehicleDecrementTurbo__7Vehicle", leaf, v0)
 {
+    const uint32_t vehicle = call.arg(0);
     // type: a0 Vehicle
-    const int8_t value = std::bit_cast<int8_t>(as<Vehicle>(call.arg(0))->flags488Byte3);
+    const int8_t value = std::bit_cast<int8_t>(as<Vehicle>(vehicle)->flags488Byte3);
     if (static_cast<int32_t>(static_cast<uint32_t>(static_cast<int32_t>(value))) == 0)
     {
         call.ret(static_cast<uint32_t>(static_cast<int32_t>(value)));
@@ -437,7 +438,8 @@ TMB_ROUTINE(0x1ae268, "vehicleSlowDown__7Vehiclef", leaf, none)
 // void Vehicle::vehicleStunCar(int time): the stun time (+0x464, counted down by vehicleCheckStun) set.
 TMB_ROUTINE(0x1af4b8, "vehicleStunCar__7Vehiclei", leaf, none)
 {
-    as<Vehicle>(call.arg(0))->stunTime = call.arg(1);
+    const uint32_t vehicle = call.arg(0);
+    as<Vehicle>(vehicle)->stunTime = call.arg(1);
 }
 TMB_WAITS(0x1af4b8);
 
@@ -1139,7 +1141,6 @@ TMB_ROUTINE(0x1ab2d0, "vehicleSetCsKlod__7Vehicle", calls, none)
     {
         const uint32_t v0Value2 = call.reg(a1) + 0x1a8000;
         const uint32_t gameMode = fieldAt<&TheGame::gameMode>(v0Value2 + 0x6650);
-        call.leave(v0, v0Value2);
         call.leave(v1, gameMode);
         call.leave(a0, 4);
     }
@@ -1224,7 +1225,6 @@ TMB_ROUTINE(0x1a9548, "vehicleCheckTraction__7Vehicle", leaf, none)
         call.leave(v0, 2);
         if (call.reg(v1) == 2)
         {
-            call.leave(v0, 1);
             as<Vehicle>(vehicle)->lostTraction = 1;
             as<Vehicle>(vehicle)->padDriveByte1 = 1;
             as<Vehicle>(vehicle)->tractionSlip = f[2];
@@ -1553,7 +1553,6 @@ launcher:
                 const uint32_t frameTime = as<Vehicle>(vehicle)->frameTime;
                 const uint32_t v0Value = as<Vehicle>(vehicle)->timeSinceFired + frameTime;
                 as<Vehicle>(vehicle)->timeSinceFired = v0Value;
-                call.leave(v0, v0Value);
                 call.leave(v1, frameTime);
             }
         }
@@ -2229,7 +2228,6 @@ boss:
         return finish();
     {
         const uint32_t game = sdata->game;
-        call.leave(v0, 0x1a8000);
         call.leave(a1, 4);
         call.leave(a0, game + 0x1a8000);
         call.leave(v1, fieldAt<&TheGame::gameMode>(game + 0x1ae650));
@@ -3003,7 +3001,6 @@ noFull:
     {
         const uint32_t padDriveByte72 = as<Vehicle>(call.reg(s0))->padDriveByte7;
         const uint32_t v0Value2 = static_cast<int64_t>(wide(padDriveByte72)) < 2;
-        call.leave(v0, v0Value2);
     }
 pitchUp:
     call.leave64(v0, call.reg64(a0) & 0xffull);
@@ -6854,7 +6851,6 @@ countClock:
         const uint32_t unseenTime = as<Vehicle>(call.reg(s0))->unseenTime;
         const uint32_t v0Value7 = unseenTime + call.reg(v1);
         as<Vehicle>(call.reg(s0))->unseenTime = v0Value7;
-        call.leave(v0, v0Value7);
     }
 updateParts:
     {
@@ -7603,11 +7599,11 @@ TMB_ROUTINE(0x1abfd0, "vehicleCheckFreeHealth__7Vehicle", calls, none)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
     {
-        const uint64_t a0Value = call.reg64(a0);
-        const uint32_t state = as<Vehicle>(static_cast<uint32_t>(a0Value))->state;
+        const uint64_t vehicle = call.reg64(a0);
+        const uint32_t state = as<Vehicle>(static_cast<uint32_t>(vehicle))->state;
         call.leave(v0, state);
         call.leave(v1, 1);
-        call.leave64(a1, a0Value);
+        call.leave64(a1, vehicle);
     }
     if (call.reg64(v0) != call.reg64(v1))
         goto done;
@@ -11546,7 +11542,6 @@ halve:
     {
         const uint32_t v0Value = call.reg(s4) + call.reg(v0);
         const uint32_t s4Value = static_cast<uint32_t>(static_cast<int32_t>(v0Value) >> 1);
-        call.leave(v0, v0Value);
         call.leave(s4, s4Value);
     }
 readKind:
@@ -11980,7 +11975,6 @@ doubleClamp:
     {
         const uint32_t v0Value12 = static_cast<uint32_t>(static_cast<int32_t>(call.reg(v0)) >> 1);
         const uint32_t s4Value4 = v0Value12 + 1;
-        call.leave(v0, v0Value12);
         call.leave(s4, s4Value4);
     }
 loseHealth:
@@ -12187,7 +12181,6 @@ creditAttacker:
     {
         const uint32_t playerIndex = as<Vehicle>(call.reg(s3))->playerIndex;
         const uint32_t s1Value2 = playerIndex + 4;
-        call.leave(v0, playerIndex);
         call.leave(s1, s1Value2);
     }
 recordHit:
@@ -13391,7 +13384,6 @@ notPlayer:
     {
         const uint32_t ai = as<Vehicle>(call.reg(s1))->ai;
         const uint32_t fireMode = as<AiRecord>(ai)->fireMode;
-        call.leave(v0, ai);
         call.leave(v1, fireMode);
     }
 checkCombo:
@@ -18702,7 +18694,6 @@ L1a7f34:
         const uint32_t v1Value2 = f[0];
         const uint32_t node = as<Destructible>(call.reg(v0))->node;
         as<DestructNode>(node)->damagePerStage = v1Value2;
-        call.leave(v0, node);
         call.leave(v1, v1Value2);
     }
 L1a7f5c:

@@ -30,6 +30,7 @@ using tmb::decomp::records::MotionBlurPacket;
 // void MotionBlurAA::setEnable(bool on, int which): stat_enabled[which] = on.
 TMB_ROUTINE(0x1bd318, "setEnable__12MotionBlurAAbi", leaf, none)
 {
+    const uint32_t motionBlurAA = call.arg(0);
     enum
     {
         v0 = 2, a0 = 4, a1 = 5
@@ -37,7 +38,7 @@ TMB_ROUTINE(0x1bd318, "setEnable__12MotionBlurAAbi", leaf, none)
     {
         const uint32_t v0Value = sym::stat_enabled;
         const uint32_t a1Value = (call.reg(a1) << 2) + sym::stat_enabled;
-        element<&GameData::stat_enabled>(a1Value) = call.reg(a0);
+        element<&GameData::stat_enabled>(a1Value) = motionBlurAA;
         call.leave(v0, v0Value);
         call.leave(a1, a1Value);
     }
@@ -49,6 +50,7 @@ TMB_WAITS(0x1bd318);
 // register's FIX field and its blend selectors.
 TMB_ROUTINE(0x1bd2b0, "setAlpha__12MotionBlurAAfi", leaf, none)
 {
+    const uint32_t motionBlurAA = call.arg(0);
     enum
     {
         at = 1, v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6
@@ -62,7 +64,7 @@ TMB_ROUTINE(0x1bd2b0, "setAlpha__12MotionBlurAAfi", leaf, none)
     ctx->fu[1] = k100;
     call.leave(at, k100);
     call.leave(v0, kPacketSize);
-    const uint32_t offset = static_cast<uint32_t>(bozo::mult(ctx->hi, ctx->lo, call.reg(a0), kPacketSize));
+    const uint32_t offset = static_cast<uint32_t>(bozo::mult(ctx->hi, ctx->lo, motionBlurAA, kPacketSize));
     ctx->fu[12] = bozo::fmul(ctx, ctx->fu[12], k128);
     const uint32_t fb1 = offset + sym::fb1Packet;
     const uint32_t fb0 = offset + sym::fb0Packet;

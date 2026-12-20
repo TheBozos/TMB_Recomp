@@ -81,7 +81,6 @@ TMB_ROUTINE(0x2137d8, "ceilf", calls, f0)
         call.leave(v0, 0x800000);
         if (static_cast<int32_t>(i0) > 0)
         {
-            call.leave(v0, 0x800000u >> j0);
             i0 += 0x800000u >> j0;
         }
         call.leave64(v0, ~static_cast<uint64_t>(fraction));

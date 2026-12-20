@@ -58,8 +58,10 @@ using tmb::decomp::records::FVector;
 // ClearGasCanReticle__7WeaponsP6Weapon
 TMB_ROUTINE(0x1baa08, "ClearGasCanReticle__7WeaponsP6Weapon", leaf, v0)
 {
-    const uint32_t arg0 = call.arg(0);
-    const int32_t value = std::bit_cast<int32_t>(as<Weapon>(call.arg(1))->shadowSlot);
+    const uint32_t weapons = call.arg(0);
+    const uint32_t weapon = call.arg(1);
+    const uint32_t arg0 = weapons;
+    const int32_t value = std::bit_cast<int32_t>(as<Weapon>(weapon)->shadowSlot);
     if (static_cast<int32_t>(value) < 0)
     {
         call.ret(call.arg(0));
@@ -86,9 +88,11 @@ TMB_ROUTINE(0x1baa08, "ClearGasCanReticle__7WeaponsP6Weapon", leaf, v0)
 // ClearSatelliteReticle__7WeaponsP7Vehicle
 TMB_ROUTINE(0x1bab00, "ClearSatelliteReticle__7WeaponsP7Vehicle", leaf, v0)
 {
-    const uint32_t arg0 = call.arg(0);
+    const uint32_t weapons = call.arg(0);
+    const uint32_t vehicle = call.arg(1);
+    const uint32_t arg0 = weapons;
     const uint64_t arg64_1 = call.arg64(1);
-    const int32_t value = std::bit_cast<int32_t>(as<Vehicle>(call.arg(1))->weaponReticle);
+    const int32_t value = std::bit_cast<int32_t>(as<Vehicle>(vehicle)->weaponReticle);
     // type: value HierCsPool
     if (static_cast<int32_t>(value) == 0)
     {
@@ -124,8 +128,10 @@ TMB_ROUTINE(0x1bab00, "ClearSatelliteReticle__7WeaponsP7Vehicle", leaf, v0)
 // ClearWreckingBallReticle__7WeaponsP6Weapon
 TMB_ROUTINE(0x1bac10, "ClearWreckingBallReticle__7WeaponsP6Weapon", leaf, v0)
 {
-    const uint32_t arg0 = call.arg(0);
-    const int32_t value = std::bit_cast<int32_t>(as<Weapon>(call.arg(1))->shadowSlot);
+    const uint32_t weapons = call.arg(0);
+    const uint32_t weapon = call.arg(1);
+    const uint32_t arg0 = weapons;
+    const int32_t value = std::bit_cast<int32_t>(as<Weapon>(weapon)->shadowSlot);
     if (static_cast<int32_t>(value) < 0)
     {
         call.ret(call.arg(0));
@@ -680,11 +686,11 @@ TMB_ROUTINE(0x1ba6c8, "CreateFire__7WeaponsP8_fvectorfiT1f", calls, none)
         {
             call.open64(0x40, {{s1, 0x10}, {s0, 0}, {ra, 0x20}});
             {
-                const uint64_t a0Value = call.reg64(a0);
+                const uint64_t weapons = call.reg64(a0);
                 as<WeaponsCreateFireFrame>(call.sp())->savedF20 = f[20];
-                const uint32_t v0Value = static_cast<uint32_t>(a0Value) + 0x8000;
+                const uint32_t v0Value = static_cast<uint32_t>(weapons) + 0x8000;
                 const uint64_t a2Value = call.reg64(a2);
-                const uint64_t a1Value = call.reg64(a1);
+                const uint64_t fvector = call.reg64(a1);
                 const uint64_t a3Value = call.reg64(a3);
                 f[20] = f[13];
                 const uint32_t v1Value = as<Weapons>(v0Value - 0x8000)->fires[0].inUse;
@@ -692,9 +698,9 @@ TMB_ROUTINE(0x1ba6c8, "CreateFire__7WeaponsP8_fvectorfiT1f", calls, none)
                 call.leave(v0, v0Value);
                 call.leave(v1, v1Value);
                 call.leave64(a2, a2Value2);
-                call.leave64(t0, a0Value);
+                call.leave64(t0, weapons);
                 call.leave64(t1, a2Value);
-                call.leave64(s0, a1Value);
+                call.leave64(s0, fvector);
                 call.leave64(s1, a3Value);
             }
             if (call.reg64(v1) != 0)
@@ -5225,10 +5231,10 @@ TMB_ROUTINE(0x1ba2e8, "AddWeaponEpNode__7WeaponsiP9_hierhead", calls, none)
     {
         const uint32_t v1Value = call.reg(a1) - 0xfa0;
         const uint32_t v0Value = wide(v1Value) < 0x3eull;
-        const uint64_t a0Value = call.reg64(a0);
+        const uint64_t weapons = call.reg64(a0);
         call.leave(v0, v0Value);
         call.leave(v1, v1Value);
-        call.leave64(a3, a0Value);
+        call.leave64(a3, weapons);
     }
     if (call.reg64(v0) == 0)
         goto done;
@@ -5680,7 +5686,6 @@ placeShadow:
         f[0] = bozo::fadd(ctx, f[0], f[2]);
         as<HierCsPool>(hierCsPool)->positionZ = f[0];
         call.leave(at, 0x3f800000);
-        call.leave(v0, v0Value4);
         call.leave(v1, hierCsPool);
         call.leave(a1, dropped);
     }
@@ -7781,7 +7786,6 @@ markAiCar:
         // type: hierCsPool HierCsPool
         as<HierCsPool>(hierCsPool)->drawMe = call.reg(a2);
         const uint32_t game2 = sdata->game;
-        call.leave(v0, hierCsPool);
         call.leave(a1, game2);
     }
 nextAiCar:
@@ -8072,7 +8076,6 @@ clearAiCar:
         // type: hierCsPool2 HierCsPool
         as<HierCsPool>(hierCsPool2)->drawMe = 0;
         const uint32_t game5 = sdata->game;
-        call.leave(v0, hierCsPool2);
         call.leave(a1, game5);
     }
 nextAiCarCleared:
@@ -8339,7 +8342,6 @@ frontGround:
         f[23] = bozo::fsub(ctx, f[1], f[0]);
         call.leave(v0, v0Value);
         call.leave(v1, 0x1b0000);
-        call.leave(a0, hierCsPool);
     }
 frontHeight:
     {
@@ -8401,7 +8403,6 @@ backGround:
         f[22] = bozo::fsub(ctx, f[1], f[0]);
         call.leave(v0, v0Value2);
         call.leave(v1, 0x1b0000);
-        call.leave(a0, hierCsPool2);
     }
 backHeight:
     f[0] = as<WeaponUpdateShadowTransFrame>(call.sp())->backZ;
@@ -8457,7 +8458,6 @@ leftGround:
         f[21] = bozo::fsub(ctx, f[1], f[0]);
         call.leave(v0, v0Value3);
         call.leave(v1, 0x1b0000);
-        call.leave(a0, hierCsPool3);
     }
 leftHeight:
     f[0] = as<WeaponUpdateShadowTransFrame>(call.sp())->leftZ;
@@ -8513,7 +8513,6 @@ rightGround:
         f[20] = bozo::fsub(ctx, f[1], f[0]);
         call.leave(v0, v0Value4);
         call.leave(v1, 0x1b0000);
-        call.leave(a0, hierCsPool4);
     }
 rightHeight:
     f[0] = as<WeaponUpdateShadowTransFrame>(call.sp())->rightZ;
@@ -8993,7 +8992,6 @@ noInteractive:
         // type: hierCsPool HierCsPool
         as<HierCsPool>(hierCsPool)->positionZ = f[0];
         const uint32_t kind3 = as<Weapon>(call.reg(s1))->kind;
-        call.leave(v0, hierCsPool);
         call.leave(v1, kind3);
     }
 fxKind:
@@ -12935,7 +12933,6 @@ shadowHidden:
         const uint32_t hierCsPool5 = element<&Weapons::wreckingBallReticles>(v1Value3);
         // type: hierCsPool5 HierCsPool
         as<HierCsPool>(hierCsPool5)->drawMe = 0;
-        call.leave(v0, v0Value7);
         call.leave(v1, v1Value3);
         call.leave(a0, hierCsPool5);
     }
@@ -12979,7 +12976,6 @@ hugUnderFloor:
         // type: v0Value8 TheGame 0x1b0000
         f[0] = fieldAt<&TheGame::defaultGroundHeight>(v0Value8 + 0x3d78);
         f[20] = bozo::fsub(ctx, f[1], f[0]);
-        call.leave(v0, v0Value8);
         call.leave(v1, 0x1b0000);
         call.leave(a0, hierCsPool6);
     }
@@ -17700,8 +17696,6 @@ zoomieHalf:
         const uint32_t v0Value15 = call.reg(v0) + v1Value7;
         const uint32_t v0Value16 = static_cast<uint32_t>(static_cast<int32_t>(v0Value15) >> 1);
         as<Weapon>(call.reg(s1))->damage = v0Value16;
-        call.leave(v0, v0Value16);
-        call.leave(v1, v1Value7);
     }
 zoomieValues:
     call.leave(v0, sdata->ZOOMIE_DURATION);
@@ -18520,7 +18514,6 @@ shockWaveHalf:
         const uint32_t v0Value19 = call.reg(v0) + v1Value11;
         const uint32_t v0Value20 = static_cast<uint32_t>(static_cast<int32_t>(v0Value19) >> 1);
         as<Weapon>(call.reg(s1))->damage = v0Value20;
-        call.leave(v0, v0Value20);
         call.leave(v1, v1Value11);
     }
 shockWaveLife:

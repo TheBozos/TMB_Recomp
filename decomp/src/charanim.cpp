@@ -337,7 +337,6 @@ checkWeight:
         f[0] = std::bit_cast<uint32_t>(as<AnimChannelArray>(animChannelArray3)->value);
         as<animtransform>(call.reg(s1))->angle0 = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
         call.leave(v0, values);
-        call.leave(v1, animChannelArray3);
     }
 channel1:
     call.leave64(v1, static_cast<uint64_t>(static_cast<int16_t>(std::bit_cast<uint16_t>(as<animtransform>(call.reg(s1))->angleChannel1))));
@@ -357,7 +356,6 @@ checkChannel2:
         f[0] = std::bit_cast<uint32_t>(as<AnimChannelArray>(animChannelArray4)->value);
         as<animtransform>(call.reg(s1))->angle1 = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
         call.leave(v0, values2);
-        call.leave(v1, animChannelArray4);
     }
 channel2:
     call.leave64(v1, static_cast<uint64_t>(static_cast<int16_t>(std::bit_cast<uint16_t>(as<animtransform>(call.reg(s1))->angleChannel2))));
@@ -377,7 +375,6 @@ checkChannel3:
         f[0] = std::bit_cast<uint32_t>(as<AnimChannelArray>(animChannelArray5)->value);
         as<animtransform>(call.reg(s1))->angle2 = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
         call.leave(v0, values3);
-        call.leave(v1, animChannelArray5);
     }
 channel3:
     call.leave64(v1, static_cast<uint64_t>(static_cast<int16_t>(std::bit_cast<uint16_t>(as<animtransform>(call.reg(s1))->moveChannel0))));
@@ -397,7 +394,6 @@ checkChannel4:
         f[0] = std::bit_cast<uint32_t>(as<AnimChannelArray>(animChannelArray6)->value);
         as<animtransform>(call.reg(s1))->translationX = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
         call.leave(v0, values4);
-        call.leave(v1, animChannelArray6);
     }
 channel4:
     call.leave64(v1, static_cast<uint64_t>(static_cast<int16_t>(std::bit_cast<uint16_t>(as<animtransform>(call.reg(s1))->moveChannel1))));
@@ -417,7 +413,6 @@ checkChannel5:
         f[0] = std::bit_cast<uint32_t>(as<AnimChannelArray>(animChannelArray7)->value);
         as<animtransform>(call.reg(s1))->translationY = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
         call.leave(v0, values5);
-        call.leave(v1, animChannelArray7);
     }
 channel5:
     call.leave64(v1, static_cast<uint64_t>(static_cast<int16_t>(std::bit_cast<uint16_t>(as<animtransform>(call.reg(s1))->moveChannel2))));

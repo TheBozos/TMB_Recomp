@@ -545,9 +545,7 @@ TMB_ROUTINE(0x15ca70, "RoofTopUpdate__Fv", calls, none)
         const uint32_t s7Value = sym::clutOffs;
         call.leave(v0, s5Value);
         call.leave(v1, 0x4e79a0u);
-        call.leave64(a0, rooftop0Centre);
         call.leave(a1, 0x4e7920u);
-        call.leave64(a2, rooftop0Centre2);
         call.leave(s2, s2Value);
         call.leave(s5, s5Value);
         call.leave(s6, 0x4e0000);
@@ -1056,7 +1054,6 @@ checkRooftop2:
         const uint64_t s5Value3 = call.reg64(s5);
         call.leave64(v0, s5Value3);
         call.leave(v1, 0x4e7a10u);
-        call.leave64(a0, rooftop1Centre2);
         call.leave(a1, 0x4e79b0u);
     }
 copyPoints2:
@@ -1546,7 +1543,6 @@ rooftop3:
         const uint64_t s5Value5 = call.reg64(s5);
         call.leave64(v0, s5Value5);
         call.leave(v1, 0x4e7a80u);
-        call.leave64(a0, rooftop2Centre2);
         call.leave(a1, 0x4e7a20u);
     }
 copyPoints3:
@@ -2150,9 +2146,6 @@ noArc:
         // type: v0Value26 GameBss 0x2160
         const uint32_t v1Value8 = v1Value7 + v0Value26;
         element<&GameBss::handle>(v1Value8) = 0xffffffffu;
-        call.leave(v0, v0Value26);
-        call.leave(v1, v1Value8);
-        call.leave(a0, 0xffffffffu);
     }
 arcFailed:
     call.leave(v0, 0x500000);

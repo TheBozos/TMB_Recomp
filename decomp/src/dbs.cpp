@@ -143,7 +143,6 @@ TMB_ROUTINE(0x1c0248, "dbsPop__FP9_dbsstackPP9_hierhead", calls, v0)
             const uint32_t v0Value = as<DbsStack>(entry)->nodes + 4;
             const uint32_t dbsStackIdx = sdata->dbsStackIdx;
             as<DbsStack>(entry)->nodes = v0Value;
-            call.leave(v0, v0Value);
             call.leave(a2, dbsStackIdx);
         }
     }
@@ -607,7 +606,6 @@ copyName:
         const uint32_t a0Value4 = call.sp() + call.reg(v1);
         const uint32_t v1Value4 = call.sp() + static_cast<uint32_t>(v0Value);
         const uint32_t s1Value2 = call.sp() + 4;
-        call.leave64(v0, v0Value);
         call.leave(v1, v1Value4);
         call.leave(a0, a0Value4);
         call.leave(a1, 0x17);
@@ -748,7 +746,6 @@ secondList:
         const uint32_t s5Value2 = call.sp() + 0x10000u;
         const uint32_t s7Value = call.sp() + static_cast<uint32_t>(v0Value9);
         call.leave64(v0, v0Value9);
-        call.leave(v1, v1Value11);
         call.leave(a0, 0x10000);
         call.leave(a3, a3Value2);
         call.leave(s5, s5Value2);
@@ -837,8 +834,6 @@ afterGetMaxTexAddr:
         as<GsTexWord>(call.reg(s0))->word = a0Value10;
         const uint64_t word2 = as<GsTexWord>(call.reg(s0))->word;
         call.leave64(v0, word2);
-        call.leave64(v1, v1Value18);
-        call.leave64(a0, a0Value10);
         call.leave64(a1, a1Value8);
     }
 checkResource:
@@ -874,7 +869,6 @@ afterGetMaxResAddr:
         const uint64_t v1Value22 = v1Value21 & 0x3fffull;
         const uint64_t a0Value12 = a0Value11 | v1Value22;
         as<GsTexWord>(call.reg(s0))->word = a0Value12;
-        call.leave64(v0, v0Value16);
         call.leave64(v1, v1Value22);
         call.leave64(a0, a0Value12);
         call.leave(a1, 0xffffc000u);
@@ -1540,7 +1534,6 @@ opcode17:
         f[0] = std::bit_cast<uint32_t>(as<animchannel>(v1Value14)->value);
         as<animtransform>(call.reg(s2))->angle0 = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
         call.leave(v0, channelValues);
-        call.leave(v1, v1Value14);
     }
 channel1:
     call.leave64(v1, static_cast<uint64_t>(static_cast<int16_t>(std::bit_cast<uint16_t>(as<animtransform>(call.reg(s2))->angleChannel1))));
@@ -1556,7 +1549,6 @@ channel1:
         f[0] = std::bit_cast<uint32_t>(as<animchannel>(v1Value15)->value);
         as<animtransform>(call.reg(s2))->angle1 = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
         call.leave(v0, channelValues2);
-        call.leave(v1, v1Value15);
     }
 channel2:
     call.leave64(v1, static_cast<uint64_t>(static_cast<int16_t>(std::bit_cast<uint16_t>(as<animtransform>(call.reg(s2))->angleChannel2))));
@@ -1572,7 +1564,6 @@ channel2:
         f[0] = std::bit_cast<uint32_t>(as<animchannel>(v1Value16)->value);
         as<animtransform>(call.reg(s2))->angle2 = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
         call.leave(v0, channelValues3);
-        call.leave(v1, v1Value16);
     }
 channel3:
     call.leave64(v1, static_cast<uint64_t>(static_cast<int16_t>(std::bit_cast<uint16_t>(as<animtransform>(call.reg(s2))->moveChannel0))));
@@ -1588,7 +1579,6 @@ channel3:
         f[0] = std::bit_cast<uint32_t>(as<animchannel>(v1Value17)->value);
         as<animtransform>(call.reg(s2))->translationX = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
         call.leave(v0, channelValues4);
-        call.leave(v1, v1Value17);
     }
 channel4:
     call.leave64(v1, static_cast<uint64_t>(static_cast<int16_t>(std::bit_cast<uint16_t>(as<animtransform>(call.reg(s2))->moveChannel1))));
@@ -1604,7 +1594,6 @@ channel4:
         f[0] = std::bit_cast<uint32_t>(as<animchannel>(v1Value18)->value);
         as<animtransform>(call.reg(s2))->translationY = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
         call.leave(v0, channelValues5);
-        call.leave(v1, v1Value18);
     }
 channel5:
     call.leave64(v1, static_cast<uint64_t>(static_cast<int16_t>(std::bit_cast<uint16_t>(as<animtransform>(call.reg(s2))->moveChannel2))));

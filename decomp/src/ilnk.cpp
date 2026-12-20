@@ -22,10 +22,11 @@ using tmb::decomp::records::IlnkList;
 // ilnkListAdd(_ilnklist *, int, int *)
 TMB_ROUTINE(0x1d6af8, "ilnkListAdd__FP9_ilnklistiPi", leaf, v0)
 {
-    const uint32_t arg0 = call.arg(0);
+    const uint32_t ilnklist = call.arg(0);
+    const uint32_t arg0 = ilnklist;
     const uint64_t arg64_0 = call.arg64(0);
     const uint32_t product = static_cast<uint32_t>(bozo::mult(call.ctx->hi, call.ctx->lo, call.arg(1), 0xcu));
-    const int32_t value = call.read<int32_t>((product + call.arg(0)));
+    const int32_t value = call.read<int32_t>((product + ilnklist));
     if (static_cast<int32_t>(value) != 0)
     {
         call.ret(value);
@@ -76,10 +77,11 @@ TMB_ROUTINE(0x1d6af8, "ilnkListAdd__FP9_ilnklistiPi", leaf, v0)
 // ilnkListRem(_ilnklist *, int, int *)
 TMB_ROUTINE(0x1d6b48, "ilnkListRem__FP9_ilnklistiPi", leaf, v0)
 {
-    const uint32_t arg0 = call.arg(0);
+    const uint32_t ilnklist = call.arg(0);
+    const uint32_t arg0 = ilnklist;
     const uint64_t arg64_0 = call.arg64(0);
     const uint32_t product = static_cast<uint32_t>(bozo::mult(call.ctx->hi, call.ctx->lo, call.arg(1), 0xcu));
-    const int32_t value = call.read<int32_t>((product + call.arg(0)));
+    const int32_t value = call.read<int32_t>((product + ilnklist));
     if (static_cast<int32_t>(value) != 1)
     {
         call.ret(sym::o_heap_size.address);

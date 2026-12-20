@@ -235,12 +235,13 @@ TMB_RESUMES(0x109ff0, 0x10a000u);
 // (jumped to).
 TMB_ROUTINE(0x10b110, "attractiInitDefaultFleeSpots__FP12_fleeSpotDat", calls, none)
 {
+    const uint32_t fleeSpotDat = call.arg(0);
     enum
     {
         v0 = 2, a0 = 4
     };
     call.leave(v0, 15);
-    call.write<uint32_t>(call.reg(a0) + kFleeSpotsUsed, 15);
+    call.write<uint32_t>(fleeSpotDat + kFleeSpotsUsed, 15);
     call.jumpGuest(kInitFleeSpotInfo);
 }
 
@@ -250,6 +251,7 @@ TMB_ROUTINE(0x10b110, "attractiInitDefaultFleeSpots__FP12_fleeSpotDat", calls, n
 // byte being set, v1 what is left of them.
 TMB_ROUTINE(0x10ab20, "attractiInitFleeSpotInfo__FP12_fleeSpotDat", calls, none)
 {
+    const uint32_t fleeSpotDat = call.arg(0);
     enum
     {
         v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7
@@ -258,7 +260,7 @@ TMB_ROUTINE(0x10ab20, "attractiInitFleeSpotInfo__FP12_fleeSpotDat", calls, none)
     {
         kSpot = 0x10ab30, kWords = 0x10ab50, kBytes = 0x10ab78
     };
-    const uint32_t spots = call.reg(a0);
+    const uint32_t spots = fleeSpotDat;
     uint32_t index = 0, at = 0;
     int32_t left = 0;
     int step = 0; // 0 the spot's head, 1 its words, 2 its bytes
@@ -735,6 +737,7 @@ TMB_RESUMES(0x10b090, 0x10b0acu);
 // level at game + 0x1b3db0, through the original's jump table at 0x4e4b30; past it the default's), jumped to.
 TMB_ROUTINE(0x10aa90, "attractiInitLevelsFleeSpots__FP12_fleeSpotDat", calls, none)
 {
+    const uint32_t fleeSpotDat = call.arg(0);
     enum
     {
         v0 = 2, v1 = 3, a0 = 4, a1 = 5
@@ -747,7 +750,7 @@ TMB_ROUTINE(0x10aa90, "attractiInitLevelsFleeSpots__FP12_fleeSpotDat", calls, no
     static constexpr uint32_t kByLevel[] = {kSuburb,  kJunkyard, kFreeway, kPrison,  kRooftop, kCity,    kLoop,
                                             kDefault, kAlpine,   kDefault, kDefault, kDefault, kDriveIn, kRooftop};
     constexpr uint32_t kTable = 0x4e4b30, kLevels = sizeof(kByLevel) / sizeof(kByLevel[0]);
-    const uint32_t spots = call.reg(a0);
+    const uint32_t spots = fleeSpotDat;
     call.move(a1, a0);
     call.write<uint32_t>(spots + kFleeSpotsUsed, 0);
     const uint32_t level = call.read<uint32_t>(sdata->game + 0x1b3db0);
@@ -1022,7 +1025,6 @@ shift:
         // type: startPoint2 StartPoint
         const uint32_t v1Value3 = as<StartPoint>(startPoint2)->entries[1].point;
         as<StartPoint>(startPoint2)->entries[0].point = v1Value3;
-        call.leave(v0, startPoint2);
         call.leave(v1, v1Value3);
     }
 shifted:
@@ -1313,14 +1315,14 @@ TMB_ROUTINE(0x10a130, "attractiCheckGroups__FP8GroupDat", calls, none)
     [[maybe_unused]] uint32_t *f = ctx->fu;
     {
         const uint32_t game = sdata->game;
-        const uint64_t a0Value = call.reg64(a0);
+        const uint64_t attractGroup = call.reg64(a0);
         const uint32_t v0Value = game + 0x1b0000u;
         const uint32_t level = fieldAt<&TheGame::level>(v0Value + 0x3db0);
         const uint32_t v1Value = wide(level) < 0xeull;
         call.leave(v0, 0x4e0000);
         call.leave(v1, v1Value);
         call.leave(a0, level);
-        call.leave64(a1, a0Value);
+        call.leave64(a1, attractGroup);
     }
     if (call.reg64(v1) == 0)
         goto done;

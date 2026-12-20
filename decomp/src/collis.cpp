@@ -102,16 +102,17 @@ namespace
 // Vehicle::collisInitFirstFrame()
 TMB_ROUTINE(0x115b48, "collisInitFirstFrame__7Vehicle", leaf, v0)
 {
-    as<Vehicle>(call.arg(0))->recentHitCount = std::bit_cast<uint32_t>(static_cast<int32_t>(0));
-    as<Vehicle>(call.arg(0))->framesSinceCarHit = std::bit_cast<uint32_t>(static_cast<int32_t>(601));
-    as<Vehicle>(call.arg(0))->wallSpin = std::bit_cast<uint32_t>(static_cast<int32_t>(0));
-    as<Vehicle>(call.arg(0))->carSpin = std::bit_cast<uint32_t>(static_cast<int32_t>(0));
-    as<Vehicle>(call.arg(0))->slideAmount = std::bit_cast<uint32_t>(static_cast<int32_t>(0));
-    as<Vehicle>(call.arg(0))->tireTestOnly = std::bit_cast<uint32_t>(static_cast<int32_t>(0));
-    as<Vehicle>(call.arg(0))->clapperHit = std::bit_cast<uint32_t>(static_cast<int32_t>(0));
-    as<Vehicle>(call.arg(0))->reactedToCollision = std::bit_cast<uint32_t>(static_cast<int32_t>(0));
-    as<Vehicle>(call.arg(0))->framesSinceHit_17c0 = std::bit_cast<uint32_t>(static_cast<int32_t>(601));
-    as<Vehicle>(call.arg(0))->recentHit = std::bit_cast<uint32_t>(static_cast<int32_t>(0));
+    const uint32_t vehicle = call.arg(0);
+    as<Vehicle>(vehicle)->recentHitCount = std::bit_cast<uint32_t>(static_cast<int32_t>(0));
+    as<Vehicle>(vehicle)->framesSinceCarHit = std::bit_cast<uint32_t>(static_cast<int32_t>(601));
+    as<Vehicle>(vehicle)->wallSpin = std::bit_cast<uint32_t>(static_cast<int32_t>(0));
+    as<Vehicle>(vehicle)->carSpin = std::bit_cast<uint32_t>(static_cast<int32_t>(0));
+    as<Vehicle>(vehicle)->slideAmount = std::bit_cast<uint32_t>(static_cast<int32_t>(0));
+    as<Vehicle>(vehicle)->tireTestOnly = std::bit_cast<uint32_t>(static_cast<int32_t>(0));
+    as<Vehicle>(vehicle)->clapperHit = std::bit_cast<uint32_t>(static_cast<int32_t>(0));
+    as<Vehicle>(vehicle)->reactedToCollision = std::bit_cast<uint32_t>(static_cast<int32_t>(0));
+    as<Vehicle>(vehicle)->framesSinceHit_17c0 = std::bit_cast<uint32_t>(static_cast<int32_t>(601));
+    as<Vehicle>(vehicle)->recentHit = std::bit_cast<uint32_t>(static_cast<int32_t>(0));
     call.ret(0x259u);
 }
 
@@ -153,9 +154,10 @@ TMB_ROUTINE(0x11a948, "collisReverseHeadingMatrix__7VehiclePA3_fT1", leaf, f0)
 // collisGetRelativeMass__7VehiclePfT1P7Vehicle
 TMB_ROUTINE(0x11ae70, "collisGetRelativeMass__7VehiclePfT1P7Vehicle", leaf, v0)
 {
+    const uint32_t vehicle = call.arg(0);
     // type: a3 Vehicle
     // type: a0 Vehicle
-    const float value = as<Vehicle>(call.arg(0))->mass;
+    const float value = as<Vehicle>(vehicle)->mass;
     const float value2 = as<Vehicle>(call.arg(3))->mass;
     const float f0 = ps2::add(value, value2);
     const float f1 = ps2::div(value, f0);
@@ -169,7 +171,7 @@ TMB_ROUTINE(0x11ae70, "collisGetRelativeMass__7VehiclePfT1P7Vehicle", leaf, v0)
         const float f0_2 = ps2::div(value3, f2);
         as<FloatCell>(call.arg(1))->value = std::bit_cast<uint32_t>(static_cast<float>(f0_2));
         as<FloatCell>(call.arg(2))->value = 0x3f800000u;
-        const int32_t value4 = std::bit_cast<int32_t>(as<Vehicle>(call.arg(0))->envHit);
+        const int32_t value4 = std::bit_cast<int32_t>(as<Vehicle>(vehicle)->envHit);
         if (static_cast<int32_t>(value4) == 0)
         {
             const int32_t value5 = std::bit_cast<int32_t>(as<Vehicle>(call.arg(3))->envHit);
@@ -283,8 +285,9 @@ TMB_ROUTINE(0x11ae70, "collisGetRelativeMass__7VehiclePfT1P7Vehicle", leaf, v0)
 // Vehicle::collisShouldBeOnTires()
 TMB_ROUTINE(0x11c040, "collisShouldBeOnTires__7Vehicle", leaf, v0)
 {
+    const uint32_t vehicle = call.arg(0);
     // type: a0 Vehicle
-    const float value = std::bit_cast<float>(as<Vehicle>(call.arg(0))->grip);
+    const float value = std::bit_cast<float>(as<Vehicle>(vehicle)->grip);
     const bool isSet = ps2::equal(value, ps2::value(0x0u));
     if (isSet)
     {
@@ -365,12 +368,13 @@ TMB_ROUTINE(0x11c040, "collisShouldBeOnTires__7Vehicle", leaf, v0)
 // Vehicle::collisShouldBeOnTop()
 TMB_ROUTINE(0x11c098, "collisShouldBeOnTop__7Vehicle", leaf, v0)
 {
+    const uint32_t vehicle = call.arg(0);
     // type: a0 Vehicle
-    const int32_t value = std::bit_cast<int32_t>(as<Vehicle>(call.arg(0))->contactMode);
+    const int32_t value = std::bit_cast<int32_t>(as<Vehicle>(vehicle)->contactMode);
     const bool isLess = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int32_t>(value - 0x4u))) < 0x2ull;
     if (static_cast<int32_t>(static_cast<uint32_t>(isLess)) == 0)
     {
-        const float value2 = std::bit_cast<float>(as<Vehicle>(call.arg(0))->orientationUpWord8);
+        const float value2 = std::bit_cast<float>(as<Vehicle>(vehicle)->orientationUpWord8);
         const float value3 = call.read<float>(0x4f7948u);
         const bool isSet = ps2::less(value2, value3);
         if (isSet)
@@ -1052,7 +1056,6 @@ TMB_ROUTINE(0x119f88, "collisCheckSolidAICollision__7VehicleP8_fvector", calls, 
             return finish();
         {
             const uint32_t v1Value = call.reg(v1) + 0x150560u;
-            call.leave(v0, 0x150560);
             call.leave(v1, v1Value);
         }
         const int32_t count = fieldAt<&TheGame::hitInfoCount14>(call.reg(v1) + 0x14);
@@ -1269,7 +1272,6 @@ TMB_ROUTINE(0x119480, "collisComputeReflection__7VehicleP8_fvectorT1", calls, no
             as<Vehicle>(self)->reflectDot = f[0];
         }
         call.leave(v1, as<Vehicle>(self)->hitZone);
-        call.leave(v0, 2);
         const bool two = call.reg(v1) == 2;
         call.leave(v0, 7);
         if (two || call.reg(v1) == 7 || flag())
@@ -1602,6 +1604,8 @@ TMB_WAITS(0x11a2f0);
 // when +0x284 is under gp - 0x7520, else 0; with +0x1a48 clear, the zone when +0x1a4c is set (else unchanged).
 TMB_ROUTINE(0x11c0e0, "collisCalcHitLocation__7VehicleP8_fvector", leaf, none)
 {
+    const uint32_t vehicle = call.arg(0);
+    const uint32_t fvector = call.arg(1);
     enum
     {
         at = 1, v0 = 2, v1 = 3, a0 = 4, a1 = 5
@@ -1612,7 +1616,7 @@ TMB_ROUTINE(0x11c0e0, "collisCalcHitLocation__7VehicleP8_fvector", leaf, none)
     };
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
-    const uint32_t self = call.reg(a0), p = call.reg(a1);
+    const uint32_t self = vehicle, p = fvector;
     const auto lt = [&](uint32_t a, uint32_t b) {
         bozo::fcompare(ctx, bozo::ps2f::lt(a, b));
         return bozo::fcond(ctx);
@@ -3054,7 +3058,6 @@ afterMathfSetFVector:
         const uint32_t s0Value = v1Value + call.reg(s2);
         const uint32_t s3Value = v0Value3 + call.reg(s2);
         const uint64_t s7Value2 = call.reg64(s7);
-        call.leave(v0, v0Value3);
         call.leave(v1, v1Value);
         call.leave(s0, s0Value);
         call.leave(s1, s1Value);
@@ -4090,7 +4093,6 @@ TMB_ROUTINE(0x11bd08, "collisClearAllHitsBetweenCars__7VehicleP7VehicleP8_fvecto
         const uint32_t v0Value2 = v0Value + 0xb10;
         const uint32_t t0Value = call.reg(a0) - call.reg(t0);
         const uint32_t a0Value2 = v0Value2 + call.reg(s0);
-        call.leave(v0, v0Value2);
         call.leave(a0, a0Value2);
         call.leave(t0, t0Value);
     }
@@ -4143,7 +4145,6 @@ otherHits:
         const uint32_t v0Value3 = call.reg(v0) + 0xb10;
         const uint32_t t0Value2 = call.reg(a0) - call.reg(t0);
         const uint32_t a0Value3 = v0Value3 + call.reg(s1);
-        call.leave(v0, v0Value3);
         call.leave(a0, a0Value3);
         call.leave(t0, t0Value2);
     }
@@ -4236,7 +4237,6 @@ sharesSwapped:
         f[0] = 0x3f400000u;
         f[1] = 0x3e800000u;
         f[21] = bozo::fmul(ctx, f[20], f[0]);
-        call.leave(at, 0x3e800000);
     }
 move:
     {
@@ -4881,7 +4881,6 @@ dispatched1000:
     {
         as<Vehicle>(call.reg(s1))->axleSmashArmed = 0;
         sdata->lastSparkField_978 = 0xffffffffu;
-        call.leave(v0, 0xffffffffu);
         call.leave(s3, 0);
     }
 oddField:
@@ -6236,7 +6235,6 @@ halfTurbo:
         const uint32_t v1Value2 = call.reg(v0) >> 31;
         const uint32_t v0Value9 = call.reg(v0) + v1Value2;
         const uint32_t s2Value3 = static_cast<uint32_t>(static_cast<int32_t>(v0Value9) >> 1);
-        call.leave(v0, v0Value9);
         call.leave(v1, v1Value2);
         call.leave(s2, s2Value3);
     }
@@ -8753,7 +8751,6 @@ noTires:
         const uint32_t v0Value11 = call.reg(s0) + 0x760;
         as<VehicleCollisAverageEnvironmentCollisionsFrame>(call.sp())->averageNormal = v0Value11;
         const uint32_t testPointCount3 = as<Vehicle>(call.reg(s0))->testPointCount;
-        call.leave(v0, v0Value11);
         call.leave(v1, testPointCount3);
     }
 average:
@@ -8838,7 +8835,6 @@ normalAdded:
         const uint32_t endResult3 = as<VehicleCollisAverageEnvironmentCollisionsFrame>(call.sp())->endResult;
         const uint32_t averageNormal3 = as<VehicleCollisAverageEnvironmentCollisionsFrame>(call.sp())->averageNormal;
         const uint32_t s4Value3 = endResult3 - call.reg(s4);
-        call.leave(v0, endResult3);
         call.leave64(v1, s5Value4);
         call.leave(s1, s1Value);
         call.leave(s3, s3Value);
@@ -10533,7 +10529,6 @@ resetPointers:
         const uint32_t v1Value10 = call.reg(s0) + 0x4e0;
         as<VehicleCollisSetupHitPointsFrame>(call.sp())->carPosition240 = v0Value10;
         as<VehicleCollisSetupHitPointsFrame>(call.sp())->carMatrix4e0 = v1Value10;
-        call.leave(v0, v0Value10);
         call.leave(v1, v1Value10);
         call.leave(s7, s7Value4);
     }

@@ -34,7 +34,8 @@ namespace
 // (as a physical address: the low 28 bits).
 TMB_ROUTINE(0x202438, "getFIFOindex__FP5ViBufPv", leaf, v0)
 {
-    const uint32_t vb = call.arg(0);
+    const uint32_t viBuf = call.arg(0);
+    const uint32_t vb = viBuf;
     call.move(a2, a0);
     const uint32_t block = call.read<uint32_t>(vb + kBlock);
     const uint32_t end = ((call.read<uint32_t>(vb + kQwc) << 4) + block + 16) & 0x0fffffffu;
@@ -184,6 +185,7 @@ TMB_RESUMES(0x2024e8, 0x2024f0u);
 // << 32 | (u_long)id << 28 | qwc (the id shifted down from bit 32 to 28; only the low 32 bits of qwc).
 TMB_ROUTINE(0x202558, "scTag2__FP5QWORDPvUiUi", leaf, none)
 {
+    const uint32_t qWORD = call.arg(0);
     enum
     {
         a0 = 4, a1 = 5, a2 = 6, a3 = 7
@@ -196,7 +198,7 @@ TMB_ROUTINE(0x202558, "scTag2__FP5QWORDPvUiUi", leaf, none)
         const uint64_t a1Value2 = a1Value | a2Value2;
         const uint64_t a3Value2 = a3Value >> 32;
         const uint64_t a1Value3 = a1Value2 | a3Value2;
-        as<Qword>(call.reg(a0))->lo = a1Value3;
+        as<Qword>(qWORD)->lo = a1Value3;
         call.leave64(a1, a1Value3);
         call.leave64(a2, a2Value2);
         call.leave64(a3, a3Value2);
@@ -552,7 +554,6 @@ wraps:
         as<IntCell>(call.reg(s2))->value = v1Value4;
         call.leave(v0, bufData);
         call.leave(v1, v1Value4);
-        call.leave(a0, a0Value3);
     }
 release:
     call.leave(a0, as<VideoDec>(call.reg(s0) - 0x48)->sema);

@@ -45,7 +45,8 @@ namespace
 // int readBufCreate(ReadBuf *buf): empty, the whole data in use.
 TMB_ROUTINE(0x1ec5f8, "readBufCreate__FP7ReadBuf", leaf, v0)
 {
-    const uint32_t header = call.arg(0) + kData;
+    const uint32_t readBuf = call.arg(0);
+    const uint32_t header = readBuf + kData;
     call.write(header, Header{0, 0, static_cast<int32_t>(kData)});
     call.ret(1);
 
@@ -61,7 +62,8 @@ TMB_ROUTINE(0x1ec618, "readBufDelete__FP7ReadBuf", leaf, none)
 // int readBufBeginPut(ReadBuf *buf, uint8_t **where): the room left; where it starts, when there is some.
 TMB_ROUTINE(0x1ec620, "readBufBeginPut__FP7ReadBufPPUc", leaf, v0)
 {
-    const uint32_t buf = call.arg(0), header = buf + kData;
+    const uint32_t readBuf = call.arg(0);
+    const uint32_t buf = readBuf, header = buf + kData;
     const Header h = call.read<Header>(header);
     const uint32_t room = static_cast<uint32_t>(h.size - h.count);
     if (room != 0)
@@ -75,7 +77,8 @@ TMB_ROUTINE(0x1ec620, "readBufBeginPut__FP7ReadBufPPUc", leaf, v0)
 // void readBufEndPut(ReadBuf *buf, int n): n bytes (at most the room left) put.
 TMB_ROUTINE(0x1ec650, "readBufEndPut__FP7ReadBufi", leaf, none)
 {
-    const uint32_t header = call.arg(0) + kData;
+    const uint32_t readBuf = call.arg(0);
+    const uint32_t header = readBuf + kData;
     const Header h = call.read<Header>(header);
     const uint32_t n = atMost(call, h.size - h.count);
     const uint32_t end = static_cast<uint32_t>(h.put) + n, count = static_cast<uint32_t>(h.count) + n;
@@ -94,7 +97,8 @@ TMB_ROUTINE(0x1ec650, "readBufEndPut__FP7ReadBufi", leaf, none)
 // int readBufBeginGet(ReadBuf *buf, uint8_t **where): the bytes there are; where the oldest is, when there are some.
 TMB_ROUTINE(0x1ec698, "readBufBeginGet__FP7ReadBufPPUc", leaf, v0)
 {
-    const uint32_t buf = call.arg(0), header = buf + kData;
+    const uint32_t readBuf = call.arg(0);
+    const uint32_t buf = readBuf, header = buf + kData;
     call.move(a3, a0);
     const Header h = call.read<Header>(header);
     if (h.count != 0)
@@ -113,7 +117,8 @@ TMB_ROUTINE(0x1ec698, "readBufBeginGet__FP7ReadBufPPUc", leaf, v0)
 // void readBufEndGet(ReadBuf *buf, int n): n bytes (at most those there are) taken.
 TMB_ROUTINE(0x1ec6e0, "readBufEndGet__FP7ReadBufi", leaf, none)
 {
-    const uint32_t header = call.arg(0) + kData;
+    const uint32_t readBuf = call.arg(0);
+    const uint32_t header = readBuf + kData;
     const int32_t count = call.read<int32_t>(header + kCount);
     const uint32_t n = atMost(call, count);
     const uint32_t left = static_cast<uint32_t>(count) - n;

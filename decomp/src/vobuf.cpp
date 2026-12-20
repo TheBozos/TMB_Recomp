@@ -20,8 +20,9 @@ using tmb::decomp::records::VoBuf;
 // voBufReset(VoBuf *)
 TMB_ROUTINE(0x1fede8, "voBufReset__FP5VoBuf", leaf, v0)
 {
-    as<VoBuf>(call.arg(0))->count = std::bit_cast<uint32_t>(static_cast<int32_t>(0));
-    as<VoBuf>(call.arg(0))->write = std::bit_cast<uint32_t>(static_cast<int32_t>(0));
+    const uint32_t voBuf = call.arg(0);
+    as<VoBuf>(voBuf)->count = std::bit_cast<uint32_t>(static_cast<int32_t>(0));
+    as<VoBuf>(voBuf)->write = std::bit_cast<uint32_t>(static_cast<int32_t>(0));
     call.ret(1u);
 }
 
@@ -34,7 +35,8 @@ TMB_ROUTINE(0x1fede0, "voBufDelete__FP5VoBuf", leaf, none)
 // voBufIsEmpty(VoBuf *)
 TMB_ROUTINE(0x1feee0, "voBufIsEmpty__FP5VoBuf", leaf, v0)
 {
-    const int32_t value = std::bit_cast<int32_t>(as<VoBuf>(call.arg(0))->count);
+    const uint32_t voBuf = call.arg(0);
+    const int32_t value = std::bit_cast<int32_t>(as<VoBuf>(voBuf)->count);
     const bool isLess = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int32_t>(value))) < 0x1ull;
     call.ret(static_cast<uint32_t>(isLess));
 }
@@ -42,7 +44,8 @@ TMB_ROUTINE(0x1feee0, "voBufIsEmpty__FP5VoBuf", leaf, v0)
 // voBufDecCount(VoBuf *)
 TMB_ROUTINE(0x1fef58, "voBufDecCount__FP5VoBuf", leaf, v0)
 {
-    const int32_t value = std::bit_cast<int32_t>(as<VoBuf>(call.arg(0))->count);
+    const uint32_t voBuf = call.arg(0);
+    const int32_t value = std::bit_cast<int32_t>(as<VoBuf>(voBuf)->count);
     if (static_cast<int32_t>(value) <= 0)
     {
         call.ret(value);
@@ -59,12 +62,13 @@ TMB_ROUTINE(0x1fef58, "voBufDecCount__FP5VoBuf", leaf, v0)
 // int voBufIsFull(VoBuf *buf): whether the buffer is full (its count +0x10 equal to its size +0xc).
 TMB_ROUTINE(0x1fee00, "voBufIsFull__FP5VoBuf", leaf, v0)
 {
+    const uint32_t voBuf = call.arg(0);
     enum
     {
         v0 = 2, v1 = 3, a0 = 4
     };
     {
-        const uint32_t buf = call.reg(a0);
+        const uint32_t buf = voBuf;
         const uint32_t size = as<VoBuf>(buf)->size;
         const uint32_t v0Value = as<VoBuf>(buf)->count == size;
         call.leave(v0, v0Value);

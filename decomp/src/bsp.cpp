@@ -39,15 +39,17 @@ namespace
 // bspVecTestIn (the code right after).
 TMB_ROUTINE(0x201310, "bspVecTest__FP8_hierbspP8_fvectorT1P10_bspresult", calls, none)
 {
-    sdata->gRet = call.reg(a3);
+    const uint32_t bspresult = call.arg(3);
+    sdata->gRet = bspresult;
     call.jumpGuest(kVecTestIn);
 }
 
 // void bspVecTest(_hierbsp *bsp, _linesegment *segment, _bspresult *result): the segment's two ends (+0, +0x10).
 TMB_ROUTINE(0x201650, "bspVecTest__FP8_hierbspP12_linesegmentP10_bspresult", calls, none)
 {
+    const uint32_t linesegment = call.arg(1);
     call.move(a3, a2);
-    call.leave(a2, call.reg(a1) + 0x10);
+    call.leave(a2, linesegment + 0x10);
     call.jumpGuest(kVecTest);
 }
 

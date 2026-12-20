@@ -56,7 +56,9 @@ using tmb::decomp::records::FVector;
 // void FinalBoss::AddEpNode(_hierhead *node): +0x9c = node.
 TMB_ROUTINE(0x111f78, "AddEpNode__9FinalBossP9_hierhead", leaf, none)
 {
-    as<FinalBoss>(call.arg(0))->epNode = call.arg(1);
+    const uint32_t finalBoss = call.arg(0);
+    const uint32_t hierhead = call.arg(1);
+    as<FinalBoss>(finalBoss)->epNode = hierhead;
 }
 TMB_WAITS(0x111f78);
 
@@ -222,13 +224,13 @@ TMB_ROUTINE(0x1117c0, "GetClosestPlayer__9FinalBoss", calls, none)
         {
             const uint32_t game = sdata->game;
             const uint32_t v0Value = game + 0x1b0000;
-            const uint64_t a0Value = call.reg64(a0);
+            const uint64_t finalBoss = call.reg64(a0);
             f[0] = call.read<uint32_t>(kFar);
             const uint32_t playerCount = fieldAt<&TheGame::playerCount>(v0Value + 0x3db8);
-            as<FinalBoss>(static_cast<uint32_t>(a0Value))->closestPlayerDistance = f[0];
+            as<FinalBoss>(static_cast<uint32_t>(finalBoss))->closestPlayerDistance = f[0];
             call.leave(v0, v0Value);
             call.leave(v1, game);
-            call.leave64(s1, a0Value);
+            call.leave64(s1, finalBoss);
             call.leave(s2, 0);
             call.leave(s3, playerCount);
         }
@@ -551,7 +553,6 @@ TMB_ROUTINE(0x111870, "GetNextAttractPt__9FinalBoss", calls, none)
                     const uint32_t previousWaypoint = as<FinalBoss>(self)->previousWaypoint;
                     const uint32_t next2 = as<BossWaypoint>(point)->next[0];
                     first = wide(previousWaypoint) != wide(next2);
-                    call.leave(v0, next2);
                     call.leave(v1, previousWaypoint);
                 }
             }
@@ -1294,7 +1295,6 @@ TMB_ROUTINE(0x111340, "UpdateRot__9FinalBossf", calls, none)
         {
             // type: s0 FinalBoss
             // The pitch: f12 the body's, f13 the target, f14 the rate.
-            call.leave(v0, 7);
             call.leave(v1, as<FinalBoss>(call.reg(s0))->flightMode);
             const uint32_t mode = call.reg(v1);
             call.leave(v0, 1);
@@ -5595,7 +5595,6 @@ afterParticleKillFx:
         as<FinalBoss>(call.reg(s1))->waypoint = 8u;
         call.write<uint32_t>(call.reg(s1) + 0x94, f[21]);
         as<FinalBoss>(call.reg(s1))->state = 3u;
-        call.leave(v0, 8);
         call.leave(v1, 3);
     }
 state8Part2:

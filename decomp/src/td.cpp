@@ -59,16 +59,18 @@ TMB_ROUTINE(0x1eeb20, "tdInit__Fv", leaf, none)
 // tdSetEpNode(_hierhead *)
 TMB_ROUTINE(0x1eeb28, "tdSetEpNode__FP9_hierhead", leaf, none)
 {
-    call.write<int32_t>(0x4fbf68u, static_cast<int32_t>(call.arg(0)));
+    const uint32_t hierhead = call.arg(0);
+    call.write<int32_t>(0x4fbf68u, static_cast<int32_t>(hierhead));
 }
 
 // bool tdSphereTest(_fvector *a, float, float rangeSquared, _fvector *b): b within the range of a. The difference
 // b - a is kept in the 16 bytes under the stack pointer (the original's local vector).
 TMB_ROUTINE(0x1eeed8, "tdSphereTest__FP8_fvectorffT0", leaf, v0)
 {
+    const uint32_t fvector = call.arg(0);
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
-    const uint32_t a = call.arg(0), b = call.arg(1), local = call.sp() - 0x10;
+    const uint32_t a = fvector, b = call.arg(1), local = call.sp() - 0x10;
     f[4] = std::bit_cast<uint32_t>(as<FVector>(a)->y);
     f[3] = bozo::fsub(ctx, call.read<uint32_t>(b + 4), f[4]);
     f[1] = std::bit_cast<uint32_t>(as<FVector>(a)->x);
@@ -158,18 +160,20 @@ TMB_ROUTINE(0x1eeba0, "tdPop__FP8_tdstackPP9_hierhead", leaf, v0)
 // tdPush(_hierhead **, _fvector *, unsigned int, _animCharInstance *)
 TMB_ROUTINE(0x1eec38, "tdPush__FPP9_hierheadP8_fvectorUiP17_animCharInstance", leaf, v0)
 {
+    const uint32_t fvector = call.arg(1);
+    const uint32_t animCharInstance = call.arg(3);
     const int32_t tdStackIdx = sdata->tdStackIdx;
     const uint32_t product = static_cast<uint32_t>(bozo::mult(call.ctx->hi, call.ctx->lo, tdStackIdx, 0x30u));
-    const float value = as<FVector>(call.arg(1))->x;
+    const float value = as<FVector>(fvector)->x;
     const uint8_t tdCurStack_1e = std::bit_cast<uint8_t>(element<&GameBss::tdCurStack>(sym::tdCurStack).triggerKind);
     const uint16_t tdCurStack_1a = std::bit_cast<uint16_t>(element<&GameBss::tdCurStack>(sym::tdCurStack).triggerId);
     as<TdCurStack>((product + sym::tdStack.address))->pointX = value;
     as<TdCurStack>(product + sym::tdStack.address)->childrenLeft = static_cast<int32_t>(call.arg(2));
-    const float value2 = as<FVector>(call.arg(1))->y;
+    const float value2 = as<FVector>(fvector)->y;
     as<TdCurStack>(product + sym::tdStack.address)->childCursor = std::bit_cast<uint32_t>(static_cast<int32_t>(static_cast<int32_t>(call.arg(0))));
     as<TdCurStack>(product + sym::tdStack.address)->pointY = value2;
-    as<TdCurStack>(product + sym::tdStack.address)->animInst = static_cast<int32_t>(call.arg(3));
-    const float value3 = as<FVector>(call.arg(1))->z;
+    as<TdCurStack>(product + sym::tdStack.address)->animInst = static_cast<int32_t>(animCharInstance);
+    const float value3 = as<FVector>(fvector)->z;
     as<TdCurStack>(product + sym::tdStack.address)->triggerKind = static_cast<int8_t>(static_cast<uint32_t>(tdCurStack_1e));
     as<TdCurStack>(product + sym::tdStack.address)->pointZ = value3;
     as<TdCurStack>(product + sym::tdStack.address)->triggerId = static_cast<int16_t>(static_cast<uint32_t>(tdCurStack_1a));
@@ -201,12 +205,12 @@ TMB_ROUTINE(0x1eeff0, "tdColTriggerNode__FP21_hiercollisiontriggerP8_fvectorP9_t
     {
         call.open64(0x30, {{s1, 0x10}, {s0, 0}, {ra, 0x20}});
         {
-            const uint64_t a2Value = call.reg64(a2);
+            const uint64_t tdResult = call.reg64(a2);
             const uint64_t a0Value = call.reg64(a0);
             const uint32_t tree = as<hiercollisiontrigger>(static_cast<uint32_t>(a0Value))->tree;
             call.leave(a0, tree);
             call.leave64(s0, a0Value);
-            call.leave64(s1, a2Value);
+            call.leave64(s1, tdResult);
         }
         if (call.callGuest(8, kPointTest, kTested)) // bspPointTest
             return;
@@ -239,7 +243,6 @@ TMB_ROUTINE(0x1eeff0, "tdColTriggerNode__FP21_hiercollisiontriggerP8_fvectorP9_t
                 as<TdResult>(entry)->id = static_cast<uint16_t>(tdCurStack);
                 const uint32_t tdCurStack2 = std::bit_cast<uint8_t>(element<&GameBss::tdCurStack>(sym::tdCurStack).triggerKind);
                 as<TdResult>(entry)->kind = static_cast<uint16_t>(tdCurStack2);
-                call.leave(v0, v0Value);
                 call.leave(v1, tdCurStack);
                 call.leave(a0, tdCurStack2);
             }
@@ -530,7 +533,6 @@ checkWeight:
         f[0] = std::bit_cast<uint32_t>(as<AnimChannelArray>(animChannelArray3)->value);
         as<animtransform>(call.reg(s1))->angle0 = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
         call.leave(v0, flags);
-        call.leave(v1, animChannelArray3);
     }
 angleY:
     f[0] = std::bit_cast<uint32_t>(as<animtransform>(call.reg(s1))->angle0);
@@ -548,7 +550,6 @@ angleY:
         f[0] = std::bit_cast<uint32_t>(as<AnimChannelArray>(animChannelArray5)->value);
         as<animtransform>(call.reg(s1))->angle1 = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
         call.leave(v0, flags2);
-        call.leave(v1, animChannelArray5);
     }
 angleZ:
     f[0] = std::bit_cast<uint32_t>(as<animtransform>(call.reg(s1))->angle1);
@@ -566,7 +567,6 @@ angleZ:
         f[0] = std::bit_cast<uint32_t>(as<AnimChannelArray>(animChannelArray7)->value);
         as<animtransform>(call.reg(s1))->angle2 = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
         call.leave(v0, flags3);
-        call.leave(v1, animChannelArray7);
     }
 offsetX:
     f[0] = std::bit_cast<uint32_t>(as<animtransform>(call.reg(s1))->angle2);
@@ -584,7 +584,6 @@ offsetX:
         f[0] = std::bit_cast<uint32_t>(as<AnimChannelArray>(animChannelArray9)->value);
         as<animtransform>(call.reg(s1))->translationX = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
         call.leave(v0, flags4);
-        call.leave(v1, animChannelArray9);
     }
 offsetY:
     call.leave64(v1, static_cast<uint64_t>(static_cast<int16_t>(std::bit_cast<uint16_t>(as<animtransform>(call.reg(s1))->moveChannel1))));
@@ -602,7 +601,6 @@ offsetY:
         f[0] = std::bit_cast<uint32_t>(as<AnimChannelArray>(animChannelArray10)->value);
         as<animtransform>(call.reg(s1))->translationY = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
         call.leave(v0, flags5);
-        call.leave(v1, animChannelArray10);
     }
 offsetZ:
     call.leave64(v1, static_cast<uint64_t>(static_cast<int16_t>(std::bit_cast<uint16_t>(as<animtransform>(call.reg(s1))->moveChannel2))));
@@ -743,7 +741,6 @@ afterInverseTransform:
         call.write<uint8_t>(call.reg(s0) + 0x1e, static_cast<uint32_t>(v1Value4));
         const uint32_t firstChild = as<animtransform>(call.reg(s1))->firstChild;
         call.leave(v0, firstChild);
-        call.leave64(v1, v1Value4);
     }
 pushChildren:
     {
@@ -908,7 +905,6 @@ afterTdSphereTest:
         const uint32_t word3 = as<hiergroup>(call.reg(s0))->word;
         const uint32_t v0Value6 = word3 >> 7;
         as<TdCurStack>(call.reg(s1))->triggerKind = std::bit_cast<int8_t>(static_cast<uint8_t>(v0Value6));
-        call.leave(v0, v0Value6);
     }
 sphereChildren:
     {
@@ -984,7 +980,6 @@ translateGroup:
         const uint32_t word5 = as<hiertranslate>(call.reg(s0))->word;
         const uint32_t v0Value8 = word5 >> 7;
         call.write<uint8_t>(call.reg(a1) + 0x1e, v0Value8);
-        call.leave(v0, v0Value8);
     }
 translateChildren:
     // type: s0 hiertranslate
@@ -1030,7 +1025,6 @@ switchNode:
         const uint32_t word7 = as<hierswitch>(call.reg(s0))->word;
         const uint32_t v1Value5 = word7 >> 7;
         call.write<uint8_t>(a0Value2 + 0x1e, v1Value5);
-        call.leave(v1, v1Value5);
         call.leave(a0, a0Value2);
     }
 pickChild:

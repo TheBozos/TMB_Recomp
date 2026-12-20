@@ -32,12 +32,14 @@ using tmb::decomp::records::FVector;
 // AddEpNode__5BlimpiP9_hierhead
 TMB_ROUTINE(0x10f198, "AddEpNode__5BlimpiP9_hierhead", leaf, v0)
 {
+    const uint32_t blimp = call.arg(0);
+    const uint32_t hierhead = call.arg(2);
     // type: a0 Blimp
     if (call.arg64(1) != 10201)
     {
         if (call.arg64(1) == 10202)
         {
-            call.write<int32_t>(call.arg(0) + 0x94u, static_cast<int32_t>(call.arg(2)));
+            call.write<int32_t>(blimp + 0x94u, static_cast<int32_t>(hierhead));
             call.ret(0x27dau);
         }
         else
@@ -55,7 +57,8 @@ TMB_ROUTINE(0x10f198, "AddEpNode__5BlimpiP9_hierhead", leaf, v0)
 // void Blimp::InitBlimpBefore(): clears +0x94, +0x30 and +0x90.
 TMB_ROUTINE(0x10e8d0, "InitBlimpBefore__5Blimp", leaf, none)
 {
-    const uint32_t self = call.arg(0);
+    const uint32_t blimp = call.arg(0);
+    const uint32_t self = blimp;
     call.write<uint32_t>(self + 0x94, 0);
     as<Blimp>(self)->cs = 0;
     as<Blimp>(self)->hier = 0;

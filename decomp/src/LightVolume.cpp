@@ -89,12 +89,12 @@ TMB_ROUTINE(0x1da110, "doFogVolume__FiP14_hierfogvolumeP8_fvector", calls, none)
         call.open64(0x30, {{s1, 0x10}, {s0, 0}, {ra, 0x20}});
         {
             const uint64_t a0Value = call.reg64(a0);
-            const uint64_t a1Value = call.reg64(a1);
-            const uint64_t a2Value = call.reg64(a2);
-            const uint32_t lightVolume = as<HierFogVolume>(static_cast<uint32_t>(a1Value))->lightVolume;
+            const uint64_t hierfogvolume = call.reg64(a1);
+            const uint64_t fvector = call.reg64(a2);
+            const uint32_t lightVolume = as<HierFogVolume>(static_cast<uint32_t>(hierfogvolume))->lightVolume;
             call.leave(a0, lightVolume);
-            call.leave64(a1, a2Value);
-            call.leave64(s0, a1Value);
+            call.leave64(a1, fvector);
+            call.leave64(s0, hierfogvolume);
             call.leave64(s1, a0Value);
         }
         if (call.callGuest(8, kGetLightVolWeight, kWeighed))
@@ -136,12 +136,12 @@ TMB_ROUTINE(0x1da170, "doAmbientVolume__FiP18_hierambientvolumeP8_fvector", call
         call.open64(0x30, {{s1, 0x10}, {s0, 0}, {ra, 0x20}});
         {
             const uint64_t a0Value = call.reg64(a0);
-            const uint64_t a1Value = call.reg64(a1);
-            const uint64_t a2Value = call.reg64(a2);
-            const uint32_t lightVolume = as<HierAmbientVolume>(static_cast<uint32_t>(a1Value))->lightVolume;
+            const uint64_t hierambientvolume = call.reg64(a1);
+            const uint64_t fvector = call.reg64(a2);
+            const uint32_t lightVolume = as<HierAmbientVolume>(static_cast<uint32_t>(hierambientvolume))->lightVolume;
             call.leave(a0, lightVolume);
-            call.leave64(a1, a2Value);
-            call.leave64(s0, a1Value);
+            call.leave64(a1, fvector);
+            call.leave64(s0, hierambientvolume);
             call.leave64(s1, a0Value);
         }
         if (call.callGuest(8, kGetLightVolWeight, kWeighed))
@@ -503,7 +503,6 @@ redHigh:
         f[0] = bozo::fmul(ctx, f[0], f[1]);
         const uint32_t v0Value14 = call.read<uint32_t>(call.reg(a0));
         call.leave(v0, v0Value14);
-        call.leave(v1, v1Value8);
     }
 green:
     {
@@ -528,8 +527,6 @@ greenHigh:
         f[0] = bozo::ps2f::fromInt(f[0]);
         f[0] = bozo::fadd(ctx, f[0], f[0]);
         f[0] = bozo::fmul(ctx, f[0], f[1]);
-        call.leave64(v0, v0Value17);
-        call.leave(v1, v1Value10);
     }
 blue:
     {
@@ -554,8 +551,6 @@ blueHigh:
         f[0] = bozo::ps2f::fromInt(f[0]);
         f[0] = bozo::fadd(ctx, f[0], f[0]);
         f[0] = bozo::fmul(ctx, f[0], f[1]);
-        call.leave64(v0, v0Value20);
-        call.leave(v1, v1Value12);
     }
 alpha:
     {
@@ -580,7 +575,6 @@ alphaHigh:
         f[0] = bozo::ps2f::fromInt(f[0]);
         f[0] = bozo::fadd(ctx, f[0], f[0]);
         f[0] = bozo::fmul(ctx, f[0], f[1]);
-        call.leave64(v0, v0Value23);
         call.leave(v1, v1Value14);
     }
 nextBlend:

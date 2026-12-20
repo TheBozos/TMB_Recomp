@@ -90,12 +90,12 @@ namespace
 // 0, 2 for 1, 0 otherwise; in v0 (v1 too).
 TMB_ROUTINE(0x12b918, "fodderGetBlinkerOnState__7Vehicle", leaf, none)
 {
+    const uint32_t vehicle = call.arg(0);
     using namespace drs_fodder;
-    const uint32_t state = call.read<uint32_t>(call.reg(a0) + kLightState);
+    const uint32_t state = call.read<uint32_t>(vehicle + kLightState);
     uint32_t child = 1;
     if (state != 0)
     {
-        call.leave(v0, state ^ 1);
         child = state == 1 ? 2 : 0;
     }
     call.leave(v1, child);
@@ -115,7 +115,6 @@ TMB_ROUTINE(0x12b8e8, "fodderGetBlinkerOffState__7Vehicle", leaf, none)
         child = 3;
         if (state != 0)
         {
-            call.leave(v0, state ^ 1);
             child = state == 1 ? 4 : 0;
         }
     }
@@ -589,7 +588,6 @@ TMB_ROUTINE(0x12b560, "fodderUpdateInputs__7Vehicle", calls, none)
             call.leave(v0, flag);
             if (flag == 0)
             {
-                call.leave(v0, 1);
                 as<Vehicle>(vehicle)->padDriveByte6 = 0;
                 as<Vehicle>(vehicle)->padDriveByte4 = 1;
                 as<Vehicle>(vehicle)->padDriveByte5 = 0;

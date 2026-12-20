@@ -34,13 +34,14 @@ TMB_ROUTINE(0x1d6198, "hoserGetHoserInfo__Fv", leaf, v0)
 // hoserNextBookmark(HoserInfo *)
 TMB_ROUTINE(0x1d6070, "hoserNextBookmark__FP9HoserInfo", leaf, v0)
 {
-    const uint32_t arg0 = call.arg(0);
+    const uint32_t hoserInfo = call.arg(0);
+    const uint32_t arg0 = hoserInfo;
     // type: a0 HoserInfo
     // type: arg0 HoserInfo
     const uint64_t arg64_0 = call.arg64(0);
-    const int32_t value = std::bit_cast<int32_t>(as<HoserInfo>(call.arg(0))->currentBookmark);
+    const int32_t value = std::bit_cast<int32_t>(as<HoserInfo>(hoserInfo)->currentBookmark);
     const uint32_t product = static_cast<uint32_t>(bozo::mult(call.ctx->hi, call.ctx->lo, value, 0x60u));
-    const int32_t value2 = call.read<int32_t>((product + call.arg(0)) + 0x84u);
+    const int32_t value2 = call.read<int32_t>((product + hoserInfo) + 0x84u);
     sdata->nextBookmark = std::bit_cast<uint32_t>(static_cast<int32_t>(static_cast<int32_t>(value2)));
     if (static_cast<int32_t>(value2) == -1)
     {
@@ -71,13 +72,14 @@ TMB_ROUTINE(0x1d6070, "hoserNextBookmark__FP9HoserInfo", leaf, v0)
 // hoserPrevBookmark(HoserInfo *)
 TMB_ROUTINE(0x1d60a0, "hoserPrevBookmark__FP9HoserInfo", leaf, v0)
 {
-    const uint32_t arg0 = call.arg(0);
+    const uint32_t hoserInfo = call.arg(0);
+    const uint32_t arg0 = hoserInfo;
     // type: a0 HoserInfo
     // type: arg0 HoserInfo
     const uint64_t arg64_0 = call.arg64(0);
-    const int32_t value = std::bit_cast<int32_t>(as<HoserInfo>(call.arg(0))->currentBookmark);
+    const int32_t value = std::bit_cast<int32_t>(as<HoserInfo>(hoserInfo)->currentBookmark);
     const uint32_t product = static_cast<uint32_t>(bozo::mult(call.ctx->hi, call.ctx->lo, value, 0x60u));
-    const int32_t value2 = call.read<int32_t>((product + call.arg(0)) + 0x88u);
+    const int32_t value2 = call.read<int32_t>((product + hoserInfo) + 0x88u);
     sdata->prevBookmark = std::bit_cast<uint32_t>(static_cast<int32_t>(static_cast<int32_t>(value2)));
     if (static_cast<int32_t>(value2) == -1)
     {
@@ -109,6 +111,7 @@ TMB_ROUTINE(0x1d60a0, "hoserPrevBookmark__FP9HoserInfo", leaf, v0)
 // 51 and v1 to +0x1340 to end the loop.
 TMB_ROUTINE(0x1d5d78, "hoserFindFreeBookmark__FP9HoserInfo", calls, none)
 {
+    const uint32_t hoserInfo = call.arg(0);
     enum
     {
         v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7
@@ -119,7 +122,7 @@ TMB_ROUTINE(0x1d5d78, "hoserFindFreeBookmark__FP9HoserInfo", calls, none)
         call.leave(a2, 0xffffffffu);
         call.leave(a1, 0);
         call.leave(a3, 0xffffffffu);
-        call.leave(v1, call.reg(a0) + 0x80);
+        call.leave(v1, hoserInfo + 0x80);
     }
     else if (call.from != kNext)
         return;
@@ -374,7 +377,6 @@ matrixCopied:
         as<HoserInfo>(call.reg(s1))->currentBookmark = call.reg(s2);
         const uint32_t v0Value3 = bookmarkCount + 1;
         as<HoserInfo>(call.reg(s1))->bookmarkCount = v0Value3;
-        call.leave(v0, v0Value3);
     }
 done:
     call.move(v0, s2);
@@ -504,7 +506,6 @@ cleared:
         as<HoserBookmark>(v1Value3 + 0x80)->positionZ = 0;
         as<HoserBookmark>(v1Value3 + 0x80)->positionX = 0;
         as<HoserBookmark>(v1Value3 + 0x80)->positionY = 0;
-        call.leave(v0, v0Value4);
         call.leave(v1, v1Value3);
         call.leave(a0, prevBookmark);
     }

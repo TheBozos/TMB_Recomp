@@ -43,13 +43,15 @@ using tmb::decomp::records::FVector;
 // init__Q212HealthStands5Stand
 TMB_ROUTINE(0x1371e0, "init__Q212HealthStands5Stand", leaf, v0)
 {
-    as<HealthStandSlot>(call.arg(0))->armed = std::bit_cast<uint32_t>(static_cast<int32_t>(0));
-    as<HealthStandSlot>(call.arg(0))->id = std::bit_cast<uint32_t>(static_cast<int32_t>(-1));
-    as<HealthStandSlot>(call.arg(0))->radarPulse = 0x3f800000u;
-    as<HealthStandSlot>(call.arg(0))->state = std::bit_cast<uint32_t>(static_cast<int32_t>(0));
-    as<HealthStandSlot>(call.arg(0))->timer = std::bit_cast<uint32_t>(static_cast<int32_t>(0));
-    as<HealthStandSlot>(call.arg(0))->car = std::bit_cast<uint32_t>(static_cast<int32_t>(0));
-    as<HealthStandSlot>(call.arg(0))->healthPerFrame = std::bit_cast<uint32_t>(static_cast<int32_t>(0));
+    const uint32_t healthStandSlot = call.arg(0);
+    // type: healthStandSlot HealthStandSlot
+    as<HealthStandSlot>(healthStandSlot)->armed = std::bit_cast<uint32_t>(static_cast<int32_t>(0));
+    as<HealthStandSlot>(healthStandSlot)->id = std::bit_cast<uint32_t>(static_cast<int32_t>(-1));
+    as<HealthStandSlot>(healthStandSlot)->radarPulse = 0x3f800000u;
+    as<HealthStandSlot>(healthStandSlot)->state = std::bit_cast<uint32_t>(static_cast<int32_t>(0));
+    as<HealthStandSlot>(healthStandSlot)->timer = std::bit_cast<uint32_t>(static_cast<int32_t>(0));
+    as<HealthStandSlot>(healthStandSlot)->car = std::bit_cast<uint32_t>(static_cast<int32_t>(0));
+    as<HealthStandSlot>(healthStandSlot)->healthPerFrame = std::bit_cast<uint32_t>(static_cast<int32_t>(0));
     call.ret(sym::o_heap_size.address);
     call.retBits(0x3f800000u);
 
@@ -114,11 +116,11 @@ TMB_ROUTINE(0x137210, "InitBeforeDbLoad__12HealthStands", calls, none)
     {
         call.open64(0x40, {{s2, 0x20}, {s1, 0x10}, {s0, 0}, {ra, 0x30}});
         {
-            const uint64_t a0Value = call.reg64(a0);
-            const uint32_t s0Value = static_cast<uint32_t>(a0Value) + 0x10;
+            const uint64_t healthStands = call.reg64(a0);
+            const uint32_t s0Value = static_cast<uint32_t>(healthStands) + 0x10;
             call.leave(s0, s0Value);
             call.leave(s1, 4);
-            call.leave64(s2, a0Value);
+            call.leave64(s2, healthStands);
         }
     }
     else if (call.from != kLoop && !resumed)
@@ -1276,7 +1278,6 @@ divideUnsigned:
         f[0] = bozo::ps2f::fromInt(f[0]);
         f[0] = bozo::fadd(ctx, f[0], f[0]);
         f[20] = bozo::fdiv(ctx, f[14], f[0]);
-        call.leave64(v0, v0Value16);
     }
 fadeArcs:
     {
@@ -1466,7 +1467,6 @@ TMB_ROUTINE(0x1375f8, "update__12HealthStands", calls, none)
         const uint64_t v0Value = 0x1a0000ull | 0xbe50ull;
         f[21] = call.read<uint32_t>(0x4f7fac); // 0.01f
         as<HealthStandsUpdate2Frame>(call.sp())->playerBase = static_cast<uint32_t>(v0Value);
-        call.leave64(v0, v0Value);
         call.leave(s1, s1Value);
         call.leave(s4, 4);
     }

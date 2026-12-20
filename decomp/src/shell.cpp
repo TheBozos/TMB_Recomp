@@ -42,8 +42,9 @@ using tmb::decomp::records::FinalBoss;
 // Shell::GetLevelName()
 TMB_ROUTINE(0x162d68, "GetLevelName__5Shell", leaf, v0)
 {
-    const uint32_t arg0 = call.arg(0);
-    const int32_t value = call.read<int32_t>((call.arg(0) + 0x18000u) + 0x2354u);
+    const uint32_t shell = call.arg(0);
+    const uint32_t arg0 = shell;
+    const int32_t value = call.read<int32_t>((shell + 0x18000u) + 0x2354u);
     call.ret(((value << 4) + sym::levelName.address));
 
     // The registers the original leaves.
@@ -60,12 +61,13 @@ TMB_ROUTINE(0x160ea8, "HasTimeElapsed__5Shell", leaf, v0)
 // Shell::ResetShellStats()
 TMB_ROUTINE(0x161028, "ResetShellStats__5Shell", leaf, v0)
 {
-    const uint32_t arg0 = call.arg(0);
-    call.write<int32_t>((call.arg(0) + 0x18000u) + 0x1e44u, 0);
-    call.write<int32_t>((call.arg(0) + 0x18000u) + 0x1e34u, 0);
-    call.write<int32_t>((call.arg(0) + 0x18000u) + 0x1e38u, 0);
-    call.write<int32_t>((call.arg(0) + 0x18000u) + 0x238cu, 0);
-    call.write<int32_t>((call.arg(0) + 0x18000u) + 0x1e40u, 0);
+    const uint32_t shell = call.arg(0);
+    const uint32_t arg0 = shell;
+    call.write<int32_t>((shell + 0x18000u) + 0x1e44u, 0);
+    call.write<int32_t>((shell + 0x18000u) + 0x1e34u, 0);
+    call.write<int32_t>((shell + 0x18000u) + 0x1e38u, 0);
+    call.write<int32_t>((shell + 0x18000u) + 0x238cu, 0);
+    call.write<int32_t>((shell + 0x18000u) + 0x1e40u, 0);
     call.ret(0x18000u);
 
     // The registers the original leaves.
@@ -122,6 +124,7 @@ TMB_RESUMES(0x161490, 0x1614b0u);
 // second group's next word, v1 the passes left.
 TMB_ROUTINE(0x160fe0, "ResetMultiPlayerGameStats__5Shell", calls, none)
 {
+    const uint32_t shell = call.arg(0);
     enum
     {
         v0 = 2, v1 = 3, a0 = 4
@@ -129,7 +132,7 @@ TMB_ROUTINE(0x160fe0, "ResetMultiPlayerGameStats__5Shell", calls, none)
     constexpr uint32_t kClear = 0x160ff0;
     if (call.from != kClear)
     {
-        call.leave(v0, call.reg(a0) + 0x1a340);
+        call.leave(v0, shell + 0x1a340);
         call.leave(v1, 3);
     }
     for (;;)
@@ -780,10 +783,10 @@ TMB_ROUTINE(0x160eb0, "InitPlayerLives__5Shell", calls, none)
         return;
     {
         {
-            const uint64_t a0Value = call.reg64(a0);
-            const uint32_t a0Value2 = static_cast<uint32_t>(a0Value) + kShellPart;
+            const uint64_t shell = call.reg64(a0);
+            const uint32_t a0Value2 = static_cast<uint32_t>(shell) + kShellPart;
             call.leave(a0, a0Value2);
-            call.leave64(a1, a0Value);
+            call.leave64(a1, shell);
         }
         const uint32_t part = call.reg(a0);
         // type: part ShellInfo 0x18000
@@ -1306,10 +1309,10 @@ TMB_ROUTINE(0x15ea48, "SelectAICars__5Shell", calls, none)
     {
         call.open64(0x20, {{s0, 0}, {ra, 0x10}});
         {
-            const uint64_t a0Value = call.reg64(a0);
-            const uint32_t a0Value2 = static_cast<uint32_t>(a0Value) + kShellPart;
+            const uint64_t shell = call.reg64(a0);
+            const uint32_t a0Value2 = static_cast<uint32_t>(shell) + kShellPart;
             call.leave(a0, a0Value2);
-            call.leave64(s0, a0Value);
+            call.leave64(s0, shell);
         }
         const uint32_t part = call.reg(a0);
         // type: part ShellInfo 0x18000
@@ -2217,7 +2220,6 @@ mode0:
         const uint32_t v0Value9 = call.reg(s0) + static_cast<uint32_t>(v0Value8);
         // type: v0Value9 ShellInfo 0x18000
         fieldAt<&ShellInfo::level>(v0Value9 + 0x2354) = 0;
-        call.leave(v0, v0Value9);
     }
 clearFlags:
     {
@@ -2410,7 +2412,6 @@ notLost:
     {
         const uint32_t v0Value3 = call.reg(a1) + 1;
         fieldAt<&ShellInfo::enduranceKills>(call.reg(a0) + 0x1e38) = v0Value3;
-        call.leave(v0, v0Value3);
         call.leave(a1, v0Value3);
     }
 checkWave10:
@@ -2799,7 +2800,6 @@ toNewRound:
         fieldAt<&ShellInfo::stayInGame>(call.reg(a2) + 0x2384) = 0;
         const uint32_t s4Value = call.reg(a2) + 0x1db4;
         const uint64_t s3Value = 0x140000ull | 0xc0d0ull;
-        call.leave64(v0, v0Value4);
         call.leave(s1, 0);
         call.leave(s2, s2Value);
         call.leave64(s3, s3Value);
@@ -3994,7 +3994,6 @@ saved:
         // type: fpValue ShellInfo 0x18000
         const uint32_t s1Value = call.reg(s4) + static_cast<uint32_t>(v0Value7);
         // type: s1Value ShellInfo 0x1a330
-        call.leave64(v0, v0Value7);
         call.leave(s1, s1Value);
         call.leave(s2, 0);
         call.leave64(s3, s3Value);
@@ -4048,8 +4047,6 @@ loseLife:
         const uint32_t playerDeaths2 = element<&ShellInfo::playerDeaths>(call.reg(s1) + 0x10);
         const uint32_t a0Value3 = playerDeaths2 + 1;
         element<&ShellInfo::playerDeaths>(call.reg(s1) + 0x10) = a0Value3;
-        call.leave(v0, v0Value10);
-        call.leave(v1, v1Value2);
         call.leave(a0, a0Value3);
     }
 alive:
@@ -5146,7 +5143,6 @@ kindSeven:
         const uint32_t a0Value3 = call.reg(t2) + static_cast<uint32_t>(v0Value11);
         // type: a0Value3 ShellInfo 0x1a18c
         const uint64_t v1Value4 = call.reg64(sp);
-        call.leave64(v0, v0Value11);
         call.leave64(v1, v1Value4);
         call.leave(a0, a0Value3);
         call.leave(a2, 0xe);
@@ -5181,7 +5177,6 @@ toChosen:
     {
         const uint64_t v0Value12 = 0x10000ull | 0x9db4ull;
         const uint32_t t2Value = call.reg(t3) + static_cast<uint32_t>(v0Value12);
-        call.leave64(v0, v0Value12);
         call.leave(a3, 0);
         call.leave(t2, t2Value);
         call.leave(t4, 0xffffffffu);
@@ -5407,7 +5402,6 @@ types:
         const uint32_t s3Value = v0Value4 + call.sp();
         const uint32_t s6Value = v1Value + 0x1da4;
         const uint32_t a2Value = call.reg(s0) << 2;
-        call.leave(v0, v0Value4);
         call.leave(v1, v1Value);
         call.leave(a0, a0Value3);
         call.leave(a2, a2Value);
@@ -5649,7 +5643,6 @@ aICarNew:
         element<&ShellInfo::carLocked>(call.reg(s5)) = aiCar3;
         const uint32_t s5Value3 = call.reg(s5) + 8;
         const uint32_t shell2 = sdata->shell;
-        call.leave(v0, aiCar3);
         call.leave(v1, shell2);
         call.leave(s5, s5Value3);
     }
@@ -6543,7 +6536,6 @@ levelNoted:
         const uint32_t s5Value = v1Value + 0x1db4;
         // type: s5Value ShellInfo 0x19db4
         const uint32_t v1Value2 = call.reg(a3) + static_cast<uint32_t>(s2Value);
-        call.leave(v0, 0x420000);
         call.leave(v1, v1Value2);
         call.leave(a0, 0);
         call.leave64(s2, s2Value);
@@ -6665,7 +6657,6 @@ players:
         // carName;
         const uint32_t s2Value2 = call.reg(s3) + static_cast<uint32_t>(v0Value13);
         const uint64_t s4Value = 0x10000ull | 0x8000ull;
-        call.leave64(v0, v0Value13);
         call.leave(v1, 0x420000);
         call.leave(s2, s2Value2);
         call.leave64(s4, s4Value);
@@ -6831,7 +6822,6 @@ ai:
         const uint64_t v0Value24 = 0x10000ull | 0x9db4ull;
         // carName;
         const uint32_t s2Value4 = call.reg(s3) + static_cast<uint32_t>(v0Value24);
-        call.leave64(v0, v0Value24);
         call.leave(v1, 0x420000);
         call.leave(s2, s2Value4);
         call.leave(s5, 0x4e0000);
@@ -7094,7 +7084,6 @@ levelNoted:
         const uint32_t s5Value = v1Value + 0x1db4;
         // type: s5Value ShellInfo 0x19db4
         const uint32_t v1Value2 = call.reg(a3) + static_cast<uint32_t>(s2Value);
-        call.leave(v0, 0x420000);
         call.leave(v1, v1Value2);
         call.leave(a0, 0);
         call.leave64(s2, s2Value);
@@ -7216,7 +7205,6 @@ players:
         // carName;
         const uint32_t s2Value2 = call.reg(s3) + static_cast<uint32_t>(v0Value13);
         const uint64_t s4Value = 0x10000ull | 0x8000ull;
-        call.leave64(v0, v0Value13);
         call.leave(v1, 0x420000);
         call.leave(s2, s2Value2);
         call.leave64(s4, s4Value);
@@ -7382,7 +7370,6 @@ ai:
         const uint64_t v0Value24 = 0x10000ull | 0x9db4ull;
         // carName;
         const uint32_t s2Value4 = call.reg(s3) + static_cast<uint32_t>(v0Value24);
-        call.leave64(v0, v0Value24);
         call.leave(v1, 0x420000);
         call.leave(s2, s2Value4);
         call.leave(s5, 0x4e0000);
@@ -7575,7 +7562,6 @@ TMB_ROUTINE(0x162040, "LoadCarsDB__5Shell", calls, none)
         const uint32_t s5Value = v1Value + 0x1db4;
         // type: s5Value ShellInfo 0x19db4
         const uint32_t v1Value2 = call.reg(a3) + static_cast<uint32_t>(s2Value);
-        call.leave(v0, 0x420000);
         call.leave(v1, v1Value2);
         call.leave(a0, 0);
         call.leave64(s2, s2Value);
@@ -7703,7 +7689,6 @@ players:
         // carName;
         const uint32_t s2Value2 = call.reg(s3) + static_cast<uint32_t>(v0Value7);
         const uint64_t s4Value = 0x10000ull | 0x8000ull;
-        call.leave64(v0, v0Value7);
         call.leave(v1, 0x420000);
         call.leave(s2, s2Value2);
         call.leave64(s4, s4Value);
@@ -7875,7 +7860,6 @@ ai:
         const uint64_t v0Value18 = 0x10000ull | 0x9db4ull;
         // carName;
         const uint32_t s2Value4 = call.reg(s3) + static_cast<uint32_t>(v0Value18);
-        call.leave64(v0, v0Value18);
         call.leave(v1, 0x420000);
         call.leave(s2, s2Value4);
         call.leave(s5, 0x4e0000);

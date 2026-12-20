@@ -29,19 +29,22 @@ using tmb::decomp::records::FVector;
 // FerrisWheel::InitFerrisWheelBefore()
 TMB_ROUTINE(0x12a3b8, "InitFerrisWheelBefore__11FerrisWheel", leaf, none)
 {
-    as<FerrisWheel>(call.arg(0))->hierNode = std::bit_cast<uint32_t>(static_cast<int32_t>(0));
-    as<FerrisWheel>(call.arg(0))->cs = std::bit_cast<uint32_t>(static_cast<int32_t>(0));
+    const uint32_t ferrisWheel = call.arg(0);
+    as<FerrisWheel>(ferrisWheel)->hierNode = std::bit_cast<uint32_t>(static_cast<int32_t>(0));
+    as<FerrisWheel>(ferrisWheel)->cs = std::bit_cast<uint32_t>(static_cast<int32_t>(0));
 }
 
 // AddEpNode__11FerrisWheeliP9_hierhead
 TMB_ROUTINE(0x12aca0, "AddEpNode__11FerrisWheeliP9_hierhead", leaf, v0)
 // type: a0 FerrisWheel
 {
+    const uint32_t ferrisWheel = call.arg(0);
+    const uint32_t hierhead = call.arg(2);
     if (call.arg64(1) != 10401)
     {
         if (call.arg64(1) == 10402)
         {
-            as<FerrisWheel>(call.arg(0))->node2 = std::bit_cast<uint32_t>(static_cast<int32_t>(static_cast<int32_t>(call.arg(2))));
+            as<FerrisWheel>(ferrisWheel)->node2 = std::bit_cast<uint32_t>(static_cast<int32_t>(static_cast<int32_t>(hierhead)));
             call.ret(0x28a2u);
         }
         else
@@ -451,7 +454,6 @@ afterParticleGetParticle:
         as<Fx>(call.reg(a0))->zScale = f[0];
         as<Fx>(call.reg(a0))->directionLength = f[1];
         call.leave(at, 0x41c80000);
-        call.leave(v0, v0Value3);
     }
 checkStop:
     call.leave(v0, 5);

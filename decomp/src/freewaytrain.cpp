@@ -29,14 +29,16 @@ using tmb::decomp::records::FreewayTrainCar;
 // FreewayTrainCar::initBefore()
 TMB_ROUTINE(0x12e958, "initBefore__15FreewayTrainCar", leaf, none)
 {
-    as<FreewayTrainCar>(call.arg(0))->frames = std::bit_cast<uint32_t>(static_cast<int32_t>(0));
-    as<FreewayTrainCar>(call.arg(0))->hier = std::bit_cast<uint32_t>(static_cast<int32_t>(0));
-    as<FreewayTrainCar>(call.arg(0))->state = std::bit_cast<uint32_t>(static_cast<int32_t>(0));
+    const uint32_t freewayTrainCar = call.arg(0);
+    as<FreewayTrainCar>(freewayTrainCar)->frames = std::bit_cast<uint32_t>(static_cast<int32_t>(0));
+    as<FreewayTrainCar>(freewayTrainCar)->hier = std::bit_cast<uint32_t>(static_cast<int32_t>(0));
+    as<FreewayTrainCar>(freewayTrainCar)->state = std::bit_cast<uint32_t>(static_cast<int32_t>(0));
 }
 
 // addNode__12FreewayTrainiP9_hierhead
 TMB_ROUTINE(0x12e300, "addNode__12FreewayTrainiP9_hierhead", leaf, v0)
 {
+    const uint32_t freewayTrain = call.arg(0);
     // type: a2 hierhead
     if (call.arg64(1) != 10309)
     {
@@ -44,7 +46,7 @@ TMB_ROUTINE(0x12e300, "addNode__12FreewayTrainiP9_hierhead", leaf, v0)
         if (call.arg64(1) != 10310)
         {
             const uint32_t product = static_cast<uint32_t>(bozo::mult(call.ctx->hi, call.ctx->lo, ((static_cast<uint32_t>(value) >> 7) & 0x7ffu), 0x60u));
-            call.write<int32_t>((product + call.arg(0)) + 0x5cu, static_cast<int32_t>(call.arg(2)));
+            call.write<int32_t>((product + freewayTrain) + 0x5cu, static_cast<int32_t>(call.arg(2)));
             call.ret((product + call.arg(0)));
 
             // The registers the original leaves.
@@ -114,12 +116,13 @@ TMB_ROUTINE(0x12e300, "addNode__12FreewayTrainiP9_hierhead", leaf, v0)
 // hierarchy node's (+0x5c) vector at +0x30.
 TMB_ROUTINE(0x12e948, "getPos__15FreewayTrainCarP8_fvector", calls, none)
 {
+    const uint32_t freewayTrainCar = call.arg(0);
     enum
     {
         v0 = 2, a0 = 4, a1 = 5
     };
     constexpr uint32_t kCopyVector = 0x1daf88;
-    const uint32_t node = as<FreewayTrainCar>(call.arg(0))->node;
+    const uint32_t node = as<FreewayTrainCar>(freewayTrainCar)->node;
     call.leave(v0, node);
     call.move(a0, a1);
     call.leave(a1, node + 0x30);
@@ -130,6 +133,7 @@ TMB_ROUTINE(0x12e948, "getPos__15FreewayTrainCarP8_fvector", calls, none)
 // FreewayTrainCar::getPos jumped to.
 TMB_ROUTINE(0x12ea00, "getCarPos__12FreewayTrainiP8_fvector", calls, none)
 {
+    const uint32_t freewayTrain = call.arg(0);
     enum
     {
         v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6
@@ -138,7 +142,7 @@ TMB_ROUTINE(0x12ea00, "getCarPos__12FreewayTrainiP8_fvector", calls, none)
     call.leave(v0, kCarSize);
     call.leave64(v1, bozo::mult(call.ctx->hi, call.ctx->lo, call.reg(a1), kCarSize));
     call.move(a1, a2);
-    call.leave(a0, call.reg(v1) + call.reg(a0));
+    call.leave(a0, call.reg(v1) + freewayTrain);
     call.jumpGuest(kGetPos);
 }
 
@@ -159,9 +163,9 @@ TMB_ROUTINE(0x12e200, "initBefore__12FreewayTrain", calls, none)
     {
         call.open64(0x30, {{s0, 0}, {s1, 0x10}, {ra, 0x20}});
         {
-            const uint64_t a0Value = call.reg64(a0);
-            const uint32_t s1Value = static_cast<uint32_t>(a0Value) + 0x180;
-            call.leave64(s0, a0Value);
+            const uint64_t freewayTrain = call.reg64(a0);
+            const uint32_t s1Value = static_cast<uint32_t>(freewayTrain) + 0x180;
+            call.leave64(s0, freewayTrain);
             call.leave(s1, s1Value);
         }
     }
@@ -207,9 +211,9 @@ TMB_ROUTINE(0x12e240, "initAfter__12FreewayTrain", calls, none)
     {
         call.open64(0x30, {{s0, 0}, {s1, 0x10}, {ra, 0x20}});
         {
-            const uint64_t a0Value = call.reg64(a0);
-            const uint32_t s1Value = static_cast<uint32_t>(a0Value) + 0x180;
-            call.leave64(s0, a0Value);
+            const uint64_t freewayTrain = call.reg64(a0);
+            const uint32_t s1Value = static_cast<uint32_t>(freewayTrain) + 0x180;
+            call.leave64(s0, freewayTrain);
             call.leave(s1, s1Value);
         }
     }

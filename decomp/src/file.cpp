@@ -743,7 +743,6 @@ TMB_ROUTINE(0x1c2a78, "fileAddName__FPc", calls, none)
         for (;;)
         {
             const uint32_t last = dru_fileSb(as<FileStatus>(call.reg(a1) + 0x74)->lowByte) - 1;
-            call.leave(v0, last);
             const uint32_t byte = call.reg(a0);
             const uint32_t at = byte + (last << 3) + last + call.reg(a2);
             call.leave(v1, at);
@@ -770,9 +769,7 @@ TMB_ROUTINE(0x1c2a78, "fileAddName__FPc", calls, none)
         for (;;)
         {
             const uint32_t c = call.read<uint8_t>(call.reg(a1));
-            call.leave(a1, c);
             const uint32_t last = dru_fileSb(call.read<int8_t>(call.reg(a0) + 0x74)) - 1;
-            call.leave(v1, last);
             const uint32_t byte = call.reg(a2);
             const uint32_t offset = byte + (last << 3) + last;
             const uint32_t slot = call.reg(a0) + offset;
@@ -891,7 +888,6 @@ found:
     {
         const uint32_t v0Value3 = call.reg(s0) << 19;
         const uint32_t s4Value = call.reg(v1) - v0Value3;
-        call.leave(v0, v0Value3);
         call.leave(s4, s4Value);
     }
 sized:
@@ -1175,7 +1171,6 @@ TMB_ROUTINE(0x1c2c30, "fileMakeDirTree__Fv", calls, none)
         as<FileMakeDirTreeFrame>(call.sp())->queueNext = 0;
         as<FileMakeDirTreeFrame>(call.sp())->childAdded = 0;
         as<FileMakeDirTreeFrame>(call.sp())->countColumn = v0Value;
-        call.leave(v0, v0Value);
         call.leave(v1, sym::cdSectorBuffer.address);
         call.leave(s0, 0);
         call.leave(s3, sym::cdFileSystemToc.address);
@@ -1196,7 +1191,6 @@ clearSector:
     }
     {
         const uint64_t s7Value2 = 0 | 0x8000ull;
-        call.leave(v0, 0x490000);
         call.leave(v1, sym::cdFileSystemToc.address);
         call.leave64(s7, s7Value2);
     }
@@ -1269,7 +1263,6 @@ rootSize:
         const uint32_t v0Value8 = v0Value7 + call.reg(v1);
         as<FileMakeDirTreeFrame>(call.sp())->queueEntry = v0Value8;
         const uint32_t queueNext2 = as<FileMakeDirTreeFrame>(call.sp())->queueNext;
-        call.leave(v0, v0Value8);
         call.leave(v1, queueNext2);
     }
 directory:
@@ -1310,7 +1303,6 @@ directory:
         as<FileMakeDirTreeFrame>(call.sp())->nextQueueSlot = v0Value15;
         const uint32_t dirStart2 = as<FileMakeDirTreeFrame>(call.sp())->dirStart;
         call.leave(v0, dirStart2);
-        call.leave(v1, countColumn2);
         call.leave(t0, sym::cdSectorBuffer.address);
     }
 sector:
@@ -1430,7 +1422,6 @@ addChild:
         as<CdFileSystemEntry>(call.reg(s5))->childCount = v1Value5;
         as<FileMakeDirTreeFrame>(call.sp())->childAdded = 1u;
         const uint32_t s7Value4 = call.reg(s7) + 1;
-        call.leave(v0, 1);
         call.leave(v1, v1Value5);
         call.leave(s0, 1);
         call.leave(s7, s7Value4);
@@ -1475,8 +1466,6 @@ entryMade:
         as<FileMakeDirTreeFrame>(call.sp())->childAdded = 0;
         const uint32_t v0Value24 = nextQueueSlot2 + 0x10;
         as<FileMakeDirTreeFrame>(call.sp())->nextQueueSlot = v0Value24;
-        call.leave(v0, v0Value24);
-        call.leave64(v1, v1Value9);
         call.leave(a0, a0Value8);
     }
 copyName:
@@ -1496,8 +1485,6 @@ copyName:
         const uint32_t cdSectorBuffer4 = element<&GameData::cdSectorBuffer>(v0Value25);
         // cdSectorBuffer+0x21;
         const uint32_t a1Value3 = call.reg(s1) + (sym::cdSectorBuffer.address + 0x21);
-        call.leave(v0, v0Value25);
-        call.leave(v1, (sym::cdSectorBuffer.address + 0x21));
         call.leave(a1, a1Value3);
         call.leave(a3, cdSectorBuffer4);
     }
@@ -1840,7 +1827,6 @@ enterDirectory:
         as<FileCdSearchFileFrame>(call.sp())->enteredDirectory = 1u;
         // type: s6 CdFileSystemEntry
         const uint32_t childCount2 = as<CdFileSystemEntry>(call.reg(s6))->childCount;
-        call.leave(v0, 1);
         call.leave(a0, childCount2);
     }
 nextChild:
@@ -2059,7 +2045,6 @@ copy:
         const uint32_t a2Value2 = call.reg(a0) + a3Value3;
         const uint32_t v1Value2 = call.read<uint8_t>(a2Value2);
         call.leave(v1, v1Value2);
-        call.leave(a2, a2Value2);
         call.leave(a3, a3Value3);
         call.leave(t0, 0);
     }

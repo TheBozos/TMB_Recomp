@@ -502,8 +502,6 @@ TMB_ROUTINE(0x1ff278, "zipInflateCodes__FP4huftT0ii", calls, none)
         as<ZipInflateCodesFrame>(call.sp())->flushResult = 0;
         const uint32_t g_bitCount = sdata->G_bitCount;
         const uint32_t g_windowPos = sdata->G_windowPos;
-        call.leave(v0, sym::mask_bits.address);
-        call.leave(v1, mask_bits3);
         call.leave(a2, mask_bits2);
         call.leave(s2, g_bitCount);
         call.leave64(s3, g_bitBucket);
@@ -904,7 +902,6 @@ resume1ff5e0:
         const uint64_t s4Value5 = 0x70000ull | 0xffffull;
         const uint32_t s1Value3 = a0Value - static_cast<uint32_t>(v0Value49);
         const uint64_t s1Value4 = wide(s1Value3) & s4Value5;
-        call.leave64(v0, v0Value49);
         call.leave(v1, v1Value9);
         call.leave(a0, a0Value);
         call.leave(a1, mask_bits7);
@@ -1572,7 +1569,6 @@ loop1ffa38:
         const uint32_t a0Value4 = call.read<uint32_t>(v0Value16);
         const uint32_t a0Value5 = a0Value4 + 1;
         call.write<uint32_t>(v0Value16, a0Value5);
-        call.leave(v0, v0Value16);
         call.leave(v1, v1Value12);
         call.leave(a0, a0Value5);
     }
@@ -1618,7 +1614,6 @@ resume1ffa74:
         as<ZipBuildHuffmanTableFrame>(call.sp())->valuesEnd = v0Value20;
         as<ZipBuildHuffmanTableFrame>(call.sp())->minusOne = static_cast<uint32_t>(a1Value2);
         const uint32_t s2Value = levelBits3 - 0x4;
-        call.leave(v0, v0Value20);
         call.leave64(a1, a1Value2);
         call.leave(a2, levelBits3);
         call.leave(t6, 0xfffffffcu);
@@ -1919,9 +1914,7 @@ resume1ffd4c:
         const uint32_t v0Value49 = v0Value48 + baseTable;
         const uint32_t v1Value22 = call.read<uint16_t>(v0Value49);
         as<ZipBuildHuffmanTableFrame>(call.sp())->entryValue = v1Value22;
-        call.leave(v0, v0Value49);
         call.leave(v1, v1Value22);
-        call.leave(a1, simpleCount2);
         call.leave(a2, extraTable);
         call.leave(t3, baseTable);
         call.leave(s4, s4Value4);
@@ -2075,7 +2068,6 @@ resume1ffea0:
     {
         const uint64_t v0Value63 = call.reg64(t5) ^ 0x1ull;
         const uint32_t v1Value26 = 0 < v0Value63;
-        call.leave64(v0, v0Value63);
         call.leave(v1, v1Value26);
     }
 resume1ffec0:
@@ -2314,7 +2306,6 @@ save:
         sdata->G_windowPos = call.reg(s4);
         sdata->G_bitBucket = static_cast<uint32_t>(v0Value21);
         sdata->G_bitCount = call.reg(s0);
-        call.leave64(v0, v0Value21);
     }
 flushFailed:
     call.move(v0, s6);
@@ -2835,7 +2826,6 @@ resume200384:
         as<ZipInflateBlockDynamicFrame>(call.sp())->tlPtr = a0Value3;
         as<ZipInflateBlockDynamicFrame>(call.sp())->blPtr = v0Value14;
         const uint32_t s5Value = call.reg(fp) + nd2;
-        call.leave(v0, v0Value14);
         call.leave(v1, nd2);
         call.leave(a0, a0Value3);
         call.leave(s5, s5Value);

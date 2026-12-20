@@ -23,7 +23,8 @@ namespace
 // MemoryStack::MemoryStack(void *base, unsigned size)
 TMB_ROUTINE(0x1ded00, "__11MemoryStackPvUi", leaf, v0)
 {
-    const uint32_t self = call.arg(0), base = call.arg(1);
+    const uint32_t memoryStack = call.arg(0);
+    const uint32_t self = memoryStack, base = call.arg(1);
     // type: self MemoryStack
     const uint32_t end = base + call.arg(2), last = end - 4;
     call.write<uint32_t>(self + kTop, 0);

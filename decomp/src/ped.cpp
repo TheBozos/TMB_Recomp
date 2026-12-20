@@ -61,18 +61,21 @@ using tmb::decomp::records::FVector;
 // init__14CorpseStrategyP10Pedestrian
 TMB_ROUTINE(0x152ec8, "init__14CorpseStrategyP10Pedestrian", leaf, v0)
 {
-    as<CorpseStrategy>(call.arg(0))->ped = std::bit_cast<uint32_t>(static_cast<int32_t>(static_cast<int32_t>(call.arg(1))));
-    as<CorpseStrategy>(call.arg(0))->fx = std::bit_cast<uint32_t>(static_cast<int32_t>(-1));
-    as<CorpseStrategy>(call.arg(0))->mercyState = std::bit_cast<uint32_t>(static_cast<int32_t>(0));
-    as<CorpseStrategy>(call.arg(0))->corpse = std::bit_cast<uint32_t>(static_cast<int32_t>(0));
-    as<CorpseStrategy>(call.arg(0))->accessory = std::bit_cast<uint32_t>(static_cast<int32_t>(0));
+    const uint32_t corpseStrategy = call.arg(0);
+    const uint32_t pedestrian = call.arg(1);
+    as<CorpseStrategy>(corpseStrategy)->ped = std::bit_cast<uint32_t>(static_cast<int32_t>(static_cast<int32_t>(pedestrian)));
+    as<CorpseStrategy>(corpseStrategy)->fx = std::bit_cast<uint32_t>(static_cast<int32_t>(-1));
+    as<CorpseStrategy>(corpseStrategy)->mercyState = std::bit_cast<uint32_t>(static_cast<int32_t>(0));
+    as<CorpseStrategy>(corpseStrategy)->corpse = std::bit_cast<uint32_t>(static_cast<int32_t>(0));
+    as<CorpseStrategy>(corpseStrategy)->accessory = std::bit_cast<uint32_t>(static_cast<int32_t>(0));
     call.ret(sym::o_heap_size.address);
 }
 
 // Pedestrian::getDbId()
 TMB_ROUTINE(0x10e0b8, "getDbId__10Pedestrian", leaf, v0)
 {
-    const int32_t value = std::bit_cast<int32_t>(as<Pedestrian>(call.arg(0))->cs);
+    const uint32_t pedestrian = call.arg(0);
+    const int32_t value = std::bit_cast<int32_t>(as<Pedestrian>(pedestrian)->cs);
     // type: value HierCsPool
     const int32_t value2 = std::bit_cast<int32_t>(as<HierCsPool>(value)->epNode);
     const int32_t value3 = std::bit_cast<int32_t>(as<hierhead>(value2)->word);
@@ -85,8 +88,9 @@ TMB_ROUTINE(0x10e0b8, "getDbId__10Pedestrian", leaf, v0)
 // allocPedType__7PedPimpi
 TMB_ROUTINE(0x153568, "allocPedType__7PedPimpi", leaf, v0)
 {
-    const uint32_t arg0 = call.arg(0);
-    const uint8_t value = element<&GameData::pedPimp_s_numFreePedsByType>((call.arg(0) + sym::PedPimp_s_numFreePedsByType.address));
+    const uint32_t pedPimp = call.arg(0);
+    const uint32_t arg0 = pedPimp;
+    const uint8_t value = element<&GameData::pedPimp_s_numFreePedsByType>((pedPimp + sym::PedPimp_s_numFreePedsByType.address));
     if (static_cast<int32_t>(static_cast<uint32_t>(value)) == 0)
     {
         call.ret(0u);
@@ -117,7 +121,8 @@ TMB_ROUTINE(0x153568, "allocPedType__7PedPimpi", leaf, v0)
 // getPedIndex__7PedPimpP10Pedestrian
 TMB_ROUTINE(0x153650, "getPedIndex__7PedPimpP10Pedestrian", leaf, v0)
 {
-    const uint32_t product = static_cast<uint32_t>(bozo::mult(call.ctx->hi, call.ctx->lo, (call.arg(0) - sym::PedPimp_s_ped.address), 0x8af8af8bu));
+    const uint32_t pedPimp = call.arg(0);
+    const uint32_t product = static_cast<uint32_t>(bozo::mult(call.ctx->hi, call.ctx->lo, (pedPimp - sym::PedPimp_s_ped.address), 0x8af8af8bu));
     call.ret((static_cast<uint32_t>(static_cast<int32_t>(product) >> 2) & 0xffu));
 
     // The registers the original leaves.
@@ -128,7 +133,8 @@ TMB_ROUTINE(0x153650, "getPedIndex__7PedPimpP10Pedestrian", leaf, v0)
 // getPedPointer__7PedPimpUc
 TMB_ROUTINE(0x153678, "getPedPointer__7PedPimpUc", leaf, v0)
 {
-    const uint32_t product = static_cast<uint32_t>(bozo::mult(call.ctx->hi, call.ctx->lo, (call.arg(0) & 0xffu), 0x8cu));
+    const uint32_t pedPimp = call.arg(0);
+    const uint32_t product = static_cast<uint32_t>(bozo::mult(call.ctx->hi, call.ctx->lo, (pedPimp & 0xffu), 0x8cu));
     call.ret((product + sym::PedPimp_s_ped.address));
 
     // The registers the original leaves.
@@ -138,13 +144,14 @@ TMB_ROUTINE(0x153678, "getPedPointer__7PedPimpUc", leaf, v0)
 // freeAccessory__14CorpseStrategyPQ214CorpseStrategy9Accessory
 TMB_ROUTINE(0x153808, "freeAccessory__14CorpseStrategyPQ214CorpseStrategy9Accessory", leaf, v0)
 {
-    const uint32_t arg0 = call.arg(0);
-    const int32_t value = std::bit_cast<int32_t>(as<CorpseStrategy>(call.arg(0))->vtable);
+    const uint32_t corpseStrategy = call.arg(0);
+    const uint32_t arg0 = corpseStrategy;
+    const int32_t value = std::bit_cast<int32_t>(as<CorpseStrategy>(corpseStrategy)->vtable);
     // type: value HierCsPool
     as<HierCsPool>(value)->drawMe = std::bit_cast<uint8_t>(static_cast<int8_t>(0));
     const uint8_t corpseStrategy_s_accessoryPool_1e1e = element<&GameData::corpseStrategy_s_accessoryPool>(sym::CorpseStrategy_s_accessoryPool).usedCount;
     element<&GameData::corpseStrategy_s_accessoryPool>(sym::CorpseStrategy_s_accessoryPool).usedCount = std::bit_cast<uint8_t>(static_cast<int8_t>(static_cast<int8_t>(static_cast<uint32_t>(corpseStrategy_s_accessoryPool_1e1e) - 0x1u)));
-    element<&CorpseStrategy_s_accessoryPool::slotList>((sym::CorpseStrategy_s_accessoryPool.address + (static_cast<uint32_t>(corpseStrategy_s_accessoryPool_1e1e) - 0x1u & 0xffu)) + 0x1e00u) = std::bit_cast<uint8_t>(static_cast<int8_t>(static_cast<int8_t>(static_cast<uint32_t>(static_cast<int32_t>((call.arg(0) - sym::CorpseStrategy_s_accessoryPool.address)) >> 8))));
+    element<&CorpseStrategy_s_accessoryPool::slotList>((sym::CorpseStrategy_s_accessoryPool.address + (static_cast<uint32_t>(corpseStrategy_s_accessoryPool_1e1e) - 0x1u & 0xffu)) + 0x1e00u) = std::bit_cast<uint8_t>(static_cast<int8_t>(static_cast<int8_t>(static_cast<uint32_t>(static_cast<int32_t>((corpseStrategy - sym::CorpseStrategy_s_accessoryPool.address)) >> 8))));
     call.ret(static_cast<uint32_t>(corpseStrategy_s_accessoryPool_1e1e) - 0x1u);
 
     // The registers the original leaves.
@@ -183,8 +190,9 @@ TMB_ROUTINE(0x153840, "grabAccessory__14CorpseStrategy", leaf, v0)
 // freeCorpse__14CorpseStrategyPQ214CorpseStrategy6Corpse
 TMB_ROUTINE(0x153880, "freeCorpse__14CorpseStrategyPQ214CorpseStrategy6Corpse", leaf, v0)
 {
+    const uint32_t corpseStrategy = call.arg(0);
     const uint8_t corpseStrategy_s_corpsePool_925e = element<&GameData::corpseStrategy_s_corpsePool>(sym::CorpseStrategy_s_corpsePool).usedCount;
-    const uint32_t product = static_cast<uint32_t>(bozo::mult(call.ctx->hi, call.ctx->lo, (call.arg(0) - sym::CorpseStrategy_s_corpsePool.address), 0x96f96f97u));
+    const uint32_t product = static_cast<uint32_t>(bozo::mult(call.ctx->hi, call.ctx->lo, (corpseStrategy - sym::CorpseStrategy_s_corpsePool.address), 0x96f96f97u));
     element<&GameData::corpseStrategy_s_corpsePool>(sym::CorpseStrategy_s_corpsePool).usedCount = std::bit_cast<uint8_t>(static_cast<int8_t>(static_cast<int8_t>(static_cast<uint32_t>(corpseStrategy_s_corpsePool_925e) - 0x1u)));
     element<&CorpseStrategy_s_corpsePool::slotList>((0x245e30u + (static_cast<uint32_t>(corpseStrategy_s_corpsePool_925e) - 0x1u & 0xffu)) + 0x1240u) = std::bit_cast<uint8_t>(static_cast<int8_t>(static_cast<int8_t>(static_cast<uint32_t>(static_cast<int32_t>(product) >> 5))));
     call.ret(static_cast<uint32_t>(corpseStrategy_s_corpsePool_925e) - 0x1u);
@@ -228,7 +236,8 @@ TMB_ROUTINE(0x1538c0, "grabCorpse__14CorpseStrategy", leaf, v0)
 // CorpseStrategy::isActive()
 TMB_ROUTINE(0x153968, "isActive__14CorpseStrategy", leaf, v0)
 {
-    const int32_t value = std::bit_cast<int32_t>(as<CorpseStrategy>(call.arg(0))->corpse);
+    const uint32_t corpseStrategy = call.arg(0);
+    const int32_t value = std::bit_cast<int32_t>(as<CorpseStrategy>(corpseStrategy)->corpse);
     const bool isLess = static_cast<uint64_t>(0ll) < static_cast<uint64_t>(static_cast<int64_t>(static_cast<int32_t>(value)));
     call.ret(static_cast<uint32_t>(isLess));
 }
@@ -236,7 +245,9 @@ TMB_ROUTINE(0x153968, "isActive__14CorpseStrategy", leaf, v0)
 // bool CorpseStrategy::Corpse::isResting(void): whether the corpse has lain still long enough (+0x4d0 above 20).
 TMB_ROUTINE(0x152c28, "isResting__Q214CorpseStrategy6Corpse", leaf, v0)
 {
-    call.leave(2, call.read<int32_t>(call.reg(4) + 0x4d0) >= 21); // v0 from a0
+    const uint32_t corpseSlot = call.arg(0);
+    // type: corpseSlot CorpseSlot
+    call.leave(2, call.read<int32_t>(corpseSlot + 0x4d0) >= 21); // v0 from a0
 }
 
 // ---- Hand-drafted routines (drafts/n) ---------------------------------------------------------------------------
@@ -244,7 +255,9 @@ TMB_ROUTINE(0x152c28, "isResting__Q214CorpseStrategy6Corpse", leaf, v0)
 // void Pedestrian::AnimConfig::set(float a, float b, float c): the three floats at +0, +4 and +8 (written +8 first).
 TMB_ROUTINE(0x152250, "set__Q210Pedestrian10AnimConfigfff", leaf, none)
 {
-    const uint32_t config = call.arg(0);
+    const uint32_t pedestrian_s_animConfig = call.arg(0);
+    // type: pedestrian_s_animConfig Pedestrian_s_animConfig
+    const uint32_t config = pedestrian_s_animConfig;
     as<Pedestrian_s_animConfig>(config)->animSpeed = call.fargBits(2);
     as<Pedestrian_s_animConfig>(config)->moveSpeed = call.fargBits(0);
     as<Pedestrian_s_animConfig>(config)->turnScale = call.fargBits(1);
@@ -276,12 +289,13 @@ TMB_WAITS(0x1524d8);
 // tail-jumped to). Leaves a2 the node, v1 1, v0 2, a1 the type.
 TMB_ROUTINE(0x152498, "addAttachment__10PedestrianP9_hierhead", calls, none)
 {
+    const uint32_t pedestrian = call.arg(0);
     enum
     {
         v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6
     };
     constexpr uint32_t kPrintf = 0x21d1c8, kUnsupported = 0x4e73c0;
-    const uint32_t ped = call.reg(a0);
+    const uint32_t ped = pedestrian;
     const uint32_t node = call.reg(a1);
     call.move(a2, a1);
     call.leave(v1, 1);

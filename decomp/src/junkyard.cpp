@@ -589,7 +589,6 @@ largeFraction:
         f[1] = bozo::ps2f::fromInt(f[1]);
         f[1] = bozo::fadd(ctx, f[1], f[1]);
         const uint32_t v1Value2 = call.reg(a0) >> 8;
-        call.leave64(v0, v0Value3);
         call.leave(v1, v1Value2);
         call.leave(a2, 0x240000);
     }

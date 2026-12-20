@@ -71,15 +71,17 @@ using tmb::decomp::records::Prison;
 // CarUnlock::startUnlock()
 TMB_ROUTINE(0x1256d0, "startUnlock__9CarUnlock", leaf, v0)
 {
-    as<CarUnlock>(call.arg(0))->active = std::bit_cast<uint32_t>(static_cast<int32_t>(1));
+    const uint32_t carUnlock = call.arg(0);
+    as<CarUnlock>(carUnlock)->active = std::bit_cast<uint32_t>(static_cast<int32_t>(1));
     call.ret(1u);
 }
 
 // AddVehicleDestruct__13DestructiblesP9_hierhead
 TMB_ROUTINE(0x1253e0, "AddVehicleDestruct__13DestructiblesP9_hierhead", leaf, v0)
 {
+    const uint32_t destructibles = call.arg(0);
     // type: a0 Destructibles
-    const int32_t value = std::bit_cast<int32_t>(as<Destructibles>(call.arg(0))->count);
+    const int32_t value = std::bit_cast<int32_t>(as<Destructibles>(destructibles)->count);
     const bool isLess = static_cast<int64_t>(static_cast<int32_t>(value)) < 1500;
     if (static_cast<int32_t>(static_cast<uint32_t>(isLess)) == 0)
     {
@@ -136,13 +138,15 @@ TMB_RESUMES(0x1256e0, 0x1256f4u);
 // (from t1) copied to +0x20 and dir (t2) to +0x30, then Destructible::GenericTakeHit jumped to with t1 0.
 TMB_ROUTINE(0x125430, "VehicleTakeHit__12DestructibleP8_fvectoriiiT1T1", calls, none)
 {
+    const uint32_t destructible = call.arg(0);
+    const uint32_t fvector = call.arg(5);
     enum
     {
         v0 = 2, v1 = 3, a0 = 4, t1 = 9, t2 = 10
     };
     constexpr uint32_t kGenericTakeHit = 0x125028;
     uint32_t *f = call.ctx->fu;
-    const uint32_t self = call.reg(a0), at = call.reg(t1), dir = call.reg(t2);
+    const uint32_t self = destructible, at = fvector, dir = call.reg(t2);
     call.move(v1, t1);
     call.move(v0, a0);
     call.leave64(t1, 0);
@@ -177,13 +181,13 @@ TMB_ROUTINE(0x1254e8, "init__9CarUnlockfffii", calls, none)
         call.open64(0x30, {{s1, 0x10}, {s0, 0}, {ra, 0x20}});
         {
             const uint64_t a1Value = call.reg64(a1);
-            const uint64_t a0Value = call.reg64(a0);
-            const uint32_t self = static_cast<uint32_t>(a0Value);
+            const uint64_t carUnlock = call.reg64(a0);
+            const uint32_t self = static_cast<uint32_t>(carUnlock);
             as<CarUnlock>(self)->delay = static_cast<uint32_t>(a1Value);
             const uint32_t a0Value2 = self + 0x10;
             as<CarUnlock>(self)->active = 0;
             call.leave(a0, a0Value2);
-            call.leave64(s0, a0Value);
+            call.leave64(s0, carUnlock);
             call.leave64(s1, a1Value);
         }
         if (call.callGuest(8, kSetFVector, kSet))
@@ -7000,7 +7004,6 @@ afterAnimationStart6:
     {
         f[21] = 0x41000000u;
         const uint64_t s2Value24 = call.reg64(s2);
-        call.leave(at, 0x41000000);
         call.leave64(s0, s2Value24);
     }
 repeat124468:
@@ -7206,7 +7209,6 @@ effectPart156:
         const uint64_t v0Value42 = 0x10000ull | 0xa2c8ull;
         const uint32_t a1Value13 = shell + static_cast<uint32_t>(v0Value42);
         // type: a1Value13 ShellInfo 0x1a2c8
-        call.leave64(v0, v0Value42);
         call.leave(v1, 0);
         call.leave(a0, 0);
         call.leave(a1, a1Value13);
@@ -7921,7 +7923,6 @@ afterAddMessage2:
         const uint32_t shell3 = sdata->shell;
         const uint64_t v0Value56 = 0x10000ull | 0xa220ull;
         const uint32_t v1Value22 = shell3 + static_cast<uint32_t>(v0Value56);
-        call.leave64(v0, v0Value56);
         call.leave(v1, v1Value22);
         call.leave(a0, 0xf);
         call.leave(a1, 1);
@@ -7964,7 +7965,6 @@ afterAddMessage3:
         const uint32_t shell4 = sdata->shell;
         const uint64_t v0Value57 = 0x10000ull | 0xa220ull;
         const uint32_t v1Value23 = shell4 + static_cast<uint32_t>(v0Value57);
-        call.leave64(v0, v0Value57);
         call.leave(v1, v1Value23);
         call.leave(a0, 0xf);
         call.leave(a1, 1);
@@ -8007,7 +8007,6 @@ afterAddMessage4:
         const uint32_t shell5 = sdata->shell;
         const uint64_t v0Value58 = 0x10000ull | 0xa220ull;
         const uint32_t v1Value24 = shell5 + static_cast<uint32_t>(v0Value58);
-        call.leave64(v0, v0Value58);
         call.leave(v1, v1Value24);
         call.leave(a0, 0xf);
         call.leave(a1, 1);
@@ -8188,7 +8187,6 @@ afterIsInteractiveAVehicle11:
         const uint32_t v0Value69 = envHitCount3 + 1;
         as<Vehicle>(call.reg(a3))->clapperHit = 1u;
         as<Vehicle>(call.reg(a3))->envHitCount = v0Value69;
-        call.leave(v0, v0Value69);
         call.leave(v1, 1);
     }
 effectPart193:

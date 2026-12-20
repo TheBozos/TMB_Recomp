@@ -871,8 +871,6 @@ resetHeading:
         const uint32_t v1Value3 = v1Value2 + sym::axleHeading.address;
         element<&GameBss::axleHeading>(v1Value3) = f[0];
         call.leave(at, 0x3f000000);
-        call.leave(v0, sym::axleHeading.address);
-        call.leave(v1, v1Value3);
     }
 checkJump:
     call.leave(v1, 0xc);

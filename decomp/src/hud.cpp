@@ -64,24 +64,26 @@ using tmb::decomp::records::FinalBoss;
 // Hud::InitForReplay()
 TMB_ROUTINE(0x13d8e8, "InitForReplay__3Hud", leaf, v0)
 {
-    as<Hud>(call.arg(0))->message = std::bit_cast<uint32_t>(static_cast<int32_t>(0));
-    as<Hud>(call.arg(0))->queuedMessagePriority = std::bit_cast<uint32_t>(static_cast<int32_t>(10));
-    as<Hud>(call.arg(0))->messageTime = std::bit_cast<uint32_t>(static_cast<int32_t>(0));
-    as<Hud>(call.arg(0))->messagePriority = std::bit_cast<uint32_t>(static_cast<int32_t>(10));
-    as<Hud>(call.arg(0))->queuedMessage = std::bit_cast<uint32_t>(static_cast<int32_t>(0));
+    const uint32_t hud = call.arg(0);
+    as<Hud>(hud)->message = std::bit_cast<uint32_t>(static_cast<int32_t>(0));
+    as<Hud>(hud)->queuedMessagePriority = std::bit_cast<uint32_t>(static_cast<int32_t>(10));
+    as<Hud>(hud)->messageTime = std::bit_cast<uint32_t>(static_cast<int32_t>(0));
+    as<Hud>(hud)->messagePriority = std::bit_cast<uint32_t>(static_cast<int32_t>(10));
+    as<Hud>(hud)->queuedMessage = std::bit_cast<uint32_t>(static_cast<int32_t>(0));
     call.ret(0xau);
 }
 
 // Hud::ResetDBElements()
 TMB_ROUTINE(0x140278, "ResetDBElements__3Hud", leaf, v0)
 {
-    const int32_t value = as<Hud>(call.arg(0))->radarArrowAhead;
+    const uint32_t hud = call.arg(0);
+    const int32_t value = as<Hud>(hud)->radarArrowAhead;
     as<hierswitch>(value)->selected = std::bit_cast<uint8_t>(static_cast<int8_t>(1));
-    const int32_t value2 = as<Hud>(call.arg(0))->radarArrowBehind;
+    const int32_t value2 = as<Hud>(hud)->radarArrowBehind;
     as<hierswitch>(value2)->selected = std::bit_cast<uint8_t>(static_cast<int8_t>(1));
-    const int32_t value3 = as<Hud>(call.arg(0))->radarArrowRight;
+    const int32_t value3 = as<Hud>(hud)->radarArrowRight;
     as<hierswitch>(value3)->selected = std::bit_cast<uint8_t>(static_cast<int8_t>(1));
-    const int32_t value4 = as<Hud>(call.arg(0))->radarArrowLeft;
+    const int32_t value4 = as<Hud>(hud)->radarArrowLeft;
     as<hierswitch>(value4)->selected = std::bit_cast<uint8_t>(static_cast<int8_t>(1));
     call.ret(value3);
 
@@ -93,18 +95,20 @@ TMB_ROUTINE(0x140278, "ResetDBElements__3Hud", leaf, v0)
 // __3Hud
 TMB_ROUTINE(0x13aca0, "__3Hud", leaf, v0)
 {
-    as<Hud>(call.arg(0))->weaponListMode = std::bit_cast<uint32_t>(static_cast<int32_t>(0));
+    const uint32_t hud = call.arg(0);
+    as<Hud>(hud)->weaponListMode = std::bit_cast<uint32_t>(static_cast<int32_t>(0));
     call.ret(call.arg(0));
 }
 
 // Hud::toggleWeaponDisplay()
 TMB_ROUTINE(0x13cc70, "toggleWeaponDisplay__3Hud", leaf, v0)
 {
+    const uint32_t hud = call.arg(0);
     // type: a0 Hud
-    const int32_t value = std::bit_cast<int32_t>(as<Hud>(call.arg(0))->weaponListMode);
+    const int32_t value = std::bit_cast<int32_t>(as<Hud>(hud)->weaponListMode);
     if (static_cast<int32_t>(value) != 0)
     {
-        as<Hud>(call.arg(0))->weaponListMode = std::bit_cast<uint32_t>(static_cast<int32_t>(0));
+        as<Hud>(hud)->weaponListMode = std::bit_cast<uint32_t>(static_cast<int32_t>(0));
         call.ret(1u);
     }
     else
@@ -1634,7 +1638,6 @@ L_142968:
         as<Hud>(call.reg(s0))->messagePriority = queuedMessagePriority;
         as<Hud>(call.reg(s0))->queuedMessage = 0;
         as<Hud>(call.reg(s0))->queuedMessageArg = 0;
-        call.leave(v0, 0xa);
         call.leave(v1, queuedMessagePriority);
     }
 L_142984:
@@ -1659,7 +1662,6 @@ L_142984:
         as<Hud>(call.reg(s0))->messageBlinkCounter = 0;
         const uint64_t v0Value5 = wide(messageBlinkOn) ^ 0x1ull;
         as<Hud>(call.reg(s0))->messageBlinkOn = static_cast<uint32_t>(v0Value5);
-        call.leave64(v0, v0Value5);
     }
 L_1429b4:
     call.leave(v0, as<Hud>(call.reg(s0))->messageBlinkOn);
@@ -2338,8 +2340,6 @@ blink:
         const uint32_t a0Value2 = call.reg(a3) + blipCount6;
         as<Hud>(a0Value2 - 0x4d1)->blipBlinkCounter[1] = 0;
         const uint32_t blipCount7 = as<Hud>(call.reg(s1))->blipCount;
-        call.leave(v0, v0Value15);
-        call.leave64(v1, v1Value4);
         call.leave(a0, a0Value2);
         call.leave(a2, blipCount7);
     }
@@ -2427,8 +2427,6 @@ checkFade:
         const uint32_t v0Value23 = f[1];
         element<&Hud::blipBlue>(a2Value3) = v0Value23;
         const uint32_t blipCount13 = as<Hud>(call.reg(s1))->blipCount;
-        call.leave(v0, v0Value23);
-        call.leave(v1, blipCount12);
         call.leave(a0, a0Value3);
         call.leave(a1, a1Value4);
         call.leave(a2, blipCount13);
@@ -2696,9 +2694,7 @@ hideRow:
         const uint32_t hierswitch8 = as<WeaponRow>(a0Value4)->name;
         // type: hierswitch8 hierswitch
         as<hierswitch>(hierswitch8)->selected = 0;
-        call.leave(v0, hierswitch7);
         call.leave(v1, hierswitch8);
-        call.leave(a0, a0Value4);
         call.leave(a1, a1Value2);
     }
 nextRow:
@@ -2806,8 +2802,6 @@ colourSelected:
         as<hierobject>(hierobject7)->colorR = std::bit_cast<float>(static_cast<uint32_t>(f[2]));
         as<hierobject>(hierobject7)->colorG = std::bit_cast<float>(static_cast<uint32_t>(f[3]));
         as<hierobject>(hierobject7)->colorB = std::bit_cast<float>(static_cast<uint32_t>(f[1]));
-        call.leave(v0, v0Value11);
-        call.leave(v1, v1Value6);
         call.leave(a0, hierobject7);
     }
 hideExtras:
@@ -2990,7 +2984,6 @@ checkWeapon5:
         as<Hud>(call.reg(t3))->weapon4BlinkCounter = 0;
         const uint64_t v0Value16 = wide(weapon4BlinkOn) ^ 0x1ull;
         as<Hud>(call.reg(t3))->weapon4BlinkOn = static_cast<uint32_t>(v0Value16);
-        call.leave64(v0, v0Value16);
     }
 blinkState:
     call.leave(v0, as<Hud>(call.reg(t3))->weapon4BlinkOn);
@@ -3047,9 +3040,6 @@ showPlainIcon:
         const uint32_t v0Value17 = call.reg(t5) + call.reg(v0);
         const uint32_t weaponIcon2 = element<&Hud::weaponIcon>(v0Value17);
         as<hierswitch>(weaponIcon2)->selected = 2u;
-        call.leave(v0, v0Value17);
-        call.leave(v1, weaponIcon2);
-        call.leave(a0, 2);
     }
 findNext:
     call.move(a0, a1);
@@ -3210,9 +3200,6 @@ showPreviousPlain:
         const uint32_t v0Value24 = call.reg(t5) + v0Value23;
         const uint32_t weaponIcon3 = element<&Hud::weaponIcon>(v0Value24);
         as<hierswitch>(weaponIcon3)->selected = 1u;
-        call.leave(v0, v0Value24);
-        call.leave(v1, weaponIcon3);
-        call.leave(a0, 1);
     }
 previousShown:
     call.leave(a2, as<Hud>(call.reg(t3))->vehicle);
@@ -4499,7 +4486,6 @@ keepNByVehicle:
         const uint32_t v0Value18 = call.reg(v1) << 2;
         const uint32_t v0Value19 = call.reg(a1) + v0Value18;
         const uint32_t playerLives5 = element<&ShellInfo::playerLives>(v0Value19 + 0x2370);
-        call.leave(v0, v0Value19);
         call.leave(v1, playerLives5);
     }
 storeN:
@@ -4580,8 +4566,6 @@ fromGame:
     {
         const uint32_t v0Value26 = call.reg(v0) + 0x1b0000u;
         const uint32_t aliveAiCount = fieldAt<&TheGame::aliveAiCount>(v0Value26 + 0x3dd0);
-        call.leave(v0, v0Value26);
-        call.leave(v1, 0x1b0000);
         call.leave(s2, aliveAiCount);
     }
 byRange:
@@ -7040,9 +7024,7 @@ colored:
         const uint32_t v1Value11 = qwCount7 << 4;
         const uint32_t v1Value12 = v1Value11 + call.reg(s1);
         as<QwData>(v1Value12)->word2 = healthBarBlue;
-        call.leave(v0, healthBarBlue);
         call.leave(v1, v1Value12);
-        call.leave(a0, healthBarGreen);
         call.leave(a1, 0x40);
     }
 alpha:
@@ -7315,7 +7297,6 @@ rearChecked:
     goto otherDisplay;
     goto bottomEdge;
 rearTop:
-    call.leave(s2, call.reg(v1) - call.reg(v0));
 bottomEdge:
     {
         const uint32_t centerY2 = as<HudBuildSeparatorFrame>(call.sp())->centerY;
@@ -7416,7 +7397,6 @@ bottom:
         const uint32_t v0Value20 = static_cast<uint32_t>(static_cast<int32_t>(call.reg(v0)) >> 1);
         const uint32_t s2Value5 = centerY5 + v0Value20;
         call.leave(v0, v0Value20);
-        call.leave(v1, centerY5);
         call.leave(s2, s2Value5);
     }
 secondCorner:
@@ -8312,7 +8292,6 @@ color:
         const uint32_t v1Value9 = qwCount8 + 1;
         as<QwData>(v0Value15)->word3 = call.reg(a1);
         as<Hud>(call.reg(s0))->qwCount = v1Value9;
-        call.leave(v0, v0Value15);
         call.leave(v1, v1Value9);
         call.leave(a0, chargeUpGreen);
     }
@@ -9147,8 +9126,6 @@ barColor:
         const uint32_t v1Value20 = qwCount15 << 4;
         const uint32_t v1Value21 = v1Value20 + call.reg(s3);
         as<QwData>(v1Value21)->word1 = healthBarGreen;
-        call.leave(v0, v0Value32);
-        call.leave(v1, v1Value21);
         call.leave(a0, healthBarGreen);
     }
 barCorners:
@@ -9591,7 +9568,6 @@ low:
         const uint32_t v1Value8 = centerX2 + v0Value12;
         const uint32_t s4Value2 = v1Value8 - 0x1e;
         const uint32_t s3Value2 = centerY2 + 0x28;
-        call.leave(v0, v0Value12);
         call.leave(v1, v1Value8);
         call.leave(a0, centerY2);
         call.leave(s3, s3Value2);
@@ -9725,7 +9701,6 @@ color:
         const uint32_t v1Value24 = qwCount19 + 1;
         as<QwData>(v0Value34)->word3 = call.reg(a1);
         as<Hud>(call.reg(s0))->qwCount = v1Value24;
-        call.leave(v0, v0Value34);
         call.leave(v1, v1Value24);
         call.leave(a0, overheatGreen);
     }
@@ -12100,7 +12075,6 @@ afterViewGetWH:
         as<HudBuildRadarStuffFrame>(call.sp())->blipShown = call.reg(a1);
         as<HudBuildRadarStuffFrame>(call.sp())->blinkStates = v0Value;
         const uint32_t blipShown = as<HudBuildRadarStuffFrame>(call.sp())->blipShown;
-        call.leave(v0, v0Value);
         call.leave(v1, blipShown);
     }
 marker:
@@ -12375,7 +12349,6 @@ markerCross:
         const uint32_t a0Value11 = qwCount22 + 1;
         as<QwData>(v0Value37)->word2 = call.reg(a2);
         as<Hud>(call.reg(s1))->qwCount = a0Value11;
-        call.leave(v0, v0Value37);
         call.leave(v1, v1Value28);
         call.leave(a0, a0Value11);
     }
@@ -12617,7 +12590,6 @@ markerDiamond:
         const uint32_t a0Value21 = qwCount43 + 1;
         as<QwData>(v0Value73)->word2 = call.reg(t0);
         as<Hud>(call.reg(s1))->qwCount = a0Value21;
-        call.leave(v0, v0Value73);
         call.leave(v1, v1Value50);
         call.leave(a0, a0Value21);
     }
@@ -13420,8 +13392,6 @@ blipDraw:
         const uint32_t a0Value33 = qwCount66 + 1;
         as<QwData>(v0Value129)->word2 = call.reg(a1);
         as<Hud>(call.reg(s1))->qwCount = a0Value33;
-        call.leave(v0, v0Value129);
-        call.leave(v1, v1Value86);
         call.leave(a0, a0Value33);
     }
 nextBlip:
@@ -13447,7 +13417,6 @@ blinks:
         const uint32_t s2Value = call.reg(s1) + 0x778;
         const uint32_t v0Value131 = qwCount67 - 0x1;
         as<Hud>(call.reg(s1))->qwCount = v0Value131;
-        call.leave(v0, v0Value131);
         call.leave(s0, blinkStates);
         call.leave(s2, s2Value);
         call.leave(s3, 0xd);

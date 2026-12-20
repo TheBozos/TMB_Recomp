@@ -80,7 +80,8 @@ TMB_ROUTINE(0x1f8448, "todGetAmbient__FPfT0T0", leaf, f0)
 // CTODLinkList::GetNumEntries()
 TMB_ROUTINE(0x1f87c0, "GetNumEntries__12CTODLinkList", leaf, v0)
 {
-    const int32_t value = as<CTODLinkList>(call.arg(0))->count;
+    const uint32_t cTODLinkList = call.arg(0);
+    const int32_t value = as<CTODLinkList>(cTODLinkList)->count;
     call.ret(value);
 }
 
@@ -93,11 +94,12 @@ TMB_ROUTINE(0x1f87c8, "FindNodeByTime__12CTODLinkListf", leaf, v0)
 // ClearNode__12CTODLinkListP9_LinkNode
 TMB_ROUTINE(0x1f8810, "ClearNode__12CTODLinkListP9_LinkNode", leaf, v0)
 {
-    as<LinkNode>(call.arg(1))->todInfo = std::bit_cast<uint32_t>(static_cast<int32_t>(0));
-    as<LinkNode>(call.arg(1))->linkC = -1;
-    as<LinkNode>(call.arg(1))->state = -1;
-    as<LinkNode>(call.arg(1))->link4 = -1;
-    as<LinkNode>(call.arg(1))->link8 = -1;
+    const uint32_t linkNode = call.arg(1);
+    as<LinkNode>(linkNode)->todInfo = std::bit_cast<uint32_t>(static_cast<int32_t>(0));
+    as<LinkNode>(linkNode)->linkC = -1;
+    as<LinkNode>(linkNode)->state = -1;
+    as<LinkNode>(linkNode)->link4 = -1;
+    as<LinkNode>(linkNode)->link8 = -1;
     call.ret(sym::o_heap_size.address);
 }
 
@@ -231,6 +233,7 @@ TMB_WAITS(0x1f8840);
 // word is -1; -1 when there is none.
 TMB_ROUTINE(0x1f87d0, "FindFreeNode__12CTODLinkList", calls, v0)
 {
+    const uint32_t cTODLinkList = call.arg(0);
     enum
     {
         v0 = 2, v1 = 3, a0 = 4, a1 = 5
@@ -241,7 +244,7 @@ TMB_ROUTINE(0x1f87d0, "FindFreeNode__12CTODLinkList", calls, v0)
     };
     if (call.from == 0)
     {
-        call.leave(a0, call.reg(a0) + 0xc);
+        call.leave(a0, cTODLinkList + 0xc);
         call.leave(v1, 0);
         call.leave(a1, 0xffffffffu);
     }
@@ -720,7 +723,6 @@ TMB_ROUTINE(0x1f8468, "todSetSkyEntry__FP9_hierhead", calls, none)
                     as<TodSkyChildSlot>(slot)->shade = f[1];
                     f[0] = as<hierobject>(child)->vu1Param;
                     as<TodSkyChildSlot>(slot)->param = f[0];
-                    call.leave(v0, v0Value4);
                     call.leave(a0, a0Value);
                 }
             }
@@ -1158,8 +1160,6 @@ TMB_ROUTINE(0x1f7c10, "todGetTOD__FPiPfP10_todInfo14", calls, none)
         const uint32_t sourceCursor = as<TodGetTODFrame>(call.sp())->sourceCursor;
         as<FloatCell>(call.reg(a1))->value = f[0];
         as<TodGetTODFrame>(call.sp())->infoIndex = 0;
-        call.leave(v0, todTimeOfDayOn);
-        call.leave(v1, v1Value);
         call.leave(t9, sourceCursor);
         call.leave64(fp, a2Value);
     }
@@ -1372,7 +1372,6 @@ version10:
         const uint64_t s2Value = call.reg64(s2);
         const uint32_t v0Value = call.reg(v0) + 0xe70;
         const uint32_t a0Value = v0Value + 0x5c;
-        call.leave(v0, v0Value);
         call.leave64(v1, s2Value);
         call.leave(a0, a0Value);
         call.leave(t0, 0xb);
@@ -1420,7 +1419,6 @@ version11:
         const uint64_t s2Value2 = call.reg64(s2);
         const uint32_t v0Value2 = call.reg(v0) + 0xe70;
         const uint32_t a0Value3 = v0Value2 + 0x6c;
-        call.leave(v0, v0Value2);
         call.leave64(v1, s2Value2);
         call.leave(a0, a0Value3);
         call.leave(t0, 0xb);
@@ -1477,7 +1475,6 @@ version12:
         const uint64_t s2Value3 = call.reg64(s2);
         const uint32_t a2Value = v0Value3 + 0x68;
         const uint32_t a1Value = v0Value3 + 0x6c;
-        call.leave(v0, v0Value3);
         call.leave64(a0, s2Value3);
         call.leave(a1, a1Value);
         call.leave(a2, a2Value);
@@ -1659,8 +1656,6 @@ version14:
         const uint32_t a1Value3 = t9Value + 4;
         as<TodSetTODFrame>(call.sp())->skyMod7Cursor = v0Value5;
         as<TodSetTODFrame>(call.sp())->ambientCursor = a1Value3;
-        call.leave(v0, v0Value5);
-        call.leave(a1, a1Value3);
         call.leave(t0, 0);
         call.leave(t9, t9Value);
         call.leave64(fp, s2Value5);
@@ -2010,7 +2005,6 @@ nextSlot:
         const uint32_t todInfo14 = s5Value + sym::todInfo.address;
         // type: todInfo14 TodInfo14
         f[3] = as<TodInfo14>(todInfo14)->hour;
-        call.leave(v0, todInfo14);
         call.leave(s5, s5Value);
         call.leave(s7, 0x4d0000);
     }
@@ -2416,7 +2410,6 @@ blendBackColours:
         sdata->todBackBlue = f[5];
         call.leave(v0, v0Value13);
         call.leave(v1, v1Value11);
-        call.leave(a0, a0Value6);
         call.leave(a1, a1Value4);
         call.leave(a2, a2Value3);
         call.leave(a3, a3Value3);

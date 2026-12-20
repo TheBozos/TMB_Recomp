@@ -54,9 +54,10 @@ using tmb::decomp::records::FVector;
 // RequestAnimation__8Launcherii
 TMB_ROUTINE(0x14c1e0, "RequestAnimation__8Launcherii", leaf, v0)
 {
-    as<Launcher>(call.arg(0))->animRequestWeapon = static_cast<int32_t>(call.arg(1));
-    as<Launcher>(call.arg(0))->animRequestPending = std::bit_cast<uint32_t>(static_cast<int32_t>(1));
-    as<Launcher>(call.arg(0))->animRequestDelay = std::bit_cast<uint32_t>(static_cast<int32_t>(static_cast<int32_t>(call.arg(2))));
+    const uint32_t launcher = call.arg(0);
+    as<Launcher>(launcher)->animRequestWeapon = static_cast<int32_t>(call.arg(1));
+    as<Launcher>(launcher)->animRequestPending = std::bit_cast<uint32_t>(static_cast<int32_t>(1));
+    as<Launcher>(launcher)->animRequestDelay = std::bit_cast<uint32_t>(static_cast<int32_t>(static_cast<int32_t>(call.arg(2))));
     call.ret(1u);
 }
 
@@ -65,6 +66,7 @@ TMB_ROUTINE(0x14c1e0, "RequestAnimation__8Launcherii", leaf, v0)
 // int Launcher::GetNumWeapons(void): the sum of the eight counts at +0x188 (a word each).
 TMB_ROUTINE(0x151550, "GetNumWeapons__8Launcher", calls, none)
 {
+    const uint32_t launcher = call.arg(0);
     enum
     {
         v0 = 2, v1 = 3, a0 = 4, a1 = 5
@@ -73,7 +75,7 @@ TMB_ROUTINE(0x151550, "GetNumWeapons__8Launcher", calls, none)
     if (call.from == 0)
     {
         // type: a0 Launcher
-        call.leave(a0, call.reg(a0) + 0x188);
+        call.leave(a0, launcher + 0x188);
         call.leave(a1, 0);
         call.leave(v1, 7);
     }
@@ -414,7 +416,6 @@ TMB_ROUTINE(0x14bea0, "GetClosestCar__8LauncherP8_fvectorP7Vehicle", calls, v0)
             from = kLoop;
         }
     call.leave(v1, as<Launcher>(call.reg(fp))->weapon);
-    call.leave(v0, 5);
     const bool aiming = call.reg64(v1) == 5;
     call.move(v0, s1);
     if (aiming)
@@ -1848,7 +1849,6 @@ TMB_ROUTINE(0x151060, "UpdateMinion__8LauncherP7Vehicle", calls, none)
                 const uint32_t v0Value = call.reg(v0) + call.reg(s0);
                 const uint32_t v1Value2 = call.read<uint32_t>(v0Value + kOtherCs);
                 as<Launcher>(call.reg(s2))->specialAimCs = v1Value2;
-                call.leave(v0, v0Value);
                 call.leave(v1, v1Value2);
             }
         }
@@ -4424,7 +4424,6 @@ blimpLast:
         fieldAt<&TheGame::transformerOn>(v0Value18 + 0x294c) = 0;
         call.write<uint8_t>(call.reg(s0) + 0x488, 0);
         const uint32_t game9 = sdata->game;
-        call.leave(v0, v0Value18);
         call.leave(a3, game9);
     }
 nextBlimpVehicle:
@@ -4611,7 +4610,6 @@ pointLast:
         // type: v1Value6 TheGame 0x1a8000
         fieldAt<&TheGame::transformerOn>(v1Value6 + 0x294c) = 0;
         call.write<uint8_t>(call.reg(s0) + 0x488, 0);
-        call.leave64(v0, v0Value24);
         call.leave(v1, v1Value6);
     }
 nextPointVehicle:
@@ -7207,9 +7205,7 @@ hookListed:
         const uint32_t towHookNode = fieldAt<&TheGame::towHookNode>(a0Value2 + 0x60);
         as<HierCsPool>(towHook)->epNode = towHookNode;
         const uint32_t turretAnglesPtr = as<LauncherInitLauncherFrame>(call.sp())->turretAnglesPtr;
-        call.leave64(v0, v0Value18);
         call.leave(v1, towHookNode);
-        call.leave(a0, a0Value2);
         call.leave(a1, turretAnglesPtr);
         call.leave(a2, towHook);
     }
@@ -16871,7 +16867,6 @@ taxiMathfRotMatrixPH:
         // taxiLaunchPos;
         call.leave(v0, 0x240000);
         call.leave(v1, 0x240000);
-        call.leave(a0, a0Value8);
         call.leave(a1, sym::taxiLaunchPos.address);
         call.leave(s0, sym::taxiLaunchPos.address);
         call.leave(s1, sym::taxiLaunchRot.address);
@@ -17516,7 +17511,6 @@ derbyMathfManhatDist1:
         as<Launcher>(call.reg(s4))->specialTarget = 0;
         as<Vehicle>(vehicle)->targeted = 0;
         const uint32_t specialTarget2 = as<Launcher>(call.reg(s4))->specialTarget;
-        call.leave(v0, vehicle);
         call.leave(t5, specialTarget2);
     }
 derbyTargetKept:
@@ -19200,7 +19194,6 @@ minionMathfManhatDist2:
         const uint32_t v0Value37 = call.reg(v0) + call.reg(s0);
         const uint32_t v1Value12 = as<Vehicle>(v0Value37 + 0x2d00)->testPoints[1].x;
         as<Launcher>(call.reg(s4))->specialAimCs = v1Value12;
-        call.leave(v0, v0Value37);
         call.leave(v1, v1Value12);
     }
 minionAim:
@@ -23099,7 +23092,6 @@ minionMathfManhatDist2:
         const uint32_t v0Value24 = call.reg(v0) + call.reg(s0);
         const uint32_t v1Value8 = as<Vehicle>(v0Value24 + 0x2d00)->testPoints[1].x;
         as<Launcher>(call.reg(s2))->specialAimCs = v1Value8;
-        call.leave(v0, v0Value24);
         call.leave(v1, v1Value8);
     }
 minionPointKept:

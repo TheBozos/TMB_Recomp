@@ -35,11 +35,12 @@ using tmb::decomp::records::HierCsPool;
 // AddEpNode__7EnvHeliP9_hierhead
 TMB_ROUTINE(0x12a368, "AddEpNode__7EnvHeliP9_hierhead", leaf, v0)
 {
+    const uint32_t envHeli = call.arg(0);
     // type: a0 EnvHeli
     const int32_t value = std::bit_cast<int32_t>(as<hierhead>(call.arg(1))->word);
     if (static_cast<int32_t>((value & 0xfffc0000u)) != -1669332992)
     {
-        as<EnvHeli>(call.arg(0))->hier = std::bit_cast<uint32_t>(static_cast<int32_t>(static_cast<int32_t>(call.arg(1))));
+        as<EnvHeli>(envHeli)->hier = std::bit_cast<uint32_t>(static_cast<int32_t>(static_cast<int32_t>(call.arg(1))));
         call.ret((value & 0xfffc0000u));
 
         // The registers the original leaves.
@@ -201,8 +202,8 @@ TMB_ROUTINE(0x129568, "InitBefore__7EnvHeli", calls, none)
         call.open64(0x20, {{s0, 0}, {ra, 0x10}});
         {
             f[12] = 0;
-            const uint64_t a0Value = call.reg64(a0);
-            const uint32_t self = static_cast<uint32_t>(a0Value);
+            const uint64_t envHeli = call.reg64(a0);
+            const uint32_t self = static_cast<uint32_t>(envHeli);
             as<EnvHeli>(self)->hier = 0;
             const uint32_t a0Value2 = self + 0x30;
             as<EnvHeli>(self)->dying = 0;
@@ -214,7 +215,7 @@ TMB_ROUTINE(0x129568, "InitBefore__7EnvHeli", calls, none)
             as<EnvHeli>(self)->hitPoints = 3;
             call.leave(v0, 3);
             call.leave(a0, a0Value2);
-            call.leave64(s0, a0Value);
+            call.leave64(s0, envHeli);
         }
         if (call.callGuest(8, kSetFVector, kSet))
             return;

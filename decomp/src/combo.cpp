@@ -23,10 +23,11 @@ using namespace tmb::decomp::frames;
 // Combo::ClearSecretCode()
 TMB_ROUTINE(0x11f828, "ClearSecretCode__5Combo", leaf, none)
 {
-    as<Combo>(call.arg(0))->secretCodeTime = std::bit_cast<uint32_t>(static_cast<int32_t>(0));
-    as<Combo>(call.arg(0))->secretCodeReleased = std::bit_cast<uint32_t>(static_cast<int32_t>(0));
-    as<Combo>(call.arg(0))->secretCodeDigits = std::bit_cast<uint32_t>(static_cast<int32_t>(0));
-    as<Combo>(call.arg(0))->secretCode = 0;
+    const uint32_t combo = call.arg(0);
+    as<Combo>(combo)->secretCodeTime = std::bit_cast<uint32_t>(static_cast<int32_t>(0));
+    as<Combo>(combo)->secretCodeReleased = std::bit_cast<uint32_t>(static_cast<int32_t>(0));
+    as<Combo>(combo)->secretCodeDigits = std::bit_cast<uint32_t>(static_cast<int32_t>(0));
+    as<Combo>(combo)->secretCode = 0;
 }
 
 // ---- Drafted by hand (drafts/q) ----------------------------------------------------------------------------------
@@ -326,6 +327,7 @@ TMB_WAITS(0x11c718);
 // t0, t1, t2 walking them together, t3 the frames left, t4 1, t5 the combo found).
 TMB_ROUTINE(0x11f840, "ClearCombo__5Combo", calls, none)
 {
+    const uint32_t combo = call.arg(0);
     enum
     {
         v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8, t1 = 9, t2 = 10, t3 = 11, t4 = 12, t5 = 13
@@ -339,7 +341,7 @@ TMB_ROUTINE(0x11f840, "ClearCombo__5Combo", calls, none)
     static constexpr int kValues[8] = {0, 0, 0, 0, t4, t4, 0, 0};
     if (call.from == 0)
     {
-        const uint32_t self = call.reg(a0);
+        const uint32_t self = combo;
         call.leave(t5, as<Combo>(self)->comboCode);
         call.leave(t4, 1);
         as<Combo>(self)->secretCodeReleased = 0;
@@ -1771,7 +1773,6 @@ analogYCentered:
         const uint32_t v1Value5 = call.reg(s0) + v0Value24;
         as<Combo>(v1Value5)->stickUpHistory[0] = 0;
         as<Combo>(v1Value5)->stickDownHistory[0] = 0;
-        call.leave(v0, v1Value5);
         call.leave(v1, v1Value5);
     }
 secretCode:
@@ -1883,7 +1884,6 @@ storeDigit:
         const uint32_t v0Value25 = secretCodeDigits + 1;
         const uint32_t l1Pressed = sdata->L1Pressed;
         as<Combo>(call.reg(s0))->secretCodeDigits = v0Value25;
-        call.leave(v0, v0Value25);
         call.leave(v1, l1Pressed);
     }
 checkCode:

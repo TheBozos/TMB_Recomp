@@ -650,13 +650,14 @@ TMB_ROUTINE(0x1c4760, "fontSetCursorAtRowColumn__Fiii", leaf, none)
 // spriteTESTlocation 4, spriteFBAlocation 6, previousGifTagLocation 9 (type 1), spritePRIMlocation 10, EndContext 11.
 TMB_ROUTINE(0x1c4ad8, "fontInitPacket__FP6QwData10_vramAddrs", leaf, none)
 {
+    const uint32_t qwData = call.arg(0);
     enum
     {
         at = 1, v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8, t1 = 9, t2 = 10, t3 = 11, t4 = 12, t5 = 13
     };
     constexpr uint32_t kOne = 0x3f800000;
     constexpr uint64_t kHeadTag = 0x1000000000000008ull, kColorTag = 0x2400000000000001ull;
-    const uint32_t packet = call.reg(a0);
+    const uint32_t packet = qwData;
     const uint32_t vram = call.reg(a1);
     const uint64_t upper = bozo::sx32(static_cast<uint32_t>(static_cast<int32_t>((vram - 0x40u) << 10) >> 16));
     const uint64_t lower = bozo::sx32(static_cast<uint32_t>(static_cast<int32_t>((vram - 0x840u) << 10) >> 16));
@@ -811,7 +812,6 @@ newline:
         const uint32_t lineHeight = std::bit_cast<uint16_t>(as<FontInfo>(call.reg(s0))->lineHeight);
         const uint32_t v0Value4 = penY + lineHeight;
         as<FontInfo>(call.reg(s0))->penY = v0Value4;
-        call.leave(v0, v0Value4);
         call.leave(v1, lineHeight);
     }
 carriageReturn:
@@ -1216,7 +1216,6 @@ gotSize:
         const uint32_t v0Value3 = call.reg(s1) - 0x20;
         const uint32_t v0Value4 = v0Value3 << 24;
         const uint32_t s1Value2 = static_cast<uint32_t>(static_cast<int32_t>(v0Value4) >> 24);
-        call.leave(v0, v0Value4);
         call.leave(s1, s1Value2);
     }
 tag:
@@ -1238,9 +1237,6 @@ tag:
         as<QwData>(qwData)->dword1 = wide(a0Value3);
         as<QwData>(qwData)->dword0 = a1Value4;
         sdata->QuadCnt = v1Value2;
-        call.leave(v0, qwData);
-        call.leave(v1, v1Value2);
-        call.leave(a0, a0Value3);
         call.leave64(a1, a1Value4);
     }
 sprite:
@@ -1434,9 +1430,6 @@ patchTag:
         const uint32_t qwData2 = qwData + v1Value;
         // type: qwData2 QwData
         as<QwData>(qwData2)->half0 = a0Value2;
-        call.leave(v0, qwData2);
-        call.leave(v1, v1Value);
-        call.leave(a0, a0Value2);
     }
 closePacket:
     {

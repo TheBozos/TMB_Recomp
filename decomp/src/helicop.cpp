@@ -97,6 +97,7 @@ TMB_RESUMES(0x1394f8, 0x139534u, 0x139540u);
 // the float +0xd8 is under 300, else cleared when the word +0x14 is 0.
 TMB_ROUTINE(0x1387a8, "FigureOutState__10Helicopter", leaf, none)
 {
+    const uint32_t helicopter = call.arg(0);
     enum
     {
         at = 1, v0 = 2, v1 = 3, a0 = 4
@@ -104,7 +105,7 @@ TMB_ROUTINE(0x1387a8, "FigureOutState__10Helicopter", leaf, none)
     constexpr uint32_t k300 = 0x43960000;
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
-    const uint32_t heli = call.reg(a0);
+    const uint32_t heli = helicopter;
     const auto signedByte = [&](uint32_t address) {
         return static_cast<uint32_t>(static_cast<int32_t>(call.read<int8_t>(address)));
     };
@@ -165,12 +166,12 @@ TMB_ROUTINE(0x137bd8, "Init__5CableP10Helicopter", calls, none)
     {
         call.open64(0x30, {{s1, 0x10}, {s0, 0}, {ra, 0x20}});
         {
-            const uint64_t a1Value = call.reg64(a1);
-            const uint64_t a0Value = call.reg64(a0);
+            const uint64_t helicopter = call.reg64(a1);
+            const uint64_t cable = call.reg64(a0);
             const uint32_t pICKUP_CYCLE = element<&GameBss::PICKUP_CYCLE>(sym::PICKUP_CYCLE);
-            const uint32_t model = as<Helicopter>(static_cast<uint32_t>(a1Value))->model;
+            const uint32_t model = as<Helicopter>(static_cast<uint32_t>(helicopter))->model;
             const uint32_t game = sdata->game;
-            as<Helicopter>(static_cast<uint32_t>(a0Value) - 0xe8)->cableCycleIndex = 0;
+            as<Helicopter>(static_cast<uint32_t>(cable) - 0xe8)->cableCycleIndex = 0;
             const uint32_t a2Value = model + 0x10;
             const uint32_t a0Value2 = game + kPickups;
             call.leave(v0, 0x500000);
@@ -178,8 +179,8 @@ TMB_ROUTINE(0x137bd8, "Init__5CableP10Helicopter", calls, none)
             call.leave(a0, a0Value2);
             call.leave(a1, pICKUP_CYCLE);
             call.leave(a2, a2Value);
-            call.leave64(s0, a0Value);
-            call.leave64(s1, a1Value);
+            call.leave64(s0, cable);
+            call.leave64(s1, helicopter);
         }
         if (call.callGuest(8, kCreatePickup, kCreated))
             return;
@@ -495,7 +496,6 @@ TMB_ROUTINE(0x138178, "AddHeliEpNode__11HelicoptersP9_hierhead", calls, none)
             return append();
         }
         call.leave(v1, 5);
-        call.leave(v0, game + 0x1b0000);
         const uint32_t mode = fieldAt<&TheGame::level>(game + 0x1b3db0);
         call.leave(a2, mode);
         call.leave(v0, 0x11);
@@ -1594,7 +1594,6 @@ zeroed:
     {
         f[2] = bozo::ps2f::fromInt(call.reg(s5));
         const uint32_t game = sdata->game;
-        call.leave(v1, 0x1b0000);
         call.leave(a0, call.reg(s2) - 0x660);
         call.leave(v0, game + 0x1b0000);
         const uint32_t base = call.reg(a0); // this + i * 0x100
@@ -1648,7 +1647,6 @@ nextByte:
             element<&Helicopters::kindLives>(v0Value) = 0;
             const uint32_t s1Value = call.reg(s1) + 1;
             call.write<uint8_t>(call.reg(v1), 0);
-            call.leave(v0, v0Value);
             call.leave(s1, s1Value);
         }
         const bool more = static_cast<int64_t>(call.reg64(s1)) < 3;
@@ -1816,7 +1814,6 @@ locked:
             const uint32_t v1Value2 = call.read<uint32_t>(call.reg(s0));
             const uint32_t word2 = as<hierhead>(v1Value2)->word;
             call.leave(v0, word2);
-            call.leave(v1, v1Value2);
             call.leave(a0, 0x271e);
         }
         const uint32_t type = call.reg(v0) >> 18;

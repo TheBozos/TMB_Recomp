@@ -53,12 +53,12 @@ TMB_ROUTINE(0x15e320, "shadowRestoreVp__7Vehicle", calls, none)
     if (call.from == 0)
     {
         {
-            const uint64_t a0Value = call.reg64(a0);
-            const uint32_t shadowNode = as<Vehicle>(static_cast<uint32_t>(a0Value))->shadowNode;
+            const uint64_t vehicle = call.reg64(a0);
+            const uint32_t shadowNode = as<Vehicle>(static_cast<uint32_t>(vehicle))->shadowNode;
             const uint32_t a0Value2 = kSlotSize;
             call.leave(a0, a0Value2);
             call.leave(a1, shadowNode);
-            call.leave64(a2, a0Value);
+            call.leave64(a2, vehicle);
         }
         if (call.reg64(a1) == 0)
             return;
@@ -613,7 +613,6 @@ checkMinion:
         call.leave(v0, v0Value4);
         call.leave(v1, sym::shadow2ndMinionCopy.address);
         call.leave(a0, a0Value4);
-        call.leave(a1, a1Value2);
         call.leave(a2, turretNode_1ec82);
     }
     // shadow2ndMinionCopy;
@@ -643,7 +642,6 @@ copyMatrix:
         const uint32_t shadowCs = as<Vehicle>(call.reg(s0))->shadowCs;
         const uint32_t a0Value5 = call.reg(s0) + 0xd0;
         const uint32_t s2Value = call.reg(v1) + v0Value5;
-        call.leave(v0, v0Value5);
         call.leave(a0, a0Value5);
         call.leave(a2, 3);
         call.leave64(t0, s5Value);

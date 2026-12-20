@@ -395,7 +395,6 @@ section4:
         f[1] = 0x3f800000u;
         // partWeight;
         call.leave(at, 0x3f800000);
-        call.leave(v0, sym::partWeight.address);
         call.leave(v1, (sym::partWeight.address + 0x140));
     }
 fillSection4:
@@ -420,7 +419,6 @@ total:
     {
         sdata->totalWeight = 0;
         // portionWeight;
-        call.leave(v0, 0x750000);
         call.leave(v1, 0);
         call.leave(a0, sym::portionWeight.address);
         call.leave(t4, 5);
@@ -1115,7 +1113,6 @@ noStrips:
         const uint32_t s7Value2 = call.reg(t2) << 2;
         as<BlitMasterBlitToZBufferFrame>(call.sp())->display2Y = v0Value16;
         const uint64_t s4Value = call.reg64(s4);
-        call.leave(v0, v0Value16);
         call.leave(t2, s7Value2);
         call.leave(s7, s7Value2);
         call.leave64(fp, s4Value);
@@ -1283,8 +1280,6 @@ gotSize:
         const uint32_t v1Value = height - 0x2;
         as<BuildProgressBarFrame>(call.sp())->width = v0Value;
         as<BuildProgressBarFrame>(call.sp())->height = v1Value;
-        call.leave(v0, v0Value);
-        call.leave(v1, v1Value);
     }
 tag:
     {

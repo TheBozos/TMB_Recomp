@@ -170,8 +170,6 @@ afterAnimationStart:
     {
         fieldAt<&TheGame::smasherTimer>(call.reg(s0) + 0x3c) = 0x78u;
         fieldAt<&TheGame::smasherState>(call.reg(s0) + 0x38) = 1u;
-        call.leave(v0, 0x78);
-        call.leave(v1, 1);
     }
 clearCars:
     call.leave(v0, call.reg(s0) + 0xc);
@@ -248,7 +246,6 @@ TMB_ROUTINE(0x169f18, "smasherCheckForEscapedCars__8Smashers", calls, none)
         const uint64_t a0Value = call.reg64(a0);
         const uint32_t s1Value = static_cast<uint32_t>(a0Value) + 0x10;
         f[20] = 0x42d20000u;
-        call.leave(at, 0x42d20000);
         call.leave(s1, s1Value);
         call.leave64(s3, a0Value);
         call.leave(s4, 3);

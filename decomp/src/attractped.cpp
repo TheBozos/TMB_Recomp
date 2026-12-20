@@ -59,8 +59,9 @@ using tmb::decomp::records::BurnMan;
 // getPt__10AttractPedi
 TMB_ROUTINE(0x10de68, "getPt__10AttractPedi", leaf, v0)
 {
+    const uint32_t attractPed = call.arg(0);
     const uint32_t arg1 = call.arg(1);
-    const int32_t value = std::bit_cast<int32_t>(as<AttractPed>(call.arg(0))->group);
+    const int32_t value = std::bit_cast<int32_t>(as<AttractPed>(attractPed)->group);
     call.ret((value + (call.arg(1) << 5) + 0x30u));
 
     // The registers the original leaves.
@@ -70,8 +71,9 @@ TMB_ROUTINE(0x10de68, "getPt__10AttractPedi", leaf, v0)
 // setAnimForState__10AttractPedii
 TMB_ROUTINE(0x10dff8, "setAnimForState__10AttractPedii", leaf, none)
 {
-    const uint32_t arg0 = call.arg(0);
-    call.write<int8_t>((call.arg(0) + call.arg(2)) + 0x80u, static_cast<int8_t>(call.arg(1)));
+    const uint32_t attractPed = call.arg(0);
+    const uint32_t arg0 = attractPed;
+    call.write<int8_t>((attractPed + call.arg(2)) + 0x80u, static_cast<int8_t>(call.arg(1)));
 
     // The registers the original leaves.
     call.leave(4, (arg0 + call.arg(2))); // a0
@@ -80,15 +82,17 @@ TMB_ROUTINE(0x10dff8, "setAnimForState__10AttractPedii", leaf, none)
 // AttractPed::getState()
 TMB_ROUTINE(0x10e008, "getState__10AttractPed", leaf, v0)
 {
-    const int32_t value = std::bit_cast<int32_t>(as<AttractPed>(call.arg(0))->state);
+    const uint32_t attractPed = call.arg(0);
+    const int32_t value = std::bit_cast<int32_t>(as<AttractPed>(attractPed)->state);
     call.ret(value);
 }
 
 // getNeighbor__10AttractPedi
 TMB_ROUTINE(0x10de48, "getNeighbor__10AttractPedi", leaf, v0)
 {
-    const int32_t value = std::bit_cast<int32_t>(as<AttractPed>(call.arg(0))->currentPoint);
-    const int32_t value2 = std::bit_cast<int32_t>(as<AttractPed>(call.arg(0))->group);
+    const uint32_t attractPed = call.arg(0);
+    const int32_t value = std::bit_cast<int32_t>(as<AttractPed>(attractPed)->currentPoint);
+    const int32_t value2 = std::bit_cast<int32_t>(as<AttractPed>(attractPed)->group);
     const uint8_t value3 = call.read<uint8_t>((value + call.arg(1)) + 0x18u);
     call.ret((value2 + (static_cast<uint32_t>(value3) << 5) + 0x30u));
 
@@ -100,9 +104,10 @@ TMB_ROUTINE(0x10de48, "getNeighbor__10AttractPedi", leaf, v0)
 // getAnimForState__10AttractPedi
 TMB_ROUTINE(0x10dfd8, "getAnimForState__10AttractPedi", leaf, v0)
 {
+    const uint32_t attractPed = call.arg(0);
     const uint32_t arg1 = call.arg(1);
-    const uint8_t value = call.read<uint8_t>((call.arg(0) + call.arg(1)) + 0x80u);
-    const int32_t value2 = std::bit_cast<int32_t>(as<AttractPed>(call.arg(0))->pedestrian);
+    const uint8_t value = call.read<uint8_t>((attractPed + call.arg(1)) + 0x80u);
+    const int32_t value2 = std::bit_cast<int32_t>(as<AttractPed>(attractPed)->pedestrian);
     const uint32_t product = static_cast<uint32_t>(bozo::mult(call.ctx->hi, call.ctx->lo, static_cast<uint32_t>(value), 0xcu));
     call.ret((value2 + product + 0x10u));
 
@@ -115,7 +120,8 @@ TMB_ROUTINE(0x10dfd8, "getAnimForState__10AttractPedi", leaf, v0)
 // AttractPed::isDying()
 TMB_ROUTINE(0x10e010, "isDying__10AttractPed", leaf, v0)
 {
-    const int32_t value = std::bit_cast<int32_t>(as<AttractPed>(call.arg(0))->down);
+    const uint32_t attractPed = call.arg(0);
+    const int32_t value = std::bit_cast<int32_t>(as<AttractPed>(attractPed)->down);
     if (static_cast<int32_t>(value) == 0)
     {
         call.ret(0u);
@@ -138,7 +144,8 @@ TMB_ROUTINE(0x10e010, "isDying__10AttractPed", leaf, v0)
 // AttractPed::isDead()
 TMB_ROUTINE(0x10e030, "isDead__10AttractPed", leaf, v0)
 {
-    const int32_t value = std::bit_cast<int32_t>(as<AttractPed>(call.arg(0))->down);
+    const uint32_t attractPed = call.arg(0);
+    const int32_t value = std::bit_cast<int32_t>(as<AttractPed>(attractPed)->down);
     if (static_cast<int32_t>(value) == 0)
     {
         call.ret(0u);
@@ -161,7 +168,8 @@ TMB_ROUTINE(0x10e030, "isDead__10AttractPed", leaf, v0)
 // __10AttractPed
 TMB_ROUTINE(0x10e050, "__10AttractPed", leaf, v0)
 {
-    as<AttractPed>(call.arg(0))->vtable = std::bit_cast<uint32_t>(static_cast<int32_t>(5131192));
+    const uint32_t attractPed = call.arg(0);
+    as<AttractPed>(attractPed)->vtable = std::bit_cast<uint32_t>(static_cast<int32_t>(5131192));
     call.ret(call.arg(0));
 
     // The registers the original leaves.
@@ -172,6 +180,7 @@ TMB_ROUTINE(0x10e050, "__10AttractPed", leaf, v0)
 // count at +0xb934, the groups bytes from +0xb938). a0 the bytes, a2 the next index, a3 the count.
 TMB_ROUTINE(0x10dd38, "isGroupActive__15PedWorldManagerUc", calls, v0)
 {
+    const uint32_t pedWorldManager = call.arg(0);
     enum
     {
         v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7
@@ -181,7 +190,7 @@ TMB_ROUTINE(0x10dd38, "isGroupActive__15PedWorldManagerUc", calls, v0)
     {
         {
             const uint32_t a1Value = call.reg(a1) & 0xff;
-            const uint32_t v0Value = call.arg(0) + 0x8000;
+            const uint32_t v0Value = pedWorldManager + 0x8000;
             const uint32_t activeGroupCount = fieldAt<&PedWorldManager::activeGroupCount>(v0Value + 0x3934);
             call.leave(v0, v0Value);
             call.leave(v1, activeGroupCount);
@@ -322,13 +331,15 @@ TMB_RESUMES(0x10cde8, 0x10ce40u, 0x10ce5cu);
 // corner, +0x20 its greatest), axis by axis.
 TMB_ROUTINE(0x10b120, "isIn__15PedAttractGroupP8_fvector", leaf, v0)
 {
+    const uint32_t pedAttractGroup = call.arg(0);
+    const uint32_t fvector = call.arg(1);
     enum
     {
         v0 = 2, a0 = 4, a1 = 5
     };
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
-    const uint32_t group = call.reg(a0), point = call.reg(a1);
+    const uint32_t group = pedAttractGroup, point = fvector;
     call.leave(v0, 0);
     for (uint32_t axis = 0; axis < 3; ++axis)
     {
@@ -1157,7 +1168,6 @@ TMB_ROUTINE(0x10def0, "behaviorInit__10AttractPedQ210AttractPed8Behavior", calls
                 const uint32_t gccMemberFnPtr2 = call.reg(v0) + call.reg(a1);
                 // type: gccMemberFnPtr2 GccMemberFnPtr
                 const uint32_t function = as<GccMemberFnPtr>(gccMemberFnPtr2)->function;
-                call.leave(v0, gccMemberFnPtr2);
                 call.leave(v1, function);
             }
         }
@@ -1609,11 +1619,12 @@ namespace
 // +0x81) set to 3 and 1, the state (+0x28) cleared.
 TMB_ROUTINE(0x10b390, "testBehaviorInit__10AttractPed", leaf, none)
 {
+    const uint32_t attractPed = call.arg(0);
     enum
     {
         v0 = 2, a0 = 4, a1 = 5, a2 = 6, t1 = 9
     };
-    const uint32_t self = call.reg(a0);
+    const uint32_t self = attractPed;
     call.leave(a1, 1);
     draf_attractpedSetUpdate(call, draf_attractpedTestUpdate, t1, a2);
     call.leave(v0, 3);
@@ -1628,11 +1639,12 @@ TMB_WAITS(0x10b390);
 // set to 4 and 1, the state (+0x28) cleared.
 TMB_ROUTINE(0x10b5d0, "standerInit__10AttractPed", leaf, none)
 {
+    const uint32_t attractPed = call.arg(0);
     enum
     {
         v0 = 2, a0 = 4, a1 = 5, a2 = 6, t1 = 9
     };
-    const uint32_t self = call.reg(a0);
+    const uint32_t self = attractPed;
     call.leave(a1, 1);
     draf_attractpedSetUpdate(call, draf_attractpedStanderUpdate, t1, a2);
     call.leave(v0, 4);
@@ -1647,11 +1659,12 @@ TMB_WAITS(0x10b5d0);
 // +0x83, +0x82, +0x80) set to 7, 4, 3 and 3, the state (+0x28) cleared.
 TMB_ROUTINE(0x10c438, "skaterInit__10AttractPed", leaf, none)
 {
+    const uint32_t attractPed = call.arg(0);
     enum
     {
         v0 = 2, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t2 = 10
     };
-    const uint32_t self = call.reg(a0);
+    const uint32_t self = attractPed;
     call.leave(a2, 3);
     draf_attractpedSetUpdate(call, draf_attractpedSkaterUpdate, t2, a3);
     call.leave(a1, 7);
@@ -1667,11 +1680,12 @@ TMB_ROUTINE(0x10c438, "skaterInit__10AttractPed", leaf, none)
 // +0x81, +0x83, +0x80, +0x82) set to 3, 1, 4, 3 and 4, the state (+0x28) cleared.
 TMB_ROUTINE(0x10b710, "runnerInit__10AttractPed", leaf, none)
 {
+    const uint32_t attractPed = call.arg(0);
     enum
     {
         v0 = 2, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t2 = 10
     };
-    const uint32_t self = call.reg(a0);
+    const uint32_t self = attractPed;
     call.leave(a1, 3);
     draf_attractpedSetUpdate(call, draf_attractpedRunnerUpdate, t2, a3);
     call.leave(a2, 4);
@@ -1691,11 +1705,12 @@ TMB_WAITS(0x10b710);
 // +0x1c cleared.
 TMB_ROUTINE(0x10bd78, "guardInit__10AttractPed", leaf, none)
 {
+    const uint32_t attractPed = call.arg(0);
     enum
     {
         v0 = 2, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8, t3 = 11
     };
-    const uint32_t self = call.reg(a0);
+    const uint32_t self = attractPed;
     call.leave(a2, 3);
     draf_attractpedSetUpdate(call, draf_attractpedGuardUpdate, t3, t0);
     call.leave(a3, 6);
@@ -2298,7 +2313,6 @@ found:
         const uint64_t v1Value = call.reg64(v1);
         const uint32_t v0Value = call.reg(a0) + call.reg(v0);
         const uint32_t v1Value2 = v0Value + call.reg(s6);
-        call.leave(v0, v0Value);
         call.leave(v1, v1Value2);
         call.leave64(a1, v1Value);
     }
@@ -5478,8 +5492,6 @@ picked:
         const uint32_t v0Value2 = v0Value << 5;
         const uint32_t v0Value3 = v0Value2 + 0x30;
         const uint32_t s3Value = group + v0Value3;
-        call.leave(v0, v0Value3);
-        call.leave(v1, group);
         call.leave(s3, s3Value);
     }
 havePoint:

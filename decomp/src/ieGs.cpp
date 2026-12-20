@@ -75,6 +75,8 @@ TMB_ROUTINE(0x1d6a38, "ieGsInitAA__24IncognitoEntertainmentGSb", leaf, v0)
 // zero), b (t1) = 2 * a, c (t2) = 0. 16-bit stores, c first.
 TMB_ROUTINE(0x1d61a8, "calcFrameBufferPositions__24IncognitoEntertainmentGSPQ224IncognitoEntertainmentGS11ieGsDBuffDcsssRsT5T5", leaf, none)
 {
+    const uint32_t incognitoEntertainmentGs = call.arg(1);
+    // type: incognitoEntertainmentGs IncognitoEntertainmentGs
     enum
     {
         v0 = 2, v1 = 3, a1 = 5, a2 = 6, t0 = 8, t1 = 9, t2 = 10
@@ -84,7 +86,7 @@ TMB_ROUTINE(0x1d61a8, "calcFrameBufferPositions__24IncognitoEntertainmentGSPQ224
     // type: t1 ShortCell
     // type: t0 ShortCell
     {
-        const uint32_t a1Value = call.reg(a1) << 16;
+        const uint32_t a1Value = incognitoEntertainmentGs << 16;
         const uint32_t a2Value = call.reg(a2) << 16;
         const uint32_t a1Value2 = static_cast<uint32_t>(static_cast<int32_t>(a1Value) >> 16);
         const uint32_t a2Value2 = static_cast<uint32_t>(static_cast<int32_t>(a2Value) >> 16);
@@ -659,15 +661,15 @@ TMB_ROUTINE(0x1d67a8, "ieGsPutDrawEnv__24IncognitoEntertainmentGSPQ224IncognitoE
         v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8, t1 = 9
     };
     {
-        const uint64_t a0Value = call.reg64(a0);
-        const uint64_t giftag1Lo = as<IncognitoEntertainmentGs>(static_cast<uint32_t>(a0Value))->giftag1Lo;
-        const uint64_t giftag0Lo = as<IncognitoEntertainmentGs>(static_cast<uint32_t>(a0Value))->giftag0Lo;
+        const uint64_t incognitoEntertainmentGS = call.reg64(a0);
+        const uint64_t giftag1Lo = as<IncognitoEntertainmentGs>(static_cast<uint32_t>(incognitoEntertainmentGS))->giftag1Lo;
+        const uint64_t giftag0Lo = as<IncognitoEntertainmentGs>(static_cast<uint32_t>(incognitoEntertainmentGS))->giftag0Lo;
         call.leave(v0, 0x16);
         call.leave(v1, 0x10);
         call.leave(a0, 0xffff8000u);
         call.leave64(a3, giftag1Lo);
         call.leave64(t0, giftag0Lo);
-        call.leave64(t1, a0Value);
+        call.leave64(t1, incognitoEntertainmentGS);
     }
     if (call.reg64(a2) != 0)
         call.leave64(v1, call.reg64(v0));
@@ -881,7 +883,6 @@ manyViews:
         as<ViewDb>(call.reg(s4) + 0x20)->half4 = v0Value5;
         call.leave(v0, v0Value5);
         call.leave(v1, v1Value5);
-        call.leave(a0, a0Value5);
     }
 rearView:
     call.move(a0, s5);
@@ -902,7 +903,6 @@ centreX:
         const uint32_t v1Value6 = 0x800u - v0Value6;
         const uint32_t a0Value6 = highHalf4 >> 1;
         const uint32_t v1Value7 = v1Value6 << 4;
-        call.leave(v0, v0Value6);
         call.leave(v1, v1Value7);
         call.leave(a0, a0Value6);
     }

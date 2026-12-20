@@ -39,7 +39,8 @@ using tmb::decomp::records::Vehicle;
 // setTrafficDensity__15HighwayDirectorf
 TMB_ROUTINE(0x18d768, "setTrafficDensity__15HighwayDirectorf", leaf, none)
 {
-    as<HighwayDirector>(call.arg(0))->density = std::bit_cast<uint32_t>(static_cast<float>(call.farg(0)));
+    const uint32_t highwayDirector = call.arg(0);
+    as<HighwayDirector>(highwayDirector)->density = std::bit_cast<uint32_t>(static_cast<float>(call.farg(0)));
 }
 namespace drr_r
 {
@@ -88,9 +89,11 @@ namespace
 // is the vehicle's driver's (+0x200c, +0x14): this's, else the second's (+0x230).
 TMB_ROUTINE(0x18d008, "disable__15TrafficDirectorP7Vehicle", calls, none)
 {
+    const uint32_t trafficDirector = call.arg(0);
+    const uint32_t vehicle = call.arg(1);
     using namespace drr_r;
-    const uint32_t director = call.arg(0);
-    const uint32_t driver = as<Vehicle>(call.arg(1))->highwayDriver;
+    const uint32_t director = trafficDirector;
+    const uint32_t driver = as<Vehicle>(vehicle)->highwayDriver;
     // type: driver HighwayDriver
     call.leave(v0, driver);
     call.move(a2, a0);
@@ -110,9 +113,10 @@ TMB_WAITS(0x18d008);
 // highway's +0x2444 and +0x2440; the first division traps on 0 as the original's does).
 TMB_ROUTINE(0x18d738, "setNumSegments__15HighwayDirectori", leaf, none)
 {
+    const uint32_t highwayDirector = call.arg(0);
     using namespace drr_r;
     auto *ctx = call.ctx;
-    const uint32_t director = call.arg(0), count = call.arg(1);
+    const uint32_t director = highwayDirector, count = call.arg(1);
     // type: director HighwayDirector
     as<HighwayDirector>(director)->numSegments = count;
     const uint32_t highway = as<HighwayDirector>(director)->highway;
@@ -209,12 +213,13 @@ TMB_WAITS(0x18e320);
 // registers: a1 and a2 the waypoints, v1 the count left.
 TMB_ROUTINE(0x18d380, "isTollClear__15TrafficDirectorP7HighwayT1", calls, v0)
 {
+    const uint32_t highway = call.arg(1);
     using namespace drr_r;
     constexpr uint32_t kLoop = 0x18d3a8;
     auto *ctx = call.ctx;
     if (call.from == 0)
     {
-        const uint32_t a = call.arg(1), b = call.arg(2);
+        const uint32_t a = highway, b = call.arg(2);
         // type: b Highway
         // type: a Highway
         const uint32_t lanesB = call.read<uint32_t>(b + 0x2440);
@@ -277,13 +282,13 @@ TMB_ROUTINE(0x18cfa0, "changeFodder__15TrafficDirectorP7Vehiclei", calls, none)
             const uint32_t count = static_cast<uint32_t>(a2Value);
             const uint32_t s0Value = count + (count >> 31);
             const uint32_t s0Value2 = static_cast<uint32_t>(static_cast<int32_t>(s0Value) >> 1);
-            const uint64_t a0Value = call.reg64(a0);
-            const uint64_t a1Value = call.reg64(a1);
+            const uint64_t trafficDirector = call.reg64(a0);
+            const uint64_t vehicle = call.reg64(a1);
             call.leave(a2, s0Value2);
             call.leave(s0, s0Value2);
             call.leave64(s1, a2Value);
-            call.leave64(s2, a1Value);
-            call.leave64(s3, a0Value);
+            call.leave64(s2, vehicle);
+            call.leave64(s3, trafficDirector);
         }
         if (call.callGuest(8, kChangeFodder, kChanged))
             return;
@@ -655,13 +660,13 @@ TMB_ROUTINE(0x18e7e8, "pruneAllVehicles__15HighwayDirector", calls, none)
     {
         call.open64(0x40, {{s2, 0x20}, {ra, 0x30}, {s0, 0}, {s1, 0x10}});
         {
-            const uint64_t a0Value = call.reg64(a0);
-            const uint32_t director = static_cast<uint32_t>(a0Value);
+            const uint64_t highwayDirector = call.reg64(a0);
+            const uint32_t director = static_cast<uint32_t>(highwayDirector);
             const uint32_t vehicleCount = as<HighwayDirector>(director)->vehicleCount;
             const uint32_t vehicles = as<HighwayDirector>(director)->vehicles;
             call.leave(s0, vehicles);
             call.leave(s1, vehicleCount);
-            call.leave64(s2, a0Value);
+            call.leave64(s2, highwayDirector);
         }
         if (call.reg64(s1) == 0)
             return finish();
@@ -892,9 +897,6 @@ TMB_ROUTINE(0x18cd68, "init__15TrafficDirectorP7HighwayP7Vehiclei", calls, none)
             const uint32_t v0Value = count + call.reg(v0);
             const uint32_t s4Value = static_cast<uint32_t>(static_cast<int32_t>(v0Value) >> 1);
             const uint32_t s7Value = count - s4Value;
-            call.leave(v0, v0Value);
-            call.leave(v1, 1);
-            call.leave(a0, mode);
             call.leave(s4, s4Value);
             call.leave(s7, s7Value);
         }
@@ -1410,7 +1412,6 @@ TMB_ROUTINE(0x18e4b8, "getSegmentDensityMask__15HighwayDirectorif", calls, none)
                 {
                     const uint32_t v0Value2 = call.reg(t2) << (call.reg(a2) & 31);
                     const uint64_t a3Value = call.reg64(a3) | wide(v0Value2);
-                    call.leave(v0, v0Value2);
                     call.leave64(a3, a3Value);
                 }
             }
@@ -1783,17 +1784,17 @@ TMB_ROUTINE(0x18d770, "getVehicleSection__15HighwayDirectorP7Vehicle", calls, no
     {
         call.open64(0x80, {{s4, 0x50}, {s3, 0x40}, {s2, 0x30}, {s0, 0x10}, {ra, 0x60}, {s1, 0x20}});
         {
-            const uint64_t a0Value = call.reg64(a0);
-            const uint32_t a2Value = static_cast<uint32_t>(a0Value) + 0x1c0;
+            const uint64_t highwayDirector = call.reg64(a0);
+            const uint32_t a2Value = static_cast<uint32_t>(highwayDirector) + 0x1c0;
             as<HighwayDirectorGetVehicleSectionFrame>(call.sp())->savedF20 = f[20];
-            const uint64_t a1Value = call.reg64(a1);
+            const uint64_t vehicle = call.reg64(a1);
             const uint64_t a0Value2 = call.reg64(29);
-            const uint32_t a1Value2 = as<Vehicle>(static_cast<uint32_t>(a1Value))->cs + 0x10;
+            const uint32_t a1Value2 = as<Vehicle>(static_cast<uint32_t>(vehicle))->cs + 0x10;
             call.leave64(a0, a0Value2);
             call.leave(a1, a1Value2);
             call.leave(a2, a2Value);
-            call.leave64(s0, a1Value);
-            call.leave64(s3, a0Value);
+            call.leave64(s0, vehicle);
+            call.leave64(s3, highwayDirector);
         }
         if (call.callGuest(8, kSubVector, kSubtracted))
             return;
@@ -2840,7 +2841,6 @@ segment2:
     if (call.reg64(v0) != 0)
         goto checkFirst;
     goto ordered;
-    call.move(a1, a0);
 ordered:
     call.move(a1, v1);
     call.move(v1, a0);
@@ -2929,7 +2929,6 @@ noneBehind:
         const uint32_t s5Value2 = call.reg(v1) + 2;
         const uint32_t s2Value2 = call.reg(v1) - 0x2;
         const uint32_t fpValue2 = call.sp() + offsetof(HighwayDirectorUpdate2Frame, carMask);
-        call.leave(v0, v0Value7);
         call.leave(a1, a1Value);
         call.leave(s0, s4Value2);
         call.leave(s2, s2Value2);
@@ -3110,8 +3109,6 @@ secondAhead:
         const uint32_t carMask2 = as<HighwayDirectorUpdate2Frame>(call.sp())->carMask;
         const uint64_t v0Value16 = wide(car2Mask2) | wide(carMask2);
         as<HighwayDirectorUpdate2Frame>(call.sp())->car2Mask = static_cast<uint32_t>(v0Value16);
-        call.leave64(v0, v0Value16);
-        call.leave(v1, carMask2);
     }
 cars:
     {

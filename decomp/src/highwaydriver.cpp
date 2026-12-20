@@ -31,13 +31,16 @@ using tmb::decomp::records::Vehicle;
 // init__13HighwayDriverP7HighwayP7Vehicle
 TMB_ROUTINE(0x139908, "init__13HighwayDriverP7HighwayP7Vehicle", leaf, v0)
 {
-    const int32_t value = std::bit_cast<int32_t>(as<Vehicle>(call.arg(2))->cs);
-    as<HighwayDriver>(call.arg(0))->state = std::bit_cast<uint32_t>(static_cast<int32_t>(1));
-    as<HighwayDriver>(call.arg(0))->cs = std::bit_cast<uint32_t>(static_cast<int32_t>(static_cast<int32_t>(value)));
-    as<HighwayDriver>(call.arg(0))->highway = std::bit_cast<uint32_t>(static_cast<int32_t>(static_cast<int32_t>(call.arg(1))));
-    as<HighwayDriver>(call.arg(0))->waypoint = std::bit_cast<uint32_t>(static_cast<int32_t>(0));
-    as<HighwayDriver>(call.arg(0))->vehicle = std::bit_cast<uint32_t>(static_cast<int32_t>(static_cast<int32_t>(call.arg(2))));
-    as<HighwayDriver>(call.arg(0))->targetWaypoint = std::bit_cast<uint32_t>(static_cast<int32_t>(0));
+    const uint32_t highwayDriver = call.arg(0);
+    const uint32_t highway = call.arg(1);
+    const uint32_t vehicle = call.arg(2);
+    const int32_t value = std::bit_cast<int32_t>(as<Vehicle>(vehicle)->cs);
+    as<HighwayDriver>(highwayDriver)->state = std::bit_cast<uint32_t>(static_cast<int32_t>(1));
+    as<HighwayDriver>(highwayDriver)->cs = std::bit_cast<uint32_t>(static_cast<int32_t>(static_cast<int32_t>(value)));
+    as<HighwayDriver>(highwayDriver)->highway = std::bit_cast<uint32_t>(static_cast<int32_t>(static_cast<int32_t>(highway)));
+    as<HighwayDriver>(highwayDriver)->waypoint = std::bit_cast<uint32_t>(static_cast<int32_t>(0));
+    as<HighwayDriver>(highwayDriver)->vehicle = std::bit_cast<uint32_t>(static_cast<int32_t>(static_cast<int32_t>(vehicle)));
+    as<HighwayDriver>(highwayDriver)->targetWaypoint = std::bit_cast<uint32_t>(static_cast<int32_t>(0));
     call.ret(1u);
 
     // The registers the original leaves.
@@ -47,11 +50,13 @@ TMB_ROUTINE(0x139908, "init__13HighwayDriverP7HighwayP7Vehicle", leaf, v0)
 // getRangeToWaypoint2__13HighwayDriverPQ27Highway8Waypoint
 TMB_ROUTINE(0x13aa18, "getRangeToWaypoint2__13HighwayDriverPQ27Highway8Waypoint", leaf, v0)
 {
-    const int32_t value = std::bit_cast<int32_t>(as<HighwayDriver>(call.arg(0))->cs);
+    const uint32_t highwayDriver = call.arg(0);
+    const uint32_t waypoint = call.arg(1);
+    const int32_t value = std::bit_cast<int32_t>(as<HighwayDriver>(highwayDriver)->cs);
     // type: value HierCsPool
-    const float value2 = std::bit_cast<float>(as<Waypoint>(call.arg(1))->y);
+    const float value2 = std::bit_cast<float>(as<Waypoint>(waypoint)->y);
     const float value3 = std::bit_cast<float>(as<HierCsPool>(value)->positionY);
-    const float value4 = std::bit_cast<float>(as<Waypoint>(call.arg(1))->x);
+    const float value4 = std::bit_cast<float>(as<Waypoint>(waypoint)->x);
     const float value5 = std::bit_cast<float>(as<HierCsPool>(value)->positionX);
     const float f1 = ps2::sub(value2, value3);
     const float f0 = ps2::sub(value4, value5);
@@ -76,12 +81,13 @@ TMB_ROUTINE(0x13aa18, "getRangeToWaypoint2__13HighwayDriverPQ27Highway8Waypoint"
 // a tail jump.
 TMB_ROUTINE(0x139bb0, "restoreNormalDriving__13HighwayDriver", calls, none)
 {
+    const uint32_t highwayDriver = call.arg(0);
     enum
     {
         a0 = 4, a1 = 5
     };
     constexpr uint32_t kSetToPosition = 0x1a3c68; // vehicleSetToPosition__7VehicleP8_fvectorf
-    const uint32_t driver = call.reg(a0);
+    const uint32_t driver = highwayDriver;
     const uint32_t cs = as<HighwayDriver>(driver)->cs;
     call.leave(a0, as<HighwayDriver>(driver)->vehicle);
     call.ctx->fu[12] = as<HierCsPool>(cs)->yaw;
@@ -94,13 +100,14 @@ TMB_WAITS(0x139bb0);
 // drivers' cs positions (the cs's floats +0x10 and +0x14).
 TMB_ROUTINE(0x13a648, "getRangeToDriver2__13HighwayDriverP13HighwayDriver", leaf, f0)
 {
+    const uint32_t highwayDriver = call.arg(1);
     enum
     {
         v0 = 2, v1 = 3, a0 = 4, a1 = 5
     };
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
-    const uint32_t otherCs = as<HighwayDriver>(call.reg(a1))->cs;
+    const uint32_t otherCs = as<HighwayDriver>(highwayDriver)->cs;
     const uint32_t cs = as<HighwayDriver>(call.reg(a0))->cs;
     f[1] = as<HierCsPool>(otherCs)->positionY;
     f[3] = as<HierCsPool>(cs)->positionY;
@@ -161,11 +168,11 @@ TMB_ROUTINE(0x13a540, "disable__13HighwayDriver", calls, none)
     {
         call.open64(0x20, {{s0, 0}, {ra, 0x10}});
         {
-            const uint64_t a0Value = call.reg64(a0);
-            const uint32_t waypoint = as<HighwayDriver>(static_cast<uint32_t>(a0Value))->waypoint;
+            const uint64_t highwayDriver = call.reg64(a0);
+            const uint32_t waypoint = as<HighwayDriver>(static_cast<uint32_t>(highwayDriver))->waypoint;
             call.leave(v0, 1);
             call.leave(a0, waypoint);
-            call.leave64(s0, a0Value);
+            call.leave64(s0, highwayDriver);
         }
         if (call.reg64(a0) != 0)
         {
@@ -205,11 +212,11 @@ TMB_ROUTINE(0x13a580, "changeWaypoints__13HighwayDriverPQ27Highway8Waypoint", ca
     {
         call.open64(0x30, {{s1, 0x10}, {s0, 0}, {ra, 0x20}});
         {
-            const uint64_t a0Value = call.reg64(a0);
-            const uint32_t waypoint = as<HighwayDriver>(static_cast<uint32_t>(a0Value))->waypoint;
+            const uint64_t highwayDriver = call.reg64(a0);
+            const uint32_t waypoint = as<HighwayDriver>(static_cast<uint32_t>(highwayDriver))->waypoint;
             const uint64_t a1Value = call.reg64(a1);
             call.leave(a0, waypoint);
-            call.leave64(s0, a0Value);
+            call.leave64(s0, highwayDriver);
             call.leave64(s1, a1Value);
         }
         if (call.reg64(a0) != 0)
@@ -489,12 +496,12 @@ TMB_ROUTINE(0x13aa48, "handleEndOfHighway__13HighwayDriver", calls, none)
     {
         call.open64(0x30, {{s0, 0}, {ra, 0x20}, {s1, 0x10}});
         {
-            const uint64_t a0Value = call.reg64(a0);
-            const uint32_t highway2 = as<HighwayDriver>(static_cast<uint32_t>(a0Value))->highway;
-            const uint32_t waypoint = as<HighwayDriver>(static_cast<uint32_t>(a0Value))->waypoint;
+            const uint64_t highwayDriver = call.reg64(a0);
+            const uint32_t highway2 = as<HighwayDriver>(static_cast<uint32_t>(highwayDriver))->highway;
+            const uint32_t waypoint = as<HighwayDriver>(static_cast<uint32_t>(highwayDriver))->waypoint;
             call.leave(a0, highway2);
             call.leave(a1, waypoint);
-            call.leave64(s0, a0Value);
+            call.leave64(s0, highwayDriver);
             call.leave(s1, highway2);
         }
         if (call.callGuest(8, kGetWaypointIndex, kIndexed))

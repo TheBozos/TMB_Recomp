@@ -415,8 +415,6 @@ afterInputGetInput:
         const uint32_t vehicle = element<&TheGame::playerVehicles>(v0Value7 + 0x28b0);
         // type: vehicle Vehicle
         as<Vehicle>(vehicle)->padButtonsByte3 = call.reg(s4);
-        call.leave(v0, v0Value7);
-        call.leave(v1, vehicle);
     }
 inputChecked:
     call.leave(a1, sdata->game);
@@ -1008,8 +1006,6 @@ released:
         const uint32_t v0Value3 = call.reg(s1) << 2;
         const uint32_t v0Value4 = v0Value3 + v1Value2;
         element<&GameData::pauseSelect>(v0Value4) = 0;
-        call.leave(v0, v0Value4);
-        call.leave(v1, v1Value2);
     }
 reloadGame:
     call.leave(a0, sdata->game);

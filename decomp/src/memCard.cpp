@@ -26,9 +26,10 @@ using tmb::decomp::records::MemoryCard;
 // setSlot__10MemoryCardii
 TMB_ROUTINE(0x1de350, "setSlot__10MemoryCardii", leaf, v0)
 {
-    as<MemoryCard>(call.arg(0))->port = std::bit_cast<uint32_t>(static_cast<int32_t>(static_cast<int32_t>(call.arg(1))));
-    as<MemoryCard>(call.arg(0))->changed = std::bit_cast<uint32_t>(static_cast<int32_t>(1));
-    as<MemoryCard>(call.arg(0))->slot = std::bit_cast<uint32_t>(static_cast<int32_t>(static_cast<int32_t>(call.arg(2))));
+    const uint32_t memoryCard = call.arg(0);
+    as<MemoryCard>(memoryCard)->port = std::bit_cast<uint32_t>(static_cast<int32_t>(static_cast<int32_t>(call.arg(1))));
+    as<MemoryCard>(memoryCard)->changed = std::bit_cast<uint32_t>(static_cast<int32_t>(1));
+    as<MemoryCard>(memoryCard)->slot = std::bit_cast<uint32_t>(static_cast<int32_t>(static_cast<int32_t>(call.arg(2))));
     call.ret(1u);
 }
 
@@ -2021,7 +2022,6 @@ TMB_ROUTINE(0x1de618, "makeFillerFile__10MemoryCardi", calls, v0)
         call.leave(a0, call.read<uint32_t>(self + memp_result));
         call.write<uint32_t>(self + memp_fd, 0xffffffffu);
         call.write<uint32_t>(self + memp_fileOpen, 0);
-        call.leave(v1, 0xffffffffu);
     }
     decide:
     {
@@ -2672,8 +2672,8 @@ TMB_ROUTINE(0x1ddcb0, "writeSaveDataSinglePlayer__10MemoryCardPiP14MemoryCardDat
     {
         call.open64(0x10, {{ra, 0}});
         {
-            const uint64_t a2Value = call.reg64(a2);
-            const uint32_t data = static_cast<uint32_t>(a2Value), saved = call.reg(a1);
+            const uint64_t memoryCardData = call.reg64(a2);
+            const uint32_t data = static_cast<uint32_t>(memoryCardData), saved = call.reg(a1);
             // type: data MemoryCardData
             const uint64_t first = call.read<uint64_t>(data), second = call.read<uint64_t>(data + 8);
             const uint64_t v1Value = first;
@@ -2684,7 +2684,7 @@ TMB_ROUTINE(0x1ddcb0, "writeSaveDataSinglePlayer__10MemoryCardPiP14MemoryCardDat
             const uint32_t a0Value = draf_memCardStrSaved;
             const uint32_t car = as<MemoryCardData>(data)->car;
             const uint32_t gameMode = as<MemoryCardData>(data)->gameMode;
-            call.leave64(v0, a2Value);
+            call.leave64(v0, memoryCardData);
             call.leave64(v1, v1Value);
             call.leave(a0, a0Value);
             call.leave(a2, level);

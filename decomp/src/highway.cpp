@@ -18,9 +18,11 @@ using tmb::decomp::records::Highway;
 // addOccupant__Q27Highway8WaypointP7Vehicle
 TMB_ROUTINE(0x139730, "addOccupant__Q27Highway8WaypointP7Vehicle", leaf, v0)
 {
-    const int32_t value = std::bit_cast<int32_t>(as<Waypoint>(call.arg(0))->occupants);
-    as<Vehicle>(call.arg(1))->nextAtPoint = std::bit_cast<uint32_t>(static_cast<int32_t>(static_cast<int32_t>(value)));
-    as<Waypoint>(call.arg(0))->occupants = std::bit_cast<uint32_t>(static_cast<int32_t>(static_cast<int32_t>(call.arg(1))));
+    const uint32_t waypoint = call.arg(0);
+    const uint32_t vehicle = call.arg(1);
+    const int32_t value = std::bit_cast<int32_t>(as<Waypoint>(waypoint)->occupants);
+    as<Vehicle>(vehicle)->nextAtPoint = std::bit_cast<uint32_t>(static_cast<int32_t>(static_cast<int32_t>(value)));
+    as<Waypoint>(waypoint)->occupants = std::bit_cast<uint32_t>(static_cast<int32_t>(static_cast<int32_t>(vehicle)));
     call.ret(value);
 }
 
@@ -50,7 +52,8 @@ TMB_ROUTINE(0x139708, "isValid__7HighwayPQ27Highway8Waypoint", leaf, v0)
 // isRoadblockSet__7Highwayi
 TMB_ROUTINE(0x1398e0, "isRoadblockSet__7Highwayi", leaf, v0)
 {
-    const int32_t value = std::bit_cast<int32_t>(as<Highway>(call.arg(0))->roadblocks[0]);
+    const uint32_t highway = call.arg(0);
+    const int32_t value = std::bit_cast<int32_t>(as<Highway>(highway)->roadblocks[0]);
     if (static_cast<int32_t>(value) == call.arg64(1))
     {
         call.ret(1u);
@@ -89,6 +92,7 @@ TMB_ROUTINE(0x13aaa8, "getWaypointIndex__7HighwayPQ27Highway8Waypoint", leaf, v0
 // v0 its next.
 TMB_ROUTINE(0x139740, "removeOccupant__Q27Highway8WaypointP7Vehicle", calls, none)
 {
+    const uint32_t waypoint = call.arg(0);
     enum
     {
         v0 = 2, v1 = 3, a0 = 4, a1 = 5
@@ -96,8 +100,8 @@ TMB_ROUTINE(0x139740, "removeOccupant__Q27Highway8WaypointP7Vehicle", calls, non
     constexpr uint32_t kNext = 0x139750;
     if (call.from == 0)
     {
-        call.leave(v0, as<Waypoint>(call.reg(a0))->occupants);
-        call.leave(a0, call.reg(a0) + 0xc);
+        call.leave(v0, as<Waypoint>(waypoint)->occupants);
+        call.leave(a0, waypoint + 0xc);
         if (call.reg64(v0) == 0)
             return;
     }
@@ -131,6 +135,7 @@ TMB_RESUMES(0x139740, 0x139750u);
 // +0x2014). v1 walks the chain, v0 counts.
 TMB_ROUTINE(0x139778, "getNumOccupants__Q27Highway8Waypoint", calls, none)
 {
+    const uint32_t waypoint = call.arg(0);
     enum
     {
         v0 = 2, v1 = 3, a0 = 4
@@ -138,7 +143,7 @@ TMB_ROUTINE(0x139778, "getNumOccupants__Q27Highway8Waypoint", calls, none)
     constexpr uint32_t kNext = 0x139788;
     if (call.from == 0)
     {
-        call.leave(v1, as<Waypoint>(call.reg(a0))->occupants);
+        call.leave(v1, as<Waypoint>(waypoint)->occupants);
         call.leave(v0, 0);
         if (call.reg(v1) == 0)
             return;

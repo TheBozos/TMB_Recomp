@@ -211,7 +211,6 @@ TMB_ROUTINE(0x207968, "_id2type", calls, none)
         const uint64_t t7Value = 0 | 0xc000ull;
         const uint64_t t7Value2 = t7Value << 24;
         const uint64_t strmap = element<&GameData::strmap>(sym::o_strmap.address + 0x8);
-        call.leave64(v0, v0Value);
         call.leave(v1, sym::o_strmap.address);
         call.leave64(a3, strmap);
         call.leave(t1, 0);
@@ -346,7 +345,6 @@ found:
         const uint64_t v0Value6 = call.reg64(v0) << 32;
         const uint64_t v0Value7 = static_cast<uint64_t>(static_cast<int64_t>(v0Value6) >> 32);
         as<IntCell>(call.reg(a1))->value = static_cast<uint32_t>(v0Value7);
-        call.leave64(v0, v0Value7);
         call.leave(t2, 1);
     }
 stepFound:
@@ -905,7 +903,6 @@ afterSysbitMarker6:
         as<MpegPes>(call.reg(s4))->dts = s0Value8;
         const uint32_t escrFlag = as<_PES_packetFrame>(call.sp())->escrFlag;
         call.leave(v0, escrFlag);
-        call.leave64(s0, s0Value8);
         call.leave(s1, s1Value2);
     }
 checkEscr:
@@ -1089,7 +1086,6 @@ afterSysbitGet35:
         const uint32_t a1Value4 = call.reg(s0) - 0x7;
         const uint64_t v1Value2 = streamId3 | v0Value35;
         as<MpegPes>(call.reg(s4))->streamId = v1Value2;
-        call.leave64(v0, v0Value35);
         call.leave64(v1, v1Value2);
         call.leave(a1, a1Value4);
     }
@@ -1175,7 +1171,6 @@ afterSysbitGet36:
         const uint64_t v0Value53 = v0Value52 >> 32;
         const uint64_t v1Value3 = streamId4 | v0Value53;
         as<MpegPes>(call.reg(s4))->streamId = v1Value3;
-        call.leave64(v0, v0Value53);
         call.leave64(v1, v1Value3);
         call.leave(s0, s0Value11);
     }

@@ -38,6 +38,7 @@ using tmb::decomp::records::TheGame;
 // down to -1).
 TMB_ROUTINE(0x128d70, "ElevatorClearHits__8Elevator", calls, none)
 {
+    const uint32_t elevator = call.arg(0);
     enum
     {
         v0 = 2, a0 = 4
@@ -46,7 +47,7 @@ TMB_ROUTINE(0x128d70, "ElevatorClearHits__8Elevator", calls, none)
     if (call.from == 0)
     {
         // type: a0 Elevator
-        call.leave(a0, call.arg(0) + 0x4c);
+        call.leave(a0, elevator + 0x4c);
         call.leave(v0, 3);
     }
     else if (call.from != kNext)
@@ -69,12 +70,13 @@ TMB_RESUMES(0x128d70, 0x128d78u);
 // unless the mode is 5, a tail jump to ElevatorOverload(this, that index).
 TMB_ROUTINE(0x1292f0, "ElevatorCollisionHit__8ElevatorP9_hdResultP7Vehicle", calls, none)
 {
+    const uint32_t hdResult = call.arg(1);
     enum
     {
         v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7
     };
     constexpr uint32_t kOverload = 0x129358, kModeOffset = 0x1b3db0;
-    const uint32_t hit = call.arg(1);
+    const uint32_t hit = hdResult;
     const uint32_t game = sdata->game;
     call.leave(a2, game);
     call.move(a3, a0);
@@ -145,7 +147,6 @@ TMB_ROUTINE(0x1294a0, "ElevatorSuckCar__8Elevatori", calls, none)
             const uint32_t v0Value2 = call.reg(v0) + 0x1b0000u;
             // type: v0Value2 TheGame 0x1b0000
             const uint32_t level = fieldAt<&TheGame::level>(v0Value2 + 0x3db0);
-            call.leave(v0, v0Value2);
             call.leave(v1, level);
             call.leave(a0, 5);
         }
@@ -252,7 +253,6 @@ TMB_ROUTINE(0x1291d8, "ElevatorTriggerHit__8ElevatorP9_tdResultP7Vehicle", calls
             if (!same)
             {
                 call.leave(a0, 5);
-                call.leave(v0, game + 0x1b0000);
                 call.leave(v1, fieldAt<&TheGame::level>(game + 0x1b3db0));
                 const bool five = call.reg(v1) == 5;
                 call.leave(v0, call.reg(s1) + 0x1d0);
@@ -295,7 +295,6 @@ TMB_ROUTINE(0x1291d8, "ElevatorTriggerHit__8ElevatorP9_tdResultP7Vehicle", calls
     const uint32_t game = sdata->game;
     call.leave(a0, 0x1b0000);
     call.leave(a1, 7);
-    call.leave(v0, game + 0x1b0000);
     call.leave(v1, fieldAt<&TheGame::level>(game + 0x1b3db0));
     const bool seven = call.reg(v1) == 7;
     call.leave(v0, self + call.reg(s0));
@@ -401,7 +400,6 @@ TMB_ROUTINE(0x128a78, "Init__8Elevator", calls, none)
         f[21] = call.read<uint32_t>(0x4f7cdc); // -545.0f
         as<ElevatorInitFrame>(call.sp())->elevatorsLeft = 3u;
         call.leave(at, 0x42be0000);
-        call.leave(v0, 3);
         call.leave(s0, s0Value);
         call.leave64(s1, a0Value);
         call.leave(s2, 2);
@@ -728,8 +726,6 @@ TMB_ROUTINE(0x128da0, "ElevatorCheck__8Elevator", calls, none)
         const uint32_t s5Value = static_cast<uint32_t>(a0Value) + 0x1d0;
         as<ElevatorElevatorCheckFrame>(call.sp())->savedLift = v0Value;
         as<ElevatorElevatorCheckFrame>(call.sp())->savedDrop = v1Value;
-        call.leave(v0, v0Value);
-        call.leave(v1, v1Value);
         call.leave(s2, 0x0u);
         call.leave64(s3, a0Value);
         call.leave(s4, 0);
@@ -1293,7 +1289,6 @@ noLift:
         as<AnimHandle>(v0Value3 + 0x170)->charInstance = 0;
         as<AnimHandle>(v0Value3 + 0x1a0)->charInstance = 0;
         const uint32_t v1Value2 = call.reg(s3) + call.reg(s4);
-        call.leave(v0, v0Value3);
         call.leave(v1, v1Value2);
         call.leave(a0, v0Value3);
     }

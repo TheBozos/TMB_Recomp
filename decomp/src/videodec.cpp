@@ -25,22 +25,25 @@ using tmb::decomp::records::SceMpegCbDataError;
 // videoDecReset(VideoDec *)
 TMB_ROUTINE(0x1fe6c8, "videoDecReset__FP8VideoDec", leaf, v0)
 {
-    as<VideoDec>(call.arg(0))->state = 0;
+    const uint32_t videoDec = call.arg(0);
+    as<VideoDec>(videoDec)->state = 0;
     call.ret(1u);
 }
 
 // videoDecGetState(VideoDec *)
 TMB_ROUTINE(0x1fe720, "videoDecGetState__FP8VideoDec", leaf, v0)
 {
-    const int32_t value = as<VideoDec>(call.arg(0))->state;
+    const uint32_t videoDec = call.arg(0);
+    const int32_t value = as<VideoDec>(videoDec)->state;
     call.ret(value);
 }
 
 // videoDecSetState(VideoDec *, unsigned int)
 TMB_ROUTINE(0x1fe728, "videoDecSetState__FP8VideoDecUi", leaf, v0)
 {
-    const int32_t value = as<VideoDec>(call.arg(0))->state;
-    as<VideoDec>(call.arg(0))->state = static_cast<int32_t>(call.arg(1));
+    const uint32_t videoDec = call.arg(0);
+    const int32_t value = as<VideoDec>(videoDec)->state;
+    as<VideoDec>(videoDec)->state = static_cast<int32_t>(call.arg(1));
     call.ret(value);
 }
 // int videoDecCreate(VideoDec *vd, u_char *mpegWork, int mpegWorkSize, u_long128 *data, u_long128 *tag, int tagSize,
@@ -204,6 +207,7 @@ TMB_WAITS(0x1fe698);
 // decoder's input buffer (vd + 0x48), a tail jump.
 TMB_ROUTINE(0x1fe6b8, "videoDecBeginPut__FP8VideoDecPPUcPiT1T2", calls, none)
 {
+    const uint32_t videoDec = call.arg(0);
     enum
     {
         a0 = 4
@@ -212,7 +216,7 @@ TMB_ROUTINE(0x1fe6b8, "videoDecBeginPut__FP8VideoDecPPUcPiT1T2", calls, none)
     {
         kViBufBeginPut = 0x202740
     };
-    call.leave(a0, call.reg(a0) + 0x48);
+    call.leave(a0, videoDec + 0x48);
     call.jumpGuest(kViBufBeginPut);
     return;
 }
@@ -221,6 +225,7 @@ TMB_WAITS(0x1fe6b8);
 // int videoDecEndPut(VideoDec *vd, int size): viBufEndPut on the decoder's input buffer (vd + 0x48), a tail jump.
 TMB_ROUTINE(0x1fe6c0, "videoDecEndPut__FP8VideoDeci", calls, none)
 {
+    const uint32_t videoDec = call.arg(0);
     enum
     {
         a0 = 4
@@ -229,7 +234,7 @@ TMB_ROUTINE(0x1fe6c0, "videoDecEndPut__FP8VideoDeci", calls, none)
     {
         kViBufEndPut = 0x202828
     };
-    call.leave(a0, call.reg(a0) + 0x48);
+    call.leave(a0, videoDec + 0x48);
     call.jumpGuest(kViBufEndPut);
     return;
 }
@@ -279,12 +284,13 @@ TMB_WAITS(0x1fe6d8);
 // void videoDecAbort(VideoDec *vd): state (+0xa8) = 1 (abort); v0 left 1.
 TMB_ROUTINE(0x1fe710, "videoDecAbort__FP8VideoDec", leaf, none)
 {
+    const uint32_t videoDec = call.arg(0);
     enum
     {
         v0 = 2, v1 = 3, a0 = 4
     };
     {
-        as<VideoDec>(call.reg(a0))->state = std::bit_cast<int32_t>(static_cast<uint32_t>(1u));
+        as<VideoDec>(videoDec)->state = std::bit_cast<int32_t>(static_cast<uint32_t>(1u));
         call.leave(v0, 1);
         call.leave(v1, 1);
     }

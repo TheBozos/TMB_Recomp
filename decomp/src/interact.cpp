@@ -35,10 +35,13 @@ using tmb::decomp::records::TheGame;
 // SetInteractive__12InteractivesiP13DbInteractiveP8_fvector
 TMB_ROUTINE(0x142d70, "SetInteractive__12InteractivesiP13DbInteractiveP8_fvector", leaf, none)
 {
-    const uint32_t arg0 = call.arg(0);
+    const uint32_t interactives = call.arg(0);
+    const uint32_t dbInteractive = call.arg(2);
+    const uint32_t fvector = call.arg(3);
+    const uint32_t arg0 = interactives;
     const uint32_t arg1 = call.arg(1);
-    as<DbInteractive>(call.arg(2))->position = static_cast<int32_t>(call.arg(3));
-    call.write<int32_t>((call.arg(0) + (call.arg(1) << 2)), static_cast<int32_t>(call.arg(2)));
+    as<DbInteractive>(dbInteractive)->position = static_cast<int32_t>(fvector);
+    call.write<int32_t>((interactives + (call.arg(1) << 2)), static_cast<int32_t>(dbInteractive));
 
     // The registers the original leaves.
     call.leave(4, (arg0 + (arg1 << 2))); // a0
@@ -48,12 +51,13 @@ TMB_ROUTINE(0x142d70, "SetInteractive__12InteractivesiP13DbInteractiveP8_fvector
 // Add__12Interactives16_interactiveTypeP13DbInteractiveP8_fvector
 TMB_ROUTINE(0x142d40, "Add__12Interactives16_interactiveTypeP13DbInteractiveP8_fvector", leaf, v0)
 {
-    const int32_t value = std::bit_cast<int32_t>(as<Interactives>(call.arg(0))->count);
-    call.write<int32_t>((call.arg(0) + (value << 2)), static_cast<int32_t>(call.arg(2)));
-    call.write<int32_t>((call.arg(0) + (value << 2)) + 0x2000u, static_cast<int32_t>(call.arg(1)));
+    const uint32_t interactives = call.arg(0);
+    const int32_t value = std::bit_cast<int32_t>(as<Interactives>(interactives)->count);
+    call.write<int32_t>((interactives + (value << 2)), static_cast<int32_t>(call.arg(2)));
+    call.write<int32_t>((interactives + (value << 2)) + 0x2000u, static_cast<int32_t>(call.arg(1)));
     if (call.arg64(2) == 0)
     {
-        as<Interactives>(call.arg(0))->count = std::bit_cast<uint32_t>(static_cast<int32_t>(static_cast<int32_t>(value + 0x1u)));
+        as<Interactives>(interactives)->count = std::bit_cast<uint32_t>(static_cast<int32_t>(static_cast<int32_t>(value + 0x1u)));
         call.ret(value);
 
         // The registers the original leaves.
@@ -77,6 +81,7 @@ TMB_ROUTINE(0x142d40, "Add__12Interactives16_interactiveTypeP13DbInteractiveP8_f
 // v0 and v1 walk the tables, a1 counts down from 0x7ff to -1.
 TMB_ROUTINE(0x142d08, "Init__12Interactives", calls, none)
 {
+    const uint32_t interactives = call.arg(0);
     enum
     {
         v0 = 2, v1 = 3, a0 = 4, a1 = 5
@@ -85,7 +90,7 @@ TMB_ROUTINE(0x142d08, "Init__12Interactives", calls, none)
     if (call.from == 0)
     {
         call.leave(a1, 0x7ff);
-        call.leave(v1, call.reg(a0) + 0x2000);
+        call.leave(v1, interactives + 0x2000);
         call.move(v0, a0);
     }
     else if (call.from != kNext)
@@ -110,6 +115,7 @@ TMB_RESUMES(0x142d08, 0x142d18u);
 // DbInteractive *Interactives::GetInteractive(int i): the pointer at this + i * 4.
 TMB_ROUTINE(0x142d88, "GetInteractive__12Interactivesi", leaf, none)
 {
+    const uint32_t interactives = call.arg(0);
     enum
     {
         v0 = 2, a0 = 4, a1 = 5
@@ -117,7 +123,7 @@ TMB_ROUTINE(0x142d88, "GetInteractive__12Interactivesi", leaf, none)
     // type: a0 GameData 0x1f1a20
     {
         const uint32_t a1Value = call.reg(a1) << 2;
-        const uint32_t a0Value = call.reg(a0) + a1Value;
+        const uint32_t a0Value = interactives + a1Value;
         const uint32_t shellInteractives = element<&GameData::shellInteractives>(a0Value);
         call.leave(v0, shellInteractives);
         call.leave(a0, a0Value);

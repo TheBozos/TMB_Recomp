@@ -528,8 +528,6 @@ alphaList:
         const uint32_t gpValue = call.reg(s0) + 0x290;
         const uint32_t t1Value2 = t1Value + sym::hierAlpList.address;
         as<HierAlpList>(t1Value2)->packetSlots = call.sp();
-        call.leave(v0, sym::hierAlpList.address);
-        call.leave(t1, t1Value2);
         call.leave(gp, gpValue);
     }
 objectFlags:

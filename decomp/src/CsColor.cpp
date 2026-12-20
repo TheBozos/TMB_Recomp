@@ -47,7 +47,8 @@ namespace
 // CsColor::Data::Data(void): off, contrast 1, brightness 0.
 TMB_ROUTINE(0x1c00d0, "__Q27CsColor4Data", leaf, v0)
 {
-    const uint32_t self = call.arg(0);
+    const uint32_t data = call.arg(0);
+    const uint32_t self = data;
     call.write<int32_t>(self + 0, 0);
     call.write<uint32_t>(self + 4, kOne);
     call.write<uint32_t>(self + 8, 0);

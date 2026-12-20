@@ -99,7 +99,10 @@ TMB_ROUTINE(0x1d4e48, "hierDisableFov__Fv", leaf, v0)
 // hierSetCsEpNode(_cs *, _hierhead *)
 TMB_ROUTINE(0x1d4ed8, "hierSetCsEpNode__FP3_csP9_hierhead", leaf, none)
 {
-    as<HierCsPool>(call.arg(0))->epNode = std::bit_cast<uint32_t>(static_cast<int32_t>(static_cast<int32_t>(call.arg(1))));
+    const uint32_t hierCsPool = call.arg(0);
+    // type: hierCsPool HierCsPool
+    const uint32_t hierhead = call.arg(1);
+    as<HierCsPool>(hierCsPool)->epNode = std::bit_cast<uint32_t>(static_cast<int32_t>(static_cast<int32_t>(hierhead)));
 }
 
 // hierCsGetList()
@@ -118,12 +121,13 @@ TMB_ROUTINE(0x1d4f40, "hierSetTraversalCallback__FPFP3_csP11_hierobjectPA3_fP8_f
 // hierSetCameraVehiclePos(_fvector *, int)
 TMB_ROUTINE(0x1d5028, "hierSetCameraVehiclePos__FP8_fvectori", leaf, v0)
 {
+    const uint32_t fvector = call.arg(0);
     const uint32_t arg1 = call.arg(1);
-    const float value = as<FVector>(call.arg(0))->x;
+    const float value = as<FVector>(fvector)->x;
     element<&GameData::cameraVehiclePos>(((call.arg(1) << 4) + sym::cameraVehiclePos.address)) = std::bit_cast<uint32_t>(static_cast<float>(value));
-    const float value2 = as<FVector>(call.arg(0))->y;
+    const float value2 = as<FVector>(fvector)->y;
     element<&GameData::cameraVehiclePos>(((call.arg(1) << 4) + sym::cameraVehiclePos.address) + 0x4u) = std::bit_cast<uint32_t>(static_cast<float>(value2));
-    const float value3 = as<FVector>(call.arg(0))->z;
+    const float value3 = as<FVector>(fvector)->z;
     element<&GameData::cameraVehiclePos>(((call.arg(1) << 4) + sym::cameraVehiclePos.address) + 0x8u) = std::bit_cast<uint32_t>(static_cast<float>(value3));
     call.ret(sym::cameraVehiclePos.address);
     call.retFloat(value2);
@@ -192,6 +196,8 @@ TMB_ROUTINE(0x1d4ee0, "hierCsPtLightMe__FP3_csi", leaf, v0)
 // hierSetCsDrawMe(_cs *, unsigned char)
 TMB_ROUTINE(0x1d4f28, "hierSetCsDrawMe__FP3_csUc", leaf, none)
 {
+    const uint32_t hierCsPool = call.arg(0);
+    // type: hierCsPool HierCsPool
     // type: a0 HierCsPool
     const uint32_t arg1 = call.arg(1);
     if (call.arg64(0) == 0)
@@ -203,7 +209,7 @@ TMB_ROUTINE(0x1d4f28, "hierSetCsDrawMe__FP3_csUc", leaf, none)
     else
     {
         // type: a0 HierCsPool
-        as<HierCsPool>(call.arg(0))->drawMe = std::bit_cast<uint8_t>(static_cast<int8_t>(static_cast<int8_t>((call.arg(1) & 0xffu))));
+        as<HierCsPool>(hierCsPool)->drawMe = std::bit_cast<uint8_t>(static_cast<int8_t>(static_cast<int8_t>((call.arg(1) & 0xffu))));
 
         // The registers the original leaves.
         call.leave(5, (arg1 & 0xffu)); // a1
@@ -253,12 +259,14 @@ TMB_RESUMES(0x1d4e58, 0x1d4e8cu);
 // a null one is reported (printf of the message at 0x4f2a10, tail-jumped to).
 TMB_ROUTINE(0x1d4eb8, "hierCsAddToCsList__FP3_cs", calls, none)
 {
+    const uint32_t hierCsPool = call.arg(0);
+    // type: hierCsPool HierCsPool
     enum
     {
         v0 = 2, a0 = 4
     };
     call.leave(v0, sdata->csListHead);
-    const uint32_t cs = call.reg(a0);
+    const uint32_t cs = hierCsPool;
     if (cs == 0)
     {
         call.leave(a0, 0x4f2a10);
@@ -313,7 +321,7 @@ TMB_ROUTINE(0x1d4148, "hierTerrainNode__FP12_terrainnodePP9_hierheadP10_hierstac
     const uint32_t node = call.reg(a0);
     {
         const uint32_t firstChild = as<terrainnode>(node)->firstChild;
-        const uint64_t a2Value = call.reg64(a2);
+        const uint64_t hierstack = call.reg64(a2);
         const uint32_t childCount = as<terrainnode>(node)->childCount;
         const uint32_t a2Value2 = childCount - 1;
         // type: a1 HierHeadRef
@@ -321,7 +329,7 @@ TMB_ROUTINE(0x1d4148, "hierTerrainNode__FP12_terrainnodePP9_hierheadP10_hierstac
         call.leave(v0, firstChild);
         call.leave(v1, childCount);
         call.leave(a2, a2Value2);
-        call.leave64(t2, a2Value);
+        call.leave64(t2, hierstack);
     }
     if (call.reg64(a2) == 0)
         return;
@@ -498,7 +506,6 @@ TMB_ROUTINE(0x1d4428, "hierClearLocatorListForReplay__Fv", calls, none)
                 const uint32_t v0Value = ((v1Value >> 18) + 0x1d4c) << 18;
                 const uint32_t v1Value2 = (v1Value & call.reg(a3)) | v0Value;
                 as<IntCell>(word)->value = v1Value2;
-                call.leave(v0, v0Value);
                 call.leave(v1, v1Value2);
             }
         }

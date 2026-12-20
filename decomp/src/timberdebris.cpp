@@ -158,10 +158,10 @@ TMB_ROUTINE(0x1895f8, "Update__16TimberDebrisPool", calls, none)
     {
         call.open64(0x30, {{s1, 0x10}, {s0, 0}, {ra, 0x20}});
         {
-            const uint64_t a0Value = call.reg64(a0);
-            const uint32_t timberDebris0Active = fieldAt<&TheGame::timberDebris0Active>(static_cast<uint32_t>(a0Value));
+            const uint64_t timberDebrisPool = call.reg64(a0);
+            const uint32_t timberDebris0Active = fieldAt<&TheGame::timberDebris0Active>(static_cast<uint32_t>(timberDebrisPool));
             call.leave(v0, timberDebris0Active);
-            call.leave64(s0, a0Value);
+            call.leave64(s0, timberDebrisPool);
             call.leave(s1, 10);
         }
     }
@@ -290,7 +290,6 @@ TMB_ROUTINE(0x1898c0, "TestHAT__12TimberDebrisP8_fvectorT1", calls, none)
             // type: hierhead2 hierhead
             const uint32_t v0Value = as<hierhead>(hierhead2)->word >> 7;
             call.leave(v0, v0Value);
-            call.leave(v1, hierhead2);
             call.leave64(s0, a1Value);
         }
         const uint32_t type = call.reg(v0) & 0x7ff;
@@ -869,7 +868,6 @@ afterMathfScaleVector3:
         const uint32_t v0Value3 = state2 + 1;
         as<TimberDebris>(call.reg(s1))->state = v0Value3;
         const uint32_t sourceType = as<TimberDebris>(call.reg(s1))->sourceType;
-        call.leave(v0, v0Value3);
         call.leave(v1, sourceType);
     }
 checkPole:

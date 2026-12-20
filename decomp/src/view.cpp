@@ -234,14 +234,15 @@ TMB_ROUTINE(0x1fd1b0, "viewGetTrans__Fi", leaf, v0)
 // viewSetRot(_fvector *, int)
 TMB_ROUTINE(0x1fd1d0, "viewSetRot__FP8_fvectori", leaf, v0)
 {
+    const uint32_t fvector = call.arg(0);
     const uint32_t arg1 = call.arg(1);
-    const float value = as<FVector>(call.arg(0))->x;
+    const float value = as<FVector>(fvector)->x;
     const int32_t value2 = std::bit_cast<int32_t>(element<&GameData::viewInfo>(((call.arg(1) << 4) + sym::viewInfo.address)));
     // type: value2 HierCsPool
     as<HierCsPool>(value2)->pitch = std::bit_cast<uint32_t>(static_cast<float>(value));
-    const float value3 = as<FVector>(call.arg(0))->y;
+    const float value3 = as<FVector>(fvector)->y;
     as<HierCsPool>(value2)->roll = std::bit_cast<uint32_t>(static_cast<float>(value3));
-    const float value4 = as<FVector>(call.arg(0))->z;
+    const float value4 = as<FVector>(fvector)->z;
     as<HierCsPool>(value2)->yaw = std::bit_cast<uint32_t>(static_cast<float>(value4));
     call.ret(value2);
     call.retFloat(value3);
@@ -255,14 +256,15 @@ TMB_ROUTINE(0x1fd1d0, "viewSetRot__FP8_fvectori", leaf, v0)
 // viewSetTrans(_fvector *, int)
 TMB_ROUTINE(0x1fd200, "viewSetTrans__FP8_fvectori", leaf, v0)
 {
+    const uint32_t fvector = call.arg(0);
     const uint32_t arg1 = call.arg(1);
-    const float value = as<FVector>(call.arg(0))->x;
+    const float value = as<FVector>(fvector)->x;
     const int32_t value2 = std::bit_cast<int32_t>(element<&GameData::viewInfo>(((call.arg(1) << 4) + sym::viewInfo.address)));
     // type: value2 HierCsPool
     as<HierCsPool>(value2)->positionX = std::bit_cast<uint32_t>(static_cast<float>(value));
-    const float value3 = as<FVector>(call.arg(0))->y;
+    const float value3 = as<FVector>(fvector)->y;
     as<HierCsPool>(value2)->positionY = std::bit_cast<uint32_t>(static_cast<float>(value3));
-    const float value4 = as<FVector>(call.arg(0))->z;
+    const float value4 = as<FVector>(fvector)->z;
     as<HierCsPool>(value2)->positionZ = std::bit_cast<uint32_t>(static_cast<float>(value4));
     call.ret(value2);
     call.retFloat(value3);
@@ -1384,14 +1386,6 @@ storeBackground:
         const uint64_t v0Value6 = v0Value5 | a0Value2;
         as<IncognitoEntertainmentGs>(call.reg(s4))->clear0Rgbaq = v1Value5;
         as<IncognitoEntertainmentGs>(call.reg(s4))->clear1Rgbaq = v0Value6;
-        call.leave64(v0, v0Value6);
-        call.leave64(v1, v1Value5);
-        call.leave64(a0, a0Value2);
-        call.leave64(a1, a1Value2);
-        call.leave64(a2, a2Value3);
-        call.leave64(a3, a3Value);
-        call.leave64(t0, t0Value2);
-        call.leave64(t1, t1Value3);
     }
 rectangles:
     {
@@ -1993,7 +1987,6 @@ classify:
         as<HierCsPool>(worldCtx4)->epNode = 0;
         const uint32_t word = as<hierhead>(call.reg(s1))->word;
         const uint64_t v1Value2 = wide(word) & call.reg64(a0);
-        call.leave(v0, worldCtx3);
         call.leave64(v1, v1Value2);
     }
 checkSpecial:

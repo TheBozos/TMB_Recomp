@@ -408,7 +408,6 @@ playerCar:
         const uint32_t shell = sdata->shell;
         const uint64_t v0Value3 = 0x10000ull | 0xa2c8ull;
         const uint32_t a1Value2 = shell + static_cast<uint32_t>(v0Value3);
-        call.leave64(v0, v0Value3);
         call.leave(v1, 0);
         call.leave(a0, 0);
         call.leave(a1, a1Value2);
@@ -464,7 +463,6 @@ checkThreePlayers:
         const uint32_t shell2 = sdata->shell;
         const uint64_t v0Value9 = 0x10000ull | 0xa2c8ull;
         const uint32_t a1Value4 = shell2 + static_cast<uint32_t>(v0Value9);
-        call.leave64(v0, v0Value9);
         call.leave(v1, 0);
         call.leave(a0, 0);
         call.leave(a1, a1Value4);
@@ -517,7 +515,6 @@ checkOnePlayer:
         const uint32_t shell3 = sdata->shell;
         const uint64_t v0Value15 = 0x10000ull | 0xa2c8ull;
         const uint32_t a1Value6 = shell3 + static_cast<uint32_t>(v0Value15);
-        call.leave64(v0, v0Value15);
         call.leave(v1, 0);
         call.leave(a0, 0);
         call.leave(a1, a1Value6);

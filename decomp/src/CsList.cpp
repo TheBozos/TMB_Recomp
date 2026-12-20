@@ -86,7 +86,8 @@ TMB_WAITS(0x201db0);
 // void deallocCsListNode(CsListNode *node): back on the free list.
 TMB_ROUTINE(0x201dc8, "deallocCsListNode__FP10CsListNode", leaf, none)
 {
-    const uint32_t node = call.arg(0);
+    const uint32_t csListNode = call.arg(0);
+    const uint32_t node = csListNode;
     const uint32_t head = call.read<uint32_t>(kFreeList);
     call.write<uint32_t>(node + kNext, head);
     call.write<uint32_t>(kFreeList, node);

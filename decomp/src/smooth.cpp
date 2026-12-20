@@ -56,13 +56,14 @@ namespace
 // smoothInit(P10_smoothDatPfffffT1b)
 TMB_ROUTINE(0x1ee1a8, "smoothInit__FP10_smoothDatPfffffT1b", leaf, none)
 {
-    as<SmoothDat>(call.arg(0))->isAngle = std::bit_cast<uint32_t>(static_cast<int32_t>(static_cast<int32_t>(call.arg(3))));
-    as<SmoothDat>(call.arg(0))->value = std::bit_cast<uint32_t>(static_cast<int32_t>(static_cast<int32_t>(call.arg(1))));
-    as<SmoothDat>(call.arg(0))->target = std::bit_cast<uint32_t>(static_cast<float>(call.farg(0)));
-    as<SmoothDat>(call.arg(0))->accel = std::bit_cast<uint32_t>(static_cast<float>(call.farg(1)));
-    as<SmoothDat>(call.arg(0))->decel = std::bit_cast<uint32_t>(static_cast<float>(call.farg(2)));
-    as<SmoothDat>(call.arg(0))->maxSpeed = std::bit_cast<uint32_t>(static_cast<float>(call.farg(3)));
-    as<SmoothDat>(call.arg(0))->speed = std::bit_cast<uint32_t>(static_cast<int32_t>(static_cast<int32_t>(call.arg(2))));
+    const uint32_t smoothDat = call.arg(0);
+    as<SmoothDat>(smoothDat)->isAngle = std::bit_cast<uint32_t>(static_cast<int32_t>(static_cast<int32_t>(call.arg(3))));
+    as<SmoothDat>(smoothDat)->value = std::bit_cast<uint32_t>(static_cast<int32_t>(static_cast<int32_t>(call.arg(1))));
+    as<SmoothDat>(smoothDat)->target = std::bit_cast<uint32_t>(static_cast<float>(call.farg(0)));
+    as<SmoothDat>(smoothDat)->accel = std::bit_cast<uint32_t>(static_cast<float>(call.farg(1)));
+    as<SmoothDat>(smoothDat)->decel = std::bit_cast<uint32_t>(static_cast<float>(call.farg(2)));
+    as<SmoothDat>(smoothDat)->maxSpeed = std::bit_cast<uint32_t>(static_cast<float>(call.farg(3)));
+    as<SmoothDat>(smoothDat)->speed = std::bit_cast<uint32_t>(static_cast<int32_t>(static_cast<int32_t>(call.arg(2))));
 }
 
 // float smoothEasyIn(float x, float target, float rate, float minStep): one step toward the target, rate times the

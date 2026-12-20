@@ -37,7 +37,8 @@ using tmb::decomp::records::FVector;
 // FodderDriver::forceFullCollis()
 TMB_ROUTINE(0x12ccf8, "forceFullCollis__12FodderDriver", leaf, v0)
 {
-    const int32_t value = std::bit_cast<int32_t>(as<FodderDriver>(call.arg(0))->vehicle);
+    const uint32_t fodderDriver = call.arg(0);
+    const int32_t value = std::bit_cast<int32_t>(as<FodderDriver>(fodderDriver)->vehicle);
     // type: value Vehicle
     as<Vehicle>(value)->recentHit = std::bit_cast<uint32_t>(static_cast<int32_t>(1));
     as<Vehicle>(value)->framesSinceHit_17c0 = std::bit_cast<uint32_t>(static_cast<int32_t>(0));
@@ -50,9 +51,10 @@ TMB_ROUTINE(0x12ccf8, "forceFullCollis__12FodderDriver", leaf, v0)
 // vectorCrossUp__12FodderDriverP8_fvectorT1
 TMB_ROUTINE(0x12cd10, "vectorCrossUp__12FodderDriverP8_fvectorT1", leaf, f0)
 {
-    const float value = as<FVector>(call.arg(2))->y;
+    const uint32_t fvector = call.arg(2);
+    const float value = as<FVector>(fvector)->y;
     as<FVector>(call.arg(1))->x = value;
-    const float value2 = as<FVector>(call.arg(2))->x;
+    const float value2 = as<FVector>(fvector)->x;
     as<FVector>(call.arg(1))->z = std::bit_cast<float>(static_cast<int32_t>(0));
     const float f0 = ps2::neg(value2);
     as<FVector>(call.arg(1))->y = f0;
@@ -65,11 +67,12 @@ TMB_ROUTINE(0x12cd10, "vectorCrossUp__12FodderDriverP8_fvectorT1", leaf, f0)
 // getHalfLaneWidth__12FodderDriverP12AttractPoint
 TMB_ROUTINE(0x12cd30, "getHalfLaneWidth__12FodderDriverP12AttractPoint", leaf, v0)
 {
+    const uint32_t attractPoint = call.arg(1);
     const uint64_t arg64_1 = call.arg64(1);
     const int32_t game = std::bit_cast<int32_t>(sdata->game);
     // type: game TheGame
     const int32_t value = std::bit_cast<int32_t>(fieldAt<&TheGame::level>(game + 0x1b3db0));
-    const int8_t value2 = as<AttractPoint>(call.arg(1))->width;
+    const int8_t value2 = as<AttractPoint>(attractPoint)->width;
     if (static_cast<int32_t>(value) != 6)
     {
         const float value3 = call.read<float>(0x4f7e94u);
@@ -154,7 +157,8 @@ namespace
 // void FodderDriver::init(AttractorPoints *points): the attractor points all fodder drivers follow (s_points).
 TMB_ROUTINE(0x12bde0, "init__12FodderDriverP15AttractorPoints", leaf, none)
 {
-    sdata->FodderDriver_s_points = call.arg(0);
+    const uint32_t fodderDriver = call.arg(0);
+    sdata->FodderDriver_s_points = fodderDriver;
 }
 TMB_WAITS(0x12bde0);
 
@@ -168,8 +172,9 @@ TMB_WAITS(0x12bf78);
 // heading (+0x68): a tail jump to Vehicle::vehicleSetToPosition.
 TMB_ROUTINE(0x12c168, "restoreNormalDriving__12FodderDriver", calls, none)
 {
+    const uint32_t fodderDriver = call.arg(0);
     using namespace drs_fodderdriver;
-    const uint32_t driver = call.reg(a0);
+    const uint32_t driver = fodderDriver;
     const uint32_t cs = as<FodderDriver>(driver)->cs;
     // type: cs HierCsPool
     call.leave(a1, cs);

@@ -380,7 +380,6 @@ afterAddMessage2:
         const uint32_t shell = sdata->shell;
         const uint64_t v0Value3 = 0x10000ull | 0xa220ull;
         const uint32_t v1Value = shell + static_cast<uint32_t>(v0Value3);
-        call.leave64(v0, v0Value3);
         call.leave(v1, v1Value);
         call.leave(a0, 0xf);
         call.leave(a1, 1);

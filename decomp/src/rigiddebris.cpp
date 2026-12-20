@@ -43,8 +43,9 @@ using tmb::decomp::records::FVector;
 // setFriction__11RigidDebrisff
 TMB_ROUTINE(0x15a188, "setFriction__11RigidDebrisff", leaf, none)
 {
-    as<RigidDebris>(call.arg(0))->friction2 = call.farg(1);
-    as<RigidDebris>(call.arg(0))->friction = call.farg(0);
+    const uint32_t rigidDebris = call.arg(0);
+    as<RigidDebris>(rigidDebris)->friction2 = call.farg(1);
+    as<RigidDebris>(rigidDebris)->friction = call.farg(0);
 }
 
 // ---- Hand-written from the lifted routines (drafts r). RigidDebris: a pool of 20 records of 0x710 bytes at
@@ -123,8 +124,9 @@ namespace
 // freed (+0x8 = 0).
 TMB_ROUTINE(0x15a330, "destroyInstance__11RigidDebrisP11RigidDebris", leaf, none)
 {
+    const uint32_t rigidDebris = call.arg(0);
     using namespace drr_r;
-    const uint32_t debris = call.arg(0);
+    const uint32_t debris = rigidDebris;
     const uint32_t cs = as<RigidDebris>(debris)->cs;
     // type: cs HierCsPool
     as<HierCsPool>(cs)->drawMe = 0;
@@ -141,8 +143,9 @@ TMB_WAITS(0x15a330);
 // void RigidDebris::pointCollis(void): hdCsTest(this + 0x170, this + 0x120, this + 0x130, this + 0x500), a tail call.
 TMB_ROUTINE(0x15af30, "pointCollis__11RigidDebris", calls, none)
 {
+    const uint32_t rigidDebris = call.arg(0);
     using namespace drr_r;
-    const uint32_t debris = call.arg(0);
+    const uint32_t debris = rigidDebris;
     call.leave(a3, debris + 0x500);
     call.leave(a0, debris + 0x170);
     call.leave(a1, debris + 0x120);
@@ -154,8 +157,9 @@ TMB_WAITS(0x15af30);
 // void RigidDebris::cylinderCollis(void): the same test as pointCollis.
 TMB_ROUTINE(0x15af48, "cylinderCollis__11RigidDebris", calls, none)
 {
+    const uint32_t rigidDebris = call.arg(0);
     using namespace drr_r;
-    const uint32_t debris = call.arg(0);
+    const uint32_t debris = rigidDebris;
     call.leave(a3, debris + 0x500);
     call.leave(a0, debris + 0x170);
     call.leave(a1, debris + 0x120);
@@ -201,11 +205,12 @@ TMB_ROUTINE(0x15aa08, "configPole__11RigidDebrisfff", calls, none)
 // pool's first. Loop registers: v1 the record, a0 the records left after it.
 TMB_ROUTINE(0x15a2f8, "createInstance__11RigidDebris", calls, v0)
 {
+    const uint32_t rigidDebris = call.arg(0);
     using namespace drr_r;
     constexpr uint32_t kLoop = 0x15a308;
     uint32_t record = drr_kPool, left = drr_kRecords;
     if (call.from == kLoop)
-        record = call.reg(v1), left = call.reg(a0);
+        record = call.reg(v1), left = rigidDebris;
     else if (call.from != 0)
         return;
     else
@@ -280,11 +285,12 @@ TMB_WAITS(0x15a348);
 // RigidDebrisSound::initRigidDebrisSound. Loop registers: a0 the record, v1 the records left.
 TMB_ROUTINE(0x159ca8, "init__11RigidDebris", calls, none)
 {
+    const uint32_t rigidDebris = call.arg(0);
     using namespace drr_r;
     constexpr uint32_t kLoop = 0x159cb8, kInitSound = 0x186320;
     uint32_t record = drr_kPool, left = drr_kRecords;
     if (call.from == kLoop)
-        record = call.reg(a0), left = call.reg(v1);
+        record = rigidDebris, left = call.reg(v1);
     else if (call.from != 0)
         return;
     else
@@ -629,7 +635,6 @@ TMB_ROUTINE(0x15ad58, "configPointCloud__11RigidDebrisiffff", calls, none)
             call.write<uint8_t>(v0Value, 0);
             const uint32_t a1Value2 = i + 1;
             call.write<uint8_t>(v1Value, 0);
-            call.leave(v0, v0Value);
             call.leave(v1, v1Value);
             call.leave(a1, a1Value2);
         }
@@ -1257,7 +1262,6 @@ TMB_ROUTINE(0x15a0a0, "initFromCS__11RigidDebrisP3_cs", calls, none)
     {
         const uint32_t node = as<HierCsPool>(call.reg(s0))->epNode;
         // type: node hierhead
-        call.leave(v0, node);
         const uint32_t word = as<hierhead>(node)->word;
         call.leave(v1, word);
         const uint32_t type = word >> 18;

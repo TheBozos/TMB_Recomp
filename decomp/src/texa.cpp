@@ -490,7 +490,6 @@ takeSlot:
         const uint32_t texAllBins = element<&GameData::texAllBins>(v1Value6);
         as<HierScratchpad>(call.reg(s0))->bankSlots = t9Value5;
         const uint32_t useCounter3 = as<HierScratchpad>(call.reg(s0))->useCounter;
-        call.leave(v1, v1Value6);
         call.leave(a3, 0x0u);
         call.leave(t2, 0x0u);
         call.leave(t3, t3Value4);
@@ -545,9 +544,6 @@ slotFound:
         const uint32_t vramFlags = as<TexInfo>(a3Value3)->vramFlags;
         const uint64_t s1Value = wide(vramFlags) & 0x7fffull;
         as<TexInfo>(a3Value3)->vramFlags = static_cast<uint32_t>(s1Value);
-        call.leave(a3, a3Value3);
-        call.leave(t3, 0x7fff);
-        call.leave64(s1, s1Value);
         call.leave(t9, sym::texInfo.address);
     }
 slotFreed:
@@ -576,7 +572,6 @@ slotFreed:
         call.leave64(t2, t2Value6);
         call.leave(t3, 0xffffc000u);
         call.leave(s1, savedS1);
-        call.leave(s2, s2Value2);
         call.leave(s3, savedS3);
     }
     {

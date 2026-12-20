@@ -277,7 +277,6 @@ sent:
         const uint32_t v0Value9 = kMaxPercent;
         sdata->globalPercentDone = v0Value9;
         call.leave(at, 0x500000);
-        call.leave(v0, v0Value9);
     }
 percent:
     {

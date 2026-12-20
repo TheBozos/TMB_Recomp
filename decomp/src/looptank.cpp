@@ -35,7 +35,8 @@ using tmb::decomp::records::FVector;
 // void LoopTank::InitLoopTankBefore(): clears +0x10, +0x80 and +0x84.
 TMB_ROUTINE(0x1515d8, "InitLoopTankBefore__8LoopTank", leaf, none)
 {
-    const uint32_t self = call.arg(0);
+    const uint32_t loopTank = call.arg(0);
+    const uint32_t self = loopTank;
     as<LoopTank>(self)->waypoint = 0;
     as<LoopTank>(self)->cs = 0;
     as<LoopTank>(self)->hier = 0;
@@ -149,7 +150,6 @@ afterAdd:
         as<hierhead>(hierhead2)->word = static_cast<uint32_t>(v1Value2);
         call.leave(v0, v0Value2);
         call.leave64(v1, v1Value2);
-        call.leave64(a0, a0Value2);
         call.leave(a1, hierhead2);
     }
 setWaypoints:
@@ -725,7 +725,6 @@ afterMathfCrossProduct2:
         call.leave(v0, 0x4e7250u);
         call.leave(v1, s4Value);
         call.leave(a0, 0x4e7310u);
-        call.leave(a3, a3Value);
         call.leave(s4, s4Value);
         call.leave(s6, s6Value);
     }
@@ -769,7 +768,6 @@ afterDrawInit:
         call.leave(at, 0x42480000);
         call.leave(v0, v0Value6);
         call.leave64(v1, v1Value3);
-        call.leave64(a0, a0Value5);
         call.leave64(s0, s4Value2);
         call.leave(s3, 0);
         call.leave64(s5, s3Value2);

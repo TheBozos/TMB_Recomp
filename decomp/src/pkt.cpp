@@ -33,10 +33,12 @@ using tmb::decomp::records::hierobject;
 // pktInitVu1Dma(P9Vu1DmaPktP6QwDataT1)
 TMB_ROUTINE(0x1e9ad8, "pktInitVu1Dma__FP9Vu1DmaPktP6QwDataT1", leaf, none)
 {
-    as<Vu1DmaPkt>(call.arg(0))->cursor = std::bit_cast<uint32_t>(static_cast<int32_t>(static_cast<int32_t>(call.arg(1))));
-    as<Vu1DmaPkt>(call.arg(0))->buffers[1] = std::bit_cast<uint32_t>(static_cast<int32_t>(static_cast<int32_t>(call.arg(2))));
-    as<Vu1DmaPkt>(call.arg(0))->bufferIndex = std::bit_cast<uint32_t>(static_cast<int32_t>(0));
-    as<Vu1DmaPkt>(call.arg(0))->buffers[0] = std::bit_cast<uint32_t>(static_cast<int32_t>(static_cast<int32_t>(call.arg(1))));
+    const uint32_t vu1DmaPkt = call.arg(0);
+    const uint32_t qwData = call.arg(1);
+    as<Vu1DmaPkt>(vu1DmaPkt)->cursor = std::bit_cast<uint32_t>(static_cast<int32_t>(static_cast<int32_t>(qwData)));
+    as<Vu1DmaPkt>(vu1DmaPkt)->buffers[1] = std::bit_cast<uint32_t>(static_cast<int32_t>(static_cast<int32_t>(call.arg(2))));
+    as<Vu1DmaPkt>(vu1DmaPkt)->bufferIndex = std::bit_cast<uint32_t>(static_cast<int32_t>(0));
+    as<Vu1DmaPkt>(vu1DmaPkt)->buffers[0] = std::bit_cast<uint32_t>(static_cast<int32_t>(static_cast<int32_t>(qwData)));
 }
 
 // void pktInitReverseAlphaOT(Vu1DmaPkt *pkt, QwData *ot, QwData **heads): the alpha ordering table, 129 DMA "next"
@@ -45,18 +47,20 @@ TMB_ROUTINE(0x1e9ad8, "pktInitVu1Dma__FP9Vu1DmaPktP6QwDataT1", leaf, none)
 // the heads, v1 counts.
 TMB_ROUTINE(0x1ea710, "pktInitReverseAlphaOT__FP9Vu1DmaPktP6QwDataPP6QwData", calls, none)
 {
+    const uint32_t vu1DmaPkt = call.arg(0);
+    const uint32_t qwData = call.arg(1);
     enum
     {
         v0 = 2, v1 = 3, a1 = 5, a2 = 6, a3 = 7
     };
     constexpr uint32_t kNextTag = 0x20000000, kEndTag = 0x70000000, kSlot = 0x1ea728;
-    const uint32_t pkt = call.arg(0);
+    const uint32_t pkt = vu1DmaPkt;
     if (call.from != kSlot)
     {
-        as<Vu1DmaPkt>(pkt)->alphaOT = call.arg(1);
+        as<Vu1DmaPkt>(pkt)->alphaOT = qwData;
         call.leave(v1, 0x80);
         as<Vu1DmaPkt>(pkt)->alphaHeads = call.arg(2);
-        call.leave(a1, call.arg(1) + 0x800);
+        call.leave(a1, qwData + 0x800);
         call.leave(a2, call.arg(2) + 0x200);
         call.leave(a3, kNextTag);
     }
@@ -92,11 +96,12 @@ TMB_RESUMES(0x1ea710, 0x1ea728u);
 // 0, else 0; +0x8 gets the buffer of the new index (pkt[index], +0x0 or +0x4) and the other one is returned.
 TMB_ROUTINE(0x1ea628, "pktFlushVu1Objs__FP9Vu1DmaPkt", leaf, none)
 {
+    const uint32_t vu1DmaPkt = call.arg(0);
     enum
     {
         v0 = 2, v1 = 3, a1 = 5, a2 = 6
     };
-    const uint32_t pkt = call.arg(0);
+    const uint32_t pkt = vu1DmaPkt;
     const uint32_t index = as<Vu1DmaPkt>(pkt)->bufferIndex == 0 ? 1 : 0;
     const uint32_t current = pkt + index * 4, other = pkt + (index ? 0 : 4);
     const uint32_t buffer = call.read<uint32_t>(current);
@@ -175,13 +180,14 @@ TMB_ROUTINE(0x1e9af0, "pktClipUVScroll__FPfT0", leaf, none)
 // (its table +0x10, plus 0x800: the closing tag) to to's write pointer (+8), 128 bits through v1 (ld128/st128).
 TMB_ROUTINE(0x1ea760, "pktAttachAlphaOT__FP9Vu1DmaPktT0", leaf, none)
 {
+    const uint32_t vu1DmaPkt = call.arg(0);
     enum
     {
         v0 = 2, v1 = 3, a0 = 4, a1 = 5, sp = 29
     };
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
-    call.leave(v0, as<Vu1DmaPkt>(call.reg(a0))->alphaOT);
+    call.leave(v0, as<Vu1DmaPkt>(vu1DmaPkt)->alphaOT);
     call.leave(a0, as<Vu1DmaPkt>(call.reg(a1))->cursor);
     tmb::decomp::lifted::ld128(call, (call.reg(v0) + 0x800), &call.ctx->r[v1]);
     tmb::decomp::lifted::st128(call, call.reg(a0), &call.ctx->r[v1]);
@@ -192,6 +198,7 @@ TMB_ROUTINE(0x1ea760, "pktAttachAlphaOT__FP9Vu1DmaPktT0", leaf, none)
 // +8 the VIF code 0x11000000 (FLUSH); the write pointer moves on 16. v1/v0/a1 are left as the original leaves them.
 TMB_ROUTINE(0x1ea5c8, "pktAddVu1Tex__FP9Vu1DmaPktPUi", leaf, none)
 {
+    const uint32_t vu1DmaPkt = call.arg(0);
     enum
     {
         v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7
@@ -201,7 +208,7 @@ TMB_ROUTINE(0x1ea5c8, "pktAddVu1Tex__FP9Vu1DmaPktPUi", leaf, none)
         kTagCall = 0x50000000, kVifFlush = 0x11000000
     };
     [[maybe_unused]] auto *ctx = call.ctx;
-    call.leave(a2, as<Vu1DmaPkt>(call.reg(a0))->cursor);
+    call.leave(a2, as<Vu1DmaPkt>(vu1DmaPkt)->cursor);
     call.ctx->r[v1] = bozo::mmi::por(call.ctx->r[0], call.ctx->r[0]);
     call.leave(v1, kTagCall);
     call.leave(v0, 0xfff0000);
@@ -436,8 +443,6 @@ objectAddress:
         // type: qwData2 QwData
         const uint32_t vuData = as<hierobject>(call.reg(s1))->vuData;
         as<QwData>(qwData2)->word1 = vuData;
-        call.leave(v0, vuData);
-        call.leave(v1, qwData2);
     }
 callTag:
     {
@@ -614,7 +619,6 @@ uvScroll:
         f[0] = std::bit_cast<uint32_t>(as<AnimChannelArray>(animChannelArray)->value);
         as<PktAddVu1ObjFrame>(call.sp())->uvScrollU = f[0];
         call.leave(v0, channelValues);
-        call.leave(v1, animChannelArray);
     }
 uvScrollV:
     call.leave64(v1, static_cast<uint64_t>(static_cast<int16_t>(std::bit_cast<uint16_t>(as<hierobject>(call.reg(s1))->chanOffsetY))));
@@ -723,7 +727,6 @@ color:
         // type: animChannelArray3 AnimChannelArray
         f[0] = std::bit_cast<uint32_t>(as<AnimChannelArray>(animChannelArray3)->value);
         as<QwData>(qwData15)->word0 = f[0];
-        call.leave(v0, animChannelArray3);
         call.leave(v1, channelValues3);
         call.leave(a0, qwData15);
     }
@@ -744,7 +747,6 @@ colorG:
         // type: animChannelArray4 AnimChannelArray
         f[0] = std::bit_cast<uint32_t>(as<AnimChannelArray>(animChannelArray4)->value);
         as<QwData>(qwData16)->word1 = f[0];
-        call.leave(v0, animChannelArray4);
         call.leave(v1, channelValues4);
         call.leave(a0, qwData16);
     }
@@ -765,7 +767,6 @@ colorB:
         // type: animChannelArray5 AnimChannelArray
         f[0] = std::bit_cast<uint32_t>(as<AnimChannelArray>(animChannelArray5)->value);
         as<QwData>(qwData17)->word2 = f[0];
-        call.leave(v0, animChannelArray5);
         call.leave(v1, channelValues5);
         call.leave(a0, qwData17);
     }
@@ -1025,8 +1026,6 @@ fogColor:
         const uint32_t v0Value25 = cursor19 + 0x10;
         as<Vu1DmaPkt>(call.reg(s0))->cursor = v0Value25;
         const uint32_t s2Value2 = call.reg(s2) + 6;
-        call.leave(v0, v0Value25);
-        call.leave(v1, qwData30);
         call.leave64(a0, a0Value8);
         call.leave(a1, a1Value3);
         call.leave(a2, qwData29);
@@ -1417,7 +1416,6 @@ mscal:
         const uint64_t v0Value53 = wide(v0Value52) | 0x15000000ull;
         // type: a0 QwData
         as<QwData>(call.reg(a0))->word3 = static_cast<uint32_t>(v0Value53);
-        call.leave64(v0, v0Value53);
         call.leave(v1, 0x15000000);
     }
 end:
@@ -1474,12 +1472,13 @@ TMB_ROUTINE(0x1ea5a0, "pktGetMatrix__FPA3_f", leaf, none)
 // as the original loads it after the clear (a dead value of a delay slot).
 TMB_ROUTINE(0x1ea608, "pktAddPlaceHolderTex__FP9Vu1DmaPkt", leaf, none)
 {
+    const uint32_t vu1DmaPkt = call.arg(0);
     enum
     {
         v0 = 2, v1 = 3, a0 = 4, cursor = 5
     };
     [[maybe_unused]] auto *ctx = call.ctx;
-    call.leave(cursor, as<Vu1DmaPkt>(call.reg(a0))->cursor);
+    call.leave(cursor, as<Vu1DmaPkt>(vu1DmaPkt)->cursor);
     call.leaveCopy(v1, 0);
     call.leave(v1, 0x10000000);
     tmb::decomp::lifted::st128(call, call.reg(cursor), &call.ctx->r[v1]);

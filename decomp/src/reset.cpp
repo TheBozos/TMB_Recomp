@@ -121,8 +121,6 @@ afterWriteKeys:
         as<ResetObj>(s3Value - 0xb14)->playersKeyScale = f[0];
         const uint32_t s1Value = s3Value + 0x50;
         call.leave(at, 0x3f800000);
-        call.leave(v0, 0xa);
-        call.leave(v1, 0x590);
         call.leave(s0, s3Value);
         call.leave(s1, s1Value);
         call.leave64(s2, v0Value);
@@ -653,7 +651,6 @@ TMB_ROUTINE(0x15c108, "oldStyleRead__5resetPc", calls, none)
         const uint32_t s4Value = call.reg(s0) + 0x120;
         const uint32_t s2Value = call.reg(s0) + 0x30;
         const uint64_t s0Value = call.reg64(s0);
-        call.leave(a0, a0Value);
         call.leave(a1, a1Value2);
         call.leave64(s1, s0Value);
         call.leave(s2, s2Value);
@@ -808,8 +805,6 @@ notV10:
         const uint32_t s4Value2 = call.reg(s0) + 0x120;
         const uint32_t s2Value3 = call.reg(s0) + 0x30;
         const uint64_t s0Value2 = call.reg64(s0);
-        call.leave(v0, v0Value4);
-        call.leave(a0, a0Value7);
         call.leave(a1, a1Value3);
         call.leave(a3, a3Value);
         call.leave64(s1, s0Value2);
@@ -974,8 +969,6 @@ notV11:
         const uint32_t s5Value = call.reg(s0) + 0x124;
         const uint32_t s2Value5 = call.reg(s0) + 0x30;
         const uint64_t s0Value3 = call.reg64(s0);
-        call.leave(v0, v0Value9);
-        call.leave(a0, a0Value10);
         call.leave(a1, a1Value5);
         call.leave64(s1, s0Value3);
         call.leave(s2, s2Value5);
@@ -1140,8 +1133,6 @@ notV12:
         const uint32_t s4Value4 = call.reg(s0) + 0x1e4;
         const uint32_t s2Value7 = call.reg(s0) + 0x50;
         const uint64_t s0Value4 = call.reg64(s0);
-        call.leave(v0, v0Value14);
-        call.leave(a0, a0Value13);
         call.leave(a1, a1Value7);
         call.leave64(s1, s0Value4);
         call.leave(s2, s2Value7);
@@ -1306,7 +1297,6 @@ notV13:
         const uint32_t s4Value5 = call.reg(s0) + 0x1e4;
         const uint32_t s2Value9 = call.reg(s0) + 0x50;
         const uint64_t s0Value5 = call.reg64(s0);
-        call.leave(a0, a0Value16);
         call.leave(a1, a1Value9);
         call.leave(a2, a2Value4);
         call.leave64(s1, s0Value5);

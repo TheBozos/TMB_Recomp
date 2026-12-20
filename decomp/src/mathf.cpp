@@ -39,11 +39,12 @@ namespace
 // mathfCopyVector(P8_fvectorT0)
 TMB_ROUTINE(0x1daf88, "mathfCopyVector__FP8_fvectorT0", leaf, f0)
 {
-    const float value = as<FVector>(call.arg(1))->x;
+    const uint32_t fvector = call.arg(1);
+    const float value = as<FVector>(fvector)->x;
     as<FVector>(call.arg(0))->x = value;
-    const float value2 = as<FVector>(call.arg(1))->y;
+    const float value2 = as<FVector>(fvector)->y;
     as<FVector>(call.arg(0))->y = value2;
-    const float value3 = as<FVector>(call.arg(1))->z;
+    const float value3 = as<FVector>(fvector)->z;
     as<FVector>(call.arg(0))->z = value3;
     call.retFloat(value3);
 
@@ -54,16 +55,17 @@ TMB_ROUTINE(0x1daf88, "mathfCopyVector__FP8_fvectorT0", leaf, f0)
 // mathfCrossProduct(P8_fvectorT0T0)
 TMB_ROUTINE(0x1da6a8, "mathfCrossProduct__FP8_fvectorT0T0", leaf, f0)
 {
-    const float value = as<FVector>(call.arg(2))->z;
-    const float value2 = as<FVector>(call.arg(2))->y;
+    const uint32_t fvector = call.arg(2);
+    const float value = as<FVector>(fvector)->z;
+    const float value2 = as<FVector>(fvector)->y;
     const float value3 = as<FVector>(call.arg(1))->y;
     const float value4 = as<FVector>(call.arg(1))->z;
     const float f2 = ps2::mul(value3, value);
     const float f0 = ps2::mul(value4, value2);
     const float f22 = ps2::sub(f2, f0);
     as<FVector>(call.arg(0))->x = f22;
-    const float value5 = as<FVector>(call.arg(2))->x;
-    const float value6 = as<FVector>(call.arg(2))->z;
+    const float value5 = as<FVector>(fvector)->x;
+    const float value6 = as<FVector>(fvector)->z;
     const float value7 = as<FVector>(call.arg(1))->z;
     const float value8 = as<FVector>(call.arg(1))->x;
     const float f1 = ps2::mul(value7, value5);
@@ -71,9 +73,9 @@ TMB_ROUTINE(0x1da6a8, "mathfCrossProduct__FP8_fvectorT0T0", leaf, f0)
     const float f12 = ps2::sub(f1, f02);
     as<FVector>(call.arg(0))->y = f12;
     const float value9 = as<FVector>(call.arg(1))->y;
-    const float value10 = as<FVector>(call.arg(2))->x;
+    const float value10 = as<FVector>(fvector)->x;
     const float value11 = as<FVector>(call.arg(1))->x;
-    const float value12 = as<FVector>(call.arg(2))->y;
+    const float value12 = as<FVector>(fvector)->y;
     const float f23 = ps2::mul(value9, value10);
     const float f03 = ps2::mul(value11, value12);
     const float f04 = ps2::sub(f03, f23);
@@ -89,16 +91,17 @@ TMB_ROUTINE(0x1da6a8, "mathfCrossProduct__FP8_fvectorT0T0", leaf, f0)
 // mathfAddVector(P8_fvectorT0T0)
 TMB_ROUTINE(0x1daef0, "mathfAddVector__FP8_fvectorT0T0", leaf, f0)
 {
-    const float value = as<FVector>(call.arg(2))->x;
+    const uint32_t fvector = call.arg(2);
+    const float value = as<FVector>(fvector)->x;
     const float value2 = as<FVector>(call.arg(1))->x;
     const float f1 = ps2::add(value2, value);
     as<FVector>(call.arg(0))->x = f1;
-    const float value3 = as<FVector>(call.arg(2))->y;
+    const float value3 = as<FVector>(fvector)->y;
     const float value4 = as<FVector>(call.arg(1))->y;
     const float f0 = ps2::add(value4, value3);
     as<FVector>(call.arg(0))->y = f0;
     const float value5 = as<FVector>(call.arg(1))->z;
-    const float value6 = as<FVector>(call.arg(2))->z;
+    const float value6 = as<FVector>(fvector)->z;
     const float f12 = ps2::add(value5, value6);
     as<FVector>(call.arg(0))->z = f12;
     call.retFloat(value6);
@@ -110,16 +113,17 @@ TMB_ROUTINE(0x1daef0, "mathfAddVector__FP8_fvectorT0T0", leaf, f0)
 // mathfSubVector(P8_fvectorT0T0)
 TMB_ROUTINE(0x1daf28, "mathfSubVector__FP8_fvectorT0T0", leaf, f0)
 {
-    const float value = as<FVector>(call.arg(2))->x;
+    const uint32_t fvector = call.arg(2);
+    const float value = as<FVector>(fvector)->x;
     const float value2 = as<FVector>(call.arg(1))->x;
     const float f1 = ps2::sub(value2, value);
     as<FVector>(call.arg(0))->x = f1;
-    const float value3 = as<FVector>(call.arg(2))->y;
+    const float value3 = as<FVector>(fvector)->y;
     const float value4 = as<FVector>(call.arg(1))->y;
     const float f0 = ps2::sub(value4, value3);
     as<FVector>(call.arg(0))->y = f0;
     const float value5 = as<FVector>(call.arg(1))->z;
-    const float value6 = as<FVector>(call.arg(2))->z;
+    const float value6 = as<FVector>(fvector)->z;
     const float f12 = ps2::sub(value5, value6);
     as<FVector>(call.arg(0))->z = f12;
     call.retFloat(value6);
@@ -131,14 +135,15 @@ TMB_ROUTINE(0x1daf28, "mathfSubVector__FP8_fvectorT0T0", leaf, f0)
 // mathfDist3Squared(P8_fvectorT0)
 TMB_ROUTINE(0x1dbae8, "mathfDist3Squared__FP8_fvectorT0", leaf, f0)
 {
-    const float value = as<FVector>(call.arg(0))->x;
+    const uint32_t fvector = call.arg(0);
+    const float value = as<FVector>(fvector)->x;
     const float value2 = as<FVector>(call.arg(1))->x;
     const float value3 = as<FVector>(call.arg(1))->y;
-    const float value4 = as<FVector>(call.arg(0))->y;
+    const float value4 = as<FVector>(fvector)->y;
     const float f0 = ps2::sub(value2, value);
     const float value5 = as<FVector>(call.arg(1))->z;
     const float f2 = ps2::sub(value3, value4);
-    const float value6 = as<FVector>(call.arg(0))->z;
+    const float value6 = as<FVector>(fvector)->z;
     const float f02 = ps2::mul(f0, f0);
     const float f1 = ps2::sub(value5, value6);
     const float f22 = ps2::mul(f2, f2);
@@ -157,10 +162,11 @@ TMB_ROUTINE(0x1dbae8, "mathfDist3Squared__FP8_fvectorT0", leaf, f0)
 // mathfSetFVector(_fvector *, float, float, float, float)
 TMB_ROUTINE(0x1dc018, "mathfSetFVector__FP8_fvectorffff", leaf, none)
 {
-    as<FVector>(call.arg(0))->w = call.farg(3);
-    as<FVector>(call.arg(0))->x = call.farg(0);
-    as<FVector>(call.arg(0))->y = call.farg(1);
-    as<FVector>(call.arg(0))->z = call.farg(2);
+    const uint32_t fvector = call.arg(0);
+    as<FVector>(fvector)->w = call.farg(3);
+    as<FVector>(fvector)->x = call.farg(0);
+    as<FVector>(fvector)->y = call.farg(1);
+    as<FVector>(fvector)->z = call.farg(2);
 }
 
 // void mathfCopyMatrix(float dst[4][4], float src[4][4]): row by row (v1 the row, then the source; v0 the row's
@@ -260,14 +266,15 @@ TMB_RESUMES(0x1db098, 0x1db0a8u, 0x1db0b8u);
 // mathfManhatDist2D(P8_fvectorT0)
 TMB_ROUTINE(0x1dbbf0, "mathfManhatDist2D__FP8_fvectorT0", leaf, f0)
 {
+    const uint32_t fvector = call.arg(0);
     // type: a1 FVector
     // type: a0 FVector
     if (call.arg64(1) != 0)
     {
-        const float value = as<FVector>(call.arg(0))->y;
+        const float value = as<FVector>(fvector)->y;
         const float value2 = as<FVector>(call.arg(1))->y;
         const float value3 = as<FVector>(call.arg(1))->x;
-        const float value4 = as<FVector>(call.arg(0))->x;
+        const float value4 = as<FVector>(fvector)->x;
         const float f1 = ps2::sub(value2, value);
         const float f0 = ps2::sub(value3, value4);
         const float f3 = ps2::abs(f1);
@@ -1832,18 +1839,19 @@ TMB_RESUMES(0x1db9d8, 0x1dba30u);
 // mathfConcatQuaternions(P8_fvectorT0T0)
 TMB_ROUTINE(0x1dc8a0, "mathfConcatQuaternions__FP8_fvectorT0T0", leaf, f0)
 {
-    const float value = as<FVector>(call.arg(1))->y;
+    const uint32_t fvector = call.arg(1);
+    const float value = as<FVector>(fvector)->y;
     const float value2 = as<FVector>(call.arg(2))->w;
-    const float value3 = as<FVector>(call.arg(1))->w;
+    const float value3 = as<FVector>(fvector)->w;
     const float value4 = as<FVector>(call.arg(2))->y;
     const float f4 = ps2::mul(value2, value);
-    const float value5 = as<FVector>(call.arg(1))->x;
+    const float value5 = as<FVector>(fvector)->x;
     const float f2 = ps2::mul(value2, value3);
     const float value6 = as<FVector>(call.arg(2))->x;
     const float f10 = ps2::mul(value4, value3);
     const float value7 = as<FVector>(call.arg(2))->z;
     const float f3 = ps2::mul(value2, value5);
-    const float value8 = as<FVector>(call.arg(1))->z;
+    const float value8 = as<FVector>(fvector)->z;
     const float f5 = ps2::mul(value6, value3);
     const float f13 = ps2::mul(value6, value5);
     const float f0 = ps2::mul(value7, value3);

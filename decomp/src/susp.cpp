@@ -2047,7 +2047,6 @@ oneTire:
         const uint32_t v0Value = call.reg(v0) + 0x1a90;
         const uint32_t a1Value = call.reg(s1) + v0Value;
         as<Vehicle>(a1Value - 0x1a90)->tires[0].bumpAmplitude = f[12];
-        call.leave(v0, v0Value);
         call.leave(a1, a1Value);
     }
 setPhase:

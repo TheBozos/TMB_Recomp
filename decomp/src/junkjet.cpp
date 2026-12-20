@@ -33,22 +33,25 @@ using tmb::decomp::records::FVector;
 // JunkJet::InitJetBefore()
 TMB_ROUTINE(0x1430f0, "InitJetBefore__7JunkJet", leaf, none)
 {
-    as<JunkJet>(call.arg(0))->debrisNode = std::bit_cast<uint32_t>(static_cast<int32_t>(0));
-    as<JunkJet>(call.arg(0))->cs = std::bit_cast<uint32_t>(static_cast<int32_t>(0));
-    as<JunkJet>(call.arg(0))->node = std::bit_cast<uint32_t>(static_cast<int32_t>(0));
-    as<JunkJet>(call.arg(0))->crashSwitch = std::bit_cast<uint32_t>(static_cast<int32_t>(0));
+    const uint32_t junkJet = call.arg(0);
+    as<JunkJet>(junkJet)->debrisNode = std::bit_cast<uint32_t>(static_cast<int32_t>(0));
+    as<JunkJet>(junkJet)->cs = std::bit_cast<uint32_t>(static_cast<int32_t>(0));
+    as<JunkJet>(junkJet)->node = std::bit_cast<uint32_t>(static_cast<int32_t>(0));
+    as<JunkJet>(junkJet)->crashSwitch = std::bit_cast<uint32_t>(static_cast<int32_t>(0));
 }
 
 // AddEpNode__7JunkJetiP9_hierhead
 TMB_ROUTINE(0x143c00, "AddEpNode__7JunkJetiP9_hierhead", leaf, v0)
 {
+    const uint32_t junkJet = call.arg(0);
+    const uint32_t hierhead = call.arg(2);
     if (call.arg64(1) != 10003)
     {
         if (call.arg64(1) != 10004)
         {
             if (call.arg64(1) == 10005)
             {
-                as<JunkJet>(call.arg(0))->debrisNode = std::bit_cast<uint32_t>(static_cast<int32_t>(static_cast<int32_t>(call.arg(2))));
+                as<JunkJet>(junkJet)->debrisNode = std::bit_cast<uint32_t>(static_cast<int32_t>(static_cast<int32_t>(hierhead)));
                 call.ret(0x2715u);
             }
             else
@@ -1660,7 +1663,6 @@ afterAddMessage2:
         const uint32_t ownerId = as<Vehicle>(call.reg(s0))->ownerId;
         call.leave(v0, v0Value7);
         call.leave(v1, v1Value3);
-        call.leave(a0, 1);
         call.leave(t0, ownerId);
     }
 playerDispatch:
@@ -1824,7 +1826,6 @@ afterAddMessage4:
         const uint32_t ownerId2 = as<Vehicle>(call.reg(s0))->ownerId;
         call.leave(v0, v0Value13);
         call.leave(v1, v1Value7);
-        call.leave(a0, 1);
         call.leave(t0, ownerId2);
     }
 aiDispatch:

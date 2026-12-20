@@ -231,7 +231,6 @@ afterFogGetFogParms:
         const uint32_t s1Value = resetKey3 + 8;
         call.leave(v0, size3);
         call.leave(v1, 5);
-        call.leave(a0, 0x84);
         call.leave(s0, resetKey3);
         call.leave(s1, s1Value);
         call.leave(s2, s2Value);
@@ -1041,10 +1040,10 @@ TMB_ROUTINE(0x1eceb0, "forceRead__8resetcom", calls, none)
         kUpdate = 0x1ecd70
     };
     {
-        const uint64_t a0Value = call.reg64(a0);
-        as<ResetObj>(static_cast<uint32_t>(a0Value))->readPending = 1u;
-        as<ResetObj>(static_cast<uint32_t>(a0Value))->writePending = 0;
-        call.leave64(v0, a0Value);
+        const uint64_t resetcom = call.reg64(a0);
+        as<ResetObj>(static_cast<uint32_t>(resetcom))->readPending = 1u;
+        as<ResetObj>(static_cast<uint32_t>(resetcom))->writePending = 0;
+        call.leave64(v0, resetcom);
         call.leave(v1, 1);
     }
     call.jumpGuest(kUpdate);
@@ -1064,10 +1063,10 @@ TMB_ROUTINE(0x1ecec8, "forceWrite__8resetcom", calls, none)
         kUpdate = 0x1ecd70
     };
     {
-        const uint64_t a0Value = call.reg64(a0);
-        as<ResetCom>(static_cast<uint32_t>(a0Value))->writePending = 1u;
-        as<ResetCom>(static_cast<uint32_t>(a0Value))->readPending = 0;
-        call.leave64(v0, a0Value);
+        const uint64_t resetcom = call.reg64(a0);
+        as<ResetCom>(static_cast<uint32_t>(resetcom))->writePending = 1u;
+        as<ResetCom>(static_cast<uint32_t>(resetcom))->readPending = 0;
+        call.leave64(v0, resetcom);
         call.leave(v1, 1);
     }
     call.jumpGuest(kUpdate);
@@ -1089,11 +1088,12 @@ TMB_WAITS(0x1ecee0);
 // void resetcom::setFileName(char *name): strcpy(this + 0x4040, name), a tail call.
 TMB_ROUTINE(0x1ecee8, "setFileName__8resetcomPc", calls, none)
 {
+    const uint32_t resetcom = call.arg(0);
     enum
     {
         a0 = 4
     };
-    call.leave(a0, call.reg(a0) + 0x4040);
+    call.leave(a0, resetcom + 0x4040);
     call.tailGuest(0x21dcd0);
     return;
 }
@@ -1102,11 +1102,12 @@ TMB_WAITS(0x1ecee8);
 // void setReset(resetcom *r): resetPtr = r.
 TMB_ROUTINE(0x1ecef0, "setReset__FP8resetcom", leaf, none)
 {
+    const uint32_t resetcom = call.arg(0);
     enum
     {
         a0 = 4
     };
-    sdata->resetPtr = call.reg(a0);
+    sdata->resetPtr = resetcom;
     return;
 }
 TMB_WAITS(0x1ecef0);

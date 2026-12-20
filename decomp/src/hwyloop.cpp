@@ -39,8 +39,10 @@ TMB_WAITS(0x142ce8);
 // void HighwayLoop::addNode(int id, _hierhead *node): keeps the tank's node.
 TMB_ROUTINE(0x142cf0, "addNode__11HighwayLoopiP9_hierhead", leaf, none)
 {
+    const uint32_t highwayLoop = call.arg(0);
+    const uint32_t hierhead = call.arg(2);
     if (static_cast<int64_t>(call.reg64(5)) == kTankNode)
-        call.write<uint32_t>(call.arg(0) + kTankNodeField, call.arg(2));
+        call.write<uint32_t>(highwayLoop + kTankNodeField, hierhead);
 
     call.leave(2, kTankNode); // v0
 }

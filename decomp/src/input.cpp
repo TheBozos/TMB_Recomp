@@ -1111,7 +1111,6 @@ stateUpdated:
         // actDuration;
         const uint32_t s0Value = v0Value3 + sym::actDuration.address;
         const uint32_t s1Value = call.reg(s2) + s6Value;
-        call.leave(v0, v0Value3);
         call.leave(v1, sym::actDuration.address);
         call.leave(s0, s0Value);
         call.leave(s1, s1Value);
@@ -1188,7 +1187,6 @@ updated:
         // keyRepeatTime;
         call.leave(v0, 0x670000);
         call.leave(v1, 0x670000);
-        call.leave(a0, 0x670000);
         call.leave(s0, sym::keyInterval.address);
         call.leave(s1, s1Value2);
         call.leave(s2, sym::keyWasAlreadyDown.address);
@@ -1671,7 +1669,6 @@ press72:
         element<&GameBss::termId>(v0Value20) = 0;
         const uint32_t v0Value21 = call.reg(s5) - 0x480;
         call.leave(v0, v0Value21);
-        call.leave(v1, 0x63);
         call.leave(a0, a0Value4);
     }
 to75:
@@ -1821,7 +1818,6 @@ storeTerminal:
         const uint32_t v0Value27 = call.reg(a0) - 0x3a0;
         const uint32_t v0Value28 = call.reg(s1) + v0Value27;
         element<&GameBss::termId>(v0Value28) = call.reg(v1);
-        call.leave(v0, v0Value28);
     }
 ready:
     call.leave(v0, 0x670000);
@@ -2492,7 +2488,6 @@ clearHeld:
         // type: v0Value28 GameBss 0x1744a0
         element<&GameBss::lgComboBeingPressed>(v0Value28) = 0;
         element<&GameBss::lgComboPressCount>(v1Value9) = 0;
-        call.leave(v0, v0Value28);
         call.leave(v1, v1Value9);
     }
 hat:
@@ -2897,7 +2892,6 @@ dir10:
     {
         const uint32_t v0Value4 = static_cast<int64_t>(call.reg64(s3)) < 121;
         const uint64_t s5Value2 = wide(v0Value4) ^ 0x1ull;
-        call.leave(v0, v0Value4);
         call.leave64(s5, s5Value2);
     }
 result:
@@ -3536,7 +3530,6 @@ lib6:
         // alternateButtons;
         // termId;
         call.leave(v0, 0x670000);
-        call.leave(v1, 0x670000);
         call.leave(s1, sym::termId.address);
         call.leave(s3, sym::alternateButtons.address);
         call.leave(s4, sym::playerToPad.address);
@@ -3637,8 +3630,6 @@ port:
         const uint64_t fpValue = call.reg64(fp);
         call.leave(v0, v0Value6);
         call.leave(v1, sym::padPortOpen.address);
-        call.leave(a0, a0Value4);
-        call.leave(a1, sym::padSlotMap.address);
         call.leave(a3, a3Value2);
         call.leave64(s0, fpValue);
         call.leave(s1, s1Value5);
@@ -3739,7 +3730,6 @@ opened:
         // largeActuatorDuration;
         // smallActuatorMagnitude;
         call.leave(at, 0x3f800000);
-        call.leave(v0, 0x670000);
         call.leave(v1, 0x32);
         call.leave(a0, sym::smallActuatorEffectId.address);
         call.leave(a1, 0x96);
@@ -3762,7 +3752,6 @@ opened:
         call.leave(s6, sym::springEffectId.address);
         call.leave(s7, sym::smallActuatorMagnitude.address);
         call.leave(t8, sym::lgTurningFriction.address);
-        call.leave(t9, sym::smallActuatorDuration.address);
         call.leave(fp, 0xffffffffu);
     }
 usbDevice:

@@ -850,8 +850,6 @@ resetHeading:
         const uint32_t v1Value2 = v1Value + sym::grimHeading.address;
         element<&GameBss::grimHeading>(v1Value2) = f[0];
         call.leave(at, 0x3f000000);
-        call.leave(v0, sym::grimHeading.address);
-        call.leave(v1, v1Value2);
     }
 checkJump:
     call.leave(v1, 0xc);

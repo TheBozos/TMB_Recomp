@@ -39,11 +39,13 @@ using tmb::decomp::records::FVector;
 // driverSetPlayerToHunt__6DriverP7Vehicle
 TMB_ROUTINE(0x1282d0, "driverSetPlayerToHunt__6DriverP7Vehicle", leaf, v0)
 {
-    const int32_t value = std::bit_cast<int32_t>(as<Vehicle>(call.arg(1))->cs);
-    as<Driver>(call.arg(0))->targetLeadPos = static_cast<int32_t>(call.arg(1) + 0x1f20u);
-    as<Driver>(call.arg(0))->targetVehicle = std::bit_cast<uint32_t>(static_cast<int32_t>(static_cast<int32_t>(call.arg(1))));
-    as<Driver>(call.arg(0))->targetPos = std::bit_cast<uint32_t>(static_cast<int32_t>(static_cast<int32_t>(value + 0x10u)));
-    as<Driver>(call.arg(0))->targetCs = std::bit_cast<uint32_t>(static_cast<int32_t>(static_cast<int32_t>(value)));
+    const uint32_t driver = call.arg(0);
+    const uint32_t vehicle = call.arg(1);
+    const int32_t value = std::bit_cast<int32_t>(as<Vehicle>(vehicle)->cs);
+    as<Driver>(driver)->targetLeadPos = static_cast<int32_t>(vehicle + 0x1f20u);
+    as<Driver>(driver)->targetVehicle = std::bit_cast<uint32_t>(static_cast<int32_t>(static_cast<int32_t>(vehicle)));
+    as<Driver>(driver)->targetPos = std::bit_cast<uint32_t>(static_cast<int32_t>(static_cast<int32_t>(value + 0x10u)));
+    as<Driver>(driver)->targetCs = std::bit_cast<uint32_t>(static_cast<int32_t>(static_cast<int32_t>(value)));
     call.ret(call.arg(1) + 0x1f20u);
 
     // The registers the original leaves.
@@ -54,13 +56,14 @@ TMB_ROUTINE(0x1282d0, "driverSetPlayerToHunt__6DriverP7Vehicle", leaf, v0)
 // Driver::driverInitTurn()
 TMB_ROUTINE(0x1282f0, "driverInitTurn__6Driver", leaf, v0)
 {
-    const int32_t value = std::bit_cast<int32_t>(as<Driver>(call.arg(0))->vehicle);
+    const uint32_t driver = call.arg(0);
+    const int32_t value = std::bit_cast<int32_t>(as<Driver>(driver)->vehicle);
     // type: value Vehicle
-    as<Driver>(call.arg(0))->steerStrength = std::bit_cast<uint32_t>(static_cast<int32_t>(100));
-    as<Driver>(call.arg(0))->turnInitPending = std::bit_cast<uint32_t>(static_cast<int32_t>(0));
-    as<Driver>(call.arg(0))->nextPointChosen = std::bit_cast<uint32_t>(static_cast<int32_t>(0));
-    as<Driver>(call.arg(0))->turnedAngle = std::bit_cast<uint32_t>(static_cast<int32_t>(0));
-    as<Driver>(call.arg(0))->turnFrames = std::bit_cast<uint32_t>(static_cast<int32_t>(0));
+    as<Driver>(driver)->steerStrength = std::bit_cast<uint32_t>(static_cast<int32_t>(100));
+    as<Driver>(driver)->turnInitPending = std::bit_cast<uint32_t>(static_cast<int32_t>(0));
+    as<Driver>(driver)->nextPointChosen = std::bit_cast<uint32_t>(static_cast<int32_t>(0));
+    as<Driver>(driver)->turnedAngle = std::bit_cast<uint32_t>(static_cast<int32_t>(0));
+    as<Driver>(driver)->turnFrames = std::bit_cast<uint32_t>(static_cast<int32_t>(0));
     if (static_cast<int32_t>(value) == 0)
     {
         call.ret(0x64u);
@@ -81,7 +84,8 @@ TMB_ROUTINE(0x1282f0, "driverInitTurn__6Driver", leaf, v0)
 // driverSetLineDriving__6Driverb
 TMB_ROUTINE(0x1289c0, "driverSetLineDriving__6Driverb", leaf, v0)
 {
-    const int32_t value = std::bit_cast<int32_t>(as<Driver>(call.arg(0))->lineDriving);
+    const uint32_t driver = call.arg(0);
+    const int32_t value = std::bit_cast<int32_t>(as<Driver>(driver)->lineDriving);
     if (call.arg64(1) == static_cast<int32_t>(value))
     {
         call.ret(value);
@@ -111,12 +115,13 @@ TMB_ROUTINE(0x1289c0, "driverSetLineDriving__6Driverb", leaf, v0)
 // Driver::driverMustSnipe()
 TMB_ROUTINE(0x128a00, "driverMustSnipe__6Driver", leaf, v0)
 {
-    const int32_t value = std::bit_cast<int32_t>(as<Driver>(call.arg(0))->targetVehicle);
+    const uint32_t driver = call.arg(0);
+    const int32_t value = std::bit_cast<int32_t>(as<Driver>(driver)->targetVehicle);
     // type: value Vehicle
     const int32_t game = std::bit_cast<int32_t>(sdata->game);
     const int32_t value2 = std::bit_cast<int32_t>(as<Vehicle>(value)->playerIndex);
-    const int32_t value3 = std::bit_cast<int32_t>(as<Driver>(call.arg(0))->currentGroup);
-    const int32_t value4 = std::bit_cast<int32_t>(as<Driver>(call.arg(0))->attractorPoints);
+    const int32_t value3 = std::bit_cast<int32_t>(as<Driver>(driver)->currentGroup);
+    const int32_t value4 = std::bit_cast<int32_t>(as<Driver>(driver)->attractorPoints);
     const int32_t value5 = call.read<int32_t>(((game + 0x1b3fe0u) + (value2 << 2)));
     const int32_t value6 = call.read<int32_t>((value4 + (value3 << 2)) + 0x8u);
     const uint8_t value7 = call.read<uint8_t>((value6 + value5) + 0x140u);
@@ -498,7 +503,6 @@ TMB_ROUTINE(0x127c40, "driverCalcDistFromRoadCenter__6Driverb", calls, none)
                 const uint32_t a2Value = points + v1Value;
                 call.leave(v0, attractorPoints);
                 call.leave(v1, v1Value);
-                call.leave(a0, points);
                 call.leave(a1, a1Value);
                 call.leave(a2, a2Value);
             }
@@ -1143,7 +1147,6 @@ L_1283e4:
         as<Driver>(call.reg(s0))->turnFrames = 0;
         const uint64_t v0Value = wide(turnRight) ^ 0x1ull;
         as<Driver>(call.reg(s0))->turnRight = static_cast<uint32_t>(v0Value);
-        call.leave64(v0, v0Value);
         call.leave(s1, 1);
     }
 L_128404:
@@ -1997,7 +2000,6 @@ L_126c54:
     {
         const uint32_t linkCount2 = as<AttractPoint>(call.reg(s2))->linkCount;
         const uint32_t s1Value = linkCount2 - 0x1;
-        call.leave(v0, linkCount2);
         call.leave(s1, s1Value);
     }
 L_126c64:
@@ -2688,7 +2690,6 @@ L_12648c:
         f[0] = bozo::ps2f::fromInt(f[0]);
         f[0] = bozo::fmul(ctx, f[0], f[1]);
         as<Driver>(call.reg(s0))->pointSetSpeed = f[0];
-        call.leave(v0, attractGroup2);
         call.leave(v1, speedToGroup);
         call.leave(a0, a0Value3);
     }

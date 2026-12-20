@@ -38,19 +38,21 @@ using tmb::decomp::records::FVector;
 // tireInitializeFreeFall__7VehicleP8_tireDat
 TMB_ROUTINE(0x18ace0, "tireInitializeFreeFall__7VehicleP8_tireDat", leaf, v0)
 {
+    const uint32_t vehicle = call.arg(0);
+    const uint32_t tireDat = call.arg(1);
     const uint64_t arg64_0 = call.arg64(0);
-    const int32_t value = std::bit_cast<int32_t>(as<TireDat>(call.arg(1))->inAir);
+    const int32_t value = std::bit_cast<int32_t>(as<TireDat>(tireDat)->inAir);
     const float value2 = call.read<float>(0x4f944cu);
-    const int32_t value3 = std::bit_cast<int32_t>(as<Vehicle>(call.arg(0))->framesSinceWallReact);
-    as<TireDat>(call.arg(1))->wasInAir = std::bit_cast<uint32_t>(static_cast<int32_t>(static_cast<int32_t>(value)));
-    as<TireDat>(call.arg(1))->inAir = std::bit_cast<uint32_t>(static_cast<int32_t>(1));
+    const int32_t value3 = std::bit_cast<int32_t>(as<Vehicle>(vehicle)->framesSinceWallReact);
+    as<TireDat>(tireDat)->wasInAir = std::bit_cast<uint32_t>(static_cast<int32_t>(static_cast<int32_t>(value)));
+    as<TireDat>(tireDat)->inAir = std::bit_cast<uint32_t>(static_cast<int32_t>(1));
     const bool isLess = static_cast<int64_t>(static_cast<int32_t>(value3)) < 7;
-    as<TireDat>(call.arg(1))->fallDrop = std::bit_cast<uint32_t>(static_cast<float>(value2));
-    as<TireDat>(call.arg(1))->fallTime = std::bit_cast<uint32_t>(static_cast<int32_t>(0));
+    as<TireDat>(tireDat)->fallDrop = std::bit_cast<uint32_t>(static_cast<float>(value2));
+    as<TireDat>(tireDat)->fallTime = std::bit_cast<uint32_t>(static_cast<int32_t>(0));
     if (static_cast<int32_t>(static_cast<uint32_t>(isLess)) != 0)
     {
-        as<TireDat>(call.arg(1))->deltaZ = std::bit_cast<uint32_t>(static_cast<int32_t>(0));
-        as<TireDat>(call.arg(1))->groundedTime = std::bit_cast<uint32_t>(static_cast<int32_t>(0));
+        as<TireDat>(tireDat)->deltaZ = std::bit_cast<uint32_t>(static_cast<int32_t>(0));
+        as<TireDat>(tireDat)->groundedTime = std::bit_cast<uint32_t>(static_cast<int32_t>(0));
         call.ret(static_cast<uint32_t>(isLess));
         call.retFloat(value2);
 
@@ -256,13 +258,13 @@ TMB_ROUTINE(0x18ad58, "tireInitJump__7Vehicleif", calls, none)
         call.leave(v0, kTireSize);
         call.leave64(s0, bozo::mult(call.ctx->hi, call.ctx->lo, call.reg(a1), kTireSize));
         {
-            const uint64_t a0Value = call.reg64(a0);
+            const uint64_t vehicle = call.reg64(a0);
             as<VehicleTireInitJumpFrame>(call.sp())->savedF20 = f[20];
             f[20] = f[12];
-            const uint32_t s0Value = static_cast<uint32_t>(a0Value) + call.reg(s0) + 0x1a90;
+            const uint32_t s0Value = static_cast<uint32_t>(vehicle) + call.reg(s0) + 0x1a90;
             call.leave(a1, s0Value);
             call.leave(s0, s0Value);
-            call.leave64(s1, a0Value);
+            call.leave64(s1, vehicle);
         }
         if (call.callGuest(8, kInitializeFreeFall, kFalling))
             return;
@@ -418,18 +420,19 @@ TMB_RESUMES(0x18b960, 0x18b9d4u);
 // counts is stored; when none does (or the deciding angle is 0) the old +0x1ee4 is stored back. Leaf; a1 the result.
 TMB_ROUTINE(0x18b800, "tireGetPivotPointTire__7Vehicle", leaf, none)
 {
+    const uint32_t vehicle = call.arg(0);
     enum
     {
         v0 = 2, v1 = 3, a0 = 4, a1 = 5, sp = 29
     };
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
-    call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(as<Vehicle>(call.reg(a0))->rolledOver)));
-    call.leave(a1, as<Vehicle>(call.reg(a0))->pivotTire);
+    call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(as<Vehicle>(vehicle)->rolledOver)));
+    call.leave(a1, as<Vehicle>(vehicle)->pivotTire);
     if (call.reg64(v0) == 0)
         goto noPivot;
-    f[3] = as<Vehicle>(call.reg(a0))->angularStepWord;
-    f[2] = as<Vehicle>(call.reg(a0))->angularStepWord4;
+    f[3] = as<Vehicle>(vehicle)->angularStepWord;
+    f[2] = as<Vehicle>(vehicle)->angularStepWord4;
     f[1] = f[3] & 0x7FFFFFFFu;
     f[0] = f[2] & 0x7FFFFFFFu;
     bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
@@ -439,26 +442,26 @@ TMB_ROUTINE(0x18b800, "tireGetPivotPointTire__7Vehicle", leaf, none)
     bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[3]));
     if (!bozo::fcond(ctx))
         goto xNegative;
-    call.leave(v0, as<Vehicle>(call.reg(a0))->tires[2].inAir);
+    call.leave(v0, as<Vehicle>(vehicle)->tires[2].inAir);
     if (call.reg64(v0) == 0)
     {
         call.leave(a1, 2);
         goto store;
     }
-    call.leave(v0, as<Vehicle>(call.reg(a0))->tires[3].inAir);
+    call.leave(v0, as<Vehicle>(vehicle)->tires[3].inAir);
     if (call.reg64(v0) == 0)
     {
         call.leave(a1, 3);
         goto store;
     }
-    call.leave(v0, as<Vehicle>(call.reg(a0))->tires[0].inAir);
+    call.leave(v0, as<Vehicle>(vehicle)->tires[0].inAir);
     {
         const bool c = call.reg64(v0) == 0;
         call.leave(v0, 1);
         if (c)
             goto pickTire0;
     }
-    call.leave(v1, as<Vehicle>(call.reg(a0))->tires[1].inAir);
+    call.leave(v1, as<Vehicle>(vehicle)->tires[1].inAir);
     if (call.reg64(v1) == 0)
         call.leave64(a1, call.reg64(v0));
     goto store;
@@ -2046,7 +2049,6 @@ TMB_ROUTINE(0x189c90, "tireUpdateTires__7Vehicle", calls, none)
         as<Vehicle>(static_cast<uint32_t>(a0Value))->maxTireFallTime = f[22];
         f[25] = call.read<uint32_t>(0x4f9414); // 0.01f
         call.leave(at, 0x45610000);
-        call.leave(v0, 1);
         call.leave(v1, tiresTouching);
         call.leave64(s3, a0Value);
         call.leave(s4, s4Value);

@@ -33,29 +33,35 @@ using tmb::decomp::records::FVector;
 // addOccupant__12AttractPointP7Vehicle
 TMB_ROUTINE(0x108af8, "addOccupant__12AttractPointP7Vehicle", leaf, v0)
 {
-    const int32_t value = std::bit_cast<int32_t>(as<AttractPoint>(call.arg(0))->occupants);
-    as<Vehicle>(call.arg(1))->nextAtPoint = std::bit_cast<uint32_t>(static_cast<int32_t>(static_cast<int32_t>(value)));
-    as<AttractPoint>(call.arg(0))->occupants = std::bit_cast<uint32_t>(static_cast<int32_t>(static_cast<int32_t>(call.arg(1))));
+    const uint32_t attractPoint = call.arg(0);
+    const uint32_t vehicle = call.arg(1);
+    const int32_t value = std::bit_cast<int32_t>(as<AttractPoint>(attractPoint)->occupants);
+    as<Vehicle>(vehicle)->nextAtPoint = std::bit_cast<uint32_t>(static_cast<int32_t>(static_cast<int32_t>(value)));
+    as<AttractPoint>(attractPoint)->occupants = std::bit_cast<uint32_t>(static_cast<int32_t>(static_cast<int32_t>(vehicle)));
     call.ret(value);
 }
 
 // attractInitBeforeDbLoad__15AttractorPointsP12AttractPointP10StartPoint
 TMB_ROUTINE(0x108b98, "attractInitBeforeDbLoad__15AttractorPointsP12AttractPointP10StartPoint", leaf, none)
 {
-    as<AttractorPoints>(call.arg(0))->startPoints = std::bit_cast<uint32_t>(static_cast<int32_t>(static_cast<int32_t>(call.arg(2))));
-    as<AttractorPoints>(call.arg(0))->points = std::bit_cast<uint32_t>(static_cast<int32_t>(static_cast<int32_t>(call.arg(1))));
-    as<AttractorPoints>(call.arg(0))->numPoints = std::bit_cast<uint32_t>(static_cast<int32_t>(0));
-    as<AttractorPoints>(call.arg(0))->numStartPoints = std::bit_cast<uint32_t>(static_cast<int32_t>(0));
-    as<AttractorPoints>(call.arg(0))->numGroups = std::bit_cast<uint32_t>(static_cast<int32_t>(0));
+    const uint32_t attractorPoints = call.arg(0);
+    const uint32_t attractPoint = call.arg(1);
+    const uint32_t startPoint = call.arg(2);
+    as<AttractorPoints>(attractorPoints)->startPoints = std::bit_cast<uint32_t>(static_cast<int32_t>(static_cast<int32_t>(startPoint)));
+    as<AttractorPoints>(attractorPoints)->points = std::bit_cast<uint32_t>(static_cast<int32_t>(static_cast<int32_t>(attractPoint)));
+    as<AttractorPoints>(attractorPoints)->numPoints = std::bit_cast<uint32_t>(static_cast<int32_t>(0));
+    as<AttractorPoints>(attractorPoints)->numStartPoints = std::bit_cast<uint32_t>(static_cast<int32_t>(0));
+    as<AttractorPoints>(attractorPoints)->numGroups = std::bit_cast<uint32_t>(static_cast<int32_t>(0));
 }
 
 // attractGetMaxRangeForBeadBetweenGroups__15AttractorPointsii
 TMB_ROUTINE(0x108f40, "attractGetMaxRangeForBeadBetweenGroups__15AttractorPointsii", leaf, v0)
 {
-    const uint32_t arg0 = call.arg(0);
+    const uint32_t attractorPoints = call.arg(0);
+    const uint32_t arg0 = attractorPoints;
     const uint32_t arg1 = call.arg(1);
     const uint32_t arg2 = call.arg(2);
-    const int32_t value = call.read<int32_t>((call.arg(0) + (call.arg(1) << 2)) + 0x8u);
+    const int32_t value = call.read<int32_t>((attractorPoints + (call.arg(1) << 2)) + 0x8u);
     // type: value AttractGroup
     const uint8_t value2 = call.read<uint8_t>((value + call.arg(2)) + 0x140u);
     if (static_cast<int32_t>((static_cast<uint32_t>(value2) & 0x1u)) != 0)
@@ -323,6 +329,7 @@ TMB_RESUMES(0x108e78, 0x108ed8u, 0x108ee4u, 0x108ef0u);
 // +0x2014).
 TMB_ROUTINE(0x108b60, "getNumOccupants__12AttractPoint", calls, v0)
 {
+    const uint32_t attractPoint = call.arg(0);
     enum
     {
         v0 = 2, v1 = 3, a0 = 4
@@ -330,7 +337,7 @@ TMB_ROUTINE(0x108b60, "getNumOccupants__12AttractPoint", calls, v0)
     constexpr uint32_t kNext = 0x108b70;
     if (call.from == 0)
     {
-        call.leave(v1, as<AttractPoint>(call.reg(a0))->occupants);
+        call.leave(v1, as<AttractPoint>(attractPoint)->occupants);
         call.leave(v0, 0);
         if (call.reg64(v1) == 0)
             return;
@@ -355,6 +362,7 @@ TMB_RESUMES(0x108b60, 0x108b70u);
 // a0 the link being looked at, v1 the vehicle in it, a2 the count.
 TMB_ROUTINE(0x108b08, "removeOccupant__12AttractPointP7Vehicle", calls, none)
 {
+    const uint32_t attractPoint = call.arg(0);
     enum
     {
         v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6
@@ -363,7 +371,7 @@ TMB_ROUTINE(0x108b08, "removeOccupant__12AttractPointP7Vehicle", calls, none)
     const uint32_t vehicle = call.reg(a1);
     if (call.from == 0)
     {
-        const uint32_t point = call.reg(a0);
+        const uint32_t point = attractPoint;
         call.leave(v0, as<AttractPoint>(point)->occupants);
         call.leave(a2, 0);
         call.leave(a0, point + 0xc);
@@ -477,7 +485,6 @@ TMB_ROUTINE(0x108bb0, "attractInitAfterDbLoad__15AttractorPoints", calls, none)
                 element<&AttractorPoints::groups>(a0Value2) = v1Value2;
                 const uint32_t numGroups = as<AttractorPoints>(call.reg(s0))->numGroups;
                 call.leave(v0, numGroups);
-                call.leave(v1, v1Value2);
                 call.leave(a0, a0Value2);
                 call.leave(a2, groupIndirection);
                 call.leave(a3, a3Value);
@@ -537,6 +544,7 @@ TMB_RESUMES(0x108f70, 0x108f80u);
 // to 0; +0x24c cleared. t0 the point, v1 then the link, a3 the links left, t2 -1; v0 the start point, v1 those left.
 TMB_ROUTINE(0x109358, "attractInitPoints__15AttractorPointsii", calls, none)
 {
+    const uint32_t attractorPoints = call.arg(0);
     enum
     {
         v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8, t1 = 9, t2 = 10
@@ -545,7 +553,7 @@ TMB_ROUTINE(0x109358, "attractInitPoints__15AttractorPointsii", calls, none)
     {
         kPoint = 0x109368, kLink = 0x109388, kStart = 0x1093d0
     };
-    const uint32_t self = call.reg(a0);
+    const uint32_t self = attractorPoints;
     switch (call.from)
     {
     case 0:
@@ -627,6 +635,7 @@ TMB_RESUMES(0x109358, 0x109368u, 0x109388u, 0x1093d0u);
 // int16 +2 cleared. a1 the start point, a2 the count, a0 the array.
 TMB_ROUTINE(0x1093f8, "attractClearStartPointTakenFlags__15AttractorPoints", calls, none)
 {
+    const uint32_t attractorPoints = call.arg(0);
     enum
     {
         v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6
@@ -634,7 +643,7 @@ TMB_ROUTINE(0x1093f8, "attractClearStartPointTakenFlags__15AttractorPoints", cal
     constexpr uint32_t kNext = 0x109408;
     if (call.from == 0)
     {
-        const uint32_t self = call.reg(a0);
+        const uint32_t self = attractorPoints;
         call.leave(a2, as<AttractorPoints>(self)->numStartPoints);
         call.leave(a1, 0);
         if (static_cast<int32_t>(call.reg(a2)) <= 0)
@@ -2042,7 +2051,6 @@ noPoints:
         const uint32_t startPointEntry7 = v1Value2 + startPoints2;
         // type: startPointEntry7 StartPointEntry
         as<StartPointEntry>(startPointEntry7)->point = 0xffffffffu;
-        call.leave(v0, startPoints2);
         call.leave(v1, startPointEntry7);
         call.leave(a0, 0xffffffffu);
     }

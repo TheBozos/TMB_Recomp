@@ -71,11 +71,11 @@ TMB_ROUTINE(0x1eb178, "plightDeActivate__Fv", leaf, none)
 TMB_ROUTINE(0x1ebec0, "plightSetParaLight__Fifffff", leaf, v0)
 {
     const uint32_t arg0 = call.arg(0);
-    call.write<float>(((call.arg(0) << 2) + sym::paraLightR.address), call.farg(0));
-    call.write<float>(((call.arg(0) << 2) + sym::paraLightG.address), call.farg(1));
-    call.write<float>(((call.arg(0) << 2) + sym::paraLightB.address), call.farg(2));
-    call.write<float>(((call.arg(0) << 2) + sym::paraLightH.address), call.farg(3));
-    call.write<float>(((call.arg(0) << 2) + sym::paraLightP.address), call.farg(4));
+    element<&GameData::paraLightR>(((call.arg(0) << 2) + sym::paraLightR.address)) = std::bit_cast<uint32_t>(static_cast<float>(call.farg(0)));
+    element<&GameData::paraLightG>(((call.arg(0) << 2) + sym::paraLightG.address)) = std::bit_cast<uint32_t>(static_cast<float>(call.farg(1)));
+    element<&GameData::paraLightB>(((call.arg(0) << 2) + sym::paraLightB.address)) = std::bit_cast<uint32_t>(static_cast<float>(call.farg(2)));
+    element<&GameData::paraLightH>(((call.arg(0) << 2) + sym::paraLightH.address)) = std::bit_cast<uint32_t>(static_cast<float>(call.farg(3)));
+    element<&GameData::paraLightP>(((call.arg(0) << 2) + sym::paraLightP.address)) = std::bit_cast<uint32_t>(static_cast<float>(call.farg(4)));
     call.ret(((call.arg(0) << 2) + sym::paraLightR.address));
 
     // The registers the original leaves.
@@ -103,15 +103,15 @@ TMB_ROUTINE(0x1eb318, "plightGetParaLight__Fv", leaf, v0)
 TMB_ROUTINE(0x1ebe50, "plightGetParaLight__FiPfT1T1T1T1", leaf, v0)
 {
     const uint32_t arg0 = call.arg(0);
-    const float value = call.read<float>(((call.arg(0) << 2) + sym::paraLightR.address));
+    const float value = std::bit_cast<float>(element<&GameData::paraLightR>(((call.arg(0) << 2) + sym::paraLightR.address)));
     call.write<float>(call.arg(1), value);
-    const float value2 = call.read<float>(((call.arg(0) << 2) + sym::paraLightG.address));
+    const float value2 = std::bit_cast<float>(element<&GameData::paraLightG>(((call.arg(0) << 2) + sym::paraLightG.address)));
     call.write<float>(call.arg(2), value2);
-    const float value3 = call.read<float>(((call.arg(0) << 2) + sym::paraLightB.address));
+    const float value3 = std::bit_cast<float>(element<&GameData::paraLightB>(((call.arg(0) << 2) + sym::paraLightB.address)));
     call.write<float>(call.arg(3), value3);
-    const float value4 = call.read<float>(((call.arg(0) << 2) + sym::paraLightH.address));
+    const float value4 = std::bit_cast<float>(element<&GameData::paraLightH>(((call.arg(0) << 2) + sym::paraLightH.address)));
     call.write<float>(call.arg(4), value4);
-    const float value5 = call.read<float>(((call.arg(0) << 2) + sym::paraLightP.address));
+    const float value5 = std::bit_cast<float>(element<&GameData::paraLightP>(((call.arg(0) << 2) + sym::paraLightP.address)));
     call.write<float>(call.arg(5), value5);
     call.ret(sym::paraLightP.address);
     call.retFloat(value5);
@@ -210,9 +210,9 @@ TMB_ROUTINE(0x1ebf18, "plightSetTODParaLight__Fifffff", leaf, v0)
     }
     else
     {
-        call.write<float>(((call.arg(0) << 2) + sym::paraTODLightR.address), call.farg(0));
-        call.write<float>(((call.arg(0) << 2) + sym::paraTODLightG.address), call.farg(1));
-        call.write<float>(((call.arg(0) << 2) + sym::paraTODLightB.address), call.farg(2));
+        element<&GameData::paraTODLightR>(((call.arg(0) << 2) + sym::paraTODLightR.address)) = std::bit_cast<uint32_t>(static_cast<float>(call.farg(0)));
+        element<&GameData::paraTODLightG>(((call.arg(0) << 2) + sym::paraTODLightG.address)) = std::bit_cast<uint32_t>(static_cast<float>(call.farg(1)));
+        element<&GameData::paraTODLightB>(((call.arg(0) << 2) + sym::paraTODLightB.address)) = std::bit_cast<uint32_t>(static_cast<float>(call.farg(2)));
         call.write<float>(((call.arg(0) << 2) + sym::paraTODLightH.address), call.farg(3));
         call.write<float>(((call.arg(0) << 2) + sym::paraTODLightP.address), call.farg(4));
         call.ret(((call.arg(0) << 2) + sym::paraTODLightH.address));

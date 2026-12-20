@@ -195,7 +195,7 @@ TMB_ROUTINE(0x1fe560, "viewGetDef__Fi", leaf, v0)
 TMB_ROUTINE(0x1fd170, "viewGetRot__Fi", leaf, v0)
 {
     const uint32_t arg0 = call.arg(0);
-    const int32_t value = call.read<int32_t>(((call.arg(0) << 4) + sym::viewInfo.address));
+    const int32_t value = std::bit_cast<int32_t>(element<&GameData::viewInfo>(((call.arg(0) << 4) + sym::viewInfo.address)));
     call.ret(value + 0x60u);
 
     // The registers the original leaves.
@@ -206,7 +206,7 @@ TMB_ROUTINE(0x1fd170, "viewGetRot__Fi", leaf, v0)
 TMB_ROUTINE(0x1fd190, "viewGetMat__Fi", leaf, v0)
 {
     const uint32_t arg0 = call.arg(0);
-    const int32_t value = call.read<int32_t>(((call.arg(0) << 4) + sym::viewInfo.address));
+    const int32_t value = std::bit_cast<int32_t>(element<&GameData::viewInfo>(((call.arg(0) << 4) + sym::viewInfo.address)));
     call.ret(value + 0x20u);
 
     // The registers the original leaves.
@@ -217,7 +217,7 @@ TMB_ROUTINE(0x1fd190, "viewGetMat__Fi", leaf, v0)
 TMB_ROUTINE(0x1fd1b0, "viewGetTrans__Fi", leaf, v0)
 {
     const uint32_t arg0 = call.arg(0);
-    const int32_t value = call.read<int32_t>(((call.arg(0) << 4) + sym::viewInfo.address));
+    const int32_t value = std::bit_cast<int32_t>(element<&GameData::viewInfo>(((call.arg(0) << 4) + sym::viewInfo.address)));
     call.ret(value + 0x10u);
 
     // The registers the original leaves.
@@ -229,7 +229,7 @@ TMB_ROUTINE(0x1fd1d0, "viewSetRot__FP8_fvectori", leaf, v0)
 {
     const uint32_t arg1 = call.arg(1);
     const float value = as<FVector>(call.arg(0))->x;
-    const int32_t value2 = call.read<int32_t>(((call.arg(1) << 4) + sym::viewInfo.address));
+    const int32_t value2 = std::bit_cast<int32_t>(element<&GameData::viewInfo>(((call.arg(1) << 4) + sym::viewInfo.address)));
     // type: value2 HierCsPool
     as<HierCsPool>(value2)->pitch = std::bit_cast<uint32_t>(static_cast<float>(value));
     const float value3 = as<FVector>(call.arg(0))->y;
@@ -250,7 +250,7 @@ TMB_ROUTINE(0x1fd200, "viewSetTrans__FP8_fvectori", leaf, v0)
 {
     const uint32_t arg1 = call.arg(1);
     const float value = as<FVector>(call.arg(0))->x;
-    const int32_t value2 = call.read<int32_t>(((call.arg(1) << 4) + sym::viewInfo.address));
+    const int32_t value2 = std::bit_cast<int32_t>(element<&GameData::viewInfo>(((call.arg(1) << 4) + sym::viewInfo.address)));
     // type: value2 HierCsPool
     as<HierCsPool>(value2)->positionX = std::bit_cast<uint32_t>(static_cast<float>(value));
     const float value3 = as<FVector>(call.arg(0))->y;
@@ -286,10 +286,10 @@ TMB_ROUTINE(0x1fdf80, "viewSetAmbientFactor__Ff", leaf, none)
 TMB_ROUTINE(0x1fd2a0, "viewSetAmbientVol__Fiffff", leaf, v0)
 {
     const uint32_t arg0 = call.arg(0);
-    call.write<float>(((call.arg(0) << 2) + sym::s_viewAmbientVolBlend.address), call.farg(0));
-    call.write<float>(((call.arg(0) << 2) + sym::s_viewAmbientVolRed.address), call.farg(1));
-    call.write<float>(((call.arg(0) << 2) + sym::s_viewAmbientVolGreen.address), call.farg(2));
-    call.write<float>(((call.arg(0) << 2) + sym::s_viewAmbientVolBlue.address), call.farg(3));
+    element<&GameData::s_viewAmbientVolBlend>(((call.arg(0) << 2) + sym::s_viewAmbientVolBlend.address)) = std::bit_cast<uint32_t>(static_cast<float>(call.farg(0)));
+    element<&GameData::s_viewAmbientVolRed>(((call.arg(0) << 2) + sym::s_viewAmbientVolRed.address)) = std::bit_cast<uint32_t>(static_cast<float>(call.farg(1)));
+    element<&GameData::s_viewAmbientVolGreen>(((call.arg(0) << 2) + sym::s_viewAmbientVolGreen.address)) = std::bit_cast<uint32_t>(static_cast<float>(call.farg(2)));
+    element<&GameData::s_viewAmbientVolBlue>(((call.arg(0) << 2) + sym::s_viewAmbientVolBlue.address)) = std::bit_cast<uint32_t>(static_cast<float>(call.farg(3)));
     call.ret(((call.arg(0) << 2) + sym::s_viewAmbientVolBlend.address));
 
     // The registers the original leaves.
@@ -321,9 +321,9 @@ TMB_ROUTINE(0x1fdb38, "viewGetBgColor__FRiT0T0T0", leaf, v0)
 TMB_ROUTINE(0x1fde00, "viewGetZBuffParams__FiPfT1", leaf, v0)
 {
     const uint32_t arg0 = call.arg(0);
-    const float value = call.read<float>(((call.arg(0) << 6) + sym::viewScreenMats.address) + 0x28u);
+    const float value = std::bit_cast<float>(element<&GameData::viewScreenMats>(((call.arg(0) << 6) + sym::viewScreenMats.address) + 0x28u));
     call.write<float>(call.arg(1), value);
-    const float value2 = call.read<float>(((call.arg(0) << 6) + sym::viewScreenMats.address) + 0x2cu);
+    const float value2 = std::bit_cast<float>(element<&GameData::viewScreenMats>(((call.arg(0) << 6) + sym::viewScreenMats.address) + 0x2cu));
     call.write<float>(call.arg(2), value2);
     call.ret(sym::viewScreenMats.address);
     call.retFloat(value);
@@ -375,7 +375,7 @@ TMB_ROUTINE(0x1fd300, "viewGetWeMat__Fi", leaf, v0)
 TMB_ROUTINE(0x1fd408, "viewGetSky__Fi", leaf, v0)
 {
     const uint32_t product = static_cast<uint32_t>(bozo::mult(call.ctx->hi, call.ctx->lo, call.arg(0), 0xf0u));
-    const int32_t value = call.read<int32_t>((product + sym::worldCtx.address) + 0x4u);
+    const int32_t value = std::bit_cast<int32_t>(element<&GameData::worldCtx>((product + sym::worldCtx.address) + 0x4u));
     call.ret(value);
 
     // The registers the original leaves.
@@ -449,11 +449,11 @@ TMB_ROUTINE(0x1fdef8, "viewSetAmbient__Ffff", leaf, v0)
 TMB_ROUTINE(0x1fdf88, "viewGetFov__FiPfT1", leaf, v0)
 {
     const uint32_t arg0 = call.arg(0);
-    const int32_t value = call.read<int32_t>((sym::viewInfo.address + (call.arg(0) << 4)) + 0x4u);
+    const int32_t value = std::bit_cast<int32_t>(element<&GameData::viewInfo>((sym::viewInfo.address + (call.arg(0) << 4)) + 0x4u));
     // type: value ViewportDef
     const float value2 = std::bit_cast<float>(as<ViewportDef>(value)->fovBase);
     call.write<float>(call.arg(1), value2);
-    const float value3 = call.read<float>(((call.arg(0) << 6) + sym::viewScreenMats.address) + 0x14u);
+    const float value3 = std::bit_cast<float>(element<&GameData::viewScreenMats>(((call.arg(0) << 6) + sym::viewScreenMats.address) + 0x14u));
     const float f0 = ps2::div(value3, value2);
     call.write<float>(call.arg(2), f0);
     call.ret((sym::viewInfo.address + (call.arg(0) << 4)));

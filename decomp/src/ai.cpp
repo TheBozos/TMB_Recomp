@@ -183,7 +183,7 @@ TMB_ROUTINE(0x1078d8, "aiInWeaponRange__7Vehiclei", leaf, v0)
     else
     {
         const int32_t game = std::bit_cast<int32_t>(sdata->game);
-        const int32_t value3 = call.read<int32_t>((game + 0x1b0000u) + 0x3db0u);
+        const int32_t value3 = std::bit_cast<int32_t>(fieldAt<&TheGame::level>(game + 0x1b3db0));
         if (static_cast<int32_t>(value3) == 4)
         {
             call.ret(1u);

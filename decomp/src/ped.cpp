@@ -85,7 +85,7 @@ TMB_ROUTINE(0x10e0b8, "getDbId__10Pedestrian", leaf, v0)
 TMB_ROUTINE(0x153568, "allocPedType__7PedPimpi", leaf, v0)
 {
     const uint32_t arg0 = call.arg(0);
-    const uint8_t value = call.read<uint8_t>((call.arg(0) + sym::PedPimp_s_numFreePedsByType.address));
+    const uint8_t value = element<&GameData::pedPimp_s_numFreePedsByType>((call.arg(0) + sym::PedPimp_s_numFreePedsByType.address));
     if (static_cast<int32_t>(static_cast<uint32_t>(value)) == 0)
     {
         call.ret(0u);
@@ -98,8 +98,8 @@ TMB_ROUTINE(0x153568, "allocPedType__7PedPimpi", leaf, v0)
     else
     {
         const uint32_t product = static_cast<uint32_t>(bozo::mult(call.ctx->hi, call.ctx->lo, call.arg(0), 0xau));
-        call.write<int8_t>((call.arg(0) + sym::PedPimp_s_numFreePedsByType.address), static_cast<int8_t>(static_cast<uint32_t>(value) - 0x1u));
-        const uint8_t value2 = call.read<uint8_t>((((static_cast<uint32_t>(value) - 0x1u & 0xffu) + product) + sym::PedPimp_s_freePedsByType.address));
+        element<&GameData::pedPimp_s_numFreePedsByType>((call.arg(0) + sym::PedPimp_s_numFreePedsByType.address)) = std::bit_cast<uint8_t>(static_cast<int8_t>(static_cast<int8_t>(static_cast<uint32_t>(value) - 0x1u)));
+        const uint8_t value2 = element<&GameData::pedPimp_s_freePedsByType>((((static_cast<uint32_t>(value) - 0x1u & 0xffu) + product) + sym::PedPimp_s_freePedsByType.address));
         const uint32_t product2 = static_cast<uint32_t>(bozo::mult(call.ctx->hi, call.ctx->lo, static_cast<uint32_t>(value2), 0x8cu));
         call.ret((product2 + sym::PedPimp_s_ped.address));
 
@@ -143,7 +143,7 @@ TMB_ROUTINE(0x153808, "freeAccessory__14CorpseStrategyPQ214CorpseStrategy9Access
     as<HierCsPool>(value)->drawMe = std::bit_cast<uint8_t>(static_cast<int8_t>(0));
     const uint8_t corpseStrategy_s_accessoryPool_1e1e = element<&GameData::corpseStrategy_s_accessoryPool>(sym::CorpseStrategy_s_accessoryPool).usedCount;
     element<&GameData::corpseStrategy_s_accessoryPool>(sym::CorpseStrategy_s_accessoryPool).usedCount = std::bit_cast<uint8_t>(static_cast<int8_t>(static_cast<int8_t>(static_cast<uint32_t>(corpseStrategy_s_accessoryPool_1e1e) - 0x1u)));
-    call.write<int8_t>((sym::CorpseStrategy_s_accessoryPool.address + (static_cast<uint32_t>(corpseStrategy_s_accessoryPool_1e1e) - 0x1u & 0xffu)) + 0x1e00u, static_cast<int8_t>(static_cast<uint32_t>(static_cast<int32_t>((call.arg(0) - sym::CorpseStrategy_s_accessoryPool.address)) >> 8)));
+    element<&CorpseStrategy_s_accessoryPool::slotList>((sym::CorpseStrategy_s_accessoryPool.address + (static_cast<uint32_t>(corpseStrategy_s_accessoryPool_1e1e) - 0x1u & 0xffu)) + 0x1e00u) = std::bit_cast<uint8_t>(static_cast<int8_t>(static_cast<int8_t>(static_cast<uint32_t>(static_cast<int32_t>((call.arg(0) - sym::CorpseStrategy_s_accessoryPool.address)) >> 8))));
     call.ret(static_cast<uint32_t>(corpseStrategy_s_accessoryPool_1e1e) - 0x1u);
 
     // The registers the original leaves.
@@ -169,7 +169,7 @@ TMB_ROUTINE(0x153840, "grabAccessory__14CorpseStrategy", leaf, v0)
     else
     {
         element<&GameData::corpseStrategy_s_accessoryPool>(sym::CorpseStrategy_s_accessoryPool).usedCount = std::bit_cast<uint8_t>(static_cast<int8_t>(static_cast<int8_t>(static_cast<uint32_t>(corpseStrategy_s_accessoryPool_1e1e) + 0x1u)));
-        const uint8_t value = call.read<uint8_t>((sym::CorpseStrategy_s_accessoryPool.address + (static_cast<uint32_t>(corpseStrategy_s_accessoryPool_1e1e) & 0xffu)) + 0x1e00u);
+        const uint8_t value = element<&CorpseStrategy_s_accessoryPool::slotList>((sym::CorpseStrategy_s_accessoryPool.address + (static_cast<uint32_t>(corpseStrategy_s_accessoryPool_1e1e) & 0xffu)) + 0x1e00u);
         call.ret(((static_cast<uint32_t>(value) << 8) + sym::CorpseStrategy_s_accessoryPool.address));
 
         // The registers the original leaves.
@@ -185,7 +185,7 @@ TMB_ROUTINE(0x153880, "freeCorpse__14CorpseStrategyPQ214CorpseStrategy6Corpse", 
     const uint8_t corpseStrategy_s_corpsePool_925e = element<&GameData::corpseStrategy_s_corpsePool>(sym::CorpseStrategy_s_corpsePool).usedCount;
     const uint32_t product = static_cast<uint32_t>(bozo::mult(call.ctx->hi, call.ctx->lo, (call.arg(0) - sym::CorpseStrategy_s_corpsePool.address), 0x96f96f97u));
     element<&GameData::corpseStrategy_s_corpsePool>(sym::CorpseStrategy_s_corpsePool).usedCount = std::bit_cast<uint8_t>(static_cast<int8_t>(static_cast<int8_t>(static_cast<uint32_t>(corpseStrategy_s_corpsePool_925e) - 0x1u)));
-    call.write<int8_t>((0x245e30u + (static_cast<uint32_t>(corpseStrategy_s_corpsePool_925e) - 0x1u & 0xffu)) + 0x1240u, static_cast<int8_t>(static_cast<uint32_t>(static_cast<int32_t>(product) >> 5)));
+    element<&CorpseStrategy_s_corpsePool::slotList>((0x245e30u + (static_cast<uint32_t>(corpseStrategy_s_corpsePool_925e) - 0x1u & 0xffu)) + 0x1240u) = std::bit_cast<uint8_t>(static_cast<int8_t>(static_cast<int8_t>(static_cast<uint32_t>(static_cast<int32_t>(product) >> 5))));
     call.ret(static_cast<uint32_t>(corpseStrategy_s_corpsePool_925e) - 0x1u);
 
     // The registers the original leaves.
@@ -212,7 +212,7 @@ TMB_ROUTINE(0x1538c0, "grabCorpse__14CorpseStrategy", leaf, v0)
     else
     {
         element<&GameData::corpseStrategy_s_corpsePool>(sym::CorpseStrategy_s_corpsePool).usedCount = std::bit_cast<uint8_t>(static_cast<int8_t>(static_cast<int8_t>(static_cast<uint32_t>(corpseStrategy_s_corpsePool_925e) + 0x1u)));
-        const uint8_t value = call.read<uint8_t>((0x245e30u + (static_cast<uint32_t>(corpseStrategy_s_corpsePool_925e) & 0xffu)) + 0x1240u);
+        const uint8_t value = element<&CorpseStrategy_s_corpsePool::slotList>((0x245e30u + (static_cast<uint32_t>(corpseStrategy_s_corpsePool_925e) & 0xffu)) + 0x1240u);
         const uint32_t product = static_cast<uint32_t>(bozo::mult(call.ctx->hi, call.ctx->lo, static_cast<uint32_t>(value), 0x4e0u));
         call.ret((product + sym::CorpseStrategy_s_corpsePool.address));
 

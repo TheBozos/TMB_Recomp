@@ -6,6 +6,7 @@
 using tmb::decomp::sdata;
 #include "tmb/decomp/ps2float.h"
 #include "tmb/decomp/routine.h"
+#include "records/TheGame.h"
 #include "records/AttractorPoints.h"
 #include "frames/fodderdriver.h"
 #include "records/Vehicle.h"
@@ -18,6 +19,8 @@ using tmb::decomp::sdata;
 namespace sym = tmb::decomp::symbols;
 namespace ps2 = tmb::decomp::ps2;
 using tmb::decomp::Call;
+using tmb::decomp::fieldAt;
+using tmb::decomp::records::TheGame;
 using tmb::decomp::records::AttractorPoints;
 using namespace tmb::decomp::frames;
 using tmb::decomp::element;
@@ -62,7 +65,7 @@ TMB_ROUTINE(0x12cd30, "getHalfLaneWidth__12FodderDriverP12AttractPoint", leaf, v
     const uint64_t arg64_1 = call.arg64(1);
     const int32_t game = std::bit_cast<int32_t>(sdata->game);
     // type: game TheGame
-    const int32_t value = call.read<int32_t>((game + 0x1b0000u) + 0x3db0u);
+    const int32_t value = std::bit_cast<int32_t>(fieldAt<&TheGame::level>(game + 0x1b3db0));
     const int8_t value2 = as<AttractPoint>(call.arg(1))->width;
     if (static_cast<int32_t>(value) != 6)
     {

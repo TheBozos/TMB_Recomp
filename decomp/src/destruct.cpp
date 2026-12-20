@@ -74,7 +74,7 @@ TMB_ROUTINE(0x1256d0, "startUnlock__9CarUnlock", leaf, v0)
 TMB_ROUTINE(0x1253e0, "AddVehicleDestruct__13DestructiblesP9_hierhead", leaf, v0)
 {
     // type: a0 Destructibles
-    const int32_t value = call.read<int32_t>((call.arg(0) + 0x18000u) + 0x3d54u);
+    const int32_t value = std::bit_cast<int32_t>(as<Destructibles>(call.arg(0))->count);
     const bool isLess = static_cast<int64_t>(static_cast<int32_t>(value)) < 1500;
     if (static_cast<int32_t>(static_cast<uint32_t>(isLess)) == 0)
     {
@@ -89,8 +89,8 @@ TMB_ROUTINE(0x1253e0, "AddVehicleDestruct__13DestructiblesP9_hierhead", leaf, v0
         call.write<int32_t>((call.arg(0) + (value << 6)) + 0x18u, 0);
         call.write<int32_t>((call.arg(0) + (value << 6)) + 0x10u, static_cast<int32_t>(call.arg(1)));
         // type: a0 Destructibles
-        const int32_t value2 = call.read<int32_t>((call.arg(0) + 0x18000u) + 0x3d54u);
-        call.write<int32_t>((call.arg(0) + 0x18000u) + 0x3d54u, static_cast<int32_t>(value2 + 0x1u));
+        const int32_t value2 = std::bit_cast<int32_t>(as<Destructibles>(call.arg(0))->count);
+        as<Destructibles>(call.arg(0))->count = std::bit_cast<uint32_t>(static_cast<int32_t>(static_cast<int32_t>(value2 + 0x1u)));
         call.ret((call.arg(0) + (value2 + 0x1u << 6) - 0x40u));
 
         // The registers the original leaves.

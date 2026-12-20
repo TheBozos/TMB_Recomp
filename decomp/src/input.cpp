@@ -67,7 +67,7 @@ namespace
 TMB_ROUTINE(0x1d82e0, "inputUseActuator__Fib", leaf, v0)
 {
     const uint32_t arg0 = call.arg(0);
-    call.write<int32_t>(((call.arg(0) << 2) + 0x66fca0u), static_cast<int32_t>(call.arg(1)));
+    element<&GameBss::useActuator>(((call.arg(0) << 2) + 0x66fca0u)) = std::bit_cast<uint32_t>(static_cast<int32_t>(static_cast<int32_t>(call.arg(1))));
     call.ret(0x66fca0u);
 
     // The registers the original leaves.
@@ -78,7 +78,7 @@ TMB_ROUTINE(0x1d82e0, "inputUseActuator__Fib", leaf, v0)
 TMB_ROUTINE(0x1d8488, "inputGetCtlPadState__Fi", leaf, v0)
 {
     const uint32_t arg0 = call.arg(0);
-    const int32_t value = call.read<int32_t>(((call.arg(0) << 2) + 0x66fb60u));
+    const int32_t value = std::bit_cast<int32_t>(element<&GameBss::padState>(((call.arg(0) << 2) + 0x66fb60u)));
     call.ret(value);
 
     // The registers the original leaves.
@@ -89,7 +89,7 @@ TMB_ROUTINE(0x1d8488, "inputGetCtlPadState__Fi", leaf, v0)
 TMB_ROUTINE(0x1d91d8, "inputGetPadSlot__Fi", leaf, v0)
 {
     const uint32_t arg0 = call.arg(0);
-    const int32_t value = call.read<int32_t>(((call.arg(0) << 2) + 0x66fb40u));
+    const int32_t value = std::bit_cast<int32_t>(element<&GameBss::padSlotMap>(((call.arg(0) << 2) + 0x66fb40u)));
     call.ret(value);
 
     // The registers the original leaves.
@@ -100,7 +100,7 @@ TMB_ROUTINE(0x1d91d8, "inputGetPadSlot__Fi", leaf, v0)
 TMB_ROUTINE(0x1d9c18, "inputClearLogitechCombo__Fi", leaf, v0)
 {
     const uint32_t arg0 = call.arg(0);
-    call.write<int32_t>(((call.arg(0) << 2) + 0x670470u), 0);
+    element<&GameBss::lgCombo>(((call.arg(0) << 2) + 0x670470u)) = std::bit_cast<uint32_t>(static_cast<int32_t>(0));
     call.ret(0x670470u);
 
     // The registers the original leaves.
@@ -111,7 +111,7 @@ TMB_ROUTINE(0x1d9c18, "inputClearLogitechCombo__Fi", leaf, v0)
 TMB_ROUTINE(0x1d82c8, "inputUsingActuator__Fi", leaf, v0)
 {
     const uint32_t arg0 = call.arg(0);
-    const int32_t value = call.read<int32_t>(((call.arg(0) << 2) + 0x66fca0u));
+    const int32_t value = std::bit_cast<int32_t>(element<&GameBss::useActuator>(((call.arg(0) << 2) + 0x66fca0u)));
     call.ret(value);
 
     // The registers the original leaves.
@@ -122,7 +122,7 @@ TMB_ROUTINE(0x1d82c8, "inputUsingActuator__Fi", leaf, v0)
 TMB_ROUTINE(0x1d8368, "inputUseLgActuator__Fib", leaf, v0)
 {
     const uint32_t arg0 = call.arg(0);
-    call.write<int32_t>(((call.arg(0) << 2) + 0x66fd90u), static_cast<int32_t>(call.arg(1)));
+    element<&GameBss::useLgActuator>(((call.arg(0) << 2) + 0x66fd90u)) = std::bit_cast<uint32_t>(static_cast<int32_t>(static_cast<int32_t>(call.arg(1))));
     call.ret(0x66fd90u);
 
     // The registers the original leaves.
@@ -133,7 +133,7 @@ TMB_ROUTINE(0x1d8368, "inputUseLgActuator__Fib", leaf, v0)
 TMB_ROUTINE(0x1d8418, "inputIsCtlAvailable__Fib", leaf, v0)
 {
     const uint32_t arg0 = call.arg(0);
-    const int32_t value = call.read<int32_t>(((call.arg(0) << 2) + 0x66fcc0u));
+    const int32_t value = std::bit_cast<int32_t>(element<&GameBss::padReady>(((call.arg(0) << 2) + 0x66fcc0u)));
     call.ret(value);
 
     // The registers the original leaves.
@@ -144,7 +144,7 @@ TMB_ROUTINE(0x1d8418, "inputIsCtlAvailable__Fib", leaf, v0)
 TMB_ROUTINE(0x1d8470, "inputGetPadType__Fi", leaf, v0)
 {
     const uint32_t arg0 = call.arg(0);
-    const int32_t value = call.read<int32_t>(((call.arg(0) << 2) + 0x66fba0u));
+    const int32_t value = std::bit_cast<int32_t>(element<&GameBss::padId>(((call.arg(0) << 2) + 0x66fba0u)));
     call.ret(value);
 
     // The registers the original leaves.
@@ -155,7 +155,7 @@ TMB_ROUTINE(0x1d8470, "inputGetPadType__Fi", leaf, v0)
 TMB_ROUTINE(0x1d8640, "inputGetAlternateButtons__Fi", leaf, v0)
 {
     const uint32_t arg0 = call.arg(0);
-    const int32_t value = call.read<int32_t>(((call.arg(0) << 2) + 0x66fc20u));
+    const int32_t value = std::bit_cast<int32_t>(element<&GameBss::alternateButtons>(((call.arg(0) << 2) + 0x66fc20u)));
     call.ret(value);
 
     // The registers the original leaves.
@@ -166,7 +166,7 @@ TMB_ROUTINE(0x1d8640, "inputGetAlternateButtons__Fi", leaf, v0)
 TMB_ROUTINE(0x1d91c0, "inputGetPadPort__Fi", leaf, v0)
 {
     const uint32_t arg0 = call.arg(0);
-    const int32_t value = call.read<int32_t>(((call.arg(0) << 2) + 0x66fb20u));
+    const int32_t value = std::bit_cast<int32_t>(element<&GameBss::padPortMap>(((call.arg(0) << 2) + 0x66fb20u)));
     call.ret(value);
 
     // The registers the original leaves.
@@ -177,7 +177,7 @@ TMB_ROUTINE(0x1d91c0, "inputGetPadPort__Fi", leaf, v0)
 TMB_ROUTINE(0x1d9c00, "inputGetLogitechCombo__Fi", leaf, v0)
 {
     const uint32_t arg0 = call.arg(0);
-    const int32_t value = call.read<int32_t>(((call.arg(0) << 2) + 0x670470u));
+    const int32_t value = std::bit_cast<int32_t>(element<&GameBss::lgCombo>(((call.arg(0) << 2) + 0x670470u)));
     call.ret(value);
 
     // The registers the original leaves.

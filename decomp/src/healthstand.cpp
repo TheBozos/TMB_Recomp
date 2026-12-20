@@ -68,7 +68,7 @@ TMB_ROUTINE(0x1375e8, "prisonShipHasDocked__12HealthStands", leaf, v0)
 TMB_ROUTINE(0x136d40, "healthStandSetInert__Fi", leaf, v0)
 {
     const uint32_t product = static_cast<uint32_t>(bozo::mult(call.ctx->hi, call.ctx->lo, call.arg(0), 0x70u));
-    call.write<int32_t>((product + sym::healthStand.address) + 0x68u, 0);
+    as<HealthStand>((product + sym::healthStand.address) + 0x68u - 0x8)->z = std::bit_cast<uint32_t>(static_cast<int32_t>(0));
     call.ret(sym::healthStand.address);
 
     // The registers the original leaves.
@@ -80,8 +80,8 @@ TMB_ROUTINE(0x136d40, "healthStandSetInert__Fi", leaf, v0)
 TMB_ROUTINE(0x136d60, "healthStandSetPrimed__Fi", leaf, v0)
 {
     const uint32_t product = static_cast<uint32_t>(bozo::mult(call.ctx->hi, call.ctx->lo, call.arg(0), 0x70u));
-    call.write<int32_t>((product + sym::healthStand.address) + 0x68u, 1);
-    call.write<int32_t>((product + sym::healthStand.address) + 0x64u, 0);
+    as<HealthStand>((product + sym::healthStand.address) + 0x68u - 0x8)->z = std::bit_cast<uint32_t>(static_cast<int32_t>(1));
+    as<HealthStand>((product + sym::healthStand.address) + 0x64u - 0x4)->y = std::bit_cast<uint32_t>(static_cast<int32_t>(0));
     call.ret(sym::healthStand.address);
 
     // The registers the original leaves.

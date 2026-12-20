@@ -53,7 +53,7 @@ TMB_ROUTINE(0x1c25b0, "getResFilesLoaded__Fv", leaf, v0)
 TMB_ROUTINE(0x1c25c0, "getNextNgpLoadAddr__Fv", leaf, v0)
 {
     const int8_t fileStatus_74 = element<&GameData::fileStatus>(sym::fileStatus + 0x74).lowByte;
-    const int32_t value = call.read<int32_t>((sym::fileStatus.address + (static_cast<uint32_t>(static_cast<int32_t>(fileStatus_74)) << 2)) + 0x3cu);
+    const int32_t value = std::bit_cast<int32_t>(as<FileStatus>((sym::fileStatus.address + (static_cast<uint32_t>(static_cast<int32_t>(fileStatus_74)) << 2)) + 0x3cu)->offset);
     call.ret(value);
 
     // The registers the original leaves.
@@ -64,7 +64,7 @@ TMB_ROUTINE(0x1c25c0, "getNextNgpLoadAddr__Fv", leaf, v0)
 TMB_ROUTINE(0x1c25e0, "getNextTexLoadAddr__Fv", leaf, v0)
 {
     const int8_t fileStatus_38 = element<&GameData::fileStatus>(sym::fileStatus + 0x38).lowByte;
-    const int32_t value = call.read<int32_t>(((static_cast<uint32_t>(static_cast<int32_t>(fileStatus_38)) << 2) + sym::fileStatus.address));
+    const int32_t value = std::bit_cast<int32_t>(as<FileStatus>(((static_cast<uint32_t>(static_cast<int32_t>(fileStatus_38)) << 2) + sym::fileStatus.address))->offset);
     call.ret(value);
 
     // The registers the original leaves.
@@ -75,7 +75,7 @@ TMB_ROUTINE(0x1c25e0, "getNextTexLoadAddr__Fv", leaf, v0)
 TMB_ROUTINE(0x1c2600, "getNextResLoadAddr__Fv", leaf, v0)
 {
     const int8_t fileStatus_b0 = element<&GameData::fileStatus>(sym::fileStatus + 0xb0).lowByte;
-    const int32_t value = call.read<int32_t>((sym::fileStatus.address + (static_cast<uint32_t>(static_cast<int32_t>(fileStatus_b0)) << 2)) + 0x78u);
+    const int32_t value = std::bit_cast<int32_t>(as<FileStatus>((sym::fileStatus.address + (static_cast<uint32_t>(static_cast<int32_t>(fileStatus_b0)) << 2)) + 0x78u)->offset);
     call.ret(value);
 
     // The registers the original leaves.
@@ -86,7 +86,7 @@ TMB_ROUTINE(0x1c2600, "getNextResLoadAddr__Fv", leaf, v0)
 TMB_ROUTINE(0x1c26f8, "getMaxTexAddr__Fi", leaf, v0)
 {
     const uint32_t arg0 = call.arg(0);
-    const uint16_t value = call.read<uint16_t>((sym::fileStatus.address + (call.arg(0) << 1)) + 0x14cu);
+    const uint16_t value = as<FileStatus>((sym::fileStatus.address + (call.arg(0) << 1)) + 0x14cu)->lowHalf;
     call.ret(static_cast<uint32_t>(value));
 
     // The registers the original leaves.
@@ -98,7 +98,7 @@ TMB_ROUTINE(0x1c26f8, "getMaxTexAddr__Fi", leaf, v0)
 TMB_ROUTINE(0x1c2710, "getMaxResAddr__Fi", leaf, v0)
 {
     const uint32_t arg0 = call.arg(0);
-    const uint16_t value = call.read<uint16_t>((sym::fileStatus.address + (call.arg(0) << 1)) + 0x168u);
+    const uint16_t value = as<FileStatus>((sym::fileStatus.address + (call.arg(0) << 1)) + 0x168u)->lowHalf;
     call.ret(static_cast<uint32_t>(value));
 
     // The registers the original leaves.
@@ -110,7 +110,7 @@ TMB_ROUTINE(0x1c2710, "getMaxResAddr__Fi", leaf, v0)
 TMB_ROUTINE(0x1c2728, "setMaxTexId__FiUs", leaf, v0)
 {
     const uint32_t arg0 = call.arg(0);
-    call.write<int16_t>((sym::fileStatus.address + (call.arg(0) << 1)) + 0x130u, static_cast<int16_t>(call.arg(1)));
+    as<FileStatus>((sym::fileStatus.address + (call.arg(0) << 1)) + 0x130u)->lowHalf = std::bit_cast<uint16_t>(static_cast<int16_t>(static_cast<int16_t>(call.arg(1))));
     call.ret((sym::fileStatus.address + (call.arg(0) << 1)));
 
     // The registers the original leaves.
@@ -121,7 +121,7 @@ TMB_ROUTINE(0x1c2728, "setMaxTexId__FiUs", leaf, v0)
 TMB_ROUTINE(0x1c2740, "setMaxTexAddr__FiUs", leaf, v0)
 {
     const uint32_t arg0 = call.arg(0);
-    call.write<int16_t>((sym::fileStatus.address + (call.arg(0) << 1)) + 0x14cu, static_cast<int16_t>(call.arg(1)));
+    as<FileStatus>((sym::fileStatus.address + (call.arg(0) << 1)) + 0x14cu)->lowHalf = std::bit_cast<uint16_t>(static_cast<int16_t>(static_cast<int16_t>(call.arg(1))));
     call.ret((sym::fileStatus.address + (call.arg(0) << 1)));
 
     // The registers the original leaves.
@@ -132,7 +132,7 @@ TMB_ROUTINE(0x1c2740, "setMaxTexAddr__FiUs", leaf, v0)
 TMB_ROUTINE(0x1c2758, "setMaxResAddr__FiUs", leaf, v0)
 {
     const uint32_t arg0 = call.arg(0);
-    call.write<int16_t>((sym::fileStatus.address + (call.arg(0) << 1)) + 0x168u, static_cast<int16_t>(call.arg(1)));
+    as<FileStatus>((sym::fileStatus.address + (call.arg(0) << 1)) + 0x168u)->lowHalf = std::bit_cast<uint16_t>(static_cast<int16_t>(static_cast<int16_t>(call.arg(1))));
     call.ret((sym::fileStatus.address + (call.arg(0) << 1)));
 
     // The registers the original leaves.
@@ -153,7 +153,7 @@ TMB_ROUTINE(0x1c2590, "getTexFilesLoaded__Fv", leaf, v0)
 TMB_ROUTINE(0x1c26e0, "getMaxTexId__Fi", leaf, v0)
 {
     const uint32_t arg0 = call.arg(0);
-    const uint16_t value = call.read<uint16_t>((sym::fileStatus.address + (call.arg(0) << 1)) + 0x130u);
+    const uint16_t value = as<FileStatus>((sym::fileStatus.address + (call.arg(0) << 1)) + 0x130u)->lowHalf;
     call.ret(static_cast<uint32_t>(value));
 
     // The registers the original leaves.
@@ -165,10 +165,10 @@ TMB_ROUTINE(0x1c26e0, "getMaxTexId__Fi", leaf, v0)
 TMB_ROUTINE(0x1c3088, "fourCharsToInt__Fi", leaf, v0)
 {
     const uint32_t arg0 = call.arg(0);
-    const uint8_t value = call.read<uint8_t>((call.arg(0) + sym::cdSectorBuffer.address) + 0x3u);
-    const uint8_t value2 = call.read<uint8_t>((call.arg(0) + sym::cdSectorBuffer.address) + 0x2u);
-    const uint8_t value3 = call.read<uint8_t>((call.arg(0) + sym::cdSectorBuffer.address) + 0x1u);
-    const uint8_t value4 = call.read<uint8_t>((call.arg(0) + sym::cdSectorBuffer.address));
+    const uint8_t value = element<&GameData::cdSectorBuffer>((call.arg(0) + sym::cdSectorBuffer.address) + 0x3u);
+    const uint8_t value2 = element<&GameData::cdSectorBuffer>((call.arg(0) + sym::cdSectorBuffer.address) + 0x2u);
+    const uint8_t value3 = element<&GameData::cdSectorBuffer>((call.arg(0) + sym::cdSectorBuffer.address) + 0x1u);
+    const uint8_t value4 = element<&GameData::cdSectorBuffer>((call.arg(0) + sym::cdSectorBuffer.address));
     call.ret(((static_cast<uint32_t>(value4) + (static_cast<uint32_t>(value) << 24)) + ((static_cast<uint32_t>(value2) << 16) + (static_cast<uint32_t>(value3) << 8))));
 
     // The registers the original leaves.
@@ -200,7 +200,7 @@ TMB_ROUTINE(0x1c2620, "getNgpAddr__Fi", leaf, v0)
     }
     else
     {
-        const int32_t value = call.read<int32_t>((sym::fileStatus.address + (call.arg(0) << 2)) + 0x3cu);
+        const int32_t value = std::bit_cast<int32_t>(as<FileStatus>((sym::fileStatus.address + (call.arg(0) << 2)) + 0x3cu)->offset);
         call.ret(value);
 
         // The registers the original leaves.
@@ -222,7 +222,7 @@ TMB_ROUTINE(0x1c2650, "getTexAddr__Fi", leaf, v0)
     }
     else
     {
-        const int32_t value = call.read<int32_t>(((call.arg(0) << 2) + sym::fileStatus.address));
+        const int32_t value = std::bit_cast<int32_t>(as<FileStatus>(((call.arg(0) << 2) + sym::fileStatus.address))->offset);
         call.ret(value);
 
         // The registers the original leaves.
@@ -244,7 +244,7 @@ TMB_ROUTINE(0x1c2680, "getResAddr__Fi", leaf, v0)
     }
     else
     {
-        const int32_t value = call.read<int32_t>((sym::fileStatus.address + (call.arg(0) << 2)) + 0x78u);
+        const int32_t value = std::bit_cast<int32_t>(as<FileStatus>((sym::fileStatus.address + (call.arg(0) << 2)) + 0x78u)->offset);
         call.ret(value);
 
         // The registers the original leaves.
@@ -277,8 +277,8 @@ TMB_ROUTINE(0x1c26b0, "getGenericName__Fi", leaf, v0)
 TMB_ROUTINE(0x1c30d0, "twoCharsToShort__Fi", leaf, v0)
 {
     const uint32_t arg0 = call.arg(0);
-    const uint8_t value = call.read<uint8_t>((call.arg(0) + sym::cdSectorBuffer.address) + 0x1u);
-    const uint8_t value2 = call.read<uint8_t>((call.arg(0) + sym::cdSectorBuffer.address));
+    const uint8_t value = element<&GameData::cdSectorBuffer>((call.arg(0) + sym::cdSectorBuffer.address) + 0x1u);
+    const uint8_t value2 = element<&GameData::cdSectorBuffer>((call.arg(0) + sym::cdSectorBuffer.address));
     call.ret(static_cast<uint32_t>(static_cast<int32_t>(((static_cast<uint32_t>(value2) + (static_cast<uint32_t>(value) << 8)) << 16)) >> 16));
 
     // The registers the original leaves.

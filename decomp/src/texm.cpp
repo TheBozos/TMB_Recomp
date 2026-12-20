@@ -49,7 +49,7 @@ TMB_ROUTINE(0x1fa820, "texmRestoreCache__FP6QwData", leaf, v0)
 TMB_ROUTINE(0x1f9090, "texmGetTextureDMATagAddress__FiPPUi", leaf, v0)
 {
     const uint32_t arg0 = call.arg(0);
-    const int32_t value = call.read<int32_t>(((call.arg(0) << 4) + sym::texInfo.address));
+    const int32_t value = std::bit_cast<int32_t>(as<TexInfo>(((call.arg(0) << 4) + sym::texInfo.address))->uploadPacket);
     call.write<int32_t>(call.arg(1), static_cast<int32_t>(value + 0x10u));
     call.ret(sym::texInfo.address);
 
@@ -106,7 +106,7 @@ TMB_ROUTINE(0x1f91d0, "texmPrepTexInfoZero__FP11tGS_DISPFB2", leaf, v0)
 TMB_ROUTINE(0x1f9a10, "texmGetMipLevels__Fi", leaf, v0)
 {
     const uint32_t arg0 = call.arg(0);
-    const int32_t value = call.read<int32_t>(((call.arg(0) << 4) + sym::texInfo.address) + 0x4u);
+    const int32_t value = std::bit_cast<int32_t>(as<TexInfo>((call.arg(0) << 4) + sym::texInfo.address)->vramWord);
     call.ret(((static_cast<uint32_t>(value) >> 25) & 0x7u));
 
     // The registers the original leaves.

@@ -48,9 +48,9 @@ TMB_ROUTINE(0x201750, "skeletonPop__FPP14_skeletonStackPP9_hierhead", leaf, v0)
         const int32_t value = call.read<int32_t>(((curStackIndex << 3) + sym::skelNodeStack.address));
         call.write<int32_t>(call.arg(0), static_cast<int32_t>(((curStackIndex << 3) + sym::skelNodeStack.address)));
         const int32_t value2 = call.read<int32_t>(value);
-        const uint16_t value3 = call.read<uint16_t>(((curStackIndex << 3) + sym::skelNodeStack.address) + 0x6u);
+        const uint16_t value3 = element<&GameData::skelNodeStack>(((curStackIndex << 3) + sym::skelNodeStack.address) + 0x6u);
         call.write<int32_t>(call.arg(1), static_cast<int32_t>(value2));
-        const int16_t value4 = call.read<int16_t>(((curStackIndex << 3) + sym::skelNodeStack.address) + 0x6u);
+        const int16_t value4 = std::bit_cast<int16_t>(element<&GameData::skelNodeStack>(((curStackIndex << 3) + sym::skelNodeStack.address) + 0x6u));
         const bool isLess = static_cast<int64_t>(static_cast<int32_t>(static_cast<uint32_t>(static_cast<int32_t>(value4)))) < 2;
         if (static_cast<int32_t>(static_cast<uint32_t>(isLess)) != 0)
         {
@@ -66,7 +66,7 @@ TMB_ROUTINE(0x201750, "skeletonPop__FPP14_skeletonStackPP9_hierhead", leaf, v0)
         }
         else
         {
-            call.write<int16_t>(((curStackIndex << 3) + sym::skelNodeStack.address) + 0x6u, static_cast<int16_t>(static_cast<uint32_t>(value3) - 0x1u));
+            element<&GameData::skelNodeStack>(((curStackIndex << 3) + sym::skelNodeStack.address) + 0x6u) = std::bit_cast<uint16_t>(static_cast<int16_t>(static_cast<int16_t>(static_cast<uint32_t>(value3) - 0x1u)));
             call.write<int32_t>(((curStackIndex << 3) + sym::skelNodeStack.address), static_cast<int32_t>(value + 0x4u));
             call.ret(1u);
 

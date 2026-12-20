@@ -111,11 +111,11 @@ TMB_ROUTINE(0x1d5028, "hierSetCameraVehiclePos__FP8_fvectori", leaf, v0)
 {
     const uint32_t arg1 = call.arg(1);
     const float value = as<FVector>(call.arg(0))->x;
-    call.write<float>(((call.arg(1) << 4) + sym::cameraVehiclePos.address), value);
+    element<&GameData::cameraVehiclePos>(((call.arg(1) << 4) + sym::cameraVehiclePos.address)) = std::bit_cast<uint32_t>(static_cast<float>(value));
     const float value2 = as<FVector>(call.arg(0))->y;
-    call.write<float>(((call.arg(1) << 4) + sym::cameraVehiclePos.address) + 0x4u, value2);
+    element<&GameData::cameraVehiclePos>(((call.arg(1) << 4) + sym::cameraVehiclePos.address) + 0x4u) = std::bit_cast<uint32_t>(static_cast<float>(value2));
     const float value3 = as<FVector>(call.arg(0))->z;
-    call.write<float>(((call.arg(1) << 4) + sym::cameraVehiclePos.address) + 0x8u, value3);
+    element<&GameData::cameraVehiclePos>(((call.arg(1) << 4) + sym::cameraVehiclePos.address) + 0x8u) = std::bit_cast<uint32_t>(static_cast<float>(value3));
     call.ret(sym::cameraVehiclePos.address);
     call.retFloat(value2);
 
@@ -156,7 +156,7 @@ TMB_ROUTINE(0x1d4400, "hierRegisterLocator__FUii", leaf, v0)
     }
     else
     {
-        call.write<int32_t>(((call.arg(0) - 0x1d4cu << 2) + sym::FxToKill.address), static_cast<int32_t>(call.arg(1)));
+        element<&GameData::fxToKill>(((call.arg(0) - 0x1d4cu << 2) + sym::FxToKill.address)) = std::bit_cast<uint32_t>(static_cast<int32_t>(static_cast<int32_t>(call.arg(1))));
         call.ret(sym::FxToKill.address);
 
         // The registers the original leaves.

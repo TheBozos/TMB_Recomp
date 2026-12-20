@@ -60,7 +60,7 @@ TMB_ROUTINE(0x189118, "thunderstormHit__FP8_fvector", leaf, v0)
     else
     {
         sdata->LightningNumTargets = std::bit_cast<uint32_t>(static_cast<int32_t>(static_cast<int32_t>(lightningNumTargets + 0x1u)));
-        call.write<int32_t>(((lightningNumTargets << 2) + sym::LightningTarget.address), static_cast<int32_t>(call.arg(0)));
+        element<&GameData::lightningTarget>(((lightningNumTargets << 2) + sym::LightningTarget.address)) = std::bit_cast<uint32_t>(static_cast<int32_t>(static_cast<int32_t>(call.arg(0))));
         call.ret(sym::LightningTarget.address);
 
         // The registers the original leaves.

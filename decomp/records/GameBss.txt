@@ -202,7 +202,7 @@ array 247280 uint32_t emitterNodeList 128
 array 247480 uint8_t debounce 320
 array 2475c0 uint8_t zBuffSample 4736
 array 248840 uint8_t zBuffFetch 8288
-array 24a8a0 uint8_t tdStack 7200
+member 24a8a0 TdCurStack 150 tdStack  # the trigger traversal stack (tdPush copies tdCurStack here, tdPop back; 0x30 bytes an entry, entry n at +0x30 n, tdStackIdx entries)
 member 24c4c0 TdCurStack 1 tdCurStack
 array 24c4f0 uint8_t terrainGifLineTag_90 16
 array 24c500 uint8_t terrainLinePtBuf_91 160

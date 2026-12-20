@@ -242,7 +242,7 @@ TMB_ROUTINE(0x1818d0, "setReverbDepth__19AmbientSoundManagerffii", leaf, v0)
     const uint32_t arg0 = call.arg(0);
     const uint32_t arg1 = call.arg(1);
     call.write<float>((call.arg(0) + (call.arg(1) << 2)) + 0x80cu, call.farg(0));
-    call.write<int32_t>(((call.arg(1) << 2) + sym::gCurrentId1.address), static_cast<int32_t>(call.arg(2)));
+    element<&GameData::gCurrentId1>(((call.arg(1) << 2) + sym::gCurrentId1.address)) = std::bit_cast<uint32_t>(static_cast<int32_t>(static_cast<int32_t>(call.arg(2))));
     call.ret(sym::gCurrentId1.address);
 
     // The registers the original leaves.
@@ -20164,7 +20164,7 @@ audibleCheck:
     call.leave(v0, 0x150000);
     if (call.reg64(t0) != 0)
         goto audible;
-    call.write<uint32_t>(call.reg(s3), 0);
+    as<Launcher>(call.reg(s3) - 0x774)->animSoundFrame = 0;
     call.write<uint32_t>(call.reg(s6), 0);
     goto done;
 audible:
@@ -20181,7 +20181,7 @@ audible:
     call.leave(a1, as<CalcDualMonoMixVolPanFrame>(call.sp())->where);
     call.leave(v0, call.reg(t2) + call.reg(v0));
     // type: v0 TheGame 0x14c0d0
-    call.write<uint32_t>(call.reg(s3), call.reg(v1));
+    as<Launcher>(call.reg(s3) - 0x774)->animSoundFrame = call.reg(v1);
     call.leave(a0, element<&Camera::vehicle>(call.reg(v0) + 0x42c0));
     // type: a0 Vehicle
     if (call.callGuest(8, kCalculatePanAngle, kPanned)) return;
@@ -20198,7 +20198,7 @@ twoPlayers:
         goto twoLeftAudible;
     call.leave(v0, as<CalcDualMonoMixVolPanFrame>(call.sp())->volume1);
     call.leave(v1, 0x5a);
-    call.write<uint32_t>(call.reg(s3), call.reg(v0));
+    as<Launcher>(call.reg(s3) - 0x774)->animSoundFrame = call.reg(v0);
     goto storePan;
 twoLeftAudible:
     call.leave(v0, static_cast<int64_t>(call.reg64(a0)) < static_cast<int64_t>(call.reg64(a1)));
@@ -20210,12 +20210,12 @@ twoLeftAudible:
         if (c)
             goto twoRightLouder;
     }
-    call.write<uint32_t>(call.reg(s3), call.reg(a1));
+    as<Launcher>(call.reg(s3) - 0x774)->animSoundFrame = call.reg(a1);
     call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(a0), call.reg(v0)));
     goto leftLouder;
 twoRightLouder:
     call.leave(v1, 0x5a);
-    call.write<uint32_t>(call.reg(s3), call.reg(a0));
+    as<Launcher>(call.reg(s3) - 0x774)->animSoundFrame = call.reg(a0);
     call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(a1), call.reg(v1)));
     if (call.reg64(a0) == 0)
     {
@@ -20243,7 +20243,7 @@ morePlayers:
     call.leave(v0, 0x5a);
     if (call.reg64(t0) != 0)
         goto checkRight;
-    call.write<uint32_t>(call.reg(s3), call.reg(a2));
+    as<Launcher>(call.reg(s3) - 0x774)->animSoundFrame = call.reg(a2);
     call.write<uint32_t>(call.reg(s6), call.reg(v0));
     goto done;
 checkRight:
@@ -20253,7 +20253,7 @@ checkRight:
     if (call.reg64(t1) != 0)
         goto bothSides;
 leftOnly:
-    call.write<uint32_t>(call.reg(s3), call.reg(a1));
+    as<Launcher>(call.reg(s3) - 0x774)->animSoundFrame = call.reg(a1);
     call.leave(v0, 0x10e);
     call.write<uint32_t>(call.reg(s6), call.reg(v0));
     goto done;
@@ -20264,7 +20264,7 @@ bothSides:
         if (c)
             goto rightLouder;
     }
-    call.write<uint32_t>(call.reg(s3), call.reg(a1));
+    as<Launcher>(call.reg(s3) - 0x774)->animSoundFrame = call.reg(a1);
     call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(a2), call.reg(v0)));
 leftLouder:
     if (call.reg64(a1) == 0)
@@ -20281,7 +20281,7 @@ leftDivide:
     goto done;
 rightLouder:
     call.leave(v1, 0x5a);
-    call.write<uint32_t>(call.reg(s3), call.reg(a2));
+    as<Launcher>(call.reg(s3) - 0x774)->animSoundFrame = call.reg(a2);
     call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(a1), call.reg(v1)));
     if (call.reg64(a2) == 0)
     {
@@ -35124,7 +35124,7 @@ fodder:
         if (c)
             goto done;
     }
-    call.leave(v1, call.read<uint32_t>(call.reg(s0) + 0x20a8));
+    call.leave(v1, as<VehicleSound>(call.reg(s0) + 0x1f7c)->soundVehicle);
     call.leave(a0, call.reg(s0) + 0x1d0);
     if (call.reg64(v1) != call.reg64(v0))
         goto fodderSmall;
@@ -39676,7 +39676,7 @@ secondMixed:
         goto secondPlaying;
     call.leave(v0, 0xffff0000);
     call.leave64(v0, call.reg64(v0) | 0xffffull);
-    call.leave(a3, call.read<uint32_t>(call.reg(fp) + 0x14));
+    call.leave(a3, as<WindSound>(call.reg(fp) + 0x8)->longDirection);
     call.leave(a0, sdata->gLevelBank);
     call.leave(t2, call.reg(t2) + 0x69d0);
     as<PrisonLevelSound>(call.reg(s0))->stageLoopB = call.reg(v0);

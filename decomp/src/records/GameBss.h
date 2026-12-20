@@ -236,7 +236,7 @@ namespace tmb::decomp::records
         uint8_t debounce[320];                   // +0x247480
         uint8_t zBuffSample[4736];               // +0x2475c0
         uint8_t zBuffFetch[8288];                // +0x248840
-        uint8_t tdStack[7200];                   // +0x24a8a0
+        TdCurStack tdStack[150];                 // +0x24a8a0
         TdCurStack tdCurStack[1];                // +0x24c4c0
         uint8_t terrainGifLineTag_90[16];        // +0x24c4f0
         uint8_t terrainLinePtBuf_91[160];        // +0x24c500

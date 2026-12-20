@@ -266,6 +266,22 @@ DECL = re.compile(r'^\s*(?:const\s+)?(?:uint32_t|int32_t|auto)\s+(\w+)\s*=\s*(.+
 PARAM = re.compile(r'\b(?:const\s+)?(?:uint32_t|int32_t)\s+(\w+)\s*(?=[,)])')
 ASSIGN = r'(?<![\w.>:])%s\s*(?:[-+*/|&^]|<<|>>)?=(?!=)|(?:\+\+|--)%s\b|\b%s(?:\+\+|--)'
 # a local's access: call.read<T>(NAME [+- imm]) / call.write<T>(NAME [+- imm], v); NAME a local, call.arg(n) or sym::x
+LSITE2 = re.compile(r'\(\((call\.arg\((\d)\)|sym::(\w+)|(?<![\w.])([a-z_]\w*)) ([-+]) (0x[0-9a-f]+|\d+|k\w+)u?\) ([-+]) (0x[0-9a-f]+|\d+|k\w+)u?\s*[,)]')
+
+
+class Folded:
+    """A ((x +- k1) +- k2) site seen as LSITE's groups (1 to 4) with one constant k1 +- k2 (imm)."""
+    def __init__(self, m, imm_of):
+        self.m, self.imm_of = m, imm_of
+
+    def __getitem__(self, n):
+        return self.m[n] if n <= 4 else None
+
+    def imm(self, i):
+        a, b = self.imm_of(self.m[5], self.m[6], i), self.imm_of(self.m[7], self.m[8], i)
+        return None if a is None or b is None else a + b
+
+
 LSITE = re.compile(r'\(\(?(call\.arg\((\d)\)|sym::(\w+)|(?<![\w.])([a-z_]\w*))(?:\s*([-+])\s*(0x[0-9a-f]+|\d+|k\w+)u?)?\)?\s*[,)]')
 LINIT = re.compile(r'^(?:static_cast<u?int32_t>\()?(call\.reg\((\w+)\)|call\.arg\((\d)\)|([a-z_]\w*))(?:\s*([-+])\s*(0x[0-9a-f]+|\d+|k\w+)u?)?\)?$')
 LTYPE_NOTE = re.compile(r'//\s*type: (\w+) (\??\w+)(?: ([-+]?0x[0-9a-f]+))?')
@@ -284,6 +300,31 @@ def fixed_element(addr, size):
     return (element_of(hold[0], addr - hold[1], size), hold) if hold else (None, None)
 
 
+def balanced(t):
+    depth = 0
+    for ch in t:
+        depth += ch in '([' and 1 or (ch in ')]' and -1 or 0)
+        if depth < 0:
+            return False
+    return depth == 0
+
+
+def index_terms_split(expr):
+    """expr's top-level '+' terms ([] when it subtracts)."""
+    depth, terms, cur = 0, [], ''
+    for ch in expr:
+        depth += ch in '([' and 1 or (ch in ')]' and -1 or 0)
+        if ch == '+' and depth == 0:
+            terms.append(cur.strip())
+            cur = ''
+        elif ch == '-' and depth == 0:
+            return []
+        else:
+            cur += ch
+    terms.append(cur.strip())
+    return terms
+
+
 def index_terms(expr, constof, i):
     """sym::X + constants + an index (a term that is no constant): (X's address + the constants), else None."""
     depth, terms, cur = 0, [], ''
@@ -297,10 +338,17 @@ def index_terms(expr, constof, i):
         else:
             cur += ch
     terms.append(cur.strip())
+    flat = []
+    for t in terms:  # (a + b) inside: its terms too
+        if t.startswith('(') and t.endswith(')') and len(index_terms_split(t[1:-1])) > 1 and balanced(t[1:-1]):
+            flat.extend(index_terms_split(t[1:-1]))
+        else:
+            flat.append(t)
+    terms = flat
     base, sym, index = 0, 0, 0
     for t in terms:
         t = re.sub(r'^\((.*)\)$', r'\1', t) if t.count('(') == 1 and t.startswith('(') and t.endswith(')') else t
-        m = re.fullmatch(r'sym::(\w+)', t)
+        m = re.fullmatch(r'sym::(\w+)(?:\.address)?', t)
         v = None
         if m and m[1] in SYMS:
             v = SYMS[m[1]]
@@ -389,6 +437,9 @@ def locals_pass(lines, a, b, at, find, facts, constof, emit, path, routine):
                     if m[1] == n and (m[2] in LAYOUTS or m[2].startswith('?')):
                         f.add((m[2], int(m[3], 16) if m[3] else 0))
             if init:
+                cm = re.fullmatch(r'(?:std::bit_cast|static_cast)<u?int32_t>\((.*)\)', init)
+                if cm and balanced(cm[1]):  # a cast of a pointer: the same value
+                    init = cm[1]
                 m = LINIT.match(init)
                 if m:
                     imm = imm_of(m[5], m[6], s)
@@ -432,7 +483,11 @@ def locals_pass(lines, a, b, at, find, facts, constof, emit, path, routine):
         if el[0] == 'array':
             emit(i, m.start(), 'element<&%s::%s>(%s)' % (el[1], el[2], expr), el[3], el[1])
         else:
-            emit(i, m.start(), 'as<%s>(%s%s)->%s' % (el[1], expr, '' if not el[2] else ' - 0x%x' % el[2], el[3]), el[4], el[1])
+            tm = re.fullmatch(r'\(?(.*?)\)? \+ (0x[0-9a-f]+|\d+)u?', expr)
+            if el[2] and tm and balanced(tm[1]) and int(tm[2], 0) == el[2]:  # (x) + the field's offset: x the element
+                emit(i, m.start(), 'as<%s>(%s)->%s' % (el[1], tm[1], el[3]), el[4], el[1])
+            else:
+                emit(i, m.start(), 'as<%s>(%s%s)->%s' % (el[1], expr, '' if not el[2] else ' - 0x%x' % el[2], el[3]), el[4], el[1])
         FIXTAB[el[1]] += 1
         return True
 
@@ -444,6 +499,10 @@ def locals_pass(lines, a, b, at, find, facts, constof, emit, path, routine):
                 a0_ = split_args(l[m.end() + 1:end_of_call(l, m.end())])[0]
                 if s.end() != len(a0_) + 2:
                     s = None
+            if not s:  # ((x + k1) + k2): x + (k1 + k2)
+                t2 = LSITE2.match(l[m.end():])
+                if t2 and t2.end() == len(split_args(l[m.end() + 1:end_of_call(l, m.end())])[0]) + 2:
+                    s = Folded(t2, imm_of)
             if m[3] in SIZES and (not s or (s[4] and (s[4], None) and scope(s[4], i) and
                                             (scope(s[4], i)[0], scope(s[4], i)[1]) in lidx)):
                 close = end_of_call(l, m.end())
@@ -451,7 +510,7 @@ def locals_pass(lines, a, b, at, find, facts, constof, emit, path, routine):
                 expr = args[0].strip()
                 if s and s[4]:  # a local indexing a fixed table, plus a constant
                     sc = scope(s[4], i)
-                    imm = imm_of(s[5], s[6], i)
+                    imm = s.imm(i) if isinstance(s, Folded) else imm_of(s[5], s[6], i)
                     if imm is not None and sc[1] != i:
                         fixed_emit(i, m, expr, lidx[(sc[0], sc[1])] + imm)
                     continue
@@ -461,7 +520,7 @@ def locals_pass(lines, a, b, at, find, facts, constof, emit, path, routine):
                 continue
             if not s or (m[3] not in SIZES):
                 continue
-            imm = imm_of(s[5], s[6], i)
+            imm = s.imm(i) if isinstance(s, Folded) else imm_of(s[5], s[6], i)
             if imm is None:
                 continue
             base = s[1]
@@ -492,6 +551,10 @@ def locals_pass(lines, a, b, at, find, facts, constof, emit, path, routine):
                     continue
                 f = value_facts(i, local=s[4])
                 if not f:
+                    ex = split_args(l[m.end() + 1:end_of_call(l, m.end())])[0].strip()
+                    v = index_terms(ex, constof, i)  # an index local plus a fixed table's address
+                    if v is not None and fixed_emit(i, m, ex, v):
+                        continue
                     RAW.append((path, i + 1, routine, l.strip() + '  // local %s: no fact' % s[4]))
                     LOCALS['no fact'] += 1
                     continue
@@ -947,6 +1010,10 @@ def main():
                 es = [e for e in es if not any(o is not e and e[0] <= o[0] and o[1] <= e[1] for o in es)]  # then inner only
                 l = lines[i]
                 for a3, b3, new, cls in sorted(es, reverse=True):
+                    if a3 and (lines[i][a3 - 1].isalnum() or lines[i][a3 - 1] == '_') or \
+                            not re.match(r'(?:\w+::)*(?:call\.(?:read|write)|ld|st)<', lines[i][a3:]):
+                        print('WARN edit not at an access %s:%d [%d:%d] %r -> %r' % (path, i + 1, a3, b3, lines[i][a3:b3], new[:60]))
+                        continue
                     l = l[:a3] + new + l[b3:]
                     total[cls] += 1
                     used.add(cls)

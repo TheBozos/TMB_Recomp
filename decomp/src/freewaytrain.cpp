@@ -5,6 +5,7 @@
 #include <bit>
 using tmb::decomp::sdata;
 #include "tmb/decomp/routine.h"
+#include "records/TheGame.h"
 #include "records/GameData.h"
 #include "records/hierhead.h"
 #include "frames/freewaytrain.h"
@@ -14,6 +15,8 @@ using tmb::decomp::sdata;
 
 namespace sym = tmb::decomp::symbols;
 using tmb::decomp::Call;
+using tmb::decomp::fieldAt;
+using tmb::decomp::records::TheGame;
 using tmb::decomp::element;
 using tmb::decomp::records::GameData;
 using tmb::decomp::records::hierhead;
@@ -62,7 +65,7 @@ TMB_ROUTINE(0x12e300, "addNode__12FreewayTrainiP9_hierhead", leaf, v0)
             else
             {
                 const int32_t game = std::bit_cast<int32_t>(sdata->game);
-                call.write<int32_t>((game + 0x1b0000u) + 0x3ba8u, static_cast<int32_t>(call.arg(2)));
+                fieldAt<&TheGame::trainNode10310>(game + 0x1b3ba8) = std::bit_cast<uint32_t>(static_cast<int32_t>(static_cast<int32_t>(call.arg(2))));
                 // type: a2 hierhead
                 const int32_t value2 = std::bit_cast<int32_t>(as<hierhead>(call.arg(2))->word);
                 const uint32_t product = static_cast<uint32_t>(bozo::mult(call.ctx->hi, call.ctx->lo, ((static_cast<uint32_t>(value2) >> 7) & 0x7ffu), 0x60u));
@@ -92,7 +95,7 @@ TMB_ROUTINE(0x12e300, "addNode__12FreewayTrainiP9_hierhead", leaf, v0)
         else
         {
             const int32_t game = std::bit_cast<int32_t>(sdata->game);
-            call.write<int32_t>((game + 0x1b0000u) + 0x3ba0u, static_cast<int32_t>(call.arg(2)));
+            fieldAt<&TheGame::trainNode10309>(game + 0x1b3ba0) = std::bit_cast<uint32_t>(static_cast<int32_t>(static_cast<int32_t>(call.arg(2))));
             // type: a2 hierhead
             const int32_t value2 = std::bit_cast<int32_t>(as<hierhead>(call.arg(2))->word);
             const uint32_t product = static_cast<uint32_t>(bozo::mult(call.ctx->hi, call.ctx->lo, ((static_cast<uint32_t>(value2) >> 7) & 0x7ffu), 0x60u));

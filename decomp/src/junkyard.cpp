@@ -54,7 +54,7 @@ TMB_ROUTINE(0x144098, "JunkyardAddToSkyList__FP9_hierhead", leaf, v0)
         }
         else
         {
-            call.write<int32_t>(((numSkyObjects << 2) + sym::skyObjects.address), static_cast<int32_t>(call.arg(0)));
+            element<&GameData::skyObjects>(((numSkyObjects << 2) + sym::skyObjects.address)) = std::bit_cast<uint32_t>(static_cast<int32_t>(static_cast<int32_t>(call.arg(0))));
             sdata->NumSkyObjects = static_cast<int32_t>(numSkyObjects + 0x1u);
             call.ret(numSkyObjects + 0x1u);
 
@@ -80,7 +80,7 @@ TMB_ROUTINE(0x144098, "JunkyardAddToSkyList__FP9_hierhead", leaf, v0)
         }
         else
         {
-            call.write<int32_t>(((numSkyObjects << 2) + sym::skyObjects.address), static_cast<int32_t>(value2));
+            element<&GameData::skyObjects>(((numSkyObjects << 2) + sym::skyObjects.address)) = std::bit_cast<uint32_t>(static_cast<int32_t>(static_cast<int32_t>(value2)));
             sdata->NumSkyObjects = static_cast<int32_t>(numSkyObjects + 0x1u);
             call.ret(numSkyObjects + 0x1u);
 

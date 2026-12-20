@@ -24,10 +24,10 @@ TMB_ROUTINE(0x1c4700, "fontSetCharSizesInSubPixels__Fiiiii", leaf, v0)
     const uint32_t arg4 = call.arg(4);
     const uint32_t arg3 = call.arg(3);
     const uint32_t arg0 = call.arg(0);
-    call.write<int16_t>(((call.arg(0) << 5) + 0x504540u) + 0xcu, static_cast<int16_t>((call.arg(2) + call.arg(4))));
-    call.write<int16_t>(((call.arg(0) << 5) + 0x504540u) + 0xeu, static_cast<int16_t>((call.arg(1) + call.arg(3))));
-    call.write<int16_t>(((call.arg(0) << 5) + 0x504540u) + 0x8u, static_cast<int16_t>(call.arg(1)));
-    call.write<int16_t>(((call.arg(0) << 5) + 0x504540u) + 0xau, static_cast<int16_t>(call.arg(2)));
+    as<FontInfo>(((call.arg(0) << 5) + 0x504540u) + 0xcu - 0xc)->lineHeight = static_cast<int16_t>((call.arg(2) + call.arg(4)));
+    as<FontInfo>(((call.arg(0) << 5) + 0x504540u) + 0xeu - 0xe)->advance = static_cast<int16_t>((call.arg(1) + call.arg(3)));
+    as<FontInfo>(((call.arg(0) << 5) + 0x504540u) + 0x8u - 0x8)->charWidth = std::bit_cast<uint16_t>(static_cast<int16_t>(static_cast<int16_t>(call.arg(1))));
+    as<FontInfo>(((call.arg(0) << 5) + 0x504540u) + 0xau - 0xa)->charHeight = std::bit_cast<uint16_t>(static_cast<int16_t>(static_cast<int16_t>(call.arg(2))));
     call.ret(0x504540u);
 
     // The registers the original leaves.
@@ -42,9 +42,9 @@ TMB_ROUTINE(0x1c4790, "fontSetCursorAtPixel__Fiii", leaf, v0)
     const uint32_t arg2 = call.arg(2);
     const uint32_t arg1 = call.arg(1);
     const uint32_t arg0 = call.arg(0);
-    call.write<int16_t>(((call.arg(0) << 5) + 0x504540u) + 0x12u, static_cast<int16_t>((call.arg(2) << 4)));
-    call.write<int16_t>(((call.arg(0) << 5) + 0x504540u) + 0x10u, static_cast<int16_t>((call.arg(1) << 4)));
-    call.write<int16_t>(((call.arg(0) << 5) + 0x504540u) + 0x14u, static_cast<int16_t>((call.arg(1) << 4)));
+    as<FontInfo>(((call.arg(0) << 5) + 0x504540u) + 0x12u - 0x12)->penY = std::bit_cast<uint16_t>(static_cast<int16_t>(static_cast<int16_t>((call.arg(2) << 4))));
+    as<FontInfo>(((call.arg(0) << 5) + 0x504540u) + 0x10u - 0x10)->penX = std::bit_cast<uint16_t>(static_cast<int16_t>(static_cast<int16_t>((call.arg(1) << 4))));
+    as<FontInfo>(((call.arg(0) << 5) + 0x504540u) + 0x14u - 0x14)->lineStartX = std::bit_cast<uint16_t>(static_cast<int16_t>(static_cast<int16_t>((call.arg(1) << 4))));
     call.ret(0x504540u);
 
     // The registers the original leaves.
@@ -57,9 +57,9 @@ TMB_ROUTINE(0x1c4790, "fontSetCursorAtPixel__Fiii", leaf, v0)
 TMB_ROUTINE(0x1c47b8, "fontSetCursorAtSubPixel__Fiii", leaf, v0)
 {
     const uint32_t arg0 = call.arg(0);
-    call.write<int16_t>(((call.arg(0) << 5) + 0x504540u) + 0x12u, static_cast<int16_t>(call.arg(2)));
-    call.write<int16_t>(((call.arg(0) << 5) + 0x504540u) + 0x10u, static_cast<int16_t>(call.arg(1)));
-    call.write<int16_t>(((call.arg(0) << 5) + 0x504540u) + 0x14u, static_cast<int16_t>(call.arg(1)));
+    as<FontInfo>(((call.arg(0) << 5) + 0x504540u) + 0x12u - 0x12)->penY = std::bit_cast<uint16_t>(static_cast<int16_t>(static_cast<int16_t>(call.arg(2))));
+    as<FontInfo>(((call.arg(0) << 5) + 0x504540u) + 0x10u - 0x10)->penX = std::bit_cast<uint16_t>(static_cast<int16_t>(static_cast<int16_t>(call.arg(1))));
+    as<FontInfo>(((call.arg(0) << 5) + 0x504540u) + 0x14u - 0x14)->lineStartX = std::bit_cast<uint16_t>(static_cast<int16_t>(static_cast<int16_t>(call.arg(1))));
     call.ret(0x504540u);
 
     // The registers the original leaves.
@@ -70,7 +70,7 @@ TMB_ROUTINE(0x1c47b8, "fontSetCursorAtSubPixel__Fiii", leaf, v0)
 TMB_ROUTINE(0x1c4380, "fontSetCharWidth__Fii", leaf, v0)
 {
     const uint32_t arg0 = call.arg(0);
-    call.write<int16_t>(((call.arg(0) << 5) + 0x504540u) + 0x4u, static_cast<int16_t>(call.arg(1)));
+    as<FontInfo>(((call.arg(0) << 5) + 0x504540u) + 0x4u - 0x4)->glyphSizeU = std::bit_cast<uint16_t>(static_cast<int16_t>(static_cast<int16_t>(call.arg(1))));
     call.ret(0x504540u);
 
     // The registers the original leaves.
@@ -82,8 +82,8 @@ TMB_ROUTINE(0x1c4400, "fontSetSpacing__Fii", leaf, v0)
 {
     const uint32_t arg0 = call.arg(0);
     const uint32_t arg1 = call.arg(1);
-    const uint16_t value = call.read<uint16_t>(((call.arg(0) << 5) + 0x504540u) + 0x8u);
-    call.write<int16_t>(((call.arg(0) << 5) + 0x504540u) + 0xeu, static_cast<int16_t>((static_cast<uint32_t>(value) + (call.arg(1) << 4))));
+    const uint16_t value = as<FontInfo>(((call.arg(0) << 5) + 0x504540u) + 0x8u - 0x8)->charWidth;
+    as<FontInfo>(((call.arg(0) << 5) + 0x504540u) + 0xeu - 0xe)->advance = static_cast<int16_t>((static_cast<uint32_t>(value) + (call.arg(1) << 4)));
     call.ret((static_cast<uint32_t>(value) + (call.arg(1) << 4)));
 
     // The registers the original leaves.
@@ -100,10 +100,10 @@ TMB_ROUTINE(0x1c46c0, "fontSetCharSizesInPixels__Fiiiii", leaf, v0)
     const uint32_t arg2 = call.arg(2);
     const uint32_t arg3 = call.arg(3);
     const uint32_t arg4 = call.arg(4);
-    call.write<int16_t>(((call.arg(0) << 5) + 0x504540u) + 0xcu, static_cast<int16_t>(((call.arg(2) + call.arg(4)) << 4)));
-    call.write<int16_t>(((call.arg(0) << 5) + 0x504540u) + 0x8u, static_cast<int16_t>((call.arg(1) << 4)));
-    call.write<int16_t>(((call.arg(0) << 5) + 0x504540u) + 0xau, static_cast<int16_t>((call.arg(2) << 4)));
-    call.write<int16_t>(((call.arg(0) << 5) + 0x504540u) + 0xeu, static_cast<int16_t>(((call.arg(1) + call.arg(3)) << 4)));
+    as<FontInfo>(((call.arg(0) << 5) + 0x504540u) + 0xcu - 0xc)->lineHeight = static_cast<int16_t>(((call.arg(2) + call.arg(4)) << 4));
+    as<FontInfo>(((call.arg(0) << 5) + 0x504540u) + 0x8u - 0x8)->charWidth = std::bit_cast<uint16_t>(static_cast<int16_t>(static_cast<int16_t>((call.arg(1) << 4))));
+    as<FontInfo>(((call.arg(0) << 5) + 0x504540u) + 0xau - 0xa)->charHeight = std::bit_cast<uint16_t>(static_cast<int16_t>(static_cast<int16_t>((call.arg(2) << 4))));
+    as<FontInfo>(((call.arg(0) << 5) + 0x504540u) + 0xeu - 0xe)->advance = static_cast<int16_t>(((call.arg(1) + call.arg(3)) << 4));
     call.ret(0x504540u);
 
     // The registers the original leaves.

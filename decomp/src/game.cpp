@@ -72,8 +72,8 @@ TMB_ROUTINE(0x131a00, "GetCameraMaxHeight__7TheGameP8_fvector", leaf, f0)
 TMB_ROUTINE(0x133eb0, "RegisterFodderLock__7TheGameP8_fvector", leaf, v0)
 {
     const uint32_t arg0 = call.arg(0);
-    const int32_t value = call.read<int32_t>((call.arg(0) + 0x1b0000u) + 0x3d70u);
-    call.write<int32_t>((call.arg(0) + 0x1b0000u) + 0x3d70u, static_cast<int32_t>(value + 0x1u));
+    const int32_t value = std::bit_cast<int32_t>(fieldAt<&TheGame::lockOnPointCount>(call.arg(0) + 0x1b3d70));
+    fieldAt<&TheGame::lockOnPointCount>(call.arg(0) + 0x1b3d70) = std::bit_cast<uint32_t>(static_cast<int32_t>(static_cast<int32_t>(value + 0x1u)));
     call.write<int32_t>(((call.arg(0) + 0x1b0000u) + (value << 2)) + 0x3be0u, static_cast<int32_t>(call.arg(1)));
     call.ret(value + 0x1u);
 

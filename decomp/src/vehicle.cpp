@@ -1730,6 +1730,10 @@ TMB_ROUTINE(0x1af338, "vehicleUpdateTurbos__7Vehicle", calls, none)
         call.leave(s4, vehicle + 0x2cd0);
         call.leave(s2, vehicle + 0x2cf0);
         call.move(s3, s6);
+        // type: s2 Vehicle 0x2cf0
+        // type: s3 Vehicle 0x203c
+        // type: s4 Vehicle 0x2cd0
+        // type: s5 Vehicle 0x2c50
         as<VehicleVehicleUpdateTurbosFrame>(call.sp())->matrixPtr = call.reg(v0);
         call.leave(v1, as<Vehicle>(vehicle)->padDriveByte3);
     }

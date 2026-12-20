@@ -58,6 +58,7 @@ TMB_ROUTINE(0x1c12a0, "find__t8_Rb_tree5ZUsZt4pair2ZCUsZUsZt10_Select1st1Zt4pair
             return;
     }
 done:
+    // type: a0 RbTreeIterator
     as<FindFrame>(call.sp())->candidate = call.reg(a3);
     as<FindFrame>(call.sp())->header = call.reg(a1);
     if (call.reg64(a3) == call.reg64(a1))

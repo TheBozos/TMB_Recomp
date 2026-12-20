@@ -65,6 +65,7 @@ TMB_ROUTINE(0x200cf0, "audioDecBeginPut__FP8AudioDecPPUcPiT1T2", leaf, v0)
     }
     else
     {
+        // type: a0 AudioDec
         const int32_t value2 = call.read<int32_t>(call.arg(0) + 0x2cu);
         call.write<int32_t>(call.arg(2), static_cast<int32_t>((0x28u - value2)));
         call.write<int32_t>(call.arg(1), static_cast<int32_t>((call.arg(0) + value2 + 0x4u)));

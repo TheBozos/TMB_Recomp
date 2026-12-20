@@ -292,6 +292,7 @@ TMB_ROUTINE(0x1818f0, "evaluateStreamState__19AmbientSoundManagerP14StreamingSou
         }
         else
         {
+            // type: a1 StreamingSound
             call.write<int32_t>((call.arg(0) + (value2 << 3)) + 0x3cu, 1);
             call.write<int32_t>(call.arg(1) + 0x14u, -1);
             call.ret((call.arg(0) + (value2 << 3)));
@@ -391,6 +392,7 @@ TMB_ROUTINE(0x186a48, "findApproachingSpeed__FP8_fvectorPiPf", calls, none)
             return;
     }
     const uint32_t distance = call.reg(s0);
+    // type: distance FloatCell
     f[1] = call.read<uint32_t>(distance);
     f[2] = call.read<uint32_t>(kScale);
     f[1] = bozo::fsub(ctx, f[1], f[0]);
@@ -1262,6 +1264,7 @@ namespace
             if (static_cast<int32_t>(volume) > 0)
             {
                 const uint32_t handle = call.reg(s0) + field;
+                // type: handle SoundHandleSlot
                 call.leave(v0, 0xffffffffu);
                 call.leave(a3, as<SoundJ_sweettoothFoldFrame>(sp)->pan);
                 call.leave(t2, soundJ_kPlayCB);
@@ -2165,6 +2168,7 @@ TMB_ROUTINE(0x1765a8, "initPhoneSound__10PhoneSoundifff", calls, none)
         // type: self PhoneSound
         const uint32_t word = self + (index << 2);
         const uint32_t position = self + (index << 4);
+        // type: position FVector -0x60
         call.leave(a1, position);
         call.write<uint32_t>(word, 0);
         call.leave(v0, word);
@@ -2499,6 +2503,7 @@ TMB_ROUTINE(0x1869c0, "soundPlayVAGCB__FUiUl", leaf, none)
         a0 = 4, a1 = 5
     };
     call.leave(a1, call.reg(a1));
+    // type: a1 SoundHandleSlot
     call.write<uint32_t>(call.reg(a1), call.reg(a0));
 }
 TMB_WAITS(0x1869c0);
@@ -2511,6 +2516,7 @@ TMB_ROUTINE(0x1869d0, "soundPlayCB__FUiUl", leaf, none)
         a0 = 4, a1 = 5
     };
     call.leave(a1, call.reg(a1));
+    // type: a1 SoundHandleSlot
     call.write<uint32_t>(call.reg(a1), call.reg(a0));
 }
 TMB_WAITS(0x1869d0);
@@ -2685,12 +2691,14 @@ TMB_ROUTINE(0x1869e0, "soundStopSound__FPUi", calls, none)
     {
         call.open64(0x20, {{s0, 0}, {ra, 0x10}});
         call.move(s0, a0);
+        // type: s0 SoundHandleSlot
         call.leave(a0, call.read<uint32_t>(call.reg(s0)));
         if (call.callGuest(8, soundK_kStopSound, kStopped))
             return;
     }
     else if (call.from != kStopped)
         return;
+    // type: s0 SoundHandleSlot
     call.write<uint32_t>(call.reg(s0), 0);
     call.close64(0x20, {{ra, 0x10}, {s0, 0}});
 }
@@ -2759,6 +2767,7 @@ TMB_ROUTINE(0x186a10, "terminateLoop__FPUi", calls, none)
         v0 = 2, v1 = 3, a0 = 4, a1 = 5
     };
     call.move(a1, a0);
+    // type: a1 SoundHandleSlot
     call.leave(v0, 0xffffffffu);
     const int32_t handle = call.read<int32_t>(call.reg(a1));
     call.leave(v1, static_cast<uint32_t>(handle));
@@ -4499,6 +4508,7 @@ TMB_ROUTINE(0x185cb0, "updateErrantLoops__17ErrantLoopManager", calls, none)
     {
         {
             const uint32_t loop = as<ErrantLoopManager>(call.reg(s0))->loops[0];
+            // type: loop SoundHandleSlot
             call.leave(a0, loop);
             if (loop == 0)
             {
@@ -4727,6 +4737,7 @@ TMB_ROUTINE(0x181928, "evaluateSFXState__19AmbientSoundManagerP17SFXStreamingSou
         return;
     call.leave(v1, 1);
     call.leave(v0, self + (slot << 3));
+    // type: v0 StreamVoiceSlot -0x3c
     call.write<uint32_t>(call.reg(v0) + 0x3c, 1);
     call.write<int32_t>(sfx + 0x14, -1);
 }
@@ -6556,6 +6567,7 @@ namespace
         const uint32_t frame = call.sp();
         const uint32_t self = call.reg(s0);
         const uint32_t handleAt = self + u.field;
+        // type: handleAt SoundHandleSlot
         const int32_t volume = as<Draj_loopAfterMixFrame>(frame)->volume;
         call.leave(a2, static_cast<uint32_t>(volume));
         bool audible = volume > 0;
@@ -7094,6 +7106,7 @@ TMB_ROUTINE(0x16a9e8, "playFodderCarDiesScreamSound__12VehicleSoundP8_fvector", 
             call.leave(a1, 3);
             call.leave64(v0, bozo::mult(call.ctx->hi, call.ctx->lo, call.reg(v1), 0x50));
             const uint32_t stream = call.reg(v0) + game + kStreams;
+            // type: stream StreamingSound
             call.leave(v1, stream);
             call.write<uint64_t>(stream + 0x30, call.reg64(a0));
             call.leave64(v0, call.read<uint64_t>(call.reg(s1) + 0x8));
@@ -7149,6 +7162,7 @@ namespace
         using namespace draj_reg;
         const uint32_t frame = call.sp();
         const uint32_t handleAt = call.reg(s0) + loop.field;
+        // type: handleAt SoundHandleSlot
         const int32_t volume = as<Draj_levelLoopAfterMixFrame>(frame)->volume;
         call.leave(a2, static_cast<uint32_t>(volume));
         const uint32_t handle = call.read<uint32_t>(handleAt);
@@ -11880,9 +11894,9 @@ TMB_ROUTINE(0x17d988, "playClapperSound__Fv", calls, none)
     call.leave(a2, fieldAt<&ShellInfo::level>(call.reg(a0) + 0x2354));
     call.leave(v1, 0x400);
     call.leave(v0, call.reg(a1) << 5);
-    call.write<uint32_t>(call.reg(fp) + 0x10, call.reg(v1));
+    as<PlayClapperSoundFrame>(call.reg(fp))->volume = call.reg(v1);
     call.leave(v0, call.reg(v0) >> 3);
-    call.write<uint32_t>(call.reg(fp) + 0x14, 0);
+    as<PlayClapperSoundFrame>(call.reg(fp))->pan = 0;
     call.leave(v0, call.reg(v0) + 0xf);
     call.leave(a0, 0);
     call.leave(v0, call.reg(v0) >> 4);
@@ -11891,8 +11905,8 @@ TMB_ROUTINE(0x17d988, "playClapperSound__Fv", calls, none)
     call.move(t1, sp);
     if (static_cast<int64_t>(call.reg64(a1)) <= 0)
         goto noneToClear;
-    call.leave(a3, call.reg(fp) + 0x10);
-    call.leave(t0, call.reg(fp) + 0x14);
+    call.leave(a3, call.reg(fp) + offsetof(PlayClapperSoundFrame, volume));
+    call.leave(t0, call.reg(fp) + offsetof(PlayClapperSoundFrame, pan));
     call.leave(v0, call.reg(a0) << 2);
 clear:
     call.leave(v1, 0x150000);
@@ -11915,8 +11929,8 @@ clear:
     call.leave(v0, 1);
     goto level;
 noneToClear:
-    call.leave(a3, call.reg(fp) + 0x10);
-    call.leave(t0, call.reg(fp) + 0x14);
+    call.leave(a3, call.reg(fp) + offsetof(PlayClapperSoundFrame, volume));
+    call.leave(t0, call.reg(fp) + offsetof(PlayClapperSoundFrame, pan));
     call.leave(v0, 1);
 level:
     {
@@ -11988,7 +12002,7 @@ mixListeners:
     call.leave(a2, 0x3e8);
     if (call.callGuest(8, kCalcDualMonoMixVolPan, kListenersMixed)) return;
 listenersMixed:
-    call.leave(a2, call.read<uint32_t>(call.reg(fp) + 0x10));
+    call.leave(a2, as<PlayClapperSoundFrame>(call.reg(fp))->volume);
     goto play;
 otherLevel:
     call.leave(at, 0x41f00000); // 30.0f
@@ -12003,13 +12017,13 @@ otherLevel:
     call.leave(t1, 0);
     if (call.callGuest(8, kCalcDualMonoMixVolPan, kAllMixed)) return;
 allMixed:
-    call.leave(a2, call.read<uint32_t>(call.reg(fp) + 0x10));
+    call.leave(a2, as<PlayClapperSoundFrame>(call.reg(fp))->volume);
 play:
     call.leave(a0, sdata->gLevelBank);
     if (static_cast<int64_t>(call.reg64(a2)) <= 0)
         goto played;
     call.leave(a1, 0);
-    call.leave(a3, call.read<uint32_t>(call.reg(fp) + 0x14));
+    call.leave(a3, as<PlayClapperSoundFrame>(call.reg(fp))->pan);
     call.leave(t0, 0);
     call.leave(t1, 0);
     if (call.callGuest(8, kSndPlaySoundVolPanPMPBA, kPlayed)) return;
@@ -12347,7 +12361,7 @@ mix:
     call.leave64(t0, call.reg64(fp) | 0x4ull);
     if (call.callGuest(8, kCalcDualMonoMixVolPan, kMixed)) return;
 mixed:
-    call.leave(a2, call.read<uint32_t>(call.reg(fp)));
+    call.leave(a2, as<BlimpSoundUpdateBlimpSoundFrame>(call.reg(fp))->volume);
     if (static_cast<int64_t>(call.reg64(a2)) <= 0)
     {
         call.leave(v1, as<BlimpSound>(call.reg(s0))->loopHandle);
@@ -12368,14 +12382,14 @@ mixed:
     call.leave(t2, 0x180000);
     if (call.reg64(v0) != call.reg64(a1))
         goto otherSound;
-    call.leave(a3, call.read<uint32_t>(call.reg(fp) + 4));
+    call.leave(a3, as<BlimpSoundUpdateBlimpSoundFrame>(call.reg(fp))->pan);
     call.leave(a0, sdata->gLevelBank);
     call.leave(t2, call.reg(t2) + 0x69d0);
     call.move(t3, s0);
     call.leave(a1, 0xa);
     goto start;
 otherSound:
-    call.leave(a3, call.read<uint32_t>(call.reg(fp) + 4));
+    call.leave(a3, as<BlimpSoundUpdateBlimpSoundFrame>(call.reg(fp))->pan);
     call.leave(a0, sdata->gLevelBank);
     call.leave(t2, call.reg(t2) + 0x69d0);
     call.move(t3, s0);
@@ -12391,7 +12405,7 @@ playing:
     call.leave64(v0, call.reg64(v0) | 0xffffull);
     if (call.reg64(a0) == call.reg64(v0))
         goto done;
-    call.leave(a3, call.read<uint32_t>(call.reg(fp) + 4));
+    call.leave(a3, as<BlimpSoundUpdateBlimpSoundFrame>(call.reg(fp))->pan);
     if (call.reg64(a0) == 0)
         goto done;
     call.leave(a1, 5);
@@ -14093,8 +14107,8 @@ fansOn:
         goto done;
     call.leave(s1, 0xffff0000);
     call.leave(s3, 0);
-    call.leave(s6, call.reg(fp) + 0x60);
-    call.leave(s5, call.reg(fp) + 0x64);
+    call.leave(s6, call.reg(fp) + offsetof(FanSoundUpdateFanSoundFrame, volume));
+    call.leave(s5, call.reg(fp) + offsetof(FanSoundUpdateFanSoundFrame, pan));
     call.leave64(s1, call.reg64(s1) | 0xffffull);
     call.leave(s7, 0x180000);
     call.move(s2, fp);
@@ -14107,7 +14121,7 @@ fan:
     call.move(t1, s4);
     if (call.callGuest(8, kCalcDualMonoMixVolPan, kMixed)) return;
 mixed:
-    call.leave(a2, call.read<uint32_t>(call.reg(fp) + 0x60));
+    call.leave(a2, as<FanSoundUpdateFanSoundFrame>(call.reg(fp))->volume);
     if (static_cast<int64_t>(call.reg64(a2)) <= 0)
     {
         call.leave(v0, element<&FanSound::fanLoop>(call.reg(s0)));
@@ -14120,7 +14134,7 @@ mixed:
     element<&FanSound::fanLoop>(call.reg(s0)) = call.reg(s1);
     call.leave(a0, sdata->gLevelBank);
     call.leave(t0, 0);
-    call.leave(a3, call.read<uint32_t>(call.reg(fp) + 0x64));
+    call.leave(a3, as<FanSoundUpdateFanSoundFrame>(call.reg(fp))->pan);
     call.leave(t1, 0);
     call.leave(t2, call.reg(s7) + 0x69d0);
     call.move(t3, s0);
@@ -14134,7 +14148,7 @@ playing:
         call.leave(s3, call.reg(s3) + 1);
         goto next;
     }
-    call.leave(a3, call.read<uint32_t>(call.reg(fp) + 0x64));
+    call.leave(a3, as<FanSoundUpdateFanSoundFrame>(call.reg(fp))->pan);
     if (call.reg64(a0) == 0)
         goto stopped;
     call.leave(a1, 0xd);
@@ -14294,6 +14308,7 @@ phones:
     call.leave(s4, call.reg(s2) + 0x28);
     call.leave(s6, 9);
 phone:
+    // type: s0 SoundHandleSlot
     call.leave(v1, element<&PhoneSound::phoneOn>(call.reg(s4)));
     call.leave(v0, 1);
     if (call.reg64(v1) != call.reg64(v0))
@@ -14312,6 +14327,7 @@ phone:
     call.leave(t1, 0);
     if (call.callGuest(8, kCalcDualMonoMixVolPan, kRingMixed)) return;
 ringMixed:
+    // type: s0 SoundHandleSlot
     call.leave(a2, as<PhoneSoundUpdatePhoneSoundFrame>(call.sp())->volume);
     if (static_cast<int64_t>(call.reg64(a2)) <= 0)
     {
@@ -14366,6 +14382,7 @@ silencedStopped:
     call.leave(s0, call.reg(s0) + 4);
     goto next;
 notRinging:
+    // type: s0 SoundHandleSlot
     {
         const bool c = call.reg64(v0) != 0;
         call.leave(v0, call.read<uint32_t>(call.reg(s0)));
@@ -14735,11 +14752,11 @@ TMB_ROUTINE(0x172a70, "updateTrainSound__10TrainSoundi", calls, none)
     call.move(s0, a0);
     call.leave(a0, 0);
     call.leave(t3, sdata->game);
-    call.write<uint32_t>(call.reg(fp) + 0x10, 0);
+    as<TrainSoundUpdateTrainSoundFrame>(call.reg(fp))->volume = 0;
     call.leave(v0, call.reg(t3) + call.reg(v0));
     // type: v0 TheGame 0x150000
     call.leave(v1, element<&TheGame::camera>(call.reg(v0) - 0x3f30).viewCount);
-    call.write<uint32_t>(call.reg(fp) + 0x14, 0);
+    as<TrainSoundUpdateTrainSoundFrame>(call.reg(fp))->pan = 0;
     call.leave(v0, call.reg(v1) << 5);
     call.leave(v0, call.reg(v0) >> 3);
     call.leave(v0, call.reg(v0) + 0xf);
@@ -14776,11 +14793,11 @@ noneToClear:
     f[1] = call.read<uint32_t>(call.reg(a2) + 0x30);
 position:
     call.leave(v0, 1);
-    call.write<uint32_t>(call.reg(fp), f[1]);
+    as<TrainSoundUpdateTrainSoundFrame>(call.reg(fp))->positionX = f[1];
     f[0] = call.read<uint32_t>(call.reg(a2) + 0x34);
-    call.write<uint32_t>(call.reg(fp) + 4, f[0]);
+    as<TrainSoundUpdateTrainSoundFrame>(call.reg(fp))->positionY = f[0];
     f[1] = call.read<uint32_t>(call.reg(a2) + 0x38);
-    call.write<uint32_t>(call.reg(fp) + 8, f[1]);
+    as<TrainSoundUpdateTrainSoundFrame>(call.reg(fp))->positionZ = f[1];
     if (call.reg64(a1) != call.reg64(v0))
         goto stopped;
     call.leave(a0, sdata->shell);
@@ -14801,8 +14818,8 @@ position:
     if (static_cast<int64_t>(call.reg64(v1)) <= 0)
         goto noListeners;
     call.leave(t2, 0x480000);
-    call.leave(a3, call.reg(fp) + 0x10);
-    call.leave(t0, call.reg(fp) + 0x14);
+    call.leave(a3, call.reg(fp) + offsetof(TrainSoundUpdateTrainSoundFrame, volume));
+    call.leave(t0, call.reg(fp) + offsetof(TrainSoundUpdateTrainSoundFrame, pan));
     call.leave(v0, call.reg(t2) + 0x6170);
     // type: v0 GameData 0x251470
     // gCurrentId1;
@@ -14841,25 +14858,25 @@ nextListener:
     call.move(a0, fp);
     goto mixListeners;
 noListeners:
-    call.leave(a3, call.reg(fp) + 0x10);
-    call.leave(t0, call.reg(fp) + 0x14);
+    call.leave(a3, call.reg(fp) + offsetof(TrainSoundUpdateTrainSoundFrame, volume));
+    call.leave(t0, call.reg(fp) + offsetof(TrainSoundUpdateTrainSoundFrame, pan));
     call.move(a0, fp);
 mixListeners:
     call.leave(a1, 0x320);
     call.leave(a2, 0x708);
     if (call.callGuest(8, kCalcDualMonoMixVolPan, kListenersMixed)) return;
 listenersMixed:
-    call.leave(a2, call.read<uint32_t>(call.reg(fp) + 0x10));
+    call.leave(a2, as<TrainSoundUpdateTrainSoundFrame>(call.reg(fp))->volume);
     goto mixed;
 otherLevel:
     call.leave(a1, 0x320);
     call.leave(a2, 0x708);
-    call.leave(a3, call.reg(fp) + 0x10);
-    call.leave(t0, call.reg(fp) + 0x14);
+    call.leave(a3, call.reg(fp) + offsetof(TrainSoundUpdateTrainSoundFrame, volume));
+    call.leave(t0, call.reg(fp) + offsetof(TrainSoundUpdateTrainSoundFrame, pan));
     call.leave(t1, 0);
     if (call.callGuest(8, kCalcDualMonoMixVolPan, kAllMixed)) return;
 allMixed:
-    call.leave(a2, call.read<uint32_t>(call.reg(fp) + 0x10));
+    call.leave(a2, as<TrainSoundUpdateTrainSoundFrame>(call.reg(fp))->volume);
 mixed:
     if (static_cast<int64_t>(call.reg64(a2)) <= 0)
     {
@@ -14872,7 +14889,7 @@ mixed:
         goto playing;
     call.leave(v0, 0xffff0000);
     call.leave64(v0, call.reg64(v0) | 0xffffull);
-    call.leave(a3, call.read<uint32_t>(call.reg(fp) + 0x14));
+    call.leave(a3, as<TrainSoundUpdateTrainSoundFrame>(call.reg(fp))->pan);
     call.leave(a0, sdata->gLevelBank);
     call.leave(t2, call.reg(t2) + 0x69d0);
     as<TrainSound>(call.reg(s0))->loopHandle = call.reg(v0);
@@ -14888,7 +14905,7 @@ playing:
     call.leave64(v0, call.reg64(v0) | 0xffffull);
     if (call.reg64(a0) == call.reg64(v0))
         goto done;
-    call.leave(a3, call.read<uint32_t>(call.reg(fp) + 0x14));
+    call.leave(a3, as<TrainSoundUpdateTrainSoundFrame>(call.reg(fp))->pan);
     if (call.reg64(a0) == 0)
         goto done;
     call.leave(a1, 5);
@@ -22815,6 +22832,7 @@ scanContacts:
 scanContact:
     // type: a3 Vehicle
     call.leave(v1, call.reg(a3) + call.reg(a0));
+    // type: v1 HitResult
     call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(call.read<uint8_t>(call.reg(v1) + 0x30))));
     if (call.reg64(v0) == 0)
     {
@@ -35673,6 +35691,7 @@ TMB_ROUTINE(0x16e9a8, "playVehicleEngine__12VehicleSoundPUi12_engineRange", call
     default:
         return;
     }
+    // type: a1 SoundHandleSlot
     call.leave(v1, as<VehicleSound>(call.reg(a0))->soundVehicle);
     // type: v1 Vehicle
     call.leave(v0, 0x100);
@@ -47734,6 +47753,7 @@ streamCopyFirst:
     call.leave(v0, call.reg(v0) + call.reg(s1));
     // type: v0 TheGame 0x1b30e0
 streamCopy:
+    // type: v0 StreamingSound
     call.write<uint64_t>(call.reg(v0) + 0x30, call.reg64(a0));
     // type: a1 Vehicle
     call.leave64(v1, call.read<uint64_t>(call.reg(a1) + 0x1d8)); // block copy
@@ -48384,6 +48404,7 @@ fenceLoop:
     // type: a3 Vehicle
     call.leave(v0, static_cast<int64_t>(call.reg64(a1)) < static_cast<int64_t>(call.reg64(s7)));
     call.leave(v1, call.reg(a3) + call.reg(a0));
+    // type: v1 HitResult
     if (call.reg64(v0) == 0)
         goto axleCheck;
     call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(call.read<uint8_t>(call.reg(v1) + 0x30))));

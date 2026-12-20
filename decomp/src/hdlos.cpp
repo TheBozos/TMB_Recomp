@@ -774,6 +774,7 @@ yStep:
     f[21] = call.read<uint32_t>(call.reg(s1) - 0x4764);
     if (!bozo::fcond(ctx))
         goto walk;
+    // type: v1 FVector
     f[12] = call.read<uint32_t>(call.reg(v1) + 4);
     f[0] = std::bit_cast<uint32_t>(as<HierCollisionGrid>(call.reg(v0))->minY);
     f[1] = std::bit_cast<uint32_t>(as<HierCollisionGrid>(call.reg(v0))->cellSize);

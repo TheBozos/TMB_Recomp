@@ -65,6 +65,7 @@ TMB_ROUTINE(0x151550, "GetNumWeapons__8Launcher", calls, none)
     constexpr uint32_t kLoop = 0x151560;
     if (call.from == 0)
     {
+        // type: a0 Launcher
         call.leave(a0, call.reg(a0) + 0x188);
         call.leave(a1, 0);
         call.leave(v1, 7);
@@ -2895,6 +2896,7 @@ haveTarget:
     call.leave(s3, call.sp() + offsetof(LauncherGetLockOnFrame, pitch));
     call.leave(s5, 0x1b0000);
 point:
+    // type: a0 TheGame
     call.leave(s2, call.reg(s1) << 2);
     call.leave(v0, call.reg(a0) + call.reg(s5));
     f[5] = as<Vehicle>(call.reg(s0))->positionWord;
@@ -11224,6 +11226,7 @@ kindE0StartedFa:
     call.leave(v0, call.reg(s1) << 2);
     call.leave(v0, call.reg(s2) + call.reg(v0));
     call.leave(v1, as<Launcher>(call.reg(v0) - 0x4)->weaponNode[1]);
+    // type: v1 hierswitch
     call.leave(a0, call.read<uint8_t>((call.reg(v1) + 8)));
     call.leave(v0, 5);
     if (call.reg64(a0) != 0)

@@ -1348,6 +1348,7 @@ addChild:
 entryMade:
     // type: s3 CdFileSystemEntry
     call.leave(v0, call.reg(s1) + call.reg(t0));
+    // type: v0 IsoDirRecord
     if (call.reg64(s0) == 0)
         goto nextRecord;
     call.leave64(v1, call.reg64(s4) << 32);
@@ -1381,6 +1382,7 @@ entryMade:
     as<FileMakeDirTreeFrame>(call.sp())->nextQueueSlot = call.reg(v0);
 copyName:
     call.leave(v1, call.reg(fp) + call.reg(t0));
+    // type: v1 IsoDirRecord 0x20
     call.leave(v0, call.read<uint8_t>(call.reg(v1)));
     call.leave(a2, 0);
     if (call.reg64(v0) == 0)
@@ -1440,9 +1442,11 @@ reserved:
     call.leave(s3, call.reg(s3) + 0x20);
 nextRecord:
     call.leave(v0, call.reg(s1) + call.reg(t0));
+    // type: v0 IsoDirRecord
     call.leave(v1, call.read<uint8_t>(call.reg(v0)));
     call.leave(s1, call.reg(s1) + call.reg(v1));
     call.leave(v0, call.reg(s1) + call.reg(t0));
+    // type: v0 IsoDirRecord
     call.leave(v1, call.read<uint8_t>(call.reg(v0)));
     call.leave(a0, call.reg(s1) + 2);
     if (call.reg64(v1) != 0)

@@ -1150,6 +1150,7 @@ TMB_ROUTINE(0x101348, "aiInitWeapons__7Vehicle", calls, none)
         if (!rolled)
         {
             call.leave(a0, 11);
+            // type: a2 AiRecord
             const uint32_t slot = call.reg(a2) + call.reg(v0);
             call.leave(v1, slot);
             call.leave(a1, 13);

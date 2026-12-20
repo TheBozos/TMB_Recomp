@@ -3,6 +3,7 @@
 #include "smalldata.h"
 using tmb::decomp::sdata;
 #include "tmb/decomp/routine.h"
+#include "frames/cc6caaaa_ii.h"
 #include "records/GameData.h"
 #include "bozo/recomp.h"
 #include "tmb/decomp/lifted.h"
@@ -11,6 +12,7 @@ using tmb::decomp::sdata;
 
 namespace sym = tmb::decomp::symbols;
 using tmb::decomp::Call;
+using namespace tmb::decomp::frames;
 using tmb::decomp::element;
 using tmb::decomp::as;
 using tmb::decomp::records::GameData;
@@ -53,15 +55,15 @@ TMB_ROUTINE(0x202160, "iLoadbarCB__Fi", calls, none)
     }
     call.open64(0x30, {{ra, 0x20}, {fp, 0x10}});
     call.move(fp, sp);
-    call.write<uint32_t>(call.reg(fp), call.reg(a0));
+    as<ILoadbarCBFrame>(call.reg(fp))->channel = call.reg(a0);
     if (call.callGuest(8, kGetLoadbarPacket, kHavePacket))
         return;
 havePacket:
-    call.write<uint32_t>(call.reg(fp) + 4, call.reg(v0));
+    as<ILoadbarCBFrame>(call.reg(fp))->packet = call.reg(v0);
     call.leave(at, 0x10010000);
     if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x202184))
         tmb::decomp::lifted::st<uint32_t>(call, (call.reg(at) - 0x5fe0), 0); // D2_QWC
-    call.leave(v0, call.read<uint32_t>(call.reg(fp) + 4));
+    call.leave(v0, as<ILoadbarCBFrame>(call.reg(fp))->packet);
     call.leave(at, 0x10010000);
     if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x202190))
         tmb::decomp::lifted::st<uint32_t>(call, (call.reg(at) - 0x5fd0), call.reg(v0)); // D2_TADR
@@ -160,11 +162,11 @@ TMB_ROUTINE(0x202238, "updateBarVSyncCallback__Fi", calls, none)
     }
     call.open64(0x40, {{ra, 0x30}, {fp, 0x20}});
     call.move(fp, sp);
-    call.write<uint32_t>(call.reg(fp), call.reg(a0));
+    as<UpdateBarVSyncCallbackFrame>(call.reg(fp))->cause = call.reg(a0);
     call.leave(v0, 0x4e0000);
     call.leave(v0, element<&GameData::loadbarBuf>(sym::loadbarBuf).qwordCount);
-    call.write<uint32_t>(call.reg(fp) + 4, call.reg(v0));
-    call.leave(v1, call.read<uint32_t>(call.reg(fp) + 4));
+    as<UpdateBarVSyncCallbackFrame>(call.reg(fp))->qwordCount = call.reg(v0);
+    call.leave(v1, as<UpdateBarVSyncCallbackFrame>(call.reg(fp))->qwordCount);
     call.leave(v0, call.reg(v1) - 0x2);
     call.move(v1, v0);
     call.leave(v0, call.reg(v1) << 4);
@@ -172,8 +174,8 @@ TMB_ROUTINE(0x202238, "updateBarVSyncCallback__Fi", calls, none)
     call.leave(v1, call.reg(v1) - 0x11d0); // loadbarBuf
     call.leave(v0, call.reg(v0) + call.reg(v1));
     call.leave(v1, call.read<uint32_t>(call.reg(v0)));
-    call.write<uint32_t>(call.reg(fp) + 8, call.reg(v1));
-    call.leave(v1, call.read<uint32_t>(call.reg(fp) + 4));
+    as<UpdateBarVSyncCallbackFrame>(call.reg(fp))->lastWord0 = call.reg(v1);
+    call.leave(v1, as<UpdateBarVSyncCallbackFrame>(call.reg(fp))->qwordCount);
     call.leave(v0, call.reg(v1) - 0x2);
     call.move(v1, v0);
     call.leave(v0, call.reg(v1) << 4);
@@ -181,11 +183,11 @@ TMB_ROUTINE(0x202238, "updateBarVSyncCallback__Fi", calls, none)
     call.leave(v1, call.reg(v1) - 0x11d0); // loadbarBuf
     call.leave(v0, call.reg(v0) + call.reg(v1));
     call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0xc));
-    call.write<uint32_t>(call.reg(fp) + 0xc, call.reg(v1));
+    as<UpdateBarVSyncCallbackFrame>(call.reg(fp))->lastWord3 = call.reg(v1);
     call.leave(v1, 0x4e0000);
     call.leave(v1, call.reg(v1) - 0x11d0); // loadbarBuf
     call.leave(v0, call.reg(v1) - 0x10);
-    call.leave(v1, call.read<uint32_t>(call.reg(fp) + 4));
+    call.leave(v1, as<UpdateBarVSyncCallbackFrame>(call.reg(fp))->qwordCount);
     call.move(a0, v1);
     call.leave(v1, call.reg(a0) << 4);
     call.leave(v0, call.reg(v0) + call.reg(v1));
@@ -194,7 +196,7 @@ TMB_ROUTINE(0x202238, "updateBarVSyncCallback__Fi", calls, none)
     call.leave64(v0, call.reg64(v0) & call.reg64(v1));
     call.leave(v1, kUncached);
     call.leave64(v0, call.reg64(v0) | call.reg64(v1));
-    call.write<uint32_t>(call.reg(fp) + 0x10, call.reg(v0));
+    as<UpdateBarVSyncCallbackFrame>(call.reg(fp))->lastQwUncached = call.reg(v0);
     call.leave(v0, 1);
     call.leave(v1, 0x500000);
     call.leave(v1, sdata->evenOdd);
@@ -204,12 +206,12 @@ TMB_ROUTINE(0x202238, "updateBarVSyncCallback__Fi", calls, none)
     call.leave(a0, 0);
      if (call.callGuest(8, kViewGetDb, kGotDb)) return;
 gotDb:
-    call.write<uint32_t>(call.reg(fp) + 0x14, call.reg(v0));
+    as<UpdateBarVSyncCallbackFrame>(call.reg(fp))->db = call.reg(v0);
     call.leave(a0, 0);
     call.leave(a1, 0);
      if (call.callGuest(8, kSceGsSyncPath, kSynced)) return;
 synced:
-    call.leave(a0, call.read<uint32_t>(call.reg(fp) + 0x14));
+    call.leave(a0, as<UpdateBarVSyncCallbackFrame>(call.reg(fp))->db);
     call.leave(a1, 0x500000);
     call.leave(a1, sdata->evenOdd);
     call.leave(a2, 0);
@@ -217,7 +219,7 @@ synced:
      if (call.callGuest(8, kIeGsSwapDBuffDc, kSwapped)) return;
 swapped:
     call.leave(a0, 0);
-    call.leave(a1, call.read<uint32_t>(call.reg(fp) + 0x14));
+    call.leave(a1, as<UpdateBarVSyncCallbackFrame>(call.reg(fp))->db);
     call.leave(a2, 0x500000);
     call.leave(a2, sdata->evenOdd);
     call.leave(a3, 0x500000);
@@ -229,7 +231,7 @@ offsetSet:
     call.leave(a1, 0);
      if (call.callGuest(8, kSceGsSyncPath, kSend)) return;
 send:
-    call.leave(v0, call.read<uint32_t>(call.reg(fp) + 4));
+    call.leave(v0, as<UpdateBarVSyncCallbackFrame>(call.reg(fp))->qwordCount);
     call.leave(at, 0x10010000);
     if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x202364))
         tmb::decomp::lifted::st<uint32_t>(call, kD2Qwc, call.reg(v0));
@@ -267,13 +269,13 @@ sent:
     call.leave(at, 0x500000);
     sdata->globalPercentDone = call.reg(v0);
 percent:
-    call.leave(v0, call.read<uint32_t>(call.reg(fp) + 0x10));
+    call.leave(v0, as<UpdateBarVSyncCallbackFrame>(call.reg(fp))->lastQwUncached);
     call.leave(v1, 0x500000);
     call.leave(v1, sdata->globalPercentDone);
-    call.leave(a0, call.read<uint32_t>(call.reg(fp) + 0xc));
+    call.leave(a0, as<UpdateBarVSyncCallbackFrame>(call.reg(fp))->lastWord3);
     call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(v1), call.reg(a0)));
     call.leave(a0, static_cast<uint32_t>(static_cast<int32_t>(call.reg(v1)) >> 6));
-    call.leave(v1, call.read<uint32_t>(call.reg(fp) + 8));
+    call.leave(v1, as<UpdateBarVSyncCallbackFrame>(call.reg(fp))->lastWord0);
     call.leave(a0, call.reg(v1) + call.reg(a0));
     call.write<uint32_t>(call.reg(v0), call.reg(a0));
     call.leave(v0, 0);

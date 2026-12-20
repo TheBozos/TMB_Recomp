@@ -335,6 +335,7 @@ TMB_ROUTINE(0x1134b8, "DetachCamera__6CameraiP8_fvector", calls, none)
         [[fallthrough]];
     }
     case kTurned:
+        // type: s2 HierCsPool
         call.write<uint32_t>(call.reg(s2) + 0x64, 0);
         call.leave(a0, call.reg(s2) + 0x20);
         call.move(a1, s0);
@@ -860,6 +861,7 @@ applyPair:
     call.leave(v0, call.reg(s4) + call.reg(s5));
     if (call.reg64(s1) == 0)
         goto checkLowered;
+    // type: s1 CamFullPov
     f[1] = call.read<uint32_t>(call.reg(s1));
     call.move(v1, v0);
     element<&Camera::wantedOffsetY>(call.reg(v0) + 0x42d0) = f[1];
@@ -1362,6 +1364,7 @@ setTriple:
     call.leave(v0, call.reg(s3) + call.reg(s4));
     if (call.reg64(s1) == 0)
         goto applyPov;
+    // type: s1 CamFullPov
     call.write<uint32_t>(call.reg(s1) + 8, f[20]);
     call.write<uint32_t>(call.reg(s1), f[22]);
     call.write<uint32_t>(call.reg(s1) + 4, f[21]);
@@ -2214,6 +2217,7 @@ afterHdHatTest1:
     as<FVector>(call.reg(s7) + 0x10)->z = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
 orbitMode:
     call.leave(a0, 6);
+    // type: v0 Camera 0
     call.leave(v1, call.read<uint32_t>(call.reg(v0)));
     {
         const bool c = call.reg64(v1) != call.reg64(a0);
@@ -2647,9 +2651,11 @@ pitchSlow:
     call.leave(s0, call.reg(s0) + call.reg(fp));
 pitchStore:
     f[15] = call.read<uint32_t>(0x4f76d8); // 0.001f
+    // type: s0 Camera 0x4330
     f[12] = call.read<uint32_t>(call.reg(s0));
     if (call.callGuest(8, kSmoothEasyIn, kAfterSmoothEasyIn6)) return;
 afterSmoothEasyIn6:
+    // type: s0 Camera 0x4330
     call.write<uint32_t>(call.reg(s0), f[0]);
     as<CameraUpdateFrame>(call.sp())->workX = f[0];
 chaseMatrix:

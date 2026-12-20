@@ -129,6 +129,7 @@ TMB_ROUTINE(0x201e18, "removeCs__6CsListP3_cs", calls, none)
         call.leave(s0, call.read<uint32_t>(call.reg(a0) + kNext));
         if (call.callGuest(8, kDeallocate, kFreed))
             return;
+        // type: s1 CsLink
         call.write<uint32_t>(call.reg(s1), call.reg(s0));
         finish();
     };
@@ -142,6 +143,7 @@ TMB_ROUTINE(0x201e18, "removeCs__6CsListP3_cs", calls, none)
 
     if (call.from == kFreed)
     {
+        // type: s1 CsLink
         call.write<uint32_t>(call.reg(s1), call.reg(s0));
         return finish();
     }

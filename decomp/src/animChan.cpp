@@ -399,6 +399,7 @@ TMB_ROUTINE(0x1bea20, "findCurrentKeyframe__FP12_animchannelffPUs", calls, v0)
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
     const uint32_t current = call.arg(1);
+    // type: current AnimKeyCursor
     // The time of keyframe `index` in f0: the offset in register `offset`, the address in v0.
     const auto keyTime = [&](int offset, uint32_t index, uint32_t keys) {
         call.leave(offset, static_cast<uint32_t>(bozo::mult(ctx->hi, ctx->lo, index, call.reg(a3))));
@@ -589,6 +590,7 @@ TMB_ROUTINE(0x1be768, "animationCheckDirty__FP17_animCharInstanceP14_animtransfo
         call.leave(a0, static_cast<uint32_t>(number >> 3));
         call.leave(a1, static_cast<uint32_t>(number & 7));
         call.leave(v1, as<animCharInstance>(instance)->dirtyBits + static_cast<uint32_t>(number >> 3));
+        // type: v1 AnimDirtyByte
         const uint32_t bits = call.read<uint8_t>(call.reg(v1)) >> (number & 7);
         call.leave(v0, first ? bits : bits & 1); // the first's mask goes straight into a3
         return bits & 1;
@@ -639,6 +641,7 @@ TMB_ROUTINE(0x1be8c0, "animationClearDirty__FP17_animCharInstanceP14_animtransfo
         call.leave(v0, static_cast<uint32_t>(number >> 3));
         call.leave(a1, static_cast<uint32_t>(number & 7));
         const uint32_t byte = as<animCharInstance>(instance)->dirtyBits + static_cast<uint32_t>(number >> 3);
+        // type: byte AnimDirtyByte
         call.leave(a0, byte);
         call.leave64(v1, ~static_cast<uint64_t>(static_cast<int64_t>(static_cast<int32_t>(1u << (number & 7)))));
         call.leave64(v0, call.read<uint8_t>(byte) & call.reg64(v1));
@@ -926,6 +929,7 @@ TMB_ROUTINE(0x1bf7a0, "animationRemoveFromActiveTree__FR11_animHandle", calls, n
         call.leave(v1, 0x21);
         if (call.reg64(a1) == 0)
             return call.close64(0x20, {{ra, 0x10}, {s0, 0}});
+        // type: a1 animControlNode
         call.leave(v0, call.read<uint32_t>(call.reg(a1)) & 0x3f);
         if (call.reg(v0) != 0x21)
             return call.close64(0x20, {{ra, 0x10}, {s0, 0}});
@@ -2741,10 +2745,12 @@ TMB_ROUTINE(0x1beb80, "animationChannelEvaluate__FP12_animchannelfPUsP21_animati
         return;
     }
     call.open64(0xa0, {{s5, 0x50}, {s4, 0x40}, {s3, 0x30}, {s2, 0x20}, {s1, 0x10}, {s0, 0}, {ra, 0x60}});
+    // type: a1 AnimKeyCursor
     call.leave(v0, 0x14);
     call.move(s5, a2);
     call.leave(s4, 1);
     call.move(s3, a1);
+    // type: s3 AnimKeyCursor
     as<AnimationChannelEvaluateFrame>(call.sp())->savedF24 = f[24];
     call.move(s0, a0);
     as<AnimationChannelEvaluateFrame>(call.sp())->savedF23 = f[23];
@@ -2963,6 +2969,7 @@ keyFound:
         if (c)
             goto store;
     }
+    // type: s3 AnimKeyCursor
     call.leave(a0, call.read<uint16_t>(call.reg(s3)));
     f[12] = f[21];
     call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(a0), call.reg(v0)));
@@ -2988,6 +2995,7 @@ store:
     call.leave(v1, 1);
     call.leave(a0, call.reg(a0) + call.reg(v0));
     call.leave(v1, call.reg(v1) << (call.reg(a1) & 31u));
+    // type: a0 AnimDirtyByte
     call.leave(v0, call.read<uint8_t>(call.reg(a0)));
     call.leave64(v0, call.reg64(v0) | call.reg64(v1));
     call.write<uint8_t>(call.reg(a0), call.reg(v0));
@@ -3321,6 +3329,7 @@ channel:
     f[0] = bozo::fadd(ctx, f[0], f[1]);
     // type: a1 AnimChannelArray
     as<AnimChannelArray>(call.reg(a1))->value = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
+    // type: a0 AnimDirtyByte
     call.leave(v0, call.read<uint8_t>(call.reg(a0)));
     call.leave64(v0, call.reg64(v0) | call.reg64(v1));
     call.write<uint8_t>(call.reg(a0), call.reg(v0));
@@ -4070,6 +4079,7 @@ channelLoop:
     f[0] = bozo::fadd(ctx, f[0], f[1]);
     // type: a1 AnimChannelArray
     as<AnimChannelArray>(call.reg(a1))->value = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
+    // type: a0 AnimDirtyByte
     call.leave(v0, call.read<uint8_t>(call.reg(a0)));
     call.leave64(v0, call.reg64(v0) | call.reg64(v1));
     call.write<uint8_t>(call.reg(a0), call.reg(v0));

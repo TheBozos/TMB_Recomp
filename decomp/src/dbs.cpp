@@ -673,6 +673,7 @@ afterFind:
     call.leave(v0, call.reg(v0) + call.sp());
     call.leave(v0, call.read<uint32_t>(call.reg(v0)));
     call.leave(v1, call.read<uint32_t>(call.reg(v0)));
+    // type: v1 TexDupMapNode
     call.leave(v0, call.read<uint32_t>(call.reg(s7)));
     if (call.reg64(v1) == call.reg64(v0))
     {
@@ -1592,6 +1593,7 @@ afterHdSaveColGrid:
     call.leave(a1, as<DbsTraverseFrame>(call.sp())->nodeOut);
     goto pop;
 opcode23:
+    // type: s1 HierLink
     call.leave(v0, call.read<uint32_t>(call.reg(s1) + 4));
     as<DbsTraverseFrame>(call.sp())->node = call.reg(v0);
     if (call.checkpoint(32, kNextNode)) return;

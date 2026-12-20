@@ -1319,6 +1319,7 @@ TMB_ROUTINE(0x10d5b0, "update__15PedWorldManager", calls, none)
     }
     call.open64(kFrame, {{s4, 0x40}, {s0, 0}, {ra, 0x90}, {fp, 0x80}, {s7, 0x70}, {s6, 0x60}, {s5, 0x50}, {s3, 0x30},
                          {s2, 0x20}, {s1, 0x10}});
+    // type: a0 PedWorldManager
     call.leave(v0, 0x8000);
     call.move(s4, a0);
     call.leave(s0, call.reg(s4) + 0x8000);
@@ -1579,6 +1580,7 @@ TMB_ROUTINE(0x10c8c8, "getRandNeighbor__10AttractPed", calls, none)
         call.leave(a1, call.reg(a1) - 1);
         if (one)
         {
+            // type: v1 PedAttractPoint
             call.leave64(v0, call.read<uint8_t>(call.reg(v1) + 0x18));
             call.leave(v1, as<AttractPed>(call.reg(s0))->group);
             call.leave(v0, (call.reg(v0) << 5) + 0x30);
@@ -1630,6 +1632,7 @@ TMB_ROUTINE(0x10c8c8, "getRandNeighbor__10AttractPed", calls, none)
         call.leave(a1, pointOf(call.reg(a0), call.reg(v1) + 0x18));
         if (call.reg64(a1) != call.reg64(t1))
         {
+            // type: a1 PedAttractPoint
             call.leave64(v0, call.read<uint32_t>(call.reg(a1) + 0x10) & 7u);
             call.leave(v1, call.reg64(v0) < call.reg64(s1) ? 1 : 0);
             if (call.reg64(v1) != 0)
@@ -1828,6 +1831,7 @@ TMB_ROUTINE(0x10d800, "activateGroup__15PedWorldManagerUc", calls, none)
     {
         call.open64(kFrame, {{s5, 0x50}, {s6, 0x60}, {s2, 0x20}, {ra, 0x90}, {fp, 0x80}, {s7, 0x70}, {s4, 0x40},
                              {s3, 0x30}, {s1, 0x10}, {s0, 0}});
+        // type: a0 PedWorldManager
         call.leave(v0, 0x8000);
         call.leave64(a1, call.reg64(a1) & 0xff);
         call.move(s5, a0);
@@ -1835,6 +1839,7 @@ TMB_ROUTINE(0x10d800, "activateGroup__15PedWorldManagerUc", calls, none)
         call.leave64(a0, bozo::mult(call.ctx->hi, call.ctx->lo, call.reg(a1), 0x670));
         call.leave(a0, call.reg(a0) + 0x10);
         call.leave(s6, call.reg(s5) + call.reg(a0));
+        // type: s6 PedAttractGroup
         call.leave(v0, fieldAt<&TheGame::activePedGroupCount>(call.reg(a2) + 0x3934));
         call.leave(v1, call.reg(a2) + call.reg(v0));
         fieldAt<&TheGame::activePedGroups>(call.reg(v1) + 0x3938) = static_cast<uint8_t>(call.reg(a1));
@@ -1970,6 +1975,7 @@ TMB_ROUTINE(0x10db38, "deactivateGroup__15PedWorldManagerUc", calls, none)
     {
         call.open64(kFrame, {{s6, 0x60}, {s7, 0x70}, {ra, 0x90}, {fp, 0x80}, {s5, 0x50}, {s4, 0x40}, {s3, 0x30},
                              {s2, 0x20}, {s1, 0x10}, {s0, 0}});
+        // type: a0 PedWorldManager
         call.leave(v0, 0x8000);
         call.move(s6, a0);
         call.leave(a2, call.reg(s6) + call.reg(v0));
@@ -2143,6 +2149,7 @@ TMB_ROUTINE(0x10d960, "stealPedFromOldGroup__15PedWorldManageri", calls, none)
     case 0:
         call.open64(kFrame, {{fp, 0xa0}, {s0, 0x20}, {ra, 0xb0}, {s7, 0x90}, {s6, 0x80}, {s5, 0x70}, {s4, 0x60},
                              {s3, 0x50}, {s2, 0x40}, {s1, 0x30}});
+        // type: a0 PedWorldManager
         call.leave(v0, 0x8000);
         call.move(fp, a0);
         call.leave(v1, call.reg(fp) + call.reg(v0));
@@ -2691,6 +2698,7 @@ turned:
 rotated:
     f[0] = call.read<uint32_t>(0x4f7300); // 0.436332f
     bozo::fcompare(ctx, bozo::ps2f::lt(f[21], f[0]));
+    // type: s0 Pedestrian_s_animConfig
     f[0] = call.read<uint32_t>(call.reg(s0));
     if (!bozo::fcond(ctx))
         goto offCourse;

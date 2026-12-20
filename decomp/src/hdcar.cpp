@@ -1520,6 +1520,7 @@ chosen:
     call.leave(s7, 0x520000);
     call.leave(v0, call.reg(a3) << 6);
 markResult:
+    // type: a2 HdResult
     call.leave(a0, 1);
     call.leave(v0, call.reg(v0) + call.reg(a2));
     call.write<uint8_t>(call.reg(v0) + 0x30, call.reg(a0));

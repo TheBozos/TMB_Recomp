@@ -1374,6 +1374,7 @@ TMB_ROUTINE(0x1d3ec8, "hierAnimTransNode", calls, v0)
         {
             call.leave(v1, as<animationOutputBlock>(call.reg(s0))->values);
             call.leave(v0, (call.reg(a0) << 2) + call.reg(v1));
+            // type: v0 AnimChannelValue
             f[1] = call.read<uint32_t>(call.reg(v0));
         }
         else

@@ -981,6 +981,7 @@ afterMathfAddVector:
     call.leave(a1, sdata->game);
     call.leave64(a0, call.reg64(a0) | 0xc20ull);
     call.leave(v1, as<HierCsPool>(call.reg(v0))->epNode);
+    // type: v1 hierhead
     call.move(t0, s0);
     call.leave(a0, call.reg(a1) + call.reg(a0));
     call.leave(a3, as<EnvHeli>(call.reg(s1))->targetCar);

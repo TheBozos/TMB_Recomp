@@ -73,6 +73,7 @@ LOAD = re.compile(r'call\.leave\((\w+), as<(\w+)>\(call\.reg\(\w+\)(?:\s*[-+]\s*
 ALIASES = {'_cs': 'HierCsPool', '_ParticleType': 'Fx', 'PedWorld': 'PedWorldManager', 'Corpse': 'CorpseSlot',
            'Accessory': 'CorpseAccessorySlot', 'ieGsDBuffDc': 'IncognitoEntertainmentGs',
            'Stand': 'HealthStandSlot', 'GroupDat': 'AttractGroup', 'AnimConfig': 'Pedestrian_s_animConfig'}
+HARDWARE = re.compile(r'// (?:D\d*_|GS_|VIF\d?_|T\d_|IPU_|INTC_|SIF|DMAC|SBUS)\w*|\bkD\d\w*|_(?:CHCR|QWC|TADR|MADR|STAT)\b')
 INT_REGS = 'a0 a1 a2 a3 t0 t1 t2 t3'.split()  # EABI integer argument registers; floats go to f12..
 
 
@@ -970,6 +971,16 @@ def main():
                                 why = '  // table? %s %+#x %s: no table there' % (fo[0], fo[1] + off + d + (int(a0[2], 0) if a0[2] else 0), m0[3])
                         elif root in {find(n)[0] for n, _, _ in adds}:
                             why = '  // an index added to a base nothing types'
+                        elif root in {find((r, 0))[0] for r in INT_REGS}:
+                            why = '  // argument %s: no signature fact' % next(r for r in INT_REGS if find((r, 0))[0] == root)
+                        else:
+                            lk = [k for n, k in loads if find(n)[0] == root]
+                            if lk:
+                                why = '  // loaded from %s: no pointee' % '.'.join(map(str, lk[0]))
+                            elif root[1] == 0:
+                                why = '  // value at entry: %s' % root[0]
+                            else:
+                                why = '  // origin unknown'
                         RAW.append((path, i + 1, lines[a].split('"')[1], lines[i].strip() + why))
                         skipped['no fact'] += 1
                         continue
@@ -1073,6 +1084,8 @@ def main():
             for path, line, routine, text in RAW:
                 if '// block copy' in text or (path, line, text) in seen:
                     continue  # a block copy is no field access; one line per reason
+                if HARDWARE.search(text):
+                    continue  # a hardware register (DMA, GS, VIF, timers): no game state
                 seen.add((path, line, text))
                 fh.write('%s:%d %s | %s\n' % (os.path.basename(path), line, routine, text))
     if '--gaps' in sys.argv:  # the accesses no field takes, by record: what the next layouts must cover

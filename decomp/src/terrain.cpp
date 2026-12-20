@@ -5152,6 +5152,7 @@ cellOffset:
     call.leave(v1, as<terraincontext>(call.reg(s2))->bspList);
     call.leave(v0, call.reg(v0) << 2);
     call.leave(v0, call.reg(v0) + call.reg(v1));
+    // type: v0 HierBspSlot
     call.leave(a0, call.read<uint32_t>(call.reg(v0)));
     if (call.callGuest(8, kBspVecTest, kBspTested)) return;
 bspTested:
@@ -5807,6 +5808,7 @@ cellOffset:
     call.leave(v1, as<terraincontext>(call.reg(s1))->bspList);
     call.leave(v0, call.reg(v0) << 2);
     call.leave(v0, call.reg(v0) + call.reg(v1));
+    // type: v0 HierBspSlot
     call.leave(a0, call.read<uint32_t>(call.reg(v0)));
     if (call.callGuest(8, kBspVecTest, kBspTested)) return;
 bspTested:
@@ -6699,6 +6701,7 @@ toTurned:
     call.leave(v1, as<terraincontext>(call.reg(s4))->bspList);
     call.leave(v0, call.reg(v0) << 2);
     call.leave(v0, call.reg(v0) + call.reg(v1));
+    // type: v0 HierBspSlot
     call.leave(a0, call.read<uint32_t>(call.reg(v0)));
     if (call.callGuest(8, kBspVecTest, kBspTested)) return;
 bspTested:
@@ -9206,6 +9209,7 @@ cellKind:
     call.leave(v1, as<terraincontext>(call.reg(a3))->bspList);
     call.leave(v0, call.reg(v0) << 2);
     call.leave(v0, call.reg(v0) + call.reg(v1));
+    // type: v0 HierBspSlot
     call.leave(a0, call.read<uint32_t>(call.reg(v0)));
     if (call.callGuest(8, kBspVecTest, kBspTested)) return;
 bspTested:

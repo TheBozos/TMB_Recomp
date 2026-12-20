@@ -25757,6 +25757,7 @@ afterTimerGetFieldCount10:
     // type: s5 ShellInfo 0x4600
     call.leave(v0, element<&ShellInfo::entries>(call.reg(s5) - 0xf0).item[5].cs);
 brightnessWriteDisplayResetValues:
+    // type: v0 HierCsPool
     sdata->displayResetValues = 0;
     call.write<uint32_t>(call.reg(v0) + 0x10, 0);
     sdata->options_subScreen = 0;

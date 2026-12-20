@@ -434,6 +434,13 @@ def buffers(outdir):
     print('buffers', added)
 
 
+def fp_is_frame(lines, a, b):
+    """fp holds the opened frame's sp wherever the routine reads through it: its one write is `call.move(fp, sp)`
+    (the frame pointer; the open/close save and restore it), so fp + n is the frame's slot n."""
+    w = [i for i in range(a + 1, b) for _ in re.finditer(r'call\.(?:move|leave|leave64|ld\w*)\(fp,', lines[i])]
+    return len(w) == 1 and 'call.move(fp, sp);' in lines[w[0]]
+
+
 def stackrest(outdir, basedir=os.path.join('decomp', 'records', 'frames')):
     """Copy the frame specs to outdir with what the frames do not reach yet, as placeholders to name: the accesses
     off locals holding sp (`const uint32_t sp = call.sp();`: the frame gets `via sp`) and the call.sp() accesses
@@ -459,6 +466,8 @@ def stackrest(outdir, basedir=os.path.join('decomp', 'records', 'frames')):
                 for m in re.finditer(r'\b(\w+) = call\.sp\(\)[,;]', lines[i]):
                     if re.search(r'\b(?:uint32_t|auto)\b', lines[i][:m.start()]):
                         bases[m[1]] = 'via'
+            if fp_is_frame(lines, a, b):
+                bases['call.reg(fp)'] = 'via'
             found = collections.defaultdict(set)  # base -> {(offset, type)}
             for base in list(bases) + ['call.sp()']:
                 rx = access_re(base)

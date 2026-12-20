@@ -1003,3 +1003,22 @@ frame draj_levelLoopAfterMix Draj_levelLoopAfterMixFrame 0 via frame
 frame draj_explosion Draj_explosionFrame 40 anywhere
 0 int32_t volume calcDualMonoMixVolPan's volume out (played when above 0)
 4 uint32_t pan calcDualMonoMixVolPan's pan out (the cue's play reads it; offset 0 is its volume)
+
+frame playClapperSound__Fv PlayClapperSoundFrame 60 via call.reg(fp)
+10 uint32_t volume mixed volume (calcDualMonoMixVolPan)
+14 uint32_t pan mixed pan
+
+frame updateBlimpSound__10BlimpSoundP8_fvectori BlimpSoundUpdateBlimpSoundFrame 60 via call.reg(fp)
+0 uint32_t volume mixed volume (calcDualMonoMixVolPan)
+4 uint32_t pan mixed pan
+
+frame updateFanSound__8FanSound FanSoundUpdateFanSoundFrame 130 via call.reg(fp)
+60 uint32_t volume mixed volume (calcDualMonoMixVolPan)
+64 uint32_t pan mixed pan
+
+frame updateTrainSound__10TrainSoundi TrainSoundUpdateTrainSoundFrame 70 via call.reg(fp)
+0 uint32_t positionX (float) the train position the mix is from
+4 uint32_t positionY (float)
+8 uint32_t positionZ (float)
+10 uint32_t volume mixed volume (calcDualMonoMixVolPan)
+14 uint32_t pan mixed pan

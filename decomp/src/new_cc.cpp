@@ -92,6 +92,7 @@ TMB_ROUTINE(0x21ac28, "_$_9bad_alloc", calls, none)
     if (call.from != kDeleted)
     {
         call.open64(0x10, {{ra, 0}});
+        // type: a0 GccException
         call.leave(v0, sym::o_vt_9exception);
         call.leave64(a1, call.reg64(a1) & 1);
         call.write<uint32_t>(call.arg(0), sym::o_vt_9exception);

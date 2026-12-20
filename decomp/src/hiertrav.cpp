@@ -672,6 +672,7 @@ kickDmaTadr:
     goto afterPktLinkAlphaObjAsm;
 uploadTextures:
     // type: s0 HierScratchpad
+    // type: a2 Vu1DmaPkt
     call.leaveCopy(t0, 0);
     call.leave(t1, call.read<uint32_t>(call.reg(a2) + 8));
     call.leave(t0, 0x10000000);
@@ -699,6 +700,7 @@ mipTagLoop:
     goto mipTagLoop;
 texturesQueued:
     // type: s0 HierScratchpad
+    // type: a2 Vu1DmaPkt
     call.leave(t2, as<HierScratchpad>(call.reg(s0))->vu0BlockOn);
     call.move(a0, a2);
     call.write<uint32_t>(call.reg(a2) + 8, call.reg(t1));

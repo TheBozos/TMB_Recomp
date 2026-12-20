@@ -224,6 +224,7 @@ TMB_ROUTINE(0x189c08, "Deactivate__12TimberDebris", calls, none)
         [[fallthrough]];
     case kAngled:
         call.leave(v0, as<TimberDebris>(call.reg(s0))->hier);
+        // type: v0 hierswitch
         call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x10));
         if (call.callGuest(8, kSkipInstanceProxy, kSkipped))
             return;
@@ -369,6 +370,7 @@ TMB_ROUTINE(0x1897b8, "Init__12TimberDebrisP12Destructible", calls, none)
         as<TimberDebris>(self)->sourceType = call.reg(v0);
         as<hierswitch>(call.reg(s2))->selected = static_cast<uint8_t>(call.reg(s4));
         call.leave(v0, as<TimberDebris>(self)->hier);
+        // type: v0 hierswitch
         call.write<uint8_t>(call.reg(v0) + 0x8, 0);
         call.leave(a0, cs());
         call.leave(a1, as<TimberDebris>(self)->hier);
@@ -727,6 +729,7 @@ afterTestHAT2:
     if (!bozo::fcond(ctx))
         goto afterPlayLightPoleBounceSound;
     call.leave(a0, as<TimberDebris>(call.reg(s1))->hier);
+    // type: a0 hierswitch
     call.leave(a1, 9);
     call.leave(v1, call.read<uint32_t>(call.reg(a0) + 0x10));
     call.leave(v0, call.read<uint32_t>(call.reg(v1)));

@@ -44,6 +44,7 @@ TMB_ROUTINE(0x128d70, "ElevatorClearHits__8Elevator", calls, none)
     constexpr uint32_t kNext = 0x128d78;
     if (call.from == 0)
     {
+        // type: a0 Elevator
         call.leave(a0, call.arg(0) + 0x4c);
         call.leave(v0, 3);
     }

@@ -3090,6 +3090,7 @@ TMB_ROUTINE(0x1b7590, "CreateStaticWeapon__7WeaponsiP7VehicleT2P8_fvectorT4i", c
     call.move(s4, a1);
     call.move(s7, t1);
     call.move(s3, a2);
+    // type: s3 Vehicle
     call.move(s2, t0);
     call.leave(s0, 0);
     call.leave(v0, call.reg64(s4) < 0x24ull);
@@ -11228,6 +11229,7 @@ notShadow:
         goto shockWaveShadow;
     // type: a2 HierCsPool
     call.leave(v0, as<HierCsPool>(call.reg(a2))->epNode);
+    // type: v0 hierscale
     f[3] = sdata->AXLE_SHOCK_WAVE_INIT_RADIUS;
     if (call.reg64(v0) == 0)
         goto weaponMoved;

@@ -502,6 +502,7 @@ TMB_ROUTINE(0x1632c0, "__7TheGame", calls, none)
     call.leave(a1, 1);
     call.leave(a0, 0xffffffff);
 nextRecord:
+    // type: v0 Highway
     call.write<uint32_t>(call.reg(v0) + 0x2440, call.reg(a1));
     call.leave(v1, call.reg(v1) - 0x1);
     call.write<uint32_t>(call.reg(v0) + 0x2444, 0);

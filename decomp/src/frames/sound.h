@@ -1894,6 +1894,40 @@ namespace tmb::decomp::frames
         uint32_t pan;                            // +0x4 calcDualMonoMixVolPan's pan out (the cue's play reads it; offset 0 is its volume)
         uint8_t pad0[0x38];
     };
+    // playClapperSound__Fv
+    struct PlayClapperSoundFrame
+    {
+        uint8_t pad0[0x10];
+        uint32_t volume;                         // +0x10 mixed volume (calcDualMonoMixVolPan)
+        uint32_t pan;                            // +0x14 mixed pan
+        uint8_t pad1[0x48];
+    };
+    // updateBlimpSound__10BlimpSoundP8_fvectori
+    struct BlimpSoundUpdateBlimpSoundFrame
+    {
+        uint32_t volume;                         // +0x0 mixed volume (calcDualMonoMixVolPan)
+        uint32_t pan;                            // +0x4 mixed pan
+        uint8_t pad0[0x58];
+    };
+    // updateFanSound__8FanSound
+    struct FanSoundUpdateFanSoundFrame
+    {
+        uint8_t pad0[0x60];
+        uint32_t volume;                         // +0x60 mixed volume (calcDualMonoMixVolPan)
+        uint32_t pan;                            // +0x64 mixed pan
+        uint8_t pad1[0xc8];
+    };
+    // updateTrainSound__10TrainSoundi
+    struct TrainSoundUpdateTrainSoundFrame
+    {
+        uint32_t positionX;                      // +0x0 (float) the train position the mix is from
+        uint32_t positionY;                      // +0x4 (float)
+        uint32_t positionZ;                      // +0x8 (float)
+        uint8_t pad0[0x4];
+        uint32_t volume;                         // +0x10 mixed volume (calcDualMonoMixVolPan)
+        uint32_t pan;                            // +0x14 mixed pan
+        uint8_t pad1[0x58];
+    };
 #pragma pack(pop)
     static_assert(sizeof(FindApproachingSpeedFrame) == 0x30);
     static_assert(offsetof(FindApproachingSpeedFrame, volume) == 0x0);
@@ -2764,4 +2798,19 @@ namespace tmb::decomp::frames
     static_assert(sizeof(Draj_explosionFrame) == 0x40);
     static_assert(offsetof(Draj_explosionFrame, volume) == 0x0);
     static_assert(offsetof(Draj_explosionFrame, pan) == 0x4);
+    static_assert(sizeof(PlayClapperSoundFrame) == 0x60);
+    static_assert(offsetof(PlayClapperSoundFrame, volume) == 0x10);
+    static_assert(offsetof(PlayClapperSoundFrame, pan) == 0x14);
+    static_assert(sizeof(BlimpSoundUpdateBlimpSoundFrame) == 0x60);
+    static_assert(offsetof(BlimpSoundUpdateBlimpSoundFrame, volume) == 0x0);
+    static_assert(offsetof(BlimpSoundUpdateBlimpSoundFrame, pan) == 0x4);
+    static_assert(sizeof(FanSoundUpdateFanSoundFrame) == 0x130);
+    static_assert(offsetof(FanSoundUpdateFanSoundFrame, volume) == 0x60);
+    static_assert(offsetof(FanSoundUpdateFanSoundFrame, pan) == 0x64);
+    static_assert(sizeof(TrainSoundUpdateTrainSoundFrame) == 0x70);
+    static_assert(offsetof(TrainSoundUpdateTrainSoundFrame, positionX) == 0x0);
+    static_assert(offsetof(TrainSoundUpdateTrainSoundFrame, positionY) == 0x4);
+    static_assert(offsetof(TrainSoundUpdateTrainSoundFrame, positionZ) == 0x8);
+    static_assert(offsetof(TrainSoundUpdateTrainSoundFrame, volume) == 0x10);
+    static_assert(offsetof(TrainSoundUpdateTrainSoundFrame, pan) == 0x14);
 }

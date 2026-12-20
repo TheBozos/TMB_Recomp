@@ -3,6 +3,7 @@
 #include "smalldata.h"
 using tmb::decomp::sdata;
 #include "tmb/decomp/routine.h"
+#include "frames/ccreaaaa_ii.h"
 #include "records/GameData.h"
 #include "bozo/recomp.h"
 #include "tmb/decomp/lifted.h"
@@ -11,6 +12,7 @@ using tmb::decomp::sdata;
 
 namespace sym = tmb::decomp::symbols;
 using tmb::decomp::Call;
+using namespace tmb::decomp::frames;
 using tmb::decomp::element;
 using tmb::decomp::as;
 using tmb::decomp::records::GameData;
@@ -77,8 +79,8 @@ TMB_ROUTINE(0x1d5190, "hierDmaHandler__Fi", calls, none)
     }
     call.open64(0x30, {{ra, 0x20}, {fp, 0x10}});
     call.move(fp, sp);
-    call.write<uint32_t>(call.reg(fp), call.reg(a0));
-    call.leave(v0, call.read<uint32_t>(call.reg(fp)));
+    as<HierDmaHandlerFrame>(call.reg(fp))->channel = call.reg(a0);
+    call.leave(v0, as<HierDmaHandlerFrame>(call.reg(fp))->channel);
     call.leave(v1, kVif1Channel);
     if (call.reg64(v0) != call.reg64(v1))
         goto notVif1;

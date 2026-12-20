@@ -469,6 +469,7 @@ afterMathfMulMatrix5:
     call.move(a2, s2);
     call.leave(a1, as<Skeleton>(call.reg(fp))->bindMatrices);
     call.leave(v0, call.reg(v1) + call.reg(v0));
+    // type: v0 SkinMatrixSlot
     call.leave(v0, call.read<uint32_t>(call.reg(v0)));
     call.leave(a1, call.reg(a1) + call.reg(a0));
     call.leave(a0, call.reg(v0) + call.reg(a0));
@@ -511,6 +512,7 @@ afterMathfCopyMatrix3:
     call.move(a2, s2);
     call.leave(a1, as<Skeleton>(call.reg(fp))->bindMatrices);
     call.leave(v0, call.reg(v1) + call.reg(v0));
+    // type: v0 SkinMatrixSlot
     call.leave(v0, call.read<uint32_t>(call.reg(v0)));
     call.leave(a1, call.reg(a1) + call.reg(a0));
     call.leave(a0, call.reg(v0) + call.reg(a0));
@@ -559,6 +561,7 @@ afterMathfMulMatrix8:
     call.move(a2, s2);
     call.leave(a1, as<Skeleton>(call.reg(fp))->bindMatrices);
     call.leave(v0, call.reg(v1) + call.reg(v0));
+    // type: v0 SkinMatrixSlot
     call.leave(v0, call.read<uint32_t>(call.reg(v0)));
     call.leave(a1, call.reg(a1) + call.reg(a0));
     call.leave(a0, call.reg(v0) + call.reg(a0));
@@ -599,6 +602,7 @@ afterMathfMulMatrix10:
     call.move(a2, s2);
     call.leave(a1, as<Skeleton>(call.reg(fp))->bindMatrices);
     call.leave(v0, call.reg(v1) + call.reg(v0));
+    // type: v0 SkinMatrixSlot
     call.leave(v0, call.read<uint32_t>(call.reg(v0)));
     call.leave(a1, call.reg(a1) + call.reg(a0));
     call.leave(a0, call.reg(v0) + call.reg(a0));

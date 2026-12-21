@@ -698,21 +698,21 @@ afterMathfRand1:
             if (call.callGuest(8, kMathfRandf, kAfterMathfRandf1)) return;
         afterMathfRandf1:
             {
-                const uint32_t f1Value = call.read<uint32_t>(firePoint);
-                const uint32_t f12Value = f[22];
-                const uint32_t f13Value = f[21];
-                const uint32_t pointFlameX = bozo::fadd(ctx, f1Value, randomOffset);
+                const uint32_t firePointX = call.read<uint32_t>(firePoint);
+                const uint32_t randLow = f[22];
+                const uint32_t randHigh = f[21];
+                const uint32_t pointFlameX = bozo::fadd(ctx, firePointX, randomOffset);
                 as<RoofTopUpdateFrame>(call.sp())->flameX = pointFlameX;
                 f[1] = pointFlameX;
-                f[12] = f12Value;
-                f[13] = f13Value;
+                f[12] = randLow;
+                f[13] = randHigh;
             }
             if (call.callGuest(8, kMathfRandf, kAfterMathfRandf2)) return;
         afterMathfRandf2:
             {
                 {
-                    const uint32_t f1Value2 = call.read<uint32_t>(firePoint + 4);
-                    const uint32_t pointFlameY = bozo::fadd(ctx, f1Value2, randomOffset);
+                    const uint32_t firePointY = call.read<uint32_t>(firePoint + 4);
+                    const uint32_t pointFlameY = bozo::fadd(ctx, firePointY, randomOffset);
                     as<RoofTopUpdateFrame>(call.sp())->flameY = pointFlameY;
                     f[1] = pointFlameY;
                     f[12] = 0xc1a00000u;
@@ -724,8 +724,8 @@ afterMathfRand1:
         afterMathfRandf3:
             {
                 {
-                    const uint32_t f1Value3 = call.read<uint32_t>(firePoint + 8);
-                    const uint32_t pointFlameZ = bozo::fadd(ctx, f1Value3, randomOffset);
+                    const uint32_t firePointZ = call.read<uint32_t>(firePoint + 8);
+                    const uint32_t pointFlameZ = bozo::fadd(ctx, firePointZ, randomOffset);
                     as<RoofTopUpdateFrame>(call.sp())->flameZ = pointFlameZ;
                     f[1] = pointFlameZ;
                     f[12] = 0x40400000u;
@@ -774,21 +774,21 @@ afterMathfRand1:
         if (call.callGuest(8, kMathfRandf, kAfterMathfRandf6)) return;
     afterMathfRandf6:
         {
-            const uint32_t f1Value4 = call.read<uint32_t>(firePoint);
-            const uint32_t f12Value2 = f[22];
-            const uint32_t f13Value2 = f[21];
-            const uint32_t pointFlameX2 = bozo::fadd(ctx, f1Value4, randomOffset);
+            const uint32_t firePointX2 = call.read<uint32_t>(firePoint);
+            const uint32_t randLow2 = f[22];
+            const uint32_t randHigh2 = f[21];
+            const uint32_t pointFlameX2 = bozo::fadd(ctx, firePointX2, randomOffset);
             as<RoofTopUpdateFrame>(call.sp())->flameX = pointFlameX2;
             f[1] = pointFlameX2;
-            f[12] = f12Value2;
-            f[13] = f13Value2;
+            f[12] = randLow2;
+            f[13] = randHigh2;
         }
         if (call.callGuest(8, kMathfRandf, kAfterMathfRandf7)) return;
     afterMathfRandf7:
         {
             {
-                const uint32_t f1Value5 = call.read<uint32_t>(firePoint + 4);
-                const uint32_t pointFlameY2 = bozo::fadd(ctx, f1Value5, randomOffset);
+                const uint32_t firePointY2 = call.read<uint32_t>(firePoint + 4);
+                const uint32_t pointFlameY2 = bozo::fadd(ctx, firePointY2, randomOffset);
                 as<RoofTopUpdateFrame>(call.sp())->flameY = pointFlameY2;
                 f[1] = pointFlameY2;
                 f[12] = 0xc1a00000u;
@@ -800,8 +800,8 @@ afterMathfRand1:
     afterMathfRandf8:
         {
             {
-                const uint32_t f1Value6 = call.read<uint32_t>(firePoint + 8);
-                const uint32_t pointFlameZ2 = bozo::fadd(ctx, f1Value6, randomOffset);
+                const uint32_t firePointZ2 = call.read<uint32_t>(firePoint + 8);
+                const uint32_t pointFlameZ2 = bozo::fadd(ctx, firePointZ2, randomOffset);
                 as<RoofTopUpdateFrame>(call.sp())->flameZ = pointFlameZ2;
                 f[1] = pointFlameZ2;
                 f[12] = 0x40800000u;
@@ -877,13 +877,13 @@ afterMathfRand7:
     afterMathfRandf11:
         {
             const uint32_t centreX = as<RoofTopUpdateFrame>(call.sp())->centreX;
-            const uint32_t f12Value3 = f[20];
-            const uint32_t f13Value3 = f[21];
+            const uint32_t randLow3 = f[20];
+            const uint32_t randHigh3 = f[21];
             const uint32_t centreFlameX = bozo::fadd(ctx, centreX, randomOffset);
             as<RoofTopUpdateFrame>(call.sp())->flameX = centreFlameX;
             f[1] = centreFlameX;
-            f[12] = f12Value3;
-            f[13] = f13Value3;
+            f[12] = randLow3;
+            f[13] = randHigh3;
         }
         if (call.callGuest(8, kMathfRandf, kAfterMathfRandf12)) return;
     afterMathfRandf12:
@@ -957,13 +957,13 @@ afterMathfRand10:
 afterMathfRandf16:
     {
         const uint32_t centreX2 = as<RoofTopUpdateFrame>(call.sp())->centreX;
-        const uint32_t f12Value4 = f[20];
-        const uint32_t f13Value4 = f[21];
+        const uint32_t randLow4 = f[20];
+        const uint32_t randHigh4 = f[21];
         const uint32_t centreFlameX2 = bozo::fadd(ctx, centreX2, randomOffset);
         as<RoofTopUpdateFrame>(call.sp())->flameX = centreFlameX2;
         f[1] = centreFlameX2;
-        f[12] = f12Value4;
-        f[13] = f13Value4;
+        f[12] = randLow4;
+        f[13] = randHigh4;
     }
     if (call.callGuest(8, kMathfRandf, kAfterMathfRandf17)) return;
 afterMathfRandf17:
@@ -1198,21 +1198,21 @@ afterMathfRand13:
             if (call.callGuest(8, kMathfRandf, kAfterMathfRandf24)) return;
         afterMathfRandf24:
             {
-                const uint32_t f1Value7 = call.read<uint32_t>(firePoint);
-                const uint32_t f12Value5 = f[22];
-                const uint32_t f13Value5 = f[21];
-                const uint32_t pointFlameX3 = bozo::fadd(ctx, f1Value7, randomOffset);
+                const uint32_t firePointX3 = call.read<uint32_t>(firePoint);
+                const uint32_t randLow5 = f[22];
+                const uint32_t randHigh5 = f[21];
+                const uint32_t pointFlameX3 = bozo::fadd(ctx, firePointX3, randomOffset);
                 as<RoofTopUpdateFrame>(call.sp())->flameX = pointFlameX3;
                 f[1] = pointFlameX3;
-                f[12] = f12Value5;
-                f[13] = f13Value5;
+                f[12] = randLow5;
+                f[13] = randHigh5;
             }
             if (call.callGuest(8, kMathfRandf, kAfterMathfRandf25)) return;
         afterMathfRandf25:
             {
                 {
-                    const uint32_t f1Value8 = call.read<uint32_t>(firePoint + 4);
-                    const uint32_t pointFlameY3 = bozo::fadd(ctx, f1Value8, randomOffset);
+                    const uint32_t firePointY3 = call.read<uint32_t>(firePoint + 4);
+                    const uint32_t pointFlameY3 = bozo::fadd(ctx, firePointY3, randomOffset);
                     as<RoofTopUpdateFrame>(call.sp())->flameY = pointFlameY3;
                     f[1] = pointFlameY3;
                     f[12] = 0xc1a00000u;
@@ -1224,8 +1224,8 @@ afterMathfRand13:
         afterMathfRandf26:
             {
                 {
-                    const uint32_t f1Value9 = call.read<uint32_t>(firePoint + 8);
-                    const uint32_t pointFlameZ3 = bozo::fadd(ctx, f1Value9, randomOffset);
+                    const uint32_t firePointZ3 = call.read<uint32_t>(firePoint + 8);
+                    const uint32_t pointFlameZ3 = bozo::fadd(ctx, firePointZ3, randomOffset);
                     as<RoofTopUpdateFrame>(call.sp())->flameZ = pointFlameZ3;
                     f[1] = pointFlameZ3;
                     f[12] = 0x40400000u;
@@ -1274,21 +1274,21 @@ afterMathfRand13:
         if (call.callGuest(8, kMathfRandf, kAfterMathfRandf29)) return;
     afterMathfRandf29:
         {
-            const uint32_t f1Value10 = call.read<uint32_t>(firePoint);
-            const uint32_t f12Value6 = f[22];
-            const uint32_t f13Value6 = f[21];
-            const uint32_t pointFlameX4 = bozo::fadd(ctx, f1Value10, randomOffset);
+            const uint32_t firePointX4 = call.read<uint32_t>(firePoint);
+            const uint32_t randLow6 = f[22];
+            const uint32_t randHigh6 = f[21];
+            const uint32_t pointFlameX4 = bozo::fadd(ctx, firePointX4, randomOffset);
             as<RoofTopUpdateFrame>(call.sp())->flameX = pointFlameX4;
             f[1] = pointFlameX4;
-            f[12] = f12Value6;
-            f[13] = f13Value6;
+            f[12] = randLow6;
+            f[13] = randHigh6;
         }
         if (call.callGuest(8, kMathfRandf, kAfterMathfRandf30)) return;
     afterMathfRandf30:
         {
             {
-                const uint32_t f1Value11 = call.read<uint32_t>(firePoint + 4);
-                const uint32_t pointFlameY4 = bozo::fadd(ctx, f1Value11, randomOffset);
+                const uint32_t firePointY4 = call.read<uint32_t>(firePoint + 4);
+                const uint32_t pointFlameY4 = bozo::fadd(ctx, firePointY4, randomOffset);
                 as<RoofTopUpdateFrame>(call.sp())->flameY = pointFlameY4;
                 f[1] = pointFlameY4;
                 f[12] = 0xc1a00000u;
@@ -1300,8 +1300,8 @@ afterMathfRand13:
     afterMathfRandf31:
         {
             {
-                const uint32_t f1Value12 = call.read<uint32_t>(firePoint + 8);
-                const uint32_t pointFlameZ4 = bozo::fadd(ctx, f1Value12, randomOffset);
+                const uint32_t firePointZ4 = call.read<uint32_t>(firePoint + 8);
+                const uint32_t pointFlameZ4 = bozo::fadd(ctx, firePointZ4, randomOffset);
                 as<RoofTopUpdateFrame>(call.sp())->flameZ = pointFlameZ4;
                 f[1] = pointFlameZ4;
                 f[12] = 0x40800000u;
@@ -1377,25 +1377,25 @@ afterMathfRand19:
     afterMathfRandf34:
         {
             const uint32_t centreX3 = as<RoofTopUpdateFrame>(call.sp())->centreX;
-            const uint32_t f12Value7 = f[21];
-            const uint32_t f13Value7 = f[20];
+            const uint32_t randLow7 = f[21];
+            const uint32_t randHigh7 = f[20];
             const uint32_t centreFlameX3 = bozo::fadd(ctx, centreX3, randomOffset);
             as<RoofTopUpdateFrame>(call.sp())->flameX = centreFlameX3;
             f[1] = centreFlameX3;
-            f[12] = f12Value7;
-            f[13] = f13Value7;
+            f[12] = randLow7;
+            f[13] = randHigh7;
         }
         if (call.callGuest(8, kMathfRandf, kAfterMathfRandf35)) return;
     afterMathfRandf35:
         {
             const uint32_t centreY2 = as<RoofTopUpdateFrame>(call.sp())->centreY;
-            const uint32_t f13Value8 = f[20];
-            const uint32_t f12Value8 = f[22];
+            const uint32_t randHigh8 = f[20];
+            const uint32_t randLow8 = f[22];
             const uint32_t centreFlameY = bozo::fadd(ctx, centreY2, randomOffset);
             as<RoofTopUpdateFrame>(call.sp())->flameY = centreFlameY;
             f[1] = centreFlameY;
-            f[12] = f12Value8;
-            f[13] = f13Value8;
+            f[12] = randLow8;
+            f[13] = randHigh8;
         }
         if (call.callGuest(8, kMathfRandf, kAfterMathfRandf36)) return;
     afterMathfRandf36:
@@ -1460,13 +1460,13 @@ afterMathfRand22:
 afterMathfRandf39:
     {
         const uint32_t centreX4 = as<RoofTopUpdateFrame>(call.sp())->centreX;
-        const uint32_t f12Value9 = f[20];
-        const uint32_t f13Value9 = f[21];
+        const uint32_t randLow9 = f[20];
+        const uint32_t randHigh9 = f[21];
         const uint32_t centreFlameX4 = bozo::fadd(ctx, centreX4, randomOffset);
         as<RoofTopUpdateFrame>(call.sp())->flameX = centreFlameX4;
         f[1] = centreFlameX4;
-        f[12] = f12Value9;
-        f[13] = f13Value9;
+        f[12] = randLow9;
+        f[13] = randHigh9;
     }
     if (call.callGuest(8, kMathfRandf, kAfterMathfRandf40)) return;
 afterMathfRandf40:
@@ -1549,13 +1549,13 @@ burst2:
         burstCount = burstCount - 0x1;
         {
             const uint32_t centreX5 = as<RoofTopUpdateFrame>(call.sp())->centreX;
-            const uint32_t f12Value10 = f[21];
-            const uint32_t f13Value10 = f[20];
+            const uint32_t randLow10 = f[21];
+            const uint32_t randHigh10 = f[20];
             const uint32_t centreFlameX5 = bozo::fadd(ctx, centreX5, randomOffset);
             as<RoofTopUpdateFrame>(call.sp())->flameX = centreFlameX5;
             f[1] = centreFlameX5;
-            f[12] = f12Value10;
-            f[13] = f13Value10;
+            f[12] = randLow10;
+            f[13] = randHigh10;
         }
         if (call.callGuest(8, kMathfRandf, kAfterMathfRandf45)) return;
     afterMathfRandf45:
@@ -1691,21 +1691,21 @@ afterMathfRand25:
             if (call.callGuest(8, kMathfRandf, kAfterMathfRandf47)) return;
         afterMathfRandf47:
             {
-                const uint32_t f1Value13 = call.read<uint32_t>(firePoint);
-                const uint32_t f12Value11 = f[22];
-                const uint32_t f13Value11 = f[21];
-                const uint32_t pointFlameX5 = bozo::fadd(ctx, f1Value13, randomOffset);
+                const uint32_t firePointX5 = call.read<uint32_t>(firePoint);
+                const uint32_t randLow11 = f[22];
+                const uint32_t randHigh11 = f[21];
+                const uint32_t pointFlameX5 = bozo::fadd(ctx, firePointX5, randomOffset);
                 as<RoofTopUpdateFrame>(call.sp())->flameX = pointFlameX5;
                 f[1] = pointFlameX5;
-                f[12] = f12Value11;
-                f[13] = f13Value11;
+                f[12] = randLow11;
+                f[13] = randHigh11;
             }
             if (call.callGuest(8, kMathfRandf, kAfterMathfRandf48)) return;
         afterMathfRandf48:
             {
                 {
-                    const uint32_t f1Value14 = call.read<uint32_t>(firePoint + 4);
-                    const uint32_t pointFlameY5 = bozo::fadd(ctx, f1Value14, randomOffset);
+                    const uint32_t firePointY5 = call.read<uint32_t>(firePoint + 4);
+                    const uint32_t pointFlameY5 = bozo::fadd(ctx, firePointY5, randomOffset);
                     as<RoofTopUpdateFrame>(call.sp())->flameY = pointFlameY5;
                     f[1] = pointFlameY5;
                     f[12] = 0xc1a00000u;
@@ -1717,8 +1717,8 @@ afterMathfRand25:
         afterMathfRandf49:
             {
                 {
-                    const uint32_t f1Value15 = call.read<uint32_t>(firePoint + 8);
-                    const uint32_t pointFlameZ5 = bozo::fadd(ctx, f1Value15, randomOffset);
+                    const uint32_t firePointZ5 = call.read<uint32_t>(firePoint + 8);
+                    const uint32_t pointFlameZ5 = bozo::fadd(ctx, firePointZ5, randomOffset);
                     as<RoofTopUpdateFrame>(call.sp())->flameZ = pointFlameZ5;
                     f[1] = pointFlameZ5;
                     f[12] = 0x40400000u;
@@ -1767,21 +1767,21 @@ afterMathfRand25:
         if (call.callGuest(8, kMathfRandf, kAfterMathfRandf52)) return;
     afterMathfRandf52:
         {
-            const uint32_t f1Value16 = call.read<uint32_t>(firePoint);
-            const uint32_t f12Value12 = f[22];
-            const uint32_t f13Value12 = f[21];
-            const uint32_t pointFlameX6 = bozo::fadd(ctx, f1Value16, randomOffset);
+            const uint32_t firePointX6 = call.read<uint32_t>(firePoint);
+            const uint32_t randLow12 = f[22];
+            const uint32_t randHigh12 = f[21];
+            const uint32_t pointFlameX6 = bozo::fadd(ctx, firePointX6, randomOffset);
             as<RoofTopUpdateFrame>(call.sp())->flameX = pointFlameX6;
             f[1] = pointFlameX6;
-            f[12] = f12Value12;
-            f[13] = f13Value12;
+            f[12] = randLow12;
+            f[13] = randHigh12;
         }
         if (call.callGuest(8, kMathfRandf, kAfterMathfRandf53)) return;
     afterMathfRandf53:
         {
             {
-                const uint32_t f1Value17 = call.read<uint32_t>(firePoint + 4);
-                const uint32_t pointFlameY6 = bozo::fadd(ctx, f1Value17, randomOffset);
+                const uint32_t firePointY6 = call.read<uint32_t>(firePoint + 4);
+                const uint32_t pointFlameY6 = bozo::fadd(ctx, firePointY6, randomOffset);
                 as<RoofTopUpdateFrame>(call.sp())->flameY = pointFlameY6;
                 f[1] = pointFlameY6;
                 f[12] = 0xc1a00000u;
@@ -1793,8 +1793,8 @@ afterMathfRand25:
     afterMathfRandf54:
         {
             {
-                const uint32_t f1Value18 = call.read<uint32_t>(firePoint + 8);
-                const uint32_t pointFlameZ6 = bozo::fadd(ctx, f1Value18, randomOffset);
+                const uint32_t firePointZ6 = call.read<uint32_t>(firePoint + 8);
+                const uint32_t pointFlameZ6 = bozo::fadd(ctx, firePointZ6, randomOffset);
                 as<RoofTopUpdateFrame>(call.sp())->flameZ = pointFlameZ6;
                 f[1] = pointFlameZ6;
                 f[12] = 0x40800000u;
@@ -1870,13 +1870,13 @@ afterMathfRand31:
     afterMathfRandf57:
         {
             const uint32_t centreX6 = as<RoofTopUpdateFrame>(call.sp())->centreX;
-            const uint32_t f12Value13 = f[20];
-            const uint32_t f13Value13 = f[21];
+            const uint32_t randLow13 = f[20];
+            const uint32_t randHigh13 = f[21];
             const uint32_t centreFlameX6 = bozo::fadd(ctx, centreX6, randomOffset);
             as<RoofTopUpdateFrame>(call.sp())->flameX = centreFlameX6;
             f[1] = centreFlameX6;
-            f[12] = f12Value13;
-            f[13] = f13Value13;
+            f[12] = randLow13;
+            f[13] = randHigh13;
         }
         if (call.callGuest(8, kMathfRandf, kAfterMathfRandf58)) return;
     afterMathfRandf58:
@@ -1953,13 +1953,13 @@ afterMathfRand34:
 afterMathfRandf62:
     {
         const uint32_t centreX7 = as<RoofTopUpdateFrame>(call.sp())->centreX;
-        const uint32_t f12Value14 = f[20];
-        const uint32_t f13Value14 = f[21];
+        const uint32_t randLow14 = f[20];
+        const uint32_t randHigh14 = f[21];
         const uint32_t centreFlameX7 = bozo::fadd(ctx, centreX7, randomOffset);
         as<RoofTopUpdateFrame>(call.sp())->flameX = centreFlameX7;
         f[1] = centreFlameX7;
-        f[12] = f12Value14;
-        f[13] = f13Value14;
+        f[12] = randLow14;
+        f[13] = randHigh14;
     }
     if (call.callGuest(8, kMathfRandf, kAfterMathfRandf63)) return;
 afterMathfRandf63:
@@ -2045,13 +2045,13 @@ burst3:
         burstCount = burstCount - 0x1;
         {
             const uint32_t centreX8 = as<RoofTopUpdateFrame>(call.sp())->centreX;
-            const uint32_t f12Value15 = f[21];
-            const uint32_t f13Value15 = f[20];
+            const uint32_t randLow15 = f[21];
+            const uint32_t randHigh15 = f[20];
             const uint32_t centreFlameX8 = bozo::fadd(ctx, centreX8, randomOffset);
             as<RoofTopUpdateFrame>(call.sp())->flameX = centreFlameX8;
             f[1] = centreFlameX8;
-            f[12] = f12Value15;
-            f[13] = f13Value15;
+            f[12] = randLow15;
+            f[13] = randHigh15;
         }
         if (call.callGuest(8, kMathfRandf, kAfterMathfRandf68)) return;
     afterMathfRandf68:

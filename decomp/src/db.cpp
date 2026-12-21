@@ -176,8 +176,8 @@ nextGlobal:
         const uint32_t hierHeadRef = fileNodes + call.reg(v0);
         const uint32_t nextNodeIndex = nodeIndex + 1;
         const uint32_t head = as<HierHeadRef>(hierHeadRef)->head;
-        const uint32_t word = as<hierhead>(head)->word;
-        nodeOpcode = wide(word) & 0x3full;
+        const uint32_t nodeWord = as<hierhead>(head)->word;
+        nodeOpcode = wide(nodeWord) & 0x3full;
         const uint64_t fileIndex = ngpIndex.full();
         call.leave64(v0, nodeOpcode);
         call.leave(v1, 7);
@@ -305,7 +305,7 @@ TMB_WAITS(0x11f8e8);
 // s0 node, a2 the id, a3 at, t0 matrix, t1 the first word.
 TMB_ROUTINE(0x11fa68, "dbProcInteractive__FP9_hierheadP8_fvectorPA3_f", calls, none)
 {
-    uint32_t word;
+    uint32_t nodeWord;
     uint32_t nodeId;
     uint32_t carLocked;
     uint32_t carLocked2;
@@ -403,19 +403,19 @@ TMB_ROUTINE(0x11fa68, "dbProcInteractive__FP9_hierheadP8_fvectorPA3_f", calls, n
         const uint64_t matrix = matrixArg.full();
         const uint64_t atArg = positionArg.full();
         const uint64_t hierhead2 = hierArg.full();
-        word = as<hierhead>(static_cast<uint32_t>(hierhead2))->word;
-        nodeId = word >> 18;
-        call.leave(a0, word);
+        nodeWord = as<hierhead>(static_cast<uint32_t>(hierhead2))->word;
+        nodeId = nodeWord >> 18;
+        call.leave(a0, nodeWord);
         call.leave(a2, nodeId);
         call.leave64(a3, atArg);
         call.leave64(t0, matrix);
-        call.leave(t1, word);
+        call.leave(t1, nodeWord);
         procNode.setFull(hierhead2);
         hierhead2Saved = procNode;
     }
     if (wide(nodeId) == 0)
     {
-        wordKind.setFull(wide(word) & 0x3full);
+        wordKind.setFull(wide(nodeWord) & 0x3full);
         {
             const bool c = wordKind.full() != 0x1full;
             call.leave(v0, 0xd);

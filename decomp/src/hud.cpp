@@ -2090,7 +2090,7 @@ TMB_ROUTINE(0x1402a0, "AddRadarSignal__3HudiP8_fvector9_bliptypef", calls, none)
     uint32_t fadedGreenInt;
     uint32_t fadedBlueInt;
     uint32_t c50;
-    uint32_t f0Value2;
+    uint32_t absHeightDiff;
     uint32_t radarY;
     uint32_t blipCount14;
     uint32_t blinkOns;
@@ -2209,10 +2209,10 @@ TMB_ROUTINE(0x1402a0, "AddRadarSignal__3HudiP8_fvector9_bliptypef", calls, none)
             const uint32_t radarWidthFloat = bozo::ps2f::fromInt(radarWidth);
             const uint32_t radarHeight = as<Hud>(static_cast<uint32_t>(hud))->radarHeight;
             const uint32_t radarHeightFloat = bozo::ps2f::fromInt(radarHeight);
-            const uint32_t f23Value = f[12];
+            const uint32_t fadeArg = f[12];
             radarW = radarWidthFloat;
             radarH = radarHeightFloat;
-            fade = f23Value;
+            fade = fadeArg;
         }
         call.leave(v0, active);
         thisHud.setFull(hud);
@@ -2513,15 +2513,15 @@ checkRim:
         {
              // type: vehicle2 Vehicle
             const uint32_t positionWord82 = as<Vehicle>(vehicle2)->positionWord8;
-            const uint32_t f3Value = std::bit_cast<uint32_t>(as<FVector>(fvector)->z);
+            const uint32_t signalZ = std::bit_cast<uint32_t>(as<FVector>(fvector)->z);
             const uint32_t blipXScaled = bozo::fmul(ctx, radarXPos, 0x41700000u);
             const uint32_t radarY3 = as<HudAddRadarSignalFrame>(call.sp())->radarY;
-            const uint32_t heightDiff = bozo::fsub(ctx, positionWord82, f3Value);
+            const uint32_t heightDiff = bozo::fsub(ctx, positionWord82, signalZ);
             c50 = 0x42480000u;
             const uint32_t blipXInt = bozo::ps2f::toInt(blipXScaled);
             as<Hud>(hud3)->blipX[0] = blipXInt;
             const uint32_t blipYScaled = bozo::fmul(ctx, radarY3, 0x41700000u);
-            f0Value2 = heightDiff & 0x7FFFFFFFu;
+            absHeightDiff = heightDiff & 0x7FFFFFFFu;
             blipCount4 = as<Hud>(hudSaved)->blipCount;
             f[1] = blipXScaled;
             f[2] = blipYScaled;
@@ -2533,7 +2533,7 @@ checkRim:
         call.leave(v0, blipCount4);
         call.leave(v1, vehicle2);
     }
-    bozo::fcompare(ctx, bozo::ps2f::lt(f0Value2, c50));
+    bozo::fcompare(ctx, bozo::ps2f::lt(absHeightDiff, c50));
     {
         const uint32_t slotOffset3 = blipCount4 << 2;
         const uint32_t hud4 = hudSaved + slotOffset3;
@@ -2638,8 +2638,8 @@ checkFade:
             const uint32_t blipRed = element<&Hud::blipRed>(blipRedAt);
             const uint32_t blipBlues = hudSaved + 0x408;
             {
-                const uint32_t f0Value3 = blipRed;
-                const uint32_t redFloat = bozo::ps2f::fromInt(f0Value3);
+                const uint32_t redInt = blipRed;
+                const uint32_t redFloat = bozo::ps2f::fromInt(redInt);
                 const uint32_t fadedRed = bozo::fmul(ctx, redFloat, fade);
                 fadedRedInt = bozo::ps2f::toInt(fadedRed);
             }
@@ -2649,8 +2649,8 @@ checkFade:
             const uint32_t blipGreenAt = blipGreens + blipCount11;
             const uint32_t blipGreen = element<&Hud::blipGreen>(blipGreenAt);
             {
-                const uint32_t f0Value4 = blipGreen;
-                const uint32_t greenFloat = bozo::ps2f::fromInt(f0Value4);
+                const uint32_t greenInt = blipGreen;
+                const uint32_t greenFloat = bozo::ps2f::fromInt(greenInt);
                 const uint32_t fadedGreen = bozo::fmul(ctx, greenFloat, fade);
                 fadedGreenInt = bozo::ps2f::toInt(fadedGreen);
             }
@@ -2660,8 +2660,8 @@ checkFade:
             const uint32_t blipBlueAt = blipBlues + blipCount12;
             const uint32_t blipBlue = element<&Hud::blipBlue>(blipBlueAt);
             {
-                const uint32_t f0Value5 = blipBlue;
-                const uint32_t blueFloat = bozo::ps2f::fromInt(f0Value5);
+                const uint32_t blueInt = blipBlue;
+                const uint32_t blueFloat = bozo::ps2f::fromInt(blueInt);
                 const uint32_t fadedBlue = bozo::fmul(ctx, blueFloat, fade);
                 fadedBlueInt = bozo::ps2f::toInt(fadedBlue);
                 f[0] = fadedBlue;
@@ -6467,8 +6467,8 @@ element2018:
     goto done;
 healthBar:
     {
-        const uint32_t word = as<hierhead>(hierHead)->word;
-        hierKind = wide(word) & 0x3full;
+        const uint32_t healthHeader = as<hierhead>(hierHead)->word;
+        hierKind = wide(healthHeader) & 0x3full;
         call.leave64(v0, hierKind);
         call.leave(v1, 6);
         call.leave(a0, 0xa00);
@@ -6503,11 +6503,11 @@ healthBar:
                 as<Hud>(hud + 0x3e50)->healthBar = hierHead;
                 const uint32_t healthBarPos = std::bit_cast<uint32_t>(as<Vu1ObjData>(vu1ObjData - 0x20)->healthBarX0);
                 as<Hud>(hud + 0x3e50)->healthBarPos = healthBarPos;
-                const uint32_t f1Value = std::bit_cast<uint32_t>(as<Vu1ObjData>(vu1ObjData - 0x20)->healthBarLeftX);
-                const uint32_t healthLength = bozo::fsub(ctx, healthBarPos, f1Value);
+                const uint32_t healthBarLeft = std::bit_cast<uint32_t>(as<Vu1ObjData>(vu1ObjData - 0x20)->healthBarLeftX);
+                const uint32_t healthLength = bozo::fsub(ctx, healthBarPos, healthBarLeft);
                 as<Hud>(hud + 0x3e50)->healthBarLength = healthLength;
                 barLength = healthLength;
-                barLeftEdge = f1Value;
+                barLeftEdge = healthBarLeft;
             }
             call.leave(v0, hud);
             call.leave64(v1, 0x1a8000ull);
@@ -6557,11 +6557,11 @@ turboBar:
                 as<Hud>(hud2 + 0x3e50)->turboBar = hierHead;
                 const uint32_t turboBarRight = std::bit_cast<uint32_t>(as<Vu1ObjData>(vu1ObjData2 - 0x20)->barX0);
                 as<Hud>(hud2 + 0x3e50)->turboBarRight = turboBarRight;
-                const uint32_t f1Value2 = std::bit_cast<uint32_t>(as<Vu1ObjData>(vu1ObjData2 - 0x20)->barLeftX);
-                const uint32_t turboWidth = bozo::fsub(ctx, turboBarRight, f1Value2);
+                const uint32_t turboBarLeft = std::bit_cast<uint32_t>(as<Vu1ObjData>(vu1ObjData2 - 0x20)->barLeftX);
+                const uint32_t turboWidth = bozo::fsub(ctx, turboBarRight, turboBarLeft);
                 as<Hud>(hud2 + 0x3e50)->turboBarWidth = turboWidth;
                 barLength = turboWidth;
-                barLeftEdge = f1Value2;
+                barLeftEdge = turboBarLeft;
             }
             call.leave(v0, hud2);
             call.leave64(v1, 0x1a8000ull);
@@ -6611,11 +6611,11 @@ energyBar:
                 as<Hud>(hud3 + 0x3e50)->energyBar = hierHead;
                 const uint32_t energyBarRight = std::bit_cast<uint32_t>(as<Vu1ObjData>(vu1ObjData3 - 0x20)->barX0);
                 as<Hud>(hud3 + 0x3e50)->energyBarRight = energyBarRight;
-                const uint32_t f1Value3 = std::bit_cast<uint32_t>(as<Vu1ObjData>(vu1ObjData3 - 0x20)->barLeftX);
-                const uint32_t energyWidth = bozo::fsub(ctx, energyBarRight, f1Value3);
+                const uint32_t energyBarLeft = std::bit_cast<uint32_t>(as<Vu1ObjData>(vu1ObjData3 - 0x20)->barLeftX);
+                const uint32_t energyWidth = bozo::fsub(ctx, energyBarRight, energyBarLeft);
                 as<Hud>(hud3 + 0x3e50)->energyBarWidth = energyWidth;
                 barLength = energyWidth;
-                barLeftEdge = f1Value3;
+                barLeftEdge = energyBarLeft;
             }
             call.leave(v0, hud3);
             call.leave64(v1, 0x1a8000ull);
@@ -6666,11 +6666,11 @@ enemyHealthBar:
                     as<Hud>(hud4 + 0x3e50)->enemyHealthBar = hierHead;
                     const uint32_t enemyHealthBarPos = std::bit_cast<uint32_t>(as<Vu1ObjData>(vu1ObjData4 - 0x20)->barX0);
                     as<Hud>(hud4 + 0x3e50)->enemyHealthBarPos = enemyHealthBarPos;
-                    const uint32_t f1Value4 = std::bit_cast<uint32_t>(as<Vu1ObjData>(vu1ObjData4 - 0x20)->barLeftX);
-                    const uint32_t enemyHealthLength = bozo::fsub(ctx, enemyHealthBarPos, f1Value4);
+                    const uint32_t enemyBarLeft = std::bit_cast<uint32_t>(as<Vu1ObjData>(vu1ObjData4 - 0x20)->barLeftX);
+                    const uint32_t enemyHealthLength = bozo::fsub(ctx, enemyHealthBarPos, enemyBarLeft);
                     as<Hud>(hud4 + 0x3e50)->enemyHealthBarLength = enemyHealthLength;
                     barLength = enemyHealthLength;
-                    barLeftEdge = f1Value4;
+                    barLeftEdge = enemyBarLeft;
                 }
                 call.leave(v0, hud4);
                 call.leave64(v1, 0x1a8000ull);
@@ -6805,9 +6805,9 @@ gotSize:
         const uint32_t tagRegs = kTagRegs;
         const uint32_t qwCount15 = kRed;
         const uint32_t qwOffset = qwCount << 4;
-        const uint32_t word1 = kGreen;
+        const uint32_t rgbaGreen = kGreen;
         const uint32_t qwData6 = qwOffset + packet;
-        const uint32_t word3 = kAlpha;
+        const uint32_t rgbaAlpha = kAlpha;
         as<QwData>(qwData6)->dword0 = dword0;
         const uint32_t barLeftOffset = call.reg(s4) + emptyWidth;
         const uint32_t qwCount2 = as<Hud>(self)->qwCount;
@@ -6834,7 +6834,7 @@ gotSize:
         const uint32_t cornerX1 = cornerX0 + barFill;
         const uint32_t qwData7 = qwOffset4 + packet;
         const uint32_t bottomEdge = centerY + halfHeight;
-        as<QwData>(qwData7)->word1 = word1;
+        as<QwData>(qwData7)->word1 = rgbaGreen;
         const uint32_t bottomPlus1 = bottomEdge + 1;
         const uint32_t cornerY0 = bottomPlus1 - call.reg(s5);
         const uint32_t fixedX1 = cornerX1 << 4;
@@ -6850,7 +6850,7 @@ gotSize:
         const uint32_t qwOffset6 = qwCount5 << 4;
         const uint32_t qwData = qwOffset6 + packet;
         const uint32_t qwCount13 = qwCount5 + 1;
-        as<QwData>(qwData)->word3 = word3;
+        as<QwData>(qwData)->word3 = rgbaAlpha;
         const uint32_t qwOffset7 = qwCount13 << 4;
         as<Hud>(self)->qwCount = qwCount13;
         const uint32_t nextQwAt = qwOffset7 + packet;
@@ -6863,8 +6863,8 @@ gotSize:
         call.leave64(t0, 0xffff28ull);
         call.leave(t1, fixedX0);
         call.leave(t2, qwCount15);
-        call.leave(t3, word1);
-        call.leave(t4, word3);
+        call.leave(t3, rgbaGreen);
+        call.leave(t4, rgbaAlpha);
         call.leave(s4, barLeftOffset);
     }
     call.ctx->r[v0] = bozo::mmi::por(call.ctx->r[0], call.ctx->r[0]);
@@ -7022,13 +7022,13 @@ gotSize:
         const uint64_t tagHigh = 0x30034000ull << 32;
         const uint64_t dword0 = tagHigh | 0x8001ull;
         const uint32_t tagRegs = kTagRegs;
-        const uint32_t word0 = kRed;
+        const uint32_t rgbaRed = kRed;
         const uint32_t qwOffset = qwCount2 << 4;
-        const uint32_t word1 = kGreen;
+        const uint32_t rgbaGreen = kGreen;
         const uint32_t qwData6 = qwOffset + packet;
-        const uint32_t word2 = kBlue;
+        const uint32_t rgbaBlue = kBlue;
         as<QwData>(qwData6)->dword0 = dword0;
-        const uint32_t word3 = kAlpha;
+        const uint32_t rgbaAlpha = kAlpha;
         const uint32_t widthLessLength = call.reg(s3) - fillLength;
         const uint64_t savedRa = as<HudBuild4PTurboBarFrame>(call.sp())->savedRa;
         const uint32_t qwCount3 = as<Hud>(self)->qwCount;
@@ -7044,7 +7044,7 @@ gotSize:
         as<Hud>(self)->qwCount = qwCount13;
         const uint32_t qwData7 = qwOffset3 + packet;
         const uint32_t halfWidth = static_cast<uint32_t>(static_cast<int32_t>(width) >> 1);
-        as<QwData>(qwData7)->word0 = word0;
+        as<QwData>(qwData7)->word0 = rgbaRed;
         const uint32_t leftEdge = centerX - halfWidth;
         const uint32_t leftEdgeLess2 = leftEdge - 0x2;
         const uint32_t halfHeight = static_cast<uint32_t>(static_cast<int32_t>(height) >> 1);
@@ -7056,7 +7056,7 @@ gotSize:
         const uint32_t cornerX1 = cornerX0 + fillLength;
         const uint32_t qwData8 = qwOffset4 + packet;
         const uint32_t bottomEdge = centerY + halfHeight;
-        as<QwData>(qwData8)->word1 = word1;
+        as<QwData>(qwData8)->word1 = rgbaGreen;
         const uint32_t bottomPlus1 = bottomEdge + 1;
         const uint32_t cornerY0 = bottomPlus1 - call.reg(s5);
         const uint32_t qwCount5 = as<Hud>(self)->qwCount;
@@ -7066,7 +7066,7 @@ gotSize:
         const uint32_t cornerY0Less2 = cornerY0 - 0x2;
         const uint32_t qwData = qwOffset5 + packet;
         const uint32_t cornerY1 = cornerY0Less2 + call.reg(s6);
-        as<QwData>(qwData)->word2 = word2;
+        as<QwData>(qwData)->word2 = rgbaBlue;
         const uint32_t fixedY1 = cornerY1 << 4;
         const uint64_t savedS6 = as<HudBuild4PTurboBarFrame>(call.sp())->savedS6;
         const uint32_t qwCount6 = as<Hud>(self)->qwCount;
@@ -7075,7 +7075,7 @@ gotSize:
         const uint64_t savedS4 = as<HudBuild4PTurboBarFrame>(call.sp())->savedS4;
         const uint32_t qwData2 = qwOffset6 + packet;
         const uint32_t qwCount14 = qwCount6 + 1;
-        as<QwData>(qwData2)->word3 = word3;
+        as<QwData>(qwData2)->word3 = rgbaAlpha;
         const uint32_t qwOffset7 = qwCount14 << 4;
         as<Hud>(self)->qwCount = qwCount14;
         const uint32_t nextQwAt = qwOffset7 + packet;
@@ -7087,10 +7087,10 @@ gotSize:
         call.leave64(a3, 0xffff28ull);
         call.leave(t0, fixedY0);
         call.leave(t1, fixedX0);
-        call.leave(t2, word0);
-        call.leave(t3, word1);
-        call.leave(t4, word2);
-        call.leave(t5, word3);
+        call.leave(t2, rgbaRed);
+        call.leave(t3, rgbaGreen);
+        call.leave(t4, rgbaBlue);
+        call.leave(t5, rgbaAlpha);
         call.leave64(s4, savedS4);
         call.leave64(s5, savedS5);
         call.leave64(s6, savedS6);
@@ -7420,25 +7420,25 @@ alpha:
         const uint32_t leftEdge = call.reg(a2) - call.reg(v1);
         const uint32_t cornerX0 = leftEdge + call.reg(s4);
         const uint32_t qwCount10 = as<Hud>(self)->qwCount;
-        const uint32_t word0 = cornerX0 << 4;
+        const uint32_t fixedX0 = cornerX0 << 4;
         const uint32_t height = as<HudBuild4PHealthBarFrame>(call.sp())->height;
         const uint32_t qwOffset11 = qwCount10 << 4;
         const uint32_t centerY = as<HudBuild4PHealthBarFrame>(call.sp())->centerY;
         const uint32_t qwData4 = qwOffset11 + packet;
         const uint32_t halfHeight = static_cast<uint32_t>(static_cast<int32_t>(height) >> 1);
-        as<QwData>(qwData4)->word0 = word0;
+        as<QwData>(qwData4)->word0 = fixedX0;
         const uint32_t bottomEdge = centerY + halfHeight;
         const uint32_t cornerY0 = bottomEdge - call.reg(t0);
         const uint32_t cornerX1 = cornerX0 + call.reg(s5);
         const uint32_t qwCount11 = as<Hud>(self)->qwCount;
-        const uint32_t word1 = cornerY0 << 4;
+        const uint32_t fixedY0 = cornerY0 << 4;
         const uint32_t fixedX1 = cornerX1 << 4;
         const uint32_t cornerY1 = cornerY0 + fillLength;
         const uint32_t qwOffset12 = qwCount11 << 4;
         const uint32_t fixedY1 = cornerY1 << 4;
         const uint32_t qwData5 = qwOffset12 + packet;
         const uint64_t savedRa = as<HudBuild4PHealthBarFrame>(call.sp())->savedRa;
-        as<QwData>(qwData5)->word1 = word1;
+        as<QwData>(qwData5)->word1 = fixedY0;
         const uint64_t savedS5 = as<HudBuild4PHealthBarFrame>(call.sp())->savedS5;
         const uint32_t qwCount12 = as<Hud>(self)->qwCount;
         const uint64_t savedS4 = as<HudBuild4PHealthBarFrame>(call.sp())->savedS4;
@@ -7608,7 +7608,7 @@ gotViewAgain:
 gotSize:
     {
         const uint32_t qwCount3 = as<Hud>(self)->qwCount;
-        const uint32_t word3 = kAlpha;
+        const uint32_t rgbaAlpha = kAlpha;
         const uint32_t qwOffset3 = qwCount3 << 4;
         const uint32_t qwData11 = qwOffset3 + packet;
         as<QwData>(qwData11)->word0 = 0;
@@ -7624,12 +7624,12 @@ gotSize:
         const uint32_t qwOffset6 = qwCount6 << 4;
         const uint32_t qwData8 = qwOffset6 + packet;
         const uint32_t qwCount13 = qwCount6 + 1;
-        as<QwData>(qwData8)->word3 = word3;
+        as<QwData>(qwData8)->word3 = rgbaAlpha;
         as<Hud>(self)->qwCount = qwCount13;
         call.leave(v0, qwData8);
         call.leave(v1, qwData12);
         call.leave(a0, qwCount13);
-        call.leave(a1, word3);
+        call.leave(a1, rgbaAlpha);
     }
     if (displayIndex.full() != call.reg64(s5))
         goto notDisplay2;
@@ -7990,13 +7990,13 @@ gotView:
             const uint64_t tagHigh = 0x3020c000ull << 32;
             const uint64_t dword0 = tagHigh | 0x8001ull;
             const uint32_t tagRegs = kTagRegs;
-            const uint32_t word0 = kRed;
+            const uint32_t rgbaRed = kRed;
             const uint32_t qwCount15 = qwCount + 1;
-            const uint32_t word1 = kGreenBlue;
+            const uint32_t rgbaGreenBlue = kGreenBlue;
             const uint32_t qwOffset15 = qwCount15 << 4;
             as<Hud>(self)->qwCount = qwCount15;
             const uint32_t qwData4 = qwOffset15 + packet;
-            const uint32_t word3 = kAlpha;
+            const uint32_t rgbaAlpha = kAlpha;
             as<QwData>(qwData4)->dword0 = dword0;
             const uint32_t startXFixed = startPixelX << 4;
             const uint32_t startYFixed = startPixelY << 4;
@@ -8010,7 +8010,7 @@ gotView:
             const uint32_t qwOffset12 = qwCount12 << 4;
             as<Hud>(self)->qwCount = qwCount12;
             const uint32_t qwData5 = qwOffset12 + packet;
-            as<QwData>(qwData5)->word0 = word0;
+            as<QwData>(qwData5)->word0 = rgbaRed;
             screenXInt = bozo::ps2f::toInt(pointScreenX);
             const uint32_t targetScreenX = screenXInt;
             const uint32_t qwCount3 = as<Hud>(self)->qwCount;
@@ -8020,16 +8020,16 @@ gotView:
             const uint32_t targetXFixed = targetScreenX << 4;
             const uint32_t qwData9 = qwOffset3 + packet;
             const uint32_t targetYFixed = targetScreenY << 4;
-            as<QwData>(qwData9)->word1 = word1;
+            as<QwData>(qwData9)->word1 = rgbaGreenBlue;
             const uint32_t qwCount4 = as<Hud>(self)->qwCount;
             const uint32_t qwOffset4 = qwCount4 << 4;
             const uint32_t qwData6 = qwOffset4 + packet;
-            as<QwData>(qwData6)->word2 = word1;
+            as<QwData>(qwData6)->word2 = rgbaGreenBlue;
             const uint32_t qwCount5 = as<Hud>(self)->qwCount;
             const uint32_t qwOffset5 = qwCount5 << 4;
             const uint32_t qwCount13 = qwCount5 + 1;
             const uint32_t qwData7 = qwOffset5 + packet;
-            as<QwData>(qwData7)->word3 = word3;
+            as<QwData>(qwData7)->word3 = rgbaAlpha;
             const uint32_t qwOffset13 = qwCount13 << 4;
             as<Hud>(self)->qwCount = qwCount13;
             const uint32_t qwSlot13 = qwOffset13 + packet;
@@ -8039,8 +8039,8 @@ gotView:
             call.leave(a1, targetXFixed);
             call.leave(a2, targetYFixed);
             call.leave64(a3, 0xffff28ull);
-            call.leave(t0, word1);
-            call.leave(t1, word3);
+            call.leave(t0, rgbaGreenBlue);
+            call.leave(t1, rgbaAlpha);
             startFixedX = startXFixed;
             startFixedY = startYFixed;
         }
@@ -8209,7 +8209,7 @@ gotSize:
 rightEdge:
     {
         const uint32_t qwCount3 = as<Hud>(self)->qwCount;
-        const uint32_t word3 = kAlpha;
+        const uint32_t rgbaAlpha = kAlpha;
         const uint32_t rightX = sepLeft + sepWidth;
         const uint32_t topFixed = sepTop << 4;
         const uint32_t qwOffset3 = qwCount3 << 4;
@@ -8234,7 +8234,7 @@ rightEdge:
         const uint32_t qwOffset6 = qwCount6 << 4;
         const uint32_t qwCount23 = qwCount6 + 1;
         const uint32_t qwData2 = qwOffset6 + packet;
-        as<QwData>(qwData2)->word3 = word3;
+        as<QwData>(qwData2)->word3 = rgbaAlpha;
         const uint32_t qwOffset23 = qwCount23 << 4;
         as<Hud>(self)->qwCount = qwCount23;
         const uint32_t qwSlot23 = qwOffset23 + packet;
@@ -8245,7 +8245,7 @@ rightEdge:
         call.leave(a2, rightEdgeX2Fixed);
         call.leave(a3, bottomFixed);
         xyzDepth.setFull(0xffff28ull);
-        call.leave(t1, word3);
+        call.leave(t1, rgbaAlpha);
         call.leave(t2, topFixed);
     }
     call.ctx->r[v0] = bozo::mmi::por(call.ctx->r[0], call.ctx->r[0]);
@@ -8402,7 +8402,7 @@ TMB_PORT_ORIGINAL(0x13e838);
 // s0 this, s1 qw, s2 len.
 TMB_ROUTINE(0x140aa8, "BuildChargeUpBar__3HudP6QwData", calls, none)
 {
-    uint32_t word3;
+    uint32_t rgbaAlpha;
     uint32_t qwCount18;
     uint32_t flashPeriod;
     uint32_t barLength;
@@ -8623,11 +8623,11 @@ gotSize:
         as<QwData>(qwData10)->dword1 = wide(tagRegs);
         as<Hud>(self)->qwCount = qwCount18;
         chargeUpFlashing = as<Hud>(self)->chargeUpFlashing;
-        word3 = kAlpha;
+        rgbaAlpha = kAlpha;
         call.leave(v0, chargeUpFlashing);
         call.leave(v1, qwCount18);
         call.leave64(a0, dword0);
-        call.leave(a1, word3);
+        call.leave(a1, rgbaAlpha);
     }
     if (wide(chargeUpFlashing) != 0)
     {
@@ -8647,7 +8647,7 @@ gotSize:
             const uint32_t qwOffset5 = qwCount5 << 4;
             const uint32_t qwData12 = qwOffset5 + qwList;
             const uint32_t qwCount15 = qwCount5 + 1;
-            as<QwData>(qwData12)->word3 = word3;
+            as<QwData>(qwData12)->word3 = rgbaAlpha;
             as<Hud>(self)->qwCount = qwCount15;
             call.leave(v0, qwData12);
             call.leave(v1, qwData15);
@@ -8698,8 +8698,8 @@ corners:
     tmb::decomp::lifted::st128(call, call.reg(v0), &call.ctx->r[a0]);
     {
         const uint32_t halfHeight = static_cast<uint32_t>(static_cast<int32_t>(call.reg(v1)) >> 1);
-        const uint32_t word0 = call.reg(a2) << 4;
-        const uint64_t word2 = call.reg64(a3) | 0xff28ull;
+        const uint32_t barLeftFixed = call.reg(a2) << 4;
+        const uint64_t fixedZ = call.reg64(a3) | 0xff28ull;
         const uint32_t qwCount9 = as<Hud>(self)->qwCount;
         const uint32_t barRight = call.reg(a2) + call.reg(s2);
         const uint32_t centerY = as<HudBuildChargeUpBarFrame>(call.sp())->centerY;
@@ -8707,20 +8707,20 @@ corners:
         const uint32_t qwOffset9 = qwCount9 << 4;
         const uint32_t qwData4 = qwOffset9 + qwList;
         const uint32_t bottomY = centerY + halfHeight;
-        as<QwData>(qwData4)->word0 = word0;
+        as<QwData>(qwData4)->word0 = barLeftFixed;
         const uint32_t barTop = bottomY - 0xe;
-        const uint32_t word1 = barTop << 4;
+        const uint32_t barTopFixed = barTop << 4;
         const uint32_t barBottom = bottomY - 0xa;
         const uint32_t qwCount10 = as<Hud>(self)->qwCount;
         const uint32_t barBottomFixed = barBottom << 4;
         const uint32_t qwOffset10 = qwCount10 << 4;
         const uint32_t qwData5 = qwOffset10 + qwList;
-        as<QwData>(qwData5)->word1 = word1;
+        as<QwData>(qwData5)->word1 = barTopFixed;
         const uint32_t qwCount11 = as<Hud>(self)->qwCount;
         const uint32_t qwOffset11 = qwCount11 << 4;
         const uint32_t qwData6 = qwOffset11 + qwList;
         const uint32_t qwCount16 = qwCount11 + 1;
-        as<QwData>(qwData6)->word2 = static_cast<uint32_t>(word2);
+        as<QwData>(qwData6)->word2 = static_cast<uint32_t>(fixedZ);
         const uint32_t qwOffset16 = qwCount16 << 4;
         as<Hud>(self)->qwCount = qwCount16;
         const uint32_t qwSlot16 = qwOffset16 + qwList;
@@ -8729,7 +8729,7 @@ corners:
         call.leave(a0, qwCount16);
         call.leave(a1, barBottomFixed);
         call.leave(a2, barRightFixed);
-        call.leave64(a3, word2);
+        call.leave64(a3, fixedZ);
     }
     call.ctx->r[v0] = bozo::mmi::por(call.ctx->r[0], call.ctx->r[0]);
     tmb::decomp::lifted::st128(call, call.reg(v1), &call.ctx->r[v0]);
@@ -8824,7 +8824,7 @@ gotCenter:
 gotSize:
     {
         const uint32_t qwCount3 = as<Hud>(self)->qwCount;
-        const uint32_t word3 = kAlpha;
+        const uint32_t rgbaAlpha = kAlpha;
         const uint32_t width = as<HudBuildRearViewEdgeFrame>(call.sp())->width;
         const uint32_t qwOffset3 = qwCount3 << 4;
         const uint32_t centerX = as<HudBuildRearViewEdgeFrame>(call.sp())->centerX;
@@ -8865,7 +8865,7 @@ gotSize:
         const uint32_t bottomMinus1Fixed = bottomMinus1 << 4;
         const uint32_t qwData42 = qwOffset6 + qwList;
         const uint32_t qwCount44 = qwCount6 + 1;
-        as<QwData>(qwData42)->word3 = word3;
+        as<QwData>(qwData42)->word3 = rgbaAlpha;
         const uint32_t qwOffset44 = qwCount44 << 4;
         as<Hud>(self)->qwCount = qwCount44;
         const uint32_t qwSlot44 = qwOffset44 + qwList;
@@ -8878,7 +8878,7 @@ gotSize:
         xyzDepth.setFull(0xffff28ull);
         call.leave(t1, bottomFixed);
         edgeRightFixed = rightFixed;
-        call.leave(t3, word3);
+        call.leave(t3, rgbaAlpha);
         call.leave(t4, topPlus1Fixed);
         call.leave(t5, leftPlus3Fixed);
         call.leave(t6, topFixed);
@@ -9400,7 +9400,7 @@ gotViewAgain:
 gotSize:
     {
         const uint32_t qwCount3 = as<Hud>(self)->qwCount;
-        const uint32_t word3 = kAlpha;
+        const uint32_t rgbaAlpha = kAlpha;
         const uint32_t width = as<HudBuildHealthBarFrame>(call.sp())->width;
         const uint32_t qwOffset3 = qwCount3 << 4;
         const uint32_t centerX = as<HudBuildHealthBarFrame>(call.sp())->centerX;
@@ -9432,7 +9432,7 @@ gotSize:
         const uint32_t qwOffset6 = qwCount6 << 4;
         const uint32_t qwCount25 = qwCount6 + 1;
         const uint32_t qwData5 = qwOffset6 + qwList;
-        as<QwData>(qwData5)->word3 = word3;
+        as<QwData>(qwData5)->word3 = rgbaAlpha;
         const uint32_t qwOffset25 = qwCount25 << 4;
         as<Hud>(self)->qwCount = qwCount25;
         const uint32_t qwSlot25 = qwOffset25 + qwList;
@@ -9444,7 +9444,7 @@ gotSize:
         xyzDepth.setFull(0xffff28ull);
         call.leave(t0, backTopFixed);
         call.leave(t1, backLeftFixed);
-        call.leave(t2, word3);
+        call.leave(t2, rgbaAlpha);
         call.leave(t3, width);
         call.leave(t4, centerX);
         call.leave(t5, height);
@@ -9567,24 +9567,24 @@ barCorners:
         const uint32_t barLeft = viewLeftMinus2 + call.reg(a1);
         const uint32_t halfHeight2 = static_cast<uint32_t>(static_cast<int32_t>(call.reg(t5)) >> 1);
         const uint32_t qwCount19 = as<Hud>(self)->qwCount;
-        const uint32_t word0 = barLeft << 4;
+        const uint32_t barLeftFixed = barLeft << 4;
         const uint32_t viewBottom2 = call.reg(t6) + halfHeight2;
         const uint32_t barRight = barLeft + fillLength;
         const uint32_t qwOffset19 = qwCount19 << 4;
         const uint32_t viewBottomPlus1 = viewBottom2 + 1;
         const uint32_t qwData = qwOffset19 + qwList;
-        as<QwData>(qwData)->word0 = word0;
+        as<QwData>(qwData)->word0 = barLeftFixed;
         const uint32_t barTop = viewBottomPlus1 - barOffsetY;
         const uint32_t barRightFixed = barRight << 4;
         const uint32_t qwCount20 = as<Hud>(self)->qwCount;
-        const uint32_t word1 = barTop << 4;
+        const uint32_t barTopFixed = barTop << 4;
         const uint32_t barTopMinus2 = barTop - 0x2;
         const uint64_t savedRa = as<HudBuildHealthBarFrame>(call.sp())->savedRa;
         const uint32_t qwOffset20 = qwCount20 << 4;
         const uint32_t barBottom = barTopMinus2 + barHeight;
         const uint32_t qwData15 = qwOffset20 + qwList;
         const uint32_t barBottomFixed = barBottom << 4;
-        as<QwData>(qwData15)->word1 = word1;
+        as<QwData>(qwData15)->word1 = barTopFixed;
         const uint64_t savedFp = as<HudBuildHealthBarFrame>(call.sp())->savedFp;
         const uint32_t qwCount21 = as<Hud>(self)->qwCount;
         const uint64_t savedS7 = as<HudBuildHealthBarFrame>(call.sp())->savedS7;
@@ -9932,7 +9932,7 @@ gotViewAgain:
 gotSize:
     {
         const uint32_t qwCount3 = as<Hud>(self)->qwCount;
-        const uint32_t word3 = kAlpha;
+        const uint32_t rgbaAlpha = kAlpha;
         const uint32_t qwOffset3 = qwCount3 << 4;
         const uint32_t qwData27 = qwOffset3 + packet;
         as<QwData>(qwData27)->word0 = 0;
@@ -9948,12 +9948,12 @@ gotSize:
         const uint32_t qwOffset6 = qwCount6 << 4;
         const uint32_t qwData = qwOffset6 + packet;
         const uint32_t qwCount27 = qwCount6 + 1;
-        as<QwData>(qwData)->word3 = word3;
+        as<QwData>(qwData)->word3 = rgbaAlpha;
         as<Hud>(self)->qwCount = qwCount27;
         call.leave(v0, qwData);
         call.leave(v1, qwData28);
         call.leave(a0, qwCount27);
-        call.leave(a1, word3);
+        call.leave(a1, rgbaAlpha);
     }
     if (displayMode.full() != 0)
     {
@@ -12761,19 +12761,19 @@ marker:
         tmb::decomp::lifted::st128(call, call.reg(v1), &call.ctx->r[a1]);
         {
             const uint32_t squareX = call.reg(t4) + call.reg(v0);
-            const uint32_t word0 = squareX - 0xf;
+            const uint32_t squareLeftX = squareX - 0xf;
             const uint32_t squareY = call.reg(t6) - call.reg(a0);
             const uint32_t qwCount6 = as<Hud>(self)->qwCount;
-            const uint32_t word1 = squareY + 0xf;
+            const uint32_t squareBottomY = squareY + 0xf;
             const uint32_t squareRight = squareX + 0xf;
             const uint32_t squareTop = squareY - 0xf;
             const uint32_t qwOffset6 = qwCount6 << 4;
             const uint32_t qwData54 = qwOffset6 + radarPacket;
-            as<QwData>(qwData54)->word0 = word0;
+            as<QwData>(qwData54)->word0 = squareLeftX;
             const uint32_t qwCount7 = as<Hud>(self)->qwCount;
             const uint32_t qwOffset7 = qwCount7 << 4;
             const uint32_t qwData15 = qwOffset7 + radarPacket;
-            as<QwData>(qwData15)->word1 = word1;
+            as<QwData>(qwData15)->word1 = squareBottomY;
             const uint32_t qwCount8 = as<Hud>(self)->qwCount;
             const uint32_t qwOffset8 = qwCount8 << 4;
             const uint32_t qwCount84 = qwCount8 + 1;
@@ -12785,8 +12785,8 @@ marker:
             call.leave(v0, qwData16);
             call.leave(v1, qwSlot84);
             call.leave(a0, qwCount84);
-            call.leave(a1, word0);
-            call.leave(a2, word1);
+            call.leave(a1, squareLeftX);
+            call.leave(a2, squareBottomY);
             call.leave(t0, squareRight);
             call.leave(t1, squareTop);
             call.leave(s4, squareY);
@@ -13769,21 +13769,21 @@ blipVisible:
     {
         const uint32_t vehicle2 = as<Hud>(self)->vehicle;
         {
-            const uint32_t f1Value = std::bit_cast<uint32_t>(as<FVector>(blipVehicle + 0x1d0)->x);
+            const uint32_t blipPosX = std::bit_cast<uint32_t>(as<FVector>(blipVehicle + 0x1d0)->x);
             const uint32_t positionWord = as<Vehicle>(vehicle2)->positionWord;
             vehicleKind2 = as<Vehicle>(blipVehicle)->vehicleKind;
-            const uint32_t blipDeltaX = bozo::fsub(ctx, positionWord, f1Value);
+            const uint32_t blipDeltaX = bozo::fsub(ctx, positionWord, blipPosX);
             as<HudBuildRadarStuffFrame>(call.sp())->pointX = blipDeltaX;
-            const uint32_t f0Value = std::bit_cast<uint32_t>(as<FVector>(blipVehicle + 0x1d0)->y);
+            const uint32_t blipPosY = std::bit_cast<uint32_t>(as<FVector>(blipVehicle + 0x1d0)->y);
             const uint32_t positionWord4 = as<Vehicle>(vehicle2)->positionWord4;
-            const uint32_t blipDeltaY = bozo::fsub(ctx, positionWord4, f0Value);
+            const uint32_t blipDeltaY = bozo::fsub(ctx, positionWord4, blipPosY);
             as<HudBuildRadarStuffFrame>(call.sp())->pointY = blipDeltaY;
             const uint32_t positionWord8 = as<Vehicle>(vehicle2)->positionWord8;
-            const uint32_t f1Value2 = std::bit_cast<uint32_t>(as<FVector>(blipVehicle + 0x1d0)->z);
-            const uint32_t blipDeltaZ = bozo::fsub(ctx, positionWord8, f1Value2);
+            const uint32_t blipPosZ = std::bit_cast<uint32_t>(as<FVector>(blipVehicle + 0x1d0)->z);
+            const uint32_t blipDeltaZ = bozo::fsub(ctx, positionWord8, blipPosZ);
             as<HudBuildRadarStuffFrame>(call.sp())->pointZ = blipDeltaZ;
             f[0] = blipDeltaZ;
-            f[1] = f1Value2;
+            f[1] = blipPosZ;
         }
         call.leave(v0, vehicleKind2);
         call.leave(a0, vehicle2);

@@ -1251,8 +1251,8 @@ TMB_ROUTINE(0x120480, "BlowDebris__11DebrisStuffP9_hierheadP8_fvectorT2fT2ffif",
     if (hierArg.full() == 0)
         goto noHier;
     {
-        const uint32_t word = as<hiergroup>(hierArg)->word;
-        nodeOpcode = wide(word) & 0x3full;
+        const uint32_t hierWord = as<hiergroup>(hierArg)->word;
+        nodeOpcode = wide(hierWord) & 0x3full;
         const uint64_t savedRa = as<DebrisStuffBlowDebrisFrame>(call.sp())->savedRa;
         call.leave64(v0, nodeOpcode);
         call.leave(v1, 9);
@@ -1467,8 +1467,8 @@ nextNode:
         const uint32_t halved = modeBits >> 1;
         const uint64_t roundedBits = call.reg64(v0) | wide(halved);
         {
-            const uint32_t f12Value2 = static_cast<uint32_t>(roundedBits);
-            const uint32_t modeScaleFloat = bozo::ps2f::fromInt(f12Value2);
+            const uint32_t modeScaleInt = static_cast<uint32_t>(roundedBits);
+            const uint32_t modeScaleFloat = bozo::ps2f::fromInt(modeScaleInt);
             const uint32_t doubledModeScale = bozo::fadd(ctx, modeScaleFloat, modeScaleFloat);
             f[12] = doubledModeScale;
         }
@@ -1691,12 +1691,12 @@ checkOpcode4:
             {
                 const uint32_t vectorY2 = as<DebrisStuffBlowDebrisFrame>(call.sp())->vectorY;
                  // type: fVector FVector
-                const uint32_t f0Value3 = std::bit_cast<uint32_t>(as<FVector>(fVector)->y);
-                const uint32_t piecePositionY = bozo::fadd(ctx, f0Value3, vectorY2);
+                const uint32_t basePosY = std::bit_cast<uint32_t>(as<FVector>(fVector)->y);
+                const uint32_t piecePositionY = bozo::fadd(ctx, basePosY, vectorY2);
                 as<HierCsPool>(pieces8)->positionY = piecePositionY;
-                const uint32_t f1Value = std::bit_cast<uint32_t>(as<FVector>(fVector)->z);
+                const uint32_t basePosZ = std::bit_cast<uint32_t>(as<FVector>(fVector)->z);
                 const uint32_t vectorZ2 = as<DebrisStuffBlowDebrisFrame>(call.sp())->vectorZ;
-                const uint32_t piecePositionZ = bozo::fadd(ctx, f1Value, vectorZ2);
+                const uint32_t piecePositionZ = bozo::fadd(ctx, basePosZ, vectorZ2);
                 as<HierCsPool>(pieces8)->positionZ = piecePositionZ;
                 f[0] = vectorZ2;
                 f[1] = piecePositionZ;
@@ -1880,8 +1880,8 @@ afterMathfRandf6:
             const uint32_t sideBaseLift2 = bozo::fadd(ctx, lift, c0_123);
             const uint32_t sideUpLift2 = bozo::fadd(ctx, sideBaseLift2, upSpeed);
             const uint32_t rolledSideLift = bozo::fadd(ctx, sideUpLift2, sideRoll);
-            const uint32_t f1Value6 = rolledSideLift ^ 0x80000000;
-            f[1] = f1Value6;
+            const uint32_t negSideLift = rolledSideLift ^ 0x80000000;
+            f[1] = negSideLift;
         }
         goto storeSide;
     }
@@ -1983,8 +1983,8 @@ createFx:
             const uint32_t fxLifeMinus1 = fxLife - 0x1;
             {
                 as<Fx>(fxPtr)->life = fxLife;
-                const uint32_t f1Value7 = fxLifeMinus1;
-                const uint32_t fadeFramesFloat = bozo::ps2f::fromInt(f1Value7);
+                const uint32_t fadeFramesInt = fxLifeMinus1;
+                const uint32_t fadeFramesFloat = bozo::ps2f::fromInt(fadeFramesInt);
                 const uint32_t invFadeFrames = bozo::fdiv(ctx, 0x3f800000u, fadeFramesFloat);
                 as<Fx>(fxPtr)->fadeStep = invFadeFrames;
                 f[0] = invFadeFrames;

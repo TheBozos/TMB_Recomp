@@ -2088,16 +2088,16 @@ gas:
         const uint32_t topSpeed = as<Vehicle>(call.reg(a0))->topSpeed;
         const uint32_t fodderDriver_s_speedFactor = sdata->FodderDriver_s_speedFactor;
         const uint32_t sideFactor = bozo::fsub(ctx, 0x3f800000u, sideMagnitude);
-        const uint32_t f2Value = laneDirZ & 0x7FFFFFFFu;
+        const uint32_t absLateralOffset = laneDirZ & 0x7FFFFFFFu;
         const uint32_t speed3 = as<Vehicle>(call.reg(a0))->speed;
         const uint32_t scaledTopSpeed = bozo::fmul(ctx, topSpeed, fodderDriver_s_speedFactor);
-        const uint32_t offsetFactor = bozo::fsub(ctx, 0x3f800000u, f2Value);
+        const uint32_t offsetFactor = bozo::fsub(ctx, 0x3f800000u, absLateralOffset);
         const uint32_t sideCappedSpeed = bozo::fmul(ctx, scaledTopSpeed, sideFactor);
         const uint32_t maxSpeed = bozo::fmul(ctx, sideCappedSpeed, offsetFactor);
         bozo::fcompare(ctx, bozo::ps2f::lt(maxSpeed, speed3));
         f[0] = maxSpeed;
         f[1] = offsetFactor;
-        f[2] = f2Value;
+        f[2] = absLateralOffset;
         f[3] = sideFactor;
         f[4] = fodderDriver_s_speedFactor;
         f[5] = speed3;
@@ -2140,7 +2140,7 @@ TMB_ROUTINE(0x12c958, "isThreeWayIntersectionClear__12FodderDriverb", calls, non
 {
     uint32_t speed2;
     uint32_t c0_7;
-    uint32_t f21Value;
+    uint32_t sideDistance;
     uint32_t occupants;
     uint32_t nextPoint4;
     uint32_t linkPoint;
@@ -2330,17 +2330,17 @@ offset:
 across:
     {
          // type: s0 Vehicle
-        f21Value = f[0];
+        sideDistance = f[0];
         const uint32_t speed = as<Vehicle>(carAtPoint)->speed;
         const uint32_t speedReach = bozo::fmul(ctx, speed, f[23]);
         const uint32_t newBlockLimit = bozo::fadd(ctx, f[22], speedReach);
         f[0] = speedReach;
         blockLimit = newBlockLimit;
-        sideOffset = f21Value;
+        sideOffset = sideDistance;
     }
     if (call.reg64(s3) != 0)
     {
-        acrossMagnitude = f21Value & 0x7FFFFFFFu;
+        acrossMagnitude = sideDistance & 0x7FFFFFFFu;
         bozo::fcompare(ctx, bozo::ps2f::lt(acrossMagnitude, blockLimit));
          goto blocked;
     }

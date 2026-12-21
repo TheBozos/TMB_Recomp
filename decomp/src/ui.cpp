@@ -5918,11 +5918,11 @@ colourSet:
 msgCar:
     {
         {
-            const uint32_t f2Value = baseCharWidth;
-            const uint32_t widthFloatCar = bozo::ps2f::fromInt(f2Value);
+            const uint32_t widthIntCar = baseCharWidth;
+            const uint32_t widthFloatCar = bozo::ps2f::fromInt(widthIntCar);
             const uint32_t c1_2 = 0x3f99999au; // 1.2f
-            const uint32_t f1Value = baseCharHeight;
-            const uint32_t heightFloatCar = bozo::ps2f::fromInt(f1Value);
+            const uint32_t heightIntCar = baseCharHeight;
+            const uint32_t heightFloatCar = bozo::ps2f::fromInt(heightIntCar);
             const uint32_t widthScaledCar = bozo::fmul(ctx, widthFloatCar, c1_2);
             const uint32_t heightScaledCar = bozo::fmul(ctx, heightFloatCar, c1_2);
             const uint32_t spacingYSubCar = bozo::fmul(ctx, spacingYBase, 0x41800000u);
@@ -5966,11 +5966,11 @@ carLine3At:
 msgTeam:
     {
         {
-            const uint32_t f2Value2 = baseCharWidth;
-            const uint32_t widthFloatTeam = bozo::ps2f::fromInt(f2Value2);
+            const uint32_t widthIntTeam = baseCharWidth;
+            const uint32_t widthFloatTeam = bozo::ps2f::fromInt(widthIntTeam);
             const uint32_t c1_22 = 0x3f99999au; // 1.2f
-            const uint32_t f1Value2 = baseCharHeight;
-            const uint32_t heightFloatTeam = bozo::ps2f::fromInt(f1Value2);
+            const uint32_t heightIntTeam = baseCharHeight;
+            const uint32_t heightFloatTeam = bozo::ps2f::fromInt(heightIntTeam);
             const uint32_t widthScaledTeam = bozo::fmul(ctx, widthFloatTeam, c1_22);
             const uint32_t heightScaledTeam = bozo::fmul(ctx, heightFloatTeam, c1_22);
             const uint32_t spacingYSubTeam = bozo::fmul(ctx, spacingYBase, 0x41800000u);
@@ -6012,11 +6012,11 @@ lastLinePrinted:
 msgPad2:
     {
         {
-            const uint32_t f2Value3 = baseCharWidth;
-            const uint32_t widthFloatPad2 = bozo::ps2f::fromInt(f2Value3);
+            const uint32_t widthIntPad2 = baseCharWidth;
+            const uint32_t widthFloatPad2 = bozo::ps2f::fromInt(widthIntPad2);
             const uint32_t c1_6 = 0x3fcccccdu; // 1.6f
-            const uint32_t f1Value3 = baseCharHeight;
-            const uint32_t heightFloatPad2 = bozo::ps2f::fromInt(f1Value3);
+            const uint32_t heightIntPad2 = baseCharHeight;
+            const uint32_t heightFloatPad2 = bozo::ps2f::fromInt(heightIntPad2);
             const uint32_t widthScaledPad2 = bozo::fmul(ctx, widthFloatPad2, c1_6);
             const uint32_t heightScaledPad2 = bozo::fmul(ctx, heightFloatPad2, c1_6);
             const uint32_t spacingYSubPad2 = bozo::fmul(ctx, spacingYBase, 0x41800000u);
@@ -6054,11 +6054,11 @@ pad2Line1Printed:
 msgNoPad:
     {
         {
-            const uint32_t f2Value4 = baseCharWidth;
-            const uint32_t widthFloatNoPad = bozo::ps2f::fromInt(f2Value4);
+            const uint32_t widthIntNoPad = baseCharWidth;
+            const uint32_t widthFloatNoPad = bozo::ps2f::fromInt(widthIntNoPad);
             const uint32_t c1_62 = 0x3fcccccdu; // 1.6f
-            const uint32_t f1Value4 = baseCharHeight;
-            const uint32_t heightFloatNoPad = bozo::ps2f::fromInt(f1Value4);
+            const uint32_t heightIntNoPad = baseCharHeight;
+            const uint32_t heightFloatNoPad = bozo::ps2f::fromInt(heightIntNoPad);
             const uint32_t widthScaledNoPad = bozo::fmul(ctx, widthFloatNoPad, c1_62);
             const uint32_t heightScaledNoPad = bozo::fmul(ctx, heightFloatNoPad, c1_62);
             const uint32_t spacingYSubNoPad = bozo::fmul(ctx, spacingYBase, 0x41800000u);
@@ -6096,11 +6096,11 @@ noPadLine1Printed:
 msgMultitap:
     {
         {
-            const uint32_t f3Value = baseCharWidth;
-            const uint32_t widthFloatMultitap = bozo::ps2f::fromInt(f3Value);
+            const uint32_t widthIntMultitap = baseCharWidth;
+            const uint32_t widthFloatMultitap = bozo::ps2f::fromInt(widthIntMultitap);
             const uint32_t c1_3 = 0x3fa66666u; // 1.3f
-            const uint32_t f1Value5 = baseCharHeight;
-            const uint32_t heightFloatMultitap = bozo::ps2f::fromInt(f1Value5);
+            const uint32_t heightIntMultitap = baseCharHeight;
+            const uint32_t heightFloatMultitap = bozo::ps2f::fromInt(heightIntMultitap);
             const uint32_t c1_1 = 0x3f8ccccdu; // 1.1f
             const uint32_t widthScaledMultitap = bozo::fmul(ctx, widthFloatMultitap, c1_3);
             const uint32_t heightScaledMultitap = bozo::fmul(ctx, heightFloatMultitap, c1_1);
@@ -6144,11 +6144,11 @@ multitapLine2Printed:
 msgP1Unplugged:
     {
         {
-            const uint32_t f2Value5 = baseCharWidth;
-            const uint32_t widthFloatP1Unplugged = bozo::ps2f::fromInt(f2Value5);
+            const uint32_t widthIntP1Unplugged = baseCharWidth;
+            const uint32_t widthFloatP1Unplugged = bozo::ps2f::fromInt(widthIntP1Unplugged);
             const uint32_t c1_63 = 0x3fcccccdu; // 1.6f
-            const uint32_t f1Value6 = baseCharHeight;
-            const uint32_t heightFloatP1Unplugged = bozo::ps2f::fromInt(f1Value6);
+            const uint32_t heightIntP1Unplugged = baseCharHeight;
+            const uint32_t heightFloatP1Unplugged = bozo::ps2f::fromInt(heightIntP1Unplugged);
             const uint32_t widthScaledP1Unplugged = bozo::fmul(ctx, widthFloatP1Unplugged, c1_63);
             const uint32_t heightScaledP1Unplugged = bozo::fmul(ctx, heightFloatP1Unplugged, c1_63);
             const uint32_t spacingYSubP1Unplugged = bozo::fmul(ctx, spacingYBase, 0x41800000u);
@@ -6186,11 +6186,11 @@ p1UnpluggedLine1Printed:
 msgP2Unplugged:
     {
         {
-            const uint32_t f2Value6 = baseCharWidth;
-            const uint32_t widthFloatP2Unplugged = bozo::ps2f::fromInt(f2Value6);
+            const uint32_t widthIntP2Unplugged = baseCharWidth;
+            const uint32_t widthFloatP2Unplugged = bozo::ps2f::fromInt(widthIntP2Unplugged);
             const uint32_t c1_64 = 0x3fcccccdu; // 1.6f
-            const uint32_t f1Value7 = baseCharHeight;
-            const uint32_t heightFloatP2Unplugged = bozo::ps2f::fromInt(f1Value7);
+            const uint32_t heightIntP2Unplugged = baseCharHeight;
+            const uint32_t heightFloatP2Unplugged = bozo::ps2f::fromInt(heightIntP2Unplugged);
             const uint32_t widthScaledP2Unplugged = bozo::fmul(ctx, widthFloatP2Unplugged, c1_64);
             const uint32_t heightScaledP2Unplugged = bozo::fmul(ctx, heightFloatP2Unplugged, c1_64);
             const uint32_t spacingYSubP2Unplugged = bozo::fmul(ctx, spacingYBase, 0x41800000u);
@@ -6228,11 +6228,11 @@ p2UnpluggedLine1Printed:
 msgP3Unplugged:
     {
         {
-            const uint32_t f2Value7 = baseCharWidth;
-            const uint32_t widthFloatP3Unplugged = bozo::ps2f::fromInt(f2Value7);
+            const uint32_t widthIntP3Unplugged = baseCharWidth;
+            const uint32_t widthFloatP3Unplugged = bozo::ps2f::fromInt(widthIntP3Unplugged);
             const uint32_t c1_65 = 0x3fcccccdu; // 1.6f
-            const uint32_t f1Value8 = baseCharHeight;
-            const uint32_t heightFloatP3Unplugged = bozo::ps2f::fromInt(f1Value8);
+            const uint32_t heightIntP3Unplugged = baseCharHeight;
+            const uint32_t heightFloatP3Unplugged = bozo::ps2f::fromInt(heightIntP3Unplugged);
             const uint32_t widthScaledP3Unplugged = bozo::fmul(ctx, widthFloatP3Unplugged, c1_65);
             const uint32_t heightScaledP3Unplugged = bozo::fmul(ctx, heightFloatP3Unplugged, c1_65);
             const uint32_t spacingYSubP3Unplugged = bozo::fmul(ctx, spacingYBase, 0x41800000u);
@@ -6270,11 +6270,11 @@ p3UnpluggedLine1Printed:
 msgP4Unplugged:
     {
         {
-            const uint32_t f2Value8 = baseCharWidth;
-            const uint32_t widthFloatP4Unplugged = bozo::ps2f::fromInt(f2Value8);
+            const uint32_t widthIntP4Unplugged = baseCharWidth;
+            const uint32_t widthFloatP4Unplugged = bozo::ps2f::fromInt(widthIntP4Unplugged);
             const uint32_t c1_66 = 0x3fcccccdu; // 1.6f
-            const uint32_t f1Value9 = baseCharHeight;
-            const uint32_t heightFloatP4Unplugged = bozo::ps2f::fromInt(f1Value9);
+            const uint32_t heightIntP4Unplugged = baseCharHeight;
+            const uint32_t heightFloatP4Unplugged = bozo::ps2f::fromInt(heightIntP4Unplugged);
             const uint32_t widthScaledP4Unplugged = bozo::fmul(ctx, widthFloatP4Unplugged, c1_66);
             const uint32_t heightScaledP4Unplugged = bozo::fmul(ctx, heightFloatP4Unplugged, c1_66);
             const uint32_t spacingYSubP4Unplugged = bozo::fmul(ctx, spacingYBase, 0x41800000u);
@@ -6312,11 +6312,11 @@ p4UnpluggedLine1Printed:
 msgPressAny:
     {
         {
-            const uint32_t f2Value9 = baseCharWidth;
-            const uint32_t widthFloatPressAny = bozo::ps2f::fromInt(f2Value9);
+            const uint32_t widthIntPressAny = baseCharWidth;
+            const uint32_t widthFloatPressAny = bozo::ps2f::fromInt(widthIntPressAny);
             const uint32_t c1_67 = 0x3fcccccdu; // 1.6f
-            const uint32_t f1Value10 = baseCharHeight;
-            const uint32_t heightFloatPressAny = bozo::ps2f::fromInt(f1Value10);
+            const uint32_t heightIntPressAny = baseCharHeight;
+            const uint32_t heightFloatPressAny = bozo::ps2f::fromInt(heightIntPressAny);
             const uint32_t widthScaledPressAny = bozo::fmul(ctx, widthFloatPressAny, c1_67);
             const uint32_t heightScaledPressAny = bozo::fmul(ctx, heightFloatPressAny, c1_67);
             const uint32_t spacingYSubPressAny = bozo::fmul(ctx, spacingYBase, 0x41800000u);
@@ -6354,11 +6354,11 @@ pressAnyLine1Printed:
 msgSuburbs:
     {
         {
-            const uint32_t f2Value10 = baseCharWidth;
-            const uint32_t widthFloatSuburbs = bozo::ps2f::fromInt(f2Value10);
+            const uint32_t widthIntSuburbs = baseCharWidth;
+            const uint32_t widthFloatSuburbs = bozo::ps2f::fromInt(widthIntSuburbs);
             const uint32_t c1_68 = 0x3fcccccdu; // 1.6f
-            const uint32_t f1Value11 = baseCharHeight;
-            const uint32_t heightFloatSuburbs = bozo::ps2f::fromInt(f1Value11);
+            const uint32_t heightIntSuburbs = baseCharHeight;
+            const uint32_t heightFloatSuburbs = bozo::ps2f::fromInt(heightIntSuburbs);
             const uint32_t widthScaledSuburbs = bozo::fmul(ctx, widthFloatSuburbs, c1_68);
             const uint32_t heightScaledSuburbs = bozo::fmul(ctx, heightFloatSuburbs, c1_68);
             const uint32_t spacingYSubSuburbs = bozo::fmul(ctx, spacingYBase, 0x41800000u);
@@ -6402,11 +6402,11 @@ suburbsLine2Printed:
 msgSnowyKills:
     {
         {
-            const uint32_t f2Value11 = baseCharWidth;
-            const uint32_t widthFloatSnowyKills = bozo::ps2f::fromInt(f2Value11);
+            const uint32_t widthIntSnowyKills = baseCharWidth;
+            const uint32_t widthFloatSnowyKills = bozo::ps2f::fromInt(widthIntSnowyKills);
             const uint32_t c1_69 = 0x3fcccccdu; // 1.6f
-            const uint32_t f1Value12 = baseCharHeight;
-            const uint32_t heightFloatSnowyKills = bozo::ps2f::fromInt(f1Value12);
+            const uint32_t heightIntSnowyKills = baseCharHeight;
+            const uint32_t heightFloatSnowyKills = bozo::ps2f::fromInt(heightIntSnowyKills);
             const uint32_t widthScaledSnowyKills = bozo::fmul(ctx, widthFloatSnowyKills, c1_69);
             const uint32_t heightScaledSnowyKills = bozo::fmul(ctx, heightFloatSnowyKills, c1_69);
             const uint32_t spacingYSubSnowyKills = bozo::fmul(ctx, spacingYBase, 0x41800000u);
@@ -6450,11 +6450,11 @@ snowyKillsLine2Printed:
 msgWarhawk:
     {
         {
-            const uint32_t f2Value12 = baseCharWidth;
-            const uint32_t widthFloatWarhawk = bozo::ps2f::fromInt(f2Value12);
+            const uint32_t widthIntWarhawk = baseCharWidth;
+            const uint32_t widthFloatWarhawk = bozo::ps2f::fromInt(widthIntWarhawk);
             const uint32_t c1_610 = 0x3fcccccdu; // 1.6f
-            const uint32_t f1Value13 = baseCharHeight;
-            const uint32_t heightFloatWarhawk = bozo::ps2f::fromInt(f1Value13);
+            const uint32_t heightIntWarhawk = baseCharHeight;
+            const uint32_t heightFloatWarhawk = bozo::ps2f::fromInt(heightIntWarhawk);
             const uint32_t widthScaledWarhawk = bozo::fmul(ctx, widthFloatWarhawk, c1_610);
             const uint32_t heightScaledWarhawk = bozo::fmul(ctx, heightFloatWarhawk, c1_610);
             const uint32_t spacingYSubWarhawk = bozo::fmul(ctx, spacingYBase, 0x41800000u);
@@ -6498,11 +6498,11 @@ warhawkLine2Printed:
 msgHighwayLoop:
     {
         {
-            const uint32_t f2Value13 = baseCharWidth;
-            const uint32_t widthFloatHighwayLoop = bozo::ps2f::fromInt(f2Value13);
+            const uint32_t widthIntHighwayLoop = baseCharWidth;
+            const uint32_t widthFloatHighwayLoop = bozo::ps2f::fromInt(widthIntHighwayLoop);
             const uint32_t c1_611 = 0x3fcccccdu; // 1.6f
-            const uint32_t f1Value14 = baseCharHeight;
-            const uint32_t heightFloatHighwayLoop = bozo::ps2f::fromInt(f1Value14);
+            const uint32_t heightIntHighwayLoop = baseCharHeight;
+            const uint32_t heightFloatHighwayLoop = bozo::ps2f::fromInt(heightIntHighwayLoop);
             const uint32_t widthScaledHighwayLoop = bozo::fmul(ctx, widthFloatHighwayLoop, c1_611);
             const uint32_t heightScaledHighwayLoop = bozo::fmul(ctx, heightFloatHighwayLoop, c1_611);
             const uint32_t spacingYSubHighwayLoop = bozo::fmul(ctx, spacingYBase, 0x41800000u);
@@ -6546,11 +6546,11 @@ highwayLoopLine2Printed:
 msgSnowyRoads:
     {
         {
-            const uint32_t f2Value14 = baseCharWidth;
-            const uint32_t widthFloatSnowyRoads = bozo::ps2f::fromInt(f2Value14);
+            const uint32_t widthIntSnowyRoads = baseCharWidth;
+            const uint32_t widthFloatSnowyRoads = bozo::ps2f::fromInt(widthIntSnowyRoads);
             const uint32_t c1_612 = 0x3fcccccdu; // 1.6f
-            const uint32_t f1Value15 = baseCharHeight;
-            const uint32_t heightFloatSnowyRoads = bozo::ps2f::fromInt(f1Value15);
+            const uint32_t heightIntSnowyRoads = baseCharHeight;
+            const uint32_t heightFloatSnowyRoads = bozo::ps2f::fromInt(heightIntSnowyRoads);
             const uint32_t widthScaledSnowyRoads = bozo::fmul(ctx, widthFloatSnowyRoads, c1_612);
             const uint32_t heightScaledSnowyRoads = bozo::fmul(ctx, heightFloatSnowyRoads, c1_612);
             const uint32_t spacingYSubSnowyRoads = bozo::fmul(ctx, spacingYBase, 0x41800000u);
@@ -6594,11 +6594,11 @@ snowyRoadsLine2Printed:
 msgSkyscrapers:
     {
         {
-            const uint32_t f2Value15 = baseCharWidth;
-            const uint32_t widthFloatSkyscrapers = bozo::ps2f::fromInt(f2Value15);
+            const uint32_t widthIntSkyscrapers = baseCharWidth;
+            const uint32_t widthFloatSkyscrapers = bozo::ps2f::fromInt(widthIntSkyscrapers);
             const uint32_t c1_613 = 0x3fcccccdu; // 1.6f
-            const uint32_t f1Value16 = baseCharHeight;
-            const uint32_t heightFloatSkyscrapers = bozo::ps2f::fromInt(f1Value16);
+            const uint32_t heightIntSkyscrapers = baseCharHeight;
+            const uint32_t heightFloatSkyscrapers = bozo::ps2f::fromInt(heightIntSkyscrapers);
             const uint32_t widthScaledSkyscrapers = bozo::fmul(ctx, widthFloatSkyscrapers, c1_613);
             const uint32_t heightScaledSkyscrapers = bozo::fmul(ctx, heightFloatSkyscrapers, c1_613);
             const uint32_t spacingYSubSkyscrapers = bozo::fmul(ctx, spacingYBase, 0x41800000u);
@@ -6642,11 +6642,11 @@ skyscrapersLine2Printed:
 msgDowntown:
     {
         {
-            const uint32_t f2Value16 = baseCharWidth;
-            const uint32_t widthFloatDowntown = bozo::ps2f::fromInt(f2Value16);
+            const uint32_t widthIntDowntown = baseCharWidth;
+            const uint32_t widthFloatDowntown = bozo::ps2f::fromInt(widthIntDowntown);
             const uint32_t c1_614 = 0x3fcccccdu; // 1.6f
-            const uint32_t f1Value17 = baseCharHeight;
-            const uint32_t heightFloatDowntown = bozo::ps2f::fromInt(f1Value17);
+            const uint32_t heightIntDowntown = baseCharHeight;
+            const uint32_t heightFloatDowntown = bozo::ps2f::fromInt(heightIntDowntown);
             const uint32_t widthScaledDowntown = bozo::fmul(ctx, widthFloatDowntown, c1_614);
             const uint32_t heightScaledDowntown = bozo::fmul(ctx, heightFloatDowntown, c1_614);
             const uint32_t spacingYSubDowntown = bozo::fmul(ctx, spacingYBase, 0x41800000u);
@@ -6690,11 +6690,11 @@ downtownLine2Printed:
 msgJunkyard:
     {
         {
-            const uint32_t f2Value17 = baseCharWidth;
-            const uint32_t widthFloatJunkyard = bozo::ps2f::fromInt(f2Value17);
+            const uint32_t widthIntJunkyard = baseCharWidth;
+            const uint32_t widthFloatJunkyard = bozo::ps2f::fromInt(widthIntJunkyard);
             const uint32_t c1_615 = 0x3fcccccdu; // 1.6f
-            const uint32_t f1Value18 = baseCharHeight;
-            const uint32_t heightFloatJunkyard = bozo::ps2f::fromInt(f1Value18);
+            const uint32_t heightIntJunkyard = baseCharHeight;
+            const uint32_t heightFloatJunkyard = bozo::ps2f::fromInt(heightIntJunkyard);
             const uint32_t widthScaledJunkyard = bozo::fmul(ctx, widthFloatJunkyard, c1_615);
             const uint32_t heightScaledJunkyard = bozo::fmul(ctx, heightFloatJunkyard, c1_615);
             const uint32_t spacingYSubJunkyard = bozo::fmul(ctx, spacingYBase, 0x41800000u);
@@ -6738,11 +6738,11 @@ junkyardLine2Printed:
 msgJunkyardKills:
     {
         {
-            const uint32_t f2Value18 = baseCharWidth;
-            const uint32_t widthFloatJunkyardKills = bozo::ps2f::fromInt(f2Value18);
+            const uint32_t widthIntJunkyardKills = baseCharWidth;
+            const uint32_t widthFloatJunkyardKills = bozo::ps2f::fromInt(widthIntJunkyardKills);
             const uint32_t c1_616 = 0x3fcccccdu; // 1.6f
-            const uint32_t f1Value19 = baseCharHeight;
-            const uint32_t heightFloatJunkyardKills = bozo::ps2f::fromInt(f1Value19);
+            const uint32_t heightIntJunkyardKills = baseCharHeight;
+            const uint32_t heightFloatJunkyardKills = bozo::ps2f::fromInt(heightIntJunkyardKills);
             const uint32_t widthScaledJunkyardKills = bozo::fmul(ctx, widthFloatJunkyardKills, c1_616);
             const uint32_t heightScaledJunkyardKills = bozo::fmul(ctx, heightFloatJunkyardKills, c1_616);
             const uint32_t spacingYSubJunkyardKills = bozo::fmul(ctx, spacingYBase, 0x41800000u);
@@ -6786,11 +6786,11 @@ junkyardKillsLine2Printed:
 msgDriveInKills:
     {
         {
-            const uint32_t f2Value19 = baseCharWidth;
-            const uint32_t widthFloatDriveInKills = bozo::ps2f::fromInt(f2Value19);
+            const uint32_t widthIntDriveInKills = baseCharWidth;
+            const uint32_t widthFloatDriveInKills = bozo::ps2f::fromInt(widthIntDriveInKills);
             const uint32_t c1_617 = 0x3fcccccdu; // 1.6f
-            const uint32_t f1Value20 = baseCharHeight;
-            const uint32_t heightFloatDriveInKills = bozo::ps2f::fromInt(f1Value20);
+            const uint32_t heightIntDriveInKills = baseCharHeight;
+            const uint32_t heightFloatDriveInKills = bozo::ps2f::fromInt(heightIntDriveInKills);
             const uint32_t widthScaledDriveInKills = bozo::fmul(ctx, widthFloatDriveInKills, c1_617);
             const uint32_t heightScaledDriveInKills = bozo::fmul(ctx, heightFloatDriveInKills, c1_617);
             const uint32_t spacingYSubDriveInKills = bozo::fmul(ctx, spacingYBase, 0x41800000u);
@@ -6834,11 +6834,11 @@ driveInKillsLine2Printed:
 msgP1Turn:
     {
         {
-            const uint32_t f2Value20 = baseCharWidth;
-            const uint32_t widthFloatP1Turn = bozo::ps2f::fromInt(f2Value20);
+            const uint32_t widthIntP1Turn = baseCharWidth;
+            const uint32_t widthFloatP1Turn = bozo::ps2f::fromInt(widthIntP1Turn);
             const uint32_t c1_618 = 0x3fcccccdu; // 1.6f
-            const uint32_t f1Value21 = baseCharHeight;
-            const uint32_t heightFloatP1Turn = bozo::ps2f::fromInt(f1Value21);
+            const uint32_t heightIntP1Turn = baseCharHeight;
+            const uint32_t heightFloatP1Turn = bozo::ps2f::fromInt(heightIntP1Turn);
             const uint32_t widthScaledP1Turn = bozo::fmul(ctx, widthFloatP1Turn, c1_618);
             const uint32_t heightScaledP1Turn = bozo::fmul(ctx, heightFloatP1Turn, c1_618);
             const uint32_t spacingYSubP1Turn = bozo::fmul(ctx, spacingYBase, 0x41800000u);
@@ -6876,11 +6876,11 @@ p1TurnLine1Printed:
 msgP2Turn:
     {
         {
-            const uint32_t f2Value21 = baseCharWidth;
-            const uint32_t widthFloatP2Turn = bozo::ps2f::fromInt(f2Value21);
+            const uint32_t widthIntP2Turn = baseCharWidth;
+            const uint32_t widthFloatP2Turn = bozo::ps2f::fromInt(widthIntP2Turn);
             const uint32_t c1_619 = 0x3fcccccdu; // 1.6f
-            const uint32_t f1Value22 = baseCharHeight;
-            const uint32_t heightFloatP2Turn = bozo::ps2f::fromInt(f1Value22);
+            const uint32_t heightIntP2Turn = baseCharHeight;
+            const uint32_t heightFloatP2Turn = bozo::ps2f::fromInt(heightIntP2Turn);
             const uint32_t widthScaledP2Turn = bozo::fmul(ctx, widthFloatP2Turn, c1_619);
             const uint32_t heightScaledP2Turn = bozo::fmul(ctx, heightFloatP2Turn, c1_619);
             const uint32_t spacingYSubP2Turn = bozo::fmul(ctx, spacingYBase, 0x41800000u);
@@ -9690,7 +9690,7 @@ slide:
                     const uint64_t restoredLevel = savedS2;
                     const uint64_t restoredC = savedS3;
                     const uint64_t restoredD = savedS4;
-                    const uint64_t raValue = savedRa;
+                    const uint64_t returnAddress = savedRa;
                     call.leave(a0, shellSfx);
                     call.leave(a1, 0xd);
                     call.leave64(s0, restoredA);
@@ -9701,7 +9701,7 @@ slide:
                     menuSwitchRow = nodeCRow;
                     nodeDRow.setFull(restoredD);
                     slideNodeD = nodeDRow;
-                    call.leave64(ra, raValue);
+                    call.leave64(ra, returnAddress);
                 }
             }
             call.leave(sp, call.sp() + 0x80);
@@ -30085,8 +30085,8 @@ brightnessWriteUiAmbient2:
             const uint32_t ambientScaled = bozo::fmul(ctx, f[1], c0_167247);
             const uint32_t ambientInt = bozo::ps2f::toInt(ambientScaled);
             uiAmbient = ambientInt;
-            const uint32_t f0Value4 = uiAmbient;
-            const uint32_t ambientFloat2 = bozo::ps2f::fromInt(f0Value4);
+            const uint32_t ambientInt2 = uiAmbient;
+            const uint32_t ambientFloat2 = bozo::ps2f::fromInt(ambientInt2);
             sdata->uiAmbient = uiAmbient;
             const uint32_t brightnessFactor = bozo::fdiv(ctx, ambientFloat2, 0x41c00000u);
             sdata->uiBrightnessFactor = brightnessFactor;

@@ -331,8 +331,8 @@ mipNext:
         const uint64_t mergedTex0 = call.reg64(t1) | shiftedBlock;
         const uint32_t mipsLeft = call.reg(t4) - 0x1;
         const uint32_t nextMip2 = call.reg(a0) + 1;
-        const uint32_t v0Value4 = call.reg(v0) + 0x14;
-        call.leave(v0, v0Value4);
+        const uint32_t nextMipShift = call.reg(v0) + 0x14;
+        call.leave(v0, nextMipShift);
         call.leave(a0, nextMip2);
         call.leave64(t1, mergedTex0);
         call.leave(t4, mipsLeft);

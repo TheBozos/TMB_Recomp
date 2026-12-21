@@ -294,21 +294,21 @@ nextLight:
     afterPlightGetParaLight:
         {
             const uint32_t lightPlusOne = lightIndex + 1;
-            const uint32_t s5Value2 = lightField38Cursor + 4;
-            const uint32_t s4Value2 = lightField2cCursor + 4;
-            const uint32_t s3Value2 = lightField20Cursor + 4;
-            const uint32_t s2Value2 = lightField14Cursor + 4;
+            const uint32_t nextField38 = lightField38Cursor + 4;
+            const uint32_t nextField2c = lightField2cCursor + 4;
+            const uint32_t nextField20 = lightField20Cursor + 4;
+            const uint32_t nextField14 = lightField14Cursor + 4;
             lightsLeft = static_cast<int64_t>(wide(lightPlusOne)) < 3;
-            const uint32_t s1Value2 = lightDataAt + 4;
+            const uint32_t nextLightData = lightDataAt + 4;
             call.leave(v0, lightsLeft);
-            lightDataAt = s1Value2;
-            field14At = s2Value2;
+            lightDataAt = nextLightData;
+            field14At = nextField14;
             lightField14Cursor = field14At;
-            field20At = s3Value2;
+            field20At = nextField20;
             lightField20Cursor = field20At;
-            field2cAt = s4Value2;
+            field2cAt = nextField2c;
             lightField2cCursor = field2cAt;
-            field38At = s5Value2;
+            field38At = nextField38;
             lightField38Cursor = field38At;
             paraLightIndex = lightPlusOne;
             lightIndex = paraLightIndex;

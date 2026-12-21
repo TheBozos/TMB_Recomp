@@ -1351,8 +1351,8 @@ checkArc:
         const uint64_t lowBit = call.reg64(t0) & 0x1ull;
         const uint64_t halvedRounded = lowBit | wide(halved);
         {
-            const uint32_t f1Value2 = static_cast<uint32_t>(halvedRounded);
-            const uint32_t halfCountF = bozo::ps2f::fromInt(f1Value2);
+            const uint32_t halfCountInt = static_cast<uint32_t>(halvedRounded);
+            const uint32_t halfCountF = bozo::ps2f::fromInt(halfCountInt);
             const uint32_t countF = bozo::fadd(ctx, halfCountF, halfCountF);
             f[1] = countF;
         }
@@ -1430,8 +1430,8 @@ checkFading:
         const uint64_t lowBit2 = fadeCountdown.full() & 0x1ull;
         const uint64_t roundedBits = lowBit2 | call.reg64(v1);
         {
-            const uint32_t f14Value2 = static_cast<uint32_t>(roundedBits);
-            const uint32_t halfFadeF = bozo::ps2f::fromInt(f14Value2);
+            const uint32_t halfFadeInt = static_cast<uint32_t>(roundedBits);
+            const uint32_t halfFadeF = bozo::ps2f::fromInt(halfFadeInt);
             const uint32_t fadeF = bozo::fadd(ctx, halfFadeF, halfFadeF);
             f[14] = fadeF;
         }
@@ -1442,8 +1442,8 @@ checkFading:
     if (static_cast<int64_t>(arcLen.full()) >= 0)
     {
         {
-            const uint32_t f0Value = arcLen;
-            const uint32_t arcLenF = bozo::ps2f::fromInt(f0Value);
+            const uint32_t arcLenInt = arcLen;
+            const uint32_t arcLenF = bozo::ps2f::fromInt(arcLenInt);
             const uint32_t fadeFraction = bozo::fdiv(ctx, f[14], arcLenF);
             f[0] = arcLenF;
             fraction = fadeFraction;
@@ -1454,8 +1454,8 @@ checkFading:
         const uint64_t lowBit3 = arcLen.full() & 0x1ull;
         const uint64_t roundedBits2 = lowBit3 | call.reg64(v1);
         {
-            const uint32_t f0Value2 = static_cast<uint32_t>(roundedBits2);
-            const uint32_t halfArcLenF = bozo::ps2f::fromInt(f0Value2);
+            const uint32_t halfArcLenInt = static_cast<uint32_t>(roundedBits2);
+            const uint32_t halfArcLenF = bozo::ps2f::fromInt(halfArcLenInt);
             const uint32_t bigArcLenF = bozo::fadd(ctx, halfArcLenF, halfArcLenF);
             const uint32_t fadeFraction2 = bozo::fdiv(ctx, f[14], bigArcLenF);
             f[0] = bigArcLenF;

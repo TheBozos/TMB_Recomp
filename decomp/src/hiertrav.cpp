@@ -87,10 +87,10 @@ TMB_ROUTINE(0x1d51e0, "hierTraverseAsm", calls, none)
     uint32_t boundsWord3;
     uint32_t hierExtraBlock;
     uint32_t hierExtraBlock2;
-    uint64_t raValue;
+    uint64_t savedReturn;
     uint32_t objsDrawn2;
     uint32_t count;
-    uint64_t t8Value;
+    uint64_t drawFlagBit0;
     uint32_t hierScratchpad3;
     uint32_t vu0BlockOn;
     enum
@@ -428,7 +428,7 @@ afterHierKillLocator:
 finish:
     // type: s0 HierScratchpad
     {
-        raValue = call.read<uint64_t>(scratchpadBase + 0x210);
+        savedReturn = call.read<uint64_t>(scratchpadBase + 0x210);
         hierScratchpad3 = 0x70000000u;
         // type: hierScratchpad3 HierScratchpad
         const uint64_t savedS1 = call.read<uint64_t>(scratchpadBase + 0x228);
@@ -449,10 +449,10 @@ finish:
         nodeBounds.setFull(savedS4);
         currentNode.setFull(savedS5);
         call.leave64(s6, savedS6);
-        call.leave64(ra, raValue);
+        call.leave64(ra, savedReturn);
     }
     {
-        const uint32_t target = static_cast<uint32_t>(raValue);
+        const uint32_t target = static_cast<uint32_t>(savedReturn);
         parentContext.setFull(as<HierScratchpad>(hierScratchpad3)->savedS7);
         if (innerDepth)
         {
@@ -610,10 +610,10 @@ afterSkeletonTraverse:
         call.leave(sp, as<HierScratchpad>(scratchpadBase)->alphaPkt[0].cursor);
         {
             const uint32_t alpListOffset = alpCountNow << 4;
-            const uint32_t gpValue = scratchpadBase + 0x290;
+            const uint32_t alphaPktPointer = scratchpadBase + 0x290;
             const uint32_t hierAlpList2 = alpListOffset + sym::hierAlpList.address;
             as<HierAlpList>(hierAlpList2)->packetSlots = call.sp();
-            call.leave(gp, gpValue);
+            call.leave(gp, alphaPktPointer);
         }
     }
 objectFlags:
@@ -648,7 +648,7 @@ objectDraw:
         const uint64_t textureIds = static_cast<uint64_t>(static_cast<int16_t>(std::bit_cast<uint16_t>(element<&hierobject::textureIds>(textureIdsAt))));
         const uint32_t alphaPktAt = call.reg(gp) + 0;
         const uint32_t texActivateArg = as<HierScratchpad>(scratchpadBase)->texActivateArg;
-        t8Value = nodeDrawFlags.full() & 0x1ull;
+        drawFlagBit0 = nodeDrawFlags.full() & 0x1ull;
         call.leave64(a0, textureIds);
         call.leave(a1, objectDataAt);
         call.leave(a2, alphaPktAt);
@@ -657,9 +657,9 @@ objectDraw:
         vu1Total = vu1SizeTotal;
         call.leave(t6, lightCount);
         call.leave(t7, textureIdsAt);
-        call.leave64(t8, t8Value);
+        call.leave64(t8, drawFlagBit0);
     }
-    if (t8Value != 0)
+    if (drawFlagBit0 != 0)
     {
         call.leave(s6, 2);
     }

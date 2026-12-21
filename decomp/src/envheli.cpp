@@ -139,8 +139,8 @@ TMB_WAITS(0x129798);
 // (through sp).
 TMB_ROUTINE(0x12a310, "GetHeading__7EnvHeliP8_fvectorT1", calls, none)
 {
-    uint32_t f0Value2;
-    uint32_t f1Value;
+    uint32_t fromX;
+    uint32_t toX;
     enum
     {
         a0 = 4, a1 = 5, a2 = 6, sp = 29, ra = 31
@@ -164,20 +164,20 @@ TMB_ROUTINE(0x12a310, "GetHeading__7EnvHeliP8_fvectorT1", calls, none)
         {
              // type: to FVector
              // type: from FVector
-            f1Value = call.read<uint32_t>(to);
-            const uint32_t f0Value = std::bit_cast<uint32_t>(as<FVector>(from)->y);
-            const uint32_t f2Value = call.read<uint32_t>(to + 4);
-            const uint32_t deltaY = bozo::fsub(ctx, f2Value, f0Value);
-            f0Value2 = std::bit_cast<uint32_t>(as<FVector>(from)->x);
+            toX = call.read<uint32_t>(to);
+            const uint32_t fromY = std::bit_cast<uint32_t>(as<FVector>(from)->y);
+            const uint32_t toY = call.read<uint32_t>(to + 4);
+            const uint32_t deltaY = bozo::fsub(ctx, toY, fromY);
+            fromX = std::bit_cast<uint32_t>(as<FVector>(from)->x);
             bozo::fcompare(ctx, bozo::ps2f::eq(deltaY, 0u));
-            headingAngle = f0Value2;
-            f[1] = f1Value;
-            f[2] = f2Value;
+            headingAngle = fromX;
+            f[1] = toX;
+            f[2] = toY;
             f[3] = 0u;
             f[13] = deltaY;
         }
         const bool zero = bozo::fcond(ctx);
-        f[12] = bozo::fsub(ctx, f1Value, f0Value2);
+        f[12] = bozo::fsub(ctx, toX, fromX);
         if (zero)
             f[13] = kZeroDy;
         [[fallthrough]];
@@ -988,13 +988,13 @@ afterSmoothEasyInTC6:
 attack:
     {
         const uint32_t attackFrames = as<EnvHeli>(envHeliSaved)->attackFrames;
-        const uint64_t a1Value2 = call.reg64(a1);
-        const uint32_t a0Value4 = call.reg(a1) + 0x2140;
+        const uint64_t gameWide = call.reg64(a1);
+        const uint32_t carSearchAt = call.reg(a1) + 0x2140;
         const uint32_t attackFrames3 = attackFrames + 1;
         const uint32_t position = call.reg(a1) + 0x1d0;
         as<EnvHeli>(envHeliSaved)->attackFrames = attackFrames3;
         call.leave(v0, attackFrames3);
-        if (call.callGuest(8, kGetClosestCar, kAfterGetClosestCar, {argIn(a0, a0Value4), argIn(a1, position), argIn64(a2, a1Value2)})) return;
+        if (call.callGuest(8, kGetClosestCar, kAfterGetClosestCar, {argIn(a0, carSearchAt), argIn(a1, position), argIn64(a2, gameWide)})) return;
     }
 afterGetClosestCar:
     {

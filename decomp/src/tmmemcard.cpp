@@ -1055,12 +1055,12 @@ TMB_ROUTINE(0x18c740, "spSaveGame__17TwistedMemoryCardUiP15TmSpMemCardData", cal
         const uint32_t game = tmSpMemCardData;
         {
             const uint64_t selfArg = memoryCard.full();
-            const uint64_t s4Value = singleGame.full();
+            const uint64_t gameFull = singleGame.full();
             const uint64_t flags = static_cast<uint64_t>(static_cast<int64_t>(std::bit_cast<int32_t>(as<TmSpMemCardData>(game)->flags))) & flagsMask.full();
             as<TmSpMemCardData>(game)->flags = static_cast<uint32_t>(flags);
             call.leave64(v1, flags);
             call.leave64(a0, selfArg);
-            call.leave64(a1, s4Value);
+            call.leave64(a1, gameFull);
             call.leave(a2, 0x14);
         }
         if (call.callGuest(8, memo_kGetChecksum, kSummed))
@@ -1336,11 +1336,11 @@ TMB_ROUTINE(0x18caf8, "coopSaveGame__17TwistedMemoryCardUiP17TmCoopMemCardData",
             const uint64_t maskWide = kMask;
             const uint64_t selfArg = memoryCard.full();
             const uint64_t flags2 = wide(flags) & kMask;
-            const uint64_t s3Value = coopGame.full();
+            const uint64_t coopGameFull = coopGame.full();
             as<TmCoopMemCardData>(game)->flags = static_cast<uint32_t>(flags2);
             call.leave64(v0, flags2);
             call.leave64(a0, selfArg);
-            call.leave64(a1, s3Value);
+            call.leave64(a1, coopGameFull);
             call.leave(a2, 0x24);
             call.leave64(s0, maskWide);
         }
@@ -1679,25 +1679,25 @@ oldOpened:
                 const uint64_t storyMovie1Mask2 = wide(storyMovie1Mask) & wide(movie1Byte);
                 element<&TmGlobalMemCardData::storyMovie1Mask>(movie1Cursor) = static_cast<uint32_t>(storyMovie1Mask2);
                 const uint32_t nextIndex = byteIndex + 1;
-                const uint32_t t0Value = movie1Cursor + 1;
+                const uint32_t nextMovie1Cursor = movie1Cursor + 1;
                 indexBelow16 = static_cast<int64_t>(wide(nextIndex)) < 16;
                 const uint32_t storyMovie2Mask = element<&TmGlobalMemCardData::storyMovie2Mask>(movie2Cursor);
                 const uint64_t storyMovie2Mask2 = wide(storyMovie2Mask) & wide(movie2Byte);
                 element<&TmGlobalMemCardData::storyMovie2Mask>(movie2Cursor) = static_cast<uint32_t>(storyMovie2Mask2);
-                const uint32_t t1Value = movie2Cursor + 1;
+                const uint32_t nextMovie2Cursor = movie2Cursor + 1;
                 const uint32_t storyMovie3Mask = element<&TmGlobalMemCardData::storyMovie3Mask>(movie3Cursor);
                 const uint64_t storyMovie3Mask2 = wide(storyMovie3Mask) & wide(movie3Byte);
                 element<&TmGlobalMemCardData::storyMovie3Mask>(movie3Cursor) = static_cast<uint32_t>(storyMovie3Mask2);
-                const uint32_t t2Value = movie3Cursor + 1;
+                const uint32_t nextMovie3Cursor = movie3Cursor + 1;
                 call.leave64(v0, storyMovie3Mask2);
                 call.leave(v1, indexBelow16);
                 call.leave64(a0, storyMovie1Mask2);
                 call.leave(a1, movie1Byte);
                 call.leave(a2, movie2Byte);
                 call.leave(a3, movie3Byte);
-                movie1Cursor = t0Value;
-                movie2Cursor = t1Value;
-                movie3Cursor = t2Value;
+                movie1Cursor = nextMovie1Cursor;
+                movie2Cursor = nextMovie2Cursor;
+                movie3Cursor = nextMovie3Cursor;
                 byteIndex = nextIndex;
             }
             if (wide(indexBelow16) == 0)

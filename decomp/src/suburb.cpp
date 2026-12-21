@@ -453,29 +453,29 @@ afterCarUnlockUpdate:
         if (call.callGuest(8, kMathfRandf, kAfterMathfRandf2)) return;
     afterMathfRandf2:
         {
-            const uint32_t f1Value = std::bit_cast<uint32_t>(as<FVector>(blastPoint)->x);
-            const uint32_t f12Value = minSpread;
-            const uint32_t f13Value = maxSpread;
-            const uint32_t spreadX = bozo::fadd(ctx, f1Value, randomOffset);
+            const uint32_t blastX = std::bit_cast<uint32_t>(as<FVector>(blastPoint)->x);
+            const uint32_t randLow = minSpread;
+            const uint32_t randHigh = maxSpread;
+            const uint32_t spreadX = bozo::fadd(ctx, blastX, randomOffset);
             as<SuburbUpdateFrame>(call.sp())->effectX = spreadX;
             f[1] = spreadX;
-            f[12] = f12Value;
-            f[13] = f13Value;
+            f[12] = randLow;
+            f[13] = randHigh;
         }
         if (call.callGuest(8, kMathfRandf, kAfterMathfRandf3)) return;
     afterMathfRandf3:
         {
-            const uint32_t f1Value2 = std::bit_cast<uint32_t>(as<FVector>(blastPoint)->y);
-            const uint32_t f12Value2 = minFxSize;
-            const uint32_t f13Value2 = maxFxSize;
-            const uint32_t spreadY = bozo::fadd(ctx, f1Value2, randomOffset);
+            const uint32_t blastY = std::bit_cast<uint32_t>(as<FVector>(blastPoint)->y);
+            const uint32_t randLow2 = minFxSize;
+            const uint32_t randHigh2 = maxFxSize;
+            const uint32_t spreadY = bozo::fadd(ctx, blastY, randomOffset);
             as<SuburbUpdateFrame>(call.sp())->effectY = spreadY;
             const uint32_t effectZ2 = std::bit_cast<uint32_t>(as<FVector>(blastPoint)->z);
             as<SuburbUpdateFrame>(call.sp())->effectZ = effectZ2;
             f[0] = effectZ2;
             f[1] = spreadY;
-            f[12] = f12Value2;
-            f[13] = f13Value2;
+            f[12] = randLow2;
+            f[13] = randHigh2;
         }
         if (call.callGuest(8, kMathfRandf, kAfterMathfRandf4)) return;
     afterMathfRandf4:
@@ -491,29 +491,29 @@ afterCarUnlockUpdate:
         if (call.callGuest(8, kMathfRandf, kAfterMathfRandf5)) return;
     afterMathfRandf5:
         {
-            const uint32_t f1Value3 = std::bit_cast<uint32_t>(as<FVector>(blastPoint)->x);
-            const uint32_t f12Value3 = minSpread;
-            const uint32_t f13Value3 = maxSpread;
-            const uint32_t spreadX2 = bozo::fadd(ctx, f1Value3, randomOffset);
+            const uint32_t blastX2 = std::bit_cast<uint32_t>(as<FVector>(blastPoint)->x);
+            const uint32_t randLow3 = minSpread;
+            const uint32_t randHigh3 = maxSpread;
+            const uint32_t spreadX2 = bozo::fadd(ctx, blastX2, randomOffset);
             as<SuburbUpdateFrame>(call.sp())->effectX = spreadX2;
             f[1] = spreadX2;
-            f[12] = f12Value3;
-            f[13] = f13Value3;
+            f[12] = randLow3;
+            f[13] = randHigh3;
         }
         if (call.callGuest(8, kMathfRandf, kAfterMathfRandf6)) return;
     afterMathfRandf6:
         {
-            const uint32_t f1Value4 = std::bit_cast<uint32_t>(as<FVector>(blastPoint)->y);
-            const uint32_t f12Value4 = minFxSize;
-            const uint32_t f13Value4 = maxFxSize;
-            const uint32_t spreadY2 = bozo::fadd(ctx, f1Value4, randomOffset);
+            const uint32_t blastY2 = std::bit_cast<uint32_t>(as<FVector>(blastPoint)->y);
+            const uint32_t randLow4 = minFxSize;
+            const uint32_t randHigh4 = maxFxSize;
+            const uint32_t spreadY2 = bozo::fadd(ctx, blastY2, randomOffset);
             as<SuburbUpdateFrame>(call.sp())->effectY = spreadY2;
             const uint32_t effectZ3 = std::bit_cast<uint32_t>(as<FVector>(blastPoint)->z);
             as<SuburbUpdateFrame>(call.sp())->effectZ = effectZ3;
             f[0] = effectZ3;
             f[1] = spreadY2;
-            f[12] = f12Value4;
-            f[13] = f13Value4;
+            f[12] = randLow4;
+            f[13] = randHigh4;
         }
         if (call.callGuest(8, kMathfRandf, kAfterMathfRandf7)) return;
     afterMathfRandf7:
@@ -529,29 +529,29 @@ afterCarUnlockUpdate:
         if (call.callGuest(8, kMathfRandf, kAfterMathfRandf8)) return;
     afterMathfRandf8:
         {
-            const uint32_t f1Value5 = std::bit_cast<uint32_t>(as<FVector>(blastPoint)->x);
-            const uint32_t f12Value5 = minSpread;
-            const uint32_t f13Value5 = maxSpread;
-            const uint32_t spreadX3 = bozo::fadd(ctx, f1Value5, randomOffset);
+            const uint32_t blastX3 = std::bit_cast<uint32_t>(as<FVector>(blastPoint)->x);
+            const uint32_t randLow5 = minSpread;
+            const uint32_t randHigh5 = maxSpread;
+            const uint32_t spreadX3 = bozo::fadd(ctx, blastX3, randomOffset);
             as<SuburbUpdateFrame>(call.sp())->effectX = spreadX3;
             f[1] = spreadX3;
-            f[12] = f12Value5;
-            f[13] = f13Value5;
+            f[12] = randLow5;
+            f[13] = randHigh5;
         }
         if (call.callGuest(8, kMathfRandf, kAfterMathfRandf9)) return;
     afterMathfRandf9:
         {
-            const uint32_t f1Value6 = std::bit_cast<uint32_t>(as<FVector>(blastPoint)->y);
-            const uint32_t f12Value6 = minFxSize;
-            const uint32_t f13Value6 = maxFxSize;
-            const uint32_t spreadY3 = bozo::fadd(ctx, f1Value6, randomOffset);
+            const uint32_t blastY3 = std::bit_cast<uint32_t>(as<FVector>(blastPoint)->y);
+            const uint32_t randLow6 = minFxSize;
+            const uint32_t randHigh6 = maxFxSize;
+            const uint32_t spreadY3 = bozo::fadd(ctx, blastY3, randomOffset);
             as<SuburbUpdateFrame>(call.sp())->effectY = spreadY3;
             const uint32_t effectZ4 = std::bit_cast<uint32_t>(as<FVector>(blastPoint)->z);
             as<SuburbUpdateFrame>(call.sp())->effectZ = effectZ4;
             f[0] = effectZ4;
             f[1] = spreadY3;
-            f[12] = f12Value6;
-            f[13] = f13Value6;
+            f[12] = randLow6;
+            f[13] = randHigh6;
         }
         if (call.callGuest(8, kMathfRandf, kAfterMathfRandf10)) return;
     afterMathfRandf10:

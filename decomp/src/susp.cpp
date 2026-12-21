@@ -837,9 +837,9 @@ slowDown:
         if (call.callGuest(8, kSinf, kSine)) return;
     sine:
         {
-            const uint32_t f0Value = slideSine & 0x7FFFFFFFu;
-            const uint32_t slopedSlow = bozo::fmul(ctx, slowAmount, f0Value);
-            f[0] = f0Value;
+            const uint32_t absSlideSine = slideSine & 0x7FFFFFFFu;
+            const uint32_t slopedSlow = bozo::fmul(ctx, slowAmount, absSlideSine);
+            f[0] = absSlideSine;
             f[12] = slopedSlow;
             slowAmount = slopedSlow;
         }
@@ -999,8 +999,8 @@ TMB_ROUTINE(0x187c70, "suspCheckPitchAndRoll__7Vehicle", calls, none)
                 const uint32_t rollScaledSq = bozo::fmul(ctx, rollScaled, absTarget);
                 const uint32_t rollReduction = bozo::fmul(ctx, rollScaledSq, speedRatio);
                 const uint32_t reducedRoll = bozo::fsub(ctx, rollScaled, rollReduction);
-                const uint32_t f0Value = reducedRoll & 0x7FFFFFFFu;
-                f[0] = f0Value;
+                const uint32_t absReducedRoll = reducedRoll & 0x7FFFFFFFu;
+                f[0] = absReducedRoll;
                 easeTarget = reducedRoll;
             }
         }
@@ -1060,7 +1060,7 @@ TMB_ROUTINE(0x187db8, "suspCheckTireHeight__7Vehicle", calls, none)
     uint32_t scaledPeelSway;
     uint32_t bodyPitch;
     uint32_t bodyRoll2;
-    uint32_t f0Value;
+    uint32_t negSuspTravelMax;
     uint32_t suspTravelMax;
     uint32_t suspTravelMax2;
     uint32_t inAir;
@@ -1218,16 +1218,16 @@ checkGrounded:
             const uint32_t groundZ = element<&Vehicle::tires>(tireDat).groundZ;
             suspTravelMax = as<Vehicle>(self)->suspTravelMax;
             const uint32_t travelTarget = bozo::fsub(ctx, groundZ, positionZ);
-            f0Value = suspTravelMax ^ 0x80000000;
-            bozo::fcompare(ctx, bozo::ps2f::lt(travelTarget, f0Value));
-            f[0] = f0Value;
+            negSuspTravelMax = suspTravelMax ^ 0x80000000;
+            bozo::fcompare(ctx, bozo::ps2f::lt(travelTarget, negSuspTravelMax));
+            f[0] = negSuspTravelMax;
             f[1] = groundZ;
             f[2] = suspTravelMax;
             f[13] = travelTarget;
         }
         if (bozo::fcond(ctx))
         {
-            f[13] = f0Value;
+            f[13] = negSuspTravelMax;
         }
         else
         {
@@ -1375,11 +1375,11 @@ halveBounce:
     call.leave(at, 0x3f000000); // 0.5f
     {
         const uint32_t halfBounce = bozo::fmul(ctx, f[1], 0x3f000000u);
-        const uint32_t f1Value = halfBounce & 0x7FFFFFFFu;
-        bozo::fcompare(ctx, bozo::ps2f::lt(f1Value, tolerance));
+        const uint32_t absHalfBounce = halfBounce & 0x7FFFFFFFu;
+        bozo::fcompare(ctx, bozo::ps2f::lt(absHalfBounce, tolerance));
         element<&Vehicle::tires>(tireDat).bounce = halfBounce;
         f[0] = halfBounce;
-        f[1] = f1Value;
+        f[1] = absHalfBounce;
     }
     if (bozo::fcond(ctx))
     {
@@ -1904,10 +1904,10 @@ tire:
         if (wide(axleStance) == call.reg64(s7))
         {
             {
-                const uint32_t f0Value = call.read<uint32_t>(tireRecordSaved + 0x10);
+                const uint32_t tireTurnAngle = call.read<uint32_t>(tireRecordSaved + 0x10);
                 const uint32_t wheelSteer = as<Vehicle>(vehicleSaved)->wheelSteer;
                 const uint32_t c0_541052 = 0x3f0a8264u; // 0.541052f
-                const uint32_t turnAngleBase = bozo::fadd(ctx, f0Value, wheelSteer);
+                const uint32_t turnAngleBase = bozo::fadd(ctx, tireTurnAngle, wheelSteer);
                 const uint32_t newTurnAngle = bozo::fadd(ctx, turnAngleBase, c0_541052);
                 call.write<uint32_t>(tireRecordSaved + 0x10, newTurnAngle);
                 f[0] = newTurnAngle;
@@ -1921,9 +1921,9 @@ tire:
         {
             {
                 const uint32_t steerRatio = as<Vehicle>(vehicleSaved)->steerRatio;
-                const uint32_t f1Value = call.read<uint32_t>(tireRecordSaved + 0x10);
+                const uint32_t tireTurnAngle2 = call.read<uint32_t>(tireRecordSaved + 0x10);
                 const uint32_t steerStep = bozo::fmul(ctx, steerRatio, f[21]);
-                const uint32_t turnAnglePlus = bozo::fadd(ctx, f1Value, steerStep);
+                const uint32_t turnAnglePlus = bozo::fadd(ctx, tireTurnAngle2, steerStep);
                 f[0] = steerStep;
                 f[1] = turnAnglePlus;
             }
@@ -1934,9 +1934,9 @@ tire:
                 goto L188498;
             {
                 const uint32_t steerRatio2 = as<Vehicle>(vehicleSaved)->steerRatio;
-                const uint32_t f1Value2 = call.read<uint32_t>(tireRecordSaved + 0x10);
+                const uint32_t tireTurnAngle3 = call.read<uint32_t>(tireRecordSaved + 0x10);
                 const uint32_t steerStep2 = bozo::fmul(ctx, steerRatio2, f[21]);
-                const uint32_t turnAngleMinus = bozo::fsub(ctx, f1Value2, steerStep2);
+                const uint32_t turnAngleMinus = bozo::fsub(ctx, tireTurnAngle3, steerStep2);
                 f[0] = steerStep2;
                 f[1] = turnAngleMinus;
             }

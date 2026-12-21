@@ -1054,12 +1054,12 @@ afterMathfRandf1:
             const uint32_t zVelAt = indexOffset + sym::g_zVel.address;
             {
                 const uint32_t g_zVel2 = element<&GameData::g_zVel>(zVelAt);
-                const uint32_t f12Value = c0_1;
+                const uint32_t randomMin = c0_1;
                 const uint32_t newVelocityZ = bozo::fadd(ctx, velocityZ4, g_zVel2);
                 as<FreewayTrainCar>(freewayTrainCarSaved)->velocityZ = newVelocityZ;
                 f[0] = newVelocityZ;
                 f[1] = g_zVel2;
-                f[12] = f12Value;
+                f[12] = randomMin;
                 f[13] = 0x3f800000u;
                 f[20] = 0x3f800000u;
                 zero = 0u;

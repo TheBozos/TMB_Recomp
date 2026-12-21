@@ -32,12 +32,12 @@ TMB_ROUTINE(0x2137d8, "ceilf", calls, f0)
 {
     constexpr uint32_t kIntegral = 0x21384c;
     R5900Context *ctx = call.ctx;
-    const auto result = [&](uint32_t bits) {
+    const auto setResult = [&](uint32_t bits) {
         ctx->fu[12] = bits;
         ctx->fu[0] = bits;
     };
     if (call.from == kIntegral)
-        return result(ctx->fu[12]);
+        return setResult(ctx->fu[12]);
 
     uint32_t i0 = ctx->fu[12];
     const int32_t j0 = static_cast<int32_t>((static_cast<int32_t>(i0) >> 23) & 0xff) - 0x7f;
@@ -51,7 +51,7 @@ TMB_ROUTINE(0x2137d8, "ceilf", calls, f0)
         {
             if (call.checkpoint(32, kIntegral))
                 return;
-            return result(ctx->fu[12]);
+            return setResult(ctx->fu[12]);
         }
         ctx->fu[0] = bozo::fadd(ctx, ctx->fu[12], ctx->fu[12]); // inf or NaN
         return;
@@ -68,14 +68,14 @@ TMB_ROUTINE(0x2137d8, "ceilf", calls, f0)
                 i0 = 0x3f800000u; // 1
         }
         call.leave(a0, i0);
-        return result(i0);
+        return setResult(i0);
     }
     const uint32_t fraction = 0x7fffffu >> j0;
     call.leave(v0, 0x7fffff);
     call.leave(a2, fraction);
     call.leave(v1, i0 & fraction);
     if ((i0 & fraction) == 0) // integral
-        return result(ctx->fu[12]);
+        return setResult(ctx->fu[12]);
     if (inexact(call))
     {
         call.leave(v0, 0x800000);
@@ -87,6 +87,6 @@ TMB_ROUTINE(0x2137d8, "ceilf", calls, f0)
         i0 &= ~fraction;
         call.leave(a0, i0);
     }
-    result(i0);
+    setResult(i0);
 }
 TMB_RESUMES(0x2137d8, 0x21384cu);

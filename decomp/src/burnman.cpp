@@ -361,9 +361,9 @@ afterAllocPedDbId:
             {
                 const uint32_t bodyWidth = as<Vehicle>(vehicle4)->bodyWidth;
                 as<BurnManSpawnFrame>(call.sp())->offsetY = zero;
-                const uint32_t f0Value = bodyWidth ^ 0x80000000;
+                const uint32_t negBodyWidth = bodyWidth ^ 0x80000000;
                 as<BurnManSpawnFrame>(call.sp())->headingOrOffsetZ = zero;
-                const uint32_t halfLength = bozo::fmul(ctx, f0Value, 0x3f000000u);
+                const uint32_t halfLength = bozo::fmul(ctx, negBodyWidth, 0x3f000000u);
                 as<BurnManSpawnFrame>(call.sp())->offsetX = halfLength;
                 f[0] = halfLength;
             }
@@ -920,8 +920,8 @@ afterHdHatTest:
          if (call.callGuest(8, kTimerGetFieldsLastFrame, kFallCounted)) return;
     fallCounted:
         {
-            const uint32_t f1Value = fieldsLastFrame;
-            const uint32_t fieldsLastF = bozo::ps2f::fromInt(f1Value);
+            const uint32_t fieldsLastInt = fieldsLastFrame;
+            const uint32_t fieldsLastF = bozo::ps2f::fromInt(fieldsLastInt);
             const uint32_t fallTime = as<BurnMan>(self)->fallTime;
             const uint32_t newFallTime = bozo::fadd(ctx, fallTime, fieldsLastF);
             as<BurnMan>(self)->fallTime = newFallTime;
@@ -939,11 +939,11 @@ afterHdHatTest:
         if (call.callGuest(8, kTimerGetFieldsLastFrame, kFrames3)) return;
     frames3:
         {
-            const uint32_t f1Value2 = thirdFieldCount;
-            thirdFieldsF = bozo::ps2f::fromInt(f1Value2);
+            const uint32_t thirdFieldsInt = thirdFieldCount;
+            thirdFieldsF = bozo::ps2f::fromInt(thirdFieldsInt);
             fallTime2 = as<BurnMan>(self)->fallTime;
-            const uint32_t f3Value = fieldsLastFrame;
-            fieldsLastF2 = bozo::ps2f::fromInt(f3Value);
+            const uint32_t fieldsLastInt2 = fieldsLastFrame;
+            fieldsLastF2 = bozo::ps2f::fromInt(fieldsLastInt2);
             cminus16_1 = 0xc180cccdu; // -16.1f
             const uint32_t fallTimeDoubled = bozo::fadd(ctx, fallTime2, fallTime2);
             f[0] = fallTimeDoubled;
@@ -959,8 +959,8 @@ afterHdHatTest:
             const uint32_t fallTime4Doubled = bozo::fadd(ctx, fallTime4, fallTime4);
             const uint32_t dropTerm = bozo::fmul(ctx, fallAccel, f[0]);
             const uint32_t fallAccel2 = bozo::fmul(ctx, fallTime3Doubled, cminus16_1);
-            const uint32_t f0Value = secondFieldCount;
-            const uint32_t secondFieldsF = bozo::ps2f::fromInt(f0Value);
+            const uint32_t secondFieldsInt = secondFieldCount;
+            const uint32_t secondFieldsF = bozo::ps2f::fromInt(secondFieldsInt);
             const uint32_t drop1 = bozo::fdiv(ctx, dropTerm, 0x45610000u);
             const uint32_t dropTerm2 = bozo::fmul(ctx, fallAccel2, fallTime4Doubled);
             const uint32_t fallTimeSecond = bozo::fadd(ctx, fallTime2, secondFieldsF);
@@ -1456,11 +1456,11 @@ lift:
     if (call.callGuest(8, kSinf, kSine)) return;
 sine:
     {
-        const uint32_t f0Value = pitchSine & 0x7FFFFFFFu;
-        const uint32_t f1Value = std::bit_cast<uint32_t>(as<FVector>(csSaved + 0x10)->z);
-        const uint32_t raisedZ = bozo::fadd(ctx, f1Value, f0Value);
+        const uint32_t absPitchSine = pitchSine & 0x7FFFFFFFu;
+        const uint32_t csZ = std::bit_cast<uint32_t>(as<FVector>(csSaved + 0x10)->z);
+        const uint32_t raisedZ = bozo::fadd(ctx, csZ, absPitchSine);
         as<FVector>(csSaved + 0x10)->z = std::bit_cast<float>(static_cast<uint32_t>(raisedZ));
-        f[0] = f0Value;
+        f[0] = absPitchSine;
         f[1] = raisedZ;
     }
 done:

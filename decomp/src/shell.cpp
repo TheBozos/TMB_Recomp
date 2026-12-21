@@ -312,13 +312,13 @@ TMB_ROUTINE(0x15f618, "InitRTState__5Shell", calls, none)
     const uint32_t mode = call.read<uint32_t>(shell + 0x2354);
     f[12] = call.read<uint32_t>(shell + 0x2174);
     fieldAt<&TheGame::level>(high + 0x3db0) = mode;
-    const uint32_t word = call.read<uint32_t>(shell + 0x235c);
-    call.write<uint32_t>(low + 0x6650, word);
-    const uint32_t other = call.read<uint32_t>(shell + 0x2360);
-    fieldAt<&TheGame::playerCount>(high + 0x3db8) = other;
+    const uint32_t gameType = call.read<uint32_t>(shell + 0x235c);
+    call.write<uint32_t>(low + 0x6650, gameType);
+    const uint32_t numPlayers = call.read<uint32_t>(shell + 0x2360);
+    fieldAt<&TheGame::playerCount>(high + 0x3db8) = numPlayers;
 
-    call.leave(v0, other);
-    call.leave(v1, word);
+    call.leave(v0, numPlayers);
+    call.leave(v1, gameType);
     call.leave(a0, low);
     call.leave(a1, high);
     call.close64(0x20, {{ra, 0x10}, {s0, 0}});
@@ -787,9 +787,9 @@ TMB_ROUTINE(0x160eb0, "InitPlayerLives__5Shell", calls, none)
     constexpr uint32_t kShellPart = 0x18000;
     const RegVar infoPart{call, v0}; // v0, role 1,7,9
     const RegVar thisShell{call, a1}; // a1
-    const auto lives = [&](uint32_t value) { // the first, v0 this + 0x18000
+    const auto lives = [&](uint32_t lifeCount) { // the first, v0 this + 0x18000
         infoPart = thisShell + kShellPart;
-        element<&ShellInfo::playerLives>(infoPart + 0x2370) = value;
+        element<&ShellInfo::playerLives>(infoPart + 0x2370) = lifeCount;
     };
     if (call.from == kFirstTwo)
         goto firstTwo;

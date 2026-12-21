@@ -345,17 +345,17 @@ TMB_ROUTINE(0x1d9c30, "setColor__FP16_hierlightvolumeP8_fvectorP14ColorUnionType
 afterTransform:
     {
         {
-            const uint32_t f3Value = std::bit_cast<uint32_t>(as<hierlightvolume>(lightVolume)->offsetU);
-            const uint32_t f5Value = texelWidth;
-            const uint32_t texWidthF = bozo::ps2f::fromInt(f5Value);
+            const uint32_t volumeOffsetU = std::bit_cast<uint32_t>(as<hierlightvolume>(lightVolume)->offsetU);
+            const uint32_t texWidthInt = texelWidth;
+            const uint32_t texWidthF = bozo::ps2f::fromInt(texWidthInt);
             const uint32_t texU = as<SetColorFrame>(call.sp())->texU;
-            const uint32_t f4Value = texelHeight;
-            const uint32_t texHeightF = bozo::ps2f::fromInt(f4Value);
-            const uint32_t f0Value = std::bit_cast<uint32_t>(as<hierlightvolume>(lightVolume)->offsetV);
+            const uint32_t texHeightInt = texelHeight;
+            const uint32_t texHeightF = bozo::ps2f::fromInt(texHeightInt);
+            const uint32_t volumeOffsetV = std::bit_cast<uint32_t>(as<hierlightvolume>(lightVolume)->offsetV);
             const uint32_t texV = as<SetColorFrame>(call.sp())->texV;
-            const uint32_t shiftedU = bozo::fadd(ctx, texU, f3Value);
+            const uint32_t shiftedU = bozo::fadd(ctx, texU, volumeOffsetU);
             half = 0x3f000000u;
-            const uint32_t shiftedV = bozo::fadd(ctx, texV, f0Value);
+            const uint32_t shiftedV = bozo::fadd(ctx, texV, volumeOffsetV);
             const uint32_t scaledU = bozo::fmul(ctx, shiftedU, texWidthF);
             const uint32_t scaledV = bozo::fmul(ctx, shiftedV, texHeightF);
             const uint32_t texelColumn = bozo::ps2f::toInt(scaledU);
@@ -364,13 +364,13 @@ afterTransform:
             const uint32_t texelRow = bozo::ps2f::toInt(scaledV);
             row1 = texelRow;
             as<SetColorFrame>(call.sp())->texV = scaledV;
-            const uint32_t f0Value2 = column1;
-            columnF = bozo::ps2f::fromInt(f0Value2);
+            const uint32_t columnInt = column1;
+            columnF = bozo::ps2f::fromInt(columnInt);
             as<SetColorFrame>(call.sp())->column1 = column1;
             as<SetColorFrame>(call.sp())->column0 = column1;
             f[1] = scaledV;
             f[2] = scaledU;
-            f[3] = f3Value;
+            f[3] = volumeOffsetU;
             f[4] = texHeightF;
             f[5] = texWidthF;
             f[6] = half;
@@ -390,8 +390,8 @@ afterTransform:
         call.leave(a1, column1 - 0x1);
     }
     {
-        const uint32_t f0Value3 = row1;
-        const uint32_t rowF = bozo::ps2f::fromInt(f0Value3);
+        const uint32_t rowInt = row1;
+        const uint32_t rowF = bozo::ps2f::fromInt(rowInt);
         as<SetColorFrame>(call.sp())->column1 = call.reg(a1);
         const uint32_t rowFraction = bozo::fsub(ctx, f[1], rowF);
         bozo::fcompare(ctx, bozo::ps2f::lt(rowFraction, half));
@@ -484,8 +484,8 @@ readTexel:
         f[1] = sampleXInt;
         const uint32_t fracInt = sampleXInt;
         {
-            const uint32_t f12Value = fracInt;
-            const uint32_t sampleXIntF = bozo::ps2f::fromInt(f12Value);
+            const uint32_t sampleXIntBits = fracInt;
+            const uint32_t sampleXIntF = bozo::ps2f::fromInt(sampleXIntBits);
             const uint32_t sampleXFrac = bozo::fsub(ctx, f[0], sampleXIntF);
             const uint32_t sampleXCentered = bozo::fsub(ctx, sampleXFrac, 0x3f000000u);
             f[12] = sampleXCentered;
@@ -523,8 +523,8 @@ afterDptofp1:
     f[0] = sampleYInt;
     call.leave(v0, sampleYInt);
     {
-        const uint32_t f12Value2 = sampleYInt;
-        const uint32_t sampleYIntF = bozo::ps2f::fromInt(f12Value2);
+        const uint32_t sampleYIntBits = sampleYInt;
+        const uint32_t sampleYIntF = bozo::ps2f::fromInt(sampleYIntBits);
         const uint32_t sampleYFrac = bozo::fsub(ctx, sampleY, sampleYIntF);
         const uint32_t sampleYCentered = bozo::fsub(ctx, sampleYFrac, f[20]);
         f[12] = sampleYCentered;
@@ -553,12 +553,12 @@ afterDptofp2:
         greenSum = 0;
         fracWeightY = f[0];
         one = 0x3f800000u;
-        const uint64_t s5Value = call.reg64(s5);
+        const uint64_t texelStart = call.reg64(s5);
         alphaSum = 0u;
         redSum = 0u;
         blueSum = 0u;
         call.leave(at, 0x3f800000);
-        texelCursor.setFull(s5Value);
+        texelCursor.setFull(texelStart);
         channel = 0;
     }
 blendTexel:
@@ -592,8 +592,8 @@ blendTexel:
     else
     {
         {
-            const uint32_t f0Value4 = static_cast<uint32_t>(redByte);
-            const uint32_t redF = bozo::ps2f::fromInt(f0Value4);
+            const uint32_t redInt = static_cast<uint32_t>(redByte);
+            const uint32_t redF = bozo::ps2f::fromInt(redInt);
             const uint32_t redWeighted = bozo::fmul(ctx, redF, texelWeight);
             f[0] = redWeighted;
         }
@@ -603,8 +603,8 @@ blendTexel:
         const uint32_t redHalf = call.reg(v1) >> 1;
         const uint64_t redRounded = redLowBit.full() | wide(redHalf);
         {
-            const uint32_t f0Value5 = static_cast<uint32_t>(redRounded);
-            const uint32_t redRoundedF = bozo::ps2f::fromInt(f0Value5);
+            const uint32_t redRoundedInt = static_cast<uint32_t>(redRounded);
+            const uint32_t redRoundedF = bozo::ps2f::fromInt(redRoundedInt);
             const uint32_t redRoundedDoubled = bozo::fadd(ctx, redRoundedF, redRoundedF);
             const uint32_t redRoundedWeighted = bozo::fmul(ctx, redRoundedDoubled, texelWeight);
             f[0] = redRoundedWeighted;
@@ -623,8 +623,8 @@ green:
     if (static_cast<int64_t>(greenByte) >= 0)
     {
         {
-            const uint32_t f0Value6 = static_cast<uint32_t>(greenByte);
-            const uint32_t greenF = bozo::ps2f::fromInt(f0Value6);
+            const uint32_t greenInt = static_cast<uint32_t>(greenByte);
+            const uint32_t greenF = bozo::ps2f::fromInt(greenInt);
             const uint32_t greenWeighted = bozo::fmul(ctx, greenF, texelWeight);
             f[0] = greenWeighted;
         }
@@ -635,8 +635,8 @@ green:
         const uint32_t greenHalf = static_cast<uint32_t>(greenByte) >> 1;
         const uint64_t greenRounded = greenLowBit | wide(greenHalf);
         {
-            const uint32_t f0Value7 = static_cast<uint32_t>(greenRounded);
-            const uint32_t greenRoundedF = bozo::ps2f::fromInt(f0Value7);
+            const uint32_t greenRoundedInt = static_cast<uint32_t>(greenRounded);
+            const uint32_t greenRoundedF = bozo::ps2f::fromInt(greenRoundedInt);
             const uint32_t greenRoundedDoubled = bozo::fadd(ctx, greenRoundedF, greenRoundedF);
             const uint32_t greenRoundedWeighted = bozo::fmul(ctx, greenRoundedDoubled, texelWeight);
             f[0] = greenRoundedWeighted;
@@ -652,8 +652,8 @@ green:
     if (static_cast<int64_t>(blueByte) >= 0)
     {
         {
-            const uint32_t f0Value8 = static_cast<uint32_t>(blueByte);
-            const uint32_t blueF = bozo::ps2f::fromInt(f0Value8);
+            const uint32_t blueInt = static_cast<uint32_t>(blueByte);
+            const uint32_t blueF = bozo::ps2f::fromInt(blueInt);
             const uint32_t blueWeighted = bozo::fmul(ctx, blueF, texelWeight);
             f[0] = blueWeighted;
         }
@@ -664,8 +664,8 @@ green:
         const uint32_t blueHalf = static_cast<uint32_t>(blueByte) >> 1;
         const uint64_t blueRounded = blueLowBit | wide(blueHalf);
         {
-            const uint32_t f0Value9 = static_cast<uint32_t>(blueRounded);
-            const uint32_t blueRoundedF = bozo::ps2f::fromInt(f0Value9);
+            const uint32_t blueRoundedInt = static_cast<uint32_t>(blueRounded);
+            const uint32_t blueRoundedF = bozo::ps2f::fromInt(blueRoundedInt);
             const uint32_t blueRoundedDoubled = bozo::fadd(ctx, blueRoundedF, blueRoundedF);
             const uint32_t blueRoundedWeighted = bozo::fmul(ctx, blueRoundedDoubled, texelWeight);
             f[0] = blueRoundedWeighted;
@@ -681,8 +681,8 @@ green:
     if (static_cast<int64_t>(alphaByteMasked) >= 0)
     {
         {
-            const uint32_t f0Value10 = static_cast<uint32_t>(alphaByteMasked);
-            const uint32_t alphaF = bozo::ps2f::fromInt(f0Value10);
+            const uint32_t alphaInt = static_cast<uint32_t>(alphaByteMasked);
+            const uint32_t alphaF = bozo::ps2f::fromInt(alphaInt);
             const uint32_t alphaWeighted = bozo::fmul(ctx, alphaF, texelWeight);
             f[0] = alphaWeighted;
         }
@@ -693,8 +693,8 @@ green:
         const uint32_t alphaHalf = static_cast<uint32_t>(alphaByteMasked) >> 1;
         const uint64_t alphaRounded = alphaLowBit | wide(alphaHalf);
         {
-            const uint32_t f0Value11 = static_cast<uint32_t>(alphaRounded);
-            const uint32_t alphaRoundedF = bozo::ps2f::fromInt(f0Value11);
+            const uint32_t alphaRoundedInt = static_cast<uint32_t>(alphaRounded);
+            const uint32_t alphaRoundedF = bozo::ps2f::fromInt(alphaRoundedInt);
             const uint32_t alphaRoundedDoubled = bozo::fadd(ctx, alphaRoundedF, alphaRoundedF);
             const uint32_t alphaRoundedWeighted = bozo::fmul(ctx, alphaRoundedDoubled, texelWeight);
             f[0] = alphaRoundedWeighted;

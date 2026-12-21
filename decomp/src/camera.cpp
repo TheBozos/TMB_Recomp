@@ -513,14 +513,14 @@ TMB_ROUTINE(0x113050, "SetCameraToFollowVehicle__6CameraiP7VehicleP3_cs", calls,
             as<Vehicle>(vehicle)->hasCamera = 1;
             vectorZ = 0u;
             as<Vehicle>(vehicle)->viewIndex = cam;
-            const uint32_t s0Value = self + viewBlockOffset + 0x20;
+            const uint32_t cameraBlockAt = self + viewBlockOffset + 0x20;
             element<&Camera::csFollowed>(viewSlotAt + 0x42b0) = followedCs;
-            const uint32_t vector = s0Value + 0x70;
+            const uint32_t vector = cameraBlockAt + 0x70;
             element<&Camera::vehicle>(vehicleAt) = vehicle;
             call.leave(at, minusOneConst);
             call.leave(v0, viewSlotAt);
             call.leave(a0, vector);
-            viewBlock = s0Value;
+            viewBlock = cameraBlockAt;
             cameraBlock = viewBlock;
             call.leave(s2, 1);
         }
@@ -839,7 +839,7 @@ TMB_ROUTINE(0x113180, "SetCameraPOV__6Camerai10_cameraPOV", calls, none)
     uint32_t sweetToothArmed;
     uint32_t povIn1To4;
     uint32_t fewerThan3Players;
-    uint32_t v1Value2;
+    uint32_t chaseRangeBase;
     uint32_t vehicle;
     enum
     {
@@ -1204,7 +1204,7 @@ vectorCleared:
     if (static_cast<int64_t>(requestedPov.full()) > 0)
     {
         {
-            v1Value2 = self + 0x42e0;
+            chaseRangeBase = self + 0x42e0;
             const uint64_t cameraBase2 = viewEntry.full();
             {
                 const uint32_t wantedOffsetY2 = element<&Camera::wantedOffsetY>(viewEntry + 0x42d0);
@@ -1217,11 +1217,11 @@ vectorCleared:
                 f[1] = offsetYSquared;
                 f[12] = offsetLengthSquared;
             }
-            call.leave(v1, v1Value2);
+            call.leave(v1, chaseRangeBase);
             call.leave64(a0, cameraBase2);
         }
         bozo::fcompare(ctx, bozo::ps2f::eq(f[0], f[0]));
-        chaseRangeSlot = v1Value2 + viewWordOffset;
+        chaseRangeSlot = chaseRangeBase + viewWordOffset;
         if (!bozo::fcond(ctx))
         {
              if (call.callGuest(8, kSqrtf, kRooted)) return;
@@ -1867,26 +1867,26 @@ storeScalars:
             f[22] = as<CameraSetCameraOffsetsFrame>(call.sp())->savedF22;
             f[21] = as<CameraSetCameraOffsetsFrame>(call.sp())->savedF21;
             f[20] = as<CameraSetCameraOffsetsFrame>(call.sp())->savedF20;
-            const uint64_t v1Value2 = camera2;
-            const uint64_t s0Value2 = savedS0;
+            const uint64_t cameraRestored = camera2;
+            const uint64_t povVehicleRestored = savedS0;
             const uint64_t fullPovRestored = savedS1;
             camFullPov = static_cast<uint32_t>(fullPovRestored);
             const uint64_t s2Value = savedS2;
-            const uint64_t s3Value2 = savedS3;
-            const uint64_t s4Value2 = savedS4;
-            const uint64_t s5Value2 = savedS5;
-            const uint64_t raValue = savedRa;
-            call.leave64(v1, v1Value2);
-            povVehicle.setFull(s0Value2);
+            const uint64_t thisRestored = savedS3;
+            const uint64_t viewOffsetRestored = savedS4;
+            const uint64_t viewRestored = savedS5;
+            const uint64_t returnAddress = savedRa;
+            call.leave64(v1, cameraRestored);
+            povVehicle.setFull(povVehicleRestored);
             followedVehicle = povVehicle;
             offsetTriple.setFull(fullPovRestored);
             call.leave64(s2, s2Value);
-            thisCamera.setFull(s3Value2);
+            thisCamera.setFull(thisRestored);
             self = thisCamera;
-            viewByteOffset.setFull(s4Value2);
+            viewByteOffset.setFull(viewOffsetRestored);
             viewWordOffset = viewByteOffset;
-            call.leave64(s5, s5Value2);
-            call.leave64(ra, raValue);
+            call.leave64(s5, viewRestored);
+            call.leave64(ra, returnAddress);
         }
     }
     call.leave(sp, call.sp() + 0xa0);
@@ -2294,7 +2294,7 @@ TMB_ROUTINE(0x1135d0, "Update__6Camera", calls, none)
     uint32_t angleZ;
     uint32_t angleX2;
     uint32_t c0_05;
-    uint32_t f2Value3;
+    uint32_t absLookDeltaY;
     uint32_t pov2;
     uint32_t pov3;
     uint32_t vehicle18;
@@ -2322,7 +2322,7 @@ TMB_ROUTINE(0x1135d0, "Update__6Camera", calls, none)
     uint32_t resetAt;
     uint32_t vehicle11;
     uint32_t viewOffset168;
-    uint32_t a0Value6;
+    uint32_t eyeOffset;
     uint32_t destination3;
     uint32_t source;
     uint32_t losTargetOffset;
@@ -2330,7 +2330,7 @@ TMB_ROUTINE(0x1135d0, "Update__6Camera", calls, none)
     uint32_t losTargetOffset3;
     uint32_t source2;
     uint32_t lhs;
-    uint32_t a2Value4;
+    uint32_t eyeOffset2;
     uint32_t chaseRangeArray;
     uint32_t cs;
     uint32_t gameMode;
@@ -2968,8 +2968,8 @@ afterHdHatTest1:
     {
         {
             const uint32_t hatShortfall = bozo::fsub(ctx, 0x40e00000u, hatHeight);
-            const uint32_t f0Value = std::bit_cast<uint32_t>(as<FVector>(call.reg(s7) + 0x10)->z);
-            const uint32_t liftedOrbitZ = bozo::fadd(ctx, f0Value, hatShortfall);
+            const uint32_t orbitZ = std::bit_cast<uint32_t>(as<FVector>(call.reg(s7) + 0x10)->z);
+            const uint32_t liftedOrbitZ = bozo::fadd(ctx, orbitZ, hatShortfall);
             as<FVector>(call.reg(s7) + 0x10)->z = std::bit_cast<float>(static_cast<uint32_t>(liftedOrbitZ));
             f[0] = liftedOrbitZ;
             f[1] = hatShortfall;
@@ -3009,10 +3009,10 @@ afterSmoothEasyIn1:
     if (call.callGuest(8, kSmoothEasyIn, kAfterSmoothEasyIn2)) return;
 afterSmoothEasyIn2:
     {
-        const uint32_t f1Value = std::bit_cast<uint32_t>(as<FVector>(call.reg(s7) + 0x10)->z);
+        const uint32_t orbitZ2 = std::bit_cast<uint32_t>(as<FVector>(call.reg(s7) + 0x10)->z);
         const uint32_t c0_15 = 0x3e19999au; // 0.15f
         as<FVector>(call.reg(s7) + 0x10)->y = std::bit_cast<float>(static_cast<uint32_t>(easedY));
-        const uint32_t raisedOrbitZ = bozo::fadd(ctx, f1Value, c0_15);
+        const uint32_t raisedOrbitZ = bozo::fadd(ctx, orbitZ2, c0_15);
         as<FVector>(call.reg(s7) + 0x10)->z = std::bit_cast<float>(static_cast<uint32_t>(raisedOrbitZ));
         f[1] = raisedOrbitZ;
         f[2] = c0_15;
@@ -3058,19 +3058,19 @@ afterMathfCopyVector2:
     normalX = as<HdResult>(hdResult)->normalX;
     call.leave(at, 0x41c80000); // 25.0f
     {
-        const uint32_t f1Value2 = std::bit_cast<uint32_t>(as<FVector>(call.reg(s7) + 0x10)->x);
+        const uint32_t orbitX = std::bit_cast<uint32_t>(as<FVector>(call.reg(s7) + 0x10)->x);
         const uint32_t pushX = bozo::fmul(ctx, normalX, 0x41c80000u);
-        const uint32_t f2Value = std::bit_cast<uint32_t>(as<FVector>(call.reg(s7) + 0x10)->y);
-        const uint32_t f3Value = std::bit_cast<uint32_t>(as<FVector>(call.reg(s7) + 0x10)->z);
-        const uint32_t pushedX = bozo::fadd(ctx, f1Value2, pushX);
+        const uint32_t orbitY = std::bit_cast<uint32_t>(as<FVector>(call.reg(s7) + 0x10)->y);
+        const uint32_t orbitZ3 = std::bit_cast<uint32_t>(as<FVector>(call.reg(s7) + 0x10)->z);
+        const uint32_t pushedX = bozo::fadd(ctx, orbitX, pushX);
         as<FVector>(call.reg(s7) + 0x10)->x = std::bit_cast<float>(static_cast<uint32_t>(pushedX));
         const uint32_t normalY = as<HdResult>(hdResult)->normalY;
         const uint32_t pushY = bozo::fmul(ctx, normalY, 0x41c80000u);
-        const uint32_t pushedY = bozo::fadd(ctx, f2Value, pushY);
+        const uint32_t pushedY = bozo::fadd(ctx, orbitY, pushY);
         as<FVector>(call.reg(s7) + 0x10)->y = std::bit_cast<float>(static_cast<uint32_t>(pushedY));
         const uint32_t normalZ = as<HdResult>(hdResult)->normalZ;
         const uint32_t pushZ = bozo::fmul(ctx, normalZ, 0x41c80000u);
-        const uint32_t pushedZ = bozo::fadd(ctx, f3Value, pushZ);
+        const uint32_t pushedZ = bozo::fadd(ctx, orbitZ3, pushZ);
         as<FVector>(call.reg(s7) + 0x10)->z = std::bit_cast<float>(static_cast<uint32_t>(pushedZ));
         f[0] = pushZ;
         f[1] = pushedX;
@@ -3164,14 +3164,14 @@ chaseModes:
         f[12] = 0u;
         f[13] = 0u;
         f[14] = as<HierCsPool>(cs3)->yaw;
-        const uint32_t s7Value2 = call.reg(s7) + 0x10;
+        const uint32_t csPositionAt = call.reg(s7) + 0x10;
         as<CameraUpdateFrame>(call.sp())->csMatrix = csMatrix4;
         call.leave(v0, cs3);
         call.leave(a0, vector2);
         call.leave(a1, csMatrix4);
         call.leave(s0, vector2);
         hdResult = call.reg(s0);
-        call.leave(s7, s7Value2);
+        call.leave(s7, csPositionAt);
     }
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector1)) return;
 afterMathfSetFVector1:
@@ -3751,12 +3751,12 @@ afterMathfSubVector3:
     {
         const uint32_t viewOffset162 = as<CameraUpdateFrame>(call.sp())->viewOffset16;
         const uint32_t angleVector2 = as<CameraUpdateFrame>(call.sp())->angleVector;
-        a0Value6 = viewOffset162 + 0x41a0;
-        call.leave(a0, a0Value6);
+        eyeOffset = viewOffset162 + 0x41a0;
+        call.leave(a0, eyeOffset);
         call.leave(a1, viewOffset162);
         call.leave(a2, angleVector2);
     }
-    call.leave(a0, thisCamera + a0Value6);
+    call.leave(a0, thisCamera + eyeOffset);
     call.move(a1, a0);
     if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector7)) return;
 afterMathfAddVector7:
@@ -3776,9 +3776,9 @@ afterMathfCopyVector8:
             {
                 const uint32_t angularStepWord8 = as<Vehicle>(vehicle11)->angularStepWord8;
                 const uint32_t transSmoother = element<&Camera::transSmoother>(viewEntry + 0x4310);
-                const uint32_t f0Value2 = angularStepWord8 & 0x7FFFFFFFu;
+                const uint32_t absAngularStep = angularStepWord8 & 0x7FFFFFFFu;
                 const uint32_t yawRate = as<Vehicle>(vehicle11)->yawRate;
-                const uint32_t steerSmoothProduct = bozo::fmul(ctx, transSmoother, f0Value2);
+                const uint32_t steerSmoothProduct = bozo::fmul(ctx, transSmoother, absAngularStep);
                 const uint32_t steerSmoothStep = bozo::fdiv(ctx, steerSmoothProduct, yawRate);
                 const uint32_t steerLookSpeed = bozo::fadd(ctx, transSmoother, steerSmoothStep);
                 f[0] = steerSmoothStep;
@@ -3791,23 +3791,23 @@ afterMathfCopyVector8:
     }
 lookSpeedFromPoints:
     {
-        const uint32_t f3Value2 = std::bit_cast<uint32_t>(element<&Camera::eye>(call.reg(s1) + 0x41a0).y);
-        const uint32_t f0Value3 = std::bit_cast<uint32_t>(element<&Camera::eyeTarget>(call.reg(s1) + 0x4160).x);
-        const uint32_t f1Value3 = std::bit_cast<uint32_t>(element<&Camera::eye>(call.reg(s1) + 0x41a0).x);
-        const uint32_t f2Value2 = std::bit_cast<uint32_t>(element<&Camera::eyeTarget>(call.reg(s1) + 0x4160).y);
-        const uint32_t lookDeltaX = bozo::fsub(ctx, f0Value3, f1Value3);
-        const uint32_t lookDeltaY = bozo::fsub(ctx, f2Value2, f3Value2);
-        const uint32_t f0Value4 = lookDeltaX & 0x7FFFFFFFu;
-        f2Value3 = lookDeltaY & 0x7FFFFFFFu;
-        bozo::fcompare(ctx, bozo::ps2f::lt(f0Value4, f2Value3));
-        f[0] = f0Value4;
-        f[1] = f1Value3;
-        f[2] = f2Value3;
-        f[3] = f0Value4;
+        const uint32_t eyeY = std::bit_cast<uint32_t>(element<&Camera::eye>(call.reg(s1) + 0x41a0).y);
+        const uint32_t eyeTargetX = std::bit_cast<uint32_t>(element<&Camera::eyeTarget>(call.reg(s1) + 0x4160).x);
+        const uint32_t eyeX = std::bit_cast<uint32_t>(element<&Camera::eye>(call.reg(s1) + 0x41a0).x);
+        const uint32_t eyeTargetY = std::bit_cast<uint32_t>(element<&Camera::eyeTarget>(call.reg(s1) + 0x4160).y);
+        const uint32_t lookDeltaX = bozo::fsub(ctx, eyeTargetX, eyeX);
+        const uint32_t lookDeltaY = bozo::fsub(ctx, eyeTargetY, eyeY);
+        const uint32_t absLookDeltaX = lookDeltaX & 0x7FFFFFFFu;
+        absLookDeltaY = lookDeltaY & 0x7FFFFFFFu;
+        bozo::fcompare(ctx, bozo::ps2f::lt(absLookDeltaX, absLookDeltaY));
+        f[0] = absLookDeltaX;
+        f[1] = eyeX;
+        f[2] = absLookDeltaY;
+        f[3] = absLookDeltaX;
     }
     if (bozo::fcond(ctx))
     {
-        f[3] = f2Value3;
+        f[3] = absLookDeltaY;
     }
 lookSpeedLimit:
     call.leave(at, 0x41200000); // 10.0f
@@ -3892,16 +3892,16 @@ afterSmoothEasyIn11:
         if (!bozo::fcond(ctx))
             goto zoomRate;
         {
-            const uint32_t f2Value4 = std::bit_cast<uint32_t>(element<&Camera::eye>(call.reg(s1) + 0x41a0).z);
-            const uint32_t f1Value4 = std::bit_cast<uint32_t>(element<&Camera::eyeTarget>(call.reg(s1) + 0x4160).z);
+            const uint32_t eyeZ = std::bit_cast<uint32_t>(element<&Camera::eye>(call.reg(s1) + 0x41a0).z);
+            const uint32_t targetEyeZ = std::bit_cast<uint32_t>(element<&Camera::eyeTarget>(call.reg(s1) + 0x4160).z);
             c0_05 = 0x3d4ccccdu; // 0.05f
-            const uint32_t eyeDeltaZ = bozo::fsub(ctx, f1Value4, f2Value4);
-            const uint32_t f0Value5 = eyeDeltaZ & 0x7FFFFFFFu;
-            const uint32_t scaledEyeDeltaZ = bozo::fmul(ctx, f0Value5, f[20]);
+            const uint32_t eyeDeltaZ = bozo::fsub(ctx, targetEyeZ, eyeZ);
+            const uint32_t absEyeDeltaZ = eyeDeltaZ & 0x7FFFFFFFu;
+            const uint32_t scaledEyeDeltaZ = bozo::fmul(ctx, absEyeDeltaZ, f[20]);
             bozo::fcompare(ctx, bozo::ps2f::lt(scaledEyeDeltaZ, c0_05));
-            f[0] = f0Value5;
-            f[1] = f1Value4;
-            f[2] = f2Value4;
+            f[0] = absEyeDeltaZ;
+            f[1] = targetEyeZ;
+            f[2] = eyeZ;
             f[3] = c0_05;
             f[13] = scaledEyeDeltaZ;
         }
@@ -4321,11 +4321,11 @@ afterMathfAddVector10:
         {
             const uint32_t bodyRearY = as<Vehicle>(vehicle14)->bodyRearY;
             const uint32_t orientationForwardWord8 = as<Vehicle>(vehicle14)->orientationForwardWord8;
-            const uint32_t f3Value3 = bodyRearY & 0x7FFFFFFFu;
+            const uint32_t absBodyRearY = bodyRearY & 0x7FFFFFFFu;
             vehicleKind = as<Vehicle>(vehicle14)->vehicleKind;
-            const uint32_t f0Value6 = orientationForwardWord8 & 0x7FFFFFFFu;
-            const uint32_t rearSpeedLift = bozo::fmul(ctx, f3Value3, f0Value6);
-            f[0] = f0Value6;
+            const uint32_t absForwardZ = orientationForwardWord8 & 0x7FFFFFFFu;
+            const uint32_t rearSpeedLift = bozo::fmul(ctx, absBodyRearY, absForwardZ);
+            f[0] = absForwardZ;
             f[1] = bodyRearY;
             speedLift = rearSpeedLift;
         }
@@ -4548,13 +4548,13 @@ lookVector:
         const uint32_t viewOffset167 = as<CameraUpdateFrame>(call.sp())->viewOffset16;
         liftedZ = bozo::fadd(ctx, groundLift4, groundLift5);
         const uint32_t vehiclePositionChase3 = as<CameraUpdateFrame>(call.sp())->vehiclePositionChase;
-        a2Value4 = viewOffset167 + 0x41a0;
+        eyeOffset2 = viewOffset167 + 0x41a0;
         call.leave(v0, viewOffset167);
         call.leave(a0, workVector3);
         call.leave(a1, vehiclePositionChase3);
-        call.leave(a2, a2Value4);
+        call.leave(a2, eyeOffset2);
     }
-    call.leave(a2, thisCamera + a2Value4);
+    call.leave(a2, thisCamera + eyeOffset2);
     as<HierCsPool>(call.reg(s7))->positionZ = liftedZ;
     if (call.callGuest(8, kMathfSubVector, kAfterMathfSubVector5)) return;
 afterMathfSubVector5:

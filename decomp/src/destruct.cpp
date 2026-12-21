@@ -404,15 +404,15 @@ TMB_ROUTINE(0x121bd0, "TakeHit__12DestructibleP8_fvectorii", calls, none)
             as<TakeHitDat>(takeHitDat2)->bounce = 0;
             as<TakeHitDat>(takeHitDat2)->healthLeft = healthLeft;
             // type: node hierhead
-            const uint32_t word = as<hierhead>(node)->word;
-            nodeOpcode = wide(word) & 0x3full;
+            const uint32_t nodeWord = as<hierhead>(node)->word;
+            nodeOpcode = wide(nodeWord) & 0x3full;
             const uint64_t nodeOpcodeOut = nodeOpcode;
             destructible2 = destructible;
             damageSaved = damage3;
             takeHitDat = takeHitDat2;
             const uint64_t hitBySaved = hitBy;
             const uint64_t hitAtSaved = hitAt;
-            call.leave(v0, word);
+            call.leave(v0, nodeWord);
             call.leave(v1, 0x1f);
             call.leave64(a0, nodeOpcodeOut);
             call.leave(a2, node);
@@ -925,9 +925,9 @@ checkLevel:
         // type: hierCsPool HierCsPool
         const uint32_t hierhead2 = as<HierCsPool>(hierCsPool)->epNode;
         // type: hierhead2 hierhead
-        const uint32_t word = as<hierhead>(hierhead2)->word;
+        const uint32_t hierWord = as<hierhead>(hierhead2)->word;
         by = as<DestructibleGenericTakeHitFrame>(call.sp())->by;
-        const uint32_t epWordShifted = word >> 7;
+        const uint32_t epWordShifted = hierWord >> 7;
         playerCarId = wide(epWordShifted) & 0x7ffull;
         const uint32_t healthShifted2 = healthParam << 16;
         call.leave(v0, healthShifted2);
@@ -1214,10 +1214,10 @@ TMB_ROUTINE(0x125530, "update__9CarUnlock", calls, none)
             const uint32_t isActive = s_junkCarUnlock;
             const uint64_t selfSaved = carUnlockArg;
             self = static_cast<uint32_t>(selfSaved);
-            const uint64_t raValue = savedRa;
+            const uint64_t returnAddress = savedRa;
             call.leave(v0, isActive);
             thisUnlock.setFull(selfSaved);
-            call.leave64(ra, raValue);
+            call.leave64(ra, returnAddress);
         }
     }
     if (wide(s_junkCarUnlock) == 0)
@@ -1500,8 +1500,8 @@ TMB_ROUTINE(0x1212d0, "AddDestruct__13DestructiblesiP9_hierheadP8_fvectorPA3_f",
     if (wide(hasRoom) == 0)
         goto done;
     {
-        const uint32_t word = as<hierhead>(nodeSavedSaved)->word;
-        nodeOpcode = wide(word) & 0x3full;
+        const uint32_t nodeWord = as<hierhead>(nodeSavedSaved)->word;
+        nodeOpcode = wide(nodeWord) & 0x3full;
         call.leave64(v0, nodeOpcode);
         call.leave(v1, 0x1f);
     }
@@ -3364,7 +3364,7 @@ afterIsInteractiveAVehicle1:
             const uint64_t angle = call.reg64(sp);
             {
                 const uint32_t c3_14159 = 0x40490fdbu; // 3.14159f
-                const uint32_t f21Value = hitSpeed & 0x7FFFFFFFu;
+                const uint32_t absHitSpeed = hitSpeed & 0x7FFFFFFFu;
                  // type: hitCar Vehicle
                 const uint32_t driveAnglesWord = as<Vehicle>(hitCar)->driveAnglesWord;
                 const uint32_t pushX = driveAnglesWord ^ 0x80000000;
@@ -3377,7 +3377,7 @@ afterIsInteractiveAVehicle1:
                 f[0] = reversedHeading;
                 f[1] = driveAnglesWord4;
                 f[2] = c3_14159;
-                hitSpeed = f21Value;
+                hitSpeed = absHitSpeed;
             }
             if (call.callGuest(8, kBoundFAngle, kAfterBoundFAngle1, {argIn64(a0, angle), argIn(a3, hitCar)})) return;
         }
@@ -5198,8 +5198,8 @@ afterParticleCreateFx8:
     goto effectPart159;
 effectPart93:
     {
-        const uint32_t word = as<hierhead>(hierarchyNode)->word;
-        nodeOpcode = wide(word) & 0x3full;
+        const uint32_t nodeWord = as<hierhead>(hierarchyNode)->word;
+        nodeOpcode = wide(nodeWord) & 0x3full;
         call.leave64(v0, nodeOpcode);
         call.leave(v1, 6);
     }
@@ -6892,8 +6892,8 @@ effectPart151:
         afterMathfRandf4:
             {
                 {
-                    const uint32_t f1Value = std::bit_cast<uint32_t>(as<FVector>(fVector)->x);
-                    const uint32_t jitteredPointX = bozo::fadd(ctx, f1Value, jitterX);
+                    const uint32_t pointX = std::bit_cast<uint32_t>(as<FVector>(fVector)->x);
+                    const uint32_t jitteredPointX = bozo::fadd(ctx, pointX, jitterX);
                     as<FVector>(fVector)->x = std::bit_cast<float>(static_cast<uint32_t>(jitteredPointX));
                     f[1] = jitteredPointX;
                     f[12] = 0xc2480000u;

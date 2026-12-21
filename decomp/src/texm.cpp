@@ -2968,8 +2968,8 @@ vramTop:
         const uint32_t freeHalf = vramFreeBytes >> 1;
         const uint64_t freeHalfRounded = call.reg64(v0) | wide(freeHalf);
         {
-            const uint32_t f1Value2 = static_cast<uint32_t>(freeHalfRounded);
-            const uint32_t freeHalfFloat = bozo::ps2f::fromInt(f1Value2);
+            const uint32_t freeHalfInt = static_cast<uint32_t>(freeHalfRounded);
+            const uint32_t freeHalfFloat = bozo::ps2f::fromInt(freeHalfInt);
             const uint32_t freeBytesFloat = bozo::fadd(ctx, freeHalfFloat, freeHalfFloat);
             f[1] = freeBytesFloat;
         }
@@ -2980,8 +2980,8 @@ scaleWanted:
     if (static_cast<int64_t>(call.reg64(t0)) >= 0)
     {
         {
-            const uint32_t f0Value = call.reg(t0);
-            const uint32_t wantedFloat = bozo::ps2f::fromInt(f0Value);
+            const uint32_t wantedInt = call.reg(t0);
+            const uint32_t wantedFloat = bozo::ps2f::fromInt(wantedInt);
             const uint32_t freeOverWanted = bozo::fdiv(ctx, f[1], wantedFloat);
             f[0] = wantedFloat;
             binScale = freeOverWanted;
@@ -2992,8 +2992,8 @@ scaleWanted:
         const uint64_t wantedLowBit = call.reg64(t0) & 0x1ull;
         const uint64_t wantedHalfRounded = wantedLowBit | wantedHalf.full();
         {
-            const uint32_t f0Value2 = static_cast<uint32_t>(wantedHalfRounded);
-            const uint32_t wantedHalfFloat = bozo::ps2f::fromInt(f0Value2);
+            const uint32_t wantedHalfInt = static_cast<uint32_t>(wantedHalfRounded);
+            const uint32_t wantedHalfFloat = bozo::ps2f::fromInt(wantedHalfInt);
             const uint32_t wantedBytesFloat = bozo::fadd(ctx, wantedHalfFloat, wantedHalfFloat);
             const uint32_t freeOverWantedBig = bozo::fdiv(ctx, f[1], wantedBytesFloat);
             f[0] = wantedBytesFloat;
@@ -3029,8 +3029,8 @@ shareBins:
         const uint64_t binCountLowBit = call.reg64(v0) & 0x1ull;
         const uint64_t binCountHalfRounded = binCountLowBit | call.reg64(v1);
         {
-            const uint32_t f12Value2 = static_cast<uint32_t>(binCountHalfRounded);
-            const uint32_t binCountHalfFloat = bozo::ps2f::fromInt(f12Value2);
+            const uint32_t binCountHalfInt = static_cast<uint32_t>(binCountHalfRounded);
+            const uint32_t binCountHalfFloat = bozo::ps2f::fromInt(binCountHalfInt);
             const uint32_t binCountFloat = bozo::fadd(ctx, binCountHalfFloat, binCountHalfFloat);
             scaledCount = binCountFloat;
         }
@@ -3064,8 +3064,8 @@ afterFptoui1:
         const uint64_t countLowBit = call.reg64(a0) & 0x1ull;
         const uint64_t countHalfRounded = countLowBit | wide(countHalf);
         {
-            const uint32_t f12Value4 = static_cast<uint32_t>(countHalfRounded);
-            const uint32_t countHalfFloat = bozo::ps2f::fromInt(f12Value4);
+            const uint32_t countHalfInt = static_cast<uint32_t>(countHalfRounded);
+            const uint32_t countHalfFloat = bozo::ps2f::fromInt(countHalfInt);
             const uint32_t countFloat = bozo::fadd(ctx, countHalfFloat, countHalfFloat);
             scaledCount = countFloat;
         }

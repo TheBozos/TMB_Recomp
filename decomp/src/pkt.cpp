@@ -881,8 +881,8 @@ color:
                     const uint32_t animChannelArray6 = chanAOffset + channelValues6;
                     {
                          // type: animChannelArray6 AnimChannelArray
-                        const uint32_t f0Value3 = std::bit_cast<uint32_t>(as<AnimChannelArray>(animChannelArray6)->value);
-                        const uint32_t fadedChannel = bozo::fmul(ctx, fadeScale, f0Value3);
+                        const uint32_t channelValue = std::bit_cast<uint32_t>(as<AnimChannelArray>(animChannelArray6)->value);
+                        const uint32_t fadedChannel = bozo::fmul(ctx, fadeScale, channelValue);
                         as<QwData>(qwData18)->word3 = fadedChannel;
                         f[0] = fadedChannel;
                     }
@@ -1155,10 +1155,10 @@ base:
         qwCount = qwCount + 1;
         tmb::decomp::lifted::st128(call, packetCursor, &call.ctx->r[v1]);
         {
-            const uint64_t word0 = call.reg64(a0) | 0x1full;
+            const uint64_t matrixListTag = call.reg64(a0) | 0x1full;
             const uint32_t qwData31 = as<Vu1DmaPkt>(dmaPacket)->cursor;
             // type: qwData31 QwData
-            as<QwData>(qwData31)->word0 = static_cast<uint32_t>(word0);
+            as<QwData>(qwData31)->word0 = static_cast<uint32_t>(matrixListTag);
             const uint64_t matrixIndex = static_cast<uint64_t>(static_cast<int16_t>(std::bit_cast<uint16_t>(as<hierobject>(hierObject)->matrixIndex)));
             // type: s3 animCharInstance 0x4
             const uint32_t channelValues7 = as<animCharInstance>(matrixSetList - 0x4)->channelValues;
@@ -1331,8 +1331,8 @@ objectProgram:
     {
         const uint32_t qwData36 = as<Vu1DmaPkt>(dmaPacket)->cursor;
         // type: qwData36 QwData
-        const uint64_t word1 = call.reg64(v0) | 0x2feull;
-        as<QwData>(qwData36)->word1 = static_cast<uint32_t>(word1);
+        const uint64_t skinnedProgramWord = call.reg64(v0) | 0x2feull;
+        as<QwData>(qwData36)->word1 = static_cast<uint32_t>(skinnedProgramWord);
         const uint64_t flagBits33to35 = 0xe000ull << 20;
         const uint32_t qwData37 = as<Vu1DmaPkt>(dmaPacket)->cursor;
         // type: qwData37 QwData

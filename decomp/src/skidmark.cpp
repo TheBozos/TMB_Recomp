@@ -1994,9 +1994,9 @@ TMB_ROUTINE(0x168ef0, "skidmarkStretchOldSkidMark__7VehicleP8_tireDat", calls, n
                 const uint32_t pitch = as<HierCsPool>(hierCsPool - 0x60)->pitch;
                 const uint32_t headingDelta = bozo::fsub(ctx, yaw, skidMarkHeading);
                 c0_10472 = 0x3dd67750u; // 0.10472f
-                const uint32_t f0Value = headingDelta & 0x7FFFFFFFu;
-                const uint32_t newHeadingTurn = bozo::fadd(ctx, pitch, f0Value);
-                f[0] = f0Value;
+                const uint32_t absHeadingDelta = headingDelta & 0x7FFFFFFFu;
+                const uint32_t newHeadingTurn = bozo::fadd(ctx, pitch, absHeadingDelta);
+                f[0] = absHeadingDelta;
                 headingTurn = newHeadingTurn;
                 f[2] = skidMarkHeading;
                 f[3] = c0_10472;
@@ -2021,10 +2021,10 @@ TMB_ROUTINE(0x168ef0, "skidmarkStretchOldSkidMark__7VehicleP8_tireDat", calls, n
                 pitchTurnAt = pitchTurnBase + call.reg(a0);
                 const uint32_t pitchDelta = bozo::fsub(ctx, pitch2, skidMarkPitch);
                 const uint32_t skidMarkPitchTurn = element<&TheGame::skidMarkPitchTurn>(pitchTurnAt);
-                const uint32_t f1Value = pitchDelta & 0x7FFFFFFFu;
-                const uint32_t newPitchTurn = bozo::fadd(ctx, skidMarkPitchTurn, f1Value);
+                const uint32_t absPitchDelta = pitchDelta & 0x7FFFFFFFu;
+                const uint32_t newPitchTurn = bozo::fadd(ctx, skidMarkPitchTurn, absPitchDelta);
                 pitchTurn = newPitchTurn;
-                f[1] = f1Value;
+                f[1] = absPitchDelta;
             }
             call.leave(v0, pitchTurnAt);
             call.leave64(v1, headingWordAtSaved);

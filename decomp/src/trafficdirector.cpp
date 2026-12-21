@@ -561,10 +561,10 @@ TMB_ROUTINE(0x18d958, "getRangeFromStart__15HighwayDirectorP8_fvector", calls, f
                 const uint64_t highwayDirector = call.reg64(a0);
                 {
                     const uint32_t startZ = as<HighwayDirector>(static_cast<uint32_t>(highwayDirector))->startZ;
-                    const uint32_t f1Value = std::bit_cast<uint32_t>(as<FVector>(call.arg(1))->z);
-                    const uint32_t startZDelta = bozo::fsub(ctx, startZ, f1Value);
+                    const uint32_t pointZ = std::bit_cast<uint32_t>(as<FVector>(call.arg(1))->z);
+                    const uint32_t startZDelta = bozo::fsub(ctx, startZ, pointZ);
                     f[0] = startZDelta;
-                    f[1] = f1Value;
+                    f[1] = pointZ;
                 }
                 f[0] &= 0x7fffffffu;
                 const uint64_t directorSaved = highwayDirector;

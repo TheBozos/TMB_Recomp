@@ -315,8 +315,8 @@ afterF204a68:
             element<&GameBss::numSections>(sym::numSections.address + 0x4) = 2u;
             kilobytes = static_cast<uint32_t>(static_cast<int32_t>(call.reg(s3)) >> 10);
             element<&GameBss::partWeight>(partWeightBase + 0x50) = c0_95;
-            const uint32_t f0Value = kilobytes;
-            kilobytesFloat = bozo::ps2f::fromInt(f0Value);
+            const uint32_t kilobytesInt = kilobytes;
+            kilobytesFloat = bozo::ps2f::fromInt(kilobytesInt);
             const uint32_t c0_05 = 0x3d4ccccdu; // 0.05f
             portionWeightBase = portionWeightPage - 0x7820;
             element<&GameBss::partWeight>(partWeightBase + 0x54) = c0_05;
@@ -346,8 +346,8 @@ afterF204a68:
         element<&GameBss::portionWeight>(portionWeightBase + 0x8) = portionWeight3;
         const uint32_t section2Divisor = call.reg(v0) + kilobytes;
         {
-            const uint32_t f1Value3 = section2Divisor;
-            section2DivisorFloat = bozo::ps2f::fromInt(f1Value3);
+            const uint32_t section2DivisorInt = section2Divisor;
+            section2DivisorFloat = bozo::ps2f::fromInt(section2DivisorInt);
             const uint32_t section2FirstWeight = bozo::fdiv(ctx, kilobytesFloat, section2DivisorFloat);
             element<&GameBss::partWeight>(partWeightBase + 0xa0) = section2FirstWeight;
             f[0] = section2FirstWeight;

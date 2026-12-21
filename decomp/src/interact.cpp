@@ -149,7 +149,7 @@ TMB_ROUTINE(0x142d98, "DispatchHit__12InteractivesP8_fvectoriii", calls, none)
 {
     uint32_t hitterCarIndex;
     uint32_t game;
-    uint32_t word;
+    uint32_t virtualTarget;
     uint32_t game2;
     uint32_t game3;
     uint32_t game4;
@@ -327,10 +327,10 @@ afterFodderTakeHit:
     call.leave64(ra, as<InteractivesDispatchHitFrame>(call.sp())->savedRa);
     goto done;
 virtualHit:
-    word = as<PedPimp_s_ped>(hitObject + 0x88)->word;
-    call.leave(t0, word);
+    virtualTarget = as<PedPimp_s_ped>(hitObject + 0x88)->word;
+    call.leave(t0, virtualTarget);
     call.move(a1, s3);
-    if (wide(word) == 0)
+    if (wide(virtualTarget) == 0)
         goto afterFinalBossTakeHit;
     {
         const uint32_t vtable = call.read<uint32_t>(call.reg(t0));

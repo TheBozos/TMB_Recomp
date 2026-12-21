@@ -75,12 +75,12 @@ TMB_ROUTINE(0x1eeed8, "tdSphereTest__FP8_fvectorffT0", leaf, v0)
     uint32_t *f = ctx->fu;
     const uint32_t a = fvector, b = call.arg(1), local = call.sp() - 0x10;
     {
-        const uint32_t f4Value = std::bit_cast<uint32_t>(as<FVector>(a)->y);
-        const uint32_t deltaY = bozo::fsub(ctx, call.read<uint32_t>(b + 4), f4Value);
-        const uint32_t f1Value = std::bit_cast<uint32_t>(as<FVector>(a)->x);
-        const uint32_t deltaX = bozo::fsub(ctx, call.read<uint32_t>(b), f1Value);
-        const uint32_t f5Value = std::bit_cast<uint32_t>(as<FVector>(a)->z);
-        const uint32_t deltaZ = bozo::fsub(ctx, call.read<uint32_t>(b + 8), f5Value);
+        const uint32_t centerY = std::bit_cast<uint32_t>(as<FVector>(a)->y);
+        const uint32_t deltaY = bozo::fsub(ctx, call.read<uint32_t>(b + 4), centerY);
+        const uint32_t centerX = std::bit_cast<uint32_t>(as<FVector>(a)->x);
+        const uint32_t deltaX = bozo::fsub(ctx, call.read<uint32_t>(b), centerX);
+        const uint32_t centerZ = std::bit_cast<uint32_t>(as<FVector>(a)->z);
+        const uint32_t deltaZ = bozo::fsub(ctx, call.read<uint32_t>(b + 8), centerZ);
         call.write<uint32_t>(local + 4, deltaY);
         call.write<uint32_t>(local, deltaX);
         call.write<uint32_t>(local + 8, deltaZ);
@@ -94,7 +94,7 @@ TMB_ROUTINE(0x1eeed8, "tdSphereTest__FP8_fvectorffT0", leaf, v0)
         f[2] = deltaZSq;
         f[3] = deltaY;
         f[4] = deltaYSq;
-        f[5] = f5Value;
+        f[5] = centerZ;
     }
     call.ret(bozo::fcond(ctx) ? 1 : 0);
 }
@@ -382,12 +382,12 @@ TMB_ROUTINE(0x1eef40, "tdLodNode__FP8_hierlodPP9_hierhead", calls, none)
     levelCount = as<hierlod>(static_cast<uint32_t>(hierlod2))->levelCount;
     call.leave(t0, levelCount);
     {
-        const uint32_t f4Value = std::bit_cast<uint32_t>(as<hierlod>(static_cast<uint32_t>(hierlod2))->centerZ);
+        const uint32_t lodCenterZ = std::bit_cast<uint32_t>(as<hierlod>(static_cast<uint32_t>(hierlod2))->centerZ);
         const uint32_t offsetYSq = bozo::fmul(ctx, offsetY, offsetY);
         as<TdLodNodeFrame>(call.sp())->offsetY = offsetY;
         const uint32_t offsetXSq = bozo::fmul(ctx, offsetX, offsetX);
         as<TdLodNodeFrame>(call.sp())->offsetX = offsetX;
-        const uint32_t deltaZ = bozo::fsub(ctx, stackZ, f4Value);
+        const uint32_t deltaZ = bozo::fsub(ctx, stackZ, lodCenterZ);
         const uint32_t planarDistSq = bozo::fadd(ctx, offsetXSq, offsetYSq);
         const uint32_t deltaZSq = bozo::fmul(ctx, deltaZ, deltaZ);
         as<TdLodNodeFrame>(call.sp())->offsetZ = deltaZ;
@@ -395,7 +395,7 @@ TMB_ROUTINE(0x1eef40, "tdLodNode__FP8_hierlodPP9_hierhead", calls, none)
         f[0] = deltaZ;
         f[2] = deltaZSq;
         f[3] = distanceSq;
-        f[4] = f4Value;
+        f[4] = lodCenterZ;
         f[5] = offsetYSq;
     }
     if (wide(levelCount) != 0)
@@ -775,17 +775,17 @@ afterAnimationClearDirty:
     stackX = call.read<uint32_t>(tdStackHigh - 0x7b40);
     call.move(a1, s0);
     {
-        const uint32_t f2Value = std::bit_cast<uint32_t>(as<FVector>(stackEntry)->y);
+        const uint32_t stackY = std::bit_cast<uint32_t>(as<FVector>(stackEntry)->y);
         const uint32_t movedX = bozo::fsub(ctx, stackX, matrixX);
-        const uint32_t f3Value = std::bit_cast<uint32_t>(as<FVector>(stackEntry)->z);
+        const uint32_t stackZ = std::bit_cast<uint32_t>(as<FVector>(stackEntry)->z);
         call.write<uint32_t>(tdStackHigh - 0x7b40, movedX);
-        const uint32_t f0Value = std::bit_cast<uint32_t>(as<Matrix4>(matrix4)->m31);
-        const uint32_t movedY = bozo::fsub(ctx, f2Value, f0Value);
+        const uint32_t matrixY = std::bit_cast<uint32_t>(as<Matrix4>(matrix4)->m31);
+        const uint32_t movedY = bozo::fsub(ctx, stackY, matrixY);
         as<FVector>(stackEntry)->y = std::bit_cast<float>(static_cast<uint32_t>(movedY));
-        const uint32_t f0Value2 = std::bit_cast<uint32_t>(as<Matrix4>(matrix4)->m32);
-        const uint32_t movedZ = bozo::fsub(ctx, f3Value, f0Value2);
+        const uint32_t matrixZ = std::bit_cast<uint32_t>(as<Matrix4>(matrix4)->m32);
+        const uint32_t movedZ = bozo::fsub(ctx, stackZ, matrixZ);
         as<FVector>(stackEntry)->z = std::bit_cast<float>(static_cast<uint32_t>(movedZ));
-        f[0] = f0Value2;
+        f[0] = matrixZ;
         f[1] = movedX;
         f[2] = movedY;
         f[3] = movedZ;
@@ -955,10 +955,10 @@ nextNode:
         const uint64_t opcode = wide(opcodeWord) & 0x3full;
         const uint32_t opcodeIndex = static_cast<uint32_t>(opcode) - 0x1;
         opcodeInRange = wide(opcodeIndex) < 0x19ull;
-        const uint64_t s0Value = currentNode.full();
+        const uint64_t dispatchNode = currentNode.full();
         call.leave(v0, opcodeIndex);
         call.leave(v1, opcodeInRange);
-        call.leave64(a2, s0Value);
+        call.leave64(a2, dispatchNode);
     }
     if (wide(opcodeInRange) == 0)
         goto afterTdPush3;
@@ -1059,19 +1059,19 @@ translateGroup:
         goto afterTdPush3;
     {
         {
-            const uint32_t f0Value = std::bit_cast<uint32_t>(as<hiertranslate>(node)->x);
-            const uint32_t f1Value = call.read<uint32_t>(tdStackHigh - 0x7b40);
-            const uint32_t f2Value = std::bit_cast<uint32_t>(as<FVector>(call.reg(a1))->y);
-            const uint32_t movedX = bozo::fsub(ctx, f1Value, f0Value);
-            const uint32_t f3Value = std::bit_cast<uint32_t>(as<FVector>(call.reg(a1))->z);
+            const uint32_t translateX = std::bit_cast<uint32_t>(as<hiertranslate>(node)->x);
+            const uint32_t pointX = call.read<uint32_t>(tdStackHigh - 0x7b40);
+            const uint32_t pointY = std::bit_cast<uint32_t>(as<FVector>(call.reg(a1))->y);
+            const uint32_t movedX = bozo::fsub(ctx, pointX, translateX);
+            const uint32_t pointZ = std::bit_cast<uint32_t>(as<FVector>(call.reg(a1))->z);
             call.write<uint32_t>(tdStackHigh - 0x7b40, movedX);
-            const uint32_t f0Value2 = std::bit_cast<uint32_t>(as<hiertranslate>(node)->y);
-            const uint32_t movedY = bozo::fsub(ctx, f2Value, f0Value2);
+            const uint32_t translateY = std::bit_cast<uint32_t>(as<hiertranslate>(node)->y);
+            const uint32_t movedY = bozo::fsub(ctx, pointY, translateY);
             as<FVector>(call.reg(a1))->y = std::bit_cast<float>(static_cast<uint32_t>(movedY));
-            const uint32_t f0Value3 = std::bit_cast<uint32_t>(as<hiertranslate>(node)->z);
-            const uint32_t movedZ = bozo::fsub(ctx, f3Value, f0Value3);
+            const uint32_t translateZ = std::bit_cast<uint32_t>(as<hiertranslate>(node)->z);
+            const uint32_t movedZ = bozo::fsub(ctx, pointZ, translateZ);
             as<FVector>(call.reg(a1))->z = std::bit_cast<float>(static_cast<uint32_t>(movedZ));
-            f[0] = f0Value3;
+            f[0] = translateZ;
             f[1] = movedX;
             f[2] = movedY;
             f[3] = movedZ;

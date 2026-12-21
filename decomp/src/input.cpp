@@ -759,17 +759,17 @@ TMB_ROUTINE(0x1d9148, "inputScaleAnalogButton__Fiii", leaf, v0)
         valueFloat = bozo::ps2f::fromInt(value);
         const uint32_t float255Bits = k255;
         {
-            const uint32_t f3Value = k255;
+            const uint32_t fullScale = k255;
             const uint32_t minFloat = bozo::ps2f::fromInt(minValue);
             const uint32_t maxFloat = bozo::ps2f::fromInt(maxValue);
-            const uint32_t valueFraction = bozo::fdiv(ctx, valueFloat, f3Value);
+            const uint32_t valueFraction = bozo::fdiv(ctx, valueFloat, fullScale);
             const uint32_t rangeFloat = bozo::fsub(ctx, maxFloat, minFloat);
             const uint32_t scaledOffset = bozo::fmul(ctx, valueFraction, rangeFloat);
             rangeOffsetInt = bozo::ps2f::toInt(scaledOffset);
             f[0] = rangeOffsetInt;
             f[1] = minFloat;
             f[2] = scaledOffset;
-            f[3] = f3Value;
+            f[3] = fullScale;
         }
         const uint32_t scaledRange = rangeOffsetInt;
         const uint32_t scaled = minValue + scaledRange;
@@ -3358,8 +3358,8 @@ axisRead:
         {
             {
                 {
-                    const uint32_t f4Value = static_cast<uint32_t>(axisRaw);
-                    const uint32_t highAxisFloat = bozo::ps2f::fromInt(f4Value);
+                    const uint32_t highAxisInt = static_cast<uint32_t>(axisRaw);
+                    const uint32_t highAxisFloat = bozo::ps2f::fromInt(highAxisInt);
                     const uint32_t aboveHighBand = bozo::fsub(ctx, highAxisFloat, 0x43610000u);
                     const uint32_t highTimes64 = bozo::fmul(ctx, aboveHighBand, 0x42800000u);
                     const uint32_t highScaled = bozo::fdiv(ctx, highTimes64, 0x41f00000u);
@@ -3390,8 +3390,8 @@ axisRead:
         {
             {
                 {
-                    const uint32_t f3Value = axisValue;
-                    const uint32_t midAxisFloat = bozo::ps2f::fromInt(f3Value);
+                    const uint32_t midAxisInt = axisValue;
+                    const uint32_t midAxisFloat = bozo::ps2f::fromInt(midAxisInt);
                     const uint32_t aboveMidBand = bozo::fsub(ctx, midAxisFloat, 0x43220000u);
                     const uint32_t midTimes64 = bozo::fmul(ctx, aboveMidBand, 0x42800000u);
                     const uint32_t midBandFloat = bozo::fmul(ctx, midTimes64, 0x3c800000u);
@@ -3421,8 +3421,8 @@ axisRead:
         {
             {
                 {
-                    const uint32_t f4Value2 = axisValue;
-                    const uint32_t lowAxisFloat = bozo::ps2f::fromInt(f4Value2);
+                    const uint32_t lowAxisInt = axisValue;
+                    const uint32_t lowAxisFloat = bozo::ps2f::fromInt(lowAxisInt);
                     const uint32_t lowTimes64 = bozo::fmul(ctx, lowAxisFloat, 0x42800000u);
                     const uint32_t lowScaled = bozo::fdiv(ctx, lowTimes64, 0x41f00000u);
                     const uint32_t lowBandFloat = bozo::fadd(ctx, lowScaled, 0xc2fe0000u);
@@ -3446,8 +3446,8 @@ axisRead:
     }
     {
         {
-            const uint32_t f3Value2 = axisValue;
-            const uint32_t nearAxisFloat = bozo::ps2f::fromInt(f3Value2);
+            const uint32_t nearAxisInt = axisValue;
+            const uint32_t nearAxisFloat = bozo::ps2f::fromInt(nearAxisInt);
             const uint32_t belowDeadZone = bozo::fsub(ctx, 0x42b80000u, nearAxisFloat);
             const uint32_t nearTimesNeg64 = bozo::fmul(ctx, belowDeadZone, 0xc2800000u);
             const uint32_t nearBandFloat = bozo::fdiv(ctx, nearTimesNeg64, 0x42780000u);

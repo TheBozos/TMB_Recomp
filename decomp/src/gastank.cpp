@@ -480,7 +480,7 @@ TMB_ROUTINE(0x135c20, "UpdateGasTank__7GasTank", calls, none)
             const uint32_t c0_025 = 0x3ccccccdu; // 0.025f
             const uint32_t c2_199 = 0x400cbc6au; // 2.199f
             const uint32_t newVerticalSpeed = bozo::fsub(ctx, f[1], c0_025);
-            const uint32_t f12Value = std::bit_cast<uint32_t>(as<FVector>(gasTankSaved + 0x20)->x);
+            const uint32_t currentSpin = std::bit_cast<uint32_t>(as<FVector>(gasTankSaved + 0x20)->x);
             const uint32_t cminus0_0349939 = 0xbd0f55b7u; // -0.0349939f
             const uint32_t c0_01 = 0x3c23d70au; // 0.01f
             const uint32_t c0_001 = 0x3a83126fu; // 0.001f
@@ -489,7 +489,7 @@ TMB_ROUTINE(0x135c20, "UpdateGasTank__7GasTank", calls, none)
             f[0] = c0_025;
             f[1] = newVerticalSpeed;
             f[2] = c2_199;
-            f[12] = f12Value;
+            f[12] = currentSpin;
             f[13] = cminus0_0349939;
             f[14] = c0_01;
             f[15] = c0_001;
@@ -684,8 +684,8 @@ TMB_ROUTINE(0x135c20, "UpdateGasTank__7GasTank", calls, none)
                 const uint32_t landingOffset2 = which3 << 4;
                 const uint32_t landingAt2 = landingTableSaved + landingOffset2;
                 {
-                    const uint32_t f1Value = call.read<uint32_t>(landingAt2);
-                    const uint32_t fxX = bozo::fadd(ctx, f1Value, randomOffset);
+                    const uint32_t landingX = call.read<uint32_t>(landingAt2);
+                    const uint32_t fxX = bozo::fadd(ctx, landingX, randomOffset);
                     as<GasTankUpdateGasTankFrame>(call.sp())->workX = fxX;
                     f[1] = fxX;
                 }
@@ -701,8 +701,8 @@ TMB_ROUTINE(0x135c20, "UpdateGasTank__7GasTank", calls, none)
                 const uint32_t landingOffset3 = which4 << 4;
                 const uint32_t landingAt3 = landingTableSaved + landingOffset3;
                 {
-                    const uint32_t f1Value2 = call.read<uint32_t>(landingAt3 + 4);
-                    const uint32_t fxY = bozo::fadd(ctx, f1Value2, randomOffset);
+                    const uint32_t landingY = call.read<uint32_t>(landingAt3 + 4);
+                    const uint32_t fxY = bozo::fadd(ctx, landingY, randomOffset);
                     as<GasTankUpdateGasTankFrame>(call.sp())->workY = fxY;
                     f[1] = fxY;
                 }
@@ -718,8 +718,8 @@ TMB_ROUTINE(0x135c20, "UpdateGasTank__7GasTank", calls, none)
                 f[13] = 0x41f00000u;
                 const uint32_t landingAt4 = landingTableSaved + landingOffset4;
                 {
-                    const uint32_t f1Value3 = call.read<uint32_t>(landingAt4 + 8);
-                    const uint32_t fxZ = bozo::fadd(ctx, f1Value3, randomOffset);
+                    const uint32_t landingZ = call.read<uint32_t>(landingAt4 + 8);
+                    const uint32_t fxZ = bozo::fadd(ctx, landingZ, randomOffset);
                     as<GasTankUpdateGasTankFrame>(call.sp())->workZ = fxZ;
                     f[1] = fxZ;
                 }
@@ -949,8 +949,8 @@ afterAnimationGetCurrentPercent:
                 const uint32_t landingOffset = which2 << 4;
                 const uint32_t landingAt = call.sp() + landingOffset;
                 {
-                    const uint32_t f1Value = call.read<uint32_t>(landingAt);
-                    const uint32_t fxX = bozo::fadd(ctx, f1Value, randomOffset);
+                    const uint32_t landingX = call.read<uint32_t>(landingAt);
+                    const uint32_t fxX = bozo::fadd(ctx, landingX, randomOffset);
                     as<GasTankUpdateFallingFrame>(call.sp())->workX = fxX;
                     f[1] = fxX;
                 }
@@ -967,8 +967,8 @@ afterAnimationGetCurrentPercent:
                 f[13] = 0x41a00000u;
                 const uint32_t landingAt2 = call.sp() + landingOffset2;
                 {
-                    const uint32_t f1Value2 = call.read<uint32_t>(landingAt2 + 4);
-                    const uint32_t fxY = bozo::fadd(ctx, f1Value2, randomOffset);
+                    const uint32_t landingY = call.read<uint32_t>(landingAt2 + 4);
+                    const uint32_t fxY = bozo::fadd(ctx, landingY, randomOffset);
                     as<GasTankUpdateFallingFrame>(call.sp())->workY = fxY;
                     f[1] = fxY;
                 }
@@ -985,8 +985,8 @@ afterAnimationGetCurrentPercent:
                 f[13] = 0x42480000u;
                 const uint32_t landingAt3 = call.sp() + landingOffset3;
                 {
-                    const uint32_t f1Value3 = call.read<uint32_t>(landingAt3 + 8);
-                    const uint32_t fxZ = bozo::fadd(ctx, f1Value3, randomOffset);
+                    const uint32_t landingZ = call.read<uint32_t>(landingAt3 + 8);
+                    const uint32_t fxZ = bozo::fadd(ctx, landingZ, randomOffset);
                     as<GasTankUpdateFallingFrame>(call.sp())->workZ = fxZ;
                     f[1] = fxZ;
                 }
@@ -1065,8 +1065,8 @@ afterAnimationGetCurrentPercent:
                 const uint32_t landingOffset5 = which6 << 4;
                 const uint32_t landingAt5 = call.sp() + landingOffset5;
                 {
-                    const uint32_t f1Value4 = call.read<uint32_t>(landingAt5 + 8);
-                    const uint32_t burstZ = bozo::fadd(ctx, f1Value4, randomOffset);
+                    const uint32_t landingZ2 = call.read<uint32_t>(landingAt5 + 8);
+                    const uint32_t burstZ = bozo::fadd(ctx, landingZ2, randomOffset);
                     as<GasTankUpdateFallingFrame>(call.sp())->workZ = burstZ;
                     f[1] = burstZ;
                 }
@@ -1140,8 +1140,8 @@ afterAnimationGetCurrentPercent:
             const uint32_t landingOffset7 = which8 << 4;
             const uint32_t landingAt7 = call.sp() + landingOffset7;
             {
-                const uint32_t f1Value5 = call.read<uint32_t>(landingAt7 + 8);
-                const uint32_t ringZ = bozo::fadd(ctx, f1Value5, randomOffset);
+                const uint32_t landingZ3 = call.read<uint32_t>(landingAt7 + 8);
+                const uint32_t ringZ = bozo::fadd(ctx, landingZ3, randomOffset);
                 as<GasTankUpdateFallingFrame>(call.sp())->workZ = ringZ;
                 f[1] = ringZ;
             }

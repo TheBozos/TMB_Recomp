@@ -128,8 +128,8 @@ TMB_ROUTINE(0x153568, "allocPedType__7PedPimpi", leaf, v0)
 TMB_ROUTINE(0x153650, "getPedIndex__7PedPimpP10Pedestrian", leaf, v0)
 {
     const uint32_t pedPimp = call.arg(0);
-    const uint32_t product = static_cast<uint32_t>(bozo::mult(call.ctx->hi, call.ctx->lo, (pedPimp - sym::PedPimp_s_ped.address), 0x8af8af8bu));
-    call.ret((static_cast<uint32_t>(static_cast<int32_t>(product) >> 2) & 0xffu));
+    const uint32_t pedIndexMagic = static_cast<uint32_t>(bozo::mult(call.ctx->hi, call.ctx->lo, (pedPimp - sym::PedPimp_s_ped.address), 0x8af8af8bu));
+    call.ret((static_cast<uint32_t>(static_cast<int32_t>(pedIndexMagic) >> 2) & 0xffu));
 
     // The registers the original leaves.
     call.leave(3, sym::PedPimp_s_ped.address); // v1
@@ -199,14 +199,14 @@ TMB_ROUTINE(0x153880, "freeCorpse__14CorpseStrategyPQ214CorpseStrategy6Corpse", 
 {
     const uint32_t corpseStrategy = call.arg(0);
     const uint8_t corpseStrategy_s_corpsePool_925e = element<&GameData::corpseStrategy_s_corpsePool>(sym::CorpseStrategy_s_corpsePool).usedCount;
-    const uint32_t product = static_cast<uint32_t>(bozo::mult(call.ctx->hi, call.ctx->lo, (corpseStrategy - sym::CorpseStrategy_s_corpsePool.address), 0x96f96f97u));
+    const uint32_t corpseIndexMagic = static_cast<uint32_t>(bozo::mult(call.ctx->hi, call.ctx->lo, (corpseStrategy - sym::CorpseStrategy_s_corpsePool.address), 0x96f96f97u));
     element<&GameData::corpseStrategy_s_corpsePool>(sym::CorpseStrategy_s_corpsePool).usedCount = std::bit_cast<uint8_t>(static_cast<int8_t>(static_cast<int8_t>(static_cast<uint32_t>(corpseStrategy_s_corpsePool_925e) - 0x1u)));
-    element<&CorpseStrategy_s_corpsePool::slotList>((0x245e30u + (static_cast<uint32_t>(corpseStrategy_s_corpsePool_925e) - 0x1u & 0xffu)) + 0x1240u) = std::bit_cast<uint8_t>(static_cast<int8_t>(static_cast<int8_t>(static_cast<uint32_t>(static_cast<int32_t>(product) >> 5))));
+    element<&CorpseStrategy_s_corpsePool::slotList>((0x245e30u + (static_cast<uint32_t>(corpseStrategy_s_corpsePool_925e) - 0x1u & 0xffu)) + 0x1240u) = std::bit_cast<uint8_t>(static_cast<int8_t>(static_cast<int8_t>(static_cast<uint32_t>(static_cast<int32_t>(corpseIndexMagic) >> 5))));
     call.ret(static_cast<uint32_t>(corpseStrategy_s_corpsePool_925e) - 0x1u);
 
     // The registers the original leaves.
     call.leave(3, (0x245e30u + (static_cast<uint32_t>(corpseStrategy_s_corpsePool_925e) - 0x1u & 0xffu))); // v1
-    call.leave(4, static_cast<uint32_t>(static_cast<int32_t>(product) >> 5)); // a0
+    call.leave(4, static_cast<uint32_t>(static_cast<int32_t>(corpseIndexMagic) >> 5)); // a0
     call.leave(5, (static_cast<uint32_t>(corpseStrategy_s_corpsePool_925e) - 0x1u & 0xffu)); // a1
 }
 
@@ -1796,7 +1796,7 @@ TMB_ROUTINE(0x152758, "update__Q214CorpseStrategy6Corpse", calls, none)
     uint32_t pushZ;
     uint32_t c0_85;
     uint32_t positionZ;
-    uint32_t f1Value;
+    uint32_t spinZ;
     uint32_t velocityZ;
     uint32_t testPointCount;
     uint32_t restTicks2;
@@ -2108,16 +2108,16 @@ noHits:
     f[0] = std::bit_cast<uint32_t>(as<CorpseSlot>(corpseSlotSaved)->spinX);
 spin:
     {
-        const uint32_t f2Value = std::bit_cast<uint32_t>(as<FVector>(fVector)->y);
+        const uint32_t spinY = std::bit_cast<uint32_t>(as<FVector>(fVector)->y);
         const uint32_t spinXSq = bozo::fmul(ctx, f[0], f[0]);
-        f1Value = std::bit_cast<uint32_t>(as<FVector>(fVector)->z);
-        const uint32_t spinYSq = bozo::fmul(ctx, f2Value, f2Value);
+        spinZ = std::bit_cast<uint32_t>(as<FVector>(fVector)->z);
+        const uint32_t spinYSq = bozo::fmul(ctx, spinY, spinY);
         f[0] = spinXSq;
         f[2] = spinYSq;
     }
     call.leave(at, 0x42800000); // 64.0f
     {
-        const uint32_t spinZSq = bozo::fmul(ctx, f1Value, f1Value);
+        const uint32_t spinZSq = bozo::fmul(ctx, spinZ, spinZ);
         const uint32_t spinXYSq = bozo::fadd(ctx, f[0], f[2]);
         const uint32_t spinSq = bozo::fadd(ctx, spinXYSq, spinZSq);
         bozo::fcompare(ctx, bozo::ps2f::lt(0x42800000u, spinSq));

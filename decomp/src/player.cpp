@@ -1293,8 +1293,8 @@ brakeTapped:
             if (call.callGuest(8, kInputFixAnalogValue, kStick1Turbo, {argIn(a0, 1), argIn64(a1, padNumber.full())})) return;
         stick1Turbo:
             {
-                const uint32_t f1Value = call.reg(v0);
-                const uint32_t stickFloat = bozo::ps2f::fromInt(f1Value);
+                const uint32_t stickInt = call.reg(v0);
+                const uint32_t stickFloat = bozo::ps2f::fromInt(stickInt);
                 bozo::fcompare(ctx, bozo::ps2f::lt(0u, stickFloat));
                 f[0] = 0u;
                 f[1] = stickFloat;

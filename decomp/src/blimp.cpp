@@ -948,9 +948,9 @@ afterHdHatTest:
             {
                 f[12] = 0xc3480000u;
                 f[13] = 0x43480000u;
-                const uint32_t s0Value3 = index - 0x3e00;
+                const uint32_t scratchVectorAt = index - 0x3e00;
                 call.leave(at, 0x43480000);
-                scratchVector = s0Value3;
+                scratchVector = scratchVectorAt;
                 fVector = scratchVector;
             }
             if (call.callGuest(8, kMathfRandf, kAfterMathfRandf1)) return;

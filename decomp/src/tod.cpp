@@ -442,17 +442,17 @@ TMB_ROUTINE(0x1f6bf8, "todCalculateValue__Fiff", calls, f0)
             const uint32_t one = kOne;
             as<TodCalculateValueFrame>(call.sp())->savedF21 = f[21];
             const uint32_t stepFraction = bozo::fdiv(ctx, stepValue, f[1]);
-            const uint32_t f21Value = startValue;
-            const uint32_t f12Value = call.read<uint32_t>(drw_kTodHalfPi);
+            const uint32_t savedFrom = startValue;
+            const uint32_t halfPi = call.read<uint32_t>(drw_kTodHalfPi);
             as<TodCalculateValueFrame>(call.sp())->savedF20 = f[20];
-            const uint32_t f20Value = endValue;
+            const uint32_t savedTo = endValue;
             const uint32_t stepOffset = bozo::fsub(ctx, stepFraction, one);
-            const uint32_t cosArgument = bozo::fmul(ctx, stepOffset, f12Value);
+            const uint32_t cosArgument = bozo::fmul(ctx, stepOffset, halfPi);
             f[0] = stepOffset;
             f[2] = one;
             f[12] = cosArgument;
-            f[20] = f20Value;
-            fromValue = f21Value;
+            f[20] = savedTo;
+            fromValue = savedFrom;
         }
         if (call.callGuest(8, drw_kCosf, kCos))
             return;
@@ -3057,7 +3057,7 @@ afterPlightUpdateParaLights2:
         f[0] = fogBlueInt;
         const uint32_t todFogBlue = fogBlueInt;
         {
-            const uint32_t f15Value = f[5];
+            const uint32_t blendedFarClip = f[5];
             const uint32_t blendedFogMin = bozo::fadd(ctx, fogMin, f[3]);
             const uint32_t blendedFogMax = bozo::fadd(ctx, fogMax, f[2]);
             const uint32_t blendedFogMost = bozo::fadd(ctx, fogMost, f[1]);
@@ -3074,7 +3074,7 @@ afterPlightUpdateParaLights2:
             f[12] = blendedFogMin;
             f[13] = blendedFogMax;
             f[14] = blendedFogMost;
-            f[15] = f15Value;
+            f[15] = blendedFarClip;
         }
         call.leave(v0, todFogBlue);
         call.leave(v1, todFogGreen);

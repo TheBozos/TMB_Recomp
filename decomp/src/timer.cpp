@@ -237,8 +237,8 @@ gotTics:
             const uint32_t c9601_92 = 0x461607aeu; // 9601.92f
             lastFrameTics = endTics - begFrameTics;
             overloadScaleValue = sdata->overloadScaleValue;
-            const uint32_t f0Value = lastFrameTics;
-            const uint32_t frameTicsFloat = bozo::ps2f::fromInt(f0Value);
+            const uint32_t lastTicsInt = lastFrameTics;
+            const uint32_t frameTicsFloat = bozo::ps2f::fromInt(lastTicsInt);
             sdata->endFrameTics = endTics;
             const uint32_t loadRatio = bozo::fdiv(ctx, frameTicsFloat, c9601_92);
             f[0] = frameTicsFloat;

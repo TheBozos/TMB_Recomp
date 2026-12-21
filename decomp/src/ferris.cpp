@@ -465,8 +465,8 @@ afterParticleGetParticle:
         const uint32_t halfState = static_cast<uint32_t>(static_cast<int32_t>(roundedState) >> 1);
         {
             const uint32_t stateOver25 = bozo::fdiv(ctx, stateFloat, 0x41c80000u);
-            const uint32_t f0Value = halfState;
-            const uint32_t halfStateFloat = bozo::ps2f::fromInt(f0Value);
+            const uint32_t halfStateInt = halfState;
+            const uint32_t halfStateFloat = bozo::ps2f::fromInt(halfStateInt);
             const uint32_t fxScale = bozo::fadd(ctx, halfStateFloat, f[20]);
             const uint32_t fxLength = bozo::fsub(ctx, c0_4, stateOver25);
             as<Fx>(dustFx)->zScale = fxScale;
@@ -535,8 +535,8 @@ TMB_ROUTINE(0x12a580, "UpdateFerrisWheel__11FerrisWheel", calls, none)
     uint32_t c0_001;
     uint32_t c0_0012;
     uint32_t c0_0013;
-    uint32_t f2Value;
-    uint32_t f3Value;
+    uint32_t restHeight;
+    uint32_t wayPointX;
     uint32_t positionX;
     uint32_t stage3;
     uint32_t stopped;
@@ -732,21 +732,21 @@ afterUpdateFerrisWheelSound:
         {
              // type: cs2 HierCsPool
             const uint32_t positionY = as<HierCsPool>(cs2)->positionY;
-            const uint32_t f1Value = std::bit_cast<uint32_t>(as<FVector>(fVector + 0x50)->y);
-            f3Value = std::bit_cast<uint32_t>(as<FVector>(fVector + 0x50)->x);
-            const uint32_t wayDeltaY = bozo::fsub(ctx, f1Value, positionY);
+            const uint32_t wayPointY = std::bit_cast<uint32_t>(as<FVector>(fVector + 0x50)->y);
+            wayPointX = std::bit_cast<uint32_t>(as<FVector>(fVector + 0x50)->x);
+            const uint32_t wayDeltaY = bozo::fsub(ctx, wayPointY, positionY);
             positionX = as<HierCsPool>(cs2)->positionX;
             f[0] = positionX;
-            f[1] = f1Value;
+            f[1] = wayPointY;
             f[2] = positionY;
-            f[3] = f3Value;
+            f[3] = wayPointX;
             f[13] = wayDeltaY;
         }
         call.leave(v0, fVector);
         call.leave(v1, cs2);
     }
     bozo::fcompare(ctx, bozo::ps2f::eq(f[13], 0u));
-    f[12] = bozo::fsub(ctx, f3Value, positionX);
+    f[12] = bozo::fsub(ctx, wayPointX, positionX);
     if (bozo::fcond(ctx))
     {
         f[13] = 0x3c23d70au; // 0.01f
@@ -830,9 +830,9 @@ afterHdHatTest:
         cs8 = as<FerrisWheel>(self)->cs;
         stage3 = as<FerrisWheel>(self)->stage;
         {
-            const uint32_t f1Value2 = std::bit_cast<uint32_t>(as<FVector>(cs8 + 0x10)->z);
+            const uint32_t csZ = std::bit_cast<uint32_t>(as<FVector>(cs8 + 0x10)->z);
             stageBelow4 = static_cast<int64_t>(wide(stage3)) < 4;
-            const uint32_t groundedZ = bozo::fsub(ctx, f1Value2, groundHeight);
+            const uint32_t groundedZ = bozo::fsub(ctx, csZ, groundHeight);
             as<FVector>(cs8 + 0x10)->z = std::bit_cast<float>(static_cast<uint32_t>(groundedZ));
             f[1] = groundedZ;
         }
@@ -843,15 +843,15 @@ afterHdHatTest:
     if (wide(stageBelow4) != 0)
     {
         {
-            f2Value = std::bit_cast<uint32_t>(as<FVector>(self + 0x40)->z);
-            const uint32_t minHeight = bozo::fsub(ctx, f2Value, f[20]);
+            restHeight = std::bit_cast<uint32_t>(as<FVector>(self + 0x40)->z);
+            const uint32_t minHeight = bozo::fsub(ctx, restHeight, f[20]);
             bozo::fcompare(ctx, bozo::ps2f::lt(f[1], minHeight));
             f[0] = minHeight;
-            f[2] = f2Value;
+            f[2] = restHeight;
         }
         if (bozo::fcond(ctx))
         {
-            as<FVector>(cs8 + 0x10)->z = std::bit_cast<float>(static_cast<uint32_t>(f2Value));
+            as<FVector>(cs8 + 0x10)->z = std::bit_cast<float>(static_cast<uint32_t>(restHeight));
         }
     }
     {

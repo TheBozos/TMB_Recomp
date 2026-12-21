@@ -361,7 +361,7 @@ TMB_ROUTINE(0x186e68, "calculateRangedVolume__FP8_fvectorT0ii", calls, v0)
 {
     uint32_t farFloat;
     uint32_t volumeInt;
-    uint32_t f1Value;
+    uint32_t sourceDistance;
     enum
     {
         at = 1, v0 = 2, a2 = 6, a3 = 7, s0 = 16, s1 = 17, ra = 31
@@ -386,25 +386,25 @@ TMB_ROUTINE(0x186e68, "calculateRangedVolume__FP8_fvectorT0ii", calls, v0)
     }
     const uint32_t nearest = innerRange, farthest = outerRange;
     {
-        f1Value = distance;
+        sourceDistance = distance;
         const uint32_t nearFloat = bozo::ps2f::fromInt(nearest);
-        bozo::fcompare(ctx, bozo::ps2f::lt(f1Value, nearFloat));
+        bozo::fcompare(ctx, bozo::ps2f::lt(sourceDistance, nearFloat));
         f[0] = nearFloat;
-        f[1] = f1Value;
+        f[1] = sourceDistance;
     }
     call.leave(v0, 0x400);
     if (!bozo::fcond(ctx))
     {
         farFloat = bozo::ps2f::fromInt(farthest);
         f[0] = farFloat;
-        bozo::fcompare(ctx, bozo::ps2f::lt(farFloat, f1Value));
+        bozo::fcompare(ctx, bozo::ps2f::lt(farFloat, sourceDistance));
         call.leave(v0, 0);
         if (!bozo::fcond(ctx))
         {
             {
                 const uint32_t farthestMinusNearest = farthest - nearest;
                 {
-                    const uint32_t distToFar = bozo::fsub(ctx, farFloat, f1Value);
+                    const uint32_t distToFar = bozo::fsub(ctx, farFloat, sourceDistance);
                     const uint32_t rangeFloat = bozo::ps2f::fromInt(farthestMinusNearest);
                     const uint32_t fallFraction = bozo::fdiv(ctx, distToFar, rangeFloat);
                     const uint32_t scaledVolume = bozo::fmul(ctx, fallFraction, 0x44800000u);
@@ -5512,10 +5512,10 @@ TMB_ROUTINE(0x16a7a8, "playAnimationSound__14AnimationSoundii", calls, none)
         call.leave(v1, vehicle);
         uint32_t *f = call.ctx->fu;
         {
-            const uint32_t f0Value = std::bit_cast<uint32_t>(as<AnimChannelValue>(frame)->value);
-            const uint32_t frameInt = bozo::ps2f::toInt(f0Value);
+            const uint32_t animFrame = std::bit_cast<uint32_t>(as<AnimChannelValue>(frame)->value);
+            const uint32_t frameInt = bozo::ps2f::toInt(animFrame);
             as<Launcher>(self - 0x770)->animSoundFrame = frameInt;
-            f[0] = f0Value;
+            f[0] = animFrame;
             f[1] = frameInt;
         }
         if (call.callGuest(8, drab_kCheapPan, kPanned, {argIn(a0, call.read<uint32_t>(vehicle + drab_kVehicleSide))}))
@@ -8167,12 +8167,12 @@ TMB_ROUTINE(0x16cd78, "updateCloakingSound__12VehicleSound", calls, none)
         f[4] = k90;
         call.leave(at, k1024);
         {
-            const uint32_t f1Value = k1024;
+            const uint32_t fullVolume = k1024;
             const uint32_t cloakBend = kCloakBend;
             const uint32_t cloakFraction = bozo::fdiv(ctx, fieldsFloat, f[4]);
-            const uint32_t volumeFall = bozo::fmul(ctx, cloakFraction, f1Value);
+            const uint32_t volumeFall = bozo::fmul(ctx, cloakFraction, fullVolume);
             const uint32_t bendFall = bozo::fmul(ctx, cloakFraction, cloakBend);
-            const uint32_t cloakVolume = bozo::fsub(ctx, f1Value, volumeFall);
+            const uint32_t cloakVolume = bozo::fsub(ctx, fullVolume, volumeFall);
             const uint32_t cloakBendValue = bozo::fsub(ctx, cloakBend, bendFall);
             cloakVolumeInt = bozo::ps2f::toInt(cloakVolume);
             f[1] = cloakVolume;
@@ -8190,10 +8190,10 @@ TMB_ROUTINE(0x16cd78, "updateCloakingSound__12VehicleSound", calls, none)
         f[2] = k90;
         call.leave(at, k1024);
         {
-            const uint32_t f0Value = k1024;
+            const uint32_t fullVolume2 = k1024;
             const uint32_t uncloakBend = kUncloakBend;
             const uint32_t uncloakFraction = bozo::fdiv(ctx, fieldsFloat2, f[2]);
-            const uint32_t uncloakVolume = bozo::fmul(ctx, uncloakFraction, f0Value);
+            const uint32_t uncloakVolume = bozo::fmul(ctx, uncloakFraction, fullVolume2);
             const uint32_t uncloakBendValue = bozo::fmul(ctx, uncloakFraction, uncloakBend);
             uncloakVolumeInt = bozo::ps2f::toInt(uncloakVolume);
             f[1] = uncloakBendValue;
@@ -9032,8 +9032,8 @@ now:
     {
         {
             {
-                const uint32_t f0Value = fadeFields;
-                const uint32_t fadeFieldsFloat = bozo::ps2f::fromInt(f0Value);
+                const uint32_t fadeFieldsInt = fadeFields;
+                const uint32_t fadeFieldsFloat = bozo::ps2f::fromInt(fadeFieldsInt);
                 const uint32_t fadeFraction = bozo::fdiv(ctx, fadeFieldsFloat, 0x42f00000u);
                 const uint32_t fadeVolumeFloat = bozo::fmul(ctx, fadeFraction, 0x44800000u);
                 fadeVolumeInt = bozo::ps2f::toInt(fadeVolumeFloat);
@@ -12268,9 +12268,9 @@ TMB_ROUTINE(0x16dc88, "updateAIVehicleEngine__12VehicleSoundfif", calls, none)
             soundEngineCheckCountdown2 = soundEngineCheckCountdown - 0x1;
             const uint32_t speedRpm = bozo::fmul(ctx, speed, c40_90912);
             as<VehicleSound>(static_cast<uint32_t>(vehicleSound))->soundEngineCheckCountdown = soundEngineCheckCountdown2;
-            const uint32_t f0Value = speedRpm & 0x7FFFFFFFu;
-            const uint32_t aimedRpm = bozo::fadd(ctx, f0Value, boost);
-            f[0] = f0Value;
+            const uint32_t absSpeedRpm = speedRpm & 0x7FFFFFFFu;
+            const uint32_t aimedRpm = bozo::fadd(ctx, absSpeedRpm, boost);
+            f[0] = absSpeedRpm;
             rpm = aimedRpm;
         }
         call.leave(v0, soundEngineCheckCountdown2);
@@ -13915,8 +13915,8 @@ restartNow:
         f[2] = fadeFieldsTotal;
         const uint32_t volumeDrop = 0x400u - rhythmVolume;
         {
-            const uint32_t f0Value = volumeDrop;
-            const uint32_t dropFloat = bozo::ps2f::fromInt(f0Value);
+            const uint32_t volumeDropInt = volumeDrop;
+            const uint32_t dropFloat = bozo::ps2f::fromInt(volumeDropInt);
             const uint32_t dropPerField = bozo::fdiv(ctx, spanFloat, fadeFieldsTotal);
             const uint32_t elapsedFloat = bozo::fdiv(ctx, dropFloat, dropPerField);
             elapsedInt = bozo::ps2f::toInt(elapsedFloat);
@@ -14178,8 +14178,8 @@ restartNow:
         f[2] = fadeFieldsTotal;
         const uint32_t volumeDrop = 0x400u - ambientVolume;
         {
-            const uint32_t f0Value = volumeDrop;
-            const uint32_t dropFloat = bozo::ps2f::fromInt(f0Value);
+            const uint32_t volumeDropInt = volumeDrop;
+            const uint32_t dropFloat = bozo::ps2f::fromInt(volumeDropInt);
             const uint32_t dropPerField = bozo::fdiv(ctx, spanFloat, fadeFieldsTotal);
             const uint32_t elapsedFloat = bozo::fdiv(ctx, dropFloat, dropPerField);
             elapsedInt = bozo::ps2f::toInt(elapsedFloat);
@@ -14306,13 +14306,13 @@ check:
             const uint64_t selfSaved = savedS0;
             self = static_cast<uint32_t>(selfSaved);
             const uint64_t fadingSaved = savedS1;
-            const uint64_t raValue = savedRa2;
+            const uint64_t returnAddress = savedRa2;
             call.leave(a1, 0x1869d0u);
             call.leave(a2, ambientHandleAt);
             call.leave64(s0, selfSaved);
             ambientFading.setFull(fadingSaved);
             fadingOut = ambientFading;
-            call.leave64(ra, raValue);
+            call.leave64(ra, returnAddress);
         }
     }
     call.leave(sp, call.sp() + 0x40);
@@ -16585,8 +16585,8 @@ firstFrame:
         {
             const uint32_t cminus386_939 = 0xc3c17831u; // -386.939f
             const uint32_t cminus865 = 0xc4584000u; // -865.0f
-            const uint32_t f12Value = call.reg(v0);
-            const uint32_t frameFloat = bozo::ps2f::fromInt(f12Value);
+            const uint32_t frameIndex = call.reg(v0);
+            const uint32_t frameFloat = bozo::ps2f::fromInt(frameIndex);
             as<ElevatorSoundUpdateElevatorLoweringSoundFrame>(call.sp())->pointX = cminus386_939;
             as<ElevatorSoundUpdateElevatorLoweringSoundFrame>(call.sp())->pointY = cminus865;
             f[0] = cminus865;
@@ -16667,8 +16667,8 @@ secondFrame:
         f[1] = pointX;
         call.leave(at, 0xc42e0000); // -696.0f
         {
-            const uint32_t f12Value2 = call.reg(v0);
-            const uint32_t frameFloat2 = bozo::ps2f::fromInt(f12Value2);
+            const uint32_t frameIndex2 = call.reg(v0);
+            const uint32_t frameFloat2 = bozo::ps2f::fromInt(frameIndex2);
             as<ElevatorSoundUpdateElevatorLoweringSoundFrame>(call.sp())->pointX = pointX;
             as<ElevatorSoundUpdateElevatorLoweringSoundFrame>(call.sp())->pointY = 0xc42e0000u;
             f[0] = 0xc42e0000u;
@@ -17266,8 +17266,8 @@ afterLitodp2:
         const uint32_t framesPast214 = asIntSaved - 0xd6;
         const uint64_t volumeDouble = call.reg64(v0);
         {
-            const uint32_t f20Value = framesPast214;
-            const uint32_t framesPastFloat = bozo::ps2f::fromInt(f20Value);
+            const uint32_t framesPastInt = framesPast214;
+            const uint32_t framesPastFloat = bozo::ps2f::fromInt(framesPastInt);
             f[12] = framesPastFloat;
             f[20] = framesPastFloat;
         }
@@ -17663,8 +17663,8 @@ TMB_ROUTINE(0x16e2f8, "calculateEnginePitchRandomness__12VehicleSoundi", calls, 
     }
     call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(a1), call.reg(v0)));
     {
-        const uint32_t f0Value2 = call.reg(v0);
-        const uint32_t scaledSpeedFloat = bozo::ps2f::fromInt(f0Value2);
+        const uint32_t scaledSpeedInt = call.reg(v0);
+        const uint32_t scaledSpeedFloat = bozo::ps2f::fromInt(scaledSpeedInt);
         const uint32_t belowTopTarget = bozo::fdiv(ctx, scaledSpeedFloat, topSpeed);
         f[0] = belowTopTarget;
     }
@@ -17697,8 +17697,8 @@ target:
         as<VehicleSound>(vehicleSoundSaved)->soundRpm = 0xbf800000u;
     }
     {
-        const uint32_t f20Value = targetInt;
-        const uint32_t targetFloat = bozo::ps2f::fromInt(f20Value);
+        const uint32_t targetPitchInt = targetInt;
+        const uint32_t targetFloat = bozo::ps2f::fromInt(targetPitchInt);
         const uint32_t soundRpm = as<VehicleSound>(vehicleSoundSaved)->soundRpm;
         bozo::fcompare(ctx, bozo::ps2f::eq(targetFloat, soundRpm));
         f[0] = soundRpm;
@@ -18482,13 +18482,13 @@ TMB_ROUTINE(0x16df90, "calculateSpeedAdjustment__12VehicleSound", calls, none)
             const uint32_t speedRpm = bozo::fmul(ctx, speed, c40_9091);
             padDriveByte = as<Vehicle>(vehicle)->padDriveByte;
             const uint32_t lastSpeedRpm = bozo::fmul(ctx, lastSpeed, c40_9091);
-            const uint32_t f5Value = speedRpm & 0x7FFFFFFFu;
-            const uint32_t f0Value = lastSpeedRpm & 0x7FFFFFFFu;
-            f[0] = f0Value;
+            const uint32_t absSpeedRpm = speedRpm & 0x7FFFFFFFu;
+            const uint32_t absLastSpeedRpm = lastSpeedRpm & 0x7FFFFFFFu;
+            f[0] = absLastSpeedRpm;
             f[1] = speedRpm;
             f[2] = c40_9091;
             f[3] = speed;
-            carSpeed = f5Value;
+            carSpeed = absSpeedRpm;
         }
         call.leave(v0, padDriveByte);
         padVehicle = vehicle;
@@ -19660,8 +19660,8 @@ TMB_ROUTINE(0x1797f8, "updateShellSFXSoundSample__10ShellSoundi", calls, none)
         {
             {
                 {
-                    const uint32_t f0Value = fieldsSinceStart;
-                    const uint32_t riseFieldsFloat = bozo::ps2f::fromInt(f0Value);
+                    const uint32_t riseFieldsInt = fieldsSinceStart;
+                    const uint32_t riseFieldsFloat = bozo::ps2f::fromInt(riseFieldsInt);
                     const uint32_t c32767 = 0x46fffe00u; // 32767.0f
                     const uint32_t riseFraction = bozo::fdiv(ctx, riseFieldsFloat, 0x43b40000u);
                     const uint32_t risePitchFloat = bozo::fmul(ctx, riseFraction, c32767);
@@ -19824,8 +19824,8 @@ fadeNow:
     {
         {
             {
-                const uint32_t f0Value2 = call.reg(v1);
-                const uint32_t fadeFieldsFloat = bozo::ps2f::fromInt(f0Value2);
+                const uint32_t fadeFieldsInt = call.reg(v1);
+                const uint32_t fadeFieldsFloat = bozo::ps2f::fromInt(fadeFieldsInt);
                 c327672 = 0x46fffe00u; // 32767.0f
                 c1024 = 0x44800000u;
                 const uint32_t fadeFractionNow = bozo::fdiv(ctx, fadeFieldsFloat, 0x42f00000u);
@@ -20014,8 +20014,8 @@ firstFrame:
     {
         {
             const uint32_t cminus386_939 = 0xc3c17831u; // -386.939f
-            const uint32_t f12Value = frame;
-            const uint32_t frameFloat = bozo::ps2f::fromInt(f12Value);
+            const uint32_t frameIndex = frame;
+            const uint32_t frameFloat = bozo::ps2f::fromInt(frameIndex);
             const uint32_t cminus865 = 0xc4584000u; // -865.0f
             as<ElevatorSoundUpdateElevatorSoundFrame>(call.sp())->pointX = cminus386_939;
             as<ElevatorSoundUpdateElevatorSoundFrame>(call.sp())->pointY = cminus865;
@@ -22389,10 +22389,10 @@ runningChecked:
         const uint32_t animSoundFramePtr = as<Launcher>(launcherSaved - 0x770)->animSoundFramePtr;
         {
             animSoundFrame = as<Launcher>(launcherSaved - 0x770)->animSoundFrame;
-            const uint32_t f0Value = std::bit_cast<uint32_t>(as<AnimChannelValue>(animSoundFramePtr)->value);
-            const uint32_t frameInt = bozo::ps2f::toInt(f0Value);
+            const uint32_t animFrameValue = std::bit_cast<uint32_t>(as<AnimChannelValue>(animSoundFramePtr)->value);
+            const uint32_t frameInt = bozo::ps2f::toInt(animFrameValue);
             currentFrame = frameInt;
-            f[0] = f0Value;
+            f[0] = animFrameValue;
             f[1] = frameInt;
         }
         const uint64_t savedRa = as<AnimationSoundUpdateAnimationSoundFrame>(call.sp())->savedRa;
@@ -23663,8 +23663,8 @@ elapsedCompared:
 fadeMixed:
     {
         {
-            const uint32_t f0Value = call.reg(s0);
-            elapsedFloat = bozo::ps2f::fromInt(f0Value);
+            const uint32_t elapsedInt = call.reg(s0);
+            elapsedFloat = bozo::ps2f::fromInt(elapsedInt);
             c48 = 0x42400000u;
             const uint32_t volume3 = as<SFXStreamingSoundUpdateSFXStreamingSoundFrame>(call.sp())->volume;
             volumeFloat = bozo::ps2f::fromInt(volume3);
@@ -24582,8 +24582,8 @@ notFlag58b:
         return;
     }
     {
-        const uint32_t f12Value2 = impactSpeed;
-        const uint32_t impactFloat = bozo::ps2f::fromInt(f12Value2);
+        const uint32_t impactSpeedInt = impactSpeed;
+        const uint32_t impactFloat = bozo::ps2f::fromInt(impactSpeedInt);
         bozo::fcompare(ctx, bozo::ps2f::lt(f[2], impactFloat));
         f[12] = impactFloat;
     }
@@ -24617,8 +24617,8 @@ notFlag58b:
     {
         const uint32_t speedPast130 = impactSpeed - 0x82;
         {
-            const uint32_t f0Value = speedPast130;
-            const uint32_t pastFloat = bozo::ps2f::fromInt(f0Value);
+            const uint32_t speedPast130Int = speedPast130;
+            const uint32_t pastFloat = bozo::ps2f::fromInt(speedPast130Int);
             const uint32_t topSpan = bozo::fsub(ctx, f[2], 0x43020000u);
             const uint32_t c819 = 0x444cc000u; // 819.0f
             const uint32_t pastFraction = bozo::fdiv(ctx, pastFloat, topSpan);
@@ -29381,8 +29381,8 @@ elapsedCompared:
     {
         {
             {
-                const uint32_t f0Value = integerSaved;
-                const uint32_t elapsedFloat = bozo::ps2f::fromInt(f0Value);
+                const uint32_t elapsedInt = integerSaved;
+                const uint32_t elapsedFloat = bozo::ps2f::fromInt(elapsedInt);
                 const uint32_t fadeFraction = bozo::fdiv(ctx, elapsedFloat, 0x42400000u);
                 const uint32_t volumeFall = bozo::fmul(ctx, fadeFraction, 0x44800000u);
                 const uint32_t fadedVolume = bozo::fsub(ctx, 0x44800000u, volumeFall);
@@ -33122,8 +33122,8 @@ mix:
         if (call.callGuest(8, kSndGetDopplerPitchMod, kDopplerFound, {argIn(a0, as<HelicopterSoundUpdateHelicopterSoundFrame>(helicopterSoundUpdateHelicopterSoundFrame)->approachSpeed)})) return;
     dopplerFound:
         {
-            const uint32_t f0Value = pitchMod;
-            const uint32_t pitchModFloat = bozo::ps2f::fromInt(f0Value);
+            const uint32_t pitchModInt = pitchMod;
+            const uint32_t pitchModFloat = bozo::ps2f::fromInt(pitchModInt);
             const uint32_t gDopplerMod = sdata->gDopplerMod;
             const uint32_t dopplerPitchFloat = bozo::fmul(ctx, pitchModFloat, gDopplerMod);
             dopplerPitchInt = bozo::ps2f::toInt(dopplerPitchFloat);
@@ -33801,9 +33801,9 @@ TMB_ROUTINE(0x16d338, "updateVehicleEngine__12VehicleSoundfif", calls, none)
             const uint32_t turboTopSpeed = as<Vehicle>(vehicle)->turboTopSpeed;
             const uint32_t lastSpeedRpm = bozo::fmul(ctx, lastSpeed, c40_9091);
             const uint32_t topSpeedRpm = bozo::fmul(ctx, turboTopSpeed, c40_9091);
-            const uint32_t f0Value = speedRpm & 0x7FFFFFFFu;
+            const uint32_t absSpeedRpm = speedRpm & 0x7FFFFFFFu;
             const uint32_t revSpeed = bozo::fadd(ctx, lastSpeedRpm, soundBoost);
-            const uint32_t aimedRpm = bozo::fadd(ctx, f0Value, boost);
+            const uint32_t aimedRpm = bozo::fadd(ctx, absSpeedRpm, boost);
             const uint32_t rpmPlusBoost = bozo::fadd(ctx, aimedRpm, boost);
             f[0] = rpmPlusBoost;
             f[1] = revSpeed;
@@ -34119,8 +34119,8 @@ midStarted:
         if (!bozo::fcond(ctx))
             goto midAboveFull;
         {
-            const uint32_t f0Value2 = midSecondVel;
-            const uint32_t midSecondVelFloat = bozo::ps2f::fromInt(f0Value2);
+            const uint32_t midSecondVelInt = midSecondVel;
+            const uint32_t midSecondVelFloat = bozo::ps2f::fromInt(midSecondVelInt);
             bozo::fcompare(ctx, bozo::ps2f::le(rpm, midSecondVelFloat));
             f[0] = midSecondVelFloat;
         }
@@ -36060,8 +36060,8 @@ approachFound:
     if (call.callGuest(8, kSndGetDopplerPitchMod, kPitchModded, {argIn(a0, as<ProjectileSoundUpdateProjectileSoundFrame>(call.sp())->approachSpeed)})) return;
 pitchModded:
     {
-        const uint32_t f0Value = pitchMod;
-        const uint32_t pitchModFloat = bozo::ps2f::fromInt(f0Value);
+        const uint32_t pitchModInt = pitchMod;
+        const uint32_t pitchModFloat = bozo::ps2f::fromInt(pitchModInt);
         const uint32_t gDopplerMod = sdata->gDopplerMod;
         const uint32_t dopplerPitchFloat = bozo::fmul(ctx, pitchModFloat, gDopplerMod);
         const uint32_t dopplerPitchInt = bozo::ps2f::toInt(dopplerPitchFloat);
@@ -36275,8 +36275,8 @@ type7:
         }
         {
             {
-                const uint32_t f0Value2 = call.reg(s0);
-                const uint32_t fadeFieldsFloat = bozo::ps2f::fromInt(f0Value2);
+                const uint32_t fadeFieldsInt = call.reg(s0);
+                const uint32_t fadeFieldsFloat = bozo::ps2f::fromInt(fadeFieldsInt);
                 const uint32_t c32767 = 0x46fffe00u; // 32767.0f
                 const uint32_t fadeFraction = bozo::fdiv(ctx, fadeFieldsFloat, 0x42b40000u);
                 const uint32_t fadePitchFloat = bozo::fmul(ctx, fadeFraction, c32767);
@@ -38696,8 +38696,8 @@ aIMixed:
     aIPitchModded:
         {
             {
-                const uint32_t f0Value2 = pitchMod;
-                const uint32_t pitchModFloat = bozo::ps2f::fromInt(f0Value2);
+                const uint32_t pitchModInt = pitchMod;
+                const uint32_t pitchModFloat = bozo::ps2f::fromInt(pitchModInt);
                 const uint32_t gDopplerMod = sdata->gDopplerMod;
                 soundEngineLoop = as<VehicleSound>(vehicleSoundSaved)->soundEngineLoop;
                 noHandle10 = 0xffffffffffffffffull;
@@ -39126,8 +39126,8 @@ fodderEngine:
     fodderPitchModded:
         {
             {
-                const uint32_t f0Value3 = pitchMod;
-                const uint32_t pitchModFloat2 = bozo::ps2f::fromInt(f0Value3);
+                const uint32_t pitchModInt2 = pitchMod;
+                const uint32_t pitchModFloat2 = bozo::ps2f::fromInt(pitchModInt2);
                 const uint32_t gDopplerMod2 = sdata->gDopplerMod;
                 soundEngineLoop2 = as<VehicleSound>(vehicleSoundSaved)->soundEngineLoop;
                 noHandle4 = 0xffffffffffffffffull;
@@ -41338,8 +41338,8 @@ heavyPairPlaying:
         const uint32_t heavyGap2 = call.reg(v0) - amountSaved;
         const uint64_t heavyDivisor2 = call.read<uint64_t>(0x4f0000u - 0x7420);
         {
-            const uint32_t f20Value3 = heavyGap2;
-            const uint32_t heavyGapFloat = bozo::ps2f::fromInt(f20Value3);
+            const uint32_t heavyGapInt = heavyGap2;
+            const uint32_t heavyGapFloat = bozo::ps2f::fromInt(heavyGapInt);
             f[12] = heavyGapFloat;
             f[20] = heavyGapFloat;
         }
@@ -43414,8 +43414,8 @@ leftMixed:
         {
             {
                 {
-                    const uint32_t f0Value = call.reg(v1);
-                    const uint32_t volumeFloatA = bozo::ps2f::fromInt(f0Value);
+                    const uint32_t volumeIntA = call.reg(v1);
+                    const uint32_t volumeFloatA = bozo::ps2f::fromInt(volumeIntA);
                     as<PrisonLevelSound>(self)->shipEngineLoopA = 0xffffffffu;
                     const uint32_t scaledVolumeA = bozo::fmul(ctx, volumeFloatA, volumeScale);
                     f[0] = scaledVolumeA;
@@ -43525,8 +43525,8 @@ rightMixed:
         {
             {
                 {
-                    const uint32_t f0Value3 = call.reg(v1);
-                    const uint32_t volumeFloatB = bozo::ps2f::fromInt(f0Value3);
+                    const uint32_t volumeIntB = call.reg(v1);
+                    const uint32_t volumeFloatB = bozo::ps2f::fromInt(volumeIntB);
                     as<PrisonLevelSound>(self)->shipEngineLoopB = 0xffffffffu;
                     const uint32_t scaledVolumeB = bozo::fmul(ctx, volumeFloatB, volumeScale);
                     f[0] = scaledVolumeB;
@@ -46836,8 +46836,8 @@ rhythmPaused:
                     f[2] = rhythmFadeUpFields;
                     const uint32_t rhythmAboveMin = rhythmVolume - rhythmMinVolume2;
                     {
-                        const uint32_t f0Value = rhythmAboveMin;
-                        const uint32_t rhythmAboveMinFloat = bozo::ps2f::fromInt(f0Value);
+                        const uint32_t rhythmAboveMinInt = rhythmAboveMin;
+                        const uint32_t rhythmAboveMinFloat = bozo::ps2f::fromInt(rhythmAboveMinInt);
                         const uint32_t rhythmPerField = bozo::fdiv(ctx, rhythmSpanFloat, rhythmFadeUpFields);
                         const uint32_t rhythmFadeFieldsFloat = bozo::fdiv(ctx, rhythmAboveMinFloat, rhythmPerField);
                         rhythmFadeFieldsInt = bozo::ps2f::toInt(rhythmFadeFieldsFloat);
@@ -46880,10 +46880,10 @@ rhythmPaused:
                     const uint32_t rhythmMinVolume3 = fieldAt<&AmbientSoundManager::rhythmMinVolume>(self + 0x10);
                     const uint32_t rhythmFadeSpan2 = 0x400u - rhythmMinVolume3;
                     {
-                        const uint32_t f1Value2 = rhythmMinVolume3;
-                        const uint32_t rhythmMinFloat = bozo::ps2f::fromInt(f1Value2);
-                        const uint32_t f0Value2 = rhythmFadeSpan2;
-                        const uint32_t rhythmSpanFloat2 = bozo::ps2f::fromInt(f0Value2);
+                        const uint32_t rhythmMinInt = rhythmMinVolume3;
+                        const uint32_t rhythmMinFloat = bozo::ps2f::fromInt(rhythmMinInt);
+                        const uint32_t rhythmSpanInt = rhythmFadeSpan2;
+                        const uint32_t rhythmSpanFloat2 = bozo::ps2f::fromInt(rhythmSpanInt);
                         const uint32_t rhythmRise = bozo::fmul(ctx, rhythmSpanFloat2, rhythmFadeFraction);
                         const uint32_t rhythmVolumeFloat = bozo::fadd(ctx, rhythmMinFloat, rhythmRise);
                         const uint32_t rhythmVolumeInt = bozo::ps2f::toInt(rhythmVolumeFloat);
@@ -47013,8 +47013,8 @@ ambientChecked:
             f[2] = ambientFadeUpFields;
             const uint32_t ambientAboveMin = ambientVolume - ambientMinVolume2;
             {
-                const uint32_t f0Value3 = ambientAboveMin;
-                const uint32_t ambientAboveMinFloat = bozo::ps2f::fromInt(f0Value3);
+                const uint32_t ambientAboveMinInt = ambientAboveMin;
+                const uint32_t ambientAboveMinFloat = bozo::ps2f::fromInt(ambientAboveMinInt);
                 const uint32_t ambientPerField = bozo::fdiv(ctx, ambientSpanFloat, ambientFadeUpFields);
                 const uint32_t ambientFadeFieldsFloat = bozo::fdiv(ctx, ambientAboveMinFloat, ambientPerField);
                 ambientFadeFieldsInt = bozo::ps2f::toInt(ambientFadeFieldsFloat);
@@ -47061,10 +47061,10 @@ ambientFadeNow:
             const uint32_t ambientMinVolume3 = fieldAt<&AmbientSoundManager::ambientMinVolume>(self + 0x14);
             const uint32_t ambientFadeSpan2 = 0x400u - ambientMinVolume3;
             {
-                const uint32_t f1Value4 = ambientMinVolume3;
-                const uint32_t ambientMinFloat = bozo::ps2f::fromInt(f1Value4);
-                const uint32_t f0Value4 = ambientFadeSpan2;
-                const uint32_t ambientSpanFloat2 = bozo::ps2f::fromInt(f0Value4);
+                const uint32_t ambientMinInt = ambientMinVolume3;
+                const uint32_t ambientMinFloat = bozo::ps2f::fromInt(ambientMinInt);
+                const uint32_t ambientSpanInt = ambientFadeSpan2;
+                const uint32_t ambientSpanFloat2 = bozo::ps2f::fromInt(ambientSpanInt);
                 const uint32_t ambientRise = bozo::fmul(ctx, ambientSpanFloat2, ambientFadeFraction);
                 const uint32_t ambientVolumeFloat = bozo::fadd(ctx, ambientMinFloat, ambientRise);
                 const uint32_t ambientVolumeInt = bozo::ps2f::toInt(ambientVolumeFloat);
@@ -51966,8 +51966,8 @@ loop54:
         {
             {
                 {
-                    const uint32_t f0Value = fieldsSinceTurboStart;
-                    const uint32_t turboFieldsFloat = bozo::ps2f::fromInt(f0Value);
+                    const uint32_t turboFieldsInt = fieldsSinceTurboStart;
+                    const uint32_t turboFieldsFloat = bozo::ps2f::fromInt(turboFieldsInt);
                     const uint32_t c32767 = 0x46fffe00u; // 32767.0f
                     const uint32_t turboFraction = bozo::fdiv(ctx, turboFieldsFloat, 0x43b40000u);
                     const uint32_t turboPitchFloat = bozo::fmul(ctx, turboFraction, c32767);
@@ -52112,11 +52112,11 @@ loop58FadeNow:
     {
         {
             {
-                const uint32_t f0Value2 = fieldsSinceTurboStop;
-                stopFieldsFloat = bozo::ps2f::fromInt(f0Value2);
+                const uint32_t stopFieldsInt = fieldsSinceTurboStop;
+                stopFieldsFloat = bozo::ps2f::fromInt(stopFieldsInt);
                 c120 = 0x42f00000u;
-                const uint32_t f3Value = volumeSaved;
-                volumeFloat = bozo::ps2f::fromInt(f3Value);
+                const uint32_t volumeInt = volumeSaved;
+                volumeFloat = bozo::ps2f::fromInt(volumeInt);
                 c327672 = 0x46fffe00u; // 32767.0f
             }
             const uint32_t soundTurboLoop3 = as<VehicleSound>(vehicleSoundSaved)->soundTurboLoop[2];

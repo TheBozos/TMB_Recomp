@@ -3970,8 +3970,8 @@ nextBlock:
         blocksDone = blockTotalF;
         blockCount = blockCount + 1;
         {
-            const uint32_t f12Value = blockCount;
-            const uint32_t blockCountF = bozo::ps2f::fromInt(f12Value);
+            const uint32_t blockCountInt = blockCount;
+            const uint32_t blockCountF = bozo::ps2f::fromInt(blockCountInt);
             sdata->howManyBlocks = blockCount;
             const uint32_t progress = bozo::fdiv(ctx, blockCountF, blockTotalF);
             f[12] = progress;

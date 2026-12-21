@@ -425,6 +425,7 @@ body of a `for` without braces): v65's first run missed that in `uiFlashButtonLe
 | element cursors | `as<Vehicle>(p - 0x1a90)->tires[0]` and `as<T>(p - off)->arr[i]` -> `element<&Vehicle::tires>(p)` where a compile-time check proved off == offsetof(arr) + i * sizeof(element) (218 + 403); tire-record locals named `vehicle...` renamed (`localspec.py --any`): 11 | v106 |
 | generic (agents) | lifted arithmetic names (`product3`, `sum4`, `difference2`, `asFloat`, `asInt`, `word`, `value`, `result`) named for what they hold (`localspec.py --any`), batches 0, 2-5: 2,833 | v107 |
 | generic (agents) | the same, batches 1, 6-11: 4,012 (generic arithmetic names left: about 1,400, mostly register-named `f0Value`-style copies) | v108 |
+| generic B (agents) | register-named copies (`f0Value`, `s1Value2`, `raValue`) and the generic names left after v107/v108: 1,336 (about 70 left where one name holds two things or the meaning is unclear) | v109 |
 
 ## Done
 

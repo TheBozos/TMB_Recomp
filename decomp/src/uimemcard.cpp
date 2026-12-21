@@ -5581,8 +5581,8 @@ entry:
         const uint32_t halfRow = listRow >> 1;
         const uint64_t roundedHalf = lowBit | wide(halfRow);
         {
-            const uint32_t f12Value2 = static_cast<uint32_t>(roundedHalf);
-            const uint32_t halfRowFloat = bozo::ps2f::fromInt(f12Value2);
+            const uint32_t halfRowInt = static_cast<uint32_t>(roundedHalf);
+            const uint32_t halfRowFloat = bozo::ps2f::fromInt(halfRowInt);
             const uint32_t rowFloat = bozo::fadd(ctx, halfRowFloat, halfRowFloat);
             f[12] = rowFloat;
         }
@@ -5627,8 +5627,8 @@ coopEntry:
         const uint32_t halfRow2 = listRow >> 1;
         const uint64_t roundedHalf2 = lowBit2 | wide(halfRow2);
         {
-            const uint32_t f12Value4 = static_cast<uint32_t>(roundedHalf2);
-            const uint32_t halfRowFloat2 = bozo::ps2f::fromInt(f12Value4);
+            const uint32_t secondHalfRowInt = static_cast<uint32_t>(roundedHalf2);
+            const uint32_t halfRowFloat2 = bozo::ps2f::fromInt(secondHalfRowInt);
             const uint32_t rowFloat2 = bozo::fadd(ctx, halfRowFloat2, halfRowFloat2);
             f[12] = rowFloat2;
         }

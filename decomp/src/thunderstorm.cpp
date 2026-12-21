@@ -478,9 +478,9 @@ afterMathfAddVector2:
                 {
                     const uint32_t arcTargetX = bozo::fadd(ctx, f[3], targetOffsetX);
                     as<ThunderstormUpdateFrame>(call.sp())->targetX = arcTargetX;
-                    const uint32_t f0Value = std::bit_cast<uint32_t>(as<FVector>(lightningTarget)->y);
+                    const uint32_t strikeTargetY = std::bit_cast<uint32_t>(as<FVector>(lightningTarget)->y);
                     as<ThunderstormUpdateFrame>(call.sp())->targetZ = targetZ;
-                    const uint32_t targetDeltaY = bozo::fsub(ctx, f0Value, cloudY);
+                    const uint32_t targetDeltaY = bozo::fsub(ctx, strikeTargetY, cloudY);
                     const uint32_t targetOffsetY = bozo::fmul(ctx, targetDeltaY, 0x3e4ccccdu);
                     const uint32_t arcTargetY = bozo::fadd(ctx, cloudY, targetOffsetY);
                     as<ThunderstormUpdateFrame>(call.sp())->targetY = arcTargetY;
@@ -630,8 +630,8 @@ bob:
         const uint32_t halfValue = bobPhase >> 1;
         const uint64_t roundedHalf = lowBit | wide(halfValue);
         {
-            const uint32_t f0Value3 = static_cast<uint32_t>(roundedHalf);
-            const uint32_t bobPhaseHalfFloat = bozo::ps2f::fromInt(f0Value3);
+            const uint32_t bobPhaseHalfInt = static_cast<uint32_t>(roundedHalf);
+            const uint32_t bobPhaseHalfFloat = bozo::ps2f::fromInt(bobPhaseHalfInt);
             const uint32_t bobPhaseFloat = bozo::fadd(ctx, bobPhaseHalfFloat, bobPhaseHalfFloat);
             f[0] = bobPhaseFloat;
         }
@@ -656,8 +656,8 @@ bobFast:
         const uint64_t lowBit2 = call.reg64(v0) & 0x1ull;
         const uint64_t roundedHalf2 = lowBit2 | wide(halfValue2);
         {
-            const uint32_t f0Value5 = static_cast<uint32_t>(roundedHalf2);
-            const uint32_t bobFastHalfFloat = bozo::ps2f::fromInt(f0Value5);
+            const uint32_t bobFastHalfInt = static_cast<uint32_t>(roundedHalf2);
+            const uint32_t bobFastHalfFloat = bozo::ps2f::fromInt(bobFastHalfInt);
             const uint32_t bobFastFloat = bozo::fadd(ctx, bobFastHalfFloat, bobFastHalfFloat);
             f[0] = bobFastFloat;
         }

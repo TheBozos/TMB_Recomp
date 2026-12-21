@@ -4999,10 +4999,10 @@ TMB_ROUTINE(0x107500, "aiUpdatePickupGameMode__7Vehicle", calls, none)
             const uint32_t weaponCountsAt = static_cast<uint32_t>(vehicle) + 0x22c8;
             const uint32_t ai = as<Vehicle>(static_cast<uint32_t>(vehicle))->ai;
             const uint32_t driver = as<Vehicle>(static_cast<uint32_t>(vehicle))->driver;
-            const uint32_t v0Value = ai + 0x298;
+            const uint32_t weightsAt = ai + 0x298;
             const uint64_t vehicleArg = vehicle;
             self = static_cast<uint32_t>(vehicleArg);
-            worthCursor = v0Value;
+            worthCursor = weightsAt;
             countCursor = weaponCountsAt;
             weaponsLeft = 0x21;
             aiBlock = ai;
@@ -6242,19 +6242,19 @@ TMB_ROUTINE(0x1076c8, "aiSeekPointAndStop__7Vehicle", calls, none)
                     as<Driver>(driver2)->turning = 0;
                     as<Driver>(driver2)->movingBetweenPoints = 0;
                     as<AiRecord>(aiRecord)->snipeTime = 0;
-                    const uint64_t s0Value = savedS0;
+                    const uint64_t callerSaved = savedS0;
                     const uint64_t vehicleRestored = savedS1;
                     self = static_cast<uint32_t>(vehicleRestored);
-                    const uint64_t raValue = savedRa;
+                    const uint64_t returnAddress = savedRa;
                     call.leave(v0, driver2);
                     call.leave(v1, aiRecord);
                     call.leave(a0, aiRecord);
                     call.leave(a1, targetPositionAt);
                     call.leave(a2, 1);
-                    call.leave64(s0, s0Value);
+                    call.leave64(s0, callerSaved);
                     performingOn = call.reg(s0);
                     call.leave64(s1, vehicleRestored);
-                    call.leave64(ra, raValue);
+                    call.leave64(ra, returnAddress);
                 }
             }
             call.leave(sp, call.sp() + 0x40);
@@ -6353,15 +6353,15 @@ approachRead:
             const uint64_t savedS02 = as<VehicleAiSeekPointAndStopFrame>(call.sp())->savedS0;
             f[20] = as<VehicleAiSeekPointAndStopFrame>(call.sp())->savedF20;
             const uint64_t driverArg = driver5;
-            const uint64_t s0Value2 = savedS02;
+            const uint64_t callerSaved2 = savedS02;
             const uint64_t vehicleRestored2 = savedS12;
             self = static_cast<uint32_t>(vehicleRestored2);
-            const uint64_t raValue2 = savedRa2;
+            const uint64_t returnAddress2 = savedRa2;
             call.leave64(a0, driverArg);
-            call.leave64(s0, s0Value2);
+            call.leave64(s0, callerSaved2);
             performingOn = call.reg(s0);
             call.leave64(s1, vehicleRestored2);
-            call.leave64(ra, raValue2);
+            call.leave64(ra, returnAddress2);
         }
     }
     call.leave(sp, call.sp() + 0x40);
@@ -6506,8 +6506,8 @@ TMB_ROUTINE(0x1059b8, "aiLineUpShot__7Vehicle", calls, none)
                 const uint32_t pitch = as<HierCsPool>(hierCsPool)->pitch;
                 const uint32_t targetPitch = as<AiRecord>(ai2)->targetPitch;
                 const uint32_t pitchSum = bozo::fadd(ctx, targetPitch, pitch);
-                const uint32_t f0Value = pitchSum ^ 0x80000000;
-                const uint32_t rearPitchOff = bozo::fsub(ctx, f0Value, pitch);
+                const uint32_t negPitchSum = pitchSum ^ 0x80000000;
+                const uint32_t rearPitchOff = bozo::fsub(ctx, negPitchSum, pitch);
                 as<VehicleAiLineUpShotFrame>(call.sp())->pitchOff = rearPitchOff;
                 f[0] = rearPitchOff;
                 f[1] = pitch;
@@ -8201,10 +8201,10 @@ checkTooFast:
         yawRate = as<Vehicle>(vehicleSaved)->yawRate;
         call.leave(at, 0x3e800000); // 0.25f
         {
-            const uint32_t f0Value = angularStepWord8 & 0x7FFFFFFFu;
+            const uint32_t absYawStep = angularStepWord8 & 0x7FFFFFFFu;
             const uint32_t quarterYawRate = bozo::fmul(ctx, yawRate, 0x3e800000u);
-            bozo::fcompare(ctx, bozo::ps2f::lt(quarterYawRate, f0Value));
-            f[0] = f0Value;
+            bozo::fcompare(ctx, bozo::ps2f::lt(quarterYawRate, absYawStep));
+            f[0] = absYawStep;
             f[1] = quarterYawRate;
             f[2] = 0x3e800000u;
         }
@@ -11412,10 +11412,10 @@ limitSteer:
         const uint32_t offsetMaxAngle = bozo::fmul(ctx, roadOffset, c1_0472);
         const uint32_t turnReach = bozo::fmul(ctx, turnForward902, lineSpeed);
         const uint32_t steerCap = bozo::fdiv(ctx, offsetMaxAngle, turnReach);
-        const uint32_t f1Value = steerCap & 0x7FFFFFFFu;
-        bozo::fcompare(ctx, bozo::ps2f::lt(c1_0472, f1Value));
+        const uint32_t absSteerCap = steerCap & 0x7FFFFFFFu;
+        bozo::fcompare(ctx, bozo::ps2f::lt(c1_0472, absSteerCap));
         f[0] = turnReach;
-        f[1] = f1Value;
+        f[1] = absSteerCap;
         f[2] = c1_0472;
     }
     if (bozo::fcond(ctx))
@@ -11942,7 +11942,7 @@ TMB_ROUTINE(0x104110, "aiUpdateCarToPlayerInfo__7Vehicle", calls, none)
     uint32_t recentDamage;
     uint32_t targetDistance2;
     uint32_t distToTarget;
-    uint32_t f0Value;
+    uint32_t absHeightGap;
     uint32_t ai8;
     uint32_t targetNear;
     uint32_t ai9;
@@ -12346,15 +12346,15 @@ ownGroupFound:
                 const uint32_t positionWord82 = as<Vehicle>(vehicle)->positionWord8;
                 const uint32_t heightGap = bozo::fsub(ctx, positionWord8, positionWord82);
                 const uint32_t halfTargetDistance = bozo::fmul(ctx, f[3], 0x3f000000u);
-                f0Value = heightGap & 0x7FFFFFFFu;
-                f[0] = f0Value;
+                absHeightGap = heightGap & 0x7FFFFFFFu;
+                f[0] = absHeightGap;
                 f[1] = halfTargetDistance;
                 f[2] = positionWord82;
             }
             call.leave(at, 0x3f000000);
             call.leave(v0, vehicle);
         }
-        bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f0Value));
+        bozo::fcompare(ctx, bozo::ps2f::lt(f[1], absHeightGap));
         if (!bozo::fcond(ctx))
         {
             call.leave(v1, as<Vehicle>(self)->frameTime);
@@ -14414,14 +14414,14 @@ paceRolled:
         const uint32_t recentDamageLimitScale = as<AiRecord>(ai2)->recentDamageLimitScale;
         const uint32_t maxSideOffset = as<AiRecord>(ai2)->maxSideOffset;
         as<AiRecord>(ai2)->damageTolerance = rolledTolerance;
-        const uint32_t f12Value = maxSideOffset ^ 0x80000000;
+        const uint32_t negMaxSideOffset = maxSideOffset ^ 0x80000000;
         const uint32_t maxHealth = as<Vehicle>(self)->maxHealth;
         const uint32_t damageLimit = bozo::fmul(ctx, maxHealth, recentDamageLimitScale);
         as<AiRecord>(ai2)->recentDamageLimit = damageLimit;
         f[0] = damageLimit;
         f[1] = rolledTolerance;
         f[2] = recentDamageLimitScale;
-        f[12] = f12Value;
+        f[12] = negMaxSideOffset;
         f[13] = maxSideOffset;
     }
     if (call.callGuest(8, kMathfRandf, kOffsetRolled)) return;
@@ -15278,10 +15278,10 @@ roadOffsetMeasured:
             const uint32_t absSpeed2 = as<Vehicle>(vehicleSaved)->absSpeed;
             const uint32_t distFromRoadCenter = as<Driver>(driver8)->distFromRoadCenter;
             c102 = 0x41200000u;
-            const uint32_t f0Value = distFromRoadCenter & 0x7FFFFFFFu;
-            const uint32_t turnPlusOffset = bozo::fadd(ctx, turnDistance, f0Value);
+            const uint32_t absDistFromRoadCenter = distFromRoadCenter & 0x7FFFFFFFu;
+            const uint32_t turnPlusOffset = bozo::fadd(ctx, turnDistance, absDistFromRoadCenter);
             const uint32_t paddedTurnDist = bozo::fadd(ctx, turnPlusOffset, absSpeed2);
-            f[0] = f0Value;
+            f[0] = absDistFromRoadCenter;
             f[1] = absSpeed2;
             f[2] = c102;
             turnDistance = paddedTurnDist;
@@ -16080,20 +16080,20 @@ clearPreference:
     }
     {
         {
-            const uint32_t f16Value = homingMissileDamage;
-            homingDamageF = bozo::ps2f::fromInt(f16Value);
+            const uint32_t homingDamageInt = homingMissileDamage;
+            homingDamageF = bozo::ps2f::fromInt(homingDamageInt);
             c1000 = 0x447a0000u;
-            const uint32_t f15Value = fireMissileDamage;
-            fireDamageF = bozo::ps2f::fromInt(f15Value);
+            const uint32_t fireDamageInt = fireMissileDamage;
+            fireDamageF = bozo::ps2f::fromInt(fireDamageInt);
             c1300 = 0x44a28000u; // 1300.0f
-            const uint32_t f19Value = powerMissileDamage;
-            powerDamageF = bozo::ps2f::fromInt(f19Value);
+            const uint32_t powerDamageInt = powerMissileDamage;
+            powerDamageF = bozo::ps2f::fromInt(powerDamageInt);
             c500 = 0x43fa0000u;
-            const uint32_t f18Value = gasCanDamage;
-            gasCanDamageF = bozo::ps2f::fromInt(f18Value);
+            const uint32_t gasCanDamageInt = gasCanDamage;
+            gasCanDamageF = bozo::ps2f::fromInt(gasCanDamageInt);
             c80 = 0x42a00000u;
-            const uint32_t f17Value = ricochetBombDamage;
-            ricochetDamageF = bozo::ps2f::fromInt(f17Value);
+            const uint32_t ricochetDamageInt = ricochetBombDamage;
+            ricochetDamageF = bozo::ps2f::fromInt(ricochetDamageInt);
             c900 = 0x44610000u;
             c700 = 0x442f0000u;
             f[8] = c900;

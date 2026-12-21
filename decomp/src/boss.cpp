@@ -90,16 +90,16 @@ TMB_ROUTINE(0x111a18, "GetHeading__9FinalBossP8_fvectorT1", calls, none)
         const uint32_t from = call.reg(a1), to = call.reg(a2);
         {
              // type: from FVector
-            const uint32_t f1Value = call.read<uint32_t>(to);
-            const uint32_t f0Value = std::bit_cast<uint32_t>(as<FVector>(from)->y);
-            const uint32_t f2Value = call.read<uint32_t>(to + 4);
-            const uint32_t deltaY = bozo::fsub(ctx, f2Value, f0Value);
-            const uint32_t f0Value2 = std::bit_cast<uint32_t>(as<FVector>(from)->x);
+            const uint32_t toX = call.read<uint32_t>(to);
+            const uint32_t fromY = std::bit_cast<uint32_t>(as<FVector>(from)->y);
+            const uint32_t toY = call.read<uint32_t>(to + 4);
+            const uint32_t deltaY = bozo::fsub(ctx, toY, fromY);
+            const uint32_t fromX = std::bit_cast<uint32_t>(as<FVector>(from)->x);
             bozo::fcompare(ctx, bozo::ps2f::eq(deltaY, 0u));
-            const uint32_t deltaX = bozo::fsub(ctx, f1Value, f0Value2);
-            f[0] = f0Value2;
-            f[1] = f1Value;
-            f[2] = f2Value;
+            const uint32_t deltaX = bozo::fsub(ctx, toX, fromX);
+            f[0] = fromX;
+            f[1] = toX;
+            f[2] = toY;
             f[3] = 0u;
             f[12] = deltaX;
             f[13] = deltaY;
@@ -2076,14 +2076,14 @@ afterMathfRandf1:
     call.leave(v0, closestPlayer3);
     {
          // type: v0 Vehicle
-        const uint32_t f12Value = sparkMin;
-        const uint32_t f13Value = sparkMax;
+        const uint32_t randMinX = sparkMin;
+        const uint32_t randMaxX = sparkMax;
         const uint32_t positionWord = as<Vehicle>(closestPlayer3)->positionWord;
         const uint32_t sparkPosX = bozo::fadd(ctx, positionWord, sparkOffset);
         as<FinalBossCheckCollisionFrame>(call.sp())->sparkX = sparkPosX;
         f[1] = sparkPosX;
-        f[12] = f12Value;
-        f[13] = f13Value;
+        f[12] = randMinX;
+        f[13] = randMaxX;
     }
     if (call.callGuest(8, kMathfRandf, kAfterMathfRandf2)) return;
 afterMathfRandf2:
@@ -2091,14 +2091,14 @@ afterMathfRandf2:
     call.leave(v0, closestPlayer4);
     {
          // type: v0 Vehicle
-        const uint32_t f12Value2 = sparkMin;
-        const uint32_t f13Value2 = sparkMax;
+        const uint32_t randMinY = sparkMin;
+        const uint32_t randMaxY = sparkMax;
         const uint32_t positionWord4 = as<Vehicle>(closestPlayer4)->positionWord4;
         const uint32_t sparkPosY = bozo::fadd(ctx, positionWord4, sparkOffset);
         as<FinalBossCheckCollisionFrame>(call.sp())->sparkY = sparkPosY;
         f[1] = sparkPosY;
-        f[12] = f12Value2;
-        f[13] = f13Value2;
+        f[12] = randMinY;
+        f[13] = randMaxY;
     }
     if (call.callGuest(8, kMathfRandf, kAfterMathfRandf3)) return;
 afterMathfRandf3:
@@ -2128,14 +2128,14 @@ afterMathfRandf4:
     call.leave(v0, closestPlayer5);
     {
          // type: v0 Vehicle
-        const uint32_t f12Value4 = sparkMin;
-        const uint32_t f13Value4 = sparkMax;
+        const uint32_t randMinX2 = sparkMin;
+        const uint32_t randMaxX2 = sparkMax;
         const uint32_t positionWord2 = as<Vehicle>(closestPlayer5)->positionWord;
         const uint32_t sparkPosX2 = bozo::fadd(ctx, positionWord2, sparkOffset);
         as<FinalBossCheckCollisionFrame>(call.sp())->sparkX = sparkPosX2;
         f[1] = sparkPosX2;
-        f[12] = f12Value4;
-        f[13] = f13Value4;
+        f[12] = randMinX2;
+        f[13] = randMaxX2;
     }
     if (call.callGuest(8, kMathfRandf, kAfterMathfRandf5)) return;
 afterMathfRandf5:
@@ -2143,14 +2143,14 @@ afterMathfRandf5:
     call.leave(v0, closestPlayer6);
     {
          // type: v0 Vehicle
-        const uint32_t f12Value5 = sparkMin;
-        const uint32_t f13Value5 = sparkMax;
+        const uint32_t randMinY2 = sparkMin;
+        const uint32_t randMaxY2 = sparkMax;
         const uint32_t positionWord42 = as<Vehicle>(closestPlayer6)->positionWord4;
         const uint32_t sparkPosY2 = bozo::fadd(ctx, positionWord42, sparkOffset);
         as<FinalBossCheckCollisionFrame>(call.sp())->sparkY = sparkPosY2;
         f[1] = sparkPosY2;
-        f[12] = f12Value5;
-        f[13] = f13Value5;
+        f[12] = randMinY2;
+        f[13] = randMaxY2;
     }
     if (call.callGuest(8, kMathfRandf, kAfterMathfRandf6)) return;
 afterMathfRandf6:
@@ -2180,14 +2180,14 @@ afterMathfRandf7:
     call.leave(v0, closestPlayer7);
     {
          // type: v0 Vehicle
-        const uint32_t f12Value7 = sparkMin;
-        const uint32_t f13Value7 = sparkMax;
+        const uint32_t randMinX3 = sparkMin;
+        const uint32_t randMaxX3 = sparkMax;
         const uint32_t positionWord3 = as<Vehicle>(closestPlayer7)->positionWord;
         const uint32_t sparkPosX3 = bozo::fadd(ctx, positionWord3, sparkOffset);
         as<FinalBossCheckCollisionFrame>(call.sp())->sparkX = sparkPosX3;
         f[1] = sparkPosX3;
-        f[12] = f12Value7;
-        f[13] = f13Value7;
+        f[12] = randMinX3;
+        f[13] = randMaxX3;
     }
     if (call.callGuest(8, kMathfRandf, kAfterMathfRandf8)) return;
 afterMathfRandf8:
@@ -2195,14 +2195,14 @@ afterMathfRandf8:
     call.leave(v0, closestPlayer8);
     {
          // type: v0 Vehicle
-        const uint32_t f12Value8 = sparkMin;
-        const uint32_t f13Value8 = sparkMax;
+        const uint32_t randMinY3 = sparkMin;
+        const uint32_t randMaxY3 = sparkMax;
         const uint32_t positionWord43 = as<Vehicle>(closestPlayer8)->positionWord4;
         const uint32_t sparkPosY3 = bozo::fadd(ctx, positionWord43, sparkOffset);
         as<FinalBossCheckCollisionFrame>(call.sp())->sparkY = sparkPosY3;
         f[1] = sparkPosY3;
-        f[12] = f12Value8;
-        f[13] = f13Value8;
+        f[12] = randMinY3;
+        f[13] = randMaxY3;
     }
     if (call.callGuest(8, kMathfRandf, kAfterMathfRandf9)) return;
 afterMathfRandf9:
@@ -2990,7 +2990,7 @@ TMB_ROUTINE(0x10f7c0, "UpdateBoss__9FinalBoss", calls, none)
     uint64_t dead;
     uint32_t updateBossJumps;
     uint64_t attackRoll2;
-    uint32_t v0Value16;
+    uint32_t holdFireTimer2;
     uint64_t padActive;
     uint32_t moreViews;
     uint64_t attackRoll;
@@ -4253,8 +4253,8 @@ afterUpdateTrans4:
             const uint32_t hierCsPool15 = as<FinalBoss>(finalBossSaved)->cs;
             // type: hierCsPool15 HierCsPool
             as<HierCsPool>(hierCsPool15)->positionZ = easedZ;
-            const uint32_t v0Value3 = call.read<uint32_t>(finalBossSaved + 0x28);
-            call.leave(v0, v0Value3);
+            const uint32_t holdFireTimer = call.read<uint32_t>(finalBossSaved + 0x28);
+            call.leave(v0, holdFireTimer);
             call.leave(v1, hierCsPool15);
         }
     }
@@ -5479,12 +5479,12 @@ afterSmoothEasyIn23:
 afterSmoothEasyIn24:
     {
         const uint32_t cs32 = as<FinalBoss>(finalBossSaved)->cs;
-        v0Value16 = call.read<uint32_t>(finalBossSaved + 0x28);
+        holdFireTimer2 = call.read<uint32_t>(finalBossSaved + 0x28);
         call.write<uint32_t>(cs32 + 0x60, easedPitch);
-        call.leave(v0, v0Value16);
+        call.leave(v0, holdFireTimer2);
         call.leave(a1, cs32);
     }
-    if (static_cast<int64_t>(wide(v0Value16)) > 0)
+    if (static_cast<int64_t>(wide(holdFireTimer2)) > 0)
         goto afterCreateStaticWeapon11;
     {
         const uint32_t closestPlayer15 = as<FinalBoss>(finalBossSaved)->closestPlayer;

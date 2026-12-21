@@ -2750,8 +2750,8 @@ score:
             // type: vehicle3 Vehicle 0x0
             const uint32_t damageDealt2 = as<Vehicle>(vehicle3)->damageDealt;
             {
-                const uint32_t f0Value = damageDealt2;
-                const uint32_t damageFloat = bozo::ps2f::fromInt(f0Value);
+                const uint32_t damageInt = damageDealt2;
+                const uint32_t damageFloat = bozo::ps2f::fromInt(damageInt);
                 const uint32_t damageShare = bozo::fdiv(ctx, damageFloat, damageSum);
                 f[0] = damageFloat;
                 damageTerm = damageShare;
@@ -2783,8 +2783,8 @@ score:
         // type: vehicle4 Vehicle 0x0
         const uint32_t kills3 = as<Vehicle>(vehicle4)->kills;
         {
-            const uint32_t f0Value2 = kills3;
-            const uint32_t killsFloat = bozo::ps2f::fromInt(f0Value2);
+            const uint32_t killsInt = kills3;
+            const uint32_t killsFloat = bozo::ps2f::fromInt(killsInt);
             const uint32_t killShare = bozo::fdiv(ctx, killsFloat, killSum);
             f[0] = killsFloat;
             killTerm = killShare;
@@ -2819,8 +2819,8 @@ deathShare:
             // type: vehicle5 Vehicle 0x0
             const uint32_t deaths2 = as<Vehicle>(vehicle5)->deaths;
             {
-                const uint32_t f0Value3 = deaths2;
-                const uint32_t deathsFloat = bozo::ps2f::fromInt(f0Value3);
+                const uint32_t deathsInt = deaths2;
+                const uint32_t deathsFloat = bozo::ps2f::fromInt(deathsInt);
                 const uint32_t deathFraction = bozo::fdiv(ctx, deathsFloat, deathTotal);
                 const uint32_t survivalShare = bozo::fsub(ctx, 0x3f800000u, deathFraction);
                 const uint32_t survivalTerm = bozo::fmul(ctx, survivalShare, 0x41200000u);

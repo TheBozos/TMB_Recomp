@@ -228,7 +228,7 @@ afterViewGetDef:
             const uint64_t restoredS1 = savedS1;
             motionBlurPacket = static_cast<uint32_t>(restoredS1);
             const uint64_t restoredS2 = savedS2;
-            const uint64_t raValue = savedRa;
+            const uint64_t returnAddress = savedRa;
             call.leave(v1, offsetY4Centred);
             call.leave(a0, heightFixed);
             call.leave(a1, uv1V);
@@ -237,7 +237,7 @@ afterViewGetDef:
             call.leave64(s1, restoredS1);
             fb1PacketCursor.setFull(restoredS2);
             fbPacket = fb1PacketCursor;
-            call.leave64(ra, raValue);
+            call.leave64(ra, returnAddress);
         }
     }
     call.leave(sp, call.sp() + 0x40);

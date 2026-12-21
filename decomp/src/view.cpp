@@ -1830,19 +1830,19 @@ haveTrans:
         const uint32_t transXDot = bozo::fadd(ctx, transXPartial, transXTerm3);
         const uint32_t positionZ12 = as<HierCsPool>(vuConstants - 0x10)->positionZ;
         const uint32_t positionX4 = as<HierCsPool>(vuConstants + 0x8)->positionX;
-        const uint32_t f10Value = call.read<uint32_t>(vuConstants + 0x28);
+        const uint32_t viewMatZZ = call.read<uint32_t>(vuConstants + 0x28);
         const uint32_t transRowX = bozo::fsub(ctx, positionX2, transXDot);
-        const uint32_t f11Value = call.read<uint32_t>(vuConstants + 0x38);
-        const uint32_t f4Value = call.read<uint32_t>(vuConstants + 0xc);
-        const uint32_t f14Value = call.read<uint32_t>(vuConstants + 0x1c);
+        const uint32_t viewMatTransZ = call.read<uint32_t>(vuConstants + 0x38);
+        const uint32_t viewMatXW = call.read<uint32_t>(vuConstants + 0xc);
+        const uint32_t viewMatYW = call.read<uint32_t>(vuConstants + 0x1c);
         call.write<uint32_t>(vuConstants + 0x30, transRowX);
-        const uint32_t f13Value = call.read<uint32_t>(vuConstants + 0x2c);
+        const uint32_t viewMatZW = call.read<uint32_t>(vuConstants + 0x2c);
         const uint32_t positionX5 = as<HierCsPool>(viewTrans - 0x10)->positionX;
         const uint32_t positionY8 = as<HierCsPool>(viewTrans - 0x10)->positionY;
         const uint32_t transYTerm1 = bozo::fmul(ctx, positionZ11, positionX5);
         const uint32_t positionZ13 = as<HierCsPool>(viewTrans - 0x10)->positionZ;
         const uint32_t transYTerm2 = bozo::fmul(ctx, positionY6, positionY8);
-        const uint32_t f12Value = call.read<uint32_t>(vuConstants + 0x3c);
+        const uint32_t viewMatTransW = call.read<uint32_t>(vuConstants + 0x3c);
         const uint32_t transYTerm3 = bozo::fmul(ctx, positionX3, positionZ13);
         const uint32_t transYPartial = bozo::fadd(ctx, transYTerm1, transYTerm2);
         const uint32_t transYDot = bozo::fadd(ctx, transYPartial, transYTerm3);
@@ -1853,20 +1853,20 @@ haveTrans:
         const uint32_t transZTerm1 = bozo::fmul(ctx, positionZ12, positionX6);
         const uint32_t positionZ14 = as<HierCsPool>(viewTrans - 0x10)->positionZ;
         const uint32_t transZTerm2 = bozo::fmul(ctx, positionX4, positionY9);
-        const uint32_t transZTerm3 = bozo::fmul(ctx, f10Value, positionZ14);
+        const uint32_t transZTerm3 = bozo::fmul(ctx, viewMatZZ, positionZ14);
         const uint32_t transZPartial = bozo::fadd(ctx, transZTerm1, transZTerm2);
         const uint32_t transZDot = bozo::fadd(ctx, transZPartial, transZTerm3);
-        const uint32_t transRowZ = bozo::fsub(ctx, f11Value, transZDot);
+        const uint32_t transRowZ = bozo::fsub(ctx, viewMatTransZ, transZDot);
         call.write<uint32_t>(vuConstants + 0x38, transRowZ);
         const uint32_t positionX7 = as<HierCsPool>(viewTrans - 0x10)->positionX;
         const uint32_t positionY10 = as<HierCsPool>(viewTrans - 0x10)->positionY;
-        const uint32_t transWTerm1 = bozo::fmul(ctx, f4Value, positionX7);
+        const uint32_t transWTerm1 = bozo::fmul(ctx, viewMatXW, positionX7);
         const uint32_t positionZ15 = as<HierCsPool>(viewTrans - 0x10)->positionZ;
-        const uint32_t transWTerm2 = bozo::fmul(ctx, f14Value, positionY10);
-        const uint32_t transWTerm3 = bozo::fmul(ctx, f13Value, positionZ15);
+        const uint32_t transWTerm2 = bozo::fmul(ctx, viewMatYW, positionY10);
+        const uint32_t transWTerm3 = bozo::fmul(ctx, viewMatZW, positionZ15);
         const uint32_t transWPartial = bozo::fadd(ctx, transWTerm1, transWTerm2);
         const uint32_t transWDot = bozo::fadd(ctx, transWPartial, transWTerm3);
-        const uint32_t transRowW = bozo::fsub(ctx, f12Value, transWDot);
+        const uint32_t transRowW = bozo::fsub(ctx, viewMatTransW, transWDot);
         call.write<uint32_t>(vuConstants + 0x3c, transRowW);
         f[0] = positionX7;
         f[1] = positionZ15;
@@ -1902,14 +1902,14 @@ packetSet:
         s_viewAmbientVolGreen = element<&GameData::s_viewAmbientVolGreen>(volGreenAt);
         const uint32_t volBlueAt = viewWordOffset + sym::s_viewAmbientVolBlue.address;
         {
-            const uint32_t f9Value = std::bit_cast<uint32_t>(sdata->viewAmbientRed);
+            const uint32_t baseAmbientRed = std::bit_cast<uint32_t>(sdata->viewAmbientRed);
             const uint32_t volRedShare = bozo::fmul(ctx, s_viewAmbientVolBlend, s_viewAmbientVolRed);
-            const uint32_t f10Value2 = std::bit_cast<uint32_t>(sdata->viewAmbientGreen);
+            const uint32_t baseAmbientGreen = std::bit_cast<uint32_t>(sdata->viewAmbientGreen);
             const uint32_t volGreenShare = bozo::fmul(ctx, s_viewAmbientVolBlend, s_viewAmbientVolGreen);
             const uint32_t s_viewAmbientVolBlue2 = element<&GameData::s_viewAmbientVolBlue>(volBlueAt);
-            const uint32_t keptRed = bozo::fmul(ctx, f9Value, oneMinusBlend);
+            const uint32_t keptRed = bozo::fmul(ctx, baseAmbientRed, oneMinusBlend);
             const uint32_t viewAmbientBlue = sdata->viewAmbientBlue;
-            const uint32_t keptGreen = bozo::fmul(ctx, f10Value2, oneMinusBlend);
+            const uint32_t keptGreen = bozo::fmul(ctx, baseAmbientGreen, oneMinusBlend);
             const uint32_t volBlueShare = bozo::fmul(ctx, s_viewAmbientVolBlend, s_viewAmbientVolBlue2);
             const uint32_t c0_3 = 0x3e99999au; // 0.3f
             const uint32_t keptBlue = bozo::fmul(ctx, viewAmbientBlue, oneMinusBlend);
@@ -1919,11 +1919,11 @@ packetSet:
              // type: vu1Constants Vu1Constants 0x36d8
             const uint32_t mixedBlue = bozo::fadd(ctx, keptBlue, volBlueShare);
              // type: vu1Constants2 Vu1Constants
-            const uint32_t dimRed = bozo::fmul(ctx, f9Value, c0_3);
+            const uint32_t dimRed = bozo::fmul(ctx, baseAmbientRed, c0_3);
             as<Vu1Constants>(0x2336d8u - 0x36d8)->ambientRed = mixedRed;
             const uint32_t dimBlue = bozo::fmul(ctx, viewAmbientBlue2, c0_3);
             as<Vu1Constants>(0x2336d8u - 0x36d8)->ambientGreen = mixedGreen;
-            const uint32_t dimGreen = bozo::fmul(ctx, f10Value2, c0_3);
+            const uint32_t dimGreen = bozo::fmul(ctx, baseAmbientGreen, c0_3);
             as<Vu1Constants>(0x2336d8u - 0x36d8)->ambientBlue = mixedBlue;
             f[0] = volRedShare;
             f[1] = volGreenShare;
@@ -2668,8 +2668,8 @@ rightPlane:
         const uint32_t negHalfWidth = 0 - halfWidth2;
         const uint32_t eyePointAt2 = call.sp() + offsetof(ViewSetFovFrame, eyePoint);
         {
-            const uint32_t f0Value3 = negHalfWidth;
-            const uint32_t negHalfWidthF = bozo::ps2f::fromInt(f0Value3);
+            const uint32_t negHalfWidthInt = negHalfWidth;
+            const uint32_t negHalfWidthF = bozo::ps2f::fromInt(negHalfWidthInt);
             as<ViewSetFovFrame>(call.sp())->pointBZ = 0;
             as<ViewSetFovFrame>(call.sp())->pointBX = negHalfWidthF;
             f[0] = negHalfWidthF;
@@ -2687,10 +2687,10 @@ leftPlane:
         const uint64_t pointBSaved2 = pointB.full();
         const uint32_t negHalfWidth2 = 0 - halfWidth3;
         {
-            const uint32_t f0Value4 = highHalf;
-            heightF = bozo::ps2f::fromInt(f0Value4);
-            const uint32_t f1Value = negHalfWidth2;
-            negHalfWidthF2 = bozo::ps2f::fromInt(f1Value);
+            const uint32_t heightInt = highHalf;
+            heightF = bozo::ps2f::fromInt(heightInt);
+            const uint32_t negHalfWidthInt2 = negHalfWidth2;
+            negHalfWidthF2 = bozo::ps2f::fromInt(negHalfWidthInt2);
             as<ViewSetFovFrame>(call.sp())->pointBY = fovH;
             f[0] = heightF;
             f[1] = negHalfWidthF2;
@@ -2737,8 +2737,8 @@ bottomPlane:
         const uint32_t halfWidth5 = width5 >> 1;
         {
             as<ViewDefRec>(definition + 0x90)->word = std::bit_cast<int32_t>(static_cast<uint32_t>(0));
-            const uint32_t f12Value = halfWidth5;
-            const uint32_t halfWidthF = bozo::ps2f::fromInt(f12Value);
+            const uint32_t halfWidthInt = halfWidth5;
+            const uint32_t halfWidthF = bozo::ps2f::fromInt(halfWidthInt);
             as<ViewDefRec>(definition + 0x98)->word = std::bit_cast<int32_t>(static_cast<uint32_t>(0));
             as<ViewDefRec>(definition + 0x9c)->word = std::bit_cast<int32_t>(static_cast<uint32_t>(0));
             as<ViewDefRec>(definition + 0x94)->word = std::bit_cast<int32_t>(static_cast<uint32_t>(0xbf800000u));
@@ -2766,8 +2766,8 @@ halfAngle:
         const uint32_t halfWidth6 = width6 >> 1;
         {
             const uint32_t halfAngleDeg = bozo::fdiv(ctx, f[0], c3_14159);
-            const uint32_t f1Value3 = halfWidth6;
-            const uint32_t halfWidthF2 = bozo::ps2f::fromInt(f1Value3);
+            const uint32_t halfWidthInt2 = halfWidth6;
+            const uint32_t halfWidthF2 = bozo::ps2f::fromInt(halfWidthInt2);
              // viewClipMats;
              // viewFovMats;
             const uint32_t c0_1 = 0x3dcccccdu; // 0.1f
@@ -2789,15 +2789,15 @@ halfAngle:
         f[19] = f[13];
         const uint32_t highHalf3Plus16 = highHalf3 + 0x10;
         {
-            const uint32_t f1Value4 = highHalf3Plus16;
-            const uint32_t centerYF = bozo::ps2f::fromInt(f1Value4);
+            const uint32_t centerYInt = highHalf3Plus16;
+            const uint32_t centerYF = bozo::ps2f::fromInt(centerYInt);
             sdata->viewDegrees = viewDegrees;
             as<ViewSetFovFrame>(call.sp())->screenCenterY = centerYF;
             const uint32_t f15Value = std::bit_cast<uint32_t>(as<ViewDefRec>(definition + 0x10)->word);
             const uint32_t f16Value = std::bit_cast<uint32_t>(as<ViewDefRec>(definition + 0x14)->word);
-            const uint32_t f12Value2 = std::bit_cast<uint32_t>(as<ViewDefRec>(definition)->word);
+            const uint32_t defFovH = std::bit_cast<uint32_t>(as<ViewDefRec>(definition)->word);
             f[1] = centerYF;
-            f[12] = f12Value2;
+            f[12] = defFovH;
             f[15] = f15Value;
             f[16] = f16Value;
         }

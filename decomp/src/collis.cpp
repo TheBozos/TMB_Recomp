@@ -162,10 +162,10 @@ TMB_ROUTINE(0x11ae70, "collisGetRelativeMass__7VehiclePfT1P7Vehicle", leaf, v0)
     const uint32_t vehicle = call.arg(0);
     // type: a3 Vehicle
     // type: a0 Vehicle
-    const float value = as<Vehicle>(vehicle)->mass;
+    const float ownMass = as<Vehicle>(vehicle)->mass;
     const float otherMass = as<Vehicle>(call.arg(3))->mass;
-    const float f0 = ps2::add(value, otherMass);
-    const float f1 = ps2::div(value, f0);
+    const float f0 = ps2::add(ownMass, otherMass);
+    const float f1 = ps2::div(ownMass, f0);
     const float f2 = ps2::sub(ps2::value(0x3f800000u), f1);
     as<FloatCell>(call.arg(1))->value = std::bit_cast<uint32_t>(static_cast<float>(f1));
     as<FloatCell>(call.arg(2))->value = std::bit_cast<uint32_t>(static_cast<float>(f2));
@@ -292,16 +292,16 @@ TMB_ROUTINE(0x11c040, "collisShouldBeOnTires__7Vehicle", leaf, v0)
 {
     const uint32_t vehicle = call.arg(0);
     // type: a0 Vehicle
-    const float value = std::bit_cast<float>(as<Vehicle>(vehicle)->grip);
-    const bool isSet = ps2::equal(value, ps2::value(0x0u));
+    const float tireGrip = std::bit_cast<float>(as<Vehicle>(vehicle)->grip);
+    const bool isSet = ps2::equal(tireGrip, ps2::value(0x0u));
     if (isSet)
     {
         call.ret(1u);
-        call.retFloat(value);
+        call.retFloat(tireGrip);
 
         // The registers the original leaves.
         call.leave(3, 1u); // v1
-        call.leaveF(0, value);
+        call.leaveF(0, tireGrip);
         call.leaveFBits(1, 0u);
         call.leaveCondition(isSet);
     }
@@ -375,8 +375,8 @@ TMB_ROUTINE(0x11c098, "collisShouldBeOnTop__7Vehicle", leaf, v0)
 {
     const uint32_t vehicle = call.arg(0);
     // type: a0 Vehicle
-    const int32_t value = std::bit_cast<int32_t>(as<Vehicle>(vehicle)->contactMode);
-    const bool isLess = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int32_t>(value - 0x4u))) < 0x2ull;
+    const int32_t curContactMode = std::bit_cast<int32_t>(as<Vehicle>(vehicle)->contactMode);
+    const bool isLess = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int32_t>(curContactMode - 0x4u))) < 0x2ull;
     if (static_cast<int32_t>(static_cast<uint32_t>(isLess)) == 0)
     {
         const float uprightness = std::bit_cast<float>(as<Vehicle>(vehicle)->orientationUpWord8);
@@ -532,12 +532,12 @@ TMB_ROUTINE(0x117b88, "collisCheckDefaultHeight__7VehicleP9_hdResult", calls, no
                 as<HdResult>(hitResult)->pointY = pointY;
                 const uint32_t defaultGroundHeight = fieldAt<&TheGame::defaultGroundHeight>(heightBase + 0x3d78);
                 as<HdResult>(hitResult)->pointZ = defaultGroundHeight;
-                const uint32_t f1Value2 = call.read<uint32_t>(tire + 0x38);
-                const uint32_t depthBelowDefault = bozo::fsub(ctx, defaultGroundHeight, f1Value2);
+                const uint32_t tirePointZ = call.read<uint32_t>(tire + 0x38);
+                const uint32_t depthBelowDefault = bozo::fsub(ctx, defaultGroundHeight, tirePointZ);
                 const uint32_t paddedDepth = bozo::fadd(ctx, depthBelowDefault, f[22]);
                 bozo::fcompare(ctx, bozo::ps2f::lt(paddedDepth, f[21]));
                 f[0] = paddedDepth;
-                f[1] = f1Value2;
+                f[1] = tirePointZ;
             }
             const bool below = bozo::fcond(ctx);
             as<HdResult>(hitResult)->depth = f[0];
@@ -1447,12 +1447,12 @@ TMB_ROUTINE(0x119480, "collisComputeReflection__7VehicleP8_fvectorT1", calls, no
         normalZ = call.read<uint32_t>(normal + 8);
         call.move(a1, a0);
         {
-            const uint32_t f2Value = call.read<uint32_t>(normal);
-            const uint32_t f3Value = call.read<uint32_t>(normal + 4);
+            const uint32_t normalX = call.read<uint32_t>(normal);
+            const uint32_t normalY = call.read<uint32_t>(normal + 4);
             const uint32_t dotNormalZ = bozo::fmul(ctx, dotScale, normalZ);
-            const uint32_t dotNormalX = bozo::fmul(ctx, dotScale, f2Value);
+            const uint32_t dotNormalX = bozo::fmul(ctx, dotScale, normalX);
             const uint32_t travelX2 = as<VehicleCollisComputeReflectionFrame>(sp)->travelX;
-            const uint32_t dotNormalY = bozo::fmul(ctx, dotScale, f3Value);
+            const uint32_t dotNormalY = bozo::fmul(ctx, dotScale, normalY);
             const uint32_t travelY = as<VehicleCollisComputeReflectionFrame>(sp)->travelY;
             const uint32_t pushNormalZ = bozo::fmul(ctx, dotNormalZ, reflectScale);
             const uint32_t travelZ = as<VehicleCollisComputeReflectionFrame>(sp)->travelZ;
@@ -1596,9 +1596,9 @@ TMB_ROUTINE(0x11c318, "collisCar2CarMorph__7Vehicle", calls, none)
         {
             {
                 const uint32_t pushY = as<VehicleCollisCar2CarMorphFrame>(sp)->pushY;
-                const uint32_t f0Value = call.read<uint32_t>(self + 0x3b0);
-                const uint32_t pushHeightRatio = bozo::fdiv(ctx, pushY, f0Value);
-                f[0] = f0Value;
+                const uint32_t frontLength = call.read<uint32_t>(self + 0x3b0);
+                const uint32_t pushHeightRatio = bozo::fdiv(ctx, pushY, frontLength);
+                f[0] = frontLength;
                 f[1] = pushY;
                 heightRatio = pushHeightRatio;
             }
@@ -1861,9 +1861,9 @@ TMB_ROUTINE(0x11c0e0, "collisCalcHitLocation__7VehicleP8_fvector", leaf, none)
         call.leave(at, kHalf);
         {
             const uint32_t half2 = kHalf;
-            const uint32_t f1Value = call.read<uint32_t>(self + pointOffset);
+            const uint32_t cornerHeight = call.read<uint32_t>(self + pointOffset);
             const uint32_t halfBodySize = bozo::fmul(ctx, bodyLength, half2);
-            const uint32_t cornerLimit = bozo::fsub(ctx, f1Value, halfBodySize);
+            const uint32_t cornerLimit = bozo::fsub(ctx, cornerHeight, halfBodySize);
             f[0] = halfBodySize;
             f[1] = cornerLimit;
             f[2] = half2;
@@ -1883,10 +1883,10 @@ TMB_ROUTINE(0x11c0e0, "collisCalcHitLocation__7VehicleP8_fvector", leaf, none)
         {
             const uint32_t sidePoint0X = as<Vehicle>(self)->sidePoint0X;
             const uint32_t quarterWidthAbove = bozo::fmul(ctx, bodyWidth, f[1]);
-            const uint32_t f1Value2 = call.read<uint32_t>(p);
+            const uint32_t pointX = call.read<uint32_t>(p);
             const uint32_t upperFrontEdgeX = bozo::fadd(ctx, sidePoint0X, quarterWidthAbove);
             f[0] = upperFrontEdgeX;
-            f[1] = f1Value2;
+            f[1] = pointX;
             f[2] = quarterWidthAbove;
         }
         if (lt(f[1], f[0]))
@@ -1925,10 +1925,10 @@ TMB_ROUTINE(0x11c0e0, "collisCalcHitLocation__7VehicleP8_fvector", leaf, none)
         {
             const uint32_t sidePoint9X = as<Vehicle>(self)->sidePoint9X;
             const uint32_t quarterWidthBelow = bozo::fmul(ctx, f[2], f[1]);
-            const uint32_t f1Value3 = call.read<uint32_t>(p);
+            const uint32_t pointX2 = call.read<uint32_t>(p);
             const uint32_t lowerFrontEdgeX = bozo::fadd(ctx, sidePoint9X, quarterWidthBelow);
             f[0] = lowerFrontEdgeX;
-            f[1] = f1Value3;
+            f[1] = pointX2;
             f[2] = quarterWidthBelow;
         }
         if (lt(f[1], f[0]))
@@ -2006,7 +2006,7 @@ TMB_ROUTINE(0x11c0e0, "collisCalcHitLocation__7VehicleP8_fvector", leaf, none)
 TMB_ROUTINE(0x11a798, "collisGetOutOfCollisionVolume__7VehicleP8_fvectorf", calls, none)
 {
     uint32_t steppedDepth;
-    uint32_t f1Value;
+    uint32_t dirZ;
     uint32_t clapperHit;
     uint64_t rolledOver;
     uint64_t compareDoubles;
@@ -2059,27 +2059,27 @@ TMB_ROUTINE(0x11a798, "collisGetOutOfCollisionVolume__7VehicleP8_fvectorf", call
         const uint32_t self = vehicle, dir = fvector;
         minDirZ = gp(0x8a5c);
         {
-            const uint32_t f0Value = call.read<uint32_t>(dir);
+            const uint32_t dirX = call.read<uint32_t>(dir);
              // type: self Vehicle
             const uint32_t positionWord = as<Vehicle>(self)->positionWord;
-            const uint32_t pushX = bozo::fmul(ctx, f0Value, pushDistance);
+            const uint32_t pushX = bozo::fmul(ctx, dirX, pushDistance);
             const uint32_t positionWord4 = as<Vehicle>(self)->positionWord4;
             const uint32_t pushedPositionX = bozo::fadd(ctx, positionWord, pushX);
             as<Vehicle>(self)->positionWord = pushedPositionX;
-            const uint32_t f0Value2 = call.read<uint32_t>(dir + 4);
-            const uint32_t pushY = bozo::fmul(ctx, f0Value2, pushDistance);
+            const uint32_t dirY = call.read<uint32_t>(dir + 4);
+            const uint32_t pushY = bozo::fmul(ctx, dirY, pushDistance);
             const uint32_t pushedPositionY = bozo::fadd(ctx, positionWord4, pushY);
             as<Vehicle>(self)->positionWord4 = pushedPositionY;
-            f1Value = call.read<uint32_t>(dir + 8);
-            bozo::fcompare(ctx, bozo::ps2f::lt(minDirZ, f1Value));
+            dirZ = call.read<uint32_t>(dir + 8);
+            bozo::fcompare(ctx, bozo::ps2f::lt(minDirZ, dirZ));
             f[0] = pushY;
-            f[1] = f1Value;
+            f[1] = dirZ;
             f[2] = pushedPositionY;
         }
         if (bozo::fcond(ctx))
         {
             {
-                const uint32_t pushZ = bozo::fmul(ctx, f1Value, pushDistance);
+                const uint32_t pushZ = bozo::fmul(ctx, dirZ, pushDistance);
                 const uint32_t positionWord8 = as<Vehicle>(self)->positionWord8;
                 const uint32_t pushedPositionZ = bozo::fadd(ctx, positionWord8, pushZ);
                 as<Vehicle>(self)->positionWord8 = pushedPositionZ;
@@ -2092,20 +2092,20 @@ TMB_ROUTINE(0x11a798, "collisGetOutOfCollisionVolume__7VehicleP8_fvectorf", call
         if (wide(clapperHit) != 0)
         {
             {
-                const uint32_t f0Value3 = call.read<uint32_t>(dir);
-                const uint32_t f1Value2 = call.read<uint32_t>(self + 0x250);
-                const uint32_t lastPushX = bozo::fmul(ctx, f0Value3, pushDistance);
-                const uint32_t f2Value = call.read<uint32_t>(self + 0x254);
-                const uint32_t f3Value = call.read<uint32_t>(self + 0x258);
-                const uint32_t pushedLastX = bozo::fadd(ctx, f1Value2, lastPushX);
+                const uint32_t dirX2 = call.read<uint32_t>(dir);
+                const uint32_t lastX = call.read<uint32_t>(self + 0x250);
+                const uint32_t lastPushX = bozo::fmul(ctx, dirX2, pushDistance);
+                const uint32_t lastY = call.read<uint32_t>(self + 0x254);
+                const uint32_t lastZ = call.read<uint32_t>(self + 0x258);
+                const uint32_t pushedLastX = bozo::fadd(ctx, lastX, lastPushX);
                 call.write<uint32_t>(self + 0x250, pushedLastX);
-                const uint32_t f0Value4 = call.read<uint32_t>(dir + 4);
-                const uint32_t lastPushY = bozo::fmul(ctx, f0Value4, pushDistance);
-                const uint32_t pushedLastY = bozo::fadd(ctx, f2Value, lastPushY);
+                const uint32_t dirY2 = call.read<uint32_t>(dir + 4);
+                const uint32_t lastPushY = bozo::fmul(ctx, dirY2, pushDistance);
+                const uint32_t pushedLastY = bozo::fadd(ctx, lastY, lastPushY);
                 call.write<uint32_t>(self + 0x254, pushedLastY);
-                const uint32_t f0Value5 = call.read<uint32_t>(dir + 8);
-                const uint32_t lastPushZ = bozo::fmul(ctx, f0Value5, pushDistance);
-                const uint32_t pushedLastZ = bozo::fadd(ctx, f3Value, lastPushZ);
+                const uint32_t dirZ2 = call.read<uint32_t>(dir + 8);
+                const uint32_t lastPushZ = bozo::fmul(ctx, dirZ2, pushDistance);
+                const uint32_t pushedLastZ = bozo::fadd(ctx, lastZ, lastPushZ);
                 call.write<uint32_t>(self + 0x258, pushedLastZ);
                 f[0] = lastPushZ;
                 f[1] = pushedLastX;
@@ -4339,9 +4339,9 @@ lineToOther:
     {
         const uint32_t savedF0 = as<VehicleCollisCalcCar2CarForcesFrame>(call.sp())->savedF0;
         const uint32_t bottomGap = bozo::fsub(ctx, bottomZ, bottomZ2);
-        const uint32_t difference2 = bozo::fsub(ctx, savedF0, bottomGap);
-        as<VehicleCollisCalcCar2CarForcesFrame>(call.sp())->savedF0 = difference2;
-        f[0] = difference2;
+        const uint32_t lineZ = bozo::fsub(ctx, savedF0, bottomGap);
+        as<VehicleCollisCalcCar2CarForcesFrame>(call.sp())->savedF0 = lineZ;
+        f[0] = lineZ;
         f[1] = bottomGap;
     }
     if (call.callGuest(8, kMathfNormalize, kLineNormalized)) return;
@@ -4365,9 +4365,9 @@ lineToThis:
     {
         const uint32_t savedF02 = as<VehicleCollisCalcCar2CarForcesFrame>(call.sp())->savedF0;
         const uint32_t bottomGap2 = bozo::fsub(ctx, bottomZ3, bottomZ4);
-        const uint32_t difference4 = bozo::fsub(ctx, savedF02, bottomGap2);
-        as<VehicleCollisCalcCar2CarForcesFrame>(call.sp())->savedF0 = difference4;
-        f[0] = difference4;
+        const uint32_t reverseLineZ = bozo::fsub(ctx, savedF02, bottomGap2);
+        as<VehicleCollisCalcCar2CarForcesFrame>(call.sp())->savedF0 = reverseLineZ;
+        f[0] = reverseLineZ;
         f[1] = bottomGap2;
     }
     if (call.callGuest(8, kMathfNormalize, kLineBackNormalized)) return;
@@ -4836,8 +4836,8 @@ separate:
                 const uint32_t positionWord4 = as<Vehicle>(self)->positionWord4;
                 const uint32_t thisPushedX = bozo::fadd(ctx, positionWord, thisPushX);
                 as<Vehicle>(self)->positionWord = thisPushedX;
-                const uint32_t f0Value = std::bit_cast<uint32_t>(as<FVector>(fVector)->y);
-                const uint32_t thisPushY = bozo::fmul(ctx, f0Value, thisShare);
+                const uint32_t dirThisY = std::bit_cast<uint32_t>(as<FVector>(fVector)->y);
+                const uint32_t thisPushY = bozo::fmul(ctx, dirThisY, thisShare);
                 const uint32_t thisPushedY = bozo::fadd(ctx, positionWord4, thisPushY);
                 as<Vehicle>(self)->positionWord4 = thisPushedY;
                 f[0] = thisPushY;
@@ -4862,8 +4862,8 @@ separate:
             {
                 const uint32_t testPushedX = bozo::fadd(ctx, testPositionX, testPushX);
                 as<Vehicle>(self)->testPositionX = testPushedX;
-                const uint32_t f0Value2 = std::bit_cast<uint32_t>(as<FVector>(fVector)->x);
-                const uint32_t testPushY = bozo::fmul(ctx, f0Value2, thisTestShare);
+                const uint32_t dirThisX = std::bit_cast<uint32_t>(as<FVector>(fVector)->x);
+                const uint32_t testPushY = bozo::fmul(ctx, dirThisX, thisTestShare);
                 const uint32_t testPushedY = bozo::fadd(ctx, testPositionY, testPushY);
                 as<Vehicle>(self)->testPositionY = testPushedY;
                 f[0] = testPushY;
@@ -4882,8 +4882,8 @@ separate:
             const uint32_t positionWord42 = as<Vehicle>(other)->positionWord4;
             const uint32_t otherPushedX = bozo::fadd(ctx, positionWord2, otherPushX);
             as<Vehicle>(other)->positionWord = otherPushedX;
-            const uint32_t f0Value3 = std::bit_cast<uint32_t>(as<FVector>(otherDirection)->y);
-            const uint32_t otherPushY = bozo::fmul(ctx, f0Value3, otherShare);
+            const uint32_t dirOtherY = std::bit_cast<uint32_t>(as<FVector>(otherDirection)->y);
+            const uint32_t otherPushY = bozo::fmul(ctx, dirOtherY, otherShare);
             const uint32_t otherPushedY = bozo::fadd(ctx, positionWord42, otherPushY);
             as<Vehicle>(other)->positionWord4 = otherPushedY;
             f[0] = otherPushY;
@@ -4995,7 +4995,7 @@ TMB_ROUTINE(0x117470, "collisCheapTires__7Vehicle", calls, none)
     const RegVar tireRecord{call, s2}; // s2, role 1
     const RegVar tireOnGround{call, s3}; // s3
     uint32_t tire0AtSaved = call.reg(s2); // what s2 holds (a resume re-enters here)
-    uint32_t result = tireOnGround; // what s3 holds (a resume re-enters here)
+    uint32_t groundResult = tireOnGround; // what s3 holds (a resume re-enters here)
     uint32_t vehicleSaved = call.reg(s1); // what s1 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
@@ -5058,7 +5058,7 @@ TMB_ROUTINE(0x117470, "collisCheapTires__7Vehicle", calls, none)
         tireRecord = tire0At;
         tire0AtSaved = tireRecord;
         tireOnGround = 1;
-        result = tireOnGround;
+        groundResult = tireOnGround;
     }
     if (call.callGuest(8, kHdHatTest, kGround)) return;
 ground:
@@ -5084,7 +5084,7 @@ slopeChecked:
     if (drivable.full() == 0)
     {
         tireOnGround = 0;
-        result = tireOnGround;
+        groundResult = tireOnGround;
     }
     else
     {
@@ -5139,7 +5139,7 @@ slopeChecked:
             goto onGround;
         }
         tireOnGround = 0;
-        result = tireOnGround;
+        groundResult = tireOnGround;
     }
 onGround:
     as<Vehicle>(vehicleSaved)->tiresInAir = 0;
@@ -5155,16 +5155,16 @@ falling:
     {
         if (call.callGuest(8, kTireInitializeFreeFall, kFallStarted, {argIn64(a0, thisCar.full()), argIn64(a1, tireRecord.full())})) return;
     fallStarted:
-        as<Vehicle>(vehicleSaved)->falling = result;
-        as<Vehicle>(vehicleSaved)->airborne = result;
-        as<Vehicle>(vehicleSaved)->drifting = result;
+        as<Vehicle>(vehicleSaved)->falling = groundResult;
+        as<Vehicle>(vehicleSaved)->airborne = groundResult;
+        as<Vehicle>(vehicleSaved)->drifting = groundResult;
         call.leave(v1, as<Vehicle>(vehicleSaved)->frameTime);
     }
     call.leave(v0, 4);
     {
         const uint32_t fallTime = element<&Vehicle::tires>(tire0AtSaved).fallTime;
-        const uint32_t f1Value = call.reg(v1);
-        const uint32_t frameStepFloat = bozo::ps2f::fromInt(f1Value);
+        const uint32_t frameStepInt = call.reg(v1);
+        const uint32_t frameStepFloat = bozo::ps2f::fromInt(frameStepInt);
         const uint32_t deltaZ = element<&Vehicle::tires>(tire0AtSaved).deltaZ;
         as<Vehicle>(vehicleSaved)->tiresInAir = 4u;
         const uint32_t grownFallTime = bozo::fadd(ctx, fallTime, frameStepFloat);
@@ -5224,8 +5224,8 @@ falling:
     }
 fallFromRest:
     {
-        const uint32_t f0Value = call.reg(v1);
-        const uint32_t restStepFloat = bozo::ps2f::fromInt(f0Value);
+        const uint32_t restStepInt = call.reg(v1);
+        const uint32_t restStepFloat = bozo::ps2f::fromInt(restStepInt);
         fallTime2 = element<&Vehicle::tires>(tire0AtSaved).fallTime;
         grip = as<Vehicle>(vehicleSaved)->grip;
         cminus16_1 = 0xc180cccdu; // -16.1f
@@ -5349,7 +5349,7 @@ TMB_ROUTINE(0x11a488, "collisAxleSmash__7VehicleP7VehicleP9_hdResult", calls, no
     uint32_t sparkZ2;
     uint32_t sparkZ3;
     uint32_t cornerLength;
-    uint32_t f6Value;
+    uint32_t distToOther;
     uint32_t axleStance;
     uint32_t axleSmashArmed;
     uint32_t state;
@@ -5476,12 +5476,12 @@ tire:
     tireDistance:
         {
             cornerLength = as<Vehicle>(other)->cornerLength;
-            f6Value = tireDist;
+            distToOther = tireDist;
             const uint32_t twiceCornerLength = bozo::fadd(ctx, cornerLength, cornerLength);
-            bozo::fcompare(ctx, bozo::ps2f::lt(f6Value, twiceCornerLength));
+            bozo::fcompare(ctx, bozo::ps2f::lt(distToOther, twiceCornerLength));
             f[0] = twiceCornerLength;
             f[5] = cornerLength;
-            f[6] = f6Value;
+            f[6] = distToOther;
         }
         if (!bozo::fcond(ctx))
         {
@@ -5496,18 +5496,18 @@ tire:
                 const uint32_t bodyHeight = bozo::fsub(ctx, topHeightMid, bottomZ);
                 const uint32_t positionWord8 = as<Vehicle>(other)->positionWord8;
                 const uint32_t bottomGap = bozo::fsub(ctx, bottomZ, bottomZ2);
-                const uint32_t f4Value = std::bit_cast<uint32_t>(as<FVector>(fVector)->z);
-                const uint32_t scaledHeight = bozo::fmul(ctx, bodyHeight, f6Value);
+                const uint32_t tirePosZ = std::bit_cast<uint32_t>(as<FVector>(fVector)->z);
+                const uint32_t scaledHeight = bozo::fmul(ctx, bodyHeight, distToOther);
                 const uint32_t alignedZ = bozo::fadd(ctx, positionWord8, bottomGap);
                 const uint32_t heightAlongCorner = bozo::fdiv(ctx, scaledHeight, cornerLength);
                 const uint32_t heightLeft = bozo::fsub(ctx, bodyHeight, heightAlongCorner);
                 const uint32_t axleTopZ = bozo::fadd(ctx, alignedZ, heightLeft);
-                bozo::fcompare(ctx, bozo::ps2f::lt(f4Value, axleTopZ));
+                bozo::fcompare(ctx, bozo::ps2f::lt(tirePosZ, axleTopZ));
                 f[0] = axleTopZ;
                 f[1] = heightLeft;
                 f[2] = bottomGap;
                 f[3] = alignedZ;
-                f[4] = f4Value;
+                f[4] = tirePosZ;
             }
             if (bozo::fcond(ctx))
             {
@@ -5637,25 +5637,25 @@ sparkPoint:
 sparkX:
     {
         const uint32_t sparkX2 = as<VehicleCollisAxleSmashFrame>(call.sp())->sparkX;
-        const uint32_t f12Value = minusThree;
-        const uint32_t f13Value = plusThree;
+        const uint32_t jitterMin = minusThree;
+        const uint32_t jitterMax = plusThree;
         const uint32_t jitteredSparkX = bozo::fadd(ctx, sparkX2, jitterX);
         as<VehicleCollisAxleSmashFrame>(call.sp())->sparkX = jitteredSparkX;
         f[1] = jitteredSparkX;
-        f[12] = f12Value;
-        f[13] = f13Value;
+        f[12] = jitterMin;
+        f[13] = jitterMax;
     }
     if (call.callGuest(8, kMathfRandf, kSparkY)) return;
 sparkY:
     {
         const uint32_t sparkY2 = as<VehicleCollisAxleSmashFrame>(call.sp())->sparkY;
-        const uint32_t f12Value2 = minusThree;
-        const uint32_t f13Value2 = plusThree;
+        const uint32_t jitterMin2 = minusThree;
+        const uint32_t jitterMax2 = plusThree;
         const uint32_t jitteredSparkY = bozo::fadd(ctx, sparkY2, jitterY);
         as<VehicleCollisAxleSmashFrame>(call.sp())->sparkY = jitteredSparkY;
         f[1] = jitteredSparkY;
-        f[12] = f12Value2;
-        f[13] = f13Value2;
+        f[12] = jitterMin2;
+        f[13] = jitterMax2;
     }
     if (call.callGuest(8, kMathfRandf, kSparkZ)) return;
 sparkZ:
@@ -6261,14 +6261,14 @@ point600:
     call.leave(a0, self + 0x610);
     {
         const uint32_t sidePoint0X = as<Vehicle>(self)->sidePoint0X;
-        const uint32_t f14Value = zero;
+        const uint32_t sideZ = zero;
         const uint32_t thirdWidth = bozo::fmul(ctx, bodyWidth6, oneThird);
         const uint32_t bodyFrontY = as<Vehicle>(self)->bodyFrontY;
         const uint32_t thirdPointX = bozo::fadd(ctx, sidePoint0X, thirdWidth);
         f[0] = sidePoint0X;
         pointX = thirdPointX;
         pointY = bodyFrontY;
-        pointZ = f14Value;
+        pointZ = sideZ;
     }
     if (call.callGuest(8, kMathfSetFVector, kPoint610)) return;
 point610:
@@ -6276,14 +6276,14 @@ point610:
     call.leave(a0, self + 0x620);
     {
         const uint32_t sidePoint0X2 = as<Vehicle>(self)->sidePoint0X;
-        const uint32_t f14Value2 = zero;
+        const uint32_t sideZ2 = zero;
         const uint32_t twoThirdsWidth = bozo::fmul(ctx, bodyWidth7, twoThirds);
         const uint32_t bodyFrontY2 = as<Vehicle>(self)->bodyFrontY;
         const uint32_t twoThirdsPointX = bozo::fadd(ctx, sidePoint0X2, twoThirdsWidth);
         f[0] = sidePoint0X2;
         pointX = twoThirdsPointX;
         pointY = bodyFrontY2;
-        pointZ = f14Value2;
+        pointZ = sideZ2;
     }
     if (call.callGuest(8, kMathfSetFVector, kPoint620)) return;
 point620:
@@ -6299,7 +6299,7 @@ point630:
     call.leave(a0, self + 0x640);
     {
         const uint32_t bodyRearY = as<Vehicle>(self)->bodyRearY;
-        const uint32_t f14Value3 = zero;
+        const uint32_t sideZ3 = zero;
         const uint32_t bodyWidth = as<Vehicle>(self)->bodyWidth;
         const uint32_t bodyLength = bozo::fsub(ctx, bodyFrontY3, bodyRearY);
         const uint32_t scaledWidthX = bozo::fmul(ctx, bodyWidth, f[20]);
@@ -6307,7 +6307,7 @@ point630:
         const uint32_t thirdPointY = bozo::fsub(ctx, bodyFrontY3, thirdLength);
         pointX = scaledWidthX;
         pointY = thirdPointY;
-        pointZ = f14Value3;
+        pointZ = sideZ3;
     }
     if (call.callGuest(8, kMathfSetFVector, kPoint640)) return;
 point640:
@@ -6316,7 +6316,7 @@ point640:
     call.leave(a0, self + 0x650);
     {
         const uint32_t bodyRearY2 = as<Vehicle>(self)->bodyRearY;
-        const uint32_t f14Value4 = zero;
+        const uint32_t sideZ4 = zero;
         const uint32_t bodyWidth2 = as<Vehicle>(self)->bodyWidth;
         const uint32_t bodyLength2 = bozo::fsub(ctx, bodyFrontY4, bodyRearY2);
         const uint32_t scaledWidthX2 = bozo::fmul(ctx, bodyWidth2, f[20]);
@@ -6324,7 +6324,7 @@ point640:
         const uint32_t twoThirdsPointY = bozo::fsub(ctx, bodyFrontY4, twoThirdsLength);
         pointX = scaledWidthX2;
         pointY = twoThirdsPointY;
-        pointZ = f14Value4;
+        pointZ = sideZ4;
     }
     if (call.callGuest(8, kMathfSetFVector, kPoint650)) return;
 point650:
@@ -6339,14 +6339,14 @@ point660:
     call.leave(a0, self + 0x670);
     {
         const uint32_t sidePoint6X = as<Vehicle>(self)->sidePoint6X;
-        const uint32_t f14Value5 = zero;
+        const uint32_t sideZ5 = zero;
         const uint32_t thirdWidth2 = bozo::fmul(ctx, bodyWidth10, oneThird);
         const uint32_t bodyRearY3 = as<Vehicle>(self)->bodyRearY;
         const uint32_t rightThirdX = bozo::fsub(ctx, sidePoint6X, thirdWidth2);
         f[0] = sidePoint6X;
         pointX = rightThirdX;
         pointY = bodyRearY3;
-        pointZ = f14Value5;
+        pointZ = sideZ5;
     }
     if (call.callGuest(8, kMathfSetFVector, kPoint670)) return;
 point670:
@@ -6354,14 +6354,14 @@ point670:
     call.leave(a0, self + 0x680);
     {
         const uint32_t sidePoint6X2 = as<Vehicle>(self)->sidePoint6X;
-        const uint32_t f14Value6 = zero;
+        const uint32_t sideZ6 = zero;
         const uint32_t twoThirdsWidth2 = bozo::fmul(ctx, bodyWidth11, twoThirds);
         const uint32_t bodyRearY4 = as<Vehicle>(self)->bodyRearY;
         const uint32_t rightTwoThirdsX = bozo::fsub(ctx, sidePoint6X2, twoThirdsWidth2);
         f[0] = sidePoint6X2;
         pointX = rightTwoThirdsX;
         pointY = bodyRearY4;
-        pointZ = f14Value6;
+        pointZ = sideZ6;
     }
     if (call.callGuest(8, kMathfSetFVector, kPoint680)) return;
 point680:
@@ -6378,16 +6378,16 @@ point690:
     call.leave(a0, self + 0x6a0);
     {
         const uint32_t bodyRearY5 = as<Vehicle>(self)->bodyRearY;
-        const uint32_t f14Value7 = zero;
+        const uint32_t sideZ7 = zero;
         const uint32_t bodyWidth3 = as<Vehicle>(self)->bodyWidth;
         const uint32_t bodyLength3 = bozo::fsub(ctx, bodyFrontY5, bodyRearY5);
-        const uint32_t f12Value7 = bodyWidth3 ^ 0x80000000;
+        const uint32_t negWidth = bodyWidth3 ^ 0x80000000;
         const uint32_t twoThirdsLength2 = bozo::fmul(ctx, bodyLength3, twoThirds);
-        const uint32_t scaledWidthX3 = bozo::fmul(ctx, f12Value7, f[20]);
+        const uint32_t scaledWidthX3 = bozo::fmul(ctx, negWidth, f[20]);
         const uint32_t twoThirdsPointY2 = bozo::fsub(ctx, bodyFrontY5, twoThirdsLength2);
         pointX = scaledWidthX3;
         pointY = twoThirdsPointY2;
-        pointZ = f14Value7;
+        pointZ = sideZ7;
     }
     if (call.callGuest(8, kMathfSetFVector, kPoint6a0)) return;
 point6a0:
@@ -6396,16 +6396,16 @@ point6a0:
     call.leave(a0, self + 0x6b0);
     {
         const uint32_t bodyRearY6 = as<Vehicle>(self)->bodyRearY;
-        const uint32_t f14Value8 = zero;
+        const uint32_t sideZ8 = zero;
         const uint32_t bodyWidth4 = as<Vehicle>(self)->bodyWidth;
         const uint32_t bodyLength4 = bozo::fsub(ctx, bodyFrontY6, bodyRearY6);
-        const uint32_t f12Value8 = bodyWidth4 ^ 0x80000000;
+        const uint32_t negWidth2 = bodyWidth4 ^ 0x80000000;
         const uint32_t thirdLength2 = bozo::fmul(ctx, bodyLength4, oneThird);
-        const uint32_t scaledWidthX4 = bozo::fmul(ctx, f12Value8, f[20]);
+        const uint32_t scaledWidthX4 = bozo::fmul(ctx, negWidth2, f[20]);
         const uint32_t thirdPointY2 = bozo::fsub(ctx, bodyFrontY6, thirdLength2);
         pointX = scaledWidthX4;
         pointY = thirdPointY2;
-        pointZ = f14Value8;
+        pointZ = sideZ8;
     }
     if (call.callGuest(8, kMathfSetFVector, kPoint6b0)) return;
 point6b0:
@@ -8861,8 +8861,8 @@ intoWall:
         goto reloadState;
     {
         {
-            const uint32_t f0Value = call.reg(v1);
-            const uint32_t slowFactorFloat = bozo::ps2f::fromInt(f0Value);
+            const uint32_t slowFactorInt = call.reg(v1);
+            const uint32_t slowFactorFloat = bozo::ps2f::fromInt(slowFactorInt);
             padDriveByte = as<Vehicle>(vehicleSaved)->padDriveByte;
             const uint32_t slowSpeedScaled = bozo::fmul(ctx, slowSpeed, slowFactorFloat);
             const uint32_t slowSpeedStep = bozo::fdiv(ctx, slowSpeedScaled, 0x42f00000u);
@@ -8925,8 +8925,8 @@ sideRumble:
         {
             const uint32_t turnedNormalX2 = as<VehicleCollisReflectOffCollisionFrame>(call.sp())->turnedNormalX;
             const uint32_t scaledSpeedRatio = bozo::fmul(ctx, f[3], 0x437f0000u);
-            const uint32_t f0Value2 = turnedNormalX2 & 0x7FFFFFFFu;
-            const uint32_t sideRumbleScaled = bozo::fmul(ctx, scaledSpeedRatio, f0Value2);
+            const uint32_t absTurnedNormalX = turnedNormalX2 & 0x7FFFFFFFu;
+            const uint32_t sideRumbleScaled = bozo::fmul(ctx, scaledSpeedRatio, absTurnedNormalX);
             sideStrengthInt = bozo::ps2f::toInt(sideRumbleScaled);
             f[0] = sideStrengthInt;
             f[1] = sideRumbleScaled;
@@ -9094,10 +9094,10 @@ spinFound:
         goto turn;
     {
         const uint32_t c0_15 = 0x3e19999au; // 0.15f
-        const uint32_t f0Value5 = turnedX & 0x7FFFFFFFu;
+        const uint32_t absTurnedSideX = turnedX & 0x7FFFFFFFu;
         const uint32_t c0_8 = 0x3f4ccccdu; // 0.8f
         const uint32_t spinFactor = as<Vehicle>(vehicleSaved)->spinFactor;
-        const uint32_t turnedSpin = bozo::fmul(ctx, f0Value5, c0_15);
+        const uint32_t turnedSpin = bozo::fmul(ctx, absTurnedSideX, c0_15);
         const uint32_t spinThreshold = bozo::fadd(ctx, turnedSpin, c0_8);
         bozo::fcompare(ctx, bozo::ps2f::lt(spinFactor, spinThreshold));
         f[0] = spinThreshold;
@@ -9284,8 +9284,8 @@ damageScale:
             goto checkDamage;
         }
         {
-            const uint32_t f0Value6 = f[1] & 0x7FFFFFFFu;
-            const uint32_t halfNormalY = bozo::fmul(ctx, f0Value6, 0x3f000000u);
+            const uint32_t absNormalY = f[1] & 0x7FFFFFFFu;
+            const uint32_t halfNormalY = bozo::fmul(ctx, absNormalY, 0x3f000000u);
             const uint32_t raisedDamageFactor = bozo::fadd(ctx, f[2], halfNormalY);
             f[0] = halfNormalY;
             f[1] = 0x3f000000u;
@@ -9939,8 +9939,8 @@ spinNegative:
     {
         const uint32_t speedRatio3 = as<Vehicle>(car)->speedRatio;
         const uint32_t spinStep3 = bozo::fmul(ctx, f[0], speedRatio3);
-        const uint32_t f0Value = spinStep3 ^ 0x80000000;
-        f[0] = f0Value;
+        const uint32_t negSpinStep = spinStep3 ^ 0x80000000;
+        f[0] = negSpinStep;
         f[1] = speedRatio3;
     }
 spinSet:
@@ -10502,8 +10502,8 @@ finalResult:
             spinRightBackward:
                 call.leave(at, 0x40400000); // 3.0f
                 {
-                    const uint32_t f0Value2 = f[0] ^ 0x80000000;
-                    const uint32_t spinRightRate = bozo::fmul(ctx, f0Value2, 0x40400000u);
+                    const uint32_t negSpinRate = f[0] ^ 0x80000000;
+                    const uint32_t spinRightRate = bozo::fmul(ctx, negSpinRate, 0x40400000u);
                     f[0] = spinRightRate;
                     f[1] = 0x40400000u;
                 }
@@ -10569,12 +10569,12 @@ divide:
             const uint32_t normalOut3 = as<VehicleCollisAverageEnvironmentCollisionsFrame>(call.sp())->normalOut;
             {
                 const uint32_t invHitCount = bozo::fdiv(ctx, 0x3f800000u, hitCount);
-                const uint32_t f2Value = std::bit_cast<uint32_t>(as<FVector>(normalOut3)->x);
-                const uint32_t f1Value = std::bit_cast<uint32_t>(as<FVector>(normalOut3)->y);
-                const uint32_t f0Value3 = std::bit_cast<uint32_t>(as<FVector>(normalOut3)->z);
-                const uint32_t averageOutZ = bozo::fmul(ctx, f0Value3, invHitCount);
-                const uint32_t averageOutX = bozo::fmul(ctx, f2Value, invHitCount);
-                const uint32_t averageOutY = bozo::fmul(ctx, f1Value, invHitCount);
+                const uint32_t normalSumX = std::bit_cast<uint32_t>(as<FVector>(normalOut3)->x);
+                const uint32_t normalSumY = std::bit_cast<uint32_t>(as<FVector>(normalOut3)->y);
+                const uint32_t normalSumZ = std::bit_cast<uint32_t>(as<FVector>(normalOut3)->z);
+                const uint32_t averageOutZ = bozo::fmul(ctx, normalSumZ, invHitCount);
+                const uint32_t averageOutX = bozo::fmul(ctx, normalSumX, invHitCount);
+                const uint32_t averageOutY = bozo::fmul(ctx, normalSumY, invHitCount);
                 as<FVector>(normalOut3)->z = std::bit_cast<float>(static_cast<uint32_t>(averageOutZ));
                 as<FVector>(normalOut3)->x = std::bit_cast<float>(static_cast<uint32_t>(averageOutX));
                 as<FVector>(normalOut3)->y = std::bit_cast<float>(static_cast<uint32_t>(averageOutY));
@@ -10612,9 +10612,9 @@ modelPosition:
             const uint32_t paddedDepthX = bozo::fadd(ctx, outDepth, 0x40000000u);
             testPositionX = as<Vehicle>(car)->testPositionX;
              // type: normalOut4 FVector
-            const uint32_t f2Value2 = std::bit_cast<uint32_t>(as<FVector>(normalOut4)->x);
+            const uint32_t avgNormalX = std::bit_cast<uint32_t>(as<FVector>(normalOut4)->x);
             testPositionY = as<Vehicle>(car)->testPositionY;
-            const uint32_t pushOutX = bozo::fmul(ctx, f2Value2, paddedDepthX);
+            const uint32_t pushOutX = bozo::fmul(ctx, avgNormalX, paddedDepthX);
             testPositionZ = as<Vehicle>(car)->testPositionZ;
             f[2] = pushOutX;
         }
@@ -10624,15 +10624,15 @@ modelPosition:
         {
             as<Vehicle>(car)->testPositionX = newTestX;
             const uint32_t outDepthY = as<FloatCell>(floatCell)->value;
-            const uint32_t f1Value2 = std::bit_cast<uint32_t>(as<FVector>(normalOut4)->y);
+            const uint32_t avgNormalY = std::bit_cast<uint32_t>(as<FVector>(normalOut4)->y);
             const uint32_t paddedDepthY = bozo::fadd(ctx, outDepthY, 0x40000000u);
-            const uint32_t pushOutY = bozo::fmul(ctx, f1Value2, paddedDepthY);
+            const uint32_t pushOutY = bozo::fmul(ctx, avgNormalY, paddedDepthY);
             const uint32_t newTestY = bozo::fadd(ctx, testPositionY, pushOutY);
             as<Vehicle>(car)->testPositionY = newTestY;
             const uint32_t outDepthZ = as<FloatCell>(floatCell)->value;
-            const uint32_t f1Value3 = std::bit_cast<uint32_t>(as<FVector>(normalOut4)->z);
+            const uint32_t avgNormalZ = std::bit_cast<uint32_t>(as<FVector>(normalOut4)->z);
             const uint32_t paddedDepthZ = bozo::fadd(ctx, outDepthZ, 0x40000000u);
-            const uint32_t pushOutZ = bozo::fmul(ctx, f1Value3, paddedDepthZ);
+            const uint32_t pushOutZ = bozo::fmul(ctx, avgNormalZ, paddedDepthZ);
             const uint32_t newTestZ = bozo::fadd(ctx, testPositionZ, pushOutZ);
             as<Vehicle>(car)->testPositionZ = newTestZ;
             f[0] = paddedDepthZ;
@@ -11373,12 +11373,12 @@ onTiresTested:
             bodyWidth2 = as<Vehicle>(self)->bodyWidth;
             const uint32_t vector = self + 0x830;
             {
-                const uint32_t f12Value = bodyWidth2 ^ 0x80000000;
+                const uint32_t negWidth = bodyWidth2 ^ 0x80000000;
                 const uint32_t bottomZ = as<Vehicle>(self)->bottomZ;
                 const uint32_t bodyHeight = as<Vehicle>(self)->bodyHeight;
                 const uint32_t bodyFrontY = as<Vehicle>(self)->bodyFrontY;
                 const uint32_t raisedBottomZ = bozo::fadd(ctx, bottomZ, bodyHeight);
-                const uint32_t hitPointX = bozo::fmul(ctx, f12Value, 0x3f000000u);
+                const uint32_t hitPointX = bozo::fmul(ctx, negWidth, 0x3f000000u);
                 f[0] = bottomZ;
                 vectorX = hitPointX;
                 vectorY = bodyFrontY;
@@ -11425,11 +11425,11 @@ onTiresTested:
         call.leave(a0, self + 0x860);
         {
             const uint32_t bottomZ4 = as<Vehicle>(self)->bottomZ;
-            const uint32_t f12Value2 = bodyWidth5 ^ 0x80000000;
+            const uint32_t negWidth2 = bodyWidth5 ^ 0x80000000;
             const uint32_t bodyHeight4 = as<Vehicle>(self)->bodyHeight;
             const uint32_t bodyRearY2 = as<Vehicle>(self)->bodyRearY;
             const uint32_t raisedBottomZ4 = bozo::fadd(ctx, bottomZ4, bodyHeight4);
-            const uint32_t hitPointX4 = bozo::fmul(ctx, f12Value2, f[20]);
+            const uint32_t hitPointX4 = bozo::fmul(ctx, negWidth2, f[20]);
             f[0] = bottomZ4;
             vectorX = hitPointX4;
             vectorY = bodyRearY2;
@@ -11541,11 +11541,11 @@ onTiresTested:
             call.leave(a0, self + 0x840);
             {
                 const uint32_t topHeightFront2 = as<Vehicle>(self)->topHeightFront;
-                const uint32_t f12Value3 = bodyWidth7 ^ 0x80000000;
+                const uint32_t negWidth3 = bodyWidth7 ^ 0x80000000;
                 const uint32_t bodyHeight6 = as<Vehicle>(self)->bodyHeight;
                 const uint32_t bodyFrontY4 = as<Vehicle>(self)->bodyFrontY;
                 const uint32_t loweredTopZ2 = bozo::fsub(ctx, topHeightFront2, bodyHeight6);
-                const uint32_t hitPointX6 = bozo::fmul(ctx, f12Value3, f[20]);
+                const uint32_t hitPointX6 = bozo::fmul(ctx, negWidth3, f[20]);
                 f[0] = topHeightFront2;
                 vectorX = hitPointX6;
                 vectorY = bodyFrontY4;
@@ -11557,11 +11557,11 @@ onTiresTested:
             call.leave(a0, self + 0x850);
             {
                 const uint32_t topHeightRear = as<Vehicle>(self)->topHeightRear;
-                const uint32_t f12Value4 = bodyWidth8 ^ 0x80000000;
+                const uint32_t negWidth4 = bodyWidth8 ^ 0x80000000;
                 const uint32_t bodyHeight7 = as<Vehicle>(self)->bodyHeight;
                 const uint32_t bodyRearY3 = as<Vehicle>(self)->bodyRearY;
                 const uint32_t loweredTopZ3 = bozo::fsub(ctx, topHeightRear, bodyHeight7);
-                const uint32_t hitPointX7 = bozo::fmul(ctx, f12Value4, f[20]);
+                const uint32_t hitPointX7 = bozo::fmul(ctx, negWidth4, f[20]);
                 f[0] = topHeightRear;
                 vectorX = hitPointX7;
                 vectorY = bodyRearY3;
@@ -11650,12 +11650,12 @@ onTiresTested:
                 bodyWidth10 = as<Vehicle>(self)->bodyWidth;
                 const uint32_t vector2 = self + 0x830;
                 {
-                    const uint32_t f12Value5 = bodyWidth10 ^ 0x80000000;
+                    const uint32_t negWidth5 = bodyWidth10 ^ 0x80000000;
                     const uint32_t bodyFrontY5 = as<Vehicle>(self)->bodyFrontY;
                     const uint32_t bodyHeight9 = as<Vehicle>(self)->bodyHeight;
                     const uint32_t topHeightFront3 = as<Vehicle>(self)->topHeightFront;
                     const uint32_t insetFrontY = bozo::fsub(ctx, bodyFrontY5, bodyHeight9);
-                    const uint32_t hitPointX9 = bozo::fmul(ctx, f12Value5, 0x3f000000u);
+                    const uint32_t hitPointX9 = bozo::fmul(ctx, negWidth5, 0x3f000000u);
                     f[0] = bodyFrontY5;
                     vectorX = hitPointX9;
                     vectorY = insetFrontY;
@@ -11702,11 +11702,11 @@ onTiresTested:
             call.leave(a0, self + 0x860);
             {
                 const uint32_t bodyFrontY8 = as<Vehicle>(self)->bodyFrontY;
-                const uint32_t f12Value6 = bodyWidth13 ^ 0x80000000;
+                const uint32_t negWidth6 = bodyWidth13 ^ 0x80000000;
                 const uint32_t bodyHeight12 = as<Vehicle>(self)->bodyHeight;
                 const uint32_t bottomZ6 = as<Vehicle>(self)->bottomZ;
                 const uint32_t insetFrontY4 = bozo::fsub(ctx, bodyFrontY8, bodyHeight12);
-                const uint32_t hitPointX12 = bozo::fmul(ctx, f12Value6, f[20]);
+                const uint32_t hitPointX12 = bozo::fmul(ctx, negWidth6, f[20]);
                 f[0] = bodyFrontY8;
                 vectorX = hitPointX12;
                 vectorY = insetFrontY4;
@@ -11758,17 +11758,17 @@ onTiresTested:
             bodyWidth14 = as<Vehicle>(self)->bodyWidth;
             const uint32_t vector3 = self + 0x830;
             {
-                const uint32_t f12Value7 = bodyWidth14 ^ 0x80000000;
+                const uint32_t negWidth7 = bodyWidth14 ^ 0x80000000;
                 const uint32_t bodyRearY5 = as<Vehicle>(self)->bodyRearY;
                 const uint32_t bodyHeight13 = as<Vehicle>(self)->bodyHeight;
                 const uint32_t bottomZ7 = as<Vehicle>(self)->bottomZ;
                 const uint32_t insetRearY = bozo::fadd(ctx, bodyRearY5, bodyHeight13);
-                const uint32_t hitPointX13 = bozo::fmul(ctx, f12Value7, 0x3f000000u);
-                const uint32_t f14Value = bottomZ7 ^ 0x80000000;
+                const uint32_t hitPointX13 = bozo::fmul(ctx, negWidth7, 0x3f000000u);
+                const uint32_t negBottomZ = bottomZ7 ^ 0x80000000;
                 f[0] = bodyRearY5;
                 vectorX = hitPointX13;
                 vectorY = insetRearY;
-                vectorZ = f14Value;
+                vectorZ = negBottomZ;
                 f[20] = 0x3f000000u;
                 f[21] = 0u;
                 f[22] = 0x40800000u;
@@ -11785,11 +11785,11 @@ onTiresTested:
             const uint32_t hitPointX14 = bozo::fmul(ctx, bodyWidth15, f[20]);
             const uint32_t bottomZ8 = as<Vehicle>(self)->bottomZ;
             const uint32_t insetRearY2 = bozo::fadd(ctx, bodyRearY6, bodyHeight14);
-            const uint32_t f14Value2 = bottomZ8 ^ 0x80000000;
+            const uint32_t negBottomZ2 = bottomZ8 ^ 0x80000000;
             f[0] = bodyRearY6;
             vectorX = hitPointX14;
             vectorY = insetRearY2;
-            vectorZ = f14Value2;
+            vectorZ = negBottomZ2;
         }
         if (call.callGuest(8, kMathfSetFVector, kNoseUpSet840)) return;
     noseUpSet840:
@@ -11801,11 +11801,11 @@ onTiresTested:
             const uint32_t hitPointX15 = bozo::fmul(ctx, bodyWidth16, f[20]);
             const uint32_t topHeightRear3 = as<Vehicle>(self)->topHeightRear;
             const uint32_t insetRearY3 = bozo::fadd(ctx, bodyRearY7, bodyHeight15);
-            const uint32_t f14Value3 = topHeightRear3 ^ 0x80000000;
+            const uint32_t negTopRear = topHeightRear3 ^ 0x80000000;
             f[0] = bodyRearY7;
             vectorX = hitPointX15;
             vectorY = insetRearY3;
-            vectorZ = f14Value3;
+            vectorZ = negTopRear;
         }
         if (call.callGuest(8, kMathfSetFVector, kNoseUpSet850)) return;
     noseUpSet850:
@@ -11813,16 +11813,16 @@ onTiresTested:
         call.leave(a0, self + 0x860);
         {
             const uint32_t bodyRearY8 = as<Vehicle>(self)->bodyRearY;
-            const uint32_t f12Value8 = bodyWidth17 ^ 0x80000000;
+            const uint32_t negWidth8 = bodyWidth17 ^ 0x80000000;
             const uint32_t bodyHeight16 = as<Vehicle>(self)->bodyHeight;
             const uint32_t topHeightRear4 = as<Vehicle>(self)->topHeightRear;
             const uint32_t insetRearY4 = bozo::fadd(ctx, bodyRearY8, bodyHeight16);
-            const uint32_t hitPointX16 = bozo::fmul(ctx, f12Value8, f[20]);
-            const uint32_t f14Value4 = topHeightRear4 ^ 0x80000000;
+            const uint32_t hitPointX16 = bozo::fmul(ctx, negWidth8, f[20]);
+            const uint32_t negTopRear2 = topHeightRear4 ^ 0x80000000;
             f[0] = bodyRearY8;
             vectorX = hitPointX16;
             vectorY = insetRearY4;
-            vectorZ = f14Value4;
+            vectorZ = negTopRear2;
         }
         if (call.callGuest(8, kMathfSetFVector, kNoseUpSet860)) return;
     noseUpSet860:
@@ -11913,12 +11913,12 @@ sideAxisTurned:
                 const uint32_t sideWidth = bozo::fmul(ctx, bodyWidth, 0x3f000000u);
                 const uint32_t bottomZ9 = as<Vehicle>(self)->bottomZ;
                 const uint32_t bodyFrontY9 = as<Vehicle>(self)->bodyFrontY;
-                const uint32_t f14Value5 = bottomZ9 ^ 0x80000000;
+                const uint32_t negBottomZ3 = bottomZ9 ^ 0x80000000;
                 const uint32_t insetSideX = bozo::fsub(ctx, sideWidth, bodyHeight17);
                 f[0] = bodyHeight17;
                 vectorX = insetSideX;
                 vectorY = bodyFrontY9;
-                vectorZ = f14Value5;
+                vectorZ = negBottomZ3;
             }
             call.leave(at, 0x3f000000);
             if (call.callGuest(8, kMathfSetFVector, kSideASet830, {argIn(a0, vector4)})) return;
@@ -11931,12 +11931,12 @@ sideAxisTurned:
             const uint32_t sideWidth2 = bozo::fmul(ctx, bodyWidth18, f[20]);
             const uint32_t topHeightFront5 = as<Vehicle>(self)->topHeightFront;
             const uint32_t bodyFrontY10 = as<Vehicle>(self)->bodyFrontY;
-            const uint32_t f14Value6 = topHeightFront5 ^ 0x80000000;
+            const uint32_t negTopFront = topHeightFront5 ^ 0x80000000;
             const uint32_t insetSideX2 = bozo::fsub(ctx, sideWidth2, bodyHeight18);
             f[0] = bodyHeight18;
             vectorX = insetSideX2;
             vectorY = bodyFrontY10;
-            vectorZ = f14Value6;
+            vectorZ = negTopFront;
         }
         if (call.callGuest(8, kMathfSetFVector, kSideASet840)) return;
     sideASet840:
@@ -11947,12 +11947,12 @@ sideAxisTurned:
             const uint32_t sideWidth3 = bozo::fmul(ctx, bodyWidth19, f[20]);
             const uint32_t topHeightRear6 = as<Vehicle>(self)->topHeightRear;
             const uint32_t bodyRearY9 = as<Vehicle>(self)->bodyRearY;
-            const uint32_t f14Value7 = topHeightRear6 ^ 0x80000000;
+            const uint32_t negTopRear3 = topHeightRear6 ^ 0x80000000;
             const uint32_t insetSideX3 = bozo::fsub(ctx, sideWidth3, bodyHeight19);
             f[0] = bodyHeight19;
             vectorX = insetSideX3;
             vectorY = bodyRearY9;
-            vectorZ = f14Value7;
+            vectorZ = negTopRear3;
         }
         if (call.callGuest(8, kMathfSetFVector, kSideASet850)) return;
     sideASet850:
@@ -11963,12 +11963,12 @@ sideAxisTurned:
             const uint32_t sideWidth4 = bozo::fmul(ctx, bodyWidth20, f[20]);
             const uint32_t bottomZ10 = as<Vehicle>(self)->bottomZ;
             const uint32_t bodyRearY10 = as<Vehicle>(self)->bodyRearY;
-            const uint32_t f14Value8 = bottomZ10 ^ 0x80000000;
+            const uint32_t negBottomZ4 = bottomZ10 ^ 0x80000000;
             const uint32_t insetSideX4 = bozo::fsub(ctx, sideWidth4, bodyHeight20);
             f[0] = bodyHeight20;
             vectorX = insetSideX4;
             vectorY = bodyRearY10;
-            vectorZ = f14Value8;
+            vectorZ = negBottomZ4;
         }
         if (call.callGuest(8, kMathfSetFVector, kSideASet860)) return;
     sideASet860:
@@ -12016,11 +12016,11 @@ sideBCopy820:
         bodyWidth23 = as<Vehicle>(self)->bodyWidth;
         const uint32_t vector5 = self + 0x830;
         {
-            const uint32_t f12Value9 = bodyWidth23 ^ 0x80000000;
+            const uint32_t negWidth9 = bodyWidth23 ^ 0x80000000;
             const uint32_t bodyHeight21 = as<Vehicle>(self)->bodyHeight;
             const uint32_t bodyFrontY11 = as<Vehicle>(self)->bodyFrontY;
             const uint32_t topHeightFront6 = as<Vehicle>(self)->topHeightFront;
-            const uint32_t farWidth = bozo::fmul(ctx, f12Value9, 0x3f000000u);
+            const uint32_t farWidth = bozo::fmul(ctx, negWidth9, 0x3f000000u);
             const uint32_t outsetSideX = bozo::fadd(ctx, farWidth, bodyHeight21);
             f[0] = bodyHeight21;
             vectorX = outsetSideX;
@@ -12036,10 +12036,10 @@ sideBSet830:
     call.leave(a0, self + 0x840);
     {
         const uint32_t bodyHeight22 = as<Vehicle>(self)->bodyHeight;
-        const uint32_t f12Value10 = bodyWidth24 ^ 0x80000000;
+        const uint32_t negWidth10 = bodyWidth24 ^ 0x80000000;
         const uint32_t bodyFrontY12 = as<Vehicle>(self)->bodyFrontY;
         const uint32_t bottomZ11 = as<Vehicle>(self)->bottomZ;
-        const uint32_t farWidth2 = bozo::fmul(ctx, f12Value10, f[20]);
+        const uint32_t farWidth2 = bozo::fmul(ctx, negWidth10, f[20]);
         const uint32_t outsetSideX2 = bozo::fadd(ctx, farWidth2, bodyHeight22);
         f[0] = bodyHeight22;
         vectorX = outsetSideX2;
@@ -12052,10 +12052,10 @@ sideBSet840:
     call.leave(a0, self + 0x850);
     {
         const uint32_t bodyHeight23 = as<Vehicle>(self)->bodyHeight;
-        const uint32_t f12Value11 = bodyWidth25 ^ 0x80000000;
+        const uint32_t negWidth11 = bodyWidth25 ^ 0x80000000;
         const uint32_t bodyRearY11 = as<Vehicle>(self)->bodyRearY;
         const uint32_t bottomZ12 = as<Vehicle>(self)->bottomZ;
-        const uint32_t farWidth3 = bozo::fmul(ctx, f12Value11, f[20]);
+        const uint32_t farWidth3 = bozo::fmul(ctx, negWidth11, f[20]);
         const uint32_t outsetSideX3 = bozo::fadd(ctx, farWidth3, bodyHeight23);
         f[0] = bodyHeight23;
         vectorX = outsetSideX3;
@@ -12068,10 +12068,10 @@ sideBSet850:
     call.leave(a0, self + 0x860);
     {
         const uint32_t bodyHeight24 = as<Vehicle>(self)->bodyHeight;
-        const uint32_t f12Value12 = bodyWidth26 ^ 0x80000000;
+        const uint32_t negWidth12 = bodyWidth26 ^ 0x80000000;
         const uint32_t bodyRearY12 = as<Vehicle>(self)->bodyRearY;
         const uint32_t topHeightRear7 = as<Vehicle>(self)->topHeightRear;
-        const uint32_t farWidth4 = bozo::fmul(ctx, f12Value12, f[20]);
+        const uint32_t farWidth4 = bozo::fmul(ctx, negWidth12, f[20]);
         const uint32_t outsetSideX4 = bozo::fadd(ctx, farWidth4, bodyHeight24);
         f[0] = bodyHeight24;
         vectorX = outsetSideX4;
@@ -12085,8 +12085,8 @@ sideBSet860:
     {
         const uint32_t rearAxleY = as<Vehicle>(self)->rearAxleY;
         const uint32_t f14Value9 = f[21];
-        const uint32_t f12Value13 = bodyWidth27 ^ 0x80000000;
-        const uint32_t farWidth5 = bozo::fmul(ctx, f12Value13, f[20]);
+        const uint32_t negWidth13 = bodyWidth27 ^ 0x80000000;
+        const uint32_t farWidth5 = bozo::fmul(ctx, negWidth13, f[20]);
         const uint32_t outsetSideX5 = bozo::fadd(ctx, farWidth5, f[22]);
         vectorX = outsetSideX5;
         vectorY = rearAxleY;
@@ -12099,8 +12099,8 @@ sideBSet870:
     vectorY = as<Vehicle>(self)->frontAxleY;
     call.leave(a0, self + 0x880);
     {
-        const uint32_t f12Value14 = bodyWidth28 ^ 0x80000000;
-        const uint32_t farWidth6 = bozo::fmul(ctx, f12Value14, f[20]);
+        const uint32_t negWidth14 = bodyWidth28 ^ 0x80000000;
+        const uint32_t farWidth6 = bozo::fmul(ctx, negWidth14, f[20]);
         const uint32_t outsetSideX6 = bozo::fadd(ctx, farWidth6, f[22]);
         vectorX = outsetSideX6;
     }
@@ -12196,10 +12196,10 @@ lowerPoints:
             bodyWidth29 = as<Vehicle>(self)->bodyWidth;
             const uint64_t vector6 = call.reg64(a3);
             {
-                const uint32_t f12Value15 = bodyWidth29 ^ 0x80000000;
+                const uint32_t negWidth15 = bodyWidth29 ^ 0x80000000;
                 const uint32_t bottomZ13 = as<Vehicle>(self)->bottomZ;
                 const uint32_t bodyFrontY13 = as<Vehicle>(self)->bodyFrontY;
-                const uint32_t hitPointX17 = bozo::fmul(ctx, f12Value15, 0x3f000000u);
+                const uint32_t hitPointX17 = bozo::fmul(ctx, negWidth15, 0x3f000000u);
                 const uint32_t liftedBottomZ = bozo::fadd(ctx, bottomZ13, 0x40400000u);
                 vectorX = hitPointX17;
                 vectorY = bodyFrontY13;
@@ -12233,10 +12233,10 @@ lowerPoints:
         call.move(a0, s4);
         {
             const uint32_t bottomZ16 = as<Vehicle>(self)->bottomZ;
-            const uint32_t f12Value16 = bodyWidth32 ^ 0x80000000;
+            const uint32_t negWidth16 = bodyWidth32 ^ 0x80000000;
             const uint32_t bodyRearY13 = as<Vehicle>(self)->bodyRearY;
             const uint32_t liftedBottomZ2 = bozo::fadd(ctx, bottomZ16, f[20]);
-            const uint32_t hitPointX18 = bozo::fmul(ctx, f12Value16, f[21]);
+            const uint32_t hitPointX18 = bozo::fmul(ctx, negWidth16, f[21]);
             vectorX = hitPointX18;
             vectorY = bodyRearY13;
             vectorZ = liftedBottomZ2;
@@ -12695,10 +12695,10 @@ checkKind160:
         call.leave(a0, self + 0x860);
         {
             const uint32_t bottomZ20 = as<Vehicle>(self)->bottomZ;
-            const uint32_t f12Value17 = bodyWidth36 ^ 0x80000000;
+            const uint32_t negWidth17 = bodyWidth36 ^ 0x80000000;
             const uint32_t bodyRearY14 = as<Vehicle>(self)->bodyRearY;
             const uint32_t liftedBottomZ3 = bozo::fadd(ctx, bottomZ20, f[20]);
-            const uint32_t hitPointX19 = bozo::fmul(ctx, f12Value17, f[21]);
+            const uint32_t hitPointX19 = bozo::fmul(ctx, negWidth17, f[21]);
             vectorX = hitPointX19;
             vectorY = bodyRearY14;
             vectorZ = liftedBottomZ3;
@@ -12775,10 +12775,10 @@ kind160Long:
         call.leave(a0, self + 0x860);
         {
             const uint32_t bottomZ23 = as<Vehicle>(self)->bottomZ;
-            const uint32_t f12Value18 = bodyWidth39 ^ 0x80000000;
+            const uint32_t negWidth18 = bodyWidth39 ^ 0x80000000;
             const uint32_t bodyRearY15 = as<Vehicle>(self)->bodyRearY;
             const uint32_t liftedBottomZ4 = bozo::fadd(ctx, bottomZ23, f[20]);
-            const uint32_t hitPointX20 = bozo::fmul(ctx, f12Value18, f[21]);
+            const uint32_t hitPointX20 = bozo::fmul(ctx, negWidth18, f[21]);
             vectorX = hitPointX20;
             vectorY = bodyRearY15;
             vectorZ = liftedBottomZ4;

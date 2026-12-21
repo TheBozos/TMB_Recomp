@@ -2424,11 +2424,11 @@ TMB_ROUTINE(0x1309f0, "GameAdjustLevelKlod__7TheGame", calls, none)
         klodStep = call.read<uint32_t>(high ? kHighStep : kLowStep);
         call.leave(at, limit);
         {
-            const uint32_t f1Value = limit;
+            const uint32_t klodLimit = limit;
             const uint32_t raisedKlod = bozo::fadd(ctx, levelKlod, klodStep);
-            bozo::fcompare(ctx, bozo::ps2f::lt(f1Value, raisedKlod));
+            bozo::fcompare(ctx, bozo::ps2f::lt(klodLimit, raisedKlod));
             clamp = true;
-            f[1] = f1Value;
+            f[1] = klodLimit;
             levelKlod = raisedKlod;
         }
     }
@@ -11070,8 +11070,8 @@ brightnessR:
         // type: hierCsPool HierCsPool
         const uint32_t colorR = as<HierCsPool>(hierCsPool)->colorR;
         {
-            const uint32_t f1Value = colorR;
-            const uint32_t redFloat = bozo::ps2f::fromInt(f1Value);
+            const uint32_t redInt = colorR;
+            const uint32_t redFloat = bozo::ps2f::fromInt(redInt);
             const uint32_t twiceRed = bozo::fadd(ctx, redFloat, redFloat);
             const uint32_t redUnit = bozo::fdiv(ctx, twiceRed, byteMax);
             const uint32_t redSigned = bozo::fsub(ctx, redUnit, one);
@@ -11095,8 +11095,8 @@ brightnessG:
         // type: hierCsPool2 HierCsPool
         const uint32_t colorG = as<HierCsPool>(hierCsPool2)->colorG;
         {
-            const uint32_t f1Value2 = colorG;
-            const uint32_t greenFloat = bozo::ps2f::fromInt(f1Value2);
+            const uint32_t greenInt = colorG;
+            const uint32_t greenFloat = bozo::ps2f::fromInt(greenInt);
             const uint32_t twiceGreen = bozo::fadd(ctx, greenFloat, greenFloat);
             const uint32_t greenUnit = bozo::fdiv(ctx, twiceGreen, byteMax);
             const uint32_t greenSigned = bozo::fsub(ctx, greenUnit, one);
@@ -11120,8 +11120,8 @@ volumeDone:
         // type: hierCsPool3 HierCsPool
         const uint32_t colorB = as<HierCsPool>(hierCsPool3)->colorB;
         {
-            const uint32_t f1Value3 = colorB;
-            const uint32_t blueFloat = bozo::ps2f::fromInt(f1Value3);
+            const uint32_t blueInt = colorB;
+            const uint32_t blueFloat = bozo::ps2f::fromInt(blueInt);
             const uint32_t twiceBlue = bozo::fadd(ctx, blueFloat, blueFloat);
             const uint32_t blueUnit = bozo::fdiv(ctx, twiceBlue, byteMax);
             const uint32_t blueSigned = bozo::fsub(ctx, blueUnit, one);

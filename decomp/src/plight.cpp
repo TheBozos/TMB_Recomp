@@ -905,7 +905,7 @@ TMB_ROUTINE(0x1eb328, "plightInObject__FPA3_fP9_fvector4T1fT1P3_cs", calls, none
     uint32_t plightOut23;
     uint32_t plightOut24;
     uint32_t plightOut25;
-    uint32_t f1Value;
+    uint32_t centreY;
     uint32_t lightLocalY;
     uint32_t lightLocalZ;
     uint32_t ptLightsActive;
@@ -1130,17 +1130,17 @@ afterInverseTransform1:
              // type: out40Cursor GameData 0x295590
             const uint32_t centreRelX = bozo::fsub(ctx, f[1], lightLocalX);
             lightLocalY = as<PlightInObjectFrame>(call.sp())->lightLocalY;
-            const uint32_t f0Value = call.read<uint32_t>(lightRecordSaved + 0xc);
+            const uint32_t lightRange = call.read<uint32_t>(lightRecordSaved + 0xc);
             lightLocalZ = as<PlightInObjectFrame>(call.sp())->lightLocalZ;
             element<&GameData::plightOut>(out40Cursor) = centreRelX;
-            const uint32_t lightRangeSq = bozo::fmul(ctx, f0Value, f0Value);
-            f1Value = std::bit_cast<uint32_t>(as<FVector>(fVector2)->y);
+            const uint32_t lightRangeSq = bozo::fmul(ctx, lightRange, lightRange);
+            centreY = std::bit_cast<uint32_t>(as<FVector>(fVector2)->y);
             f[0] = lightRangeSq;
         }
         const uint32_t out50Cursor = as<PlightInObjectFrame>(call.sp())->out50Cursor;
         // type: out50Cursor GameData 0x2955a0
         reachSquared = bozo::fadd(ctx, reachSquared, f[0]);
-        plightOut = bozo::fsub(ctx, f1Value, lightLocalY);
+        plightOut = bozo::fsub(ctx, centreY, lightLocalY);
         element<&GameData::plightOut>(out50Cursor) = plightOut;
         f[0] = std::bit_cast<uint32_t>(as<FVector>(fVector2)->z);
         const uint32_t out60Cursor = as<PlightInObjectFrame>(call.sp())->out60Cursor;
@@ -1152,15 +1152,15 @@ afterInverseTransform1:
              // type: fVector3 FVector
             const uint32_t plightOut2 = element<&GameData::plightOut>(out40At);
             const uint32_t plightOut3 = element<&GameData::plightOut>(out50At);
-            const uint32_t f1Value2 = std::bit_cast<uint32_t>(as<FVector>(fVector3)->x);
-            const uint32_t f3Value = std::bit_cast<uint32_t>(as<FVector>(fVector3)->y);
-            const uint32_t reachVecX = bozo::fadd(ctx, f1Value2, plightOut2);
-            const uint32_t f0Value2 = std::bit_cast<uint32_t>(as<FVector>(fVector3)->z);
-            const uint32_t reachVecY = bozo::fadd(ctx, f3Value, plightOut3);
+            const uint32_t objectPosX = std::bit_cast<uint32_t>(as<FVector>(fVector3)->x);
+            const uint32_t objectPosY = std::bit_cast<uint32_t>(as<FVector>(fVector3)->y);
+            const uint32_t reachVecX = bozo::fadd(ctx, objectPosX, plightOut2);
+            const uint32_t objectPosZ = std::bit_cast<uint32_t>(as<FVector>(fVector3)->z);
+            const uint32_t reachVecY = bozo::fadd(ctx, objectPosY, plightOut3);
             const uint32_t plightOut4 = element<&GameData::plightOut>(out60At);
             const uint32_t reachXSq = bozo::fmul(ctx, reachVecX, reachVecX);
             as<PlightInObjectFrame>(call.sp())->reachX = reachVecX;
-            const uint32_t reachVecZ = bozo::fadd(ctx, f0Value2, plightOut4);
+            const uint32_t reachVecZ = bozo::fadd(ctx, objectPosZ, plightOut4);
             as<PlightInObjectFrame>(call.sp())->reachY = reachVecY;
             const uint32_t reachYSq = bozo::fmul(ctx, reachVecY, reachVecY);
             const uint32_t reachZSq = bozo::fmul(ctx, reachVecZ, reachVecZ);
@@ -1499,7 +1499,7 @@ afterTodActive1:
             const uint32_t paraTODLightBase = 0x4d0000u - 0x5e00;
             {
                 const uint32_t paraTODLightB = element<&GameData::paraTODLightB>(paraTODLightBase + 0x8);
-                const uint32_t f3Value = call.read<uint32_t>(0x4d0000u - 0x5e20);
+                const uint32_t todRed0 = call.read<uint32_t>(0x4d0000u - 0x5e20);
                  // paraTODLightR;
                  // paraTODLightR;
                  // paraTODLightG;
@@ -1507,24 +1507,24 @@ afterTodActive1:
                 const uint32_t paraTODLightG2 = element<&GameData::paraTODLightG>(sym::paraTODLightG.address + 0x8);
                 const uint32_t todBlue2Scaled = bozo::fmul(ctx, paraTODLightB, 0x3c000000u);
                 const uint32_t paraTODLightR3 = element<&GameData::paraTODLightR>(sym::paraTODLightR.address + 0x4);
-                const uint32_t todRed0Scaled = bozo::fmul(ctx, f3Value, 0x3c000000u);
+                const uint32_t todRed0Scaled = bozo::fmul(ctx, todRed0, 0x3c000000u);
                 const uint32_t paraTODLightG3 = element<&GameData::paraTODLightG>(sym::paraTODLightG.address + 0x4);
                 const uint32_t todRed2Scaled = bozo::fmul(ctx, paraTODLightR2, 0x3c000000u);
                 const uint32_t paraTODLightB2 = element<&GameData::paraTODLightB>(paraTODLightBase + 0x4);
                 const uint32_t todRed1Scaled = bozo::fmul(ctx, paraTODLightR3, 0x3c000000u);
-                const uint32_t f7Value = call.read<uint32_t>(0x4d0000u - 0x5e10);
+                const uint32_t todGreen0 = call.read<uint32_t>(0x4d0000u - 0x5e10);
                  // paraTODLightG;
                 const uint32_t todGreen1Scaled = bozo::fmul(ctx, paraTODLightG3, 0x3c000000u);
-                const uint32_t f9Value = call.read<uint32_t>(0x4d0000u - 0x5e00);
+                const uint32_t todBlue0 = call.read<uint32_t>(0x4d0000u - 0x5e00);
                 f[1] = todBlue2Scaled;
                 f[2] = todRed1Scaled;
                 f[3] = todRed0Scaled;
                 f[4] = todGreen1Scaled;
                 f[5] = paraTODLightB2;
                 f[6] = todRed2Scaled;
-                f[7] = f7Value;
+                f[7] = todGreen0;
                 f[8] = paraTODLightG2;
-                f[9] = f9Value;
+                f[9] = todBlue0;
             }
             call.leave(at, 0x3c000000);
             call.leave(v0, 0x4d0000);
@@ -1540,7 +1540,7 @@ afterTodActive1:
             {
                  // paraLightB;
                 const uint32_t paraLightB2 = element<&GameData::paraLightB>(sym::paraLightB.address + 0x8);
-                const uint32_t f3Value2 = call.read<uint32_t>(0x4d0000u - 0x5e70);
+                const uint32_t red0 = call.read<uint32_t>(0x4d0000u - 0x5e70);
                  // paraLightR;
                  // paraLightR;
                  // paraLightG;
@@ -1548,15 +1548,15 @@ afterTodActive1:
                 const uint32_t paraLightG2 = element<&GameData::paraLightG>(sym::paraLightG.address + 0x8);
                 const uint32_t blue2Scaled = bozo::fmul(ctx, paraLightB2, 0x3c000000u);
                 const uint32_t paraLightR3 = element<&GameData::paraLightR>(sym::paraLightR.address + 0x4);
-                const uint32_t red0Scaled = bozo::fmul(ctx, f3Value2, 0x3c000000u);
+                const uint32_t red0Scaled = bozo::fmul(ctx, red0, 0x3c000000u);
                 const uint32_t paraLightG3 = element<&GameData::paraLightG>(sym::paraLightG.address + 0x4);
                 const uint32_t red2Scaled = bozo::fmul(ctx, paraLightR2, 0x3c000000u);
                 const uint32_t paraLightB3 = element<&GameData::paraLightB>(sym::paraLightB.address + 0x4);
                 const uint32_t red1Scaled = bozo::fmul(ctx, paraLightR3, 0x3c000000u);
-                const uint32_t f7Value2 = call.read<uint32_t>(0x4d0000u - 0x5e60);
+                const uint32_t green0 = call.read<uint32_t>(0x4d0000u - 0x5e60);
                  // paraLightG;
                 const uint32_t green1Scaled = bozo::fmul(ctx, paraLightG3, 0x3c000000u);
-                const uint32_t f9Value2 = call.read<uint32_t>(0x4d0000u - 0x5e50);
+                const uint32_t blue0 = call.read<uint32_t>(0x4d0000u - 0x5e50);
                 inv128 = 0x3c000000u;
                 f[1] = blue2Scaled;
                 f[2] = red1Scaled;
@@ -1564,9 +1564,9 @@ afterTodActive1:
                 f[4] = green1Scaled;
                 f[5] = paraLightB3;
                 f[6] = red2Scaled;
-                f[7] = f7Value2;
+                f[7] = green0;
                 f[8] = paraLightG2;
-                f[9] = f9Value2;
+                f[9] = blue0;
             }
             call.leave(a2, sym::paraLightG.address);
             call.leave(a3, sym::paraLightB.address);

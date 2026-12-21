@@ -653,21 +653,21 @@ TMB_ROUTINE(0x157fc0, "prisonUpdateBowWaves__Fv", leaf, none)
     {
         waveTime = bozo::ps2f::fromInt(step);
         const uint32_t timeSquared = bozo::fmul(ctx, waveTime, waveTime);
-        const uint32_t f0Value = 0x3e19999au; // 0.15
-        const uint32_t f1Value = 0x3888509cu; // 6.5e-5
-        const uint32_t depthTerm = bozo::fmul(ctx, waveTime, f0Value);
+        const uint32_t depthRate = 0x3e19999au; // 0.15
+        const uint32_t dropRate = 0x3888509cu; // 6.5e-5
+        const uint32_t depthTerm = bozo::fmul(ctx, waveTime, depthRate);
         const uint32_t cminus270 = 0xc3870000u; // -270
-        const uint32_t dropTerm = bozo::fmul(ctx, timeSquared, f1Value);
+        const uint32_t dropTerm = bozo::fmul(ctx, timeSquared, dropRate);
         const uint32_t c446 = 0x43df0000u; // 446
-        const uint32_t f1Value2 = 0xc4fa5000u; // -2002.5
+        const uint32_t portOffset = 0xc4fa5000u; // -2002.5
         const uint32_t waveZ = bozo::fadd(ctx, depthTerm, cminus270);
-        const uint32_t f4Value = 0x44f9b000u; // 1997.5
+        const uint32_t starboardOffset = 0x44f9b000u; // 1997.5
         const uint32_t riseY = bozo::fadd(ctx, waveTime, c446);
-        const uint32_t portX = bozo::fadd(ctx, waveTime, f1Value2);
+        const uint32_t portX = bozo::fadd(ctx, waveTime, portOffset);
          // type: starb FVector
          // type: port FVector
         as<FVector>(sym::starbWave_24cb40.address)->z = std::bit_cast<float>(static_cast<uint32_t>(waveZ));
-        const uint32_t starboardX = bozo::fsub(ctx, f4Value, waveTime);
+        const uint32_t starboardX = bozo::fsub(ctx, starboardOffset, waveTime);
         const uint32_t waveY = bozo::fsub(ctx, riseY, dropTerm);
         const uint32_t c700 = 0x442f0000u; // 702
         as<FVector>(sym::portWave_24cb30.address)->x = std::bit_cast<float>(static_cast<uint32_t>(portX));
@@ -693,13 +693,13 @@ TMB_ROUTINE(0x157fc0, "prisonUpdateBowWaves__Fv", leaf, none)
     if (!bozo::fcond(ctx))
     {
         {
-            const uint32_t f0Value2 = 0x38cccccdu; // 9.765625e-5
+            const uint32_t sizeRate = 0x38cccccdu; // 9.765625e-5
             emitAddend = 0x3e800000u; // 0.25
-            const uint32_t f1Value3 = emitAddend;
-            const uint32_t sizeSlope = bozo::fmul(ctx, waveTime, f0Value2);
-            const uint32_t particleSize = bozo::fadd(ctx, sizeSlope, f1Value3);
+            const uint32_t sizeBase = emitAddend;
+            const uint32_t sizeSlope = bozo::fmul(ctx, waveTime, sizeRate);
+            const uint32_t particleSize = bozo::fadd(ctx, sizeSlope, sizeBase);
             emission = particleSize;
-            f[1] = f1Value3;
+            f[1] = sizeBase;
         }
     }
     as<Fx>(portPartic)->emitRate = emission;
@@ -3735,8 +3735,8 @@ chair:
         sdata->sparkLight_844 = call.reg(v1);
     }
     {
-        const uint32_t f1Value = call.reg(v1);
-        const uint32_t sparkLevelFloat = bozo::ps2f::fromInt(f1Value);
+        const uint32_t sparkLevelInt = call.reg(v1);
+        const uint32_t sparkLevelFloat = bozo::ps2f::fromInt(sparkLevelInt);
         const uint32_t s_plightIntensity_843 = sdata->s_plightIntensity_843;
         const uint32_t raisedIntensity = bozo::fadd(ctx, s_plightIntensity_843, sparkLevelFloat);
         bozo::fcompare(ctx, bozo::ps2f::lt(raisedIntensity, 0u));

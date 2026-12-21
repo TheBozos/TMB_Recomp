@@ -257,8 +257,8 @@ TMB_ROUTINE(0x159aa0, "prisonShipUpdate__Fv", calls, none)
     if (static_cast<int64_t>(wide(waveT)) >= 0)
     {
         {
-            const uint32_t f7Value = waveT;
-            const uint32_t timeFloat = bozo::ps2f::fromInt(f7Value);
+            const uint32_t waveTimeInt = waveT;
+            const uint32_t timeFloat = bozo::ps2f::fromInt(waveTimeInt);
             const uint32_t timeSquared = bozo::fmul(ctx, timeFloat, timeFloat);
             f[3] = timeSquared;
             waveTime = timeFloat;
@@ -268,8 +268,8 @@ TMB_ROUTINE(0x159aa0, "prisonShipUpdate__Fv", calls, none)
     {
         call.leave(v0, waveT >> 1);
         {
-            const uint32_t f7Value2 = call.reg(v0);
-            const uint32_t halfTimeFloat = bozo::ps2f::fromInt(f7Value2);
+            const uint32_t halfTimeInt = call.reg(v0);
+            const uint32_t halfTimeFloat = bozo::ps2f::fromInt(halfTimeInt);
             const uint32_t doubledTime = bozo::fadd(ctx, halfTimeFloat, halfTimeFloat);
             const uint32_t doubledTimeSq = bozo::fmul(ctx, doubledTime, doubledTime);
             f[3] = doubledTimeSq;
@@ -348,8 +348,8 @@ TMB_ROUTINE(0x159aa0, "prisonShipUpdate__Fv", calls, none)
         const uint32_t halved = wavePhase >> 1;
         const uint64_t halvedRounded = lowBit | wide(halved);
         {
-            const uint32_t f12Value2 = static_cast<uint32_t>(halvedRounded);
-            const uint32_t halfPhaseFloat = bozo::ps2f::fromInt(f12Value2);
+            const uint32_t halfPhaseInt = static_cast<uint32_t>(halvedRounded);
+            const uint32_t halfPhaseFloat = bozo::ps2f::fromInt(halfPhaseInt);
             const uint32_t phaseFloat = bozo::fadd(ctx, halfPhaseFloat, halfPhaseFloat);
             f[12] = phaseFloat;
         }
@@ -378,8 +378,8 @@ angles:
         const uint64_t lowBit2 = call.reg64(a0) & 0x1ull;
         const uint64_t halvedRounded2 = lowBit2 | wide(halved2);
         {
-            const uint32_t f0Value2 = static_cast<uint32_t>(halvedRounded2);
-            const uint32_t halfRemFloat = bozo::ps2f::fromInt(f0Value2);
+            const uint32_t halfRemInt = static_cast<uint32_t>(halvedRounded2);
+            const uint32_t halfRemFloat = bozo::ps2f::fromInt(halfRemInt);
             const uint32_t remainderFloat = bozo::fadd(ctx, halfRemFloat, halfRemFloat);
             f[0] = remainderFloat;
         }

@@ -341,9 +341,9 @@ afterViewGetNumViews2:
     {
         f[12] = 0x42200000u;
         f[13] = 0;
-        const uint64_t v0Value = call.reg64(v0);
+        const uint64_t viewTotal = call.reg64(v0);
         call.leave(at, 0x42200000);
-        if (call.callGuest(8, kMotionBlurInit, kAfterInit, {argIn64(a0, v0Value)})) return;
+        if (call.callGuest(8, kMotionBlurInit, kAfterInit, {argIn64(a0, viewTotal)})) return;
     }
 afterInit:
     {
@@ -593,25 +593,25 @@ afterIeGsHalfTexelOffsetOnOff:
     {
         const uint64_t view2 = call.reg64(s1);
         const uint32_t evenField = as<RtMainFrame>(call.sp())->evenField;
-        const uint64_t s0Value3 = viewIndex.full();
+        const uint64_t halfOffsetView = viewIndex.full();
         const uint32_t cameraAt3 = call.reg(v0) + cameraArrayOffset;
-        const uint64_t s3Value = frameCounter.full();
+        const uint64_t halfOffsetFrame = frameCounter.full();
         const uint32_t viewCount3 = fieldAt<&Camera::viewCount>(cameraAt3 + 0x43e0);
         call.leave(v0, cameraAt3);
-        if (call.callGuest(8, kIeGsSetHalfOffsetDc, kAfterIeGsSetHalfOffsetDc1, {argIn64(a0, s0Value3), argIn64(a1, view2), argIn64(a2, s3Value), argIn(a3, evenField), argIn(t0, viewCount3)})) return;
+        if (call.callGuest(8, kIeGsSetHalfOffsetDc, kAfterIeGsSetHalfOffsetDc1, {argIn64(a0, halfOffsetView), argIn64(a1, view2), argIn64(a2, halfOffsetFrame), argIn(a3, evenField), argIn(t0, viewCount3)})) return;
     }
 afterIeGsSetHalfOffsetDc1:
      goto afterIeGsSetHalfOffsetDc2;
 wholeOffset:
     {
         const uint64_t view3 = call.reg64(s1);
-        const uint64_t s0Value4 = viewIndex.full();
-        const uint64_t s3Value2 = frameCounter.full();
+        const uint64_t halfOffsetView2 = viewIndex.full();
+        const uint64_t halfOffsetFrame2 = frameCounter.full();
         const uint32_t camera = call.reg(v0) + cameraArrayOffset;
         // type: camera Camera
         const uint32_t viewCount4 = fieldAt<&Camera::viewCount>(camera + 0x43e0);
         call.leave(v0, camera);
-        if (call.callGuest(8, kIeGsSetHalfOffsetDc, kAfterIeGsSetHalfOffsetDc2, {argIn64(a0, s0Value4), argIn64(a1, view3), argIn64(a2, s3Value2), argIn(a3, 0), argIn(t0, viewCount4)})) return;
+        if (call.callGuest(8, kIeGsSetHalfOffsetDc, kAfterIeGsSetHalfOffsetDc2, {argIn64(a0, halfOffsetView2), argIn64(a1, view3), argIn64(a2, halfOffsetFrame2), argIn(a3, 0), argIn(t0, viewCount4)})) return;
     }
 afterIeGsSetHalfOffsetDc2:
     if (call.callGuest(8, kViewUpdate, kAfterViewUpdate1, {argIn64(a0, viewIndex.full())})) return;

@@ -699,7 +699,7 @@ TMB_ROUTINE(0x12da30, "updateTrainWreck__7Freeway", calls, none)
     uint32_t c0_02;
     uint32_t s_trainsStartEnd;
     uint32_t s_trainsStartEnd4;
-    uint32_t f20Value;
+    uint32_t animFrame;
     uint32_t wreckStep;
     uint32_t wreckDone;
     uint32_t trainMinus1;
@@ -965,10 +965,10 @@ nextTrainWindow:
         {
             const uint32_t s_trainsStartEnd2 = element<&GameConst::s_trainsStartEnd>(trainRangeAt);
             const uint32_t trainStartFrame = bozo::ps2f::fromInt(s_trainsStartEnd2);
-            f20Value = f[0];
-            bozo::fcompare(ctx, bozo::ps2f::le(trainStartFrame, f20Value));
+            animFrame = f[0];
+            bozo::fcompare(ctx, bozo::ps2f::le(trainStartFrame, animFrame));
             f[1] = trainStartFrame;
-            currentFrame = f20Value;
+            currentFrame = animFrame;
         }
         call.leave(v1, 0);
         if (bozo::fcond(ctx))
@@ -976,7 +976,7 @@ nextTrainWindow:
             {
                 const uint32_t s_trainsStartEnd3 = element<&GameConst::s_trainsStartEnd>(trainRangeAt + 0x4);
                 const uint32_t trainEndFrame = bozo::ps2f::fromInt(s_trainsStartEnd3);
-                bozo::fcompare(ctx, bozo::ps2f::le(f20Value, trainEndFrame));
+                bozo::fcompare(ctx, bozo::ps2f::le(animFrame, trainEndFrame));
                 f[0] = trainEndFrame;
             }
             if (bozo::fcond(ctx))
@@ -1140,8 +1140,8 @@ nextCar:
     if (trainIndex.full() == 0)
     {
         {
-            const uint32_t f0Value = call.read<uint32_t>(puffFrameCursor);
-            const uint32_t puffFrame = bozo::ps2f::fromInt(f0Value);
+            const uint32_t puffFrameInt = call.read<uint32_t>(puffFrameCursor);
+            const uint32_t puffFrame = bozo::ps2f::fromInt(puffFrameInt);
             bozo::fcompare(ctx, bozo::ps2f::eq(puffFrame, currentFrame));
             f[0] = puffFrame;
         }
@@ -1161,8 +1161,8 @@ nextCar:
     afterParticleCreateFx2:
         popFrameAt = popFrameTable + carWordOffset;
         {
-            const uint32_t f0Value2 = call.read<uint32_t>(popFrameAt);
-            const uint32_t popFrame = bozo::ps2f::fromInt(f0Value2);
+            const uint32_t popFrameInt = call.read<uint32_t>(popFrameAt);
+            const uint32_t popFrame = bozo::ps2f::fromInt(popFrameInt);
             bozo::fcompare(ctx, bozo::ps2f::eq(popFrame, currentFrame));
             f[0] = popFrame;
         }
@@ -1175,8 +1175,8 @@ nextCar:
         goto carDone;
     }
     {
-        const uint32_t f0Value3 = call.read<uint32_t>(trainPuffFrameCursor);
-        const uint32_t trainPuffFrame = bozo::ps2f::fromInt(f0Value3);
+        const uint32_t trainPuffFrameInt = call.read<uint32_t>(trainPuffFrameCursor);
+        const uint32_t trainPuffFrame = bozo::ps2f::fromInt(trainPuffFrameInt);
         bozo::fcompare(ctx, bozo::ps2f::eq(trainPuffFrame, currentFrame));
         f[0] = trainPuffFrame;
     }
@@ -1196,8 +1196,8 @@ nextCar:
 afterParticleCreateFx3:
     popFrameAt = popFrameTable + popOffset;
     {
-        const uint32_t f0Value4 = call.read<uint32_t>(popFrameAt);
-        const uint32_t trainPopFrame = bozo::ps2f::fromInt(f0Value4);
+        const uint32_t trainPopFrameInt = call.read<uint32_t>(popFrameAt);
+        const uint32_t trainPopFrame = bozo::ps2f::fromInt(trainPopFrameInt);
         bozo::fcompare(ctx, bozo::ps2f::eq(trainPopFrame, currentFrame));
         f[0] = trainPopFrame;
     }

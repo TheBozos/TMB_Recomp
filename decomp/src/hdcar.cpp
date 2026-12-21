@@ -1192,7 +1192,7 @@ TMB_ROUTINE(0x1ce738, "hdStartOut__FP8_fvectorT0i", calls, none)
 {
     uint32_t xSum;
     uint32_t ySum;
-    uint32_t f12Value;
+    uint32_t startX;
     uint32_t turnedX;
     uint32_t hdCornerAdded;
     uint64_t cornerArg;
@@ -1291,21 +1291,21 @@ TMB_ROUTINE(0x1ce738, "hdStartOut__FP8_fvectorT0i", calls, none)
             call.leave(v0, 6);
             {
                 turnedX = as<HdStartOutFrame>(sp)->turnedX;
-                f12Value = call.read<uint32_t>(start);
+                startX = call.read<uint32_t>(start);
                 const uint32_t five = kFive;
-                const uint32_t absDifference = bozo::fsub(ctx, turnedX, f12Value) & 0x7fffffffu;
+                const uint32_t absDifference = bozo::fsub(ctx, turnedX, startX) & 0x7fffffffu;
                 bozo::fcompare(ctx, bozo::ps2f::lt(absDifference, five));
                 f[0] = absDifference;
                 f[1] = five;
                 turnedOnAxis = turnedX;
-                pointX = f12Value;
+                pointX = startX;
             }
             call.leave(v0, 0x520000);
             if (bozo::fcond(ctx))
                 from = kSlot;
             else
             {
-                xSum = bozo::fadd(ctx, turnedX, f12Value);
+                xSum = bozo::fadd(ctx, turnedX, startX);
                 f[0] = xSum;
                 pointY = as<HdStartOutFrame>(sp)->turnedY;
                 call.leave(at, kHalf);
@@ -1323,14 +1323,14 @@ TMB_ROUTINE(0x1ce738, "hdStartOut__FP8_fvectorT0i", calls, none)
             call.leave(v0, 6);
             {
                 const uint32_t turnedY = as<HdStartOutFrame>(sp)->turnedY;
-                const uint32_t f13Value = call.read<uint32_t>(start + 4);
+                const uint32_t startY = call.read<uint32_t>(start + 4);
                 const uint32_t five2 = kFive;
-                const uint32_t absDifference2 = bozo::fsub(ctx, turnedY, f13Value) & 0x7fffffffu;
+                const uint32_t absDifference2 = bozo::fsub(ctx, turnedY, startY) & 0x7fffffffu;
                 bozo::fcompare(ctx, bozo::ps2f::lt(absDifference2, five2));
                 f[0] = absDifference2;
                 f[1] = five2;
                 turnedOnAxis = turnedY;
-                pointY = f13Value;
+                pointY = startY;
             }
             call.leave(v0, 8);
             if (bozo::fcond(ctx))
@@ -1417,7 +1417,7 @@ TMB_ROUTINE(0x1ce958, "hdEndOut__FP8_fvectorT0iP9_hierhead", calls, none)
 {
     uint32_t xSum;
     uint32_t ySum;
-    uint32_t f12Value;
+    uint32_t endX;
     uint32_t turnedX;
     uint32_t hdCornerAdded;
     uint64_t hierhead2;
@@ -1567,19 +1567,19 @@ TMB_ROUTINE(0x1ce958, "hdEndOut__FP8_fvectorT0iP9_hierhead", calls, none)
         {
             {
                 turnedX = as<HdEndOutFrame>(sp)->turnedX;
-                f12Value = call.read<uint32_t>(end);
-                const uint32_t absDifference = bozo::fsub(ctx, turnedX, f12Value) & 0x7fffffffu;
+                endX = call.read<uint32_t>(end);
+                const uint32_t absDifference = bozo::fsub(ctx, turnedX, endX) & 0x7fffffffu;
                 bozo::fcompare(ctx, bozo::ps2f::lt(absDifference, farThreshold));
                 f[0] = absDifference;
                 turnedOnAxis = turnedX;
-                pointX = f12Value;
+                pointX = endX;
             }
             call.leave(v0, 0x520000);
             if (bozo::fcond(ctx))
                 from = kSlot;
             else
             {
-                xSum = bozo::fadd(ctx, turnedX, f12Value);
+                xSum = bozo::fadd(ctx, turnedX, endX);
                 f[0] = xSum;
                 pointY = as<HdEndOutFrame>(sp)->turnedY;
                 call.leave(at, kHalf);
@@ -1596,12 +1596,12 @@ TMB_ROUTINE(0x1ce958, "hdEndOut__FP8_fvectorT0iP9_hierhead", calls, none)
         {
             {
                 const uint32_t turnedY = as<HdEndOutFrame>(sp)->turnedY;
-                const uint32_t f13Value = call.read<uint32_t>(end + 4);
-                const uint32_t absDifference2 = bozo::fsub(ctx, turnedY, f13Value) & 0x7fffffffu;
+                const uint32_t endY = call.read<uint32_t>(end + 4);
+                const uint32_t absDifference2 = bozo::fsub(ctx, turnedY, endY) & 0x7fffffffu;
                 bozo::fcompare(ctx, bozo::ps2f::lt(absDifference2, farThreshold));
                 f[0] = absDifference2;
                 turnedOnAxis = turnedY;
-                pointY = f13Value;
+                pointY = endY;
             }
             call.leave(v0, 8);
             if (bozo::fcond(ctx))
@@ -1934,15 +1934,15 @@ normalTurned:
     pushY = std::bit_cast<uint32_t>(as<HierColPlane>(hierColPlane)->normalY);
     call.move(a1, sp);
     {
-        const uint32_t f5Value = std::bit_cast<uint32_t>(as<FVector>(fvector)->x);
+        const uint32_t startPosX = std::bit_cast<uint32_t>(as<FVector>(fvector)->x);
         const uint32_t pushOffZ = bozo::fmul(ctx, pushZ, pushScale);
-        const uint32_t f2Value = std::bit_cast<uint32_t>(as<FVector>(fvector)->y);
+        const uint32_t startPosY = std::bit_cast<uint32_t>(as<FVector>(fvector)->y);
         const uint32_t pushOffX = bozo::fmul(ctx, pushX, pushScale);
-        const uint32_t f0Value = std::bit_cast<uint32_t>(as<FVector>(fvector)->z);
+        const uint32_t startPosZ = std::bit_cast<uint32_t>(as<FVector>(fvector)->z);
         const uint32_t pushOffY = bozo::fmul(ctx, pushY, pushScale);
-        const uint32_t pushedPosZ = bozo::fadd(ctx, f0Value, pushOffZ);
-        const uint32_t pushedPosX = bozo::fadd(ctx, f5Value, pushOffX);
-        const uint32_t pushedPosY = bozo::fadd(ctx, f2Value, pushOffY);
+        const uint32_t pushedPosZ = bozo::fadd(ctx, startPosZ, pushOffZ);
+        const uint32_t pushedPosX = bozo::fadd(ctx, startPosX, pushOffX);
+        const uint32_t pushedPosY = bozo::fadd(ctx, startPosY, pushOffY);
         as<HdPunt2Frame>(call.sp())->pushedZ = pushedPosZ;
         as<HdPunt2Frame>(call.sp())->pushedX = pushedPosX;
         as<HdPunt2Frame>(call.sp())->pushedY = pushedPosY;
@@ -2260,20 +2260,20 @@ endDot:
             {
                 const uint32_t hdRayDir_5253a0 = element<&GameBss::hdRayDir_5253a0>(bssPage + 0x53a0);
                 const uint32_t endT = bozo::fdiv(ctx, hdEndPtDot, endDirDot);
-                const uint32_t f1Value = std::bit_cast<uint32_t>(as<FVector>(fvector)->x);
-                const uint32_t f4Value = std::bit_cast<uint32_t>(as<FVector>(fvector)->y);
+                const uint32_t endPosX = std::bit_cast<uint32_t>(as<FVector>(fvector)->x);
+                const uint32_t endPosY = std::bit_cast<uint32_t>(as<FVector>(fvector)->y);
                 const uint32_t hdRayDir_5253a02 = element<&GameBss::hdRayDir_5253a0>(fvector + 0x8);
                 sdata->hdEndPtOut = 1u;
-                const uint32_t f6Value = endT ^ 0x80000000;
-                const uint32_t endStepX = bozo::fmul(ctx, hdRayDir_5253a0, f6Value);
-                const uint32_t endClipX = bozo::fadd(ctx, f1Value, endStepX);
+                const uint32_t negEndT = endT ^ 0x80000000;
+                const uint32_t endStepX = bozo::fmul(ctx, hdRayDir_5253a0, negEndT);
+                const uint32_t endClipX = bozo::fadd(ctx, endPosX, endStepX);
                 as<FVector>(fvector)->x = std::bit_cast<float>(static_cast<uint32_t>(endClipX));
                 const uint32_t hdRayDir_5253a03 = element<&GameBss::hdRayDir_5253a0>(rayDirAt + 0x4);
-                const uint32_t endStepY = bozo::fmul(ctx, hdRayDir_5253a03, f6Value);
-                const uint32_t endClipY = bozo::fadd(ctx, f4Value, endStepY);
+                const uint32_t endStepY = bozo::fmul(ctx, hdRayDir_5253a03, negEndT);
+                const uint32_t endClipY = bozo::fadd(ctx, endPosY, endStepY);
                 as<FVector>(fvector)->y = std::bit_cast<float>(static_cast<uint32_t>(endClipY));
                 const uint32_t hdRayDir_5253a04 = element<&GameBss::hdRayDir_5253a0>(rayDirAt + 0x8);
-                const uint32_t endStepZ = bozo::fmul(ctx, hdRayDir_5253a04, f6Value);
+                const uint32_t endStepZ = bozo::fmul(ctx, hdRayDir_5253a04, negEndT);
                 const uint32_t endClipZ = bozo::fadd(ctx, hdRayDir_5253a02, endStepZ);
                 as<FVector>(fvector)->z = std::bit_cast<float>(static_cast<uint32_t>(endClipZ));
                 f[0] = endStepZ;
@@ -2282,7 +2282,7 @@ endDot:
                 f[3] = endStepX;
                 f[4] = endClipY;
                 f[5] = endClipZ;
-                f[6] = f6Value;
+                f[6] = negEndT;
             }
             goto nextFace;
         }
@@ -5042,7 +5042,7 @@ TMB_ROUTINE(0x1cbd00, "hdRayTest__FP8_fvectorT0PA3_A3_fP20_hiercollisionvolume",
     uint32_t dirX;
     uint32_t hdEndPtDot2;
     uint32_t hdEndPtDot3;
-    uint32_t f3Value;
+    uint32_t crossT;
     uint64_t pushPlane;
     uint32_t planeCount;
     uint32_t matrix;
@@ -5211,14 +5211,14 @@ afterMathfNormalize:
             crossingsBase = crossingTable;
         }
         {
-            const uint32_t f1Value = call.read<uint32_t>(endPoint + 4);
+            const uint32_t endPointY = call.read<uint32_t>(endPoint + 4);
             const uint32_t offY = bozo::fmul(ctx, hitNormalY, negEndDot);
-            const uint32_t crossY = bozo::fadd(ctx, f1Value, offY);
+            const uint32_t crossY = bozo::fadd(ctx, endPointY, offY);
             call.write<uint32_t>(crossingAt + 4, crossY);
-            const uint32_t f0Value = std::bit_cast<uint32_t>(as<FVector>(hitPlaneAt)->z);
-            const uint32_t f1Value2 = call.read<uint32_t>(endPoint + 8);
-            const uint32_t offZ = bozo::fmul(ctx, f0Value, negEndDot);
-            const uint32_t crossZ = bozo::fadd(ctx, f1Value2, offZ);
+            const uint32_t planeNormalZ = std::bit_cast<uint32_t>(as<FVector>(hitPlaneAt)->z);
+            const uint32_t endPointZ = call.read<uint32_t>(endPoint + 8);
+            const uint32_t offZ = bozo::fmul(ctx, planeNormalZ, negEndDot);
+            const uint32_t crossZ = bozo::fadd(ctx, endPointZ, offZ);
             call.write<uint32_t>(crossingAt + 8, crossZ);
             f[0] = offZ;
             f[1] = crossZ;
@@ -5269,14 +5269,14 @@ afterNormalDotDir:
         {
             const uint32_t hdStartPtDot2 = element<&GameBss::hdStartPtDot>(planeStartDotAt);
             const uint32_t negCrossT = bozo::fdiv(ctx, hdStartPtDot2, normalDotDir);
-            f3Value = negCrossT ^ 0x80000000;
+            crossT = negCrossT ^ 0x80000000;
             f[1] = negCrossT;
-            f[3] = f3Value;
+            f[3] = crossT;
         }
         call.leave(v0, startPtDotBase);
         call.leave(v1, planeStartDotAt);
     }
-    bozo::fcompare(ctx, bozo::ps2f::lt(f3Value, 0u));
+    bozo::fcompare(ctx, bozo::ps2f::lt(crossT, 0u));
     if (bozo::fcond(ctx))
     {
         call.leave(v1, as<hiercollisionvolume>(volume)->planeCount);
@@ -5288,18 +5288,18 @@ afterNormalDotDir:
         hdEndPtDot2 = element<&GameBss::hdEndPtDot>(startPoint);
         crossingOffsetAt = call.sp() + offsetof(HdRayTest2Frame, crossingOffset);
         {
-            const uint32_t stepX = bozo::fmul(ctx, dirX, f3Value);
+            const uint32_t stepX = bozo::fmul(ctx, dirX, crossT);
             const uint32_t candX = bozo::fadd(ctx, hdEndPtDot2, stepX);
             as<Vehicle>(crossingPtr - 0x1174)->hitResults[25].depth = candX;
             const uint32_t dirY = as<HdRayTest2Frame>(call.sp())->dirY;
-            const uint32_t f1Value3 = call.read<uint32_t>(startPoint + 4);
-            const uint32_t stepY = bozo::fmul(ctx, dirY, f3Value);
-            const uint32_t candY = bozo::fadd(ctx, f1Value3, stepY);
+            const uint32_t startPointY = call.read<uint32_t>(startPoint + 4);
+            const uint32_t stepY = bozo::fmul(ctx, dirY, crossT);
+            const uint32_t candY = bozo::fadd(ctx, startPointY, stepY);
             call.write<uint32_t>(crossingPtr + 4, candY);
             const uint32_t dirZ = as<HdRayTest2Frame>(call.sp())->dirZ;
-            const uint32_t f1Value4 = call.read<uint32_t>(startPoint + 8);
-            const uint32_t stepZ = bozo::fmul(ctx, dirZ, f3Value);
-            const uint32_t candZ = bozo::fadd(ctx, f1Value4, stepZ);
+            const uint32_t startPointZ = call.read<uint32_t>(startPoint + 8);
+            const uint32_t stepZ = bozo::fmul(ctx, dirZ, crossT);
+            const uint32_t candZ = bozo::fadd(ctx, startPointZ, stepZ);
             call.write<uint32_t>(crossingPtr + 8, candZ);
             f[0] = stepZ;
             f[1] = candZ;
@@ -8058,13 +8058,13 @@ kind4Transform:
         const uint32_t transformMatrixAt = call.reg(s0) + 0x10;
         {
             as<HdCurStack>(hdCurStack2)->pointX = pointX2;
-            const uint32_t f0Value = std::bit_cast<uint32_t>(as<hierrotate>(call.reg(s0))->translationY);
-            const uint32_t localY = bozo::fsub(ctx, pointY, f0Value);
+            const uint32_t nodeTranslationY = std::bit_cast<uint32_t>(as<hierrotate>(call.reg(s0))->translationY);
+            const uint32_t localY = bozo::fsub(ctx, pointY, nodeTranslationY);
             as<HdCurStack>(hdCurStack2)->pointY = localY;
-            const uint32_t f0Value2 = std::bit_cast<uint32_t>(as<hierrotate>(call.reg(s0))->translationZ);
-            const uint32_t localZ = bozo::fsub(ctx, pointZ, f0Value2);
+            const uint32_t nodeTranslationZ = std::bit_cast<uint32_t>(as<hierrotate>(call.reg(s0))->translationZ);
+            const uint32_t localZ = bozo::fsub(ctx, pointZ, nodeTranslationZ);
             as<HdCurStack>(hdCurStack2)->pointZ = localZ;
-            f[0] = f0Value2;
+            f[0] = nodeTranslationZ;
             f[2] = localY;
             f[3] = localZ;
         }
@@ -8793,14 +8793,14 @@ corner1Placed:
     corner1Row:
         grid = sdata->colGrid;
         {
-            const uint32_t f20Value = floorRow;
+            const uint32_t corner1FloorRow = floorRow;
             const uint32_t cornerX2 = as<HdColGridFrame>(call.sp())->cornerX;
-            const uint32_t f0Value = std::bit_cast<uint32_t>(as<HierCollisionGrid>(grid)->minX);
-            const uint32_t corner1OffX = bozo::fsub(ctx, cornerX2, f0Value);
+            const uint32_t corner1MinX = std::bit_cast<uint32_t>(as<HierCollisionGrid>(grid)->minX);
+            const uint32_t corner1OffX = bozo::fsub(ctx, cornerX2, corner1MinX);
             const uint32_t corner1ColF = bozo::fmul(ctx, corner1OffX, invCellSize);
-            f[0] = f0Value;
+            f[0] = corner1MinX;
             f[12] = corner1ColF;
-            cellRow = f20Value;
+            cellRow = corner1FloorRow;
         }
         if (call.callGuest(8, kFloorf, kCorner1Column)) return;
     corner1Column:
@@ -8808,8 +8808,8 @@ corner1Placed:
             const uint32_t colGrid2 = sdata->colGrid;
             const uint64_t rowLength = static_cast<uint64_t>(static_cast<int16_t>(std::bit_cast<uint16_t>(as<HierCollisionGrid>(colGrid2)->rowLength)));
             {
-                const uint32_t f1Value = static_cast<uint32_t>(rowLength);
-                const uint32_t rowLen1F = bozo::ps2f::fromInt(f1Value);
+                const uint32_t rowLengthInt1 = static_cast<uint32_t>(rowLength);
+                const uint32_t rowLen1F = bozo::ps2f::fromInt(rowLengthInt1);
                 const uint32_t corner1RowBase = bozo::fmul(ctx, cellRow, rowLen1F);
                 const uint32_t corner1CellF = bozo::fadd(ctx, corner1RowBase, floorColumn);
                 const uint32_t corner1CellIdx = bozo::ps2f::toInt(corner1CellF);
@@ -8864,14 +8864,14 @@ corner2Placed:
     corner2Row:
         grid = sdata->colGrid;
         {
-            const uint32_t f20Value2 = floorRow;
+            const uint32_t corner2FloorRow = floorRow;
             const uint32_t cornerX3 = as<HdColGridFrame>(call.sp())->cornerX;
-            const uint32_t f0Value2 = std::bit_cast<uint32_t>(as<HierCollisionGrid>(grid)->minX);
-            const uint32_t corner2OffX = bozo::fsub(ctx, cornerX3, f0Value2);
+            const uint32_t corner2MinX = std::bit_cast<uint32_t>(as<HierCollisionGrid>(grid)->minX);
+            const uint32_t corner2OffX = bozo::fsub(ctx, cornerX3, corner2MinX);
             const uint32_t corner2ColF = bozo::fmul(ctx, corner2OffX, invCellSize);
-            f[0] = f0Value2;
+            f[0] = corner2MinX;
             f[12] = corner2ColF;
-            cellRow = f20Value2;
+            cellRow = corner2FloorRow;
         }
         if (call.callGuest(8, kFloorf, kCorner2Column)) return;
     corner2Column:
@@ -8880,8 +8880,8 @@ corner2Placed:
             cell0 = as<HdColGridFrame>(call.sp())->cell0;
             const uint64_t rowLength2 = static_cast<uint64_t>(static_cast<int16_t>(std::bit_cast<uint16_t>(as<HierCollisionGrid>(colGrid3)->rowLength)));
             {
-                const uint32_t f1Value2 = static_cast<uint32_t>(rowLength2);
-                const uint32_t rowLen2F = bozo::ps2f::fromInt(f1Value2);
+                const uint32_t rowLengthInt2 = static_cast<uint32_t>(rowLength2);
+                const uint32_t rowLen2F = bozo::ps2f::fromInt(rowLengthInt2);
                 const uint32_t corner2RowBase = bozo::fmul(ctx, cellRow, rowLen2F);
                 const uint32_t corner2CellF = bozo::fadd(ctx, corner2RowBase, floorColumn);
                 const uint32_t corner2CellIdx = bozo::ps2f::toInt(corner2CellF);
@@ -8958,14 +8958,14 @@ corner3Placed:
     corner3Row:
         grid = sdata->colGrid;
         {
-            const uint32_t f20Value3 = floorRow;
+            const uint32_t corner3FloorRow = floorRow;
             const uint32_t cornerX4 = as<HdColGridFrame>(call.sp())->cornerX;
-            const uint32_t f0Value3 = std::bit_cast<uint32_t>(as<HierCollisionGrid>(grid)->minX);
-            const uint32_t corner3OffX = bozo::fsub(ctx, cornerX4, f0Value3);
+            const uint32_t corner3MinX = std::bit_cast<uint32_t>(as<HierCollisionGrid>(grid)->minX);
+            const uint32_t corner3OffX = bozo::fsub(ctx, cornerX4, corner3MinX);
             const uint32_t corner3ColF = bozo::fmul(ctx, corner3OffX, invCellSize);
-            f[0] = f0Value3;
+            f[0] = corner3MinX;
             f[12] = corner3ColF;
-            cellRow = f20Value3;
+            cellRow = corner3FloorRow;
         }
         if (call.callGuest(8, kFloorf, kCorner3Column)) return;
     corner3Column:
@@ -8974,8 +8974,8 @@ corner3Placed:
             cell02 = as<HdColGridFrame>(call.sp())->cell0;
             const uint64_t rowLength3 = static_cast<uint64_t>(static_cast<int16_t>(std::bit_cast<uint16_t>(as<HierCollisionGrid>(colGrid4)->rowLength)));
             {
-                const uint32_t f1Value3 = static_cast<uint32_t>(rowLength3);
-                const uint32_t rowLen3F = bozo::ps2f::fromInt(f1Value3);
+                const uint32_t rowLengthInt3 = static_cast<uint32_t>(rowLength3);
+                const uint32_t rowLen3F = bozo::ps2f::fromInt(rowLengthInt3);
                 const uint32_t corner3RowBase = bozo::fmul(ctx, cellRow, rowLen3F);
                 const uint32_t corner3CellF = bozo::fadd(ctx, corner3RowBase, floorColumn);
                 const uint32_t corner3CellIdx = bozo::ps2f::toInt(corner3CellF);
@@ -9051,14 +9051,14 @@ corner4Placed:
 corner4Row:
     grid = sdata->colGrid;
     {
-        const uint32_t f20Value4 = floorRow;
+        const uint32_t corner4FloorRow = floorRow;
         const uint32_t cornerX5 = as<HdColGridFrame>(call.sp())->cornerX;
-        const uint32_t f0Value4 = std::bit_cast<uint32_t>(as<HierCollisionGrid>(grid)->minX);
-        const uint32_t corner4OffX = bozo::fsub(ctx, cornerX5, f0Value4);
+        const uint32_t corner4MinX = std::bit_cast<uint32_t>(as<HierCollisionGrid>(grid)->minX);
+        const uint32_t corner4OffX = bozo::fsub(ctx, cornerX5, corner4MinX);
         const uint32_t corner4ColF = bozo::fmul(ctx, corner4OffX, invCellSize);
-        f[0] = f0Value4;
+        f[0] = corner4MinX;
         f[12] = corner4ColF;
-        cellRow = f20Value4;
+        cellRow = corner4FloorRow;
     }
     if (call.callGuest(8, kFloorf, kCorner4Column)) return;
 corner4Column:
@@ -9067,8 +9067,8 @@ corner4Column:
         cell03 = as<HdColGridFrame>(call.sp())->cell0;
         const uint64_t rowLength4 = static_cast<uint64_t>(static_cast<int16_t>(std::bit_cast<uint16_t>(as<HierCollisionGrid>(colGrid5)->rowLength)));
         {
-            const uint32_t f1Value4 = static_cast<uint32_t>(rowLength4);
-            const uint32_t rowLen4F = bozo::ps2f::fromInt(f1Value4);
+            const uint32_t rowLengthInt4 = static_cast<uint32_t>(rowLength4);
+            const uint32_t rowLen4F = bozo::ps2f::fromInt(rowLengthInt4);
             const uint32_t corner4RowBase = bozo::fmul(ctx, cellRow, rowLen4F);
             const uint32_t corner4CellF = bozo::fadd(ctx, corner4RowBase, floorColumn);
             const uint32_t corner4CellIdx = bozo::ps2f::toInt(corner4CellF);
@@ -9401,13 +9401,13 @@ kind4Transform:
         const uint32_t m00At = nodes5 + offsetof(hierrotate, m00);
         {
             as<HdCurStack>(hdCurStack3)->pointX = localPointX;
-            const uint32_t f0Value5 = std::bit_cast<uint32_t>(as<hierrotate>(nodes5)->translationY);
-            const uint32_t localY = bozo::fsub(ctx, stackPointY, f0Value5);
+            const uint32_t nodeTranslationY = std::bit_cast<uint32_t>(as<hierrotate>(nodes5)->translationY);
+            const uint32_t localY = bozo::fsub(ctx, stackPointY, nodeTranslationY);
             as<HdCurStack>(hdCurStack3)->pointY = localY;
-            const uint32_t f0Value6 = std::bit_cast<uint32_t>(as<hierrotate>(nodes5)->translationZ);
-            const uint32_t localZ = bozo::fsub(ctx, gridCellSize, f0Value6);
+            const uint32_t nodeTranslationZ = std::bit_cast<uint32_t>(as<hierrotate>(nodes5)->translationZ);
+            const uint32_t localZ = bozo::fsub(ctx, gridCellSize, nodeTranslationZ);
             as<HdCurStack>(hdCurStack3)->pointZ = localZ;
-            f[0] = f0Value6;
+            f[0] = nodeTranslationZ;
             f[1] = localY;
             gridCellSize = localZ;
         }
@@ -10634,20 +10634,20 @@ tire:
             as<HdCarTestFrame>(call.sp())->colourLow = yellowLow;
             const uint32_t toPtr = as<HdCarTestFrame>(call.sp())->toPtr;
             {
-                const uint32_t f0Value = call.read<uint32_t>(fVector + 0x10);
-                const uint32_t f1Value = std::bit_cast<uint32_t>(as<FVector>(fVector)->x);
-                const uint32_t twoNormalX = bozo::fadd(ctx, f0Value, f0Value);
-                const uint32_t normalTipX = bozo::fadd(ctx, f1Value, twoNormalX);
+                const uint32_t hitNormalX = call.read<uint32_t>(fVector + 0x10);
+                const uint32_t hitPointX = std::bit_cast<uint32_t>(as<FVector>(fVector)->x);
+                const uint32_t twoNormalX = bozo::fadd(ctx, hitNormalX, hitNormalX);
+                const uint32_t normalTipX = bozo::fadd(ctx, hitPointX, twoNormalX);
                 as<HdCarTestFrame>(call.sp())->toX = normalTipX;
-                const uint32_t f0Value2 = call.read<uint32_t>(fVector + 0x14);
-                const uint32_t f1Value2 = std::bit_cast<uint32_t>(as<FVector>(fVector)->y);
-                const uint32_t twoNormalY = bozo::fadd(ctx, f0Value2, f0Value2);
-                const uint32_t normalTipY = bozo::fadd(ctx, f1Value2, twoNormalY);
+                const uint32_t hitNormalY = call.read<uint32_t>(fVector + 0x14);
+                const uint32_t hitPointY = std::bit_cast<uint32_t>(as<FVector>(fVector)->y);
+                const uint32_t twoNormalY = bozo::fadd(ctx, hitNormalY, hitNormalY);
+                const uint32_t normalTipY = bozo::fadd(ctx, hitPointY, twoNormalY);
                 as<HdCarTestFrame>(call.sp())->toY = normalTipY;
-                const uint32_t f0Value3 = call.read<uint32_t>(fVector + 0x18);
-                const uint32_t f1Value3 = std::bit_cast<uint32_t>(as<FVector>(fVector)->z);
-                const uint32_t twoNormalZ = bozo::fadd(ctx, f0Value3, f0Value3);
-                const uint32_t normalTipZ = bozo::fadd(ctx, f1Value3, twoNormalZ);
+                const uint32_t hitNormalZ = call.read<uint32_t>(fVector + 0x18);
+                const uint32_t hitPointZ = std::bit_cast<uint32_t>(as<FVector>(fVector)->z);
+                const uint32_t twoNormalZ = bozo::fadd(ctx, hitNormalZ, hitNormalZ);
+                const uint32_t normalTipZ = bozo::fadd(ctx, hitPointZ, twoNormalZ);
                 as<HdCarTestFrame>(call.sp())->toZ = normalTipZ;
                 f[0] = twoNormalZ;
                 f[1] = normalTipZ;
@@ -10704,8 +10704,8 @@ tire:
             const uint32_t hdResult3 = tireResultByte + hdResult_4fbe889;
             {
                  // type: hdResult3 HdResult
-                const uint32_t f1Value4 = std::bit_cast<uint32_t>(as<FVector>(hdResult3)->z);
-                const uint32_t jitteredZ = bozo::fadd(ctx, f1Value4, jitter);
+                const uint32_t tireHitZ = std::bit_cast<uint32_t>(as<FVector>(hdResult3)->z);
+                const uint32_t jitteredZ = bozo::fadd(ctx, tireHitZ, jitter);
                 as<HdCarTestFrame>(call.sp())->toZ = jitteredZ;
                 f[1] = jitteredZ;
             }
@@ -10916,8 +10916,8 @@ point:
                 const uint32_t hdResult10 = pointResultByte + hdResult_4fbe8816;
                 {
                      // type: hdResult10 HdResult
-                    const uint32_t f1Value5 = std::bit_cast<uint32_t>(as<FVector>(hdResult10)->z);
-                    const uint32_t jittered2Z = bozo::fadd(ctx, f1Value5, jitter);
+                    const uint32_t pointHitZ = std::bit_cast<uint32_t>(as<FVector>(hdResult10)->z);
+                    const uint32_t jittered2Z = bozo::fadd(ctx, pointHitZ, jitter);
                     as<HdCarTestFrame>(call.sp())->toZ = jittered2Z;
                     f[1] = jittered2Z;
                 }
@@ -10935,19 +10935,19 @@ point:
                 const uint32_t colourPtr23 = as<HdCarTestFrame>(call.sp())->colourPtr2;
                 {
                     const uint32_t normalX = as<HdResult>(hdResult11)->normalX;
-                    const uint32_t f1Value6 = std::bit_cast<uint32_t>(as<FVector>(hdResult11)->x);
+                    const uint32_t pointBaseX = std::bit_cast<uint32_t>(as<FVector>(hdResult11)->x);
                     const uint32_t normalOffX = bozo::fmul(ctx, normalX, f[20]);
-                    const uint32_t normalEndX = bozo::fadd(ctx, f1Value6, normalOffX);
+                    const uint32_t normalEndX = bozo::fadd(ctx, pointBaseX, normalOffX);
                     as<HdCarTestFrame>(call.sp())->toX = normalEndX;
                     const uint32_t normalY = as<HdResult>(hdResult11)->normalY;
-                    const uint32_t f1Value7 = std::bit_cast<uint32_t>(as<FVector>(hdResult11)->y);
+                    const uint32_t pointBaseY = std::bit_cast<uint32_t>(as<FVector>(hdResult11)->y);
                     const uint32_t normalOffY = bozo::fmul(ctx, normalY, f[20]);
-                    const uint32_t normalEndY = bozo::fadd(ctx, f1Value7, normalOffY);
+                    const uint32_t normalEndY = bozo::fadd(ctx, pointBaseY, normalOffY);
                     as<HdCarTestFrame>(call.sp())->toY = normalEndY;
                     const uint32_t normalZ = as<HdResult>(hdResult11)->normalZ;
-                    const uint32_t f1Value8 = std::bit_cast<uint32_t>(as<FVector>(hdResult11)->z);
+                    const uint32_t pointBaseZ = std::bit_cast<uint32_t>(as<FVector>(hdResult11)->z);
                     const uint32_t normalOffZ = bozo::fmul(ctx, normalZ, f[20]);
-                    const uint32_t normalEndZ = bozo::fadd(ctx, f1Value8, normalOffZ);
+                    const uint32_t normalEndZ = bozo::fadd(ctx, pointBaseZ, normalOffZ);
                     as<HdCarTestFrame>(call.sp())->toZ = normalEndZ;
                     f[0] = normalOffZ;
                     f[1] = normalEndZ;

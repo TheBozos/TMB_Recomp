@@ -738,12 +738,12 @@ xBounded:
         // type: hierCsPool HierCsPool
         const uint64_t angle = call.reg64(sp);
         {
-            const uint32_t f1Value = std::bit_cast<uint32_t>(as<FVector>(fvector)->z);
+            const uint32_t rotZ = std::bit_cast<uint32_t>(as<FVector>(fvector)->z);
             const uint32_t yaw = as<HierCsPool>(hierCsPool)->yaw;
-            const uint32_t yawDelta = bozo::fsub(ctx, yaw, f1Value);
+            const uint32_t yawDelta = bozo::fsub(ctx, yaw, rotZ);
             as<VehicleTirePlaneNormRotationFrame>(call.sp())->angle = yawDelta;
             f[0] = yawDelta;
-            f[1] = f1Value;
+            f[1] = rotZ;
         }
         call.leave(v0, hierCsPool);
         if (call.callGuest(8, kBoundFAngle, kAngleBounded, {argIn64(a0, angle)})) return;
@@ -753,9 +753,9 @@ angleBounded:
     if (call.callGuest(8, kCosf, kCosine)) return;
 cosine:
     {
-        const uint32_t f1Value2 = std::bit_cast<uint32_t>(as<FVector>(fvector)->x);
+        const uint32_t unscaledRotX = std::bit_cast<uint32_t>(as<FVector>(fvector)->x);
         const uint32_t angle2 = as<VehicleTirePlaneNormRotationFrame>(call.sp())->angle;
-        const uint32_t rotX = bozo::fmul(ctx, f1Value2, cosAngle);
+        const uint32_t rotX = bozo::fmul(ctx, unscaledRotX, cosAngle);
         as<FVector>(fvector)->x = std::bit_cast<float>(static_cast<uint32_t>(rotX));
         f[1] = rotX;
         f[12] = angle2;
@@ -1119,7 +1119,7 @@ TMB_ROUTINE(0x18b420, "tireUpdateCarHeight__7Vehicle", calls, none)
     {
         {
             const uint64_t selfArg = call.reg64(a0);
-            const uint32_t s4Value = static_cast<uint32_t>(selfArg) + 0x240;
+            const uint32_t refPositionAt = static_cast<uint32_t>(selfArg) + 0x240;
             const uint32_t positionAt = static_cast<uint32_t>(selfArg) + 0x1d0;
             const uint32_t tiresAt = static_cast<uint32_t>(selfArg) + 0x1a90;
             const uint64_t selfSaved = selfArg;
@@ -1128,7 +1128,7 @@ TMB_ROUTINE(0x18b420, "tireUpdateCarHeight__7Vehicle", calls, none)
             lowestTire = lowTire;
             call.leave64(s1, selfSaved);
             carPosition = positionAt;
-            call.leave(s4, s4Value);
+            call.leave(s4, refPositionAt);
         }
     }
     if (call.callGuest(8, kTireGetPivotPointTire, kPivotPicked)) return;
@@ -1295,19 +1295,19 @@ normalSet:
     if (call.callGuest(8, kMathfCrossProduct, kFirstCross, {argIn64(a0, matrixRow0.full()), argIn64(a1, matrixRow1.full()), argIn64(a2, matrixRow2.full())})) return;
 firstCross:
     {
-        const uint32_t f0Value = std::bit_cast<uint32_t>(as<Matrix4>(matrix)->m00);
-        const uint32_t f2Value = std::bit_cast<uint32_t>(as<Matrix4>(matrix)->m01);
-        const uint32_t f0Value2 = f0Value & 0x7FFFFFFFu;
-        const uint32_t f1Value = std::bit_cast<uint32_t>(as<Matrix4>(matrix)->m02);
-        const uint32_t f2Value2 = f2Value & 0x7FFFFFFFu;
+        const uint32_t row0X = std::bit_cast<uint32_t>(as<Matrix4>(matrix)->m00);
+        const uint32_t row0Y = std::bit_cast<uint32_t>(as<Matrix4>(matrix)->m01);
+        const uint32_t absRow0X = row0X & 0x7FFFFFFFu;
+        const uint32_t row0ZSigned = std::bit_cast<uint32_t>(as<Matrix4>(matrix)->m02);
+        const uint32_t absRow0Y = row0Y & 0x7FFFFFFFu;
         const uint32_t c0_96 = 0x3f75c28fu; // 0.96f
-        const uint32_t f1Value2 = f1Value & 0x7FFFFFFFu;
-        const uint32_t absXYSum = bozo::fadd(ctx, f0Value2, f2Value2);
-        const uint32_t row0AbsSum = bozo::fadd(ctx, absXYSum, f1Value2);
+        const uint32_t absRow0Z = row0ZSigned & 0x7FFFFFFFu;
+        const uint32_t absXYSum = bozo::fadd(ctx, absRow0X, absRow0Y);
+        const uint32_t row0AbsSum = bozo::fadd(ctx, absXYSum, absRow0Z);
         bozo::fcompare(ctx, bozo::ps2f::lt(row0AbsSum, c0_96));
         f[0] = row0AbsSum;
-        f[1] = f1Value2;
-        f[2] = f2Value2;
+        f[1] = absRow0Z;
+        f[2] = absRow0Y;
         f[3] = c0_96;
     }
     call.move(a2, s0);
@@ -2219,7 +2219,7 @@ TMB_ROUTINE(0x189c90, "tireUpdateTires__7Vehicle", calls, none)
     uint32_t speed;
     uint32_t cminus0_7;
     uint32_t speed2;
-    uint32_t f0Value;
+    uint32_t groundHitZ;
     uint32_t simpleTireTest;
     uint64_t hit;
     uint32_t state2;
@@ -2714,10 +2714,10 @@ L189fd4:
     }
 L18a010:
     {
-        const uint32_t f2Value = call.read<uint32_t>(hitCursor - 0x8);
-        const uint32_t heightAboveHit = bozo::fsub(ctx, f[4], f2Value);
+        const uint32_t hitZ = call.read<uint32_t>(hitCursor - 0x8);
+        const uint32_t heightAboveHit = bozo::fsub(ctx, f[4], hitZ);
         bozo::fcompare(ctx, bozo::ps2f::lt(zeroFloat, heightAboveHit));
-        f[2] = f2Value;
+        f[2] = hitZ;
         f[3] = heightAboveHit;
     }
     if (!bozo::fcond(ctx))
@@ -2770,14 +2770,14 @@ L18a05c:
         const uint32_t c0_1 = 0x3dcccccdu; // 0.1f
         const uint32_t loweredZ = bozo::fsub(ctx, positionZ2, c0_1);
         as<Vehicle>(call.reg(s0) - 0x1a90)->tires[0].positionZ = loweredZ;
-        f0Value = call.read<uint32_t>(hitCursor - 0x8);
-        bozo::fcompare(ctx, bozo::ps2f::lt(loweredZ, f0Value));
-        f[0] = f0Value;
+        groundHitZ = call.read<uint32_t>(hitCursor - 0x8);
+        bozo::fcompare(ctx, bozo::ps2f::lt(loweredZ, groundHitZ));
+        f[0] = groundHitZ;
         f[1] = loweredZ;
     }
     if (bozo::fcond(ctx))
     {
-        as<Vehicle>(call.reg(s0) - 0x1a90)->tires[0].positionZ = f0Value;
+        as<Vehicle>(call.reg(s0) - 0x1a90)->tires[0].positionZ = groundHitZ;
         goto L18a1ac;
     }
     call.leave(v0, as<Vehicle>(call.reg(s0) - 0x1a90)->tires[0].testOnly);
@@ -2788,8 +2788,8 @@ L18a0a0:
         {
             const uint32_t absSpeed = as<Vehicle>(vehicleSaved)->absSpeed;
             const uint32_t groundStepTolerance = as<Vehicle>(vehicleSaved)->groundStepTolerance;
-            const uint32_t f0Value2 = absSpeed ^ 0x80000000;
-            const uint32_t stepLimit = bozo::fsub(ctx, f0Value2, groundStepTolerance);
+            const uint32_t negAbsSpeed = absSpeed ^ 0x80000000;
+            const uint32_t stepLimit = bozo::fsub(ctx, negAbsSpeed, groundStepTolerance);
             bozo::fcompare(ctx, bozo::ps2f::lt(f[3], stepLimit));
             f[0] = stepLimit;
             f[1] = groundStepTolerance;
@@ -2925,9 +2925,9 @@ L18a1b0:
         as<Vehicle>(call.reg(s0) - 0x1a90)->tires[0].planePitch = vectorX;
     }
     {
-        const uint32_t f0Value3 = call.read<uint32_t>(hitCursor - 0x8);
+        const uint32_t settleHitZ = call.read<uint32_t>(hitCursor - 0x8);
         const uint32_t positionZ3 = as<Vehicle>(call.reg(s0) - 0x1a90)->tires[0].positionZ;
-        const uint32_t hitPlusEpsilon = bozo::fadd(ctx, f0Value3, epsilon);
+        const uint32_t hitPlusEpsilon = bozo::fadd(ctx, settleHitZ, epsilon);
         bozo::fcompare(ctx, bozo::ps2f::lt(positionZ3, hitPlusEpsilon));
         f[0] = hitPlusEpsilon;
         f[1] = positionZ3;
@@ -3667,8 +3667,8 @@ flatTire:
     {
         tiresGrounded = 4u - call.reg(a3);
         {
-            const uint32_t f0Value4 = tiresGrounded;
-            const uint32_t groundedTiresFloat = bozo::ps2f::fromInt(f0Value4);
+            const uint32_t groundedInt = tiresGrounded;
+            const uint32_t groundedTiresFloat = bozo::ps2f::fromInt(groundedInt);
             const uint32_t avgPlanePitch = bozo::fdiv(ctx, f[3], groundedTiresFloat);
             f[0] = groundedTiresFloat;
             f[3] = avgPlanePitch;
@@ -3677,10 +3677,10 @@ flatTire:
     {
         const uint32_t fourMinusCount = 4u - call.reg(a3);
         {
-            const uint32_t f0Value5 = call.reg(a3);
-            const uint32_t airCountFloat = bozo::ps2f::fromInt(f0Value5);
-            const uint32_t f1Value = fourMinusCount;
-            const uint32_t groundCountFloat = bozo::ps2f::fromInt(f1Value);
+            const uint32_t airCountInt = call.reg(a3);
+            const uint32_t airCountFloat = bozo::ps2f::fromInt(airCountInt);
+            const uint32_t groundCountInt = fourMinusCount;
+            const uint32_t groundCountFloat = bozo::ps2f::fromInt(groundCountInt);
             const uint32_t airTiltWeighted = bozo::fmul(ctx, f[4], airCountFloat);
             const uint32_t groundPitchWeighted = bozo::fmul(ctx, f[3], groundCountFloat);
             const uint32_t airTiltQuarter = bozo::fmul(ctx, airTiltWeighted, 0x3e800000u);

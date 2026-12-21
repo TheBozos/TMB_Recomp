@@ -819,8 +819,8 @@ clip:
             const uint32_t halfValue = call.reg(v1) >> 1;
             const uint64_t roundedHalf = lowBit | wide(halfValue);
             {
-                const uint32_t f2Value2 = static_cast<uint32_t>(roundedHalf);
-                const uint32_t halfCountFloat = bozo::ps2f::fromInt(f2Value2);
+                const uint32_t halfCountInt = static_cast<uint32_t>(roundedHalf);
+                const uint32_t halfCountFloat = bozo::ps2f::fromInt(halfCountInt);
                 const uint32_t countFloat = bozo::fadd(ctx, halfCountFloat, halfCountFloat);
                 f[2] = countFloat;
             }

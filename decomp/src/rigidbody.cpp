@@ -502,12 +502,12 @@ TMB_ROUTINE(0x1ed0d8, "initBlock__9RigidBodyffff", calls, none)
         ySquared = bozo::fmul(ctx, sizeY, sizeY);
         call.leave(at, 0x41400000u); // 12.0
         {
-            const uint32_t f20Value = mass;
+            const uint32_t bodyMass = mass;
             const uint32_t zSq = bozo::fmul(ctx, sizeZ, sizeZ);
-            const uint32_t twelfthMass = bozo::fdiv(ctx, f20Value, 0x41400000u);
+            const uint32_t twelfthMass = bozo::fdiv(ctx, bodyMass, 0x41400000u);
             massTwelfth = twelfthMass;
             zSquared = zSq;
-            f[20] = f20Value;
+            f[20] = bodyMass;
         }
         call.move(s0, a0);
         {
@@ -551,11 +551,11 @@ TMB_ROUTINE(0x1ed148, "initSphere__9RigidBodyff", calls, none)
         {
             c5 = 0x40a00000u;
             as<RigidBodyInitSphereFrame>(call.sp())->savedF20 = f[20];
-            const uint32_t f20Value = mass;
-            const uint32_t twiceMass = bozo::fadd(ctx, f20Value, f20Value);
+            const uint32_t bodyMass = mass;
+            const uint32_t twiceMass = bozo::fadd(ctx, bodyMass, bodyMass);
             f[0] = twiceMass;
             f[1] = c5;
-            f[20] = f20Value;
+            f[20] = bodyMass;
         }
         call.move(s0, a0);
         {
@@ -1791,8 +1791,8 @@ afterMathfDotProduct1:
         call.move(a2, s2);
         {
             const uint32_t frictionFactor = bozo::fadd(ctx, frictionLessOne, f[26]);
-            const uint32_t f20Value3 = frictionFactor ^ 0x80000000;
-            const uint32_t frictionNumerator = bozo::fmul(ctx, f20Value3, tangentSpeed);
+            const uint32_t negFrictionFactor = frictionFactor ^ 0x80000000;
+            const uint32_t frictionNumerator = bozo::fmul(ctx, negFrictionFactor, tangentSpeed);
             f[20] = frictionNumerator;
         }
         if (call.callGuest(8, kMathfCrossProduct, kAfterMathfCrossProduct5)) return;

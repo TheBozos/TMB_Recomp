@@ -285,8 +285,8 @@ afterCsCreate:
             const uint32_t epNode = as<HierCsPool>(cs7)->epNode;
             const uint32_t idBits = static_cast<uint32_t>(nodeId) << 7;
             const uint32_t game = sdata->game;
-            const uint32_t word = as<hierhead>(epNode)->word;
-            const uint64_t wordCleared = wide(word) & 0xfffffffffffc007full;
+            const uint32_t epNodeWord = as<hierhead>(epNode)->word;
+            const uint64_t wordCleared = wide(epNodeWord) & 0xfffffffffffc007full;
             const uint64_t taggedWord = wordCleared | wide(idBits);
             as<hierhead>(epNode)->word = static_cast<uint32_t>(taggedWord);
             const uint32_t cs8 = fieldAt<&JunkJet::cs>(self + 0x70);
@@ -1038,11 +1038,11 @@ afterSmoothEasyInAngle1:
         call.write<uint32_t>(cs + 0x68, easedYaw);
         const uint32_t csPlus16 = cs + 0x10;
         {
-            const uint32_t f1Value = std::bit_cast<uint32_t>(as<FVector>(cs + 0x10)->z);
-            const uint32_t f0Value = std::bit_cast<uint32_t>(as<JunkJet>(junkJetSaved)->crashPointZ);
-            const uint32_t crashDz = bozo::fsub(ctx, f0Value, f1Value);
-            f[0] = f0Value;
-            f[1] = f1Value;
+            const uint32_t jetZ = std::bit_cast<uint32_t>(as<FVector>(cs + 0x10)->z);
+            const uint32_t crashTargetZ = std::bit_cast<uint32_t>(as<JunkJet>(junkJetSaved)->crashPointZ);
+            const uint32_t crashDz = bozo::fsub(ctx, crashTargetZ, jetZ);
+            f[0] = crashTargetZ;
+            f[1] = jetZ;
             f[20] = crashDz;
         }
         call.leave(v0, cs);

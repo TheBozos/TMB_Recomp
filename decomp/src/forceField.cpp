@@ -180,11 +180,11 @@ TMB_ROUTINE(0x12d038, "forceFieldTakeHit__FP8_fvector", calls, none)
             call.write<uint32_t>(dataPage - 0x3c60, localHitX);
             call.write<uint32_t>(hitDirAt + 4, localHitY);
             call.write<uint32_t>(hitDirAt + 8, localHitZ);
-            const uint32_t f0Value = std::bit_cast<uint32_t>(as<hierscale>(shieldScale)->offsetY);
-            const uint32_t localOriginY = bozo::fdiv(ctx, f0Value, scale);
+            const uint32_t shieldOffsetY = std::bit_cast<uint32_t>(as<hierscale>(shieldScale)->offsetY);
+            const uint32_t localOriginY = bozo::fdiv(ctx, shieldOffsetY, scale);
             as<ForceFieldTakeHitFrame>(call.sp())->originY = localOriginY;
-            const uint32_t f1Value2 = std::bit_cast<uint32_t>(as<hierscale>(shieldScale)->offsetZ);
-            const uint32_t localOriginZ = bozo::fdiv(ctx, f1Value2, scaleZ);
+            const uint32_t shieldOffsetZ = std::bit_cast<uint32_t>(as<hierscale>(shieldScale)->offsetZ);
+            const uint32_t localOriginZ = bozo::fdiv(ctx, shieldOffsetZ, scaleZ);
             as<ForceFieldTakeHitFrame>(call.sp())->originZ = localOriginZ;
             f[0] = localOriginY;
             f[1] = localOriginZ;
@@ -228,10 +228,10 @@ TMB_ROUTINE(0x12d038, "forceFieldTakeHit__FP8_fvector", calls, none)
         unitDirY = call.read<uint32_t>(hitDirAt + 4);
         call.leave(v0, 1);
         {
-            const uint32_t f0Value2 = call.read<uint32_t>(hitDirAt + 8);
+            const uint32_t unitDirZ = call.read<uint32_t>(hitDirAt + 8);
             const uint32_t hitPointX = bozo::fmul(ctx, unitDirX, hitDistance);
             sdata->isTrueHitDir = 1u;
-            const uint32_t hitPointZ = bozo::fmul(ctx, f0Value2, hitDistance);
+            const uint32_t hitPointZ = bozo::fmul(ctx, unitDirZ, hitDistance);
             const uint32_t hitPointY = bozo::fmul(ctx, unitDirY, hitDistance);
             call.write<uint32_t>(dataPage - 0x3c60, hitPointX);
             call.write<uint32_t>(hitDirAt + 8, hitPointZ);
@@ -714,8 +714,8 @@ TMB_ROUTINE(0x12d1c0, "forceFieldUpdate__Fv", calls, none)
             const uint64_t countLowBit = call.reg64(v0) & 0x1ull;
             const uint64_t countRounded = countLowBit | call.reg64(v1);
             {
-                const uint32_t f12Value2 = static_cast<uint32_t>(countRounded);
-                const uint32_t halfCountFloat = bozo::ps2f::fromInt(f12Value2);
+                const uint32_t halfCountInt = static_cast<uint32_t>(countRounded);
+                const uint32_t halfCountFloat = bozo::ps2f::fromInt(halfCountInt);
                 const uint32_t countFloat = bozo::fadd(ctx, halfCountFloat, halfCountFloat);
                 f[12] = countFloat;
             }
@@ -741,8 +741,8 @@ phaseOther:
             const uint64_t countLowBit2 = call.reg64(v0) & 0x1ull;
             const uint64_t countRounded2 = countLowBit2 | call.reg64(v1);
             {
-                const uint32_t f12Value4 = static_cast<uint32_t>(countRounded2);
-                const uint32_t halfCountFloat2 = bozo::ps2f::fromInt(f12Value4);
+                const uint32_t halfCountInt2 = static_cast<uint32_t>(countRounded2);
+                const uint32_t halfCountFloat2 = bozo::ps2f::fromInt(halfCountInt2);
                 const uint32_t countFloat2 = bozo::fadd(ctx, halfCountFloat2, halfCountFloat2);
                 f[12] = countFloat2;
             }
@@ -793,21 +793,21 @@ afterSinY:
         {
             const uint32_t ampSineX = bozo::fmul(ctx, amplitude3, sineX);
             const uint32_t scale2 = element<&GameBss::scale>(scaleAt + 0x4);
-            const uint32_t f2Value = sineSum ^ 0x80000000;
-            const uint32_t f5Value = call.read<uint32_t>(dataPage - 0x3c70);
+            const uint32_t negSineSum = sineSum ^ 0x80000000;
+            const uint32_t baseScaleX = call.read<uint32_t>(dataPage - 0x3c70);
             const uint32_t ampSineY = bozo::fmul(ctx, amplitude3, f[0]);
             const uint32_t scale3 = element<&GameBss::scale>(scaleAt + 0x8);
             const uint32_t wobbleX = bozo::fadd(ctx, ampSineX, 0x3f800000u);
-            const uint32_t ampSineZ = bozo::fmul(ctx, amplitude3, f2Value);
+            const uint32_t ampSineZ = bozo::fmul(ctx, amplitude3, negSineSum);
             const uint32_t wobbleY = bozo::fadd(ctx, ampSineY, 0x3f800000u);
-            const uint32_t wobbledScaleX = bozo::fmul(ctx, f5Value, wobbleX);
+            const uint32_t wobbledScaleX = bozo::fmul(ctx, baseScaleX, wobbleX);
             const uint32_t wobbleZ = bozo::fadd(ctx, ampSineZ, 0x3f800000u);
             const uint32_t wobbledScaleY = bozo::fmul(ctx, scale2, wobbleY);
             as<ForceFieldUpdateFrame>(call.sp())->scaleX = wobbledScaleX;
             const uint32_t wobbledScaleZ = bozo::fmul(ctx, scale3, wobbleZ);
             f[0] = wobbleY;
             f[1] = wobbleZ;
-            f[2] = f2Value;
+            f[2] = negSineSum;
             newScaleY = wobbledScaleY;
             newScaleX = wobbledScaleX;
             newScaleZ = wobbledScaleZ;

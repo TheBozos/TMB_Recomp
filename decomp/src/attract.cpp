@@ -159,16 +159,16 @@ TMB_ROUTINE(0x1097c8, "attractGetCenterOfGroup__15AttractorPointsP8_fvectori", c
             center = fvector;
             call.leave(at, kHalf);
             {
-                const uint32_t f1Value = call.read<uint32_t>(record + 0x10);
+                const uint32_t sizeX = call.read<uint32_t>(record + 0x10);
                 const uint32_t half2 = kHalf;
-                const uint32_t f0Value = call.read<uint32_t>(record);
-                const uint32_t halfWidth = bozo::fmul(ctx, f1Value, half2);
-                const uint32_t centerX = bozo::fadd(ctx, f0Value, halfWidth);
+                const uint32_t posX = call.read<uint32_t>(record);
+                const uint32_t halfWidth = bozo::fmul(ctx, sizeX, half2);
+                const uint32_t centerX = bozo::fadd(ctx, posX, halfWidth);
                 call.write<uint32_t>(center, centerX);
-                const uint32_t f1Value2 = call.read<uint32_t>(record + 0x14);
-                const uint32_t f0Value2 = call.read<uint32_t>(record + 4);
-                const uint32_t halfDepth = bozo::fmul(ctx, f1Value2, half2);
-                const uint32_t centerY = bozo::fadd(ctx, f0Value2, halfDepth);
+                const uint32_t sizeY = call.read<uint32_t>(record + 0x14);
+                const uint32_t posY = call.read<uint32_t>(record + 4);
+                const uint32_t halfDepth = bozo::fmul(ctx, sizeY, half2);
+                const uint32_t centerY = bozo::fadd(ctx, posY, halfDepth);
                 f[0] = centerY;
                 f[1] = halfDepth;
                 f[2] = half2;
@@ -208,9 +208,9 @@ TMB_ROUTINE(0x1097c8, "attractGetCenterOfGroup__15AttractorPointsP8_fvectori", c
         {
             const uint32_t halfWidth2 = bozo::fmul(ctx, groupWidth, f[2]);
             as<AttractorPointsAttractGetCenterOfGroupFrame>(sp)->halfSizeX = halfWidth2;
-            const uint32_t f0Value3 = call.read<uint32_t>(record + 0x14);
+            const uint32_t sizeY2 = call.read<uint32_t>(record + 0x14);
             as<AttractorPointsAttractGetCenterOfGroupFrame>(sp)->halfSizeZ = zero;
-            const uint32_t halfDepth2 = bozo::fmul(ctx, f0Value3, f[2]);
+            const uint32_t halfDepth2 = bozo::fmul(ctx, sizeY2, f[2]);
             as<AttractorPointsAttractGetCenterOfGroupFrame>(sp)->halfSizeY = halfDepth2;
             f[0] = halfDepth2;
             f[1] = halfWidth2;
@@ -226,12 +226,12 @@ TMB_ROUTINE(0x1097c8, "attractGetCenterOfGroup__15AttractorPointsP8_fvectori", c
             record = attractGroupSaved;
             center = fvector;
             const uint32_t turnedX2 = as<AttractorPointsAttractGetCenterOfGroupFrame>(sp)->turnedX;
-            const uint32_t f1Value3 = call.read<uint32_t>(record);
+            const uint32_t posX2 = call.read<uint32_t>(record);
             const uint32_t turnedY = as<AttractorPointsAttractGetCenterOfGroupFrame>(sp)->turnedY;
-            const uint32_t centerX2 = bozo::fadd(ctx, f1Value3, turnedX2);
+            const uint32_t centerX2 = bozo::fadd(ctx, posX2, turnedX2);
             call.write<uint32_t>(center, centerX2);
-            const uint32_t f0Value4 = call.read<uint32_t>(record + 4);
-            const uint32_t centerY2 = bozo::fadd(ctx, f0Value4, turnedY);
+            const uint32_t posY2 = call.read<uint32_t>(record + 4);
+            const uint32_t centerY2 = bozo::fadd(ctx, posY2, turnedY);
             f[0] = centerY2;
             f[1] = centerX2;
             f[2] = turnedY;
@@ -1221,13 +1221,13 @@ group:
             x = as<AttractGroup>(groups)->x;
             const uint32_t localOut = call.sp() + offsetof(AttractorPointsAttractGetGroupTestPointIsInFrame, localX);
             {
-                const uint32_t f2Value = std::bit_cast<uint32_t>(as<FVector>(fvector)->y);
+                const uint32_t pointY = std::bit_cast<uint32_t>(as<FVector>(fvector)->y);
                 const uint32_t offsetX = bozo::fsub(ctx, pointX, x);
                 const uint32_t vecZ = std::bit_cast<uint32_t>(as<FVector>(fvector)->z);
                 as<AttractorPointsAttractGetGroupTestPointIsInFrame>(call.sp())->vecX = offsetX;
                 const uint32_t y = as<AttractGroup>(groups)->y;
                 as<AttractorPointsAttractGetGroupTestPointIsInFrame>(call.sp())->vecZ = vecZ;
-                const uint32_t offsetY = bozo::fsub(ctx, f2Value, y);
+                const uint32_t offsetY = bozo::fsub(ctx, pointY, y);
                 as<AttractorPointsAttractGetGroupTestPointIsInFrame>(call.sp())->vecY = offsetY;
                 f[0] = y;
                 f[1] = offsetX;

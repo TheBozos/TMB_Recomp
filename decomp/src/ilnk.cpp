@@ -27,10 +27,10 @@ TMB_ROUTINE(0x1d6af8, "ilnkListAdd__FP9_ilnklistiPi", leaf, v0)
     const uint32_t arg0 = ilnklist;
     const uint64_t arg64_0 = call.arg64(0);
     const uint32_t nodeOffset = static_cast<uint32_t>(bozo::mult(call.ctx->hi, call.ctx->lo, call.arg(1), 0xcu));
-    const int32_t value = call.read<int32_t>((nodeOffset + ilnklist));
-    if (static_cast<int32_t>(value) != 0)
+    const int32_t inList = call.read<int32_t>((nodeOffset + ilnklist));
+    if (static_cast<int32_t>(inList) != 0)
     {
-        call.ret(value);
+        call.ret(inList);
 
         // The registers the original leaves.
         call.leave(3, 0xcu); // v1
@@ -82,8 +82,8 @@ TMB_ROUTINE(0x1d6b48, "ilnkListRem__FP9_ilnklistiPi", leaf, v0)
     const uint32_t arg0 = ilnklist;
     const uint64_t arg64_0 = call.arg64(0);
     const uint32_t nodeOffset = static_cast<uint32_t>(bozo::mult(call.ctx->hi, call.ctx->lo, call.arg(1), 0xcu));
-    const int32_t value = call.read<int32_t>((nodeOffset + ilnklist));
-    if (static_cast<int32_t>(value) != 1)
+    const int32_t inList = call.read<int32_t>((nodeOffset + ilnklist));
+    if (static_cast<int32_t>(inList) != 1)
     {
         call.ret(sym::o_heap_size.address);
 

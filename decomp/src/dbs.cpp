@@ -413,10 +413,10 @@ afterRead:
                 texWordAt = offset + fileZeroAt;
                 if (!c)
                 {
-                    const uint64_t word = as<GsTexWord>(texWordAt)->word;
-                    const uint64_t wordHigh = word >> 37;
+                    const uint64_t texWordBits = as<GsTexWord>(texWordAt)->word;
+                    const uint64_t wordHigh = texWordBits >> 37;
                     const uint64_t clutBase = wordHigh & 0x3fffull;
-                    const uint64_t wordKept = word & call.reg64(t0);
+                    const uint64_t wordKept = texWordBits & call.reg64(t0);
                     const uint64_t clutBaseMoved = clutBase + call.reg64(a3);
                     const uint64_t clutBaseWrapped = clutBaseMoved & 0x3fffull;
                     const uint64_t clutBaseBits = clutBaseWrapped << 37;
@@ -889,15 +889,15 @@ textureWord:
         if (call.callGuest(8, kGetMaxTexAddr, kAfterGetMaxTexAddr, {argIn(a0, fileNumber - 0x1)})) return;
     afterGetMaxTexAddr:
         {
-            const uint64_t word = as<GsTexWord>(texWord)->word;
+            const uint64_t oldTexWord = as<GsTexWord>(texWord)->word;
             const uint64_t maxTexAddr = texAddrLimit.full() & 0xffffull;
             const uint64_t keepMaskStep1 = 0xfffffffffff8001full << 16;
             const uint64_t keepMaskStep2 = keepMaskStep1 | 0xffffull;
             const uint64_t keepMaskStep3 = keepMaskStep2 << 16;
             const uint64_t keepMask = keepMaskStep3 | 0xffffull;
-            const uint64_t wordHigh = word >> 37;
+            const uint64_t wordHigh = oldTexWord >> 37;
             const uint64_t clutBase = wordHigh & 0x3fffull;
-            const uint64_t wordKept = word & keepMask;
+            const uint64_t wordKept = oldTexWord & keepMask;
             const uint64_t clutBaseMoved = clutBase + maxTexAddr;
             const uint64_t clutBaseWrapped = clutBaseMoved & 0x3fffull;
             const uint64_t clutBaseBits = clutBaseWrapped << 37;
@@ -960,7 +960,7 @@ done:
     {
         frameSize2 = 0x10110ull;
         const uint32_t frameTop2 = static_cast<uint32_t>(frameSize2) + call.sp();
-        const uint64_t raValue = call.read<uint64_t>(frameTop2 - 0x10);
+        const uint64_t returnAddress = call.read<uint64_t>(frameTop2 - 0x10);
         const uint64_t restoredFp = call.read<uint64_t>(frameTop2 - 0x20);
         const uint64_t restoredS7 = call.read<uint64_t>(frameTop2 - 0x30);
         const uint64_t restoredS6 = call.read<uint64_t>(frameTop2 - 0x40);
@@ -987,7 +987,7 @@ done:
         dupMapHeadSlot = dupMapSlot;
         texmBase.setFull(restoredFp);
         texmPage = texmBase;
-        call.leave64(ra, raValue);
+        call.leave64(ra, returnAddress);
     }
     call.leave(sp, call.sp() + static_cast<uint32_t>(frameSize2));
     return;
@@ -1279,8 +1279,8 @@ afterMathfUnitMatrix1:
 afterDbsPush1:
     {
         const uint32_t head = as<HierHeadRef>(rootRef)->head;
-        const uint32_t word = as<hierhead>(head)->word;
-        const uint32_t nodeTypeHigh = word >> 18;
+        const uint32_t rootWord = as<hierhead>(head)->word;
+        const uint32_t nodeTypeHigh = rootWord >> 18;
         const uint32_t typeMinus32 = nodeTypeHigh - 0x20;
         const uint32_t holdOff2 = wide(typeMinus32) < 0xb98ull;
         as<DbsTraverseFrame>(call.sp())->holdOff = holdOff2;
@@ -1601,19 +1601,19 @@ pushSibling:
 opcode3:
     {
         {
-            const uint32_t f0Value = std::bit_cast<uint32_t>(as<hiertranslate>(hierLink)->x);
+            const uint32_t nodeTranslateX = std::bit_cast<uint32_t>(as<hiertranslate>(hierLink)->x);
             const uint32_t positionX = as<DbsTraverseFrame>(call.sp())->positionX;
             const uint32_t positionY = as<DbsTraverseFrame>(call.sp())->positionY;
-            const uint32_t translatedX = bozo::fadd(ctx, positionX, f0Value);
+            const uint32_t translatedX = bozo::fadd(ctx, positionX, nodeTranslateX);
             const uint32_t positionZ = as<DbsTraverseFrame>(call.sp())->positionZ;
             as<DbsTraverseFrame>(call.sp())->positionX = translatedX;
-            const uint32_t f0Value2 = std::bit_cast<uint32_t>(as<hiertranslate>(hierLink)->y);
-            const uint32_t translatedY = bozo::fadd(ctx, positionY, f0Value2);
+            const uint32_t nodeTranslateY = std::bit_cast<uint32_t>(as<hiertranslate>(hierLink)->y);
+            const uint32_t translatedY = bozo::fadd(ctx, positionY, nodeTranslateY);
             as<DbsTraverseFrame>(call.sp())->positionY = translatedY;
-            const uint32_t f0Value3 = std::bit_cast<uint32_t>(as<hiertranslate>(hierLink)->z);
-            const uint32_t translatedZ = bozo::fadd(ctx, positionZ, f0Value3);
+            const uint32_t nodeTranslateZ = std::bit_cast<uint32_t>(as<hiertranslate>(hierLink)->z);
+            const uint32_t translatedZ = bozo::fadd(ctx, positionZ, nodeTranslateZ);
             as<DbsTraverseFrame>(call.sp())->positionZ = translatedZ;
-            f[0] = f0Value3;
+            f[0] = nodeTranslateZ;
             f[1] = translatedX;
             f[2] = translatedY;
             f[3] = translatedZ;
@@ -1662,13 +1662,13 @@ opcode4:
         const uint32_t nodeOffsetX = bozo::fadd(ctx, positionX2, translateX);
         const uint32_t positionZ2 = as<DbsTraverseFrame>(call.sp())->positionZ;
         as<DbsTraverseFrame>(call.sp())->offsetX = nodeOffsetX;
-        const uint32_t f0Value4 = std::bit_cast<uint32_t>(as<hierrotate>(hierLink)->translationY);
-        const uint32_t nodeOffsetY = bozo::fadd(ctx, positionY2, f0Value4);
+        const uint32_t rotTranslateY = std::bit_cast<uint32_t>(as<hierrotate>(hierLink)->translationY);
+        const uint32_t nodeOffsetY = bozo::fadd(ctx, positionY2, rotTranslateY);
         as<DbsTraverseFrame>(call.sp())->offsetY = nodeOffsetY;
-        const uint32_t f0Value5 = std::bit_cast<uint32_t>(as<hierrotate>(hierLink)->translationZ);
-        const uint32_t nodeOffsetZ = bozo::fadd(ctx, positionZ2, f0Value5);
+        const uint32_t rotTranslateZ = std::bit_cast<uint32_t>(as<hierrotate>(hierLink)->translationZ);
+        const uint32_t nodeOffsetZ = bozo::fadd(ctx, positionZ2, rotTranslateZ);
         as<DbsTraverseFrame>(call.sp())->offsetZ = nodeOffsetZ;
-        f[0] = f0Value5;
+        f[0] = rotTranslateZ;
         f[1] = nodeOffsetX;
         f[2] = nodeOffsetY;
         f[3] = nodeOffsetZ;
@@ -2145,29 +2145,29 @@ afterMathfUnitMatrix2:
         const uint32_t anglesPtr = as<DbsTraverseFrame>(call.sp())->anglesPtr;
         {
             as<DbsTraverseFrame>(call.sp())->scaleZ = scaleZ;
-            const uint32_t f1Value8 = std::bit_cast<uint32_t>(as<hierscale>(hierLink)->offsetX);
-            const uint32_t offsetPositionX = bozo::fadd(ctx, positionX3, f1Value8);
+            const uint32_t scaleOffsetX = std::bit_cast<uint32_t>(as<hierscale>(hierLink)->offsetX);
+            const uint32_t offsetPositionX = bozo::fadd(ctx, positionX3, scaleOffsetX);
             as<DbsTraverseFrame>(call.sp())->positionX = offsetPositionX;
-            const uint32_t f0Value13 = std::bit_cast<uint32_t>(as<hierscale>(hierLink)->offsetY);
-            const uint32_t offsetPositionY = bozo::fadd(ctx, positionY3, f0Value13);
+            const uint32_t scaleOffsetY = std::bit_cast<uint32_t>(as<hierscale>(hierLink)->offsetY);
+            const uint32_t offsetPositionY = bozo::fadd(ctx, positionY3, scaleOffsetY);
             as<DbsTraverseFrame>(call.sp())->positionY = offsetPositionY;
-            const uint32_t f0Value14 = std::bit_cast<uint32_t>(as<hierscale>(hierLink)->offsetZ);
-            const uint32_t offsetPositionZ = bozo::fadd(ctx, positionZ3, f0Value14);
+            const uint32_t scaleOffsetZ = std::bit_cast<uint32_t>(as<hierscale>(hierLink)->offsetZ);
+            const uint32_t offsetPositionZ = bozo::fadd(ctx, positionZ3, scaleOffsetZ);
             as<DbsTraverseFrame>(call.sp())->positionZ = offsetPositionZ;
-            const uint32_t f0Value15 = std::bit_cast<uint32_t>(as<hierscale>(hierLink)->scaleX);
-            const uint32_t invScaleX = bozo::fdiv(ctx, 0x3f800000u, f0Value15);
+            const uint32_t nodeScaleX = std::bit_cast<uint32_t>(as<hierscale>(hierLink)->scaleX);
+            const uint32_t invScaleX = bozo::fdiv(ctx, 0x3f800000u, nodeScaleX);
             const uint32_t unscaledX = bozo::fmul(ctx, offsetPositionX, invScaleX);
             as<DbsTraverseFrame>(call.sp())->positionX = unscaledX;
-            const uint32_t f0Value16 = std::bit_cast<uint32_t>(as<hierscale>(hierLink)->scaleY);
-            const uint32_t invScaleY = bozo::fdiv(ctx, 0x3f800000u, f0Value16);
+            const uint32_t nodeScaleY = std::bit_cast<uint32_t>(as<hierscale>(hierLink)->scaleY);
+            const uint32_t invScaleY = bozo::fdiv(ctx, 0x3f800000u, nodeScaleY);
             const uint32_t unscaledY = bozo::fmul(ctx, offsetPositionY, invScaleY);
             as<DbsTraverseFrame>(call.sp())->positionY = unscaledY;
-            const uint32_t f0Value17 = std::bit_cast<uint32_t>(as<hierscale>(hierLink)->scaleZ);
-            const uint32_t invScaleZ = bozo::fdiv(ctx, 0x3f800000u, f0Value17);
+            const uint32_t nodeScaleZ = std::bit_cast<uint32_t>(as<hierscale>(hierLink)->scaleZ);
+            const uint32_t invScaleZ = bozo::fdiv(ctx, 0x3f800000u, nodeScaleZ);
             const uint32_t unscaledZ = bozo::fmul(ctx, offsetPositionZ, invScaleZ);
             as<DbsTraverseFrame>(call.sp())->positionZ = unscaledZ;
-            f[0] = f0Value17;
-            f[1] = f1Value8;
+            f[0] = nodeScaleZ;
+            f[1] = scaleOffsetX;
             f[2] = unscaledX;
             f[3] = unscaledY;
             f[4] = unscaledZ;

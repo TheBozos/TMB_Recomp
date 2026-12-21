@@ -617,9 +617,9 @@ TMB_ROUTINE(0x15ad58, "configPointCloud__11RigidDebrisiffff", calls, none)
     case 0:
         {
             const uint32_t massScale = kMassScale;
-            const uint32_t f0Value = mass;
+            const uint32_t bodyMass = mass;
             const uint32_t massScale2 = kMassScale2;
-            const uint32_t weightTerm = bozo::fmul(ctx, f0Value, massScale);
+            const uint32_t weightTerm = bozo::fmul(ctx, bodyMass, massScale);
             massTerm = weightTerm;
             f[1] = massScale;
             f[2] = massScale2;
@@ -727,14 +727,14 @@ TMB_ROUTINE(0x15a8a0, "configPyramid__11RigidDebrisfff", calls, none)
     case 0:
     {
         {
-            const uint32_t f0Value = f[14];
+            const uint32_t bodyMass = f[14];
             const uint32_t massScale = kMassScale;
             const uint32_t massScale2 = kMassScale2;
-            const uint32_t weightTerm = bozo::fmul(ctx, f0Value, massScale);
+            const uint32_t weightTerm = bozo::fmul(ctx, bodyMass, massScale);
             f[0] = weightTerm;
             f[1] = massScale;
             f[2] = massScale2;
-            f[15] = f0Value;
+            f[15] = bodyMass;
         }
         call.open64(0x60, {{s1, 0x10}, {s0, 0}, {s2, 0x20}, {ra, 0x30}});
         const uint32_t sp = call.sp();
@@ -771,11 +771,11 @@ TMB_ROUTINE(0x15a8a0, "configPyramid__11RigidDebrisfff", calls, none)
         {
             const uint32_t halfBase = bozo::fmul(ctx, baseSize, f[0]);
             const uint32_t halfHeight = bozo::fmul(ctx, heightSize, f[0]);
-            const uint32_t f21Value = halfBase ^ drr_kSign;
-            const uint32_t f22Value = halfHeight ^ drr_kSign;
+            const uint32_t negHalfBase = halfBase ^ drr_kSign;
+            const uint32_t negHalfHeight = halfHeight ^ drr_kSign;
             baseSize = halfBase;
-            f[21] = f21Value;
-            f[22] = f22Value;
+            f[21] = negHalfBase;
+            f[22] = negHalfHeight;
             heightSize = halfHeight;
         }
         if (point(debris() + 0x1e0, 21, 21, 22, kP0))
@@ -931,12 +931,12 @@ TMB_RESUMES(0x15aa20, 0x15aa90u, 0x15aa9cu, 0x15aab4u, 0x15aac8u, 0x15aae0u);
 // s1 the corner; f23/f22 x0/x1, f21/f24 y0/y1, f20/f25 z0/z1.
 TMB_ROUTINE(0x15a4c8, "configBox__11RigidDebrisfffffff", calls, none)
 {
-    uint32_t f20Value;
-    uint32_t f21Value;
-    uint32_t f22Value;
-    uint32_t f23Value;
-    uint32_t f24Value;
-    uint32_t f25Value;
+    uint32_t boxMinZ;
+    uint32_t boxMinY;
+    uint32_t boxMaxX;
+    uint32_t boxMinX;
+    uint32_t boxMaxY;
+    uint32_t boxMaxZ;
     using namespace drr_r;
     enum : uint32_t
     {
@@ -980,31 +980,31 @@ TMB_ROUTINE(0x15a4c8, "configBox__11RigidDebrisfffffff", calls, none)
             const uint32_t massScaled = bozo::fmul(ctx, mass, f[0]);
             as<RigidDebrisConfigBoxFrame>(sp)->savedF25 = f[25];
             as<RigidDebrisConfigBoxFrame>(sp)->savedF24 = f[24];
-            f25Value = maxZ;
+            boxMaxZ = maxZ;
             as<RigidDebrisConfigBoxFrame>(sp)->savedF23 = f[23];
-            f24Value = maxY;
+            boxMaxY = maxY;
             as<RigidDebrisConfigBoxFrame>(sp)->savedF22 = f[22];
-            f23Value = minX;
+            boxMinX = minX;
             as<RigidDebrisConfigBoxFrame>(sp)->savedF21 = f[21];
-            f22Value = maxX;
+            boxMaxX = maxX;
             as<RigidDebrisConfigBoxFrame>(sp)->savedF20 = f[20];
-            f21Value = minY;
-            f20Value = minZ;
+            boxMinY = minY;
+            boxMinZ = minZ;
             const uint32_t weightTerm = bozo::fmul(ctx, massScaled, massScale2);
             f[0] = weightTerm;
             f[1] = massScale2;
-            f[20] = f20Value;
-            f[21] = f21Value;
-            f[22] = f22Value;
-            f[23] = f23Value;
-            f[24] = f24Value;
-            f[25] = f25Value;
+            f[20] = boxMinZ;
+            f[21] = boxMinY;
+            f[22] = boxMaxX;
+            f[23] = boxMinX;
+            f[24] = boxMaxY;
+            f[25] = boxMaxZ;
         }
         thisDebris.setFull(call.reg64(a0));
         self = thisDebris;
-        f[12] = bozo::fsub(ctx, f22Value, f23Value);
-        f[13] = bozo::fsub(ctx, f24Value, f21Value);
-        f[14] = bozo::fsub(ctx, f25Value, f20Value);
+        f[12] = bozo::fsub(ctx, boxMaxX, boxMinX);
+        f[13] = bozo::fsub(ctx, boxMaxY, boxMinY);
+        f[14] = bozo::fsub(ctx, boxMaxZ, boxMinZ);
         call.leave(s0, debris() + 0x20);
         call.write<uint32_t>(debris() + 0x4, 0);
         f[15] = mass;
@@ -1166,9 +1166,9 @@ impulse:
     f[0] = kOneAndHalf;
     call.move(a1, 29);
     {
-        const uint32_t f1Value = std::bit_cast<uint32_t>(as<FVector>(hitter)->z);
+        const uint32_t hitterZ = std::bit_cast<uint32_t>(as<FVector>(hitter)->z);
         const uint32_t lift = kLift;
-        const uint32_t loweredZ = bozo::fsub(ctx, f1Value, f[0]);
+        const uint32_t loweredZ = bozo::fsub(ctx, hitterZ, f[0]);
         as<FVector>(hitter)->z = std::bit_cast<float>(static_cast<uint32_t>(loweredZ));
         const uint32_t liftedDirZ = bozo::fadd(ctx, as<RigidDebrisTakeHit2Frame>(call.sp())->dirZ, lift);
         as<RigidDebrisTakeHit2Frame>(call.sp())->dirZ = liftedDirZ;
@@ -1497,9 +1497,9 @@ TMB_ROUTINE(0x15a6a0, "configTent__11RigidDebrisfffif", calls, none)
     {
         {
             const uint32_t massScale = kMassScale;
-            const uint32_t f0Value = f[15];
+            const uint32_t bodyMass = f[15];
             const uint32_t massScale2 = kMassScale2;
-            const uint32_t weightTerm = bozo::fmul(ctx, f0Value, massScale);
+            const uint32_t weightTerm = bozo::fmul(ctx, bodyMass, massScale);
             f[0] = weightTerm;
             f[1] = massScale;
             f[2] = massScale2;

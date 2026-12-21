@@ -151,8 +151,8 @@ TMB_ROUTINE(0x1515e8, "InitLoopTankAfter__8LoopTank", calls, none)
             const uint32_t hierhead2 = as<HierCsPool>(hierCsPool2)->epNode;
             // type: hierhead2 hierhead
             const uint32_t csIdBits = static_cast<uint32_t>(csIndex) << 7;
-            const uint32_t word = as<hierhead>(hierhead2)->word;
-            const uint64_t wordNoId = wide(word) & 0xfffffffffffc007full;
+            const uint32_t csNodeWord = as<hierhead>(hierhead2)->word;
+            const uint64_t wordNoId = wide(csNodeWord) & 0xfffffffffffc007full;
             const uint64_t taggedWord = wordNoId | wide(csIdBits);
             as<hierhead>(hierhead2)->word = static_cast<uint32_t>(taggedWord);
             call.leave(v0, csIdBits);
@@ -865,11 +865,11 @@ segment:
         // type: hierhead2 hierhead
         const uint32_t stepOffset = lightStep2 << 4;
         const uint32_t losResult = as<LoopTankUpdateFrame>(call.sp())->losResult;
-        const uint32_t word = as<hierhead>(hierhead2)->word;
+        const uint32_t csNodeWord = as<hierhead>(hierhead2)->word;
         const uint32_t stepEndOffset = stepOffset + 0x10;
         const uint32_t from = segmentsAtSaved + stepOffset;
         const uint32_t stepEnd = segmentsAtSaved + stepEndOffset;
-        const uint32_t idShifted = word >> 7;
+        const uint32_t idShifted = csNodeWord >> 7;
         const uint64_t ignoreInteractive = wide(idShifted) & 0x7ffull;
         call.leave(v0, hierhead2);
         call.leave(v1, hierCsPool2);

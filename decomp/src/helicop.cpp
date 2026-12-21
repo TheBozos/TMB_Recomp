@@ -67,16 +67,16 @@ TMB_ROUTINE(0x1394f8, "GetHeading__10HelicopterP8_fvectorT1", calls, f0)
         const uint32_t from = call.reg(a1), to = call.reg(a2);
         {
              // type: from FVector
-            const uint32_t f1Value = call.read<uint32_t>(to);
-            const uint32_t f0Value = std::bit_cast<uint32_t>(as<FVector>(from)->y);
-            const uint32_t f2Value = call.read<uint32_t>(to + 4);
-            const uint32_t deltaY = bozo::fsub(ctx, f2Value, f0Value);
-            const uint32_t f0Value2 = std::bit_cast<uint32_t>(as<FVector>(from)->x);
+            const uint32_t toX = call.read<uint32_t>(to);
+            const uint32_t fromY = std::bit_cast<uint32_t>(as<FVector>(from)->y);
+            const uint32_t toY = call.read<uint32_t>(to + 4);
+            const uint32_t deltaY = bozo::fsub(ctx, toY, fromY);
+            const uint32_t fromX = std::bit_cast<uint32_t>(as<FVector>(from)->x);
             bozo::fcompare(ctx, bozo::ps2f::eq(deltaY, 0u));
-            const uint32_t deltaX = bozo::fsub(ctx, f1Value, f0Value2);
-            bearing = f0Value2;
-            f[1] = f1Value;
-            f[2] = f2Value;
+            const uint32_t deltaX = bozo::fsub(ctx, toX, fromX);
+            bearing = fromX;
+            f[1] = toX;
+            f[2] = toY;
             f[3] = 0u;
             f[12] = deltaX;
             f[13] = deltaY;
@@ -2464,7 +2464,7 @@ pitchEasedCruise:
     model13 = as<Helicopter>(self)->model;
     call.leave(v0, model13);
     {
-        const uint32_t f15Value = f[21];
+        const uint32_t frameScale = f[21];
         const uint32_t c0_0244444 = 0x3cc83fb7u; // 0.0244444f
         as<HierCsPool>(model13)->pitch = easedPitch;
         const uint32_t c0_005 = 0x3ba3d70au; // 0.005f
@@ -2475,7 +2475,7 @@ pitchEasedCruise:
         f[12] = speed;
         f[13] = cruiseSpeed;
         f[14] = c0_005;
-        f[15] = f15Value;
+        f[15] = frameScale;
     }
 easeSpeed:
      if (call.callGuest(8, kSmoothEasyInTC, kSpeedEased)) return;
@@ -3306,25 +3306,25 @@ jitterX:
     remaining = linesLeft;
     {
         const uint32_t pathPointX = as<Helicopter>(self)->pathPointX;
-        const uint32_t f12Value = f[21];
-        const uint32_t f13Value = f[20];
+        const uint32_t jitterMinX = f[21];
+        const uint32_t jitterMaxX = f[20];
         const uint32_t jitterEndX = bozo::fadd(ctx, pathPointX, jitter);
         as<HelicopterUpdateTransFrame>(call.sp())->lineEndX = jitterEndX;
         f[1] = jitterEndX;
-        f[12] = f12Value;
-        f[13] = f13Value;
+        f[12] = jitterMinX;
+        f[13] = jitterMaxX;
     }
     if (call.callGuest(8, kMathfRandf, kJitterY)) return;
 jitterY:
     {
         const uint32_t pathPointY = as<Helicopter>(self)->pathPointY;
-        const uint32_t f12Value2 = f[21];
-        const uint32_t f13Value2 = f[20];
+        const uint32_t jitterMinY = f[21];
+        const uint32_t jitterMaxY = f[20];
         const uint32_t jitterEndY = bozo::fadd(ctx, pathPointY, jitter);
         as<HelicopterUpdateTransFrame>(call.sp())->lineEndY = jitterEndY;
         f[1] = jitterEndY;
-        f[12] = f12Value2;
-        f[13] = f13Value2;
+        f[12] = jitterMinY;
+        f[13] = jitterMaxY;
     }
     if (call.callGuest(8, kMathfRandf, kJitterZ)) return;
 jitterZ:

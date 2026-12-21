@@ -1389,15 +1389,15 @@ TMB_ROUTINE(0x150538, "UpdateSweetTooth__8LauncherP7Vehicle", calls, none)
         {
              // Heading to the locked point.
             const uint32_t positionWord43 = as<Vehicle>(self)->positionWord4;
-            const uint32_t f1Value = std::bit_cast<uint32_t>(as<FVector>(locked)->y);
-            const uint32_t lockDy = bozo::fsub(ctx, f1Value, positionWord43);
-            const uint32_t f2Value = std::bit_cast<uint32_t>(as<FVector>(locked)->x);
+            const uint32_t lockedY = std::bit_cast<uint32_t>(as<FVector>(locked)->y);
+            const uint32_t lockDy = bozo::fsub(ctx, lockedY, positionWord43);
+            const uint32_t lockedX = std::bit_cast<uint32_t>(as<FVector>(locked)->x);
             const uint32_t positionWord3 = as<Vehicle>(self)->positionWord;
             bozo::fcompare(ctx, bozo::ps2f::eq(lockDy, 0u));
-            const uint32_t lockDx = bozo::fsub(ctx, f2Value, positionWord3);
+            const uint32_t lockDx = bozo::fsub(ctx, lockedX, positionWord3);
             f[0] = positionWord3;
-            f[1] = f1Value;
-            f[2] = f2Value;
+            f[1] = lockedY;
+            f[2] = lockedX;
             f[12] = lockDx;
             f[13] = lockDy;
             zeroAngle = 0u;
@@ -3270,13 +3270,13 @@ notMate:
         {
             const uint32_t coneTimesPi = bozo::fmul(ctx, coneDegrees, c3_141592);
             const uint32_t heading = as<LauncherGetLockOnFrame>(call.sp())->heading;
-            const uint32_t f2Value = heading & 0x7FFFFFFFu;
+            const uint32_t absHeading = heading & 0x7FFFFFFFu;
             const uint32_t coneRadians = bozo::fdiv(ctx, coneTimesPi, 0x43340000u);
-            bozo::fcompare(ctx, bozo::ps2f::lt(f2Value, coneRadians));
+            bozo::fcompare(ctx, bozo::ps2f::lt(absHeading, coneRadians));
             pitch3 = as<LauncherGetLockOnFrame>(call.sp())->pitch;
             f[0] = pitch3;
             f[1] = coneRadians;
-            f[2] = f2Value;
+            f[2] = absHeading;
             f[3] = heading;
         }
         if (bozo::fcond(ctx))
@@ -3449,9 +3449,9 @@ pointPitchBound:
     {
         const uint32_t coneTimesPi2 = bozo::fmul(ctx, coneDegrees, c3_141593);
         const uint32_t heading2 = as<LauncherGetLockOnFrame>(call.sp())->heading;
-        const uint32_t f0Value = heading2 & 0x7FFFFFFFu;
+        const uint32_t absPointHeading = heading2 & 0x7FFFFFFFu;
         const uint32_t coneRadians2 = bozo::fdiv(ctx, coneTimesPi2, 0x43340000u);
-        bozo::fcompare(ctx, bozo::ps2f::lt(f0Value, coneRadians2));
+        bozo::fcompare(ctx, bozo::ps2f::lt(absPointHeading, coneRadians2));
         pitch5 = as<LauncherGetLockOnFrame>(call.sp())->pitch;
         f[0] = pitch5;
         f[1] = coneRadians2;
@@ -10263,8 +10263,8 @@ reticlePoint:
 reticleGround:
     {
         {
-            const uint32_t f1Value = call.read<uint32_t>(self + 0x238);
-            const uint32_t heightAboveHat = bozo::fsub(ctx, f1Value, reticleHeight);
+            const uint32_t reticleZ = call.read<uint32_t>(self + 0x238);
+            const uint32_t heightAboveHat = bozo::fsub(ctx, reticleZ, reticleHeight);
             weaponReticle = as<Launcher>(self)->weaponReticle;
             const uint32_t satelliteZ = bozo::fadd(ctx, heightAboveHat, 0x3f800000u);
             call.write<uint32_t>(self + 0x238, satelliteZ);
@@ -10289,8 +10289,8 @@ reticleOff:
             const uint32_t hierhead2 = as<HierCsPool>(call.reg(v0))->epNode;
             // type: hierhead2 hierhead
             const uint32_t animHandleAt = call.sp() + offsetof(LauncherUpdateLauncherFrame, animHandle);
-            const uint32_t word = as<hierhead>(hierhead2)->word;
-            const uint32_t nodeWordHigh = word >> 18;
+            const uint32_t reticleNodeWord = as<hierhead>(hierhead2)->word;
+            const uint32_t nodeWordHigh = reticleNodeWord >> 18;
             call.leave(v0, hierhead2);
             call.leave(a0, animHandleAt);
             call.leave(a1, nodeWordHigh);
@@ -15794,8 +15794,8 @@ special:
                 const uint32_t hierhead2 = as<HierCsPool>(hierCsPool)->epNode;
                 // type: hierhead2 hierhead
                 const uint64_t animHandle = call.reg64(sp);
-                const uint32_t word = as<hierhead>(hierhead2)->word;
-                const uint32_t kind2 = word >> 18;
+                const uint32_t nodeWord = as<hierhead>(hierhead2)->word;
+                const uint32_t kind2 = nodeWord >> 18;
                 call.leave(v0, hierhead2);
                 if (call.callGuest(8, kAnimationGetHandle, kSatHandle, {argIn64(a0, animHandle), argIn(a1, kind2), argIn(a2, 0), argIn(a3, 0)})) return;
             }
@@ -15834,7 +15834,7 @@ satLaunch:
     {
         as<Launcher>(launcherSaved)->satellitesOut = 1u;
         const uint32_t soundStampsAt2 = launcherSaved + 0x6e0;
-        const uint32_t s4Value3 = launcherSaved + 0x230;
+        const uint32_t reticlePointAt = launcherSaved + 0x230;
         const uint32_t game8 = sdata->game;
         call.leave(v0, 1);
         call.leave(a0, game8);
@@ -15842,7 +15842,7 @@ satLaunch:
         satIndex = 0;
         call.leave(s2, soundStampsAt2);
         kind = call.reg(s2);
-        call.leave(s4, s4Value3);
+        call.leave(s4, reticlePointAt);
     }
     while (true)
     {
@@ -18886,9 +18886,9 @@ derbyInitTakeHitInfo2:
             // type: hierhead2 hierhead
             const uint32_t position4 = call.sp() + offsetof(LauncherFireSpecialFrame, derbyConstLow);
             const uint32_t ownerId = as<Vehicle>(vehicle13Saved)->ownerId;
-            const uint32_t word = as<hierhead>(hierhead2)->word;
+            const uint32_t targetNodeWord = as<hierhead>(hierhead2)->word;
             const uint32_t interactives = sdata->interactives;
-            const uint32_t hitWordHigh = word >> 7;
+            const uint32_t hitWordHigh = targetNodeWord >> 7;
             const uint64_t index = wide(hitWordHigh) & 0x7ffull;
             call.leave(v0, hierhead2);
             if (call.callGuest(8, kDispatchHit, kDerbyDispatchHit2, {argIn(a0, interactives), argIn(a1, position4), argIn(a2, 5), argIn(a3, ownerId), argIn64(t0, index)})) return;
@@ -19242,11 +19242,11 @@ semiSpinSet:
         const uint32_t cs27 = as<Vehicle>(vehicle13Saved)->cs;
         const uint32_t destination4 = vehicle13Saved + 0x220;
         as<Vehicle>(vehicle13Saved)->drifting = 0;
-        const uint32_t s1Value10 = vehicle13Saved + 0x190;
+        const uint32_t bodyCopyAt = vehicle13Saved + 0x190;
         const uint32_t source2 = cs27 + 0x60;
         call.leave(a0, destination4);
         call.leave(a1, source2);
-        call.leave(s1, s1Value10);
+        call.leave(s1, bodyCopyAt);
     }
     if (call.callGuest(8, kMathfCopyVector, kSemiMathfCopyVector)) return;
 semiMathfCopyVector:
@@ -23244,25 +23244,25 @@ tankcarMathfCopyVector:
 tankcarMathfRandf2:
     {
         const uint32_t endX = as<LauncherUpdateSpecialFrame>(call.sp())->endX;
-        const uint32_t f12Value = f[20];
-        const uint32_t f13Value = f[21];
+        const uint32_t tankcarEndXMin = f[20];
+        const uint32_t tankcarEndXMax = f[21];
         const uint32_t jitteredEndX = bozo::fadd(ctx, endX, jitter);
         as<LauncherUpdateSpecialFrame>(call.sp())->endX = jitteredEndX;
         f[1] = jitteredEndX;
-        f[12] = f12Value;
-        f[13] = f13Value;
+        f[12] = tankcarEndXMin;
+        f[13] = tankcarEndXMax;
     }
     if (call.callGuest(8, kMathfRandf, kTankcarMathfRandf3)) return;
 tankcarMathfRandf3:
     {
         const uint32_t endY = as<LauncherUpdateSpecialFrame>(call.sp())->endY;
-        const uint32_t f12Value2 = f[20];
-        const uint32_t f13Value2 = f[21];
+        const uint32_t tankcarEndYMin = f[20];
+        const uint32_t tankcarEndYMax = f[21];
         const uint32_t jitteredEndY = bozo::fadd(ctx, endY, jitter);
         as<LauncherUpdateSpecialFrame>(call.sp())->endY = jitteredEndY;
         f[1] = jitteredEndY;
-        f[12] = f12Value2;
-        f[13] = f13Value2;
+        f[12] = tankcarEndYMin;
+        f[13] = tankcarEndYMax;
     }
     if (call.callGuest(8, kMathfRandf, kTankcarMathfRandf4)) return;
 tankcarMathfRandf4:
@@ -23285,33 +23285,33 @@ tankcarHitWorld:
 tankcarMathfRandf5:
     {
         const uint32_t scratch302 = as<LauncherUpdateSpecialFrame>(call.sp())->scratch30;
-        const uint32_t f12Value3 = f[20];
+        const uint32_t tankcarFarXMin = f[20];
         const uint32_t scratch20 = as<LauncherUpdateSpecialFrame>(call.sp())->scratch20;
-        const uint32_t f13Value3 = f[21];
+        const uint32_t tankcarFarXMax = f[21];
         const uint32_t twiceDirX = bozo::fadd(ctx, scratch302, scratch302);
         const uint32_t farX = bozo::fadd(ctx, scratch20, twiceDirX);
         const uint32_t jitteredFarX = bozo::fadd(ctx, farX, jitter);
         as<LauncherUpdateSpecialFrame>(call.sp())->endX = jitteredFarX;
         f[1] = jitteredFarX;
         f[2] = twiceDirX;
-        f[12] = f12Value3;
-        f[13] = f13Value3;
+        f[12] = tankcarFarXMin;
+        f[13] = tankcarFarXMax;
     }
     if (call.callGuest(8, kMathfRandf, kTankcarMathfRandf6)) return;
 tankcarMathfRandf6:
     {
         const uint32_t scratch342 = as<LauncherUpdateSpecialFrame>(call.sp())->scratch34;
-        const uint32_t f12Value4 = f[20];
+        const uint32_t tankcarFarYMin = f[20];
         const uint32_t scratch242 = as<LauncherUpdateSpecialFrame>(call.sp())->scratch24;
-        const uint32_t f13Value4 = f[21];
+        const uint32_t tankcarFarYMax = f[21];
         const uint32_t twiceDirY = bozo::fadd(ctx, scratch342, scratch342);
         const uint32_t farY = bozo::fadd(ctx, scratch242, twiceDirY);
         const uint32_t jitteredFarY = bozo::fadd(ctx, farY, jitter);
         as<LauncherUpdateSpecialFrame>(call.sp())->endY = jitteredFarY;
         f[1] = jitteredFarY;
         f[2] = twiceDirY;
-        f[12] = f12Value4;
-        f[13] = f13Value4;
+        f[12] = tankcarFarYMin;
+        f[13] = tankcarFarYMax;
     }
     if (call.callGuest(8, kMathfRandf, kTankcarMathfRandf7)) return;
 tankcarMathfRandf7:
@@ -23747,25 +23747,25 @@ minionMathfCopyVector1:
 minionMathfRandf1:
     {
         const uint32_t endX2 = as<LauncherUpdateSpecialFrame>(call.sp())->endX;
-        const uint32_t f12Value5 = f[20];
-        const uint32_t f13Value5 = f[21];
+        const uint32_t minionEndXMin = f[20];
+        const uint32_t minionEndXMax = f[21];
         const uint32_t jitteredEndX2 = bozo::fadd(ctx, endX2, jitter);
         as<LauncherUpdateSpecialFrame>(call.sp())->endX = jitteredEndX2;
         f[1] = jitteredEndX2;
-        f[12] = f12Value5;
-        f[13] = f13Value5;
+        f[12] = minionEndXMin;
+        f[13] = minionEndXMax;
     }
     if (call.callGuest(8, kMathfRandf, kMinionMathfRandf2)) return;
 minionMathfRandf2:
     {
         const uint32_t endY2 = as<LauncherUpdateSpecialFrame>(call.sp())->endY;
-        const uint32_t f12Value6 = f[20];
-        const uint32_t f13Value6 = f[21];
+        const uint32_t minionEndYMin = f[20];
+        const uint32_t minionEndYMax = f[21];
         const uint32_t jitteredEndY2 = bozo::fadd(ctx, endY2, jitter);
         as<LauncherUpdateSpecialFrame>(call.sp())->endY = jitteredEndY2;
         f[1] = jitteredEndY2;
-        f[12] = f12Value6;
-        f[13] = f13Value6;
+        f[12] = minionEndYMin;
+        f[13] = minionEndYMax;
     }
     if (call.callGuest(8, kMathfRandf, kMinionMathfRandf3)) return;
 minionMathfRandf3:
@@ -23788,33 +23788,33 @@ minionHitWorld:
 minionMathfRandf4:
     {
         const uint32_t minionLosX2 = as<LauncherUpdateSpecialFrame>(call.sp())->minionLosX;
-        const uint32_t f12Value7 = f[20];
+        const uint32_t minionFarXMin = f[20];
         const uint32_t scratchC02 = as<LauncherUpdateSpecialFrame>(call.sp())->scratchC0;
-        const uint32_t f13Value7 = f[21];
+        const uint32_t minionFarXMax = f[21];
         const uint32_t twiceDirX2 = bozo::fadd(ctx, minionLosX2, minionLosX2);
         const uint32_t farX2 = bozo::fadd(ctx, scratchC02, twiceDirX2);
         const uint32_t jitteredFarX2 = bozo::fadd(ctx, farX2, jitter);
         as<LauncherUpdateSpecialFrame>(call.sp())->endX = jitteredFarX2;
         f[1] = jitteredFarX2;
         f[2] = twiceDirX2;
-        f[12] = f12Value7;
-        f[13] = f13Value7;
+        f[12] = minionFarXMin;
+        f[13] = minionFarXMax;
     }
     if (call.callGuest(8, kMathfRandf, kMinionMathfRandf5)) return;
 minionMathfRandf5:
     {
         const uint32_t minionLosY = as<LauncherUpdateSpecialFrame>(call.sp())->minionLosY;
-        const uint32_t f12Value8 = f[20];
+        const uint32_t minionFarYMin = f[20];
         const uint32_t scratchC4 = as<LauncherUpdateSpecialFrame>(call.sp())->scratchC4;
-        const uint32_t f13Value8 = f[21];
+        const uint32_t minionFarYMax = f[21];
         const uint32_t twiceDirY2 = bozo::fadd(ctx, minionLosY, minionLosY);
         const uint32_t farY2 = bozo::fadd(ctx, scratchC4, twiceDirY2);
         const uint32_t jitteredFarY2 = bozo::fadd(ctx, farY2, jitter);
         as<LauncherUpdateSpecialFrame>(call.sp())->endY = jitteredFarY2;
         f[1] = jitteredFarY2;
         f[2] = twiceDirY2;
-        f[12] = f12Value8;
-        f[13] = f13Value8;
+        f[12] = minionFarYMin;
+        f[13] = minionFarYMax;
     }
     if (call.callGuest(8, kMathfRandf, kMinionMathfRandf6)) return;
 minionMathfRandf6:
@@ -24201,25 +24201,25 @@ tankerMathfCopyVector1:
 tankerMathfRandf1:
     {
         const uint32_t endX3 = as<LauncherUpdateSpecialFrame>(call.sp())->endX;
-        const uint32_t f12Value9 = f[20];
-        const uint32_t f13Value9 = f[21];
+        const uint32_t tankerEndXMin = f[20];
+        const uint32_t tankerEndXMax = f[21];
         const uint32_t jitteredEndX3 = bozo::fadd(ctx, endX3, jitter);
         as<LauncherUpdateSpecialFrame>(call.sp())->endX = jitteredEndX3;
         f[1] = jitteredEndX3;
-        f[12] = f12Value9;
-        f[13] = f13Value9;
+        f[12] = tankerEndXMin;
+        f[13] = tankerEndXMax;
     }
     if (call.callGuest(8, kMathfRandf, kTankerMathfRandf2)) return;
 tankerMathfRandf2:
     {
         const uint32_t endY3 = as<LauncherUpdateSpecialFrame>(call.sp())->endY;
-        const uint32_t f12Value10 = f[20];
-        const uint32_t f13Value10 = f[21];
+        const uint32_t tankerEndYMin = f[20];
+        const uint32_t tankerEndYMax = f[21];
         const uint32_t jitteredEndY3 = bozo::fadd(ctx, endY3, jitter);
         as<LauncherUpdateSpecialFrame>(call.sp())->endY = jitteredEndY3;
         f[1] = jitteredEndY3;
-        f[12] = f12Value10;
-        f[13] = f13Value10;
+        f[12] = tankerEndYMin;
+        f[13] = tankerEndYMax;
     }
     if (call.callGuest(8, kMathfRandf, kTankerMathfRandf3)) return;
 tankerMathfRandf3:
@@ -24242,33 +24242,33 @@ tankerHitWorld:
 tankerMathfRandf4:
     {
         const uint32_t scratchC03 = as<LauncherUpdateSpecialFrame>(call.sp())->scratchC0;
-        const uint32_t f12Value11 = f[20];
+        const uint32_t tankerFarXMin = f[20];
         const uint32_t tankerStartX2 = as<LauncherUpdateSpecialFrame>(call.sp())->tankerStartX;
-        const uint32_t f13Value11 = f[21];
+        const uint32_t tankerFarXMax = f[21];
         const uint32_t twiceDirX3 = bozo::fadd(ctx, scratchC03, scratchC03);
         const uint32_t farX3 = bozo::fadd(ctx, tankerStartX2, twiceDirX3);
         const uint32_t jitteredFarX3 = bozo::fadd(ctx, farX3, jitter);
         as<LauncherUpdateSpecialFrame>(call.sp())->endX = jitteredFarX3;
         f[1] = jitteredFarX3;
         f[2] = twiceDirX3;
-        f[12] = f12Value11;
-        f[13] = f13Value11;
+        f[12] = tankerFarXMin;
+        f[13] = tankerFarXMax;
     }
     if (call.callGuest(8, kMathfRandf, kTankerMathfRandf5)) return;
 tankerMathfRandf5:
     {
         const uint32_t scratchC42 = as<LauncherUpdateSpecialFrame>(call.sp())->scratchC4;
-        const uint32_t f12Value12 = f[20];
+        const uint32_t tankerFarYMin = f[20];
         const uint32_t tankerStartY = as<LauncherUpdateSpecialFrame>(call.sp())->tankerStartY;
-        const uint32_t f13Value12 = f[21];
+        const uint32_t tankerFarYMax = f[21];
         const uint32_t twiceDirY3 = bozo::fadd(ctx, scratchC42, scratchC42);
         const uint32_t farY3 = bozo::fadd(ctx, tankerStartY, twiceDirY3);
         const uint32_t jitteredFarY3 = bozo::fadd(ctx, farY3, jitter);
         as<LauncherUpdateSpecialFrame>(call.sp())->endY = jitteredFarY3;
         f[1] = jitteredFarY3;
         f[2] = twiceDirY3;
-        f[12] = f12Value12;
-        f[13] = f13Value12;
+        f[12] = tankerFarYMin;
+        f[13] = tankerFarYMax;
     }
     if (call.callGuest(8, kMathfRandf, kTankerMathfRandf6)) return;
 tankerMathfRandf6:

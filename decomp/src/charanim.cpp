@@ -53,9 +53,9 @@ TMB_ROUTINE(0x201750, "skeletonPop__FPP14_skeletonStackPP9_hierhead", leaf, v0)
     }
     else
     {
-        const int32_t value = call.read<int32_t>(((curStackIndex << 3) + sym::skelNodeStack.address));
+        const int32_t childCursor = call.read<int32_t>(((curStackIndex << 3) + sym::skelNodeStack.address));
         as<PtrCell>(call.arg(0))->value = std::bit_cast<uint32_t>(static_cast<int32_t>(static_cast<int32_t>(((curStackIndex << 3) + sym::skelNodeStack.address))));
-        const int32_t poppedHier = call.read<int32_t>(value);
+        const int32_t poppedHier = call.read<int32_t>(childCursor);
         const uint16_t value3 = element<&GameData::skelNodeStack>(((curStackIndex << 3) + sym::skelNodeStack.address) + 0x6u);
         as<PtrCell>(call.arg(1))->value = std::bit_cast<uint32_t>(static_cast<int32_t>(static_cast<int32_t>(poppedHier)));
         const int16_t value4 = std::bit_cast<int16_t>(element<&GameData::skelNodeStack>(((curStackIndex << 3) + sym::skelNodeStack.address) + 0x6u));
@@ -69,20 +69,20 @@ TMB_ROUTINE(0x201750, "skeletonPop__FPP14_skeletonStackPP9_hierhead", leaf, v0)
             call.leave(3, poppedHier); // v1
             call.leave(6, ((curStackIndex << 3) + sym::skelNodeStack.address)); // a2
             call.leave(7, curStackIndex); // a3
-            call.leave(8, value); // t0
+            call.leave(8, childCursor); // t0
             call.leave(9, static_cast<uint32_t>(value3)); // t1
         }
         else
         {
             element<&GameData::skelNodeStack>(((curStackIndex << 3) + sym::skelNodeStack.address) + 0x6u) = std::bit_cast<uint16_t>(static_cast<int16_t>(static_cast<int16_t>(static_cast<uint32_t>(value3) - 0x1u)));
-            call.write<int32_t>(((curStackIndex << 3) + sym::skelNodeStack.address), static_cast<int32_t>(value + 0x4u));
+            call.write<int32_t>(((curStackIndex << 3) + sym::skelNodeStack.address), static_cast<int32_t>(childCursor + 0x4u));
             call.ret(1u);
 
             // The registers the original leaves.
-            call.leave(3, value + 0x4u); // v1
+            call.leave(3, childCursor + 0x4u); // v1
             call.leave(6, ((curStackIndex << 3) + sym::skelNodeStack.address)); // a2
             call.leave(7, curStackIndex); // a3
-            call.leave(8, value); // t0
+            call.leave(8, childCursor); // t0
             call.leave(9, static_cast<uint32_t>(value3)); // t1
         }
     }
@@ -290,8 +290,8 @@ afterSkeletonPush1:
     goto pop;
 nextNode:
     {
-        const uint32_t word = as<hierhead>(node)->word;
-        opcode = wide(word) & 0x3full;
+        const uint32_t nodeHeader = as<hierhead>(node)->word;
+        opcode = wide(nodeHeader) & 0x3full;
         const uint32_t opcodeBelow4 = opcode < 0x4ull;
         call.leave(v0, opcodeBelow4);
         call.leave(v1, 3);

@@ -1346,12 +1346,12 @@ TMB_ROUTINE(0x1ab2d0, "vehicleSetCsKlod__7Vehicle", calls, none)
         otherViewScale = as<HierCsPool>(klod - 0x94)->otherViewScale;
         call.leave(at, most);
         {
-            const uint32_t f2Value = most;
+            const uint32_t lodCap = most;
             const uint32_t raisedScale = bozo::fadd(ctx, otherViewScale, riseStep);
-            bozo::fcompare(ctx, bozo::ps2f::lt(f2Value, raisedScale));
+            bozo::fcompare(ctx, bozo::ps2f::lt(lodCap, raisedScale));
             as<HierCsPool>(klod - 0x94)->otherViewScale = raisedScale;
             f[0] = raisedScale;
-            f[2] = f2Value;
+            f[2] = lodCap;
         }
     }
     else
@@ -3437,8 +3437,8 @@ rate:
         if (wide(driveBelow2b) == 0)
         {
             {
-                const uint32_t f0Value = padDriveByte73;
-                const uint32_t upInputFloat = bozo::ps2f::fromInt(f0Value);
+                const uint32_t upInputInt = padDriveByte73;
+                const uint32_t upInputFloat = bozo::ps2f::fromInt(upInputInt);
                 const uint32_t c0_00787402 = 0x3c010204u; // 0.00787402f
                 const uint32_t upInputRate = bozo::fmul(ctx, upInputFloat, easeTo);
                 const uint32_t scaledUpRate = bozo::fmul(ctx, upInputRate, c0_00787402);
@@ -3462,15 +3462,15 @@ rate:
         else
         {
             {
-                const uint32_t f0Value2 = call.reg(v1);
-                const uint32_t downInputFloat = bozo::ps2f::fromInt(f0Value2);
+                const uint32_t downInputInt = call.reg(v1);
+                const uint32_t downInputFloat = bozo::ps2f::fromInt(downInputInt);
                 const uint32_t c0_007874022 = 0x3c010204u; // 0.00787402f
                 const uint32_t downInputRate = bozo::fmul(ctx, downInputFloat, easeTo);
                 const uint32_t scaledDownRate = bozo::fmul(ctx, downInputRate, c0_007874022);
-                const uint32_t f13Value = scaledDownRate ^ 0x80000000;
+                const uint32_t negScaledDownRate = scaledDownRate ^ 0x80000000;
                 f[0] = downInputRate;
                 f[1] = c0_007874022;
-                easeTo = f13Value;
+                easeTo = negScaledDownRate;
             }
         }
         easeEpsilon = 0x38d1b717u; // 0.0001f
@@ -3772,11 +3772,11 @@ bounded:
     {
         const uint32_t rollDelta2 = as<VehicleVehicleUpdateRollFrame>(call.sp())->rollDelta;
         const uint32_t c0_07 = 0x3d8f5c29u; // 0.07f
-        const uint32_t f0Value = rollDelta2 & 0x7FFFFFFFu;
+        const uint32_t absRollDelta = rollDelta2 & 0x7FFFFFFFu;
         const uint32_t c1_04722 = 0x3f860a92u; // 1.0472f
         const uint32_t c0_08 = 0x3da3d70au; // 0.08f
         c0_01 = 0x3c23d70au; // 0.01f
-        const uint32_t deltaSlowdown = bozo::fmul(ctx, f0Value, c0_07);
+        const uint32_t deltaSlowdown = bozo::fmul(ctx, absRollDelta, c0_07);
         const uint32_t rateSlowdown = bozo::fdiv(ctx, deltaSlowdown, c1_04722);
         const uint32_t rawRollRate = bozo::fsub(ctx, c0_08, rateSlowdown);
         bozo::fcompare(ctx, bozo::ps2f::lt(rawRollRate, c0_01));
@@ -4547,8 +4547,8 @@ TMB_ROUTINE(0x1af088, "vehicleReactToWeaponDamage__7VehicleP8_fvectorib", calls,
     if (call.reg64(s6) != 0)
     {
         {
-            const uint32_t f1Value = damageStrength;
-            const uint32_t damageFloat = bozo::ps2f::fromInt(f1Value);
+            const uint32_t damageInt = damageStrength;
+            const uint32_t damageFloat = bozo::ps2f::fromInt(damageInt);
             const uint32_t c0_0075 = 0x3bf5c28fu; // 0.0075f
             const uint32_t scaledDamage = bozo::fmul(ctx, damageFloat, c0_0075);
             f[0] = c0_0075;
@@ -4639,11 +4639,11 @@ corner0:
     {
         const uint32_t localDirX2 = as<VehicleVehicleReactToWeaponDamageFrame>(call.sp())->localDirX;
         const uint32_t localDirY = as<VehicleVehicleReactToWeaponDamageFrame>(call.sp())->localDirY;
-        const uint32_t f0Value = localDirX2 ^ 0x80000000;
+        const uint32_t negLocalDirX = localDirX2 ^ 0x80000000;
         const uint32_t pushY0 = bozo::fmul(ctx, hitStrength, localDirY);
-        const uint32_t pushX0 = bozo::fmul(ctx, hitStrength, f0Value);
+        const uint32_t pushX0 = bozo::fmul(ctx, hitStrength, negLocalDirX);
         const uint32_t cornerPush0 = bozo::fadd(ctx, pushX0, pushY0);
-        f[0] = f0Value;
+        f[0] = negLocalDirX;
         f[1] = pushY0;
         f[12] = cornerPush0;
     }
@@ -8274,16 +8274,16 @@ centre:
         {
             const uint32_t steerRatio = as<Vehicle>(vehicleSaved)->steerRatio;
             const uint32_t c0_0872665 = 0x3db2b8c3u; // 0.0872665f
-            const uint32_t f0Value3 = steerRatio & 0x7FFFFFFFu;
+            const uint32_t absSteerRatio = steerRatio & 0x7FFFFFFFu;
             const uint32_t c3_14159 = 0x40490fdbu; // 3.14159f
             const uint32_t driftAngle2 = as<Vehicle>(vehicleSaved)->driftAngle;
-            const uint32_t steerAngle = bozo::fmul(ctx, f0Value3, c0_0872665);
-            const uint32_t f2Value = driftAngle2 & 0x7FFFFFFFu;
+            const uint32_t steerAngle = bozo::fmul(ctx, absSteerRatio, c0_0872665);
+            const uint32_t absDriftAngle = driftAngle2 & 0x7FFFFFFFu;
             const uint32_t driftAngleLimit = bozo::fsub(ctx, c3_14159, steerAngle);
-            bozo::fcompare(ctx, bozo::ps2f::lt(driftAngleLimit, f2Value));
+            bozo::fcompare(ctx, bozo::ps2f::lt(driftAngleLimit, absDriftAngle));
             f[0] = steerAngle;
             f[1] = driftAngleLimit;
-            f[2] = f2Value;
+            f[2] = absDriftAngle;
             f[3] = c0_0872665;
         }
         if (bozo::fcond(ctx))
@@ -10986,13 +10986,13 @@ brakeLight:
         {
             const uint32_t angularStepWord8 = as<Vehicle>(vehicleSaved)->angularStepWord8;
             const uint32_t angularStepWord4 = as<Vehicle>(vehicleSaved)->angularStepWord4;
-            const uint32_t f0Value = angularStepWord8 & 0x7FFFFFFFu;
+            const uint32_t absAngularStep = angularStepWord8 & 0x7FFFFFFFu;
             const uint32_t c0_1 = 0x3dcccccdu; // 0.1f
             yawDeadZone = as<Vehicle>(vehicleSaved)->yawDeadZone;
             const uint32_t shrunkRollRate = bozo::fmul(ctx, angularStepWord4, c0_1);
-            bozo::fcompare(ctx, bozo::ps2f::lt(f0Value, yawDeadZone));
+            bozo::fcompare(ctx, bozo::ps2f::lt(absAngularStep, yawDeadZone));
             as<Vehicle>(vehicleSaved)->angularStepWord4 = shrunkRollRate;
-            f[0] = f0Value;
+            f[0] = absAngularStep;
             f[1] = c0_1;
             f[2] = shrunkRollRate;
             f[3] = yawDeadZone;
@@ -12048,8 +12048,8 @@ fullDriftChecked:
             const uint32_t driftVectorX2 = as<Vehicle>(vehicleSaved)->driftVectorX;
             const uint32_t driftSlowScale = bozo::fmul(ctx, brakeScale, c0_032);
             driftVectorY = as<Vehicle>(vehicleSaved)->driftVectorY;
-            const uint32_t f1Value = driftVectorX2 & 0x7FFFFFFFu;
-            const uint32_t driftSlowX = bozo::fmul(ctx, driftSlowScale, f1Value);
+            const uint32_t absDriftVecX = driftVectorX2 & 0x7FFFFFFFu;
+            const uint32_t driftSlowX = bozo::fmul(ctx, driftSlowScale, absDriftVecX);
             bozo::fcompare(ctx, bozo::ps2f::lt(driftVectorY, 0u));
             const uint32_t fullSlowX = bozo::fadd(ctx, driftSlowX, c0_032);
             f[0] = 0u;
@@ -12062,8 +12062,8 @@ fullDriftChecked:
         if (bozo::fcond(ctx))
         {
             {
-                const uint32_t f0Value = driftVectorY & 0x7FFFFFFFu;
-                const uint32_t driftSlowY = bozo::fmul(ctx, f[3], f0Value);
+                const uint32_t absDriftY = driftVectorY & 0x7FFFFFFFu;
+                const uint32_t driftSlowY = bozo::fmul(ctx, f[3], absDriftY);
                 const uint32_t fullSlowY = bozo::fadd(ctx, driftSlowY, c0_032);
                 const uint32_t fullSlowTotal = bozo::fadd(ctx, slowAmount, fullSlowY);
                 f[0] = fullSlowY;
@@ -12131,9 +12131,9 @@ fullDriftChecked:
     {
         {
             const uint32_t driftVectorX3 = as<Vehicle>(vehicleSaved)->driftVectorX;
-            const uint32_t f0Value3 = driftVectorX3 & 0x7FFFFFFFu;
-            const uint32_t slowByDriftX = bozo::fmul(ctx, slowAmount, f0Value3);
-            f[0] = f0Value3;
+            const uint32_t absDriftX2 = driftVectorX3 & 0x7FFFFFFFu;
+            const uint32_t slowByDriftX = bozo::fmul(ctx, slowAmount, absDriftX2);
+            f[0] = absDriftX2;
             f[3] = driftVectorX3;
             slowAmount = slowByDriftX;
         }
@@ -12952,10 +12952,10 @@ rumble:
     else
     {
         {
-            const uint32_t f1Value = appliedDamage;
-            const uint32_t damageF2 = bozo::ps2f::fromInt(f1Value);
-            const uint32_t f0Value = call.read<uint32_t>(theGame + 0x48);
-            const uint32_t playerDamageTaken = bozo::fadd(ctx, f0Value, damageF2);
+            const uint32_t damageInt2 = appliedDamage;
+            const uint32_t damageF2 = bozo::ps2f::fromInt(damageInt2);
+            const uint32_t prevDamageTaken = call.read<uint32_t>(theGame + 0x48);
+            const uint32_t playerDamageTaken = bozo::fadd(ctx, prevDamageTaken, damageF2);
             call.write<uint32_t>(theGame + 0x48, playerDamageTaken);
             f[0] = playerDamageTaken;
             f[1] = damageF2;
@@ -12963,8 +12963,8 @@ rumble:
         goto targetCourage;
     }
     {
-        const uint32_t f1Value2 = appliedDamage;
-        const uint32_t damageF3 = bozo::ps2f::fromInt(f1Value2);
+        const uint32_t damageInt3 = appliedDamage;
+        const uint32_t damageF3 = bozo::ps2f::fromInt(damageInt3);
         const uint32_t newOtherDamage = bozo::fadd(ctx, f[0], damageF3);
         as<AiRecord>(theGame)->otherDamageTaken = newOtherDamage;
         f[0] = newOtherDamage;
@@ -13034,8 +13034,8 @@ attackerFound:
     else
     {
         {
-            const uint32_t f1Value3 = appliedDamage;
-            const uint32_t damageF4 = bozo::ps2f::fromInt(f1Value3);
+            const uint32_t damageInt4 = appliedDamage;
+            const uint32_t damageF4 = bozo::ps2f::fromInt(damageInt4);
             const uint32_t recentDamage = as<Vehicle>(vehicleSaved)->recentDamage;
             as<Vehicle>(vehicleSaved)->framesSinceDamage = 0;
             const uint32_t newRecentDamage = bozo::fadd(ctx, recentDamage, damageF4);
@@ -13078,8 +13078,8 @@ attackerFound:
         call.leave64(v0, lo);
         damageClamp = static_cast<uint32_t>(lo) + 0xf;
         {
-            const uint32_t f0Value2 = damageClamp;
-            const uint32_t damageClampF = bozo::ps2f::fromInt(f0Value2);
+            const uint32_t damageClampInt = damageClamp;
+            const uint32_t damageClampF = bozo::ps2f::fromInt(damageClampInt);
             bozo::fcompare(ctx, bozo::ps2f::lt(damageClampF, damageRecent));
             f[0] = damageClampF;
         }
@@ -13305,8 +13305,8 @@ alive:
         ai3 = as<Vehicle>(vehicleSaved)->ai;
         call.leave(v0, ai3);
         {
-            const uint32_t f0Value5 = appliedDamage;
-            const uint32_t damageF5 = bozo::ps2f::fromInt(f0Value5);
+            const uint32_t damageInt5 = appliedDamage;
+            const uint32_t damageF5 = bozo::ps2f::fromInt(damageInt5);
             const uint32_t recentDamage2 = as<AiRecord>(ai3)->recentDamage;
             const uint32_t recentDamageLimitScale = as<AiRecord>(ai3)->recentDamageLimitScale;
             const uint32_t aiRecentDamage = bozo::fadd(ctx, recentDamage2, damageF5);
@@ -13503,7 +13503,7 @@ TMB_ROUTINE(0x1a96b0, "vehicleUpdateSpeed__7Vehicle", calls, none)
     uint32_t c0_261799;
     uint32_t c0_66;
     uint32_t c1_3;
-    uint32_t f24Value;
+    uint32_t negSlopePullMag;
     uint32_t one2;
     uint32_t targetSpeed;
     uint32_t airborne;
@@ -13527,9 +13527,9 @@ TMB_ROUTINE(0x1a96b0, "vehicleUpdateSpeed__7Vehicle", calls, none)
     uint32_t airborne4;
     uint32_t padDriveByte2;
     uint32_t peelFrames;
-    uint64_t v0Value2;
+    uint64_t pullBackAmount;
     uint32_t fewTiresInAir;
-    uint32_t v0Value3;
+    uint32_t pullBackUnder2;
     uint32_t driveBelow2;
     uint32_t shortPeel;
     uint32_t recentCarHit;
@@ -13776,15 +13776,15 @@ backward:
         const uint32_t c2_68889 = 0x402c16c1u; // 2.68889f
         const uint32_t slopeGrade = bozo::fmul(ctx, eXCEPTION_TABLE_4f6e14, c2_68889);
         const uint32_t slopePullMag = bozo::fadd(ctx, slopeGrade, slopeGrade);
-        f24Value = slopePullMag ^ 0x80000000;
-        bozo::fcompare(ctx, bozo::ps2f::lt(f[2], f24Value));
+        negSlopePullMag = slopePullMag ^ 0x80000000;
+        bozo::fcompare(ctx, bozo::ps2f::lt(f[2], negSlopePullMag));
         f[0] = slopePullMag;
         f[1] = c2_68889;
-        slopePull = f24Value;
+        slopePull = negSlopePullMag;
     }
     if (!bozo::fcond(ctx))
     {
-        slopePull = bozo::fadd(ctx, f24Value, f[3]);
+        slopePull = bozo::fadd(ctx, negSlopePullMag, f[3]);
     }
     else
     {
@@ -13904,9 +13904,9 @@ checkPullBack:
         {
             {
                 brakeDecel = as<Vehicle>(vehicleSaved)->brakeDecel;
-                v0Value2 = call.reg64(v0);
+                pullBackAmount = call.reg64(v0);
                 brakeScale2 = as<Vehicle>(vehicleSaved)->brakeScale;
-                v0Value3 = static_cast<int64_t>(v0Value2) < 2;
+                pullBackUnder2 = static_cast<int64_t>(pullBackAmount) < 2;
                 const uint32_t brakeSloped = bozo::fmul(ctx, brakeDecel, otherSlope);
                 const uint32_t brakePull = bozo::fmul(ctx, brakeSloped, brakeScale2);
                 f[0] = brakeSloped;
@@ -13914,12 +13914,12 @@ checkPullBack:
                 f[3] = brakeDecel;
                 f[4] = brakeScale2;
             }
-            call.leave(v0, v0Value3);
-            call.leave64(v1, v0Value2);
+            call.leave(v0, pullBackUnder2);
+            call.leave64(v1, pullBackAmount);
         }
-        if (wide(v0Value3) == 0)
+        if (wide(pullBackUnder2) == 0)
         {
-            f[0] = static_cast<uint32_t>(v0Value2);
+            f[0] = static_cast<uint32_t>(pullBackAmount);
             pullBackF = bozo::ps2f::fromInt(f[0]);
             call.leave(at, 0x42fe0000); // 127.0f
             {
@@ -13962,19 +13962,19 @@ checkPullBack:
     {
         const uint32_t reverseTopSpeed = bozo::fmul(ctx, frameTopSpeed, 0x3f400000u);
         bozo::fcompare(ctx, bozo::ps2f::lt(0u, curSpeed));
-        const uint32_t f21Value = reverseTopSpeed ^ 0x80000000;
+        const uint32_t negReverseTopSpeed = reverseTopSpeed ^ 0x80000000;
         f[0] = reverseTopSpeed;
         f[1] = 0u;
-        frameTopSpeed = f21Value;
+        frameTopSpeed = negReverseTopSpeed;
     }
     if (bozo::fcond(ctx))
     {
         {
             const uint32_t brakeDecel2 = as<Vehicle>(vehicleSaved)->brakeDecel;
             const uint32_t brakeScale3 = as<Vehicle>(vehicleSaved)->brakeScale;
-            const uint32_t f0Value2 = brakeDecel2 ^ 0x80000000;
+            const uint32_t negBrakeDecel = brakeDecel2 ^ 0x80000000;
             const uint32_t accelTimes8 = as<Vehicle>(vehicleSaved)->accelTimes8;
-            const uint32_t reverseBrakeSloped = bozo::fmul(ctx, f0Value2, otherSlope);
+            const uint32_t reverseBrakeSloped = bozo::fmul(ctx, negBrakeDecel, otherSlope);
             const uint32_t reverseBrakePull = bozo::fmul(ctx, reverseBrakeSloped, brakeScale3);
             f[0] = reverseBrakeSloped;
             f[1] = brakeScale3;
@@ -14049,11 +14049,11 @@ reverseBackward:
             const uint32_t boostedTopSpeed = bozo::fmul(ctx, frameTopSpeed, c1_32);
             const uint32_t turboAccelSloped = bozo::fmul(ctx, turboAccel, f[20]);
             const uint32_t turboPush = bozo::fmul(ctx, turboAccelSloped, f[6]);
-            const uint32_t f3Value = turboPush ^ 0x80000000;
+            const uint32_t negTurboPush = turboPush ^ 0x80000000;
             f[0] = turboPush;
             f[1] = c1_32;
             f[2] = accelTimes82;
-            f[3] = f3Value;
+            f[3] = negTurboPush;
             frameTopSpeed = boostedTopSpeed;
         }
         goto reverseSign;
@@ -14068,10 +14068,10 @@ reverseBackward:
             const uint32_t pushGap = bozo::fsub(ctx, f[3], accelPush2);
             const uint32_t pushGapScaled = bozo::fmul(ctx, pushGap, speedRatio);
             const uint32_t reversePush = bozo::fsub(ctx, f[3], pushGapScaled);
-            const uint32_t f3Value2 = reversePush ^ 0x80000000;
+            const uint32_t negReversePush = reversePush ^ 0x80000000;
             f[0] = reversePush;
             f[1] = speedRatio;
-            f[3] = f3Value2;
+            f[3] = negReversePush;
         }
         call.leave(v0, driveBelow2);
         call.leave(v1, padDriveByte2);
@@ -14079,8 +14079,8 @@ reverseBackward:
     if (wide(driveBelow2) == 0)
     {
         {
-            const uint32_t f0Value3 = padDriveByte2;
-            const uint32_t reverseInputF = bozo::ps2f::fromInt(f0Value3);
+            const uint32_t reverseInputInt = padDriveByte2;
+            const uint32_t reverseInputF = bozo::ps2f::fromInt(reverseInputInt);
             const uint32_t c0_00787402 = 0x3c010204u; // 0.00787402f
             const uint32_t accelTimes83 = as<Vehicle>(vehicleSaved)->accelTimes8;
             const uint32_t reverseTopScaled = bozo::fmul(ctx, reverseInputF, frameTopSpeed);
@@ -14209,8 +14209,8 @@ brakeAmount:
         if (!c)
         {
             {
-                const uint32_t f0Value6 = call.reg(v1);
-                const uint32_t accelInputF = bozo::ps2f::fromInt(f0Value6);
+                const uint32_t accelInputInt = call.reg(v1);
+                const uint32_t accelInputF = bozo::ps2f::fromInt(accelInputInt);
                 const uint32_t c1_33333 = 0x3faaaaabu; // 1.33333f
                 const uint32_t boostedInput = bozo::fmul(ctx, accelInputF, c1_33333);
                 boostedInputInt = bozo::ps2f::toInt(boostedInput);
@@ -14228,8 +14228,8 @@ brakeScale:
     call.leave(v0, padDriveByte);
     {
         const uint32_t c0_007874022 = 0x3c010204u; // 0.00787402f
-        const uint32_t f0Value7 = padDriveByte;
-        const uint32_t accelInputF2 = bozo::ps2f::fromInt(f0Value7);
+        const uint32_t accelInputInt2 = padDriveByte;
+        const uint32_t accelInputF2 = bozo::ps2f::fromInt(accelInputInt2);
         const uint32_t turboTopSpeed = as<Vehicle>(vehicleSaved)->turboTopSpeed;
         const uint32_t topSpeedByInput = bozo::fmul(ctx, accelInputF2, frameTopSpeed);
         const uint32_t inputTopSpeed = bozo::fmul(ctx, topSpeedByInput, c0_007874022);
@@ -14414,13 +14414,13 @@ aboveTop:
         const uint32_t excessSpeed = bozo::fsub(ctx, curSpeed, frameTopSpeed);
         const uint32_t topSpeedScale3 = as<Vehicle>(vehicleSaved)->topSpeedScale;
         const uint32_t f0Value9 = f[0] ^ 0x80000000;
-        const uint32_t f3Value3 = excessSpeed ^ 0x80000000;
+        const uint32_t negExcessSpeed = excessSpeed ^ 0x80000000;
         const uint32_t maxSlowdown = bozo::fmul(ctx, f0Value9, topSpeedScale3);
-        bozo::fcompare(ctx, bozo::ps2f::lt(f3Value3, maxSlowdown));
+        bozo::fcompare(ctx, bozo::ps2f::lt(negExcessSpeed, maxSlowdown));
         f[0] = maxSlowdown;
         f[1] = excessSpeed;
         f[2] = topSpeedScale3;
-        f[3] = f3Value3;
+        f[3] = negExcessSpeed;
     }
     if (bozo::fcond(ctx))
     {
@@ -14480,9 +14480,9 @@ coast:
         {
             c0_261799 = 0x3e860a92u; // 0.261799f
             const uint32_t turnAngle10 = bozo::fmul(ctx, f[12], 0x41200000u);
-            const uint32_t f0Value10 = turnAngle10 & 0x7FFFFFFFu;
-            bozo::fcompare(ctx, bozo::ps2f::lt(c0_261799, f0Value10));
-            f[0] = f0Value10;
+            const uint32_t absTurnAngle = turnAngle10 & 0x7FFFFFFFu;
+            bozo::fcompare(ctx, bozo::ps2f::lt(c0_261799, absTurnAngle));
+            f[0] = absTurnAngle;
             f[1] = turnAngle10;
             f[3] = c0_261799;
         }
@@ -15329,10 +15329,10 @@ mine:
                 const uint32_t energy3 = as<Vehicle>(self)->energy;
                 const uint32_t doubleMineEnergy = dROP_MINE_ENERGY << 1;
                 doubleMineAffordable = static_cast<int64_t>(wide(doubleMineEnergy)) < static_cast<int64_t>(wide(energy3));
-                const uint32_t a1Value3 = self + 0x2620;
+                const uint32_t mineLaunchOffsetAt = self + 0x2620;
                 call.leave(v0, doubleMineAffordable);
                 call.leave(a0, energy3);
-                call.leave(a1, a1Value3);
+                call.leave(a1, mineLaunchOffsetAt);
             }
             if (wide(doubleMineAffordable) == 0)
                 goto normalMine;
@@ -17202,7 +17202,7 @@ TMB_ROUTINE(0x1a4238, "vehicleInitDynamics__7Vehicle", calls, none)
     uint32_t gameMode3;
     uint32_t level;
     uint32_t level2;
-    uint32_t v0Value7;
+    uint32_t kindUnder2065;
     uint32_t vehicleKind;
     enum
     {
@@ -20419,7 +20419,7 @@ L1a78a8:
 L1a7b84:
     {
         f[16] = 0x3f800000u;
-        v0Value7 = static_cast<int64_t>(call.reg64(a0)) < 2065;
+        kindUnder2065 = static_cast<int64_t>(call.reg64(a0)) < 2065;
         pitchDeadZoneBase19 = 0x38d1b717u; // 0.0001f
         f[17] = pitchDeadZoneBase19;
         pitchRateBase15 = 0x3ca3d70au; // 0.02f
@@ -20477,9 +20477,9 @@ L1a7b84:
         as<Vehicle>(self)->yawDeadZoneBase = pitchDeadZoneBase19;
         as<Vehicle>(self)->pitchRate = pitchRateBase15;
         call.leave(at, 0x40000000);
-        call.leave(v0, v0Value7);
+        call.leave(v0, kindUnder2065);
     }
-    if (wide(v0Value7) != 0)
+    if (wide(kindUnder2065) != 0)
     {
         f[0] = 0x40533333u; // 3.3f
         bottomZ19 = 0xc0996042u; // -4.793f

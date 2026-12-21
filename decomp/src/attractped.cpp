@@ -446,8 +446,8 @@ TMB_WAITS(0x10cbc8);
 // argument 0.01f (0x4f73a4) when the y difference is zero, bounded (boundFAngle on a stack slot).
 TMB_ROUTINE(0x10cb70, "getHeadingToTarget__10AttractPedP8_fvectorT1", calls, f0)
 {
-    uint32_t f0Value2;
-    uint32_t f1Value;
+    uint32_t fromX;
+    uint32_t toX;
     enum
     {
         a0 = 4, a1 = 5, a2 = 6, ra = 31
@@ -475,19 +475,19 @@ TMB_ROUTINE(0x10cb70, "getHeadingToTarget__10AttractPedP8_fvectorT1", calls, f0)
         {
              // type: to FVector
              // type: from FVector
-            f1Value = call.read<uint32_t>(to);
-            const uint32_t f0Value = std::bit_cast<uint32_t>(as<FVector>(from)->y);
-            const uint32_t f2Value = call.read<uint32_t>(to + 4);
-            const uint32_t deltaY = bozo::fsub(ctx, f2Value, f0Value);
-            f0Value2 = std::bit_cast<uint32_t>(as<FVector>(from)->x);
+            toX = call.read<uint32_t>(to);
+            const uint32_t fromY = std::bit_cast<uint32_t>(as<FVector>(from)->y);
+            const uint32_t toY = call.read<uint32_t>(to + 4);
+            const uint32_t deltaY = bozo::fsub(ctx, toY, fromY);
+            fromX = std::bit_cast<uint32_t>(as<FVector>(from)->x);
             bozo::fcompare(ctx, bozo::ps2f::eq(deltaY, 0u));
-            f[0] = f0Value2;
-            f[1] = f1Value;
-            f[2] = f2Value;
+            f[0] = fromX;
+            f[1] = toX;
+            f[2] = toY;
             f[13] = deltaY;
         }
         const bool flat = bozo::fcond(ctx);
-        f[12] = bozo::fsub(ctx, f1Value, f0Value2);
+        f[12] = bozo::fsub(ctx, toX, fromX);
         if (flat)
             f[13] = kSmallDy;
         if (call.callGuest(8, kAtan2f, kAngle))
@@ -3455,8 +3455,8 @@ atTurn:
         const uint32_t directionHalf = call.reg(v1) >> 1;
         const uint64_t directionRounded = call.reg64(v0) | wide(directionHalf);
         {
-            const uint32_t f0Value2 = static_cast<uint32_t>(directionRounded);
-            const uint32_t directionHalfF = bozo::ps2f::fromInt(f0Value2);
+            const uint32_t directionHalfInt = static_cast<uint32_t>(directionRounded);
+            const uint32_t directionHalfF = bozo::ps2f::fromInt(directionHalfInt);
             const uint32_t directionF = bozo::fadd(ctx, directionHalfF, directionHalfF);
             f[0] = directionF;
         }
@@ -4263,8 +4263,8 @@ atTurn:
         const uint32_t directionHalf = call.reg(v1) >> 1;
         const uint64_t directionRounded = call.reg64(v0) | wide(directionHalf);
         {
-            const uint32_t f0Value2 = static_cast<uint32_t>(directionRounded);
-            const uint32_t directionHalfF = bozo::ps2f::fromInt(f0Value2);
+            const uint32_t directionHalfInt = static_cast<uint32_t>(directionRounded);
+            const uint32_t directionHalfF = bozo::ps2f::fromInt(directionHalfInt);
             const uint32_t directionF = bozo::fadd(ctx, directionHalfF, directionHalfF);
             f[0] = directionF;
         }
@@ -5092,7 +5092,7 @@ turned:
 rotated:
     {
         const uint32_t moveSpeed = as<Pedestrian_s_animConfig>(pedestrian_s_animConfig)->moveSpeed;
-        const uint32_t f15Value = f[20];
+        const uint32_t smallEpsilon = f[20];
         const uint32_t animSpeed = as<Pedestrian_s_animConfig>(pedestrian_s_animConfig)->animSpeed;
         const uint32_t speed = as<AttractPed>(self)->speed;
         const uint32_t c0_01 = 0x3c23d70au; // 0.01f
@@ -5101,7 +5101,7 @@ rotated:
         f[12] = speed;
         easeTarget = targetSpeed;
         easeRate = c0_01;
-        easeEpsilon = f15Value;
+        easeEpsilon = smallEpsilon;
     }
     if (call.callGuest(8, kSmoothEasyInTC, kSped)) return;
 sped:

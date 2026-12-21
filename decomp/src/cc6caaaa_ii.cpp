@@ -185,15 +185,15 @@ TMB_ROUTINE(0x202238, "updateBarVSyncCallback__Fi", calls, none)
         const uint32_t qwOffset = qwordCount2Minus2 << 4;
         const uint32_t qwData = qwOffset + sym::loadbarBuf.address;
         // type: qwData QwData
-        const uint32_t word0 = as<QwData>(qwData)->word0;
-        as<UpdateBarVSyncCallbackFrame>(static_cast<uint32_t>(updateBarVSyncCallbackFrame))->lastWord0 = word0;
+        const uint32_t barBaseX = as<QwData>(qwData)->word0;
+        as<UpdateBarVSyncCallbackFrame>(static_cast<uint32_t>(updateBarVSyncCallbackFrame))->lastWord0 = barBaseX;
         const uint32_t qwordCount3 = as<UpdateBarVSyncCallbackFrame>(static_cast<uint32_t>(updateBarVSyncCallbackFrame))->qwordCount;
         const uint32_t qwordCount3Minus2 = qwordCount3 - 0x2;
         const uint32_t qwOffset2 = qwordCount3Minus2 << 4;
         const uint32_t qwData2 = qwOffset2 + sym::loadbarBuf.address;
         // type: qwData2 QwData
-        const uint32_t word3 = as<QwData>(qwData2)->word3;
-        as<UpdateBarVSyncCallbackFrame>(static_cast<uint32_t>(updateBarVSyncCallbackFrame))->lastWord3 = word3;
+        const uint32_t barWidth = as<QwData>(qwData2)->word3;
+        as<UpdateBarVSyncCallbackFrame>(static_cast<uint32_t>(updateBarVSyncCallbackFrame))->lastWord3 = barWidth;
         const uint32_t qwordCount4 = as<UpdateBarVSyncCallbackFrame>(static_cast<uint32_t>(updateBarVSyncCallbackFrame))->qwordCount;
         const uint32_t lastQwOffset = qwordCount4 << 4;
         const uint32_t lastQwAt = (sym::texAllBins.address + 0x70) + lastQwOffset;

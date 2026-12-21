@@ -1010,8 +1010,8 @@ clearPoint:
     }
 afterCopyStarts:
     {
-        const uint32_t v0Value3 = startPoints + 0xbe;
-        startEntryAt = v0Value3;
+        const uint32_t lastStartEntryAt = startPoints + 0xbe;
+        startEntryAt = lastStartEntryAt;
         entriesLeft = 0x2f;
         groupIndexSource.setFull(0x906240ull);
     }
@@ -1083,10 +1083,10 @@ compareStart:
             {
                 const uint32_t startPlusOne = moveIndex + 1;
                 startsLeft = static_cast<int64_t>(wide(startPlusOne)) < static_cast<int64_t>(startCount.full());
-                const uint64_t a1Value5 = nextCandidate.full();
+                const uint64_t nextCandidateWide = nextCandidate.full();
                 call.leave(v0, startsLeft);
                 call.leave(a0, startPlusOne);
-                candidate.setFull(a1Value5);
+                candidate.setFull(nextCandidateWide);
             }
             if (wide(startsLeft) == 0)
                 break;
@@ -1097,9 +1097,9 @@ compareStart:
     }
 different:
     {
-        const uint64_t a1Value6 = nextCandidate.full();
-        const uint32_t inBounds = static_cast<int64_t>(a1Value6) < static_cast<int64_t>(startCount.full());
-        candidate.setFull(a1Value6);
+        const uint64_t nextCandidateWide2 = nextCandidate.full();
+        const uint32_t inBounds = static_cast<int64_t>(nextCandidateWide2) < static_cast<int64_t>(startCount.full());
+        candidate.setFull(nextCandidateWide2);
         candidateInRange = inBounds;
     }
 nextCompare:
@@ -1306,12 +1306,12 @@ afterCopyStarts:
     if (call.callGuest(8, kMemcpy21d008, kAfterCopyGroups)) return;
 afterCopyGroups:
     {
-        const uint64_t s1Value2 = writeBuffer.full() | 0x6240ull;
-        const uint32_t v0Value3 = groupIndexSaved + 0xbe;
-        indexCursor = v0Value3;
+        const uint64_t groupIndexDestAt = writeBuffer.full() | 0x6240ull;
+        const uint32_t lastIndexEntryAt = groupIndexSaved + 0xbe;
+        indexCursor = lastIndexEntryAt;
         entriesLeft = 0x2f;
         groupDataDest.setFull(0x906300ull);
-        groupIndexDest.setFull(s1Value2);
+        groupIndexDest.setFull(groupIndexDestAt);
     }
     while (true)
     {

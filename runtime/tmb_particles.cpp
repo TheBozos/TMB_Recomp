@@ -81,6 +81,16 @@ namespace tmb::textures
     std::shared_ptr<const bozo::render::Texture> lookupId(uint32_t id, uint64_t tex0, uint64_t texa);
 }
 
+namespace tmb::ownpass
+{
+    bool muted();
+    bool inPass();
+    bool on();
+    int localView();
+    void beforeHier(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
+    void withOwnLens(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime, void (*body)(uint8_t *, R5900Context *, PS2Runtime *));
+}
+
 namespace tmb::particles
 {
     namespace
@@ -402,6 +412,8 @@ namespace tmb::particles
         {
             if (g_capture)
                 g_capture->insert(g_capture->end(), batch.triangles.begin(), batch.triangles.end());
+            else if (tmb::ownpass::muted())
+                ; // online, the game's own views: kept off the screen (tmb_own_pass.cpp)
             else if (batch.open && !batch.triangles.empty() && !batch.ids.empty())
             {
                 batch.ids.resize(batch.triangles.size() / 3u, 0u);
@@ -2413,8 +2425,19 @@ namespace tmb::particles
             uint32_t index;
         };
 
+        void particleDrawOverride(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
+
+        // Online, this PC's own view (tmb_own_pass.cpp): its particles drawn once more, with the one-player lens.
+        void ownParticles(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
+        {
+            particleDrawOverride(rdram, ctx, runtime);
+        }
+
         void particleDrawOverride(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
         {
+            if (!tmb::ownpass::inPass() && tmb::ownpass::muted() &&
+                static_cast<int>(getRegU32(ctx, 4)) == tmb::ownpass::localView())
+                tmb::ownpass::withOwnLens(rdram, ctx, runtime, &ownParticles);
             const uint32_t view = getRegU32(ctx, 4), gp = getRegU32(ctx, 28);
             g_view = view;
             const bool toggledAll = toggledOff() && !settings().toggleFlares;

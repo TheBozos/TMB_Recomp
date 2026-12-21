@@ -45,6 +45,10 @@ namespace tmb::twod
 {
     bool ownView(float (&rect)[4]);
 }
+namespace tmb::ownpass
+{
+    bool on();
+}
 
 namespace tmb::widescreen
 {
@@ -171,7 +175,8 @@ namespace tmb::widescreen
         float aspect = anyWide ? kWideAspect : 0.0f;
         // Online, one player's view of a split match (tmb_2d.cpp's ownView): the picture that view's shape, a quarter
         // of the screen 4:3 like the whole, half of it 8:3 (one over the other) or 2:3 (side by side).
-        if (float own[4]; tmb::twod::ownView(own) && own[3] > 0.0f)
+        // (The own pass draws it as one player's, on the whole screen: tmb_own_pass.cpp.)
+        if (float own[4]; !tmb::ownpass::on() && tmb::twod::ownView(own) && own[3] > 0.0f)
         {
             const float shape = (own[2] / static_cast<float>(kNarrow)) / (own[3] / 224.0f) * (4.0f / 3.0f);
             aspect = std::fabs(shape - 4.0f / 3.0f) < 0.01f ? 0.0f : shape;

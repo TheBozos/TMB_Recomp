@@ -12,6 +12,7 @@
 #include "tmb_host.h"
 
 namespace tmb::graphics { void install(Registry &); }
+namespace tmb::ownpass { void beforeHier(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime); }
 namespace tmb::stackSwitch { void install(Registry &); }
 namespace tmb::math { void install(Registry &); }
 namespace tmb::hierarchy { void install(Registry &); }
@@ -406,6 +407,7 @@ namespace
         tmb::native::setGuestMemory(rdram); // the native frame reads the game's fog packet
         const auto start = std::chrono::steady_clock::now();
         timelineEvent('H');
+        tmb::ownpass::beforeHier(rdram, ctx, runtime); // online: this PC's own view, as one player's (tmb_own_pass.cpp)
         hier__Fi_0x1d2ea0(rdram, ctx, runtime);
         timelineEvent('h');
         if (g_traceFrames)

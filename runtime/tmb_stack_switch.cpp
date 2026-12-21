@@ -14,10 +14,19 @@
 #include <algorithm>
 #include <array>
 
+namespace tmb::ownpass
+{
+    bool inPass();
+}
+
 namespace tmb::stackSwitch
 {
     namespace
     {
+        // Whether to declare a switch to the kernel: not on the own pass's copy of the context (tmb_own_pass.cpp), which
+        // is not the thread's frame and takes no callback (its events wait for the thread's own code).
+        bool declared(Runtime *rt) { return bozo::port::nativeGraphics(rt) && !tmb::ownpass::inPass(); }
+
         constexpr uint32_t kParkSp = 0x001d5450u;                         // addu sp, zero, zero
         constexpr uint32_t kRestoreSp = 0x001d5718u, kRestoreSpDelay = 0x001d5734u; // ld sp, 0x270(s0)
         constexpr uint32_t kSysSetSp = 0x001eeae0u, kSysRestoreSp = 0x001eeaf0u;
@@ -29,7 +38,7 @@ namespace tmb::stackSwitch
         void sysSetSpOverride(uint8_t *ram, R5900Context *ctx, Runtime *rt)
         {
             const uint32_t sp = getRegU32(ctx, 29);
-            if (bozo::port::nativeGraphics(rt))
+            if (declared(rt))
                 bozo::port::kernel(rt).parkThreadStack(sp);
             setRegU64(ctx, 2, static_cast<uint64_t>(static_cast<int64_t>(static_cast<int32_t>(sp)))); // move v0, sp
             ctx->r[29].ud[0] = ctx->r[4].ud[0];                                                         // move sp, a0
@@ -40,7 +49,7 @@ namespace tmb::stackSwitch
         void sysRestoreSpOverride(uint8_t *ram, R5900Context *ctx, Runtime *rt)
         {
             ctx->r[29].ud[0] = ctx->r[4].ud[0]; // move sp, a0
-            if (bozo::port::nativeGraphics(rt))
+            if (declared(rt))
                 bozo::port::kernel(rt).resumeThreadStack(getRegU32(ctx, 29));
             ctx->pc = getRegU32(ctx, 31);
             (void)ram;
@@ -53,12 +62,14 @@ namespace tmb::stackSwitch
             return false;
         if (pc == kParkSp)
         {
-            bozo::port::kernel(rt).parkThreadStack(getRegU32(ctx, 29));
+            if (!tmb::ownpass::inPass())
+                bozo::port::kernel(rt).parkThreadStack(getRegU32(ctx, 29));
             ctx->r[29].ud[0] = 0;
             return true;
         }
         ctx->r[29].ud[0] = bozo::load<uint64_t>(ram, ctx, rt, getRegU32(ctx, 16) + 0x270u);
-        bozo::port::kernel(rt).resumeThreadStack(getRegU32(ctx, 29));
+        if (!tmb::ownpass::inPass())
+            bozo::port::kernel(rt).resumeThreadStack(getRegU32(ctx, 29));
         return true;
     }
 
